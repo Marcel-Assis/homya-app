@@ -8,8 +8,8 @@ import { ChartLine, Search, Store } from 'lucide-react-native';
 import { JanelaCompra } from '@/components/compras/UmaCompra';
 import { Campo, Grupo, Janela, Linha, Segmentado, Tela, Texto, Vazio } from '@/components/ui';
 import { useDados } from '@/dados/dados';
-import { produtos, type Compra, type Produto } from '@/dados/regras/compras';
-import { brl, curto, diaFalado, nomeMes } from '@/lib/datas';
+import { MIN_PRODUTOS_LOJA, ondeMaisBarato, precoPorLoja, produtos, type Compra, type Produto } from '@/dados/regras/compras';
+import { brl, curto, diaFalado, hojeStr, nomeMes } from '@/lib/datas';
 
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
 
@@ -26,6 +26,8 @@ export default function Historico() {
   }, [dados.idas]);
   const lista = useMemo(() => produtos(dados.itensIdas, dados.idas, busca), [dados.itensIdas, dados.idas, busca]);
   const ano = new Date().getFullYear();
+  const lojas = useMemo(() => ondeMaisBarato(dados.idas, dados.itensIdas, hojeStr()), [dados.idas, dados.itensIdas]);
+  const porLoja = useMemo(() => (prod ? precoPorLoja(prod.vezes) : []), [prod]);
 
   return (
     <Tela titulo="Histórico" voltar={['Compras', '/compras']}>
@@ -67,6 +69,27 @@ export default function Historico() {
         )
       ) : (
         <>
+          {/* onde sai mais barato: só os produtos comprados em dois mercados ou mais, pelo último preço, na mesma medida */}
+          {!busca && lojas.linhas.length >= 2 ? (
+            <Grupo
+              rotulo={lojas.melhor ? `Onde sai mais barato: ${lojas.melhor.nome}` : 'Por mercado'}
+              nota={
+                lojas.melhor
+                  ? `Teve o menor preço em ${lojas.melhor.ganhou} de ${lojas.melhor.n} produtos que a casa comprou em mais de um mercado, nos últimos 6 meses. O total de cada compra não entra: cada ida leva coisas diferentes.`
+                  : lojas.produtos
+                    ? `Por enquanto, ${lojas.produtos === 1 ? '1 produto foi comprado' : `${lojas.produtos} produtos foram comprados`} em mais de um mercado. A partir de ${MIN_PRODUTOS_LOJA}, o app mostra onde sai mais barato.`
+                    : 'Quando o mesmo produto for comprado em mercados diferentes, o app mostra aqui onde ele sai mais barato.'
+              }>
+              {lojas.linhas.map((o, i) => (
+                <Linha
+                  key={o.k}
+                  titulo={o.nome}
+                  detalhe={`${o.idas} ${o.idas === 1 ? 'compra' : 'compras'}${o.n ? ` · mais barato em ${o.ganhou} de ${o.n}` : ''}`}
+                  valor={o.pct == null ? 'sem produto em comum' : !lojas.melhor ? undefined : i === 0 ? 'mais barato' : o.pct < 0.05 ? 'mesmo preço' : `${o.pct.toFixed(1).replace('.', ',')}% mais caro`}
+                />
+              ))}
+            </Grupo>
+          ) : null}
           <Campo rotulo="Buscar produto" value={busca} onChangeText={setBusca} placeholder="café, leite, sabão…" returnKeyType="search" autoCapitalize="none" />
           {lista.length ? (
             <Grupo rotulo={busca ? n(lista.length, 'produto', 'produtos') : 'Último preço pago'}>
@@ -106,6 +129,18 @@ export default function Historico() {
               <Grupo>
                 <Linha titulo="Menor preço" valor={brl(prod.menor)} />
                 <Linha titulo="Média" valor={brl(prod.media)} />
+              </Grupo>
+            ) : null}
+            {porLoja.length ? (
+              <Grupo rotulo="Por mercado · último preço">
+                {porLoja.map((r, i) => (
+                  <Linha
+                    key={r.k}
+                    titulo={r.loja}
+                    detalhe={[r.marca, curto(r.dia)].filter(Boolean).join(' · ')}
+                    valor={`${brl(r.v)}${r.suf}${i === 0 ? ' · mais barato' : r.v - porLoja[0].v < 0.005 ? ' · mesmo preço' : ` · +${brl(r.v - porLoja[0].v)}`}`}
+                  />
+                ))}
               </Grupo>
             ) : null}
             <Grupo rotulo={`Cada compra · ${prod.vezes.length}`}>
