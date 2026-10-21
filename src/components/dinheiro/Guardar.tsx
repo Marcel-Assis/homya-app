@@ -41,7 +41,7 @@ function useGuardar(vista: Vista) {
   return { lista, prog };
 }
 
-/* o grupo em Dinheiro: cada objetivo com o que falta e quanto já tem; "Juntar dinheiro" no fim */
+/* o grupo em Dinheiro: cada objetivo com o que falta e quanto já tem (só o "só eu" ganha marca); "Juntar dinheiro" no fim */
 export function GrupoGuardar({ vista, aoAbrir, aoNovo }: { vista: Vista; aoAbrir: (id: string) => void; aoNovo: () => void }) {
   const { dados, eu } = useDados();
   const { lista, prog } = useGuardar(vista);
@@ -57,7 +57,7 @@ export function GrupoGuardar({ vista, aoAbrir, aoNovo }: { vista: Vista; aoAbrir
             key={g.id}
             titulo={g.title}
             icone={g.kind === 'debt' ? CreditCard : PiggyBank}
-            detalhe={`${P.falta}${casa && !g.private ? ' · da casa' : ''}`}
+            detalhe={`${P.falta}${casa && g.private ? ' · só eu' : ''}`}
             valor={brl(P.tem)}
             aoTocar={() => aoAbrir(g.id)}
             rotuloAcessivel={`${g.title}: ${brl(P.tem)} de ${brl(P.alvo)}, ${P.falta}`}
@@ -289,7 +289,7 @@ function FormObjetivo({ g, daCasa, aoFim }: { g: Objetivo | null; daCasa: boolea
   const [erros, setErros] = useState<Partial<Record<'titulo' | 'alvo' | 'porMes', string>>>({});
   const casa = dados.membros.length > 1;
   const opcoesPrazo = prazos(hoje);
-  const temPrazo = opcoesPrazo.some(o => o[0] === prazo) ? opcoesPrazo : [...opcoesPrazo.slice(0, 3), [prazo, curto(prazo)] as [string, string]];
+  const temPrazo = opcoesPrazo.some(o => o[0] === prazo) ? opcoesPrazo : [...opcoesPrazo.slice(0, 2), [prazo, curto(prazo)] as [string, string]];
   const contas = dados.contas.filter(c => c.active !== false && c.category !== 'Guardar' && (!c.private || c.created_by === eu)).slice(0, 12);
   const A = lerValor(alvo);
   const sugestao = A && A > 0 && !Number.isNaN(A) ? guardarPorMes(A, null, prazo || null, hoje) : null;

@@ -39,14 +39,17 @@ export function Rosca({ fatias, centro, sub, rotulo, tamanho = 132 }: { fatias: 
           return el;
         })}
       </Svg>
-      <Texto estilo="detalhe" className="font-semi" numberOfLines={1}>
-        {centro}
-      </Texto>
-      {sub ? (
-        <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
-          {sub}
+      {/* o texto do centro cabe no furo da rosca: quebra em até 2 linhas */}
+      <View style={{ maxWidth: tamanho * 0.56 }} className="items-center">
+        <Texto estilo="detalhe" className="text-center font-semi" numberOfLines={2}>
+          {centro}
         </Texto>
-      ) : null}
+        {sub ? (
+          <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
+            {sub}
+          </Texto>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -104,7 +107,12 @@ export function Barra({ pct, rotulo }: { pct: number; rotulo: string }) {
   const { cores } = useTema();
   const p = Math.max(0, Math.min(1, pct || 0));
   return (
-    <View accessible accessibilityRole="progressbar" accessibilityLabel={rotulo} accessibilityValue={{ min: 0, max: 100, now: Math.round(p * 100) }} className="h-2 overflow-hidden rounded-full bg-muted">
+    <View
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={rotulo}
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(p * 100) }}
+      className="h-2 overflow-hidden rounded-full bg-muted">
       <View style={{ width: `${(p * 100).toFixed(1)}%` as `${number}%`, backgroundColor: p >= 1 ? cores.success : cores['grafico-1'] }} className="h-full rounded-full" />
     </View>
   );

@@ -456,8 +456,8 @@ const MESES: [string, string][] = [
 ];
 const AVISAR: [string, string][] = [
   ['0', 'No dia'],
-  ['7', '1 semana antes'],
-  ['30', '1 mês antes'],
+  ['7', '1 semana'],
+  ['30', '1 mês'],
 ];
 export function JanelaItem({ alvo, carro, aoFechar, aoFeita }: { alvo: { it: ItemCarro | null } | null; carro: Carro; aoFechar: () => void; aoFeita: (it: ItemCarro) => void }) {
   return (
@@ -552,9 +552,9 @@ function Item({ it, c, aoFechar, aoFeita }: { it: ItemCarro | null; c: Carro; ao
         placeholder="Ex.: 10000"
         erro={erros.km}
       />
-      <Rotulo>Avisar</Rotulo>
+      <Rotulo>Avisar com quanto tempo</Rotulo>
       <View className="mb-2">
-        <Segmentado rotulo="Avisar" opcoes={AVISAR.some(x => x[0] === avisar) ? AVISAR : [...AVISAR, [avisar, `${avisar} dias antes`]]} valor={avisar} aoMudar={setAvisar} />
+        <Segmentado rotulo="Avisar" opcoes={AVISAR.some(x => x[0] === avisar) ? AVISAR : [...AVISAR.slice(0, 2), [avisar, `${avisar} dias`]]} valor={avisar} aoMudar={setAvisar} />
       </View>
       <Nota>O que vier primeiro: a data ou o km (pela média de km por dia).</Nota>
 

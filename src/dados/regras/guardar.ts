@@ -100,14 +100,13 @@ export function ritmo(g: Objetivo, P: Progresso, hoje: string): { estado: 'bom' 
   return { estado: 'atencao', frase: `Um pouco atrás. Faltam ${brl(centavos(esperado - P.tem))} para voltar ao ritmo.` };
 }
 
-/* o prazo em atalhos: 3 meses, 6 meses e dezembro (o último dia do mês) */
+/* o prazo em atalhos (três cabem numa linha no celular): 6 meses e dezembro (o último dia do mês) */
 export function prazos(hoje: string): [string, string][] {
   const d = deYmd(hoje),
     fim = (a: number, m: number) => ymd(new Date(a, m + 1, 0));
   const dez = fim(d.getFullYear(), 11) > hoje ? fim(d.getFullYear(), 11) : fim(d.getFullYear() + 1, 11);
   return [
     ['', 'Sem prazo'],
-    [fim(d.getFullYear(), d.getMonth() + 2), '3 meses'],
     [fim(d.getFullYear(), d.getMonth() + 5), '6 meses'],
     [dez, 'Dezembro'],
   ];
