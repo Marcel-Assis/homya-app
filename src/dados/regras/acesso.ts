@@ -1,0 +1,29 @@
+/* O nível de acesso de cada morador, sem tela e sem rede (testado em __tests__/morador.test.ts), como PERMS, permOf e accessHtml do
+   PWA (js/core.js e js/house.js). Responsável pode tudo; dependente tem as chaves que um responsável liga. Ver e concluir tarefas,
+   cronômetro, pontos e títulos ficam sempre liberados. Quem grava é set_member_access (v34), que confere tudo de novo no banco. */
+
+/* chave, o que a pessoa pode fazer e o padrão (vale até um responsável mudar) */
+export const PERMISSOES: [string, string, boolean][] = [
+  ['shop', 'Usar a lista de compras', true],
+  ['own_tasks', 'Criar tarefas para si', true],
+  ['mural', 'Escrever no mural', true],
+  ['edit_tasks', 'Passar tarefas para outras pessoas', false],
+  ['bills', 'Ver a aba Dinheiro', false],
+  ['house', 'Mudar as configurações da casa', false],
+  ['global_rank', 'Aparecer nas ligas entre casas', false],
+  ['task_ok', 'Ganhar pontos sem o ok de um responsável', true],
+];
+export const PADRAO: Record<string, boolean> = Object.fromEntries(PERMISSOES.map(([k, , v]) => [k, v]));
+
+type ComAcesso = { user_id: string; role?: string | null; perms?: Record<string, boolean> | null };
+export const ehResponsavel = (m?: ComAcesso | null) => !!m && m.role !== 'dependent';
+export const permDe = (m: ComAcesso | null | undefined, k: string) => ehResponsavel(m) || (m?.perms?.[k] ?? PADRAO[k] ?? false);
+
+/* quem vê a parte "Nível de acesso" no perfil de outro morador: só um responsável, e não no próprio perfil */
+export const podeMudarAcesso = (membros: ComAcesso[], eu: string, alvo: string) => alvo !== eu && ehResponsavel(membros.find(m => m.user_id === eu));
+
+/* a mudança que o banco recusaria: a casa precisa de pelo menos um responsável */
+export function erroDoAcesso(membros: ComAcesso[], alvo: string, papel: 'admin' | 'dependent') {
+  if (papel === 'admin') return null;
+  return membros.some(m => m.user_id !== alvo && ehResponsavel(m)) ? null : 'A casa precisa de pelo menos um responsável.';
+}

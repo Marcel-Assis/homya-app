@@ -74,6 +74,7 @@ export type Membro = {
   display_name: string;
   avatar: string | null;
   role?: string | null;
+  perms?: Record<string, boolean> | null;
   pix?: string | null;
   title?: string | null;
   border?: number | null;

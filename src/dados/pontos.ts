@@ -9,6 +9,7 @@ import { useCtxCasa } from './casa';
 import { useDados } from './dados';
 import { chamarFuncao, gravarLinha, novoId } from './fila';
 import { usePerfil } from './perfil';
+import { PADRAO } from './regras/acesso';
 import { inicioDaSemana, type Recado } from './regras/casa';
 import { ligaLigada, type Ranking } from './regras/ligas';
 import {
@@ -28,8 +29,7 @@ import { supabase } from './supabase';
 const erroDe = (e: unknown) => (e && typeof e === 'object' && 'message' in e ? String((e as { message: string }).message) : '');
 const SEM_REDE = 'Sem internet: tente de novo quando a conexão voltar.';
 
-/* o que um dependente pode (permOf do PWA): o padrão de cada chave vale até um responsável mudar */
-const PADRAO: Record<string, boolean> = { shop: true, own_tasks: true, mural: true, edit_tasks: false, bills: false, house: false, global_rank: false, task_ok: true };
+/* o que um dependente pode (permOf do PWA): o padrão de cada chave (regras/acesso.ts) vale até um responsável mudar */
 export function usePode() {
   const { dados, eu } = useDados();
   const m = dados.membros.find(x => x.user_id === eu) as ({ role?: string | null; perms?: Record<string, boolean> | null } & object) | undefined;
