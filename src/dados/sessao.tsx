@@ -7,6 +7,7 @@ import { ler, gravar } from '@/lib/guardado';
 import { supabase, configurado, definirCasaDoAparelho } from './supabase';
 import { carregarFila, gravarLinha, liberarFila } from './fila';
 import { esquecerAparelho } from './avisos';
+import { lojaEntrar } from './loja';
 
 /* uma linha de my_households() no banco (migração v99) */
 export type Casa = {
@@ -69,6 +70,11 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
     setCasas(lista);
     setCopia(false);
     gravar(kCasas(uid), lista);
+  }, [uid]);
+
+  /* a loja (RevenueCat) acompanha quem entrou, para a assinatura ficar no cadastro */
+  useEffect(() => {
+    lojaEntrar(uid);
   }, [uid]);
 
   /* ao entrar: a cópia do aparelho na hora, depois o banco */

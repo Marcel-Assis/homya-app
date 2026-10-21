@@ -11,7 +11,7 @@ import * as Clipboard from 'expo-clipboard';
 import { Avatar } from '@/components/Avatar';
 import { IconeComodo } from '@/components/casa/IconeComodo';
 import { JanelaComodo, JanelaFaxina, JanelaMeta, JanelaVoto } from '@/components/casa/Janelas';
-import { MaisDaCasa } from '@/components/casa/Mais';
+import { EditarLinhasDaCasa, MaisDaCasa } from '@/components/casa/Mais';
 import { JanelaMorador } from '@/components/casa/Morador';
 import { JanelaPerfil } from '@/components/eu/Perfil';
 import { Barra, Botao, Capa, Grupo, Icone, Linha, Tela, Texto, useAviso } from '@/components/ui';
@@ -141,6 +141,7 @@ export default function Casa() {
           />
         ) : null}
       </Grupo>
+      <EditarLinhasDaCasa />
 
       <JanelaMeta aberta={meta} aoFechar={() => setMeta(false)} />
       <JanelaFaxina aberta={faxina} aoFechar={() => setFaxina(false)} />
