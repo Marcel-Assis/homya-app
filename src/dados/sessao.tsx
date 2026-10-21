@@ -1,0 +1,142 @@
+/* Sessão: quem entrou, as casas da pessoa e a casa aberta neste aparelho.
+   Abre sem internet com a última cópia guardada (como o PWA), e relê do banco quando a internet volta. */
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import type { Session } from '@supabase/supabase-js';
+
+import { ler, gravar } from '@/lib/guardado';
+import { supabase, configurado, definirCasaDoAparelho } from './supabase';
+import { carregarFila, gravarLinha, liberarFila } from './fila';
+
+/* uma linha de my_households() no banco (migração v99) */
+export type Casa = {
+  id: string;
+  name: string;
+  invite_code: string | null;
+  display_name: string;
+  avatar: string | null;
+  member_count: number;
+  active: boolean;
+};
+
+type Sessao = {
+  configurado: boolean;
+  carregando: boolean;
+  sessao: Session | null;
+  casas: Casa[];
+  casa: Casa | null;
+  /* a lista veio da cópia do aparelho, sem resposta do banco */
+  copia: boolean;
+  escolherCasa: (id: string) => void;
+  mudarApelido: (nome: string) => void;
+  recarregar: () => Promise<void>;
+  sair: () => Promise<void>;
+};
+
+const Ctx = createContext<Sessao | null>(null);
+const kCasas = (uid: string) => `homya-casas-${uid}`;
+const kCasa = (uid: string) => `homya-casa-${uid}`;
+
+export function SessaoProvider({ children }: { children: ReactNode }) {
+  const [sessao, setSessao] = useState<Session | null>(null);
+  const [casas, setCasas] = useState<Casa[]>([]);
+  const [casaId, setCasaId] = useState<string | null>(null);
+  const [carregando, setCarregando] = useState(configurado);
+  const [copia, setCopia] = useState(false);
+  const uid = sessao?.user.id ?? null;
+
+  useEffect(() => {
+    if (!configurado) return;
+    supabase.auth.getSession().then(({ data }) => {
+      setSessao(data.session);
+      if (!data.session) setCarregando(false);
+    });
+    const { data } = supabase.auth.onAuthStateChange((evento, s) => {
+      setSessao(s);
+      if (evento === 'SIGNED_IN' || evento === 'TOKEN_REFRESHED') liberarFila();
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  const recarregar = useCallback(async () => {
+    if (!uid) return;
+    const r = await supabase.rpc('my_households');
+    if (r.error) {
+      setCopia(true); // sem internet: fica com a cópia do aparelho
+      return;
+    }
+    const lista = (r.data ?? []) as Casa[];
+    setCasas(lista);
+    setCopia(false);
+    gravar(kCasas(uid), lista);
+  }, [uid]);
+
+  /* ao entrar: a cópia do aparelho na hora, depois o banco */
+  useEffect(() => {
+    if (!uid) {
+      setCasas([]);
+      setCasaId(null);
+      carregarFila(null);
+      return;
+    }
+    let vivo = true;
+    (async () => {
+      setCarregando(true);
+      await carregarFila(uid);
+      const [guardadas, guardada] = await Promise.all([ler<Casa[]>(kCasas(uid), []), ler<string | null>(kCasa(uid), null)]);
+      if (!vivo) return;
+      if (guardadas.length) setCasas(guardadas);
+      setCasaId(guardada);
+      if (guardadas.length) setCarregando(false);
+      await recarregar();
+      if (vivo) setCarregando(false);
+    })();
+    return () => {
+      vivo = false;
+    };
+  }, [uid, recarregar]);
+
+  /* a casa aberta: a escolhida neste aparelho, senão a ativa, senão a primeira; com mais de uma e nenhuma escolhida, a pessoa escolhe */
+  const casa = useMemo(() => {
+    const c = casas.find(x => x.id === casaId);
+    if (c) return c;
+    if (casas.length === 1) return casas[0];
+    return null;
+  }, [casas, casaId]);
+  useEffect(() => definirCasaDoAparelho(casa?.id ?? null), [casa]);
+
+  const escolherCasa = useCallback(
+    (id: string) => {
+      setCasaId(id);
+      if (uid) gravar(kCasa(uid), id);
+    },
+    [uid],
+  );
+
+  /* exemplo da fila: o apelido muda na tela na hora e vai ao banco quando houver internet (members, como no PWA) */
+  const mudarApelido = useCallback(
+    (nome: string) => {
+      if (!uid || !casa) return;
+      const lista = casas.map(c => (c.id === casa.id ? { ...c, display_name: nome } : c));
+      setCasas(lista);
+      gravar(kCasas(uid), lista);
+      gravarLinha('members', { user_id: uid, household_id: casa.id }, { patch: { display_name: nome } }, casa.id);
+    },
+    [uid, casa, casas],
+  );
+
+  const sair = useCallback(async () => {
+    await supabase.auth.signOut();
+  }, []);
+
+  const valor = useMemo(
+    () => ({ configurado, carregando, sessao, casas, casa, copia, escolherCasa, mudarApelido, recarregar, sair }),
+    [carregando, sessao, casas, casa, copia, escolherCasa, mudarApelido, recarregar, sair],
+  );
+  return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
+}
+
+export function useSessao() {
+  const s = useContext(Ctx);
+  if (!s) throw new Error('useSessao fora do SessaoProvider');
+  return s;
+}

@@ -1,0 +1,17 @@
+# Homya (app novo): guia do projeto
+
+Leia antes de mexer. Tudo em pt-BR (código, comentários, textos, commits). Detalhes de uso: `LEIA-ME.md`.
+As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: confira a documentação da versão do `package.json`).
+
+## Regras
+- **O banco é o do PWA** (`casa-em-dia`). Este repositório não tem migrações: mudança no banco é migração no `casa-em-dia`,
+  com o "pode aplicar" do Marcel ou do Gus. Regra do banco nunca fica só no app.
+- **Segredos**: só a chave pública do Supabase, e só no `.env` (fora do git). A `service_role` nunca entra aqui.
+- **Toda gravação passa pela fila** (`gravarLinha`, `chamarFuncao` em `src/dados/fila.ts`): a tela muda na hora e funciona sem internet.
+- **Cores só por token** (`src/tema/tokens.ts` = o design system v5): classes `bg-primary`, `text-muted-foreground`…, ou `useTema().cores`
+  quando a cor vai em JavaScript. Nada de cor fixa. Regra 60-30-10: a cor de destaque só no que se toca.
+- **Use as peças de `src/components/ui`** antes de criar outra; peça nova entra lá e no `index.ts`.
+- Ícones só do Lucide (`Icone`), traço 2. Toque com pelo menos 44 px. Campo com letra de 17 px. Erro de campo embaixo do campo, nunca em aviso.
+- Layout ou navegação novos: prints antes, e aplica só com o ok do Marcel ou do Gus. Cada tela passa pelas 10 heurísticas de Nielsen.
+- PR em rascunho primeiro; ao marcar como pronto, o CI (`Testes`) roda uma vez. Merge pelo método "merge".
+- Antes de enviar: `npm run tipos` e `npm test`.

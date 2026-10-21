@@ -1,0 +1,57 @@
+/* Tema e paleta do app: Automático, Claro ou Escuro, e uma das 6 paletas. Ficam só neste aparelho, como no PWA.
+   As cores entram na raiz como variáveis (vars do NativeWind) e também saem em useTema().cores, para o que pede cor
+   em JavaScript (ícones, barra de status, navegação). */
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useColorScheme, View } from 'react-native';
+import { vars } from 'nativewind';
+
+import { ler, gravar } from '@/lib/guardado';
+import { coresDe, CORES, type Cores, type Modo, type Paleta } from './tokens';
+
+export type PrefModo = 'auto' | Modo;
+type Tema = {
+  cores: Cores;
+  modo: Modo;
+  prefModo: PrefModo;
+  paleta: Paleta;
+  setPrefModo: (m: PrefModo) => void;
+  setPaleta: (p: Paleta) => void;
+};
+
+const Ctx = createContext<Tema | null>(null);
+const CHAVE = 'homya-aparencia';
+
+export function TemaProvider({ children }: { children: ReactNode }) {
+  const sistema = useColorScheme();
+  const [prefModo, setPrefModo] = useState<PrefModo>('auto');
+  const [paleta, setPaleta] = useState<Paleta>('rosa');
+  const [pronto, setPronto] = useState(false);
+
+  useEffect(() => {
+    ler(CHAVE, { modo: 'auto' as PrefModo, paleta: 'rosa' as Paleta }).then(p => {
+      setPrefModo(p.modo);
+      setPaleta(p.paleta);
+      setPronto(true);
+    });
+  }, []);
+  useEffect(() => {
+    if (pronto) gravar(CHAVE, { modo: prefModo, paleta });
+  }, [pronto, prefModo, paleta]);
+
+  const modo: Modo = prefModo === 'auto' ? (sistema === 'dark' ? 'escuro' : 'claro') : prefModo;
+  const cores = useMemo(() => coresDe(modo, paleta), [modo, paleta]);
+  const estilo = useMemo(() => vars(Object.fromEntries(CORES.map(c => [`--${c}`, cores[c]]))), [cores]);
+  const valor = useMemo(() => ({ cores, modo, prefModo, paleta, setPrefModo, setPaleta }), [cores, modo, prefModo, paleta]);
+
+  return (
+    <Ctx.Provider value={valor}>
+      <View style={[{ flex: 1, backgroundColor: cores.background }, estilo]}>{children}</View>
+    </Ctx.Provider>
+  );
+}
+
+export function useTema() {
+  const t = useContext(Ctx);
+  if (!t) throw new Error('useTema fora do TemaProvider');
+  return t;
+}

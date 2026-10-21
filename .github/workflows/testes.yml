@@ -1,0 +1,25 @@
+# Testes do app: tipos, testes de unidade e a compilação web. Roda uma vez quando o PR sai do rascunho
+# (como no PWA) e quando alguém pede em Actions › Testes › Run workflow.
+name: Testes
+on:
+  pull_request:
+    types: [ready_for_review]
+  workflow_dispatch:
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npx jest --ci
+      - name: Compilação web (confere que o app monta)
+        run: npx expo export --platform web --output-dir dist
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: https://exemplo.supabase.co
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: chave-de-teste

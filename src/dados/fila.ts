@@ -1,0 +1,122 @@
+/* A fila de gravação: guarda no aparelho o que a pessoa mudou e envia em ordem quando há internet.
+   Sem internet, o que se faz fica guardado (e aparece no selo "Sem internet · N mudanças guardadas").
+   Login vencido: espera a pessoa entrar de novo. O banco recusou: tira da fila e avisa. */
+import NetInfo from '@react-native-community/netinfo';
+
+import { ler, gravar } from '@/lib/guardado';
+import { supabase } from './supabase';
+import { desfecho, ehRpc, enfileirar, type Linha, type Op } from './fila-regras';
+
+type Estado = { pendentes: number; semRede: boolean; semLogin: boolean };
+type Ouvinte = (e: Estado) => void;
+type AoRecusar = (op: Op, msg: string) => void;
+
+let uid: string | null = null;
+let log: Op[] = [];
+let enviando = false;
+let semRede = false;
+let semLogin = false;
+let espera: ReturnType<typeof setTimeout> | null = null;
+const ouvintes = new Set<Ouvinte>();
+let aoRecusar: AoRecusar = () => {};
+
+const chave = () => (uid ? `homya-fila-${uid}` : null);
+const estado = (): Estado => ({ pendentes: log.length, semRede, semLogin });
+const avisar = () => ouvintes.forEach(f => f(estado()));
+const salvar = () => {
+  const k = chave();
+  if (k) gravar(k, log.length ? log : null);
+  avisar();
+};
+
+export function ouvirFila(f: Ouvinte) {
+  ouvintes.add(f);
+  f(estado());
+  return () => void ouvintes.delete(f);
+}
+export const quandoRecusar = (f: AoRecusar) => {
+  aoRecusar = f;
+};
+
+/* ao entrar (ou trocar de conta): o que ficou sem enviar da última vez. A fila de outra conta fica guardada com ela. */
+export async function carregarFila(id: string | null) {
+  if (id === uid) return;
+  uid = id;
+  log = id ? await ler<Op[]>(chave()!, []) : [];
+  semLogin = false;
+  avisar();
+  enviar();
+}
+
+export function gravarLinha(t: string, m: Linha, op: { ins?: Linha; patch?: Linha; del?: true }, casa: string | null) {
+  log = enfileirar(log, { t, m, ...op, casa, em: new Date().toISOString() });
+  salvar();
+  agendar();
+}
+
+export function chamarFuncao(rpc: string, args: Linha, casa: string | null) {
+  log = enfileirar(log, { rpc, args, casa, em: new Date().toISOString() });
+  salvar();
+  agendar();
+}
+
+/* junta toques seguidos num envio só (como o WQ_IDLE do PWA) */
+function agendar(ms = 600) {
+  if (espera) clearTimeout(espera);
+  espera = setTimeout(enviar, ms);
+}
+
+async function mandar(op: Op) {
+  if (ehRpc(op)) {
+    const q = supabase.rpc(op.rpc, op.args);
+    return op.casa ? q.setHeader('x-casa', op.casa) : q;
+  }
+  const tab = supabase.from(op.t);
+  let q;
+  if (op.ins) q = tab.insert({ ...op.ins, ...op.m });
+  else if (op.del) q = tab.delete().match(op.m);
+  else q = tab.update(op.patch ?? {}).match(op.m);
+  return op.casa ? q.setHeader('x-casa', op.casa) : q;
+}
+
+export async function enviar() {
+  if (enviando || !uid || semLogin) return;
+  enviando = true;
+  try {
+    while (log.length) {
+      const op = log[0];
+      let r: { error: { message: string } | null; status: number };
+      try {
+        r = await mandar(op);
+      } catch {
+        r = { error: { message: 'sem rede' }, status: 0 };
+      }
+      // a linha nova já chegou numa tentativa cuja resposta se perdeu: o banco diz que ela existe (409), e está tudo certo
+      const d = !ehRpc(op) && op.ins && r.status === 409 ? 'ok' : desfecho(r.status, !!r.error);
+      if (d === 'sem-rede') {
+        if (!semRede) { semRede = true; avisar(); }
+        agendar(15000); // tenta de novo sozinha; a volta da internet também chama enviar()
+        return;
+      }
+      if (d === 'sem-login') { semLogin = true; avisar(); return; }
+      log = log.slice(1);
+      if (d === 'recusada') aoRecusar(op, r.error?.message ?? '');
+      semRede = false;
+      salvar();
+    }
+  } finally {
+    enviando = false;
+  }
+}
+
+/* depois de entrar de novo */
+export function liberarFila() {
+  semLogin = false;
+  avisar();
+  enviar();
+}
+
+NetInfo.addEventListener(s => {
+  if (s.isConnected && s.isInternetReachable !== false) enviar();
+  else if (s.isConnected === false && !semRede) { semRede = true; avisar(); }
+});
