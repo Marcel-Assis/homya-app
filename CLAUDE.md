@@ -1,0 +1,24 @@
+# Homya (app novo): guia do projeto
+
+Leia antes de mexer. Tudo em pt-BR (código, comentários, textos, commits). Detalhes de uso: `LEIA-ME.md`.
+As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: confira a documentação da versão do `package.json`).
+
+## Regras
+- **O banco é o do PWA** (`casa-em-dia`). Este repositório não tem migrações: mudança no banco é migração no `casa-em-dia`,
+  com o "pode aplicar" do Marcel ou do Gus. Regra do banco nunca fica só no app.
+- **Segredos**: só a chave pública do Supabase, e só no `.env` (fora do git). A `service_role` nunca entra aqui.
+- **Toda gravação passa pela fila** (`gravarLinha`, `chamarFuncao` em `src/dados/fila.ts`): a tela muda na hora e funciona sem internet.
+- **Cores só por token** (`src/tema/tokens.ts` = o design system v5): classes `bg-primary`, `text-muted-foreground`…, ou `useTema().cores`
+  quando a cor vai em JavaScript. Nada de cor fixa. Regra 60-30-10: a cor de destaque só no que se toca.
+- **Identidade (estilo Ticto, Gus 21/10)**: cores só do brand book da Ticto (paleta padrão Índigo e as outras 4 tiradas da marca; o rosa saiu de vez; fora dele só o verde de feito e o vermelho de atrasado), fonte Hanken Grotesk (peso pela família: `font-leve`…`font-forte`,
+  nunca `font-bold`), caixas com borda fina, botão em pílula. Degradê só no sol desfocado (`Sol`, sem borda nenhuma): na capa preta
+  do alto da tela (`Capa`) e no fundo do Entrar; nunca dentro do símbolo. Menu de baixo "Brilho" (`MenuBrilho`, Gus 21/10):
+  Hoje · Eu · + · Casa · Dinheiro, com Compras dentro da Casa, e ícones próprios no desenho do H (`IconeHomya`; o Hoje é o símbolo). Símbolo: o H com o corte sob a barra (`SIMBOLO_H` em `src/components/Logo.tsx`).
+- **Toda tela segue o manual da marca** (https://claude.ai/artifact/M5tN79DWB3J6or6DcpwmzR, Gus 21/10): nada copia o visual do PWA que está no ar.
+  Link e ícone de linha em branco (preto no claro), nunca na cor de destaque e sem quadradinho colorido atrás; a cor de destaque
+  fica para o que está escolhido (aba aberta, opção marcada) e o foco. Topo com a linha de contexto e o sino, título fino, uma capa (`Capa`) no alto para o que decide algo, blocos (`Bloco`) e listas abaixo.
+- **Use as peças de `src/components/ui`** antes de criar outra; peça nova entra lá e no `index.ts`.
+- Ícones só do Lucide (`Icone`), traço 2. Toque com pelo menos 44 px. Campo com letra de 17 px. Erro de campo embaixo do campo, nunca em aviso.
+- Layout ou navegação novos: prints antes, e aplica só com o ok do Marcel ou do Gus. Cada tela passa pelas 10 heurísticas de Nielsen.
+- PR em rascunho primeiro; ao marcar como pronto, o CI (`Testes`) roda uma vez. Merge pelo método "merge".
+- Antes de enviar: `npm run tipos` e `npm test`.
