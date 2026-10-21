@@ -3,9 +3,9 @@
    terminada (o tempo do hábito) soma 1 no dia. Meditar é o mesmo relógio, sem o círculo mandar. */
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, View } from 'react-native';
-import { ChevronLeft, ChevronRight } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, Coffee, Ear, Eye, Flower, Hand } from 'lucide-react-native';
 
-import { Botao, Janela, Segmentado, Texto, useAviso } from '@/components/ui';
+import { Botao, Icone, Janela, Segmentado, Texto, useAviso } from '@/components/ui';
 import { useHabitos } from '@/dados/habitos';
 import { num, type Habito } from '@/dados/regras/habitos';
 import { ATERRAR, cfgCalma, fase, PASSOS, relogio, sessoesHoje } from '@/dados/regras/habitos/respirar';
@@ -66,7 +66,7 @@ function Guiada({ g, aoFim }: { g: Habito | null; aoFim: () => void }) {
   const terminar = () => {
     if (g && ctx && seg >= Math.min(alvo, 60)) {
       const n = sessoesHoje(g, ctx);
-      aviso(`🧘 ${g.title}: ${n + 1} hoje`, { desfazer: definirDia(g, n + 1) });
+      aviso(`${g.title}: ${n + 1} hoje`, { desfazer: definirDia(g, n + 1) });
     }
     aoFim();
   };
@@ -103,11 +103,11 @@ function Guiada({ g, aoFim }: { g: Habito | null; aoFim: () => void }) {
 /* 5-4-3-2-1: um passo por vez, anterior e próximo à vista */
 function Aterrar({ aoFim }: { aoFim: () => void }) {
   const [i, setI] = useState(0);
-  const [e, t, d] = ATERRAR[i];
+  const [, t, d] = ATERRAR[i];
   return (
     <View>
       <View className="mb-6 items-center rounded-lg border border-border bg-card p-6">
-        <Texto className="text-numero">{e}</Texto>
+        <Icone icone={[Eye, Hand, Ear, Flower, Coffee][i]} tamanho={32} />
         <Texto estilo="titulo" className="mt-3 text-center" accessibilityLiveRegion="polite">
           {t}
         </Texto>

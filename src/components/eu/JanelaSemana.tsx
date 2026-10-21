@@ -10,7 +10,7 @@ import { useDados } from '@/dados/dados';
 import { useHabitos } from '@/dados/habitos';
 import { anterior, inicio, proximo, type Ctx } from '@/dados/regras/habitos';
 import { ATRAPALHOU, faixaDaSemana, minutosTexto, NOTAS_SEMANA, seuMes, suaSemana, type LinhaHabito } from '@/dados/regras/habitos/mes';
-import { emojiDe } from '@/dados/regras/habitos/tipos';
+import { iconeDo } from './IconeHabito';
 
 export type Periodo = 'w' | 'm';
 
@@ -74,7 +74,7 @@ function Habitos({ linhas, aoAbrir }: { linhas: LinhaHabito[]; aoAbrir: (id: str
   return (
     <Grupo rotulo="Hábitos">
       {linhas.map(r => (
-        <Linha key={r.g.id} titulo={`${emojiDe(r.g)} ${r.g.title}`} detalhe={r.detalhe} valor={r.valor} aoTocar={() => aoAbrir(r.g.id)} />
+        <Linha key={r.g.id} titulo={r.g.title} icone={iconeDo(r.g.kind)} detalhe={r.detalhe} valor={r.valor} aoTocar={() => aoAbrir(r.g.id)} />
       ))}
     </Grupo>
   );

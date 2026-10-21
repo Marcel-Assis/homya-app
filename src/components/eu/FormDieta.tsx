@@ -68,7 +68,7 @@ export function FormDieta({ g, aoFim }: { g: Habito | null; aoFim: (id: string |
     const priv = dados.membros.length <= 1;
     const { g: novo, desfazer } = criar({ kind: 'diet', title: 'Dieta', emoji: null, private: priv, ...r.row });
     aoFim(novo?.id ?? null);
-    aviso('🥗 Dieta começou', { desfazer });
+    aviso('Dieta começou', { desfazer });
   };
 
   const P = PERIODOS_DIETA[f.per];

@@ -10,7 +10,6 @@ import { doDia, num, podeMarcar, type Ctx, type Habito } from '@/dados/regras/ha
 import { progresso } from '@/dados/regras/habitos/progresso';
 import { aguaDoDia, AGUA, ml } from '@/dados/regras/habitos/agua';
 import { cfgDe } from '@/dados/regras/habitos';
-import { emojiDe } from '@/dados/regras/habitos/tipos';
 import { cn } from '@/lib/cn';
 
 type Props = { g: Habito; c: Ctx; rapido?: boolean; aoAbrir: () => void; aoRespirar?: () => void; aoLutar?: () => void };
@@ -36,7 +35,7 @@ export function LinhaHabito({ g, c, rapido, aoAbrir, aoRespirar, aoLutar }: Prop
       acao = {
         t: '+ copo',
         rot: `Tomei um copo de ${ml(cup)}`,
-        fn: () => aviso(`💧 ${ml(tem + cup)} hoje`, { desfazer: definirDia(g, tem + cup) }),
+        fn: () => aviso(`${ml(tem + cup)} de água hoje`, { desfazer: definirDia(g, tem + cup) }),
       };
     } else if (g.kind === 'calm' && aoRespirar) acao = { t: 'Respirar', rot: 'Respirar agora', fn: aoRespirar };
     else if (g.kind === 'fight' && aoLutar) acao = { t: 'Lutar', rot: 'Começar os rounds', fn: aoLutar };
@@ -65,7 +64,7 @@ export function LinhaHabito({ g, c, rapido, aoAbrir, aoRespirar, aoLutar }: Prop
         onPress={aoAbrir}
         accessibilityRole="button"
         accessibilityLabel={`${g.title}: ${P.val}${P.de ? ` de ${P.de}` : ''}, ${st}`}>
-        <Texto numberOfLines={2}>{`${emojiDe(g)} ${g.title}`}</Texto>
+        <Texto numberOfLines={2}>{g.title}</Texto>
         {det ? (
           <Texto estilo="detalhe" tom={g.status === 'done' || P.pct >= 1 ? 'feito' : 'suave'} numberOfLines={1}>
             {det}

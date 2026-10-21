@@ -1,13 +1,16 @@
-/* A pessoa: a inicial em branco sobre o degradê frio da marca, com a borda que ela escolheu (bordas/Borda.tsx). No alto das telas, abre Eu. */
+/* A pessoa: a foto de perfil (v155) ou a inicial em branco sobre o degradê frio da marca, com a borda que ela escolheu
+   (bordas/Borda.tsx). foto é o caminho no Storage (members.photo). No alto das telas, abre Eu. */
 import { useId } from 'react';
-import { View } from 'react-native';
+import { Image, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 
 import { useTema } from '@/tema/TemaProvider';
 import { Texto } from './ui/Texto';
 import { ComBorda } from './bordas/Borda';
+import { useFoto } from '@/dados/foto';
 
-export function Avatar({ nome, tamanho = 36, borda, parado }: { nome: string; tamanho?: number; borda?: number | null; parado?: boolean }) {
+export function Avatar({ nome, tamanho = 36, borda, parado, foto }: { nome: string; tamanho?: number; borda?: number | null; parado?: boolean; foto?: string | null }) {
+  const url = useFoto(foto);
   const { cores } = useTema();
   const id = useId().replace(/:/g, '');
   const letra = tamanho >= 56 ? 'text-titulo' : 'text-rotulo';
@@ -23,8 +26,12 @@ export function Avatar({ nome, tamanho = 36, borda, parado }: { nome: string; ta
           </Defs>
           <Circle cx={tamanho / 2} cy={tamanho / 2} r={tamanho / 2} fill={`url(#${id})`} />
         </Svg>
-        {/* branco sobre o degradê: igual nos dois temas */}
-        <Texto className={`font-semi ${letra} text-capa-texto`}>{(nome.trim()[0] ?? '?').toUpperCase()}</Texto>
+        {url ? (
+          <Image source={{ uri: url }} style={{ width: tamanho, height: tamanho, borderRadius: tamanho / 2 }} accessibilityIgnoresInvertColors />
+        ) : (
+          /* branco sobre o degradê: igual nos dois temas */
+          <Texto className={`font-semi ${letra} text-capa-texto`}>{(nome.trim()[0] ?? '?').toUpperCase()}</Texto>
+        )}
       </View>
     </ComBorda>
   );

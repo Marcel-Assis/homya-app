@@ -10,7 +10,8 @@ import { useDados } from '@/dados/dados';
 import { useHabitos } from '@/dados/habitos';
 import { dono, GPER, GPLU, pausaAte, pausadoAgora, podeMarcar, sequencia, type Ctx, type Habito } from '@/dados/regras/habitos';
 import { perfDe, progresso } from '@/dados/regras/habitos/progresso';
-import { DO_SEU_JEITO, emojiDe, PRONTOS, TIPOS } from '@/dados/regras/habitos/tipos';
+import { DO_SEU_JEITO, PRONTOS, TIPOS } from '@/dados/regras/habitos/tipos';
+import { IconeHabito } from './IconeHabito';
 import type { FormHabito as Form } from '@/dados/regras/habitos/form';
 import { curto } from '@/lib/datas';
 import { Desempenho } from './Desempenho';
@@ -44,7 +45,7 @@ export function JanelaHabito({ alvo, aoFechar, aoRespirar, aoLutar }: { alvo: Al
         ? 'Editar'
         : P.p === 'pausar'
           ? 'Pausar'
-          : `${emojiDe(g)} ${g.title}`;
+          : g.title;
   const voltar = novo
     ? P.p === 'form' && !(alvo && 'kind' in alvo && alvo.kind)
       ? () => setPag({ p: 'tipo' })
@@ -98,7 +99,9 @@ function EscolherTipo({ aoEscolher }: { aoEscolher: (k: string) => void }) {
       accessibilityLabel={`${TIPOS[k].l}: ${TIPOS[k].frase}`}
       onPress={() => aoEscolher(k)}
       className="min-h-[56px] flex-row items-center gap-3 px-4 py-2 active:bg-accent">
-      <Texto className="w-8 text-center text-titulo">{TIPOS[k].e}</Texto>
+      <View className="w-8 items-center">
+        <IconeHabito kind={k} tamanho={22} />
+      </View>
       <View className="flex-1">
         <Texto>{TIPOS[k].l}</Texto>
         <Texto estilo="detalhe" tom="suave">
@@ -233,7 +236,7 @@ function VerHabito({
           {g.status === 'done' ? (
             <Linha titulo="Voltar a fazer" icone={CirclePlay} aoTocar={() => aviso(`${g.title} voltou`, { desfazer: reabrir(g) })} />
           ) : (
-            <Linha titulo="Marcar como conquistado" icone={Trophy} aoTocar={() => aviso(`${emojiDe(g)} ${g.title} conquistado!`, { desfazer: conquistar(g) })} />
+            <Linha titulo="Marcar como conquistado" icone={Trophy} aoTocar={() => aviso(`${g.title} conquistado!`, { desfazer: conquistar(g) })} />
           )}
           <Linha titulo="Excluir" icone={Trash2} perigo aoTocar={tirar} />
         </Grupo>

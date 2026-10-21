@@ -6,6 +6,7 @@ import { Pressable, View } from 'react-native';
 import { Check, ChevronLeft, ChevronRight, Minus, Plus, Play, ShoppingCart } from 'lucide-react-native';
 
 import { Botao, Campo, Fichas, Grupo, Icone, Linha, LinhaItem, Segmentado, Texto, useAviso } from '@/components/ui';
+import { ICONE_HUMOR } from './IconeHabito';
 import { useHabitos } from '@/dados/habitos';
 import { useDados } from '@/dados/dados';
 import { useCompras } from '@/dados/compras';
@@ -16,7 +17,7 @@ import { horasDeSono, noite, noHorario, noiteDeHoje, sonoDe, dicaSono } from '@/
 import { km, minutosDaCorrida, ritmo } from '@/dados/regras/habitos/corrida';
 import { exercicios, nomeDoExercicio, series, sugestaoCarga, treinoDoDia, ultimaVez } from '@/dados/regras/habitos/treino';
 import { ESTUDO, daVez, deHoje, hm as hmEstudo } from '@/dados/regras/habitos/estudo';
-import { cfgCalma, MODOS_CALMA, sessoesHoje } from '@/dados/regras/habitos/respirar';
+import { cfgCalma, sessoesHoje } from '@/dados/regras/habitos/respirar';
 import { cfgLuta, lutaHoje, lutaTexto } from '@/dados/regras/habitos/luta';
 import { erroDoRegistro, livroAtual, livros, livrosDepois, paginas, paginasDoRegistro, previsao, cfgDosLivros } from '@/dados/regras/habitos/leitura';
 import { diaDoCiclo, FLUXOS, infoCiclo, limparInfo, listaDeSintomas, AVISO_CICLO } from '@/dados/regras/habitos/ciclo';
@@ -165,7 +166,7 @@ function Agua({ g, c }: Props) {
   const mudar = (d: number) => {
     const novo = Math.max(0, cur + d);
     const desfazer = definirDia(g, novo, dia);
-    aviso(d > 0 ? `💧 ${ml(novo)}${dia === c.hoje ? ' hoje' : ` em ${curto(dia)}`}` : `Tirado um copo · ${ml(novo)}`, { desfazer });
+    aviso(d > 0 ? `${ml(novo)} de água${dia === c.hoje ? ' hoje' : ` em ${curto(dia)}`}` : `Tirado um copo · ${ml(novo)}`, { desfazer });
   };
   return (
     <View className="mb-6">
@@ -194,7 +195,7 @@ function Humor({ g, c }: Props) {
       .filter(Boolean);
   const escolher = (n: number) => {
     const desfazer = definirDia(g, n, dia, e?.note ?? null);
-    aviso(`${HUMORES[n - 1][1]} ${HUMORES[n - 1][2]}${dia === c.hoje ? ' hoje' : ` em ${curto(dia)}`}`, { desfazer });
+    aviso(`Humor: ${HUMORES[n - 1][2].toLowerCase()}${dia === c.hoje ? ' hoje' : ` em ${curto(dia)}`}`, { desfazer });
   };
   const tag = (t: string) => {
     if (!v) return;
@@ -205,7 +206,7 @@ function Humor({ g, c }: Props) {
     <View className="mb-6">
       <TrocarDia dia={dia} aoMudar={setDia} />
       <View accessibilityRole="radiogroup" accessibilityLabel="Como você está?" className="mb-4 flex-row justify-between">
-        {HUMORES.map(([n, emo, nome]) => (
+        {HUMORES.map(([n, , nome]) => (
           <Pressable
             key={n}
             accessibilityRole="radio"
@@ -213,7 +214,7 @@ function Humor({ g, c }: Props) {
             accessibilityState={{ selected: v === n }}
             onPress={() => escolher(n)}
             className={`min-h-[64px] flex-1 items-center justify-center rounded-lg border ${v === n ? 'border-primary bg-accent' : 'border-transparent'}`}>
-            <Texto className="text-chamada">{emo}</Texto>
+            <Icone icone={ICONE_HUMOR[n]} tamanho={30} cor={v === n ? 'foreground' : 'muted-foreground'} />
           </Pressable>
         ))}
       </View>
@@ -244,7 +245,7 @@ function Sono({ g, c }: Props) {
     if (h < 1 || h > 16) return setErro({ campo: 'wake', frase: 'Confira os horários: a noite precisa ter de 1 a 16 horas.' });
     const volta = hoje ? apagarRegistro(hoje) : null;
     const { desfazer } = registrar(g, h, { note: `${bed}|${wake}` });
-    aviso(noHorario(g, { bed, h }) ? '😴 Noite no horário' : 'Noite anotada', { desfazer: () => (desfazer(), volta?.()) });
+    aviso(noHorario(g, { bed, h }) ? 'Noite no horário' : 'Noite anotada', { desfazer: () => (desfazer(), volta?.()) });
   };
   const dica = dicaSono(g, c);
   return (
@@ -296,7 +297,7 @@ function Corrida({ g, c }: Props) {
       : registrar(g, d, { note: min ? String(min) : null }).desfazer;
     setK('');
     setT('');
-    aviso(`🏃 ${km(d)} anotados${min ? ` · ${ritmo(min, d).replace(' por km', '/km')}` : ''}`, { desfazer });
+    aviso(`${km(d)} anotados${min ? ` · ${ritmo(min, d).replace(' por km', '/km')}` : ''}`, { desfazer });
   };
   return (
     <View className="mb-6">
@@ -347,7 +348,7 @@ function Treino({ g, c }: Props) {
     if (!(s >= 1 && s <= 20) || !(r >= 1 && r <= 200)) return setErro('Escreva as séries (1 a 20) e as repetições, como 3 e 10.');
     const prev = ultimaVez(g, c, ex!, c.hoje);
     const desfazer = definirDia(g, p, c.hoje, `${ex}|${s}|${r}`, { s: Array.from({ length: s }, () => [p, r]) });
-    aviso(prev && p > prev.kg ? `💪 Novo peso: +${fmt(p - prev.kg)} kg` : 'Anotado', { desfazer });
+    aviso(prev && p > prev.kg ? `Novo peso: +${fmt(p - prev.kg)} kg` : 'Anotado', { desfazer });
     setEx(null);
   };
   if (ex) {
@@ -409,7 +410,7 @@ function Estudo({ g, c }: Props) {
     const m = Math.round(num(lerNumero(min)));
     if (!(m >= 1 && m <= 600)) return setErro('Escreva quantos minutos, de 1 a 600.');
     const { desfazer } = registrar(g, m, { note: sid || null });
-    aviso(`🎓 ${hmEstudo(m)} de ${x.subj.find(s => s.id === sid)?.n || 'estudo'}`, { desfazer });
+    aviso(`${hmEstudo(m)} de ${x.subj.find(s => s.id === sid)?.n || 'estudo'}`, { desfazer });
   };
   return (
     <View className="mb-6">
@@ -448,12 +449,7 @@ function Calma({ g, c, aoRespirar }: Props & { aoRespirar?: () => void }) {
   return (
     <View className="mb-6 gap-2">
       {aoRespirar ? <Botao titulo={`Começar · ${x.min} min`} icone={Play} onPress={aoRespirar} /> : null}
-      <Botao
-        titulo="Já fiz, marcar"
-        tipo="contorno"
-        icone={Check}
-        onPress={() => aviso(`${MODOS_CALMA[x.mode]?.[0] || '🌬️'} Sessão anotada`, { desfazer: definirDia(g, n + 1) })}
-      />
+      <Botao titulo="Já fiz, marcar" tipo="contorno" icone={Check} onPress={() => aviso('Sessão anotada', { desfazer: definirDia(g, n + 1) })} />
     </View>
   );
 }
@@ -468,7 +464,7 @@ function Luta({ g, c, aoLutar }: Props & { aoLutar?: () => void }) {
     <View className="mb-6 gap-2">
       <Nota>{`${lutaTexto(x)}, ${x.rest} s de descanso`}</Nota>
       {aoLutar ? <Botao titulo="Começar o treino" icone={Play} onPress={aoLutar} /> : null}
-      <Botao titulo="Já treinei, marcar" tipo="contorno" icone={Check} onPress={() => aviso('🥊 Treino anotado', { desfazer: definirDia(g, n + 1) })} />
+      <Botao titulo="Já treinei, marcar" tipo="contorno" icone={Check} onPress={() => aviso('Treino anotado', { desfazer: definirDia(g, n + 1) })} />
     </View>
   );
 }
@@ -494,7 +490,7 @@ function Leitura({ g, c }: Props) {
     const dep = livrosDepois(g, f, c.hoje),
       voltaCfg = b ? mudarCfg(g, cfgDosLivros(g, dep.books, (g.cfg?.cur as string) ?? null)) : null;
     setV('');
-    aviso(dep.fim && b ? `🎉 Você terminou ${b.t}!` : `📚 ${paginas(n)} anotadas`, { desfazer: () => (volta(), voltaCfg?.()) });
+    aviso(dep.fim && b ? `Você terminou ${b.t}!` : `${paginas(n)} anotadas`, { desfazer: () => (volta(), voltaCfg?.()) });
   };
   const salvarLivro = () => {
     if (!novo) return;
@@ -507,7 +503,7 @@ function Leitura({ g, c }: Props) {
     const desfazer = mudarCfg(g, cfgDosLivros(g, [...livros(g), nb], nb.id));
     setNovo(null);
     setModo('p');
-    aviso(`📚 ${t}: bom começo!`, { desfazer });
+    aviso(`${t}: bom começo!`, { desfazer });
   };
   if (novo)
     return (

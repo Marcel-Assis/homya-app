@@ -146,9 +146,9 @@ export function useHabitos() {
           const feita = dados.conclusoes.find(c => c.user_id === eu && mesmaTarefa(c.title, g.task_title!) && c.completed_at.slice(0, 10) >= hoje);
           if (feita) return { texto: `Já conta hoje: “${g.task_title}” foi concluída` };
           const t = dados.tarefas.find(x => x.status === 'open' && mesmaTarefa(x.title, g.task_title!) && x.due_date <= hoje && (!x.assigned_to || x.assigned_to === eu));
-          if (t) return { texto: `${g.emoji || '💪'} Marcado hoje · ${t.title}`, desfazer: concluir(t) };
+          if (t) return { texto: `Marcado hoje · ${t.title}`, desfazer: concluir(t) };
         }
-        return { texto: `${g.emoji || '💪'} Marcado hoje`, desfazer: registrar(g, 1).desfazer };
+        return { texto: 'Marcado hoje', desfazer: registrar(g, 1).desfazer };
       }
       const { desfazer } = registrar(g, 1);
       const n = dados.entradas.filter(e => e.goal_id === g.id && e.user_id === eu && e.on_day === hoje).reduce((a, e) => a + Number(e.amount), 0) + 1;
@@ -282,7 +282,12 @@ export function useHabitos() {
       if (!casaId) return;
       const row = { ...n, household_id: casaId, updated_at: new Date().toISOString() };
       mudar(d => ({ ...d, notasSemana: [...d.notasSemana.filter(x => !(x.user_id === n.user_id && x.week === n.week)), row] }));
-      gravarLinha('week_checks', { user_id: n.user_id, week: n.week }, { ins: { household_id: casaId, rating: n.rating, tags: n.tags, updated_at: row.updated_at }, up: 'user_id,week' }, casaId);
+      gravarLinha(
+        'week_checks',
+        { user_id: n.user_id, week: n.week },
+        { ins: { household_id: casaId, rating: n.rating, tags: n.tags, updated_at: row.updated_at }, up: 'user_id,week' },
+        casaId,
+      );
     },
     [casaId, mudar],
   );

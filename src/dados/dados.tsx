@@ -178,7 +178,8 @@ async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | 
     supabase.from('bills').select('*').order('due_day'),
     supabase.from('bill_payments').select('id,bill_id,month,amount,paid,paid_by,paid_on').gte('month', mes0).limit(3000),
     supabase.from('events').select('id,title,on_day,at_time,end_day,private,created_by,yearly').order('on_day').limit(1000),
-    supabase.from('members').select('user_id,display_name,avatar,role,pix,title,border,steps_stage').order('created_at'),
+    /* members: tudo, para a foto (v155) vir quando a coluna existir */
+    supabase.from('members').select('*').order('created_at'),
     supabase.from('shopping_items').select('id,title,quantity,checked,checked_at,price,brand,added_by,created_at').order('created_at').limit(800),
     supabase.from('shopping_templates').select('id,title,quantity,uses').order('uses', { ascending: false }).limit(300),
     supabase

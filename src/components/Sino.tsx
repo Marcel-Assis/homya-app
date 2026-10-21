@@ -29,7 +29,11 @@ export function Sino() {
   };
   return (
     <>
-      <Pressable accessibilityRole="button" accessibilityLabel={novo ? 'Avisos: tem novidade da casa' : 'Avisos'} onPress={abrir} className="min-h-toque min-w-toque items-end justify-center">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={novo ? 'Avisos: tem novidade da casa' : 'Avisos'}
+        onPress={abrir}
+        className="min-h-toque min-w-toque items-end justify-center">
         <View>
           <Icone icone={Bell} tamanho={22} />
           {novo ? <View className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-background bg-destaque" /> : null}
@@ -50,7 +54,7 @@ export function Sino() {
               const h = new Date(c.completed_at);
               return (
                 <View key={c.id} className="min-h-toque flex-row items-center gap-3 px-4 py-2">
-                  <Avatar nome={nome(c.user_id)} tamanho={28} />
+                  <Avatar nome={nome(c.user_id)} tamanho={28} foto={dados.membros.find(m => m.user_id === c.user_id)?.photo} />
                   <View className="flex-1">
                     <Texto numberOfLines={1}>{c.title}</Texto>
                     <Texto estilo="detalhe" tom="suave" numberOfLines={1}>

@@ -58,3 +58,5 @@ export const DIAS_SEMANA = DIAS;
 
 /* dinheiro como no Brasil: "R$ 1.234,50" */
 export const brl = (v: number) => `R$ ${v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`;
+/* o nome sem o emoji do começo ("🍽️ Comer fora" → "Comer fora"): o banco guarda como o PWA, o app novo mostra só o texto */
+export const semEmoji = (t: string) => t.replace(/^[^\p{L}\p{N}]+/u, '');

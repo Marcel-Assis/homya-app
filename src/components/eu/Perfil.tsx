@@ -3,11 +3,12 @@
    liberar, e quantas ainda vêm na surpresa. Tudo salva ao fechar, com Desfazer. Sem "Pontos e ranking", nada disto aparece. */
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Check, Gift, Lock, Sparkles, Tag } from 'lucide-react-native';
+import { Camera, Check, CircleUser, Gift, Image as ImageIcon, Lock, Sparkles, Tag } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { Barra, Botao, Campo, Grupo, Icone, Janela, Linha, Texto, useAviso } from '@/components/ui';
 import { useSessao } from '@/dados/sessao';
+import { useTrocarFoto } from '@/dados/foto';
 import { usePerfil } from '@/dados/perfil';
 import {
   barraDaSurpresa,
@@ -41,7 +42,7 @@ export function CartaoPerfil({ aoAbrir }: { aoAbrir: () => void }) {
       accessibilityLabel={`${casa.display_name}${jogo ? `, nível ${L.n}, ${tituloDe(ctx, ctx.eu)}` : ''}. Editar perfil`}
       onPress={aoAbrir}
       className="mb-6 mt-2 flex-row items-center gap-4 active:opacity-80">
-      <Avatar nome={casa.display_name} tamanho={60} borda={jogo ? bordaDe(ctx, ctx.eu) : null} />
+      <Avatar nome={casa.display_name} tamanho={60} borda={jogo ? bordaDe(ctx, ctx.eu) : null} foto={fotoDe(ctx)} />
       <View className="flex-1">
         <Texto estilo="titulo" numberOfLines={1}>
           {casa.display_name}
@@ -83,7 +84,24 @@ export function JanelaPerfil({ aberta, inicial = 'editar', aoFechar }: { aberta:
   const [titulo, setTitulo] = useState(ctx ? tituloDe(ctx, ctx.eu) : '');
   const [borda, setBorda] = useState(ctx ? bordaDe(ctx, ctx.eu) : 1);
   const [abrindo, setAbrindo] = useState<Abrindo>(null);
+  const foto = useTrocarFoto();
+  const [enviando, setEnviando] = useState(false);
+  const [fotoErro, setFotoErro] = useState<string | null>(null);
   if (!casa || !ctx) return null;
+  const trocarFoto = async (camera: boolean) => {
+    setFotoErro(null);
+    setEnviando(true);
+    const r = await foto.escolher(camera).catch(() => ({ erro: 'Não deu para usar essa foto. Tente outra.' }));
+    setEnviando(false);
+    if (r && 'erro' in r) setFotoErro(r.erro);
+    else if (r) aviso('Foto salva');
+  };
+  const tirarFoto = async () => {
+    setFotoErro(null);
+    const r = await foto.tirar();
+    if ('erro' in r) setFotoErro(r.erro);
+    else aviso('Agora aparece a sua inicial');
+  };
 
   const antes = { nome: casa.display_name, titulo: tituloDe(ctx, ctx.eu), borda: bordaDe(ctx, ctx.eu) };
   /* fechar salva o que mudou (apelido, título e borda juntos, um Desfazer só) */
@@ -121,13 +139,23 @@ export function JanelaPerfil({ aberta, inicial = 'editar', aoFechar }: { aberta:
       {pag === 'editar' ? (
         <>
           <View className="mb-6 items-center gap-2">
-            <Avatar nome={nome || casa.display_name} tamanho={88} borda={jogo ? borda : null} />
+            <Avatar nome={nome || casa.display_name} tamanho={88} borda={jogo ? borda : null} foto={foto.atual} />
             {jogo ? (
               <Texto estilo="detalhe" tom="suave">
                 {`Nível ${nivel(ctx, ctx.eu).n} · ${titulo}`}
               </Texto>
             ) : null}
           </View>
+          {/* a foto: escolher, tirar com a câmera ou voltar à inicial (precisa de internet) */}
+          <Grupo nota={fotoErro ?? 'Quem mora com você vê a sua foto. Sem foto, aparece a sua inicial.'}>
+            <Linha
+              titulo={enviando ? 'Enviando a foto…' : foto.atual ? 'Trocar a foto' : 'Escolher uma foto'}
+              icone={ImageIcon}
+              aoTocar={enviando ? undefined : () => trocarFoto(false)}
+            />
+            <Linha titulo="Tirar uma foto" icone={Camera} aoTocar={enviando ? undefined : () => trocarFoto(true)} />
+            {foto.atual ? <Linha titulo="Usar a inicial" icone={CircleUser} aoTocar={enviando ? undefined : tirarFoto} /> : null}
+          </Grupo>
           <Campo rotulo="Apelido" value={nome} onChangeText={t => (setNome(t), setErro(null))} maxLength={24} returnKeyType="done" erro={erro} />
           {jogo ? (
             <Grupo className="mt-6" nota={proximasNota(ctx)}>
@@ -139,11 +167,21 @@ export function JanelaPerfil({ aberta, inicial = 'editar', aoFechar }: { aberta:
       ) : pag === 'titulos' ? (
         <Titulos ctx={ctx} atual={titulo} aoEscolher={t => (setTitulo(t), setPag('editar'))} />
       ) : (
-        <Bordas ctx={ctx} nome={nome || casa.display_name} atual={borda} abrindo={abrindo} aoAbrir={abrir} aoUsar={k => (setBorda(k), setAbrindo(null))} aoFecharSurpresa={() => setAbrindo(null)} />
+        <Bordas
+          ctx={ctx}
+          nome={nome || casa.display_name}
+          atual={borda}
+          abrindo={abrindo}
+          aoAbrir={abrir}
+          aoUsar={k => (setBorda(k), setAbrindo(null))}
+          aoFecharSurpresa={() => setAbrindo(null)}
+        />
       )}
     </Janela>
   );
 }
+
+const fotoDe = (c: CtxPerfil) => c.membros.find(m => m.user_id === c.eu)?.photo ?? null;
 
 const proximasNota = (c: CtxPerfil) => {
   const p = proximasBordas(c, c.eu);
@@ -205,7 +243,7 @@ function Bordas({
                 Saiu na surpresa
               </Texto>
               <View className="my-3">
-                <Avatar nome={nome} tamanho={88} borda={abrindo.k} />
+                <Avatar nome={nome} tamanho={88} borda={abrindo.k} foto={fotoDe(ctx)} />
               </View>
               <Texto estilo="titulo">{nomeDaBorda(abrindo.k)}</Texto>
               <Texto estilo="detalhe" tom="suave">
@@ -254,7 +292,7 @@ function Bordas({
             accessibilityLabel={`${b.nome}${b.rar ? `, ${b.rar}` : ''}`}
             onPress={() => aoUsar(b.k)}
             className="w-1/4 items-center gap-1.5 py-3 active:opacity-70">
-            <Avatar nome={nome} tamanho={44} borda={b.k} parado />
+            <Avatar nome={nome} tamanho={44} borda={b.k} parado foto={fotoDe(ctx)} />
             <View className="flex-row items-center gap-0.5">
               {b.k === atual ? <Icone icone={Check} tamanho={12} cor="primary" /> : null}
               <Texto estilo="detalhe" className={cn('text-micro', b.k === atual ? 'font-semi text-primary' : '')} numberOfLines={1}>

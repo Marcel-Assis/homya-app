@@ -59,7 +59,7 @@ function Relogio({ g, aoFim }: { g: Habito; aoFim: () => void }) {
   const terminar = () => {
     if (ctx && seg >= Math.min(total, 60)) {
       const n = lutaHoje(g, ctx);
-      aviso(`🥊 Treino anotado`, { desfazer: definirDia(g, n + 1) });
+      aviso('Treino anotado', { desfazer: definirDia(g, n + 1) });
     }
     aoFim();
   };

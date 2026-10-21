@@ -6,17 +6,19 @@ import { House } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { Bloco, Blocos, Capa, Grupo, Linha, Tela, Texto } from '@/components/ui';
+import { useDados } from '@/dados/dados';
 import { useSessao } from '@/dados/sessao';
 
 export default function Casa() {
   const { casa } = useSessao();
+  const { dados, eu } = useDados();
   const router = useRouter();
   if (!casa) return null;
   const pessoas = casa.member_count === 1 ? '1 pessoa' : `${casa.member_count} pessoas`;
   return (
     <Tela titulo="Casa" contexto={casa.name}>
       <View className="mb-4 flex-row items-center gap-2.5">
-        <Avatar nome={casa.display_name} tamanho={28} />
+        <Avatar nome={casa.display_name} tamanho={28} foto={dados.membros.find(m => m.user_id === eu)?.photo} />
         <Texto estilo="detalhe" tom="suave" numberOfLines={1} className="flex-1">
           {casa.member_count > 1 ? `Você e mais ${casa.member_count - 1} · ${pessoas}` : 'Só você, por enquanto'}
         </Texto>

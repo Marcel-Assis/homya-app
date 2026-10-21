@@ -11,7 +11,7 @@ import { useHabitos } from '@/dados/habitos';
 import { formDe, montarHabito, type ErroForm, type FormHabito as Form } from '@/dados/regras/habitos/form';
 import { MAX_ATIVOS, type Habito } from '@/dados/regras/habitos';
 import { meusAtivos } from '@/dados/regras/habitos/progresso';
-import { TIPOS, emojiDe } from '@/dados/regras/habitos/tipos';
+import { TIPOS } from '@/dados/regras/habitos/tipos';
 import { MODELOS, OPCOES_MODELO } from '@/dados/regras/habitos/treino';
 import { HORAS_ESTUDO } from '@/dados/regras/habitos/estudo';
 import { CONTRACEPTIVOS } from '@/dados/regras/habitos/ciclo';
@@ -114,7 +114,7 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
     }
     const { g: novo, desfazer } = criar(r.row, r.tarefa);
     aoFim(novo?.id ?? null);
-    aviso(`${emojiDe(r.row)} ${r.row.title} começou${r.tarefa ? ' · a tarefa está em Tarefas' : ''}`, { desfazer });
+    aviso(`${r.row.title} começou${r.tarefa ? ' · a tarefa está em Tarefas' : ''}`, { desfazer });
   };
 
   const nomeCampo = (

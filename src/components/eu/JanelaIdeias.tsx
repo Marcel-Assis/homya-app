@@ -9,6 +9,7 @@ import { useHabitos } from '@/dados/habitos';
 import { formDaIdeia, ideias, TEMAS, type Ideia } from '@/dados/regras/habitos/ideias';
 import type { FormHabito } from '@/dados/regras/habitos/form';
 import { Lightbulb } from 'lucide-react-native';
+import { IconeHabito } from './IconeHabito';
 
 /* a ideia vira o começo do formulário (priv "1" → só eu) */
 export const formDe = (x: Ideia): { kind: string; inicial: Partial<FormHabito> } => {
@@ -41,7 +42,9 @@ export function JanelaIdeias({ aberta, aoFechar, aoEscolher }: { aberta: boolean
               accessibilityLabel={`${x.t}. ${x.why}`}
               onPress={() => aoEscolher(x)}
               className="min-h-[56px] flex-row items-start gap-3 px-4 py-3 active:bg-accent">
-              <Texto className="w-8 text-center text-titulo">{x.e}</Texto>
+              <View className="w-8 items-center pt-0.5">
+                <IconeHabito kind={formDe(x).kind} tamanho={22} />
+              </View>
               <View className="flex-1">
                 <Texto>{x.k === L.top ? `${x.t} · comece por aqui` : x.t}</Texto>
                 <Texto estilo="detalhe" tom="suave">

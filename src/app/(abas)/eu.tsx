@@ -1,12 +1,12 @@
-/* Eu: como eu estou? (viewGoals e o perfil do PWA, num lugar só). No alto, a capa com os anéis de todos os seus hábitos, em
-   fileiras de 4 (tocar abre o hábito); depois "Hoje" (o que pede algo hoje, com o toque do dia na linha) e o resto em andamento.
+/* Eu: como eu estou? (viewGoals e o perfil do PWA, num lugar só). No alto, o painel (components/eu/PainelEu): os três anéis
+   (Hábitos, Mover, Dormir), um cartão por hábito com o toque do dia e a Constância.
    No fim, o raro: Sua semana, Seu mês, os pausados e conquistados, as ideias e Respirar; e você (perfil e bordas, Homya Plus,
    Ajustes, Aparência e a conta). Hábitos desligado em Ajustes some com a parte de cima. */
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { Calendar, ChartColumn, Check, Gem, House, Lightbulb, LogOut, Palette, Plus, Settings, Sparkles, Trophy, Wind } from 'lucide-react-native';
 
-import { Anel, Capa, Fichas, Grupo, Icone, Janela, Linha, Tela, Texto } from '@/components/ui';
+import { Capa, Fichas, Grupo, Icone, Janela, Linha, Tela, Texto } from '@/components/ui';
 import { JanelaAjustes, JanelaAparencia } from '@/components/eu/Ajustes';
 import { CartaoPerfil, JanelaPerfil } from '@/components/eu/Perfil';
 import { JanelaPlanos } from '@/components/eu/Planos';
@@ -14,16 +14,16 @@ import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
 import { JanelaIdeias, formDe as formDaIdeia } from '@/components/eu/JanelaIdeias';
 import { JanelaSemana, type Periodo } from '@/components/eu/JanelaSemana';
 import { LinhaHabito } from '@/components/eu/LinhaHabito';
+import { PainelEu } from '@/components/eu/PainelEu';
 import { Luta } from '@/components/eu/Luta';
 import { Respirar } from '@/components/eu/Respirar';
 import { useDados } from '@/dados/dados';
 import { useHabitos } from '@/dados/habitos';
 import type { Habito } from '@/dados/regras/habitos';
-import { aba, progresso, rotuloDoAnel } from '@/dados/regras/habitos/progresso';
+import { aba } from '@/dados/regras/habitos/progresso';
 import { inicio } from '@/dados/regras/habitos';
 import { ideias, type Ideia } from '@/dados/regras/habitos/ideias';
 import { NOTAS_SEMANA, notaDa, resumoDoMes } from '@/dados/regras/habitos/mes';
-import { emojiDe } from '@/dados/regras/habitos/tipos';
 import { useSessao } from '@/dados/sessao';
 import { usePerfil } from '@/dados/perfil';
 import { bordaDe, nomeDaBorda } from '@/dados/regras/perfil';
@@ -71,62 +71,24 @@ export default function Eu() {
 
   return (
     <Tela titulo="Eu" contexto={casa.display_name}>
-      {/* 1. os anéis: tudo o que é seu, à vista */}
-      {A && ctx ? (
+      {/* 1. o painel: os três anéis, um cartão por hábito (com o toque do dia) e a constância */}
+      {A && ctx && A.aneis.length ? (
+        <PainelEu ativos={A.aneis} c={ctx} aoAbrir={abrir} aoRespirar={respirar} aoLutar={setLuta} />
+      ) : A ? (
         <Capa className="mb-6">
           <Texto estilo="rotulo" className="text-capa-texto opacity-75">
             Seus hábitos
           </Texto>
-          {A.aneis.length ? (
-            <View className="-mx-1 mt-4 flex-row flex-wrap gap-y-4" accessibilityRole="list">
-              {A.aneis.map(g => {
-                const R = rotuloDoAnel(g, progresso(g, ctx));
-                return (
-                  <Pressable key={g.id} accessibilityRole="button" accessibilityLabel={R.aria} onPress={() => abrir(g.id)} className="w-1/4 items-center px-1 active:opacity-70">
-                    <Anel pct={R.pct} meio={R.feito ? undefined : emojiDe(g)} rotulo={R.aria} sobreCapa />
-                    {R.feito ? (
-                      <View className="absolute top-[22px]">
-                        <Icone icone={Check} tamanho={20} cor="success" />
-                      </View>
-                    ) : null}
-                    <Texto estilo="detalhe" className="mt-1.5 text-center text-micro text-capa-texto" numberOfLines={1}>
-                      {R.rot}
-                    </Texto>
-                    {R.per ? (
-                      <Texto estilo="detalhe" className="text-center text-micro text-capa-texto opacity-60" numberOfLines={1}>
-                        {R.per}
-                      </Texto>
-                    ) : null}
-                  </Pressable>
-                );
-              })}
-            </View>
-          ) : (
-            <>
-              <Texto estilo="titulo" className="mt-2 font-regular text-capa-texto">
-                Nenhum hábito ainda
-              </Texto>
-              <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">
-                Água, leitura, sono, treino: o Homya registra e mostra o seu desempenho.
-              </Texto>
-            </>
-          )}
+          <Texto estilo="titulo" className="mt-2 font-regular text-capa-texto">
+            Nenhum hábito ainda
+          </Texto>
+          <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">
+            Água, leitura, sono, treino: o Homya registra e mostra o seu desempenho.
+          </Texto>
         </Capa>
       ) : null}
-
-      {/* 2. o que pede algo hoje, com o toque do dia */}
-      {A && ctx && A.hoje.length ? (
-        <Grupo rotulo={`Hoje · ${A.hoje.length}`}>
-          {A.hoje.map(g => (
-            <LinhaHabito key={g.id} g={g} c={ctx} rapido aoAbrir={() => abrir(g.id)} aoRespirar={() => respirar(g)} aoLutar={() => setLuta(g)} />
-          ))}
-        </Grupo>
-      ) : null}
-      {A && ctx ? (
-        <Grupo rotulo={A.resto.length ? (A.hoje.length ? 'Em andamento' : 'Seus hábitos') : undefined}>
-          {A.resto.map(g => (
-            <LinhaHabito key={g.id} g={g} c={ctx} rapido aoAbrir={() => abrir(g.id)} aoRespirar={() => respirar(g)} aoLutar={() => setLuta(g)} />
-          ))}
+      {A ? (
+        <Grupo>
           <Linha titulo="Novo hábito" icone={Plus} aoTocar={() => novo()} />
         </Grupo>
       ) : null}
@@ -137,7 +99,7 @@ export default function Eu() {
           <Texto estilo="rotulo" tom="suave" className="mb-2 ml-2">
             Para começar
           </Texto>
-          <Fichas rotulo="Ideias para começar" opcoes={sugestoes.map((x, i) => [i, `${x.e} ${x.t}`] as [number, string])} valor={null} aoTocar={i => ideia(sugestoes[i])} />
+          <Fichas rotulo="Ideias para começar" opcoes={sugestoes.map((x, i) => [i, x.t] as [number, string])} valor={null} aoTocar={i => ideia(sugestoes[i])} />
         </View>
       ) : null}
 

@@ -12,10 +12,11 @@ import { JanelaCodigo } from '@/components/compras/CodigoDeBarras';
 import { JanelaNovaLista, ListaOutra } from '@/components/compras/Outras';
 import { JanelaCompra } from '@/components/compras/UmaCompra';
 import { Botao, Campo, Capa, Grupo, Icone, Janela, Linha, Tela, Texto, Vazio, useAviso } from '@/components/ui';
+import { IconeProduto } from '@/components/IconeProduto';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { chaveProduto } from '@/dados/regras/anotar';
-import { SECOES, costumaAcabar, emojiDe, fraseVerba, listasOutras, previsao, secaoDe, sobraDaVerba, totalCarrinho, ultimosPrecos, type Compra, type ItemLista } from '@/dados/regras/compras';
+import { SECOES, costumaAcabar, fraseVerba, listasOutras, previsao, secaoDe, sobraDaVerba, totalCarrinho, ultimosPrecos, type Compra, type ItemLista } from '@/dados/regras/compras';
 import { brl, curto, diaFalado, hojeStr } from '@/lib/datas';
 import { cn } from '@/lib/cn';
 
@@ -169,7 +170,7 @@ function ListaMercado() {
                   onPress={() => setAberto(i)}
                   style={{ width: lado }}
                   className="min-h-[104px] justify-between rounded-lg border border-border bg-card p-3 active:bg-accent">
-                  <Texto className="text-[24px] leading-[30px]">{emojiDe(i.title, dados.secoes)}</Texto>
+                  <IconeProduto titulo={i.title} escolhas={dados.secoes} />
                   <View>
                     <Texto estilo="detalhe" numberOfLines={2} className="font-media">
                       {i.title}
@@ -263,7 +264,7 @@ function ItemDaLista({ item, preco, aoFechar }: { item: ItemLista; preco?: { pre
       <Campo rotulo="O quê" value={titulo} onChangeText={setTitulo} returnKeyType="done" />
       <Campo rotulo="Quanto" value={qtd} onChangeText={setQtd} placeholder="2 kg, 1 pacote, 12 un" returnKeyType="done" />
       <Grupo>
-        <Linha titulo="Corredor" valor={`${s.emoji} ${s.nome}`} />
+        <Linha titulo="Corredor" valor={s.nome} />
         <Linha titulo="Última vez" valor={preco ? `${brl(preco.preco)} em ${curto(preco.dia)}` : 'Sem preço ainda'} />
       </Grupo>
       <Botao
