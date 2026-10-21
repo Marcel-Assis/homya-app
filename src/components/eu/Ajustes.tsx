@@ -1,10 +1,11 @@
 /* Ajustes (SHEETS.prefs do PWA) e Aparência. "O que você usa": desligar uma parte some com ela só para você, em todos os aparelhos;
-   o que já existe continua guardado e volta ao ligar. As notificações chegam com o app instalado (a fase das lojas). */
+   o que já existe continua guardado e volta ao ligar. Notificações: a chave deste aparelho (dados/avisos.ts); na web, o site segue com as dele. */
 import { View } from 'react-native';
 import { Bell, ChartColumn, Moon, Trophy, Wallet } from 'lucide-react-native';
 
 import { EscolherPaleta } from '@/components/EscolherPaleta';
 import { Grupo, Icone, Janela, Linha, LinhaChave, Segmentado, Texto } from '@/components/ui';
+import { useAvisos } from '@/dados/avisos';
 import { usePerfil } from '@/dados/perfil';
 import { useTema, type PrefModo } from '@/tema/TemaProvider';
 
@@ -24,10 +25,33 @@ export function JanelaAjustes({ aberta, aoFechar }: { aberta: boolean; aoFechar:
         <LinhaChave titulo="Hábitos" icone={ChartColumn} ligado={on('goals')} aoMudar={v => ocultar('goals', v)} />
         <LinhaChave titulo="Pontos e ranking" icone={Trophy} ligado={on('game')} aoMudar={v => ocultar('game', v)} />
       </Grupo>
-      <Grupo nota="Os lembretes e os avisos da casa chegam com o app da loja. Por enquanto, eles seguem pelo site.">
-        <Linha titulo="Notificações" icone={Bell} valor="Em breve" />
-      </Grupo>
+      <Notificacoes />
     </Janela>
+  );
+}
+
+/* a mesma regra do site: o que chega, o limite do dia e o silêncio da noite valem para todos os aparelhos */
+const NOTA_AVISOS = 'Lembretes, contas que vencem e o que a casa fez. O que chega e o silêncio da noite são os mesmos do site. Desligar vale só para este celular.';
+
+function Notificacoes() {
+  const { estado, mudar, abrirAjustesDoCelular } = useAvisos();
+  if (estado === 'carregando') return null;
+  if (estado === 'indisponivel')
+    return (
+      <Grupo nota="Neste aparelho os avisos chegam pelo site, no homya.app. No app instalado da loja, eles chegam aqui.">
+        <Linha titulo="Notificações" icone={Bell} valor="Pelo site" />
+      </Grupo>
+    );
+  if (estado === 'bloqueado')
+    return (
+      <Grupo nota="As notificações do Homya estão desligadas nos ajustes do celular. Toque para abrir e ligar.">
+        <Linha titulo="Notificações" icone={Bell} valor="Desligadas no celular" aoTocar={abrirAjustesDoCelular} />
+      </Grupo>
+    );
+  return (
+    <Grupo nota={NOTA_AVISOS}>
+      <LinhaChave titulo="Notificações" icone={Bell} ligado={estado === 'ligado'} aoMudar={mudar} />
+    </Grupo>
   );
 }
 

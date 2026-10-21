@@ -81,6 +81,32 @@ As linhas da Casa que abrem uma página (`MaisDaCasa`, em `src/components/casa/M
 - As regras ficam em `src/dados/regras/` (`ligas.ts`, `pontos.ts`, `notas.ts`, `filmes.ts`, `editarCasa.ts`), testadas em
   `__tests__/`, e as gravações em `src/dados/` (`pontos.ts`, `notas.ts`, `filmes.ts`, `editarCasa.ts`).
 
+## Para as lojas (fase 6)
+
+O que já está pronto, sem as contas da Apple e do Google:
+
+- **Builds** (`eas.json`): `teste` (para instalar direto: APK no Android e, no iPhone, os aparelhos cadastrados) e `producao`
+  (o pacote das lojas, com o número de versão contado pelo EAS). As variáveis `EXPO_PUBLIC_*` do `.env` vão no EAS, em
+  Environment variables (`preview` para o teste, `production` para as lojas), nunca no repositório.
+- **Notificações**: Eu › Ajustes › Notificações liga os avisos neste celular (`src/dados/avisos.ts`). O aparelho grava o código da
+  Expo pela fila (`save_app_push`, migração v156 do `casa-em-dia`) e a função `push` do banco manda a ele os mesmos avisos do site,
+  com as mesmas regras. Tocar no aviso abre a aba e a casa dele (`src/dados/regras/avisos.ts`). Ao sair, o aparelho para de receber.
+  Na web e no simulador, a linha diz "Pelo site".
+- **Privacidade e excluir o cadastro**: Eu › Sua conta tem Privacidade, Termos de uso e Excluir cadastro (a mesma função `account`
+  do PWA; precisa de internet). O Google também pede o link https://homya.app/excluir-conta.html.
+- **Ficha das lojas**: os textos, o questionário de privacidade e a nota para a revisão em `lojas/ficha.md`.
+
+Quando as contas existirem, nesta ordem:
+
+1. `npx eas-cli login` com a conta da Expo do Homya e `npx eas-cli init`: grava o `extra.eas.projectId` no `app.json`
+   (sem ele, as notificações ficam em "Pelo site").
+2. Android: criar o projeto no Firebase com o pacote `app.homya`, baixar o `google-services.json` (pôr em `android.googleServicesFile`)
+   e subir a chave de conta de serviço do FCM v1 em `npx eas-cli credentials`. iPhone: o EAS cria a chave de avisos (APNs) sozinho
+   no primeiro build, com o login da conta da Apple.
+3. Aplicar a migração v156 nos dois projetos do Supabase e publicar a função `push` (com o "pode aplicar" do Marcel ou do Gus).
+4. `npx eas-cli build --profile teste --platform android` para o primeiro teste; depois `--profile producao` e
+   `npx eas-cli submit --profile producao` (no Android vai como rascunho na faixa de teste interno).
+
 ## Para o Google entrar no celular
 
 No Supabase, em Authentication › URL Configuration › Redirect URLs, adicione `homya://**`. Sem isso, o Google
