@@ -95,3 +95,136 @@ test('código de barras: confere o dígito e acha o nome', () => {
   expect(nomeDoEan('790', {}, [{ id: 'i', purchase_id: 'a', title: 'Café', quantity: null, price: 1, ean: '790' }])).toBe('Café');
   expect(nomeDaNota('LEITE INTEGRAL 1L  UN')).toBe('Leite integral 1l');
 });
+
+/* ---------- a medida e o preço ---------- */
+import {
+  chaveDoMercado, comparaUltimo, contaDoItem, diasDeCompra, emCasa, fraseVolta, idDaNota, lerMedida, lerNota, lojaDaNota, marcasDe, moverSecao, nomeDaOrdem, nomeRepeteMercado, nomeVerba,
+  ondeMaisBarato, pagoNaNota, porMedida, precoNoCampo, precoPorLoja, proximaIda, proximoMercado, qtdDaNota, quandoMercado, rotuloDoPreco, sequenciaDasSecoes, sobraDaIda, soTotalDe,
+  sugestaoRepetir, textoDaLista, textoDaMedida, totalDoItem, trocaDoPreco, ultimoNaMedida, voltaDaLista,
+} from '../src/dados/regras/compras';
+
+const ida = (id: string, purchased_on: string, store: string | null = null) => ({ id, purchased_on, store, total: 0, item_count: 0, priced_count: 0, created_by: null });
+const pi = (purchase_id: string, title: string, price: number | null, quantity: string | null = null, brand: string | null = null) => ({ id: purchase_id + title + quantity, purchase_id, title, quantity, price, brand });
+
+test('a medida: o texto salvo, os campos e o total', () => {
+  expect(lerMedida('2 × 700 g')).toEqual({ qtd: '700', unidade: 'g', embalagens: 2 });
+  expect(lerMedida('3 x 1 kg')).toEqual({ qtd: '3', unidade: 'kg', embalagens: 1 });
+  expect(lerMedida('1 maço')).toEqual({ qtd: '1 maço', unidade: '', embalagens: 1 });
+  expect(textoDaMedida({ qtd: '700', unidade: 'g', embalagens: 2 })).toBe('2 × 700 g');
+  const kg = lerMedida('2 kg');
+  expect(rotuloDoPreco(kg, false)).toBe('Preço do kg');
+  expect(totalDoItem(5.38, kg, false)).toBe(10.76);
+  expect(contaDoItem(5.38, kg, false)).toEqual({ conta: '2 kg × R$ 5,38/kg', total: 10.76 });
+  const lt = lerMedida('2 L');
+  expect(rotuloDoPreco(lt, true)).toBe('Preço dos 2 L');
+  expect(trocaDoPreco(lt, true)).toBe('Tenho o preço do litro');
+  expect(totalDoItem(12, lerMedida('2 × 2 L'), true)).toBe(24);
+});
+
+test('o preço aberto de novo vem como foi digitado, e o pacote de kg vai pelo total', () => {
+  expect(precoNoCampo(10.76, lerMedida('2 kg'), false)).toBe(5.38);
+  expect(precoNoCampo(24, lerMedida('2 × 2 L'), true)).toBe(12);
+  expect(soTotalDe('Arroz', lerMedida('5 kg'))).toBe(true);
+  expect(soTotalDe('Frango', lerMedida('2 kg'))).toBe(false);
+  expect(soTotalDe('Requeijão', lerMedida('200 g'))).toBe(true);
+});
+
+test('a última vez na mesma medida, e a comparação', () => {
+  const u = ultimoNaMedida({ preco: 10, qtd: '2 kg' }, lerMedida('1 kg'), false);
+  expect(u).toEqual({ valor: 5, suf: '/kg' });
+  expect(comparaUltimo(5.5, u)).toEqual({ frase: '10% mais caro que da última vez', tom: 'atrasado' });
+  expect(comparaUltimo(5, u)?.frase).toBe('Mesmo preço da última vez');
+  expect(comparaUltimo(4, u)?.tom).toBe('feito');
+  expect(comparaUltimo(null, u)).toBeNull();
+});
+
+test('as marcas da casa, da mais recente', () => {
+  const cs = [ida('a', '2026-10-01'), ida('b', '2026-10-15')];
+  expect(marcasDe('arroz', [pi('a', 'Arroz', 20, null, 'Camil'), pi('b', 'Arroz', 22, null, 'Tio João'), pi('b', 'Feijão', 8, null, 'Kicaldo')], cs)).toEqual(['Tio João', 'Camil']);
+});
+
+test('repetir na lista: o ritmo da casa, a tabela e quando volta', () => {
+  const cs = [ida('a', '2026-09-01'), ida('b', '2026-09-11'), ida('c', '2026-09-21')];
+  const dias = diasDeCompra('Café', [pi('a', 'Café', 20), pi('b', 'Cafe', 21), pi('c', 'Café', 22)], cs);
+  expect(dias).toEqual(['2026-09-01', '2026-09-11', '2026-09-21']);
+  expect(sugestaoRepetir(dias, 'Café', 2)).toEqual({ dias: 10, de: 'ritmo' });
+  expect(sugestaoRepetir([], 'Pasta de dente', 2)).toEqual({ dias: 15, de: 'tabela', base: 30, n: 2 });
+  expect(sugestaoRepetir([], 'Pilha', 2)).toBeNull();
+  expect(voltaDaLista(10, '2026-10-15', H)).toEqual({ proxima: '2026-10-25', agora: false });
+  expect(voltaDaLista(10, '2026-10-01', H)).toEqual({ proxima: null, agora: true });
+  expect(fraseVolta(10, '2026-10-15', H)).toBe('Volta para a lista em 4 dias (10 dias depois da última compra).');
+  expect(fraseVolta(0, undefined, H)).toBe('Volta para a lista assim que a compra for finalizada.');
+});
+
+test('dia do mercado: a próxima ida fixa', () => {
+  expect(proximoMercado('weekly', 6, H)).toBe('2026-10-24'); // quarta → sábado
+  expect(proximoMercado('weekly', 3, H)).toBe('2026-10-21'); // hoje é quarta
+  expect(proximoMercado('monthly', 5, H)).toBe('2026-11-05');
+  expect(proximoMercado('monthly', 31, '2026-11-02')).toBe('2026-11-30');
+  expect(nomeRepeteMercado('weekly', 6)).toBe('todo sábado');
+  expect(nomeRepeteMercado('weekly', 2)).toBe('toda terça');
+  expect(proximaIda({ dia: '2026-10-14', hora: null, repete: 'weekly', val: 3 }, H)).toBe('2026-10-21');
+  expect(proximaIda({ dia: '2026-10-14', hora: null, repete: null, val: null }, H)).toBeNull();
+  expect(quandoMercado('2026-10-22', '18:00:00', H)).toBe('Amanhã, 18h');
+  expect(quandoMercado('2026-10-24', null, H)).toBe('sáb, 24/10');
+});
+
+test('a verba: o nome e o limite só desta ida', () => {
+  expect(nomeVerba({ valor: 400, periodo: 'week' })).toBe('R$ 400 por semana');
+  expect(nomeVerba({ valor: null, periodo: null })).toBe('Sem verba');
+  expect(sobraDaIda(150, 120)).toMatchObject({ sobra: 30, ate: 'nesta ida' });
+});
+
+test('ordem do mercado: a do mercado, a da casa ou a do app', () => {
+  const cs = [ida('a', '2026-10-01', 'Atacadão'), ida('b', '2026-10-15', 'Pão de Açúcar')];
+  expect(chaveDoMercado('Atacadão', cs)).toBe('atacadao');
+  expect(chaveDoMercado('Atacadão', [cs[0]])).toBe('');
+  const o = { '': ['limpeza', 'horti'] };
+  const seq = sequenciaDasSecoes(o, 'atacadao');
+  expect(seq.slice(0, 3).map(i => SECOES[i].id)).toEqual(['limpeza', 'horti', 'padaria']);
+  expect(nomeDaOrdem(o, 'atacadao')).toBe('da casa');
+  expect(nomeDaOrdem(null, '')).toBe('do app');
+  expect(moverSecao([0, 1, 2], 0, 1)).toEqual([1, 0, 2]);
+  expect(moverSecao([0, 1, 2], 0, -1)).toEqual([0, 1, 2]);
+});
+
+test('enviar a lista, por seção', () => {
+  expect(textoDaLista([item('Sabão em pó'), item('Banana', { quantity: '1 kg' }), item('Leite', { checked: true })], {}, undefined, 'Casa da Ana')).toBe(
+    'Lista de compras · Casa da Ana\n\n*Hortifrúti*\n• Banana (1 kg)\n\n*Limpeza*\n• Sabão em pó\n\n_Enviada pelo Homya_',
+  );
+  expect(textoDaLista([], {}, undefined, null)).toBe('');
+});
+
+test('onde sai mais barato: o último preço de cada mercado, na mesma medida', () => {
+  expect(porMedida(10, '2 kg')).toMatchObject({ ck: 'kg', v: 5 });
+  expect(porMedida(3, '500 ml')).toMatchObject({ ck: 'L', v: 6 });
+  const cs = [ida('a', '2026-10-01', 'Atacadão'), ida('b', '2026-10-15', 'Pão de Açúcar')];
+  const its = [pi('a', 'Café', 20, '500 g'), pi('b', 'Café', 24, '500 g'), pi('a', 'Arroz', 25, '5 kg'), pi('b', 'Arroz', 30, '5 kg'), pi('a', 'Leite', 5, '1 L'), pi('b', 'Leite', 5, '1 L')];
+  const r = ondeMaisBarato(cs, its, H);
+  expect(r.produtos).toBe(3);
+  expect(r.melhor?.nome).toBe('Atacadão');
+  expect(r.linhas[0]).toMatchObject({ ganhou: 3, n: 3 });
+  expect(r.linhas[1].ganhou).toBe(1);
+  expect(precoPorLoja([{ dia: '2026-10-15', loja: 'Pão de Açúcar', qtd: '500 g', preco: 24, marca: null }, { dia: '2026-10-01', loja: 'Atacadão', qtd: '500 g', preco: 20, marca: null }]).map(x => x.loja)).toEqual(['Atacadão', 'Pão de Açúcar']);
+});
+
+test('Em casa: acabando vem primeiro, e a compra depois de marcado volta para "tem"', () => {
+  const f = (title: string, stock: number | null, stock_at: string | null = '2026-10-10T10:00:00') => ({ id: title, title, quantity: null, uses: 1, stock, stock_at });
+  const cs = [ida('a', '2026-10-15')];
+  const r = emCasa([f('Café', 2), f('Arroz', 1), f('Feijão', 0), f('Leite', 1)], [item('Arroz')], [pi('a', 'Leite', 5)], cs);
+  expect(r.map(x => [x.f.title, x.nivel, x.naLista])).toEqual([['Feijão', 0, false], ['Café', 2, false], ['Arroz', 1, true], ['Leite', 2, false]]);
+});
+
+test('nota fiscal: a chave do QR, a quantidade e o mesmo código para a mesma nota', () => {
+  const chave = '35261012345678000190650010000123451000012345';
+  const n = lerNota(`https://www.nfce.fazenda.sp.gov.br/qrcode?p=${chave}|2|1|1|ABC`);
+  expect(n).toMatchObject({ chave, uf: 'SP', ano: 2026, mes: 10, cnpj: '12.345.678/0001-90', num: 12345 });
+  expect(n?.url).toContain('fazenda.sp.gov.br');
+  expect(lerNota('https://exemplo.com/?p=123')).toBeNull();
+  expect(lojaDaNota('SUPERMERCADO BOM PRECO LTDA.')).toBe('Supermercado Bom Preco');
+  expect(qtdDaNota({ name: 'x', qty: 1.035, unit: 'kg', total: 10 })).toBe('1,035 kg');
+  expect(pagoNaNota({ items: [{ name: 'a', total: 10 }, { name: 'b', total: '5.5' }], discount: 1.5 })).toBe(14);
+  /* o mesmo que o PWA calcula com crypto.subtle (SHA-256 de "casa|nfce|chave") */
+  expect(idDaNota('c', 'k')).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  expect(idDaNota('c', 'k')).toBe('6ef3b942-713f-4c2b-9abf-2fe836f4053f');
+});

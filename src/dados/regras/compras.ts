@@ -5,9 +5,13 @@ import { brl } from '@/lib/datas';
 import { chaveProduto } from './anotar';
 
 export type ItemLista = { id: string; title: string; quantity: string | null; checked: boolean; checked_at?: string | null; price?: number | null; brand?: string | null; added_by?: string | null; created_at?: string };
-export type Frequente = { id: string; title: string; quantity: string | null; uses: number };
-export type Compra = { id: string; purchased_on: string; store: string | null; total: number; item_count: number; priced_count: number; created_by: string | null; created_at?: string };
-export type ItemCompra = { id: string; purchase_id: string; title: string; quantity: string | null; price: number | null; brand?: string | null; ean?: string | null };
+/* o frequente (shopping_templates) guarda também o repetir na lista e o que tem em casa (stock: 2 tem, 1 acabando, 0 acabou) */
+export type Frequente = {
+  id: string; title: string; quantity: string | null; uses: number;
+  repeat_days?: number | null; repeat_next?: string | null; repeat_ask?: boolean | null; stock?: number | null; stock_at?: string | null;
+};
+export type Compra = { id: string; purchased_on: string; store: string | null; total: number; item_count: number; priced_count: number; created_by: string | null; created_at?: string; discount?: number | null; cnpj?: string | null };
+export type ItemCompra = { id: string; purchase_id: string; title: string; quantity: string | null; price: number | null; brand?: string | null; ean?: string | null; code?: string | null };
 /* outras listas (shop_others): Farmácia, Livros… sem carrinho nem verba; o comprado com repetir volta sozinho (add_repeat_others) */
 export type OutroItem = {
   id: string; list: string; title: string; price: number | null; link: string | null; done: boolean; done_at: string | null; created_by: string | null;
@@ -72,14 +76,17 @@ export function emojiDe(titulo: string, escolhas: Record<string, string> = {}) {
 }
 
 /* a lista separada por seção, na ordem do corredor (só as seções que têm item) */
-export function porSecao<T extends { title: string }>(itens: T[], escolhas: Record<string, string> = {}) {
+export function porSecao<T extends { title: string }>(itens: T[], escolhas: Record<string, string> = {}, seq?: number[]) {
   const g = new Map<number, T[]>();
   itens.forEach(i => {
     const s = secaoDe(i.title, escolhas);
     g.set(s, [...(g.get(s) ?? []), i]);
   });
-  return [...g].sort((a, b) => a[0] - b[0]).map(([s, xs]) => ({ secao: SECOES[s], itens: xs }));
+  const r = posicaoDaSecao(seq);
+  return [...g].sort((a, b) => r(a[0]) - r(b[0])).map(([s, xs]) => ({ secao: SECOES[s], itens: xs }));
 }
+/* a posição de uma seção na ordem do mercado (sem ordem, a do app) */
+export const posicaoDaSecao = (seq?: number[]) => (i: number) => (seq ? seq.indexOf(i) : i);
 
 /* o último preço pago de cada produto (as compras vêm da mais nova para a mais velha) */
 export function ultimosPrecos(itens: ItemCompra[], compras: Compra[]) {
@@ -304,3 +311,325 @@ export const nomeDaNota = (n: string) => {
   const t = String(n).replace(/\s+/g, ' ').trim().replace(/\s+(kg|un|und|unid|pc|pct)$/i, '').toLowerCase();
   return (t.charAt(0).toUpperCase() + t.slice(1)).slice(0, 80);
 };
+
+/* ---------- o preço no carrinho: abrir o que já foi gravado e comparar com a última vez (openPriceFor e priceDiffHtml do PWA) ---------- */
+/* kg redondo de pacote fechado (arroz 5 kg) também vem pelo preço do pacote; carne, fruta e verdura se pesam na hora, pelo kg */
+export function soTotalDe(titulo: string, m: Medida, escolhas: Record<string, string> = {}) {
+  if (m.unidade !== 'kg') return soTotalPadrao(m.unidade);
+  const a = numQ(m.qtd);
+  return a > 1 && Number.isInteger(a) && !['carnes', 'horti'].includes(SECOES[secaoDe(titulo, escolhas)].id);
+}
+/* o total gravado → o que vai no campo do preço (o de uma embalagem, o do kg ou o total) */
+export function precoNoCampo(total: number | null | undefined, m: Medida, soTotal: boolean) {
+  if (total == null) return null;
+  const pk = m.embalagens > 1 ? m.embalagens : 1;
+  return Math.round((soTotal ? total / pk : total / (quanto(m) * pk)) * 100) / 100;
+}
+/* "8% mais caro que da última vez" ou "R$ 0,50 mais barato": na mesma medida do campo */
+export function comparaUltimo(v: number | null, ult: { valor: number; suf: string } | null) {
+  if (v == null || Number.isNaN(v) || !ult || !(ult.valor > 0)) return null;
+  const d = Math.round((v - ult.valor) * 100) / 100;
+  if (Math.abs(d) < 0.005) return { frase: 'Mesmo preço da última vez', tom: 'suave' as const };
+  const pct = Math.round((Math.abs(d) / ult.valor) * 100);
+  return { frase: `${pct >= 1 ? `${pct}%` : brl(Math.abs(d))} mais ${d > 0 ? 'caro' : 'barato'} que da última vez`, tom: d > 0 ? ('atrasado' as const) : ('feito' as const) };
+}
+/* as marcas que a casa já comprou do produto, da mais recente */
+export function marcasDe(titulo: string, itens: ItemCompra[], compras: Compra[]) {
+  const k = chaveProduto(titulo), dia = new Map(compras.map(c => [c.id, c.purchased_on]));
+  const out: string[] = [];
+  [...itens]
+    .filter(i => i.brand && chaveProduto(i.title) === k)
+    .sort((a, b) => String(dia.get(b.purchase_id) ?? '').localeCompare(String(dia.get(a.purchase_id) ?? '')))
+    .forEach(i => {
+      if (!out.some(x => x.toLowerCase() === i.brand!.toLowerCase())) out.push(i.brand!.trim());
+    });
+  return out.slice(0, 6);
+}
+
+/* ---------- Repetir na lista (repSuggest e saveRepeat do PWA): o frequente guarda o prazo e o banco devolve o item à lista ---------- */
+const REP_BASE: [string, number][] = [['pasta de dente', 30], ['escova de dente', 90], ['fio dental', 45], ['sabonete', 20], ['shampoo', 45], ['xampu', 45], ['condicionador', 45], ['desodorante', 30], ['absorvente', 30], ['aparelho de barbear', 30]];
+export const nomeRepetirLista = (n: number | null | undefined) => (n == null ? 'Não' : n === 0 ? 'Toda compra' : n === 1 ? 'Todo dia' : `A cada ${n} dias`);
+const diasEntre = (a: string, b: string) => Math.round((Date.UTC(+b.slice(0, 4), +b.slice(5, 7) - 1, +b.slice(8, 10)) - Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1, +a.slice(8, 10))) / 864e5);
+const maisDias = (s: string, n: number) => {
+  const d = new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10) + n));
+  return d.toISOString().slice(0, 10);
+};
+/* os dias em que a casa comprou o produto, do mais antigo */
+export function diasDeCompra(titulo: string, itens: ItemCompra[], compras: Compra[]) {
+  const k = chaveProduto(titulo), ids = new Set(itens.filter(i => chaveProduto(i.title) === k).map(i => i.purchase_id));
+  return [...new Set(compras.filter(c => ids.has(c.id)).map(c => c.purchased_on))].sort();
+}
+/* o prazo sugerido: o ritmo da casa (2 compras ou mais) ou o quanto dura para 1 pessoa, dividido pelos moradores */
+export function sugestaoRepetir(dias: string[], titulo: string, moradores: number) {
+  if (dias.length >= 2) {
+    const gaps = dias.slice(1).map((d, i) => diasEntre(dias[i], d)).filter(x => x > 0);
+    if (gaps.length) return { dias: Math.max(1, Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length)), de: 'ritmo' as const };
+  }
+  const b = REP_BASE.find(([n]) => chaveProduto(n) === chaveProduto(titulo));
+  if (!b) return null;
+  const n = Math.max(1, moradores);
+  return { dias: Math.max(3, Math.round(b[1] / n)), de: 'tabela' as const, base: b[1], n };
+}
+/* quando volta para a lista: N dias depois da última compra; se já passou, entra agora (agora: true) e a próxima compra marca a seguinte */
+export function voltaDaLista(dias: number | null, ultima: string | undefined, hoje: string) {
+  if (dias == null || dias === 0 || !ultima) return { proxima: null, agora: false };
+  const p = maisDias(ultima, dias);
+  return p <= hoje ? { proxima: null, agora: true } : { proxima: p, agora: false };
+}
+export function fraseVolta(dias: number | null, ultima: string | undefined, hoje: string) {
+  if (dias == null) return null;
+  if (dias === 0) return 'Volta para a lista assim que a compra for finalizada.';
+  if (!ultima) return `Volta para a lista ${dias} dias depois da próxima compra.`;
+  const falta = diasEntre(hoje, maisDias(ultima, dias));
+  return falta > 0 ? `Volta para a lista em ${falta} dia${falta === 1 ? '' : 's'} (${dias} dias depois da última compra).` : 'Volta para a lista agora; depois, a cada compra.';
+}
+
+/* ---------- Dia do mercado (nextMarketDay do PWA, igual a next_market_day no banco) ---------- */
+export type DiaMercado = { dia: string | null; hora: string | null; repete: 'weekly' | 'monthly' | null; val: number | null };
+const DIAS_SEM = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+export const DIAS_CURTOS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const diaSem = (s: string) => new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10))).getUTCDay();
+export function proximoMercado(rep: 'weekly' | 'monthly', val: number, de: string) {
+  if (rep === 'weekly') return maisDias(de, (val - diaSem(de) + 7) % 7);
+  const y = +de.slice(0, 4), m = +de.slice(5, 7) - 1, fim = (yy: number, mm: number) => new Date(Date.UTC(yy, mm + 1, 0)).getUTCDate();
+  const d = (yy: number, mm: number) => new Date(Date.UTC(yy, mm, Math.min(val, fim(yy, mm)))).toISOString().slice(0, 10);
+  const x = d(y, m);
+  return x >= de ? x : d(m === 11 ? y + 1 : y, (m + 1) % 12);
+}
+export const nomeRepeteMercado = (rep: string | null, val: number | null) =>
+  rep === 'weekly' && val != null ? `${val === 0 || val === 6 ? 'todo' : 'toda'} ${DIAS_SEM[val]}` : rep === 'monthly' && val ? `todo dia ${val}` : '';
+/* a próxima ida: a marcada, ou (fixa e já passada) a seguinte a partir de hoje */
+export function proximaIda(m: DiaMercado, hoje: string) {
+  if (m.repete && m.val != null && (!m.dia || m.dia < hoje)) return proximoMercado(m.repete, m.val, hoje);
+  return m.dia && m.dia >= hoje ? m.dia : null;
+}
+/* "Hoje, 18h", "Amanhã", "qua, 14/10" */
+export function quandoMercado(dia: string, hora: string | null, hoje: string) {
+  const n = diasEntre(hoje, dia);
+  const d = n === 0 ? 'Hoje' : n === 1 ? 'Amanhã' : `${DIAS_CURTOS[diaSem(dia)].toLowerCase()}, ${dia.slice(8, 10)}/${dia.slice(5, 7)}`;
+  return hora ? `${d}, ${hora.slice(0, 5).replace(/:00$/, 'h').replace(':', 'h')}` : d;
+}
+
+/* ---------- Verba (BUD_PER e o "só nesta ida" do PWA) ---------- */
+export const PERIODOS_VERBA: [string, string, string][] = [['trip', 'Cada ida', 'por ida'], ['week', 'Semana', 'por semana'], ['fortnight', 'Quinzena', 'por quinzena'], ['month', 'Mês', 'por mês']];
+export const SUGESTOES_VERBA: Record<string, number[]> = { trip: [150, 250, 400, 600, 800, 1000], week: [150, 250, 400, 600], fortnight: [300, 500, 800, 1200], month: [600, 1000, 1500, 2000, 3000] };
+export const nomeVerba = (v: Verba) => (v.valor ? `${brl(Number(v.valor)).replace(/,00$/, '')} ${PERIODOS_VERBA.find(p => p[0] === (v.periodo || 'trip'))![2]}` : 'Sem verba');
+/* o limite só desta ida (fica no aparelho, vale até finalizar ou o dia acabar): no lugar da verba da casa */
+export const sobraDaIda = (limite: number, carrinho: number) => ({ verba: limite, usado: carrinho, sobra: Math.round((limite - carrinho) * 100) / 100, ate: 'nesta ida' });
+
+/* ---------- Ordem do meu mercado (shop-mercado.js do PWA): households.aisle_orders = { "<mercado>": [seções], "": [de qualquer mercado] } ---------- */
+export type Ordens = Record<string, string[]> | null;
+export const chaveLoja = (s: string | null | undefined) => String(s ?? '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').slice(0, 40);
+/* os mercados das compras, o mais recente primeiro (até 6) */
+export function lojasDasCompras(compras: Compra[]) {
+  const m = new Map<string, string>();
+  compras.forEach(c => {
+    const k = c.store && chaveLoja(c.store);
+    if (k && !m.has(k)) m.set(k, c.store!);
+  });
+  return [...m].slice(0, 6).map(([k, nome]) => ({ k, nome }));
+}
+/* a ordem que vale: a do mercado do Dia do mercado (com dois mercados ou mais), senão a de qualquer mercado, senão a do app */
+export const chaveDoMercado = (loja: string | null, compras: Compra[]) => (loja && lojasDasCompras(compras).length > 1 ? chaveLoja(loja) : '');
+export const ordemPropria = (o: Ordens, k: string) => (o?.[k]?.length ? o[k] : null);
+export function sequenciaDasSecoes(o: Ordens, k: string) {
+  const ord = ordemPropria(o, k) ?? ordemPropria(o, '') ?? [], at = new Map(ord.map((id, i) => [id, i]));
+  return SECOES.map((s, i) => [i, at.has(s.id) ? at.get(s.id)! : 100 + i]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+}
+export const nomeDaOrdem = (o: Ordens, k: string) => (ordemPropria(o, k) ? (k ? 'do mercado' : 'da casa') : k && ordemPropria(o, '') ? 'da casa' : 'do app');
+/* subir ou descer uma seção (o arrastar do PWA, em toques) */
+export function moverSecao(seq: number[], i: number, d: -1 | 1) {
+  const j = i + d;
+  if (j < 0 || j >= seq.length) return seq;
+  const n = seq.slice();
+  [n[i], n[j]] = [n[j], n[i]];
+  return n;
+}
+
+/* ---------- Enviar a lista (shopListText do PWA): por seção do mercado, para quem não tem o Homya ---------- */
+export function textoDaLista(lista: ItemLista[], escolhas: Record<string, string>, seq: number[] | undefined, casa: string | null) {
+  const falta = lista.filter(i => !i.checked);
+  if (!falta.length) return '';
+  const secs = porSecao(falta, escolhas, seq).map(g => `*${g.secao.nome}*\n${g.itens.map(i => `• ${i.title}${i.quantity ? ` (${i.quantity})` : ''}`).join('\n')}`);
+  return `Lista de compras${casa ? ` · ${casa}` : ''}\n\n${secs.join('\n\n')}\n\n_Enviada pelo Homya_`;
+}
+
+/* ---------- Onde sai mais barato (storeCompare do PWA): o último preço de cada produto em cada mercado, na mesma medida ---------- */
+/* o valor comparável: por kg, por litro, por unidade, ou o preço da mesma quantidade escrita */
+export function porMedida(preco: number, qtd: string | null) {
+  const m = lerMedida(qtd), n = numQ(m.qtd);
+  if (m.unidade && n) {
+    const pk = m.embalagens > 1 ? m.embalagens : 1, u = m.unidade === 'g' ? 'kg' : m.unidade === 'ml' ? 'L' : m.unidade;
+    return { ck: u, v: preco / (quanto(m) * pk), suf: { kg: '/kg', L: '/L', un: '/un', pct: '/pct' }[u] ?? '' };
+  }
+  return { ck: 'q:' + String(qtd ?? '').trim().toLowerCase(), v: preco, suf: '' };
+}
+type Vista = { loja: string; k: string; v: number; marca: string | null; dia: string };
+/* o último de cada mercado; se uma marca foi comprada em dois mercados ou mais, compara essa marca */
+function ultimoPorLoja(rows: Vista[]) {
+  const qualquer = new Map<string, Vista>(), porMarca = new Map<string, Map<string, Vista>>();
+  rows.forEach(r => {
+    if (!qualquer.has(r.k)) qualquer.set(r.k, r);
+    if (r.marca) {
+      const b = r.marca.toLowerCase();
+      if (!porMarca.has(b)) porMarca.set(b, new Map());
+      if (!porMarca.get(b)!.has(r.k)) porMarca.get(b)!.set(r.k, r);
+    }
+  });
+  let melhor: Map<string, Vista> | null = null;
+  porMarca.forEach(m => {
+    if (m.size >= 2 && (!melhor || m.size > melhor.size)) melhor = m;
+  });
+  if (melhor) (melhor as Map<string, Vista>).forEach((r, k) => qualquer.set(k, r));
+  return qualquer;
+}
+export const MIN_PRODUTOS_LOJA = 3;
+export function ondeMaisBarato(compras: Compra[], itens: ItemCompra[], hoje: string) {
+  const desde = maisDias(hoje, -180), ida = new Map(compras.map(c => [c.id, c]));
+  const st = new Map<string, { k: string; nome: string; idas: number; n: number; ganhou: number; dif: number }>();
+  compras.forEach(c => {
+    if (!c.store || c.purchased_on < desde) return;
+    const k = chaveLoja(c.store);
+    if (!st.has(k)) st.set(k, { k, nome: c.store, idas: 0, n: 0, ganhou: 0, dif: 0 });
+    st.get(k)!.idas++;
+  });
+  const grupos = new Map<string, { titulo: string; rows: Vista[] }>();
+  [...itens]
+    .filter(i => i.price != null && ida.get(i.purchase_id)?.store && ida.get(i.purchase_id)!.purchased_on >= desde)
+    .sort((a, b) => ida.get(b.purchase_id)!.purchased_on.localeCompare(ida.get(a.purchase_id)!.purchased_on))
+    .forEach(i => {
+      const c = ida.get(i.purchase_id)!, pm = porMedida(Number(i.price), i.quantity), g = chaveProduto(i.title) + '|' + pm.ck;
+      if (!grupos.has(g)) grupos.set(g, { titulo: i.title, rows: [] });
+      grupos.get(g)!.rows.push({ loja: c.store!, k: chaveLoja(c.store), v: pm.v, marca: i.brand ?? null, dia: c.purchased_on });
+    });
+  const nomes: string[] = [];
+  grupos.forEach(({ titulo, rows }) => {
+    const m = ultimoPorLoja(rows);
+    if (m.size < 2) return;
+    nomes.push(titulo);
+    const min = Math.min(...[...m.values()].map(r => r.v));
+    m.forEach((r, k) => {
+      const o = st.get(k);
+      if (!o || !min) return;
+      o.n++;
+      o.dif += r.v / min - 1;
+      if (r.v - min < 0.005) o.ganhou++;
+    });
+  });
+  const linhas = [...st.values()]
+    .map(o => ({ ...o, pct: o.n ? (o.dif / o.n) * 100 : null }))
+    .sort((a, b) => Number(a.pct == null) - Number(b.pct == null) || (a.pct ?? 0) - (b.pct ?? 0) || b.idas - a.idas);
+  const melhor = nomes.length >= MIN_PRODUTOS_LOJA && linhas.length >= 2 && linhas[0].pct != null ? linhas[0] : null;
+  return { linhas: linhas.slice(0, 5), produtos: nomes.length, nomes, melhor };
+}
+/* na página de um produto: o último preço dele em cada mercado, do mais barato */
+export function precoPorLoja(vezes: Vez[]) {
+  const rows = vezes.filter(v => v.loja).map(v => {
+    const pm = porMedida(v.preco, v.qtd);
+    return { loja: v.loja!, k: chaveLoja(v.loja) + '', v: pm.v, suf: pm.suf, ck: pm.ck, marca: v.marca, dia: v.dia };
+  });
+  const ck = rows[0]?.ck, mesma = rows.filter(r => r.ck === ck);
+  const m = ultimoPorLoja(mesma);
+  if (m.size < 2) return [];
+  return [...m.values()].sort((a, b) => a.v - b.v).map(r => ({ ...r, suf: mesma[0].suf }));
+}
+
+/* ---------- Em casa (STOCK do PWA): 2 tem, 1 acabando, 0 acabou; a compra depois de marcado volta para "tem" ---------- */
+export const NOMES_ESTOQUE: Record<number, string> = { 2: 'Tem', 1: 'Acabando', 0: 'Acabou' };
+export function estoqueDoFrequente(f: Frequente, itens: ItemCompra[], compras: Compra[]) {
+  if (f.stock == null || f.stock === 2) return 2;
+  const k = chaveProduto(f.title), at = String(f.stock_at ?? '').slice(0, 10), dia = new Map(compras.map(c => [c.id, c.purchased_on]));
+  return itens.some(i => chaveProduto(i.title) === k && String(dia.get(i.purchase_id) ?? '') > at) ? 2 : f.stock;
+}
+/* o que falta em casa vem primeiro; o que já está na lista conta como falta, mas vai depois */
+export function emCasa(fs: Frequente[], lista: ItemLista[], itens: ItemCompra[], compras: Compra[]) {
+  const na = new Set(lista.filter(i => !i.checked).map(i => chaveProduto(i.title)));
+  return fs
+    .map(f => ({ f, nivel: estoqueDoFrequente(f, itens, compras), naLista: na.has(chaveProduto(f.title)) }))
+    .sort((a, b) => (a.naLista ? 2 : a.nivel) - (b.naLista ? 2 : b.nivel));
+}
+
+/* ---------- Nota fiscal pelo QR (nfceParse do PWA): a chave de 44 números, NFC-e (modelo 65) ---------- */
+const UF_COD: Record<string, string> = { 11: 'RO', 12: 'AC', 13: 'AM', 14: 'RR', 15: 'PA', 16: 'AP', 17: 'TO', 21: 'MA', 22: 'PI', 23: 'CE', 24: 'RN', 25: 'PB', 26: 'PE', 27: 'AL', 28: 'SE', 29: 'BA', 31: 'MG', 32: 'ES', 33: 'RJ', 35: 'SP', 41: 'PR', 42: 'SC', 43: 'RS', 50: 'MS', 51: 'MT', 52: 'GO', 53: 'DF' };
+export type LidaNota = { chave: string; uf: string; ano: number; mes: number; cnpj: string; num: number; dia: number | null; total: number | null; url: string | null };
+export function lerNota(txt: string): LidaNota | null {
+  const s = String(txt || '').trim();
+  let url: URL | null = null;
+  try {
+    const u = new URL(s);
+    if (/^https?:$/.test(u.protocol)) url = u;
+  } catch {
+    /* não é link: pode ser a chave */
+  }
+  const p = url ? (url.searchParams.get('p') || url.searchParams.get('chNFe') || url.search) : s;
+  const chave = (String(p).match(/\d{44}/) || s.replace(/\s/g, '').match(/\d{44}/) || [])[0];
+  if (!chave || chave.slice(20, 22) !== '65') return null; // 65 = NFC-e (nota do consumidor)
+  const partes = String(p).split('|'), off = partes.length >= 7; // contingência: chave|2|amb|dia|valor|…
+  const dia = off && /^\d{1,2}$/.test(partes[3]) ? +partes[3] : null, total = off ? parseFloat(String(partes[4]).replace(',', '.')) : NaN;
+  const c = chave.slice(6, 20);
+  return {
+    chave, uf: UF_COD[chave.slice(0, 2)] || '', ano: 2000 + +chave.slice(2, 4), mes: +chave.slice(4, 6),
+    cnpj: `${c.slice(0, 2)}.${c.slice(2, 5)}.${c.slice(5, 8)}/${c.slice(8, 12)}-${c.slice(12)}`, num: +chave.slice(25, 34),
+    dia, total: Number.isFinite(total) && total > 0 ? total : null, url: url && /(^|\.)gov\.br$/i.test(url.hostname) ? url.href : null,
+  };
+}
+export type ItemNota = { name: string; qty?: number | string; unit?: string; unit_price?: number | null; total: number | string; code?: string | null; ean?: string | null };
+export type Nota = { items: ItemNota[]; store?: string | null; date?: string | null; discount?: number | string | null; paid?: number | string | null };
+/* o mercado sem "LTDA", "S/A"…; a quantidade como no app ("1,035 kg", "12 un") */
+export const lojaDaNota = (n: string | null | undefined) =>
+  String(n || '').replace(/\b(ltda|s\/?\.?a\.?|eireli|epp|me)\b\.?/gi, '').replace(/[\s,.-]+$/, '').replace(/\s+/g, ' ').trim().toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase()).slice(0, 40);
+export const qtdDaNota = (i: ItemNota) => {
+  const u = i.unit || 'un', q = Number(i.qty) || 1;
+  return `${Math.round(q * 1000) / 1000} ${u}`.replace('.', ',').slice(0, 20);
+};
+export const pagoNaNota = (n: Nota) => (Number(n.paid) > 0 ? Number(n.paid) : Math.max(0, n.items.reduce((s, i) => s + Number(i.total), 0) - Number(n.discount || 0)));
+/* o nome que a casa já usa: o mesmo código de barras em qualquer mercado, ou o mesmo código do item no mesmo mercado (CNPJ) */
+export function nomeConhecido(cnpj: string, itens: ItemCompra[], compras: Compra[]) {
+  const pc = new Map(compras.map(c => [c.id, c.cnpj])), by = new Map<string, ItemCompra>();
+  itens.forEach(i => {
+    if (i.ean && !by.has('e' + i.ean)) by.set('e' + i.ean, i);
+    const c = pc.get(i.purchase_id);
+    if (i.code && c && !by.has(`c${c}|${i.code}`)) by.set(`c${c}|${i.code}`, i);
+  });
+  return (it: ItemNota) => by.get('e' + it.ean) || by.get(`c${cnpj}|${it.code}`) || null;
+}
+/* a mesma nota lida de novo não vira outra compra: o código sai da chave da nota e da casa (o mesmo que o PWA calcula) */
+export function idDaNota(casa: string, chave: string) {
+  const b = sha256(new TextEncoder().encode(`${casa}|nfce|${chave}`)).slice(0, 16);
+  b[6] = (b[6] & 15) | 64;
+  b[8] = (b[8] & 63) | 128;
+  const h = [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+/* SHA-256 sem dependência (o celular nem sempre tem crypto.subtle) */
+function sha256(msg: Uint8Array) {
+  const K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+  ];
+  const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+  const len = msg.length, n = Math.ceil((len + 9) / 64) * 64, b = new Uint8Array(n);
+  b.set(msg);
+  b[len] = 0x80;
+  new DataView(b.buffer).setUint32(n - 4, len * 8);
+  const w = new Uint32Array(64), r = (x: number, k: number) => (x >>> k) | (x << (32 - k));
+  for (let o = 0; o < n; o += 64) {
+    for (let i = 0; i < 16; i++) w[i] = new DataView(b.buffer).getUint32(o + i * 4);
+    for (let i = 16; i < 64; i++) {
+      const s0 = r(w[i - 15], 7) ^ r(w[i - 15], 18) ^ (w[i - 15] >>> 3), s1 = r(w[i - 2], 17) ^ r(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+    }
+    let [a, bb, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) >>> 0;
+      const t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & bb) ^ (a & c) ^ (bb & c))) >>> 0;
+      [h, g, f, e, d, c, bb, a] = [g, f, e, (d + t1) >>> 0, c, bb, a, (t1 + t2) >>> 0];
+    }
+    [a, bb, c, d, e, f, g, h].forEach((x, i) => (H[i] = (H[i] + x) >>> 0));
+  }
+  const out = new Uint8Array(32);
+  H.forEach((x, i) => new DataView(out.buffer).setUint32(i * 4, x));
+  return out;
+}
