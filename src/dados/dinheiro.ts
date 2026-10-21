@@ -1,14 +1,23 @@
 /* As gravações de Dinheiro: pagar o mês de uma conta (bill_payments), criar e mudar a conta (bills), encerrar ou excluir,
    anotar, mudar e excluir um gasto (expenses) e a renda (incomes, house_contribs). As mesmas linhas que o PWA grava
-   (payBill, billSave, endBill, gastoSave e saveIncome em js/bills.js e js/gastos.js). Tudo pela fila: a tela muda na hora,
-   e cada uma devolve o Desfazer. */
-import { useCallback } from 'react';
+   (payBill, billSave, endBill, gastoSave e saveIncome em js/bills.js e js/gastos.js), a parte da conta dividida (bill_shares,
+   payShare), o acerto entre moradores (settlements), a chave Pix (members.pix), o mercado no acerto (households.money_plan)
+   e o gasto do carro feito (car_items.hist). Tudo pela fila: a tela muda na hora, e cada uma devolve o Desfazer. */
+import { useCallback, useMemo } from 'react';
 
-import { hojeStr, mesChave } from '@/lib/datas';
-import { useDados } from './dados';
+import { brl, hojeStr, mesChave } from '@/lib/datas';
+import { useDados, type TudoDaCasa } from './dados';
 import { gravarLinha, novoId } from './fila';
-import { guardarValorAntigo, pagamentoDe, type Gasto } from './regras/dinheiro';
+import type { ItemCarro, Vez } from './regras/carro';
+import { centavos, dividasDaConta, guardarValorAntigo, pagamentoDe, paga, partesDaConta, partesPagas, valorDoMes, type DadosDinheiro, type Gasto, type ParteConta } from './regras/dinheiro';
 import type { Conta, Pagamento } from './regras/hoje';
+
+/* os dados da casa com a cotação do dia, do jeito que as regras de Dinheiro leem */
+export const paraDinheiro = (d: TudoDaCasa, cotacao: DadosDinheiro['cotacao']): DadosDinheiro => ({ ...d, cotacao, dividirMercado: !!d.planoDinheiro?.mk });
+export function useDadosDinheiro() {
+  const { dados, cotacao } = useDados();
+  return useMemo(() => paraDinheiro(dados, cotacao), [dados, cotacao]);
+}
 
 /* o banco aceita valores abaixo de 1 milhão nas contas (v18) e de 10 milhões nos gastos (v126) */
 export const CONTA_MAX = 1000000;
@@ -31,7 +40,8 @@ export type FormConta = {
 };
 
 export function useDinheiro() {
-  const { eu, casaId, mudar, dados } = useDados();
+  const { eu, casaId, mudar, dados, cotacao } = useDados();
+  const nome = useCallback((u: string) => (u === eu ? 'você' : (dados.membros.find(m => m.user_id === u)?.display_name ?? 'alguém')), [eu, dados.membros]);
 
   /* pagar (ou só anotar o valor de) um mês: o lançamento do mês muda, ou entra um novo */
   const pagarMes = useCallback(
@@ -215,5 +225,142 @@ export function useDinheiro() {
     [eu, casaId, mudar, dados.rendas, dados.aportes],
   );
 
-  return { pagarMes, despagar, salvarConta, tirarConta, anotarGasto, mudarGasto, excluirGasto, salvarRenda };
+  /* pagar uma parte da conta dividida (payShare): se a conta já está coberta e quem paga devia, a parte passa para quem pagou
+     a mais (é um acerto e o total não muda); senão soma na parte dela e, cobrindo a conta, ela vira paga. Devolve a frase do aviso */
+  const pagarParte = useCallback(
+    (c: Conta, k: string, uid: string, v: number) => {
+      if (!eu || !casaId) return { frase: '', desfazer: () => {} };
+      const hoje = hojeStr(), doMes = (l: ParteConta[]) => l.filter(y => y.bill_id === c.id && y.month === k);
+      const antes = doMes(dados.partes), pg0 = pagamentoDe(c, k, dados.pagamentos);
+      let partes = [...dados.partes], pagamentos = [...dados.pagamentos];
+      const somar = (u: string, x: number) => {
+        const ex = partes.find(y => y.bill_id === c.id && y.month === k && y.user_id === u);
+        if (ex) {
+          const amount = centavos(ex.amount + x);
+          if (amount < 0.005) {
+            partes = partes.filter(y => y.id !== ex.id);
+            gravarLinha('bill_shares', { id: ex.id }, { del: true }, casaId);
+          } else {
+            partes = partes.map(y => (y.id === ex.id ? { ...y, amount, paid_on: hoje } : y));
+            gravarLinha('bill_shares', { id: ex.id }, { patch: { amount, paid_on: hoje } }, casaId);
+          }
+        } else if (x > 0) {
+          const row: ParteConta = { id: novoId(), bill_id: c.id, month: k, user_id: u, amount: centavos(x), paid_on: hoje };
+          partes = [...partes, row];
+          gravarLinha('bill_shares', { id: row.id }, { ins: { household_id: casaId, bill_id: c.id, month: k, user_id: u, amount: row.amount, paid_on: hoje } }, casaId);
+        }
+      };
+      const total = valorDoMes(c, k, dados.pagamentos, dados.gastos, hoje, cotacao).v;
+      const deve = dividasDaConta(partesDaConta(c, k, total, { partes: dados.partes, membros: dados.membros, cotacao })).filter(x => x.de === uid);
+      let frase: string;
+      if (deve.length) {
+        let resto = v;
+        for (const x of deve) {
+          const t = Math.min(resto, x.v);
+          if (t < 0.005) break;
+          somar(uid, t);
+          somar(x.para, -t);
+          resto = centavos(resto - t);
+        }
+        frase = `Acerto anotado: ${deve.map(x => nome(x.para)).join(' e ')} ${deve.length === 1 ? 'recebeu' : 'receberam'} ${brl(centavos(v - resto))}${resto > 0.004 ? `. Os ${brl(resto)} a mais não foram anotados: a dívida era menor` : ''}`;
+      } else {
+        somar(uid, v);
+        if (partesPagas(c, k, partes).soma + 0.004 >= total && total > 0 && !paga(pg0)) {
+          const row = { bill_id: c.id, month: k, amount: total, paid: true, paid_by: uid, paid_on: hoje };
+          if (pg0) {
+            pagamentos = pagamentos.map(p => (p.id === pg0.id ? { ...p, ...row } : p));
+            gravarLinha('bill_payments', { id: pg0.id }, { patch: row }, casaId);
+          } else {
+            const id = novoId();
+            pagamentos = [...pagamentos, { id, ...row }];
+            gravarLinha('bill_payments', { id }, { ins: { household_id: casaId, ...row } }, casaId);
+          }
+          frase = `${c.title}: paga`;
+        } else frase = uid === eu ? `Sua parte: ${brl(v)}` : `Parte de ${nome(uid)}: ${brl(v)}`;
+      }
+      mudar(d => ({ ...d, partes, pagamentos }));
+      const pg1 = pagamentoDe(c, k, pagamentos), depois = doMes(partes);
+      return {
+        frase,
+        /* as partes e o pagamento da conta voltam como estavam */
+        desfazer: () => {
+          mudar(d => ({ ...d, partes: [...d.partes.filter(y => !(y.bill_id === c.id && y.month === k)), ...antes], pagamentos: [...d.pagamentos.filter(p => p.id !== pg1?.id), ...(pg0 ? [pg0] : [])] }));
+          depois.forEach(x => {
+            const o = antes.find(y => y.id === x.id);
+            if (!o) gravarLinha('bill_shares', { id: x.id }, { del: true }, casaId);
+            else if (o.amount !== x.amount) gravarLinha('bill_shares', { id: x.id }, { patch: { amount: o.amount, paid_on: o.paid_on } }, casaId);
+          });
+          antes.filter(o => !depois.some(x => x.id === o.id)).forEach(o => gravarLinha('bill_shares', { id: o.id }, { ins: { household_id: casaId, bill_id: o.bill_id, month: o.month, user_id: o.user_id, amount: o.amount, paid_on: o.paid_on } }, casaId));
+          if (!pg0 && pg1) gravarLinha('bill_payments', { id: pg1.id }, { del: true }, casaId);
+          else if (pg0 && pg1 && (pg1.paid !== pg0.paid || pg1.amount !== pg0.amount))
+            gravarLinha('bill_payments', { id: pg0.id }, { patch: { amount: pg0.amount, paid: pg0.paid, paid_by: pg0.paid_by, paid_on: pg0.paid_on } }, casaId);
+        },
+      };
+    },
+    [eu, casaId, mudar, dados, cotacao, nome],
+  );
+
+  /* o acerto entre moradores (acertoGrava): recebi = quem anota recebeu; senão, quem anota pagou */
+  const acertar = useCallback(
+    (u: string, v: number, recebi: boolean) => {
+      if (!eu || !casaId) return () => {};
+      const x = { id: novoId(), user_id: eu, other_id: u, inbound: recebi, amount: centavos(v), day: hojeStr() };
+      mudar(d => ({ ...d, acertos: [x, ...d.acertos] }));
+      gravarLinha('settlements', { id: x.id }, { ins: { household_id: casaId, user_id: eu, other_id: u, inbound: recebi, amount: x.amount, day: x.day } }, casaId);
+      return () => {
+        mudar(d => ({ ...d, acertos: d.acertos.filter(a => a.id !== x.id) }));
+        gravarLinha('settlements', { id: x.id }, { del: true }, casaId);
+      };
+    },
+    [eu, casaId, mudar],
+  );
+
+  /* a sua chave Pix (members.pix): a casa vê; só você muda a sua. null tira */
+  const salvarPix = useCallback(
+    (pix: string | null) => {
+      if (!eu || !casaId) return () => {};
+      const antes = dados.membros.find(m => m.user_id === eu)?.pix ?? null;
+      const por = (x: string | null) => {
+        mudar(d => ({ ...d, membros: d.membros.map(m => (m.user_id === eu ? { ...m, pix: x } : m)) }));
+        gravarLinha('members', { user_id: eu, household_id: casaId }, { patch: { pix: x } }, casaId);
+      };
+      por(pix);
+      return () => por(antes);
+    },
+    [eu, casaId, mudar, dados.membros],
+  );
+
+  /* o mercado no acerto, para a casa toda (money_plan.mk, como o Plano do homya.app) */
+  const dividirMercado = useCallback(
+    (on: boolean) => {
+      if (!casaId) return () => {};
+      const antes = dados.planoDinheiro;
+      const por = (v: TudoDaCasa['planoDinheiro']) => {
+        mudar(d => ({ ...d, planoDinheiro: v }));
+        gravarLinha('households', { id: casaId }, { patch: { money_plan: v } }, casaId);
+      };
+      const { mk: _, ...resto } = antes ?? {};
+      por(on ? { ...resto, mk: true } : Object.keys(resto).length ? resto : null);
+      return () => por(antes);
+    },
+    [casaId, mudar, dados.planoDinheiro],
+  );
+
+  /* o gasto do carro feito (carfsave): entra no histórico do item, com o valor, o dia e o km do painel */
+  const carroFeito = useCallback(
+    (it: ItemCarro, v: number, dia: string, km: number | null) => {
+      if (!eu || !casaId) return () => {};
+      const antes = it.hist, h: Vez = { d: dia, v: centavos(v), by: eu, ...(km != null ? { km } : {}) };
+      const hist = [...(Array.isArray(antes) ? antes : []), h].slice(-200);
+      const por = (x: Vez[] | null) => {
+        mudar(d => ({ ...d, itensCarro: d.itensCarro.map(i => (i.id === it.id ? { ...i, hist: x } : i)) }));
+        gravarLinha('car_items', { id: it.id }, { patch: { hist: x } }, casaId);
+      };
+      por(hist);
+      return () => por(antes);
+    },
+    [eu, casaId, mudar],
+  );
+
+  return { pagarMes, despagar, salvarConta, tirarConta, anotarGasto, mudarGasto, excluirGasto, salvarRenda, pagarParte, acertar, salvarPix, dividirMercado, carroFeito };
 }

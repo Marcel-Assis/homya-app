@@ -1,5 +1,6 @@
 /* Dinheiro: o valor de cada conta no mês, as atrasadas, a sobra e o livre para gastar. Hoje é quarta, 21/10/2026. */
-import { atrasadas, faltaPagar, fixoEm, guardarValorAntigo, livreHoje, linhaDaConta, pagaNumToque, tipoDoGasto, totalDoMes, valorDoMes, type DadosDinheiro } from '../src/dados/regras/dinheiro';
+import { aPagarDoMes, atrasadas, dividasDaConta, emReal, faltaPagar, fixoEm, guardarValorAntigo, livreHoje, linhaDaConta, pagaNumToque, partesDaConta, tipoDoGasto, totalDoMes, valorDoMes, type DadosDinheiro } from '../src/dados/regras/dinheiro';
+import { carroVence } from '../src/dados/regras/carro';
 import type { Conta, Pagamento } from '../src/dados/regras/hoje';
 
 const H = '2026-10-21', OUT = '2026-10-01', SET = '2026-09-01', EU = 'eu', ELA = 'ela';
@@ -9,7 +10,7 @@ const conta = (id: string, o: Partial<Conta> = {}): Conta => ({
 });
 const pg = (bill_id: string, month: string, amount: number, o: Partial<Pagamento> = {}): Pagamento => ({ id: bill_id + month, bill_id, month, amount, paid: true, paid_by: EU, paid_on: month, ...o });
 const base = (o: Partial<DadosDinheiro> = {}): DadosDinheiro => ({
-  contas: [], pagamentos: [], idas: [], gastos: [], rendas: [], extras: [], aportes: [], membros: [{ user_id: EU, display_name: 'Gus', avatar: null }, { user_id: ELA, display_name: 'Ana', avatar: null }], ...o,
+  contas: [], pagamentos: [], idas: [], gastos: [], rendas: [], extras: [], aportes: [], partes: [], acertos: [], carros: [], abastecimentos: [], itensCarro: [], cotacao: null, dividirMercado: false, membros: [{ user_id: EU, display_name: 'Gus', avatar: null }, { user_id: ELA, display_name: 'Ana', avatar: null }], ...o,
 });
 const gasto = (id: string, amount: number, day: string, o = {}) => ({ id, user_id: EU, title: id, amount, category: null, day, private: false, bill_id: null, ...o });
 const ida = (id: string, total: number, purchased_on: string) => ({ id, purchased_on, store: null, total, item_count: 1, priced_count: 1, created_by: EU });
@@ -64,7 +65,7 @@ test('a sobra e o livre para gastar batem com o homya.app', () => {
   expect(T.saiu).toBe(2450 + 20 + 600 - 300); // o Guardar não é gasto
   expect(livreHoje(T.sobra, OUT, H)).toEqual({ hoje: 311.81, dias: 11, ate: 31 });
   expect(livreHoje(T.sobra, SET, H)).toBeNull();
-  expect(faltaPagar(T.M, [])).toEqual({ v: 450, n: 2, semValor: 0, est: true });
+  expect(faltaPagar(aPagarDoMes(d, T.M, EU, H), [])).toEqual({ v: 450, n: 2, semValor: 0, est: true });
 });
 
 test('no mês que passou, a conta sem lançamento não conta', () => {
@@ -88,4 +89,28 @@ test('pagar num toque só com valor certo; o tipo do gasto vem do nome', () => {
   expect(tipoDoGasto('Uber pro trabalho')).toBe('Transporte');
   expect(tipoDoGasto('Presente da Ana')).toBe('🛍️ Compras');
   expect(tipoDoGasto('Chaveiro')).toBe('Outros');
+});
+
+test('conta dividida em partes iguais: os centavos que sobram ficam com o primeiro; quem pagou a mais recebe', () => {
+  const cond = conta('cond', { amount: 100, split: { mode: 'eq', parts: [{ u: EU }, { u: ELA }, { u: 'ze' }] } });
+  const m = [...base().membros, { user_id: 'ze', display_name: 'Zé', avatar: null }];
+  const sr = partesDaConta(cond, OUT, 100, { partes: [], membros: m, cotacao: null })!;
+  expect(sr.linhas.map(r => r.deve)).toEqual([33.34, 33.33, 33.33]);
+  const partes = [{ id: 'p1', bill_id: 'cond', month: OUT, user_id: EU, amount: 100, paid_on: H }];
+  expect(dividasDaConta(partesDaConta(cond, OUT, 100, { partes, membros: m, cotacao: null }))).toEqual([
+    { de: ELA, para: EU, v: 33.33 },
+    { de: 'ze', para: EU, v: 33.33 },
+  ]);
+});
+
+test('carro: a troca de óleo vence pela data ou pelo km, o que vier primeiro, e entra em "A pagar" do mês', () => {
+  const car = { id: 'c', name: 'Gol', active: true, private: false };
+  const oleo = { id: 'o', car_id: 'c', title: 'Troca de óleo', active: true, every_months: 6, every_km: 5000, hist: [{ d: '2026-06-01', v: 280, km: 50000 }] };
+  const ab = (on_day: string, km: number) => ({ id: on_day, car_id: 'c', on_day, amount: 200, km, paid_by: EU, created_by: EU });
+  // 50 km por dia desde junho: os 5.000 km chegam em ~100 dias (9/09), antes dos 6 meses (1/12)
+  const ls = [ab('2026-06-01', 50000), ab('2026-07-01', 51500), ab('2026-08-01', 53050)];
+  expect(carroVence([car], ls, [oleo], OUT, H, () => true).map(x => [x.it.title, x.vence])).toEqual([['Troca de óleo', '2026-09-09']]);
+  expect(carroVence([car], ls, [oleo], SET, H, () => true)).toEqual([]); // só no mês de hoje
+  expect(emReal(10, 'USD', { USD: 5.42 })).toBe(54.2);
+  expect(emReal(10, 'EUR', null)).toBeNull();
 });
