@@ -4,16 +4,18 @@
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { Check, ChevronDown, ChevronRight, ListChecks, Plus, Timer } from 'lucide-react-native';
+import { Check, ChevronDown, ChevronRight, Lightbulb, ListChecks, Plus, Timer } from 'lucide-react-native';
 
 import { useAbrirAnotar } from '@/components/Anotar';
+import { JanelaFilmes } from '@/components/casa/Filmes';
 import { VistaDia, VistaMes } from '@/components/tarefas/Agenda';
+import { JanelaIdeias } from '@/components/tarefas/Ideias';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
-import { Botao, Grupo, Icone, LinhaItem, Segmentado, Tela, Texto, Vazio, useAviso } from '@/components/ui';
+import { Botao, Grupo, Icone, Linha, LinhaItem, Segmentado, Tela, Texto, Vazio, useAviso } from '@/components/ui';
 import { textoDoTempo, useCronometro } from '@/dados/cronometro';
 import { useDados } from '@/dados/dados';
-import { detalheDaTarefa, filtrar, porDia, type Filtro } from '@/dados/regras/tarefas';
+import { agrupar, detalheDaTarefa, filtrar, porDia, type Filtro } from '@/dados/regras/tarefas';
 import type { Compromisso, Tarefa } from '@/dados/regras/hoje';
 import { diaLocal, hojeStr } from '@/lib/datas';
 
@@ -27,14 +29,17 @@ export default function Tarefas() {
   const [verFeitas, setVerFeitas] = useState(false);
   const [alvo, setAlvo] = useState<AlvoTarefa>(null);
   const [comp, setComp] = useState<AlvoCompromisso>(null);
+  const [filme, setFilme] = useState<string | null>(null);
+  const [ideias, setIdeias] = useState(false);
   const [dia, setDia] = useState(hojeStr());
   const crono = useCronometro(true);
   const tCrono = crono ? dados.tarefas.find(t => t.id === crono.tarefa && t.status === 'open') : null;
   const hoje = hojeStr();
   const junto = dados.membros.length > 1;
   const minhas = useMemo(() => (eu ? filtrar(dados.tarefas, junto ? filtro : 'tudo', eu, dados.membros) : []), [dados.tarefas, dados.membros, eu, filtro, junto]);
-  const grupos = useMemo(() => porDia(minhas, hoje), [minhas, hoje]);
-  const abrir = { tarefa: (t: Tarefa | null, d?: string) => setAlvo({ t, dia: d }), compromisso: (e: Compromisso | null, d?: string) => setComp({ e, dia: d }) };
+  const juntas = useMemo(() => agrupar(minhas), [minhas]);
+  const grupos = useMemo(() => porDia(juntas.soltas, hoje), [juntas, hoje]);
+  const abrir = { tarefa: (t: Tarefa | null, d?: string) => setAlvo({ t, dia: d }), compromisso: (e: Compromisso | null, d?: string) => setComp({ e, dia: d }), filme: (id: string) => setFilme(id) };
   const feitas = dados.conclusoes.filter(c => c.user_id === eu && diaLocal(c.completed_at) === hoje);
 
   return (
@@ -76,17 +81,52 @@ export default function Tarefas() {
       {vista !== 'lista' ? null : grupos.length ? (
         grupos.map(g => (
           <Grupo key={g.chave} rotulo={`${g.rotulo} · ${g.tarefas.length}`}>
-            {g.tarefas.map(t => (
-              <LinhaItem
-                key={t.id}
-                titulo={t.title}
-                detalhe={eu ? detalheDaTarefa(t, eu, dados.membros, hoje) : []}
-                estado={g.atrasado ? 'atrasado' : 'normal'}
-                rotuloConcluir={`Concluir ${t.title}`}
-                aoConcluir={() => aviso(`Feita: ${t.title}`, { desfazer: concluir(t) })}
-                aoTocar={() => setAlvo({ t })}
-              />
-            ))}
+            {g.tarefas.map(t => {
+              const ks = juntas.dentro.get(t.id);
+              if (!ks) {
+                return (
+                  <LinhaItem
+                    key={t.id}
+                    titulo={t.title}
+                    detalhe={eu ? detalheDaTarefa(t, eu, dados.membros, hoje) : []}
+                    estado={g.atrasado ? 'atrasado' : 'normal'}
+                    rotuloConcluir={`Concluir ${t.title}`}
+                    aoConcluir={() => aviso(`Feita: ${t.title}`, { desfazer: concluir(t) })}
+                    aoTocar={() => setAlvo({ t })}
+                  />
+                );
+              }
+              /* a mãe: o círculo conclui as de dentro que caem até este dia; elas aparecem logo abaixo, recuadas */
+              const doDia = ks.filter(k => k.due_date <= t.due_date);
+              return (
+                <View key={t.id}>
+                  <LinhaItem
+                    titulo={t.title}
+                    detalhe={[t.due_time ? t.due_time.slice(0, 5) : '', `${ks.length} ${ks.length === 1 ? 'tarefa' : 'tarefas'} dentro`].filter(Boolean)}
+                    estado={g.atrasado ? 'atrasado' : 'normal'}
+                    rotuloConcluir={doDia.length === 1 ? `Concluir a tarefa de ${t.title}` : `Concluir as ${doDia.length} tarefas de ${t.title}`}
+                    aoConcluir={() => {
+                      const ds = doDia.map(k => concluir(k));
+                      aviso(`${t.title}: ${doDia.length} ${doDia.length === 1 ? 'tarefa feita' : 'tarefas feitas'}`, { desfazer: () => ds.forEach(d => d()) });
+                    }}
+                    aoTocar={() => setAlvo({ t: dados.tarefas.find(x => x.id === t.id) ?? t })}
+                  />
+                  <View className="pl-8">
+                    {ks.map(k => (
+                      <LinhaItem
+                        key={k.id}
+                        titulo={k.title}
+                        detalhe={eu ? detalheDaTarefa(k, eu, dados.membros, hoje) : []}
+                        estado={k.due_date < hoje ? 'atrasado' : 'normal'}
+                        rotuloConcluir={`Concluir ${k.title}`}
+                        aoConcluir={() => aviso(`Feita: ${k.title}`, { desfazer: concluir(k) })}
+                        aoTocar={() => setAlvo({ t: k })}
+                      />
+                    ))}
+                  </View>
+                </View>
+              );
+            })}
           </Grupo>
         ))
       ) : (
@@ -107,8 +147,16 @@ export default function Tarefas() {
           {verFeitas ? feitas.map(c => <LinhaItem key={c.id} titulo={c.title} feito />) : null}
         </Grupo>
       ) : null}
+      {/* zona 6: o raro, no fim */}
+      {vista === 'lista' ? (
+        <Grupo>
+          <Linha icone={Lightbulb} titulo="Ideias para a casa" aoTocar={() => setIdeias(true)} />
+        </Grupo>
+      ) : null}
+      <JanelaIdeias aberta={ideias} aoFechar={() => setIdeias(false)} />
       <JanelaTarefa alvo={alvo} aoFechar={() => setAlvo(null)} />
       <JanelaCompromisso alvo={comp} aoFechar={() => setComp(null)} />
+      <JanelaFilmes aberta={!!filme} filme={filme ?? undefined} aoFechar={() => setFilme(null)} />
     </Tela>
   );
 }
