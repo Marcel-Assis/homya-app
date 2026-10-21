@@ -12,6 +12,7 @@ import { semana, metaAutomatica, inicioDaSemana } from '../src/dados/regras/casa
 import { lerTexto } from '../src/dados/regras/anotar';
 import { produtos, sobraDaVerba } from '../src/dados/regras/compras';
 import { mesDinheiro } from '../src/dados/regras/dinheiro';
+import { carroDe, preco } from '../src/dados/regras/carro';
 import { montarHoje } from '../src/dados/regras/hoje';
 import { precoDoAlimento, type Alimento } from '../src/dados/regras/habitos/dieta';
 import type { Nota } from '../src/dados/regras/notas';
@@ -77,8 +78,25 @@ describe('1. Anotar: cada parte vai para a área dela', () => {
     await casa.fechar();
   });
 
-  test.todo('"almoço 35" vira gasto do dia a dia em Dinheiro (o Anotar do app novo ainda não tem o tipo gasto)');
-  test.todo('"gasolina 200" vira abastecimento do carro (o Anotar do app novo ainda não tem o tipo abastecimento)');
+  test('"almoço 35 ontem" vira gasto do dia a dia em Dinheiro, e "gasolina 200" vira abastecimento do carro', async () => {
+    const b = base();
+    b.cars = [{ id: 'car1', name: 'Gol', active: true, private: false, kind: 'car', created_by: EU }];
+    b.fuel_logs = [{ id: 'f0', car_id: 'car1', on_day: '2026-10-01', amount: 250, km: null, paid_by: EU, created_by: EU, fuel: 'g', price: 6.25, full_tank: true }];
+    const casa = await abrirCasa(b);
+    const c = carroDe(casa.d.carros)!;
+    const ctx = { lista: [], frequentes: [], carro: { combustivel: 'g', preco: (f: string) => preco(c, casa.d.abastecimentos, f) } };
+    const ps = lerTexto('almoço 35 ontem, gasolina 200', ctx, H);
+    expect(ps.map(p => p.tipo)).toEqual(['gasto', 'abastecer']);
+    await casa.fazer(() => casa.c.anotar(ps));
+    expect(tabelasDa(casa.fila)).toEqual(['expenses', 'fuel_logs']);
+    await casa.enviar();
+    const M = mesDinheiro(paraDinheiro(casa.d, null), '2026-10-01', EU, H);
+    expect(M.gs.map(g => [g.title, g.amount, g.day, g.category])).toEqual([['Almoço', 35, '2026-10-20', '🍽️ Comer fora']]);
+    expect(M.gastos).toBe(35);
+    expect(casa.d.abastecimentos.at(-1)).toMatchObject({ car_id: 'car1', fuel: 'g', amount: 200, price: 6.25, on_day: H, paid_by: EU });
+    expect(M.carro).toBe(450); // o de 01/10 e o de hoje
+    await casa.fechar();
+  });
 });
 
 /* ---------- 2. O Agora junta o que vence hoje de todas as áreas ---------- */

@@ -1,21 +1,34 @@
 /* O Anotar (o + do menu), sem tela e sem rede (testado em __tests__/anotar.test.ts). Como o campo Anotar do PWA (js/anotar.js):
    separa o texto em partes (vírgula, ";", quebra de linha e " e "), adivinha o tipo de cada uma (conta, compromisso, compra
    ou tarefa) e tira do texto o que entendeu (dia, hora, valor, quantidade). A pessoa vê o que foi entendido e troca o tipo
-   num toque antes de gravar. Nesta fase: tarefa, compra, conta e compromisso; gasto, abastecer e ideia vêm com as áreas deles. */
+   num toque antes de gravar: tarefa, compra, conta, compromisso, gasto do dia a dia e abastecimento (só com carro). A ideia vem depois. */
 import { brl, curto, deYmd, diaFalado, diasNoMes, hojeStr, hora, mesChave, somarDias, somarMeses } from '@/lib/datas';
 
-export type TipoParte = 'tarefa' | 'compra' | 'conta' | 'compromisso';
-export const TIPOS: [TipoParte, string][] = [['tarefa', 'Tarefa'], ['compra', 'Compra'], ['conta', 'Conta'], ['compromisso', 'Compromisso']];
+export type TipoParte = 'tarefa' | 'compra' | 'conta' | 'compromisso' | 'gasto' | 'abastecer';
+export const TIPOS: [TipoParte, string][] = [
+  ['tarefa', 'Tarefa'],
+  ['compra', 'Compra'],
+  ['conta', 'Conta'],
+  ['compromisso', 'Compromisso'],
+  ['gasto', 'Gasto'],
+  ['abastecer', 'Abastecer'],
+];
+/* os tipos que a pessoa pode trocar: Abastecer só com carro cadastrado */
+export const tiposDe = (ctx: Contexto) => TIPOS.filter(t => t[0] !== 'abastecer' || !!ctx.carro);
 export const MAX_PARTES = 12;
 
 export type Parte =
   | { tipo: 'tarefa'; bruto: string; titulo: string; dia: string; hora: string | null; repete: number | null; detalhe: string }
   | { tipo: 'compra'; bruto: string; titulo: string; qtd: string; detalhe: string; ja: boolean }
   | { tipo: 'conta'; bruto: string; titulo: string; valor: number | null; diaVence: number; inicio: string; detalhe: string; ja: boolean }
-  | { tipo: 'compromisso'; bruto: string; titulo: string; dia: string; hora: string | null; detalhe: string };
+  | { tipo: 'compromisso'; bruto: string; titulo: string; dia: string; hora: string | null; detalhe: string }
+  | { tipo: 'gasto'; bruto: string; titulo: string; valor: number | null; dia: string; detalhe: string }
+  /* combustivel: g gasolina · e etanol · d diesel; preco: o do litro (dos litros escritos ou do último abastecimento) */
+  | { tipo: 'abastecer'; bruto: string; titulo: string; combustivel: string; valor: number | null; litros: number | null; preco: number | null; detalhe: string };
 
 /* o que a casa já tem, para não repetir e para reconhecer produtos */
-export type Contexto = { lista: string[]; frequentes: string[]; contas?: string[] };
+/* carro: o carro da casa, com o combustível mais usado e o preço do litro de cada um no último abastecimento */
+export type Contexto = { lista: string[]; frequentes: string[]; contas?: string[]; carro?: { combustivel: string; preco: (f: string) => number } | null };
 
 /* sem acento e em minúsculas, do mesmo tamanho (as posições valem no texto original) */
 export const dobrar = (s: string) => s.split('').map(c => c.normalize('NFD')[0] || c).join('').toLowerCase();
@@ -188,6 +201,39 @@ export function lerQtd(texto: string) {
   return { titulo: limpo(t), qtd: '' };
 }
 
+/* ---------- gasto: o valor e o nome ("padaria 12,50", "gastei 30 no uber", "farmácia 47,80 ontem"; anotGasto do PWA) ---------- */
+export function lerGasto(bruto: string, hoje = hojeStr()) {
+  let t = String(bruto), dia = hoje;
+  const mv = RS.exec(t) ?? SOLTO.exec(t);
+  const valor = mv ? dinheiro(mv.slice(1).find(Boolean) ?? '') : null;
+  if (mv) t = t.replace(mv[0], ' ');
+  if (/(?:^|\s)ontem(?![a-zà-ú])/i.test(t)) {
+    dia = somarDias(hoje, -1);
+    t = t.replace(/(?:^|\s)ontem(?![a-zà-ú])/i, ' ');
+  }
+  t = t.replace(/^\s*(?:gastei|paguei|gasto)\s+/i, '').replace(/^\s*(?:na|no|em|com|de)\s+/i, '').replace(/\s+(?:na|no|em|com|de)\s*$/i, '').replace(/\s{2,}/g, ' ').trim();
+  return { titulo: maiuscula(t) || 'Gasto', valor, dia };
+}
+/* o que costuma ser gasto do dia a dia (GASTO_CATS do PWA): com um número solto, "uber 25" é gasto, não tarefa */
+const GASTO = /(?:^|\s)(?:ifood|restaurante|lanche|padaria|almoco|jantar|pizza|cafe|bar|delivery|rappi|sorvete|acai|uber|99|onibus|metro|estacionamento|pedagio|taxi|passagem|farmacia|remedio|drogaria|cinema|show|ingresso|passeio|roupa|sapato|tenis|presente|loja|shopping|amazon|shopee|gastei|paguei)(?![a-z])/;
+
+/* ---------- abastecer: o valor, o combustível e os litros ("gasolina 200", "abasteci 40 l 240"; anotFuel do PWA) ---------- */
+const COMBUSTIVEL = /^(?:abasteci|abastecer|abastecimento|gasolina|etanol|alcool|diesel|posto)(?![a-z])/;
+const NOME_COMB: Record<string, string> = { g: 'Gasolina', e: 'Etanol', d: 'Diesel' };
+export function lerAbastecer(bruto: string, ctx: Contexto) {
+  let t = String(bruto);
+  const f = dobrar(t);
+  const combustivel = /etanol|alcool/.test(f) ? 'e' : /diesel/.test(f) ? 'd' : /gasolina/.test(f) ? 'g' : (ctx.carro?.combustivel ?? 'g');
+  const ml = /(\d+(?:[.,]\d+)?)\s*(?:l|litros?)(?![a-z])/i.exec(t),
+    litros = ml ? Number(ml[1].replace(',', '.')) : null;
+  if (ml) t = t.replace(ml[0], ' ');
+  const mv = RS.exec(t) ?? SOLTO.exec(t),
+    valor = mv ? dinheiro(mv.slice(1).find(Boolean) ?? '') : null;
+  const doCarro = ctx.carro?.preco(combustivel) || 0;
+  const preco = litros && valor ? Math.round((valor / litros) * 1000) / 1000 : doCarro > 0 ? doCarro : null;
+  return { titulo: NOME_COMB[combustivel], combustivel, valor, litros: litros || null, preco };
+}
+
 /* ---------- o tipo de cada parte ---------- */
 const EV = /(?:^|\s)(?:consulta|dentista|medic[oa]|exame|reuniao|aniversario|vacina|entrevista|viagem|visita|casamento|formatura|batizado|terapia|festa)(?![a-z])/;
 export function adivinhar(bruto: string, ctx: Contexto, hoje = hojeStr()): TipoParte {
@@ -195,9 +241,12 @@ export function adivinhar(bruto: string, ctx: Contexto, hoje = hojeStr()): TipoP
   const valor = /r\$\s*\d|\d,\d{2}(?!\d)|\d\s*reais/.test(f), num = valor || SOLTO.test(f);
   const diaConta = /(?:^|\s)(?:dia|vence)\s+\d{1,2}(?!\d|\/)/.test(f), pagar = /^(?:pagar|paga|boleto|fatura|conta\s+d[aeo])\s/.test(f);
   const nomeConta = CONTA.test(lerConta(bruto, hoje).titulo);
-  const Q = lerQuando(bruto, hoje), quando = !!(Q.dia || Q.hora || Q.repete);
+  const Q = lerQuando(bruto, hoje), quando = !!(Q.dia || Q.hora || Q.repete), mes = /tod[oa]\s+m[eê]s|mensal/.test(f);
+  if (ctx.carro && COMBUSTIVEL.test(f) && num && !diaConta && !mes) return 'abastecer';
   if (pagar || (diaConta && (valor || nomeConta)) || (nomeConta && num)) return 'conta';
   if (!Q.repete && (Q.dia || Q.hora) && EV.test(f)) return 'compromisso';
+  // "padaria 12,50": valor sem dia de vencimento nem nome de conta; "uber 25": número solto com palavra de gasto
+  if (!diaConta && !mes && (valor || (num && (GASTO.test(f) || COMBUSTIVEL.test(f))))) return 'gasto';
   if (!quando && ehProduto(lerQtd(bruto).titulo, ctx)) return 'compra';
   return 'tarefa';
 }
@@ -215,6 +264,15 @@ export function parte(bruto: string, tipo: TipoParte, ctx: Contexto, hoje = hoje
     if (ja) return { tipo, bruto, ...c, ja, detalhe: 'já está em Dinheiro' };
     return { tipo, bruto, ...c, ja, detalhe: [c.valor != null ? brl(c.valor) : 'valor a anotar', `vence ${venc === hoje ? 'hoje' : curto(venc)}`].join(' · ') };
   }
+  if (tipo === 'gasto') {
+    const g = lerGasto(bruto, hoje);
+    return { tipo, bruto, ...g, detalhe: [g.valor != null ? brl(g.valor) : 'valor a anotar', g.dia === hoje ? 'hoje' : 'ontem'].join(' · ') };
+  }
+  if (tipo === 'abastecer') {
+    const a = lerAbastecer(bruto, ctx), L = a.valor && a.preco ? a.valor / a.preco : 0;
+    const litros = `cerca de ${L.toLocaleString('pt-BR', { maximumFractionDigits: L < 100 ? 1 : 0 })} L`;
+    return { tipo, bruto, ...a, detalhe: [a.valor != null ? brl(a.valor) : 'valor a anotar', L ? litros : 'falta o preço do litro'].join(' · ') };
+  }
   const Q = lerQuando(bruto, hoje);
   if (tipo === 'compromisso') {
     const dia = Q.dia ?? hoje;
@@ -224,6 +282,14 @@ export function parte(bruto: string, tipo: TipoParte, ctx: Contexto, hoje = hoje
     tipo, bruto, titulo: Q.titulo || maiuscula(bruto.trim()), dia: Q.dia ?? hoje, hora: Q.hora, repete: Q.repete,
     detalhe: Q.partes.length ? Q.partes.join(' · ') : 'hoje',
   };
+}
+
+/* o que falta para gravar a parte, numa frase que diz como escrever (o erro fica embaixo do campo); null: pode gravar */
+export function faltaNaParte(p: Parte): string | null {
+  if (p.tipo === 'gasto' && !(p.valor && p.valor > 0)) return `Escreva quanto foi o gasto, como "${p.titulo.toLowerCase()} 25".`;
+  if (p.tipo === 'abastecer' && !(p.valor && p.valor > 0)) return 'Escreva quanto foi o abastecimento, como "gasolina 200".';
+  if (p.tipo === 'abastecer' && !(p.preco && p.preco > 0)) return 'Escreva os litros também, como "gasolina 40 l 240": é o primeiro abastecimento.';
+  return null;
 }
 
 export const lerTexto = (texto: string, ctx: Contexto, hoje = hojeStr()) => separar(texto).map(b => parte(b, adivinhar(b, ctx, hoje), ctx, hoje));

@@ -36,8 +36,9 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
   o banco dá os pontos e cria a próxima) ou paga a conta de valor fixo; o aviso tem Desfazer. A conta que varia, em outra
   moeda ou dividida ainda se paga no homya.app. Depois: a linha do Mercado e "N feitas hoje", recolhido.
   As regras ficam em `src/dados/regras/hoje.ts` (testadas em `__tests__/hoje.test.ts`).
-- **Anotar** (o + do menu): "leite, luz dia 10, lixo terça" vira compra, conta, compromisso e tarefa; a pessoa vê o que
-  foi entendido e toca no tipo para trocar. O que já está na lista ou em Dinheiro não é anotado de novo.
+- **Anotar** (o + do menu): "leite, luz dia 10, lixo terça" vira compra, conta, compromisso e tarefa; "padaria 12,50" vira
+  gasto do dia a dia em Dinheiro e, com carro cadastrado, "gasolina 200" vira abastecimento (o preço do litro vem dos litros
+  escritos ou do último abastecimento); a pessoa vê o que foi entendido e toca no tipo para trocar. O que já está na lista ou em Dinheiro não é anotado de novo.
   As regras ficam em `src/dados/regras/anotar.ts` (testadas em `__tests__/anotar.test.ts`).
 - **Sino**: "Para você responder" (votações e convites chegam com a Casa) e "Na casa hoje", o que as outras pessoas fizeram;
   um ponto acende quando há novidade que você não viu.
