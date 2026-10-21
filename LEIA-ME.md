@@ -121,3 +121,19 @@ volta para o homya.app em vez do app. (É uma mudança no projeto de produção:
 | `src/tema/` | os tokens do design system (`tokens.ts`) e o `TemaProvider` (tema e paleta) |
 | `src/dados/` | Supabase, sessão e casas, entrar, e a fila de gravação (`fila.ts` e as regras em `fila-regras.ts`) |
 | `__tests__/` | testes (Jest) |
+
+## Dinheiro: Plano, entradas extras, moeda, repetição e Ordenar
+
+- **Plano do mês** (Dinheiro › Plano do mês, `src/app/(abas)/plano.tsx`): a renda em Essencial, Desejos e Guardar (50/30/20,
+  60/30/10, 70/20/10 ou outra), a parte de cada tipo, a conta com parte própria, os limites por tipo ("ainda dá"), "Guardar R$ X
+  por mês" (abre o objetivo de juntar dinheiro já preenchido) e "Usar R$ X como verba do mercado". Grava em `households.money_plan`,
+  como o PWA. As regras em `src/dados/regras/plano.ts`, conferidas valor a valor com o PWA em `__tests__/plano-pwa.test.ts`.
+- **Tipo da conta**: a janela da conta tem o Tipo (sem escolher, vem do nome, como no PWA) e a Parte no plano. O Anotar também
+  grava o tipo pelo nome. O Novo gasto mostra quanto ainda dá no limite do tipo.
+- **Entradas extras**: em Dinheiro › Entrou, cada entrada do mês e "Adicionar entrada" (só neste mês ou todo mês, em real, dólar ou
+  euro, A casa | Só eu), com Desfazer.
+- **Renda**: em real, dólar ou euro (convertida pela cotação do dia) e um valor só do mês aberto, se foi diferente.
+- **Mudar a repetição de uma conta já paga**: os meses pagos ficam como estavam; a conta antiga é encerrada e entra uma nova a
+  partir do primeiro mês sem pagamento (`novaRegra`, o `billNewRule` do PWA).
+- **Ordenar** (`src/components/ui/Ordenar.tsx` e `src/dados/ordem.ts`): "Ordenar" no título de A pagar; arrastar pela alça grava
+  a ordem por pessoa (`get_orders`/`set_order`, as mesmas do PWA). A peça serve para outras listas com as chaves que o banco aceita.
