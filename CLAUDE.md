@@ -11,8 +11,13 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
 - **Cores só por token** (`src/tema/tokens.ts` = o design system v5): classes `bg-primary`, `text-muted-foreground`…, ou `useTema().cores`
   quando a cor vai em JavaScript. Nada de cor fixa. Regra 60-30-10: a cor de destaque só no que se toca.
 - **Identidade (estilo Ticto, Gus 21/10)**: cores só do brand book da Ticto (paleta padrão Índigo e as outras 4 tiradas da marca; o rosa saiu de vez; fora dele só o verde de feito e o vermelho de atrasado), fonte Hanken Grotesk (peso pela família: `font-leve`…`font-forte`,
-  nunca `font-bold`), caixas com borda fina, botão em pílula. Degradê só no sol desfocado (`Sol`, sem borda nenhuma): na capa preta
-  do alto da tela (`Capa`) e no fundo do Entrar; nunca dentro do símbolo. Menu de baixo "Brilho" (`MenuBrilho`, Gus 21/10):
+  nunca `font-bold`), caixas com borda fina, botão em pílula. Degradê no sol desfocado (`Sol`, sem borda nenhuma): na capa preta
+  do alto da tela (`Capa`) e no fundo do Entrar; nunca dentro do símbolo.
+- **Progresso e gráficos sempre no degradê da marca (Gus 21/10)**: barra de progresso, anel, barras de gráfico e fatia de rosca usam os
+  degradês da marca (frio índigo → magenta, quente magenta → laranja), por `DEGRADE`/`degradeDe(cores, 'grafico-N')` em `src/tema/tokens.ts`.
+  Use as peças `Barra` (com `cor`), `Anel`, `Barras` e `Rosca` (com `deg` em cada fatia) de `ui/Graficos.tsx`; nada de progresso em cor lisa.
+  Completo fica no verde de feito. Cartões de uma lista de itens com número (os hábitos do Eu) ganham cada um a sua cor do gráfico
+  (ícone, número, botão do toque e um véu no fundo), nunca só preto e branco. Rótulo dentro da rosca: só o número grande; o nome vai na legenda. Menu de baixo "Brilho" (`MenuBrilho`, Gus 21/10):
   Hoje · Eu · + · Casa · Dinheiro, com Compras dentro da Casa, e ícones próprios no desenho do H (`IconeHomya`; o Hoje é o símbolo). Símbolo: o H com o corte sob a barra (`SIMBOLO_H` em `src/components/Logo.tsx`).
 - **Toda tela segue o manual da marca** (https://claude.ai/artifact/M5tN79DWB3J6or6DcpwmzR, Gus 21/10): nada copia o visual do PWA que está no ar.
   Link e ícone de linha em branco (preto no claro), nunca na cor de destaque e sem quadradinho colorido atrás; a cor de destaque

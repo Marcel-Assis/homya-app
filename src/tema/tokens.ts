@@ -37,6 +37,19 @@ export type Cores = Record<Cor, string>;
 /* capa: o cartão preto com o sol (sempre preto, como a capa do brand book); vidro: o fundo translúcido do menu e da caixa do Entrar */
 const BRILHO = { 'brilho-1': '#5D1AFF', 'brilho-2': '#D939BD', 'brilho-3': '#4D0F66', 'brilho-4': '#FF9129' };
 
+/* o degradê de cada cor do gráfico, para o que mostra progresso (barras, anéis, gráfico de barras): só os dois da marca,
+   o frio (índigo → magenta) e o quente (magenta → laranja), às vezes ao contrário; a ponta é a cor que fica na memória */
+export const DEGRADE: Partial<Record<Cor, [Cor, Cor]>> = {
+  'grafico-1': ['brilho-1', 'brilho-2'],
+  'grafico-2': ['brilho-2', 'brilho-4'],
+  'grafico-3': ['brilho-2', 'brilho-1'],
+  'grafico-4': ['brilho-3', 'brilho-1'],
+};
+export const degradeDe = (c: Cores, cor: Cor = 'grafico-1'): [string, string] => {
+  const d = DEGRADE[cor];
+  return d ? [c[d[0]], c[d[1]]] : [c[cor], c[cor]];
+};
+
 const BASE: Record<Modo, Cores> = {
   claro: {
     background: '#FAFAF8', foreground: '#000000', card: '#FFFFFF', 'card-foreground': '#000000',

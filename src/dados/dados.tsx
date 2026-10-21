@@ -16,8 +16,11 @@ import type { Abastecimento, Carro, ItemCarro } from './regras/carro';
 import type { Acerto, Aporte, Cotacao, Extra, Gasto, ParteConta, Renda } from './regras/dinheiro';
 import type { Lancamento, Objetivo } from './regras/guardar';
 import type { Conclusao, Conta, Dados, ItemHoje, Pagamento, Tarefa } from './regras/hoje';
+import { ehHabito, type Entrada, type Habito } from './regras/habitos/base';
+import type { NotaSemana } from './regras/habitos/mes';
 import { useSessao } from './sessao';
 import { supabase } from './supabase';
+import type { Presente, Stats } from './regras/perfil';
 
 /* compras: a lista inteira (o que falta e o que já está no carrinho); idas: as últimas compras finalizadas, com os itens delas */
 export type TudoDaCasa = Dados & {
@@ -50,7 +53,24 @@ export type TudoDaCasa = Dados & {
   objetivos: Objetivo[];
   lancamentos: Lancamento[];
   pagamentosGuardar: Pagamento[];
+  /* Hábitos (a aba Eu): os hábitos e os registros de todos os prontos, e a nota de cada semana (week_checks, só a sua) */
+  habitos: Habito[];
+  entradas: Entrada[];
+  notasSemana: NotaSemana[];
+  /* o perfil: os números da casa (house_stats), a surpresa (gift_state), os planos (user_plans), as chaves do admin
+     (app_config.flags) e as escolhas da pessoa (get_prefs: o que ela esconde, o nome no ranking). Sem resposta, fica o anterior */
+  perfil: Perfil;
 };
+export type Plano = { user_id: string; tier: string; until: string | null; lifetime: boolean | null };
+export type Perfil = {
+  stats: Stats | null;
+  presente: Presente | null;
+  planos: Plano[] | null;
+  flags: Record<string, unknown> | null;
+  ocultos: string[] | null;
+  nomeRanking: string | null;
+};
+const PERFIL_VAZIO: Perfil = { stats: null, presente: null, planos: null, flags: null, ocultos: null, nomeRanking: null };
 const VAZIO: TudoDaCasa = {
   tarefas: [],
   conclusoes: [],
@@ -80,7 +100,36 @@ const VAZIO: TudoDaCasa = {
   objetivos: [],
   lancamentos: [],
   pagamentosGuardar: [],
+  habitos: [],
+  entradas: [],
+  notasSemana: [],
+  perfil: PERFIL_VAZIO,
 };
+
+/* o perfil vem à parte: um erro aqui não derruba o resto (fica o que já tinha) */
+async function lerPerfil(): Promise<Partial<Perfil>> {
+  const [st, gi, pl, fl, pr] = await Promise.all([
+    supabase.rpc('house_stats'),
+    supabase.rpc('gift_state'),
+    supabase.from('user_plans').select('user_id,tier,until,lifetime'),
+    supabase.from('app_config').select('key,value').eq('key', 'flags'),
+    supabase.rpc('get_prefs'),
+  ]).catch(() => [] as never[]);
+  const o: Partial<Perfil> = {};
+  if (st && !st.error && st.data) o.stats = st.data as Stats;
+  if (gi && !gi.error && gi.data) {
+    const g = gi.data as Presente;
+    o.presente = { ...g, from: g.from ? String(g.from).slice(0, 10) : null, carry: Number(g.carry || 0), owned: (g.owned || []).map(Number), day: hojeStr() };
+  }
+  if (pl && !pl.error) o.planos = (pl.data ?? []) as Plano[];
+  if (fl && !fl.error) o.flags = ((fl.data ?? [])[0]?.value as Record<string, unknown>) ?? {};
+  if (pr && !pr.error && pr.data) {
+    const p = pr.data as { hide?: string[]; rank_name?: string | null };
+    o.ocultos = Array.isArray(p.hide) ? p.hide : [];
+    o.nomeRanking = p.rank_name ?? null;
+  }
+  return o;
+}
 
 type Ctx = {
   dados: TudoDaCasa;
@@ -100,16 +149,37 @@ type Ctx = {
 const C = createContext<Ctx | null>(null);
 const chave = (casa: string) => `homya-dados-${casa}`;
 
-async function lerDoBanco(casaId: string): Promise<TudoDaCasa | null> {
+/* o banco devolve no máximo 1000 linhas por pedido: as tabelas que passam disso vêm em partes (allRows do PWA) */
+async function todas<T>(mk: () => { range: (a: number, b: number) => PromiseLike<{ data: T[] | null; error: unknown }> }, max = 20000) {
+  const out: T[] = [];
+  for (let a = 0; a < max; a += 1000) {
+    const r = await mk().range(a, a + 999);
+    if (r.error) return { data: null, error: r.error };
+    out.push(...(r.data ?? []));
+    if ((r.data ?? []).length < 1000) break;
+  }
+  return { data: out, error: null };
+}
+
+async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | null> {
   const desde = somarDias(hojeStr(), -3),
+    d120 = somarDias(hojeStr(), -120),
     mes0 = somarMeses(mesChave(), -4);
   const r = await Promise.all([
     supabase.from('tasks').select('*').or(`status.eq.open,completed_at.gte.${desde}`).order('due_date').limit(2000),
-    supabase.from('completions').select('id,task_id,title,user_id,completed_at,logged_by').gte('completed_at', desde).order('completed_at', { ascending: false }).limit(1000),
+    todas(() =>
+      supabase
+        .from('completions')
+        .select('id,task_id,title,user_id,completed_at,logged_by,points,on_time,minutes,private')
+        .gte('completed_at', d120)
+        .order('completed_at', { ascending: false })
+        .order('id'),
+    ),
     supabase.from('bills').select('*').order('due_day'),
     supabase.from('bill_payments').select('id,bill_id,month,amount,paid,paid_by,paid_on').gte('month', mes0).limit(3000),
     supabase.from('events').select('id,title,on_day,at_time,end_day,private,created_by,yearly').order('on_day').limit(1000),
-    supabase.from('members').select('user_id,display_name,avatar,role,pix').order('created_at'),
+    /* members: tudo, para a foto (v155) vir quando a coluna existir */
+    supabase.from('members').select('*').order('created_at'),
     supabase.from('shopping_items').select('id,title,quantity,checked,checked_at,price,brand,added_by,created_at').order('created_at').limit(800),
     supabase.from('shopping_templates').select('id,title,quantity,uses').order('uses', { ascending: false }).limit(300),
     supabase
@@ -142,13 +212,21 @@ async function lerDoBanco(casaId: string): Promise<TudoDaCasa | null> {
     supabase.from('car_items').select('id,car_id,title,active,every_months,every_km,warn_days,hist').order('created_at'),
     supabase
       .from('goals')
-      .select('id,title,emoji,kind,target,due,private,contrib,contributors,bill_id,status,created_by,created_at')
-      .in('kind', ['save', 'debt'])
+      .select('id,title,emoji,kind,target,start_value,unit,period,due,private,contrib,contributors,bill_id,task_title,steps,status,done_at,created_by,created_at,sleep,cfg')
       .order('created_at'),
-    supabase.from('goal_entries').select('id,goal_id,user_id,amount,note,on_day,created_at,goals!inner(kind)').in('goals.kind', ['save', 'debt']).limit(5000),
+    todas(() => supabase.from('goal_entries').select('id,goal_id,user_id,amount,note,on_day,created_at,info').order('on_day').order('id')),
+    supabase.from('week_checks').select('user_id,week,rating,tags,updated_at').gte('week', somarDias(hojeStr(), -400)),
   ]);
   if (r.some(x => x.error)) return null; // sem internet (ou o banco recusou): fica com a cópia
-  const objetivos = ((r[22].data ?? []) as Objetivo[]).map(g => ({ ...g, target: g.target == null ? null : Number(g.target), due: g.due ? String(g.due).slice(0, 10) : null }));
+  const metas = ((r[22].data ?? []) as Habito[]).map(g => ({
+    ...g,
+    target: g.target == null ? null : Number(g.target),
+    start_value: g.start_value == null ? null : Number(g.start_value),
+    due: g.due ? String(g.due).slice(0, 10) : null,
+  }));
+  const objetivos: Objetivo[] = metas.filter(g => g.kind === 'save' || g.kind === 'debt');
+  const deGuardar = new Set(objetivos.map(g => g.id));
+  const entradas = ((r[23].data ?? []) as Entrada[]).map(x => ({ ...x, amount: Number(x.amount), on_day: String(x.on_day).slice(0, 10) }));
   const ligadas = [...new Set(objetivos.map(g => g.bill_id).filter(Boolean))] as string[];
   const pg = ligadas.length
     ? await supabase.from('bill_payments').select('id,bill_id,month,amount,paid,paid_by,paid_on').in('bill_id', ligadas).limit(5000)
@@ -198,12 +276,11 @@ async function lerDoBanco(casaId: string): Promise<TudoDaCasa | null> {
     cotacaoCasa: fx && (fx.USD || fx.EUR) ? { USD: fx.USD ? Number(fx.USD) : undefined, EUR: fx.EUR ? Number(fx.EUR) : undefined, at: fx.at } : null,
     planoDinheiro: (casa.money_plan as { mk?: boolean } | null) ?? null,
     objetivos,
-    lancamentos: ((r[23].data ?? []) as (Lancamento & { goals?: unknown })[]).map(({ goals: _, ...x }) => ({
-      ...x,
-      amount: Number(x.amount),
-      on_day: String(x.on_day).slice(0, 10),
-    })),
+    lancamentos: entradas.filter(x => deGuardar.has(x.goal_id)).map(({ info: _, ...x }) => x as Lancamento),
     pagamentosGuardar: ((pg.data ?? []) as Pagamento[]).map(x => ({ ...x, amount: Number(x.amount), month: String(x.month).slice(0, 10) })),
+    habitos: metas.filter(ehHabito),
+    entradas: entradas.filter(x => !deGuardar.has(x.goal_id)),
+    notasSemana: ((r[24].data ?? []) as NotaSemana[]).map(x => ({ ...x, week: String(x.week).slice(0, 10), tags: x.tags || [] })),
   };
 }
 
@@ -228,9 +305,9 @@ export function DadosProvider({ children }: { children: ReactNode }) {
 
   const recarregar = useCallback(async () => {
     if (!casaId || pendentes.current) return; // com mudança na fila, espera ela sair (a fila chama de novo)
-    const d = await lerDoBanco(casaId);
+    const [d, pf] = await Promise.all([lerDoBanco(casaId), lerPerfil()]);
     if (!d || pendentes.current) return;
-    mudar(() => d);
+    mudar(a => ({ ...d, perfil: { ...PERFIL_VAZIO, ...a.perfil, ...pf } }));
     setCarregando(false);
   }, [casaId, mudar]);
 
@@ -294,6 +371,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
       'members',
       'goals',
       'goal_entries',
+      'week_checks',
     ])
       canal.on('postgres_changes', { event: '*', schema: 'public', table: t, filter: `household_id=eq.${casaId}` }, logo);
     canal.subscribe();

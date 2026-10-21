@@ -13,7 +13,7 @@ import { lerValor } from '@/dados/regras/compras';
 import { kmAgora, carroDe, valorDoItem, type ItemCarro } from '@/dados/regras/carro';
 import { ehDividida, gastoNoCartao, MOEDAS, mesAntes, pagamentoDe, paga, partesDaConta, tipoDoGasto, valorDoMes, type Gasto } from '@/dados/regras/dinheiro';
 import type { Conta } from '@/dados/regras/hoje';
-import { brl, curto, deYmd, diasNoMes, hojeStr, mesChave, nomeMes, somarDias, somarMeses } from '@/lib/datas';
+import { brl, curto, deYmd, diasNoMes, hojeStr, mesChave, nomeMes, somarDias, semEmoji, somarMeses } from '@/lib/datas';
 
 const escrito = (v: number | null | undefined) => (v == null ? '' : v.toFixed(2).replace('.', ','));
 const Maiuscula = (s: string) => s[0].toUpperCase() + s.slice(1);
@@ -423,7 +423,7 @@ function ListaGastos({ mes, aoAbrir, aoNovo }: { mes: string; aoAbrir: (g: Gasto
               key={g.id}
               icone={Receipt}
               titulo={g.title}
-              detalhe={[dia(g.day), g.private ? 'só eu' : dados.membros.length > 1 ? `pago por ${nome(g.user_id)}` : (g.category ?? '')]}
+              detalhe={[dia(g.day), g.private ? 'só eu' : dados.membros.length > 1 ? `pago por ${nome(g.user_id)}` : semEmoji(g.category ?? '')]}
               direita={brl(Number(g.amount))}
               aoTocar={() => aoAbrir(g)}
               rotuloTocar={`Abrir ${g.title}`}

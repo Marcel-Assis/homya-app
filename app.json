@@ -36,6 +36,13 @@
         }
       ],
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "O Homya usa as suas fotos só quando você escolhe uma foto de perfil.",
+          "cameraPermission": "O Homya usa a câmera para ler o código de barras e, se você quiser, tirar a sua foto de perfil."
+        }
+      ],
+      [
         "expo-camera",
         {
           "cameraPermission": "O Homya usa a câmera para ler o código de barras dos produtos e pôr na lista de compras.",

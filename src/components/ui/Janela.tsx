@@ -5,7 +5,7 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } fr
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronLeft, X } from 'lucide-react-native';
 
-import { useTema } from '@/tema/TemaProvider';
+import { TemaEscuro, useTema } from '@/tema/TemaProvider';
 import { Icone } from './Icone';
 import { Texto } from './Texto';
 
@@ -16,10 +16,28 @@ type Props = {
   aoVoltar?: () => void;
   /* no lugar do X: "Salvar" faz o mesmo toque de fechar, salvando */
   aoSalvar?: () => void;
+  /* sempre no escuro (a página Homya Plus), com a paleta da pessoa */
+  escuro?: boolean;
   children: ReactNode;
 };
 
-export function Janela({ aberta, titulo, aoFechar, aoVoltar, aoSalvar, children }: Props) {
+export function Janela({ aberta, titulo, aoFechar, aoVoltar, aoSalvar, escuro, children }: Props) {
+  if (escuro)
+    return (
+      <TemaEscuro>
+        <Folha aberta={aberta} titulo={titulo} aoFechar={aoFechar} aoVoltar={aoVoltar} aoSalvar={aoSalvar}>
+          {children}
+        </Folha>
+      </TemaEscuro>
+    );
+  return (
+    <Folha aberta={aberta} titulo={titulo} aoFechar={aoFechar} aoVoltar={aoVoltar} aoSalvar={aoSalvar}>
+      {children}
+    </Folha>
+  );
+}
+
+function Folha({ aberta, titulo, aoFechar, aoVoltar, aoSalvar, children }: Props) {
   const insets = useSafeAreaInsets();
   const { estilo } = useTema(); // o Modal abre fora da raiz: as cores do tema vão junto
   return (
@@ -39,9 +57,7 @@ export function Janela({ aberta, titulo, aoFechar, aoVoltar, aoSalvar, children 
           <View className="w-24 items-end">
             {aoSalvar ? (
               <Pressable accessibilityRole="button" onPress={aoSalvar} className="min-h-toque justify-center px-3">
-                <Texto estilo="botao">
-                  Salvar
-                </Texto>
+                <Texto estilo="botao">Salvar</Texto>
               </Pressable>
             ) : (
               <Pressable accessibilityRole="button" accessibilityLabel="Fechar" onPress={aoFechar} className="min-h-toque min-w-toque items-center justify-center">

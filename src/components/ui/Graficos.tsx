@@ -1,16 +1,31 @@
 /* Gráficos de Dinheiro, como no PWA (js/charts.js): a rosca com o total no centro e as barras com a média.
    Cores só por token (grafico-1…5; o "Outros" em cinza). Tocar numa barra mostra o valor dela em cima, sem caixa flutuante. */
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import Svg, { Circle, Line, Rect } from 'react-native-svg';
+import Svg, { Circle, Defs, Line, LinearGradient, Rect, Stop } from 'react-native-svg';
 
+import { semEmojis } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
+import { degradeDe, type Cor } from '@/tema/tokens';
 import { Texto } from './Texto';
 
 /* a cor da fatia i (0 a 4) e a do "Outros" */
 export const corDaFatia = (cores: Record<string, string>, i: number, outros = false) => (outros ? cores.input : (cores[`grafico-${i + 1}`] ?? cores['grafico-5']));
 
-export function Rosca({ fatias, centro, sub, rotulo, tamanho = 132 }: { fatias: { v: number; cor: string }[]; centro: string; sub?: string; rotulo: string; tamanho?: number }) {
+export function Rosca({
+  fatias,
+  centro,
+  sub,
+  rotulo,
+  tamanho = 132,
+}: {
+  fatias: { v: number; cor: string; deg?: [string, string] }[];
+  centro: string;
+  sub?: string;
+  rotulo: string;
+  tamanho?: number;
+}) {
+  const id = 'r' + useId().replace(/:/g, '');
   const R = 54,
     C = 2 * Math.PI * R,
     total = fatias.reduce((s, x) => s + x.v, 0) || 1,
@@ -19,6 +34,7 @@ export function Rosca({ fatias, centro, sub, rotulo, tamanho = 132 }: { fatias: 
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={rotulo} style={{ width: tamanho, height: tamanho }} className="items-center justify-center">
       <Svg width={tamanho} height={tamanho} viewBox="0 0 140 140" style={{ position: 'absolute' }}>
+        {fatias.map((x, i) => (x.deg ? <Degrade key={`d${i}`} id={`${id}${i}`} cores={x.deg} /> : null))}
         {fatias.map((x, i) => {
           const len = Math.max(0, (x.v / total) * C - vao),
             el = (
@@ -28,7 +44,7 @@ export function Rosca({ fatias, centro, sub, rotulo, tamanho = 132 }: { fatias: 
                 cy={70}
                 r={R}
                 fill="none"
-                stroke={x.cor}
+                stroke={x.deg ? `url(#${id}${i})` : x.cor}
                 strokeWidth={18}
                 strokeDasharray={`${len.toFixed(2)} ${C.toFixed(2)}`}
                 strokeDashoffset={(-ini).toFixed(2)}
@@ -39,13 +55,13 @@ export function Rosca({ fatias, centro, sub, rotulo, tamanho = 132 }: { fatias: 
           return el;
         })}
       </Svg>
-      {/* o texto do centro cabe no furo da rosca: quebra em até 2 linhas */}
-      <View style={{ maxWidth: tamanho * 0.56 }} className="items-center">
-        <Texto estilo="detalhe" className="text-center font-semi" numberOfLines={2}>
+      {/* no furo da rosca, só o número grande (o tamanho da maior fatia); o nome fica na legenda, logo abaixo */}
+      <View style={{ maxWidth: tamanho * 0.6 }} className="items-center">
+        <Texto estilo="numero" className="text-center" numberOfLines={1} adjustsFontSizeToFit>
           {centro}
         </Texto>
         {sub ? (
-          <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
+          <Texto estilo="detalhe" tom="suave" className="text-center text-micro" numberOfLines={1}>
             {sub}
           </Texto>
         ) : null}
@@ -54,9 +70,22 @@ export function Rosca({ fatias, centro, sub, rotulo, tamanho = 132 }: { fatias: 
   );
 }
 
-type Barra = { rotulo: string; v: number; dica: string };
-/* barras com a média tracejada; a barra escolhida (a última, ou a tocada) fica cheia e diz o valor */
-export function Barras({ itens, media, rotulo, inicial }: { itens: Barra[]; media?: number; rotulo: string; inicial?: number }) {
+/* o degradê da marca dentro de um desenho (fill ou stroke = url(#id)); de baixo para cima nas barras em pé */
+function Degrade({ id, cores: [a, b], emPe }: { id: string; cores: [string, string]; emPe?: boolean }) {
+  return (
+    <Defs>
+      <LinearGradient id={id} x1="0" y1={emPe ? '1' : '0'} x2={emPe ? '0' : '1'} y2="0">
+        <Stop offset="0" stopColor={a} />
+        <Stop offset="1" stopColor={b} />
+      </LinearGradient>
+    </Defs>
+  );
+}
+
+type Barra = { rotulo: string; v: number; dica: string; partes?: { v: number; cor: number }[] };
+/* barras com a média tracejada e, quando há, a linha do alvo (cheia, com o nome); a barra escolhida (a última, ou a tocada) fica cheia e
+   diz o valor. Com partes, a barra se empilha nas cores do gráfico (o estudo: uma cor por matéria; cor 0 é o "outros") */
+export function Barras({ itens, media, alvo, rotulo, inicial }: { itens: Barra[]; media?: number; alvo?: number; rotulo: string; inicial?: number }) {
   const { cores } = useTema();
   const [sel, setSel] = useState(inicial ?? itens.length - 1);
   const W = 340,
@@ -67,30 +96,43 @@ export function Barras({ itens, media, rotulo, inicial }: { itens: Barra[]; medi
     n = itens.length || 1,
     slot = W / n,
     bw = Math.min(30, slot * 0.58);
-  const max = Math.max(1, ...itens.map(x => x.v)) * 1.08;
+  const max = Math.max(1, alvo || 0, ...itens.map(x => x.v)) * 1.08;
   const yMedia = media ? topo + ch - (media / max) * ch : null;
+  const yAlvo = alvo ? topo + ch - (alvo / max) * ch : null;
   const atual = itens[sel];
+  const gid = 'b' + useId().replace(/:/g, '');
   return (
     <View>
       <Texto estilo="detalhe" tom="suave" className="mb-2" accessibilityLiveRegion="polite">
-        {atual?.dica ?? ''}
+        {semEmojis(atual?.dica ?? '')}
       </Texto>
       <View accessibilityRole="adjustable" accessibilityLabel={rotulo}>
         <Svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`}>
+          <Degrade id={gid} cores={degradeDe(cores)} emPe />
           {itens.map((x, i) => {
             const h = x.v > 0 ? Math.max(3, (x.v / max) * ch) : 0,
               cx = i * slot + slot / 2;
-            return h ? (
-              <Rect key={i} x={cx - bw / 2} y={topo + ch - h} width={bw} height={h} rx={Math.min(6, bw / 2, h / 2)} fill={cores.destaque} opacity={i === sel ? 1 : 0.35} />
-            ) : null;
+            if (!h) return null;
+            if (x.partes?.length) {
+              let y = topo + ch;
+              return x.partes.map((p, j) => {
+                const hp = (p.v / x.v) * h;
+                y -= hp;
+                return hp > 0 ? (
+                  <Rect key={`${i}-${j}`} x={cx - bw / 2} y={y} width={bw} height={hp} fill={p.cor ? corDaFatia(cores, p.cor - 1) : cores.input} opacity={i === sel ? 1 : 0.45} />
+                ) : null;
+              });
+            }
+            return <Rect key={i} x={cx - bw / 2} y={topo + ch - h} width={bw} height={h} rx={Math.min(6, bw / 2, h / 2)} fill={`url(#${gid})`} opacity={i === sel ? 1 : 0.35} />;
           })}
+          {yAlvo != null ? <Line x1={0} x2={W} y1={yAlvo} y2={yAlvo} stroke={cores.foreground} strokeWidth={1} opacity={0.6} /> : null}
           {yMedia != null ? <Line x1={0} x2={W} y1={yMedia} y2={yMedia} stroke={cores['muted-foreground']} strokeWidth={1} strokeDasharray="4 4" /> : null}
           <Line x1={0} x2={W} y1={topo + ch} y2={topo + ch} stroke={cores.border} strokeWidth={1} />
         </Svg>
         {/* os toques e os nomes por cima do desenho, um por barra */}
         <View className="absolute inset-0 flex-row">
           {itens.map((x, i) => (
-            <Pressable key={i} accessibilityRole="button" accessibilityLabel={x.dica} onPress={() => setSel(i)} className="flex-1 items-center justify-end">
+            <Pressable key={i} accessibilityRole="button" accessibilityLabel={semEmojis(x.dica)} onPress={() => setSel(i)} className="flex-1 items-center justify-end">
               <Texto estilo="detalhe" tom={i === sel ? 'normal' : 'suave'} className={i === sel ? 'text-micro font-semi' : 'text-micro'}>
                 {x.rotulo}
               </Texto>
@@ -103,8 +145,9 @@ export function Barras({ itens, media, rotulo, inicial }: { itens: Barra[]; medi
 }
 
 /* a barra de progresso (o .gbar do PWA): trilho cinza e o que já foi feito na cor do gráfico; completa, no verde de feito (success) */
-export function Barra({ pct, rotulo }: { pct: number; rotulo: string }) {
+export function Barra({ pct, rotulo, cor = 'grafico-1' }: { pct: number; rotulo: string; cor?: Cor }) {
   const { cores } = useTema();
+  const id = 'g' + useId().replace(/:/g, '');
   const p = Math.max(0, Math.min(1, pct || 0));
   return (
     <View
@@ -113,7 +156,55 @@ export function Barra({ pct, rotulo }: { pct: number; rotulo: string }) {
       accessibilityLabel={rotulo}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(p * 100) }}
       className="h-2 overflow-hidden rounded-full bg-muted">
-      <View style={{ width: `${(p * 100).toFixed(1)}%` as `${number}%`, backgroundColor: p >= 1 ? cores.success : cores['grafico-1'] }} className="h-full rounded-full" />
+      {/* completa, no verde de feito; até lá, no degradê da marca */}
+      <View style={{ width: `${(p * 100).toFixed(1)}%` as `${number}%`, backgroundColor: p >= 1 ? cores.success : undefined }} className="h-full overflow-hidden rounded-full">
+        {p > 0 && p < 1 ? (
+          <Svg width="100%" height="100%">
+            <Degrade id={id} cores={degradeDe(cores, cor)} />
+            <Rect width="100%" height="100%" fill={`url(#${id})`} />
+          </Svg>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+/* o anel de um hábito (goalRingsHtml do PWA): o trilho fino e o que já foi feito; completo, no verde de feito. No meio, o emoji
+   do hábito; embaixo, o valor curto ("1,3 de 2 L"). sobreCapa: as cores da capa preta (o texto e o trilho em branco) */
+export function Anel({ pct, meio, rotulo, sobreCapa, tamanho = 64 }: { pct: number; meio?: string; rotulo: string; sobreCapa?: boolean; tamanho?: number }) {
+  const { cores } = useTema();
+  const p = Math.max(0, Math.min(1, pct || 0)),
+    R = 26,
+    C = 2 * Math.PI * R,
+    trilho = sobreCapa ? cores['capa-texto'] : cores.foreground,
+    id = 'a' + useId().replace(/:/g, ''),
+    cheio = p >= 1 ? cores.success : `url(#${id})`;
+  return (
+    <View
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={rotulo}
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(p * 100) }}
+      style={{ width: tamanho, height: tamanho }}
+      className="items-center justify-center">
+      <Svg width={tamanho} height={tamanho} viewBox="0 0 64 64" style={{ position: 'absolute' }}>
+        <Degrade id={id} cores={degradeDe(cores)} />
+        <Circle cx={32} cy={32} r={R} fill="none" stroke={trilho} strokeOpacity={0.18} strokeWidth={5} />
+        {p > 0 ? (
+          <Circle
+            cx={32}
+            cy={32}
+            r={R}
+            fill="none"
+            stroke={cheio}
+            strokeWidth={5}
+            strokeLinecap="round"
+            strokeDasharray={`${(p * C).toFixed(2)} ${C.toFixed(2)}`}
+            transform="rotate(-90 32 32)"
+          />
+        ) : null}
+      </Svg>
+      {meio ? <Texto className="text-titulo">{meio}</Texto> : null}
     </View>
   );
 }

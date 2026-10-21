@@ -1,0 +1,104 @@
+/* O perfil e o plano, com as gravações (saveProfile, saveBorder, open_gift, set_hide do PWA). O apelido, o título e a borda vão
+   pela fila (members); abrir a surpresa precisa do banco (o sorteio é lá), então espera a resposta. */
+import { useCallback, useMemo } from 'react';
+
+import { hojeStr } from '@/lib/datas';
+import { useDados } from './dados';
+import { chamarFuncao, gravarLinha } from './fila';
+import { paraComparar } from './regras/medidas';
+import { barraDaSurpresa, GIFT_GOAL, nivel, usosDe, type CtxPerfil } from './regras/perfil';
+import { limite, planoDe, planosLigados, usado, type Nivel } from './regras/planos';
+import { supabase } from './supabase';
+
+export function usePerfil() {
+  const { dados, eu, casaId, mudar } = useDados();
+  const hoje = hojeStr();
+  const ctx: CtxPerfil | null = useMemo(() => {
+    if (!eu) return null;
+    const dia = new Map(dados.idas.map(x => [x.id, x.purchased_on]));
+    return {
+      eu,
+      hoje,
+      stats: dados.perfil.stats,
+      presente: dados.perfil.presente,
+      membros: dados.membros,
+      conclusoes: dados.conclusoes,
+      idas: dados.idas,
+      precos: dados.itensIdas.map(i => paraComparar(i, dia.get(i.purchase_id) || hoje)),
+      pagamentos: dados.pagamentos,
+      usos: usosDe(eu, { conclusoes: dados.conclusoes, entradas: dados.entradas, compras: dados.compras, idas: dados.idas, pagamentos: dados.pagamentos }),
+    };
+  }, [eu, hoje, dados]);
+
+  const ligados = planosLigados(dados.perfil.flags);
+  const plano: Nivel = eu ? planoDe(eu, dados.perfil.planos, dados.membros) : 'free';
+  /* o limite já chegou? (só com os planos ligados) */
+  const cheio = useCallback((k: string) => !!eu && usado(k, eu, dados, hoje) >= limite(k, ligados, plano), [eu, dados, hoje, ligados, plano]);
+  /* "Pontos e ranking" desligado em Ajustes esconde nível, títulos, bordas e a surpresa */
+  const jogo = !(dados.perfil.ocultos || []).includes('game');
+
+  const trocarMembro = useCallback(
+    (patch: { display_name?: string; title?: string | null; border?: number | null }) => {
+      if (!eu || !casaId) return () => {};
+      const antes = dados.membros.find(m => m.user_id === eu);
+      const volta = antes ? Object.fromEntries(Object.keys(patch).map(k => [k, (antes as Record<string, unknown>)[k] ?? null])) : null;
+      mudar(d => ({ ...d, membros: d.membros.map(m => (m.user_id === eu ? { ...m, ...patch } : m)) }));
+      gravarLinha('members', { user_id: eu, household_id: casaId }, { patch }, casaId);
+      return () => {
+        if (!volta) return;
+        mudar(d => ({ ...d, membros: d.membros.map(m => (m.user_id === eu ? { ...m, ...volta } : m)) }));
+        gravarLinha('members', { user_id: eu, household_id: casaId }, { patch: volta }, casaId);
+      };
+    },
+    [eu, casaId, dados.membros, mudar],
+  );
+  /* título e borda do nível atual gravam null: acompanham os próximos níveis */
+  const salvarTituloBorda = useCallback(
+    (titulo: string | null, borda: number | null) => {
+      if (!ctx) return () => {};
+      const L = nivel(ctx, ctx.eu);
+      return trocarMembro({ title: titulo && titulo !== L.nome ? titulo : null, border: borda && borda !== L.n ? borda : null });
+    },
+    [ctx, trocarMembro],
+  );
+  const usarBorda = useCallback((k: number) => trocarMembro({ border: k }), [trocarMembro]);
+
+  /* abrir a surpresa: o banco sorteia; a barra recomeça hoje com o que passou de 150 */
+  const abrirSurpresa = useCallback(async (): Promise<{ k: number; rar: string } | { erro: string }> => {
+    if (!ctx) return { erro: 'Entre na sua conta para abrir.' };
+    const r = await supabase.rpc('open_gift').then(
+      x => x,
+      () => ({ data: null, error: { message: 'sem internet' } }),
+    );
+    const k = (r.data as { border?: number; rarity?: string } | null)?.border;
+    if (r.error || !k) {
+      const m = String((r.error as { message?: string } | null)?.message || '');
+      return { erro: /internet|fetch|network/i.test(m) || !m ? 'Precisa de internet para abrir a surpresa.' : m };
+    }
+    const p = barraDaSurpresa(ctx);
+    mudar(d => ({
+      ...d,
+      perfil: {
+        ...d.perfil,
+        presente: d.perfil.presente
+          ? { ...d.perfil.presente, owned: [...d.perfil.presente.owned, k], today: true, day: hoje, from: hoje, carry: p.pts - GIFT_GOAL - p.hoje }
+          : d.perfil.presente,
+      },
+    }));
+    return { k, rar: String((r.data as { rarity?: string }).rarity || '') };
+  }, [ctx, hoje, mudar]);
+
+  /* Ajustes › O que você usa: a parte some do app (por pessoa, em todos os aparelhos) */
+  const ocultar = useCallback(
+    (k: string, on: boolean) => {
+      if (!casaId) return;
+      const atual = dados.perfil.ocultos || [];
+      const novo = on ? atual.filter(x => x !== k) : [...new Set([...atual, k])];
+      mudar(d => ({ ...d, perfil: { ...d.perfil, ocultos: novo } }));
+      chamarFuncao('set_hide', { p_hide: novo }, casaId);
+    },
+    [casaId, dados.perfil.ocultos, mudar],
+  );
+
+  return { ctx, plano, ligados, cheio, jogo, ocultos: dados.perfil.ocultos || [], salvarTituloBorda, usarBorda, abrirSurpresa, ocultar, trocarMembro };
+}

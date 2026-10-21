@@ -13,3 +13,4 @@ export * from './Capa';
 export * from './Bloco';
 export * from './LinhaItem';
 export * from './Graficos';
+export * from './Fichas';

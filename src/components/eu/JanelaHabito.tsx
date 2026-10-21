@@ -1,0 +1,271 @@
+/* A janela do hábito (objDetailHtml e o objSheet do PWA). Aberta num hábito: quanto já foi no período, o toque do dia
+   (Registrar), o desempenho, os últimos registros (com Desfazer) e, no fim, Editar, Pausar, Conquistado e Excluir.
+   Nova: primeiro o tipo (os prontos do Homya e os do seu jeito), depois o formulário. As páginas abrem dentro da janela. */
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { CirclePause, CirclePlay, Pencil, Target, Trash2, Trophy, Undo2 } from 'lucide-react-native';
+
+import { Barra, Grupo, Icone, Janela, Linha, Texto, Vazio, useAviso } from '@/components/ui';
+import { useDados } from '@/dados/dados';
+import { useHabitos } from '@/dados/habitos';
+import { dono, GPER, GPLU, pausaAte, pausadoAgora, podeMarcar, sequencia, type Ctx, type Habito } from '@/dados/regras/habitos';
+import { perfDe, progresso } from '@/dados/regras/habitos/progresso';
+import { DO_SEU_JEITO, PRONTOS, TIPOS } from '@/dados/regras/habitos/tipos';
+import { IconeHabito } from './IconeHabito';
+import type { FormHabito as Form } from '@/dados/regras/habitos/form';
+import { curto, semEmojis } from '@/lib/datas';
+import { Desempenho } from './Desempenho';
+import { FormHabito } from './FormHabito';
+import { Registrar } from './Registrar';
+
+export type AlvoHabito = { id: string } | { novo: true; kind?: string; inicial?: Partial<Form> } | null;
+type Pagina = { p: 'ver' } | { p: 'editar' } | { p: 'pausar' } | { p: 'tipo' } | { p: 'form'; kind: string };
+
+const Maiuscula = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+
+export function JanelaHabito({ alvo, aoFechar, aoRespirar, aoLutar }: { alvo: AlvoHabito; aoFechar: () => void; aoRespirar?: (g: Habito) => void; aoLutar?: (g: Habito) => void }) {
+  const { ctx } = useHabitos();
+  const [pag, setPag] = useState<Pagina | null>(null);
+  const [criado, setCriado] = useState<string | null>(null);
+  const id = alvo && 'id' in alvo ? alvo.id : criado;
+  const g = id && ctx ? ctx.habitos.find(x => x.id === id) : null;
+  const novo = !!alvo && !id;
+  /* a página aberta: a escolhida, ou a primeira (o tipo, no novo sem tipo) */
+  const P: Pagina = pag ?? (novo ? (alvo && 'kind' in alvo && alvo.kind ? { p: 'form', kind: alvo.kind } : { p: 'tipo' }) : { p: 'ver' });
+  const fechar = () => (setPag(null), setCriado(null), aoFechar());
+  const titulo = novo
+    ? P.p === 'form'
+      ? TIPOS[P.kind]?.pronto
+        ? TIPOS[P.kind].l
+        : 'Novo hábito'
+      : 'Novo hábito'
+    : !g
+      ? ''
+      : P.p === 'editar'
+        ? 'Editar'
+        : P.p === 'pausar'
+          ? 'Pausar'
+          : g.title;
+  const voltar = novo
+    ? P.p === 'form' && !(alvo && 'kind' in alvo && alvo.kind)
+      ? () => setPag({ p: 'tipo' })
+      : undefined
+    : P.p !== 'ver'
+      ? () => setPag({ p: 'ver' })
+      : undefined;
+  return (
+    <Janela aberta={!!alvo} titulo={titulo} aoFechar={fechar} aoVoltar={voltar}>
+      {novo ? (
+        P.p === 'form' ? (
+          <FormHabito
+            key={`n${P.kind}`}
+            g={null}
+            kind={P.kind}
+            inicial={alvo && 'inicial' in alvo ? alvo.inicial : undefined}
+            aoFim={x => (x ? (setCriado(x), setPag({ p: 'ver' })) : fechar())}
+          />
+        ) : (
+          <EscolherTipo aoEscolher={kind => setPag({ p: 'form', kind })} />
+        )
+      ) : g && ctx ? (
+        P.p === 'editar' ? (
+          <FormHabito key={`e${g.id}`} g={g} kind={g.kind} aoFim={x => (x === null ? fechar() : setPag({ p: 'ver' }))} />
+        ) : P.p === 'pausar' ? (
+          <Pausar g={g} aoFim={() => setPag({ p: 'ver' })} />
+        ) : (
+          <VerHabito
+            g={g}
+            c={ctx}
+            aoEditar={() => setPag({ p: 'editar' })}
+            aoPausar={() => setPag({ p: 'pausar' })}
+            aoFechar={fechar}
+            aoRespirar={aoRespirar ? () => aoRespirar(g) : undefined}
+            aoLutar={aoLutar ? () => aoLutar(g) : undefined}
+          />
+        )
+      ) : alvo ? (
+        <Vazio icone={Target} titulo="Não existe mais" texto="Feche a janela: este hábito foi excluído." />
+      ) : null}
+    </Janela>
+  );
+}
+
+/* o tipo: os prontos do Homya (já sabem registrar e mostrar o desempenho) e os do seu jeito */
+function EscolherTipo({ aoEscolher }: { aoEscolher: (k: string) => void }) {
+  const linha = (k: string) => (
+    <Pressable
+      key={k}
+      accessibilityRole="button"
+      accessibilityLabel={`${TIPOS[k].l}: ${TIPOS[k].frase}`}
+      onPress={() => aoEscolher(k)}
+      className="min-h-[56px] flex-row items-center gap-3 px-4 py-2 active:bg-accent">
+      <View className="w-8 items-center">
+        <IconeHabito kind={k} tamanho={22} />
+      </View>
+      <View className="flex-1">
+        <Texto>{TIPOS[k].l}</Texto>
+        <Texto estilo="detalhe" tom="suave">
+          {TIPOS[k].frase}
+        </Texto>
+      </View>
+    </Pressable>
+  );
+  return (
+    <View>
+      <Grupo rotulo="Prontos do Homya" nota="Já sabem registrar e mostram o seu desempenho.">
+        {PRONTOS.map(linha)}
+      </Grupo>
+      <Grupo rotulo="Do seu jeito">{DO_SEU_JEITO.map(linha)}</Grupo>
+    </View>
+  );
+}
+
+function VerHabito({
+  g,
+  c,
+  aoEditar,
+  aoPausar,
+  aoFechar,
+  aoRespirar,
+  aoLutar,
+}: {
+  g: Habito;
+  c: Ctx;
+  aoEditar: () => void;
+  aoPausar: () => void;
+  aoFechar: () => void;
+  aoRespirar?: () => void;
+  aoLutar?: () => void;
+}) {
+  const { dados } = useDados();
+  const { apagarRegistro, pausar, conquistar, reabrir, excluir } = useHabitos();
+  const aviso = useAviso();
+  const P = progresso(g, c),
+    perf = perfDe(g, c),
+    meu = dono(g, c),
+    pode = podeMarcar(g, c),
+    vivo = g.status === 'active',
+    pausado = pausadoAgora(g, c.hoje);
+  const seq = g.kind === 'habit' || g.kind === 'tasks' ? sequencia(g, c).n : 0;
+  const per = (GPER[String(g.period)] || GPER.week)[0].toLowerCase();
+  const nome = (u: string) => (u === c.eu ? 'você' : (dados.membros.find(m => m.user_id === u)?.display_name ?? 'alguém'));
+  const frase = pausado
+    ? `Pausado${(t => (t ? ` até ${curto(t)}` : ''))(pausaAte(g))}. A sequência fica guardada.`
+    : g.status === 'done'
+      ? `Conquistado${g.done_at ? ` em ${curto(String(g.done_at).slice(0, 10))}` : ''}!`
+      : `${Maiuscula(P.falta)}.${seq ? ` ${seq} ${seq === 1 ? per : GPLU[String(g.period)] || 'semanas'} seguid${seq === 1 && per === 'semana' ? 'a' : seq === 1 ? 'o' : per === 'semana' ? 'as' : 'os'}.` : ''}`;
+  const regs = P.log.filter(r => r.entrada || r.tarefa).slice(0, 8);
+  const porque = g.cfg?.why as string | undefined;
+
+  const tirar = () => {
+    const { n, desfazer } = excluir(g);
+    aoFechar();
+    aviso(`${g.title} excluído${n ? ` com ${n} tarefa${n === 1 ? '' : 's'}` : ''}`, { desfazer });
+  };
+
+  return (
+    <View>
+      <View className="mb-5 rounded-lg border border-border bg-card p-4">
+        <Texto estilo="numero">
+          {P.val}
+          {P.de ? <Texto estilo="detalhe" tom="suave">{` de ${P.de}`}</Texto> : null}
+        </Texto>
+        <View className="my-3">
+          <Barra pct={P.anel ? P.anel.pct : P.pct} rotulo={P.anel ? P.anel.aria : `${Math.round(P.pct * 100)}% de ${P.de}`} />
+        </View>
+        <Texto estilo="detalhe" tom={g.status === 'done' || P.pct >= 1 ? 'feito' : 'suave'}>
+          {frase}
+        </Texto>
+        {porque ? (
+          <Texto estilo="detalhe" tom="suave" className="mt-2">
+            {`Por quê: ${porque}`}
+          </Texto>
+        ) : null}
+        {g.task_title ? (
+          <Texto estilo="detalhe" tom="suave" className="mt-2">
+            {`Conta quando ${g.private || g.contrib === 'me' ? 'você conclui' : 'alguém conclui'} “${g.task_title}” em Tarefas.`}
+          </Texto>
+        ) : null}
+      </View>
+
+      {vivo && pode ? <Registrar g={g} c={c} aoRespirar={aoRespirar} aoLutar={aoLutar} /> : null}
+
+      {perf ? (
+        <View className="mb-6">
+          <Desempenho o={perf} />
+        </View>
+      ) : null}
+
+      {regs.length ? (
+        <Grupo rotulo="Últimos registros">
+          {regs.map((r, i) => {
+            const e = r.entrada && r.id ? c.entradas.find(x => x.id === r.id) : null;
+            const desfaz = e && (e.user_id === c.eu || meu) && g.status !== 'done';
+            return (
+              <View key={r.id || `${r.dia}${i}`} className="min-h-toque flex-row items-center gap-3 px-4 py-2">
+                <View className="flex-1">
+                  <Texto numberOfLines={1}>{r.tarefa ? `Concluiu “${r.tarefa}”` : g.kind === 'number' ? 'Anotou' : g.kind === 'habit' ? 'Fez' : 'Registrou'}</Texto>
+                  <Texto estilo="detalhe" tom="suave">
+                    {[nome(r.uid), curto(String(r.dia).slice(0, 10))].join(' · ')}
+                  </Texto>
+                </View>
+                {g.kind === 'habit' || r.tarefa ? null : <Texto estilo="detalhe">{perf ? semEmojis(perf.fmt(r.v)) : String(r.v).replace('.', ',')}</Texto>}
+                {desfaz ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Apagar o registro de ${curto(String(r.dia).slice(0, 10))}`}
+                    onPress={() => aviso('Registro apagado', { desfazer: apagarRegistro(e!) })}
+                    className="min-h-toque min-w-toque items-center justify-center">
+                    <Icone icone={Undo2} tamanho={18} cor="muted-foreground" />
+                  </Pressable>
+                ) : null}
+              </View>
+            );
+          })}
+        </Grupo>
+      ) : null}
+
+      {meu ? (
+        <Grupo>
+          {g.status === 'done' ? null : <Linha titulo="Editar" icone={Pencil} aoTocar={aoEditar} />}
+          {g.status === 'done' ? null : pausado ? (
+            <Linha titulo="Retomar" icone={CirclePlay} aoTocar={() => aviso(`${g.title} voltou`, { desfazer: pausar(g, null) })} />
+          ) : (
+            <Linha titulo="Pausar" icone={CirclePause} aoTocar={aoPausar} />
+          )}
+          {g.status === 'done' ? (
+            <Linha titulo="Voltar a fazer" icone={CirclePlay} aoTocar={() => aviso(`${g.title} voltou`, { desfazer: reabrir(g) })} />
+          ) : (
+            <Linha titulo="Marcar como conquistado" icone={Trophy} aoTocar={() => aviso(`${g.title} conquistado!`, { desfazer: conquistar(g) })} />
+          )}
+          <Linha titulo="Excluir" icone={Trash2} perigo aoTocar={tirar} />
+        </Grupo>
+      ) : null}
+    </View>
+  );
+}
+
+/* pausar sem perder a sequência (viagem, doença): sai do Hoje e dos anéis até a data */
+function Pausar({ g, aoFim }: { g: Habito; aoFim: () => void }) {
+  const { pausar } = useHabitos();
+  const aviso = useAviso();
+  const op = (n: number, t: string) => (
+    <Linha
+      key={n}
+      titulo={t}
+      aoTocar={() => {
+        const desfazer = pausar(g, n);
+        aoFim();
+        aviso(`${g.title} pausado${n ? ` por ${t.toLowerCase()}` : ''}`, { desfazer });
+      }}
+    />
+  );
+  return (
+    <Grupo nota="Na pausa, o hábito sai do Hoje e a sequência não quebra. Ele volta sozinho na data.">
+      {op(3, '3 dias')}
+      {op(7, '1 semana')}
+      {op(14, '2 semanas')}
+      {op(0, 'Sem data')}
+    </Grupo>
+  );
+}
