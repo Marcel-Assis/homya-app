@@ -94,7 +94,7 @@ export type Dados = { tarefas: Tarefa[]; conclusoes: Conclusao[]; contas: Conta[
 /* uma linha do Hoje: o que é, o detalhe (no máximo duas partes) e o estado da cor do detalhe */
 export type ItemHoje =
   | { tipo: 'tarefa'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: string | null; t: Tarefa }
-  | { tipo: 'conta'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; c: Conta; mes: string; valor: number | null; simples: boolean }
+  | { tipo: 'conta'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; c: Conta; mes: string; valor: number | null; moeda?: string | null; simples: boolean }
   | { tipo: 'compromisso'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: string | null; e: Compromisso }
   /* o gasto do carro vencido ou de hoje (troca de óleo, revisão) e o hábito que pede algo hoje: montados em hoje-mais.ts */
   | { tipo: 'carro'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; it: ItemCarro; valor: number | null }
@@ -152,6 +152,8 @@ function contasDoDia(d: Dados, eu: string, hoje: string) {
         c,
         mes: k,
         valor,
+        /* a conta em dólar ou euro mostra o valor na moeda dela (o pagamento já anotado fica em real) */
+        moeda: !pg && c.currency && c.currency !== 'BRL' ? c.currency : null,
         simples: ehSimples(c) && !pg,
         hora: null,
         estado: atrasada ? 'atrasado' : 'hoje',

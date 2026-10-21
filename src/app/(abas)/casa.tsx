@@ -252,13 +252,14 @@ function Comodos({ ctx, podeCasa, aoAbrir }: { ctx: CtxCasa; podeCasa: boolean; 
               style={{ backgroundColor: cores[cor] + '14', borderColor: cores[cor] + '40' }}>
               <View className="gap-1.5">
                 <IconeComodo id={r.id} nome={r.n} tamanho={18} cor={cor} />
-                <Texto estilo="detalhe" className="font-semi leading-[18px]" numberOfLines={2}>
+                {/* nome e situação guardam sempre duas linhas: a barra fica na mesma altura em todos os cartões (344 px quebra "Área de serviço") */}
+                <Texto estilo="detalhe" className="min-h-[36px] font-semi leading-[18px]" numberOfLines={2}>
                   {r.n}
                 </Texto>
               </View>
               <View className="gap-1.5">
                 <Barra pct={F?.p ?? 0} rotulo={F ? `${Math.round(F.p * 100)}% em dia` : 'Nada para medir ainda'} cor={cor} />
-                <Texto estilo="detalhe" tom={TOM_ESTADO[R.estado]} className="text-[13px] leading-[17px]" numberOfLines={2}>
+                <Texto estilo="detalhe" tom={TOM_ESTADO[R.estado]} className="min-h-[34px] text-[13px] leading-[17px]" numberOfLines={2}>
                   {R.texto}
                 </Texto>
               </View>

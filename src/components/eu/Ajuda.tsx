@@ -66,7 +66,7 @@ export function JanelaAjuda({ aberta, aoFechar, aoFalar }: { aberta: boolean; ao
           accessibilityLabel="Buscar na Ajuda"
           returnKeyType="search"
           autoCorrect={false}
-          className="flex-1 py-3 font-regular text-corpo text-foreground"
+          className="min-w-0 flex-1 py-3 font-regular text-corpo text-foreground"
         />
       </View>
 

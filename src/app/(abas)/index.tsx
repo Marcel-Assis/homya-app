@@ -21,6 +21,7 @@ import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/Ja
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
 import { Capa, Grupo, Icone, Linha, LinhaItem, Tela, Texto, Vazio, useAviso } from '@/components/ui';
 import { pedidosDoHoje } from '@/dados/regras/pedidos';
+import { MOEDAS } from '@/dados/regras/dinheiro';
 import { useDados } from '@/dados/dados';
 import { useCtxHabitos } from '@/dados/habitos';
 import { cortar, ehMinha, montarHoje, type Conta, type ItemHoje } from '@/dados/regras/hoje';
@@ -31,6 +32,8 @@ import { brl, diaPorExtenso, hojeStr, saudacao } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
 
 const minAgora = () => new Date().getHours() * 60 + new Date().getMinutes();
+/* o valor da conta na linha e no Agora: em real, ou em dólar e euro quando a conta é nessa moeda */
+const valorDaConta = (i: Extract<ItemHoje, { tipo: 'conta' }>) => (i.moeda && MOEDAS[i.moeda] ? brl(i.valor!).replace('R$', MOEDAS[i.moeda]) : brl(i.valor!));
 
 export default function Hoje() {
   const { casa } = useSessao();
@@ -100,7 +103,7 @@ export default function Hoje() {
         titulo={i.titulo}
         detalhe={i.detalhe}
         estado={i.estado}
-        direita={i.tipo === 'conta' && i.valor != null ? brl(i.valor) : undefined}
+        direita={i.tipo === 'conta' && i.valor != null ? valorDaConta(i) : undefined}
         rotuloConcluir={i.tipo === 'conta' ? `Pagar ${i.titulo}` : `Concluir ${i.titulo}`}
         aoConcluir={() => resolver(i)}
         abreAntes={i.tipo === 'conta' && (!i.simples || i.valor == null)}
@@ -136,7 +139,7 @@ export default function Hoje() {
               {ag.titulo}
             </Texto>
             <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80" numberOfLines={1}>
-              {[...ag.detalhe, ag.tipo === 'conta' && ag.valor != null ? brl(ag.valor) : ''].filter(Boolean).join(' · ')}
+              {[...ag.detalhe, ag.tipo === 'conta' && ag.valor != null ? valorDaConta(ag) : ''].filter(Boolean).join(' · ')}
             </Texto>
             {ag.tipo !== 'compromisso' ? (
               <View className="mt-4 flex-row">

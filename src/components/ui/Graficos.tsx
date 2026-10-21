@@ -88,7 +88,12 @@ type Barra = { rotulo: string; v: number; dica: string; partes?: { v: number; co
    diz o valor. Com partes, a barra se empilha nas cores do gráfico (o estudo: uma cor por matéria; cor 0 é o "outros") */
 export function Barras({ itens, media, alvo, rotulo, inicial }: { itens: Barra[]; media?: number; alvo?: number; rotulo: string; inicial?: number }) {
   const { cores } = useTema();
-  const [sel, setSel] = useState(inicial ?? itens.length - 1);
+  /* a escolha vale para estas barras: trocou o período ou o filtro (outros rótulos ou outro início), volta para o início delas */
+  const comeco = inicial != null && inicial >= 0 && inicial < itens.length ? inicial : itens.length - 1;
+  const assin = `${comeco}|${itens.map(x => x.rotulo).join(',')}`;
+  const [esc, setEsc] = useState({ assin, i: comeco });
+  const sel = esc.assin === assin ? esc.i : comeco;
+  const setSel = (i: number) => setEsc({ assin, i });
   const W = 340,
     H = 150,
     topo = 8,

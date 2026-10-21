@@ -51,3 +51,10 @@ test('teto de 8: o que venceu e o que tem hora ficam à vista; uma a mais não v
   const doze = Array.from({ length: 12 }, (_, i) => t({ title: `T${i}`, id: `t${i}` }));
   expect(cortar(montarHoje(base({ tarefas: doze }), EU, H, 540).itens)).toMatchObject({ resto: 4 });
 });
+
+test('conta em dólar: o valor vai na moeda dela (não vira R$); paga, fica o que foi pago em real', () => {
+  const h = montarHoje(base({ contas: [c({ title: 'Curso', amount: 19.9, currency: 'USD', due_day: 10 })] }), EU, H, 540);
+  expect(h.itens[0]).toMatchObject({ tipo: 'conta', valor: 19.9, moeda: 'USD', simples: false });
+  const real = montarHoje(base({ contas: [c({ title: 'Luz', due_day: 10 })] }), EU, H, 540);
+  expect(real.itens[0]).toMatchObject({ moeda: null, simples: true });
+});
