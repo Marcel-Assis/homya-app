@@ -185,7 +185,7 @@ function Lista({ abrir }: { abrir: (id: string, sec?: 'quando') => void }) {
                       <Pedido
                         key={m.id}
                         icone={Calendar}
-                        texto={`${m.title} ${quando(m.session_at as string)}`}
+                        texto={`${m.title} · ${quando(m.session_at as string)}`}
                         sub={vao.length ? `${vao.map(nome).join(', ')} ${vao.length === 1 ? 'vai' : 'vão'}` : undefined}
                         sim={['Vou', () => (minha(m, { going: true }), aviso(`Você vai: ${m.title}`))]}
                         nao={['Não vou', () => (minha(m, { going: false }), aviso('Avisado: você não vai desta vez'))]}

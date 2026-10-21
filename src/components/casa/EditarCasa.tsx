@@ -100,8 +100,10 @@ export function JanelaEditarCasa({ aberta, aoFechar }: { aberta: boolean; aoFech
 }
 
 function Titulos({ L, atual, aoEscolher }: { L: Liberados; atual: string | null; aoEscolher: (k: string | null) => void }) {
-  const seus = TITULOS.filter(t => tituloLiberado(t[0], L)),
-    faltam = TITULOS.filter(t => !tituloLiberado(t[0], L));
+  /* o título em uso aparece entre os liberados mesmo antes de o banco responder */
+  const on = (k: string) => k === atual || tituloLiberado(k, L);
+  const seus = TITULOS.filter(t => on(t[0])),
+    faltam = TITULOS.filter(t => !on(t[0]));
   const marca = (on: boolean) => (on ? <Icone icone={Check} cor="primary" /> : null);
   return (
     <>
@@ -114,7 +116,7 @@ function Titulos({ L, atual, aoEscolher }: { L: Liberados; atual: string | null;
       {faltam.length ? (
         <Grupo rotulo={`Para liberar · ${faltam.length}`}>
           {faltam.map(([k, , como]) => (
-            <Linha key={k} icone={Lock} titulo="?" detalhe={como.charAt(0).toUpperCase() + como.slice(1)} rotuloAcessivel={`Título para liberar: ${como}`} />
+            <Linha key={k} icone={Lock} titulo={como.charAt(0).toUpperCase() + como.slice(1)} rotuloAcessivel={`Título para liberar: ${como}`} />
           ))}
         </Grupo>
       ) : null}
@@ -123,8 +125,9 @@ function Titulos({ L, atual, aoEscolher }: { L: Liberados; atual: string | null;
 }
 
 function Bordas({ L, avatar, atual, aoEscolher }: { L: Liberados; avatar: string | null; atual: string | null; aoEscolher: (k: string | null) => void }) {
-  const seus = MOLDURAS.filter(m => molduraLiberada(m[0], L)),
-    faltam = MOLDURAS.filter(m => !molduraLiberada(m[0], L));
+  const on = (k: string) => k === atual || molduraLiberada(k, L);
+  const seus = MOLDURAS.filter(m => on(m[0])),
+    faltam = MOLDURAS.filter(m => !on(m[0]));
   const Peca = ({ k, nome }: { k: string | null; nome: string }) => (
     <Pressable
       accessibilityRole="radio"

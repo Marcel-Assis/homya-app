@@ -13,16 +13,16 @@ export function useLiberados(aberta: boolean): Liberados {
   useEffect(() => {
     if (!aberta || !casaId) return;
     let vivo = true;
-    Promise.all([supabase.from('house_unlocks').select('item').eq('household_id', casaId), supabase.rpc('my_house_titles')]).then(
-      ([u, t]) => {
-        if (!vivo) return;
-        setX({
-          itens: u.error ? [] : ((u.data ?? []) as { item: string }[]).map(r => r.item),
-          titulos: !t.error && Array.isArray(t.data) ? (t.data as string[]) : ['h0'],
-        });
-      },
-      () => {},
+    /* cada leitura por si: sem uma delas, a outra ainda vale */
+    const itens = Promise.resolve(supabase.from('house_unlocks').select('item').eq('household_id', casaId)).then(
+      u => (u.error ? [] : ((u.data ?? []) as { item: string }[]).map(r => r.item)),
+      () => [] as string[],
     );
+    const titulos = Promise.resolve(supabase.rpc('my_house_titles')).then(
+      t => (!t.error && Array.isArray(t.data) ? (t.data as string[]) : ['h0']),
+      () => ['h0'],
+    );
+    Promise.all([itens, titulos]).then(([i, t]) => vivo && setX({ itens: i, titulos: t }));
     return () => {
       vivo = false;
     };
