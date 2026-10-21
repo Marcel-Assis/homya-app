@@ -31,11 +31,11 @@ export const CORES = [
 export type Cor = (typeof CORES)[number];
 export type Cores = Record<Cor, string>;
 
-/* os degradês da marca, iguais nos dois temas e em todas as paletas: o frio (índigo → magenta) e o quente (rosa → laranja),
-   sempre como o sol desfocado do brand book, que some aos poucos, sem borda nenhuma (Sol). brilho-3 (rosa) fica só dentro
-   do degradê quente; nunca sozinho na tela */
+/* os degradês da marca, iguais nos dois temas e em todas as paletas: o frio (índigo → magenta) e o quente (magenta → laranja),
+   sempre como o sol desfocado do brand book, que some aos poucos, sem borda nenhuma (Sol). brilho-3 é a ameixa da marca,
+   o fundo escuro do sol; nunca sozinho na tela */
 /* capa: o cartão preto com o sol (sempre preto, como a capa do brand book); vidro: o fundo translúcido do menu e da caixa do Entrar */
-const BRILHO = { 'brilho-1': '#5D1AFF', 'brilho-2': '#D939BD', 'brilho-3': '#E17A98', 'brilho-4': '#FF9129' };
+const BRILHO = { 'brilho-1': '#5D1AFF', 'brilho-2': '#D939BD', 'brilho-3': '#4D0F66', 'brilho-4': '#FF9129' };
 
 const BASE: Record<Modo, Cores> = {
   claro: {
