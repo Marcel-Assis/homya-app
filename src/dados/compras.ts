@@ -5,8 +5,9 @@ import { useCallback } from 'react';
 import { hojeStr } from '@/lib/datas';
 import { useDados } from './dados';
 import { chamarFuncao, gravarLinha, novoId } from './fila';
-import { lerQtd } from './regras/anotar';
-import { jaNaLista, nomeDoFrequente, type Compra, type ItemCompra, type ItemLista } from './regras/compras';
+import { chaveProduto, lerQtd } from './regras/anotar';
+import { jaNaLista, nomeDaLista, nomeDaNota, nomeDoFrequente, type Compra, type ItemCompra, type ItemLista, type OutroItem } from './regras/compras';
+import { supabase } from './supabase';
 
 export function useCompras() {
   const { dados, eu, casaId, mudar } = useDados();
@@ -144,5 +145,103 @@ export function useCompras() {
     [eu, casaId, dados.itensIdas, dados.compras, mudar],
   );
 
-  return { anotarItem, alternar, precificar, mudarItem, excluir, finalizar, repetir };
+  /* ---------- outras listas: sem carrinho, cada item tem o "comprei" ---------- */
+  const trocarOutro = useCallback(
+    (id: string, patch: Partial<OutroItem>) => mudar(d => ({ ...d, outros: d.outros.map(x => (x.id === id ? { ...x, ...patch } : x)) })),
+    [mudar],
+  );
+  /* o item novo segue o "Quem vê" da lista (a lista nova escolhe) */
+  const anotarOutro = useCallback(
+    (texto: string, lista: string, soEu?: boolean): { ja?: OutroItem; desfazer?: () => void; titulo?: string; lista?: string } => {
+      if (!eu || !casaId) return {};
+      const title = texto.replace(/\s+/g, ' ').trim().slice(0, 80), list = nomeDaLista(lista, dados.outros);
+      if (!title || !list) return {};
+      const ja = dados.outros.find(o => o.list === list && !o.done && chaveProduto(o.title) === chaveProduto(title));
+      if (ja) return { ja };
+      const priv = soEu ?? dados.outros.some(o => o.list === list && o.private);
+      const id = novoId();
+      const row = { household_id: casaId, list, title, private: priv, price: null, link: null, done: false, done_at: null, created_by: eu, repeat_days: null, repeat_until: null, room: null };
+      mudar(d => ({ ...d, outros: [...d.outros, { id, ...row, created_at: new Date().toISOString() }] }));
+      gravarLinha('shop_others', { id }, { ins: row }, casaId);
+      return {
+        titulo: title,
+        lista: list,
+        desfazer: () => {
+          mudar(d => ({ ...d, outros: d.outros.filter(x => x.id !== id) }));
+          gravarLinha('shop_others', { id }, { del: true }, casaId);
+        },
+      };
+    },
+    [eu, casaId, dados.outros, mudar],
+  );
+  const comprarOutro = useCallback(
+    (o: OutroItem) => {
+      if (!casaId) return () => {};
+      const antes = { done: o.done, done_at: o.done_at };
+      const patch = o.done ? { done: false, done_at: null } : { done: true, done_at: new Date().toISOString() };
+      trocarOutro(o.id, patch);
+      gravarLinha('shop_others', { id: o.id }, { patch }, casaId);
+      return () => {
+        trocarOutro(o.id, antes);
+        gravarLinha('shop_others', { id: o.id }, { patch: antes }, casaId);
+      };
+    },
+    [casaId, trocarOutro],
+  );
+  const mudarOutro = useCallback(
+    (o: OutroItem, patch: Partial<Pick<OutroItem, 'title' | 'price' | 'link' | 'repeat_days' | 'repeat_until' | 'private'>>) => {
+      if (!casaId) return;
+      trocarOutro(o.id, patch);
+      gravarLinha('shop_others', { id: o.id }, { patch }, casaId);
+      /* "Quem vê" vale para a lista toda (os itens dela que são seus) */
+      if (patch.private !== undefined)
+        dados.outros
+          .filter(x => x.list === o.list && x.id !== o.id && x.created_by === eu && x.private !== patch.private)
+          .forEach(x => {
+            trocarOutro(x.id, { private: patch.private });
+            gravarLinha('shop_others', { id: x.id }, { patch: { private: patch.private } }, casaId);
+          });
+    },
+    [casaId, eu, dados.outros, trocarOutro],
+  );
+  const excluirOutro = useCallback(
+    (o: OutroItem) => {
+      if (!casaId) return () => {};
+      mudar(d => ({ ...d, outros: d.outros.filter(x => x.id !== o.id) }));
+      gravarLinha('shop_others', { id: o.id }, { del: true }, casaId);
+      return () => {
+        mudar(d => ({ ...d, outros: [...d.outros, o] }));
+        const { id: _, created_at: __, ...resto } = o;
+        gravarLinha('shop_others', { id: o.id }, { ins: { ...resto, household_id: casaId } }, casaId);
+      };
+    },
+    [casaId, mudar],
+  );
+
+  /* ---------- código de barras: o nome que a casa deu ao código vale para todos ---------- */
+  const lembrarEan = useCallback(
+    (ean: string, title: string) => {
+      if (!casaId) return;
+      mudar(d => ({ ...d, eans: { ...d.eans, [ean]: title } }));
+      gravarLinha('shop_eans', { household_id: casaId, ean }, { ins: { title, updated_at: new Date().toISOString() }, up: 'household_id,ean' }, casaId);
+    },
+    [casaId, mudar],
+  );
+  /* ninguém da casa leu: o nome que saiu nas notas de outras casas (só com internet) */
+  const buscarEan = useCallback(
+    async (ean: string) => {
+      try {
+        const r = await supabase.rpc('ean_nome', { p_ean: ean });
+        if (r.error || !r.data) return null;
+        const t = nomeDaNota(String(r.data));
+        lembrarEan(ean, t);
+        return t;
+      } catch {
+        return null;
+      }
+    },
+    [lembrarEan],
+  );
+
+  return { anotarItem, alternar, precificar, mudarItem, excluir, finalizar, repetir, anotarOutro, comprarOutro, mudarOutro, excluirOutro, lembrarEan, buscarEan };
 }

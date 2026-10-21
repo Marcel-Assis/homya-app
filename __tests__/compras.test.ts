@@ -1,5 +1,5 @@
 /* Compras: seção pelo nome, previsão, verba e o item que não entra duas vezes. Hoje é quarta, 21/10/2026. */
-import { costumaAcabar, emojiDe, fraseVerba, jaNaLista, lerValor, porSecao, previsao, secaoDe, SECOES, sobraDaVerba, totalCarrinho, ultimosPrecos } from '../src/dados/regras/compras';
+import { costumaAcabar, eanNorm, emojiDe, fraseVerba, jaNaLista, lerValor, listasOutras, nomeDaLista, nomeDaNota, nomeDoEan, nomeRepetir, porSecao, previsao, previsaoOutra, produtos, secaoDe, SECOES, sobraDaVerba, totalCarrinho, ultimosPrecos, voltaEm } from '../src/dados/regras/compras';
 
 const H = '2026-10-21';
 const item = (title: string, o = {}) => ({ id: title, title, quantity: null, checked: false, ...o });
@@ -62,4 +62,36 @@ test('o desenho do item: o do produto, senão o do corredor', () => {
   expect(emojiDe('Papel higiênico')).toBe('🧻');
   expect(emojiDe('Rúcula')).toBe('🥬');
   expect(emojiDe('Pilha AA')).toBe('📦');
+});
+
+test('outras listas: o nome da lista, quando volta e a previsão', () => {
+  const o = (title: string, x = {}) => ({ id: title, list: 'Farmácia', title, price: null, link: null, done: false, done_at: null, created_by: 'eu', repeat_days: null, repeat_until: null, private: false, ...x });
+  const os = [o('Dipirona', { price: 12.5 }), o('Protetor solar'), o('Protetor solar', { id: 'p0', done: true, done_at: '2026-10-01T12:00:00', price: 59.9, repeat_days: 30 }), o('Livro', { list: 'Livros' })];
+  expect(listasOutras(os)).toEqual(['Farmácia', 'Livros']);
+  expect(nomeDaLista(' farmacia ', os)).toBe('Farmácia');
+  expect(nomeDaLista('Pet', os)).toBe('Pet');
+  expect(voltaEm(os[2])).toBe('2026-10-31');
+  expect(voltaEm({ ...os[2], repeat_until: '2026-10-20' })).toBeNull();
+  expect(nomeRepetir(30)).toBe('todo mês');
+  expect(previsaoOutra(os, 'Farmácia', new Map())).toEqual({ total: 72.4, conhecidos: 2, de: 2 });
+});
+
+test('preços: cada produto com as vezes que a casa comprou, e a busca', () => {
+  const cs = [{ id: 'a', purchased_on: '2026-10-01', store: 'Atacadão', total: 0, item_count: 0, priced_count: 0, created_by: null }, { id: 'b', purchased_on: '2026-10-15', store: 'Pão de Açúcar', total: 0, item_count: 0, priced_count: 0, created_by: null }];
+  const it = (purchase_id: string, title: string, price: number | null) => ({ id: purchase_id + title, purchase_id, title, quantity: null, price });
+  const ps = produtos([it('a', 'Café', 20), it('b', 'Café', 22), it('b', 'Feijão', 8), it('a', 'Leite', null)], cs);
+  expect(ps.map(p => p.titulo)).toEqual(['Café', 'Feijão']);
+  expect(ps[0]).toMatchObject({ menor: 20, media: 21 });
+  expect(ps[0].vezes[0]).toMatchObject({ dia: '2026-10-15', loja: 'Pão de Açúcar', preco: 22 });
+  expect(produtos([it('a', 'Café', 20), it('b', 'Feijão', 8)], cs, 'cafe').map(p => p.titulo)).toEqual(['Café']);
+});
+
+test('código de barras: confere o dígito e acha o nome', () => {
+  expect(eanNorm('7891000100103')).toBe('7891000100103');
+  expect(eanNorm('7891000100104')).toBeNull();
+  expect(eanNorm('036000291452')).toBe('0036000291452');
+  expect(eanNorm('abc')).toBeNull();
+  expect(nomeDoEan('789', { '789': 'Leite' }, [])).toBe('Leite');
+  expect(nomeDoEan('790', {}, [{ id: 'i', purchase_id: 'a', title: 'Café', quantity: null, price: 1, ean: '790' }])).toBe('Café');
+  expect(nomeDaNota('LEITE INTEGRAL 1L  UN')).toBe('Leite integral 1l');
 });

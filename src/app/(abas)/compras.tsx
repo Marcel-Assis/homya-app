@@ -1,32 +1,89 @@
-/* Compras: o que comprar? Mora dentro da Casa (volta para ela). No alto, a capa com quanto tem na lista, a previsão pelo
-   último preço pago, a verba e o botão que leva ao mercado; logo abaixo, o campo "Anotar item" (anota sem abrir janela);
-   depois a lista em grade, na ordem do corredor; o que costuma acabar, num toque; e as últimas compras. */
+/* Compras: o que comprar? Mora dentro da Casa (volta para ela). No alto, as fichas das listas (Mercado, Farmácia, Livros… e
+   + para uma nova); o Mercado abre primeiro. No Mercado: a capa com quanto tem na lista, a previsão pelo último preço pago,
+   a verba e o botão que leva ao mercado; logo abaixo, o campo "Anotar item" (com o código de barras); depois a lista em grade,
+   na ordem do corredor; o que costuma acabar, num toque; e as últimas compras, com o Histórico e os Preços. */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, TextInput, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Plus, ShoppingCart, Store } from 'lucide-react-native';
+import { ChartLine, Lock, Plus, ScanBarcode, ShoppingCart, Store } from 'lucide-react-native';
 
-import { Botao, Campo, Capa, type CampoRef, Grupo, Icone, Janela, Linha, Tela, Texto, Vazio, useAviso } from '@/components/ui';
+import { CampoAnotar } from '@/components/compras/CampoAnotar';
+import { JanelaCodigo } from '@/components/compras/CodigoDeBarras';
+import { JanelaNovaLista, ListaOutra } from '@/components/compras/Outras';
+import { JanelaCompra } from '@/components/compras/UmaCompra';
+import { Botao, Campo, Capa, Grupo, Icone, Janela, Linha, Tela, Texto, Vazio, useAviso } from '@/components/ui';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { chaveProduto } from '@/dados/regras/anotar';
-import { SECOES, costumaAcabar, emojiDe, fraseVerba, previsao, secaoDe, sobraDaVerba, totalCarrinho, ultimosPrecos, type Compra, type ItemLista } from '@/dados/regras/compras';
+import { SECOES, costumaAcabar, emojiDe, fraseVerba, listasOutras, previsao, secaoDe, sobraDaVerba, totalCarrinho, ultimosPrecos, type Compra, type ItemLista } from '@/dados/regras/compras';
 import { brl, curto, diaFalado, hojeStr } from '@/lib/datas';
-import { useTema } from '@/tema/TemaProvider';
+import { cn } from '@/lib/cn';
 
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
 
 export default function Compras() {
+  const { dados } = useDados();
+  const [atual, setAtual] = useState<string | null>(null); // null: o Mercado
+  const [nova, setNova] = useState(false);
+  const listas = listasOutras(dados.outros);
+  const aberta = atual && listas.includes(atual) ? atual : null;
+  const ficha = (sel: boolean, rotulo: string, aoTocar: () => void, conteudo: React.ReactNode, n = 0) => (
+    <Pressable
+      key={rotulo}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: sel }}
+      accessibilityLabel={n ? `${rotulo}: ${n} para comprar` : rotulo}
+      onPress={aoTocar}
+      className={cn('min-h-[40px] flex-row items-center gap-1.5 rounded-full border px-4', sel ? 'border-primary bg-primary' : 'border-border bg-card active:bg-accent')}>
+      {conteudo}
+    </Pressable>
+  );
+  const nome = (sel: boolean, t: string) => (
+    <Texto estilo="detalhe" className={cn(sel ? 'font-semi text-primary-foreground' : 'font-media')}>
+      {t}
+    </Texto>
+  );
+
+  return (
+    <Tela titulo="Compras" voltar={['Casa', '/casa']}>
+      {/* as listas: Mercado, cada outra lista e + para uma nova (filtro da zona 3, botões pequenos) */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-4 mb-4" contentContainerClassName="gap-2 px-4" accessibilityRole="tablist">
+        {ficha(!aberta, 'Mercado', () => setAtual(null), nome(!aberta, 'Mercado'))}
+        {listas.map(l => {
+          const sel = aberta === l, priv = dados.outros.some(o => o.list === l && o.private);
+          return ficha(sel, l, () => setAtual(l), (
+            <>
+              {priv ? <Icone icone={Lock} tamanho={13} cor={sel ? 'primary-foreground' : 'foreground'} /> : null}
+              {nome(sel, l)}
+            </>
+          ), dados.outros.filter(o => o.list === l && !o.done).length);
+        })}
+        {ficha(false, 'Nova lista', () => setNova(true), <Icone icone={Plus} tamanho={18} />)}
+      </ScrollView>
+
+      {aberta ? <ListaOutra key={aberta} lista={aberta} /> : <ListaMercado />}
+
+      <JanelaNovaLista
+        aberta={nova}
+        aoFechar={() => setNova(false)}
+        aoCriar={l => {
+          setNova(false);
+          setAtual(l);
+        }}
+      />
+    </Tela>
+  );
+}
+
+function ListaMercado() {
   const { dados, carregando } = useDados();
-  const { anotarItem, repetir } = useCompras();
+  const { anotarItem } = useCompras();
   const aviso = useAviso();
   const router = useRouter();
-  const { cores } = useTema();
   const { width } = useWindowDimensions();
-  const campo = useRef<CampoRef>(null);
-  const [texto, setTexto] = useState('');
   const [aberto, setAberto] = useState<ItemLista | null>(null);
   const [ida, setIda] = useState<Compra | null>(null);
+  const [codigo, setCodigo] = useState(false);
 
   const lista = useMemo(
     () => dados.compras.filter(i => !i.checked).sort((a, b) => secaoDe(a.title, dados.secoes) - secaoDe(b.title, dados.secoes)),
@@ -45,15 +102,9 @@ export default function Compras() {
     if (r.ja) return aviso(`${r.ja.title} já está na lista`);
     if (r.titulo) aviso(`Na lista: ${r.titulo}`, { desfazer: r.desfazer });
   };
-  const enviar = () => {
-    if (!texto.trim()) return;
-    anotar(texto);
-    setTexto('');
-    campo.current?.focus();
-  };
 
   return (
-    <Tela titulo="Compras" voltar={['Casa', '/casa']}>
+    <>
       {/* 1. O resumo que decide: quanto tem na lista, quanto deve dar e o botão do mercado */}
       <Capa className="mb-4">
         <Texto estilo="rotulo" className="text-capa-texto opacity-75">
@@ -89,29 +140,17 @@ export default function Compras() {
         ) : null}
       </Capa>
 
-      {/* 2. Anotar item: escreve e Enter, sem janela; o campo continua aberto para o próximo */}
-      <View className="mb-6 min-h-[52px] flex-row items-center rounded-full border border-input bg-card pl-5 pr-1">
-        <TextInput
-          ref={campo}
-          value={texto}
-          onChangeText={setTexto}
-          onSubmitEditing={enviar}
-          submitBehavior="submit"
-          returnKeyType="done"
-          placeholder="Anotar item: leite, 2 kg de arroz…"
-          placeholderTextColor={cores['muted-foreground']}
-          accessibilityLabel="Anotar item"
-          className="min-h-[50px] flex-1 font-regular text-corpo text-foreground"
-        />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Pôr na lista"
-          disabled={!texto.trim()}
-          onPress={enviar}
-          className="h-11 w-11 items-center justify-center rounded-full bg-primary active:opacity-80 disabled:opacity-40">
-          <Icone icone={Plus} tamanho={22} cor="primary-foreground" />
-        </Pressable>
-      </View>
+      {/* 2. Anotar item: escreve e Enter, sem janela; ou o código de barras */}
+      <CampoAnotar
+        placeholder="Anotar item: leite, arroz…"
+        rotulo="Anotar item"
+        aoAnotar={t => anotar(t)}
+        extra={
+          <Pressable accessibilityRole="button" accessibilityLabel="Ler o código de barras" onPress={() => setCodigo(true)} className="h-11 w-11 items-center justify-center rounded-full active:bg-accent">
+            <Icone icone={ScanBarcode} tamanho={22} />
+          </Pressable>
+        }
+      />
 
       {/* 3. A lista, em grade, na ordem do corredor */}
       {lista.length ? (
@@ -187,25 +226,16 @@ export default function Compras() {
               aoTocar={() => setIda(c)}
             />
           ))}
+          <Linha icone={ChartLine} titulo="Histórico e preços" aoTocar={() => router.navigate('/historico')} />
         </Grupo>
       ) : null}
 
       <Janela aberta={!!aberto} titulo={aberto?.title ?? ''} aoFechar={() => setAberto(null)} aoSalvar={() => setAberto(null)}>
         {aberto ? <ItemDaLista key={aberto.id} item={aberto} preco={precos.get(chaveProduto(aberto.title))} aoFechar={() => setAberto(null)} /> : null}
       </Janela>
-      <Janela aberta={!!ida} titulo={ida ? `${ida.store || 'Mercado'}, ${curto(ida.purchased_on)}` : ''} aoFechar={() => setIda(null)}>
-        {ida ? (
-          <UmaCompra
-            ida={ida}
-            aoRepetir={() => {
-              const q = repetir(ida);
-              setIda(null);
-              aviso(q ? `${n(q, 'item voltou', 'itens voltaram')} para a lista` : 'Tudo dessa compra já está na lista');
-            }}
-          />
-        ) : null}
-      </Janela>
-    </Tela>
+      <JanelaCompra ida={ida} aoFechar={() => setIda(null)} />
+      <JanelaCodigo aberta={codigo} aoFechar={() => setCodigo(false)} />
+    </>
   );
 }
 
@@ -246,24 +276,5 @@ function ItemDaLista({ item, preco, aoFechar }: { item: ItemLista; preco?: { pre
         }}
       />
     </View>
-  );
-}
-
-/* uma compra do Histórico: o que veio, com o preço, e "Repetir na lista" */
-function UmaCompra({ ida, aoRepetir }: { ida: Compra; aoRepetir: () => void }) {
-  const { dados } = useDados();
-  const itens = dados.itensIdas.filter(i => i.purchase_id === ida.id);
-  return (
-    <>
-      <Texto tom="suave" className="mb-4 px-4">
-        {[diaFalado(ida.purchased_on), n(ida.item_count, 'item', 'itens'), ida.priced_count ? brl(Number(ida.total)) : ''].filter(Boolean).join(' · ')}
-      </Texto>
-      <Grupo>
-        {itens.map(i => (
-          <Linha key={i.id} titulo={i.title} detalhe={i.quantity ?? undefined} valor={i.price != null ? brl(Number(i.price)) : '—'} />
-        ))}
-      </Grupo>
-      <Botao titulo="Repetir na lista" icone={Plus} onPress={aoRepetir} />
-    </>
   );
 }

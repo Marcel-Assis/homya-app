@@ -10,7 +10,7 @@ import { diaLocal, hojeStr, mesChave, somarDias, somarMeses } from '@/lib/datas'
 import { chamarFuncao, gravarLinha, novoId, ouvirFila, tirarDaFila } from './fila';
 import { ehRpc } from './fila-regras';
 import type { Parte } from './regras/anotar';
-import type { Compra, Frequente, ItemCompra, ItemLista, Verba } from './regras/compras';
+import type { Compra, Frequente, ItemCompra, ItemLista, OutroItem, Verba } from './regras/compras';
 import type { Conclusao, Conta, Dados, ItemHoje, Pagamento, Tarefa } from './regras/hoje';
 import { useSessao } from './sessao';
 import { supabase } from './supabase';
@@ -23,10 +23,14 @@ export type TudoDaCasa = Dados & {
   itensIdas: ItemCompra[];
   mercado: Verba & { loja: string | null };
   secoes: Record<string, string>;
+  /* outras listas (Farmácia, Livros…), fora do mercado */
+  outros: OutroItem[];
+  /* código de barras → nome, o que a casa já leu */
+  eans: Record<string, string>;
 };
 const VAZIO: TudoDaCasa = {
   tarefas: [], conclusoes: [], contas: [], pagamentos: [], compromissos: [], membros: [], compras: [], frequentes: [], idas: [], itensIdas: [],
-  mercado: { valor: null, periodo: null, loja: null }, secoes: {},
+  mercado: { valor: null, periodo: null, loja: null }, secoes: {}, outros: [], eans: {},
 };
 
 type Ctx = {
@@ -56,16 +60,17 @@ async function lerDoBanco(casaId: string): Promise<TudoDaCasa | null> {
     supabase.from('members').select('user_id,display_name,avatar').order('created_at'),
     supabase.from('shopping_items').select('id,title,quantity,checked,checked_at,price,brand,added_by,created_at').order('created_at').limit(800),
     supabase.from('shopping_templates').select('id,title,quantity,uses').order('uses', { ascending: false }).limit(300),
-    supabase.from('purchases').select('id,purchased_on,store,total,item_count,priced_count,created_by,created_at').order('purchased_on', { ascending: false }).limit(60),
-    supabase.from('purchase_items').select('id,purchase_id,title,quantity,price,brand').limit(3000),
+    supabase.from('purchases').select('id,purchased_on,store,total,item_count,priced_count,created_by,created_at,purchase_items(id,purchase_id,title,quantity,price,brand,ean)').order('purchased_on', { ascending: false }).limit(80),
+    supabase.from('shop_others').select('id,list,title,price,link,done,done_at,created_by,created_at,repeat_days,repeat_until,private,room').order('created_at').limit(1000),
     supabase.from('households').select('market_budget,market_budget_period,market_budget_extra,market_budget_extra_from,market_store').eq('id', casaId).maybeSingle(),
     supabase.from('shop_aisles').select('key,aisle'),
+    supabase.from('shop_eans').select('ean,title').limit(2000),
   ]);
   if (r.some(x => x.error)) return null; // sem internet (ou o banco recusou): fica com a cópia
-  const [t, c, b, p, e, m, s, f, pu, pi] = r.map(x => (x.data ?? []) as unknown[]);
+  const [t, c, b, p, e, m, s, f, pu, ou] = r.map(x => (x.data ?? []) as unknown[]);
   const casa = (r[10].data ?? {}) as Record<string, unknown>;
-  const idas = (pu as Compra[]).map(x => ({ ...x, purchased_on: String(x.purchased_on).slice(0, 10), total: Number(x.total) }));
-  const ok = new Set(idas.map(x => x.id));
+  const brutas = pu as (Compra & { purchase_items?: ItemCompra[] })[];
+  const idas = brutas.map(({ purchase_items: _, ...x }) => ({ ...x, purchased_on: String(x.purchased_on).slice(0, 10), total: Number(x.total) }));
   return {
     tarefas: t as Tarefa[],
     conclusoes: c as Conclusao[],
@@ -76,7 +81,7 @@ async function lerDoBanco(casaId: string): Promise<TudoDaCasa | null> {
     compras: (s as ItemLista[]).map(x => ({ ...x, price: x.price == null ? null : Number(x.price) })),
     frequentes: f as Frequente[],
     idas,
-    itensIdas: (pi as ItemCompra[]).filter(x => ok.has(x.purchase_id)).map(x => ({ ...x, price: x.price == null ? null : Number(x.price) })),
+    itensIdas: brutas.flatMap(x => x.purchase_items ?? []).map(x => ({ ...x, price: x.price == null ? null : Number(x.price) })),
     mercado: {
       valor: casa.market_budget == null ? null : Number(casa.market_budget),
       periodo: (casa.market_budget_period as string) ?? null,
@@ -85,6 +90,8 @@ async function lerDoBanco(casaId: string): Promise<TudoDaCasa | null> {
       loja: (casa.market_store as string) ?? null,
     },
     secoes: Object.fromEntries(((r[11].data ?? []) as { key: string; aisle: string }[]).map(x => [x.key, x.aisle])),
+    outros: (ou as OutroItem[]).map(x => ({ ...x, price: x.price == null ? null : Number(x.price) })),
+    eans: Object.fromEntries(((r[12].data ?? []) as { ean: string; title: string }[]).map(x => [x.ean, x.title])),
   };
 }
 
@@ -153,7 +160,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
       espera = setTimeout(recarregar, 800);
     };
     const canal = supabase.channel(`casa-${casaId}`);
-    for (const t of ['tasks', 'completions', 'bills', 'bill_payments', 'events', 'shopping_items', 'shopping_templates', 'purchases'])
+    for (const t of ['tasks', 'completions', 'bills', 'bill_payments', 'events', 'shopping_items', 'shopping_templates', 'purchases', 'shop_others'])
       canal.on('postgres_changes', { event: '*', schema: 'public', table: t, filter: `household_id=eq.${casaId}` }, logo);
     canal.subscribe();
     return () => {
