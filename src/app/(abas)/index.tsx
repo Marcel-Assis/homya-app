@@ -1,14 +1,16 @@
 /* Hoje: o que eu faço hoje? O bom-dia grande e fino, com o nome em negrito; logo abaixo, o cartão Agora (a capa preta
    com o sol), que na fase 1 mostra a próxima coisa com o botão que resolve; depois, a lista do dia. */
 import { Linking } from 'react-native';
-import { Sun } from 'lucide-react-native';
 
+import { IconeHomya } from '@/components/IconesHomya';
 import { Capa, Grupo, Tela, Texto, Vazio } from '@/components/ui';
 import { useSessao } from '@/dados/sessao';
+import { useTema } from '@/tema/TemaProvider';
 import { diaPorExtenso, saudacao } from '@/lib/datas';
 
 export default function Hoje() {
   const { casa } = useSessao();
+  const { cores } = useTema();
   const nome = casa?.display_name ?? 'você';
   const dia = diaPorExtenso();
   return (
@@ -36,7 +38,7 @@ export default function Hoje() {
       </Capa>
       <Grupo rotulo="Depois">
         <Vazio
-          icone={Sun}
+          desenho={<IconeHomya nome="hoje" tamanho={26} cor={cores.foreground} />}
           titulo="Seu dia aparece aqui"
           texto="A lista do dia, com a hora de cada coisa, chega na próxima fase. Até lá, suas tarefas continuam no homya.app."
           botao={{ titulo: 'Abrir o homya.app', aoTocar: () => Linking.openURL('https://homya.app') }}
