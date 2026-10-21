@@ -1,7 +1,7 @@
 /* Dinheiro: posso gastar? No alto, o mês (‹ outubro ›). A capa com o número que decide: o livre para gastar hoje (a sobra do mês
    dividida pelos dias que faltam); sem renda informada, quanto falta pagar. Logo abaixo, dois blocos: falta pagar e o que saiu.
    Depois, o que precisa de ação: A pagar (o círculo paga, com Desfazer; o nome abre a conta), o Dia a dia (mercado e gastos),
-   as Pagas recolhidas no fim, o que entrou (a renda) e, morando junto, os Acertos (quem deve a quem, com o Pix).
+   as Pagas recolhidas no fim, o que entrou (a renda), Guardar e quitar e, morando junto, os Acertos (quem deve a quem, com o Pix).
    Morando junto, o filtro Seu · Da casa · Tudo (abre no Seu, como o homya.app). As contas são as mesmas do homya.app (js/bills.js). */
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -9,6 +9,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import { Car, ChartPie, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, House, Plus, Receipt, ShoppingCart, Wallet } from 'lucide-react-native';
 
+import { GrupoGuardar, JanelaObjetivo } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
 import { Bloco, Blocos, Botao, Capa, Grupo, Icone, Linha, LinhaChave, LinhaItem, Segmentado, Tela, Texto, Vazio, useAviso } from '@/components/ui';
 import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
@@ -48,6 +49,7 @@ export default function Dinheiro() {
   const [verPagas, setVerPagas] = useState(false);
   const [pix, setPix] = useState(false);
   const [carroItem, setCarroItem] = useState<ItemCarro | null>(null);
+  const [objetivo, setObjetivo] = useState<{ id: string } | { novo: true } | null>(null);
   const [acerto, setAcerto] = useState<{ id: string; copiou: boolean } | null>(null);
   const [vistaSel, setVista] = useState<Vista>('eu');
   const varios = dados.membros.length > 1,
@@ -399,6 +401,9 @@ export default function Dinheiro() {
         />
       </Grupo>
 
+      {/* Guardar e quitar: juntar dinheiro e quitar dívida, com quanto já tem e quanto falta */}
+      <GrupoGuardar vista={vista} aoAbrir={id => setObjetivo({ id })} aoNovo={() => setObjetivo({ novo: true })} />
+
       {/* 7. Acertos: quem deve a quem (contas e gastos divididos, e o mercado se a casa ligou) */}
       {varios && vista !== 'eu' && k <= agora ? (
         <Grupo
@@ -442,6 +447,7 @@ export default function Dinheiro() {
       <JanelaRenda aberta={renda} aoFechar={() => setRenda(false)} />
       <JanelaPix aberta={pix} aoFechar={() => setPix(false)} />
       <JanelaCarroFeito item={carroItem} aoFechar={() => setCarroItem(null)} />
+      <JanelaObjetivo alvo={objetivo} vista={vista} aoFechar={() => setObjetivo(null)} />
     </Tela>
   );
 }

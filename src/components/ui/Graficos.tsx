@@ -98,3 +98,14 @@ export function Barras({ itens, media, rotulo, inicial }: { itens: Barra[]; medi
     </View>
   );
 }
+
+/* a barra de progresso (o .gbar do PWA): trilho cinza e o que já foi feito na cor do gráfico; completa, no verde de feito (success) */
+export function Barra({ pct, rotulo }: { pct: number; rotulo: string }) {
+  const { cores } = useTema();
+  const p = Math.max(0, Math.min(1, pct || 0));
+  return (
+    <View accessible accessibilityRole="progressbar" accessibilityLabel={rotulo} accessibilityValue={{ min: 0, max: 100, now: Math.round(p * 100) }} className="h-2 overflow-hidden rounded-full bg-muted">
+      <View style={{ width: `${(p * 100).toFixed(1)}%` as `${number}%`, backgroundColor: p >= 1 ? cores.success : cores['grafico-1'] }} className="h-full rounded-full" />
+    </View>
+  );
+}
