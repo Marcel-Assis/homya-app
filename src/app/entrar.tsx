@@ -1,11 +1,12 @@
-/* Entrar com o cadastro de hoje (o mesmo do homya.app): e-mail e senha, ou Google. */
+/* Entrar com o cadastro de hoje (o mesmo do homya.app): e-mail e senha, ou Google. Os círculos da marca no alto,
+   a marca e a chamada fina por cima, e o formulário numa caixa de borda fina, como na Ticto. */
 import { useCallback, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Captcha, chaveCaptcha } from '@/components/Captcha';
 import { Logo } from '@/components/Logo';
-import { Botao, Campo, Segmentado, Texto, type CampoRef } from '@/components/ui';
+import { Botao, Brilho, Campo, Segmentado, Texto, type CampoRef } from '@/components/ui';
 import { entrarComGoogle, entrarComSenha, esqueciSenha } from '@/dados/entrar';
 import { configurado } from '@/dados/supabase';
 
@@ -63,11 +64,15 @@ export default function Entrar() {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 bg-background">
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: insets.top + 48, paddingBottom: insets.bottom + 24, paddingHorizontal: 16 }}>
-        <View className="mb-8 items-center">
-          <Logo largura={168} />
-          <Texto estilo="detalhe" tom="suave" className="mt-3 text-center">
-            Sua vida e a da sua casa, em dia.
+      <Brilho forma="entrar" altura={insets.top + 380} />
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: insets.top + 64, paddingBottom: insets.bottom + 24, paddingHorizontal: 16 }}>
+        <View className="mb-8">
+          <Logo tamanho={40} />
+          <Texto estilo="chamada" className="mt-8" accessibilityRole="header">
+            Sua vida e a da sua casa,{'\n'}
+            <Texto estilo="chamada" className="font-regular">
+              em dia.
+            </Texto>
           </Texto>
         </View>
         {!configurado ? (
@@ -75,7 +80,8 @@ export default function Entrar() {
             Falta o arquivo .env com o endereço do Supabase. Veja o LEIA-ME.
           </Texto>
         ) : null}
-        <View className="mb-6">
+        <View className="mb-4 rounded-xl border border-border bg-card p-4">
+        <View className="mb-5">
           <Segmentado rotulo="Entrar ou criar cadastro" opcoes={[['entrar', 'Entrar'], ['criar', 'Criar cadastro']]} valor={modo} aoMudar={setModo} />
         </View>
         <Campo
@@ -113,8 +119,9 @@ export default function Entrar() {
             {aviso}
           </Texto>
         ) : null}
-        <Botao titulo={modo === 'entrar' ? 'Entrar' : 'Criar cadastro'} onPress={enviar} enviando={enviando === 'senha'} className="mb-3" />
-        <Botao titulo="Entrar com Google" tipo="suave" onPress={google} enviando={enviando === 'google'} className="mb-3" />
+        <Botao titulo={modo === 'entrar' ? 'Entrar' : 'Criar cadastro'} onPress={enviar} enviando={enviando === 'senha'} />
+        </View>
+        <Botao titulo="Entrar com Google" tipo="contorno" onPress={google} enviando={enviando === 'google'} className="mb-3" />
         {modo === 'entrar' ? <Botao titulo="Esqueci a senha" tipo="texto" onPress={esqueci} enviando={enviando === 'esqueci'} /> : null}
       </ScrollView>
     </KeyboardAvoidingView>

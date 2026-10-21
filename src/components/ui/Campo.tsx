@@ -14,7 +14,7 @@ export function Campo({ rotulo, erro, aviso, className, ref, ...p }: Props) {
   const { cores } = useTema();
   return (
     <View className="mb-4">
-      <Texto estilo="rotulo" tom="suave" className="mb-2 normal-case">
+      <Texto estilo="rotulo" tom="suave" className="mb-2 normal-case tracking-normal">
         {rotulo}
       </Texto>
       <TextInput

@@ -27,7 +27,7 @@ export function EscolherPaleta() {
                 {sel ? <Check color={cores['primary-foreground']} size={18} strokeWidth={3} /> : null}
               </View>
             </View>
-            <Texto estilo="detalhe" tom={sel ? 'normal' : 'suave'} className={cn('text-center', sel && 'font-semibold')} numberOfLines={1}>
+            <Texto estilo="detalhe" tom={sel ? 'normal' : 'suave'} className={cn('text-center', sel && 'font-semi')} numberOfLines={1}>
               {p.nome}
             </Texto>
           </Pressable>

@@ -1,5 +1,5 @@
-/* Botão: principal (a ação da tela, na cor de destaque), suave, texto e perigo (excluir). Verbo no começo ("Salvar").
-   Altura mínima de 44 px; enquanto envia, mostra o carregando e não aceita outro toque. */
+/* Botão em pílula, como na Ticto: principal (a ação da tela: preto no claro, branco no escuro), contorno (a segunda
+   opção, só a borda), texto e perigo (excluir). Verbo no começo ("Salvar"). Altura de 50 px (o pequeno, 44); enquanto envia, mostra o carregando e não aceita outro toque. */
 import { ActivityIndicator, Pressable, View, type PressableProps } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
 
@@ -9,11 +9,11 @@ import type { Cor } from '@/tema/tokens';
 import { Icone } from './Icone';
 import { Texto } from './Texto';
 
-const FUNDO = { principal: 'bg-primary', suave: 'bg-secondary', texto: 'bg-transparent', perigo: 'bg-transparent' } as const;
+const FUNDO = { principal: 'bg-primary', contorno: 'border border-input bg-transparent', texto: 'bg-transparent', perigo: 'bg-transparent' } as const;
 const TINTA: Record<keyof typeof FUNDO, Cor> = {
   principal: 'primary-foreground',
-  suave: 'secondary-foreground',
-  texto: 'primary',
+  contorno: 'foreground',
+  texto: 'destaque',
   perigo: 'destructive',
 };
 
@@ -36,8 +36,8 @@ export function Botao({ titulo, tipo = 'principal', icone, enviando, pequeno, di
       disabled={disabled || enviando}
       {...p}
       className={cn(
-        'flex-row items-center justify-center gap-2 rounded-md min-h-toque active:opacity-70',
-        pequeno ? 'px-3' : 'px-4 py-3',
+        'flex-row items-center justify-center gap-2 rounded-full min-h-toque active:opacity-70',
+        pequeno ? 'px-4' : 'min-h-[50px] px-5 py-3',
         FUNDO[tipo],
         (disabled || enviando) && 'opacity-50',
         className,

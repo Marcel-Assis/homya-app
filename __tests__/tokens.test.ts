@@ -23,7 +23,9 @@ describe.each(MODOS)('tema %s', modo => {
   test.each(PALETAS.map(p => p.id))('paleta %s: todas as cores e contraste AA', paleta => {
     const c = coresDe(modo, paleta);
     for (const k of CORES) expect(c[k]).toMatch(/^#[0-9a-fA-F]{6}$/);
-    expect(c.primary).toBe(PALETAS.find(p => p.id === paleta)![modo]);
+    expect(c.destaque).toBe(PALETAS.find(p => p.id === paleta)![modo]);
+    expect(contraste(c.destaque, c.background)).toBeGreaterThanOrEqual(4.5);
+    expect(contraste(c.destaque, c.card)).toBeGreaterThanOrEqual(4.5);
     expect(contraste(c.primary, c['primary-foreground'])).toBeGreaterThanOrEqual(4.5);
     expect(contraste(c.foreground, c.background)).toBeGreaterThanOrEqual(4.5);
     expect(contraste(c['muted-foreground'], c.card)).toBeGreaterThanOrEqual(4.5);

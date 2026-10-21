@@ -6,7 +6,7 @@ import { useColorScheme, View } from 'react-native';
 import { vars } from 'nativewind';
 
 import { ler, gravar } from '@/lib/guardado';
-import { coresDe, CORES, type Cores, type Modo, type Paleta } from './tokens';
+import { coresDe, CORES, PALETAS, type Cores, type Modo, type Paleta } from './tokens';
 
 export type PrefModo = 'auto' | Modo;
 type Tema = {
@@ -24,13 +24,13 @@ const CHAVE = 'homya-aparencia';
 export function TemaProvider({ children }: { children: ReactNode }) {
   const sistema = useColorScheme();
   const [prefModo, setPrefModo] = useState<PrefModo>('auto');
-  const [paleta, setPaleta] = useState<Paleta>('rosa');
+  const [paleta, setPaleta] = useState<Paleta>('aurora');
   const [pronto, setPronto] = useState(false);
 
   useEffect(() => {
-    ler(CHAVE, { modo: 'auto' as PrefModo, paleta: 'rosa' as Paleta }).then(p => {
+    ler(CHAVE, { modo: 'auto' as PrefModo, paleta: 'aurora' as Paleta }).then(p => {
       setPrefModo(p.modo);
-      setPaleta(p.paleta);
+      setPaleta(PALETAS.some(x => x.id === p.paleta) ? p.paleta : 'aurora'); // a Rosa de antes virou a Aurora
       setPronto(true);
     });
   }, []);

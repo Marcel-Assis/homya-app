@@ -1,13 +1,17 @@
-/* Tokens do design system do Homya (versão 5): a única fonte das cores do app.
-   Regra 60-30-10: 60% fundo (background), 30% superfícies e texto (card, foreground), 10% a cor de destaque (primary),
-   só no que se toca. Estado (success, warning, destructive) só no texto e sempre com palavra.
+/* Tokens do design system do Homya: a única fonte das cores do app.
+   Paleta padrão "Aurora", a identidade nova inspirada na Ticto (escolhida pelo Gus em 21/10): preto e branco na base,
+   os círculos com degradê (brilho-1…4) e, no que se toca, framboesa no claro e rosa no escuro.
+   Regra 60-30-10: 60% fundo (background), 30% superfícies e texto (card, foreground), 10% a cor de destaque,
+   só no que se toca. primary é o fundo do botão principal, em pílula (preto no claro, branco no escuro, como na Ticto);
+   destaque é a cor de texto, ícone e aba aberta.
+   Estado (success, warning, destructive) só no texto e sempre com palavra.
    As 6 paletas trocam a cor de destaque e os neutros que combinam com ela, como no PWA (css/tokens.css, data-accent). */
 
 export type Modo = 'claro' | 'escuro';
-export type Paleta = 'rosa' | 'azul' | 'verde' | 'roxo' | 'laranja' | 'grafite';
+export type Paleta = 'aurora' | 'azul' | 'verde' | 'roxo' | 'laranja' | 'grafite';
 
 export const PALETAS: { id: Paleta; nome: string; claro: string; escuro: string }[] = [
-  { id: 'rosa', nome: 'Framboesa', claro: '#cf2e66', escuro: '#ff7d9d' },
+  { id: 'aurora', nome: 'Aurora', claro: '#AB2B67', escuro: '#E17A98' },
   { id: 'azul', nome: 'Azul', claro: '#2b5fd9', escuro: '#86a9ff' },
   { id: 'verde', nome: 'Verde-água', claro: '#0f766e', escuro: '#3dd6c0' },
   { id: 'roxo', nome: 'Roxo', claro: '#6d3fd1', escuro: '#b49cff' },
@@ -16,38 +20,44 @@ export const PALETAS: { id: Paleta; nome: string; claro: string; escuro: string 
 ];
 
 export const CORES = [
-  'background', 'foreground', 'card', 'card-foreground', 'primary', 'primary-foreground', 'secondary', 'secondary-foreground',
+  'background', 'foreground', 'card', 'card-foreground', 'primary', 'primary-foreground', 'destaque', 'secondary', 'secondary-foreground',
   'muted', 'muted-foreground', 'accent', 'accent-foreground', 'border', 'input', 'ring', 'destructive', 'destructive-foreground',
   'warning', 'success', 'pessoa-1', 'pessoa-2', 'pessoa-3', 'pessoa-4', 'pessoa-5', 'pessoa-6',
-  'grafico-1', 'grafico-2', 'grafico-3', 'grafico-4', 'grafico-5', 'premio',
+  'grafico-1', 'grafico-2', 'grafico-3', 'grafico-4', 'grafico-5', 'premio', 'brilho-1', 'brilho-2', 'brilho-3', 'brilho-4',
 ] as const;
 export type Cor = (typeof CORES)[number];
 export type Cores = Record<Cor, string>;
 
+/* os degradês da marca, iguais nos dois temas e em todas as paletas, como no manual da Ticto:
+   o frio (índigo → magenta) e o quente (rosa → laranja), sempre dentro de um círculo de borda nítida */
+const BRILHO = { 'brilho-1': '#5D1AFF', 'brilho-2': '#D939BD', 'brilho-3': '#E17A98', 'brilho-4': '#FF9129' };
+
 const BASE: Record<Modo, Cores> = {
   claro: {
-    background: '#faf6f3', foreground: '#1d1719', card: '#ffffff', 'card-foreground': '#1d1719',
-    primary: '#cf2e66', 'primary-foreground': '#ffffff', secondary: '#fde9ef', 'secondary-foreground': '#9b1c4a',
-    muted: '#f3ece8', 'muted-foreground': '#716864', accent: '#fde9ef', 'accent-foreground': '#9b1c4a',
-    border: '#eae1dc', input: '#ddd2cc', ring: '#cf2e66', destructive: '#c4302b', 'destructive-foreground': '#ffffff',
+    background: '#f6f6f6', foreground: '#0a0a0a', card: '#ffffff', 'card-foreground': '#0a0a0a',
+    primary: '#0a0a0a', 'primary-foreground': '#ffffff', destaque: '#AB2B67', secondary: '#f7e6ee', 'secondary-foreground': '#8a2152',
+    muted: '#efefef', 'muted-foreground': '#6b6b6b', accent: '#f7e6ee', 'accent-foreground': '#8a2152',
+    border: '#e4e4e4', input: '#d4d4d4', ring: '#AB2B67', destructive: '#c4302b', 'destructive-foreground': '#ffffff',
     warning: '#9a5b00', success: '#187a50',
-    'pessoa-1': '#cf2e66', 'pessoa-2': '#3b6fd4', 'pessoa-3': '#F08C00', 'pessoa-4': '#2B9E8F', 'pessoa-5': '#B5508F', 'pessoa-6': '#5B6CF0',
-    'grafico-1': '#D6336C', 'grafico-2': '#F08C00', 'grafico-3': '#2B9E8F', 'grafico-4': '#5B6CF0', 'grafico-5': '#B5508F', premio: '#FFC857',
+    'pessoa-1': '#AB2B67', 'pessoa-2': '#501BE3', 'pessoa-3': '#c2610c', 'pessoa-4': '#0f8a80', 'pessoa-5': '#4D0F66', 'pessoa-6': '#3b6fd4',
+    'grafico-1': '#FF9129', 'grafico-2': '#501BE3', 'grafico-3': '#D939BD', 'grafico-4': '#E17A98', 'grafico-5': '#4D0F66', premio: '#FF9129',
+    ...BRILHO,
   },
   escuro: {
-    background: '#110d0f', foreground: '#f4eff0', card: '#1a1517', 'card-foreground': '#f4eff0',
-    primary: '#ff7d9d', 'primary-foreground': '#1d1719', secondary: '#3a1a26', 'secondary-foreground': '#ffa3bf',
-    muted: '#251e21', 'muted-foreground': '#a2979c', accent: '#3a1a26', 'accent-foreground': '#ffa3bf',
-    border: '#332b2e', input: '#41373b', ring: '#ff7d9d', destructive: '#ff7f76', 'destructive-foreground': '#2a0505',
-    warning: '#f0b24d', success: '#4cc38a',
-    'pessoa-1': '#ff7d9d', 'pessoa-2': '#86a9ff', 'pessoa-3': '#D47A12', 'pessoa-4': '#2FA593', 'pessoa-5': '#C76BA8', 'pessoa-6': '#7684F2',
-    'grafico-1': '#E8578A', 'grafico-2': '#D47A12', 'grafico-3': '#2FA593', 'grafico-4': '#7684F2', 'grafico-5': '#C76BA8', premio: '#FFC857',
+    background: '#000000', foreground: '#ffffff', card: '#0e0e0f', 'card-foreground': '#ffffff',
+    primary: '#ffffff', 'primary-foreground': '#000000', destaque: '#E17A98', secondary: '#2a0f24', 'secondary-foreground': '#f0a3c0',
+    muted: '#161617', 'muted-foreground': '#9e9e9e', accent: '#1c1a1d', 'accent-foreground': '#f0a3c0',
+    border: '#262628', input: '#333336', ring: '#E17A98', destructive: '#ff7f76', 'destructive-foreground': '#2a0505',
+    warning: '#ffbf5e', success: '#4cd39a',
+    'pessoa-1': '#E17A98', 'pessoa-2': '#8B6BFF', 'pessoa-3': '#FF9129', 'pessoa-4': '#2FD3B5', 'pessoa-5': '#D939BD', 'pessoa-6': '#86a9ff',
+    'grafico-1': '#FF9129', 'grafico-2': '#8B6BFF', 'grafico-3': '#D939BD', 'grafico-4': '#E17A98', 'grafico-5': '#B07CD8', premio: '#FF9129',
+    ...BRILHO,
   },
 };
 
 /* o que cada paleta troca, tirado das linhas data-accent de css/tokens.css (pine, pine-soft, tp-me, tp-me-t, bg, surface, surface2, line, muted, c1…c5) */
 type Troca = Partial<Record<'pine' | 'on' | 'soft' | 'softT' | 'bg' | 'surface' | 'surface2' | 'line' | 'muted' | 'c1' | 'c2' | 'c3' | 'c4' | 'c5', string>>;
-const TROCAS: Record<Exclude<Paleta, 'rosa'>, Record<Modo, Troca>> = {
+const TROCAS: Record<Exclude<Paleta, 'aurora'>, Record<Modo, Troca>> = {
   azul: {
     claro: { pine: '#2b5fd9', on: '#ffffff', soft: '#e7eefc', softT: '#1d419e', bg: '#f5f7fa', surface2: '#eceff5', line: '#dfe4ec', muted: '#646a75', c1: '#2b5fd9', c4: '#D6336C' },
     escuro: { pine: '#86a9ff', on: '#0d1220', soft: '#18223d', softT: '#a9c4ff', bg: '#0d0f13', surface: '#15181e', surface2: '#1e222a', line: '#2c313b', muted: '#98a0ad', c1: '#6f93f5', c4: '#E8578A' },
@@ -72,9 +82,9 @@ const TROCAS: Record<Exclude<Paleta, 'rosa'>, Record<Modo, Troca>> = {
 
 export function coresDe(modo: Modo, paleta: Paleta): Cores {
   const c = { ...BASE[modo] };
-  if (paleta === 'rosa') return c;
+  if (paleta === 'aurora' || !TROCAS[paleta]) return c;
   const t = TROCAS[paleta][modo];
-  if (t.pine) Object.assign(c, { primary: t.pine, ring: t.pine, 'pessoa-1': t.pine });
+  if (t.pine) Object.assign(c, { primary: t.pine, destaque: t.pine, ring: t.pine, 'pessoa-1': t.pine });
   if (t.on) c['primary-foreground'] = t.on;
   if (t.soft) Object.assign(c, { secondary: t.soft, accent: t.soft });
   if (t.softT) Object.assign(c, { 'secondary-foreground': t.softT, 'accent-foreground': t.softT });
@@ -87,16 +97,25 @@ export function coresDe(modo: Modo, paleta: Paleta): Cores {
   return c;
 }
 
-/* tipografia (5 tamanhos do PWA mais título de seção e botão), espaços e raios */
+/* tipografia: Hanken Grotesk (a gratuita mais perto da Tomato Grotesk da Ticto), um arquivo por peso.
+   Os tamanhos são os do PWA mais título de seção, botão e chamada (a frase fina do alto, "Bom dia, Gus."). */
+export const FONTE = {
+  leve: 'HankenGrotesk_300Light',
+  regular: 'HankenGrotesk_400Regular',
+  media: 'HankenGrotesk_500Medium',
+  semi: 'HankenGrotesk_600SemiBold',
+  forte: 'HankenGrotesk_700Bold',
+} as const;
 export const TIPO = {
-  tituloGrande: { fontSize: 34, lineHeight: 41, fontWeight: '700', letterSpacing: -0.85 },
-  titulo: { fontSize: 20, lineHeight: 25, fontWeight: '700', letterSpacing: -0.4 },
-  numero: { fontSize: 28, lineHeight: 34, fontWeight: '700', letterSpacing: -0.5 },
-  corpo: { fontSize: 17, lineHeight: 22, fontWeight: '500', letterSpacing: -0.17 },
-  botao: { fontSize: 16, lineHeight: 20, fontWeight: '600', letterSpacing: -0.16 },
-  detalhe: { fontSize: 15, lineHeight: 20, fontWeight: '400' },
-  rotulo: { fontSize: 13, lineHeight: 18, fontWeight: '600' },
+  tituloGrande: { fontSize: 34, lineHeight: 40, fontFamily: FONTE.semi, letterSpacing: -1 },
+  chamada: { fontSize: 30, lineHeight: 34, fontFamily: FONTE.leve, letterSpacing: -1 },
+  titulo: { fontSize: 20, lineHeight: 25, fontFamily: FONTE.semi, letterSpacing: -0.4 },
+  numero: { fontSize: 28, lineHeight: 34, fontFamily: FONTE.regular, letterSpacing: -0.8 },
+  corpo: { fontSize: 17, lineHeight: 22, fontFamily: FONTE.regular, letterSpacing: -0.1 },
+  botao: { fontSize: 16, lineHeight: 20, fontFamily: FONTE.semi },
+  detalhe: { fontSize: 15, lineHeight: 20, fontFamily: FONTE.regular },
+  rotulo: { fontSize: 13, lineHeight: 18, fontFamily: FONTE.media, letterSpacing: 1 },
 } as const;
 
 export const ESPACO = { 1: 4, 2: 8, 3: 12, 4: 16, 6: 24, toque: 44 } as const;
-export const RAIO = { sm: 8, md: 12, lg: 18, full: 999 } as const;
+export const RAIO = { sm: 9, md: 14, lg: 18, xl: 22, full: 999 } as const;

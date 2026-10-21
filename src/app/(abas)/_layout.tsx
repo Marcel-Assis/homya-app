@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CalendarClock, CircleUser, House, ShoppingCart, Wallet, type LucideIcon } from 'lucide-react-native';
 
 import { useTema } from '@/tema/TemaProvider';
+import { FONTE } from '@/tema/tokens';
 
 const icone = (I: LucideIcon) =>
   function IconeAba({ color }: { color: ColorValue }) {
@@ -18,10 +19,10 @@ export default function Abas() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: cores.primary,
+        tabBarActiveTintColor: cores.destaque,
         tabBarInactiveTintColor: cores['muted-foreground'],
-        tabBarStyle: { backgroundColor: cores.card, borderTopColor: cores.border, height: 58 + insets.bottom, paddingTop: 6 },
-        tabBarLabelStyle: { fontSize: 11, lineHeight: 14, fontWeight: '600' },
+        tabBarStyle: { backgroundColor: cores.background, borderTopColor: cores.border, height: 58 + insets.bottom, paddingTop: 6 },
+        tabBarLabelStyle: { fontSize: 11, lineHeight: 14, fontFamily: FONTE.media },
       }}>
       <Tabs.Screen name="index" options={{ title: 'Agora', tabBarIcon: icone(CalendarClock) }} />
       <Tabs.Screen name="eu" options={{ title: 'Eu', tabBarIcon: icone(CircleUser) }} />

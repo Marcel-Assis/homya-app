@@ -8,3 +8,4 @@ export * from './Janela';
 export * from './Aviso';
 export * from './Vazio';
 export * from './Tela';
+export * from './Brilho';

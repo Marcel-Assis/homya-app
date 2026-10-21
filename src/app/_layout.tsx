@@ -5,6 +5,14 @@ import { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
+import {
+  useFonts,
+  HankenGrotesk_300Light,
+  HankenGrotesk_400Regular,
+  HankenGrotesk_500Medium,
+  HankenGrotesk_600SemiBold,
+  HankenGrotesk_700Bold,
+} from '@expo-google-fonts/hanken-grotesk';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AvisoProvider } from '@/components/ui';
@@ -16,10 +24,13 @@ SplashScreen.preventAutoHideAsync();
 function Portao() {
   const { carregando, sessao, casa } = useSessao();
   const { modo, cores } = useTema();
+  /* a fonte da marca vem junto com o app (sem internet também); se falhar, segue com a do sistema */
+  const [fontes, erroFontes] = useFonts({ HankenGrotesk_300Light, HankenGrotesk_400Regular, HankenGrotesk_500Medium, HankenGrotesk_600SemiBold, HankenGrotesk_700Bold });
+  const pronto = !carregando && (fontes || !!erroFontes);
   useEffect(() => {
-    if (!carregando) SplashScreen.hideAsync();
-  }, [carregando]);
-  if (carregando) return null;
+    if (pronto) SplashScreen.hideAsync();
+  }, [pronto]);
+  if (!pronto) return null;
   return (
     <>
       <StatusBar style={modo === 'escuro' ? 'light' : 'dark'} />

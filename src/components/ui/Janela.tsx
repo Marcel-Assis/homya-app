@@ -27,7 +27,7 @@ export function Janela({ aberta, titulo, aoFechar, aoVoltar, aoSalvar, children 
           <View className="w-24 items-start">
             {aoVoltar ? (
               <Pressable accessibilityRole="button" accessibilityLabel="Voltar" onPress={aoVoltar} className="min-h-toque min-w-toque items-center justify-center">
-                <Icone icone={ChevronLeft} cor="primary" tamanho={26} />
+                <Icone icone={ChevronLeft} cor="destaque" tamanho={26} />
               </Pressable>
             ) : null}
           </View>
@@ -43,7 +43,7 @@ export function Janela({ aberta, titulo, aoFechar, aoVoltar, aoSalvar, children 
               </Pressable>
             ) : (
               <Pressable accessibilityRole="button" accessibilityLabel="Fechar" onPress={aoFechar} className="min-h-toque min-w-toque items-center justify-center">
-                <Icone icone={X} cor="primary" tamanho={24} />
+                <Icone icone={X} cor="destaque" tamanho={24} />
               </Pressable>
             )}
           </View>

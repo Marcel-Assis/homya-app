@@ -1,20 +1,21 @@
-/* Texto nos 7 estilos do design system. Cor só por token; estado (feito, atenção, atrasado) só com palavra. */
+/* Texto nos 8 estilos do design system, em Hanken Grotesk (o peso vem da família: font-leve…font-forte). Cor só por token; estado (feito, atenção, atrasado) só com palavra. */
 import { Text, type TextProps } from 'react-native';
 import { cn } from '@/lib/cn';
 
 const ESTILO = {
-  tituloGrande: 'text-titulo-grande font-bold tracking-tight',
-  titulo: 'text-titulo font-bold tracking-tight',
-  numero: 'text-numero font-bold tracking-tight',
-  corpo: 'text-corpo font-medium',
-  botao: 'text-botao font-semibold',
-  detalhe: 'text-detalhe',
-  rotulo: 'text-rotulo font-semibold uppercase tracking-wide',
+  tituloGrande: 'text-titulo-grande font-semi tracking-tighter',
+  chamada: 'text-chamada font-leve tracking-tighter',
+  titulo: 'text-titulo font-semi tracking-tight',
+  numero: 'text-numero font-regular tracking-tight',
+  corpo: 'text-corpo font-regular',
+  botao: 'text-botao font-semi',
+  detalhe: 'text-detalhe font-regular',
+  rotulo: 'text-rotulo font-media uppercase tracking-widest',
 } as const;
 const TOM = {
   normal: 'text-foreground',
   suave: 'text-muted-foreground',
-  destaque: 'text-primary',
+  destaque: 'text-destaque',
   feito: 'text-success',
   atencao: 'text-warning',
   atrasado: 'text-destructive',

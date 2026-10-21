@@ -19,9 +19,18 @@ module.exports = {
       corpo: ['17px', '22px'],
       titulo: ['20px', '25px'],
       numero: ['28px', '34px'],
-      'titulo-grande': ['34px', '41px'],
+      chamada: ['30px', '34px'],
+      'titulo-grande': ['34px', '40px'],
     },
-    borderRadius: { none: '0', sm: '8px', md: '12px', lg: '18px', full: '999px' },
+    /* Hanken Grotesk, um arquivo por peso (no Android o peso não troca o arquivo sozinho): use font-leve…font-forte, nunca font-bold */
+    fontFamily: {
+      leve: ['HankenGrotesk_300Light'],
+      regular: ['HankenGrotesk_400Regular'],
+      media: ['HankenGrotesk_500Medium'],
+      semi: ['HankenGrotesk_600SemiBold'],
+      forte: ['HankenGrotesk_700Bold'],
+    },
+    borderRadius: { none: '0', sm: '9px', md: '14px', lg: '18px', xl: '22px', full: '999px' },
     extend: {
       minHeight: { toque: '44px' },
       minWidth: { toque: '44px' },

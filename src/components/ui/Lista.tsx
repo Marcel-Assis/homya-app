@@ -1,5 +1,5 @@
 /* Lista agrupada, como nos Ajustes do iPhone: rótulo em maiúsculas acima, o grupo, uma nota pequena embaixo.
-   Linha que abre algo tem ›; o valor escolhido fica em cinza à direita. Ícone em tom sobre tom (fundo secondary). */
+   Caixa preta (ou branca) com borda fina e cantos de 18 px, como na Ticto. Linha que abre algo tem ›; o valor escolhido fica em cinza à direita. Ícone em tom sobre tom (fundo secondary). */
 import { Children, Fragment, type ReactNode } from 'react';
 import { Pressable, Switch, View } from 'react-native';
 import { ChevronRight, type LucideIcon } from 'lucide-react-native';
@@ -18,7 +18,7 @@ export function Grupo({ rotulo, nota, children, className }: { rotulo?: string; 
           {rotulo}
         </Texto>
       ) : null}
-      <View className="overflow-hidden rounded-lg bg-card">
+      <View className="overflow-hidden rounded-lg border border-border bg-card">
         {filhos.map((f, i) => (
           <Fragment key={i}>
             {i > 0 ? <View className="ml-14 h-px bg-border" /> : null}
@@ -38,7 +38,7 @@ export function Grupo({ rotulo, nota, children, className }: { rotulo?: string; 
 export function IconeTile({ icone }: { icone: LucideIcon }) {
   return (
     <View className="h-8 w-8 items-center justify-center rounded-sm bg-secondary">
-      <Icone icone={icone} cor="primary" tamanho={18} />
+      <Icone icone={icone} cor="destaque" tamanho={18} />
     </View>
   );
 }

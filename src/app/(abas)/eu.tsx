@@ -90,7 +90,7 @@ export default function Eu() {
               icone={House}
               titulo={c.name}
               detalhe={`você é ${c.display_name}`}
-              direita={c.id === casa.id ? <Icone icone={Check} cor="primary" /> : null}
+              direita={c.id === casa.id ? <Icone icone={Check} cor="destaque" /> : null}
               aoTocar={() => {
                 escolherCasa(c.id);
                 setJanela('');
