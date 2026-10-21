@@ -1,4 +1,5 @@
-/* As janelas de Dinheiro: a conta (nova ou aberta para mudar), pagar o mês, os gastos do dia a dia e a renda.
+/* As janelas de Dinheiro: a conta (nova ou aberta para mudar), pagar o mês (ou a sua parte da dividida), os gastos do dia a dia,
+   a renda, a chave Pix e o gasto do carro feito.
    Campos na ordem o quê → quando → quem → como; o botão principal no fim dos campos; Excluir embaixo, com Desfazer.
    A conta e o gasto abertos para mudar salvam ao fechar ("Salvar" no lugar do X); com erro, a janela fica aberta. */
 import { useMemo, useState } from 'react';
@@ -6,10 +7,11 @@ import { Pressable, View } from 'react-native';
 import { Receipt } from 'lucide-react-native';
 
 import { Botao, Campo, Grupo, Janela, LinhaChave, LinhaItem, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
-import { CONTA_MAX, GASTO_MAX, repeteDe, useDinheiro, type FormConta, type Repete } from '@/dados/dinheiro';
+import { CONTA_MAX, GASTO_MAX, repeteDe, useDadosDinheiro, useDinheiro, type FormConta, type Repete } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { lerValor } from '@/dados/regras/compras';
-import { ehDividida, fixoEm, gastoNoCartao, mesAntes, pagamentoDe, paga, tipoDoGasto, type Gasto } from '@/dados/regras/dinheiro';
+import { kmAgora, carroDe, valorDoItem, type ItemCarro } from '@/dados/regras/carro';
+import { ehDividida, gastoNoCartao, MOEDAS, mesAntes, pagamentoDe, paga, partesDaConta, tipoDoGasto, valorDoMes, type Gasto } from '@/dados/regras/dinheiro';
 import type { Conta } from '@/dados/regras/hoje';
 import { brl, curto, deYmd, diasNoMes, hojeStr, mesChave, nomeMes, somarDias, somarMeses } from '@/lib/datas';
 
@@ -190,24 +192,18 @@ export function JanelaPagar({ alvo, aoFechar, aoAbrirConta }: { alvo: { c: Conta
 }
 
 function Pagar({ c, k, aoFechar, aoAbrirConta }: { c: Conta; k: string; aoFechar: () => void; aoAbrirConta: (c: Conta) => void }) {
-  const { dados } = useDados();
+  const d = useDadosDinheiro();
   const { pagarMes, despagar } = useDinheiro();
   const aviso = useAviso();
-  const p = pagamentoDe(c, k, dados.pagamentos), ant = pagamentoDe(c, mesAntes(c, k), dados.pagamentos);
-  const inicial = p ? Number(p.amount) : c.amount != null && !c.variable && !c.currency ? fixoEm(c, k) : ant ? Number(ant.amount) : null;
+  const p = pagamentoDe(c, k, d.pagamentos), ant = pagamentoDe(c, mesAntes(c, k), d.pagamentos);
+  const a = valorDoMes(c, k, d.pagamentos, d.gastos, hojeStr(), d.cotacao);
+  // o pago; o fixo (em dólar ou euro, já em reais pela cotação do dia); na que varia, nada (o do mês anterior fica embaixo, com "Usar")
+  const inicial = p ? Number(p.amount) : !a.nada && !c.variable && c.amount != null ? a.v : null;
   const [valor, setValor] = useState(escrito(inicial));
   const [erro, setErro] = useState<string | null>(null);
   const nomeAnt = `${nomeMes(mesAntes(c, k))}${c.yearly ? ` de ${mesAntes(c, k).slice(0, 4)}` : ''}`;
 
-  if (ehDividida(c) || c.currency)
-    return (
-      <>
-        <Texto className="mb-6 px-2">
-          {ehDividida(c) ? 'Esta conta é dividida entre moradores: cada um paga a sua parte no homya.app, por enquanto.' : 'Conta em dólar ou euro: pague no homya.app, por enquanto.'}
-        </Texto>
-        <Botao titulo="Ver a conta" tipo="contorno" onPress={() => (aoFechar(), aoAbrirConta(c))} />
-      </>
-    );
+  if (ehDividida(c)) return <PagarParte c={c} k={k} total={a.v} aoFechar={aoFechar} aoAbrirConta={aoAbrirConta} />;
 
   const gravar = (pago: boolean) => {
     const v = lerValor(valor);
@@ -231,6 +227,9 @@ function Pagar({ c, k, aoFechar, aoAbrirConta }: { c: Conta; k: string; aoFechar
         selectTextOnFocus
         erro={erro}
       />
+      {c.currency && !p ? (
+        <Nota>{a.nada ? `Conta em ${MOEDAS[c.currency] ?? c.currency}: sem a cotação de hoje (sem internet). Escreva quanto saiu em reais.` : `${MOEDAS[c.currency] ?? c.currency} ${escrito(Number(c.amount))} pela cotação de hoje. Escreva quanto saiu em reais, se foi outro valor.`}</Nota>
+      ) : null}
       {ant ? (
         <Pressable accessibilityRole="button" accessibilityLabel={`Usar o valor de ${nomeAnt}: ${brl(Number(ant.amount))}`} onPress={() => setValor(escrito(Number(ant.amount)))} className="-mt-2 mb-4 min-h-toque justify-center px-2">
           <Texto estilo="detalhe" tom="suave">
@@ -255,6 +254,46 @@ function Pagar({ c, k, aoFechar, aoAbrirConta }: { c: Conta; k: string; aoFechar
           }}
         />
       ) : null}
+      <Botao titulo="Mudar a conta" tipo="texto" className="mt-2" onPress={() => (aoFechar(), aoAbrirConta(c))} />
+    </View>
+  );
+}
+
+/* a conta dividida: a parte de cada um no mês e o campo da sua parte (payShare) */
+function PagarParte({ c, k, total, aoFechar, aoAbrirConta }: { c: Conta; k: string; total: number; aoFechar: () => void; aoAbrirConta: (c: Conta) => void }) {
+  const d = useDadosDinheiro();
+  const { eu } = useDados();
+  const { pagarParte } = useDinheiro();
+  const aviso = useAviso();
+  const sr = partesDaConta(c, k, total, d);
+  const minha = sr?.linhas.find(r => r.u === eu);
+  const [valor, setValor] = useState(escrito(minha?.falta != null && minha.falta > 0 ? minha.falta : null));
+  const [erro, setErro] = useState<string | null>(null);
+  const nome = (u: string) => (u === eu ? 'Você' : (d.membros.find(m => m.user_id === u)?.display_name ?? 'Alguém'));
+  const pagar = () => {
+    const v = lerValor(valor);
+    if (v == null || Number.isNaN(v) || v <= 0) return setErro('Escreva quanto você pagou, como 150,00.');
+    if (v >= CONTA_MAX) return setErro('O valor passa do limite. Confira os centavos.');
+    const r = pagarParte(c, k, eu ?? '', v);
+    aoFechar();
+    aviso(r.frase, { desfazer: r.desfazer });
+  };
+  return (
+    <View>
+      <Grupo rotulo={`Dividida · ${brl(total)}`} nota={sr && sr.falta > 0.004 ? `Falta ${brl(sr.falta)} para cobrir a conta.` : 'A conta está coberta.'}>
+        {(sr?.linhas ?? []).map(r => (
+          <LinhaItem
+            key={r.u}
+            titulo={nome(r.u)}
+            detalhe={[r.deve == null ? 'ainda não disse a parte' : r.falta != null && r.falta > 0.004 ? `falta ${brl(r.falta)}` : r.falta != null && r.falta < -0.004 ? `pagou ${brl(-r.falta)} a mais` : 'pagou']}
+            estado="normal"
+            feito={r.deve != null && r.falta != null && r.falta <= 0.004}
+            direita={r.deve == null ? '—' : brl(r.deve)}
+          />
+        ))}
+      </Grupo>
+      <Campo rotulo="Quanto você pagou (R$)" value={valor} onChangeText={v => (setValor(v), setErro(null))} keyboardType="decimal-pad" placeholder="0,00" selectTextOnFocus erro={erro} />
+      <Botao titulo="Pagar a sua parte" onPress={pagar} />
       <Botao titulo="Mudar a conta" tipo="texto" className="mt-2" onPress={() => (aoFechar(), aoAbrirConta(c))} />
     </View>
   );
@@ -457,6 +496,121 @@ function Renda({ aoFechar }: { aoFechar: () => void }) {
           }}
         />
       ) : null}
+    </View>
+  );
+}
+
+/* ---------- a chave Pix ---------- */
+export function JanelaPix({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
+  return (
+    <Janela aberta={aberta} titulo="Sua chave Pix" aoFechar={aoFechar}>
+      {aberta ? <Pix aoFechar={aoFechar} /> : null}
+    </Janela>
+  );
+}
+function Pix({ aoFechar }: { aoFechar: () => void }) {
+  const { dados, eu } = useDados();
+  const { salvarPix } = useDinheiro();
+  const aviso = useAviso();
+  const atual = dados.membros.find(m => m.user_id === eu)?.pix ?? '';
+  const [pix, setPix] = useState(atual);
+  const [erro, setErro] = useState<string | null>(null);
+  const salvar = () => {
+    const v = pix.trim().slice(0, 140);
+    if (!v) return setErro('Escreva a chave: CPF, celular, e-mail ou a chave aleatória.');
+    const desfazer = salvarPix(v);
+    aoFechar();
+    aviso('Chave Pix salva', { desfazer });
+  };
+  return (
+    <View>
+      <Campo rotulo="Chave Pix" value={pix} onChangeText={v => (setPix(v), setErro(null))} placeholder="CPF, celular, e-mail ou chave aleatória" autoCapitalize="none" autoCorrect={false} autoFocus erro={erro} />
+      <Nota>A casa vê a sua chave: quem te deve toca em “Acertar”, a chave é copiada e é só colar no app do banco.</Nota>
+      <Botao titulo="Salvar" onPress={salvar} />
+      {atual ? (
+        <Botao
+          titulo="Tirar a chave"
+          tipo="perigo"
+          className="mt-2"
+          onPress={() => {
+            const desfazer = salvarPix(null);
+            aoFechar();
+            aviso('Chave Pix tirada', { desfazer });
+          }}
+        />
+      ) : null}
+    </View>
+  );
+}
+
+/* ---------- o gasto do carro feito (troca de óleo, revisão) ---------- */
+export function JanelaCarroFeito({ item, aoFechar }: { item: ItemCarro | null; aoFechar: () => void }) {
+  return (
+    <Janela aberta={!!item} titulo={item?.title ?? ''} aoFechar={aoFechar}>
+      {item ? <CarroFeito key={item.id} it={item} aoFechar={aoFechar} /> : null}
+    </Janela>
+  );
+}
+function CarroFeito({ it, aoFechar }: { it: ItemCarro; aoFechar: () => void }) {
+  const { dados } = useDados();
+  const { carroFeito } = useDinheiro();
+  const aviso = useAviso();
+  const hoje = hojeStr(), ult = valorDoItem(it), c = carroDe(dados.carros), K = c ? kmAgora(c, dados.abastecimentos, dados.itensCarro, hoje) : null;
+  const [valor, setValor] = useState('');
+  const [dia, setDia] = useState(hoje);
+  const [km, setKm] = useState('');
+  const [erro, setErro] = useState<{ campo: 'valor' | 'km'; frase: string } | null>(null);
+  const salvar = () => {
+    const v = valor.trim() ? lerValor(valor) : 0, k = km.trim() ? Number(km.replace(/\D/g, '')) : null;
+    if (v == null || Number.isNaN(v) || v >= CONTA_MAX) return setErro({ campo: 'valor', frase: 'Escreva o valor, como 280,00.' });
+    if (k != null && (!Number.isFinite(k) || k >= 10000000)) return setErro({ campo: 'km', frase: 'Escreva o km do painel, como 52340.' });
+    const desfazer = carroFeito(it, v, dia, k);
+    aoFechar();
+    aviso(`${it.title} feita`, { desfazer });
+  };
+  return (
+    <View>
+      <Campo
+        rotulo="Quanto custou (R$)"
+        value={valor}
+        onChangeText={v => (setValor(v), setErro(null))}
+        keyboardType="decimal-pad"
+        placeholder={ult ? escrito(ult) : '0,00'}
+        autoFocus
+        erro={erro?.campo === 'valor' ? erro.frase : null}
+      />
+      {ult ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={`Usar o valor da última vez: ${brl(ult)}`} onPress={() => setValor(escrito(ult))} className="-mt-2 mb-4 min-h-toque justify-center px-2">
+          <Texto estilo="detalhe" tom="suave">
+            {`Da última vez: ${brl(ult)}. `}
+            <Texto estilo="detalhe" className="font-semi">
+              Usar
+            </Texto>
+          </Texto>
+        </Pressable>
+      ) : null}
+      <Rotulo>Quando foi feita</Rotulo>
+      <View className="mb-5">
+        <Segmentado
+          rotulo="Quando foi feita"
+          opcoes={[
+            [hoje, 'Hoje'],
+            [somarDias(hoje, -1), 'Ontem'],
+            [somarDias(hoje, -2), 'Anteontem'],
+          ]}
+          valor={dia}
+          aoMudar={setDia}
+        />
+      </View>
+      <Campo
+        rotulo="Km do painel (opcional)"
+        value={km}
+        onChangeText={v => (setKm(v), setErro(null))}
+        keyboardType="number-pad"
+        placeholder={K ? `cerca de ${K.km}` : '52340'}
+        erro={erro?.campo === 'km' ? erro.frase : null}
+      />
+      <Botao titulo="Marcar como feita" onPress={salvar} />
     </View>
   );
 }

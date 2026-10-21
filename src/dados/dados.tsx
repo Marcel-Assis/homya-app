@@ -8,10 +8,12 @@ import { AppState } from 'react-native';
 import { ler, gravar } from '@/lib/guardado';
 import { diaLocal, hojeStr, mesChave, somarDias, somarMeses } from '@/lib/datas';
 import { chamarFuncao, gravarLinha, novoId, ouvirFila, tirarDaFila } from './fila';
+import { useCotacao } from './cotacao';
 import { ehRpc } from './fila-regras';
 import type { Parte } from './regras/anotar';
 import type { Compra, Frequente, ItemCompra, ItemLista, OutroItem, Verba } from './regras/compras';
-import type { Aporte, Extra, Gasto, Renda } from './regras/dinheiro';
+import type { Abastecimento, Carro, ItemCarro } from './regras/carro';
+import type { Acerto, Aporte, Cotacao, Extra, Gasto, ParteConta, Renda } from './regras/dinheiro';
 import type { Conclusao, Conta, Dados, ItemHoje, Pagamento, Tarefa } from './regras/hoje';
 import { useSessao } from './sessao';
 import { supabase } from './supabase';
@@ -33,10 +35,20 @@ export type TudoDaCasa = Dados & {
   rendas: Renda[];
   extras: Extra[];
   aportes: Aporte[];
+  /* as partes pagas das contas divididas, os acertos entre moradores, o carro (abastecimentos e gastos que se repetem) */
+  partes: ParteConta[];
+  acertos: Acerto[];
+  carros: Carro[];
+  abastecimentos: Abastecimento[];
+  itensCarro: ItemCarro[];
+  /* a cotação que a casa guardou (households.fx) e o plano do dinheiro (money_plan; mk: o mercado entra no acerto) */
+  cotacaoCasa: { USD?: number; EUR?: number; at?: string } | null;
+  planoDinheiro: { mk?: boolean } | null;
 };
 const VAZIO: TudoDaCasa = {
   tarefas: [], conclusoes: [], contas: [], pagamentos: [], compromissos: [], membros: [], compras: [], frequentes: [], idas: [], itensIdas: [],
   mercado: { valor: null, periodo: null, loja: null }, secoes: {}, outros: [], eans: {}, gastos: [], rendas: [], extras: [], aportes: [],
+  partes: [], acertos: [], carros: [], abastecimentos: [], itensCarro: [], cotacaoCasa: null, planoDinheiro: null,
 };
 
 type Ctx = {
@@ -51,6 +63,8 @@ type Ctx = {
   /* para as gravações das áreas (src/dados/compras.ts): muda a cópia na hora e guarda no aparelho */
   mudar: (f: (d: TudoDaCasa) => TudoDaCasa) => void;
   casaId: string | null;
+  /* dólar e euro em real (src/dados/cotacao.ts) */
+  cotacao: Cotacao | null;
 };
 const C = createContext<Ctx | null>(null);
 const chave = (casa: string) => `homya-dados-${casa}`;
@@ -63,22 +77,28 @@ async function lerDoBanco(casaId: string): Promise<TudoDaCasa | null> {
     supabase.from('bills').select('*').order('due_day'),
     supabase.from('bill_payments').select('id,bill_id,month,amount,paid,paid_by,paid_on').gte('month', mes0).limit(3000),
     supabase.from('events').select('id,title,on_day,at_time,end_day,private,created_by,yearly').order('on_day').limit(1000),
-    supabase.from('members').select('user_id,display_name,avatar').order('created_at'),
+    supabase.from('members').select('user_id,display_name,avatar,role,pix').order('created_at'),
     supabase.from('shopping_items').select('id,title,quantity,checked,checked_at,price,brand,added_by,created_at').order('created_at').limit(800),
     supabase.from('shopping_templates').select('id,title,quantity,uses').order('uses', { ascending: false }).limit(300),
     supabase.from('purchases').select('id,purchased_on,store,total,item_count,priced_count,created_by,created_at,purchase_items(id,purchase_id,title,quantity,price,brand,ean)').order('purchased_on', { ascending: false }).limit(80),
     supabase.from('shop_others').select('id,list,title,price,link,done,done_at,created_by,created_at,repeat_days,repeat_until,private,room').order('created_at').limit(1000),
-    supabase.from('households').select('market_budget,market_budget_period,market_budget_extra,market_budget_extra_from,market_store').eq('id', casaId).maybeSingle(),
+    supabase.from('households').select('market_budget,market_budget_period,market_budget_extra,market_budget_extra_from,market_store,fx,money_plan').eq('id', casaId).maybeSingle(),
     supabase.from('shop_aisles').select('key,aisle'),
     supabase.from('shop_eans').select('ean,title').limit(2000),
-    supabase.from('expenses').select('id,user_id,title,amount,category,day,private,bill_id,created_at').gte('day', mes0).order('day', { ascending: false }).limit(3000),
+    supabase.from('expenses').select('id,user_id,title,amount,category,day,private,bill_id,created_at,split,split_parts').gte('day', mes0).order('day', { ascending: false }).limit(3000),
     supabase.from('incomes').select('user_id,amount,shared,currency,months'),
     supabase.from('income_extras').select('id,user_id,title,amount,currency,month,recurring,private').order('created_at', { ascending: false }).limit(2000),
     supabase.from('house_contribs').select('user_id,amount'),
+    supabase.from('bill_shares').select('id,bill_id,month,user_id,amount,paid_on').gte('month', somarMeses(mesChave(), -12)).limit(5000),
+    supabase.from('settlements').select('id,user_id,other_id,inbound,amount,day').gte('day', somarMeses(mesChave(), -13)).limit(5000),
+    supabase.from('cars').select('id,name,active,private,kind').order('created_at'),
+    supabase.from('fuel_logs').select('id,car_id,on_day,amount,km,paid_by,created_by,created_at').gte('on_day', somarMeses(mesChave(), -13)).order('on_day').limit(3000),
+    supabase.from('car_items').select('id,car_id,title,active,every_months,every_km,warn_days,hist').order('created_at'),
   ]);
   if (r.some(x => x.error)) return null; // sem internet (ou o banco recusou): fica com a cópia
   const [t, c, b, p, e, m, s, f, pu, ou] = r.map(x => (x.data ?? []) as unknown[]);
   const casa = (r[10].data ?? {}) as Record<string, unknown>;
+  const fx = casa.fx as { USD?: number; EUR?: number; at?: string } | null;
   const brutas = pu as (Compra & { purchase_items?: ItemCompra[] })[];
   const idas = brutas.map(({ purchase_items: _, ...x }) => ({ ...x, purchased_on: String(x.purchased_on).slice(0, 10), total: Number(x.total) }));
   return {
@@ -106,6 +126,13 @@ async function lerDoBanco(casaId: string): Promise<TudoDaCasa | null> {
     rendas: ((r[14].data ?? []) as Renda[]).map(x => ({ ...x, amount: Number(x.amount) })),
     extras: ((r[15].data ?? []) as Extra[]).map(x => ({ ...x, amount: Number(x.amount), month: String(x.month).slice(0, 10) })),
     aportes: ((r[16].data ?? []) as Aporte[]).map(x => ({ ...x, amount: Number(x.amount) })),
+    partes: ((r[17].data ?? []) as ParteConta[]).map(x => ({ ...x, amount: Number(x.amount), month: String(x.month).slice(0, 10) })),
+    acertos: ((r[18].data ?? []) as Acerto[]).map(x => ({ ...x, amount: Number(x.amount), day: String(x.day).slice(0, 10) })),
+    carros: (r[19].data ?? []) as Carro[],
+    abastecimentos: ((r[20].data ?? []) as Abastecimento[]).map(x => ({ ...x, amount: Number(x.amount), km: x.km == null ? null : Number(x.km), on_day: String(x.on_day).slice(0, 10) })),
+    itensCarro: (r[21].data ?? []) as ItemCarro[],
+    cotacaoCasa: fx && (fx.USD || fx.EUR) ? { USD: fx.USD ? Number(fx.USD) : undefined, EUR: fx.EUR ? Number(fx.EUR) : undefined, at: fx.at } : null,
+    planoDinheiro: (casa.money_plan as { mk?: boolean } | null) ?? null,
   };
 }
 
@@ -174,7 +201,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
       espera = setTimeout(recarregar, 800);
     };
     const canal = supabase.channel(`casa-${casaId}`);
-    for (const t of ['tasks', 'completions', 'bills', 'bill_payments', 'events', 'shopping_items', 'shopping_templates', 'purchases', 'shop_others', 'expenses', 'incomes', 'income_extras', 'house_contribs'])
+    for (const t of ['tasks', 'completions', 'bills', 'bill_payments', 'events', 'shopping_items', 'shopping_templates', 'purchases', 'shop_others', 'expenses', 'incomes', 'income_extras', 'house_contribs', 'bill_shares', 'settlements', 'cars', 'fuel_logs', 'car_items', 'members'])
       canal.on('postgres_changes', { event: '*', schema: 'public', table: t, filter: `household_id=eq.${casaId}` }, logo);
     canal.subscribe();
     return () => {
@@ -272,9 +299,12 @@ export function DadosProvider({ children }: { children: ReactNode }) {
     [eu, casaId, mudar],
   );
 
+  const outraMoeda = dados.contas.some(c => c.currency) || dados.rendas.some(r => r.currency) || dados.extras.some(x => x.currency);
+  const cotacao = useCotacao(dados.cotacaoCasa, outraMoeda);
+
   const valor = useMemo(
-    () => ({ dados, carregando, eu, concluir, pagar, anotar, recarregar, mudar, casaId }),
-    [dados, carregando, eu, concluir, pagar, anotar, recarregar, mudar, casaId],
+    () => ({ dados, carregando, eu, concluir, pagar, anotar, recarregar, mudar, casaId, cotacao }),
+    [dados, carregando, eu, concluir, pagar, anotar, recarregar, mudar, casaId, cotacao],
   );
   return <C.Provider value={valor}>{children}</C.Provider>;
 }
