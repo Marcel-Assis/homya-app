@@ -1,5 +1,6 @@
 /* Botão em pílula, como na Ticto: principal (a ação da tela: preto no claro, branco no escuro), contorno (a segunda
    opção, só a borda), texto e perigo (excluir). Verbo no começo ("Salvar"). Altura de 50 px (o pequeno, 44); enquanto envia, mostra o carregando e não aceita outro toque. */
+import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, View, type PressableProps } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
 
@@ -21,12 +22,13 @@ type Props = Omit<PressableProps, 'children'> & {
   titulo: string;
   tipo?: keyof typeof FUNDO;
   icone?: LucideIcon;
+  marca?: ReactNode; // desenho pronto no lugar do ícone (a maçã da Apple, o G do Google)
   enviando?: boolean;
   pequeno?: boolean;
   className?: string;
 };
 
-export function Botao({ titulo, tipo = 'principal', icone, enviando, pequeno, disabled, className, ...p }: Props) {
+export function Botao({ titulo, tipo = 'principal', icone, marca, enviando, pequeno, disabled, className, ...p }: Props) {
   const { cores } = useTema();
   const tinta = TINTA[tipo];
   return (
@@ -42,7 +44,7 @@ export function Botao({ titulo, tipo = 'principal', icone, enviando, pequeno, di
         (disabled || enviando) && 'opacity-50',
         className,
       )}>
-      {enviando ? <ActivityIndicator color={cores[tinta]} /> : icone ? <Icone icone={icone} cor={tinta} tamanho={20} /> : null}
+      {enviando ? <ActivityIndicator color={cores[tinta]} /> : marca ? marca : icone ? <Icone icone={icone} cor={tinta} tamanho={20} /> : null}
       <View>
         <Texto estilo="botao" style={{ color: cores[tinta] }}>
           {titulo}

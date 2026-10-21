@@ -21,7 +21,7 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
 
 ## O que já tem (fase 0)
 
-- Entrar com o cadastro de hoje (e-mail e senha, ou Google), criar cadastro e esqueci a senha.
+- Entrar com o cadastro de hoje: Apple e Google num toque, no alto (a sessão fica salva no aparelho), ou e-mail e senha; criar cadastro e esqueci a senha.
 - Escolher a casa quando a pessoa tem mais de uma (a escolha vale só neste aparelho, como no PWA).
 - As cinco abas do conceito novo: Agora, Eu, Compras, Dinheiro e Casa (as telas chegam nas próximas fases).
 - Eu: apelido, tema (Automático, Claro, Escuro) e as 6 cores, casa aberta e Sair.
@@ -161,10 +161,24 @@ Para ligar, nesta ordem:
    uma conta Sandbox.
 5. **Ligar os planos** no admin (`flags.planos`).
 
-## Para o Google entrar no celular
+## Para entrar com a Apple e o Google
 
-No Supabase, em Authentication › URL Configuration › Redirect URLs, adicione `homya://**`. Sem isso, o Google
-volta para o homya.app em vez do app. (É uma mudança no projeto de produção: só com o ok do Marcel ou do Gus.)
+O código já está pronto (`src/dados/entrar.ts`): no iPhone, a folha da Apple (`expo-apple-authentication`) e a janela do Google
+(`@react-native-google-signin/google-signin`) mandam o token ao Supabase (`signInWithIdToken`); no Android e na web, a Apple
+entra pelo navegador. Sem os IDs do Google no `.env`, o Google também entra pelo navegador, como antes. Falta ligar (mudanças no
+projeto de produção do Supabase: só com o ok do Marcel ou do Gus):
+
+1. **Supabase › Authentication › URL Configuration › Redirect URLs**: adicione `homya://**`. Sem isso, o navegador volta para o
+   homya.app em vez do app.
+2. **Apple** (precisa da conta de desenvolvedor aprovada): em Certificates, Identifiers & Profiles, ligar "Sign in with Apple" no
+   App ID `app.homya`; criar um Services ID (ex.: `app.homya.entrar`) com o domínio do Supabase e a volta
+   `https://<projeto>.supabase.co/auth/v1/callback`; criar uma chave (Keys) com Sign in with Apple e baixar o `.p8`. No Supabase ›
+   Providers › Apple: ligar, Client IDs `app.homya,app.homya.entrar` e o segredo gerado com a chave (vale 6 meses: renovar).
+3. **Google** (Google Cloud › Credenciais, com a tela de consentimento publicada): o cliente "Web" (já é o do Supabase), um "iOS"
+   (`app.homya`) e um "Android" (`app.homya` com o SHA-1 da assinatura da Play e o do EAS). No Supabase › Providers › Google, os
+   três IDs em Client IDs (o Web primeiro) e "Skip nonce check" ligado (o iPhone precisa). No `.env` e no ambiente do EAS:
+   `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` e `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` (o `app.config.ts` só liga o plugin do Google com ele).
+4. Novo build (`eas build`): a Apple e o Google nativos não funcionam no Expo Go.
 
 ## Pastas
 

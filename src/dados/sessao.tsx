@@ -7,6 +7,7 @@ import { ler, gravar } from '@/lib/guardado';
 import { supabase, configurado, definirCasaDoAparelho } from './supabase';
 import { carregarFila, gravarLinha, liberarFila } from './fila';
 import { esquecerAparelho } from './avisos';
+import { sairDoGoogle } from './entrar';
 import { lojaEntrar } from './loja';
 
 /* uma linha de my_households() no banco (migração v99) */
@@ -133,6 +134,7 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
 
   const sair = useCallback(async () => {
     await esquecerAparelho();
+    sairDoGoogle();
     await supabase.auth.signOut();
   }, []);
 
