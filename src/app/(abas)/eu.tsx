@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { Check, House, LogOut, Moon, User } from 'lucide-react-native';
 
+import { Avatar } from '@/components/Avatar';
 import { EscolherPaleta } from '@/components/EscolherPaleta';
 import { Botao, Campo, Grupo, Icone, Janela, Linha, Segmentado, Tela, Texto, useAviso } from '@/components/ui';
 import { useSessao } from '@/dados/sessao';
@@ -43,6 +44,12 @@ export default function Eu() {
   return (
     <Tela titulo="Eu">
       <Grupo rotulo="Você">
+        <View className="flex-row items-center gap-3 px-4 py-3">
+          <Avatar nome={casa.display_name} tamanho={48} />
+          <Texto estilo="titulo" numberOfLines={1} className="flex-1">
+            {casa.display_name}
+          </Texto>
+        </View>
         <Linha icone={User} titulo="Apelido" valor={casa.display_name} aoTocar={abrirApelido} />
       </Grupo>
 

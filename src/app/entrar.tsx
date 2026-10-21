@@ -1,12 +1,13 @@
-/* Entrar com o cadastro de hoje (o mesmo do homya.app): e-mail e senha, ou Google. Os círculos da marca no alto,
-   a marca e a chamada fina por cima, e o formulário numa caixa de borda fina, como na Ticto. */
+/* Entrar com o cadastro de hoje (o mesmo do homya.app): e-mail e senha, ou Google. O sol da marca ao fundo,
+   a marca e o título fino, o formulário numa caixa de vidro (rótulos sempre à vista, erro embaixo do campo)
+   e, no fim, o link para criar o cadastro, como no design aprovado pelo Gus em 21/10. */
 import { useCallback, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Captcha, chaveCaptcha } from '@/components/Captcha';
 import { Logo } from '@/components/Logo';
-import { Botao, Brilho, Campo, Segmentado, Texto, type CampoRef } from '@/components/ui';
+import { Botao, Campo, Sol, Texto, type CampoRef } from '@/components/ui';
 import { entrarComGoogle, entrarComSenha, esqueciSenha } from '@/dados/entrar';
 import { configurado } from '@/dados/supabase';
 
@@ -64,15 +65,18 @@ export default function Entrar() {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 bg-background">
-      <Brilho forma="entrar" altura={insets.top + 380} />
+      <Sol forma="tela" />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: insets.top + 64, paddingBottom: insets.bottom + 24, paddingHorizontal: 16 }}>
         <View className="mb-8">
           <Logo tamanho={40} />
           <Texto estilo="chamada" className="mt-8" accessibilityRole="header">
-            Sua vida e a da sua casa,{'\n'}
-            <Texto estilo="chamada" className="font-regular">
-              em dia.
+            {modo === 'entrar' ? 'Entre no seu' : 'Crie o seu'}{'\n'}
+            <Texto estilo="chamada" className="font-semi">
+              Homya.
             </Texto>
+          </Texto>
+          <Texto estilo="detalhe" tom="suave" className="mt-2">
+            Sua vida e a da sua casa, em dia.
           </Texto>
         </View>
         {!configurado ? (
@@ -80,10 +84,7 @@ export default function Entrar() {
             Falta o arquivo .env com o endereço do Supabase. Veja o LEIA-ME.
           </Texto>
         ) : null}
-        <View className="mb-4 rounded-xl border border-border bg-card p-4">
-        <View className="mb-5">
-          <Segmentado rotulo="Entrar ou criar cadastro" opcoes={[['entrar', 'Entrar'], ['criar', 'Criar cadastro']]} valor={modo} aoMudar={setModo} />
-        </View>
+        <View className="mb-4 rounded-xl border border-vidro-borda bg-vidro p-4">
         <Campo
           rotulo="E-mail"
           value={email}
@@ -120,9 +121,15 @@ export default function Entrar() {
           </Texto>
         ) : null}
         <Botao titulo={modo === 'entrar' ? 'Entrar' : 'Criar cadastro'} onPress={enviar} enviando={enviando === 'senha'} />
+        {modo === 'entrar' ? <Botao titulo="Esqueci a senha" tipo="texto" onPress={esqueci} enviando={enviando === 'esqueci'} className="mt-1" /> : null}
         </View>
-        <Botao titulo="Entrar com Google" tipo="contorno" onPress={google} enviando={enviando === 'google'} className="mb-3" />
-        {modo === 'entrar' ? <Botao titulo="Esqueci a senha" tipo="texto" onPress={esqueci} enviando={enviando === 'esqueci'} /> : null}
+        <Botao titulo="Entrar com Google" tipo="contorno" onPress={google} enviando={enviando === 'google'} className="mb-6" />
+        <View className="flex-row flex-wrap items-center justify-center">
+          <Texto estilo="detalhe" tom="suave">
+            {modo === 'entrar' ? 'Ainda não tem cadastro?' : 'Já tem cadastro?'}
+          </Texto>
+          <Botao titulo={modo === 'entrar' ? 'Criar agora' : 'Entrar'} tipo="texto" onPress={() => { setErro({}); setAviso(''); setModo(modo === 'entrar' ? 'criar' : 'entrar'); }} />
+        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );

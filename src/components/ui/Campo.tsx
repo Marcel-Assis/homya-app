@@ -14,7 +14,7 @@ export function Campo({ rotulo, erro, aviso, className, ref, ...p }: Props) {
   const { cores } = useTema();
   return (
     <View className="mb-4">
-      <Texto estilo="rotulo" tom="suave" className="mb-2 normal-case tracking-normal">
+      <Texto estilo="rotulo" tom="suave" className="mb-2 ml-2 normal-case tracking-normal">
         {rotulo}
       </Texto>
       <TextInput
@@ -23,13 +23,13 @@ export function Campo({ rotulo, erro, aviso, className, ref, ...p }: Props) {
         placeholderTextColor={cores['muted-foreground']}
         {...p}
         className={cn(
-          'min-h-toque rounded-md border bg-card px-4 py-3 text-corpo text-foreground',
+          'min-h-[52px] rounded-full border bg-card px-5 py-3 font-regular text-corpo text-foreground',
           erro ? 'border-destructive' : 'border-input focus:border-ring',
           className,
         )}
       />
       {erro || aviso ? (
-        <Texto estilo="detalhe" tom={erro ? 'atrasado' : 'atencao'} className="mt-1" accessibilityLiveRegion="polite">
+        <Texto estilo="detalhe" tom={erro ? 'atrasado' : 'atencao'} className="ml-2 mt-1" accessibilityLiveRegion="polite">
           {erro || aviso}
         </Texto>
       ) : null}

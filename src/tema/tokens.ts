@@ -23,13 +23,14 @@ export const CORES = [
   'background', 'foreground', 'card', 'card-foreground', 'primary', 'primary-foreground', 'destaque', 'secondary', 'secondary-foreground',
   'muted', 'muted-foreground', 'accent', 'accent-foreground', 'border', 'input', 'ring', 'destructive', 'destructive-foreground',
   'warning', 'success', 'pessoa-1', 'pessoa-2', 'pessoa-3', 'pessoa-4', 'pessoa-5', 'pessoa-6',
-  'grafico-1', 'grafico-2', 'grafico-3', 'grafico-4', 'grafico-5', 'premio', 'brilho-1', 'brilho-2', 'brilho-3', 'brilho-4',
+  'grafico-1', 'grafico-2', 'grafico-3', 'grafico-4', 'grafico-5', 'premio', 'brilho-1', 'brilho-2', 'brilho-3', 'brilho-4', 'vidro', 'vidro-borda', 'capa', 'capa-texto',
 ] as const;
 export type Cor = (typeof CORES)[number];
 export type Cores = Record<Cor, string>;
 
 /* os degradês da marca, iguais nos dois temas e em todas as paletas, como no manual da Ticto:
-   o frio (índigo → magenta) e o quente (rosa → laranja), sempre em esferas: a luz nasce de um lado e some antes da borda */
+   o frio (índigo → magenta) e o quente (rosa → laranja), sempre como o sol desfocado do brand book, que some aos poucos, sem borda nenhuma (Sol) */
+/* capa: o cartão preto com o sol (sempre preto, como a capa do brand book); vidro: o fundo translúcido da barra flutuante e da caixa do Entrar (com transparência no fim do hex) */
 const BRILHO = { 'brilho-1': '#5D1AFF', 'brilho-2': '#D939BD', 'brilho-3': '#E17A98', 'brilho-4': '#FF9129' };
 
 const BASE: Record<Modo, Cores> = {
@@ -42,6 +43,7 @@ const BASE: Record<Modo, Cores> = {
     'pessoa-1': '#AB2B67', 'pessoa-2': '#501BE3', 'pessoa-3': '#c2610c', 'pessoa-4': '#0f8a80', 'pessoa-5': '#4D0F66', 'pessoa-6': '#3b6fd4',
     'grafico-1': '#FF9129', 'grafico-2': '#501BE3', 'grafico-3': '#D939BD', 'grafico-4': '#E17A98', 'grafico-5': '#4D0F66', premio: '#FF9129',
     ...BRILHO,
+    vidro: '#fffffff0', 'vidro-borda': '#00000014', capa: '#000000', 'capa-texto': '#ffffff',
   },
   escuro: {
     background: '#000000', foreground: '#ffffff', card: '#0e0e0f', 'card-foreground': '#ffffff',
@@ -52,6 +54,7 @@ const BASE: Record<Modo, Cores> = {
     'pessoa-1': '#E17A98', 'pessoa-2': '#8B6BFF', 'pessoa-3': '#FF9129', 'pessoa-4': '#2FD3B5', 'pessoa-5': '#D939BD', 'pessoa-6': '#86a9ff',
     'grafico-1': '#FF9129', 'grafico-2': '#8B6BFF', 'grafico-3': '#D939BD', 'grafico-4': '#E17A98', 'grafico-5': '#B07CD8', premio: '#FF9129',
     ...BRILHO,
+    vidro: '#1a1a1cf0', 'vidro-borda': '#ffffff29', capa: '#000000', 'capa-texto': '#ffffff',
   },
 };
 
@@ -107,7 +110,7 @@ export const FONTE = {
   forte: 'HankenGrotesk_700Bold',
 } as const;
 export const TIPO = {
-  tituloGrande: { fontSize: 34, lineHeight: 40, fontFamily: FONTE.semi, letterSpacing: -1 },
+  tituloGrande: { fontSize: 34, lineHeight: 40, fontFamily: FONTE.leve, letterSpacing: -1.4 },
   chamada: { fontSize: 30, lineHeight: 34, fontFamily: FONTE.leve, letterSpacing: -1 },
   titulo: { fontSize: 20, lineHeight: 25, fontFamily: FONTE.semi, letterSpacing: -0.4 },
   numero: { fontSize: 28, lineHeight: 34, fontFamily: FONTE.regular, letterSpacing: -0.8 },
