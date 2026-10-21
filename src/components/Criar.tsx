@@ -1,0 +1,64 @@
+/* O que o Anotar abre por cima (escolha do Gus, 21/10): a busca de funções no mesmo campo e as fichas de criar embaixo.
+   Aqui moram as janelas que a busca e as fichas abrem fora das abas delas (gasto, conta, hábito, abastecer, anotação,
+   aparência, Pix e renda). O índice e as fichas ficam em src/dados/regras/busca.ts. */
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Platform } from 'react-native';
+import { useRouter } from 'expo-router';
+
+import { JanelaNotas } from '@/components/casa/Notas';
+import { JanelaAbastecer } from '@/components/dinheiro/Carro';
+import { JanelaConta, JanelaGastos, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
+import { JanelaAparencia } from '@/components/eu/Ajustes';
+import { JanelaHabito } from '@/components/eu/JanelaHabito';
+import { useDados } from '@/dados/dados';
+import { carroDe } from '@/dados/regras/carro';
+import type { Destino, Funcao, Janela } from '@/dados/regras/busca';
+import { hojeStr } from '@/lib/datas';
+
+/* o que aparece para esta pessoa: some o que ela desligou (Ajustes › O que você usa) e o abastecer sem carro */
+export function useMostrar() {
+  const { dados, eu } = useDados();
+  const ocultos = dados.perfil.ocultos || [];
+  const dep = dados.membros.find(m => m.user_id === eu)?.role === 'dependent';
+  const carro = carroDe(dados.carros);
+  return useCallback(
+    (f: { parte?: Funcao['parte'] }) =>
+      f.parte === 'bills' ? !ocultos.includes('bills') && !dep : f.parte === 'goals' ? !ocultos.includes('goals') : f.parte === 'carro' ? !ocultos.includes('bills') && !!carro : true,
+    [ocultos, dep, carro],
+  );
+}
+
+/* abre o destino depois que o Anotar fecha (no celular, uma janela não abre enquanto a outra ainda está saindo) */
+export function useIrPara(fecharAnotar: () => void) {
+  const router = useRouter();
+  const [janela, setJanela] = useState<Janela | null>(null);
+  const t = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => void (t.current && clearTimeout(t.current)), []);
+  const ir = useCallback(
+    (d: Destino) => {
+      fecharAnotar();
+      if ('rota' in d) return router.navigate(d.rota as never);
+      t.current = setTimeout(() => setJanela(d.janela), Platform.OS === 'web' ? 0 : 400);
+    },
+    [fecharAnotar, router],
+  );
+  return { ir, janela, fechar: () => setJanela(null) };
+}
+
+export function JanelasDoCriar({ janela, aoFechar }: { janela: Janela | null; aoFechar: () => void }) {
+  const { dados } = useDados();
+  const carro = carroDe(dados.carros);
+  const mes = hojeStr().slice(0, 8) + '01';
+  return (
+    <>
+      <JanelaGastos aberta={janela === 'gasto'} mes={mes} novo aoFechar={aoFechar} />
+      <JanelaConta aberta={janela === 'conta'} conta={null} mes={mes} aoFechar={aoFechar} />
+      <JanelaHabito alvo={janela === 'habito' ? { novo: true } : null} aoFechar={aoFechar} />
+      {carro ? <JanelaAbastecer alvo={janela === 'abastecer' ? { l: null } : null} carro={carro} aoFechar={aoFechar} /> : null}
+      <JanelaNotas aberta={janela === 'notas'} inicio="mine" aoFechar={aoFechar} />
+      <JanelaAparencia aberta={janela === 'aparencia'} aoFechar={aoFechar} />
+      <JanelaPix aberta={janela === 'pix'} aoFechar={aoFechar} />
+      <JanelaRenda aberta={janela === 'renda'} aoFechar={aoFechar} />
+    </>
+  );
+}
