@@ -31,7 +31,7 @@ export function Desempenho({ o }: { o: PerfOpts }) {
               <Texto estilo="corpo" className="font-semi" numberOfLines={1} adjustsFontSizeToFit>
                 {n.v}
               </Texto>
-              <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
+              <Texto estilo="detalhe" tom="suave" numberOfLines={2}>
                 {n.rotulo}
               </Texto>
               {n.sub ? (
