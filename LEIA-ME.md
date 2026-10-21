@@ -65,6 +65,22 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
 - As regras ficam em `src/dados/regras/compras.ts` (testadas em `__tests__/compras.test.ts`) e as gravações em
   `src/dados/compras.ts`; as peças da área em `src/components/compras/`.
 
+## O que chegou na fase 5b (o resto da Casa)
+
+As linhas da Casa que abrem uma página (`MaisDaCasa`, em `src/components/casa/Mais.tsx`), como as linhas da Casa do PWA:
+- **Anotações**: A casa | Só eu, busca, pastas, fixadas, "Vencem logo", modelos de um toque e arquivadas no fim. Na anotação:
+  título, texto, lista com caixinhas, Quem vê, lembrete, Vence em, pasta e fixar; transforma em tarefa ou item de compra,
+  envia uma cópia, arquiva e exclui com Desfazer. A de outra pessoa abre só para ler (`notes`).
+- **Pontos e prêmios**: a liga entre casas (`house_ranking`), a missão em dupla, a sequência e a loja de prêmios (`reward_shop`).
+- **Mural**: regras da casa e comunicados.
+- **Filmes**: busca no TMDB (a função `filmes` do servidor; sem internet, entra só com o nome), Para ver e Assistidos por
+  gênero, a sessão com quem vai, a nota de cada um e a média da casa (`movies`, `movie_people`).
+- **Quem fez o quê**: Casa em dia, Harmonia, quem fez cada tarefa e as semanas da casa.
+- **Editar casa**: emoji, nome, título e borda da casa (só os liberados: `my_house_titles` e `house_unlocks`) e a chave das
+  ligas. As bordas da casa (`src/components/bordas/casa.ts`) aparecem no avatar da casa (`AvatarCasa`), também na liga.
+- As regras ficam em `src/dados/regras/` (`ligas.ts`, `pontos.ts`, `notas.ts`, `filmes.ts`, `editarCasa.ts`), testadas em
+  `__tests__/`, e as gravações em `src/dados/` (`pontos.ts`, `notas.ts`, `filmes.ts`, `editarCasa.ts`).
+
 ## Para o Google entrar no celular
 
 No Supabase, em Authentication › URL Configuration › Redirect URLs, adicione `homya://**`. Sem isso, o Google
