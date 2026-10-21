@@ -5,6 +5,9 @@ const { CORES } = require('./src/tema/cores-lista');
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ['./src/**/*.{ts,tsx}'],
+  /* o tema claro ou escuro vem do TemaProvider (variáveis), não de "dark:"; com "media", o NativeWind trava no modo
+     de desenvolvimento da web ("Cannot manually set color scheme") */
+  darkMode: 'class',
   presets: [require('nativewind/preset')],
   theme: {
     colors: {
