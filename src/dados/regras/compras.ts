@@ -7,7 +7,12 @@ import { chaveProduto } from './anotar';
 export type ItemLista = { id: string; title: string; quantity: string | null; checked: boolean; checked_at?: string | null; price?: number | null; brand?: string | null; added_by?: string | null; created_at?: string };
 export type Frequente = { id: string; title: string; quantity: string | null; uses: number };
 export type Compra = { id: string; purchased_on: string; store: string | null; total: number; item_count: number; priced_count: number; created_by: string | null; created_at?: string };
-export type ItemCompra = { id: string; purchase_id: string; title: string; quantity: string | null; price: number | null; brand?: string | null };
+export type ItemCompra = { id: string; purchase_id: string; title: string; quantity: string | null; price: number | null; brand?: string | null; ean?: string | null };
+/* outras listas (shop_others): Farmácia, Livros… sem carrinho nem verba; o comprado com repetir volta sozinho (add_repeat_others) */
+export type OutroItem = {
+  id: string; list: string; title: string; price: number | null; link: string | null; done: boolean; done_at: string | null; created_by: string | null;
+  created_at?: string; repeat_days: number | null; repeat_until: string | null; private: boolean; room?: string | null;
+};
 export type Verba = { valor: number | null; periodo: string | null; extra?: number | null; extraDesde?: string | null };
 
 /* as seções do mercado, na ordem do corredor (AISLES do PWA) */
@@ -155,3 +160,73 @@ export function lerValor(s: string) {
   const v = Number(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t);
   return Number.isFinite(v) && v >= 0 ? Math.round(v * 100) / 100 : NaN;
 }
+
+/* ---------- Outras listas (shop-outras.js do PWA) ---------- */
+export const listasOutras = (os: OutroItem[]) => [...new Set(os.map(o => o.list))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+/* a lista escrita pela pessoa vale com o nome que a casa já usa ("farmacia" entra em "Farmácia") */
+export const nomeDaLista = (nome: string, os: OutroItem[]) => {
+  const n = nome.replace(/\s+/g, ' ').trim().slice(0, 24);
+  return listasOutras(os).find(l => chaveProduto(l) === chaveProduto(n)) ?? n;
+};
+/* repetir: o comprado volta sozinho N dias depois (o banco faz, todo dia de manhã); depois de "até", não volta mais */
+export const nomeRepetir = (n: number) => (n === 7 ? 'toda semana' : n === 30 ? 'todo mês' : `a cada ${n} dias`);
+export function voltaEm(o: OutroItem) {
+  if (!o.done || !o.done_at || !(Number(o.repeat_days) > 0)) return null;
+  const d = new Date(o.done_at);
+  d.setDate(d.getDate() + Number(o.repeat_days));
+  const b = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return o.repeat_until && b > o.repeat_until ? null : b;
+}
+/* quanto deve dar a lista: o preço anotado no item; sem ele, o da última vez que a casa comprou (nesta lista ou no mercado) */
+export function previsaoOutra(os: OutroItem[], lista: string, precos: ReturnType<typeof ultimosPrecos>) {
+  const ult = (t: string) => {
+    const k = chaveProduto(t);
+    const r = os.filter(x => x.done && x.price != null && chaveProduto(x.title) === k).sort((a, b) => String(b.done_at ?? '').localeCompare(String(a.done_at ?? '')))[0];
+    return r ? Number(r.price) : (precos.get(k)?.preco ?? null);
+  };
+  const est = os.filter(o => o.list === lista && !o.done).map(o => (o.price != null ? Number(o.price) : ult(o.title)));
+  return { total: Math.round(est.reduce<number>((s, v) => s + (v ?? 0), 0) * 100) / 100, conhecidos: est.filter(v => v != null).length, de: est.length };
+}
+
+/* ---------- Preços: o que a casa já comprou, e quanto pagou em cada vez ---------- */
+export type Vez = { dia: string; loja: string | null; qtd: string | null; preco: number; marca: string | null };
+export type Produto = { chave: string; titulo: string; vezes: Vez[]; menor: number; media: number };
+/* os produtos com preço, do comprado por último para o mais antigo; a busca acha pelo começo de qualquer palavra, sem acento */
+export function produtos(itens: ItemCompra[], compras: Compra[], busca = ''): Produto[] {
+  const ida = new Map(compras.map(c => [c.id, c]));
+  const q = chaveProduto(busca);
+  const g = new Map<string, { titulo: string; vezes: Vez[] }>();
+  itens
+    .filter(i => i.price != null && ida.has(i.purchase_id))
+    .sort((a, b) => ida.get(b.purchase_id)!.purchased_on.localeCompare(ida.get(a.purchase_id)!.purchased_on))
+    .forEach(i => {
+      const k = chaveProduto(i.title);
+      if (q && !(' ' + k).includes(' ' + q)) return;
+      const c = ida.get(i.purchase_id)!;
+      if (!g.has(k)) g.set(k, { titulo: i.title, vezes: [] });
+      g.get(k)!.vezes.push({ dia: c.purchased_on, loja: c.store, qtd: i.quantity, preco: Number(i.price), marca: i.brand ?? null });
+    });
+  return [...g].map(([chave, { titulo, vezes }]) => ({
+    chave, titulo, vezes,
+    menor: Math.min(...vezes.map(x => x.preco)),
+    media: Math.round((vezes.reduce((s, x) => s + x.preco, 0) / vezes.length) * 100) / 100,
+  }));
+}
+
+/* ---------- Código de barras (shop-mercado.js do PWA) ---------- */
+/* o código com o dígito verificador certo; o UPC de 12 números vira o EAN de 13 (como sai na nota) */
+export function eanNorm(c: string | null | undefined) {
+  let s = String(c ?? '').replace(/\D/g, '');
+  if (s.length === 12) s = '0' + s;
+  if (!/^(\d{8}|\d{13}|\d{14})$/.test(s)) return null;
+  const d = [...s].map(Number), chk = d.pop()!;
+  const soma = d.reverse().reduce((t, x, i) => t + x * (i % 2 ? 1 : 3), 0);
+  return (10 - (soma % 10)) % 10 === chk ? s : null;
+}
+/* o nome que a casa já deu ao código (lido antes, ou que veio numa nota) */
+export const nomeDoEan = (c: string, eans: Record<string, string>, itens: ItemCompra[]) => eans[c] ?? itens.find(i => i.ean === c)?.title ?? null;
+/* o nome que veio das notas de outras casas: "LEITE INTEGRAL 1L UN" → "Leite integral 1l" */
+export const nomeDaNota = (n: string) => {
+  const t = String(n).replace(/\s+/g, ' ').trim().replace(/\s+(kg|un|und|unid|pc|pct)$/i, '').toLowerCase();
+  return (t.charAt(0).toUpperCase() + t.slice(1)).slice(0, 80);
+};

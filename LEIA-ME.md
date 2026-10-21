@@ -50,8 +50,15 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
 - **Modo mercado** (sem o menu de baixo): a lista por corredor; o círculo põe no carrinho e o nome abre o preço (com o
   da última vez à vista). Embaixo, sempre à vista, o total, a verba e Finalizar, que grava pela mesma função do banco que o
   PWA usa (`finish_purchase`): a compra aparece no Histórico dos dois. Sem internet, fica guardada e vai depois.
+- **Outras listas** (as fichas no alto de Compras: Mercado, Farmácia, Pet… e + para uma nova): sem carrinho nem verba; o
+  círculo marca como comprado (com Desfazer), o item tem preço e link opcionais, o repetir (semanal ou mensal: o banco põe de
+  volta na lista sozinho) e "Quem vê" (A casa | Só eu), que vale para a lista toda. Os comprados ficam recolhidos no fim.
+- **Histórico e preços** (Compras › Últimas compras › Histórico e preços): as compras por mês, com o que saiu, e os Preços,
+  com a busca por produto; cada produto mostra cada vez que a casa comprou, o menor preço e a média.
+- **Código de barras** (o botão no campo Anotar item): a câmera lê o código e o item entra com o nome que a casa já deu a ele
+  (`shop_eans`, ou o que veio numa nota); sem nome, o das notas de outras casas (`ean_nome`); sem ele, a pessoa escreve uma vez.
 - As regras ficam em `src/dados/regras/compras.ts` (testadas em `__tests__/compras.test.ts`) e as gravações em
-  `src/dados/compras.ts`. Na segunda parte: outras listas, Preços e código de barras.
+  `src/dados/compras.ts`; as peças da área em `src/components/compras/`.
 
 ## Para o Google entrar no celular
 

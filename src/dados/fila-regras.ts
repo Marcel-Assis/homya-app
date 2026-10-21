@@ -4,7 +4,7 @@
 
 export type Linha = Record<string, unknown>;
 type Base = { casa: string | null; em: string };
-export type OpLinha = Base & { t: string; m: Linha; ins?: Linha; patch?: Linha; del?: true };
+export type OpLinha = Base & { t: string; m: Linha; ins?: Linha; patch?: Linha; del?: true; up?: string };
 export type OpRpc = Base & { rpc: string; args: Linha };
 export type Op = OpLinha | OpRpc;
 

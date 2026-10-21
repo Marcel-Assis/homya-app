@@ -48,7 +48,8 @@ export async function carregarFila(id: string | null) {
   enviar();
 }
 
-export function gravarLinha(t: string, m: Linha, op: { ins?: Linha; patch?: Linha; del?: true }, casa: string | null) {
+/* up: a inserção que troca a linha que já existe (as colunas da chave única, como em shop_eans: "household_id,ean") */
+export function gravarLinha(t: string, m: Linha, op: { ins?: Linha; patch?: Linha; del?: true; up?: string }, casa: string | null) {
   log = enfileirar(log, { t, m, ...op, casa, em: new Date().toISOString() });
   salvar();
   agendar();
@@ -88,7 +89,7 @@ async function mandar(op: Op) {
   }
   const tab = supabase.from(op.t);
   let q;
-  if (op.ins) q = tab.insert({ ...op.ins, ...op.m });
+  if (op.ins) q = op.up ? tab.upsert({ ...op.ins, ...op.m }, { onConflict: op.up }) : tab.insert({ ...op.ins, ...op.m });
   else if (op.del) q = tab.delete().match(op.m);
   else q = tab.update(op.patch ?? {}).match(op.m);
   return op.casa ? q.setHeader('x-casa', op.casa) : q;
