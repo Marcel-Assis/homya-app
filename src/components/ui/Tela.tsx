@@ -3,11 +3,11 @@
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
-import { Bell, ChevronLeft } from 'lucide-react-native';
+import { ChevronLeft } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SeloRede } from '@/components/SeloRede';
-import { useAviso } from './Aviso';
+import { Sino } from '@/components/Sino';
 import { Icone } from './Icone';
 import { Texto } from './Texto';
 
@@ -16,7 +16,6 @@ type Props = { titulo: string; contexto?: string; cabecalho?: ReactNode; direita
 export function Tela({ titulo, contexto, cabecalho, direita, voltar, children }: Props) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const aviso = useAviso();
   return (
     <ScrollView className="flex-1 bg-background" contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 110, paddingHorizontal: 16 }}>
       <View className="min-h-toque flex-row items-center justify-between">
@@ -30,11 +29,7 @@ export function Tela({ titulo, contexto, cabecalho, direita, voltar, children }:
             {contexto ?? ''}
           </Texto>
         )}
-        {direita ?? (
-          <Pressable accessibilityRole="button" accessibilityLabel="Avisos" onPress={() => aviso('Os avisos chegam na fase 1.')} className="min-h-toque min-w-toque items-end justify-center">
-            <Icone icone={Bell} tamanho={22} />
-          </Pressable>
-        )}
+        {direita ?? <Sino />}
       </View>
       <View className="mb-5">
         {cabecalho ?? (

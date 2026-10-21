@@ -1,0 +1,151 @@
+/* O que entra no Hoje, sem tela e sem rede (testado em __tests__/hoje.test.ts). As mesmas regras do PWA (hojeRows em js/home.js):
+   só o que é seu (com você, só seu ou de qualquer pessoa da casa); primeiro o que venceu, depois o que tem hora, em ordem,
+   e por fim o que é para hoje sem hora. A conta que outra pessoa paga fica em Dinheiro, não no seu Hoje. */
+import { deYmd, diaLocal, diasNoMes, hora, mesChave, minutosDe, somarMeses } from '@/lib/datas';
+
+export type Tarefa = {
+  id: string;
+  household_id: string;
+  title: string;
+  due_date: string;
+  due_time: string | null;
+  status: string;
+  assigned_to: string | null;
+  private: boolean | null;
+  recurrence_days: number | null;
+  completed_by?: string | null;
+  completed_at?: string | null;
+  created_by?: string | null;
+  opts?: Record<string, unknown> | null;
+};
+export type Conclusao = { id: string; task_id: string | null; title: string; user_id: string; completed_at: string; logged_by?: string | null };
+export type Conta = {
+  id: string;
+  title: string;
+  amount: number | null;
+  due_day: number;
+  recurring: boolean;
+  month: string | null;
+  active: boolean;
+  variable: boolean | null;
+  private: boolean | null;
+  installments: number | null;
+  start_month: string | null;
+  assigned_to: string | null;
+  currency: string | null;
+  split: { parts?: unknown[] } | null;
+  yearly: boolean | null;
+  created_at: string | null;
+  created_by?: string | null;
+};
+export type Pagamento = { id: string; bill_id: string; month: string; amount: number; paid: boolean | null; paid_by: string | null; paid_on: string | null };
+export type Compromisso = { id: string; title: string; on_day: string; at_time: string | null; end_day: string | null; private: boolean | null; created_by: string; yearly: boolean | null };
+export type Membro = { user_id: string; display_name: string; avatar: string | null };
+
+export type Dados = { tarefas: Tarefa[]; conclusoes: Conclusao[]; contas: Conta[]; pagamentos: Pagamento[]; compromissos: Compromisso[]; membros: Membro[] };
+
+/* uma linha do Hoje: o que é, o detalhe (no máximo duas partes) e o estado da cor do detalhe */
+export type ItemHoje =
+  | { tipo: 'tarefa'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: string | null; t: Tarefa }
+  | { tipo: 'conta'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; c: Conta; mes: string; valor: number | null; simples: boolean }
+  | { tipo: 'compromisso'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: string | null; e: Compromisso };
+export type Estado = 'atrasado' | 'hoje' | 'normal';
+
+/* forMe do PWA (js/core.js): com você, sem ninguém, ou com alguém que já não mora na casa */
+export const ehMinha = (t: { assigned_to: string | null }, eu: string, membros: Membro[]) =>
+  !t.assigned_to || t.assigned_to === eu || !membros.some(m => m.user_id === t.assigned_to);
+
+const paga = (p?: Pagamento) => !!p && p.paid !== false;
+const pagamentoDe = (c: Conta, k: string, ps: Pagamento[]) => ps.find(p => p.bill_id === c.id && String(p.month).slice(0, 10) === k);
+export const vencimento = (c: Conta, k: string) => `${k.slice(0, 8)}${String(Math.min(c.due_day, diasNoMes(k))).padStart(2, '0')}`;
+const parcela = (c: Conta, k: string) => {
+  const ini = c.start_month ? String(c.start_month).slice(0, 10) : mesChave(new Date(c.created_at ?? Date.now()));
+  const a = deYmd(ini), b = deYmd(k);
+  return (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth() + 1;
+};
+/* billApplies do PWA (js/bills.js): a conta vale neste mês? */
+export function contaNoMes(c: Conta, k: string, ps: Pagamento[]) {
+  const temPg = !!pagamentoDe(c, k, ps);
+  if (!c.recurring) return String(c.month ?? '').slice(0, 10) === k && (c.active !== false || temPg);
+  if (c.installments) {
+    const n = parcela(c, k);
+    return n >= 1 && n <= c.installments && (c.active || temPg);
+  }
+  const ini = c.start_month ? String(c.start_month).slice(0, 10) : mesChave(new Date(c.created_at ?? Date.now()));
+  if (c.yearly && k.slice(5, 7) !== ini.slice(5, 7)) return false;
+  return k >= ini && (c.active || temPg);
+}
+/* pagar num toque só quando o valor é certo (fixo, em reais, sem divisão); o resto abre a janela de pagar (fase do Dinheiro) */
+const ehSimples = (c: Conta) => !c.variable && c.amount != null && !c.currency && !(c.split && Array.isArray(c.split.parts) && c.split.parts.length > 1);
+
+/* as contas que vencem até hoje e não foram pagas: as deste mês e as dos 3 meses antes (só nos meses em que a casa já marcava contas) */
+function contasDoDia(d: Dados, eu: string, hoje: string) {
+  const agora = mesChave(deYmd(hoje));
+  const meses = [3, 2, 1].map(i => somarMeses(agora, -i)).filter(k => d.pagamentos.some(p => String(p.month).slice(0, 10) === k));
+  const out: Extract<ItemHoje, { tipo: 'conta' }>[] = [];
+  for (const k of [...meses, agora])
+    for (const c of d.contas) {
+      if (c.private && c.created_by && c.created_by !== eu) continue;
+      if (!contaNoMes(c, k, d.pagamentos)) continue;
+      const pg = pagamentoDe(c, k, d.pagamentos), venc = vencimento(c, k);
+      if (paga(pg) || venc > hoje) continue;
+      if (k !== agora && c.created_at && venc < diaLocal(c.created_at)) continue; // venceu antes de existir no Homya
+      if (c.assigned_to && c.assigned_to !== eu && !c.private && d.membros.some(m => m.user_id === c.assigned_to)) continue; // outra pessoa paga
+      const atrasada = venc < hoje;
+      const valor = pg ? Number(pg.amount) : c.amount != null && !c.variable ? Number(c.amount) : null;
+      out.push({
+        tipo: 'conta', id: `${c.id}:${k}`, titulo: c.title, c, mes: k, valor, simples: ehSimples(c) && !pg, hora: null,
+        estado: atrasada ? 'atrasado' : 'hoje',
+        detalhe: [atrasada ? (k !== agora ? `venceu ${venc.slice(8)}/${venc.slice(5, 7)}` : `venceu dia ${+venc.slice(8)}`) : 'vence hoje'],
+      });
+    }
+  return out.sort((a, b) => vencimento(a.c, a.mes).localeCompare(vencimento(b.c, b.mes)));
+}
+
+/* o compromisso cai hoje? (de um dia, de vários dias, ou que se repete todo ano) */
+function compromissoHoje(e: Compromisso, hoje: string) {
+  if (e.yearly) return e.on_day.slice(5, 10) === hoje.slice(5, 10) && e.on_day.slice(0, 10) <= hoje;
+  const fim = (e.end_day ?? e.on_day).slice(0, 10);
+  return e.on_day.slice(0, 10) <= hoje && hoje <= fim;
+}
+
+export type Hoje = { itens: ItemHoje[]; agora: ItemHoje | null; feitas: Conclusao[]; nAtrasadas: number };
+
+/* agoraMin: os minutos do dia agora (para escolher o que vem "Agora": o que venceu, senão o próximo com hora, senão o primeiro) */
+export function montarHoje(d: Dados, eu: string, hoje: string, agoraMin: number): Hoje {
+  const abertas = d.tarefas.filter(t => t.status === 'open' && t.due_date <= hoje && ehMinha(t, eu, d.membros));
+  const freq = (t: Tarefa) => !!t.recurrence_days && t.recurrence_days <= 7; // limpeza que se repete: pede atenção, não "atrasa"
+  const atrasadas = abertas.filter(t => t.due_date < hoje && !freq(t)).sort((a, b) => a.due_date.localeCompare(b.due_date));
+  const doDia = abertas.filter(t => !atrasadas.includes(t));
+  const linhaT = (t: Tarefa): ItemHoje => {
+    const late = t.due_date < hoje && !freq(t);
+    const det = [late ? `venceu ${t.due_date.slice(8)}/${t.due_date.slice(5, 7)}` : t.due_time ? hora(t.due_time.slice(0, 5)) : ''];
+    if (t.private) det.push('só eu');
+    return { tipo: 'tarefa', id: t.id, titulo: t.title, t, hora: t.due_time ? t.due_time.slice(0, 5) : null, estado: late ? 'atrasado' : 'normal', detalhe: det.filter(Boolean) };
+  };
+  const contas = contasDoDia(d, eu, hoje);
+  const comps: ItemHoje[] = d.compromissos
+    .filter(e => compromissoHoje(e, hoje) && (!e.private || e.created_by === eu))
+    .map(e => ({ tipo: 'compromisso', id: e.id, titulo: e.title, e, hora: e.at_time ? e.at_time.slice(0, 5) : null, estado: 'normal', detalhe: [e.at_time ? hora(e.at_time.slice(0, 5)) : 'o dia todo', 'compromisso'] }));
+
+  const vencidas = [...contas.filter(c => c.estado === 'atrasado'), ...atrasadas.map(linhaT)];
+  const comHora = [...doDia.filter(t => t.due_time).map(linhaT), ...comps.filter(c => c.hora)].sort((a, b) => minutosDe(a.hora!) - minutosDe(b.hora!));
+  const semHora = [...comps.filter(c => !c.hora), ...contas.filter(c => c.estado === 'hoje'), ...doDia.filter(t => !t.due_time).map(linhaT)];
+  const itens = [...vencidas, ...comHora, ...semHora];
+
+  const fazer = (i: ItemHoje) => i.tipo !== 'compromisso';
+  const proxima = comHora.find(i => minutosDe(i.hora!) >= agoraMin - 30); // o que começou há pouco ainda é "agora"
+  const agora = vencidas[0] ?? proxima ?? semHora.find(fazer) ?? null;
+
+  const feitas = d.conclusoes.filter(c => c.user_id === eu && diaLocal(c.completed_at) === hoje).sort((a, b) => b.completed_at.localeCompare(a.completed_at));
+  return { itens, agora, feitas, nAtrasadas: vencidas.length };
+}
+
+/* teto do "Para hoje" (HOJE_MAX do PWA): até 8 linhas; o que venceu e o que tem hora ficam sempre à vista */
+export const HOJE_MAX = 8;
+export function cortar(itens: ItemHoje[]) {
+  const fixa = (i: ItemHoje) => i.estado === 'atrasado' || !!i.hora;
+  let sobra = Math.max(3, HOJE_MAX - itens.filter(fixa).length);
+  const vis = itens.filter(i => fixa(i) || sobra-- > 0);
+  return itens.length - vis.length <= 1 ? { vis: itens, resto: 0 } : { vis, resto: itens.length - vis.length };
+}

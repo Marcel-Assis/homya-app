@@ -39,7 +39,7 @@ export default function Casa() {
       </Texto>
       <Blocos>
         <Bloco className="w-[48.5%]" quente rotulo="01 · Compras" valor="Lista" detalhe="A lista do mercado" aoTocar={() => router.navigate('/compras')} />
-        <Bloco className="w-[48.5%]" rotulo="02 · Tarefas" valor="Em breve" detalhe="Chega na fase 1" />
+        <Bloco className="w-[48.5%]" rotulo="02 · Tarefas" valor="Em breve" detalhe="As suas estão no Hoje" />
         <Bloco className="w-[48.5%]" rotulo="03 · Semana" valor="Em breve" detalhe="Meta e prêmio, na fase 5" />
         <Bloco className="w-[48.5%]" quente rotulo="04 · Mural" valor="Em breve" detalhe="Recados e votações, na fase 5" />
       </Blocos>

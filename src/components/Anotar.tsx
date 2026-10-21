@@ -1,0 +1,113 @@
+/* Anotar (o + do menu, em qualquer tela): um campo só para "leite, luz dia 10, lixo terça". Enquanto a pessoa escreve,
+   aparece o que o Homya entendeu de cada parte (Nielsen 1, status à vista); tocar no tipo troca (compra, conta, tarefa,
+   compromisso) antes de gravar (Nielsen 3 e 5). Grava pela fila, fecha na hora e o aviso tem Desfazer. */
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { Pressable, View } from 'react-native';
+import { CalendarDays, CircleCheck, ShoppingCart, Wallet, type LucideIcon } from 'lucide-react-native';
+
+import { Botao, Campo, Grupo, Icone, Janela, Texto, useAviso } from '@/components/ui';
+import { useDados } from '@/dados/dados';
+import { MAX_PARTES, TIPOS, parte, separar, adivinhar, type Parte, type TipoParte } from '@/dados/regras/anotar';
+
+const ICONE: Record<TipoParte, LucideIcon> = { tarefa: CircleCheck, compra: ShoppingCart, conta: Wallet, compromisso: CalendarDays };
+const NOME: Record<TipoParte, [string, string]> = { tarefa: ['tarefa', 'tarefas'], compra: ['compra', 'compras'], conta: ['conta', 'contas'], compromisso: ['compromisso', 'compromissos'] };
+
+const Ctx = createContext<() => void>(() => {});
+export const useAbrirAnotar = () => useContext(Ctx);
+
+/* "1 tarefa e 2 compras" */
+export function resumo(ps: Parte[]) {
+  const n = new Map<TipoParte, number>();
+  ps.forEach(p => n.set(p.tipo, (n.get(p.tipo) ?? 0) + 1));
+  const xs = [...n].map(([t, q]) => `${q} ${NOME[t][q === 1 ? 0 : 1]}`);
+  return xs.length > 1 ? `${xs.slice(0, -1).join(', ')} e ${xs.at(-1)}` : (xs[0] ?? '');
+}
+
+function JanelaAnotar({ aoFechar }: { aoFechar: () => void }) {
+  const { dados, anotar } = useDados();
+  const aviso = useAviso();
+  const [texto, setTexto] = useState('');
+  const [trocas, setTrocas] = useState<Record<number, TipoParte>>({});
+  const [erro, setErro] = useState<string | undefined>();
+  const ctx = useMemo(() => ({ lista: dados.compras.map(c => c.title), frequentes: dados.frequentes, contas: dados.contas.filter(c => c.active).map(c => c.title) }), [dados]);
+  const brutos = useMemo(() => separar(texto), [texto]);
+  const partes = useMemo(() => brutos.map((b, i) => parte(b, trocas[i] ?? adivinhar(b, ctx), ctx)), [brutos, trocas, ctx]);
+  const novas = partes.filter(p => !('ja' in p && p.ja));
+
+  const trocar = (i: number) => {
+    const at = partes[i].tipo, k = TIPOS.findIndex(t => t[0] === at);
+    setTrocas(t => ({ ...t, [i]: TIPOS[(k + 1) % TIPOS.length][0] }));
+  };
+  const gravar = () => {
+    if (!partes.length) return setErro('Escreva o que quer anotar, como "leite, luz dia 10, lixo terça".');
+    if (!novas.length) return setErro('Tudo isso já estava anotado. Confira na lista ou em Dinheiro.');
+    const r = anotar(partes);
+    aoFechar();
+    aviso(`Anotado: ${resumo(novas)}`, { desfazer: r.desfazer });
+  };
+
+  return (
+    <>
+      <Campo
+        rotulo="O que você quer anotar?"
+        placeholder="leite, luz dia 10, lixo terça…"
+        value={texto}
+        onChangeText={v => {
+          setTexto(v);
+          setErro(undefined);
+          setTrocas({});
+        }}
+        multiline
+        autoFocus
+        textAlignVertical="top"
+        className="min-h-[96px] rounded-lg"
+        erro={erro}
+        aviso={brutos.length >= MAX_PARTES ? `Até ${MAX_PARTES} de cada vez; o resto fica para a próxima.` : undefined}
+      />
+      {partes.length ? (
+        <Grupo rotulo="O que eu entendi" nota="Toque no tipo para trocar. O que já existe não é anotado de novo.">
+          {partes.map((p, i) => (
+            <View key={i} className="min-h-toque flex-row items-center gap-3 px-4 py-2">
+              <Icone icone={ICONE[p.tipo]} tamanho={20} />
+              <View className="flex-1">
+                <Texto numberOfLines={1}>{p.titulo}</Texto>
+                <Texto estilo="detalhe" tom={'ja' in p && p.ja ? 'atencao' : 'suave'} numberOfLines={1}>
+                  {p.detalhe}
+                </Texto>
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${p.titulo}: ${NOME[p.tipo][0]}. Tocar para trocar o tipo`}
+                onPress={() => trocar(i)}
+                className="min-h-toque justify-center">
+                <View className="rounded-full border border-input px-3 py-1">
+                  <Texto estilo="detalhe" className="font-media">
+                    {TIPOS.find(t => t[0] === p.tipo)![1]}
+                  </Texto>
+                </View>
+              </Pressable>
+            </View>
+          ))}
+        </Grupo>
+      ) : (
+        <Texto estilo="detalhe" tom="suave" className="mb-6 px-2">
+          Separe com vírgula. O Homya entende compra, conta com valor e dia, compromisso e tarefa com dia e hora.
+        </Texto>
+      )}
+      <Botao titulo={new Set(novas.map(p => p.tipo)).size === 1 ? `Anotar ${resumo(novas)}` : novas.length ? `Anotar ${novas.length} coisas` : 'Anotar'} onPress={gravar} />
+    </>
+  );
+}
+
+export function AnotarProvider({ children }: { children: ReactNode }) {
+  const [aberta, setAberta] = useState(false);
+  const abrir = useCallback(() => setAberta(true), []);
+  return (
+    <Ctx.Provider value={abrir}>
+      {children}
+      <Janela aberta={aberta} titulo="Anotar" aoFechar={() => setAberta(false)}>
+        {aberta ? <JanelaAnotar aoFechar={() => setAberta(false)} /> : null}
+      </Janela>
+    </Ctx.Provider>
+  );
+}
