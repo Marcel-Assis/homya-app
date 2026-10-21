@@ -24,6 +24,7 @@ import {
   type Missao,
 } from '@/dados/regras/pontos';
 import { curto } from '@/lib/datas';
+import { AvatarCasa } from './AvatarCasa';
 import { Escudo } from './Escudo';
 
 type Pagina = 'inicio' | 'liga' | 'ligas' | 'dupla' | 'sequencia' | 'loja' | 'premio' | 'semana';
@@ -202,7 +203,7 @@ function LinhaDaCasa({ r }: { r: CasaNaLiga }) {
   return (
     <View className="min-h-toque flex-row items-center gap-3 px-4 py-2" accessible accessibilityLabel={`${r.pos}º, ${r.name}${r.me ? ', a sua casa' : ''}, ${r.pts} pontos`}>
       <Texto estilo="detalhe" tom="suave" className="w-7 text-right">{`${r.pos}º`}</Texto>
-      <Avatar nome={r.name} tamanho={28} />
+      <AvatarCasa avatar={r.avatar} moldura={r.frame} tamanho={28} parado />
       <Texto className={r.me ? 'flex-1 font-semi' : 'flex-1'} tom={r.me ? 'destaque' : 'normal'} numberOfLines={1}>
         {r.me ? `${r.name} (sua casa)` : r.name}
       </Texto>
