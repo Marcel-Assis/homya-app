@@ -1,4 +1,4 @@
-/* Os dados da casa aberta: tarefas, conclusões, contas, compromissos, quem mora e a lista de compras.
+/* Os dados da casa aberta: tarefas, conclusões, contas, compromissos, quem mora, a lista de compras e as últimas idas ao mercado.
    Como no PWA (PARTS em js/core.js): abre com a cópia do aparelho (funciona sem internet), relê do banco ao abrir, ao voltar
    para o app, quando outra pessoa muda algo (tempo real) e quando a fila termina de enviar. Enquanto há mudança na fila,
    a leitura do banco não passa por cima do que a pessoa acabou de fazer. Toda gravação vai pela fila: a tela muda na hora. */
@@ -10,13 +10,24 @@ import { diaLocal, hojeStr, mesChave, somarDias, somarMeses } from '@/lib/datas'
 import { chamarFuncao, gravarLinha, novoId, ouvirFila, tirarDaFila } from './fila';
 import { ehRpc } from './fila-regras';
 import type { Parte } from './regras/anotar';
+import type { Compra, Frequente, ItemCompra, ItemLista, Verba } from './regras/compras';
 import type { Conclusao, Conta, Dados, ItemHoje, Pagamento, Tarefa } from './regras/hoje';
 import { useSessao } from './sessao';
 import { supabase } from './supabase';
 
-export type Compra = { id: string; title: string; quantity: string | null; checked: boolean };
-export type TudoDaCasa = Dados & { compras: Compra[]; frequentes: string[] };
-const VAZIO: TudoDaCasa = { tarefas: [], conclusoes: [], contas: [], pagamentos: [], compromissos: [], membros: [], compras: [], frequentes: [] };
+/* compras: a lista inteira (o que falta e o que já está no carrinho); idas: as últimas compras finalizadas, com os itens delas */
+export type TudoDaCasa = Dados & {
+  compras: ItemLista[];
+  frequentes: Frequente[];
+  idas: Compra[];
+  itensIdas: ItemCompra[];
+  mercado: Verba & { loja: string | null };
+  secoes: Record<string, string>;
+};
+const VAZIO: TudoDaCasa = {
+  tarefas: [], conclusoes: [], contas: [], pagamentos: [], compromissos: [], membros: [], compras: [], frequentes: [], idas: [], itensIdas: [],
+  mercado: { valor: null, periodo: null, loja: null }, secoes: {},
+};
 
 type Ctx = {
   dados: TudoDaCasa;
@@ -27,11 +38,14 @@ type Ctx = {
   pagar: (i: Extract<ItemHoje, { tipo: 'conta' }>) => () => void;
   anotar: (ps: Parte[]) => { n: number; desfazer: () => void };
   recarregar: () => void;
+  /* para as gravações das áreas (src/dados/compras.ts): muda a cópia na hora e guarda no aparelho */
+  mudar: (f: (d: TudoDaCasa) => TudoDaCasa) => void;
+  casaId: string | null;
 };
 const C = createContext<Ctx | null>(null);
 const chave = (casa: string) => `homya-dados-${casa}`;
 
-async function lerDoBanco(): Promise<TudoDaCasa | null> {
+async function lerDoBanco(casaId: string): Promise<TudoDaCasa | null> {
   const desde = somarDias(hojeStr(), -3), mes0 = somarMeses(mesChave(), -4);
   const r = await Promise.all([
     supabase.from('tasks').select('*').or(`status.eq.open,completed_at.gte.${desde}`).order('due_date').limit(2000),
@@ -40,11 +54,18 @@ async function lerDoBanco(): Promise<TudoDaCasa | null> {
     supabase.from('bill_payments').select('id,bill_id,month,amount,paid,paid_by,paid_on').gte('month', mes0).limit(3000),
     supabase.from('events').select('id,title,on_day,at_time,end_day,private,created_by,yearly').order('on_day').limit(1000),
     supabase.from('members').select('user_id,display_name,avatar').order('created_at'),
-    supabase.from('shopping_items').select('id,title,quantity,checked').eq('checked', false).limit(500),
-    supabase.from('shopping_templates').select('title').order('uses', { ascending: false }).limit(300),
+    supabase.from('shopping_items').select('id,title,quantity,checked,checked_at,price,brand,added_by,created_at').order('created_at').limit(800),
+    supabase.from('shopping_templates').select('id,title,quantity,uses').order('uses', { ascending: false }).limit(300),
+    supabase.from('purchases').select('id,purchased_on,store,total,item_count,priced_count,created_by,created_at').order('purchased_on', { ascending: false }).limit(60),
+    supabase.from('purchase_items').select('id,purchase_id,title,quantity,price,brand').limit(3000),
+    supabase.from('households').select('market_budget,market_budget_period,market_budget_extra,market_budget_extra_from,market_store').eq('id', casaId).maybeSingle(),
+    supabase.from('shop_aisles').select('key,aisle'),
   ]);
   if (r.some(x => x.error)) return null; // sem internet (ou o banco recusou): fica com a cópia
-  const [t, c, b, p, e, m, s, f] = r.map(x => (x.data ?? []) as unknown[]);
+  const [t, c, b, p, e, m, s, f, pu, pi] = r.map(x => (x.data ?? []) as unknown[]);
+  const casa = (r[10].data ?? {}) as Record<string, unknown>;
+  const idas = (pu as Compra[]).map(x => ({ ...x, purchased_on: String(x.purchased_on).slice(0, 10), total: Number(x.total) }));
+  const ok = new Set(idas.map(x => x.id));
   return {
     tarefas: t as Tarefa[],
     conclusoes: c as Conclusao[],
@@ -52,8 +73,18 @@ async function lerDoBanco(): Promise<TudoDaCasa | null> {
     pagamentos: (p as Pagamento[]).map(x => ({ ...x, amount: Number(x.amount), month: String(x.month).slice(0, 10) })),
     compromissos: e as Dados['compromissos'],
     membros: m as Dados['membros'],
-    compras: s as Compra[],
-    frequentes: (f as { title: string }[]).map(x => x.title),
+    compras: (s as ItemLista[]).map(x => ({ ...x, price: x.price == null ? null : Number(x.price) })),
+    frequentes: f as Frequente[],
+    idas,
+    itensIdas: (pi as ItemCompra[]).filter(x => ok.has(x.purchase_id)).map(x => ({ ...x, price: x.price == null ? null : Number(x.price) })),
+    mercado: {
+      valor: casa.market_budget == null ? null : Number(casa.market_budget),
+      periodo: (casa.market_budget_period as string) ?? null,
+      extra: casa.market_budget_extra == null ? null : Number(casa.market_budget_extra),
+      extraDesde: (casa.market_budget_extra_from as string) ?? null,
+      loja: (casa.market_store as string) ?? null,
+    },
+    secoes: Object.fromEntries(((r[11].data ?? []) as { key: string; aisle: string }[]).map(x => [x.key, x.aisle])),
   };
 }
 
@@ -78,7 +109,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
 
   const recarregar = useCallback(async () => {
     if (!casaId || pendentes.current) return; // com mudança na fila, espera ela sair (a fila chama de novo)
-    const d = await lerDoBanco();
+    const d = await lerDoBanco(casaId);
     if (!d || pendentes.current) return;
     mudar(() => d);
     setCarregando(false);
@@ -91,7 +122,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
     setCarregando(true);
     ler<TudoDaCasa | null>(chave(casaId), null).then(c => {
       if (!vivo) return;
-      atual.current = c ?? VAZIO;
+      atual.current = c ? { ...VAZIO, ...c } : VAZIO; // a cópia de uma versão anterior pode não ter as partes novas
       setDados(atual.current);
       if (c) setCarregando(false);
       recarregar();
@@ -122,7 +153,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
       espera = setTimeout(recarregar, 800);
     };
     const canal = supabase.channel(`casa-${casaId}`);
-    for (const t of ['tasks', 'completions', 'bills', 'bill_payments', 'events', 'shopping_items'])
+    for (const t of ['tasks', 'completions', 'bills', 'bill_payments', 'events', 'shopping_items', 'shopping_templates', 'purchases'])
       canal.on('postgres_changes', { event: '*', schema: 'public', table: t, filter: `household_id=eq.${casaId}` }, logo);
     canal.subscribe();
     return () => {
@@ -175,7 +206,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
         if (p.tipo === 'compra') {
           if (p.ja) continue;
           const row = { household_id: casaId, title: p.titulo.slice(0, 80), quantity: p.qtd || null, added_by: eu, checked: false };
-          mudar(d => ({ ...d, compras: [...d.compras, { id, title: row.title, quantity: row.quantity, checked: false }] }));
+          mudar(d => ({ ...d, compras: [...d.compras, { id, title: row.title, quantity: row.quantity, checked: false, added_by: eu, created_at: agora }] }));
           gravarLinha('shopping_items', { id }, { ins: row }, casaId);
           feitos.push(['shopping_items', id]);
         } else if (p.tipo === 'conta') {
@@ -220,7 +251,10 @@ export function DadosProvider({ children }: { children: ReactNode }) {
     [eu, casaId, mudar],
   );
 
-  const valor = useMemo(() => ({ dados, carregando, eu, concluir, pagar, anotar, recarregar }), [dados, carregando, eu, concluir, pagar, anotar, recarregar]);
+  const valor = useMemo(
+    () => ({ dados, carregando, eu, concluir, pagar, anotar, recarregar, mudar, casaId }),
+    [dados, carregando, eu, concluir, pagar, anotar, recarregar, mudar, casaId],
+  );
   return <C.Provider value={valor}>{children}</C.Provider>;
 }
 

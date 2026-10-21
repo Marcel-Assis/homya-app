@@ -29,7 +29,7 @@ function JanelaAnotar({ aoFechar }: { aoFechar: () => void }) {
   const [texto, setTexto] = useState('');
   const [trocas, setTrocas] = useState<Record<number, TipoParte>>({});
   const [erro, setErro] = useState<string | undefined>();
-  const ctx = useMemo(() => ({ lista: dados.compras.map(c => c.title), frequentes: dados.frequentes, contas: dados.contas.filter(c => c.active).map(c => c.title) }), [dados]);
+  const ctx = useMemo(() => ({ lista: dados.compras.filter(c => !c.checked).map(c => c.title), frequentes: dados.frequentes.map(f => f.title), contas: dados.contas.filter(c => c.active).map(c => c.title) }), [dados]);
   const brutos = useMemo(() => separar(texto), [texto]);
   const partes = useMemo(() => brutos.map((b, i) => parte(b, trocas[i] ?? adivinhar(b, ctx), ctx)), [brutos, trocas, ctx]);
   const novas = partes.filter(p => !('ja' in p && p.ja));
