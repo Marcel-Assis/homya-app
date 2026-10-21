@@ -29,7 +29,7 @@ export type Cor = (typeof CORES)[number];
 export type Cores = Record<Cor, string>;
 
 /* os degradês da marca, iguais nos dois temas e em todas as paletas, como no manual da Ticto:
-   o frio (índigo → magenta) e o quente (rosa → laranja), sempre dentro de um círculo de borda nítida */
+   o frio (índigo → magenta) e o quente (rosa → laranja), sempre em esferas: a luz nasce de um lado e some antes da borda */
 const BRILHO = { 'brilho-1': '#5D1AFF', 'brilho-2': '#D939BD', 'brilho-3': '#E17A98', 'brilho-4': '#FF9129' };
 
 const BASE: Record<Modo, Cores> = {
