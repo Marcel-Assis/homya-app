@@ -1,4 +1,4 @@
-/* Tema e paleta do app: Automático, Claro ou Escuro, e uma das 6 paletas. Ficam só neste aparelho, como no PWA.
+/* Tema e paleta do app: Automático, Claro ou Escuro, uma das paletas e as cores para daltonismo. Ficam só neste aparelho, como no PWA.
    As cores entram na raiz como variáveis (vars do NativeWind) e também saem em useTema().cores, para o que pede cor
    em JavaScript (ícones, barra de status, navegação). */
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -6,7 +6,7 @@ import { useColorScheme, View } from 'react-native';
 import { vars } from 'nativewind';
 
 import { ler, gravar } from '@/lib/guardado';
-import { coresDe, CORES, PALETA_PADRAO, PALETAS, type Cores, type Modo, type Paleta } from './tokens';
+import { coresDe, CORES, DALTONISMO, PALETA_PADRAO, PALETAS, type Cores, type Daltonismo, type Modo, type Paleta } from './tokens';
 
 export type PrefModo = 'auto' | Modo;
 type Tema = {
@@ -14,6 +14,8 @@ type Tema = {
   modo: Modo;
   prefModo: PrefModo;
   paleta: Paleta;
+  cvd: Daltonismo;
+  setCvd: (d: Daltonismo) => void;
   setPrefModo: (m: PrefModo) => void;
   setPaleta: (p: Paleta) => void;
   /* as variáveis de cor, para o que abre fora da raiz (a Janela, que é um Modal) */
@@ -27,23 +29,25 @@ export function TemaProvider({ children }: { children: ReactNode }) {
   const sistema = useColorScheme();
   const [prefModo, setPrefModo] = useState<PrefModo>('auto');
   const [paleta, setPaleta] = useState<Paleta>(PALETA_PADRAO);
+  const [cvd, setCvd] = useState<Daltonismo>('off');
   const [pronto, setPronto] = useState(false);
 
   useEffect(() => {
-    ler(CHAVE, { modo: 'auto' as PrefModo, paleta: PALETA_PADRAO as Paleta }).then(p => {
+    ler(CHAVE, { modo: 'auto' as PrefModo, paleta: PALETA_PADRAO as Paleta, cvd: 'off' as Daltonismo }).then(p => {
       setPrefModo(p.modo);
+      setCvd(DALTONISMO.some(x => x.id === p.cvd) ? p.cvd : 'off');
       setPaleta(PALETAS.some(x => x.id === p.paleta) ? p.paleta : PALETA_PADRAO); // as paletas de antes (Aurora, Framboesa, Azul…) viram o Índigo
       setPronto(true);
     });
   }, []);
   useEffect(() => {
-    if (pronto) gravar(CHAVE, { modo: prefModo, paleta });
-  }, [pronto, prefModo, paleta]);
+    if (pronto) gravar(CHAVE, { modo: prefModo, paleta, cvd });
+  }, [pronto, prefModo, paleta, cvd]);
 
   const modo: Modo = prefModo === 'auto' ? (sistema === 'dark' ? 'escuro' : 'claro') : prefModo;
-  const cores = useMemo(() => coresDe(modo, paleta), [modo, paleta]);
+  const cores = useMemo(() => coresDe(modo, paleta, cvd), [modo, paleta, cvd]);
   const estilo = useMemo(() => estiloDe(cores), [cores]);
-  const valor = useMemo(() => ({ cores, modo, prefModo, paleta, setPrefModo, setPaleta, estilo }), [cores, modo, prefModo, paleta, estilo]);
+  const valor = useMemo(() => ({ cores, modo, prefModo, paleta, cvd, setCvd, setPrefModo, setPaleta, estilo }), [cores, modo, prefModo, paleta, cvd, estilo]);
 
   return (
     <Ctx.Provider value={valor}>
@@ -58,7 +62,7 @@ export const estiloDe = (cores: Cores) => vars(Object.fromEntries(CORES.map(c =>
 /* um pedaço sempre no escuro: as peças lá dentro (ícones, botões, gráficos) leem as cores escuras */
 export function TemaEscuro({ children }: { children: ReactNode }) {
   const t = useTema();
-  const cores = useMemo(() => coresDe('escuro', t.paleta), [t.paleta]);
+  const cores = useMemo(() => coresDe('escuro', t.paleta, t.cvd), [t.paleta, t.cvd]);
   const valor = useMemo(() => ({ ...t, cores, modo: 'escuro' as Modo, estilo: estiloDe(cores) }), [t, cores]);
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
 }
