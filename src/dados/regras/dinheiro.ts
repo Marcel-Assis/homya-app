@@ -249,9 +249,17 @@ export function mesDinheiro(d: DadosDinheiro, k: string, eu: string, hoje: strin
   const gs = parteCasa ? gsVista.filter(x => x.private) : gsVista;
   const gastos = centavos(gs.reduce((s, x) => s + Number(x.amount), 0)), gPriv = gs.reduce((s, x) => s + (x.private ? Number(x.amount) : 0), 0);
   const contasCasa = centavos(contas - (separa ? priv : 0) + (parteCasa ? parteCasa.v : 0) + gastos - (separa ? gPriv : 0));
+  // por tipo (cats): as contas pelo tipo delas, os gastos pelo deles, o mercado, o carro e a sua parte da casa
+  const tipos: Record<string, number> = {};
+  const somaTipo = (c: string | null | undefined, v: number) => (tipos[c || 'Outros'] = (tipos[c || 'Outros'] || 0) + v);
+  lista.forEach((c, i) => somaTipo(c.category, vals[i].v));
+  gs.forEach(x => somaTipo(x.category, Number(x.amount)));
+  if (mercado) somaTipo('Mercado', mercado);
+  if (carro) somaTipo('Carro', carro);
+  if (parteCasa && parteCasa.v) tipos['Sua parte da casa'] = parteCasa.v;
   const guardarCasa = centavos(guardar - (separa ? lista.reduce((s, c, i) => s + (c.category === 'Guardar' && c.private ? vals[i].v : 0), 0) : 0));
   return {
-    k, vista, lista, pgs, vals, partes, contas, pago, mercado, idas, carro, carroPrev, carroVenc, gastos, gs, gsVista, guardar: guardarCasa, renda, extra, xs, por, parteCasa,
+    k, vista, tipos, lista, pgs, vals, partes, contas, pago, mercado, idas, carro, carroPrev, carroVenc, gastos, gs, gsVista, guardar: guardarCasa, renda, extra, xs, por, parteCasa,
     // o que saiu, inteiro (as contas só suas também), e o que foi guardado: "Saiu no mês" é saiu − guardado (spent e saved)
     saiu: centavos(contas + mercado + carro + (parteCasa ? parteCasa.v : 0) + gastos), guardado: guardar,
     contasCasa, saiuCasa: centavos(contasCasa + mercado + carro), est: vals.some(a => a.est && !a.nada) || carroPrev > 0,
@@ -264,10 +272,16 @@ export type Mes = ReturnType<typeof mesDinheiro>;
 export function totalDoMes(d: DadosDinheiro, k: string, eu: string, hoje: string, vista: Vista = 'tudo') {
   const agora = mesChave(deYmd(hoje)), passou = k < agora;
   const M = mesDinheiro(d, k, eu, hoje, passou, vista); // no mês que passou, a conta sem lançamento não conta
-  if (passou || vista === 'eu') return { M, passou, mercado: M.mercado, mercadoPrevisto: false, sobra: centavos(M.renda - M.saiuCasa), saiu: centavos(M.saiu - M.guardado) };
-  const mk = Math.max(M.mercado, somaIdas(comprasDoMes(d.idas, agora)), somaIdas(comprasDoMes(d.idas, somarMeses(agora, -1))));
+  const mk = passou || vista === 'eu' ? M.mercado : Math.max(M.mercado, somaIdas(comprasDoMes(d.idas, agora)), somaIdas(comprasDoMes(d.idas, somarMeses(agora, -1))));
   const dif = centavos(mk - M.mercado);
-  return { M, passou, mercado: mk, mercadoPrevisto: dif > 0, sobra: centavos(M.renda - M.saiuCasa - dif), saiu: centavos(M.saiu + dif - M.guardado) };
+  // para onde foi (gcats): os tipos com o mercado previsto e sem o Guardar, que não é gasto
+  const tipos = { ...M.tipos };
+  if (dif > 0) tipos.Mercado = centavos((tipos.Mercado || 0) + dif);
+  delete tipos.Guardar;
+  return {
+    M, passou, mercado: mk, mercadoPrevisto: dif > 0, sobra: centavos(M.renda - M.saiuCasa - dif), saiu: centavos(M.saiu + dif - M.guardado),
+    saiuCasa: centavos(M.saiuCasa + dif), est: M.est || dif > 0, tipos,
+  };
 }
 
 /* o que falta pagar no mês: as contas sem pagamento (na dividida, o que falta dela), as atrasadas e o gasto do carro que vence.

@@ -16,6 +16,8 @@ type Props = {
   direita?: string;
   /* sem círculo: um ícone no lugar (o compromisso, que não se conclui) */
   icone?: LucideIcon;
+  /* sem círculo: a bolinha da cor da fatia (a legenda de um gráfico) */
+  marca?: string;
   aoConcluir?: () => void;
   rotuloConcluir?: string;
   feito?: boolean;
@@ -28,13 +30,17 @@ type Props = {
   abreAntes?: boolean;
 };
 
-export function LinhaItem({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConcluir, rotuloConcluir, feito, aoDesmarcar, aoTocar, rotuloTocar, abreAntes }: Props) {
+export function LinhaItem({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConcluir, rotuloConcluir, feito, aoDesmarcar, aoTocar, rotuloTocar, abreAntes, marca }: Props) {
   const [marcado, setMarcado] = useState(!!feito);
   useEffect(() => setMarcado(!!feito), [feito]);
   const det = detalhe.filter(Boolean);
   return (
     <View className="min-h-toque flex-row items-center gap-3 py-2 pl-2 pr-4">
-      {icone ? (
+      {marca ? (
+        <View className="h-11 w-11 items-center justify-center">
+          <View className="h-3 w-3 rounded-full" style={{ backgroundColor: marca }} />
+        </View>
+      ) : icone ? (
         <View className="h-11 w-11 items-center justify-center">
           <Icone icone={icone} tamanho={20} cor="muted-foreground" />
         </View>
