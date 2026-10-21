@@ -55,8 +55,8 @@ export function gravarLinha(t: string, m: Linha, op: { ins?: Linha; patch?: Linh
   agendar();
 }
 
-export function chamarFuncao(rpc: string, args: Linha, casa: string | null) {
-  log = enfileirar(log, { rpc, args, casa, em: new Date().toISOString() });
+export function chamarFuncao(rpc: string, args: Linha, casa: string | null, extra: { cid?: string } = {}) {
+  log = enfileirar(log, { rpc, args, casa, em: new Date().toISOString(), ...extra });
   salvar();
   agendar();
 }
@@ -69,6 +69,19 @@ export function tirarDaFila(achar: (op: Op) => boolean) {
   log = log.filter((_, j) => j !== i);
   salvar();
   return true;
+}
+
+/* "Quanto tempo levou": a conclusão ainda na fila leva o tempo junto; a que já chegou muda pelo id que o banco deu
+   (set_completion_minutes, como o openMinutes do PWA) */
+const idReal = new Map<string, string>();
+export function anotarMinutos(cid: string, min: number, casa: string | null) {
+  const i = log.findIndex((o, j) => (j > 0 || !enviando) && ehRpc(o) && o.cid === cid);
+  if (i >= 0) {
+    log = log.map((o, j) => (j === i ? { ...o, min } : o));
+    salvar();
+    return;
+  }
+  chamarFuncao('set_completion_minutes', { p_completion_id: idReal.get(cid) ?? cid, p_minutes: min }, casa);
 }
 
 /* id novo para uma linha criada no aparelho (o banco aceita o id que vem do app, como no PWA) */
@@ -101,7 +114,7 @@ export async function enviar() {
   try {
     while (log.length) {
       const op = log[0];
-      let r: { error: { message: string } | null; status: number };
+      let r: { error: { message: string } | null; status: number; data?: unknown };
       try {
         r = await mandar(op);
       } catch {
@@ -116,6 +129,11 @@ export async function enviar() {
       }
       if (d === 'sem-login') { semLogin = true; avisar(); return; }
       log = log.slice(1);
+      const id = (r.data as { id?: string } | null)?.id;
+      if (d === 'ok' && ehRpc(op) && op.cid && id) {
+        idReal.set(op.cid, id);
+        if (op.min) log = [{ rpc: 'set_completion_minutes', args: { p_completion_id: id, p_minutes: op.min }, casa: op.casa, em: op.em }, ...log];
+      }
       if (d === 'recusada') aoRecusar(op, r.error?.message ?? '');
       semRede = false;
       salvar();
