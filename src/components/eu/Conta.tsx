@@ -1,11 +1,13 @@
-/* Eu › Sua conta: a política de privacidade, os termos e excluir o cadastro (SHEETS.delacc do PWA). Excluir não tem volta, então
+/* Eu › Sua conta: alterar a senha, a política de privacidade, os termos e excluir o cadastro (SHEETS.delacc do PWA). Excluir não tem volta, então
    pede para escrever EXCLUIR (o erro fica embaixo do campo) e diz antes o que some; a casa onde só tem você some junto. */
 import { useState } from 'react';
 import { View } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 
-import { Botao, Campo, Grupo, Janela, Texto } from '@/components/ui';
+import { Botao, Campo, Grupo, Janela, LinhaChave, Texto, useAviso } from '@/components/ui';
 import { excluirCadastro } from '@/dados/conta';
+import { alterarSenha } from '@/dados/equipe';
+import { problemaDaSenha, SENHA_DICA } from '@/dados/regras/ajuda';
 import { useSessao } from '@/dados/sessao';
 
 export const abrirPrivacidade = () => WebBrowser.openBrowserAsync('https://homya.app/privacidade.html');
@@ -52,6 +54,48 @@ export function JanelaExcluir({ aberta, aoFechar }: { aberta: boolean; aoFechar:
         erro={erro}
       />
       <Botao titulo={enviando ? 'Excluindo…' : 'Excluir meu cadastro'} tipo="perigo" enviando={enviando} onPress={excluir} />
+    </Janela>
+  );
+}
+
+/* Eu › Sua conta › Alterar senha (SHEETS.changepw do PWA): só para quem entra com e-mail e senha. Precisa de internet:
+   a pessoa precisa ver que deu certo antes de esquecer a senha antiga */
+export function JanelaSenha({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
+  const aviso = useAviso();
+  const [senha, setSenha] = useState('');
+  const [ver, setVer] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
+  const fechar = () => (setSenha(''), setErro(null), setVer(false), aoFechar());
+  const salvar = async () => {
+    const p = problemaDaSenha(senha);
+    if (p) return setErro(p);
+    setEnviando(true);
+    const e = await alterarSenha(senha);
+    setEnviando(false);
+    if (e) return setErro(e);
+    fechar();
+    aviso('Senha alterada');
+  };
+  return (
+    <Janela aberta={aberta} titulo="Alterar senha" aoFechar={fechar}>
+      <Campo
+        rotulo="Nova senha"
+        value={senha}
+        onChangeText={t => (setSenha(t), setErro(null))}
+        secureTextEntry={!ver}
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="new-password"
+        textContentType="newPassword"
+        returnKeyType="done"
+        onSubmitEditing={salvar}
+        erro={erro}
+      />
+      <Grupo nota={SENHA_DICA}>
+        <LinhaChave titulo="Mostrar a senha" ligado={ver} aoMudar={setVer} />
+      </Grupo>
+      <Botao titulo={enviando ? 'Salvando…' : 'Salvar nova senha'} enviando={enviando} onPress={salvar} />
     </Janela>
   );
 }
