@@ -1,16 +1,20 @@
 /* Anotar (o + do menu, em qualquer tela): um campo só para "leite, luz dia 10, lixo terça". Enquanto a pessoa escreve,
    aparece o que o Homya entendeu de cada parte (Nielsen 1, status à vista); tocar no tipo troca (compra, conta, tarefa,
-   compromisso) antes de gravar (Nielsen 3 e 5). Grava pela fila, fecha na hora e o aviso tem Desfazer. */
+   compromisso, gasto, abastecer) antes de gravar (Nielsen 3 e 5). Grava pela fila, fecha na hora e o aviso tem Desfazer. */
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import { CalendarDays, CircleCheck, ShoppingCart, Wallet, type LucideIcon } from 'lucide-react-native';
+import { CalendarDays, CircleCheck, Fuel, Receipt, ShoppingCart, Wallet, type LucideIcon } from 'lucide-react-native';
 
 import { Botao, Campo, Grupo, Icone, Janela, Texto, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
-import { MAX_PARTES, TIPOS, parte, separar, adivinhar, type Parte, type TipoParte } from '@/dados/regras/anotar';
+import { MAX_PARTES, faltaNaParte, parte, separar, adivinhar, tiposDe, type Parte, type TipoParte } from '@/dados/regras/anotar';
+import { carroDe, combustivel, preco } from '@/dados/regras/carro';
 
-const ICONE: Record<TipoParte, LucideIcon> = { tarefa: CircleCheck, compra: ShoppingCart, conta: Wallet, compromisso: CalendarDays };
-const NOME: Record<TipoParte, [string, string]> = { tarefa: ['tarefa', 'tarefas'], compra: ['compra', 'compras'], conta: ['conta', 'contas'], compromisso: ['compromisso', 'compromissos'] };
+const ICONE: Record<TipoParte, LucideIcon> = { tarefa: CircleCheck, compra: ShoppingCart, conta: Wallet, compromisso: CalendarDays, gasto: Receipt, abastecer: Fuel };
+const NOME: Record<TipoParte, [string, string]> = { tarefa: ['tarefa', 'tarefas'], compra: ['compra', 'compras'], conta: ['conta', 'contas'], compromisso: ['compromisso', 'compromissos'],
+  gasto: ['gasto', 'gastos'],
+  abastecer: ['abastecimento', 'abastecimentos'],
+};
 
 const Ctx = createContext<() => void>(() => {});
 export const useAbrirAnotar = () => useContext(Ctx);
@@ -29,7 +33,16 @@ function JanelaAnotar({ aoFechar }: { aoFechar: () => void }) {
   const [texto, setTexto] = useState('');
   const [trocas, setTrocas] = useState<Record<number, TipoParte>>({});
   const [erro, setErro] = useState<string | undefined>();
-  const ctx = useMemo(() => ({ lista: dados.compras.filter(c => !c.checked).map(c => c.title), frequentes: dados.frequentes.map(f => f.title), contas: dados.contas.filter(c => c.active).map(c => c.title) }), [dados]);
+  const ctx = useMemo(() => {
+    const c = carroDe(dados.carros), ls = dados.abastecimentos;
+    return {
+      lista: dados.compras.filter(x => !x.checked).map(x => x.title),
+      frequentes: dados.frequentes.map(f => f.title),
+      contas: dados.contas.filter(x => x.active).map(x => x.title),
+      carro: c ? { combustivel: combustivel(c, ls), preco: (f: string) => preco(c, ls, f) } : null,
+    };
+  }, [dados]);
+  const TIPOS = useMemo(() => tiposDe(ctx), [ctx]);
   const brutos = useMemo(() => separar(texto), [texto]);
   const partes = useMemo(() => brutos.map((b, i) => parte(b, trocas[i] ?? adivinhar(b, ctx), ctx)), [brutos, trocas, ctx]);
   const novas = partes.filter(p => !('ja' in p && p.ja));
@@ -41,6 +54,8 @@ function JanelaAnotar({ aoFechar }: { aoFechar: () => void }) {
   const gravar = () => {
     if (!partes.length) return setErro('Escreva o que quer anotar, como "leite, luz dia 10, lixo terça".');
     if (!novas.length) return setErro('Tudo isso já estava anotado. Confira na lista ou em Dinheiro.');
+    const falta = novas.map(faltaNaParte).find(Boolean);
+    if (falta) return setErro(falta);
     const r = anotar(partes);
     aoFechar();
     aviso(`Anotado: ${resumo(novas)}`, { desfazer: r.desfazer });
@@ -91,7 +106,7 @@ function JanelaAnotar({ aoFechar }: { aoFechar: () => void }) {
         </Grupo>
       ) : (
         <Texto estilo="detalhe" tom="suave" className="mb-6 px-2">
-          Separe com vírgula. O Homya entende compra, conta com valor e dia, compromisso e tarefa com dia e hora.
+          Separe com vírgula. O Homya entende compra, conta com valor e dia, gasto com valor, compromisso e tarefa com dia e hora.
         </Texto>
       )}
       <Botao titulo={new Set(novas.map(p => p.tipo)).size === 1 ? `Anotar ${resumo(novas)}` : novas.length ? `Anotar ${novas.length} coisas` : 'Anotar'} onPress={gravar} />

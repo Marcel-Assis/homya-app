@@ -1,0 +1,250 @@
+/* Plano do mês (Dinheiro › Plano, js/plano.js do PWA): a renda dividida em Essencial, Desejos e Guardar (50/30/20, ou a divisão
+   da casa). Na capa, a renda e as três partes, cada uma com quanto vai de quanto cabe, e uma frase do que fazer. Logo abaixo, o
+   que fazer agora ("Guardar R$ X por mês" vira um objetivo de juntar dinheiro, com a conta Guardar), os limites por tipo e os
+   tipos de cada parte (tocar muda a parte do tipo; a conta com parte própria abre a conta). No fim, a configuração: a divisão,
+   o limite por tipo e como funciona. Os números são os do homya.app (src/dados/regras/plano.ts). */
+import { useMemo, useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
+import { ChartPie, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Gauge, Plus, ShoppingCart, Wallet } from 'lucide-react-native';
+
+import { JanelaObjetivo } from '@/components/dinheiro/Guardar';
+import { JanelaConta, JanelaRenda } from '@/components/dinheiro/Janelas';
+import { JanelaDivisao, JanelaLimite, JanelaParte, nomeNoPlano } from '@/components/dinheiro/Plano';
+import { iconeDoTipo } from '@/components/dinheiro/tipos';
+import { Barra, Botao, Capa, Grupo, Icone, Linha, LinhaItem, Segmentado, Tela, Texto, Vazio, useAviso } from '@/components/ui';
+import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
+import { useDados } from '@/dados/dados';
+import type { Vista } from '@/dados/regras/dinheiro';
+import { configDoPlano, divisaoTxt, fraseDoPlano, limiteEstado, limiteTxt, planoDoMes, type GrupoPlano } from '@/dados/regras/plano';
+import { brl, hojeStr, mesChave, nomeMes, somarMeses } from '@/lib/datas';
+import type { Cor } from '@/tema/tokens';
+
+const Maiuscula = (s: string) => s[0].toUpperCase() + s.slice(1);
+const VISTAS: [Vista, string][] = [
+  ['eu', 'Seu'],
+  ['casa', 'Da casa'],
+  ['tudo', 'Tudo'],
+];
+const COR: Record<string, Cor> = { n: 'grafico-1', w: 'grafico-2', s: 'grafico-3' };
+
+/* uma parte na capa: nome e %, quanto vai, a barra e de quanto cabe (a palavra diz o estado; a cor fica na barra) */
+function ParteNaCapa({ x }: { x: GrupoPlano }) {
+  const pc = x.alvo > 0 ? Math.min(1, x.v / x.alvo) : x.v > 0 ? 1 : 0,
+    sobra = Math.round((x.alvo - x.v) * 100) / 100;
+  const estado = x.g === 's' ? (sobra <= 0 ? 'em dia' : `falta ${brl(sobra)}`) : sobra >= 0 ? `ainda cabe ${brl(sobra)}` : `passou ${brl(-sobra)}`;
+  return (
+    <View className="mt-4">
+      <View className="mb-1.5 flex-row items-baseline justify-between">
+        <Texto className="font-semi text-capa-texto">
+          {x.nome}{' '}
+          <Texto estilo="detalhe" className="text-capa-texto opacity-70">
+            {`${x.pct}%`}
+          </Texto>
+        </Texto>
+        <Texto className="font-semi text-capa-texto">{brl(x.v)}</Texto>
+      </View>
+      <Barra pct={pc} cor={COR[x.g]} sobreCapa rotulo={`${x.nome}: ${brl(x.v)} de ${brl(x.alvo)}, ${estado}`} />
+      <View className="mt-1.5 flex-row justify-between">
+        <Texto estilo="detalhe" className="text-capa-texto opacity-70">{`de ${brl(x.alvo)}`}</Texto>
+        <Texto estilo="detalhe" className={x.g !== 's' && sobra < 0 ? 'font-semi text-capa-texto' : 'text-capa-texto opacity-70'}>
+          {estado}
+        </Texto>
+      </View>
+    </View>
+  );
+}
+
+export default function Plano() {
+  const { dados, eu } = useDados();
+  const d = useDadosDinheiro();
+  const { usarComoVerba } = useDinheiro();
+  const aviso = useAviso();
+  const q = useLocalSearchParams<{ k?: string; vista?: Vista }>();
+  const hoje = hojeStr(),
+    agora = mesChave(),
+    euU = eu ?? '';
+  const [k, setK] = useState(q.k && /^\d{4}-\d{2}-01$/.test(q.k) ? q.k : agora);
+  const varios = dados.membros.length > 1;
+  const [vistaSel, setVista] = useState<Vista>(q.vista ?? 'eu');
+  const vista: Vista = varios ? vistaSel : 'tudo';
+  const dep = dados.membros.find(m => m.user_id === eu)?.role === 'dependent',
+    pode = !dep;
+  const [divisao, setDivisao] = useState(false);
+  const [parte, setParte] = useState<string | null>(null);
+  const [limite, setLimite] = useState<{ tipo: string | null } | null>(null);
+  const [renda, setRenda] = useState(false);
+  const [conta, setConta] = useState<string | null>(null);
+  const [objetivo, setObjetivo] = useState<{ novo: true; titulo: string; porMes: number } | null>(null);
+  const [como, setComo] = useState(false);
+
+  const X = useMemo(() => planoDoMes(d, dados.planoDinheiro, k, euU, hoje, vista), [d, dados.planoDinheiro, k, euU, hoje, vista]);
+  const cfg = configDoPlano(dados.planoDinheiro),
+    mes = nomeMes(k);
+  const [n, , s] = X.gs;
+  const temLimite = X.lims.length > 0;
+  const verbaMes = dados.mercado.periodo === 'month' ? dados.mercado.valor : null;
+  const mostraVerba = vista !== 'eu' && !X.passou && X.verba >= 50 && pode && Math.abs((verbaMes || 0) - X.verba) >= 10;
+  const mostraGuardar = !X.passou && X.falta >= 10 && !dep;
+  const casaGuarda = vista !== 'eu' && varios;
+
+  const linhaTipo = (x: GrupoPlano['its'][number]) => (
+    <Linha
+      key={`${x.c}${x.conta ?? ''}`}
+      titulo={x.conta ? x.c : nomeNoPlano(x.c)}
+      icone={iconeDoTipo(x.conta ? (x.tipo ?? 'Outros') : x.c)}
+      valor={brl(x.v)}
+      aoTocar={
+        x.c === 'Sua parte da casa'
+          ? () => setVista('tudo')
+          : x.conta
+            ? () => setConta(x.conta!)
+            : pode
+              ? () => setParte(x.c)
+              : undefined
+      }
+      rotuloAcessivel={`${x.conta ? x.c : nomeNoPlano(x.c)}: ${brl(x.v)}${x.conta ? ', abrir a conta' : pode ? ', mudar a parte' : ''}`}
+    />
+  );
+
+  const comoFunciona = (
+    <View className="mb-6">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: como }}
+        onPress={() => setComo(!como)}
+        className="min-h-toque flex-row items-center justify-between rounded-lg border border-border bg-card px-4">
+        <Texto>{`Como funciona o ${divisaoTxt(cfg.p)}`}</Texto>
+        <Icone icone={como ? ChevronUp : ChevronDown} tamanho={18} cor="muted-foreground" />
+      </Pressable>
+      {como ? (
+        <Texto estilo="detalhe" tom="suave" className="mt-2 px-4">
+          {`A renda do mês se divide em três partes: ${cfg.p[0]}% para o essencial (o que não dá para deixar de pagar), ${cfg.p[1]}% para desejos (o que dá para cortar) e ${cfg.p[2]}% para guardar. Cada tipo de conta entra numa parte; o mercado é essencial. Toque num tipo para mudar a parte dele. “Guardar R$ X por mês” cria um objetivo de juntar dinheiro e a conta Guardar, todo mês; “Usar como verba” põe em Compras quanto cabe de mercado para o essencial não passar.`}
+        </Texto>
+      ) : null}
+    </View>
+  );
+
+  return (
+    <Tela titulo="Plano do mês" voltar={['Dinheiro', '/dinheiro']}>
+      {/* o mês: anterior e próximo */}
+      <View className="mb-3 flex-row items-center justify-between">
+        <Pressable accessibilityRole="button" accessibilityLabel="Mês anterior" onPress={() => setK(somarMeses(k, -1))} className="min-h-toque min-w-toque items-center justify-center">
+          <Icone icone={ChevronLeft} tamanho={22} />
+        </Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Voltar ao mês de hoje" disabled={k === agora} onPress={() => setK(agora)} className="min-h-toque justify-center px-3">
+          <Texto className="font-semi">{`${Maiuscula(mes)} ${k.slice(0, 4)}`}</Texto>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Próximo mês"
+          disabled={k >= somarMeses(agora, 12)}
+          onPress={() => setK(somarMeses(k, 1))}
+          className="min-h-toque min-w-toque items-center justify-center">
+          <Icone icone={ChevronRight} tamanho={22} />
+        </Pressable>
+      </View>
+      {varios ? (
+        <View className="mb-4">
+          <Segmentado rotulo="O que mostrar" opcoes={VISTAS} valor={vista} aoMudar={setVista} />
+        </View>
+      ) : null}
+
+      {!X.renda ? (
+        <>
+          <Vazio
+            icone={Wallet}
+            titulo="Monte o plano do mês"
+            texto={`Informe a renda: o Homya divide em ${cfg.p[0]}% para o essencial, ${cfg.p[1]}% para desejos e ${cfg.p[2]}% para guardar.`}
+            botao={dep ? undefined : { titulo: 'Informar a renda', aoTocar: () => setRenda(true) }}
+          />
+          {comoFunciona}
+        </>
+      ) : (
+        <>
+          {/* 1. A capa: a renda e as três partes, e uma frase do que fazer */}
+          <Capa className="mb-4">
+            <Texto estilo="rotulo" className="text-capa-texto opacity-75">
+              {`${vista === 'eu' ? 'Sua renda' : 'Renda'} de ${mes}`}
+            </Texto>
+            <Texto estilo="numero" className="mt-1 text-capa-texto" accessibilityLiveRegion="polite">
+              {brl(X.renda)}
+            </Texto>
+            {X.gs.map(x => (
+              <ParteNaCapa key={x.g} x={x} />
+            ))}
+            <Texto estilo="detalhe" className="mt-4 text-capa-texto opacity-80">
+              {fraseDoPlano(X, brl)}
+            </Texto>
+          </Capa>
+
+          {/* 2. O que fazer agora: guardar o que falta, como um objetivo de juntar dinheiro com a conta Guardar */}
+          {mostraGuardar ? (
+            <View className="mb-6">
+              <Botao
+                titulo={`Guardar ${brl(X.guardar)} por mês`}
+                tipo="contorno"
+                icone={Plus}
+                onPress={() => setObjetivo({ novo: true, titulo: casaGuarda ? 'Reserva da casa' : 'Reserva', porMes: X.guardar })}
+              />
+            </View>
+          ) : null}
+
+          {/* 3. Os limites por tipo: "ainda dá", como a verba do mercado */}
+          {temLimite ? (
+            <Grupo rotulo="Limites por tipo">
+              {X.lims.map(x => (
+                <LinhaItem
+                  key={x.c}
+                  icone={iconeDoTipo(x.c)}
+                  titulo={nomeNoPlano(x.c)}
+                  detalhe={[limiteTxt(x, brl)]}
+                  estado={limiteEstado(x)}
+                  direita={`de ${brl(x.L)}`}
+                  aoTocar={pode ? () => setLimite({ tipo: x.c }) : undefined}
+                  rotuloTocar={`Mudar o limite de ${nomeNoPlano(x.c)}`}
+                />
+              ))}
+              {pode ? <Linha titulo="Novo limite" icone={Plus} aoTocar={() => setLimite({ tipo: null })} /> : null}
+            </Grupo>
+          ) : null}
+
+          {/* 4. Os tipos de cada parte */}
+          {X.gs.map(x =>
+            x.its.length ? (
+              <Grupo key={x.g} rotulo={`${x.nome} · ${brl(x.v)}`}>
+                {x.its.map(linhaTipo)}
+                {/* para o essencial caber: quanto sobra para o mercado vira a verba do mês em Compras */}
+                {x.g === 'n' && mostraVerba ? (
+                  <Linha
+                    titulo={`Usar ${brl(X.verba)} como verba do mercado`}
+                    icone={ShoppingCart}
+                    detalhe="por mês, em Compras"
+                    aoTocar={() => aviso(`Verba do mercado: ${brl(X.verba)} por mês`, { desfazer: usarComoVerba(X.verba) })}
+                  />
+                ) : null}
+              </Grupo>
+            ) : null,
+          )}
+          {!n.its.length && !s.its.length && !X.gs[1].its.length ? (
+            <Vazio icone={ChartPie} titulo={`Nada em ${mes} ainda`} texto="As contas, os gastos e o mercado do mês entram aqui, cada um na sua parte." />
+          ) : null}
+
+          {/* 5. Configuração: a divisão e o limite por tipo */}
+          <Grupo rotulo="Plano">
+            <Linha titulo="Divisão" icone={ChartPie} valor={divisaoTxt(cfg.p)} aoTocar={() => setDivisao(true)} />
+            {pode && !temLimite ? <Linha titulo="Limite por tipo" icone={Gauge} valor="Nenhum" aoTocar={() => setLimite({ tipo: null })} /> : null}
+          </Grupo>
+          {comoFunciona}
+        </>
+      )}
+
+      <JanelaDivisao aberta={divisao} renda={X.renda} soVer={!pode} aoFechar={() => setDivisao(false)} />
+      <JanelaParte tipo={parte} aoFechar={() => setParte(null)} />
+      <JanelaLimite alvo={limite} k={k} vista={vista} aoFechar={() => setLimite(null)} />
+      <JanelaRenda aberta={renda} mes={k} aoFechar={() => setRenda(false)} />
+      <JanelaConta aberta={!!conta} conta={dados.contas.find(c => c.id === conta) ?? null} mes={k} aoFechar={() => setConta(null)} />
+      <JanelaObjetivo alvo={objetivo} vista={vista} aoFechar={() => setObjetivo(null)} />
+    </Tela>
+  );
+}

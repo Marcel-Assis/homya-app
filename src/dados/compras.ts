@@ -5,8 +5,9 @@ import { useCallback } from 'react';
 import { hojeStr } from '@/lib/datas';
 import { useDados } from './dados';
 import { chamarFuncao, gravarLinha, novoId } from './fila';
+import { mudarLimiteIda } from './mercado';
 import { chaveProduto, lerQtd } from './regras/anotar';
-import { jaNaLista, nomeDaLista, nomeDaNota, nomeDoFrequente, type Compra, type ItemCompra, type ItemLista, type OutroItem } from './regras/compras';
+import { diasDeCompra, jaNaLista, nomeDaLista, nomeDaNota, nomeDoFrequente, voltaDaLista, type Compra, type Frequente, type ItemCompra, type ItemLista, type OutroItem } from './regras/compras';
 import { supabase } from './supabase';
 
 export function useCompras() {
@@ -58,12 +59,18 @@ export function useCompras() {
     [casaId, trocar],
   );
 
-  /* o preço (e a quantidade) do item no carrinho; pôr preço também põe no carrinho */
+  /* o preço (e a quantidade, a marca e o nome) do item no carrinho; pôr preço também põe no carrinho */
   const precificar = useCallback(
-    (i: ItemLista, preco: number | null, quantity?: string | null) => {
+    (i: ItemLista, preco: number | null, quantity?: string | null, mais: { brand?: string | null; title?: string } = {}) => {
       if (!casaId) return () => {};
-      const antes = { price: i.price ?? null, quantity: i.quantity, checked: i.checked, checked_at: i.checked_at ?? null };
-      const patch: Partial<ItemLista> = { price: preco, ...(quantity !== undefined ? { quantity } : {}), ...(i.checked ? {} : { checked: true, checked_at: new Date().toISOString() }) };
+      const antes = { price: i.price ?? null, quantity: i.quantity, checked: i.checked, checked_at: i.checked_at ?? null, brand: i.brand ?? null, title: i.title };
+      const patch: Partial<ItemLista> = {
+        price: preco,
+        ...(quantity !== undefined ? { quantity } : {}),
+        ...(mais.brand !== undefined ? { brand: mais.brand } : {}),
+        ...(mais.title && mais.title !== i.title ? { title: mais.title } : {}),
+        ...(i.checked ? {} : { checked: true, checked_at: new Date().toISOString() }),
+      };
       trocar(i.id, patch);
       gravarLinha('shopping_items', { id: i.id }, { patch }, casaId);
       return () => {
@@ -127,6 +134,7 @@ export function useCompras() {
         },
         casaId,
       );
+      mudarLimiteIda(null); // o limite só desta ida acaba com a compra
       return ida;
     },
     [eu, casaId, dados.compras, mudar],
@@ -243,5 +251,80 @@ export function useCompras() {
     [lembrarEan],
   );
 
-  return { anotarItem, alternar, precificar, mudarItem, excluir, finalizar, repetir, anotarOutro, comprarOutro, mudarOutro, excluirOutro, lembrarEan, buscarEan };
+  /* ---------- repetir na lista (saveRepeat do PWA): o prazo mora no frequente do produto (cria se não houver) ---------- */
+  const repetirNaLista = useCallback(
+    (titulo: string, dias: number | null) => {
+      if (!eu || !casaId) return;
+      const k = chaveProduto(titulo), f = dados.frequentes.find(x => chaveProduto(x.title) === k);
+      const ultima = diasDeCompra(titulo, dados.itensIdas, dados.idas).at(-1);
+      const v = voltaDaLista(dias, ultima, hojeStr());
+      /* o prazo já passou: entra agora na lista (se ainda não estiver), com a quantidade da última compra */
+      if (v.agora && !jaNaLista(titulo, dados.compras)) {
+        const id = novoId(), q = [...dados.itensIdas].reverse().find(i => chaveProduto(i.title) === k)?.quantity ?? f?.quantity ?? null;
+        const row = { household_id: casaId, title: f?.title ?? titulo, quantity: q, added_by: null, auto: true, checked: false, checked_at: null };
+        mudar(d => ({ ...d, compras: [...d.compras, { id, ...row, price: null, created_at: new Date().toISOString() }] }));
+        gravarLinha('shopping_items', { id }, { ins: row }, casaId);
+      }
+      const patch = { repeat_days: dias, repeat_next: v.proxima, ...(dias == null ? {} : { repeat_ask: true }) };
+      if (f) {
+        mudar(d => ({ ...d, frequentes: d.frequentes.map(x => (x.id === f.id ? { ...x, ...patch } : x)) }));
+        gravarLinha('shopping_templates', { id: f.id }, { patch }, casaId);
+      } else {
+        const id = novoId(), row = { household_id: casaId, title: titulo, created_by: eu, ...patch };
+        mudar(d => ({ ...d, frequentes: [...d.frequentes, { id, title: titulo, quantity: null, uses: 0, ...patch }] }));
+        gravarLinha('shopping_templates', { id }, { ins: row }, casaId);
+      }
+    },
+    [eu, casaId, dados.frequentes, dados.itensIdas, dados.idas, dados.compras, mudar],
+  );
+
+  /* a seção do mercado de um produto: vale para a casa toda (o dicionário do app fica como padrão) */
+  const escolherSecao = useCallback(
+    (titulo: string, secao: string) => {
+      const key = chaveProduto(titulo);
+      if (!casaId || !key) return;
+      mudar(d => ({ ...d, secoes: { ...d.secoes, [key]: secao } }));
+      gravarLinha('shop_aisles', { household_id: casaId, key }, { ins: { aisle: secao, updated_at: new Date().toISOString() }, up: 'household_id,key' }, casaId);
+    },
+    [casaId, mudar],
+  );
+
+  /* ---------- Em casa: tem, acabando ou acabou; "Acabou" já põe na lista ---------- */
+  const marcarEstoque = useCallback(
+    (f: Frequente, nivel: number) => {
+      if (!casaId) return { desfazer: () => {} };
+      const antes = { stock: f.stock ?? null, stock_at: f.stock_at ?? null }, patch = { stock: nivel, stock_at: new Date().toISOString() };
+      const troca = (p: Partial<Frequente>) => mudar(d => ({ ...d, frequentes: d.frequentes.map(x => (x.id === f.id ? { ...x, ...p } : x)) }));
+      troca(patch);
+      gravarLinha('shopping_templates', { id: f.id }, { patch }, casaId);
+      const r = nivel === 0 && !jaNaLista(f.title, dados.compras) ? anotarItem(f.title, f.quantity) : null;
+      return {
+        naLista: !!r?.titulo,
+        desfazer: () => {
+          troca(antes);
+          gravarLinha('shopping_templates', { id: f.id }, { patch: antes }, casaId);
+          r?.desfazer?.();
+        },
+      };
+    },
+    [casaId, dados.compras, anotarItem, mudar],
+  );
+  /* tirar de Em casa (o frequente sai; o Histórico continua) */
+  const tirarDeEmCasa = useCallback(
+    (f: Frequente) => {
+      if (!casaId) return () => {};
+      mudar(d => ({ ...d, frequentes: d.frequentes.filter(x => x.id !== f.id) }));
+      gravarLinha('shopping_templates', { id: f.id }, { del: true }, casaId);
+      return () => {
+        mudar(d => ({ ...d, frequentes: [...d.frequentes, f] }));
+        gravarLinha('shopping_templates', { id: f.id }, { ins: { household_id: casaId, title: f.title, quantity: f.quantity, uses: f.uses, repeat_days: f.repeat_days ?? null, repeat_next: f.repeat_next ?? null, stock: f.stock ?? null, stock_at: f.stock_at ?? null } }, casaId);
+      };
+    },
+    [casaId, mudar],
+  );
+
+  return {
+    anotarItem, alternar, precificar, mudarItem, excluir, finalizar, repetir, anotarOutro, comprarOutro, mudarOutro, excluirOutro, lembrarEan, buscarEan,
+    repetirNaLista, escolherSecao, marcarEstoque, tirarDeEmCasa,
+  };
 }
