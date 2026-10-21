@@ -3,9 +3,9 @@
    Agenda no celular (SHEETS.agendalink): o link para assinar no Calendário do iPhone e no Google Agenda, numa página da própria janela.
    Compras: compartilhar os preços das notas (set_share_prices), ligado por padrão. */
 import { useEffect, useState } from 'react';
-import { Linking, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import { Bell, Calendar, CalendarPlus, ChartColumn, Copy, Moon, Receipt, RefreshCw, Trophy, Wallet } from 'lucide-react-native';
+import { Bell, Calendar, CalendarPlus, ChartColumn, Check, Copy, Moon, Receipt, RefreshCw, Trophy, Wallet } from 'lucide-react-native';
 
 import { EscolherPaleta } from '@/components/EscolherPaleta';
 import { Grupo, Icone, Janela, Linha, LinhaChave, Segmentado, Texto, useAviso } from '@/components/ui';
@@ -13,6 +13,7 @@ import { useAvisos } from '@/dados/avisos';
 import { linkAgenda, useCompartilharPrecos } from '@/dados/equipe';
 import { usePerfil } from '@/dados/perfil';
 import { useTema, type PrefModo } from '@/tema/TemaProvider';
+import { DALTONISMO } from '@/tema/tokens';
 
 const MODOS: [PrefModo, string][] = [
   ['auto', 'Automático'],
@@ -134,11 +135,24 @@ function Notificacoes() {
   );
 }
 
+function Exemplo({ titulo, estado, tom }: { titulo: string; estado: string; tom: 'feito' | 'atencao' | 'atrasado' }) {
+  return (
+    <View className="min-h-toque flex-row items-center gap-3 px-4 py-3">
+      <Texto className="flex-1" numberOfLines={1}>
+        {titulo}
+      </Texto>
+      <Texto estilo="detalhe" tom={tom}>
+        {estado}
+      </Texto>
+    </View>
+  );
+}
+
 export function JanelaAparencia({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
-  const { prefModo, setPrefModo } = useTema();
+  const { prefModo, setPrefModo, cvd, setCvd } = useTema();
   return (
     <Janela aberta={aberta} titulo="Aparência" aoFechar={aoFechar}>
-      <Grupo nota="O tema e a cor ficam só neste aparelho.">
+      <Grupo nota="O tema, a cor e as cores para daltonismo ficam só neste aparelho.">
         <View className="gap-3 px-4 py-3">
           <View className="flex-row items-center gap-3">
             <Icone icone={Moon} cor="muted-foreground" tamanho={18} />
@@ -147,6 +161,31 @@ export function JanelaAparencia({ aberta, aoFechar }: { aberta: boolean; aoFecha
           <Segmentado rotulo="Tema" opcoes={MODOS} valor={prefModo} aoMudar={setPrefModo} />
         </View>
         <EscolherPaleta />
+      </Grupo>
+      <Grupo rotulo="Cores para daltonismo" nota="Muda só as cores de feito, atenção e atrasado. A palavra continua junto.">
+        {DALTONISMO.map(d => (
+          <Pressable
+            key={d.id}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: cvd === d.id }}
+            accessibilityLabel={`${d.nome}. ${d.nota}`}
+            onPress={() => setCvd(d.id)}
+            className="min-h-toque flex-row items-center gap-3 px-4 py-3 active:bg-accent">
+            <View className="flex-1">
+              <Texto numberOfLines={2}>{d.nome}</Texto>
+              <Texto estilo="detalhe" tom="suave">
+                {d.nota}
+              </Texto>
+            </View>
+            {cvd === d.id ? <Icone icone={Check} cor="destaque" /> : null}
+          </Pressable>
+        ))}
+      </Grupo>
+      {/* como fica: os três estados nas cores escolhidas, com a palavra junto, como nas listas */}
+      <Grupo rotulo="Como fica">
+        <Exemplo titulo="Pagar a luz" estado="Feito" tom="feito" />
+        <Exemplo titulo="Comprar pão" estado="Vence hoje" tom="atencao" />
+        <Exemplo titulo="Lavar o banheiro" estado="Venceu ontem" tom="atrasado" />
       </Grupo>
     </Janela>
   );

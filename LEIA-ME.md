@@ -96,6 +96,17 @@ As linhas da Casa que abrem uma página (`MaisDaCasa`, em `src/components/casa/M
 - **Alterar senha** (só quem entra com e-mail e senha), **Agenda no celular** (Eu › Ajustes: o link `webcal://` da função `agenda`, com
   copiar, abrir e trocar) e **Compartilhar os preços das notas** (Eu › Ajustes › Compras, `set_share_prices`).
 
+## Boas-vindas e cores para daltonismo
+
+- **Boas-vindas** (`components/eu/BoasVindas.tsx`, regras em `dados/regras/boasvindas.ts`): quem ainda não tem casa vê uma pergunta por tela,
+  como no homya.app. "Começar" pergunta o apelido, com quem mora, o nome da casa (sozinho(a) pula e a casa ganha um nome pronto),
+  "O que você quer resolver agora?" e mostra o resumo com uma chave para cada coisa. "Recebi um convite" pede o código e o apelido.
+  Ao terminar (`dados/boasvindas.ts`): cria a casa e grava pela fila morar sozinho(a) (`lives_alone`), Sem pontos (`set_hide`, que já vem
+  desligado para quem mora sozinho(a)), os blocos do Hoje que a pessoa desligou (`set_tela`), as 3 tarefas prontas de quem quer dividir
+  e as necessidades escolhidas no aparelho (`homya-metas-<casa>`), para os primeiros passos do Hoje.
+- **Cores para daltonismo** (Eu › Aparência): troca só as cores de estado (`coresDe(modo, paleta, cvd)` em `tema/tokens.ts`). Vermelho e verde:
+  feito azul, atrasado magenta. Azul e amarelo: atenção roxo, feito verde-azulado. Fica no aparelho, com o tema e a paleta.
+
 ## Para as lojas (fase 6)
 
 O que já está pronto, sem as contas da Apple e do Google:

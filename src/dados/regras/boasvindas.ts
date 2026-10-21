@@ -1,0 +1,116 @@
+/* Boas-vindas de quem ainda não tem casa (renderOnboarding, ONB_* e doOnboard em js/auth.js do PWA): uma pergunta por tela.
+   Criar: seu apelido · com quem você mora · nome da casa (sozinho(a) pula, a casa ganha um nome pronto) · "O que você quer
+   resolver agora?" · o resumo, com a chave para desligar cada coisa. Convite: o código e o seu apelido.
+   A pessoa diz a necessidade, não a aba: cada resposta liga o que ajuda nela e nada some (todas as abas continuam no menu).
+   As chaves são as do PWA, para a escolha valer nos dois apps. */
+
+export type Caminho = 'criar' | 'entrar';
+export type ComQuem = 'alone' | 'couple' | 'family' | 'shared';
+export type Passo = 'codigo' | 'apelido' | 'quem' | 'casa' | 'metas' | 'resumo';
+
+/* [valor, rótulo, a frase de baixo] */
+export const COM_QUEM: [ComQuem, string, string][] = [
+  ['alone', 'Sozinho(a)', 'Lista calma, sem ranking'],
+  ['couple', 'Casal', 'Dividir é o principal'],
+  ['family', 'Família', 'Com controle para crianças'],
+  ['shared', 'República', 'Contas divididas'],
+];
+
+/* as necessidades (ONB_GOALS): [valor, rótulo, só para quem mora junto] */
+export type Meta = 'lembrar' | 'dividir' | 'mercado' | 'contas' | 'gastos' | 'juntar' | 'cuidar' | 'agenda';
+export const METAS: [Meta, string, boolean?][] = [
+  ['lembrar', 'Não esquecer o que tenho que fazer'],
+  ['dividir', 'Dividir as tarefas da casa', true],
+  ['mercado', 'Gastar menos no mercado'],
+  ['contas', 'Pagar as contas em dia'],
+  ['gastos', 'Saber para onde vai o meu dinheiro'],
+  ['juntar', 'Juntar dinheiro ou sair das dívidas'],
+  ['cuidar', 'Cuidar de mim: água, sono, treino, estudo'],
+  ['agenda', 'Não perder compromissos'],
+];
+export const metasDe = (sozinho: boolean) => METAS.filter(m => !(m[2] && sozinho));
+/* sozinho(a), "Dividir" não vale mesmo se marcado antes de trocar a resposta */
+export const metasLigadas = (escolhidas: Meta[], sozinho: boolean) =>
+  metasDe(sozinho)
+    .map(m => m[0])
+    .filter(m => escolhidas.includes(m));
+
+/* o primeiro passo de cada necessidade (WELCOME_STEP do Hoje do PWA): o que fazer primeiro, com um exemplo */
+export const PRIMEIRO_PASSO: Record<Meta, [string, string]> = {
+  lembrar: ['Anotar o que você precisa fazer', 'dentista quinta 15h'],
+  dividir: ['Combinar as tarefas da casa', 'lixo terça e sexta'],
+  mercado: ['Pôr o que falta comprar', 'leite, pão, café'],
+  contas: ['Cadastrar as contas do mês', 'luz dia 10'],
+  gastos: ['Anotar um gasto de hoje', 'padaria 12,50'],
+  juntar: ['Juntar dinheiro para algo', ''],
+  cuidar: ['Criar um hábito para você', ''],
+  agenda: ['Marcar um compromisso', 'reunião quinta 19h'],
+};
+
+/* o resumo (ONB_RES): [chave, rótulo, as metas que trazem a linha (null: sempre), bloco do Hoje?]. Só o que o app novo tem:
+   os blocos do Hoje que a pessoa liga (Editar Hoje), as 3 tarefas prontas e os pontos */
+export type ItemResumo = 'amanha' | 'mercado' | 'tres' | 'game';
+export const RESUMO: [ItemResumo, string, Meta[] | null, boolean][] = [
+  ['amanha', 'À noite, o que vem amanhã', ['lembrar'], true],
+  ['mercado', 'O que falta comprar', ['mercado'], true],
+  ['tres', '3 tarefas da casa para começar', ['dividir'], false],
+  ['game', 'Pontos e prêmio da semana', null, false],
+];
+export const resumoDe = (metas: Meta[], sozinho: boolean) => {
+  const on = metasLigadas(metas, sozinho);
+  return RESUMO.filter(r => !r[2] || r[2].some(m => on.includes(m)));
+};
+/* sem mexer, tudo vem ligado; sozinho(a), os pontos começam desligados ("lista calma, sem ranking"), e dá para ligar ali mesmo */
+export const ligadoNoResumo = (res: Partial<Record<ItemResumo, boolean>>, k: ItemResumo, sozinho: boolean) => res[k] ?? !(k === 'game' && sozinho);
+
+export const passosDe = (c: Caminho, sozinho: boolean): Passo[] =>
+  c === 'entrar' ? ['codigo', 'apelido'] : ['apelido', 'quem', ...(sozinho ? [] : ['casa' as const]), 'metas', 'resumo'];
+
+/* nomes prontos da casa (HN_IDEAS e HN_SOLO): a sugestão já vem no campo e as fichas (as mesmas 8) trocam */
+export const NOMES_CASA = ['Ninho', 'QG da Galera', 'Toca', 'Lar Doce Lar', 'Cantinho Feliz', 'Base Secreta', 'Refúgio', 'Casa da Árvore'];
+export const NOMES_SOZINHO = [
+  'Meu Cantinho',
+  'Refúgio',
+  'Toca',
+  'Cafofo',
+  'Base Secreta',
+  'Ninho',
+  'Porto Seguro',
+  'Recanto',
+  'Casa do Sol',
+  'Meu Mundo',
+  'Ilha',
+  'Esconderijo',
+];
+export const nomePronto = (sozinho: boolean, sorte = Math.random()) => {
+  const L = sozinho ? NOMES_SOZINHO : NOMES_CASA;
+  return L[Math.floor(sorte * L.length) % L.length];
+};
+
+/* as 3 tarefas prontas de quem quer dividir (ONB_TRES, com a repetição de CI_TASKS do PWA): [nome, repete, a cada, dias da semana] */
+export const TRES: [string, 'd' | 'w', number, number[]][] = [
+  ['Lavar a louça', 'd', 1, []],
+  ['Tirar o lixo', 'w', 1, [1, 3, 5]],
+  ['Limpar o banheiro', 'd', 7, []],
+];
+
+/* o que fica gravado ao terminar, a partir das respostas (doOnboard e orgApply do PWA) */
+export type Respostas = {
+  quem: ComQuem | null;
+  metas: Meta[];
+  res: Partial<Record<ItemResumo, boolean>>;
+};
+export function aplicarDe(r: Respostas) {
+  const sozinho = r.quem === 'alone';
+  const linhas = resumoDe(r.metas, sozinho);
+  const on = (k: ItemResumo) => ligadoNoResumo(r.res, k, sozinho);
+  return {
+    sozinho,
+    metas: metasLigadas(r.metas, sozinho),
+    /* Sem pontos: o placar some (set_hide), como o "Pontos e ranking" de Ajustes */
+    ocultar: on('game') ? [] : ['game'],
+    /* só os blocos que vieram das respostas, e só o que a pessoa desligou (o padrão já é ligado) */
+    blocosDesligados: linhas.filter(l => l[3] && !on(l[0])).map(l => l[0]),
+    tres: linhas.some(l => l[0] === 'tres') && on('tres'),
+  };
+}

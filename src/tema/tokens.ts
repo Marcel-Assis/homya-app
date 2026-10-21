@@ -84,8 +84,30 @@ const TROCAS: Record<Exclude<Paleta, 'indigo'>, Record<Modo, Troca>> = {
   grafite: { claro: { suave: '#EDEDEB', sobreSuave: '#3A3A3A' }, escuro: { suave: '#232325', sobreSuave: '#E4E4E4' } },
 };
 
-export function coresDe(modo: Modo, paleta: Paleta): Cores {
+/* daltonismo (data-cvd do PWA): troca só as cores de estado, que são as que se confundem. Com dificuldade no vermelho e no
+   verde, feito fica azul e atrasado fica magenta (o da marca); com dificuldade no azul e no amarelo, atenção fica roxo e
+   feito fica verde-azulado. O estado continua com a palavra junto (feito, vence hoje, venceu) */
+export type Daltonismo = 'off' | 'rg' | 'by';
+export const DALTONISMO: { id: Daltonismo; nome: string; nota: string }[] = [
+  { id: 'off', nome: 'Cores normais', nota: 'Como o app vem.' },
+  { id: 'rg', nome: 'Dificuldade com vermelho e verde', nota: 'Feito fica azul e atrasado fica magenta.' },
+  { id: 'by', nome: 'Dificuldade com azul e amarelo', nota: 'Atenção fica roxo e feito fica verde-azulado.' },
+];
+type Estado = Partial<Record<'success' | 'warning' | 'destructive' | 'destructive-foreground', string>>;
+const CVD: Record<Exclude<Daltonismo, 'off'>, Record<Modo, Estado>> = {
+  rg: {
+    claro: { success: '#0B62C4', destructive: '#A8248F' },
+    escuro: { success: '#6FB1FF', destructive: '#D939BD', 'destructive-foreground': '#000000' },
+  },
+  by: {
+    claro: { success: '#0F7A6A', warning: '#5F4BB6' },
+    escuro: { success: '#4FD1BD', warning: '#B6A6FF' },
+  },
+};
+
+export function coresDe(modo: Modo, paleta: Paleta, cvd: Daltonismo = 'off'): Cores {
   const c = { ...BASE[modo] };
+  if (cvd !== 'off') Object.assign(c, CVD[cvd]?.[modo]);
   const p = PALETAS.find(x => x.id === paleta);
   if (!p || paleta === 'indigo') return c;
   const t = TROCAS[paleta][modo];

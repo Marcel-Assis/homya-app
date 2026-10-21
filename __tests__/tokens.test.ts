@@ -1,6 +1,6 @@
 /* Tokens: a lista do Tailwind é a mesma do app, toda paleta tem todas as cores, e o texto sobre a cor de destaque
    passa no contraste AA (4,5:1) nos dois temas e nas 6 paletas. */
-import { CORES, PALETAS, coresDe, type Modo } from '../src/tema/tokens';
+import { CORES, DALTONISMO, PALETAS, coresDe, type Modo } from '../src/tema/tokens';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { CORES: LISTA_TAILWIND } = require('../src/tema/cores-lista');
 
@@ -30,5 +30,21 @@ describe.each(MODOS)('tema %s', modo => {
     expect(contraste(c.foreground, c.background)).toBeGreaterThanOrEqual(4.5);
     expect(contraste(c['muted-foreground'], c.card)).toBeGreaterThanOrEqual(4.5);
     expect(contraste(c['secondary-foreground'], c.secondary)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+/* daltonismo: as cores de estado passam no AA sobre o fundo e o cartão, o texto do botão de excluir também,
+   e as três ficam diferentes entre si (é para isso que a opção existe) */
+describe.each(MODOS)('daltonismo no tema %s', modo => {
+  test.each(DALTONISMO.map(d => d.id))('%s', cvd => {
+    const c = coresDe(modo, 'indigo', cvd);
+    for (const k of ['success', 'warning', 'destructive'] as const) {
+      expect(contraste(c[k], c.background)).toBeGreaterThanOrEqual(4.5);
+      expect(contraste(c[k], c.card)).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(contraste(c['destructive-foreground'], c.destructive)).toBeGreaterThanOrEqual(4.5);
+    expect(new Set([c.success, c.warning, c.destructive]).size).toBe(3);
+    if (cvd === 'off') expect(c).toEqual(coresDe(modo, 'indigo'));
+    else expect(c.success).not.toBe(coresDe(modo, 'indigo').success);
   });
 });
