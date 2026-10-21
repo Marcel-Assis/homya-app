@@ -54,7 +54,7 @@ const BASE: Record<Modo, Cores> = {
     'pessoa-1': '#E17A98', 'pessoa-2': '#8B6BFF', 'pessoa-3': '#FF9129', 'pessoa-4': '#2FD3B5', 'pessoa-5': '#D939BD', 'pessoa-6': '#86a9ff',
     'grafico-1': '#FF9129', 'grafico-2': '#8B6BFF', 'grafico-3': '#D939BD', 'grafico-4': '#E17A98', 'grafico-5': '#B07CD8', premio: '#FF9129',
     ...BRILHO,
-    vidro: '#1a1a1cf0', 'vidro-borda': '#ffffff29', capa: '#000000', 'capa-texto': '#ffffff',
+    vidro: '#0c0c0ee6', 'vidro-borda': '#ffffff29', capa: '#000000', 'capa-texto': '#ffffff',
   },
 };
 

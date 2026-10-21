@@ -1,5 +1,5 @@
-/* Hoje: o que eu faço hoje? A capa com o bom-dia (e, na fase 1, o que vence agora, com Pagar a um toque) e, embaixo,
-   a lista do dia com a hora de cada coisa e o círculo de feito. */
+/* Hoje: o que eu faço hoje? O bom-dia grande e fino, com o nome em negrito; logo abaixo, o cartão Agora (a capa preta
+   com o sol), que na fase 1 mostra a próxima coisa com o botão que resolve; depois, a lista do dia. */
 import { Linking } from 'react-native';
 import { Sun } from 'lucide-react-native';
 
@@ -16,19 +16,25 @@ export default function Hoje() {
       titulo="Hoje"
       contexto={dia[0].toUpperCase() + dia.slice(1)}
       cabecalho={
-        <Capa>
-          <Texto estilo="chamada" className="text-capa-texto" accessibilityRole="header">
-            {saudacao()},{'\n'}
-            <Texto estilo="chamada" className="font-media text-capa-texto">
-              {nome}.
-            </Texto>
+        <Texto estilo="chamada" accessibilityRole="header">
+          {saudacao()},{'\n'}
+          <Texto estilo="chamada" className="font-semi">
+            {nome}.
           </Texto>
-          <Texto estilo="detalhe" className="mt-10 text-capa-texto opacity-90">
-            O que vence agora aparece aqui, com o botão para resolver.
-          </Texto>
-        </Capa>
+        </Texto>
       }>
-      <Grupo rotulo="Para hoje">
+      <Capa className="mb-6">
+        <Texto estilo="rotulo" className="text-capa-texto opacity-75">
+          Agora
+        </Texto>
+        <Texto estilo="titulo" className="mt-2 font-regular text-capa-texto">
+          Nada vence agora
+        </Texto>
+        <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">
+          Na próxima fase, a próxima coisa do dia aparece aqui, com o botão para resolver.
+        </Texto>
+      </Capa>
+      <Grupo rotulo="Depois">
         <Vazio
           icone={Sun}
           titulo="Seu dia aparece aqui"

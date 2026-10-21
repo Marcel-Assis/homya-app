@@ -12,8 +12,8 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   quando a cor vai em JavaScript. Nada de cor fixa. Regra 60-30-10: a cor de destaque só no que se toca.
 - **Identidade (estilo Ticto, Gus 21/10)**: paleta Aurora, fonte Hanken Grotesk (peso pela família: `font-leve`…`font-forte`,
   nunca `font-bold`), caixas com borda fina, botão em pílula. Degradê só no sol desfocado (`Sol`, sem borda nenhuma): na capa preta
-  do alto da tela (`Capa`) e no fundo do Entrar; nunca dentro do símbolo. Menu de baixo numa barra de vidro flutuante
-  (`BarraFlutuante`): Hoje · Eu · + · Casa · Dinheiro (Gus, 21/10), com Compras dentro da Casa. Símbolo: o H com o corte sob a barra (`SIMBOLO_H` em `src/components/Logo.tsx`).
+  do alto da tela (`Capa`) e no fundo do Entrar; nunca dentro do símbolo. Menu de baixo "Brilho" (`MenuBrilho`, Gus 21/10):
+  Hoje · Eu · + · Casa · Dinheiro, com Compras dentro da Casa, e ícones próprios no desenho do H (`IconeHomya`; o Hoje é o símbolo). Símbolo: o H com o corte sob a barra (`SIMBOLO_H` em `src/components/Logo.tsx`).
 - **Use as peças de `src/components/ui`** antes de criar outra; peça nova entra lá e no `index.ts`.
 - Ícones só do Lucide (`Icone`), traço 2. Toque com pelo menos 44 px. Campo com letra de 17 px. Erro de campo embaixo do campo, nunca em aviso.
 - Layout ou navegação novos: prints antes, e aplica só com o ok do Marcel ou do Gus. Cada tela passa pelas 10 heurísticas de Nielsen.
