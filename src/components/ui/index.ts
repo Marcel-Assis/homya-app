@@ -15,3 +15,4 @@ export * from './LinhaItem';
 export * from './Graficos';
 export * from './Fichas';
 export * from './Ordenar';
+export * from './Marcas';

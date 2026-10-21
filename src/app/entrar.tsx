@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Captcha, chaveCaptcha } from '@/components/Captcha';
 import { Logo } from '@/components/Logo';
-import { Botao, Campo, Sol, Texto, type CampoRef } from '@/components/ui';
+import { Botao, Campo, MarcaApple, MarcaGoogle, Sol, Texto, type CampoRef } from '@/components/ui';
 import { appleNoAparelho, entrarComApple, entrarComGoogle, entrarComSenha, esqueciSenha } from '@/dados/entrar';
 import { configurado } from '@/dados/supabase';
 import { useTema } from '@/tema/TemaProvider';
@@ -98,9 +98,9 @@ export default function Entrar() {
             style={{ height: 50, marginBottom: 12, opacity: enviando === 'apple' ? 0.5 : 1 }}
           />
         ) : (
-          <Botao titulo="Continuar com a Apple" tipo="contorno" onPress={() => umToque('apple')} enviando={enviando === 'apple'} className="mb-3" />
+          <Botao titulo="Continuar com a Apple" tipo="contorno" marca={<MarcaApple />} onPress={() => umToque('apple')} enviando={enviando === 'apple'} className="mb-3" />
         )}
-        <Botao titulo="Continuar com Google" tipo="contorno" onPress={() => umToque('google')} enviando={enviando === 'google'} />
+        <Botao titulo="Continuar com Google" tipo="contorno" marca={<MarcaGoogle />} onPress={() => umToque('google')} enviando={enviando === 'google'} />
         {erro.social ? (
           <Texto estilo="detalhe" tom="atrasado" className="mt-3" accessibilityLiveRegion="polite">
             {erro.social}
