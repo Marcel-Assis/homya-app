@@ -12,6 +12,8 @@ import { IconeHomya, type NomeIcone } from '@/components/IconesHomya';
 import { useAbrirAnotar } from '@/components/Anotar';
 import { Texto } from '@/components/ui';
 import { cn } from '@/lib/cn';
+import { useBolinhas } from '@/dados/bolinhas';
+import type { Aba } from '@/dados/regras/bolinhas';
 import { useDados } from '@/dados/dados';
 import { useTema } from '@/tema/TemaProvider';
 
@@ -47,6 +49,7 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   /* Dinheiro desligado em Ajustes: a aba some */
   const semDinheiro = (useDados().dados.perfil.ocultos || []).includes('bills');
   const atual = state.routes[state.index]?.name;
+  const novas = useBolinhas(atual);
   if (SEM_MENU.has(atual)) return null;
   return (
     <View className="absolute bottom-0 left-0 right-0 flex-row items-start border-t border-vidro-borda bg-vidro px-1.5 pt-2" style={{ height: ALTURA_MENU + insets.bottom }}>
@@ -69,15 +72,20 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
         if (!rota) return null;
         const nome = descriptors[rota.key].options.title ?? rota.name;
         const aberta = state.index === i || DENTRO[atual] === nomeRota;
+        /* alguém da casa fez algo ali que você não viu (o mesmo que acende o sino) */
+        const nova = !aberta && novas.has(nomeRota as Aba);
         return (
           <Pressable
             key={rota.key}
             accessibilityRole="tab"
             accessibilityState={{ selected: aberta }}
-            accessibilityLabel={nome}
+            accessibilityLabel={nova ? `${nome} (novidade)` : nome}
             onPress={() => (state.index !== i ? navigateToTab(rota.key) : undefined)}
             className="min-h-toque flex-1 items-center gap-1">
-            <IconeHomya nome={ICONE[nomeRota]} aberta={aberta} tamanho={24} />
+            <View>
+              <IconeHomya nome={ICONE[nomeRota]} aberta={aberta} tamanho={24} />
+              {nova ? <View className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-background bg-primary" /> : null}
+            </View>
             <Texto className={cn('text-micro', aberta ? 'font-semi text-foreground' : 'font-media text-muted-foreground')} numberOfLines={1}>
               {nome}
             </Texto>
