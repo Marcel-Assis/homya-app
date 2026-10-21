@@ -270,7 +270,7 @@ export function parte(bruto: string, tipo: TipoParte, ctx: Contexto, hoje = hoje
   }
   if (tipo === 'abastecer') {
     const a = lerAbastecer(bruto, ctx), L = a.valor && a.preco ? a.valor / a.preco : 0;
-    const litros = `cerca de ${L.toLocaleString('pt-BR', { maximumFractionDigits: L < 100 ? 1 : 0 })} L`;
+    const litros = `${L.toLocaleString('pt-BR', { maximumFractionDigits: L < 100 ? 1 : 0 })} L`;
     return { tipo, bruto, ...a, detalhe: [a.valor != null ? brl(a.valor) : 'valor a anotar', L ? litros : 'falta o preço do litro'].join(' · ') };
   }
   const Q = lerQuando(bruto, hoje);

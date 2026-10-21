@@ -4,10 +4,12 @@
 import { abrirCasa, tabelasDa, type Banco } from './apoio/casa-falsa';
 import { useCompras } from '../src/dados/compras';
 import { useNotas } from '../src/dados/notas';
+import { useDados } from '../src/dados/dados';
+import { paraDinheiro, useDinheiro } from '../src/dados/dinheiro';
+import { ctxDe, useCtxHabitos, useHabitos } from '../src/dados/habitos';
+import { carroNoHoje, habitosNoHoje } from '../src/dados/regras/hoje-mais';
 import { useJogo } from '../src/dados/pontos';
 import { ctxCasaDe } from '../src/dados/casa';
-import { paraDinheiro } from '../src/dados/dinheiro';
-import { ctxDe } from '../src/dados/habitos';
 import { semana, metaAutomatica, inicioDaSemana } from '../src/dados/regras/casa';
 import { lerTexto } from '../src/dados/regras/anotar';
 import { produtos, sobraDaVerba } from '../src/dados/regras/compras';
@@ -135,9 +137,49 @@ describe('2. Agora: o que vence hoje, de todas as áreas', () => {
     await casa.fechar();
   });
 
-  test.todo('o hábito do dia aparece no Hoje com o toque do dia (o PWA mostra "+ copo"; o Hoje do app novo ainda não lê os hábitos)');
-  test.todo('o gasto do carro vencido aparece no Hoje (o Hoje do app novo ainda não lê o carro)');
+  test('o hábito do dia e o gasto do carro vencido entram no Hoje; o hábito sai quando é feito, e o da tarefa já no Hoje não repete', async () => {
+    const b = base();
+    const hab = (o: Record<string, unknown>) => ({
+      emoji: null, kind: 'habit', target: 1, start_value: null, unit: null, period: 'day', due: null, private: false, contrib: null, contributors: null, bill_id: null,
+      task_title: null, steps: null, status: 'active', done_at: null, created_by: EU, created_at: '2026-10-01T10:00:00Z', sleep: null, cfg: null, ...o,
+    });
+    b.goals = [hab({ id: 'g1', title: 'Meditar', target: 5, period: 'week' }), hab({ id: 'g2', title: 'Correr', cfg: { mk: ['Correr'] } })];
+    b.tasks = [{ id: 't1', title: 'Correr', due_date: H, due_time: null, status: 'open', assigned_to: null, private: false, recurrence_days: 1, points: 10, created_by: EU }];
+    b.cars = [{ id: 'car1', name: 'Gol', active: true, private: false, kind: 'car', created_by: EU }];
+    b.car_items = [{ id: 'ci1', car_id: 'car1', title: 'Troca de óleo', active: true, every_months: 6, every_km: null, warn_days: 7, hist: [{ d: '2026-04-10', v: 280 }] }];
+    const casa = await abrirCasa(b, useHoje);
+    const linhas = () => casa.c.hoje!.itens.map(i => [i.tipo, i.titulo, i.estado]);
+    expect(linhas()).toEqual([
+      ['carro', 'Troca de óleo', 'atrasado'], // venceu em 10/10
+      ['tarefa', 'Correr', 'normal'],
+      ['habito', 'Meditar', 'normal'], // a corrida já está no Hoje pela tarefa
+    ]);
+    expect(habitosNoHoje(casa.c.ctx!, []).map(i => i.titulo)).toEqual(['Meditar', 'Correr']); // sem a tarefa, a corrida teria a linha dela
+    expect(casa.c.hoje!.agora?.titulo).toBe('Correr'); // o "Agora" é o que se resolve num toque
+    // fiz hoje: o hábito sai do Hoje
+    await casa.fazer(() => casa.c.marcar(casa.c.ctx!.habitos.find(g => g.id === 'g1')!));
+    expect(linhas().map(l => l[1])).toEqual(['Troca de óleo', 'Correr']);
+    // a troca de óleo feita hoje: sai também
+    await casa.fazer(() => casa.c.carroFeito(casa.d.itensCarro[0], 290, H, null));
+    expect(linhas().map(l => l[1])).toEqual(['Correr']);
+    await casa.fechar();
+  });
 });
+
+/* o Hoje como a tela monta: as tarefas, contas e compromissos, mais o carro e os hábitos (src/app/(abas)/index.tsx) */
+function useHoje() {
+  const { dados, eu } = useDados();
+  const ctx = useCtxHabitos();
+  const { marcar } = useHabitos();
+  const { carroFeito } = useDinheiro();
+  const hoje = eu
+    ? montarHoje(dados, eu, H, 600, {
+        carro: carroNoHoje(dados.carros, dados.abastecimentos, dados.itensCarro, dados.membros, eu, H),
+        habitos: ctx ? habitosNoHoje(ctx, dados.tarefas.filter(t => t.status === 'open' && t.due_date <= H)) : [],
+      })
+    : null;
+  return { hoje, ctx, marcar, carroFeito };
+}
 
 /* ---------- 3. O que se compra no Modo mercado vira gasto, Preços e a verba da Dieta ---------- */
 /* o que finish_purchase faz no banco (casa-em-dia, v117) e o gatilho da v31 ("Ida ao mercado" dá 10 pts + 1 por preço, até 20) */
