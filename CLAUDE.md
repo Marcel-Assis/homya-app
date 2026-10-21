@@ -10,7 +10,7 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
 - **Toda gravação passa pela fila** (`gravarLinha`, `chamarFuncao` em `src/dados/fila.ts`): a tela muda na hora e funciona sem internet.
 - **Cores só por token** (`src/tema/tokens.ts` = o design system v5): classes `bg-primary`, `text-muted-foreground`…, ou `useTema().cores`
   quando a cor vai em JavaScript. Nada de cor fixa. Regra 60-30-10: a cor de destaque só no que se toca.
-- **Identidade (estilo Ticto, Gus 21/10)**: paleta Aurora, fonte Hanken Grotesk (peso pela família: `font-leve`…`font-forte`,
+- **Identidade (estilo Ticto, Gus 21/10)**: cores só do brand book da Ticto (paleta padrão Framboesa e as outras 5 tiradas da marca; fora dele só o verde de feito e o vermelho de atrasado), fonte Hanken Grotesk (peso pela família: `font-leve`…`font-forte`,
   nunca `font-bold`), caixas com borda fina, botão em pílula. Degradê só no sol desfocado (`Sol`, sem borda nenhuma): na capa preta
   do alto da tela (`Capa`) e no fundo do Entrar; nunca dentro do símbolo. Menu de baixo "Brilho" (`MenuBrilho`, Gus 21/10):
   Hoje · Eu · + · Casa · Dinheiro, com Compras dentro da Casa, e ícones próprios no desenho do H (`IconeHomya`; o Hoje é o símbolo). Símbolo: o H com o corte sob a barra (`SIMBOLO_H` em `src/components/Logo.tsx`).
