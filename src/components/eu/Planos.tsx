@@ -19,7 +19,7 @@ import { cn } from '@/lib/cn';
 export function JanelaPlanos({ aberta, motivo, aoFechar }: { aberta: boolean; motivo?: string; aoFechar: () => void }) {
   const { plano } = usePerfil();
   const aviso = useAviso();
-  const [per, setPer] = useState<Periodo>('ano');
+  const [per, setPer] = useState<Periodo>('mes');
   const [faq, setFaq] = useState<number | null>(null);
   const { recarregar } = useDados();
   const loja = lojaDisponivel();
@@ -77,7 +77,7 @@ export function JanelaPlanos({ aberta, motivo, aoFechar }: { aberta: boolean; mo
         rotulo="Período"
         opcoes={[
           ['mes', 'Mensal'],
-          ['ano', `Anual · −${economiaDoAnual()}%`],
+          ['ano', `Anual · ${brl(PLAN_MONEY.plus.ano / 12)}/mês`],
         ]}
         valor={per}
         aoMudar={setPer}
@@ -96,8 +96,13 @@ export function JanelaPlanos({ aberta, motivo, aoFechar }: { aberta: boolean; mo
                 <Texto estilo="titulo">{PLAN_NAME[t]}</Texto>
                 <Texto estilo="botao">{`${precoDaLoja(p, brl(v))}/${per === 'ano' ? 'ano' : 'mês'}`}</Texto>
               </View>
+              {per === 'ano' ? (
+                <Texto estilo="detalhe" className="text-right font-forte">
+                  {`Só ${brl(v / 12)} por mês`}
+                </Texto>
+              ) : null}
               <Texto estilo="detalhe" tom="suave" className="mb-3">
-                {per === 'ano' ? `${PLAN_PITCH[t]} · ${brl(v / 12)} por mês` : PLAN_PITCH[t]}
+                {per === 'ano' ? `${PLAN_PITCH[t]} · −${economiaDoAnual()}% no ano` : PLAN_PITCH[t]}
               </Texto>
               {(t === 'max' ? ['Sem limite em tudo', 'Vale para todo mundo da casa', 'Todos os gráficos'] : [...L('plus').slice(0, 4), 'Todos os gráficos']).map(x => (
                 <View key={x} className="flex-row items-center gap-2 py-1">
