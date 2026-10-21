@@ -10,7 +10,7 @@ import { Botao, Campo, Grupo, Icone, Janela, Linha, LinhaChave, Segmentado, Text
 import { useDados } from '@/dados/dados';
 import { useMural, usePode } from '@/dados/pontos';
 import type { Recado } from '@/dados/regras/casa';
-import { curto, diaLocal, hojeStr, somarDias } from '@/lib/datas';
+import { haQuanto } from '@/dados/regras/notas';
 
 const IDEIAS = {
   República: [
@@ -39,16 +39,6 @@ const IDEIAS = {
 type Tipo = keyof typeof IDEIAS;
 export const DIAS_DO_RECADO = 30;
 
-/* "agora", "há 5 min", "há 3 h", "ontem" ou a data (ago do PWA) */
-export function haQuanto(iso: string, agora = new Date()) {
-  const m = Math.round((agora.getTime() - new Date(iso).getTime()) / 6e4);
-  if (m < 1) return 'agora';
-  if (m < 60) return `há ${m} min`;
-  const h = Math.round(m / 60);
-  if (h < 24) return `há ${h} h`;
-  const d = diaLocal(iso);
-  return d === somarDias(hojeStr(agora), -1) ? 'ontem' : curto(d);
-}
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 
 /* o valor da linha Mural na Casa */

@@ -23,6 +23,8 @@ import { supabase } from './supabase';
 import type { Presente, Stats } from './regras/perfil';
 import { INFO_VAZIA, infoDe, type InfoCasa, type Recado, type Voto } from './regras/casa';
 import type { Estoque, Missao } from './regras/pontos';
+import type { Nota } from './regras/notas';
+import type { Filme, ParteDoFilme } from './regras/filmes';
 
 /* compras: a lista inteira (o que falta e o que já está no carrinho); idas: as últimas compras finalizadas, com os itens delas */
 export type TudoDaCasa = Dados & {
@@ -73,6 +75,10 @@ export type TudoDaCasa = Dados & {
   missoes: Missao[];
   pagamentosHarmonia: (Pagamento & { created_at: string | null })[];
   estoque: Estoque[];
+  /* Anotações (notes: as "Só eu" de outra pessoa o banco não entrega) e os Filmes da casa (movies e a parte de cada um, movie_people) */
+  notas: Nota[];
+  filmes: Filme[];
+  pessoasFilmes: ParteDoFilme[];
 };
 export type Plano = { user_id: string; tier: string; until: string | null; lifetime: boolean | null };
 export type Perfil = {
@@ -126,6 +132,9 @@ const VAZIO: TudoDaCasa = {
   missoes: [],
   pagamentosHarmonia: [],
   estoque: [],
+  notas: [],
+  filmes: [],
+  pessoasFilmes: [],
 };
 
 /* o perfil vem à parte: um erro aqui não derruba o resto (fica o que já tinha) */
@@ -247,6 +256,9 @@ async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | 
     supabase.from('duo_missions').select('*').gte('ws', somarDias(hojeStr(), -14)),
     supabase.from('bill_payments').select('id,bill_id,month,amount,paid,paid_by,paid_on,created_at').gte('month', somarMeses(mesChave(), -12)).limit(5000),
     supabase.from('shopping_templates').select('title,stock,stock_at').not('stock', 'is', null).limit(500),
+    supabase.from('notes').select('*').order('created_at').limit(1000),
+    supabase.from('movies').select('*').order('created_at').limit(500),
+    supabase.from('movie_people').select('movie_id,user_id,going,rating,updated_at').limit(3000),
   ]);
   if (r.some(x => x.error)) return null; // sem internet (ou o banco recusou): fica com a cópia
   const metas = ((r[22].data ?? []) as Habito[]).map(g => ({
@@ -319,6 +331,9 @@ async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | 
     missoes: ((r[28].data ?? []) as Missao[]).map(x => ({ ...x, ws: String(x.ws).slice(0, 10) })),
     pagamentosHarmonia: ((r[29].data ?? []) as (Pagamento & { created_at: string | null })[]).map(x => ({ ...x, amount: Number(x.amount), month: String(x.month).slice(0, 10) })),
     estoque: (r[30].data ?? []) as Estoque[],
+    notas: ((r[31].data ?? []) as Nota[]).map(n => ({ ...n, due_on: n.due_on ? String(n.due_on).slice(0, 10) : null })),
+    filmes: ((r[32].data ?? []) as Filme[]).map(m => ({ ...m, genres: m.genres || [], watched_by: m.watched_by || [], watched_on: m.watched_on ? String(m.watched_on).slice(0, 10) : null })),
+    pessoasFilmes: (r[33].data ?? []) as ParteDoFilme[],
   };
 }
 
@@ -418,6 +433,9 @@ export function DadosProvider({ children }: { children: ReactNode }) {
       'house_votes',
       'house_posts',
       'duo_missions',
+      'notes',
+      'movies',
+      'movie_people',
     ])
       canal.on('postgres_changes', { event: '*', schema: 'public', table: t, filter: `household_id=eq.${casaId}` }, logo);
     canal.on('postgres_changes', { event: '*', schema: 'public', table: 'households', filter: `id=eq.${casaId}` }, logo);
