@@ -84,7 +84,7 @@ export default function Historico() {
                 <Linha
                   key={o.k}
                   titulo={o.nome}
-                  detalhe={`${o.idas} ${o.idas === 1 ? 'compra' : 'compras'}${o.n ? ` · mais barato em ${o.ganhou} de ${o.n}` : ''}`}
+                  detalhe={o.n ? `Menor preço em ${o.ganhou} de ${o.n}` : `${o.idas} ${o.idas === 1 ? 'compra' : 'compras'}`}
                   valor={o.pct == null ? 'sem produto em comum' : !lojas.melhor ? undefined : i === 0 ? 'mais barato' : o.pct < 0.05 ? 'mesmo preço' : `${o.pct.toFixed(1).replace('.', ',')}% mais caro`}
                 />
               ))}
