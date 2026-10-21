@@ -113,6 +113,8 @@ export type CtxPerfil = {
   precos: ItemPreco[];
   /* os dias em que a pessoa usou cada parte do app (para a barra da surpresa) */
   usos: { dia: string; parte: string }[];
+  /* as contas pagas (o selo Conta paga: vale o maior entre o banco e o carregado) */
+  pagamentos?: { paid_by?: string | null; paid?: boolean | null }[];
 };
 
 export function nivelDe(total: number) {
@@ -181,7 +183,7 @@ export function selos(c: CtxPerfil, uid: string) {
     early: mx(bk?.early, mine.filter(x => hr(x) < 8).length),
     night: mx(bk?.night, mine.filter(x => hr(x) >= 22).length),
     wknd: mx(bk?.wknd, mine.filter(x => dw(x) === 0 || dw(x) === 6).length),
-    bills_paid: bk?.bills_paid ?? 0,
+    bills_paid: mx(bk?.bills_paid, (c.pagamentos || []).filter(p => p.paid !== false && p.paid_by === uid).length),
   };
   return SELOS.map(([id, nome, como, ok]) => ({ id, nome, como, on: ok(s) }));
 }

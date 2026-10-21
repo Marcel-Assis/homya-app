@@ -25,6 +25,7 @@ export function usePerfil() {
       conclusoes: dados.conclusoes,
       idas: dados.idas,
       precos: dados.itensIdas.map(i => paraComparar(i, dia.get(i.purchase_id) || hoje)),
+      pagamentos: dados.pagamentos,
       usos: usosDe(eu, { conclusoes: dados.conclusoes, entradas: dados.entradas, compras: dados.compras, idas: dados.idas, pagamentos: dados.pagamentos }),
     };
   }, [eu, hoje, dados]);

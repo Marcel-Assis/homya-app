@@ -42,7 +42,7 @@ export function TemaProvider({ children }: { children: ReactNode }) {
 
   const modo: Modo = prefModo === 'auto' ? (sistema === 'dark' ? 'escuro' : 'claro') : prefModo;
   const cores = useMemo(() => coresDe(modo, paleta), [modo, paleta]);
-  const estilo = useMemo(() => vars(Object.fromEntries(CORES.map(c => [`--${c}`, cores[c]]))), [cores]);
+  const estilo = useMemo(() => estiloDe(cores), [cores]);
   const valor = useMemo(() => ({ cores, modo, prefModo, paleta, setPrefModo, setPaleta, estilo }), [cores, modo, prefModo, paleta, estilo]);
 
   return (
@@ -50,6 +50,17 @@ export function TemaProvider({ children }: { children: ReactNode }) {
       <View style={[{ flex: 1, backgroundColor: cores.background }, estilo]}>{children}</View>
     </Ctx.Provider>
   );
+}
+
+/* as variáveis de cor de um tema (o Homya Plus usa o escuro dentro de qualquer tema, com a paleta da pessoa) */
+export const estiloDe = (cores: Cores) => vars(Object.fromEntries(CORES.map(c => [`--${c}`, cores[c]])));
+
+/* um pedaço sempre no escuro: as peças lá dentro (ícones, botões, gráficos) leem as cores escuras */
+export function TemaEscuro({ children }: { children: ReactNode }) {
+  const t = useTema();
+  const cores = useMemo(() => coresDe('escuro', t.paleta), [t.paleta]);
+  const valor = useMemo(() => ({ ...t, cores, modo: 'escuro' as Modo, estilo: estiloDe(cores) }), [t, cores]);
+  return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
 }
 
 export function useTema() {

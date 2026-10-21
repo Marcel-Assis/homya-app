@@ -12,6 +12,7 @@ import { IconeHomya, type NomeIcone } from '@/components/IconesHomya';
 import { useAbrirAnotar } from '@/components/Anotar';
 import { Texto } from '@/components/ui';
 import { cn } from '@/lib/cn';
+import { useDados } from '@/dados/dados';
 import { useTema } from '@/tema/TemaProvider';
 
 export const ALTURA_MENU = 70;
@@ -43,12 +44,12 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   const insets = useSafeAreaInsets();
   const { cores } = useTema();
   const anotar = useAbrirAnotar();
+  /* Dinheiro desligado em Ajustes: a aba some */
+  const semDinheiro = (useDados().dados.perfil.ocultos || []).includes('bills');
   const atual = state.routes[state.index]?.name;
   if (SEM_MENU.has(atual)) return null;
   return (
-    <View
-      className="absolute bottom-0 left-0 right-0 flex-row items-start border-t border-vidro-borda bg-vidro px-1.5 pt-2"
-      style={{ height: ALTURA_MENU + insets.bottom }}>
+    <View className="absolute bottom-0 left-0 right-0 flex-row items-start border-t border-vidro-borda bg-vidro px-1.5 pt-2" style={{ height: ALTURA_MENU + insets.bottom }}>
       {ORDEM.map(nomeRota => {
         if (nomeRota === '+')
           return (
@@ -62,6 +63,7 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
               </Pressable>
             </View>
           );
+        if (nomeRota === 'dinheiro' && semDinheiro) return null;
         const i = state.routes.findIndex(r => r.name === nomeRota);
         const rota = state.routes[i];
         if (!rota) return null;

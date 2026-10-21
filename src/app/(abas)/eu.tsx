@@ -1,13 +1,15 @@
 /* Eu: como eu estou? (viewGoals e o perfil do PWA, num lugar só). No alto, a capa com os anéis de todos os seus hábitos, em
    fileiras de 4 (tocar abre o hábito); depois "Hoje" (o que pede algo hoje, com o toque do dia na linha) e o resto em andamento.
-   No fim, o raro: Sua semana, Seu mês, os pausados e conquistados, as ideias e Respirar; e você (aparência e conta). */
+   No fim, o raro: Sua semana, Seu mês, os pausados e conquistados, as ideias e Respirar; e você (perfil e bordas, Homya Plus,
+   Ajustes, Aparência e a conta). Hábitos desligado em Ajustes some com a parte de cima. */
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Calendar, ChartColumn, Check, House, Lightbulb, LogOut, Moon, Plus, Trophy, User, Wind } from 'lucide-react-native';
+import { Calendar, ChartColumn, Check, Gem, House, Lightbulb, LogOut, Palette, Plus, Settings, Sparkles, Trophy, Wind } from 'lucide-react-native';
 
-import { Avatar } from '@/components/Avatar';
-import { EscolherPaleta } from '@/components/EscolherPaleta';
-import { Anel, Botao, Campo, Capa, Fichas, Grupo, Icone, Janela, Linha, Segmentado, Tela, Texto, useAviso } from '@/components/ui';
+import { Anel, Capa, Fichas, Grupo, Icone, Janela, Linha, Tela, Texto } from '@/components/ui';
+import { JanelaAjustes, JanelaAparencia } from '@/components/eu/Ajustes';
+import { CartaoPerfil, JanelaPerfil } from '@/components/eu/Perfil';
+import { JanelaPlanos } from '@/components/eu/Planos';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
 import { JanelaIdeias, formDe as formDaIdeia } from '@/components/eu/JanelaIdeias';
 import { JanelaSemana, type Periodo } from '@/components/eu/JanelaSemana';
@@ -23,37 +25,35 @@ import { ideias, type Ideia } from '@/dados/regras/habitos/ideias';
 import { NOTAS_SEMANA, notaDa, resumoDoMes } from '@/dados/regras/habitos/mes';
 import { emojiDe } from '@/dados/regras/habitos/tipos';
 import { useSessao } from '@/dados/sessao';
-import { useTema, type PrefModo } from '@/tema/TemaProvider';
-
-const MODOS: [PrefModo, string][] = [
-  ['auto', 'Automático'],
-  ['claro', 'Claro'],
-  ['escuro', 'Escuro'],
-];
+import { usePerfil } from '@/dados/perfil';
+import { bordaDe, nomeDaBorda } from '@/dados/regras/perfil';
+import { PLAN_NAME } from '@/dados/regras/planos';
 
 export default function Eu() {
-  const { casa, casas, escolherCasa, mudarApelido, sair } = useSessao();
+  const { casa, casas, escolherCasa, sair } = useSessao();
   const { dados } = useDados();
   const { ctx } = useHabitos();
-  const { prefModo, setPrefModo } = useTema();
-  const aviso = useAviso();
-  const [janela, setJanela] = useState<'' | 'apelido' | 'casa' | 'ideias' | 'respirar'>('');
+  const { ctx: ctxP, jogo, ligados, plano, cheio, ocultos } = usePerfil();
+  const [janela, setJanela] = useState<'' | 'casa' | 'ideias' | 'respirar' | 'ajustes' | 'aparencia'>('');
+  const [perfil, setPerfil] = useState<'editar' | 'bordas' | null>(null);
+  const [planos, setPlanos] = useState<string | null>(null);
   const [habito, setHabito] = useState<AlvoHabito>(null);
   const [semana, setSemana] = useState<Periodo | null>(null);
   const [calma, setCalma] = useState<Habito | null>(null);
   const [luta, setLuta] = useState<Habito | null>(null);
   const [passado, setPassado] = useState(false);
-  const [nome, setNome] = useState('');
-  const [erro, setErro] = useState<string | null>(null);
   if (!casa) return null;
 
-  const A = ctx ? aba(ctx) : null;
+  const A = ctx && !ocultos.includes('goals') ? aba(ctx) : null;
+  /* no limite do plano, criar abre o Homya Plus */
+  const novo = (x: Exclude<AlvoHabito, null | { id: string }> = { novo: true }) =>
+    cheio('goals') ? setPlanos(`Você chegou ao limite de hábitos do ${PLAN_NAME[plano]}. O que já existe continua igual.`) : setHabito(x);
   const abrir = (id: string) => setHabito({ id });
   const respirar = (g: Habito | null) => (setCalma(g), setJanela('respirar'));
   const ideia = (x: Ideia) => {
     const { kind, inicial } = formDaIdeia(x);
     setJanela('');
-    setHabito({ novo: true, kind, inicial });
+    novo({ novo: true, kind, inicial });
   };
   const ativos = A ? A.hoje.length + A.resto.length : 0;
   const sugestoes = ctx
@@ -68,22 +68,6 @@ export default function Eu() {
   const nota = ctx ? notaDa(dados.notasSemana, ctx.eu, w) : null;
   const mes = ctx ? resumoDoMes(ctx) : null;
   const passados = A ? A.pausados.length + A.conquistados.length : 0;
-
-  const abrirApelido = () => {
-    setNome(casa.display_name);
-    setErro(null);
-    setJanela('apelido');
-  };
-  const salvarApelido = () => {
-    const n = nome.trim();
-    if (!n) return setErro('Escreva como a casa te chama, com até 20 letras.');
-    if (n.length > 20) return setErro('Use até 20 letras: o apelido aparece no ranking e nas tarefas.');
-    const antes = casa.display_name;
-    setJanela('');
-    if (n === antes) return;
-    mudarApelido(n);
-    aviso('Apelido salvo', { desfazer: () => mudarApelido(antes) });
-  };
 
   return (
     <Tela titulo="Eu" contexto={casa.display_name}>
@@ -143,7 +127,7 @@ export default function Eu() {
           {A.resto.map(g => (
             <LinhaHabito key={g.id} g={g} c={ctx} rapido aoAbrir={() => abrir(g.id)} aoRespirar={() => respirar(g)} aoLutar={() => setLuta(g)} />
           ))}
-          <Linha titulo="Novo hábito" icone={Plus} aoTocar={() => setHabito({ novo: true })} />
+          <Linha titulo="Novo hábito" icone={Plus} aoTocar={() => novo()} />
         </Grupo>
       ) : null}
 
@@ -158,13 +142,15 @@ export default function Eu() {
       ) : null}
 
       {/* 3. o raro, no fim: acompanhamento, pausados, ideias e Respirar (em crise, a um toque) */}
-      <Grupo rotulo="Acompanhar">
-        <Linha titulo="Sua semana" icone={Calendar} valor={nota ? NOTAS_SEMANA[nota.rating]?.[1] : 'Como foi?'} aoTocar={() => setSemana('w')} />
-        <Linha titulo="Seu mês" icone={ChartColumn} valor={mes ? mes.split(' · ')[0] : undefined} aoTocar={() => setSemana('m')} />
-        {passados ? <Linha titulo="Pausados e conquistados" icone={Trophy} valor={String(passados)} aoTocar={() => setPassado(!passado)} /> : null}
-        {ativos ? <Linha titulo="Ideias para você" icone={Lightbulb} aoTocar={() => setJanela('ideias')} /> : null}
-        <Linha titulo="Respirar" icone={Wind} aoTocar={() => respirar(null)} />
-      </Grupo>
+      {A ? (
+        <Grupo rotulo="Acompanhar">
+          <Linha titulo="Sua semana" icone={Calendar} valor={nota ? NOTAS_SEMANA[nota.rating]?.[1] : 'Como foi?'} aoTocar={() => setSemana('w')} />
+          <Linha titulo="Seu mês" icone={ChartColumn} valor={mes ? mes.split(' · ')[0] : undefined} aoTocar={() => setSemana('m')} />
+          {passados ? <Linha titulo="Pausados e conquistados" icone={Trophy} valor={String(passados)} aoTocar={() => setPassado(!passado)} /> : null}
+          {ativos ? <Linha titulo="Ideias para você" icone={Lightbulb} aoTocar={() => setJanela('ideias')} /> : null}
+          <Linha titulo="Respirar" icone={Wind} aoTocar={() => respirar(null)} />
+        </Grupo>
+      ) : null}
       {A && ctx && passado && A.pausados.length ? (
         <Grupo rotulo={`Pausados · ${A.pausados.length}`}>
           {A.pausados.map(g => (
@@ -180,32 +166,16 @@ export default function Eu() {
         </Grupo>
       ) : null}
 
-      {/* 4. você */}
-      <View className="mb-6 mt-2 flex-row items-center gap-4">
-        <Avatar nome={casa.display_name} tamanho={60} />
-        <View className="flex-1">
-          <Texto estilo="titulo" numberOfLines={1}>
-            {casa.display_name}
-          </Texto>
-          <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
-            {casa.name}
-          </Texto>
-        </View>
-      </View>
-
-      <Grupo rotulo="Aparência" nota="O tema e a cor ficam só neste aparelho.">
-        <View className="gap-3 px-4 py-3">
-          <View className="flex-row items-center gap-3">
-            <Icone icone={Moon} cor="muted-foreground" tamanho={18} />
-            <Texto>Tema</Texto>
-          </View>
-          <Segmentado rotulo="Tema" opcoes={MODOS} valor={prefModo} aoMudar={setPrefModo} />
-        </View>
-        <EscolherPaleta />
+      {/* 4. você: o perfil, as bordas, o plano e os ajustes */}
+      <CartaoPerfil aoAbrir={() => setPerfil('editar')} />
+      <Grupo>
+        {jogo ? <Linha titulo="Bordas e títulos" icone={Sparkles} valor={ctxP ? nomeDaBorda(bordaDe(ctxP, ctxP.eu)) : undefined} aoTocar={() => setPerfil('bordas')} /> : null}
+        {ligados ? <Linha titulo="Homya Plus" icone={Gem} valor={PLAN_NAME[plano]} aoTocar={() => setPlanos('')} /> : null}
+        <Linha titulo="Ajustes" icone={Settings} aoTocar={() => setJanela('ajustes')} />
+        <Linha titulo="Aparência" icone={Palette} aoTocar={() => setJanela('aparencia')} />
       </Grupo>
 
       <Grupo rotulo="Sua conta">
-        <Linha icone={User} titulo="Apelido" valor={casa.display_name} aoTocar={abrirApelido} />
         <Linha icone={House} titulo="Casa aberta" valor={casa.name} aoTocar={casas.length > 1 ? () => setJanela('casa') : undefined} />
         <Linha icone={LogOut} titulo="Sair" perigo aoTocar={sair} />
       </Grupo>
@@ -216,22 +186,10 @@ export default function Eu() {
       <Respirar aberta={janela === 'respirar'} g={calma} aoFechar={() => (setJanela(''), setCalma(null))} />
       <Luta g={luta} aoFechar={() => setLuta(null)} />
 
-      <Janela aberta={janela === 'apelido'} titulo="Apelido" aoFechar={() => setJanela('')}>
-        <Campo
-          rotulo="Como a casa te chama"
-          value={nome}
-          onChangeText={t => {
-            setNome(t);
-            setErro(null);
-          }}
-          maxLength={24}
-          autoFocus
-          returnKeyType="done"
-          onSubmitEditing={salvarApelido}
-          erro={erro}
-        />
-        <Botao titulo="Salvar" onPress={salvarApelido} />
-      </Janela>
+      {perfil ? <JanelaPerfil aberta inicial={perfil} aoFechar={() => setPerfil(null)} /> : null}
+      <JanelaAjustes aberta={janela === 'ajustes'} aoFechar={() => setJanela('')} />
+      <JanelaAparencia aberta={janela === 'aparencia'} aoFechar={() => setJanela('')} />
+      <JanelaPlanos aberta={planos != null} motivo={planos || undefined} aoFechar={() => setPlanos(null)} />
 
       <Janela aberta={janela === 'casa'} titulo="Casa aberta" aoFechar={() => setJanela('')}>
         <Grupo nota="Vale só neste aparelho: no outro celular, a casa aberta continua a mesma.">
