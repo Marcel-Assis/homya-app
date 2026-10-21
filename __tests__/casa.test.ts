@@ -1,5 +1,5 @@
 /* A Casa no app novo: o Dia da faxina (o horário de cada passo), a linha curta de cada cômodo e o "Na casa" */
-import { horariosDaFaxina, naCasa, resumoDoComodo, tarefaDaFaxina, INFO_VAZIA, type CtxCasa } from '../src/dados/regras/casa';
+import { horariosDaFaxina, naCasa, pedidosDaCasa, resumoDoComodo, tarefaDaFaxina, INFO_VAZIA, type CtxCasa } from '../src/dados/regras/casa';
 
 const hoje = '2026-10-21';
 const membros = [
@@ -82,4 +82,40 @@ test('Na casa: a votação em que é a sua vez vem primeiro; o que é só seu ou
   const e = naCasa(c, { compras: [], pagamentos: [], contas: [], recados: [] });
   expect(e.map(x => x.texto)).toEqual(['Marcel propõe meta de 300 pts', 'Marcel fez Louça']);
   expect(e[0].tipo === 'voto' && e[0].minhaVez).toBe(true);
+});
+
+test('para você responder: só as votações em que é a sua vez, a que fecha hoje primeiro', () => {
+  const voto = (id: string, o = {}) => ({
+    id,
+    kind: 'goal' as const,
+    task_id: null,
+    change: { week_goal: 300 },
+    created_by: 'ma',
+    yes_ids: ['ma'],
+    no_ids: [],
+    status: 'open',
+    created_at: '2026-10-20T10:00:00Z',
+    ends_at: '2026-10-23T10:00:00Z',
+    ...o,
+  });
+  const c = ctx({
+    tarefas: [t('Lixo', hoje)],
+    votos: [
+      voto('depois'),
+      voto('hoje', { kind: 'task', task_id: 'Lixo', change: null, ends_at: hoje + 'T22:00:00' }),
+      voto('meu', { created_by: 'eu', yes_ids: ['eu'] }),
+      voto('votei', { yes_ids: ['ma', 'eu'] }),
+      voto('sumiu', { kind: 'task', task_id: 'Apagada', change: null }),
+      voto('fechada', { ends_at: '2026-10-20T10:00:00Z' }),
+    ],
+  });
+  const p = pedidosDaCasa(c);
+  expect(p.map(x => [x.id, x.texto, x.fecha, x.sim])).toEqual([
+    ['hoje', 'Marcel pediu para tirar “Lixo”', 'Fecha hoje', 'Tirar'],
+    ['depois', 'Marcel propõe meta de 300 pts', 'Fecha em 2 dias', 'Concordo'],
+  ]);
+  expect(p[0].hoje).toBe(true);
+  /* sem Pontos e ranking, a de meta não aparece; o dependente não vota */
+  expect(pedidosDaCasa(c, false).map(x => x.id)).toEqual(['hoje']);
+  expect(pedidosDaCasa({ ...c, membros: [{ ...membros[0], role: 'dependent' }, membros[1]] })).toEqual([]);
 });

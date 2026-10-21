@@ -2,6 +2,8 @@
    só o que é seu (com você, só seu ou de qualquer pessoa da casa); primeiro o que venceu, depois o que tem hora, em ordem,
    e por fim o que é para hoje sem hora. A conta que outra pessoa paga fica em Dinheiro, não no seu Hoje. */
 import { deYmd, diaLocal, diasNoMes, hora, mesChave, minutosDe, somarMeses } from '@/lib/datas';
+import type { ItemCarro } from './carro';
+import type { Habito } from './habitos/base';
 
 export type Tarefa = {
   id: string;
@@ -59,6 +61,8 @@ export type Conta = {
   created_by?: string | null;
   /* o tipo (Energia, Cartão, Guardar…) e os valores antigos do valor fixo: usados em Dinheiro */
   category?: string | null;
+  /* a parte do Plano só desta conta (Essencial, Desejos, Guardar); sem ela, a do tipo */
+  plan_group?: string | null;
   amount_hist?: { to: string; v: number }[] | null;
 };
 export type Pagamento = { id: string; bill_id: string; month: string; amount: number; paid: boolean | null; paid_by: string | null; paid_on: string | null };
@@ -77,6 +81,7 @@ export type Membro = {
   display_name: string;
   avatar: string | null;
   role?: string | null;
+  perms?: Record<string, boolean> | null;
   pix?: string | null;
   title?: string | null;
   border?: number | null;
@@ -90,7 +95,10 @@ export type Dados = { tarefas: Tarefa[]; conclusoes: Conclusao[]; contas: Conta[
 export type ItemHoje =
   | { tipo: 'tarefa'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: string | null; t: Tarefa }
   | { tipo: 'conta'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; c: Conta; mes: string; valor: number | null; simples: boolean }
-  | { tipo: 'compromisso'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: string | null; e: Compromisso };
+  | { tipo: 'compromisso'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: string | null; e: Compromisso }
+  /* o gasto do carro vencido ou de hoje (troca de óleo, revisão) e o hábito que pede algo hoje: montados em hoje-mais.ts */
+  | { tipo: 'carro'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; it: ItemCarro; valor: number | null }
+  | { tipo: 'habito'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; g: Habito };
 export type Estado = 'atrasado' | 'hoje' | 'normal';
 
 /* forMe do PWA (js/core.js): com você, sem ninguém, ou com alguém que já não mora na casa */
@@ -162,8 +170,10 @@ export function compromissoHoje(e: Compromisso, hoje: string) {
 
 export type Hoje = { itens: ItemHoje[]; agora: ItemHoje | null; feitas: Conclusao[]; nAtrasadas: number };
 
-/* agoraMin: os minutos do dia agora (para escolher o que vem "Agora": o que venceu, senão o próximo com hora, senão o primeiro) */
-export function montarHoje(d: Dados, eu: string, hoje: string, agoraMin: number): Hoje {
+/* agoraMin: os minutos do dia agora (para escolher o que vem "Agora": o que venceu, senão o próximo com hora, senão o primeiro).
+   mais: o carro e os hábitos de hoje (hoje-mais.ts); o carro vencido entra com o que venceu, o de hoje e os hábitos no fim,
+   como em hojeRows do PWA. O "Agora" é sempre uma tarefa, conta ou compromisso: o carro e o hábito têm o toque deles na linha. */
+export function montarHoje(d: Dados, eu: string, hoje: string, agoraMin: number, mais: { carro?: ItemHoje[]; habitos?: ItemHoje[] } = {}): Hoje {
   const abertas = d.tarefas.filter(t => t.status === 'open' && t.due_date <= hoje && ehMinha(t, eu, d.membros));
   const freq = (t: Tarefa) => !!t.recurrence_days && t.recurrence_days <= 7; // limpeza que se repete: pede atenção, não "atrasa"
   const atrasadas = abertas.filter(t => t.due_date < hoje && !freq(t)).sort((a, b) => a.due_date.localeCompare(b.due_date));
@@ -187,23 +197,30 @@ export function montarHoje(d: Dados, eu: string, hoje: string, agoraMin: number)
       detalhe: [e.at_time ? hora(e.at_time.slice(0, 5)) : 'o dia todo', 'compromisso'],
     }));
 
-  const vencidas = [...contas.filter(c => c.estado === 'atrasado'), ...atrasadas.map(linhaT)];
+  const carro = mais.carro ?? [];
+  const vencidas = [...contas.filter(c => c.estado === 'atrasado'), ...carro.filter(c => c.estado === 'atrasado'), ...atrasadas.map(linhaT)];
   const comHora = [...doDia.filter(t => t.due_time).map(linhaT), ...comps.filter(c => c.hora)].sort((a, b) => minutosDe(a.hora!) - minutosDe(b.hora!));
-  const semHora = [...comps.filter(c => !c.hora), ...contas.filter(c => c.estado === 'hoje'), ...doDia.filter(t => !t.due_time).map(linhaT)];
+  const semHora = [
+    ...comps.filter(c => !c.hora),
+    ...contas.filter(c => c.estado === 'hoje'),
+    ...carro.filter(c => c.estado !== 'atrasado'),
+    ...doDia.filter(t => !t.due_time).map(linhaT),
+    ...(mais.habitos ?? []),
+  ];
   const itens = [...vencidas, ...comHora, ...semHora];
 
-  const fazer = (i: ItemHoje) => i.tipo !== 'compromisso';
+  const fazer = (i: ItemHoje) => i.tipo === 'tarefa' || i.tipo === 'conta';
   const proxima = comHora.find(i => minutosDe(i.hora!) >= agoraMin - 30); // o que começou há pouco ainda é "agora"
-  const agora = vencidas[0] ?? proxima ?? semHora.find(fazer) ?? null;
+  const agora = vencidas.find(fazer) ?? proxima ?? semHora.find(fazer) ?? null;
 
   const feitas = d.conclusoes.filter(c => c.user_id === eu && diaLocal(c.completed_at) === hoje).sort((a, b) => b.completed_at.localeCompare(a.completed_at));
   return { itens, agora, feitas, nAtrasadas: vencidas.length };
 }
 
-/* teto do "Para hoje" (HOJE_MAX do PWA): até 8 linhas; o que venceu e o que tem hora ficam sempre à vista */
+/* teto do "Para hoje" (HOJE_MAX do PWA): até 8 linhas; o que venceu, o que tem hora e o hábito do dia ficam sempre à vista */
 export const HOJE_MAX = 8;
 export function cortar(itens: ItemHoje[]) {
-  const fixa = (i: ItemHoje) => i.estado === 'atrasado' || !!i.hora;
+  const fixa = (i: ItemHoje) => i.estado === 'atrasado' || !!i.hora || i.tipo === 'habito';
   let sobra = Math.max(3, HOJE_MAX - itens.filter(fixa).length);
   const vis = itens.filter(i => fixa(i) || sobra-- > 0);
   return itens.length - vis.length <= 1 ? { vis: itens, resto: 0 } : { vis, resto: itens.length - vis.length };

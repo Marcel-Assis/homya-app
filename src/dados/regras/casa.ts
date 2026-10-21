@@ -416,6 +416,37 @@ export const proximoSabado = (hoje: string) => {
   return d;
 };
 
+/* ---------- Para você responder: as votações em que é a sua vez (HOJE_PEDIDOS de js/votos.js) ---------- */
+/* "Bia propõe meta de 300 pts", "Você pediu para tirar “Lixo”" */
+export function textoDoVoto(c: CtxCasa, v: Voto) {
+  const quem = v.created_by === c.eu ? 'Você' : (c.membros.find(m => m.user_id === v.created_by)?.display_name ?? 'Alguém');
+  if (v.kind === 'goal') return `${quem} ${v.created_by === c.eu ? 'propôs' : 'propõe'} ${textoDaMudanca(c.info, v.change || {})}`;
+  const t = c.tarefas.find(x => x.id === v.task_id);
+  return `${quem} pediu para tirar “${t?.title ?? 'uma tarefa'}”`;
+}
+/* é a sua vez: a proposta é de outra pessoa, você ainda não votou e não é dependente */
+export const minhaVez = (c: CtxCasa, v: Voto) => v.created_by !== c.eu && !meuVoto(c, v) && !ehDependente(c.membros.find(m => m.user_id === c.eu));
+export type PedidoVoto = { id: string; v: Voto; quem: string; texto: string; fecha: string; hoje: boolean; sim: string; nao: string };
+/* o que o sino conta e o Hoje mostra: a votação que fecha hoje vai inteira no alto do Hoje; a de tarefa que já saiu não conta */
+export function pedidosDaCasa(c: CtxCasa, jogo = true): PedidoVoto[] {
+  return votosAbertos(c, jogo)
+    .filter(v => minhaVez(c, v) && (v.kind === 'goal' || c.tarefas.some(t => t.id === v.task_id)))
+    .sort((a, b) => a.ends_at.localeCompare(b.ends_at))
+    .map(v => {
+      const d = diasEntre(c.hoje, diaLocal(v.ends_at));
+      return {
+        id: v.id,
+        v,
+        quem: v.created_by,
+        texto: textoDoVoto(c, v),
+        fecha: d <= 0 ? 'Fecha hoje' : d === 1 ? 'Fecha amanhã' : `Fecha em ${d} dias`,
+        hoje: d <= 0,
+        sim: v.kind === 'goal' ? 'Concordo' : 'Tirar',
+        nao: 'Manter',
+      };
+    });
+}
+
 /* ---------- Na casa: o que os outros fizeram (como a atividade do sino do PWA) ---------- */
 export type Evento =
   | { tipo: 'voto'; id: string; quando: string; quem: string; texto: string; v: Voto; minhaVez: boolean }
@@ -443,16 +474,15 @@ export function naCasa(c: CtxCasa, f: FontesNaCasa, jogo = true): Evento[] {
   const de = somarDias(c.hoje, -2),
     nome = (id: string) => (id === c.eu ? 'Você' : (c.membros.find(m => m.user_id === id)?.display_name ?? 'Alguém')),
     recente = (iso?: string | null) => !!iso && diaLocal(iso) >= de;
-  const votos = votosAbertos(c, jogo).map(v => {
-    const t = v.kind === 'task' ? c.tarefas.find(x => x.id === v.task_id) : null;
-    const quem = nome(v.created_by);
-    const texto =
-      v.kind === 'goal'
-        ? `${quem} ${v.created_by === c.eu ? 'propôs' : 'propõe'} ${textoDaMudanca(c.info, v.change || {})}`
-        : `${quem} pediu para tirar “${t?.title ?? 'uma tarefa'}”`;
-    const minhaVez = v.created_by !== c.eu && !meuVoto(c, v) && !ehDependente(c.membros.find(m => m.user_id === c.eu));
-    return { tipo: 'voto' as const, id: 'v' + v.id, quando: v.created_at, quem: v.created_by, texto, v, minhaVez };
-  });
+  const votos = votosAbertos(c, jogo).map(v => ({
+    tipo: 'voto' as const,
+    id: 'v' + v.id,
+    quando: v.created_at,
+    quem: v.created_by,
+    texto: textoDoVoto(c, v),
+    v,
+    minhaVez: minhaVez(c, v),
+  }));
   const out: Evento[] = [];
   for (const x of c.conclusoes)
     if (!x.private && x.user_id !== c.eu && recente(x.completed_at))

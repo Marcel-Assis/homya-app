@@ -72,7 +72,8 @@ export function GrupoGuardar({ vista, aoAbrir, aoNovo }: { vista: Vista; aoAbrir
 type Pagina = { p: 'ver' } | { p: 'lancar'; m: 'in' | 'out' } | { p: 'editar' };
 
 /* a janela: com id, o objetivo aberto; com "novo", o formulário de um novo (já da casa, na visão Da casa) */
-export function JanelaObjetivo({ alvo, vista, aoFechar }: { alvo: { id: string } | { novo: true } | null; vista: Vista; aoFechar: () => void }) {
+/* alvo novo com titulo e porMes: vem do Plano ("Guardar R$ X por mês"), já com o nome e quanto guardar por mês */
+export function JanelaObjetivo({ alvo, vista, aoFechar }: { alvo: { id: string } | { novo: true; titulo?: string; porMes?: number } | null; vista: Vista; aoFechar: () => void }) {
   const { dados } = useDados();
   const [pag, setPag] = useState<Pagina>({ p: 'ver' });
   const [criado, setCriado] = useState<string | null>(null);
@@ -96,7 +97,13 @@ export function JanelaObjetivo({ alvo, vista, aoFechar }: { alvo: { id: string }
   return (
     <Janela aberta={!!alvo} titulo={titulo} aoFechar={fechar} aoVoltar={!novo && pag.p !== 'ver' ? () => setPag({ p: 'ver' }) : undefined}>
       {novo ? (
-        <FormObjetivo key="novo" g={null} daCasa={vista === 'casa'} aoFim={idNovo => (idNovo ? setCriado(idNovo) : fechar())} />
+        <FormObjetivo
+          key="novo"
+          g={null}
+          inicial={alvo && 'novo' in alvo ? alvo : undefined}
+          daCasa={vista === 'casa' || (!!alvo && 'porMes' in alvo && vista !== 'eu' && dados.membros.length > 1)}
+          aoFim={idNovo => (idNovo ? setCriado(idNovo) : fechar())}
+        />
       ) : g ? (
         pag.p === 'lancar' ? (
           <Lancar key={`l${pag.m}`} g={g} m={pag.m} aoFim={() => setPag({ p: 'ver' })} />
@@ -273,18 +280,18 @@ function Lancar({ g, m: m0, aoFim }: { g: Objetivo; m: 'in' | 'out'; aoFim: () =
 
 /* o formulário: nome, juntar ou quitar, quanto, até quando, onde guardar (a conta "Guardar") ou a conta que abate a dívida, quem vê.
    aoFim recebe o id do novo (abre nele), "" ao salvar a mudança e null ao excluir */
-function FormObjetivo({ g, daCasa, aoFim }: { g: Objetivo | null; daCasa: boolean; aoFim: (id: string | null) => void }) {
+function FormObjetivo({ g, inicial, daCasa, aoFim }: { g: Objetivo | null; inicial?: { titulo?: string; porMes?: number }; daCasa: boolean; aoFim: (id: string | null) => void }) {
   const { dados, eu } = useDados();
   const { salvarObjetivo, excluirObjetivo } = useDinheiro();
   const aviso = useAviso();
   const hoje = hojeStr();
-  const [titulo, setTitulo] = useState(g?.title ?? '');
+  const [titulo, setTitulo] = useState(g?.title ?? inicial?.titulo ?? '');
   const [tipo, setTipo] = useState<'save' | 'debt'>(g?.kind === 'debt' ? 'debt' : 'save');
   const [alvo, setAlvo] = useState(escrito(g?.target));
   const [prazo, setPrazo] = useState(g?.due ?? '');
   const [soEu, setSoEu] = useState(g ? !!g.private : !daCasa);
   const [criarConta, setCriarConta] = useState(true);
-  const [porMes, setPorMes] = useState('');
+  const [porMes, setPorMes] = useState(inicial?.porMes ? escrito(inicial.porMes) : '');
   const [conta, setConta] = useState(g?.bill_id ?? '');
   const [erros, setErros] = useState<Partial<Record<'titulo' | 'alvo' | 'porMes', string>>>({});
   const casa = dados.membros.length > 1;

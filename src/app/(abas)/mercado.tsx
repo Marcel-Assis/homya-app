@@ -5,18 +5,21 @@ import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ShoppingCart } from 'lucide-react-native';
+import { Receipt, ShoppingCart } from 'lucide-react-native';
 
-import { Botao, Campo, Grupo, Janela, LinhaItem, Segmentado, Tela, Texto, Vazio, useAviso } from '@/components/ui';
+import { JanelaMercado, type PagMercado } from '@/components/compras/Mercado';
+import { JanelaNota } from '@/components/compras/NotaFiscal';
+import { JanelaPreco } from '@/components/compras/Preco';
+
+import { Botao, Campo, Fichas, Grupo, Janela, LinhaItem, Segmentado, Tela, Texto, Vazio, useAviso } from '@/components/ui';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { chaveProduto } from '@/dados/regras/anotar';
-import { fraseVerba, lerValor, porSecao, sobraDaVerba, totalCarrinho, ultimosPrecos, type ItemLista } from '@/dados/regras/compras';
-import { brl, curto, hojeStr, somarDias } from '@/lib/datas';
+import { useLimiteIda } from '@/dados/mercado';
+import { chaveDoMercado, fraseVerba, lojasDasCompras, porSecao, sequenciaDasSecoes, sobraDaIda, sobraDaVerba, totalCarrinho, ultimosPrecos, type ItemLista } from '@/dados/regras/compras';
+import { brl, hojeStr, somarDias } from '@/lib/datas';
 
-type Preco = { preco: number; dia: string; qtd: string | null } | undefined;
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
-const valorEscrito = (v: number | null | undefined) => (v == null ? '' : v.toFixed(2).replace('.', ','));
 
 export default function Mercado() {
   const { dados } = useDados();
@@ -25,14 +28,18 @@ export default function Mercado() {
   const insets = useSafeAreaInsets();
   const [aberto, setAberto] = useState<ItemLista | null>(null);
   const [finalizando, setFinalizando] = useState(false);
+  const [pag, setPag] = useState<PagMercado | null>(null);
+  const [nota, setNota] = useState<{ loja: string } | null>(null);
+  const limite = useLimiteIda();
 
   const precos = useMemo(() => ultimosPrecos(dados.itensIdas, dados.idas), [dados.itensIdas, dados.idas]);
   const faltam = dados.compras.filter(i => !i.checked);
   const carrinho = dados.compras.filter(i => i.checked).sort((a, b) => String(b.checked_at ?? '').localeCompare(String(a.checked_at ?? '')));
-  const grupos = useMemo(() => porSecao(faltam, dados.secoes), [faltam, dados.secoes]);
+  const seq = useMemo(() => sequenciaDasSecoes(dados.mercado.ordens, chaveDoMercado(dados.mercado.loja, dados.idas)), [dados.mercado.ordens, dados.mercado.loja, dados.idas]);
+  const grupos = useMemo(() => porSecao(faltam, dados.secoes, seq), [faltam, dados.secoes, seq]);
   const total = totalCarrinho(dados.compras);
   const semPreco = carrinho.filter(i => i.price == null).length;
-  const verba = sobraDaVerba(dados.mercado, total, dados.idas, hojeStr());
+  const verba = limite ? sobraDaIda(limite, total) : sobraDaVerba(dados.mercado, total, dados.idas, hojeStr());
   const ultimo = (i: ItemLista) => precos.get(chaveProduto(i.title));
 
   return (
@@ -86,21 +93,29 @@ export default function Mercado() {
       {/* a barra do carrinho, sempre à vista: total, verba e Finalizar */}
       <View className="absolute bottom-0 left-0 right-0 border-t border-vidro-borda bg-vidro px-4 pt-3" style={{ paddingBottom: insets.bottom + 12 }}>
         <View className="flex-row items-center gap-3">
-          <View className="flex-1">
+          {/* tocar no total abre a verba (e o "só nesta ida") */}
+          <Pressable accessibilityRole="button" accessibilityHint="Abre a verba do mercado" onPress={() => setPag('verba')} className="flex-1">
             <Texto estilo="titulo" accessibilityLiveRegion="polite">
               {brl(total)}
             </Texto>
             <Texto estilo="detalhe" tom={verba && verba.sobra < 0 ? 'atrasado' : 'suave'} numberOfLines={2}>
               {fraseVerba(verba) ?? (carrinho.length ? `${n(carrinho.length, 'item', 'itens')} no carrinho${semPreco ? `, ${semPreco} sem preço` : ''}` : 'Carrinho vazio')}
             </Texto>
-          </View>
+          </Pressable>
           <Botao titulo="Finalizar" disabled={!carrinho.length} onPress={() => setFinalizando(true)} />
         </View>
       </View>
 
-      <Janela aberta={!!aberto} titulo={aberto?.title ?? ''} aoFechar={() => setAberto(null)}>
-        {aberto ? <PrecoDoItem key={aberto.id} item={aberto} ultimo={ultimo(aberto)} aoFechar={() => setAberto(null)} /> : null}
-      </Janela>
+      <JanelaPreco item={aberto ? (dados.compras.find(i => i.id === aberto.id) ?? null) : null} aoFechar={() => setAberto(null)} />
+      <JanelaMercado inicio={pag} aoFechar={() => setPag(null)} />
+      <JanelaNota
+        aberta={!!nota}
+        loja={nota?.loja}
+        aoFechar={() => {
+          setNota(null);
+          if (!dados.compras.some(i => i.checked)) router.navigate('/compras');
+        }}
+      />
       <Janela aberta={finalizando} titulo="Finalizar compra" aoFechar={() => setFinalizando(false)}>
         {finalizando ? (
           <Finalizar
@@ -111,6 +126,10 @@ export default function Mercado() {
               setFinalizando(false);
               router.navigate('/compras');
             }}
+            aoNota={loja => {
+              setFinalizando(false);
+              setNota({ loja });
+            }}
           />
         ) : null}
       </Janela>
@@ -118,59 +137,14 @@ export default function Mercado() {
   );
 }
 
-/* o preço: valor e quantidade; o último preço pago fica à vista, como sugestão (Nielsen 6) */
-function PrecoDoItem({ item, ultimo, aoFechar }: { item: ItemLista; ultimo: Preco; aoFechar: () => void }) {
-  const { precificar } = useCompras();
-  const aviso = useAviso();
-  const [valor, setValor] = useState(valorEscrito(item.price));
-  const [qtd, setQtd] = useState(item.quantity ?? '');
-  const [erro, setErro] = useState<string | null>(null);
-  const salvar = () => {
-    const v = lerValor(valor);
-    if (Number.isNaN(v)) return setErro('Escreva só o número, como 12,90.');
-    const desfazer = precificar(item, v, qtd.trim() || null);
-    aoFechar();
-    if (!item.checked) aviso(`No carrinho: ${item.title}`, { desfazer });
-  };
-  return (
-    <>
-      <Campo
-        rotulo="Preço (R$)"
-        value={valor}
-        onChangeText={v => {
-          setValor(v);
-          setErro(null);
-        }}
-        keyboardType="decimal-pad"
-        placeholder={ultimo ? valorEscrito(ultimo.preco) : '0,00'}
-        autoFocus
-        returnKeyType="done"
-        onSubmitEditing={salvar}
-        erro={erro}
-      />
-      <Campo rotulo="Quanto" value={qtd} onChangeText={setQtd} placeholder="2 kg, 1 pacote, 12 un" returnKeyType="done" onSubmitEditing={salvar} />
-      {ultimo ? (
-        <Pressable accessibilityRole="button" onPress={() => setValor(valorEscrito(ultimo.preco))} className="mb-4 min-h-toque justify-center px-2">
-          <Texto estilo="detalhe" tom="suave">
-            {`Da última vez: ${brl(ultimo.preco)}${ultimo.qtd ? ` (${ultimo.qtd})` : ''}, em ${curto(ultimo.dia)}. `}
-            <Texto estilo="detalhe" className="font-semi">
-              Usar
-            </Texto>
-          </Texto>
-        </Pressable>
-      ) : null}
-      <Botao titulo={item.checked ? 'Salvar' : 'Pôr no carrinho'} onPress={salvar} />
-    </>
-  );
-}
-
 /* finalizar: onde e quando; o resto (itens e preços) já está no carrinho */
-function Finalizar({ total, itens, semPreco, aoTerminar }: { total: number; itens: number; semPreco: number; aoTerminar: () => void }) {
+function Finalizar({ total, itens, semPreco, aoTerminar, aoNota }: { total: number; itens: number; semPreco: number; aoTerminar: () => void; aoNota: (loja: string) => void }) {
   const { dados } = useDados();
   const { finalizar } = useCompras();
   const aviso = useAviso();
   const [loja, setLoja] = useState(dados.mercado.loja ?? dados.idas[0]?.store ?? '');
   const [quando, setQuando] = useState<'hoje' | 'ontem'>('hoje');
+  const lojas = lojasDasCompras(dados.idas).map(l => l.nome).slice(0, 5);
   const terminar = () => {
     const ida = finalizar(loja, quando === 'hoje' ? hojeStr() : somarDias(hojeStr(), -1));
     if (!ida) return;
@@ -186,6 +160,7 @@ function Finalizar({ total, itens, semPreco, aoTerminar }: { total: number; iten
         {`${n(itens, 'item', 'itens')}${semPreco ? `, ${semPreco} sem preço (não entram no total)` : ''}`}
       </Texto>
       <Campo rotulo="Onde" value={loja} onChangeText={setLoja} placeholder="Nome do mercado" returnKeyType="done" />
+      {lojas.length ? <Fichas rotulo="Mercados" opcoes={lojas.map(x => [x, x] as [string, string])} valor={lojas.includes(loja) ? loja : null} aoTocar={setLoja} className="-mt-1 mb-4" /> : null}
       <View className="mb-6">
         <Segmentado
           rotulo="Quando"
@@ -198,6 +173,10 @@ function Finalizar({ total, itens, semPreco, aoTerminar }: { total: number; iten
         />
       </View>
       <Botao titulo="Finalizar compra" onPress={terminar} />
+      <Botao titulo="Tem a nota fiscal? Ler o QR" tipo="texto" icone={Receipt} className="mt-2" onPress={() => aoNota(loja)} />
+      <Texto estilo="detalhe" tom="suave" className="mt-2 px-2 text-center">
+        Os itens saem da lista e passam para o Histórico.
+      </Texto>
     </>
   );
 }

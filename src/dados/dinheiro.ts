@@ -14,16 +14,19 @@ import {
   centavos,
   dividasDaConta,
   guardarValorAntigo,
+  novaRegra,
   pagamentoDe,
   paga,
   partesDaConta,
   partesPagas,
   valorDoMes,
   type DadosDinheiro,
+  type Extra,
   type Gasto,
   type ParteConta,
 } from './regras/dinheiro';
 import type { Conta, Pagamento } from './regras/hoje';
+import { tipoDaConta, type Parte, type PlanoDinheiro } from './regras/plano';
 
 /* os dados da casa com a cotação do dia, do jeito que as regras de Dinheiro leem */
 export const paraDinheiro = (d: TudoDaCasa, cotacao: DadosDinheiro['cotacao']): DadosDinheiro => ({ ...d, cotacao, dividirMercado: !!d.planoDinheiro?.mk });
@@ -50,6 +53,9 @@ export type FormConta = {
   mes: string;
   soEu: boolean;
   quemPaga: string | null;
+  /* o tipo (Energia, Cartão…; na nova, sem escolha, vem do nome) e a parte do Plano só desta conta (sem ela, a do tipo) */
+  tipo?: string | null;
+  parte?: Parte | null;
 };
 
 /* o objetivo de juntar dinheiro ou quitar dívida (o formulário) */
@@ -126,6 +132,8 @@ export function useDinheiro() {
         installments: f.repete === 'p' ? f.parcelas : null,
         start_month: f.repete === '0' ? null : f.mes,
         assigned_to: f.soEu ? null : f.quemPaga,
+        category: f.tipo !== undefined ? f.tipo : antiga ? (antiga.category ?? null) : tipoDaConta(f.titulo),
+        plan_group: f.parte !== undefined ? f.parte : (antiga?.plan_group ?? null),
         ...(f.repete === 'y' || antiga?.yearly ? { yearly: f.repete === 'y' } : {}),
       };
       if (antiga) {
@@ -153,6 +161,47 @@ export function useDinheiro() {
         desfazer: () => {
           mudar(d => ({ ...d, contas: d.contas.filter(c => c.id !== id) }));
           gravarLinha('bills', { id }, { del: true }, casaId);
+        },
+      };
+    },
+    [eu, casaId, mudar, dados.pagamentos],
+  );
+
+  /* mudou a repetição de uma conta que já tem pagamento (billNewRule): encerra a antiga e cria a nova a partir do primeiro mês
+     sem pagamento dela, do mês aberto (K) em diante. Devolve o mês em que a regra nova começa (ou, na "Uma vez" já paga, null) */
+  const mudarRepeticao = useCallback(
+    (f: FormConta, antiga: Conta, K: string) => {
+      if (!eu || !casaId) return { m: K, criou: false, desfazer: () => {} };
+      const row = {
+        title: f.titulo,
+        private: f.soEu,
+        amount: f.varia && f.repete !== 'p' ? null : f.valor,
+        variable: f.repete === 'p' ? false : f.varia,
+        due_day: f.dia,
+        recurring: f.repete !== '0',
+        month: f.repete === '0' ? f.mes : null,
+        installments: f.repete === 'p' ? f.parcelas : null,
+        start_month: f.repete === '0' ? null : f.mes,
+        assigned_to: f.soEu ? null : f.quemPaga,
+        category: f.tipo !== undefined ? f.tipo : (antiga.category ?? null),
+        plan_group: f.parte !== undefined ? f.parte : (antiga.plan_group ?? null),
+        currency: antiga.currency ?? null,
+        split: antiga.split ?? null,
+        yearly: f.repete === 'y',
+      };
+      const { m, nova } = novaRegra(antiga, row, K, dados.pagamentos);
+      const id = novoId(),
+        agora = new Date().toISOString();
+      mudar(d => ({ ...d, contas: [...d.contas.map(c => (c.id === antiga.id ? { ...c, active: false } : c)), ...(nova ? [{ ...nova, id, active: true, created_by: eu, created_at: agora }] : [])] }));
+      gravarLinha('bills', { id: antiga.id }, { patch: { active: false } }, casaId);
+      if (nova) gravarLinha('bills', { id }, { ins: { household_id: casaId, ...nova, active: true, created_by: eu } }, casaId);
+      return {
+        m,
+        criou: !!nova,
+        desfazer: () => {
+          mudar(d => ({ ...d, contas: d.contas.filter(c => c.id !== id).map(c => (c.id === antiga.id ? { ...c, active: true } : c)) }));
+          if (nova) gravarLinha('bills', { id }, { del: true }, casaId);
+          gravarLinha('bills', { id: antiga.id }, { patch: { active: true } }, casaId);
         },
       };
     },
@@ -237,27 +286,109 @@ export function useDinheiro() {
 
   /* a sua renda por mês, se a casa vê, e (só com a renda "só eu") quanto você põe na casa; sem valor, sai */
   const salvarRenda = useCallback(
-    (valor: number | null, casaVe: boolean, naCasa: number | null) => {
-      if (!eu || !casaId) return;
+    /* moeda: null = real (US$ e € entram em reais pela cotação do dia); doMes: o valor só do mês aberto (v122), null volta à renda por mês */
+    (valor: number | null, casaVe: boolean, naCasa: number | null, moeda: string | null = null, doMes?: { k: string; v: number | null }) => {
+      if (!eu || !casaId) return () => {};
       const me = { household_id: casaId, user_id: eu },
         oc = 'household_id,user_id',
         agora = new Date().toISOString();
-      const antiga = dados.rendas.find(r => r.user_id === eu);
+      const antiga = dados.rendas.find(r => r.user_id === eu),
+        aporte0 = dados.aportes.find(a => a.user_id === eu);
+      // o Desfazer: a renda, as rendas por mês, a moeda e o que põe na casa voltam como eram
+      const desfazer = () => {
+        mudar(d => ({ ...d, rendas: [...d.rendas.filter(x => x.user_id !== eu), ...(antiga ? [antiga] : [])], aportes: [...d.aportes.filter(a => a.user_id !== eu), ...(aporte0 ? [aporte0] : [])] }));
+        if (antiga) gravarLinha('incomes', me, { ins: { amount: antiga.amount, shared: antiga.shared, months: antiga.months ?? {}, currency: antiga.currency ?? null, updated_at: new Date().toISOString() }, up: oc }, casaId);
+        else gravarLinha('incomes', me, { del: true }, casaId);
+        if (aporte0) gravarLinha('house_contribs', me, { ins: { amount: aporte0.amount, updated_at: new Date().toISOString() }, up: oc }, casaId);
+        else gravarLinha('house_contribs', me, { del: true }, casaId);
+      };
       if (valor == null) {
         mudar(d => ({ ...d, rendas: d.rendas.filter(r => r.user_id !== eu), aportes: d.aportes.filter(a => a.user_id !== eu) }));
         gravarLinha('incomes', me, { del: true }, casaId);
         gravarLinha('house_contribs', me, { del: true }, casaId);
-        return;
+        return desfazer;
       }
-      const r = { user_id: eu, amount: valor, shared: casaVe, currency: antiga?.currency ?? null, months: antiga?.months ?? {} };
+      const months = { ...(antiga?.months ?? {}) };
+      if (doMes) {
+        if (doMes.v == null || doMes.v === valor) delete months[doMes.k];
+        else months[doMes.k] = doMes.v;
+      }
+      const r = { user_id: eu, amount: valor, shared: casaVe, currency: moeda, months };
       mudar(d => ({ ...d, rendas: [...d.rendas.filter(x => x.user_id !== eu), r] }));
-      gravarLinha('incomes', me, { ins: { amount: valor, shared: casaVe, months: r.months, currency: r.currency, updated_at: agora }, up: oc }, casaId);
+      gravarLinha('incomes', me, { ins: { amount: valor, shared: casaVe, months, currency: moeda, updated_at: agora }, up: oc }, casaId);
       const aporte = !casaVe && naCasa ? naCasa : null;
       mudar(d => ({ ...d, aportes: [...d.aportes.filter(a => a.user_id !== eu), ...(aporte ? [{ user_id: eu, amount: aporte }] : [])] }));
       if (aporte) gravarLinha('house_contribs', me, { ins: { amount: aporte, updated_at: agora }, up: oc }, casaId);
       else if (dados.aportes.some(a => a.user_id === eu)) gravarLinha('house_contribs', me, { del: true }, casaId);
+      return desfazer;
     },
     [eu, casaId, mudar, dados.rendas, dados.aportes],
+  );
+
+  /* a entrada extra (freela, venda, presente): só neste mês ou todo mês, além da renda (xsave e xdel do PWA). A nova entra no mês aberto */
+  const salvarExtra = useCallback(
+    (x: Pick<Extra, 'title' | 'amount' | 'currency' | 'recurring' | 'private'>, k: string, antiga?: Extra | null) => {
+      if (!eu || !casaId) return () => {};
+      if (antiga) {
+        mudar(d => ({ ...d, extras: d.extras.map(e => (e.id === antiga.id ? { ...e, ...x } : e)) }));
+        gravarLinha('income_extras', { id: antiga.id }, { patch: x }, casaId);
+        const { title, amount, currency, recurring, private: priv } = antiga;
+        return () => {
+          mudar(d => ({ ...d, extras: d.extras.map(e => (e.id === antiga.id ? antiga : e)) }));
+          gravarLinha('income_extras', { id: antiga.id }, { patch: { title, amount, currency, recurring, private: priv } }, casaId);
+        };
+      }
+      const nova: Extra = { ...x, id: novoId(), user_id: eu, month: k };
+      mudar(d => ({ ...d, extras: [nova, ...d.extras] }));
+      gravarLinha('income_extras', { id: nova.id }, { ins: { household_id: casaId, user_id: eu, month: k, ...x } }, casaId);
+      return () => {
+        mudar(d => ({ ...d, extras: d.extras.filter(e => e.id !== nova.id) }));
+        gravarLinha('income_extras', { id: nova.id }, { del: true }, casaId);
+      };
+    },
+    [eu, casaId, mudar],
+  );
+  const excluirExtra = useCallback(
+    (x: Extra) => {
+      if (!casaId) return () => {};
+      mudar(d => ({ ...d, extras: d.extras.filter(e => e.id !== x.id) }));
+      gravarLinha('income_extras', { id: x.id }, { del: true }, casaId);
+      return () => {
+        mudar(d => ({ ...d, extras: [x, ...d.extras] }));
+        const { id: _, ...row } = x;
+        gravarLinha('income_extras', { id: x.id }, { ins: { household_id: casaId, ...row } }, casaId);
+      };
+    },
+    [casaId, mudar],
+  );
+
+  /* o Plano (households.money_plan, para a casa toda): grava o novo e devolve o Desfazer, que volta ao de antes */
+  const gravarPlano = useCallback(
+    (novo: PlanoDinheiro | null) => {
+      if (!casaId) return () => {};
+      const antes = dados.planoDinheiro;
+      const por = (v: PlanoDinheiro | null) => {
+        mudar(d => ({ ...d, planoDinheiro: v }));
+        gravarLinha('households', { id: casaId }, { patch: { money_plan: v } }, casaId);
+      };
+      por(novo);
+      return () => por(antes);
+    },
+    [casaId, mudar, dados.planoDinheiro],
+  );
+  /* "Usar R$ X como verba do mercado no mês" (planoverba): a verba de Compras passa a ser por mês */
+  const usarComoVerba = useCallback(
+    (v: number) => {
+      if (!casaId) return () => {};
+      const antes = { market_budget: dados.mercado.valor, market_budget_period: dados.mercado.periodo };
+      const por = (x: { market_budget: number | null; market_budget_period: string | null }) => {
+        mudar(d => ({ ...d, mercado: { ...d.mercado, valor: x.market_budget, periodo: x.market_budget_period } }));
+        gravarLinha('households', { id: casaId }, { patch: x }, casaId);
+      };
+      por({ market_budget: v, market_budget_period: 'month' });
+      return () => por(antes);
+    },
+    [casaId, mudar, dados.mercado],
   );
 
   /* pagar uma parte da conta dividida (payShare): se a conta já está coberta e quem paga devia, a parte passa para quem pagou
@@ -583,6 +714,11 @@ export function useDinheiro() {
     mudarGasto,
     excluirGasto,
     salvarRenda,
+    salvarExtra,
+    excluirExtra,
+    gravarPlano,
+    usarComoVerba,
+    mudarRepeticao,
     pagarParte,
     acertar,
     salvarPix,
