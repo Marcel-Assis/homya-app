@@ -187,6 +187,18 @@ export function valorDaLoja(L: Loja | null, eu: string, dep: boolean) {
 }
 
 /* ---------- a missão em dupla ---------- */
+/* topar ou não o convite para a missão em dupla (o sino e o Hoje também respondem) */
+export function useResponderMissao() {
+  const { casaId, mudar } = useDados();
+  return useCallback(
+    (x: Missao, sim: boolean) => {
+      mudar(d => ({ ...d, missoes: [...d.missoes.filter(y => y.id !== x.id), { ...x, status: sim ? 'active' : 'no', accepted_at: sim ? new Date().toISOString() : null }] }));
+      chamarFuncao('duo_answer', { p_id: x.id, p_yes: sim }, casaId);
+    },
+    [casaId, mudar],
+  );
+}
+
 export function useDupla() {
   const { dados, eu, casaId, mudar } = useDados();
   const ctx = useCtxCasa();
@@ -223,13 +235,7 @@ export function useDupla() {
     },
     [casaId, trocar],
   );
-  const responder = useCallback(
-    (x: Missao, sim: boolean) => {
-      trocar({ ...x, status: sim ? 'active' : 'no', accepted_at: sim ? new Date().toISOString() : null });
-      chamarFuncao('duo_answer', { p_id: x.id, p_yes: sim }, casaId);
-    },
-    [casaId, trocar],
-  );
+  const responder = useResponderMissao();
   /* cumprida: o bônus aparece na hora para as duas (o banco confere e grava uma vez só) */
   useEffect(() => {
     if (!m || m.status !== 'active' || !casaId || !progressoDaMissao(m, dados.conclusoes).ok) return;

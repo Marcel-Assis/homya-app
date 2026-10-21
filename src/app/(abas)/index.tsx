@@ -1,6 +1,6 @@
 /* Hoje: o que eu faço hoje? O bom-dia grande e fino, com o nome em negrito; logo abaixo, a capa Agora (o cartão preto
    com o sol) com a próxima coisa e o botão que resolve; depois, o resto do dia numa lista só (o que venceu, o que tem hora,
-   o resto), até 8 linhas e "Ver mais"; a votação da casa que fecha hoje, inteira, acima da lista; a linha do mercado e a
+   o resto), até 8 linhas e "Ver mais"; o pedido que vence hoje, inteiro, acima da lista; a linha do mercado e a
    "Para você responder (N)", que abre o sino; e o que você já fez hoje, recolhido. Só o que é seu. */
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -12,7 +12,7 @@ import { LinhaPedido } from '@/components/casa/Pedido';
 import { IconeHomya } from '@/components/IconesHomya';
 import { useSino } from '@/components/Sino';
 import { Capa, Grupo, Icone, Linha, LinhaItem, Tela, Texto, Vazio, useAviso } from '@/components/ui';
-import { usePedidos } from '@/dados/casa';
+import { pedidosDoHoje } from '@/dados/regras/pedidos';
 import { useDados } from '@/dados/dados';
 import { cortar, montarHoje, type ItemHoje } from '@/dados/regras/hoje';
 import { useSessao } from '@/dados/sessao';
@@ -29,10 +29,8 @@ export default function Hoje() {
   const anotar = useAbrirAnotar();
   const router = useRouter();
   const sino = useSino();
-  const pedidos = usePedidos();
-  /* a votação que fecha hoje vai inteira no alto; as outras viram a linha "Para você responder", que abre o sino */
-  const pedidoHoje = pedidos.find(p => p.hoje) ?? null;
-  const outrosPedidos = pedidos.filter(p => p !== pedidoHoje);
+  /* o pedido que vence hoje vai inteiro no alto; os outros viram a linha "Para você responder", que abre o sino */
+  const P = pedidosDoHoje(sino.pedidos);
   const [verMais, setVerMais] = useState(false);
   const [verFeitas, setVerFeitas] = useState(false);
   const nome = casa?.display_name ?? 'você';
@@ -121,10 +119,10 @@ export default function Hoje() {
         )}
       </Capa>
 
-      {/* 2. A votação da casa que fecha hoje, com a resposta na linha */}
-      {pedidoHoje ? (
+      {/* 2. O pedido que vence hoje (votação que fecha, surpresa, sequência), com a resposta na linha */}
+      {P.alto ? (
         <Grupo rotulo="Para você responder">
-          <LinhaPedido p={pedidoHoje} />
+          <LinhaPedido p={P.alto} />
         </Grupo>
       ) : null}
 
@@ -155,10 +153,10 @@ export default function Hoje() {
       ) : null}
 
       {/* 4. O mercado e o que espera a sua resposta, a um toque */}
-      {nCompras || outrosPedidos.length ? (
+      {nCompras || P.resto.length ? (
         <Grupo>
           {nCompras ? <Linha icone={ShoppingCart} titulo="Mercado" valor={`${nCompras} ${nCompras === 1 ? 'item' : 'itens'}`} aoTocar={() => router.navigate('/compras')} /> : null}
-          {outrosPedidos.length ? <Linha icone={Bell} titulo="Para você responder" valor={String(sino.n)} aoTocar={sino.abrir} /> : null}
+          {P.resto.length ? <Linha icone={Bell} titulo="Para você responder" valor={String(P.n)} aoTocar={sino.abrir} /> : null}
         </Grupo>
       ) : null}
 
