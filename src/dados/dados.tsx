@@ -15,6 +15,7 @@ import type { Compra, Frequente, ItemCompra, ItemLista, OutroItem, Verba } from 
 import { carroDe, type Abastecimento, type Carro, type ItemCarro } from './regras/carro';
 import { centavos, tipoDoGasto, type Acerto, type Aporte, type Cotacao, type Extra, type Gasto, type ParteConta, type Renda } from './regras/dinheiro';
 import type { Lancamento, Objetivo } from './regras/guardar';
+import { tipoDaConta, type PlanoDinheiro } from './regras/plano';
 import type { Conclusao, Conta, Dados, ItemHoje, Pagamento, Tarefa } from './regras/hoje';
 import { ehHabito, type Entrada, type Habito } from './regras/habitos/base';
 import type { NotaSemana } from './regras/habitos/mes';
@@ -49,9 +50,10 @@ export type TudoDaCasa = Dados & {
   carros: Carro[];
   abastecimentos: Abastecimento[];
   itensCarro: ItemCarro[];
-  /* a cotação que a casa guardou (households.fx) e o plano do dinheiro (money_plan; mk: o mercado entra no acerto) */
+  /* a cotação que a casa guardou (households.fx) e o plano do dinheiro (money_plan: a divisão, a parte de cada tipo, os limites
+     e mk, o mercado no acerto; src/dados/regras/plano.ts) */
   cotacaoCasa: { USD?: number; EUR?: number; at?: string } | null;
-  planoDinheiro: { mk?: boolean } | null;
+  planoDinheiro: PlanoDinheiro | null;
   /* Guardar e quitar: os objetivos de juntar dinheiro e de quitar dívida, os lançamentos deles e todos os pagamentos das contas
      ligadas (os de antes dos 4 meses que Dinheiro lê também contam no que já foi guardado) */
   objetivos: Objetivo[];
@@ -317,7 +319,7 @@ async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | 
     })),
     itensCarro: (r[21].data ?? []) as ItemCarro[],
     cotacaoCasa: fx && (fx.USD || fx.EUR) ? { USD: fx.USD ? Number(fx.USD) : undefined, EUR: fx.EUR ? Number(fx.EUR) : undefined, at: fx.at } : null,
-    planoDinheiro: (casa.money_plan as { mk?: boolean } | null) ?? null,
+    planoDinheiro: (casa.money_plan as PlanoDinheiro | null) ?? null,
     objetivos,
     lancamentos: entradas.filter(x => deGuardar.has(x.goal_id)).map(({ info: _, ...x }) => x as Lancamento),
     pagamentosGuardar: ((pg.data ?? []) as Pagamento[]).map(x => ({ ...x, amount: Number(x.amount), month: String(x.month).slice(0, 10) })),
@@ -517,6 +519,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
             amount: p.valor,
             variable: p.valor == null,
             due_day: p.diaVence,
+            category: tipoDaConta(p.titulo),
             recurring: true,
             month: null,
             currency: null,

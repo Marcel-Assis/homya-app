@@ -7,15 +7,17 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
-import { Car, ChartPie, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, House, Plus, Receipt, ShoppingCart, Wallet } from 'lucide-react-native';
+import { Car, ChartPie, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Coins, House, PieChart, Plus, Receipt, ShoppingCart, Wallet } from 'lucide-react-native';
 
 import { GrupoGuardar, JanelaObjetivo } from '@/components/dinheiro/Guardar';
-import { JanelaCarroFeito, JanelaConta, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
-import { Bloco, Blocos, Botao, Capa, Grupo, Icone, Linha, LinhaChave, LinhaItem, Segmentado, Tela, Texto, Vazio, useAviso } from '@/components/ui';
+import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
+import { Bloco, Blocos, Botao, BotaoOrdenar, Capa, Grupo, Icone, Linha, LinhaChave, LinhaItem, ListaOrdenar, Segmentado, Tela, Texto, TituloComAcao, Vazio, useAviso } from '@/components/ui';
 import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
+import { useOrdem } from '@/dados/ordem';
 import { carroDe, valorDoItem, type ItemCarro } from '@/dados/regras/carro';
-import { aPagarDoMes, atrasadas, ehDividida, faltaPagar, linhaDaConta, livreHoje, paga, pagaNumToque, quemDeve, totalDoMes, type Valor, type Vista } from '@/dados/regras/dinheiro';
+import { aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, linhaDaConta, livreHoje, MOEDAS, paga, pagaNumToque, quemDeve, totalDoMes, type Extra, type Valor, type Vista } from '@/dados/regras/dinheiro';
+import { configDoPlano, divisaoTxt } from '@/dados/regras/plano';
 import type { Conta, Pagamento } from '@/dados/regras/hoje';
 import { brl, curto, hojeStr, mesChave, nomeMes, somarDias, somarMeses } from '@/lib/datas';
 
@@ -52,6 +54,9 @@ export default function Dinheiro() {
   const [objetivo, setObjetivo] = useState<{ id: string } | { novo: true } | null>(null);
   const [acerto, setAcerto] = useState<{ id: string; copiou: boolean } | null>(null);
   const [vistaSel, setVista] = useState<Vista>('eu');
+  const [entrada, setEntrada] = useState<{ x: Extra | null } | null>(null);
+  const [ordenando, setOrdenando] = useState(false);
+  const ordem = useOrdem('bills');
   const varios = dados.membros.length > 1,
     vista: Vista = varios ? vistaSel : 'tudo';
   const euU = eu ?? '',
@@ -61,7 +66,9 @@ export default function Dinheiro() {
   const T = useMemo(() => totalDoMes(d, k, euU, hoje, vista), [d, k, euU, hoje, vista]);
   const M = T.M;
   const velhas = useMemo(() => (k === agora ? atrasadas(d, hoje, euU, vista) : []), [d, k, agora, hoje, euU, vista]);
-  const abertas = useMemo(() => aPagarDoMes(d, M, euU, hoje), [d, M, euU, hoje]);
+  // a ordem que a pessoa escolheu (arrastando em "Ordenar"); sem ordem, a do vencimento
+  const abertas0 = useMemo(() => aPagarDoMes(d, M, euU, hoje), [d, M, euU, hoje]);
+  const abertas = useMemo(() => ordem.ordenar(abertas0.map(x => ({ ...x, id: x.c.id }))), [abertas0, ordem.ordenar]);
   const falta = faltaPagar(abertas, velhas, M.carroPrev);
   const livre = M.renda > 0 ? livreHoje(T.sobra, k, hoje) : null;
   const passou = k < agora,
@@ -73,7 +80,8 @@ export default function Dinheiro() {
   const carroAbast = carro ? dados.abastecimentos.filter(l => l.car_id === carro.id && l.on_day.slice(0, 7) === k.slice(0, 7)).length : 0;
 
   const aPagar: Linha[] = [...velhas.map(x => ({ c: x.c, k: x.k, a: x.a, falta: x.falta })), ...abertas];
-  const pagas: Linha[] = M.lista.map((c, i) => ({ c, k, a: M.vals[i], p: M.pgs[i] })).filter(x => paga(x.p));
+  const pagas: Linha[] = ordem.ordenar(M.lista.map((c, i) => ({ id: c.id, c, k, a: M.vals[i], p: M.pgs[i] })).filter(x => paga(x.p)));
+  const paraOrdenar = ordem.ordenar(M.lista).map(c => ({ id: c.id, titulo: c.title }));
   const minhaRenda = dados.rendas.find(r => r.user_id === eu);
   const nome = (u: string, cap = false) => (u === eu ? (cap ? 'Você' : 'você') : (dados.membros.find(m => m.user_id === u)?.display_name ?? 'Alguém'));
 
@@ -322,14 +330,33 @@ export default function Dinheiro() {
         />
       </Blocos>
 
-      {/* 3. A pagar: o que venceu primeiro, depois pelo vencimento */}
-      {aPagar.length || M.carroVenc.length ? (
-        <Grupo rotulo={`A pagar · ${aPagar.length + M.carroVenc.length}`} nota={velhas.length ? `Inclui ${n(velhas.length, 'conta', 'contas')} de meses anteriores.` : undefined}>
-          {M.carroVenc.filter(x => x.vence < hoje).map(linhaCarro)}
-          {aPagar.map(linha)}
-          {M.carroVenc.filter(x => x.vence >= hoje).map(linhaCarro)}
-          <Linha titulo="Nova conta" icone={Plus} aoTocar={() => setConta({ c: null })} />
-        </Grupo>
+      {/* 3. A pagar: o que venceu primeiro, depois pelo vencimento (ou na ordem que a pessoa escolheu em "Ordenar") */}
+      {ordenando && paraOrdenar.length > 1 ? (
+        <View className="mb-6">
+          <TituloComAcao rotulo="Contas">
+            <BotaoOrdenar ligado aoTocar={() => setOrdenando(false)} />
+          </TituloComAcao>
+          <ListaOrdenar itens={paraOrdenar} aoMudar={ids => ordem.gravar(ids, id => dados.contas.some(c => c.id === id))} />
+          <Texto estilo="detalhe" tom="suave" className="mt-2 px-4">
+            Arraste pela alça para pôr as contas na sua ordem. Vale para todos os meses e só para você.
+          </Texto>
+        </View>
+      ) : aPagar.length || M.carroVenc.length ? (
+        <View>
+          {M.lista.length > 1 ? (
+            <TituloComAcao rotulo={`A pagar · ${aPagar.length + M.carroVenc.length}`}>
+              <BotaoOrdenar ligado={false} aoTocar={() => setOrdenando(true)} />
+            </TituloComAcao>
+          ) : null}
+          <Grupo
+            rotulo={M.lista.length > 1 ? undefined : `A pagar · ${aPagar.length + M.carroVenc.length}`}
+            nota={velhas.length ? `Inclui ${n(velhas.length, 'conta', 'contas')} de meses anteriores.` : undefined}>
+            {M.carroVenc.filter(x => x.vence < hoje).map(linhaCarro)}
+            {aPagar.map(linha)}
+            {M.carroVenc.filter(x => x.vence >= hoje).map(linhaCarro)}
+            <Linha titulo="Nova conta" icone={Plus} aoTocar={() => setConta({ c: null })} />
+          </Grupo>
+        </View>
       ) : !carregando ? (
         <Grupo rotulo="A pagar">
           {M.lista.length ? (
@@ -398,15 +425,33 @@ export default function Dinheiro() {
         </View>
       ) : null}
 
-      {/* 6. O que entrou */}
-      <Grupo rotulo="Entrou" nota={M.extra ? `Inclui ${brl(M.extra)} de entradas extras.` : undefined}>
+      {/* 6. O que entrou: a renda e as entradas extras (freela, venda, presente…) */}
+      <Grupo rotulo="Entrou">
         <Linha
           titulo={dados.membros.length > 1 ? 'Renda da casa' : 'Sua renda'}
           icone={Wallet}
-          detalhe={minhaRenda ? `a sua: ${brl(Number(minhaRenda.amount))}${minhaRenda.shared ? '' : ' · só você vê'}` : 'toque para informar'}
-          valor={M.renda ? brl(M.renda) : undefined}
+          detalhe={
+            minhaRenda
+              ? `a sua: ${minhaRenda.currency && MOEDAS[minhaRenda.currency] ? `${MOEDAS[minhaRenda.currency]} ${Number(minhaRenda.amount).toFixed(2).replace('.', ',')}` : brl(Number(minhaRenda.amount))}${minhaRenda.shared ? '' : ' · só você vê'}`
+              : 'toque para informar'
+          }
+          valor={M.renda - M.extra ? brl(Math.round((M.renda - M.extra) * 100) / 100) : undefined}
           aoTocar={() => setRenda(true)}
         />
+        {M.xs.map(x => {
+          const v = emReal(x.amount, x.currency, d.cotacao);
+          return (
+            <Linha
+              key={x.id}
+              titulo={x.title}
+              icone={Coins}
+              detalhe={[x.recurring ? 'todo mês' : 'só este mês', x.private ? 'só eu' : x.user_id !== eu ? nome(x.user_id) : ''].filter(Boolean).join(' · ')}
+              valor={v == null ? `${MOEDAS[x.currency ?? ''] ?? ''} ${Number(x.amount).toFixed(2).replace('.', ',')}` : `+ ${brl(v)}`}
+              aoTocar={x.user_id === eu && !dep ? () => setEntrada({ x }) : undefined}
+            />
+          );
+        })}
+        {dep ? null : <Linha titulo="Adicionar entrada" icone={Plus} detalhe={M.xs.length ? undefined : 'freela, venda, presente…'} aoTocar={() => setEntrada({ x: null })} />}
       </Grupo>
 
       {/* Guardar e quitar: juntar dinheiro e quitar dívida, com quanto já tem e quanto falta */}
@@ -442,12 +487,20 @@ export default function Dinheiro() {
       {/* 8. Acompanhamento: para onde foi o dinheiro, no mês e no ano */}
       <Grupo>
         <Linha titulo="Análises" icone={ChartPie} detalhe="para onde foi o dinheiro, mês e ano" aoTocar={() => router.navigate({ pathname: '/analises', params: { k, vista } })} />
+        <Linha
+          titulo="Plano do mês"
+          icone={PieChart}
+          detalhe="como dividir a renda"
+          valor={divisaoTxt(configDoPlano(dados.planoDinheiro).p)}
+          aoTocar={() => router.navigate({ pathname: '/plano', params: { k, vista } })}
+        />
       </Grupo>
 
       <JanelaConta aberta={!!conta} conta={conta?.c ?? null} mes={k} aoFechar={() => setConta(null)} />
       <JanelaPagar alvo={pagar} aoFechar={() => setPagar(null)} aoAbrirConta={c => setConta({ c })} />
       <JanelaGastos aberta={!!gastos} mes={k} novo={gastos === 'novo'} aoFechar={() => setGastos(null)} />
-      <JanelaRenda aberta={renda} aoFechar={() => setRenda(false)} />
+      <JanelaRenda aberta={renda} mes={k} aoFechar={() => setRenda(false)} />
+      <JanelaEntrada alvo={entrada} mes={k} vista={vista} aoFechar={() => setEntrada(null)} />
       <JanelaPix aberta={pix} aoFechar={() => setPix(false)} />
       <JanelaCarroFeito item={carroItem} aoFechar={() => setCarroItem(null)} />
       <JanelaObjetivo alvo={objetivo} vista={vista} aoFechar={() => setObjetivo(null)} />
