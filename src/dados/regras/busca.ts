@@ -1,0 +1,59 @@
+/* Buscar no Homya, dentro do Anotar (escolha do Gus, 21/10: o + continua no Anotar; o mesmo campo também acha funções e,
+   embaixo, as fichas de criar). O índice é o BUSCA_FN do PWA (js/busca.js), só com o que o app novo já tem. Sem tela e sem
+   rede (testado em __tests__/busca.test.ts). Função nova que a pessoa pode não achar: uma linha aqui. */
+import { dobrar } from './anotar';
+
+/* para onde leva: uma tela (rota do Expo Router) ou uma janela que o Anotar abre por cima */
+export type Janela = 'gasto' | 'conta' | 'habito' | 'abastecer' | 'notas' | 'aparencia' | 'pix' | 'renda';
+export type Destino = { rota: string } | { janela: Janela };
+export type Funcao = { id: string; titulo: string; onde: string; palavras: string; ir: Destino; parte?: 'bills' | 'goals' | 'carro' | 'casa' };
+
+export const FUNCOES: Funcao[] = [
+  { id: 'compras', titulo: 'Lista de compras', onde: 'Casa', palavras: 'mercado lista comprar supermercado feira', ir: { rota: '/compras' } },
+  { id: 'mercado', titulo: 'Ir ao mercado', onde: 'Compras', palavras: 'modo mercado carrinho finalizar compra', ir: { rota: '/mercado' } },
+  { id: 'precos', titulo: 'Histórico e preços', onde: 'Compras', palavras: 'preco pago quanto paguei historico produto marca comparar ultimas compras', ir: { rota: '/historico' } },
+  { id: 'gastos', titulo: 'Novo gasto', onde: 'Dinheiro', palavras: 'gasto gastei despesa pix cartao paguei', ir: { janela: 'gasto' }, parte: 'bills' },
+  { id: 'conta', titulo: 'Nova conta', onde: 'Dinheiro', palavras: 'conta boleto luz agua internet aluguel fatura vencimento', ir: { janela: 'conta' }, parte: 'bills' },
+  { id: 'renda', titulo: 'Renda', onde: 'Dinheiro', palavras: 'salario ganho entrada quanto sobra', ir: { janela: 'renda' }, parte: 'bills' },
+  { id: 'pix', titulo: 'Sua chave Pix', onde: 'Dinheiro', palavras: 'pix chave receber acerto', ir: { janela: 'pix' }, parte: 'bills' },
+  { id: 'analises', titulo: 'Análises do dinheiro', onde: 'Dinheiro', palavras: 'analises graficos categorias gastei ano anual acerto quem deve', ir: { rota: '/analises' }, parte: 'bills' },
+  { id: 'carro', titulo: 'Carro', onde: 'Dinheiro', palavras: 'carro moto gasolina combustivel etanol alcool posto km litro oleo veiculo', ir: { rota: '/carro' }, parte: 'bills' },
+  { id: 'abastecer', titulo: 'Abastecer o carro', onde: 'Dinheiro › Carro', palavras: 'abastecer abasteci gasolina etanol posto recarga', ir: { janela: 'abastecer' }, parte: 'carro' },
+  { id: 'habito', titulo: 'Novo hábito', onde: 'Eu', palavras: 'habito objetivo agua corrida treino leitura sono dieta estudo meditar humor', ir: { janela: 'habito' }, parte: 'goals' },
+  { id: 'habitos', titulo: 'Seus hábitos', onde: 'Eu', palavras: 'habitos objetivos semana mes respirar calma', ir: { rota: '/eu' }, parte: 'goals' },
+  { id: 'notas', titulo: 'Anotações', onde: 'Casa', palavras: 'anotacoes notas ideias bloco diario lembrete pasta', ir: { janela: 'notas' } },
+  { id: 'casa', titulo: 'Casa', onde: 'Menu', palavras: 'meta premio semana pontos liga ranking mural regras filmes comodos faxina convidar convite', ir: { rota: '/casa' }, parte: 'casa' },
+  { id: 'aparencia', titulo: 'Aparência', onde: 'Eu', palavras: 'cor cores tema escuro claro paleta', ir: { janela: 'aparencia' } },
+  { id: 'eu', titulo: 'Seu perfil e ajustes', onde: 'Eu', palavras: 'perfil foto nome apelido ajustes notificacoes avisos bordas titulos conta sair trocar casa', ir: { rota: '/eu' } },
+];
+
+const palavrasDe = (f: Funcao) => dobrar(`${f.titulo} ${f.palavras}`).split(/[^a-z0-9]+/).filter(Boolean);
+
+/* só procura quando o texto parece uma busca: uma parte só, até 4 palavras, sem número e com pelo menos 2 letras ("carro", "pix") */
+export function buscar(texto: string, mostrar: (f: Funcao) => boolean = () => true, max = 3): Funcao[] {
+  const q = dobrar(texto.trim());
+  if (q.length < 2 || /[,;\n]/.test(q)) return [];
+  const ts = q.split(/[^a-z0-9]+/).filter(Boolean);
+  if (!ts.length || ts.length > 4 || /\d/.test(q)) return []; // com número é para anotar ("gasolina 200", "luz dia 10")
+  const pontos = (f: Funcao) => {
+    const ws = palavrasDe(f),
+      tit = dobrar(f.titulo);
+    if (!ts.every(t => ws.some(w => w.startsWith(t)))) return 0;
+    return tit.startsWith(q) ? 3 : tit.split(' ').some(w => w.startsWith(ts[0])) ? 2 : 1;
+  };
+  return FUNCOES.filter(mostrar)
+    .map(f => [f, pontos(f)] as const)
+    .filter(x => x[1] > 0)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, max)
+    .map(x => x[0]);
+}
+
+/* as fichas de criar, embaixo do campo vazio (os 3 grupos do Criar do PWA, sem o que o Anotar já cria escrevendo) */
+export const ATALHOS: { id: string; titulo: string; ir: Destino; parte?: Funcao['parte'] }[] = [
+  { id: 'habito', titulo: 'Hábito', ir: { janela: 'habito' }, parte: 'goals' },
+  { id: 'notas', titulo: 'Anotação', ir: { janela: 'notas' } },
+  { id: 'gasto', titulo: 'Gasto', ir: { janela: 'gasto' }, parte: 'bills' },
+  { id: 'conta', titulo: 'Conta', ir: { janela: 'conta' }, parte: 'bills' },
+  { id: 'abastecer', titulo: 'Abastecer', ir: { janela: 'abastecer' }, parte: 'carro' },
+];
