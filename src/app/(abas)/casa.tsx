@@ -5,13 +5,15 @@
 import { useEffect, useState } from 'react';
 import { Pressable, Share, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Copy, Plus, ShoppingCart, Sparkles, Trophy, UserPlus, Vote } from 'lucide-react-native';
+import { ChevronRight, Copy, Plus, ShoppingCart, Sparkles, Trophy, UserPlus, Vote } from 'lucide-react-native';
 import * as Clipboard from 'expo-clipboard';
 
 import { Avatar } from '@/components/Avatar';
 import { IconeComodo } from '@/components/casa/IconeComodo';
 import { JanelaComodo, JanelaFaxina, JanelaMeta, JanelaVoto } from '@/components/casa/Janelas';
 import { MaisDaCasa } from '@/components/casa/Mais';
+import { JanelaMorador } from '@/components/casa/Morador';
+import { JanelaPerfil } from '@/components/eu/Perfil';
 import { Barra, Botao, Capa, Grupo, Icone, Linha, Tela, Texto, useAviso } from '@/components/ui';
 import { useCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
@@ -49,6 +51,8 @@ export default function Casa() {
   const [faxina, setFaxina] = useState(false);
   const [comodo, setComodo] = useState<string | null>(null);
   const [voto, setVoto] = useState<Voto | null>(null);
+  const [morador, setMorador] = useState<string | null>(null);
+  const [perfil, setPerfil] = useState(false);
   const jogo = !(dados.perfil.ocultos || []).includes('game');
 
   /* a meta desta semana vai para o histórico (house_weeks), como o syncWeekGoal do PWA */
@@ -108,7 +112,12 @@ export default function Casa() {
 
       <Grupo rotulo="Quem mora" nota={varias ? undefined : 'Convide quem mora com você: as tarefas, a lista e as contas ficam juntas.'}>
         {dados.membros.map(m => (
-          <View key={m.user_id} className="min-h-toque flex-row items-center gap-3 px-4 py-2">
+          <Pressable
+            key={m.user_id}
+            accessibilityRole="button"
+            accessibilityLabel={`${m.user_id === eu ? 'Você' : m.display_name}, ${ehDependente(m) ? 'dependente' : 'responsável'}`}
+            onPress={() => (m.user_id === eu ? setPerfil(true) : setMorador(m.user_id))}
+            className="min-h-toque flex-row items-center gap-3 px-4 py-2 active:bg-accent">
             <Avatar nome={m.display_name} tamanho={32} foto={m.photo} borda={m.border} />
             <Texto className="flex-1" numberOfLines={1}>
               {m.user_id === eu ? `${m.display_name} (você)` : m.display_name}
@@ -116,7 +125,8 @@ export default function Casa() {
             <Texto estilo="detalhe" tom="suave">
               {ehDependente(m) ? 'Dependente' : 'Responsável'}
             </Texto>
-          </View>
+            <Icone icone={ChevronRight} cor="muted-foreground" tamanho={18} />
+          </Pressable>
         ))}
         {convite && !ehDependente(dados.membros.find(m => m.user_id === eu)) ? <Linha icone={UserPlus} titulo="Convidar para a casa" aoTocar={convidar} /> : null}
         {convite && !ehDependente(dados.membros.find(m => m.user_id === eu)) ? (
@@ -136,6 +146,8 @@ export default function Casa() {
       <JanelaFaxina aberta={faxina} aoFechar={() => setFaxina(false)} />
       <JanelaComodo id={comodo} aoFechar={() => setComodo(null)} />
       <JanelaVoto voto={voto} aoFechar={() => setVoto(null)} />
+      <JanelaMorador uid={morador} aoFechar={() => setMorador(null)} />
+      {perfil ? <JanelaPerfil aberta aoFechar={() => setPerfil(false)} /> : null}
     </Tela>
   );
 }
