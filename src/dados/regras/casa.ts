@@ -426,9 +426,9 @@ export function textoDoVoto(c: CtxCasa, v: Voto) {
 }
 /* é a sua vez: a proposta é de outra pessoa, você ainda não votou e não é dependente */
 export const minhaVez = (c: CtxCasa, v: Voto) => v.created_by !== c.eu && !meuVoto(c, v) && !ehDependente(c.membros.find(m => m.user_id === c.eu));
-export type Pedido = { id: string; v: Voto; quem: string; texto: string; fecha: string; hoje: boolean; sim: string; nao: string };
+export type PedidoVoto = { id: string; v: Voto; quem: string; texto: string; fecha: string; hoje: boolean; sim: string; nao: string };
 /* o que o sino conta e o Hoje mostra: a votação que fecha hoje vai inteira no alto do Hoje; a de tarefa que já saiu não conta */
-export function pedidosDaCasa(c: CtxCasa, jogo = true): Pedido[] {
+export function pedidosDaCasa(c: CtxCasa, jogo = true): PedidoVoto[] {
   return votosAbertos(c, jogo)
     .filter(v => minhaVez(c, v) && (v.kind === 'goal' || c.tarefas.some(t => t.id === v.task_id)))
     .sort((a, b) => a.ends_at.localeCompare(b.ends_at))

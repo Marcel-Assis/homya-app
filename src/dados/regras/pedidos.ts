@@ -1,0 +1,173 @@
+/* Para você responder: o que espera a sua resposta, de todas as áreas, como o HOJE_PEDIDOS do PWA (js/ui.js). O sino conta e
+   mostra todos; o Hoje mostra inteiro um que vence hoje, acima da lista, e os outros na linha "Para você responder (N)".
+   ord: 1 trava alguém (votar, topar a dupla), 2 vence (anotação, carro), 3 só avisa (surpresa, filme). lista: já é uma linha
+   de "Para hoje" e não conta de novo no Hoje (no PWA, a sessão de filme de hoje; aqui ela ainda não está em "Para hoje"). A tarefa que alguém passou para você fica só no sino,
+   e conta no número até você abrir o sino. */
+import { curto, diaLocal, diasEntre } from '@/lib/datas';
+import { carroDe, detalheDoItem, itensDo, proximaVez, veiculo, type Abastecimento, type Carro, type ItemCarro } from './carro';
+import { pedidosDaCasa, type CtxCasa, type Voto } from './casa';
+import { minhaParte, proximas, quando, semMinhaNota, type Filme, type ParteDoFilme } from './filmes';
+import { textoDoVence, tituloDa, venceEm, type Nota } from './notas';
+import { textoDaMissao, DUO_BONUS, type Missao } from './pontos';
+
+export type TipoDePedido = 'voto' | 'dupla' | 'sequencia' | 'nota' | 'carro' | 'surpresa' | 'filme' | 'tarefa';
+export type Pedido = {
+  id: string;
+  k: TipoDePedido;
+  texto: string;
+  sub?: string;
+  /* o tom do sub: atenção para o que fecha ou vence hoje, atrasado para o que já venceu */
+  tom?: 'atencao' | 'atrasado';
+  quem?: string;
+  /* o id do que abre: a tarefa, a anotação, o filme, o item do carro */
+  ref?: string;
+  v?: Voto;
+  m?: Missao;
+  hoje: boolean;
+  ord: 1 | 2 | 3;
+  lista?: boolean;
+  /* a tarefa passada: nova desde a última vez que você abriu o sino */
+  novo?: boolean;
+};
+
+export type Entrada = {
+  ctx: CtxCasa;
+  jogo: boolean;
+  solo: boolean;
+  /* sem a parte Dinheiro (Ajustes › O que você usa), o carro não pede nada */
+  dinheiro: boolean;
+  missoes: Missao[];
+  seq?: { n: number; falta: number } | null;
+  notas: Nota[];
+  carros: Carro[];
+  abastecimentos: Abastecimento[];
+  itensCarro: ItemCarro[];
+  surpresaPronta: boolean;
+  filmes: Filme[];
+  pessoasFilmes: ParteDoFilme[];
+  /* quando você abriu o sino pela última vez (ISO) */
+  visto: string;
+  agora?: number;
+};
+
+const NOTA_HOJE = 7,
+  DIAS_DO_SINO = 7;
+const dias = (n: number) => `${n} dia${n === 1 ? '' : 's'}`;
+
+export function pedidos(e: Entrada): Pedido[] {
+  const { ctx: c } = e,
+    hoje = c.hoje,
+    agora = e.agora ?? c.agora.getTime(),
+    out: Pedido[] = [];
+  const nome = (id: string) => c.membros.find(m => m.user_id === id)?.display_name ?? 'Alguém';
+
+  /* votações em que é a sua vez */
+  for (const p of pedidosDaCasa(c, e.jogo))
+    out.push({ id: 'v' + p.id, k: 'voto', texto: p.texto, sub: p.fecha, tom: p.hoje ? 'atencao' : undefined, quem: p.quem, v: p.v, hoje: p.hoje, ord: 1 });
+
+  /* o convite para a missão em dupla, só para quem foi chamado */
+  if (e.jogo && !e.solo) {
+    const m = e.missoes.find(x => x.status === 'open' && x.partner === c.eu && x.ws <= hoje && c.membros.some(y => y.user_id === x.created_by));
+    if (m)
+      out.push({
+        id: 'd' + m.id,
+        k: 'dupla',
+        texto: `${nome(m.created_by)} chamou você para uma missão em dupla`,
+        sub: `${textoDaMissao(m)} · +${DUO_BONUS} pts`,
+        quem: m.created_by,
+        m,
+        hoje: false,
+        ord: 1,
+      });
+  }
+
+  /* a sequência que ainda dá para recuperar hoje */
+  if (e.jogo && e.seq && e.seq.falta > 0)
+    out.push({
+      id: 'seq',
+      k: 'sequencia',
+      texto: `Recupere ontem: ${e.seq.falta === 1 ? 'mais uma tarefa' : 'duas tarefas'} hoje`,
+      sub: `e a sua sequência de ${dias(e.seq.n)} continua`,
+      hoje: true,
+      ord: 2,
+    });
+
+  /* as suas anotações que vencem em 7 dias ou menos (ou venceram há até 7), as 2 mais perto */
+  e.notas
+    .filter(n => n.created_by === c.eu && !n.archived && (k => k != null && k <= NOTA_HOJE && k >= -7)(venceEm(n, hoje)))
+    .sort((a, b) => (venceEm(a, hoje) as number) - (venceEm(b, hoje) as number))
+    .slice(0, 2)
+    .forEach(n => {
+      const k = venceEm(n, hoje) as number;
+      out.push({
+        id: 'n' + n.id,
+        k: 'nota',
+        texto: tituloDa(n),
+        sub: textoDoVence(n, hoje),
+        tom: k < 0 ? 'atrasado' : k <= 1 ? 'atencao' : undefined,
+        ref: n.id,
+        hoje: false,
+        ord: 2,
+      });
+    });
+
+  /* o carro: o que vence dentro do aviso do item (o que já venceu é uma linha de "Para hoje" em Dinheiro) */
+  const car = carroDe(e.carros);
+  if (car && e.dinheiro && (!car.private || car.created_by === c.eu))
+    for (const it of itensDo(car, e.itensCarro)) {
+      const n = proximaVez(it, car, e.abastecimentos, e.itensCarro, hoje);
+      if (!n?.vence || n.dias == null || n.dias <= 0 || n.dias > Math.max(Number(it.warn_days ?? 7), 0)) continue;
+      out.push({ id: 'c' + it.id, k: 'carro', texto: it.title, sub: `${veiculo(car).nome} · ${detalheDoItem(it, n)[0]}`, ref: it.id, hoje: false, ord: 2 });
+    }
+
+  /* a surpresa pronta, inteira no Hoje */
+  if (e.jogo && e.surpresaPronta) out.push({ id: 'gift', k: 'surpresa', texto: 'Sua surpresa está pronta', sub: 'Abra para ver a borda que saiu', hoje: true, ord: 3 });
+
+  /* filmes: responder se vai à sessão de hoje; senão, dar nota ao que viram ontem ou hoje */
+  const sessao = proximas(e.filmes, agora).find(m => diaLocal(m.session_at as string) === hoje && minhaParte(m, e.pessoasFilmes, c.eu)?.going == null);
+  if (sessao)
+    out.push({
+      id: 'f' + sessao.id,
+      k: 'filme',
+      texto: `Filme ${quando(sessao.session_at as string, hoje)}: ${sessao.title}`,
+      sub: 'Você vai?',
+      ref: sessao.id,
+      hoje: false,
+      ord: 3,
+    });
+  else {
+    const r = semMinhaNota(e.filmes, e.pessoasFilmes, c.eu, hoje).find(m => diasEntre(String(m.watched_on).slice(0, 10), hoje) <= 1);
+    if (r) out.push({ id: 'f' + r.id, k: 'filme', texto: `Sua nota para ${r.title}`, ref: r.id, hoje: false, ord: 3 });
+  }
+
+  /* a tarefa que alguém da casa passou para você nos últimos 7 dias (só no sino) */
+  const desde = agora - DIAS_DO_SINO * 864e5;
+  c.tarefas
+    .filter(t => t.status === 'open' && t.assigned_to === c.eu && t.created_by && t.created_by !== c.eu && t.created_at && new Date(t.created_at).getTime() >= desde)
+    .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
+    .forEach(t => {
+      const d = diasEntre(hoje, t.due_date);
+      out.push({
+        id: 't' + t.id,
+        k: 'tarefa',
+        texto: `${nome(t.created_by as string)} passou “${t.title}” para você`,
+        sub: d < 0 ? 'atrasada' : d === 0 ? 'para hoje' : d === 1 ? 'para amanhã' : `para ${curto(t.due_date)}`,
+        quem: t.created_by as string,
+        ref: t.id,
+        hoje: false,
+        ord: 3,
+        novo: String(t.created_at) > e.visto,
+      });
+    });
+
+  return out.sort((a, b) => a.ord - b.ord);
+}
+
+/* o número do sino: os pedidos e as tarefas passadas que você ainda não viu */
+export const numeroDoSino = (ps: Pedido[]) => ps.filter(p => p.k !== 'tarefa' || p.novo).length;
+/* o Hoje: o que vence hoje vai inteiro no alto (um só); a linha "Para você responder" aparece quando há outro fora da vista */
+export function pedidosDoHoje(ps: Pedido[]) {
+  const xs = ps.filter(p => p.k !== 'tarefa'),
+    alto = xs.find(p => p.hoje) ?? null;
+  return { alto, resto: xs.filter(p => p !== alto && !p.lista), n: xs.length };
+}

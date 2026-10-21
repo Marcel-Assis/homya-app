@@ -58,7 +58,7 @@ export function JanelasDoCriar({ janela, aoFechar }: { janela: Janela | null; ao
       <JanelaNotas aberta={janela === 'notas'} inicio="mine" aoFechar={aoFechar} />
       <JanelaAparencia aberta={janela === 'aparencia'} aoFechar={aoFechar} />
       <JanelaPix aberta={janela === 'pix'} aoFechar={aoFechar} />
-      <JanelaRenda aberta={janela === 'renda'} aoFechar={aoFechar} />
+      <JanelaRenda aberta={janela === 'renda'} mes={mes} aoFechar={aoFechar} />
     </>
   );
 }

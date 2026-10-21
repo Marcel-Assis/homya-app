@@ -1,31 +1,41 @@
-/* O sino, à direita do topo de toda tela. Número só do que é para você responder (as votações da casa em que é a sua vez);
-   o que alguém da casa fez e você não viu acende só um ponto. Abre a janela Avisos, que o Hoje também abre
-   (a linha "Para você responder"): por isso a janela mora no SinoProvider, uma só para todas as abas. */
+/* O sino, à direita do topo de toda tela. Número só do que é para você responder (os pedidos de todas as áreas, em
+   regras/pedidos.ts, e a tarefa que alguém passou para você até você abrir o sino); o que alguém da casa fez e você não viu
+   acende só um ponto. Abre a janela Avisos, que o Hoje também abre (a linha "Para você responder"): por isso a janela, e as
+   páginas que um pedido abre, moram no SinoProvider, uma só para todas as abas. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { Bell, CircleCheck } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
+import { JanelaFilmes } from '@/components/casa/Filmes';
+import { JanelaNotas } from '@/components/casa/Notas';
 import { LinhaPedido } from '@/components/casa/Pedido';
+import { JanelaPontos } from '@/components/casa/Pontos';
+import { JanelaPerfil } from '@/components/eu/Perfil';
 import { Grupo, Icone, Janela, Texto } from '@/components/ui';
-import { usePedidos } from '@/dados/casa';
 import { daCasaHoje, useDados } from '@/dados/dados';
+import { usePedidos } from '@/dados/pedidos';
+import { numeroDoSino, type Pedido } from '@/dados/regras/pedidos';
 import { ler, gravar } from '@/lib/guardado';
 
 const CHAVE = 'homya-sino-visto';
 
-type CtxSino = { abrir: () => void; novo: boolean; n: number };
-const Ctx = createContext<CtxSino>({ abrir: () => {}, novo: false, n: 0 });
+type Pagina = 'notas' | 'filmes' | 'pontos' | 'perfil' | null;
+type CtxSino = { abrir: () => void; irPara: (p: Pedido) => void; novo: boolean; n: number; pedidos: Pedido[] };
+const Ctx = createContext<CtxSino>({ abrir: () => {}, irPara: () => {}, novo: false, n: 0, pedidos: [] });
 export const useSino = () => useContext(Ctx);
 
 export function SinoProvider({ children }: { children: ReactNode }) {
   const { dados, eu } = useDados();
-  const pedidos = usePedidos();
+  const router = useRouter();
   const [aberta, setAberta] = useState(false);
+  const [pagina, setPagina] = useState<Pagina>(null);
   const [visto, setVisto] = useState<string>('');
   useEffect(() => {
     ler<string>(CHAVE, '').then(setVisto);
   }, []);
+  const pedidos = usePedidos(visto);
   const casa = daCasaHoje(dados, eu);
   const novo = casa.some(c => c.completed_at > visto);
   const nome = (id: string) => dados.membros.find(m => m.user_id === id)?.display_name ?? 'Alguém';
@@ -35,7 +45,21 @@ export function SinoProvider({ children }: { children: ReactNode }) {
     setVisto(agora);
     gravar(CHAVE, agora);
   }, []);
-  const valor = useMemo(() => ({ abrir, novo, n: pedidos.length }), [abrir, novo, pedidos.length]);
+  /* o lugar do pedido: fecha o sino e abre a página (uma janela de cada vez, como no iPhone) ou a aba */
+  const irPara = useCallback(
+    (p: Pedido) => {
+      setAberta(false);
+      const pg: Pagina = p.k === 'nota' ? 'notas' : p.k === 'filme' ? 'filmes' : p.k === 'sequencia' || p.k === 'dupla' ? 'pontos' : p.k === 'surpresa' ? 'perfil' : null;
+      if (pg) setTimeout(() => setPagina(pg), 350);
+      else if (p.k === 'carro') router.navigate('/carro');
+      else if (p.k === 'voto') router.navigate('/casa');
+      else router.navigate('/');
+    },
+    [router],
+  );
+  const n = numeroDoSino(pedidos);
+  const valor = useMemo(() => ({ abrir, irPara, novo, n, pedidos }), [abrir, irPara, novo, n, pedidos]);
+  const fechar = () => setPagina(null);
   return (
     <Ctx.Provider value={valor}>
       {children}
@@ -71,6 +95,10 @@ export function SinoProvider({ children }: { children: ReactNode }) {
           </Grupo>
         ) : null}
       </Janela>
+      <JanelaNotas aberta={pagina === 'notas'} inicio="mine" aoFechar={fechar} />
+      <JanelaFilmes aberta={pagina === 'filmes'} aoFechar={fechar} />
+      <JanelaPontos aberta={pagina === 'pontos'} aoFechar={fechar} />
+      <JanelaPerfil aberta={pagina === 'perfil'} inicial="bordas" aoFechar={fechar} />
     </Ctx.Provider>
   );
 }

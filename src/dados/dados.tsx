@@ -11,10 +11,11 @@ import { chamarFuncao, gravarLinha, novoId, ouvirFila, tirarDaFila } from './fil
 import { useCotacao } from './cotacao';
 import { ehRpc } from './fila-regras';
 import type { Parte } from './regras/anotar';
-import type { Compra, Frequente, ItemCompra, ItemLista, OutroItem, Verba } from './regras/compras';
+import type { Compra, DiaMercado, Frequente, ItemCompra, ItemLista, Ordens, OutroItem, Verba } from './regras/compras';
 import { carroDe, type Abastecimento, type Carro, type ItemCarro } from './regras/carro';
 import { centavos, tipoDoGasto, type Acerto, type Aporte, type Cotacao, type Extra, type Gasto, type ParteConta, type Renda } from './regras/dinheiro';
 import type { Lancamento, Objetivo } from './regras/guardar';
+import { tipoDaConta, type PlanoDinheiro } from './regras/plano';
 import type { Conclusao, Conta, Dados, ItemHoje, Pagamento, Tarefa } from './regras/hoje';
 import { ehHabito, type Entrada, type Habito } from './regras/habitos/base';
 import type { NotaSemana } from './regras/habitos/mes';
@@ -33,7 +34,8 @@ export type TudoDaCasa = Dados & {
   frequentes: Frequente[];
   idas: Compra[];
   itensIdas: ItemCompra[];
-  mercado: Verba & { loja: string | null };
+  /* a verba, o Dia do mercado (dia, hora, repetir) e a ordem das seções de cada mercado (aisle_orders) */
+  mercado: Verba & DiaMercado & { loja: string | null; ordens: Ordens };
   secoes: Record<string, string>;
   /* outras listas (Farmácia, Livros…), fora do mercado */
   outros: OutroItem[];
@@ -50,9 +52,10 @@ export type TudoDaCasa = Dados & {
   carros: Carro[];
   abastecimentos: Abastecimento[];
   itensCarro: ItemCarro[];
-  /* a cotação que a casa guardou (households.fx) e o plano do dinheiro (money_plan; mk: o mercado entra no acerto) */
+  /* a cotação que a casa guardou (households.fx) e o plano do dinheiro (money_plan: a divisão, a parte de cada tipo, os limites
+     e mk, o mercado no acerto; src/dados/regras/plano.ts) */
   cotacaoCasa: { USD?: number; EUR?: number; at?: string } | null;
-  planoDinheiro: { mk?: boolean } | null;
+  planoDinheiro: PlanoDinheiro | null;
   /* Guardar e quitar: os objetivos de juntar dinheiro e de quitar dívida, os lançamentos deles e todos os pagamentos das contas
      ligadas (os de antes dos 4 meses que Dinheiro lê também contam no que já foi guardado) */
   objetivos: Objetivo[];
@@ -109,7 +112,7 @@ const VAZIO: TudoDaCasa = {
   frequentes: [],
   idas: [],
   itensIdas: [],
-  mercado: { valor: null, periodo: null, loja: null },
+  mercado: { valor: null, periodo: null, loja: null, dia: null, hora: null, repete: null, val: null, ordens: null },
   secoes: {},
   outros: [],
   eans: {},
@@ -228,10 +231,10 @@ async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | 
     /* members: tudo, para a foto (v155) vir quando a coluna existir */
     supabase.from('members').select('*').order('created_at'),
     supabase.from('shopping_items').select('id,title,quantity,checked,checked_at,price,brand,added_by,created_at').order('created_at').limit(800),
-    supabase.from('shopping_templates').select('id,title,quantity,uses').order('uses', { ascending: false }).limit(300),
+    supabase.from('shopping_templates').select('id,title,quantity,uses,repeat_days,repeat_next,repeat_ask,stock,stock_at').order('uses', { ascending: false }).limit(300),
     supabase
       .from('purchases')
-      .select('id,purchased_on,store,total,item_count,priced_count,created_by,created_at,purchase_items(id,purchase_id,title,quantity,price,brand,ean)')
+      .select('id,purchased_on,store,total,item_count,priced_count,created_by,created_at,discount,cnpj,purchase_items(id,purchase_id,title,quantity,price,brand,ean,code)')
       .order('purchased_on', { ascending: false })
       .limit(80),
     supabase.from('shop_others').select('id,list,title,price,link,done,done_at,created_by,created_at,repeat_days,repeat_until,private,room').order('created_at').limit(1000),
@@ -292,7 +295,7 @@ async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | 
   const casa = (r[10].data ?? {}) as Record<string, unknown>;
   const fx = casa.fx as { USD?: number; EUR?: number; at?: string } | null;
   const brutas = pu as (Compra & { purchase_items?: ItemCompra[] })[];
-  const idas = brutas.map(({ purchase_items: _, ...x }) => ({ ...x, purchased_on: String(x.purchased_on).slice(0, 10), total: Number(x.total) }));
+  const idas = brutas.map(({ purchase_items: _, ...x }) => ({ ...x, purchased_on: String(x.purchased_on).slice(0, 10), total: Number(x.total), discount: x.discount == null ? null : Number(x.discount) }));
   return {
     tarefas: t as Tarefa[],
     conclusoes: c as Conclusao[],
@@ -310,6 +313,11 @@ async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | 
       extra: casa.market_budget_extra == null ? null : Number(casa.market_budget_extra),
       extraDesde: (casa.market_budget_extra_from as string) ?? null,
       loja: (casa.market_store as string) ?? null,
+      dia: casa.market_day ? String(casa.market_day).slice(0, 10) : null,
+      hora: (casa.market_time as string) ?? null,
+      repete: (casa.market_repeat as DiaMercado['repete']) ?? null,
+      val: casa.market_repeat_val == null ? null : Number(casa.market_repeat_val),
+      ordens: (casa.aisle_orders as Ordens) ?? null,
     },
     secoes: Object.fromEntries(((r[11].data ?? []) as { key: string; aisle: string }[]).map(x => [x.key, x.aisle])),
     outros: (ou as OutroItem[]).map(x => ({ ...x, price: x.price == null ? null : Number(x.price) })),
@@ -330,7 +338,7 @@ async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | 
     })),
     itensCarro: (r[21].data ?? []) as ItemCarro[],
     cotacaoCasa: fx && (fx.USD || fx.EUR) ? { USD: fx.USD ? Number(fx.USD) : undefined, EUR: fx.EUR ? Number(fx.EUR) : undefined, at: fx.at } : null,
-    planoDinheiro: (casa.money_plan as { mk?: boolean } | null) ?? null,
+    planoDinheiro: (casa.money_plan as PlanoDinheiro | null) ?? null,
     objetivos,
     lancamentos: entradas.filter(x => deGuardar.has(x.goal_id)).map(({ info: _, ...x }) => x as Lancamento),
     pagamentosGuardar: ((pg.data ?? []) as Pagamento[]).map(x => ({ ...x, amount: Number(x.amount), month: String(x.month).slice(0, 10) })),
@@ -530,6 +538,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
             amount: p.valor,
             variable: p.valor == null,
             due_day: p.diaVence,
+            category: tipoDaConta(p.titulo),
             recurring: true,
             month: null,
             currency: null,
