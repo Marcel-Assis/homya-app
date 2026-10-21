@@ -1,7 +1,7 @@
 /* A linha de um item (itemRowHtml do PWA): o círculo que conclui, o nome, uma linha de detalhe e no máximo uma coisa à direita.
    Cor só no texto do detalhe, e só para estado (atrasado, hoje), sempre com a palavra; sem faixa nem fundo colorido.
    O círculo tem área de toque de 44 px e, ao tocar, enche na hora (o item sai da lista logo depois). */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Check, type LucideIcon } from 'lucide-react-native';
 
@@ -19,10 +19,16 @@ type Props = {
   aoConcluir?: () => void;
   rotuloConcluir?: string;
   feito?: boolean;
+  /* o círculo que também desmarca (o carrinho do mercado: tocar de novo volta para a lista) */
+  aoDesmarcar?: () => void;
+  /* tocar no nome abre o item (o preço, no mercado) */
+  aoTocar?: () => void;
+  rotuloTocar?: string;
 };
 
-export function LinhaItem({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConcluir, rotuloConcluir, feito }: Props) {
+export function LinhaItem({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConcluir, rotuloConcluir, feito, aoDesmarcar, aoTocar, rotuloTocar }: Props) {
   const [marcado, setMarcado] = useState(!!feito);
+  useEffect(() => setMarcado(!!feito), [feito]);
   const det = detalhe.filter(Boolean);
   return (
     <View className="min-h-toque flex-row items-center gap-3 py-2 pl-2 pr-4">
@@ -33,12 +39,12 @@ export function LinhaItem({ titulo, detalhe = [], estado = 'normal', direita, ic
       ) : (
         <Pressable
           accessibilityRole="checkbox"
-          accessibilityState={{ checked: marcado, disabled: !aoConcluir }}
+          accessibilityState={{ checked: marcado, disabled: marcado ? !aoDesmarcar : !aoConcluir }}
           accessibilityLabel={rotuloConcluir ?? `Concluir ${titulo}`}
-          disabled={!aoConcluir || marcado}
+          disabled={marcado ? !aoDesmarcar : !aoConcluir}
           onPress={() => {
-            setMarcado(true);
-            aoConcluir?.();
+            setMarcado(!marcado);
+            (marcado ? aoDesmarcar : aoConcluir)?.();
           }}
           className="h-11 w-11 items-center justify-center">
           <View className={cn('h-[24px] w-[24px] items-center justify-center rounded-full border-2', marcado ? 'border-foreground bg-foreground' : 'border-input')}>
@@ -46,8 +52,13 @@ export function LinhaItem({ titulo, detalhe = [], estado = 'normal', direita, ic
           </View>
         </Pressable>
       )}
-      <View className="flex-1">
-        <Texto numberOfLines={2} className={cn(marcado && 'text-muted-foreground line-through')}>
+      <Pressable
+        className="flex-1 self-stretch justify-center"
+        disabled={!aoTocar}
+        onPress={aoTocar}
+        accessibilityRole={aoTocar ? 'button' : undefined}
+        accessibilityLabel={aoTocar ? (rotuloTocar ?? titulo) : undefined}>
+        <Texto numberOfLines={2} className={cn(marcado && !aoDesmarcar && 'text-muted-foreground line-through')}>
           {titulo}
         </Texto>
         {det.length ? (
@@ -63,7 +74,7 @@ export function LinhaItem({ titulo, detalhe = [], estado = 'normal', direita, ic
             ) : null}
           </Texto>
         ) : null}
-      </View>
+      </Pressable>
       {direita ? (
         <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
           {direita}

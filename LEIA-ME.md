@@ -39,6 +39,20 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
 - **Dados** (`src/dados/dados.tsx`): abre com a cópia do aparelho, relê do banco ao abrir, ao voltar para o app, quando
   alguém da casa muda algo (tempo real) e quando a fila termina de enviar.
 
+## O que chegou na fase 2 (Compras, primeira parte)
+
+- **Compras** (Casa › Compras): a capa diz quanto tem na lista, quanto deve dar (pelo último preço pago de cada item) e
+  quanto sobra da verba (por ida, semana, quinzena ou mês, a mesma do PWA), com o botão Ir ao mercado. Logo abaixo, o campo
+  "Anotar item" (escreve e Enter, sem janela; o mesmo item não entra duas vezes e o nome dos frequentes vale). A lista em
+  grade, na ordem do corredor, com o desenho do produto (ou do corredor); tocar abre o item (nome, quantidade, último preço,
+  Excluir com Desfazer; salva ao fechar). "Costuma acabar" põe na lista num toque. "Últimas compras" abre o que veio e
+  "Repetir na lista".
+- **Modo mercado** (sem o menu de baixo): a lista por corredor; o círculo põe no carrinho e o nome abre o preço (com o
+  da última vez à vista). Embaixo, sempre à vista, o total, a verba e Finalizar, que grava pela mesma função do banco que o
+  PWA usa (`finish_purchase`): a compra aparece no Histórico dos dois. Sem internet, fica guardada e vai depois.
+- As regras ficam em `src/dados/regras/compras.ts` (testadas em `__tests__/compras.test.ts`) e as gravações em
+  `src/dados/compras.ts`. Na segunda parte: outras listas, Preços e código de barras.
+
 ## Para o Google entrar no celular
 
 No Supabase, em Authentication › URL Configuration › Redirect URLs, adicione `homya://**`. Sem isso, o Google

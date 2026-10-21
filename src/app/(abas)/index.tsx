@@ -59,7 +59,7 @@ export default function Hoje() {
   const ag = h?.agora ?? null;
   const resto = h ? h.itens.filter(i => i !== ag) : [];
   const { vis, resto: nMais } = cortar(resto);
-  const nCompras = dados.compras.length;
+  const nCompras = dados.compras.filter(c => !c.checked).length;
 
   return (
     <Tela

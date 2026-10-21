@@ -19,7 +19,9 @@ export const ALTURA_MENU = 70;
 const ORDEM: (string | '+')[] = ['index', 'eu', '+', 'casa', 'dinheiro'];
 const ICONE: Record<string, NomeIcone> = { index: 'hoje', eu: 'eu', casa: 'casa', dinheiro: 'dinheiro' };
 /* telas que moram dentro de uma seção do menu */
-const DENTRO: Record<string, string> = { compras: 'casa' };
+const DENTRO: Record<string, string> = { compras: 'casa', mercado: 'casa' };
+/* telas de foco, sem o menu (o Modo mercado tem a barra do carrinho no lugar) */
+const SEM_MENU = new Set(['mercado']);
 
 function Linha() {
   const { cores } = useTema();
@@ -42,6 +44,7 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   const { cores } = useTema();
   const anotar = useAbrirAnotar();
   const atual = state.routes[state.index]?.name;
+  if (SEM_MENU.has(atual)) return null;
   return (
     <View
       className="absolute bottom-0 left-0 right-0 flex-row items-start border-t border-vidro-borda bg-vidro px-1.5 pt-2"
