@@ -1,0 +1,85 @@
+/* A Casa no app novo: o Dia da faxina (o horário de cada passo), a linha curta de cada cômodo e o "Na casa" */
+import { horariosDaFaxina, naCasa, resumoDoComodo, tarefaDaFaxina, INFO_VAZIA, type CtxCasa } from '../src/dados/regras/casa';
+
+const hoje = '2026-10-21';
+const membros = [
+  { user_id: 'eu', display_name: 'Gus', avatar: null, role: 'adult' },
+  { user_id: 'ma', display_name: 'Marcel', avatar: null, role: 'adult' },
+];
+const t = (id: string, due_date: string, o = {}) => ({
+  id,
+  household_id: 'c',
+  title: id,
+  due_date,
+  due_time: null,
+  status: 'open',
+  assigned_to: null,
+  private: false,
+  recurrence_days: 7,
+  opts: { c: 'cozinha' },
+  ...o,
+});
+const ctx = (o: Partial<CtxCasa> = {}): CtxCasa => ({
+  eu: 'eu',
+  hoje,
+  agora: new Date(hoje + 'T12:00:00'),
+  info: INFO_VAZIA,
+  membros,
+  tarefas: [],
+  conclusoes: [],
+  metas: {},
+  votos: [],
+  ...o,
+});
+
+test('cada um faz os seus passos em sequência, a partir da hora marcada', () => {
+  const ps = horariosDaFaxina(
+    [
+      { id: 'a', t: 'Banheiro', done: false, m: 45, u: 'eu' },
+      { id: 'b', t: 'Cozinha', done: false, m: 30, u: 'ma' },
+      { id: 'c', t: 'Lixo', done: false, m: 10, u: 'eu' },
+    ],
+    '09:00',
+  );
+  expect(ps.map(x => [x.h, x.fim])).toEqual([
+    ['09:00', '09:45'],
+    ['09:00', '09:30'],
+    ['09:45', '09:55'],
+  ]);
+  const row = tarefaDaFaxina({ dia: '2026-10-24', inicio: '09:00', semanal: true, passos: ps });
+  expect(row.opts).toEqual({ w: [6], e: '09:55' });
+  expect(row.recurrence_days).toBe(7);
+});
+
+test('a linha do cômodo: atrasadas antes, depois a sua vez hoje, depois quando é a próxima', () => {
+  expect(resumoDoComodo(ctx({ tarefas: [t('a', '2026-10-19'), t('b', '2026-10-20'), t('c', hoje)] }), 'cozinha')).toEqual({ texto: '2 atrasadas', estado: 'atrasado' });
+  expect(resumoDoComodo(ctx({ tarefas: [t('c', hoje, { assigned_to: 'eu' })] }), 'cozinha')).toEqual({ texto: 'Sua vez hoje', estado: 'hoje' });
+  expect(resumoDoComodo(ctx({ tarefas: [t('d', '2026-10-22')] }), 'cozinha').texto).toBe('Amanhã');
+  expect(resumoDoComodo(ctx(), 'cozinha').texto).toBe('Sem tarefas');
+});
+
+test('Na casa: a votação em que é a sua vez vem primeiro; o que é só seu ou "só eu" não aparece', () => {
+  const v = {
+    id: 'v',
+    kind: 'goal' as const,
+    task_id: null,
+    change: { week_goal: 300 },
+    created_by: 'ma',
+    yes_ids: ['ma'],
+    no_ids: [],
+    status: 'open',
+    created_at: hoje + 'T08:00:00',
+    ends_at: '2026-10-23T08:00:00',
+  };
+  const c = ctx({
+    votos: [v],
+    conclusoes: [
+      { id: '1', task_id: null, title: 'Louça', user_id: 'ma', completed_at: hoje + 'T11:00:00', points: 10 },
+      { id: '2', task_id: null, title: 'Minha', user_id: 'eu', completed_at: hoje + 'T11:00:00', points: 10 },
+      { id: '3', task_id: null, title: 'Remédio', user_id: 'ma', completed_at: hoje + 'T11:00:00', points: 10, private: true },
+    ],
+  });
+  const e = naCasa(c, { compras: [], pagamentos: [], contas: [], recados: [] });
+  expect(e.map(x => x.texto)).toEqual(['Marcel propõe meta de 300 pts', 'Marcel fez Louça']);
+  expect(e[0].tipo === 'voto' && e[0].minhaVez).toBe(true);
+});
