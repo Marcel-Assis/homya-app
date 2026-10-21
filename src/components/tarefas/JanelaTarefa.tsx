@@ -3,17 +3,18 @@
    ao fechar ("Salvar" no lugar do X); com erro, fica aberta. A de outra pessoa abre para ler, concluir e marcar os passos. */
 import { useRef, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
-import { Check, ChevronDown, ChevronRight, Circle, Pause, Play, Plus, X } from 'lucide-react-native';
+import { Check, ChevronDown, ChevronRight, Circle, Pause, Play, Plus, ShoppingCart, X } from 'lucide-react-native';
 
 import { DiaEHora, lerHora } from '@/components/casa/Quando';
 import { DIAS_FICHAS, Erro, Rotulo, alternar } from '@/components/eu/campos';
 import { Botao, Campo, Fichas, Icone, Janela, Segmentado, Texto, useAviso, type CampoRef } from '@/components/ui';
 import { continuar, iniciar, minutosDe, parar, pausar, textoDoTempo, useCronometro } from '@/dados/cronometro';
+import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { novoId } from '@/dados/fila';
 import { comodosDe } from '@/dados/regras/casa';
 import type { Passo, Tarefa } from '@/dados/regras/hoje';
-import { colunasDe, erroDaTarefa, formDe, podeMudar, proximasVezes, regraDe, rotuloRepetir, type FormTarefa, type TipoRepetir } from '@/dados/regras/tarefas';
+import { colunasDe, compraDoPasso, erroDaTarefa, formDe, podeMudar, proximasVezes, regraDe, rotuloRepetir, type FormTarefa, type TipoRepetir } from '@/dados/regras/tarefas';
 import { useTarefas } from '@/dados/tarefas';
 import { curto, diaFalado, hojeStr, somarDias } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
@@ -345,13 +346,29 @@ function Concluir({ t, aoFeito, contorno }: { t: Tarefa; aoFeito: () => void; co
   );
 }
 
-function LinhaPasso({ p, aoMarcar, aoTirar }: { p: Passo; aoMarcar: () => void; aoTirar?: () => void }) {
+/* o passo que foi para a lista de Compras leva a ligação embaixo do nome (.lk do PWA); o carrinho na linha o põe lá */
+function LinhaPasso({ p, aoMarcar, aoTirar, aoComprar }: { p: Passo; aoMarcar: () => void; aoTirar?: () => void; aoComprar?: () => void }) {
   return (
     <View className="min-h-toque flex-row items-center border-b border-border pl-2 pr-1 last:border-b-0">
-      <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: p.done }} accessibilityLabel={p.t} onPress={aoMarcar} className="min-h-toque flex-1 flex-row items-center gap-3 px-2">
+      <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: p.done }} accessibilityLabel={p.t} onPress={aoMarcar} className="min-h-toque flex-1 flex-row items-center gap-3 px-2 py-2">
         <Icone icone={p.done ? Check : Circle} tamanho={20} cor={p.done ? 'success' : 'muted-foreground'} />
-        <Texto className={p.done ? 'flex-1 text-muted-foreground line-through' : 'flex-1'}>{p.t}</Texto>
+        <View className="flex-1">
+          <Texto className={p.done ? 'text-muted-foreground line-through' : undefined}>{p.t}</Texto>
+          {p.shop ? (
+            <View className="flex-row items-center gap-1">
+              <Icone icone={ShoppingCart} tamanho={13} cor="muted-foreground" />
+              <Texto estilo="detalhe" tom="suave">
+                Na lista de Compras
+              </Texto>
+            </View>
+          ) : null}
+        </View>
       </Pressable>
+      {aoComprar && !p.shop && !p.done ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={`Pôr ${p.t} na lista de Compras`} onPress={aoComprar} className="min-h-toque min-w-toque items-center justify-center">
+          <Icone icone={ShoppingCart} tamanho={18} cor="muted-foreground" />
+        </Pressable>
+      ) : null}
       {aoTirar ? (
         <Pressable accessibilityRole="button" accessibilityLabel={`Tirar o passo ${p.t}`} onPress={aoTirar} className="min-h-toque min-w-toque items-center justify-center">
           <Icone icone={X} tamanho={18} cor="muted-foreground" />
@@ -364,7 +381,21 @@ function LinhaPasso({ p, aoMarcar, aoTirar }: { p: Passo; aoMarcar: () => void; 
 /* a lista de passos no formulário: marcar, tirar e o campo do próximo (Enter ou +), que continua aberto */
 function Passos({ passos, aoMudar }: { passos: Passo[]; aoMudar: (p: Passo[]) => void }) {
   const { cores } = useTema();
+  const { anotarItem } = useCompras();
+  const aviso = useAviso();
   const campo = useRef<CampoRef>(null);
+  /* põe na lista (o mesmo item já lá conta como posto) e marca o passo; o Desfazer tira dos dois */
+  const comprar = (p: Passo) => {
+    const nome = compraDoPasso(p), r = anotarItem(nome);
+    if (!r.ja && !r.desfazer) return;
+    aoMudar(passos.map(x => (x.id === p.id ? { ...x, shop: true } : x)));
+    aviso(`${nome} na lista de Compras`, {
+      desfazer: () => {
+        r.desfazer?.();
+        aoMudar(passos.map(x => (x.id === p.id ? { ...x, shop: undefined } : x)));
+      },
+    });
+  };
   const [texto, setTexto] = useState('');
   const pôr = () => {
     const t = texto.replace(/\s+/g, ' ').trim().slice(0, 80);
@@ -381,6 +412,7 @@ function Passos({ passos, aoMudar }: { passos: Passo[]; aoMudar: (p: Passo[]) =>
           p={p}
           aoMarcar={() => aoMudar(passos.map(x => (x.id === p.id ? { ...x, done: !x.done } : x)))}
           aoTirar={() => aoMudar(passos.filter(x => x.id !== p.id))}
+          aoComprar={() => comprar(p)}
         />
       ))}
       <View className="min-h-toque flex-row items-center pl-4 pr-1">

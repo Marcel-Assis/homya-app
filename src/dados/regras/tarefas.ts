@@ -197,6 +197,12 @@ export function proximasVezes(f: FormTarefa, n = 3) {
 }
 /* só quem criou muda (canEditTask do PWA): a sua, a só sua, a de quem saiu da casa (não sendo dependente)
    e, para o responsável, a de um dependente */
+/* o passo que vai para a lista de Compras (tsubshop em js/tasks.js): "Comprar desinfetante" entra como "Desinfetante" */
+export function compraDoPasso(p: Pick<Passo, 't'>) {
+  const n = p.t.replace(/^comprar\s+/i, '').trim() || p.t;
+  return n[0].toUpperCase() + n.slice(1);
+}
+
 export function podeMudar(t: Tarefa, eu: string, membros: Membro[]) {
   if (t.private || !t.created_by || t.created_by === eu) return true;
   const dep = (u?: Membro) => u?.role === 'dependent';

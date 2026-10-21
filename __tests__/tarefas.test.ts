@@ -1,6 +1,6 @@
 /* Tarefas: a lista por dia, repetir (dias da semana, dia do mês, a cada N dias) e o formulário. Hoje é quarta, 21/10/2026. */
 import type { Tarefa } from '../src/dados/regras/hoje';
-import { agendaDoDia, caiNoDia, colunasDe, gradeDoMes, erroDaTarefa, formDe, porDia, proximaData, proximasVezes, rotuloRepetir } from '../src/dados/regras/tarefas';
+import { agendaDoDia, caiNoDia, colunasDe, compraDoPasso, gradeDoMes, erroDaTarefa, formDe, porDia, proximaData, proximasVezes, rotuloRepetir } from '../src/dados/regras/tarefas';
 
 const H = '2026-10-21';
 const t = (p: Partial<Tarefa>) => ({ id: p.title ?? 'x', title: 'x', due_date: H, due_time: null, recurrence_days: null, opts: null, status: 'open', ...p }) as Tarefa;
@@ -98,4 +98,16 @@ test('a grade do mês começa na segunda', () => {
   expect(g.slice(0, 4)).toEqual([null, null, null, '2026-10-01']);
   expect(g.length % 7).toBe(0);
   expect(g.filter(Boolean)).toHaveLength(31);
+});
+
+describe('passo que vai para a lista de Compras', () => {
+  test('"Comprar desinfetante" entra como "Desinfetante"; o resto fica como está', () => {
+    expect(compraDoPasso({ t: 'Comprar desinfetante' })).toBe('Desinfetante');
+    expect(compraDoPasso({ t: 'saco de lixo' })).toBe('Saco de lixo');
+    expect(compraDoPasso({ t: 'Comprar' })).toBe('Comprar');
+  });
+  test('a ligação com Compras fica gravada no passo', () => {
+    const f = formDe(t({ subtasks: [{ id: 'p1', t: 'Comprar desinfetante', done: false, shop: true }] }), H);
+    expect((colunasDe(f).subtasks as { shop?: boolean }[])[0].shop).toBe(true);
+  });
 });
