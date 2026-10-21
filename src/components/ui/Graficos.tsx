@@ -12,7 +12,20 @@ import { Texto } from './Texto';
 /* a cor da fatia i (0 a 4) e a do "Outros" */
 export const corDaFatia = (cores: Record<string, string>, i: number, outros = false) => (outros ? cores.input : (cores[`grafico-${i + 1}`] ?? cores['grafico-5']));
 
-export function Rosca({ fatias, centro, sub, rotulo, tamanho = 132 }: { fatias: { v: number; cor: string }[]; centro: string; sub?: string; rotulo: string; tamanho?: number }) {
+export function Rosca({
+  fatias,
+  centro,
+  sub,
+  rotulo,
+  tamanho = 132,
+}: {
+  fatias: { v: number; cor: string; deg?: [string, string] }[];
+  centro: string;
+  sub?: string;
+  rotulo: string;
+  tamanho?: number;
+}) {
+  const id = 'r' + useId().replace(/:/g, '');
   const R = 54,
     C = 2 * Math.PI * R,
     total = fatias.reduce((s, x) => s + x.v, 0) || 1,
@@ -21,6 +34,7 @@ export function Rosca({ fatias, centro, sub, rotulo, tamanho = 132 }: { fatias: 
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={rotulo} style={{ width: tamanho, height: tamanho }} className="items-center justify-center">
       <Svg width={tamanho} height={tamanho} viewBox="0 0 140 140" style={{ position: 'absolute' }}>
+        {fatias.map((x, i) => (x.deg ? <Degrade key={`d${i}`} id={`${id}${i}`} cores={x.deg} /> : null))}
         {fatias.map((x, i) => {
           const len = Math.max(0, (x.v / total) * C - vao),
             el = (
@@ -30,7 +44,7 @@ export function Rosca({ fatias, centro, sub, rotulo, tamanho = 132 }: { fatias: 
                 cy={70}
                 r={R}
                 fill="none"
-                stroke={x.cor}
+                stroke={x.deg ? `url(#${id}${i})` : x.cor}
                 strokeWidth={18}
                 strokeDasharray={`${len.toFixed(2)} ${C.toFixed(2)}`}
                 strokeDashoffset={(-ini).toFixed(2)}
@@ -41,13 +55,13 @@ export function Rosca({ fatias, centro, sub, rotulo, tamanho = 132 }: { fatias: 
           return el;
         })}
       </Svg>
-      {/* o texto do centro cabe no furo da rosca: quebra em até 2 linhas */}
-      <View style={{ maxWidth: tamanho * 0.56 }} className="items-center">
-        <Texto estilo="detalhe" className="text-center font-semi" numberOfLines={2}>
+      {/* no furo da rosca, só o número grande (o tamanho da maior fatia); o nome fica na legenda, logo abaixo */}
+      <View style={{ maxWidth: tamanho * 0.6 }} className="items-center">
+        <Texto estilo="numero" className="text-center" numberOfLines={1} adjustsFontSizeToFit>
           {centro}
         </Texto>
         {sub ? (
-          <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
+          <Texto estilo="detalhe" tom="suave" className="text-center text-micro" numberOfLines={1}>
             {sub}
           </Texto>
         ) : null}

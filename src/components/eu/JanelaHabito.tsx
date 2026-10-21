@@ -13,7 +13,7 @@ import { perfDe, progresso } from '@/dados/regras/habitos/progresso';
 import { DO_SEU_JEITO, PRONTOS, TIPOS } from '@/dados/regras/habitos/tipos';
 import { IconeHabito } from './IconeHabito';
 import type { FormHabito as Form } from '@/dados/regras/habitos/form';
-import { curto } from '@/lib/datas';
+import { curto, semEmojis } from '@/lib/datas';
 import { Desempenho } from './Desempenho';
 import { FormHabito } from './FormHabito';
 import { Registrar } from './Registrar';
@@ -209,7 +209,7 @@ function VerHabito({
                     {[nome(r.uid), curto(String(r.dia).slice(0, 10))].join(' · ')}
                   </Texto>
                 </View>
-                {g.kind === 'habit' || r.tarefa ? null : <Texto estilo="detalhe">{perf ? perf.fmt(r.v) : String(r.v).replace('.', ',')}</Texto>}
+                {g.kind === 'habit' || r.tarefa ? null : <Texto estilo="detalhe">{perf ? semEmojis(perf.fmt(r.v)) : String(r.v).replace('.', ',')}</Texto>}
                 {desfaz ? (
                   <Pressable
                     accessibilityRole="button"

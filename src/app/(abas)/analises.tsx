@@ -13,6 +13,7 @@ import { analiseDoMes, anoDinheiro, porPessoa, type Fatia } from '@/dados/regras
 import type { Vista } from '@/dados/regras/dinheiro';
 import { brl, curto, hojeStr, mesChave, nomeMes, somarMeses } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
+import { degradeDe, type Cor } from '@/tema/tokens';
 
 const pct = (v: number) => `${v.toFixed(1).replace('.', ',')}%`;
 const Maiuscula = (s: string) => s[0].toUpperCase() + s.slice(1);
@@ -118,9 +119,11 @@ export default function Analises() {
             <Grupo rotulo="Para onde foi o dinheiro" nota={A.T.M.guardado ? `${brl(A.T.M.guardado)} guardados ficam fora do que saiu.` : undefined}>
               <View className="flex-row items-center gap-4 px-4 py-4">
                 <Rosca
-                  fatias={A.partes.map((x, i) => ({ v: x.v, cor: corDaFatia(cores, i, x.tipo === 'Outros' && i === 5) }))}
-                  centro={A.partes[0] ? nomeTipo(A.partes[0].tipo) : ''}
-                  sub={A.partes[0] ? pct(A.partes[0].pct) : ''}
+                  fatias={A.partes.map((x, i) => {
+                    const outros = x.tipo === 'Outros' && i === 5;
+                    return { v: x.v, cor: corDaFatia(cores, i, outros), deg: outros || i > 3 ? undefined : degradeDe(cores, `grafico-${i + 1}` as Cor) };
+                  })}
+                  centro={A.partes[0] ? `${Math.round(A.partes[0].pct)}%` : ''}
                   rotulo={`O que saiu, por tipo: ${A.partes.map(x => `${x.tipo} ${pct(x.pct)}`).join(', ')}`}
                 />
                 <View className="flex-1">

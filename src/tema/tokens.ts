@@ -43,7 +43,7 @@ export const DEGRADE: Partial<Record<Cor, [Cor, Cor]>> = {
   'grafico-1': ['brilho-1', 'brilho-2'],
   'grafico-2': ['brilho-2', 'brilho-4'],
   'grafico-3': ['brilho-2', 'brilho-1'],
-  'grafico-4': ['brilho-1', 'brilho-2'],
+  'grafico-4': ['brilho-3', 'brilho-1'],
 };
 export const degradeDe = (c: Cores, cor: Cor = 'grafico-1'): [string, string] => {
   const d = DEGRADE[cor];
