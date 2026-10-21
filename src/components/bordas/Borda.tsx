@@ -7,7 +7,7 @@ import { AccessibilityInfo, Animated, Easing, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 
 import { Texto } from '@/components/ui/Texto';
-import { ARTE } from './arte';
+import { ARTE, type Arte } from './arte';
 
 const GIRAM = new Set(['ring', 'orgulho', 'aurora', 'duo', 'wave', 'shine', 'blob']);
 
@@ -46,10 +46,11 @@ function paradas(c: string[]) {
   });
 }
 
-export function ComBorda({ k, tamanho, children, parado }: { k: number | null | undefined; tamanho: number; children: ReactNode; parado?: boolean }) {
+/* arte: o desenho pronto, sem número (as bordas da casa, bordas/casa.ts) */
+export function ComBorda({ k, arte, tamanho, children, parado }: { k?: number | null; arte?: Arte | null; tamanho: number; children: ReactNode; parado?: boolean }) {
   const id = useId().replace(/:/g, '');
   const menos = useMenosMovimento();
-  const A = k ? ARTE[k] : undefined;
+  const A = arte ?? (k ? ARTE[k] : undefined);
   const grande = tamanho >= 56;
   const mexe = !!A && !parado && !menos;
   const giro = useGiro(mexe && GIRAM.has(A?.t ?? ''), A?.s || 9);

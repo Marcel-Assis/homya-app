@@ -1,0 +1,272 @@
+/* Casa › Quem fez o quê, como a página "stats" do PWA (js/stats.js e as linhas in: "stats"): a Casa em dia (quanto da casa está em dia
+   agora, por área), a Harmonia (o nível da casa que sobe semana a semana), e o período de 1 semana, 15 ou 30 dias com os números,
+   as tarefas por dia (uma cor por pessoa), a divisão entre quem mora e as tarefas mais feitas. As contas moram em regras/pontos.ts. */
+import { useMemo, useState } from 'react';
+import { View } from 'react-native';
+import { Check, HeartHandshake } from 'lucide-react-native';
+
+import { Anel, Barra, Barras, Bloco, Blocos, Grupo, Icone, Janela, Linha, Rosca, Segmentado, Texto, corDaFatia } from '@/components/ui';
+import { useCtxCasa } from '@/dados/casa';
+import { useDados } from '@/dados/dados';
+import { useHarmonia, useJogo, usePode, useSemanas } from '@/dados/pontos';
+import { ESTAGIOS, GANHO, casaEmDia, fmtPct, historicoDeSemanas, pcts, quemFez } from '@/dados/regras/pontos';
+import { curto, deYmd, DIAS_SEMANA } from '@/lib/datas';
+import { useTema } from '@/tema/TemaProvider';
+import { degradeDe, type Cor } from '@/tema/tokens';
+
+const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
+const COR_DA_AREA: Record<string, Cor> = { tarefas: 'grafico-1', contas: 'grafico-3', compras: 'grafico-4' };
+
+/* a Casa em dia, para a linha da Casa (o valor) e para a página */
+export function useEmDia() {
+  const ctx = useCtxCasa();
+  const { dados } = useDados();
+  const { dep, pode } = usePode();
+  return useMemo(() => {
+    if (!ctx) return null;
+    const quando = new Map(dados.idas.map(p => [p.id, p.created_at || p.purchased_on + 'T12:00:00']));
+    const comprados = dados.itensIdas.map(i => ({ title: i.title, em: quando.get(i.purchase_id) ?? '' }));
+    return casaEmDia(ctx, { contas: dados.contas, pagamentos: dados.pagamentos, estoque: dados.estoque, comprados, veContas: !dep || pode('bills') });
+    // pode muda junto com dep (os membros)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ctx, dados.idas, dados.itensIdas, dados.contas, dados.pagamentos, dados.estoque, dep]);
+}
+
+type Pagina = 'inicio' | 'harmonia';
+export function JanelaQuemFez({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
+  const [pg, setPg] = useState<Pagina>('inicio');
+  const fechar = () => {
+    setPg('inicio');
+    aoFechar();
+  };
+  return (
+    <Janela aberta={aberta} titulo={pg === 'harmonia' ? 'Harmonia' : 'Quem fez o quê'} aoFechar={fechar} aoVoltar={pg === 'inicio' ? undefined : () => setPg('inicio')}>
+      {!aberta ? null : pg === 'inicio' ? <Inicio aoHarmonia={() => setPg('harmonia')} /> : <PaginaHarmonia />}
+    </Janela>
+  );
+}
+
+function Inicio({ aoHarmonia }: { aoHarmonia: () => void }) {
+  const ctx = useCtxCasa();
+  const { jogo } = useJogo();
+  const { cores } = useTema();
+  const E = useEmDia();
+  const H = useHarmonia();
+  const S = useSemanas();
+  const [dias, setDias] = useState<'7' | '15' | '30'>('7');
+  const Q = useMemo(() => (ctx ? quemFez(ctx, Number(dias) as 7 | 15 | 30, jogo) : null), [ctx, dias, jogo]);
+  if (!ctx || !Q) return null;
+  const varias = ctx.membros.length > 1;
+  const nome = (u: string) => (u === ctx.eu ? 'Você' : (ctx.membros.find(m => m.user_id === u)?.display_name ?? 'Alguém'));
+  const n = Number(dias);
+  const barras = Q.porDia.map((d, i) => ({
+    rotulo: n === 7 ? DIAS_SEMANA[deYmd(d.dia).getDay()].slice(0, 1).toUpperCase() : i % 5 === (n - 1) % 5 ? String(deYmd(d.dia).getDate()) : '',
+    v: d.n,
+    dica: `${curto(d.dia)}: ${plural(d.n, 'tarefa', 'tarefas')}`,
+    partes: varias ? d.por.map((v, j) => ({ v, cor: j + 1 })) : undefined,
+  }));
+  const quem = Q.por.filter(x => x.n > 0);
+  const fatias = pcts(
+    quem.map(x => x.n),
+    1,
+  );
+  const semanas = S ? historicoDeSemanas(ctx, S.map, 8).reverse() : [];
+  return (
+    <>
+      {E && E.areas.length ? (
+        <Grupo rotulo="Casa em dia" nota={E.frase}>
+          <View className="flex-row items-center gap-4 px-4 py-4">
+            <Anel pct={E.pct / 100} meio={`${E.pct}%`} rotulo={`Casa em dia: ${E.pct}%`} tamanho={72} />
+            <View className="flex-1 gap-3">
+              {E.areas.map(a => (
+                <View key={a.k}>
+                  <View className="mb-1 flex-row">
+                    <Texto estilo="detalhe" className="flex-1 font-semi">
+                      {a.nome}
+                    </Texto>
+                    <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
+                      {a.porque}
+                    </Texto>
+                  </View>
+                  <Barra pct={a.p} rotulo={`${a.nome}: ${Math.round(a.p * 100)}% em dia, ${a.porque}`} cor={COR_DA_AREA[a.k]} />
+                </View>
+              ))}
+            </View>
+          </View>
+        </Grupo>
+      ) : null}
+      {jogo && H && varias ? (
+        <Grupo>
+          <Linha icone={HeartHandshake} titulo="Harmonia" valor={ESTAGIOS[H.nivel][1]} aoTocar={aoHarmonia} />
+        </Grupo>
+      ) : null}
+
+      <View className="mb-4">
+        <Segmentado
+          rotulo="Período"
+          opcoes={[
+            ['7', '1 semana'],
+            ['15', '15 dias'],
+            ['30', '30 dias'],
+          ]}
+          valor={dias}
+          aoMudar={setDias}
+        />
+      </View>
+      <Blocos>
+        <Bloco className="w-[48.5%]" rotulo="Tarefas feitas" valor={String(Q.n)} detalhe={`em ${plural(Q.diasComTarefa, 'dia', 'dias')}`} />
+        <Bloco className="w-[48.5%]" rotulo="No prazo" valor={Q.n ? fmtPct(Q.noPrazo) : '–'} detalhe={Q.atrasadas ? plural(Q.atrasadas, 'atrasada agora', 'atrasadas agora') : 'nada atrasado'} />
+        {jogo ? <Bloco className="w-[48.5%]" quente rotulo="Pontos" valor={String(Q.pts)} detalhe="da casa no período" /> : null}
+        <Bloco className="w-[48.5%]" quente={!jogo} rotulo="Por dia" valor={Q.media.toFixed(1).replace('.', ',')} detalhe="tarefas, em média" />
+      </Blocos>
+
+      {Q.n ? (
+        <Grupo rotulo="Tarefas por dia">
+          <View className="px-4 py-3">
+            <Barras itens={barras} media={Q.media} rotulo={`Tarefas por dia nos últimos ${n} dias`} />
+            {varias ? (
+              <View className="mt-3 flex-row flex-wrap gap-x-4 gap-y-1">
+                {ctx.membros.map((m, j) => (
+                  <View key={m.user_id} className="flex-row items-center gap-1.5">
+                    <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: corDaFatia(cores, j) }} />
+                    <Texto estilo="detalhe" tom="suave">
+                      {nome(m.user_id)}
+                    </Texto>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+          </View>
+        </Grupo>
+      ) : null}
+
+      {varias && quem.length ? (
+        <Grupo rotulo="Quem fez" nota={equilibrio(fatias)}>
+          <View className="flex-row items-center gap-4 px-4 py-4">
+            <Rosca
+              tamanho={112}
+              centro={String(Q.tot)}
+              sub="tarefas"
+              rotulo={quem.map((x, i) => `${nome(x.m.user_id)}: ${fmtPct(fatias[i])}`).join(', ')}
+              fatias={quem.map(x => {
+                const j = ctx.membros.indexOf(x.m);
+                return { v: x.n, cor: corDaFatia(cores, j), deg: degradeDe(cores, `grafico-${(j % 5) + 1}` as Cor) };
+              })}
+            />
+            <View className="flex-1 gap-2">
+              {quem.map((x, i) => (
+                <View key={x.m.user_id}>
+                  <View className="flex-row items-center gap-1.5">
+                    <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: corDaFatia(cores, ctx.membros.indexOf(x.m)) }} />
+                    <Texto estilo="detalhe" className="flex-1 font-semi" numberOfLines={1}>
+                      {nome(x.m.user_id)}
+                    </Texto>
+                    <Texto estilo="detalhe" tom="suave">
+                      {fmtPct(fatias[i])}
+                    </Texto>
+                  </View>
+                  <Texto estilo="detalhe" tom="suave" numberOfLines={1} className="ml-4">
+                    {[plural(x.n, 'tarefa', 'tarefas'), jogo ? `${x.p} pts` : null, x.maisFeita].filter(Boolean).join(' · ')}
+                  </Texto>
+                </View>
+              ))}
+            </View>
+          </View>
+        </Grupo>
+      ) : null}
+
+      {Q.top5.length ? (
+        <Grupo rotulo="Mais feitas">
+          {Q.top5.map(([t, v]) => (
+            <Linha key={t} titulo={t} valor={`${v}×`} />
+          ))}
+        </Grupo>
+      ) : null}
+
+      {jogo && semanas.length ? (
+        <Grupo rotulo="Semanas da casa" nota="A linha cheia é a meta desta semana; a tracejada, a média das 8.">
+          <View className="px-4 py-3">
+            <Barras
+              itens={semanas.map(w => ({
+                rotulo: w.atual ? 'Esta' : curto(w.ws),
+                v: w.pts,
+                dica: `Semana de ${curto(w.ws)}: ${w.pts} de ${w.meta} pts${w.batida ? ' · meta batida' : ''}`,
+              }))}
+              media={semanas.reduce((s, w) => s + w.pts, 0) / semanas.length}
+              alvo={semanas.at(-1)?.meta}
+              rotulo="Pontos da casa nas últimas 8 semanas"
+            />
+          </View>
+        </Grupo>
+      ) : null}
+    </>
+  );
+}
+/* uma frase sobre a divisão (como o "equilíbrio" do PWA): até 15 pontos de diferença da divisão igual é equilibrado */
+function equilibrio(p: number[]) {
+  if (p.length < 2) return 'Só uma pessoa fez tarefas no período.';
+  const igual = 100 / p.length,
+    maior = Math.max(...p.map(v => Math.abs(v - igual)));
+  return maior <= 15 ? 'Divisão equilibrada: cada um faz a sua parte.' : 'Divisão desigual: dá para revezar mais as tarefas.';
+}
+
+function PaginaHarmonia() {
+  const H = useHarmonia();
+  if (!H) return null;
+  const prox = ESTAGIOS[H.nivel + 1],
+    ini = ESTAGIOS[H.nivel][0];
+  const u = H.ultima;
+  return (
+    <>
+      <Grupo nota={ESTAGIOS[H.nivel][2]}>
+        <View className="gap-3 px-4 py-4">
+          <View className="flex-row items-baseline">
+            <Texto estilo="titulo" className="flex-1">
+              {ESTAGIOS[H.nivel][1]}
+            </Texto>
+            <Texto estilo="detalhe" tom="suave">{`nível ${H.nivel + 1} de ${ESTAGIOS.length}`}</Texto>
+          </View>
+          <Barra pct={prox ? (H.h - ini) / (prox[0] - ini) : 1} rotulo={prox ? `${H.h - ini} de ${prox[0] - ini} para ${prox[1]}` : 'Nível máximo'} cor="grafico-2" />
+          <Texto estilo="detalhe" tom="suave">
+            {prox ? `Faltam ${prox[0] - H.h} para ${prox[1]}` : 'O nível máximo. Agora é manter o brilho.'}
+          </Texto>
+        </View>
+      </Grupo>
+      {u ? (
+        <Grupo rotulo="Semana passada">
+          <Linha
+            titulo={u.pct >= 1 ? 'Meta batida' : u.pct >= 0.6 ? 'Perto da meta' : 'Abaixo da meta'}
+            detalhe={`${u.pts} pts${u.contas ? ' · contas da casa em dia' : ''}`}
+            valor={u.d > 0 ? `+${u.d}` : String(u.d)}
+          />
+        </Grupo>
+      ) : null}
+      <Grupo rotulo="Como sobe" nota="O nível conquistado não se perde: a Harmonia nunca cai abaixo do começo do maior nível já alcançado.">
+        <Linha titulo="Meta da semana batida" valor={`+${GANHO.batida}`} />
+        <Linha titulo="60% da meta ou mais" valor={`+${GANHO.perto}`} />
+        <Linha titulo="Abaixo de 60% da meta" valor={String(GANHO.abaixo)} />
+        <Linha titulo="Contas da casa pagas em dia" valor={`+${GANHO.contas}`} />
+      </Grupo>
+      <Grupo rotulo="Níveis">
+        {ESTAGIOS.map(([p, n, t], i) => (
+          <View key={n} className="min-h-toque flex-row items-center gap-3 px-4 py-2" accessible accessibilityLabel={`${n}${i <= H.nivel ? ', conquistado' : ''}: ${t}`}>
+            <View className="w-6 items-center">
+              {i <= H.nivel ? <Icone icone={Check} tamanho={18} cor="success" /> : <Texto estilo="detalhe" tom="suave">{String(i + 1)}</Texto>}
+            </View>
+            <View className="flex-1">
+              <Texto className={i === H.nivel ? 'font-semi' : undefined} tom={i > H.nivel ? 'suave' : i === H.nivel ? 'destaque' : 'normal'}>
+                {n}
+              </Texto>
+              <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
+                {t}
+              </Texto>
+            </View>
+            <Texto estilo="detalhe" tom="suave">
+              {String(p)}
+            </Texto>
+          </View>
+        ))}
+      </Grupo>
+    </>
+  );
+}
