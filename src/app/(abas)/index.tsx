@@ -1,18 +1,22 @@
 /* Hoje: o que eu faço hoje? O bom-dia grande e fino, com o nome em negrito; logo abaixo, a capa Agora (o cartão preto
    com o sol) com a próxima coisa e o botão que resolve; depois, o resto do dia numa lista só (o que venceu, o que tem hora,
    o resto), até 8 linhas e "Ver mais", com o gasto do carro que venceu e os hábitos de hoje (o toque do dia na linha, como
-   "+ copo"); a linha do mercado; e o que você já fez hoje, recolhido. Só o que é seu. */
+   "+ copo"); a votação da casa que fecha hoje, inteira, acima da lista; a linha do mercado e a "Para você responder (N)",
+   que abre o sino; e o que você já fez hoje, recolhido. Só o que é seu. */
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { CalendarDays, Check, ChevronDown, ChevronRight, ShoppingCart } from 'lucide-react-native';
+import { Bell, CalendarDays, Check, ChevronDown, ChevronRight, ShoppingCart } from 'lucide-react-native';
 
 import { useAbrirAnotar } from '@/components/Anotar';
+import { LinhaPedido } from '@/components/casa/Pedido';
 import { IconeHomya } from '@/components/IconesHomya';
 import { JanelaCarroFeito } from '@/components/dinheiro/Janelas';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
 import { LinhaHabito } from '@/components/eu/LinhaHabito';
+import { useSino } from '@/components/Sino';
 import { Capa, Grupo, Icone, Linha, LinhaItem, Tela, Texto, Vazio, useAviso } from '@/components/ui';
+import { usePedidos } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
 import { useCtxHabitos } from '@/dados/habitos';
 import { cortar, ehMinha, montarHoje, type ItemHoje } from '@/dados/regras/hoje';
@@ -31,6 +35,11 @@ export default function Hoje() {
   const aviso = useAviso();
   const anotar = useAbrirAnotar();
   const router = useRouter();
+  const sino = useSino();
+  const pedidos = usePedidos();
+  /* a votação que fecha hoje vai inteira no alto; as outras viram a linha "Para você responder", que abre o sino */
+  const pedidoHoje = pedidos.find(p => p.hoje) ?? null;
+  const outrosPedidos = pedidos.filter(p => p !== pedidoHoje);
   const [verMais, setVerMais] = useState(false);
   const [verFeitas, setVerFeitas] = useState(false);
   const nome = casa?.display_name ?? 'você';
@@ -145,12 +154,23 @@ export default function Hoje() {
         )}
       </Capa>
 
-      {/* 2. O resto do dia */}
+      {/* 2. A votação da casa que fecha hoje, com a resposta na linha */}
+      {pedidoHoje ? (
+        <Grupo rotulo="Para você responder">
+          <LinhaPedido p={pedidoHoje} />
+        </Grupo>
+      ) : null}
+
+      {/* 3. O resto do dia */}
       {resto.length ? (
         <Grupo rotulo={`Depois · ${resto.length}`}>
           {(verMais ? resto : vis).map(linha)}
           {nMais ? (
-            <Pressable accessibilityRole="button" accessibilityState={{ expanded: verMais }} onPress={() => setVerMais(v => !v)} className="min-h-toque flex-row items-center px-4 py-3">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: verMais }}
+              onPress={() => setVerMais(v => !v)}
+              className="min-h-toque flex-row items-center px-4 py-3">
               <Texto className="flex-1 font-media">{verMais ? 'Ver menos' : `Ver mais ${nMais}`}</Texto>
               <Icone icone={verMais ? ChevronDown : ChevronRight} tamanho={18} cor="muted-foreground" />
             </Pressable>
@@ -167,17 +187,22 @@ export default function Hoje() {
         </Grupo>
       ) : null}
 
-      {/* 3. O mercado, a um toque */}
-      {nCompras ? (
+      {/* 4. O mercado e o que espera a sua resposta, a um toque */}
+      {nCompras || outrosPedidos.length ? (
         <Grupo>
-          <Linha icone={ShoppingCart} titulo="Mercado" valor={`${nCompras} ${nCompras === 1 ? 'item' : 'itens'}`} aoTocar={() => router.navigate('/compras')} />
+          {nCompras ? <Linha icone={ShoppingCart} titulo="Mercado" valor={`${nCompras} ${nCompras === 1 ? 'item' : 'itens'}`} aoTocar={() => router.navigate('/compras')} /> : null}
+          {outrosPedidos.length ? <Linha icone={Bell} titulo="Para você responder" valor={String(sino.n)} aoTocar={sino.abrir} /> : null}
         </Grupo>
       ) : null}
 
-      {/* 4. O que já foi feito, recolhido */}
+      {/* 5. O que já foi feito, recolhido */}
       {h?.feitas.length ? (
         <Grupo>
-          <Pressable accessibilityRole="button" accessibilityState={{ expanded: verFeitas }} onPress={() => setVerFeitas(v => !v)} className="min-h-toque flex-row items-center gap-3 px-4 py-3">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: verFeitas }}
+            onPress={() => setVerFeitas(v => !v)}
+            className="min-h-toque flex-row items-center gap-3 px-4 py-3">
             <Icone icone={Check} tamanho={20} cor="success" />
             <Texto className="flex-1">
               {h.feitas.length} {h.feitas.length === 1 ? 'feita' : 'feitas'} hoje
