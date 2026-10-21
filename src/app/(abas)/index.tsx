@@ -1,7 +1,8 @@
 /* Hoje: o que eu faço hoje? O bom-dia grande e fino, com o nome em negrito; logo abaixo, a capa Agora (o cartão preto
    com o sol) com a próxima coisa e o botão que resolve; depois, o resto do dia numa lista só (o que venceu, o que tem hora,
-   o resto), até 8 linhas e "Ver mais"; a votação da casa que fecha hoje, inteira, acima da lista; a linha do mercado e a
-   "Para você responder (N)", que abre o sino; e o que você já fez hoje, recolhido. Só o que é seu. */
+   o resto), até 8 linhas e "Ver mais", com o gasto do carro que venceu e os hábitos de hoje (o toque do dia na linha, como
+   "+ copo"); o pedido que vence hoje, inteiro, acima da lista; a linha do mercado e a "Para você responder (N)",
+   que abre o sino; e o que você já fez hoje, recolhido. Só o que é seu. */
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -10,11 +11,17 @@ import { Bell, CalendarDays, Check, ChevronDown, ChevronRight, ShoppingCart } fr
 import { useAbrirAnotar } from '@/components/Anotar';
 import { LinhaPedido } from '@/components/casa/Pedido';
 import { IconeHomya } from '@/components/IconesHomya';
+import { JanelaCarroFeito } from '@/components/dinheiro/Janelas';
+import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
+import { LinhaHabito } from '@/components/eu/LinhaHabito';
 import { useSino } from '@/components/Sino';
 import { Capa, Grupo, Icone, Linha, LinhaItem, Tela, Texto, Vazio, useAviso } from '@/components/ui';
-import { usePedidos } from '@/dados/casa';
+import { pedidosDoHoje } from '@/dados/regras/pedidos';
 import { useDados } from '@/dados/dados';
-import { cortar, montarHoje, type ItemHoje } from '@/dados/regras/hoje';
+import { useCtxHabitos } from '@/dados/habitos';
+import { cortar, ehMinha, montarHoje, type ItemHoje } from '@/dados/regras/hoje';
+import { carroNoHoje, habitosNoHoje } from '@/dados/regras/hoje-mais';
+import type { ItemCarro } from '@/dados/regras/carro';
 import { useSessao } from '@/dados/sessao';
 import { brl, diaPorExtenso, hojeStr, saudacao } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
@@ -29,15 +36,24 @@ export default function Hoje() {
   const anotar = useAbrirAnotar();
   const router = useRouter();
   const sino = useSino();
-  const pedidos = usePedidos();
-  /* a votação que fecha hoje vai inteira no alto; as outras viram a linha "Para você responder", que abre o sino */
-  const pedidoHoje = pedidos.find(p => p.hoje) ?? null;
-  const outrosPedidos = pedidos.filter(p => p !== pedidoHoje);
+  /* o pedido que vence hoje vai inteiro no alto; os outros viram a linha "Para você responder", que abre o sino */
+  const P = pedidosDoHoje(sino.pedidos);
   const [verMais, setVerMais] = useState(false);
   const [verFeitas, setVerFeitas] = useState(false);
   const nome = casa?.display_name ?? 'você';
   const dia = diaPorExtenso();
-  const h = useMemo(() => (eu ? montarHoje(dados, eu, hojeStr(), minAgora()) : null), [dados, eu]);
+  const ctxH = useCtxHabitos();
+  const [habito, setHabito] = useState<AlvoHabito>(null);
+  const [carroItem, setCarroItem] = useState<ItemCarro | null>(null);
+  const h = useMemo(() => {
+    if (!eu) return null;
+    const hoje = hojeStr();
+    const tarefas = dados.tarefas.filter(t => t.status === 'open' && t.due_date <= hoje && ehMinha(t, eu, dados.membros));
+    return montarHoje(dados, eu, hoje, minAgora(), {
+      carro: carroNoHoje(dados.carros, dados.abastecimentos, dados.itensCarro, dados.membros, eu, hoje),
+      habitos: ctxH ? habitosNoHoje(ctxH, tarefas) : [],
+    });
+  }, [dados, eu, ctxH]);
 
   /* o círculo (e o botão da capa): conclui a tarefa ou paga a conta, com Desfazer no aviso */
   const resolver = (i: ItemHoje) => {
@@ -51,7 +67,22 @@ export default function Hoje() {
     }
   };
   const linha = (i: ItemHoje) =>
-    i.tipo === 'compromisso' ? (
+    i.tipo === 'habito' && ctxH ? (
+      <LinhaHabito key={i.id} g={i.g} c={ctxH} rapido aoAbrir={() => setHabito({ id: i.g.id })} />
+    ) : i.tipo === 'carro' ? (
+      <LinhaItem
+        key={i.id}
+        titulo={i.titulo}
+        detalhe={i.detalhe}
+        estado={i.estado}
+        direita={i.valor != null ? brl(i.valor) : undefined}
+        rotuloConcluir={`Marcar ${i.titulo} como feita`}
+        abreAntes
+        aoConcluir={() => setCarroItem(i.it)}
+        aoTocar={() => router.navigate('/carro')}
+        rotuloTocar={`Abrir o carro: ${i.titulo}`}
+      />
+    ) : i.tipo === 'compromisso' ? (
       <LinhaItem key={i.id} titulo={i.titulo} detalhe={i.detalhe} icone={CalendarDays} />
     ) : (
       <LinhaItem
@@ -121,10 +152,10 @@ export default function Hoje() {
         )}
       </Capa>
 
-      {/* 2. A votação da casa que fecha hoje, com a resposta na linha */}
-      {pedidoHoje ? (
+      {/* 2. O pedido que vence hoje (votação que fecha, surpresa, sequência), com a resposta na linha */}
+      {P.alto ? (
         <Grupo rotulo="Para você responder">
-          <LinhaPedido p={pedidoHoje} />
+          <LinhaPedido p={P.alto} />
         </Grupo>
       ) : null}
 
@@ -155,10 +186,10 @@ export default function Hoje() {
       ) : null}
 
       {/* 4. O mercado e o que espera a sua resposta, a um toque */}
-      {nCompras || outrosPedidos.length ? (
+      {nCompras || P.resto.length ? (
         <Grupo>
           {nCompras ? <Linha icone={ShoppingCart} titulo="Mercado" valor={`${nCompras} ${nCompras === 1 ? 'item' : 'itens'}`} aoTocar={() => router.navigate('/compras')} /> : null}
-          {outrosPedidos.length ? <Linha icone={Bell} titulo="Para você responder" valor={String(sino.n)} aoTocar={sino.abrir} /> : null}
+          {P.resto.length ? <Linha icone={Bell} titulo="Para você responder" valor={String(P.n)} aoTocar={sino.abrir} /> : null}
         </Grupo>
       ) : null}
 
@@ -179,6 +210,9 @@ export default function Hoje() {
           {verFeitas ? h.feitas.map(c => <LinhaItem key={c.id} titulo={c.title} feito />) : null}
         </Grupo>
       ) : null}
+
+      <JanelaHabito alvo={habito} aoFechar={() => setHabito(null)} />
+      <JanelaCarroFeito item={carroItem} aoFechar={() => setCarroItem(null)} />
     </Tela>
   );
 }

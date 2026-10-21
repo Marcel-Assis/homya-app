@@ -3,15 +3,18 @@
    recua uma página), no lugar das janelas separadas do PWA. As contas moram em src/dados/regras (ligas.ts e pontos.ts). */
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { CalendarCheck, Flame, Gift, Pencil, Plus, Shield, Trophy, Users } from 'lucide-react-native';
+import { CalendarCheck, ChevronRight, Flame, Gift, Pencil, Plus, Shield, Trophy, Users } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { Barra, Bloco, Blocos, Botao, Campo, Capa, Fichas, Grupo, Icone, Janela, Linha, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
 import { useCtxCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
+import { useCasaDaLiga, useResultadoDaSemana } from '@/dados/ligaCasa';
 import { useDupla, useJogo, useLoja, usePode, usePublicarNaLiga, useRanking, useSemanas, useSequencia, valorDaLoja, type Premio } from '@/dados/pontos';
 import type { CtxCasa } from '@/dados/regras/casa';
-import { contagem, dicaDaLiga, fraseDaLiga, listaCurta, trilha, zonas, type CasaNaLiga, type Ranking } from '@/dados/regras/ligas';
+import { ETAPAS, nomeDoTitulo } from '@/dados/regras/editarCasa';
+import { contagem, dicaDaLiga, fraseDaLiga, linhasDoResultado, listaCurta, nomeDaLiga, trilha, zonas, type CasaNaLiga, type Ranking } from '@/dados/regras/ligas';
+import { bordaDeFora, nivelDe } from '@/dados/regras/perfil';
 import {
   DUO_BONUS,
   DUO_OPCOES,
@@ -27,11 +30,12 @@ import { curto } from '@/lib/datas';
 import { AvatarCasa } from './AvatarCasa';
 import { Escudo } from './Escudo';
 
-type Pagina = 'inicio' | 'liga' | 'ligas' | 'dupla' | 'sequencia' | 'loja' | 'premio' | 'semana';
+type Pagina = 'inicio' | 'liga' | 'ligas' | 'casa' | 'dupla' | 'sequencia' | 'loja' | 'premio' | 'semana';
 const TITULO: Record<Pagina, string> = {
   inicio: 'Pontos e prêmios',
   liga: 'Liga',
   ligas: 'Ligas',
+  casa: 'Casa',
   dupla: 'Missão em dupla',
   sequencia: 'Sua sequência',
   loja: 'Loja de prêmios',
@@ -39,7 +43,7 @@ const TITULO: Record<Pagina, string> = {
   semana: 'Semana passada',
 };
 /* de onde cada página volta */
-const VOLTA: Partial<Record<Pagina, Pagina>> = { liga: 'inicio', ligas: 'liga', dupla: 'inicio', sequencia: 'inicio', loja: 'inicio', premio: 'loja', semana: 'inicio' };
+const VOLTA: Partial<Record<Pagina, Pagina>> = { liga: 'inicio', ligas: 'liga', casa: 'liga', dupla: 'inicio', sequencia: 'inicio', loja: 'inicio', premio: 'loja', semana: 'inicio' };
 
 const nomeDe = (c: CtxCasa, id: string) => (id === c.eu ? 'Você' : (c.membros.find(m => m.user_id === id)?.display_name ?? 'Alguém'));
 const dias = (n: number) => `${n} dia${n === 1 ? '' : 's'}`;
@@ -61,6 +65,7 @@ function Rotulo({ children }: { children: string }) {
 export function JanelaPontos({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
   const [pg, setPg] = useState<Pagina>('inicio');
   const [premio, setPremio] = useState<Premio | null>(null);
+  const [casa, setCasa] = useState<string | null>(null);
   const fechar = () => {
     setPg('inicio');
     aoFechar();
@@ -71,9 +76,17 @@ export function JanelaPontos({ aberta, aoFechar }: { aberta: boolean; aoFechar: 
       {!aberta ? null : pg === 'inicio' ? (
         <Inicio ir={setPg} />
       ) : pg === 'liga' ? (
-        <PaginaLiga ir={setPg} />
+        <PaginaLiga
+          ir={setPg}
+          aoAbrirCasa={id => {
+            setCasa(id);
+            setPg('casa');
+          }}
+        />
       ) : pg === 'ligas' ? (
         <PaginaLigas />
+      ) : pg === 'casa' ? (
+        <PaginaCasaDaLiga id={casa} />
       ) : pg === 'dupla' ? (
         <PaginaDupla aoPronto={() => setPg('inicio')} />
       ) : pg === 'sequencia' ? (
@@ -104,6 +117,7 @@ function Inicio({ ir }: { ir: (p: Pagina) => void }) {
   const { L } = useLoja(!solo);
   const { m } = useDupla();
   const seq = useSequencia();
+  const res = useResultadoDaSemana(liga);
   if (!ctx) return null;
   const F = fraseDaLiga(D, ctx.info.liga ?? 0);
   const sp = semanaPassada(ctx, dados.idas);
@@ -126,7 +140,9 @@ function Inicio({ ir }: { ir: (p: Pagina) => void }) {
         {liga ? <Linha icone={Shield} titulo={F.fora ? F.nome : `Liga ${F.nome}`} valor={F.texto} aoTocar={() => ir('liga')} /> : null}
         {!solo && (m || livres) ? <Linha icone={Users} titulo="Missão em dupla" valor={m ? valorDaDupla(ctx, m) : 'Combinar'} aoTocar={() => ir('dupla')} /> : null}
         {!solo ? <Linha icone={Gift} titulo="Loja de prêmios" valor={valorDaLoja(L, ctx.eu, dep)} aoTocar={() => ir('loja')} /> : null}
-        {sp ? <Linha icone={Trophy} titulo="Semana passada" valor={`${sp.total} de ${sp.meta} pts`} aoTocar={() => ir('semana')} /> : null}
+        {sp || res ? (
+          <Linha icone={Trophy} titulo="Semana passada" valor={sp ? `${sp.total} de ${sp.meta} pts` : `${res!.pos}º na liga`} aoTocar={() => ir('semana')} />
+        ) : null}
       </Grupo>
       <Nota>Pontos da semana somam para a meta. O nível é o que você juntou desde o começo e nunca cai; gastar o saldo na loja não mexe nele.</Nota>
     </>
@@ -139,7 +155,7 @@ function valorDaDupla(c: CtxCasa, m: Missao) {
 }
 
 /* ---------- a liga ---------- */
-function PaginaLiga({ ir }: { ir: (p: Pagina) => void }) {
+function PaginaLiga({ ir, aoAbrirCasa }: { ir: (p: Pagina) => void; aoAbrirCasa: (id: string) => void }) {
   const ctx = useCtxCasa();
   const { D, recarregar } = useRanking(true);
   const { dep } = usePode();
@@ -181,7 +197,7 @@ function PaginaLiga({ ir }: { ir: (p: Pagina) => void }) {
         zonas(D, curta).map(z => (
           <Grupo key={z.k} rotulo={z.texto || undefined}>
             {z.casas.map(r => (
-              <LinhaDaCasa key={r.id} r={r} />
+              <LinhaDaCasa key={r.id} r={r} aoTocar={r.me ? undefined : () => aoAbrirCasa(r.id)} />
             ))}
           </Grupo>
         ))
@@ -199,16 +215,83 @@ function PaginaLiga({ ir }: { ir: (p: Pagina) => void }) {
     </>
   );
 }
-function LinhaDaCasa({ r }: { r: CasaNaLiga }) {
-  return (
-    <View className="min-h-toque flex-row items-center gap-3 px-4 py-2" accessible accessibilityLabel={`${r.pos}º, ${r.name}${r.me ? ', a sua casa' : ''}, ${r.pts} pontos`}>
+/* a casa no grupo; a de fora abre o detalhe (só o que ela mostra no ranking) */
+function LinhaDaCasa({ r, aoTocar }: { r: CasaNaLiga; aoTocar?: () => void }) {
+  const conteudo = (
+    <>
       <Texto estilo="detalhe" tom="suave" className="w-7 text-right">{`${r.pos}º`}</Texto>
       <AvatarCasa avatar={r.avatar} moldura={r.frame} tamanho={28} parado />
       <Texto className={r.me ? 'flex-1 font-semi' : 'flex-1'} tom={r.me ? 'destaque' : 'normal'} numberOfLines={1}>
         {r.me ? `${r.name} (sua casa)` : r.name}
       </Texto>
       <Texto estilo="detalhe" tom="suave">{`${r.pts} pts`}</Texto>
-    </View>
+      {aoTocar ? <Icone icone={ChevronRight} cor="muted-foreground" tamanho={18} /> : null}
+    </>
+  );
+  const rotulo = `${r.pos}º, ${r.name}${r.me ? ', a sua casa' : ''}, ${r.pts} pontos`;
+  const cls = 'min-h-toque flex-row items-center gap-3 px-4 py-2';
+  if (!aoTocar)
+    return (
+      <View className={cls} accessible accessibilityLabel={rotulo}>
+        {conteudo}
+      </View>
+    );
+  return (
+    <Pressable className={`${cls} active:bg-accent`} accessibilityRole="button" accessibilityLabel={rotulo} onPress={aoTocar}>
+      {conteudo}
+    </Pressable>
+  );
+}
+
+/* outra casa da liga, como houseSheetHtml do PWA: a casa, a estante de medalhas e os moradores (apelido, título e nível) */
+function PaginaCasaDaLiga({ id }: { id: string | null }) {
+  const d = useCasaDaLiga(id);
+  if (d === undefined)
+    return (
+      <Texto tom="suave" className="mt-10 text-center">
+        Carregando a casa…
+      </Texto>
+    );
+  if (!d) return <Vazio icone={Shield} titulo="Esta casa não está mais no ranking" texto="Ela saiu das ligas ou a internet caiu. Volte para a liga e tente de novo." />;
+  const h = Math.min(d.harmony || 0, ETAPAS.length - 1);
+  const podio = d.last && d.last.pos <= 3 && d.last.houses >= 3;
+  return (
+    <>
+      <View className="mb-6 items-center gap-1" accessible accessibilityLabel={`${d.name}, Liga ${nomeDaLiga(d.league)}`}>
+        <AvatarCasa avatar={d.avatar} moldura={d.frame} tamanho={88} />
+        <Texto estilo="titulo" className="mt-2 text-center" numberOfLines={2}>
+          {d.name}
+        </Texto>
+        {d.title ? <Texto>{nomeDoTitulo(d.title)}</Texto> : null}
+        <Texto estilo="detalhe" tom="suave" className="text-center">{`Harmonia: ${ETAPAS[h]} (nível ${h + 1}) · Liga ${nomeDaLiga(d.league)}`}</Texto>
+        {podio ? (
+          <Texto estilo="detalhe" tom="feito" className="font-semi">{`${d.last!.pos}º lugar na semana passada`}</Texto>
+        ) : null}
+      </View>
+      <Blocos>
+        <Bloco className="w-[48.5%]" rotulo="Medalhas" valor={`${d.gold} · ${d.silver} · ${d.bronze}`} detalhe="ouro · prata · bronze" />
+        <Bloco className="w-[48.5%]" quente rotulo="Na meta" valor={`${d.hits} ${d.hits === 1 ? 'semana' : 'semanas'}`} detalhe="a casa bateu a meta" />
+      </Blocos>
+      {d.members?.length ? (
+        <Grupo rotulo="Moradores" nota="Só apelido, título e nível. Ninguém vê tarefas, compras ou contas, e não dá para adicionar ninguém.">
+          {d.members.map((m, i) => {
+            const L = nivelDe(m.total || 0);
+            return (
+              <View key={i} className="min-h-toque flex-row items-center gap-3 px-4 py-2" accessible accessibilityLabel={`${m.name}, nível ${L.n}`}>
+                <Avatar nome={m.name} tamanho={32} borda={bordaDeFora(m.border, L.n)} parado />
+                <View className="flex-1">
+                  <Texto numberOfLines={1}>{m.name}</Texto>
+                  <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
+                    {m.title || L.nome}
+                  </Texto>
+                </View>
+                <Texto estilo="detalhe" tom="suave">{`Nível ${L.n}`}</Texto>
+              </View>
+            );
+          })}
+        </Grupo>
+      ) : null}
+    </>
   );
 }
 function PaginaLigas() {
@@ -626,9 +709,23 @@ function PaginaPremio({ premio, aoPronto }: { premio: Premio | null; aoPronto: (
 function PaginaSemana() {
   const ctx = useCtxCasa();
   const { dados } = useDados();
+  const { liga } = useJogo();
+  const res = useResultadoDaSemana(liga);
   useSemanas();
   if (!ctx) return null;
   const s = semanaPassada(ctx, dados.idas);
+  /* a liga: o destaque só quando a casa tem mais de um morador */
+  const naLiga = res
+    ? linhasDoResultado(res, id => (ctx.membros.length > 1 ? (id === ctx.eu ? 'você' : (ctx.membros.find(m => m.user_id === id)?.display_name ?? null)) : null))
+    : [];
+  if (!s && naLiga.length)
+    return (
+      <Grupo rotulo="Na liga">
+        {naLiga.map(l => (
+          <Linha key={l.titulo} {...l} />
+        ))}
+      </Grupo>
+    );
   if (!s) return <Vazio icone={CalendarCheck} titulo="Nada na semana passada" texto="Quando a casa concluir tarefas, o resumo da semana aparece aqui toda segunda." />;
   return (
     <>
@@ -655,6 +752,13 @@ function PaginaSemana() {
               </Texto>
               <Texto estilo="detalhe" tom="suave">{`${r.p} pts`}</Texto>
             </View>
+          ))}
+        </Grupo>
+      ) : null}
+      {naLiga.length ? (
+        <Grupo rotulo="Na liga">
+          {naLiga.map(l => (
+            <Linha key={l.titulo} {...l} />
           ))}
         </Grupo>
       ) : null}

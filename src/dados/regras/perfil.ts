@@ -286,3 +286,7 @@ export function usosDe(
   return out;
 }
 export const hojeDoPerfil = hojeStr;
+
+/* a borda de alguém de outra casa (bdOk do PWA): a escolhida, se é especial ou do nível que já tem; senão a do nível */
+export const bordaDeFora = (b: number | null | undefined, n: number) =>
+  b && (b === STEP_BORDER || b === STAGE4_BORDER || seqBorderOf(b) || (b >= 101 && b <= 147) || (b >= 1 && b <= n)) ? b : n;
