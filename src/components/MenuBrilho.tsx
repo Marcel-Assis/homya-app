@@ -1,7 +1,7 @@
 /* O menu de baixo, versão "Brilho" (escolha do Gus, 21/10): Hoje, Eu, o + no meio, Casa e Dinheiro, de ponta a ponta,
    com fundo de vidro e linha fina em cima. Toda aba tem ícone e nome (Nielsen: reconhecer, não lembrar); a aberta ganha
    o ícone cheio com o degradê, o nome em branco e uma linha de degradê embaixo, então não depende só da cor.
-   O + é um círculo simples, sem brilho (Gus, 21/10). Compras mora dentro da Casa: com ela aberta, a Casa fica marcada. */
+   O + é um círculo simples, sem brilho (Gus, 21/10), e abre o Anotar. Compras mora dentro da Casa: com ela aberta, a Casa fica marcada. */
 import { useId } from 'react';
 import { Pressable, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
@@ -9,7 +9,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 
 import { IconeHomya, type NomeIcone } from '@/components/IconesHomya';
-import { Texto, useAviso } from '@/components/ui';
+import { useAbrirAnotar } from '@/components/Anotar';
+import { Texto } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
 
@@ -39,7 +40,7 @@ function Linha() {
 export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const { cores } = useTema();
-  const aviso = useAviso();
+  const anotar = useAbrirAnotar();
   const atual = state.routes[state.index]?.name;
   return (
     <View
@@ -52,7 +53,7 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Anotar"
-                onPress={() => aviso('O + para anotar chega na fase 1.')}
+                onPress={anotar}
                 className="h-[56px] w-[56px] items-center justify-center rounded-full bg-primary active:opacity-80">
                 <IconeHomya nome="mais" cor={cores['primary-foreground']} tamanho={24} />
               </Pressable>

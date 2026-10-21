@@ -1,0 +1,229 @@
+/* O Anotar (o + do menu), sem tela e sem rede (testado em __tests__/anotar.test.ts). Como o campo Anotar do PWA (js/anotar.js):
+   separa o texto em partes (vírgula, ";", quebra de linha e " e "), adivinha o tipo de cada uma (conta, compromisso, compra
+   ou tarefa) e tira do texto o que entendeu (dia, hora, valor, quantidade). A pessoa vê o que foi entendido e troca o tipo
+   num toque antes de gravar. Nesta fase: tarefa, compra, conta e compromisso; gasto, abastecer e ideia vêm com as áreas deles. */
+import { brl, curto, deYmd, diaFalado, diasNoMes, hojeStr, hora, mesChave, somarDias, somarMeses } from '@/lib/datas';
+
+export type TipoParte = 'tarefa' | 'compra' | 'conta' | 'compromisso';
+export const TIPOS: [TipoParte, string][] = [['tarefa', 'Tarefa'], ['compra', 'Compra'], ['conta', 'Conta'], ['compromisso', 'Compromisso']];
+export const MAX_PARTES = 12;
+
+export type Parte =
+  | { tipo: 'tarefa'; bruto: string; titulo: string; dia: string; hora: string | null; repete: number | null; detalhe: string }
+  | { tipo: 'compra'; bruto: string; titulo: string; qtd: string; detalhe: string; ja: boolean }
+  | { tipo: 'conta'; bruto: string; titulo: string; valor: number | null; diaVence: number; inicio: string; detalhe: string; ja: boolean }
+  | { tipo: 'compromisso'; bruto: string; titulo: string; dia: string; hora: string | null; detalhe: string };
+
+/* o que a casa já tem, para não repetir e para reconhecer produtos */
+export type Contexto = { lista: string[]; frequentes: string[]; contas?: string[] };
+
+/* sem acento e em minúsculas, do mesmo tamanho (as posições valem no texto original) */
+export const dobrar = (s: string) => s.split('').map(c => c.normalize('NFD')[0] || c).join('').toLowerCase();
+/* chave do produto (pkey do PWA): "Ovos" = "ovo", "Molho de tomate" = "molho tomate" */
+const sing = (w: string) =>
+  w.length < 4 ? w : /(oes|aes|aos)$/.test(w) ? w.slice(0, -3) + 'ao' : /[aeo]is$/.test(w) && w.length > 4 ? w.slice(0, -2) + 'l' : /[rz]es$/.test(w) ? w.slice(0, -2) : /[aeiou]s$/.test(w) ? w.slice(0, -1) : w;
+export const chaveProduto = (t: string) =>
+  dobrar(String(t).trim()).replace(/\s+/g, ' ').replace(/[-–]/g, ' ').split(' ').filter(w => w && !['de', 'da', 'do', 'das', 'dos', 'e'].includes(w)).map(sing).join(' ');
+const maiuscula = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+
+/* o dicionário das seções do mercado do PWA (AISLES em js/shop.js), só para saber se é produto */
+const PRODUTOS = new Set(
+  [
+    'fruta, legume, verdura, banana, maçã, laranja, limão, mamão, melão, melancia, abacaxi, uva, morango, manga, pera, abacate, goiaba, maracujá, kiwi, tangerina, mexerica, coco, tomate, cebola, alho, batata, batata doce, cenoura, beterraba, abóbora, abobrinha, chuchu, pepino, pimentão, berinjela, quiabo, mandioca, aipim, inhame, alface, rúcula, agrião, couve, repolho, brócolis, couve-flor, espinafre, salsinha, cebolinha, coentro, cheiro verde, hortelã, manjericão, gengibre, milho verde',
+    'pão, pão francês, pão de forma, bisnaguinha, torrada, bolo, rosca, croissant, broa',
+    'carne, carne moída, frango, peito de frango, coxa, sobrecoxa, filé, peixe, tilápia, salmão, camarão, bacalhau, linguiça, calabresa, salsicha, bacon, costela, picanha, alcatra, patinho, acém, músculo, contrafilé, maminha, fraldinha, lombo, pernil, bisteca, carne seca',
+    'leite, leite em pó, iogurte, queijo, queijo ralado, mussarela, muçarela, parmesão, requeijão, manteiga, margarina, presunto, mortadela, salame, peito de peru, ovo',
+    'arroz, feijão, macarrão, massa, espaguete, farinha, farinha de trigo, farinha de mandioca, farofa, fubá, tapioca, aveia, granola, cereal, açúcar, adoçante, sal, óleo, azeite, vinagre, café, chá, achocolatado, chocolate, leite condensado, creme de leite, molho de tomate, extrato de tomate, ketchup, maionese, mostarda, tempero, caldo, orégano, fermento, gelatina, biscoito, bolacha, pipoca, amendoim, atum, sardinha, milho, ervilha, azeitona, miojo, lentilha, grão de bico, geleia, mel',
+    'água, água de coco, refrigerante, coca-cola, guaraná, suco, cerveja, vinho, energético',
+    'sorvete, pizza, lasanha, nuggets, pão de queijo, açaí, hambúrguer, gelo',
+    'detergente, sabão, sabão em pó, sabão líquido, amaciante, alvejante, água sanitária, desinfetante, multiuso, esponja, saco de lixo, papel toalha, guardanapo, papel alumínio, vassoura, rodo, álcool',
+    'papel higiênico, sabonete, shampoo, xampu, condicionador, creme dental, pasta de dente, escova de dente, fio dental, desodorante, absorvente, fralda, lenço umedecido, algodão, cotonete, protetor solar, hidratante',
+    'ração, areia de gato, petisco',
+  ]
+    .join(',')
+    .split(',')
+    .map(chaveProduto),
+);
+const ehProduto = (titulo: string, ctx: Contexto) => {
+  const k = chaveProduto(titulo);
+  if (!k) return false;
+  if (PRODUTOS.has(k) || [...PRODUTOS].some(p => k.startsWith(p + ' '))) return true;
+  return ctx.frequentes.some(f => chaveProduto(f) === k);
+};
+
+/* ---------- separar ---------- */
+const DS = '(?:domingo|segunda|terca|quarta|quinta|sexta|sabado|dom|seg|ter|qua|qui|sex|sab)(?:-feira)?s?';
+const SO_DIAS = new RegExp(`^${DS}(?:\\s*(?:,|\\se)\\s*${DS})*$`);
+export function separar(texto: string) {
+  const xs = String(texto || '').split(/(,(?!\d)|;|\n|\s+e\s+)/i);
+  const out: string[] = [];
+  for (let i = 0; i < xs.length; i += 2) {
+    const p = xs[i].trim(), sep = xs[i - 1] || '';
+    if (!p) continue;
+    if (out.length && SO_DIAS.test(dobrar(p))) {
+      out[out.length - 1] += `${/,/.test(sep) ? ',' : ' e'} ${p}`; // "seg, qua e sex" continua junto
+      continue;
+    }
+    out.push(p);
+  }
+  return out.slice(0, MAX_PARTES);
+}
+
+/* ---------- quando: dia, hora e repetição escritos no texto ---------- */
+const WD: Record<string, number> = { domingo: 0, segunda: 1, terca: 2, quarta: 3, quinta: 4, sexta: 5, sabado: 6 };
+const B = '(?<![a-z0-9])', E = '(?![a-z0-9])';
+type Quando = { titulo: string; dia: string | null; hora: string | null; repete: number | null; partes: string[] };
+export function lerQuando(texto: string, hoje = hojeStr()): Quando {
+  let q = dobrar(texto);
+  const cortes: [number, number][] = [];
+  const pegar = (re: RegExp, fn: (m: RegExpMatchArray) => boolean) => {
+    const m = q.match(re);
+    if (!m || m.index == null || !fn(m)) return;
+    cortes.push([m.index, m.index + m[0].length]);
+    q = q.slice(0, m.index) + ' '.repeat(m[0].length) + q.slice(m.index + m[0].length);
+  };
+  let dia: string | null = null, hr: string | null = null, repete: number | null = null;
+  const partes: string[] = [];
+  // "2h" sozinho é duração ("Estudar 2h"): sem "às" nem minutos, só vira horário a partir das 5h
+  pegar(new RegExp(`${B}(as\\s+)?(\\d{1,2})(?:h(\\d{2})?|:(\\d{2})h?)${E}`), m => {
+    const h = +m[2], mi = +(m[3] || m[4] || 0);
+    if (h > 23 || mi > 59 || (!m[1] && !m[3] && !m[4] && h < 5)) return false;
+    hr = `${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}`;
+    return true;
+  });
+  pegar(new RegExp(`${B}(?:todos\\s+os\\s+dias|todo\\s+dia|diariamente)${E}`), () => ((repete = 1), true));
+  pegar(new RegExp(`${B}(?:toda\\s+semana|todas\\s+as\\s+semanas|semanalmente)${E}`), () => ((repete = 7), true));
+  pegar(new RegExp(`${B}toda\\s+(domingo|segunda|terca|quarta|quinta|sexta|sabado)(?:-feira)?${E}`), m => {
+    repete = 7;
+    dia = somarDias(hoje, (WD[m[1]] - deYmd(hoje).getDay() + 7) % 7);
+    return true;
+  });
+  pegar(new RegExp(`${B}depois\\s+de\\s+amanha${E}`), () => ((dia = somarDias(hoje, 2)), true));
+  pegar(new RegExp(`${B}amanha${E}`), () => ((dia = somarDias(hoje, 1)), true));
+  pegar(new RegExp(`${B}hoje${E}`), () => ((dia = hoje), true));
+  // "Faxina do sábado" é nome, não data
+  pegar(new RegExp(`${B}(?<!(?:^|\\s)(?:do|da|de)\\s+)(?:na\\s+|no\\s+|nesta\\s+|neste\\s+|proxim[ao]\\s+)?(domingo|segunda|terca|quarta|quinta|sexta|sabado)(?:-feira)?${E}`), m => {
+    if (dia) return false;
+    dia = somarDias(hoje, (WD[m[1]] - deYmd(hoje).getDay() + 7) % 7);
+    return true;
+  });
+  pegar(new RegExp(`${B}(?:no\\s+|ate\\s+o\\s+|ate\\s+)?dia\\s+(\\d{1,2})(?:\\/(\\d{1,2}))?${E}|${B}(\\d{1,2})\\/(\\d{1,2})${E}`), m => {
+    if (dia) return false;
+    const d = +(m[1] || m[3]), mo = +(m[2] || m[4] || 0), agora = deYmd(hoje);
+    if (!(d >= 1 && d <= 31) || mo > 12) return false;
+    let x: Date;
+    if (mo) {
+      x = new Date(agora.getFullYear(), mo - 1, d);
+      if (x.getDate() !== d) return false;
+      if (x < agora) x = new Date(agora.getFullYear() + 1, mo - 1, d);
+    } else {
+      const k = mesChave(agora), k2 = d < agora.getDate() ? somarMeses(k, 1) : k;
+      x = new Date(deYmd(k2).getFullYear(), deYmd(k2).getMonth(), Math.min(d, diasNoMes(k2)));
+    }
+    dia = `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+    return true;
+  });
+  // o título é o texto original sem os pedaços entendidos (e sem preposição solta no fim)
+  let t = texto;
+  for (const [a, b] of cortes.sort((x, y) => y[0] - x[0])) t = t.slice(0, a) + ' ' + t.slice(b);
+  t = t.replace(/\s{2,}/g, ' ').replace(/\s+(?:na|no|em|as|às|para|pra|de)\s*$/i, '').trim();
+  if (dia) partes.push(maiuscula(diaFalado(dia, hoje)));
+  if (hr) partes.push(hora(hr));
+  if (repete) partes.push(repete === 1 ? 'todo dia' : 'toda semana');
+  return { titulo: maiuscula(t), dia, hora: hr, repete, partes };
+}
+
+/* ---------- conta: o valor e o dia ---------- */
+const RS = /(?:r\$\s*(\d[\d.]*(?:,\d{1,2})?)|(\d[\d.]*,\d{2})(?!\d)|(\d+(?:[.,]\d+)?)\s*reais)/i;
+const SOLTO = /(?:^|\s)(\d+(?:[.,]\d{1,2})?)(?=\s|$)/;
+const dinheiro = (s: string) => {
+  const v = Number(s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : s);
+  return Number.isFinite(v) ? v : null;
+};
+const CONTA = /\b(luz|energia|enel|light|cemig|copel|cpfl|agua|água|sabesp|cedae|esgoto|internet|net|fibra|wi-?fi|aluguel|condom[ií]nio|financiamento|netflix|spotify|disney|prime|globoplay|youtube|cart[ãa]o|fatura|nubank|celular|tim|vivo|claro|plano de sa[úu]de|unimed|amil|escola|faculdade|curso|mensalidade|iptu|ipva|imposto|darf|boleto|g[áa]s)\b/i;
+export function lerConta(bruto: string, hoje = hojeStr()) {
+  let t = String(bruto), valor: number | null = null, dia: number | null = null;
+  const mv = RS.exec(t);
+  if (mv) {
+    valor = dinheiro(mv.slice(1).find(Boolean) ?? '');
+    t = t.replace(mv[0], ' ');
+  }
+  const md = /(?:^|\s)(?:tod[oa]\s+)?(?:dia|vence(?:\s+dia)?|vencimento(?:\s+dia)?)\s+(\d{1,2})(?!\d)/i.exec(t);
+  if (md && +md[1] >= 1 && +md[1] <= 31) {
+    dia = +md[1];
+    t = t.replace(md[0], ' ');
+  }
+  if (valor == null) {
+    const n = SOLTO.exec(t);
+    if (n) {
+      valor = dinheiro(n[1]);
+      t = t.replace(n[0], ' ');
+    }
+  }
+  t = t.replace(/^\s*(?:pagar|paga|pago)\s+/i, '').replace(/^\s*(?:a\s+|o\s+)?conta\s+(?:de\s+|da\s+|do\s+)/i, '').replace(/\s+(?:todo\s+m[eê]s|mensal)\s*$/i, '').replace(/\s{2,}/g, ' ').trim();
+  // o dia que já passou neste mês é o do mês que vem ("luz dia 10" no dia 18: a próxima é 10/11)
+  const h = deYmd(hoje), d = dia ?? h.getDate(), k = mesChave(h), inicio = d < h.getDate() ? somarMeses(k, 1) : k;
+  return { titulo: maiuscula(t || bruto.trim()), valor, diaVence: d, inicio };
+}
+
+/* ---------- compra: a quantidade ---------- */
+const UNID: Record<string, string> = { kg: 'kg', quilo: 'kg', quilos: 'kg', g: 'g', gramas: 'g', l: 'L', litro: 'L', litros: 'L', ml: 'ml', un: 'un', unidade: 'un', unidades: 'un', pacote: 'pct', pacotes: 'pct', pct: 'pct', caixa: 'cx', caixas: 'cx', cx: 'cx', duzia: 'dz', dz: 'dz', lata: 'lata', latas: 'lata' };
+export function lerQtd(texto: string) {
+  const t = String(texto).replace(/^\s*(?:comprar|compra|pegar|falta|acabou(?:\s+o|\s+a)?)\s+/i, '').trim().replace(/\s+/g, ' ');
+  const limpo = (s: string) => maiuscula(s.replace(/^(?:de|da|do|das|dos)\s+/i, '').trim());
+  const un = (n: string, w: string) => {
+    const u = UNID[dobrar(w).replace(/\.$/, '')];
+    if (!u) return null;
+    const v = Number(n.replace(',', '.'));
+    return u === 'dz' ? `${v * 12} un` : `${n.replace('.', ',')} ${u}`;
+  };
+  let m = t.match(/^(\d+(?:[.,]\d+)?)\s*([a-zà-ú]+\.?)\s+(.+)$/i); // "2 kg de batata"
+  if (m) { const q = un(m[1], m[2]); if (q) return { titulo: limpo(m[3]), qtd: q }; }
+  m = t.match(/^(.+?)\s+(\d+(?:[.,]\d+)?)\s*([a-zà-ú]+\.?)$/i); // "arroz 5 kg"
+  if (m) { const q = un(m[2], m[3]); if (q) return { titulo: limpo(m[1]), qtd: q }; }
+  m = t.match(/^(\d{1,2})(?:\s*[x×])?\s+(\D.*)$/i); // "2 limões"
+  if (m && +m[1] > 0) return { titulo: limpo(m[2]), qtd: `${+m[1]} un` };
+  m = t.match(/^(.+?)\s+(\d{1,2})$/); // "ovos 30"; "tipo 1" e "fase 2" são nome
+  if (m && !/(?:tipo|fase|n|nº|numero|tam|tamanho|modelo|volume)$/i.test(m[1]) && +m[2] > 0) return { titulo: limpo(m[1]), qtd: `${+m[2]} un` };
+  return { titulo: limpo(t), qtd: '' };
+}
+
+/* ---------- o tipo de cada parte ---------- */
+const EV = /(?:^|\s)(?:consulta|dentista|medic[oa]|exame|reuniao|aniversario|vacina|entrevista|viagem|visita|casamento|formatura|batizado|terapia|festa)(?![a-z])/;
+export function adivinhar(bruto: string, ctx: Contexto, hoje = hojeStr()): TipoParte {
+  const f = dobrar(bruto);
+  const valor = /r\$\s*\d|\d,\d{2}(?!\d)|\d\s*reais/.test(f), num = valor || SOLTO.test(f);
+  const diaConta = /(?:^|\s)(?:dia|vence)\s+\d{1,2}(?!\d|\/)/.test(f), pagar = /^(?:pagar|paga|boleto|fatura|conta\s+d[aeo])\s/.test(f);
+  const nomeConta = CONTA.test(lerConta(bruto, hoje).titulo);
+  const Q = lerQuando(bruto, hoje), quando = !!(Q.dia || Q.hora || Q.repete);
+  if (pagar || (diaConta && (valor || nomeConta)) || (nomeConta && num)) return 'conta';
+  if (!Q.repete && (Q.dia || Q.hora) && EV.test(f)) return 'compromisso';
+  if (!quando && ehProduto(lerQtd(bruto).titulo, ctx)) return 'compra';
+  return 'tarefa';
+}
+
+/* ---------- o que cada parte vira ---------- */
+export function parte(bruto: string, tipo: TipoParte, ctx: Contexto, hoje = hojeStr()): Parte {
+  if (tipo === 'compra') {
+    const { titulo, qtd } = lerQtd(bruto), ja = ctx.lista.some(x => chaveProduto(x) === chaveProduto(titulo));
+    return { tipo, bruto, titulo, qtd, ja, detalhe: ja ? 'já está na lista' : qtd ? `${qtd} na lista` : 'na lista de compras' };
+  }
+  if (tipo === 'conta') {
+    const c = lerConta(bruto, hoje);
+    const venc = `${c.inicio.slice(0, 8)}${String(Math.min(c.diaVence, diasNoMes(c.inicio))).padStart(2, '0')}`;
+    const ja = (ctx.contas ?? []).some(x => chaveProduto(x) === chaveProduto(c.titulo)); // a "Luz" que já está em Dinheiro não vira outra
+    if (ja) return { tipo, bruto, ...c, ja, detalhe: 'já está em Dinheiro' };
+    return { tipo, bruto, ...c, ja, detalhe: [c.valor != null ? brl(c.valor) : 'valor a anotar', `vence ${venc === hoje ? 'hoje' : curto(venc)}`].join(' · ') };
+  }
+  const Q = lerQuando(bruto, hoje);
+  if (tipo === 'compromisso') {
+    const dia = Q.dia ?? hoje;
+    return { tipo, bruto, titulo: Q.titulo || maiuscula(bruto.trim()), dia, hora: Q.hora, detalhe: `${diaFalado(dia, hoje)} · ${Q.hora ? hora(Q.hora) : 'o dia todo'}` };
+  }
+  return {
+    tipo, bruto, titulo: Q.titulo || maiuscula(bruto.trim()), dia: Q.dia ?? hoje, hora: Q.hora, repete: Q.repete,
+    detalhe: Q.partes.length ? Q.partes.join(' · ') : 'hoje',
+  };
+}
+
+export const lerTexto = (texto: string, ctx: Contexto, hoje = hojeStr()) => separar(texto).map(b => parte(b, adivinhar(b, ctx, hoje), ctx, hoje));

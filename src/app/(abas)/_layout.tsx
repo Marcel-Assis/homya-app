@@ -1,18 +1,25 @@
-/* O menu de baixo (MenuBrilho): Hoje, Eu, o + no meio, Casa e Dinheiro, com os ícones próprios. Compras abre pela Casa. */
+/* O menu de baixo (MenuBrilho): Hoje, Eu, o + no meio, Casa e Dinheiro, com os ícones próprios. Compras abre pela Casa.
+   Os dados da casa aberta e o Anotar (o +) valem para todas as abas. */
 import { Tabs } from 'expo-router';
 
+import { AnotarProvider } from '@/components/Anotar';
 import { MenuBrilho } from '@/components/MenuBrilho';
+import { DadosProvider } from '@/dados/dados';
 import { useTema } from '@/tema/TemaProvider';
 
 export default function Abas() {
   const { cores } = useTema();
   return (
-    <Tabs tabBar={p => <MenuBrilho {...p} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: cores.background } }}>
-      <Tabs.Screen name="index" options={{ title: 'Hoje' }} />
-      <Tabs.Screen name="eu" options={{ title: 'Eu' }} />
-      <Tabs.Screen name="casa" options={{ title: 'Casa' }} />
-      <Tabs.Screen name="dinheiro" options={{ title: 'Dinheiro' }} />
-      <Tabs.Screen name="compras" options={{ title: 'Compras' }} />
-    </Tabs>
+    <DadosProvider>
+      <AnotarProvider>
+        <Tabs tabBar={p => <MenuBrilho {...p} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: cores.background } }}>
+          <Tabs.Screen name="index" options={{ title: 'Hoje' }} />
+          <Tabs.Screen name="eu" options={{ title: 'Eu' }} />
+          <Tabs.Screen name="casa" options={{ title: 'Casa' }} />
+          <Tabs.Screen name="dinheiro" options={{ title: 'Dinheiro' }} />
+          <Tabs.Screen name="compras" options={{ title: 'Compras' }} />
+        </Tabs>
+      </AnotarProvider>
+    </DadosProvider>
   );
 }

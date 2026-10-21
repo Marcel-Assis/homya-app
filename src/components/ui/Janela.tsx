@@ -5,6 +5,7 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } fr
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronLeft, X } from 'lucide-react-native';
 
+import { useTema } from '@/tema/TemaProvider';
 import { Icone } from './Icone';
 import { Texto } from './Texto';
 
@@ -20,9 +21,10 @@ type Props = {
 
 export function Janela({ aberta, titulo, aoFechar, aoVoltar, aoSalvar, children }: Props) {
   const insets = useSafeAreaInsets();
+  const { estilo } = useTema(); // o Modal abre fora da raiz: as cores do tema vão junto
   return (
     <Modal visible={aberta} animationType="slide" presentationStyle="pageSheet" onRequestClose={aoFechar}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 bg-background">
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 bg-background" style={estilo}>
         <View className="min-h-[56px] flex-row items-center border-b border-border px-2">
           <View className="w-24 items-start">
             {aoVoltar ? (

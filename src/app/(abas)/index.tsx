@@ -1,18 +1,66 @@
-/* Hoje: o que eu faço hoje? O bom-dia grande e fino, com o nome em negrito; logo abaixo, o cartão Agora (a capa preta
-   com o sol), que na fase 1 mostra a próxima coisa com o botão que resolve; depois, a lista do dia. */
-import { Linking } from 'react-native';
+/* Hoje: o que eu faço hoje? O bom-dia grande e fino, com o nome em negrito; logo abaixo, a capa Agora (o cartão preto
+   com o sol) com a próxima coisa e o botão que resolve; depois, o resto do dia numa lista só (o que venceu, o que tem hora,
+   o resto), até 8 linhas e "Ver mais"; a linha do mercado; e o que você já fez hoje, recolhido. Só o que é seu. */
+import { useMemo, useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { CalendarDays, Check, ChevronDown, ChevronRight, ShoppingCart } from 'lucide-react-native';
 
+import { useAbrirAnotar } from '@/components/Anotar';
 import { IconeHomya } from '@/components/IconesHomya';
-import { Capa, Grupo, Tela, Texto, Vazio } from '@/components/ui';
+import { Capa, Grupo, Icone, Linha, LinhaItem, Tela, Texto, Vazio, useAviso } from '@/components/ui';
+import { useDados } from '@/dados/dados';
+import { cortar, montarHoje, type ItemHoje } from '@/dados/regras/hoje';
 import { useSessao } from '@/dados/sessao';
+import { brl, diaPorExtenso, hojeStr, saudacao } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
-import { diaPorExtenso, saudacao } from '@/lib/datas';
+
+const minAgora = () => new Date().getHours() * 60 + new Date().getMinutes();
 
 export default function Hoje() {
   const { casa } = useSessao();
   const { cores } = useTema();
+  const { dados, eu, carregando, concluir, pagar } = useDados();
+  const aviso = useAviso();
+  const anotar = useAbrirAnotar();
+  const router = useRouter();
+  const [verMais, setVerMais] = useState(false);
+  const [verFeitas, setVerFeitas] = useState(false);
   const nome = casa?.display_name ?? 'você';
   const dia = diaPorExtenso();
+  const h = useMemo(() => (eu ? montarHoje(dados, eu, hojeStr(), minAgora()) : null), [dados, eu]);
+
+  /* o círculo (e o botão da capa): conclui a tarefa ou paga a conta, com Desfazer no aviso */
+  const resolver = (i: ItemHoje) => {
+    if (i.tipo === 'tarefa') {
+      const desfazer = concluir(i.t);
+      const faltam = (h?.itens.filter(x => x.tipo !== 'compromisso').length ?? 1) - 1;
+      aviso(faltam ? `Feita: ${i.titulo}` : 'Dia fechado! Tudo feito por hoje', { desfazer });
+    } else if (i.tipo === 'conta') {
+      if (!i.simples || i.valor == null) return aviso(`${i.titulo} tem valor a confirmar: por enquanto, pague no homya.app, em Dinheiro.`);
+      aviso(`${i.titulo}: paga, ${brl(i.valor)}`, { desfazer: pagar(i) });
+    }
+  };
+  const linha = (i: ItemHoje) =>
+    i.tipo === 'compromisso' ? (
+      <LinhaItem key={i.id} titulo={i.titulo} detalhe={i.detalhe} icone={CalendarDays} />
+    ) : (
+      <LinhaItem
+        key={i.id}
+        titulo={i.titulo}
+        detalhe={i.detalhe}
+        estado={i.estado}
+        direita={i.tipo === 'conta' && i.valor != null ? brl(i.valor) : undefined}
+        rotuloConcluir={i.tipo === 'conta' ? `Pagar ${i.titulo}` : `Concluir ${i.titulo}`}
+        aoConcluir={() => resolver(i)}
+      />
+    );
+
+  const ag = h?.agora ?? null;
+  const resto = h ? h.itens.filter(i => i !== ag) : [];
+  const { vis, resto: nMais } = cortar(resto);
+  const nCompras = dados.compras.length;
+
   return (
     <Tela
       titulo="Hoje"
@@ -25,25 +73,87 @@ export default function Hoje() {
           </Texto>
         </Texto>
       }>
+      {/* 1. Agora: uma coisa só, com o toque que resolve */}
       <Capa className="mb-6">
         <Texto estilo="rotulo" className="text-capa-texto opacity-75">
-          Agora
+          {ag?.estado === 'atrasado' ? `Venceu · ${h!.nAtrasadas} para pôr em dia` : 'Agora'}
         </Texto>
-        <Texto estilo="titulo" className="mt-2 font-regular text-capa-texto">
-          Nada vence agora
-        </Texto>
-        <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">
-          Na próxima fase, a próxima coisa do dia aparece aqui, com o botão para resolver.
-        </Texto>
+        {ag ? (
+          <>
+            <Texto estilo="titulo" className="mt-2 font-regular text-capa-texto" numberOfLines={2}>
+              {ag.titulo}
+            </Texto>
+            <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80" numberOfLines={1}>
+              {[...ag.detalhe, ag.tipo === 'conta' && ag.valor != null ? brl(ag.valor) : ''].filter(Boolean).join(' · ')}
+            </Texto>
+            {ag.tipo !== 'compromisso' ? (
+              <View className="mt-4 flex-row">
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => resolver(ag)}
+                  className="min-h-toque flex-row items-center gap-2 rounded-full bg-capa-texto px-5 active:opacity-80">
+                  <Icone icone={Check} tamanho={18} cor="capa" />
+                  <Texto estilo="botao" className="text-capa">
+                    {ag.tipo === 'conta' ? 'Pagar' : 'Feito'}
+                  </Texto>
+                </Pressable>
+              </View>
+            ) : null}
+          </>
+        ) : (
+          <>
+            <Texto estilo="titulo" className="mt-2 font-regular text-capa-texto">
+              {carregando ? 'Abrindo o seu dia…' : h?.feitas.length ? 'Tudo feito por hoje' : 'Nada vence agora'}
+            </Texto>
+            <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">
+              {h?.feitas.length ? `Você fez ${h.feitas.length} hoje. Bom trabalho.` : 'Nada pendente por enquanto.'}
+            </Texto>
+          </>
+        )}
       </Capa>
-      <Grupo rotulo="Depois">
-        <Vazio
-          desenho={<IconeHomya nome="hoje" tamanho={26} cor={cores.foreground} />}
-          titulo="Seu dia aparece aqui"
-          texto="A lista do dia, com a hora de cada coisa, chega na próxima fase. Até lá, suas tarefas continuam no homya.app."
-          botao={{ titulo: 'Abrir o homya.app', aoTocar: () => Linking.openURL('https://homya.app') }}
-        />
-      </Grupo>
+
+      {/* 2. O resto do dia */}
+      {resto.length ? (
+        <Grupo rotulo={`Depois · ${resto.length}`}>
+          {(verMais ? resto : vis).map(linha)}
+          {nMais ? (
+            <Pressable accessibilityRole="button" accessibilityState={{ expanded: verMais }} onPress={() => setVerMais(v => !v)} className="min-h-toque flex-row items-center px-4 py-3">
+              <Texto className="flex-1 font-media">{verMais ? 'Ver menos' : `Ver mais ${nMais}`}</Texto>
+              <Icone icone={verMais ? ChevronDown : ChevronRight} tamanho={18} cor="muted-foreground" />
+            </Pressable>
+          ) : null}
+        </Grupo>
+      ) : !ag && !carregando ? (
+        <Grupo rotulo="Depois">
+          <Vazio
+            desenho={<IconeHomya nome="hoje" tamanho={26} cor={cores.foreground} />}
+            titulo="Seu dia está livre"
+            texto="Anote o que precisa fazer, comprar ou pagar, tudo de uma vez."
+            botao={{ titulo: 'Anotar', aoTocar: anotar }}
+          />
+        </Grupo>
+      ) : null}
+
+      {/* 3. O mercado, a um toque */}
+      {nCompras ? (
+        <Grupo>
+          <Linha icone={ShoppingCart} titulo="Mercado" valor={`${nCompras} ${nCompras === 1 ? 'item' : 'itens'}`} aoTocar={() => router.navigate('/compras')} />
+        </Grupo>
+      ) : null}
+
+      {/* 4. O que já foi feito, recolhido */}
+      {h?.feitas.length ? (
+        <Grupo>
+          <Pressable accessibilityRole="button" accessibilityState={{ expanded: verFeitas }} onPress={() => setVerFeitas(v => !v)} className="min-h-toque flex-row items-center gap-3 px-4 py-3">
+            <Icone icone={Check} tamanho={20} cor="success" />
+            <Texto className="flex-1">
+              {h.feitas.length} {h.feitas.length === 1 ? 'feita' : 'feitas'} hoje
+            </Texto>
+            <Icone icone={verFeitas ? ChevronDown : ChevronRight} tamanho={18} cor="muted-foreground" />
+          </Pressable>
+          {verFeitas ? h.feitas.map(c => <LinhaItem key={c.id} titulo={c.title} feito />) : null}
+        </Grupo>
+      ) : null}
     </Tela>
   );
 }

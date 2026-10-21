@@ -60,6 +60,21 @@ export function chamarFuncao(rpc: string, args: Linha, casa: string | null) {
   agendar();
 }
 
+/* Desfazer antes de sair: tira da fila a operação que ainda não foi enviada (a primeira, se já está saindo, não).
+   true: tirou, e o banco nunca soube; false: já foi, e quem desfaz precisa mandar o contrário. */
+export function tirarDaFila(achar: (op: Op) => boolean) {
+  const i = log.findIndex((o, j) => (j > 0 || !enviando) && achar(o));
+  if (i < 0) return false;
+  log = log.filter((_, j) => j !== i);
+  salvar();
+  return true;
+}
+
+/* id novo para uma linha criada no aparelho (o banco aceita o id que vem do app, como no PWA) */
+export const novoId = () =>
+  globalThis.crypto?.randomUUID?.() ??
+  '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (Number(c) ^ ((Math.random() * 16) >> (Number(c) / 4))).toString(16));
+
 /* junta toques seguidos num envio só (como o WQ_IDLE do PWA) */
 function agendar(ms = 600) {
   if (espera) clearTimeout(espera);

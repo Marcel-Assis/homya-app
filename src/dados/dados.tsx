@@ -1,0 +1,234 @@
+/* Os dados da casa aberta: tarefas, conclusões, contas, compromissos, quem mora e a lista de compras.
+   Como no PWA (PARTS em js/core.js): abre com a cópia do aparelho (funciona sem internet), relê do banco ao abrir, ao voltar
+   para o app, quando outra pessoa muda algo (tempo real) e quando a fila termina de enviar. Enquanto há mudança na fila,
+   a leitura do banco não passa por cima do que a pessoa acabou de fazer. Toda gravação vai pela fila: a tela muda na hora. */
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { AppState } from 'react-native';
+
+import { ler, gravar } from '@/lib/guardado';
+import { diaLocal, hojeStr, mesChave, somarDias, somarMeses } from '@/lib/datas';
+import { chamarFuncao, gravarLinha, novoId, ouvirFila, tirarDaFila } from './fila';
+import { ehRpc } from './fila-regras';
+import type { Parte } from './regras/anotar';
+import type { Conclusao, Conta, Dados, ItemHoje, Pagamento, Tarefa } from './regras/hoje';
+import { useSessao } from './sessao';
+import { supabase } from './supabase';
+
+export type Compra = { id: string; title: string; quantity: string | null; checked: boolean };
+export type TudoDaCasa = Dados & { compras: Compra[]; frequentes: string[] };
+const VAZIO: TudoDaCasa = { tarefas: [], conclusoes: [], contas: [], pagamentos: [], compromissos: [], membros: [], compras: [], frequentes: [] };
+
+type Ctx = {
+  dados: TudoDaCasa;
+  /* ainda sem nada (nem cópia nem banco) */
+  carregando: boolean;
+  eu: string | null;
+  concluir: (t: Tarefa) => () => void;
+  pagar: (i: Extract<ItemHoje, { tipo: 'conta' }>) => () => void;
+  anotar: (ps: Parte[]) => { n: number; desfazer: () => void };
+  recarregar: () => void;
+};
+const C = createContext<Ctx | null>(null);
+const chave = (casa: string) => `homya-dados-${casa}`;
+
+async function lerDoBanco(): Promise<TudoDaCasa | null> {
+  const desde = somarDias(hojeStr(), -3), mes0 = somarMeses(mesChave(), -4);
+  const r = await Promise.all([
+    supabase.from('tasks').select('*').or(`status.eq.open,completed_at.gte.${desde}`).order('due_date').limit(2000),
+    supabase.from('completions').select('id,task_id,title,user_id,completed_at,logged_by').gte('completed_at', desde).order('completed_at', { ascending: false }).limit(1000),
+    supabase.from('bills').select('*').order('due_day'),
+    supabase.from('bill_payments').select('id,bill_id,month,amount,paid,paid_by,paid_on').gte('month', mes0).limit(3000),
+    supabase.from('events').select('id,title,on_day,at_time,end_day,private,created_by,yearly').order('on_day').limit(1000),
+    supabase.from('members').select('user_id,display_name,avatar').order('created_at'),
+    supabase.from('shopping_items').select('id,title,quantity,checked').eq('checked', false).limit(500),
+    supabase.from('shopping_templates').select('title').order('uses', { ascending: false }).limit(300),
+  ]);
+  if (r.some(x => x.error)) return null; // sem internet (ou o banco recusou): fica com a cópia
+  const [t, c, b, p, e, m, s, f] = r.map(x => (x.data ?? []) as unknown[]);
+  return {
+    tarefas: t as Tarefa[],
+    conclusoes: c as Conclusao[],
+    contas: (b as Conta[]).map(x => ({ ...x, amount: x.amount == null ? null : Number(x.amount) })),
+    pagamentos: (p as Pagamento[]).map(x => ({ ...x, amount: Number(x.amount), month: String(x.month).slice(0, 10) })),
+    compromissos: e as Dados['compromissos'],
+    membros: m as Dados['membros'],
+    compras: s as Compra[],
+    frequentes: (f as { title: string }[]).map(x => x.title),
+  };
+}
+
+export function DadosProvider({ children }: { children: ReactNode }) {
+  const { casa, sessao } = useSessao();
+  const eu = sessao?.user.id ?? null;
+  const casaId = casa?.id ?? null;
+  const [dados, setDados] = useState<TudoDaCasa>(VAZIO);
+  const [carregando, setCarregando] = useState(true);
+  const pendentes = useRef(0);
+  const atual = useRef<TudoDaCasa>(VAZIO);
+
+  const mudar = useCallback(
+    (f: (d: TudoDaCasa) => TudoDaCasa) => {
+      const novo = f(atual.current);
+      atual.current = novo;
+      setDados(novo);
+      if (casaId) gravar(chave(casaId), novo);
+    },
+    [casaId],
+  );
+
+  const recarregar = useCallback(async () => {
+    if (!casaId || pendentes.current) return; // com mudança na fila, espera ela sair (a fila chama de novo)
+    const d = await lerDoBanco();
+    if (!d || pendentes.current) return;
+    mudar(() => d);
+    setCarregando(false);
+  }, [casaId, mudar]);
+
+  /* ao abrir a casa: a cópia do aparelho na hora, depois o banco */
+  useEffect(() => {
+    if (!casaId) return;
+    let vivo = true;
+    setCarregando(true);
+    ler<TudoDaCasa | null>(chave(casaId), null).then(c => {
+      if (!vivo) return;
+      atual.current = c ?? VAZIO;
+      setDados(atual.current);
+      if (c) setCarregando(false);
+      recarregar();
+    });
+    return () => {
+      vivo = false;
+    };
+  }, [casaId, recarregar]);
+
+  /* a fila esvaziou: relê para pegar o que o banco calculou (a próxima da tarefa que repete, os pontos) */
+  useEffect(
+    () =>
+      ouvirFila(e => {
+        const antes = pendentes.current;
+        pendentes.current = e.pendentes;
+        if (antes && !e.pendentes) recarregar();
+      }),
+    [recarregar],
+  );
+
+  /* voltou para o app, ou outra pessoa da casa mudou algo */
+  useEffect(() => {
+    if (!casaId) return;
+    const s = AppState.addEventListener('change', st => st === 'active' && recarregar());
+    let espera: ReturnType<typeof setTimeout> | null = null;
+    const logo = () => {
+      if (espera) clearTimeout(espera);
+      espera = setTimeout(recarregar, 800);
+    };
+    const canal = supabase.channel(`casa-${casaId}`);
+    for (const t of ['tasks', 'completions', 'bills', 'bill_payments', 'events', 'shopping_items'])
+      canal.on('postgres_changes', { event: '*', schema: 'public', table: t, filter: `household_id=eq.${casaId}` }, logo);
+    canal.subscribe();
+    return () => {
+      s.remove();
+      if (espera) clearTimeout(espera);
+      supabase.removeChannel(canal);
+    };
+  }, [casaId, recarregar]);
+
+  /* concluir: some da lista na hora; a função do banco dá os pontos e cria a próxima, se repete (complete_task, como no PWA) */
+  const concluir = useCallback(
+    (t: Tarefa) => {
+      if (!eu || !casaId) return () => {};
+      const agora = new Date().toISOString();
+      const c: Conclusao = { id: novoId(), task_id: t.id, title: t.title, user_id: eu, completed_at: agora };
+      mudar(d => ({ ...d, tarefas: d.tarefas.map(x => (x.id === t.id ? { ...x, status: 'done', completed_by: eu, completed_at: agora } : x)), conclusoes: [c, ...d.conclusoes] }));
+      chamarFuncao('complete_task', { p_task_id: t.id, p_today: hojeStr(), p_done_at: agora }, casaId);
+      return () => {
+        mudar(d => ({ ...d, tarefas: d.tarefas.map(x => (x.id === t.id ? t : x)), conclusoes: d.conclusoes.filter(x => x.id !== c.id) }));
+        const saiu = !tirarDaFila(o => ehRpc(o) && o.rpc === 'complete_task' && o.args.p_task_id === t.id);
+        if (saiu) chamarFuncao('undo_complete', { p_task_id: t.id }, casaId);
+      };
+    },
+    [eu, casaId, mudar],
+  );
+
+  /* pagar num toque: o valor do mês, pago hoje por você (payBill do PWA) */
+  const pagar = useCallback(
+    (i: Extract<ItemHoje, { tipo: 'conta' }>) => {
+      if (!eu || !casaId || i.valor == null) return () => {};
+      const p: Pagamento = { id: novoId(), bill_id: i.c.id, month: i.mes, amount: i.valor, paid: true, paid_by: eu, paid_on: hojeStr() };
+      mudar(d => ({ ...d, pagamentos: [...d.pagamentos, p] }));
+      gravarLinha('bill_payments', { id: p.id }, { ins: { household_id: casaId, bill_id: p.bill_id, month: p.month, amount: p.amount, paid: true, paid_by: eu, paid_on: p.paid_on } }, casaId);
+      return () => {
+        mudar(d => ({ ...d, pagamentos: d.pagamentos.filter(x => x.id !== p.id) }));
+        gravarLinha('bill_payments', { id: p.id }, { del: true }, casaId);
+      };
+    },
+    [eu, casaId, mudar],
+  );
+
+  /* o que o Anotar entendeu, cada parte na tabela dela; o que já existe não é gravado de novo */
+  const anotar = useCallback(
+    (ps: Parte[]) => {
+      if (!eu || !casaId) return { n: 0, desfazer: () => {} };
+      const feitos: [string, string][] = [];
+      const agora = new Date().toISOString();
+      for (const p of ps) {
+        const id = novoId();
+        if (p.tipo === 'compra') {
+          if (p.ja) continue;
+          const row = { household_id: casaId, title: p.titulo.slice(0, 80), quantity: p.qtd || null, added_by: eu, checked: false };
+          mudar(d => ({ ...d, compras: [...d.compras, { id, title: row.title, quantity: row.quantity, checked: false }] }));
+          gravarLinha('shopping_items', { id }, { ins: row }, casaId);
+          feitos.push(['shopping_items', id]);
+        } else if (p.tipo === 'conta') {
+          if (p.ja) continue;
+          const row = {
+            household_id: casaId, title: p.titulo.slice(0, 80), private: false, amount: p.valor, variable: p.valor == null, due_day: p.diaVence,
+            recurring: true, month: null, currency: null, installments: null, start_month: p.inicio, active: true, created_by: eu,
+          };
+          mudar(d => ({ ...d, contas: [...d.contas, { ...row, id, assigned_to: null, split: null, yearly: false, created_at: agora }] }));
+          gravarLinha('bills', { id }, { ins: row }, casaId);
+          feitos.push(['bills', id]);
+        } else if (p.tipo === 'compromisso') {
+          const row = { household_id: casaId, title: p.titulo.slice(0, 120), on_day: p.dia, at_time: p.hora, private: false, created_by: eu };
+          mudar(d => ({ ...d, compromissos: [...d.compromissos, { ...row, id, end_day: null, yearly: false }] }));
+          gravarLinha('events', { id }, { ins: row }, casaId);
+          feitos.push(['events', id]);
+        } else {
+          const row = {
+            household_id: casaId, title: p.titulo.slice(0, 120), due_date: p.dia, due_time: p.hora, recurrence_days: p.repete, points: 10,
+            created_by: eu, private: false, opts: null,
+          };
+          mudar(d => ({ ...d, tarefas: [...d.tarefas, { ...row, id, status: 'open', assigned_to: null, completed_by: null, completed_at: null }] }));
+          gravarLinha('tasks', { id }, { ins: row }, casaId);
+          feitos.push(['tasks', id]);
+        }
+      }
+      return {
+        n: feitos.length,
+        desfazer: () => {
+          const ids = new Set(feitos.map(f => f[1]));
+          mudar(d => ({
+            ...d,
+            compras: d.compras.filter(x => !ids.has(x.id)),
+            contas: d.contas.filter(x => !ids.has(x.id)),
+            compromissos: d.compromissos.filter(x => !ids.has(x.id)),
+            tarefas: d.tarefas.filter(x => !ids.has(x.id)),
+          }));
+          feitos.forEach(([t, id]) => gravarLinha(t, { id }, { del: true }, casaId)); // ainda na fila, a criação e a exclusão se anulam
+        },
+      };
+    },
+    [eu, casaId, mudar],
+  );
+
+  const valor = useMemo(() => ({ dados, carregando, eu, concluir, pagar, anotar, recarregar }), [dados, carregando, eu, concluir, pagar, anotar, recarregar]);
+  return <C.Provider value={valor}>{children}</C.Provider>;
+}
+
+export function useDados() {
+  const c = useContext(C);
+  if (!c) throw new Error('useDados fora do DadosProvider');
+  return c;
+}
+
+/* quem da casa fez o quê hoje (o sino): as conclusões de outras pessoas, da mais nova para a mais velha */
+export const daCasaHoje = (d: TudoDaCasa, eu: string | null) => d.conclusoes.filter(c => c.user_id !== eu && diaLocal(c.completed_at) === hojeStr());

@@ -16,6 +16,8 @@ type Tema = {
   paleta: Paleta;
   setPrefModo: (m: PrefModo) => void;
   setPaleta: (p: Paleta) => void;
+  /* as variáveis de cor, para o que abre fora da raiz (a Janela, que é um Modal) */
+  estilo: ReturnType<typeof vars>;
 };
 
 const Ctx = createContext<Tema | null>(null);
@@ -41,7 +43,7 @@ export function TemaProvider({ children }: { children: ReactNode }) {
   const modo: Modo = prefModo === 'auto' ? (sistema === 'dark' ? 'escuro' : 'claro') : prefModo;
   const cores = useMemo(() => coresDe(modo, paleta), [modo, paleta]);
   const estilo = useMemo(() => vars(Object.fromEntries(CORES.map(c => [`--${c}`, cores[c]]))), [cores]);
-  const valor = useMemo(() => ({ cores, modo, prefModo, paleta, setPrefModo, setPaleta }), [cores, modo, prefModo, paleta]);
+  const valor = useMemo(() => ({ cores, modo, prefModo, paleta, setPrefModo, setPaleta, estilo }), [cores, modo, prefModo, paleta, estilo]);
 
   return (
     <Ctx.Provider value={valor}>
