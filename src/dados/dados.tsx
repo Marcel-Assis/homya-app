@@ -25,6 +25,7 @@ import { INFO_VAZIA, infoDe, type InfoCasa, type Recado, type Voto } from './reg
 import type { Estoque, Missao } from './regras/pontos';
 import type { Nota } from './regras/notas';
 import type { Filme, ParteDoFilme } from './regras/filmes';
+import type { Tela } from './regras/telas';
 
 /* compras: a lista inteira (o que falta e o que já está no carrinho); idas: as últimas compras finalizadas, com os itens delas */
 export type TudoDaCasa = Dados & {
@@ -90,7 +91,12 @@ export type Perfil = {
   nomeRanking: string | null;
   /* a pausa por uns dias ([de, até], get_prefs.away): segura a sequência */
   pausas?: [string, string][] | null;
+  /* os passos do Guia que a pessoa já fez (get_prefs.guide_done: valem para o Próximo passo) e o que ela liga em cada tela
+     (Editar Hoje: user_state.orders.telas, lido por get_orders, o mesmo do PWA) */
+  guias?: string[] | null;
+  telas?: Record<string, Tela> | null;
 };
+export type { Tela };
 const PERFIL_VAZIO: Perfil = { stats: null, presente: null, planos: null, flags: null, ocultos: null, nomeRanking: null };
 const VAZIO: TudoDaCasa = {
   tarefas: [],
@@ -139,12 +145,13 @@ const VAZIO: TudoDaCasa = {
 
 /* o perfil vem à parte: um erro aqui não derruba o resto (fica o que já tinha) */
 async function lerPerfil(): Promise<Partial<Perfil>> {
-  const [st, gi, pl, fl, pr] = await Promise.all([
+  const [st, gi, pl, fl, pr, od] = await Promise.all([
     supabase.rpc('house_stats'),
     supabase.rpc('gift_state'),
     supabase.from('user_plans').select('user_id,tier,until,lifetime'),
     supabase.from('app_config').select('key,value').eq('key', 'flags'),
     supabase.rpc('get_prefs'),
+    supabase.rpc('get_orders'),
   ]).catch(() => [] as never[]);
   const o: Partial<Perfil> = {};
   if (st && !st.error && st.data) o.stats = st.data as Stats;
@@ -159,6 +166,12 @@ async function lerPerfil(): Promise<Partial<Perfil>> {
     o.ocultos = Array.isArray(p.hide) ? p.hide : [];
     o.nomeRanking = p.rank_name ?? null;
     o.pausas = Array.isArray((p as { away?: unknown }).away) ? ((p as { away: [string, string][] }).away) : [];
+    const gd = (p as { guide_done?: unknown }).guide_done;
+    o.guias = Array.isArray(gd) ? gd.map(String) : [];
+  }
+  if (od && !od.error && od.data) {
+    const t = (od.data as { telas?: Record<string, Tela> }).telas;
+    o.telas = t && typeof t === 'object' ? t : {};
   }
   return o;
 }
