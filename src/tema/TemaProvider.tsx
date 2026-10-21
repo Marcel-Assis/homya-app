@@ -30,7 +30,7 @@ export function TemaProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     ler(CHAVE, { modo: 'auto' as PrefModo, paleta: PALETA_PADRAO as Paleta }).then(p => {
       setPrefModo(p.modo);
-      setPaleta(PALETAS.some(x => x.id === p.paleta) ? p.paleta : PALETA_PADRAO); // as paletas de antes (Aurora, Azul…) viram a Framboesa
+      setPaleta(PALETAS.some(x => x.id === p.paleta) ? p.paleta : PALETA_PADRAO); // as paletas de antes (Aurora, Framboesa, Azul…) viram o Índigo
       setPronto(true);
     });
   }, []);

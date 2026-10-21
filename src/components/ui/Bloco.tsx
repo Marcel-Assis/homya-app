@@ -1,5 +1,5 @@
 /* Bloco de uma área (Casa, Dinheiro), como os cartões de número do brand book: borda fina, uma linha de degradê
-   em cima (frio ou quente), o rótulo numerado, o número grande e uma linha de detalhe. Toque abre a área. */
+   em cima (frio: índigo → magenta; quente: magenta → laranja, sem o rosa), o rótulo numerado, o número grande e uma linha de detalhe. Toque abre a área. */
 import { useId } from 'react';
 import { Pressable, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
@@ -13,7 +13,7 @@ type Props = { rotulo: string; valor: string; detalhe?: string; quente?: boolean
 export function Bloco({ rotulo, valor, detalhe, quente, aoTocar, className }: Props) {
   const { cores } = useTema();
   const id = useId().replace(/:/g, '');
-  const [a, b] = quente ? [cores['brilho-3'], cores['brilho-4']] : [cores['brilho-1'], cores['brilho-2']];
+  const [a, b] = quente ? [cores['brilho-2'], cores['brilho-4']] : [cores['brilho-1'], cores['brilho-2']];
   return (
     <Pressable
       accessibilityRole={aoTocar ? 'button' : undefined}

@@ -1,5 +1,5 @@
 /* Eu: como eu estou? Você no alto (o círculo com a sua inicial e a casa), os hábitos de hoje (fase 4), a aparência
-   (tema e as 6 paletas da marca) e a sua conta.
+   (tema e as 5 paletas da marca) e a sua conta.
    O apelido é o exemplo da fila: muda na hora, mesmo sem internet, e chega ao banco quando ela volta. */
 import { useState } from 'react';
 import { View } from 'react-native';

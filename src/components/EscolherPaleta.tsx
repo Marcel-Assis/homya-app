@@ -1,4 +1,4 @@
-/* As 6 paletas da marca: um quadrado de cantos pequenos por paleta (como o símbolo), metade com a cor do claro e
+/* As 5 paletas da marca: um quadrado de cantos pequenos por paleta (como o símbolo), metade com a cor do claro e
    metade com a do escuro, e o nome embaixo. A escolhida ganha a borda e o nome em negrito (cor nunca é a única pista). */
 import { Pressable, View } from 'react-native';
 
@@ -10,7 +10,7 @@ import { Texto } from './ui/Texto';
 export function EscolherPaleta() {
   const { paleta, setPaleta } = useTema();
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel="Cor do app" className="flex-row flex-wrap justify-between gap-y-4 px-3 py-4">
+    <View accessibilityRole="radiogroup" accessibilityLabel="Cor do app" className="flex-row flex-wrap gap-x-[5%] gap-y-4 px-3 py-4">
       {PALETAS.map(p => {
         const sel = p.id === paleta;
         return (
