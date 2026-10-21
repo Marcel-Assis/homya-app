@@ -21,6 +21,7 @@ export default function Abas() {
           <Tabs.Screen name="mercado" options={{ title: 'Mercado' }} />
           <Tabs.Screen name="historico" options={{ title: 'Histórico' }} />
           <Tabs.Screen name="analises" options={{ title: 'Análises' }} />
+          <Tabs.Screen name="carro" options={{ title: 'Carro' }} />
         </Tabs>
       </AnotarProvider>
     </DadosProvider>

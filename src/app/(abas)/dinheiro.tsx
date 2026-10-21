@@ -367,8 +367,16 @@ export default function Dinheiro() {
           />
         )}
         {M.gs.length ? <Linha titulo="Gastos" icone={Receipt} detalhe={n(M.gs.length, 'gasto', 'gastos')} valor={brl(M.gastos)} aoTocar={() => setGastos('lista')} /> : null}
-        {carro && (carroGasto || carroAbast) ? (
-          <Linha titulo={carro.name || 'Carro'} icone={Car} detalhe={carroAbast ? n(carroAbast, 'abastecimento', 'abastecimentos') : 'gastos do carro'} valor={brl(carroGasto)} />
+        {carro ? (
+          <Linha
+            titulo={carro.name || 'Carro'}
+            icone={Car}
+            detalhe={carroAbast ? n(carroAbast, 'abastecimento', 'abastecimentos') : 'abastecer, manutenção'}
+            valor={carroGasto ? brl(carroGasto) : undefined}
+            aoTocar={() => router.navigate('/carro')}
+          />
+        ) : !carro0 && vista !== 'casa' && !dep ? (
+          <Linha titulo="Carro ou moto" icone={Car} detalhe="abastecer, troca de óleo" aoTocar={() => router.navigate('/carro')} />
         ) : null}
         <Linha titulo="Novo gasto" icone={Plus} detalhe={M.gs.length ? undefined : 'padaria, Uber, farmácia…'} aoTocar={() => setGastos('novo')} />
       </Grupo>
@@ -433,12 +441,7 @@ export default function Dinheiro() {
 
       {/* 8. Acompanhamento: para onde foi o dinheiro, no mês e no ano */}
       <Grupo>
-        <Linha
-          titulo="Análises"
-          icone={ChartPie}
-          detalhe="para onde foi o dinheiro, mês e ano"
-          aoTocar={() => router.navigate({ pathname: '/analises', params: { k, vista } })}
-        />
+        <Linha titulo="Análises" icone={ChartPie} detalhe="para onde foi o dinheiro, mês e ano" aoTocar={() => router.navigate({ pathname: '/analises', params: { k, vista } })} />
       </Grupo>
 
       <JanelaConta aberta={!!conta} conta={conta?.c ?? null} mes={k} aoFechar={() => setConta(null)} />

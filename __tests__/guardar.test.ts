@@ -3,17 +3,54 @@ import { guardarDaVista, guardarPorMes, pagamentosQueContam, progresso, ritmo, t
 import type { Conta, Pagamento } from '../src/dados/regras/hoje';
 
 const obj = (o: Partial<Objetivo>): Objetivo => ({
-  id: 'g1', title: 'Viagem', emoji: null, kind: 'save', target: 1000, due: null, private: false, contrib: 'all', contributors: [], bill_id: null, status: 'active', created_by: 'eu', created_at: '2026-09-01T10:00:00Z', ...o,
+  id: 'g1',
+  title: 'Viagem',
+  emoji: null,
+  kind: 'save',
+  target: 1000,
+  due: null,
+  private: false,
+  contrib: 'all',
+  contributors: [],
+  bill_id: null,
+  status: 'active',
+  created_by: 'eu',
+  created_at: '2026-09-01T10:00:00Z',
+  ...o,
 });
-const lanc = (v: number, uid = 'eu', dia = '2026-10-01'): Lancamento => ({ id: `e${v}${uid}`, goal_id: 'g1', user_id: uid, amount: v, note: null, on_day: dia, created_at: `${dia}T10:00:00Z` });
-const pg = (id: string, bill: string, v: number, month: string, paid = true): Pagamento => ({ id, bill_id: bill, month, amount: v, paid, paid_by: 'ela', paid_on: paid ? month : null });
+const lanc = (v: number, uid = 'eu', dia = '2026-10-01'): Lancamento => ({
+  id: `e${v}${uid}`,
+  goal_id: 'g1',
+  user_id: uid,
+  amount: v,
+  note: null,
+  on_day: dia,
+  created_at: `${dia}T10:00:00Z`,
+});
+const pg = (id: string, bill: string, v: number, month: string, paid = true): Pagamento => ({
+  id,
+  bill_id: bill,
+  month,
+  amount: v,
+  paid,
+  paid_by: 'ela',
+  paid_on: paid ? month : null,
+});
 
 test('soma o que foi lançado e os pagamentos da conta ligada; quem pôs quanto', () => {
   const g = obj({ bill_id: 'b1' });
-  const P = progresso(g, [lanc(300), lanc(-50), lanc(100, 'ela')], [pg('p1', 'b1', 200, '2026-08-01'), pg('p2', 'b1', 200, '2026-09-01', false), pg('p3', 'x', 999, '2026-09-01')], []);
+  const P = progresso(
+    g,
+    [lanc(300), lanc(-50), lanc(100, 'ela')],
+    [pg('p1', 'b1', 200, '2026-08-01'), pg('p2', 'b1', 200, '2026-09-01', false), pg('p3', 'x', 999, '2026-09-01')],
+    [],
+  );
   expect(P.tem).toBe(550);
   expect(P.falta).toBe('faltam R$ 450,00');
-  expect(P.por).toEqual([{ uid: 'ela', v: 300 }, { uid: 'eu', v: 250 }]);
+  expect(P.por).toEqual([
+    { uid: 'ela', v: 300 },
+    { uid: 'eu', v: 250 },
+  ]);
   expect(P.log[0].conta).toBe(false); // o mais novo primeiro
 });
 
@@ -25,7 +62,13 @@ test('dívida parcelada diz quantas parcelas faltam; batida diz quitada', () => 
 });
 
 test('a visão: Seu tem os seus e os da casa em que você põe; Da casa, só os da casa', () => {
-  const gs = [obj({ id: 'a' }), obj({ id: 'b', private: true }), obj({ id: 'c', private: true, created_by: 'ela' }), obj({ id: 'd', contrib: 'me', created_by: 'ela' }), obj({ id: 'e', kind: 'habit' })];
+  const gs = [
+    obj({ id: 'a' }),
+    obj({ id: 'b', private: true }),
+    obj({ id: 'c', private: true, created_by: 'ela' }),
+    obj({ id: 'd', contrib: 'me', created_by: 'ela' }),
+    obj({ id: 'e', kind: 'habit' }),
+  ];
   expect(guardarDaVista(gs, 'eu', 'eu').map(g => g.id)).toEqual(['a', 'b']);
   expect(guardarDaVista(gs, 'eu', 'casa').map(g => g.id)).toEqual(['a', 'd']);
   expect(guardarDaVista(gs, 'eu', 'tudo').map(g => g.id)).toEqual(['a', 'b', 'd']);
