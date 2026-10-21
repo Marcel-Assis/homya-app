@@ -12,8 +12,8 @@ import { useCotacao } from './cotacao';
 import { ehRpc } from './fila-regras';
 import type { Parte } from './regras/anotar';
 import type { Compra, DiaMercado, Frequente, ItemCompra, ItemLista, Ordens, OutroItem, Verba } from './regras/compras';
-import type { Abastecimento, Carro, ItemCarro } from './regras/carro';
-import type { Acerto, Aporte, Cotacao, Extra, Gasto, ParteConta, Renda } from './regras/dinheiro';
+import { carroDe, type Abastecimento, type Carro, type ItemCarro } from './regras/carro';
+import { centavos, tipoDoGasto, type Acerto, type Aporte, type Cotacao, type Extra, type Gasto, type ParteConta, type Renda } from './regras/dinheiro';
 import type { Lancamento, Objetivo } from './regras/guardar';
 import type { Conclusao, Conta, Dados, ItemHoje, Pagamento, Tarefa } from './regras/hoje';
 import { ehHabito, type Entrada, type Habito } from './regras/habitos/base';
@@ -534,6 +534,21 @@ export function DadosProvider({ children }: { children: ReactNode }) {
           mudar(d => ({ ...d, contas: [...d.contas, { ...row, id, assigned_to: null, split: null, yearly: false, created_at: agora }] }));
           gravarLinha('bills', { id }, { ins: row }, casaId);
           feitos.push(['bills', id]);
+        } else if (p.tipo === 'gasto') {
+          // como a janela Novo gasto (anotarGasto em src/dados/dinheiro.ts): quem anota é quem pagou
+          if (!(p.valor && p.valor > 0)) continue;
+          const row = { household_id: casaId, user_id: eu, title: p.titulo.slice(0, 80), amount: centavos(p.valor), category: tipoDoGasto(p.titulo), day: p.dia, private: false, bill_id: null };
+          mudar(d => ({ ...d, gastos: [{ ...row, id, created_at: agora }, ...d.gastos] }));
+          gravarLinha('expenses', { id }, { ins: row }, casaId);
+          feitos.push(['expenses', id]);
+        } else if (p.tipo === 'abastecer') {
+          // como o Abastecer do carro (abastecer em src/dados/carro.ts): tanque cheio, hoje, pago por você
+          const carro = carroDe(atual.current.carros);
+          if (!carro || !(p.valor && p.valor > 0) || !(p.preco && p.preco > 0)) continue;
+          const row = { household_id: casaId, car_id: carro.id, fuel: p.combustivel, amount: centavos(p.valor), price: p.preco, full_tank: true, km: null, on_day: hojeStr(), paid_by: eu, created_by: eu };
+          mudar(d => ({ ...d, abastecimentos: [...d.abastecimentos, { ...row, id, created_at: agora }] }));
+          gravarLinha('fuel_logs', { id }, { ins: row }, casaId);
+          feitos.push(['fuel_logs', id]);
         } else if (p.tipo === 'compromisso') {
           const row = { household_id: casaId, title: p.titulo.slice(0, 120), on_day: p.dia, at_time: p.hora, private: false, created_by: eu };
           mudar(d => ({ ...d, compromissos: [...d.compromissos, { ...row, id, end_day: null, yearly: false }] }));
@@ -566,6 +581,8 @@ export function DadosProvider({ children }: { children: ReactNode }) {
             contas: d.contas.filter(x => !ids.has(x.id)),
             compromissos: d.compromissos.filter(x => !ids.has(x.id)),
             tarefas: d.tarefas.filter(x => !ids.has(x.id)),
+            gastos: d.gastos.filter(x => !ids.has(x.id)),
+            abastecimentos: d.abastecimentos.filter(x => !ids.has(x.id)),
           }));
           feitos.forEach(([t, id]) => gravarLinha(t, { id }, { del: true }, casaId)); // ainda na fila, a criação e a exclusão se anulam
         },
