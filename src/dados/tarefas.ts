@@ -6,7 +6,7 @@ import { hojeStr } from '@/lib/datas';
 import { useDados } from './dados';
 import { gravarLinha, novoId } from './fila';
 import type { Tarefa } from './regras/hoje';
-import { colunasDe, proximaData, regraDe, type FormTarefa } from './regras/tarefas';
+import { colunasDe, proximaData, regraDe, type FormTarefa, type tarefaDaIdeia } from './regras/tarefas';
 
 const CAMPOS = ['title', 'due_date', 'due_time', 'recurrence_days', 'opts', 'private', 'assigned_to', 'subtasks'] as const;
 const copia = (t: Tarefa) => Object.fromEntries(CAMPOS.map(k => [k, t[k] ?? null])) as Partial<Tarefa>;
@@ -95,5 +95,22 @@ export function useTarefas() {
     [patch],
   );
 
-  return { tarefas: dados.tarefas, criar, salvar, excluir, pular, marcarPasso };
+  /* as ideias para a casa escolhidas: entram de uma vez, com um Desfazer só */
+  const criarLinhas = useCallback(
+    (cols: ReturnType<typeof tarefaDaIdeia>[]) => {
+      if (!eu || !casaId || !cols.length) return null;
+      const rows = cols.map(c => ({ id: novoId(), household_id: casaId, ...c, points: 10, created_by: eu }));
+      const agora = new Date().toISOString();
+      mudar(d => ({ ...d, tarefas: [...d.tarefas, ...rows.map(r => ({ ...r, status: 'open', completed_by: null, completed_at: null, created_at: agora }) as Tarefa)] }));
+      rows.forEach(({ id, ...r }) => gravarLinha('tasks', { id }, { ins: r }, casaId));
+      return () => {
+        const ids = new Set<string>(rows.map(r => r.id));
+        mudar(d => ({ ...d, tarefas: d.tarefas.filter(t => !ids.has(t.id)) }));
+        rows.forEach(r => gravarLinha('tasks', { id: r.id }, { del: true }, casaId));
+      };
+    },
+    [eu, casaId, mudar],
+  );
+
+  return { tarefas: dados.tarefas, criar, criarLinhas, salvar, excluir, pular, marcarPasso };
 }

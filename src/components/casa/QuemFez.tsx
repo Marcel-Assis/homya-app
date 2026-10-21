@@ -3,14 +3,15 @@
    as tarefas por dia (uma cor por pessoa), a divisão entre quem mora e as tarefas mais feitas. As contas moram em regras/pontos.ts. */
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { Check, HeartHandshake } from 'lucide-react-native';
+import { Check, HeartHandshake, Timer } from 'lucide-react-native';
 
-import { Anel, Barra, Barras, Bloco, Blocos, Grupo, Icone, Janela, Linha, Rosca, Segmentado, Texto, corDaFatia } from '@/components/ui';
+import { Anel, Barra, Barras, Bloco, Blocos, Grupo, Icone, Janela, Linha, Rosca, Segmentado, Texto, Vazio, corDaFatia } from '@/components/ui';
 import { useCtxCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
 import { useHarmonia, useJogo, usePode, useSemanas } from '@/dados/pontos';
 import { ESTAGIOS, GANHO, casaEmDia, fmtPct, historicoDeSemanas, pcts, quemFez } from '@/dados/regras/pontos';
-import { curto, deYmd, DIAS_SEMANA } from '@/lib/datas';
+import { fmtMin, tempoGasto, type PeriodoTempo } from '@/dados/regras/tarefas';
+import { curto, deYmd, DIAS_SEMANA, hojeStr } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
 import { degradeDe, type Cor } from '@/tema/tokens';
 
@@ -32,7 +33,7 @@ export function useEmDia() {
   }, [ctx, dados.idas, dados.itensIdas, dados.contas, dados.pagamentos, dados.estoque, dep]);
 }
 
-type Pagina = 'inicio' | 'harmonia';
+type Pagina = 'inicio' | 'harmonia' | 'tempo';
 export function JanelaQuemFez({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
   const [pg, setPg] = useState<Pagina>('inicio');
   const fechar = () => {
@@ -40,14 +41,15 @@ export function JanelaQuemFez({ aberta, aoFechar }: { aberta: boolean; aoFechar:
     aoFechar();
   };
   return (
-    <Janela aberta={aberta} titulo={pg === 'harmonia' ? 'Harmonia' : 'Quem fez o quê'} aoFechar={fechar} aoVoltar={pg === 'inicio' ? undefined : () => setPg('inicio')}>
-      {!aberta ? null : pg === 'inicio' ? <Inicio aoHarmonia={() => setPg('harmonia')} /> : <PaginaHarmonia />}
+    <Janela aberta={aberta} titulo={pg === 'harmonia' ? 'Harmonia' : pg === 'tempo' ? 'Tempo gasto' : 'Quem fez o quê'} aoFechar={fechar} aoVoltar={pg === 'inicio' ? undefined : () => setPg('inicio')}>
+      {!aberta ? null : pg === 'inicio' ? <Inicio aoHarmonia={() => setPg('harmonia')} aoTempo={() => setPg('tempo')} /> : pg === 'tempo' ? <PaginaTempo /> : <PaginaHarmonia />}
     </Janela>
   );
 }
 
-function Inicio({ aoHarmonia }: { aoHarmonia: () => void }) {
+function Inicio({ aoHarmonia, aoTempo }: { aoHarmonia: () => void; aoTempo: () => void }) {
   const ctx = useCtxCasa();
+  const { dados } = useDados();
   const { jogo } = useJogo();
   const { cores } = useTema();
   const E = useEmDia();
@@ -71,6 +73,7 @@ function Inicio({ aoHarmonia }: { aoHarmonia: () => void }) {
     1,
   );
   const semanas = S ? historicoDeSemanas(ctx, S.map, 8).reverse() : [];
+  const semana = tempoGasto(dados.conclusoes, ctx.membros, 'semana', hojeStr(), ctx.eu);
   return (
     <>
       {E && E.areas.length ? (
@@ -95,11 +98,10 @@ function Inicio({ aoHarmonia }: { aoHarmonia: () => void }) {
           </View>
         </Grupo>
       ) : null}
-      {jogo && H && varias ? (
-        <Grupo>
-          <Linha icone={HeartHandshake} titulo="Harmonia" valor={ESTAGIOS[H.nivel][1]} aoTocar={aoHarmonia} />
-        </Grupo>
-      ) : null}
+      <Grupo>
+        {jogo && H && varias ? <Linha icone={HeartHandshake} titulo="Harmonia" valor={ESTAGIOS[H.nivel][1]} aoTocar={aoHarmonia} /> : null}
+        <Linha icone={Timer} titulo="Tempo gasto" valor={semana.total ? `${fmtMin(semana.total)} na semana` : undefined} aoTocar={aoTempo} />
+      </Grupo>
 
       <View className="mb-4">
         <Segmentado
@@ -267,6 +269,82 @@ function PaginaHarmonia() {
           </View>
         ))}
       </Grupo>
+    </>
+  );
+}
+
+/* Tempo gasto (viewTime do PWA): hoje, semana ou mês, comparado ao mesmo trecho do período anterior; por pessoa, por dia e por tarefa */
+function PaginaTempo() {
+  const ctx = useCtxCasa();
+  const { dados } = useDados();
+  const [r, setR] = useState<PeriodoTempo>('semana');
+  const T = useMemo(() => (ctx ? tempoGasto(dados.conclusoes, ctx.membros, r, hojeStr(), ctx.eu) : null), [ctx, dados.conclusoes, r]);
+  if (!ctx || !T) return null;
+  const varias = ctx.membros.length > 1;
+  const nome = (u: string) => (u === ctx.eu ? 'Você' : (ctx.membros.find(m => m.user_id === u)?.display_name ?? 'Alguém'));
+  const maxT = T.porTarefa[0]?.min || 1;
+  return (
+    <>
+      <View className="mb-4">
+        <Segmentado
+          rotulo="Período"
+          opcoes={[
+            ['dia', 'Hoje'],
+            ['semana', 'Semana'],
+            ['mes', 'Mês'],
+          ]}
+          valor={r}
+          aoMudar={setR}
+        />
+      </View>
+      {!T.total ? (
+        <Grupo>
+          <Vazio icone={Timer} titulo={`Nenhum tempo anotado ${T.nome}`} texto="Abra uma tarefa e comece o cronômetro, ou anote quanto tempo levou ao concluir." />
+        </Grupo>
+      ) : (
+        <>
+          <Blocos>
+            <Bloco className="w-[48.5%]" quente rotulo={`Tempo ${T.nome}`} valor={fmtMin(T.total)} detalhe={T.comparado} />
+            {varias ? <Bloco className="w-[48.5%]" rotulo="Você" valor={fmtMin(T.meu)} detalhe={T.total ? `${fmtPct(T.meu / T.total)} do tempo` : ''} /> : null}
+          </Blocos>
+          {r !== 'dia' ? (
+            <Grupo rotulo="Por dia" nota="Em minutos.">
+              <View className="px-2 py-3">
+                <Barras
+                  rotulo="Minutos em tarefas por dia"
+                  itens={T.porDia.map((d, i) => ({
+                    rotulo: r === 'semana' ? DIAS_SEMANA[deYmd(d.dia).getDay()].slice(0, 1).toUpperCase() : (i + 1) % 5 === 0 || i === 0 ? String(i + 1) : '',
+                    v: d.por.reduce((a, b) => a + b, 0),
+                    dica: `${curto(d.dia)}: ${fmtMin(d.por.reduce((a, b) => a + b, 0))}`,
+                    partes: varias ? d.por.map((v, j) => ({ v, cor: j + 1 })) : undefined,
+                  }))}
+                />
+              </View>
+            </Grupo>
+          ) : null}
+          {varias && T.porPessoa.length > 1 ? (
+            <Grupo rotulo="Por pessoa">
+              {T.porPessoa.map(x => (
+                <Linha key={x.u} titulo={nome(x.u)} valor={fmtMin(x.min)} />
+              ))}
+            </Grupo>
+          ) : null}
+          <Grupo rotulo="Por tarefa" nota={T.comTempo < T.feitas ? `${T.comTempo} de ${T.feitas} tarefas feitas ${T.nome} têm tempo anotado. As outras não entram na conta.` : undefined}>
+            {T.porTarefa.slice(0, 8).map((x, i) => (
+              <View key={x.titulo} className="gap-1 px-4 py-3">
+                <View className="flex-row gap-2">
+                  <Texto className="flex-1" numberOfLines={1}>
+                    {x.titulo}
+                  </Texto>
+                  <Texto className="font-semi">{fmtMin(x.min)}</Texto>
+                </View>
+                <Barra pct={x.min / maxT} rotulo={`${x.titulo}: ${fmtMin(x.min)}`} cor={`grafico-${(i % 5) + 1}` as Cor} />
+                <Texto estilo="detalhe" tom="suave">{`${x.n}× · média de ${fmtMin(x.min / x.n)} por vez`}</Texto>
+              </View>
+            ))}
+          </Grupo>
+        </>
+      )}
     </>
   );
 }
