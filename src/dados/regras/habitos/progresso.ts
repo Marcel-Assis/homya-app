@@ -3,6 +3,8 @@
 import { curto, diasEntre, deYmd, nomeMes } from '@/lib/datas';
 import {
   GPER,
+  ehHabito,
+  quemPode,
   alvoJusto,
   anterior,
   entradasDe,
@@ -158,7 +160,12 @@ export function desempenho(o: PerfOpts, faixa: Faixa | undefined, hoje: string) 
     faixas: fx,
     alvo,
     media,
-    barras: ps.map((x, i) => ({ rotulo: rot(x), v: data[i], dica: `${per === 'week' ? 'Semana de ' : ''}${per === 'month' ? nomeMes(x) : curto(x)}: ${o.fmt(data[i])}` })),
+    barras: ps.map((x, i) => ({
+      rotulo: rot(x),
+      v: data[i],
+      dica: `${per === 'week' ? 'Semana de ' : ''}${per === 'month' ? nomeMes(x) : curto(x)}: ${o.fmt(data[i])}`,
+      ...(o.partes ? { partes: o.partes(x, proximo(per, x)) } : {}),
+    })),
     numeros: [
       { v: o.fmt(media), rotulo: `média por ${nome[0]}`, sub: mudou == null ? '' : mudou === 0 ? 'igual a antes' : `${mudou > 0 ? '▲' : '▼'} ${Math.abs(mudou)}%` },
       { v: o.fmt(data[bi]), rotulo: 'melhor', sub: quando(ps[bi]) },
@@ -200,4 +207,49 @@ export function perfComum(g: Habito, c: Ctx): PerfOpts | null {
     };
   }
   return null;
+}
+
+/* ---------- a aba: o que a pessoa vê ---------- */
+export const vistos = (c: Ctx) => c.habitos.filter(g => ehHabito(g) && (!g.private || g.created_by === c.eu));
+/* os ativos em que você participa (os anéis), na ordem de criação: o novo entra no fim e não tira ninguém do lugar */
+export const meusAtivos = (c: Ctx) =>
+  vistos(c)
+    .filter(g => g.status === 'active' && (g.created_by === c.eu || quemPode(g, c.membros).includes(c.eu)))
+    .sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || '')));
+/* a aba Eu: os anéis, "Hoje" (pede algo hoje), o resto em andamento, os pausados e os conquistados */
+export function aba(c: Ctx) {
+  const todos = vistos(c),
+    meus = meusAtivos(c),
+    hoje = meus.filter(g => pedeHoje(g, c));
+  return {
+    aneis: meus,
+    hoje: ordemDeHoje(hoje, c),
+    resto: todos.filter(g => g.status === 'active' && !hoje.includes(g)),
+    pausados: todos.filter(g => g.status === 'paused'),
+    conquistados: todos.filter(g => g.status === 'done'),
+  };
+}
+/* o rótulo embaixo do anel: a unidade inteira ("1,3 de 2 L", "1 de 3 treinos"), "feito", ou a porcentagem quando as unidades diferem */
+export function rotuloDoAnel(g: Habito, P: Progresso) {
+  const n = (t: string) => (String(t ?? '').match(/-?[\d.]+(,\d+)?/) || [''])[0],
+    u = (t: string) =>
+      String(t ?? '')
+        .replace(/^[^\d-]*-?[\d.]+(,\d+)?\s*/, '')
+        .split(' ')[0];
+  const pct = P.anel ? P.anel.pct : P.pct,
+    feito = pct >= 1,
+    ua = u(P.val),
+    ub = u(P.de),
+    a = !ua || !ub || ua === ub ? n(P.val) : '',
+    b = n(P.de);
+  const rot = feito
+    ? 'feito'
+    : P.anel
+      ? P.anel.rotulo
+      : a && b && !/R\$/.test(P.val)
+        ? `${a} de ${b}${ub && ub.length <= 3 && ub !== 'hoje' ? ` ${ub}` : ''}`
+        : `${Math.round(Math.max(0, Math.min(1, P.pct)) * 100)}%`;
+  const per = feito || !P.periodo ? '' : ({ week: 'na semana', month: 'no mês' } as Record<string, string>)[String(g.period)] || '';
+  const aria = `${g.title}: ${feito ? 'feito' : P.anel ? P.anel.aria : `${P.val}${P.de ? ` de ${P.de}` : ''}`}`;
+  return { pct, feito, rot, per, aria };
 }

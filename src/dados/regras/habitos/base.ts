@@ -229,3 +229,36 @@ export const duracao = (h: number) => {
   const m = Math.round(num(h) * 60);
   return `${Math.floor(m / 60)}h${m % 60 ? String(m % 60).padStart(2, '0') : ''}`;
 };
+
+/* 3 vezes por semana = a cada 2 dias (a tarefa que o hábito cria em Tarefas) */
+export const cadaQuantosDias = (n: number, per: string | null) => (per === 'day' ? 1 : Math.max(1, Math.floor((per === 'month' ? 30 : 7) / Math.max(1, n))));
+/* os nomes das tarefas que o hábito pôs em Tarefas: as que ele criou (cfg.mk, certas) e as dos prontos com dias marcados */
+export function nomesDasTarefas(g: Habito): [string, boolean][] {
+  const c = g.cfg || {},
+    out: [string, boolean][] = ((c.mk as string[]) || []).map(t => [t, true]),
+    wd = (x: { wd?: number[] }) => (x?.wd || []).length;
+  if (g.kind === 'gym') ((c.plan as { n: string; wd?: number[] }[]) || []).filter(wd).forEach(p => out.push([/^treino/i.test(p.n) ? p.n : `Treino de ${p.n.charAt(0).toLowerCase()}${p.n.slice(1)}`, false]));
+  if (g.kind === 'run' && wd(c)) out.push(['Correr', false]);
+  if (g.kind === 'fight' && wd(c)) out.push([g.title, false]);
+  if (g.kind === 'study') {
+    if (c.mode === 'cycle') out.push(['Ciclo de estudos', false]);
+    else {
+      ((c.subj as { n: string; wd?: number[] }[]) || []).forEach(x => x.wd && out.push([`Estudar ${x.n}`, false]));
+      if (((c.subj as { wd?: number[] }[]) || []).some(x => !x.wd)) out.push(['Estudar', false], ['Estudar para a prova', false]);
+    }
+  }
+  return out;
+}
+/* as tarefas abertas que o hábito pôs em Tarefas e saem junto com ele: fica a que já existia antes, a que outro hábito usa e a de outra pessoa */
+export function tarefasDoHabito(g: Habito, c: Ctx) {
+  const ms = (s?: string | null) => Date.parse(s || '') || 0,
+    at = g.created_at || '';
+  const outros = new Set(c.habitos.filter(y => y.id !== g.id).flatMap(y => nomesDasTarefas(y).map(([t]) => chaveTarefa(t))));
+  const antes = (t: string) =>
+    c.tarefas.some(x => mesmaTarefa(x.title, t) && ms((x as { created_at?: string }).created_at) < ms(at) - 120000) ||
+    c.conclusoes.some(x => mesmaTarefa(x.title, t) && ms(x.completed_at) < ms(at));
+  const nomes = nomesDasTarefas(g)
+    .filter(([t, certa]) => t && !outros.has(chaveTarefa(t)) && (certa || !antes(t)))
+    .map(([t]) => t);
+  return c.tarefas.filter(t => t.status === 'open' && t.created_by === c.eu && nomes.some(n => mesmaTarefa(n, t.title)));
+}

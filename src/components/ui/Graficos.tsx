@@ -54,9 +54,10 @@ export function Rosca({ fatias, centro, sub, rotulo, tamanho = 132 }: { fatias: 
   );
 }
 
-type Barra = { rotulo: string; v: number; dica: string };
-/* barras com a média tracejada; a barra escolhida (a última, ou a tocada) fica cheia e diz o valor */
-export function Barras({ itens, media, rotulo, inicial }: { itens: Barra[]; media?: number; rotulo: string; inicial?: number }) {
+type Barra = { rotulo: string; v: number; dica: string; partes?: { v: number; cor: number }[] };
+/* barras com a média tracejada e, quando há, a linha do alvo (cheia, com o nome); a barra escolhida (a última, ou a tocada) fica cheia e
+   diz o valor. Com partes, a barra se empilha nas cores do gráfico (o estudo: uma cor por matéria; cor 0 é o "outros") */
+export function Barras({ itens, media, alvo, rotulo, inicial }: { itens: Barra[]; media?: number; alvo?: number; rotulo: string; inicial?: number }) {
   const { cores } = useTema();
   const [sel, setSel] = useState(inicial ?? itens.length - 1);
   const W = 340,
@@ -67,8 +68,9 @@ export function Barras({ itens, media, rotulo, inicial }: { itens: Barra[]; medi
     n = itens.length || 1,
     slot = W / n,
     bw = Math.min(30, slot * 0.58);
-  const max = Math.max(1, ...itens.map(x => x.v)) * 1.08;
+  const max = Math.max(1, alvo || 0, ...itens.map(x => x.v)) * 1.08;
   const yMedia = media ? topo + ch - (media / max) * ch : null;
+  const yAlvo = alvo ? topo + ch - (alvo / max) * ch : null;
   const atual = itens[sel];
   return (
     <View>
@@ -80,10 +82,20 @@ export function Barras({ itens, media, rotulo, inicial }: { itens: Barra[]; medi
           {itens.map((x, i) => {
             const h = x.v > 0 ? Math.max(3, (x.v / max) * ch) : 0,
               cx = i * slot + slot / 2;
-            return h ? (
-              <Rect key={i} x={cx - bw / 2} y={topo + ch - h} width={bw} height={h} rx={Math.min(6, bw / 2, h / 2)} fill={cores.destaque} opacity={i === sel ? 1 : 0.35} />
-            ) : null;
+            if (!h) return null;
+            if (x.partes?.length) {
+              let y = topo + ch;
+              return x.partes.map((p, j) => {
+                const hp = (p.v / x.v) * h;
+                y -= hp;
+                return hp > 0 ? (
+                  <Rect key={`${i}-${j}`} x={cx - bw / 2} y={y} width={bw} height={hp} fill={p.cor ? corDaFatia(cores, p.cor - 1) : cores.input} opacity={i === sel ? 1 : 0.45} />
+                ) : null;
+              });
+            }
+            return <Rect key={i} x={cx - bw / 2} y={topo + ch - h} width={bw} height={h} rx={Math.min(6, bw / 2, h / 2)} fill={cores.destaque} opacity={i === sel ? 1 : 0.35} />;
           })}
+          {yAlvo != null ? <Line x1={0} x2={W} y1={yAlvo} y2={yAlvo} stroke={cores.foreground} strokeWidth={1} opacity={0.6} /> : null}
           {yMedia != null ? <Line x1={0} x2={W} y1={yMedia} y2={yMedia} stroke={cores['muted-foreground']} strokeWidth={1} strokeDasharray="4 4" /> : null}
           <Line x1={0} x2={W} y1={topo + ch} y2={topo + ch} stroke={cores.border} strokeWidth={1} />
         </Svg>
@@ -114,6 +126,44 @@ export function Barra({ pct, rotulo }: { pct: number; rotulo: string }) {
       accessibilityValue={{ min: 0, max: 100, now: Math.round(p * 100) }}
       className="h-2 overflow-hidden rounded-full bg-muted">
       <View style={{ width: `${(p * 100).toFixed(1)}%` as `${number}%`, backgroundColor: p >= 1 ? cores.success : cores['grafico-1'] }} className="h-full rounded-full" />
+    </View>
+  );
+}
+
+/* o anel de um hábito (goalRingsHtml do PWA): o trilho fino e o que já foi feito; completo, no verde de feito. No meio, o emoji
+   do hábito; embaixo, o valor curto ("1,3 de 2 L"). sobreCapa: as cores da capa preta (o texto e o trilho em branco) */
+export function Anel({ pct, meio, rotulo, sobreCapa, tamanho = 64 }: { pct: number; meio?: string; rotulo: string; sobreCapa?: boolean; tamanho?: number }) {
+  const { cores } = useTema();
+  const p = Math.max(0, Math.min(1, pct || 0)),
+    R = 26,
+    C = 2 * Math.PI * R,
+    trilho = sobreCapa ? cores['capa-texto'] : cores.foreground,
+    cheio = p >= 1 ? cores.success : sobreCapa ? cores['capa-texto'] : cores.foreground;
+  return (
+    <View
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={rotulo}
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(p * 100) }}
+      style={{ width: tamanho, height: tamanho }}
+      className="items-center justify-center">
+      <Svg width={tamanho} height={tamanho} viewBox="0 0 64 64" style={{ position: 'absolute' }}>
+        <Circle cx={32} cy={32} r={R} fill="none" stroke={trilho} strokeOpacity={0.18} strokeWidth={5} />
+        {p > 0 ? (
+          <Circle
+            cx={32}
+            cy={32}
+            r={R}
+            fill="none"
+            stroke={cheio}
+            strokeWidth={5}
+            strokeLinecap="round"
+            strokeDasharray={`${(p * C).toFixed(2)} ${C.toFixed(2)}`}
+            transform="rotate(-90 32 32)"
+          />
+        ) : null}
+      </Svg>
+      {meio ? <Texto className="text-titulo">{meio}</Texto> : null}
     </View>
   );
 }
