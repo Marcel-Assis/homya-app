@@ -97,6 +97,8 @@ export type Stats = {
   weeks_hit: number;
   purchases_priced: number;
   badges: { user_id: string; early: number; night: number; wknd: number; bills_paid: number }[];
+  /* o fechamento de cada semana (a meta que valeu) */
+  weeks?: { ws: string; goal: number }[] | null;
 };
 export type Presente = { from: string | null; carry: number; owned: number[]; today: boolean; day?: string };
 export type MembroPerfil = { user_id: string; display_name: string; title?: string | null; border?: number | null; steps_stage?: number | null; photo?: string | null };

@@ -16,9 +16,22 @@ export type Tarefa = {
   completed_by?: string | null;
   completed_at?: string | null;
   created_by?: string | null;
+  created_at?: string | null;
+  points?: number | null;
   opts?: Record<string, unknown> | null;
 };
-export type Conclusao = { id: string; task_id: string | null; title: string; user_id: string; completed_at: string; logged_by?: string | null };
+/* points, on_time e private: o que a Casa soma na semana (os pontos válidos) */
+export type Conclusao = {
+  id: string;
+  task_id: string | null;
+  title: string;
+  user_id: string;
+  completed_at: string;
+  logged_by?: string | null;
+  points?: number | null;
+  on_time?: boolean | null;
+  private?: boolean | null;
+};
 export type Conta = {
   id: string;
   title: string;
@@ -42,8 +55,27 @@ export type Conta = {
   amount_hist?: { to: string; v: number }[] | null;
 };
 export type Pagamento = { id: string; bill_id: string; month: string; amount: number; paid: boolean | null; paid_by: string | null; paid_on: string | null };
-export type Compromisso = { id: string; title: string; on_day: string; at_time: string | null; end_day: string | null; private: boolean | null; created_by: string; yearly: boolean | null };
-export type Membro = { user_id: string; display_name: string; avatar: string | null; role?: string | null; pix?: string | null; title?: string | null; border?: number | null; steps_stage?: number | null; photo?: string | null };
+export type Compromisso = {
+  id: string;
+  title: string;
+  on_day: string;
+  at_time: string | null;
+  end_day: string | null;
+  private: boolean | null;
+  created_by: string;
+  yearly: boolean | null;
+};
+export type Membro = {
+  user_id: string;
+  display_name: string;
+  avatar: string | null;
+  role?: string | null;
+  pix?: string | null;
+  title?: string | null;
+  border?: number | null;
+  steps_stage?: number | null;
+  photo?: string | null;
+};
 
 export type Dados = { tarefas: Tarefa[]; conclusoes: Conclusao[]; contas: Conta[]; pagamentos: Pagamento[]; compromissos: Compromisso[]; membros: Membro[] };
 
@@ -63,7 +95,8 @@ const pagamentoDe = (c: Conta, k: string, ps: Pagamento[]) => ps.find(p => p.bil
 export const vencimento = (c: Conta, k: string) => `${k.slice(0, 8)}${String(Math.min(c.due_day, diasNoMes(k))).padStart(2, '0')}`;
 const parcela = (c: Conta, k: string) => {
   const ini = c.start_month ? String(c.start_month).slice(0, 10) : mesChave(new Date(c.created_at ?? Date.now()));
-  const a = deYmd(ini), b = deYmd(k);
+  const a = deYmd(ini),
+    b = deYmd(k);
   return (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth() + 1;
 };
 /* billApplies do PWA (js/bills.js): a conta vale neste mês? */
@@ -90,14 +123,22 @@ function contasDoDia(d: Dados, eu: string, hoje: string) {
     for (const c of d.contas) {
       if (c.private && c.created_by && c.created_by !== eu) continue;
       if (!contaNoMes(c, k, d.pagamentos)) continue;
-      const pg = pagamentoDe(c, k, d.pagamentos), venc = vencimento(c, k);
+      const pg = pagamentoDe(c, k, d.pagamentos),
+        venc = vencimento(c, k);
       if (paga(pg) || venc > hoje) continue;
       if (k !== agora && c.created_at && venc < diaLocal(c.created_at)) continue; // venceu antes de existir no Homya
       if (c.assigned_to && c.assigned_to !== eu && !c.private && d.membros.some(m => m.user_id === c.assigned_to)) continue; // outra pessoa paga
       const atrasada = venc < hoje;
       const valor = pg ? Number(pg.amount) : c.amount != null && !c.variable ? Number(c.amount) : null;
       out.push({
-        tipo: 'conta', id: `${c.id}:${k}`, titulo: c.title, c, mes: k, valor, simples: ehSimples(c) && !pg, hora: null,
+        tipo: 'conta',
+        id: `${c.id}:${k}`,
+        titulo: c.title,
+        c,
+        mes: k,
+        valor,
+        simples: ehSimples(c) && !pg,
+        hora: null,
         estado: atrasada ? 'atrasado' : 'hoje',
         detalhe: [atrasada ? (k !== agora ? `venceu ${venc.slice(8)}/${venc.slice(5, 7)}` : `venceu dia ${+venc.slice(8)}`) : 'vence hoje'],
       });
@@ -129,7 +170,15 @@ export function montarHoje(d: Dados, eu: string, hoje: string, agoraMin: number)
   const contas = contasDoDia(d, eu, hoje);
   const comps: ItemHoje[] = d.compromissos
     .filter(e => compromissoHoje(e, hoje) && (!e.private || e.created_by === eu))
-    .map(e => ({ tipo: 'compromisso', id: e.id, titulo: e.title, e, hora: e.at_time ? e.at_time.slice(0, 5) : null, estado: 'normal', detalhe: [e.at_time ? hora(e.at_time.slice(0, 5)) : 'o dia todo', 'compromisso'] }));
+    .map(e => ({
+      tipo: 'compromisso',
+      id: e.id,
+      titulo: e.title,
+      e,
+      hora: e.at_time ? e.at_time.slice(0, 5) : null,
+      estado: 'normal',
+      detalhe: [e.at_time ? hora(e.at_time.slice(0, 5)) : 'o dia todo', 'compromisso'],
+    }));
 
   const vencidas = [...contas.filter(c => c.estado === 'atrasado'), ...atrasadas.map(linhaT)];
   const comHora = [...doDia.filter(t => t.due_time).map(linhaT), ...comps.filter(c => c.hora)].sort((a, b) => minutosDe(a.hora!) - minutosDe(b.hora!));

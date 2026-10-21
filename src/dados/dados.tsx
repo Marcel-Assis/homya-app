@@ -21,6 +21,7 @@ import type { NotaSemana } from './regras/habitos/mes';
 import { useSessao } from './sessao';
 import { supabase } from './supabase';
 import type { Presente, Stats } from './regras/perfil';
+import { INFO_VAZIA, infoDe, type InfoCasa, type Recado, type Voto } from './regras/casa';
 
 /* compras: a lista inteira (o que falta e o que já está no carrinho); idas: as últimas compras finalizadas, com os itens delas */
 export type TudoDaCasa = Dados & {
@@ -60,6 +61,12 @@ export type TudoDaCasa = Dados & {
   /* o perfil: os números da casa (house_stats), a surpresa (gift_state), os planos (user_plans), as chaves do admin
      (app_config.flags) e as escolhas da pessoa (get_prefs: o que ela esconde, o nome no ranking). Sem resposta, fica o anterior */
   perfil: Perfil;
+  /* a Casa: households (meta, prêmio, cômodos, regras, liga), a meta guardada de cada semana (house_weeks), as votações abertas
+     (house_votes) e os recados do mural dos últimos 30 dias (house_posts) */
+  casa: InfoCasa;
+  metasSemana: Record<string, number>;
+  votos: Voto[];
+  recados: Recado[];
 };
 export type Plano = { user_id: string; tier: string; until: string | null; lifetime: boolean | null };
 export type Perfil = {
@@ -104,6 +111,10 @@ const VAZIO: TudoDaCasa = {
   entradas: [],
   notasSemana: [],
   perfil: PERFIL_VAZIO,
+  casa: INFO_VAZIA,
+  metasSemana: {},
+  votos: [],
+  recados: [],
 };
 
 /* o perfil vem à parte: um erro aqui não derruba o resto (fica o que já tinha) */
@@ -162,11 +173,12 @@ async function todas<T>(mk: () => { range: (a: number, b: number) => PromiseLike
 }
 
 async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | null> {
-  const desde = somarDias(hojeStr(), -3),
+  const desde = somarDias(hojeStr(), -90),
     d120 = somarDias(hojeStr(), -120),
     mes0 = somarMeses(mesChave(), -4);
   const r = await Promise.all([
-    supabase.from('tasks').select('*').or(`status.eq.open,completed_at.gte.${desde}`).order('due_date').limit(2000),
+    /* as feitas nos últimos 90 dias, como no PWA: a data de criação delas decide se a conclusão foi rápida (os pontos válidos) */
+    todas(() => supabase.from('tasks').select('*').or(`status.eq.open,completed_at.gte.${desde}`).order('due_date').order('id')),
     todas(() =>
       supabase
         .from('completions')
@@ -188,7 +200,7 @@ async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | 
       .order('purchased_on', { ascending: false })
       .limit(80),
     supabase.from('shop_others').select('id,list,title,price,link,done,done_at,created_by,created_at,repeat_days,repeat_until,private,room').order('created_at').limit(1000),
-    supabase.from('households').select('market_budget,market_budget_period,market_budget_extra,market_budget_extra_from,market_store,fx,money_plan').eq('id', casaId).maybeSingle(),
+    supabase.from('households').select('*').eq('id', casaId).maybeSingle(),
     supabase.from('shop_aisles').select('key,aisle'),
     supabase.from('shop_eans').select('ean,title').limit(2000),
     supabase
@@ -216,6 +228,9 @@ async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | 
       .order('created_at'),
     todas(() => supabase.from('goal_entries').select('id,goal_id,user_id,amount,note,on_day,created_at,info').order('on_day').order('id')),
     supabase.from('week_checks').select('user_id,week,rating,tags,updated_at').gte('week', somarDias(hojeStr(), -400)),
+    supabase.from('house_weeks').select('ws,goal').gte('ws', d120),
+    supabase.from('house_votes').select('*').eq('status', 'open'),
+    supabase.from('house_posts').select('id,user_id,body,created_at').gte('created_at', somarDias(hojeStr(), -30)).order('created_at', { ascending: false }).limit(40),
   ]);
   if (r.some(x => x.error)) return null; // sem internet (ou o banco recusou): fica com a cópia
   const metas = ((r[22].data ?? []) as Habito[]).map(g => ({
@@ -281,6 +296,10 @@ async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | 
     habitos: metas.filter(ehHabito),
     entradas: entradas.filter(x => !deGuardar.has(x.goal_id)),
     notasSemana: ((r[24].data ?? []) as NotaSemana[]).map(x => ({ ...x, week: String(x.week).slice(0, 10), tags: x.tags || [] })),
+    casa: infoDe(casa),
+    metasSemana: Object.fromEntries(((r[25].data ?? []) as { ws: string; goal: number }[]).map(x => [String(x.ws).slice(0, 10), Number(x.goal)])),
+    votos: (r[26].data ?? []) as Voto[],
+    recados: (r[27].data ?? []) as Recado[],
   };
 }
 
@@ -372,8 +391,12 @@ export function DadosProvider({ children }: { children: ReactNode }) {
       'goals',
       'goal_entries',
       'week_checks',
+      'house_weeks',
+      'house_votes',
+      'house_posts',
     ])
       canal.on('postgres_changes', { event: '*', schema: 'public', table: t, filter: `household_id=eq.${casaId}` }, logo);
+    canal.on('postgres_changes', { event: '*', schema: 'public', table: 'households', filter: `id=eq.${casaId}` }, logo);
     canal.subscribe();
     return () => {
       s.remove();
@@ -387,7 +410,17 @@ export function DadosProvider({ children }: { children: ReactNode }) {
     (t: Tarefa) => {
       if (!eu || !casaId) return () => {};
       const agora = new Date().toISOString();
-      const c: Conclusao = { id: novoId(), task_id: t.id, title: t.title, user_id: eu, completed_at: agora };
+      /* os pontos e o prazo, como o banco grava (complete_task): a capa da Casa soma na hora */
+      const c: Conclusao = {
+        id: novoId(),
+        task_id: t.id,
+        title: t.title,
+        user_id: eu,
+        completed_at: agora,
+        points: t.points ?? 0,
+        on_time: t.due_date >= hojeStr(),
+        private: !!t.private,
+      };
       mudar(d => ({ ...d, tarefas: d.tarefas.map(x => (x.id === t.id ? { ...x, status: 'done', completed_by: eu, completed_at: agora } : x)), conclusoes: [c, ...d.conclusoes] }));
       chamarFuncao('complete_task', { p_task_id: t.id, p_today: hojeStr(), p_done_at: agora }, casaId);
       return () => {
