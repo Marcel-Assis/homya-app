@@ -1,13 +1,14 @@
 /* Eu: como eu estou? (viewGoals e o perfil do PWA, num lugar só). No alto, o painel (components/eu/PainelEu): os três anéis
    (Hábitos, Mover, Dormir), um cartão por hábito com o toque do dia e a Constância.
    No fim, o raro: Sua semana, Seu mês, os pausados e conquistados, as ideias e Respirar; e você (perfil e bordas, Homya Plus,
-   Ajustes, Aparência e a conta). Hábitos desligado em Ajustes some com a parte de cima. */
+   Ajustes, Aparência e a conta: privacidade, termos, sair e excluir o cadastro, como as lojas pedem). Hábitos desligado em Ajustes some com a parte de cima. */
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Calendar, ChartColumn, Check, Gem, House, Lightbulb, LogOut, Palette, Plus, Settings, Sparkles, Trophy, Wind } from 'lucide-react-native';
+import { Calendar, ChartColumn, Check, FileText, Gem, House, Lightbulb, LogOut, Palette, Plus, Settings, Shield, Sparkles, Trash2, Trophy, Wind } from 'lucide-react-native';
 
 import { Capa, Fichas, Grupo, Icone, Janela, Linha, Tela, Texto } from '@/components/ui';
 import { JanelaAjustes, JanelaAparencia } from '@/components/eu/Ajustes';
+import { JanelaExcluir, abrirPrivacidade, abrirTermos } from '@/components/eu/Conta';
 import { CartaoPerfil, JanelaPerfil } from '@/components/eu/Perfil';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
@@ -34,7 +35,7 @@ export default function Eu() {
   const { dados } = useDados();
   const { ctx } = useHabitos();
   const { ctx: ctxP, jogo, ligados, plano, cheio, ocultos } = usePerfil();
-  const [janela, setJanela] = useState<'' | 'casa' | 'ideias' | 'respirar' | 'ajustes' | 'aparencia'>('');
+  const [janela, setJanela] = useState<'' | 'casa' | 'ideias' | 'respirar' | 'ajustes' | 'aparencia' | 'excluir'>('');
   const [perfil, setPerfil] = useState<'editar' | 'bordas' | null>(null);
   const [planos, setPlanos] = useState<string | null>(null);
   const [habito, setHabito] = useState<AlvoHabito>(null);
@@ -139,7 +140,12 @@ export default function Eu() {
 
       <Grupo rotulo="Sua conta">
         <Linha icone={House} titulo="Casa aberta" valor={casa.name} aoTocar={casas.length > 1 ? () => setJanela('casa') : undefined} />
+        <Linha icone={Shield} titulo="Privacidade" aoTocar={abrirPrivacidade} />
+        <Linha icone={FileText} titulo="Termos de uso" aoTocar={abrirTermos} />
         <Linha icone={LogOut} titulo="Sair" perigo aoTocar={sair} />
+      </Grupo>
+      <Grupo>
+        <Linha icone={Trash2} titulo="Excluir cadastro" perigo aoTocar={() => setJanela('excluir')} />
       </Grupo>
 
       <JanelaHabito alvo={habito} aoFechar={() => setHabito(null)} aoRespirar={g => (setHabito(null), respirar(g))} aoLutar={g => (setHabito(null), setLuta(g))} />
@@ -151,6 +157,7 @@ export default function Eu() {
       {perfil ? <JanelaPerfil aberta inicial={perfil} aoFechar={() => setPerfil(null)} /> : null}
       <JanelaAjustes aberta={janela === 'ajustes'} aoFechar={() => setJanela('')} />
       <JanelaAparencia aberta={janela === 'aparencia'} aoFechar={() => setJanela('')} />
+      <JanelaExcluir aberta={janela === 'excluir'} aoFechar={() => setJanela('')} />
       <JanelaPlanos aberta={planos != null} motivo={planos || undefined} aoFechar={() => setPlanos(null)} />
 
       <Janela aberta={janela === 'casa'} titulo="Casa aberta" aoFechar={() => setJanela('')}>

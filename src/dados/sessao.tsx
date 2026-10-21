@@ -6,6 +6,7 @@ import type { Session } from '@supabase/supabase-js';
 import { ler, gravar } from '@/lib/guardado';
 import { supabase, configurado, definirCasaDoAparelho } from './supabase';
 import { carregarFila, gravarLinha, liberarFila } from './fila';
+import { esquecerAparelho } from './avisos';
 
 /* uma linha de my_households() no banco (migração v99) */
 export type Casa = {
@@ -125,6 +126,7 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
   );
 
   const sair = useCallback(async () => {
+    await esquecerAparelho();
     await supabase.auth.signOut();
   }, []);
 
