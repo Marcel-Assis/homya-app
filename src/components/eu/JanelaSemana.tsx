@@ -120,7 +120,7 @@ function Semana({ w, c, atual, aoTrocar, aoAbrir }: { w: string; c: Ctx; atual: 
         <Bloco className="w-[48.5%]" rotulo="No prazo" valor={S.noPrazo == null ? '—' : `${S.noPrazo}%`} />
       </Blocos>
       {S.frase ? (
-        <Texto estilo="detalhe" className="mb-2 ml-2">
+        <Texto estilo="detalhe" className="mb-5 ml-2">
           {S.frase}
         </Texto>
       ) : null}

@@ -43,7 +43,7 @@ export type Conta = {
 };
 export type Pagamento = { id: string; bill_id: string; month: string; amount: number; paid: boolean | null; paid_by: string | null; paid_on: string | null };
 export type Compromisso = { id: string; title: string; on_day: string; at_time: string | null; end_day: string | null; private: boolean | null; created_by: string; yearly: boolean | null };
-export type Membro = { user_id: string; display_name: string; avatar: string | null; role?: string | null; pix?: string | null };
+export type Membro = { user_id: string; display_name: string; avatar: string | null; role?: string | null; pix?: string | null; title?: string | null; border?: number | null; steps_stage?: number | null };
 
 export type Dados = { tarefas: Tarefa[]; conclusoes: Conclusao[]; contas: Conta[]; pagamentos: Pagamento[]; compromissos: Compromisso[]; membros: Membro[] };
 

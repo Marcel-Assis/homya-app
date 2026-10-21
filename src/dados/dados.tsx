@@ -20,6 +20,7 @@ import { ehHabito, type Entrada, type Habito } from './regras/habitos/base';
 import type { NotaSemana } from './regras/habitos/mes';
 import { useSessao } from './sessao';
 import { supabase } from './supabase';
+import type { Presente, Stats } from './regras/perfil';
 
 /* compras: a lista inteira (o que falta e o que já está no carrinho); idas: as últimas compras finalizadas, com os itens delas */
 export type TudoDaCasa = Dados & {
@@ -56,7 +57,20 @@ export type TudoDaCasa = Dados & {
   habitos: Habito[];
   entradas: Entrada[];
   notasSemana: NotaSemana[];
+  /* o perfil: os números da casa (house_stats), a surpresa (gift_state), os planos (user_plans), as chaves do admin
+     (app_config.flags) e as escolhas da pessoa (get_prefs: o que ela esconde, o nome no ranking). Sem resposta, fica o anterior */
+  perfil: Perfil;
 };
+export type Plano = { user_id: string; tier: string; until: string | null; lifetime: boolean | null };
+export type Perfil = {
+  stats: Stats | null;
+  presente: Presente | null;
+  planos: Plano[] | null;
+  flags: Record<string, unknown> | null;
+  ocultos: string[] | null;
+  nomeRanking: string | null;
+};
+const PERFIL_VAZIO: Perfil = { stats: null, presente: null, planos: null, flags: null, ocultos: null, nomeRanking: null };
 const VAZIO: TudoDaCasa = {
   tarefas: [],
   conclusoes: [],
@@ -89,7 +103,33 @@ const VAZIO: TudoDaCasa = {
   habitos: [],
   entradas: [],
   notasSemana: [],
+  perfil: PERFIL_VAZIO,
 };
+
+/* o perfil vem à parte: um erro aqui não derruba o resto (fica o que já tinha) */
+async function lerPerfil(): Promise<Partial<Perfil>> {
+  const [st, gi, pl, fl, pr] = await Promise.all([
+    supabase.rpc('house_stats'),
+    supabase.rpc('gift_state'),
+    supabase.from('user_plans').select('user_id,tier,until,lifetime'),
+    supabase.from('app_config').select('key,value').eq('key', 'flags'),
+    supabase.rpc('get_prefs'),
+  ]).catch(() => [] as never[]);
+  const o: Partial<Perfil> = {};
+  if (st && !st.error && st.data) o.stats = st.data as Stats;
+  if (gi && !gi.error && gi.data) {
+    const g = gi.data as Presente;
+    o.presente = { ...g, from: g.from ? String(g.from).slice(0, 10) : null, carry: Number(g.carry || 0), owned: (g.owned || []).map(Number), day: hojeStr() };
+  }
+  if (pl && !pl.error) o.planos = (pl.data ?? []) as Plano[];
+  if (fl && !fl.error) o.flags = ((fl.data ?? [])[0]?.value as Record<string, unknown>) ?? {};
+  if (pr && !pr.error && pr.data) {
+    const p = pr.data as { hide?: string[]; rank_name?: string | null };
+    o.ocultos = Array.isArray(p.hide) ? p.hide : [];
+    o.nomeRanking = p.rank_name ?? null;
+  }
+  return o;
+}
 
 type Ctx = {
   dados: TudoDaCasa;
@@ -121,7 +161,7 @@ async function todas<T>(mk: () => { range: (a: number, b: number) => PromiseLike
   return { data: out, error: null };
 }
 
-async function lerDoBanco(casaId: string): Promise<TudoDaCasa | null> {
+async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | null> {
   const desde = somarDias(hojeStr(), -3),
     d120 = somarDias(hojeStr(), -120),
     mes0 = somarMeses(mesChave(), -4);
@@ -138,7 +178,7 @@ async function lerDoBanco(casaId: string): Promise<TudoDaCasa | null> {
     supabase.from('bills').select('*').order('due_day'),
     supabase.from('bill_payments').select('id,bill_id,month,amount,paid,paid_by,paid_on').gte('month', mes0).limit(3000),
     supabase.from('events').select('id,title,on_day,at_time,end_day,private,created_by,yearly').order('on_day').limit(1000),
-    supabase.from('members').select('user_id,display_name,avatar,role,pix').order('created_at'),
+    supabase.from('members').select('user_id,display_name,avatar,role,pix,title,border,steps_stage').order('created_at'),
     supabase.from('shopping_items').select('id,title,quantity,checked,checked_at,price,brand,added_by,created_at').order('created_at').limit(800),
     supabase.from('shopping_templates').select('id,title,quantity,uses').order('uses', { ascending: false }).limit(300),
     supabase
@@ -264,9 +304,9 @@ export function DadosProvider({ children }: { children: ReactNode }) {
 
   const recarregar = useCallback(async () => {
     if (!casaId || pendentes.current) return; // com mudança na fila, espera ela sair (a fila chama de novo)
-    const d = await lerDoBanco(casaId);
+    const [d, pf] = await Promise.all([lerDoBanco(casaId), lerPerfil()]);
     if (!d || pendentes.current) return;
-    mudar(() => d);
+    mudar(a => ({ ...d, perfil: { ...PERFIL_VAZIO, ...a.perfil, ...pf } }));
     setCarregando(false);
   }, [casaId, mudar]);
 

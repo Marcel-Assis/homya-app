@@ -33,7 +33,7 @@ export function faixaDoMes(k: string, hoje: string) {
 export type Faixa = ReturnType<typeof faixaDoMes>;
 export const feitasEntre = (c: Ctx, a: string, b: string) => c.conclusoes.filter(x => x.user_id === c.eu && x.completed_at && (d => d >= a && d < b)(diaLocal(x.completed_at)));
 export const variacao = (v: number, p: number) => (p > 0 ? Math.round(((v - p) / p) * 100) : null);
-export const variacaoTexto = (ch: number | null, prev: string) => (ch == null ? '' : ch === 0 ? `igual a ${prev}` : `${ch > 0 ? '▲' : '▼'} ${Math.abs(ch)}% que ${prev}`);
+export const variacaoTexto = (ch: number | null, prev: string) => (ch == null ? '' : ch === 0 ? `igual ${prev.startsWith('a ') ? 'à' + prev.slice(1) : 'a ' + prev}` : `${ch > 0 ? '▲' : '▼'} ${Math.abs(ch)}% que ${prev}`);
 
 export type LinhaHabito = { g: Habito; v: number; ch: number | null; valor: string; detalhe: string };
 /* uma linha por hábito com registro no período: o valor e a comparação com o anterior */

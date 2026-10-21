@@ -189,9 +189,6 @@ function VerHabito({
 
       {perf ? (
         <View className="mb-6">
-          <Texto estilo="rotulo" tom="suave" className="mb-2 ml-2">
-            Desempenho
-          </Texto>
           <Desempenho o={perf} />
         </View>
       ) : null}
@@ -209,7 +206,7 @@ function VerHabito({
                     {[nome(r.uid), curto(String(r.dia).slice(0, 10))].join(' · ')}
                   </Texto>
                 </View>
-                {g.kind === 'habit' || r.tarefa ? null : <Texto estilo="detalhe">{String(r.v).replace('.', ',')}</Texto>}
+                {g.kind === 'habit' || r.tarefa ? null : <Texto estilo="detalhe">{perf ? perf.fmt(r.v) : String(r.v).replace('.', ',')}</Texto>}
                 {desfaz ? (
                   <Pressable
                     accessibilityRole="button"
