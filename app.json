@@ -12,6 +12,10 @@
       "supportsTablet": false,
       "config": {
         "usesNonExemptEncryption": false
+      },
+      "usesAppleSignIn": true,
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "pt-BR"
       }
     },
     "android": {
@@ -61,7 +65,8 @@
           "color": "#000000",
           "defaultChannel": "default"
         }
-      ]
+      ],
+      "expo-apple-authentication"
     ],
     "experiments": {
       "typedRoutes": true,
