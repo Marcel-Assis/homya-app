@@ -146,6 +146,7 @@ type Ctx = {
   dados: TudoDaCasa;
   /* ainda sem nada (nem cópia nem banco) */
   carregando: boolean;
+  doBanco: boolean;
   eu: string | null;
   concluir: (t: Tarefa) => () => void;
   pagar: (i: Extract<ItemHoje, { tipo: 'conta' }>) => () => void;
@@ -309,6 +310,8 @@ export function DadosProvider({ children }: { children: ReactNode }) {
   const casaId = casa?.id ?? null;
   const [dados, setDados] = useState<TudoDaCasa>(VAZIO);
   const [carregando, setCarregando] = useState(true);
+  /* já leu do banco nesta abertura (o que se grava a partir do que a casa tem, como a meta da semana, espera por isso) */
+  const [doBanco, setDoBanco] = useState(false);
   const pendentes = useRef(0);
   const atual = useRef<TudoDaCasa>(VAZIO);
 
@@ -328,6 +331,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
     if (!d || pendentes.current) return;
     mudar(a => ({ ...d, perfil: { ...PERFIL_VAZIO, ...a.perfil, ...pf } }));
     setCarregando(false);
+    setDoBanco(true);
   }, [casaId, mudar]);
 
   /* ao abrir a casa: a cópia do aparelho na hora, depois o banco */
@@ -335,6 +339,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
     if (!casaId) return;
     let vivo = true;
     setCarregando(true);
+    setDoBanco(false);
     ler<TudoDaCasa | null>(chave(casaId), null).then(c => {
       if (!vivo) return;
       atual.current = c ? { ...VAZIO, ...c } : VAZIO; // a cópia de uma versão anterior pode não ter as partes novas
@@ -530,8 +535,8 @@ export function DadosProvider({ children }: { children: ReactNode }) {
   const cotacao = useCotacao(dados.cotacaoCasa, outraMoeda);
 
   const valor = useMemo(
-    () => ({ dados, carregando, eu, concluir, pagar, anotar, recarregar, mudar, casaId, cotacao }),
-    [dados, carregando, eu, concluir, pagar, anotar, recarregar, mudar, casaId, cotacao],
+    () => ({ dados, carregando, doBanco, eu, concluir, pagar, anotar, recarregar, mudar, casaId, cotacao }),
+    [dados, carregando, doBanco, eu, concluir, pagar, anotar, recarregar, mudar, casaId, cotacao],
   );
   return <C.Provider value={valor}>{children}</C.Provider>;
 }

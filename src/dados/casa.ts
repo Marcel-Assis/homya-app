@@ -31,7 +31,7 @@ export function ctxCasaDe(d: TudoDaCasa, eu: string, hoje = hojeStr(), agora = n
     tarefas: d.tarefas,
     conclusoes: d.conclusoes,
     metas: d.metasSemana,
-    metasStats: d.perfil.stats?.weeks ?? null,
+    metasStats: Array.isArray(d.perfil.stats?.weeks) ? d.perfil.stats.weeks : null,
     votos: d.votos,
   };
 }
@@ -177,5 +177,20 @@ export function useCasa() {
     [eu, casaId, mudar],
   );
 
-  return { ctx, podeCasa, salvarMeta, votar, cancelarVoto, salvarComodos, marcarFaxina, guardarMetaDaSemana };
+  /* desmarcar o dia da faxina (a tarefa sai, com Desfazer) */
+  const desmarcarFaxina = useCallback(
+    (t: TudoDaCasa['tarefas'][number]) => {
+      if (!casaId) return () => {};
+      mudar(d => ({ ...d, tarefas: d.tarefas.filter(x => x.id !== t.id) }));
+      gravarLinha('tasks', { id: t.id }, { del: true }, casaId);
+      return () => {
+        mudar(d => ({ ...d, tarefas: [...d.tarefas, t] }));
+        const { id, status: _s, completed_by: _b, completed_at: _a, ...row } = t;
+        gravarLinha('tasks', { id }, { ins: row }, casaId);
+      };
+    },
+    [casaId, mudar],
+  );
+
+  return { ctx, podeCasa, desmarcarFaxina, salvarMeta, votar, cancelarVoto, salvarComodos, marcarFaxina, guardarMetaDaSemana };
 }

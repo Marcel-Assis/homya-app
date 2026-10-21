@@ -4,6 +4,7 @@ import { useId, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Svg, { Circle, Defs, Line, LinearGradient, Rect, Stop } from 'react-native-svg';
 
+import { cn } from '@/lib/cn';
 import { semEmojis } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
 import { degradeDe, type Cor } from '@/tema/tokens';
@@ -145,7 +146,8 @@ export function Barras({ itens, media, alvo, rotulo, inicial }: { itens: Barra[]
 }
 
 /* a barra de progresso (o .gbar do PWA): trilho cinza e o que já foi feito na cor do gráfico; completa, no verde de feito (success) */
-export function Barra({ pct, rotulo, cor = 'grafico-1' }: { pct: number; rotulo: string; cor?: Cor }) {
+/* sobreCapa: o trilho em branco translúcido, para a capa preta */
+export function Barra({ pct, rotulo, cor = 'grafico-1', sobreCapa }: { pct: number; rotulo: string; cor?: Cor; sobreCapa?: boolean }) {
   const { cores } = useTema();
   const id = 'g' + useId().replace(/:/g, '');
   const p = Math.max(0, Math.min(1, pct || 0));
@@ -155,7 +157,8 @@ export function Barra({ pct, rotulo, cor = 'grafico-1' }: { pct: number; rotulo:
       accessibilityRole="progressbar"
       accessibilityLabel={rotulo}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(p * 100) }}
-      className="h-2 overflow-hidden rounded-full bg-muted">
+      style={sobreCapa ? { backgroundColor: cores['capa-texto'] + '2e' } : undefined}
+      className={cn('h-2 overflow-hidden rounded-full', !sobreCapa && 'bg-muted')}>
       {/* completa, no verde de feito; até lá, no degradê da marca */}
       <View style={{ width: `${(p * 100).toFixed(1)}%` as `${number}%`, backgroundColor: p >= 1 ? cores.success : undefined }} className="h-full overflow-hidden rounded-full">
         {p > 0 && p < 1 ? (

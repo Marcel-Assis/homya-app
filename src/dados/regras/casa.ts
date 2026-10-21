@@ -16,7 +16,9 @@ export type InfoCasa = {
   modoPremio: 'goal' | 'winner';
   regras: string | null;
   comodos: Comodo[] | null;
-  liga: string | null;
+  /* a liga da casa (0 = Bronze … 9 = Lenda) e se ela aparece no ranking de casas */
+  liga: number | null;
+  ligaPublica: boolean;
   harmonia: number | null;
   sozinho: boolean;
 };
@@ -57,6 +59,7 @@ export const INFO_VAZIA: InfoCasa = {
   regras: null,
   comodos: null,
   liga: null,
+  ligaPublica: true,
   harmonia: null,
   sozinho: false,
 };
@@ -73,7 +76,8 @@ export function infoDe(h: Record<string, unknown> | null | undefined): InfoCasa 
     modoPremio: h.prize_mode === 'winner' ? 'winner' : 'goal',
     regras: (h.rules as string) || null,
     comodos: Array.isArray(h.rooms) ? (h.rooms as Comodo[]) : null,
-    liga: (h.league as string) || null,
+    liga: h.league == null ? null : Number(h.league),
+    ligaPublica: h.rank_public !== false,
     harmonia: h.harmony == null ? null : Number(h.harmony),
     sozinho: !!h.lives_alone,
   };
@@ -209,6 +213,10 @@ export function equilibrio(por: { m: Membro; p: number }[], total: number, rotul
 /* uma casa sempre (26,4% · 13,0%), como o fmtPct do PWA */
 const fmtPct = (v: number) => `${(Math.round(v * 10) / 10).toFixed(1).replace('.', ',')}%`;
 
+/* as ligas (js/ranking.js) */
+export const LIGAS = ['Bronze', 'Prata', 'Ouro', 'Esmeralda', 'Safira', 'Rubi', 'Ametista', 'Diamante', 'Obsidiana', 'Lenda'];
+export const nomeDaLiga = (n: number | null) => LIGAS[n || 0] ?? LIGAS[0];
+
 /* ---------- cômodos (js/agenda.js) ---------- */
 export const COMODOS_PADRAO: Comodo[] = [
   { id: 'cozinha', e: '🍳', n: 'Cozinha' },
@@ -258,13 +266,13 @@ export const tarefasDoComodo = (c: CtxCasa, id: string) =>
   c.tarefas
     .filter(t => t.status === 'open' && comodosDaTarefa(t).includes(id) && (!t.private || t.created_by === c.eu))
     .sort((a, b) => a.due_date.localeCompare(b.due_date) || a.title.localeCompare(b.title));
-/* a linha do bloco do cômodo: o que pede ação primeiro (atrasada, sua vez hoje), depois quando é a próxima */
+/* a linha curta do bloco do cômodo: o que pede ação primeiro (atrasadas, sua vez hoje), depois quando é a próxima; o nome das tarefas fica na janela */
 export function resumoDoComodo(c: CtxCasa, id: string): { texto: string; estado: 'atrasado' | 'hoje' | 'ok' | 'normal' } {
   const ts = tarefasDoComodo(c, id).filter(t => !ehBloco(t, c.tarefas));
-  const atr = ts.find(t => t.due_date < c.hoje);
-  if (atr) return { texto: `${atr.title} · atrasada`, estado: 'atrasado' };
-  const hj = ts.find(t => t.due_date === c.hoje);
-  if (hj) return { texto: hj.assigned_to === c.eu ? `${hj.title} · sua vez` : `${hj.title} · hoje`, estado: 'hoje' };
+  const atr = ts.filter(t => t.due_date < c.hoje).length;
+  if (atr) return { texto: atr === 1 ? '1 atrasada' : `${atr} atrasadas`, estado: 'atrasado' };
+  const hj = ts.filter(t => t.due_date === c.hoje);
+  if (hj.length) return { texto: hj.some(t => t.assigned_to === c.eu) ? 'Sua vez hoje' : 'Hoje', estado: 'hoje' };
   const prox = ts[0];
   if (prox) {
     const n = diasEntre(c.hoje, prox.due_date);
