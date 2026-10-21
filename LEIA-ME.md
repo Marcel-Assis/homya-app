@@ -1,16 +1,21 @@
 # Homya (app novo)
 
-O app do Homya para iPhone, Android e web, feito em **Expo (React Native) com TypeScript**. Usa o mesmo banco do
-PWA de hoje (homya.app, repositório `casa-em-dia`): mesmas contas, mesmas casas, mesmos dados. O plano completo, com
+O app do Homya para iPhone, Android e web, feito em **Expo (React Native) com TypeScript**. Por enquanto usa um
+banco de testes próprio (Supabase em São Paulo), com o mesmo formato do banco do PWA (homya.app, repositório
+`casa-em-dia`): as contas e casas de lá não aparecem aqui até a troca final. O plano completo, com
 as fases e o passo a passo, está no documento "Homya novo: plano da reconstrução e passo a passo".
 
 ## Rodar no seu celular
 
-1. Instale o Node.js (versão LTS) e, no celular, o app **Expo Go**.
+1. Instale o Node.js (versão LTS).
 2. `npm install`
-3. Copie `.env.example` para `.env` e preencha com o endereço e a **chave pública** do Supabase (a mesma do PWA,
-   em `config.js` do `casa-em-dia`). O `.env` nunca vai para o git.
-4. `npx expo start` e leia o QR com a câmera (iPhone) ou com o Expo Go (Android).
+3. Copie `.env.example` para `.env` e preencha com o endereço e a **chave pública** do banco de testes.
+   O `.env` nunca vai para o git.
+4. `npx expo start -c` (o `-c` limpa a memória do Expo; use sempre que baixar uma versão nova).
+5. No celular, no mesmo Wi-Fi do computador, abra no Safari ou no Chrome `http://IP-DO-COMPUTADOR:8081` (o endereço
+   aparece no terminal, na linha Metro, trocando `exp://` por `http://`). O Expo Go da loja ainda não roda esta versão
+   do Expo (SDK 58); o app de verdade no iPhone virá por TestFlight.
+6. Na primeira vez, toque em "Criar agora" e crie um cadastro e uma casa de teste.
 
 Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo export --platform web` (compila a web).
 
@@ -49,7 +54,7 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
   "Repetir na lista".
 - **Modo mercado** (sem o menu de baixo): a lista por corredor; o círculo põe no carrinho e o nome abre o preço (com o
   da última vez à vista). Embaixo, sempre à vista, o total, a verba e Finalizar, que grava pela mesma função do banco que o
-  PWA usa (`finish_purchase`): a compra aparece no Histórico dos dois. Sem internet, fica guardada e vai depois.
+  PWA usa (`finish_purchase`), no mesmo formato que o Histórico do PWA lê. Sem internet, fica guardada e vai depois.
 - **Outras listas** (as fichas no alto de Compras: Mercado, Farmácia, Pet… e + para uma nova): sem carrinho nem verba; o
   círculo marca como comprado (com Desfazer), o item tem preço e link opcionais, o repetir (semanal ou mensal: o banco põe de
   volta na lista sozinho) e "Quem vê" (A casa | Só eu), que vale para a lista toda. Os comprados ficam recolhidos no fim.
