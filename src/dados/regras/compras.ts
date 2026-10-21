@@ -161,6 +161,80 @@ export function lerValor(s: string) {
   return Number.isFinite(v) && v >= 0 ? Math.round(v * 100) / 100 : NaN;
 }
 
+/* ---------- a medida e o preço (splitQty, priceLabel e sheetTotal em js/shop.js do PWA) ----------
+   A quantidade fica num texto só ("5 kg", "2 × 700 g"), igual ao do PWA. O preço digitado é o da etiqueta: de cada, do pacote,
+   do kg ou do litro; em g, ml e L quase sempre é o da embalagem ("Tenho o preço do litro" troca). O total = preço × quantidade. */
+export const UNIDADES = ['un', 'kg', 'g', 'L', 'ml', 'pct'] as const;
+export type Unidade = (typeof UNIDADES)[number] | '';
+export type Medida = { qtd: string; unidade: Unidade; embalagens: number };
+const numQ = (s: string) => parseFloat(String(s || '').replace(',', '.')) || 0;
+export const fmtQtd = (v: number) => String(Math.round(v * 1000) / 1000).replace('.', ',');
+const EMBALAGEM = ['g', 'ml', 'L']; // "2 × 700 g" são duas embalagens de 700 g; em un, kg e pct vira uma quantidade só
+
+/* o texto salvo → os campos; o que não é número com unidade ("1 maço") fica como está, sem unidade */
+export function lerMedida(q: string | null | undefined): Medida {
+  const t = String(q || '').trim();
+  const pk = t.match(/^(\d+)\s*[x×]\s*(.+)$/i);
+  const base = pk && +pk[1] > 0 ? pk[2].trim() : t;
+  const n = pk && +pk[1] > 0 ? +pk[1] : 1;
+  const m = base.match(/^([\d.,]+)\s*([a-zA-Z]+)?$/);
+  if (!m) return { qtd: t, unidade: '', embalagens: 1 };
+  const u = (UNIDADES.find(x => x.toLowerCase() === (m[2] || '').toLowerCase()) ?? '') as Unidade;
+  if (m[2] && !u) return { qtd: t, unidade: '', embalagens: 1 };
+  if (n > 1 && !EMBALAGEM.includes(u)) return { qtd: u ? fmtQtd(numQ(m[1]) * n) : String(n), unidade: u || 'un', embalagens: 1 };
+  return { qtd: m[1], unidade: u, embalagens: n };
+}
+/* os campos → o texto salvo; sem nada, null */
+export function textoDaMedida(m: Medida) {
+  const n = String(m.qtd || '').trim().replace('.', ',');
+  if (!n && !m.unidade) return null;
+  const base = m.unidade ? `${n || '1'} ${m.unidade}` : n;
+  return m.embalagens > 1 && EMBALAGEM.includes(m.unidade) ? `${m.embalagens} × ${base}` : base;
+}
+/* o − e o + da quantidade: meio kg ou meio litro, 100 g ou ml, uma unidade */
+export const passoDa = (u: Unidade) => (u === 'kg' || u === 'L' ? 0.5 : u === 'g' || u === 'ml' ? 100 : 1);
+export function somarQtd(m: Medida, sinal: 1 | -1): Medida {
+  const p = passoDa(m.unidade), v = Math.max(0, Math.round((numQ(m.qtd) + sinal * p) * 1000) / 1000);
+  return { ...m, qtd: v ? fmtQtd(v) : '', unidade: m.unidade || 'un' };
+}
+export const soTotalPadrao = (u: Unidade) => u === 'g' || u === 'ml' || u === 'L';
+/* quantos kg, litros ou unidades: g e ml contam em kg e litro, porque a etiqueta diz "do kg" e "do litro" */
+const quanto = (m: Medida) => {
+  const v = numQ(m.qtd) || 1;
+  return m.unidade === 'g' || m.unidade === 'ml' ? v / 1000 : v;
+};
+export function rotuloDoPreco(m: Medida, soTotal: boolean) {
+  if (soTotal) return m.unidade && m.unidade !== 'un' && m.unidade !== 'pct' && numQ(m.qtd) ? `Preço d${numQ(m.qtd) === 1 ? 'e' : 'os'} ${fmtQtd(numQ(m.qtd))} ${m.unidade}` : 'Preço total';
+  return m.unidade === 'kg' || m.unidade === 'g' ? 'Preço do kg' : m.unidade === 'L' || m.unidade === 'ml' ? 'Preço do litro' : m.unidade === 'pct' ? 'Preço de cada pacote' : 'Preço de cada';
+}
+/* o link que troca: "Tenho só o total" ou "Tenho o preço do kg" */
+export const trocaDoPreco = (m: Medida, soTotal: boolean) => (soTotal ? `Tenho o ${rotuloDoPreco(m, false).toLowerCase()}` : 'Tenho só o total');
+/* o total que vai para o carrinho (e para o Histórico) */
+export function totalDoItem(preco: number | null, m: Medida, soTotal: boolean) {
+  if (preco == null || Number.isNaN(preco)) return preco;
+  const pk = m.embalagens > 1 ? m.embalagens : 1;
+  return Math.round((soTotal ? preco * pk : preco * quanto(m) * pk) * 100) / 100;
+}
+/* a conta à vista embaixo do preço ("2 kg × R$ 5,38/kg"), só quando multiplica algo */
+export function contaDoItem(preco: number | null, m: Medida, soTotal: boolean) {
+  if (preco == null || Number.isNaN(preco)) return null;
+  const pk = m.embalagens > 1 ? m.embalagens : 1, q = textoDaMedida({ ...m, embalagens: 1 });
+  if (soTotal ? pk === 1 : !q || (quanto(m) === 1 && pk === 1)) return null;
+  const suf = soTotal ? '' : ({ kg: '/kg', g: '/kg', L: '/L', ml: '/L', pct: '/pct' } as Record<string, string>)[m.unidade] ?? '';
+  return { conta: soTotal ? `${pk} × ${fmtBrl(preco)}` : `${pk > 1 ? `${pk} × ` : ''}${q} × ${fmtBrl(preco)}${suf}`, total: totalDoItem(preco, m, soTotal)! };
+}
+const fmtBrl = (v: number) => `R$ ${v.toFixed(2).replace('.', ',')}`;
+/* o preço da última vez na mesma medida do campo: do kg ou do litro quando a última quantidade diz o peso, senão o que foi pago */
+export function ultimoNaMedida(ultimo: { preco: number; qtd: string | null } | undefined, m: Medida, soTotal: boolean) {
+  if (!ultimo) return null;
+  const u = lerMedida(ultimo.qtd);
+  if (soTotal || !u.unidade || !numQ(u.qtd)) return { valor: ultimo.preco, suf: '' };
+  const kgOuL = (x: Unidade) => (x === 'kg' || x === 'g' ? 'kg' : x === 'L' || x === 'ml' ? 'L' : x);
+  if (kgOuL(u.unidade) !== kgOuL(m.unidade || 'un')) return { valor: ultimo.preco, suf: '' };
+  const pk = u.embalagens > 1 ? u.embalagens : 1, v = Math.round((ultimo.preco / (quanto(u) * pk)) * 100) / 100;
+  return { valor: v, suf: { kg: '/kg', L: '/L', pct: '/pct' }[kgOuL(u.unidade) as string] ?? '' };
+}
+
 /* ---------- Outras listas (shop-outras.js do PWA) ---------- */
 export const listasOutras = (os: OutroItem[]) => [...new Set(os.map(o => o.list))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 /* a lista escrita pela pessoa vale com o nome que a casa já usa ("farmacia" entra em "Farmácia") */
