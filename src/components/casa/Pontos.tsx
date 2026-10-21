@@ -3,7 +3,7 @@
    recua uma página), no lugar das janelas separadas do PWA. As contas moram em src/dados/regras (ligas.ts e pontos.ts). */
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { CalendarCheck, Flame, Gift, Pencil, Plus, Shield, Trophy, Users, type LucideIcon } from 'lucide-react-native';
+import { CalendarCheck, Flame, Gift, Pencil, Plus, Shield, Trophy, Users } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { Barra, Bloco, Blocos, Botao, Campo, Capa, Fichas, Grupo, Icone, Janela, Linha, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
@@ -629,8 +629,6 @@ function PaginaSemana() {
   if (!ctx) return null;
   const s = semanaPassada(ctx, dados.idas);
   if (!s) return <Vazio icone={CalendarCheck} titulo="Nada na semana passada" texto="Quando a casa concluir tarefas, o resumo da semana aparece aqui toda segunda." />;
-  const LINHA: [LucideIcon, string, string][] = [];
-  if (s.maisFeita) LINHA.push([Trophy, 'A mais feita', `${s.maisFeita[0]} · ${s.maisFeita[1]}×`]);
   return (
     <>
       <Capa className="mb-6">
@@ -659,11 +657,9 @@ function PaginaSemana() {
           ))}
         </Grupo>
       ) : null}
-      {LINHA.length ? (
-        <Grupo>
-          {LINHA.map(([i, t, v]) => (
-            <Linha key={t} icone={i} titulo={t} valor={v} />
-          ))}
+      {s.maisFeita ? (
+        <Grupo rotulo="A mais feita">
+          <Linha icone={Trophy} titulo={s.maisFeita[0]} valor={`${s.maisFeita[1]}×`} />
         </Grupo>
       ) : null}
       {s.destaques.length ? (

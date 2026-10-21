@@ -60,7 +60,7 @@ function Inicio({ aoHarmonia }: { aoHarmonia: () => void }) {
   const nome = (u: string) => (u === ctx.eu ? 'Você' : (ctx.membros.find(m => m.user_id === u)?.display_name ?? 'Alguém'));
   const n = Number(dias);
   const barras = Q.porDia.map((d, i) => ({
-    rotulo: n === 7 ? DIAS_SEMANA[deYmd(d.dia).getDay()].slice(0, 1) : i % 5 === (n - 1) % 5 ? String(deYmd(d.dia).getDate()) : '',
+    rotulo: n === 7 ? DIAS_SEMANA[deYmd(d.dia).getDay()].slice(0, 1).toUpperCase() : i % 5 === (n - 1) % 5 ? String(deYmd(d.dia).getDate()) : '',
     v: d.n,
     dica: `${curto(d.dia)}: ${plural(d.n, 'tarefa', 'tarefas')}`,
     partes: varias ? d.por.map((v, j) => ({ v, cor: j + 1 })) : undefined,

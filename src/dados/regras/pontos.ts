@@ -147,7 +147,7 @@ export function destaques(c: CtxCasa, ls: string, ws: string, idas: Ida[]) {
   if (m1 > 0 && m0 > 0 && Math.abs(m1 - m0) / m0 >= 0.05) out.push(`Vocês gastaram ${fmtPct((Math.abs(m1 - m0) / m0) * 100)} ${m1 < m0 ? 'menos' : 'mais'} no mercado que na semana anterior.`);
   const antes = semana(c, ps, ls).lista.length,
     d = lista.length - antes;
-  if (antes && d) out.push(d > 0 ? `Fizeram ${plural(d, 'tarefa', 'tarefas')} a mais que na semana anterior.` : `Foram ${plural(-d, 'tarefa', 'tarefas')} a menos que na semana anterior.`);
+  if (antes && d) out.push(d > 0 ? `Fizeram ${plural(d, 'tarefa', 'tarefas')} a mais que na semana anterior.` : `${d === -1 ? 'Foi' : 'Foram'} ${plural(-d, 'tarefa', 'tarefas')} a menos que na semana anterior.`);
   const noPrazo = lista.filter(x => x.on_time).length;
   if (out.length < 2 && lista.length >= 3) out.push(`${fmtPct((noPrazo / lista.length) * 100)} das tarefas feitas no prazo.`);
   return out.slice(0, 2);

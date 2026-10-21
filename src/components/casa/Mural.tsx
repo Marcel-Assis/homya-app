@@ -3,10 +3,10 @@
    Apagar o seu recado é na hora, com Desfazer. */
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { List, MessageSquare, Trash2 } from 'lucide-react-native';
+import { List, MessageSquare, Plus, Trash2 } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { Botao, Campo, Fichas, Grupo, Icone, Janela, Linha, LinhaChave, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
+import { Botao, Campo, Grupo, Icone, Janela, Linha, LinhaChave, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import { useMural, usePode } from '@/dados/pontos';
 import type { Recado } from '@/dados/regras/casa';
@@ -209,18 +209,16 @@ function Regras({ aoPronto }: { aoPronto: () => void }) {
       <Segmentado rotulo="Tipo de casa" opcoes={(Object.keys(IDEIAS) as Tipo[]).map(k => [k, k] as [Tipo, string])} valor={tipo} aoMudar={setTipo} />
       <View className="h-3" />
       {ideias.length ? (
-        <Fichas
-          rotulo="Ideias"
-          opcoes={ideias.map(r => [r, `+ ${r}`] as [string, string])}
-          valor={null}
-          aoTocar={r => setTexto(t => (t.trim() ? `${t.trimEnd()}\n${r}` : r))}
-        />
+        <Grupo>
+          {ideias.map(r => (
+            <Linha key={r} icone={Plus} titulo={r} rotuloAcessivel={`Pôr na lista: ${r}`} aoTocar={() => setTexto(t => (t.trim() ? `${t.trimEnd()}\n${r}` : r))} />
+          ))}
+        </Grupo>
       ) : (
-        <Texto estilo="detalhe" tom="suave" className="px-2">
+        <Texto estilo="detalhe" tom="suave" className="mb-6 px-2">
           Todas as ideias já estão na lista.
         </Texto>
       )}
-      <View className="h-6" />
       {dados.membros.length > 1 ? (
         <Grupo>
           <LinhaChave titulo="Avisar a casa que as regras mudaram" ligado={avisar} aoMudar={setAvisar} />
