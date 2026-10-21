@@ -21,7 +21,11 @@ export type Tarefa = {
   created_at?: string | null;
   points?: number | null;
   opts?: Record<string, unknown> | null;
+  subtasks?: Passo[] | null;
+  repeat_until?: string | null;
 };
+/* um passo dentro da tarefa (subtasks do PWA): t = o texto; u = quem faz; c = o cômodo; k = a ligação com uma compra ou conta */
+export type Passo = { id: string; t: string; done: boolean; u?: string; c?: string; [k: string]: unknown };
 /* points, on_time e private: o que a Casa soma na semana (os pontos válidos) */
 export type Conclusao = {
   id: string;
@@ -33,7 +37,10 @@ export type Conclusao = {
   points?: number | null;
   on_time?: boolean | null;
   private?: boolean | null;
+  minutes?: number | null;
 };
+/* concluir por outra pessoa (ou a dois), num dia que já passou, com o tempo que levou (o cid é o id da conclusão no aparelho) */
+export type ComoConcluir = { por?: string[]; dia?: string; minutos?: number; cid?: string };
 export type Conta = {
   id: string;
   title: string;
@@ -155,7 +162,7 @@ function contasDoDia(d: Dados, eu: string, hoje: string) {
 }
 
 /* o compromisso cai hoje? (de um dia, de vários dias, ou que se repete todo ano) */
-function compromissoHoje(e: Compromisso, hoje: string) {
+export function compromissoHoje(e: Compromisso, hoje: string) {
   if (e.yearly) return e.on_day.slice(5, 10) === hoje.slice(5, 10) && e.on_day.slice(0, 10) <= hoje;
   const fim = (e.end_day ?? e.on_day).slice(0, 10);
   return e.on_day.slice(0, 10) <= hoje && hoje <= fim;

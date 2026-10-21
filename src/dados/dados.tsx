@@ -7,7 +7,7 @@ import { AppState } from 'react-native';
 
 import { ler, gravar } from '@/lib/guardado';
 import { diaLocal, hojeStr, mesChave, somarDias, somarMeses } from '@/lib/datas';
-import { chamarFuncao, gravarLinha, novoId, ouvirFila, tirarDaFila } from './fila';
+import { anotarMinutos, chamarFuncao, gravarLinha, novoId, ouvirFila, tirarDaFila } from './fila';
 import { useCotacao } from './cotacao';
 import { ehRpc } from './fila-regras';
 import type { Parte } from './regras/anotar';
@@ -16,7 +16,7 @@ import { carroDe, type Abastecimento, type Carro, type ItemCarro } from './regra
 import { centavos, tipoDoGasto, type Acerto, type Aporte, type Cotacao, type Extra, type Gasto, type ParteConta, type Renda } from './regras/dinheiro';
 import type { Lancamento, Objetivo } from './regras/guardar';
 import { tipoDaConta, type PlanoDinheiro } from './regras/plano';
-import type { Conclusao, Conta, Dados, ItemHoje, Pagamento, Tarefa } from './regras/hoje';
+import type { ComoConcluir, Conclusao, Conta, Dados, ItemHoje, Pagamento, Tarefa } from './regras/hoje';
 import { ehHabito, type Entrada, type Habito } from './regras/habitos/base';
 import type { NotaSemana } from './regras/habitos/mes';
 import { useSessao } from './sessao';
@@ -185,7 +185,7 @@ type Ctx = {
   carregando: boolean;
   doBanco: boolean;
   eu: string | null;
-  concluir: (t: Tarefa) => () => void;
+  concluir: (t: Tarefa, o?: ComoConcluir) => () => void;
   pagar: (i: Extract<ItemHoje, { tipo: 'conta' }>) => () => void;
   anotar: (ps: Parte[]) => { n: number; desfazer: () => void };
   recarregar: () => void;
@@ -470,25 +470,32 @@ export function DadosProvider({ children }: { children: ReactNode }) {
 
   /* concluir: some da lista na hora; a função do banco dá os pontos e cria a próxima, se repete (complete_task, como no PWA) */
   const concluir = useCallback(
-    (t: Tarefa) => {
+    (t: Tarefa, o: ComoConcluir = {}) => {
       if (!eu || !casaId) return () => {};
       const agora = new Date().toISOString();
-      /* os pontos e o prazo, como o banco grava (complete_task): a capa da Casa soma na hora */
-      const c: Conclusao = {
-        id: novoId(),
+      const por = o.por?.length ? o.por : [eu];
+      const outro = por.length > 1 || por[0] !== eu || (!!o.dia && o.dia !== hojeStr());
+      const quando = o.dia && o.dia !== hojeStr() ? `${o.dia}T12:00:00` : agora;
+      /* os pontos e o prazo, como o banco grava (complete_task): a capa da Casa soma na hora; feita a dois, cada um leva a sua parte */
+      const pts = Math.round((t.points ?? 0) / por.length);
+      const cs: Conclusao[] = por.map((u, i) => ({
+        id: i === 0 && o.cid ? o.cid : novoId(),
         task_id: t.id,
         title: t.title,
-        user_id: eu,
-        completed_at: agora,
-        points: t.points ?? 0,
-        on_time: t.due_date >= hojeStr(),
+        user_id: u,
+        completed_at: quando,
+        points: pts,
+        on_time: t.due_date >= (o.dia ?? hojeStr()),
         private: !!t.private,
-      };
-      mudar(d => ({ ...d, tarefas: d.tarefas.map(x => (x.id === t.id ? { ...x, status: 'done', completed_by: eu, completed_at: agora } : x)), conclusoes: [c, ...d.conclusoes] }));
-      chamarFuncao('complete_task', { p_task_id: t.id, p_today: hojeStr(), p_done_at: agora }, casaId);
+        ...(i === 0 && o.minutos ? { minutes: o.minutos } : {}),
+      }));
+      mudar(d => ({ ...d, tarefas: d.tarefas.map(x => (x.id === t.id ? { ...x, status: 'done', completed_by: por[0], completed_at: quando } : x)), conclusoes: [...cs, ...d.conclusoes] }));
+      chamarFuncao('complete_task', { p_task_id: t.id, p_today: hojeStr(), p_done_at: agora, ...(outro ? { p_by: por, p_day: o.dia ?? hojeStr() } : {}) }, casaId, { cid: cs[0].id });
+      if (o.minutos) anotarMinutos(cs[0].id, o.minutos, casaId);
       return () => {
-        mudar(d => ({ ...d, tarefas: d.tarefas.map(x => (x.id === t.id ? t : x)), conclusoes: d.conclusoes.filter(x => x.id !== c.id) }));
-        const saiu = !tirarDaFila(o => ehRpc(o) && o.rpc === 'complete_task' && o.args.p_task_id === t.id);
+        const ids = new Set(cs.map(c => c.id));
+        mudar(d => ({ ...d, tarefas: d.tarefas.map(x => (x.id === t.id ? t : x)), conclusoes: d.conclusoes.filter(x => !ids.has(x.id)) }));
+        const saiu = !tirarDaFila(op => ehRpc(op) && op.rpc === 'complete_task' && op.args.p_task_id === t.id);
         if (saiu) chamarFuncao('undo_complete', { p_task_id: t.id }, casaId);
       };
     },

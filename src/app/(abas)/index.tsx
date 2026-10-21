@@ -7,7 +7,7 @@
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Bell, CalendarDays, Check, ChevronDown, ChevronRight, ShoppingCart } from 'lucide-react-native';
+import { Bell, CalendarDays, Check, ChevronDown, ChevronRight, ListChecks, ShoppingCart } from 'lucide-react-native';
 
 import { useAbrirAnotar } from '@/components/Anotar';
 import { LinhaPedido } from '@/components/casa/Pedido';
@@ -17,6 +17,8 @@ import { IconeHomya } from '@/components/IconesHomya';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
 import { LinhaHabito } from '@/components/eu/LinhaHabito';
 import { useSino } from '@/components/Sino';
+import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
+import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
 import { Capa, Grupo, Icone, Linha, LinhaItem, Tela, Texto, Vazio, useAviso } from '@/components/ui';
 import { pedidosDoHoje } from '@/dados/regras/pedidos';
 import { useDados } from '@/dados/dados';
@@ -46,6 +48,8 @@ export default function Hoje() {
   const [pagarConta, setPagarConta] = useState<{ c: Conta; k: string } | null>(null);
   const [abrirConta, setAbrirConta] = useState<Conta | null>(null);
   const bloco = useBlocosDoHoje();
+  const [alvo, setAlvo] = useState<AlvoTarefa>(null);
+  const [comp, setComp] = useState<AlvoCompromisso>(null);
   const nome = casa?.display_name ?? 'você';
   const dia = diaPorExtenso();
   const ctxH = useCtxHabitos();
@@ -89,7 +93,7 @@ export default function Hoje() {
         rotuloTocar={`Abrir o carro: ${i.titulo}`}
       />
     ) : i.tipo === 'compromisso' ? (
-      <LinhaItem key={i.id} titulo={i.titulo} detalhe={i.detalhe} icone={CalendarDays} />
+      <LinhaItem key={i.id} titulo={i.titulo} detalhe={i.detalhe} icone={CalendarDays} aoTocar={() => setComp({ e: i.e })} />
     ) : (
       <LinhaItem
         key={i.id}
@@ -100,6 +104,7 @@ export default function Hoje() {
         rotuloConcluir={i.tipo === 'conta' ? `Pagar ${i.titulo}` : `Concluir ${i.titulo}`}
         aoConcluir={() => resolver(i)}
         abreAntes={i.tipo === 'conta' && (!i.simples || i.valor == null)}
+        aoTocar={i.tipo === 'tarefa' ? () => setAlvo({ t: i.t }) : undefined}
       />
     );
 
@@ -192,13 +197,12 @@ export default function Hoje() {
         </Grupo>
       ) : null}
 
-      {/* 4. O mercado e o que espera a sua resposta, a um toque */}
-      {(nCompras && bloco('mercado')) || P.resto.length ? (
-        <Grupo>
-          {nCompras && bloco('mercado') ? <Linha icone={ShoppingCart} titulo="Mercado" valor={`${nCompras} ${nCompras === 1 ? 'item' : 'itens'}`} aoTocar={() => router.navigate('/compras')} /> : null}
-          {P.resto.length ? <Linha icone={Bell} titulo="Para você responder" valor={String(P.n)} aoTocar={sino.abrir} /> : null}
-        </Grupo>
-      ) : null}
+      {/* 4. O mercado, todas as tarefas e o que espera a sua resposta, a um toque */}
+      <Grupo>
+        {nCompras && bloco('mercado') ? <Linha icone={ShoppingCart} titulo="Mercado" valor={`${nCompras} ${nCompras === 1 ? 'item' : 'itens'}`} aoTocar={() => router.navigate('/compras')} /> : null}
+        <Linha icone={ListChecks} titulo="Todas as tarefas" valor={String(dados.tarefas.filter(t => t.status === 'open').length)} aoTocar={() => router.navigate('/tarefas')} />
+        {P.resto.length ? <Linha icone={Bell} titulo="Para você responder" valor={String(P.n)} aoTocar={sino.abrir} /> : null}
+      </Grupo>
 
       {/* 5. O que já foi feito, recolhido */}
       {h?.feitas.length ? (
@@ -228,6 +232,8 @@ export default function Hoje() {
       <JanelaConta aberta={!!abrirConta} conta={abrirConta} mes={pagarConta?.k ?? hojeStr().slice(0, 8) + '01'} aoFechar={() => setAbrirConta(null)} />
       <JanelaHabito alvo={habito} aoFechar={() => setHabito(null)} />
       <JanelaCarroFeito item={carroItem} aoFechar={() => setCarroItem(null)} />
+      <JanelaTarefa alvo={alvo} aoFechar={() => setAlvo(null)} />
+      <JanelaCompromisso alvo={comp} aoFechar={() => setComp(null)} />
     </Tela>
   );
 }

@@ -1,0 +1,194 @@
+/* Ajuda, "Como faço…" e Novidades do app novo (help.js, guide.js e o CHANGELOG do PWA, com textos próprios: os do PWA apontam para
+   abas que aqui não existem). Os avisos da equipe (announcements) e as respostas às sugestões (feedback) são do banco e valem nos dois.
+   A busca é a do PWA (bWords e bHas de js/busca.js): cada palavra, em qualquer ordem, sem acento e sem as palavras de ligação. */
+
+/* ---------- a busca ---------- */
+const LIGA = new Set(
+  'a o as os e de do da dos das um uma uns umas no na nos nas em para pra por com que como faco fazer onde fica ficam qual quais eu meu minha meus minhas posso dar da se ao'.split(' '),
+);
+/* o que a pessoa escreve × a palavra do Homya */
+const SINONIMOS: Record<string, string> = {
+  apagar: 'excluir',
+  deletar: 'excluir',
+  remover: 'excluir',
+  tirar: 'excluir',
+  cor: 'aparencia',
+  tema: 'aparencia',
+  escuro: 'aparencia',
+  objetivo: 'habito',
+  meta: 'habito',
+  chamar: 'convidar',
+  convite: 'convidar',
+  agenda: 'calendario',
+  google: 'calendario',
+  iphone: 'calendario',
+  senha: 'senha',
+  mercado: 'compras',
+  lista: 'compras',
+  conta: 'conta',
+  boleto: 'conta',
+  gasto: 'gasto',
+  despesa: 'gasto',
+};
+export const normalizar = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9 ]+/g, ' ');
+export const palavras = (q: string) =>
+  normalizar(q)
+    .split(/\s+/)
+    .filter(w => w && !LIGA.has(w));
+const tokens = (texto: string) => normalizar(texto).split(/\s+/).filter(Boolean);
+/* pelo começo da palavra; a longa vale pela raiz (5 letras: "excluo" acha "excluir", "desligar" acha "desligado") */
+const casa = (w: string, k: string) => k.startsWith(w) || (w.length > 5 && k.startsWith(w.slice(0, 5)));
+const tem = (w: string, toks: string[]) => {
+  const s = SINONIMOS[w];
+  return toks.some(k => casa(w, k) || (!!s && casa(s, k)));
+};
+/* todas as palavras da busca aparecem no texto (pelo começo da palavra) */
+export function acha(q: string, texto: string) {
+  const ws = palavras(q);
+  if (!ws.length) return false;
+  const toks = tokens(texto);
+  return ws.every(w => tem(w, toks));
+}
+
+/* ---------- "Como faço…": o caminho até lá e o toque que abre ---------- */
+export type Ir = '/' | '/eu' | '/casa' | '/dinheiro' | '/compras' | '/carro' | '/historico' | '/analises';
+export type ComoFaco = { id: string; t: string; onde: string; passos: string; ir?: Ir; kw?: string };
+
+export const COMO_FACO: ComoFaco[] = [
+  { id: 'anotar', t: 'Anotar uma compra, conta ou tarefa', onde: 'o + do menu', passos: 'Toque no + do meio do menu e escreva, por exemplo, "leite, luz dia 10, lixo terça". O Homya separa cada parte e mostra o que entendeu antes de gravar.', ir: '/', kw: 'criar novo adicionar' },
+  { id: 'concluir', t: 'Marcar uma tarefa como feita', onde: 'Hoje', passos: 'No Hoje, toque no círculo da linha. Errou? Toque em Desfazer no aviso que aparece embaixo.', ir: '/', kw: 'feito concluir terminar' },
+  { id: 'pagar', t: 'Pagar uma conta', onde: 'Hoje ou Dinheiro', passos: 'No Hoje, toque no círculo da conta que vence. Em Dinheiro, abra a conta e toque em Pagar.', ir: '/dinheiro', kw: 'paguei boleto' },
+  { id: 'novaconta', t: 'Cadastrar uma conta do mês', onde: 'Dinheiro', passos: 'Em Dinheiro, toque em Nova conta: nome, valor, dia do vencimento e se repete todo mês.', ir: '/dinheiro', kw: 'boleto aluguel luz' },
+  { id: 'gasto', t: 'Anotar um gasto do dia a dia', onde: 'Dinheiro', passos: 'Em Dinheiro, toque em Novo gasto. Também dá pelo +: escreva "padaria 12".', ir: '/dinheiro', kw: 'despesa padaria uber' },
+  { id: 'lista', t: 'Ver a lista de compras', onde: 'Casa › Lista de compras', passos: 'Na Casa, toque em Lista de compras. No alto fica o campo Anotar item; no mercado, toque em Ir ao mercado.', ir: '/compras', kw: 'mercado comprar' },
+  { id: 'mercado', t: 'Fazer a compra no mercado', onde: 'Casa › Lista de compras', passos: 'Na lista, toque em Ir ao mercado. O círculo põe no carrinho e o nome abre o preço. No fim, toque em Finalizar.', ir: '/compras', kw: 'carrinho finalizar preco' },
+  { id: 'precos', t: 'Ver quanto paguei num produto', onde: 'Compras › Histórico e preços', passos: 'Na lista de compras, desça até Histórico e preços e busque o produto: cada vez que a casa comprou, o menor preço e a média.', ir: '/historico', kw: 'preco historico paguei' },
+  { id: 'habito', t: 'Criar um hábito', onde: 'Eu', passos: 'Em Eu, toque em Novo hábito. Água, sono, corrida, treino e outros já vêm prontos.', ir: '/eu', kw: 'objetivo agua treino sono' },
+  { id: 'convidar', t: 'Convidar alguém para a casa', onde: 'Casa', passos: 'Na Casa, toque em Convidar para a casa. O celular abre o compartilhar com o link; a pessoa abre e entra direto.', ir: '/casa', kw: 'chamar morar junto codigo' },
+  { id: 'novacasa', t: 'Criar outra casa ou entrar com código', onde: 'Eu › Minhas casas', passos: 'Em Eu, toque em Minhas casas e depois em Criar casa ou Entrar com código. Você pode estar em até 3 casas.', ir: '/eu', kw: 'casa nova codigo trocar' },
+  { id: 'pix', t: 'Salvar a chave Pix para os acertos', onde: 'Dinheiro', passos: 'Em Dinheiro, na parte de acertos, toque em Sua chave Pix. Quem te deve vê a chave na hora de acertar.', ir: '/dinheiro', kw: 'pix acerto dividir' },
+  { id: 'carro', t: 'Anotar um abastecimento', onde: 'Dinheiro › Carro ou moto', passos: 'Em Dinheiro, toque em Carro ou moto e depois em Abastecer. Também dá pelo +: "gasolina 200".', ir: '/carro', kw: 'gasolina etanol combustivel' },
+  { id: 'agenda', t: 'Ver os compromissos no calendário do celular', onde: 'Eu › Ajustes › Agenda no celular', passos: 'Em Eu › Ajustes, toque em Agenda no celular e copie o link. No iPhone, abra no Calendário; no Google Agenda, cole em Outras agendas › Do URL.', ir: '/eu', kw: 'google iphone ical calendario' },
+  { id: 'aparencia', t: 'Mudar a cor ou o tema escuro', onde: 'Eu › Aparência', passos: 'Em Eu, toque em Aparência: o tema (Automático, Claro, Escuro) e a cor de destaque.', ir: '/eu', kw: 'cor escuro claro' },
+  { id: 'esconder', t: 'Esconder Dinheiro, Hábitos ou os pontos', onde: 'Eu › Ajustes › O que você usa', passos: 'Em Eu › Ajustes, desligue a parte que você não usa. Some só para você; nada é apagado.', ir: '/eu', kw: 'desligar esconder pontos ranking' },
+  { id: 'senha', t: 'Trocar a senha', onde: 'Eu › Sua conta › Alterar senha', passos: 'Em Eu, na parte Sua conta, toque em Alterar senha. Quem entra pelo Google troca a senha no Google.', ir: '/eu', kw: 'senha trocar mudar' },
+];
+
+/* ---------- perguntas frequentes, por assunto ---------- */
+export type Pergunta = [string, string];
+export type Assunto = { t: string; qs: Pergunta[] };
+
+export const FAQ: Assunto[] = [
+  {
+    t: 'Primeiros passos',
+    qs: [
+      ['O que aparece no Hoje?', 'No alto, a capa Agora mostra uma coisa só: o que venceu, senão o próximo com hora, senão o primeiro do dia. Embaixo, em Depois, o resto do seu dia numa lista. O Hoje mostra só o que é seu: a tarefa e a conta de outra pessoa ficam na Casa e em Dinheiro.'],
+      ['Como anoto alguma coisa?', 'Toque no + do meio do menu e escreva do seu jeito: "leite, luz dia 10, lixo terça". O Homya separa por vírgula e "e", diz o que entendeu (compra, conta, tarefa, compromisso, gasto) e você toca no tipo para trocar antes de gravar. O que já está na lista ou em Dinheiro não entra de novo.'],
+      ['Excluí algo sem querer. Dá para voltar?', 'Sim. Ao excluir ou concluir, aparece embaixo um aviso com Desfazer por alguns segundos: toque nele e tudo volta como estava. Só o que não tem volta, como sair da casa ou excluir o cadastro, pede confirmação.'],
+      ['Funciona sem internet?', 'Sim. O que você faz aparece na hora e fica guardado no celular; no alto aparece "Sem internet" com quantas mudanças estão esperando. Quando a conexão volta, tudo vai sozinho para a casa.'],
+      ['Onde estão as Compras?', 'Dentro da Casa, na linha Lista de compras. O Hoje também mostra a linha Mercado quando há itens na lista.'],
+    ],
+  },
+  {
+    t: 'Casa e pessoas',
+    qs: [
+      ['Como convido alguém para a minha casa?', 'Na Casa, toque em Convidar para a casa. O celular abre o compartilhar com um link: a pessoa abre, faz o cadastro e entra direto. Também dá para mandar o Código da casa, que ela usa em Entrar com código.'],
+      ['Posso estar em mais de uma casa?', 'Pode, em até 3, com o mesmo cadastro. Em Eu › Minhas casas você troca a casa aberta, cria outra ou entra com um código. A casa aberta vale só neste aparelho.'],
+      ['O que acontece se eu sair da casa?', 'Você deixa de ver as tarefas, compras e contas dela; para voltar, precisa de um novo convite. Se você é a única pessoa da casa, ela é apagada com tudo dentro.'],
+      ['O que é o cadeado?', 'Mostra o que é só seu: ninguém da casa vê. O que é da casa é o normal e não leva marca.'],
+    ],
+  },
+  {
+    t: 'Dinheiro',
+    qs: [
+      ['O que é o "livre para gastar"?', 'É o que sobra do mês (a renda menos as contas e os gastos já anotados) dividido pelos dias que faltam. Sem renda informada, a capa mostra quanto falta pagar.'],
+      ['Quem deve a quem?', 'Morando junto, os Acertos de Dinheiro mostram quem deve a quem pelo que cada um pagou da casa. Quem recebe salva a chave Pix, e quem deve vê a chave na hora de acertar.'],
+      ['Quem vê os meus gastos?', 'O que você marca como Só eu, ninguém da casa vê. O que é da casa aparece para quem mora com você, em Dinheiro › Da casa.'],
+    ],
+  },
+  {
+    t: 'Hábitos',
+    qs: [
+      ['Onde ficam os meus hábitos?', 'Em Eu. No alto, os anéis e um cartão por hábito, com o toque do dia (como "+ copo"). Os pausados e conquistados ficam no fim, em Acompanhar.'],
+      ['Excluir um hábito apaga o que eu registrei?', 'Sim, junto com os registros. Se quiser só parar por um tempo, abra o hábito e pause: ele vai para Pausados e conquistados e volta quando você quiser.'],
+    ],
+  },
+  {
+    t: 'Pontos e ranking',
+    qs: [
+      ['Como funcionam os pontos?', 'Cada tarefa feita vale pontos para você e para a meta da semana da casa. O nível é o que você juntou desde o começo e nunca cai. Na Casa, Pontos e prêmios mostra a liga, a missão em dupla e a loja de prêmios.'],
+      ['Não quero pontos. Dá para desligar?', 'Dá. Em Eu › Ajustes › O que você usa, desligue Pontos e ranking. Some só para você, e o Homya fica uma lista calma.'],
+    ],
+  },
+  {
+    t: 'Cadastro e privacidade',
+    qs: [
+      ['Como troco a senha?', 'Em Eu › Sua conta › Alterar senha. Quem entra pelo Google não tem senha no Homya: troca a do Google.'],
+      ['O que é compartilhar os preços das notas?', 'Ao ler uma nota fiscal, o preço de cada item fica guardado para aquele mercado, sem o seu nome nem o da casa, para quem compra na mesma cidade comparar. Desligue em Eu › Ajustes › Compras, e os preços ficam só com a casa.'],
+      ['Como excluo meu cadastro?', 'Em Eu › Sua conta › Excluir cadastro. Antes de confirmar, a janela diz tudo o que some. Não tem volta.'],
+      ['Encontrei um problema. Como aviso?', 'Em Eu › Fale com a gente, escolha Problema e conte o que aconteceu e em qual tela. A resposta, se houver, chega em Eu › Mensagens da equipe.'],
+    ],
+  },
+];
+
+/* ---------- Novidades: as versões do app novo (a mais nova primeiro) ---------- */
+export type Versao = { v: string; dia: string; itens: string[] };
+export const NOVIDADES: Versao[] = [
+  {
+    v: '0.1',
+    dia: '2026-10-21',
+    itens: [
+      'O Homya novo, feito para o iPhone e o Android: Hoje, Eu, Casa e Dinheiro no menu, e o + para anotar qualquer coisa.',
+      'Novo: Ajuda, Novidades e Fale com a gente, em Eu.',
+      'Novo: Minhas casas, em Eu: crie outra casa ou entre com um código.',
+      'Novo: Agenda no celular e Compartilhar os preços das notas, em Eu › Ajustes.',
+    ],
+  },
+];
+
+/* "0.1.3" → "0.1": as Novidades contam por versão menor, como o curMinor do PWA */
+export const versaoMenor = (v: string) => v.split('.').slice(0, 2).join('.');
+
+/* o que é novo desde a última visita: as versões depois da vista e os avisos depois do último visto */
+export function temNovidade(vista: { v: string | null; aviso: string | null }, atual: string, avisos: Aviso[]) {
+  if (vista.v !== versaoMenor(atual)) return true;
+  const a = avisos[0];
+  return !!a && a.created_at > (vista.aviso ?? '');
+}
+
+/* ---------- avisos da equipe (announcements) ---------- */
+export type Aviso = { id: string; title: string; body: string; created_at: string; audience: string; send_at: string | null; platform: string | null; below_version: string | null };
+/* os que valem aqui: para todos, já na hora e do aparelho escolhido (ou de nenhum). Os limitados por versão falam da versão do site,
+   que conta diferente do app: ficam fora */
+export const avisosParaMim = (xs: Aviso[], plataforma: string, agora: Date) =>
+  xs
+    .filter(a => a.audience === 'all' && (!a.send_at || new Date(a.send_at) <= agora) && (!a.platform || a.platform === plataforma) && !a.below_version)
+    .sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
+
+/* ---------- Fale com a gente e Mensagens da equipe (feedback) ---------- */
+export type Tipo = 'sugestao' | 'problema' | 'elogio';
+export const TIPOS: [Tipo, string][] = [
+  ['sugestao', 'Sugestão'],
+  ['problema', 'Problema'],
+  ['elogio', 'Elogio'],
+];
+export const perguntaDo = (k: Tipo) => (k === 'problema' ? 'O que aconteceu? Em qual tela?' : k === 'elogio' ? 'O que você mais gostou?' : 'Qual é a sua ideia?');
+export type Resposta = { id: string; kind: string; message: string; created_at: string; reply: string; replied_at: string; reply_seen_at: string | null };
+export const naoVistas = (xs: Resposta[]) => xs.filter(r => !r.reply_seen_at);
+
+/* ---------- a senha (pwProblem do PWA: 8 caracteres, letras e números) ---------- */
+export const SENHA_DICA = 'Mínimo de 8 caracteres, com letras e números.';
+export const problemaDaSenha = (s: string) =>
+  s.length < 8 ? 'A senha precisa ter pelo menos 8 caracteres.' : !/[A-Za-z]/.test(s) || !/\d/.test(s) ? 'A senha precisa ter letras e números.' : null;
+
+/* ---------- Agenda no celular (agFeedUrl do PWA): webcal:// + a função agenda + o código da pessoa ---------- */
+export const linkDaAgenda = (supabaseUrl: string, codigo: string) =>
+  `webcal://${supabaseUrl.replace(/^https?:\/\//, '').replace(/\/+$/, '')}/functions/v1/agenda?t=${encodeURIComponent(codigo)}`;
+
+/* ---------- Minhas casas ---------- */
+export const MAX_CASAS = 3; // o banco barra a 4ª casa (v76)

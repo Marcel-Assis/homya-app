@@ -82,6 +82,20 @@ As linhas da Casa que abrem uma página (`MaisDaCasa`, em `src/components/casa/M
 - As regras ficam em `src/dados/regras/` (`ligas.ts`, `pontos.ts`, `notas.ts`, `filmes.ts`, `editarCasa.ts`), testadas em
   `__tests__/`, e as gravações em `src/dados/` (`pontos.ts`, `notas.ts`, `filmes.ts`, `editarCasa.ts`).
 
+## O que chegou em Eu (ajuda, casas e conta)
+
+- **Ajuda** (Eu › Ajuda): uma busca só, "Como faço…" (o caminho até lá e o Abrir) e as perguntas por assunto, que abrem na própria
+  linha. Os textos são do app novo (os do PWA apontam para abas que aqui não existem) e moram em `src/dados/regras/ajuda.ts`; a busca
+  é a do PWA (cada palavra, sem acento, com os sinônimos simples). No fim, "Não achou? Fale com a gente".
+- **Novidades**: os avisos da equipe (`announcements`, os mesmos do site, sem os limitados à versão do site) e o que mudou em cada
+  versão do app (`NOVIDADES`). Um ponto acende na linha quando há versão ou aviso novo desde a última visita (guardado no aparelho).
+- **Fale com a gente** e **Mensagens da equipe**: a mensagem vai pela fila para `feedback` (com a versão e o aparelho); as respostas
+  aparecem em Mensagens da equipe, com o número das não vistas (`feedback_seen`).
+- **Minhas casas**: trocar a casa aberta, criar outra ou entrar com código (até 3, `create_household` e `join_household`, a mesma peça
+  `NovaCasa` da tela de quem ainda não tem casa) e sair da casa (`leave_household`, com a página que diz o que acontece).
+- **Alterar senha** (só quem entra com e-mail e senha), **Agenda no celular** (Eu › Ajustes: o link `webcal://` da função `agenda`, com
+  copiar, abrir e trocar) e **Compartilhar os preços das notas** (Eu › Ajustes › Compras, `set_share_prices`).
+
 ## Para as lojas (fase 6)
 
 O que já está pronto, sem as contas da Apple e do Google:

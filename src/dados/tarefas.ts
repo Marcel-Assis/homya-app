@@ -1,0 +1,99 @@
+/* As gravações de Tarefas, como saveTask, taskEditSave, deleteTask e o "pular esta vez" do PWA (js/tasks.js): tudo pela fila
+   (tasks), a tela muda na hora e cada uma devolve o Desfazer. Concluir mora em dados.tsx (complete_task), igual para o Hoje. */
+import { useCallback } from 'react';
+
+import { hojeStr } from '@/lib/datas';
+import { useDados } from './dados';
+import { gravarLinha, novoId } from './fila';
+import type { Tarefa } from './regras/hoje';
+import { colunasDe, proximaData, regraDe, type FormTarefa } from './regras/tarefas';
+
+const CAMPOS = ['title', 'due_date', 'due_time', 'recurrence_days', 'opts', 'private', 'assigned_to', 'subtasks'] as const;
+const copia = (t: Tarefa) => Object.fromEntries(CAMPOS.map(k => [k, t[k] ?? null])) as Partial<Tarefa>;
+const igual = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+
+export function useTarefas() {
+  const { dados, eu, casaId, mudar } = useDados();
+  const trocar = useCallback((id: string, p: Partial<Tarefa>) => mudar(d => ({ ...d, tarefas: d.tarefas.map(t => (t.id === id ? { ...t, ...p } : t)) })), [mudar]);
+  const patch = useCallback(
+    (id: string, p: Partial<Tarefa>) => {
+      trocar(id, p);
+      gravarLinha('tasks', { id }, { patch: p }, casaId);
+    },
+    [trocar, casaId],
+  );
+
+  /* nova: toda tarefa vale 10 pontos (X9 do PWA); a só sua não tem "com quem" */
+  const criar = useCallback(
+    (f: FormTarefa) => {
+      if (!eu || !casaId) return null;
+      const id = novoId();
+      const row = { household_id: casaId, ...colunasDe(f), points: 10, created_by: eu };
+      mudar(d => ({ ...d, tarefas: [...d.tarefas, { ...row, id, status: 'open', completed_by: null, completed_at: null, created_at: new Date().toISOString() }] }));
+      gravarLinha('tasks', { id }, { ins: row }, casaId);
+      return {
+        tarefa: { ...row, id } as Tarefa,
+        desfazer: () => {
+          mudar(d => ({ ...d, tarefas: d.tarefas.filter(t => t.id !== id) }));
+          gravarLinha('tasks', { id }, { del: true }, casaId);
+        },
+      };
+    },
+    [eu, casaId, mudar],
+  );
+
+  /* mudada: grava só o que mudou; null quando nada mudou */
+  const salvar = useCallback(
+    (t: Tarefa, f: FormTarefa) => {
+      const novo = colunasDe(f, t.opts ?? null) as Partial<Tarefa>;
+      const mudou = Object.fromEntries(CAMPOS.filter(k => !igual(novo[k], t[k])).map(k => [k, novo[k] ?? null])) as Partial<Tarefa>;
+      if (!Object.keys(mudou).length) return null;
+      const antes = Object.fromEntries(Object.keys(mudou).map(k => [k, copia(t)[k as keyof Tarefa] ?? null])) as Partial<Tarefa>;
+      patch(t.id, mudou);
+      return () => patch(t.id, antes);
+    },
+    [patch],
+  );
+
+  /* excluir: some na hora; o Desfazer devolve a mesma linha (com o mesmo id) */
+  const excluir = useCallback(
+    (t: Tarefa) => {
+      mudar(d => ({ ...d, tarefas: d.tarefas.filter(x => x.id !== t.id) }));
+      gravarLinha('tasks', { id: t.id }, { del: true }, casaId);
+      return () => {
+        mudar(d => ({ ...d, tarefas: [...d.tarefas, t] }));
+        const { completed_by: _, completed_at: __, ...resto } = t;
+        gravarLinha('tasks', { id: t.id }, { ins: { ...resto, household_id: casaId } }, casaId);
+      };
+    },
+    [casaId, mudar],
+  );
+
+  /* a que se repete: pular só esta vez vai para a próxima data da regra, sem pontos (askDelRepeat do PWA) */
+  const pular = useCallback(
+    (t: Tarefa) => {
+      if (!t.recurrence_days) return null;
+      const base = t.due_date > hojeStr() ? t.due_date : hojeStr();
+      const prox = proximaData(t.due_date, base, t.recurrence_days, regraDe(t));
+      if (t.repeat_until && prox > t.repeat_until) return null;
+      const passos = t.subtasks?.length ? t.subtasks.map(p => ({ ...p, done: false })) : t.subtasks;
+      const antes = { due_date: t.due_date, subtasks: t.subtasks ?? null };
+      patch(t.id, { due_date: prox, subtasks: passos ?? null });
+      return { prox, desfazer: () => patch(t.id, antes) };
+    },
+    [patch],
+  );
+
+  /* marcar um passo: grava na hora, com Desfazer */
+  const marcarPasso = useCallback(
+    (t: Tarefa, passoId: string) => {
+      const antes = t.subtasks ?? [];
+      const depois = antes.map(p => (p.id === passoId ? { ...p, done: !p.done } : p));
+      patch(t.id, { subtasks: depois });
+      return () => patch(t.id, { subtasks: antes });
+    },
+    [patch],
+  );
+
+  return { tarefas: dados.tarefas, criar, salvar, excluir, pular, marcarPasso };
+}
