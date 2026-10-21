@@ -24,9 +24,11 @@ type Props = {
   /* tocar no nome abre o item (o preço, no mercado) */
   aoTocar?: () => void;
   rotuloTocar?: string;
+  /* o círculo abre uma janela antes de concluir (a conta que pede o valor): não fica marcado no toque */
+  abreAntes?: boolean;
 };
 
-export function LinhaItem({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConcluir, rotuloConcluir, feito, aoDesmarcar, aoTocar, rotuloTocar }: Props) {
+export function LinhaItem({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConcluir, rotuloConcluir, feito, aoDesmarcar, aoTocar, rotuloTocar, abreAntes }: Props) {
   const [marcado, setMarcado] = useState(!!feito);
   useEffect(() => setMarcado(!!feito), [feito]);
   const det = detalhe.filter(Boolean);
@@ -43,7 +45,7 @@ export function LinhaItem({ titulo, detalhe = [], estado = 'normal', direita, ic
           accessibilityLabel={rotuloConcluir ?? `Concluir ${titulo}`}
           disabled={marcado ? !aoDesmarcar : !aoConcluir}
           onPress={() => {
-            setMarcado(!marcado);
+            if (!(abreAntes && !marcado)) setMarcado(!marcado);
             (marcado ? aoDesmarcar : aoConcluir)?.();
           }}
           className="h-11 w-11 items-center justify-center">

@@ -37,6 +37,9 @@ export type Conta = {
   yearly: boolean | null;
   created_at: string | null;
   created_by?: string | null;
+  /* o tipo (Energia, Cartão, Guardar…) e os valores antigos do valor fixo: usados em Dinheiro */
+  category?: string | null;
+  amount_hist?: { to: string; v: number }[] | null;
 };
 export type Pagamento = { id: string; bill_id: string; month: string; amount: number; paid: boolean | null; paid_by: string | null; paid_on: string | null };
 export type Compromisso = { id: string; title: string; on_day: string; at_time: string | null; end_day: string | null; private: boolean | null; created_by: string; yearly: boolean | null };

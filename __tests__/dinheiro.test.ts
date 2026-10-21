@@ -1,0 +1,91 @@
+/* Dinheiro: o valor de cada conta no mês, as atrasadas, a sobra e o livre para gastar. Hoje é quarta, 21/10/2026. */
+import { atrasadas, faltaPagar, fixoEm, guardarValorAntigo, livreHoje, linhaDaConta, pagaNumToque, tipoDoGasto, totalDoMes, valorDoMes, type DadosDinheiro } from '../src/dados/regras/dinheiro';
+import type { Conta, Pagamento } from '../src/dados/regras/hoje';
+
+const H = '2026-10-21', OUT = '2026-10-01', SET = '2026-09-01', EU = 'eu', ELA = 'ela';
+const conta = (id: string, o: Partial<Conta> = {}): Conta => ({
+  id, title: id, amount: 100, due_day: 10, recurring: true, month: null, active: true, variable: false, private: false, installments: null, start_month: '2026-07-01',
+  assigned_to: null, currency: null, split: null, yearly: false, created_at: '2026-07-01T12:00:00Z', created_by: EU, ...o,
+});
+const pg = (bill_id: string, month: string, amount: number, o: Partial<Pagamento> = {}): Pagamento => ({ id: bill_id + month, bill_id, month, amount, paid: true, paid_by: EU, paid_on: month, ...o });
+const base = (o: Partial<DadosDinheiro> = {}): DadosDinheiro => ({
+  contas: [], pagamentos: [], idas: [], gastos: [], rendas: [], extras: [], aportes: [], membros: [{ user_id: EU, display_name: 'Gus', avatar: null }, { user_id: ELA, display_name: 'Ana', avatar: null }], ...o,
+});
+const gasto = (id: string, amount: number, day: string, o = {}) => ({ id, user_id: EU, title: id, amount, category: null, day, private: false, bill_id: null, ...o });
+const ida = (id: string, total: number, purchased_on: string) => ({ id, purchased_on, store: null, total, item_count: 1, priced_count: 1, created_by: EU });
+
+test('o valor do mês: o pago, o fixo, e na que varia o do mês anterior como estimativa', () => {
+  const luz = conta('luz', { variable: true, amount: null });
+  expect(valorDoMes(conta('net'), OUT, [], [], H)).toEqual({ v: 100, est: false });
+  expect(valorDoMes(luz, OUT, [pg('luz', SET, 182.4)], [], H)).toEqual({ v: 182.4, est: true });
+  expect(valorDoMes(luz, OUT, [pg('luz', OUT, 190)], [], H)).toEqual({ v: 190, est: false });
+  expect(valorDoMes(luz, OUT, [], [], H).nada).toBe(true);
+  expect(valorDoMes(conta('usd', { currency: 'USD' }), OUT, [], [], H).nada).toBe(true);
+});
+
+test('mudar o valor fixo guarda o antigo nos meses sem pagamento', () => {
+  const c = conta('net', { amount: 120 });
+  const hist = guardarValorAntigo({ ...c, amount: 100 }, OUT, [pg('net', '2026-07-01', 100), pg('net', '2026-08-01', 100)]);
+  expect(hist).toEqual([{ to: OUT, v: 100 }]);
+  expect(fixoEm({ ...c, amount_hist: hist! }, SET)).toBe(100);
+  expect(fixoEm({ ...c, amount_hist: hist! }, OUT)).toBe(120);
+  expect(guardarValorAntigo({ ...c, start_month: OUT }, OUT, [])).toBeUndefined();
+});
+
+test('fatura do cartão: os gastos pagos com ele somam na conta, pelo fechamento', () => {
+  const card = conta('card', { category: 'Cartão', variable: true, amount: null, due_day: 20 });
+  const gs = [gasto('a', 50, '2026-10-05', { bill_id: 'card' }), gasto('b', 30, '2026-10-15', { bill_id: 'card' })]; // fecha dia 13: o de 15/10 vai para novembro
+  expect(valorDoMes(card, OUT, [], gs, H)).toMatchObject({ v: 50, fatura: 1 });
+  expect(valorDoMes(card, '2026-11-01', [], gs, H)).toMatchObject({ v: 30, est: true });
+});
+
+test('atrasadas: só nos meses em que a casa já marcava contas, e depois do cadastro', () => {
+  const d = base({ contas: [conta('net'), conta('nova', { created_at: '2026-09-15T12:00:00Z', start_month: SET })], pagamentos: [pg('net', '2026-08-01', 100)] });
+  expect(atrasadas(d, H)).toEqual([]); // em setembro ninguém marcou conta
+  d.pagamentos.push(pg('outra', SET, 1));
+  expect(atrasadas(d, H).map(x => `${x.c.id} ${x.k}`)).toEqual(['net 2026-09-01']); // a "nova" venceu 10/09, antes de existir
+});
+
+test('a sobra e o livre para gastar batem com o homya.app', () => {
+  const d = base({
+    contas: [conta('aluguel', { amount: 2000, due_day: 5 }), conta('luz', { variable: true, amount: null, due_day: 24 }), conta('guardar', { amount: 300, category: 'Guardar' })],
+    pagamentos: [pg('aluguel', OUT, 2000), pg('luz', SET, 150)],
+    gastos: [gasto('padaria', 20, '2026-10-20'), gasto('dela', 40, '2026-10-19', { user_id: ELA, private: true })],
+    idas: [ida('a', 400, '2026-10-10'), ida('b', 600, '2026-09-12')],
+    rendas: [{ user_id: EU, amount: 5000, shared: true, currency: null, months: {} }, { user_id: ELA, amount: 4000, shared: false, currency: null, months: {} }],
+    aportes: [{ user_id: ELA, amount: 1500 }],
+  });
+  const T = totalDoMes(d, OUT, EU, H);
+  expect(T.M.renda).toBe(6500); // a dela é "só eu": a casa conta com o que ela põe
+  expect(T.M.contas).toBe(2450);
+  expect(T.mercado).toBe(600); // ao menos o do mês passado
+  expect(T.mercadoPrevisto).toBe(true);
+  expect(T.sobra).toBe(6500 - 2450 - 20 - 600);
+  expect(T.saiu).toBe(2450 + 20 + 600 - 300); // o Guardar não é gasto
+  expect(livreHoje(T.sobra, OUT, H)).toEqual({ hoje: 311.81, dias: 11, ate: 31 });
+  expect(livreHoje(T.sobra, SET, H)).toBeNull();
+  expect(faltaPagar(T.M, [])).toEqual({ v: 450, n: 2, semValor: 0, est: true });
+});
+
+test('no mês que passou, a conta sem lançamento não conta', () => {
+  const d = base({ contas: [conta('a', { amount: 100 }), conta('b', { amount: 50 })], pagamentos: [pg('a', SET, 100)], rendas: [{ user_id: EU, amount: 1000, shared: true, currency: null, months: { [SET]: 800 } }] });
+  const T = totalDoMes(d, SET, EU, H);
+  expect(T.sobra).toBe(700);
+});
+
+test('a linha da conta: o estado e uma coisa só', () => {
+  const m = base().membros;
+  expect(linhaDaConta(conta('a', { due_day: 21 }), OUT, { v: 100, est: false }, undefined, H, EU, m)).toEqual({ detalhe: ['vence hoje'], estado: 'hoje' });
+  expect(linhaDaConta(conta('a', { due_day: 5, assigned_to: ELA }), OUT, { v: 100, est: false }, undefined, H, EU, m)).toEqual({ detalhe: ['venceu dia 5', 'Ana paga'], estado: 'atrasado' });
+  expect(linhaDaConta(conta('a', { installments: 10 }), OUT, { v: 100, est: false }, undefined, H, EU, m).detalhe).toEqual(['venceu dia 10', 'parcela 4/10']);
+  expect(linhaDaConta(conta('a', { private: true }), OUT, { v: 100, est: false }, pg('a', OUT, 100, { paid_by: ELA }), H, EU, m).detalhe).toEqual(['paga por Ana', 'só eu']);
+});
+
+test('pagar num toque só com valor certo; o tipo do gasto vem do nome', () => {
+  expect(pagaNumToque(conta('a'), { v: 100, est: false })).toBe(true);
+  expect(pagaNumToque(conta('a'), { v: 100, est: true })).toBe(false);
+  expect(pagaNumToque(conta('a', { split: { parts: [1, 2] } }), { v: 100, est: false })).toBe(false);
+  expect(tipoDoGasto('Uber pro trabalho')).toBe('Transporte');
+  expect(tipoDoGasto('Presente da Ana')).toBe('🛍️ Compras');
+  expect(tipoDoGasto('Chaveiro')).toBe('Outros');
+});
