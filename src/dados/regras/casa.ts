@@ -21,6 +21,11 @@ export type InfoCasa = {
   ligaPublica: boolean;
   harmonia: number | null;
   sozinho: boolean;
+  /* Editar casa: o emoji, a borda (households.frame), o título (house_title) e a melhor liga a que já chegou (libera bordas) */
+  avatar: string | null;
+  moldura: string | null;
+  titulo: string | null;
+  ligaMelhor: number | null;
 };
 export type Comodo = { id: string; n: string; e?: string };
 export type Voto = {
@@ -62,6 +67,10 @@ export const INFO_VAZIA: InfoCasa = {
   ligaPublica: true,
   harmonia: null,
   sozinho: false,
+  avatar: null,
+  moldura: null,
+  titulo: null,
+  ligaMelhor: null,
 };
 
 /* a linha de households (o que vier) → InfoCasa */
@@ -80,6 +89,10 @@ export function infoDe(h: Record<string, unknown> | null | undefined): InfoCasa 
     ligaPublica: h.rank_public !== false,
     harmonia: h.harmony == null ? null : Number(h.harmony),
     sozinho: !!h.lives_alone,
+    avatar: (h.avatar as string) || null,
+    moldura: (h.frame as string) || null,
+    titulo: (h.house_title as string) || null,
+    ligaMelhor: h.league_best == null ? null : Number(h.league_best),
   };
 }
 

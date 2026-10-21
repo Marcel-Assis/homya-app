@@ -1,15 +1,19 @@
 /* O menu de baixo (MenuBrilho): Hoje, Eu, o + no meio, Casa e Dinheiro, com os ícones próprios. Compras abre pela Casa.
-   Os dados da casa aberta, o Anotar (o +) e a janela do sino valem para todas as abas. */
+   Os dados da casa aberta, o Anotar (o +), a janela do sino e os avisos tocados valem para todas as abas. */
 import { Tabs } from 'expo-router';
 
 import { AnotarProvider } from '@/components/Anotar';
 import { MenuBrilho } from '@/components/MenuBrilho';
 import { SinoProvider } from '@/components/Sino';
+import { useOuvirAvisos } from '@/dados/avisos';
 import { DadosProvider } from '@/dados/dados';
+import { useSessao } from '@/dados/sessao';
 import { useTema } from '@/tema/TemaProvider';
 
 export default function Abas() {
   const { cores } = useTema();
+  const { escolherCasa } = useSessao();
+  useOuvirAvisos(escolherCasa); // avisos no celular: renova o código e abre a aba do aviso tocado
   return (
     <DadosProvider>
       <AnotarProvider>
