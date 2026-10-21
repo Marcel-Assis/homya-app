@@ -1,9 +1,9 @@
 /* O Dia e o Mês de Tarefas (a Agenda do PWA, js/agenda.js): o dia com o anterior e o próximo, e o mês em grade com uma marca
    nos dias que têm algo; o dia escolhido mostra a lista embaixo. Tarefa e compromisso juntos, o compromisso com o ícone do
-   calendário (não se conclui). A próxima vez de uma que se repete aparece no dia, sem círculo: conclui-se no dia dela. */
+   calendário (não se conclui), e a sessão de filme marcada, que abre o filme. A próxima vez de uma que se repete aparece no dia, sem círculo: conclui-se no dia dela. */
 import { useMemo } from 'react';
 import { Pressable, View } from 'react-native';
-import { CalendarDays, ChevronLeft, ChevronRight, Repeat } from 'lucide-react-native';
+import { CalendarDays, ChevronLeft, ChevronRight, Film, Repeat } from 'lucide-react-native';
 
 import { Botao, Grupo, Icone, LinhaItem, Texto, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
@@ -12,7 +12,7 @@ import { agendaDoDia, caiNoDia, gradeDoMes, type ItemAgenda } from '@/dados/regr
 import { cn } from '@/lib/cn';
 import { DIAS_SEMANA, curto, diaFalado, hojeStr, hora, nomeMes, somarDias, somarMeses } from '@/lib/datas';
 
-type Abrir = { tarefa: (t: Tarefa | null, dia?: string) => void; compromisso: (e: Compromisso | null, dia?: string) => void };
+type Abrir = { tarefa: (t: Tarefa | null, dia?: string) => void; compromisso: (e: Compromisso | null, dia?: string) => void; filme: (id: string) => void };
 
 /* anterior · nome · próximo, com os botões sempre à vista */
 function Passar({ titulo, rotulo, aoPassar }: { titulo: string; rotulo: [string, string]; aoPassar: (n: -1 | 1) => void }) {
@@ -42,6 +42,8 @@ function ListaDoDia({ itens, dia, abrir }: { itens: ItemAgenda[]; dia: string; a
           itens.map(i =>
             i.tipo === 'compromisso' ? (
               <LinhaItem key={i.id} titulo={i.titulo} detalhe={[i.hora ? hora(i.hora) : 'o dia todo', 'compromisso']} icone={CalendarDays} aoTocar={() => abrir.compromisso(i.e)} />
+            ) : i.tipo === 'filme' ? (
+              <LinhaItem key={i.id} titulo={i.titulo} detalhe={[i.fim ? `${i.hora}–${i.fim}` : (i.hora ?? ''), 'filme']} icone={Film} aoTocar={() => abrir.filme(i.id)} rotuloTocar={`Filme ${i.titulo}`} />
             ) : i.previsto ? (
               <LinhaItem key={i.id} titulo={i.titulo} detalhe={[i.hora ? hora(i.hora) : '', `próxima vez`].filter(Boolean)} icone={Repeat} aoTocar={() => abrir.tarefa(i.t)} />
             ) : (
@@ -73,7 +75,7 @@ function ListaDoDia({ itens, dia, abrir }: { itens: ItemAgenda[]; dia: string; a
 export function VistaDia({ tarefas, dia, aoDia, abrir }: { tarefas: Tarefa[]; dia: string; aoDia: (d: string) => void; abrir: Abrir }) {
   const { dados, eu } = useDados();
   const hoje = hojeStr();
-  const itens = useMemo(() => (eu ? agendaDoDia(tarefas, dados.compromissos, dia, hoje, eu) : []), [tarefas, dados.compromissos, dia, hoje, eu]);
+  const itens = useMemo(() => (eu ? agendaDoDia(tarefas, dados.compromissos, dia, hoje, eu, dados.filmes) : []), [tarefas, dados.compromissos, dados.filmes, dia, hoje, eu]);
   const nome = `${DIAS_SEMANA[new Date(`${dia}T12:00:00`).getDay()]}, ${curto(dia)}`;
   return (
     <>
@@ -93,10 +95,10 @@ export function VistaMes({ tarefas, dia, aoDia, abrir }: { tarefas: Tarefa[]; di
   const tem = useMemo(() => {
     const abertas = tarefas.filter(t => t.status === 'open');
     return new Set(
-      grade.filter((d): d is string => !!d && (d < hoje ? abertas.some(t => t.due_date === d) : abertas.some(t => (d === hoje ? t.due_date <= d : caiNoDia(t, d)))) || (!!d && !!eu && agendaDoDia([], dados.compromissos, d, hoje, eu).length > 0)),
+      grade.filter((d): d is string => !!d && (d < hoje ? abertas.some(t => t.due_date === d) : abertas.some(t => (d === hoje ? t.due_date <= d : caiNoDia(t, d)))) || (!!d && !!eu && agendaDoDia([], dados.compromissos, d, hoje, eu, dados.filmes).length > 0)),
     );
-  }, [grade, tarefas, dados.compromissos, hoje, eu]);
-  const itens = useMemo(() => (eu ? agendaDoDia(tarefas, dados.compromissos, dia, hoje, eu) : []), [tarefas, dados.compromissos, dia, hoje, eu]);
+  }, [grade, tarefas, dados.compromissos, dados.filmes, hoje, eu]);
+  const itens = useMemo(() => (eu ? agendaDoDia(tarefas, dados.compromissos, dia, hoje, eu, dados.filmes) : []), [tarefas, dados.compromissos, dados.filmes, dia, hoje, eu]);
   const ir = (n: -1 | 1) => {
     const m = somarMeses(mes, n);
     aoDia(m.slice(0, 7) === hoje.slice(0, 7) ? hoje : m);

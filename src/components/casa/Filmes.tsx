@@ -1,7 +1,7 @@
 /* Casa › Filmes, como js/filmes.js do PWA: a busca no topo (tocar no resultado já põe em "Para ver"), os pedidos que esperam a sua
    resposta (vou / não vou, assistiram?), as sessões marcadas e o resto por gênero; "Assistidos" com a média da casa. O filme abre
    numa página da mesma janela: o cartaz, a sessão (quando, quem vai) ou as notas, e Excluir no fim. Busca e cartaz: TMDB. */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Image, Pressable, View } from 'react-native';
 import { Calendar, Check, ChevronDown, ChevronUp, Film, Plus, Star, Tag, User } from 'lucide-react-native';
 
@@ -34,8 +34,12 @@ import { DiaEHora } from './Quando';
 type Pagina = { p: 'lista' } | { p: 'filme'; id: string; sec?: 'quando' | 'quem' | 'genero' };
 const CREDITO = 'Busca: TMDB. Este app usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.';
 
-export function JanelaFilmes({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
+/* filme: abre direto num filme (a sessão no Dia de Tarefas) */
+export function JanelaFilmes({ aberta, aoFechar, filme }: { aberta: boolean; aoFechar: () => void; filme?: string }) {
   const [pg, setPg] = useState<Pagina>({ p: 'lista' });
+  useEffect(() => {
+    if (aberta && filme) setPg({ p: 'filme', id: filme });
+  }, [aberta, filme]);
   const { filmes } = useFilmes();
   const m = pg.p === 'filme' ? filmes.find(x => x.id === pg.id) : null;
   const fechar = () => {

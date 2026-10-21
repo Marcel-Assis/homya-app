@@ -1,6 +1,6 @@
 /* Tarefas (a aba tasks do PWA, js/tasks.js): a lista de tudo o que está aberto, por dia, sem tela e sem rede.
    O filtro é o mesmo de Dinheiro: Seu (forMe: com você, sem ninguém ou com quem já saiu), Da casa (o que não é só seu) e Tudo. */
-import { diasEntre, somarDias } from '@/lib/datas';
+import { diaLocal as diaLocalDe, diasEntre, somarDias } from '@/lib/datas';
 import { compromissoHoje, ehMinha, type Compromisso, type Membro, type Passo, type Tarefa } from './hoje';
 
 export type Filtro = 'seu' | 'casa' | 'tudo';
@@ -42,7 +42,19 @@ export function detalheDaTarefa(t: Tarefa, eu: string, membros: Membro[], hoje: 
   const quando = n < 0 ? (n === -1 ? 'venceu ontem' : `venceu há ${-n} dias`) : t.due_time ? t.due_time.slice(0, 5) : '';
   const quem = t.assigned_to && t.assigned_to !== eu ? membros.find(m => m.user_id === t.assigned_to)?.display_name ?? '' : '';
   const rep = t.recurrence_days === 1 ? 'todo dia' : t.recurrence_days === 7 ? 'toda semana' : '';
-  return [quando, quem || rep].filter(Boolean);
+  /* rodízio à vista (rotMetaHtml do PWA): "sua vez" quando é você; senão quem vem depois */
+  const nx = t.private ? null : proximoDaVez(t, membros);
+  const vez = !nx ? '' : t.assigned_to === eu ? 'sua vez' : `depois: ${nx === eu ? 'você' : (membros.find(m => m.user_id === nx)?.display_name ?? '')}`;
+  const ps = (t.subtasks ?? []).filter(x => x && typeof x.t === 'string');
+  const passos = ps.length ? `${ps.filter(x => x.done).length} de ${ps.length} passos` : '';
+  return [quando, vez || quem || passos || rep].filter(Boolean);
+}
+/* rodízio: quem vem depois de quem está com a tarefa (rotNext do PWA; quem saiu da casa sai da ordem, como no banco) */
+export function proximoDaVez(t: Pick<Tarefa, 'opts' | 'assigned_to'>, membros: Membro[]) {
+  const r = (Array.isArray(regraDe(t).r) ? (regraDe(t).r as string[]) : []).filter(u => membros.some(m => m.user_id === u));
+  if (r.length < 2) return null;
+  const i = r.indexOf(t.assigned_to ?? '');
+  return r[i < 0 ? 0 : (i + 1) % r.length];
 }
 
 export const ateDomingo = (hoje: string) => somarDias(hoje, (7 - new Date(`${hoje}T12:00:00`).getDay()) % 7);
@@ -117,6 +129,7 @@ export type FormTarefa = {
   semana: number[]; // dias da semana
   diaMes: number; // 1 a 31, -1 = o último
   quem: string; // '' = qualquer pessoa
+  revezar: string[]; // rodízio, na ordem da vez (duas pessoas ou mais, só no que se repete)
   soEu: boolean;
   comodo: string;
   passos: Passo[];
@@ -133,6 +146,7 @@ export function formDe(t: Tarefa | null, hoje: string): FormTarefa {
     semana: o.w?.length ? [...o.w] : [dow(d)],
     diaMes: o.m || Number(d.slice(8, 10)),
     quem: t?.assigned_to ?? '',
+    revezar: Array.isArray(o.r) ? [...(o.r as string[])] : [],
     soEu: !!t?.private,
     comodo: typeof o.c === 'string' ? o.c : '',
     passos: Array.isArray(t?.subtasks) ? t!.subtasks!.map(p => ({ ...p })) : [],
@@ -141,7 +155,7 @@ export function formDe(t: Tarefa | null, hoje: string): FormTarefa {
 /* do formulário para as colunas: recurrence_days e opts (o resto da regra antiga fica: rodízio, avisos, mãe…) */
 export function colunasDe(f: FormTarefa, antes: Record<string, unknown> | null = null) {
   const A = (antes ?? {}) as Regra;
-  const { w: _w, n: _n, m: _m, fix: _f, ad: _a, c: _c, cs: _cs, ...resto } = A;
+  const { w: _w, n: _n, m: _m, fix: _f, ad: _a, c: _c, cs: _cs, r: _r, ...resto } = A;
   const o: Regra = { ...resto };
   let rec: number | null = null;
   if (f.repete === 'w') {
@@ -156,10 +170,9 @@ export function colunasDe(f: FormTarefa, antes: Record<string, unknown> | null =
     if (A.ad) o.ad = true; // "depois de feita" e "contando da data marcada" ficam como estavam
     else if (A.fix) o.fix = true;
   }
-  if (!rec) {
-    delete o.r; // sem repetir não há rodízio
-    delete o.f;
-  }
+  const rot = rec && !f.soEu && f.revezar.length >= 2 ? f.revezar : null; // sem repetir (ou só seu) não há rodízio
+  if (rot) o.r = rot;
+  if (!rec) delete o.f;
   const cs = Array.isArray((antes as Regra | null)?.cs) ? ((antes as Regra).cs as string[]) : null;
   if (f.comodo) {
     o.c = f.comodo;
@@ -175,15 +188,17 @@ export function colunasDe(f: FormTarefa, antes: Record<string, unknown> | null =
     recurrence_days: rec,
     opts: Object.keys(o).length ? o : null,
     private: f.soEu,
-    assigned_to: f.soEu ? null : f.quem || null,
+    assigned_to: f.soEu ? null : rot ? (rot.includes(f.quem) ? f.quem : rot[0]) : f.quem || null, // o rodízio começa pela primeira da ordem
     subtasks: f.passos.length ? f.passos : null,
   };
 }
-export function erroDaTarefa(f: FormTarefa): Partial<Record<'titulo' | 'hora' | 'diaMes', string>> {
-  const e: Partial<Record<'titulo' | 'hora' | 'diaMes', string>> = {};
+export type ErrosTarefa = Partial<Record<'titulo' | 'hora' | 'diaMes' | 'revezar', string>>;
+export function erroDaTarefa(f: FormTarefa): ErrosTarefa {
+  const e: ErrosTarefa = {};
   if (!f.titulo.trim()) e.titulo = 'Escreva o nome da tarefa, como “Lavar a louça”.';
   if (f.hora && !/^([01]\d|2[0-3]):[0-5]\d$/.test(f.hora)) e.hora = 'Escreva a hora assim: 18:30.';
   if (f.repete === 'm' && f.diaMes !== -1 && !(f.diaMes >= 1 && f.diaMes <= 31)) e.diaMes = 'Escolha um dia de 1 a 31.';
+  if (f.repete && !f.soEu && f.revezar.length === 1) e.revezar = 'Toque em pelo menos duas pessoas, na ordem da vez. Ou escolha “Uma pessoa”.';
   return e;
 }
 /* as próximas três vezes, para a pessoa conferir a regra antes de salvar */
@@ -214,10 +229,13 @@ export function podeMudar(t: Tarefa, eu: string, membros: Membro[]) {
 /* ---------- o Dia e o Mês (a Agenda do PWA, js/agenda.js) ---------- */
 export type ItemAgenda =
   | { tipo: 'tarefa'; id: string; titulo: string; hora: string | null; t: Tarefa; atrasado: boolean; previsto: boolean }
-  | { tipo: 'compromisso'; id: string; titulo: string; hora: string | null; e: Compromisso };
+  | { tipo: 'compromisso'; id: string; titulo: string; hora: string | null; e: Compromisso }
+  | { tipo: 'filme'; id: string; titulo: string; hora: string | null; fim: string | null };
+type SessaoFilme = { id: string; title: string; session_at: string | null; runtime: number | null };
+const hm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 /* o que cai no dia d: hoje, também o que venceu; num dia que vem, as próximas vezes do que se repete (previsto); o compromisso
    só seu, só para quem criou. Primeiro o que não tem hora, depois pela hora. */
-export function agendaDoDia(ts: Tarefa[], es: Compromisso[], d: string, hoje: string, eu: string): ItemAgenda[] {
+export function agendaDoDia(ts: Tarefa[], es: Compromisso[], d: string, hoje: string, eu: string, filmes: SessaoFilme[] = []): ItemAgenda[] {
   const abertas = ts.filter(t => t.status === 'open');
   const tar: ItemAgenda[] = abertas
     .filter(t => (d === hoje ? t.due_date <= hoje : d > hoje ? t.due_date <= d && caiNoDia(t, d) && (!t.repeat_until || d <= t.repeat_until) : t.due_date === d))
@@ -225,8 +243,15 @@ export function agendaDoDia(ts: Tarefa[], es: Compromisso[], d: string, hoje: st
   const comp: ItemAgenda[] = es
     .filter(e => compromissoHoje(e, d) && (!e.private || e.created_by === eu))
     .map(e => ({ tipo: 'compromisso', id: e.id, titulo: e.title, hora: e.at_time ? e.at_time.slice(0, 5) : null, e }));
+  /* a sessão de filme marcada para o dia (a Agenda do PWA): das 21:00 às 23:46 */
+  const fil: ItemAgenda[] = filmes
+    .filter(m => m.session_at && diaLocalDe(m.session_at) === d)
+    .map(m => {
+      const ini = new Date(m.session_at!);
+      return { tipo: 'filme', id: m.id, titulo: m.title, hora: hm(ini), fim: m.runtime ? hm(new Date(ini.getTime() + m.runtime * 60000)) : null };
+    });
   const atr = (i: ItemAgenda) => (i.tipo === 'tarefa' && i.atrasado ? 0 : 1);
-  return [...tar, ...comp].sort((a, b) => atr(a) - atr(b) || (a.hora ?? '').localeCompare(b.hora ?? '') || a.titulo.localeCompare(b.titulo, 'pt-BR'));
+  return [...tar, ...comp, ...fil].sort((a, b) => atr(a) - atr(b) || (a.hora ?? '').localeCompare(b.hora ?? '') || a.titulo.localeCompare(b.titulo, 'pt-BR'));
 }
 /* a grade do mês, começando na segunda: null nas casas antes do dia 1 e depois do último */
 export function gradeDoMes(mes: string): (string | null)[] {
@@ -236,4 +261,106 @@ export function gradeDoMes(mes: string): (string | null)[] {
   const g = [...Array<null>(vazio).fill(null), ...dias];
   while (g.length % 7) g.push(null);
   return g;
+}
+
+/* ---------- Tempo gasto (viewTime do PWA, Casa › Quem fez o quê › Tempo gasto): hoje, semana ou mês, comparado ao mesmo trecho
+   do período anterior; só entram as conclusões com tempo anotado (cronômetro ou "quanto tempo levou") ---------- */
+export type PeriodoTempo = 'dia' | 'semana' | 'mes';
+type ComTempo = { title: string; user_id: string; completed_at: string; minutes?: number | null };
+export function periodoDoTempo(r: PeriodoTempo, hoje: string) {
+  if (r === 'dia') return { ini: hoje, fim: hoje, pIni: somarDias(hoje, -1), pFim: somarDias(hoje, -1), nome: 'hoje', pNome: 'ontem' };
+  if (r === 'mes') {
+    const d = new Date(`${hoje}T12:00:00`), ini = `${hoje.slice(0, 8)}01`;
+    const pm = new Date(d.getFullYear(), d.getMonth() - 1, 1), ult = new Date(d.getFullYear(), d.getMonth(), 0).getDate();
+    const ymd = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+    return { ini, fim: hoje, pIni: ymd(pm), pFim: ymd(new Date(pm.getFullYear(), pm.getMonth(), Math.min(d.getDate(), ult))), nome: 'neste mês', pNome: 'o mesmo trecho do mês passado' };
+  }
+  const ini = somarDias(hoje, -((new Date(`${hoje}T12:00:00`).getDay() + 6) % 7)); // a semana começa na segunda
+  return { ini, fim: hoje, pIni: somarDias(ini, -7), pFim: somarDias(hoje, -7), nome: 'nesta semana', pNome: 'o mesmo trecho da semana passada' };
+}
+export function tempoGasto(cs: ComTempo[], membros: Membro[], r: PeriodoTempo, hoje: string, eu: string) {
+  const P = periodoDoTempo(r, hoje);
+  const no = (c: ComTempo, a: string, b: string) => (d => d >= a && d <= b)(diaLocalDe(c.completed_at));
+  const noPeriodo = cs.filter(c => no(c, P.ini, P.fim));
+  const comTempo = noPeriodo.filter(c => c.minutes);
+  const soma = (xs: ComTempo[]) => xs.reduce((s, c) => s + (c.minutes ?? 0), 0);
+  const total = soma(comTempo), antes = soma(cs.filter(c => no(c, P.pIni, P.pFim)));
+  const dif = antes ? Math.round(((total - antes) / antes) * 100) : null;
+  const porPessoa = membros.map(m => ({ u: m.user_id, min: soma(comTempo.filter(c => c.user_id === m.user_id)) })).filter(x => x.min).sort((a, b) => b.min - a.min);
+  const mapa = new Map<string, { titulo: string; min: number; n: number }>();
+  comTempo.forEach(c => {
+    const k = c.title.trim().toLowerCase(), x = mapa.get(k) ?? { titulo: c.title.trim(), min: 0, n: 0 };
+    x.min += c.minutes ?? 0;
+    x.n++;
+    mapa.set(k, x);
+  });
+  const fimGrafico = r === 'semana' ? somarDias(P.ini, 6) : r === 'mes' ? somarDias(P.ini, new Date(Number(hoje.slice(0, 4)), Number(hoje.slice(5, 7)), 0).getDate() - 1) : P.ini;
+  const dias: string[] = [];
+  for (let d = P.ini; d <= fimGrafico; d = somarDias(d, 1)) dias.push(d);
+  return {
+    ...P,
+    total,
+    meu: soma(comTempo.filter(c => c.user_id === eu)),
+    comparado: dif == null ? `sem tempo anotado ${P.pNome}` : Math.abs(dif) < 5 ? `parecido com ${P.pNome}` : `${dif > 0 ? '+' : ''}${dif}% que ${P.pNome}`,
+    porPessoa,
+    porTarefa: [...mapa.values()].sort((a, b) => b.min - a.min),
+    porDia: dias.map(d => ({ dia: d, por: membros.map(m => soma(comTempo.filter(c => c.user_id === m.user_id && diaLocalDe(c.completed_at) === d))) })),
+    comTempo: comTempo.length,
+    feitas: noPeriodo.length,
+  };
+}
+/* 95 → "1 h 35 min" */
+export const fmtMin = (m: number) => {
+  const r = Math.round(m), h = Math.floor(r / 60), mm = r % 60;
+  return h ? `${h} h${mm ? ` ${mm} min` : ''}` : `${mm} min`;
+};
+
+/* ---------- Ideias para a casa (IDEIAS em js/agenda.js do PWA): tarefas prontas por cômodo, com a frequência de costume ---------- */
+export type Ideia = { id: string; titulo: string; comodo: string; dias: number };
+export const IDEIAS: Ideia[] = (
+  [
+    ['louca', 'Lavar a louça', 'cozinha', 1], ['lixo', 'Tirar o lixo', 'cozinha', 2], ['fogao', 'Limpar o fogão', 'cozinha', 7], ['micro', 'Limpar o micro-ondas', 'cozinha', 7],
+    ['geladeira', 'Limpar a geladeira', 'cozinha', 15], ['coifa', 'Limpar o filtro da coifa', 'cozinha', 30], ['armarios', 'Tirar o vencido dos armários', 'cozinha', 30], ['forno', 'Limpar o forno', 'cozinha', 120],
+    ['vaso', 'Lavar o vaso e a pia', 'banheiro', 7], ['box', 'Lavar o box e o chão do banheiro', 'banheiro', 7], ['toalhas', 'Trocar as toalhas de banho', 'banheiro', 3], ['rosto', 'Trocar a toalha de rosto', 'banheiro', 1],
+    ['cama', 'Trocar a roupa de cama', 'quartos', 7], ['travesseiros', 'Lavar os travesseiros', 'quartos', 90],
+    ['aspirar', 'Aspirar o chão', 'sala', 7], ['po', 'Tirar o pó', 'sala', 7], ['manta', 'Lavar a manta do sofá', 'sala', 15], ['sofa', 'Limpar o sofá', 'sala', 365],
+    ['roupa', 'Lavar a roupa', 'servico', 7], ['arcond', 'Limpar o filtro do ar-condicionado', 'servico', 30], ['ventilador', 'Limpar os ventiladores', 'servico', 30], ['vidros', 'Limpar os vidros', 'servico', 90],
+    ['varrer', 'Varrer a varanda', 'varanda', 7], ['plantas', 'Regar as plantas', 'varanda', 2],
+  ] as [string, string, string, number][]
+).map(([id, titulo, comodo, dias]) => ({ id, titulo, comodo, dias }));
+export const frequenciaDaIdeia = (n: number) =>
+  n === 1 ? 'todo dia' : n === 7 ? 'toda semana' : n === 15 ? 'a cada 15 dias' : n === 30 ? 'todo mês' : n === 365 ? 'uma vez por ano' : n % 30 === 0 ? `a cada ${n / 30} meses` : `a cada ${n} dias`;
+/* o cômodo da ideia nesta casa: o mesmo id ou o primeiro com o nome parecido (Quarto do John → quartos) */
+export const comodoDaIdeia = (id: string, comodos: { id: string; n: string }[]) =>
+  comodos.find(c => c.id === id) ?? comodos.find(c => c.n.toLowerCase().startsWith(id.slice(0, 5))) ?? null;
+/* já existe uma aberta com o mesmo nome (no mesmo cômodo, quando ela tem um) */
+export const temIdeia = (x: Ideia, ts: Tarefa[], comodo: string | null) =>
+  ts.some(t => t.status === 'open' && t.title.toLowerCase() === x.titulo.toLowerCase() && (!comodo || !regraDe(t).c || regraDe(t).c === comodo));
+/* a tarefa da ideia (ideaRow do PWA): toda semana cai num dia da semana; mais espaçada vira limpeza por frequência (pede atenção, não atrasa) */
+export function tarefaDaIdeia(x: Ideia, comodo: string | null, hoje: string) {
+  const wd = new Date(`${hoje}T12:00:00`).getDay(), o: Regra = {};
+  if (x.dias === 7) o.w = [wd];
+  else if (x.dias >= 15) o.f = true;
+  if (comodo) o.c = comodo;
+  return { title: x.titulo, due_date: hoje, due_time: null, recurrence_days: x.dias, opts: Object.keys(o).length ? o : null, private: false, assigned_to: null, subtasks: null };
+}
+
+/* ---------- tarefa com tarefas dentro (js/dentro.js do PWA): a mãe (opts.b) junta as de dentro (opts.in = id da mãe) ----------
+   Cada de dentro continua nos dias dela e, na lista, aparece só dentro da mãe; a mãe não tem dia próprio: cai no dia da primeira
+   de dentro e não atrasa sozinha. Sem nenhuma de dentro aberta, a mãe é uma tarefa comum. */
+export function agrupar(ts: Tarefa[]) {
+  const abertas = ts.filter(t => t.status === 'open');
+  const maes = new Map(abertas.filter(t => regraDe(t).b).map(t => [t.id, t]));
+  const dentro = new Map<string, Tarefa[]>();
+  abertas.forEach(t => {
+    const m = regraDe(t).in;
+    if (typeof m === 'string' && maes.has(m) && !regraDe(t).b) dentro.set(m, [...(dentro.get(m) ?? []), t]);
+  });
+  const soltas = ts
+    .filter(t => !(typeof regraDe(t).in === 'string' && dentro.has(regraDe(t).in as string) && dentro.get(regraDe(t).in as string)!.includes(t)))
+    .map(t => {
+      const ks = dentro.get(t.id);
+      return ks ? { ...t, due_date: ks.reduce((a, k) => (k.due_date < a ? k.due_date : a), ks[0].due_date) } : t;
+    });
+  return { soltas, dentro };
 }

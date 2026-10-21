@@ -3,12 +3,12 @@
    ao fechar ("Salvar" no lugar do X); com erro, fica aberta. A de outra pessoa abre para ler, concluir e marcar os passos. */
 import { useRef, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
-import { Check, ChevronDown, ChevronRight, Circle, Pause, Play, Plus, ShoppingCart, X } from 'lucide-react-native';
+import { Check, ChevronDown, ChevronRight, Circle, Pause, Play, Plus, ShoppingCart, Timer, X } from 'lucide-react-native';
 
 import { DiaEHora, lerHora } from '@/components/casa/Quando';
 import { DIAS_FICHAS, Erro, Rotulo, alternar } from '@/components/eu/campos';
 import { Botao, Campo, Fichas, Icone, Janela, Segmentado, Texto, useAviso, type CampoRef } from '@/components/ui';
-import { continuar, iniciar, minutosDe, parar, pausar, textoDoTempo, useCronometro } from '@/dados/cronometro';
+import { acabou, continuar, iniciar, minutosDe, parar, pausar, tempoMedio, textoDoTempo, useCronometro } from '@/dados/cronometro';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { novoId } from '@/dados/fila';
@@ -45,6 +45,7 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
   const hoje = hojeStr();
   const [f, setF] = useState<FormTarefa>(() => ({ ...formDe(t, hoje), ...(dia && !t ? { dia } : {}) }));
   const [erros, setErros] = useState<ReturnType<typeof erroDaTarefa>>({});
+  const [revezando, setRevezando] = useState(f.revezar.length >= 2);
   const junto = dados.membros.length > 1;
   const pode = !t || !eu || podeMudar(t, eu, dados.membros);
   const mudar = (p: Partial<FormTarefa>) => {
@@ -54,6 +55,7 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
 
   const gravar = () => {
     const e = erroDaTarefa(f);
+    if (revezando && f.repete && !f.soEu && f.revezar.length < 2) e.revezar = 'Toque em pelo menos duas pessoas, na ordem da vez. Ou escolha “Uma pessoa”.';
     setErros(e);
     if (Object.keys(e).length) return false;
     if (t) {
@@ -153,12 +155,51 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
             <>
               <View className="h-5" />
               <Rotulo>Quem faz</Rotulo>
-              <Fichas
-                rotulo="Quem faz"
-                opcoes={[['', 'Qualquer pessoa'], ...dados.membros.map(m => [m.user_id, m.user_id === eu ? 'Eu' : nomeCurto(m.display_name)] as [string, string])]}
-                valor={f.quem}
-                aoTocar={v => mudar({ quem: v })}
-              />
+              {f.repete ? (
+                <>
+                  <Segmentado
+                    rotulo="Uma pessoa ou revezar"
+                    opcoes={[
+                      ['um', 'Uma pessoa'],
+                      ['rev', 'Revezar'],
+                    ]}
+                    valor={revezando ? 'rev' : 'um'}
+                    aoMudar={v => {
+                      setRevezando(v === 'rev');
+                      mudar({ revezar: v === 'rev' ? (f.quem ? [f.quem] : []) : [] });
+                    }}
+                  />
+                  <View className="h-3" />
+                </>
+              ) : null}
+              {revezando && f.repete ? (
+                <>
+                  <Fichas
+                    rotulo="Na ordem da vez"
+                    opcoes={dados.membros.map(m => {
+                      const i = f.revezar.indexOf(m.user_id), nome = m.user_id === eu ? 'Eu' : nomeCurto(m.display_name);
+                      return [m.user_id, i >= 0 ? `${i + 1}. ${nome}` : nome] as [string, string];
+                    })}
+                    valores={f.revezar}
+                    aoTocar={u => mudar({ revezar: f.revezar.includes(u) ? f.revezar.filter(x => x !== u) : [...f.revezar, u] })}
+                  />
+                  <Erro frase={erros.revezar} />
+                  {!erros.revezar ? (
+                    <Texto estilo="detalhe" tom="suave" className="mt-2 px-2">
+                      {f.revezar.length < 2
+                        ? 'Toque nas pessoas na ordem da vez (pelo menos duas).'
+                        : `Cada vez é de uma pessoa: ${f.revezar.map(u => (u === eu ? 'você' : nomeCurto(dados.membros.find(m => m.user_id === u)?.display_name ?? ''))).join(', depois ')}.`}
+                    </Texto>
+                  ) : null}
+                </>
+              ) : (
+                <Fichas
+                  rotulo="Quem faz"
+                  opcoes={[['', 'Qualquer pessoa'], ...dados.membros.map(m => [m.user_id, m.user_id === eu ? 'Eu' : nomeCurto(m.display_name)] as [string, string])]}
+                  valor={f.quem}
+                  aoTocar={v => mudar({ quem: v })}
+                />
+              )}
             </>
           )}
         </>
@@ -250,6 +291,8 @@ function Concluir({ t, aoFeito, contorno }: { t: Tarefa; aoFeito: () => void; co
   const { dados, eu, concluir } = useDados();
   const aviso = useAviso();
   const crono = useCronometro(true);
+  const [tempo, setTempo] = useState(false);
+  const media = tempoMedio(dados.conclusoes, t.title);
   const meu = crono?.tarefa === t.id ? crono : null;
   const [abrir, setAbrir] = useState(false);
   const [por, setPor] = useState<string[]>(eu ? [eu] : []);
@@ -269,9 +312,16 @@ function Concluir({ t, aoFeito, contorno }: { t: Tarefa; aoFeito: () => void; co
     <>
       {meu ? (
         <View className="mb-3 flex-row items-center gap-3 rounded-lg border border-border bg-card px-4 py-2">
-          <Texto estilo="numero" className="flex-1" accessibilityLabel={`Cronômetro: ${textoDoTempo(meu)}`}>
-            {textoDoTempo(meu)}
-          </Texto>
+          <View className="flex-1">
+            <Texto estilo="numero" accessibilityLabel={`${meu.alvo ? 'Temporizador, falta' : 'Cronômetro'}: ${textoDoTempo(meu)}`}>
+              {textoDoTempo(meu)}
+            </Texto>
+            {meu.alvo ? (
+              <Texto estilo="detalhe" tom="suave">
+                {acabou(meu) ? 'Tempo acabou' : `Temporizador de ${Math.round(meu.alvo / 60000)} min`}
+              </Texto>
+            ) : null}
+          </View>
           <Pressable accessibilityRole="button" accessibilityLabel={meu.inicio ? 'Pausar o cronômetro' : 'Continuar o cronômetro'} onPress={() => (meu.inicio ? pausar() : continuar())} className="min-h-toque min-w-toque items-center justify-center">
             <Icone icone={meu.inicio ? Pause : Play} tamanho={22} />
           </Pressable>
@@ -281,7 +331,27 @@ function Concluir({ t, aoFeito, contorno }: { t: Tarefa; aoFeito: () => void; co
         </View>
       ) : null}
       <Botao titulo={meu ? `Concluir · ${minutosDe(meu)} min` : 'Concluir'} tipo={contorno ? 'contorno' : 'principal'} onPress={feito} />
-      {!meu ? <Botao titulo="Começar cronômetro" tipo="texto" icone={Play} className="mt-2" onPress={() => iniciar(t.id, t.title)} /> : null}
+      {!meu ? (
+        <View className="mt-2 flex-row gap-2">
+          <Botao titulo="Cronômetro" tipo="texto" icone={Play} className="flex-1" onPress={() => iniciar(t.id, t.title)} accessibilityLabel="Começar cronômetro" />
+          <Botao titulo="Temporizador" tipo="texto" icone={Timer} className="flex-1" onPress={() => setTempo(v => !v)} accessibilityLabel="Escolher o temporizador" />
+        </View>
+      ) : null}
+      {!meu && tempo ? (
+        <View className="mb-2 mt-1">
+          <Fichas
+            rotulo="Temporizador de quantos minutos"
+            opcoes={[...(media && ![10, 15, 25, 30].includes(media) ? [[media, `${media} min (média)`] as [number, string]] : []), [10, '10 min'], [15, '15 min'], [25, '25 min'], [30, '30 min']]}
+            aoTocar={m => {
+              setTempo(false);
+              iniciar(t.id, t.title, m);
+            }}
+          />
+          <Texto estilo="detalhe" tom="suave" className="mt-2 px-2">
+            Conta para trás e avisa no fim.
+          </Texto>
+        </View>
+      ) : null}
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: abrir }} onPress={() => setAbrir(v => !v)} className="mt-1 min-h-toque flex-row items-center justify-center gap-2">
         <Texto estilo="detalhe" tom="suave">
           {junto ? 'Quem fez, que dia e quanto tempo' : 'Que dia e quanto tempo'}
