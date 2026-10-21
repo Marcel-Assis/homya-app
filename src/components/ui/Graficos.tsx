@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Svg, { Circle, Line, Rect } from 'react-native-svg';
 
+import { semEmojis } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
 import { Texto } from './Texto';
 
@@ -75,7 +76,7 @@ export function Barras({ itens, media, alvo, rotulo, inicial }: { itens: Barra[]
   return (
     <View>
       <Texto estilo="detalhe" tom="suave" className="mb-2" accessibilityLiveRegion="polite">
-        {atual?.dica ?? ''}
+        {semEmojis(atual?.dica ?? '')}
       </Texto>
       <View accessibilityRole="adjustable" accessibilityLabel={rotulo}>
         <Svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`}>
@@ -102,7 +103,7 @@ export function Barras({ itens, media, alvo, rotulo, inicial }: { itens: Barra[]
         {/* os toques e os nomes por cima do desenho, um por barra */}
         <View className="absolute inset-0 flex-row">
           {itens.map((x, i) => (
-            <Pressable key={i} accessibilityRole="button" accessibilityLabel={x.dica} onPress={() => setSel(i)} className="flex-1 items-center justify-end">
+            <Pressable key={i} accessibilityRole="button" accessibilityLabel={semEmojis(x.dica)} onPress={() => setSel(i)} className="flex-1 items-center justify-end">
               <Texto estilo="detalhe" tom={i === sel ? 'normal' : 'suave'} className={i === sel ? 'text-micro font-semi' : 'text-micro'}>
                 {x.rotulo}
               </Texto>

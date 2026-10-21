@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { Barras, Segmentado, Texto } from '@/components/ui';
-import { hojeStr } from '@/lib/datas';
+import { hojeStr, semEmojis } from '@/lib/datas';
 import { desempenho, FAIXAS, type Faixa, type PerfOpts } from '@/dados/regras/habitos';
 import { useTema } from '@/tema/TemaProvider';
 import { corDaFatia } from '@/components/ui';
@@ -27,9 +27,9 @@ export function Desempenho({ o }: { o: PerfOpts }) {
         ) : null}
         <View className="mb-4 flex-row gap-2">
           {D.numeros.map(n => (
-            <View key={n.rotulo} className="flex-1" accessible accessibilityLabel={`${n.rotulo}: ${n.v}${n.sub ? `, ${n.sub}` : ''}`}>
+            <View key={n.rotulo} className="flex-1" accessible accessibilityLabel={`${n.rotulo}: ${semEmojis(String(n.v))}${n.sub ? `, ${n.sub}` : ''}`}>
               <Texto estilo="corpo" className="font-semi" numberOfLines={1} adjustsFontSizeToFit>
-                {n.v}
+                {semEmojis(String(n.v))}
               </Texto>
               <Texto estilo="detalhe" tom="suave" numberOfLines={2}>
                 {n.rotulo}
