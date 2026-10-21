@@ -19,7 +19,7 @@ export const ALTURA_MENU = 70;
 const ORDEM: (string | '+')[] = ['index', 'eu', '+', 'casa', 'dinheiro'];
 const ICONE: Record<string, NomeIcone> = { index: 'hoje', eu: 'eu', casa: 'casa', dinheiro: 'dinheiro' };
 /* telas que moram dentro de uma seção do menu */
-const DENTRO: Record<string, string> = { compras: 'casa', mercado: 'casa', historico: 'casa' };
+const DENTRO: Record<string, string> = { compras: 'casa', mercado: 'casa', historico: 'casa', analises: 'dinheiro', carro: 'dinheiro' };
 /* telas de foco, sem o menu (o Modo mercado tem a barra do carrinho no lugar) */
 const SEM_MENU = new Set(['mercado']);
 

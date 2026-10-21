@@ -59,7 +59,7 @@ export function Linha({ titulo, icone, valor, detalhe, aoTocar, perigo, direita,
   const conteudo = (
     <>
       {icone ? <IconeTile icone={icone} /> : null}
-      <View className={valor ? 'shrink-0' : 'flex-1'}>
+      <View className="flex-1">
         <Texto tom={perigo ? 'atrasado' : 'normal'} numberOfLines={2}>
           {titulo}
         </Texto>
@@ -70,7 +70,7 @@ export function Linha({ titulo, icone, valor, detalhe, aoTocar, perigo, direita,
         ) : null}
       </View>
       {valor ? (
-        <Texto estilo="detalhe" tom="suave" numberOfLines={1} className="flex-1 text-right">
+        <Texto estilo="detalhe" tom="suave" numberOfLines={1} className="max-w-[50%] shrink-0 text-right">
           {valor}
         </Texto>
       ) : null}
@@ -103,12 +103,7 @@ export function LinhaChave({ titulo, icone, ligado, aoMudar }: { titulo: string;
       className="min-h-toque flex-row items-center gap-3 px-4 py-2">
       {icone ? <IconeTile icone={icone} /> : null}
       <Texto className="flex-1">{titulo}</Texto>
-      <Switch
-        value={ligado}
-        onValueChange={aoMudar}
-        trackColor={{ true: cores.success, false: cores.muted }}
-        importantForAccessibility="no"
-      />
+      <Switch value={ligado} onValueChange={aoMudar} trackColor={{ true: cores.success, false: cores.muted }} importantForAccessibility="no" />
     </Pressable>
   );
 }

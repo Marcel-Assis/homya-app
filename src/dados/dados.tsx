@@ -14,6 +14,7 @@ import type { Parte } from './regras/anotar';
 import type { Compra, Frequente, ItemCompra, ItemLista, OutroItem, Verba } from './regras/compras';
 import type { Abastecimento, Carro, ItemCarro } from './regras/carro';
 import type { Acerto, Aporte, Cotacao, Extra, Gasto, ParteConta, Renda } from './regras/dinheiro';
+import type { Lancamento, Objetivo } from './regras/guardar';
 import type { Conclusao, Conta, Dados, ItemHoje, Pagamento, Tarefa } from './regras/hoje';
 import { useSessao } from './sessao';
 import { supabase } from './supabase';
@@ -44,11 +45,41 @@ export type TudoDaCasa = Dados & {
   /* a cotação que a casa guardou (households.fx) e o plano do dinheiro (money_plan; mk: o mercado entra no acerto) */
   cotacaoCasa: { USD?: number; EUR?: number; at?: string } | null;
   planoDinheiro: { mk?: boolean } | null;
+  /* Guardar e quitar: os objetivos de juntar dinheiro e de quitar dívida, os lançamentos deles e todos os pagamentos das contas
+     ligadas (os de antes dos 4 meses que Dinheiro lê também contam no que já foi guardado) */
+  objetivos: Objetivo[];
+  lancamentos: Lancamento[];
+  pagamentosGuardar: Pagamento[];
 };
 const VAZIO: TudoDaCasa = {
-  tarefas: [], conclusoes: [], contas: [], pagamentos: [], compromissos: [], membros: [], compras: [], frequentes: [], idas: [], itensIdas: [],
-  mercado: { valor: null, periodo: null, loja: null }, secoes: {}, outros: [], eans: {}, gastos: [], rendas: [], extras: [], aportes: [],
-  partes: [], acertos: [], carros: [], abastecimentos: [], itensCarro: [], cotacaoCasa: null, planoDinheiro: null,
+  tarefas: [],
+  conclusoes: [],
+  contas: [],
+  pagamentos: [],
+  compromissos: [],
+  membros: [],
+  compras: [],
+  frequentes: [],
+  idas: [],
+  itensIdas: [],
+  mercado: { valor: null, periodo: null, loja: null },
+  secoes: {},
+  outros: [],
+  eans: {},
+  gastos: [],
+  rendas: [],
+  extras: [],
+  aportes: [],
+  partes: [],
+  acertos: [],
+  carros: [],
+  abastecimentos: [],
+  itensCarro: [],
+  cotacaoCasa: null,
+  planoDinheiro: null,
+  objetivos: [],
+  lancamentos: [],
+  pagamentosGuardar: [],
 };
 
 type Ctx = {
@@ -70,7 +101,8 @@ const C = createContext<Ctx | null>(null);
 const chave = (casa: string) => `homya-dados-${casa}`;
 
 async function lerDoBanco(casaId: string): Promise<TudoDaCasa | null> {
-  const desde = somarDias(hojeStr(), -3), mes0 = somarMeses(mesChave(), -4);
+  const desde = somarDias(hojeStr(), -3),
+    mes0 = somarMeses(mesChave(), -4);
   const r = await Promise.all([
     supabase.from('tasks').select('*').or(`status.eq.open,completed_at.gte.${desde}`).order('due_date').limit(2000),
     supabase.from('completions').select('id,task_id,title,user_id,completed_at,logged_by').gte('completed_at', desde).order('completed_at', { ascending: false }).limit(1000),
@@ -80,22 +112,48 @@ async function lerDoBanco(casaId: string): Promise<TudoDaCasa | null> {
     supabase.from('members').select('user_id,display_name,avatar,role,pix').order('created_at'),
     supabase.from('shopping_items').select('id,title,quantity,checked,checked_at,price,brand,added_by,created_at').order('created_at').limit(800),
     supabase.from('shopping_templates').select('id,title,quantity,uses').order('uses', { ascending: false }).limit(300),
-    supabase.from('purchases').select('id,purchased_on,store,total,item_count,priced_count,created_by,created_at,purchase_items(id,purchase_id,title,quantity,price,brand,ean)').order('purchased_on', { ascending: false }).limit(80),
+    supabase
+      .from('purchases')
+      .select('id,purchased_on,store,total,item_count,priced_count,created_by,created_at,purchase_items(id,purchase_id,title,quantity,price,brand,ean)')
+      .order('purchased_on', { ascending: false })
+      .limit(80),
     supabase.from('shop_others').select('id,list,title,price,link,done,done_at,created_by,created_at,repeat_days,repeat_until,private,room').order('created_at').limit(1000),
     supabase.from('households').select('market_budget,market_budget_period,market_budget_extra,market_budget_extra_from,market_store,fx,money_plan').eq('id', casaId).maybeSingle(),
     supabase.from('shop_aisles').select('key,aisle'),
     supabase.from('shop_eans').select('ean,title').limit(2000),
-    supabase.from('expenses').select('id,user_id,title,amount,category,day,private,bill_id,created_at,split,split_parts').gte('day', mes0).order('day', { ascending: false }).limit(3000),
+    supabase
+      .from('expenses')
+      .select('id,user_id,title,amount,category,day,private,bill_id,created_at,split,split_parts')
+      .gte('day', mes0)
+      .order('day', { ascending: false })
+      .limit(3000),
     supabase.from('incomes').select('user_id,amount,shared,currency,months'),
     supabase.from('income_extras').select('id,user_id,title,amount,currency,month,recurring,private').order('created_at', { ascending: false }).limit(2000),
     supabase.from('house_contribs').select('user_id,amount'),
     supabase.from('bill_shares').select('id,bill_id,month,user_id,amount,paid_on').gte('month', somarMeses(mesChave(), -12)).limit(5000),
     supabase.from('settlements').select('id,user_id,other_id,inbound,amount,day').gte('day', somarMeses(mesChave(), -13)).limit(5000),
-    supabase.from('cars').select('id,name,active,private,kind').order('created_at'),
-    supabase.from('fuel_logs').select('id,car_id,on_day,amount,km,paid_by,created_by,created_at').gte('on_day', somarMeses(mesChave(), -13)).order('on_day').limit(3000),
+    supabase.from('cars').select('id,name,active,private,kind,budget,budget_unit,budget_period,created_by').order('created_at'),
+    supabase
+      .from('fuel_logs')
+      .select('id,car_id,on_day,amount,km,paid_by,created_by,created_at,fuel,price,full_tank')
+      .gte('on_day', somarMeses(mesChave(), -13))
+      .order('on_day')
+      .limit(3000),
     supabase.from('car_items').select('id,car_id,title,active,every_months,every_km,warn_days,hist').order('created_at'),
+    supabase
+      .from('goals')
+      .select('id,title,emoji,kind,target,due,private,contrib,contributors,bill_id,status,created_by,created_at')
+      .in('kind', ['save', 'debt'])
+      .order('created_at'),
+    supabase.from('goal_entries').select('id,goal_id,user_id,amount,note,on_day,created_at,goals!inner(kind)').in('goals.kind', ['save', 'debt']).limit(5000),
   ]);
   if (r.some(x => x.error)) return null; // sem internet (ou o banco recusou): fica com a cópia
+  const objetivos = ((r[22].data ?? []) as Objetivo[]).map(g => ({ ...g, target: g.target == null ? null : Number(g.target), due: g.due ? String(g.due).slice(0, 10) : null }));
+  const ligadas = [...new Set(objetivos.map(g => g.bill_id).filter(Boolean))] as string[];
+  const pg = ligadas.length
+    ? await supabase.from('bill_payments').select('id,bill_id,month,amount,paid,paid_by,paid_on').in('bill_id', ligadas).limit(5000)
+    : { data: [], error: null };
+  if (pg.error) return null;
   const [t, c, b, p, e, m, s, f, pu, ou] = r.map(x => (x.data ?? []) as unknown[]);
   const casa = (r[10].data ?? {}) as Record<string, unknown>;
   const fx = casa.fx as { USD?: number; EUR?: number; at?: string } | null;
@@ -128,11 +186,24 @@ async function lerDoBanco(casaId: string): Promise<TudoDaCasa | null> {
     aportes: ((r[16].data ?? []) as Aporte[]).map(x => ({ ...x, amount: Number(x.amount) })),
     partes: ((r[17].data ?? []) as ParteConta[]).map(x => ({ ...x, amount: Number(x.amount), month: String(x.month).slice(0, 10) })),
     acertos: ((r[18].data ?? []) as Acerto[]).map(x => ({ ...x, amount: Number(x.amount), day: String(x.day).slice(0, 10) })),
-    carros: (r[19].data ?? []) as Carro[],
-    abastecimentos: ((r[20].data ?? []) as Abastecimento[]).map(x => ({ ...x, amount: Number(x.amount), km: x.km == null ? null : Number(x.km), on_day: String(x.on_day).slice(0, 10) })),
+    carros: ((r[19].data ?? []) as Carro[]).map(c => ({ ...c, budget: c.budget == null ? null : Number(c.budget) })),
+    abastecimentos: ((r[20].data ?? []) as Abastecimento[]).map(x => ({
+      ...x,
+      amount: Number(x.amount),
+      price: x.price == null ? null : Number(x.price),
+      km: x.km == null ? null : Number(x.km),
+      on_day: String(x.on_day).slice(0, 10),
+    })),
     itensCarro: (r[21].data ?? []) as ItemCarro[],
     cotacaoCasa: fx && (fx.USD || fx.EUR) ? { USD: fx.USD ? Number(fx.USD) : undefined, EUR: fx.EUR ? Number(fx.EUR) : undefined, at: fx.at } : null,
     planoDinheiro: (casa.money_plan as { mk?: boolean } | null) ?? null,
+    objetivos,
+    lancamentos: ((r[23].data ?? []) as (Lancamento & { goals?: unknown })[]).map(({ goals: _, ...x }) => ({
+      ...x,
+      amount: Number(x.amount),
+      on_day: String(x.on_day).slice(0, 10),
+    })),
+    pagamentosGuardar: ((pg.data ?? []) as Pagamento[]).map(x => ({ ...x, amount: Number(x.amount), month: String(x.month).slice(0, 10) })),
   };
 }
 
@@ -201,7 +272,29 @@ export function DadosProvider({ children }: { children: ReactNode }) {
       espera = setTimeout(recarregar, 800);
     };
     const canal = supabase.channel(`casa-${casaId}`);
-    for (const t of ['tasks', 'completions', 'bills', 'bill_payments', 'events', 'shopping_items', 'shopping_templates', 'purchases', 'shop_others', 'expenses', 'incomes', 'income_extras', 'house_contribs', 'bill_shares', 'settlements', 'cars', 'fuel_logs', 'car_items', 'members'])
+    for (const t of [
+      'tasks',
+      'completions',
+      'bills',
+      'bill_payments',
+      'events',
+      'shopping_items',
+      'shopping_templates',
+      'purchases',
+      'shop_others',
+      'expenses',
+      'incomes',
+      'income_extras',
+      'house_contribs',
+      'bill_shares',
+      'settlements',
+      'cars',
+      'fuel_logs',
+      'car_items',
+      'members',
+      'goals',
+      'goal_entries',
+    ])
       canal.on('postgres_changes', { event: '*', schema: 'public', table: t, filter: `household_id=eq.${casaId}` }, logo);
     canal.subscribe();
     return () => {
@@ -234,7 +327,12 @@ export function DadosProvider({ children }: { children: ReactNode }) {
       if (!eu || !casaId || i.valor == null) return () => {};
       const p: Pagamento = { id: novoId(), bill_id: i.c.id, month: i.mes, amount: i.valor, paid: true, paid_by: eu, paid_on: hojeStr() };
       mudar(d => ({ ...d, pagamentos: [...d.pagamentos, p] }));
-      gravarLinha('bill_payments', { id: p.id }, { ins: { household_id: casaId, bill_id: p.bill_id, month: p.month, amount: p.amount, paid: true, paid_by: eu, paid_on: p.paid_on } }, casaId);
+      gravarLinha(
+        'bill_payments',
+        { id: p.id },
+        { ins: { household_id: casaId, bill_id: p.bill_id, month: p.month, amount: p.amount, paid: true, paid_by: eu, paid_on: p.paid_on } },
+        casaId,
+      );
       return () => {
         mudar(d => ({ ...d, pagamentos: d.pagamentos.filter(x => x.id !== p.id) }));
         gravarLinha('bill_payments', { id: p.id }, { del: true }, casaId);
@@ -260,8 +358,19 @@ export function DadosProvider({ children }: { children: ReactNode }) {
         } else if (p.tipo === 'conta') {
           if (p.ja) continue;
           const row = {
-            household_id: casaId, title: p.titulo.slice(0, 80), private: false, amount: p.valor, variable: p.valor == null, due_day: p.diaVence,
-            recurring: true, month: null, currency: null, installments: null, start_month: p.inicio, active: true, created_by: eu,
+            household_id: casaId,
+            title: p.titulo.slice(0, 80),
+            private: false,
+            amount: p.valor,
+            variable: p.valor == null,
+            due_day: p.diaVence,
+            recurring: true,
+            month: null,
+            currency: null,
+            installments: null,
+            start_month: p.inicio,
+            active: true,
+            created_by: eu,
           };
           mudar(d => ({ ...d, contas: [...d.contas, { ...row, id, assigned_to: null, split: null, yearly: false, created_at: agora }] }));
           gravarLinha('bills', { id }, { ins: row }, casaId);
@@ -273,8 +382,15 @@ export function DadosProvider({ children }: { children: ReactNode }) {
           feitos.push(['events', id]);
         } else {
           const row = {
-            household_id: casaId, title: p.titulo.slice(0, 120), due_date: p.dia, due_time: p.hora, recurrence_days: p.repete, points: 10,
-            created_by: eu, private: false, opts: null,
+            household_id: casaId,
+            title: p.titulo.slice(0, 120),
+            due_date: p.dia,
+            due_time: p.hora,
+            recurrence_days: p.repete,
+            points: 10,
+            created_by: eu,
+            private: false,
+            opts: null,
           };
           mudar(d => ({ ...d, tarefas: [...d.tarefas, { ...row, id, status: 'open', assigned_to: null, completed_by: null, completed_at: null }] }));
           gravarLinha('tasks', { id }, { ins: row }, casaId);

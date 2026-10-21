@@ -2,14 +2,27 @@
    anotar, mudar e excluir um gasto (expenses) e a renda (incomes, house_contribs). As mesmas linhas que o PWA grava
    (payBill, billSave, endBill, gastoSave e saveIncome em js/bills.js e js/gastos.js), a parte da conta dividida (bill_shares,
    payShare), o acerto entre moradores (settlements), a chave Pix (members.pix), o mercado no acerto (households.money_plan)
-   e o gasto do carro feito (car_items.hist). Tudo pela fila: a tela muda na hora, e cada uma devolve o Desfazer. */
+   o gasto do carro feito (car_items.hist) e Guardar e quitar (goals, goal_entries e a conta "Guardar: …", saveGoal_ em js/goals.js). Tudo pela fila: a tela muda na hora, e cada uma devolve o Desfazer. */
 import { useCallback, useMemo } from 'react';
 
 import { brl, hojeStr, mesChave } from '@/lib/datas';
 import { useDados, type TudoDaCasa } from './dados';
 import { gravarLinha, novoId } from './fila';
 import type { ItemCarro, Vez } from './regras/carro';
-import { centavos, dividasDaConta, guardarValorAntigo, pagamentoDe, paga, partesDaConta, partesPagas, valorDoMes, type DadosDinheiro, type Gasto, type ParteConta } from './regras/dinheiro';
+import { guardarPorMes, type Lancamento, type Objetivo } from './regras/guardar';
+import {
+  centavos,
+  dividasDaConta,
+  guardarValorAntigo,
+  pagamentoDe,
+  paga,
+  partesDaConta,
+  partesPagas,
+  valorDoMes,
+  type DadosDinheiro,
+  type Gasto,
+  type ParteConta,
+} from './regras/dinheiro';
 import type { Conta, Pagamento } from './regras/hoje';
 
 /* os dados da casa com a cotação do dia, do jeito que as regras de Dinheiro leem */
@@ -37,6 +50,20 @@ export type FormConta = {
   mes: string;
   soEu: boolean;
   quemPaga: string | null;
+};
+
+/* o objetivo de juntar dinheiro ou quitar dívida (o formulário) */
+export type FormObjetivo = {
+  titulo: string;
+  tipo: 'save' | 'debt';
+  alvo: number;
+  prazo: string | null;
+  soEu: boolean;
+  /* juntar: criar a conta "Guardar: …" com quanto guardar por mês (null: o alvo dividido pelos meses do prazo) */
+  criarConta: boolean;
+  porMes: number | null;
+  /* quitar: a conta que abate a dívida */
+  conta: string | null;
 };
 
 export function useDinheiro() {
@@ -117,7 +144,8 @@ export function useDinheiro() {
           },
         };
       }
-      const id = novoId(), agora = new Date().toISOString();
+      const id = novoId(),
+        agora = new Date().toISOString();
       const ins = { ...row, active: true, currency: null, created_by: eu };
       mudar(d => ({ ...d, contas: [...d.contas, { ...ins, yearly: f.repete === 'y', id, split: null, created_at: agora }] }));
       gravarLinha('bills', { id }, { ins: { household_id: casaId, ...ins } }, casaId);
@@ -167,7 +195,12 @@ export function useDinheiro() {
       if (!eu || !casaId) return () => {};
       const x: Gasto = { ...g, id: novoId(), user_id: eu, bill_id: null, created_at: new Date().toISOString() };
       mudar(d => ({ ...d, gastos: [x, ...d.gastos] }));
-      gravarLinha('expenses', { id: x.id }, { ins: { household_id: casaId, user_id: eu, title: x.title, amount: x.amount, category: x.category, day: x.day, private: x.private, bill_id: null } }, casaId);
+      gravarLinha(
+        'expenses',
+        { id: x.id },
+        { ins: { household_id: casaId, user_id: eu, title: x.title, amount: x.amount, category: x.category, day: x.day, private: x.private, bill_id: null } },
+        casaId,
+      );
       return () => {
         mudar(d => ({ ...d, gastos: d.gastos.filter(e => e.id !== x.id) }));
         gravarLinha('expenses', { id: x.id }, { del: true }, casaId);
@@ -206,7 +239,9 @@ export function useDinheiro() {
   const salvarRenda = useCallback(
     (valor: number | null, casaVe: boolean, naCasa: number | null) => {
       if (!eu || !casaId) return;
-      const me = { household_id: casaId, user_id: eu }, oc = 'household_id,user_id', agora = new Date().toISOString();
+      const me = { household_id: casaId, user_id: eu },
+        oc = 'household_id,user_id',
+        agora = new Date().toISOString();
       const antiga = dados.rendas.find(r => r.user_id === eu);
       if (valor == null) {
         mudar(d => ({ ...d, rendas: d.rendas.filter(r => r.user_id !== eu), aportes: d.aportes.filter(a => a.user_id !== eu) }));
@@ -230,9 +265,12 @@ export function useDinheiro() {
   const pagarParte = useCallback(
     (c: Conta, k: string, uid: string, v: number) => {
       if (!eu || !casaId) return { frase: '', desfazer: () => {} };
-      const hoje = hojeStr(), doMes = (l: ParteConta[]) => l.filter(y => y.bill_id === c.id && y.month === k);
-      const antes = doMes(dados.partes), pg0 = pagamentoDe(c, k, dados.pagamentos);
-      let partes = [...dados.partes], pagamentos = [...dados.pagamentos];
+      const hoje = hojeStr(),
+        doMes = (l: ParteConta[]) => l.filter(y => y.bill_id === c.id && y.month === k);
+      const antes = doMes(dados.partes),
+        pg0 = pagamentoDe(c, k, dados.pagamentos);
+      let partes = [...dados.partes],
+        pagamentos = [...dados.pagamentos];
       const somar = (u: string, x: number) => {
         const ex = partes.find(y => y.bill_id === c.id && y.month === k && y.user_id === u);
         if (ex) {
@@ -279,18 +317,32 @@ export function useDinheiro() {
         } else frase = uid === eu ? `Sua parte: ${brl(v)}` : `Parte de ${nome(uid)}: ${brl(v)}`;
       }
       mudar(d => ({ ...d, partes, pagamentos }));
-      const pg1 = pagamentoDe(c, k, pagamentos), depois = doMes(partes);
+      const pg1 = pagamentoDe(c, k, pagamentos),
+        depois = doMes(partes);
       return {
         frase,
         /* as partes e o pagamento da conta voltam como estavam */
         desfazer: () => {
-          mudar(d => ({ ...d, partes: [...d.partes.filter(y => !(y.bill_id === c.id && y.month === k)), ...antes], pagamentos: [...d.pagamentos.filter(p => p.id !== pg1?.id), ...(pg0 ? [pg0] : [])] }));
+          mudar(d => ({
+            ...d,
+            partes: [...d.partes.filter(y => !(y.bill_id === c.id && y.month === k)), ...antes],
+            pagamentos: [...d.pagamentos.filter(p => p.id !== pg1?.id), ...(pg0 ? [pg0] : [])],
+          }));
           depois.forEach(x => {
             const o = antes.find(y => y.id === x.id);
             if (!o) gravarLinha('bill_shares', { id: x.id }, { del: true }, casaId);
             else if (o.amount !== x.amount) gravarLinha('bill_shares', { id: x.id }, { patch: { amount: o.amount, paid_on: o.paid_on } }, casaId);
           });
-          antes.filter(o => !depois.some(x => x.id === o.id)).forEach(o => gravarLinha('bill_shares', { id: o.id }, { ins: { household_id: casaId, bill_id: o.bill_id, month: o.month, user_id: o.user_id, amount: o.amount, paid_on: o.paid_on } }, casaId));
+          antes
+            .filter(o => !depois.some(x => x.id === o.id))
+            .forEach(o =>
+              gravarLinha(
+                'bill_shares',
+                { id: o.id },
+                { ins: { household_id: casaId, bill_id: o.bill_id, month: o.month, user_id: o.user_id, amount: o.amount, paid_on: o.paid_on } },
+                casaId,
+              ),
+            );
           if (!pg0 && pg1) gravarLinha('bill_payments', { id: pg1.id }, { del: true }, casaId);
           else if (pg0 && pg1 && (pg1.paid !== pg0.paid || pg1.amount !== pg0.amount))
             gravarLinha('bill_payments', { id: pg0.id }, { patch: { amount: pg0.amount, paid: pg0.paid, paid_by: pg0.paid_by, paid_on: pg0.paid_on } }, casaId);
@@ -350,7 +402,8 @@ export function useDinheiro() {
   const carroFeito = useCallback(
     (it: ItemCarro, v: number, dia: string, km: number | null) => {
       if (!eu || !casaId) return () => {};
-      const antes = it.hist, h: Vez = { d: dia, v: centavos(v), by: eu, ...(km != null ? { km } : {}) };
+      const antes = it.hist,
+        h: Vez = { d: dia, v: centavos(v), by: eu, ...(km != null ? { km } : {}) };
       const hist = [...(Array.isArray(antes) ? antes : []), h].slice(-200);
       const por = (x: Vez[] | null) => {
         mudar(d => ({ ...d, itensCarro: d.itensCarro.map(i => (i.id === it.id ? { ...i, hist: x } : i)) }));
@@ -362,5 +415,182 @@ export function useDinheiro() {
     [eu, casaId, mudar],
   );
 
-  return { pagarMes, despagar, salvarConta, tirarConta, anotarGasto, mudarGasto, excluirGasto, salvarRenda, pagarParte, acertar, salvarPix, dividirMercado, carroFeito };
+  /* Guardei, Tirei (valor negativo) ou Paguei */
+  const lancar = useCallback(
+    (g: Objetivo, v: number, dia: string) => {
+      if (!eu || !casaId) return () => {};
+      const e: Lancamento = { id: novoId(), goal_id: g.id, user_id: eu, amount: centavos(v), note: null, on_day: dia, created_at: new Date().toISOString() };
+      mudar(d => ({ ...d, lancamentos: [...d.lancamentos, e] }));
+      const { id: _, created_at: __, ...row } = e;
+      gravarLinha('goal_entries', { id: e.id }, { ins: { household_id: casaId, ...row } }, casaId);
+      return () => {
+        mudar(d => ({ ...d, lancamentos: d.lancamentos.filter(x => x.id !== e.id) }));
+        gravarLinha('goal_entries', { id: e.id }, { del: true }, casaId);
+      };
+    },
+    [eu, casaId, mudar],
+  );
+  const apagarLancamento = useCallback(
+    (e: Lancamento) => {
+      if (!casaId) return () => {};
+      mudar(d => ({ ...d, lancamentos: d.lancamentos.filter(x => x.id !== e.id) }));
+      gravarLinha('goal_entries', { id: e.id }, { del: true }, casaId);
+      return () => {
+        mudar(d => ({ ...d, lancamentos: [...d.lancamentos, e] }));
+        const { id: _, created_at: __, ...row } = e;
+        gravarLinha('goal_entries', { id: e.id }, { ins: { household_id: casaId, ...row } }, casaId);
+      };
+    },
+    [casaId, mudar],
+  );
+
+  /* criar ou mudar o objetivo; o novo de juntar pode criar a conta "Guardar: …", que sobe o objetivo a cada pagamento */
+  const salvarObjetivo = useCallback(
+    (f: FormObjetivo, antigo?: Objetivo | null) => {
+      if (!eu || !casaId) return { conta: false, id: '', desfazer: () => {} };
+      const sozinho = dados.membros.length < 2,
+        priv = f.soEu || sozinho;
+      const row = {
+        title: f.titulo,
+        target: f.alvo,
+        due: f.prazo,
+        private: priv,
+        contrib: priv ? 'me' : (antigo?.contrib ?? 'all'),
+        ...(f.tipo === 'debt' ? { bill_id: f.conta } : {}),
+      };
+      if (antigo) {
+        const volta = Object.fromEntries(Object.keys(row).map(k => [k, (antigo as Record<string, unknown>)[k] ?? null]));
+        mudar(d => ({ ...d, objetivos: d.objetivos.map(g => (g.id === antigo.id ? { ...g, ...row } : g)) }));
+        gravarLinha('goals', { id: antigo.id }, { patch: row }, casaId);
+        return {
+          conta: false,
+          id: antigo.id,
+          desfazer: () => {
+            mudar(d => ({ ...d, objetivos: d.objetivos.map(g => (g.id === antigo.id ? antigo : g)) }));
+            gravarLinha('goals', { id: antigo.id }, { patch: volta }, casaId);
+          },
+        };
+      }
+      const agora = new Date().toISOString(),
+        hoje = hojeStr();
+      const g: Objetivo = {
+        id: novoId(),
+        emoji: f.tipo === 'debt' ? '💳' : '🐷',
+        kind: f.tipo,
+        bill_id: null,
+        contributors: [],
+        status: 'active',
+        created_by: eu,
+        created_at: agora,
+        ...row,
+      };
+      let conta: Conta | null = null;
+      const pm = f.tipo === 'save' && f.criarConta ? guardarPorMes(f.alvo, f.porMes, f.prazo, hoje) : null;
+      if (pm) {
+        conta = {
+          id: novoId(),
+          title: `Guardar: ${f.titulo}`.slice(0, 60),
+          amount: pm.v,
+          variable: false,
+          due_day: Math.min(28, +hoje.slice(8)),
+          category: 'Guardar',
+          recurring: true,
+          month: null,
+          installments: pm.parcelas,
+          start_month: mesChave(),
+          private: priv,
+          active: true,
+          created_by: eu,
+          created_at: agora,
+          assigned_to: null,
+          currency: null,
+          split: null,
+          yearly: false,
+        } as Conta;
+        g.bill_id = conta.id;
+      }
+      mudar(d => ({ ...d, objetivos: [...d.objetivos, g], contas: conta ? [...d.contas, conta] : d.contas }));
+      if (conta) {
+        const { id: _, created_at: __, split: ___, yearly: ____, ...c } = conta as Conta & Record<string, unknown>;
+        gravarLinha('bills', { id: conta.id }, { ins: { household_id: casaId, ...c, pay_code: null } }, casaId);
+      }
+      const { id: _, created_at: __, ...ins } = g;
+      gravarLinha('goals', { id: g.id }, { ins: { household_id: casaId, ...ins } }, casaId);
+      return {
+        conta: !!conta,
+        id: g.id,
+        desfazer: () => {
+          mudar(d => ({ ...d, objetivos: d.objetivos.filter(x => x.id !== g.id), contas: conta ? d.contas.filter(c => c.id !== conta!.id) : d.contas }));
+          gravarLinha('goals', { id: g.id }, { del: true }, casaId);
+          if (conta) gravarLinha('bills', { id: conta.id }, { del: true }, casaId);
+        },
+      };
+    },
+    [eu, casaId, mudar, dados.membros.length],
+  );
+
+  /* excluir: os lançamentos saem junto (no banco, em cascata); a conta "Guardar" que o app criou sai junto, ou é encerrada se já
+     tem pagamento. O Desfazer traz tudo de volta */
+  const excluirObjetivo = useCallback(
+    (g: Objetivo) => {
+      if (!casaId) return { encerrou: false, desfazer: () => {} };
+      const b = g.bill_id ? dados.contas.find(c => c.id === g.bill_id) : null;
+      const auto = !!b && /^Guardar:/.test(b.title) && b.created_by === eu;
+      const usada = auto && [...dados.pagamentos, ...dados.pagamentosGuardar].some(p => p.bill_id === b!.id);
+      const ents = dados.lancamentos.filter(e => e.goal_id === g.id);
+      mudar(d => ({
+        ...d,
+        objetivos: d.objetivos.filter(x => x.id !== g.id),
+        lancamentos: d.lancamentos.filter(e => e.goal_id !== g.id),
+        contas: auto ? (usada ? d.contas.map(c => (c.id === b!.id ? { ...c, active: false } : c)) : d.contas.filter(c => c.id !== b!.id)) : d.contas,
+      }));
+      gravarLinha('goals', { id: g.id }, { del: true }, casaId);
+      if (auto) gravarLinha('bills', { id: b!.id }, usada ? { patch: { active: false } } : { del: true }, casaId);
+      return {
+        encerrou: usada,
+        desfazer: () => {
+          mudar(d => ({
+            ...d,
+            objetivos: [...d.objetivos, g],
+            lancamentos: [...d.lancamentos, ...ents],
+            contas: auto ? (usada ? d.contas.map(c => (c.id === b!.id ? b! : c)) : [...d.contas, b!]) : d.contas,
+          }));
+          const { id: _, created_at: __, ...gi } = g;
+          gravarLinha('goals', { id: g.id }, { ins: { household_id: casaId, ...gi } }, casaId);
+          ents.forEach(e => {
+            const { id: _i, created_at: _c, ...row } = e;
+            gravarLinha('goal_entries', { id: e.id }, { ins: { household_id: casaId, ...row } }, casaId);
+          });
+          if (auto) {
+            if (usada) gravarLinha('bills', { id: b!.id }, { patch: { active: true } }, casaId);
+            else {
+              const { id: _b, created_at: _bc, split: _s, yearly: _y, ...c } = b as Conta & Record<string, unknown>;
+              gravarLinha('bills', { id: b!.id }, { ins: { household_id: casaId, ...c } }, casaId);
+            }
+          }
+        },
+      };
+    },
+    [eu, casaId, mudar, dados.contas, dados.pagamentos, dados.pagamentosGuardar, dados.lancamentos],
+  );
+
+  return {
+    pagarMes,
+    despagar,
+    salvarConta,
+    tirarConta,
+    anotarGasto,
+    mudarGasto,
+    excluirGasto,
+    salvarRenda,
+    pagarParte,
+    acertar,
+    salvarPix,
+    dividirMercado,
+    carroFeito,
+    lancar,
+    apagarLancamento,
+    salvarObjetivo,
+    excluirObjetivo,
+  };
 }
