@@ -10,3 +10,4 @@ export * from './Vazio';
 export * from './Tela';
 export * from './Sol';
 export * from './Capa';
+export * from './Bloco';

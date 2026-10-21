@@ -65,7 +65,7 @@ function NovaCasa() {
 export default function Casas() {
   const { casas, escolherCasa, sair } = useSessao();
   return (
-    <Tela titulo={casas.length ? 'Suas casas' : 'Sua casa'}>
+    <Tela titulo={casas.length ? 'Suas casas' : 'Sua casa'} direita={<></>}>
       {casas.length ? (
         <Grupo rotulo="Abrir qual casa?" nota="Você troca depois em Eu › Casa aberta. A escolha vale só neste aparelho.">
           {casas.map(c => (

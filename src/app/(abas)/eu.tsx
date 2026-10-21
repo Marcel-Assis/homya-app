@@ -1,4 +1,5 @@
-/* Eu: como eu estou? Nesta fase, o perfil, a aparência (tema e cor) e a casa aberta. Hábitos e kits chegam na fase 4.
+/* Eu: como eu estou? Você no alto (o círculo com a sua inicial e a casa), os hábitos de hoje (fase 4), a aparência
+   (tema e as 6 paletas da marca) e a sua conta.
    O apelido é o exemplo da fila: muda na hora, mesmo sem internet, e chega ao banco quando ela volta. */
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -6,7 +7,7 @@ import { Check, House, LogOut, Moon, User } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { EscolherPaleta } from '@/components/EscolherPaleta';
-import { Botao, Campo, Grupo, Icone, Janela, Linha, Segmentado, Tela, Texto, useAviso } from '@/components/ui';
+import { Botao, Campo, Capa, Grupo, Icone, Janela, Linha, Segmentado, Tela, Texto, useAviso } from '@/components/ui';
 import { useSessao } from '@/dados/sessao';
 import { useTema, type PrefModo } from '@/tema/TemaProvider';
 
@@ -42,16 +43,30 @@ export default function Eu() {
   };
 
   return (
-    <Tela titulo="Eu">
-      <Grupo rotulo="Você">
-        <View className="flex-row items-center gap-3 px-4 py-3">
-          <Avatar nome={casa.display_name} tamanho={48} />
-          <Texto estilo="titulo" numberOfLines={1} className="flex-1">
+    <Tela titulo="Eu" contexto="Você">
+      <View className="mb-6 flex-row items-center gap-4">
+        <Avatar nome={casa.display_name} tamanho={60} />
+        <View className="flex-1">
+          <Texto estilo="titulo" numberOfLines={1}>
             {casa.display_name}
           </Texto>
+          <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
+            {casa.name}
+          </Texto>
         </View>
-        <Linha icone={User} titulo="Apelido" valor={casa.display_name} aoTocar={abrirApelido} />
-      </Grupo>
+      </View>
+
+      <Capa className="mb-6">
+        <Texto estilo="rotulo" className="text-capa-texto opacity-75">
+          Hábitos de hoje
+        </Texto>
+        <Texto estilo="titulo" className="mt-2 font-regular text-capa-texto">
+          Seus hábitos chegam na fase 4
+        </Texto>
+        <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">
+          Água, leitura, corrida e os outros, em anéis, com o toque do dia.
+        </Texto>
+      </Capa>
 
       <Grupo rotulo="Aparência" nota="O tema e a cor ficam só neste aparelho.">
         <View className="gap-3 px-4 py-3">
@@ -64,11 +79,9 @@ export default function Eu() {
         <EscolherPaleta />
       </Grupo>
 
-      <Grupo rotulo="Casa">
+      <Grupo rotulo="Sua conta">
+        <Linha icone={User} titulo="Apelido" valor={casa.display_name} aoTocar={abrirApelido} />
         <Linha icone={House} titulo="Casa aberta" valor={casa.name} aoTocar={casas.length > 1 ? () => setJanela('casa') : undefined} />
-      </Grupo>
-
-      <Grupo>
         <Linha icone={LogOut} titulo="Sair" perigo aoTocar={sair} />
       </Grupo>
 
