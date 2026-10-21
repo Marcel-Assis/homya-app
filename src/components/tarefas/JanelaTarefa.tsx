@@ -1,0 +1,437 @@
+/* A janela da tarefa (SHEETS.task do PWA, js/tasks.js): nova ou aberta para mudar. Campos na ordem o quê → quando → repete →
+   quem → quem vê → cômodo → passos; o botão principal no fim dos campos e Excluir embaixo, com Desfazer. Aberta para mudar, salva
+   ao fechar ("Salvar" no lugar do X); com erro, fica aberta. A de outra pessoa abre para ler, concluir e marcar os passos. */
+import { useRef, useState } from 'react';
+import { Pressable, TextInput, View } from 'react-native';
+import { Check, ChevronDown, ChevronRight, Circle, Pause, Play, Plus, ShoppingCart, X } from 'lucide-react-native';
+
+import { DiaEHora, lerHora } from '@/components/casa/Quando';
+import { DIAS_FICHAS, Erro, Rotulo, alternar } from '@/components/eu/campos';
+import { Botao, Campo, Fichas, Icone, Janela, Segmentado, Texto, useAviso, type CampoRef } from '@/components/ui';
+import { continuar, iniciar, minutosDe, parar, pausar, textoDoTempo, useCronometro } from '@/dados/cronometro';
+import { useCompras } from '@/dados/compras';
+import { useDados } from '@/dados/dados';
+import { novoId } from '@/dados/fila';
+import { comodosDe } from '@/dados/regras/casa';
+import type { Passo, Tarefa } from '@/dados/regras/hoje';
+import { colunasDe, compraDoPasso, erroDaTarefa, formDe, podeMudar, proximasVezes, regraDe, rotuloRepetir, type FormTarefa, type TipoRepetir } from '@/dados/regras/tarefas';
+import { useTarefas } from '@/dados/tarefas';
+import { curto, diaFalado, hojeStr, somarDias } from '@/lib/datas';
+import { useTema } from '@/tema/TemaProvider';
+
+/* alvo: { t } abre uma tarefa; { t: null } abre uma nova (no dia, se veio do Dia ou do Mês) */
+export type AlvoTarefa = { t: Tarefa | null; dia?: string } | null;
+
+export function JanelaTarefa({ alvo, aoFechar }: { alvo: AlvoTarefa; aoFechar: () => void }) {
+  if (!alvo) return <Janela aberta={false} titulo="" aoFechar={aoFechar} children={null} />;
+  return <Form key={alvo.t?.id ?? `nova-${alvo.dia ?? ''}`} t={alvo.t} dia={alvo.dia} aoFechar={aoFechar} />;
+}
+
+const HORAS = ['08:00', '12:00', '18:00', '20:00'];
+const CADA: [number, string][] = [
+  [1, 'Todo dia'],
+  [2, 'A cada 2 dias'],
+  [3, 'A cada 3 dias'],
+  [7, 'Toda semana'],
+  [15, 'A cada 15 dias'],
+  [30, 'A cada 30 dias'],
+];
+const nomeCurto = (nome: string) => nome.split(' ')[0];
+
+function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: () => void }) {
+  const { dados, eu } = useDados();
+  const { criar, salvar, excluir, pular, marcarPasso } = useTarefas();
+  const aviso = useAviso();
+  const hoje = hojeStr();
+  const [f, setF] = useState<FormTarefa>(() => ({ ...formDe(t, hoje), ...(dia && !t ? { dia } : {}) }));
+  const [erros, setErros] = useState<ReturnType<typeof erroDaTarefa>>({});
+  const junto = dados.membros.length > 1;
+  const pode = !t || !eu || podeMudar(t, eu, dados.membros);
+  const mudar = (p: Partial<FormTarefa>) => {
+    setF(x => ({ ...x, ...p }));
+    setErros({});
+  };
+
+  const gravar = () => {
+    const e = erroDaTarefa(f);
+    setErros(e);
+    if (Object.keys(e).length) return false;
+    if (t) {
+      const desfazer = salvar(t, f);
+      if (desfazer) aviso('Tarefa salva', { desfazer });
+      return true;
+    }
+    const r = criar(f);
+    if (!r) return false;
+    const c = colunasDe(f), com = !f.soEu && f.quem && f.quem !== eu ? dados.membros.find(m => m.user_id === f.quem)?.display_name : null;
+    aviso(`${c.title}: para ${diaFalado(c.due_date, hoje)}${c.due_time ? ` às ${c.due_time}` : ''}${f.soEu ? ' · só você vê' : com ? ` · com ${com}` : ''}`, { desfazer: r.desfazer });
+    return true;
+  };
+  const fechar = () => (pode && t ? gravar() && aoFechar() : aoFechar());
+
+  if (t && !pode) return <SoLer t={t} aoFechar={aoFechar} />;
+
+  const vezes = proximasVezes(f);
+  const comodos = comodosDe(dados.casa);
+  return (
+    <Janela aberta titulo={t ? t.title : 'Nova tarefa'} aoFechar={fechar} aoSalvar={t ? fechar : undefined}>
+      <Campo rotulo="O quê" value={f.titulo} onChangeText={v => mudar({ titulo: v })} placeholder="Lavar a louça" maxLength={80} autoFocus={!t} erro={erros.titulo} />
+
+      <DiaEHora
+        dia={f.dia}
+        hora={f.hora}
+        aoDia={d => mudar({ dia: d, semana: f.repete === 'w' ? f.semana : [new Date(`${d}T12:00:00`).getDay()], diaMes: Number(d.slice(8, 10)) })}
+        aoHora={h => mudar({ hora: h === f.hora && HORAS.includes(h) ? '' : (lerHora(h) ?? h) })}
+        horas={HORAS}
+        erro={erros.hora}
+      />
+
+      <View className="h-5" />
+      <Rotulo>Repete</Rotulo>
+      <Segmentado<TipoRepetir>
+        rotulo="Repete"
+        opcoes={[
+          ['', 'Não'],
+          ['d', 'Dias'],
+          ['w', 'Semana'],
+          ['m', 'Mês'],
+        ]}
+        valor={f.repete}
+        aoMudar={v => mudar({ repete: v })}
+      />
+      <View className="h-3" />
+      {f.repete === 'd' ? (
+        <Fichas rotulo="A cada quantos dias" opcoes={CADA.some(c => c[0] === f.cada) ? CADA : [...CADA, [f.cada, `A cada ${f.cada} dias`]]} valor={f.cada} aoTocar={v => mudar({ cada: v })} />
+      ) : f.repete === 'w' ? (
+        <Fichas rotulo="Dias da semana" opcoes={DIAS_FICHAS} valores={f.semana} aoTocar={d => mudar({ semana: alternar(f.semana, d) })} />
+      ) : f.repete === 'm' ? (
+        <>
+          <Fichas
+            rotulo="Dia do mês"
+            opcoes={[
+              [Number(f.dia.slice(8, 10)), `Dia ${Number(f.dia.slice(8, 10))}`],
+              [-1, 'Último dia'],
+            ]}
+            valor={f.diaMes}
+            aoTocar={v => mudar({ diaMes: v })}
+          />
+          <View className="h-3" />
+          <Campo
+            rotulo="Ou outro dia"
+            value={f.diaMes > 0 ? String(f.diaMes) : ''}
+            onChangeText={v => mudar({ diaMes: Number(v.replace(/\D/g, '').slice(0, 2)) || 0 })}
+            keyboardType="number-pad"
+            placeholder="5"
+          />
+          <Erro frase={erros.diaMes} />
+        </>
+      ) : null}
+      {vezes.length ? (
+        <Texto estilo="detalhe" tom="suave" className="mb-1 mt-2 px-2">
+          {`${rotuloRepetir(colunasDe(f).recurrence_days, regraDe(colunasDe(f)))}. Próximas: ${vezes.map(d => curto(d)).join(', ')}.`}
+        </Texto>
+      ) : null}
+
+      {junto ? (
+        <>
+          <View className="h-5" />
+          <Rotulo>Quem vê</Rotulo>
+          <Segmentado
+            rotulo="Quem vê"
+            opcoes={[
+              ['casa', 'A casa'],
+              ['eu', 'Só eu'],
+            ]}
+            valor={f.soEu ? 'eu' : 'casa'}
+            aoMudar={v => mudar({ soEu: v === 'eu' })}
+          />
+          {f.soEu ? (
+            <Texto estilo="detalhe" tom="suave" className="mt-2 px-2">
+              Só você vê e não conta pontos para a casa.
+            </Texto>
+          ) : (
+            <>
+              <View className="h-5" />
+              <Rotulo>Quem faz</Rotulo>
+              <Fichas
+                rotulo="Quem faz"
+                opcoes={[['', 'Qualquer pessoa'], ...dados.membros.map(m => [m.user_id, m.user_id === eu ? 'Eu' : nomeCurto(m.display_name)] as [string, string])]}
+                valor={f.quem}
+                aoTocar={v => mudar({ quem: v })}
+              />
+            </>
+          )}
+        </>
+      ) : null}
+
+      {!f.soEu ? (
+        <>
+          <View className="h-5" />
+          <Rotulo>Cômodo</Rotulo>
+          <Fichas rotulo="Cômodo" opcoes={[['', 'Nenhum'], ...comodos.map(c => [c.id, c.n] as [string, string])]} valor={f.comodo} aoTocar={v => mudar({ comodo: v })} />
+        </>
+      ) : null}
+
+      <View className="h-5" />
+      <Rotulo>Passos</Rotulo>
+      <Passos passos={f.passos} aoMudar={passos => mudar({ passos })} />
+
+      <View className="h-6" />
+      <Botao titulo={t ? 'Salvar' : 'Adicionar tarefa'} onPress={() => gravar() && aoFechar()} />
+      {t ? (
+        <>
+          <View className="h-2" />
+          <Concluir t={t} aoFeito={aoFechar} contorno />
+          {t.recurrence_days ? (
+            <Botao
+              titulo="Pular esta vez"
+              tipo="texto"
+              className="mt-2"
+              onPress={() => {
+                const r = pular(t);
+                if (!r) return;
+                aoFechar();
+                aviso(`${t.title}: fica para ${diaFalado(r.prox, hoje)}`, { desfazer: r.desfazer });
+              }}
+            />
+          ) : null}
+          <Botao
+            titulo={t.recurrence_days ? 'Excluir todas as vezes' : 'Excluir'}
+            tipo="perigo"
+            className="mt-2"
+            onPress={() => {
+              aoFechar();
+              aviso(`${t.title} excluída`, { desfazer: excluir(t) });
+            }}
+          />
+        </>
+      ) : null}
+    </Janela>
+  );
+
+  /* os passos de uma tarefa da outra pessoa também se marcam: grava na hora */
+  function SoLer({ t, aoFechar }: { t: Tarefa; aoFechar: () => void }) {
+    const quem = t.assigned_to ? dados.membros.find(m => m.user_id === t.assigned_to)?.display_name : null;
+    const por = dados.membros.find(m => m.user_id === t.created_by)?.display_name ?? 'outra pessoa';
+    return (
+      <Janela aberta titulo={t.title} aoFechar={aoFechar}>
+        <Texto className="mb-1 px-2">{`Para ${diaFalado(t.due_date, hoje)}${t.due_time ? ` às ${t.due_time.slice(0, 5)}` : ''}`}</Texto>
+        <Texto estilo="detalhe" tom="suave" className="mb-5 px-2">
+          {[rotuloRepetir(t.recurrence_days, regraDe(t)), quem ? `com ${quem}` : 'qualquer pessoa'].join(' · ')}
+        </Texto>
+        {t.subtasks?.length ? (
+          <>
+            <Rotulo>Passos</Rotulo>
+            <View className="mb-5 overflow-hidden rounded-lg border border-border bg-card">
+              {t.subtasks.map(p => (
+                <LinhaPasso key={p.id} p={p} aoMarcar={() => marcarPasso(t, p.id)} />
+              ))}
+            </View>
+          </>
+        ) : null}
+        <Concluir t={t} aoFeito={aoFechar} />
+        <Texto estilo="detalhe" tom="suave" className="mt-4 px-2">
+          {`Quem criou muda esta tarefa: ${por}.`}
+        </Texto>
+      </Janela>
+    );
+  }
+}
+
+/* Concluir: o toque de sempre e, abrindo "Quem fez, que dia e quanto tempo", concluir por outra pessoa (ou a dois), num dia que
+   passou (até anteontem, como o PWA) e com o tempo que levou. O cronômetro mora aqui: começa, pausa e, ao concluir, dá os minutos. */
+const TEMPOS: [number, string][] = [
+  [5, '5 min'],
+  [15, '15 min'],
+  [30, '30 min'],
+  [60, '1 h'],
+];
+function Concluir({ t, aoFeito, contorno }: { t: Tarefa; aoFeito: () => void; contorno?: boolean }) {
+  const { dados, eu, concluir } = useDados();
+  const aviso = useAviso();
+  const crono = useCronometro(true);
+  const meu = crono?.tarefa === t.id ? crono : null;
+  const [abrir, setAbrir] = useState(false);
+  const [por, setPor] = useState<string[]>(eu ? [eu] : []);
+  const [dia, setDia] = useState(hojeStr());
+  const [min, setMin] = useState(0);
+  const [outro, setOutro] = useState('');
+  const junto = dados.membros.length > 1 && !t.private;
+  const minutos = min || Number(outro) || (meu ? minutosDe(meu) : 0);
+  const feito = () => {
+    const desfazer = concluir(t, { por, dia, minutos: minutos || undefined });
+    if (meu) parar();
+    aoFeito();
+    const quem = por.length === 1 && por[0] !== eu ? ` por ${nomeCurto(dados.membros.find(m => m.user_id === por[0])?.display_name ?? '')}` : '';
+    aviso(`Feita${quem}: ${t.title}${minutos ? ` · ${minutos} min` : ''}`, { desfazer });
+  };
+  return (
+    <>
+      {meu ? (
+        <View className="mb-3 flex-row items-center gap-3 rounded-lg border border-border bg-card px-4 py-2">
+          <Texto estilo="numero" className="flex-1" accessibilityLabel={`Cronômetro: ${textoDoTempo(meu)}`}>
+            {textoDoTempo(meu)}
+          </Texto>
+          <Pressable accessibilityRole="button" accessibilityLabel={meu.inicio ? 'Pausar o cronômetro' : 'Continuar o cronômetro'} onPress={() => (meu.inicio ? pausar() : continuar())} className="min-h-toque min-w-toque items-center justify-center">
+            <Icone icone={meu.inicio ? Pause : Play} tamanho={22} />
+          </Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Parar o cronômetro sem concluir" onPress={parar} className="min-h-toque min-w-toque items-center justify-center">
+            <Icone icone={X} tamanho={20} cor="muted-foreground" />
+          </Pressable>
+        </View>
+      ) : null}
+      <Botao titulo={meu ? `Concluir · ${minutosDe(meu)} min` : 'Concluir'} tipo={contorno ? 'contorno' : 'principal'} onPress={feito} />
+      {!meu ? <Botao titulo="Começar cronômetro" tipo="texto" icone={Play} className="mt-2" onPress={() => iniciar(t.id, t.title)} /> : null}
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: abrir }} onPress={() => setAbrir(v => !v)} className="mt-1 min-h-toque flex-row items-center justify-center gap-2">
+        <Texto estilo="detalhe" tom="suave">
+          {junto ? 'Quem fez, que dia e quanto tempo' : 'Que dia e quanto tempo'}
+        </Texto>
+        <Icone icone={abrir ? ChevronDown : ChevronRight} tamanho={16} cor="muted-foreground" />
+      </Pressable>
+      {abrir ? (
+        <View className="mb-2 mt-2">
+          {junto ? (
+            <>
+              <Rotulo>Quem fez</Rotulo>
+              <Fichas
+                rotulo="Quem fez"
+                opcoes={dados.membros.map(m => [m.user_id, m.user_id === eu ? 'Eu' : nomeCurto(m.display_name)] as [string, string])}
+                valores={por}
+                aoTocar={u => setPor(p => (p.includes(u) ? (p.length > 1 ? p.filter(x => x !== u) : p) : [...p, u]))}
+              />
+              {por.length > 1 ? (
+                <Texto estilo="detalhe" tom="suave" className="mt-2 px-2">
+                  Os pontos se dividem entre quem fez.
+                </Texto>
+              ) : null}
+              <View className="h-5" />
+            </>
+          ) : null}
+          <Rotulo>Que dia</Rotulo>
+          <Fichas
+            rotulo="Que dia"
+            opcoes={[
+              [hojeStr(), 'Hoje'],
+              [somarDias(hojeStr(), -1), 'Ontem'],
+              [somarDias(hojeStr(), -2), 'Anteontem'],
+            ]}
+            valor={dia}
+            aoTocar={setDia}
+          />
+          <View className="h-5" />
+          <Rotulo>Quanto tempo levou</Rotulo>
+          <Fichas
+            rotulo="Quanto tempo levou"
+            opcoes={TEMPOS}
+            valor={min || null}
+            aoTocar={v => {
+              setMin(v === min ? 0 : v);
+              setOutro('');
+            }}
+          />
+          <View className="h-3" />
+          <Campo
+            rotulo="Ou outro, em minutos"
+            value={outro}
+            onChangeText={v => {
+              setOutro(v.replace(/\D/g, '').slice(0, 3));
+              setMin(0);
+            }}
+            keyboardType="number-pad"
+            placeholder="45"
+          />
+        </View>
+      ) : null}
+    </>
+  );
+}
+
+/* o passo que foi para a lista de Compras leva a ligação embaixo do nome (.lk do PWA); o carrinho na linha o põe lá */
+function LinhaPasso({ p, aoMarcar, aoTirar, aoComprar }: { p: Passo; aoMarcar: () => void; aoTirar?: () => void; aoComprar?: () => void }) {
+  return (
+    <View className="min-h-toque flex-row items-center border-b border-border pl-2 pr-1 last:border-b-0">
+      <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: p.done }} accessibilityLabel={p.t} onPress={aoMarcar} className="min-h-toque flex-1 flex-row items-center gap-3 px-2 py-2">
+        <Icone icone={p.done ? Check : Circle} tamanho={20} cor={p.done ? 'success' : 'muted-foreground'} />
+        <View className="flex-1">
+          <Texto className={p.done ? 'text-muted-foreground line-through' : undefined}>{p.t}</Texto>
+          {p.shop ? (
+            <View className="flex-row items-center gap-1">
+              <Icone icone={ShoppingCart} tamanho={13} cor="muted-foreground" />
+              <Texto estilo="detalhe" tom="suave">
+                Na lista de Compras
+              </Texto>
+            </View>
+          ) : null}
+        </View>
+      </Pressable>
+      {aoComprar && !p.shop && !p.done ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={`Pôr ${p.t} na lista de Compras`} onPress={aoComprar} className="min-h-toque min-w-toque items-center justify-center">
+          <Icone icone={ShoppingCart} tamanho={18} cor="muted-foreground" />
+        </Pressable>
+      ) : null}
+      {aoTirar ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={`Tirar o passo ${p.t}`} onPress={aoTirar} className="min-h-toque min-w-toque items-center justify-center">
+          <Icone icone={X} tamanho={18} cor="muted-foreground" />
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+/* a lista de passos no formulário: marcar, tirar e o campo do próximo (Enter ou +), que continua aberto */
+function Passos({ passos, aoMudar }: { passos: Passo[]; aoMudar: (p: Passo[]) => void }) {
+  const { cores } = useTema();
+  const { anotarItem } = useCompras();
+  const aviso = useAviso();
+  const campo = useRef<CampoRef>(null);
+  /* põe na lista (o mesmo item já lá conta como posto) e marca o passo; o Desfazer tira dos dois */
+  const comprar = (p: Passo) => {
+    const nome = compraDoPasso(p), r = anotarItem(nome);
+    if (!r.ja && !r.desfazer) return;
+    aoMudar(passos.map(x => (x.id === p.id ? { ...x, shop: true } : x)));
+    aviso(`${nome} na lista de Compras`, {
+      desfazer: () => {
+        r.desfazer?.();
+        aoMudar(passos.map(x => (x.id === p.id ? { ...x, shop: undefined } : x)));
+      },
+    });
+  };
+  const [texto, setTexto] = useState('');
+  const pôr = () => {
+    const t = texto.replace(/\s+/g, ' ').trim().slice(0, 80);
+    if (!t) return;
+    aoMudar([...passos, { id: novoId().slice(0, 8), t, done: false }]);
+    setTexto('');
+    campo.current?.focus();
+  };
+  return (
+    <View className="overflow-hidden rounded-lg border border-border bg-card">
+      {passos.map(p => (
+        <LinhaPasso
+          key={p.id}
+          p={p}
+          aoMarcar={() => aoMudar(passos.map(x => (x.id === p.id ? { ...x, done: !x.done } : x)))}
+          aoTirar={() => aoMudar(passos.filter(x => x.id !== p.id))}
+          aoComprar={() => comprar(p)}
+        />
+      ))}
+      <View className="min-h-toque flex-row items-center pl-4 pr-1">
+        <TextInput
+          ref={campo}
+          value={texto}
+          onChangeText={setTexto}
+          onSubmitEditing={pôr}
+          submitBehavior="submit"
+          returnKeyType="done"
+          placeholder={passos.length ? 'Mais um passo' : 'Primeiro passo, como “separar a roupa”'}
+          placeholderTextColor={cores['muted-foreground']}
+          accessibilityLabel="Novo passo"
+          className="min-h-toque flex-1 font-regular text-corpo text-foreground"
+        />
+        <Pressable accessibilityRole="button" accessibilityLabel="Adicionar passo" disabled={!texto.trim()} onPress={pôr} className="min-h-toque min-w-toque items-center justify-center disabled:opacity-40">
+          <Icone icone={Plus} tamanho={22} />
+        </Pressable>
+      </View>
+    </View>
+  );
+}

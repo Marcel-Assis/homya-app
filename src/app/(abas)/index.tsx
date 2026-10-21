@@ -1,23 +1,31 @@
 /* Hoje: o que eu faço hoje? O bom-dia grande e fino, com o nome em negrito; logo abaixo, a capa Agora (o cartão preto
    com o sol) com a próxima coisa e o botão que resolve; depois, o resto do dia numa lista só (o que venceu, o que tem hora,
-   o resto), até 8 linhas e "Ver mais"; a votação da casa que fecha hoje, inteira, acima da lista; a linha do mercado e a
-   "Para você responder (N)", que abre o sino; o que você já fez hoje, recolhido; depois das 20h, o Amanhã; o Próximo passo; e,
-   no fim, a linha da casa e o Editar (os blocos que a pessoa liga). Só o que é seu. */
+   o resto), até 8 linhas e "Ver mais", com o gasto do carro que venceu e os hábitos de hoje (o toque do dia na linha, como
+   "+ copo"); o pedido que vence hoje, inteiro, acima da lista; a linha do mercado e a "Para você responder (N)",
+   que abre o sino; o que você já fez hoje, recolhido; depois das 20h, o Amanhã; o Próximo passo; e, no fim, a linha da casa
+   e o Editar (os blocos que a pessoa liga). Só o que é seu. */
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Bell, CalendarDays, Check, ChevronDown, ChevronRight, ShoppingCart } from 'lucide-react-native';
+import { Bell, CalendarDays, Check, ChevronDown, ChevronRight, ListChecks, ShoppingCart } from 'lucide-react-native';
 
 import { useAbrirAnotar } from '@/components/Anotar';
 import { LinhaPedido } from '@/components/casa/Pedido';
-import { JanelaConta, JanelaPagar } from '@/components/dinheiro/Janelas';
+import { JanelaCarroFeito, JanelaConta, JanelaPagar } from '@/components/dinheiro/Janelas';
 import { BlocoAmanha, EditarHoje, LinhaDaCasa, ProximoPasso, useBlocosDoHoje } from '@/components/hoje/Blocos';
 import { IconeHomya } from '@/components/IconesHomya';
+import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
+import { LinhaHabito } from '@/components/eu/LinhaHabito';
 import { useSino } from '@/components/Sino';
+import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
+import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
 import { Capa, Grupo, Icone, Linha, LinhaItem, Tela, Texto, Vazio, useAviso } from '@/components/ui';
-import { usePedidos } from '@/dados/casa';
+import { pedidosDoHoje } from '@/dados/regras/pedidos';
 import { useDados } from '@/dados/dados';
-import { cortar, montarHoje, type Conta, type ItemHoje } from '@/dados/regras/hoje';
+import { useCtxHabitos } from '@/dados/habitos';
+import { cortar, ehMinha, montarHoje, type Conta, type ItemHoje } from '@/dados/regras/hoje';
+import { carroNoHoje, habitosNoHoje } from '@/dados/regras/hoje-mais';
+import type { ItemCarro } from '@/dados/regras/carro';
 import { useSessao } from '@/dados/sessao';
 import { brl, diaPorExtenso, hojeStr, saudacao } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
@@ -32,19 +40,30 @@ export default function Hoje() {
   const anotar = useAbrirAnotar();
   const router = useRouter();
   const sino = useSino();
-  const pedidos = usePedidos();
-  /* a votação que fecha hoje vai inteira no alto; as outras viram a linha "Para você responder", que abre o sino */
-  const pedidoHoje = pedidos.find(p => p.hoje) ?? null;
-  const outrosPedidos = pedidos.filter(p => p !== pedidoHoje);
+  /* o pedido que vence hoje vai inteiro no alto; os outros viram a linha "Para você responder", que abre o sino */
+  const P = pedidosDoHoje(sino.pedidos);
   const [verMais, setVerMais] = useState(false);
   const [verFeitas, setVerFeitas] = useState(false);
   /* a conta que varia, dividida ou em outra moeda abre a mesma janela de pagar de Dinheiro */
   const [pagarConta, setPagarConta] = useState<{ c: Conta; k: string } | null>(null);
   const [abrirConta, setAbrirConta] = useState<Conta | null>(null);
   const bloco = useBlocosDoHoje();
+  const [alvo, setAlvo] = useState<AlvoTarefa>(null);
+  const [comp, setComp] = useState<AlvoCompromisso>(null);
   const nome = casa?.display_name ?? 'você';
   const dia = diaPorExtenso();
-  const h = useMemo(() => (eu ? montarHoje(dados, eu, hojeStr(), minAgora()) : null), [dados, eu]);
+  const ctxH = useCtxHabitos();
+  const [habito, setHabito] = useState<AlvoHabito>(null);
+  const [carroItem, setCarroItem] = useState<ItemCarro | null>(null);
+  const h = useMemo(() => {
+    if (!eu) return null;
+    const hoje = hojeStr();
+    const tarefas = dados.tarefas.filter(t => t.status === 'open' && t.due_date <= hoje && ehMinha(t, eu, dados.membros));
+    return montarHoje(dados, eu, hoje, minAgora(), {
+      carro: carroNoHoje(dados.carros, dados.abastecimentos, dados.itensCarro, dados.membros, eu, hoje),
+      habitos: ctxH ? habitosNoHoje(ctxH, tarefas) : [],
+    });
+  }, [dados, eu, ctxH]);
 
   /* o círculo (e o botão da capa): conclui a tarefa ou paga a conta, com Desfazer no aviso */
   const resolver = (i: ItemHoje) => {
@@ -58,8 +77,23 @@ export default function Hoje() {
     }
   };
   const linha = (i: ItemHoje) =>
-    i.tipo === 'compromisso' ? (
-      <LinhaItem key={i.id} titulo={i.titulo} detalhe={i.detalhe} icone={CalendarDays} />
+    i.tipo === 'habito' && ctxH ? (
+      <LinhaHabito key={i.id} g={i.g} c={ctxH} rapido aoAbrir={() => setHabito({ id: i.g.id })} />
+    ) : i.tipo === 'carro' ? (
+      <LinhaItem
+        key={i.id}
+        titulo={i.titulo}
+        detalhe={i.detalhe}
+        estado={i.estado}
+        direita={i.valor != null ? brl(i.valor) : undefined}
+        rotuloConcluir={`Marcar ${i.titulo} como feita`}
+        abreAntes
+        aoConcluir={() => setCarroItem(i.it)}
+        aoTocar={() => router.navigate('/carro')}
+        rotuloTocar={`Abrir o carro: ${i.titulo}`}
+      />
+    ) : i.tipo === 'compromisso' ? (
+      <LinhaItem key={i.id} titulo={i.titulo} detalhe={i.detalhe} icone={CalendarDays} aoTocar={() => setComp({ e: i.e })} />
     ) : (
       <LinhaItem
         key={i.id}
@@ -70,6 +104,7 @@ export default function Hoje() {
         rotuloConcluir={i.tipo === 'conta' ? `Pagar ${i.titulo}` : `Concluir ${i.titulo}`}
         aoConcluir={() => resolver(i)}
         abreAntes={i.tipo === 'conta' && (!i.simples || i.valor == null)}
+        aoTocar={i.tipo === 'tarefa' ? () => setAlvo({ t: i.t }) : undefined}
       />
     );
 
@@ -129,10 +164,10 @@ export default function Hoje() {
         )}
       </Capa>
 
-      {/* 2. A votação da casa que fecha hoje, com a resposta na linha */}
-      {pedidoHoje ? (
+      {/* 2. O pedido que vence hoje (votação que fecha, surpresa, sequência), com a resposta na linha */}
+      {P.alto ? (
         <Grupo rotulo="Para você responder">
-          <LinhaPedido p={pedidoHoje} />
+          <LinhaPedido p={P.alto} />
         </Grupo>
       ) : null}
 
@@ -162,13 +197,12 @@ export default function Hoje() {
         </Grupo>
       ) : null}
 
-      {/* 4. O mercado e o que espera a sua resposta, a um toque */}
-      {(nCompras && bloco('mercado')) || outrosPedidos.length ? (
-        <Grupo>
-          {nCompras && bloco('mercado') ? <Linha icone={ShoppingCart} titulo="Mercado" valor={`${nCompras} ${nCompras === 1 ? 'item' : 'itens'}`} aoTocar={() => router.navigate('/compras')} /> : null}
-          {outrosPedidos.length ? <Linha icone={Bell} titulo="Para você responder" valor={String(sino.n)} aoTocar={sino.abrir} /> : null}
-        </Grupo>
-      ) : null}
+      {/* 4. O mercado, todas as tarefas e o que espera a sua resposta, a um toque */}
+      <Grupo>
+        {nCompras && bloco('mercado') ? <Linha icone={ShoppingCart} titulo="Mercado" valor={`${nCompras} ${nCompras === 1 ? 'item' : 'itens'}`} aoTocar={() => router.navigate('/compras')} /> : null}
+        <Linha icone={ListChecks} titulo="Todas as tarefas" valor={String(dados.tarefas.filter(t => t.status === 'open').length)} aoTocar={() => router.navigate('/tarefas')} />
+        {P.resto.length ? <Linha icone={Bell} titulo="Para você responder" valor={String(P.n)} aoTocar={sino.abrir} /> : null}
+      </Grupo>
 
       {/* 5. O que já foi feito, recolhido */}
       {h?.feitas.length ? (
@@ -196,6 +230,10 @@ export default function Hoje() {
 
       <JanelaPagar alvo={pagarConta} aoFechar={() => setPagarConta(null)} aoAbrirConta={c => (setPagarConta(null), setAbrirConta(c))} />
       <JanelaConta aberta={!!abrirConta} conta={abrirConta} mes={pagarConta?.k ?? hojeStr().slice(0, 8) + '01'} aoFechar={() => setAbrirConta(null)} />
+      <JanelaHabito alvo={habito} aoFechar={() => setHabito(null)} />
+      <JanelaCarroFeito item={carroItem} aoFechar={() => setCarroItem(null)} />
+      <JanelaTarefa alvo={alvo} aoFechar={() => setAlvo(null)} />
+      <JanelaCompromisso alvo={comp} aoFechar={() => setComp(null)} />
     </Tela>
   );
 }

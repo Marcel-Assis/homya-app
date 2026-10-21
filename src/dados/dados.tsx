@@ -7,15 +7,16 @@ import { AppState } from 'react-native';
 
 import { ler, gravar } from '@/lib/guardado';
 import { diaLocal, hojeStr, mesChave, somarDias, somarMeses } from '@/lib/datas';
-import { chamarFuncao, gravarLinha, novoId, ouvirFila, tirarDaFila } from './fila';
+import { anotarMinutos, chamarFuncao, gravarLinha, novoId, ouvirFila, tirarDaFila } from './fila';
 import { useCotacao } from './cotacao';
 import { ehRpc } from './fila-regras';
 import type { Parte } from './regras/anotar';
-import type { Compra, Frequente, ItemCompra, ItemLista, OutroItem, Verba } from './regras/compras';
-import type { Abastecimento, Carro, ItemCarro } from './regras/carro';
-import type { Acerto, Aporte, Cotacao, Extra, Gasto, ParteConta, Renda } from './regras/dinheiro';
+import type { Compra, DiaMercado, Frequente, ItemCompra, ItemLista, Ordens, OutroItem, Verba } from './regras/compras';
+import { carroDe, type Abastecimento, type Carro, type ItemCarro } from './regras/carro';
+import { centavos, tipoDoGasto, type Acerto, type Aporte, type Cotacao, type Extra, type Gasto, type ParteConta, type Renda } from './regras/dinheiro';
 import type { Lancamento, Objetivo } from './regras/guardar';
-import type { Conclusao, Conta, Dados, ItemHoje, Pagamento, Tarefa } from './regras/hoje';
+import { tipoDaConta, type PlanoDinheiro } from './regras/plano';
+import type { ComoConcluir, Conclusao, Conta, Dados, ItemHoje, Pagamento, Tarefa } from './regras/hoje';
 import { ehHabito, type Entrada, type Habito } from './regras/habitos/base';
 import type { NotaSemana } from './regras/habitos/mes';
 import { useSessao } from './sessao';
@@ -33,7 +34,8 @@ export type TudoDaCasa = Dados & {
   frequentes: Frequente[];
   idas: Compra[];
   itensIdas: ItemCompra[];
-  mercado: Verba & { loja: string | null };
+  /* a verba, o Dia do mercado (dia, hora, repetir) e a ordem das seções de cada mercado (aisle_orders) */
+  mercado: Verba & DiaMercado & { loja: string | null; ordens: Ordens };
   secoes: Record<string, string>;
   /* outras listas (Farmácia, Livros…), fora do mercado */
   outros: OutroItem[];
@@ -50,9 +52,10 @@ export type TudoDaCasa = Dados & {
   carros: Carro[];
   abastecimentos: Abastecimento[];
   itensCarro: ItemCarro[];
-  /* a cotação que a casa guardou (households.fx) e o plano do dinheiro (money_plan; mk: o mercado entra no acerto) */
+  /* a cotação que a casa guardou (households.fx) e o plano do dinheiro (money_plan: a divisão, a parte de cada tipo, os limites
+     e mk, o mercado no acerto; src/dados/regras/plano.ts) */
   cotacaoCasa: { USD?: number; EUR?: number; at?: string } | null;
-  planoDinheiro: { mk?: boolean } | null;
+  planoDinheiro: PlanoDinheiro | null;
   /* Guardar e quitar: os objetivos de juntar dinheiro e de quitar dívida, os lançamentos deles e todos os pagamentos das contas
      ligadas (os de antes dos 4 meses que Dinheiro lê também contam no que já foi guardado) */
   objetivos: Objetivo[];
@@ -109,7 +112,7 @@ const VAZIO: TudoDaCasa = {
   frequentes: [],
   idas: [],
   itensIdas: [],
-  mercado: { valor: null, periodo: null, loja: null },
+  mercado: { valor: null, periodo: null, loja: null, dia: null, hora: null, repete: null, val: null, ordens: null },
   secoes: {},
   outros: [],
   eans: {},
@@ -182,7 +185,7 @@ type Ctx = {
   carregando: boolean;
   doBanco: boolean;
   eu: string | null;
-  concluir: (t: Tarefa) => () => void;
+  concluir: (t: Tarefa, o?: ComoConcluir) => () => void;
   pagar: (i: Extract<ItemHoje, { tipo: 'conta' }>) => () => void;
   anotar: (ps: Parte[]) => { n: number; desfazer: () => void };
   recarregar: () => void;
@@ -228,10 +231,10 @@ async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | 
     /* members: tudo, para a foto (v155) vir quando a coluna existir */
     supabase.from('members').select('*').order('created_at'),
     supabase.from('shopping_items').select('id,title,quantity,checked,checked_at,price,brand,added_by,created_at').order('created_at').limit(800),
-    supabase.from('shopping_templates').select('id,title,quantity,uses').order('uses', { ascending: false }).limit(300),
+    supabase.from('shopping_templates').select('id,title,quantity,uses,repeat_days,repeat_next,repeat_ask,stock,stock_at').order('uses', { ascending: false }).limit(300),
     supabase
       .from('purchases')
-      .select('id,purchased_on,store,total,item_count,priced_count,created_by,created_at,purchase_items(id,purchase_id,title,quantity,price,brand,ean)')
+      .select('id,purchased_on,store,total,item_count,priced_count,created_by,created_at,discount,cnpj,purchase_items(id,purchase_id,title,quantity,price,brand,ean,code)')
       .order('purchased_on', { ascending: false })
       .limit(80),
     supabase.from('shop_others').select('id,list,title,price,link,done,done_at,created_by,created_at,repeat_days,repeat_until,private,room').order('created_at').limit(1000),
@@ -292,7 +295,7 @@ async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | 
   const casa = (r[10].data ?? {}) as Record<string, unknown>;
   const fx = casa.fx as { USD?: number; EUR?: number; at?: string } | null;
   const brutas = pu as (Compra & { purchase_items?: ItemCompra[] })[];
-  const idas = brutas.map(({ purchase_items: _, ...x }) => ({ ...x, purchased_on: String(x.purchased_on).slice(0, 10), total: Number(x.total) }));
+  const idas = brutas.map(({ purchase_items: _, ...x }) => ({ ...x, purchased_on: String(x.purchased_on).slice(0, 10), total: Number(x.total), discount: x.discount == null ? null : Number(x.discount) }));
   return {
     tarefas: t as Tarefa[],
     conclusoes: c as Conclusao[],
@@ -310,6 +313,11 @@ async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | 
       extra: casa.market_budget_extra == null ? null : Number(casa.market_budget_extra),
       extraDesde: (casa.market_budget_extra_from as string) ?? null,
       loja: (casa.market_store as string) ?? null,
+      dia: casa.market_day ? String(casa.market_day).slice(0, 10) : null,
+      hora: (casa.market_time as string) ?? null,
+      repete: (casa.market_repeat as DiaMercado['repete']) ?? null,
+      val: casa.market_repeat_val == null ? null : Number(casa.market_repeat_val),
+      ordens: (casa.aisle_orders as Ordens) ?? null,
     },
     secoes: Object.fromEntries(((r[11].data ?? []) as { key: string; aisle: string }[]).map(x => [x.key, x.aisle])),
     outros: (ou as OutroItem[]).map(x => ({ ...x, price: x.price == null ? null : Number(x.price) })),
@@ -330,7 +338,7 @@ async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | 
     })),
     itensCarro: (r[21].data ?? []) as ItemCarro[],
     cotacaoCasa: fx && (fx.USD || fx.EUR) ? { USD: fx.USD ? Number(fx.USD) : undefined, EUR: fx.EUR ? Number(fx.EUR) : undefined, at: fx.at } : null,
-    planoDinheiro: (casa.money_plan as { mk?: boolean } | null) ?? null,
+    planoDinheiro: (casa.money_plan as PlanoDinheiro | null) ?? null,
     objetivos,
     lancamentos: entradas.filter(x => deGuardar.has(x.goal_id)).map(({ info: _, ...x }) => x as Lancamento),
     pagamentosGuardar: ((pg.data ?? []) as Pagamento[]).map(x => ({ ...x, amount: Number(x.amount), month: String(x.month).slice(0, 10) })),
@@ -462,25 +470,32 @@ export function DadosProvider({ children }: { children: ReactNode }) {
 
   /* concluir: some da lista na hora; a função do banco dá os pontos e cria a próxima, se repete (complete_task, como no PWA) */
   const concluir = useCallback(
-    (t: Tarefa) => {
+    (t: Tarefa, o: ComoConcluir = {}) => {
       if (!eu || !casaId) return () => {};
       const agora = new Date().toISOString();
-      /* os pontos e o prazo, como o banco grava (complete_task): a capa da Casa soma na hora */
-      const c: Conclusao = {
-        id: novoId(),
+      const por = o.por?.length ? o.por : [eu];
+      const outro = por.length > 1 || por[0] !== eu || (!!o.dia && o.dia !== hojeStr());
+      const quando = o.dia && o.dia !== hojeStr() ? `${o.dia}T12:00:00` : agora;
+      /* os pontos e o prazo, como o banco grava (complete_task): a capa da Casa soma na hora; feita a dois, cada um leva a sua parte */
+      const pts = Math.round((t.points ?? 0) / por.length);
+      const cs: Conclusao[] = por.map((u, i) => ({
+        id: i === 0 && o.cid ? o.cid : novoId(),
         task_id: t.id,
         title: t.title,
-        user_id: eu,
-        completed_at: agora,
-        points: t.points ?? 0,
-        on_time: t.due_date >= hojeStr(),
+        user_id: u,
+        completed_at: quando,
+        points: pts,
+        on_time: t.due_date >= (o.dia ?? hojeStr()),
         private: !!t.private,
-      };
-      mudar(d => ({ ...d, tarefas: d.tarefas.map(x => (x.id === t.id ? { ...x, status: 'done', completed_by: eu, completed_at: agora } : x)), conclusoes: [c, ...d.conclusoes] }));
-      chamarFuncao('complete_task', { p_task_id: t.id, p_today: hojeStr(), p_done_at: agora }, casaId);
+        ...(i === 0 && o.minutos ? { minutes: o.minutos } : {}),
+      }));
+      mudar(d => ({ ...d, tarefas: d.tarefas.map(x => (x.id === t.id ? { ...x, status: 'done', completed_by: por[0], completed_at: quando } : x)), conclusoes: [...cs, ...d.conclusoes] }));
+      chamarFuncao('complete_task', { p_task_id: t.id, p_today: hojeStr(), p_done_at: agora, ...(outro ? { p_by: por, p_day: o.dia ?? hojeStr() } : {}) }, casaId, { cid: cs[0].id });
+      if (o.minutos) anotarMinutos(cs[0].id, o.minutos, casaId);
       return () => {
-        mudar(d => ({ ...d, tarefas: d.tarefas.map(x => (x.id === t.id ? t : x)), conclusoes: d.conclusoes.filter(x => x.id !== c.id) }));
-        const saiu = !tirarDaFila(o => ehRpc(o) && o.rpc === 'complete_task' && o.args.p_task_id === t.id);
+        const ids = new Set(cs.map(c => c.id));
+        mudar(d => ({ ...d, tarefas: d.tarefas.map(x => (x.id === t.id ? t : x)), conclusoes: d.conclusoes.filter(x => !ids.has(x.id)) }));
+        const saiu = !tirarDaFila(op => ehRpc(op) && op.rpc === 'complete_task' && op.args.p_task_id === t.id);
         if (saiu) chamarFuncao('undo_complete', { p_task_id: t.id }, casaId);
       };
     },
@@ -530,6 +545,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
             amount: p.valor,
             variable: p.valor == null,
             due_day: p.diaVence,
+            category: tipoDaConta(p.titulo),
             recurring: true,
             month: null,
             currency: null,
@@ -541,6 +557,21 @@ export function DadosProvider({ children }: { children: ReactNode }) {
           mudar(d => ({ ...d, contas: [...d.contas, { ...row, id, assigned_to: null, split: null, yearly: false, created_at: agora }] }));
           gravarLinha('bills', { id }, { ins: row }, casaId);
           feitos.push(['bills', id]);
+        } else if (p.tipo === 'gasto') {
+          // como a janela Novo gasto (anotarGasto em src/dados/dinheiro.ts): quem anota é quem pagou
+          if (!(p.valor && p.valor > 0)) continue;
+          const row = { household_id: casaId, user_id: eu, title: p.titulo.slice(0, 80), amount: centavos(p.valor), category: tipoDoGasto(p.titulo), day: p.dia, private: false, bill_id: null };
+          mudar(d => ({ ...d, gastos: [{ ...row, id, created_at: agora }, ...d.gastos] }));
+          gravarLinha('expenses', { id }, { ins: row }, casaId);
+          feitos.push(['expenses', id]);
+        } else if (p.tipo === 'abastecer') {
+          // como o Abastecer do carro (abastecer em src/dados/carro.ts): tanque cheio, hoje, pago por você
+          const carro = carroDe(atual.current.carros);
+          if (!carro || !(p.valor && p.valor > 0) || !(p.preco && p.preco > 0)) continue;
+          const row = { household_id: casaId, car_id: carro.id, fuel: p.combustivel, amount: centavos(p.valor), price: p.preco, full_tank: true, km: null, on_day: hojeStr(), paid_by: eu, created_by: eu };
+          mudar(d => ({ ...d, abastecimentos: [...d.abastecimentos, { ...row, id, created_at: agora }] }));
+          gravarLinha('fuel_logs', { id }, { ins: row }, casaId);
+          feitos.push(['fuel_logs', id]);
         } else if (p.tipo === 'compromisso') {
           const row = { household_id: casaId, title: p.titulo.slice(0, 120), on_day: p.dia, at_time: p.hora, private: false, created_by: eu };
           mudar(d => ({ ...d, compromissos: [...d.compromissos, { ...row, id, end_day: null, yearly: false }] }));
@@ -573,6 +604,8 @@ export function DadosProvider({ children }: { children: ReactNode }) {
             contas: d.contas.filter(x => !ids.has(x.id)),
             compromissos: d.compromissos.filter(x => !ids.has(x.id)),
             tarefas: d.tarefas.filter(x => !ids.has(x.id)),
+            gastos: d.gastos.filter(x => !ids.has(x.id)),
+            abastecimentos: d.abastecimentos.filter(x => !ids.has(x.id)),
           }));
           feitos.forEach(([t, id]) => gravarLinha(t, { id }, { del: true }, casaId)); // ainda na fila, a criação e a exclusão se anulam
         },

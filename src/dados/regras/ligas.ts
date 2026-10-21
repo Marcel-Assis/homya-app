@@ -154,3 +154,19 @@ export function trilha(D: Pick<Ranking, 'league' | 'best' | 'reached'> & { since
     return { i, nome, estado, sub, aqui: i === cur };
   }).reverse();
 }
+
+/* o fechamento da semana na liga (weekResSheetHtml do PWA), em linhas: o lugar, a média, se subiu, ficou ou desceu e o destaque */
+export type ResultadoDaLiga = { league: number; pos: number; houses: number; pts: number; hit: boolean; moved: number | null; mvp: string | null; mvp_pts: number | null };
+export function linhasDoResultado(t: ResultadoDaLiga, nomeDe: (id: string) => string | null) {
+  const out: { titulo: string; valor?: string; detalhe?: string }[] = [
+    { titulo: `${t.pos}º lugar na Liga ${nomeDaLiga(t.league)}`, valor: `entre ${t.houses} ${t.houses === 1 ? 'casa' : 'casas'}` },
+    { titulo: 'Média por morador', valor: `${t.pts} pts`, detalhe: t.hit ? 'e a casa bateu a meta' : undefined },
+  ];
+  const mv = t.moved || 0;
+  if (mv > 0) out.push({ titulo: `Subiu para a Liga ${nomeDaLiga(t.league + mv)}`, detalhe: 'terminou na zona de subida' });
+  else if (mv < 0) out.push({ titulo: `Desceu para a Liga ${nomeDaLiga(t.league + mv)}`, detalhe: 'terminou na zona de queda' });
+  else out.push({ titulo: `Ficou na Liga ${nomeDaLiga(t.league)}`, detalhe: t.houses >= 3 ? 'terminou na zona segura' : 'poucas casas: ninguém sobe nem cai' });
+  const quem = t.mvp ? nomeDe(t.mvp) : null;
+  if (quem) out.push({ titulo: `Destaque da casa: ${quem}`, valor: `+${t.mvp_pts ?? 0} pts` });
+  return out;
+}

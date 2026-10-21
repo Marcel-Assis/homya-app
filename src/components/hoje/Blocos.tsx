@@ -86,7 +86,7 @@ export function LinhaDaCasa() {
           </Texto>
           {meta ? (
             <>
-              <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
+              <Texto estilo="detalhe" tom="suave" numberOfLines={2}>
                 {meta}
               </Texto>
               <Barra pct={P!.total / (P!.meta || 1)} rotulo={`${P!.total} de ${P!.meta} pontos`} cor="grafico-2" />
@@ -210,17 +210,21 @@ export function ProximoPasso() {
   return (
     <View className="mb-6">
       {cabeca('Próximo passo', () => esconder(kEsc, setEscondido), 'Esconder o próximo passo')}
-      <View className="flex-row items-center gap-3 rounded-lg border border-border bg-card px-4 py-3">
-        <Anel pct={feitos / xs.length} rotulo={`${feitos} de ${xs.length} passos`} tamanho={44} />
-        <View className="flex-1">
-          <Texto className="font-semi" numberOfLines={2}>
-            {prox.titulo}
-          </Texto>
-          <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
-            {`${feitos} de ${xs.length} · ao terminar: borda Estreia`}
-          </Texto>
+      <View className="rounded-lg border border-border bg-card px-4 py-3">
+        <View className="flex-row items-center gap-3">
+          <Anel pct={feitos / xs.length} rotulo={`${feitos} de ${xs.length} passos`} tamanho={44} />
+          <View className="flex-1">
+            <Texto className="font-semi" numberOfLines={2}>
+              {prox.titulo}
+            </Texto>
+            <Texto estilo="detalhe" tom="suave" numberOfLines={2}>
+              {`${feitos} de ${xs.length} · ao terminar os ${xs.length}: borda Estreia`}
+            </Texto>
+          </View>
         </View>
-        <Botao titulo="Me mostre" pequeno tipo="contorno" onPress={() => mostrar(prox.acao)} />
+        <View className="mt-3 flex-row">
+          <Botao titulo="Me mostre" pequeno tipo="contorno" onPress={() => mostrar(prox.acao)} />
+        </View>
       </View>
       <JanelaAparencia aberta={aparencia} aoFechar={() => setAparencia(false)} />
     </View>

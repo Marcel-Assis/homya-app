@@ -6,13 +6,14 @@ import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Receipt } from 'lucide-react-native';
 
-import { Botao, Campo, Grupo, Janela, LinhaChave, LinhaItem, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
+import { Botao, Campo, Fichas, Grupo, Janela, LinhaChave, LinhaItem, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
 import { CONTA_MAX, GASTO_MAX, repeteDe, useDadosDinheiro, useDinheiro, type FormConta, type Repete } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { lerValor } from '@/dados/regras/compras';
 import { kmAgora, carroDe, valorDoItem, type ItemCarro } from '@/dados/regras/carro';
-import { ehDividida, gastoNoCartao, MOEDAS, mesAntes, pagamentoDe, paga, partesDaConta, tipoDoGasto, valorDoMes, type Gasto } from '@/dados/regras/dinheiro';
+import { ehDividida, gastoNoCartao, MOEDAS, mesAntes, pagamentoDe, paga, partesDaConta, tipoDoGasto, valorDoMes, type Extra, type Gasto, type Vista } from '@/dados/regras/dinheiro';
 import type { Conta } from '@/dados/regras/hoje';
+import { limiteDoTipo, limiteTxt, PARTES, parteDoTipo, TIPOS_CONTA, tipoDaConta, type Parte } from '@/dados/regras/plano';
 import { brl, curto, deYmd, diasNoMes, hojeStr, mesChave, nomeMes, somarDias, semEmoji, somarMeses } from '@/lib/datas';
 
 const escrito = (v: number | null | undefined) => (v == null ? '' : v.toFixed(2).replace('.', ','));
@@ -52,7 +53,7 @@ export function JanelaConta({ aberta, conta, mes, aoFechar }: { aberta: boolean;
 
 function FormDaConta({ conta, mes, aoFechar }: { conta: Conta | null; mes: string; aoFechar: () => void }) {
   const { dados, eu } = useDados();
-  const { salvarConta, tirarConta } = useDinheiro();
+  const { salvarConta, tirarConta, mudarRepeticao } = useDinheiro();
   const aviso = useAviso();
   const [titulo, setTitulo] = useState(conta?.title ?? '');
   const [valor, setValor] = useState(escrito(conta?.amount));
@@ -62,10 +63,17 @@ function FormDaConta({ conta, mes, aoFechar }: { conta: Conta | null; mes: strin
   const [parcelas, setParcelas] = useState(conta?.installments ? String(conta.installments) : '');
   const [soEu, setSoEu] = useState(!!conta?.private);
   const [quem, setQuem] = useState(conta?.assigned_to ?? '');
+  const [tipo, setTipo] = useState<string | null>(conta ? (conta.category ?? null) : null); // na nova, sem escolha, vem do nome
+  const [tocouTipo, setTocouTipo] = useState(!!conta);
+  const [parte, setParte] = useState<Parte | ''>((conta?.plan_group as Parte | null) ?? '');
   const [comeco, setComeco] = useState<string | null>(null); // o mês escolhido; sem escolha, o do mês aberto (ou o seguinte, se o dia já passou)
   const [erros, setErros] = useState<Partial<Record<'titulo' | 'valor' | 'dia' | 'parcelas', string>>>({});
   const usada = !!conta && dados.pagamentos.some(p => p.bill_id === conta.id);
   const outros = dados.membros.length > 1;
+  const tipoVale = tocouTipo ? tipo : tipoDaConta(titulo);
+  // os tipos prontos e os que a casa criou (guardados como "emoji nome")
+  const tipos = [...new Set([...TIPOS_CONTA.filter(t => t !== 'Outros'), ...dados.contas.map(c => c.category).filter((c): c is string => !!c && !TIPOS_CONTA.includes(c)), 'Outros'])];
+  const parteDoTipoVale = PARTES.find(x => x[0] === parteDoTipo(dados.planoDinheiro, tipoVale || 'Outros'))![1];
 
   /* conta nova que vence todo mês, aberta no mês de hoje, com um dia que já passou: a primeira vence no mês seguinte (billStart0) */
   const d = parseInt(dia, 10);
@@ -97,7 +105,18 @@ function FormDaConta({ conta, mes, aoFechar }: { conta: Conta | null; mes: strin
       mes: conta ? String(conta.start_month ?? conta.month ?? mes).slice(0, 10) : inicio,
       soEu,
       quemPaga: quem || null,
+      tipo: tipoVale || null,
+      parte: parte || null,
     };
+    if (conta && usada && f.repete !== repeteDe(conta)) {
+      // mudou a repetição de uma conta já paga: os meses pagos ficam como estavam; a regra nova vale deste mês em diante
+      const r = mudarRepeticao(f, conta, mes);
+      const quando = `${nomeMes(r.m)}${r.m.slice(0, 4) !== mes.slice(0, 4) ? ` de ${r.m.slice(0, 4)}` : ''}`;
+      aviso(r.criou ? `Repetição mudada: vale a partir de ${quando}. Os meses pagos ficam como estavam` : `${conta.title} já está paga em ${quando}: os próximos meses saem`, {
+        desfazer: r.desfazer,
+      });
+      return true;
+    }
     if (conta) {
       const igual =
         f.titulo === conta.title &&
@@ -107,7 +126,9 @@ function FormDaConta({ conta, mes, aoFechar }: { conta: Conta | null; mes: strin
         f.repete === repeteDe(conta) &&
         (f.parcelas ?? null) === (conta.installments ?? null) &&
         f.soEu === !!conta.private &&
-        (f.soEu ? null : f.quemPaga) === (conta.assigned_to ?? null);
+        (f.soEu ? null : f.quemPaga) === (conta.assigned_to ?? null) &&
+        (f.tipo ?? null) === (conta.category ?? null) &&
+        (f.parte ?? null) === (conta.plan_group ?? null);
       if (igual) return true;
       const r = salvarConta(f, conta);
       aviso('Conta salva', { desfazer: r.desfazer });
@@ -155,13 +176,10 @@ function FormDaConta({ conta, mes, aoFechar }: { conta: Conta | null; mes: strin
       />
 
       <Rotulo>Repete</Rotulo>
-      {usada ? (
-        <Nota>{`${REPETE.find(r => r[0] === repete)?.[1]}. Já tem pagamento: para mudar a repetição, use o homya.app por enquanto.`}</Nota>
-      ) : (
-        <View className="mb-5">
-          <Segmentado rotulo="Repete" opcoes={REPETE} valor={repete} aoMudar={setRepete} />
-        </View>
-      )}
+      <View className={usada && repete !== repeteDe(conta!) ? '' : 'mb-5'}>
+        <Segmentado rotulo="Repete" opcoes={REPETE} valor={repete} aoMudar={setRepete} />
+      </View>
+      {usada && repete !== repeteDe(conta!) ? <Nota>{`Os meses já pagos ficam como estavam. A regra nova vale a partir de ${nomeMes(mes)}.`}</Nota> : null}
       {repete === 'p' ? (
         <Campo
           rotulo="Quantas parcelas"
@@ -211,6 +229,22 @@ function FormDaConta({ conta, mes, aoFechar }: { conta: Conta | null; mes: strin
           </View>
         </>
       ) : null}
+
+      <Rotulo>Tipo</Rotulo>
+      <Fichas
+        rotulo="Tipo da conta"
+        opcoes={tipos.map(t => [t, semEmoji(t)] as [string, string])}
+        valor={tipoVale}
+        aoTocar={t => (setTipo(t === tipoVale ? null : t), setTocouTipo(true))}
+      />
+      <Nota>{tocouTipo ? 'O tipo separa as contas nas Análises e no Plano.' : 'O tipo separa as contas nas Análises e no Plano. Sem escolher, o Homya sugere pelo nome (luz → Energia).'}</Nota>
+      <Rotulo>Parte no plano</Rotulo>
+      <Segmentado rotulo="Parte no plano" opcoes={[['', 'Do tipo'], ...PARTES.map(([g, nome]) => [g, nome] as [Parte, string])]} valor={parte} aoMudar={setParte} />
+      <Nota>
+        {parte
+          ? `Só esta conta entra em ${PARTES.find(x => x[0] === parte)![1]}. As outras de ${semEmoji(tipoVale || 'Outros')} seguem o tipo.`
+          : `Segue o tipo: ${semEmoji(tipoVale || 'Outros')} está em ${parteDoTipoVale}.`}
+      </Nota>
 
       {conta ? (
         <>
@@ -451,6 +485,10 @@ function FormGasto({ g, aoFim }: { g: Gasto | null; aoFim: () => void }) {
   const [erros, setErros] = useState<Partial<Record<'valor' | 'titulo', string>>>({});
   const dias = [hoje, somarDias(hoje, -1), somarDias(hoje, -2)];
   const meu = !g || g.user_id === eu;
+  // o limite do tipo (Dinheiro › Plano), à vista ao anotar: quanto ainda dá no mês (gastoLimTxt)
+  const dd = useDadosDinheiro();
+  const tipoAgora = tipoDoGasto(titulo), kDia = `${dia.slice(0, 8)}01`;
+  const lim = !g ? limiteDoTipo(dd, dados.planoDinheiro, tipoAgora, kDia, eu ?? '', hoje, 'tudo') : null;
   const cartao = !!g && gastoNoCartao(g, dados.contas);
 
   const salvar = () => {
@@ -501,6 +539,7 @@ function FormGasto({ g, aoFim }: { g: Gasto | null; aoFim: () => void }) {
         onSubmitEditing={salvar}
         erro={erros.titulo}
       />
+      {lim ? <Nota>{`${semEmoji(tipoAgora)}: ${limiteTxt(lim, brl)} em ${nomeMes(kDia)}.`}</Nota> : null}
       <Rotulo>Quando</Rotulo>
       <View className="mb-5">
         <Segmentado
@@ -548,42 +587,56 @@ function FormGasto({ g, aoFim }: { g: Gasto | null; aoFim: () => void }) {
 }
 
 /* ---------- a renda ---------- */
-export function JanelaRenda({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
+const MOEDA_OPCOES: [string, string][] = [
+  ['', 'Real'],
+  ['USD', 'Dólar'],
+  ['EUR', 'Euro'],
+];
+const simbolo = (m: string) => (m ? (MOEDAS[m] ?? m) : 'R$');
+const NOME_MOEDA: Record<string, string> = { USD: 'dólar', EUR: 'euro' };
+
+export function JanelaRenda({ aberta, mes, aoFechar }: { aberta: boolean; mes: string; aoFechar: () => void }) {
   return (
     <Janela aberta={aberta} titulo="Sua renda" aoFechar={aoFechar}>
-      {aberta ? <Renda aoFechar={aoFechar} /> : null}
+      {aberta ? <Renda mes={mes} aoFechar={aoFechar} /> : null}
     </Janela>
   );
 }
 
-function Renda({ aoFechar }: { aoFechar: () => void }) {
+function Renda({ mes, aoFechar }: { mes: string; aoFechar: () => void }) {
   const { dados, eu } = useDados();
   const { salvarRenda } = useDinheiro();
   const aviso = useAviso();
   const minha = dados.rendas.find(r => r.user_id === eu),
     aporte = dados.aportes.find(a => a.user_id === eu);
   const [valor, setValor] = useState(escrito(minha?.amount));
+  const [moeda, setMoeda] = useState(minha?.currency && MOEDAS[minha.currency] ? minha.currency : '');
+  const doMes0 = minha?.months?.[mes];
+  const [doMes, setDoMes] = useState(doMes0 != null ? escrito(Number(doMes0)) : '');
   const [casaVe, setCasaVe] = useState(minha ? minha.shared : true);
   const [naCasa, setNaCasa] = useState(escrito(aporte?.amount));
-  const [erros, setErros] = useState<Partial<Record<'valor' | 'naCasa', string>>>({});
+  const [erros, setErros] = useState<Partial<Record<'valor' | 'doMes' | 'naCasa', string>>>({});
   const outros = dados.membros.length > 1;
+  const nomeDoMes = Maiuscula(nomeMes(mes));
 
   const salvar = () => {
     const v = lerValor(valor),
+      m = lerValor(doMes),
       c = lerValor(naCasa),
       e: typeof erros = {};
     if (v == null || Number.isNaN(v)) e.valor = 'Escreva quanto entra por mês, como 4.500,00.';
+    if (Number.isNaN(m)) e.doMes = 'Escreva só o número, como 5.200,00, ou deixe vazio.';
     if (Number.isNaN(c)) e.naCasa = 'Escreva só o número, como 1.500,00.';
     setErros(e);
     if (Object.keys(e).length) return;
-    salvarRenda(v as number, outros ? casaVe : true, c as number | null);
+    const desfazer = salvarRenda(v as number, outros ? casaVe : true, c as number | null, moeda || null, { k: mes, v: m as number | null });
     aoFechar();
-    aviso('Renda salva');
+    aviso('Renda salva', { desfazer });
   };
   return (
     <View>
       <Campo
-        rotulo="Quanto entra por mês (R$)"
+        rotulo={`Quanto entra por mês (${simbolo(moeda)})`}
         value={valor}
         onChangeText={v => (setValor(v), setErros(x => ({ ...x, valor: undefined })))}
         keyboardType="decimal-pad"
@@ -591,7 +644,22 @@ function Renda({ aoFechar }: { aoFechar: () => void }) {
         autoFocus={!minha}
         erro={erros.valor}
       />
-      {minha?.currency ? <Nota>A sua renda está em outra moeda: mude no homya.app, por enquanto.</Nota> : null}
+      <Rotulo>Moeda</Rotulo>
+      <Segmentado rotulo="Moeda" opcoes={MOEDA_OPCOES} valor={moeda} aoMudar={setMoeda} />
+      <Nota>
+        {moeda
+          ? `Recebe em ${NOME_MOEDA[moeda]}? O Homya converte para reais pela cotação do dia.`
+          : 'Recebe em dólar ou euro? Escolha a moeda: o Homya converte para reais pela cotação do dia.'}
+      </Nota>
+      <Campo
+        rotulo={`Só em ${nomeDoMes} (${simbolo(moeda)}), se foi diferente`}
+        value={doMes}
+        onChangeText={v => (setDoMes(v), setErros(x => ({ ...x, doMes: undefined })))}
+        keyboardType="decimal-pad"
+        placeholder={valor || '0,00'}
+        erro={erros.doMes}
+      />
+      <Nota>{`O valor vale só para ${nomeDoMes}; os outros meses ficam com a renda por mês.`}</Nota>
       {outros ? (
         <>
           <Rotulo>Quem vê</Rotulo>
@@ -626,9 +694,113 @@ function Renda({ aoFechar }: { aoFechar: () => void }) {
           tipo="perigo"
           className="mt-2"
           onPress={() => {
-            salvarRenda(null, true, null);
+            const desfazer = salvarRenda(null, true, null);
             aoFechar();
-            aviso('Renda removida');
+            aviso('Renda removida', { desfazer });
+          }}
+        />
+      ) : null}
+    </View>
+  );
+}
+
+/* ---------- a entrada extra (freela, venda, presente…): só neste mês ou todo mês, além da renda ---------- */
+export function JanelaEntrada({ alvo, mes, vista, aoFechar }: { alvo: { x: Extra | null } | null; mes: string; vista: Vista; aoFechar: () => void }) {
+  return (
+    <Janela aberta={!!alvo} titulo={alvo?.x ? alvo.x.title : 'Nova entrada'} aoFechar={aoFechar}>
+      {alvo ? <Entrada key={alvo.x?.id ?? 'nova'} x={alvo.x} mes={mes} soEu0={vista === 'eu'} aoFechar={aoFechar} /> : null}
+    </Janela>
+  );
+}
+function Entrada({ x, mes, soEu0, aoFechar }: { x: Extra | null; mes: string; soEu0: boolean; aoFechar: () => void }) {
+  const { dados } = useDados();
+  const { salvarExtra, excluirExtra } = useDinheiro();
+  const aviso = useAviso();
+  const [titulo, setTitulo] = useState(x?.title ?? '');
+  const [valor, setValor] = useState(escrito(x?.amount));
+  const [moeda, setMoeda] = useState(x?.currency && MOEDAS[x.currency] ? x.currency : '');
+  const [todoMes, setTodoMes] = useState(!!x?.recurring);
+  const [soEu, setSoEu] = useState(x ? !!x.private : soEu0);
+  const [erros, setErros] = useState<Partial<Record<'titulo' | 'valor', string>>>({});
+
+  const salvar = () => {
+    const t = titulo.replace(/\s+/g, ' ').trim().slice(0, 40),
+      v = lerValor(valor),
+      e: typeof erros = {};
+    if (!t) e.titulo = 'Escreva o que entrou, como Freela.';
+    if (!(v && v > 0)) e.valor = 'Escreva quanto entrou, como 300,00.';
+    else if (v >= CONTA_MAX) e.valor = 'O valor passa do limite. Confira os centavos.';
+    setErros(e);
+    if (Object.keys(e).length) return;
+    const row = { title: t, amount: v as number, currency: moeda || null, recurring: todoMes, private: soEu };
+    if (x && row.title === x.title && row.amount === Number(x.amount) && row.currency === (x.currency ?? null) && row.recurring === !!x.recurring && row.private === !!x.private)
+      return aoFechar();
+    const desfazer = salvarExtra(row, mes, x);
+    aoFechar();
+    aviso(x ? 'Entrada salva' : `Entrada anotada: ${simbolo(moeda)} ${escrito(v as number)}`, { desfazer });
+  };
+  return (
+    <View>
+      <Campo
+        rotulo="O que entrou"
+        value={titulo}
+        onChangeText={v => (setTitulo(v), setErros(y => ({ ...y, titulo: undefined })))}
+        placeholder="Freela, venda, presente"
+        maxLength={40}
+        autoFocus={!x}
+        erro={erros.titulo}
+      />
+      <Campo
+        rotulo={`Quanto (${simbolo(moeda)})`}
+        value={valor}
+        onChangeText={v => (setValor(v), setErros(y => ({ ...y, valor: undefined })))}
+        keyboardType="decimal-pad"
+        placeholder="0,00"
+        erro={erros.valor}
+        aviso={!erros.valor && (lerValor(valor) ?? 99) < 5 && lerValor(valor) !== null ? 'Abaixo de 5: confira a vírgula (180 é 180,00; 1,80 é 1,80).' : undefined}
+      />
+      <Rotulo>Moeda</Rotulo>
+      <View className="mb-5">
+        <Segmentado rotulo="Moeda" opcoes={MOEDA_OPCOES} valor={moeda} aoMudar={setMoeda} />
+      </View>
+      <Rotulo>Repete</Rotulo>
+      <View className="mb-5">
+        <Segmentado
+          rotulo="Repete"
+          opcoes={[
+            ['0', x ? 'Só uma vez' : `Só em ${nomeMes(mes)}`],
+            ['1', 'Todo mês'],
+          ]}
+          valor={todoMes ? '1' : '0'}
+          aoMudar={v => setTodoMes(v === '1')}
+        />
+      </View>
+      {dados.membros.length > 1 ? (
+        <>
+          <Rotulo>Quem vê</Rotulo>
+          <Segmentado
+            rotulo="Quem vê"
+            opcoes={[
+              ['casa', 'A casa'],
+              ['eu', 'Só eu'],
+            ]}
+            valor={soEu ? 'eu' : 'casa'}
+            aoMudar={v => setSoEu(v === 'eu')}
+          />
+          <Nota>{soEu ? 'Só você vê. Entra no que sobra só na sua visão.' : 'A casa vê e a entrada soma na renda da casa do mês.'}</Nota>
+        </>
+      ) : (
+        <View className="h-1" />
+      )}
+      <Botao titulo={x ? 'Salvar' : 'Adicionar entrada'} onPress={salvar} />
+      {x ? (
+        <Botao
+          titulo="Excluir"
+          tipo="perigo"
+          className="mt-2"
+          onPress={() => {
+            aoFechar();
+            aviso(`${x.title} excluída`, { desfazer: excluirExtra(x) });
           }}
         />
       ) : null}

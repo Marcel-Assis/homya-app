@@ -32,12 +32,13 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
 
 - **Hoje**: a capa Agora mostra uma coisa só (o que venceu, senão o próximo com hora, senão o primeiro do dia) com o botão
   Feito ou Pagar; embaixo, "Depois", o resto do dia numa lista (o que venceu, o que tem hora, o resto), até 8 linhas e
-  "Ver mais". Só o que é seu: a tarefa e a conta de outra pessoa ficam fora. O círculo conclui a tarefa (`complete_task`,
+  "Ver mais", com o gasto do carro vencido ou de hoje (o círculo abre "feita", com o valor) e os hábitos que pedem algo hoje, com o toque do dia na linha (+ copo, Fiz hoje; o hábito cuja tarefa já está no Hoje não repete). Só o que é seu: a tarefa e a conta de outra pessoa ficam fora. O círculo conclui a tarefa (`complete_task`,
   o banco dá os pontos e cria a próxima) ou paga a conta de valor fixo; o aviso tem Desfazer. A conta que varia, em outra
   moeda ou dividida ainda se paga no homya.app. Depois: a linha do Mercado e "N feitas hoje", recolhido.
   As regras ficam em `src/dados/regras/hoje.ts` (testadas em `__tests__/hoje.test.ts`).
-- **Anotar** (o + do menu): "leite, luz dia 10, lixo terça" vira compra, conta, compromisso e tarefa; a pessoa vê o que
-  foi entendido e toca no tipo para trocar. O que já está na lista ou em Dinheiro não é anotado de novo.
+- **Anotar** (o + do menu): "leite, luz dia 10, lixo terça" vira compra, conta, compromisso e tarefa; "padaria 12,50" vira
+  gasto do dia a dia em Dinheiro e, com carro cadastrado, "gasolina 200" vira abastecimento (o preço do litro vem dos litros
+  escritos ou do último abastecimento); a pessoa vê o que foi entendido e toca no tipo para trocar. O que já está na lista ou em Dinheiro não é anotado de novo.
   As regras ficam em `src/dados/regras/anotar.ts` (testadas em `__tests__/anotar.test.ts`).
 - **Sino**: "Para você responder" (votações e convites chegam com a Casa) e "Na casa hoje", o que as outras pessoas fizeram;
   um ponto acende quando há novidade que você não viu.
@@ -81,6 +82,20 @@ As linhas da Casa que abrem uma página (`MaisDaCasa`, em `src/components/casa/M
 - As regras ficam em `src/dados/regras/` (`ligas.ts`, `pontos.ts`, `notas.ts`, `filmes.ts`, `editarCasa.ts`), testadas em
   `__tests__/`, e as gravações em `src/dados/` (`pontos.ts`, `notas.ts`, `filmes.ts`, `editarCasa.ts`).
 
+## O que chegou em Eu (ajuda, casas e conta)
+
+- **Ajuda** (Eu › Ajuda): uma busca só, "Como faço…" (o caminho até lá e o Abrir) e as perguntas por assunto, que abrem na própria
+  linha. Os textos são do app novo (os do PWA apontam para abas que aqui não existem) e moram em `src/dados/regras/ajuda.ts`; a busca
+  é a do PWA (cada palavra, sem acento, com os sinônimos simples). No fim, "Não achou? Fale com a gente".
+- **Novidades**: os avisos da equipe (`announcements`, os mesmos do site, sem os limitados à versão do site) e o que mudou em cada
+  versão do app (`NOVIDADES`). Um ponto acende na linha quando há versão ou aviso novo desde a última visita (guardado no aparelho).
+- **Fale com a gente** e **Mensagens da equipe**: a mensagem vai pela fila para `feedback` (com a versão e o aparelho); as respostas
+  aparecem em Mensagens da equipe, com o número das não vistas (`feedback_seen`).
+- **Minhas casas**: trocar a casa aberta, criar outra ou entrar com código (até 3, `create_household` e `join_household`, a mesma peça
+  `NovaCasa` da tela de quem ainda não tem casa) e sair da casa (`leave_household`, com a página que diz o que acontece).
+- **Alterar senha** (só quem entra com e-mail e senha), **Agenda no celular** (Eu › Ajustes: o link `webcal://` da função `agenda`, com
+  copiar, abrir e trocar) e **Compartilhar os preços das notas** (Eu › Ajustes › Compras, `set_share_prices`).
+
 ## Para as lojas (fase 6)
 
 O que já está pronto, sem as contas da Apple e do Google:
@@ -121,3 +136,19 @@ volta para o homya.app em vez do app. (É uma mudança no projeto de produção:
 | `src/tema/` | os tokens do design system (`tokens.ts`) e o `TemaProvider` (tema e paleta) |
 | `src/dados/` | Supabase, sessão e casas, entrar, e a fila de gravação (`fila.ts` e as regras em `fila-regras.ts`) |
 | `__tests__/` | testes (Jest) |
+
+## Dinheiro: Plano, entradas extras, moeda, repetição e Ordenar
+
+- **Plano do mês** (Dinheiro › Plano do mês, `src/app/(abas)/plano.tsx`): a renda em Essencial, Desejos e Guardar (50/30/20,
+  60/30/10, 70/20/10 ou outra), a parte de cada tipo, a conta com parte própria, os limites por tipo ("ainda dá"), "Guardar R$ X
+  por mês" (abre o objetivo de juntar dinheiro já preenchido) e "Usar R$ X como verba do mercado". Grava em `households.money_plan`,
+  como o PWA. As regras em `src/dados/regras/plano.ts`, conferidas valor a valor com o PWA em `__tests__/plano-pwa.test.ts`.
+- **Tipo da conta**: a janela da conta tem o Tipo (sem escolher, vem do nome, como no PWA) e a Parte no plano. O Anotar também
+  grava o tipo pelo nome. O Novo gasto mostra quanto ainda dá no limite do tipo.
+- **Entradas extras**: em Dinheiro › Entrou, cada entrada do mês e "Adicionar entrada" (só neste mês ou todo mês, em real, dólar ou
+  euro, A casa | Só eu), com Desfazer.
+- **Renda**: em real, dólar ou euro (convertida pela cotação do dia) e um valor só do mês aberto, se foi diferente.
+- **Mudar a repetição de uma conta já paga**: os meses pagos ficam como estavam; a conta antiga é encerrada e entra uma nova a
+  partir do primeiro mês sem pagamento (`novaRegra`, o `billNewRule` do PWA).
+- **Ordenar** (`src/components/ui/Ordenar.tsx` e `src/dados/ordem.ts`): "Ordenar" no título de A pagar; arrastar pela alça grava
+  a ordem por pessoa (`get_orders`/`set_order`, as mesmas do PWA). A peça serve para outras listas com as chaves que o banco aceita.

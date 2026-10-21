@@ -1,5 +1,5 @@
 /* O Anotar: separa, adivinha o tipo e tira do texto o que entendeu. Hoje é terça, 21/10/2026. */
-import { adivinhar, lerQtd, lerQuando, lerTexto, separar } from '../src/dados/regras/anotar';
+import { adivinhar, faltaNaParte, lerQtd, lerQuando, lerTexto, parte, separar, tiposDe } from '../src/dados/regras/anotar';
 
 const H = '2026-10-21';
 const ctx = { lista: ['Leite'], frequentes: ['Ração do Thor'] };
@@ -40,4 +40,40 @@ test('o texto inteiro vira partes prontas para gravar, e o que já está na list
   expect(ps[0]).toMatchObject({ ja: true, detalhe: 'já está na lista' });
   expect(ps[1]).toMatchObject({ titulo: 'Luz', valor: 150.5, diaVence: 30, inicio: '2026-10-01' });
   expect(ps[2]).toMatchObject({ titulo: 'Lixo', dia: '2026-10-22', hora: '20:00', detalhe: 'Amanhã · 20h' });
+});
+
+describe('gasto e abastecimento', () => {
+  const carro = { combustivel: 'g', preco: (f: string) => (f === 'g' ? 6.2 : 0) };
+  test('valor sem dia de vencimento é gasto; com o nome do combustível e carro cadastrado, é abastecimento', () => {
+    expect(adivinhar('padaria 12,50', ctx, H)).toBe('gasto');
+    expect(adivinhar('uber 25', ctx, H)).toBe('gasto');
+    expect(adivinhar('gastei 30 no cinema', ctx, H)).toBe('gasto');
+    expect(adivinhar('luz 180', ctx, H)).toBe('conta');
+    expect(adivinhar('luz 150,50 dia 10', ctx, H)).toBe('conta');
+    expect(adivinhar('ovos 30', ctx, H)).toBe('compra');
+    expect(adivinhar('gasolina 200', ctx, H)).toBe('gasto'); // sem carro, vira gasto (Transporte)
+    expect(adivinhar('gasolina 200', { ...ctx, carro }, H)).toBe('abastecer');
+    expect(adivinhar('abasteci 40 l 240', { ...ctx, carro }, H)).toBe('abastecer');
+  });
+
+  test('lê o valor, o dia e o nome do gasto', () => {
+    expect(lerTexto('farmácia 47,80 ontem', ctx, H)[0]).toMatchObject({ tipo: 'gasto', titulo: 'Farmácia', valor: 47.8, dia: '2026-10-20', detalhe: 'R$ 47,80 · ontem' });
+    expect(lerTexto('gastei 30 no uber', ctx, H)[0]).toMatchObject({ tipo: 'gasto', titulo: 'Uber', valor: 30, dia: H });
+  });
+
+  test('lê o combustível, os litros e o preço do litro (dos litros ou do último abastecimento)', () => {
+    const c = { ...ctx, carro };
+    expect(lerTexto('gasolina 200', c, H)[0]).toMatchObject({ tipo: 'abastecer', titulo: 'Gasolina', combustivel: 'g', valor: 200, preco: 6.2 });
+    expect(lerTexto('abasteci etanol 40 l 180', c, H)[0]).toMatchObject({ combustivel: 'e', litros: 40, valor: 180, preco: 4.5 });
+    expect(lerTexto('etanol 150', c, H)[0]).toMatchObject({ combustivel: 'e', preco: null, detalhe: 'R$ 150,00 · falta o preço do litro' });
+  });
+
+  test('o que falta para gravar vira a frase do erro', () => {
+    const c = { ...ctx, carro };
+    expect(faltaNaParte(parte('almoço', 'gasto', ctx, H))).toBe('Escreva quanto foi o gasto, como "almoço 25".');
+    expect(faltaNaParte(parte('etanol 150', 'abastecer', c, H))).toMatch(/os litros/);
+    expect(faltaNaParte(parte('gasolina 200', 'abastecer', c, H))).toBeNull();
+    expect(tiposDe(ctx).map(t => t[0])).not.toContain('abastecer');
+    expect(tiposDe(c).map(t => t[0])).toContain('abastecer');
+  });
 });

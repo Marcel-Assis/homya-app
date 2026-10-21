@@ -385,8 +385,27 @@ export function guardarValorAntigo(c: ContaDin, K: string, ps: Pagamento[]) {
   return [...ficam, { to: K, v: fixoEm(c, somarMeses(K, -1)) }].slice(-36);
 }
 
+/* mudou a repetição de uma conta que já tem pagamento (billNewRule): os meses de antes ficam como estavam e a regra nova vale
+   do mês aberto (K) em diante. A conta antiga é encerrada (fica só nos meses com pagamento, com a regra dela) e entra uma nova,
+   a partir do primeiro mês sem pagamento da antiga: nenhum mês fica com as duas. Na "Uma vez" já paga naquele mês, não entra
+   nenhuma (os próximos meses só saem). row: a conta como a janela gravaria (recurring, yearly, installments, start_month, month) */
+export function novaRegra<R extends { recurring: boolean; yearly?: boolean | null; installments: number | null; start_month: string | null; month: string | null }>(
+  antiga: ContaDin,
+  row: R,
+  K: string,
+  ps: Pagamento[],
+) {
+  const tipo = row.installments ? 'p' : row.recurring === false ? '0' : row.yearly ? 'y' : '1',
+    passo = tipo === 'y' ? 12 : 1;
+  let m = tipo === '1' ? K : String(row.start_month || row.month || K).slice(0, 10);
+  if (tipo === '0' && m < K) m = K; // uma vez: no mês aberto, se o escolhido já passou
+  if (tipo !== '0') for (let n = 0; n < 240 && (m < K || pagamentoDe(antiga, m, ps)); n++) m = somarMeses(m, passo); // anual: o próximo mês dela a partir deste
+  const nova = tipo === '0' && pagamentoDe(antiga, m, ps) ? null : { ...row, ...(tipo === '0' ? { month: m } : { start_month: m }) };
+  return { m, nova };
+}
+
 /* o tipo do gasto pelo nome, quando a pessoa não escolheu (GASTO_CATS do PWA) */
-const GASTO_TIPOS: [string, RegExp][] = [
+export const GASTO_TIPOS: [string, RegExp][] = [
   ['🍽️ Comer fora', /\b(ifood|restaurante|lanche|padaria|almo[çc]o|jantar|pizza|caf[eé]|bar\b|delivery|rappi|sorvete|a[çc]a[ií])/i],
   ['Transporte', /\b(uber|99\b|[ôo]nibus|metr[ôo]|gasolina|combust[íi]vel|estacionamento|ped[áa]gio|t[áa]xi|passagem)/i],
   ['Saúde', /\b(farm[áa]cia|rem[ée]dio|consulta|exame|dentista|drogaria|academia)/i],

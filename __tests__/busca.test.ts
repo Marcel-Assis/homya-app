@@ -1,0 +1,24 @@
+/* Buscar no Homya, no campo do Anotar: acha a função pelo nome ou por uma palavra do dia a dia, sem atrapalhar o anotar. */
+import { buscar } from '../src/dados/regras/busca';
+
+const ids = (t: string, f?: Parameters<typeof buscar>[1]) => buscar(t, f).map(x => x.id);
+
+test('acha pelo nome e pelas palavras do dia a dia, sem acento', () => {
+  expect(ids('carro')[0]).toBe('carro');
+  expect(ids('preço')).toContain('precos');
+  expect(ids('pix')[0]).toBe('pix');
+  expect(ids('tema escuro')).toEqual(['aparencia']);
+});
+
+test('não procura no que é para anotar: várias partes, frase longa ou só número', () => {
+  expect(ids('leite, luz dia 10')).toEqual([]);
+  expect(ids('levar o carro na revisão amanhã cedo')).toEqual([]);
+  expect(ids('35')).toEqual([]);
+  expect(ids('gasolina 200')).toEqual([]);
+  expect(ids('a')).toEqual([]);
+});
+
+test('o que a pessoa desligou não aparece', () => {
+  expect(ids('gasolina', f => f.parte !== 'bills' && f.parte !== 'carro')).toEqual([]);
+  expect(ids('gasolina').slice(0, 2)).toEqual(['carro', 'abastecer']);
+});
