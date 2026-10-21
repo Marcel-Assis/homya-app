@@ -12,11 +12,13 @@ import {
   metaPedeVoto,
   metaViva,
   inicioDaSemana,
+  pedidosDaCasa,
   tarefaDaFaxina,
   type Comodo,
   type CtxCasa,
   type InfoCasa,
   type PassoFaxina,
+  type Pedido,
   type Voto,
 } from './regras/casa';
 import { supabase } from './supabase';
@@ -38,6 +40,14 @@ export function ctxCasaDe(d: TudoDaCasa, eu: string, hoje = hojeStr(), agora = n
 export function useCtxCasa() {
   const { dados, eu } = useDados();
   return useMemo(() => (eu ? ctxCasaDe(dados, eu) : null), [dados, eu]);
+}
+
+/* as votações em que é a sua vez (o número do sino e o alto do Hoje); a de meta só com Pontos e ranking ligado */
+export function usePedidos(): Pedido[] {
+  const { dados } = useDados();
+  const ctx = useCtxCasa();
+  const jogo = !(dados.perfil.ocultos || []).includes('game');
+  return useMemo(() => (ctx ? pedidosDaCasa(ctx, jogo) : []), [ctx, jogo]);
 }
 
 export type MetaNova = { modoMeta: 'auto' | 'fixed'; meta: number | null; premio: string; modoPremio: 'goal' | 'winner' };
