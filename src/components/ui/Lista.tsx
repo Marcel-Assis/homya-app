@@ -35,10 +35,11 @@ export function Grupo({ rotulo, nota, children, className }: { rotulo?: string; 
   );
 }
 
+/* o ícone da linha: só o traço, na cor do texto, sem quadradinho atrás (o quadrado colorido era do app antigo) */
 export function IconeTile({ icone }: { icone: LucideIcon }) {
   return (
-    <View className="h-8 w-8 items-center justify-center rounded-sm bg-secondary">
-      <Icone icone={icone} cor="destaque" tamanho={18} />
+    <View className="w-6 items-center">
+      <Icone icone={icone} tamanho={20} />
     </View>
   );
 }

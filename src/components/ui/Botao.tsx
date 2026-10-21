@@ -13,7 +13,7 @@ const FUNDO = { principal: 'bg-primary', contorno: 'border border-input bg-trans
 const TINTA: Record<keyof typeof FUNDO, Cor> = {
   principal: 'primary-foreground',
   contorno: 'foreground',
-  texto: 'destaque',
+  texto: 'foreground', // link em branco (preto no claro), em negrito, como o "Criar cadastro" da Ticto
   perigo: 'destructive',
 };
 

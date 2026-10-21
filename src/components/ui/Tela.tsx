@@ -22,8 +22,8 @@ export function Tela({ titulo, contexto, cabecalho, direita, voltar, children }:
       <View className="min-h-toque flex-row items-center justify-between">
         {voltar ? (
           <Pressable accessibilityRole="button" accessibilityLabel={`Voltar para ${voltar[0]}`} onPress={() => router.navigate(voltar[1])} className="min-h-toque flex-row items-center">
-            <Icone icone={ChevronLeft} cor="destaque" tamanho={22} />
-            <Texto tom="destaque">{voltar[0]}</Texto>
+            <Icone icone={ChevronLeft} tamanho={22} />
+            <Texto className="font-media">{voltar[0]}</Texto>
           </Pressable>
         ) : (
           <Texto estilo="detalhe" tom="suave" numberOfLines={1} className="flex-1">
