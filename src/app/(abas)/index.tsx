@@ -4,7 +4,7 @@
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { CalendarDays, Check, ChevronDown, ChevronRight, ShoppingCart } from 'lucide-react-native';
+import { CalendarDays, Check, ChevronDown, ChevronRight, ListChecks, ShoppingCart } from 'lucide-react-native';
 
 import { useAbrirAnotar } from '@/components/Anotar';
 import { IconeHomya } from '@/components/IconesHomya';
@@ -139,12 +139,11 @@ export default function Hoje() {
         </Grupo>
       ) : null}
 
-      {/* 3. O mercado, a um toque */}
-      {nCompras ? (
-        <Grupo>
-          <Linha icone={ShoppingCart} titulo="Mercado" valor={`${nCompras} ${nCompras === 1 ? 'item' : 'itens'}`} aoTocar={() => router.navigate('/compras')} />
-        </Grupo>
-      ) : null}
+      {/* 3. O mercado e todas as tarefas, a um toque */}
+      <Grupo>
+        {nCompras ? <Linha icone={ShoppingCart} titulo="Mercado" valor={`${nCompras} ${nCompras === 1 ? 'item' : 'itens'}`} aoTocar={() => router.navigate('/compras')} /> : null}
+        <Linha icone={ListChecks} titulo="Todas as tarefas" valor={String(dados.tarefas.filter(t => t.status === 'open').length)} aoTocar={() => router.navigate('/tarefas')} />
+      </Grupo>
 
       {/* 4. O que já foi feito, recolhido */}
       {h?.feitas.length ? (

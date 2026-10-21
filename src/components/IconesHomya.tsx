@@ -6,7 +6,7 @@ import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-nativ
 import { SIMBOLO_H } from '@/components/Logo';
 import { useTema } from '@/tema/TemaProvider';
 
-export type NomeIcone = 'hoje' | 'tarefas' | 'eu' | 'casa' | 'dinheiro' | 'mais';
+export type NomeIcone = 'hoje' | 'eu' | 'casa' | 'dinheiro' | 'mais';
 
 type Props = { nome: NomeIcone; aberta?: boolean; tamanho?: number; cor?: string };
 
@@ -49,11 +49,6 @@ export function IconeHomya({ nome, aberta = false, tamanho = 24, cor }: Props) {
         </>
       ) : nome === 'casa' ? (
         <Path d="M2.8 10.2 12 3l9.2 7.2V21h-6.6v-5.6H9.4V21H2.8Z" {...p} />
-      ) : nome === 'tarefas' ? (
-        <>
-          <Path d="M3 5.2A2.2 2.2 0 0 1 5.2 3h11.6L21 7.2v11.6a2.2 2.2 0 0 1-2.2 2.2H5.2A2.2 2.2 0 0 1 3 18.8Z" {...p} />
-          <Path d="m7.6 12.3 3 3 5.8-6" fill="none" stroke={corte} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
-        </>
       ) : nome === 'dinheiro' ? (
         <>
           <Path d="M2.5 8.2A3.2 3.2 0 0 1 5.7 5h12.1l3.7 3.7v7.1a3.2 3.2 0 0 1-3.2 3.2H5.7a3.2 3.2 0 0 1-3.2-3.2Z" {...p} />
