@@ -1,11 +1,12 @@
 /* Gráficos de Dinheiro, como no PWA (js/charts.js): a rosca com o total no centro e as barras com a média.
    Cores só por token (grafico-1…5; o "Outros" em cinza). Tocar numa barra mostra o valor dela em cima, sem caixa flutuante. */
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import Svg, { Circle, Line, Rect } from 'react-native-svg';
+import Svg, { Circle, Defs, Line, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { semEmojis } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
+import { degradeDe, type Cor } from '@/tema/tokens';
 import { Texto } from './Texto';
 
 /* a cor da fatia i (0 a 4) e a do "Outros" */
@@ -55,6 +56,18 @@ export function Rosca({ fatias, centro, sub, rotulo, tamanho = 132 }: { fatias: 
   );
 }
 
+/* o degradê da marca dentro de um desenho (fill ou stroke = url(#id)); de baixo para cima nas barras em pé */
+function Degrade({ id, cores: [a, b], emPe }: { id: string; cores: [string, string]; emPe?: boolean }) {
+  return (
+    <Defs>
+      <LinearGradient id={id} x1="0" y1={emPe ? '1' : '0'} x2={emPe ? '0' : '1'} y2="0">
+        <Stop offset="0" stopColor={a} />
+        <Stop offset="1" stopColor={b} />
+      </LinearGradient>
+    </Defs>
+  );
+}
+
 type Barra = { rotulo: string; v: number; dica: string; partes?: { v: number; cor: number }[] };
 /* barras com a média tracejada e, quando há, a linha do alvo (cheia, com o nome); a barra escolhida (a última, ou a tocada) fica cheia e
    diz o valor. Com partes, a barra se empilha nas cores do gráfico (o estudo: uma cor por matéria; cor 0 é o "outros") */
@@ -73,6 +86,7 @@ export function Barras({ itens, media, alvo, rotulo, inicial }: { itens: Barra[]
   const yMedia = media ? topo + ch - (media / max) * ch : null;
   const yAlvo = alvo ? topo + ch - (alvo / max) * ch : null;
   const atual = itens[sel];
+  const gid = 'b' + useId().replace(/:/g, '');
   return (
     <View>
       <Texto estilo="detalhe" tom="suave" className="mb-2" accessibilityLiveRegion="polite">
@@ -80,6 +94,7 @@ export function Barras({ itens, media, alvo, rotulo, inicial }: { itens: Barra[]
       </Texto>
       <View accessibilityRole="adjustable" accessibilityLabel={rotulo}>
         <Svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`}>
+          <Degrade id={gid} cores={degradeDe(cores)} emPe />
           {itens.map((x, i) => {
             const h = x.v > 0 ? Math.max(3, (x.v / max) * ch) : 0,
               cx = i * slot + slot / 2;
@@ -94,7 +109,7 @@ export function Barras({ itens, media, alvo, rotulo, inicial }: { itens: Barra[]
                 ) : null;
               });
             }
-            return <Rect key={i} x={cx - bw / 2} y={topo + ch - h} width={bw} height={h} rx={Math.min(6, bw / 2, h / 2)} fill={cores.destaque} opacity={i === sel ? 1 : 0.35} />;
+            return <Rect key={i} x={cx - bw / 2} y={topo + ch - h} width={bw} height={h} rx={Math.min(6, bw / 2, h / 2)} fill={`url(#${gid})`} opacity={i === sel ? 1 : 0.35} />;
           })}
           {yAlvo != null ? <Line x1={0} x2={W} y1={yAlvo} y2={yAlvo} stroke={cores.foreground} strokeWidth={1} opacity={0.6} /> : null}
           {yMedia != null ? <Line x1={0} x2={W} y1={yMedia} y2={yMedia} stroke={cores['muted-foreground']} strokeWidth={1} strokeDasharray="4 4" /> : null}
@@ -116,8 +131,9 @@ export function Barras({ itens, media, alvo, rotulo, inicial }: { itens: Barra[]
 }
 
 /* a barra de progresso (o .gbar do PWA): trilho cinza e o que já foi feito na cor do gráfico; completa, no verde de feito (success) */
-export function Barra({ pct, rotulo }: { pct: number; rotulo: string }) {
+export function Barra({ pct, rotulo, cor = 'grafico-1' }: { pct: number; rotulo: string; cor?: Cor }) {
   const { cores } = useTema();
+  const id = 'g' + useId().replace(/:/g, '');
   const p = Math.max(0, Math.min(1, pct || 0));
   return (
     <View
@@ -126,7 +142,15 @@ export function Barra({ pct, rotulo }: { pct: number; rotulo: string }) {
       accessibilityLabel={rotulo}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(p * 100) }}
       className="h-2 overflow-hidden rounded-full bg-muted">
-      <View style={{ width: `${(p * 100).toFixed(1)}%` as `${number}%`, backgroundColor: p >= 1 ? cores.success : cores['grafico-1'] }} className="h-full rounded-full" />
+      {/* completa, no verde de feito; até lá, no degradê da marca */}
+      <View style={{ width: `${(p * 100).toFixed(1)}%` as `${number}%`, backgroundColor: p >= 1 ? cores.success : undefined }} className="h-full overflow-hidden rounded-full">
+        {p > 0 && p < 1 ? (
+          <Svg width="100%" height="100%">
+            <Degrade id={id} cores={degradeDe(cores, cor)} />
+            <Rect width="100%" height="100%" fill={`url(#${id})`} />
+          </Svg>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -139,7 +163,8 @@ export function Anel({ pct, meio, rotulo, sobreCapa, tamanho = 64 }: { pct: numb
     R = 26,
     C = 2 * Math.PI * R,
     trilho = sobreCapa ? cores['capa-texto'] : cores.foreground,
-    cheio = p >= 1 ? cores.success : sobreCapa ? cores['capa-texto'] : cores.foreground;
+    id = 'a' + useId().replace(/:/g, ''),
+    cheio = p >= 1 ? cores.success : `url(#${id})`;
   return (
     <View
       accessible
@@ -149,6 +174,7 @@ export function Anel({ pct, meio, rotulo, sobreCapa, tamanho = 64 }: { pct: numb
       style={{ width: tamanho, height: tamanho }}
       className="items-center justify-center">
       <Svg width={tamanho} height={tamanho} viewBox="0 0 64 64" style={{ position: 'absolute' }}>
+        <Degrade id={id} cores={degradeDe(cores)} />
         <Circle cx={32} cy={32} r={R} fill="none" stroke={trilho} strokeOpacity={0.18} strokeWidth={5} />
         {p > 0 ? (
           <Circle

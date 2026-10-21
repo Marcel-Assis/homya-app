@@ -3,7 +3,7 @@
    por fileira, com o número grande e o toque do dia (+ copo, a carinha do humor, ▶ para estudar, respirar e lutar, ✓ no do seu
    jeito), e a Constância: os últimos 21 dias com algum registro e a sequência. Anel ou cartão sem hábito não aparece. */
 import { Pressable, View } from 'react-native';
-import Svg, { Circle, G } from 'react-native-svg';
+import Svg, { Circle, Defs, G, LinearGradient, Stop } from 'react-native-svg';
 import { Check, Play, Plus } from 'lucide-react-native';
 
 import { Barra, Capa, Icone, Texto, useAviso } from '@/components/ui';
@@ -17,7 +17,7 @@ import { ICONE_HUMOR, IconeHabito } from './IconeHabito';
 import { somarDias } from '@/lib/datas';
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
-import { coresDe } from '@/tema/tokens';
+import { coresDe, degradeDe, type Cor } from '@/tema/tokens';
 
 const MOVER = ['run', 'gym'];
 const nosAneis = (g: Habito) => MOVER.includes(g.kind) || g.kind === 'sleep';
@@ -33,8 +33,8 @@ export function PainelEu({ ativos, c, aoAbrir, aoRespirar, aoLutar }: Props) {
         <View className="mb-3 flex-row flex-wrap justify-between gap-y-3">
           {ativos
             .filter(g => !nosAneis(g))
-            .map(g => (
-              <Cartao key={g.id} g={g} c={c} aoAbrir={() => aoAbrir(g.id)} aoRespirar={() => aoRespirar(g)} aoLutar={() => aoLutar(g)} />
+            .map((g, i) => (
+              <Cartao key={g.id} g={g} c={c} cor={COR_CARTAO[i % COR_CARTAO.length]} aoAbrir={() => aoAbrir(g.id)} aoRespirar={() => aoRespirar(g)} aoLutar={() => aoLutar(g)} />
             ))}
         </View>
       ) : null}
@@ -51,13 +51,13 @@ function Aneis({ ativos, c, aoAbrir }: { ativos: Habito[]; c: Ctx; aoAbrir: (id:
   const feitos = ativos.filter(g => !pedeHoje(g, c)).length;
   const mov = ativos.filter(g => MOVER.includes(g.kind));
   const dorme = ativos.find(g => g.kind === 'sleep');
-  const linhas: { id?: string; nome: string; valor: string; per?: string; pct: number; cor: string }[] = [
-    { nome: 'Hábitos', valor: `${feitos} de ${ativos.length}`, per: 'em dia hoje', pct: ativos.length ? feitos / ativos.length : 0, cor: k['grafico-1'] },
+  const linhas: { id?: string; nome: string; valor: string; per?: string; pct: number; cor: string; deg: Cor }[] = [
+    { nome: 'Hábitos', valor: `${feitos} de ${ativos.length}`, per: 'em dia hoje', pct: ativos.length ? feitos / ativos.length : 0, cor: k['grafico-3'], deg: 'grafico-1' },
   ];
   if (mov.length) {
     const P = mov.map(g => progresso(g, c)),
       r = rotuloDoAnel(mov[0], P[0]);
-    linhas.push({ id: mov[0].id, nome: 'Mover', valor: r.rot, per: r.per, pct: P.reduce((s, p) => s + Math.min(1, p.pct), 0) / P.length, cor: k['grafico-2'] });
+    linhas.push({ id: mov[0].id, nome: 'Mover', valor: r.rot, per: r.per, pct: P.reduce((s, p) => s + Math.min(1, p.pct), 0) / P.length, cor: k['grafico-2'], deg: 'grafico-2' });
   }
   if (dorme) {
     const n = [doDia(dorme, c), doDia(dorme, c, somarDias(c.hoje, -1))].find(Boolean);
@@ -68,7 +68,8 @@ function Aneis({ ativos, c, aoAbrir }: { ativos: Habito[]; c: Ctx; aoAbrir: (id:
       valor: n ? horas(h) : 'sem registro',
       per: n ? `alvo ${horas(num(dorme.target))}` : '',
       pct: h / (num(dorme.target) || 8),
-      cor: k['grafico-3'],
+      cor: k['grafico-1'],
+      deg: 'grafico-3',
     });
   }
   const T = 128,
@@ -84,6 +85,12 @@ function Aneis({ ativos, c, aoAbrir }: { ativos: Habito[]; c: Ctx; aoAbrir: (id:
                 p = Math.max(0, Math.min(1, l.pct));
               return (
                 <G key={l.nome}>
+                  <Defs>
+                    <LinearGradient id={`anel${i}`} x1="0" y1="0" x2="1" y2="1">
+                      <Stop offset="0" stopColor={degradeDe(k, l.deg)[0]} />
+                      <Stop offset="1" stopColor={degradeDe(k, l.deg)[1]} />
+                    </LinearGradient>
+                  </Defs>
                   <Circle cx={T / 2} cy={T / 2} r={r} fill="none" stroke={l.cor} strokeOpacity={0.22} strokeWidth={w} />
                   {p > 0 ? (
                     <Circle
@@ -91,7 +98,7 @@ function Aneis({ ativos, c, aoAbrir }: { ativos: Habito[]; c: Ctx; aoAbrir: (id:
                       cy={T / 2}
                       r={r}
                       fill="none"
-                      stroke={l.cor}
+                      stroke={`url(#anel${i})`}
                       strokeWidth={w}
                       strokeLinecap="round"
                       strokeDasharray={`${(p * C).toFixed(2)} ${C.toFixed(2)}`}
@@ -131,8 +138,12 @@ function Aneis({ ativos, c, aoAbrir }: { ativos: Habito[]; c: Ctx; aoAbrir: (id:
   );
 }
 
-/* um cartão por hábito: o nome, o número grande e o toque do dia no canto */
-function Cartao({ g, c, aoAbrir, aoRespirar, aoLutar }: { g: Habito; c: Ctx; aoAbrir: () => void; aoRespirar: () => void; aoLutar: () => void }) {
+/* as cores dos cartões, na ordem dos anéis (as do gráfico, que seguem a paleta): cada hábito com a sua, o fundo num véu dela */
+const COR_CARTAO: Cor[] = ['grafico-1', 'grafico-2', 'grafico-3', 'grafico-4'];
+
+/* um cartão por hábito: o nome, o número grande e o toque do dia no canto, na cor do cartão */
+function Cartao({ g, c, cor, aoAbrir, aoRespirar, aoLutar }: { g: Habito; c: Ctx; cor: Cor; aoAbrir: () => void; aoRespirar: () => void; aoLutar: () => void }) {
+  const { cores } = useTema();
   const { marcar, definirDia } = useHabitos();
   const aviso = useAviso();
   const P = progresso(g, c),
@@ -143,7 +154,7 @@ function Cartao({ g, c, aoAbrir, aoRespirar, aoLutar }: { g: Habito; c: Ctx; aoA
   let num1 = P.val,
     num2 = P.de ? `de ${P.de}` : '',
     acao: { icone: typeof Plus; rot: string; fn: () => void } | null = null,
-    baixo: React.ReactNode = <Barra pct={P.pct} rotulo={R.aria} />;
+    baixo: React.ReactNode = <Barra pct={P.pct} rotulo={R.aria} cor={cor} />;
 
   if (g.kind === 'water') {
     const cup = num(cfgDe(g, AGUA).cup) || 250,
@@ -156,7 +167,7 @@ function Cartao({ g, c, aoAbrir, aoRespirar, aoLutar }: { g: Habito; c: Ctx; aoA
     baixo = (
       <View className="flex-row gap-1" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         {Array.from({ length: Math.min(alvo, 12) }, (_, i) => (
-          <View key={i} className={cn('h-2 flex-1 rounded-full', i < copos ? 'bg-foreground' : 'bg-muted')} />
+          <View key={i} className={cn('h-2 flex-1 rounded-full', i >= copos && 'bg-muted')} style={i < copos ? { backgroundColor: cores[cor] } : undefined} />
         ))}
       </View>
     );
@@ -175,7 +186,8 @@ function Cartao({ g, c, aoAbrir, aoRespirar, aoLutar }: { g: Habito; c: Ctx; aoA
             accessibilityLabel={nome}
             onPress={() => aviso(`Humor de hoje: ${nome.toLowerCase()}`, { desfazer: definirDia(g, n) })}
             hitSlop={4}
-            className={cn('h-[24px] w-[24px] items-center justify-center rounded-full', hoje === n && 'bg-primary')}>
+            className="h-[24px] w-[24px] items-center justify-center rounded-full"
+            style={hoje === n ? { backgroundColor: cores[cor] } : undefined}>
             <Icone icone={ICONE_HUMOR[n]} tamanho={20} cor={hoje === n ? 'primary-foreground' : hoje ? 'muted-foreground' : 'foreground'} />
           </Pressable>
         ))}
@@ -194,17 +206,22 @@ function Cartao({ g, c, aoAbrir, aoRespirar, aoLutar }: { g: Habito; c: Ctx; aoA
       onPress={aoAbrir}
       accessibilityRole="button"
       accessibilityLabel={`${g.title}: ${R.aria}`}
-      className="min-h-[132px] w-[48.5%] justify-between rounded-lg border border-border bg-card p-4 active:opacity-80">
+      className="min-h-[132px] w-[48.5%] justify-between rounded-lg border p-4 active:opacity-80"
+      style={{ backgroundColor: cores[cor] + '14', borderColor: cores[cor] + '40' }}>
       <View>
         <View className="flex-row items-center gap-2">
-          <IconeHabito kind={g.kind} tamanho={16} />
+          <IconeHabito kind={g.kind} tamanho={16} cor={cor} />
           <Texto estilo="detalhe" className="flex-1 font-semi" numberOfLines={1}>
             {g.title}
           </Texto>
         </View>
         <View className="mt-2 flex-row items-start gap-2">
           <Texto className="flex-1" numberOfLines={3}>
-            {num1 ? <Texto estilo="numero">{num1}</Texto> : null}
+            {num1 ? (
+              <Texto estilo="numero" style={{ color: cores[cor] }}>
+                {num1}
+              </Texto>
+            ) : null}
             {num2 ? (
               <Texto estilo="detalhe" tom="suave">
                 {num1 ? ` ${num2}` : num2}
@@ -217,7 +234,8 @@ function Cartao({ g, c, aoAbrir, aoRespirar, aoLutar }: { g: Habito; c: Ctx; aoA
               accessibilityRole="button"
               accessibilityLabel={acao.rot}
               hitSlop={8}
-              className="-mr-1 h-10 w-10 items-center justify-center rounded-full bg-primary active:opacity-80">
+              className="-mr-1 h-10 w-10 items-center justify-center rounded-full active:opacity-80"
+              style={{ backgroundColor: cores[cor] }}>
               <Icone icone={acao.icone} tamanho={18} cor="primary-foreground" />
             </Pressable>
           ) : null}
@@ -230,6 +248,7 @@ function Cartao({ g, c, aoAbrir, aoRespirar, aoLutar }: { g: Habito; c: Ctx; aoA
 
 /* a Constância: os últimos 21 dias (um quadradinho por dia, cheio quando você registrou algum hábito) e a sequência */
 function Constancia({ ativos, c }: { ativos: Habito[]; c: Ctx }) {
+  const { cores } = useTema();
   const ids = new Set(c.habitos.map(g => g.id));
   const dias = new Set(c.entradas.filter(e => e.user_id === c.eu && ids.has(e.goal_id)).map(e => e.on_day));
   if (!ativos.length || !dias.size) return null;
@@ -254,7 +273,11 @@ function Constancia({ ativos, c }: { ativos: Habito[]; c: Ctx }) {
         {[0, 7, 14].map(i => (
           <View key={i} className="flex-row gap-1.5">
             {ult.slice(i, i + 7).map(d => (
-              <View key={d} className={cn('h-4 flex-1 rounded-[4px]', dias.has(d) ? 'bg-foreground' : 'bg-muted', d === c.hoje && 'border-2 border-primary')} />
+              <View
+                key={d}
+                className={cn('h-4 flex-1 rounded-[4px]', !dias.has(d) && 'bg-muted', d === c.hoje && 'border-2 border-foreground')}
+                style={dias.has(d) ? { backgroundColor: cores['grafico-1'] } : undefined}
+              />
             ))}
           </View>
         ))}
