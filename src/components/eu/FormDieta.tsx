@@ -1,0 +1,169 @@
+/* O formulário da dieta (dietForm do PWA): as refeições com o que come por dia em cada uma (nome, quantidade e g, un ou ml),
+   os dias, quantas pessoas, o período e a verba. O Homya multiplica pelo período e acha o preço nas compras da casa;
+   o preço e as kcal de cada alimento ficam na janela da dieta, não aqui. */
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { Plus, Trash2 } from 'lucide-react-native';
+
+import { Botao, Campo, Fichas, Grupo, Icone, LinhaChave, Segmentado, Texto, useAviso } from '@/components/ui';
+import { useDados } from '@/dados/dados';
+import { useHabitos } from '@/dados/habitos';
+import { MAX_ATIVOS, type Habito } from '@/dados/regras/habitos';
+import { meusAtivos } from '@/dados/regras/habitos/progresso';
+import {
+  cfgDieta,
+  montarDieta,
+  MOSTRAR_DIETA,
+  OPCOES_PERIODO_DIETA,
+  PERIODOS_DIETA,
+  REFEICOES_INICIAIS,
+  VERBAS_DIETA,
+  type Alimento,
+  type ErroDieta,
+  type FormDieta as Form,
+  type PeriodoDieta,
+  type Refeicao,
+} from '@/dados/regras/habitos/dieta';
+import { alternar, DIAS_FICHAS, Erro, Rotulo } from './campos';
+
+const novoId = () => Math.random().toString(36).slice(2, 8);
+const escrito = (v: unknown) => (v == null || v === '' ? '' : String(v).replace('.', ','));
+
+export function FormDieta({ g, aoFim }: { g: Habito | null; aoFim: (id: string | null) => void }) {
+  const { dados } = useDados();
+  const { ctx, criar, salvar } = useHabitos();
+  const aviso = useAviso();
+  const [f, setF] = useState<Form>(() => {
+    const c = cfgDieta(g || { cfg: null });
+    return {
+      meals: g ? c.meals.map(m => ({ ...m, foods: m.foods.map(x => ({ ...x, q: escrito(x.q) })) })) : REFEICOES_INICIAIS.map(n => ({ id: novoId(), n, at: '', foods: [] })),
+      per: c.per,
+      bud: escrito(c.bud),
+      wd: c.wd,
+      ppl: String(c.ppl || 1),
+      warn: c.warn !== false,
+      show: c.show || 'ref',
+    };
+  });
+  const [erro, setErro] = useState<ErroDieta | null>(null);
+  const mudar = <K extends keyof Form>(k: K, v: Form[K]) => (setF(x => ({ ...x, [k]: v })), setErro(null));
+  const refeicao = (i: number, patch: Partial<Refeicao>) =>
+    mudar(
+      'meals',
+      f.meals.map((m, j) => (j === i ? { ...m, ...patch } : m)),
+    );
+  const alimento = (i: number, j: number, patch: Partial<Alimento>) => refeicao(i, { foods: f.meals[i].foods.map((x, k) => (k === j ? { ...x, ...patch } : x)) });
+  const erroDe = (i: number, j: number) => (erro && erro.refeicao === i && erro.alimento === j ? erro.frase : null);
+
+  const salvarForm = () => {
+    if (!g && ctx && meusAtivos(ctx).length >= MAX_ATIVOS)
+      return setErro({ campo: 'add', frase: `Você já tem ${MAX_ATIVOS} hábitos ativos. Pause ou conclua um para começar outro.` });
+    const r = montarDieta(f, g?.cfg ?? null);
+    if ('erro' in r) return setErro(r.erro);
+    if (g) {
+      const desfazer = salvar(g, r.row);
+      aoFim(g.id);
+      return aviso('Dieta salva', { desfazer });
+    }
+    const priv = dados.membros.length <= 1;
+    const { g: novo, desfazer } = criar({ kind: 'diet', title: 'Dieta', emoji: null, private: priv, ...r.row });
+    aoFim(novo?.id ?? null);
+    aviso('🥗 Dieta começou', { desfazer });
+  };
+
+  const P = PERIODOS_DIETA[f.per];
+  return (
+    <View>
+      {f.meals.map((m, i) => (
+        <View key={m.id} className="mb-5">
+          <View className="flex-row items-end gap-2">
+            <View className="flex-1">
+              <Campo rotulo={`Refeição ${i + 1}`} value={m.n} onChangeText={t => refeicao(i, { n: t })} maxLength={30} />
+            </View>
+            <View className="w-24">
+              <Campo rotulo="Hora" value={m.at} onChangeText={t => refeicao(i, { at: t })} placeholder="12:00" keyboardType="numbers-and-punctuation" maxLength={5} />
+            </View>
+          </View>
+          <Grupo>
+            {m.foods.map((x, j) => (
+              <View key={x.id} className="px-4 pt-3">
+                <View className="flex-row items-center gap-2">
+                  <View className="flex-1">
+                    <Campo rotulo="Alimento" value={x.n} onChangeText={t => alimento(i, j, { n: t })} maxLength={40} placeholder="Arroz" />
+                  </View>
+                  <View className="w-24">
+                    <Campo rotulo="Por dia" value={String(x.q ?? '')} onChangeText={t => alimento(i, j, { q: t })} keyboardType="decimal-pad" placeholder="150" />
+                  </View>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Tirar ${x.n || 'o alimento'}`}
+                    onPress={() => refeicao(i, { foods: m.foods.filter((_, k) => k !== j) })}
+                    className="mt-3 min-h-toque min-w-toque items-center justify-center">
+                    <Icone icone={Trash2} tamanho={18} cor="muted-foreground" />
+                  </Pressable>
+                </View>
+                <View className="-mt-1 mb-3">
+                  <Segmentado
+                    rotulo={`Medida de ${x.n || 'o alimento'}`}
+                    opcoes={[
+                      ['g', 'gramas'],
+                      ['un', 'unidades'],
+                      ['ml', 'ml'],
+                    ]}
+                    valor={x.u}
+                    aoMudar={u => alimento(i, j, { u })}
+                  />
+                </View>
+                <Erro frase={erroDe(i, j)} />
+              </View>
+            ))}
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => refeicao(i, { foods: [...m.foods, { id: novoId(), n: '', q: '', u: 'g' }] })}
+              className="min-h-toque flex-row items-center gap-3 px-4 active:bg-accent">
+              <Icone icone={Plus} tamanho={18} />
+              <Texto>{`Alimento no ${m.n.toLowerCase() || 'refeição'}`}</Texto>
+            </Pressable>
+          </Grupo>
+        </View>
+      ))}
+      {f.meals.length < 8 ? (
+        <Botao titulo="Adicionar refeição" tipo="contorno" icone={Plus} className="mb-5" onPress={() => mudar('meals', [...f.meals, { id: novoId(), n: '', at: '', foods: [] }])} />
+      ) : null}
+      <Erro frase={erro?.campo === 'add' ? erro.frase : null} />
+
+      <Rotulo>Em que dias</Rotulo>
+      <Fichas rotulo="Dias da dieta" className="mb-2" opcoes={DIAS_FICHAS} valores={f.wd} aoTocar={d => mudar('wd', alternar(f.wd, d))} />
+      <Erro frase={erro?.campo === 'wd' ? erro.frase : null} />
+      <Campo rotulo="Quantas pessoas comem" value={f.ppl} onChangeText={t => mudar('ppl', t)} keyboardType="number-pad" maxLength={2} />
+
+      <Rotulo>Período da compra</Rotulo>
+      <View className="mb-5">
+        <Segmentado rotulo="Período da compra" opcoes={OPCOES_PERIODO_DIETA} valor={f.per} aoMudar={(v: PeriodoDieta) => mudar('per', v)} />
+      </View>
+      <Rotulo>{`Verba ${P[3]} (opcional)`}</Rotulo>
+      <Fichas
+        rotulo="Verba"
+        className="mb-3"
+        opcoes={VERBAS_DIETA[f.per].map(v => [String(v), `R$ ${v}`] as [string, string])}
+        valor={f.bud.replace(',00', '')}
+        aoTocar={v => mudar('bud', v)}
+      />
+      <Campo
+        rotulo="Outro valor (R$)"
+        value={f.bud}
+        onChangeText={t => mudar('bud', t)}
+        keyboardType="decimal-pad"
+        placeholder="0,00"
+        erro={erro?.campo === 'bud' ? erro.frase : null}
+      />
+
+      <Rotulo>O anel mostra</Rotulo>
+      <Fichas rotulo="O anel mostra" className="mb-5" opcoes={Object.entries(MOSTRAR_DIETA) as [string, string][]} valor={f.show || 'ref'} aoTocar={v => mudar('show', v)} />
+      <Grupo nota="Avisa quando o que falta comprar passa da verba.">
+        <LinhaChave titulo="Avisar da verba" ligado={f.warn} aoMudar={v => mudar('warn', v)} />
+      </Grupo>
+      <Botao titulo={g ? 'Salvar' : 'Começar'} onPress={salvarForm} />
+    </View>
+  );
+}

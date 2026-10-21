@@ -24,6 +24,8 @@ module.exports = {
       numero: ['28px', '34px'],
       chamada: ['30px', '34px'],
       'titulo-grande': ['34px', '40px'],
+      /* o cronômetro grande (a luta), como o Timer do iPhone */
+      relogio: ['80px', '88px'],
     },
     /* Hanken Grotesk, um arquivo por peso (no Android o peso não troca o arquivo sozinho): use font-leve…font-forte, nunca font-bold */
     fontFamily: {

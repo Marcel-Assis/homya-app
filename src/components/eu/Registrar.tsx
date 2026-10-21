@@ -9,14 +9,7 @@ import { Botao, Campo, Fichas, Grupo, Icone, Linha, LinhaItem, Segmentado, Texto
 import { useHabitos } from '@/dados/habitos';
 import { useDados } from '@/dados/dados';
 import { useCompras } from '@/dados/compras';
-import {
-  doDia,
-  fmt,
-  lerNumero,
-  num,
-  type Ctx,
-  type Habito,
-} from '@/dados/regras/habitos';
+import { doDia, fmt, lerNumero, num, type Ctx, type Habito } from '@/dados/regras/habitos';
 import { AGUA, aguaDoDia, ml } from '@/dados/regras/habitos/agua';
 import { HUMORES, PESOU, leituraHumor } from '@/dados/regras/habitos/humor';
 import { horasDeSono, noite, noHorario, noiteDeHoje, sonoDe, dicaSono } from '@/dados/regras/habitos/sono';
@@ -124,7 +117,12 @@ function Marcar({ g, c }: Props) {
   };
   return (
     <View className="mb-6">
-      <Botao titulo={g.kind === 'habit' ? (feitoHoje ? 'Desmarcar hoje' : 'Marcar hoje') : '+1'} icone={g.kind === 'habit' ? Check : Plus} tipo={feitoHoje ? 'contorno' : 'principal'} onPress={toque} />
+      <Botao
+        titulo={g.kind === 'habit' ? (feitoHoje ? 'Desmarcar hoje' : 'Marcar hoje') : '+1'}
+        icone={g.kind === 'habit' ? Check : Plus}
+        tipo={feitoHoje ? 'contorno' : 'principal'}
+        onPress={toque}
+      />
     </View>
   );
 }
@@ -254,10 +252,24 @@ function Sono({ g, c }: Props) {
       <Rotulo>{hoje ? 'A noite de hoje' : 'Como foi a noite?'}</Rotulo>
       <View className="flex-row gap-3">
         <View className="flex-1">
-          <Campo rotulo="Deitou" value={bed} onChangeText={t => (setBed(t), setErro(null))} keyboardType="numbers-and-punctuation" maxLength={5} erro={erro?.campo === 'bed' ? erro.frase : null} />
+          <Campo
+            rotulo="Deitou"
+            value={bed}
+            onChangeText={t => (setBed(t), setErro(null))}
+            keyboardType="numbers-and-punctuation"
+            maxLength={5}
+            erro={erro?.campo === 'bed' ? erro.frase : null}
+          />
         </View>
         <View className="flex-1">
-          <Campo rotulo="Acordou" value={wake} onChangeText={t => (setWake(t), setErro(null))} keyboardType="numbers-and-punctuation" maxLength={5} erro={erro?.campo === 'wake' ? erro.frase : null} />
+          <Campo
+            rotulo="Acordou"
+            value={wake}
+            onChangeText={t => (setWake(t), setErro(null))}
+            keyboardType="numbers-and-punctuation"
+            maxLength={5}
+            erro={erro?.campo === 'wake' ? erro.frase : null}
+          />
         </View>
       </View>
       <Botao titulo={hoje ? 'Salvar a noite' : 'Anotar a noite'} onPress={salvar} />
@@ -293,7 +305,14 @@ function Corrida({ g, c }: Props) {
           <Campo rotulo="Distância (km)" value={k} onChangeText={x => (setK(x), setErro(null))} keyboardType="decimal-pad" erro={erro?.campo === 'km' ? erro.frase : null} />
         </View>
         <View className="flex-1">
-          <Campo rotulo="Tempo (opcional)" placeholder="32:30" value={t} onChangeText={x => (setT(x), setErro(null))} keyboardType="numbers-and-punctuation" erro={erro?.campo === 'min' ? erro.frase : null} />
+          <Campo
+            rotulo="Tempo (opcional)"
+            placeholder="32:30"
+            value={t}
+            onChangeText={x => (setT(x), setErro(null))}
+            keyboardType="numbers-and-punctuation"
+            erro={erro?.campo === 'min' ? erro.frase : null}
+          />
         </View>
       </View>
       <Botao titulo="Anotar corrida" onPress={salvar} />
@@ -362,7 +381,15 @@ function Treino({ g, c }: Props) {
       {lista.map(x => {
         const hj = c.entradas.find(e => e.goal_id === g.id && e.user_id === c.eu && e.on_day === c.hoje && String(e.note || '').startsWith(x.id + '|'));
         const u = ultimaVez(g, c, x.id);
-        return <Linha key={x.id} titulo={x.n} detalhe={hj ? 'feito hoje' : u ? `última: ${series(u)}` : undefined} direita={hj ? <Icone icone={Check} cor="success" /> : undefined} aoTocar={() => abrir(x.id)} />;
+        return (
+          <Linha
+            key={x.id}
+            titulo={x.n}
+            detalhe={hj ? 'feito hoje' : u ? `última: ${series(u)}` : undefined}
+            direita={hj ? <Icone icone={Check} cor="success" /> : undefined}
+            aoTocar={() => abrir(x.id)}
+          />
+        );
       })}
     </Grupo>
   );
@@ -394,7 +421,18 @@ function Estudo({ g, c }: Props) {
         </>
       ) : null}
       <Rotulo>Quanto tempo</Rotulo>
-      <Fichas className="mb-3" rotulo="Quanto tempo" opcoes={[['25', '25 min'], ['50', '50 min'], ['60', '1 h'], ['90', '1h30']]} valor={min} aoTocar={v => (setMin(v), setErro(null))} />
+      <Fichas
+        className="mb-3"
+        rotulo="Quanto tempo"
+        opcoes={[
+          ['25', '25 min'],
+          ['50', '50 min'],
+          ['60', '1 h'],
+          ['90', '1h30'],
+        ]}
+        valor={min}
+        aoTocar={v => (setMin(v), setErro(null))}
+      />
       <Campo rotulo="Minutos" value={min} onChangeText={t => (setMin(t), setErro(null))} keyboardType="number-pad" erro={erro} />
       <Botao titulo="Adicionar tempo" onPress={salvar} />
     </View>
@@ -534,7 +572,12 @@ function Ciclo({ g, c }: Props) {
       <TrocarDia dia={dia} aoMudar={setDia} />
       <Rotulo>Menstruação</Rotulo>
       <View className="mb-4">
-        <Segmentado rotulo="Fluxo" opcoes={FLUXOS as [string, string][]} valor={fl} aoMudar={v => aviso(`${dia === c.hoje ? 'Hoje' : curto(dia)} salvo`, { desfazer: por(Number(v), info) })} />
+        <Segmentado
+          rotulo="Fluxo"
+          opcoes={FLUXOS as [string, string][]}
+          valor={fl}
+          aoMudar={v => aviso(`${dia === c.hoje ? 'Hoje' : curto(dia)} salvo`, { desfazer: por(Number(v), info) })}
+        />
       </View>
       <Rotulo>Sintomas</Rotulo>
       <Fichas

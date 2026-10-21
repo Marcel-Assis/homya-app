@@ -1,0 +1,722 @@
+/* O formulário do hábito (objSheet e o form de cada pronto no PWA): o quê → quanto → quando → quem vê → por quê. As regras e as
+   frases de erro moram em montarHabito (sem tela); aqui só os campos, na ordem certa, e a frase embaixo do campo que errou.
+   Novo grava e abre o hábito; editar salva só o que mudou, com Desfazer. A dieta tem o dela (FormDieta). */
+import { useMemo, useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { Plus, Trash2 } from 'lucide-react-native';
+
+import { Botao, Campo, Fichas, Grupo, Icone, LinhaChave, Segmentado, Texto, useAviso } from '@/components/ui';
+import { useDados } from '@/dados/dados';
+import { useHabitos } from '@/dados/habitos';
+import { formDe, montarHabito, type ErroForm, type FormHabito as Form } from '@/dados/regras/habitos/form';
+import { MAX_ATIVOS, type Habito } from '@/dados/regras/habitos';
+import { meusAtivos } from '@/dados/regras/habitos/progresso';
+import { TIPOS, emojiDe } from '@/dados/regras/habitos/tipos';
+import { MODELOS, OPCOES_MODELO } from '@/dados/regras/habitos/treino';
+import { HORAS_ESTUDO } from '@/dados/regras/habitos/estudo';
+import { CONTRACEPTIVOS } from '@/dados/regras/habitos/ciclo';
+import { lerData } from '@/dados/regras/carro';
+import { curto, hojeStr, ymd } from '@/lib/datas';
+import { FormDieta } from './FormDieta';
+import { alternar, DIAS_FICHAS, Erro, Rotulo } from './campos';
+
+/* "20/11" ou "20/11/2026": a data que ainda vai chegar (a prova) */
+function dataFutura(t: string, hoje: string) {
+  const m = t.trim().match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2}|\d{4}))?$/);
+  if (!m) return null;
+  let a = m[3] ? +m[3] : +hoje.slice(0, 4);
+  if (a < 100) a += 2000;
+  const x = new Date(a, +m[2] - 1, +m[1]);
+  if (x.getMonth() !== +m[2] - 1) return null;
+  let s = ymd(x);
+  if (!m[3] && s < hoje) s = ymd(new Date(a + 1, +m[2] - 1, +m[1]));
+  return s;
+}
+
+function Nota({ children }: { children: string }) {
+  return (
+    <Texto estilo="detalhe" tom="suave" className="-mt-2 mb-5 ml-2">
+      {children}
+    </Texto>
+  );
+}
+
+/* o que cada pronto já vem preenchido (o PWA abre com os valores mais comuns) */
+const PADRAO: Record<string, Partial<Form>> = {
+  habit: { target: '3', period: 'week', taskTitle: null },
+  count: { target: '' },
+  number: { unit: 'kg' },
+  tasks: { target: '10', period: 'week' },
+  water: { ml: '2000', cup: '250', every: '120', from: '08:00', to: '22:00' },
+  run: { rmode: 'km', rt: '10', rwd: [] },
+  gym: { plan: MODELOS.ab.map((p, i) => ({ id: `n${i}`, ...p })), gt: '3' },
+  study: { subj: [], sh: '2', focus: '25', pause: '5', smode: 'wd', rev: true },
+  calm: { cmode: 'breathe', cmin: '5', cfreq: '1d' },
+  fight: { fpre: '3x3', frest: '60', ft: '3', fwd: [], fwarn: true },
+  read: { pages: '20' },
+  cycle: { clen: '28', cdur: '5', bct: '', bch: '08:00' },
+  sleep: { smodeSono: 'hours', hours: '8', bed: '23:00', wake: '07:00', days: [0, 1, 2, 3, 4, 5, 6] },
+};
+
+type Props = { g: Habito | null; kind: string; inicial?: Partial<Form>; aoFim: (id: string | null) => void };
+
+export function FormHabito(p: Props) {
+  if (p.kind === 'diet') return <FormDieta g={p.g} aoFim={p.aoFim} />;
+  return <FormComum {...p} />;
+}
+
+function FormComum({ g, kind, inicial, aoFim }: Props) {
+  const { dados, eu } = useDados();
+  const { ctx, criar, salvar } = useHabitos();
+  const aviso = useAviso();
+  const hoje = hojeStr();
+  const sozinho = dados.membros.length <= 1;
+  const [f, setF] = useState<Form>(() => (g ? formDe(g) : { kind, title: TIPOS[kind]?.pronto ? TIPOS[kind].l : '', priv: false, why: '', ...PADRAO[kind], ...inicial }));
+  const [erro, setErro] = useState<ErroForm | null>(null);
+  const [nova, setNova] = useState('');
+  const [prova, setProva] = useState(() => (f.exam ? curto(f.exam) : ''));
+  const [ultima, setUltima] = useState('');
+  const mudar = (k: keyof Form, v: unknown) => (setF(x => ({ ...x, [k]: v })), erro?.campo === k && setErro(null));
+  const e = (k: string) => (erro?.campo === k ? erro.frase : null);
+  /* o campo de número: liga ao formulário e mostra a frase embaixo */
+  const num = (k: keyof Form, rotulo: string, extra: Partial<React.ComponentProps<typeof Campo>> = {}) => (
+    <Campo rotulo={rotulo} value={String(f[k] ?? '')} onChangeText={t => mudar(k, t)} keyboardType="decimal-pad" erro={e(k)} {...extra} />
+  );
+  /* as tarefas que se repetem, para o hábito contar sozinho quando ela é concluída */
+  const tarefas = useMemo(
+    () =>
+      [...new Set(dados.tarefas.filter(t => t.status === 'open' && t.recurrence_days && (!t.private || t.created_by === eu)).map(t => t.title))]
+        .sort((a, b) => a.localeCompare(b, 'pt-BR'))
+        .slice(0, 6),
+    [dados.tarefas, eu],
+  );
+
+  const salvarForm = () => {
+    let F = f;
+    if (kind === 'study') {
+      const ex = prova.trim() ? dataFutura(prova, hoje) : null;
+      if (prova.trim() && !ex) return setErro({ campo: 'exam', frase: 'Escreva a data como 20/11.' });
+      F = { ...F, exam: ex || '', subj: nova.trim() ? [...(F.subj || []), { n: nova.trim() }] : F.subj };
+    }
+    if (kind === 'cycle' && !g && ultima.trim()) {
+      const d = lerData(ultima, hoje);
+      if (!d) return setErro({ campo: 'clast', frase: 'Escreva a data como 02/10.' });
+      F = { ...F, clast: d };
+    }
+    if (!g && ctx && meusAtivos(ctx).length >= MAX_ATIVOS)
+      return setErro({ campo: 'title', frase: `Você já tem ${MAX_ATIVOS} hábitos ativos. Pause ou conclua um para começar outro.` });
+    const r = montarHabito(F, g, sozinho, hoje);
+    if ('erro' in r) return setErro(r.erro);
+    if (g) {
+      const desfazer = salvar(g, r.row);
+      aoFim(g.id);
+      return aviso('Hábito salvo', { desfazer });
+    }
+    const { g: novo, desfazer } = criar(r.row, r.tarefa);
+    aoFim(novo?.id ?? null);
+    aviso(`${emojiDe(r.row)} ${r.row.title} começou${r.tarefa ? ' · a tarefa está em Tarefas' : ''}`, { desfazer });
+  };
+
+  const nomeCampo = (
+    <Campo
+      rotulo="Nome"
+      value={f.title}
+      onChangeText={t => mudar('title', t)}
+      maxLength={60}
+      placeholder={kind === 'habit' ? 'Ler 20 minutos' : kind === 'count' ? 'Livros lidos' : kind === 'number' ? 'Peso' : TIPOS[kind]?.l}
+      autoFocus={!g && !TIPOS[kind]?.pronto}
+      erro={e('title')}
+    />
+  );
+
+  return (
+    <View>
+      {nomeCampo}
+
+      {kind === 'habit' ? (
+        <>
+          {num('target', 'Quantas vezes', { placeholder: '3', keyboardType: 'number-pad' })}
+          <View className="-mt-1 mb-5">
+            <Segmentado
+              rotulo="Por período"
+              opcoes={[
+                ['day', 'Por dia'],
+                ['week', 'Por semana'],
+                ['month', 'Por mês'],
+              ]}
+              valor={(f.period as 'day' | 'week' | 'month') || 'week'}
+              aoMudar={v => mudar('period', v)}
+            />
+          </View>
+          {g ? null : (
+            <>
+              <Rotulo>Conta sozinho quando concluir</Rotulo>
+              <Fichas
+                rotulo="Tarefa ligada"
+                className="mb-2"
+                opcoes={[['', 'Nenhuma'] as [string, string], ['@nova', 'Nova tarefa'] as [string, string], ...tarefas.map(t => [t, t] as [string, string])]}
+                valor={f.taskTitle ?? ''}
+                aoTocar={v => mudar('taskTitle', v || null)}
+              />
+              <Nota>Com uma tarefa ligada, concluir em Tarefas já marca o hábito.</Nota>
+              {f.taskTitle === '@nova' ? (
+                <>
+                  <Campo rotulo="Nome da tarefa" value={f.newTask ?? f.title} onChangeText={t => mudar('newTask', t)} maxLength={80} erro={e('newTask')} />
+                  <Campo
+                    rotulo="Horário (opcional)"
+                    value={f.newTime ?? ''}
+                    onChangeText={t => mudar('newTime', t)}
+                    placeholder="07:30"
+                    keyboardType="numbers-and-punctuation"
+                    maxLength={5}
+                  />
+                </>
+              ) : null}
+            </>
+          )}
+        </>
+      ) : null}
+
+      {kind === 'count' ? (
+        <>
+          {num('target', 'Aonde quer chegar', { placeholder: '12' })}
+          <Campo rotulo="Unidade (opcional)" value={f.unit ?? ''} onChangeText={t => mudar('unit', t)} placeholder="livros" maxLength={20} />
+          {num('start', 'Já tem quantos (opcional)', { placeholder: '0' })}
+        </>
+      ) : null}
+
+      {kind === 'number' ? (
+        <>
+          <Rotulo>Medida</Rotulo>
+          <View className="mb-5">
+            <Segmentado
+              rotulo="Medida"
+              opcoes={[
+                ['kg', 'kg'],
+                ['cm', 'cm'],
+                ['%', '%'],
+              ]}
+              valor={(['kg', 'cm', '%'].includes(f.unit || '') ? f.unit : 'kg') as 'kg' | 'cm' | '%'}
+              aoMudar={v => mudar('unit', v)}
+            />
+          </View>
+          {num('start', 'Hoje está em', { placeholder: f.unit === 'kg' ? '80' : '' })}
+          {num('target', 'Aonde quer chegar', { placeholder: f.unit === 'kg' ? '75' : '' })}
+        </>
+      ) : null}
+
+      {kind === 'tasks' ? (
+        <>
+          {num('target', 'Quantas', { placeholder: '10', keyboardType: 'number-pad' })}
+          <View className="-mt-1 mb-5 gap-3">
+            <Segmentado
+              rotulo="Contar"
+              opcoes={[
+                ['', 'Tarefas'],
+                ['pts', 'Pontos'],
+              ]}
+              valor={f.unit === 'pts' ? 'pts' : ''}
+              aoMudar={v => mudar('unit', v)}
+            />
+            <Segmentado
+              rotulo="Por período"
+              opcoes={[
+                ['week', 'Por semana'],
+                ['month', 'Por mês'],
+              ]}
+              valor={f.period === 'month' ? 'month' : 'week'}
+              aoMudar={v => mudar('period', v)}
+            />
+          </View>
+        </>
+      ) : null}
+
+      {kind === 'water' ? (
+        <>
+          <Rotulo>Quanto por dia</Rotulo>
+          <Fichas
+            rotulo="Quanto por dia"
+            className="mb-2"
+            opcoes={[
+              ['1500', '1,5 L'],
+              ['2000', '2 L'],
+              ['2500', '2,5 L'],
+              ['3000', '3 L'],
+            ]}
+            valor={f.ml}
+            aoTocar={v => mudar('ml', v)}
+          />
+          <Erro frase={e('ml')} />
+          <Rotulo>Tamanho do copo</Rotulo>
+          <Fichas
+            rotulo="Tamanho do copo"
+            className="mb-2"
+            opcoes={[
+              ['200', '200 ml'],
+              ['250', '250 ml'],
+              ['300', '300 ml'],
+              ['500', '500 ml'],
+            ]}
+            valor={f.cup}
+            aoTocar={v => mudar('cup', v)}
+          />
+          <Erro frase={e('cup')} />
+          <Rotulo>Lembrete</Rotulo>
+          <Fichas
+            rotulo="Lembrete"
+            className="mb-4"
+            opcoes={[
+              ['0', 'Sem lembrete'],
+              ['60', 'A cada 1 h'],
+              ['120', 'A cada 2 h'],
+              ['180', 'A cada 3 h'],
+            ]}
+            valor={f.every}
+            aoTocar={v => mudar('every', v)}
+          />
+          {f.every && f.every !== '0' ? (
+            <View className="flex-row gap-3">
+              <View className="flex-1">{num('from', 'Das', { keyboardType: 'numbers-and-punctuation', maxLength: 5 })}</View>
+              <View className="flex-1">{num('to', 'Até', { keyboardType: 'numbers-and-punctuation', maxLength: 5 })}</View>
+            </View>
+          ) : null}
+        </>
+      ) : null}
+
+      {kind === 'mood' ? <Nota>Um toque por dia: como você está e o que pesou. Só você vê.</Nota> : null}
+
+      {kind === 'run' ? (
+        <>
+          <Rotulo>Alvo da semana</Rotulo>
+          <View className="mb-5">
+            <Segmentado
+              rotulo="Alvo da semana"
+              opcoes={[
+                ['km', 'Distância'],
+                ['days', 'Dias'],
+              ]}
+              valor={f.rmode || 'km'}
+              aoMudar={v => mudar('rmode', v)}
+            />
+          </View>
+          {f.rmode === 'days' ? (
+            <>
+              <Rotulo>Em que dias</Rotulo>
+              <Fichas rotulo="Dias da corrida" className="mb-2" opcoes={DIAS_FICHAS} valores={f.rwd || []} aoTocar={d => mudar('rwd', alternar(f.rwd, d))} />
+              <Erro frase={e('rt')} />
+              <Nota>Sem dias marcados, escreva quantos por semana.</Nota>
+              {(f.rwd || []).length ? null : num('rt', 'Dias por semana', { keyboardType: 'number-pad', placeholder: '3' })}
+            </>
+          ) : (
+            num('rt', 'Km por semana', { placeholder: '10' })
+          )}
+        </>
+      ) : null}
+
+      {kind === 'gym' ? <PlanoTreino f={f} mudar={mudar} erro={e('plan') || e('gt')} novo={!g} /> : null}
+
+      {kind === 'study' ? (
+        <>
+          <Rotulo>Matérias</Rotulo>
+          <Grupo>
+            {(f.subj || []).map((m, i) => (
+              <View key={m.id || `${m.n}${i}`} className="min-h-toque flex-row items-center px-4">
+                <Texto className="flex-1" numberOfLines={1}>
+                  {m.n}
+                </Texto>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Tirar ${m.n}`}
+                  onPress={() =>
+                    mudar(
+                      'subj',
+                      (f.subj || []).filter((_, j) => j !== i),
+                    )
+                  }
+                  className="min-h-toque min-w-toque items-center justify-center">
+                  <Icone icone={Trash2} tamanho={18} cor="muted-foreground" />
+                </Pressable>
+              </View>
+            ))}
+            <View className="min-h-toque flex-row items-center gap-2 pl-4 pr-1">
+              <View className="flex-1 pt-4">
+                <Campo
+                  rotulo="Nova matéria"
+                  value={nova}
+                  onChangeText={setNova}
+                  placeholder="Matemática"
+                  maxLength={40}
+                  returnKeyType="done"
+                  onSubmitEditing={() => {
+                    if (!nova.trim()) return;
+                    mudar('subj', [...(f.subj || []), { n: nova.trim() }].slice(0, 10));
+                    setNova('');
+                  }}
+                />
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Adicionar matéria"
+                onPress={() => {
+                  if (!nova.trim()) return;
+                  mudar('subj', [...(f.subj || []), { n: nova.trim() }].slice(0, 10));
+                  setNova('');
+                }}
+                className="min-h-toque min-w-toque items-center justify-center">
+                <Icone icone={Plus} tamanho={22} />
+              </Pressable>
+            </View>
+          </Grupo>
+          <Erro frase={e('subj')} />
+          <Rotulo>Quanto por dia</Rotulo>
+          <Fichas rotulo="Horas por dia" className="mb-2" opcoes={HORAS_ESTUDO} valor={String(f.sh).replace(',', '.')} aoTocar={v => mudar('sh', v)} />
+          <Erro frase={e('sh')} />
+          <View className="mt-3 flex-row gap-3">
+            <View className="flex-1">{num('focus', 'Foco (min)', { keyboardType: 'number-pad' })}</View>
+            <View className="flex-1">{num('pause', 'Pausa (min)', { keyboardType: 'number-pad' })}</View>
+          </View>
+          <Rotulo>Ordem das matérias</Rotulo>
+          <View className="mb-5">
+            <Segmentado
+              rotulo="Ordem das matérias"
+              opcoes={[
+                ['wd', 'Por dia da semana'],
+                ['cycle', 'Ciclo'],
+              ]}
+              valor={f.smode === 'cycle' ? 'cycle' : 'wd'}
+              aoMudar={v => mudar('smode', v)}
+            />
+          </View>
+          <Campo
+            rotulo="Data da prova (opcional)"
+            value={prova}
+            onChangeText={t => (setProva(t), erro?.campo === 'exam' && setErro(null))}
+            placeholder="20/11"
+            keyboardType="numbers-and-punctuation"
+            maxLength={10}
+            erro={e('exam')}
+          />
+        </>
+      ) : null}
+
+      {kind === 'calm' ? (
+        <>
+          <Rotulo>O que fazer</Rotulo>
+          <View className="mb-5">
+            <Segmentado
+              rotulo="O que fazer"
+              opcoes={[
+                ['breathe', 'Respirar'],
+                ['meditate', 'Meditar'],
+              ]}
+              valor={f.cmode === 'meditate' ? 'meditate' : 'breathe'}
+              aoMudar={v => mudar('cmode', v)}
+            />
+          </View>
+          <Rotulo>Quanto tempo</Rotulo>
+          <Fichas
+            rotulo="Minutos"
+            className="mb-2"
+            opcoes={[
+              ['3', '3 min'],
+              ['5', '5 min'],
+              ['10', '10 min'],
+              ['15', '15 min'],
+            ]}
+            valor={f.cmin}
+            aoTocar={v => mudar('cmin', v)}
+          />
+          <Erro frase={e('cmin')} />
+          <Rotulo>Quantas vezes</Rotulo>
+          <View className="mb-5">
+            <Segmentado
+              rotulo="Quantas vezes"
+              opcoes={[
+                ['1d', '1 por dia'],
+                ['2d', '2 por dia'],
+                ['5w', '5 na semana'],
+              ]}
+              valor={(f.cfreq as '1d') || '1d'}
+              aoMudar={v => mudar('cfreq', v)}
+            />
+          </View>
+        </>
+      ) : null}
+
+      {kind === 'fight' ? (
+        <>
+          <Rotulo>Rounds</Rotulo>
+          <Fichas
+            rotulo="Rounds"
+            className="mb-4"
+            opcoes={[
+              ['3x3', '3 × 3 min'],
+              ['5x3', '5 × 3 min'],
+              ['10x3', '10 × 3 min'],
+              ['?', 'Outro'],
+            ]}
+            valor={f.fpre}
+            aoTocar={v => mudar('fpre', v)}
+          />
+          {f.fpre === '?' ? (
+            <View className="flex-row gap-3">
+              <View className="flex-1">{num('frounds', 'Rounds', { keyboardType: 'number-pad' })}</View>
+              <View className="flex-1">{num('fmin', 'Minutos cada', {})}</View>
+            </View>
+          ) : null}
+          <Rotulo>Descanso</Rotulo>
+          <View className="mb-5">
+            <Segmentado
+              rotulo="Descanso"
+              opcoes={[
+                ['30', '30 s'],
+                ['60', '1 min'],
+                ['120', '2 min'],
+              ]}
+              valor={(f.frest as '60') || '60'}
+              aoMudar={v => mudar('frest', v)}
+            />
+          </View>
+          <Rotulo>Em que dias</Rotulo>
+          <Fichas rotulo="Dias de treino" className="mb-4" opcoes={DIAS_FICHAS} valores={f.fwd || []} aoTocar={d => mudar('fwd', alternar(f.fwd, d))} />
+          {(f.fwd || []).length ? null : (
+            <>
+              <Rotulo>Ou quantos por semana</Rotulo>
+              <Fichas
+                rotulo="Treinos por semana"
+                className="mb-4"
+                opcoes={[
+                  ['2', '2'],
+                  ['3', '3'],
+                  ['5', '5'],
+                ]}
+                valor={f.ft}
+                aoTocar={v => mudar('ft', v)}
+              />
+            </>
+          )}
+          <Grupo nota="Toca o aviso no começo e no fim de cada round, com a tela bloqueada.">
+            <LinhaChave titulo="Aviso de som" ligado={f.fwarn !== false} aoMudar={v => mudar('fwarn', v)} />
+          </Grupo>
+        </>
+      ) : null}
+
+      {kind === 'read' ? (
+        <>
+          <Rotulo>Páginas por dia</Rotulo>
+          <Fichas
+            rotulo="Páginas por dia"
+            className="mb-2"
+            opcoes={[
+              ['10', '10'],
+              ['20', '20'],
+              ['30', '30'],
+              ['50', '50'],
+            ]}
+            valor={f.pages}
+            aoTocar={v => mudar('pages', v)}
+          />
+          <Erro frase={e('pages')} />
+          {g ? null : (
+            <>
+              <Campo rotulo="Livro que está lendo (opcional)" value={f.bt ?? ''} onChangeText={t => mudar('bt', t)} maxLength={80} placeholder="Dom Casmurro" />
+              {f.bt?.trim() ? (
+                <View className="flex-row gap-3">
+                  <View className="flex-1">{num('bn', 'Páginas do livro', { keyboardType: 'number-pad', placeholder: '256' })}</View>
+                  <View className="flex-1">{num('ba', 'Está na página', { keyboardType: 'number-pad', placeholder: '0' })}</View>
+                </View>
+              ) : null}
+            </>
+          )}
+        </>
+      ) : null}
+
+      {kind === 'cycle' ? (
+        <>
+          <View className="flex-row gap-3">
+            <View className="flex-1">{num('clen', 'Ciclo (dias)', { keyboardType: 'number-pad' })}</View>
+            <View className="flex-1">{num('cdur', 'Menstruação (dias)', { keyboardType: 'number-pad' })}</View>
+          </View>
+          {g ? null : (
+            <Campo
+              rotulo="Começou por último em (opcional)"
+              value={ultima}
+              onChangeText={t => (setUltima(t), erro?.campo === 'clast' && setErro(null))}
+              placeholder="02/10"
+              keyboardType="numbers-and-punctuation"
+              maxLength={10}
+              erro={e('clast')}
+            />
+          )}
+          <Rotulo>Anticoncepcional</Rotulo>
+          <Fichas
+            rotulo="Anticoncepcional"
+            className="mb-4"
+            opcoes={[['', 'Nenhum'] as [string, string], ...Object.entries(CONTRACEPTIVOS).map(([k, v]) => [k, v[0]] as [string, string])]}
+            valor={f.bct ?? ''}
+            aoTocar={v => mudar('bct', v)}
+          />
+          {f.bct === 'pill' ? num('bch', 'Horário da pílula', { keyboardType: 'numbers-and-punctuation', maxLength: 5 }) : null}
+          <Nota>Só você vê. A previsão é uma estimativa e não é método para evitar gravidez.</Nota>
+        </>
+      ) : null}
+
+      {kind === 'sleep' ? (
+        <>
+          <Rotulo>O alvo</Rotulo>
+          <View className="mb-5">
+            <Segmentado
+              rotulo="O alvo"
+              opcoes={[
+                ['hours', 'Horas de sono'],
+                ['times', 'Horários'],
+              ]}
+              valor={f.smodeSono === 'times' ? 'times' : 'hours'}
+              aoMudar={v => mudar('smodeSono', v)}
+            />
+          </View>
+          {f.smodeSono === 'times' ? (
+            <View className="flex-row gap-3">
+              <View className="flex-1">{num('bed', 'Deitar', { keyboardType: 'numbers-and-punctuation', maxLength: 5 })}</View>
+              <View className="flex-1">{num('wake', 'Acordar', { keyboardType: 'numbers-and-punctuation', maxLength: 5 })}</View>
+            </View>
+          ) : (
+            <>
+              {num('hours', 'Horas por noite', { placeholder: '8' })}
+              {num('wake', 'Acordar às', { keyboardType: 'numbers-and-punctuation', maxLength: 5 })}
+            </>
+          )}
+          <Rotulo>Em que noites</Rotulo>
+          <Fichas rotulo="Noites" className="mb-2" opcoes={DIAS_FICHAS} valores={f.days || []} aoTocar={d => mudar('days', alternar(f.days, d))} />
+          <Erro frase={e('days')} />
+        </>
+      ) : null}
+
+      {kind === 'mood' || kind === 'cycle' ? null : (
+        <Campo rotulo="Por que isso importa (opcional)" value={f.why ?? ''} onChangeText={t => mudar('why', t)} maxLength={140} placeholder="Para ter mais energia" />
+      )}
+
+      {sozinho || kind === 'mood' || kind === 'cycle' ? null : (
+        <>
+          <Rotulo>Quem vê</Rotulo>
+          <View className="mb-6">
+            <Segmentado
+              rotulo="Quem vê"
+              opcoes={[
+                ['casa', 'A casa'],
+                ['eu', 'Só eu'],
+              ]}
+              valor={f.priv ? 'eu' : 'casa'}
+              aoMudar={v => mudar('priv', v === 'eu')}
+            />
+          </View>
+        </>
+      )}
+
+      <Erro
+        frase={
+          erro &&
+          ![
+            'title',
+            'target',
+            'start',
+            'ml',
+            'cup',
+            'every',
+            'from',
+            'to',
+            'rt',
+            'plan',
+            'gt',
+            'subj',
+            'sh',
+            'focus',
+            'pause',
+            'exam',
+            'cmin',
+            'frounds',
+            'fmin',
+            'pages',
+            'bn',
+            'ba',
+            'clen',
+            'cdur',
+            'clast',
+            'bch',
+            'hours',
+            'bed',
+            'wake',
+            'days',
+            'newTask',
+          ].includes(erro.campo)
+            ? erro.frase
+            : null
+        }
+      />
+      <Botao titulo={g ? 'Salvar' : 'Começar'} onPress={salvarForm} />
+    </View>
+  );
+}
+
+/* os treinos da semana: o modelo pronto (AB, ABC…) e cada treino com os dias e os exercícios, um por linha */
+function PlanoTreino({ f, mudar, erro, novo }: { f: Form; mudar: (k: keyof Form, v: unknown) => void; erro: string | null; novo: boolean }) {
+  const plan = f.plan || [];
+  const troca = (i: number, patch: Partial<(typeof plan)[number]>) =>
+    mudar(
+      'plan',
+      plan.map((p, j) => (j === i ? { ...p, ...patch } : p)),
+    );
+  return (
+    <>
+      {novo ? (
+        <>
+          <Rotulo>Comece de um modelo</Rotulo>
+          <Fichas
+            rotulo="Modelo de treino"
+            className="mb-5"
+            opcoes={OPCOES_MODELO}
+            valor={null}
+            aoTocar={k =>
+              mudar(
+                'plan',
+                MODELOS[k].map((p, i) => ({ id: `n${i}`, ...p, ex: [...p.ex] })),
+              )
+            }
+          />
+        </>
+      ) : null}
+      {plan.map((p, i) => (
+        <View key={p.id} className="mb-5 rounded-lg border border-border p-4">
+          <View className="flex-row items-start gap-2">
+            <View className="flex-1">
+              <Campo rotulo={`Treino ${String.fromCharCode(65 + i)}`} value={p.n} onChangeText={t => troca(i, { n: t })} maxLength={30} />
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Tirar o treino ${p.n}`}
+              onPress={() =>
+                mudar(
+                  'plan',
+                  plan.filter((_, j) => j !== i),
+                )
+              }
+              className="mt-7 min-h-toque min-w-toque items-center justify-center">
+              <Icone icone={Trash2} tamanho={18} cor="muted-foreground" />
+            </Pressable>
+          </View>
+          <Rotulo>Dias</Rotulo>
+          <Fichas rotulo={`Dias do treino ${p.n}`} className="mb-4" opcoes={DIAS_FICHAS} valores={p.wd} aoTocar={d => troca(i, { wd: alternar(p.wd, d) })} />
+          <Campo rotulo="Exercícios, um por linha" value={p.ex.join('\n')} onChangeText={t => troca(i, { ex: t.split('\n') })} multiline className="min-h-[120px] rounded-lg" />
+        </View>
+      ))}
+      {plan.length < 7 ? (
+        <Botao titulo="Adicionar treino" tipo="contorno" icone={Plus} className="mb-5" onPress={() => mudar('plan', [...plan, { id: `n${Date.now()}`, n: '', wd: [], ex: [] }])} />
+      ) : null}
+      <Erro frase={erro} />
+      {plan.some(p => p.wd.length) ? null : num2('Treinos por semana', f.gt, v => mudar('gt', v))}
+    </>
+  );
+}
+const num2 = (rotulo: string, v: string | undefined, aoMudar: (v: string) => void) => (
+  <Campo rotulo={rotulo} value={v ?? ''} onChangeText={aoMudar} keyboardType="number-pad" placeholder="3" />
+);
