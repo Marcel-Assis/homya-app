@@ -22,6 +22,7 @@ import { useSessao } from './sessao';
 import { supabase } from './supabase';
 import type { Presente, Stats } from './regras/perfil';
 import { INFO_VAZIA, infoDe, type InfoCasa, type Recado, type Voto } from './regras/casa';
+import type { Estoque, Missao } from './regras/pontos';
 
 /* compras: a lista inteira (o que falta e o que já está no carrinho); idas: as últimas compras finalizadas, com os itens delas */
 export type TudoDaCasa = Dados & {
@@ -67,6 +68,11 @@ export type TudoDaCasa = Dados & {
   metasSemana: Record<string, number>;
   votos: Voto[];
   recados: Recado[];
+  /* Pontos e prêmios e Quem fez o quê: as missões em dupla desta semana e da passada (duo_missions), os pagamentos dos últimos
+     12 meses com a data em que foram marcados (a Harmonia: contas da casa pagas em dia) e o que tem em casa (shopping_templates.stock) */
+  missoes: Missao[];
+  pagamentosHarmonia: (Pagamento & { created_at: string | null })[];
+  estoque: Estoque[];
 };
 export type Plano = { user_id: string; tier: string; until: string | null; lifetime: boolean | null };
 export type Perfil = {
@@ -76,6 +82,8 @@ export type Perfil = {
   flags: Record<string, unknown> | null;
   ocultos: string[] | null;
   nomeRanking: string | null;
+  /* a pausa por uns dias ([de, até], get_prefs.away): segura a sequência */
+  pausas?: [string, string][] | null;
 };
 const PERFIL_VAZIO: Perfil = { stats: null, presente: null, planos: null, flags: null, ocultos: null, nomeRanking: null };
 const VAZIO: TudoDaCasa = {
@@ -115,6 +123,9 @@ const VAZIO: TudoDaCasa = {
   metasSemana: {},
   votos: [],
   recados: [],
+  missoes: [],
+  pagamentosHarmonia: [],
+  estoque: [],
 };
 
 /* o perfil vem à parte: um erro aqui não derruba o resto (fica o que já tinha) */
@@ -138,6 +149,7 @@ async function lerPerfil(): Promise<Partial<Perfil>> {
     const p = pr.data as { hide?: string[]; rank_name?: string | null };
     o.ocultos = Array.isArray(p.hide) ? p.hide : [];
     o.nomeRanking = p.rank_name ?? null;
+    o.pausas = Array.isArray((p as { away?: unknown }).away) ? ((p as { away: [string, string][] }).away) : [];
   }
   return o;
 }
@@ -232,6 +244,9 @@ async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | 
     supabase.from('house_weeks').select('ws,goal').gte('ws', d120),
     supabase.from('house_votes').select('*').eq('status', 'open'),
     supabase.from('house_posts').select('id,user_id,body,created_at').gte('created_at', somarDias(hojeStr(), -30)).order('created_at', { ascending: false }).limit(40),
+    supabase.from('duo_missions').select('*').gte('ws', somarDias(hojeStr(), -14)),
+    supabase.from('bill_payments').select('id,bill_id,month,amount,paid,paid_by,paid_on,created_at').gte('month', somarMeses(mesChave(), -12)).limit(5000),
+    supabase.from('shopping_templates').select('title,stock,stock_at').not('stock', 'is', null).limit(500),
   ]);
   if (r.some(x => x.error)) return null; // sem internet (ou o banco recusou): fica com a cópia
   const metas = ((r[22].data ?? []) as Habito[]).map(g => ({
@@ -301,6 +316,9 @@ async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | 
     metasSemana: Object.fromEntries(((r[25].data ?? []) as { ws: string; goal: number }[]).map(x => [String(x.ws).slice(0, 10), Number(x.goal)])),
     votos: (r[26].data ?? []) as Voto[],
     recados: (r[27].data ?? []) as Recado[],
+    missoes: ((r[28].data ?? []) as Missao[]).map(x => ({ ...x, ws: String(x.ws).slice(0, 10) })),
+    pagamentosHarmonia: ((r[29].data ?? []) as (Pagamento & { created_at: string | null })[]).map(x => ({ ...x, amount: Number(x.amount), month: String(x.month).slice(0, 10) })),
+    estoque: (r[30].data ?? []) as Estoque[],
   };
 }
 
@@ -399,6 +417,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
       'house_weeks',
       'house_votes',
       'house_posts',
+      'duo_missions',
     ])
       canal.on('postgres_changes', { event: '*', schema: 'public', table: t, filter: `household_id=eq.${casaId}` }, logo);
     canal.on('postgres_changes', { event: '*', schema: 'public', table: 'households', filter: `id=eq.${casaId}` }, logo);
