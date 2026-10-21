@@ -17,6 +17,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AvisoProvider } from '@/components/ui';
 import { SessaoProvider, useSessao } from '@/dados/sessao';
+import { useMedirUso } from '@/dados/uso';
 import { TemaProvider, useTema } from '@/tema/TemaProvider';
 
 SplashScreen.preventAutoHideAsync();
@@ -24,6 +25,7 @@ SplashScreen.preventAutoHideAsync();
 function Portao() {
   const { carregando, sessao, casa } = useSessao();
   const { modo, cores } = useTema();
+  useMedirUso(); // abertura, abas e erros para o painel do administrador
   /* a fonte da marca vem junto com o app (sem internet também); se falhar, segue com a do sistema */
   const [fontes, erroFontes] = useFonts({ HankenGrotesk_300Light, HankenGrotesk_400Regular, HankenGrotesk_500Medium, HankenGrotesk_600SemiBold, HankenGrotesk_700Bold });
   const pronto = !carregando && (fontes || !!erroFontes);
