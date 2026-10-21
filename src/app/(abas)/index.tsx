@@ -8,6 +8,8 @@ import { CalendarDays, Check, ChevronDown, ChevronRight, ShoppingCart } from 'lu
 
 import { useAbrirAnotar } from '@/components/Anotar';
 import { IconeHomya } from '@/components/IconesHomya';
+import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
+import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
 import { Capa, Grupo, Icone, Linha, LinhaItem, Tela, Texto, Vazio, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import { cortar, montarHoje, type ItemHoje } from '@/dados/regras/hoje';
@@ -26,6 +28,8 @@ export default function Hoje() {
   const router = useRouter();
   const [verMais, setVerMais] = useState(false);
   const [verFeitas, setVerFeitas] = useState(false);
+  const [alvo, setAlvo] = useState<AlvoTarefa>(null);
+  const [comp, setComp] = useState<AlvoCompromisso>(null);
   const nome = casa?.display_name ?? 'você';
   const dia = diaPorExtenso();
   const h = useMemo(() => (eu ? montarHoje(dados, eu, hojeStr(), minAgora()) : null), [dados, eu]);
@@ -43,7 +47,7 @@ export default function Hoje() {
   };
   const linha = (i: ItemHoje) =>
     i.tipo === 'compromisso' ? (
-      <LinhaItem key={i.id} titulo={i.titulo} detalhe={i.detalhe} icone={CalendarDays} />
+      <LinhaItem key={i.id} titulo={i.titulo} detalhe={i.detalhe} icone={CalendarDays} aoTocar={() => setComp({ e: i.e })} />
     ) : (
       <LinhaItem
         key={i.id}
@@ -53,6 +57,7 @@ export default function Hoje() {
         direita={i.tipo === 'conta' && i.valor != null ? brl(i.valor) : undefined}
         rotuloConcluir={i.tipo === 'conta' ? `Pagar ${i.titulo}` : `Concluir ${i.titulo}`}
         aoConcluir={() => resolver(i)}
+        aoTocar={i.tipo === 'tarefa' ? () => setAlvo({ t: i.t }) : undefined}
       />
     );
 
@@ -154,6 +159,8 @@ export default function Hoje() {
           {verFeitas ? h.feitas.map(c => <LinhaItem key={c.id} titulo={c.title} feito />) : null}
         </Grupo>
       ) : null}
+      <JanelaTarefa alvo={alvo} aoFechar={() => setAlvo(null)} />
+      <JanelaCompromisso alvo={comp} aoFechar={() => setComp(null)} />
     </Tela>
   );
 }

@@ -1,0 +1,101 @@
+/* Tarefas: a lista por dia, repetir (dias da semana, dia do mês, a cada N dias) e o formulário. Hoje é quarta, 21/10/2026. */
+import type { Tarefa } from '../src/dados/regras/hoje';
+import { agendaDoDia, caiNoDia, colunasDe, gradeDoMes, erroDaTarefa, formDe, porDia, proximaData, proximasVezes, rotuloRepetir } from '../src/dados/regras/tarefas';
+
+const H = '2026-10-21';
+const t = (p: Partial<Tarefa>) => ({ id: p.title ?? 'x', title: 'x', due_date: H, due_time: null, recurrence_days: null, opts: null, status: 'open', ...p }) as Tarefa;
+
+test('a lista por dia: atrasadas, hoje, amanhã, o nome do dia e depois', () => {
+  const gs = porDia([t({ title: 'b', due_date: '2026-10-30' }), t({ title: 'a', due_date: '2026-10-19' }), t({ title: 'c' }), t({ title: 'd', due_date: '2026-10-22' }), t({ title: 'e', due_date: '2026-10-24' })], H);
+  expect(gs.map(g => g.rotulo)).toEqual(['Atrasadas', 'Hoje', 'Amanhã', 'Sábado', 'Depois']);
+  expect(gs[0].atrasado).toBe(true);
+});
+
+test('a hora vem antes do que não tem hora, no mesmo dia', () => {
+  const [g] = porDia([t({ title: 'sem hora' }), t({ title: 'às 8', due_time: '08:00' })], H);
+  expect(g.tarefas.map(x => x.title)).toEqual(['às 8', 'sem hora']);
+});
+
+test('próxima data: dias da semana, a cada 2 semanas, dia do mês, último dia e a cada N dias', () => {
+  expect(proximaData(H, H, 7, { w: [1, 5] })).toBe('2026-10-23'); // sexta
+  expect(proximaData('2026-10-23', '2026-10-23', 7, { w: [1, 5] })).toBe('2026-10-26'); // segunda
+  expect(proximaData('2026-10-19', '2026-10-19', 14, { w: [1], n: 2 })).toBe('2026-11-02');
+  expect(proximaData(H, H, 30, { m: 10 })).toBe('2026-11-10');
+  expect(proximaData('2026-01-31', '2026-01-31', 30, { m: 31 })).toBe('2026-02-28');
+  expect(proximaData(H, H, 30, { m: -1 })).toBe('2026-10-31');
+  expect(proximaData(H, H, 3)).toBe('2026-10-24');
+  expect(proximaData('2026-10-10', H, 7, { fix: true })).toBe('2026-10-24'); // contando da data marcada
+});
+
+test('cai no dia: o Mês mostra as próximas vezes', () => {
+  const s = { due_date: H, recurrence_days: 7, opts: { w: [3] } };
+  expect(caiNoDia(s, '2026-10-28')).toBe(true);
+  expect(caiNoDia(s, '2026-10-27')).toBe(false);
+  expect(caiNoDia({ due_date: H, recurrence_days: null }, '2026-10-28')).toBe(false);
+  expect(caiNoDia({ due_date: H, recurrence_days: 2 }, '2026-10-25')).toBe(true);
+});
+
+test('o rótulo do repetir, nas palavras da pessoa', () => {
+  expect(rotuloRepetir(null)).toBe('Não repete');
+  expect(rotuloRepetir(7, { w: [1, 2, 3, 4, 5] })).toBe('Dias úteis');
+  expect(rotuloRepetir(7, { w: [6, 0] })).toBe('Fim de semana');
+  expect(rotuloRepetir(7, { w: [5, 1, 3] })).toBe('Seg, qua e sex');
+  expect(rotuloRepetir(7, { w: [2] })).toBe('Toda terça');
+  expect(rotuloRepetir(7, { w: [0] })).toBe('Todo domingo');
+  expect(rotuloRepetir(14, { w: [1], n: 2 })).toBe('A cada 2 semanas: segunda');
+  expect(rotuloRepetir(30, { m: 5 })).toBe('Todo dia 5');
+  expect(rotuloRepetir(30, { m: -1 })).toBe('Último dia do mês');
+  expect(rotuloRepetir(1)).toBe('Todo dia');
+  expect(rotuloRepetir(3, { ad: true })).toBe('3 dias depois de feita');
+});
+
+test('o formulário ida e volta guarda o resto da regra (rodízio, a cada 2 semanas, cômodos)', () => {
+  const antes = t({ title: 'Lixo', due_date: '2026-10-19', recurrence_days: 14, opts: { w: [1], n: 2, r: ['a', 'b'], c: 'Cozinha', cs: ['Cozinha', 'Sala'] } });
+  const c = colunasDe(formDe(antes, H), antes.opts as Record<string, unknown>);
+  expect(c.recurrence_days).toBe(14);
+  expect(c.opts).toEqual({ w: [1], n: 2, r: ['a', 'b'], c: 'Cozinha', cs: ['Cozinha', 'Sala'] });
+  expect(c.due_date).toBe('2026-10-19');
+});
+
+test('repetir nos dias da semana: a primeira vez cai num dia da regra', () => {
+  const f = { ...formDe(null, H), titulo: '  Academia  ', repete: 'w' as const, semana: [1, 5] };
+  const c = colunasDe(f);
+  expect(c.title).toBe('Academia');
+  expect(c.due_date).toBe('2026-10-23');
+  expect(proximasVezes(f)).toEqual(['2026-10-23', '2026-10-26', '2026-10-30']);
+});
+
+test('deixar de repetir tira o rodízio; só eu tira o "com quem"', () => {
+  const antes = t({ recurrence_days: 7, opts: { w: [3], r: ['a', 'b'] }, assigned_to: 'a' });
+  const c = colunasDe({ ...formDe(antes, H), repete: '', soEu: true }, antes.opts as Record<string, unknown>);
+  expect(c.recurrence_days).toBeNull();
+  expect(c.opts).toBeNull();
+  expect(c.assigned_to).toBeNull();
+  expect(c.private).toBe(true);
+});
+
+test('o erro fica embaixo do campo, dizendo o que fazer', () => {
+  expect(erroDaTarefa({ ...formDe(null, H), titulo: ' ' }).titulo).toMatch(/nome da tarefa/);
+  expect(erroDaTarefa({ ...formDe(null, H), titulo: 'a', hora: '25:00' }).hora).toMatch(/18:30/);
+  expect(erroDaTarefa({ ...formDe(null, H), titulo: 'a' })).toEqual({});
+});
+
+test('o Dia: hoje mostra o que venceu primeiro; um dia que vem mostra as próximas vezes; o compromisso só seu é só de quem criou', () => {
+  const ts = [t({ title: 'Lixo', due_date: H, recurrence_days: 7, opts: { w: [3] } }), t({ title: 'Conta', due_date: '2026-10-20' }), t({ title: 'Às 9', due_time: '09:00' })];
+  const es = [
+    { id: 'e1', title: 'Dentista', on_day: '2026-10-28', at_time: '14:00', end_day: null, private: false, created_by: 'b', yearly: false },
+    { id: 'e2', title: 'Segredo', on_day: '2026-10-28', at_time: null, end_day: null, private: true, created_by: 'b', yearly: false },
+  ];
+  expect(agendaDoDia(ts, es, H, H, 'a').map(i => i.titulo)).toEqual(['Conta', 'Lixo', 'Às 9']);
+  const dia28 = agendaDoDia(ts, es, '2026-10-28', H, 'a');
+  expect(dia28.map(i => i.titulo)).toEqual(['Lixo', 'Dentista']);
+  expect(dia28[0].tipo === 'tarefa' && dia28[0].previsto).toBe(true);
+  expect(agendaDoDia(ts, es, '2026-10-28', H, 'b').map(i => i.titulo)).toEqual(['Lixo', 'Segredo', 'Dentista']);
+});
+
+test('a grade do mês começa na segunda', () => {
+  const g = gradeDoMes('2026-10-01'); // 1/10/2026 é quinta
+  expect(g.slice(0, 4)).toEqual([null, null, null, '2026-10-01']);
+  expect(g.length % 7).toBe(0);
+  expect(g.filter(Boolean)).toHaveLength(31);
+});
