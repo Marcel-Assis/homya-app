@@ -1,0 +1,113 @@
+/* Para você responder: os pedidos de todas as áreas, na ordem do PWA (o que trava alguém primeiro), e o que o Hoje e o sino contam */
+import { INFO_VAZIA, type CtxCasa } from '../src/dados/regras/casa';
+import { numeroDoSino, pedidos, pedidosDoHoje, type Entrada } from '../src/dados/regras/pedidos';
+
+const hoje = '2026-10-21';
+const membros = [
+  { user_id: 'eu', display_name: 'Gus', avatar: null, role: 'adult' },
+  { user_id: 'ma', display_name: 'Marcel', avatar: null, role: 'adult' },
+];
+const ctx = (o: Partial<CtxCasa> = {}): CtxCasa => ({
+  eu: 'eu',
+  hoje,
+  agora: new Date(hoje + 'T12:00:00'),
+  info: INFO_VAZIA,
+  membros,
+  tarefas: [],
+  conclusoes: [],
+  metas: {},
+  votos: [],
+  ...o,
+});
+const entrada = (o: Partial<Entrada> = {}): Entrada => ({
+  ctx: ctx(),
+  jogo: true,
+  solo: false,
+  dinheiro: true,
+  missoes: [],
+  seq: null,
+  notas: [],
+  carros: [],
+  abastecimentos: [],
+  itensCarro: [],
+  surpresaPronta: false,
+  filmes: [],
+  pessoasFilmes: [],
+  visto: '',
+  ...o,
+});
+const nota = (id: string, due_on: string | null, o = {}) => ({
+  id,
+  body: id,
+  folder: null,
+  private: false,
+  pinned: false,
+  archived: false,
+  items: null,
+  remind_at: null,
+  reminded_at: null,
+  due_on,
+  created_by: 'eu',
+  created_at: hoje + 'T08:00:00',
+  updated_at: null,
+  ...o,
+});
+const missao = { id: 'm', ws: '2026-10-19', created_by: 'ma', partner: 'eu', kind: 'each' as const, target: 5, status: 'open' as const, created_at: hoje, accepted_at: null, done_at: null };
+
+test('a missão em dupla trava alguém e vem antes; a surpresa só avisa e vai inteira no Hoje', () => {
+  const ps = pedidos(entrada({ missoes: [missao], surpresaPronta: true, seq: { n: 12, falta: 1 } }));
+  expect(ps.map(p => [p.k, p.texto])).toEqual([
+    ['dupla', 'Marcel chamou você para uma missão em dupla'],
+    ['sequencia', 'Recupere ontem: mais uma tarefa hoje'],
+    ['surpresa', 'Sua surpresa está pronta'],
+  ]);
+  expect(ps[0].sub).toBe('5 tarefas cada · +10 pts');
+  expect(ps[1].sub).toBe('e a sua sequência de 12 dias continua');
+  /* o Hoje: a sequência (vence hoje) no alto; a dupla e a surpresa na linha, que conta todos */
+  const H = pedidosDoHoje(ps);
+  expect(H.alto?.k).toBe('sequencia');
+  expect(H.resto.map(p => p.k)).toEqual(['dupla', 'surpresa']);
+  expect(H.n).toBe(3);
+  /* sem Pontos e ranking, nada disso aparece */
+  expect(pedidos(entrada({ jogo: false, missoes: [missao], surpresaPronta: true, seq: { n: 12, falta: 1 } }))).toEqual([]);
+});
+
+test('anotações: só as suas, que vencem em até 7 dias ou venceram há até 7, as 2 mais perto', () => {
+  const ps = pedidos(
+    entrada({
+      notas: [
+        nota('Seguro', '2026-10-25'),
+        nota('IPVA', '2026-10-20'),
+        nota('Longe', '2026-11-30'),
+        nota('Velha', '2026-10-01'),
+        nota('Da Bia', '2026-10-22', { created_by: 'ma' }),
+        nota('Revisão', '2026-10-27'),
+        nota('Guardada', '2026-10-22', { archived: true }),
+      ] as never,
+    }),
+  );
+  expect(ps.map(p => [p.texto, p.tom])).toEqual([
+    ['IPVA', 'atrasado'],
+    ['Seguro', undefined],
+  ]);
+});
+
+test('a tarefa passada para você fica só no sino e conta até você abrir o sino', () => {
+  const t = { id: 't', household_id: 'c', title: 'Lixo', due_date: '2026-10-22', due_time: null, status: 'open', assigned_to: 'eu', private: false, recurrence_days: null, created_by: 'ma', created_at: hoje + 'T10:00:00' };
+  const antes = pedidos(entrada({ ctx: ctx({ tarefas: [t] }), visto: hoje + 'T09:00:00' }));
+  expect(antes.map(p => [p.texto, p.sub, p.novo])).toEqual([['Marcel passou “Lixo” para você', 'para amanhã', true]]);
+  expect(numeroDoSino(antes)).toBe(1);
+  expect(pedidosDoHoje(antes)).toEqual({ alto: null, resto: [], n: 0 });
+  const depois = pedidos(entrada({ ctx: ctx({ tarefas: [t] }), visto: hoje + 'T11:00:00' }));
+  expect(numeroDoSino(depois)).toBe(0);
+  expect(depois).toHaveLength(1);
+});
+
+test('filmes: a sessão de hoje pede a sua resposta; já respondeu, some', () => {
+  const f = { id: 'f', tmdb_id: null, title: 'Duna', year: null, poster: null, genres: [], overview: null, runtime: null, session_at: hoje + 'T20:00:00', watched_on: null, watched_by: [], created_by: 'ma', created_at: hoje };
+  const ps = pedidos(entrada({ filmes: [f] }));
+  expect(ps.map(p => [p.texto, p.sub])).toEqual([['Filme hoje 20:00: Duna', 'Você vai?']]);
+  expect(pedidosDoHoje(ps).resto).toHaveLength(1);
+  /* já respondeu: nada */
+  expect(pedidos(entrada({ filmes: [f], pessoasFilmes: [{ movie_id: 'f', user_id: 'eu', going: true, rating: null }] }))).toEqual([]);
+});
