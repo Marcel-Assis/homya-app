@@ -122,6 +122,34 @@ Quando as contas existirem, nesta ordem:
 4. `npx eas-cli build --profile teste --platform android` para o primeiro teste; depois `--profile producao` e
    `npx eas-cli submit --profile producao` (no Android vai como rascunho na faixa de teste interno).
 
+## Assinatura pelas lojas (Plus e Max, pelo RevenueCat)
+
+No celular, a tela dos planos (Eu › Homya Plus) compra pela loja: a Apple e a Play cobram, o RevenueCat confirma, e a função
+`revenuecat` do `casa-em-dia` grava o plano em `user_plans` (fonte `apple` ou `play`). O plano é do cadastro, então vale no site e
+no outro celular. O que o admin deu (Fundador, cortesia) não é apagado pela loja. Os preços na tela vêm da loja; embaixo ficam
+Restaurar compras, Gerenciar assinatura, a frase da renovação, Termos e Privacidade, como a Apple e a Play pedem. Sem a chave do
+RevenueCat (web, Expo Go), o botão continua só anotando o interesse. Os limites só valem com `flags.planos` ligado no admin.
+
+- App: `src/dados/loja.ts` (o SDK `react-native-purchases`, ligado em `sessao.tsx` com o id do cadastro) e `src/dados/regras/loja.ts`.
+- Nomes que o app procura no RevenueCat: direitos (entitlements) `plus` e `max`; na oferta atual, os pacotes `plus_mes`, `plus_ano`,
+  `max_mes` e `max_ano`. O teste de 7 dias é a oferta de entrada de cada produto na loja (sem ela, o botão vira "Assinar o Plus").
+
+Para ligar, nesta ordem:
+
+1. **Lojas:** na Play (Monetizar › Assinaturas) e na Apple (App Store Connect › Assinaturas, um grupo "Homya"), criar as 4
+   assinaturas com os preços da tabela e o teste de 7 dias. Na Apple, assinar o contrato de apps pagos e se inscrever no
+   Programa para Pequenas Empresas (15% em vez de 30%).
+2. **RevenueCat** (app.revenuecat.com, grátis até US$ 2.500 por mês): um projeto com o app da Apple (`app.homya`, chave da API
+   da App Store) e o da Play (`app.homya`, conta de serviço do Google Cloud com acesso ao Play Console). Criar os direitos `plus` e
+   `max`, ligar cada produto ao seu, e a oferta `default` com os 4 pacotes acima.
+3. **Webhook:** em Integrations › Webhooks, o endereço `https://SEU-PROJETO.supabase.co/functions/v1/revenuecat` e, em
+   Authorization header, uma senha aleatória no formato `Bearer …`. No Supabase (Edge Functions › Secrets), `REVENUECAT_WEBHOOK_AUTH`
+   com o mesmo valor (com o `Bearer `) e `REVENUECAT_SECRET_KEY` com a chave secreta da API v1 (`sk_…`). Publicar a função.
+4. **App:** as chaves públicas `EXPO_PUBLIC_REVENUECAT_IOS` (`appl_…`) e `EXPO_PUBLIC_REVENUECAT_ANDROID` (`goog_…`) no `.env` e
+   no EAS. A compra só funciona num build (`eas build`), não no Expo Go. Para testar: na Play, testadores de licença; na Apple,
+   uma conta Sandbox.
+5. **Ligar os planos** no admin (`flags.planos`).
+
 ## Para o Google entrar no celular
 
 No Supabase, em Authentication › URL Configuration › Redirect URLs, adicione `homya://**`. Sem isso, o Google
