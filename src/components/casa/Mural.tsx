@@ -76,7 +76,6 @@ function Inicio({ ir }: { ir: (p: Pagina) => void }) {
       <Grupo>
         <Linha icone={List} titulo="Regras da casa" valor={regras.length ? plural(regras.length, 'regra', 'regras') : pode('house') ? 'Escrever' : 'Nenhuma'} aoTocar={() => ir('regras')} />
       </Grupo>
-      {pode('mural') ? <Botao titulo="Escrever comunicado" icone={MessageSquare} className="mb-6" onPress={() => ir('escrever')} /> : null}
       {recados.length ? (
         <Grupo nota={`Os comunicados ficam ${DIAS_DO_RECADO} dias no mural e só quem mora na casa vê.`}>
           {recados.map(p => {
@@ -103,12 +102,14 @@ function Inicio({ ir }: { ir: (p: Pagina) => void }) {
               </View>
             );
           })}
+          {pode('mural') ? <Linha titulo="Escrever comunicado" icone={Plus} aoTocar={() => ir('escrever')} /> : null}
         </Grupo>
       ) : (
         <Vazio
           icone={MessageSquare}
           titulo="Nenhum comunicado"
           texto={pode('mural') ? 'Escreva o primeiro: todos da casa veem.' : 'Quando alguém escrever um comunicado, ele aparece aqui.'}
+          botao={pode('mural') ? { titulo: 'Escrever comunicado', aoTocar: () => ir('escrever') } : undefined}
         />
       )}
     </>

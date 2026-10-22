@@ -3,9 +3,9 @@
    calendário (não se conclui), e a sessão de filme marcada, que abre o filme. A próxima vez de uma que se repete aparece no dia, sem círculo: conclui-se no dia dela. */
 import { useMemo } from 'react';
 import { Pressable, View } from 'react-native';
-import { CalendarDays, ChevronLeft, ChevronRight, Film, Repeat } from 'lucide-react-native';
+import { CalendarDays, ChevronLeft, ChevronRight, Film, Plus, Repeat } from 'lucide-react-native';
 
-import { Botao, Grupo, Icone, LinhaItem, Texto, useAviso } from '@/components/ui';
+import { Grupo, Icone, Linha, LinhaItem, Texto, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import { textoVenceu, type Compromisso, type Tarefa } from '@/dados/regras/hoje';
 import { agendaDoDia, caiNoDia, gradeDoMes, type ItemAgenda } from '@/dados/regras/tarefas';
@@ -63,11 +63,10 @@ function ListaDoDia({ itens, dia, abrir }: { itens: ItemAgenda[]; dia: string; a
             Nada neste dia.
           </Texto>
         )}
+        {/* criar no dia: as linhas com + no fim do grupo, como em todo o app (antes eram dois botões soltos) */}
+        <Linha titulo="Nova tarefa" icone={Plus} aoTocar={() => abrir.tarefa(null, dia < hoje ? hoje : dia)} rotuloAcessivel="Nova tarefa neste dia" />
+        <Linha titulo="Novo compromisso" icone={Plus} aoTocar={() => abrir.compromisso(null, dia < hoje ? hoje : dia)} rotuloAcessivel="Novo compromisso neste dia" />
       </Grupo>
-      <View className="flex-row gap-2">
-        <Botao titulo="Nova tarefa" tipo="contorno" pequeno className="flex-1" onPress={() => abrir.tarefa(null, dia < hoje ? hoje : dia)} accessibilityLabel="Nova tarefa neste dia" />
-        <Botao titulo="Novo compromisso" tipo="contorno" pequeno className="flex-1" onPress={() => abrir.compromisso(null, dia < hoje ? hoje : dia)} accessibilityLabel="Novo compromisso neste dia" />
-      </View>
     </>
   );
 }

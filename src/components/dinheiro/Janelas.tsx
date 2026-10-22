@@ -4,9 +4,9 @@
    A conta e o gasto abertos para mudar salvam ao fechar ("Salvar" no lugar do X); com erro, a janela fica aberta. */
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { CalendarDays, Coins, Eye, PieChart, Receipt, Repeat, Tag, User } from 'lucide-react-native';
+import { CalendarDays, Coins, Eye, PieChart, Plus, Receipt, Repeat, Tag, User } from 'lucide-react-native';
 
-import { Botao, Campo, Escolha, Grupo, Janela, LinhaChave, LinhaItem, Texto, Vazio, useAberta, useAviso } from '@/components/ui';
+import { Botao, Campo, Escolha, Grupo, Janela, Linha, LinhaChave, LinhaItem, Texto, Vazio, useAberta, useAviso } from '@/components/ui';
 import { CONTA_MAX, GASTO_MAX, repeteDe, useDadosDinheiro, useDinheiro, type FormConta, type Repete } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { lerValor } from '@/dados/regras/compras';
@@ -501,7 +501,6 @@ function ListaGastos({ mes, aoAbrir, aoNovo, so, nota }: { mes: string; aoAbrir:
   const dia = (d: string) => (d === hojeStr() ? 'hoje' : d === somarDias(hojeStr(), -1) ? 'ontem' : curto(d));
   return (
     <>
-      <Botao titulo="Novo gasto" className="mb-6" onPress={aoNovo} />
       {lista.length ? (
         <Grupo rotulo={`${lista.length} ${lista.length === 1 ? 'gasto' : 'gastos'} · ${brl(total)}`} nota={nota}>
           {lista.map(g => (
@@ -515,10 +514,16 @@ function ListaGastos({ mes, aoAbrir, aoNovo, so, nota }: { mes: string; aoAbrir:
               rotuloTocar={`Abrir ${g.title}`}
             />
           ))}
+          <Linha titulo="Novo gasto" icone={Plus} aoTocar={aoNovo} />
         </Grupo>
       ) : (
         <Grupo>
-          <Vazio icone={Receipt} titulo="Nenhum gasto no mês" texto="Padaria, Uber, farmácia: anote o que sai no dia a dia e ele entra no que sobra do mês." />
+          <Vazio
+            icone={Receipt}
+            titulo="Nenhum gasto no mês"
+            texto="Padaria, Uber, farmácia: anote o que sai no dia a dia e ele entra no que sobra do mês."
+            botao={{ titulo: 'Adicionar gasto', aoTocar: aoNovo }}
+          />
         </Grupo>
       )}
     </>
