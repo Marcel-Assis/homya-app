@@ -13,9 +13,10 @@ import { cfgDe, doDia, num, podeMarcar, type Ctx, type Habito } from '@/dados/re
 import { AGUA, aguaDoDia, ml } from '@/dados/regras/habitos/agua';
 import { HUMORES } from '@/dados/regras/habitos/humor';
 import { noite } from '@/dados/regras/habitos/sono';
+import { economia } from '@/dados/regras/habitos/parar';
 import { noAlvo, progresso, rotuloDoAnel } from '@/dados/regras/habitos/progresso';
 import { ICONE_HUMOR, IconeHabito } from './IconeHabito';
-import { deYmd, somarDias } from '@/lib/datas';
+import { brl, deYmd, somarDias } from '@/lib/datas';
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
 import { coresDe, degradeDe, type Cor } from '@/tema/tokens';
@@ -183,6 +184,21 @@ function Cartao({ g, c, cor, aoAbrir, aoRespirar, aoLutar }: { g: Habito; c: Ctx
         ))}
       </View>
     );
+  } else if (g.kind === 'quit') {
+    /* parar de…: os dias sem, grandes; embaixo, o que deixou de gastar e a barra até o alvo */
+    const E = economia(g, c);
+    num1 = String(P.cur);
+    num2 = P.cur === 1 ? 'dia sem' : 'dias sem';
+    baixo = (
+      <View className="gap-1.5">
+        {E ? (
+          <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
+            {`${brl(E.total)} no bolso`}
+          </Texto>
+        ) : null}
+        <Barra pct={P.pct} rotulo={R.aria} cor={cor} />
+      </View>
+    );
   } else if (pode && g.kind === 'count') acao = { icone: Plus, rot: `Somar 1 em ${g.title}`, fn: () => tocar(marcar(g)) };
   else if (pode && g.kind === 'habit') {
     const fez = !!doDia(g, c);
@@ -242,7 +258,7 @@ function Cartao({ g, c, cor, aoAbrir, aoRespirar, aoLutar }: { g: Habito; c: Ctx
 /* a Constância: os últimos 21 dias (um quadradinho por dia, cheio quando você registrou algum hábito) e a sequência */
 function Constancia({ ativos, c }: { ativos: Habito[]; c: Ctx }) {
   const { cores } = useTema();
-  const ids = new Set(c.habitos.map(g => g.id));
+  const ids = new Set(c.habitos.filter(g => g.kind !== 'quit').map(g => g.id));
   const dias = new Set(c.entradas.filter(e => e.user_id === c.eu && ids.has(e.goal_id)).map(e => e.on_day));
   if (!ativos.length || !dias.size) return null;
   const ult = Array.from({ length: 21 }, (_, i) => somarDias(c.hoje, i - 20));

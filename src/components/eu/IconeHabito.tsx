@@ -2,6 +2,7 @@
    no PWA continua guardado no banco; o app novo mostra o ícone do tipo. As carinhas do humor também viram ícones. */
 import {
   Angry,
+  Ban,
   BookOpen,
   CircleCheckBig,
   Dumbbell,
@@ -33,6 +34,7 @@ export const ICONE_DO_TIPO: Record<string, LucideIcon> = {
   number: Gauge,
   tasks: ListChecks,
   water: Droplet,
+  quit: Ban,
   calm: Wind,
   cycle: Flower2,
   run: Footprints,

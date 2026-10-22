@@ -54,6 +54,7 @@ const PADRAO: Record<string, Partial<Form>> = {
   calm: { cmode: 'breathe', cmin: '5', cfreq: '1d' },
   fight: { fpre: '3x3', frest: '60', ft: '3', fwd: [], fwarn: true },
   read: { pages: '20' },
+  quit: { title: '', qdays: '30', qcost: '' },
   cycle: { clen: '28', cdur: '5', bct: '', bch: '08:00' },
   sleep: { smodeSono: 'hours', hours: '8', bed: '23:00', wake: '07:00', days: [0, 1, 2, 3, 4, 5, 6] },
 };
@@ -99,6 +100,11 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
       if (prova.trim() && !ex) return setErro({ campo: 'exam', frase: 'Escreva a data como 20/11.' });
       F = { ...F, exam: ex || '', subj: nova.trim() ? [...(F.subj || []), { n: nova.trim() }] : F.subj };
     }
+    if (kind === 'quit' && !g && ultima.trim()) {
+      const d = lerData(ultima, hoje);
+      if (!d || d > hoje) return setErro({ campo: 'qsince', frase: 'Escreva um dia que já passou, como 15/10.' });
+      F = { ...F, qsince: d };
+    }
     if (kind === 'cycle' && !g && ultima.trim()) {
       const d = lerData(ultima, hoje);
       if (!d) return setErro({ campo: 'clast', frase: 'Escreva a data como 02/10.' });
@@ -124,7 +130,7 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
       value={f.title}
       onChangeText={t => mudar('title', t)}
       maxLength={60}
-      placeholder={kind === 'habit' ? 'Ler 20 minutos' : kind === 'count' ? 'Livros lidos' : kind === 'number' ? 'Peso' : TIPOS[kind]?.l}
+      placeholder={kind === 'quit' ? 'Parar de fumar' : kind === 'habit' ? 'Ler 20 minutos' : kind === 'count' ? 'Livros lidos' : kind === 'number' ? 'Peso' : TIPOS[kind]?.l}
       autoFocus={!g && !TIPOS[kind]?.pronto}
       erro={e('title')}
     />
@@ -556,6 +562,38 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
               ) : null}
             </>
           )}
+        </>
+      ) : null}
+
+      {kind === 'quit' ? (
+        <>
+          <Rotulo>Chegar a quantos dias sem</Rotulo>
+          <Fichas
+            rotulo="Chegar a quantos dias sem"
+            className="mb-2"
+            opcoes={[
+              ['7', '7'],
+              ['30', '30'],
+              ['90', '90'],
+              ['365', '1 ano'],
+            ]}
+            valor={f.qdays}
+            aoTocar={v => mudar('qdays', v)}
+          />
+          <Erro frase={e('qdays')} />
+          {g ? null : (
+            <Campo
+              rotulo="Parou em (vazio = hoje)"
+              value={ultima}
+              onChangeText={t => (setUltima(t), erro?.campo === 'qsince' && setErro(null))}
+              placeholder="15/10"
+              keyboardType="numbers-and-punctuation"
+              maxLength={10}
+              erro={e('qsince')}
+            />
+          )}
+          {num('qcost', 'Quanto gastava por dia com isso (opcional)', { placeholder: 'R$ 12,00' })}
+          <Nota>Só você vê. O que deixar de gastar pode ir para um objetivo de juntar dinheiro, em Dinheiro.</Nota>
         </>
       ) : null}
 

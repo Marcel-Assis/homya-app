@@ -2,8 +2,9 @@
    a noite do sono, a corrida, as séries do treino, o tempo de estudo, as páginas da leitura, o ciclo, as refeições da dieta e o
    "Marcar hoje" do hábito do seu jeito. Tudo grava na hora pela fila e o aviso traz o Desfazer. */
 import { useState } from 'react';
+import { useRouter } from 'expo-router';
 import { Pressable, View } from 'react-native';
-import { Check, ChevronLeft, ChevronRight, Minus, Plus, Play, ShoppingCart } from 'lucide-react-native';
+import { Check, ChevronLeft, ChevronRight, Minus, PiggyBank, Plus, Play, RotateCcw, ShoppingCart } from 'lucide-react-native';
 
 import { Botao, Campo, Fichas, Grupo, Icone, Linha, LinhaItem, Segmentado, Texto, useAviso } from '@/components/ui';
 import { ICONE_HUMOR } from './IconeHabito';
@@ -23,6 +24,9 @@ import { erroDoRegistro, livroAtual, livros, livrosDepois, paginas, paginasDoReg
 import { diaDoCiclo, FLUXOS, infoCiclo, limparInfo, listaDeSintomas, AVISO_CICLO } from '@/dados/regras/habitos/ciclo';
 import { avisoDoPlano, cfgDieta, diaDeDieta, feitas, horaDaRefeicao, alimentosTexto, planoDaLista } from '@/dados/regras/habitos/dieta';
 import { cfgDe } from '@/dados/regras/habitos';
+import { cfgParar, economia, recorde } from '@/dados/regras/habitos/parar';
+import { useDinheiro } from '@/dados/dinheiro';
+import { brl } from '@/lib/datas';
 import { curto, hojeStr, somarDias } from '@/lib/datas';
 import { chaveProduto } from '@/dados/regras/anotar';
 
@@ -102,9 +106,62 @@ export function Registrar({ g, c, aoRespirar, aoLutar }: Props) {
       return <Numero g={g} c={c} />;
     case 'tasks':
       return null;
+    case 'quit':
+      return <Parar g={g} c={c} />;
     default:
       return <Marcar g={g} c={c} />;
   }
+}
+
+/* ---------- parar de… ---------- */
+/* a recaída zera a contagem sem culpa (com Desfazer); o que deixou de gastar vai para um objetivo de juntar dinheiro, em Dinheiro */
+function Parar({ g, c }: Props) {
+  const { registrar, mudarCfg } = useHabitos();
+  const { dados } = useDados();
+  const { lancar } = useDinheiro();
+  const aviso = useAviso();
+  const router = useRouter();
+  const E = economia(g, c);
+  const caixas = dados.objetivos.filter(o => o.kind === 'save' && o.status === 'active' && (!o.private || o.created_by === c.eu));
+  const [para, setPara] = useState<string | null>(caixas[0]?.id ?? null);
+  const alvo = caixas.find(o => o.id === para) ?? caixas[0];
+  const guardar = () => {
+    if (!E || !alvo) return;
+    const v = E.livre,
+      d1 = lancar(alvo, v, c.hoje),
+      d2 = mudarCfg(g, { saved: num(cfgParar(g).saved) + v });
+    aviso(`${brl(v)} em ${alvo.title}`, { desfazer: () => (d1(), d2?.()) });
+  };
+  return (
+    <View className="mb-6">
+      <Nota>{`Seu recorde: ${recorde(g, c)} dias sem.`}</Nota>
+      {E ? (
+        <>
+          <Grupo nota={E.livre > 0 ? undefined : 'Tudo o que deixou de gastar já está guardado.'}>
+            <Linha titulo="Deixou de gastar" icone={PiggyBank} valor={brl(E.total)} />
+            {!caixas.length ? <Linha titulo="Criar um objetivo de juntar dinheiro" icone={Plus} aoTocar={() => router.navigate('/dinheiro')} /> : null}
+          </Grupo>
+          {alvo && E.livre > 0 ? (
+            <>
+              {caixas.length > 1 ? (
+                <>
+                  <Rotulo>Guardar em</Rotulo>
+                  <Fichas rotulo="Guardar em" className="mb-3" opcoes={caixas.map(o => [o.id, o.title] as [string, string])} valor={alvo.id} aoTocar={setPara} />
+                </>
+              ) : null}
+              <Botao titulo={`Guardar ${brl(E.livre)}`} icone={PiggyBank} onPress={guardar} className="mb-3" />
+            </>
+          ) : null}
+        </>
+      ) : null}
+      <Botao
+        titulo="Tive uma recaída"
+        icone={RotateCcw}
+        tipo="contorno"
+        onPress={() => aviso('Recomeçar faz parte. A contagem volta a zero hoje.', { desfazer: registrar(g, 1).desfazer })}
+      />
+    </View>
+  );
 }
 
 /* ---------- do seu jeito ---------- */
