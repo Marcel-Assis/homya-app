@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Plus, Trash2 } from 'lucide-react-native';
 
-import { Botao, Campo, Fichas, Grupo, Icone, LinhaChave, Segmentado, Texto, useAviso } from '@/components/ui';
+import { Botao, Campo, Escolha, Fichas, Grupo, Icone, LinhaChave, Segmentado, Texto, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import { useHabitos } from '@/dados/habitos';
 import { lerNumero, MAX_ATIVOS, type Habito } from '@/dados/regras/habitos';
@@ -14,10 +14,15 @@ import { meusAtivos } from '@/dados/regras/habitos/progresso';
 import {
   cfgDieta,
   montarDieta,
+  medidaSugerida,
+  MEDIDAS,
   MOSTRAR_DIETA,
+  OPCOES_MEDIDA,
   OPCOES_PERIODO_DIETA,
+  pesoDaMedida,
   PERIODOS_DIETA,
   REFEICOES_INICIAIS,
+  unidadeDaMedida,
   VERBAS_DIETA,
   type Alimento,
   type ErroDieta,
@@ -37,7 +42,7 @@ export function FormDieta({ g, aoFim }: { g: Habito | null; aoFim: (id: string |
   const [f, setF] = useState<Form>(() => {
     const c = cfgDieta(g || { cfg: null });
     return {
-      meals: g ? c.meals.map(m => ({ ...m, foods: m.foods.map(x => ({ ...x, q: escrito(x.q) })) })) : REFEICOES_INICIAIS.map(n => ({ id: novoId(), n, at: '', foods: [] })),
+      meals: g ? c.meals.map(m => ({ ...m, foods: m.foods.map(x => ({ ...x, q: escrito(x.q), mq: escrito(x.mq) })) })) : REFEICOES_INICIAIS.map(n => ({ id: novoId(), n, at: '', foods: [] })),
       per: c.per,
       bud: escrito(c.bud),
       wd: c.wd,
@@ -53,6 +58,8 @@ export function FormDieta({ g, aoFim }: { g: Habito | null; aoFim: (id: string |
     };
   });
   const [erro, setErro] = useState<ErroDieta | null>(null);
+  /* a linha de medida aberta (uma por vez), pelo id do alimento */
+  const [medAberta, setMedAberta] = useState<string | null>(null);
   /* o alvo calculado pelo corpo, enquanto a pessoa escreve (fica à vista embaixo dos campos) */
   const calc = (b => (b ? alvoCalculado(b) : null))(corpoDe({ body: { kg: lerNumero(f.kg), cm: lerNumero(f.cm), age: lerNumero(f.age), sex: f.sex, obj: f.obj } }));
   const mudar = <K extends keyof Form>(k: K, v: Form[K]) => (setF(x => ({ ...x, [k]: v })), setErro(null));
@@ -101,7 +108,11 @@ export function FormDieta({ g, aoFim }: { g: Habito | null; aoFim: (id: string |
                     <Campo rotulo="Alimento" value={x.n} onChangeText={t => alimento(i, j, { n: t })} maxLength={40} placeholder="Arroz" />
                   </View>
                   <View className="w-24">
-                    <Campo rotulo="Por dia" value={String(x.q ?? '')} onChangeText={t => alimento(i, j, { q: t })} keyboardType="decimal-pad" placeholder="150" />
+                    {x.m ? (
+                      <Campo rotulo="Quantas" value={String(x.mq ?? '')} onChangeText={t => alimento(i, j, { mq: t })} keyboardType="decimal-pad" placeholder="2" />
+                    ) : (
+                      <Campo rotulo="Por dia" value={String(x.q ?? '')} onChangeText={t => alimento(i, j, { q: t })} keyboardType="decimal-pad" placeholder="150" />
+                    )}
                   </View>
                   <Pressable
                     accessibilityRole="button"
@@ -116,13 +127,34 @@ export function FormDieta({ g, aoFim }: { g: Habito | null; aoFim: (id: string |
                     rotulo={`Medida de ${x.n || 'o alimento'}`}
                     opcoes={[
                       ['g', 'gramas'],
-                      ['un', 'unidades'],
+                      ['un', 'unid.'],
                       ['ml', 'ml'],
+                      ['med', 'medida'],
                     ]}
-                    valor={x.u}
-                    aoMudar={u => alimento(i, j, { u })}
+                    valor={x.m ? 'med' : x.u}
+                    aoMudar={u =>
+                      u === 'med'
+                        ? alimento(i, j, { m: medidaSugerida(x.n), mq: '' })
+                        : alimento(i, j, { u: u as 'g' | 'un' | 'ml', m: undefined, mq: undefined })
+                    }
                   />
                 </View>
+                {/* a medida caseira (colher, concha, fatia…): o Homya guarda o peso para a compra e as kcal */}
+                {x.m && MEDIDAS[x.m] ? (
+                  <View className="-mx-4 mb-3">
+                    <Escolha
+                      titulo="Medida"
+                      opcoes={OPCOES_MEDIDA}
+                      valor={x.m}
+                      aoEscolher={m => (alimento(i, j, { m }), setMedAberta(null))}
+                      aberta={medAberta === x.id}
+                      aoAbrir={() => setMedAberta(a => (a === x.id ? null : x.id))}
+                    />
+                    <Texto estilo="detalhe" tom="suave" className="px-4">
+                      {`1 ${MEDIDAS[x.m][0]} de ${x.n.trim().toLowerCase() || 'alimento'} ≈ ${pesoDaMedida(x.n, x.m)} ${unidadeDaMedida(x.n)}. O Homya usa o peso na compra e nas kcal.`}
+                    </Texto>
+                  </View>
+                ) : null}
                 <Erro frase={erroDe(i, j)} />
               </View>
             ))}

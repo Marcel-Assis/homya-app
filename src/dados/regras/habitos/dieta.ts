@@ -20,6 +20,9 @@ export type Alimento = {
   pk?: string;
   kc?: number | string;
   prod?: string;
+  /* a medida caseira como a pessoa disse ("2 conchas"): m = a medida, mq = quantas; q guarda o peso (g ou ml) */
+  m?: string;
+  mq?: number | string;
 };
 export type Refeicao = { id: string; n: string; at: string; foods: Alimento[] };
 export type PeriodoDieta = 'w' | 'f' | 'm';
@@ -191,7 +194,57 @@ export const nomeDaUnidade = (fd: Pick<Alimento, 'n' | 'u'>, q: number) => {
   const nm = fd.u === 'un' && unidadeDe(fd.n).nm;
   return nm ? nm[q === 1 ? 0 : 1] : fd.u || 'g';
 };
-export const qtdTexto = (fd: Alimento) => (qtd(fd.q) > 0 ? `${fmt(qtd(fd.q))} ${nomeDaUnidade(fd, qtd(fd.q))}` : 'Quanto?');
+/* ---------- medidas caseiras (DIET_MED do PWA, Gus 21/10): colher, xícara, copo, concha, escumadeira, fatia, pedaço e scoop.
+   A compra, as kcal e o preço continuam pelo peso; a medida só mostra como a pessoa disse. Pesos das tabelas de medidas caseiras
+   (Pinheiro, TACO): o geral da medida e o do alimento quando muda muito (a concha de feijão, a escumadeira de arroz) */
+export const MEDIDAS: Record<string, [string, string, number]> = {
+  cs: ['colher de sopa', 'colheres de sopa', 15],
+  cc: ['colher de chá', 'colheres de chá', 5],
+  xic: ['xícara', 'xícaras', 240],
+  copo: ['copo', 'copos', 200],
+  concha: ['concha', 'conchas', 100],
+  esc: ['escumadeira', 'escumadeiras', 90],
+  fatia: ['fatia', 'fatias', 25],
+  ped: ['pedaço', 'pedaços', 100],
+  scoop: ['scoop', 'scoops', 30],
+};
+export const OPCOES_MEDIDA = Object.entries(MEDIDAS).map(([k, v]) => [k, v[0]] as [string, string]);
+// [nome, medida que o Homya sugere, { medida: peso }]
+const MEDIDA_ALIMENTO: [RegExp, string, Record<string, number>][] = [
+  [/^arroz/, 'esc', { cs: 25, esc: 90 }],
+  [/^feij|lentilha|grao de bico/, 'concha', { concha: 90, cs: 20 }],
+  [/macarrao|espaguete|massa/, 'esc', { esc: 110, cs: 25 }],
+  [/carne moida|frango desfiado|desfiad/, 'cs', { cs: 25 }],
+  [/^frango|peito de frango|file|bife|carne|tilapia|peixe|salmao/, 'ped', { ped: 100 }],
+  [/aveia|granola|farelo/, 'cs', { cs: 15, xic: 90 }],
+  [/acucar|adocante/, 'cc', { cs: 12, cc: 4, xic: 160 }],
+  [/farinha|farofa|tapioca|fuba/, 'cs', { cs: 15, xic: 120 }],
+  [/chia|linhaca|gergelim/, 'cs', { cs: 10 }],
+  [/pasta de amendoim|requeijao|cream cheese/, 'cs', { cs: 20 }],
+  [/manteiga|margarina/, 'cc', { cs: 10, cc: 4 }],
+  [/azeite|oleo/, 'cs', { cs: 8, cc: 3 }],
+  [/^mel\b|geleia|doce de leite/, 'cs', { cs: 20 }],
+  [/whey|proteina|albumina/, 'scoop', { scoop: 30 }],
+  [/queijo|mussarela|mucarela|prato/, 'fatia', { fatia: 20, cs: 10 }],
+  [/presunto|peito de peru|mortadela|salame/, 'fatia', { fatia: 15 }],
+  [/bolo|torta/, 'fatia', { fatia: 60 }],
+  [/pizza/, 'fatia', { fatia: 110 }],
+  [/melancia|melao/, 'fatia', { fatia: 200 }],
+  [/mamao|abacaxi/, 'fatia', { fatia: 100 }],
+  [/leite|suco|cafe|cha\b|iogurte|vitamina|bebida/, 'copo', { copo: 200, xic: 240, cs: 15 }],
+  [/salada|alface|folhas/, 'xic', { xic: 30 }],
+  [/legume|brocolis|cenoura/, 'cs', { cs: 25, xic: 100 }],
+];
+const medidaDoAlimento = (n: string) => MEDIDA_ALIMENTO.find(r => r[0].test(norm(n))) || null;
+/* o peso de uma medida deste alimento (g ou ml), a medida que o Homya sugere e se ela se mede em ml (o copo de leite) ou g */
+export const pesoDaMedida = (n: string, m: string) => medidaDoAlimento(n)?.[2][m] ?? MEDIDAS[m]?.[2] ?? 0;
+export const medidaSugerida = (n: string) => medidaDoAlimento(n)?.[1] || 'cs';
+export const unidadeDaMedida = (n: string): 'g' | 'ml' => (/leite|suco|cafe com leite|bebida|vitamina/.test(norm(n)) ? 'ml' : 'g');
+export const nomeDaMedida = (m: string, q: number) => (MEDIDAS[m] ? MEDIDAS[m][q === 1 ? 0 : 1] : '');
+export const qtdTexto = (fd: Alimento) =>
+  fd.m && MEDIDAS[fd.m] && qtd(fd.mq) > 0
+    ? `${fmt(qtd(fd.mq))} ${nomeDaMedida(fd.m, qtd(fd.mq))}`
+    : (qtd(fd.q) > 0 ? `${fmt(qtd(fd.q))} ${nomeDaUnidade(fd, qtd(fd.q))}` : 'Quanto?');
 export const infoDoAlimento = (n: string) => {
   const x = ALIMENTOS.find(r => r[0].test(norm(n)));
   return x ? { grp: x[1], f: x[2], nut: x[3], nutU: x[4] } : null;
@@ -552,15 +605,16 @@ export function montarDieta(
   for (let i = 0; i < L.length; i++)
     for (let j = 0; j < (L[i].foods || []).length; j++) {
       const fd = L[i].foods[j],
-        q = lerNumero(fd.q),
+        med = !!(fd.m && MEDIDAS[fd.m]),
+        q = lerNumero(med ? fd.mq : fd.q),
         p = lerNumero(fd.p),
         pp = lerNumero(fd.pp),
         kc = lerNumero(fd.kc),
         pk = String(fd.pk ?? '').trim();
       if (!String(fd.n || '').trim()) continue;
       const onde = { refeicao: i, alimento: j };
-      if (q == null || q <= 0 || q > 5000)
-        return { erro: { ...onde, campo: 'q', frase: `Escreva quanto de ${String(fd.n).trim().toLowerCase()} por dia, como ${fd.u === 'un' ? '2' : '150'}.` } };
+      if (q == null || q <= 0 || q > (med ? 50 : 5000))
+        return { erro: { ...onde, campo: 'q', frase: `Escreva quanto de ${String(fd.n).trim().toLowerCase()} por dia, como ${fd.u === 'un' || med ? '2' : '150'}.` } };
       if ((p != null && p < 0) || (pp != null && pp < 0)) return { erro: { ...onde, campo: 'p', frase: 'Confira o seu preço, como 21,90.' } };
       if (kc != null && (kc < 0 || kc > 2000)) return { erro: { ...onde, campo: 'kc', frase: 'Confira as kcal, como 250 (de 0 a 2000).' } };
       if (pk && !pacoteDoRotulo(fd))
@@ -577,7 +631,9 @@ export function montarDieta(
     foods: (m.foods || [])
       .filter(fd => String(fd.n || '').trim())
       .map(fd => {
-        const u = POR_DIA[fd.u] ? fd.u : 'g',
+        const n = String(fd.n).trim(),
+          mq = fd.m && MEDIDAS[fd.m] ? num(lerNumero(fd.mq)) : 0,
+          u = mq > 0 ? unidadeDaMedida(n) : POR_DIA[fd.u] ? fd.u : 'g',
           p = num(lerNumero(fd.p)),
           pp = num(lerNumero(fd.pp)),
           kc = num(lerNumero(fd.kc)),
@@ -587,8 +643,9 @@ export function montarDieta(
         return {
           id: fd.id || novoId(),
           n: String(fd.n).trim().slice(0, 40),
-          q: num(lerNumero(fd.q)),
+          q: mq > 0 ? Math.round(mq * pesoDaMedida(n, fd.m!) * 10) / 10 : num(lerNumero(fd.q)),
           u,
+          ...(mq > 0 ? { m: fd.m, mq } : {}),
           ...(u !== 'un' && infoDoAlimento(fd.n)?.f !== 1 && fd.cz === false ? { cz: false } : {}),
           ...(p > 0 ? { p } : {}),
           ...(pp > 0 ? { pp } : {}),
