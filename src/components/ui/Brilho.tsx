@@ -43,14 +43,10 @@ export function FioDoAlto({ de, quente }: { de?: [string, string]; quente?: bool
   );
 }
 
-/* o + em preto (branco no escuro) com um anel fino de degradê em volta (opção A, Gus 22/10); na Grafite, só o círculo.
-   Vai dentro de um botão redondo com overflow-hidden; o ícone por cima usa a tinta 'background'. */
-export function AnelBrilho({ largura = 3 }: { largura?: number }) {
-  const { de } = useBrilho();
-  return (
-    <>
-      {de ? <FundoBrilho de={de} /> : null}
-      <View pointerEvents="none" className="absolute rounded-full bg-foreground" style={{ top: de ? largura : 0, left: de ? largura : 0, right: de ? largura : 0, bottom: de ? largura : 0 }} />
-    </>
-  );
+/* o degradê só no desenho do + (Gus 22/10): o círculo fica em preto (branco no escuro). No preto, o quente (magenta → laranja)
+   tem contraste; no branco, o frio (índigo → magenta). Na Grafite não há degradê: o + fica na cor do fundo. */
+export function useDegradeDoMais(): [string, string] | null {
+  const { cores, modo, paleta } = useTema();
+  if (!BRILHO_DO_BOTAO[paleta]) return null;
+  return modo === 'escuro' ? [cores['brilho-1'], cores['brilho-2']] : [cores['brilho-2'], cores['brilho-4']];
 }

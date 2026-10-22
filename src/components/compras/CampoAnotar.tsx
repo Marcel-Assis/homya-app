@@ -2,13 +2,14 @@
    À esquerda do +, um botão opcional (o código de barras, no mercado). */
 import { useRef, useState, type ReactNode } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
-import { Plus } from 'lucide-react-native';
 
-import { AnelBrilho, Icone, type CampoRef } from '@/components/ui';
+import { IconeHomya } from '@/components/IconesHomya';
+import { useDegradeDoMais, type CampoRef } from '@/components/ui';
 import { useTema } from '@/tema/TemaProvider';
 
 export function CampoAnotar({ placeholder, rotulo, aoAnotar, extra }: { placeholder: string; rotulo: string; aoAnotar: (t: string) => void; extra?: ReactNode }) {
   const { cores } = useTema();
+  const mais = useDegradeDoMais();
   const campo = useRef<CampoRef>(null);
   const [texto, setTexto] = useState('');
   const enviar = () => {
@@ -37,11 +38,8 @@ export function CampoAnotar({ placeholder, rotulo, aoAnotar, extra }: { placehol
         accessibilityLabel="Pôr na lista"
         disabled={!texto.trim()}
         onPress={enviar}
-        className="h-11 w-11 items-center justify-center overflow-hidden rounded-full active:opacity-80 disabled:opacity-40">
-        <AnelBrilho largura={2} />
-        <View>
-          <Icone icone={Plus} tamanho={22} cor="background" />
-        </View>
+        className="h-11 w-11 items-center justify-center rounded-full bg-foreground active:opacity-80 disabled:opacity-40">
+        <IconeHomya nome="mais" cor={cores.background} de={mais} tamanho={22} />
       </Pressable>
     </View>
   );

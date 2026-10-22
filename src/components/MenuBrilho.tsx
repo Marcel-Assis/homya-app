@@ -1,7 +1,7 @@
 /* O menu de baixo, versão "Brilho" (escolha do Gus, 21/10): Hoje, Eu, o + no meio, Casa e Dinheiro, de ponta a ponta,
    com fundo de vidro e linha fina em cima. Toda aba tem ícone e nome (Nielsen: reconhecer, não lembrar); a aberta ganha
    o ícone cheio com o degradê, o nome em branco e uma linha de degradê embaixo, então não depende só da cor.
-   O + é um círculo preto (branco no escuro) com um anel fino de degradê (AnelBrilho, Gus 22/10) e abre o Anotar. Compras mora dentro da Casa: com ela aberta, a Casa fica marcada. */
+   O + é um círculo preto (branco no escuro) com o desenho do + no degradê (useDegradeDoMais, Gus 22/10) e abre o Anotar. Compras mora dentro da Casa: com ela aberta, a Casa fica marcada. */
 import { useId } from 'react';
 import { Pressable, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
@@ -10,7 +10,7 @@ import type { BottomTabBarProps } from 'expo-router/tabs';
 
 import { IconeHomya, type NomeIcone } from '@/components/IconesHomya';
 import { useAbrirAnotar } from '@/components/Anotar';
-import { AnelBrilho, Texto } from '@/components/ui';
+import { Texto, useDegradeDoMais } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useBolinhas } from '@/dados/bolinhas';
 import type { Aba } from '@/dados/regras/bolinhas';
@@ -45,6 +45,7 @@ function Linha() {
 export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const { cores } = useTema();
+  const mais = useDegradeDoMais();
   const anotar = useAbrirAnotar();
   /* Dinheiro desligado em Ajustes: a aba some */
   const semDinheiro = (useDados().dados.perfil.ocultos || []).includes('bills');
@@ -61,10 +62,9 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
                 accessibilityRole="button"
                 accessibilityLabel="Anotar"
                 onPress={anotar}
-                className="h-[56px] w-[56px] items-center justify-center overflow-hidden rounded-full active:opacity-80">
-                <AnelBrilho />
+                className="h-[56px] w-[56px] items-center justify-center rounded-full bg-foreground active:opacity-80">
                 <View>
-                  <IconeHomya nome="mais" cor={cores.background} tamanho={24} />
+                  <IconeHomya nome="mais" cor={cores.background} de={mais} tamanho={26} />
                 </View>
               </Pressable>
             </View>

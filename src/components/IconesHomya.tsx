@@ -8,9 +8,10 @@ import { useTema } from '@/tema/TemaProvider';
 
 export type NomeIcone = 'hoje' | 'eu' | 'casa' | 'dinheiro' | 'mais';
 
-type Props = { nome: NomeIcone; aberta?: boolean; tamanho?: number; cor?: string };
+/* de: um degradê próprio para o desenho (o + do menu) */
+type Props = { nome: NomeIcone; aberta?: boolean; tamanho?: number; cor?: string; de?: [string, string] | null };
 
-export function IconeHomya({ nome, aberta = false, tamanho = 24, cor }: Props) {
+export function IconeHomya({ nome, aberta = false, tamanho = 24, cor, de }: Props) {
   const { cores } = useTema();
   const id = useId().replace(/:/g, '');
   const tinta = cor ?? cores['muted-foreground'];
@@ -21,8 +22,8 @@ export function IconeHomya({ nome, aberta = false, tamanho = 24, cor }: Props) {
   const grad = (
     <Defs>
       <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0">
-        <Stop offset="0" stopColor={cores['brilho-1']} />
-        <Stop offset="1" stopColor={cores['brilho-2']} />
+        <Stop offset="0" stopColor={de ? de[0] : cores['brilho-1']} />
+        <Stop offset="1" stopColor={de ? de[1] : cores['brilho-2']} />
       </LinearGradient>
     </Defs>
   );
@@ -55,7 +56,7 @@ export function IconeHomya({ nome, aberta = false, tamanho = 24, cor }: Props) {
           <Path d="M2.5 9.6h19M6 15h4" fill="none" stroke={corte} strokeWidth={2.2} strokeLinecap="round" />
         </>
       ) : (
-        <Path d="M10.6 4h2.8v6.6H20v2.8h-6.6V20h-2.8v-6.6H4v-2.8h6.6Z" fill={tinta} />
+        <Path d="M10.6 4h2.8v6.6H20v2.8h-6.6V20h-2.8v-6.6H4v-2.8h6.6Z" fill={de ? `url(#${id})` : tinta} />
       )}
     </Svg>
   );
