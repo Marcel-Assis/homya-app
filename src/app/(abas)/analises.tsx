@@ -116,7 +116,7 @@ export default function Analises() {
       {A ? (
         A.total > 0 ? (
           <>
-            <Grupo rotulo="Para onde foi o dinheiro" nota={A.T.M.guardado ? `${brl(A.T.M.guardado)} guardados ficam fora do que saiu.` : undefined}>
+            <Grupo brilho rotulo="Para onde foi o dinheiro" nota={A.T.M.guardado ? `${brl(A.T.M.guardado)} guardados ficam fora do que saiu.` : undefined}>
               <View className="flex-row items-center gap-4 px-4 py-4">
                 <Rosca
                   fatias={A.partes.map((x, i) => {
@@ -153,7 +153,7 @@ export default function Analises() {
               {legenda(A.partes, A.T.mercadoPrevisto, k === agora ? undefined : nomeMes(somarMeses(k, -1)))}
             </Grupo>
 
-            <Grupo rotulo="Saiu mês a mês" nota="Contas, gastos, mercado e carro. O que foi guardado não entra.">
+            <Grupo brilho rotulo="Saiu mês a mês" nota="Contas, gastos, mercado e carro. O que foi guardado não entra.">
               <View className="px-4 py-4">
                 <Barras
                   rotulo="O que saiu nos últimos 6 meses"
@@ -218,6 +218,7 @@ export default function Analises() {
             </Blocos>
             <View className="h-6" />
             <Grupo
+              brilho
               rotulo="Mês a mês"
               nota={[
                 ANO.caro && ANO.feitos.length > 1

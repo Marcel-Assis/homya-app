@@ -208,7 +208,7 @@ export default function CarroTela() {
             />
           </Blocos>
           {barras.filter(x => x.v > 0).length >= 1 && l.length >= 2 ? (
-            <Grupo rotulo={`Gasto com ${el ? 'recarga' : 'combustível'} por ${porMes ? 'mês' : 'semana'}`}>
+            <Grupo brilho rotulo={`Gasto com ${el ? 'recarga' : 'combustível'} por ${porMes ? 'mês' : 'semana'}`}>
               <View className="px-4 py-3">
                 <Barras
                   itens={barras.map(x => ({ rotulo: x.rotulo, v: x.v, dica: `${porMes ? x.rotulo : x.rotulo === 'Esta' ? 'Esta semana' : `Semana de ${x.rotulo}`}: ${brl(x.v)}` }))}

@@ -6,10 +6,12 @@ import { ChevronRight, type LucideIcon } from 'lucide-react-native';
 
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
+import { FioDoAlto } from './Brilho';
 import { Icone } from './Icone';
 import { Texto } from './Texto';
 
-export function Grupo({ rotulo, nota, children, className }: { rotulo?: string; nota?: string; children: ReactNode; className?: string }) {
+/* brilho: a linha de degradê no alto (FioDoAlto), só no grupo que mostra número ou gráfico, nunca numa lista */
+export function Grupo({ rotulo, nota, children, className, brilho }: { rotulo?: string; nota?: string; children: ReactNode; className?: string; brilho?: boolean | 'quente' }) {
   const filhos = Children.toArray(children).filter(Boolean);
   return (
     <View className={cn('mb-6', className)}>
@@ -19,6 +21,7 @@ export function Grupo({ rotulo, nota, children, className }: { rotulo?: string; 
         </Texto>
       ) : null}
       <View className="overflow-hidden rounded-lg border border-border bg-card">
+        {brilho ? <FioDoAlto quente={brilho === 'quente'} /> : null}
         {filhos.map((f, i) => (
           <Fragment key={i}>
             {i > 0 ? <View className="ml-14 h-px bg-border" /> : null}

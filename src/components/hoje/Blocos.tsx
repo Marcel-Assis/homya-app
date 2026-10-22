@@ -9,7 +9,7 @@ import { useAbrirAnotar } from '@/components/Anotar';
 import { Avatar } from '@/components/Avatar';
 import { AvatarCasa } from '@/components/casa/AvatarCasa';
 import { JanelaAparencia } from '@/components/eu/Ajustes';
-import { Anel, Barra, Botao, Grupo, Icone, Janela, LinhaChave, LinhaItem, Texto, useAviso } from '@/components/ui';
+import { Anel, Barra, Botao, FioDoAlto, Grupo, Icone, Janela, LinhaChave, LinhaItem, Texto, useAviso } from '@/components/ui';
 import { avisosNoAparelho, useAvisos } from '@/dados/avisos';
 import { useCtxCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
@@ -180,7 +180,8 @@ export function ProximoPasso() {
     return (
       <View className="mb-6">
         {cabeca('Próximo passo', () => esconder(kCel, setCelVista), 'Fechar')}
-        <View className="flex-row items-center gap-3 rounded-lg border border-border bg-card px-4 py-3">
+        <View className="flex-row items-center gap-3 overflow-hidden rounded-lg border border-border bg-card px-4 py-3">
+          <FioDoAlto />
           <Avatar nome={eus.display_name} foto={eus.photo} emoji={eus.avatar} borda={STEP_BORDER} tamanho={40} />
           <View className="flex-1">
             <Texto className="font-semi">Próximos passos concluídos!</Texto>
@@ -209,7 +210,8 @@ export function ProximoPasso() {
   return (
     <View className="mb-6">
       {cabeca('Próximo passo', () => esconder(kEsc, setEscondido), 'Esconder o próximo passo')}
-      <View className="rounded-lg border border-border bg-card px-4 py-3">
+      <View className="overflow-hidden rounded-lg border border-border bg-card px-4 py-3">
+        <FioDoAlto />
         <View className="flex-row items-center gap-3">
           <Anel pct={feitos / xs.length} rotulo={`${feitos} de ${xs.length} passos`} tamanho={44} />
           <View className="flex-1">

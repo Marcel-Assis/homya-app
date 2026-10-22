@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { House, Plus, Receipt } from 'lucide-react-native';
 
-import { Botao, Campo, Fichas, Grupo, Janela, Linha, Texto, Vazio, useAviso } from '@/components/ui';
+import { Botao, Campo, FioDoAlto, Fichas, Grupo, Janela, Linha, Texto, Vazio, useAviso } from '@/components/ui';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { diasDeCompra, emCasa, fraseVolta, NOMES_ESTOQUE, nomeRepetirLista, sugestaoRepetir, type Frequente } from '@/dados/regras/compras';
@@ -56,7 +56,8 @@ function Lista({ abrir, aoNota }: { abrir: (id: string) => void; aoNota: () => v
       ) : (
         <>
           {acabando.length > 1 ? (
-            <View className="mb-6 flex-row items-center gap-3 rounded-lg border border-border bg-card p-4">
+            <View className="mb-6 overflow-hidden flex-row items-center gap-3 rounded-lg border border-border bg-card p-4">
+              <FioDoAlto quente />
               <View className="flex-1">
                 <Texto className="font-semi">{`${acabando.length} produtos acabando`}</Texto>
                 <Texto estilo="detalhe" tom="suave">

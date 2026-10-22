@@ -87,7 +87,7 @@ function Meta({ aoFechar }: { aoFechar: () => void }) {
   return (
     <View>
       {varias ? (
-        <Grupo rotulo="Esta semana" nota={`${P.total} de ${P.meta} pts · ${P.feitas} ${P.feitas === 1 ? 'tarefa feita' : 'tarefas feitas'}`}>
+        <Grupo brilho="quente" rotulo="Esta semana" nota={`${P.total} de ${P.meta} pts · ${P.feitas} ${P.feitas === 1 ? 'tarefa feita' : 'tarefas feitas'}`}>
           {P.por.map(r => (
             <View key={r.m.user_id} className="min-h-toque flex-row items-center gap-3 px-4 py-2">
               <Avatar nome={r.m.display_name} tamanho={28} foto={r.m.photo} emoji={r.m.avatar} borda={r.m.border} />

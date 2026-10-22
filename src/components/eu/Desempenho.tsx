@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { Barras, Segmentado, Texto } from '@/components/ui';
+import { Barras, FioDoAlto, Segmentado, Texto } from '@/components/ui';
 import { hojeStr, semEmojis } from '@/lib/datas';
 import { desempenho, FAIXAS, type Faixa, type PerfOpts } from '@/dados/regras/habitos';
 import { useTema } from '@/tema/TemaProvider';
@@ -19,7 +19,8 @@ export function Desempenho({ o }: { o: PerfOpts }) {
       <Texto estilo="rotulo" tom="suave" className="mb-2 ml-2">
         Desempenho
       </Texto>
-      <View className="rounded-lg border border-border bg-card p-4">
+      <View className="overflow-hidden rounded-lg border border-border bg-card p-4">
+        <FioDoAlto />
         {D.faixas.length > 1 ? (
           <View className="mb-4">
             <Segmentado rotulo="Período do gráfico" opcoes={D.faixas.map(f => [f, FAIXAS[f]] as [Faixa, string])} valor={D.faixa} aoMudar={setFaixa} />
