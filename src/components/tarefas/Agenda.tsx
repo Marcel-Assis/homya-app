@@ -65,8 +65,8 @@ function ListaDoDia({ itens, dia, abrir }: { itens: ItemAgenda[]; dia: string; a
         )}
       </Grupo>
       <View className="flex-row gap-2">
-        <Botao titulo="Tarefa" tipo="contorno" pequeno className="flex-1" onPress={() => abrir.tarefa(null, dia < hoje ? hoje : dia)} accessibilityLabel="Nova tarefa neste dia" />
-        <Botao titulo="Compromisso" tipo="contorno" pequeno className="flex-1" onPress={() => abrir.compromisso(null, dia < hoje ? hoje : dia)} accessibilityLabel="Novo compromisso neste dia" />
+        <Botao titulo="Nova tarefa" tipo="contorno" pequeno className="flex-1" onPress={() => abrir.tarefa(null, dia < hoje ? hoje : dia)} accessibilityLabel="Nova tarefa neste dia" />
+        <Botao titulo="Novo compromisso" tipo="contorno" pequeno className="flex-1" onPress={() => abrir.compromisso(null, dia < hoje ? hoje : dia)} accessibilityLabel="Novo compromisso neste dia" />
       </View>
     </>
   );
@@ -125,8 +125,8 @@ export function VistaMes({ tarefas, dia, aoDia, abrir }: { tarefas: Tarefa[]; di
                   accessibilityLabel={`${diaFalado(d, hoje)}${tem.has(d) ? ', tem algo' : ''}`}
                   onPress={() => aoDia(d)}
                   className="min-h-toque flex-1 items-center justify-center py-1">
-                  <View className={cn('h-9 w-9 items-center justify-center rounded-full', d === dia && 'bg-primary')}>
-                    <Texto className={cn(d === dia ? 'font-forte text-primary-foreground' : d === hoje ? 'font-forte' : d < hoje ? 'text-muted-foreground' : '')}>{String(Number(d.slice(8)))}</Texto>
+                  <View className={cn('h-9 w-9 items-center justify-center rounded-full', d === dia && 'bg-foreground')}>
+                    <Texto className={cn(d === dia ? 'font-forte text-background' : d === hoje ? 'font-forte' : d < hoje ? 'text-muted-foreground' : '')}>{String(Number(d.slice(8)))}</Texto>
                   </View>
                   <View className={cn('mt-0.5 h-1.5 w-1.5 rounded-full', tem.has(d) ? 'bg-foreground' : 'bg-transparent')} />
                 </Pressable>

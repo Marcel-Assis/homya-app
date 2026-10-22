@@ -87,8 +87,8 @@ export function pedidos(e: Entrada): Pedido[] {
     out.push({
       id: 'seq',
       k: 'sequencia',
-      texto: `Recupere ontem: ${e.seq.falta === 1 ? 'mais uma tarefa' : 'duas tarefas'} hoje`,
-      sub: `e a sua sequência de ${dias(e.seq.n)} continua`,
+      texto: `Faça mais ${e.seq.falta === 1 ? '1 tarefa' : '2 tarefas'} hoje`,
+      sub: `para manter a sequência de ${dias(e.seq.n)}`,
       hoje: true,
       ord: 2,
     });

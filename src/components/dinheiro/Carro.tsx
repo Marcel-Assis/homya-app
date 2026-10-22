@@ -69,8 +69,8 @@ function Fichas({ opcoes, valor, aoEscolher }: { opcoes: [string, string][]; val
           accessibilityRole="button"
           accessibilityState={{ selected: valor === v }}
           onPress={() => aoEscolher(v)}
-          className={`min-h-toque justify-center rounded-full border px-4 ${valor === v ? 'border-primary bg-primary' : 'border-border bg-card active:bg-accent'}`}>
-          <Texto estilo="detalhe" className={valor === v ? 'font-semi text-primary-foreground' : 'font-media'}>
+          className={`min-h-toque justify-center rounded-full border px-4 ${valor === v ? 'border-primary bg-secondary' : 'border-border bg-card active:bg-accent'}`}>
+          <Texto estilo="detalhe" className={valor === v ? 'font-semi text-secondary-foreground' : 'font-media'}>
             {l}
           </Texto>
         </Pressable>

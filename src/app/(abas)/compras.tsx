@@ -42,12 +42,12 @@ export default function Compras() {
       accessibilityState={{ selected: sel }}
       accessibilityLabel={n ? `${rotulo}: ${n} para comprar` : rotulo}
       onPress={aoTocar}
-      className={cn('min-h-[40px] flex-row items-center gap-1.5 rounded-full border px-4', sel ? 'border-primary bg-primary' : 'border-border bg-card active:bg-accent')}>
+      className={cn('min-h-[40px] flex-row items-center gap-1.5 rounded-full border px-4', sel ? 'border-primary bg-secondary' : 'border-border bg-card active:bg-accent')}>
       {conteudo}
     </Pressable>
   );
   const nome = (sel: boolean, t: string) => (
-    <Texto estilo="detalhe" className={cn(sel ? 'font-semi text-primary-foreground' : 'font-media')}>
+    <Texto estilo="detalhe" className={cn(sel ? 'font-semi text-secondary-foreground' : 'font-media')}>
       {t}
     </Texto>
   );
@@ -61,7 +61,7 @@ export default function Compras() {
           const sel = aberta === l, priv = dados.outros.some(o => o.list === l && o.private);
           return ficha(sel, l, () => setAtual(l), (
             <>
-              {priv ? <Icone icone={Lock} tamanho={13} cor={sel ? 'primary-foreground' : 'foreground'} /> : null}
+              {priv ? <Icone icone={Lock} tamanho={13} cor={sel ? 'secondary-foreground' : 'foreground'} /> : null}
               {nome(sel, l)}
             </>
           ), dados.outros.filter(o => o.list === l && !o.done).length);

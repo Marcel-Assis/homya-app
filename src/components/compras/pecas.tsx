@@ -50,7 +50,7 @@ export function Quantidade({ m, aoMudar, erro, rotulo = 'Quantidade' }: { m: Med
           value={m.qtd}
           onChangeText={qtd => aoMudar({ ...m, qtd })}
           keyboardType={livre ? 'default' : 'decimal-pad'}
-          placeholder="—"
+          placeholder="1"
           placeholderTextColor={cores['muted-foreground']}
           maxLength={20}
           className="min-h-[52px] min-w-0 flex-1 rounded-full border border-input bg-card px-5 py-3 text-center font-regular text-corpo text-foreground"

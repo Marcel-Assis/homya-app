@@ -405,6 +405,7 @@ function Estudo({ g, c }: Props) {
     deHj = deHoje(x, c.hoje);
   const [sid, setSid] = useState<string>(vez?.id || deHj[0]?.id || x.subj[0]?.id || '');
   const [min, setMin] = useState(String(x.focus || 25));
+  const [outro, setOutro] = useState(!['25', '50', '60', '90'].includes(String(x.focus || 25)));
   const [erro, setErro] = useState<string | null>(null);
   const salvar = () => {
     const m = Math.round(num(lerNumero(min)));
@@ -430,11 +431,13 @@ function Estudo({ g, c }: Props) {
           ['50', '50 min'],
           ['60', '1 h'],
           ['90', '1h30'],
+          ['outro', 'Outro'],
         ]}
-        valor={min}
-        aoTocar={v => (setMin(v), setErro(null))}
+        valor={outro ? 'outro' : min}
+        aoTocar={v => (setOutro(v === 'outro'), v !== 'outro' && setMin(v), setErro(null))}
       />
-      <Campo rotulo="Minutos" value={min} onChangeText={t => (setMin(t), setErro(null))} keyboardType="number-pad" erro={erro} />
+      {/* o campo de minutos só abre em "Outro" (kitSegFree do PWA): as fichas já dizem o tempo */}
+      {outro ? <Campo rotulo="Minutos" value={min} onChangeText={t => (setMin(t), setErro(null))} keyboardType="number-pad" erro={erro} autoFocus /> : null}
       <Botao titulo="Adicionar tempo" onPress={salvar} />
     </View>
   );

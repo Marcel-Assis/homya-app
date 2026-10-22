@@ -157,8 +157,8 @@ function Item({
           <Campo rotulo="Nome do item" value={titulo} onChangeText={t => (setTitulo(t), setErro({}))} maxLength={80} returnKeyType="done" erro={erro.titulo} />
         </View>
       </View>
-      <Quantidade m={m} aoMudar={x => (setM(x), setErro({}))} erro={erro.un} rotulo="Quantidade (opcional)" />
-      <Rotulo>Mais opções (opcional)</Rotulo>
+      <Quantidade m={m} aoMudar={x => (setM(x), setErro({}))} erro={erro.un} />
+      <Rotulo>Mais opções</Rotulo>
       <Grupo>
         <Linha icone={Repeat} titulo="Repetir na lista" valor={outro.trim() ? nomeRepetirLista(parseInt(outro, 10) || null) : nomeRepetirLista(rep)} aoTocar={() => setPg('repetir')} />
         <Linha icone={Store} titulo="Seção do mercado" valor={s.nome} aoTocar={() => setPg('secao')} />

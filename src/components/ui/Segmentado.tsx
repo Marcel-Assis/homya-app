@@ -24,8 +24,8 @@ export function Segmentado<T extends string>({
             accessibilityRole="radio"
             accessibilityState={{ selected: sel }}
             onPress={() => aoMudar(v)}
-            className={cn('min-h-[40px] flex-1 items-center justify-center rounded-full px-2', sel && 'bg-primary')}>
-            <Texto estilo="detalhe" className={cn(sel && 'font-semi text-primary-foreground')}>
+            className={cn('min-h-[40px] flex-1 items-center justify-center rounded-full px-2', sel && 'bg-foreground')}>
+            <Texto estilo="detalhe" className={cn(sel && 'font-semi text-background')}>
               {nome}
             </Texto>
           </Pressable>

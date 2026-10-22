@@ -4,9 +4,9 @@
    A conta e o gasto abertos para mudar salvam ao fechar ("Salvar" no lugar do X); com erro, a janela fica aberta. */
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Receipt } from 'lucide-react-native';
+import { CalendarDays, PieChart, Receipt, Tag, User } from 'lucide-react-native';
 
-import { Botao, Campo, Fichas, Grupo, Janela, LinhaChave, LinhaItem, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
+import { Botao, Campo, Fichas, Grupo, Janela, Linha, LinhaChave, LinhaItem, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
 import { CONTA_MAX, GASTO_MAX, repeteDe, useDadosDinheiro, useDinheiro, type FormConta, type Repete } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { lerValor } from '@/dados/regras/compras';
@@ -66,6 +66,9 @@ function FormDaConta({ conta, mes, aoFechar }: { conta: Conta | null; mes: strin
   const [tipo, setTipo] = useState<string | null>(conta ? (conta.category ?? null) : null); // na nova, sem escolha, vem do nome
   const [tocouTipo, setTocouTipo] = useState(!!conta);
   const [parte, setParte] = useState<Parte | ''>((conta?.plan_group as Parte | null) ?? '');
+  /* Mais opções (optRowsHtml do PWA): o que quase ninguém muda fica numa linha com o valor, e abre ali mesmo */
+  const [sec, setSec] = useState<'inicio' | 'quem' | 'tipo' | 'parte' | null>(null);
+  const abrir = (k: NonNullable<typeof sec>) => setSec(x => (x === k ? null : k));
   const [comeco, setComeco] = useState<string | null>(null); // o mês escolhido; sem escolha, o do mês aberto (ou o seguinte, se o dia já passou)
   const [erros, setErros] = useState<Partial<Record<'titulo' | 'valor' | 'dia' | 'parcelas', string>>>({});
   const usada = !!conta && dados.pagamentos.some(p => p.bill_id === conta.id);
@@ -73,6 +76,8 @@ function FormDaConta({ conta, mes, aoFechar }: { conta: Conta | null; mes: strin
   const tipoVale = tocouTipo ? tipo : tipoDaConta(titulo);
   // os tipos prontos e os que a casa criou (guardados como "emoji nome")
   const tipos = [...new Set([...TIPOS_CONTA.filter(t => t !== 'Outros'), ...dados.contas.map(c => c.category).filter((c): c is string => !!c && !TIPOS_CONTA.includes(c)), 'Outros'])];
+  const quemPaga = outros && !soEu && dados.membros.length <= 3;
+  const nomeDeQuem = !quem ? 'Qualquer pessoa' : quem === eu ? 'Eu' : (dados.membros.find(m => m.user_id === quem)?.display_name.split(' ')[0] ?? 'Qualquer pessoa');
   const parteDoTipoVale = PARTES.find(x => x[0] === parteDoTipo(dados.planoDinheiro, tipoVale || 'Outros'))![1];
 
   /* conta nova que vence todo mês, aberta no mês de hoje, com um dia que já passou: a primeira vence no mês seguinte (billStart0) */
@@ -190,15 +195,6 @@ function FormDaConta({ conta, mes, aoFechar }: { conta: Conta | null; mes: strin
           erro={erros.parcelas}
         />
       ) : null}
-      {!conta ? (
-        <>
-          <Rotulo>{repete === '0' ? 'Mês da conta' : repete === 'p' ? 'Primeira parcela' : 'Começa em'}</Rotulo>
-          <View className={passou ? '' : 'mb-5'}>
-            <Segmentado rotulo="Mês" opcoes={meses.map(m => [m, Maiuscula(nomeMes(m))] as [string, string])} valor={meses.includes(inicio) ? inicio : mes} aoMudar={setComeco} />
-          </View>
-          {passou ? <Nota>{`Dia ${d} já passou: a primeira vence em ${nomeMes(inicio)}. Já está atrasada? Toque em ${Maiuscula(nomeMes(mes))}.`}</Nota> : null}
-        </>
-      ) : null}
 
       {outros && (!conta || conta.created_by === eu || !conta.created_by) ? (
         <>
@@ -216,35 +212,59 @@ function FormDaConta({ conta, mes, aoFechar }: { conta: Conta | null; mes: strin
           </View>
         </>
       ) : null}
-      {outros && !soEu && dados.membros.length <= 3 ? (
-        <>
-          <Rotulo>Quem paga</Rotulo>
-          <View className="mb-6">
-            <Segmentado
-              rotulo="Quem paga"
-              opcoes={[['', 'Qualquer pessoa'], ...dados.membros.map(m => [m.user_id, m.user_id === eu ? 'Eu' : m.display_name.split(' ')[0]] as [string, string])]}
-              valor={quem}
-              aoMudar={setQuem}
-            />
-          </View>
-        </>
-      ) : null}
 
-      <Rotulo>Tipo</Rotulo>
-      <Fichas
-        rotulo="Tipo da conta"
+      {/* Mais opções: começa em, quem paga, tipo e parte no plano, com o valor à direita */}
+      <Rotulo>Mais opções</Rotulo>
+      <Grupo>
+        {!conta ? (
+          <Linha
+            icone={CalendarDays}
+            titulo={repete === '0' ? 'Mês da conta' : repete === 'p' ? 'Primeira parcela' : 'Começa em'}
+            valor={Maiuscula(nomeMes(meses.includes(inicio) ? inicio : mes))}
+            aoTocar={() => abrir('inicio')}
+          />
+        ) : null}
+        {quemPaga ? <Linha icone={User} titulo="Quem paga" valor={nomeDeQuem} aoTocar={() => abrir('quem')} /> : null}
+        <Linha icone={Tag} titulo="Tipo" valor={semEmoji(tipoVale || 'Outros')} aoTocar={() => abrir('tipo')} />
+        <Linha icone={PieChart} titulo="Parte no plano" valor={parte ? PARTES.find(x => x[0] === parte)![1] : parteDoTipoVale} aoTocar={() => abrir('parte')} />
+      </Grupo>
+      {sec === 'inicio' && !conta ? (
+        <View className="mb-5">
+          <Segmentado rotulo="Mês" opcoes={meses.map(m => [m, Maiuscula(nomeMes(m))] as [string, string])} valor={meses.includes(inicio) ? inicio : mes} aoMudar={setComeco} />
+        </View>
+      ) : null}
+      {!conta && passou ? <Nota>{`Dia ${d} já passou: a primeira vence em ${nomeMes(inicio)}. Já está atrasada? Em Mais opções, toque em ${Maiuscula(nomeMes(mes))}.`}</Nota> : null}
+      {sec === 'quem' && quemPaga ? (
+        <View className="mb-6">
+          <Segmentado
+            rotulo="Quem paga"
+            opcoes={[['', 'Qualquer pessoa'], ...dados.membros.map(m => [m.user_id, m.user_id === eu ? 'Eu' : m.display_name.split(' ')[0]] as [string, string])]}
+            valor={quem}
+            aoMudar={setQuem}
+          />
+        </View>
+      ) : null}
+      {sec === 'tipo' ? (
+        <>
+          <Fichas
+            rotulo="Tipo da conta"
         opcoes={tipos.map(t => [t, semEmoji(t)] as [string, string])}
         valor={tipoVale}
         aoTocar={t => (setTipo(t === tipoVale ? null : t), setTocouTipo(true))}
       />
       <Nota>{tocouTipo ? 'O tipo separa as contas nas Análises e no Plano.' : 'O tipo separa as contas nas Análises e no Plano. Sem escolher, o Homya sugere pelo nome (luz → Energia).'}</Nota>
-      <Rotulo>Parte no plano</Rotulo>
+        </>
+      ) : null}
+      {sec === 'parte' ? (
+        <>
       <Segmentado rotulo="Parte no plano" opcoes={[['', 'Do tipo'], ...PARTES.map(([g, nome]) => [g, nome] as [Parte, string])]} valor={parte} aoMudar={setParte} />
       <Nota>
         {parte
           ? `Só esta conta entra em ${PARTES.find(x => x[0] === parte)![1]}. As outras de ${semEmoji(tipoVale || 'Outros')} seguem o tipo.`
           : `Segue o tipo: ${semEmoji(tipoVale || 'Outros')} está em ${parteDoTipoVale}.`}
       </Nota>
+        </>
+      ) : null}
 
       {conta ? (
         <>

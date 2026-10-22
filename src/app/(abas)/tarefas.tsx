@@ -13,7 +13,7 @@ import { JanelaIdeias } from '@/components/tarefas/Ideias';
 import { JanelaProjetos } from '@/components/tarefas/Projetos';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
-import { Botao, Grupo, Icone, Linha, LinhaItem, Segmentado, Tela, Texto, Vazio, useAviso } from '@/components/ui';
+import { Grupo, Icone, Linha, LinhaItem, FiltroFichas, Segmentado, Tela, Texto, Vazio, useAviso } from '@/components/ui';
 import { textoDoTempo, useCronometro } from '@/dados/cronometro';
 import { useDados } from '@/dados/dados';
 import { agrupar, comExtras, detalheDaTarefa, filtrar, porDia, type Filtro } from '@/dados/regras/tarefas';
@@ -70,7 +70,7 @@ export default function Tarefas() {
           aoMudar={setVista}
         />
         {junto ? (
-          <Segmentado
+          <FiltroFichas
             rotulo="De quem"
             opcoes={[
               ['seu', 'Seu'],
@@ -81,7 +81,6 @@ export default function Tarefas() {
             aoMudar={setFiltro}
           />
         ) : null}
-        {vista === 'lista' ? <Botao titulo="Nova tarefa" tipo="contorno" icone={Plus} pequeno onPress={() => setAlvo({ t: null })} /> : null}
       </View>
 
       {tCrono && crono ? (
@@ -163,6 +162,13 @@ export default function Tarefas() {
           <Vazio icone={ListChecks} titulo="Nada para fazer" texto="Anote uma tarefa com o dia, como “lixo terça”." botao={{ titulo: 'Anotar', aoTocar: anotar }} />
         </Grupo>
       )}
+
+      {/* criar fica no fim da lista, para o que venceu subir para o alto (curadoria de 22/10) */}
+      {vista === 'lista' ? (
+        <Grupo>
+          <Linha icone={Plus} titulo="Nova tarefa" aoTocar={() => setAlvo({ t: null })} />
+        </Grupo>
+      ) : null}
 
       {vista === 'lista' && feitas.length ? (
         <Grupo>
