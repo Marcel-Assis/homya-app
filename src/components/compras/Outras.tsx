@@ -128,9 +128,10 @@ export function ListaOutra({ lista }: { lista: string }) {
   );
 }
 
-const REPETIR: ['0' | '7' | '30', string][] = [
+const REPETIR: ['0' | '7' | '15' | '30', string][] = [
   ['0', 'Não'],
   ['7', 'Semanal'],
+  ['15', 'A cada 15 dias'],
   ['30', 'Mensal'],
 ];
 
@@ -171,7 +172,7 @@ function ItemOutro({ item, aoFechar }: { item: OutroItem; aoFechar: () => void }
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
-  const repOutro = rep && rep !== 7 && rep !== 30; // "a cada 15 dias", escolhido no homya.app: fica como está
+  const repOutro = rep && rep !== 7 && rep !== 15 && rep !== 30; // outro número de dias, escolhido no homya.app: fica como está
 
   return (
     <View>
