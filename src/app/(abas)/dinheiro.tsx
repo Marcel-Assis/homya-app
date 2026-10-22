@@ -498,7 +498,14 @@ export default function Dinheiro() {
 
       <JanelaConta aberta={!!conta} conta={conta?.c ?? null} mes={k} aoFechar={() => setConta(null)} />
       <JanelaPagar alvo={pagar} aoFechar={() => setPagar(null)} aoAbrirConta={c => setConta({ c })} />
-      <JanelaGastos aberta={!!gastos} mes={k} novo={gastos === 'novo'} aoFechar={() => setGastos(null)} />
+      <JanelaGastos
+        aberta={!!gastos}
+        mes={k}
+        novo={gastos === 'novo'}
+        aoFechar={() => setGastos(null)}
+        so={M.gs.map(g => g.id)}
+        nota={M.parteCasa ? 'Os seus gastos da casa já estão em Sua parte da casa. Veja todos em Tudo.' : undefined}
+      />
       <JanelaRenda aberta={renda} mes={k} aoFechar={() => setRenda(false)} />
       <JanelaEntrada alvo={entrada} mes={k} vista={vista} aoFechar={() => setEntrada(null)} />
       <JanelaPix aberta={pix} aoFechar={() => setPix(false)} />
