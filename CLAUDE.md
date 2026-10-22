@@ -17,7 +17,7 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   degradês da marca (frio índigo → magenta, quente magenta → laranja), por `DEGRADE`/`degradeDe(cores, 'grafico-N')` em `src/tema/tokens.ts`.
   Use as peças `Barra` (com `cor`), `Anel`, `Barras` e `Rosca` (com `deg` em cada fatia) de `ui/Graficos.tsx`; nada de progresso em cor lisa.
   Completo fica no verde de feito. Cartões de uma lista de itens com número (os hábitos do Eu) ganham cada um a sua cor do gráfico
-  (a linha de degradê no alto, `FioDoAlto` de `ui/Brilho.tsx`, como no `Bloco`; ícone, número e o botão do toque no degradê), nunca só preto e branco. Rótulo dentro da rosca: só o número grande; o nome vai na legenda. Menu de baixo "Brilho" (`MenuBrilho`, Gus 21/10):
+  (a linha de degradê no alto, `FioDoAlto` de `ui/Brilho.tsx`, como no `Bloco`; ícone, número e o botão do toque no degradê). A linha de degradê no alto (`FioDoAlto`, ou `Grupo brilho`; `brilho="quente"` em pontos, prêmio e o que pede atenção) vai só na caixa de número, progresso ou gráfico, nunca numa lista (Gus 22/10), nunca só preto e branco. Rótulo dentro da rosca: só o número grande; o nome vai na legenda. Menu de baixo "Brilho" (`MenuBrilho`, Gus 21/10):
   Hoje · Eu · + · Casa · Dinheiro, com Compras dentro da Casa, e ícones próprios no desenho do H (`IconeHomya`; o Hoje é o símbolo). Símbolo: o H com o corte sob a barra (`SIMBOLO_H` em `src/components/Logo.tsx`).
 - **Toda tela segue o manual da marca** (https://claude.ai/artifact/M5tN79DWB3J6or6DcpwmzR, Gus 21/10): nada copia o visual do PWA que está no ar.
   A cor da paleta vai no que se toca (Gus 22/10, o preto no branco deixava o app sem cor). Botões no modelo B (Gus 22/10): o botão

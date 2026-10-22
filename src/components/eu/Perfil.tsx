@@ -6,7 +6,7 @@ import { Pressable, View } from 'react-native';
 import { Camera, Check, CircleUser, Gift, Image as ImageIcon, Lock, Sparkles, Tag } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { Barra, Botao, Campo, Grupo, Icone, Janela, Linha, Texto, useAviso } from '@/components/ui';
+import { Barra, Botao, Campo, FioDoAlto, Grupo, Icone, Janela, Linha, Texto, useAviso } from '@/components/ui';
 import { useSessao } from '@/dados/sessao';
 import { useTrocarFoto } from '@/dados/foto';
 import { usePerfil } from '@/dados/perfil';
@@ -237,7 +237,8 @@ function Bordas({
     <>
       {/* a surpresa do dia: a barra, ou o que saiu */}
       {ctx.presente ? (
-        <View className="mb-6 rounded-lg border border-border bg-card p-4">
+        <View className="mb-6 overflow-hidden rounded-lg border border-border bg-card p-4">
+          <FioDoAlto quente />
           {abrindo && abrindo !== 'abrindo' && 'k' in abrindo ? (
             <View className="items-center gap-2" accessibilityLiveRegion="polite">
               <Texto estilo="rotulo" tom="suave">

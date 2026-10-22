@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Check, CreditCard, PiggyBank, Plus, Undo2 } from 'lucide-react-native';
 
-import { Barra, Botao, Campo, Grupo, Icone, Janela, Linha, LinhaChave, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
+import { Barra, Botao, Campo, FioDoAlto, Grupo, Icone, Janela, Linha, LinhaChave, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
 import { CONTA_MAX, type FormObjetivo, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { lerValor } from '@/dados/regras/compras';
@@ -137,7 +137,8 @@ function VerObjetivo({ g, aoLancar, aoEditar }: { g: Objetivo; aoLancar: (m: 'in
   const frase = P.pct >= 1 ? (divida ? 'Dívida quitada!' : 'Objetivo batido!') : r ? r.frase : Maiuscula(P.falta) + '.';
   return (
     <View>
-      <View className="mb-5 rounded-lg border border-border bg-card p-4">
+      <View className="mb-5 overflow-hidden rounded-lg border border-border bg-card p-4">
+        <FioDoAlto />
         <Texto estilo="rotulo" tom="suave">
           {divida ? 'Pago até agora' : 'Juntado até agora'}
         </Texto>

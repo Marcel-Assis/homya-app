@@ -77,7 +77,7 @@ function Inicio({ aoHarmonia, aoTempo }: { aoHarmonia: () => void; aoTempo: () =
   return (
     <>
       {E && E.areas.length ? (
-        <Grupo rotulo="Casa em dia" nota={E.frase}>
+        <Grupo brilho rotulo="Casa em dia" nota={E.frase}>
           <View className="flex-row items-center gap-4 px-4 py-4">
             <Anel pct={E.pct / 100} meio={`${E.pct}%`} rotulo={`Casa em dia: ${E.pct}%`} tamanho={72} />
             <View className="flex-1 gap-3">
@@ -123,7 +123,7 @@ function Inicio({ aoHarmonia, aoTempo }: { aoHarmonia: () => void; aoTempo: () =
       </Blocos>
 
       {Q.n ? (
-        <Grupo rotulo="Tarefas por dia">
+        <Grupo brilho rotulo="Tarefas por dia">
           <View className="px-4 py-3">
             <Barras itens={barras} media={Q.media} rotulo={`Tarefas por dia nos últimos ${n} dias`} />
             {varias ? (
@@ -143,7 +143,7 @@ function Inicio({ aoHarmonia, aoTempo }: { aoHarmonia: () => void; aoTempo: () =
       ) : null}
 
       {varias && quem.length ? (
-        <Grupo rotulo="Quem fez" nota={equilibrio(fatias)}>
+        <Grupo brilho rotulo="Quem fez" nota={equilibrio(fatias)}>
           <View className="flex-row items-center gap-4 px-4 py-4">
             <Rosca
               tamanho={112}
@@ -186,7 +186,7 @@ function Inicio({ aoHarmonia, aoTempo }: { aoHarmonia: () => void; aoTempo: () =
       ) : null}
 
       {jogo && semanas.length ? (
-        <Grupo rotulo="Semanas da casa" nota="A linha cheia é a meta desta semana; a tracejada, a média das 8.">
+        <Grupo brilho="quente" rotulo="Semanas da casa" nota="A linha cheia é a meta desta semana; a tracejada, a média das 8.">
           <View className="px-4 py-3">
             <Barras
               itens={semanas.map(w => ({
@@ -308,7 +308,7 @@ function PaginaTempo() {
             {varias ? <Bloco className="w-[48.5%]" rotulo="Você" valor={fmtMin(T.meu)} detalhe={T.total ? `${fmtPct(T.meu / T.total)} do tempo` : ''} /> : null}
           </Blocos>
           {r !== 'dia' ? (
-            <Grupo rotulo="Por dia" nota="Em minutos.">
+            <Grupo brilho rotulo="Por dia" nota="Em minutos.">
               <View className="px-2 py-3">
                 <Barras
                   rotulo="Minutos em tarefas por dia"

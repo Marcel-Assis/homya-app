@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { CirclePause, CirclePlay, Pencil, Target, Trash2, Trophy, Undo2 } from 'lucide-react-native';
 
-import { Barra, Grupo, Icone, Janela, Linha, Texto, Vazio, useAviso } from '@/components/ui';
+import { Barra, FioDoAlto, Grupo, Icone, Janela, Linha, Texto, Vazio, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import { useHabitos } from '@/dados/habitos';
 import { dono, GPER, GPLU, pausaAte, pausadoAgora, podeMarcar, sequencia, type Ctx, type Habito } from '@/dados/regras/habitos';
@@ -165,7 +165,8 @@ function VerHabito({
 
   return (
     <View>
-      <View className="mb-5 rounded-lg border border-border bg-card p-4">
+      <View className="mb-5 overflow-hidden rounded-lg border border-border bg-card p-4">
+        <FioDoAlto />
         <Texto estilo="numero">
           {P.val}
           {P.de ? <Texto estilo="detalhe" tom="suave">{` de ${P.de}`}</Texto> : null}

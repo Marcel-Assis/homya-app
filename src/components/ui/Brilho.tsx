@@ -32,10 +32,13 @@ export function FundoBrilho({ de, reto }: { de: [string, string]; reto?: boolean
 }
 
 /* a linha de degradê no alto de uma caixa, como nos cartões de número do brand book (Bloco, cartões do Eu) */
-export function FioDoAlto({ de }: { de: [string, string] }) {
+export function FioDoAlto({ de, quente }: { de?: [string, string]; quente?: boolean }) {
+  const { cores } = useTema();
+  /* frio: índigo → magenta; quente: magenta → laranja (o de dinheiro que pede atenção, pontos e prêmio) */
+  const cs = de ?? (quente ? [cores['brilho-2'], cores['brilho-4']] : [cores['brilho-1'], cores['brilho-2']]);
   return (
     <View pointerEvents="none" className="absolute left-0 right-0 top-0 h-[3px]">
-      <FundoBrilho de={de} reto />
+      <FundoBrilho de={cs} reto />
     </View>
   );
 }
