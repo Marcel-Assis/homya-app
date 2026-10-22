@@ -13,6 +13,7 @@ import { JanelaIdeias } from '@/components/tarefas/Ideias';
 import { JanelaProjetos } from '@/components/tarefas/Projetos';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
+import { useAcoesDaTarefa } from '@/components/tarefas/acoes';
 import { FiltroFichas, Grupo, Icone, Linha, LinhaItem, Segmentado, SetaQueGira, Texto, Vazio, Troca, abrindo, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { textoDoTempo, useCronometro } from '@/dados/cronometro';
@@ -28,6 +29,7 @@ export default function Tarefas() {
   const { dados, eu, concluir, desconcluir } = useDados();
   const aviso = useAviso();
   const anotar = useAbrirAnotar();
+  const acoes = useAcoesDaTarefa();
   const [vista, setVista] = useState<'lista' | 'dia' | 'mes'>('lista');
   const [filtro, setFiltro] = useState<Filtro>('seu');
   const [verFeitas, setVerFeitas] = useState(false);
@@ -124,6 +126,7 @@ export default function Tarefas() {
                       rotuloConcluir={`Concluir ${t.title}`}
                       aoConcluir={() => aviso(`Feita: ${t.title}`, { desfazer: concluir(t) })}
                       aoTocar={() => setAlvo({ t })}
+                      acoes={acoes(t)}
                     />
                   );
                 }
@@ -152,6 +155,7 @@ export default function Tarefas() {
                           rotuloConcluir={`Concluir ${k.title}`}
                           aoConcluir={() => aviso(`Feita: ${k.title}`, { desfazer: concluir(k) })}
                           aoTocar={() => setAlvo({ t: k })}
+                          acoes={acoes(k)}
                         />
                       ))}
                     </View>

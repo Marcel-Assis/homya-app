@@ -13,6 +13,7 @@ import {
   HankenGrotesk_600SemiBold,
   HankenGrotesk_700Bold,
 } from '@expo-google-fonts/hanken-grotesk';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AvisoProvider } from '@/components/ui';
@@ -52,15 +53,18 @@ function Portao() {
 }
 
 export default function Raiz() {
+  /* a raiz dos gestos: deslizar a linha (Amanhã, Pular, Excluir) precisa dela */
   return (
-    <SafeAreaProvider>
-      <TemaProvider>
-        <SessaoProvider>
-          <AvisoProvider>
-            <Portao />
-          </AvisoProvider>
-        </SessaoProvider>
-      </TemaProvider>
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <TemaProvider>
+          <SessaoProvider>
+            <AvisoProvider>
+              <Portao />
+            </AvisoProvider>
+          </SessaoProvider>
+        </TemaProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
