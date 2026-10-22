@@ -3,9 +3,10 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { DiaEHora, lerHora } from '@/components/casa/Quando';
-import { Rotulo } from '@/components/eu/campos';
-import { Botao, Campo, Fichas, Grupo, Janela, LinhaChave, Segmentado, Texto, useAviso } from '@/components/ui';
+import { CalendarRange, Eye } from 'lucide-react-native';
+
+import { LinhasDiaHora, lerHora } from '@/components/casa/Quando';
+import { Botao, Campo, Escolha, Grupo, Janela, LinhaChave, Texto, useAviso } from '@/components/ui';
 import { colunasDoCompromisso, formDoCompromisso, useCompromissos, type FormCompromisso } from '@/dados/compromissos';
 import { useDados } from '@/dados/dados';
 import type { Compromisso } from '@/dados/regras/hoje';
@@ -25,6 +26,8 @@ function Form({ e, dia, aoFechar }: { e: Compromisso | null; dia: string; aoFech
   const aviso = useAviso();
   const [f, setF] = useState<FormCompromisso>(() => formDoCompromisso(e, dia));
   const [erro, setErro] = useState<{ titulo?: string; hora?: string }>({});
+  /* a linha aberta (Dia, Hora, Até quando, Quem vê): uma por vez */
+  const [aberta, setAberta] = useState<string | null>(null);
   const pode = !e || e.created_by === eu;
   const mudar = (p: Partial<FormCompromisso>) => {
     setF(x => ({ ...x, ...p }));
@@ -59,44 +62,54 @@ function Form({ e, dia, aoFechar }: { e: Compromisso | null; dia: string; aoFech
     );
   }
   const junto = dados.membros.length > 1;
+  const abrir = (k: string) => setAberta(x => (x === k ? null : k));
   return (
     <Janela aberta titulo={e ? e.title : 'Novo compromisso'} aoFechar={fechar} aoSalvar={e ? fechar : undefined}>
       <Campo rotulo="O quê" value={f.titulo} onChangeText={v => mudar({ titulo: v })} placeholder="Dentista" maxLength={120} autoFocus={!e} erro={erro.titulo} />
-      <DiaEHora dia={f.dia} hora={f.hora} aoDia={d => mudar({ dia: d, ate: f.ate && f.ate <= d ? '' : f.ate })} aoHora={h => mudar({ hora: h === f.hora && HORAS.includes(h) ? '' : (lerHora(h) ?? h) })} horas={HORAS} erro={erro.hora} semHora />
-      {!f.todoAno ? (
-        <>
-          <View className="h-5" />
-          <Rotulo>Até quando</Rotulo>
-          <Fichas
-            rotulo="Até quando"
+      {/* quando e quem vê em linhas, como na Nova tarefa (Gus 22/10) */}
+      <Grupo>
+        <LinhasDiaHora
+          dia={f.dia}
+          hora={f.hora}
+          aoDia={d => mudar({ dia: d, ate: f.ate && f.ate <= d ? '' : f.ate })}
+          aoHora={h => mudar({ hora: lerHora(h) ?? h })}
+          horas={HORAS}
+          erro={erro.hora}
+          semHora
+          aberta={aberta}
+          aoAbrir={setAberta}
+        />
+        {!f.todoAno ? (
+          <Escolha
+            titulo="Até quando"
+            icone={CalendarRange}
             opcoes={[
               ['', 'Só este dia'],
               ...[1, 2, 3, 6].map(n => [somarDias(f.dia, n), `Até ${curto(somarDias(f.dia, n))}`] as [string, string]),
               ...(f.ate && ![1, 2, 3, 6].some(n => somarDias(f.dia, n) === f.ate) ? [[f.ate, `Até ${curto(f.ate)}`] as [string, string]] : []),
             ]}
             valor={f.ate}
-            aoTocar={v => mudar({ ate: v })}
+            aoEscolher={v => (mudar({ ate: v }), setAberta(null))}
+            aberta={aberta === 'ate'}
+            aoAbrir={() => abrir('ate')}
           />
-        </>
-      ) : null}
-      <View className="h-5" />
-      <Grupo>
+        ) : null}
         <LinhaChave titulo="Todo ano, neste dia" ligado={f.todoAno} aoMudar={v => mudar({ todoAno: v, ate: v ? '' : f.ate })} />
-      </Grupo>
-      {junto ? (
-        <>
-          <Rotulo>Quem vê</Rotulo>
-          <Segmentado
-            rotulo="Quem vê"
+        {junto ? (
+          <Escolha
+            titulo="Quem vê"
+            icone={Eye}
             opcoes={[
               ['casa', 'A casa'],
               ['eu', 'Só eu'],
             ]}
             valor={f.soEu ? 'eu' : 'casa'}
-            aoMudar={v => mudar({ soEu: v === 'eu' })}
+            aoEscolher={v => (mudar({ soEu: v === 'eu' }), setAberta(null))}
+            aberta={aberta === 've'}
+            aoAbrir={() => abrir('ve')}
           />
-        </>
-      ) : null}
+        ) : null}
+      </Grupo>
       <View className="h-6" />
       <Botao titulo={e ? 'Salvar' : 'Adicionar compromisso'} onPress={() => gravar() && aoFechar()} />
       {e ? (

@@ -2,10 +2,11 @@
    (goalVoteHtml e taskVoteHtml em js/votos.js). Campos na ordem o quê → quando → quem → como; o botão principal no fim. */
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Sparkles, User, X } from 'lucide-react-native';
+import { Gift, Repeat, Sparkles, Target, User, X } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { Barra, Botao, Campo, Fichas, Grupo, Icone, Janela, LinhaItem, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
+import { LinhasDiaHora, lerHora } from '@/components/casa/Quando';
+import { Barra, Botao, Campo, Grupo, Icone, Janela, LinhaItem, Escolha, Texto, Vazio, useAberta, useAviso } from '@/components/ui';
 import { useCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
 import { novoId } from '@/dados/fila';
@@ -33,16 +34,9 @@ import {
   type PassoFaxina,
   type Voto,
 } from '@/dados/regras/casa';
-import { curto, deYmd, DIAS_SEMANA, diaFalado, hojeStr, somarDias } from '@/lib/datas';
+import { deYmd, DIAS_SEMANA, diaFalado, hojeStr } from '@/lib/datas';
 import { IconeComodo } from './IconeComodo';
 
-function Rotulo({ children }: { children: string }) {
-  return (
-    <Texto estilo="rotulo" tom="suave" className="mb-2 ml-2 normal-case tracking-normal">
-      {children}
-    </Texto>
-  );
-}
 function Nota({ children }: { children: string }) {
   return (
     <Texto estilo="detalhe" tom="suave" className="mb-5 mt-2 px-2">
@@ -69,6 +63,7 @@ function Meta({ aoFechar }: { aoFechar: () => void }) {
   const [modoPremio, setModoPremio] = useState<'goal' | 'winner'>(ctx?.info.modoPremio ?? 'goal');
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  const lin = useAberta();
   if (!ctx) return null;
   const P = placar(ctx),
     auto = metaAutomatica(ctx, inicioDaSemana(ctx.hoje)) || 50,
@@ -101,38 +96,39 @@ function Meta({ aoFechar }: { aoFechar: () => void }) {
       ) : null}
       {podeCasa ? (
         <>
-          <Rotulo>Meta</Rotulo>
-          <Segmentado
-            rotulo="Meta da semana"
-            opcoes={[
-              ['auto', 'Automática'],
-              ['fixed', 'Fixa'],
-            ]}
-            valor={modo}
-            aoMudar={setModo}
-          />
-          {modo === 'auto' ? (
-            <Nota>{`Soma 10 pts por tarefa da casa na semana: nesta, ${auto} pts. Muda sozinha quando entram ou saem tarefas.`}</Nota>
-          ) : (
-            <View className="mt-4">
-              <Campo rotulo="Pontos na semana" value={meta} onChangeText={v => (setMeta(v), setErro(null))} keyboardType="number-pad" placeholder="150" erro={erro} />
-            </View>
-          )}
+          <Grupo nota={modo === 'auto' ? `Soma 10 pts por tarefa da casa na semana: nesta, ${auto} pts. Muda sozinha quando entram ou saem tarefas.` : undefined}>
+            <Escolha
+              titulo="Meta da semana"
+              icone={Target}
+              opcoes={[
+                ['auto', 'Automática'],
+                ['fixed', 'Fixa'],
+              ]}
+              valor={modo}
+              aoEscolher={v => (setModo(v), lin.fechar())}
+              aberta={lin.aberta === 'meta'}
+              aoAbrir={() => lin.abrir('meta')}
+            />
+          </Grupo>
+          {modo === 'fixed' ? (
+            <Campo rotulo="Pontos na semana" value={meta} onChangeText={v => (setMeta(v), setErro(null))} keyboardType="number-pad" placeholder="150" erro={erro} />
+          ) : null}
           <Campo rotulo="Prêmio da semana" value={premio} onChangeText={setPremio} placeholder="Ex.: pizza na sexta" maxLength={60} />
           {premio.trim() && varias ? (
-            <>
-              <Rotulo>Quem ganha</Rotulo>
-              <Segmentado
-                rotulo="Quem ganha o prêmio"
+            <Grupo nota={modoPremio === 'goal' ? 'Todo mundo ganha quando a casa bate a meta.' : 'Fica com quem fizer mais pontos na semana; empate, os dois ganham.'}>
+              <Escolha
+                titulo="Quem ganha"
+                icone={Gift}
                 opcoes={[
                   ['goal', 'A casa, na meta'],
                   ['winner', 'Quem fizer mais'],
                 ]}
                 valor={modoPremio}
-                aoMudar={setModoPremio}
+                aoEscolher={v => (setModoPremio(v), lin.fechar())}
+                aberta={lin.aberta === 'premio'}
+                aoAbrir={() => lin.abrir('premio')}
               />
-              <Nota>{modoPremio === 'goal' ? 'Todo mundo ganha quando a casa bate a meta.' : 'Fica com quem fizer mais pontos na semana; empate, os dois ganham.'}</Nota>
-            </>
+            </Grupo>
           ) : null}
           {voto ? <Nota>Com mais de um responsável na casa, a mudança vira proposta e vale quando a maioria concordar.</Nota> : null}
           <Botao titulo={voto ? 'Propor à casa' : 'Salvar'} onPress={salvar} enviando={enviando} />
@@ -175,7 +171,12 @@ function Votar({ v, aoFechar }: { v: Voto; aoFechar: () => void }) {
   return (
     <View>
       <View className="mb-5 flex-row items-center gap-3 px-2">
-        <Avatar nome={nomeDe(ctx, v.created_by)} tamanho={40} foto={ctx.membros.find(m => m.user_id === v.created_by)?.photo} emoji={ctx.membros.find(m => m.user_id === v.created_by)?.avatar} />
+        <Avatar
+          nome={nomeDe(ctx, v.created_by)}
+          tamanho={40}
+          foto={ctx.membros.find(m => m.user_id === v.created_by)?.photo}
+          emoji={ctx.membros.find(m => m.user_id === v.created_by)?.avatar}
+        />
         <Texto className="flex-1 font-semi">{titulo}</Texto>
       </View>
       <Nota>
@@ -379,8 +380,8 @@ function NovaFaxina({ aoFechar }: { aoFechar: () => void }) {
   const [semanal, setSemanal] = useState<'1' | '0'>('1');
   const [passos, setPassos] = useState<PassoFaxina[]>(() => faxinaInicial(ctx ? comodosDe(ctx.info) : COMODOS_PADRAO, ids, novoId));
   const [erro, setErro] = useState<string | null>(null);
+  const lin = useAberta();
   if (!ctx) return null;
-  const dias = Array.from({ length: 8 }, (_, i) => somarDias(hoje, i));
   const ps = horariosDaFaxina(passos, inicio),
     varias = ids.length > 1,
     comodos = comodosDe(ctx.info);
@@ -393,33 +394,31 @@ function NovaFaxina({ aoFechar }: { aoFechar: () => void }) {
   };
   return (
     <View>
-      <Rotulo>Dia</Rotulo>
-      <Fichas
-        rotulo="Dia da faxina"
-        opcoes={dias.map(d => [d, d === hoje ? 'Hoje' : `${DIAS_SEMANA[deYmd(d).getDay()].slice(0, 3)} ${curto(d).slice(0, 2)}`] as [string, string])}
-        valor={dia}
-        aoTocar={setDia}
-        className="mb-4"
-      />
-      <Campo
-        rotulo="Começa às"
-        value={inicio}
-        onChangeText={v => (setInicio(v), setErro(null))}
-        keyboardType="numbers-and-punctuation"
-        placeholder="09:00"
-        maxLength={5}
-        erro={erro}
-      />
-      <Segmentado
-        rotulo="Repetir"
-        opcoes={[
-          ['1', 'Toda semana'],
-          ['0', 'Só desta vez'],
-        ]}
-        valor={semanal}
-        aoMudar={setSemanal}
-      />
-      <View className="h-6" />
+      <Grupo>
+        <LinhasDiaHora
+          dia={dia}
+          hora={inicio}
+          dias={8}
+          horas={['08:00', '09:00', '10:00', '14:00']}
+          aoDia={setDia}
+          aoHora={h => (setInicio(lerHora(h) ?? h), setErro(null))}
+          erro={erro}
+          aberta={lin.aberta}
+          aoAbrir={k => lin.setAberta(k)}
+        />
+        <Escolha
+          titulo="Repete"
+          icone={Repeat}
+          opcoes={[
+            ['1', 'Toda semana'],
+            ['0', 'Só desta vez'],
+          ]}
+          valor={semanal}
+          aoEscolher={v => (setSemanal(v), lin.fechar())}
+          aberta={lin.aberta === 'rep'}
+          aoAbrir={() => lin.abrir('rep')}
+        />
+      </Grupo>
       <Grupo
         rotulo="Quem faz o quê"
         nota={

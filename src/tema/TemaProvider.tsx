@@ -45,9 +45,14 @@ export function TemaProvider({ children }: { children: ReactNode }) {
   }, [pronto, prefModo, paleta, cvd]);
 
   const modo: Modo = prefModo === 'auto' ? (sistema === 'dark' ? 'escuro' : 'claro') : prefModo;
-  const cores = useMemo(() => coresDe(modo, paleta, cvd), [modo, paleta, cvd]);
+  /* por enquanto só o tema principal (Gus 22/10): a paleta fica no Índigo e o daltonismo desligado, mesmo que o aparelho
+     tenha guardado outra escolha. Para liberar de novo, use paleta e cvd aqui e volte o EscolherPaleta em Aparência. */
+  const cores = useMemo(() => coresDe(modo, PALETA_PADRAO, 'off'), [modo]);
   const estilo = useMemo(() => estiloDe(cores), [cores]);
-  const valor = useMemo(() => ({ cores, modo, prefModo, paleta, cvd, setCvd, setPrefModo, setPaleta, estilo }), [cores, modo, prefModo, paleta, cvd, estilo]);
+  const valor = useMemo(
+    () => ({ cores, modo, prefModo, paleta: PALETA_PADRAO, cvd: 'off' as Daltonismo, setCvd, setPrefModo, setPaleta, estilo }),
+    [cores, modo, prefModo, estilo],
+  );
 
   return (
     <Ctx.Provider value={valor}>

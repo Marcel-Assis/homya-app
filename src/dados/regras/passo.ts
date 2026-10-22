@@ -36,7 +36,7 @@ export function trilha(e: EntradaTrilha): Passo[] {
     e.contasDaCasa == null ? null : { id: 'ppbill', titulo: 'Cadastrar uma conta da casa', feito: teve('ppbill', e.contasDaCasa), acao: 'dinheiro' },
     e.habitos == null && !e.guias.includes('goal') ? null : { id: 'goal', titulo: 'Definir seu primeiro hábito', feito: teve('goal', (e.habitos ?? 0) > 0), acao: 'habito' },
     e.avisos == null ? null : { id: 'pppush', titulo: 'Ativar as notificações', feito: teve('pppush', e.avisos), acao: 'avisos' },
-    { id: 'pplook', titulo: 'Escolher o tema e as cores', feito: teve('pplook', e.aparencia), acao: 'aparencia' },
+    { id: 'pplook', titulo: 'Escolher o tema', feito: teve('pplook', e.aparencia), acao: 'aparencia' },
   ];
   return xs.filter((x): x is Passo => !!x).slice(0, 8);
 }

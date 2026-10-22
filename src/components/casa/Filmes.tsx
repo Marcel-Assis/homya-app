@@ -6,7 +6,7 @@ import { Image, Pressable, View } from 'react-native';
 import { Calendar, Check, ChevronDown, ChevronUp, Film, Plus, Star, Tag, User } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { Botao, Campo, Grupo, Icone, Janela, Linha, LinhaChave, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
+import { Botao, Campo, Grupo, Icone, Janela, Linha, LinhaChave, Segmentado, Texto, Vazio, useAberta, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import { useBuscaDeFilmes, useFilmes } from '@/dados/filmes';
 import {
@@ -29,7 +29,7 @@ import {
 } from '@/dados/regras/filmes';
 import { hojeStr, ymd } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
-import { DiaEHora } from './Quando';
+import { LinhasDiaHora } from './Quando';
 
 type Pagina = { p: 'lista' } | { p: 'filme'; id: string; sec?: 'quando' | 'quem' | 'genero' };
 const CREDITO = 'Busca: TMDB. Este app usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.';
@@ -79,7 +79,9 @@ function Cartaz({ poster, grande }: { poster: string | null; grande?: boolean })
         <Icone icone={Film} tamanho={grande ? 28 : 18} cor="muted-foreground" />
       </View>
     );
-  return <Image source={{ uri: `${IMG_TMDB}${grande ? 'w342' : 'w185'}${poster}` }} style={{ width: w, height: h }} className="rounded-md bg-muted" accessibilityIgnoresInvertColors />;
+  return (
+    <Image source={{ uri: `${IMG_TMDB}${grande ? 'w342' : 'w185'}${poster}` }} style={{ width: w, height: h }} className="rounded-md bg-muted" accessibilityIgnoresInvertColors />
+  );
 }
 
 /* ---------- a lista ---------- */
@@ -262,8 +264,7 @@ function LinhaFilme({ m, solo, aoAbrir }: { m: Filme; solo: boolean; aoAbrir: ()
     : m.session_at
       ? [quando(m.session_at), solo ? '' : (n => (n ? `${n} ${n === 1 ? 'vai' : 'vão'}` : 'ninguém confirmou'))(quemVai(m, pessoas).length)]
       : [m.year ? String(m.year) : ''];
-  const tocar = () =>
-    visto_ ? aviso(`${m.title} de volta em Para ver`, { desfazer: naoVisto(m) }) : aviso(`${m.title} nos assistidos`, { desfazer: visto(m) });
+  const tocar = () => (visto_ ? aviso(`${m.title} de volta em Para ver`, { desfazer: naoVisto(m) }) : aviso(`${m.title} nos assistidos`, { desfazer: visto(m) }));
   return (
     <View className="min-h-toque flex-row items-center gap-1 py-2 pl-2 pr-4">
       <Pressable
@@ -353,7 +354,11 @@ function PaginaFilme({ m, ir, aoSair }: { m: Filme; ir: (s: 'quando' | 'quem' | 
       </View>
       {m.overview ? (
         <Grupo>
-          <Pressable accessibilityRole="button" accessibilityState={{ expanded: sinopse }} onPress={() => setSinopse(x => !x)} className="min-h-toque flex-row items-center px-4 py-3 active:bg-accent">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: sinopse }}
+            onPress={() => setSinopse(x => !x)}
+            className="min-h-toque flex-row items-center px-4 py-3 active:bg-accent">
             <Texto className="flex-1">Sinopse</Texto>
             <Icone icone={sinopse ? ChevronUp : ChevronDown} tamanho={18} cor="muted-foreground" />
           </Pressable>
@@ -464,6 +469,7 @@ function Sessao({ m, aoPronto }: { m: Filme; aoPronto: () => void }) {
   const [hora, setHora] = useState(at ? `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}` : '20:00');
   const [erro, setErro] = useState<string | null>(null);
   const solo = dados.membros.length < 2;
+  const lin = useAberta();
   const ok = () => {
     const [iso, e] = instanteDaSessao(dia, hora, solo);
     if (e || !iso) return setErro(e);
@@ -473,19 +479,18 @@ function Sessao({ m, aoPronto }: { m: Filme; aoPronto: () => void }) {
   };
   return (
     <>
-      <DiaEHora
-        dia={dia}
-        hora={hora}
-        horas={['19:00', '20:00', '21:00', '22:00']}
-        aoDia={d => (setDia(d), setErro(null))}
-        aoHora={h => (setHora(h), setErro(null))}
-        erro={erro}
-      />
-      {!solo ? (
-        <Texto estilo="detalhe" tom="suave" className="mb-6 px-2">
-          Quem mora com você recebe o pedido para responder se vai.
-        </Texto>
-      ) : null}
+      <Grupo nota={solo ? undefined : 'Quem mora com você recebe o pedido para responder se vai.'}>
+        <LinhasDiaHora
+          dia={dia}
+          hora={hora}
+          horas={['19:00', '20:00', '21:00', '22:00']}
+          aoDia={d => (setDia(d), setErro(null))}
+          aoHora={h => (setHora(h), setErro(null))}
+          erro={erro}
+          aberta={lin.aberta}
+          aoAbrir={k => lin.setAberta(k)}
+        />
+      </Grupo>
       <Botao titulo={m.session_at ? 'Salvar sessão' : 'Marcar sessão'} className="mb-3" onPress={ok} />
       {m.session_at ? (
         <Botao

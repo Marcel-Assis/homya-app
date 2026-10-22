@@ -74,7 +74,7 @@ export const COMO_FACO: ComoFaco[] = [
   { id: 'pix', t: 'Salvar a chave Pix para os acertos', onde: 'Dinheiro', passos: 'Em Dinheiro, na parte de acertos, toque em Sua chave Pix. Quem te deve vê a chave na hora de acertar.', ir: '/dinheiro', kw: 'pix acerto dividir' },
   { id: 'carro', t: 'Anotar um abastecimento', onde: 'Dinheiro › Carro ou moto', passos: 'Em Dinheiro, toque em Carro ou moto e depois em Abastecer. Também dá pelo +: "gasolina 200".', ir: '/carro', kw: 'gasolina etanol combustivel' },
   { id: 'agenda', t: 'Ver os compromissos no calendário do celular', onde: 'Eu › Ajustes › Agenda no celular', passos: 'Em Eu › Ajustes, toque em Agenda no celular e copie o link. No iPhone, abra no Calendário; no Google Agenda, cole em Outras agendas › Do URL.', ir: '/eu', kw: 'google iphone ical calendario' },
-  { id: 'aparencia', t: 'Mudar a cor ou o tema escuro', onde: 'Eu › Aparência', passos: 'Em Eu, toque em Aparência: o tema (Automático, Claro, Escuro) e a cor de destaque.', ir: '/eu', kw: 'cor escuro claro' },
+  { id: 'aparencia', t: 'Usar o tema escuro', onde: 'Eu › Aparência', passos: 'Em Eu, toque em Aparência e escolha o tema: Automático, Claro ou Escuro.', ir: '/eu', kw: 'cor escuro claro' },
   { id: 'esconder', t: 'Esconder Dinheiro, Hábitos ou os pontos', onde: 'Eu › Ajustes › O que você usa', passos: 'Em Eu › Ajustes, desligue a parte que você não usa. Some só para você; nada é apagado.', ir: '/eu', kw: 'desligar esconder pontos ranking' },
   { id: 'senha', t: 'Trocar a senha', onde: 'Eu › Sua conta › Alterar senha', passos: 'Em Eu, na parte Sua conta, toque em Alterar senha. Quem entra pelo Google troca a senha no Google.', ir: '/eu', kw: 'senha trocar mudar' },
 ];

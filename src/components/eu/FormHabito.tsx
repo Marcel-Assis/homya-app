@@ -3,9 +3,9 @@
    Novo grava e abre o hábito; editar salva só o que mudou, com Desfazer. A dieta tem o dela (FormDieta). */
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Plus, Trash2 } from 'lucide-react-native';
+import { Bell, CalendarRange, Hash, Link2, ListOrdered, Moon, Pill, Plus, Repeat, Ruler, Target, Timer, Trash2, Wind } from 'lucide-react-native';
 
-import { Botao, Campo, Fichas, Grupo, Icone, LinhaChave, Segmentado, Texto, useAviso } from '@/components/ui';
+import { Botao, Campo, Fichas, Grupo, Icone, LinhaChave, QuemVe, Escolha, Texto, useAberta, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import { useHabitos } from '@/dados/habitos';
 import { formDe, montarHabito, type ErroForm, type FormHabito as Form } from '@/dados/regras/habitos/form';
@@ -76,6 +76,7 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
   const [nova, setNova] = useState('');
   const [prova, setProva] = useState(() => (f.exam ? curto(f.exam) : ''));
   const [ultima, setUltima] = useState('');
+  const lin = useAberta();
   const mudar = (k: keyof Form, v: unknown) => (setF(x => ({ ...x, [k]: v })), erro?.campo === k && setErro(null));
   const e = (k: string) => (erro?.campo === k ? erro.frase : null);
   /* o campo de número: liga ao formulário e mostra a frase embaixo */
@@ -136,29 +137,34 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
       {kind === 'habit' ? (
         <>
           {num('target', 'Quantas vezes', { placeholder: '3', keyboardType: 'number-pad' })}
-          <View className="-mt-1 mb-5">
-            <Segmentado
-              rotulo="Por período"
+          <Grupo>
+            <Escolha
+              titulo="Período"
+              icone={CalendarRange}
               opcoes={[
                 ['day', 'Por dia'],
                 ['week', 'Por semana'],
                 ['month', 'Por mês'],
               ]}
               valor={(f.period as 'day' | 'week' | 'month') || 'week'}
-              aoMudar={v => mudar('period', v)}
+              aoEscolher={v => (mudar('period', v), lin.fechar())}
+              aberta={lin.aberta === 's1'}
+              aoAbrir={() => lin.abrir('s1')}
             />
-          </View>
+          </Grupo>
           {g ? null : (
             <>
-              <Rotulo>Conta sozinho quando concluir</Rotulo>
-              <Fichas
-                rotulo="Tarefa ligada"
-                className="mb-2"
-                opcoes={[['', 'Nenhuma'] as [string, string], ['@nova', 'Nova tarefa'] as [string, string], ...tarefas.map(t => [t, t] as [string, string])]}
-                valor={f.taskTitle ?? ''}
-                aoTocar={v => mudar('taskTitle', v || null)}
-              />
-              <Nota>Com uma tarefa ligada, concluir em Tarefas já marca o hábito.</Nota>
+              <Grupo nota="Com uma tarefa ligada, concluir em Tarefas já marca o hábito.">
+                <Escolha
+                  titulo="Tarefa ligada"
+                  icone={Link2}
+                  opcoes={[['', 'Nenhuma'] as [string, string], ['@nova', 'Nova tarefa'] as [string, string], ...tarefas.map(t => [t, t] as [string, string])]}
+                  valor={f.taskTitle ?? ''}
+                  aoEscolher={v => (mudar('taskTitle', v || null), lin.fechar())}
+                  aberta={lin.aberta === 'tarefa'}
+                  aoAbrir={() => lin.abrir('tarefa')}
+                />
+              </Grupo>
               {f.taskTitle === '@nova' ? (
                 <>
                   <Campo rotulo="Nome da tarefa" value={f.newTask ?? f.title} onChangeText={t => mudar('newTask', t)} maxLength={80} erro={e('newTask')} />
@@ -187,19 +193,21 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
 
       {kind === 'number' ? (
         <>
-          <Rotulo>Medida</Rotulo>
-          <View className="mb-5">
-            <Segmentado
-              rotulo="Medida"
+          <Grupo>
+            <Escolha
+              titulo="Medida"
+              icone={Ruler}
               opcoes={[
                 ['kg', 'kg'],
                 ['cm', 'cm'],
                 ['%', '%'],
               ]}
               valor={(['kg', 'cm', '%'].includes(f.unit || '') ? f.unit : 'kg') as 'kg' | 'cm' | '%'}
-              aoMudar={v => mudar('unit', v)}
+              aoEscolher={v => (mudar('unit', v), lin.fechar())}
+              aberta={lin.aberta === 's2'}
+              aoAbrir={() => lin.abrir('s2')}
             />
-          </View>
+          </Grupo>
           {num('start', 'Hoje está em', { placeholder: f.unit === 'kg' ? '80' : '' })}
           {num('target', 'Aonde quer chegar', { placeholder: f.unit === 'kg' ? '75' : '' })}
         </>
@@ -208,26 +216,32 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
       {kind === 'tasks' ? (
         <>
           {num('target', 'Quantas', { placeholder: '10', keyboardType: 'number-pad' })}
-          <View className="-mt-1 mb-5 gap-3">
-            <Segmentado
-              rotulo="Contar"
+          <Grupo>
+            <Escolha
+              titulo="Contar"
+              icone={Hash}
               opcoes={[
                 ['', 'Tarefas'],
                 ['pts', 'Pontos'],
               ]}
               valor={f.unit === 'pts' ? 'pts' : ''}
-              aoMudar={v => mudar('unit', v)}
+              aoEscolher={v => (mudar('unit', v), lin.fechar())}
+              aberta={lin.aberta === 's3'}
+              aoAbrir={() => lin.abrir('s3')}
             />
-            <Segmentado
-              rotulo="Por período"
+            <Escolha
+              titulo="Período"
+              icone={CalendarRange}
               opcoes={[
                 ['week', 'Por semana'],
                 ['month', 'Por mês'],
               ]}
               valor={f.period === 'month' ? 'month' : 'week'}
-              aoMudar={v => mudar('period', v)}
+              aoEscolher={v => (mudar('period', v), lin.fechar())}
+              aberta={lin.aberta === 's4'}
+              aoAbrir={() => lin.abrir('s4')}
             />
-          </View>
+          </Grupo>
         </>
       ) : null}
 
@@ -261,19 +275,23 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
             aoTocar={v => mudar('cup', v)}
           />
           <Erro frase={e('cup')} />
-          <Rotulo>Lembrete</Rotulo>
-          <Fichas
-            rotulo="Lembrete"
-            className="mb-4"
-            opcoes={[
-              ['0', 'Sem lembrete'],
-              ['60', 'A cada 1 h'],
-              ['120', 'A cada 2 h'],
-              ['180', 'A cada 3 h'],
-            ]}
-            valor={f.every}
-            aoTocar={v => mudar('every', v)}
-          />
+          <View className="h-4" />
+          <Grupo>
+            <Escolha
+              titulo="Lembrete"
+              icone={Bell}
+              opcoes={[
+                ['0', 'Sem lembrete'],
+                ['60', 'A cada 1 h'],
+                ['120', 'A cada 2 h'],
+                ['180', 'A cada 3 h'],
+              ]}
+              valor={f.every || '0'}
+              aoEscolher={v => (mudar('every', v), lin.fechar())}
+              aberta={lin.aberta === 'lembrete'}
+              aoAbrir={() => lin.abrir('lembrete')}
+            />
+          </Grupo>
           {f.every && f.every !== '0' ? (
             <View className="flex-row gap-3">
               <View className="flex-1">{num('from', 'Das', { keyboardType: 'numbers-and-punctuation', maxLength: 5 })}</View>
@@ -287,18 +305,20 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
 
       {kind === 'run' ? (
         <>
-          <Rotulo>Alvo da semana</Rotulo>
-          <View className="mb-5">
-            <Segmentado
-              rotulo="Alvo da semana"
+          <Grupo>
+            <Escolha
+              titulo="Alvo da semana"
+              icone={Target}
               opcoes={[
                 ['km', 'Distância'],
                 ['days', 'Dias'],
               ]}
               valor={f.rmode || 'km'}
-              aoMudar={v => mudar('rmode', v)}
+              aoEscolher={v => (mudar('rmode', v), lin.fechar())}
+              aberta={lin.aberta === 's5'}
+              aoAbrir={() => lin.abrir('s5')}
             />
-          </View>
+          </Grupo>
           {f.rmode === 'days' ? (
             <>
               <Rotulo>Em que dias</Rotulo>
@@ -375,18 +395,20 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
             <View className="flex-1">{num('focus', 'Foco (min)', { keyboardType: 'number-pad' })}</View>
             <View className="flex-1">{num('pause', 'Pausa (min)', { keyboardType: 'number-pad' })}</View>
           </View>
-          <Rotulo>Ordem das matérias</Rotulo>
-          <View className="mb-5">
-            <Segmentado
-              rotulo="Ordem das matérias"
+          <Grupo>
+            <Escolha
+              titulo="Ordem das matérias"
+              icone={ListOrdered}
               opcoes={[
                 ['wd', 'Por dia da semana'],
                 ['cycle', 'Ciclo'],
               ]}
               valor={f.smode === 'cycle' ? 'cycle' : 'wd'}
-              aoMudar={v => mudar('smode', v)}
+              aoEscolher={v => (mudar('smode', v), lin.fechar())}
+              aberta={lin.aberta === 's6'}
+              aoAbrir={() => lin.abrir('s6')}
             />
-          </View>
+          </Grupo>
           <Campo
             rotulo="Data da prova (opcional)"
             value={prova}
@@ -401,18 +423,20 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
 
       {kind === 'calm' ? (
         <>
-          <Rotulo>O que fazer</Rotulo>
-          <View className="mb-5">
-            <Segmentado
-              rotulo="O que fazer"
+          <Grupo>
+            <Escolha
+              titulo="O que fazer"
+              icone={Wind}
               opcoes={[
                 ['breathe', 'Respirar'],
                 ['meditate', 'Meditar'],
               ]}
               valor={f.cmode === 'meditate' ? 'meditate' : 'breathe'}
-              aoMudar={v => mudar('cmode', v)}
+              aoEscolher={v => (mudar('cmode', v), lin.fechar())}
+              aberta={lin.aberta === 's7'}
+              aoAbrir={() => lin.abrir('s7')}
             />
-          </View>
+          </Grupo>
           <Rotulo>Quanto tempo</Rotulo>
           <Fichas
             rotulo="Minutos"
@@ -427,19 +451,21 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
             aoTocar={v => mudar('cmin', v)}
           />
           <Erro frase={e('cmin')} />
-          <Rotulo>Quantas vezes</Rotulo>
-          <View className="mb-5">
-            <Segmentado
-              rotulo="Quantas vezes"
+          <Grupo>
+            <Escolha
+              titulo="Quantas vezes"
+              icone={Repeat}
               opcoes={[
                 ['1d', '1 por dia'],
                 ['2d', '2 por dia'],
                 ['5w', '5 na semana'],
               ]}
               valor={(f.cfreq as '1d') || '1d'}
-              aoMudar={v => mudar('cfreq', v)}
+              aoEscolher={v => (mudar('cfreq', v), lin.fechar())}
+              aberta={lin.aberta === 's8'}
+              aoAbrir={() => lin.abrir('s8')}
             />
-          </View>
+          </Grupo>
         </>
       ) : null}
 
@@ -464,19 +490,21 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
               <View className="flex-1">{num('fmin', 'Minutos cada', {})}</View>
             </View>
           ) : null}
-          <Rotulo>Descanso</Rotulo>
-          <View className="mb-5">
-            <Segmentado
-              rotulo="Descanso"
+          <Grupo>
+            <Escolha
+              titulo="Descanso"
+              icone={Timer}
               opcoes={[
                 ['30', '30 s'],
                 ['60', '1 min'],
                 ['120', '2 min'],
               ]}
               valor={(f.frest as '60') || '60'}
-              aoMudar={v => mudar('frest', v)}
+              aoEscolher={v => (mudar('frest', v), lin.fechar())}
+              aberta={lin.aberta === 's9'}
+              aoAbrir={() => lin.abrir('s9')}
             />
-          </View>
+          </Grupo>
           <Rotulo>Em que dias</Rotulo>
           <Fichas rotulo="Dias de treino" className="mb-4" opcoes={DIAS_FICHAS} valores={f.fwd || []} aoTocar={d => mudar('fwd', alternar(f.fwd, d))} />
           {(f.fwd || []).length ? null : (
@@ -548,14 +576,17 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
               erro={e('clast')}
             />
           )}
-          <Rotulo>Anticoncepcional</Rotulo>
-          <Fichas
-            rotulo="Anticoncepcional"
-            className="mb-4"
-            opcoes={[['', 'Nenhum'] as [string, string], ...Object.entries(CONTRACEPTIVOS).map(([k, v]) => [k, v[0]] as [string, string])]}
-            valor={f.bct ?? ''}
-            aoTocar={v => mudar('bct', v)}
-          />
+          <Grupo>
+            <Escolha
+              titulo="Anticoncepcional"
+              icone={Pill}
+              opcoes={[['', 'Nenhum'] as [string, string], ...Object.entries(CONTRACEPTIVOS).map(([k, v]) => [k, v[0]] as [string, string])]}
+              valor={f.bct ?? ''}
+              aoEscolher={v => (mudar('bct', v), lin.fechar())}
+              aberta={lin.aberta === 'bct'}
+              aoAbrir={() => lin.abrir('bct')}
+            />
+          </Grupo>
           {f.bct === 'pill' ? num('bch', 'Horário da pílula', { keyboardType: 'numbers-and-punctuation', maxLength: 5 }) : null}
           <Nota>Só você vê. A previsão é uma estimativa e não é método para evitar gravidez.</Nota>
         </>
@@ -563,18 +594,20 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
 
       {kind === 'sleep' ? (
         <>
-          <Rotulo>O alvo</Rotulo>
-          <View className="mb-5">
-            <Segmentado
-              rotulo="O alvo"
+          <Grupo>
+            <Escolha
+              titulo="O alvo"
+              icone={Moon}
               opcoes={[
                 ['hours', 'Horas de sono'],
                 ['times', 'Horários'],
               ]}
               valor={f.smodeSono === 'times' ? 'times' : 'hours'}
-              aoMudar={v => mudar('smodeSono', v)}
+              aoEscolher={v => (mudar('smodeSono', v), lin.fechar())}
+              aberta={lin.aberta === 's10'}
+              aoAbrir={() => lin.abrir('s10')}
             />
-          </View>
+          </Grupo>
           {f.smodeSono === 'times' ? (
             <View className="flex-row gap-3">
               <View className="flex-1">{num('bed', 'Deitar', { keyboardType: 'numbers-and-punctuation', maxLength: 5 })}</View>
@@ -598,18 +631,9 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
 
       {sozinho || kind === 'mood' || kind === 'cycle' ? null : (
         <>
-          <Rotulo>Quem vê</Rotulo>
-          <View className="mb-6">
-            <Segmentado
-              rotulo="Quem vê"
-              opcoes={[
-                ['casa', 'A casa'],
-                ['eu', 'Só eu'],
-              ]}
-              valor={f.priv ? 'eu' : 'casa'}
-              aoMudar={v => mudar('priv', v === 'eu')}
-            />
-          </View>
+          <Grupo>
+            <QuemVe soEu={!!f.priv} aoMudar={v => mudar('priv', v)} aberta={lin.aberta === 've'} aoAbrir={() => lin.abrir('ve')} />
+          </Grupo>
         </>
       )}
 

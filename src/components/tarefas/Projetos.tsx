@@ -5,7 +5,7 @@ import { useRef, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { Check, ClipboardList, Plus, Trash2, X } from 'lucide-react-native';
 
-import { Barra, Botao, Campo, type CampoRef, Grupo, Icone, Janela, LinhaItem, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
+import { Barra, Botao, Campo, type CampoRef, Grupo, Icone, Janela, LinhaItem, QuemVe, Texto, useAberta, Vazio, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import { novoId } from '@/dados/fila';
 import { useHabitos } from '@/dados/habitos';
@@ -41,7 +41,12 @@ function Lista({ aoAbrir, aoNovo }: { aoAbrir: (id: string) => void; aoNovo: () 
   if (!ps.length)
     return (
       <Grupo>
-        <Vazio icone={ClipboardList} titulo="Nenhum projeto" texto="Divida algo grande em etapas: reforma, mudança, quarto do bebê." botao={{ titulo: 'Novo projeto', aoTocar: aoNovo }} />
+        <Vazio
+          icone={ClipboardList}
+          titulo="Nenhum projeto"
+          texto="Divida algo grande em etapas: reforma, mudança, quarto do bebê."
+          botao={{ titulo: 'Novo projeto', aoTocar: aoNovo }}
+        />
       </Grupo>
     );
   return (
@@ -50,7 +55,12 @@ function Lista({ aoAbrir, aoNovo }: { aoAbrir: (id: string) => void; aoNovo: () 
         {ps.map(g => {
           const P = progressoDoProjeto(g, dados.entradas, dados.conclusoes);
           return (
-            <Pressable key={g.id} accessibilityRole="button" accessibilityLabel={`${g.title}, ${P.texto}`} onPress={() => aoAbrir(g.id)} className="min-h-toque gap-2 px-4 py-3 active:opacity-70">
+            <Pressable
+              key={g.id}
+              accessibilityRole="button"
+              accessibilityLabel={`${g.title}, ${P.texto}`}
+              onPress={() => aoAbrir(g.id)}
+              className="min-h-toque gap-2 px-4 py-3 active:opacity-70">
               <View className="flex-row items-center gap-3">
                 <Texto className="flex-1" numberOfLines={2}>
                   {g.title}
@@ -96,7 +106,12 @@ function NovaEtapa({ aoPor, rotulo, dica }: { aoPor: (t: string) => void; rotulo
         accessibilityLabel={rotulo}
         className="min-h-toque min-w-0 flex-1 font-regular text-corpo text-foreground"
       />
-      <Pressable accessibilityRole="button" accessibilityLabel="Adicionar etapa" disabled={!t.trim()} onPress={por} className="min-h-toque min-w-toque items-center justify-center disabled:opacity-40">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Adicionar etapa"
+        disabled={!t.trim()}
+        onPress={por}
+        className="min-h-toque min-w-toque items-center justify-center disabled:opacity-40">
         <Icone icone={Plus} tamanho={22} />
       </Pressable>
     </View>
@@ -104,6 +119,7 @@ function NovaEtapa({ aoPor, rotulo, dica }: { aoPor: (t: string) => void; rotulo
 }
 
 function Novo({ aoCriar }: { aoCriar: (id: string) => void }) {
+  const lin = useAberta();
   const { dados } = useDados();
   const { criar } = useHabitos();
   const aviso = useAviso();
@@ -123,7 +139,14 @@ function Novo({ aoCriar }: { aoCriar: (id: string) => void }) {
   };
   return (
     <>
-      <Campo rotulo="Nome do projeto" value={nome} onChangeText={v => (setNome(v), setErro(null))} placeholder="Reformar o banheiro" maxLength={60} erro={erro?.k === 'titulo' ? erro.t : null} />
+      <Campo
+        rotulo="Nome do projeto"
+        value={nome}
+        onChangeText={v => (setNome(v), setErro(null))}
+        placeholder="Reformar o banheiro"
+        maxLength={60}
+        erro={erro?.k === 'titulo' ? erro.t : null}
+      />
       <Grupo rotulo="Etapas" nota={erro?.k === 'etapa' ? undefined : 'Uma etapa por vez, na ordem em que vão acontecer.'}>
         {etapas.map((t, i) => (
           <View key={`${i}-${t}`} className="min-h-toque flex-row items-center pl-4 pr-1">
@@ -141,7 +164,11 @@ function Novo({ aoCriar }: { aoCriar: (id: string) => void }) {
             </Pressable>
           </View>
         ))}
-        <NovaEtapa aoPor={t => (setEtapas(xs => [...xs, t]), setErro(null))} rotulo="Nova etapa" dica={etapas.length ? 'Mais uma etapa' : 'Primeira etapa, como “escolher o piso”'} />
+        <NovaEtapa
+          aoPor={t => (setEtapas(xs => [...xs, t]), setErro(null))}
+          rotulo="Nova etapa"
+          dica={etapas.length ? 'Mais uma etapa' : 'Primeira etapa, como “escolher o piso”'}
+        />
       </Grupo>
       {erro?.k === 'etapa' ? (
         <Texto estilo="detalhe" tom="atrasado" className="-mt-4 mb-4 ml-2" accessibilityLiveRegion="polite">
@@ -149,20 +176,9 @@ function Novo({ aoCriar }: { aoCriar: (id: string) => void }) {
         </Texto>
       ) : null}
       {junto ? (
-        <View className="mb-6">
-          <Texto estilo="rotulo" tom="suave" className="mb-2 ml-2 normal-case tracking-normal">
-            Quem vê
-          </Texto>
-          <Segmentado
-            rotulo="Quem vê"
-            opcoes={[
-              ['casa', 'A casa'],
-              ['eu', 'Só eu'],
-            ]}
-            valor={quem}
-            aoMudar={setQuem}
-          />
-        </View>
+        <Grupo>
+          <QuemVe soEu={quem === 'eu'} aoMudar={v => setQuem(v ? 'eu' : 'casa')} aberta={lin.aberta === 've'} aoAbrir={() => lin.abrir('ve')} />
+        </Grupo>
       ) : null}
       <Botao titulo="Criar projeto" onPress={salvar} />
     </>
@@ -212,7 +228,12 @@ function Ver({ g, aoSair }: { g: Habito; aoSair: () => void }) {
       {dono ? (
         <View className="gap-3">
           {aberto ? (
-            <Botao titulo="Concluir projeto" icone={Check} tipo={P.total && P.feitas >= P.total ? 'principal' : 'contorno'} onPress={() => aviso(`Projeto concluído: ${g.title}`, { desfazer: conquistar(g) })} />
+            <Botao
+              titulo="Concluir projeto"
+              icone={Check}
+              tipo={P.total && P.feitas >= P.total ? 'principal' : 'contorno'}
+              onPress={() => aviso(`Projeto concluído: ${g.title}`, { desfazer: conquistar(g) })}
+            />
           ) : (
             <Botao titulo="Reabrir projeto" tipo="contorno" onPress={() => aviso(`Projeto reaberto: ${g.title}`, { desfazer: reabrir(g) })} />
           )}

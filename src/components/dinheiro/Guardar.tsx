@@ -4,9 +4,9 @@
    Na janela, as páginas (lançar, editar) abrem dentro dela, com o voltar à esquerda. */
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Check, CreditCard, PiggyBank, Plus, Undo2 } from 'lucide-react-native';
+import { CalendarDays, Check, CreditCard, Flag, PiggyBank, Plus, Target, Undo2 } from 'lucide-react-native';
 
-import { Barra, Botao, Campo, FioDoAlto, Grupo, Icone, Janela, Linha, LinhaChave, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
+import { Barra, Botao, Campo, FioDoAlto, Grupo, Icone, Janela, Linha, LinhaChave, QuemVe, Segmentado, Texto, Vazio, useAberta, useAviso, Escolha } from '@/components/ui';
 import { CONTA_MAX, type FormObjetivo, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { lerValor } from '@/dados/regras/compras';
@@ -17,13 +17,6 @@ import { brl, curto, hojeStr, somarDias } from '@/lib/datas';
 const escrito = (v: number | null | undefined) => (v == null ? '' : v.toFixed(2).replace('.', ','));
 const Maiuscula = (s: string) => s[0].toUpperCase() + s.slice(1);
 
-function Rotulo({ children }: { children: string }) {
-  return (
-    <Texto estilo="rotulo" tom="suave" className="mb-2 ml-2 normal-case tracking-normal">
-      {children}
-    </Texto>
-  );
-}
 function Nota({ children }: { children: string }) {
   return (
     <Texto estilo="detalhe" tom="suave" className="mb-5 mt-2 px-2">
@@ -221,6 +214,7 @@ function VerObjetivo({ g, aoLancar, aoEditar }: { g: Objetivo; aoLancar: (m: 'in
 
 /* Guardei · Tirei (ou Paguei): o valor e o dia */
 function Lancar({ g, m: m0, aoFim }: { g: Objetivo; m: 'in' | 'out'; aoFim: () => void }) {
+  const lin = useAberta();
   const { lancar } = useDinheiro();
   const aviso = useAviso();
   const hoje = hojeStr();
@@ -261,19 +255,21 @@ function Lancar({ g, m: m0, aoFim }: { g: Objetivo; m: 'in' | 'out'; aoFim: () =
         autoFocus
         erro={erro}
       />
-      <Rotulo>Quando</Rotulo>
-      <View className="mb-6">
-        <Segmentado
-          rotulo="Quando"
+      <Grupo>
+        <Escolha
+          titulo="Quando"
+          icone={CalendarDays}
           opcoes={[
             [hoje, 'Hoje'],
             [somarDias(hoje, -1), 'Ontem'],
             [somarDias(hoje, -2), 'Anteontem'],
           ]}
           valor={dia}
-          aoMudar={setDia}
+          aoEscolher={v => (setDia(v), lin.fechar())}
+          aberta={lin.aberta === 'dia'}
+          aoAbrir={() => lin.abrir('dia')}
         />
-      </View>
+      </Grupo>
       <Botao titulo="Salvar" onPress={salvar} />
     </View>
   );
@@ -282,6 +278,7 @@ function Lancar({ g, m: m0, aoFim }: { g: Objetivo; m: 'in' | 'out'; aoFim: () =
 /* o formulário: nome, juntar ou quitar, quanto, até quando, onde guardar (a conta "Guardar") ou a conta que abate a dívida, quem vê.
    aoFim recebe o id do novo (abre nele), "" ao salvar a mudança e null ao excluir */
 function FormObjetivo({ g, inicial, daCasa, aoFim }: { g: Objetivo | null; inicial?: { titulo?: string; porMes?: number }; daCasa: boolean; aoFim: (id: string | null) => void }) {
+  const lin = useAberta();
   const { dados, eu } = useDados();
   const { salvarObjetivo, excluirObjetivo } = useDinheiro();
   const aviso = useAviso();
@@ -351,17 +348,20 @@ function FormObjetivo({ g, inicial, daCasa, aoFim }: { g: Objetivo | null; inici
         erro={erros.titulo}
       />
       {g ? null : (
-        <View className="mb-5">
-          <Segmentado
-            rotulo="Juntar ou quitar"
+        <Grupo>
+          <Escolha
+            titulo="O que é"
+            icone={Target}
             opcoes={[
               ['save', 'Juntar dinheiro'],
               ['debt', 'Quitar dívida'],
             ]}
             valor={tipo}
-            aoMudar={setTipo}
+            aoEscolher={v => (setTipo(v), lin.fechar())}
+            aberta={lin.aberta === 'tipo'}
+            aoAbrir={() => lin.abrir('tipo')}
           />
-        </View>
+        </Grupo>
       )}
       <Campo
         rotulo={tipo === 'debt' ? 'Valor total da dívida (R$)' : 'Quanto quer juntar (R$)'}
@@ -372,11 +372,17 @@ function FormObjetivo({ g, inicial, daCasa, aoFim }: { g: Objetivo | null; inici
         erro={erros.alvo}
         aviso={!erros.alvo && A != null && !Number.isNaN(A) && A > 0 && A < 5 ? 'Abaixo de R$ 5: confira a vírgula (180 é R$ 180,00; 1,80 é R$ 1,80).' : undefined}
       />
-      <Rotulo>Até quando</Rotulo>
-      <View className="mb-2">
-        <Segmentado rotulo="Até quando" opcoes={temPrazo} valor={prazo} aoMudar={setPrazo} />
-      </View>
-      <Nota>Com prazo, o Homya mostra se você está no ritmo para chegar lá.</Nota>
+      <Grupo nota="Com prazo, o Homya mostra se você está no ritmo para chegar lá.">
+        <Escolha
+          titulo="Até quando"
+          icone={Flag}
+          opcoes={temPrazo}
+          valor={prazo}
+          aoEscolher={v => (setPrazo(v), lin.fechar())}
+          aberta={lin.aberta === 'prazo'}
+          aoAbrir={() => lin.abrir('prazo')}
+        />
+      </Grupo>
 
       {!g && tipo === 'save' ? (
         <>
@@ -420,21 +426,9 @@ function FormObjetivo({ g, inicial, daCasa, aoFim }: { g: Objetivo | null; inici
       ) : null}
 
       {casa && (!g || g.created_by === eu) ? (
-        <>
-          <Rotulo>Quem vê</Rotulo>
-          <View className="mb-2">
-            <Segmentado
-              rotulo="Quem vê"
-              opcoes={[
-                ['casa', 'A casa'],
-                ['eu', 'Só eu'],
-              ]}
-              valor={soEu ? 'eu' : 'casa'}
-              aoMudar={v => setSoEu(v === 'eu')}
-            />
-          </View>
-          <Nota>{soEu ? 'Ninguém mais da casa vê este objetivo.' : 'Todos da casa veem e podem lançar o que puseram.'}</Nota>
-        </>
+        <Grupo nota={soEu ? 'Ninguém mais da casa vê este objetivo.' : 'Todos da casa veem e podem lançar o que puseram.'}>
+          <QuemVe soEu={soEu} aoMudar={setSoEu} aberta={lin.aberta === 've'} aoAbrir={() => lin.abrir('ve')} />
+        </Grupo>
       ) : null}
 
       <Botao titulo={g ? 'Salvar' : 'Criar objetivo'} onPress={salvar} />
