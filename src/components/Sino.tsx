@@ -2,7 +2,7 @@
    regras/pedidos.ts, e a tarefa que alguém passou para você até você abrir o sino); o que alguém da casa fez e você não viu
    acende só um ponto. Abre a janela Avisos, que o Hoje também abre (a linha "Para você responder"): por isso a janela, e as
    páginas que um pedido abre, moram no SinoProvider, uma só para todas as abas. */
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Bell, CircleCheck } from 'lucide-react-native';
@@ -18,13 +18,13 @@ import { daCasaHoje, useDados } from '@/dados/dados';
 import { usePedidos } from '@/dados/pedidos';
 import { numeroDoSino, type Pedido } from '@/dados/regras/pedidos';
 import { ler, gravar } from '@/lib/guardado';
+import { CtxDoSino, useSino } from './SinoCtx';
 
 const CHAVE = 'homya-sino-visto';
 
 type Pagina = 'notas' | 'filmes' | 'pontos' | 'perfil' | null;
-type CtxSino = { abrir: () => void; irPara: (p: Pedido) => void; novo: boolean; n: number; pedidos: Pedido[] };
-const Ctx = createContext<CtxSino>({ abrir: () => {}, irPara: () => {}, novo: false, n: 0, pedidos: [] });
-export const useSino = () => useContext(Ctx);
+const Ctx = CtxDoSino;
+export { useSino };
 
 export function SinoProvider({ children }: { children: ReactNode }) {
   const { dados, eu } = useDados();

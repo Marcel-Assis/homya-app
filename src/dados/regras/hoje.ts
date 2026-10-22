@@ -4,7 +4,8 @@
 import { deYmd, diaLocal, diasNoMes, hora, mesChave, minutosDe, somarDias, somarMeses } from '@/lib/datas';
 import type { ItemCarro } from './carro';
 import type { Habito } from './habitos/base';
-import { ehDividida, partesDaConta, type ParteConta } from './dinheiro';
+import type { ParteConta } from './dinheiro';
+import { ehDividida, partesDaConta } from './partes';
 
 export type Tarefa = {
   id: string;
@@ -204,6 +205,11 @@ export function montarHoje(d: Dados, eu: string, hoje: string, agoraMin: number,
     const late = venceu(t, hoje);
     const det = [late ? textoVenceu(t.due_date, hoje) : t.due_time ? hora(t.due_time.slice(0, 5)) : ''];
     if (t.private) det.push('só eu');
+    else {
+      /* o dia da faxina (passos com quem faz): o que falta de seu, como o aviso promete ("cada um vê os seus passos no Hoje") */
+      const meus = (t.subtasks ?? []).filter(x => x && x.u === eu && !x.done).length;
+      if (meus) det.push(meus === 1 ? '1 passo seu' : `${meus} passos seus`);
+    }
     return { tipo: 'tarefa', id: t.id, titulo: t.title, t, hora: t.due_time ? t.due_time.slice(0, 5) : null, estado: late ? 'atrasado' : 'normal', detalhe: det.filter(Boolean) };
   };
   const contas = contasDoDia(d, eu, hoje);

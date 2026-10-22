@@ -1,3 +1,4 @@
+/* As peças de tela. A Tela (o topo com o sino) fica fora daqui: importe de '@/components/ui/Tela', porque o sino usa estas peças e o barril em ciclo deixava valores sem iniciar (aviso do Expo, 22/10). */
 export * from './Texto';
 export * from './Icone';
 export * from './Botao';
@@ -7,7 +8,6 @@ export * from './Campo';
 export * from './Janela';
 export * from './Aviso';
 export * from './Vazio';
-export * from './Tela';
 export * from './Sol';
 export * from './Capa';
 export * from './Bloco';

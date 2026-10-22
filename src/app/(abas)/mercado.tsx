@@ -11,7 +11,8 @@ import { JanelaMercado, type PagMercado } from '@/components/compras/Mercado';
 import { JanelaNota } from '@/components/compras/NotaFiscal';
 import { JanelaPreco } from '@/components/compras/Preco';
 
-import { Botao, Campo, Fichas, Grupo, Janela, LinhaItem, Segmentado, Tela, Texto, Vazio, useAviso } from '@/components/ui';
+import { Botao, Campo, Fichas, Grupo, Janela, LinhaItem, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
+import { Tela } from '@/components/ui/Tela';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { chaveProduto } from '@/dados/regras/anotar';

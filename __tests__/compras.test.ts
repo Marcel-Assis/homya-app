@@ -39,7 +39,8 @@ test('o mesmo item não entra duas vezes, e o que já está na lista sai de "cos
   const lista = [item('Feijão'), item('Ovos', { checked: true })];
   expect(jaNaLista('feijao', lista)?.id).toBe('Feijão');
   expect(jaNaLista('ovo', lista)).toBeNull(); // no carrinho não conta
-  const fs = [{ id: 'f1', title: 'Feijão', quantity: null, uses: 9 }, { id: 'f2', title: 'Café', quantity: null, uses: 5 }];
+  const fs = [{ id: 'f1', title: 'Feijão', quantity: null, uses: 9 }, { id: 'f2', title: 'Café', quantity: null, uses: 5 }, { id: 'f3', title: 'Ovos', quantity: null, uses: 7 }];
+  // o que está no carrinho também sai de "costuma acabar" (não oferece pôr na lista o que já vai ser comprado)
   expect(costumaAcabar(fs, lista).map(f => f.title)).toEqual(['Café']);
 });
 

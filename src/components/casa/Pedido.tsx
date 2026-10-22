@@ -6,7 +6,7 @@ import { Pressable, View } from 'react-native';
 import { Bike, Car, ChevronRight, Clapperboard, Flame, Gift, NotebookPen, type LucideIcon } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { useSino } from '@/components/Sino';
+import { useSino } from '@/components/SinoCtx';
 import { Botao, Icone, Texto, useAviso } from '@/components/ui';
 import { useCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';

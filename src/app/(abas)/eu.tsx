@@ -7,7 +7,8 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { Calendar, ChartColumn, CircleHelp, FileText, Gem, House, Inbox, KeyRound, Lightbulb, LogOut, MessageCircle, Megaphone, Palette, Plus, Settings, Shield, Sparkles, Trash2, Trophy, Wind } from 'lucide-react-native';
 
-import { Capa, Fichas, Grupo, Linha, Tela, Texto } from '@/components/ui';
+import { Capa, Fichas, Grupo, Linha, Texto } from '@/components/ui';
+import { Tela } from '@/components/ui/Tela';
 import { JanelaAjuda, JanelaFale, JanelaMensagens, JanelaNovidades } from '@/components/eu/Ajuda';
 import { JanelaCasas } from '@/components/eu/Casas';
 import { JanelaAjustes, JanelaAparencia } from '@/components/eu/Ajustes';

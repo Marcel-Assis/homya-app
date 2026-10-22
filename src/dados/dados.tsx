@@ -186,6 +186,8 @@ type Ctx = {
   doBanco: boolean;
   eu: string | null;
   concluir: (t: Tarefa, o?: ComoConcluir) => () => void;
+  /* desfazer a conclusão de uma feita hoje (o círculo das feitas): volta a ficar aberta, sem os pontos */
+  desconcluir: (c: Conclusao) => void;
   pagar: (i: Extract<ItemHoje, { tipo: 'conta' }>) => () => void;
   anotar: (ps: Parte[]) => { n: number; desfazer: () => void };
   recarregar: () => void;
@@ -502,6 +504,25 @@ export function DadosProvider({ children }: { children: ReactNode }) {
     [eu, casaId, mudar],
   );
 
+  /* desfazer uma conclusão que já saiu do aviso (undoTask do PWA): a tarefa volta a ficar aberta, as conclusões dela saem e,
+     na que se repete, a próxima criada por esta conclusão também (undo_complete faz o mesmo no banco) */
+  const desconcluir = useCallback(
+    (c: Conclusao) => {
+      if (!casaId) return;
+      const t = dados.tarefas.find(x => x.id === c.task_id);
+      const at = t?.completed_at ? Date.parse(t.completed_at) : NaN;
+      const proxima = (x: Tarefa) => !!t?.recurrence_days && x.id !== t.id && x.status === 'open' && x.title === t.title && x.recurrence_days === t.recurrence_days && !!x.created_at && Date.parse(x.created_at) === at;
+      mudar(d => ({
+        ...d,
+        tarefas: d.tarefas.filter(x => !proxima(x)).map(x => (x.id === c.task_id ? { ...x, status: 'open', completed_by: null, completed_at: null } : x)),
+        conclusoes: d.conclusoes.filter(x => x.task_id !== c.task_id),
+      }));
+      const saiu = !tirarDaFila(op => ehRpc(op) && op.rpc === 'complete_task' && op.args.p_task_id === c.task_id);
+      if (saiu) chamarFuncao('undo_complete', { p_task_id: c.task_id }, casaId);
+    },
+    [casaId, dados.tarefas, mudar],
+  );
+
   /* pagar num toque: o valor do mês, pago hoje por você (payBill do PWA) */
   const pagar = useCallback(
     (i: Extract<ItemHoje, { tipo: 'conta' }>) => {
@@ -618,8 +639,8 @@ export function DadosProvider({ children }: { children: ReactNode }) {
   const cotacao = useCotacao(dados.cotacaoCasa, outraMoeda);
 
   const valor = useMemo(
-    () => ({ dados, carregando, doBanco, eu, concluir, pagar, anotar, recarregar, mudar, casaId, cotacao }),
-    [dados, carregando, doBanco, eu, concluir, pagar, anotar, recarregar, mudar, casaId, cotacao],
+    () => ({ dados, carregando, doBanco, eu, concluir, desconcluir, pagar, anotar, recarregar, mudar, casaId, cotacao }),
+    [dados, carregando, doBanco, eu, concluir, desconcluir, pagar, anotar, recarregar, mudar, casaId, cotacao],
   );
   return <C.Provider value={valor}>{children}</C.Provider>;
 }

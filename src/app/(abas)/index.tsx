@@ -20,7 +20,8 @@ import { LinhaHabito } from '@/components/eu/LinhaHabito';
 import { useSino } from '@/components/Sino';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
-import { Capa, Grupo, Icone, Linha, LinhaItem, Tela, Texto, Vazio, useAviso } from '@/components/ui';
+import { Capa, Grupo, Icone, Linha, LinhaItem, Texto, Vazio, useAviso } from '@/components/ui';
+import { Tela } from '@/components/ui/Tela';
 import { pedidosDoHoje } from '@/dados/regras/pedidos';
 import { MOEDAS } from '@/dados/regras/dinheiro';
 import { useDados } from '@/dados/dados';
@@ -39,7 +40,7 @@ const valorDaConta = (i: Extract<ItemHoje, { tipo: 'conta' }>) => (i.est ? '~' :
 export default function Hoje() {
   const { casa } = useSessao();
   const { cores } = useTema();
-  const { dados, eu, carregando, concluir, pagar } = useDados();
+  const { dados, eu, carregando, concluir, desconcluir, pagar } = useDados();
   const aviso = useAviso();
   const anotar = useAbrirAnotar();
   const router = useRouter();
@@ -263,7 +264,17 @@ export default function Hoje() {
             </Texto>
             <Icone icone={verFeitas ? ChevronDown : ChevronRight} tamanho={18} cor="muted-foreground" />
           </Pressable>
-          {verFeitas ? h.feitas.map(c => <LinhaItem key={c.id} titulo={c.title} feito />) : null}
+          {verFeitas
+            ? h.feitas.map(c => (
+                <LinhaItem
+                  key={c.id}
+                  titulo={c.title}
+                  feito
+                  rotuloConcluir={`Desmarcar ${c.title}`}
+                  aoDesmarcar={() => (desconcluir(c), aviso(`${c.title}: volta para a lista`))}
+                />
+              ))
+            : null}
         </Grupo>
       ) : null}
 
