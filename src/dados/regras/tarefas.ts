@@ -389,3 +389,19 @@ export function agrupar(ts: Tarefa[]) {
     });
   return { soltas, dentro };
 }
+
+/* marcar um passo (subTimed do PWA): com o cronômetro da tarefa ligado, guarda quanto ele levou desde o passo anterior
+   (s = segundos, at = a marca do cronômetro); desmarcar tira o tempo. Sem cronômetro, só marca */
+export function marcarComTempo<P extends { id: string; done: boolean; s?: unknown; at?: unknown }>(passos: P[], id: string, cur: number | null): P[] {
+  const ult = Math.max(0, ...passos.filter(y => y.done && typeof y.at === 'number').map(y => y.at as number));
+  return passos.map(x => {
+    if (x.id !== id) return x;
+    if (x.done) {
+      const { s: _s, at: _at, ...resto } = x;
+      return { ...resto, done: false } as P;
+    }
+    return cur == null ? { ...x, done: true } : { ...x, done: true, at: cur, s: Math.max(0, cur - ult) };
+  });
+}
+/* o tempo do passo feito, como "12 min" (só de 1 minuto para cima) */
+export const tempoDoPasso = (p: { done: boolean; s?: unknown }) => (p.done && typeof p.s === 'number' && p.s >= 60 ? `${Math.round(p.s / 60)} min` : null);
