@@ -7,12 +7,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
-import { Car, ChartColumn, Check, ChevronLeft, ChevronRight, Coins, House, PieChart, Plus, Receipt, ShoppingCart, Wallet } from 'lucide-react-native';
+import { Car, ChartColumn, Check, ChevronLeft, ChevronRight, Coins, House, PieChart, Plus, Receipt, Repeat, ShoppingCart, Wallet, X } from 'lucide-react-native';
 
 import { GrupoGuardar, JanelaObjetivo } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
 import { Bloco, Blocos, Botao, BotaoOrdenar, Capa, FiltroFichas, Grupo, Icone, Linha, LinhaChave, LinhaItem, ListaOrdenar, SetaQueGira, Texto, TituloComAcao, Vazio, Troca, abrindo, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
+import { assinaturasNosGastos } from '@/dados/regras/assinaturas';
+import { gravar, ler } from '@/lib/guardado';
 import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { useOrdem } from '@/dados/ordem';
@@ -32,7 +34,7 @@ const VISTAS: [Vista, string][] = [
 ];
 
 export default function Dinheiro() {
-  const { dados, eu, carregando } = useDados();
+  const { dados, eu, carregando, casaId } = useDados();
   const d = useDadosDinheiro();
   const { pagarMes, despagar, acertar, dividirMercado } = useDinheiro();
   const aviso = useAviso();
@@ -45,7 +47,13 @@ export default function Dinheiro() {
   useEffect(() => {
     if (q.k && /^\d{4}-\d{2}-01$/.test(q.k)) setK(q.k);
   }, [q.k]);
-  const [conta, setConta] = useState<{ c: Conta | null } | null>(null);
+  const [conta, setConta] = useState<{ c: Conta | null; inicial?: { titulo: string; valor: number; dia: number } } | null>(null);
+  /* as assinaturas que a pessoa disse que não são (deslizar › Não é), guardadas no aparelho */
+  const [fora, setFora] = useState<string[]>([]);
+  const chaveFora = `homya-assinaturas-fora-${casaId}`;
+  useEffect(() => {
+    ler<string[]>(chaveFora, []).then(setFora);
+  }, [chaveFora]);
   const [pagar, setPagar] = useState<{ c: Conta; k: string } | null>(null);
   const [gastos, setGastos] = useState<'lista' | 'novo' | null>(null);
   const [renda, setRenda] = useState(false);
@@ -71,6 +79,7 @@ export default function Dinheiro() {
   const abertas0 = useMemo(() => aPagarDoMes(d, M, euU, hoje), [d, M, euU, hoje]);
   const abertas = useMemo(() => ordem.ordenar(abertas0.map(x => ({ ...x, id: x.c.id }))), [abertas0, ordem.ordenar]);
   const falta = faltaPagar(abertas, velhas, M.carroPrev);
+  const assin = useMemo(() => (k === agora && vista !== 'casa' && !dep ? assinaturasNosGastos(d.gastos, d.contas, euU, k, fora) : []), [d.gastos, d.contas, euU, k, agora, vista, dep, fora]);
   const livre = M.renda > 0 ? livreHoje(T.sobra, k, hoje) : null;
   const passou = k < agora,
     mes = nomeMes(k);
@@ -420,6 +429,24 @@ export default function Dinheiro() {
           <Linha titulo="Novo gasto" icone={Plus} detalhe={M.gs.length ? undefined : 'padaria, Uber, farmácia…'} aoTocar={() => setGastos('novo')} />
         </Grupo>
 
+        {/* 4b. O que se repete todo mês nos seus gastos e ainda não é conta (como o Rocket Money): virar conta põe no Hoje e no que falta pagar */}
+        {assin.length ? (
+          <Grupo rotulo="Todo mês nos seus gastos" nota="Toque para virar conta: o Homya avisa antes de vencer e conta no que falta pagar. Deslize se não for.">
+            {assin.map(a => (
+              <LinhaItem
+                key={a.chave}
+                titulo={a.titulo}
+                icone={Repeat}
+                detalhe={[`${a.meses.length} meses seguidos`, `dia ${a.dia}`]}
+                direita={brl(a.valor)}
+                aoTocar={() => setConta({ c: null, inicial: { titulo: a.titulo, valor: a.valor, dia: a.dia } })}
+                rotuloTocar={`Virar conta: ${a.titulo}, ${brl(a.valor)} por mês`}
+                acoes={[{ titulo: 'Não é', icone: X, aoTocar: () => (setFora([...fora, a.chave]), gravar(chaveFora, [...fora, a.chave])) }]}
+              />
+            ))}
+          </Grupo>
+        ) : null}
+
         {/* 5. As pagas, recolhidas no fim */}
         {pagas.length ? (
           <View className="mb-6">
@@ -508,7 +535,7 @@ export default function Dinheiro() {
         </Grupo>
       </Troca>
 
-      <JanelaConta aberta={!!conta} conta={conta?.c ?? null} mes={k} aoFechar={() => setConta(null)} />
+      <JanelaConta aberta={!!conta} conta={conta?.c ?? null} inicial={conta?.inicial} mes={k} aoFechar={() => setConta(null)} />
       <JanelaPagar alvo={pagar} aoFechar={() => setPagar(null)} aoAbrirConta={c => setConta({ c })} />
       <JanelaGastos
         aberta={!!gastos}

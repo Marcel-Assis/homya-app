@@ -56,22 +56,24 @@ const REPETE: [Repete, string][] = [
   ['y', 'Todo ano'],
 ];
 
-export function JanelaConta({ aberta, conta, mes, aoFechar }: { aberta: boolean; conta: Conta | null; mes: string; aoFechar: () => void }) {
+/* inicial: a nova já preenchida (a assinatura achada nos gastos vira conta com o nome, o valor e o dia) */
+type Inicial = { titulo: string; valor: number; dia: number };
+export function JanelaConta({ aberta, conta, mes, aoFechar, inicial }: { aberta: boolean; conta: Conta | null; mes: string; aoFechar: () => void; inicial?: Inicial }) {
   return (
     <Janela aberta={aberta} titulo={conta ? conta.title : 'Nova conta'} aoFechar={aoFechar}>
-      {aberta ? <FormDaConta key={conta?.id ?? 'nova'} conta={conta} mes={mes} aoFechar={aoFechar} /> : null}
+      {aberta ? <FormDaConta key={conta?.id ?? `nova${inicial?.titulo ?? ''}`} conta={conta} mes={mes} aoFechar={aoFechar} inicial={inicial} /> : null}
     </Janela>
   );
 }
 
-function FormDaConta({ conta, mes, aoFechar }: { conta: Conta | null; mes: string; aoFechar: () => void }) {
+function FormDaConta({ conta, mes, aoFechar, inicial }: { conta: Conta | null; mes: string; aoFechar: () => void; inicial?: Inicial }) {
   const { dados, eu } = useDados();
   const { salvarConta, tirarConta, mudarRepeticao } = useDinheiro();
   const aviso = useAviso();
-  const [titulo, setTitulo] = useState(conta?.title ?? '');
-  const [valor, setValor] = useState(escrito(conta?.amount));
+  const [titulo, setTitulo] = useState(conta?.title ?? inicial?.titulo ?? '');
+  const [valor, setValor] = useState(escrito(conta?.amount ?? inicial?.valor));
   const [varia, setVaria] = useState(!!conta?.variable);
-  const [dia, setDia] = useState(conta ? String(conta.due_day) : '');
+  const [dia, setDia] = useState(conta ? String(conta.due_day) : inicial ? String(inicial.dia) : '');
   const [repete, setRepete] = useState<Repete>(conta ? repeteDe(conta) : '1');
   const [parcelas, setParcelas] = useState(conta?.installments ? String(conta.installments) : '');
   const [soEu, setSoEu] = useState(!!conta?.private);
