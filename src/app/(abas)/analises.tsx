@@ -6,7 +6,8 @@ import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ChartPie, ChevronLeft, ChevronRight } from 'lucide-react-native';
 
-import { Barras, Bloco, Blocos, Grupo, Icone, Linha, LinhaItem, Rosca, FiltroFichas, Segmentado, Tela, Texto, Vazio, corDaFatia } from '@/components/ui';
+import { Barras, Bloco, Blocos, Grupo, Icone, Linha, LinhaItem, Rosca, FiltroFichas, Segmentado, Texto, Vazio, corDaFatia } from '@/components/ui';
+import { Tela } from '@/components/ui/Tela';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { analiseDoMes, anoDinheiro, porPessoa, type Fatia } from '@/dados/regras/analises';

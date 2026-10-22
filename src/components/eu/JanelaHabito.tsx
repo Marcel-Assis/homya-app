@@ -153,7 +153,7 @@ function VerHabito({
     ? `Pausado${(t => (t ? ` até ${curto(t)}` : ''))(pausaAte(g))}. A sequência fica guardada.`
     : g.status === 'done'
       ? `Conquistado${g.done_at ? ` em ${curto(String(g.done_at).slice(0, 10))}` : ''}!`
-      : `${Maiuscula(P.falta)}.${seq ? ` ${seq} ${seq === 1 ? per : GPLU[String(g.period)] || 'semanas'} seguid${seq === 1 && per === 'semana' ? 'a' : seq === 1 ? 'o' : per === 'semana' ? 'as' : 'os'}.` : ''}`;
+      : `${Maiuscula(P.falta)}${/[.!?]$/.test(P.falta) ? '' : '.'}${seq ? ` ${seq} ${seq === 1 ? per : GPLU[String(g.period)] || 'semanas'} seguid${seq === 1 && per === 'semana' ? 'a' : seq === 1 ? 'o' : per === 'semana' ? 'as' : 'os'}.` : ''}`;
   const regs = P.log.filter(r => r.entrada || r.tarefa).slice(0, 8);
   const porque = g.cfg?.why as string | undefined;
 

@@ -11,12 +11,13 @@ import { Car, ChartPie, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp
 
 import { GrupoGuardar, JanelaObjetivo } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
-import { Bloco, Blocos, Botao, BotaoOrdenar, Capa, Grupo, Icone, Linha, LinhaChave, LinhaItem, FiltroFichas, ListaOrdenar, Tela, Texto, TituloComAcao, Vazio, useAviso } from '@/components/ui';
+import { Bloco, Blocos, Botao, BotaoOrdenar, Capa, Grupo, Icone, Linha, LinhaChave, LinhaItem, FiltroFichas, ListaOrdenar, Texto, TituloComAcao, Vazio, useAviso } from '@/components/ui';
+import { Tela } from '@/components/ui/Tela';
 import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { useOrdem } from '@/dados/ordem';
 import { carroDe, valorDoItem, type ItemCarro } from '@/dados/regras/carro';
-import { aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, fixoEm, linhaDaConta, livreHoje, MOEDAS, paga, pagaNumToque, quemDeve, totalDoMes, type Extra, type Valor, type Vista } from '@/dados/regras/dinheiro';
+import { aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, fixoEm, linhaDaConta, livreHoje, MOEDAS, paga, pagaNumToque, pagasDoMes, quemDeve, totalDoMes, type Extra, type Valor, type Vista } from '@/dados/regras/dinheiro';
 import { configDoPlano, divisaoTxt } from '@/dados/regras/plano';
 import type { Conta, Pagamento } from '@/dados/regras/hoje';
 import { brl, curto, hojeStr, mesChave, nomeMes, somarDias, somarMeses } from '@/lib/datas';
@@ -80,7 +81,7 @@ export default function Dinheiro() {
   const carroAbast = carro ? dados.abastecimentos.filter(l => l.car_id === carro.id && l.on_day.slice(0, 7) === k.slice(0, 7)).length : 0;
 
   const aPagar: Linha[] = [...velhas.map(x => ({ c: x.c, k: x.k, a: x.a, falta: x.falta })), ...abertas];
-  const pagas: Linha[] = ordem.ordenar(M.lista.map((c, i) => ({ id: c.id, c, k, a: M.vals[i], p: M.pgs[i] })).filter(x => paga(x.p)));
+  const pagas: Linha[] = ordem.ordenar(pagasDoMes(d, M, euU, hoje).map(x => ({ ...x, id: x.c.id })));
   const paraOrdenar = ordem.ordenar(M.lista).map(c => ({ id: c.id, titulo: c.title }));
   const minhaRenda = dados.rendas.find(r => r.user_id === eu);
   const nome = (u: string, cap = false) => (u === eu ? (cap ? 'Você' : 'você') : (dados.membros.find(m => m.user_id === u)?.display_name ?? 'Alguém'));

@@ -99,3 +99,9 @@ test('as contas atrasadas de meses anteriores viram uma linha só, que abre Dinh
   expect(h.itens.filter(i => i.tipo === 'conta').map(i => i.titulo)).toEqual(['Outra', 'Geladeira', 'Celular']);
   expect(h.nAtrasadas).toBe(5);
 });
+
+test('o dia da faxina mostra quantos passos são seus e ainda faltam', () => {
+  const fax = t({ title: 'Dia da faxina', due_time: '09:00', subtasks: [{ id: 'a', t: 'Banheiro', done: false, u: EU }, { id: 'b', t: 'Cozinha', done: false, u: 'ma' }, { id: 'c', t: 'Pó', done: true, u: EU }, { id: 'd', t: 'Lixo', done: false, u: EU }] });
+  const L = montarHoje(base({ tarefas: [fax] }), EU, H, 8 * 60).itens.find(i => i.id === fax.id)!;
+  expect(L.detalhe).toEqual(['9h', '2 passos seus']);
+});

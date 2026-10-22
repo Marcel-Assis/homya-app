@@ -9,7 +9,8 @@ import { Car, Fuel, Gauge, Plus, Settings, Wallet, Wrench, Zap } from 'lucide-re
 
 import { JanelaCarroFeito } from '@/components/dinheiro/Janelas';
 import { JanelaAbastecer, JanelaCadastro, JanelaItem, JanelaKm, JanelaVerba } from '@/components/dinheiro/Carro';
-import { Barras, Bloco, Blocos, Botao, Capa, Grupo, Linha, LinhaItem, Tela, Texto, Vazio } from '@/components/ui';
+import { Barras, Bloco, Blocos, Botao, Capa, Grupo, Linha, LinhaItem, Texto, Vazio } from '@/components/ui';
+import { Tela } from '@/components/ui/Tela';
 import { useDados } from '@/dados/dados';
 import {
   ateQuando,
