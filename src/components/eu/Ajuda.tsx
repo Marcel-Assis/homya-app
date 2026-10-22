@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ChevronRight, MessageCircle, Search, Sparkles } from 'lucide-react-native';
+import { ChevronRight, KeyRound, MessageCircle, Search, Sparkles } from 'lucide-react-native';
 
 import { Botao, Campo, Grupo, Icone, Janela, Linha, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
 import { mandarSugestao, versaoDoApp } from '@/dados/equipe';
@@ -35,7 +35,7 @@ function Abre({ titulo, children, aberta, aoTocar }: { titulo: string; children:
   );
 }
 
-export function JanelaAjuda({ aberta, aoFechar, aoFalar }: { aberta: boolean; aoFechar: () => void; aoFalar: () => void }) {
+export function JanelaAjuda({ aberta, aoFechar, aoFalar, aoSuporte }: { aberta: boolean; aoFechar: () => void; aoFalar: () => void; aoSuporte: () => void }) {
   const router = useRouter();
   const { cores } = useTema();
   const [q, setQ] = useState('');
@@ -110,6 +110,7 @@ export function JanelaAjuda({ aberta, aoFechar, aoFalar }: { aberta: boolean; ao
 
       <Grupo nota={`Homya · versão ${versaoDoApp()}`}>
         <Linha icone={MessageCircle} titulo="Não achou? Fale com a gente" aoTocar={aoFalar} />
+        <Linha icone={KeyRound} titulo="Código de suporte" aoTocar={aoSuporte} />
       </Grupo>
     </Janela>
   );

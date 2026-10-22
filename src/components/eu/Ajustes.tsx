@@ -5,12 +5,15 @@
 import { useEffect, useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import { Bell, Calendar, CalendarPlus, ChartColumn, Check, Copy, Receipt, RefreshCw, Trophy, Wallet } from 'lucide-react-native';
+import { Bell, Calendar, CalendarPlus, ChartColumn, Check, Copy, Pause, Receipt, RefreshCw, Trophy, Wallet } from 'lucide-react-native';
 
-import { Grupo, Icone, Janela, Linha, LinhaChave, Texto, useAviso } from '@/components/ui';
+import { Botao, Grupo, Icone, Janela, Linha, LinhaChave, Texto, useAviso } from '@/components/ui';
 import { useAvisos } from '@/dados/avisos';
 import { linkAgenda, useCompartilharPrecos } from '@/dados/equipe';
+import { useHabitos } from '@/dados/habitos';
 import { usePerfil } from '@/dados/perfil';
+import { pausaDeAgora, PAUSA_MAX } from '@/dados/regras/pontos';
+import { curto, hojeStr, somarDias } from '@/lib/datas';
 import { useTema, type PrefModo } from '@/tema/TemaProvider';
 
 const MODOS: [PrefModo, string][] = [
@@ -20,20 +23,30 @@ const MODOS: [PrefModo, string][] = [
 ];
 
 export function JanelaAjustes({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
-  const { ocultos, ocultar } = usePerfil();
-  const [pag, setPag] = useState<'ajustes' | 'agenda'>('ajustes');
+  const { ocultos, ocultar, pausas } = usePerfil();
+  const [pag, setPag] = useState<'ajustes' | 'agenda' | 'pausa'>('ajustes');
+  const agora = pausaDeAgora(pausas, hojeStr());
   const on = (k: string) => !ocultos.includes(k);
   const fechar = () => (setPag('ajustes'), aoFechar());
   return (
-    <Janela aberta={aberta} titulo={pag === 'agenda' ? 'Agenda no celular' : 'Ajustes'} aoFechar={fechar} aoVoltar={pag === 'agenda' ? () => setPag('ajustes') : undefined}>
+    <Janela
+      aberta={aberta}
+      titulo={pag === 'agenda' ? 'Agenda no celular' : pag === 'pausa' ? 'Pausar por uns dias' : 'Ajustes'}
+      aoFechar={fechar}
+      aoVoltar={pag !== 'ajustes' ? () => setPag('ajustes') : undefined}>
       {pag === 'agenda' ? (
         <Agenda />
+      ) : pag === 'pausa' ? (
+        <PausarDias aoFim={() => setPag('ajustes')} />
       ) : (
         <>
           <Grupo rotulo="O que você usa" nota="Desligado, some só para você, em todos os aparelhos. O que já existe fica guardado e volta ao ligar.">
             <LinhaChave titulo="Dinheiro" icone={Wallet} ligado={on('bills')} aoMudar={v => ocultar('bills', v)} />
             <LinhaChave titulo="Hábitos" icone={ChartColumn} ligado={on('goals')} aoMudar={v => ocultar('goals', v)} />
             <LinhaChave titulo="Pontos e ranking" icone={Trophy} ligado={on('game')} aoMudar={v => ocultar('game', v)} />
+          </Grupo>
+          <Grupo nota="Viagem, doença ou uns dias de folga: a sua sequência não quebra e os seus hábitos saem do Hoje até a volta.">
+            <Linha titulo="Pausar por uns dias" icone={Pause} valor={agora ? `Até ${curto(agora[1])}` : undefined} aoTocar={() => setPag('pausa')} />
           </Grupo>
           <Notificacoes />
           <Grupo rotulo="Agenda" nota="Os compromissos da casa no Google Agenda ou no Calendário do iPhone.">
@@ -43,6 +56,47 @@ export function JanelaAjustes({ aberta, aoFechar }: { aberta: boolean; aoFechar:
         </>
       )}
     </Janela>
+  );
+}
+
+/* Pausar por uns dias (SHEETS.away do PWA, como pausar os anéis do Apple Fitness): de hoje até a data, a sequência fica guardada
+   (set_away) e os seus hábitos ativos pausam até lá (voltam sozinhos no dia seguinte). Até 30 dias; "Voltar agora" encerra */
+function PausarDias({ aoFim }: { aoFim: () => void }) {
+  const { pausas, pausarDias } = usePerfil();
+  const { ctx, pausar } = useHabitos();
+  const aviso = useAviso();
+  const hoje = hojeStr(),
+    agora = pausaDeAgora(pausas, hoje);
+  const meus = (ctx?.habitos || []).filter(g => g.created_by === ctx?.eu);
+  const por = (n: number) => {
+    const ate = somarDias(hoje, n - 1),
+      hs = meus.filter(g => g.status === 'active');
+    const volta = [pausarDias(ate), ...hs.map(g => pausar(g, n))];
+    aoFim();
+    aviso(`Pausado até ${curto(ate)}. A sequência${hs.length ? ' e os seus hábitos ficam guardados' : ' fica guardada'}.`, { desfazer: () => volta.forEach(f => f()) });
+  };
+  const voltar = () => {
+    if (!agora) return;
+    meus.filter(g => g.status === 'paused' && (u => u && u[0] === agora[0] && u[1] === agora[1])(g.cfg?.pauses?.at(-1))).forEach(g => pausar(g, null));
+    pausarDias(null);
+    aoFim();
+    aviso('Pausa encerrada: a sequência e os hábitos voltaram');
+  };
+  if (agora)
+    return (
+      <View>
+        <Texto estilo="detalhe" tom="suave" className="mb-6 px-2">{`Pausado até ${curto(agora[1])}. A sequência e os seus hábitos voltam sozinhos no dia seguinte.`}</Texto>
+        <Botao titulo="Voltar agora" onPress={voltar} />
+      </View>
+    );
+  const op = (n: number, t: string) => <Linha key={n} titulo={t} aoTocar={() => por(n)} />;
+  return (
+    <Grupo rotulo="Por quanto tempo" nota={`De hoje até no máximo ${curto(somarDias(hoje, PAUSA_MAX - 1))}. As tarefas da casa continuam com a casa.`}>
+      {op(3, '3 dias')}
+      {op(7, '1 semana')}
+      {op(14, '2 semanas')}
+      {op(PAUSA_MAX, `${PAUSA_MAX} dias`)}
+    </Grupo>
   );
 }
 

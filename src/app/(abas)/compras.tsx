@@ -15,12 +15,14 @@ import { JanelaMercado, type PagMercado } from '@/components/compras/Mercado';
 import { JanelaNota } from '@/components/compras/NotaFiscal';
 import { JanelaNovaLista, ListaOutra } from '@/components/compras/Outras';
 import { JanelaCompra } from '@/components/compras/UmaCompra';
-import { Capa, Grupo, Icone, Linha, LinhaItem, Texto, Vazio, useAviso } from '@/components/ui';
+import { Botao, Capa, Grupo, Icone, Janela, Linha, LinhaChave, LinhaItem, Texto, Vazio, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { IconeProduto } from '@/components/IconeProduto';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { useLimiteIda } from '@/dados/mercado';
+import { BLOCOS_COMPRAS } from '@/dados/regras/telas';
+import { useTela } from '@/dados/telas';
 import {
   SECOES, chaveDoMercado, costumaAcabar, emCasa, fraseVerba, listasOutras, nomeDaOrdem, nomeRepeteMercado, nomeVerba, posicaoDaSecao, previsao, proximaIda, quandoMercado, secaoDe,
   sequenciaDasSecoes, sobraDaIda, sobraDaVerba, textoDaLista, totalCarrinho, ultimosPrecos, type Compra, type ItemLista,
@@ -95,6 +97,9 @@ function ListaMercado() {
   const [mercado, setMercado] = useState<PagMercado | null>(null);
   const [estoque, setEstoque] = useState(false);
   const [nota, setNota] = useState(false);
+  const [editar, setEditar] = useState(false);
+  const tela = useTela('compras');
+  const mostra = (k: string) => tela.ligado(k, true);
 
   /* a lista na ordem das seções do mercado de vocês (a do Dia do mercado, a da casa ou a do app) */
   const k = chaveDoMercado(dados.mercado.loja, dados.idas);
@@ -108,15 +113,15 @@ function ListaMercado() {
   const prev = previsao(lista, precos);
   const limite = useLimiteIda();
   const carrinho = totalCarrinho(dados.compras);
-  const verba = limite ? sobraDaIda(limite, carrinho) : sobraDaVerba(dados.mercado, carrinho, dados.idas, hojeStr());
-  const ida = proximaIda(dados.mercado, hojeStr());
+  const verba = mostra('verba') ? (limite ? sobraDaIda(limite, carrinho) : sobraDaVerba(dados.mercado, carrinho, dados.idas, hojeStr())) : null;
+  const ida = mostra('mercado') ? proximaIda(dados.mercado, hojeStr()) : null;
   const acabando = useMemo(() => emCasa(dados.frequentes, dados.compras, dados.itensIdas, dados.idas).filter(x => x.nivel < 2 && !x.naLista).length, [dados.frequentes, dados.compras, dados.itensIdas, dados.idas]);
   const enviar = () => {
     const t = textoDaLista(dados.compras, dados.secoes, seq, dados.casa.nome || null);
     if (!t) return aviso('A lista está vazia');
     void Share.share({ message: t });
   };
-  const acabar = costumaAcabar(dados.frequentes, dados.compras);
+  const acabar = mostra('sugestao') ? costumaAcabar(dados.frequentes, dados.compras) : [];
 
   const anotar = (t: string, qtd?: string | null) => {
     const r = anotarItem(t, qtd);
@@ -135,7 +140,9 @@ function ListaMercado() {
           {carregando && !dados.compras.length ? 'Abrindo a lista…' : lista.length ? n(lista.length, 'item', 'itens') : 'Nada para comprar'}
         </Texto>
         <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80" numberOfLines={2}>
-          {lista.length && prev.conhecidos
+          {lista.length && !mostra('previsao')
+            ? 'Toque em Ir ao mercado quando for comprar.'
+            : lista.length && prev.conhecidos
             ? `Deve dar uns ${brl(Math.round(prev.total)).replace(/,00$/, '')}${prev.conhecidos < prev.de ? ` (pelo preço de ${prev.conhecidos})` : ''}`
             : lista.length
               ? 'O total aparece quando você puser os preços no mercado.'
@@ -239,13 +246,29 @@ function ListaMercado() {
 
       {/* 6. O mercado da casa e o que é raro (zona 7): dia, verba, ordem, Em casa, a nota e enviar a lista */}
       <Grupo rotulo="Mercado da casa">
-        <Linha icone={CalendarDays} titulo="Dia do mercado" valor={dados.mercado.repete ? nomeRepeteMercado(dados.mercado.repete, dados.mercado.val) : ida ? quandoMercado(ida, dados.mercado.hora, hojeStr()) : 'Escolher'} aoTocar={() => setMercado('dia')} />
+        <Linha icone={CalendarDays} titulo="Dia do mercado" valor={dados.mercado.repete ? nomeRepeteMercado(dados.mercado.repete, dados.mercado.val) : (p => (p ? quandoMercado(p, dados.mercado.hora, hojeStr()) : 'Escolher'))(proximaIda(dados.mercado, hojeStr()))} aoTocar={() => setMercado('dia')} />
         <Linha icone={Wallet} titulo="Verba do mercado" valor={limite ? `${brl(limite).replace(/,00$/, '')} nesta ida` : nomeVerba(dados.mercado)} aoTocar={() => setMercado('verba')} />
         <Linha icone={ListOrdered} titulo="Ordem das seções" valor={nomeDaOrdem(dados.mercado.ordens, k)} aoTocar={() => setMercado('ordem')} />
         <Linha icone={House} titulo="Em casa" valor={acabando ? `${acabando} acabando` : undefined} aoTocar={() => setEstoque(true)} />
         <Linha icone={Receipt} titulo="Registrar pela nota fiscal" aoTocar={() => setNota(true)} />
         {lista.length ? <Linha icone={Share2} titulo="Enviar a lista" aoTocar={enviar} /> : null}
       </Grupo>
+
+      {/* Editar Compras: "Editar" discreto no fim, como o Editar Hoje */}
+      <View className="mb-6 items-center">
+        <Botao titulo="Editar" tipo="texto" pequeno onPress={() => setEditar(true)} accessibilityLabel="Editar Compras" />
+      </View>
+      <Janela aberta={editar} titulo="Editar Compras" aoFechar={() => setEditar(false)}>
+        <Texto tom="suave" className="mb-4 px-1">
+          Escolha o que aparece no seu Mercado.
+        </Texto>
+        <Grupo rotulo="No Mercado" nota="Só muda para você, em todos os seus aparelhos. A verba continua valendo no carrinho.">
+          {BLOCOS_COMPRAS.filter(([k]) => k !== 'verba' || mostra('mercado')).map(([k, nome, padrao]) => (
+            <LinhaChave key={k} titulo={nome} ligado={tela.ligado(k, padrao)} aoMudar={v => tela.trocar(k, v, padrao)} />
+          ))}
+        </Grupo>
+        <Botao titulo="Pronto" onPress={() => setEditar(false)} />
+      </Janela>
 
       <JanelaItem item={aberto} aoFechar={() => setAberto(null)} />
       <JanelaMercado inicio={mercado} aoFechar={() => setMercado(null)} />
