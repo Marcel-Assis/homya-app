@@ -10,7 +10,7 @@ import type { BottomTabBarProps } from 'expo-router/tabs';
 
 import { IconeHomya, type NomeIcone } from '@/components/IconesHomya';
 import { useAbrirAnotar } from '@/components/Anotar';
-import { Texto } from '@/components/ui';
+import { FundoBrilho, Texto, useBrilho } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useBolinhas } from '@/dados/bolinhas';
 import type { Aba } from '@/dados/regras/bolinhas';
@@ -45,6 +45,7 @@ function Linha() {
 export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const { cores } = useTema();
+  const brilho = useBrilho();
   const anotar = useAbrirAnotar();
   /* Dinheiro desligado em Ajustes: a aba some */
   const semDinheiro = (useDados().dados.perfil.ocultos || []).includes('bills');
@@ -61,8 +62,11 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
                 accessibilityRole="button"
                 accessibilityLabel="Anotar"
                 onPress={anotar}
-                className="h-[56px] w-[56px] items-center justify-center rounded-full bg-primary active:opacity-80">
-                <IconeHomya nome="mais" cor={cores['primary-foreground']} tamanho={24} />
+                className={cn('h-[56px] w-[56px] items-center justify-center overflow-hidden rounded-full active:opacity-80', !brilho.de && 'bg-foreground')}>
+                {brilho.de ? <FundoBrilho de={brilho.de} /> : null}
+                <View>
+                  <IconeHomya nome="mais" cor={cores[brilho.tinta]} tamanho={24} />
+                </View>
               </Pressable>
             </View>
           );

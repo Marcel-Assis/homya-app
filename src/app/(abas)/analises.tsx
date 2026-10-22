@@ -6,7 +6,7 @@ import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ChartPie, ChevronLeft, ChevronRight } from 'lucide-react-native';
 
-import { Barras, Bloco, Blocos, Grupo, Icone, Linha, LinhaItem, Rosca, Segmentado, Tela, Texto, Vazio, corDaFatia } from '@/components/ui';
+import { Barras, Bloco, Blocos, Grupo, Icone, Linha, LinhaItem, Rosca, FiltroFichas, Segmentado, Tela, Texto, Vazio, corDaFatia } from '@/components/ui';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { analiseDoMes, anoDinheiro, porPessoa, type Fatia } from '@/dados/regras/analises';
@@ -109,7 +109,7 @@ export default function Analises() {
           )}
       {varios ? (
         <View className="mb-5">
-          <Segmentado rotulo="O que mostrar" opcoes={VISTAS} valor={vista} aoMudar={setVista} />
+          <FiltroFichas rotulo="O que mostrar" opcoes={VISTAS} valor={vista} aoMudar={setVista} />
         </View>
       ) : null}
 

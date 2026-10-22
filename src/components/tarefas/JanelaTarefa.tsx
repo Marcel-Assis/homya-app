@@ -86,6 +86,7 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
         aoHora={h => mudar({ hora: h === f.hora && HORAS.includes(h) ? '' : (lerHora(h) ?? h) })}
         horas={HORAS}
         erro={erros.hora}
+        semHora
       />
 
       <View className="h-5" />

@@ -11,7 +11,7 @@ import { Car, ChartPie, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp
 
 import { GrupoGuardar, JanelaObjetivo } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
-import { Bloco, Blocos, Botao, BotaoOrdenar, Capa, Grupo, Icone, Linha, LinhaChave, LinhaItem, ListaOrdenar, Segmentado, Tela, Texto, TituloComAcao, Vazio, useAviso } from '@/components/ui';
+import { Bloco, Blocos, Botao, BotaoOrdenar, Capa, Grupo, Icone, Linha, LinhaChave, LinhaItem, FiltroFichas, ListaOrdenar, Tela, Texto, TituloComAcao, Vazio, useAviso } from '@/components/ui';
 import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { useOrdem } from '@/dados/ordem';
@@ -262,7 +262,7 @@ export default function Dinheiro() {
       {/* morando junto: Seu · Da casa · Tudo */}
       {varios ? (
         <View className="mb-4">
-          <Segmentado rotulo="O que mostrar" opcoes={VISTAS} valor={vista} aoMudar={v => (setVista(v), setAcerto(null))} />
+          <FiltroFichas rotulo="O que mostrar" opcoes={VISTAS} valor={vista} aoMudar={v => (setVista(v), setAcerto(null))} />
         </View>
       ) : null}
 
@@ -321,7 +321,7 @@ export default function Dinheiro() {
           detalhe={
             vista === 'eu'
               ? M.parteCasa
-                ? 'a sua parte da casa e o seu'
+                ? 'sua parte da casa e seus gastos'
                 : 'contas e gastos'
               : M.carro
                 ? 'contas, mercado e carro'

@@ -12,7 +12,7 @@ import { JanelaObjetivo } from '@/components/dinheiro/Guardar';
 import { JanelaConta, JanelaRenda } from '@/components/dinheiro/Janelas';
 import { JanelaDivisao, JanelaLimite, JanelaParte, nomeNoPlano } from '@/components/dinheiro/Plano';
 import { iconeDoTipo } from '@/components/dinheiro/tipos';
-import { Barra, Botao, Capa, Grupo, Icone, Linha, LinhaItem, Segmentado, Tela, Texto, Vazio, useAviso } from '@/components/ui';
+import { Barra, Botao, Capa, Grupo, Icone, Linha, FiltroFichas, LinhaItem, Tela, Texto, Vazio, useAviso } from '@/components/ui';
 import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import type { Vista } from '@/dados/regras/dinheiro';
@@ -146,7 +146,7 @@ export default function Plano() {
       </View>
       {varios ? (
         <View className="mb-4">
-          <Segmentado rotulo="O que mostrar" opcoes={VISTAS} valor={vista} aoMudar={setVista} />
+          <FiltroFichas rotulo="O que mostrar" opcoes={VISTAS} valor={vista} aoMudar={setVista} />
         </View>
       ) : null}
 

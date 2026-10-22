@@ -16,3 +16,4 @@ export * from './Graficos';
 export * from './Fichas';
 export * from './Ordenar';
 export * from './Marcas';
+export * from './Brilho';

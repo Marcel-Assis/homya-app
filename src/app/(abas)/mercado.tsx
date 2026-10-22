@@ -41,6 +41,9 @@ export default function Mercado() {
   const semPreco = carrinho.filter(i => i.price == null).length;
   const verba = limite ? sobraDaIda(limite, total) : sobraDaVerba(dados.mercado, total, dados.idas, hojeStr());
   const ultimo = (i: ItemLista) => precos.get(chaveProduto(i.title));
+  /* o que está no carrinho sem preço entra no total pelo preço da última vez, com "~" (curadoria de 22/10, heurística 1) */
+  const estimado = carrinho.reduce((s, i) => s + (i.price == null ? (ultimo(i)?.preco ?? 0) : 0), 0);
+  const semNada = carrinho.filter(i => i.price == null && !ultimo(i)).length;
 
   return (
     <View className="flex-1 bg-background">
@@ -78,7 +81,7 @@ export default function Mercado() {
                 key={i.id}
                 titulo={i.title}
                 detalhe={[i.quantity ?? '']}
-                direita={i.price != null ? brl(Number(i.price)) : 'sem preço'}
+                direita={i.price != null ? brl(Number(i.price)) : (p => (p ? `~${brl(p.preco)}` : 'sem preço'))(ultimo(i))}
                 feito
                 rotuloConcluir={`Tirar ${i.title} do carrinho`}
                 aoDesmarcar={() => alternar(i)}
@@ -96,10 +99,10 @@ export default function Mercado() {
           {/* tocar no total abre a verba (e o "só nesta ida") */}
           <Pressable accessibilityRole="button" accessibilityHint="Abre a verba do mercado" onPress={() => setPag('verba')} className="flex-1">
             <Texto estilo="titulo" accessibilityLiveRegion="polite">
-              {brl(total)}
+              {estimado ? `~${brl(total + estimado)}` : brl(total)}
             </Texto>
             <Texto estilo="detalhe" tom={verba && verba.sobra < 0 ? 'atrasado' : 'suave'} numberOfLines={2}>
-              {fraseVerba(verba) ?? (carrinho.length ? `${n(carrinho.length, 'item', 'itens')} no carrinho${semPreco ? `, ${semPreco} sem preço` : ''}` : 'Carrinho vazio')}
+              {fraseVerba(verba) ?? (carrinho.length ? `${n(carrinho.length, 'item', 'itens')} no carrinho${semPreco ? `, ${semPreco} sem preço de hoje${semNada ? ` (${semNada} fora do total)` : ''}` : ''}` : 'Carrinho vazio')}
             </Texto>
           </Pressable>
           <Botao titulo="Finalizar" disabled={!carrinho.length} onPress={() => setFinalizando(true)} />

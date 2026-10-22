@@ -62,7 +62,7 @@ function Form({ e, dia, aoFechar }: { e: Compromisso | null; dia: string; aoFech
   return (
     <Janela aberta titulo={e ? e.title : 'Novo compromisso'} aoFechar={fechar} aoSalvar={e ? fechar : undefined}>
       <Campo rotulo="O quê" value={f.titulo} onChangeText={v => mudar({ titulo: v })} placeholder="Dentista" maxLength={120} autoFocus={!e} erro={erro.titulo} />
-      <DiaEHora dia={f.dia} hora={f.hora} aoDia={d => mudar({ dia: d, ate: f.ate && f.ate <= d ? '' : f.ate })} aoHora={h => mudar({ hora: h === f.hora && HORAS.includes(h) ? '' : (lerHora(h) ?? h) })} horas={HORAS} erro={erro.hora} />
+      <DiaEHora dia={f.dia} hora={f.hora} aoDia={d => mudar({ dia: d, ate: f.ate && f.ate <= d ? '' : f.ate })} aoHora={h => mudar({ hora: h === f.hora && HORAS.includes(h) ? '' : (lerHora(h) ?? h) })} horas={HORAS} erro={erro.hora} semHora />
       {!f.todoAno ? (
         <>
           <View className="h-5" />

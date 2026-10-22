@@ -1,6 +1,6 @@
 /* Tela de seção: no alto, uma linha pequena (data ou contexto) ou o voltar, o título grande e fino, como no brand book,
    e o conteúdo com margem de 16 px. À direita da linha de cima, o sino e você, com a sua borda (ou o que a tela pede). Embaixo, espaço para o menu. */
-import type { ReactNode } from 'react';
+import type { ComponentRef, ReactNode, Ref } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
@@ -12,13 +12,13 @@ import { VoceTopo } from '@/components/VoceTopo';
 import { Icone } from './Icone';
 import { Texto } from './Texto';
 
-type Props = { titulo: string; contexto?: string; cabecalho?: ReactNode; direita?: ReactNode; voltar?: [string, Href]; children: ReactNode };
+type Props = { titulo: string; contexto?: string; cabecalho?: ReactNode; direita?: ReactNode; voltar?: [string, Href]; children: ReactNode; rolagem?: Ref<ComponentRef<typeof ScrollView>> };
 
-export function Tela({ titulo, contexto, cabecalho, direita, voltar, children }: Props) {
+export function Tela({ titulo, contexto, cabecalho, direita, voltar, children, rolagem }: Props) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 110, paddingHorizontal: 16 }}>
+    <ScrollView ref={rolagem} className="flex-1 bg-background" contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 110, paddingHorizontal: 16 }}>
       <View className="min-h-toque flex-row items-center justify-between">
         {voltar ? (
           <Pressable

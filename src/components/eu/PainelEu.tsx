@@ -14,7 +14,7 @@ import { HUMORES } from '@/dados/regras/habitos/humor';
 import { noite } from '@/dados/regras/habitos/sono';
 import { noAlvo, progresso, rotuloDoAnel } from '@/dados/regras/habitos/progresso';
 import { ICONE_HUMOR, IconeHabito } from './IconeHabito';
-import { somarDias } from '@/lib/datas';
+import { deYmd, somarDias } from '@/lib/datas';
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
 import { coresDe, degradeDe, type Cor } from '@/tema/tokens';
@@ -270,6 +270,14 @@ function Constancia({ ativos, c }: { ativos: Habito[]; c: Ctx }) {
         </Texto>
       </View>
       <View className="gap-1.5">
+        {/* a inicial do dia em cima de cada coluna: a última coluna é hoje */}
+        <View className="flex-row gap-1.5" importantForAccessibility="no-hide-descendants">
+          {ult.slice(14).map(d => (
+            <Texto key={d} estilo="rotulo" tom="suave" className="flex-1 text-center text-micro">
+              {'DSTQQSS'[deYmd(d).getDay()]}
+            </Texto>
+          ))}
+        </View>
         {[0, 7, 14].map(i => (
           <View key={i} className="flex-row gap-1.5">
             {ult.slice(i, i + 7).map(d => (

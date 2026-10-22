@@ -4,8 +4,8 @@
    "+ copo"); o pedido que vence hoje, inteiro, acima da lista; a linha do mercado e a "Para você responder (N)",
    que abre o sino; o que você já fez hoje, recolhido; depois das 20h, o Amanhã; o Próximo passo; e, no fim, a linha da casa
    e o Editar (os blocos que a pessoa liga). Só o que é seu. */
-import { useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { useMemo, useRef, useState, type ComponentRef } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Bell, CalendarDays, Check, ChevronDown, ChevronRight, Film, ListChecks, ShoppingCart } from 'lucide-react-native';
 
@@ -47,6 +47,9 @@ export default function Hoje() {
   /* o pedido que vence hoje vai inteiro no alto; os outros viram a linha "Para você responder", que abre o sino */
   const P = pedidosDoHoje(sino.pedidos);
   const [verMais, setVerMais] = useState(false);
+  /* o toque no número de atrasadas da capa rola até a lista do dia */
+  const rolagem = useRef<ComponentRef<typeof ScrollView>>(null);
+  const yLista = useRef(0);
   const [verFeitas, setVerFeitas] = useState(false);
   /* a conta que varia, dividida ou em outra moeda abre a mesma janela de pagar de Dinheiro */
   const [pagarConta, setPagarConta] = useState<{ c: Conta; k: string } | null>(null);
@@ -134,6 +137,7 @@ export default function Hoje() {
 
   return (
     <Tela
+      rolagem={rolagem}
       titulo="Hoje"
       contexto={dia[0].toUpperCase() + dia.slice(1)}
       cabecalho={
@@ -146,9 +150,27 @@ export default function Hoje() {
       }>
       {/* 1. Agora: uma coisa só, com o toque que resolve */}
       <Capa className="mb-6">
-        <Texto estilo="rotulo" className="text-capa-texto opacity-75">
-          {ag?.estado === 'atrasado' ? `Venceu · ${h!.nAtrasadas} para pôr em dia` : 'Agora'}
-        </Texto>
+        {ag?.estado === 'atrasado' && h!.nAtrasadas > 1 ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${h!.nAtrasadas} atrasadas: ver a lista`}
+            onPress={() =>
+              rolagem.current?.scrollTo({
+                y: Math.max(0, yLista.current - 16),
+                animated: true,
+              })
+            }
+            className="-my-3 flex-row items-center gap-1 self-start py-3 opacity-75 active:opacity-50">
+            <Texto estilo="rotulo" className="text-capa-texto">
+              {`Venceu · ${h!.nAtrasadas} atrasadas`}
+            </Texto>
+            <Icone icone={ChevronRight} tamanho={14} cor="capa-texto" />
+          </Pressable>
+        ) : (
+          <Texto estilo="rotulo" className="text-capa-texto opacity-75">
+            {ag?.estado === 'atrasado' ? 'Venceu' : 'Agora'}
+          </Texto>
+        )}
         {ag ? (
           <>
             <Texto estilo="titulo" className="mt-2 font-regular text-capa-texto" numberOfLines={2}>
@@ -192,21 +214,23 @@ export default function Hoje() {
 
       {/* 3. O resto do dia */}
       {resto.length ? (
-        <Grupo rotulo={`Depois · ${resto.length}`}>
-          {(verMais ? resto : vis).map(linha)}
-          {nMais ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ expanded: verMais }}
-              onPress={() => setVerMais(v => !v)}
-              className="min-h-toque flex-row items-center px-4 py-3">
-              <Texto className="flex-1 font-media">{verMais ? 'Ver menos' : `Ver mais ${nMais}`}</Texto>
-              <Icone icone={verMais ? ChevronDown : ChevronRight} tamanho={18} cor="muted-foreground" />
-            </Pressable>
-          ) : null}
-        </Grupo>
+        <View onLayout={e => (yLista.current = e.nativeEvent.layout.y)}>
+          <Grupo rotulo={`Para hoje · ${resto.length}`}>
+            {(verMais ? resto : vis).map(linha)}
+            {nMais ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ expanded: verMais }}
+                onPress={() => setVerMais(v => !v)}
+                className="min-h-toque flex-row items-center px-4 py-3">
+                <Texto className="flex-1 font-media">{verMais ? 'Ver menos' : `Ver mais ${nMais}`}</Texto>
+                <Icone icone={verMais ? ChevronDown : ChevronRight} tamanho={18} cor="muted-foreground" />
+              </Pressable>
+            ) : null}
+          </Grupo>
+        </View>
       ) : !ag && !carregando ? (
-        <Grupo rotulo="Depois">
+        <Grupo rotulo="Para hoje">
           <Vazio
             desenho={<IconeHomya nome="hoje" tamanho={26} cor={cores.foreground} />}
             titulo="Seu dia está livre"
@@ -218,7 +242,9 @@ export default function Hoje() {
 
       {/* 4. O mercado, todas as tarefas e o que espera a sua resposta, a um toque */}
       <Grupo>
-        {nCompras && bloco('mercado') ? <Linha icone={ShoppingCart} titulo="Mercado" valor={`${nCompras} ${nCompras === 1 ? 'item' : 'itens'}`} aoTocar={() => router.navigate('/compras')} /> : null}
+        {nCompras && bloco('mercado') ? (
+          <Linha icone={ShoppingCart} titulo="Mercado" valor={`${nCompras} ${nCompras === 1 ? 'item' : 'itens'}`} aoTocar={() => router.navigate('/compras')} />
+        ) : null}
         <Linha icone={ListChecks} titulo="Todas as tarefas" valor={String(dados.tarefas.filter(t => t.status === 'open').length)} aoTocar={() => router.navigate('/tarefas')} />
         {P.resto.length ? <Linha icone={Bell} titulo="Para você responder" valor={String(P.n)} aoTocar={sino.abrir} /> : null}
       </Grupo>

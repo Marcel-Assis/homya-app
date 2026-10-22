@@ -50,6 +50,16 @@ export const degradeDe = (c: Cores, cor: Cor = 'grafico-1'): [string, string] =>
   return d ? [c[d[0]], c[d[1]]] : [c[cor], c[cor]];
 };
 
+/* o botão principal e o + do menu no degradê da marca (Gus 22/10, opção B): a ponta de cada paleta, com o texto que passa no
+   contraste; o Grafite fica sem cor, em preto (branco no escuro). O escolhido (segmentado) fica em preto ou branco e as fichas em tom suave */
+export const BRILHO_DO_BOTAO: Record<Paleta, { de: [Cor, Cor]; tinta: 'capa-texto' | 'capa' } | null> = {
+  indigo: { de: ['brilho-1', 'brilho-2'], tinta: 'capa-texto' },
+  magenta: { de: ['brilho-2', 'brilho-1'], tinta: 'capa-texto' },
+  laranja: { de: ['brilho-2', 'brilho-4'], tinta: 'capa' },
+  ameixa: { de: ['brilho-3', 'brilho-1'], tinta: 'capa-texto' },
+  grafite: null,
+};
+
 const BASE: Record<Modo, Cores> = {
   claro: {
     background: '#FAFAF8', foreground: '#000000', card: '#FFFFFF', 'card-foreground': '#000000',
