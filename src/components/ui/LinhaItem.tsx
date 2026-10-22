@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
-import { Check, type LucideIcon } from 'lucide-react-native';
+import { Check, ChevronRight, type LucideIcon } from 'lucide-react-native';
 
 import { cn } from '@/lib/cn';
 import { Icone } from './Icone';
@@ -30,9 +30,11 @@ type Props = {
   rotuloTocar?: string;
   /* o círculo abre uma janela antes de concluir (a conta que pede o valor): não fica marcado no toque */
   abreAntes?: boolean;
+  /* a linha que abre outro lugar (as contas atrasadas do Hoje): o › no fim */
+  seta?: boolean;
 };
 
-export function LinhaItem({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConcluir, rotuloConcluir, feito, aoDesmarcar, aoTocar, rotuloTocar, abreAntes, marca }: Props) {
+export function LinhaItem({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConcluir, rotuloConcluir, feito, aoDesmarcar, aoTocar, rotuloTocar, abreAntes, marca, seta }: Props) {
   const [marcado, setMarcado] = useState(!!feito);
   useEffect(() => setMarcado(!!feito), [feito]);
   const det = detalhe.filter(Boolean);
@@ -89,6 +91,7 @@ export function LinhaItem({ titulo, detalhe = [], estado = 'normal', direita, ic
           {direita}
         </Texto>
       ) : null}
+      {seta ? <Icone icone={ChevronRight} cor="muted-foreground" tamanho={18} /> : null}
     </View>
   );
 }

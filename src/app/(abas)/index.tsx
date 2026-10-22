@@ -7,7 +7,7 @@
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Bell, CalendarDays, Check, ChevronRight, Film, ListChecks, ShoppingCart } from 'lucide-react-native';
+import { Bell, CalendarDays, Check, Film, ListChecks, ShoppingCart, Wallet } from 'lucide-react-native';
 
 import { useAbrirAnotar } from '@/components/Anotar';
 import { JanelaFilmes } from '@/components/casa/Filmes';
@@ -49,9 +49,7 @@ export default function Hoje() {
   /* o pedido que vence hoje vai inteiro no alto; os outros viram a linha "Para você responder", que abre o sino */
   const P = pedidosDoHoje(sino.pedidos);
   const [verMais, setVerMais] = useState(false);
-  /* o toque no número de atrasadas da capa rola até a lista do dia */
   const rolagem = useRef<ComponentRef<typeof ScrollView>>(null);
-  const yLista = useRef(0);
   const [verFeitas, setVerFeitas] = useState(false);
   /* a conta que varia, dividida ou em outra moeda abre a mesma janela de pagar de Dinheiro */
   const [pagarConta, setPagarConta] = useState<{ c: Conta; k: string } | null>(null);
@@ -106,9 +104,12 @@ export default function Hoje() {
     ) : i.tipo === 'filme' ? (
       <LinhaItem key={i.id} titulo={i.titulo} detalhe={i.detalhe} estado={i.estado} icone={Film} aoTocar={() => setFilme(i.ref)} rotuloTocar={`Filme ${i.titulo}`} />
     ) : i.tipo === 'atrasadas' ? (
+      /* a carteira e o › no lugar do círculo: a linha abre Dinheiro, não paga as contas de uma vez */
       <LinhaItem
         key={i.id}
         titulo={i.titulo}
+        icone={Wallet}
+        seta
         detalhe={i.detalhe}
         estado={i.estado}
         direita={(i.est ? '~' : '') + brl(i.valor)}
@@ -152,27 +153,10 @@ export default function Hoje() {
       }>
       {/* 1. Agora: uma coisa só, com o toque que resolve */}
       <Capa className="mb-6">
-        {ag?.estado === 'atrasado' && h!.nAtrasadas > 1 ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${h!.nAtrasadas} atrasadas: ver a lista`}
-            onPress={() =>
-              rolagem.current?.scrollTo({
-                y: Math.max(0, yLista.current - 16),
-                animated: true,
-              })
-            }
-            className="-my-3 flex-row items-center gap-1 self-start py-3 opacity-75 active:opacity-50">
-            <Texto estilo="rotulo" className="text-capa-texto">
-              {`Venceu · ${h!.nAtrasadas} atrasadas`}
-            </Texto>
-            <Icone icone={ChevronRight} tamanho={14} cor="capa-texto" />
-          </Pressable>
-        ) : (
-          <Texto estilo="rotulo" className="text-capa-texto opacity-75">
-            {ag?.estado === 'atrasado' ? 'Venceu' : 'Agora'}
-          </Texto>
-        )}
+        {/* só a mais urgente, sem o número de atrasadas: o número já está no título "Para hoje" logo abaixo */}
+        <Texto estilo="rotulo" className="text-capa-texto opacity-75">
+          {ag?.estado === 'atrasado' ? 'Venceu' : 'Agora'}
+        </Texto>
         {ag ? (
           <>
             <Texto estilo="titulo" className="mt-2 font-regular text-capa-texto" numberOfLines={2}>
@@ -209,14 +193,14 @@ export default function Hoje() {
 
       {/* 2. O pedido que vence hoje (votação que fecha, surpresa, sequência), com a resposta na linha */}
       {P.alto ? (
-        <Grupo rotulo="Para você responder">
+        <Grupo rotulo="Vence hoje">
           <LinhaPedido p={P.alto} />
         </Grupo>
       ) : null}
 
       {/* 3. O resto do dia */}
       {resto.length ? (
-        <View onLayout={e => (yLista.current = e.nativeEvent.layout.y)}>
+        <View>
           <Grupo rotulo={`Para hoje · ${resto.length}`}>
             {(verMais ? resto : vis).map(i => (vis.includes(i) ? linha(i) : <Abre key={i.id}>{linha(i)}</Abre>))}
             {nMais ? (
@@ -249,31 +233,30 @@ export default function Hoje() {
         ) : null}
         <Linha icone={ListChecks} titulo="Suas tarefas" valor={String(filtrar(dados.tarefas, 'seu', eu ?? '', dados.membros).length)} aoTocar={() => router.navigate('/tarefas')} />
         {P.resto.length ? <Linha icone={Bell} titulo="Para você responder" valor={String(P.n)} aoTocar={sino.abrir} /> : null}
-      </Grupo>
-
-      {/* 5. O que já foi feito, recolhido */}
-      {h?.feitas.length ? (
-        <Grupo>
+        {/* o que já foi feito, recolhido na última linha dos atalhos */}
+        {h?.feitas.length ? (
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ expanded: verFeitas }}
             onPress={() => setVerFeitas(v => !v)}
             className="min-h-toque flex-row items-center gap-3 px-4 py-3">
-            <Icone icone={Check} tamanho={20} cor="success" />
+            <View className="w-6 items-center">
+              <Icone icone={Check} tamanho={20} cor="success" />
+            </View>
             <Texto className="flex-1">
               {h.feitas.length} {h.feitas.length === 1 ? 'feita' : 'feitas'} hoje
             </Texto>
             <SetaQueGira aberta={verFeitas} />
           </Pressable>
-          {verFeitas
-            ? h.feitas.map(c => (
-                <Abre key={c.id}>
-                  <LinhaItem titulo={c.title} feito rotuloConcluir={`Desmarcar ${c.title}`} aoDesmarcar={() => (desconcluir(c), aviso(`${c.title}: volta para a lista`))} />
-                </Abre>
-              ))
-            : null}
-        </Grupo>
-      ) : null}
+        ) : null}
+        {verFeitas && h
+          ? h.feitas.map(c => (
+              <Abre key={c.id}>
+                <LinhaItem titulo={c.title} feito rotuloConcluir={`Desmarcar ${c.title}`} aoDesmarcar={() => (desconcluir(c), aviso(`${c.title}: volta para a lista`))} />
+              </Abre>
+            ))
+          : null}
+      </Grupo>
 
       {/* 6. Planejar amanhã à noite, o Próximo passo e, no fim, a porta da Casa */}
       {bloco('amanha') ? <BlocoAmanha /> : null}
