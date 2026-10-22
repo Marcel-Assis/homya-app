@@ -216,6 +216,14 @@ projeto de produção do Supabase: só com o ok do Marcel ou do Gus):
 - **Parar de…** (Quit Genius, Smoke Free): hábito pronto `quit` (`regras/habitos/parar.ts`, migração v158 no `casa-em-dia`). Os dias
   sem, o recorde, quanto sobrou no bolso pelo custo por dia, "Guardar R$ X" num objetivo de juntar dinheiro (a ligação com Dinheiro)
   e "Tive uma recaída" (um registro em `goal_entries`). Nasce Só eu. O PWA não mostra esse tipo.
+- **Treino série a série** (Hevy, Strong): na janela do treino (`eu/Registrar.tsx`, regras em `regras/habitos/treino.ts`), cada série
+  com peso e repetições e a última vez ao lado; o círculo marca a série e começa o descanso (60 s, 90 s ou 2 min, `cfg.rest`), que vibra
+  no fim. Cada exercício é um registro do dia (`anotarExercicio`, pela nota `exercício|…`). A evolução mostra o maior peso de cada treino
+  e o recorde. Em Eu, o segundo hábito de Mover (o treino, quando há corrida) ganha cartão.
+- **Dieta com custo e kcal** (MyFitnessPal, Yazio): a janela da dieta tem as kcal e a proteína de hoje contra o alvo, quanto custa no
+  período contra a verba, o que mais pesa e o que comprar, com a troca mais barata. O alvo (`cfg.kt` ou `cfg.body`, em
+  `regras/habitos/energia.ts`) vem do corpo (Mifflin-St Jeor, perder −500, ganhar +300) ou é escrito; o treino e a corrida do dia
+  somam a ele. As refeições com horário entram no Hoje (`refeicoesNoHoje`), e o círculo marca que comeu.
 - **Todo mês nos seus gastos** (Mobills, Rocket Money): em Dinheiro, o gasto que se repete por 2 meses ou mais com valor parecido
   vira sugestão de conta (`regras/assinaturas.ts`); "Não é" esconde neste aparelho.
 - **Limites do mês** (YNAB): com o Plano feito, Dinheiro mostra quanto ainda dá em cada tipo, e o Novo gasto diz "ainda dá R$ X".
