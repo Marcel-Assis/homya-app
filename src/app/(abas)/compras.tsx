@@ -3,7 +3,7 @@
    a verba e o botão que leva ao mercado; logo abaixo, o campo "Anotar item" (com o código de barras); depois a lista em grade,
    na ordem do corredor; o que costuma acabar, num toque; e as últimas compras, com o Histórico e os Preços. */
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Share, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, Share, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { CalendarDays, ChartLine, House, ListOrdered, Lock, Plus, Receipt, ScanBarcode, Share2, ShoppingCart, Store, Wallet } from 'lucide-react-native';
 
@@ -15,7 +15,7 @@ import { JanelaMercado, type PagMercado } from '@/components/compras/Mercado';
 import { JanelaNota } from '@/components/compras/NotaFiscal';
 import { JanelaNovaLista, ListaOutra } from '@/components/compras/Outras';
 import { JanelaCompra } from '@/components/compras/UmaCompra';
-import { Capa, Grupo, Icone, Linha, Texto, Vazio, useAviso } from '@/components/ui';
+import { Capa, Grupo, Icone, Linha, LinhaItem, Texto, Vazio, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { IconeProduto } from '@/components/IconeProduto';
 import { useCompras } from '@/dados/compras';
@@ -86,10 +86,9 @@ export default function Compras() {
 
 function ListaMercado() {
   const { dados, carregando } = useDados();
-  const { anotarItem } = useCompras();
+  const { anotarItem, alternar } = useCompras();
   const aviso = useAviso();
   const router = useRouter();
-  const { width } = useWindowDimensions();
   const [aberto, setAberto] = useState<ItemLista | null>(null);
   const [aberta, setAberta] = useState<Compra | null>(null);
   const [codigo, setCodigo] = useState(false);
@@ -118,8 +117,6 @@ function ListaMercado() {
     void Share.share({ message: t });
   };
   const acabar = costumaAcabar(dados.frequentes, dados.compras);
-  /* a grade: 3 por linha no celular (343 px úteis no iPhone SE), 4 no tablet */
-  const util = Math.min(width, 640) - 32, porLinha = util >= 480 ? 4 : 3, lado = Math.floor((util - (porLinha - 1) * 8) / porLinha);
 
   const anotar = (t: string, qtd?: string | null) => {
     const r = anotarItem(t, qtd);
@@ -179,39 +176,22 @@ function ListaMercado() {
         }
       />
 
-      {/* 3. A lista, em grade, na ordem do corredor */}
+      {/* 3. A lista em linhas com o círculo (como no resto do app), na ordem do corredor; o círculo põe no carrinho */}
       {lista.length ? (
-        <View className="mb-6">
-          <Texto estilo="rotulo" tom="suave" className="mb-2 px-4" accessibilityRole="header">
-            {`Na lista · ${lista.length}`}
-          </Texto>
-          <View className="flex-row flex-wrap gap-2">
-            {lista.map(i => {
-              const s = SECOES[secaoDe(i.title, dados.secoes)];
-              return (
-                <Pressable
-                  key={i.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={[i.title, i.quantity, s.nome].filter(Boolean).join(', ')}
-                  onPress={() => setAberto(i)}
-                  style={{ width: lado }}
-                  className="min-h-[104px] justify-between rounded-lg border border-border bg-card p-3 active:bg-accent">
-                  <IconeProduto titulo={i.title} escolhas={dados.secoes} />
-                  <View>
-                    <Texto estilo="detalhe" numberOfLines={2} className="font-media">
-                      {i.title}
-                    </Texto>
-                    {i.quantity ? (
-                      <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
-                        {i.quantity}
-                      </Texto>
-                    ) : null}
-                  </View>
-                </Pressable>
-              );
-            })}
-          </View>
-        </View>
+        <Grupo rotulo={`Na lista · ${lista.length}`}>
+          {lista.map(i => (
+            <LinhaItem
+              key={i.id}
+              titulo={i.title}
+              figura={<IconeProduto titulo={i.title} escolhas={dados.secoes} tamanho={20} />}
+              detalhe={i.quantity ? [i.quantity] : []}
+              rotuloConcluir={`Pôr ${i.title} no carrinho`}
+              aoConcluir={() => aviso(`No carrinho: ${i.title}`, { desfazer: alternar(i) })}
+              aoTocar={() => setAberto(i)}
+              rotuloTocar={`Abrir ${i.title}`}
+            />
+          ))}
+        </Grupo>
       ) : !carregando ? (
         <Grupo rotulo="Na lista">
           <Vazio icone={ShoppingCart} titulo="Lista em dia" texto="Anote no campo acima o que acabou, ou toque num item que costuma acabar." />

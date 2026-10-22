@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Check, Receipt, Repeat, Store } from 'lucide-react-native';
 
-import { Botao, Campo, Fichas, Grupo, Icone, Janela, Linha, Texto, useAviso } from '@/components/ui';
+import { Botao, Campo, CirculoDoItem, Fichas, Grupo, Janela, Linha, Texto, useAviso } from '@/components/ui';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { chaveProduto } from '@/dados/regras/anotar';
@@ -139,20 +139,15 @@ function Item({
   return (
     <View>
       <View className="mb-4 flex-row items-center gap-3">
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Pôr ${item.title} no carrinho`}
-          onPress={() => {
+        <CirculoDoItem
+          rotulo={`Pôr ${item.title} no carrinho`}
+          aoTocar={() => {
             if (!atual.current()) return;
             salvar.current = () => true;
             aoFechar();
             aviso(`No carrinho: ${item.title}`, { desfazer: alternar(item) });
           }}
-          className="h-11 w-11 items-center justify-center">
-          <View className={cn('h-7 w-7 items-center justify-center rounded-full border-2 border-muted-foreground')}>
-            <Icone icone={Check} tamanho={14} cor="muted-foreground" />
-          </View>
-        </Pressable>
+        />
         <View className="flex-1">
           <Campo rotulo="Nome do item" value={titulo} onChangeText={t => (setTitulo(t), setErro({}))} maxLength={80} returnKeyType="done" erro={erro.titulo} />
         </View>

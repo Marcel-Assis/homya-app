@@ -3,6 +3,7 @@
    terminada (o tempo do hábito) soma 1 no dia. Meditar é o mesmo relógio, sem o círculo mandar. */
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, View } from 'react-native';
+import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { ChevronLeft, ChevronRight, Coffee, Ear, Eye, Flower, Hand } from 'lucide-react-native';
 
 import { Botao, Icone, Janela, Segmentado, Texto, useAviso } from '@/components/ui';
@@ -10,6 +11,7 @@ import { useHabitos } from '@/dados/habitos';
 import { num, type Habito } from '@/dados/regras/habitos';
 import { ATERRAR, cfgCalma, fase, PASSOS, relogio, sessoesHoje } from '@/dados/regras/habitos/respirar';
 import { useTema } from '@/tema/TemaProvider';
+import { degradeDe } from '@/tema/tokens';
 
 export function Respirar({ aberta, g, aoFechar }: { aberta: boolean; g?: Habito | null; aoFechar: () => void }) {
   const [modo, setModo] = useState<'respirar' | 'aterrar'>('respirar');
@@ -74,10 +76,20 @@ function Guiada({ g, aoFim }: { g: Habito | null; aoFim: () => void }) {
   return (
     <View className="items-center">
       <View className="my-6 h-64 w-64 items-center justify-center">
+        {/* o círculo no degradê da marca, como todo progresso do app */}
         <Animated.View
-          style={{ width: 256, height: 256, borderRadius: 128, backgroundColor: cores.primary, opacity: 0.18, transform: [{ scale: meditar ? 0.85 : escala }] }}
-          className="absolute"
-        />
+          /* o Animated do React Native não lê className: a posição vai no style, para o texto ficar dentro do círculo */
+          style={{ position: 'absolute', width: 256, height: 256, opacity: 0.3, transform: [{ scale: meditar ? 0.85 : escala }] }}>
+          <Svg width={256} height={256}>
+            <Defs>
+              <LinearGradient id="respirar" x1="0" y1="0" x2="1" y2="1">
+                <Stop offset="0" stopColor={degradeDe(cores)[0]} />
+                <Stop offset="1" stopColor={degradeDe(cores)[1]} />
+              </LinearGradient>
+            </Defs>
+            <Circle cx={128} cy={128} r={128} fill="url(#respirar)" />
+          </Svg>
+        </Animated.View>
         <View className="items-center">
           <Texto estilo="titulo" className="text-center" accessibilityLiveRegion="polite">
             {meditar ? 'Respire no seu ritmo' : PASSOS[i][1]}
@@ -89,7 +101,7 @@ function Guiada({ g, aoFim }: { g: Habito | null; aoFim: () => void }) {
           )}
         </View>
       </View>
-      <Texto estilo="detalhe" tom="suave" className="mb-6">
+      <Texto estilo="detalhe" tom="suave" className="mb-6 mt-4">
         {g ? (pronto ? `${relogio(seg)} · pronto, termine quando quiser` : `${relogio(seg)} de ${relogio(alvo)}`) : relogio(seg)}
       </Texto>
       <View className="w-full gap-3">

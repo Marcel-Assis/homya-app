@@ -7,7 +7,7 @@ import { Check, Circle, Eye, House, Pause, Play, Plus, Repeat, ShoppingCart, Tim
 
 import { LinhasDiaHora, lerHora } from '@/components/casa/Quando';
 import { DIAS_FICHAS, Erro, Rotulo, alternar } from '@/components/eu/campos';
-import { Abre, Botao, Campo, Escolha, Fichas, Grupo, Icone, Janela, SetaQueGira, Texto, type CampoRef, useAviso } from '@/components/ui';
+import { Abre, Botao, Campo, CirculoDoItem, Escolha, Fichas, Grupo, Icone, Janela, SetaQueGira, Texto, type CampoRef, useAviso } from '@/components/ui';
 import { acabou, continuar, iniciar, minutosDe, parar, pausar, tempoMedio, textoDoTempo, useCronometro } from '@/dados/cronometro';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
@@ -39,7 +39,7 @@ const CADA: [number, string][] = [
 const nomeCurto = (nome: string) => nome.split(' ')[0];
 
 function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: () => void }) {
-  const { dados, eu } = useDados();
+  const { dados, eu, concluir } = useDados();
   const { criar, salvar, excluir, pular, marcarPasso } = useTarefas();
   const aviso = useAviso();
   const hoje = hojeStr();
@@ -82,8 +82,23 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
   const vezes = proximasVezes(f);
   const comodos = comodosDe(dados.casa);
   return (
-    <Janela aberta titulo={t ? t.title : 'Nova tarefa'} aoFechar={fechar} aoSalvar={t ? fechar : undefined}>
-      <Campo rotulo="O quê" value={f.titulo} onChangeText={v => mudar({ titulo: v })} placeholder="Lavar a louça" maxLength={80} autoFocus={!t} erro={erros.titulo} />
+    <Janela aberta titulo={t ? 'Tarefa' : 'Nova tarefa'} aoFechar={fechar} aoSalvar={t ? fechar : undefined}>
+      {/* aberta para mudar, como o item de compra: o círculo de concluir ao lado do nome (salva o que mudou antes) */}
+      <View className="flex-row items-center gap-3">
+        {t ? (
+          <CirculoDoItem
+            rotulo={`Concluir ${t.title}`}
+            aoTocar={() => {
+              if (!gravar()) return;
+              aoFechar();
+              aviso(`Feita: ${f.titulo.trim() || t.title}`, { desfazer: concluir(t) });
+            }}
+          />
+        ) : null}
+        <View className="flex-1">
+          <Campo rotulo="O quê" value={f.titulo} onChangeText={v => mudar({ titulo: v })} placeholder="Lavar a louça" maxLength={80} autoFocus={!t} erro={erros.titulo} />
+        </View>
+      </View>
 
       {/* quando, quem e onde em linhas, como nos Ajustes do iPhone (Gus 22/10): o valor à direita, as opções abrem ali mesmo */}
       <Grupo>
@@ -230,10 +245,10 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
       <Passos passos={f.passos} aoMudar={passos => mudar({ passos })} />
 
       <View className="h-6" />
-      <Botao titulo={t ? 'Salvar' : 'Adicionar tarefa'} onPress={() => gravar() && aoFechar()} />
+      {/* a nova tem o botão no fim; a aberta salva pelo "Salvar" do alto, e aqui fica o Concluir com o tempo e quem fez */}
+      {t ? null : <Botao titulo="Adicionar tarefa" onPress={() => gravar() && aoFechar()} />}
       {t ? (
         <>
-          <View className="h-2" />
           <Concluir t={t} aoFeito={aoFechar} contorno />
           {t.recurrence_days ? (
             <Botao
@@ -267,16 +282,28 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
     const quem = t.assigned_to ? dados.membros.find(m => m.user_id === t.assigned_to)?.display_name : null;
     const por = dados.membros.find(m => m.user_id === t.created_by)?.display_name ?? 'outra pessoa';
     return (
-      <Janela aberta titulo={t.title} aoFechar={aoFechar}>
-        {/* a mesma palavra da lista: "Venceu ontem", em vermelho, quando passou do dia */}
-        <Texto className="mb-1 px-2" tom={venceu(t, hoje) ? 'atrasado' : 'normal'}>
-          {venceu(t, hoje)
-            ? textoVenceu(t.due_date, hoje).replace(/^v/, 'V')
-            : `Para ${diaFalado(t.due_date, hoje)}${t.due_time ? ` às ${t.due_time.slice(0, 5)}` : ''}`}
-        </Texto>
-        <Texto estilo="detalhe" tom="suave" className="mb-5 px-2">
-          {[rotuloRepetir(t.recurrence_days, regraDe(t)), quem ? `com ${quem}` : 'qualquer pessoa'].join(' · ')}
-        </Texto>
+      <Janela aberta titulo="Tarefa" aoFechar={aoFechar}>
+        {/* o nome grande com o círculo de concluir, e o quando embaixo com a mesma palavra da lista ("Venceu ontem", em vermelho) */}
+        <View className="mb-5 flex-row items-start gap-3">
+          <CirculoDoItem
+            rotulo={`Concluir ${t.title}`}
+            aoTocar={() => {
+              aoFechar();
+              aviso(`Feita: ${t.title}`, { desfazer: concluir(t) });
+            }}
+          />
+          <View className="flex-1 pt-1.5">
+            <Texto estilo="titulo">{t.title}</Texto>
+            <Texto estilo="detalhe" tom={venceu(t, hoje) ? 'atrasado' : 'suave'} className="mt-1">
+              {venceu(t, hoje)
+                ? textoVenceu(t.due_date, hoje).replace(/^v/, 'V')
+                : `Para ${diaFalado(t.due_date, hoje)}${t.due_time ? ` às ${t.due_time.slice(0, 5)}` : ''}`}
+            </Texto>
+            <Texto estilo="detalhe" tom="suave">
+              {[rotuloRepetir(t.recurrence_days, regraDe(t)), quem ? `com ${quem}` : 'qualquer pessoa'].join(' · ')}
+            </Texto>
+          </View>
+        </View>
         {t.subtasks?.length ? (
           <>
             <Rotulo>Passos</Rotulo>
@@ -287,7 +314,7 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
             </View>
           </>
         ) : null}
-        <Concluir t={t} aoFeito={aoFechar} />
+        <Concluir t={t} aoFeito={aoFechar} contorno />
         <Texto estilo="detalhe" tom="suave" className="mt-4 px-2">
           {`Quem criou muda esta tarefa: ${por}.`}
         </Texto>

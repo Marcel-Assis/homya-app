@@ -209,7 +209,12 @@ function Lista({ visao, setVisao, abrir }: { visao: Visao; setVisao: (v: Visao) 
         </View>
       ) : null}
       {busca ? <Campo rotulo="Buscar nas anotações" value={q} onChangeText={setQ} placeholder="Senha, receita, CNH…" autoCorrect={false} /> : null}
-      <Botao titulo="Nova anotação" icone={Plus} className="mb-6" onPress={() => abrir(null)} />
+      {/* criar em linha com +, num grupo só dela, como o Novo hábito do Eu (antes era um botão grande em degradê) */}
+      {xs.length ? (
+        <Grupo>
+          <Linha titulo="Nova anotação" icone={Plus} aoTocar={() => abrir(null)} />
+        </Grupo>
+      ) : null}
       {grupos.map(g => (
         <Grupo key={g.k} rotulo={g.nome || undefined}>
           {g.notas.map(n => (
@@ -226,7 +231,12 @@ function Lista({ visao, setVisao, abrir }: { visao: Visao; setVisao: (v: Visao) 
             botao={{ titulo: 'Limpar busca', aoTocar: () => setQ('') }}
           />
         ) : v === 'mine' ? (
-          <Vazio icone={NotebookPen} titulo="Suas anotações" texto="Guarde ideias, listas e o que quiser lembrar. Só você vê o que está aqui." />
+          <Vazio
+            icone={NotebookPen}
+            titulo="Suas anotações"
+            texto="Guarde ideias, listas e o que quiser lembrar. Só você vê o que está aqui."
+            botao={{ titulo: 'Nova anotação', aoTocar: () => abrir(null) }}
+          />
         ) : (
           <>
             <Vazio icone={NotebookPen} titulo={varias ? 'Nada da casa ainda' : 'Nenhuma anotação ainda'} texto="Anote o que todos precisam saber, como a senha do Wi-Fi:" />

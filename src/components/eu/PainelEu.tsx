@@ -15,7 +15,7 @@ import { HUMORES } from '@/dados/regras/habitos/humor';
 import { noite } from '@/dados/regras/habitos/sono';
 import { noAlvo, progresso, rotuloDoAnel } from '@/dados/regras/habitos/progresso';
 import { ICONE_HUMOR, IconeHabito } from './IconeHabito';
-import { deYmd, somarDias } from '@/lib/datas';
+import { curto, deYmd, somarDias } from '@/lib/datas';
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
 import { coresDe, degradeDe, type Cor } from '@/tema/tokens';
@@ -34,8 +34,14 @@ export function PainelEu({ ativos, c, aoAbrir, aoRespirar, aoLutar }: Props) {
         <View className="mb-3 flex-row flex-wrap justify-between gap-y-3">
           {ativos
             .filter(g => !nosAneis(g))
-            .map((g, i) => (
-              <Cartao key={g.id} g={g} c={c} cor={COR_CARTAO[i % COR_CARTAO.length]} aoAbrir={() => aoAbrir(g.id)} aoRespirar={() => aoRespirar(g)} aoLutar={() => aoLutar(g)} />
+            .map((g, i, xs) => (
+              <Cartao
+                key={g.id}
+                largo={xs.length % 2 === 1 && i === xs.length - 1}
+                g={g}
+                c={c}
+                cor={COR_CARTAO[i % COR_CARTAO.length]}
+                aoAbrir={() => aoAbrir(g.id)} aoRespirar={() => aoRespirar(g)} aoLutar={() => aoLutar(g)} />
             ))}
         </View>
       ) : null}
@@ -73,7 +79,8 @@ function Aneis({ ativos, c, aoAbrir }: { ativos: Habito[]; c: Ctx; aoAbrir: (id:
       deg: 'grafico-3',
     });
   }
-  const T = 128,
+  /* com um anel só (sem Mover e Dormir), a capa fica mais baixa */
+  const T = linhas.length > 1 ? 128 : 108,
     w = 11;
   return (
     <Capa className="mb-3">
@@ -99,6 +106,12 @@ function Aneis({ ativos, c, aoAbrir }: { ativos: Habito[]; c: Ctx; aoAbrir: (id:
               );
             })}
           </Svg>
+          {/* no centro, o número grande dos hábitos no alvo (o anel de fora) */}
+          <View className="absolute inset-0 items-center justify-center" pointerEvents="none">
+            <Texto estilo="numero" className="text-capa-texto">
+              {`${feitos}/${ativos.length}`}
+            </Texto>
+          </View>
         </View>
         <View className="flex-1 gap-2.5">
           {linhas.map(l => (
@@ -112,9 +125,12 @@ function Aneis({ ativos, c, aoAbrir }: { ativos: Habito[]; c: Ctx; aoAbrir: (id:
               <Texto estilo="rotulo" style={{ color: l.cor }}>
                 {l.nome}
               </Texto>
-              <Texto estilo="botao" className="text-capa-texto" numberOfLines={1}>
-                {l.valor}
-              </Texto>
+              {/* o valor dos Hábitos já está no centro do anel: aqui, só o nome e o "no alvo" */}
+              {l.id ? (
+                <Texto estilo="botao" className="text-capa-texto" numberOfLines={1}>
+                  {l.valor}
+                </Texto>
+              ) : null}
               {l.per ? (
                 <Texto estilo="detalhe" className="text-rotulo text-capa-texto opacity-60" numberOfLines={1}>
                   {l.per}
@@ -132,7 +148,8 @@ function Aneis({ ativos, c, aoAbrir }: { ativos: Habito[]; c: Ctx; aoAbrir: (id:
 const COR_CARTAO: Cor[] = ['grafico-1', 'grafico-2', 'grafico-3', 'grafico-4'];
 
 /* um cartão por hábito: o nome, o número grande e o toque do dia no canto, na cor do cartão */
-function Cartao({ g, c, cor, aoAbrir, aoRespirar, aoLutar }: { g: Habito; c: Ctx; cor: Cor; aoAbrir: () => void; aoRespirar: () => void; aoLutar: () => void }) {
+/* largo: o último quando sobra sozinho na fileira ocupa a largura toda (com um hábito só, a metade da direita ficava vazia) */
+function Cartao({ g, c, cor, largo, aoAbrir, aoRespirar, aoLutar }: { g: Habito; c: Ctx; cor: Cor; largo?: boolean; aoAbrir: () => void; aoRespirar: () => void; aoLutar: () => void }) {
   const { cores } = useTema();
   const { marcar, definirDia } = useHabitos();
   const aviso = useAviso();
@@ -196,7 +213,7 @@ function Cartao({ g, c, cor, aoAbrir, aoRespirar, aoLutar }: { g: Habito; c: Ctx
       onPress={aoAbrir}
       accessibilityRole="button"
       accessibilityLabel={`${g.title}: ${R.aria}`}
-      className="min-h-[132px] w-[48.5%] justify-between overflow-hidden rounded-lg border border-border bg-card p-4 active:opacity-80">
+      className={cn('min-h-[132px] justify-between overflow-hidden rounded-lg border border-border bg-card p-4 active:opacity-80', largo ? 'w-full' : 'w-[48.5%]')}>
       {/* a cor do cartão: a linha de degradê no alto, o ícone, o número e o botão do toque */}
       <FioDoAlto de={degradeDe(cores, cor)} />
       <View>
@@ -239,21 +256,23 @@ function Cartao({ g, c, cor, aoAbrir, aoRespirar, aoLutar }: { g: Habito; c: Ctx
   );
 }
 
-/* a Constância: os últimos 21 dias (um quadradinho por dia, cheio quando você registrou algum hábito) e a sequência */
+/* a Constância: as 3 últimas semanas, uma por linha, de segunda a domingo, com a data da segunda à esquerda
+   (como em Tarefas › Mês); um ponto por dia, cheio quando você registrou algum hábito, e a sequência */
 function Constancia({ ativos, c }: { ativos: Habito[]; c: Ctx }) {
   const { cores } = useTema();
   const ids = new Set(c.habitos.map(g => g.id));
   const dias = new Set(c.entradas.filter(e => e.user_id === c.eu && ids.has(e.goal_id)).map(e => e.on_day));
   if (!ativos.length || !dias.size) return null;
-  const ult = Array.from({ length: 21 }, (_, i) => somarDias(c.hoje, i - 20));
+  const seg = somarDias(c.hoje, -((deYmd(c.hoje).getDay() + 6) % 7));
+  const semanas = [-14, -7, 0].map(o => somarDias(seg, o));
   let seq = 0;
   for (let d = dias.has(c.hoje) ? c.hoje : somarDias(c.hoje, -1); dias.has(d); d = somarDias(d, -1)) seq++;
-  const n = ult.filter(d => dias.has(d)).length;
+  const n = semanas.flatMap(s0 => Array.from({ length: 7 }, (_, i) => somarDias(s0, i))).filter(d => d <= c.hoje && dias.has(d)).length;
   return (
     <View
       className="mb-6 overflow-hidden rounded-lg border border-border bg-card p-4"
       accessible
-      accessibilityLabel={`Constância: ${n} dos últimos 21 dias com registro. Sequência de ${seq} dias.`}>
+      accessibilityLabel={`Constância: ${n} dias com registro nas últimas 3 semanas. Sequência de ${seq} dias.`}>
       <FioDoAlto de={degradeDe(cores, 'grafico-1')} />
       <View className="mb-3 flex-row items-baseline justify-between">
         <Texto estilo="detalhe" className="font-semi">
@@ -264,21 +283,30 @@ function Constancia({ ativos, c }: { ativos: Habito[]; c: Ctx }) {
         </Texto>
       </View>
       <View className="gap-2">
-        {/* a inicial do dia em cima de cada coluna: a última coluna é hoje, em destaque */}
+        {/* as iniciais de segunda a domingo; a coluna de hoje em destaque */}
         <View className="flex-row" importantForAccessibility="no-hide-descendants">
-          {ult.slice(14).map(d => (
-            <Texto key={d} estilo="rotulo" tom={d === c.hoje ? 'normal' : 'suave'} className={cn('flex-1 text-center text-micro', d === c.hoje && 'font-semi')}>
-              {'DSTQQSS'[deYmd(d).getDay()]}
+          <View className="w-12" />
+          {'STQQSSD'.split('').map((l, i) => (
+            <Texto key={i} estilo="rotulo" tom={somarDias(seg, i) === c.hoje ? 'normal' : 'suave'} className={cn('flex-1 text-center', somarDias(seg, i) === c.hoje && 'font-semi')}>
+              {l}
             </Texto>
           ))}
         </View>
-        {/* um ponto por dia: cheio no degradê da marca quando teve registro; hoje ganha o anel na cor de destaque */}
-        {[0, 7, 14].map(i => (
-          <View key={i} className="flex-row">
-            {ult.slice(i, i + 7).map(d => (
+        {/* um ponto por dia: cheio no degradê da marca quando teve registro; hoje ganha o anel na cor de destaque; os dias que ainda não chegaram ficam só no contorno */}
+        {semanas.map(s0 => (
+          <View key={s0} className="flex-row items-center">
+            <Texto estilo="rotulo" tom="suave" className="w-12">
+              {curto(s0)}
+            </Texto>
+            {Array.from({ length: 7 }, (_, i) => somarDias(s0, i)).map(d => (
               <View key={d} className="flex-1 items-center">
                 <View className={cn('h-8 w-8 items-center justify-center rounded-full', d === c.hoje && 'border-2 border-primary')}>
-                  <View className={cn('overflow-hidden rounded-full', d === c.hoje ? 'h-5 w-5' : 'h-6 w-6', !dias.has(d) && 'bg-muted')}>
+                  <View
+                    className={cn(
+                      'overflow-hidden rounded-full',
+                      d === c.hoje ? 'h-5 w-5' : 'h-6 w-6',
+                      d > c.hoje ? 'border border-border' : !dias.has(d) && 'bg-muted',
+                    )}>
                     {dias.has(d) ? <FundoBrilho de={degradeDe(cores, 'grafico-1')} /> : null}
                   </View>
                 </View>
