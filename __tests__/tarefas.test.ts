@@ -1,6 +1,6 @@
 /* Tarefas: a lista por dia, repetir (dias da semana, dia do mês, a cada N dias) e o formulário. Hoje é quarta, 21/10/2026. */
 import type { Tarefa } from '../src/dados/regras/hoje';
-import { IDEIAS, agendaDoDia, agrupar, caiNoDia, colunasDe, comodoDaIdeia, compraDoPasso, detalheDaTarefa, fmtMin, frequenciaDaIdeia, proximoDaVez, tarefaDaIdeia, temIdeia, tempoGasto, gradeDoMes, erroDaTarefa, formDe, porDia, proximaData, proximasVezes, rotuloRepetir } from '../src/dados/regras/tarefas';
+import { IDEIAS, agendaDoDia, agrupar, comExtras, caiNoDia, colunasDe, comodoDaIdeia, compraDoPasso, detalheDaTarefa, fmtMin, frequenciaDaIdeia, proximoDaVez, tarefaDaIdeia, temIdeia, tempoGasto, gradeDoMes, erroDaTarefa, formDe, porDia, proximaData, proximasVezes, rotuloRepetir } from '../src/dados/regras/tarefas';
 
 const H = '2026-10-21';
 const t = (p: Partial<Tarefa>) => ({ id: p.title ?? 'x', title: 'x', due_date: H, due_time: null, recurrence_days: null, opts: null, status: 'open', ...p }) as Tarefa;
@@ -188,4 +188,16 @@ test('tempo gasto: semana a partir da segunda, comparação e por tarefa', () =>
   expect(T.porDia).toHaveLength(7);
   expect([T.comTempo, T.feitas]).toEqual([3, 4]);
   expect(fmtMin(95)).toBe('1 h 35 min');
+});
+
+test('a lista mostra os compromissos e o mercado no dia deles, e um dia só com compromisso aparece', () => {
+  const es = [
+    { id: 'e1', title: 'Dentista', on_day: '2026-10-23', at_time: '14:00', end_day: null, private: false, created_by: 'b', yearly: false },
+    { id: 'e2', title: 'Segredo', on_day: H, at_time: null, end_day: null, private: true, created_by: 'b', yearly: false },
+  ];
+  const gs = comExtras(porDia([t({ title: 'a' }), t({ title: 'z', due_date: '2026-10-30' })], H), es, { dia: '2026-10-24', hora: null, n: 4 }, H, 'a');
+  expect(gs.map(g => g.rotulo)).toEqual(['Hoje', 'Sexta', 'Sábado', 'Depois']);
+  expect(gs[0].extras).toEqual([]);
+  expect(gs[1].extras.map(x => x.tipo)).toEqual(['compromisso']);
+  expect(gs[2].extras).toEqual([{ tipo: 'mercado', id: 'mercado', hora: null, n: 4 }]);
 });

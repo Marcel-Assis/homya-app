@@ -36,6 +36,31 @@ export function porDia(ts: Tarefa[], hoje: string): GrupoTarefas[] {
   return [...gs.values()];
 }
 
+/* os compromissos e a ida ao mercado nos dias da lista (viewUpcoming do PWA): no alto do dia, pela hora. Só nos 7 dias que a
+   lista mostra por nome (hoje e os próximos 6); um dia que só tem compromisso também aparece. O mercado só com algo na lista */
+export type Extra = { tipo: 'compromisso'; id: string; hora: string | null; e: Compromisso } | { tipo: 'mercado'; id: string; hora: string | null; n: number };
+export type GrupoComExtras = GrupoTarefas & { extras: Extra[] };
+export function comExtras(gs: GrupoTarefas[], es: Compromisso[], mercado: { dia: string | null; hora: string | null; n: number }, hoje: string, eu: string): GrupoComExtras[] {
+  const out: GrupoComExtras[] = gs.map(g => ({ ...g, extras: [] }));
+  for (let i = 0; i < 7; i++) {
+    const d = somarDias(hoje, i);
+    const ex: Extra[] = es
+      .filter(e => compromissoHoje(e, d) && (!e.private || e.created_by === eu))
+      .map(e => ({ tipo: 'compromisso' as const, id: e.id, hora: e.at_time ? e.at_time.slice(0, 5) : null, e }));
+    if (mercado.dia === d && mercado.n > 0) ex.push({ tipo: 'mercado', id: 'mercado', hora: mercado.hora ? mercado.hora.slice(0, 5) : null, n: mercado.n });
+    if (!ex.length) continue;
+    ex.sort((a, b) => (a.hora ?? '').localeCompare(b.hora ?? ''));
+    let g = out.find(x => x.chave === d);
+    if (!g) {
+      g = { chave: d, rotulo: i === 0 ? 'Hoje' : i === 1 ? 'Amanhã' : DIAS[new Date(`${d}T12:00:00`).getDay()], tarefas: [], extras: [] };
+      const depois = out.findIndex(x => x.chave === 'depois' || (x.chave !== 'atrasadas' && x.chave > d));
+      out.splice(depois < 0 ? out.length : depois, 0, g);
+    }
+    g.extras = ex;
+  }
+  return out;
+}
+
 /* o detalhe da linha (no máximo duas coisas): a hora ou quando venceu, e com quem está quando não é com você */
 export function detalheDaTarefa(t: Tarefa, eu: string, membros: Membro[], hoje: string) {
   const quando = venceu(t, hoje) ? textoVenceu(t.due_date, hoje) : t.due_date < hoje && ehFreq(t) ? 'pede atenção' : t.due_time ? t.due_time.slice(0, 5) : '';
