@@ -21,6 +21,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'abastecer', titulo: 'Abastecer o carro', onde: 'Dinheiro › Carro', palavras: 'abastecer abasteci gasolina etanol posto recarga', ir: { janela: 'abastecer' }, parte: 'carro' },
   { id: 'habito', titulo: 'Novo hábito', onde: 'Eu', palavras: 'habito objetivo agua corrida treino leitura sono dieta estudo meditar humor', ir: { janela: 'habito' }, parte: 'goals' },
   { id: 'habitos', titulo: 'Seus hábitos', onde: 'Eu', palavras: 'habitos objetivos semana mes respirar calma', ir: { rota: '/eu' }, parte: 'goals' },
+  { id: 'projetos', titulo: 'Projetos', onde: 'Tarefas', palavras: 'projeto etapas reforma mudanca obra quarto bebe planejar', ir: { rota: '/tarefas?abrir=projetos' }, parte: 'goals' },
   { id: 'notas', titulo: 'Anotações', onde: 'Casa', palavras: 'anotacoes notas ideias bloco diario lembrete pasta', ir: { janela: 'notas' } },
   { id: 'casa', titulo: 'Casa', onde: 'Menu', palavras: 'meta premio semana pontos liga ranking mural regras filmes comodos faxina convidar convite', ir: { rota: '/casa' }, parte: 'casa' },
   { id: 'aparencia', titulo: 'Aparência', onde: 'Eu', palavras: 'cor cores tema escuro claro paleta', ir: { janela: 'aparencia' } },
