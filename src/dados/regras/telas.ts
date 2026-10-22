@@ -11,6 +11,14 @@ export const BLOCOS_HOJE: [string, string, boolean][] = [
   ['casa', 'Linha da casa', true],
 ];
 
+/* Editar Compras (SHEET listaedit do PWA, as mesmas chaves): o que a pessoa esconde no Mercado. Tudo começa ligado */
+export const BLOCOS_COMPRAS: [string, string, boolean][] = [
+  ['mercado', 'Dia do mercado', true],
+  ['verba', 'Verba na linha do mercado', true],
+  ['previsao', 'Previsão de gasto', true],
+  ['sugestao', 'Sugestões de repetir', true],
+];
+
 const VAZIA: Tela = { on: [], off: [], order: [], at: 0 };
 export const telaDe = (telas: Record<string, Tela> | null | undefined, t: string): Tela => ({ ...VAZIA, ...(telas?.[t] ?? {}) });
 export const ligadoNa = (c: Tela, k: string, padrao: boolean) => (c.on.includes(k) ? true : c.off.includes(k) ? false : padrao);
