@@ -49,7 +49,7 @@ export function ListaOutra({ lista }: { lista: string }) {
         </Texto>
         <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80" numberOfLines={2}>
           {falta.length && prev.conhecidos
-            ? `Deve dar uns ${brl(prev.total)}${prev.conhecidos < prev.de ? ` (pelo preço de ${prev.conhecidos})` : ''}`
+            ? `Deve dar uns ${brl(Math.round(prev.total)).replace(/,00$/, '')}${prev.conhecidos < prev.de ? ` (pelo preço de ${prev.conhecidos})` : ''}`
             : falta.length
               ? 'Ponha o preço no item para ver quanto deve dar.'
               : 'Anote abaixo o que precisa.'}

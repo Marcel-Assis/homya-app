@@ -3,9 +3,9 @@
    Campos na ordem o quê → quando → quem → como; o botão principal no fim dos campos; Excluir embaixo, com Desfazer. */
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Undo2 } from 'lucide-react-native';
+import { Calendar, Repeat, Undo2, User } from 'lucide-react-native';
 
-import { Botao, Campo, Grupo, Icone, Janela, LinhaChave, Segmentado, Texto, useAviso } from '@/components/ui';
+import { Botao, Campo, Escolha, Grupo, Icone, Janela, LinhaChave, QuemVe, Segmentado, Texto, useAberta, useAviso } from '@/components/ui';
 import { useCarro } from '@/dados/carro';
 import { useDados } from '@/dados/dados';
 import { lerValor } from '@/dados/regras/compras';
@@ -99,6 +99,7 @@ function Cadastro({ carro, aoFechar, aoCriar }: { carro: Carro | null; aoFechar:
   const [tipo, setTipo] = useState<'car' | 'moto'>(carro?.kind === 'moto' ? 'moto' : 'car');
   const [nome, setNome] = useState(carro?.name ?? '');
   const [soEu, setSoEu] = useState(!!carro?.private);
+  const [quemAberta, setQuemAberta] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const V = veiculo({ kind: tipo } as Carro),
     casa = dados.membros.length > 1;
@@ -133,18 +134,9 @@ function Cadastro({ carro, aoFechar, aoCriar }: { carro: Carro | null; aoFechar:
       <Campo rotulo="Nome" value={nome} onChangeText={v => (setNome(v), setErro(null))} placeholder={`Ex.: ${V.ex}`} maxLength={40} autoFocus={!carro} erro={erro} />
       {casa ? (
         <>
-          <Rotulo>Quem vê</Rotulo>
-          <View className="mb-2">
-            <Segmentado
-              rotulo="Quem vê"
-              opcoes={[
-                ['casa', 'A casa'],
-                ['eu', 'Só eu'],
-              ]}
-              valor={soEu ? 'eu' : 'casa'}
-              aoMudar={v => setSoEu(v === 'eu')}
-            />
-          </View>
+          <Grupo className="mb-2">
+            <QuemVe soEu={soEu} aoMudar={setSoEu} aberta={quemAberta} aoAbrir={() => setQuemAberta(x => !x)} />
+          </Grupo>
           <Nota>{soEu ? `Só você vê ${V.o}, os abastecimentos e os gastos.` : 'Todos da casa veem e anotam os abastecimentos.'}</Nota>
         </>
       ) : null}
@@ -186,6 +178,7 @@ function Abastecer({ l, c, aoFechar }: { l: Abastecimento | null; c: Carro; aoFe
   const [km, setKm] = useState(l?.km != null ? String(l.km) : '');
   const [dia, setDia] = useState(l?.on_day ?? hoje);
   const [quem, setQuem] = useState(l?.paid_by ?? l?.created_by ?? eu ?? '');
+  const ab = useAberta();
   const [erro, setErro] = useState<{ campo: 'valor' | 'litros' | 'km'; frase: string } | null>(null);
   const f = fuel,
     eletrico = f === 'k',
@@ -285,23 +278,29 @@ function Abastecer({ l, c, aoFechar }: { l: Abastecimento | null; c: Carro; aoFe
             : `Para medir o km por ${uw}, anote o km do painel.`
           : `O km por ${uw} é medido de ${eletrico ? 'uma carga completa à outra' : 'um tanque cheio ao outro'}.`}
       </Nota>
-      <Rotulo>Quando</Rotulo>
-      <View className="mb-5">
-        <Segmentado rotulo="Quando" opcoes={dias(hoje).some(x => x[0] === dia) ? dias(hoje) : [...dias(hoje).slice(0, 2), [dia, curto(dia)]]} valor={dia} aoMudar={setDia} />
-      </View>
-      {membros.length > 1 && membros.length <= 3 ? (
-        <>
-          <Rotulo>Quem pagou</Rotulo>
-          <View className="mb-6">
-            <Segmentado
-              rotulo="Quem pagou"
-              opcoes={membros.map(m => [m.user_id, m.user_id === eu ? 'Eu' : m.display_name.split(' ')[0]] as [string, string])}
-              valor={quem}
-              aoMudar={setQuem}
-            />
-          </View>
-        </>
-      ) : null}
+      {/* quando e quem pagou: escolhas em linhas, como nas outras janelas */}
+      <Grupo className="mb-6">
+        <Escolha
+          titulo="Quando"
+          icone={Calendar}
+          opcoes={dias(hoje).some(x => x[0] === dia) ? dias(hoje) : [...dias(hoje).slice(0, 2), [dia, curto(dia)]]}
+          valor={dia}
+          aoEscolher={v => (setDia(v), ab.fechar())}
+          aberta={ab.aberta === 'quando'}
+          aoAbrir={() => ab.abrir('quando')}
+        />
+        {membros.length > 1 ? (
+          <Escolha
+            titulo="Quem pagou"
+            icone={User}
+            opcoes={membros.map(m => [m.user_id, m.user_id === eu ? 'Eu' : m.display_name.split(' ')[0]] as [string, string])}
+            valor={quem}
+            aoEscolher={v => (setQuem(v), ab.fechar())}
+            aberta={ab.aberta === 'quem'}
+            aoAbrir={() => ab.abrir('quem')}
+          />
+        ) : null}
+      </Grupo>
       <Botao titulo={l ? 'Salvar' : eletrico ? 'Salvar recarga' : 'Salvar abastecimento'} onPress={salvar} />
       {l ? (
         <Botao
@@ -338,6 +337,7 @@ function Verba({ c, aoFechar }: { c: Carro; aoFechar: () => void }) {
   const ls = dados.abastecimentos,
     f = ls.some(l => l.car_id === c.id && l.fuel === 'k') && ls.filter(l => l.car_id === c.id).every(l => l.fuel === 'k') ? 'k' : 'g';
   const [per, setPer] = useState(PERIODOS.some(p => p[0] === c.budget_period) ? c.budget_period! : 'week');
+  const [perAberta, setPerAberta] = useState(false);
   const [un, setUn] = useState(c.budget_unit === 'r' ? 'r' : 'l');
   const [v, setV] = useState(c.budget ? (c.budget_unit === 'r' ? escrito(c.budget) : String(c.budget).replace('.', ',')) : '');
   const [erro, setErro] = useState<string | null>(null);
@@ -355,10 +355,17 @@ function Verba({ c, aoFechar }: { c: Carro; aoFechar: () => void }) {
   };
   return (
     <View>
-      <Rotulo>Vale para</Rotulo>
-      <View className="mb-5">
-        <Segmentado rotulo="Vale para" opcoes={PERIODOS.map(x => [x[0], x[1]] as [string, string])} valor={per} aoMudar={setPer} />
-      </View>
+      <Grupo className="mb-5">
+        <Escolha
+          titulo="Vale para"
+          icone={Repeat}
+          opcoes={PERIODOS.map(x => [x[0], x[1]] as [string, string])}
+          valor={per}
+          aoEscolher={v => (setPer(v), setPerAberta(false))}
+          aberta={perAberta}
+          aoAbrir={() => setPerAberta(x => !x)}
+        />
+      </Grupo>
       <Rotulo>Como definir</Rotulo>
       <View className="mb-2">
         <Segmentado

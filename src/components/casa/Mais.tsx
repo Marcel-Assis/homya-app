@@ -10,7 +10,6 @@ import { Grupo, Janela, Linha, LinhaChave, Texto } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import { useJogo, useMural, usePode } from '@/dados/pontos';
 import { chavesDaCasa, ordemNa, type ChaveDaCasa } from '@/dados/regras/linhasDaCasa';
-import { emojiDaCasa } from '@/dados/regras/editarCasa';
 import { valorDosFilmes } from '@/dados/regras/filmes';
 import { valorDasNotas } from '@/dados/regras/notas';
 import { telaDe } from '@/dados/regras/telas';
@@ -68,7 +67,7 @@ export function MaisDaCasa() {
       ) : null}
       {pode('house') ? (
         <Grupo>
-          <Linha icone={House} titulo="Editar casa" valor={`${emojiDaCasa(dados.casa.avatar)} ${dados.casa.nome}`.trim()} aoTocar={() => setAberta('editar')} />
+          <Linha icone={House} titulo="Editar casa" aoTocar={() => setAberta('editar')} />
         </Grupo>
       ) : null}
       <JanelaNotas aberta={aberta === 'notas'} aoFechar={fechar} />

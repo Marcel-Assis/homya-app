@@ -13,7 +13,7 @@ import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { novoId } from '@/dados/fila';
 import { comodosDe } from '@/dados/regras/casa';
-import type { Passo, Tarefa } from '@/dados/regras/hoje';
+import { textoVenceu, venceu, type Passo, type Tarefa } from '@/dados/regras/hoje';
 import { colunasDe, compraDoPasso, erroDaTarefa, formDe, podeMudar, proximasVezes, regraDe, rotuloRepetir, type FormTarefa, type TipoRepetir } from '@/dados/regras/tarefas';
 import { useTarefas } from '@/dados/tarefas';
 import { curto, diaFalado, hojeStr, somarDias } from '@/lib/datas';
@@ -268,7 +268,12 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
     const por = dados.membros.find(m => m.user_id === t.created_by)?.display_name ?? 'outra pessoa';
     return (
       <Janela aberta titulo={t.title} aoFechar={aoFechar}>
-        <Texto className="mb-1 px-2">{`Para ${diaFalado(t.due_date, hoje)}${t.due_time ? ` às ${t.due_time.slice(0, 5)}` : ''}`}</Texto>
+        {/* a mesma palavra da lista: "Venceu ontem", em vermelho, quando passou do dia */}
+        <Texto className="mb-1 px-2" tom={venceu(t, hoje) ? 'atrasado' : 'normal'}>
+          {venceu(t, hoje)
+            ? textoVenceu(t.due_date, hoje).replace(/^v/, 'V')
+            : `Para ${diaFalado(t.due_date, hoje)}${t.due_time ? ` às ${t.due_time.slice(0, 5)}` : ''}`}
+        </Texto>
         <Texto estilo="detalhe" tom="suave" className="mb-5 px-2">
           {[rotuloRepetir(t.recurrence_days, regraDe(t)), quem ? `com ${quem}` : 'qualquer pessoa'].join(' · ')}
         </Texto>

@@ -310,7 +310,7 @@ function FormDaConta({ conta, mes, aoFechar }: { conta: Conta | null; mes: strin
           />
         </>
       ) : (
-        <Botao titulo="Criar conta" onPress={() => salvar() && aoFechar()} />
+        <Botao titulo="Adicionar conta" onPress={() => salvar() && aoFechar()} />
       )}
     </View>
   );
@@ -625,7 +625,7 @@ function FormGasto({ g, aoFim }: { g: Gasto | null; aoFim: () => void }) {
         ) : null}
       </Grupo>
       {cartao ? <Nota>Este gasto entrou na fatura de um cartão: ele soma na conta do cartão, não no dia.</Nota> : null}
-      <Botao titulo={g ? 'Salvar' : 'Anotar gasto'} onPress={salvar} />
+      <Botao titulo={g ? 'Salvar' : 'Adicionar gasto'} onPress={salvar} />
       {g ? (
         <Botao
           titulo="Excluir"

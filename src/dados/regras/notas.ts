@@ -37,15 +37,27 @@ export const tituloDa = (n: Pick<Nota, 'body'>) =>
   )
     .trim()
     .slice(0, 80) || 'Sem título';
+/* a senha não aparece na lista (só ao abrir a anotação): na linha que fala de senha, ou em toda a nota com senha no título,
+   o que vem depois do ":" (ou a linha inteira) vira •••••• */
+const SENHA = /\b(senhas?|password|pin)\b/i;
+const esconder = (l: string, tudo: boolean) => {
+  const i = l.indexOf(':');
+  if (i > 0 && (tudo || SENHA.test(l.slice(0, i)))) return `${l.slice(0, i + 1)} ••••••`;
+  return tudo ? '••••••' : l;
+};
 /* a prévia sem o "- " das listas */
-export const restoDa = (n: Pick<Nota, 'body'>) =>
-  String(n.body || '')
+export const restoDa = (n: Pick<Nota, 'body'>) => {
+  const ls = String(n.body || '')
     .split('\n')
     .map(l => l.trim().replace(/^(?:[-•*–]|\d{1,3}[.)])\s+/, ''))
-    .filter(Boolean)
+    .filter(Boolean);
+  const tudo = SENHA.test(ls[0] ?? '');
+  return ls
     .slice(1)
+    .map(l => esconder(l, tudo))
     .join(' · ')
     .slice(0, 90);
+};
 export const itensDa = (n: Pick<Nota, 'items'> | null | undefined) => (Array.isArray(n?.items) ? n.items : []);
 export const quandoMudou = (n: Nota) => n.updated_at || n.created_at;
 
