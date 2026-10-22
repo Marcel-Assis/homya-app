@@ -15,7 +15,7 @@ export function JanelaSuporte({ aberta, aoFechar }: { aberta: boolean; aoFechar:
   const [codigo, setCodigo] = useState<Codigo>(null);
   const [enviando, setEnviando] = useState(false);
   const pedir = async (a: keyof typeof FN) => {
-    setEnviando(true);
+    if (a !== 'ver') setEnviando(true);
     const r = await supabase.rpc(FN[a]).then(
       x => x,
       () => ({ data: null, error: { message: '' } }),
