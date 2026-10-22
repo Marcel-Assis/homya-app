@@ -93,6 +93,12 @@ export function progresso(g: Habito, c: Ctx): Progresso {
 
 /* hábito que falta no período, ou o pronto que pede algo hoje (goalForToday) */
 export const pedeHoje = (g: Habito, c: Ctx) => g.status === 'active' && podeMarcar(g, c) && ((g.kind === 'habit' && progresso(g, c).pct < 1) || !!KIT[g.kind]?.hoje?.(g, c));
+/* no alvo (o anel Hábitos do Eu): bateu o alvo do período, ou não tem alvo em número e hoje não pede nada (o humor marcado).
+   O estudo em 0 de 2h não está no alvo, mesmo sem "pedir" no Hoje */
+export function noAlvo(g: Habito, c: Ctx) {
+  const P = progresso(g, c);
+  return P.pct >= 1 || (!(P.alvo > 0) && !pedeHoje(g, c));
+}
 
 /* ordem: o que falta no período, o mais perto de bater, o prazo mais próximo (goalsForHome) */
 export function ordemDeHoje(gs: Habito[], c: Ctx) {

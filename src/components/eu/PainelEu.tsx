@@ -12,7 +12,7 @@ import { cfgDe, doDia, num, podeMarcar, type Ctx, type Habito } from '@/dados/re
 import { AGUA, aguaDoDia, ml } from '@/dados/regras/habitos/agua';
 import { HUMORES } from '@/dados/regras/habitos/humor';
 import { noite } from '@/dados/regras/habitos/sono';
-import { pedeHoje, progresso, rotuloDoAnel } from '@/dados/regras/habitos/progresso';
+import { noAlvo, progresso, rotuloDoAnel } from '@/dados/regras/habitos/progresso';
 import { ICONE_HUMOR, IconeHabito } from './IconeHabito';
 import { somarDias } from '@/lib/datas';
 import { cn } from '@/lib/cn';
@@ -47,12 +47,12 @@ export function PainelEu({ ativos, c, aoAbrir, aoRespirar, aoLutar }: Props) {
 function Aneis({ ativos, c, aoAbrir }: { ativos: Habito[]; c: Ctx; aoAbrir: (id: string) => void }) {
   const { paleta } = useTema();
   const k = coresDe('escuro', paleta);
-  /* em dia hoje: nada pendente para hoje (o de hoje feito, ou hoje não pede) */
-  const feitos = ativos.filter(g => !pedeHoje(g, c)).length;
+  /* no alvo: o que bateu o alvo do período (o estudo em 0 de 2h não conta como feito) */
+  const feitos = ativos.filter(g => noAlvo(g, c)).length;
   const mov = ativos.filter(g => MOVER.includes(g.kind));
   const dorme = ativos.find(g => g.kind === 'sleep');
   const linhas: { id?: string; nome: string; valor: string; per?: string; pct: number; cor: string; deg: Cor }[] = [
-    { nome: 'Hábitos', valor: `${feitos} de ${ativos.length}`, per: 'em dia hoje', pct: ativos.length ? feitos / ativos.length : 0, cor: k['grafico-3'], deg: 'grafico-1' },
+    { nome: 'Hábitos', valor: `${feitos} de ${ativos.length}`, per: 'no alvo', pct: ativos.length ? feitos / ativos.length : 0, cor: k['grafico-3'], deg: 'grafico-1' },
   ];
   if (mov.length) {
     const P = mov.map(g => progresso(g, c)),
