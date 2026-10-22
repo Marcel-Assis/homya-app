@@ -54,7 +54,7 @@ test('cada um faz os seus passos em sequência, a partir da hora marcada', () =>
 test('a linha do cômodo: atrasadas antes, depois a sua vez hoje, depois quando é a próxima', () => {
   expect(resumoDoComodo(ctx({ tarefas: [t('a', '2026-10-19'), t('b', '2026-10-20'), t('c', hoje)] }), 'cozinha')).toEqual({ texto: '2 atrasadas', estado: 'atrasado' });
   expect(resumoDoComodo(ctx({ tarefas: [t('c', hoje, { assigned_to: 'eu' })] }), 'cozinha')).toEqual({ texto: 'Sua vez hoje', estado: 'hoje' });
-  expect(resumoDoComodo(ctx({ tarefas: [t('d', '2026-10-22')] }), 'cozinha').texto).toBe('Amanhã');
+  expect(resumoDoComodo(ctx({ tarefas: [t('d', '2026-10-22')] }), 'cozinha').texto).toBe('Limpar amanhã');
   expect(resumoDoComodo(ctx(), 'cozinha').texto).toBe('Sem tarefas');
 });
 
