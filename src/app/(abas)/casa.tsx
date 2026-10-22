@@ -118,7 +118,7 @@ export default function Casa() {
             accessibilityLabel={`${m.user_id === eu ? 'Você' : m.display_name}, ${ehDependente(m) ? 'dependente' : 'responsável'}`}
             onPress={() => (m.user_id === eu ? setPerfil(true) : setMorador(m.user_id))}
             className="min-h-toque flex-row items-center gap-3 px-4 py-2 active:bg-accent">
-            <Avatar nome={m.display_name} tamanho={32} foto={m.photo} borda={m.border} />
+            <Avatar nome={m.display_name} tamanho={32} foto={m.photo} emoji={m.avatar} borda={m.border} />
             <Texto className="flex-1" numberOfLines={1}>
               {m.user_id === eu ? `${m.display_name} (você)` : m.display_name}
             </Texto>
@@ -160,7 +160,7 @@ function Pilha({ ctx }: { ctx: CtxCasa }) {
     <View className="mb-2 flex-row" accessible accessibilityLabel={`${ctx.membros.length} pessoas na casa`}>
       {ms.map((m, i) => (
         <View key={m.user_id} className={i ? '-ml-2.5' : ''}>
-          <Avatar nome={m.display_name} tamanho={30} foto={m.photo} />
+          <Avatar nome={m.display_name} tamanho={30} foto={m.photo} emoji={m.avatar} />
         </View>
       ))}
     </View>
@@ -200,7 +200,7 @@ function CapaDaSemana({ ctx, aoTocar }: { ctx: CtxCasa; aoTocar: () => void }) {
           <View className="mt-4 flex-row flex-wrap gap-x-4 gap-y-2">
             {P.por.map(r => (
               <View key={r.m.user_id} className="flex-row items-center gap-1.5">
-                <Avatar nome={r.m.display_name} tamanho={22} foto={r.m.photo} />
+                <Avatar nome={r.m.display_name} tamanho={22} foto={r.m.photo} emoji={r.m.avatar} />
                 <Texto estilo="detalhe" className="font-semi text-capa-texto">
                   {r.p}
                 </Texto>
@@ -286,7 +286,7 @@ function LinhaEvento({ e, ctx, aoVotar }: { e: Evento; ctx: CtxCasa; aoVotar: (v
           <Icone icone={Vote} tamanho={16} />
         </View>
       ) : (
-        <Avatar nome={m?.display_name ?? 'Alguém'} tamanho={32} foto={m?.photo} />
+        <Avatar nome={m?.display_name ?? 'Alguém'} tamanho={32} foto={m?.photo} emoji={m?.avatar} />
       )}
       <View className="flex-1">
         <Texto numberOfLines={2}>{e.texto}</Texto>

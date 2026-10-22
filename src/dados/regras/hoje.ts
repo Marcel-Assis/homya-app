@@ -1,7 +1,7 @@
 /* O que entra no Hoje, sem tela e sem rede (testado em __tests__/hoje.test.ts). As mesmas regras do PWA (hojeRows em js/home.js):
    só o que é seu (com você, só seu ou de qualquer pessoa da casa); primeiro o que venceu, depois o que tem hora, em ordem,
    e por fim o que é para hoje sem hora. A conta que outra pessoa paga fica em Dinheiro, não no seu Hoje. */
-import { deYmd, diaLocal, diasNoMes, hora, mesChave, minutosDe, somarMeses } from '@/lib/datas';
+import { deYmd, diaLocal, diasNoMes, hora, mesChave, minutosDe, somarDias, somarMeses } from '@/lib/datas';
 import type { ItemCarro } from './carro';
 import type { Habito } from './habitos/base';
 
@@ -94,12 +94,22 @@ export type Dados = { tarefas: Tarefa[]; conclusoes: Conclusao[]; contas: Conta[
 /* uma linha do Hoje: o que é, o detalhe (no máximo duas partes) e o estado da cor do detalhe */
 export type ItemHoje =
   | { tipo: 'tarefa'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: string | null; t: Tarefa }
-  | { tipo: 'conta'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; c: Conta; mes: string; valor: number | null; moeda?: string | null; simples: boolean }
+  | { tipo: 'conta'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; c: Conta; mes: string; valor: number | null; est?: boolean; moeda?: string | null; simples: boolean }
   | { tipo: 'compromisso'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: string | null; e: Compromisso }
   /* o gasto do carro vencido ou de hoje (troca de óleo, revisão) e o hábito que pede algo hoje: montados em hoje-mais.ts */
   | { tipo: 'carro'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; it: ItemCarro; valor: number | null }
-  | { tipo: 'habito'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; g: Habito };
+  | { tipo: 'habito'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; g: Habito }
+  /* a sessão de filme da casa marcada para hoje (no PWA, uma linha de Para hoje): abre o filme, onde se diz se vai */
+  | { tipo: 'filme'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: string; ref: string };
 export type Estado = 'atrasado' | 'hoje' | 'normal';
+
+/* limpeza por frequência (isFreq do PWA): repete e pede atenção aos poucos, então não "atrasa" */
+export const ehFreq = (t: Pick<Tarefa, 'recurrence_days' | 'opts'>) => !!t.recurrence_days && !!(t.opts as { f?: unknown } | null)?.f;
+/* venceu (isLate do PWA, a mesma regra no Hoje, em Tarefas, na Agenda e no sino): aberta, antes de hoje e sem ser por frequência.
+   A mãe com tarefas dentro não atrasa sozinha (agrupar, em tarefas.ts) */
+export const venceu = (t: Pick<Tarefa, 'status' | 'due_date' | 'recurrence_days' | 'opts'>, hoje: string) => t.status === 'open' && t.due_date < hoje && !ehFreq(t);
+/* o texto de quando venceu, igual em todo lugar: "venceu ontem" ou "venceu 12/10" */
+export const textoVenceu = (dia: string, hoje: string) => (dia.slice(0, 10) === somarDias(hoje, -1) ? 'venceu ontem' : `venceu ${dia.slice(8, 10)}/${dia.slice(5, 7)}`);
 
 /* forMe do PWA (js/core.js): com você, sem ninguém, ou com alguém que já não mora na casa */
 export const ehMinha = (t: { assigned_to: string | null }, eu: string, membros: Membro[]) =>
@@ -144,7 +154,9 @@ function contasDoDia(d: Dados, eu: string, hoje: string) {
       if (k !== agora && c.created_at && venc < diaLocal(c.created_at)) continue; // venceu antes de existir no Homya
       if (c.assigned_to && c.assigned_to !== eu && !c.private && d.membros.some(m => m.user_id === c.assigned_to)) continue; // outra pessoa paga
       const atrasada = venc < hoje;
-      const valor = pg ? Number(pg.amount) : c.amount != null && !c.variable ? Number(c.amount) : null;
+      /* a que varia (luz, água): o valor do mês anterior como estimativa, como em Dinheiro (o "~" na frente) */
+      const ant = !pg && c.variable ? pagamentoDe(c, somarMeses(k, c.yearly ? -12 : -1), d.pagamentos) : null;
+      const valor = pg ? Number(pg.amount) : c.amount != null && !c.variable ? Number(c.amount) : ant ? Number(ant.amount) : null;
       out.push({
         tipo: 'conta',
         id: `${c.id}:${k}`,
@@ -152,6 +164,7 @@ function contasDoDia(d: Dados, eu: string, hoje: string) {
         c,
         mes: k,
         valor,
+        est: !!ant,
         /* a conta em dólar ou euro mostra o valor na moeda dela (o pagamento já anotado fica em real) */
         moeda: !pg && c.currency && c.currency !== 'BRL' ? c.currency : null,
         simples: ehSimples(c) && !pg,
@@ -175,14 +188,13 @@ export type Hoje = { itens: ItemHoje[]; agora: ItemHoje | null; feitas: Conclusa
 /* agoraMin: os minutos do dia agora (para escolher o que vem "Agora": o que venceu, senão o próximo com hora, senão o primeiro).
    mais: o carro e os hábitos de hoje (hoje-mais.ts); o carro vencido entra com o que venceu, o de hoje e os hábitos no fim,
    como em hojeRows do PWA. O "Agora" é sempre uma tarefa, conta ou compromisso: o carro e o hábito têm o toque deles na linha. */
-export function montarHoje(d: Dados, eu: string, hoje: string, agoraMin: number, mais: { carro?: ItemHoje[]; habitos?: ItemHoje[] } = {}): Hoje {
+export function montarHoje(d: Dados, eu: string, hoje: string, agoraMin: number, mais: { carro?: ItemHoje[]; habitos?: ItemHoje[]; filmes?: ItemHoje[] } = {}): Hoje {
   const abertas = d.tarefas.filter(t => t.status === 'open' && t.due_date <= hoje && ehMinha(t, eu, d.membros));
-  const freq = (t: Tarefa) => !!t.recurrence_days && t.recurrence_days <= 7; // limpeza que se repete: pede atenção, não "atrasa"
-  const atrasadas = abertas.filter(t => t.due_date < hoje && !freq(t)).sort((a, b) => a.due_date.localeCompare(b.due_date));
+  const atrasadas = abertas.filter(t => venceu(t, hoje)).sort((a, b) => a.due_date.localeCompare(b.due_date));
   const doDia = abertas.filter(t => !atrasadas.includes(t));
   const linhaT = (t: Tarefa): ItemHoje => {
-    const late = t.due_date < hoje && !freq(t);
-    const det = [late ? `venceu ${t.due_date.slice(8)}/${t.due_date.slice(5, 7)}` : t.due_time ? hora(t.due_time.slice(0, 5)) : ''];
+    const late = venceu(t, hoje);
+    const det = [late ? textoVenceu(t.due_date, hoje) : t.due_time ? hora(t.due_time.slice(0, 5)) : ''];
     if (t.private) det.push('só eu');
     return { tipo: 'tarefa', id: t.id, titulo: t.title, t, hora: t.due_time ? t.due_time.slice(0, 5) : null, estado: late ? 'atrasado' : 'normal', detalhe: det.filter(Boolean) };
   };
@@ -201,7 +213,7 @@ export function montarHoje(d: Dados, eu: string, hoje: string, agoraMin: number,
 
   const carro = mais.carro ?? [];
   const vencidas = [...contas.filter(c => c.estado === 'atrasado'), ...carro.filter(c => c.estado === 'atrasado'), ...atrasadas.map(linhaT)];
-  const comHora = [...doDia.filter(t => t.due_time).map(linhaT), ...comps.filter(c => c.hora)].sort((a, b) => minutosDe(a.hora!) - minutosDe(b.hora!));
+  const comHora = [...doDia.filter(t => t.due_time).map(linhaT), ...comps.filter(c => c.hora), ...(mais.filmes ?? [])].sort((a, b) => minutosDe(a.hora!) - minutosDe(b.hora!));
   const semHora = [
     ...comps.filter(c => !c.hora),
     ...contas.filter(c => c.estado === 'hoje'),

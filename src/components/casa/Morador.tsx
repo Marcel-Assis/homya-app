@@ -27,7 +27,7 @@ export function JanelaMorador({ uid, aoFechar }: { uid: string | null; aoFechar:
             className="mb-6 items-center gap-1"
             accessible
             accessibilityLabel={[m.display_name, jogo ? tituloDe(ctx, m.user_id) : '', dep ? 'dependente' : ''].filter(Boolean).join(', ')}>
-            <Avatar nome={m.display_name} tamanho={88} borda={jogo ? bordaDe(ctx, m.user_id) : null} foto={m.photo} />
+            <Avatar nome={m.display_name} tamanho={88} borda={jogo ? bordaDe(ctx, m.user_id) : null} foto={m.photo} emoji={m.avatar} />
             <Texto estilo="titulo" className="mt-2 text-center" numberOfLines={2}>
               {m.display_name}
             </Texto>

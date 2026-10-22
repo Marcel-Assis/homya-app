@@ -101,7 +101,7 @@ export type Stats = {
   weeks?: { ws: string; goal: number }[] | null;
 };
 export type Presente = { from: string | null; carry: number; owned: number[]; today: boolean; day?: string };
-export type MembroPerfil = { user_id: string; display_name: string; title?: string | null; border?: number | null; steps_stage?: number | null; photo?: string | null };
+export type MembroPerfil = { user_id: string; display_name: string; title?: string | null; border?: number | null; steps_stage?: number | null; photo?: string | null; avatar?: string | null };
 
 /* o que as contas leem */
 export type CtxPerfil = {

@@ -129,7 +129,7 @@ export function ProximoPasso() {
         membros: dados.membros.length,
         sozinho: dados.casa.sozinho,
         contasDaCasa: eus?.role === 'dependent' || ocultos.includes('bills') ? null : dados.contas.length > 0,
-        habitos: ocultos.includes('goals') ? null : dados.habitos.filter(g => g.created_by === eu).length,
+        habitos: ocultos.includes('goals') ? null : dados.habitos.filter(g => g.created_by === eu && g.kind !== 'steps').length,
         avisos: !avisosNoAparelho || avisos.estado === 'indisponivel' || avisos.estado === 'carregando' ? null : avisos.estado === 'ligado',
         guias,
         aparencia: false,
@@ -181,7 +181,7 @@ export function ProximoPasso() {
       <View className="mb-6">
         {cabeca('Próximo passo', () => esconder(kCel, setCelVista), 'Fechar')}
         <View className="flex-row items-center gap-3 rounded-lg border border-border bg-card px-4 py-3">
-          <Avatar nome={eus.display_name} foto={eus.photo} borda={STEP_BORDER} tamanho={40} />
+          <Avatar nome={eus.display_name} foto={eus.photo} emoji={eus.avatar} borda={STEP_BORDER} tamanho={40} />
           <View className="flex-1">
             <Texto className="font-semi">Próximos passos concluídos!</Texto>
             <Texto estilo="detalhe" tom="suave">

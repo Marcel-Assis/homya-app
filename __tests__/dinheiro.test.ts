@@ -1,5 +1,5 @@
 /* Dinheiro: o valor de cada conta no mês, as atrasadas, a sobra e o livre para gastar. Hoje é quarta, 21/10/2026. */
-import { aPagarDoMes, atrasadas, dividasDaConta, emReal, faltaPagar, fixoEm, guardarValorAntigo, livreHoje, linhaDaConta, pagaNumToque, partesDaConta, tipoDoGasto, totalDoMes, valorDoMes, type DadosDinheiro } from '../src/dados/regras/dinheiro';
+import { aPagarDoMes, atrasadas, dividasDaConta, emReal, faltaPagar, fixoEm, guardarValorAntigo, livreHoje, linhaDaConta, mesDinheiro, pagaNumToque, partesDaConta, tipoDoGasto, totalDoMes, valorDoMes, type DadosDinheiro } from '../src/dados/regras/dinheiro';
 import { carroVence } from '../src/dados/regras/carro';
 import type { Conta, Pagamento } from '../src/dados/regras/hoje';
 
@@ -113,4 +113,12 @@ test('carro: a troca de óleo vence pela data ou pelo km, o que vier primeiro, e
   expect(carroVence([car], ls, [oleo], SET, H, () => true)).toEqual([]); // só no mês de hoje
   expect(emReal(10, 'USD', { USD: 5.42 })).toBe(54.2);
   expect(emReal(10, 'EUR', null)).toBeNull();
+});
+
+test('sem a cotação do dia, a conta em dólar da casa continua em Seu, fora do total', () => {
+  const d = base({ contas: [conta('curso', { amount: 19.9, currency: 'USD' })] });
+  const M = mesDinheiro(d, OUT, EU, H, false, 'eu');
+  const xs = aPagarDoMes(d, M, EU, H);
+  expect(xs.map(x => [x.c.id, x.falta, !!x.a.moeda, !!x.a.nada])).toEqual([['curso', 0, true, true]]);
+  expect(faltaPagar(xs, []).v).toBe(0);
 });

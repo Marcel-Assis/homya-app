@@ -1,12 +1,13 @@
 /* Para você responder: o que espera a sua resposta, de todas as áreas, como o HOJE_PEDIDOS do PWA (js/ui.js). O sino conta e
    mostra todos; o Hoje mostra inteiro um que vence hoje, acima da lista, e os outros na linha "Para você responder (N)".
    ord: 1 trava alguém (votar, topar a dupla), 2 vence (anotação, carro), 3 só avisa (surpresa, filme). lista: já é uma linha
-   de "Para hoje" e não conta de novo no Hoje (no PWA, a sessão de filme de hoje; aqui ela ainda não está em "Para hoje"). A tarefa que alguém passou para você fica só no sino,
+   de "Para hoje" e não conta de novo no Hoje (a sessão de filme de hoje, filmesNoHoje em hoje-mais.ts). A tarefa que alguém passou para você fica só no sino,
    e conta no número até você abrir o sino. */
 import { curto, diaLocal, diasEntre } from '@/lib/datas';
 import { carroDe, detalheDoItem, itensDo, proximaVez, veiculo, type Abastecimento, type Carro, type ItemCarro } from './carro';
 import { pedidosDaCasa, type CtxCasa, type Voto } from './casa';
 import { minhaParte, proximas, quando, semMinhaNota, type Filme, type ParteDoFilme } from './filmes';
+import { textoVenceu, venceu } from './hoje';
 import { textoDoVence, tituloDa, venceEm, type Nota } from './notas';
 import { textoDaMissao, DUO_BONUS, type Missao } from './pontos';
 
@@ -134,6 +135,7 @@ export function pedidos(e: Entrada): Pedido[] {
       ref: sessao.id,
       hoje: false,
       ord: 3,
+      lista: true,
     });
   else {
     const r = semMinhaNota(e.filmes, e.pessoasFilmes, c.eu, hoje).find(m => diasEntre(String(m.watched_on).slice(0, 10), hoje) <= 1);
@@ -151,7 +153,7 @@ export function pedidos(e: Entrada): Pedido[] {
         id: 't' + t.id,
         k: 'tarefa',
         texto: `${nome(t.created_by as string)} passou “${t.title}” para você`,
-        sub: d < 0 ? 'atrasada' : d === 0 ? 'para hoje' : d === 1 ? 'para amanhã' : `para ${curto(t.due_date)}`,
+        sub: venceu(t, hoje) ? textoVenceu(t.due_date, hoje) : d <= 0 ? 'para hoje' : d === 1 ? 'para amanhã' : `para ${curto(t.due_date)}`,
         quem: t.created_by as string,
         ref: t.id,
         hoje: false,

@@ -415,19 +415,22 @@ function PagarParte({ c, k, total, aoFechar, aoAbrirConta }: { c: Conta; k: stri
 /* ---------- gastos do dia a dia ---------- */
 type Pagina = { tipo: 'lista' } | { tipo: 'novo' } | { tipo: 'um'; g: Gasto };
 
-export function JanelaGastos({ aberta, mes, novo, aoFechar }: { aberta: boolean; mes: string; novo?: boolean; aoFechar: () => void }) {
-  return aberta ? <Gastos mes={mes} novo={!!novo} aoFechar={aoFechar} /> : null;
+/* so: os gastos que a linha de Dinheiro somou (a visão aberta: Seu, Da casa ou Tudo), para a lista bater com o número da linha;
+   nota: uma frase sobre o que ficou de fora (em Seu, os da casa já estão na sua parte) */
+type Recorte = { so?: string[]; nota?: string };
+export function JanelaGastos({ aberta, mes, novo, aoFechar, so, nota }: { aberta: boolean; mes: string; novo?: boolean; aoFechar: () => void } & Recorte) {
+  return aberta ? <Gastos mes={mes} novo={!!novo} aoFechar={aoFechar} so={so} nota={nota} /> : null;
 }
 
 /* a janela monta aberta: começa na lista do mês ou direto no Novo gasto */
-function Gastos({ mes, novo, aoFechar }: { mes: string; novo: boolean; aoFechar: () => void }) {
+function Gastos({ mes, novo, aoFechar, so, nota }: { mes: string; novo: boolean; aoFechar: () => void } & Recorte) {
   const [pg, setPg] = useState<Pagina>({ tipo: novo ? 'novo' : 'lista' });
   const titulo = pg.tipo === 'lista' ? `Gastos de ${nomeMes(mes)}` : pg.tipo === 'novo' ? 'Novo gasto' : pg.g.title;
   const lista = () => (novo ? aoFechar() : setPg({ tipo: 'lista' }));
   return (
     <Janela aberta titulo={titulo} aoFechar={aoFechar} aoVoltar={pg.tipo !== 'lista' && !novo ? lista : undefined}>
       {pg.tipo === 'lista' ? (
-        <ListaGastos mes={mes} aoAbrir={g => setPg({ tipo: 'um', g })} aoNovo={() => setPg({ tipo: 'novo' })} />
+        <ListaGastos mes={mes} so={so} nota={nota} aoAbrir={g => setPg({ tipo: 'um', g })} aoNovo={() => setPg({ tipo: 'novo' })} />
       ) : (
         <FormGasto key={pg.tipo === 'um' ? pg.g.id : 'novo'} g={pg.tipo === 'um' ? pg.g : null} aoFim={lista} />
       )}
@@ -435,14 +438,14 @@ function Gastos({ mes, novo, aoFechar }: { mes: string; novo: boolean; aoFechar:
   );
 }
 
-function ListaGastos({ mes, aoAbrir, aoNovo }: { mes: string; aoAbrir: (g: Gasto) => void; aoNovo: () => void }) {
+function ListaGastos({ mes, aoAbrir, aoNovo, so, nota }: { mes: string; aoAbrir: (g: Gasto) => void; aoNovo: () => void } & Recorte) {
   const { dados, eu } = useDados();
   const lista = useMemo(
     () =>
       dados.gastos
-        .filter(x => x.day.slice(0, 7) === mes.slice(0, 7) && (!x.private || x.user_id === eu))
+        .filter(x => x.day.slice(0, 7) === mes.slice(0, 7) && (!x.private || x.user_id === eu) && (!so || so.includes(x.id)))
         .sort((a, b) => b.day.localeCompare(a.day) || String(b.created_at).localeCompare(String(a.created_at))),
-    [dados.gastos, mes, eu],
+    [dados.gastos, mes, eu, so],
   );
   const total = lista.reduce((s, x) => s + Number(x.amount), 0);
   const nome = (id: string) => (id === eu ? 'você' : (dados.membros.find(m => m.user_id === id)?.display_name ?? 'alguém'));
@@ -451,7 +454,7 @@ function ListaGastos({ mes, aoAbrir, aoNovo }: { mes: string; aoAbrir: (g: Gasto
     <>
       <Botao titulo="Novo gasto" className="mb-6" onPress={aoNovo} />
       {lista.length ? (
-        <Grupo rotulo={`${lista.length} ${lista.length === 1 ? 'gasto' : 'gastos'} · ${brl(total)}`}>
+        <Grupo rotulo={`${lista.length} ${lista.length === 1 ? 'gasto' : 'gastos'} · ${brl(total)}`} nota={nota}>
           {lista.map(g => (
             <LinhaItem
               key={g.id}

@@ -130,7 +130,10 @@ export default function Analises() {
                   <Texto estilo="detalhe" tom="suave">
                     {k === agora && A.T.est ? 'Previsto no mês' : `Saiu em ${nomeMes(k)}`}
                   </Texto>
-                  <Texto estilo="numero">{brl(A.total)}</Texto>
+                  {/* em 344 px o total longo (R$ 1.091,35) diminui em vez de quebrar a linha */}
+                  <Texto estilo="numero" className={brl(A.total).length > 10 ? 'text-[22px] leading-[30px]' : undefined} numberOfLines={1} adjustsFontSizeToFit>
+                    {brl(A.total)}
+                  </Texto>
                   {A.ate ? (
                     <Texto estilo="detalhe" tom="suave" className="mt-1">
                       {`saiu até hoje ${brl(A.ate.agora)}${A.ate.antes > 0 ? ` · ${brl(A.ate.antes)} até ${curto(A.ate.dia)}` : ''}`}

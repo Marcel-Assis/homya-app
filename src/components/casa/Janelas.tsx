@@ -90,7 +90,7 @@ function Meta({ aoFechar }: { aoFechar: () => void }) {
         <Grupo rotulo="Esta semana" nota={`${P.total} de ${P.meta} pts · ${P.feitas} ${P.feitas === 1 ? 'tarefa feita' : 'tarefas feitas'}`}>
           {P.por.map(r => (
             <View key={r.m.user_id} className="min-h-toque flex-row items-center gap-3 px-4 py-2">
-              <Avatar nome={r.m.display_name} tamanho={28} foto={r.m.photo} borda={r.m.border} />
+              <Avatar nome={r.m.display_name} tamanho={28} foto={r.m.photo} emoji={r.m.avatar} borda={r.m.border} />
               <Texto className="flex-1" numberOfLines={1}>
                 {r.m.user_id === ctx.eu ? 'Você' : r.m.display_name}
               </Texto>
@@ -175,7 +175,7 @@ function Votar({ v, aoFechar }: { v: Voto; aoFechar: () => void }) {
   return (
     <View>
       <View className="mb-5 flex-row items-center gap-3 px-2">
-        <Avatar nome={nomeDe(ctx, v.created_by)} tamanho={40} foto={ctx.membros.find(m => m.user_id === v.created_by)?.photo} />
+        <Avatar nome={nomeDe(ctx, v.created_by)} tamanho={40} foto={ctx.membros.find(m => m.user_id === v.created_by)?.photo} emoji={ctx.membros.find(m => m.user_id === v.created_by)?.avatar} />
         <Texto className="flex-1 font-semi">{titulo}</Texto>
       </View>
       <Nota>
@@ -346,7 +346,7 @@ function FaxinaMarcada({ t, ctx, aoFechar, aoNova }: { t: CtxCasa['tarefas'][num
                   {[comodos.find(r => r.id === x.c)?.n, minutos(x.m || 30)].filter(Boolean).join(' · ')}
                 </Texto>
               </View>
-              {quem ? <Avatar nome={quem.display_name} tamanho={28} foto={quem.photo} /> : null}
+              {quem ? <Avatar nome={quem.display_name} tamanho={28} foto={quem.photo} emoji={quem.avatar} /> : null}
             </View>
           );
         })}
@@ -461,7 +461,7 @@ function NovaFaxina({ aoFechar }: { aoFechar: () => void }) {
                     trocar(i, { u: k < 0 ? ids[0] : ids[k + 1] });
                   }}
                   className="h-11 w-11 items-center justify-center">
-                  {quem ? <Avatar nome={quem.display_name} tamanho={30} foto={quem.photo} /> : <Icone icone={User} tamanho={20} cor="muted-foreground" />}
+                  {quem ? <Avatar nome={quem.display_name} tamanho={30} foto={quem.photo} emoji={quem.avatar} /> : <Icone icone={User} tamanho={20} cor="muted-foreground" />}
                 </Pressable>
               ) : null}
               <Pressable

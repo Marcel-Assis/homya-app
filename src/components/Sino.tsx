@@ -82,7 +82,7 @@ export function SinoProvider({ children }: { children: ReactNode }) {
               const h = new Date(c.completed_at);
               return (
                 <View key={c.id} className="min-h-toque flex-row items-center gap-3 px-4 py-2">
-                  <Avatar nome={nome(c.user_id)} tamanho={28} foto={dados.membros.find(m => m.user_id === c.user_id)?.photo} />
+                  <Avatar nome={nome(c.user_id)} tamanho={28} foto={dados.membros.find(m => m.user_id === c.user_id)?.photo} emoji={dados.membros.find(m => m.user_id === c.user_id)?.avatar} />
                   <View className="flex-1">
                     <Texto numberOfLines={1}>{c.title}</Texto>
                     <Texto estilo="detalhe" tom="suave" numberOfLines={1}>

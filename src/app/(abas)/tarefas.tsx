@@ -1,26 +1,29 @@
 /* Tarefas: o que tem para fazer, de hoje em diante (a aba tasks do PWA, js/tasks.js). No alto, Lista · Dia · Mês e, morando
    junto, Seu · Da casa · Tudo (abre no Seu, como Dinheiro). A lista por dia: o que venceu, hoje, amanhã, os próximos dias pelo
-   nome e o resto em "Depois"; o círculo conclui com Desfazer e o nome abre a tarefa. As feitas hoje ficam recolhidas no fim. */
-import { useMemo, useState } from 'react';
+   nome e o resto em "Depois", com os compromissos e a ida ao mercado no alto do dia; o círculo conclui com Desfazer e o nome abre a tarefa. As feitas hoje ficam recolhidas no fim. */
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
-import { Check, ChevronDown, ChevronRight, Lightbulb, ListChecks, Plus, Timer } from 'lucide-react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { CalendarDays, Check, ChevronDown, ChevronRight, ClipboardList, Lightbulb, ListChecks, Plus, ShoppingCart, Timer } from 'lucide-react-native';
 
 import { useAbrirAnotar } from '@/components/Anotar';
 import { JanelaFilmes } from '@/components/casa/Filmes';
 import { VistaDia, VistaMes } from '@/components/tarefas/Agenda';
 import { JanelaIdeias } from '@/components/tarefas/Ideias';
+import { JanelaProjetos } from '@/components/tarefas/Projetos';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
 import { Botao, Grupo, Icone, Linha, LinhaItem, Segmentado, Tela, Texto, Vazio, useAviso } from '@/components/ui';
 import { textoDoTempo, useCronometro } from '@/dados/cronometro';
 import { useDados } from '@/dados/dados';
-import { agrupar, detalheDaTarefa, filtrar, porDia, type Filtro } from '@/dados/regras/tarefas';
+import { agrupar, comExtras, detalheDaTarefa, filtrar, porDia, type Filtro } from '@/dados/regras/tarefas';
+import { proximaIda } from '@/dados/regras/compras';
+import { projetosDe } from '@/dados/regras/projetos';
 import type { Compromisso, Tarefa } from '@/dados/regras/hoje';
-import { diaLocal, hojeStr } from '@/lib/datas';
+import { diaLocal, hojeStr, hora } from '@/lib/datas';
 
 export default function Tarefas() {
-  const { de } = useLocalSearchParams<{ de?: string }>();
+  const { de, abrir: abrirPagina } = useLocalSearchParams<{ de?: string; abrir?: string }>();
   const { dados, eu, concluir } = useDados();
   const aviso = useAviso();
   const anotar = useAbrirAnotar();
@@ -31,6 +34,11 @@ export default function Tarefas() {
   const [comp, setComp] = useState<AlvoCompromisso>(null);
   const [filme, setFilme] = useState<string | null>(null);
   const [ideias, setIdeias] = useState(false);
+  const [projetos, setProjetos] = useState(false);
+  useEffect(() => {
+    if (abrirPagina === 'projetos') setProjetos(true); // da busca do Anotar
+  }, [abrirPagina]);
+  const nProjetos = eu ? projetosDe(dados.habitos, eu).filter(g => g.status === 'active').length : 0;
   const [dia, setDia] = useState(hojeStr());
   const crono = useCronometro(true);
   const tCrono = crono ? dados.tarefas.find(t => t.id === crono.tarefa && t.status === 'open') : null;
@@ -38,7 +46,13 @@ export default function Tarefas() {
   const junto = dados.membros.length > 1;
   const minhas = useMemo(() => (eu ? filtrar(dados.tarefas, junto ? filtro : 'tudo', eu, dados.membros) : []), [dados.tarefas, dados.membros, eu, filtro, junto]);
   const juntas = useMemo(() => agrupar(minhas), [minhas]);
-  const grupos = useMemo(() => porDia(juntas.soltas, hoje), [juntas, hoje]);
+  const router = useRouter();
+  const nLista = dados.compras.filter(c => !c.checked).length;
+  const ida = proximaIda(dados.mercado, hoje);
+  const grupos = useMemo(
+    () => comExtras(porDia(juntas.soltas, hoje), filtro === 'casa' ? dados.compromissos.filter(e => !e.private) : dados.compromissos, { dia: ida, hora: dados.mercado.hora, n: nLista }, hoje, eu ?? ''),
+    [juntas, hoje, dados.compromissos, ida, dados.mercado.hora, nLista, eu, filtro],
+  );
   const abrir = { tarefa: (t: Tarefa | null, d?: string) => setAlvo({ t, dia: d }), compromisso: (e: Compromisso | null, d?: string) => setComp({ e, dia: d }), filme: (id: string) => setFilme(id) };
   const feitas = dados.conclusoes.filter(c => c.user_id === eu && diaLocal(c.completed_at) === hoje);
 
@@ -80,7 +94,22 @@ export default function Tarefas() {
 
       {vista !== 'lista' ? null : grupos.length ? (
         grupos.map(g => (
-          <Grupo key={g.chave} rotulo={`${g.rotulo} · ${g.tarefas.length}`}>
+          <Grupo key={g.chave} rotulo={`${g.rotulo} · ${g.tarefas.length + g.extras.length}`}>
+            {/* no alto do dia: os compromissos (não se concluem) e a ida ao mercado, pela hora */}
+            {g.extras.map(x =>
+              x.tipo === 'compromisso' ? (
+                <LinhaItem key={x.id} titulo={x.e.title} detalhe={[x.hora ? hora(x.hora) : 'o dia todo', 'compromisso']} icone={CalendarDays} aoTocar={() => abrir.compromisso(x.e)} />
+              ) : (
+                <LinhaItem
+                  key={x.id}
+                  titulo="Mercado"
+                  detalhe={[x.hora ? hora(x.hora) : '', `${x.n} ${x.n === 1 ? 'item' : 'itens'} na lista`].filter(Boolean)}
+                  icone={ShoppingCart}
+                  aoTocar={() => router.navigate('/compras')}
+                  rotuloTocar="Abrir a lista de compras"
+                />
+              ),
+            )}
             {g.tarefas.map(t => {
               const ks = juntas.dentro.get(t.id);
               if (!ks) {
@@ -150,10 +179,12 @@ export default function Tarefas() {
       {/* zona 6: o raro, no fim */}
       {vista === 'lista' ? (
         <Grupo>
+          <Linha icone={ClipboardList} titulo="Projetos" valor={nProjetos ? String(nProjetos) : undefined} aoTocar={() => setProjetos(true)} />
           <Linha icone={Lightbulb} titulo="Ideias para a casa" aoTocar={() => setIdeias(true)} />
         </Grupo>
       ) : null}
       <JanelaIdeias aberta={ideias} aoFechar={() => setIdeias(false)} />
+      <JanelaProjetos aberta={projetos} aoFechar={() => setProjetos(false)} />
       <JanelaTarefa alvo={alvo} aoFechar={() => setAlvo(null)} />
       <JanelaCompromisso alvo={comp} aoFechar={() => setComp(null)} />
       <JanelaFilmes aberta={!!filme} filme={filme ?? undefined} aoFechar={() => setFilme(null)} />

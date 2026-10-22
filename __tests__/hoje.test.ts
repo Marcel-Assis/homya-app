@@ -1,5 +1,6 @@
 /* O Hoje: só o que é seu, na ordem certa (venceu, com hora, sem hora), e o "Agora". Hoje é terça, 21/10/2026, 9h. */
 import { cortar, montarHoje, type Conta, type Dados, type Tarefa } from '../src/dados/regras/hoje';
+import { filmesNoHoje } from '../src/dados/regras/hoje-mais';
 
 const EU = 'eu', H = '2026-10-21';
 const t = (o: Partial<Tarefa>): Tarefa => ({ id: o.title ?? 'x', household_id: 'c', title: 'x', due_date: H, due_time: null, status: 'open', assigned_to: null, private: false, recurrence_days: null, ...o });
@@ -21,7 +22,7 @@ test('ordem: o que venceu, o que tem hora (em ordem), o resto', () => {
   );
   expect(h.itens.map(i => i.titulo)).toEqual(['Ontem', 'Às 8h', 'Dentista', 'Às 18h', 'Sem hora']);
   expect(h.agora?.titulo).toBe('Ontem');
-  expect(h.itens[0]).toMatchObject({ estado: 'atrasado', detalhe: ['venceu 20/10'] });
+  expect(h.itens[0]).toMatchObject({ estado: 'atrasado', detalhe: ['venceu ontem'] });
 });
 
 test('Agora: sem nada vencido, o próximo com hora (o que começou há pouco ainda conta)', () => {
@@ -40,9 +41,11 @@ test('contas: a vencida e a de hoje entram; a paga e a que outra pessoa paga, n�
   expect(h.itens.map(i => [i.titulo, i.detalhe[0]])).toEqual([['Luz', 'venceu dia 10'], ['Água', 'vence hoje']]);
 });
 
-test('limpeza que se repete não "atrasa"', () => {
-  const h = montarHoje(base({ tarefas: [t({ title: 'Varrer', due_date: '2026-10-19', recurrence_days: 2 })] }), EU, H, 540);
+test('limpeza por frequência não "atrasa"; a que só se repete atrasa, como em Tarefas e no PWA (isLate)', () => {
+  const h = montarHoje(base({ tarefas: [t({ title: 'Varrer', due_date: '2026-10-19', recurrence_days: 15, opts: { f: true } })] }), EU, H, 540);
   expect(h.itens[0]).toMatchObject({ estado: 'normal' });
+  const r = montarHoje(base({ tarefas: [t({ title: 'Varanda', due_date: '2026-10-19', recurrence_days: 2 })] }), EU, H, 540);
+  expect(r.itens[0]).toMatchObject({ estado: 'atrasado', detalhe: ['venceu 19/10'] });
 });
 
 test('teto de 8: o que venceu e o que tem hora ficam à vista; uma a mais não vale "Ver mais"', () => {
@@ -57,4 +60,20 @@ test('conta em dólar: o valor vai na moeda dela (não vira R$); paga, fica o qu
   expect(h.itens[0]).toMatchObject({ tipo: 'conta', valor: 19.9, moeda: 'USD', simples: false });
   const real = montarHoje(base({ contas: [c({ title: 'Luz', due_day: 10 })] }), EU, H, 540);
   expect(real.itens[0]).toMatchObject({ moeda: null, simples: true });
+});
+
+test('a sessão de filme de hoje entra em Para hoje, na hora dela; quem disse que não vai não vê', () => {
+  const ini = new Date(2026, 9, 21, 21, 0).getTime(), agora = new Date(2026, 9, 21, 9, 0).getTime();
+  const f = { id: 'duna', title: 'Duna', session_at: new Date(ini).toISOString(), watched_on: null, watched_by: [] } as never;
+  const fs = filmesNoHoje([f], [], EU, H, agora);
+  expect(fs[0]).toMatchObject({ tipo: 'filme', titulo: 'Duna', hora: '21:00', estado: 'hoje' });
+  expect(fs[0].detalhe[1]).toBe('você vai?');
+  const h = montarHoje(base({ tarefas: [t({ title: 'Às 8', due_time: '08:00' }), t({ title: 'Sem hora' })] }), EU, H, 540, { filmes: fs });
+  expect(h.itens.map(i => i.titulo)).toEqual(['Às 8', 'Duna', 'Sem hora']);
+  expect(filmesNoHoje([f], [{ movie_id: 'duna', user_id: EU, going: false, rating: null }], EU, H, agora)).toEqual([]);
+});
+
+test('a conta que varia mostra o valor do mês anterior como estimativa', () => {
+  const h = montarHoje(base({ contas: [c({ title: 'Luz', variable: true, amount: null, due_day: 21 })], pagamentos: [{ id: 'p', bill_id: 'Luz', month: '2026-09-01', amount: 164.3, paid: true, paid_by: EU, paid_on: '2026-09-21' }] }), EU, H, 540);
+  expect(h.itens[0]).toMatchObject({ tipo: 'conta', valor: 164.3, est: true, simples: false });
 });

@@ -1,7 +1,7 @@
 /* Tarefas (a aba tasks do PWA, js/tasks.js): a lista de tudo o que está aberto, por dia, sem tela e sem rede.
    O filtro é o mesmo de Dinheiro: Seu (forMe: com você, sem ninguém ou com quem já saiu), Da casa (o que não é só seu) e Tudo. */
 import { diaLocal as diaLocalDe, diasEntre, somarDias } from '@/lib/datas';
-import { compromissoHoje, ehMinha, type Compromisso, type Membro, type Passo, type Tarefa } from './hoje';
+import { compromissoHoje, ehFreq, ehMinha, textoVenceu, venceu, type Compromisso, type Membro, type Passo, type Tarefa } from './hoje';
 
 export type Filtro = 'seu' | 'casa' | 'tudo';
 export type GrupoTarefas = { chave: string; rotulo: string; tarefas: Tarefa[]; atrasado?: boolean };
@@ -27,8 +27,8 @@ export function porDia(ts: Tarefa[], hoje: string): GrupoTarefas[] {
   };
   [...ts].sort(ord).forEach(t => {
     const n = diasEntre(hoje, t.due_date);
-    if (n < 0) pôr('atrasadas', 'Atrasadas', t, true);
-    else if (n === 0) pôr(hoje, 'Hoje', t);
+    if (venceu(t, hoje) && !regraDe(t).b) pôr('atrasadas', 'Atrasadas', t, true);
+    else if (n <= 0) pôr(hoje, 'Hoje', t); // a limpeza por frequência que passou do dia fica em Hoje, pedindo atenção
     else if (n === 1) pôr(t.due_date, 'Amanhã', t);
     else if (n <= 6) pôr(t.due_date, DIAS[new Date(`${t.due_date}T12:00:00`).getDay()], t);
     else pôr('depois', 'Depois', t);
@@ -36,10 +36,34 @@ export function porDia(ts: Tarefa[], hoje: string): GrupoTarefas[] {
   return [...gs.values()];
 }
 
+/* os compromissos e a ida ao mercado nos dias da lista (viewUpcoming do PWA): no alto do dia, pela hora. Só nos 7 dias que a
+   lista mostra por nome (hoje e os próximos 6); um dia que só tem compromisso também aparece. O mercado só com algo na lista */
+export type Extra = { tipo: 'compromisso'; id: string; hora: string | null; e: Compromisso } | { tipo: 'mercado'; id: string; hora: string | null; n: number };
+export type GrupoComExtras = GrupoTarefas & { extras: Extra[] };
+export function comExtras(gs: GrupoTarefas[], es: Compromisso[], mercado: { dia: string | null; hora: string | null; n: number }, hoje: string, eu: string): GrupoComExtras[] {
+  const out: GrupoComExtras[] = gs.map(g => ({ ...g, extras: [] }));
+  for (let i = 0; i < 7; i++) {
+    const d = somarDias(hoje, i);
+    const ex: Extra[] = es
+      .filter(e => compromissoHoje(e, d) && (!e.private || e.created_by === eu))
+      .map(e => ({ tipo: 'compromisso' as const, id: e.id, hora: e.at_time ? e.at_time.slice(0, 5) : null, e }));
+    if (mercado.dia === d && mercado.n > 0) ex.push({ tipo: 'mercado', id: 'mercado', hora: mercado.hora ? mercado.hora.slice(0, 5) : null, n: mercado.n });
+    if (!ex.length) continue;
+    ex.sort((a, b) => (a.hora ?? '').localeCompare(b.hora ?? ''));
+    let g = out.find(x => x.chave === d);
+    if (!g) {
+      g = { chave: d, rotulo: i === 0 ? 'Hoje' : i === 1 ? 'Amanhã' : DIAS[new Date(`${d}T12:00:00`).getDay()], tarefas: [], extras: [] };
+      const depois = out.findIndex(x => x.chave === 'depois' || (x.chave !== 'atrasadas' && x.chave > d));
+      out.splice(depois < 0 ? out.length : depois, 0, g);
+    }
+    g.extras = ex;
+  }
+  return out;
+}
+
 /* o detalhe da linha (no máximo duas coisas): a hora ou quando venceu, e com quem está quando não é com você */
 export function detalheDaTarefa(t: Tarefa, eu: string, membros: Membro[], hoje: string) {
-  const n = diasEntre(hoje, t.due_date);
-  const quando = n < 0 ? (n === -1 ? 'venceu ontem' : `venceu há ${-n} dias`) : t.due_time ? t.due_time.slice(0, 5) : '';
+  const quando = venceu(t, hoje) ? textoVenceu(t.due_date, hoje) : t.due_date < hoje && ehFreq(t) ? 'pede atenção' : t.due_time ? t.due_time.slice(0, 5) : '';
   const quem = t.assigned_to && t.assigned_to !== eu ? membros.find(m => m.user_id === t.assigned_to)?.display_name ?? '' : '';
   const rep = t.recurrence_days === 1 ? 'todo dia' : t.recurrence_days === 7 ? 'toda semana' : '';
   /* rodízio à vista (rotMetaHtml do PWA): "sua vez" quando é você; senão quem vem depois */
@@ -235,12 +259,12 @@ export type ItemAgenda =
 type SessaoFilme = { id: string; title: string; session_at: string | null; runtime: number | null };
 const hm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 /* o que cai no dia d: hoje, também o que venceu; num dia que vem, as próximas vezes do que se repete (previsto); o compromisso
-   só seu, só para quem criou. Primeiro o que não tem hora, depois pela hora. */
+   só seu, só para quem criou. Na ordem do Hoje: o que venceu, o que tem hora, em ordem, e depois o que não tem hora. */
 export function agendaDoDia(ts: Tarefa[], es: Compromisso[], d: string, hoje: string, eu: string, filmes: SessaoFilme[] = []): ItemAgenda[] {
   const abertas = ts.filter(t => t.status === 'open');
   const tar: ItemAgenda[] = abertas
     .filter(t => (d === hoje ? t.due_date <= hoje : d > hoje ? t.due_date <= d && caiNoDia(t, d) && (!t.repeat_until || d <= t.repeat_until) : t.due_date === d))
-    .map(t => ({ tipo: 'tarefa', id: t.id, titulo: t.title, hora: t.due_time ? t.due_time.slice(0, 5) : null, t, atrasado: t.due_date < hoje, previsto: t.due_date !== d && d > hoje }));
+    .map(t => ({ tipo: 'tarefa', id: t.id, titulo: t.title, hora: t.due_time ? t.due_time.slice(0, 5) : null, t, atrasado: venceu(t, hoje) && !regraDe(t).b, previsto: t.due_date !== d && d > hoje }));
   const comp: ItemAgenda[] = es
     .filter(e => compromissoHoje(e, d) && (!e.private || e.created_by === eu))
     .map(e => ({ tipo: 'compromisso', id: e.id, titulo: e.title, hora: e.at_time ? e.at_time.slice(0, 5) : null, e }));
@@ -252,7 +276,7 @@ export function agendaDoDia(ts: Tarefa[], es: Compromisso[], d: string, hoje: st
       return { tipo: 'filme', id: m.id, titulo: m.title, hora: hm(ini), fim: m.runtime ? hm(new Date(ini.getTime() + m.runtime * 60000)) : null };
     });
   const atr = (i: ItemAgenda) => (i.tipo === 'tarefa' && i.atrasado ? 0 : 1);
-  return [...tar, ...comp, ...fil].sort((a, b) => atr(a) - atr(b) || (a.hora ?? '').localeCompare(b.hora ?? '') || a.titulo.localeCompare(b.titulo, 'pt-BR'));
+  return [...tar, ...comp, ...fil].sort((a, b) => atr(a) - atr(b) || (a.hora ?? '99').localeCompare(b.hora ?? '99') || a.titulo.localeCompare(b.titulo, 'pt-BR'));
 }
 /* a grade do mês, começando na segunda: null nas casas antes do dia 1 e depois do último */
 export function gradeDoMes(mes: string): (string | null)[] {
