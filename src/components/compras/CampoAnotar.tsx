@@ -29,7 +29,7 @@ export function CampoAnotar({ placeholder, rotulo, aoAnotar, extra }: { placehol
         placeholder={placeholder}
         placeholderTextColor={cores['muted-foreground']}
         accessibilityLabel={rotulo}
-        className="min-h-[50px] flex-1 font-regular text-corpo text-foreground"
+        className="min-h-[50px] min-w-0 flex-1 font-regular text-corpo text-foreground"
       />
       {extra}
       <Pressable

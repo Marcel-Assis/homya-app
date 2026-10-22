@@ -47,7 +47,8 @@ export function detalheDaTarefa(t: Tarefa, eu: string, membros: Membro[], hoje: 
   const vez = !nx ? '' : t.assigned_to === eu ? 'sua vez' : `depois: ${nx === eu ? 'você' : (membros.find(m => m.user_id === nx)?.display_name ?? '')}`;
   const ps = (t.subtasks ?? []).filter(x => x && typeof x.t === 'string');
   const passos = ps.length ? `${ps.filter(x => x.done).length} de ${ps.length} passos` : '';
-  return [quando, vez || quem || passos || rep].filter(Boolean);
+  /* a só sua leva a marca, como no Hoje (a exceção ganha marca; "da casa" é o normal) */
+  return [quando, vez || quem || passos || (t.private ? 'só eu' : '') || rep].filter(Boolean);
 }
 /* rodízio: quem vem depois de quem está com a tarefa (rotNext do PWA; quem saiu da casa sai da ordem, como no banco) */
 export function proximoDaVez(t: Pick<Tarefa, 'opts' | 'assigned_to'>, membros: Membro[]) {

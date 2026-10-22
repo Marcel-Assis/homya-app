@@ -35,7 +35,12 @@ export function Bloco({ rotulo, valor, detalhe, quente, aoTocar, className }: Pr
       <Texto estilo="rotulo" tom="suave" className="text-micro" numberOfLines={1}>
         {rotulo}
       </Texto>
-      <Texto estilo="numero" className="mt-2 text-[24px] leading-[30px]" numberOfLines={1}>
+      {/* dois por linha cabem no celular de 344 px: o número longo (R$ 10.157,71) diminui em vez de cortar */}
+      <Texto
+        estilo="numero"
+        className={cn('mt-2', valor.length <= 8 ? 'text-[24px] leading-[30px]' : valor.length <= 10 ? 'text-[20px] leading-[30px]' : 'text-[18px] leading-[30px]')}
+        numberOfLines={1}
+        adjustsFontSizeToFit>
         {valor}
       </Texto>
       {detalhe ? (

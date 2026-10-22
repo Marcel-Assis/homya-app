@@ -204,7 +204,6 @@ export function ProximoPasso() {
     if (a === 'dinheiro') return router.navigate('/dinheiro');
     if (a === 'habito') return router.navigate('/eu');
     if (a === 'avisos') return avisos.mudar(true);
-    marcar('pplook');
     setAparencia(true);
   };
   return (
@@ -226,7 +225,8 @@ export function ProximoPasso() {
           <Botao titulo="Me mostre" pequeno tipo="contorno" onPress={() => mostrar(prox.acao)} />
         </View>
       </View>
-      <JanelaAparencia aberta={aparencia} aoFechar={() => setAparencia(false)} />
+      {/* o passo vale ao fechar a Aparência: marcado ao abrir, o último passo fechava a trilha e a janela sumia junto */}
+      <JanelaAparencia aberta={aparencia} aoFechar={() => (setAparencia(false), marcar('pplook'))} />
     </View>
   );
 }

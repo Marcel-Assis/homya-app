@@ -496,7 +496,7 @@ function Passos({ passos, aoMudar }: { passos: Passo[]; aoMudar: (p: Passo[]) =>
           placeholder={passos.length ? 'Mais um passo' : 'Primeiro passo, como “separar a roupa”'}
           placeholderTextColor={cores['muted-foreground']}
           accessibilityLabel="Novo passo"
-          className="min-h-toque flex-1 font-regular text-corpo text-foreground"
+          className="min-h-toque min-w-0 flex-1 font-regular text-corpo text-foreground"
         />
         <Pressable accessibilityRole="button" accessibilityLabel="Adicionar passo" disabled={!texto.trim()} onPress={pôr} className="min-h-toque min-w-toque items-center justify-center disabled:opacity-40">
           <Icone icone={Plus} tamanho={22} />

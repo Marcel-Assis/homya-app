@@ -129,6 +129,10 @@ describe('rodízio', () => {
     expect(colunasDe({ ...f, soEu: true }).opts).toBeNull();
     expect(erroDaTarefa({ ...f, revezar: ['a'] }).revezar).toMatch(/duas pessoas/);
   });
+  test('a só sua leva "só eu", como no Hoje; os passos vêm antes', () => {
+    expect(detalheDaTarefa(t({ private: true }), 'a', [], H)).toEqual(['só eu']);
+    expect(detalheDaTarefa(t({ private: true, subtasks: [{ id: '1', t: 'a', done: false }] }), 'a', [], H)).toEqual(['0 de 1 passos']);
+  });
   test('a linha conta os passos feitos', () => {
     expect(detalheDaTarefa(t({ subtasks: [{ id: '1', t: 'a', done: true }, { id: '2', t: 'b', done: false }] }), 'a', [], H)).toEqual(['1 de 2 passos']);
   });
