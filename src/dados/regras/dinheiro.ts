@@ -16,7 +16,10 @@ export type Extra = { id: string; user_id: string; title: string; amount: number
 export type Gasto = {
   id: string; user_id: string; title: string; amount: number; category: string | null; day: string; private: boolean; bill_id: string | null; created_at?: string;
   split?: boolean | null; split_parts?: { p?: { u?: string | null; n?: string; v: number }[] } | null;
+  review?: Revisao | null;
 };
+/* o pedido para outra pessoa ver um gasto ou uma conta (money_review, v143): quem pediu, para quem, quando, e a resposta */
+export type Revisao = { by: string; to: string; at: string; st: 'ask' | 'ok' | 'note'; m?: string; note?: string; ans_at?: string };
 export type Aporte = { user_id: string; amount: number };
 /* a parte paga de uma conta dividida, num mês (bill_shares) */
 export type ParteConta = { id: string; bill_id: string; month: string; user_id: string; amount: number; paid_on: string | null };

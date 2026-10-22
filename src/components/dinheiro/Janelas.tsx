@@ -26,6 +26,7 @@ import {
   type Vista,
 } from '@/dados/regras/dinheiro';
 import { centavos } from '@/dados/regras/partes';
+import { LinhaRevisao } from './Revisao';
 import type { Conta } from '@/dados/regras/hoje';
 import { limiteDoTipo, limiteTxt, PARTES, parteDoTipo, TIPOS_CONTA, tipoDaConta, type Parte } from '@/dados/regras/plano';
 import { brl, curto, deYmd, diasNoMes, hojeStr, mesChave, nomeMes, somarDias, semEmoji, somarMeses } from '@/lib/datas';
@@ -344,6 +345,7 @@ function FormDaConta({
         </Nota>
       ) : null}
 
+      {conta ? <LinhaRevisao t="b" item={conta} m={mes} /> : null}
       {conta ? (
         <>
           <Botao
@@ -682,6 +684,7 @@ function FormGasto({ g, aoFim }: { g: Gasto | null; aoFim: () => void }) {
       </Grupo>
       {cartao ? <Nota>Este gasto entrou na fatura de um cartão: ele soma na conta do cartão, não no dia.</Nota> : null}
       <Botao titulo={g ? 'Salvar' : 'Adicionar gasto'} onPress={salvar} />
+      {g ? <View className="mt-4"><LinhaRevisao t="g" item={g} /></View> : null}
       {g ? (
         <Botao
           titulo="Excluir"

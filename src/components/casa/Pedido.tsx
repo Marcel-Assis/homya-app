@@ -3,17 +3,18 @@
    Mora no sino e, quando vence hoje, no alto do Hoje. */
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Bike, Car, ChevronRight, Clapperboard, Flame, Gift, NotebookPen, type LucideIcon } from 'lucide-react-native';
+import { Bike, Car, ChevronRight, Clapperboard, Flame, Gift, MessageCircle, NotebookPen, type LucideIcon } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { useSino } from '@/components/SinoCtx';
-import { Botao, Icone, Texto, useAviso } from '@/components/ui';
+import { Botao, Campo, Icone, Texto, useAviso } from '@/components/ui';
 import { useCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
 import { useResponderMissao } from '@/dados/pontos';
+import { useRevisao } from '@/dados/revisao';
 import type { Pedido } from '@/dados/regras/pedidos';
 
-const ICONE: Partial<Record<Pedido['k'], LucideIcon>> = { sequencia: Flame, nota: NotebookPen, carro: Car, surpresa: Gift, filme: Clapperboard };
+const ICONE: Partial<Record<Pedido['k'], LucideIcon>> = { revisao: MessageCircle, sequencia: Flame, nota: NotebookPen, carro: Car, surpresa: Gift, filme: Clapperboard };
 
 export function LinhaPedido({ p }: { p: Pedido }) {
   const { dados } = useDados();
@@ -22,6 +23,10 @@ export function LinhaPedido({ p }: { p: Pedido }) {
   const { irPara } = useSino();
   const aviso = useAviso();
   const [enviando, setEnviando] = useState<0 | 1 | null>(null);
+  const revisar = useRevisao();
+  /* "Comentar" abre o campo ali mesmo, no lugar dos botões */
+  const [comentario, setComentario] = useState<string | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
   const m = p.quem ? dados.membros.find(x => x.user_id === p.quem) : null;
   const moto = p.k === 'carro' && dados.carros.find(c => c.active !== false)?.kind === 'moto';
 
@@ -39,7 +44,21 @@ export function LinhaPedido({ p }: { p: Pedido }) {
           ]
         : p.k === 'surpresa'
           ? [['Abrir', () => irPara(p)]]
-          : [];
+          : p.k === 'revisao' && p.rev
+            ? p.rev.responder
+              ? [
+                  ['Está certo', () => (revisar(p.rev!.t, p.rev!.id, 'ok'), aviso('Você confirmou que está certo'))],
+                  ['Comentar', () => setComentario('')],
+                ]
+              : [['Ok', () => revisar(p.rev!.t, p.rev!.id, 'seen')]]
+            : [];
+  const comentar = () => {
+    const n = (comentario || '').trim();
+    if (!n) return setErro('Escreva o comentário, como “foi o remédio do mês?”.');
+    revisar(p.rev!.t, p.rev!.id, 'note', { note: n });
+    setComentario(null);
+    aviso('Comentário enviado');
+  };
   const tocar = async (i: 0 | 1) => {
     setEnviando(i);
     await botoes[i][1]();
@@ -80,11 +99,21 @@ export function LinhaPedido({ p }: { p: Pedido }) {
       {cabeca}
       <View className="flex-1">
         {corpo}
+        {comentario != null ? (
+          <View className="mt-2">
+            <Campo rotulo="O que você viu" value={comentario} onChangeText={t => (setComentario(t), setErro(null))} maxLength={200} placeholder="Foi a farmácia do mês todo?" erro={erro} autoFocus />
+            <View className="flex-row gap-2">
+              <Botao titulo="Enviar comentário" pequeno onPress={comentar} />
+              <Botao titulo="Cancelar" pequeno tipo="contorno" onPress={() => (setComentario(null), setErro(null))} />
+            </View>
+          </View>
+        ) : (
         <View className="mt-2 flex-row gap-2">
           {botoes.map(([t], i) => (
             <Botao key={t} titulo={t} pequeno tipo={i ? 'contorno' : 'principal'} enviando={enviando === i} disabled={enviando != null} onPress={() => tocar(i as 0 | 1)} />
           ))}
         </View>
+        )}
       </View>
     </View>
   );

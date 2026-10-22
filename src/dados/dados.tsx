@@ -245,7 +245,7 @@ async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | 
     supabase.from('shop_eans').select('ean,title').limit(2000),
     supabase
       .from('expenses')
-      .select('id,user_id,title,amount,category,day,private,bill_id,created_at,split,split_parts')
+      .select('id,user_id,title,amount,category,day,private,bill_id,created_at,split,split_parts,review')
       .gte('day', mes0)
       .order('day', { ascending: false })
       .limit(3000),

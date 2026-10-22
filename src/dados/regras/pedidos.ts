@@ -10,8 +10,9 @@ import { minhaParte, proximas, quando, semMinhaNota, type Filme, type ParteDoFil
 import { textoVenceu, venceu } from './hoje';
 import { textoDoVence, tituloDa, venceEm, type Nota } from './notas';
 import { textoDaMissao, DUO_BONUS, type Missao } from './pontos';
+import type { PedidoRev, TipoRev } from './revisao';
 
-export type TipoDePedido = 'voto' | 'dupla' | 'sequencia' | 'nota' | 'carro' | 'surpresa' | 'filme' | 'tarefa';
+export type TipoDePedido = 'voto' | 'dupla' | 'sequencia' | 'nota' | 'carro' | 'surpresa' | 'filme' | 'tarefa' | 'revisao';
 export type Pedido = {
   id: string;
   k: TipoDePedido;
@@ -24,6 +25,8 @@ export type Pedido = {
   ref?: string;
   v?: Voto;
   m?: Missao;
+  /* o gasto ou a conta que pediram para você ver (ou a resposta ao seu pedido) */
+  rev?: { t: TipoRev; id: string; responder: boolean };
   hoje: boolean;
   ord: 1 | 2 | 3;
   lista?: boolean;
@@ -46,6 +49,8 @@ export type Entrada = {
   surpresaPronta: boolean;
   filmes: Filme[];
   pessoasFilmes: ParteDoFilme[];
+  /* Dinheiro: os pedidos para ver um gasto ou uma conta */
+  revs?: PedidoRev[];
   /* quando você abriu o sino pela última vez (ISO) */
   visto: string;
   agora?: number;
@@ -120,6 +125,11 @@ export function pedidos(e: Entrada): Pedido[] {
       if (!n?.vence || n.dias == null || n.dias <= 0 || n.dias > Math.max(Number(it.warn_days ?? 7), 0)) continue;
       out.push({ id: 'c' + it.id, k: 'carro', texto: it.title, sub: `${veiculo(car).nome} · ${detalheDoItem(it, n)[0]}`, ref: it.id, hoje: false, ord: 2 });
     }
+
+  /* pediram para você ver um gasto ou uma conta (trava quem pediu); a resposta ao seu pedido só avisa */
+  if (e.dinheiro && !e.solo)
+    for (const r of e.revs ?? [])
+      out.push({ id: 'r' + r.t + r.id, k: 'revisao', texto: r.texto, sub: r.sub, quem: r.quem, rev: { t: r.t, id: r.id, responder: r.responder }, hoje: false, ord: r.responder ? 1 : 3 });
 
   /* a surpresa pronta, inteira no Hoje */
   if (e.jogo && e.surpresaPronta) out.push({ id: 'gift', k: 'surpresa', texto: 'Sua surpresa está pronta', sub: 'Abra para ver a borda que saiu', hoje: true, ord: 3 });
