@@ -81,7 +81,8 @@ export default function Dinheiro() {
   const abertas0 = useMemo(() => aPagarDoMes(d, M, euU, hoje), [d, M, euU, hoje]);
   const abertas = useMemo(() => ordem.ordenar(abertas0.map(x => ({ ...x, id: x.c.id }))), [abertas0, ordem.ordenar]);
   const falta = faltaPagar(abertas, velhas, M.carroPrev);
-  const lims = useMemo(() => (k === agora ? planoDoMes(d, dados.planoDinheiro, k, euU, hoje, vista).lims : []), [d, dados.planoDinheiro, k, agora, euU, hoje, vista]);
+  // o limite é da casa (households.money_plan): conta tudo o que saiu no tipo, como o aviso do Novo gasto
+  const lims = useMemo(() => (k === agora && vista !== 'casa' ? planoDoMes(d, dados.planoDinheiro, k, euU, hoje, 'tudo').lims : []), [d, dados.planoDinheiro, k, agora, euU, hoje, vista]);
   const assin = useMemo(() => (k === agora && vista !== 'casa' && !dep ? assinaturasNosGastos(d.gastos, d.contas, euU, k, fora) : []), [d.gastos, d.contas, euU, k, agora, vista, dep, fora]);
   const livre = M.renda > 0 ? livreHoje(T.sobra, k, hoje) : null;
   const passou = k < agora,
