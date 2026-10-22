@@ -4,6 +4,7 @@
 import { deYmd, diaLocal, diasNoMes, hora, mesChave, minutosDe, somarDias, somarMeses } from '@/lib/datas';
 import type { ItemCarro } from './carro';
 import type { Habito } from './habitos/base';
+import { ehDividida, partesDaConta, type ParteConta } from './dinheiro';
 
 export type Tarefa = {
   id: string;
@@ -89,7 +90,7 @@ export type Membro = {
   photo?: string | null;
 };
 
-export type Dados = { tarefas: Tarefa[]; conclusoes: Conclusao[]; contas: Conta[]; pagamentos: Pagamento[]; compromissos: Compromisso[]; membros: Membro[] };
+export type Dados = { tarefas: Tarefa[]; conclusoes: Conclusao[]; contas: Conta[]; pagamentos: Pagamento[]; compromissos: Compromisso[]; membros: Membro[]; partes?: ParteConta[] };
 
 /* uma linha do Hoje: o que é, o detalhe (no máximo duas partes) e o estado da cor do detalhe */
 export type ItemHoje =
@@ -100,7 +101,9 @@ export type ItemHoje =
   | { tipo: 'carro'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; it: ItemCarro; valor: number | null }
   | { tipo: 'habito'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; g: Habito }
   /* a sessão de filme da casa marcada para hoje (no PWA, uma linha de Para hoje): abre o filme, onde se diz se vai */
-  | { tipo: 'filme'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: string; ref: string };
+  | { tipo: 'filme'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: string; ref: string }
+  /* as contas atrasadas de meses anteriores numa linha só (hojeOldBillsRow do PWA): abre Dinheiro, onde cada uma tem o círculo */
+  | { tipo: 'atrasadas'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; valor: number; est: boolean; n: number };
 export type Estado = 'atrasado' | 'hoje' | 'normal';
 
 /* limpeza por frequência (isFreq do PWA): repete e pede atenção aos poucos, então não "atrasa" */
@@ -156,7 +159,12 @@ function contasDoDia(d: Dados, eu: string, hoje: string) {
       const atrasada = venc < hoje;
       /* a que varia (luz, água): o valor do mês anterior como estimativa, como em Dinheiro (o "~" na frente) */
       const ant = !pg && c.variable ? pagamentoDe(c, somarMeses(k, c.yearly ? -12 : -1), d.pagamentos) : null;
-      const valor = pg ? Number(pg.amount) : c.amount != null && !c.variable ? Number(c.amount) : ant ? Number(ant.amount) : null;
+      const total = pg ? Number(pg.amount) : c.amount != null && !c.variable ? Number(c.amount) : ant ? Number(ant.amount) : null;
+      /* a dividida mostra a sua parte (o que falta dela); a sua parte já paga sai do seu Hoje (hojeBills do PWA) */
+      const sr = ehDividida(c) && d.membros.length > 1 && total != null && !c.currency ? partesDaConta(c, k, total, { partes: d.partes ?? [], membros: d.membros, cotacao: null }) : null;
+      const minha = sr?.linhas.find(r => r.u === eu);
+      if (minha?.falta != null && minha.falta <= 0.004) continue;
+      const valor = minha?.falta != null ? minha.falta : total;
       out.push({
         tipo: 'conta',
         id: `${c.id}:${k}`,
@@ -164,13 +172,13 @@ function contasDoDia(d: Dados, eu: string, hoje: string) {
         c,
         mes: k,
         valor,
-        est: !!ant,
+        est: !!ant && minha?.falta == null,
         /* a conta em dólar ou euro mostra o valor na moeda dela (o pagamento já anotado fica em real) */
         moeda: !pg && c.currency && c.currency !== 'BRL' ? c.currency : null,
         simples: ehSimples(c) && !pg,
         hora: null,
         estado: atrasada ? 'atrasado' : 'hoje',
-        detalhe: [atrasada ? (k !== agora ? `venceu ${venc.slice(8)}/${venc.slice(5, 7)}` : `venceu dia ${+venc.slice(8)}`) : 'vence hoje'],
+        detalhe: [atrasada ? (k !== agora ? `venceu ${venc.slice(8)}/${venc.slice(5, 7)}` : `venceu dia ${+venc.slice(8)}`) : 'vence hoje', minha?.falta != null ? 'sua parte' : ''].filter(Boolean),
       });
     }
   return out.sort((a, b) => vencimento(a.c, a.mes).localeCompare(vencimento(b.c, b.mes)));
@@ -212,7 +220,26 @@ export function montarHoje(d: Dados, eu: string, hoje: string, agoraMin: number,
     }));
 
   const carro = mais.carro ?? [];
-  const vencidas = [...contas.filter(c => c.estado === 'atrasado'), ...carro.filter(c => c.estado === 'atrasado'), ...atrasadas.map(linhaT)];
+  const mesAgora = mesChave(deYmd(hoje));
+  const antigas = contas.filter(c => c.estado === 'atrasado' && c.mes !== mesAgora);
+  const juntas: ItemHoje[] =
+    antigas.length > 1
+      ? [
+          {
+            tipo: 'atrasadas',
+            id: 'contas-atrasadas',
+            titulo: `${antigas.length} contas atrasadas`,
+            detalhe: [(v => `desde ${v.slice(8)}/${v.slice(5, 7)}`)(vencimento(antigas[0].c, antigas[0].mes))],
+            estado: 'atrasado',
+            hora: null,
+            /* a conta em dólar ou euro fica fora da soma (aqui não há cotação) e a soma vira estimativa */
+            valor: Math.round(antigas.reduce((s, c) => s + (c.moeda ? 0 : (c.valor ?? 0)), 0) * 100) / 100,
+            est: antigas.some(c => c.est || !!c.moeda),
+            n: antigas.length,
+          },
+        ]
+      : antigas;
+  const vencidas = [...juntas, ...contas.filter(c => c.estado === 'atrasado' && c.mes === mesAgora), ...carro.filter(c => c.estado === 'atrasado'), ...atrasadas.map(linhaT)];
   const comHora = [...doDia.filter(t => t.due_time).map(linhaT), ...comps.filter(c => c.hora), ...(mais.filmes ?? [])].sort((a, b) => minutosDe(a.hora!) - minutosDe(b.hora!));
   const semHora = [
     ...comps.filter(c => !c.hora),
@@ -228,7 +255,7 @@ export function montarHoje(d: Dados, eu: string, hoje: string, agoraMin: number,
   const agora = vencidas.find(fazer) ?? proxima ?? semHora.find(fazer) ?? null;
 
   const feitas = d.conclusoes.filter(c => c.user_id === eu && diaLocal(c.completed_at) === hoje).sort((a, b) => b.completed_at.localeCompare(a.completed_at));
-  return { itens, agora, feitas, nAtrasadas: vencidas.length };
+  return { itens, agora, feitas, nAtrasadas: vencidas.length - juntas.length + antigas.length };
 }
 
 /* teto do "Para hoje" (HOJE_MAX do PWA): até 8 linhas; o que venceu, o que tem hora e o hábito do dia ficam sempre à vista */

@@ -222,7 +222,7 @@ function FormDaConta({ conta, mes, aoFechar }: { conta: Conta | null; mes: strin
           <View className="mb-6">
             <Segmentado
               rotulo="Quem paga"
-              opcoes={[['', 'Qualquer um'], ...dados.membros.map(m => [m.user_id, m.user_id === eu ? 'Eu' : m.display_name.split(' ')[0]] as [string, string])]}
+              opcoes={[['', 'Qualquer pessoa'], ...dados.membros.map(m => [m.user_id, m.user_id === eu ? 'Eu' : m.display_name.split(' ')[0]] as [string, string])]}
               valor={quem}
               aoMudar={setQuem}
             />

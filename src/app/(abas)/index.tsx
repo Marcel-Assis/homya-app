@@ -100,6 +100,16 @@ export default function Hoje() {
       />
     ) : i.tipo === 'filme' ? (
       <LinhaItem key={i.id} titulo={i.titulo} detalhe={i.detalhe} estado={i.estado} icone={Film} aoTocar={() => setFilme(i.ref)} rotuloTocar={`Filme ${i.titulo}`} />
+    ) : i.tipo === 'atrasadas' ? (
+      <LinhaItem
+        key={i.id}
+        titulo={i.titulo}
+        detalhe={i.detalhe}
+        estado={i.estado}
+        direita={(i.est ? '~' : '') + brl(i.valor)}
+        aoTocar={() => router.navigate('/dinheiro')}
+        rotuloTocar={`${i.titulo}, ${brl(i.valor)}: abrir em Dinheiro`}
+      />
     ) : i.tipo === 'compromisso' ? (
       <LinhaItem key={i.id} titulo={i.titulo} detalhe={i.detalhe} icone={CalendarDays} aoTocar={() => setComp({ e: i.e })} />
     ) : (
@@ -112,7 +122,8 @@ export default function Hoje() {
         rotuloConcluir={i.tipo === 'conta' ? `Pagar ${i.titulo}` : `Concluir ${i.titulo}`}
         aoConcluir={() => resolver(i)}
         abreAntes={i.tipo === 'conta' && (!i.simples || i.valor == null)}
-        aoTocar={i.tipo === 'tarefa' ? () => setAlvo({ t: i.t }) : undefined}
+        aoTocar={i.tipo === 'tarefa' ? () => setAlvo({ t: i.t }) : i.tipo === 'conta' ? () => setPagarConta({ c: i.c, k: i.mes }) : undefined}
+        rotuloTocar={i.tipo === 'conta' ? `Abrir ${i.titulo}` : undefined}
       />
     );
 
