@@ -11,6 +11,16 @@ test('a lista por dia: atrasadas, hoje, amanhã, o nome do dia e depois', () => 
   expect(gs[0].atrasado).toBe(true);
 });
 
+test('venceu igual em todo lugar: "venceu ontem" ou a data; a limpeza por frequência fica em Hoje, pedindo atenção', () => {
+  const [g] = porDia([t({ title: 'Varanda', due_date: '2026-10-20', recurrence_days: 2 })], H);
+  expect(g.rotulo).toBe('Atrasadas');
+  expect(detalheDaTarefa(g.tarefas[0], 'a', [], H)[0]).toBe('venceu ontem');
+  expect(detalheDaTarefa(t({ due_date: '2026-10-12' }), 'a', [], H)[0]).toBe('venceu 12/10');
+  const [f] = porDia([t({ title: 'Roupa de cama', due_date: '2026-10-20', recurrence_days: 15, opts: { f: true } })], H);
+  expect(f.rotulo).toBe('Hoje');
+  expect(detalheDaTarefa(f.tarefas[0], 'a', [], H)[0]).toBe('pede atenção');
+});
+
 test('a hora vem antes do que não tem hora, no mesmo dia', () => {
   const [g] = porDia([t({ title: 'sem hora' }), t({ title: 'às 8', due_time: '08:00' })], H);
   expect(g.tarefas.map(x => x.title)).toEqual(['às 8', 'sem hora']);
@@ -86,11 +96,11 @@ test('o Dia: hoje mostra o que venceu primeiro; um dia que vem mostra as próxim
     { id: 'e1', title: 'Dentista', on_day: '2026-10-28', at_time: '14:00', end_day: null, private: false, created_by: 'b', yearly: false },
     { id: 'e2', title: 'Segredo', on_day: '2026-10-28', at_time: null, end_day: null, private: true, created_by: 'b', yearly: false },
   ];
-  expect(agendaDoDia(ts, es, H, H, 'a').map(i => i.titulo)).toEqual(['Conta', 'Lixo', 'Às 9']);
+  expect(agendaDoDia(ts, es, H, H, 'a').map(i => i.titulo)).toEqual(['Conta', 'Às 9', 'Lixo']);
   const dia28 = agendaDoDia(ts, es, '2026-10-28', H, 'a');
-  expect(dia28.map(i => i.titulo)).toEqual(['Lixo', 'Dentista']);
-  expect(dia28[0].tipo === 'tarefa' && dia28[0].previsto).toBe(true);
-  expect(agendaDoDia(ts, es, '2026-10-28', H, 'b').map(i => i.titulo)).toEqual(['Lixo', 'Segredo', 'Dentista']);
+  expect(dia28.map(i => i.titulo)).toEqual(['Dentista', 'Lixo']);
+  expect(dia28[1].tipo === 'tarefa' && dia28[1].previsto).toBe(true);
+  expect(agendaDoDia(ts, es, '2026-10-28', H, 'b').map(i => i.titulo)).toEqual(['Dentista', 'Lixo', 'Segredo']);
 });
 
 test('a grade do mês começa na segunda', () => {

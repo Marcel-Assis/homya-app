@@ -21,7 +21,7 @@ test('ordem: o que venceu, o que tem hora (em ordem), o resto', () => {
   );
   expect(h.itens.map(i => i.titulo)).toEqual(['Ontem', 'Às 8h', 'Dentista', 'Às 18h', 'Sem hora']);
   expect(h.agora?.titulo).toBe('Ontem');
-  expect(h.itens[0]).toMatchObject({ estado: 'atrasado', detalhe: ['venceu 20/10'] });
+  expect(h.itens[0]).toMatchObject({ estado: 'atrasado', detalhe: ['venceu ontem'] });
 });
 
 test('Agora: sem nada vencido, o próximo com hora (o que começou há pouco ainda conta)', () => {
@@ -40,9 +40,11 @@ test('contas: a vencida e a de hoje entram; a paga e a que outra pessoa paga, n�
   expect(h.itens.map(i => [i.titulo, i.detalhe[0]])).toEqual([['Luz', 'venceu dia 10'], ['Água', 'vence hoje']]);
 });
 
-test('limpeza que se repete não "atrasa"', () => {
-  const h = montarHoje(base({ tarefas: [t({ title: 'Varrer', due_date: '2026-10-19', recurrence_days: 2 })] }), EU, H, 540);
+test('limpeza por frequência não "atrasa"; a que só se repete atrasa, como em Tarefas e no PWA (isLate)', () => {
+  const h = montarHoje(base({ tarefas: [t({ title: 'Varrer', due_date: '2026-10-19', recurrence_days: 15, opts: { f: true } })] }), EU, H, 540);
   expect(h.itens[0]).toMatchObject({ estado: 'normal' });
+  const r = montarHoje(base({ tarefas: [t({ title: 'Varanda', due_date: '2026-10-19', recurrence_days: 2 })] }), EU, H, 540);
+  expect(r.itens[0]).toMatchObject({ estado: 'atrasado', detalhe: ['venceu 19/10'] });
 });
 
 test('teto de 8: o que venceu e o que tem hora ficam à vista; uma a mais não vale "Ver mais"', () => {

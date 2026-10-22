@@ -1,7 +1,7 @@
 /* O que entra no Hoje, sem tela e sem rede (testado em __tests__/hoje.test.ts). As mesmas regras do PWA (hojeRows em js/home.js):
    só o que é seu (com você, só seu ou de qualquer pessoa da casa); primeiro o que venceu, depois o que tem hora, em ordem,
    e por fim o que é para hoje sem hora. A conta que outra pessoa paga fica em Dinheiro, não no seu Hoje. */
-import { deYmd, diaLocal, diasNoMes, hora, mesChave, minutosDe, somarMeses } from '@/lib/datas';
+import { deYmd, diaLocal, diasNoMes, hora, mesChave, minutosDe, somarDias, somarMeses } from '@/lib/datas';
 import type { ItemCarro } from './carro';
 import type { Habito } from './habitos/base';
 
@@ -101,6 +101,14 @@ export type ItemHoje =
   | { tipo: 'habito'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; g: Habito };
 export type Estado = 'atrasado' | 'hoje' | 'normal';
 
+/* limpeza por frequência (isFreq do PWA): repete e pede atenção aos poucos, então não "atrasa" */
+export const ehFreq = (t: Pick<Tarefa, 'recurrence_days' | 'opts'>) => !!t.recurrence_days && !!(t.opts as { f?: unknown } | null)?.f;
+/* venceu (isLate do PWA, a mesma regra no Hoje, em Tarefas, na Agenda e no sino): aberta, antes de hoje e sem ser por frequência.
+   A mãe com tarefas dentro não atrasa sozinha (agrupar, em tarefas.ts) */
+export const venceu = (t: Pick<Tarefa, 'status' | 'due_date' | 'recurrence_days' | 'opts'>, hoje: string) => t.status === 'open' && t.due_date < hoje && !ehFreq(t);
+/* o texto de quando venceu, igual em todo lugar: "venceu ontem" ou "venceu 12/10" */
+export const textoVenceu = (dia: string, hoje: string) => (dia.slice(0, 10) === somarDias(hoje, -1) ? 'venceu ontem' : `venceu ${dia.slice(8, 10)}/${dia.slice(5, 7)}`);
+
 /* forMe do PWA (js/core.js): com você, sem ninguém, ou com alguém que já não mora na casa */
 export const ehMinha = (t: { assigned_to: string | null }, eu: string, membros: Membro[]) =>
   !t.assigned_to || t.assigned_to === eu || !membros.some(m => m.user_id === t.assigned_to);
@@ -177,12 +185,11 @@ export type Hoje = { itens: ItemHoje[]; agora: ItemHoje | null; feitas: Conclusa
    como em hojeRows do PWA. O "Agora" é sempre uma tarefa, conta ou compromisso: o carro e o hábito têm o toque deles na linha. */
 export function montarHoje(d: Dados, eu: string, hoje: string, agoraMin: number, mais: { carro?: ItemHoje[]; habitos?: ItemHoje[] } = {}): Hoje {
   const abertas = d.tarefas.filter(t => t.status === 'open' && t.due_date <= hoje && ehMinha(t, eu, d.membros));
-  const freq = (t: Tarefa) => !!t.recurrence_days && t.recurrence_days <= 7; // limpeza que se repete: pede atenção, não "atrasa"
-  const atrasadas = abertas.filter(t => t.due_date < hoje && !freq(t)).sort((a, b) => a.due_date.localeCompare(b.due_date));
+  const atrasadas = abertas.filter(t => venceu(t, hoje)).sort((a, b) => a.due_date.localeCompare(b.due_date));
   const doDia = abertas.filter(t => !atrasadas.includes(t));
   const linhaT = (t: Tarefa): ItemHoje => {
-    const late = t.due_date < hoje && !freq(t);
-    const det = [late ? `venceu ${t.due_date.slice(8)}/${t.due_date.slice(5, 7)}` : t.due_time ? hora(t.due_time.slice(0, 5)) : ''];
+    const late = venceu(t, hoje);
+    const det = [late ? textoVenceu(t.due_date, hoje) : t.due_time ? hora(t.due_time.slice(0, 5)) : ''];
     if (t.private) det.push('só eu');
     return { tipo: 'tarefa', id: t.id, titulo: t.title, t, hora: t.due_time ? t.due_time.slice(0, 5) : null, estado: late ? 'atrasado' : 'normal', detalhe: det.filter(Boolean) };
   };

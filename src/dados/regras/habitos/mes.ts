@@ -4,6 +4,7 @@
 import { deYmd, diaLocal, diasEntre, nomeMes, somarDias } from '@/lib/datas';
 import { anterior, ehHabito, inicio, nasceu, proximo, type Ctx, type Habito } from './base';
 import { perfDe } from './progresso';
+import { venceu } from '../hoje';
 import { livros } from './leitura';
 
 export type NotaSemana = { household_id?: string; user_id: string; week: string; rating: number; tags: string[]; updated_at?: string };
@@ -132,7 +133,7 @@ export function dicaDaSemana(notas: NotaSemana[], eu: string, w: string) {
     n = cnt(top);
   return `${n > 1 ? `${top} atrapalhou em ${n} das últimas 4 semanas.` : `${top} atrapalhou nesta semana.`} ${DICAS[top] || ''}`.trim();
 }
-const atrasada = (t: Ctx['tarefas'][number], hoje: string) => t.status === 'open' && t.due_date < hoje && !(t.recurrence_days && t.recurrence_days <= 7) && !t.opts?.in;
+const atrasada = (t: Ctx['tarefas'][number], hoje: string) => venceu(t, hoje) && !t.opts?.in;
 export function suaSemana(w: string, c: Ctx, notas: NotaSemana[]) {
   const cur = w === inicio('week', c.hoje),
     b = cur ? somarDias(c.hoje, 1) : somarDias(w, 7),

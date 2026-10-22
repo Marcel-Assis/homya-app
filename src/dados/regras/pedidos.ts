@@ -7,6 +7,7 @@ import { curto, diaLocal, diasEntre } from '@/lib/datas';
 import { carroDe, detalheDoItem, itensDo, proximaVez, veiculo, type Abastecimento, type Carro, type ItemCarro } from './carro';
 import { pedidosDaCasa, type CtxCasa, type Voto } from './casa';
 import { minhaParte, proximas, quando, semMinhaNota, type Filme, type ParteDoFilme } from './filmes';
+import { textoVenceu, venceu } from './hoje';
 import { textoDoVence, tituloDa, venceEm, type Nota } from './notas';
 import { textoDaMissao, DUO_BONUS, type Missao } from './pontos';
 
@@ -151,7 +152,7 @@ export function pedidos(e: Entrada): Pedido[] {
         id: 't' + t.id,
         k: 'tarefa',
         texto: `${nome(t.created_by as string)} passou “${t.title}” para você`,
-        sub: d < 0 ? 'atrasada' : d === 0 ? 'para hoje' : d === 1 ? 'para amanhã' : `para ${curto(t.due_date)}`,
+        sub: venceu(t, hoje) ? textoVenceu(t.due_date, hoje) : d <= 0 ? 'para hoje' : d === 1 ? 'para amanhã' : `para ${curto(t.due_date)}`,
         quem: t.created_by as string,
         ref: t.id,
         hoje: false,

@@ -7,7 +7,7 @@ import { CalendarDays, ChevronLeft, ChevronRight, Film, Repeat } from 'lucide-re
 
 import { Botao, Grupo, Icone, LinhaItem, Texto, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
-import type { Compromisso, Tarefa } from '@/dados/regras/hoje';
+import { textoVenceu, type Compromisso, type Tarefa } from '@/dados/regras/hoje';
 import { agendaDoDia, caiNoDia, gradeDoMes, type ItemAgenda } from '@/dados/regras/tarefas';
 import { cn } from '@/lib/cn';
 import { DIAS_SEMANA, curto, diaFalado, hojeStr, hora, nomeMes, somarDias, somarMeses } from '@/lib/datas';
@@ -50,7 +50,7 @@ function ListaDoDia({ itens, dia, abrir }: { itens: ItemAgenda[]; dia: string; a
               <LinhaItem
                 key={i.id}
                 titulo={i.titulo}
-                detalhe={[i.atrasado ? `venceu ${curto(i.t.due_date)}` : i.hora ? hora(i.hora) : ''].filter(Boolean)}
+                detalhe={[i.atrasado ? textoVenceu(i.t.due_date, hoje) : i.hora ? hora(i.hora) : ''].filter(Boolean)}
                 estado={i.atrasado ? 'atrasado' : 'normal'}
                 rotuloConcluir={`Concluir ${i.titulo}`}
                 aoConcluir={() => aviso(`Feita: ${i.titulo}`, { desfazer: concluir(i.t) })}
