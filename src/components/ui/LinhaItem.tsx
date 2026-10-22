@@ -5,7 +5,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import ReanimatedSwipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
-import { Check, type LucideIcon } from 'lucide-react-native';
+import { Check, ChevronRight, type LucideIcon } from 'lucide-react-native';
 
 import { cn } from '@/lib/cn';
 import { Icone } from './Icone';
@@ -33,6 +33,10 @@ type Props = {
   abreAntes?: boolean;
   /* deslizar para a esquerda mostra estas ações (Amanhã, Pular, Excluir), como no Lembretes e no Todoist; a de perigo vai por último */
   acoes?: AcaoDaLinha[];
+  /* a linha que abre outro lugar (as contas atrasadas do Hoje): o › no fim */
+  seta?: boolean;
+  /* um desenho entre o círculo e o nome (o ícone do produto, na lista de compras) */
+  figura?: ReactNode;
 };
 export type AcaoDaLinha = { titulo: string; icone: LucideIcon; aoTocar: () => void; perigo?: boolean };
 
@@ -86,7 +90,7 @@ function Deslizar({ acoes, titulo, children }: { acoes: AcaoDaLinha[]; titulo: s
   );
 }
 
-function Corpo({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConcluir, rotuloConcluir, feito, aoDesmarcar, aoTocar, rotuloTocar, abreAntes, marca }: Props) {
+function Corpo({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConcluir, rotuloConcluir, feito, aoDesmarcar, aoTocar, rotuloTocar, abreAntes, marca, seta, figura }: Props) {
   const [marcado, setMarcado] = useState(!!feito);
   useEffect(() => setMarcado(!!feito), [feito]);
   const det = detalhe.filter(Boolean);
@@ -115,6 +119,7 @@ function Corpo({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConc
           <Circulo marcado={marcado} />
         </Pressable>
       )}
+      {figura ? <View className="w-6 items-center">{figura}</View> : null}
       <Pressable
         className="flex-1 self-stretch justify-center"
         disabled={!aoTocar}
@@ -144,6 +149,7 @@ function Corpo({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConc
           {direita}
         </Texto>
       ) : null}
+      {seta ? <Icone icone={ChevronRight} cor="muted-foreground" tamanho={18} /> : null}
     </View>
   );
 }
@@ -163,5 +169,17 @@ function Circulo({ marcado }: { marcado: boolean }) {
         {marcado ? <Icone icone={Check} tamanho={14} cor="background" /> : null}
       </View>
     </Animated.View>
+  );
+}
+
+/* o círculo ao lado do nome, na janela do item aberto (tarefa, conta, compra): conclui, paga ou põe no carrinho, como o
+   círculo da linha; a janela salva o que mudou antes e fecha */
+export function CirculoDoItem({ rotulo, aoTocar }: { rotulo: string; aoTocar: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={rotulo} onPress={aoTocar} className="h-11 w-11 items-center justify-center">
+      <View className="h-7 w-7 items-center justify-center rounded-full border-2 border-muted-foreground">
+        <Icone icone={Check} tamanho={14} cor="muted-foreground" />
+      </View>
+    </Pressable>
   );
 }

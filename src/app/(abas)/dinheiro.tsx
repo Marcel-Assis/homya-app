@@ -97,8 +97,14 @@ export default function Dinheiro() {
   const pagas: Linha[] = ordem.ordenar(pagasDoMes(d, M, euU, hoje).map(x => ({ ...x, id: x.c.id })));
   const paraOrdenar = ordem.ordenar(M.lista).map(c => ({ id: c.id, titulo: c.title }));
   const minhaRenda = dados.rendas.find(r => r.user_id === eu);
+  // só você tem renda: a linha já é a sua, sem repetir "a sua" no detalhe
+  const soMinhaRenda = !!minhaRenda && Math.abs(M.renda - M.extra - (emReal(minhaRenda.amount, minhaRenda.currency, d.cotacao) ?? -1)) < 0.01;
+  const mesesVelhas = [...new Set(velhas.map(x => nomeMes(x.k)))];
+  const rotVelhas = mesesVelhas.length === 1 ? `De ${mesesVelhas[0]}` : 'De meses anteriores';
   const nome = (u: string, cap = false) => (u === eu ? (cap ? 'Você' : 'você') : (dados.membros.find(m => m.user_id === u)?.display_name ?? 'Alguém'));
 
+  /* a conta aberta, quando está a pagar no mês: a janela mostra o círculo de pagar ao lado do nome */
+  const contaAPagar = conta?.c ? aPagar.find(x => x.c.id === conta.c!.id) : undefined;
   /* o círculo: paga num toque quando o valor é certo; senão abre a janela de pagar */
   const tocarCirculo = (x: Linha) => {
     if (paga(x.p))
@@ -119,7 +125,7 @@ export default function Dinheiro() {
       <LinhaItem
         key={`${x.c.id}${x.k}`}
         titulo={x.c.title}
-        detalhe={l.detalhe}
+        detalhe={semCotacao ? [l.detalhe[0], 'fora do total: sem internet'] : l.detalhe}
         estado={l.estado}
         direita={valor}
         feito={paga(x.p)}
@@ -245,7 +251,7 @@ export default function Dinheiro() {
   })();
 
   return (
-    <Tela titulo="Dinheiro" contexto={vista === 'eu' ? 'O que é seu' : vista === 'casa' ? 'Da casa' : varios ? 'Da casa e seu' : 'Seu dinheiro'}>
+    <Tela titulo="Dinheiro" contexto={dados.casa.nome || undefined}>
       {/* o mês: anterior e próximo */}
       <View className="mb-3 flex-row items-center justify-between">
         <Pressable
@@ -366,18 +372,13 @@ export default function Dinheiro() {
                 <BotaoOrdenar ligado={false} aoTocar={() => setOrdenando(true)} />
               </TituloComAcao>
             ) : null}
-            <Grupo
-              rotulo={M.lista.length > 1 ? undefined : `A pagar · ${aPagar.length + M.carroVenc.length}`}
-              nota={
-                [
-                  velhas.length ? `Inclui ${n(velhas.length, 'conta', 'contas')} de meses anteriores.` : '',
-                  aPagar.some(x => x.a.nada && x.a.moeda) ? 'Sem internet para buscar a cotação: a conta em outra moeda fica fora do total até conectar.' : '',
-                ]
-                  .filter(Boolean)
-                  .join(' ') || undefined
-              }>
+            {/* as que ficaram de meses anteriores num grupo próprio, com o mês no rótulo (antes era uma nota no fim da lista) */}
+            {velhas.length ? (
+              <Grupo rotulo={`${rotVelhas} · ${velhas.length}`}>{aPagar.slice(0, velhas.length).map(linha)}</Grupo>
+            ) : null}
+            <Grupo rotulo={velhas.length ? `De ${mes} · ${aPagar.length - velhas.length + M.carroVenc.length}` : M.lista.length > 1 ? undefined : `A pagar · ${aPagar.length + M.carroVenc.length}`}>
               {M.carroVenc.filter(x => x.vence < hoje).map(linhaCarro)}
-              {aPagar.map(linha)}
+              {aPagar.slice(velhas.length).map(linha)}
               {M.carroVenc.filter(x => x.vence >= hoje).map(linhaCarro)}
               <Linha titulo="Nova conta" icone={Plus} aoTocar={() => setConta({ c: null })} />
             </Grupo>
@@ -480,19 +481,26 @@ export default function Dinheiro() {
 
         {/* 5. As pagas, recolhidas no fim */}
         {pagas.length ? (
-          <View className="mb-6">
+          /* uma linha com › que abre as pagas ali mesmo, no mesmo grupo (como a Ajuda) */
+          <Grupo>
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ expanded: verPagas || !aPagar.length }}
+              accessibilityLabel={`${aPagar.length ? 'Pagas' : 'Todas pagas'}: ${pagas.length}`}
+              disabled={!aPagar.length}
               onPress={() => setVerPagas(!verPagas)}
-              className="mb-2 min-h-toque flex-row items-center justify-between px-4">
-              <Texto estilo="rotulo" tom="suave">
-                {`${aPagar.length ? 'Pagas' : 'Todas pagas'} · ${pagas.length}`}
+              className="min-h-toque flex-row items-center gap-3 px-4 py-3 active:bg-accent">
+              <View className="w-6 items-center">
+                <Icone icone={Check} tamanho={20} cor="destaque" />
+              </View>
+              <Texto className="flex-1">{aPagar.length ? 'Pagas' : 'Todas pagas'}</Texto>
+              <Texto estilo="detalhe" tom="suave">
+                {String(pagas.length)}
               </Texto>
-              <SetaQueGira aberta={verPagas || !aPagar.length} baixo />
+              {aPagar.length ? <SetaQueGira aberta={verPagas} /> : null}
             </Pressable>
-            {verPagas || !aPagar.length ? <Grupo className="mb-0">{abrindo(pagas.map(linha))}</Grupo> : null}
-          </View>
+            {verPagas || !aPagar.length ? abrindo(pagas.map(linha)) : []}
+          </Grupo>
         ) : null}
 
         {/* 6. O que entrou: a renda e as entradas extras (freela, venda, presente…) */}
@@ -501,7 +509,11 @@ export default function Dinheiro() {
             titulo={dados.membros.length > 1 ? 'Renda da casa' : 'Sua renda'}
             icone={Wallet}
             detalhe={
-              minhaRenda
+              minhaRenda && soMinhaRenda
+                ? minhaRenda.shared
+                  ? undefined
+                  : 'só você vê'
+                : minhaRenda
                 ? `a sua: ${minhaRenda.currency && MOEDAS[minhaRenda.currency] ? `${MOEDAS[minhaRenda.currency]} ${Number(minhaRenda.amount).toFixed(2).replace('.', ',')}` : brl(Number(minhaRenda.amount))}${minhaRenda.shared ? '' : ' · só você vê'}`
                 : 'toque para informar'
             }
@@ -566,7 +578,14 @@ export default function Dinheiro() {
         </Grupo>
       </Troca>
 
-      <JanelaConta aberta={!!conta} conta={conta?.c ?? null} inicial={conta?.inicial} mes={k} aoFechar={() => setConta(null)} />
+      <JanelaConta
+        aberta={!!conta}
+        conta={conta?.c ?? null}
+        inicial={conta?.inicial}
+        mes={k}
+        aoFechar={() => setConta(null)}
+        aoPagar={contaAPagar && !paga(contaAPagar.p) ? () => tocarCirculo(contaAPagar) : undefined}
+      />
       <JanelaPagar alvo={pagar} aoFechar={() => setPagar(null)} aoAbrirConta={c => setConta({ c })} />
       <JanelaGastos
         aberta={!!gastos}

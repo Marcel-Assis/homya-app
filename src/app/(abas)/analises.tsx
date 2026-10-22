@@ -12,7 +12,7 @@ import { useDadosDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { analiseDoMes, anoDinheiro, porPessoa, type Fatia } from '@/dados/regras/analises';
 import type { Vista } from '@/dados/regras/dinheiro';
-import { brl, curto, hojeStr, mesChave, nomeMes, somarMeses } from '@/lib/datas';
+import { brl, curto, hojeStr, mesChave, nomeMes, semEmojis, somarMeses } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
 import { degradeDe, type Cor } from '@/tema/tokens';
 
@@ -61,7 +61,7 @@ export default function Analises() {
     l.map((x, i) => (
       <LinhaItem
         key={x.tipo}
-        titulo={nomeTipo(x.tipo, previsto)}
+        titulo={semEmojis(nomeTipo(x.tipo, previsto))}
         detalhe={[pct(x.pct), x.antes != null && mesAntes && variacao(x.v, x.antes) ? `${variacao(x.v, x.antes)} vs ${mesAntes}` : ''].filter(Boolean)}
         marca={corDaFatia(cores, i, x.tipo === 'Outros' && i === 5)}
         direita={brl(x.v)}
@@ -126,17 +126,12 @@ export default function Analises() {
                       const outros = x.tipo === 'Outros' && i === 5;
                       return { v: x.v, cor: corDaFatia(cores, i, outros), deg: outros || i > 3 ? undefined : degradeDe(cores, `grafico-${i + 1}` as Cor) };
                     })}
-                    centro={A.partes[0] ? `${Math.round(A.partes[0].pct)}%` : ''}
-                    rotulo={`O que saiu, por tipo: ${A.partes.map(x => `${x.tipo} ${pct(x.pct)}`).join(', ')}`}
+                    centro={brl(Math.round(A.total)).replace(/,00$/, '')}
+                    rotulo={`Saiu ${brl(A.total)}, por tipo: ${A.partes.map(x => `${x.tipo} ${pct(x.pct)}`).join(', ')}`}
                   />
                   <View className="flex-1">
-                    <Texto estilo="detalhe" tom="suave">
-                      {k === agora && A.T.est ? 'Previsto no mês' : `Saiu em ${nomeMes(k)}`}
-                    </Texto>
-                    {/* em 344 px o total longo (R$ 1.091,35) diminui em vez de quebrar a linha */}
-                    <Texto estilo="numero" className={brl(A.total).length > 10 ? 'text-[22px] leading-[30px]' : undefined} numberOfLines={1} adjustsFontSizeToFit>
-                      {brl(A.total)}
-                    </Texto>
+                    {/* o total mora no furo da rosca; aqui, o nome dele e o que ajuda a ler (até hoje, vs o mês antes, da renda) */}
+                    <Texto className="font-semi">{k === agora && A.T.est ? 'Previsto no mês' : `Saiu em ${nomeMes(k)}`}</Texto>
                     {/* em "Seu" com mais gente na casa, o total conta a sua parte da casa e o "até hoje" não: os dois não fechariam */}
                     {A.ate && !A.T.M.parteCasa ? (
                       <Texto estilo="detalhe" tom="suave" className="mt-1">
@@ -161,7 +156,8 @@ export default function Analises() {
                 <View className="px-4 py-4">
                   <Barras
                     rotulo="O que saiu nos últimos 6 meses"
-                    itens={A.seis.map(x => ({
+                    aviso="Toque numa barra para ver o que saiu no mês."
+                    itens={A.seis.slice(Math.max(0, Math.min(A.seis.length - 2, A.seis.findIndex(x => x.saiu > 0)))).map(x => ({
                       rotulo: curtoMes(x.k),
                       v: x.saiu,
                       dica: `${Maiuscula(nomeMes(x.k))}: ${x.est ? 'cerca de ' : ''}${brl(x.saiu)}${

@@ -2,11 +2,11 @@
    a renda, a chave Pix e o gasto do carro feito.
    Campos na ordem o quê → quando → quem → como; o botão principal no fim dos campos; Excluir embaixo, com Desfazer.
    A conta e o gasto abertos para mudar salvam ao fechar ("Salvar" no lugar do X); com erro, a janela fica aberta. */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { CalendarDays, Coins, Eye, PieChart, Receipt, Repeat, Tag, User } from 'lucide-react-native';
+import { CalendarDays, Coins, Eye, PieChart, Plus, Receipt, Repeat, Tag, User } from 'lucide-react-native';
 
-import { Botao, Campo, Escolha, Grupo, Janela, LinhaChave, LinhaItem, Texto, Vazio, useAberta, useAviso } from '@/components/ui';
+import { Botao, Campo, CirculoDoItem, Escolha, Grupo, Janela, Linha, LinhaChave, LinhaItem, Texto, Vazio, useAberta, useAviso } from '@/components/ui';
 import { CONTA_MAX, GASTO_MAX, repeteDe, useDadosDinheiro, useDinheiro, type FormConta, type Repete } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { lerValor } from '@/dados/regras/compras';
@@ -59,15 +59,33 @@ const REPETE: [Repete, string][] = [
 
 /* inicial: a nova já preenchida (a assinatura achada nos gastos vira conta com o nome, o valor e o dia) */
 type Inicial = { titulo: string; valor: number; dia: number };
-export function JanelaConta({ aberta, conta, mes, aoFechar, inicial }: { aberta: boolean; conta: Conta | null; mes: string; aoFechar: () => void; inicial?: Inicial }) {
+/* a conta aberta para mudar segue o item de compra (Gus, 15/10): "Salvar" no alto no lugar do X, salva ao fechar (com erro, fica
+   aberta) e, quando ela está a pagar, o círculo de pagar ao lado do nome (aoPagar). A nova tem o botão no fim. */
+export function JanelaConta({ aberta, conta, mes, aoFechar, aoPagar, inicial }: { aberta: boolean; conta: Conta | null; mes: string; aoFechar: () => void; aoPagar?: () => void; inicial?: Inicial }) {
+  const salvar = useRef<() => boolean>(() => true);
+  const fechar = () => salvar.current() && aoFechar();
   return (
-    <Janela aberta={aberta} titulo={conta ? conta.title : 'Nova conta'} aoFechar={aoFechar}>
-      {aberta ? <FormDaConta key={conta?.id ?? `nova${inicial?.titulo ?? ''}`} conta={conta} mes={mes} aoFechar={aoFechar} inicial={inicial} /> : null}
+    <Janela aberta={aberta} titulo={conta ? 'Conta' : 'Nova conta'} aoFechar={conta ? fechar : aoFechar} aoSalvar={conta ? fechar : undefined}>
+      {aberta ? <FormDaConta key={conta?.id ?? `nova${inicial?.titulo ?? ''}`} conta={conta} mes={mes} aoFechar={aoFechar} aoPagar={aoPagar} inicial={inicial} salvarAoFechar={salvar} /> : null}
     </Janela>
   );
 }
 
-function FormDaConta({ conta, mes, aoFechar, inicial }: { conta: Conta | null; mes: string; aoFechar: () => void; inicial?: Inicial }) {
+function FormDaConta({
+  conta,
+  mes,
+  aoFechar,
+  aoPagar,
+  salvarAoFechar,
+  inicial,
+}: {
+  conta: Conta | null;
+  mes: string;
+  aoFechar: () => void;
+  aoPagar?: () => void;
+  salvarAoFechar: React.RefObject<() => boolean>;
+  inicial?: Inicial;
+}) {
   const { dados, eu } = useDados();
   const { salvarConta, tirarConta, mudarRepeticao } = useDinheiro();
   const aviso = useAviso();
@@ -163,17 +181,45 @@ function FormDaConta({ conta, mes, aoFechar, inicial }: { conta: Conta | null; m
     return true;
   };
 
+  /* fechar, arrastar ou "Salvar" no alto gravam o que mudou */
+  const atual = useRef(salvar);
+  atual.current = salvar;
+  useEffect(() => {
+    salvarAoFechar.current = () => atual.current();
+    return () => {
+      salvarAoFechar.current = () => true;
+    };
+  }, [salvarAoFechar]);
+
+  const nome = (
+    <Campo
+      rotulo="Nome"
+      value={titulo}
+      onChangeText={v => (setTitulo(v), setErros(x => ({ ...x, titulo: undefined })))}
+      placeholder="Luz, aluguel, internet"
+      maxLength={80}
+      autoFocus={!conta}
+      erro={erros.titulo}
+    />
+  );
   return (
     <View>
-      <Campo
-        rotulo="Nome"
-        value={titulo}
-        onChangeText={v => (setTitulo(v), setErros(x => ({ ...x, titulo: undefined })))}
-        placeholder="Luz, aluguel, internet"
-        maxLength={80}
-        autoFocus={!conta}
-        erro={erros.titulo}
-      />
+      {conta && aoPagar ? (
+        <View className="flex-row items-center gap-3">
+          <CirculoDoItem
+            rotulo={`Pagar ${conta.title}`}
+            aoTocar={() => {
+              if (!atual.current()) return;
+              salvarAoFechar.current = () => true;
+              aoFechar();
+              aoPagar();
+            }}
+          />
+          <View className="flex-1">{nome}</View>
+        </View>
+      ) : (
+        nome
+      )}
       {repete !== 'p' ? (
         <View className="mb-4 overflow-hidden rounded-lg border border-border bg-card">
           <LinhaChave titulo="O valor muda todo mês" ligado={varia} aoMudar={setVaria} />
@@ -300,12 +346,12 @@ function FormDaConta({ conta, mes, aoFechar, inicial }: { conta: Conta | null; m
 
       {conta ? (
         <>
-          <Botao titulo="Salvar" onPress={() => salvar() && aoFechar()} />
           <Botao
             titulo={usada ? 'Encerrar a conta' : 'Excluir'}
             tipo="perigo"
             className="mt-2"
             onPress={() => {
+              salvarAoFechar.current = () => true;
               aoFechar();
               const r = tirarConta(conta);
               aviso(r.encerrou ? `${conta.title} encerrada: some dos próximos meses` : `${conta.title} excluída`, { desfazer: r.desfazer });
@@ -504,7 +550,6 @@ function ListaGastos({ mes, aoAbrir, aoNovo, so, nota }: { mes: string; aoAbrir:
   const dia = (d: string) => (d === hojeStr() ? 'hoje' : d === somarDias(hojeStr(), -1) ? 'ontem' : curto(d));
   return (
     <>
-      <Botao titulo="Novo gasto" className="mb-6" onPress={aoNovo} />
       {lista.length ? (
         <Grupo rotulo={`${lista.length} ${lista.length === 1 ? 'gasto' : 'gastos'} · ${brl(total)}`} nota={nota}>
           {lista.map(g => (
@@ -518,10 +563,16 @@ function ListaGastos({ mes, aoAbrir, aoNovo, so, nota }: { mes: string; aoAbrir:
               rotuloTocar={`Abrir ${g.title}`}
             />
           ))}
+          <Linha titulo="Novo gasto" icone={Plus} aoTocar={aoNovo} />
         </Grupo>
       ) : (
         <Grupo>
-          <Vazio icone={Receipt} titulo="Nenhum gasto no mês" texto="Padaria, Uber, farmácia: anote o que sai no dia a dia e ele entra no que sobra do mês." />
+          <Vazio
+            icone={Receipt}
+            titulo="Nenhum gasto no mês"
+            texto="Padaria, Uber, farmácia: anote o que sai no dia a dia e ele entra no que sobra do mês."
+            botao={{ titulo: 'Adicionar gasto', aoTocar: aoNovo }}
+          />
         </Grupo>
       )}
     </>
@@ -674,6 +725,8 @@ function Renda({ mes, aoFechar }: { mes: string; aoFechar: () => void }) {
   const [moeda, setMoeda] = useState(minha?.currency && MOEDAS[minha.currency] ? minha.currency : '');
   const doMes0 = minha?.months?.[mes];
   const [doMes, setDoMes] = useState(doMes0 != null ? escrito(Number(doMes0)) : '');
+  /* o valor só deste mês fica atrás de uma chave: vazio, ele parecia preenchido com a renda e pedindo mudança */
+  const [diferente, setDiferente] = useState(doMes0 != null);
   const [casaVe, setCasaVe] = useState(minha ? minha.shared : true);
   const [naCasa, setNaCasa] = useState(escrito(aporte?.amount));
   const [erros, setErros] = useState<Partial<Record<'valor' | 'doMes' | 'naCasa', string>>>({});
@@ -682,7 +735,7 @@ function Renda({ mes, aoFechar }: { mes: string; aoFechar: () => void }) {
 
   const salvar = () => {
     const v = lerValor(valor),
-      m = lerValor(doMes),
+      m = diferente ? lerValor(doMes) : null,
       c = lerValor(naCasa),
       e: typeof erros = {};
     if (v == null || Number.isNaN(v)) e.valor = 'Escreva quanto entra por mês, como 4.500,00.';
@@ -721,15 +774,23 @@ function Renda({ mes, aoFechar }: { mes: string; aoFechar: () => void }) {
           ? `Recebe em ${NOME_MOEDA[moeda]}? O Homya converte para reais pela cotação do dia.`
           : 'Recebe em dólar ou euro? Escolha a moeda: o Homya converte para reais pela cotação do dia.'}
       </Nota>
-      <Campo
-        rotulo={`Só em ${nomeDoMes} (${simbolo(moeda)}), se foi diferente`}
-        value={doMes}
-        onChangeText={v => (setDoMes(v), setErros(x => ({ ...x, doMes: undefined })))}
-        keyboardType="decimal-pad"
-        placeholder={valor || '0,00'}
-        erro={erros.doMes}
-      />
-      <Nota>{`O valor vale só para ${nomeDoMes}; os outros meses ficam com a renda por mês.`}</Nota>
+      <Grupo className="mb-4">
+        <LinhaChave titulo={`${nomeDoMes} foi diferente`} ligado={diferente} aoMudar={v => (setDiferente(v), setErros(x => ({ ...x, doMes: undefined })))} />
+      </Grupo>
+      {diferente ? (
+        <>
+          <Campo
+            rotulo={`Quanto entrou em ${nomeDoMes} (${simbolo(moeda)})`}
+            value={doMes}
+            onChangeText={v => (setDoMes(v), setErros(x => ({ ...x, doMes: undefined })))}
+            keyboardType="decimal-pad"
+            placeholder="0,00"
+            autoFocus
+            erro={erros.doMes}
+          />
+          <Nota>{`O valor vale só para ${nomeDoMes}; os outros meses ficam com a renda por mês.`}</Nota>
+        </>
+      ) : null}
       {outros ? (
         <>
           <Grupo>

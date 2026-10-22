@@ -106,7 +106,14 @@ export default function CarroTela() {
     ? { rotulo: `${combu} do mês`, numero: brl(mes.v), frase: `${abW(mes.n)} · sem verba` }
     : !B.verba
       ? { rotulo: `Verba ${PERIODO_DO[B.per]}`, numero: qtd(B.litros ?? 0, f), frase: `O valor em reais aparece no primeiro abastecimento, pelo preço do ${palavraUnidade(f)}.` }
-      : {
+      : B.litros && B.p && B.sobra >= 0
+        ? /* a verba em litros: a capa fala em litros (a unidade que a pessoa escolheu) e os reais vêm embaixo */
+          {
+            rotulo: `${combu} ${PERIODO_DO[B.per]}`,
+            numero: `Ainda dá ${qtd(B.sobra / B.p, f)}`,
+            frase: `Cerca de ${brl(B.sobra)} com o ${palavraUnidade(f)} a ${brl(B.p)}\n${brl(B.gasto)} de ${brl(B.verba)} em ${abW(B.n)} · ${ateQuando(B.per, hoje)}`,
+          }
+        : {
           rotulo: `${combu} ${PERIODO_DO[B.per]}`,
           numero: B.sobra < 0 ? `${brl(-B.sobra)} acima` : `Ainda dá ${brl(B.sobra)}`,
           frase: `${brl(B.gasto)} de ${brl(B.verba)} em ${abW(B.n)} · ${B.sobra >= 0 ? ateQuando(B.per, hoje) : 'volta no próximo período'}${B.p && B.sobra > 0 ? `\nCerca de ${qtd(B.sobra / B.p, f)} com o ${palavraUnidade(f)} a ${brl(B.p)}` : ''}`,
