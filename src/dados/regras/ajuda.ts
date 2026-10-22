@@ -69,6 +69,8 @@ export const COMO_FACO: ComoFaco[] = [
   { id: 'mercado', t: 'Fazer a compra no mercado', onde: 'Casa › Lista de compras', passos: 'Na lista, toque em Ir ao mercado. O círculo põe no carrinho e o nome abre o preço. No fim, toque em Finalizar.', ir: '/compras', kw: 'carrinho finalizar preco' },
   { id: 'precos', t: 'Ver quanto paguei num produto', onde: 'Compras › Histórico e preços', passos: 'Na lista de compras, desça até Histórico e preços e busque o produto: cada vez que a casa comprou, o menor preço e a média.', ir: '/historico', kw: 'preco historico paguei' },
   { id: 'habito', t: 'Criar um hábito', onde: 'Eu', passos: 'Em Eu, toque em Novo hábito. Água, sono, corrida, treino e outros já vêm prontos.', ir: '/eu', kw: 'objetivo agua treino sono' },
+  { id: 'adiar', t: 'Deixar uma tarefa para amanhã ou pular', onde: 'Hoje ou Tarefas', passos: 'Deslize a linha da tarefa para a esquerda: Amanhã passa para o dia seguinte, Pular pula só esta vez da que se repete e Excluir apaga. Errou? Toque em Desfazer.', ir: '/', kw: 'adiar amanha pular deslizar excluir depois' },
+  { id: 'parar', t: 'Acompanhar quantos dias estou sem fumar (ou beber, ou outro vício)', onde: 'Eu › Novo hábito › Parar de…', passos: 'Em Eu, toque em Novo hábito e escolha Parar de…: o que você quer parar, quando parou e quanto gastava por dia. O cartão mostra os dias sem e o que sobrou no bolso; abra o hábito para guardar esse dinheiro num objetivo ou registrar uma recaída.', ir: '/eu', kw: 'parar fumar cigarro beber alcool vicio largar dias sem economia recaida' },
   { id: 'convidar', t: 'Convidar alguém para a casa', onde: 'Casa', passos: 'Na Casa, toque em Convidar para a casa. O celular abre o compartilhar com o link; a pessoa abre e entra direto.', ir: '/casa', kw: 'chamar morar junto codigo' },
   { id: 'novacasa', t: 'Criar outra casa ou entrar com código', onde: 'Eu › Minhas casas', passos: 'Em Eu, toque em Minhas casas e depois em Criar casa ou Entrar com código. Você pode estar em até 3 casas.', ir: '/eu', kw: 'casa nova codigo trocar' },
   { id: 'pix', t: 'Salvar a chave Pix para os acertos', onde: 'Dinheiro', passos: 'Em Dinheiro, na parte de acertos, toque em Sua chave Pix. Quem te deve vê a chave na hora de acertar.', ir: '/dinheiro', kw: 'pix acerto dividir' },
@@ -108,6 +110,8 @@ export const FAQ: Assunto[] = [
     qs: [
       ['O que é o "livre para gastar"?', 'É o que sobra do mês (a renda menos as contas e os gastos já anotados) dividido pelos dias que faltam. Sem renda informada, a capa mostra quanto falta pagar.'],
       ['Quem deve a quem?', 'Morando junto, os Acertos de Dinheiro mostram quem deve a quem pelo que cada um pagou da casa. Quem recebe salva a chave Pix, e quem deve vê a chave na hora de acertar.'],
+      ['O que é "Todo mês nos seus gastos"?', 'Quando o mesmo gasto aparece por pelo menos dois meses seguidos com um valor parecido (uma assinatura, a academia), o Homya sugere virar conta, para lembrar do vencimento. Toque para criar a conta já preenchida; se não for, deslize e toque em Não é.'],
+      ['Como vejo quanto ainda dá para gastar em cada tipo?', 'Com o Plano do mês feito, Dinheiro mostra os Limites do mês: quanto ainda dá em Essencial, Desejos e Guardar. Ao anotar um gasto, o aviso também diz quanto ainda dá naquele tipo.'],
       ['Quem vê os meus gastos?', 'O que você marca como Só eu, ninguém da casa vê. O que é da casa aparece para quem mora com você, em Dinheiro › Da casa.'],
     ],
   },
@@ -115,6 +119,8 @@ export const FAQ: Assunto[] = [
     t: 'Hábitos',
     qs: [
       ['Onde ficam os meus hábitos?', 'Em Eu. No alto, os anéis e um cartão por hábito, com o toque do dia (como "+ copo"). Os pausados e conquistados ficam no fim, em Acompanhar.'],
+      ['Como marco um dia que esqueci?', 'Abra o hábito: o calendário do mês mostra os dias feitos. No hábito de marcar, toque num dia que já passou para marcar ou desmarcar, com Desfazer.'],
+      ['Quem vê o meu hábito Parar de…?', 'Só você: ele nasce Só eu e não entra na meta nem no ranking da casa. Uma recaída não apaga o recorde, que fica guardado no hábito.'],
       ['Excluir um hábito apaga o que eu registrei?', 'Sim, junto com os registros. Se quiser só parar por um tempo, abra o hábito e pause: ele vai para Pausados e conquistados e volta quando você quiser.'],
     ],
   },
