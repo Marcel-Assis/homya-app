@@ -53,6 +53,22 @@ export function historicoDeSemanas(c: CtxCasa, map: Record<string, number>, n = 
   });
 }
 
+/* ---------- pausar por uns dias (SHEETS.away do PWA, v140): de hoje até a data, a sequência fica guardada ---------- */
+export const PAUSA_MAX = 30;
+/* a pausa que vale hoje, [de, até], ou null */
+export const pausaDeAgora = (L: [string, string][], hoje: string) => (u => (u && u[1] >= hoje ? u : null))(L.at(-1));
+/* a mesma conta de set_away: a pausa de agora fecha ontem (ou some), e a nova começa hoje; até = null só encerra */
+export function novaPausa(L: [string, string][], hoje: string, ate: string | null): [string, string][] {
+  const a = L.slice(),
+    u = a.at(-1);
+  if (u && u[1] >= hoje) {
+    a.pop();
+    if (u[0] < hoje) a.push([u[0], somarDias(hoje, -1)]);
+  }
+  if (ate) a.push([hoje, ate]);
+  return a.slice(-8);
+}
+
 /* ---------- a sequência com o dia livre ---------- */
 /* os dias seguidos com algo feito; um dia sem nada usa um dia livre guardado (cada semana com a meta batida vale um, até 2) ou,
    sem dia livre, se recupera no dia seguinte com duas tarefas (um por semana). pausas: [de, até] da pausa por uns dias (só a sua) */

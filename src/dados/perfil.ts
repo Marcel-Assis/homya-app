@@ -6,6 +6,7 @@ import { hojeStr } from '@/lib/datas';
 import { useDados } from './dados';
 import { chamarFuncao, gravarLinha } from './fila';
 import { paraComparar } from './regras/medidas';
+import { novaPausa } from './regras/pontos';
 import { barraDaSurpresa, GIFT_GOAL, nivel, usosDe, type CtxPerfil } from './regras/perfil';
 import { limite, planoDe, planosLigados, usado, type Nivel } from './regras/planos';
 import { supabase } from './supabase';
@@ -63,6 +64,19 @@ export function usePerfil() {
   );
   const usarBorda = useCallback((k: number) => trocarMembro({ border: k }), [trocarMembro]);
 
+  /* pausar por uns dias (set_away): ate = o último dia, null encerra; a tela muda na hora e o Desfazer volta a lista de antes */
+  const pausarDias = useCallback(
+    (ate: string | null) => {
+      const antes = dados.perfil.pausas ?? [];
+      const por = (L: [string, string][], ate2: string | null) => {
+        mudar(d => ({ ...d, perfil: { ...d.perfil, pausas: L } }));
+        chamarFuncao('set_away', { p_until: ate2 }, casaId);
+      };
+      por(novaPausa(antes, hojeStr(), ate), ate);
+      return () => por(antes, null);
+    },
+    [dados.perfil.pausas, casaId, mudar],
+  );
   /* abrir a surpresa: o banco sorteia; a barra recomeça hoje com o que passou de 150 */
   const abrirSurpresa = useCallback(async (): Promise<{ k: number; rar: string } | { erro: string }> => {
     if (!ctx) return { erro: 'Entre na sua conta para abrir.' };
@@ -100,5 +114,5 @@ export function usePerfil() {
     [casaId, dados.perfil.ocultos, mudar],
   );
 
-  return { ctx, plano, ligados, cheio, jogo, ocultos: dados.perfil.ocultos || [], salvarTituloBorda, usarBorda, abrirSurpresa, ocultar, trocarMembro };
+  return { ctx, plano, ligados, cheio, jogo, ocultos: dados.perfil.ocultos || [], pausas: dados.perfil.pausas ?? [], pausarDias, salvarTituloBorda, usarBorda, abrirSurpresa, ocultar, trocarMembro };
 }
