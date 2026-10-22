@@ -134,6 +134,26 @@ export function useHabitos() {
     [tirarEntrada, porEntrada],
   );
 
+  /* o exercício do dia, série a série (gymPut do PWA): um registro por exercício por dia; sem séries, apaga o do dia */
+  const anotarExercicio = useCallback(
+    (g: Habito, ex: string, dia: string, s: [number, number][], p: number[]) => {
+      const e = dados.entradas.find(x => x.goal_id === g.id && x.user_id === eu && x.on_day === dia && String(x.note || '').startsWith(ex + '|')) || null;
+      if (!s.length) return e ? apagarRegistro(e) : () => {};
+      const top = s.reduce((m, y) => (y[0] > m[0] || (y[0] === m[0] && y[1] > m[1]) ? y : m), s[0]),
+        note = `${ex}|${s.length}|${top[1]}`,
+        info = { s, p };
+      if (!e) return registrar(g, top[0], { dia, note, info }).desfazer;
+      const patch = { amount: top[0], note, info };
+      mudar(d => ({ ...d, entradas: d.entradas.map(x => (x.id === e.id ? { ...x, ...patch } : x)) }));
+      gravarLinha('goal_entries', { id: e.id }, { patch }, casaId);
+      return () => {
+        mudar(d => ({ ...d, entradas: d.entradas.map(x => (x.id === e.id ? e : x)) }));
+        gravarLinha('goal_entries', { id: e.id }, { patch: { amount: e.amount, note: e.note, info: e.info ?? null } }, casaId);
+      };
+    },
+    [eu, casaId, dados.entradas, mudar, registrar, apagarRegistro],
+  );
+
   /* o check do hábito: marca hoje; de novo, desfaz. Ligado a uma tarefa, conclui a de hoje (ela já conta no hábito) */
   const marcar = useCallback(
     (g: Habito): { texto: string; desfazer?: () => void } => {
@@ -306,5 +326,5 @@ export function useHabitos() {
     [eu, dados.notasSemana, gravarNota],
   );
 
-  return { ctx, registrar, definirDia, apagarRegistro, marcar, criar, salvar, mudarCfg, pausar, conquistar, reabrir, excluir, notaDaSemana, etiquetaDaSemana };
+  return { ctx, registrar, definirDia, anotarExercicio, apagarRegistro, marcar, criar, salvar, mudarCfg, pausar, conquistar, reabrir, excluir, notaDaSemana, etiquetaDaSemana };
 }

@@ -5,6 +5,7 @@
 import { carroDe, detalheDoItem, itensDo, proximaVez, valorDoItem, type Abastecimento, type Carro, type ItemCarro } from './carro';
 import { doDia, mesmaTarefa, nomesDasTarefas, type Ctx } from './habitos';
 import { meusAtivos, ordemDeHoje, pedeHoje } from './habitos/progresso';
+import { alimentosTexto, cfgDieta, diaDeDieta, feitas } from './habitos/dieta';
 import { minhaParte, proximas, type Filme, type ParteDoFilme } from './filmes';
 import type { ItemHoje, Membro, Tarefa } from './hoje';
 import { diaLocal, hora } from '@/lib/datas';
@@ -46,5 +47,17 @@ export function filmesNoHoje(fs: Filme[], ps: ParteDoFilme[], eu: string, hoje: 
       const h = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
       const vai = minhaParte(m, ps, eu)?.going;
       return { tipo: 'filme', id: `filme:${m.id}`, titulo: m.title, detalhe: [hora(h), vai ? 'filme' : 'você vai?'], estado: vai ? 'normal' : 'hoje', hora: h, ref: m.id };
+    });
+}
+
+/* as refeições da dieta com horário que faltam hoje (agDiet do PWA): entram na ordem das horas; as sem horário ficam na linha da dieta */
+export function refeicoesNoHoje(c: Ctx): ItemHoje[] {
+  return meusAtivos(c)
+    .filter(g => g.kind === 'diet' && diaDeDieta(cfgDieta(g), c.hoje))
+    .flatMap(g => {
+      const d = feitas(g, c);
+      return cfgDieta(g)
+        .meals.filter(m => /^\d{2}:\d{2}$/.test(m.at || '') && !d.includes(m.id))
+        .map(m => ({ tipo: 'refeicao' as const, id: `refeicao:${g.id}:${m.id}`, titulo: m.n, detalhe: [hora(m.at), alimentosTexto(m)].filter(Boolean), estado: 'normal' as const, hora: m.at, g, m: m.id }));
     });
 }

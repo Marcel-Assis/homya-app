@@ -135,3 +135,46 @@ KIT.gym.perf = (g, c) => {
     val: (a, b) => new Set(all.filter(x => x.dia >= a && x.dia < b).map(x => x.dia)).size,
   };
 };
+
+/* ---------- série a série (gymRows do PWA, como no Hevy e no Strong) ---------- */
+/* as linhas da janela: o da última vez já preenchido (a pessoa só muda o que mudou); hoje já anotado, as séries de hoje marcadas */
+export type LinhaSerie = { kg: string; r: string; p: number; feita: boolean };
+export function linhasDoExercicio(ultima?: Anotado | null, hoje?: Anotado | null): LinhaSerie[] {
+  const src = hoje || ultima,
+    n = src ? Math.max(src.s.length, src.p?.length || 0) : 3,
+    base = src?.s[src.s.length - 1] || { kg: 0, r: 10 };
+  return Array.from({ length: Math.min(12, n || 3) }, (_, i) => {
+    const y = src?.s[i] || base,
+      p = src?.p?.[i] || y.r || 10;
+    return { kg: src && y.kg ? fmt(y.kg) : '', r: String(hoje && i >= hoje.s.length ? p : y.r || p), p, feita: !!hoje && i < hoje.s.length };
+  });
+}
+/* lê as linhas e confere: as séries [[kg, repetições]] ou o erro com a linha dele */
+export function lerSeries(L: LinhaSerie[], ler: (s: string) => number | null, so?: (y: LinhaSerie) => boolean): { s: [number, number][] } | { erro: string; i: number; campo: 'kg' | 'r' } {
+  const s: [number, number][] = [];
+  for (const [i, y] of L.entries()) {
+    if (so && !so(y)) continue;
+    const kg = num(ler(String(y.kg || '0'))),
+      r = Math.round(num(ler(String(y.r || ''))));
+    if (!(r >= 1 && r <= 200)) return { erro: 'Escreva de 1 a 200 repetições.', i, campo: 'r' };
+    if (!(kg >= 0 && kg < 1000)) return { erro: 'Escreva o peso em kg, como 20. Sem peso, deixe 0.', i, campo: 'kg' };
+    s.push([Math.round(kg * 100) / 100, r]);
+  }
+  return { s };
+}
+/* o maior peso já feito no exercício (sem o registro que está sendo mudado) */
+export const recordeDe = (g: Habito, c: Ctx, ex: string, exceto?: string) =>
+  todosDoTreino(g, c)
+    .filter(x => x.ex === ex && x.id !== exceto)
+    .reduce((m, x) => Math.max(m, x.kg), 0);
+/* a evolução de um exercício: o maior peso de cada dia (ou as repetições, sem peso), os últimos 12 dias de treino */
+export function evolucao(g: Habito, c: Ctx, ex: string) {
+  const L = todosDoTreino(g, c)
+    .filter(x => x.ex === ex)
+    .sort((a, b) => a.dia.localeCompare(b.dia))
+    .slice(-12);
+  const comPeso = L.some(x => x.kg > 0);
+  return { comPeso, pontos: L.map(x => ({ dia: x.dia, v: comPeso ? x.kg : Math.max(0, ...x.s.map(y => y.r)) })) };
+}
+/* minutos e segundos do descanso: 1:05 */
+export const relogio = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;

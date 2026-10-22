@@ -8,7 +8,8 @@ import { Plus, Trash2 } from 'lucide-react-native';
 import { Botao, Campo, Fichas, Grupo, Icone, LinhaChave, Segmentado, Texto, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import { useHabitos } from '@/dados/habitos';
-import { MAX_ATIVOS, type Habito } from '@/dados/regras/habitos';
+import { lerNumero, MAX_ATIVOS, type Habito } from '@/dados/regras/habitos';
+import { alvoCalculado, corpoDe, OBJETIVOS, SEXOS, type Objetivo } from '@/dados/regras/habitos/energia';
 import { meusAtivos } from '@/dados/regras/habitos/progresso';
 import {
   cfgDieta,
@@ -43,9 +44,17 @@ export function FormDieta({ g, aoFim }: { g: Habito | null; aoFim: (id: string |
       ppl: String(c.ppl || 1),
       warn: c.warn !== false,
       show: c.show || 'ref',
+      kt: escrito(g?.cfg?.kt),
+      kg: escrito(g?.cfg?.body?.kg),
+      cm: escrito(g?.cfg?.body?.cm),
+      age: escrito(g?.cfg?.body?.age),
+      sex: g?.cfg?.body?.sex === 'm' ? 'm' : 'f',
+      obj: g?.cfg?.body?.obj || 'manter',
     };
   });
   const [erro, setErro] = useState<ErroDieta | null>(null);
+  /* o alvo calculado pelo corpo, enquanto a pessoa escreve (fica à vista embaixo dos campos) */
+  const calc = (b => (b ? alvoCalculado(b) : null))(corpoDe({ body: { kg: lerNumero(f.kg), cm: lerNumero(f.cm), age: lerNumero(f.age), sex: f.sex, obj: f.obj } }));
   const mudar = <K extends keyof Form>(k: K, v: Form[K]) => (setF(x => ({ ...x, [k]: v })), setErro(null));
   const refeicao = (i: number, patch: Partial<Refeicao>) =>
     mudar(
@@ -136,6 +145,39 @@ export function FormDieta({ g, aoFim }: { g: Habito | null; aoFim: (id: string |
       <Fichas rotulo="Dias da dieta" className="mb-2" opcoes={DIAS_FICHAS} valores={f.wd} aoTocar={d => mudar('wd', alternar(f.wd, d))} />
       <Erro frase={erro?.campo === 'wd' ? erro.frase : null} />
       <Campo rotulo="Quantas pessoas comem" value={f.ppl} onChangeText={t => mudar('ppl', t)} keyboardType="number-pad" maxLength={2} />
+
+      <Rotulo>Alvo de kcal (opcional)</Rotulo>
+      <View className="mb-3">
+        <Segmentado rotulo="Objetivo" opcoes={OBJETIVOS} valor={f.obj || 'manter'} aoMudar={(v: Objetivo) => mudar('obj', v)} />
+      </View>
+      <View className="mb-3">
+        <Segmentado rotulo="Sexo" opcoes={SEXOS} valor={f.sex || 'f'} aoMudar={(v: 'f' | 'm') => mudar('sex', v)} />
+      </View>
+      <View className="flex-row gap-2">
+        <View className="flex-1">
+          <Campo rotulo="Peso (kg)" value={f.kg} onChangeText={t => mudar('kg', t)} keyboardType="decimal-pad" maxLength={5} erro={erro?.campo === 'kg' ? erro.frase : null} />
+        </View>
+        <View className="flex-1">
+          <Campo rotulo="Altura (cm)" value={f.cm} onChangeText={t => mudar('cm', t)} keyboardType="number-pad" maxLength={3} erro={erro?.campo === 'cm' ? erro.frase : null} />
+        </View>
+        <View className="flex-1">
+          <Campo rotulo="Idade" value={f.age} onChangeText={t => mudar('age', t)} keyboardType="number-pad" maxLength={3} erro={erro?.campo === 'age' ? erro.frase : null} />
+        </View>
+      </View>
+      <Campo
+        rotulo="Ou escreva o alvo (kcal por dia)"
+        value={f.kt}
+        onChangeText={t => mudar('kt', t)}
+        keyboardType="number-pad"
+        maxLength={5}
+        placeholder={calc ? String(calc) : '2000'}
+        erro={erro?.campo === 'kt' ? erro.frase : null}
+      />
+      <Texto estilo="detalhe" tom="suave" className="-mt-2 mb-5 px-2">
+        {calc
+          ? `Pelo seu corpo: ${calc.toLocaleString('pt-BR')} kcal por dia. O treino e a corrida do dia somam a esse alvo.`
+          : 'Com o peso, a altura e a idade, o Homya calcula o alvo. O treino e a corrida do dia somam a ele.'}
+      </Texto>
 
       <Rotulo>Período da compra</Rotulo>
       <View className="mb-5">

@@ -33,8 +33,8 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
 - **Hoje**: a capa Agora mostra uma coisa só (o que venceu, senão o próximo com hora, senão o primeiro do dia) com o botão
   Feito ou Pagar; embaixo, "Depois", o resto do dia numa lista (o que venceu, o que tem hora, o resto), até 8 linhas e
   "Ver mais", com o gasto do carro vencido ou de hoje (o círculo abre "feita", com o valor) e os hábitos que pedem algo hoje, com o toque do dia na linha (+ copo, Fiz hoje; o hábito cuja tarefa já está no Hoje não repete). Só o que é seu: a tarefa e a conta de outra pessoa ficam fora. O círculo conclui a tarefa (`complete_task`,
-  o banco dá os pontos e cria a próxima) ou paga a conta de valor fixo; o aviso tem Desfazer. A conta que varia, em outra
-  moeda ou dividida ainda se paga no homya.app. Depois: a linha do Mercado e "N feitas hoje", recolhido.
+  o banco dá os pontos e cria a próxima) ou paga a conta (a que varia, em outra moeda ou dividida abre antes a janela de pagar); o aviso tem
+  Desfazer. Depois: a linha do Mercado e "N feitas hoje", recolhido.
   As regras ficam em `src/dados/regras/hoje.ts` (testadas em `__tests__/hoje.test.ts`).
 - **Anotar** (o + do menu): "leite, luz dia 10, lixo terça" vira compra, conta, compromisso e tarefa; "padaria 12,50" vira
   gasto do dia a dia em Dinheiro e, com carro cadastrado, "gasolina 200" vira abastecimento (o preço do litro vem dos litros
@@ -216,6 +216,14 @@ projeto de produção do Supabase: só com o ok do Marcel ou do Gus):
 - **Parar de…** (Quit Genius, Smoke Free): hábito pronto `quit` (`regras/habitos/parar.ts`, migração v158 no `casa-em-dia`). Os dias
   sem, o recorde, quanto sobrou no bolso pelo custo por dia, "Guardar R$ X" num objetivo de juntar dinheiro (a ligação com Dinheiro)
   e "Tive uma recaída" (um registro em `goal_entries`). Nasce Só eu. O PWA não mostra esse tipo.
+- **Treino série a série** (Hevy, Strong): na janela do treino (`eu/Registrar.tsx`, regras em `regras/habitos/treino.ts`), cada série
+  com peso e repetições e a última vez ao lado; o círculo marca a série e começa o descanso (60 s, 90 s ou 2 min, `cfg.rest`), que vibra
+  no fim. Cada exercício é um registro do dia (`anotarExercicio`, pela nota `exercício|…`). A evolução mostra o maior peso de cada treino
+  e o recorde. Em Eu, o segundo hábito de Mover (o treino, quando há corrida) ganha cartão.
+- **Dieta com custo e kcal** (MyFitnessPal, Yazio): a janela da dieta tem as kcal e a proteína de hoje contra o alvo, quanto custa no
+  período contra a verba, o que mais pesa e o que comprar, com a troca mais barata. O alvo (`cfg.kt` ou `cfg.body`, em
+  `regras/habitos/energia.ts`) vem do corpo (Mifflin-St Jeor, perder −500, ganhar +300) ou é escrito; o treino e a corrida do dia
+  somam a ele. As refeições com horário entram no Hoje (`refeicoesNoHoje`), e o círculo marca que comeu.
 - **Todo mês nos seus gastos** (Mobills, Rocket Money): em Dinheiro, o gasto que se repete por 2 meses ou mais com valor parecido
   vira sugestão de conta (`regras/assinaturas.ts`); "Não é" esconde neste aparelho.
 - **Limites do mês** (YNAB): com o Plano feito, Dinheiro mostra quanto ainda dá em cada tipo, e o Novo gasto diz "ainda dá R$ X".

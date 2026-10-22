@@ -1,12 +1,14 @@
 /* O toque do dia de cada hábito, dentro da janela dele (o detail de cada pronto no PWA): água copo a copo, as carinhas do humor,
    a noite do sono, a corrida, as séries do treino, o tempo de estudo, as páginas da leitura, o ciclo, as refeições da dieta e o
    "Marcar hoje" do hábito do seu jeito. Tudo grava na hora pela fila e o aviso traz o Desfazer. */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
-import { Pressable, View } from 'react-native';
-import { Check, ChevronLeft, ChevronRight, Minus, PiggyBank, Plus, Play, RotateCcw, ShoppingCart } from 'lucide-react-native';
+import { Pressable, TextInput, Vibration, View } from 'react-native';
+import { Check, ChevronLeft, ChevronRight, Minus, PiggyBank, Plus, Play, RotateCcw, ShoppingCart, Timer } from 'lucide-react-native';
 
-import { Botao, Campo, Fichas, Grupo, Icone, Linha, LinhaItem, Segmentado, Texto, useAviso } from '@/components/ui';
+import { Barra, Barras, Botao, Campo, Fichas, FioDoAlto, Grupo, Icone, Linha, LinhaItem, Segmentado, Texto, useAviso } from '@/components/ui';
+import { cn } from '@/lib/cn';
+import { useTema } from '@/tema/TemaProvider';
 import { ICONE_HUMOR } from './IconeHabito';
 import { useHabitos } from '@/dados/habitos';
 import { useDados } from '@/dados/dados';
@@ -16,17 +18,51 @@ import { AGUA, aguaDoDia, ml } from '@/dados/regras/habitos/agua';
 import { HUMORES, PESOU, leituraHumor } from '@/dados/regras/habitos/humor';
 import { horasDeSono, noite, noHorario, noiteDeHoje, sonoDe, dicaSono } from '@/dados/regras/habitos/sono';
 import { km, minutosDaCorrida, ritmo } from '@/dados/regras/habitos/corrida';
-import { exercicios, nomeDoExercicio, series, sugestaoCarga, treinoDoDia, ultimaVez } from '@/dados/regras/habitos/treino';
+import {
+  DESCANSOS,
+  descanso,
+  evolucao,
+  exercicios,
+  lerSeries,
+  linhasDoExercicio,
+  nomeDoExercicio,
+  recordeDe,
+  relogio,
+  series,
+  sugestaoCarga,
+  todosDoTreino,
+  treinoDoDia,
+  ultimaVez,
+  type LinhaSerie,
+} from '@/dados/regras/habitos/treino';
 import { ESTUDO, daVez, deHoje, hm as hmEstudo } from '@/dados/regras/habitos/estudo';
 import { cfgCalma, sessoesHoje } from '@/dados/regras/habitos/respirar';
 import { cfgLuta, lutaHoje, lutaTexto } from '@/dados/regras/habitos/luta';
 import { erroDoRegistro, livroAtual, livros, livrosDepois, paginas, paginasDoRegistro, previsao, cfgDosLivros } from '@/dados/regras/habitos/leitura';
 import { diaDoCiclo, FLUXOS, infoCiclo, limparInfo, listaDeSintomas, AVISO_CICLO } from '@/dados/regras/habitos/ciclo';
-import { avisoDoPlano, cfgDieta, diaDeDieta, feitas, horaDaRefeicao, alimentosTexto, planoDaLista } from '@/dados/regras/habitos/dieta';
+import {
+  avisoDoPlano,
+  BASE_DIETA,
+  cfgDieta,
+  diaDeDieta,
+  feitas,
+  grupoTexto,
+  infoDoAlimento,
+  alimentosTexto,
+  OPCOES_PERIODO_DIETA,
+  PERIODOS_DIETA,
+  planoDaLista,
+  quantoTexto,
+  somaDaDieta,
+  somaKcal,
+  trocas,
+  type PeriodoDieta,
+} from '@/dados/regras/habitos/dieta';
+import { alvoKcal, corpoDe, gastoDoDia, somaProteina } from '@/dados/regras/habitos/energia';
 import { cfgDe } from '@/dados/regras/habitos';
 import { cfgParar, economia, recorde } from '@/dados/regras/habitos/parar';
 import { useDinheiro } from '@/dados/dinheiro';
-import { brl } from '@/lib/datas';
+import { brl, hora } from '@/lib/datas';
 import { curto, hojeStr, somarDias } from '@/lib/datas';
 import { chaveProduto } from '@/dados/regras/anotar';
 
@@ -380,76 +416,237 @@ function Corrida({ g, c }: Props) {
 
 /* ---------- treino: um exercício por vez, as séries de hoje ---------- */
 function Treino({ g, c }: Props) {
-  const { definirDia } = useHabitos();
+  const { anotarExercicio, mudarCfg } = useHabitos();
   const aviso = useAviso();
   const plano = treinoDoDia(g, c.hoje),
     todos = exercicios(g),
     lista = plano ? plano.ex.map(id => todos.find(x => x.id === id)).filter((x): x is { id: string; n: string } => !!x) : todos;
   const [ex, setEx] = useState<string | null>(null);
-  const [series_, setSeries] = useState('3');
-  const [reps, setReps] = useState('10');
-  const [kg, setKg] = useState('');
-  const [erro, setErro] = useState<string | null>(null);
+  const [linhas, setLinhas] = useState<LinhaSerie[]>([]);
+  const [erro, setErro] = useState<{ i: number; campo: 'kg' | 'r'; frase: string } | null>(null);
+  /* o descanso entre séries: começa ao marcar uma série feita e fica à vista também na lista */
+  const [pausa, setPausa] = useState<{ fim: number; n: string } | null>(null);
+  const rest = descanso(g);
+  const doDiaDe = (id: string) => todosDoTreino(g, c).find(x => x.ex === id && x.dia === c.hoje);
   const abrir = (id: string) => {
-    const u = ultimaVez(g, c, id);
     setEx(id);
-    setSeries(String(u?.sets || 3));
-    setReps(String(u?.reps || 10));
-    setKg(u?.kg ? fmt(u.kg + (sugestaoCarga(u)?.kg || 0)) : '');
+    setLinhas(linhasDoExercicio(ultimaVez(g, c, id, c.hoje), doDiaDe(id)));
     setErro(null);
   };
+  const muda = (i: number, k: 'kg' | 'r', v: string) => (setLinhas(L => L.map((y, j) => (j === i ? { ...y, [k]: v } : y))), setErro(null));
+  const feita = (i: number) => {
+    const y = linhas[i];
+    setLinhas(L => L.map((z, j) => (j === i ? { ...z, feita: !z.feita } : z)));
+    if (!y.feita && i < linhas.length - 1) setPausa({ fim: Date.now() + rest * 1000, n: nomeDoExercicio(g, ex!) });
+  };
   const salvar = () => {
-    const s = Math.round(num(lerNumero(series_))),
-      r = Math.round(num(lerNumero(reps))),
-      p = num(lerNumero(kg));
-    if (!(s >= 1 && s <= 20) || !(r >= 1 && r <= 200)) return setErro('Escreva as séries (1 a 20) e as repetições, como 3 e 10.');
-    const prev = ultimaVez(g, c, ex!, c.hoje);
-    const desfazer = definirDia(g, p, c.hoje, `${ex}|${s}|${r}`, { s: Array.from({ length: s }, () => [p, r]) });
-    aviso(prev && p > prev.kg ? `Novo peso: +${fmt(p - prev.kg)} kg` : 'Anotado', { desfazer });
+    const algum = linhas.some(y => y.feita),
+      r = lerSeries(linhas, lerNumero, algum ? y => y.feita : undefined);
+    if ('erro' in r) return setErro({ i: r.i, campo: r.campo, frase: r.erro });
+    const ant = ultimaVez(g, c, ex!, c.hoje),
+      rec = recordeDe(g, c, ex!, doDiaDe(ex!)?.id),
+      kg = Math.max(0, ...r.s.map(y => y[0]));
+    const desfazer = anotarExercicio(g, ex!, c.hoje, r.s, linhas.map(y => y.p));
+    aviso(rec > 0 && kg > rec ? `Recorde: ${nomeDoExercicio(g, ex!)}, ${fmt(kg)} kg` : ant && kg > ant.kg ? `Novo peso: +${fmt(kg - ant.kg)} kg` : 'Anotado', { desfazer });
     setEx(null);
   };
+  const barra = pausa ? <Descanso p={pausa} total={rest} aoFim={() => setPausa(null)} /> : null;
   if (ex) {
     const u = ultimaVez(g, c, ex, c.hoje),
-      sug = sugestaoCarga(u);
+      sug = !linhas.every(y => y.feita) ? sugestaoCarga(u) : null,
+      E = evolucao(g, c, ex);
     return (
       <View className="mb-6">
+        {barra}
         <Rotulo>{nomeDoExercicio(g, ex)}</Rotulo>
-        {u ? <Nota>{`Última vez (${curto(u.dia)}): ${series(u)}${sug ? ` · ${sug.txt}` : ''}`}</Nota> : null}
-        <View className="flex-row gap-3">
-          <View className="flex-1">
-            <Campo rotulo="Séries" value={series_} onChangeText={x => (setSeries(x), setErro(null))} keyboardType="number-pad" />
+        {sug ? (
+          <View className="mb-3 flex-row items-center gap-2 px-2">
+            <Texto estilo="detalhe" tom="suave" className="flex-1">{`Da última vez você fez tudo: ${sug.txt}.`}</Texto>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setLinhas(L => L.map(y => (sug.kg ? { ...y, kg: fmt(num(lerNumero(y.kg || '0')) + sug.kg) } : { ...y, r: String(y.p + 1) })))}
+              className="min-h-toque justify-center px-2">
+              <Texto estilo="botao" tom="destaque">
+                Usar
+              </Texto>
+            </Pressable>
           </View>
-          <View className="flex-1">
-            <Campo rotulo="Repetições" value={reps} onChangeText={x => (setReps(x), setErro(null))} keyboardType="number-pad" />
+        ) : null}
+        <Grupo nota="Toque no círculo ao terminar cada série: o descanso começa sozinho. Sem marcar nenhuma, Salvar anota todas.">
+          <View className="flex-row items-center gap-2 py-2 pl-14 pr-4" importantForAccessibility="no-hide-descendants">
+            <Texto estilo="detalhe" tom="suave" className="w-6">
+              {' '}
+            </Texto>
+            <Texto estilo="detalhe" tom="suave" className="flex-1">
+              {u ? 'Última' : ''}
+            </Texto>
+            <Texto estilo="detalhe" tom="suave" className="w-20 text-center">
+              kg
+            </Texto>
+            <Texto estilo="detalhe" tom="suave" className="w-16 text-center">
+              Repet.
+            </Texto>
           </View>
-          <View className="flex-1">
-            <Campo rotulo="Peso (kg)" value={kg} onChangeText={x => (setKg(x), setErro(null))} keyboardType="decimal-pad" erro={erro} />
+          {linhas.map((y, i) => {
+            const pv = u?.s[i];
+            return (
+              <View key={i} className="min-h-toque flex-row items-center gap-2 py-1 pl-2 pr-4">
+                <Pressable
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: y.feita }}
+                  accessibilityLabel={`Série ${i + 1} feita`}
+                  onPress={() => feita(i)}
+                  className="h-11 w-11 items-center justify-center">
+                  <View className={cn('h-[24px] w-[24px] items-center justify-center rounded-full border-2', y.feita ? 'border-success bg-success' : 'border-input')}>
+                    {y.feita ? <Icone icone={Check} tamanho={14} cor="background" /> : null}
+                  </View>
+                </Pressable>
+                <Texto estilo="detalhe" className="w-6">
+                  {String(i + 1)}
+                </Texto>
+                <Texto estilo="detalhe" tom="suave" className="flex-1" accessibilityLabel={`Última vez: ${pv ? `${pv.kg ? `${fmt(pv.kg)} kg, ` : ''}${pv.r} repetições` : 'nada'}`}>
+                  {pv ? `${pv.kg ? `${fmt(pv.kg)}×` : ''}${pv.r}` : '—'}
+                </Texto>
+                <CampoSerie valor={y.kg} aoMudar={v => muda(i, 'kg', v)} rotulo={`Peso da série ${i + 1} (kg)`} decimal erro={erro?.i === i && erro.campo === 'kg'} largo />
+                <CampoSerie valor={y.r} aoMudar={v => muda(i, 'r', v)} rotulo={`Repetições da série ${i + 1}`} erro={erro?.i === i && erro.campo === 'r'} />
+              </View>
+            );
+          })}
+          <View className="min-h-toque flex-row items-center justify-between px-4">
+            {linhas.length < 12 ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setLinhas(L => [...L, { ...(L[L.length - 1] || { kg: '', r: '10', p: 10 }), feita: false }])}
+                className="min-h-toque flex-row items-center gap-1">
+                <Icone icone={Plus} tamanho={16} cor="destaque" />
+                <Texto estilo="detalhe" tom="destaque">
+                  Adicionar série
+                </Texto>
+              </Pressable>
+            ) : (
+              <View />
+            )}
+            {linhas.length > 1 ? (
+              <Pressable accessibilityRole="button" onPress={() => setLinhas(L => L.slice(0, -1))} className="min-h-toque justify-center">
+                <Texto estilo="detalhe" tom="suave">
+                  Tirar a última
+                </Texto>
+              </Pressable>
+            ) : null}
           </View>
+        </Grupo>
+        {erro ? (
+          <Texto estilo="detalhe" tom="atrasado" className="-mt-4 mb-4 ml-2" accessibilityLiveRegion="polite">
+            {`Série ${erro.i + 1}: ${erro.frase}`}
+          </Texto>
+        ) : null}
+        <View className="mb-5">
+          <Segmentado rotulo="Descanso entre séries" opcoes={DESCANSOS.map(([v, l]) => [String(v), l] as [string, string])} valor={String(rest)} aoMudar={v => mudarCfg(g, { rest: +v })} />
         </View>
-        <View className="flex-row gap-2">
+        <View className="mb-6 flex-row gap-2">
           <Botao titulo="Voltar" tipo="contorno" className="flex-1" onPress={() => setEx(null)} />
           <Botao titulo="Salvar" className="flex-1" onPress={salvar} />
         </View>
+        {E.pontos.length > 1 ? <Evolucao g={g} c={c} ex={ex} /> : null}
       </View>
     );
   }
   if (!lista.length) return <Nota>Ponha os exercícios no treino em “Mudar” e anote cada um aqui.</Nota>;
   return (
-    <Grupo rotulo={plano ? `Hoje: ${plano.n}` : 'Exercícios'} nota="Toque num exercício para anotar as séries de hoje.">
-      {lista.map(x => {
-        const hj = c.entradas.find(e => e.goal_id === g.id && e.user_id === c.eu && e.on_day === c.hoje && String(e.note || '').startsWith(x.id + '|'));
-        const u = ultimaVez(g, c, x.id);
-        return (
-          <Linha
-            key={x.id}
-            titulo={x.n}
-            detalhe={hj ? 'feito hoje' : u ? `última: ${series(u)}` : undefined}
-            direita={hj ? <Icone icone={Check} cor="success" /> : undefined}
-            aoTocar={() => abrir(x.id)}
-          />
-        );
-      })}
-    </Grupo>
+    <>
+      {barra}
+      <Grupo rotulo={plano ? `Hoje: ${plano.n}` : 'Exercícios'} nota="Toque num exercício para anotar as séries de hoje.">
+        {lista.map(x => {
+          const hj = doDiaDe(x.id);
+          const u = ultimaVez(g, c, x.id);
+          return (
+            <Linha
+              key={x.id}
+              titulo={x.n}
+              detalhe={hj ? `hoje: ${series(hj)}` : u ? `última: ${series(u)}` : undefined}
+              direita={hj ? <Icone icone={Check} cor="success" /> : undefined}
+              aoTocar={() => abrir(x.id)}
+            />
+          );
+        })}
+      </Grupo>
+    </>
+  );
+}
+/* o campo pequeno da série: peso ou repetições, com a letra de 17 px (o iPhone não dá zoom) */
+function CampoSerie({ valor, aoMudar, rotulo, decimal, erro, largo }: { valor: string; aoMudar: (v: string) => void; rotulo: string; decimal?: boolean; erro?: boolean; largo?: boolean }) {
+  const { cores } = useTema();
+  return (
+    <TextInput
+      value={valor}
+      onChangeText={aoMudar}
+      accessibilityLabel={rotulo}
+      keyboardType={decimal ? 'decimal-pad' : 'number-pad'}
+      maxLength={decimal ? 5 : 3}
+      placeholder="0"
+      placeholderTextColor={cores['muted-foreground']}
+      selectTextOnFocus
+      className={cn(
+        'min-h-[44px] rounded-full border bg-card px-2 text-center font-regular text-corpo text-foreground outline-none',
+        largo ? 'w-20' : 'w-16',
+        erro ? 'border-destructive' : 'border-input focus:border-ring',
+      )}
+    />
+  );
+}
+/* a barra do descanso: o tempo que falta e "Pular"; no fim, vibra e avisa */
+function Descanso({ p, total, aoFim }: { p: { fim: number; n: string }; total: number; aoFim: () => void }) {
+  const aviso = useAviso();
+  const [falta, setFalta] = useState(() => Math.max(0, Math.ceil((p.fim - Date.now()) / 1000)));
+  useEffect(() => {
+    const t = setInterval(() => {
+      const s = Math.max(0, Math.ceil((p.fim - Date.now()) / 1000));
+      setFalta(s);
+      if (s <= 0) {
+        clearInterval(t);
+        Vibration.vibrate([0, 200, 100, 200]);
+        aviso('Descanso acabou: hora da próxima série');
+        aoFim();
+      }
+    }, 250);
+    return () => clearInterval(t);
+  }, [p.fim]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <View className="mb-5 overflow-hidden rounded-lg border border-border bg-card px-4 py-3" accessibilityLiveRegion="polite">
+      <FioDoAlto />
+      <View className="mb-2 flex-row items-center">
+        <Icone icone={Timer} tamanho={18} cor="destaque" />
+        <Texto className="ml-2 flex-1" numberOfLines={1}>{`Descanso · ${p.n}`}</Texto>
+        <Texto estilo="botao" className="tabular-nums">
+          {relogio(falta)}
+        </Texto>
+        <Pressable accessibilityRole="button" accessibilityLabel="Pular o descanso" onPress={aoFim} className="ml-3 min-h-toque justify-center">
+          <Texto estilo="botao" tom="destaque">
+            Pular
+          </Texto>
+        </Pressable>
+      </View>
+      <Barra pct={1 - falta / total} rotulo="Descanso" />
+    </View>
+  );
+}
+/* a evolução do exercício, como no Hevy: o maior peso de cada treino (sem peso, as repetições) e o recorde */
+function Evolucao({ g, c, ex }: { g: Habito; c: Ctx; ex: string }) {
+  const E = evolucao(g, c, ex),
+    rec = recordeDe(g, c, ex),
+    un = E.comPeso ? 'kg' : 'repetições';
+  const itens = E.pontos.map(x => ({ rotulo: curto(x.dia).replace(/\s.*$/, ''), v: x.v, dica: `${curto(x.dia)}: ${fmt(x.v)} ${un}` }));
+  return (
+    <View className="mb-6">
+      <Rotulo>Evolução</Rotulo>
+      <View className="overflow-hidden rounded-lg border border-border bg-card p-4">
+        <FioDoAlto />
+        <Texto estilo="detalhe" tom="suave" className="mb-3">
+          {E.comPeso ? `Recorde: ${fmt(rec)} kg` : `Melhor: ${fmt(Math.max(...E.pontos.map(x => x.v)))} repetições`}
+        </Texto>
+        <Barras itens={itens} rotulo={E.comPeso ? 'Maior peso por treino' : 'Repetições por treino'} />
+      </View>
+    </View>
   );
 }
 
@@ -648,7 +845,7 @@ function Ciclo({ g, c }: Props) {
   );
 }
 
-/* ---------- dieta: as refeições de hoje e pôr na lista ---------- */
+/* ---------- dieta: as kcal de hoje, as refeições, quanto custa no período e pôr na lista ---------- */
 function Dieta({ g, c }: Props) {
   const { definirDia } = useHabitos();
   const { dados } = useDados();
@@ -657,25 +854,31 @@ function Dieta({ g, c }: Props) {
   const cf = cfgDieta(g),
     on = diaDeDieta(cf, c.hoje),
     d = feitas(g, c);
+  const [per, setPer] = useState<PeriodoDieta>(cf.per);
+  const [aberto, setAberto] = useState<string | null>(null);
   const alternar = (id: string, n: string) => {
     const L = d.includes(id) ? d.filter(x => x !== id) : [...d, id];
     const desfazer = definirDia(g, L.length, c.hoje, null, L.length ? { m: L } : null);
     aviso(d.includes(id) ? `Refeição desmarcada: ${n}` : `Refeição marcada: ${n}`, { desfazer });
   };
   const porNaLista = () => {
-    const P = planoDaLista(cf, cf.per, c.precos || [], dados.compras, new Set(dados.frequentes.filter(f => (f as { stock?: number }).stock === 2).map(f => chaveProduto(f.title))));
+    const P = planoDaLista(cf, per, c.precos || [], dados.compras, new Set(dados.frequentes.filter(f => (f as { stock?: number }).stock === 2).map(f => chaveProduto(f.title))));
     const volta = P.add.map(x => anotarItem(`${x.title}`, x.quantity).desfazer).filter(Boolean) as (() => void)[];
     aviso(avisoDoPlano(P), volta.length ? { desfazer: () => volta.forEach(f => f()) } : undefined);
   };
+  const S0 = somaDaDieta(cf, per, c.precos || []),
+    pw = PERIODOS_DIETA[per][2],
+    pesa = S0.bud && S0.tot > S0.bud && S0.L[0]?.cost ? S0.L[0] : null;
   return (
     <View className="mb-6">
+      {on ? <KcalDeHoje g={g} c={c} /> : null}
       {on ? (
-        <Grupo rotulo="Refeições de hoje">
+        <Grupo rotulo="Refeições de hoje" nota="Marque o que comeu. Com horário, a refeição também aparece no Hoje.">
           {cf.meals.map(m => (
             <LinhaItem
               key={m.id}
               titulo={m.n}
-              detalhe={[m.at ? horaDaRefeicao(m.at) : '', alimentosTexto(m)].filter(Boolean)}
+              detalhe={[m.at ? hora(m.at) : '', alimentosTexto(m)].filter(Boolean)}
               feito={d.includes(m.id)}
               aoConcluir={() => alternar(m.id, m.n)}
               aoDesmarcar={() => alternar(m.id, m.n)}
@@ -686,7 +889,90 @@ function Dieta({ g, c }: Props) {
       ) : (
         <Nota>Hoje é dia livre na dieta.</Nota>
       )}
+      {S0.L.length ? (
+        <>
+          <View className="mb-4">
+            <Segmentado rotulo="Período" opcoes={OPCOES_PERIODO_DIETA} valor={per} aoMudar={(v: PeriodoDieta) => (setPer(v), setAberto(null))} />
+          </View>
+          <View className="mb-6 overflow-hidden rounded-lg border border-border bg-card p-4">
+            <FioDoAlto />
+            <Texto estilo="detalhe" tom="suave">{`Estimativa ${pw.replace(/^na /, 'da ').replace(/^no /, 'do ')}`}</Texto>
+            <Texto estilo="numero" className="mb-2">
+              {brl(S0.tot)}
+            </Texto>
+            {S0.bud ? <Barra pct={S0.tot / S0.bud} rotulo={`Verba: ${Math.round((S0.tot / S0.bud) * 100)}%`} cor="grafico-2" /> : null}
+            <Texto estilo="detalhe" tom="suave" className="mt-2">
+              {S0.bud ? `Verba ${brl(S0.bud)} · ` : 'Sem verba: ponha uma em Mudar'}
+              {S0.bud ? <Texto estilo="detalhe" tom={S0.tot > S0.bud ? 'atrasado' : 'suave'}>{S0.tot > S0.bud ? `${brl(S0.tot - S0.bud)} acima` : `ainda sobra ${brl(S0.bud - S0.tot)}`}</Texto> : null}
+              {S0.none ? ` · ${S0.none} sem preço` : ''}
+            </Texto>
+          </View>
+          {pesa ? <Nota>{`O que mais pesa: ${pesa.n.toLowerCase()}, ${Math.round(((pesa.cost || 0) / S0.tot) * 100)}% ${pw.replace(/^na /, 'da ').replace(/^no /, 'do ')}. Toque nele para ver uma troca mais barata.`}</Nota> : null}
+          <Grupo
+            rotulo={`O que comprar ${pw}`}
+            nota={`Preço da última compra, o mesmo da Lista de Compras${cf.ppl > 1 ? `, para ${cf.ppl} pessoas` : ''}. O valor é o que você come; o que sobra do pacote fica para o próximo período.`}>
+            {S0.L.map(x => {
+              const T = aberto === x.key ? trocas(x.fd, c.precos || [], per, cf.ppl) : [];
+              return (
+                <View key={x.key}>
+                  <Linha
+                    titulo={x.n}
+                    detalhe={[
+                      quantoTexto(x.dim, x.amt, x.n),
+                      x.cost == null ? 'sem preço' : x.pack ? `compra ${x.pack.t}` : x.pr?.src === 'you' ? 'seu preço' : `${brl(x.pr!.up)}/${BASE_DIETA[x.dim]}`,
+                    ].join(' · ')}
+                    valor={x.cost == null ? '—' : brl(x.cost)}
+                    aoTocar={() => setAberto(aberto === x.key ? null : x.key)}
+                  />
+                  {aberto === x.key ? (
+                    <Texto estilo="detalhe" tom="suave" className="px-4 pb-3" accessibilityLiveRegion="polite">
+                      {T.length
+                        ? `Troca mais barata, com a mesma ${grupoTexto(infoDoAlimento(x.n)?.grp || 'p')}: ${T.map(t => `${t.n.toLowerCase()} (${t.q} ${t.u}), ${brl(t.save)} a menos ${pw}`).join('; ')}.`
+                        : 'Sem troca mais barata nas suas compras.'}
+                    </Texto>
+                  ) : null}
+                </View>
+              );
+            })}
+          </Grupo>
+        </>
+      ) : null}
       <Botao titulo="Pôr na lista de Compras" tipo="contorno" icone={ShoppingCart} onPress={porNaLista} />
+    </View>
+  );
+}
+/* as kcal de hoje contra o alvo (MyFitnessPal, Yazio): o que já comeu das refeições marcadas, o alvo com o treino e a corrida do
+   dia somados, e a proteína; sem alvo, a referência é o total que a dieta planeja para o dia */
+function KcalDeHoje({ g, c }: Props) {
+  const cf = cfgDieta(g),
+    d = feitas(g, c),
+    comeu = Math.round(somaKcal(cf.meals.filter(m => d.includes(m.id))).k),
+    prot = somaProteina(cf.meals.filter(m => d.includes(m.id))),
+    protPlano = somaProteina(cf.meals),
+    alvo0 = alvoKcal(g.cfg),
+    corpo = corpoDe(g.cfg),
+    gasto = corpo ? gastoDoDia(c, corpo.kg) : { treino: 0, corrida: 0, total: 0 },
+    alvo = (alvo0 || 0) + gasto.total;
+  /* sem alvo, as kcal do plano já estão na linha do alto: só o convite para o alvo */
+  if (!alvo0) return <Nota>Ponha o seu peso, altura e idade em Mudar para ter o alvo de kcal do dia, com o treino e a corrida somando.</Nota>;
+  const nf = (v: number) => Math.round(v).toLocaleString('pt-BR'),
+    falta = alvo - comeu;
+  const partes = [
+    protPlano > 0 ? `proteína ${prot} de ${protPlano} g` : '',
+    gasto.treino ? `treino +${nf(gasto.treino)}` : '',
+    gasto.corrida ? `corrida +${nf(gasto.corrida)}` : '',
+  ].filter(Boolean);
+  return (
+    <View className="mb-6 overflow-hidden rounded-lg border border-border bg-card p-4" accessible accessibilityLabel={`${nf(comeu)} de ${nf(alvo)} kcal hoje`}>
+      <FioDoAlto />
+      <Texto estilo="detalhe" tom="suave">
+        Kcal de hoje
+      </Texto>
+      <Texto estilo="numero" className="mb-2">{`${nf(comeu)} de ${nf(alvo)}`}</Texto>
+      <Barra pct={comeu / alvo} rotulo="Kcal de hoje" />
+      <Texto estilo="detalhe" tom="suave" className="mt-2">
+        {(falta > 0 ? `Faltam ${nf(falta)} kcal` : falta < -50 ? `${nf(-falta)} kcal acima` : 'Dia completo') + (partes.length ? ` · ${partes.join(' · ')}` : '')}
+      </Texto>
     </View>
   );
 }
