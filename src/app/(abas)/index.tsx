@@ -26,10 +26,11 @@ import { Tela } from '@/components/ui/Tela';
 import { pedidosDoHoje } from '@/dados/regras/pedidos';
 import { MOEDAS } from '@/dados/regras/dinheiro';
 import { useDados } from '@/dados/dados';
-import { useCtxHabitos } from '@/dados/habitos';
+import { useCtxHabitos, useHabitos } from '@/dados/habitos';
+import { feitas } from '@/dados/regras/habitos/dieta';
 import { cortar, ehMinha, montarHoje, type Conta, type ItemHoje } from '@/dados/regras/hoje';
 import { filtrar } from '@/dados/regras/tarefas';
-import { carroNoHoje, filmesNoHoje, habitosNoHoje } from '@/dados/regras/hoje-mais';
+import { carroNoHoje, filmesNoHoje, habitosNoHoje, refeicoesNoHoje } from '@/dados/regras/hoje-mais';
 import type { ItemCarro } from '@/dados/regras/carro';
 import { useSessao } from '@/dados/sessao';
 import { brl, diaPorExtenso, hojeStr, saudacao } from '@/lib/datas';
@@ -63,6 +64,7 @@ export default function Hoje() {
   const nome = casa?.display_name ?? 'você';
   const dia = diaPorExtenso();
   const ctxH = useCtxHabitos();
+  const { definirDia } = useHabitos();
   const [habito, setHabito] = useState<AlvoHabito>(null);
   const [carroItem, setCarroItem] = useState<ItemCarro | null>(null);
   const h = useMemo(() => {
@@ -73,6 +75,7 @@ export default function Hoje() {
       carro: carroNoHoje(dados.carros, dados.abastecimentos, dados.itensCarro, dados.membros, eu, hoje),
       habitos: ctxH ? habitosNoHoje(ctxH, tarefas) : [],
       filmes: filmesNoHoje(dados.filmes, dados.pessoasFilmes, eu, hoje),
+      refeicoes: ctxH ? refeicoesNoHoje(ctxH) : [],
     });
   }, [dados, eu, ctxH]);
 
@@ -85,6 +88,9 @@ export default function Hoje() {
     } else if (i.tipo === 'conta') {
       if (!i.simples || i.valor == null) return setPagarConta({ c: i.c, k: i.mes });
       aviso(`${i.titulo}: paga, ${brl(i.valor)}`, { desfazer: pagar(i) });
+    } else if (i.tipo === 'refeicao' && ctxH) {
+      const L = [...feitas(i.g, ctxH), i.m];
+      aviso(`Refeição marcada: ${i.titulo}`, { desfazer: definirDia(i.g, L.length, ctxH.hoje, null, { m: L }) });
     }
   };
   const linha = (i: ItemHoje) =>
@@ -102,6 +108,16 @@ export default function Hoje() {
         aoConcluir={() => setCarroItem(i.it)}
         aoTocar={() => router.navigate('/carro')}
         rotuloTocar={`Abrir o carro: ${i.titulo}`}
+      />
+    ) : i.tipo === 'refeicao' && ctxH ? (
+      <LinhaItem
+        key={i.id}
+        titulo={i.titulo}
+        detalhe={i.detalhe}
+        rotuloConcluir={`Marcar ${i.titulo}`}
+        aoConcluir={() => resolver(i)}
+        aoTocar={() => setHabito({ id: i.g.id })}
+        rotuloTocar={`Abrir a dieta: ${i.titulo}`}
       />
     ) : i.tipo === 'filme' ? (
       <LinhaItem key={i.id} titulo={i.titulo} detalhe={i.detalhe} estado={i.estado} icone={Film} aoTocar={() => setFilme(i.ref)} rotuloTocar={`Filme ${i.titulo}`} />
@@ -168,7 +184,7 @@ export default function Hoje() {
             <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80" numberOfLines={1}>
               {[...ag.detalhe, ag.tipo === 'conta' && ag.valor != null ? valorDaConta(ag) : ''].filter(Boolean).join(' · ')}
             </Texto>
-            {ag.tipo !== 'compromisso' ? (
+            {ag.tipo === 'tarefa' || ag.tipo === 'conta' || ag.tipo === 'refeicao' ? (
               <View className="mt-4 flex-row">
                 <Pressable
                   accessibilityRole="button"

@@ -4,6 +4,7 @@ import '../src/dados/regras/habitos';
 import type { Ctx, Habito } from '../src/dados/regras/habitos';
 import { alvoCalculado, alvoKcal, corpoDe, gastoDoDia, proteina, somaProteina } from '../src/dados/regras/habitos/energia';
 import { montarDieta } from '../src/dados/regras/habitos/dieta';
+import { refeicoesNoHoje } from '../src/dados/regras/hoje-mais';
 
 test('alvo pelo corpo e alvo escrito', () => {
   const b = { kg: 70, cm: 170, age: 30, sex: 'm' as const, obj: 'manter' as const };
@@ -39,4 +40,18 @@ test('a dieta guarda o alvo e o corpo, e confere os campos', () => {
   expect('row' in ok && ok.row.cfg.body).toEqual({ kg: 70, cm: 170, age: 30, sex: 'm', obj: 'perder' });
   expect(montarDieta({ ...f, kg: '70', cm: '', age: '30' }, null)).toMatchObject({ erro: { campo: 'cm' } });
   expect(montarDieta({ ...f, kt: '300' }, null)).toMatchObject({ erro: { campo: 'kt' } });
+});
+
+test('as refeições com horário que faltam entram no Hoje', () => {
+  const g = {
+    id: 'd',
+    kind: 'diet',
+    title: 'Dieta',
+    created_by: 'eu',
+    status: 'active',
+    created_at: '2026-10-01T10:00:00Z',
+    cfg: { wd: [0, 1, 2, 3, 4, 5, 6], meals: [{ id: 'a', n: 'Almoço', at: '12:30', foods: [{ id: 'f', n: 'Frango', q: 150, u: 'g' }] }, { id: 'l', n: 'Lanche', at: '', foods: [] }, { id: 'j', n: 'Jantar', at: '19:00', foods: [] }] },
+  } as unknown as Habito;
+  const c = { eu: 'eu', hoje: '2026-10-22', habitos: [g], membros: [{ user_id: 'eu' }], entradas: [{ id: 'e', goal_id: 'd', user_id: 'eu', amount: 1, on_day: '2026-10-22', info: { m: ['j'] } }] } as unknown as Ctx;
+  expect(refeicoesNoHoje(c).map(i => [i.titulo, i.hora])).toEqual([['Almoço', '12:30']]);
 });
