@@ -4,9 +4,9 @@
    A conta e o gasto abertos para mudar salvam ao fechar ("Salvar" no lugar do X); com erro, a janela fica aberta. */
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { CalendarDays, PieChart, Receipt, Tag, User } from 'lucide-react-native';
+import { CalendarDays, Coins, Eye, PieChart, Receipt, Repeat, Tag, User } from 'lucide-react-native';
 
-import { Botao, Campo, Fichas, Grupo, Janela, Linha, LinhaChave, LinhaItem, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
+import { Botao, Campo, Escolha, Fichas, Grupo, Janela, Linha, LinhaChave, LinhaItem, Segmentado, Texto, Vazio, useAberta, useAviso } from '@/components/ui';
 import { CONTA_MAX, GASTO_MAX, repeteDe, useDadosDinheiro, useDinheiro, type FormConta, type Repete } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { lerValor } from '@/dados/regras/compras';
@@ -67,7 +67,7 @@ function FormDaConta({ conta, mes, aoFechar }: { conta: Conta | null; mes: strin
   const [tocouTipo, setTocouTipo] = useState(!!conta);
   const [parte, setParte] = useState<Parte | ''>((conta?.plan_group as Parte | null) ?? '');
   /* Mais opções (optRowsHtml do PWA): o que quase ninguém muda fica numa linha com o valor, e abre ali mesmo */
-  const [sec, setSec] = useState<'inicio' | 'quem' | 'tipo' | 'parte' | null>(null);
+  const [sec, setSec] = useState<'repete' | 've' | 'inicio' | 'quem' | 'tipo' | 'parte' | null>(null);
   const abrir = (k: NonNullable<typeof sec>) => setSec(x => (x === k ? null : k));
   const [comeco, setComeco] = useState<string | null>(null); // o mês escolhido; sem escolha, o do mês aberto (ou o seguinte, se o dia já passou)
   const [erros, setErros] = useState<Partial<Record<'titulo' | 'valor' | 'dia' | 'parcelas', string>>>({});
@@ -180,10 +180,24 @@ function FormDaConta({ conta, mes, aoFechar }: { conta: Conta | null; mes: strin
         erro={erros.dia}
       />
 
-      <Rotulo>Repete</Rotulo>
-      <View className={usada && repete !== repeteDe(conta!) ? '' : 'mb-5'}>
-        <Segmentado rotulo="Repete" opcoes={REPETE} valor={repete} aoMudar={setRepete} />
-      </View>
+      {/* repete, quem vê e as opções raras em linhas, como nos Ajustes do iPhone (Gus 22/10): o valor à direita, as opções abrem ali mesmo */}
+      <Grupo>
+        <Escolha<Repete> titulo="Repete" icone={Repeat} opcoes={REPETE} valor={repete} aoEscolher={v => (setRepete(v), setSec(null))} aberta={sec === 'repete'} aoAbrir={() => abrir('repete')} />
+        {outros && (!conta || conta.created_by === eu || !conta.created_by) ? (
+          <Escolha
+            titulo="Quem vê"
+            icone={Eye}
+            opcoes={[
+              ['casa', 'A casa'],
+              ['eu', 'Só eu'],
+            ]}
+            valor={soEu ? 'eu' : 'casa'}
+            aoEscolher={v => (setSoEu(v === 'eu'), setSec(null))}
+            aberta={sec === 've'}
+            aoAbrir={() => abrir('ve')}
+          />
+        ) : null}
+      </Grupo>
       {usada && repete !== repeteDe(conta!) ? <Nota>{`Os meses já pagos ficam como estavam. A regra nova vale a partir de ${nomeMes(mes)}.`}</Nota> : null}
       {repete === 'p' ? (
         <Campo
@@ -196,74 +210,59 @@ function FormDaConta({ conta, mes, aoFechar }: { conta: Conta | null; mes: strin
         />
       ) : null}
 
-      {outros && (!conta || conta.created_by === eu || !conta.created_by) ? (
-        <>
-          <Rotulo>Quem vê</Rotulo>
-          <View className="mb-5">
-            <Segmentado
-              rotulo="Quem vê"
-              opcoes={[
-                ['casa', 'A casa'],
-                ['eu', 'Só eu'],
-              ]}
-              valor={soEu ? 'eu' : 'casa'}
-              aoMudar={v => setSoEu(v === 'eu')}
-            />
-          </View>
-        </>
-      ) : null}
-
-      {/* Mais opções: começa em, quem paga, tipo e parte no plano, com o valor à direita */}
       <Rotulo>Mais opções</Rotulo>
       <Grupo>
         {!conta ? (
-          <Linha
-            icone={CalendarDays}
+          <Escolha
             titulo={repete === '0' ? 'Mês da conta' : repete === 'p' ? 'Primeira parcela' : 'Começa em'}
-            valor={Maiuscula(nomeMes(meses.includes(inicio) ? inicio : mes))}
-            aoTocar={() => abrir('inicio')}
+            icone={CalendarDays}
+            opcoes={meses.map(m => [m, Maiuscula(nomeMes(m))] as [string, string])}
+            valor={meses.includes(inicio) ? inicio : mes}
+            aoEscolher={m => (setComeco(m), setSec(null))}
+            aberta={sec === 'inicio'}
+            aoAbrir={() => abrir('inicio')}
           />
         ) : null}
-        {quemPaga ? <Linha icone={User} titulo="Quem paga" valor={nomeDeQuem} aoTocar={() => abrir('quem')} /> : null}
-        <Linha icone={Tag} titulo="Tipo" valor={semEmoji(tipoVale || 'Outros')} aoTocar={() => abrir('tipo')} />
-        <Linha icone={PieChart} titulo="Parte no plano" valor={parte ? PARTES.find(x => x[0] === parte)![1] : parteDoTipoVale} aoTocar={() => abrir('parte')} />
-      </Grupo>
-      {sec === 'inicio' && !conta ? (
-        <View className="mb-5">
-          <Segmentado rotulo="Mês" opcoes={meses.map(m => [m, Maiuscula(nomeMes(m))] as [string, string])} valor={meses.includes(inicio) ? inicio : mes} aoMudar={setComeco} />
-        </View>
-      ) : null}
-      {!conta && passou ? <Nota>{`Dia ${d} já passou: a primeira vence em ${nomeMes(inicio)}. Já está atrasada? Em Mais opções, toque em ${Maiuscula(nomeMes(mes))}.`}</Nota> : null}
-      {sec === 'quem' && quemPaga ? (
-        <View className="mb-6">
-          <Segmentado
-            rotulo="Quem paga"
+        {quemPaga ? (
+          <Escolha
+            titulo="Quem paga"
+            icone={User}
             opcoes={[['', 'Qualquer pessoa'], ...dados.membros.map(m => [m.user_id, m.user_id === eu ? 'Eu' : m.display_name.split(' ')[0]] as [string, string])]}
             valor={quem}
-            aoMudar={setQuem}
+            aoEscolher={v => (setQuem(v), setSec(null))}
+            aberta={sec === 'quem'}
+            aoAbrir={() => abrir('quem')}
           />
-        </View>
-      ) : null}
-      {sec === 'tipo' ? (
-        <>
-          <Fichas
-            rotulo="Tipo da conta"
-        opcoes={tipos.map(t => [t, semEmoji(t)] as [string, string])}
-        valor={tipoVale}
-        aoTocar={t => (setTipo(t === tipoVale ? null : t), setTocouTipo(true))}
-      />
-      <Nota>{tocouTipo ? 'O tipo separa as contas nas Análises e no Plano.' : 'O tipo separa as contas nas Análises e no Plano. Sem escolher, o Homya sugere pelo nome (luz → Energia).'}</Nota>
-        </>
-      ) : null}
+        ) : null}
+        <Escolha
+          titulo="Tipo"
+          icone={Tag}
+          opcoes={tipos.map(t => [t, semEmoji(t)] as [string, string])}
+          valor={tipoVale}
+          mostra={semEmoji(tipoVale || 'Outros')}
+          aoEscolher={t => (setTipo(t), setTocouTipo(true), setSec(null))}
+          aberta={sec === 'tipo'}
+          aoAbrir={() => abrir('tipo')}
+        />
+        <Escolha<Parte | ''>
+          titulo="Parte no plano"
+          icone={PieChart}
+          opcoes={[['', `Do tipo (${parteDoTipoVale})`], ...PARTES.map(([g, nome]) => [g, nome] as [Parte, string])]}
+          valor={parte}
+          mostra={parte ? PARTES.find(x => x[0] === parte)![1] : parteDoTipoVale}
+          aoEscolher={v => (setParte(v), setSec(null))}
+          aberta={sec === 'parte'}
+          aoAbrir={() => abrir('parte')}
+        />
+      </Grupo>
+      {!conta && passou ? <Nota>{`Dia ${d} já passou: a primeira vence em ${nomeMes(inicio)}. Já está atrasada? Em Mais opções, toque em ${Maiuscula(nomeMes(mes))}.`}</Nota> : null}
+      {sec === 'tipo' ? <Nota>{tocouTipo ? 'O tipo separa as contas nas Análises e no Plano.' : 'O tipo separa as contas nas Análises e no Plano. Sem escolher, o Homya sugere pelo nome (luz → Energia).'}</Nota> : null}
       {sec === 'parte' ? (
-        <>
-      <Segmentado rotulo="Parte no plano" opcoes={[['', 'Do tipo'], ...PARTES.map(([g, nome]) => [g, nome] as [Parte, string])]} valor={parte} aoMudar={setParte} />
-      <Nota>
-        {parte
-          ? `Só esta conta entra em ${PARTES.find(x => x[0] === parte)![1]}. As outras de ${semEmoji(tipoVale || 'Outros')} seguem o tipo.`
-          : `Segue o tipo: ${semEmoji(tipoVale || 'Outros')} está em ${parteDoTipoVale}.`}
-      </Nota>
-        </>
+        <Nota>
+          {parte
+            ? `Só esta conta entra em ${PARTES.find(x => x[0] === parte)![1]}. As outras de ${semEmoji(tipoVale || 'Outros')} seguem o tipo.`
+            : `Segue o tipo: ${semEmoji(tipoVale || 'Outros')} está em ${parteDoTipoVale}.`}
+        </Nota>
       ) : null}
 
       {conta ? (
@@ -497,6 +496,7 @@ function ListaGastos({ mes, aoAbrir, aoNovo, so, nota }: { mes: string; aoAbrir:
 }
 
 function FormGasto({ g, aoFim }: { g: Gasto | null; aoFim: () => void }) {
+  const lin = useAberta();
   const { dados, eu } = useDados();
   const { anotarGasto, mudarGasto, excluirGasto } = useDinheiro();
   const aviso = useAviso();
@@ -563,35 +563,36 @@ function FormGasto({ g, aoFim }: { g: Gasto | null; aoFim: () => void }) {
         erro={erros.titulo}
       />
       {lim ? <Nota>{`${semEmoji(tipoAgora)}: ${limiteTxt(lim, brl)} em ${nomeMes(kDia)}.`}</Nota> : null}
-      <Rotulo>Quando</Rotulo>
-      <View className="mb-5">
-        <Segmentado
-          rotulo="Quando"
+      {/* quando e quem vê em linhas (Gus 22/10) */}
+      <Grupo>
+        <Escolha
+          titulo="Quando"
+          icone={CalendarDays}
           opcoes={
             dias.includes(dia)
               ? (dias.map((x, i) => [x, ['Hoje', 'Ontem', 'Anteontem'][i]]) as [string, string][])
               : ([[dia, curto(dia)], ...dias.map((x, i) => [x, ['Hoje', 'Ontem', 'Anteontem'][i]])] as [string, string][])
           }
           valor={dia}
-          aoMudar={setDia}
+          aoEscolher={v => (setDia(v), lin.fechar())}
+          aberta={lin.aberta === 'quando'}
+          aoAbrir={() => lin.abrir('quando')}
         />
-      </View>
-      {dados.membros.length > 1 ? (
-        <>
-          <Rotulo>Quem vê</Rotulo>
-          <View className="mb-6">
-            <Segmentado
-              rotulo="Quem vê"
-              opcoes={[
-                ['casa', 'A casa'],
-                ['eu', 'Só eu'],
-              ]}
-              valor={soEu ? 'eu' : 'casa'}
-              aoMudar={v => setSoEu(v === 'eu')}
-            />
-          </View>
-        </>
-      ) : null}
+        {dados.membros.length > 1 ? (
+          <Escolha
+            titulo="Quem vê"
+            icone={Eye}
+            opcoes={[
+              ['casa', 'A casa'],
+              ['eu', 'Só eu'],
+            ]}
+            valor={soEu ? 'eu' : 'casa'}
+            aoEscolher={v => (setSoEu(v === 'eu'), lin.fechar())}
+            aberta={lin.aberta === 've'}
+            aoAbrir={() => lin.abrir('ve')}
+          />
+        ) : null}
+      </Grupo>
       {cartao ? <Nota>Este gasto entrou na fatura de um cartão: ele soma na conta do cartão, não no dia.</Nota> : null}
       <Botao titulo={g ? 'Salvar' : 'Anotar gasto'} onPress={salvar} />
       {g ? (
@@ -627,6 +628,7 @@ export function JanelaRenda({ aberta, mes, aoFechar }: { aberta: boolean; mes: s
 }
 
 function Renda({ mes, aoFechar }: { mes: string; aoFechar: () => void }) {
+  const lin = useAberta();
   const { dados, eu } = useDados();
   const { salvarRenda } = useDinheiro();
   const aviso = useAviso();
@@ -667,8 +669,9 @@ function Renda({ mes, aoFechar }: { mes: string; aoFechar: () => void }) {
         autoFocus={!minha}
         erro={erros.valor}
       />
-      <Rotulo>Moeda</Rotulo>
-      <Segmentado rotulo="Moeda" opcoes={MOEDA_OPCOES} valor={moeda} aoMudar={setMoeda} />
+      <Grupo>
+        <Escolha titulo="Moeda" icone={Coins} opcoes={MOEDA_OPCOES} valor={moeda} aoEscolher={v => (setMoeda(v), lin.fechar())} aberta={lin.aberta === 'moeda'} aoAbrir={() => lin.abrir('moeda')} />
+      </Grupo>
       <Nota>
         {moeda
           ? `Recebe em ${NOME_MOEDA[moeda]}? O Homya converte para reais pela cotação do dia.`
@@ -685,18 +688,20 @@ function Renda({ mes, aoFechar }: { mes: string; aoFechar: () => void }) {
       <Nota>{`O valor vale só para ${nomeDoMes}; os outros meses ficam com a renda por mês.`}</Nota>
       {outros ? (
         <>
-          <Rotulo>Quem vê</Rotulo>
-          <View className="mb-2">
-            <Segmentado
-              rotulo="Quem vê"
-              opcoes={[
-                ['casa', 'A casa'],
-                ['eu', 'Só eu'],
-              ]}
-              valor={casaVe ? 'casa' : 'eu'}
-              aoMudar={v => setCasaVe(v === 'casa')}
-            />
-          </View>
+          <Grupo>
+            <Escolha
+            titulo="Quem vê"
+            icone={Eye}
+            opcoes={[
+              ['casa', 'A casa'],
+              ['eu', 'Só eu'],
+            ]}
+            valor={casaVe ? 'casa' : 'eu'}
+            aoEscolher={v => (setCasaVe(v === 'casa'), lin.fechar())}
+            aberta={lin.aberta === 've'}
+            aoAbrir={() => lin.abrir('ve')}
+          />
+          </Grupo>
           <Nota>{casaVe ? 'A casa soma a sua renda para saber quanto sobra no mês.' : 'Só você vê. Diga quanto põe na casa, e a casa conta só com esse valor.'}</Nota>
           {!casaVe ? (
             <Campo
@@ -736,6 +741,7 @@ export function JanelaEntrada({ alvo, mes, vista, aoFechar }: { alvo: { x: Extra
   );
 }
 function Entrada({ x, mes, soEu0, aoFechar }: { x: Extra | null; mes: string; soEu0: boolean; aoFechar: () => void }) {
+  const lin = useAberta();
   const { dados } = useDados();
   const { salvarExtra, excluirExtra } = useDinheiro();
   const aviso = useAviso();
@@ -782,34 +788,37 @@ function Entrada({ x, mes, soEu0, aoFechar }: { x: Extra | null; mes: string; so
         erro={erros.valor}
         aviso={!erros.valor && (lerValor(valor) ?? 99) < 5 && lerValor(valor) !== null ? 'Abaixo de 5: confira a vírgula (180 é 180,00; 1,80 é 1,80).' : undefined}
       />
-      <Rotulo>Moeda</Rotulo>
-      <View className="mb-5">
-        <Segmentado rotulo="Moeda" opcoes={MOEDA_OPCOES} valor={moeda} aoMudar={setMoeda} />
-      </View>
-      <Rotulo>Repete</Rotulo>
-      <View className="mb-5">
-        <Segmentado
-          rotulo="Repete"
+      <Grupo>
+        <Escolha titulo="Moeda" icone={Coins} opcoes={MOEDA_OPCOES} valor={moeda} aoEscolher={v => (setMoeda(v), lin.fechar())} aberta={lin.aberta === 'moeda'} aoAbrir={() => lin.abrir('moeda')} />
+        <Escolha
+          titulo="Repete"
+          icone={Repeat}
           opcoes={[
             ['0', x ? 'Só uma vez' : `Só em ${nomeMes(mes)}`],
             ['1', 'Todo mês'],
           ]}
           valor={todoMes ? '1' : '0'}
-          aoMudar={v => setTodoMes(v === '1')}
+          aoEscolher={v => (setTodoMes(v === '1'), lin.fechar())}
+          aberta={lin.aberta === 'repete'}
+          aoAbrir={() => lin.abrir('repete')}
         />
-      </View>
-      {dados.membros.length > 1 ? (
-        <>
-          <Rotulo>Quem vê</Rotulo>
-          <Segmentado
-            rotulo="Quem vê"
+        {dados.membros.length > 1 ? (
+          <Escolha
+            titulo="Quem vê"
+            icone={Eye}
             opcoes={[
               ['casa', 'A casa'],
               ['eu', 'Só eu'],
             ]}
             valor={soEu ? 'eu' : 'casa'}
-            aoMudar={v => setSoEu(v === 'eu')}
+            aoEscolher={v => (setSoEu(v === 'eu'), lin.fechar())}
+            aberta={lin.aberta === 've'}
+            aoAbrir={() => lin.abrir('ve')}
           />
+        ) : null}
+      </Grupo>
+      {dados.membros.length > 1 ? (
+        <>
           <Nota>{soEu ? 'Só você vê. Entra no que sobra só na sua visão.' : 'A casa vê e a entrada soma na renda da casa do mês.'}</Nota>
         </>
       ) : (
@@ -892,6 +901,7 @@ export function JanelaCarroFeito({ item, aoFechar }: { item: ItemCarro | null; a
   );
 }
 function CarroFeito({ it, aoFechar }: { it: ItemCarro; aoFechar: () => void }) {
+  const lin = useAberta();
   const { dados } = useDados();
   const { carroFeito } = useDinheiro();
   const aviso = useAviso();
@@ -937,19 +947,21 @@ function CarroFeito({ it, aoFechar }: { it: ItemCarro; aoFechar: () => void }) {
           </Texto>
         </Pressable>
       ) : null}
-      <Rotulo>Quando foi feita</Rotulo>
-      <View className="mb-5">
-        <Segmentado
-          rotulo="Quando foi feita"
+      <Grupo>
+        <Escolha
+          titulo="Quando foi feita"
+          icone={CalendarDays}
           opcoes={[
             [hoje, 'Hoje'],
             [somarDias(hoje, -1), 'Ontem'],
             [somarDias(hoje, -2), 'Anteontem'],
           ]}
           valor={dia}
-          aoMudar={setDia}
+          aoEscolher={v => (setDia(v), lin.fechar())}
+          aberta={lin.aberta === 'quando'}
+          aoAbrir={() => lin.abrir('quando')}
         />
-      </View>
+      </Grupo>
       <Campo
         rotulo="Km do painel (opcional)"
         value={km}

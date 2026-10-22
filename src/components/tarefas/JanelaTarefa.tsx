@@ -3,11 +3,11 @@
    ao fechar ("Salvar" no lugar do X); com erro, fica aberta. A de outra pessoa abre para ler, concluir e marcar os passos. */
 import { useRef, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
-import { Check, ChevronDown, ChevronRight, Circle, Pause, Play, Plus, ShoppingCart, Timer, X } from 'lucide-react-native';
+import { Check, ChevronDown, ChevronRight, Circle, Eye, House, Pause, Play, Plus, Repeat, ShoppingCart, Timer, User, X } from 'lucide-react-native';
 
-import { DiaEHora, lerHora } from '@/components/casa/Quando';
+import { LinhasDiaHora, lerHora } from '@/components/casa/Quando';
 import { DIAS_FICHAS, Erro, Rotulo, alternar } from '@/components/eu/campos';
-import { Botao, Campo, Fichas, Icone, Janela, Segmentado, Texto, useAviso, type CampoRef } from '@/components/ui';
+import { Botao, Campo, Escolha, Fichas, Grupo, Icone, Janela, Segmentado, Texto, useAviso, type CampoRef } from '@/components/ui';
 import { acabou, continuar, iniciar, minutosDe, parar, pausar, tempoMedio, textoDoTempo, useCronometro } from '@/dados/cronometro';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
@@ -46,6 +46,9 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
   const [f, setF] = useState<FormTarefa>(() => ({ ...formDe(t, hoje), ...(dia && !t ? { dia } : {}) }));
   const [erros, setErros] = useState<ReturnType<typeof erroDaTarefa>>({});
   const [revezando, setRevezando] = useState(f.revezar.length >= 2);
+  /* a linha aberta (Dia, Hora, Repete, Quem vê, Quem faz, Cômodo): uma por vez */
+  const [aberta, setAberta] = useState<string | null>(null);
+  const abrir = (k: string) => setAberta(x => (x === k ? null : k));
   const junto = dados.membros.length > 1;
   const pode = !t || !eu || podeMudar(t, eu, dados.membros);
   const mudar = (p: Partial<FormTarefa>) => {
@@ -55,7 +58,7 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
 
   const gravar = () => {
     const e = erroDaTarefa(f);
-    if (revezando && f.repete && !f.soEu && f.revezar.length < 2) e.revezar = 'Toque em pelo menos duas pessoas, na ordem da vez. Ou escolha “Uma pessoa”.';
+    if (revezando && f.repete && !f.soEu && f.revezar.length < 2) e.revezar = 'Toque em pelo menos duas pessoas, na ordem da vez. Ou escolha uma pessoa em Quem faz.';
     setErros(e);
     if (Object.keys(e).length) return false;
     if (t) {
@@ -79,30 +82,34 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
     <Janela aberta titulo={t ? t.title : 'Nova tarefa'} aoFechar={fechar} aoSalvar={t ? fechar : undefined}>
       <Campo rotulo="O quê" value={f.titulo} onChangeText={v => mudar({ titulo: v })} placeholder="Lavar a louça" maxLength={80} autoFocus={!t} erro={erros.titulo} />
 
-      <DiaEHora
-        dia={f.dia}
-        hora={f.hora}
-        aoDia={d => mudar({ dia: d, semana: f.repete === 'w' ? f.semana : [new Date(`${d}T12:00:00`).getDay()], diaMes: Number(d.slice(8, 10)) })}
-        aoHora={h => mudar({ hora: h === f.hora && HORAS.includes(h) ? '' : (lerHora(h) ?? h) })}
-        horas={HORAS}
-        erro={erros.hora}
-        semHora
-      />
-
-      <View className="h-5" />
-      <Rotulo>Repete</Rotulo>
-      <Segmentado<TipoRepetir>
-        rotulo="Repete"
-        opcoes={[
-          ['', 'Não'],
-          ['d', 'Dias'],
-          ['w', 'Semana'],
-          ['m', 'Mês'],
-        ]}
-        valor={f.repete}
-        aoMudar={v => mudar({ repete: v })}
-      />
-      <View className="h-3" />
+      {/* quando, quem e onde em linhas, como nos Ajustes do iPhone (Gus 22/10): o valor à direita, as opções abrem ali mesmo */}
+      <Grupo>
+        <LinhasDiaHora
+          dia={f.dia}
+          hora={f.hora}
+          aoDia={d => mudar({ dia: d, semana: f.repete === 'w' ? f.semana : [new Date(`${d}T12:00:00`).getDay()], diaMes: Number(d.slice(8, 10)) })}
+          aoHora={h => mudar({ hora: lerHora(h) ?? h })}
+          horas={HORAS}
+          erro={erros.hora}
+          semHora
+          aberta={aberta}
+          aoAbrir={setAberta}
+        />
+        <Escolha<TipoRepetir>
+          titulo="Repete"
+          icone={Repeat}
+          opcoes={[
+            ['', 'Não'],
+            ['d', 'A cada alguns dias'],
+            ['w', 'Toda semana'],
+            ['m', 'Todo mês'],
+          ]}
+          valor={f.repete}
+          aoEscolher={v => (mudar({ repete: v }), setAberta(null))}
+          aberta={aberta === 'repete'}
+          aoAbrir={() => abrir('repete')}
+        />
+      </Grupo>
       {f.repete === 'd' ? (
         <Fichas rotulo="A cada quantos dias" opcoes={CADA.some(c => c[0] === f.cada) ? CADA : [...CADA, [f.cada, `A cada ${f.cada} dias`]]} valor={f.cada} aoTocar={v => mudar({ cada: v })} />
       ) : f.repete === 'w' ? (
@@ -135,82 +142,77 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
         </Texto>
       ) : null}
 
-      {junto ? (
-        <>
-          <View className="h-5" />
-          <Rotulo>Quem vê</Rotulo>
-          <Segmentado
-            rotulo="Quem vê"
+      <View className="h-3" />
+      <Grupo nota={f.soEu ? 'Só você vê e não conta pontos para a casa.' : undefined}>
+        {junto ? (
+          <Escolha
+            titulo="Quem vê"
+            icone={Eye}
             opcoes={[
               ['casa', 'A casa'],
               ['eu', 'Só eu'],
             ]}
             valor={f.soEu ? 'eu' : 'casa'}
-            aoMudar={v => mudar({ soEu: v === 'eu' })}
+            aoEscolher={v => (mudar({ soEu: v === 'eu' }), setAberta(null))}
+            aberta={aberta === 've'}
+            aoAbrir={() => abrir('ve')}
           />
-          {f.soEu ? (
-            <Texto estilo="detalhe" tom="suave" className="mt-2 px-2">
-              Só você vê e não conta pontos para a casa.
-            </Texto>
-          ) : (
-            <>
-              <View className="h-5" />
-              <Rotulo>Quem faz</Rotulo>
-              {f.repete ? (
-                <>
-                  <Segmentado
-                    rotulo="Uma pessoa ou revezar"
-                    opcoes={[
-                      ['um', 'Uma pessoa'],
-                      ['rev', 'Revezar'],
-                    ]}
-                    valor={revezando ? 'rev' : 'um'}
-                    aoMudar={v => {
-                      setRevezando(v === 'rev');
-                      mudar({ revezar: v === 'rev' ? (f.quem ? [f.quem] : []) : [] });
-                    }}
-                  />
-                  <View className="h-3" />
-                </>
-              ) : null}
-              {revezando && f.repete ? (
-                <>
-                  <Fichas
-                    rotulo="Na ordem da vez"
-                    opcoes={dados.membros.map(m => {
-                      const i = f.revezar.indexOf(m.user_id), nome = m.user_id === eu ? 'Eu' : nomeCurto(m.display_name);
-                      return [m.user_id, i >= 0 ? `${i + 1}. ${nome}` : nome] as [string, string];
-                    })}
-                    valores={f.revezar}
-                    aoTocar={u => mudar({ revezar: f.revezar.includes(u) ? f.revezar.filter(x => x !== u) : [...f.revezar, u] })}
-                  />
-                  <Erro frase={erros.revezar} />
-                  {!erros.revezar ? (
-                    <Texto estilo="detalhe" tom="suave" className="mt-2 px-2">
-                      {f.revezar.length < 2
-                        ? 'Toque nas pessoas na ordem da vez (pelo menos duas).'
-                        : `Cada vez é de uma pessoa: ${f.revezar.map(u => (u === eu ? 'você' : nomeCurto(dados.membros.find(m => m.user_id === u)?.display_name ?? ''))).join(', depois ')}.`}
-                    </Texto>
-                  ) : null}
-                </>
-              ) : (
-                <Fichas
-                  rotulo="Quem faz"
-                  opcoes={[['', 'Qualquer pessoa'], ...dados.membros.map(m => [m.user_id, m.user_id === eu ? 'Eu' : nomeCurto(m.display_name)] as [string, string])]}
-                  valor={f.quem}
-                  aoTocar={v => mudar({ quem: v })}
-                />
-              )}
-            </>
-          )}
-        </>
-      ) : null}
-
-      {!f.soEu ? (
+        ) : null}
+        {junto && !f.soEu ? (
+          <Escolha
+            titulo="Quem faz"
+            icone={User}
+            opcoes={[
+              ['', 'Qualquer pessoa'],
+              ...dados.membros.map(m => [m.user_id, m.user_id === eu ? 'Eu' : nomeCurto(m.display_name)] as [string, string]),
+              ...(f.repete ? [['rev', 'Revezar'] as [string, string]] : []),
+            ]}
+            valor={revezando && f.repete ? 'rev' : f.quem}
+            aoEscolher={v => {
+              if (v === 'rev') {
+                setRevezando(true);
+                mudar({ revezar: f.quem ? [f.quem] : [] });
+              } else {
+                setRevezando(false);
+                mudar({ quem: v, revezar: [] });
+              }
+              setAberta(null);
+            }}
+            aberta={aberta === 'faz'}
+            aoAbrir={() => abrir('faz')}
+          />
+        ) : null}
+        {!f.soEu ? (
+          <Escolha
+            titulo="Cômodo"
+            icone={House}
+            opcoes={[['', 'Nenhum'], ...comodos.map(c => [c.id, c.n] as [string, string])]}
+            valor={f.comodo}
+            aoEscolher={v => (mudar({ comodo: v }), setAberta(null))}
+            aberta={aberta === 'comodo'}
+            aoAbrir={() => abrir('comodo')}
+          />
+        ) : null}
+      </Grupo>
+      {junto && !f.soEu && revezando && f.repete ? (
         <>
-          <View className="h-5" />
-          <Rotulo>Cômodo</Rotulo>
-          <Fichas rotulo="Cômodo" opcoes={[['', 'Nenhum'], ...comodos.map(c => [c.id, c.n] as [string, string])]} valor={f.comodo} aoTocar={v => mudar({ comodo: v })} />
+          <Fichas
+            rotulo="Na ordem da vez"
+            opcoes={dados.membros.map(m => {
+              const i = f.revezar.indexOf(m.user_id), nome = m.user_id === eu ? 'Eu' : nomeCurto(m.display_name);
+              return [m.user_id, i >= 0 ? `${i + 1}. ${nome}` : nome] as [string, string];
+            })}
+            valores={f.revezar}
+            aoTocar={u => mudar({ revezar: f.revezar.includes(u) ? f.revezar.filter(x => x !== u) : [...f.revezar, u] })}
+          />
+          <Erro frase={erros.revezar} />
+          {!erros.revezar ? (
+            <Texto estilo="detalhe" tom="suave" className="mt-2 px-2">
+              {f.revezar.length < 2
+                ? 'Toque nas pessoas na ordem da vez (pelo menos duas).'
+                : `Cada vez é de uma pessoa: ${f.revezar.map(u => (u === eu ? 'você' : nomeCurto(dados.membros.find(m => m.user_id === u)?.display_name ?? ''))).join(', depois ')}.`}
+            </Texto>
+          ) : null}
         </>
       ) : null}
 

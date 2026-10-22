@@ -25,6 +25,10 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   de `ui/Brilho.tsx`; a Grafite fica sem degradê, no preto); a opção escolhida do segmentado em preto no branco (branco no escuro);
   fichas escolhidas em tom suave (`bg-secondary`, borda `primary`); o filtro Seu · Da casa · Tudo em fichas pequenas (`FiltroFichas`).
   A chave ligada, o ícone da linha (sem quadradinho atrás), a aba aberta e o foco seguem na cor da paleta; o círculo de feito fica no verde de feito. Texto continua preto ou branco, e a capa continua preta. Topo com a linha de contexto e o sino, título fino, uma capa (`Capa`) no alto para o que decide algo, blocos (`Bloco`) e listas abaixo.
+- **Escolhas de uma janela em linhas** (Gus 22/10), como nos Ajustes do iPhone: Dia, Hora, Repete, Quem vê, Quem faz… são `Escolha` (`ui/Lista.tsx`)
+  dentro de um `Grupo`, com o valor à direita; o toque abre as opções ali mesmo, com o ✓, e `useAberta` deixa uma aberta por vez. Dia e hora juntos:
+  `LinhasDiaHora` (`casa/Quando.tsx`). Fichas ficam para escolher várias (dias da semana, a ordem da vez) e para atalhos de um toque.
+- **Aparência só com o tema** (Gus 22/10): Automático, Claro ou Escuro; a paleta fica no Índigo e o daltonismo desligado (`TemaProvider`).
 - **Use as peças de `src/components/ui`** antes de criar outra; peça nova entra lá e no `index.ts`.
 - Ícones só do Lucide (`Icone`), traço 2. Toque com pelo menos 44 px. Campo com letra de 17 px. Erro de campo embaixo do campo, nunca em aviso.
 - Layout ou navegação novos: prints antes, e aplica só com o ok do Marcel ou do Gus. Cada tela passa pelas 10 heurísticas de Nielsen.

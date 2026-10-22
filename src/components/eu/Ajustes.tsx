@@ -7,7 +7,6 @@ import { Linking, Pressable, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Bell, Calendar, CalendarPlus, ChartColumn, Check, Copy, Moon, Receipt, RefreshCw, Trophy, Wallet } from 'lucide-react-native';
 
-import { EscolherPaleta } from '@/components/EscolherPaleta';
 import { Grupo, Icone, Janela, Linha, LinhaChave, Segmentado, Texto, useAviso } from '@/components/ui';
 import { useAvisos } from '@/dados/avisos';
 import { linkAgenda, useCompartilharPrecos } from '@/dados/equipe';
@@ -148,44 +147,25 @@ function Exemplo({ titulo, estado, tom }: { titulo: string; estado: string; tom:
   );
 }
 
+/* Aparência: por enquanto só o tema (Gus 22/10): Automático, Claro ou Escuro, numa lista com o ✓, como nos Ajustes do iPhone.
+   A paleta fica no Índigo e as cores para daltonismo desligadas (TemaProvider); voltam quando a escolha for liberada. */
 export function JanelaAparencia({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
-  const { prefModo, setPrefModo, cvd, setCvd } = useTema();
+  const { prefModo, setPrefModo } = useTema();
   return (
     <Janela aberta={aberta} titulo="Aparência" aoFechar={aoFechar}>
-      <Grupo nota="O tema, a cor e as cores para daltonismo ficam só neste aparelho.">
-        <View className="gap-3 px-4 py-3">
-          <View className="flex-row items-center gap-3">
-            <Icone icone={Moon} cor="muted-foreground" tamanho={18} />
-            <Texto>Tema</Texto>
-          </View>
-          <Segmentado rotulo="Tema" opcoes={MODOS} valor={prefModo} aoMudar={setPrefModo} />
-        </View>
-        <EscolherPaleta />
-      </Grupo>
-      <Grupo rotulo="Cores para daltonismo" nota="Muda só as cores de feito, atenção e atrasado. A palavra continua junto.">
-        {DALTONISMO.map(d => (
+      <Grupo rotulo="Tema" nota="Automático segue o celular. Fica só neste aparelho.">
+        {MODOS.map(([id, nome]) => (
           <Pressable
-            key={d.id}
+            key={id}
             accessibilityRole="radio"
-            accessibilityState={{ checked: cvd === d.id }}
-            accessibilityLabel={`${d.nome}. ${d.nota}`}
-            onPress={() => setCvd(d.id)}
+            accessibilityState={{ checked: prefModo === id }}
+            accessibilityLabel={nome}
+            onPress={() => setPrefModo(id)}
             className="min-h-toque flex-row items-center gap-3 px-4 py-3 active:bg-accent">
-            <View className="flex-1">
-              <Texto numberOfLines={2}>{d.nome}</Texto>
-              <Texto estilo="detalhe" tom="suave">
-                {d.nota}
-              </Texto>
-            </View>
-            {cvd === d.id ? <Icone icone={Check} cor="destaque" /> : null}
+            <Texto className="flex-1">{nome}</Texto>
+            {prefModo === id ? <Icone icone={Check} cor="destaque" /> : null}
           </Pressable>
         ))}
-      </Grupo>
-      {/* como fica: os três estados nas cores escolhidas, com a palavra junto, como nas listas */}
-      <Grupo rotulo="Como fica">
-        <Exemplo titulo="Pagar a luz" estado="Feito" tom="feito" />
-        <Exemplo titulo="Comprar pão" estado="Vence hoje" tom="atencao" />
-        <Exemplo titulo="Lavar o banheiro" estado="Venceu ontem" tom="atrasado" />
       </Grupo>
     </Janela>
   );

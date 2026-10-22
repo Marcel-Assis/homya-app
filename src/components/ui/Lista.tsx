@@ -1,8 +1,8 @@
 /* Lista agrupada, como nos Ajustes do iPhone: rótulo em maiúsculas acima, o grupo, uma nota pequena embaixo.
    Caixa preta (ou branca) com borda fina e cantos de 18 px, como na Ticto. Linha que abre algo tem ›; o valor escolhido fica em cinza à direita. Ícone em tom sobre tom (fundo secondary). */
-import { Children, Fragment, type ReactNode } from 'react';
+import { Children, Fragment, useState, type ReactNode } from 'react';
 import { Pressable, Switch, View } from 'react-native';
-import { ChevronRight, type LucideIcon } from 'lucide-react-native';
+import { Check, ChevronDown, ChevronRight, type LucideIcon } from 'lucide-react-native';
 
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
@@ -109,4 +109,77 @@ export function LinhaChave({ titulo, icone, ligado, aoMudar }: { titulo: string;
       <Switch value={ligado} onValueChange={aoMudar} trackColor={{ true: cores.destaque, false: cores.muted }} importantForAccessibility="no" />
     </Pressable>
   );
+}
+
+/* escolher numa lista agrupada, como nos Ajustes do iPhone (Gus 22/10): a linha mostra o nome e o valor; o toque abre as
+   opções ali mesmo, uma por linha, com o ✓ na escolhida, e escolher fecha. `extra` aparece embaixo das opções (a hora livre). */
+export function Escolha<T extends string | number>({
+  titulo,
+  icone,
+  opcoes,
+  valor,
+  aoEscolher,
+  aberta,
+  aoAbrir,
+  mostra,
+  extra,
+}: {
+  titulo: string;
+  icone?: LucideIcon;
+  opcoes: [T, string][];
+  valor: T | null;
+  aoEscolher: (v: T) => void;
+  aberta: boolean;
+  aoAbrir: () => void;
+  /* o que a linha mostra, quando não é o nome da opção (a hora livre, a lista da vez) */
+  mostra?: string;
+  extra?: ReactNode;
+}) {
+  const nome = mostra ?? opcoes.find(o => o[0] === valor)?.[1] ?? '';
+  return (
+    <View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: aberta }}
+        accessibilityLabel={`${titulo}, ${nome}`}
+        onPress={aoAbrir}
+        className="min-h-toque flex-row items-center gap-3 px-4 py-3 active:bg-accent">
+        {icone ? <IconeTile icone={icone} /> : null}
+        <Texto className="flex-1" numberOfLines={1}>
+          {titulo}
+        </Texto>
+        <Texto estilo="detalhe" tom={aberta ? 'destaque' : 'suave'} numberOfLines={1} className="max-w-[55%] shrink-0 text-right">
+          {nome}
+        </Texto>
+        <Icone icone={aberta ? ChevronDown : ChevronRight} cor="muted-foreground" tamanho={18} />
+      </Pressable>
+      {aberta ? (
+        <View accessibilityRole="radiogroup" accessibilityLabel={titulo}>
+          {opcoes.map(([v, r]) => (
+            <View key={String(v)}>
+              <View className="ml-14 h-px bg-border" />
+              <Pressable
+                accessibilityRole="radio"
+                accessibilityState={{ selected: v === valor }}
+                accessibilityLabel={r}
+                onPress={() => aoEscolher(v)}
+                className="min-h-toque flex-row items-center pl-14 pr-4 active:bg-accent">
+                <Texto className="flex-1" numberOfLines={1}>
+                  {r}
+                </Texto>
+                {v === valor ? <Icone icone={Check} cor="primary" tamanho={18} /> : null}
+              </Pressable>
+            </View>
+          ))}
+          {extra ? <View className="pb-3 pl-14 pr-4">{extra}</View> : null}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/* qual Escolha está aberta numa janela: uma por vez; tocar na aberta fecha */
+export function useAberta() {
+  const [aberta, setAberta] = useState<string | null>(null);
+  return { aberta, abrir: (k: string) => setAberta(x => (x === k ? null : k)), fechar: () => setAberta(null), setAberta };
 }
