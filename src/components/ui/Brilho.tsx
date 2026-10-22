@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { useTema } from '@/tema/TemaProvider';
-import { BRILHO_DO_BOTAO, type Cor } from '@/tema/tokens';
+import { BRILHO_DO_BOTAO, coresDe, type Cor } from '@/tema/tokens';
 
 /* a tinta do texto e do ícone por cima do botão principal */
 export function useBrilho(): { de: [string, string] | null; tinta: Cor } {
@@ -43,10 +43,11 @@ export function FioDoAlto({ de, quente }: { de?: [string, string]; quente?: bool
   );
 }
 
-/* o degradê só no desenho do + (Gus 22/10): o círculo fica em preto (branco no escuro). No preto, o quente (magenta → laranja)
-   tem contraste; no branco, o frio (índigo → magenta). Na Grafite não há degradê: o + fica na cor do fundo. */
+/* o degradê só no desenho do + (Gus 22/10): o círculo fica em preto (branco no escuro) e o + no frio (índigo → magenta) nos
+   dois temas, como o ícone da aba aberta. Sobre o preto, o índigo é o mais claro do tema escuro, para ter contraste.
+   Na Grafite não há degradê: o + fica na cor do fundo. */
 export function useDegradeDoMais(): [string, string] | null {
   const { cores, modo, paleta } = useTema();
   if (!BRILHO_DO_BOTAO[paleta]) return null;
-  return modo === 'escuro' ? [cores['brilho-1'], cores['brilho-2']] : [cores['brilho-2'], cores['brilho-4']];
+  return [modo === 'escuro' ? cores['brilho-1'] : coresDe('escuro', paleta)['grafico-1'], cores['brilho-2']];
 }
