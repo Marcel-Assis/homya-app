@@ -3,7 +3,7 @@
    liberar, e quantas ainda vêm na surpresa. Tudo salva ao fechar, com Desfazer. Sem "Pontos e ranking", nada disto aparece. */
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Camera, Check, CircleUser, Gift, Image as ImageIcon, Lock, Sparkles, Tag } from 'lucide-react-native';
+import { Camera, Check, CircleUser, Gift, Image as ImageIcon, Lock, Sparkles, Tag, ChevronRight } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { Barra, Botao, Campo, FioDoAlto, Grupo, Icone, Janela, Linha, Texto, useAviso } from '@/components/ui';
@@ -41,7 +41,8 @@ export function CartaoPerfil({ aoAbrir }: { aoAbrir: () => void }) {
       accessibilityRole="button"
       accessibilityLabel={`${casa.display_name}${jogo ? `, nível ${L.n}, ${tituloDe(ctx, ctx.eu)}` : ''}. Editar perfil`}
       onPress={aoAbrir}
-      className="mb-6 mt-2 flex-row items-center gap-4 active:opacity-80">
+      /* num grupo, como o cartão do Apple ID nos Ajustes do iPhone: o avatar dentro da margem e o › de que abre */
+      className="mb-6 flex-row items-center gap-4 rounded-lg border border-border bg-card p-4 active:bg-accent">
       <Avatar nome={casa.display_name} tamanho={60} borda={jogo ? bordaDe(ctx, ctx.eu) : null} foto={fotoDe(ctx)} emoji={emojiDe(ctx)} />
       <View className="flex-1">
         <Texto estilo="titulo" numberOfLines={1}>
@@ -67,6 +68,7 @@ export function CartaoPerfil({ aoAbrir }: { aoAbrir: () => void }) {
           </Texto>
         )}
       </View>
+      <Icone icone={ChevronRight} tamanho={18} cor="muted-foreground" />
     </Pressable>
   );
 }
