@@ -3,10 +3,10 @@
    Uma lista por vez (a ficha escolhida no alto de Compras); o que já foi comprado fica recolhido no fim. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
-import { ChevronDown, ChevronRight, Lock, Repeat, ShoppingBag, Check } from 'lucide-react-native';
+import { Lock, Repeat, ShoppingBag, Check } from 'lucide-react-native';
 
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
-import { Botao, Campo, Capa, Escolha, Grupo, Icone, Janela, LinhaItem, QuemVe, Texto, Vazio, useAberta, useAviso } from '@/components/ui';
+import { Botao, Campo, Capa, Escolha, Grupo, Icone, Janela, LinhaItem, QuemVe, SetaQueGira, Texto, Vazio, abrindo, useAberta, useAviso } from '@/components/ui';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { lerValor, nomeRepetir, previsaoOutra, ultimosPrecos, voltaEm, type OutroItem } from '@/dados/regras/compras';
@@ -99,10 +99,10 @@ export function ListaOutra({ lista }: { lista: string }) {
             className="min-h-toque flex-row items-center gap-3 px-4 py-3">
             <Icone icone={Check} tamanho={20} cor="success" />
             <Texto className="flex-1">{`Comprados (${comprados.length})`}</Texto>
-            <Icone icone={verComprados ? ChevronDown : ChevronRight} tamanho={18} cor="muted-foreground" />
+            <SetaQueGira aberta={verComprados} />
           </Pressable>
           {verComprados
-            ? comprados.slice(0, 30).map(o => {
+            ? abrindo(comprados.slice(0, 30).map(o => {
                 const v = voltaEm(o);
                 return (
                   <LinhaItem
@@ -116,7 +116,7 @@ export function ListaOutra({ lista }: { lista: string }) {
                     rotuloTocar={`Abrir ${o.title}`}
                   />
                 );
-              })
+              }))
             : null}
         </Grupo>
       ) : null}

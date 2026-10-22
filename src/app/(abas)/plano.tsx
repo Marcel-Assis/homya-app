@@ -6,13 +6,13 @@
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { ChartPie, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Gauge, Plus, ShoppingCart, Wallet } from 'lucide-react-native';
+import { ChartPie, ChevronLeft, ChevronRight, Gauge, Plus, ShoppingCart, Wallet } from 'lucide-react-native';
 
 import { JanelaObjetivo } from '@/components/dinheiro/Guardar';
 import { JanelaConta, JanelaRenda } from '@/components/dinheiro/Janelas';
 import { JanelaDivisao, JanelaLimite, JanelaParte, nomeNoPlano } from '@/components/dinheiro/Plano';
 import { iconeDoTipo } from '@/components/dinheiro/tipos';
-import { Barra, Botao, Capa, Grupo, Icone, Linha, FiltroFichas, LinhaItem, Texto, Vazio, useAviso } from '@/components/ui';
+import { Abre, Barra, Botao, Capa, FiltroFichas, Grupo, Icone, Linha, LinhaItem, SetaQueGira, Texto, Vazio, Troca, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
@@ -116,12 +116,14 @@ export default function Plano() {
         onPress={() => setComo(!como)}
         className="min-h-toque flex-row items-center justify-between rounded-lg border border-border bg-card px-4">
         <Texto>{`Como funciona o ${divisaoTxt(cfg.p)}`}</Texto>
-        <Icone icone={como ? ChevronUp : ChevronDown} tamanho={18} cor="muted-foreground" />
+        <SetaQueGira aberta={como} baixo />
       </Pressable>
       {como ? (
-        <Texto estilo="detalhe" tom="suave" className="mt-2 px-4">
-          {`A renda do mês se divide em três partes: ${cfg.p[0]}% para o essencial (o que não dá para deixar de pagar), ${cfg.p[1]}% para desejos (o que dá para cortar) e ${cfg.p[2]}% para guardar. Cada tipo de conta entra numa parte; o mercado é essencial. Toque num tipo para mudar a parte dele. “Guardar R$ X por mês” cria um objetivo de juntar dinheiro e a conta Guardar, todo mês; “Usar como verba” põe em Compras quanto cabe de mercado para o essencial não passar.`}
-        </Texto>
+        <Abre>
+          <Texto estilo="detalhe" tom="suave" className="mt-2 px-4">
+            {`A renda do mês se divide em três partes: ${cfg.p[0]}% para o essencial (o que não dá para deixar de pagar), ${cfg.p[1]}% para desejos (o que dá para cortar) e ${cfg.p[2]}% para guardar. Cada tipo de conta entra numa parte; o mercado é essencial. Toque num tipo para mudar a parte dele. “Guardar R$ X por mês” cria um objetivo de juntar dinheiro e a conta Guardar, todo mês; “Usar como verba” põe em Compras quanto cabe de mercado para o essencial não passar.`}
+          </Texto>
+        </Abre>
       ) : null}
     </View>
   );
@@ -151,94 +153,97 @@ export default function Plano() {
         </View>
       ) : null}
 
-      {!X.renda ? (
-        <>
-          <Vazio
-            icone={Wallet}
-            titulo="Monte o plano do mês"
-            texto={`Informe a renda: o Homya divide em ${cfg.p[0]}% para o essencial, ${cfg.p[1]}% para desejos e ${cfg.p[2]}% para guardar.`}
-            botao={dep ? undefined : { titulo: 'Informar a renda', aoTocar: () => setRenda(true) }}
-          />
-          {comoFunciona}
-        </>
-      ) : (
-        <>
-          {/* 1. A capa: a renda e as três partes, e uma frase do que fazer */}
-          <Capa className="mb-4">
-            <Texto estilo="rotulo" className="text-capa-texto opacity-75">
-              {`${vista === 'eu' ? 'Sua renda' : 'Renda'} de ${mes}`}
-            </Texto>
-            <Texto estilo="numero" className="mt-1 text-capa-texto" accessibilityLiveRegion="polite">
-              {brl(X.renda)}
-            </Texto>
-            {X.gs.map(x => (
-              <ParteNaCapa key={x.g} x={x} />
-            ))}
-            <Texto estilo="detalhe" className="mt-4 text-capa-texto opacity-80">
-              {fraseDoPlano(X, brl)}
-            </Texto>
-          </Capa>
-
-          {/* 2. O que fazer agora: guardar o que falta, como um objetivo de juntar dinheiro com a conta Guardar */}
-          {mostraGuardar ? (
-            <View className="mb-6">
-              <Botao
-                titulo={`Guardar ${brl(X.guardar)} por mês`}
-                tipo="contorno"
-                icone={Plus}
-                onPress={() => setObjetivo({ novo: true, titulo: casaGuarda ? 'Reserva da casa' : 'Reserva', porMes: X.guardar })}
-              />
-            </View>
-          ) : null}
-
-          {/* 3. Os limites por tipo: "ainda dá", como a verba do mercado */}
-          {temLimite ? (
-            <Grupo rotulo="Limites por tipo">
-              {X.lims.map(x => (
-                <LinhaItem
-                  key={x.c}
-                  icone={iconeDoTipo(x.c)}
-                  titulo={nomeNoPlano(x.c)}
-                  detalhe={[limiteTxt(x, brl)]}
-                  estado={limiteEstado(x)}
-                  direita={`de ${brl(x.L)}`}
-                  aoTocar={pode ? () => setLimite({ tipo: x.c }) : undefined}
-                  rotuloTocar={`Mudar o limite de ${nomeNoPlano(x.c)}`}
-                />
+      {/* trocar a vista ou o mês: o que vem abaixo entra num fade curto */}
+      <Troca chave={`${k}-${vista}`}>
+        {!X.renda ? (
+          <>
+            <Vazio
+              icone={Wallet}
+              titulo="Monte o plano do mês"
+              texto={`Informe a renda: o Homya divide em ${cfg.p[0]}% para o essencial, ${cfg.p[1]}% para desejos e ${cfg.p[2]}% para guardar.`}
+              botao={dep ? undefined : { titulo: 'Informar a renda', aoTocar: () => setRenda(true) }}
+            />
+            {comoFunciona}
+          </>
+        ) : (
+          <>
+            {/* 1. A capa: a renda e as três partes, e uma frase do que fazer */}
+            <Capa className="mb-4">
+              <Texto estilo="rotulo" className="text-capa-texto opacity-75">
+                {`${vista === 'eu' ? 'Sua renda' : 'Renda'} de ${mes}`}
+              </Texto>
+              <Texto estilo="numero" className="mt-1 text-capa-texto" accessibilityLiveRegion="polite">
+                {brl(X.renda)}
+              </Texto>
+              {X.gs.map(x => (
+                <ParteNaCapa key={x.g} x={x} />
               ))}
-              {pode ? <Linha titulo="Novo limite" icone={Plus} aoTocar={() => setLimite({ tipo: null })} /> : null}
-            </Grupo>
-          ) : null}
+              <Texto estilo="detalhe" className="mt-4 text-capa-texto opacity-80">
+                {fraseDoPlano(X, brl)}
+              </Texto>
+            </Capa>
 
-          {/* 4. Os tipos de cada parte */}
-          {X.gs.map(x =>
-            x.its.length ? (
-              <Grupo key={x.g} rotulo={`${x.nome} · ${brl(x.v)}`}>
-                {x.its.map(linhaTipo)}
-                {/* para o essencial caber: quanto sobra para o mercado vira a verba do mês em Compras */}
-                {x.g === 'n' && mostraVerba ? (
-                  <Linha
-                    titulo={`Usar ${brl(X.verba)} como verba do mercado`}
-                    icone={ShoppingCart}
-                    detalhe="por mês, em Compras"
-                    aoTocar={() => aviso(`Verba do mercado: ${brl(X.verba)} por mês`, { desfazer: usarComoVerba(X.verba) })}
+            {/* 2. O que fazer agora: guardar o que falta, como um objetivo de juntar dinheiro com a conta Guardar */}
+            {mostraGuardar ? (
+              <View className="mb-6">
+                <Botao
+                  titulo={`Guardar ${brl(X.guardar)} por mês`}
+                  tipo="contorno"
+                  icone={Plus}
+                  onPress={() => setObjetivo({ novo: true, titulo: casaGuarda ? 'Reserva da casa' : 'Reserva', porMes: X.guardar })}
+                />
+              </View>
+            ) : null}
+
+            {/* 3. Os limites por tipo: "ainda dá", como a verba do mercado */}
+            {temLimite ? (
+              <Grupo rotulo="Limites por tipo">
+                {X.lims.map(x => (
+                  <LinhaItem
+                    key={x.c}
+                    icone={iconeDoTipo(x.c)}
+                    titulo={nomeNoPlano(x.c)}
+                    detalhe={[limiteTxt(x, brl)]}
+                    estado={limiteEstado(x)}
+                    direita={`de ${brl(x.L)}`}
+                    aoTocar={pode ? () => setLimite({ tipo: x.c }) : undefined}
+                    rotuloTocar={`Mudar o limite de ${nomeNoPlano(x.c)}`}
                   />
-                ) : null}
+                ))}
+                {pode ? <Linha titulo="Novo limite" icone={Plus} aoTocar={() => setLimite({ tipo: null })} /> : null}
               </Grupo>
-            ) : null,
-          )}
-          {!n.its.length && !s.its.length && !X.gs[1].its.length ? (
-            <Vazio icone={ChartPie} titulo={`Nada em ${mes} ainda`} texto="As contas, os gastos e o mercado do mês entram aqui, cada um na sua parte." />
-          ) : null}
+            ) : null}
 
-          {/* 5. Configuração: a divisão e o limite por tipo */}
-          <Grupo rotulo="Plano">
-            <Linha titulo="Divisão" icone={ChartPie} valor={divisaoTxt(cfg.p)} aoTocar={() => setDivisao(true)} />
-            {pode && !temLimite ? <Linha titulo="Limite por tipo" icone={Gauge} valor="Nenhum" aoTocar={() => setLimite({ tipo: null })} /> : null}
-          </Grupo>
-          {comoFunciona}
-        </>
-      )}
+            {/* 4. Os tipos de cada parte */}
+            {X.gs.map(x =>
+              x.its.length ? (
+                <Grupo key={x.g} rotulo={`${x.nome} · ${brl(x.v)}`}>
+                  {x.its.map(linhaTipo)}
+                  {/* para o essencial caber: quanto sobra para o mercado vira a verba do mês em Compras */}
+                  {x.g === 'n' && mostraVerba ? (
+                    <Linha
+                      titulo={`Usar ${brl(X.verba)} como verba do mercado`}
+                      icone={ShoppingCart}
+                      detalhe="por mês, em Compras"
+                      aoTocar={() => aviso(`Verba do mercado: ${brl(X.verba)} por mês`, { desfazer: usarComoVerba(X.verba) })}
+                    />
+                  ) : null}
+                </Grupo>
+              ) : null,
+            )}
+            {!n.its.length && !s.its.length && !X.gs[1].its.length ? (
+              <Vazio icone={ChartPie} titulo={`Nada em ${mes} ainda`} texto="As contas, os gastos e o mercado do mês entram aqui, cada um na sua parte." />
+            ) : null}
+
+            {/* 5. Configuração: a divisão e o limite por tipo */}
+            <Grupo rotulo="Plano">
+              <Linha titulo="Divisão" icone={ChartPie} valor={divisaoTxt(cfg.p)} aoTocar={() => setDivisao(true)} />
+              {pode && !temLimite ? <Linha titulo="Limite por tipo" icone={Gauge} valor="Nenhum" aoTocar={() => setLimite({ tipo: null })} /> : null}
+            </Grupo>
+            {comoFunciona}
+          </>
+        )}
+      </Troca>
 
       <JanelaDivisao aberta={divisao} renda={X.renda} soVer={!pode} aoFechar={() => setDivisao(false)} />
       <JanelaParte tipo={parte} aoFechar={() => setParte(null)} />

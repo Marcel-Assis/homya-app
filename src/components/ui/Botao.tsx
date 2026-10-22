@@ -1,7 +1,7 @@
 /* Botão em pílula, como na Ticto: principal (a ação da tela, no degradê da marca: FundoBrilho), contorno (a segunda
-   opção, só a borda), texto e perigo (excluir). Verbo no começo ("Salvar"). Altura de 50 px (o pequeno, 44); enquanto envia, mostra o carregando e não aceita outro toque. */
+   opção, só a borda), texto e perigo (excluir). Verbo no começo ("Salvar"). Altura de 50 px (o pequeno, 44); ao encostar, encolhe um pouco e volta com mola (Apertavel); enquanto envia, mostra o carregando e não aceita outro toque. */
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, View, type PressableProps } from 'react-native';
+import { ActivityIndicator, View, type PressableProps } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
 
 import { cn } from '@/lib/cn';
@@ -9,9 +9,11 @@ import { useTema } from '@/tema/TemaProvider';
 import type { Cor } from '@/tema/tokens';
 import { FundoBrilho, useBrilho } from './Brilho';
 import { Icone } from './Icone';
+import { Apertavel } from './Movimento';
 import { Texto } from './Texto';
 
-const FUNDO = { principal: 'overflow-hidden', contorno: 'border border-input bg-transparent', texto: 'bg-transparent', perigo: 'bg-transparent' } as const;
+const FUNDO = { principal: 'overflow-hidden', contorno: 'border border-input bg-transparent', texto: 'bg-transparent', perigo: 'bg-transparent',
+} as const;
 const TINTA: Record<keyof typeof FUNDO, Cor> = {
   principal: 'capa-texto', // o do degradê vem de useBrilho
   contorno: 'foreground',
@@ -34,7 +36,7 @@ export function Botao({ titulo, tipo = 'principal', icone, marca, enviando, pequ
   const brilho = useBrilho();
   const tinta = tipo === 'principal' ? brilho.tinta : TINTA[tipo];
   return (
-    <Pressable
+    <Apertavel
       accessibilityRole="button"
       accessibilityState={{ disabled: !!disabled, busy: !!enviando }}
       disabled={disabled || enviando}
@@ -63,6 +65,6 @@ export function Botao({ titulo, tipo = 'principal', icone, marca, enviando, pequ
           {titulo}
         </Texto>
       </View>
-    </Pressable>
+    </Apertavel>
   );
 }

@@ -6,7 +6,7 @@ import { View } from 'react-native';
 import { ChartLine, Search, Store } from 'lucide-react-native';
 
 import { JanelaCompra } from '@/components/compras/UmaCompra';
-import { Campo, Grupo, Janela, Linha, Segmentado, Texto, Vazio } from '@/components/ui';
+import { Campo, Grupo, Janela, Linha, Segmentado, Texto, Vazio, Troca } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useDados } from '@/dados/dados';
 import { MIN_PRODUTOS_LOJA, ondeMaisBarato, precoPorLoja, produtos, type Compra, type Produto } from '@/dados/regras/compras';
@@ -44,77 +44,80 @@ export default function Historico() {
         />
       </View>
 
-      {aba === 'compras' ? (
-        meses.length ? (
-          meses.map(([m, cs]) => {
-            const saiu = cs.reduce((s, c) => s + Number(c.total || 0), 0), nm = nomeMes(m + '-01');
-            return (
-              <Grupo key={m} rotulo={`${nm[0].toUpperCase() + nm.slice(1)}${+m.slice(0, 4) !== ano ? ` de ${m.slice(0, 4)}` : ''} · ${brl(saiu)}`}>
-                {cs.map(c => (
+      {/* trocar Compras · Preços: o que vem abaixo entra num fade curto */}
+      <Troca chave={aba}>
+        {aba === 'compras' ? (
+          meses.length ? (
+            meses.map(([m, cs]) => {
+              const saiu = cs.reduce((s, c) => s + Number(c.total || 0), 0), nm = nomeMes(m + '-01');
+              return (
+                <Grupo key={m} rotulo={`${nm[0].toUpperCase() + nm.slice(1)}${+m.slice(0, 4) !== ano ? ` de ${m.slice(0, 4)}` : ''} · ${brl(saiu)}`}>
+                  {cs.map(c => (
+                    <Linha
+                      key={c.id}
+                      icone={Store}
+                      titulo={c.store || 'Mercado'}
+                      detalhe={`${diaFalado(c.purchased_on)} · ${n(c.item_count, 'item', 'itens')}`}
+                      valor={c.priced_count ? brl(Number(c.total)) : undefined}
+                      aoTocar={() => setIda(c)}
+                    />
+                  ))}
+                </Grupo>
+              );
+            })
+          ) : (
+            <Grupo>
+              <Vazio icone={Store} titulo="Nenhuma compra ainda" texto="Finalize uma ida ao mercado e ela aparece aqui, com o que veio e quanto custou." />
+            </Grupo>
+          )
+        ) : (
+          <>
+            {/* onde sai mais barato: só os produtos comprados em dois mercados ou mais, pelo último preço, na mesma medida */}
+            {!busca && lojas.linhas.length >= 2 ? (
+              <Grupo
+                rotulo={lojas.melhor ? `Onde sai mais barato: ${lojas.melhor.nome}` : 'Por mercado'}
+                nota={
+                  lojas.melhor
+                    ? `Teve o menor preço em ${lojas.melhor.ganhou} de ${lojas.melhor.n} produtos que a casa comprou em mais de um mercado, nos últimos 6 meses. O total de cada compra não entra: cada ida leva coisas diferentes.`
+                    : lojas.produtos
+                      ? `Por enquanto, ${lojas.produtos === 1 ? '1 produto foi comprado' : `${lojas.produtos} produtos foram comprados`} em mais de um mercado. A partir de ${MIN_PRODUTOS_LOJA}, o app mostra onde sai mais barato.`
+                      : 'Quando o mesmo produto for comprado em mercados diferentes, o app mostra aqui onde ele sai mais barato.'
+                }>
+                {lojas.linhas.map((o, i) => (
                   <Linha
-                    key={c.id}
-                    icone={Store}
-                    titulo={c.store || 'Mercado'}
-                    detalhe={`${diaFalado(c.purchased_on)} · ${n(c.item_count, 'item', 'itens')}`}
-                    valor={c.priced_count ? brl(Number(c.total)) : undefined}
-                    aoTocar={() => setIda(c)}
+                    key={o.k}
+                    titulo={o.nome}
+                    detalhe={o.n ? `Menor preço em ${o.ganhou} de ${o.n}` : `${o.idas} ${o.idas === 1 ? 'compra' : 'compras'}`}
+                    valor={o.pct == null ? 'sem produto em comum' : !lojas.melhor ? undefined : i === 0 ? 'mais barato' : o.pct < 0.05 ? 'mesmo preço' : `${o.pct.toFixed(1).replace('.', ',')}% mais caro`}
                   />
                 ))}
               </Grupo>
-            );
-          })
-        ) : (
-          <Grupo>
-            <Vazio icone={Store} titulo="Nenhuma compra ainda" texto="Finalize uma ida ao mercado e ela aparece aqui, com o que veio e quanto custou." />
-          </Grupo>
-        )
-      ) : (
-        <>
-          {/* onde sai mais barato: só os produtos comprados em dois mercados ou mais, pelo último preço, na mesma medida */}
-          {!busca && lojas.linhas.length >= 2 ? (
-            <Grupo
-              rotulo={lojas.melhor ? `Onde sai mais barato: ${lojas.melhor.nome}` : 'Por mercado'}
-              nota={
-                lojas.melhor
-                  ? `Teve o menor preço em ${lojas.melhor.ganhou} de ${lojas.melhor.n} produtos que a casa comprou em mais de um mercado, nos últimos 6 meses. O total de cada compra não entra: cada ida leva coisas diferentes.`
-                  : lojas.produtos
-                    ? `Por enquanto, ${lojas.produtos === 1 ? '1 produto foi comprado' : `${lojas.produtos} produtos foram comprados`} em mais de um mercado. A partir de ${MIN_PRODUTOS_LOJA}, o app mostra onde sai mais barato.`
-                    : 'Quando o mesmo produto for comprado em mercados diferentes, o app mostra aqui onde ele sai mais barato.'
-              }>
-              {lojas.linhas.map((o, i) => (
-                <Linha
-                  key={o.k}
-                  titulo={o.nome}
-                  detalhe={o.n ? `Menor preço em ${o.ganhou} de ${o.n}` : `${o.idas} ${o.idas === 1 ? 'compra' : 'compras'}`}
-                  valor={o.pct == null ? 'sem produto em comum' : !lojas.melhor ? undefined : i === 0 ? 'mais barato' : o.pct < 0.05 ? 'mesmo preço' : `${o.pct.toFixed(1).replace('.', ',')}% mais caro`}
+            ) : null}
+            <Campo rotulo="Buscar produto" value={busca} onChangeText={setBusca} placeholder="café, leite, sabão…" returnKeyType="search" autoCapitalize="none" />
+            {lista.length ? (
+              <Grupo rotulo={busca ? n(lista.length, 'produto', 'produtos') : 'Último preço pago'}>
+                {lista.slice(0, 80).map(p => (
+                  <Linha
+                    key={p.chave}
+                    titulo={p.titulo}
+                    detalhe={[curto(p.vezes[0].dia), p.vezes[0].loja].filter(Boolean).join(' · ')}
+                    valor={brl(p.vezes[0].preco)}
+                    aoTocar={() => setProd(p)}
+                  />
+                ))}
+              </Grupo>
+            ) : (
+              <Grupo>
+                <Vazio
+                  icone={busca ? Search : ChartLine}
+                  titulo={busca ? 'Nada com esse nome' : 'Sem preços ainda'}
+                  texto={busca ? 'Confira a escrita, ou busque pelo começo do nome, como "cafe".' : 'Ponha os preços no Modo mercado e eles aparecem aqui, a cada compra.'}
                 />
-              ))}
-            </Grupo>
-          ) : null}
-          <Campo rotulo="Buscar produto" value={busca} onChangeText={setBusca} placeholder="café, leite, sabão…" returnKeyType="search" autoCapitalize="none" />
-          {lista.length ? (
-            <Grupo rotulo={busca ? n(lista.length, 'produto', 'produtos') : 'Último preço pago'}>
-              {lista.slice(0, 80).map(p => (
-                <Linha
-                  key={p.chave}
-                  titulo={p.titulo}
-                  detalhe={[curto(p.vezes[0].dia), p.vezes[0].loja].filter(Boolean).join(' · ')}
-                  valor={brl(p.vezes[0].preco)}
-                  aoTocar={() => setProd(p)}
-                />
-              ))}
-            </Grupo>
-          ) : (
-            <Grupo>
-              <Vazio
-                icone={busca ? Search : ChartLine}
-                titulo={busca ? 'Nada com esse nome' : 'Sem preços ainda'}
-                texto={busca ? 'Confira a escrita, ou busque pelo começo do nome, como "cafe".' : 'Ponha os preços no Modo mercado e eles aparecem aqui, a cada compra.'}
-              />
-            </Grupo>
-          )}
-        </>
-      )}
+              </Grupo>
+            )}
+          </>
+        )}
+      </Troca>
 
       <JanelaCompra ida={ida} aoFechar={() => setIda(null)} />
       <Janela aberta={!!prod} titulo={prod?.titulo ?? ''} aoFechar={() => setProd(null)}>
