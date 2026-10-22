@@ -42,3 +42,15 @@ export function FioDoAlto({ de, quente }: { de?: [string, string]; quente?: bool
     </View>
   );
 }
+
+/* o + em preto (branco no escuro) com um anel fino de degradê em volta (opção A, Gus 22/10); na Grafite, só o círculo.
+   Vai dentro de um botão redondo com overflow-hidden; o ícone por cima usa a tinta 'background'. */
+export function AnelBrilho({ largura = 3 }: { largura?: number }) {
+  const { de } = useBrilho();
+  return (
+    <>
+      {de ? <FundoBrilho de={de} /> : null}
+      <View pointerEvents="none" className="absolute rounded-full bg-foreground" style={{ top: de ? largura : 0, left: de ? largura : 0, right: de ? largura : 0, bottom: de ? largura : 0 }} />
+    </>
+  );
+}

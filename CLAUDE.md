@@ -21,7 +21,7 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   Hoje · Eu · + · Casa · Dinheiro, com Compras dentro da Casa, e ícones próprios no desenho do H (`IconeHomya`; o Hoje é o símbolo). Símbolo: o H com o corte sob a barra (`SIMBOLO_H` em `src/components/Logo.tsx`).
 - **Toda tela segue o manual da marca** (https://claude.ai/artifact/M5tN79DWB3J6or6DcpwmzR, Gus 21/10): nada copia o visual do PWA que está no ar.
   A cor da paleta vai no que se toca (Gus 22/10, o preto no branco deixava o app sem cor). Botões no modelo B (Gus 22/10): o botão
-  principal e o + (menu e Anotar item) no degradê da marca de cada paleta (`BRILHO_DO_BOTAO` em `tokens.ts`, `FundoBrilho`/`useBrilho`
+  principal no degradê da marca de cada paleta; o + (menu e Anotar item) em preto (branco no escuro) com um anel fino de degradê (`AnelBrilho`, Gus 22/10) (`BRILHO_DO_BOTAO` em `tokens.ts`, `FundoBrilho`/`useBrilho`
   de `ui/Brilho.tsx`; a Grafite fica sem degradê, no preto); a opção escolhida do segmentado em preto no branco (branco no escuro);
   fichas escolhidas em tom suave (`bg-secondary`, borda `primary`); o filtro Seu · Da casa · Tudo em fichas pequenas (`FiltroFichas`).
   A chave ligada, o ícone da linha (sem quadradinho atrás), a aba aberta e o foco seguem na cor da paleta; o círculo de feito fica no verde de feito. Texto continua preto ou branco, e a capa continua preta. Topo com a linha de contexto e o sino, título fino, uma capa (`Capa`) no alto para o que decide algo, blocos (`Bloco`) e listas abaixo.
