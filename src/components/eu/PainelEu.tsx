@@ -22,12 +22,16 @@ import { useTema } from '@/tema/TemaProvider';
 import { coresDe, degradeDe, type Cor } from '@/tema/tokens';
 
 const MOVER = ['run', 'gym'];
-const nosAneis = (g: Habito) => MOVER.includes(g.kind) || g.kind === 'sleep';
+/* os que o anel abre (o primeiro de Mover e o sono) não ganham cartão; o segundo de Mover (o treino de quem também corre) ganha,
+   senão ficaria sem lugar para abrir */
+const doAnel = (ativos: Habito[]) => new Set([ativos.find(g => MOVER.includes(g.kind))?.id, ativos.find(g => g.kind === 'sleep')?.id]);
 const horas = (h: number) => `${Math.floor(h)}h${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
 
 type Props = { ativos: Habito[]; c: Ctx; aoAbrir: (id: string) => void; aoRespirar: (g: Habito) => void; aoLutar: (g: Habito) => void };
 
 export function PainelEu({ ativos, c, aoAbrir, aoRespirar, aoLutar }: Props) {
+  const anel = doAnel(ativos),
+    nosAneis = (g: Habito) => anel.has(g.id);
   return (
     <>
       <Aneis ativos={ativos} c={c} aoAbrir={aoAbrir} />

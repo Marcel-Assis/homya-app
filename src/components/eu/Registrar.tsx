@@ -47,7 +47,6 @@ import {
   diaDeDieta,
   feitas,
   grupoTexto,
-  horaDaRefeicao,
   infoDoAlimento,
   alimentosTexto,
   OPCOES_PERIODO_DIETA,
@@ -63,7 +62,7 @@ import { alvoKcal, corpoDe, gastoDoDia, somaProteina } from '@/dados/regras/habi
 import { cfgDe } from '@/dados/regras/habitos';
 import { cfgParar, economia, recorde } from '@/dados/regras/habitos/parar';
 import { useDinheiro } from '@/dados/dinheiro';
-import { brl } from '@/lib/datas';
+import { brl, hora } from '@/lib/datas';
 import { curto, hojeStr, somarDias } from '@/lib/datas';
 import { chaveProduto } from '@/dados/regras/anotar';
 
@@ -879,7 +878,7 @@ function Dieta({ g, c }: Props) {
             <LinhaItem
               key={m.id}
               titulo={m.n}
-              detalhe={[m.at ? horaDaRefeicao(m.at) : '', alimentosTexto(m)].filter(Boolean)}
+              detalhe={[m.at ? hora(m.at) : '', alimentosTexto(m)].filter(Boolean)}
               feito={d.includes(m.id)}
               aoConcluir={() => alternar(m.id, m.n)}
               aoDesmarcar={() => alternar(m.id, m.n)}
@@ -947,15 +946,15 @@ function Dieta({ g, c }: Props) {
 function KcalDeHoje({ g, c }: Props) {
   const cf = cfgDieta(g),
     d = feitas(g, c),
-    plano = somaKcal(cf.meals),
     comeu = Math.round(somaKcal(cf.meals.filter(m => d.includes(m.id))).k),
     prot = somaProteina(cf.meals.filter(m => d.includes(m.id))),
     protPlano = somaProteina(cf.meals),
     alvo0 = alvoKcal(g.cfg),
     corpo = corpoDe(g.cfg),
     gasto = corpo ? gastoDoDia(c, corpo.kg) : { treino: 0, corrida: 0, total: 0 },
-    alvo = alvo0 ? alvo0 + gasto.total : Math.round(plano.k / 10) * 10;
-  if (!(alvo > 0)) return null;
+    alvo = (alvo0 || 0) + gasto.total;
+  /* sem alvo, as kcal do plano já estão na linha do alto: só o convite para o alvo */
+  if (!alvo0) return <Nota>Ponha o seu peso, altura e idade em Mudar para ter o alvo de kcal do dia, com o treino e a corrida somando.</Nota>;
   const nf = (v: number) => Math.round(v).toLocaleString('pt-BR'),
     falta = alvo - comeu;
   const partes = [
@@ -967,18 +966,13 @@ function KcalDeHoje({ g, c }: Props) {
     <View className="mb-6 overflow-hidden rounded-lg border border-border bg-card p-4" accessible accessibilityLabel={`${nf(comeu)} de ${nf(alvo)} kcal hoje`}>
       <FioDoAlto />
       <Texto estilo="detalhe" tom="suave">
-        {alvo0 ? 'Kcal de hoje' : 'Kcal de hoje, pelo plano'}
+        Kcal de hoje
       </Texto>
       <Texto estilo="numero" className="mb-2">{`${nf(comeu)} de ${nf(alvo)}`}</Texto>
       <Barra pct={comeu / alvo} rotulo="Kcal de hoje" />
       <Texto estilo="detalhe" tom="suave" className="mt-2">
         {(falta > 0 ? `Faltam ${nf(falta)} kcal` : falta < -50 ? `${nf(-falta)} kcal acima` : 'Dia completo') + (partes.length ? ` · ${partes.join(' · ')}` : '')}
       </Texto>
-      {!alvo0 ? (
-        <Texto estilo="detalhe" tom="suave" className="mt-1">
-          Ponha o seu peso, altura e idade em Mudar para ter o alvo do dia.
-        </Texto>
-      ) : null}
     </View>
   );
 }

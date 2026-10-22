@@ -6,6 +6,7 @@ import { brl, deYmd, somarDias } from '@/lib/datas';
 import { chaveProduto, dobrar } from '../anotar';
 import { comEmbalagens, DIM_NOME, juntarQtd, lerMedida, type Dim, type ItemPreco } from '../medidas';
 import { fmt, hm, inicio, lerNumero, nasceu, num, proximo, type Ctx, type Entrada, type Habito } from './base';
+import { alvoKcal } from './energia';
 import { KIT } from './progresso';
 
 export type Alimento = {
@@ -690,11 +691,13 @@ KIT.diet = {
         anel: on ? { pct: Math.min(1, eat / kc.k), rotulo: `${nf(eat)} kcal`, aria: `${nf(eat)} de ${nf(tot)} kcal hoje` } : off,
         falta: !on ? 'hoje sem dieta' : eat >= kc.k - 5 ? 'dia completo' : `faltam ${nf(Math.round((kc.k - eat) / 10) * 10)} kcal hoje`,
       };
+    // com alvo de kcal, as kcal ficam no cartão Kcal de hoje da janela: a linha diz as refeições de hoje, sem repetir o número
+    const comAlvo = alvoKcal(g.cfg) != null;
     // padrão: o anel conta as refeições de hoje ("1/3") e a linha diz as kcal de hoje
     return {
       ...base,
       anel: on ? { pct: nh ? dh / nh : 0, rotulo: `${dh}/${nh}`, aria: `${dh} de ${nh} refeiç${nh === 1 ? 'ão' : 'ões'} hoje` } : off,
-      falta: !on ? 'hoje sem dieta' : kc.k > 0 ? `${nf(eat)} de ${nf(tot)} kcal hoje` : next,
+      falta: !on ? 'hoje sem dieta' : kc.k > 0 && !comAlvo ? `${nf(eat)} de ${nf(tot)} kcal hoje` : nh ? `${dh} de ${nh} refeiç${nh === 1 ? 'ão' : 'ões'} hoje` : next,
     };
   },
   hoje: (g, c) => !!proximaRefeicao(g, c, c.hoje, false), // só as sem horário: as com horário estão na linha do tempo
