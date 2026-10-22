@@ -122,7 +122,8 @@ export default function Hoje() {
         rotuloConcluir={i.tipo === 'conta' ? `Pagar ${i.titulo}` : `Concluir ${i.titulo}`}
         aoConcluir={() => resolver(i)}
         abreAntes={i.tipo === 'conta' && (!i.simples || i.valor == null)}
-        aoTocar={i.tipo === 'tarefa' ? () => setAlvo({ t: i.t }) : undefined}
+        aoTocar={i.tipo === 'tarefa' ? () => setAlvo({ t: i.t }) : i.tipo === 'conta' ? () => setPagarConta({ c: i.c, k: i.mes }) : undefined}
+        rotuloTocar={i.tipo === 'conta' ? `Abrir ${i.titulo}` : undefined}
       />
     );
 
