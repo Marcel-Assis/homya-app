@@ -27,9 +27,10 @@ export function JanelaEmCasa({ aberta, aoFechar, aoNota }: { aberta: boolean; ao
 /* o círculo do estado: cheio, metade ou vazio (o que está na lista fica neutro) */
 function Circulo({ nivel, naLista }: { nivel: number; naLista: boolean }) {
   return (
-    <View className={cn('h-6 w-6 overflow-hidden rounded-full border-2', naLista ? 'border-border' : 'border-foreground')}>
-      {!naLista && nivel === 2 ? <View className="flex-1 bg-foreground" /> : null}
-      {!naLista && nivel === 1 ? <View className="absolute bottom-0 left-0 right-0 h-1/2 bg-foreground" /> : null}
+    /* as cores de estado, como em Para hoje: verde quando tem, o laranja de atenção quando está acabando, vazio quando já está na lista */
+    <View className={cn('h-6 w-6 overflow-hidden rounded-full border-2', naLista ? 'border-border' : nivel === 2 ? 'border-success' : 'border-warning')}>
+      {!naLista && nivel === 2 ? <View className="flex-1 bg-success" /> : null}
+      {!naLista && nivel === 1 ? <View className="absolute bottom-0 left-0 right-0 h-1/2 bg-warning" /> : null}
     </View>
   );
 }
