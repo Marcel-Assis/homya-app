@@ -2,13 +2,17 @@
    Cores só por token (grafico-1…5; o "Outros" em cinza). Tocar numa barra mostra o valor dela em cima, sem caixa flutuante. */
 import { useId, useState } from 'react';
 import { Pressable, View } from 'react-native';
+import Animated, { useAnimatedProps, useAnimatedStyle } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Line, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { cn } from '@/lib/cn';
 import { semEmojis } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
 import { degradeDe, type Cor } from '@/tema/tokens';
+import { useAte } from './Movimento';
 import { Texto } from './Texto';
+
+const CirculoAnimado = Animated.createAnimatedComponent(Circle);
 
 /* a cor da fatia i (0 a 4) e a do "Outros" */
 export const corDaFatia = (cores: Record<string, string>, i: number, outros = false) => (outros ? cores.input : (cores[`grafico-${i + 1}`] ?? cores['grafico-5']));
@@ -83,7 +87,11 @@ function Degrade({ id, cores: [a, b], emPe }: { id: string; cores: [string, stri
   );
 }
 
-type Barra = { rotulo: string; v: number; dica: string; partes?: { v: number; cor: number }[] };
+type Barra = { rotulo: string;
+  v: number;
+  dica: string;
+  partes?: { v: number; cor: number }[];
+};
 /* barras com a média tracejada e, quando há, a linha do alvo (cheia, com o nome); a barra escolhida (a última, ou a tocada) fica cheia e
    diz o valor. Com partes, a barra se empilha nas cores do gráfico (o estudo: uma cor por matéria; cor 0 é o "outros") */
 export function Barras({ itens, media, alvo, rotulo, inicial }: { itens: Barra[]; media?: number; alvo?: number; rotulo: string; inicial?: number }) {
@@ -151,11 +159,13 @@ export function Barras({ itens, media, alvo, rotulo, inicial }: { itens: Barra[]
 }
 
 /* a barra de progresso (o .gbar do PWA): trilho cinza e o que já foi feito na cor do gráfico; completa, no verde de feito (success) */
-/* sobreCapa: o trilho em branco translúcido, para a capa preta */
+/* sobreCapa: o trilho em branco translúcido, para a capa preta. Ao abrir e quando o valor muda, enche até o ponto (Movimento) */
 export function Barra({ pct, rotulo, cor = 'grafico-1', sobreCapa }: { pct: number; rotulo: string; cor?: Cor; sobreCapa?: boolean }) {
   const { cores } = useTema();
   const id = 'g' + useId().replace(/:/g, '');
   const p = Math.max(0, Math.min(1, pct || 0));
+  const v = useAte(p);
+  const largura = useAnimatedStyle(() => ({ width: `${v.value * 100}%` }));
   return (
     <View
       accessible
@@ -165,25 +175,45 @@ export function Barra({ pct, rotulo, cor = 'grafico-1', sobreCapa }: { pct: numb
       style={sobreCapa ? { backgroundColor: cores['capa-texto'] + '2e' } : undefined}
       className={cn('h-2 overflow-hidden rounded-full', !sobreCapa && 'bg-muted')}>
       {/* completa, no verde de feito; até lá, no degradê da marca */}
-      <View style={{ width: `${(p * 100).toFixed(1)}%` as `${number}%`, backgroundColor: p >= 1 ? cores.success : undefined }} className="h-full overflow-hidden rounded-full">
+      <Animated.View style={[{ height: '100%', overflow: 'hidden', borderRadius: 999, backgroundColor: p >= 1 ? cores.success : undefined }, largura]}>
         {p > 0 && p < 1 ? (
           <Svg width="100%" height="100%">
             <Degrade id={id} cores={degradeDe(cores, cor)} />
             <Rect width="100%" height="100%" fill={`url(#${id})`} />
           </Svg>
         ) : null}
-      </View>
+      </Animated.View>
     </View>
   );
 }
 
+/* o traço de um anel, do alto no sentido do relógio: enche até o ponto ao abrir e quando o valor muda (o Anel, os anéis do Eu) */
+export function ArcoQueEnche({ c, r, pct, stroke, largura }: { c: number; r: number; pct: number; stroke: string; largura: number }) {
+  const C = 2 * Math.PI * r;
+  const v = useAte(pct);
+  const traco = useAnimatedProps(() => ({ strokeDashoffset: C * (1 - v.value) }));
+  return (
+    <CirculoAnimado
+      cx={c}
+      cy={c}
+      r={r}
+      fill="none"
+      stroke={stroke}
+      strokeWidth={largura}
+      strokeLinecap="round"
+      strokeDasharray={`${C.toFixed(2)} ${C.toFixed(2)}`}
+      animatedProps={traco}
+      transform={`rotate(-90 ${c} ${c})`}
+    />
+  );
+}
+
 /* o anel de um hábito (goalRingsHtml do PWA): o trilho fino e o que já foi feito; completo, no verde de feito. No meio, o emoji
-   do hábito; embaixo, o valor curto ("1,3 de 2 L"). sobreCapa: as cores da capa preta (o texto e o trilho em branco) */
+   do hábito; embaixo, o valor curto ("1,3 de 2 L"). O traço enche até o ponto ao abrir e quando muda. sobreCapa: as cores da capa preta (o texto e o trilho em branco) */
 export function Anel({ pct, meio, rotulo, sobreCapa, tamanho = 64 }: { pct: number; meio?: string; rotulo: string; sobreCapa?: boolean; tamanho?: number }) {
   const { cores } = useTema();
   const p = Math.max(0, Math.min(1, pct || 0)),
     R = 26,
-    C = 2 * Math.PI * R,
     trilho = sobreCapa ? cores['capa-texto'] : cores.foreground,
     id = 'a' + useId().replace(/:/g, ''),
     cheio = p >= 1 ? cores.success : `url(#${id})`;
@@ -198,19 +228,7 @@ export function Anel({ pct, meio, rotulo, sobreCapa, tamanho = 64 }: { pct: numb
       <Svg width={tamanho} height={tamanho} viewBox="0 0 64 64" style={{ position: 'absolute' }}>
         <Degrade id={id} cores={degradeDe(cores)} />
         <Circle cx={32} cy={32} r={R} fill="none" stroke={trilho} strokeOpacity={0.18} strokeWidth={5} />
-        {p > 0 ? (
-          <Circle
-            cx={32}
-            cy={32}
-            r={R}
-            fill="none"
-            stroke={cheio}
-            strokeWidth={5}
-            strokeLinecap="round"
-            strokeDasharray={`${(p * C).toFixed(2)} ${C.toFixed(2)}`}
-            transform="rotate(-90 32 32)"
-          />
-        ) : null}
+        {p > 0 ? <ArcoQueEnche c={32} r={R} pct={p} stroke={cheio} largura={5} /> : null}
       </Svg>
       {meio ? <Texto className="text-titulo">{meio}</Texto> : null}
     </View>

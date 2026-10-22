@@ -7,11 +7,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
-import { Car, ChartPie, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Coins, House, PieChart, Plus, Receipt, ShoppingCart, Wallet } from 'lucide-react-native';
+import { Car, ChartPie, Check, ChevronLeft, ChevronRight, Coins, House, PieChart, Plus, Receipt, ShoppingCart, Wallet } from 'lucide-react-native';
 
 import { GrupoGuardar, JanelaObjetivo } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
-import { Bloco, Blocos, Botao, BotaoOrdenar, Capa, Grupo, Icone, Linha, LinhaChave, LinhaItem, FiltroFichas, ListaOrdenar, Texto, TituloComAcao, Vazio, useAviso } from '@/components/ui';
+import { Bloco, Blocos, Botao, BotaoOrdenar, Capa, FiltroFichas, Grupo, Icone, Linha, LinhaChave, LinhaItem, ListaOrdenar, SetaQueGira, Texto, TituloComAcao, Vazio, Troca, abrindo, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
@@ -267,244 +267,247 @@ export default function Dinheiro() {
         </View>
       ) : null}
 
-      {/* 1. O número que decide */}
-      <Capa className="mb-2.5">
-        <Texto estilo="rotulo" className="text-capa-texto opacity-75">
-          {capa.rotulo}
-        </Texto>
-        {capa.numero ? (
-          <Texto estilo="tituloGrande" className="mt-2 text-capa-texto" accessibilityLiveRegion="polite">
-            {capa.numero}
+      {/* trocar a vista ou o mês: o que vem abaixo entra num fade curto */}
+      <Troca chave={`${k}-${vista}`}>
+        {/* 1. O número que decide */}
+        <Capa className="mb-2.5">
+          <Texto estilo="rotulo" className="text-capa-texto opacity-75">
+            {capa.rotulo}
           </Texto>
-        ) : null}
-        <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80" numberOfLines={2}>
-          {capa.frase}
-        </Texto>
+          {capa.numero ? (
+            <Texto estilo="tituloGrande" className="mt-2 text-capa-texto" accessibilityLiveRegion="polite">
+              {capa.numero}
+            </Texto>
+          ) : null}
+          <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80" numberOfLines={2}>
+            {capa.frase}
+          </Texto>
+          {!M.renda && !passou ? (
+            <View className="mt-4 flex-row">
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setRenda(true)}
+                className="min-h-toque flex-row items-center gap-2 rounded-full bg-capa-texto px-5 active:opacity-80">
+                <Icone icone={Wallet} tamanho={18} cor="capa" />
+                <Texto estilo="botao" className="text-capa">
+                  Informar a renda
+                </Texto>
+              </Pressable>
+            </View>
+          ) : null}
+        </Capa>
         {!M.renda && !passou ? (
-          <View className="mt-4 flex-row">
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setRenda(true)}
-              className="min-h-toque flex-row items-center gap-2 rounded-full bg-capa-texto px-5 active:opacity-80">
-              <Icone icone={Wallet} tamanho={18} cor="capa" />
-              <Texto estilo="botao" className="text-capa">
-                Informar a renda
-              </Texto>
-            </Pressable>
-          </View>
-        ) : null}
-      </Capa>
-      {!M.renda && !passou ? (
-        <Texto estilo="detalhe" tom="suave" className="mb-4 px-4">
-          Com a renda, o Homya mostra quanto você pode gastar por dia até o fim do mês.
-        </Texto>
-      ) : (
-        <View className="h-2.5" />
-      )}
+          <Texto estilo="detalhe" tom="suave" className="mb-4 px-4">
+            Com a renda, o Homya mostra quanto você pode gastar por dia até o fim do mês.
+          </Texto>
+        ) : (
+          <View className="h-2.5" />
+        )}
 
-      {/* 2. Falta pagar e o que saiu (com a renda: a capa já é o livre; sem ela, o bloco da esquerda vira a renda) */}
-      <Blocos>
-        {M.renda ? (
+        {/* 2. Falta pagar e o que saiu (com a renda: a capa já é o livre; sem ela, o bloco da esquerda vira a renda) */}
+        <Blocos>
+          {M.renda ? (
+            <Bloco
+              className="w-[48.5%]"
+              quente={velhas.length > 0 || aPagar.some(x => linhaDaConta(x.c, x.k, x.a, undefined, hoje, eu ?? '', dados.membros).estado === 'atrasado')}
+              rotulo={passou ? 'Ficou sem pagar' : 'Falta pagar'}
+              valor={brl(falta.v)}
+              detalhe={falta.n ? n(falta.n, 'conta', 'contas') : 'Tudo pago'}
+            />
+          ) : (
+            <Bloco className="w-[48.5%]" rotulo="Contas do mês" valor={brl(M.contas)} detalhe={`${brl(M.pago)} pago`} />
+          )}
           <Bloco
             className="w-[48.5%]"
-            quente={velhas.length > 0 || aPagar.some(x => linhaDaConta(x.c, x.k, x.a, undefined, hoje, eu ?? '', dados.membros).estado === 'atrasado')}
-            rotulo={passou ? 'Ficou sem pagar' : 'Falta pagar'}
-            valor={brl(falta.v)}
-            detalhe={falta.n ? n(falta.n, 'conta', 'contas') : 'Tudo pago'}
+            rotulo={passou ? `Saiu em ${mes}` : 'Saiu no mês'}
+            valor={brl(T.saiu)}
+            detalhe={
+              vista === 'eu'
+                ? M.parteCasa
+                  ? 'sua parte da casa e seus gastos'
+                  : 'contas e gastos'
+                : M.carro
+                  ? 'contas, mercado e carro'
+                  : M.gastos
+                    ? 'contas, gastos e mercado'
+                    : 'contas e mercado'
+            }
           />
-        ) : (
-          <Bloco className="w-[48.5%]" rotulo="Contas do mês" valor={brl(M.contas)} detalhe={`${brl(M.pago)} pago`} />
-        )}
-        <Bloco
-          className="w-[48.5%]"
-          rotulo={passou ? `Saiu em ${mes}` : 'Saiu no mês'}
-          valor={brl(T.saiu)}
-          detalhe={
-            vista === 'eu'
-              ? M.parteCasa
-                ? 'sua parte da casa e seus gastos'
-                : 'contas e gastos'
-              : M.carro
-                ? 'contas, mercado e carro'
-                : M.gastos
-                  ? 'contas, gastos e mercado'
-                  : 'contas e mercado'
-          }
-        />
-      </Blocos>
+        </Blocos>
 
-      {/* 3. A pagar: o que venceu primeiro, depois pelo vencimento (ou na ordem que a pessoa escolheu em "Ordenar") */}
-      {ordenando && paraOrdenar.length > 1 ? (
-        <View className="mb-6">
-          <TituloComAcao rotulo="Contas">
-            <BotaoOrdenar ligado aoTocar={() => setOrdenando(false)} />
-          </TituloComAcao>
-          <ListaOrdenar itens={paraOrdenar} aoMudar={ids => ordem.gravar(ids, id => dados.contas.some(c => c.id === id))} />
-          <Texto estilo="detalhe" tom="suave" className="mt-2 px-4">
-            Arraste pela alça para pôr as contas na sua ordem. Vale para todos os meses e só para você.
-          </Texto>
-        </View>
-      ) : aPagar.length || M.carroVenc.length ? (
-        <View>
-          {M.lista.length > 1 ? (
-            <TituloComAcao rotulo={`A pagar · ${aPagar.length + M.carroVenc.length}`}>
-              <BotaoOrdenar ligado={false} aoTocar={() => setOrdenando(true)} />
+        {/* 3. A pagar: o que venceu primeiro, depois pelo vencimento (ou na ordem que a pessoa escolheu em "Ordenar") */}
+        {ordenando && paraOrdenar.length > 1 ? (
+          <View className="mb-6">
+            <TituloComAcao rotulo="Contas">
+              <BotaoOrdenar ligado aoTocar={() => setOrdenando(false)} />
             </TituloComAcao>
-          ) : null}
-          <Grupo
-            rotulo={M.lista.length > 1 ? undefined : `A pagar · ${aPagar.length + M.carroVenc.length}`}
-            nota={
-              [
-                velhas.length ? `Inclui ${n(velhas.length, 'conta', 'contas')} de meses anteriores.` : '',
-                aPagar.some(x => x.a.nada && x.a.moeda) ? 'Sem internet para buscar a cotação: a conta em outra moeda fica fora do total até conectar.' : '',
-              ]
-                .filter(Boolean)
-                .join(' ') || undefined
-            }>
-            {M.carroVenc.filter(x => x.vence < hoje).map(linhaCarro)}
-            {aPagar.map(linha)}
-            {M.carroVenc.filter(x => x.vence >= hoje).map(linhaCarro)}
+            <ListaOrdenar itens={paraOrdenar} aoMudar={ids => ordem.gravar(ids, id => dados.contas.some(c => c.id === id))} />
+            <Texto estilo="detalhe" tom="suave" className="mt-2 px-4">
+              Arraste pela alça para pôr as contas na sua ordem. Vale para todos os meses e só para você.
+            </Texto>
+          </View>
+        ) : aPagar.length || M.carroVenc.length ? (
+          <View>
+            {M.lista.length > 1 ? (
+              <TituloComAcao rotulo={`A pagar · ${aPagar.length + M.carroVenc.length}`}>
+                <BotaoOrdenar ligado={false} aoTocar={() => setOrdenando(true)} />
+              </TituloComAcao>
+            ) : null}
+            <Grupo
+              rotulo={M.lista.length > 1 ? undefined : `A pagar · ${aPagar.length + M.carroVenc.length}`}
+              nota={
+                [
+                  velhas.length ? `Inclui ${n(velhas.length, 'conta', 'contas')} de meses anteriores.` : '',
+                  aPagar.some(x => x.a.nada && x.a.moeda) ? 'Sem internet para buscar a cotação: a conta em outra moeda fica fora do total até conectar.' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ') || undefined
+              }>
+              {M.carroVenc.filter(x => x.vence < hoje).map(linhaCarro)}
+              {aPagar.map(linha)}
+              {M.carroVenc.filter(x => x.vence >= hoje).map(linhaCarro)}
+              <Linha titulo="Nova conta" icone={Plus} aoTocar={() => setConta({ c: null })} />
+            </Grupo>
+          </View>
+        ) : !carregando ? (
+          <Grupo rotulo="A pagar">
+            {M.lista.length ? (
+              <Vazio icone={Wallet} titulo={`Tudo pago em ${mes}`} texto="As contas pagas estão no fim da tela." />
+            ) : (
+              <Vazio icone={Wallet} titulo="Nenhuma conta no mês" texto="Cadastre aluguel, luz, internet: o Homya avisa antes de vencer e conta quanto falta pagar." />
+            )}
             <Linha titulo="Nova conta" icone={Plus} aoTocar={() => setConta({ c: null })} />
           </Grupo>
-        </View>
-      ) : !carregando ? (
-        <Grupo rotulo="A pagar">
-          {M.lista.length ? (
-            <Vazio icone={Wallet} titulo={`Tudo pago em ${mes}`} texto="As contas pagas estão no fim da tela." />
-          ) : (
-            <Vazio icone={Wallet} titulo="Nenhuma conta no mês" texto="Cadastre aluguel, luz, internet: o Homya avisa antes de vencer e conta quanto falta pagar." />
-          )}
-          <Linha titulo="Nova conta" icone={Plus} aoTocar={() => setConta({ c: null })} />
-        </Grupo>
-      ) : null}
-
-      {/* em "Seu", a sua parte da casa entra como um gasto seu; o toque mostra as contas da casa (Tudo) */}
-      {M.parteCasa && M.parteCasa.v > 0 ? (
-        <Grupo rotulo="Da casa">
-          <Linha
-            titulo="Sua parte da casa"
-            icone={House}
-            detalhe={M.parteCasa.poe ? 'o que você põe na casa' : 'o que você pagou'}
-            valor={brl(M.parteCasa.v)}
-            aoTocar={() => setVista('tudo')}
-            rotuloAcessivel={`Sua parte da casa: ${brl(M.parteCasa.v)}, ver as contas da casa`}
-          />
-        </Grupo>
-      ) : null}
-
-      {/* 4. Dia a dia: o mercado (do Histórico de Compras) e os gastos */}
-      <Grupo rotulo="Dia a dia">
-        {vista === 'eu' ? null : (
-          <Linha
-            titulo="Mercado"
-            icone={ShoppingCart}
-            detalhe={M.idas.length ? n(M.idas.length, 'compra', 'compras') : T.mercadoPrevisto ? `previsto ${brl(T.mercado)}` : 'nenhuma compra no mês'}
-            valor={brl(M.mercado)}
-            aoTocar={() => router.navigate('/historico')}
-          />
-        )}
-        {M.gs.length ? <Linha titulo="Gastos" icone={Receipt} detalhe={n(M.gs.length, 'gasto', 'gastos')} valor={brl(M.gastos)} aoTocar={() => setGastos('lista')} /> : null}
-        {carro ? (
-          <Linha
-            titulo={carro.name || 'Carro'}
-            icone={Car}
-            detalhe={carroAbast ? n(carroAbast, 'abastecimento', 'abastecimentos') : 'abastecer, manutenção'}
-            valor={carroGasto ? brl(carroGasto) : undefined}
-            aoTocar={() => router.navigate('/carro')}
-          />
-        ) : !carro0 && vista !== 'casa' && !dep ? (
-          <Linha titulo="Carro ou moto" icone={Car} detalhe="abastecer, troca de óleo" aoTocar={() => router.navigate('/carro')} />
         ) : null}
-        <Linha titulo="Novo gasto" icone={Plus} detalhe={M.gs.length ? undefined : 'padaria, Uber, farmácia…'} aoTocar={() => setGastos('novo')} />
-      </Grupo>
 
-      {/* 5. As pagas, recolhidas no fim */}
-      {pagas.length ? (
-        <View className="mb-6">
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ expanded: verPagas || !aPagar.length }}
-            onPress={() => setVerPagas(!verPagas)}
-            className="mb-2 min-h-toque flex-row items-center justify-between px-4">
-            <Texto estilo="rotulo" tom="suave">
-              {`${aPagar.length ? 'Pagas' : 'Todas pagas'} · ${pagas.length}`}
-            </Texto>
-            <Icone icone={verPagas || !aPagar.length ? ChevronUp : ChevronDown} tamanho={18} cor="muted-foreground" />
-          </Pressable>
-          {verPagas || !aPagar.length ? <Grupo className="mb-0">{pagas.map(linha)}</Grupo> : null}
-        </View>
-      ) : null}
-
-      {/* 6. O que entrou: a renda e as entradas extras (freela, venda, presente…) */}
-      <Grupo rotulo="Entrou">
-        <Linha
-          titulo={dados.membros.length > 1 ? 'Renda da casa' : 'Sua renda'}
-          icone={Wallet}
-          detalhe={
-            minhaRenda
-              ? `a sua: ${minhaRenda.currency && MOEDAS[minhaRenda.currency] ? `${MOEDAS[minhaRenda.currency]} ${Number(minhaRenda.amount).toFixed(2).replace('.', ',')}` : brl(Number(minhaRenda.amount))}${minhaRenda.shared ? '' : ' · só você vê'}`
-              : 'toque para informar'
-          }
-          valor={M.renda - M.extra ? brl(Math.round((M.renda - M.extra) * 100) / 100) : undefined}
-          aoTocar={() => setRenda(true)}
-        />
-        {M.xs.map(x => {
-          const v = emReal(x.amount, x.currency, d.cotacao);
-          return (
+        {/* em "Seu", a sua parte da casa entra como um gasto seu; o toque mostra as contas da casa (Tudo) */}
+        {M.parteCasa && M.parteCasa.v > 0 ? (
+          <Grupo rotulo="Da casa">
             <Linha
-              key={x.id}
-              titulo={x.title}
-              icone={Coins}
-              detalhe={[x.recurring ? 'todo mês' : 'só este mês', x.private ? 'só eu' : x.user_id !== eu ? nome(x.user_id) : ''].filter(Boolean).join(' · ')}
-              valor={v == null ? `${MOEDAS[x.currency ?? ''] ?? ''} ${Number(x.amount).toFixed(2).replace('.', ',')}` : `+ ${brl(v)}`}
-              aoTocar={x.user_id === eu && !dep ? () => setEntrada({ x }) : undefined}
+              titulo="Sua parte da casa"
+              icone={House}
+              detalhe={M.parteCasa.poe ? 'o que você põe na casa' : 'o que você pagou'}
+              valor={brl(M.parteCasa.v)}
+              aoTocar={() => setVista('tudo')}
+              rotuloAcessivel={`Sua parte da casa: ${brl(M.parteCasa.v)}, ver as contas da casa`}
             />
-          );
-        })}
-        {dep ? null : <Linha titulo="Adicionar entrada" icone={Plus} detalhe={M.xs.length ? undefined : 'freela, venda, presente…'} aoTocar={() => setEntrada({ x: null })} />}
-      </Grupo>
+          </Grupo>
+        ) : null}
 
-      {/* Guardar e quitar: juntar dinheiro e quitar dívida, com quanto já tem e quanto falta */}
-      <GrupoGuardar vista={vista} aoAbrir={id => setObjetivo({ id })} aoNovo={() => setObjetivo({ novo: true })} />
-
-      {/* 7. Acertos: quem deve a quem (contas e gastos divididos, e o mercado se a casa ligou) */}
-      {varios && vista !== 'eu' && k <= agora ? (
-        <Grupo
-          rotulo="Acertos"
-          nota={`Contas e gastos divididos dos últimos 12 meses${d.dividirMercado ? ' e o mercado (dividido entre os responsáveis, pago por quem registrou a compra)' : ''}, menos o que já foi acertado.`}>
-          {dividas.length ? (
-            dividas.map(linhaDivida)
-          ) : (
-            <View className="min-h-toque flex-row items-center gap-3 px-4 py-2">
-              <Icone icone={Check} tamanho={18} cor="muted-foreground" />
-              <Texto tom="suave">Ninguém deve nada</Texto>
-            </View>
+        {/* 4. Dia a dia: o mercado (do Histórico de Compras) e os gastos */}
+        <Grupo rotulo="Dia a dia">
+          {vista === 'eu' ? null : (
+            <Linha
+              titulo="Mercado"
+              icone={ShoppingCart}
+              detalhe={M.idas.length ? n(M.idas.length, 'compra', 'compras') : T.mercadoPrevisto ? `previsto ${brl(T.mercado)}` : 'nenhuma compra no mês'}
+              valor={brl(M.mercado)}
+              aoTocar={() => router.navigate('/historico')}
+            />
           )}
-          {dep ? null : (
-            <>
-              <LinhaChave
-                titulo="Dividir o mercado"
-                icone={ShoppingCart}
-                ligado={d.dividirMercado}
-                aoMudar={on => aviso(on ? 'O mercado entra no acerto, em partes iguais entre os responsáveis' : 'O mercado saiu do acerto', { desfazer: dividirMercado(on) })}
-              />
-              <Linha titulo="Sua chave Pix" icone={Wallet} valor={eus?.pix ? 'Salva' : 'Nenhuma'} aoTocar={() => setPix(true)} />
-            </>
-          )}
+          {M.gs.length ? <Linha titulo="Gastos" icone={Receipt} detalhe={n(M.gs.length, 'gasto', 'gastos')} valor={brl(M.gastos)} aoTocar={() => setGastos('lista')} /> : null}
+          {carro ? (
+            <Linha
+              titulo={carro.name || 'Carro'}
+              icone={Car}
+              detalhe={carroAbast ? n(carroAbast, 'abastecimento', 'abastecimentos') : 'abastecer, manutenção'}
+              valor={carroGasto ? brl(carroGasto) : undefined}
+              aoTocar={() => router.navigate('/carro')}
+            />
+          ) : !carro0 && vista !== 'casa' && !dep ? (
+            <Linha titulo="Carro ou moto" icone={Car} detalhe="abastecer, troca de óleo" aoTocar={() => router.navigate('/carro')} />
+          ) : null}
+          <Linha titulo="Novo gasto" icone={Plus} detalhe={M.gs.length ? undefined : 'padaria, Uber, farmácia…'} aoTocar={() => setGastos('novo')} />
         </Grupo>
-      ) : null}
 
-      {/* 8. Acompanhamento: para onde foi o dinheiro, no mês e no ano */}
-      <Grupo>
-        <Linha titulo="Análises" icone={ChartPie} detalhe="para onde foi o dinheiro, mês e ano" aoTocar={() => router.navigate({ pathname: '/analises', params: { k, vista } })} />
-        <Linha
-          titulo="Plano do mês"
-          icone={PieChart}
-          detalhe="como dividir a renda"
-          valor={divisaoTxt(configDoPlano(dados.planoDinheiro).p)}
-          aoTocar={() => router.navigate({ pathname: '/plano', params: { k, vista } })}
-        />
-      </Grupo>
+        {/* 5. As pagas, recolhidas no fim */}
+        {pagas.length ? (
+          <View className="mb-6">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: verPagas || !aPagar.length }}
+              onPress={() => setVerPagas(!verPagas)}
+              className="mb-2 min-h-toque flex-row items-center justify-between px-4">
+              <Texto estilo="rotulo" tom="suave">
+                {`${aPagar.length ? 'Pagas' : 'Todas pagas'} · ${pagas.length}`}
+              </Texto>
+              <SetaQueGira aberta={verPagas || !aPagar.length} baixo />
+            </Pressable>
+            {verPagas || !aPagar.length ? <Grupo className="mb-0">{abrindo(pagas.map(linha))}</Grupo> : null}
+          </View>
+        ) : null}
+
+        {/* 6. O que entrou: a renda e as entradas extras (freela, venda, presente…) */}
+        <Grupo rotulo="Entrou">
+          <Linha
+            titulo={dados.membros.length > 1 ? 'Renda da casa' : 'Sua renda'}
+            icone={Wallet}
+            detalhe={
+              minhaRenda
+                ? `a sua: ${minhaRenda.currency && MOEDAS[minhaRenda.currency] ? `${MOEDAS[minhaRenda.currency]} ${Number(minhaRenda.amount).toFixed(2).replace('.', ',')}` : brl(Number(minhaRenda.amount))}${minhaRenda.shared ? '' : ' · só você vê'}`
+                : 'toque para informar'
+            }
+            valor={M.renda - M.extra ? brl(Math.round((M.renda - M.extra) * 100) / 100) : undefined}
+            aoTocar={() => setRenda(true)}
+          />
+          {M.xs.map(x => {
+            const v = emReal(x.amount, x.currency, d.cotacao);
+            return (
+              <Linha
+                key={x.id}
+                titulo={x.title}
+                icone={Coins}
+                detalhe={[x.recurring ? 'todo mês' : 'só este mês', x.private ? 'só eu' : x.user_id !== eu ? nome(x.user_id) : ''].filter(Boolean).join(' · ')}
+                valor={v == null ? `${MOEDAS[x.currency ?? ''] ?? ''} ${Number(x.amount).toFixed(2).replace('.', ',')}` : `+ ${brl(v)}`}
+                aoTocar={x.user_id === eu && !dep ? () => setEntrada({ x }) : undefined}
+              />
+            );
+          })}
+          {dep ? null : <Linha titulo="Adicionar entrada" icone={Plus} detalhe={M.xs.length ? undefined : 'freela, venda, presente…'} aoTocar={() => setEntrada({ x: null })} />}
+        </Grupo>
+
+        {/* Guardar e quitar: juntar dinheiro e quitar dívida, com quanto já tem e quanto falta */}
+        <GrupoGuardar vista={vista} aoAbrir={id => setObjetivo({ id })} aoNovo={() => setObjetivo({ novo: true })} />
+
+        {/* 7. Acertos: quem deve a quem (contas e gastos divididos, e o mercado se a casa ligou) */}
+        {varios && vista !== 'eu' && k <= agora ? (
+          <Grupo
+            rotulo="Acertos"
+            nota={`Contas e gastos divididos dos últimos 12 meses${d.dividirMercado ? ' e o mercado (dividido entre os responsáveis, pago por quem registrou a compra)' : ''}, menos o que já foi acertado.`}>
+            {dividas.length ? (
+              dividas.map(linhaDivida)
+            ) : (
+              <View className="min-h-toque flex-row items-center gap-3 px-4 py-2">
+                <Icone icone={Check} tamanho={18} cor="muted-foreground" />
+                <Texto tom="suave">Ninguém deve nada</Texto>
+              </View>
+            )}
+            {dep ? null : (
+              <>
+                <LinhaChave
+                  titulo="Dividir o mercado"
+                  icone={ShoppingCart}
+                  ligado={d.dividirMercado}
+                  aoMudar={on => aviso(on ? 'O mercado entra no acerto, em partes iguais entre os responsáveis' : 'O mercado saiu do acerto', { desfazer: dividirMercado(on) })}
+                />
+                <Linha titulo="Sua chave Pix" icone={Wallet} valor={eus?.pix ? 'Salva' : 'Nenhuma'} aoTocar={() => setPix(true)} />
+              </>
+            )}
+          </Grupo>
+        ) : null}
+
+        {/* 8. Acompanhamento: para onde foi o dinheiro, no mês e no ano */}
+        <Grupo>
+          <Linha titulo="Análises" icone={ChartPie} detalhe="para onde foi o dinheiro, mês e ano" aoTocar={() => router.navigate({ pathname: '/analises', params: { k, vista } })} />
+          <Linha
+            titulo="Plano do mês"
+            icone={PieChart}
+            detalhe="como dividir a renda"
+            valor={divisaoTxt(configDoPlano(dados.planoDinheiro).p)}
+            aoTocar={() => router.navigate({ pathname: '/plano', params: { k, vista } })}
+          />
+        </Grupo>
+      </Troca>
 
       <JanelaConta aberta={!!conta} conta={conta?.c ?? null} mes={k} aoFechar={() => setConta(null)} />
       <JanelaPagar alvo={pagar} aoFechar={() => setPagar(null)} aoAbrirConta={c => setConta({ c })} />

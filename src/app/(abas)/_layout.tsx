@@ -1,9 +1,11 @@
 /* O menu de baixo (MenuBrilho): Hoje, Eu, o + no meio, Casa e Dinheiro, com os ícones próprios. Compras abre pela Casa.
+   Trocar de aba é um fade curto (sem nada, com "reduzir movimento" ligado).
    Os dados da casa aberta, o Anotar (o +), a janela do sino e os avisos tocados valem para todas as abas. */
 import { Tabs } from 'expo-router';
 
 import { AnotarProvider } from '@/components/Anotar';
 import { MenuBrilho } from '@/components/MenuBrilho';
+import { useMenosMovimento } from '@/components/ui';
 import { SinoProvider } from '@/components/Sino';
 import { useOuvirAvisos } from '@/dados/avisos';
 import { DadosProvider } from '@/dados/dados';
@@ -13,12 +15,13 @@ import { useTema } from '@/tema/TemaProvider';
 export default function Abas() {
   const { cores } = useTema();
   const { escolherCasa } = useSessao();
+  const menos = useMenosMovimento();
   useOuvirAvisos(escolherCasa); // avisos no celular: renova o código e abre a aba do aviso tocado
   return (
     <DadosProvider>
       <AnotarProvider>
         <SinoProvider>
-          <Tabs tabBar={p => <MenuBrilho {...p} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: cores.background } }}>
+          <Tabs tabBar={p => <MenuBrilho {...p} />} screenOptions={{ headerShown: false, animation: menos ? 'none' : 'fade', sceneStyle: { backgroundColor: cores.background } }}>
             <Tabs.Screen name="index" options={{ title: 'Hoje' }} />
             <Tabs.Screen name="eu" options={{ title: 'Eu' }} />
             <Tabs.Screen name="casa" options={{ title: 'Casa' }} />

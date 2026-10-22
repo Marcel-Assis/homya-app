@@ -6,7 +6,7 @@ import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ChartPie, ChevronLeft, ChevronRight } from 'lucide-react-native';
 
-import { Barras, Bloco, Blocos, Grupo, Icone, Linha, LinhaItem, Rosca, FiltroFichas, Segmentado, Texto, Vazio, corDaFatia } from '@/components/ui';
+import { Barras, Bloco, Blocos, Grupo, Icone, Linha, LinhaItem, Rosca, FiltroFichas, Segmentado, Texto, Troca, Vazio, corDaFatia } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
@@ -114,158 +114,161 @@ export default function Analises() {
         </View>
       ) : null}
 
-      {A ? (
-        A.total > 0 ? (
-          <>
-            <Grupo brilho rotulo="Para onde foi o dinheiro" nota={A.T.M.guardado ? `${brl(A.T.M.guardado)} guardados ficam fora do que saiu.` : undefined}>
-              <View className="flex-row items-center gap-4 px-4 py-4">
-                <Rosca
-                  fatias={A.partes.map((x, i) => {
-                    const outros = x.tipo === 'Outros' && i === 5;
-                    return { v: x.v, cor: corDaFatia(cores, i, outros), deg: outros || i > 3 ? undefined : degradeDe(cores, `grafico-${i + 1}` as Cor) };
-                  })}
-                  centro={A.partes[0] ? `${Math.round(A.partes[0].pct)}%` : ''}
-                  rotulo={`O que saiu, por tipo: ${A.partes.map(x => `${x.tipo} ${pct(x.pct)}`).join(', ')}`}
-                />
-                <View className="flex-1">
-                  <Texto estilo="detalhe" tom="suave">
-                    {k === agora && A.T.est ? 'Previsto no mês' : `Saiu em ${nomeMes(k)}`}
-                  </Texto>
-                  {/* em 344 px o total longo (R$ 1.091,35) diminui em vez de quebrar a linha */}
-                  <Texto estilo="numero" className={brl(A.total).length > 10 ? 'text-[22px] leading-[30px]' : undefined} numberOfLines={1} adjustsFontSizeToFit>
-                    {brl(A.total)}
-                  </Texto>
-                  {/* em "Seu" com mais gente na casa, o total conta a sua parte da casa e o "até hoje" não: os dois não fechariam */}
-                  {A.ate && !A.T.M.parteCasa ? (
-                    <Texto estilo="detalhe" tom="suave" className="mt-1">
-                      {`saiu até hoje ${brl(A.ate.agora)}${A.ate.antes > 0 ? ` · ${brl(A.ate.antes)} até ${curto(A.ate.dia)}` : ''}`}
-                    </Texto>
-                  ) : A.antes ? (
-                    <Texto estilo="detalhe" tom="suave" className="mt-1">
-                      {`${variacao(A.total, A.antes) ?? 'igual'} vs ${nomeMes(somarMeses(k, -1))}`}
-                    </Texto>
-                  ) : null}
-                  {A.daRenda != null ? (
-                    <Texto estilo="detalhe" tom="suave">
-                      {`${pct(A.daRenda)} da renda`}
-                    </Texto>
-                  ) : null}
-                </View>
-              </View>
-              {legenda(A.partes, A.T.mercadoPrevisto, k === agora ? undefined : nomeMes(somarMeses(k, -1)))}
-            </Grupo>
-
-            <Grupo brilho rotulo="Saiu mês a mês" nota="Contas, gastos, mercado e carro. O que foi guardado não entra.">
-              <View className="px-4 py-4">
-                <Barras
-                  rotulo="O que saiu nos últimos 6 meses"
-                  itens={A.seis.map(x => ({
-                    rotulo: curtoMes(x.k),
-                    v: x.saiu,
-                    dica: `${Maiuscula(nomeMes(x.k))}: ${x.est ? 'cerca de ' : ''}${brl(x.saiu)}${
-                      x.saiu
-                        ? ` (${[
-                            ['contas', x.contas],
-                            ['gastos', x.gastos],
-                            ['mercado', x.mercado],
-                            ['carro', x.carro],
-                            ['sua parte da casa', x.parteCasa],
-                          ]
-                            .filter(([, v]) => (v as number) > 0)
-                            .map(([n, v]) => `${n} ${brl(v as number)}`)
-                            .join(' · ')})`
-                        : ''
-                    }`,
-                  }))}
-                />
-              </View>
-            </Grupo>
-
-            {P.some(x => x.v > 0 || x.falta) ? (
-              <Grupo rotulo={`Por pessoa · pago ${brl(P.reduce((s, x) => s + x.v, 0))}`}>
-                {P.map(x => (
-                  <Linha
-                    key={x.u}
-                    titulo={nome(x.u)}
-                    detalhe={[pct(x.pct), x.falta ? `falta ${brl(x.falta.v)} em ${x.falta.n} ${x.falta.n === 1 ? 'conta' : 'contas'}` : ''].filter(Boolean).join(' · ')}
-                    valor={brl(x.v)}
+      {/* trocar o período, o mês ou de quem: o que vem abaixo entra num fade curto */}
+      <Troca chave={`${periodo}-${k}-${Y}-${vista}`}>
+        {A ? (
+          A.total > 0 ? (
+            <>
+              <Grupo brilho rotulo="Para onde foi o dinheiro" nota={A.T.M.guardado ? `${brl(A.T.M.guardado)} guardados ficam fora do que saiu.` : undefined}>
+                <View className="flex-row items-center gap-4 px-4 py-4">
+                  <Rosca
+                    fatias={A.partes.map((x, i) => {
+                      const outros = x.tipo === 'Outros' && i === 5;
+                      return { v: x.v, cor: corDaFatia(cores, i, outros), deg: outros || i > 3 ? undefined : degradeDe(cores, `grafico-${i + 1}` as Cor) };
+                    })}
+                    centro={A.partes[0] ? `${Math.round(A.partes[0].pct)}%` : ''}
+                    rotulo={`O que saiu, por tipo: ${A.partes.map(x => `${x.tipo} ${pct(x.pct)}`).join(', ')}`}
                   />
-                ))}
+                  <View className="flex-1">
+                    <Texto estilo="detalhe" tom="suave">
+                      {k === agora && A.T.est ? 'Previsto no mês' : `Saiu em ${nomeMes(k)}`}
+                    </Texto>
+                    {/* em 344 px o total longo (R$ 1.091,35) diminui em vez de quebrar a linha */}
+                    <Texto estilo="numero" className={brl(A.total).length > 10 ? 'text-[22px] leading-[30px]' : undefined} numberOfLines={1} adjustsFontSizeToFit>
+                      {brl(A.total)}
+                    </Texto>
+                    {/* em "Seu" com mais gente na casa, o total conta a sua parte da casa e o "até hoje" não: os dois não fechariam */}
+                    {A.ate && !A.T.M.parteCasa ? (
+                      <Texto estilo="detalhe" tom="suave" className="mt-1">
+                        {`saiu até hoje ${brl(A.ate.agora)}${A.ate.antes > 0 ? ` · ${brl(A.ate.antes)} até ${curto(A.ate.dia)}` : ''}`}
+                      </Texto>
+                    ) : A.antes ? (
+                      <Texto estilo="detalhe" tom="suave" className="mt-1">
+                        {`${variacao(A.total, A.antes) ?? 'igual'} vs ${nomeMes(somarMeses(k, -1))}`}
+                      </Texto>
+                    ) : null}
+                    {A.daRenda != null ? (
+                      <Texto estilo="detalhe" tom="suave">
+                        {`${pct(A.daRenda)} da renda`}
+                      </Texto>
+                    ) : null}
+                  </View>
+                </View>
+                {legenda(A.partes, A.T.mercadoPrevisto, k === agora ? undefined : nomeMes(somarMeses(k, -1)))}
               </Grupo>
-            ) : null}
-          </>
-        ) : (
-          <Vazio icone={ChartPie} titulo="Nada para analisar" texto="Use a seta para ver outro mês, ou volte ao mês e anote as contas." />
-        )
-      ) : ANO ? (
-        ANO.feitos.length ? (
-          <>
-            <Blocos>
-              <Bloco
-                className="w-[48.5%]"
-                rotulo={`Saiu em ${Y}`}
-                valor={brl(ANO.total)}
-                detalhe={`média de ${brl(ANO.media)} por mês${ANO.guardou ? ` · guardou ${brl(ANO.guardou)}` : ''}`}
-              />
-              {ANO.comRenda ? (
+
+              <Grupo brilho rotulo="Saiu mês a mês" nota="Contas, gastos, mercado e carro. O que foi guardado não entra.">
+                <View className="px-4 py-4">
+                  <Barras
+                    rotulo="O que saiu nos últimos 6 meses"
+                    itens={A.seis.map(x => ({
+                      rotulo: curtoMes(x.k),
+                      v: x.saiu,
+                      dica: `${Maiuscula(nomeMes(x.k))}: ${x.est ? 'cerca de ' : ''}${brl(x.saiu)}${
+                        x.saiu
+                          ? ` (${[
+                              ['contas', x.contas],
+                              ['gastos', x.gastos],
+                              ['mercado', x.mercado],
+                              ['carro', x.carro],
+                              ['sua parte da casa', x.parteCasa],
+                            ]
+                              .filter(([, v]) => (v as number) > 0)
+                              .map(([n, v]) => `${n} ${brl(v as number)}`)
+                              .join(' · ')})`
+                          : ''
+                      }`,
+                    }))}
+                  />
+                </View>
+              </Grupo>
+
+              {P.some(x => x.v > 0 || x.falta) ? (
+                <Grupo rotulo={`Por pessoa · pago ${brl(P.reduce((s, x) => s + x.v, 0))}`}>
+                  {P.map(x => (
+                    <Linha
+                      key={x.u}
+                      titulo={nome(x.u)}
+                      detalhe={[pct(x.pct), x.falta ? `falta ${brl(x.falta.v)} em ${x.falta.n} ${x.falta.n === 1 ? 'conta' : 'contas'}` : ''].filter(Boolean).join(' · ')}
+                      valor={brl(x.v)}
+                    />
+                  ))}
+                </Grupo>
+              ) : null}
+            </>
+          ) : (
+            <Vazio icone={ChartPie} titulo="Nada para analisar" texto="Use a seta para ver outro mês, ou volte ao mês e anote as contas." />
+          )
+        ) : ANO ? (
+          ANO.feitos.length ? (
+            <>
+              <Blocos>
                 <Bloco
                   className="w-[48.5%]"
-                  rotulo={ANO.sobrou < 0 ? 'Faltou' : 'Sobrou'}
-                  valor={brl(Math.abs(ANO.sobrou))}
-                  detalhe={ANO.nSobra < ANO.feitos.length ? `em ${ANO.nSobra} ${ANO.nSobra === 1 ? 'mês' : 'meses'}` : 'no ano'}
+                  rotulo={`Saiu em ${Y}`}
+                  valor={brl(ANO.total)}
+                  detalhe={`média de ${brl(ANO.media)} por mês${ANO.guardou ? ` · guardou ${brl(ANO.guardou)}` : ''}`}
                 />
-              ) : (
-                <Bloco className="w-[48.5%]" rotulo="Meses" valor={String(ANO.feitos.length)} detalhe="com o que saiu anotado" />
-              )}
-            </Blocos>
-            <View className="h-6" />
-            <Grupo
-              brilho
-              rotulo="Mês a mês"
-              nota={[
-                ANO.caro && ANO.feitos.length > 1
-                  ? `${Maiuscula(nomeMes(ANO.caro.k))} foi o mês mais caro: ${brl(ANO.caro.T.saiu)}${ANO.puxou ? `, puxado por ${ANO.puxou.tipo} (${brl(ANO.puxou.v)} acima da média)` : ''}.`
-                  : '',
-                ANO.semDados ? `${ANO.semDados} ${ANO.semDados === 1 ? 'mês' : 'meses'} sem dados: nada foi anotado.` : '',
-              ]
-                .filter(Boolean)
-                .join(' ')}>
-              <View className="px-4 py-4">
-                <Barras
-                  rotulo={`O que saiu em cada mês de ${Y}`}
-                  media={ANO.media}
-                  inicial={ANO.linhas.findIndex(r => r.k === ANO.caro?.k)}
-                  itens={ANO.linhas.map(r => ({
-                    rotulo: curtoMes(r.k),
-                    v: r.T?.saiu ?? 0,
-                    dica: !r.tem
-                      ? `${Maiuscula(nomeMes(r.k))}: sem dados`
-                      : `${Maiuscula(nomeMes(r.k))}: ${brl(r.T!.saiu)}${ANO.comRenda && r.sobra != null ? ` · ${r.sobra < 0 ? 'faltou' : 'sobrou'} ${brl(Math.abs(r.sobra))}` : ''}`,
-                  }))}
-                />
-              </View>
-            </Grupo>
-            <Grupo rotulo={ANO.comRenda ? 'Sobrou em cada mês' : 'Cada mês'}>
-              {ANO.feitos
-                .slice()
-                .reverse()
-                .map(r => (
-                  <Linha
-                    key={r.k}
-                    titulo={Maiuscula(nomeMes(r.k))}
-                    detalhe={`saiu ${r.T.est ? 'cerca de ' : ''}${brl(r.T.saiu)}`}
-                    valor={ANO.comRenda && r.sobra != null ? `${r.sobra < 0 ? '−' : '+'}${brl(Math.abs(r.sobra))}` : undefined}
-                    aoTocar={() => router.navigate({ pathname: '/dinheiro', params: { k: r.k } })}
-                    rotuloAcessivel={`Ver ${nomeMes(r.k)}`}
+                {ANO.comRenda ? (
+                  <Bloco
+                    className="w-[48.5%]"
+                    rotulo={ANO.sobrou < 0 ? 'Faltou' : 'Sobrou'}
+                    valor={brl(Math.abs(ANO.sobrou))}
+                    detalhe={ANO.nSobra < ANO.feitos.length ? `em ${ANO.nSobra} ${ANO.nSobra === 1 ? 'mês' : 'meses'}` : 'no ano'}
                   />
-                ))}
-            </Grupo>
-            <Grupo rotulo="Para onde foi no ano">{legenda(ANO.partes, false)}</Grupo>
-          </>
-        ) : (
-          <Vazio icone={ChartPie} titulo={`Nada em ${Y}`} texto="Marque as contas como pagas no mês: cada mês entra aqui." />
-        )
-      ) : null}
+                ) : (
+                  <Bloco className="w-[48.5%]" rotulo="Meses" valor={String(ANO.feitos.length)} detalhe="com o que saiu anotado" />
+                )}
+              </Blocos>
+              <View className="h-6" />
+              <Grupo
+                brilho
+                rotulo="Mês a mês"
+                nota={[
+                  ANO.caro && ANO.feitos.length > 1
+                    ? `${Maiuscula(nomeMes(ANO.caro.k))} foi o mês mais caro: ${brl(ANO.caro.T.saiu)}${ANO.puxou ? `, puxado por ${ANO.puxou.tipo} (${brl(ANO.puxou.v)} acima da média)` : ''}.`
+                    : '',
+                  ANO.semDados ? `${ANO.semDados} ${ANO.semDados === 1 ? 'mês' : 'meses'} sem dados: nada foi anotado.` : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}>
+                <View className="px-4 py-4">
+                  <Barras
+                    rotulo={`O que saiu em cada mês de ${Y}`}
+                    media={ANO.media}
+                    inicial={ANO.linhas.findIndex(r => r.k === ANO.caro?.k)}
+                    itens={ANO.linhas.map(r => ({
+                      rotulo: curtoMes(r.k),
+                      v: r.T?.saiu ?? 0,
+                      dica: !r.tem
+                        ? `${Maiuscula(nomeMes(r.k))}: sem dados`
+                        : `${Maiuscula(nomeMes(r.k))}: ${brl(r.T!.saiu)}${ANO.comRenda && r.sobra != null ? ` · ${r.sobra < 0 ? 'faltou' : 'sobrou'} ${brl(Math.abs(r.sobra))}` : ''}`,
+                    }))}
+                  />
+                </View>
+              </Grupo>
+              <Grupo rotulo={ANO.comRenda ? 'Sobrou em cada mês' : 'Cada mês'}>
+                {ANO.feitos
+                  .slice()
+                  .reverse()
+                  .map(r => (
+                    <Linha
+                      key={r.k}
+                      titulo={Maiuscula(nomeMes(r.k))}
+                      detalhe={`saiu ${r.T.est ? 'cerca de ' : ''}${brl(r.T.saiu)}`}
+                      valor={ANO.comRenda && r.sobra != null ? `${r.sobra < 0 ? '−' : '+'}${brl(Math.abs(r.sobra))}` : undefined}
+                      aoTocar={() => router.navigate({ pathname: '/dinheiro', params: { k: r.k } })}
+                      rotuloAcessivel={`Ver ${nomeMes(r.k)}`}
+                    />
+                  ))}
+              </Grupo>
+              <Grupo rotulo="Para onde foi no ano">{legenda(ANO.partes, false)}</Grupo>
+            </>
+          ) : (
+            <Vazio icone={ChartPie} titulo={`Nada em ${Y}`} texto="Marque as contas como pagas no mês: cada mês entra aqui." />
+          )
+        ) : null}
+      </Troca>
     </Tela>
   );
 }

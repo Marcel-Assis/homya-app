@@ -7,7 +7,7 @@
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Bell, CalendarDays, Check, ChevronDown, ChevronRight, Film, ListChecks, ShoppingCart } from 'lucide-react-native';
+import { Bell, CalendarDays, Check, ChevronRight, Film, ListChecks, ShoppingCart } from 'lucide-react-native';
 
 import { useAbrirAnotar } from '@/components/Anotar';
 import { JanelaFilmes } from '@/components/casa/Filmes';
@@ -20,7 +20,7 @@ import { LinhaHabito } from '@/components/eu/LinhaHabito';
 import { useSino } from '@/components/Sino';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
-import { Capa, Grupo, Icone, Linha, LinhaItem, Texto, Vazio, useAviso } from '@/components/ui';
+import { Abre, Capa, Grupo, Icone, Linha, LinhaItem, SetaQueGira, Texto, Vazio, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { pedidosDoHoje } from '@/dados/regras/pedidos';
 import { MOEDAS } from '@/dados/regras/dinheiro';
@@ -218,7 +218,7 @@ export default function Hoje() {
       {resto.length ? (
         <View onLayout={e => (yLista.current = e.nativeEvent.layout.y)}>
           <Grupo rotulo={`Para hoje · ${resto.length}`}>
-            {(verMais ? resto : vis).map(linha)}
+            {(verMais ? resto : vis).map(i => (vis.includes(i) ? linha(i) : <Abre key={i.id}>{linha(i)}</Abre>))}
             {nMais ? (
               <Pressable
                 accessibilityRole="button"
@@ -226,7 +226,7 @@ export default function Hoje() {
                 onPress={() => setVerMais(v => !v)}
                 className="min-h-toque flex-row items-center px-4 py-3">
                 <Texto className="flex-1 font-media">{verMais ? 'Ver menos' : `Ver mais ${nMais}`}</Texto>
-                <Icone icone={verMais ? ChevronDown : ChevronRight} tamanho={18} cor="muted-foreground" />
+                <SetaQueGira aberta={verMais} />
               </Pressable>
             ) : null}
           </Grupo>
@@ -263,17 +263,13 @@ export default function Hoje() {
             <Texto className="flex-1">
               {h.feitas.length} {h.feitas.length === 1 ? 'feita' : 'feitas'} hoje
             </Texto>
-            <Icone icone={verFeitas ? ChevronDown : ChevronRight} tamanho={18} cor="muted-foreground" />
+            <SetaQueGira aberta={verFeitas} />
           </Pressable>
           {verFeitas
             ? h.feitas.map(c => (
-                <LinhaItem
-                  key={c.id}
-                  titulo={c.title}
-                  feito
-                  rotuloConcluir={`Desmarcar ${c.title}`}
-                  aoDesmarcar={() => (desconcluir(c), aviso(`${c.title}: volta para a lista`))}
-                />
+                <Abre key={c.id}>
+                  <LinhaItem titulo={c.title} feito rotuloConcluir={`Desmarcar ${c.title}`} aoDesmarcar={() => (desconcluir(c), aviso(`${c.title}: volta para a lista`))} />
+                </Abre>
               ))
             : null}
         </Grupo>

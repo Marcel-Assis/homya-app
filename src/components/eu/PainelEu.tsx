@@ -1,12 +1,13 @@
 /* O painel de Eu (o desenho aprovado do app novo, com a identidade Ticto): a capa preta com três anéis, um dentro do outro
    (Hábitos: quantos dos seus já estão feitos; Mover: corrida e treino; Dormir: a última noite), depois um cartão por hábito, dois
    por fileira, com o número grande e o toque do dia (+ copo, a carinha do humor, ▶ para estudar, respirar e lutar, ✓ no do seu
-   jeito), e a Constância: os últimos 21 dias com algum registro e a sequência. Anel ou cartão sem hábito não aparece. */
+   jeito), e a Constância: os últimos 21 dias com algum registro e a sequência. Anel ou cartão sem hábito não aparece.
+   Os anéis enchem ao abrir, como no app Fitness do iPhone (ArcoQueEnche). */
 import { Pressable, View } from 'react-native';
 import Svg, { Circle, Defs, G, LinearGradient, Stop } from 'react-native-svg';
 import { Check, Play, Plus } from 'lucide-react-native';
 
-import { Barra, Capa, FioDoAlto, FundoBrilho, Icone, Texto, useAviso } from '@/components/ui';
+import { ArcoQueEnche, Barra, Capa, FioDoAlto, FundoBrilho, Icone, Texto, useAviso } from '@/components/ui';
 import { useHabitos } from '@/dados/habitos';
 import { cfgDe, doDia, num, podeMarcar, type Ctx, type Habito } from '@/dados/regras/habitos';
 import { AGUA, aguaDoDia, ml } from '@/dados/regras/habitos/agua';
@@ -81,7 +82,6 @@ function Aneis({ ativos, c, aoAbrir }: { ativos: Habito[]; c: Ctx; aoAbrir: (id:
           <Svg width={T} height={T} viewBox={`0 0 ${T} ${T}`}>
             {linhas.map((l, i) => {
               const r = T / 2 - w / 2 - i * (w + 4),
-                C = 2 * Math.PI * r,
                 p = Math.max(0, Math.min(1, l.pct));
               return (
                 <G key={l.nome}>
@@ -93,17 +93,7 @@ function Aneis({ ativos, c, aoAbrir }: { ativos: Habito[]; c: Ctx; aoAbrir: (id:
                   </Defs>
                   <Circle cx={T / 2} cy={T / 2} r={r} fill="none" stroke={l.cor} strokeOpacity={0.22} strokeWidth={w} />
                   {p > 0 ? (
-                    <Circle
-                      cx={T / 2}
-                      cy={T / 2}
-                      r={r}
-                      fill="none"
-                      stroke={`url(#anel${i})`}
-                      strokeWidth={w}
-                      strokeLinecap="round"
-                      strokeDasharray={`${(p * C).toFixed(2)} ${C.toFixed(2)}`}
-                      transform={`rotate(-90 ${T / 2} ${T / 2})`}
-                    />
+                    <ArcoQueEnche c={T / 2} r={r} pct={p} stroke={`url(#anel${i})`} largura={w} />
                   ) : null}
                 </G>
               );

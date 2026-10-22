@@ -3,11 +3,11 @@
    ao fechar ("Salvar" no lugar do X); com erro, fica aberta. A de outra pessoa abre para ler, concluir e marcar os passos. */
 import { useRef, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
-import { Check, ChevronDown, ChevronRight, Circle, Eye, House, Pause, Play, Plus, Repeat, ShoppingCart, Timer, User, X } from 'lucide-react-native';
+import { Check, Circle, Eye, House, Pause, Play, Plus, Repeat, ShoppingCart, Timer, User, X } from 'lucide-react-native';
 
 import { LinhasDiaHora, lerHora } from '@/components/casa/Quando';
 import { DIAS_FICHAS, Erro, Rotulo, alternar } from '@/components/eu/campos';
-import { Botao, Campo, Escolha, Fichas, Grupo, Icone, Janela, Texto, useAviso, type CampoRef } from '@/components/ui';
+import { Abre, Botao, Campo, Escolha, Fichas, Grupo, Icone, Janela, SetaQueGira, Texto, type CampoRef, useAviso } from '@/components/ui';
 import { acabou, continuar, iniciar, minutosDe, parar, pausar, tempoMedio, textoDoTempo, useCronometro } from '@/dados/cronometro';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
@@ -386,61 +386,63 @@ function Concluir({ t, aoFeito, contorno }: { t: Tarefa; aoFeito: () => void; co
         <Texto estilo="detalhe" tom="suave">
           {junto ? 'Quem fez, que dia e quanto tempo' : 'Que dia e quanto tempo'}
         </Texto>
-        <Icone icone={abrir ? ChevronDown : ChevronRight} tamanho={16} cor="muted-foreground" />
+        <SetaQueGira aberta={abrir} tamanho={16} />
       </Pressable>
       {abrir ? (
-        <View className="mb-2 mt-2">
-          {junto ? (
-            <>
-              <Rotulo>Quem fez</Rotulo>
-              <Fichas
-                rotulo="Quem fez"
-                opcoes={dados.membros.map(m => [m.user_id, m.user_id === eu ? 'Eu' : nomeCurto(m.display_name)] as [string, string])}
-                valores={por}
-                aoTocar={u => setPor(p => (p.includes(u) ? (p.length > 1 ? p.filter(x => x !== u) : p) : [...p, u]))}
-              />
-              {por.length > 1 ? (
-                <Texto estilo="detalhe" tom="suave" className="mt-2 px-2">
-                  Os pontos se dividem entre quem fez.
-                </Texto>
-              ) : null}
-              <View className="h-5" />
-            </>
-          ) : null}
-          <Rotulo>Que dia</Rotulo>
-          <Fichas
-            rotulo="Que dia"
-            opcoes={[
-              [hojeStr(), 'Hoje'],
-              [somarDias(hojeStr(), -1), 'Ontem'],
-              [somarDias(hojeStr(), -2), 'Anteontem'],
-            ]}
-            valor={dia}
-            aoTocar={setDia}
-          />
-          <View className="h-5" />
-          <Rotulo>Quanto tempo levou</Rotulo>
-          <Fichas
-            rotulo="Quanto tempo levou"
-            opcoes={TEMPOS}
-            valor={min || null}
-            aoTocar={v => {
-              setMin(v === min ? 0 : v);
-              setOutro('');
-            }}
-          />
-          <View className="h-3" />
-          <Campo
-            rotulo="Ou outro, em minutos"
-            value={outro}
-            onChangeText={v => {
-              setOutro(v.replace(/\D/g, '').slice(0, 3));
-              setMin(0);
-            }}
-            keyboardType="number-pad"
-            placeholder="45"
-          />
-        </View>
+        <Abre>
+          <View className="mb-2 mt-2">
+            {junto ? (
+              <>
+                <Rotulo>Quem fez</Rotulo>
+                <Fichas
+                  rotulo="Quem fez"
+                  opcoes={dados.membros.map(m => [m.user_id, m.user_id === eu ? 'Eu' : nomeCurto(m.display_name)] as [string, string])}
+                  valores={por}
+                  aoTocar={u => setPor(p => (p.includes(u) ? (p.length > 1 ? p.filter(x => x !== u) : p) : [...p, u]))}
+                />
+                {por.length > 1 ? (
+                  <Texto estilo="detalhe" tom="suave" className="mt-2 px-2">
+                    Os pontos se dividem entre quem fez.
+                  </Texto>
+                ) : null}
+                <View className="h-5" />
+              </>
+            ) : null}
+            <Rotulo>Que dia</Rotulo>
+            <Fichas
+              rotulo="Que dia"
+              opcoes={[
+                [hojeStr(), 'Hoje'],
+                [somarDias(hojeStr(), -1), 'Ontem'],
+                [somarDias(hojeStr(), -2), 'Anteontem'],
+              ]}
+              valor={dia}
+              aoTocar={setDia}
+            />
+            <View className="h-5" />
+            <Rotulo>Quanto tempo levou</Rotulo>
+            <Fichas
+              rotulo="Quanto tempo levou"
+              opcoes={TEMPOS}
+              valor={min || null}
+              aoTocar={v => {
+                setMin(v === min ? 0 : v);
+                setOutro('');
+              }}
+            />
+            <View className="h-3" />
+            <Campo
+              rotulo="Ou outro, em minutos"
+              value={outro}
+              onChangeText={v => {
+                setOutro(v.replace(/\D/g, '').slice(0, 3));
+                setMin(0);
+              }}
+              keyboardType="number-pad"
+              placeholder="45"
+            />
+          </View>
+        </Abre>
       ) : null}
     </>
   );

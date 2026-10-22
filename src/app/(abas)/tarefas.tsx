@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { CalendarDays, Check, ChevronDown, ChevronRight, ClipboardList, Lightbulb, ListChecks, Plus, ShoppingCart, Timer } from 'lucide-react-native';
+import { CalendarDays, Check, ClipboardList, Lightbulb, ListChecks, Plus, ShoppingCart, Timer } from 'lucide-react-native';
 
 import { useAbrirAnotar } from '@/components/Anotar';
 import { JanelaFilmes } from '@/components/casa/Filmes';
@@ -13,7 +13,7 @@ import { JanelaIdeias } from '@/components/tarefas/Ideias';
 import { JanelaProjetos } from '@/components/tarefas/Projetos';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
-import { Grupo, Icone, Linha, LinhaItem, FiltroFichas, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
+import { FiltroFichas, Grupo, Icone, Linha, LinhaItem, Segmentado, SetaQueGira, Texto, Vazio, Troca, abrindo, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { textoDoTempo, useCronometro } from '@/dados/cronometro';
 import { useDados } from '@/dados/dados';
@@ -90,116 +90,120 @@ export default function Tarefas() {
         </Grupo>
       ) : null}
 
-      {vista === 'dia' ? <VistaDia tarefas={minhas} dia={dia} aoDia={setDia} abrir={abrir} /> : vista === 'mes' ? <VistaMes tarefas={minhas} dia={dia} aoDia={setDia} abrir={abrir} /> : null}
+      {/* trocar Lista · Dia · Mês ou de quem: o que vem abaixo entra num fade curto */}
+      <Troca chave={`${vista}-${filtro}`}>
+        {vista === 'dia' ? <VistaDia tarefas={minhas} dia={dia} aoDia={setDia} abrir={abrir} /> : vista === 'mes' ? <VistaMes tarefas={minhas} dia={dia} aoDia={setDia} abrir={abrir} /> : null}
 
-      {vista !== 'lista' ? null : grupos.length ? (
-        grupos.map(g => (
-          <Grupo key={g.chave} rotulo={`${g.rotulo} · ${g.tarefas.length + g.extras.length}`}>
-            {/* no alto do dia: os compromissos (não se concluem) e a ida ao mercado, pela hora */}
-            {g.extras.map(x =>
-              x.tipo === 'compromisso' ? (
-                <LinhaItem key={x.id} titulo={x.e.title} detalhe={[x.hora ? hora(x.hora) : 'o dia todo', 'compromisso']} icone={CalendarDays} aoTocar={() => abrir.compromisso(x.e)} />
-              ) : (
-                <LinhaItem
-                  key={x.id}
-                  titulo="Mercado"
-                  detalhe={[x.hora ? hora(x.hora) : '', `${x.n} ${x.n === 1 ? 'item' : 'itens'} na lista`].filter(Boolean)}
-                  icone={ShoppingCart}
-                  aoTocar={() => router.navigate('/compras')}
-                  rotuloTocar="Abrir a lista de compras"
-                />
-              ),
-            )}
-            {g.tarefas.map(t => {
-              const ks = juntas.dentro.get(t.id);
-              if (!ks) {
+        {vista !== 'lista' ? null : grupos.length ? (
+          grupos.map(g => (
+            <Grupo key={g.chave} rotulo={`${g.rotulo} · ${g.tarefas.length + g.extras.length}`}>
+              {/* no alto do dia: os compromissos (não se concluem) e a ida ao mercado, pela hora */}
+              {g.extras.map(x =>
+                x.tipo === 'compromisso' ? (
+                  <LinhaItem key={x.id} titulo={x.e.title} detalhe={[x.hora ? hora(x.hora) : 'o dia todo', 'compromisso']} icone={CalendarDays} aoTocar={() => abrir.compromisso(x.e)} />
+                ) : (
+                  <LinhaItem
+                    key={x.id}
+                    titulo="Mercado"
+                    detalhe={[x.hora ? hora(x.hora) : '', `${x.n} ${x.n === 1 ? 'item' : 'itens'} na lista`].filter(Boolean)}
+                    icone={ShoppingCart}
+                    aoTocar={() => router.navigate('/compras')}
+                    rotuloTocar="Abrir a lista de compras"
+                  />
+                ),
+              )}
+              {g.tarefas.map(t => {
+                const ks = juntas.dentro.get(t.id);
+                if (!ks) {
+                  return (
+                    <LinhaItem
+                      key={t.id}
+                      titulo={t.title}
+                      detalhe={eu ? detalheDaTarefa(t, eu, dados.membros, hoje) : []}
+                      estado={g.atrasado ? 'atrasado' : 'normal'}
+                      rotuloConcluir={`Concluir ${t.title}`}
+                      aoConcluir={() => aviso(`Feita: ${t.title}`, { desfazer: concluir(t) })}
+                      aoTocar={() => setAlvo({ t })}
+                    />
+                  );
+                }
+                /* a mãe: o círculo conclui as de dentro que caem até este dia; elas aparecem logo abaixo, recuadas */
+                const doDia = ks.filter(k => k.due_date <= t.due_date);
                 return (
-                  <LinhaItem
-                    key={t.id}
-                    titulo={t.title}
-                    detalhe={eu ? detalheDaTarefa(t, eu, dados.membros, hoje) : []}
-                    estado={g.atrasado ? 'atrasado' : 'normal'}
-                    rotuloConcluir={`Concluir ${t.title}`}
-                    aoConcluir={() => aviso(`Feita: ${t.title}`, { desfazer: concluir(t) })}
-                    aoTocar={() => setAlvo({ t })}
-                  />
-                );
-              }
-              /* a mãe: o círculo conclui as de dentro que caem até este dia; elas aparecem logo abaixo, recuadas */
-              const doDia = ks.filter(k => k.due_date <= t.due_date);
-              return (
-                <View key={t.id}>
-                  <LinhaItem
-                    titulo={t.title}
-                    detalhe={[t.due_time ? t.due_time.slice(0, 5) : '', `${ks.length} ${ks.length === 1 ? 'tarefa' : 'tarefas'} dentro`].filter(Boolean)}
-                    estado={g.atrasado ? 'atrasado' : 'normal'}
-                    rotuloConcluir={doDia.length === 1 ? `Concluir a tarefa de ${t.title}` : `Concluir as ${doDia.length} tarefas de ${t.title}`}
-                    aoConcluir={() => {
-                      const ds = doDia.map(k => concluir(k));
-                      aviso(`${t.title}: ${doDia.length} ${doDia.length === 1 ? 'tarefa feita' : 'tarefas feitas'}`, { desfazer: () => ds.forEach(d => d()) });
-                    }}
-                    aoTocar={() => setAlvo({ t: dados.tarefas.find(x => x.id === t.id) ?? t })}
-                  />
-                  <View className="pl-8">
-                    {ks.map(k => (
-                      <LinhaItem
-                        key={k.id}
-                        titulo={k.title}
-                        detalhe={eu ? detalheDaTarefa(k, eu, dados.membros, hoje) : []}
-                        estado={k.due_date < hoje ? 'atrasado' : 'normal'}
-                        rotuloConcluir={`Concluir ${k.title}`}
-                        aoConcluir={() => aviso(`Feita: ${k.title}`, { desfazer: concluir(k) })}
-                        aoTocar={() => setAlvo({ t: k })}
-                      />
-                    ))}
+                  <View key={t.id}>
+                    <LinhaItem
+                      titulo={t.title}
+                      detalhe={[t.due_time ? t.due_time.slice(0, 5) : '', `${ks.length} ${ks.length === 1 ? 'tarefa' : 'tarefas'} dentro`].filter(Boolean)}
+                      estado={g.atrasado ? 'atrasado' : 'normal'}
+                      rotuloConcluir={doDia.length === 1 ? `Concluir a tarefa de ${t.title}` : `Concluir as ${doDia.length} tarefas de ${t.title}`}
+                      aoConcluir={() => {
+                        const ds = doDia.map(k => concluir(k));
+                        aviso(`${t.title}: ${doDia.length} ${doDia.length === 1 ? 'tarefa feita' : 'tarefas feitas'}`, { desfazer: () => ds.forEach(d => d()) });
+                      }}
+                      aoTocar={() => setAlvo({ t: dados.tarefas.find(x => x.id === t.id) ?? t })}
+                    />
+                    <View className="pl-8">
+                      {ks.map(k => (
+                        <LinhaItem
+                          key={k.id}
+                          titulo={k.title}
+                          detalhe={eu ? detalheDaTarefa(k, eu, dados.membros, hoje) : []}
+                          estado={k.due_date < hoje ? 'atrasado' : 'normal'}
+                          rotuloConcluir={`Concluir ${k.title}`}
+                          aoConcluir={() => aviso(`Feita: ${k.title}`, { desfazer: concluir(k) })}
+                          aoTocar={() => setAlvo({ t: k })}
+                        />
+                      ))}
+                    </View>
                   </View>
-                </View>
-              );
-            })}
+                );
+              })}
+            </Grupo>
+          ))
+        ) : (
+          <Grupo>
+            <Vazio icone={ListChecks} titulo="Nada para fazer" texto="Anote uma tarefa com o dia, como “lixo terça”." botao={{ titulo: 'Anotar', aoTocar: anotar }} />
           </Grupo>
-        ))
-      ) : (
-        <Grupo>
-          <Vazio icone={ListChecks} titulo="Nada para fazer" texto="Anote uma tarefa com o dia, como “lixo terça”." botao={{ titulo: 'Anotar', aoTocar: anotar }} />
-        </Grupo>
-      )}
+        )}
 
-      {/* criar fica no fim da lista, para o que venceu subir para o alto (curadoria de 22/10) */}
-      {vista === 'lista' ? (
-        <Grupo>
-          <Linha icone={Plus} titulo="Nova tarefa" aoTocar={() => setAlvo({ t: null })} />
-        </Grupo>
-      ) : null}
+        {/* criar fica no fim da lista, para o que venceu subir para o alto (curadoria de 22/10) */}
+        {vista === 'lista' ? (
+          <Grupo>
+            <Linha icone={Plus} titulo="Nova tarefa" aoTocar={() => setAlvo({ t: null })} />
+          </Grupo>
+        ) : null}
 
-      {vista === 'lista' && feitas.length ? (
-        <Grupo>
-          <Pressable accessibilityRole="button" accessibilityState={{ expanded: verFeitas }} onPress={() => setVerFeitas(v => !v)} className="min-h-toque flex-row items-center gap-3 px-4 py-3">
-            <Icone icone={Check} tamanho={20} cor="success" />
-            <Texto className="flex-1">
-              {feitas.length} {feitas.length === 1 ? 'feita' : 'feitas'} hoje
-            </Texto>
-            <Icone icone={verFeitas ? ChevronDown : ChevronRight} tamanho={18} cor="muted-foreground" />
-          </Pressable>
-          {verFeitas
-            ? feitas.map(c => (
-                <LinhaItem
-                  key={c.id}
-                  titulo={c.title}
-                  feito
-                  rotuloConcluir={`Desmarcar ${c.title}`}
-                  aoDesmarcar={() => (desconcluir(c), aviso(`${c.title}: volta para a lista`))}
-                />
-              ))
-            : null}
-        </Grupo>
-      ) : null}
-      {/* zona 6: o raro, no fim */}
-      {vista === 'lista' ? (
-        <Grupo>
-          <Linha icone={ClipboardList} titulo="Projetos" valor={nProjetos ? String(nProjetos) : undefined} aoTocar={() => setProjetos(true)} />
-          <Linha icone={Lightbulb} titulo="Ideias para a casa" aoTocar={() => setIdeias(true)} />
-        </Grupo>
-      ) : null}
+        {vista === 'lista' && feitas.length ? (
+          <Grupo>
+            <Pressable accessibilityRole="button" accessibilityState={{ expanded: verFeitas }} onPress={() => setVerFeitas(v => !v)} className="min-h-toque flex-row items-center gap-3 px-4 py-3">
+              <Icone icone={Check} tamanho={20} cor="success" />
+              <Texto className="flex-1">
+                {feitas.length} {feitas.length === 1 ? 'feita' : 'feitas'} hoje
+              </Texto>
+              <SetaQueGira aberta={verFeitas} />
+            </Pressable>
+            {verFeitas
+              ? abrindo(feitas.map(c => (
+                  <LinhaItem
+                    key={c.id}
+                    titulo={c.title}
+                    feito
+                    rotuloConcluir={`Desmarcar ${c.title}`}
+                    aoDesmarcar={() => (desconcluir(c), aviso(`${c.title}: volta para a lista`))}
+                  />
+                )))
+              : null}
+          </Grupo>
+        ) : null}
+        {/* zona 6: o raro, no fim */}
+        {vista === 'lista' ? (
+          <Grupo>
+            <Linha icone={ClipboardList} titulo="Projetos" valor={nProjetos ? String(nProjetos) : undefined} aoTocar={() => setProjetos(true)} />
+            <Linha icone={Lightbulb} titulo="Ideias para a casa" aoTocar={() => setIdeias(true)} />
+          </Grupo>
+        ) : null}
+      </Troca>
+
       <JanelaIdeias aberta={ideias} aoFechar={() => setIdeias(false)} />
       <JanelaProjetos aberta={projetos} aoFechar={() => setProjetos(false)} />
       <JanelaTarefa alvo={alvo} aoFechar={() => setAlvo(null)} />

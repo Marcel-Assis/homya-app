@@ -1,9 +1,12 @@
 /* Aviso curto embaixo da tela, acima do menu, como no WhatsApp: "Excluída · Desfazer". Desfazer no lugar de pedir confirmação.
+   Sobe um pouco ao aparecer e desce ao sumir (Movimento).
    Erro de campo nunca vem aqui: fica embaixo do campo (Campo). */
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
+import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { MOV } from './Movimento';
 import { Texto } from './Texto';
 
 type Opcoes = { desfazer?: () => void };
@@ -28,7 +31,11 @@ export function AvisoProvider({ children }: { children: ReactNode }) {
     <Ctx.Provider value={mostrar}>
       {children}
       {atual ? (
-        <View pointerEvents="box-none" className="absolute left-4 right-4" style={{ bottom: insets.bottom + 72 }}>
+        <Animated.View
+          entering={FadeInDown.duration(MOV.normal).easing(MOV.saida)}
+          exiting={FadeOutDown.duration(MOV.rapido)}
+          pointerEvents="box-none"
+          style={{ position: 'absolute', left: 16, right: 16, bottom: insets.bottom + 72 }}>
           <View accessibilityLiveRegion="polite" accessibilityRole="alert" className="flex-row items-center gap-3 rounded-md bg-foreground px-4 py-3">
             <Texto estilo="detalhe" className="flex-1 text-background">
               {atual.msg}
@@ -47,7 +54,7 @@ export function AvisoProvider({ children }: { children: ReactNode }) {
               </Pressable>
             ) : null}
           </View>
-        </View>
+        </Animated.View>
       ) : null}
     </Ctx.Provider>
   );

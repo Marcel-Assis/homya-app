@@ -3,10 +3,10 @@
    numa página da mesma janela: o cartaz, a sessão (quando, quem vai) ou as notas, e Excluir no fim. Busca e cartaz: TMDB. */
 import { useEffect, useMemo, useState } from 'react';
 import { Image, Pressable, View } from 'react-native';
-import { Calendar, Check, ChevronDown, ChevronUp, Film, Plus, Star, Tag, User } from 'lucide-react-native';
+import { Calendar, Check, Film, Plus, Star, Tag, User } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { Botao, Campo, Grupo, Icone, Janela, Linha, LinhaChave, Segmentado, Texto, Vazio, useAberta, useAviso } from '@/components/ui';
+import { Abre, Botao, Campo, Grupo, Icone, Janela, Linha, LinhaChave, Segmentado, SetaQueGira, Texto, Vazio, useAberta, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import { useBuscaDeFilmes, useFilmes } from '@/dados/filmes';
 import {
@@ -360,12 +360,14 @@ function PaginaFilme({ m, ir, aoSair }: { m: Filme; ir: (s: 'quando' | 'quem' | 
             onPress={() => setSinopse(x => !x)}
             className="min-h-toque flex-row items-center px-4 py-3 active:bg-accent">
             <Texto className="flex-1">Sinopse</Texto>
-            <Icone icone={sinopse ? ChevronUp : ChevronDown} tamanho={18} cor="muted-foreground" />
+            <SetaQueGira aberta={sinopse} baixo />
           </Pressable>
           {sinopse ? (
-            <Texto estilo="detalhe" className="px-4 pb-4">
-              {m.overview}
-            </Texto>
+            <Abre>
+              <Texto estilo="detalhe" className="px-4 pb-4">
+                {m.overview}
+              </Texto>
+            </Abre>
           ) : null}
         </Grupo>
       ) : null}
