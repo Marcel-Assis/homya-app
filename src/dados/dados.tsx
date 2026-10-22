@@ -342,7 +342,7 @@ async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | 
     objetivos,
     lancamentos: entradas.filter(x => deGuardar.has(x.goal_id)).map(({ info: _, ...x }) => x as Lancamento),
     pagamentosGuardar: ((pg.data ?? []) as Pagamento[]).map(x => ({ ...x, amount: Number(x.amount), month: String(x.month).slice(0, 10) })),
-    habitos: metas.filter(ehHabito),
+    habitos: metas.filter(g => ehHabito(g) || g.kind === 'steps'), // os projetos (steps) vêm junto: moram em Tarefas › Projetos; o Ctx dos hábitos tira
     entradas: entradas.filter(x => !deGuardar.has(x.goal_id)),
     notasSemana: ((r[24].data ?? []) as NotaSemana[]).map(x => ({ ...x, week: String(x.week).slice(0, 10), tags: x.tags || [] })),
     casa: infoDe(casa),

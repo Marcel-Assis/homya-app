@@ -6,7 +6,7 @@ import { useCallback, useMemo } from 'react';
 import { hojeStr } from '@/lib/datas';
 import { useDados, type TudoDaCasa } from './dados';
 import { chamarFuncao, gravarLinha, novoId } from './fila';
-import { cadaQuantosDias, mesmaTarefa, pausar as pausaDe, tarefasDoHabito, type Ctx, type Entrada, type Habito } from './regras/habitos';
+import { cadaQuantosDias, ehHabito, mesmaTarefa, pausar as pausaDe, tarefasDoHabito, type Ctx, type Entrada, type Habito } from './regras/habitos';
 import { comEtiqueta, comNota, notaDa, type NotaSemana } from './regras/habitos/mes';
 import { paraComparar } from './regras/medidas';
 import type { Tarefa } from './regras/hoje';
@@ -25,7 +25,7 @@ export function ctxDe(d: TudoDaCasa, eu: string, hoje = hojeStr(), agora = new D
     idas: d.idas,
     membros: d.membros,
     tarefas: d.tarefas,
-    habitos: d.habitos,
+    habitos: d.habitos.filter(ehHabito), // sem os projetos (Tarefas › Projetos)
     precos: d.itensIdas
       .filter(i => dias.has(i.purchase_id))
       .map(i => paraComparar(i, dias.get(i.purchase_id)!))
