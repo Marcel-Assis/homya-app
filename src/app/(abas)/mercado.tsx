@@ -11,7 +11,7 @@ import { JanelaMercado, type PagMercado } from '@/components/compras/Mercado';
 import { JanelaNota } from '@/components/compras/NotaFiscal';
 import { JanelaPreco } from '@/components/compras/Preco';
 
-import { Botao, Campo, Fichas, Grupo, Janela, LinhaItem, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
+import { Botao, Campo, Fichas, Grupo, Janela, Linha, LinhaItem, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
@@ -124,8 +124,13 @@ export default function Mercado() {
         {finalizando ? (
           <Finalizar
             total={total}
+            estimado={estimado}
             itens={carrinho.length}
-            semPreco={semPreco}
+            faltam={carrinho.filter(i => i.price == null).map(i => ({ i, ultimo: ultimo(i)?.preco ?? null }))}
+            aoPreco={i => {
+              setFinalizando(false);
+              setTimeout(() => setAberto(i), 350);
+            }}
             aoTerminar={() => {
               setFinalizando(false);
               router.navigate('/compras');
@@ -141,11 +146,19 @@ export default function Mercado() {
   );
 }
 
-/* finalizar: onde e quando; o resto (itens e preços) já está no carrinho */
-function Finalizar({ total, itens, semPreco, aoTerminar, aoNota }: { total: number; itens: number; semPreco: number; aoTerminar: () => void; aoNota: (loja: string) => void }) {
+/* finalizar: onde e quando; o resto (itens e preços) já está no carrinho. O total é o mesmo da barra (com "~" quando
+   entra o preço da última vez); o que está sem preço de hoje aparece aqui, para pôr o preço ou usar o da última vez,
+   porque a compra salva só soma os preços de hoje (como no PWA: o preço antigo não vira preço novo sem a pessoa pedir) */
+type Falta = { i: ItemLista; ultimo: number | null };
+function Finalizar({ total, estimado, itens, faltam, aoPreco, aoTerminar, aoNota }: { total: number; estimado: number; itens: number; faltam: Falta[]; aoPreco: (i: ItemLista) => void; aoTerminar: () => void; aoNota: (loja: string) => void }) {
   const { dados } = useDados();
-  const { finalizar } = useCompras();
+  const { finalizar, precificar } = useCompras();
   const aviso = useAviso();
+  const comUltimo = faltam.filter(f => f.ultimo != null);
+  const usarUltimos = () => {
+    const desfazer = comUltimo.map(f => precificar(f.i, f.ultimo));
+    aviso(`${n(comUltimo.length, 'preço', 'preços')} da última vez no carrinho`, { desfazer: () => desfazer.forEach(d => d()) });
+  };
   const [loja, setLoja] = useState(dados.mercado.loja ?? dados.idas[0]?.store ?? '');
   const [quando, setQuando] = useState<'hoje' | 'ontem'>('hoje');
   const lojas = lojasDasCompras(dados.idas).map(l => l.nome).slice(0, 5);
@@ -153,16 +166,24 @@ function Finalizar({ total, itens, semPreco, aoTerminar, aoNota }: { total: numb
     const ida = finalizar(loja, quando === 'hoje' ? hojeStr() : somarDias(hojeStr(), -1));
     if (!ida) return;
     aoTerminar();
-    aviso(`Compra salva: ${brl(ida.total)}, em Últimas compras`);
+    aviso(`Compra salva: ${brl(ida.total)}${ida.item_count > ida.priced_count ? ` (${ida.item_count - ida.priced_count} sem preço)` : ''}, em Últimas compras`);
   };
   return (
     <>
       <Texto estilo="numero" className="px-2">
-        {brl(total)}
+        {estimado ? `~${brl(total + estimado)}` : brl(total)}
       </Texto>
       <Texto tom="suave" className="mb-5 px-2">
-        {`${n(itens, 'item', 'itens')}${semPreco ? `, ${semPreco} sem preço (não entram no total)` : ''}`}
+        {`${n(itens, 'item', 'itens')}${faltam.length ? `, ${faltam.length} sem preço de hoje` : ''}`}
       </Texto>
+      {faltam.length ? (
+        <Grupo rotulo="Sem preço de hoje" nota="Sem preço, o item fica fora do total da compra. Dá para pôr depois, no Histórico.">
+          {faltam.map(f => (
+            <Linha key={f.i.id} titulo={f.i.title} detalhe={f.i.quantity ?? undefined} valor={f.ultimo != null ? `~${brl(f.ultimo)}` : 'sem preço'} aoTocar={() => aoPreco(f.i)} rotuloAcessivel={`Preço de ${f.i.title}`} />
+          ))}
+        </Grupo>
+      ) : null}
+      {comUltimo.length ? <Botao titulo={comUltimo.length === 1 ? 'Usar o preço da última vez' : 'Usar os preços da última vez'} tipo="texto" className="-mt-3 mb-4" onPress={usarUltimos} /> : null}
       <Campo rotulo="Onde" value={loja} onChangeText={setLoja} placeholder="Nome do mercado" returnKeyType="done" />
       {lojas.length ? <Fichas rotulo="Mercados" opcoes={lojas.map(x => [x, x] as [string, string])} valor={lojas.includes(loja) ? loja : null} aoTocar={setLoja} className="-mt-1 mb-4" /> : null}
       <View className="mb-6">
