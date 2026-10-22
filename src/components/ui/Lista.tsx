@@ -106,7 +106,15 @@ export function LinhaChave({ titulo, icone, ligado, aoMudar }: { titulo: string;
       className="min-h-toque flex-row items-center gap-3 px-4 py-2">
       {icone ? <IconeTile icone={icone} /> : null}
       <Texto className="flex-1">{titulo}</Texto>
-      <Switch value={ligado} onValueChange={aoMudar} trackColor={{ true: cores.destaque, false: cores.muted }} importantForAccessibility="no" />
+      {/* a bolinha branca nos dois temas, como no iPhone (o verde-água era o padrão do navegador; Gus 22/10); o trilho na cor da paleta */}
+      <Switch
+        value={ligado}
+        onValueChange={aoMudar}
+        trackColor={{ true: cores.destaque, false: cores.input }}
+        thumbColor={cores['capa-texto']}
+        {...({ activeThumbColor: cores['capa-texto'] } as object)}
+        importantForAccessibility="no"
+      />
     </Pressable>
   );
 }
