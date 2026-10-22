@@ -3,10 +3,10 @@
    Uma lista por vez (a ficha escolhida no alto de Compras); o que já foi comprado fica recolhido no fim. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
-import { ChevronDown, ChevronRight, Lock, ShoppingBag, Check } from 'lucide-react-native';
+import { ChevronDown, ChevronRight, Lock, Repeat, ShoppingBag, Check } from 'lucide-react-native';
 
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
-import { Botao, Campo, Capa, Grupo, Icone, Janela, LinhaItem, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
+import { Botao, Campo, Capa, Escolha, Grupo, Icone, Janela, LinhaItem, QuemVe, Texto, Vazio, useAberta, useAviso } from '@/components/ui';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { lerValor, nomeRepetir, previsaoOutra, ultimosPrecos, voltaEm, type OutroItem } from '@/dados/regras/compras';
@@ -82,13 +82,21 @@ export function ListaOutra({ lista }: { lista: string }) {
         </Grupo>
       ) : (
         <Grupo>
-          <Vazio icone={comprados.length ? Check : ShoppingBag} titulo={comprados.length ? `Tudo comprado em ${lista}` : 'Lista vazia'} texto="Anote no campo acima o que precisa comprar." />
+          <Vazio
+            icone={comprados.length ? Check : ShoppingBag}
+            titulo={comprados.length ? `Tudo comprado em ${lista}` : 'Lista vazia'}
+            texto="Anote no campo acima o que precisa comprar."
+          />
         </Grupo>
       )}
 
       {comprados.length ? (
         <Grupo>
-          <Pressable accessibilityRole="button" accessibilityState={{ expanded: verComprados }} onPress={() => setVerComprados(v => !v)} className="min-h-toque flex-row items-center gap-3 px-4 py-3">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: verComprados }}
+            onPress={() => setVerComprados(v => !v)}
+            className="min-h-toque flex-row items-center gap-3 px-4 py-3">
             <Icone icone={Check} tamanho={20} cor="success" />
             <Texto className="flex-1">{`Comprados (${comprados.length})`}</Texto>
             <Icone icone={verComprados ? ChevronDown : ChevronRight} tamanho={18} cor="muted-foreground" />
@@ -128,6 +136,7 @@ const REPETIR: ['0' | '7' | '30', string][] = [
 
 /* a janela do item: o quê, preço, link, repetir e quem vê (salva ao fechar), Excluir com Desfazer */
 function ItemOutro({ item, aoFechar }: { item: OutroItem; aoFechar: () => void }) {
+  const lin = useAberta();
   const { dados, eu } = useDados();
   const { mudarOutro, excluirOutro } = useCompras();
   const aviso = useAviso();
@@ -147,7 +156,8 @@ function ItemOutro({ item, aoFechar }: { item: OutroItem; aoFechar: () => void }
     () => () => {
       const a = atual.current;
       if (a.fora) return;
-      const v = lerValor(a.preco), t = a.titulo.replace(/\s+/g, ' ').trim().slice(0, 80);
+      const v = lerValor(a.preco),
+        t = a.titulo.replace(/\s+/g, ' ').trim().slice(0, 80);
       let l = a.link.trim();
       if (l && !/^https?:\/\//i.test(l)) l = 'https://' + l;
       const patch: Parameters<typeof mudarOutro>[1] = {};
@@ -179,33 +189,22 @@ function ItemOutro({ item, aoFechar }: { item: OutroItem; aoFechar: () => void }
       />
       <Campo rotulo="Link da loja, se tiver" value={link} onChangeText={setLink} keyboardType="url" autoCapitalize="none" placeholder="Cole o link" />
       {item.link ? <Botao titulo="Abrir o link" tipo="texto" className="-mt-2 mb-3" onPress={() => void Linking.openURL(item.link!)} /> : null}
-      <Texto estilo="rotulo" tom="suave" className="mb-2 ml-2 normal-case tracking-normal">
-        Repetir
-      </Texto>
-      <View className="mb-2">
-        <Segmentado rotulo="Repetir" opcoes={REPETIR} valor={repOutro ? ('' as '0') : (String(rep) as '0')} aoMudar={v => setRep(Number(v))} />
-      </View>
-      <Texto estilo="detalhe" tom="suave" className="mb-5 px-2">
-        {rep ? `Depois de comprado, volta sozinho para a lista ${nomeRepetir(rep)}.` : 'Remédio de uso contínuo, ração? Depois de comprado, o item volta sozinho para a lista.'}
-      </Texto>
-      {minha ? (
-        <>
-          <Texto estilo="rotulo" tom="suave" className="mb-2 ml-2 normal-case tracking-normal">
-            {`Quem vê a lista ${item.list}`}
-          </Texto>
-          <View className="mb-6">
-            <Segmentado
-              rotulo="Quem vê"
-              opcoes={[
-                ['casa', 'A casa'],
-                ['eu', 'Só eu'],
-              ]}
-              valor={soEu ? 'eu' : 'casa'}
-              aoMudar={v => setSoEu(v === 'eu')}
-            />
-          </View>
-        </>
-      ) : null}
+      <Grupo
+        nota={
+          rep ? `Depois de comprado, volta sozinho para a lista ${nomeRepetir(rep)}.` : 'Remédio de uso contínuo, ração? Depois de comprado, o item volta sozinho para a lista.'
+        }>
+        <Escolha
+          titulo="Repetir"
+          icone={Repeat}
+          opcoes={REPETIR}
+          valor={repOutro ? null : (String(rep) as '0')}
+          mostra={repOutro ? nomeRepetir(rep) : undefined}
+          aoEscolher={v => (setRep(Number(v)), lin.fechar())}
+          aberta={lin.aberta === 'rep'}
+          aoAbrir={() => lin.abrir('rep')}
+        />
+        {minha ? <QuemVe titulo={`Quem vê a lista ${item.list}`} soEu={soEu} aoMudar={setSoEu} aberta={lin.aberta === 've'} aoAbrir={() => lin.abrir('ve')} /> : null}
+      </Grupo>
       <Botao
         titulo="Excluir"
         tipo="perigo"
@@ -229,6 +228,7 @@ export function JanelaNovaLista({ aberta, aoFechar, aoCriar }: { aberta: boolean
 }
 
 function NovaLista({ aoCriar }: { aoCriar: (lista: string) => void }) {
+  const lin = useAberta();
   const { dados } = useDados();
   const { anotarOutro } = useCompras();
   const aviso = useAviso();
@@ -247,7 +247,15 @@ function NovaLista({ aoCriar }: { aoCriar: (lista: string) => void }) {
   };
   return (
     <>
-      <Campo rotulo="Nome da lista" value={lista} onChangeText={v => (setLista(v), setErros(x => ({ ...x, lista: undefined })))} placeholder="Farmácia, Livros, Pet" maxLength={24} autoFocus erro={erros.lista} />
+      <Campo
+        rotulo="Nome da lista"
+        value={lista}
+        onChangeText={v => (setLista(v), setErros(x => ({ ...x, lista: undefined })))}
+        placeholder="Farmácia, Livros, Pet"
+        maxLength={24}
+        autoFocus
+        erro={erros.lista}
+      />
       <Campo
         rotulo="Primeiro item"
         value={item}
@@ -260,20 +268,9 @@ function NovaLista({ aoCriar }: { aoCriar: (lista: string) => void }) {
       />
       {dados.membros.length > 1 ? (
         <>
-          <Texto estilo="rotulo" tom="suave" className="mb-2 ml-2 normal-case tracking-normal">
-            Quem vê a lista
-          </Texto>
-          <View className="mb-6">
-            <Segmentado
-              rotulo="Quem vê"
-              opcoes={[
-                ['casa', 'A casa'],
-                ['eu', 'Só eu'],
-              ]}
-              valor={soEu ? 'eu' : 'casa'}
-              aoMudar={v => setSoEu(v === 'eu')}
-            />
-          </View>
+          <Grupo>
+            <QuemVe titulo="Quem vê a lista" soEu={soEu} aoMudar={setSoEu} aberta={lin.aberta === 've'} aoAbrir={() => lin.abrir('ve')} />
+          </Grupo>
         </>
       ) : null}
       <Botao titulo="Criar lista" onPress={criar} />

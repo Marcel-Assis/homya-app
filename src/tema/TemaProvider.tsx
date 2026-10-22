@@ -49,7 +49,10 @@ export function TemaProvider({ children }: { children: ReactNode }) {
      tenha guardado outra escolha. Para liberar de novo, use paleta e cvd aqui e volte o EscolherPaleta em Aparência. */
   const cores = useMemo(() => coresDe(modo, PALETA_PADRAO, 'off'), [modo]);
   const estilo = useMemo(() => estiloDe(cores), [cores]);
-  const valor = useMemo(() => ({ cores, modo, prefModo, paleta: PALETA_PADRAO, cvd: 'off' as Daltonismo, setCvd, setPrefModo, setPaleta, estilo }), [cores, modo, prefModo, estilo]);
+  const valor = useMemo(
+    () => ({ cores, modo, prefModo, paleta: PALETA_PADRAO, cvd: 'off' as Daltonismo, setCvd, setPrefModo, setPaleta, estilo }),
+    [cores, modo, prefModo, estilo],
+  );
 
   return (
     <Ctx.Provider value={valor}>

@@ -6,12 +6,25 @@ import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { CalendarDays, Coins, Eye, PieChart, Receipt, Repeat, Tag, User } from 'lucide-react-native';
 
-import { Botao, Campo, Escolha, Fichas, Grupo, Janela, Linha, LinhaChave, LinhaItem, Segmentado, Texto, Vazio, useAberta, useAviso } from '@/components/ui';
+import { Botao, Campo, Escolha, Grupo, Janela, LinhaChave, LinhaItem, Texto, Vazio, useAberta, useAviso } from '@/components/ui';
 import { CONTA_MAX, GASTO_MAX, repeteDe, useDadosDinheiro, useDinheiro, type FormConta, type Repete } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { lerValor } from '@/dados/regras/compras';
 import { kmAgora, carroDe, valorDoItem, type ItemCarro } from '@/dados/regras/carro';
-import { ehDividida, gastoNoCartao, MOEDAS, mesAntes, pagamentoDe, paga, partesDaConta, tipoDoGasto, valorDoMes, type Extra, type Gasto, type Vista } from '@/dados/regras/dinheiro';
+import {
+  ehDividida,
+  gastoNoCartao,
+  MOEDAS,
+  mesAntes,
+  pagamentoDe,
+  paga,
+  partesDaConta,
+  tipoDoGasto,
+  valorDoMes,
+  type Extra,
+  type Gasto,
+  type Vista,
+} from '@/dados/regras/dinheiro';
 import type { Conta } from '@/dados/regras/hoje';
 import { limiteDoTipo, limiteTxt, PARTES, parteDoTipo, TIPOS_CONTA, tipoDaConta, type Parte } from '@/dados/regras/plano';
 import { brl, curto, deYmd, diasNoMes, hojeStr, mesChave, nomeMes, somarDias, semEmoji, somarMeses } from '@/lib/datas';
@@ -75,9 +88,10 @@ function FormDaConta({ conta, mes, aoFechar }: { conta: Conta | null; mes: strin
   const outros = dados.membros.length > 1;
   const tipoVale = tocouTipo ? tipo : tipoDaConta(titulo);
   // os tipos prontos e os que a casa criou (guardados como "emoji nome")
-  const tipos = [...new Set([...TIPOS_CONTA.filter(t => t !== 'Outros'), ...dados.contas.map(c => c.category).filter((c): c is string => !!c && !TIPOS_CONTA.includes(c)), 'Outros'])];
+  const tipos = [
+    ...new Set([...TIPOS_CONTA.filter(t => t !== 'Outros'), ...dados.contas.map(c => c.category).filter((c): c is string => !!c && !TIPOS_CONTA.includes(c)), 'Outros']),
+  ];
   const quemPaga = outros && !soEu && dados.membros.length <= 3;
-  const nomeDeQuem = !quem ? 'Qualquer pessoa' : quem === eu ? 'Eu' : (dados.membros.find(m => m.user_id === quem)?.display_name.split(' ')[0] ?? 'Qualquer pessoa');
   const parteDoTipoVale = PARTES.find(x => x[0] === parteDoTipo(dados.planoDinheiro, tipoVale || 'Outros'))![1];
 
   /* conta nova que vence todo mês, aberta no mês de hoje, com um dia que já passou: a primeira vence no mês seguinte (billStart0) */
@@ -182,7 +196,15 @@ function FormDaConta({ conta, mes, aoFechar }: { conta: Conta | null; mes: strin
 
       {/* repete, quem vê e as opções raras em linhas, como nos Ajustes do iPhone (Gus 22/10): o valor à direita, as opções abrem ali mesmo */}
       <Grupo>
-        <Escolha<Repete> titulo="Repete" icone={Repeat} opcoes={REPETE} valor={repete} aoEscolher={v => (setRepete(v), setSec(null))} aberta={sec === 'repete'} aoAbrir={() => abrir('repete')} />
+        <Escolha<Repete>
+          titulo="Repete"
+          icone={Repeat}
+          opcoes={REPETE}
+          valor={repete}
+          aoEscolher={v => (setRepete(v), setSec(null))}
+          aberta={sec === 'repete'}
+          aoAbrir={() => abrir('repete')}
+        />
         {outros && (!conta || conta.created_by === eu || !conta.created_by) ? (
           <Escolha
             titulo="Quem vê"
@@ -255,8 +277,16 @@ function FormDaConta({ conta, mes, aoFechar }: { conta: Conta | null; mes: strin
           aoAbrir={() => abrir('parte')}
         />
       </Grupo>
-      {!conta && passou ? <Nota>{`Dia ${d} já passou: a primeira vence em ${nomeMes(inicio)}. Já está atrasada? Em Mais opções, toque em ${Maiuscula(nomeMes(mes))}.`}</Nota> : null}
-      {sec === 'tipo' ? <Nota>{tocouTipo ? 'O tipo separa as contas nas Análises e no Plano.' : 'O tipo separa as contas nas Análises e no Plano. Sem escolher, o Homya sugere pelo nome (luz → Energia).'}</Nota> : null}
+      {!conta && passou ? (
+        <Nota>{`Dia ${d} já passou: a primeira vence em ${nomeMes(inicio)}. Já está atrasada? Em Mais opções, toque em ${Maiuscula(nomeMes(mes))}.`}</Nota>
+      ) : null}
+      {sec === 'tipo' ? (
+        <Nota>
+          {tocouTipo
+            ? 'O tipo separa as contas nas Análises e no Plano.'
+            : 'O tipo separa as contas nas Análises e no Plano. Sem escolher, o Homya sugere pelo nome (luz → Energia).'}
+        </Nota>
+      ) : null}
       {sec === 'parte' ? (
         <Nota>
           {parte
@@ -510,7 +540,8 @@ function FormGasto({ g, aoFim }: { g: Gasto | null; aoFim: () => void }) {
   const meu = !g || g.user_id === eu;
   // o limite do tipo (Dinheiro › Plano), à vista ao anotar: quanto ainda dá no mês (gastoLimTxt)
   const dd = useDadosDinheiro();
-  const tipoAgora = tipoDoGasto(titulo), kDia = `${dia.slice(0, 8)}01`;
+  const tipoAgora = tipoDoGasto(titulo),
+    kDia = `${dia.slice(0, 8)}01`;
   const lim = !g ? limiteDoTipo(dd, dados.planoDinheiro, tipoAgora, kDia, eu ?? '', hoje, 'tudo') : null;
   const cartao = !!g && gastoNoCartao(g, dados.contas);
 
@@ -670,7 +701,15 @@ function Renda({ mes, aoFechar }: { mes: string; aoFechar: () => void }) {
         erro={erros.valor}
       />
       <Grupo>
-        <Escolha titulo="Moeda" icone={Coins} opcoes={MOEDA_OPCOES} valor={moeda} aoEscolher={v => (setMoeda(v), lin.fechar())} aberta={lin.aberta === 'moeda'} aoAbrir={() => lin.abrir('moeda')} />
+        <Escolha
+          titulo="Moeda"
+          icone={Coins}
+          opcoes={MOEDA_OPCOES}
+          valor={moeda}
+          aoEscolher={v => (setMoeda(v), lin.fechar())}
+          aberta={lin.aberta === 'moeda'}
+          aoAbrir={() => lin.abrir('moeda')}
+        />
       </Grupo>
       <Nota>
         {moeda
@@ -690,17 +729,17 @@ function Renda({ mes, aoFechar }: { mes: string; aoFechar: () => void }) {
         <>
           <Grupo>
             <Escolha
-            titulo="Quem vê"
-            icone={Eye}
-            opcoes={[
-              ['casa', 'A casa'],
-              ['eu', 'Só eu'],
-            ]}
-            valor={casaVe ? 'casa' : 'eu'}
-            aoEscolher={v => (setCasaVe(v === 'casa'), lin.fechar())}
-            aberta={lin.aberta === 've'}
-            aoAbrir={() => lin.abrir('ve')}
-          />
+              titulo="Quem vê"
+              icone={Eye}
+              opcoes={[
+                ['casa', 'A casa'],
+                ['eu', 'Só eu'],
+              ]}
+              valor={casaVe ? 'casa' : 'eu'}
+              aoEscolher={v => (setCasaVe(v === 'casa'), lin.fechar())}
+              aberta={lin.aberta === 've'}
+              aoAbrir={() => lin.abrir('ve')}
+            />
           </Grupo>
           <Nota>{casaVe ? 'A casa soma a sua renda para saber quanto sobra no mês.' : 'Só você vê. Diga quanto põe na casa, e a casa conta só com esse valor.'}</Nota>
           {!casaVe ? (
@@ -789,7 +828,15 @@ function Entrada({ x, mes, soEu0, aoFechar }: { x: Extra | null; mes: string; so
         aviso={!erros.valor && (lerValor(valor) ?? 99) < 5 && lerValor(valor) !== null ? 'Abaixo de 5: confira a vírgula (180 é 180,00; 1,80 é 1,80).' : undefined}
       />
       <Grupo>
-        <Escolha titulo="Moeda" icone={Coins} opcoes={MOEDA_OPCOES} valor={moeda} aoEscolher={v => (setMoeda(v), lin.fechar())} aberta={lin.aberta === 'moeda'} aoAbrir={() => lin.abrir('moeda')} />
+        <Escolha
+          titulo="Moeda"
+          icone={Coins}
+          opcoes={MOEDA_OPCOES}
+          valor={moeda}
+          aoEscolher={v => (setMoeda(v), lin.fechar())}
+          aberta={lin.aberta === 'moeda'}
+          aoAbrir={() => lin.abrir('moeda')}
+        />
         <Escolha
           titulo="Repete"
           icone={Repeat}

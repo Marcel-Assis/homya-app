@@ -7,7 +7,7 @@ import { Check, ChevronDown, ChevronRight, Circle, Eye, House, Pause, Play, Plus
 
 import { LinhasDiaHora, lerHora } from '@/components/casa/Quando';
 import { DIAS_FICHAS, Erro, Rotulo, alternar } from '@/components/eu/campos';
-import { Botao, Campo, Escolha, Fichas, Grupo, Icone, Janela, Segmentado, Texto, useAviso, type CampoRef } from '@/components/ui';
+import { Botao, Campo, Escolha, Fichas, Grupo, Icone, Janela, Texto, useAviso, type CampoRef } from '@/components/ui';
 import { acabou, continuar, iniciar, minutosDe, parar, pausar, tempoMedio, textoDoTempo, useCronometro } from '@/dados/cronometro';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
@@ -68,8 +68,11 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
     }
     const r = criar(f);
     if (!r) return false;
-    const c = colunasDe(f), com = !f.soEu && f.quem && f.quem !== eu ? dados.membros.find(m => m.user_id === f.quem)?.display_name : null;
-    aviso(`${c.title}: para ${diaFalado(c.due_date, hoje)}${c.due_time ? ` às ${c.due_time}` : ''}${f.soEu ? ' · só você vê' : com ? ` · com ${com}` : ''}`, { desfazer: r.desfazer });
+    const c = colunasDe(f),
+      com = !f.soEu && f.quem && f.quem !== eu ? dados.membros.find(m => m.user_id === f.quem)?.display_name : null;
+    aviso(`${c.title}: para ${diaFalado(c.due_date, hoje)}${c.due_time ? ` às ${c.due_time}` : ''}${f.soEu ? ' · só você vê' : com ? ` · com ${com}` : ''}`, {
+      desfazer: r.desfazer,
+    });
     return true;
   };
   const fechar = () => (pode && t ? gravar() && aoFechar() : aoFechar());
@@ -111,7 +114,12 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
         />
       </Grupo>
       {f.repete === 'd' ? (
-        <Fichas rotulo="A cada quantos dias" opcoes={CADA.some(c => c[0] === f.cada) ? CADA : [...CADA, [f.cada, `A cada ${f.cada} dias`]]} valor={f.cada} aoTocar={v => mudar({ cada: v })} />
+        <Fichas
+          rotulo="A cada quantos dias"
+          opcoes={CADA.some(c => c[0] === f.cada) ? CADA : [...CADA, [f.cada, `A cada ${f.cada} dias`]]}
+          valor={f.cada}
+          aoTocar={v => mudar({ cada: v })}
+        />
       ) : f.repete === 'w' ? (
         <Fichas rotulo="Dias da semana" opcoes={DIAS_FICHAS} valores={f.semana} aoTocar={d => mudar({ semana: alternar(f.semana, d) })} />
       ) : f.repete === 'm' ? (
@@ -199,7 +207,8 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
           <Fichas
             rotulo="Na ordem da vez"
             opcoes={dados.membros.map(m => {
-              const i = f.revezar.indexOf(m.user_id), nome = m.user_id === eu ? 'Eu' : nomeCurto(m.display_name);
+              const i = f.revezar.indexOf(m.user_id),
+                nome = m.user_id === eu ? 'Eu' : nomeCurto(m.display_name);
               return [m.user_id, i >= 0 ? `${i + 1}. ${nome}` : nome] as [string, string];
             })}
             valores={f.revezar}
@@ -325,10 +334,18 @@ function Concluir({ t, aoFeito, contorno }: { t: Tarefa; aoFeito: () => void; co
               </Texto>
             ) : null}
           </View>
-          <Pressable accessibilityRole="button" accessibilityLabel={meu.inicio ? 'Pausar o cronômetro' : 'Continuar o cronômetro'} onPress={() => (meu.inicio ? pausar() : continuar())} className="min-h-toque min-w-toque items-center justify-center">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={meu.inicio ? 'Pausar o cronômetro' : 'Continuar o cronômetro'}
+            onPress={() => (meu.inicio ? pausar() : continuar())}
+            className="min-h-toque min-w-toque items-center justify-center">
             <Icone icone={meu.inicio ? Pause : Play} tamanho={22} />
           </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel="Parar o cronômetro sem concluir" onPress={parar} className="min-h-toque min-w-toque items-center justify-center">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Parar o cronômetro sem concluir"
+            onPress={parar}
+            className="min-h-toque min-w-toque items-center justify-center">
             <Icone icone={X} tamanho={20} cor="muted-foreground" />
           </Pressable>
         </View>
@@ -344,7 +361,13 @@ function Concluir({ t, aoFeito, contorno }: { t: Tarefa; aoFeito: () => void; co
         <View className="mb-2 mt-1">
           <Fichas
             rotulo="Temporizador de quantos minutos"
-            opcoes={[...(media && ![10, 15, 25, 30].includes(media) ? [[media, `${media} min (média)`] as [number, string]] : []), [10, '10 min'], [15, '15 min'], [25, '25 min'], [30, '30 min']]}
+            opcoes={[
+              ...(media && ![10, 15, 25, 30].includes(media) ? [[media, `${media} min (média)`] as [number, string]] : []),
+              [10, '10 min'],
+              [15, '15 min'],
+              [25, '25 min'],
+              [30, '30 min'],
+            ]}
             aoTocar={m => {
               setTempo(false);
               iniciar(t.id, t.title, m);
@@ -355,7 +378,11 @@ function Concluir({ t, aoFeito, contorno }: { t: Tarefa; aoFeito: () => void; co
           </Texto>
         </View>
       ) : null}
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded: abrir }} onPress={() => setAbrir(v => !v)} className="mt-1 min-h-toque flex-row items-center justify-center gap-2">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: abrir }}
+        onPress={() => setAbrir(v => !v)}
+        className="mt-1 min-h-toque flex-row items-center justify-center gap-2">
         <Texto estilo="detalhe" tom="suave">
           {junto ? 'Quem fez, que dia e quanto tempo' : 'Que dia e quanto tempo'}
         </Texto>
@@ -423,7 +450,12 @@ function Concluir({ t, aoFeito, contorno }: { t: Tarefa; aoFeito: () => void; co
 function LinhaPasso({ p, aoMarcar, aoTirar, aoComprar }: { p: Passo; aoMarcar: () => void; aoTirar?: () => void; aoComprar?: () => void }) {
   return (
     <View className="min-h-toque flex-row items-center border-b border-border pl-2 pr-1 last:border-b-0">
-      <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: p.done }} accessibilityLabel={p.t} onPress={aoMarcar} className="min-h-toque flex-1 flex-row items-center gap-3 px-2 py-2">
+      <Pressable
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: p.done }}
+        accessibilityLabel={p.t}
+        onPress={aoMarcar}
+        className="min-h-toque flex-1 flex-row items-center gap-3 px-2 py-2">
         <Icone icone={p.done ? Check : Circle} tamanho={20} cor={p.done ? 'success' : 'muted-foreground'} />
         <View className="flex-1">
           <Texto className={p.done ? 'text-muted-foreground line-through' : undefined}>{p.t}</Texto>
@@ -438,7 +470,11 @@ function LinhaPasso({ p, aoMarcar, aoTirar, aoComprar }: { p: Passo; aoMarcar: (
         </View>
       </Pressable>
       {aoComprar && !p.shop && !p.done ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={`Pôr ${p.t} na lista de Compras`} onPress={aoComprar} className="min-h-toque min-w-toque items-center justify-center">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Pôr ${p.t} na lista de Compras`}
+          onPress={aoComprar}
+          className="min-h-toque min-w-toque items-center justify-center">
           <Icone icone={ShoppingCart} tamanho={18} cor="muted-foreground" />
         </Pressable>
       ) : null}
@@ -459,7 +495,8 @@ function Passos({ passos, aoMudar }: { passos: Passo[]; aoMudar: (p: Passo[]) =>
   const campo = useRef<CampoRef>(null);
   /* põe na lista (o mesmo item já lá conta como posto) e marca o passo; o Desfazer tira dos dois */
   const comprar = (p: Passo) => {
-    const nome = compraDoPasso(p), r = anotarItem(nome);
+    const nome = compraDoPasso(p),
+      r = anotarItem(nome);
     if (!r.ja && !r.desfazer) return;
     aoMudar(passos.map(x => (x.id === p.id ? { ...x, shop: true } : x)));
     aviso(`${nome} na lista de Compras`, {
@@ -501,7 +538,12 @@ function Passos({ passos, aoMudar }: { passos: Passo[]; aoMudar: (p: Passo[]) =>
           accessibilityLabel="Novo passo"
           className="min-h-toque min-w-0 flex-1 font-regular text-corpo text-foreground"
         />
-        <Pressable accessibilityRole="button" accessibilityLabel="Adicionar passo" disabled={!texto.trim()} onPress={pôr} className="min-h-toque min-w-toque items-center justify-center disabled:opacity-40">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Adicionar passo"
+          disabled={!texto.trim()}
+          onPress={pôr}
+          className="min-h-toque min-w-toque items-center justify-center disabled:opacity-40">
           <Icone icone={Plus} tamanho={22} />
         </Pressable>
       </View>

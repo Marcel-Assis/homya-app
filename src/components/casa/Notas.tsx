@@ -4,26 +4,10 @@
    no fim; já gravada: "Salvar" no alto, que também vale ao fechar. A de outra pessoa só se lê e se transforma. */
 import { useMemo, useState } from 'react';
 import { Pressable, Share, View } from 'react-native';
-import {
-  Archive,
-  Bell,
-  Bookmark,
-  CalendarClock,
-  Check,
-  CheckSquare,
-  Folder,
-  ListChecks,
-  Lock,
-  NotebookPen,
-  Plus,
-  Search,
-  Send,
-  ShoppingCart,
-  X,
-} from 'lucide-react-native';
+import { Archive, Bell, Bookmark, CalendarClock, Check, CheckSquare, Folder, ListChecks, Lock, NotebookPen, Plus, Search, Send, ShoppingCart, X } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { Botao, Campo, Fichas, Grupo, Icone, Janela, Linha, LinhaChave, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
+import { Botao, Campo, Fichas, Grupo, Icone, Janela, Linha, LinhaChave, QuemVe, Segmentado, Texto, Vazio, useAberta, useAviso } from '@/components/ui';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { novoId } from '@/dados/fila';
@@ -55,7 +39,7 @@ import {
   type Visao,
 } from '@/dados/regras/notas';
 import { diaLocal, hojeStr } from '@/lib/datas';
-import { DiaEHora, lerHora } from './Quando';
+import { LinhasDiaHora, lerHora } from './Quando';
 
 type Form = {
   id: string | null;
@@ -161,7 +145,8 @@ export function JanelaNotas({ aberta, aoFechar, inicio = 'house' }: { aberta: bo
     if (pg.p === 'nota' && !gravar('fechar')) return;
     setPg({ p: 'lista' });
   };
-  const titulo = pg.p === 'lista' ? 'Anotações' : pg.sec === 'rem' ? 'Lembrete' : pg.sec === 'vence' ? 'Vence em' : pg.sec === 'pasta' ? 'Pasta' : n0 ? 'Anotação' : 'Nova anotação';
+  const titulo =
+    pg.p === 'lista' ? 'Anotações' : pg.sec === 'rem' ? 'Lembrete' : pg.sec === 'vence' ? 'Vence em' : pg.sec === 'pasta' ? 'Pasta' : n0 ? 'Anotação' : 'Nova anotação';
   return (
     <Janela
       aberta={aberta}
@@ -234,13 +219,26 @@ function Lista({ visao, setVisao, abrir }: { visao: Visao; setVisao: (v: Visao) 
       ))}
       {!xs.length ? (
         q.trim() ? (
-          <Vazio icone={Search} titulo="Nada encontrado" texto={`Nenhuma anotação com “${q.trim()}”. Tente outra palavra.`} botao={{ titulo: 'Limpar busca', aoTocar: () => setQ('') }} />
+          <Vazio
+            icone={Search}
+            titulo="Nada encontrado"
+            texto={`Nenhuma anotação com “${q.trim()}”. Tente outra palavra.`}
+            botao={{ titulo: 'Limpar busca', aoTocar: () => setQ('') }}
+          />
         ) : v === 'mine' ? (
           <Vazio icone={NotebookPen} titulo="Suas anotações" texto="Guarde ideias, listas e o que quiser lembrar. Só você vê o que está aqui." />
         ) : (
           <>
             <Vazio icone={NotebookPen} titulo={varias ? 'Nada da casa ainda' : 'Nenhuma anotação ainda'} texto="Anote o que todos precisam saber, como a senha do Wi-Fi:" />
-            <Fichas rotulo="Modelos" opcoes={modelosEm(notas, varias ? 'house' : 'all').slice(0, 3).map(m => [m[0], m[1]] as [string, string])} valor={null} aoTocar={modelo} className="mb-6 justify-center" />
+            <Fichas
+              rotulo="Modelos"
+              opcoes={modelosEm(notas, varias ? 'house' : 'all')
+                .slice(0, 3)
+                .map(m => [m[0], m[1]] as [string, string])}
+              valor={null}
+              aoTocar={modelo}
+              className="mb-6 justify-center"
+            />
           </>
         )
       ) : null}
@@ -272,7 +270,11 @@ function LinhaNota({ n, minha, busca, varias, aoTocar }: { n: Nota; minha: boole
   const autor = dados.membros.find(m => m.user_id === n.created_by);
   const cadeado = minha && n.private && varias && busca;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`Abrir ${tituloDa(n)}, ${d.texto}`} onPress={aoTocar} className="min-h-toque flex-row items-center gap-3 px-4 py-3 active:bg-accent">
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Abrir ${tituloDa(n)}, ${d.texto}`}
+      onPress={aoTocar}
+      className="min-h-toque flex-row items-center gap-3 px-4 py-3 active:bg-accent">
       <View className="flex-1">
         <Texto numberOfLines={2}>{tituloDa(n)}</Texto>
         <View className="flex-row items-center gap-1">
@@ -310,6 +312,7 @@ function Edicao({
   aoSair: () => void;
   antes: () => boolean;
 }) {
+  const lin = useAberta();
   const { dados } = useDados();
   const { itens: gravarItens, arquivar, excluir } = useNotas();
   const aviso = useAviso();
@@ -396,20 +399,9 @@ function Edicao({
         <Botao tipo="texto" icone={ListChecks} titulo="Adicionar lista com caixinhas" className="mb-4 self-start" onPress={() => setF(x => ({ ...x, lista: true }))} />
       )}
       {varias ? (
-        <View className="mb-6">
-          <Texto estilo="rotulo" tom="suave" className="mb-2 ml-2 normal-case tracking-normal">
-            Quem vê
-          </Texto>
-          <Segmentado
-            rotulo="Quem vê"
-            opcoes={[
-              ['0', 'A casa'],
-              ['1', 'Só eu'],
-            ]}
-            valor={f.priv ? '1' : '0'}
-            aoMudar={v => setF(x => ({ ...x, priv: v === '1' }))}
-          />
-        </View>
+        <Grupo>
+          <QuemVe soEu={f.priv} aoMudar={v => setF(x => ({ ...x, priv: v }))} aberta={lin.aberta === 've'} aoAbrir={() => lin.abrir('ve')} />
+        </Grupo>
       ) : null}
       <Grupo rotulo="Mais opções">
         <Linha icone={Bell} titulo="Lembrete" valor={lembrete} aoTocar={() => ir('rem')} />
@@ -532,26 +524,28 @@ function Secao({
 }) {
   const [emoji, setEmoji] = useState('');
   const [nome, setNome] = useState('');
+  const lin = useAberta();
   if (sec === 'rem')
     return (
       <>
-        <DiaEHora
-          dia={f.dia}
-          hora={f.hora}
-          horas={['08:00', '12:00', '18:00', '20:00']}
-          aoDia={d => {
-            setF(x => ({ ...x, dia: d, hora: x.hora || '09:00' }));
-            limpar();
-          }}
-          aoHora={h => {
-            setF(x => ({ ...x, hora: h, dia: x.dia || hojeStr() }));
-            limpar();
-          }}
-          erro={erro?.k === 'rem' ? erro.m : null}
-        />
-        <Texto estilo="detalhe" tom="suave" className="mb-6 px-2">
-          O celular avisa só você, no dia e na hora.
-        </Texto>
+        <Grupo nota="O celular avisa só você, no dia e na hora.">
+          <LinhasDiaHora
+            aberta={lin.aberta}
+            aoAbrir={k => lin.setAberta(k)}
+            dia={f.dia}
+            hora={f.hora}
+            horas={['08:00', '12:00', '18:00', '20:00']}
+            aoDia={d => {
+              setF(x => ({ ...x, dia: d, hora: x.hora || '09:00' }));
+              limpar();
+            }}
+            aoHora={h => {
+              setF(x => ({ ...x, hora: h, dia: x.dia || hojeStr() }));
+              limpar();
+            }}
+            erro={erro?.k === 'rem' ? erro.m : null}
+          />
+        </Grupo>
         {f.dia ? <Botao tipo="perigo" titulo="Tirar o lembrete" onPress={() => setF(x => ({ ...x, dia: '', hora: '' }))} /> : null}
       </>
     );
@@ -587,7 +581,12 @@ function Secao({
     <>
       {pastas.length ? (
         <>
-          <Fichas rotulo="Pastas" opcoes={pastas.map(p => [p, p] as [string, string])} valor={f.pasta || null} aoTocar={p => setF(x => ({ ...x, pasta: x.pasta === p ? '' : p }))} />
+          <Fichas
+            rotulo="Pastas"
+            opcoes={pastas.map(p => [p, p] as [string, string])}
+            valor={f.pasta || null}
+            aoTocar={p => setF(x => ({ ...x, pasta: x.pasta === p ? '' : p }))}
+          />
           <View className="h-5" />
         </>
       ) : null}
@@ -596,7 +595,14 @@ function Secao({
           <Campo rotulo="Emoji" value={emoji} onChangeText={setEmoji} placeholder="🙂" maxLength={8} />
         </View>
         <View className="flex-1">
-          <Campo rotulo={pastas.length ? 'Ou uma pasta nova' : 'Pasta nova'} value={nome} onChangeText={setNome} maxLength={21} placeholder="Ideias, Viagem, Receitas" onSubmitEditing={usar} />
+          <Campo
+            rotulo={pastas.length ? 'Ou uma pasta nova' : 'Pasta nova'}
+            value={nome}
+            onChangeText={setNome}
+            maxLength={21}
+            placeholder="Ideias, Viagem, Receitas"
+            onSubmitEditing={usar}
+          />
         </View>
       </View>
       {nome.trim() ? <Botao titulo={`Usar “${pastaNova(emoji, nome)}”`} className="mb-4" onPress={usar} /> : null}

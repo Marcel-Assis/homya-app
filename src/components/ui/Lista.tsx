@@ -2,7 +2,7 @@
    Caixa preta (ou branca) com borda fina e cantos de 18 px, como na Ticto. Linha que abre algo tem ›; o valor escolhido fica em cinza à direita. Ícone em tom sobre tom (fundo secondary). */
 import { Children, Fragment, useState, type ReactNode } from 'react';
 import { Pressable, Switch, View } from 'react-native';
-import { Check, ChevronDown, ChevronRight, type LucideIcon } from 'lucide-react-native';
+import { Check, ChevronDown, ChevronRight, Eye, type LucideIcon } from 'lucide-react-native';
 
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
@@ -135,7 +135,7 @@ export function Escolha<T extends string | number>({
   mostra?: string;
   extra?: ReactNode;
 }) {
-  const nome = mostra ?? opcoes.find(o => o[0] === valor)?.[1] ?? '';
+  const nome = mostra ?? opcoes.find(o => o[0] === valor)?.[1] ?? 'Escolher';
   return (
     <View>
       <Pressable
@@ -182,4 +182,37 @@ export function Escolha<T extends string | number>({
 export function useAberta() {
   const [aberta, setAberta] = useState<string | null>(null);
   return { aberta, abrir: (k: string) => setAberta(x => (x === k ? null : k)), fechar: () => setAberta(null), setAberta };
+}
+
+/* "Quem vê" em linha (A casa | Só eu, nessa ordem), dentro de um Grupo */
+export function QuemVe({
+  soEu,
+  aoMudar,
+  aberta,
+  aoAbrir,
+  titulo = 'Quem vê',
+}: {
+  soEu: boolean;
+  aoMudar: (soEu: boolean) => void;
+  aberta: boolean;
+  aoAbrir: () => void;
+  titulo?: string;
+}) {
+  return (
+    <Escolha
+      titulo={titulo}
+      icone={Eye}
+      opcoes={[
+        ['casa', 'A casa'],
+        ['eu', 'Só eu'],
+      ]}
+      valor={soEu ? 'eu' : 'casa'}
+      aoEscolher={v => {
+        aoMudar(v === 'eu');
+        if (aberta) aoAbrir();
+      }}
+      aberta={aberta}
+      aoAbrir={aoAbrir}
+    />
+  );
 }

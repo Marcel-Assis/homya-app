@@ -68,7 +68,17 @@ function Form({ e, dia, aoFechar }: { e: Compromisso | null; dia: string; aoFech
       <Campo rotulo="O quê" value={f.titulo} onChangeText={v => mudar({ titulo: v })} placeholder="Dentista" maxLength={120} autoFocus={!e} erro={erro.titulo} />
       {/* quando e quem vê em linhas, como na Nova tarefa (Gus 22/10) */}
       <Grupo>
-        <LinhasDiaHora dia={f.dia} hora={f.hora} aoDia={d => mudar({ dia: d, ate: f.ate && f.ate <= d ? '' : f.ate })} aoHora={h => mudar({ hora: lerHora(h) ?? h })} horas={HORAS} erro={erro.hora} semHora aberta={aberta} aoAbrir={setAberta} />
+        <LinhasDiaHora
+          dia={f.dia}
+          hora={f.hora}
+          aoDia={d => mudar({ dia: d, ate: f.ate && f.ate <= d ? '' : f.ate })}
+          aoHora={h => mudar({ hora: lerHora(h) ?? h })}
+          horas={HORAS}
+          erro={erro.hora}
+          semHora
+          aberta={aberta}
+          aoAbrir={setAberta}
+        />
         {!f.todoAno ? (
           <Escolha
             titulo="Até quando"
