@@ -10,6 +10,7 @@ import { Calendar, ChartColumn, CircleHelp, FileText, Gem, House, Inbox, KeyRoun
 import { Capa, Fichas, Grupo, Linha, Texto } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { JanelaAjuda, JanelaFale, JanelaMensagens, JanelaNovidades } from '@/components/eu/Ajuda';
+import { JanelaSuporte } from '@/components/eu/Suporte';
 import { JanelaCasas } from '@/components/eu/Casas';
 import { JanelaAjustes, JanelaAparencia } from '@/components/eu/Ajustes';
 import { JanelaExcluir, JanelaSenha, abrirPrivacidade, abrirTermos } from '@/components/eu/Conta';
@@ -42,7 +43,7 @@ export default function Eu() {
   const { dados } = useDados();
   const { ctx } = useHabitos();
   const { ctx: ctxP, jogo, ligados, plano, cheio, ocultos } = usePerfil();
-  const [janela, setJanela] = useState<'' | 'casas' | 'ideias' | 'respirar' | 'ajustes' | 'aparencia' | 'excluir' | 'senha' | 'ajuda' | 'novidades' | 'fale' | 'mensagens'>('');
+  const [janela, setJanela] = useState<'' | 'casas' | 'ideias' | 'respirar' | 'ajustes' | 'aparencia' | 'excluir' | 'senha' | 'ajuda' | 'novidades' | 'fale' | 'mensagens' | 'suporte'>('');
   const [perfil, setPerfil] = useState<'editar' | 'bordas' | null>(null);
   const [planos, setPlanos] = useState<string | null>(null);
   const [habito, setHabito] = useState<AlvoHabito>(null);
@@ -190,9 +191,10 @@ export default function Eu() {
 
       <JanelaCasas aberta={janela === 'casas'} aoFechar={() => setJanela('')} />
       <JanelaSenha aberta={janela === 'senha'} aoFechar={() => setJanela('')} />
-      <JanelaAjuda aberta={janela === 'ajuda'} aoFechar={() => setJanela('')} aoFalar={() => setJanela('fale')} />
+      <JanelaAjuda aberta={janela === 'ajuda'} aoFechar={() => setJanela('')} aoFalar={() => setJanela('fale')} aoSuporte={() => setJanela('suporte')} />
       <JanelaNovidades aberta={janela === 'novidades'} avisos={equipe.avisos} aoFechar={() => setJanela('')} />
       <JanelaFale aberta={janela === 'fale'} aoFechar={() => setJanela('')} />
+      <JanelaSuporte aberta={janela === 'suporte'} aoFechar={() => setJanela('')} />
       <JanelaMensagens aberta={janela === 'mensagens'} respostas={equipe.respostas} aoFechar={() => setJanela('')} />
     </Tela>
   );
