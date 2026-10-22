@@ -279,17 +279,18 @@ export const tarefasDoComodo = (c: CtxCasa, id: string) =>
   c.tarefas
     .filter(t => t.status === 'open' && comodosDaTarefa(t).includes(id) && (!t.private || t.created_by === c.eu))
     .sort((a, b) => a.due_date.localeCompare(b.due_date) || a.title.localeCompare(b.title));
-/* a linha curta do bloco do cômodo: o que pede ação primeiro (atrasadas, sua vez hoje), depois quando é a próxima; o nome das tarefas fica na janela */
+/* a linha curta do bloco do cômodo: o que pede ação primeiro (atrasadas, sua vez hoje), depois quando é a próxima; o nome das tarefas fica na janela.
+   O verbo vai junto ("Limpar em 3 dias"), para não se confundir com o "Limpo há 3 dias" do cômodo ao lado */
 export function resumoDoComodo(c: CtxCasa, id: string): { texto: string; estado: 'atrasado' | 'hoje' | 'ok' | 'normal' } {
   const ts = tarefasDoComodo(c, id).filter(t => !ehBloco(t, c.tarefas));
   const atr = ts.filter(t => t.due_date < c.hoje).length;
   if (atr) return { texto: atr === 1 ? '1 atrasada' : `${atr} atrasadas`, estado: 'atrasado' };
   const hj = ts.filter(t => t.due_date === c.hoje);
-  if (hj.length) return { texto: hj.some(t => t.assigned_to === c.eu) ? 'Sua vez hoje' : 'Hoje', estado: 'hoje' };
+  if (hj.length) return { texto: hj.some(t => t.assigned_to === c.eu) ? 'Sua vez hoje' : 'Limpar hoje', estado: 'hoje' };
   const prox = ts[0];
   if (prox) {
     const n = diasEntre(c.hoje, prox.due_date);
-    return { texto: n === 1 ? 'Amanhã' : `Em ${n} dias`, estado: 'normal' };
+    return { texto: n === 1 ? 'Limpar amanhã' : `Limpar em ${n} dias`, estado: 'normal' };
   }
   const u = ultimaVez(c, id);
   return u ? { texto: u.texto.replace(/^l/, 'L'), estado: u.atrasado ? 'atrasado' : 'ok' } : { texto: 'Sem tarefas', estado: 'normal' };

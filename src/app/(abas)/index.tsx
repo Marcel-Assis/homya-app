@@ -27,6 +27,7 @@ import { MOEDAS } from '@/dados/regras/dinheiro';
 import { useDados } from '@/dados/dados';
 import { useCtxHabitos } from '@/dados/habitos';
 import { cortar, ehMinha, montarHoje, type Conta, type ItemHoje } from '@/dados/regras/hoje';
+import { filtrar } from '@/dados/regras/tarefas';
 import { carroNoHoje, filmesNoHoje, habitosNoHoje } from '@/dados/regras/hoje-mais';
 import type { ItemCarro } from '@/dados/regras/carro';
 import { useSessao } from '@/dados/sessao';
@@ -246,7 +247,7 @@ export default function Hoje() {
         {nCompras && bloco('mercado') ? (
           <Linha icone={ShoppingCart} titulo="Mercado" valor={`${nCompras} ${nCompras === 1 ? 'item' : 'itens'}`} aoTocar={() => router.navigate('/compras')} />
         ) : null}
-        <Linha icone={ListChecks} titulo="Todas as tarefas" valor={String(dados.tarefas.filter(t => t.status === 'open').length)} aoTocar={() => router.navigate('/tarefas')} />
+        <Linha icone={ListChecks} titulo="Suas tarefas" valor={String(filtrar(dados.tarefas, 'seu', eu ?? '', dados.membros).length)} aoTocar={() => router.navigate('/tarefas')} />
         {P.resto.length ? <Linha icone={Bell} titulo="Para você responder" valor={String(P.n)} aoTocar={sino.abrir} /> : null}
       </Grupo>
 

@@ -137,7 +137,8 @@ export default function Analises() {
                     <Texto estilo="numero" className={brl(A.total).length > 10 ? 'text-[22px] leading-[30px]' : undefined} numberOfLines={1} adjustsFontSizeToFit>
                       {brl(A.total)}
                     </Texto>
-                    {A.ate ? (
+                    {/* em "Seu" com mais gente na casa, o total conta a sua parte da casa e o "até hoje" não: os dois não fechariam */}
+                    {A.ate && !A.T.M.parteCasa ? (
                       <Texto estilo="detalhe" tom="suave" className="mt-1">
                         {`saiu até hoje ${brl(A.ate.agora)}${A.ate.antes > 0 ? ` · ${brl(A.ate.antes)} até ${curto(A.ate.dia)}` : ''}`}
                       </Texto>

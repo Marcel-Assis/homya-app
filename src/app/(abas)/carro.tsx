@@ -136,7 +136,7 @@ export default function CarroTela() {
         <Texto estilo="detalhe" tom="suave" className="mb-3 px-2">
           {E.proprio
             ? `${V.no}, o etanol compensa até ${brl(E.ate)} o litro (${E.ke!.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} km/L com etanol, ${E.kg!.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} com gasolina).`
-            : `O etanol compensa até ${brl(E.ate)} o litro (70% da gasolina). Com tanques cheios dos dois, a conta passa a ser a ${V.d}.`}
+            : `O etanol compensa até ${brl(E.ate)} o litro (70% da gasolina). Depois de encher o tanque com cada um, a conta passa a usar o consumo ${V.d}.`}
         </Texto>
       ) : null}
       <View className="h-3" />
