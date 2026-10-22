@@ -224,6 +224,14 @@ projeto de produção do Supabase: só com o ok do Marcel ou do Gus):
   período contra a verba, o que mais pesa e o que comprar, com a troca mais barata. O alvo (`cfg.kt` ou `cfg.body`, em
   `regras/habitos/energia.ts`) vem do corpo (Mifflin-St Jeor, perder −500, ganhar +300) ou é escrito; o treino e a corrida do dia
   somam a ele. As refeições com horário entram no Hoje (`refeicoesNoHoje`), e o círculo marca que comeu.
+- **Medidas caseiras na dieta** (DIET_MED do PWA): no alimento, "medida" e quantas (colher, xícara, copo, concha, escumadeira,
+  fatia, pedaço, scoop). Salvar guarda o peso em `q` e a medida em `m`/`mq` (`MEDIDAS`, `pesoDaMedida` em `regras/habitos/dieta.ts`).
+- **Pausar por uns dias** (SHEETS.away do PWA, v140): Eu › Ajustes. Grava `set_away` (a sequência lê `perfil.pausas`) e pausa os seus
+  hábitos ativos até a data (`PausarDias` em `eu/Ajustes.tsx`, regras `novaPausa`/`pausaDeAgora` em `regras/pontos.ts`).
+- **Editar Compras** (listaedit do PWA, as mesmas chaves em `telas.compras`): no fim do Mercado, esconde o dia do mercado, a verba na
+  linha, a previsão e as sugestões (`BLOCOS_COMPRAS`).
+- **Código de suporte** (`eu/Suporte.tsx`): Eu › Ajuda › Código de suporte (`create_support_code`, vale 24 horas).
+- **Outras listas**: repetir também a cada 15 dias.
 - **Todo mês nos seus gastos** (Mobills, Rocket Money): em Dinheiro, o gasto que se repete por 2 meses ou mais com valor parecido
   vira sugestão de conta (`regras/assinaturas.ts`); "Não é" esconde neste aparelho.
 - **Limites do mês** (YNAB): com o Plano feito, Dinheiro mostra quanto ainda dá em cada tipo, e o Novo gasto diz "ainda dá R$ X".
