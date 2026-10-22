@@ -40,7 +40,26 @@ import { cfgCalma, sessoesHoje } from '@/dados/regras/habitos/respirar';
 import { cfgLuta, lutaHoje, lutaTexto } from '@/dados/regras/habitos/luta';
 import { erroDoRegistro, livroAtual, livros, livrosDepois, paginas, paginasDoRegistro, previsao, cfgDosLivros } from '@/dados/regras/habitos/leitura';
 import { diaDoCiclo, FLUXOS, infoCiclo, limparInfo, listaDeSintomas, AVISO_CICLO } from '@/dados/regras/habitos/ciclo';
-import { avisoDoPlano, cfgDieta, diaDeDieta, feitas, horaDaRefeicao, alimentosTexto, planoDaLista } from '@/dados/regras/habitos/dieta';
+import {
+  avisoDoPlano,
+  BASE_DIETA,
+  cfgDieta,
+  diaDeDieta,
+  feitas,
+  grupoTexto,
+  horaDaRefeicao,
+  infoDoAlimento,
+  alimentosTexto,
+  OPCOES_PERIODO_DIETA,
+  PERIODOS_DIETA,
+  planoDaLista,
+  quantoTexto,
+  somaDaDieta,
+  somaKcal,
+  trocas,
+  type PeriodoDieta,
+} from '@/dados/regras/habitos/dieta';
+import { alvoKcal, corpoDe, gastoDoDia, somaProteina } from '@/dados/regras/habitos/energia';
 import { cfgDe } from '@/dados/regras/habitos';
 import { cfgParar, economia, recorde } from '@/dados/regras/habitos/parar';
 import { useDinheiro } from '@/dados/dinheiro';
@@ -827,7 +846,7 @@ function Ciclo({ g, c }: Props) {
   );
 }
 
-/* ---------- dieta: as refeições de hoje e pôr na lista ---------- */
+/* ---------- dieta: as kcal de hoje, as refeições, quanto custa no período e pôr na lista ---------- */
 function Dieta({ g, c }: Props) {
   const { definirDia } = useHabitos();
   const { dados } = useDados();
@@ -836,20 +855,26 @@ function Dieta({ g, c }: Props) {
   const cf = cfgDieta(g),
     on = diaDeDieta(cf, c.hoje),
     d = feitas(g, c);
+  const [per, setPer] = useState<PeriodoDieta>(cf.per);
+  const [aberto, setAberto] = useState<string | null>(null);
   const alternar = (id: string, n: string) => {
     const L = d.includes(id) ? d.filter(x => x !== id) : [...d, id];
     const desfazer = definirDia(g, L.length, c.hoje, null, L.length ? { m: L } : null);
     aviso(d.includes(id) ? `Refeição desmarcada: ${n}` : `Refeição marcada: ${n}`, { desfazer });
   };
   const porNaLista = () => {
-    const P = planoDaLista(cf, cf.per, c.precos || [], dados.compras, new Set(dados.frequentes.filter(f => (f as { stock?: number }).stock === 2).map(f => chaveProduto(f.title))));
+    const P = planoDaLista(cf, per, c.precos || [], dados.compras, new Set(dados.frequentes.filter(f => (f as { stock?: number }).stock === 2).map(f => chaveProduto(f.title))));
     const volta = P.add.map(x => anotarItem(`${x.title}`, x.quantity).desfazer).filter(Boolean) as (() => void)[];
     aviso(avisoDoPlano(P), volta.length ? { desfazer: () => volta.forEach(f => f()) } : undefined);
   };
+  const S0 = somaDaDieta(cf, per, c.precos || []),
+    pw = PERIODOS_DIETA[per][2],
+    pesa = S0.bud && S0.tot > S0.bud && S0.L[0]?.cost ? S0.L[0] : null;
   return (
     <View className="mb-6">
+      {on ? <KcalDeHoje g={g} c={c} /> : null}
       {on ? (
-        <Grupo rotulo="Refeições de hoje">
+        <Grupo rotulo="Refeições de hoje" nota="Marque o que comeu. Com horário, a refeição também aparece no Hoje.">
           {cf.meals.map(m => (
             <LinhaItem
               key={m.id}
@@ -865,7 +890,95 @@ function Dieta({ g, c }: Props) {
       ) : (
         <Nota>Hoje é dia livre na dieta.</Nota>
       )}
+      {S0.L.length ? (
+        <>
+          <View className="mb-4">
+            <Segmentado rotulo="Período" opcoes={OPCOES_PERIODO_DIETA} valor={per} aoMudar={(v: PeriodoDieta) => (setPer(v), setAberto(null))} />
+          </View>
+          <View className="mb-6 overflow-hidden rounded-lg border border-border bg-card p-4">
+            <FioDoAlto />
+            <Texto estilo="detalhe" tom="suave">{`Estimativa ${pw.replace(/^na /, 'da ').replace(/^no /, 'do ')}`}</Texto>
+            <Texto estilo="numero" className="mb-2">
+              {brl(S0.tot)}
+            </Texto>
+            {S0.bud ? <Barra pct={S0.tot / S0.bud} rotulo={`Verba: ${Math.round((S0.tot / S0.bud) * 100)}%`} cor="grafico-2" /> : null}
+            <Texto estilo="detalhe" tom="suave" className="mt-2">
+              {S0.bud ? `Verba ${brl(S0.bud)} · ` : 'Sem verba: ponha uma em Mudar'}
+              {S0.bud ? <Texto estilo="detalhe" tom={S0.tot > S0.bud ? 'atrasado' : 'suave'}>{S0.tot > S0.bud ? `${brl(S0.tot - S0.bud)} acima` : `ainda sobra ${brl(S0.bud - S0.tot)}`}</Texto> : null}
+              {S0.none ? ` · ${S0.none} sem preço` : ''}
+            </Texto>
+          </View>
+          {pesa ? <Nota>{`O que mais pesa: ${pesa.n.toLowerCase()}, ${Math.round(((pesa.cost || 0) / S0.tot) * 100)}% ${pw.replace(/^na /, 'da ').replace(/^no /, 'do ')}. Toque nele para ver uma troca mais barata.`}</Nota> : null}
+          <Grupo
+            rotulo={`O que comprar ${pw}`}
+            nota={`Preço da última compra, o mesmo da Lista de Compras${cf.ppl > 1 ? `, para ${cf.ppl} pessoas` : ''}. O valor é o que você come; o que sobra do pacote fica para o próximo período.`}>
+            {S0.L.map(x => {
+              const T = aberto === x.key ? trocas(x.fd, c.precos || [], per, cf.ppl) : [];
+              return (
+                <View key={x.key}>
+                  <Linha
+                    titulo={x.n}
+                    detalhe={[
+                      quantoTexto(x.dim, x.amt, x.n),
+                      x.cost == null ? 'sem preço' : x.pack ? `compra ${x.pack.t}` : x.pr?.src === 'you' ? 'seu preço' : `${brl(x.pr!.up)}/${BASE_DIETA[x.dim]}`,
+                    ].join(' · ')}
+                    valor={x.cost == null ? '—' : brl(x.cost)}
+                    aoTocar={() => setAberto(aberto === x.key ? null : x.key)}
+                  />
+                  {aberto === x.key ? (
+                    <Texto estilo="detalhe" tom="suave" className="px-4 pb-3" accessibilityLiveRegion="polite">
+                      {T.length
+                        ? `Troca mais barata, com a mesma ${grupoTexto(infoDoAlimento(x.n)?.grp || 'p')}: ${T.map(t => `${t.n.toLowerCase()} (${t.q} ${t.u}), ${brl(t.save)} a menos ${pw}`).join('; ')}.`
+                        : 'Sem troca mais barata nas suas compras.'}
+                    </Texto>
+                  ) : null}
+                </View>
+              );
+            })}
+          </Grupo>
+        </>
+      ) : null}
       <Botao titulo="Pôr na lista de Compras" tipo="contorno" icone={ShoppingCart} onPress={porNaLista} />
+    </View>
+  );
+}
+/* as kcal de hoje contra o alvo (MyFitnessPal, Yazio): o que já comeu das refeições marcadas, o alvo com o treino e a corrida do
+   dia somados, e a proteína; sem alvo, a referência é o total que a dieta planeja para o dia */
+function KcalDeHoje({ g, c }: Props) {
+  const cf = cfgDieta(g),
+    d = feitas(g, c),
+    plano = somaKcal(cf.meals),
+    comeu = Math.round(somaKcal(cf.meals.filter(m => d.includes(m.id))).k),
+    prot = somaProteina(cf.meals.filter(m => d.includes(m.id))),
+    protPlano = somaProteina(cf.meals),
+    alvo0 = alvoKcal(g.cfg),
+    corpo = corpoDe(g.cfg),
+    gasto = corpo ? gastoDoDia(c, corpo.kg) : { treino: 0, corrida: 0, total: 0 },
+    alvo = alvo0 ? alvo0 + gasto.total : Math.round(plano.k / 10) * 10;
+  if (!(alvo > 0)) return null;
+  const nf = (v: number) => Math.round(v).toLocaleString('pt-BR'),
+    falta = alvo - comeu;
+  const partes = [
+    protPlano > 0 ? `proteína ${prot} de ${protPlano} g` : '',
+    gasto.treino ? `treino +${nf(gasto.treino)}` : '',
+    gasto.corrida ? `corrida +${nf(gasto.corrida)}` : '',
+  ].filter(Boolean);
+  return (
+    <View className="mb-6 overflow-hidden rounded-lg border border-border bg-card p-4" accessible accessibilityLabel={`${nf(comeu)} de ${nf(alvo)} kcal hoje`}>
+      <FioDoAlto />
+      <Texto estilo="detalhe" tom="suave">
+        {alvo0 ? 'Kcal de hoje' : 'Kcal de hoje, pelo plano'}
+      </Texto>
+      <Texto estilo="numero" className="mb-2">{`${nf(comeu)} de ${nf(alvo)}`}</Texto>
+      <Barra pct={comeu / alvo} rotulo="Kcal de hoje" />
+      <Texto estilo="detalhe" tom="suave" className="mt-2">
+        {(falta > 0 ? `Faltam ${nf(falta)} kcal` : falta < -50 ? `${nf(-falta)} kcal acima` : 'Dia completo') + (partes.length ? ` · ${partes.join(' · ')}` : '')}
+      </Texto>
+      {!alvo0 ? (
+        <Texto estilo="detalhe" tom="suave" className="mt-1">
+          Ponha o seu peso, altura e idade em Mudar para ter o alvo do dia.
+        </Texto>
+      ) : null}
     </View>
   );
 }

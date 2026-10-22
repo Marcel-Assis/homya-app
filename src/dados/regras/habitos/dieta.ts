@@ -37,7 +37,7 @@ export const OPCOES_PERIODO_DIETA: [PeriodoDieta, string][] = [
 export const MOSTRAR_DIETA: Record<string, string> = { ref: 'Refeições de hoje', kcal: 'Kcal de hoje', sem: 'Refeições da semana', gasto: 'Gasto com a dieta' };
 export const REFEICOES_INICIAIS = ['Café da manhã', 'Almoço', 'Lanche', 'Jantar'];
 const POR_DIA: Record<string, [Dim, number]> = { g: ['m', 0.001], un: ['u', 1], ml: ['v', 0.001] }; // por dia → medida das compras (kg, un, L)
-const BASE: Record<string, string> = { m: 'kg', v: 'L', u: 'un' };
+export const BASE_DIETA: Record<string, string> = { m: 'kg', v: 'L', u: 'un' };
 /* [nome, grupo, pronto → cru, nutriente principal por 100 g cru, (por unidade)]. Grupo: p proteína, l leguminosa, d leite e derivados, c carboidrato */
 const ALIMENTOS: [RegExp, string, number, number, number?][] = [
   [/arroz/, 'c', 0.4, 78],
@@ -309,7 +309,7 @@ export const quantoTexto = (dim: Dim, amt: number, n: string) =>
     ? (k => `${k} ${nomeDaUnidade({ n, u: 'un' }, k)}`)(Math.ceil(amt - 1e-9))
     : amt < 0.995
       ? `${Math.max(10, Math.round(amt * 100) * 10)} ${dim === 'm' ? 'g' : 'ml'}`
-      : `${fmt(Math.round(amt * 100) / 100)} ${BASE[dim]}`;
+      : `${fmt(Math.round(amt * 100) / 100)} ${BASE_DIETA[dim]}`;
 /* pacote fechado: comprado em pacote ou caixa, ou em "1 un" que é o pacote; sem compra, o pacote escrito pela pessoa */
 const fechado = (fd: Alimento, last: Ultima | null) =>
   last ? last.dim === 'p' || last.dim === 'c' || (last.dim === 'u' && last.fx !== 1) : !!(pacoteDoRotulo(fd) || (fd.u === 'un' && unidadeDe(fd.n).pk));
@@ -526,7 +526,22 @@ export const sugestoes = (m: Refeicao | null | undefined) => {
 };
 
 /* ---------- salvar: confere cada alimento e monta o cfg ---------- */
-export type FormDieta = { meals: Refeicao[]; per: PeriodoDieta; bud: string; wd: number[]; ppl: string; warn: boolean; show: string | null };
+export type FormDieta = {
+  meals: Refeicao[];
+  per: PeriodoDieta;
+  bud: string;
+  wd: number[];
+  ppl: string;
+  warn: boolean;
+  show: string | null;
+  /* o alvo de kcal escrito e o corpo para calcular (energia.ts); vazios, a dieta segue sem alvo */
+  kt?: string;
+  kg?: string;
+  cm?: string;
+  age?: string;
+  sex?: 'f' | 'm';
+  obj?: 'perder' | 'manter' | 'ganhar';
+};
 export type ErroDieta = { campo: string; frase: string; refeicao?: number; alimento?: number };
 export function montarDieta(
   f: FormDieta,
@@ -594,6 +609,18 @@ export function montarDieta(
     return {
       erro: { campo: 'bud', frase: `Verba de ${brl(bud)}? O campo enche pela direita, como no app do banco: para ${brl(bud * 100)}, escreva ${String(Math.round(bud * 100))}00.` },
     };
+  const kt = lerNumero(f.kt);
+  if (kt != null && kt > 0 && (kt < 800 || kt > 6000)) return { erro: { campo: 'kt', frase: 'Escreva o alvo em kcal por dia, de 800 a 6.000, como 2000.' } };
+  const kg = lerNumero(f.kg),
+    cm = lerNumero(f.cm),
+    age = lerNumero(f.age),
+    algum = [kg, cm, age].some(v => v != null && v > 0);
+  if (algum) {
+    if (!(kg != null && kg >= 30 && kg <= 300)) return { erro: { campo: 'kg', frase: 'Escreva o seu peso em kg, como 70.' } };
+    if (!(cm != null && cm >= 120 && cm <= 230)) return { erro: { campo: 'cm', frase: 'Escreva a altura em cm, como 170.' } };
+    if (!(age != null && age >= 14 && age <= 100)) return { erro: { campo: 'age', frase: 'Escreva a idade em anos, de 14 a 100.' } };
+  }
+  const body = algum ? { kg, cm: Math.round(cm!), age: Math.round(age!), sex: f.sex === 'm' ? 'm' : 'f', obj: f.obj || 'manter' } : null;
   const per = PERIODOS_DIETA[f.per] ? f.per : 'w',
     ppl = Math.min(20, Math.max(1, Math.round(num(lerNumero(f.ppl))) || 1));
   return {
@@ -611,6 +638,8 @@ export function montarDieta(
         warn: !!f.warn,
         show: f.show && MOSTRAR_DIETA[f.show] && f.show !== 'ref' ? f.show : null,
         meals,
+        ...(f.kt !== undefined ? { kt: kt != null && kt > 0 ? Math.round(kt) : null } : {}),
+        ...(f.kg !== undefined ? { body } : {}),
       },
     },
   };
