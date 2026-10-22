@@ -13,7 +13,8 @@ import { JanelaIdeias } from '@/components/tarefas/Ideias';
 import { JanelaProjetos } from '@/components/tarefas/Projetos';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
-import { Grupo, Icone, Linha, LinhaItem, FiltroFichas, Segmentado, Tela, Texto, Vazio, useAviso } from '@/components/ui';
+import { Grupo, Icone, Linha, LinhaItem, FiltroFichas, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
+import { Tela } from '@/components/ui/Tela';
 import { textoDoTempo, useCronometro } from '@/dados/cronometro';
 import { useDados } from '@/dados/dados';
 import { agrupar, comExtras, detalheDaTarefa, filtrar, porDia, type Filtro } from '@/dados/regras/tarefas';
@@ -24,7 +25,7 @@ import { diaLocal, hojeStr, hora } from '@/lib/datas';
 
 export default function Tarefas() {
   const { de, abrir: abrirPagina } = useLocalSearchParams<{ de?: string; abrir?: string }>();
-  const { dados, eu, concluir } = useDados();
+  const { dados, eu, concluir, desconcluir } = useDados();
   const aviso = useAviso();
   const anotar = useAbrirAnotar();
   const [vista, setVista] = useState<'lista' | 'dia' | 'mes'>('lista');
@@ -179,7 +180,17 @@ export default function Tarefas() {
             </Texto>
             <Icone icone={verFeitas ? ChevronDown : ChevronRight} tamanho={18} cor="muted-foreground" />
           </Pressable>
-          {verFeitas ? feitas.map(c => <LinhaItem key={c.id} titulo={c.title} feito />) : null}
+          {verFeitas
+            ? feitas.map(c => (
+                <LinhaItem
+                  key={c.id}
+                  titulo={c.title}
+                  feito
+                  rotuloConcluir={`Desmarcar ${c.title}`}
+                  aoDesmarcar={() => (desconcluir(c), aviso(`${c.title}: volta para a lista`))}
+                />
+              ))
+            : null}
         </Grupo>
       ) : null}
       {/* zona 6: o raro, no fim */}

@@ -7,6 +7,9 @@ import { deYmd, diaLocal, diasNoMes, mesChave, somarDias, somarMeses } from '@/l
 import { carroNoMes, carroVence, valorDoItem, type Abastecimento, type Carro, type ItemCarro } from './carro';
 import type { Compra } from './compras';
 import { contaNoMes, vencimento, type Conta, type Membro, type Pagamento } from './hoje';
+import { centavos, ehDividida, emReal, partesDaConta, partesPagas } from './partes';
+
+export { centavos, ehDividida, emReal, MOEDAS, partesDaConta, partesPagas, type ParteDe } from './partes';
 
 export type Renda = { user_id: string; amount: number; shared: boolean; currency: string | null; months: Record<string, number> | null };
 export type Extra = { id: string; user_id: string; title: string; amount: number; currency: string | null; month: string; recurring: boolean; private: boolean };
@@ -42,7 +45,6 @@ export type DadosDinheiro = {
   dividirMercado: boolean;
 };
 
-export const centavos = (v: number) => Math.round(v * 100) / 100;
 export const paga = (p?: Pagamento) => !!p && p.paid !== false;
 export const pagamentoDe = (c: Conta, k: string, ps: Pagamento[]) => ps.find(p => p.bill_id === c.id && String(p.month).slice(0, 10) === k);
 /* com que mês comparar: o anterior; na anual, o mesmo mês do ano passado */
@@ -53,17 +55,8 @@ export const parcelaNo = (c: Conta, k: string) => {
   const a = deYmd(inicio(c)), b = deYmd(k);
   return (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth() + 1;
 };
-export const ehDividida = (c: Conta) => !c.private && !!(c.split && Array.isArray(c.split.parts) && c.split.parts.length > 1);
 const ehDep = (m?: Membro) => m?.role === 'dependent';
 
-/* dólar e euro em real, pela cotação do dia (toBRL); sem cotação, null */
-export const MOEDAS: Record<string, string> = { USD: 'US$', EUR: '€' };
-export const emReal = (v: number | null | undefined, moeda: string | null | undefined, q: Cotacao | null) => {
-  if (v == null) return null;
-  if (!moeda || !MOEDAS[moeda]) return Number(v);
-  const x = q?.[moeda as keyof Cotacao];
-  return x ? centavos(Number(v) * x) : null;
-};
 
 /* o valor fixo de um mês: amount_hist guarda os valores antigos ([{ to, v }]: v vale nos meses antes de "to"), então mudar o valor
    não muda os meses passados ainda sem pagamento (fixedAt) */
@@ -102,35 +95,6 @@ export function valorDoMes(c: ContaDin, k: string, ps: Pagamento[], gs: Gasto[],
   return ant ? { v: Number(ant.amount), est: true } : { v: 0, est: true, nada: true };
 }
 
-/* ---------- conta dividida entre moradores (splitRows) ---------- */
-export function partesPagas(c: Conta, k: string, ps: ParteConta[]) {
-  const por: Record<string, number> = {};
-  let soma = 0;
-  for (const x of ps)
-    if (x.bill_id === c.id && String(x.month).slice(0, 10) === k) {
-      por[x.user_id] = centavos((por[x.user_id] || 0) + Number(x.amount));
-      soma += Number(x.amount);
-    }
-  return { por, soma: centavos(soma) };
-}
-export type ParteDe = { u: string; deve: number | null; pagou: number; falta: number | null; extra?: boolean };
-/* a parte de cada um no mês: deve null = ainda não disse; nas partes iguais, os centavos que sobram ficam com o primeiro */
-export function partesDaConta(c: Conta, k: string, total: number, d: Pick<DadosDinheiro, 'partes' | 'membros' | 'cotacao'>) {
-  if (!ehDividida(c)) return null;
-  const sp = c.split as { mode?: string; parts: { u: string; v?: number | null }[] };
-  const pts = sp.parts.filter(p => d.membros.some(m => m.user_id === p.u)), n = pts.length || 1, { por, soma } = partesPagas(c, k, d.partes);
-  const igual = Math.floor((total / n) * 100) / 100, resto = centavos(total - igual * n);
-  const linhas: ParteDe[] = pts.map((p, i) => {
-    const deve = sp.mode === 'eq' ? centavos(igual + (i === 0 ? resto : 0)) : p.v == null ? null : centavos(sp.mode === 'pct' ? (total * Number(p.v)) / 100 : c.currency ? (emReal(p.v, c.currency, d.cotacao) ?? 0) : Number(p.v));
-    const pagou = por[p.u] || 0;
-    return { u: p.u, deve, pagou, falta: deve == null ? null : centavos(deve - pagou) };
-  });
-  Object.keys(por).forEach(u => {
-    if (!linhas.some(r => r.u === u) && d.membros.some(m => m.user_id === u)) linhas.push({ u, deve: 0, pagou: por[u], falta: centavos(-por[u]), extra: true });
-  });
-  const conhecido = linhas.reduce((s, r) => s + (r.deve || 0), 0), abertas = linhas.filter(r => r.deve == null && !r.extra).length;
-  return { linhas, soma, total, falta: centavos(total - soma), sobra: sp.mode !== 'eq' && !abertas ? centavos(total - conhecido) : 0, abertas };
-}
 /* quem deve a quem numa conta dividida: só quando ela já foi coberta e alguém pagou a mais */
 export function dividasDaConta(sr: ReturnType<typeof partesDaConta>) {
   if (!sr || sr.falta > 0.004) return [];
@@ -300,6 +264,18 @@ export function aPagarDoMes(d: DadosDinheiro, M: Mes, eu: string, hoje: string) 
     });
   }
   return lista.sort((a, b) => vencimento(a.c, a.k).localeCompare(vencimento(b.c, b.k)));
+}
+/* as pagas do mês, para recolher no fim: em "Seu", também as da casa que são suas de pagar (as mesmas que entram em A pagar),
+   para a pessoa achar a conta que acabou de pagar e poder desfazer ou mudar */
+export function pagasDoMes(d: DadosDinheiro, M: Mes, eu: string, hoje: string) {
+  const lista = M.lista.map((c, i) => ({ c, k: M.k, a: M.vals[i], p: M.pgs[i] })).filter(x => paga(x.p));
+  if (M.vista === 'eu' && d.membros.length > 1) {
+    const T = mesDinheiro(d, M.k, eu, hoje, false, 'casa');
+    T.lista.forEach((c, i) => {
+      if (daCasaMinha(c, eu, d.membros) && paga(T.pgs[i]) && !lista.some(x => x.c.id === c.id)) lista.push({ c, k: M.k, a: T.vals[i], p: T.pgs[i] });
+    });
+  }
+  return lista;
 }
 export function faltaPagar(abertas: APagar[], velhas: Atrasada[], carroPrev = 0) {
   const v = centavos(abertas.reduce((s, x) => s + x.falta, 0) + velhas.reduce((s, x) => s + x.falta, 0) + carroPrev);

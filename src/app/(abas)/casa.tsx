@@ -14,7 +14,8 @@ import { JanelaComodo, JanelaFaxina, JanelaMeta, JanelaVoto } from '@/components
 import { EditarLinhasDaCasa, MaisDaCasa } from '@/components/casa/Mais';
 import { JanelaMorador } from '@/components/casa/Morador';
 import { JanelaPerfil } from '@/components/eu/Perfil';
-import { Barra, Botao, Capa, Grupo, Icone, Linha, Tela, Texto, useAviso } from '@/components/ui';
+import { Barra, Botao, Capa, Grupo, Icone, Linha, Texto, useAviso } from '@/components/ui';
+import { Tela } from '@/components/ui/Tela';
 import { useCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
 import { useLugarNaLiga } from '@/dados/liga';

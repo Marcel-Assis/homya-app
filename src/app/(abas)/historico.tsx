@@ -6,7 +6,8 @@ import { View } from 'react-native';
 import { ChartLine, Search, Store } from 'lucide-react-native';
 
 import { JanelaCompra } from '@/components/compras/UmaCompra';
-import { Campo, Grupo, Janela, Linha, Segmentado, Tela, Texto, Vazio } from '@/components/ui';
+import { Campo, Grupo, Janela, Linha, Segmentado, Texto, Vazio } from '@/components/ui';
+import { Tela } from '@/components/ui/Tela';
 import { useDados } from '@/dados/dados';
 import { MIN_PRODUTOS_LOJA, ondeMaisBarato, precoPorLoja, produtos, type Compra, type Produto } from '@/dados/regras/compras';
 import { brl, curto, diaFalado, hojeStr, nomeMes } from '@/lib/datas';

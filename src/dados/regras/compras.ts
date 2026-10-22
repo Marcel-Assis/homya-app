@@ -156,9 +156,9 @@ export const jaNaLista = (titulo: string, lista: ItemLista[]) => lista.find(i =>
 /* o nome do frequente vale ("ovo" com "Ovos" nos frequentes entra como "Ovos") */
 export const nomeDoFrequente = (titulo: string, fs: Frequente[]) => fs.find(f => chaveProduto(f.title) === chaveProduto(titulo))?.title ?? titulo;
 
-/* costuma acabar: os frequentes que não estão na lista, dos mais usados */
+/* costuma acabar: os frequentes que não estão na lista nem no carrinho, dos mais usados */
 export const costumaAcabar = (fs: Frequente[], lista: ItemLista[], n = 6) =>
-  fs.filter(f => !lista.some(i => !i.checked && chaveProduto(i.title) === chaveProduto(f.title))).sort((a, b) => b.uses - a.uses).slice(0, n);
+  fs.filter(f => !lista.some(i => chaveProduto(i.title) === chaveProduto(f.title))).sort((a, b) => b.uses - a.uses).slice(0, n);
 
 /* "R$ 12,50" ou "12,5" escrito pela pessoa: null quando não é número */
 export function lerValor(s: string) {
