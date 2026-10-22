@@ -19,7 +19,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'analises', titulo: 'Análises do dinheiro', onde: 'Dinheiro', palavras: 'analises graficos categorias gastei ano anual acerto quem deve', ir: { rota: '/analises' }, parte: 'bills' },
   { id: 'carro', titulo: 'Carro', onde: 'Dinheiro', palavras: 'carro moto gasolina combustivel etanol alcool posto km litro oleo veiculo', ir: { rota: '/carro' }, parte: 'bills' },
   { id: 'abastecer', titulo: 'Abastecer o carro', onde: 'Dinheiro › Carro', palavras: 'abastecer abasteci gasolina etanol posto recarga', ir: { janela: 'abastecer' }, parte: 'carro' },
-  { id: 'habito', titulo: 'Novo hábito', onde: 'Eu', palavras: 'habito objetivo agua corrida treino leitura sono dieta estudo meditar humor', ir: { janela: 'habito' }, parte: 'goals' },
+  { id: 'habito', titulo: 'Novo hábito', onde: 'Eu', palavras: 'habito objetivo agua corrida treino leitura sono dieta estudo meditar humor parar fumar cigarro beber vicio largar', ir: { janela: 'habito' }, parte: 'goals' },
   { id: 'habitos', titulo: 'Seus hábitos', onde: 'Eu', palavras: 'habitos objetivos semana mes respirar calma', ir: { rota: '/eu' }, parte: 'goals' },
   { id: 'projetos', titulo: 'Projetos', onde: 'Tarefas', palavras: 'projeto etapas reforma mudanca obra quarto bebe planejar', ir: { rota: '/tarefas?abrir=projetos' }, parte: 'goals' },
   { id: 'notas', titulo: 'Anotações', onde: 'Casa', palavras: 'anotacoes notas ideias bloco diario lembrete pasta', ir: { janela: 'notas' } },

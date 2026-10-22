@@ -25,6 +25,7 @@ import {
   type Gasto,
   type Vista,
 } from '@/dados/regras/dinheiro';
+import { centavos } from '@/dados/regras/partes';
 import type { Conta } from '@/dados/regras/hoje';
 import { limiteDoTipo, limiteTxt, PARTES, parteDoTipo, TIPOS_CONTA, tipoDaConta, type Parte } from '@/dados/regras/plano';
 import { brl, curto, deYmd, diasNoMes, hojeStr, mesChave, nomeMes, somarDias, semEmoji, somarMeses } from '@/lib/datas';
@@ -56,14 +57,16 @@ const REPETE: [Repete, string][] = [
   ['y', 'Todo ano'],
 ];
 
+/* inicial: a nova já preenchida (a assinatura achada nos gastos vira conta com o nome, o valor e o dia) */
+type Inicial = { titulo: string; valor: number; dia: number };
 /* a conta aberta para mudar segue o item de compra (Gus, 15/10): "Salvar" no alto no lugar do X, salva ao fechar (com erro, fica
    aberta) e, quando ela está a pagar, o círculo de pagar ao lado do nome (aoPagar). A nova tem o botão no fim. */
-export function JanelaConta({ aberta, conta, mes, aoFechar, aoPagar }: { aberta: boolean; conta: Conta | null; mes: string; aoFechar: () => void; aoPagar?: () => void }) {
+export function JanelaConta({ aberta, conta, mes, aoFechar, aoPagar, inicial }: { aberta: boolean; conta: Conta | null; mes: string; aoFechar: () => void; aoPagar?: () => void; inicial?: Inicial }) {
   const salvar = useRef<() => boolean>(() => true);
   const fechar = () => salvar.current() && aoFechar();
   return (
     <Janela aberta={aberta} titulo={conta ? 'Conta' : 'Nova conta'} aoFechar={conta ? fechar : aoFechar} aoSalvar={conta ? fechar : undefined}>
-      {aberta ? <FormDaConta key={conta?.id ?? 'nova'} conta={conta} mes={mes} aoFechar={aoFechar} aoPagar={aoPagar} salvarAoFechar={salvar} /> : null}
+      {aberta ? <FormDaConta key={conta?.id ?? `nova${inicial?.titulo ?? ''}`} conta={conta} mes={mes} aoFechar={aoFechar} aoPagar={aoPagar} inicial={inicial} salvarAoFechar={salvar} /> : null}
     </Janela>
   );
 }
@@ -74,20 +77,22 @@ function FormDaConta({
   aoFechar,
   aoPagar,
   salvarAoFechar,
+  inicial,
 }: {
   conta: Conta | null;
   mes: string;
   aoFechar: () => void;
   aoPagar?: () => void;
   salvarAoFechar: React.RefObject<() => boolean>;
+  inicial?: Inicial;
 }) {
   const { dados, eu } = useDados();
   const { salvarConta, tirarConta, mudarRepeticao } = useDinheiro();
   const aviso = useAviso();
-  const [titulo, setTitulo] = useState(conta?.title ?? '');
-  const [valor, setValor] = useState(escrito(conta?.amount));
+  const [titulo, setTitulo] = useState(conta?.title ?? inicial?.titulo ?? '');
+  const [valor, setValor] = useState(escrito(conta?.amount ?? inicial?.valor));
   const [varia, setVaria] = useState(!!conta?.variable);
-  const [dia, setDia] = useState(conta ? String(conta.due_day) : '');
+  const [dia, setDia] = useState(conta ? String(conta.due_day) : inicial ? String(inicial.dia) : '');
   const [repete, setRepete] = useState<Repete>(conta ? repeteDe(conta) : '1');
   const [parcelas, setParcelas] = useState(conta?.installments ? String(conta.installments) : '');
   const [soEu, setSoEu] = useState(!!conta?.private);
@@ -614,7 +619,9 @@ function FormGasto({ g, aoFim }: { g: Gasto | null; aoFim: () => void }) {
     }
     const desfazer = anotarGasto({ title: t, amount: v as number, category: tipoDoGasto(t), day: dia, private: soEu });
     aoFim();
-    aviso(`Gasto anotado: ${brl(v as number)}`, { desfazer });
+    /* o aviso já diz quanto ainda dá no limite do tipo (como o YNAB): a pessoa vê na hora o efeito do gasto */
+    const L = limiteDoTipo(dd, dados.planoDinheiro, tipoDoGasto(t), dia.slice(0, 8) + '01', eu ?? '', hoje, 'tudo');
+    aviso(`Gasto anotado: ${brl(v as number)}${L ? ` · ${semEmoji(tipoDoGasto(t))}: ${limiteTxt({ sobra: centavos(L.sobra - (v as number)) }, brl)}` : ''}`, { desfazer });
   };
 
   if (!meu)

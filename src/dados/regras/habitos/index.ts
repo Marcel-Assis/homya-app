@@ -12,3 +12,4 @@ import './luta';
 import './leitura';
 import './ciclo';
 import './dieta';
+import './parar';

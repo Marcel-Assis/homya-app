@@ -205,3 +205,17 @@ projeto de produção do Supabase: só com o ok do Marcel ou do Gus):
   partir do primeiro mês sem pagamento (`novaRegra`, o `billNewRule` do PWA).
 - **Ordenar** (`src/components/ui/Ordenar.tsx` e `src/dados/ordem.ts`): "Ordenar" no título de A pagar; arrastar pela alça grava
   a ordem por pessoa (`get_orders`/`set_order`, as mesmas do PWA). A peça serve para outras listas com as chaves que o banco aceita.
+
+## O que veio dos apps líderes (22/10)
+
+- **Deslizar a tarefa** (Todoist, Lembretes): no Hoje e em Tarefas, deslizar a linha para a esquerda mostra Amanhã (passa para o
+  dia seguinte), Pular (só na que se repete) e Excluir, cada um com Desfazer. A peça é `acoes` em `LinhaItem` (`ui/LinhaItem.tsx`);
+  as ações da tarefa em `src/components/tarefas/acoes.ts`.
+- **Calendário do hábito** (Loop, Streaks): na janela do hábito, o mês em grade com os dias feitos (`eu/Calendario.tsx`). No hábito
+  de marcar, tocar num dia que passou marca ou desmarca aquele dia.
+- **Parar de…** (Quit Genius, Smoke Free): hábito pronto `quit` (`regras/habitos/parar.ts`, migração v158 no `casa-em-dia`). Os dias
+  sem, o recorde, quanto sobrou no bolso pelo custo por dia, "Guardar R$ X" num objetivo de juntar dinheiro (a ligação com Dinheiro)
+  e "Tive uma recaída" (um registro em `goal_entries`). Nasce Só eu. O PWA não mostra esse tipo.
+- **Todo mês nos seus gastos** (Mobills, Rocket Money): em Dinheiro, o gasto que se repete por 2 meses ou mais com valor parecido
+  vira sugestão de conta (`regras/assinaturas.ts`); "Não é" esconde neste aparelho.
+- **Limites do mês** (YNAB): com o Plano feito, Dinheiro mostra quanto ainda dá em cada tipo, e o Novo gasto diz "ainda dá R$ X".

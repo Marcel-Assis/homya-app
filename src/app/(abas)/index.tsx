@@ -20,6 +20,7 @@ import { LinhaHabito } from '@/components/eu/LinhaHabito';
 import { useSino } from '@/components/Sino';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
+import { useAcoesDaTarefa } from '@/components/tarefas/acoes';
 import { Abre, Capa, Grupo, Icone, Linha, LinhaItem, SetaQueGira, Texto, Vazio, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { pedidosDoHoje } from '@/dados/regras/pedidos';
@@ -43,6 +44,7 @@ export default function Hoje() {
   const { cores } = useTema();
   const { dados, eu, carregando, concluir, desconcluir, pagar } = useDados();
   const aviso = useAviso();
+  const acoes = useAcoesDaTarefa();
   const anotar = useAbrirAnotar();
   const router = useRouter();
   const sino = useSino();
@@ -130,6 +132,7 @@ export default function Hoje() {
         abreAntes={i.tipo === 'conta' && (!i.simples || i.valor == null)}
         aoTocar={i.tipo === 'tarefa' ? () => setAlvo({ t: i.t }) : i.tipo === 'conta' ? () => setPagarConta({ c: i.c, k: i.mes }) : undefined}
         rotuloTocar={i.tipo === 'conta' ? `Abrir ${i.titulo}` : undefined}
+        acoes={i.tipo === 'tarefa' ? acoes(i.t) : undefined}
       />
     );
 

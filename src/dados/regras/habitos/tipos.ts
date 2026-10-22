@@ -12,6 +12,7 @@ export const TIPOS: Record<string, Tipo> = {
   run: { e: '🏃', l: 'Corrida', frase: 'Por distância ou por dias', pronto: true },
   diet: { e: '🥗', l: 'Dieta', frase: 'As refeições, a compra e o gasto', pronto: true },
   study: { e: '🎓', l: 'Estudo', frase: 'Matérias e pomodoro', pronto: true },
+  quit: { e: '🚭', l: 'Parar de…', frase: 'Os dias sem e o que sobra no bolso', pronto: true },
   mood: { e: '🙂', l: 'Humor', frase: 'Um toque por dia e o que pesou', pronto: true },
   read: { e: '📚', l: 'Leitura', frase: 'Páginas por dia e o livro', pronto: true },
   fight: { e: '🥊', l: 'Luta (rounds)', frase: 'Rounds e descanso com aviso', pronto: true },

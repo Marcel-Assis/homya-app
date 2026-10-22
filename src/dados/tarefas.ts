@@ -2,7 +2,7 @@
    (tasks), a tela muda na hora e cada uma devolve o Desfazer. Concluir mora em dados.tsx (complete_task), igual para o Hoje. */
 import { useCallback } from 'react';
 
-import { hojeStr } from '@/lib/datas';
+import { hojeStr, somarDias } from '@/lib/datas';
 import { useDados } from './dados';
 import { gravarLinha, novoId } from './fila';
 import type { Tarefa } from './regras/hoje';
@@ -84,6 +84,17 @@ export function useTarefas() {
     [patch],
   );
 
+  /* adiar para amanhã (deslizar a linha, como o "Amanhã" do Todoist e do Things): só a data muda, a regra de repetir fica */
+  const adiar = useCallback(
+    (t: Tarefa) => {
+      const antes = t.due_date;
+      const amanha = somarDias(hojeStr(), 1);
+      patch(t.id, { due_date: amanha });
+      return () => patch(t.id, { due_date: antes });
+    },
+    [patch],
+  );
+
   /* marcar um passo: grava na hora, com Desfazer */
   const marcarPasso = useCallback(
     (t: Tarefa, passoId: string) => {
@@ -112,5 +123,5 @@ export function useTarefas() {
     [eu, casaId, mudar],
   );
 
-  return { tarefas: dados.tarefas, criar, criarLinhas, salvar, excluir, pular, marcarPasso };
+  return { tarefas: dados.tarefas, criar, criarLinhas, salvar, excluir, pular, adiar, marcarPasso };
 }

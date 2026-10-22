@@ -1,9 +1,10 @@
 /* A linha de um item (itemRowHtml do PWA): o círculo que conclui, o nome, uma linha de detalhe e no máximo uma coisa à direita.
    Cor só no texto do detalhe, e só para estado (atrasado, hoje), sempre com a palavra; sem faixa nem fundo colorido.
    O círculo tem área de toque de 44 px e, ao tocar, enche na hora com um pulinho (o item sai da lista logo depois). */
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import ReanimatedSwipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { Check, ChevronRight, type LucideIcon } from 'lucide-react-native';
 
 import { cn } from '@/lib/cn';
@@ -30,16 +31,70 @@ type Props = {
   rotuloTocar?: string;
   /* o círculo abre uma janela antes de concluir (a conta que pede o valor): não fica marcado no toque */
   abreAntes?: boolean;
+  /* deslizar para a esquerda mostra estas ações (Amanhã, Pular, Excluir), como no Lembretes e no Todoist; a de perigo vai por último */
+  acoes?: AcaoDaLinha[];
   /* a linha que abre outro lugar (as contas atrasadas do Hoje): o › no fim */
   seta?: boolean;
   /* um desenho entre o círculo e o nome (o ícone do produto, na lista de compras) */
   figura?: ReactNode;
 };
+export type AcaoDaLinha = { titulo: string; icone: LucideIcon; aoTocar: () => void; perigo?: boolean };
 
-export function LinhaItem({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConcluir, rotuloConcluir, feito, aoDesmarcar, aoTocar, rotuloTocar, abreAntes, marca, seta, figura }: Props) {
+export function LinhaItem(p: Props) {
+  if (!p.acoes?.length) return <Corpo {...p} />;
+  return (
+    <Deslizar acoes={p.acoes} titulo={p.titulo}>
+      <Corpo {...p} />
+    </Deslizar>
+  );
+}
+
+/* enquanto a linha desliza, soltar o dedo não abre o item (na web o toque chegaria ao nome) */
+const Arrastando = createContext<{ current: boolean } | null>(null);
+/* a linha que desliza: as ações aparecem à direita, cada uma com 76 px; tocar numa fecha a linha e faz a ação */
+function Deslizar({ acoes, titulo, children }: { acoes: AcaoDaLinha[]; titulo: string; children: ReactNode }) {
+  const ref = useRef<SwipeableMethods>(null);
+  const arrastando = useRef(false);
+  const soltou = () => setTimeout(() => (arrastando.current = false), 250);
+  return (
+    <Arrastando.Provider value={arrastando}>
+      <ReanimatedSwipeable
+        ref={ref}
+        onSwipeableOpenStartDrag={() => (arrastando.current = true)}
+        onSwipeableCloseStartDrag={() => (arrastando.current = true)}
+        onSwipeableWillOpen={soltou}
+        onSwipeableWillClose={soltou}
+        friction={1.6}
+        overshootRight={false}
+        rightThreshold={40}
+        renderRightActions={() => (
+          <View className="flex-row">
+            {acoes.map(a => (
+              <Pressable
+                key={a.titulo}
+                accessibilityRole="button"
+                accessibilityLabel={`${a.titulo}: ${titulo}`}
+                onPress={() => (ref.current?.close(), a.aoTocar())}
+                className={cn('w-[76px] items-center justify-center gap-1', a.perigo ? 'bg-destructive' : 'bg-primary')}>
+                <Icone icone={a.icone} tamanho={20} cor={a.perigo ? 'destructive-foreground' : 'primary-foreground'} />
+                <Texto estilo="detalhe" className={a.perigo ? 'text-rotulo font-media text-destructive-foreground' : 'text-rotulo font-media text-primary-foreground'}>
+                  {a.titulo}
+                </Texto>
+              </Pressable>
+            ))}
+          </View>
+        )}>
+        <View className="bg-card">{children}</View>
+      </ReanimatedSwipeable>
+    </Arrastando.Provider>
+  );
+}
+
+function Corpo({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConcluir, rotuloConcluir, feito, aoDesmarcar, aoTocar, rotuloTocar, abreAntes, marca, seta, figura }: Props) {
   const [marcado, setMarcado] = useState(!!feito);
   useEffect(() => setMarcado(!!feito), [feito]);
   const det = detalhe.filter(Boolean);
+  const arrastando = useContext(Arrastando);
   return (
     <View className="min-h-toque flex-row items-center gap-3 py-2 pl-2 pr-4">
       {marca ? (
@@ -68,7 +123,7 @@ export function LinhaItem({ titulo, detalhe = [], estado = 'normal', direita, ic
       <Pressable
         className="flex-1 self-stretch justify-center"
         disabled={!aoTocar}
-        onPress={aoTocar}
+        onPress={() => (arrastando?.current ? undefined : aoTocar?.())}
         accessibilityRole={aoTocar ? 'button' : undefined}
         accessibilityLabel={aoTocar ? (rotuloTocar ?? titulo) : undefined}>
         <Texto numberOfLines={2} className={cn(marcado && !aoDesmarcar && 'text-muted-foreground line-through')}>
