@@ -2,10 +2,13 @@
    dura de 150 a 300 ms e nunca segura a pessoa: o toque vale na hora, a animação só acompanha.
    Quem pediu menos movimento no aparelho (iPhone: Acessibilidade › Movimento; Android: Remover animações) vê tudo parado:
    o Reanimated pula para o fim sozinho (ReduceMotion.System, o padrão), e o que não é Reanimated pergunta a useMenosMovimento. */
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import { AccessibilityInfo, Pressable, type PressableProps } from 'react-native';
 import { cssInterop } from 'nativewind';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import { ChevronDown, ChevronRight } from 'lucide-react-native';
+
+import { Icone } from './Icone';
 
 /* durações e molas de todo o app: mudar aqui muda em todas as telas */
 export const MOV = {
@@ -75,5 +78,38 @@ export function Apertavel({ quanto, style, onPressIn, onPressOut, ...p }: Pressa
         onPressOut?.(e);
       }}
     />
+  );
+}
+
+/* trocar o que a seção mostra (Lista · Dia · Mês, Seu · Da casa · Tudo, o mês ao lado): o conteúdo novo entra num fade curto,
+   como a troca de aba (Gus 22/10). Muda a chave, o bloco se refaz; o que fica acima (as abas, o filtro) não pisca. */
+export function Troca({ chave, children }: { chave: string | number; children: ReactNode }) {
+  return (
+    <Animated.View key={chave} entering={FadeIn.duration(MOV.normal)}>
+      {children}
+    </Animated.View>
+  );
+}
+
+/* o que abre na própria linha (Ver mais, as feitas hoje, as pagas): entra num fade curto */
+export function Abre({ children }: { children: ReactNode }) {
+  return <Animated.View entering={FadeIn.duration(MOV.normal)}>{children}</Animated.View>;
+}
+
+/* as linhas que aparecem ao abrir, dentro de um Grupo: cada uma entra num fade, e o Grupo continua pondo a linha fina entre elas */
+export const abrindo = (els: ReactElement[]) => els.map((el, i) => <Abre key={el.key ?? i}>{el}</Abre>);
+
+/* a seta de uma linha que abre: › gira para baixo (ou ⌄ vira para cima, com baixo) quando abre */
+export function SetaQueGira({ aberta, baixo, tamanho = 18 }: { aberta: boolean; baixo?: boolean; tamanho?: number }) {
+  const fim = baixo ? 180 : 90;
+  const giro = useSharedValue(aberta ? fim : 0);
+  useEffect(() => {
+    giro.value = withTiming(aberta ? fim : 0, { duration: MOV.normal, easing: MOV.saida });
+  }, [aberta, fim, giro]);
+  const estilo = useAnimatedStyle(() => ({ transform: [{ rotate: `${giro.value}deg` }] }));
+  return (
+    <Animated.View style={estilo}>
+      <Icone icone={baixo ? ChevronDown : ChevronRight} cor="muted-foreground" tamanho={tamanho} />
+    </Animated.View>
   );
 }

@@ -3,13 +3,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { CalendarDays, ChevronDown, ChevronRight, CircleDashed, Moon, Wallet, X } from 'lucide-react-native';
+import { CalendarDays, ChevronRight, CircleDashed, Moon, Wallet, X } from 'lucide-react-native';
 
 import { useAbrirAnotar } from '@/components/Anotar';
 import { Avatar } from '@/components/Avatar';
 import { AvatarCasa } from '@/components/casa/AvatarCasa';
 import { JanelaAparencia } from '@/components/eu/Ajustes';
-import { Anel, Barra, Botao, FioDoAlto, Grupo, Icone, Janela, LinhaChave, LinhaItem, Texto, useAviso } from '@/components/ui';
+import { Anel, Barra, Botao, FioDoAlto, Grupo, Icone, Janela, LinhaChave, LinhaItem, SetaQueGira, Texto, abrindo, useAviso } from '@/components/ui';
 import { avisosNoAparelho, useAvisos } from '@/dados/avisos';
 import { useCtxCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
@@ -45,9 +45,9 @@ export function BlocoAmanha() {
             {a.resumo}
           </Texto>
         </View>
-        <Icone icone={aberto ? ChevronDown : ChevronRight} tamanho={18} cor="muted-foreground" />
+        <SetaQueGira aberta={aberto} />
       </Pressable>
-      {aberto ? a.itens.map(i => <LinhaItem key={i.id} titulo={i.titulo} detalhe={[i.detalhe]} icone={ICONE[i.tipo]} />) : null}
+      {aberto ? abrindo(a.itens.map(i => <LinhaItem key={i.id} titulo={i.titulo} detalhe={[i.detalhe]} icone={ICONE[i.tipo]} />)) : null}
     </Grupo>
   );
 }

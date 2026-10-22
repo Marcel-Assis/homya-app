@@ -1,15 +1,15 @@
 /* Lista agrupada, como nos Ajustes do iPhone: rótulo em maiúsculas acima, o grupo, uma nota pequena embaixo.
    Caixa preta (ou branca) com borda fina e cantos de 18 px, como na Ticto. Linha que abre algo tem ›; o valor escolhido fica em cinza à direita. Ícone em tom sobre tom (fundo secondary). */
-import { Children, Fragment, useEffect, useState, type ReactNode } from 'react';
+import { Children, Fragment, useState, type ReactNode } from 'react';
 import { Pressable, Switch, View } from 'react-native';
-import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { Check, ChevronRight, Eye, type LucideIcon } from 'lucide-react-native';
 
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
 import { FioDoAlto } from './Brilho';
 import { Icone } from './Icone';
-import { MOV } from './Movimento';
+import { MOV, SetaQueGira } from './Movimento';
 import { Texto } from './Texto';
 
 /* brilho: a linha de degradê no alto (FioDoAlto), só no grupo que mostra número ou gráfico, nunca numa lista */
@@ -161,7 +161,7 @@ export function Escolha<T extends string | number>({
         <Texto estilo="detalhe" tom={aberta ? 'destaque' : 'suave'} numberOfLines={1} className="max-w-[55%] shrink-0 text-right">
           {nome}
         </Texto>
-        <Seta aberta={aberta} />
+        <SetaQueGira aberta={aberta} />
       </Pressable>
       {aberta ? (
         <Animated.View entering={FadeIn.duration(MOV.normal)} accessibilityRole="radiogroup" accessibilityLabel={titulo}>
@@ -185,20 +185,6 @@ export function Escolha<T extends string | number>({
         </Animated.View>
       ) : null}
     </View>
-  );
-}
-
-/* a › da Escolha, que gira para baixo quando ela abre */
-function Seta({ aberta }: { aberta: boolean }) {
-  const giro = useSharedValue(aberta ? 90 : 0);
-  useEffect(() => {
-    giro.value = withTiming(aberta ? 90 : 0, { duration: MOV.normal, easing: MOV.saida });
-  }, [aberta, giro]);
-  const estilo = useAnimatedStyle(() => ({ transform: [{ rotate: `${giro.value}deg` }] }));
-  return (
-    <Animated.View style={estilo}>
-      <Icone icone={ChevronRight} cor="muted-foreground" tamanho={18} />
-    </Animated.View>
   );
 }
 
