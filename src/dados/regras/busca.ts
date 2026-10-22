@@ -24,6 +24,8 @@ export const FUNCOES: Funcao[] = [
   { id: 'kcal', titulo: 'Kcal e alvo da dieta', onde: 'Eu › Dieta', palavras: 'calorias kcal alvo proteina dieta emagrecer refeicao comer', ir: { rota: '/eu' }, parte: 'goals' },
   { id: 'pausar', titulo: 'Pausar por uns dias', onde: 'Eu › Ajustes', palavras: 'pausar viagem ferias folga doente sequencia', ir: { rota: '/eu' } },
   { id: 'editarcompras', titulo: 'Editar Compras', onde: 'Lista de compras', palavras: 'editar compras esconder previsao sugestoes verba', ir: { rota: '/compras' } },
+  { id: 'pomodoro', titulo: 'Pomodoro do estudo', onde: 'Eu › Estudo', palavras: 'pomodoro foco pausa estudar cronometro', ir: { rota: '/eu' }, parte: 'goals' },
+  { id: 'baixardados', titulo: 'Baixar meus dados', onde: 'Eu › Sua conta', palavras: 'baixar exportar copia backup dados lgpd', ir: { rota: '/eu' } },
   { id: 'habitos', titulo: 'Seus hábitos', onde: 'Eu', palavras: 'habitos objetivos semana mes respirar calma', ir: { rota: '/eu' }, parte: 'goals' },
   { id: 'projetos', titulo: 'Projetos', onde: 'Tarefas', palavras: 'projeto etapas reforma mudanca obra quarto bebe planejar', ir: { rota: '/tarefas?abrir=projetos' }, parte: 'goals' },
   { id: 'notas', titulo: 'Anotações', onde: 'Casa', palavras: 'anotacoes notas ideias bloco diario lembrete pasta', ir: { janela: 'notas' } },
