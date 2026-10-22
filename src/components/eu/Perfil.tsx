@@ -42,7 +42,7 @@ export function CartaoPerfil({ aoAbrir }: { aoAbrir: () => void }) {
       accessibilityLabel={`${casa.display_name}${jogo ? `, nível ${L.n}, ${tituloDe(ctx, ctx.eu)}` : ''}. Editar perfil`}
       onPress={aoAbrir}
       className="mb-6 mt-2 flex-row items-center gap-4 active:opacity-80">
-      <Avatar nome={casa.display_name} tamanho={60} borda={jogo ? bordaDe(ctx, ctx.eu) : null} foto={fotoDe(ctx)} />
+      <Avatar nome={casa.display_name} tamanho={60} borda={jogo ? bordaDe(ctx, ctx.eu) : null} foto={fotoDe(ctx)} emoji={emojiDe(ctx)} />
       <View className="flex-1">
         <Texto estilo="titulo" numberOfLines={1}>
           {casa.display_name}
@@ -139,7 +139,7 @@ export function JanelaPerfil({ aberta, inicial = 'editar', aoFechar }: { aberta:
       {pag === 'editar' ? (
         <>
           <View className="mb-6 items-center gap-2">
-            <Avatar nome={nome || casa.display_name} tamanho={88} borda={jogo ? borda : null} foto={foto.atual} />
+            <Avatar nome={nome || casa.display_name} tamanho={88} borda={jogo ? borda : null} foto={foto.atual} emoji={emojiDe(ctx)} />
             {jogo ? (
               <Texto estilo="detalhe" tom="suave">
                 {`Nível ${nivel(ctx, ctx.eu).n} · ${titulo}`}
@@ -147,14 +147,14 @@ export function JanelaPerfil({ aberta, inicial = 'editar', aoFechar }: { aberta:
             ) : null}
           </View>
           {/* a foto: escolher, tirar com a câmera ou voltar à inicial (precisa de internet) */}
-          <Grupo nota={fotoErro ?? 'Quem mora com você vê a sua foto. Sem foto, aparece a sua inicial.'}>
+          <Grupo nota={fotoErro ?? `Quem mora com você vê a sua foto. Sem foto, aparece ${emojiDe(ctx) ? 'o seu emoji' : 'a sua inicial'}.`}>
             <Linha
               titulo={enviando ? 'Enviando a foto…' : foto.atual ? 'Trocar a foto' : 'Escolher uma foto'}
               icone={ImageIcon}
               aoTocar={enviando ? undefined : () => trocarFoto(false)}
             />
             <Linha titulo="Tirar uma foto" icone={Camera} aoTocar={enviando ? undefined : () => trocarFoto(true)} />
-            {foto.atual ? <Linha titulo="Usar a inicial" icone={CircleUser} aoTocar={enviando ? undefined : tirarFoto} /> : null}
+            {foto.atual ? <Linha titulo={emojiDe(ctx) ? 'Usar o emoji' : 'Usar a inicial'} icone={CircleUser} aoTocar={enviando ? undefined : tirarFoto} /> : null}
           </Grupo>
           <Campo rotulo="Apelido" value={nome} onChangeText={t => (setNome(t), setErro(null))} maxLength={24} returnKeyType="done" erro={erro} />
           {jogo ? (
@@ -182,6 +182,7 @@ export function JanelaPerfil({ aberta, inicial = 'editar', aoFechar }: { aberta:
 }
 
 const fotoDe = (c: CtxPerfil) => c.membros.find(m => m.user_id === c.eu)?.photo ?? null;
+const emojiDe = (c: CtxPerfil) => c.membros.find(m => m.user_id === c.eu)?.avatar ?? null;
 
 const proximasNota = (c: CtxPerfil) => {
   const p = proximasBordas(c, c.eu);
@@ -243,7 +244,7 @@ function Bordas({
                 Saiu na surpresa
               </Texto>
               <View className="my-3">
-                <Avatar nome={nome} tamanho={88} borda={abrindo.k} foto={fotoDe(ctx)} />
+                <Avatar nome={nome} tamanho={88} borda={abrindo.k} foto={fotoDe(ctx)} emoji={emojiDe(ctx)} />
               </View>
               <Texto estilo="titulo">{nomeDaBorda(abrindo.k)}</Texto>
               <Texto estilo="detalhe" tom="suave">
@@ -292,7 +293,7 @@ function Bordas({
             accessibilityLabel={`${b.nome}${b.rar ? `, ${b.rar}` : ''}`}
             onPress={() => aoUsar(b.k)}
             className="w-1/4 items-center gap-1.5 py-3 active:opacity-70">
-            <Avatar nome={nome} tamanho={44} borda={b.k} parado foto={fotoDe(ctx)} />
+            <Avatar nome={nome} tamanho={44} borda={b.k} parado foto={fotoDe(ctx)} emoji={emojiDe(ctx)} />
             <View className="flex-row items-center gap-0.5">
               {b.k === atual ? <Icone icone={Check} tamanho={12} cor="primary" /> : null}
               <Texto estilo="detalhe" className={cn('text-micro', b.k === atual ? 'font-semi text-primary' : '')} numberOfLines={1}>

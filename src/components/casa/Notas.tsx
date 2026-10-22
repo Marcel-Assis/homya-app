@@ -283,7 +283,7 @@ function LinhaNota({ n, minha, busca, varias, aoTocar }: { n: Nota; minha: boole
           </Texto>
         </View>
       </View>
-      {!minha && autor ? <Avatar nome={autor.display_name} tamanho={24} foto={autor.photo} /> : null}
+      {!minha && autor ? <Avatar nome={autor.display_name} tamanho={24} foto={autor.photo} emoji={autor.avatar} /> : null}
     </Pressable>
   );
 }
@@ -491,7 +491,7 @@ function Leitura({ n }: { n: Nota; aoPronto: () => void }) {
     <>
       <Texto estilo="titulo">{s.titulo || 'Sem título'}</Texto>
       <View className="mb-4 mt-1 flex-row items-center gap-2">
-        {autor ? <Avatar nome={autor.display_name} tamanho={22} foto={autor.photo} /> : null}
+        {autor ? <Avatar nome={autor.display_name} tamanho={22} foto={autor.photo} emoji={autor.avatar} /> : null}
         <Texto estilo="detalhe" tom="suave">{`${autor?.display_name ?? 'Alguém'} · ${haQuanto(n.updated_at || n.created_at)}`}</Texto>
       </View>
       {s.texto.trim() ? (

@@ -746,7 +746,7 @@ function PaginaSemana() {
         <Grupo rotulo="Quem fez">
           {s.por.map(r => (
             <View key={r.m.user_id} className="min-h-toque flex-row items-center gap-3 px-4 py-2">
-              <Avatar nome={r.m.display_name} tamanho={28} foto={r.m.photo} borda={r.m.border} />
+              <Avatar nome={r.m.display_name} tamanho={28} foto={r.m.photo} emoji={r.m.avatar} borda={r.m.border} />
               <Texto className="flex-1" numberOfLines={1}>
                 {r.m.user_id === ctx.eu ? 'Você' : r.m.display_name}
               </Texto>

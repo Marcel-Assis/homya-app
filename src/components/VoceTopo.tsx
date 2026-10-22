@@ -18,7 +18,7 @@ export function VoceTopo() {
       accessibilityLabel={`Você: ${casa.display_name}`}
       onPress={() => router.navigate('/eu')}
       className="min-h-toque min-w-toque items-end justify-center">
-      <Avatar nome={casa.display_name} tamanho={30} borda={jogo && ctx ? bordaDe(ctx, ctx.eu) : null} foto={ctx?.membros.find(m => m.user_id === ctx.eu)?.photo} />
+      <Avatar nome={casa.display_name} tamanho={30} borda={jogo && ctx ? bordaDe(ctx, ctx.eu) : null} foto={ctx?.membros.find(m => m.user_id === ctx.eu)?.photo} emoji={ctx?.membros.find(m => m.user_id === ctx.eu)?.avatar} />
     </Pressable>
   );
 }

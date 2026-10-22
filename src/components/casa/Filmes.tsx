@@ -417,7 +417,7 @@ function PaginaFilme({ m, ir, aoSair }: { m: Filme; ir: (s: 'quando' | 'quem' | 
                   mb = dados.membros.find(x => x.user_id === u);
                 return (
                   <View key={u} className="min-h-toque flex-row items-center gap-3 px-4 py-2">
-                    <Avatar nome={mb?.display_name ?? '?'} tamanho={28} foto={mb?.photo} />
+                    <Avatar nome={mb?.display_name ?? '?'} tamanho={28} foto={mb?.photo} emoji={mb?.avatar} />
                     <Texto className="flex-1">{nome(u)}</Texto>
                     <Texto estilo="detalhe" tom="suave">
                       {r ? `★ ${r}` : 'sem nota'}

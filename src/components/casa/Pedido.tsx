@@ -47,7 +47,7 @@ export function LinhaPedido({ p }: { p: Pedido }) {
   };
 
   const cabeca = m ? (
-    <Avatar nome={m.display_name} tamanho={32} foto={m.photo} />
+    <Avatar nome={m.display_name} tamanho={32} foto={m.photo} emoji={m.avatar} />
   ) : (
     <View className="w-8 items-center">
       <Icone icone={moto ? Bike : (ICONE[p.k] ?? Gift)} tamanho={20} />
