@@ -78,8 +78,8 @@ function Guiada({ g, aoFim }: { g: Habito | null; aoFim: () => void }) {
       <View className="my-6 h-64 w-64 items-center justify-center">
         {/* o círculo no degradê da marca, como todo progresso do app */}
         <Animated.View
-          style={{ width: 256, height: 256, opacity: 0.3, transform: [{ scale: meditar ? 0.85 : escala }] }}
-          className="absolute">
+          /* o Animated do React Native não lê className: a posição vai no style, para o texto ficar dentro do círculo */
+          style={{ position: 'absolute', width: 256, height: 256, opacity: 0.3, transform: [{ scale: meditar ? 0.85 : escala }] }}>
           <Svg width={256} height={256}>
             <Defs>
               <LinearGradient id="respirar" x1="0" y1="0" x2="1" y2="1">
