@@ -35,11 +35,11 @@ export function Grupo({ rotulo, nota, children, className }: { rotulo?: string; 
   );
 }
 
-/* o ícone da linha: só o traço, na cor do texto, sem quadradinho atrás (o quadrado colorido era do app antigo) */
+/* o ícone da linha: só o traço, na cor da paleta, sem quadradinho atrás (o quadrado colorido era do app antigo) */
 export function IconeTile({ icone }: { icone: LucideIcon }) {
   return (
     <View className="w-6 items-center">
-      <Icone icone={icone} tamanho={20} />
+      <Icone icone={icone} tamanho={20} cor="destaque" />
     </View>
   );
 }
@@ -103,7 +103,7 @@ export function LinhaChave({ titulo, icone, ligado, aoMudar }: { titulo: string;
       className="min-h-toque flex-row items-center gap-3 px-4 py-2">
       {icone ? <IconeTile icone={icone} /> : null}
       <Texto className="flex-1">{titulo}</Texto>
-      <Switch value={ligado} onValueChange={aoMudar} trackColor={{ true: cores.success, false: cores.muted }} importantForAccessibility="no" />
+      <Switch value={ligado} onValueChange={aoMudar} trackColor={{ true: cores.destaque, false: cores.muted }} importantForAccessibility="no" />
     </Pressable>
   );
 }

@@ -55,7 +55,7 @@ export function LinhaItem({ titulo, detalhe = [], estado = 'normal', direita, ic
             (marcado ? aoDesmarcar : aoConcluir)?.();
           }}
           className="h-11 w-11 items-center justify-center">
-          <View className={cn('h-[24px] w-[24px] items-center justify-center rounded-full border-2', marcado ? 'border-foreground bg-foreground' : 'border-input')}>
+          <View className={cn('h-[24px] w-[24px] items-center justify-center rounded-full border-2', marcado ? 'border-success bg-success' : 'border-input')}>
             {marcado ? <Icone icone={Check} tamanho={14} cor="background" /> : null}
           </View>
         </Pressable>

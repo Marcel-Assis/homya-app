@@ -50,7 +50,7 @@ export function LinhaHabito({ g, c, rapido, aoAbrir, aoRespirar, aoLutar }: Prop
           accessibilityLabel={fezHoje ? `Desfazer o de hoje em ${g.title}` : `Fiz hoje: ${g.title}`}
           onPress={() => tocar(marcar(g))}
           className="h-11 w-11 items-center justify-center">
-          <View className={cn('h-[24px] w-[24px] items-center justify-center rounded-full border-2', fezHoje ? 'border-foreground bg-foreground' : 'border-input')}>
+          <View className={cn('h-[24px] w-[24px] items-center justify-center rounded-full border-2', fezHoje ? 'border-success bg-success' : 'border-input')}>
             {fezHoje ? <Icone icone={Check} tamanho={14} cor="background" /> : null}
           </View>
         </Pressable>

@@ -5,7 +5,7 @@
    Onde a cor da marca não passa no contraste AA sobre o fundo, usamos a mesma cor mais clara (no escuro) ou mais
    fechada (no claro); o teste de tokens confere.
    Regra 60-30-10: 60% fundo, 30% superfícies e texto, 10% a cor de destaque, só no que se toca. primary é o botão
-   principal em pílula (preto no claro, branco no escuro, como na Ticto) e não muda com a paleta.
+   principal em pílula e a opção escolhida, na cor da paleta (Gus 22/10: o preto no branco deixava o app sem cor).
    Estado (feito, atenção, atrasado) só no texto e sempre com palavra: atenção é o laranja da marca; feito (verde)
    e atrasado (vermelho) são as duas únicas cores de fora do brand book, porque o estado precisa ser reconhecido de cara. */
 
@@ -53,7 +53,7 @@ export const degradeDe = (c: Cores, cor: Cor = 'grafico-1'): [string, string] =>
 const BASE: Record<Modo, Cores> = {
   claro: {
     background: '#FAFAF8', foreground: '#000000', card: '#FFFFFF', 'card-foreground': '#000000',
-    primary: '#000000', 'primary-foreground': '#FFFFFF', destaque: '#501BE3', secondary: '#EDE8FD', 'secondary-foreground': '#3D12B8',
+    primary: '#501BE3', 'primary-foreground': '#FFFFFF', destaque: '#501BE3', secondary: '#EDE8FD', 'secondary-foreground': '#3D12B8',
     muted: '#F0F0EE', 'muted-foreground': '#545454', accent: '#EDE8FD', 'accent-foreground': '#3D12B8',
     border: '#E4E4E2', input: '#C9C9C7', ring: '#501BE3', destructive: '#C4302B', 'destructive-foreground': '#FFFFFF',
     warning: '#A85400', success: '#187A50',
@@ -64,7 +64,7 @@ const BASE: Record<Modo, Cores> = {
   },
   escuro: {
     background: '#000000', foreground: '#FFFFFF', card: '#0E0E0F', 'card-foreground': '#FFFFFF',
-    primary: '#FFFFFF', 'primary-foreground': '#000000', destaque: '#9A80FF', secondary: '#1A1433', 'secondary-foreground': '#B9A8FF',
+    primary: '#9A80FF', 'primary-foreground': '#000000', destaque: '#9A80FF', secondary: '#1A1433', 'secondary-foreground': '#B9A8FF',
     muted: '#161617', 'muted-foreground': '#9E9E9E', accent: '#1A1433', 'accent-foreground': '#B9A8FF',
     border: '#262628', input: '#3A3A3C', ring: '#9A80FF', destructive: '#FF7F76', 'destructive-foreground': '#2A0505',
     warning: '#FF9129', success: '#4CD39A',
@@ -112,7 +112,7 @@ export function coresDe(modo: Modo, paleta: Paleta, cvd: Daltonismo = 'off'): Co
   if (!p || paleta === 'indigo') return c;
   const t = TROCAS[paleta][modo];
   Object.assign(c, {
-    destaque: p[modo], ring: p[modo], 'pessoa-1': p[modo],
+    primary: p[modo], destaque: p[modo], ring: p[modo], 'pessoa-1': p[modo],
     secondary: t.suave, accent: t.suave, 'secondary-foreground': t.sobreSuave, 'accent-foreground': t.sobreSuave,
   });
   return c;
