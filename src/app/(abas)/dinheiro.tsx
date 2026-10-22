@@ -16,7 +16,7 @@ import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { useOrdem } from '@/dados/ordem';
 import { carroDe, valorDoItem, type ItemCarro } from '@/dados/regras/carro';
-import { aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, linhaDaConta, livreHoje, MOEDAS, paga, pagaNumToque, quemDeve, totalDoMes, type Extra, type Valor, type Vista } from '@/dados/regras/dinheiro';
+import { aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, fixoEm, linhaDaConta, livreHoje, MOEDAS, paga, pagaNumToque, quemDeve, totalDoMes, type Extra, type Valor, type Vista } from '@/dados/regras/dinheiro';
 import { configDoPlano, divisaoTxt } from '@/dados/regras/plano';
 import type { Conta, Pagamento } from '@/dados/regras/hoje';
 import { brl, curto, hojeStr, mesChave, nomeMes, somarDias, somarMeses } from '@/lib/datas';
@@ -98,7 +98,9 @@ export default function Dinheiro() {
     const l = linhaDaConta(x.c, x.k, x.a, x.p, hoje, eu ?? '', dados.membros);
     // na dividida (e na sua parte da casa, em "Seu"), o que falta pagar dela
     const parte = !x.p && x.falta != null && (ehDividida(x.c) || ('daCasa' in x && x.daCasa));
-    const valor = x.p ? brl(Number(x.p.amount)) : x.a.nada ? '—' : `${x.a.est ? '~' : ''}${brl(parte ? x.falta! : x.a.v)}`;
+    // sem a cotação do dia, a conta em dólar ou euro mostra o valor na moeda dela (e fica fora do total até a cotação chegar)
+    const semCotacao = x.a.nada && x.a.moeda && x.c.currency && MOEDAS[x.c.currency];
+    const valor = x.p ? brl(Number(x.p.amount)) : semCotacao ? brl(fixoEm(x.c, x.k)).replace('R$', MOEDAS[x.c.currency!]) : x.a.nada ? '—' : `${x.a.est ? '~' : ''}${brl(parte ? x.falta! : x.a.v)}`;
     return (
       <LinhaItem
         key={`${x.c.id}${x.k}`}
@@ -350,7 +352,14 @@ export default function Dinheiro() {
           ) : null}
           <Grupo
             rotulo={M.lista.length > 1 ? undefined : `A pagar · ${aPagar.length + M.carroVenc.length}`}
-            nota={velhas.length ? `Inclui ${n(velhas.length, 'conta', 'contas')} de meses anteriores.` : undefined}>
+            nota={
+              [
+                velhas.length ? `Inclui ${n(velhas.length, 'conta', 'contas')} de meses anteriores.` : '',
+                aPagar.some(x => x.a.nada && x.a.moeda) ? 'Sem internet para buscar a cotação: a conta em outra moeda fica fora do total até conectar.' : '',
+              ]
+                .filter(Boolean)
+                .join(' ') || undefined
+            }>
             {M.carroVenc.filter(x => x.vence < hoje).map(linhaCarro)}
             {aPagar.map(linha)}
             {M.carroVenc.filter(x => x.vence >= hoje).map(linhaCarro)}

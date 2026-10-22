@@ -292,7 +292,9 @@ export function aPagarDoMes(d: DadosDinheiro, M: Mes, eu: string, hoje: string) 
   if (M.vista === 'eu' && d.membros.length > 1) {
     const T = mesDinheiro(d, M.k, eu, hoje, false, 'casa');
     T.lista.forEach((c, i) => {
-      if (!daCasaMinha(c, eu, d.membros) || paga(T.pgs[i]) || T.vals[i].nada) return;
+      if (!daCasaMinha(c, eu, d.membros) || paga(T.pgs[i])) return;
+      // sem a cotação do dia, a conta em outra moeda continua à vista (na moeda dela), fora do total
+      if (T.vals[i].nada) return T.vals[i].moeda ? void lista.push({ c, k: M.k, a: T.vals[i], p: T.pgs[i], falta: 0, daCasa: true }) : undefined;
       const falta = ehDividida(c) ? (partesDaConta(c, M.k, T.vals[i].v, d)?.linhas.find(r => r.u === eu)?.falta ?? 0) : Math.max(0, T.vals[i].v - (T.partes[i]?.soma || 0));
       if (falta > 0.004) lista.push({ c, k: M.k, a: T.vals[i], p: T.pgs[i], falta: centavos(falta), daCasa: true });
     });
