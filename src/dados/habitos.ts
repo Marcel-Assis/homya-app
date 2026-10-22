@@ -154,6 +154,15 @@ export function useHabitos() {
     [eu, casaId, dados.entradas, mudar, registrar, apagarRegistro],
   );
 
+  /* muda um registro que já existe (o "Como foi" do pomodoro anota o assunto e as questões no registro do estudo) */
+  const mudarRegistro = useCallback(
+    (e: Entrada, patch: Partial<Pick<Entrada, 'amount' | 'note' | 'info'>>) => {
+      mudar(d => ({ ...d, entradas: d.entradas.map(x => (x.id === e.id ? { ...x, ...patch } : x)) }));
+      gravarLinha('goal_entries', { id: e.id }, { patch }, casaId);
+    },
+    [mudar, casaId],
+  );
+
   /* o check do hábito: marca hoje; de novo, desfaz. Ligado a uma tarefa, conclui a de hoje (ela já conta no hábito) */
   const marcar = useCallback(
     (g: Habito): { texto: string; desfazer?: () => void } => {
@@ -326,5 +335,5 @@ export function useHabitos() {
     [eu, dados.notasSemana, gravarNota],
   );
 
-  return { ctx, registrar, definirDia, anotarExercicio, apagarRegistro, marcar, criar, salvar, mudarCfg, pausar, conquistar, reabrir, excluir, notaDaSemana, etiquetaDaSemana };
+  return { ctx, registrar, definirDia, anotarExercicio, mudarRegistro, apagarRegistro, marcar, criar, salvar, mudarCfg, pausar, conquistar, reabrir, excluir, notaDaSemana, etiquetaDaSemana };
 }
