@@ -20,8 +20,9 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   (ícone, número, botão do toque e um véu no fundo), nunca só preto e branco. Rótulo dentro da rosca: só o número grande; o nome vai na legenda. Menu de baixo "Brilho" (`MenuBrilho`, Gus 21/10):
   Hoje · Eu · + · Casa · Dinheiro, com Compras dentro da Casa, e ícones próprios no desenho do H (`IconeHomya`; o Hoje é o símbolo). Símbolo: o H com o corte sob a barra (`SIMBOLO_H` em `src/components/Logo.tsx`).
 - **Toda tela segue o manual da marca** (https://claude.ai/artifact/M5tN79DWB3J6or6DcpwmzR, Gus 21/10): nada copia o visual do PWA que está no ar.
-  Link e ícone de linha em branco (preto no claro), nunca na cor de destaque e sem quadradinho colorido atrás; a cor de destaque
-  fica para o que está escolhido (aba aberta, opção marcada) e o foco. Topo com a linha de contexto e o sino, título fino, uma capa (`Capa`) no alto para o que decide algo, blocos (`Bloco`) e listas abaixo.
+  A cor da paleta vai no que se toca (Gus 22/10, o preto no branco deixava o app sem cor): botão principal (`primary` = destaque),
+  o + do menu, a opção escolhida (segmentado, fichas), a chave ligada, o ícone da linha (sem quadradinho atrás), a aba aberta e o foco;
+  o círculo de feito fica no verde de feito. Texto continua preto ou branco, e a capa continua preta. Topo com a linha de contexto e o sino, título fino, uma capa (`Capa`) no alto para o que decide algo, blocos (`Bloco`) e listas abaixo.
 - **Use as peças de `src/components/ui`** antes de criar outra; peça nova entra lá e no `index.ts`.
 - Ícones só do Lucide (`Icone`), traço 2. Toque com pelo menos 44 px. Campo com letra de 17 px. Erro de campo embaixo do campo, nunca em aviso.
 - Layout ou navegação novos: prints antes, e aplica só com o ok do Marcel ou do Gus. Cada tela passa pelas 10 heurísticas de Nielsen.
