@@ -14,19 +14,28 @@ export function useBrilho(): { de: [string, string] | null; tinta: Cor } {
   return b ? { de: [cores[b.de[0]], cores[b.de[1]]], tinta: b.tinta } : { de: null, tinta: 'background' };
 }
 
-export function FundoBrilho({ de }: { de: [string, string] }) {
+export function FundoBrilho({ de, reto }: { de: [string, string]; reto?: boolean }) {
   const id = useId().replace(/:/g, '');
   return (
     <View pointerEvents="none" className="absolute inset-0">
       <Svg width="100%" height="100%">
         <Defs>
-          <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0.3">
+          <LinearGradient id={id} x1="0" y1="0" x2="1" y2={reto ? '0' : '0.3'}>
             <Stop offset="0" stopColor={de[0]} />
             <Stop offset="1" stopColor={de[1]} />
           </LinearGradient>
         </Defs>
         <Rect width="100%" height="100%" fill={`url(#${id})`} />
       </Svg>
+    </View>
+  );
+}
+
+/* a linha de degradê no alto de uma caixa, como nos cartões de número do brand book (Bloco, cartões do Eu) */
+export function FioDoAlto({ de }: { de: [string, string] }) {
+  return (
+    <View pointerEvents="none" className="absolute left-0 right-0 top-0 h-[3px]">
+      <FundoBrilho de={de} reto />
     </View>
   );
 }

@@ -6,7 +6,7 @@ import { Pressable, View } from 'react-native';
 import Svg, { Circle, Defs, G, LinearGradient, Stop } from 'react-native-svg';
 import { Check, Play, Plus } from 'lucide-react-native';
 
-import { Barra, Capa, Icone, Texto, useAviso } from '@/components/ui';
+import { Barra, Capa, FioDoAlto, FundoBrilho, Icone, Texto, useAviso } from '@/components/ui';
 import { useHabitos } from '@/dados/habitos';
 import { cfgDe, doDia, num, podeMarcar, type Ctx, type Habito } from '@/dados/regras/habitos';
 import { AGUA, aguaDoDia, ml } from '@/dados/regras/habitos/agua';
@@ -206,8 +206,9 @@ function Cartao({ g, c, cor, aoAbrir, aoRespirar, aoLutar }: { g: Habito; c: Ctx
       onPress={aoAbrir}
       accessibilityRole="button"
       accessibilityLabel={`${g.title}: ${R.aria}`}
-      className="min-h-[132px] w-[48.5%] justify-between rounded-lg border p-4 active:opacity-80"
-      style={{ backgroundColor: cores[cor] + '14', borderColor: cores[cor] + '40' }}>
+      className="min-h-[132px] w-[48.5%] justify-between overflow-hidden rounded-lg border border-border bg-card p-4 active:opacity-80">
+      {/* a cor do cartão: a linha de degradê no alto, o ícone, o número e o botão do toque */}
+      <FioDoAlto de={degradeDe(cores, cor)} />
       <View>
         <View className="flex-row items-center gap-2">
           <IconeHabito kind={g.kind} tamanho={16} cor={cor} />
@@ -234,9 +235,11 @@ function Cartao({ g, c, cor, aoAbrir, aoRespirar, aoLutar }: { g: Habito; c: Ctx
               accessibilityRole="button"
               accessibilityLabel={acao.rot}
               hitSlop={8}
-              className="-mr-1 h-10 w-10 items-center justify-center rounded-full active:opacity-80"
-              style={{ backgroundColor: cores[cor] }}>
-              <Icone icone={acao.icone} tamanho={18} cor="primary-foreground" />
+              className="-mr-1 h-10 w-10 items-center justify-center overflow-hidden rounded-full active:opacity-80">
+              <FundoBrilho de={degradeDe(cores, cor)} />
+              <View>
+                <Icone icone={acao.icone} tamanho={18} cor="primary-foreground" />
+              </View>
             </Pressable>
           ) : null}
         </View>
@@ -258,9 +261,10 @@ function Constancia({ ativos, c }: { ativos: Habito[]; c: Ctx }) {
   const n = ult.filter(d => dias.has(d)).length;
   return (
     <View
-      className="mb-6 rounded-lg border border-border bg-card p-4"
+      className="mb-6 overflow-hidden rounded-lg border border-border bg-card p-4"
       accessible
       accessibilityLabel={`Constância: ${n} dos últimos 21 dias com registro. Sequência de ${seq} dias.`}>
+      <FioDoAlto de={degradeDe(cores, 'grafico-1')} />
       <View className="mb-3 flex-row items-baseline justify-between">
         <Texto estilo="detalhe" className="font-semi">
           Constância
@@ -269,23 +273,26 @@ function Constancia({ ativos, c }: { ativos: Habito[]; c: Ctx }) {
           {seq ? `sequência de ${seq} ${seq === 1 ? 'dia' : 'dias'}` : 'comece hoje'}
         </Texto>
       </View>
-      <View className="gap-1.5">
-        {/* a inicial do dia em cima de cada coluna: a última coluna é hoje */}
-        <View className="flex-row gap-1.5" importantForAccessibility="no-hide-descendants">
+      <View className="gap-2">
+        {/* a inicial do dia em cima de cada coluna: a última coluna é hoje, em destaque */}
+        <View className="flex-row" importantForAccessibility="no-hide-descendants">
           {ult.slice(14).map(d => (
-            <Texto key={d} estilo="rotulo" tom="suave" className="flex-1 text-center text-micro">
+            <Texto key={d} estilo="rotulo" tom={d === c.hoje ? 'normal' : 'suave'} className={cn('flex-1 text-center text-micro', d === c.hoje && 'font-semi')}>
               {'DSTQQSS'[deYmd(d).getDay()]}
             </Texto>
           ))}
         </View>
+        {/* um ponto por dia: cheio no degradê da marca quando teve registro; hoje ganha o anel na cor de destaque */}
         {[0, 7, 14].map(i => (
-          <View key={i} className="flex-row gap-1.5">
+          <View key={i} className="flex-row">
             {ult.slice(i, i + 7).map(d => (
-              <View
-                key={d}
-                className={cn('h-4 flex-1 rounded-[4px]', !dias.has(d) && 'bg-muted', d === c.hoje && 'border-2 border-foreground')}
-                style={dias.has(d) ? { backgroundColor: cores['grafico-1'] } : undefined}
-              />
+              <View key={d} className="flex-1 items-center">
+                <View className={cn('h-8 w-8 items-center justify-center rounded-full', d === c.hoje && 'border-2 border-primary')}>
+                  <View className={cn('overflow-hidden rounded-full', d === c.hoje ? 'h-5 w-5' : 'h-6 w-6', !dias.has(d) && 'bg-muted')}>
+                    {dias.has(d) ? <FundoBrilho de={degradeDe(cores, 'grafico-1')} /> : null}
+                  </View>
+                </View>
+              </View>
             ))}
           </View>
         ))}
