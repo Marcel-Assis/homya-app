@@ -667,7 +667,7 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
         <Campo rotulo="Por que isso importa (opcional)" value={f.why ?? ''} onChangeText={t => mudar('why', t)} maxLength={140} placeholder="Para ter mais energia" />
       )}
 
-      {sozinho || kind === 'mood' || kind === 'cycle' ? null : (
+      {sozinho || kind === 'mood' || kind === 'cycle' || kind === 'quit' ? null : (
         <>
           <Grupo>
             <QuemVe soEu={!!f.priv} aoMudar={v => mudar('priv', v)} aberta={lin.aberta === 've'} aoAbrir={() => lin.abrir('ve')} />
