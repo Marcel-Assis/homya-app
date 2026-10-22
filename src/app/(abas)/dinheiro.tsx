@@ -11,16 +11,18 @@ import { Car, ChartColumn, Check, ChevronLeft, ChevronRight, Coins, House, PieCh
 
 import { GrupoGuardar, JanelaObjetivo } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
-import { Bloco, Blocos, Botao, BotaoOrdenar, Capa, FiltroFichas, Grupo, Icone, Linha, LinhaChave, LinhaItem, ListaOrdenar, SetaQueGira, Texto, TituloComAcao, Vazio, Troca, abrindo, useAviso } from '@/components/ui';
+import { Barra, Bloco, Blocos, Botao, IconeTile, BotaoOrdenar, Capa, FiltroFichas, Grupo, Icone, Linha, LinhaChave, LinhaItem, ListaOrdenar, SetaQueGira, Texto, TituloComAcao, Vazio, Troca, abrindo, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { assinaturasNosGastos } from '@/dados/regras/assinaturas';
+import { nomeNoPlano } from '@/components/dinheiro/Plano';
+import { iconeDoTipo } from '@/components/dinheiro/tipos';
 import { gravar, ler } from '@/lib/guardado';
 import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { useOrdem } from '@/dados/ordem';
 import { carroDe, valorDoItem, type ItemCarro } from '@/dados/regras/carro';
 import { aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, fixoEm, linhaDaConta, livreHoje, MOEDAS, paga, pagaNumToque, pagasDoMes, quemDeve, totalDoMes, type Extra, type Valor, type Vista } from '@/dados/regras/dinheiro';
-import { configDoPlano, divisaoTxt } from '@/dados/regras/plano';
+import { configDoPlano, divisaoTxt, limiteEstado, limiteTxt, planoDoMes } from '@/dados/regras/plano';
 import type { Conta, Pagamento } from '@/dados/regras/hoje';
 import { brl, curto, hojeStr, mesChave, nomeMes, somarDias, somarMeses } from '@/lib/datas';
 
@@ -79,6 +81,7 @@ export default function Dinheiro() {
   const abertas0 = useMemo(() => aPagarDoMes(d, M, euU, hoje), [d, M, euU, hoje]);
   const abertas = useMemo(() => ordem.ordenar(abertas0.map(x => ({ ...x, id: x.c.id }))), [abertas0, ordem.ordenar]);
   const falta = faltaPagar(abertas, velhas, M.carroPrev);
+  const lims = useMemo(() => (k === agora ? planoDoMes(d, dados.planoDinheiro, k, euU, hoje, vista).lims : []), [d, dados.planoDinheiro, k, agora, euU, hoje, vista]);
   const assin = useMemo(() => (k === agora && vista !== 'casa' && !dep ? assinaturasNosGastos(d.gastos, d.contas, euU, k, fora) : []), [d.gastos, d.contas, euU, k, agora, vista, dep, fora]);
   const livre = M.renda > 0 ? livreHoje(T.sobra, k, hoje) : null;
   const passou = k < agora,
@@ -428,6 +431,33 @@ export default function Dinheiro() {
           ) : null}
           <Linha titulo="Novo gasto" icone={Plus} detalhe={M.gs.length ? undefined : 'padaria, Uber, farmácia…'} aoTocar={() => setGastos('novo')} />
         </Grupo>
+
+        {/* 4a. Os limites por tipo do Plano, à vista (como os orçamentos do YNAB e do Mobills): quanto já foi e quanto ainda dá */}
+        {lims.length ? (
+          <Grupo rotulo="Limites do mês">
+            {lims.map(x => (
+              <Pressable
+                key={x.c}
+                onPress={() => router.navigate({ pathname: '/plano', params: { k, vista } })}
+                accessibilityRole="button"
+                accessibilityLabel={`${nomeNoPlano(x.c)}: ${brl(x.v)} de ${brl(x.L)}, ${limiteTxt(x, brl)}`}
+                className="min-h-toque gap-2 px-4 py-3 active:opacity-70">
+                <View className="flex-row items-center gap-3">
+                  <IconeTile icone={iconeDoTipo(x.c)} />
+                  <Texto className="flex-1" numberOfLines={1}>
+                    {nomeNoPlano(x.c)}
+                  </Texto>
+                  <Texto estilo="detalhe" tom={limiteEstado(x) === 'atrasado' ? 'atrasado' : limiteEstado(x) === 'hoje' ? 'atencao' : 'suave'}>
+                    {limiteTxt(x, brl)}
+                  </Texto>
+                </View>
+                <View className="pl-9">
+                  <Barra pct={x.v / x.L} rotulo={`${Math.round((x.v / x.L) * 100)}% do limite`} cor={x.sobra < 0 ? 'grafico-3' : 'grafico-1'} />
+                </View>
+              </Pressable>
+            ))}
+          </Grupo>
+        ) : null}
 
         {/* 4b. O que se repete todo mês nos seus gastos e ainda não é conta (como o Rocket Money): virar conta põe no Hoje e no que falta pagar */}
         {assin.length ? (

@@ -25,6 +25,7 @@ import {
   type Gasto,
   type Vista,
 } from '@/dados/regras/dinheiro';
+import { centavos } from '@/dados/regras/partes';
 import type { Conta } from '@/dados/regras/hoje';
 import { limiteDoTipo, limiteTxt, PARTES, parteDoTipo, TIPOS_CONTA, tipoDaConta, type Parte } from '@/dados/regras/plano';
 import { brl, curto, deYmd, diasNoMes, hojeStr, mesChave, nomeMes, somarDias, semEmoji, somarMeses } from '@/lib/datas';
@@ -567,7 +568,9 @@ function FormGasto({ g, aoFim }: { g: Gasto | null; aoFim: () => void }) {
     }
     const desfazer = anotarGasto({ title: t, amount: v as number, category: tipoDoGasto(t), day: dia, private: soEu });
     aoFim();
-    aviso(`Gasto anotado: ${brl(v as number)}`, { desfazer });
+    /* o aviso já diz quanto ainda dá no limite do tipo (como o YNAB): a pessoa vê na hora o efeito do gasto */
+    const L = limiteDoTipo(dd, dados.planoDinheiro, tipoDoGasto(t), dia.slice(0, 8) + '01', eu ?? '', hoje, 'tudo');
+    aviso(`Gasto anotado: ${brl(v as number)}${L ? ` · ${semEmoji(tipoDoGasto(t))}: ${limiteTxt({ sobra: centavos(L.sobra - (v as number)) }, brl)}` : ''}`, { desfazer });
   };
 
   if (!meu)
