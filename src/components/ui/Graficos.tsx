@@ -60,9 +60,10 @@ export function Rosca({
           return el;
         })}
       </Svg>
-      {/* no furo da rosca, só o número grande (o tamanho da maior fatia); o nome fica na legenda, logo abaixo */}
+      {/* no furo da rosca, só o número grande (o total, ou a maior fatia); o nome fica ao lado ou na legenda */}
       <View style={{ maxWidth: tamanho * 0.6 }} className="items-center">
-        <Texto estilo="numero" className="text-center" numberOfLines={1} adjustsFontSizeToFit>
+        {/* o valor em reais (R$ 1.091) fica um pouco menor para caber no furo */}
+        <Texto estilo="numero" className={centro.length > 6 ? 'text-center text-[20px] leading-[26px]' : 'text-center'} numberOfLines={1} adjustsFontSizeToFit>
           {centro}
         </Texto>
         {sub ? (
@@ -94,14 +95,16 @@ type Barra = { rotulo: string;
 };
 /* barras com a média tracejada e, quando há, a linha do alvo (cheia, com o nome); a barra escolhida (a última, ou a tocada) fica cheia e
    diz o valor. Com partes, a barra se empilha nas cores do gráfico (o estudo: uma cor por matéria; cor 0 é o "outros") */
-export function Barras({ itens, media, alvo, rotulo, inicial }: { itens: Barra[]; media?: number; alvo?: number; rotulo: string; inicial?: number }) {
+/* aviso: a frase de antes do primeiro toque (a dica da barra escolhida aparece só depois de tocar) */
+export function Barras({ itens, media, alvo, rotulo, inicial, aviso }: { itens: Barra[]; media?: number; alvo?: number; rotulo: string; inicial?: number; aviso?: string }) {
   const { cores } = useTema();
   /* a escolha vale para estas barras: trocou o período ou o filtro (outros rótulos ou outro início), volta para o início delas */
   const comeco = inicial != null && inicial >= 0 && inicial < itens.length ? inicial : itens.length - 1;
   const assin = `${comeco}|${itens.map(x => x.rotulo).join(',')}`;
-  const [esc, setEsc] = useState({ assin, i: comeco });
+  const [esc, setEsc] = useState({ assin, i: comeco, tocou: false });
   const sel = esc.assin === assin ? esc.i : comeco;
-  const setSel = (i: number) => setEsc({ assin, i });
+  const tocou = esc.assin === assin && esc.tocou;
+  const setSel = (i: number) => setEsc({ assin, i, tocou: true });
   const W = 340,
     H = 150,
     topo = 8,
@@ -118,7 +121,7 @@ export function Barras({ itens, media, alvo, rotulo, inicial }: { itens: Barra[]
   return (
     <View>
       <Texto estilo="detalhe" tom="suave" className="mb-2" accessibilityLiveRegion="polite">
-        {semEmojis(atual?.dica ?? '')}
+        {aviso && !tocou ? aviso : semEmojis(atual?.dica ?? '')}
       </Texto>
       <View accessibilityRole="adjustable" accessibilityLabel={rotulo}>
         <Svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`}>
