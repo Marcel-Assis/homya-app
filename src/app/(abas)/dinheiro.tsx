@@ -90,6 +90,8 @@ export default function Dinheiro() {
   const rotVelhas = mesesVelhas.length === 1 ? `De ${mesesVelhas[0]}` : 'De meses anteriores';
   const nome = (u: string, cap = false) => (u === eu ? (cap ? 'Você' : 'você') : (dados.membros.find(m => m.user_id === u)?.display_name ?? 'Alguém'));
 
+  /* a conta aberta, quando está a pagar no mês: a janela mostra o círculo de pagar ao lado do nome */
+  const contaAPagar = conta?.c ? aPagar.find(x => x.c.id === conta.c!.id) : undefined;
   /* o círculo: paga num toque quando o valor é certo; senão abre a janela de pagar */
   const tocarCirculo = (x: Linha) => {
     if (paga(x.p))
@@ -518,7 +520,13 @@ export default function Dinheiro() {
         </Grupo>
       </Troca>
 
-      <JanelaConta aberta={!!conta} conta={conta?.c ?? null} mes={k} aoFechar={() => setConta(null)} />
+      <JanelaConta
+        aberta={!!conta}
+        conta={conta?.c ?? null}
+        mes={k}
+        aoFechar={() => setConta(null)}
+        aoPagar={contaAPagar && !paga(contaAPagar.p) ? () => tocarCirculo(contaAPagar) : undefined}
+      />
       <JanelaPagar alvo={pagar} aoFechar={() => setPagar(null)} aoAbrirConta={c => setConta({ c })} />
       <JanelaGastos
         aberta={!!gastos}
