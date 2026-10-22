@@ -6,6 +6,7 @@ import { Pressable, View } from 'react-native';
 import { CirclePause, CirclePlay, Pencil, Target, Trash2, Trophy, Undo2 } from 'lucide-react-native';
 
 import { Barra, FioDoAlto, Grupo, Icone, Janela, Linha, Texto, Vazio, useAviso } from '@/components/ui';
+import { CalendarioHabito } from '@/components/eu/Calendario';
 import { useDados } from '@/dados/dados';
 import { useHabitos } from '@/dados/habitos';
 import { dono, GPER, GPLU, pausaAte, pausadoAgora, podeMarcar, sequencia, type Ctx, type Habito } from '@/dados/regras/habitos';
@@ -191,6 +192,9 @@ function VerHabito({
 
       {vivo && pode ? <Registrar g={g} c={c} aoRespirar={aoRespirar} aoLutar={aoLutar} /> : null}
 
+      {/* o mês em grade, como no Loop e no Streaks (o de marcar deixa marcar um dia que passou) */}
+      {g.kind !== 'number' && g.kind !== 'quit' ? <CalendarioHabito g={g} c={c} /> : null}
+
       {perf ? (
         <View className="mb-6">
           <Desempenho o={perf} />
@@ -198,19 +202,19 @@ function VerHabito({
       ) : null}
 
       {regs.length ? (
-        <Grupo rotulo="Últimos registros">
+        <Grupo rotulo={g.kind === 'quit' ? 'Recaídas' : 'Últimos registros'}>
           {regs.map((r, i) => {
             const e = r.entrada && r.id ? c.entradas.find(x => x.id === r.id) : null;
             const desfaz = e && (e.user_id === c.eu || meu) && g.status !== 'done';
             return (
               <View key={r.id || `${r.dia}${i}`} className="min-h-toque flex-row items-center gap-3 px-4 py-2">
                 <View className="flex-1">
-                  <Texto numberOfLines={1}>{r.tarefa ? `Concluiu “${r.tarefa}”` : g.kind === 'number' ? 'Anotou' : g.kind === 'habit' ? 'Fez' : 'Registrou'}</Texto>
+                  <Texto numberOfLines={1}>{r.tarefa ? `Concluiu “${r.tarefa}”` : g.kind === 'number' ? 'Anotou' : g.kind === 'habit' ? 'Fez' : g.kind === 'quit' ? 'Recaída' : 'Registrou'}</Texto>
                   <Texto estilo="detalhe" tom="suave">
                     {[nome(r.uid), curto(String(r.dia).slice(0, 10))].join(' · ')}
                   </Texto>
                 </View>
-                {g.kind === 'habit' || r.tarefa ? null : <Texto estilo="detalhe">{perf ? semEmojis(perf.fmt(r.v)) : String(r.v).replace('.', ',')}</Texto>}
+                {g.kind === 'habit' || g.kind === 'quit' || r.tarefa ? null : <Texto estilo="detalhe">{perf ? semEmojis(perf.fmt(r.v)) : String(r.v).replace('.', ',')}</Texto>}
                 {desfaz ? (
                   <Pressable
                     accessibilityRole="button"
