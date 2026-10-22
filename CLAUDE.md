@@ -30,6 +30,9 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   `LinhasDiaHora` (`casa/Quando.tsx`). Fichas ficam para escolher várias (dias da semana, a ordem da vez) e para atalhos de um toque.
 - **Aparência só com o tema** (Gus 22/10): Automático, Claro ou Escuro; a paleta fica no Índigo e o daltonismo desligado (`TemaProvider`).
 - **Use as peças de `src/components/ui`** antes de criar outra; peça nova entra lá e no `index.ts`.
+- **Movimento** (Gus 22/10): sutil, de 150 a 320 ms, e só quando diz algo (deu certo, abriu, mudou de valor); nunca segura o toque.
+  Durações e molas em `MOV` (`ui/Movimento.tsx`); toque que aperta com `Apertavel`, valor que enche com `useAte` ou `ArcoQueEnche`, sempre com o Reanimated
+  (que para sozinho com "reduzir movimento" ligado; fora dele, pergunte a `useMenosMovimento`). Nada de animação em laço fora das bordas.
 - Ícones só do Lucide (`Icone`), traço 2. Toque com pelo menos 44 px. Campo com letra de 17 px. Erro de campo embaixo do campo, nunca em aviso.
 - Layout ou navegação novos: prints antes, e aplica só com o ok do Marcel ou do Gus. Cada tela passa pelas 10 heurísticas de Nielsen.
 - PR em rascunho primeiro; ao marcar como pronto, o CI (`Testes`) roda uma vez. Merge pelo método "merge".

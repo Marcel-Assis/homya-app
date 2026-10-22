@@ -1,12 +1,14 @@
 /* A linha de um item (itemRowHtml do PWA): o círculo que conclui, o nome, uma linha de detalhe e no máximo uma coisa à direita.
    Cor só no texto do detalhe, e só para estado (atrasado, hoje), sempre com a palavra; sem faixa nem fundo colorido.
-   O círculo tem área de toque de 44 px e, ao tocar, enche na hora (o item sai da lista logo depois). */
-import { useEffect, useState } from 'react';
+   O círculo tem área de toque de 44 px e, ao tocar, enche na hora com um pulinho (o item sai da lista logo depois). */
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { Check, type LucideIcon } from 'lucide-react-native';
 
 import { cn } from '@/lib/cn';
 import { Icone } from './Icone';
+import { MOV } from './Movimento';
 import { Texto } from './Texto';
 
 type Props = {
@@ -55,9 +57,7 @@ export function LinhaItem({ titulo, detalhe = [], estado = 'normal', direita, ic
             (marcado ? aoDesmarcar : aoConcluir)?.();
           }}
           className="h-11 w-11 items-center justify-center">
-          <View className={cn('h-[24px] w-[24px] items-center justify-center rounded-full border-2', marcado ? 'border-success bg-success' : 'border-input')}>
-            {marcado ? <Icone icone={Check} tamanho={14} cor="background" /> : null}
-          </View>
+          <Circulo marcado={marcado} />
         </Pressable>
       )}
       <Pressable
@@ -89,5 +89,23 @@ export function LinhaItem({ titulo, detalhe = [], estado = 'normal', direita, ic
         </Texto>
       ) : null}
     </View>
+  );
+}
+
+/* o círculo de feito: ao marcar, encolhe e volta com um quique pequeno (só na troca; ao abrir a tela, fica parado) */
+function Circulo({ marcado }: { marcado: boolean }) {
+  const e = useSharedValue(1);
+  const antes = useRef(marcado);
+  useEffect(() => {
+    if (marcado && !antes.current) e.value = withSequence(withTiming(0.72, { duration: 90 }), withSpring(1, MOV.pulo));
+    antes.current = marcado;
+  }, [marcado, e]);
+  const estilo = useAnimatedStyle(() => ({ transform: [{ scale: e.value }] }));
+  return (
+    <Animated.View style={estilo}>
+      <View className={cn('h-[24px] w-[24px] items-center justify-center rounded-full border-2', marcado ? 'border-success bg-success' : 'border-input')}>
+        {marcado ? <Icone icone={Check} tamanho={14} cor="background" /> : null}
+      </View>
+    </Animated.View>
   );
 }

@@ -1,13 +1,15 @@
 /* Lista agrupada, como nos Ajustes do iPhone: rótulo em maiúsculas acima, o grupo, uma nota pequena embaixo.
    Caixa preta (ou branca) com borda fina e cantos de 18 px, como na Ticto. Linha que abre algo tem ›; o valor escolhido fica em cinza à direita. Ícone em tom sobre tom (fundo secondary). */
-import { Children, Fragment, useState, type ReactNode } from 'react';
+import { Children, Fragment, useEffect, useState, type ReactNode } from 'react';
 import { Pressable, Switch, View } from 'react-native';
-import { Check, ChevronDown, ChevronRight, Eye, type LucideIcon } from 'lucide-react-native';
+import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { Check, ChevronRight, Eye, type LucideIcon } from 'lucide-react-native';
 
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
 import { FioDoAlto } from './Brilho';
 import { Icone } from './Icone';
+import { MOV } from './Movimento';
 import { Texto } from './Texto';
 
 /* brilho: a linha de degradê no alto (FioDoAlto), só no grupo que mostra número ou gráfico, nunca numa lista */
@@ -120,7 +122,7 @@ export function LinhaChave({ titulo, icone, ligado, aoMudar }: { titulo: string;
 }
 
 /* escolher numa lista agrupada, como nos Ajustes do iPhone (Gus 22/10): a linha mostra o nome e o valor; o toque abre as
-   opções ali mesmo, uma por linha, com o ✓ na escolhida, e escolher fecha. `extra` aparece embaixo das opções (a hora livre). */
+   opções ali mesmo, uma por linha, com o ✓ na escolhida, e escolher fecha. A seta gira para baixo e as opções aparecem num fade curto. `extra` aparece embaixo das opções (a hora livre). */
 export function Escolha<T extends string | number>({
   titulo,
   icone,
@@ -159,10 +161,10 @@ export function Escolha<T extends string | number>({
         <Texto estilo="detalhe" tom={aberta ? 'destaque' : 'suave'} numberOfLines={1} className="max-w-[55%] shrink-0 text-right">
           {nome}
         </Texto>
-        <Icone icone={aberta ? ChevronDown : ChevronRight} cor="muted-foreground" tamanho={18} />
+        <Seta aberta={aberta} />
       </Pressable>
       {aberta ? (
-        <View accessibilityRole="radiogroup" accessibilityLabel={titulo}>
+        <Animated.View entering={FadeIn.duration(MOV.normal)} accessibilityRole="radiogroup" accessibilityLabel={titulo}>
           {opcoes.map(([v, r]) => (
             <View key={String(v)}>
               <View className="ml-14 h-px bg-border" />
@@ -180,9 +182,23 @@ export function Escolha<T extends string | number>({
             </View>
           ))}
           {extra ? <View className="pb-3 pl-14 pr-4">{extra}</View> : null}
-        </View>
+        </Animated.View>
       ) : null}
     </View>
+  );
+}
+
+/* a › da Escolha, que gira para baixo quando ela abre */
+function Seta({ aberta }: { aberta: boolean }) {
+  const giro = useSharedValue(aberta ? 90 : 0);
+  useEffect(() => {
+    giro.value = withTiming(aberta ? 90 : 0, { duration: MOV.normal, easing: MOV.saida });
+  }, [aberta, giro]);
+  const estilo = useAnimatedStyle(() => ({ transform: [{ rotate: `${giro.value}deg` }] }));
+  return (
+    <Animated.View style={estilo}>
+      <Icone icone={ChevronRight} cor="muted-foreground" tamanho={18} />
+    </Animated.View>
   );
 }
 

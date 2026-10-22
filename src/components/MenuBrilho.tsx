@@ -1,16 +1,18 @@
 /* O menu de baixo, versão "Brilho" (escolha do Gus, 21/10): Hoje, Eu, o + no meio, Casa e Dinheiro, de ponta a ponta,
    com fundo de vidro e linha fina em cima. Toda aba tem ícone e nome (Nielsen: reconhecer, não lembrar); a aberta ganha
    o ícone cheio com o degradê, o nome em branco e uma linha de degradê embaixo, então não depende só da cor.
+   Ao abrir uma aba, o ícone dá um pulinho e a linha de degradê cresce do meio; o + encolhe um pouco ao toque (Movimento).
    O + é um círculo preto (branco no escuro) com o desenho do + no degradê (useDegradeDoMais, Gus 22/10) e abre o Anotar. Compras mora dentro da Casa: com ela aberta, a Casa fica marcada. */
-import { useId } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
+import Animated, { ZoomIn, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 
 import { IconeHomya, type NomeIcone } from '@/components/IconesHomya';
 import { useAbrirAnotar } from '@/components/Anotar';
-import { Texto, useDegradeDoMais } from '@/components/ui';
+import { Apertavel, MOV, Texto, useDegradeDoMais } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useBolinhas } from '@/dados/bolinhas';
 import type { Aba } from '@/dados/regras/bolinhas';
@@ -20,9 +22,11 @@ import { useTema } from '@/tema/TemaProvider';
 export const ALTURA_MENU = 70;
 
 const ORDEM: (string | '+')[] = ['index', 'eu', '+', 'casa', 'dinheiro'];
-const ICONE: Record<string, NomeIcone> = { index: 'hoje', eu: 'eu', casa: 'casa', dinheiro: 'dinheiro' };
+const ICONE: Record<string, NomeIcone> = { index: 'hoje', eu: 'eu', casa: 'casa', dinheiro: 'dinheiro',
+};
 /* telas que moram dentro de uma seção do menu */
-const DENTRO: Record<string, string> = { tarefas: 'index', compras: 'casa', mercado: 'casa', historico: 'casa', analises: 'dinheiro', plano: 'dinheiro', carro: 'dinheiro' };
+const DENTRO: Record<string, string> = { tarefas: 'index', compras: 'casa', mercado: 'casa', historico: 'casa', analises: 'dinheiro', plano: 'dinheiro', carro: 'dinheiro',
+};
 /* telas de foco, sem o menu (o Modo mercado tem a barra do carrinho no lugar) */
 const SEM_MENU = new Set(['mercado']);
 
@@ -30,16 +34,30 @@ function Linha() {
   const { cores } = useTema();
   const id = useId().replace(/:/g, '');
   return (
-    <Svg width={22} height={3} style={{ marginTop: 6 }}>
-      <Defs>
-        <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0">
-          <Stop offset="0" stopColor={cores['brilho-1']} />
-          <Stop offset="1" stopColor={cores['brilho-2']} />
-        </LinearGradient>
-      </Defs>
-      <Rect width={22} height={3} rx={1.5} fill={`url(#${id})`} />
-    </Svg>
+    <Animated.View entering={ZoomIn.duration(MOV.normal)} style={{ marginTop: 6 }}>
+      <Svg width={22} height={3}>
+        <Defs>
+          <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0">
+            <Stop offset="0" stopColor={cores['brilho-1']} />
+            <Stop offset="1" stopColor={cores['brilho-2']} />
+          </LinearGradient>
+        </Defs>
+        <Rect width={22} height={3} rx={1.5} fill={`url(#${id})`} />
+      </Svg>
+    </Animated.View>
   );
+}
+
+/* o pulinho do ícone quando a aba abre (só na troca; ao abrir o app, fica parado) */
+function Pulo({ aberta, children }: { aberta: boolean; children: ReactNode }) {
+  const e = useSharedValue(1);
+  const antes = useRef(aberta);
+  useEffect(() => {
+    if (aberta && !antes.current) e.value = withSequence(withTiming(0.84, { duration: 90 }), withSpring(1, MOV.pulo));
+    antes.current = aberta;
+  }, [aberta, e]);
+  const estilo = useAnimatedStyle(() => ({ transform: [{ scale: e.value }] }));
+  return <Animated.View style={estilo}>{children}</Animated.View>;
 }
 
 export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarProps) {
@@ -58,15 +76,16 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
         if (nomeRota === '+')
           return (
             <View key="+" className="w-[64px] items-center" style={{ marginTop: -22 }}>
-              <Pressable
+              <Apertavel
+                quanto={0.92}
                 accessibilityRole="button"
                 accessibilityLabel="Anotar"
                 onPress={anotar}
-                className="h-[56px] w-[56px] items-center justify-center rounded-full bg-foreground active:opacity-80">
+                className="h-[56px] w-[56px] items-center justify-center rounded-full bg-foreground">
                 <View>
                   <IconeHomya nome="mais" cor={cores.background} de={mais} tamanho={26} />
                 </View>
-              </Pressable>
+              </Apertavel>
             </View>
           );
         if (nomeRota === 'dinheiro' && semDinheiro) return null;
@@ -85,10 +104,10 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
             accessibilityLabel={nova ? `${nome} (novidade)` : nome}
             onPress={() => (state.index !== i ? navigateToTab(rota.key) : undefined)}
             className="min-h-toque flex-1 items-center gap-1">
-            <View>
+            <Pulo aberta={aberta}>
               <IconeHomya nome={ICONE[nomeRota]} aberta={aberta} tamanho={24} />
               {nova ? <View className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-background bg-primary" /> : null}
-            </View>
+            </Pulo>
             <Texto className={cn('text-micro', aberta ? 'font-semi text-foreground' : 'font-media text-muted-foreground')} numberOfLines={1}>
               {nome}
             </Texto>

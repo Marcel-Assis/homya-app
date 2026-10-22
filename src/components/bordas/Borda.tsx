@@ -2,26 +2,15 @@
    As que giram (anel, aurora, Estreia…) dão uma volta devagar (8 s ou mais, gosto do Marcel); o halo que respira, o ponto em
    órbita e o enfeite (🍃, ❄️, 👑) aparecem só no avatar grande. Quem pediu menos movimento no aparelho vê tudo parado.
    As cores são arte da borda, iguais nos dois temas (a exceção da regra das cores, como no PWA). */
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Animated, Easing, View } from 'react-native';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { Animated, Easing, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 
+import { useMenosMovimento } from '@/components/ui/Movimento';
 import { Texto } from '@/components/ui/Texto';
 import { ARTE, type Arte } from './arte';
 
 const GIRAM = new Set(['ring', 'orgulho', 'aurora', 'duo', 'wave', 'shine', 'blob']);
-
-function useMenosMovimento() {
-  const [m, setM] = useState(false);
-  useEffect(() => {
-    AccessibilityInfo.isReduceMotionEnabled()
-      .then(setM)
-      .catch(() => {});
-    const s = AccessibilityInfo.addEventListener('reduceMotionChanged', setM);
-    return () => s.remove();
-  }, []);
-  return m;
-}
 
 /* uma volta a cada s segundos (ou o vai e vem do halo) */
 function useGiro(ativo: boolean, s: number) {
