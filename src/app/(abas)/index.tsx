@@ -34,7 +34,7 @@ import { useTema } from '@/tema/TemaProvider';
 
 const minAgora = () => new Date().getHours() * 60 + new Date().getMinutes();
 /* o valor da conta na linha e no Agora: em real, ou em dólar e euro quando a conta é nessa moeda */
-const valorDaConta = (i: Extract<ItemHoje, { tipo: 'conta' }>) => (i.moeda && MOEDAS[i.moeda] ? brl(i.valor!).replace('R$', MOEDAS[i.moeda]) : brl(i.valor!));
+const valorDaConta = (i: Extract<ItemHoje, { tipo: 'conta' }>) => (i.est ? '~' : '') + (i.moeda && MOEDAS[i.moeda] ? brl(i.valor!).replace('R$', MOEDAS[i.moeda]) : brl(i.valor!));
 
 export default function Hoje() {
   const { casa } = useSessao();

@@ -94,7 +94,7 @@ export type Dados = { tarefas: Tarefa[]; conclusoes: Conclusao[]; contas: Conta[
 /* uma linha do Hoje: o que é, o detalhe (no máximo duas partes) e o estado da cor do detalhe */
 export type ItemHoje =
   | { tipo: 'tarefa'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: string | null; t: Tarefa }
-  | { tipo: 'conta'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; c: Conta; mes: string; valor: number | null; moeda?: string | null; simples: boolean }
+  | { tipo: 'conta'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; c: Conta; mes: string; valor: number | null; est?: boolean; moeda?: string | null; simples: boolean }
   | { tipo: 'compromisso'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: string | null; e: Compromisso }
   /* o gasto do carro vencido ou de hoje (troca de óleo, revisão) e o hábito que pede algo hoje: montados em hoje-mais.ts */
   | { tipo: 'carro'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; it: ItemCarro; valor: number | null }
@@ -154,7 +154,9 @@ function contasDoDia(d: Dados, eu: string, hoje: string) {
       if (k !== agora && c.created_at && venc < diaLocal(c.created_at)) continue; // venceu antes de existir no Homya
       if (c.assigned_to && c.assigned_to !== eu && !c.private && d.membros.some(m => m.user_id === c.assigned_to)) continue; // outra pessoa paga
       const atrasada = venc < hoje;
-      const valor = pg ? Number(pg.amount) : c.amount != null && !c.variable ? Number(c.amount) : null;
+      /* a que varia (luz, água): o valor do mês anterior como estimativa, como em Dinheiro (o "~" na frente) */
+      const ant = !pg && c.variable ? pagamentoDe(c, somarMeses(k, c.yearly ? -12 : -1), d.pagamentos) : null;
+      const valor = pg ? Number(pg.amount) : c.amount != null && !c.variable ? Number(c.amount) : ant ? Number(ant.amount) : null;
       out.push({
         tipo: 'conta',
         id: `${c.id}:${k}`,
@@ -162,6 +164,7 @@ function contasDoDia(d: Dados, eu: string, hoje: string) {
         c,
         mes: k,
         valor,
+        est: !!ant,
         /* a conta em dólar ou euro mostra o valor na moeda dela (o pagamento já anotado fica em real) */
         moeda: !pg && c.currency && c.currency !== 'BRL' ? c.currency : null,
         simples: ehSimples(c) && !pg,

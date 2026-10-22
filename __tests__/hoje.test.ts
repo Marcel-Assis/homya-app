@@ -72,3 +72,8 @@ test('a sessão de filme de hoje entra em Para hoje, na hora dela; quem disse qu
   expect(h.itens.map(i => i.titulo)).toEqual(['Às 8', 'Duna', 'Sem hora']);
   expect(filmesNoHoje([f], [{ movie_id: 'duna', user_id: EU, going: false, rating: null }], EU, H, agora)).toEqual([]);
 });
+
+test('a conta que varia mostra o valor do mês anterior como estimativa', () => {
+  const h = montarHoje(base({ contas: [c({ title: 'Luz', variable: true, amount: null, due_day: 21 })], pagamentos: [{ id: 'p', bill_id: 'Luz', month: '2026-09-01', amount: 164.3, paid: true, paid_by: EU, paid_on: '2026-09-21' }] }), EU, H, 540);
+  expect(h.itens[0]).toMatchObject({ tipo: 'conta', valor: 164.3, est: true, simples: false });
+});
