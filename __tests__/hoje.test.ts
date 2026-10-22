@@ -77,3 +77,25 @@ test('a conta que varia mostra o valor do mês anterior como estimativa', () => 
   const h = montarHoje(base({ contas: [c({ title: 'Luz', variable: true, amount: null, due_day: 21 })], pagamentos: [{ id: 'p', bill_id: 'Luz', month: '2026-09-01', amount: 164.3, paid: true, paid_by: EU, paid_on: '2026-09-21' }] }), EU, H, 540);
   expect(h.itens[0]).toMatchObject({ tipo: 'conta', valor: 164.3, est: true, simples: false });
 });
+
+test('a conta dividida mostra a sua parte e sai do Hoje quando a sua parte foi paga', () => {
+  const cond = c({ title: 'Condomínio', amount: 640, due_day: 10, split: { mode: 'eq', parts: [{ u: EU }, { u: 'ma' }] } });
+  const h = montarHoje(base({ contas: [cond] }), EU, H, 540);
+  expect(h.itens.map(i => [i.titulo, i.detalhe, i.tipo === 'conta' ? i.valor : null])).toEqual([['Condomínio', ['venceu dia 10', 'sua parte'], 320]]);
+  const paga = montarHoje(base({ contas: [cond], partes: [{ id: 'x', bill_id: 'Condomínio', month: '2026-10-01', user_id: EU, amount: 320, paid_on: H }] }), EU, H, 540);
+  expect(paga.itens).toHaveLength(0);
+});
+
+test('as contas atrasadas de meses anteriores viram uma linha só, que abre Dinheiro', () => {
+  const pg = (id: string) => ({ id, bill_id: 'Outra', month: '2026-09-01', amount: 1, paid: true, paid_by: EU, paid_on: '2026-09-01' });
+  const h = montarHoje(
+    base({ contas: [c({ title: 'Geladeira', amount: 320, due_day: 12 }), c({ title: 'Celular', amount: 59.9, due_day: 20 }), c({ title: 'Outra', due_day: 1 })], pagamentos: [pg('p1')] }),
+    EU,
+    H,
+    540,
+  );
+  const j = h.itens.find(i => i.tipo === 'atrasadas');
+  expect(j).toMatchObject({ titulo: '2 contas atrasadas', detalhe: ['desde 12/09'], valor: 379.9 });
+  expect(h.itens.filter(i => i.tipo === 'conta').map(i => i.titulo)).toEqual(['Outra', 'Geladeira', 'Celular']);
+  expect(h.nAtrasadas).toBe(5);
+});

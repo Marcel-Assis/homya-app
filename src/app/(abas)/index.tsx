@@ -100,6 +100,16 @@ export default function Hoje() {
       />
     ) : i.tipo === 'filme' ? (
       <LinhaItem key={i.id} titulo={i.titulo} detalhe={i.detalhe} estado={i.estado} icone={Film} aoTocar={() => setFilme(i.ref)} rotuloTocar={`Filme ${i.titulo}`} />
+    ) : i.tipo === 'atrasadas' ? (
+      <LinhaItem
+        key={i.id}
+        titulo={i.titulo}
+        detalhe={i.detalhe}
+        estado={i.estado}
+        direita={(i.est ? '~' : '') + brl(i.valor)}
+        aoTocar={() => router.navigate('/dinheiro')}
+        rotuloTocar={`${i.titulo}, ${brl(i.valor)}: abrir em Dinheiro`}
+      />
     ) : i.tipo === 'compromisso' ? (
       <LinhaItem key={i.id} titulo={i.titulo} detalhe={i.detalhe} icone={CalendarDays} aoTocar={() => setComp({ e: i.e })} />
     ) : (
