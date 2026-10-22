@@ -5,7 +5,9 @@
 import { carroDe, detalheDoItem, itensDo, proximaVez, valorDoItem, type Abastecimento, type Carro, type ItemCarro } from './carro';
 import { doDia, mesmaTarefa, nomesDasTarefas, type Ctx } from './habitos';
 import { meusAtivos, ordemDeHoje, pedeHoje } from './habitos/progresso';
+import { minhaParte, proximas, type Filme, type ParteDoFilme } from './filmes';
 import type { ItemHoje, Membro, Tarefa } from './hoje';
+import { diaLocal, hora } from '@/lib/datas';
 
 /* o carro da casa (o "só eu" de outra pessoa não), para quem cuida do dinheiro (o dependente não) */
 export function carroNoHoje(cs: Carro[], ls: Abastecimento[], its: ItemCarro[], membros: Membro[], eu: string, hoje: string): ItemHoje[] {
@@ -32,4 +34,17 @@ export function habitosNoHoje(c: Ctx, tarefasDoHoje: Pick<Tarefa, 'title'>[]): I
     meusAtivos(c).filter(g => pedeHoje(g, c) && !pelaTarefa(g) && !(g.kind === 'habit' && doDia(g, c))),
     c,
   ).map(g => ({ tipo: 'habito', id: `habito:${g.id}`, titulo: g.title, detalhe: [], estado: 'normal', hora: null, g }));
+}
+
+/* a sessão de filme de hoje (o PWA põe em Para hoje): com a hora, e "você vai?" enquanto você não respondeu; quem disse que não vai
+   não vê a linha. A pergunta do sino fica só no sino (lista: true), para não contar duas vezes no Hoje */
+export function filmesNoHoje(fs: Filme[], ps: ParteDoFilme[], eu: string, hoje: string, agora = Date.now()): ItemHoje[] {
+  return proximas(fs, agora)
+    .filter(m => diaLocal(m.session_at as string) === hoje && minhaParte(m, ps, eu)?.going !== false)
+    .map(m => {
+      const d = new Date(m.session_at as string);
+      const h = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      const vai = minhaParte(m, ps, eu)?.going;
+      return { tipo: 'filme', id: `filme:${m.id}`, titulo: m.title, detalhe: [hora(h), vai ? 'filme' : 'você vai?'], estado: vai ? 'normal' : 'hoje', hora: h, ref: m.id };
+    });
 }

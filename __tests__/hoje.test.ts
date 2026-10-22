@@ -1,5 +1,6 @@
 /* O Hoje: só o que é seu, na ordem certa (venceu, com hora, sem hora), e o "Agora". Hoje é terça, 21/10/2026, 9h. */
 import { cortar, montarHoje, type Conta, type Dados, type Tarefa } from '../src/dados/regras/hoje';
+import { filmesNoHoje } from '../src/dados/regras/hoje-mais';
 
 const EU = 'eu', H = '2026-10-21';
 const t = (o: Partial<Tarefa>): Tarefa => ({ id: o.title ?? 'x', household_id: 'c', title: 'x', due_date: H, due_time: null, status: 'open', assigned_to: null, private: false, recurrence_days: null, ...o });
@@ -59,4 +60,15 @@ test('conta em dólar: o valor vai na moeda dela (não vira R$); paga, fica o qu
   expect(h.itens[0]).toMatchObject({ tipo: 'conta', valor: 19.9, moeda: 'USD', simples: false });
   const real = montarHoje(base({ contas: [c({ title: 'Luz', due_day: 10 })] }), EU, H, 540);
   expect(real.itens[0]).toMatchObject({ moeda: null, simples: true });
+});
+
+test('a sessão de filme de hoje entra em Para hoje, na hora dela; quem disse que não vai não vê', () => {
+  const ini = new Date(2026, 9, 21, 21, 0).getTime(), agora = new Date(2026, 9, 21, 9, 0).getTime();
+  const f = { id: 'duna', title: 'Duna', session_at: new Date(ini).toISOString(), watched_on: null, watched_by: [] } as never;
+  const fs = filmesNoHoje([f], [], EU, H, agora);
+  expect(fs[0]).toMatchObject({ tipo: 'filme', titulo: 'Duna', hora: '21:00', estado: 'hoje' });
+  expect(fs[0].detalhe[1]).toBe('você vai?');
+  const h = montarHoje(base({ tarefas: [t({ title: 'Às 8', due_time: '08:00' }), t({ title: 'Sem hora' })] }), EU, H, 540, { filmes: fs });
+  expect(h.itens.map(i => i.titulo)).toEqual(['Às 8', 'Duna', 'Sem hora']);
+  expect(filmesNoHoje([f], [{ movie_id: 'duna', user_id: EU, going: false, rating: null }], EU, H, agora)).toEqual([]);
 });

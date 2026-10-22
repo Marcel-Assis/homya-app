@@ -98,7 +98,9 @@ export type ItemHoje =
   | { tipo: 'compromisso'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: string | null; e: Compromisso }
   /* o gasto do carro vencido ou de hoje (troca de óleo, revisão) e o hábito que pede algo hoje: montados em hoje-mais.ts */
   | { tipo: 'carro'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; it: ItemCarro; valor: number | null }
-  | { tipo: 'habito'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; g: Habito };
+  | { tipo: 'habito'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; g: Habito }
+  /* a sessão de filme da casa marcada para hoje (no PWA, uma linha de Para hoje): abre o filme, onde se diz se vai */
+  | { tipo: 'filme'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: string; ref: string };
 export type Estado = 'atrasado' | 'hoje' | 'normal';
 
 /* limpeza por frequência (isFreq do PWA): repete e pede atenção aos poucos, então não "atrasa" */
@@ -183,7 +185,7 @@ export type Hoje = { itens: ItemHoje[]; agora: ItemHoje | null; feitas: Conclusa
 /* agoraMin: os minutos do dia agora (para escolher o que vem "Agora": o que venceu, senão o próximo com hora, senão o primeiro).
    mais: o carro e os hábitos de hoje (hoje-mais.ts); o carro vencido entra com o que venceu, o de hoje e os hábitos no fim,
    como em hojeRows do PWA. O "Agora" é sempre uma tarefa, conta ou compromisso: o carro e o hábito têm o toque deles na linha. */
-export function montarHoje(d: Dados, eu: string, hoje: string, agoraMin: number, mais: { carro?: ItemHoje[]; habitos?: ItemHoje[] } = {}): Hoje {
+export function montarHoje(d: Dados, eu: string, hoje: string, agoraMin: number, mais: { carro?: ItemHoje[]; habitos?: ItemHoje[]; filmes?: ItemHoje[] } = {}): Hoje {
   const abertas = d.tarefas.filter(t => t.status === 'open' && t.due_date <= hoje && ehMinha(t, eu, d.membros));
   const atrasadas = abertas.filter(t => venceu(t, hoje)).sort((a, b) => a.due_date.localeCompare(b.due_date));
   const doDia = abertas.filter(t => !atrasadas.includes(t));
@@ -208,7 +210,7 @@ export function montarHoje(d: Dados, eu: string, hoje: string, agoraMin: number,
 
   const carro = mais.carro ?? [];
   const vencidas = [...contas.filter(c => c.estado === 'atrasado'), ...carro.filter(c => c.estado === 'atrasado'), ...atrasadas.map(linhaT)];
-  const comHora = [...doDia.filter(t => t.due_time).map(linhaT), ...comps.filter(c => c.hora)].sort((a, b) => minutosDe(a.hora!) - minutosDe(b.hora!));
+  const comHora = [...doDia.filter(t => t.due_time).map(linhaT), ...comps.filter(c => c.hora), ...(mais.filmes ?? [])].sort((a, b) => minutosDe(a.hora!) - minutosDe(b.hora!));
   const semHora = [
     ...comps.filter(c => !c.hora),
     ...contas.filter(c => c.estado === 'hoje'),

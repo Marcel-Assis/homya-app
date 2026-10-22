@@ -1,7 +1,7 @@
 /* Para você responder: o que espera a sua resposta, de todas as áreas, como o HOJE_PEDIDOS do PWA (js/ui.js). O sino conta e
    mostra todos; o Hoje mostra inteiro um que vence hoje, acima da lista, e os outros na linha "Para você responder (N)".
    ord: 1 trava alguém (votar, topar a dupla), 2 vence (anotação, carro), 3 só avisa (surpresa, filme). lista: já é uma linha
-   de "Para hoje" e não conta de novo no Hoje (no PWA, a sessão de filme de hoje; aqui ela ainda não está em "Para hoje"). A tarefa que alguém passou para você fica só no sino,
+   de "Para hoje" e não conta de novo no Hoje (a sessão de filme de hoje, filmesNoHoje em hoje-mais.ts). A tarefa que alguém passou para você fica só no sino,
    e conta no número até você abrir o sino. */
 import { curto, diaLocal, diasEntre } from '@/lib/datas';
 import { carroDe, detalheDoItem, itensDo, proximaVez, veiculo, type Abastecimento, type Carro, type ItemCarro } from './carro';
@@ -135,6 +135,7 @@ export function pedidos(e: Entrada): Pedido[] {
       ref: sessao.id,
       hoje: false,
       ord: 3,
+      lista: true,
     });
   else {
     const r = semMinhaNota(e.filmes, e.pessoasFilmes, c.eu, hoje).find(m => diasEntre(String(m.watched_on).slice(0, 10), hoje) <= 1);

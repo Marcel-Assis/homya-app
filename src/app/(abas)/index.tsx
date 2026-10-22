@@ -7,9 +7,10 @@
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Bell, CalendarDays, Check, ChevronDown, ChevronRight, ListChecks, ShoppingCart } from 'lucide-react-native';
+import { Bell, CalendarDays, Check, ChevronDown, ChevronRight, Film, ListChecks, ShoppingCart } from 'lucide-react-native';
 
 import { useAbrirAnotar } from '@/components/Anotar';
+import { JanelaFilmes } from '@/components/casa/Filmes';
 import { LinhaPedido } from '@/components/casa/Pedido';
 import { JanelaCarroFeito, JanelaConta, JanelaPagar } from '@/components/dinheiro/Janelas';
 import { BlocoAmanha, EditarHoje, LinhaDaCasa, ProximoPasso, useBlocosDoHoje } from '@/components/hoje/Blocos';
@@ -25,7 +26,7 @@ import { MOEDAS } from '@/dados/regras/dinheiro';
 import { useDados } from '@/dados/dados';
 import { useCtxHabitos } from '@/dados/habitos';
 import { cortar, ehMinha, montarHoje, type Conta, type ItemHoje } from '@/dados/regras/hoje';
-import { carroNoHoje, habitosNoHoje } from '@/dados/regras/hoje-mais';
+import { carroNoHoje, filmesNoHoje, habitosNoHoje } from '@/dados/regras/hoje-mais';
 import type { ItemCarro } from '@/dados/regras/carro';
 import { useSessao } from '@/dados/sessao';
 import { brl, diaPorExtenso, hojeStr, saudacao } from '@/lib/datas';
@@ -53,6 +54,7 @@ export default function Hoje() {
   const bloco = useBlocosDoHoje();
   const [alvo, setAlvo] = useState<AlvoTarefa>(null);
   const [comp, setComp] = useState<AlvoCompromisso>(null);
+  const [filme, setFilme] = useState<string | null>(null);
   const nome = casa?.display_name ?? 'você';
   const dia = diaPorExtenso();
   const ctxH = useCtxHabitos();
@@ -65,6 +67,7 @@ export default function Hoje() {
     return montarHoje(dados, eu, hoje, minAgora(), {
       carro: carroNoHoje(dados.carros, dados.abastecimentos, dados.itensCarro, dados.membros, eu, hoje),
       habitos: ctxH ? habitosNoHoje(ctxH, tarefas) : [],
+      filmes: filmesNoHoje(dados.filmes, dados.pessoasFilmes, eu, hoje),
     });
   }, [dados, eu, ctxH]);
 
@@ -72,7 +75,7 @@ export default function Hoje() {
   const resolver = (i: ItemHoje) => {
     if (i.tipo === 'tarefa') {
       const desfazer = concluir(i.t);
-      const faltam = (h?.itens.filter(x => x.tipo !== 'compromisso').length ?? 1) - 1;
+      const faltam = (h?.itens.filter(x => x.tipo !== 'compromisso' && x.tipo !== 'filme').length ?? 1) - 1;
       aviso(faltam ? `Feita: ${i.titulo}` : 'Dia fechado! Tudo feito por hoje', { desfazer });
     } else if (i.tipo === 'conta') {
       if (!i.simples || i.valor == null) return setPagarConta({ c: i.c, k: i.mes });
@@ -95,6 +98,8 @@ export default function Hoje() {
         aoTocar={() => router.navigate('/carro')}
         rotuloTocar={`Abrir o carro: ${i.titulo}`}
       />
+    ) : i.tipo === 'filme' ? (
+      <LinhaItem key={i.id} titulo={i.titulo} detalhe={i.detalhe} estado={i.estado} icone={Film} aoTocar={() => setFilme(i.ref)} rotuloTocar={`Filme ${i.titulo}`} />
     ) : i.tipo === 'compromisso' ? (
       <LinhaItem key={i.id} titulo={i.titulo} detalhe={i.detalhe} icone={CalendarDays} aoTocar={() => setComp({ e: i.e })} />
     ) : (
@@ -237,6 +242,7 @@ export default function Hoje() {
       <JanelaCarroFeito item={carroItem} aoFechar={() => setCarroItem(null)} />
       <JanelaTarefa alvo={alvo} aoFechar={() => setAlvo(null)} />
       <JanelaCompromisso alvo={comp} aoFechar={() => setComp(null)} />
+      <JanelaFilmes aberta={!!filme} filme={filme ?? undefined} aoFechar={() => setFilme(null)} />
     </Tela>
   );
 }
