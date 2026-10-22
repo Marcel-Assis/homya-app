@@ -1,16 +1,40 @@
 /* Eu › Sua conta: alterar a senha, a política de privacidade, os termos e excluir o cadastro (SHEETS.delacc do PWA). Excluir não tem volta, então
    pede para escrever EXCLUIR (o erro fica embaixo do campo) e diz antes o que some; a casa onde só tem você some junto. */
-import { useState } from 'react';
-import { View } from 'react-native';
+import { useCallback, useState } from 'react';
+import { Platform, Share, View } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 
 import { Botao, Campo, Grupo, Janela, LinhaChave, Texto, useAviso } from '@/components/ui';
 import { excluirCadastro } from '@/dados/conta';
-import { alterarSenha } from '@/dados/equipe';
+import { useDados } from '@/dados/dados';
+import { alterarSenha, versaoDoApp } from '@/dados/equipe';
+import { meusDados } from '@/dados/regras/exportar';
+import { hojeStr } from '@/lib/datas';
 import { problemaDaSenha, SENHA_DICA } from '@/dados/regras/ajuda';
 import { useSessao } from '@/dados/sessao';
 
 export const abrirPrivacidade = () => WebBrowser.openBrowserAsync('https://homya.app/privacidade.html');
+/* Baixar meus dados: no site, o arquivo .json baixa; no celular, abre o Compartilhar para guardar em Arquivos ou mandar por e-mail */
+export function useBaixarDados() {
+  const { dados, eu, casaId } = useDados();
+  const { casas, sessao } = useSessao();
+  const aviso = useAviso();
+  return useCallback(async () => {
+    if (!eu) return;
+    const texto = JSON.stringify(meusDados({ ...dados, versao: versaoDoApp(), email: sessao?.user.email ?? null, eu, casas, casaId }), null, 2),
+      nome = `homya-meus-dados-${hojeStr()}.json`;
+    if (Platform.OS === 'web') {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
+      a.download = nome;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => (URL.revokeObjectURL(a.href), a.remove()), 1000);
+      return aviso('Arquivo com seus dados baixado');
+    }
+    await Share.share({ title: nome, message: texto }).catch(() => aviso('Não deu para abrir o Compartilhar. Tente de novo.'));
+  }, [dados, eu, casaId, casas, sessao, aviso]);
+}
 export const abrirTermos = () => WebBrowser.openBrowserAsync('https://homya.app/termos.html');
 
 export function JanelaExcluir({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
@@ -36,7 +60,7 @@ export function JanelaExcluir({ aberta, aoFechar }: { aberta: boolean; aoFechar:
   ];
   return (
     <Janela aberta={aberta} titulo="Excluir cadastro" aoFechar={fechar}>
-      <Grupo rotulo="Isso não pode ser desfeito" nota="Se quiser guardar uma cópia, use antes “Baixar meus dados” no homya.app.">
+      <Grupo rotulo="Isso não pode ser desfeito" nota="Se quiser guardar uma cópia, use antes “Baixar meus dados”, em Eu › Sua conta.">
         <View className="gap-2 px-4 py-3">
           {itens.map(t => (
             <Texto key={t} estilo="detalhe">

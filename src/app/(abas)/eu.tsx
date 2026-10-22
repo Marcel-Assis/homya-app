@@ -5,7 +5,7 @@
    privacidade, termos, sair e excluir o cadastro, como as lojas pedem). Hábitos desligado em Ajustes some com a parte de cima. */
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Calendar, ChartColumn, CircleHelp, FileText, Gem, House, Inbox, KeyRound, Lightbulb, LogOut, MessageCircle, Megaphone, Palette, Plus, Settings, Shield, Sparkles, Trash2, Trophy, Wind } from 'lucide-react-native';
+import { Calendar, ChartColumn, CircleHelp, Download, FileText, Gem, House, Inbox, KeyRound, Lightbulb, LogOut, MessageCircle, Megaphone, Palette, Plus, Settings, Shield, Sparkles, Trash2, Trophy, Wind } from 'lucide-react-native';
 
 import { Capa, Fichas, Grupo, Linha, Texto } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
@@ -13,7 +13,7 @@ import { JanelaAjuda, JanelaFale, JanelaMensagens, JanelaNovidades } from '@/com
 import { JanelaSuporte } from '@/components/eu/Suporte';
 import { JanelaCasas } from '@/components/eu/Casas';
 import { JanelaAjustes, JanelaAparencia } from '@/components/eu/Ajustes';
-import { JanelaExcluir, JanelaSenha, abrirPrivacidade, abrirTermos } from '@/components/eu/Conta';
+import { JanelaExcluir, JanelaSenha, abrirPrivacidade, abrirTermos, useBaixarDados } from '@/components/eu/Conta';
 import { CartaoPerfil, JanelaPerfil } from '@/components/eu/Perfil';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
@@ -41,6 +41,7 @@ export default function Eu() {
   const { casa, casas, sessao, sair } = useSessao();
   const equipe = useEquipe();
   const { dados } = useDados();
+  const baixar = useBaixarDados();
   const { ctx } = useHabitos();
   const { ctx: ctxP, jogo, ligados, plano, cheio, ocultos } = usePerfil();
   const [janela, setJanela] = useState<'' | 'casas' | 'ideias' | 'respirar' | 'ajustes' | 'aparencia' | 'excluir' | 'senha' | 'ajuda' | 'novidades' | 'fale' | 'mensagens' | 'suporte'>('');
@@ -169,6 +170,7 @@ export default function Eu() {
       <Grupo rotulo="Sua conta">
         <Linha icone={House} titulo="Minhas casas" valor={casas.length > 1 ? String(casas.length) : undefined} aoTocar={() => setJanela('casas')} />
         {temSenha(sessao?.user) ? <Linha icone={KeyRound} titulo="Alterar senha" aoTocar={() => setJanela('senha')} /> : null}
+        <Linha icone={Download} titulo="Baixar meus dados" aoTocar={() => void baixar()} />
         <Linha icone={Shield} titulo="Privacidade" aoTocar={abrirPrivacidade} />
         <Linha icone={FileText} titulo="Termos de uso" aoTocar={abrirTermos} />
         <Linha icone={LogOut} titulo="Sair" perigo aoTocar={sair} />
