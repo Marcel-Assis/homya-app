@@ -109,14 +109,14 @@ function Aneis({ ativos, c, aoAbrir }: { ativos: Habito[]; c: Ctx; aoAbrir: (id:
               accessibilityRole={l.id ? 'button' : undefined}
               accessibilityLabel={`${l.nome}: ${l.valor}${l.per ? `, ${l.per}` : ''}`}
               className="active:opacity-70">
-              <Texto estilo="rotulo" className="text-micro" style={{ color: l.cor }}>
+              <Texto estilo="rotulo" style={{ color: l.cor }}>
                 {l.nome}
               </Texto>
               <Texto estilo="botao" className="text-capa-texto" numberOfLines={1}>
                 {l.valor}
               </Texto>
               {l.per ? (
-                <Texto estilo="detalhe" className="text-micro text-capa-texto opacity-60" numberOfLines={1}>
+                <Texto estilo="detalhe" className="text-rotulo text-capa-texto opacity-60" numberOfLines={1}>
                   {l.per}
                 </Texto>
               ) : null}

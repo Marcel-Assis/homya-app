@@ -40,6 +40,9 @@ test('título é a primeira linha com texto; o resto vira a prévia sem os marca
   expect(tituloDa({ body: '\n  Senha do wi-fi \nrede: casa' })).toBe('Senha do wi-fi');
   expect(tituloDa({ body: '' })).toBe('Sem título');
   expect(restoDa({ body: 'Mercado\n- leite\n2) pão' })).toBe('leite · pão');
+  /* a senha não aparece na lista */
+  expect(restoDa({ body: 'Wi-Fi\nRede: Casa\nSenha: abc123' })).toBe('Rede: Casa · Senha: ••••••');
+  expect(restoDa({ body: 'Senha do portão\n4321' })).toBe('••••••');
   expect(separarNota('Título\n\nlinha 2')).toEqual({ titulo: 'Título', texto: 'linha 2' });
   expect(juntarNota(' Título ', 'texto  ')).toBe('Título\ntexto');
 });

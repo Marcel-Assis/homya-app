@@ -55,8 +55,8 @@ export function CartaoPerfil({ aoAbrir }: { aoAbrir: () => void }) {
             {L.proximo != null ? (
               <View className="mt-2 gap-1">
                 <Barra pct={L.pct / 100} rotulo={`${L.pct}% do nível ${L.n + 1}`} />
-                <Texto estilo="detalhe" tom="suave" className="text-micro">
-                  {`faltam ${Math.max(0, L.proximo - tot)} pts para o nível ${L.n + 1}`}
+                <Texto estilo="detalhe" tom="suave">
+                  {`Faltam ${Math.max(0, L.proximo - tot)} pts para o nível ${L.n + 1}`}
                 </Texto>
               </View>
             ) : null}

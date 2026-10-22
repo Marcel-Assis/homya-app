@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
-import { Car, ChartPie, Check, ChevronLeft, ChevronRight, Coins, House, PieChart, Plus, Receipt, ShoppingCart, Wallet } from 'lucide-react-native';
+import { Car, ChartColumn, Check, ChevronLeft, ChevronRight, Coins, House, PieChart, Plus, Receipt, ShoppingCart, Wallet } from 'lucide-react-native';
 
 import { GrupoGuardar, JanelaObjetivo } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
@@ -498,11 +498,10 @@ export default function Dinheiro() {
 
         {/* 8. Acompanhamento: para onde foi o dinheiro, no mês e no ano */}
         <Grupo>
-          <Linha titulo="Análises" icone={ChartPie} detalhe="para onde foi o dinheiro, mês e ano" aoTocar={() => router.navigate({ pathname: '/analises', params: { k, vista } })} />
+          <Linha titulo="Análises" icone={ChartColumn} aoTocar={() => router.navigate({ pathname: '/analises', params: { k, vista } })} />
           <Linha
             titulo="Plano do mês"
             icone={PieChart}
-            detalhe="como dividir a renda"
             valor={divisaoTxt(configDoPlano(dados.planoDinheiro).p)}
             aoTocar={() => router.navigate({ pathname: '/plano', params: { k, vista } })}
           />

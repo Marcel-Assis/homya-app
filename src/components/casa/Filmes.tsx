@@ -70,6 +70,7 @@ export function JanelaFilmes({ aberta, aoFechar, filme }: { aberta: boolean; aoF
   );
 }
 
+/* na lista, o filme sem cartaz fica sem a caixa (a caixa vazia parecia um botão); só a página do filme mostra o desenho no lugar */
 function Cartaz({ poster, grande }: { poster: string | null; grande?: boolean }) {
   const w = grande ? 96 : 40,
     h = Math.round(w * 1.5);
@@ -150,7 +151,7 @@ function Lista({ abrir }: { abrir: (id: string, sec?: 'quando') => void }) {
                     {jaTem(filmes, r) ? `já está nos ${solo ? 'seus filmes' : 'filmes da casa'}` : [r.year, r.genres?.[0]].filter(Boolean).join(' · ')}
                   </Texto>
                 </View>
-                <Cartaz poster={r.poster} />
+                {r.poster ? <Cartaz poster={r.poster} /> : null}
               </Pressable>
             ))}
             <Linha icone={Plus} titulo={`Adicionar “${q.trim()}”`} aoTocar={() => por({ title: q.trim() })} />
@@ -287,7 +288,7 @@ function LinhaFilme({ m, solo, aoAbrir }: { m: Filme; solo: boolean; aoAbrir: ()
             </Texto>
           ) : null}
         </View>
-        <Cartaz poster={m.poster} />
+        {m.poster ? <Cartaz poster={m.poster} /> : null}
       </Pressable>
     </View>
   );
@@ -342,7 +343,7 @@ function PaginaFilme({ m, ir, aoSair }: { m: Filme; ir: (s: 'quando' | 'quem' | 
             <View className="flex-row flex-wrap gap-1.5">
               {m.genres.map(g => (
                 <View key={g} className="rounded-full border border-border px-2.5 py-0.5">
-                  <Texto estilo="detalhe" className="text-micro">
+                  <Texto estilo="detalhe" className="text-rotulo">
                     {g}
                   </Texto>
                 </View>

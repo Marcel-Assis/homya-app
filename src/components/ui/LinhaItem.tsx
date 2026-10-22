@@ -44,7 +44,7 @@ export function LinhaItem({ titulo, detalhe = [], estado = 'normal', direita, ic
         </View>
       ) : icone ? (
         <View className="h-11 w-11 items-center justify-center">
-          <Icone icone={icone} tamanho={20} cor="muted-foreground" />
+          <Icone icone={icone} tamanho={20} cor="destaque" />
         </View>
       ) : (
         <Pressable
@@ -69,8 +69,9 @@ export function LinhaItem({ titulo, detalhe = [], estado = 'normal', direita, ic
         <Texto numberOfLines={2} className={cn(marcado && !aoDesmarcar && 'text-muted-foreground line-through')}>
           {titulo}
         </Texto>
+        {/* o detalhe quebra em 2 linhas no lugar de cortar (o Fold dobrado tem 344 px) */}
         {det.length ? (
-          <Texto estilo="detalhe" numberOfLines={1}>
+          <Texto estilo="detalhe" numberOfLines={2}>
             <Texto estilo="detalhe" tom={estado === 'atrasado' ? 'atrasado' : estado === 'hoje' ? 'atencao' : 'suave'}>
               {det[0]}
             </Texto>

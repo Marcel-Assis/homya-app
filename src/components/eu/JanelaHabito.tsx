@@ -100,7 +100,7 @@ function EscolherTipo({ aoEscolher }: { aoEscolher: (k: string) => void }) {
       onPress={() => aoEscolher(k)}
       className="min-h-[56px] flex-row items-center gap-3 px-4 py-2 active:bg-accent">
       <View className="w-8 items-center">
-        <IconeHabito kind={k} tamanho={22} />
+        <IconeHabito kind={k} tamanho={22} cor="destaque" />
       </View>
       <View className="flex-1">
         <Texto>{TIPOS[k].l}</Texto>

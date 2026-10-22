@@ -3,9 +3,9 @@
    ida", que fica neste celular) e a Ordem das seções (a casa põe as seções na ordem do corredor de cada mercado). */
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { ArrowDown, ArrowUp, ListOrdered, Wallet } from 'lucide-react-native';
+import { ArrowDown, ArrowUp, ListOrdered, Repeat, Wallet } from 'lucide-react-native';
 
-import { Botao, Campo, Fichas, Grupo, Icone, Janela, Linha, Segmentado, Texto, useAviso } from '@/components/ui';
+import { Botao, Campo, Escolha, Fichas, Grupo, Icone, Janela, Linha, Segmentado, Texto, useAviso } from '@/components/ui';
 import { lerHora } from '@/components/casa/Quando';
 import { useDados } from '@/dados/dados';
 import { mudarLimiteIda, useLimiteIda, useMercado } from '@/dados/mercado';
@@ -44,6 +44,7 @@ function Dia({ abrir, pronto }: { abrir: (p: PagMercado) => void; pronto: () => 
   const aviso = useAviso();
   const M = dados.mercado, hoje = hojeStr();
   const [rep, setRep] = useState<'' | 'weekly' | 'monthly'>(M.repete ?? '');
+  const [repAberta, setRepAberta] = useState(false);
   const [dia, setDia] = useState(M.dia && M.dia >= hoje ? M.dia : '');
   const [sem, setSem] = useState<number | null>(M.repete === 'weekly' ? M.val : null);
   const [mes, setMes] = useState(M.repete === 'monthly' && M.val ? String(M.val) : '');
@@ -72,19 +73,21 @@ function Dia({ abrir, pronto }: { abrir: (p: PagMercado) => void; pronto: () => 
       <Texto tom="suave" className="mb-4 px-2">
         Quando vocês vão ao mercado? A lista fica à vista para todos da casa.
       </Texto>
-      <Rotulo>Repetir</Rotulo>
-      <View className="mb-5">
-        <Segmentado
-          rotulo="Repetir"
+      <Grupo className="mb-5">
+        <Escolha
+          titulo="Repete"
+          icone={Repeat}
           opcoes={[
             ['', 'Só uma vez'],
             ['weekly', 'Toda semana'],
             ['monthly', 'Todo mês'],
           ]}
           valor={rep}
-          aoMudar={v => (setRep(v), setErro({}))}
+          aoEscolher={v => (setRep(v), setErro({}), setRepAberta(false))}
+          aberta={repAberta}
+          aoAbrir={() => setRepAberta(x => !x)}
         />
-      </View>
+      </Grupo>
       {rep === 'weekly' ? (
         <>
           <Rotulo>Qual dia da semana</Rotulo>
@@ -138,6 +141,7 @@ function Verba({ abrir, pronto }: { abrir: (p: PagMercado) => void; pronto: () =
   const aviso = useAviso();
   const M = dados.mercado;
   const [per, setPer] = useState(M.periodo || 'trip');
+  const [perAberta, setPerAberta] = useState(false);
   const [valor, setValor] = useState(valorEscrito(M.valor));
   const [erro, setErro] = useState<string | null>(null);
   const v = lerValor(valor);
@@ -157,10 +161,17 @@ function Verba({ abrir, pronto }: { abrir: (p: PagMercado) => void; pronto: () =
   };
   return (
     <>
-      <Rotulo>Vale para</Rotulo>
-      <View className="mb-3">
-        <Segmentado rotulo="Vale para" opcoes={PERIODOS_VERBA.map(([k, n]) => [k, n] as [string, string])} valor={per} aoMudar={setPer} />
-      </View>
+      <Grupo className="mb-4">
+        <Escolha
+          titulo="Vale para"
+          icone={Repeat}
+          opcoes={PERIODOS_VERBA.map(([k, n]) => [k, n] as [string, string])}
+          valor={per}
+          aoEscolher={v => (setPer(v), setPerAberta(false))}
+          aberta={perAberta}
+          aoAbrir={() => setPerAberta(x => !x)}
+        />
+      </Grupo>
       <Texto tom="suave" className="mb-4 px-2">
         {frase[per]}
       </Texto>
@@ -168,7 +179,7 @@ function Verba({ abrir, pronto }: { abrir: (p: PagMercado) => void; pronto: () =
       <CampoDinheiro rotulo="Outro valor" valor={valor} aoMudar={x => (setValor(x), setErro(null))} erro={erro} aoEnviar={salvar} />
       {est.conhecidos && per === 'trip' ? (
         <Texto estilo="detalhe" tom="suave" className="-mt-1 mb-5 px-2">
-          {`Pelos últimos preços, a lista de agora sai por uns ${brl(est.total)}${est.conhecidos < est.de ? ` (${est.conhecidos} de ${est.de} itens com preço)` : ''}.`}
+          {`Pelos últimos preços, a lista de agora sai por uns ${brl(Math.round(est.total)).replace(/,00$/, '')}${est.conhecidos < est.de ? ` (${est.conhecidos} de ${est.de} itens com preço)` : ''}.`}
         </Texto>
       ) : null}
       <Botao titulo="Salvar verba" onPress={salvar} />

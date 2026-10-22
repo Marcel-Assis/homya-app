@@ -443,7 +443,7 @@ export function pedidosDaCasa(c: CtxCasa, jogo = true): PedidoVoto[] {
         fecha: d <= 0 ? 'Fecha hoje' : d === 1 ? 'Fecha amanhã' : `Fecha em ${d} dias`,
         hoje: d <= 0,
         sim: v.kind === 'goal' ? 'Concordo' : 'Tirar',
-        nao: 'Manter',
+        nao: v.kind === 'goal' ? 'Prefiro a meta atual' : 'Manter',
       };
     });
 }

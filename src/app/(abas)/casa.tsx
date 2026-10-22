@@ -14,7 +14,7 @@ import { JanelaComodo, JanelaFaxina, JanelaMeta, JanelaVoto } from '@/components
 import { EditarLinhasDaCasa, MaisDaCasa } from '@/components/casa/Mais';
 import { JanelaMorador } from '@/components/casa/Morador';
 import { JanelaPerfil } from '@/components/eu/Perfil';
-import { Barra, Botao, Capa, Grupo, Icone, Linha, Texto, useAviso } from '@/components/ui';
+import { Barra, Botao, Capa, FioDoAlto, Grupo, Icone, Linha, Texto, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
@@ -37,7 +37,7 @@ import {
 import { useSessao } from '@/dados/sessao';
 import { brl, diaFalado } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
-import type { Cor } from '@/tema/tokens';
+import { degradeDe, type Cor } from '@/tema/tokens';
 
 const COR_CARTAO: Cor[] = ['grafico-1', 'grafico-2', 'grafico-3', 'grafico-4'];
 const TOM_ESTADO = { atrasado: 'atrasado', hoje: 'atencao', ok: 'feito', normal: 'suave' } as const;
@@ -249,8 +249,9 @@ function Comodos({ ctx, podeCasa, aoAbrir }: { ctx: CtxCasa; podeCasa: boolean; 
               onPress={() => aoAbrir(r.id)}
               accessibilityRole="button"
               accessibilityLabel={`${r.n}: ${F ? `${Math.round(F.p * 100)}% em dia, ` : ''}${R.texto}`}
-              className="min-h-[112px] w-[31.8%] justify-between rounded-lg border p-3 active:opacity-80"
-              style={{ backgroundColor: cores[cor] + '14', borderColor: cores[cor] + '40' }}>
+              className="min-h-[112px] w-[31.8%] justify-between overflow-hidden rounded-lg border border-border bg-card p-3 active:opacity-80">
+              {/* o cartão branco com borda fina e a linha de degradê no alto, na cor do gráfico de cada cômodo (como os hábitos do Eu) */}
+              <FioDoAlto de={degradeDe(cores, cor)} />
               <View className="gap-1.5">
                 <IconeComodo id={r.id} nome={r.n} tamanho={18} cor={cor} />
                 {/* nome e situação guardam sempre duas linhas: a barra fica na mesma altura em todos os cartões (344 px quebra "Área de serviço") */}

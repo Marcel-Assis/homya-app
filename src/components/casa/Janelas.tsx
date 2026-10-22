@@ -201,7 +201,7 @@ function Votar({ v, aoFechar }: { v: Voto; aoFechar: () => void }) {
       ) : !ja && !dep ? (
         <View className="gap-2">
           <Botao titulo={v.kind === 'task' ? 'Tirar' : 'Concordo'} onPress={() => responder(true)} enviando={enviando === 'sim'} disabled={!!enviando} />
-          <Botao titulo="Manter" tipo="contorno" onPress={() => responder(false)} enviando={enviando === 'nao'} disabled={!!enviando} />
+          <Botao titulo={v.kind === 'goal' ? 'Prefiro a meta atual' : 'Manter'} tipo="contorno" onPress={() => responder(false)} enviando={enviando === 'nao'} disabled={!!enviando} />
         </View>
       ) : null}
     </View>
