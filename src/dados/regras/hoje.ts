@@ -4,7 +4,7 @@
 import { deYmd, diaLocal, diasNoMes, hora, mesChave, minutosDe, somarDias, somarMeses } from '@/lib/datas';
 import type { ItemCarro } from './carro';
 import type { Habito } from './habitos/base';
-import type { ParteConta } from './dinheiro';
+import type { ParteConta, Revisao } from './dinheiro';
 import { ehDividida, partesDaConta } from './partes';
 
 export type Tarefa = {
@@ -61,6 +61,8 @@ export type Conta = {
   yearly: boolean | null;
   created_at: string | null;
   created_by?: string | null;
+  /* o pedido para outra pessoa ver (money_review) */
+  review?: Revisao | null;
   /* o tipo (Energia, Cartão, Guardar…) e os valores antigos do valor fixo: usados em Dinheiro */
   category?: string | null;
   /* a parte do Plano só desta conta (Essencial, Desejos, Guardar); sem ela, a do tipo */

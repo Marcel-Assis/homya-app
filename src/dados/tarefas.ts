@@ -6,7 +6,8 @@ import { hojeStr, somarDias } from '@/lib/datas';
 import { useDados } from './dados';
 import { gravarLinha, novoId } from './fila';
 import type { Tarefa } from './regras/hoje';
-import { colunasDe, proximaData, regraDe, type FormTarefa, type tarefaDaIdeia } from './regras/tarefas';
+import { segundosNaTarefa } from './cronometro';
+import { colunasDe, marcarComTempo, proximaData, regraDe, type FormTarefa, type tarefaDaIdeia } from './regras/tarefas';
 
 const CAMPOS = ['title', 'due_date', 'due_time', 'recurrence_days', 'opts', 'private', 'assigned_to', 'subtasks'] as const;
 const copia = (t: Tarefa) => Object.fromEntries(CAMPOS.map(k => [k, t[k] ?? null])) as Partial<Tarefa>;
@@ -99,7 +100,7 @@ export function useTarefas() {
   const marcarPasso = useCallback(
     (t: Tarefa, passoId: string) => {
       const antes = t.subtasks ?? [];
-      const depois = antes.map(p => (p.id === passoId ? { ...p, done: !p.done } : p));
+      const depois = marcarComTempo(antes, passoId, segundosNaTarefa(t.id));
       patch(t.id, { subtasks: depois });
       return () => patch(t.id, { subtasks: antes });
     },

@@ -232,6 +232,13 @@ projeto de produção do Supabase: só com o ok do Marcel ou do Gus):
   linha, a previsão e as sugestões (`BLOCOS_COMPRAS`).
 - **Código de suporte** (`eu/Suporte.tsx`): Eu › Ajuda › Código de suporte (`create_support_code`, vale 24 horas).
 - **Outras listas**: repetir também a cada 15 dias.
+- **Pomodoro do estudo** (pomo e studyend do PWA): `dados/pomodoro.ts` guarda no aparelho e conta pelo relógio (`estadoPomodoro`);
+  no celular marca o aviso da próxima troca de fase. Parar soma os minutos no dia em que começou e abre o "Como foi" (assunto e
+  questões em `info` do registro, por `mudarRegistro`).
+- **Tempo de cada passo** (subTimed do PWA): com o cronômetro da tarefa ligado, marcar um passo guarda `s` e `at` (`marcarComTempo`).
+- **Pedir para alguém ver** (money_review, v143): `components/dinheiro/Revisao.tsx` na janela do gasto e da conta; o pedido e a
+  resposta entram no sino (`pedidosRev`, k `revisao`), com Está certo · Comentar · Ok na linha.
+- **Baixar meus dados** (exportData do PWA): Eu › Sua conta; no site baixa o .json, no celular abre o Compartilhar (`meusDados`).
 - **Todo mês nos seus gastos** (Mobills, Rocket Money): em Dinheiro, o gasto que se repete por 2 meses ou mais com valor parecido
   vira sugestão de conta (`regras/assinaturas.ts`); "Não é" esconde neste aparelho.
 - **Limites do mês** (YNAB): com o Plano feito, Dinheiro mostra quanto ainda dá em cada tipo, e o Novo gasto diz "ainda dá R$ X".

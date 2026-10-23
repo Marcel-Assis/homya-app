@@ -4,16 +4,16 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { Pressable, TextInput, Vibration, View } from 'react-native';
-import { Check, ChevronLeft, ChevronRight, Minus, PiggyBank, Plus, Play, RotateCcw, ShoppingCart, Timer } from 'lucide-react-native';
+import { Check, ChevronLeft, ChevronRight, Minus, Pause, PiggyBank, Plus, Play, RotateCcw, ShoppingCart, Timer } from 'lucide-react-native';
 
-import { Barra, Barras, Botao, Campo, Fichas, FioDoAlto, Grupo, Icone, Linha, LinhaItem, Segmentado, Texto, useAviso } from '@/components/ui';
+import { Anel, Barra, Barras, Botao, Campo, Fichas, FioDoAlto, Grupo, Icone, Linha, LinhaItem, Segmentado, Texto, useAviso } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
 import { ICONE_HUMOR } from './IconeHabito';
 import { useHabitos } from '@/dados/habitos';
 import { useDados } from '@/dados/dados';
 import { useCompras } from '@/dados/compras';
-import { doDia, fmt, lerNumero, num, type Ctx, type Habito } from '@/dados/regras/habitos';
+import { doDia, fmt, lerNumero, num, type Ctx, type Entrada, type Habito } from '@/dados/regras/habitos';
 import { AGUA, aguaDoDia, ml } from '@/dados/regras/habitos/agua';
 import { HUMORES, PESOU, leituraHumor } from '@/dados/regras/habitos/humor';
 import { horasDeSono, noite, noHorario, noiteDeHoje, sonoDe, dicaSono } from '@/dados/regras/habitos/sono';
@@ -35,7 +35,8 @@ import {
   ultimaVez,
   type LinhaSerie,
 } from '@/dados/regras/habitos/treino';
-import { ESTUDO, daVez, deHoje, hm as hmEstudo } from '@/dados/regras/habitos/estudo';
+import { ESTUDO, daVez, deHoje, estadoPomodoro, hm as hmEstudo, type Pomodoro } from '@/dados/regras/habitos/estudo';
+import { começar as começarPomodoro, parar as pararPomodoroAgora, pausarOuContinuar, pularPausa, usePomodoro } from '@/dados/pomodoro';
 import { cfgCalma, sessoesHoje } from '@/dados/regras/habitos/respirar';
 import { cfgLuta, lutaHoje, lutaTexto } from '@/dados/regras/habitos/luta';
 import { erroDoRegistro, livroAtual, livros, livrosDepois, paginas, paginasDoRegistro, previsao, cfgDosLivros } from '@/dados/regras/habitos/leitura';
@@ -652,8 +653,9 @@ function Evolucao({ g, c, ex }: { g: Habito; c: Ctx; ex: string }) {
 
 /* ---------- estudo ---------- */
 function Estudo({ g, c }: Props) {
-  const { registrar } = useHabitos();
+  const { registrar, mudarRegistro } = useHabitos();
   const aviso = useAviso();
+  const pomo = usePomodoro();
   const x = cfgDe(g, ESTUDO),
     vez = daVez(g, c, x),
     deHj = deHoje(x, c.hoje);
@@ -661,12 +663,33 @@ function Estudo({ g, c }: Props) {
   const [min, setMin] = useState(String(x.focus || 25));
   const [outro, setOutro] = useState(!['25', '50', '60', '90'].includes(String(x.focus || 25)));
   const [erro, setErro] = useState<string | null>(null);
+  /* depois do pomodoro: o registro que acabou de entrar, para o "Como foi" anotar nele */
+  const [comoFoi, setComoFoi] = useState<{ e: Entrada; n: string; m: number } | null>(null);
+  const nome = (id: string) => x.subj.find(s => s.id === id)?.n || 'estudo';
   const salvar = () => {
     const m = Math.round(num(lerNumero(min)));
     if (!(m >= 1 && m <= 600)) return setErro('Escreva quantos minutos, de 1 a 600.');
     const { desfazer } = registrar(g, m, { note: sid || null });
-    aviso(`${hmEstudo(m)} de ${x.subj.find(s => s.id === sid)?.n || 'estudo'}`, { desfazer });
+    aviso(`${hmEstudo(m)} de ${nome(sid)}`, { desfazer });
   };
+  /* parar soma os minutos de foco no dia em que o pomodoro começou e abre o "Como foi" */
+  const pararPomodoro = () => {
+    const r = pararPomodoroAgora();
+    if (!r) return;
+    if (r.minutos < 1) return aviso('Pomodoro parado');
+    const { e } = registrar(g, r.minutos, { dia: r.dia, note: r.sid || null });
+    if (e) setComoFoi({ e, n: nome(r.sid), m: r.minutos });
+    aviso(`${hmEstudo(r.minutos)} de estudo somados`);
+  };
+  /* o esquecido para sozinho depois de 4 horas, com o que contou */
+  const acabou = !!pomo && pomo.gid === g.id && estadoPomodoro(pomo).acabou;
+  useEffect(() => {
+    if (acabou) pararPomodoro();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [acabou]);
+
+  if (comoFoi) return <ComoFoi {...comoFoi} aoFim={info => (info && mudarRegistro(comoFoi.e, { info: { ...(comoFoi.e.info || {}), ...info } }), setComoFoi(null))} />;
+  if (pomo && pomo.gid === g.id) return <PomodoroAgora p={pomo} n={nome(pomo.sid)} hoje={hmEstudo(minutosHoje(g, c, pomo.sid) + estadoPomodoro(pomo).minutosDeFoco)} aoParar={pararPomodoro} />;
   return (
     <View className="mb-6">
       {vez ? <Nota>{`Pelo ciclo, a vez é de ${vez.n}.`}</Nota> : null}
@@ -676,7 +699,16 @@ function Estudo({ g, c }: Props) {
           <Fichas className="mb-4" rotulo="Matéria" opcoes={x.subj.map(s => [s.id, s.n] as [string, string])} valor={sid} aoTocar={setSid} />
         </>
       ) : null}
-      <Rotulo>Quanto tempo</Rotulo>
+      {/* o pomodoro: foco e pausa contados pelo Homya, como no Forest e no Focus To-Do */}
+      <Botao
+        titulo="Começar pomodoro"
+        icone={Play}
+        onPress={() => (pomo ? aviso('Já tem um pomodoro contando. Pare aquele antes.') : começarPomodoro(g.id, sid, nome(sid), num(x.focus) || 25, num(x.pause) || 5))}
+      />
+      <Texto estilo="detalhe" tom="suave" className="mb-6 mt-2 px-2">
+        {`${num(x.focus) || 25} min de foco e ${num(x.pause) || 5} de pausa. Pode fechar o app: o tempo continua contando.`}
+      </Texto>
+      <Rotulo>Ou anote quanto estudou</Rotulo>
       <Fichas
         className="mb-3"
         rotulo="Quanto tempo"
@@ -692,7 +724,67 @@ function Estudo({ g, c }: Props) {
       />
       {/* o campo de minutos só abre em "Outro" (kitSegFree do PWA): as fichas já dizem o tempo */}
       {outro ? <Campo rotulo="Minutos" value={min} onChangeText={t => (setMin(t), setErro(null))} keyboardType="number-pad" erro={erro} autoFocus /> : null}
-      <Botao titulo="Adicionar tempo" onPress={salvar} />
+      <Botao titulo="Adicionar tempo" tipo="contorno" onPress={salvar} />
+    </View>
+  );
+}
+
+/* os minutos de estudo de hoje na matéria (o que já entrou no hábito) */
+const minutosHoje = (g: Habito, c: Ctx, sid: string) =>
+  c.entradas.filter(e => e.goal_id === g.id && e.user_id === c.eu && e.on_day === c.hoje && e.note === sid).reduce((s, e) => s + num(e.amount), 0);
+
+/* o pomodoro contando: o anel da fase, o relógio, pausar, pular a pausa e parar */
+function PomodoroAgora({ p, n, hoje, aoParar }: { p: Pomodoro; n: string; hoje: string; aoParar: () => void }) {
+  const e = estadoPomodoro(p),
+    total = (e.foco ? p.f : p.p) * 60;
+  return (
+    <View className="mb-6 items-center">
+      <Texto estilo="rotulo" tom="suave" className="mb-4">{`${e.foco ? 'Foco' : 'Pausa'} · ${n}`}</Texto>
+      <Anel pct={1 - e.resta / total} meio={relogio(e.resta)} rotulo={`${e.foco ? 'Foco' : 'Pausa'}: faltam ${relogio(e.resta)}`} tamanho={200} />
+      <Texto estilo="detalhe" tom="suave" className="mb-1 mt-4">
+        {p.paused ? 'Pausado: o tempo não conta até você continuar.' : e.foco ? `Ciclo ${e.ciclo}` : 'Respire, alongue, beba água.'}
+      </Texto>
+      <Texto estilo="detalhe" tom="suave" className="mb-6">{`${hoje} de ${n} hoje`}</Texto>
+      {!e.foco && !p.paused ? <Botao titulo="Pular a pausa" tipo="texto" className="mb-2" onPress={pularPausa} /> : null}
+      <View className="w-full flex-row gap-3">
+        <Botao className="flex-1" titulo={p.paused ? 'Continuar' : 'Pausar'} tipo="contorno" icone={p.paused ? Play : Pause} onPress={pausarOuContinuar} />
+        <Botao className="flex-1" titulo="Parar e salvar" onPress={aoParar} />
+      </View>
+    </View>
+  );
+}
+
+/* "Como foi" (studyend do PWA): o assunto e as questões, os dois opcionais; Pular fecha sem anotar */
+function ComoFoi({ n, m, aoFim }: { n: string; m: number; aoFim: (info: { r?: string[]; q?: number; a?: number } | null) => void }) {
+  const [assunto, setAssunto] = useState('');
+  const [fiz, setFiz] = useState('');
+  const [certas, setCertas] = useState('');
+  const [erro, setErro] = useState<{ campo: 'q' | 'a'; frase: string } | null>(null);
+  const salvar = () => {
+    const q = Math.round(num(lerNumero(fiz))),
+      a = Math.round(num(lerNumero(certas))),
+      t = assunto.replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (fiz && !(q >= 1 && q <= 500)) return setErro({ campo: 'q', frase: 'Escreva quantas questões você fez, de 1 a 500.' });
+    if (certas && !fiz) return setErro({ campo: 'q', frase: 'Escreva quantas questões você fez.' });
+    if (fiz && !certas) return setErro({ campo: 'a', frase: 'Escreva quantas você acertou (0 se nenhuma).' });
+    if (fiz && !(a >= 0 && a <= q)) return setErro({ campo: 'a', frase: `Os acertos vão de 0 a ${q}, as questões que você fez.` });
+    aoFim(t || fiz ? { ...(t ? { r: [t] } : {}), ...(fiz ? { q, a } : {}) } : null);
+  };
+  return (
+    <View className="mb-6">
+      <Texto estilo="chamada" className="mb-1 px-2">Como foi</Texto>
+      <Texto estilo="detalhe" tom="suave" className="mb-4 px-2">{`${n} · ${hmEstudo(m)}. Os dois são opcionais.`}</Texto>
+      <Campo rotulo="Assunto" value={assunto} onChangeText={setAssunto} placeholder="Frações" maxLength={40} />
+      <View className="flex-row gap-3">
+        <View className="flex-1">
+          <Campo rotulo="Questões feitas" value={fiz} onChangeText={t => (setFiz(t), setErro(null))} keyboardType="number-pad" placeholder="10" erro={erro?.campo === 'q' ? erro.frase : null} />
+        </View>
+        <View className="flex-1">
+          <Campo rotulo="Acertei" value={certas} onChangeText={t => (setCertas(t), setErro(null))} keyboardType="number-pad" placeholder="8" erro={erro?.campo === 'a' ? erro.frase : null} />
+        </View>
+      </View>
+      <Botao titulo="Salvar" onPress={salvar} />
+      <Botao titulo="Pular" tipo="texto" className="mt-2" onPress={() => aoFim(null)} />
     </View>
   );
 }

@@ -22,6 +22,8 @@ const pôr = (c: Cronometro | null) => {
 const contadoAgora = (c: Cronometro, agora = Date.now()) => c.contado + (c.inicio ? agora - c.inicio : 0);
 /* os minutos contados até agora (pelo menos 1, para não gravar zero) */
 export const minutosDe = (c: Cronometro, agora = Date.now()) => Math.max(1, Math.round(contadoAgora(c, agora) / 60000));
+/* os segundos contados no cronômetro desta tarefa, ou null se ele não é dela (marcar um passo guarda quanto ele levou) */
+export const segundosNaTarefa = (tarefa: string) => (atual && atual.tarefa === tarefa ? Math.round(contadoAgora(atual) / 1000) : null);
 /* o temporizador acabou? */
 export const acabou = (c: Cronometro, agora = Date.now()) => !!c.alvo && contadoAgora(c, agora) >= c.alvo;
 /* o que a tela mostra: o tempo contado ou, no temporizador, o que falta */

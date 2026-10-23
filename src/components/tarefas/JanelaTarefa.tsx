@@ -8,13 +8,13 @@ import { Check, Circle, Eye, House, Pause, Play, Plus, Repeat, ShoppingCart, Tim
 import { LinhasDiaHora, lerHora } from '@/components/casa/Quando';
 import { DIAS_FICHAS, Erro, Rotulo, alternar } from '@/components/eu/campos';
 import { Abre, Botao, Campo, CirculoDoItem, Escolha, Fichas, Grupo, Icone, Janela, SetaQueGira, Texto, type CampoRef, useAviso } from '@/components/ui';
-import { acabou, continuar, iniciar, minutosDe, parar, pausar, tempoMedio, textoDoTempo, useCronometro } from '@/dados/cronometro';
+import { acabou, continuar, iniciar, minutosDe, parar, pausar, segundosNaTarefa, tempoMedio, textoDoTempo, useCronometro } from '@/dados/cronometro';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { novoId } from '@/dados/fila';
 import { comodosDe } from '@/dados/regras/casa';
 import { textoVenceu, venceu, type Passo, type Tarefa } from '@/dados/regras/hoje';
-import { colunasDe, compraDoPasso, erroDaTarefa, formDe, podeMudar, proximasVezes, regraDe, rotuloRepetir, type FormTarefa, type TipoRepetir } from '@/dados/regras/tarefas';
+import { colunasDe, compraDoPasso, erroDaTarefa, formDe, marcarComTempo, podeMudar, proximasVezes, regraDe, rotuloRepetir, tempoDoPasso, type FormTarefa, type TipoRepetir } from '@/dados/regras/tarefas';
 import { useTarefas } from '@/dados/tarefas';
 import { curto, diaFalado, hojeStr, somarDias } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
@@ -242,7 +242,7 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
 
       <View className="h-5" />
       <Rotulo>Passos</Rotulo>
-      <Passos passos={f.passos} aoMudar={passos => mudar({ passos })} />
+      <Passos passos={f.passos} tarefa={t?.id ?? null} aoMudar={passos => mudar({ passos })} />
 
       <View className="h-6" />
       {/* a nova tem o botão no fim; a aberta salva pelo "Salvar" do alto, e aqui fica o Concluir com o tempo e quem fez */}
@@ -493,6 +493,11 @@ function LinhaPasso({ p, aoMarcar, aoTirar, aoComprar }: { p: Passo; aoMarcar: (
         <Icone icone={p.done ? Check : Circle} tamanho={20} cor={p.done ? 'success' : 'muted-foreground'} />
         <View className="flex-1">
           <Texto className={p.done ? 'text-muted-foreground line-through' : undefined}>{p.t}</Texto>
+          {tempoDoPasso(p) ? (
+            <Texto estilo="detalhe" tom="suave">
+              {`Levou ${tempoDoPasso(p)}`}
+            </Texto>
+          ) : null}
           {p.shop ? (
             <View className="flex-row items-center gap-1">
               <Icone icone={ShoppingCart} tamanho={13} cor="muted-foreground" />
@@ -522,7 +527,7 @@ function LinhaPasso({ p, aoMarcar, aoTirar, aoComprar }: { p: Passo; aoMarcar: (
 }
 
 /* a lista de passos no formulário: marcar, tirar e o campo do próximo (Enter ou +), que continua aberto */
-function Passos({ passos, aoMudar }: { passos: Passo[]; aoMudar: (p: Passo[]) => void }) {
+function Passos({ passos, tarefa, aoMudar }: { passos: Passo[]; tarefa: string | null; aoMudar: (p: Passo[]) => void }) {
   const { cores } = useTema();
   const { anotarItem } = useCompras();
   const aviso = useAviso();
@@ -554,7 +559,7 @@ function Passos({ passos, aoMudar }: { passos: Passo[]; aoMudar: (p: Passo[]) =>
         <LinhaPasso
           key={p.id}
           p={p}
-          aoMarcar={() => aoMudar(passos.map(x => (x.id === p.id ? { ...x, done: !x.done } : x)))}
+          aoMarcar={() => aoMudar(marcarComTempo(passos, p.id, tarefa ? segundosNaTarefa(tarefa) : null))}
           aoTirar={() => aoMudar(passos.filter(x => x.id !== p.id))}
           aoComprar={() => comprar(p)}
         />
