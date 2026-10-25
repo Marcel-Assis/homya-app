@@ -70,12 +70,15 @@ export function fixoEm(c: ContaDin, k: string) {
 
 /* fatura do cartão: o gasto "pago com" a conta do tipo Cartão soma na fatura, que fecha 7 dias antes do vencimento */
 const faturaFecha = (c: Conta, k: string) => somarDias(vencimento(c, k), -7);
-function faturaDe(c: Conta, dia: string) {
+export function faturaDe(c: Conta, dia: string) {
   let k = dia.slice(0, 8) + '01';
   for (let i = 0; i < 3 && dia > faturaFecha(c, k); i++) k = somarMeses(k, 1);
   return k;
 }
 const gastosDaFatura = (c: Conta, k: string, gs: Gasto[]) => gs.filter(x => x.bill_id === c.id && faturaDe(c, x.day) === k);
+/* os cartões em que um gasto pode entrar (faturaCards): contas do tipo Cartão que repetem, ativas, e as "só eu" de quem anota */
+export const cartoesDaFatura = (contas: Conta[], eu: string) =>
+  contas.filter(c => c.category === 'Cartão' && c.recurring && !c.installments && c.active !== false && (!c.private || c.created_by === eu));
 export const gastoNoCartao = (x: Gasto, contas: Conta[]) => !!x.bill_id && contas.some(c => c.id === x.bill_id);
 
 export type Valor = { v: number; est: boolean; nada?: boolean; fatura?: number; moeda?: boolean };

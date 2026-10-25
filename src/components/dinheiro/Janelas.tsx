@@ -3,8 +3,9 @@
    Campos na ordem o quê → quando → quem → como; o botão principal no fim dos campos; Excluir embaixo, com Desfazer.
    A conta e o gasto abertos para mudar salvam ao fechar ("Salvar" no lugar do X); com erro, a janela fica aberta. */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
-import { CalendarDays, Coins, Eye, PieChart, Plus, Receipt, Repeat, Tag, User } from 'lucide-react-native';
+import { Pressable, TextInput, View } from 'react-native';
+import { useTema } from '@/tema/TemaProvider';
+import { Bell, CalendarDays, Coins, Eye, PieChart, Plus, QrCode, Receipt, Repeat, Tag, User, Users } from 'lucide-react-native';
 
 import { Botao, Campo, CirculoDoItem, Escolha, Grupo, Janela, Linha, LinhaChave, LinhaItem, Texto, Vazio, useAberta, useAviso } from '@/components/ui';
 import { CONTA_MAX, GASTO_MAX, repeteDe, useDadosDinheiro, useDinheiro, type FormConta, type Repete } from '@/dados/dinheiro';
@@ -27,6 +28,7 @@ import {
 } from '@/dados/regras/dinheiro';
 import { centavos } from '@/dados/regras/partes';
 import { LinhaRevisao } from './Revisao';
+import { CodigoParaPagar, divisaoDoForm, divisaoParaGravar, PagarDividida, PaginaDividir, type FormDivisao } from './Dividir';
 import type { Conta } from '@/dados/regras/hoje';
 import { limiteDoTipo, limiteTxt, PARTES, parteDoTipo, TIPOS_CONTA, tipoDaConta, type Parte } from '@/dados/regras/plano';
 import { brl, curto, deYmd, diasNoMes, hojeStr, mesChave, nomeMes, somarDias, semEmoji, somarMeses } from '@/lib/datas';
@@ -89,6 +91,7 @@ function FormDaConta({
 }) {
   const { dados, eu } = useDados();
   const { salvarConta, tirarConta, mudarRepeticao } = useDinheiro();
+  const { cores } = useTema();
   const aviso = useAviso();
   const [titulo, setTitulo] = useState(conta?.title ?? inicial?.titulo ?? '');
   const [valor, setValor] = useState(escrito(conta?.amount ?? inicial?.valor));
@@ -102,7 +105,12 @@ function FormDaConta({
   const [tocouTipo, setTocouTipo] = useState(!!conta);
   const [parte, setParte] = useState<Parte | ''>((conta?.plan_group as Parte | null) ?? '');
   /* Mais opções (optRowsHtml do PWA): o que quase ninguém muda fica numa linha com o valor, e abre ali mesmo */
-  const [sec, setSec] = useState<'repete' | 've' | 'inicio' | 'quem' | 'tipo' | 'parte' | null>(null);
+  const [moeda, setMoeda] = useState(conta?.currency ?? '');
+  const [codigo, setCodigo] = useState(conta?.pay_code ?? '');
+  const [div, setDiv] = useState<FormDivisao>(() => divisaoDoForm(conta, dados.membros));
+  const [erroDiv, setErroDiv] = useState<string | null>(null);
+  const [avisar, setAvisar] = useState<string[]>(conta?.remind_also ?? []);
+  const [sec, setSec] = useState<'repete' | 've' | 'inicio' | 'quem' | 'tipo' | 'parte' | 'moeda' | 'pix' | 'dividir' | 'avisar' | null>(null);
   const abrir = (k: NonNullable<typeof sec>) => setSec(x => (x === k ? null : k));
   const [comeco, setComeco] = useState<string | null>(null); // o mês escolhido; sem escolha, o do mês aberto (ou o seguinte, se o dia já passou)
   const [erros, setErros] = useState<Partial<Record<'titulo' | 'valor' | 'dia' | 'parcelas', string>>>({});
@@ -119,8 +127,14 @@ function FormDaConta({
   /* conta nova que vence todo mês, aberta no mês de hoje, com um dia que já passou: a primeira vence no mês seguinte (billStart0) */
   const d = parseInt(dia, 10);
   const passou = !conta && !comeco && repete === '1' && mes === mesChave() && d >= 1 && d <= 31 && Math.min(d, diasNoMes(mes)) < deYmd(hojeStr()).getDate();
-  const inicio = comeco ?? (passou ? somarMeses(mes, 1) : mes);
-  const meses = [somarMeses(mes, -1), mes, somarMeses(mes, 1)];
+  const inicio0 = conta ? String(conta.start_month ?? conta.month ?? mes).slice(0, 10) : null;
+  const inicio = comeco ?? inicio0 ?? (passou ? somarMeses(mes, 1) : mes);
+  /* a nova: o mês anterior, o aberto e o seguinte; a já criada ("Desde quando?"): os 12 meses antes do aberto até o seguinte */
+  const meses = conta
+    ? [...new Set([...Array.from({ length: 14 }, (_, i) => somarMeses(mes, 1 - i)), inicio])].sort().reverse()
+    : [somarMeses(mes, -1), mes, somarMeses(mes, 1)];
+  const moedaVale = repete === 'p' || !varia; // a conta que varia é sempre em reais
+  const comQuem = outros && !soEu;
 
   const salvar = () => {
     const e: typeof erros = {};
@@ -136,6 +150,12 @@ function FormDaConta({
     if (repete === 'p' && v == null && !e.valor) e.valor = 'Escreva o valor de cada parcela, como 150,00.';
     setErros(e);
     if (Object.keys(e).length) return false;
+    const dv = comQuem ? divisaoParaGravar(div, moedaVale && !moeda ? (v as number | null) : null, dados.membros) : null;
+    if (typeof dv === 'string') {
+      setErroDiv(dv);
+      setSec('dividir');
+      return false;
+    }
     const f: FormConta = {
       titulo: t,
       valor: v as number | null,
@@ -143,11 +163,15 @@ function FormDaConta({
       dia: d,
       repete,
       parcelas: repete === 'p' ? np : null,
-      mes: conta ? String(conta.start_month ?? conta.month ?? mes).slice(0, 10) : inicio,
+      mes: inicio,
       soEu,
       quemPaga: quem || null,
       tipo: tipoVale || null,
       parte: parte || null,
+      moeda: moedaVale ? moeda || null : null,
+      codigo: codigo.trim() || null,
+      dividir: dv,
+      avisar: quem && comQuem ? avisar : null,
     };
     if (conta && usada && f.repete !== repeteDe(conta)) {
       // mudou a repetição de uma conta já paga: os meses pagos ficam como estavam; a regra nova vale deste mês em diante
@@ -169,7 +193,12 @@ function FormDaConta({
         f.soEu === !!conta.private &&
         (f.soEu ? null : f.quemPaga) === (conta.assigned_to ?? null) &&
         (f.tipo ?? null) === (conta.category ?? null) &&
-        (f.parte ?? null) === (conta.plan_group ?? null);
+        (f.parte ?? null) === (conta.plan_group ?? null) &&
+        f.mes === inicio0 &&
+        (f.moeda ?? null) === (conta.currency ?? null) &&
+        (f.codigo ?? null) === (conta.pay_code ?? null) &&
+        JSON.stringify(f.dividir ?? null) === JSON.stringify(ehDividida(conta) ? conta.split : null) &&
+        JSON.stringify(f.avisar?.length ? f.avisar : null) === JSON.stringify(conta.remind_also?.length ? conta.remind_also : null);
       if (igual) return true;
       const r = salvarConta(f, conta);
       aviso('Conta salva', { desfazer: r.desfazer });
@@ -227,7 +256,7 @@ function FormDaConta({
         </View>
       ) : null}
       <Campo
-        rotulo={repete === 'p' ? 'Valor de cada parcela (R$)' : varia ? 'Valor de costume (R$), se souber' : 'Valor (R$)'}
+        rotulo={`${repete === 'p' ? 'Valor de cada parcela' : varia ? 'Valor de costume' : 'Valor'} (${moedaVale && moeda ? MOEDAS[moeda] : 'R$'})${varia && repete !== 'p' ? ', se souber' : ''}`}
         value={valor}
         onChangeText={v => (setValor(v), setErros(x => ({ ...x, valor: undefined })))}
         keyboardType="decimal-pad"
@@ -284,17 +313,15 @@ function FormDaConta({
 
       <Rotulo>Mais opções</Rotulo>
       <Grupo>
-        {!conta ? (
-          <Escolha
-            titulo={repete === '0' ? 'Mês da conta' : repete === 'p' ? 'Primeira parcela' : 'Começa em'}
-            icone={CalendarDays}
-            opcoes={meses.map(m => [m, Maiuscula(nomeMes(m))] as [string, string])}
-            valor={meses.includes(inicio) ? inicio : mes}
-            aoEscolher={m => (setComeco(m), setSec(null))}
-            aberta={sec === 'inicio'}
-            aoAbrir={() => abrir('inicio')}
-          />
-        ) : null}
+        <Escolha
+          titulo={repete === '0' ? 'Mês da conta' : repete === 'p' ? 'Primeira parcela' : conta ? 'Desde quando' : 'Começa em'}
+          icone={CalendarDays}
+          opcoes={meses.map(m => [m, `${Maiuscula(nomeMes(m))}${m.slice(0, 4) !== mesChave().slice(0, 4) ? ` de ${m.slice(0, 4)}` : ''}`] as [string, string])}
+          valor={meses.includes(inicio) ? inicio : mes}
+          aoEscolher={m => (setComeco(m), setSec(null))}
+          aberta={sec === 'inicio'}
+          aoAbrir={() => abrir('inicio')}
+        />
         {quemPaga ? (
           <Escolha
             titulo="Quem paga"
@@ -306,6 +333,67 @@ function FormDaConta({
             aoAbrir={() => abrir('quem')}
           />
         ) : null}
+        {quemPaga && quem ? (
+          <Escolha
+            titulo="Avisar também"
+            icone={Bell}
+            opcoes={[['', 'Ninguém mais'], ['all', 'A casa toda'], ...dados.membros.filter(m => m.user_id !== quem).map(m => [m.user_id, m.user_id === eu ? 'Você' : m.display_name.split(' ')[0]] as [string, string])]}
+            valor={avisar.includes('all') ? 'all' : avisar.length === 1 ? avisar[0] : avisar.length ? null : ''}
+            mostra={avisar.includes('all') ? 'A casa toda' : avisar.length ? avisar.map(u => (u === eu ? 'Você' : (dados.membros.find(m => m.user_id === u)?.display_name.split(' ')[0] ?? ''))).join(', ') : 'Ninguém mais'}
+            aoEscolher={v => (setAvisar(v ? [v] : []), setSec(null))}
+            aberta={sec === 'avisar'}
+            aoAbrir={() => abrir('avisar')}
+          />
+        ) : null}
+        {comQuem ? (
+          <Escolha
+            titulo="Dividir"
+            icone={Users}
+            opcoes={[]}
+            valor={null}
+            mostra={div.modo ? `${{ eq: 'Igual', val: 'Por valor', pct: 'Por %' }[div.modo]} · ${div.quem.length}` : 'Não'}
+            aoEscolher={() => {}}
+            aberta={sec === 'dividir'}
+            aoAbrir={() => abrir('dividir')}
+          />
+        ) : null}
+        {moedaVale ? (
+          <Escolha
+            titulo="Moeda"
+            icone={Coins}
+            opcoes={[
+              ['', 'Real'],
+              ['USD', 'Dólar'],
+              ['EUR', 'Euro'],
+            ]}
+            valor={moeda}
+            aoEscolher={v => (setMoeda(v), setSec(null))}
+            aberta={sec === 'moeda'}
+            aoAbrir={() => abrir('moeda')}
+          />
+        ) : null}
+        <Escolha
+          titulo="Pix ou boleto"
+          icone={QrCode}
+          opcoes={[]}
+          valor={null}
+          mostra={codigo.trim() ? 'Salvo' : 'Nenhum'}
+          aoEscolher={() => {}}
+          aberta={sec === 'pix'}
+          aoAbrir={() => abrir('pix')}
+          extra={
+            <TextInput
+              accessibilityLabel="Pix ou linha do boleto"
+              value={codigo}
+              onChangeText={setCodigo}
+              placeholder="Chave Pix ou linha do boleto"
+              placeholderTextColor={cores['muted-foreground']}
+              maxLength={300}
+              autoCapitalize="none"
+              className="mt-2 min-h-[48px] rounded-full border border-input bg-card px-4 font-regular text-corpo text-foreground outline-none focus:border-ring"
+            />
+          }
+        />
         <Escolha
           titulo="Tipo"
           icone={Tag}
@@ -327,6 +415,12 @@ function FormDaConta({
           aoAbrir={() => abrir('parte')}
         />
       </Grupo>
+      {sec === 'dividir' && comQuem ? (
+        <PaginaDividir f={div} aoMudar={x => (setDiv(x), setErroDiv(null))} valor={moedaVale && !moeda ? lerValor(valor) : null} erro={erroDiv} />
+      ) : null}
+      {sec === 'pix' ? <Nota>Na hora de pagar, um toque copia.</Nota> : null}
+      {sec === 'moeda' ? <Nota>{moeda ? 'Entra no total em reais pela cotação do dia. Ao pagar, você anota quanto saiu em reais.' : 'Conta em dólar ou euro? O total em reais usa a cotação do dia.'}</Nota> : null}
+      {sec === 'avisar' ? <Nota>Se ninguém marcar como paga, o lembrete chega para quem paga e para quem você escolheu.</Nota> : null}
       {!conta && passou ? (
         <Nota>{`Dia ${d} já passou: a primeira vence em ${nomeMes(inicio)}. Já está atrasada? Em Mais opções, toque em ${Maiuscula(nomeMes(mes))}.`}</Nota>
       ) : null}
@@ -387,15 +481,25 @@ function Pagar({ c, k, aoFechar, aoAbrirConta }: { c: Conta; k: string; aoFechar
   const inicial = p ? Number(p.amount) : !a.nada && !c.variable && c.amount != null ? a.v : null;
   const [valor, setValor] = useState(escrito(inicial));
   const [erro, setErro] = useState<string | null>(null);
+  const { eu } = useDados();
+  const lin = useAberta();
+  const hoje = hojeStr();
+  const [por, setPor] = useState(p?.paid_by ?? eu ?? '');
+  const [dia, setDia] = useState(p?.paid_on ?? hoje);
+  /* o dia: hoje, ontem, anteontem, o do vencimento (quando já passou) e o que estava gravado */
+  const venc = `${k.slice(0, 8)}${String(Math.min(c.due_day, diasNoMes(k))).padStart(2, '0')}`;
+  const dias = [...new Set([hoje, somarDias(hoje, -1), somarDias(hoje, -2), ...(venc < hoje ? [venc] : []), ...(p?.paid_on ? [p.paid_on] : [])])].sort().reverse();
+  const nomeDia = (x: string) => (x === hoje ? 'Hoje' : x === somarDias(hoje, -1) ? 'Ontem' : x === somarDias(hoje, -2) ? 'Anteontem' : `${curto(x)}${x === venc ? ' (vencimento)' : ''}`);
+  const varios = d.membros.length > 1 && !c.private;
   const nomeAnt = `${nomeMes(mesAntes(c, k))}${c.yearly ? ` de ${mesAntes(c, k).slice(0, 4)}` : ''}`;
 
-  if (ehDividida(c)) return <PagarParte c={c} k={k} total={a.v} aoFechar={aoFechar} aoAbrirConta={aoAbrirConta} />;
+  if (ehDividida(c) && d.membros.length > 1) return <PagarDividida c={c} k={k} total={a.v} aoFechar={aoFechar} aoAbrirConta={aoAbrirConta} />;
 
   const gravar = (pago: boolean) => {
     const v = lerValor(valor);
     if (v == null || Number.isNaN(v)) return setErro('Escreva o valor pago, como 150,00.');
     if (v >= CONTA_MAX) return setErro('O valor passa do limite. Confira os centavos.');
-    const desfazer = pagarMes(c, k, v, pago);
+    const desfazer = pagarMes(c, k, v, pago, pago ? { por: varios ? por : eu ?? undefined, dia } : undefined);
     aoFechar();
     const dif = ant && Number(ant.amount) ? ((v - Number(ant.amount)) / Number(ant.amount)) * 100 : null;
     aviso(
@@ -437,6 +541,34 @@ function Pagar({ c, k, aoFechar, aoAbrirConta }: { c: Conta; k: string; aoFechar
           </Texto>
         </Pressable>
       ) : null}
+      {/* quem pagou e quando, em linhas (Gus 22/10): o comum (você, hoje) já vem escolhido */}
+      <Grupo className="mb-4">
+        {varios ? (
+          <Escolha
+            titulo="Quem pagou"
+            icone={User}
+            opcoes={d.membros.map(m => [m.user_id, m.user_id === eu ? 'Você' : m.display_name] as [string, string])}
+            valor={por}
+            aoEscolher={v => (setPor(v), lin.fechar())}
+            aberta={lin.aberta === 'por'}
+            aoAbrir={() => lin.abrir('por')}
+          />
+        ) : null}
+        <Escolha
+          titulo="Pago em"
+          icone={CalendarDays}
+          opcoes={dias.map(x => [x, nomeDia(x)] as [string, string])}
+          valor={dia}
+          aoEscolher={v => (setDia(v), lin.fechar())}
+          aberta={lin.aberta === 'dia'}
+          aoAbrir={() => lin.abrir('dia')}
+        />
+      </Grupo>
+      {c.pay_code ? (
+        <View className="mb-4">
+          <CodigoParaPagar codigo={c.pay_code} />
+        </View>
+      ) : null}
       <Botao titulo={paga(p) ? 'Salvar' : 'Pagar'} onPress={() => gravar(true)} />
       {!paga(p) && c.variable ? <Botao titulo="Só anotar o valor (ainda não paguei)" tipo="texto" className="mt-2" onPress={() => gravar(false)} /> : null}
       {p ? (
@@ -451,62 +583,6 @@ function Pagar({ c, k, aoFechar, aoAbrirConta }: { c: Conta; k: string; aoFechar
           }}
         />
       ) : null}
-      <Botao titulo="Mudar a conta" tipo="texto" className="mt-2" onPress={() => (aoFechar(), aoAbrirConta(c))} />
-    </View>
-  );
-}
-
-/* a conta dividida: a parte de cada um no mês e o campo da sua parte (payShare) */
-function PagarParte({ c, k, total, aoFechar, aoAbrirConta }: { c: Conta; k: string; total: number; aoFechar: () => void; aoAbrirConta: (c: Conta) => void }) {
-  const d = useDadosDinheiro();
-  const { eu } = useDados();
-  const { pagarParte } = useDinheiro();
-  const aviso = useAviso();
-  const sr = partesDaConta(c, k, total, d);
-  const minha = sr?.linhas.find(r => r.u === eu);
-  const [valor, setValor] = useState(escrito(minha?.falta != null && minha.falta > 0 ? minha.falta : null));
-  const [erro, setErro] = useState<string | null>(null);
-  const nome = (u: string) => (u === eu ? 'Você' : (d.membros.find(m => m.user_id === u)?.display_name ?? 'Alguém'));
-  const pagar = () => {
-    const v = lerValor(valor);
-    if (v == null || Number.isNaN(v) || v <= 0) return setErro('Escreva quanto você pagou, como 150,00.');
-    if (v >= CONTA_MAX) return setErro('O valor passa do limite. Confira os centavos.');
-    const r = pagarParte(c, k, eu ?? '', v);
-    aoFechar();
-    aviso(r.frase, { desfazer: r.desfazer });
-  };
-  return (
-    <View>
-      <Grupo rotulo={`Dividida · ${brl(total)}`} nota={sr && sr.falta > 0.004 ? `Falta ${brl(sr.falta)} para cobrir a conta.` : 'A conta está coberta.'}>
-        {(sr?.linhas ?? []).map(r => (
-          <LinhaItem
-            key={r.u}
-            titulo={nome(r.u)}
-            detalhe={[
-              r.deve == null
-                ? 'ainda não disse a parte'
-                : r.falta != null && r.falta > 0.004
-                  ? `falta ${brl(r.falta)}`
-                  : r.falta != null && r.falta < -0.004
-                    ? `pagou ${brl(-r.falta)} a mais`
-                    : 'pagou',
-            ]}
-            estado="normal"
-            feito={r.deve != null && r.falta != null && r.falta <= 0.004}
-            direita={r.deve == null ? '—' : brl(r.deve)}
-          />
-        ))}
-      </Grupo>
-      <Campo
-        rotulo="Quanto você pagou (R$)"
-        value={valor}
-        onChangeText={v => (setValor(v), setErro(null))}
-        keyboardType="decimal-pad"
-        placeholder="0,00"
-        selectTextOnFocus
-        erro={erro}
-      />
-      <Botao titulo="Pagar a sua parte" onPress={pagar} />
       <Botao titulo="Mudar a conta" tipo="texto" className="mt-2" onPress={() => (aoFechar(), aoAbrirConta(c))} />
     </View>
   );

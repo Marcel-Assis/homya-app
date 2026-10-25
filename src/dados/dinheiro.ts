@@ -56,7 +56,14 @@ export type FormConta = {
   /* o tipo (Energia, Cartão…; na nova, sem escolha, vem do nome) e a parte do Plano só desta conta (sem ela, a do tipo) */
   tipo?: string | null;
   parte?: Parte | null;
+  /* dólar ou euro (null = real; a que varia é sempre em reais), a chave Pix ou o boleto, a divisão entre moradores
+     ({ mode, parts }; null = não divide) e quem mais recebe o lembrete (só com quem paga). Sem o campo, fica como estava */
+  moeda?: string | null;
+  codigo?: string | null;
+  dividir?: Divisao | null;
+  avisar?: string[] | null;
 };
+export type Divisao = { mode: 'eq' | 'val' | 'pct'; parts: { u: string; v: number | null }[] };
 
 /* o objetivo de juntar dinheiro ou quitar dívida (o formulário) */
 export type FormObjetivo = {
@@ -72,16 +79,37 @@ export type FormObjetivo = {
   conta: string | null;
 };
 
+/* moeda, Pix, divisão e lembrete (billSave): só entram na linha quando a janela mexeu neles ou a conta já tinha, para a conta
+   comum gravar igual a antes. A que varia é sempre em reais; "Só eu" não divide nem avisa ninguém */
+export function extrasDaConta(f: FormConta, antiga?: Conta | null) {
+  const o: Record<string, unknown> = {};
+  const varia = f.varia && f.repete !== 'p';
+  if (f.moeda !== undefined || antiga?.currency) o.currency = varia ? null : f.moeda !== undefined ? f.moeda || null : (antiga?.currency ?? null);
+  if (f.codigo !== undefined) o.pay_code = (f.codigo ?? '').trim().slice(0, 300) || null;
+  if (f.dividir !== undefined || antiga?.split) o.split = f.soEu ? null : f.dividir !== undefined ? f.dividir : (antiga?.split ?? null);
+  if (f.avisar !== undefined || antiga?.remind_also)
+    o.remind_also = f.soEu || !(f.quemPaga ?? antiga?.assigned_to) ? null : f.avisar !== undefined ? (f.avisar?.length ? f.avisar : null) : (antiga?.remind_also ?? null);
+  return o;
+}
+
 export function useDinheiro() {
   const { eu, casaId, mudar, dados, cotacao } = useDados();
   const nome = useCallback((u: string) => (u === eu ? 'você' : (dados.membros.find(m => m.user_id === u)?.display_name ?? 'alguém')), [eu, dados.membros]);
 
   /* pagar (ou só anotar o valor de) um mês: o lançamento do mês muda, ou entra um novo */
   const pagarMes = useCallback(
-    (c: Conta, k: string, valor: number, pago = true) => {
+    /* quem: quem pagou e o dia (a janela de pagar); sem ele, fica o que estava, ou você e hoje */
+    (c: Conta, k: string, valor: number, pago = true, quem?: { por?: string; dia?: string }) => {
       if (!eu || !casaId) return () => {};
       const antes = pagamentoDe(c, k, dados.pagamentos);
-      const row = { bill_id: c.id, month: k, amount: valor, paid: pago, paid_by: pago ? (antes?.paid_by ?? eu) : null, paid_on: pago ? (antes?.paid_on ?? hojeStr()) : null };
+      const row = {
+        bill_id: c.id,
+        month: k,
+        amount: valor,
+        paid: pago,
+        paid_by: pago ? (quem?.por ?? antes?.paid_by ?? eu) : null,
+        paid_on: pago ? (quem?.dia ?? antes?.paid_on ?? hojeStr()) : null,
+      };
       if (antes) {
         mudar(d => ({ ...d, pagamentos: d.pagamentos.map(p => (p.id === antes.id ? { ...p, ...row } : p)) }));
         gravarLinha('bill_payments', { id: antes.id }, { patch: row }, casaId);
@@ -135,6 +163,7 @@ export function useDinheiro() {
         category: f.tipo !== undefined ? f.tipo : antiga ? (antiga.category ?? null) : tipoDaConta(f.titulo),
         plan_group: f.parte !== undefined ? f.parte : (antiga?.plan_group ?? null),
         ...(f.repete === 'y' || antiga?.yearly ? { yearly: f.repete === 'y' } : {}),
+        ...extrasDaConta(f, antiga),
       };
       if (antiga) {
         const hist =
@@ -154,8 +183,8 @@ export function useDinheiro() {
       }
       const id = novoId(),
         agora = new Date().toISOString();
-      const ins = { ...row, active: true, currency: null, created_by: eu };
-      mudar(d => ({ ...d, contas: [...d.contas, { ...ins, yearly: f.repete === 'y', id, split: null, created_at: agora }] }));
+      const ins = { currency: null, ...row, active: true, created_by: eu };
+      mudar(d => ({ ...d, contas: [...d.contas, { split: null, ...ins, yearly: f.repete === 'y', id, created_at: agora }] }));
       gravarLinha('bills', { id }, { ins: { household_id: casaId, ...ins } }, casaId);
       return {
         desfazer: () => {
@@ -188,6 +217,7 @@ export function useDinheiro() {
         currency: antiga.currency ?? null,
         split: antiga.split ?? null,
         yearly: f.repete === 'y',
+        ...extrasDaConta(f, antiga),
       };
       const { m, nova } = novaRegra(antiga, row, K, dados.pagamentos);
       const id = novoId(),
@@ -240,14 +270,27 @@ export function useDinheiro() {
 
   /* gasto do dia a dia: quem anota é quem pagou */
   const anotarGasto = useCallback(
-    (g: Pick<Gasto, 'title' | 'amount' | 'category' | 'day' | 'private'>) => {
+    /* bill_id: pago com o cartão (soma na fatura); split_parts: a conta dividida (bar, pizza) */
+    (g: Pick<Gasto, 'title' | 'amount' | 'category' | 'day' | 'private'> & Partial<Pick<Gasto, 'bill_id' | 'split_parts'>>) => {
       if (!eu || !casaId) return () => {};
-      const x: Gasto = { ...g, id: novoId(), user_id: eu, bill_id: null, created_at: new Date().toISOString() };
+      const x: Gasto = { bill_id: null, ...g, id: novoId(), user_id: eu, created_at: new Date().toISOString() };
       mudar(d => ({ ...d, gastos: [x, ...d.gastos] }));
       gravarLinha(
         'expenses',
         { id: x.id },
-        { ins: { household_id: casaId, user_id: eu, title: x.title, amount: x.amount, category: x.category, day: x.day, private: x.private, bill_id: null } },
+        {
+          ins: {
+            household_id: casaId,
+            user_id: eu,
+            title: x.title,
+            amount: x.amount,
+            category: x.category,
+            day: x.day,
+            private: x.private,
+            bill_id: x.bill_id ?? null,
+            ...(x.split_parts ? { split_parts: x.split_parts } : {}),
+          },
+        },
         casaId,
       );
       return () => {
@@ -258,7 +301,7 @@ export function useDinheiro() {
     [eu, casaId, mudar],
   );
   const mudarGasto = useCallback(
-    (g: Gasto, patch: Partial<Pick<Gasto, 'title' | 'amount' | 'category' | 'day' | 'private'>>) => {
+    (g: Gasto, patch: Partial<Pick<Gasto, 'title' | 'amount' | 'category' | 'day' | 'private' | 'bill_id' | 'split_parts'>>) => {
       if (!casaId) return () => {};
       mudar(d => ({ ...d, gastos: d.gastos.map(e => (e.id === g.id ? { ...e, ...patch } : e)) }));
       gravarLinha('expenses', { id: g.id }, { patch }, casaId);
@@ -481,6 +524,46 @@ export function useDinheiro() {
       };
     },
     [eu, casaId, mudar, dados, cotacao, nome],
+  );
+
+  /* desfazer a parte paga de alguém (unpayShare): a parte sai e, se a conta deixou de estar coberta, ela volta a ficar a pagar */
+  const despagarParte = useCallback(
+    (c: Conta, k: string, uid: string) => {
+      if (!casaId) return () => {};
+      const ex = dados.partes.find(y => y.bill_id === c.id && y.month === k && y.user_id === uid);
+      if (!ex) return () => {};
+      const pg = pagamentoDe(c, k, dados.pagamentos),
+        corta = paga(pg) && partesPagas(c, k, dados.partes).soma - Number(ex.amount) + 0.004 < Number(pg!.amount);
+      mudar(d => ({ ...d, partes: d.partes.filter(y => y.id !== ex.id), pagamentos: corta ? d.pagamentos.filter(p => p.id !== pg!.id) : d.pagamentos }));
+      gravarLinha('bill_shares', { id: ex.id }, { del: true }, casaId);
+      if (corta) gravarLinha('bill_payments', { id: pg!.id }, { del: true }, casaId);
+      return () => {
+        mudar(d => ({ ...d, partes: [...d.partes, ex], pagamentos: corta ? [...d.pagamentos, pg!] : d.pagamentos }));
+        const { id: _, ...row } = ex;
+        gravarLinha('bill_shares', { id: ex.id }, { ins: { household_id: casaId, ...row } }, casaId);
+        if (corta) {
+          const { id: __, ...rp } = pg!;
+          gravarLinha('bill_payments', { id: pg!.id }, { ins: { household_id: casaId, ...rp } }, casaId);
+        }
+      };
+    },
+    [casaId, mudar, dados.partes, dados.pagamentos],
+  );
+
+  /* a pessoa diz a parte dela numa conta dividida por valor ou % que ficou em branco (setMyPart) */
+  const minhaParte = useCallback(
+    (c: Conta, v: number) => {
+      if (!eu || !casaId || !c.split) return () => {};
+      const sp = c.split as Divisao,
+        split = { ...sp, parts: sp.parts.map(p => (p.u === eu ? { ...p, v } : p)) };
+      mudar(d => ({ ...d, contas: d.contas.map(x => (x.id === c.id ? { ...x, split } : x)) }));
+      gravarLinha('bills', { id: c.id }, { patch: { split } }, casaId);
+      return () => {
+        mudar(d => ({ ...d, contas: d.contas.map(x => (x.id === c.id ? { ...x, split: sp } : x)) }));
+        gravarLinha('bills', { id: c.id }, { patch: { split: sp } }, casaId);
+      };
+    },
+    [eu, casaId, mudar],
   );
 
   /* o acerto entre moradores (acertoGrava): recebi = quem anota recebeu; senão, quem anota pagou */
@@ -720,6 +803,8 @@ export function useDinheiro() {
     usarComoVerba,
     mudarRepeticao,
     pagarParte,
+    despagarParte,
+    minhaParte,
     acertar,
     salvarPix,
     dividirMercado,
