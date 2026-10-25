@@ -1,7 +1,7 @@
 /* Compras, sem tela e sem rede (testado em __tests__/compras.test.ts). As mesmas regras do PWA (js/shop.js e js/precos.js):
    a seção do mercado pelo nome (a escolha da casa vale mais que o dicionário), a previsão pelo último preço pago,
    a verba por ida, semana, quinzena ou mês, e o mesmo item que não entra duas vezes. */
-import { brl } from '@/lib/datas';
+import { brl, hojeStr } from '@/lib/datas';
 import { chaveProduto, dobrar } from './anotar';
 
 export type ItemLista = { id: string; title: string; quantity: string | null; checked: boolean; checked_at?: string | null; price?: number | null; brand?: string | null; added_by?: string | null; created_at?: string };
@@ -950,11 +950,38 @@ export function porComodo<T extends { room?: string | null }>(itens: T[], comodo
 export function gastoDaCompra(o: OutroItem, dia: string, tipo: (t: string) => string) {
   const v = Number(o.price);
   if (!(v > 0)) return null;
-  return { title: o.title.slice(0, 40), amount: v, category: tipo(`${o.list} ${o.title}`), day: dia, private: !!o.private };
+  return { title: o.title.slice(0, 40), amount: Math.round(v * 100) / 100, category: tipo(`${o.list} ${o.title}`), day: dia, private: !!o.private };
 }
 /* o gasto que a compra criou, para desmarcar: mesmo nome, valor e dia, de quem marcou (othGastoDel) */
 export function gastoDaCompraFeita<G extends { id: string; user_id: string; title: string; amount: number; day: string }>(o: OutroItem, gastos: G[], eu: string, dia: string | null) {
   const v = Number(o.price);
   if (!dia || !(v > 0)) return null;
   return gastos.find(e => e.user_id === eu && e.title === o.title.slice(0, 40) && Number(e.amount) === v && e.day === dia) ?? null;
+}
+/* o que saiu numa outra lista, mês a mês (o acompanhamento da página da lista): o preço de cada item comprado, no dia em que
+   foi marcado; as mesmas barras e média do mercado */
+export function gastoDaLista(outros: OutroItem[], lista: string, hoje: string, meses = 4) {
+  const idas = outros
+    .filter(o => o.list === lista && o.done && o.done_at && Number(o.price) > 0)
+    .map(o => ({ purchased_on: hojeStr(new Date(o.done_at as string)), total: Number(o.price) }) as Compra);
+  return mercadoDoMes(idas, hoje, meses);
+}
+/* juntar nomes também na dieta (o alimento liga ao produto pela chave, fd.prod do PWA): os alimentos que apontavam para um dos
+   nomes juntados passam a apontar para o nome que fica, para não perderem o preço. Devolve só as dietas que mudaram */
+export function dietasJuntadas<H extends { id: string; kind: string; cfg?: unknown }>(habitos: H[], de: string[], para: string) {
+  const ks = new Set(de.map(chaveProduto)), alvo = chaveProduto(para);
+  return habitos.flatMap(h => {
+    const c = (h.cfg || {}) as { meals?: { foods?: { n: string; prod?: string | null }[] }[] };
+    if (h.kind !== 'diet' || !Array.isArray(c.meals)) return [];
+    let mudou = false;
+    const meals = c.meals.map(m => ({
+      ...m,
+      foods: (m.foods || []).map(fd => {
+        if (!ks.has(fd.prod || chaveProduto(fd.n))) return fd;
+        mudou = true;
+        return { ...fd, prod: alvo };
+      }),
+    }));
+    return mudou ? [{ id: h.id, cfg: { ...c, meals } }] : [];
+  });
 }

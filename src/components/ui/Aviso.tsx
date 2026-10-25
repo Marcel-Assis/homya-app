@@ -9,9 +9,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MOV } from './Movimento';
 import { Texto } from './Texto';
 
-/* acao: uma segunda saída no lugar do Desfazer ("Somar", quando o item já está na lista), como o alt do flash do PWA */
-type Opcoes = { desfazer?: () => void; acao?: [string, () => void] };
-type Atual = { msg: string; desfazer?: () => void; acao?: [string, () => void]; n: number };
+/* alt: uma segunda saída no lugar do Desfazer ("Somar", quando o item já está na lista), como o alt do flash do PWA */
+type Opcoes = { desfazer?: () => void; alt?: [string, () => void] };
+type Atual = { msg: string; desfazer?: () => void; alt?: [string, () => void]; n: number };
 const Ctx = createContext<(msg: string, o?: Opcoes) => void>(() => {});
 
 export function AvisoProvider({ children }: { children: ReactNode }) {
@@ -20,12 +20,12 @@ export function AvisoProvider({ children }: { children: ReactNode }) {
   const insets = useSafeAreaInsets();
 
   const mostrar = useCallback((msg: string, o?: Opcoes) => {
-    setAtual(a => ({ msg, desfazer: o?.desfazer, acao: o?.acao, n: (a?.n ?? 0) + 1 }));
+    setAtual(a => ({ msg, desfazer: o?.desfazer, alt: o?.alt, n: (a?.n ?? 0) + 1 }));
   }, []);
   useEffect(() => {
     if (!atual) return;
     if (t.current) clearTimeout(t.current);
-    t.current = setTimeout(() => setAtual(null), atual.desfazer || atual.acao ? 6000 : 3500);
+    t.current = setTimeout(() => setAtual(null), atual.desfazer || atual.alt ? 6000 : 3500);
   }, [atual]);
 
   return (
@@ -54,16 +54,16 @@ export function AvisoProvider({ children }: { children: ReactNode }) {
                 </Texto>
               </Pressable>
             ) : null}
-            {atual.acao ? (
+            {atual.alt ? (
               <Pressable
                 accessibilityRole="button"
                 onPress={() => {
-                  atual.acao?.[1]();
+                  atual.alt?.[1]();
                   setAtual(null);
                 }}
                 className="min-h-toque justify-center px-2">
                 <Texto estilo="botao" className="text-background underline">
-                  {atual.acao[0]}
+                  {atual.alt[0]}
                 </Texto>
               </Pressable>
             ) : null}

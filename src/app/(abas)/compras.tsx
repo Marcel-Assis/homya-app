@@ -13,8 +13,7 @@ import { JanelaEmCasa } from '@/components/compras/EmCasa';
 import { JanelaItem } from '@/components/compras/Item';
 import { JanelaMercado, type PagMercado } from '@/components/compras/Mercado';
 import { JanelaNota } from '@/components/compras/NotaFiscal';
-import { JanelaNovaLista, ListaOutra } from '@/components/compras/Outras';
-import { JanelaCompra } from '@/components/compras/UmaCompra';
+import { JanelaNovaLista } from '@/components/compras/Outras';
 import { Botao, Capa, Grupo, Icone, Janela, Linha, LinhaChave, LinhaItem, Texto, Vazio, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { IconeProduto } from '@/components/IconeProduto';
@@ -35,10 +34,11 @@ const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : vari
 
 export default function Compras() {
   const { dados } = useDados();
-  const [atual, setAtual] = useState<string | null>(null); // null: o Mercado
   const [nova, setNova] = useState(false);
+  const router = useRouter();
   const listas = listasOutras(dados.outros);
-  const aberta = atual && listas.includes(atual) ? atual : null;
+  /* cada outra lista é uma página (/compras/lista/[k]); a ficha leva até ela */
+  const abrir = (l: string) => router.push({ pathname: '/compras/lista/[k]', params: { k: l } });
   const ficha = (sel: boolean, rotulo: string, aoTocar: () => void, conteudo: React.ReactNode, n = 0) => (
     <Pressable
       key={rotulo}
@@ -60,10 +60,10 @@ export default function Compras() {
     <Tela titulo="Compras" voltar={['Casa', '/casa']}>
       {/* as listas: Mercado, cada outra lista e + para uma nova (filtro da zona 3, botões pequenos) */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-4 mb-4" contentContainerClassName="gap-2 px-4" accessibilityRole="tablist">
-        {ficha(!aberta, 'Mercado', () => setAtual(null), nome(!aberta, 'Mercado'))}
+        {ficha(true, 'Mercado', () => {}, nome(true, 'Mercado'))}
         {listas.map(l => {
-          const sel = aberta === l, priv = dados.outros.some(o => o.list === l && o.private);
-          return ficha(sel, l, () => setAtual(l), (
+          const sel = false, priv = dados.outros.some(o => o.list === l && o.private);
+          return ficha(sel, l, () => abrir(l), (
             <>
               {priv ? <Icone icone={Lock} tamanho={13} cor={sel ? 'secondary-foreground' : 'foreground'} /> : null}
               {nome(sel, l)}
@@ -73,14 +73,14 @@ export default function Compras() {
         {ficha(false, 'Nova lista', () => setNova(true), <Icone icone={Plus} tamanho={18} />)}
       </ScrollView>
 
-      {aberta ? <ListaOutra key={aberta} lista={aberta} /> : <ListaMercado />}
+      <ListaMercado />
 
       <JanelaNovaLista
         aberta={nova}
         aoFechar={() => setNova(false)}
         aoCriar={l => {
           setNova(false);
-          setAtual(l);
+          abrir(l);
         }}
       />
     </Tela>
@@ -93,7 +93,6 @@ function ListaMercado() {
   const aviso = useAviso();
   const router = useRouter();
   const [aberto, setAberto] = useState<ItemLista | null>(null);
-  const [aberta, setAberta] = useState<Compra | null>(null);
   const [codigo, setCodigo] = useState(false);
   const [mercado, setMercado] = useState<PagMercado | null>(null);
   const [estoque, setEstoque] = useState(false);
@@ -147,7 +146,7 @@ function ListaMercado() {
     if (r.ja) {
       /* o mesmo item já está na lista: oferece somar a quantidade (L5 do PWA) */
       const ja = r.ja, soma = somarQuantidade(ja.quantity, qtd !== undefined ? qtd : lerQtd(t).qtd);
-      return aviso(`${ja.title} já está na lista${ja.quantity ? ` (${ja.quantity})` : ''}`, soma ? { acao: [`Somar: ${soma}`, () => aviso(`${ja.title}: ${soma}`, { desfazer: mudarItem(ja, { quantity: soma }) })] } : undefined);
+      return aviso(`${ja.title} já está na lista${ja.quantity ? ` (${ja.quantity})` : ''}`, soma ? { alt: [`Somar: ${soma}`, () => aviso(`${ja.title}: ${soma}`, { desfazer: mudarItem(ja, { quantity: soma }) })] } : undefined);
     }
     if (r.titulo) aviso(`Na lista: ${r.titulo}`, { desfazer: r.desfazer });
   };
@@ -301,7 +300,7 @@ function ListaMercado() {
               titulo={c.store || 'Mercado'}
               detalhe={`${diaFalado(c.purchased_on)} · ${n(c.item_count, 'item', 'itens')}`}
               valor={c.priced_count ? brl(Number(c.total)) : undefined}
-              aoTocar={() => setAberta(c)}
+              aoTocar={() => router.push({ pathname: '/compras/compra/[id]', params: { id: c.id, de: 'compras' } })}
             />
           ))}
           <Linha icone={ChartLine} titulo="Histórico e preços" aoTocar={() => router.navigate('/historico')} />
@@ -338,7 +337,6 @@ function ListaMercado() {
       <JanelaMercado inicio={mercado} aoFechar={() => setMercado(null)} />
       <JanelaEmCasa aberta={estoque} aoFechar={() => setEstoque(false)} aoNota={() => (setEstoque(false), setNota(true))} />
       <JanelaNota aberta={nota} aoFechar={() => setNota(false)} />
-      <JanelaCompra ida={aberta} aoFechar={() => setAberta(null)} />
       <JanelaCodigo aberta={codigo} aoFechar={() => setCodigo(false)} />
     </>
   );

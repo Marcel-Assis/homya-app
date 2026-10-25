@@ -9,7 +9,7 @@ import { mudarLimiteIda } from './mercado';
 import { chaveProduto, lerQtd } from './regras/anotar';
 import { comodosDe } from './regras/casa';
 import { tipoDoGasto } from './regras/dinheiro';
-import { comodoNoTexto, diasDeCompra, gastoDaCompra, gastoDaCompraFeita, jaNaLista, nomeDaLista, nomeDaNota, nomeDoFrequente, voltaDaLista, type Compra, type Frequente, type ItemCompra, type ItemLista, type OutroItem } from './regras/compras';
+import { comodoNoTexto, diasDeCompra, dietasJuntadas, gastoDaCompra, gastoDaCompraFeita, jaNaLista, nomeDaLista, nomeDaNota, nomeDoFrequente, voltaDaLista, type Compra, type Frequente, type ItemCompra, type ItemLista, type OutroItem } from './regras/compras';
 import { supabase } from './supabase';
 
 export function useCompras() {
@@ -355,8 +355,20 @@ export function useCompras() {
         frequentes: d.frequentes.filter(f => !igual(f.title) || !d.frequentes.some(x => x.title === para)).map(f => (igual(f.title) ? { ...f, title: para } : f)),
       }));
       chamarFuncao('merge_item_titles', { p_from: nomes, p_to: para }, casaId);
+      /* o código de barras guarda o nome: os que apontavam para o antigo passam para o que fica */
+      const eans = Object.entries(dados.eans).filter(([, t]) => igual(t));
+      if (eans.length) {
+        mudar(d => ({ ...d, eans: { ...d.eans, ...Object.fromEntries(eans.map(([e]) => [e, para])) } }));
+        eans.forEach(([ean]) => gravarLinha('shop_eans', { household_id: casaId, ean }, { ins: { title: para, updated_at: new Date().toISOString() }, up: 'household_id,ean' }, casaId));
+      }
+      /* a dieta liga o alimento ao produto pela chave: os alimentos dos nomes juntados apontam para o que fica (não perdem o preço) */
+      const dietas = dietasJuntadas(dados.habitos.filter(h => !h.private || h.created_by === eu), nomes.length ? nomes : [de], para);
+      if (dietas.length) {
+        mudar(d => ({ ...d, habitos: d.habitos.map(h => dietas.find(x => x.id === h.id) ? { ...h, cfg: dietas.find(x => x.id === h.id)!.cfg } : h) }));
+        dietas.forEach(x => gravarLinha('goals', { id: x.id }, { patch: { cfg: x.cfg } }, casaId));
+      }
     },
-    [casaId, dados.itensIdas, dados.compras, dados.frequentes, mudar],
+    [casaId, eu, dados.itensIdas, dados.compras, dados.frequentes, dados.eans, dados.habitos, mudar],
   );
 
   /* a seção do mercado de um produto: vale para a casa toda (o dicionário do app fica como padrão) */

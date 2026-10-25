@@ -63,7 +63,7 @@ export function Rosca({
       {/* no furo da rosca, só o número grande (o total, ou a maior fatia); o nome fica ao lado ou na legenda */}
       <View style={{ maxWidth: tamanho * 0.6 }} className="items-center">
         {/* o valor em reais (R$ 1.091) fica um pouco menor para caber no furo */}
-        <Texto estilo="numero" className={centro.length > 5 ? 'text-center text-[20px] leading-[26px]' : 'text-center'} numberOfLines={1} adjustsFontSizeToFit>
+        <Texto estilo="numero" className={centro.length > 6 ? 'text-center text-[20px] leading-[26px]' : 'text-center'} numberOfLines={1} adjustsFontSizeToFit>
           {centro}
         </Texto>
         {sub ? (

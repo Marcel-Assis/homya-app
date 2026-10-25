@@ -1,17 +1,19 @@
 /* Outras listas, fora do mercado (como no PWA, shop-outras.js): Farmácia, Livros, Pet… Sem carrinho nem verba: cada item tem
    o "comprei" no círculo, preço e link opcionais e o repetir (remédio de uso contínuo, ração: volta sozinho para a lista).
-   Uma lista por vez (a ficha escolhida no alto de Compras); o que já foi comprado fica recolhido no fim. */
+   Cada lista é uma página (/compras/lista/[k], Gus 25/10), com Lista · Comprados: o que foi comprado é o acompanhamento
+   (livre nos últimos 3 meses; o gasto por mês em barras é do Plus). */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Linking, Pressable, View } from 'react-native';
+import { Linking, View } from 'react-native';
 import { Lock, Repeat, ShoppingBag, Check, House } from 'lucide-react-native';
+import { VerComPlus, useTravaCompras } from './Trava';
 
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
-import { Botao, Campo, Capa, Escolha, Grupo, Icone, Janela, LinhaItem, QuemVe, SetaQueGira, Texto, Vazio, abrindo, useAberta, useAviso } from '@/components/ui';
+import { Barras, Botao, Campo, Capa, Escolha, Grupo, Icone, Janela, LinhaItem, QuemVe, Segmentado, Texto, Troca, Vazio, useAberta, useAviso } from '@/components/ui';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { comodosDe } from '@/dados/regras/casa';
-import { lerValor, nomeRepetir, porComodo, previsaoOutra, ultimosPrecos, voltaEm, type OutroItem } from '@/dados/regras/compras';
-import { brl, curto } from '@/lib/datas';
+import { gastoDaLista, lerValor, nomeRepetir, porComodo, previsaoOutra, ultimosPrecos, voltaEm, type OutroItem } from '@/dados/regras/compras';
+import { brl, curto, hojeStr } from '@/lib/datas';
 
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
 const valorEscrito = (v: number | null | undefined) => (v == null ? '' : v.toFixed(2).replace('.', ','));
@@ -21,10 +23,15 @@ export function ListaOutra({ lista }: { lista: string }) {
   const { anotarOutro, comprarOutro } = useCompras();
   const aviso = useAviso();
   const [aberto, setAberto] = useState<OutroItem | null>(null);
-  const [verComprados, setVerComprados] = useState(false);
+  const [secao, setSecao] = useState<'lista' | 'comprados'>('lista');
+  const { graficos, desde } = useTravaCompras();
   const todos = dados.outros.filter(o => o.list === lista);
   const falta = todos.filter(o => !o.done);
   const comprados = todos.filter(o => o.done).sort((a, b) => String(b.done_at ?? '').localeCompare(String(a.done_at ?? '')));
+  const diaDe = (o: OutroItem) => (o.done_at ? hojeStr(new Date(o.done_at)) : '');
+  const vistos = comprados.filter(o => !desde || diaDe(o) >= desde), antigos = comprados.length - vistos.length;
+  const gasto = useMemo(() => gastoDaLista(dados.outros, lista, hojeStr()), [dados.outros, lista]);
+  const saiu3 = vistos.reduce((t, o) => t + (Number(o.price) > 0 ? Number(o.price) : 0), 0);
   const precos = useMemo(() => ultimosPrecos(dados.itensIdas, dados.idas), [dados.itensIdas, dados.idas]);
   const prev = previsaoOutra(dados.outros, lista, precos);
   const soEu = todos.some(o => o.private);
@@ -45,7 +52,7 @@ export function ListaOutra({ lista }: { lista: string }) {
         <View className="flex-row items-center gap-1.5">
           {soEu ? <Icone icone={Lock} tamanho={13} cor="capa-texto" /> : null}
           <Texto estilo="rotulo" className="text-capa-texto opacity-75">
-            {soEu ? `${lista} · só você vê` : lista}
+            {soEu ? 'Só você vê' : 'Na lista'}
           </Texto>
         </View>
         <Texto estilo="titulo" className="mt-2 font-regular text-capa-texto">
@@ -60,6 +67,23 @@ export function ListaOutra({ lista }: { lista: string }) {
         </Texto>
       </Capa>
 
+      {comprados.length ? (
+        <View className="mb-5">
+          <Segmentado
+            rotulo="Mostrar"
+            opcoes={[
+              ['lista', 'Lista'],
+              ['comprados', `Comprados · ${comprados.length}`],
+            ]}
+            valor={secao}
+            aoMudar={setSecao}
+          />
+        </View>
+      ) : null}
+
+      <Troca chave={comprados.length ? secao : 'lista'}>
+      {secao === 'lista' || !comprados.length ? (
+      <>
       <CampoAnotar
         placeholder={`Anotar em ${lista}…`}
         rotulo={`Anotar item em ${lista}`}
@@ -92,34 +116,59 @@ export function ListaOutra({ lista }: { lista: string }) {
         </Grupo>
       )}
 
-      {comprados.length ? (
-        <Grupo>
-          <Pressable accessibilityRole="button" accessibilityState={{ expanded: verComprados }} onPress={() => setVerComprados(v => !v)} className="min-h-toque flex-row items-center gap-3 px-4 py-3">
-            <Icone icone={Check} tamanho={20} cor="success" />
-            <Texto className="flex-1">{`Comprados (${comprados.length})`}</Texto>
-            <SetaQueGira aberta={verComprados} />
-          </Pressable>
-          {verComprados
-            ? abrindo(
-                comprados.slice(0, 30).map(o => {
-                  const v = voltaEm(o);
-                  return (
-                    <LinhaItem
-                      key={o.id}
-                      titulo={o.title}
-                      detalhe={[v ? `volta ${curto(v)}` : '', o.price != null ? brl(Number(o.price)) : '']}
-                      feito
-                      rotuloConcluir={`Voltar ${o.title} para a lista`}
-                      aoDesmarcar={() => comprar(o)}
-                      aoTocar={() => setAberto(o)}
-                      rotuloTocar={`Abrir ${o.title}`}
-                    />
-                  );
-                }),
-              )
-            : null}
-        </Grupo>
-      ) : null}
+      </>
+      ) : (
+        <>
+          {/* o que saiu na lista: o total dos últimos 3 meses (livre) e as barras por mês (Plus) */}
+          {graficos ? (
+            saiu3 > 0 ? (
+              <Grupo>
+                <View className="px-4 py-4">
+                  <Texto estilo="rotulo" tom="suave">Saiu nos últimos 3 meses</Texto>
+                  <Texto estilo="numero" className="mt-1">
+                    {brl(saiu3)}
+                  </Texto>
+                </View>
+              </Grupo>
+            ) : null
+          ) : gasto.barras.some(b => b.v > 0) ? (
+            <Grupo brilho>
+              <View className="px-4 py-4">
+                <Texto estilo="rotulo" tom="suave">{`${lista} em ${gasto.nome}`}</Texto>
+                <Texto estilo="numero" className="mb-3 mt-1">
+                  {brl(gasto.total)}
+                </Texto>
+                <Barras
+                  itens={gasto.barras.map((b, i) => ({ rotulo: b.rotulo, v: b.v, dica: `${b.nome[0].toUpperCase() + b.nome.slice(1)}: ${brl(b.v)}${i === gasto.barras.length - 1 ? ' (até agora)' : ''}` }))}
+                  media={gasto.media}
+                  aviso={gasto.media ? `Média por mês: ${brl(gasto.media)} (a linha tracejada)` : 'Toque numa barra para ver o mês.'}
+                  rotulo={`${lista} por mês: ${gasto.barras.map(b => `${b.nome} ${brl(b.v)}`).join(', ')}`}
+                />
+              </View>
+            </Grupo>
+          ) : null}
+          {graficos && gasto.barras.some(b => b.v > 0) ? <VerComPlus titulo="O gasto por mês em barras" motivo="O gasto por mês de cada lista é do Homya Plus." /> : null}
+          <Grupo rotulo={`Comprados · ${vistos.length}`}>
+            {vistos.slice(0, 60).map(o => {
+              const v = voltaEm(o);
+              return (
+                <LinhaItem
+                  key={o.id}
+                  titulo={o.title}
+                  detalhe={[o.done_at ? curto(diaDe(o)) : '', o.price != null ? brl(Number(o.price)) : '', v ? `volta ${curto(v)}` : '']}
+                  feito
+                  rotuloConcluir={`Voltar ${o.title} para a lista`}
+                  aoDesmarcar={() => comprar(o)}
+                  aoTocar={() => setAberto(o)}
+                  rotuloTocar={`Abrir ${o.title}`}
+                />
+              );
+            })}
+          </Grupo>
+          {antigos ? <VerComPlus titulo={`${antigos} ${antigos === 1 ? 'compra mais antiga' : 'compras mais antigas'}`} motivo="O histórico além de 3 meses é do Homya Plus." /> : null}
+        </>
+      )}
+      </Troca>
 
       <Janela aberta={!!aberto} titulo={aberto?.title ?? ''} aoFechar={() => setAberto(null)} aoSalvar={() => setAberto(null)}>
         {aberto ? <ItemOutro key={aberto.id} item={aberto} aoFechar={() => setAberto(null)} /> : null}

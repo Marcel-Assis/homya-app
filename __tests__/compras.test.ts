@@ -377,3 +377,19 @@ describe('outras listas: cômodo e gasto (grupo C)', () => {
     expect(gastoDaCompraFeita(o, gs, 'eu', '2026-10-24')).toBeNull();
   });
 });
+
+import { gastoDaLista } from '../src/dados/regras/compras';
+test('gastoDaLista soma o preço do que foi comprado, mês a mês', () => {
+  const o = (title: string, price: number | null, done_at: string | null, list = 'Farmácia') => ({ id: title, list, title, price, link: null, done: !!done_at, done_at, created_by: 'eu', repeat_days: null, repeat_until: null, private: false });
+  const g = gastoDaLista([o('A', 10, '2026-10-05T12:00:00'), o('B', 5.5, '2026-10-20T12:00:00'), o('C', 20, '2026-09-10T12:00:00'), o('D', 7, null), o('E', 3, '2026-10-02T12:00:00', 'Pet')], 'Farmácia', '2026-10-25');
+  expect(g.total).toBe(15.5);
+  expect(g.barras.map(b => b.v)).toEqual([0, 0, 20, 15.5]);
+});
+
+import { dietasJuntadas } from '../src/dados/regras/compras';
+test('dietasJuntadas aponta os alimentos para o nome que fica', () => {
+  const h = (id: string, kind: string, foods: { n: string; prod?: string }[]) => ({ id, kind, cfg: { per: 'w', meals: [{ id: 'm', n: 'Almoço', at: '12:00', foods }] } });
+  const r = dietasJuntadas([h('d1', 'diet', [{ n: 'Detegente' }, { n: 'Arroz' }]), h('d2', 'diet', [{ n: 'Arroz' }]), h('x', 'water', [{ n: 'Detegente' }])], ['Detegente'], 'Detergente');
+  expect(r.map(x => x.id)).toEqual(['d1']);
+  expect((r[0].cfg as { meals: { foods: { prod?: string }[] }[] }).meals[0].foods.map(f => f.prod)).toEqual(['detergente', undefined]);
+});

@@ -11,7 +11,6 @@ import { Check, Minus, Plus, Receipt, ShoppingCart, TrendingDown, TrendingUp, Za
 
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
 import { JanelaMercado, type PagMercado } from '@/components/compras/Mercado';
-import { JanelaCompra } from '@/components/compras/UmaCompra';
 import { JanelaNota } from '@/components/compras/NotaFiscal';
 import { JanelaPreco } from '@/components/compras/Preco';
 
@@ -32,7 +31,6 @@ export default function Mercado() {
   const { alternar, anotarItem, precificar } = useCompras();
   const aviso = useAviso();
   const [feita, setFeita] = useState<Compra | null>(null);
-  const [verCompra, setVerCompra] = useState<Compra | null>(null);
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [aberto, setAberto] = useState<ItemLista | null>(null);
@@ -159,7 +157,8 @@ export default function Mercado() {
             aoVer={() => {
               const c = feita;
               setFeita(null);
-              setTimeout(() => setVerCompra(c), 350);
+              /* a compra abre como página, por cima de Compras: o voltar leva para a lista */
+              if (c) setTimeout(() => (router.navigate('/compras'), router.push({ pathname: '/compras/compra/[id]', params: { id: c.id, de: 'compras' } })), 350);
             }}
             aoFechar={() => {
               setFeita(null);
@@ -168,13 +167,6 @@ export default function Mercado() {
           />
         ) : null}
       </Janela>
-      <JanelaCompra
-        ida={verCompra}
-        aoFechar={() => {
-          setVerCompra(null);
-          router.navigate('/compras');
-        }}
-      />
       <Janela aberta={finalizando} titulo="Finalizar compra" aoFechar={() => setFinalizando(false)}>
         {finalizando ? (
           <Finalizar
