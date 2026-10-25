@@ -310,6 +310,13 @@ export function pedidoParado(c: CtxCasa, parados: string[] = []) {
   const um = ps.length === 1;
   return { quem: um ? ps[0].user_id : undefined, texto: `Faz ${PARADO_DIAS} dias que ${nomesDosParados(ps)} não ${um ? 'abre' : 'abrem'} o Homya`, nome: um ? ps[0].display_name : null };
 }
+/* Tarefas: as de hoje ou atrasadas com quem está parado, para passar para você ("Deixar" guarda no aparelho as que você já viu) */
+export const tarefasDoParado = (c: CtxCasa, parados: string[] = [], deixadas: string[] = []) =>
+  ehDependente(c.membros.find(m => m.user_id === c.eu))
+    ? []
+    : c.tarefas.filter(
+        t => t.status === 'open' && !t.private && !!t.assigned_to && t.assigned_to !== c.eu && parados.includes(t.assigned_to) && !!t.due_date && t.due_date <= c.hoje && !deixadas.includes(t.id),
+      );
 /* a frase da regra, embaixo de "Chamar de volta" */
 export const regraDoParado = (nome: string) =>
   `Faz ${PARADO_DIAS} dias que ${nome} não abre o Homya. Enquanto isso, a votação espera 1 dia e depois vale sem esse voto, e o revezamento pula a vez. Quando abrir o app, tudo volta ao normal.`;

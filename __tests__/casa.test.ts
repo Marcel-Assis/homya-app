@@ -1,5 +1,5 @@
 /* A Casa no app novo: o Dia da faxina (o horário de cada passo), a linha curta de cada cômodo e o "Na casa" */
-import { horariosDaFaxina, naCasa, pedidosDaCasa, podeProporTirar, resumoDoComodo, tarefaDaFaxina, votoDaTarefa, INFO_VAZIA, type CtxCasa, type Voto } from '../src/dados/regras/casa';
+import { horariosDaFaxina, naCasa, pedidosDaCasa, podeProporTirar, resumoDoComodo, tarefasDoParado, tarefaDaFaxina, votoDaTarefa, INFO_VAZIA, type CtxCasa, type Voto } from '../src/dados/regras/casa';
 
 const hoje = '2026-10-21';
 const membros = [
@@ -130,4 +130,16 @@ test('propor tirar a tarefa: só a de outra pessoa, da casa e aberta, por respon
   const v = { id: 'v', kind: 'task', task_id: dela.id, change: null, created_by: 'eu', yes_ids: ['eu'], no_ids: [], status: 'open', created_at: hoje + 'T10:00:00Z', ends_at: '2026-10-23T10:00:00Z' } as Voto;
   expect(votoDaTarefa(ctx({ votos: [v] }), dela)).toBe(v);
   expect(podeProporTirar(ctx({ votos: [v] }), dela)).toBe(false);
+});
+
+test('as tarefas de hoje com quem parou de abrir o app: abertas, da casa, até hoje, menos as que você deixou', () => {
+  const a = t('a', hoje, { assigned_to: 'ma' }),
+    b = t('b', '2026-10-19', { assigned_to: 'ma' }),
+    amanha = t('c', '2026-10-22', { assigned_to: 'ma' }),
+    so = t('d', hoje, { assigned_to: 'ma', private: true }),
+    minha = t('e', hoje, { assigned_to: 'eu' });
+  const c = ctx({ tarefas: [a, b, amanha, so, minha] });
+  expect(tarefasDoParado(c, ['ma']).map(x => x.id)).toEqual(['a', 'b']);
+  expect(tarefasDoParado(c, ['ma'], ['a']).map(x => x.id)).toEqual(['b']);
+  expect(tarefasDoParado(c, [])).toEqual([]);
 });
