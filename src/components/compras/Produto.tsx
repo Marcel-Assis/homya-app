@@ -7,7 +7,8 @@ import { View } from 'react-native';
 import { Capa, Fichas, Grupo, Linha, PrecoNoTempo, Texto } from '@/components/ui';
 import { medidasDe, precoPorLoja, serieDe, type Produto } from '@/dados/regras/compras';
 import { brl, curto, diaFalado } from '@/lib/datas';
-import { FRASE_HISTORICO, LinhaPlus, PreviaPlus, useTravas } from './Trava';
+import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
+import { FRASE_HISTORICO } from '@/dados/regras/planos';
 
 export function PaginaProduto({ prod }: { prod: Produto }) {
   const { graficos, histDesde: desde } = useTravas();

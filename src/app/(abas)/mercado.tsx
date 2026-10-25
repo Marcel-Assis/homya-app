@@ -13,7 +13,7 @@ import { CampoAnotar } from '@/components/compras/CampoAnotar';
 import { JanelaMercado, type PagMercado } from '@/components/compras/Mercado';
 import { JanelaNota } from '@/components/compras/NotaFiscal';
 import { JanelaPreco } from '@/components/compras/Preco';
-import { PreviaPlus, useTravas } from '@/components/compras/Trava';
+import { PreviaPlus, useTravas } from '@/components/eu/Plus';
 
 import { Botao, Campo, Fichas, Grupo, Icone, Janela, Linha, LinhaItem, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';

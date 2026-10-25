@@ -39,6 +39,8 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
 - **Anotar** (o + do menu): "leite, luz dia 10, lixo terça" vira compra, conta, compromisso e tarefa; "padaria 12,50" vira
   gasto do dia a dia em Dinheiro e, com carro cadastrado, "gasolina 200" vira abastecimento (o preço do litro vem dos litros
   escritos ou do último abastecimento); a pessoa vê o que foi entendido e toca no tipo para trocar. O que já está na lista ou em Dinheiro não é anotado de novo.
+  No Grátis (com os planos ligados), a tarefa e o gasto que passam do limite (30 tarefas por fazer, 60 gastos no mês) aparecem com
+  "Fica de fora: limite do Grátis" e não são gravados; se nada cabe, abre o Homya Plus com a frase do limite (`foraDoLimite`).
   As regras ficam em `src/dados/regras/anotar.ts` (testadas em `__tests__/anotar.test.ts`).
 - **Sino**: "Para você responder" (votações e convites chegam com a Casa) e "Na casa hoje", o que as outras pessoas fizeram;
   um ponto acende quando há novidade que você não viu.
@@ -147,7 +149,7 @@ O que já está pronto, sem as contas da Apple e do Google:
 
 Quando as contas existirem, nesta ordem:
 
-1. `npx eas-cli login` com a conta da Expo do Homya e `npx eas-cli init`: grava o `extra.eas.projectId` no `app.json`
+1. Feito (25/10): o projeto `homya` da Expo existe e o `extra.eas.projectId` está no `app.json`
    (sem ele, as notificações ficam em "Pelo site").
 2. Android: criar o projeto no Firebase com o pacote `app.homya`, baixar o `google-services.json` (pôr em `android.googleServicesFile`)
    e subir a chave de conta de serviço do FCM v1 em `npx eas-cli credentials`. iPhone: o EAS cria a chave de avisos (APNs) sozinho
@@ -160,13 +162,13 @@ Quando as contas existirem, nesta ordem:
 
 No celular, a tela dos planos (Eu › Homya Plus) compra pela loja: a Apple e a Play cobram, o RevenueCat confirma, e a função
 `revenuecat` do `casa-em-dia` grava o plano em `user_plans` (`tier` `plus`, fonte `apple` ou `play`). Desde 25/10 há um plano
-pago só, o Homya Plus da casa (R$ 14,90 por mês ou R$ 119,90 por ano, 7 dias grátis), que vale para todos os moradores. O plano
-fica no cadastro de quem assinou, então vale no site e no outro celular. O que o admin deu (Fundador, cortesia) não é apagado pela loja. Os preços na tela vêm da loja; embaixo ficam
+pago só, o Homya Plus (R$ 14,90 por mês ou R$ 119,90 por ano, 7 dias grátis). É por pessoa (Gus, 25/10): vale só para quem assinou,
+em todas as casas dela (até 3); quem mora junto e quer as análises assina o seu. O plano fica no cadastro, então vale no site e no outro celular. O que o admin deu (Fundador, cortesia) não é apagado pela loja. Os preços na tela vêm da loja; embaixo ficam
 Restaurar compras, Gerenciar assinatura, a frase da renovação, Termos e Privacidade, como a Apple e a Play pedem. Sem a chave do
 RevenueCat (web, Expo Go), o botão continua só anotando o interesse. Os limites só valem com `flags.planos` ligado no admin.
 
 - App: `src/dados/loja.ts` (o SDK `react-native-purchases`, ligado em `sessao.tsx` com o id do cadastro) e `src/dados/regras/loja.ts`.
-- Nomes que o app procura no RevenueCat: o direito (entitlement) `plus`; na oferta atual, os pacotes `plus_mes` e `plus_ano`.
+- Nomes que o app procura no RevenueCat: o direito (entitlement) `plus`; na oferta atual, os pacotes padrão `$rc_monthly` e `$rc_annual` (ou `plus_mes` e `plus_ano`, que vencem quando há os dois). O vitalício dos amigos é o Fundador do painel, de graça: não há produto vitalício na loja.
   O teste de 7 dias é a oferta de entrada de cada produto na loja (sem ela, o botão vira "Assinar o Plus").
 
 Para ligar, nesta ordem:
@@ -194,6 +196,8 @@ projeto de produção do Supabase: só com o ok do Marcel ou do Gus):
 
 1. **Supabase › Authentication › URL Configuration › Redirect URLs**: adicione `homya://**`. Sem isso, o navegador volta para o
    homya.app em vez do app.
+   Para testar: `http://localhost:8081/**` (o app na web, `npm run web`) e `exp://**` (o Expo Go). Endereço fora da lista faz o
+   Supabase voltar para o homya.app, e a pessoa entra no site em vez do app.
 2. **Apple** (precisa da conta de desenvolvedor aprovada): em Certificates, Identifiers & Profiles, ligar "Sign in with Apple" no
    App ID `app.homya`; criar um Services ID (ex.: `app.homya.entrar`) com o domínio do Supabase e a volta
    `https://<projeto>.supabase.co/auth/v1/callback`; criar uma chave (Keys) com Sign in with Apple e baixar o `.p8`. No Supabase ›
@@ -203,6 +207,14 @@ projeto de produção do Supabase: só com o ok do Marcel ou do Gus):
    três IDs em Client IDs (o Web primeiro) e "Skip nonce check" ligado (o iPhone precisa). No `.env` e no ambiente do EAS:
    `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` e `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` (o `app.config.ts` só liga o plugin do Google com ele).
 4. Novo build (`eas build`): a Apple e o Google nativos não funcionam no Expo Go.
+
+## Captcha das telas de entrar
+
+O mesmo Cloudflare Turnstile do homya.app (`src/components/Captcha.tsx`, e `.web.tsx` na web). A chave do site é pública:
+sem `EXPO_PUBLIC_TURNSTILE_SITE_KEY` no `.env`, vale a do `config.js` do homya.app (`captcha-comum.ts`). No celular, o teste roda
+numa WebView com o endereço do homya.app; na web, no endereço aberto, que precisa estar na lista da chave (Cloudflare › Turnstile ›
+o widget do Homya › Hostnames; para testar, `localhost`). Fora da lista, o teste mostra "não vale neste endereço". Cada tentativa
+gasta o token, e o teste volta novo depois de cada envio.
 
 ## Pastas
 
@@ -244,6 +256,10 @@ projeto de produção do Supabase: só com o ok do Marcel ou do Gus):
   com peso e repetições e a última vez ao lado; o círculo marca a série e começa o descanso (60 s, 90 s ou 2 min, `cfg.rest`), que vibra
   no fim. Cada exercício é um registro do dia (`anotarExercicio`, pela nota `exercício|…`). A evolução mostra o maior peso de cada treino
   e o recorde. Em Eu, o segundo hábito de Mover (o treino, quando há corrida) ganha cartão.
+- **Hábitos e Tarefas se marcam** (kitTaskDone e goalTasksDone do PWA, `regras/habitos/tarefas.ts`): concluir "Treino de pernas"
+  marca o dia do treino (registro `@id do treino` com 0), a tarefa de luta marca o treino do dia e o tempo do cronômetro de
+  "Estudar Inglês" (ou do "Ciclo de estudos", na matéria da vez) vai para a matéria; desfazer tira. E o contrário: anotar hoje o
+  treino, a corrida, o estudo ou a luta conclui a tarefa dele que vence hoje ou já passou (sem tempo, para nada somar duas vezes).
 - **Dieta com custo e kcal** (MyFitnessPal, Yazio): a janela da dieta tem as kcal e a proteína de hoje contra o alvo, quanto custa no
   período contra a verba, o que mais pesa e o que comprar, com a troca mais barata. O alvo (`cfg.kt` ou `cfg.body`, em
   `regras/habitos/energia.ts`) vem do corpo (Mifflin-St Jeor, perder −500, ganhar +300) ou é escrito; o treino e a corrida do dia

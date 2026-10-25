@@ -1,6 +1,6 @@
 /* Gráficos de Dinheiro, como no PWA (js/charts.js): a rosca com o total no centro e as barras com a média.
    Cores só por token (grafico-1…5; o "Outros" em cinza). Tocar numa barra mostra o valor dela em cima, sem caixa flutuante. */
-import { useId, useState } from 'react';
+import { Fragment, useId, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, { useAnimatedProps, useAnimatedStyle } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
@@ -62,8 +62,20 @@ export function Rosca({
       </Svg>
       {/* no furo da rosca, só o número grande (o total, ou a maior fatia); o nome fica ao lado ou na legenda */}
       <View style={{ maxWidth: tamanho * 0.6 }} className="items-center">
-        {/* o valor em reais (R$ 1.091) fica um pouco menor para caber no furo */}
-        <Texto estilo="numero" className={centro.length > 6 ? 'text-center text-[20px] leading-[26px]' : 'text-center'} numberOfLines={1} adjustsFontSizeToFit>
+        {/* o valor em reais (R$ 1.091) diminui pelo tamanho para caber no furo (na web, adjustsFontSizeToFit não vale e cortava em "R$ 7…") */}
+        <Texto
+          estilo="numero"
+          className={
+            centro.length > 8
+              ? 'text-center text-[14px] leading-[18px]'
+              : centro.length > 6
+                ? 'text-center text-[16px] leading-[22px]'
+                : centro.length > 4
+                  ? 'text-center text-[20px] leading-[26px]'
+                  : 'text-center'
+          }
+          numberOfLines={1}
+          adjustsFontSizeToFit>
           {centro}
         </Texto>
         {sub ? (
@@ -327,6 +339,46 @@ export function Anel({ pct, meio, rotulo, sobreCapa, tamanho = 64 }: { pct: numb
         {p > 0 ? <ArcoQueEnche c={32} r={R} pct={p} stroke={cheio} largura={5} /> : null}
       </Svg>
       {meio ? <Texto className="text-titulo">{meio}</Texto> : null}
+    </View>
+  );
+}
+
+/* a barra dividida (o "Para onde foi" do Extrato): cada parte no degradê da sua cor de gráfico, o "Outros" em cinza, e a legenda
+   embaixo com o nome e o valor de cada uma. Até 5 partes (quem chama junta o resto em Outros). */
+export function BarraDividida({ partes, rotulo }: { partes: { nome: string; v: number; valor: string }[]; rotulo: string }) {
+  const { cores } = useTema();
+  const id = 'b' + useId().replace(/:/g, '');
+  const tot = partes.reduce((s, p) => s + Math.max(0, p.v), 0);
+  if (!(tot > 0)) return null;
+  let x = 0;
+  return (
+    <View>
+      <View accessible accessibilityRole="image" accessibilityLabel={`${rotulo}: ${partes.map(p => `${semEmojis(p.nome)} ${p.valor}`).join(', ')}`} className="h-2.5 overflow-hidden rounded-full bg-muted">
+        <Svg width="100%" height="100%" viewBox="0 0 100 10" preserveAspectRatio="none">
+          {partes.map((p, i) => {
+            const outros = p.nome === 'Outros' && i === partes.length - 1 && partes.length > 1;
+            const w = (Math.max(0, p.v) / tot) * 100,
+              x0 = x;
+            x += w;
+            return outros ? (
+              <Rect key={i} x={x0} width={Math.max(0, w - 0.6)} height={10} fill={cores.input} />
+            ) : (
+              <Fragment key={i}>
+                <Degrade id={`${id}${i}`} cores={degradeDe(cores, `grafico-${Math.min(i, 4) + 1}` as Cor)} />
+                <Rect x={x0} width={Math.max(0, w - 0.6)} height={10} fill={`url(#${id}${i})`} />
+              </Fragment>
+            );
+          })}
+        </Svg>
+      </View>
+      <View className="mt-3 flex-row flex-wrap gap-x-4 gap-y-1">
+        {partes.map((p, i) => (
+          <View key={i} className="flex-row items-center gap-1.5">
+            <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: corDaFatia(cores, Math.min(i, 4), p.nome === 'Outros' && i === partes.length - 1 && partes.length > 1) }} />
+            <Texto estilo="detalhe" tom="suave">{`${semEmojis(p.nome)} ${p.valor}`}</Texto>
+          </View>
+        ))}
+      </View>
     </View>
   );
 }

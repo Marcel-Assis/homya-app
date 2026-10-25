@@ -152,7 +152,8 @@ export function useCasa() {
   const salvarComodos = useCallback(
     (lista: Comodo[]) => {
       const antes = dados.casa.comodos;
-      const limpa = lista.map(x => (x.e ? x : { id: x.id, n: x.n }));
+      /* só os campos que o banco aceita (house_rooms_ok, v116): id, nome, o emoji do PWA e o ícone escolhido */
+      const limpa = lista.map(x => ({ id: x.id, n: x.n, ...(x.e ? { e: x.e } : {}), ...(x.i ? { i: x.i } : {}) }));
       patchCasa({ rooms: limpa }, { comodos: limpa });
       return () => patchCasa({ rooms: antes }, { comodos: antes });
     },

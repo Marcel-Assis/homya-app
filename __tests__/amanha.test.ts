@@ -53,3 +53,14 @@ test('só aparece depois das 20h e quando amanhã tem algo', () => {
   expect(mostraAmanha(cheio, 20)).toBe(true);
   expect(mostraAmanha(montarAmanha(base({}), EU, H), 21)).toBe(false);
 });
+
+test('amanhã: a mãe com tarefas dentro não conta sozinha', () => {
+  const am = '2026-10-22';
+  const ts = [
+    { id: 'm', household_id: 'c', title: 'Arrumar a casa', due_date: am, due_time: null, status: 'open', assigned_to: null, private: false, recurrence_days: null, opts: { b: true } },
+    { id: 'k', household_id: 'c', title: 'Lixo', due_date: am, due_time: null, status: 'open', assigned_to: null, private: false, recurrence_days: null, opts: { in: 'm' } },
+  ];
+  const a = montarAmanha({ tarefas: ts, conclusoes: [], contas: [], pagamentos: [], compromissos: [], membros: [{ user_id: 'eu', display_name: 'Gus', avatar: null }] }, 'eu', '2026-10-21');
+  expect(JSON.stringify(a)).not.toContain('Arrumar a casa');
+  expect(JSON.stringify(a)).toContain('Lixo');
+});

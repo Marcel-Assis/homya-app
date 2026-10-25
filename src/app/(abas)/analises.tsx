@@ -6,8 +6,10 @@ import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ChartPie, ChevronLeft, ChevronRight } from 'lucide-react-native';
 
-import { Barras, Bloco, Blocos, Grupo, Icone, Linha, LinhaItem, Rosca, FiltroFichas, Segmentado, Texto, Troca, Vazio, corDaFatia } from '@/components/ui';
+import { BarraDividida, Barras, Bloco, Blocos, Grupo, Icone, Linha, LinhaItem, Rosca, FiltroFichas, Segmentado, Texto, Troca, Vazio, corDaFatia } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
+import { PainelCotacoes } from '@/components/dinheiro/Cotacoes';
+import { PreviaPlus } from '@/components/eu/Plus';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { analiseDoMes, anoDinheiro, porPessoa, type Fatia } from '@/dados/regras/analises';
@@ -80,8 +82,11 @@ export default function Analises() {
     </View>
   );
 
+  /* no Grátis (Gus, 25/10), as análises inteiras são do Homya Plus: aparecem de verdade, borradas, com o convite por cima;
+     o dólar e o euro do dia continuam livres */
   return (
-    <Tela titulo="Análises" voltar={['Dinheiro', '/dinheiro']}>
+    <Tela titulo="Análises" voltar={['Dinheiro', '/dinheiro']} aba="dinheiro">
+      <PreviaPlus titulo="Análises no Homya Plus" motivo="As análises e os gráficos são do Homya Plus." altura={680}>
       <View className="mb-3">
         <Segmentado
           rotulo="Período"
@@ -181,6 +186,12 @@ export default function Analises() {
 
               {P.some(x => x.v > 0 || x.falta) ? (
                 <Grupo rotulo={`Por pessoa · pago ${brl(P.reduce((s, x) => s + x.v, 0))}`}>
+                  {/* a barra dividida: quanto cada um pagou (como no PWA) */}
+                  {P.filter(x => x.v > 0).length > 1 ? (
+                    <View className="px-4 py-3">
+                      <BarraDividida rotulo="Quem pagou quanto" partes={P.filter(x => x.v > 0).map(x => ({ nome: nome(x.u), v: x.v, valor: pct(x.pct) }))} />
+                    </View>
+                  ) : null}
                   {P.map(x => (
                     <Linha
                       key={x.u}
@@ -265,6 +276,9 @@ export default function Analises() {
           )
         ) : null}
       </Troca>
+      </PreviaPlus>
+      {/* zona 6: as cotações, recolhidas, só para consulta */}
+      <PainelCotacoes />
     </Tela>
   );
 }

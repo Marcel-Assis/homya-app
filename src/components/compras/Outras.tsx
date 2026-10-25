@@ -5,7 +5,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, View } from 'react-native';
 import { Lock, Repeat, ShoppingBag, Check, House } from 'lucide-react-native';
-import { FRASE_HISTORICO, LinhaPlus, PreviaPlus, useTravas } from './Trava';
+import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
+import { FRASE_HISTORICO } from '@/dados/regras/planos';
 
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
 import { Barras, Botao, Campo, Capa, Escolha, Grupo, Icone, Janela, LinhaItem, QuemVe, Segmentado, Texto, Troca, Vazio, useAberta, useAviso } from '@/components/ui';

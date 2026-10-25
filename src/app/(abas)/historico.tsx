@@ -10,7 +10,8 @@ import { ChartLine, ChartPie, Search, Store } from 'lucide-react-native';
 
 import { Barras, Botao, Campo, Grupo, Janela, Linha, LinhaItem, Rosca, Segmentado, Texto, Vazio, Troca, corDaFatia, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
-import { FRASE_HISTORICO, LinhaPlus, PreviaPlus, useTravas } from '@/components/compras/Trava';
+import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
+import { FRASE_HISTORICO } from '@/dados/regras/planos';
 import { useRouter } from 'expo-router';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
@@ -161,6 +162,8 @@ export default function Historico() {
               </PreviaPlus>
             ) : null}
             </>
+          ) : antigas ? (
+            <LinhaPlus titulo={n(antigas, 'compra dos meses anteriores', 'compras dos meses anteriores')} motivo={FRASE_HISTORICO} />
           ) : (
             <Grupo>
               <Vazio icone={Store} titulo="Nenhuma compra ainda" texto="Finalize uma ida ao mercado e ela aparece aqui, com o que veio e quanto custou." />

@@ -113,6 +113,15 @@ test('filmes: a sessão de hoje pede a sua resposta; já respondeu, some', () =>
   expect(pedidos(entrada({ filmes: [f], pessoasFilmes: [{ movie_id: 'f', user_id: 'eu', going: true, rating: null }] }))).toEqual([]);
 });
 
+test('os pontos do dependente esperando o ok: só para o responsável, com quem fez e quantos pts, travando (ord 1)', () => {
+  const ms = [...membros, { user_id: 'k', display_name: 'Lia', avatar: null, role: 'dependent' }];
+  const cs = [{ id: 'c1', task_id: 't', title: 'Arrumar a cama', user_id: 'k', completed_at: hoje + 'T09:00:00Z', points: 0, held: 10 }];
+  const [p] = pedidos(entrada({ ctx: ctx({ membros: ms, conclusoes: cs }) }));
+  expect([p.k, p.texto, p.sub, p.ref, p.ord]).toEqual(['pontos', 'Lia fez “Arrumar a cama”', '10 pts esperando o seu ok', 'c1', 1]);
+  expect(pedidos(entrada({ ctx: ctx({ eu: 'k', membros: ms, conclusoes: cs }) })).some(x => x.k === 'pontos')).toBe(false);
+  expect(pedidos(entrada({ ctx: ctx({ membros: ms, conclusoes: [{ ...cs[0], held: null, points: 10 }] }) })).some(x => x.k === 'pontos')).toBe(false);
+});
+
 test('a casa que só você usa: um pedido para chamar de volta, uma vez, só para responsável', () => {
   const p = pedidos(entrada({ parados: ['ma'] })).find(x => x.k === 'parado');
   expect(p).toMatchObject({ texto: 'Faz 2 dias que Marcel não abre o Homya', quem: 'ma', hoje: true, ord: 1 });

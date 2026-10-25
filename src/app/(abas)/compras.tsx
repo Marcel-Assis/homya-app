@@ -14,6 +14,8 @@ import { JanelaItem } from '@/components/compras/Item';
 import { JanelaMercado, type PagMercado } from '@/components/compras/Mercado';
 import { JanelaNota } from '@/components/compras/NotaFiscal';
 import { JanelaNovaLista } from '@/components/compras/Outras';
+import { useJanelaPlanos } from '@/components/eu/Plus';
+import { usePerfil } from '@/dados/perfil';
 import { Botao, Capa, Grupo, Icone, Janela, Linha, LinhaChave, LinhaItem, Texto, Vazio, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { IconeProduto } from '@/components/IconeProduto';
@@ -36,6 +38,9 @@ export default function Compras() {
   const { dados } = useDados();
   const [nova, setNova] = useState(false);
   const router = useRouter();
+  /* outra lista além da do mercado é do Homya Plus: no limite, o + abre os planos */
+  const { cheio } = usePerfil();
+  const planos = useJanelaPlanos();
   const listas = listasOutras(dados.outros);
   /* cada outra lista é uma página (/compras/lista/[k]); a ficha leva até ela */
   const abrir = (l: string) => router.push({ pathname: '/compras/lista/[k]', params: { k: l } });
@@ -70,7 +75,7 @@ export default function Compras() {
             </>
           ), dados.outros.filter(o => o.list === l && !o.done).length);
         })}
-        {ficha(false, 'Nova lista', () => setNova(true), <Icone icone={Plus} tamanho={18} />)}
+        {ficha(false, 'Nova lista', () => (cheio('others') ? planos.abrir('Outras listas além da do mercado são do Homya Plus. As que você já tem continuam aqui.') : setNova(true)), <Icone icone={Plus} tamanho={18} />)}
       </ScrollView>
 
       <ListaMercado />
@@ -83,6 +88,7 @@ export default function Compras() {
           abrir(l);
         }}
       />
+      {planos.janela}
     </Tela>
   );
 }

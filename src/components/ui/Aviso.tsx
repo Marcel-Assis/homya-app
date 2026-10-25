@@ -1,6 +1,7 @@
 /* Aviso curto embaixo da tela, acima do menu, como no WhatsApp: "Excluída · Desfazer". Desfazer no lugar de pedir confirmação.
    Sobe um pouco ao aparecer e desce ao sumir (Movimento).
-   Erro de campo nunca vem aqui: fica embaixo do campo (Campo). */
+   Erro de campo nunca vem aqui: fica embaixo do campo (Campo). alt: uma segunda saída depois do Desfazer (flash alt do PWA),
+   como "Só esta" ao excluir a tarefa que se repete. */
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';

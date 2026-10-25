@@ -9,12 +9,12 @@ import type { Tarefa } from './regras/hoje';
 import { segundosNaTarefa } from './cronometro';
 import { colunasDe, marcarComTempo, proximaData, regraDe, type FormTarefa, type tarefaDaIdeia } from './regras/tarefas';
 
-const CAMPOS = ['title', 'due_date', 'due_time', 'recurrence_days', 'opts', 'private', 'assigned_to', 'subtasks'] as const;
+const CAMPOS = ['title', 'due_date', 'due_time', 'recurrence_days', 'opts', 'private', 'assigned_to', 'subtasks', 'repeat_until'] as const;
 const copia = (t: Tarefa) => Object.fromEntries(CAMPOS.map(k => [k, t[k] ?? null])) as Partial<Tarefa>;
 const igual = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
 export function useTarefas() {
-  const { dados, eu, casaId, mudar } = useDados();
+  const { dados, eu, casaId, mudar, concluir } = useDados();
   const trocar = useCallback((id: string, p: Partial<Tarefa>) => mudar(d => ({ ...d, tarefas: d.tarefas.map(t => (t.id === id ? { ...t, ...p } : t)) })), [mudar]);
   const patch = useCallback(
     (id: string, p: Partial<Tarefa>) => {
@@ -30,17 +30,34 @@ export function useTarefas() {
       if (!eu || !casaId) return null;
       const id = novoId();
       const row = { household_id: casaId, ...colunasDe(f), points: 10, created_by: eu };
-      mudar(d => ({ ...d, tarefas: [...d.tarefas, { ...row, id, status: 'open', completed_by: null, completed_at: null, created_at: new Date().toISOString() }] }));
-      gravarLinha('tasks', { id }, { ins: row }, casaId);
+      /* todo dia com outros horários (o remédio de 12 em 12 h): uma tarefa por horário, cada uma com o seu aviso; o fim fica só na primeira */
+      const outros = row.recurrence_days === 1 && row.due_time ? [...new Set(f.horarios.filter(h => h && h !== row.due_time))] : [];
+      const semFim = (() => {
+        if (!row.opts) return null;
+        const { e: _e, ...x } = row.opts as Record<string, unknown>;
+        return Object.keys(x).length ? x : null;
+      })();
+      const rows = [{ ...row, id }, ...outros.map(h => ({ ...row, id: novoId(), due_time: h, opts: semFim, subtasks: row.subtasks ? row.subtasks.map(p => ({ ...p, done: false })) : null }))];
+      const agora = new Date().toISOString();
+      mudar(d => ({ ...d, tarefas: [...d.tarefas, ...rows.map(r => ({ ...r, status: 'open', completed_by: null, completed_at: null, created_at: agora }) as Tarefa)] }));
+      rows.forEach(({ id: rid, ...r }) => gravarLinha('tasks', { id: rid }, { ins: r }, casaId));
+      /* o banco de tarefas: a que já está lá conta mais um uso (saveTplUse do PWA); a só sua não entra, a casa toda vê */
+      const modelo = !row.private ? dados.modelosTarefa.find(m => m.title.toLowerCase() === row.title.toLowerCase()) : undefined;
+      if (modelo) {
+        mudar(d => ({ ...d, modelosTarefa: d.modelosTarefa.map(m => (m.id === modelo.id ? { ...m, uses: (m.uses ?? 0) + 1 } : m)) }));
+        gravarLinha('templates', { id: modelo.id }, { patch: { uses: (modelo.uses ?? 0) + 1 } }, casaId);
+      }
       return {
         tarefa: { ...row, id } as Tarefa,
+        n: rows.length,
         desfazer: () => {
-          mudar(d => ({ ...d, tarefas: d.tarefas.filter(t => t.id !== id) }));
-          gravarLinha('tasks', { id }, { del: true }, casaId);
+          const ids = new Set<string>(rows.map(r => r.id));
+          mudar(d => ({ ...d, tarefas: d.tarefas.filter(t => !ids.has(t.id)) }));
+          rows.forEach(r => gravarLinha('tasks', { id: r.id }, { del: true }, casaId));
         },
       };
     },
-    [eu, casaId, mudar],
+    [eu, casaId, mudar, dados.modelosTarefa],
   );
 
   /* mudada: grava só o que mudou; null quando nada mudou */
@@ -96,15 +113,56 @@ export function useTarefas() {
     [patch],
   );
 
+  /* as atrasadas de uma vez para hoje ou amanhã (moveLate do PWA): só a data muda, com um Desfazer só */
+  const moverAtrasadas = useCallback(
+    (ts: Tarefa[], dia: string) => {
+      const antes = ts.map(t => [t.id, t.due_date] as const);
+      ts.forEach(t => patch(t.id, { due_date: dia }));
+      return () => antes.forEach(([id, d]) => patch(id, { due_date: d }));
+    },
+    [patch],
+  );
+
   /* marcar um passo: grava na hora, com Desfazer */
   const marcarPasso = useCallback(
     (t: Tarefa, passoId: string) => {
       const antes = t.subtasks ?? [];
       const depois = marcarComTempo(antes, passoId, segundosNaTarefa(t.id));
       patch(t.id, { subtasks: depois });
-      return () => patch(t.id, { subtasks: antes });
+      /* vários cômodos (r: true): o último cômodo marcado conclui a tarefa, como no PWA */
+      const fecha = t.status === 'open' && depois.length > 1 && depois.every(p => p.r && p.done) ? concluir({ ...t, subtasks: depois }) : null;
+      return () => (fecha?.(), patch(t.id, { subtasks: antes }));
+    },
+    [patch, concluir],
+  );
+
+  /* tarefas dentro (kidLink e blockMark do PWA): a de dentro guarda o id da mãe em opts.in e a mãe ganha opts.b; tirar a
+     última de dentro devolve a mãe a uma tarefa comum. Cada uma continua nos dias dela */
+  const opcoes = (t: Tarefa, mais: Record<string, unknown>, tirar: string[] = []) => {
+    const o = { ...(t.opts ?? {}), ...mais };
+    tirar.forEach(k => delete o[k]);
+    return Object.keys(o).length ? o : null;
+  };
+  const porDentro = useCallback(
+    (k: Tarefa, mae: Tarefa) => {
+      const antes = { k: k.opts ?? null, m: mae.opts ?? null };
+      patch(k.id, { opts: opcoes(k, { in: mae.id }) });
+      if (!regraDe(mae).b) patch(mae.id, { opts: opcoes(mae, { b: true }) });
+      return () => (patch(k.id, { opts: antes.k }), patch(mae.id, { opts: antes.m }));
     },
     [patch],
+  );
+  const tirarDeDentro = useCallback(
+    (k: Tarefa) => {
+      const id = regraDe(k).in;
+      const mae = dados.tarefas.find(x => x.id === id);
+      const antes = { k: k.opts ?? null, m: mae?.opts ?? null };
+      patch(k.id, { opts: opcoes(k, {}, ['in']) });
+      const sobram = dados.tarefas.filter(x => x.id !== k.id && x.status === 'open' && regraDe(x).in === id);
+      if (mae && !sobram.length) patch(mae.id, { opts: opcoes(mae, {}, ['b']) });
+      return () => (patch(k.id, { opts: antes.k }), mae && patch(mae.id, { opts: antes.m }));
+    },
+    [patch, dados.tarefas],
   );
 
   /* as ideias para a casa escolhidas: entram de uma vez, com um Desfazer só */
@@ -124,5 +182,5 @@ export function useTarefas() {
     [eu, casaId, mudar],
   );
 
-  return { tarefas: dados.tarefas, criar, criarLinhas, salvar, excluir, pular, adiar, marcarPasso };
+  return { tarefas: dados.tarefas, criar, criarLinhas, salvar, excluir, pular, adiar, marcarPasso, porDentro, tirarDeDentro, moverAtrasadas };
 }
