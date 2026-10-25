@@ -8,7 +8,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { CalendarCheck, ChevronRight, Flame, Gift, Pencil, Plus, Shield, Trophy, Users } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { LinhaPlus, useTravas } from '@/components/eu/Plus';
+import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { Barra, Barras, Bloco, Blocos, Botao, Campo, Capa, Fichas, Grupo, Icone, Janela, Linha, Segmentado, Texto, Troca, Vazio, corDaFatia, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCtxCasa } from '@/dados/casa';
@@ -172,7 +172,7 @@ function SecaoSemana({ ir, aoLoja }: { ir: (j: JanelaDePontos) => void; aoLoja: 
 function Acompanhamento({ aoSemana }: { aoSemana: () => void }) {
   const ctx = useCtxCasa();
   const S = useSemanas();
-  const { graficos, histDesde } = useTravas();
+  const { histDesde } = useTravas();
   const { solo } = useJogo();
   const { cores } = useTema();
   if (!ctx || !S) return null;
@@ -203,10 +203,7 @@ function Acompanhamento({ aoSemana }: { aoSemana: () => void }) {
         </Grupo>
       ) : null}
       {antigas ? <LinhaPlus titulo={`${antigas} ${antigas === 1 ? 'semana' : 'semanas'} de antes`} motivo={FRASE_HISTORICO} /> : null}
-      {graficos ? (
-        <LinhaPlus titulo="Pontos por semana e quem mais somou" motivo="Os gráficos dos pontos são do Homya Plus." />
-      ) : (
-        <>
+      <PreviaPlus titulo="Pontos por semana e quem mais somou" motivo="Os gráficos dos pontos são do Homya Plus." altura={420}>
           <Grupo brilho="quente" rotulo="Pontos por semana" nota="A linha cheia é a meta desta semana; a tracejada, a média das 8.">
             <View className="px-4 py-3">
               <Barras
@@ -230,8 +227,7 @@ function Acompanhamento({ aoSemana }: { aoSemana: () => void }) {
               ))}
             </Grupo>
           ) : null}
-        </>
-      )}
+      </PreviaPlus>
     </>
   );
 }

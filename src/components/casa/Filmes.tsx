@@ -9,7 +9,7 @@ import { Calendar, Check, Film, Star, Tag, User } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
-import { LinhaPlus, useTravas } from '@/components/eu/Plus';
+import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { Barras, Bloco, Blocos, Botao, Escolha, Grupo, Icone, Janela, Linha, LinhaChave, Segmentado, Texto, Vazio, useAberta, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useDados } from '@/dados/dados';
@@ -193,13 +193,11 @@ function Lista({ abrir }: { abrir: (id: string, sec?: 'quando') => void }) {
 function Acompanhamento({ solo }: { solo: boolean }) {
   const { filmes, pessoas, eu } = useFilmes();
   const { dados } = useDados();
-  const { graficos } = useTravas();
   const R = useMemo(() => resumoDosFilmes(filmes, pessoas), [filmes, pessoas]);
-  if (graficos) return <LinhaPlus titulo="Filmes por mês, gênero e notas" motivo="Os gráficos dos filmes são do Homya Plus." />;
   const nome = (u: string) => (u === eu ? 'Você' : (dados.membros.find(x => x.user_id === u)?.display_name ?? 'Alguém'));
   const mes = (k: string) => (n => n[0].toUpperCase() + n.slice(1, 3))(nomeMes(k));
   return (
-    <>
+    <PreviaPlus titulo="Filmes por mês, gênero e notas" motivo="Os gráficos dos filmes são do Homya Plus." altura={420}>
       <Blocos>
         <Bloco className="w-[48.5%]" rotulo="No ano" valor={String(R.noAno)} detalhe={R.noAno === 1 ? 'filme visto' : 'filmes vistos'} />
         <Bloco className="w-[48.5%]" quente rotulo="Gênero" valor={R.genero ?? '–'} detalhe="o mais visto" />
@@ -220,7 +218,7 @@ function Acompanhamento({ solo }: { solo: boolean }) {
           ))}
         </Grupo>
       ) : null}
-    </>
+    </PreviaPlus>
   );
 }
 function Pedido({ icone, texto, sub, sim, nao }: { icone: typeof Film; texto: string; sub?: string; sim: [string, () => void]; nao: [string, () => void] }) {

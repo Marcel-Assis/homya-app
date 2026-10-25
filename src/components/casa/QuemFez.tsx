@@ -8,7 +8,7 @@ import { useRouter } from 'expo-router';
 import { Check, ChevronRight, HeartHandshake, Timer } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { useTravas, VazioPlus } from '@/components/eu/Plus';
+import { PreviaPlus } from '@/components/eu/Plus';
 import { Anel, Barra, Barras, Bloco, Blocos, Grupo, Icone, Janela, Linha, Rosca, Segmentado, Texto, Vazio, corDaFatia } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCtxCasa } from '@/dados/casa';
@@ -64,7 +64,6 @@ function Inicio({ aoHarmonia, aoTempo }: { aoHarmonia: () => void; aoTempo: () =
   const H = useHarmonia();
   const S = useSemanas();
   const [dias, setDias] = useState<'7' | '15' | '30'>('7');
-  const { graficos } = useTravas();
   const Q = useMemo(() => (ctx ? quemFez(ctx, Number(dias) as 7 | 15 | 30, jogo) : null), [ctx, dias, jogo]);
   if (!ctx || !Q) return null;
   const varias = ctx.membros.length > 1;
@@ -117,10 +116,7 @@ function Inicio({ aoHarmonia, aoTempo }: { aoHarmonia: () => void; aoTempo: () =
       <Texto estilo="rotulo" tom="suave" className="mb-1 mt-2 px-4" accessibilityRole="header">
         Acompanhamento
       </Texto>
-      {graficos ? (
-        <VazioPlus titulo="Quem fez o quê no Homya Plus" texto="Veja as tarefas por dia, quem fez quanto e as semanas da casa." motivo="Quem fez o quê e os gráficos da casa são do Homya Plus." />
-      ) : (
-        <>
+      <PreviaPlus titulo="Tarefas por dia, divisão e semanas da casa" motivo="Quem fez o quê e os gráficos da casa são do Homya Plus." altura={460}>
           <View className="mb-4">
             <Segmentado
               rotulo="Período"
@@ -219,8 +215,7 @@ function Inicio({ aoHarmonia, aoTempo }: { aoHarmonia: () => void; aoTempo: () =
               </View>
             </Grupo>
           ) : null}
-        </>
-      )}
+      </PreviaPlus>
     </>
   );
 }
@@ -343,15 +338,13 @@ function PaginaTempo() {
   const ctx = useCtxCasa();
   const { dados } = useDados();
   const [r, setR] = useState<PeriodoTempo>('semana');
-  const { graficos } = useTravas();
   const T = useMemo(() => (ctx ? tempoGasto(dados.conclusoes, ctx.membros, r, hojeStr(), ctx.eu) : null), [ctx, dados.conclusoes, r]);
   if (!ctx || !T) return null;
-  if (graficos) return <VazioPlus titulo="Tempo gasto no Homya Plus" texto="Veja quanto tempo cada tarefa levou, por dia e por pessoa." motivo="O tempo gasto e os gráficos da casa são do Homya Plus." />;
   const varias = ctx.membros.length > 1;
   const nome = (u: string) => (u === ctx.eu ? 'Você' : (ctx.membros.find(m => m.user_id === u)?.display_name ?? 'Alguém'));
   const maxT = T.porTarefa[0]?.min || 1;
   return (
-    <>
+    <PreviaPlus titulo="Quanto tempo cada tarefa levou" motivo="O tempo gasto e os gráficos da casa são do Homya Plus." altura={460}>
       <View className="mb-4">
         <Segmentado
           rotulo="Período"
@@ -412,6 +405,6 @@ function PaginaTempo() {
           </Grupo>
         </>
       )}
-    </>
+    </PreviaPlus>
   );
 }
