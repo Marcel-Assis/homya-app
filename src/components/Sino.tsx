@@ -54,7 +54,7 @@ export function SinoProvider({ children }: { children: ReactNode }) {
   const irPara = useCallback(
     (p: Pedido) => {
       setAberta(false);
-      const pg: Pagina = p.k === 'nota' ? 'notas' : p.k === 'filme' ? 'filmes' : p.k === 'sequencia' || p.k === 'dupla' ? 'pontos' : p.k === 'surpresa' ? 'perfil' : null;
+      const pg: Pagina = p.k === 'nota' ? 'notas' : p.k === 'filme' ? 'filmes' : p.k === 'sequencia' || p.k === 'dupla' || p.k === 'liga' ? 'pontos' : p.k === 'surpresa' ? 'perfil' : null;
       if (pg) setTimeout(() => setPagina(pg), 350);
       else if (p.k === 'carro') router.navigate('/carro');
       else if (p.k === 'voto') router.navigate('/casa');

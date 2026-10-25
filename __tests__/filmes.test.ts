@@ -1,5 +1,5 @@
 /* Os Filmes da casa: a lista, a média, a sessão e o "já assistimos". Hoje é terça, 21/10/2026. */
-import { duracao, instanteDaSessao, jaTem, listaDeFilmes, marcarVisto, media, quando, quemViu, textoDaMedia, valorDosFilmes, type Filme, type ParteDoFilme } from '../src/dados/regras/filmes';
+import { historico, instanteDaSessao, jaTem, lerFilme, listaDeFilmes, marcarVisto, media, quando, quemViu, textoDaMedia, valorDosFilmes, type Filme, type ParteDoFilme } from '../src/dados/regras/filmes';
 
 const H = '2026-10-21';
 const AGORA = new Date('2026-10-21T15:00:00').getTime();
@@ -32,7 +32,7 @@ test('média e quem assistiu (marcados e quem deu nota)', () => {
   expect(media(filme({}), ps)).toBeNull();
 });
 
-test('a lista: a sessão sem resposta pergunta, a que passou pergunta se assistiram, o resto por gênero', () => {
+test('a lista: a sessão sem resposta pergunta, a que passou pergunta se assistiram, o resto na ordem em que entrou', () => {
   const s = filme({ title: 'Sessão', session_at: new Date('2026-10-21T20:00:00').toISOString() }),
     p = filme({ title: 'Passou', session_at: new Date('2026-10-20T20:00:00').toISOString() }),
     a = filme({ title: 'Ação 1', genres: ['Ação'] }),
@@ -42,7 +42,8 @@ test('a lista: a sessão sem resposta pergunta, a que passou pergunta se assisti
   const L = listaDeFilmes([s, p, a, d, a2, v], [], 'eu', false, AGORA);
   expect(L.responder).toEqual([s]);
   expect(L.assistiram).toEqual([p]);
-  expect(L.resto.map(([g]) => g)).toEqual(['Ação', 'Drama']);
+  expect(L.resto.map(m => m.title)).toEqual(['Ação 1', 'Drama 1', 'Ação 2']);
+  expect(L.historico).toEqual([['Outubro', [v]]]);
   expect(L.nVistos).toBe(1);
   expect(L.nQuerem).toBe(5);
   /* morando sozinho, ninguém pergunta "você vai?" */
@@ -58,14 +59,14 @@ test('a linha da Casa: a próxima sessão, senão quantos para ver', () => {
 });
 
 test('não repete o filme e não marca sessão no passado', () => {
-  const m = filme({ tmdb_id: 603, title: 'Matrix', year: 1999 });
-  expect(jaTem([m], { tmdb_id: 603, title: 'x' })).toBe(m);
+  const m = filme({ title: 'Matrix', year: 1999 }),
+    c = filme({ title: 'A Viagem de Chihiro' });
   expect(jaTem([m], { title: 'matrix', year: 1999 })).toBe(m);
+  expect(jaTem([m], { title: 'Matrix' })).toBe(m);
   expect(jaTem([m], { title: 'Matrix', year: 2003 })).toBeNull();
+  expect(jaTem([c], { title: 'a viagem de  chihíro' })).toBe(c);
   expect(instanteDaSessao('2026-10-21', '14:00', false, AGORA)[1]).toMatch(/já passou/);
   expect(instanteDaSessao('2026-10-21', '20:00', false, AGORA)[0]).toBe(new Date('2026-10-21T20:00:00').toISOString());
-  expect(duracao(136)).toBe('2 h 16 min');
-  expect(duracao(60)).toBe('1 h');
 });
 
 test('"já assistimos": quem disse que ia assistiu, no dia da sessão', () => {
@@ -76,4 +77,26 @@ test('"já assistimos": quem disse que ia assistiu, no dia da sessão', () => {
   ];
   expect(marcarVisto(m, ps, 'eu', new Date(AGORA))).toEqual({ watched_on: '2026-10-20', watched_by: ['ana'] });
   expect(marcarVisto(filme({}), [], 'eu', new Date(AGORA))).toEqual({ watched_on: H, watched_by: ['eu'] });
+});
+
+test('anotar pelo nome: o ano no fim é opcional', () => {
+  expect(lerFilme('Duna 2021', 2026)).toEqual({ title: 'Duna', year: 2021 });
+  expect(lerFilme('  Blade Runner (1982) ', 2026)).toEqual({ title: 'Blade Runner', year: 1982 });
+  expect(lerFilme('Duna', 2026)).toEqual({ title: 'Duna', year: null });
+  /* número que não é ano fica no nome */
+  expect(lerFilme('Missão 2099', 2026)).toEqual({ title: 'Missão 2099', year: null });
+  expect(lerFilme('1917', 2026)).toEqual({ title: '1917', year: null });
+});
+
+test('o histórico: do mais recente para o mais antigo, um grupo por mês, com o ano quando é de outro ano', () => {
+  const a = filme({ title: 'A', watched_on: '2026-10-20' }),
+    b = filme({ title: 'B', watched_on: '2026-10-02' }),
+    c = filme({ title: 'C', watched_on: '2026-08-15' }),
+    d = filme({ title: 'D', watched_on: '2025-12-24' }),
+    q = filme({ title: 'Para ver' });
+  expect(historico([c, q, b, d, a], H)).toEqual([
+    ['Outubro', [a, b]],
+    ['Agosto', [c]],
+    ['Dezembro de 2025', [d]],
+  ]);
 });
