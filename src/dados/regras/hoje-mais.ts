@@ -7,8 +7,9 @@ import { doDia, mesmaTarefa, nomesDasTarefas, type Ctx } from './habitos';
 import { meusAtivos, ordemDeHoje, pedeHoje } from './habitos/progresso';
 import { alimentosTexto, cfgDieta, diaDeDieta, feitas } from './habitos/dieta';
 import { minhaParte, proximas, type Filme, type ParteDoFilme } from './filmes';
-import type { ItemHoje, Membro, Tarefa } from './hoje';
-import { diaLocal, hora } from '@/lib/datas';
+import { previsao, proximaIda, quandoMercado, type DiaMercado, type ItemLista, type ultimosPrecos } from './compras';
+import type { Estado, ItemHoje, Membro, Tarefa } from './hoje';
+import { brl, diaLocal, hora } from '@/lib/datas';
 
 /* o carro da casa (o "só eu" de outra pessoa não), para quem cuida do dinheiro (o dependente não) */
 export function carroNoHoje(cs: Carro[], ls: Abastecimento[], its: ItemCarro[], membros: Membro[], eu: string, hoje: string): ItemHoje[] {
@@ -66,4 +67,21 @@ export function refeicoesNoHoje(c: Ctx): ItemHoje[] {
 export function habitosFeitosHoje(c: Ctx, pendentes: ItemHoje[]) {
   const ainda = new Set(pendentes.map(i => (i.tipo === 'habito' || i.tipo === 'refeicao' ? i.g.id : '')));
   return meusAtivos(c).filter(g => !!doDia(g, c) && !ainda.has(g.id)).length;
+}
+
+/* a linha do mercado (hojeMercadoHtml do PWA), só com a lista cheia: o dia ("Mercado amanhã"; o que passou, "era 18/10" em
+   vermelho), quantos itens, quanto deve dar pelo último preço ("uns R$ 85") e quanto passa da verba, como na Lista de Compras.
+   sobra: o que resta da verba (sobraDaVerba), ou null sem verba ou com ela escondida */
+export function linhaDoMercado(m: DiaMercado, lista: ItemLista[], precos: ReturnType<typeof ultimosPrecos>, sobra: number | null, hoje: string) {
+  const falta = lista.filter(i => !i.checked);
+  if (!falta.length) return null;
+  const prox = proximaIda(m, hoje),
+    era = !prox && m.dia && m.dia < hoje ? m.dia : null;
+  const quando = prox ? quandoMercado(prox, null, hoje).replace(/^(Hoje|Amanhã)$/, s => s.toLowerCase()) : '';
+  const p = previsao(falta, precos),
+    redondo = (v: number) => brl(Math.round(v)).replace(/,00$/, '');
+  const acima = p.conhecidos && sobra != null ? Math.ceil(p.total - sobra) : 0;
+  const alerta = [era ? `era ${era.slice(8, 10)}/${era.slice(5, 7)}` : '', acima > 0 ? `${redondo(acima)} acima da verba` : ''].filter(Boolean).join(' · ');
+  const itens = `${falta.length} ${falta.length === 1 ? 'item' : 'itens'}${p.conhecidos ? ` · uns ${redondo(p.total)}` : ''}`;
+  return { titulo: quando ? `Mercado ${quando}` : 'Mercado', detalhe: alerta ? [alerta, itens] : [itens], estado: (alerta ? 'atrasado' : 'normal') as Estado };
 }

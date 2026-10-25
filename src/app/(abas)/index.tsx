@@ -33,9 +33,11 @@ import { feitas } from '@/dados/regras/habitos/dieta';
 import { cortar, ehMinha, montarHoje, resumoDoDia, textoDoResumo, type Conta, type ItemHoje } from '@/dados/regras/hoje';
 import { atrasadasDe, filtrar, fmtMin, previsaoDoDia } from '@/dados/regras/tarefas';
 import { segundosNaTarefa, useCronometro } from '@/dados/cronometro';
-import { carroNoHoje, filmesNoHoje, habitosFeitosHoje, habitosNoHoje, refeicoesNoHoje } from '@/dados/regras/hoje-mais';
+import { carroNoHoje, filmesNoHoje, habitosFeitosHoje, habitosNoHoje, linhaDoMercado, refeicoesNoHoje } from '@/dados/regras/hoje-mais';
 import type { ItemCarro } from '@/dados/regras/carro';
 import { useSessao } from '@/dados/sessao';
+import { useTela } from '@/dados/telas';
+import { sobraDaVerba, totalCarrinho, ultimosPrecos } from '@/dados/regras/compras';
 import { brl, diaPorExtenso, hojeStr, saudacao } from '@/lib/datas';
 
 const minAgora = () => new Date().getHours() * 60 + new Date().getMinutes();
@@ -179,7 +181,11 @@ export default function Hoje() {
     : null;
   const TR = R ? textoDoResumo(R) : { titulo: '', linha: '' };
   const { vis, resto: nMais } = cortar(resto);
-  const nCompras = dados.compras.filter(c => !c.checked).length;
+  /* a verba e o dia do mercado seguem o Editar de Compras (as mesmas chaves do PWA) */
+  const telaCompras = useTela('compras');
+  const precos = useMemo(() => ultimosPrecos(dados.itensIdas, dados.idas), [dados.itensIdas, dados.idas]);
+  const verba = telaCompras.ligado('verba', true) ? sobraDaVerba(dados.mercado, totalCarrinho(dados.compras), dados.idas, hojeStr()) : null;
+  const mercado = linhaDoMercado(dados.mercado, dados.compras, precos, verba?.sobra ?? null, hojeStr());
 
   return (
     <Tela
@@ -256,8 +262,16 @@ export default function Hoje() {
 
       {/* 4. O mercado, todas as tarefas e o que espera a sua resposta, a um toque */}
       <Grupo>
-        {nCompras && bloco('mercado') ? (
-          <Linha icone={ShoppingCart} titulo="Mercado" valor={`${nCompras} ${nCompras === 1 ? 'item' : 'itens'}`} aoTocar={() => router.navigate('/compras')} />
+        {mercado && bloco('mercado') ? (
+          <LinhaItem
+            titulo={mercado.titulo}
+            detalhe={mercado.detalhe}
+            estado={mercado.estado}
+            icone={ShoppingCart}
+            seta
+            aoTocar={() => router.navigate('/compras')}
+            rotuloTocar={`${mercado.titulo}: ${mercado.detalhe.join(', ')}. Abrir Compras`}
+          />
         ) : null}
         <Linha icone={ListChecks} titulo="Suas tarefas" valor={String(filtrar(dados.tarefas, 'seu', eu ?? '', dados.membros).length)} aoTocar={() => router.navigate('/tarefas')} />
         {P.resto.length ? <Linha icone={Bell} titulo="Para você responder" valor={String(P.n)} aoTocar={sino.abrir} /> : null}

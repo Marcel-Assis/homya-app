@@ -1,6 +1,6 @@
 /* O Hoje: só o que é seu, na ordem certa (venceu, com hora, sem hora), e o "Agora". Hoje é terça, 21/10/2026, 9h. */
 import { cortar, maeQueFecha, montarHoje, resumoDoDia, textoDoResumo, type Conta, type Dados, type Tarefa } from '../src/dados/regras/hoje';
-import { filmesNoHoje } from '../src/dados/regras/hoje-mais';
+import { filmesNoHoje, linhaDoMercado } from '../src/dados/regras/hoje-mais';
 
 const EU = 'eu', H = '2026-10-21';
 const t = (o: Partial<Tarefa>): Tarefa => ({ id: o.title ?? 'x', household_id: 'c', title: 'x', due_date: H, due_time: null, status: 'open', assigned_to: null, private: false, recurrence_days: null, ...o });
@@ -159,4 +159,18 @@ test('concluir a última de dentro encerra a mãe (a que repete, não)', () => {
   expect(maeQueFecha(a, [mae, a, { ...b2, status: 'done' }])?.title).toBe('Mãe');
   expect(maeQueFecha(a, [mae, a, { ...b2, status: 'done', recurrence_days: 7 }])).toBeNull();
   expect(maeQueFecha(a, [{ ...mae, recurrence_days: 7 }, a])).toBeNull();
+});
+
+test('linha do mercado: o dia, quanto deve dar e quanto passa da verba; a ida que passou fica em vermelho', () => {
+  const lista = [
+    { id: '1', title: 'Leite', quantity: null, checked: false },
+    { id: '2', title: 'Café', quantity: null, checked: false },
+    { id: '3', title: 'Pão', quantity: null, checked: true },
+  ] as Parameters<typeof linhaDoMercado>[1];
+  const precos = new Map([['leite', { preco: 54.9 }], ['cafe', { preco: 21.5 }]]) as unknown as Parameters<typeof linhaDoMercado>[2];
+  const m = { dia: '2026-10-22', hora: null, repete: null, val: null };
+  expect(linhaDoMercado(m, lista, precos, null, H)).toEqual({ titulo: 'Mercado amanhã', detalhe: ['2 itens · uns R$ 76'], estado: 'normal' });
+  expect(linhaDoMercado(m, lista, precos, 50, H)).toMatchObject({ detalhe: ['R$ 27 acima da verba', '2 itens · uns R$ 76'], estado: 'atrasado' });
+  expect(linhaDoMercado({ ...m, dia: '2026-10-18' }, lista, precos, null, H)).toMatchObject({ titulo: 'Mercado', detalhe: ['era 18/10', '2 itens · uns R$ 76'] });
+  expect(linhaDoMercado(m, lista.slice(2), precos, null, H)).toBeNull();
 });
