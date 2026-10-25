@@ -123,3 +123,15 @@ export function projetoDaTarefa(titulo: string, gs: Habito[]) {
   }
   return null;
 }
+
+/* as etapas para o Hoje (Gus 25/10): de um projeto aberto que você vê, com prazo até hoje, ainda não feitas, e suas ou de
+   qualquer um (a de outra pessoa fica no projeto); a vencida antes, depois pela ordem do projeto */
+export function etapasDeHoje(gs: Habito[], eu: string, hoje: string, es: Entrada[], cs: Conclusao[]) {
+  const out: { g: Habito; x: Etapa; atrasada: boolean }[] = [];
+  for (const g of projetosDe(gs, eu)) {
+    if (g.status !== 'active') continue;
+    for (const { x, st } of progressoDoProjeto(g, es, cs).etapas)
+      if (!st && x.d && x.d <= hoje && (!x.u || x.u === eu)) out.push({ g, x, atrasada: x.d < hoje });
+  }
+  return out.sort((a, b) => Number(b.atrasada) - Number(a.atrasada) || (a.x.d ?? '').localeCompare(b.x.d ?? ''));
+}

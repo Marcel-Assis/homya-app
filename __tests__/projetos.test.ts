@@ -1,5 +1,5 @@
 /* Projetos (Tarefas › Projetos): as etapas feitas à mão ou pela tarefa ligada, o progresso e o formulário. */
-import { atividadeDoProjeto, estadoDaEtapa, lerProjeto, progressoDoProjeto, projetoDaTarefa, projetosDe, quadroDoProjeto, ritmoDoProjeto, textoDoPrazo, trocarEtapa } from '../src/dados/regras/projetos';
+import { atividadeDoProjeto, estadoDaEtapa, etapasDeHoje, lerProjeto, progressoDoProjeto, projetoDaTarefa, projetosDe, quadroDoProjeto, ritmoDoProjeto, textoDoPrazo, trocarEtapa } from '../src/dados/regras/projetos';
 import type { Etapa } from '../src/dados/regras/projetos';
 import type { Entrada, Habito } from '../src/dados/regras/habitos/base';
 import type { Conclusao } from '../src/dados/regras/hoje';
@@ -74,4 +74,10 @@ test('a tarefa ligada a uma etapa acha o projeto aberto', () => {
   expect(projetoDaTarefa('pintar a sala', [g({})])?.x.id).toBe('b');
   expect(projetoDaTarefa('pintar a sala', [g({ status: 'done' })])).toBeNull();
   expect(projetoDaTarefa('Lavar', [g({})])).toBeNull();
+});
+
+test('no Hoje: a etapa com prazo até hoje, sua ou de qualquer um, não feita; a vencida primeiro', () => {
+  const x = g({ steps: [{ id: 'a', t: 'Piso', d: '2026-10-25' }, { id: 'b', t: 'Pintar', d: '2026-10-20' }, { id: 'c', t: 'Luz', d: '2026-10-25', u: 'ma' }, { id: 'd', t: 'Box', d: '2026-10-26' }, { id: 'e', t: 'Teto', d: '2026-10-24', u: 'eu' }, { id: 'f', t: 'Feita', d: '2026-10-25' }] as Etapa[] });
+  const r = etapasDeHoje([x, g({ id: 'q', status: 'done', steps: [{ id: 'z', t: 'z', d: '2026-10-25' }] as Etapa[] })], 'eu', '2026-10-25', [{ ...e('f'), goal_id: 'p' }], []);
+  expect(r.map(y => [y.x.id, y.atrasada])).toEqual([['b', true], ['e', true], ['a', false]]);
 });
