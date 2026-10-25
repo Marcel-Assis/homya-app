@@ -115,14 +115,14 @@ test('resumo do dia: o que já foi feito, o que venceu e a próxima com hora; o 
   const r = resumoDoDia(montarHoje(d, EU, H, 540), 1, 540);
   expect(r).toMatchObject({ feitas: 2, total: 6, venceu: 1 });
   expect(r.proxima?.titulo).toBe('Dentista');
-  expect(textoDoResumo(r)).toEqual({ titulo: '2 de 6 feitas', linha: '1 venceu · depois: Dentista, 15h30' });
+  expect(textoDoResumo(r)).toEqual({ titulo: '2 de 6 feitas', linha: '1 venceu · depois: Dentista, 15h30', botao: null });
 });
 
 test('resumo do dia: nada feito, tudo feito e o dia livre', () => {
   const h = montarHoje(base({ tarefas: [t({ title: 'Sem hora' })] }), EU, H, 540);
-  expect(textoDoResumo(resumoDoDia(h, 0, 540))).toEqual({ titulo: '1 para hoje', linha: 'Comece por: Sem hora' });
+  expect(textoDoResumo(resumoDoDia(h, 0, 540))).toEqual({ titulo: '1 para hoje', linha: 'Comece por: Sem hora', botao: null });
   const feito = montarHoje(base({ conclusoes: [{ id: 'k', task_id: 'z', title: 'Louça', user_id: EU, completed_at: '2026-10-21T08:00:00' }] }), EU, H, 540);
-  expect(textoDoResumo(resumoDoDia(feito, 0, 540))).toEqual({ titulo: 'Tudo feito por hoje', linha: 'Você fez 1 hoje. Bom trabalho.' });
+  expect(textoDoResumo(resumoDoDia(feito, 0, 540))).toEqual({ titulo: 'Tudo feito por hoje', linha: 'Você fez 1 hoje. Bom trabalho.', botao: null });
   expect(textoDoResumo(resumoDoDia(montarHoje(base({}), EU, H, 540), 0, 540)).titulo).toBe('Seu dia está livre');
 });
 
@@ -173,4 +173,12 @@ test('linha do mercado: o dia, quanto deve dar e quanto passa da verba; a ida qu
   expect(linhaDoMercado(m, lista, precos, 50, H)).toMatchObject({ detalhe: ['R$ 27 acima da verba', '2 itens · uns R$ 76'], estado: 'atrasado' });
   expect(linhaDoMercado({ ...m, dia: '2026-10-18' }, lista, precos, null, H)).toMatchObject({ titulo: 'Mercado', detalhe: ['era 18/10', '2 itens · uns R$ 76'] });
   expect(linhaDoMercado(m, lista.slice(2), precos, null, H)).toBeNull();
+});
+
+test('dia sem nada a fazer: leva a Tarefas quando há tarefa nos próximos dias; o dependente espera a casa; só compromisso, "Nenhuma tarefa hoje"', () => {
+  const livre = resumoDoDia(montarHoje(base({}), EU, H, 540), 0, 540);
+  expect(textoDoResumo(livre, { outrosDias: true, podeCriar: true })).toMatchObject({ titulo: 'Seu dia está livre', botao: 'tarefas' });
+  expect(textoDoResumo(livre, { outrosDias: false, podeCriar: false })).toEqual({ titulo: 'Seu dia está livre', linha: 'Quando combinarem uma tarefa com você, ela aparece aqui.', botao: null });
+  const comp = montarHoje(base({ compromissos: [{ id: 'e', title: 'Dentista', on_day: H, at_time: '15:30:00', end_day: null, private: false, created_by: EU, yearly: false }] }), EU, H, 540);
+  expect(textoDoResumo(resumoDoDia(comp, 0, 540))).toEqual({ titulo: 'Nenhuma tarefa hoje', linha: 'depois: Dentista, 15h30', botao: 'anotar' });
 });

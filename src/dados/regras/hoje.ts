@@ -353,16 +353,22 @@ export function resumoDoDia(h: Hoje, feitasFora: number, agoraMin: number): Resu
   const proxima = h.itens.find(i => i.hora && i.estado !== 'atrasado' && minutosDe(i.hora) >= agoraMin) ?? null;
   return { feitas, total: feitas + falta, venceu, proxima, primeira: h.itens.find(i => pesoDe(i) > 0) ?? null };
 }
-/* o título e a linha do que espera: "3 de 8 feitas" e "1 venceu · depois: Dentista, 15h30"; sem nada vencido nem com hora, por onde começar */
-export function textoDoResumo(r: Resumo) {
-  const titulo = !r.total ? 'Seu dia está livre' : r.feitas >= r.total ? 'Tudo feito por hoje' : !r.feitas ? `${r.total} para hoje` : `${r.feitas} de ${r.total} feitas`;
+/* o título e a linha do que espera: "3 de 8 feitas" e "1 venceu · depois: Dentista, 15h30"; sem nada vencido nem com hora, por onde começar.
+   O dia sem nada a fazer ensina (hojeVazioHtml do PWA): com tarefas nos próximos dias, leva a Tarefas; casa sem tarefa, o Anotar;
+   quem não cria tarefas (dependente), espera a casa combinar; só compromisso no dia, "Nenhuma tarefa hoje" */
+export type Vazio = { outrosDias: boolean; podeCriar: boolean };
+export function textoDoResumo(r: Resumo, v: Vazio = { outrosDias: false, podeCriar: true }) {
   const espera = [r.venceu ? `${r.venceu} ${r.venceu === 1 ? 'venceu' : 'venceram'}` : '', r.proxima ? `depois: ${r.proxima.titulo}, ${hora(r.proxima.hora!)}` : ''].filter(Boolean).join(' · ');
-  const linha = !r.total
-    ? 'Anote o que precisa fazer, comprar ou pagar.'
-    : r.feitas >= r.total
-      ? r.proxima
-        ? espera
-        : `Você fez ${r.feitas} hoje. Bom trabalho.`
-      : espera || (r.primeira ? `Comece por: ${r.primeira.titulo}` : '');
-  return { titulo, linha };
+  if (!r.total) {
+    const titulo = r.proxima ? 'Nenhuma tarefa hoje' : 'Seu dia está livre';
+    if (v.outrosDias) return { titulo, linha: espera || 'O que vem nos próximos dias está em Tarefas.', botao: 'tarefas' as const };
+    if (!v.podeCriar) return { titulo, linha: espera || 'Quando combinarem uma tarefa com você, ela aparece aqui.', botao: null };
+    return { titulo, linha: espera || 'Anote o que precisa fazer, comprar ou pagar.', botao: 'anotar' as const };
+  }
+  if (r.feitas >= r.total) return { titulo: 'Tudo feito por hoje', linha: r.proxima ? espera : `Você fez ${r.feitas} hoje. Bom trabalho.`, botao: null };
+  return {
+    titulo: !r.feitas ? `${r.total} para hoje` : `${r.feitas} de ${r.total} feitas`,
+    linha: espera || (r.primeira ? `Comece por: ${r.primeira.titulo}` : ''),
+    botao: null,
+  };
 }

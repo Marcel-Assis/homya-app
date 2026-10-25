@@ -142,8 +142,9 @@ function JanelaAnotar({ aoFechar, aoIr, inicial = '' }: { aoFechar: () => void; 
 export function AnotarProvider({ children }: { children: ReactNode }) {
   const [aberta, setAberta] = useState(false);
   const [inicial, setInicial] = useState('');
+  /* um botão que passa o próprio aoTocar manda o evento do toque: só um texto vira o começo do campo */
   const abrir = useCallback((t?: string) => {
-    setInicial(t ?? '');
+    setInicial(typeof t === 'string' ? t : '');
     setAberta(true);
   }, []);
   const fechar = useCallback(() => setAberta(false), []);

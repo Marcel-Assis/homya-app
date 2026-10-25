@@ -37,6 +37,7 @@ import { carroNoHoje, filmesNoHoje, habitosFeitosHoje, habitosNoHoje, linhaDoMer
 import type { ItemCarro } from '@/dados/regras/carro';
 import { useSessao } from '@/dados/sessao';
 import { useTela } from '@/dados/telas';
+import { permDe } from '@/dados/regras/acesso';
 import { sobraDaVerba, totalCarrinho, ultimosPrecos } from '@/dados/regras/compras';
 import { brl, diaPorExtenso, hojeStr, saudacao } from '@/lib/datas';
 
@@ -179,7 +180,13 @@ export default function Hoje() {
         minAgora(),
       )
     : null;
-  const TR = R ? textoDoResumo(R) : { titulo: '', linha: '' };
+  /* o dia sem nada a fazer: com tarefas nos próximos dias, o botão leva a Tarefas; quem não cria tarefas não ganha o Anotar */
+  const TR = R
+    ? textoDoResumo(R, {
+        outrosDias: !!eu && dados.tarefas.some(t => t.status === 'open' && t.due_date > hojeStr() && ehMinha(t, eu, dados.membros)),
+        podeCriar: permDe(dados.membros.find(m => m.user_id === eu), 'own_tasks'),
+      })
+    : { titulo: '', linha: '', botao: null };
   const { vis, resto: nMais } = cortar(resto);
   /* a verba e o dia do mercado seguem o Editar de Compras (as mesmas chaves do PWA) */
   const telaCompras = useTela('compras');
@@ -218,11 +225,14 @@ export default function Hoje() {
             ) : null}
           </View>
         </View>
-        {R && !R.total && !carregando ? (
+        {TR.botao && !carregando ? (
           <View className="mt-4 flex-row">
-            <Pressable accessibilityRole="button" onPress={() => anotar()} className="min-h-toque flex-row items-center gap-2 rounded-full bg-capa-texto px-5 active:opacity-80">
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => (TR.botao === 'tarefas' ? router.navigate('/tarefas') : anotar())}
+              className="min-h-toque flex-row items-center gap-2 rounded-full bg-capa-texto px-5 active:opacity-80">
               <Texto estilo="botao" className="text-capa">
-                Anotar
+                {TR.botao === 'tarefas' ? 'Abrir Tarefas' : 'Anotar'}
               </Texto>
             </Pressable>
           </View>
