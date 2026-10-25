@@ -13,11 +13,23 @@ import { MOV, SetaQueGira } from './Movimento';
 import { Texto } from './Texto';
 
 /* brilho: a linha de degradê no alto (FioDoAlto), só no grupo que mostra número ou gráfico, nunca numa lista */
-export function Grupo({ rotulo, nota, children, className, brilho }: { rotulo?: string; nota?: string; children: ReactNode; className?: string; brilho?: boolean | 'quente' }) {
+/* acao: um texto que se toca à direita do rótulo ("Ordenar", no título da primeira seção da lista de compras) */
+export function Grupo({ rotulo, nota, children, className, brilho, acao }: { rotulo?: string; nota?: string; children: ReactNode; className?: string; brilho?: boolean | 'quente'; acao?: { titulo: string; aoTocar: () => void; rotulo?: string } }) {
   const filhos = Children.toArray(children).filter(Boolean);
   return (
     <View className={cn('mb-6', className)}>
-      {rotulo ? (
+      {rotulo && acao ? (
+        <View className="mb-1 flex-row items-center justify-between pl-4 pr-2">
+          <Texto estilo="rotulo" tom="suave" accessibilityRole="header" className="flex-1">
+            {rotulo}
+          </Texto>
+          <Pressable accessibilityRole="button" accessibilityLabel={acao.rotulo ?? acao.titulo} onPress={acao.aoTocar} className="min-h-toque justify-center px-2">
+            <Texto estilo="detalhe" tom="destaque" className="font-media">
+              {acao.titulo}
+            </Texto>
+          </Pressable>
+        </View>
+      ) : rotulo ? (
         <Texto estilo="rotulo" tom="suave" className="mb-2 px-4" accessibilityRole="header">
           {rotulo}
         </Texto>

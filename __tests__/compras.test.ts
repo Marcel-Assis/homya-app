@@ -229,3 +229,62 @@ test('nota fiscal: a chave do QR, a quantidade e o mesmo código para a mesma no
   expect(idDaNota('c', 'k')).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
   expect(idDaNota('c', 'k')).toBe('6ef3b942-713f-4c2b-9abf-2fe836f4053f');
 });
+
+/* ---------- o que faltava do PWA (frente de Compras, 25/10) ---------- */
+import { candidatoRepetir, compararComAnterior, passoNoCarrinho, podeAcabar, resumoDaCompra, somarQuantidade, sugestoesAoDigitar } from '../src/dados/regras/compras';
+
+test('Somar ao item da lista: mesma unidade soma, sem quantidade +1, embalagem igual, unidades diferentes não', () => {
+  expect(somarQuantidade('2 kg', '1 kg')).toBe('3 kg');
+  expect(somarQuantidade('6 un', null)).toBe('7 un');
+  expect(somarQuantidade(null, null)).toBe('2 un');
+  expect(somarQuantidade('1 kg', null)).toBe('2 kg');
+  expect(somarQuantidade('2 × 500 g', null)).toBe('3 × 500 g');
+  expect(somarQuantidade('2 × 500 g', '500 g')).toBe('3 × 500 g');
+  expect(somarQuantidade('2 kg', '500 g')).toBeNull();
+  expect(somarQuantidade('1 maço', null)).toBeNull();
+  expect(somarQuantidade('12 rolos', '12 rolos')).toBeNull();
+});
+
+test('sugestões ao digitar: pedaço de palavra, sem acento, fora da lista, do mais comprado', () => {
+  const fs = [['Papel higiênico', 3], ['Pão de forma', 9], ['Ovos', 5], ['Pão francês', 2]].map(([title, uses]) => ({ id: String(title), title: String(title), quantity: null, uses: Number(uses) }));
+  expect(sugestoesAoDigitar(fs, [], 'pa hi').map(f => f.title)).toEqual(['Papel higiênico']);
+  expect(sugestoesAoDigitar(fs, [item('Pão de forma')], 'pao').map(f => f.title)).toEqual(['Pão francês']);
+  expect(sugestoesAoDigitar(fs, [], '  ')).toEqual([]);
+});
+
+test('pode estar acabando: pelo ritmo, com os marcados "Acabando" antes; o que repete ou está na lista fica de fora', () => {
+  const cs = [ida('a', '2026-09-01'), ida('b', '2026-09-15'), ida('c', '2026-09-29')];
+  const its = ['a', 'b', 'c'].flatMap(p => [pi(p, 'Café', 20, '500 g'), pi(p, 'Arroz', 25, '5 kg')]).concat([pi('c', 'Sabão', 10)]);
+  const fs = [{ id: 'f1', title: 'Arroz', quantity: null, uses: 3, repeat_days: 14 }, { id: 'f2', title: 'Leite', quantity: '6 un', uses: 1, stock: 1 }];
+  const r = podeAcabar(fs, [], its, cs, '2026-10-12');
+  expect(r.map(x => [x.titulo, x.ha])).toEqual([['Leite', null], ['Café', 13]]);
+  expect(podeAcabar(fs, [item('Café')], its, cs, '2026-10-12').map(x => x.titulo)).toEqual(['Leite']);
+  expect(podeAcabar([], [], its, cs, '2026-10-02')).toEqual([]); // 3 dias de 14: ainda não
+});
+
+test('sugestão de repetir: ritmo regular com 3 compras; "Agora não" e o que já repete não voltam', () => {
+  const cs = [ida('a', '2026-08-01'), ida('b', '2026-08-29'), ida('c', '2026-09-26'), ida('d', '2026-10-10')];
+  const its = [pi('a', 'Óleo de soja', 8), pi('b', 'Óleo de soja', 8), pi('c', 'Óleo de soja', 8), pi('a', 'Sal', 3), pi('d', 'Sal', 3)];
+  expect(candidatoRepetir([], [], its, cs)).toMatchObject({ titulo: 'Óleo de soja', dias: 28, n: 3 });
+  expect(candidatoRepetir([{ id: 'f', title: 'Óleo de soja', quantity: null, uses: 3, repeat_ask: false }], [], its, cs)).toBeNull();
+  expect(candidatoRepetir([], [item('Óleo de soja')], its, cs)).toBeNull();
+});
+
+test('resumo da compra: mais caros, mais baratos, sem valor, economia e pontos', () => {
+  const cs = [{ ...ida('a', '2026-10-01'), priced_count: 2 }, { ...ida('b', '2026-10-15'), priced_count: 3 }];
+  const its = [pi('a', 'Arroz', 30, '5 kg'), pi('a', 'Café', 20, '500 g'), pi('b', 'Arroz', 25, '5 kg'), pi('b', 'Café', 22, '500 g'), pi('b', 'Pão', 8, null), pi('b', 'Leite', null, '1 L')];
+  expect(compararComAnterior(its[2], its, cs)).toMatchObject({ antes: 6, agora: 5, suf: '/kg', dif: 5 });
+  expect(resumoDaCompra(cs[1], its, cs)).toEqual({ caros: 1, baratos: 1, semValor: 1, economia: 5, pontos: 13 });
+  expect(resumoDaCompra(cs[0], its, cs)).toMatchObject({ caros: 0, baratos: 0, economia: 0 });
+});
+
+test('− e + no carrinho: passo em un e kg, embalagem em g e L, o total acompanha, mínimo de 1', () => {
+  expect(passoNoCarrinho('2 un', 10, 1)).toEqual({ quantity: '3 un', price: 15 });
+  expect(passoNoCarrinho(null, null, 1)).toEqual({ quantity: '2 un', price: null });
+  expect(passoNoCarrinho('1 kg', 6, -1)).toEqual({ quantity: '0,5 kg', price: 3 });
+  expect(passoNoCarrinho('2 L', 9, 1)).toEqual({ quantity: '2 × 2 L', price: 18 });
+  expect(passoNoCarrinho('2 × 500 g', 10, -1)).toEqual({ quantity: '500 g', price: 5 });
+  expect(passoNoCarrinho('1 un', 5, -1)).toBeNull();
+  expect(passoNoCarrinho('500 g', 5, -1)).toBeNull();
+  expect(passoNoCarrinho('1 maço', 5, 1)).toBeNull();
+});

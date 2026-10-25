@@ -2,7 +2,7 @@
    a seção do mercado pelo nome (a escolha da casa vale mais que o dicionário), a previsão pelo último preço pago,
    a verba por ida, semana, quinzena ou mês, e o mesmo item que não entra duas vezes. */
 import { brl } from '@/lib/datas';
-import { chaveProduto } from './anotar';
+import { chaveProduto, dobrar } from './anotar';
 
 export type ItemLista = { id: string; title: string; quantity: string | null; checked: boolean; checked_at?: string | null; price?: number | null; brand?: string | null; added_by?: string | null; created_at?: string };
 /* o frequente (shopping_templates) guarda também o repetir na lista e o que tem em casa (stock: 2 tem, 1 acabando, 0 acabou) */
@@ -632,4 +632,146 @@ function sha256(msg: Uint8Array) {
   const out = new Uint8Array(32);
   H.forEach((x, i) => new DataView(out.buffer).setUint32(i * 4, x));
   return out;
+}
+
+/* ---------- Somar ao item da lista (sumQty do PWA, L5) ---------- */
+/* anotar de novo o que já está na lista: mesma unidade soma; sem quantidade, mais 1 un (ou mais uma embalagem igual em kg e L);
+   "2 × 500 g" ganha mais uma embalagem; unidades diferentes ou texto livre ("1 maço") não somam (null) */
+const livre = (m: Medida) => !m.unidade && /[^\d.,\s]/.test(m.qtd);
+export function somarQuantidade(atual: string | null | undefined, mais: string | null | undefined): string | null {
+  const tem = !!String(atual ?? '').trim(), vem = !!String(mais ?? '').trim();
+  const a = lerMedida(atual), b = lerMedida(mais);
+  if (a.embalagens > 1 && (!vem || (b.unidade === a.unidade && numQ(b.qtd) === numQ(a.qtd) && b.embalagens === 1))) return textoDaMedida({ ...a, embalagens: a.embalagens + 1 });
+  const ua = a.unidade || 'un', na = numQ(a.qtd) * a.embalagens || (tem ? 0 : 1);
+  if (tem && (!na || livre(a))) return null;
+  if (!vem) return `${fmtQtd(na + (ua === 'un' || ua === 'pct' ? 1 : na))} ${ua}`;
+  const nb = numQ(b.qtd) * b.embalagens;
+  if (!nb || livre(b) || (b.unidade || 'un') !== ua) return null;
+  return `${fmtQtd(na + nb)} ${ua}`;
+}
+
+/* ---------- Sugestões ao digitar (shopMatch do PWA, N9) ---------- */
+/* cada pedaço digitado começa uma palavra do nome, sem acento e em qualquer ordem: "pa hi" acha "Papel higiênico";
+   os frequentes que não estão na lista, do mais comprado */
+export function sugestoesAoDigitar(fs: Frequente[], lista: ItemLista[], q: string, n = 8) {
+  const ps = dobrar(q).split(/\s+/).filter(Boolean);
+  if (!ps.length) return [];
+  const ja = new Set(lista.map(i => chaveProduto(i.title)));
+  return fs
+    .filter(f => !ja.has(chaveProduto(f.title)) && (ws => ps.every(p => ws.some(w => w.startsWith(p))))(dobrar(f.title).split(/[\s/-]+/)))
+    .sort((a, b) => b.uses - a.uses)
+    .slice(0, n);
+}
+
+/* ---------- Pode estar acabando (restockList do PWA) ---------- */
+/* pelo ritmo das compras: com 2 compras ou mais, o produto que passou de 85% do intervalo médio; os marcados "Acabando" em
+   Em casa vêm antes. O que já está na lista (ou no carrinho) e o que já volta sozinho ficam de fora */
+export type Acabando = { chave: string; titulo: string; quantidade: string | null; ha: number | null };
+export function podeAcabar(fs: Frequente[], lista: ItemLista[], itens: ItemCompra[], compras: Compra[], hoje: string, n = 6): Acabando[] {
+  const ida = new Map(compras.map(c => [c.id, c]));
+  const g = new Map<string, { dias: Set<string>; ultimo: ItemCompra; dia: string }>();
+  itens.forEach(i => {
+    const c = ida.get(i.purchase_id);
+    if (!c) return;
+    const k = chaveProduto(i.title), x = g.get(k);
+    if (!x) g.set(k, { dias: new Set([c.purchased_on]), ultimo: i, dia: c.purchased_on });
+    else {
+      x.dias.add(c.purchased_on);
+      if (c.purchased_on > x.dia) Object.assign(x, { ultimo: i, dia: c.purchased_on });
+    }
+  });
+  const naLista = new Set(lista.map(i => chaveProduto(i.title)));
+  const freq = (k: string) => fs.find(f => chaveProduto(f.title) === k);
+  const ritmo: (Acabando & { r: number })[] = [];
+  g.forEach((v, k) => {
+    if (naLista.has(k) || freq(k)?.repeat_days != null) return;
+    const ds = [...v.dias].sort();
+    const gaps = ds.slice(1).map((d, i) => diasEntre(ds[i], d)).filter(x => x > 0);
+    if (!gaps.length) return;
+    const media = gaps.reduce((a, b) => a + b, 0) / gaps.length, ha = diasEntre(ds[ds.length - 1], hoje);
+    if (media >= 3 && ha >= media * 0.85) ritmo.push({ chave: k, titulo: freq(k)?.title ?? v.ultimo.title, quantidade: v.ultimo.quantity, ha, r: ha / media });
+  });
+  const vistos = new Set(ritmo.map(o => o.chave));
+  const baixo = fs
+    .filter(f => f.stock === 1 && !naLista.has(chaveProduto(f.title)) && !vistos.has(chaveProduto(f.title)))
+    .map(f => ({ chave: chaveProduto(f.title), titulo: f.title, quantidade: f.quantity, ha: null }));
+  return [...baixo, ...ritmo.sort((a, b) => b.r - a.r).map(({ r: _, ...x }) => x)].slice(0, n);
+}
+
+/* ---------- Sugestão de repetir (repeatCandidate do PWA) ---------- */
+/* um produto comprado num ritmo regular (3 compras ou mais, de 3 a 120 dias, variação até 40%) que ainda não repete e que
+   ninguém respondeu "Agora não" (repeat_ask false) */
+export function candidatoRepetir(fs: Frequente[], lista: ItemLista[], itens: ItemCompra[], compras: Compra[]) {
+  const ida = new Map(compras.map(c => [c.id, c]));
+  const g = new Map<string, { titulo: string; dias: Set<string> }>();
+  itens.forEach(i => {
+    const c = ida.get(i.purchase_id);
+    if (!c) return;
+    const k = chaveProduto(i.title);
+    if (!g.has(k)) g.set(k, { titulo: i.title, dias: new Set() });
+    g.get(k)!.dias.add(c.purchased_on);
+  });
+  const naLista = new Set(lista.map(i => chaveProduto(i.title)));
+  const out: { chave: string; titulo: string; dias: number; n: number; reg: number }[] = [];
+  g.forEach((v, k) => {
+    if (naLista.has(k)) return;
+    const f = fs.find(x => chaveProduto(x.title) === k);
+    if (f && (f.repeat_days != null || f.repeat_ask === false)) return;
+    const ds = [...v.dias].sort();
+    if (ds.length < 3) return;
+    const gaps = ds.slice(1).map((d, i) => diasEntre(ds[i], d)).filter(x => x > 0);
+    if (gaps.length < 2) return;
+    const media = gaps.reduce((a, b) => a + b, 0) / gaps.length, dp = Math.sqrt(gaps.reduce((a, b) => a + (b - media) ** 2, 0) / gaps.length);
+    if (media < 3 || media > 120 || dp / media > 0.4) return;
+    out.push({ chave: k, titulo: f?.title ?? v.titulo, dias: Math.round(media), n: ds.length, reg: dp / media });
+  });
+  return out.sort((a, b) => b.n - a.n || a.reg - b.reg)[0] ?? null;
+}
+
+/* ---------- Resumo da compra (a janela da compra logo depois de finalizar, como no PWA) ---------- */
+/* cada item com preço e medida contra a compra anterior do mesmo produto na mesma medida (por kg, litro ou unidade):
+   quantos ficaram mais caros e mais baratos, quantos sem valor e quanto a casa economizou */
+export function compararComAnterior(it: ItemCompra, itens: ItemCompra[], compras: Compra[]) {
+  const ida = new Map(compras.map(c => [c.id, c])), d = ida.get(it.purchase_id)?.purchased_on;
+  if (it.price == null || !d || !lerMedida(it.quantity).unidade) return null;
+  const a = porMedida(Number(it.price), it.quantity), k = chaveProduto(it.title);
+  const antes = itens
+    .filter(x => x.id !== it.id && x.price != null && chaveProduto(x.title) === k && (ida.get(x.purchase_id)?.purchased_on ?? '9') < d && porMedida(Number(x.price), x.quantity).ck === a.ck)
+    .sort((x, y) => ida.get(y.purchase_id)!.purchased_on.localeCompare(ida.get(x.purchase_id)!.purchased_on))[0];
+  if (!antes) return null;
+  const b = porMedida(Number(antes.price), antes.quantity);
+  return { antes: b.v, agora: a.v, suf: a.suf, dif: Math.round((b.v - a.v) * (Number(it.price) / a.v) * 100) / 100 };
+}
+export function resumoDaCompra(ida: Compra, itens: ItemCompra[], compras: Compra[]) {
+  const dela = itens.filter(i => i.purchase_id === ida.id);
+  let caros = 0, baratos = 0, economia = 0;
+  dela.forEach(i => {
+    const c = compararComAnterior(i, itens, compras);
+    if (!c || Math.abs(c.agora - c.antes) < 0.005) return;
+    if (c.agora > c.antes) caros++;
+    else baratos++;
+    if (c.dif > 0) economia += c.dif;
+  });
+  return { caros, baratos, semValor: dela.filter(i => i.price == null).length, economia: Math.round(economia * 100) / 100, pontos: 10 + Math.min(10, ida.priced_count || 0) };
+}
+
+/* ---------- − e + na linha do carrinho (stepCartQty do PWA) ---------- */
+/* em g, ml e L muda quantas embalagens ("2 × 2 L"); em un, kg e pct, um passo (1 un, 0,5 kg). O mínimo é 1 passo ou 1 embalagem.
+   Com preço, o total acompanha a quantidade. Texto livre ("1 maço") não muda (null) */
+export function passoNoCarrinho(q: string | null | undefined, preco: number | null | undefined, dir: 1 | -1) {
+  const m = lerMedida(q || '1 un');
+  if (livre(m)) return null;
+  let nova: Medida, razao: number;
+  if (EMBALAGEM.includes(m.unidade)) {
+    const e = m.embalagens + dir;
+    if (e < 1) return null;
+    nova = { ...m, embalagens: e };
+    razao = e / m.embalagens;
+  } else {
+    const u = m.unidade || 'un', a = numQ(m.qtd) || 1, v = Math.round((a + passoDa(u) * dir) * 1000) / 1000;
+    if (v <= 0) return null;
+    nova = { qtd: fmtQtd(v), unidade: u, embalagens: 1 };
+    razao = v / a;
+  }
+  return { quantity: textoDaMedida(nova), price: preco == null ? null : Math.round(Number(preco) * razao * 100) / 100 };
 }

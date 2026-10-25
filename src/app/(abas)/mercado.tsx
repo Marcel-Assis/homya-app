@@ -1,30 +1,38 @@
 /* Modo mercado: a lista por corredor, na ordem em que se anda no mercado, sem o menu de baixo (foco na compra).
    O círculo põe no carrinho; tocar no nome abre o preço. Embaixo, sempre à vista, o total do carrinho, a verba e Finalizar,
-   que grava a compra pela mesma função do banco que o PWA usa (finish_purchase): ela aparece no Histórico dos dois. */
+   que grava a compra pela mesma função do banco que o PWA usa (finish_purchase): ela aparece no Histórico dos dois.
+   No fim da lista, "Pegou algo fora da lista?" põe direto no carrinho; no carrinho, − e + mudam a quantidade (e o total).
+   Ao finalizar, o resumo: o que ficou mais caro ou mais barato, a economia e os pontos da ida. */
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Receipt, ShoppingCart } from 'lucide-react-native';
+import { Check, Minus, Plus, Receipt, ShoppingCart, TrendingDown, TrendingUp, Zap } from 'lucide-react-native';
 
+import { CampoAnotar } from '@/components/compras/CampoAnotar';
 import { JanelaMercado, type PagMercado } from '@/components/compras/Mercado';
+import { JanelaCompra } from '@/components/compras/UmaCompra';
 import { JanelaNota } from '@/components/compras/NotaFiscal';
 import { JanelaPreco } from '@/components/compras/Preco';
 
-import { Botao, Campo, Fichas, Grupo, Janela, Linha, LinhaItem, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
+import { Botao, Campo, Fichas, Grupo, Icone, Janela, Linha, LinhaItem, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { chaveProduto } from '@/dados/regras/anotar';
 import { useLimiteIda } from '@/dados/mercado';
-import { chaveDoMercado, fraseVerba, lojasDasCompras, porSecao, sequenciaDasSecoes, sobraDaIda, sobraDaVerba, totalCarrinho, ultimosPrecos, type ItemLista } from '@/dados/regras/compras';
+import { useJogo } from '@/dados/pontos';
+import { chaveDoMercado, fraseVerba, lojasDasCompras, passoNoCarrinho, porSecao, resumoDaCompra, sugestoesAoDigitar, type Compra, sequenciaDasSecoes, sobraDaIda, sobraDaVerba, totalCarrinho, ultimosPrecos, type ItemLista } from '@/dados/regras/compras';
 import { brl, hojeStr, somarDias } from '@/lib/datas';
 
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
 
 export default function Mercado() {
   const { dados } = useDados();
-  const { alternar } = useCompras();
+  const { alternar, anotarItem, precificar } = useCompras();
+  const aviso = useAviso();
+  const [feita, setFeita] = useState<Compra | null>(null);
+  const [verCompra, setVerCompra] = useState<Compra | null>(null);
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [aberto, setAberto] = useState<ItemLista | null>(null);
@@ -74,6 +82,24 @@ export default function Mercado() {
           </Grupo>
         )}
 
+        {/* pegou algo que não estava na lista: entra direto no carrinho e abre o preço */}
+        <CampoAnotar
+          placeholder="Pegou algo fora da lista?"
+          rotulo="Pôr no carrinho um item que não estava na lista"
+          sugerir={t => sugestoesAoDigitar(dados.frequentes, dados.compras, t).map(f => ({ id: f.id, titulo: f.title, qtd: f.quantity }))}
+          aoAnotar={(t, q) => {
+            const r = anotarItem(t, q, { carrinho: true });
+            if (r.ja) {
+              if (!r.ja.checked) alternar(r.ja);
+              return setAberto(r.ja);
+            }
+            if (r.id) {
+              aviso(`No carrinho: ${r.titulo}`, { desfazer: r.desfazer });
+              setAberto({ id: r.id, title: r.titulo!, quantity: null, checked: true });
+            }
+          }}
+        />
+
         {/* o que já está no carrinho fica no fim; tocar de novo no círculo volta para a lista */}
         {carrinho.length ? (
           <Grupo rotulo={`No carrinho · ${carrinho.length}`} nota="Toque no nome para pôr o preço.">
@@ -81,8 +107,8 @@ export default function Mercado() {
               <LinhaItem
                 key={i.id}
                 titulo={i.title}
-                detalhe={[i.quantity ?? '']}
-                direita={i.price != null ? brl(Number(i.price)) : (p => (p ? `~${brl(p.preco)}` : 'sem preço'))(ultimo(i))}
+                detalhe={[i.quantity ?? '', i.price != null ? brl(Number(i.price)) : (p => (p ? `~${brl(p.preco)}` : 'sem preço'))(ultimo(i))]}
+                controle={<Passos i={i} aoMudar={(q, p) => precificar(i, p, q)} />}
                 feito
                 rotuloConcluir={`Tirar ${i.title} do carrinho`}
                 aoDesmarcar={() => alternar(i)}
@@ -120,6 +146,35 @@ export default function Mercado() {
           if (!dados.compras.some(i => i.checked)) router.navigate('/compras');
         }}
       />
+      <Janela
+        aberta={!!feita}
+        titulo="Compra registrada"
+        aoFechar={() => {
+          setFeita(null);
+          router.navigate('/compras');
+        }}>
+        {feita ? (
+          <Resumo
+            ida={feita}
+            aoVer={() => {
+              const c = feita;
+              setFeita(null);
+              setTimeout(() => setVerCompra(c), 350);
+            }}
+            aoFechar={() => {
+              setFeita(null);
+              router.navigate('/compras');
+            }}
+          />
+        ) : null}
+      </Janela>
+      <JanelaCompra
+        ida={verCompra}
+        aoFechar={() => {
+          setVerCompra(null);
+          router.navigate('/compras');
+        }}
+      />
       <Janela aberta={finalizando} titulo="Finalizar compra" aoFechar={() => setFinalizando(false)}>
         {finalizando ? (
           <Finalizar
@@ -131,9 +186,9 @@ export default function Mercado() {
               setFinalizando(false);
               setTimeout(() => setAberto(i), 350);
             }}
-            aoTerminar={() => {
+            aoTerminar={ida => {
               setFinalizando(false);
-              router.navigate('/compras');
+              setTimeout(() => setFeita(ida), 350);
             }}
             aoNota={loja => {
               setFinalizando(false);
@@ -150,7 +205,7 @@ export default function Mercado() {
    entra o preço da última vez); o que está sem preço de hoje aparece aqui, para pôr o preço ou usar o da última vez,
    porque a compra salva só soma os preços de hoje (como no PWA: o preço antigo não vira preço novo sem a pessoa pedir) */
 type Falta = { i: ItemLista; ultimo: number | null };
-function Finalizar({ total, estimado, itens, faltam, aoPreco, aoTerminar, aoNota }: { total: number; estimado: number; itens: number; faltam: Falta[]; aoPreco: (i: ItemLista) => void; aoTerminar: () => void; aoNota: (loja: string) => void }) {
+function Finalizar({ total, estimado, itens, faltam, aoPreco, aoTerminar, aoNota }: { total: number; estimado: number; itens: number; faltam: Falta[]; aoPreco: (i: ItemLista) => void; aoTerminar: (ida: Compra) => void; aoNota: (loja: string) => void }) {
   const { dados } = useDados();
   const { finalizar, precificar } = useCompras();
   const aviso = useAviso();
@@ -165,8 +220,7 @@ function Finalizar({ total, estimado, itens, faltam, aoPreco, aoTerminar, aoNota
   const terminar = () => {
     const ida = finalizar(loja, quando === 'hoje' ? hojeStr() : somarDias(hojeStr(), -1));
     if (!ida) return;
-    aoTerminar();
-    aviso(`Compra salva: ${brl(ida.total)}${ida.item_count > ida.priced_count ? ` (${ida.item_count - ida.priced_count} sem preço)` : ''}, em Últimas compras`);
+    aoTerminar(ida);
   };
   return (
     <>
@@ -202,6 +256,61 @@ function Finalizar({ total, estimado, itens, faltam, aoPreco, aoTerminar, aoNota
       <Texto estilo="detalhe" tom="suave" className="mt-2 px-2 text-center">
         Os itens saem da lista e passam para o Histórico.
       </Texto>
+    </>
+  );
+}
+
+/* − e + na linha do carrinho (44 px cada): passo em un e kg, embalagem em g, ml e L; o total acompanha */
+function Passos({ i, aoMudar }: { i: ItemLista; aoMudar: (q: string | null, preco: number | null) => void }) {
+  const menos = passoNoCarrinho(i.quantity, i.price, -1), mais = passoNoCarrinho(i.quantity, i.price, 1);
+  const botao = (r: typeof mais, ic: typeof Plus, rotulo: string) => (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${rotulo} ${i.title}`}
+      accessibilityState={{ disabled: !r }}
+      disabled={!r}
+      onPress={() => r && aoMudar(r.quantity, r.price)}
+      className={r ? 'h-11 w-11 items-center justify-center rounded-full active:bg-accent' : 'h-11 w-11 items-center justify-center rounded-full opacity-40'}>
+      <Icone icone={ic} tamanho={18} />
+    </Pressable>
+  );
+  return (
+    <View className="-mr-2 flex-row items-center">
+      {botao(menos, Minus, 'Menos')}
+      {botao(mais, Plus, 'Mais')}
+    </View>
+  );
+}
+
+/* o resumo logo depois de finalizar (a compra "fresh" do PWA): o total, o que mudou de preço, a economia e os pontos */
+function Resumo({ ida, aoVer, aoFechar }: { ida: Compra; aoVer: () => void; aoFechar: () => void }) {
+  const { dados } = useDados();
+  const { jogo } = useJogo();
+  const r = resumoDaCompra(ida, dados.itensIdas, dados.idas);
+  const voces = dados.membros.length > 1;
+  const partes = [r.caros ? n(r.caros, 'mais caro', 'mais caros') : '', r.baratos ? n(r.baratos, 'mais barato', 'mais baratos') : '', r.semValor ? `${r.semValor} sem valor` : ''].filter(Boolean);
+  return (
+    <>
+      <View className="mb-5 flex-row items-center gap-3 px-2">
+        <View className="h-11 w-11 items-center justify-center rounded-full bg-success">
+          <Icone icone={Check} tamanho={24} cor="background" />
+        </View>
+        <View className="flex-1">
+          <Texto estilo="numero">{brl(Number(ida.total))}</Texto>
+          <Texto tom="suave">{[n(ida.item_count, 'item', 'itens'), ida.store].filter(Boolean).join(' · ')}</Texto>
+        </View>
+      </View>
+      {partes.length || r.economia > 0 || jogo ? (
+        <Grupo nota={partes.length ? 'Comparado com a última compra de cada produto, na mesma medida (kg, litro ou unidade).' : undefined}>
+          {r.caros ? <Linha icone={TrendingUp} titulo={n(r.caros, 'ficou mais caro', 'ficaram mais caros')} /> : null}
+          {r.baratos ? <Linha icone={TrendingDown} titulo={n(r.baratos, 'ficou mais barato', 'ficaram mais baratos')} /> : null}
+          {r.economia > 0 ? <Linha icone={TrendingDown} titulo={`${voces ? 'Vocês economizaram' : 'Você economizou'} ${brl(r.economia)}`} detalhe="em relação à última vez" /> : null}
+          {r.semValor ? <Linha icone={Receipt} titulo={n(r.semValor, 'item sem valor', 'itens sem valor')} detalhe="Dá para pôr o preço na compra" /> : null}
+          {jogo ? <Linha icone={Zap} titulo={`+${r.pontos} pts`} detalhe="para a meta da casa" /> : null}
+        </Grupo>
+      ) : null}
+      <Botao titulo="Pronto" onPress={aoFechar} />
+      <Botao titulo="Ver a compra" tipo="texto" className="mt-2" onPress={aoVer} />
     </>
   );
 }

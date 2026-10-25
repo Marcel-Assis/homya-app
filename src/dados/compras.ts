@@ -19,21 +19,23 @@ export function useCompras() {
 
   /* "Ovos 30", "2 kg de batata": o nome e a quantidade. O mesmo item já na lista não entra de novo (devolve o que já está) */
   const anotarItem = useCallback(
-    (texto: string, qtdEscolhida?: string | null): { ja?: ItemLista; desfazer?: () => void; titulo?: string } => {
+    (texto: string, qtdEscolhida?: string | null, o: { carrinho?: boolean } = {}): { ja?: ItemLista; desfazer?: () => void; titulo?: string; id?: string } => {
       if (!eu || !casaId) return {};
       const lido = lerQtd(texto);
       const titulo = nomeDoFrequente(lido.titulo, dados.frequentes).slice(0, 80);
       if (!titulo) return {};
       const ja = jaNaLista(titulo, dados.compras);
       if (ja) return { ja };
-      const id = novoId(), quantity = (qtdEscolhida ?? lido.qtd) || null;
-      const row = { household_id: casaId, title: titulo, quantity, added_by: eu, checked: false, checked_at: null, price: null };
+      const id = novoId(), quantity = (qtdEscolhida ?? lido.qtd) || (o.carrinho ? '1 un' : null);
+      /* no mercado, "Adicionar item" põe direto no carrinho (o que não estava na lista) */
+      const row = { household_id: casaId, title: titulo, quantity, added_by: eu, checked: !!o.carrinho, checked_at: o.carrinho ? new Date().toISOString() : null, price: null };
       mudar(d => ({ ...d, compras: [...d.compras, { id, ...row, created_at: new Date().toISOString() }] }));
       gravarLinha('shopping_items', { id }, { ins: row }, casaId);
       const f = dados.frequentes.find(x => x.title === titulo);
       if (f) gravarLinha('shopping_templates', { id: f.id }, { patch: { uses: (f.uses || 0) + 1 } }, casaId); // conta o uso, para "costuma acabar"
       return {
         titulo,
+        id,
         desfazer: () => {
           mudar(d => ({ ...d, compras: d.compras.filter(x => x.id !== id) }));
           gravarLinha('shopping_items', { id }, { del: true }, casaId);
@@ -278,6 +280,31 @@ export function useCompras() {
     [eu, casaId, dados.frequentes, dados.itensIdas, dados.idas, dados.compras, mudar],
   );
 
+  /* "Agora não" na sugestão de repetir: não sugere de novo este produto (para a casa toda, repeat_ask no frequente) */
+  const naoSugerirRepetir = useCallback(
+    (titulo: string) => {
+      if (!eu || !casaId) return () => {};
+      const f = dados.frequentes.find(x => chaveProduto(x.title) === chaveProduto(titulo));
+      if (f) {
+        const antes = { repeat_ask: f.repeat_ask ?? null };
+        mudar(d => ({ ...d, frequentes: d.frequentes.map(x => (x.id === f.id ? { ...x, repeat_ask: false } : x)) }));
+        gravarLinha('shopping_templates', { id: f.id }, { patch: { repeat_ask: false } }, casaId);
+        return () => {
+          mudar(d => ({ ...d, frequentes: d.frequentes.map(x => (x.id === f.id ? { ...x, ...antes } : x)) }));
+          gravarLinha('shopping_templates', { id: f.id }, { patch: antes }, casaId);
+        };
+      }
+      const id = novoId(), row = { household_id: casaId, title: titulo, created_by: eu, repeat_ask: false };
+      mudar(d => ({ ...d, frequentes: [...d.frequentes, { id, title: titulo, quantity: null, uses: 0, repeat_ask: false }] }));
+      gravarLinha('shopping_templates', { id }, { ins: row }, casaId);
+      return () => {
+        mudar(d => ({ ...d, frequentes: d.frequentes.filter(x => x.id !== id) }));
+        gravarLinha('shopping_templates', { id }, { del: true }, casaId);
+      };
+    },
+    [eu, casaId, dados.frequentes, mudar],
+  );
+
   /* a seção do mercado de um produto: vale para a casa toda (o dicionário do app fica como padrão) */
   const escolherSecao = useCallback(
     (titulo: string, secao: string) => {
@@ -325,6 +352,6 @@ export function useCompras() {
 
   return {
     anotarItem, alternar, precificar, mudarItem, excluir, finalizar, repetir, anotarOutro, comprarOutro, mudarOutro, excluirOutro, lembrarEan, buscarEan,
-    repetirNaLista, escolherSecao, marcarEstoque, tirarDeEmCasa,
+    repetirNaLista, naoSugerirRepetir, escolherSecao, marcarEstoque, tirarDeEmCasa,
   };
 }

@@ -63,6 +63,12 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
   com a busca por produto; cada produto mostra cada vez que a casa comprou, o menor preço e a média.
 - **Código de barras** (o botão no campo Anotar item): a câmera lê o código e o item entra com o nome que a casa já deu a ele
   (`shop_eans`, ou o que veio numa nota); sem nome, o das notas de outras casas (`ean_nome`); sem ele, a pessoa escreve uma vez.
+- **O que faltava do PWA (frente de Compras, 25/10):** com 4 itens ou mais, a lista se divide pelas seções do mercado, com
+  "Ordenar" no título da primeira; enquanto digita no Anotar item, os frequentes que batem aparecem com a quantidade de costume;
+  anotar o que já está na lista oferece "Somar" no aviso; deslizar a linha exclui, com Desfazer; "Pode estar acabando" vem pelo
+  ritmo das compras ("há 16 dias") e pelos marcados Acabando em Em casa; a sugestão "Vocês compram X a cada N dias" (Repetir ou
+  Agora não, que grava `repeat_ask`). No mercado, "Pegou algo fora da lista?" põe direto no carrinho e abre o preço, − e + mudam a
+  quantidade no carrinho (o total acompanha) e, ao finalizar, o resumo: mais caros, mais baratos, sem valor, a economia e os pontos.
 - As regras ficam em `src/dados/regras/compras.ts` (testadas em `__tests__/compras.test.ts`) e as gravações em
   `src/dados/compras.ts`; as peças da área em `src/components/compras/`.
 
