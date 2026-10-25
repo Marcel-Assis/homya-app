@@ -1,10 +1,17 @@
 /* Criar casa ou entrar com o código de convite (create_household e join_household, as mesmas funções do banco que o PWA usa).
-   Usada na tela de quem ainda não tem casa (app/casas.tsx) e em Eu › Minhas casas. */
+   Usada na tela de quem ainda não tem casa (app/casas.tsx) e em Eu › Minhas casas. Como o SHEETS.addhouse do PWA: o seu emoji
+   nessa casa (o avatar de quem não tem foto), o apelido e, ao criar, o nome (com ideias prontas) e o emoji da casa. */
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import { Botao, Campo, Segmentado, Texto } from '@/components/ui';
+import { Avatar } from '@/components/Avatar';
+import { Botao, Campo, Fichas, Segmentado, Texto } from '@/components/ui';
 import { pedirConvite } from '@/dados/convite';
+import { gravarLinha } from '@/dados/fila';
+import { NOMES_CASA } from '@/dados/regras/boasvindas';
+import { EMOJIS_CASA, primeiroEmoji } from '@/dados/regras/editarCasa';
+import { EMOJIS_VOCE } from '@/dados/regras/perfil';
+import { cn } from '@/lib/cn';
 import { useSessao } from '@/dados/sessao';
 import { supabase } from '@/dados/supabase';
 
@@ -17,6 +24,8 @@ export function NovaCasa({ inicial = 'criar', fixo, apelidoInicial = '', aoEntra
   const [apelido, setApelido] = useState(apelidoInicial);
   const [nome, setNome] = useState('');
   const [codigo, setCodigo] = useState('');
+  const [emoji, setEmoji] = useState<string>(EMOJIS_VOCE[0]);
+  const [emojiCasa, setEmojiCasa] = useState(EMOJIS_CASA[0]);
   const [erro, setErro] = useState<{ apelido?: string; nome?: string; codigo?: string; geral?: string }>({});
   const [enviando, setEnviando] = useState(false);
 
@@ -30,15 +39,19 @@ export function NovaCasa({ inicial = 'criar', fixo, apelidoInicial = '', aoEntra
     setEnviando(true); // criar casa precisa da resposta do banco (o id): não entra na fila
     const r =
       modo === 'criar'
-        ? await supabase.rpc('create_household', { p_name: nome.trim(), p_display_name: apelido.trim(), p_avatar: '🙂' })
-        : await supabase.rpc('join_household', { p_code: codigo.trim().toUpperCase(), p_display_name: apelido.trim(), p_avatar: '🙂' });
+        ? await supabase.rpc('create_household', { p_name: nome.trim(), p_display_name: apelido.trim(), p_avatar: emoji })
+        : await supabase.rpc('join_household', { p_code: codigo.trim().toUpperCase(), p_display_name: apelido.trim(), p_avatar: emoji });
     setEnviando(false);
     const id = (r.data as { id?: string } | null)?.id;
     if (r.error || !id) {
       if (r.status === 0) return setErro({ geral: 'Sem internet. Conecte e tente de novo.' });
       return setErro(modo === 'entrar' ? { codigo: 'Esse código não abriu nenhuma casa. Confira com quem te convidou.' } : { geral: 'Não deu para criar a casa agora. Tente de novo.' });
     }
-    if (modo === 'criar') pedirConvite(id);
+    if (modo === 'criar') {
+      /* o emoji da casa aparece no ranking de casas; vai pela fila, como no Editar casa */
+      if (emojiCasa !== '🏠') gravarLinha('households', { id }, { patch: { avatar: emojiCasa } }, id);
+      pedirConvite(id);
+    }
     escolherCasa(id);
     await recarregar();
     aoEntrar?.(modo);
@@ -51,9 +64,18 @@ export function NovaCasa({ inicial = 'criar', fixo, apelidoInicial = '', aoEntra
           <Segmentado rotulo="Criar casa ou entrar com código" opcoes={[['criar', 'Criar casa'], ['entrar', 'Entrar com código']]} valor={modo} aoMudar={setModo} />
         </View>
       )}
-      <Campo rotulo="Seu apelido" value={apelido} onChangeText={setApelido} maxLength={20} autoCapitalize="words" erro={erro.apelido} />
+      {/* você nessa casa: o emoji (quem não tem foto aparece com ele) e o apelido */}
+      <View className="mb-2 items-center">
+        <Avatar nome={apelido || 'Você'} tamanho={72} emoji={emoji} />
+      </View>
+      <GradeDeEmojis rotulo="Seu emoji nessa casa" emojis={EMOJIS_VOCE} valor={emoji} aoEscolher={setEmoji} />
+      <Campo rotulo="Seu apelido nessa casa" value={apelido} onChangeText={setApelido} maxLength={20} autoCapitalize="words" erro={erro.apelido} />
       {modo === 'criar' ? (
-        <Campo rotulo="Nome da casa" placeholder="Apê da Vila" value={nome} onChangeText={setNome} maxLength={40} erro={erro.nome} />
+        <>
+          <Campo rotulo="Nome da casa" placeholder="Apê da Vila" value={nome} onChangeText={setNome} maxLength={40} erro={erro.nome} />
+          <Fichas rotulo="Ideias de nome" opcoes={NOMES_CASA.map(n => [n, n] as [string, string])} valor={nome} aoTocar={setNome} className="-mt-2 mb-6" />
+          <GradeDeEmojis rotulo="Emoji da casa" nota="Aparece no ranking de casas." emojis={EMOJIS_CASA} valor={emojiCasa} aoEscolher={setEmojiCasa} />
+        </>
       ) : (
         <Campo rotulo="Código de convite" placeholder="ABC123" value={codigo} onChangeText={setCodigo} autoCapitalize="characters" autoCorrect={false} erro={erro.codigo} />
       )}
@@ -63,6 +85,35 @@ export function NovaCasa({ inicial = 'criar', fixo, apelidoInicial = '', aoEntra
         </Texto>
       ) : null}
       <Botao titulo={modo === 'criar' ? 'Criar casa' : 'Entrar na casa'} onPress={enviar} enviando={enviando} className="mb-6" />
+    </View>
+  );
+}
+
+/* os emojis sugeridos numa grade de 6, como no Editar casa; o escolhido fica no tom suave */
+function GradeDeEmojis({ rotulo, nota, emojis, valor, aoEscolher }: { rotulo: string; nota?: string; emojis: readonly string[]; valor: string; aoEscolher: (e: string) => void }) {
+  return (
+    <View className="mb-6">
+      <Texto estilo="detalhe" tom="suave" className="mb-1 px-2">
+        {rotulo}
+      </Texto>
+      <View className="flex-row flex-wrap" accessibilityRole="radiogroup" accessibilityLabel={rotulo}>
+        {emojis.map(e => (
+          <Pressable
+            key={e}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: valor === e }}
+            accessibilityLabel={`Usar ${e}`}
+            onPress={() => aoEscolher(primeiroEmoji(e))}
+            className={cn('h-[48px] w-1/6 items-center justify-center rounded-full active:opacity-70', valor === e ? 'bg-primary/15' : '')}>
+            <Texto className="text-[24px] leading-[30px]">{e}</Texto>
+          </Pressable>
+        ))}
+      </View>
+      {nota ? (
+        <Texto estilo="detalhe" tom="suave" className="mt-1 px-2">
+          {nota}
+        </Texto>
+      ) : null}
     </View>
   );
 }

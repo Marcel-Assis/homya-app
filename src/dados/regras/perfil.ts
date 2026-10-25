@@ -17,6 +17,8 @@ export const LEVELS: [number, string][] = [
   [3500, 'Lenda do lar'],
 ];
 /* a borda n é liberada no nível n (nomes diferentes das ligas, para não confundir) */
+/* os emojis sugeridos para você (EMOJI_IDEAS do PWA): o avatar de quem não tem foto */
+export const EMOJIS_VOCE = ['🙂', '😎', '🦊', '🐼', '🐯', '🦄', '🐙', '🌵', '🔥', '⚡', '🍀', '🚀', '🐱', '🐶', '🌻', '🎧'] as const;
 export const BORDERS = ['Sem borda', 'Cobre', 'Areia', 'Mel', 'Coral', 'Jade', 'Lavanda', 'Turquesa', 'Harmonia', 'Cristal'];
 export const STEP_TITLE = 'Morador oficial',
   STEP_BORDER = 11,
