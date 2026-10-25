@@ -3,7 +3,7 @@
    outros fizeram nos últimos 3 dias), as páginas da Casa (MaisDaCasa) e quem mora, com o convite. Pontos, meta, prêmio e liga só com
    "Pontos e ranking" ligado (gameOn do PWA). */
 import { useEffect, useState } from 'react';
-import { Pressable, Share, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ChevronRight, Copy, Plus, ShoppingCart, Sparkles, Trophy, UserPlus, Vote } from 'lucide-react-native';
 import * as Clipboard from 'expo-clipboard';
@@ -17,6 +17,7 @@ import { JanelaPerfil } from '@/components/eu/Perfil';
 import { Barra, Botao, Capa, FioDoAlto, Grupo, Icone, Linha, Texto, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCasa } from '@/dados/casa';
+import { useConvite } from '@/dados/convite';
 import { useDados } from '@/dados/dados';
 import { useLugarNaLiga } from '@/dados/liga';
 import {
@@ -64,19 +65,10 @@ export default function Casa() {
     if (guardar) guardarMetaDaSemana(guardar.goal);
   }, [guardar?.ws, guardar?.goal]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const { codigo: convite, mandar: convidar } = useConvite();
+
   if (!casa || !ctx || !eu) return null;
   const nome = dados.casa.nome || casa.name;
-  const convite = dados.casa.convite || casa.invite_code;
-  const convidar = async () => {
-    if (!convite) return;
-    const url = `https://homya.app/?convite=${encodeURIComponent(convite)}`;
-    try {
-      await Share.share({ message: `Entra na nossa casa “${nome}” no Homya, para dividirmos tarefas e compras: ${url}`, url, title: 'Convite para o Homya' });
-    } catch {
-      await Clipboard.setStringAsync(url);
-      aviso('Link do convite copiado');
-    }
-  };
   const eventos = naCasa(ctx, { compras: dados.compras, pagamentos: dados.pagamentos, contas: dados.contas, recados: dados.recados }, jogo).slice(0, 6);
   const fax = proximaFaxina(ctx);
   const naLista = dados.compras.filter(i => !i.checked).length;
