@@ -36,6 +36,7 @@ export default function Abas() {
             <Tabs.Screen name="plano" options={{ title: 'Plano do mês' }} />
             <Tabs.Screen name="carro" options={{ title: 'Carro' }} />
             <Tabs.Screen name="projeto/[id]" options={{ title: 'Projeto' }} getId={({ params }) => (params as { id?: string } | undefined)?.id} />
+            <Tabs.Screen name="comodo/[id]" options={{ title: 'Cômodo' }} getId={({ params }) => (params as { id?: string } | undefined)?.id} />
             {/* as páginas do Eu (cada uma precisa estar aqui: sem a linha, o endereço cai no Hoje) */}
             <Tabs.Screen name="eu/perfil/index" options={{ title: 'Perfil' }} />
             <Tabs.Screen name="eu/perfil/titulo" options={{ title: 'Título' }} />

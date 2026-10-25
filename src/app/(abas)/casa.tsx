@@ -86,7 +86,7 @@ export default function Casa() {
       }>
       {jogo ? <CapaDaSemana ctx={ctx} aoTocar={() => setMeta(true)} /> : null}
 
-      <Comodos ctx={ctx} podeCasa={podeCasa} aoAbrir={setComodo} />
+      <Comodos ctx={ctx} podeCasa={podeCasa} aoAbrir={id => (id === 'novo' ? setComodo(id) : router.navigate({ pathname: '/comodo/[id]', params: { id } }))} />
 
       <Grupo>
         <Linha icone={ShoppingCart} titulo="Lista de compras" valor={naLista ? `${naLista} ${naLista === 1 ? 'item' : 'itens'}` : ''} aoTocar={() => router.navigate('/compras')} />
