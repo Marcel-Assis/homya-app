@@ -31,6 +31,8 @@ export type Pedido = {
   hoje: boolean;
   ord: 1 | 2 | 3;
   lista?: boolean;
+  /* só no sino, não no Hoje (a liga no sábado: no Hoje só no domingo, quando fecha) */
+  soSino?: boolean;
   /* a tarefa passada: nova desde a última vez que você abriu o sino */
   novo?: boolean;
 };
@@ -79,7 +81,7 @@ export function pedidos(e: Entrada): Pedido[] {
 
   /* a liga no fim de semana: na zona de queda ou perto de subir (só avisa; abre Pontos e prêmios) */
   const lg = e.jogo && !e.solo ? pedidoDaLiga(e.ranking ?? null, new Date(agora)) : null;
-  if (lg) out.push({ id: 'liga', k: 'liga', texto: lg.texto, sub: lg.sub, tom: lg.hoje ? 'atencao' : undefined, hoje: lg.hoje, ord: 3 });
+  if (lg) out.push({ id: 'liga', k: 'liga', texto: lg.texto, sub: lg.sub, tom: lg.hoje ? 'atencao' : undefined, hoje: lg.hoje, soSino: !lg.hoje, ord: 3 });
 
   /* votações em que é a sua vez */
   for (const p of pedidosDaCasa(c, e.jogo))
@@ -193,7 +195,7 @@ export function pedidos(e: Entrada): Pedido[] {
 export const numeroDoSino = (ps: Pedido[]) => ps.filter(p => p.k !== 'tarefa' || p.novo).length;
 /* o Hoje: o que vence hoje vai inteiro no alto (um só); a linha "Para você responder" aparece quando há outro fora da vista */
 export function pedidosDoHoje(ps: Pedido[]) {
-  const xs = ps.filter(p => p.k !== 'tarefa'),
+  const xs = ps.filter(p => p.k !== 'tarefa' && !p.soSino),
     alto = xs.find(p => p.hoje) ?? null;
   return { alto, resto: xs.filter(p => p !== alto && !p.lista), n: xs.length };
 }
