@@ -434,10 +434,19 @@ export function ProximoPasso() {
   );
 }
 
-/* ---------- Editar Hoje: "Editar" discreto no fim, como o Editar Resumo do Saúde ---------- */
+/* ---------- Editar Hoje: "Editar" discreto no fim, como o Editar Resumo do Saúde; abre a página Editar Hoje ---------- */
 export function EditarHoje() {
+  const router = useRouter();
+  return (
+    <View className="mb-6 items-center">
+      <Botao titulo="Editar" tipo="texto" pequeno onPress={() => router.push('/hoje/editar')} accessibilityLabel="Editar Hoje" />
+    </View>
+  );
+}
+
+/* a página Editar Hoje (rota /hoje/editar): o que aparece no seu Hoje, como nos Ajustes do iPhone; cada chave grava na hora */
+export function ConteudoEditarHoje() {
   const { dados, eu } = useDados();
-  const [aberta, setAberta] = useState(false);
   const { ligado, trocar } = useTela('hoje');
   const m = dados.membros.find(x => x.user_id === eu);
   const varios = dados.membros.length > 1;
@@ -445,57 +454,43 @@ export function EditarHoje() {
   /* as contas só para quem vê Dinheiro; os hábitos, com a aba ligada */
   const dentro = DENTRO_DO_HOJE.filter(([k]) => (k === 'contas' ? permDe(m, 'bills') && !(dados.perfil.ocultos || []).includes('bills') : !(dados.perfil.ocultos || []).includes('goals')));
   return (
-    <View className="mb-6 items-center">
-      <Botao titulo="Editar" tipo="texto" pequeno onPress={() => setAberta(true)} accessibilityLabel="Editar Hoje" />
-      <Janela aberta={aberta} titulo="Editar Hoje" aoFechar={() => setAberta(false)}>
-        <Texto tom="suave" className="mb-4 px-1">
-          Escolha o que aparece no seu Hoje.
-        </Texto>
-        <Grupo rotulo="Blocos">
-          {BLOCOS_HOJE.map(([k, nome, padrao]) => (
+    <>
+      <Grupo rotulo="Blocos">
+        {BLOCOS_HOJE.map(([k, nome, padrao]) => (
+          <LinhaChave key={k} titulo={nome} ligado={ligado(k, padrao)} aoMudar={v => trocar(k, v, padrao)} />
+        ))}
+      </Grupo>
+      {dentro.length ? (
+        <Grupo rotulo="Dentro de “Para hoje”" nota="Só muda para você, em todos os seus aparelhos. Nada é apagado.">
+          {dentro.map(([k, nome, padrao]) => (
             <LinhaChave key={k} titulo={nome} ligado={ligado(k, padrao)} aoMudar={v => trocar(k, v, padrao)} />
           ))}
         </Grupo>
-        {dentro.length ? (
-          <Grupo rotulo="Dentro de “Para hoje”" nota="Só muda para você, em todos os seus aparelhos. Nada é apagado.">
-            {dentro.map(([k, nome, padrao]) => (
-              <LinhaChave key={k} titulo={nome} ligado={ligado(k, padrao)} aoMudar={v => trocar(k, v, padrao)} />
-            ))}
-          </Grupo>
-        ) : null}
-        {/* focoEu do PWA (Ajustes › O Homya mostra primeiro): muda como o Hoje termina; morando sozinho(a), não se aplica */}
-        {varios ? (
-          <Grupo
-            rotulo="O Homya mostra primeiro"
-            nota={
-              foco
-                ? 'O Hoje termina na Sua semana, com o que acontece na casa numa linha embaixo. A Liga, o prêmio e a Casa inteira continuam a um toque.'
-                : 'O Hoje termina na linha da casa, com a meta e o prêmio da semana.'
-            }>
-            <View className="p-2">
-              <Segmentado
-                rotulo="O Homya mostra primeiro"
-                opcoes={[
-                  ['eu', 'O que é meu'],
-                  ['casa', 'A casa toda'],
-                ]}
-                valor={foco ? 'eu' : 'casa'}
-                aoMudar={v => trocar('foco', v === 'eu', false)}
-              />
-            </View>
-          </Grupo>
-        ) : null}
-        <Botao titulo="Pronto" onPress={() => setAberta(false)} />
-      </Janela>
-    </View>
+      ) : null}
+      {/* focoEu do PWA (Ajustes › O Homya mostra primeiro): muda como o Hoje termina; morando sozinho(a), não se aplica */}
+      {varios ? (
+        <Grupo
+          rotulo="O Homya mostra primeiro"
+          nota={
+            foco
+              ? 'O Hoje termina na Sua semana, com o que acontece na casa numa linha embaixo. A Liga, o prêmio e a Casa inteira continuam a um toque.'
+              : 'O Hoje termina na linha da casa, com a meta e o prêmio da semana.'
+          }>
+          <View className="p-2">
+            <Segmentado
+              rotulo="O Homya mostra primeiro"
+              opcoes={[
+                ['eu', 'O que é meu'],
+                ['casa', 'A casa toda'],
+              ]}
+              valor={foco ? 'eu' : 'casa'}
+              aoMudar={v => trocar('foco', v === 'eu', false)}
+            />
+          </View>
+        </Grupo>
+      ) : null}
+    </>
   );
-}
-
-/* "O que é meu" (focoEu do PWA): só com mais gente na casa */
-export function useFocoEu() {
-  const { dados } = useDados();
-  const { ligado } = useTela('hoje');
-  return dados.membros.length > 1 && ligado('foco', false);
 }
 
 /* ---------- Próximos dias (desligado por padrão: o lugar deles é Tarefas): quantas tarefas suas nos próximos 7 dias ---------- */
