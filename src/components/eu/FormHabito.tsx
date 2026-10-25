@@ -13,6 +13,9 @@ import { MAX_ATIVOS, type Habito } from '@/dados/regras/habitos';
 import { meusAtivos } from '@/dados/regras/habitos/progresso';
 import { TIPOS } from '@/dados/regras/habitos/tipos';
 import { MODELOS, OPCOES_MODELO } from '@/dados/regras/habitos/treino';
+import { agendaEmTarefas, itensDaAgenda } from '@/dados/regras/habitos/agenda';
+import { JANELAS } from '@/dados/regras/habitos/jejum';
+import { useAgendaDoHabito } from '@/dados/agendaHabito';
 import { HORAS_ESTUDO } from '@/dados/regras/habitos/estudo';
 import { CONTRACEPTIVOS } from '@/dados/regras/habitos/ciclo';
 import { lerData } from '@/dados/regras/carro';
@@ -55,6 +58,7 @@ const PADRAO: Record<string, Partial<Form>> = {
   fight: { fpre: '3x3', frest: '60', ft: '3', fwd: [], fwarn: true },
   read: { pages: '20' },
   quit: { title: '', qdays: '30', qcost: '' },
+  fast: { jh: '16', jd: '5' },
   cycle: { clen: '28', cdur: '5', bct: '', bch: '08:00' },
   sleep: { smodeSono: 'hours', hours: '8', bed: '23:00', wake: '07:00', days: [0, 1, 2, 3, 4, 5, 6] },
 };
@@ -78,6 +82,10 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
   const [prova, setProva] = useState(() => (f.exam ? curto(f.exam) : ''));
   const [ultima, setUltima] = useState('');
   const lin = useAberta();
+  /* a agenda em Tarefas (treino, corrida, luta e estudo com dias): nova, liga; na edição, como está em Tarefas */
+  const comAgenda = ['gym', 'run', 'fight', 'study'].includes(kind);
+  const porNaAgenda = useAgendaDoHabito();
+  const [mkTask, setMkTask] = useState(() => (g ? agendaEmTarefas(itensDaAgenda(g), dados.tarefas, eu || '') : true));
   const mudar = (k: keyof Form, v: unknown) => (setF(x => ({ ...x, [k]: v })), erro?.campo === k && setErro(null));
   const e = (k: string) => (erro?.campo === k ? erro.frase : null);
   /* o campo de número: liga ao formulário e mostra a frase embaixo */
@@ -114,14 +122,20 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
       return setErro({ campo: 'title', frase: `Você já tem ${MAX_ATIVOS} hábitos ativos. Pause ou conclua um para começar outro.` });
     const r = montarHabito(F, g, sozinho, hoje);
     if ('erro' in r) return setErro(r.erro);
+    const agenda = () =>
+      comAgenda
+        ? porNaAgenda(mkTask ? itensDaAgenda({ kind, title: String(r.row.title ?? g?.title ?? ''), cfg: (r.row.cfg as Habito['cfg']) ?? g?.cfg ?? null }) : [], g ? itensDaAgenda(g) : [])
+        : { n: 0, desfazer: () => {} };
     if (g) {
-      const desfazer = salvar(g, r.row);
+      const desfazer = salvar(g, r.row),
+        A = agenda();
       aoFim(g.id);
-      return aviso('Hábito salvo', { desfazer });
+      return aviso('Hábito salvo', { desfazer: () => (A.desfazer(), desfazer()) });
     }
     const { g: novo, desfazer } = criar(r.row, r.tarefa);
+    const A = agenda();
     aoFim(novo?.id ?? null);
-    aviso(`${r.row.title} começou${r.tarefa ? ' · a tarefa está em Tarefas' : ''}`, { desfazer });
+    aviso(`${r.row.title} começou${r.tarefa || A.n ? ' · as tarefas estão em Tarefas' : ''}`, { desfazer: () => (A.desfazer(), desfazer()) });
   };
 
   const nomeCampo = (
@@ -565,6 +579,24 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
         </>
       ) : null}
 
+      {kind === 'fast' ? (
+        <>
+          <Rotulo>Janela</Rotulo>
+          <Fichas rotulo="Janela do jejum" className="mb-2" opcoes={JANELAS} valor={f.jh} aoTocar={v => mudar('jh', v)} />
+          <Nota>{`${f.jh || 16} horas sem comer e ${Math.max(0, 24 - Number(f.jh || 16))} para comer. O 16:8 é o mais comum para começar.`}</Nota>
+          <Erro frase={e('jh')} />
+          <Rotulo>Dias na semana</Rotulo>
+          <Fichas
+            rotulo="Dias de jejum na semana"
+            className="mb-2"
+            opcoes={['3', '5', '7'].map(v => [v, v === '7' ? 'Todo dia' : `${v} dias`] as [string, string])}
+            valor={f.jd}
+            aoTocar={v => mudar('jd', v)}
+          />
+          <Erro frase={e('jd')} />
+          <Nota>Jejum não é para todo mundo: grávidas, quem amamenta, tem diabetes ou já teve transtorno alimentar deve falar antes com um médico.</Nota>
+        </>
+      ) : null}
       {kind === 'quit' ? (
         <>
           <Rotulo>Chegar a quantos dias sem</Rotulo>
@@ -667,7 +699,7 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
         <Campo rotulo="Por que isso importa (opcional)" value={f.why ?? ''} onChangeText={t => mudar('why', t)} maxLength={140} placeholder="Para ter mais energia" />
       )}
 
-      {sozinho || kind === 'mood' || kind === 'cycle' || kind === 'quit' ? null : (
+      {sozinho || kind === 'mood' || kind === 'cycle' || kind === 'quit' || kind === 'fast' ? null : (
         <>
           <Grupo>
             <QuemVe soEu={!!f.priv} aoMudar={v => mudar('priv', v)} aberta={lin.aberta === 've'} aoAbrir={() => lin.abrir('ve')} />
@@ -715,11 +747,19 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
             : null
         }
       />
+      {comAgenda ? (
+        <Grupo nota={`Uma tarefa só sua em cada dia ${kind === 'study' ? 'de cada matéria' : kind === 'gym' ? 'de cada treino' : 'escolhido'}. Concluir a tarefa já marca o hábito.`}>
+          <LinhaChave titulo="Pôr em Tarefas" ligado={mkTask} aoMudar={setMkTask} />
+        </Grupo>
+      ) : null}
       <Botao titulo={g ? 'Salvar' : 'Começar'} onPress={salvarForm} />
     </View>
   );
 }
 
+/* o modelo que o plano ainda segue (os mesmos treinos, na mesma ordem): a ficha fica marcada até a pessoa mudar os nomes */
+const modeloDoPlano = (plan: { n: string }[]) =>
+  Object.keys(MODELOS).find(k => MODELOS[k].length === plan.length && MODELOS[k].every((p, i) => p.n === plan[i].n)) ?? null;
 /* os treinos da semana: o modelo pronto (AB, ABC…) e cada treino com os dias e os exercícios, um por linha */
 function PlanoTreino({ f, mudar, erro, novo }: { f: Form; mudar: (k: keyof Form, v: unknown) => void; erro: string | null; novo: boolean }) {
   const plan = f.plan || [];
@@ -737,7 +777,7 @@ function PlanoTreino({ f, mudar, erro, novo }: { f: Form; mudar: (k: keyof Form,
             rotulo="Modelo de treino"
             className="mb-5"
             opcoes={OPCOES_MODELO}
-            valor={null}
+            valor={modeloDoPlano(plan)}
             aoTocar={k =>
               mudar(
                 'plan',

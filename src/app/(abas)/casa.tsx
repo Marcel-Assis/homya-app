@@ -13,7 +13,6 @@ import { IconeComodo } from '@/components/casa/IconeComodo';
 import { JanelaComodo, JanelaFaxina, JanelaMeta, JanelaVoto } from '@/components/casa/Janelas';
 import { EditarLinhasDaCasa, MaisDaCasa } from '@/components/casa/Mais';
 import { JanelaMorador } from '@/components/casa/Morador';
-import { JanelaPerfil } from '@/components/eu/Perfil';
 import { Barra, Botao, Capa, FioDoAlto, Grupo, Icone, Linha, Texto, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCasa } from '@/dados/casa';
@@ -55,7 +54,6 @@ export default function Casa() {
   const [comodo, setComodo] = useState<string | null>(null);
   const [voto, setVoto] = useState<Voto | null>(null);
   const [morador, setMorador] = useState<string | null>(null);
-  const [perfil, setPerfil] = useState(false);
   const jogo = !(dados.perfil.ocultos || []).includes('game');
   const parados = (dados.perfil.parados ?? []).filter(u => u !== eu);
 
@@ -88,7 +86,7 @@ export default function Casa() {
       }>
       {jogo ? <CapaDaSemana ctx={ctx} aoTocar={() => setMeta(true)} /> : null}
 
-      <Comodos ctx={ctx} podeCasa={podeCasa} aoAbrir={setComodo} />
+      <Comodos ctx={ctx} podeCasa={podeCasa} aoAbrir={id => (id === 'novo' ? setComodo(id) : router.navigate({ pathname: '/comodo/[id]', params: { id } }))} />
 
       <Grupo>
         <Linha icone={ShoppingCart} titulo="Lista de compras" valor={naLista ? `${naLista} ${naLista === 1 ? 'item' : 'itens'}` : ''} aoTocar={() => router.navigate('/compras')} />
@@ -111,7 +109,7 @@ export default function Casa() {
             key={m.user_id}
             accessibilityRole="button"
             accessibilityLabel={`${m.user_id === eu ? 'Você' : m.display_name}, ${parados.includes(m.user_id) ? `${PARADO_DIAS} dias sem abrir o app` : ehDependente(m) ? 'dependente' : 'responsável'}`}
-            onPress={() => (m.user_id === eu ? setPerfil(true) : setMorador(m.user_id))}
+            onPress={() => (m.user_id === eu ? router.push('/eu/perfil') : setMorador(m.user_id))}
             className="min-h-toque flex-row items-center gap-3 px-4 py-2 active:bg-accent">
             <Avatar nome={m.display_name} tamanho={32} foto={m.photo} emoji={m.avatar} borda={m.border} />
             <Texto className="flex-1" numberOfLines={1}>
@@ -144,7 +142,6 @@ export default function Casa() {
       <JanelaComodo id={comodo} aoFechar={() => setComodo(null)} />
       <JanelaVoto voto={voto} aoFechar={() => setVoto(null)} />
       <JanelaMorador uid={morador} aoFechar={() => setMorador(null)} />
-      {perfil ? <JanelaPerfil aberta aoFechar={() => setPerfil(false)} /> : null}
     </Tela>
   );
 }
@@ -248,7 +245,7 @@ function Comodos({ ctx, podeCasa, aoAbrir }: { ctx: CtxCasa; podeCasa: boolean; 
               {/* o cartão branco com borda fina e a linha de degradê no alto, na cor do gráfico de cada cômodo (como os hábitos do Eu) */}
               <FioDoAlto de={degradeDe(cores, cor)} />
               <View className="gap-1.5">
-                <IconeComodo id={r.id} nome={r.n} tamanho={18} cor={cor} />
+                <IconeComodo id={r.id} nome={r.n} icone={r.i} tamanho={18} cor={cor} />
                 {/* nome e situação guardam sempre duas linhas: a barra fica na mesma altura em todos os cartões (344 px quebra "Área de serviço") */}
                 <Texto estilo="detalhe" className="min-h-[36px] font-semi leading-[18px]" numberOfLines={2}>
                   {r.n}

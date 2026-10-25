@@ -35,7 +35,7 @@ import {
   type Voto,
 } from '@/dados/regras/casa';
 import { deYmd, DIAS_SEMANA, diaFalado, hojeStr } from '@/lib/datas';
-import { IconeComodo } from './IconeComodo';
+import { EscolhaDoIcone, IconeComodo, chaveDoIcone } from './IconeComodo';
 
 function Nota({ children }: { children: string }) {
   return (
@@ -225,6 +225,7 @@ function UmComodo({ r, aoFechar }: { r: Comodo | null; aoFechar: () => void }) {
   const { concluir } = useDados();
   const aviso = useAviso();
   const [nome, setNome] = useState(r?.n ?? '');
+  const [icone, setIcone] = useState<string | null>(r?.i ?? null);
   const [erro, setErro] = useState<string | null>(null);
   if (!ctx) return null;
   const lista = comodosDe(ctx.info);
@@ -241,6 +242,7 @@ function UmComodo({ r, aoFechar }: { r: Comodo | null; aoFechar: () => void }) {
               .replace(/[^a-z0-9]/g, '')
               .slice(0, 8),
             n,
+            ...(icone ? { i: icone } : {}),
           },
         ];
     const desfazer = salvarComodos(nova);
@@ -251,6 +253,8 @@ function UmComodo({ r, aoFechar }: { r: Comodo | null; aoFechar: () => void }) {
     return (
       <View>
         <Campo rotulo="Nome" value={nome} onChangeText={v => (setNome(v), setErro(null))} placeholder="Ex.: Quarto da Ana" maxLength={30} autoFocus erro={erro} />
+        {/* sem escolha, o ícone segue o nome (Quarto da Ana → cama) */}
+        <EscolhaDoIcone valor={icone ?? chaveDoIcone('', nome)} aoEscolher={setIcone} />
         <Botao titulo="Adicionar cômodo" onPress={salvar} />
       </View>
     );
@@ -260,7 +264,7 @@ function UmComodo({ r, aoFechar }: { r: Comodo | null; aoFechar: () => void }) {
   return (
     <View>
       <View className="mb-6 flex-row items-center gap-4 px-2">
-        <IconeComodo id={r.id} nome={r.n} tamanho={28} />
+        <IconeComodo id={r.id} nome={r.n} icone={r.i} tamanho={28} />
         <View className="flex-1 gap-2">
           <Texto estilo="detalhe" tom="suave">
             {[F ? `${Math.round(F.p * 100)}% em dia` : null, U ? U.texto : 'nada feito ainda'].filter(Boolean).join(' · ')}

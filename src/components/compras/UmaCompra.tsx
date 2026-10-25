@@ -1,10 +1,10 @@
 /* Uma compra do Histórico (SHEETS.purchase do PWA): o que veio, com o preço, e "Repetir na lista". A compra se corrige ali:
    tocar num item corrige o nome, a quantidade, o preço e a marca (ou tira da compra); "Incluir item esquecido"; Data e mercado
-   e Desconto em Mais opções; Excluir compra com Desfazer. O total se ajusta sozinho. Abre em Compras e no Histórico. */
+   e Desconto em Mais opções; Excluir compra com Desfazer. O total se ajusta sozinho. É uma página (/compras/compra/[id]). */
 import { useState } from 'react';
 import { Calendar, Plus, Receipt } from 'lucide-react-native';
 
-import { Botao, Campo, Fichas, Grupo, Janela, Linha, Texto, useAviso } from '@/components/ui';
+import { Botao, Campo, Capa, Fichas, Grupo, Janela, Linha, Texto, useAviso } from '@/components/ui';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { useIdas } from '@/dados/idas';
@@ -16,28 +16,25 @@ import { CampoDinheiro, Rotulo, valorEscrito } from './pecas';
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
 type Pag = { p: 'inicio' } | { p: 'item'; it: ItemCompra | null } | { p: 'meta' } | { p: 'desconto' };
 
-export function JanelaCompra({ ida: ida0, aoFechar }: { ida: Compra | null; aoFechar: () => void }) {
-  const { dados } = useDados();
+/* a página da compra (/compras/compra/[id]): a capa com o total, os itens, Mais opções, Repetir na lista e Excluir compra.
+   Corrigir um item, Data e mercado e Desconto abrem na janela curta, como mudar uma coisa */
+export function PaginaCompra({ ida, aoSair }: { ida: Compra; aoSair: () => void }) {
   const [pg, setPg] = useState<Pag>({ p: 'inicio' });
-  /* a compra viva (o total muda com as correções); excluída, fecha */
-  const ida = ida0 ? (dados.idas.find(c => c.id === ida0.id) ?? null) : null;
-  const fechar = () => (setPg({ p: 'inicio' }), aoFechar());
   const voltar = () => setPg({ p: 'inicio' });
-  const titulo = pg.p === 'item' ? (pg.it ? 'Corrigir item' : 'Item esquecido') : pg.p === 'meta' ? 'Data e mercado' : pg.p === 'desconto' ? 'Desconto' : ida ? `${ida.store || 'Mercado'}, ${curto(ida.purchased_on)}` : '';
+  const titulo = pg.p === 'item' ? (pg.it ? 'Corrigir item' : 'Item esquecido') : pg.p === 'meta' ? 'Data e mercado' : 'Desconto';
   return (
-    <Janela aberta={!!ida} titulo={titulo} aoFechar={fechar} aoVoltar={pg.p === 'inicio' ? undefined : voltar}>
-      {ida ? (
-        pg.p === 'item' ? (
+    <>
+      <Inicio ida={ida} abrir={setPg} aoFechar={aoSair} />
+      <Janela aberta={pg.p !== 'inicio'} titulo={titulo} aoFechar={voltar}>
+        {pg.p === 'item' ? (
           <ItemDaCompra key={pg.it?.id ?? 'novo'} ida={ida} it={pg.it} pronto={voltar} />
         ) : pg.p === 'meta' ? (
           <DataEMercado ida={ida} pronto={voltar} />
         ) : pg.p === 'desconto' ? (
           <Desconto ida={ida} pronto={voltar} />
-        ) : (
-          <Inicio ida={ida} abrir={setPg} aoFechar={fechar} />
-        )
-      ) : null}
-    </Janela>
+        ) : null}
+      </Janela>
+    </>
   );
 }
 
@@ -50,12 +47,17 @@ function Inicio({ ida, abrir, aoFechar }: { ida: Compra; abrir: (p: Pag) => void
   const desc = Number(ida.discount || 0);
   return (
     <>
-      <Texto estilo="numero" className="px-2">
-        {brl(Number(ida.total))}
-      </Texto>
-      <Texto tom="suave" className="mb-5 px-2">
-        {[diaFalado(ida.purchased_on), n(ida.item_count, 'item', 'itens'), desc > 0 ? `${brl(desc)} de desconto` : ''].filter(Boolean).join(' · ')}
-      </Texto>
+      <Capa className="mb-4">
+        <Texto estilo="rotulo" className="text-capa-texto opacity-75">
+          {diaFalado(ida.purchased_on)}
+        </Texto>
+        <Texto estilo="titulo" className="mt-2 font-regular text-capa-texto">
+          {brl(Number(ida.total))}
+        </Texto>
+        <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">
+          {[n(ida.item_count, 'item', 'itens'), desc > 0 ? `${brl(desc)} de desconto` : ''].filter(Boolean).join(' · ')}
+        </Texto>
+      </Capa>
       <Grupo nota="Toque num item para corrigir o nome, a quantidade, o preço ou a marca: o total se ajusta.">
         {itens.map(i => (
           <Linha

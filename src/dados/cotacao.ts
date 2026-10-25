@@ -48,3 +48,59 @@ export function useCotacao(casa: DaCasa, precisa: boolean) {
   }, [casa, precisa]);
   return useMemo(() => juntarCotacao(loc, casa), [loc, casa]);
 }
+
+/* ---------- o painel de Cotações das Análises (fxBoxHtml): dólar, euro, bitcoin, ethereum e ouro, só para consulta ----------
+   Busca só quando o painel abre, e guarda no aparelho por 6 horas. O ouro vem por onça e vira por grama. */
+export type ItemCotacao = { v: number; pct: number };
+export type Painel = { at: number; q: Partial<Record<'USD' | 'EUR' | 'BTC' | 'ETH' | 'XAU', ItemCotacao>> };
+export const PAINEL: ['USD' | 'EUR' | 'BTC' | 'ETH' | 'XAU', string, string][] = [
+  ['USD', 'Dólar', 'US$ 1'],
+  ['EUR', 'Euro', '€ 1'],
+  ['BTC', 'Bitcoin', '1 BTC'],
+  ['ETH', 'Ethereum', '1 ETH'],
+  ['XAU', 'Ouro', '1 grama'],
+];
+const CHAVE_PAINEL = 'homya-fx-painel';
+type Resposta = Record<string, { bid?: string; pctChange?: string } | undefined>;
+export function lerPainel(j: Resposta, ouro: Resposta | null, agora = Date.now()): Painel | null {
+  const q: Painel['q'] = {};
+  for (const k of ['USD', 'EUR', 'BTC', 'ETH'] as const) {
+    const x = j[`${k}BRL`];
+    if (x && Number(x.bid) > 0) q[k] = { v: Number(x.bid), pct: Number(x.pctChange) || 0 };
+  }
+  const o = ouro?.XAUBRL;
+  if (o && Number(o.bid) > 0) {
+    const v = Number(o.bid);
+    q.XAU = { v: v > 5000 ? v / 31.1035 : v, pct: Number(o.pctChange) || 0 };
+  }
+  return q.USD || q.EUR ? { at: agora, q } : null;
+}
+export function usePainelCotacoes(aberto: boolean) {
+  const [p, setP] = useState<Painel | null>(null);
+  const [falhou, setFalhou] = useState(false);
+  useEffect(() => {
+    if (!aberto) return;
+    let vivo = true;
+    ler<Painel | null>(CHAVE_PAINEL, null).then(async g => {
+      if (!vivo) return;
+      if (g) setP(g);
+      if (g && Date.now() - g.at < VALIDADE) return;
+      const get = async (pares: string) => (await (await fetch(`https://economia.awesomeapi.com.br/json/last/${pares}`)).json()) as Resposta;
+      try {
+        const j = await get('USD-BRL,EUR-BRL,BTC-BRL,ETH-BRL');
+        const ouro = await get('XAU-BRL').catch(() => null); // o ouro em separado: se faltar, o resto continua
+        const novo = lerPainel(j, ouro);
+        if (!vivo) return;
+        if (!novo) return setFalhou(!g);
+        setP(novo);
+        gravar(CHAVE_PAINEL, novo);
+      } catch {
+        if (vivo) setFalhou(!g); // sem internet: fica a última
+      }
+    });
+    return () => {
+      vivo = false;
+    };
+  }, [aberto]);
+  return { painel: p, falhou };
+}

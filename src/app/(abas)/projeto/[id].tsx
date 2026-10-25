@@ -3,12 +3,12 @@
    por quem; o ritmo e a previsão no Plus). Mora em Tarefas; Editar abre a janela do nome, do prazo e das ações raras. */
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Check, ClipboardList, Trash2, Undo2 } from 'lucide-react-native';
 
 import { NovaEtapa } from '@/components/tarefas/Projetos';
 import { JanelaEtapa } from '@/components/tarefas/Etapa';
-import { useGratis, VerComPlus } from '@/components/tarefas/VerComPlus';
+import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { Barra, Botao, Campo, Capa, Escolha, Grupo, Janela, Linha, LinhaItem, Segmentado, SetaQueGira, Texto, Vazio, abrindo, useAberta, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useDados } from '@/dados/dados';
@@ -16,6 +16,7 @@ import { novoId } from '@/dados/fila';
 import { useHabitos } from '@/dados/habitos';
 import type { Habito } from '@/dados/regras/habitos/base';
 import { atividadeDoProjeto, diaDoPrazo, PRAZOS, progressoDoProjeto, quadroDoProjeto, ritmoDoProjeto, textoDoPrazo, trocarEtapa, type Etapa } from '@/dados/regras/projetos';
+import { FRASE_HISTORICO } from '@/dados/regras/planos';
 import { curto, hojeStr } from '@/lib/datas';
 
 type Secao = 'etapas' | 'quadro' | 'notas' | 'atividade';
@@ -243,12 +244,12 @@ function Notas({ g }: { g: Habito }) {
   );
 }
 
-/* a Atividade: cada etapa feita, com quem e quando (os últimos 3 meses no Grátis); o ritmo e a previsão no Plus */
+/* a Atividade: cada etapa feita, com quem e quando (o mês atual no Grátis); o ritmo e a previsão no Plus */
 function Atividade({ g }: { g: Habito }) {
   const { dados, eu } = useDados();
-  const { gratis, desde } = useGratis();
+  const { histDesde } = useTravas();
   const P = progressoDoProjeto(g, dados.entradas, dados.conclusoes);
-  const A = atividadeDoProjeto(P, desde);
+  const A = atividadeDoProjeto(P, histDesde);
   const R = ritmoDoProjeto(P, hojeStr());
   const nome = (uid: string | null) => (uid === eu ? 'Você' : (dados.membros.find(m => m.user_id === uid)?.display_name.split(' ')[0] ?? 'Alguém'));
   return (
@@ -262,15 +263,13 @@ function Atividade({ g }: { g: Habito }) {
           </Texto>
         )}
       </Grupo>
-      {A.antes ? <VerComPlus titulo={`Mais ${A.antes} de antes de 3 meses`} motivo="O histórico de antes de 3 meses é do Homya Plus." /> : null}
-      {gratis ? (
-        <VerComPlus titulo="Ritmo e previsão de fim" motivo="O ritmo das etapas e quando o projeto deve terminar são do Homya Plus." />
-      ) : (
+      {A.antes ? <LinhaPlus titulo={`Mais ${A.antes} dos meses anteriores`} motivo={FRASE_HISTORICO} /> : null}
+      <PreviaPlus titulo="Ritmo e previsão de fim" motivo="O ritmo das etapas e quando o projeto deve terminar são do Homya Plus.">
         <Grupo rotulo="Ritmo">
           <Linha titulo="Etapas por semana" valor={R.porSemana ? String(Math.round(R.porSemana * 10) / 10).replace('.', ',') : '0'} />
           <Linha titulo="Deve terminar" valor={!R.faltam ? 'tudo feito' : R.fim ? `por volta de ${curto(R.fim)}` : 'faça uma etapa para prever'} />
         </Grupo>
-      )}
+      </PreviaPlus>
     </>
   );
 }
@@ -284,6 +283,7 @@ function JanelaEditar({ g, aberta, aoFechar }: { g: Habito; aberta: boolean; aoF
   );
 }
 function Editar({ g, aoFechar }: { g: Habito; aoFechar: () => void }) {
+  const router = useRouter();
   const { eu } = useDados();
   const { salvar, conquistar, reabrir, excluir } = useHabitos();
   const aviso = useAviso();
@@ -334,6 +334,7 @@ function Editar({ g, aoFechar }: { g: Habito; aoFechar: () => void }) {
             const { desfazer } = excluir(g);
             aoFechar();
             aviso(`Projeto excluído: ${g.title}`, { desfazer });
+            router.back(); // volta para onde a pessoa veio (Tarefas), com o Desfazer à vista
           }}
         />
       </View>

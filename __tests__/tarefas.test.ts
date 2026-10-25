@@ -1,6 +1,6 @@
 /* Tarefas: a lista por dia, repetir (dias da semana, dia do mês, a cada N dias) e o formulário. Hoje é quarta, 21/10/2026. */
 import type { Tarefa } from '../src/dados/regras/hoje';
-import { IDEIAS, agendaDoDia, agrupar, comExtras, caiNoDia, colunasDe, comodoDaIdeia, compraDoPasso, detalheDaTarefa, fmtMin, frequenciaDaIdeia, proximoDaVez, tarefaDaIdeia, tarefasDaIdeia, temIdeia, tempoGasto, gradeDoMes, erroDaTarefa, formDe, passosDosComodos, historicoDaTarefa, sugestoesDeTarefa, lerTarefaEscrita, atrasadasDe, previsaoDoDia, porDia, proximaData, proximasVezes, rotuloRepetir } from '../src/dados/regras/tarefas';
+import { IDEIAS, agendaDoDia, agrupar, comExtras, caiNoDia, colunasDe, comodoDaIdeia, compraDoPasso, detalheDaTarefa, fmtMin, frequenciaDaIdeia, proximoDaVez, tarefaDaIdeia, tarefasDaIdeia, temIdeia, tempoGasto, gradeDoMes, erroDaTarefa, formDe, passosDosComodos, historicoDaTarefa, sugestoesDeTarefa, lerTarefaEscrita, atrasadasDe, previsaoDoDia, porDia, proximaData, proximasVezes, rotuloRepetir, acompanhamentoDeTarefas } from '../src/dados/regras/tarefas';
 
 const H = '2026-10-21';
 const t = (p: Partial<Tarefa>) => ({ id: p.title ?? 'x', title: 'x', due_date: H, due_time: null, recurrence_days: null, opts: null, status: 'open', ...p }) as Tarefa;
@@ -280,4 +280,13 @@ test('a página da ideia: um cômodo por tarefa, no dia escolhido, com o rodízi
   const forno = IDEIAS.find(x => x.dias >= 15)!;
   expect(tarefasDaIdeia(forno, { c1: 0 }, H, 'v', ['a', 'b'], 'a')[0]).toMatchObject({ due_date: H, assigned_to: 'a', opts: { f: true, c: 'c1' } });
   expect(tarefasDaIdeia(forno, { c1: 0 }, H, 'q', ['a', 'b'], 'a')[0].assigned_to).toBeNull();
+});
+
+test('o acompanhamento: as suas da semana, a sua parte na casa (sem o pessoal) e as semanas do gráfico', () => {
+  const c = (u: string, d: string, priv = false) => ({ user_id: u, completed_at: `${d}T15:00:00Z`, private: priv });
+  const cs = [c('eu', '2026-10-20'), c('eu', '2026-10-25', true), c('ma', '2026-10-21'), c('ma', '2026-10-22'), c('eu', '2026-10-14'), c('eu', '2026-10-13'), c('eu', '2026-10-18')];
+  const A = acompanhamentoDeTarefas(cs, 'eu', '2026-10-25', 3);
+  expect([A.minhas, A.parte]).toEqual([2, 1 / 3]);
+  expect(A.barras.map(b => [b.rotulo, b.v])).toEqual([['05/10', 0], ['12/10', 3], ['19/10', 2]]);
+  expect(A.media).toBe(1.5);
 });

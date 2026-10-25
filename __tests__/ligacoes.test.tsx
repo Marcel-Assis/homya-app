@@ -332,6 +332,80 @@ describe('5. Anotação vira tarefa', () => {
   test.todo('o passo da tarefa ligado a uma compra ou conta (o app novo ainda não tem a janela da tarefa com passos ligados)');
 });
 
+/* ---------- 6. Hábitos e Tarefas: a tarefa que o hábito pôs em Tarefas e o registro do hábito se marcam um ao outro ---------- */
+describe('6. Hábitos e Tarefas: concluir marca o hábito, anotar no hábito conclui a tarefa', () => {
+  /* quarta 21/10: o treino de pernas cai hoje; a corrida e o estudo de Inglês também têm a tarefa de hoje */
+  const comHabitos = () => {
+    const b = base();
+    const hab = (o: Record<string, unknown>) => ({
+      emoji: null, target: 3, start_value: null, unit: null, period: 'week', due: null, private: false, contrib: 'me', contributors: null, bill_id: null,
+      task_title: null, steps: null, status: 'active', done_at: null, created_by: EU, created_at: '2026-10-01T10:00:00Z', sleep: null, ...o,
+    });
+    b.goals = [
+      hab({ id: 'gym', title: 'Treino', kind: 'gym', cfg: { ex: [{ id: 'e1', n: 'Agachamento' }], plan: [{ id: 'p1', n: 'Pernas', wd: [3], ex: ['e1'] }] } }),
+      hab({ id: 'run', title: 'Corrida', kind: 'run', cfg: { mode: 'km', wd: [3] } }),
+      hab({ id: 'est', title: 'Estudo', kind: 'study', target: 1, period: 'day', cfg: { subj: [{ id: 's1', n: 'Inglês', wd: [3] }] } }),
+    ];
+    const t = (id: string, title: string) => ({ id, title, due_date: H, due_time: null, status: 'open', assigned_to: null, private: false, recurrence_days: null, points: 10, created_by: EU });
+    b.tasks = [t('tp', 'Treino de pernas'), t('tc', 'Correr'), t('te', 'Estudar Inglês')];
+    return b;
+  };
+  const useLigacao = () => {
+    const { ctx, registrar, anotarExercicio } = useHabitos();
+    return { ctx, registrar, anotarExercicio };
+  };
+  const doHabito = (d: { entradas: { goal_id: string; amount: number; note: string | null }[] }, id: string) => d.entradas.filter(e => e.goal_id === id).map(e => [e.amount, e.note]);
+  const aberta = (d: { tarefas: { id: string; status: string }[] }, id: string) => d.tarefas.find(t => t.id === id)?.status === 'open';
+
+  test('concluir "Treino de pernas" marca o dia do treino no hábito; desfazer tira a marca', async () => {
+    const casa = await abrirCasa(comHabitos(), useLigacao);
+    const desfazer = await casa.fazer(() => casa.c.concluir(casa.d.tarefas.find(t => t.id === 'tp')!));
+    expect(doHabito(casa.d, 'gym')).toEqual([[0, '@p1']]);
+    expect(tabelasDa(casa.fila)).toEqual(['rpc:complete_task', 'goal_entries']);
+    await casa.fazer(() => desfazer());
+    expect(doHabito(casa.d, 'gym')).toEqual([]);
+    expect(aberta(casa.d, 'tp')).toBe(true);
+    await casa.fechar();
+  });
+
+  test('o tempo do cronômetro de "Estudar Inglês" vai para a matéria; sem tempo, nada se soma', async () => {
+    const casa = await abrirCasa(comHabitos(), useLigacao);
+    await casa.fazer(() => casa.c.concluir(casa.d.tarefas.find(t => t.id === 'te')!, { minutos: 25 }));
+    expect(doHabito(casa.d, 'est')).toEqual([[25, 's1']]);
+    await casa.fazer(() => casa.c.concluir(casa.d.tarefas.find(t => t.id === 'tc')!));
+    expect(doHabito(casa.d, 'run')).toEqual([]); // a corrida pede os km: concluir a tarefa não inventa distância
+    await casa.fechar();
+  });
+
+  test('anotar o exercício de hoje conclui "Treino de pernas", sem marca a mais; desfazer reabre a tarefa', async () => {
+    const casa = await abrirCasa(comHabitos(), useLigacao);
+    const gym = casa.c.ctx!.habitos.find(g => g.id === 'gym')!;
+    const desfazer = await casa.fazer(() => casa.c.anotarExercicio(gym, 'e1', H, [[40, 10]], [10]));
+    expect(aberta(casa.d, 'tp')).toBe(false);
+    expect(doHabito(casa.d, 'gym')).toEqual([[40, 'e1|1|10']]); // o treino já conta pelo exercício
+    expect(montarHoje(casa.d, EU, H, 600).itens.map(i => i.titulo)).toEqual(['Correr', 'Estudar Inglês']);
+    await casa.fazer(() => desfazer());
+    expect(aberta(casa.d, 'tp')).toBe(true);
+    expect(doHabito(casa.d, 'gym')).toEqual([]);
+    await casa.fechar();
+  });
+
+  test('a corrida e o estudo anotados hoje concluem "Correr" e "Estudar Inglês"; o de ontem não conclui nada', async () => {
+    const casa = await abrirCasa(comHabitos(), useLigacao, { complete_task: completeTask });
+    const g = (id: string) => casa.c.ctx!.habitos.find(x => x.id === id)!;
+    await casa.fazer(() => casa.c.registrar(g('run'), 5, { dia: '2026-10-20' }));
+    expect(aberta(casa.d, 'tc')).toBe(true);
+    const r = await casa.fazer(() => casa.c.registrar(g('run'), 5));
+    expect(r.n).toBe(1);
+    await casa.fazer(() => casa.c.registrar(g('est'), 30, { note: 's1' }));
+    expect(['tp', 'tc', 'te'].map(id => aberta(casa.d, id))).toEqual([true, false, false]);
+    expect(doHabito(casa.d, 'est')).toEqual([[30, 's1']]); // concluída sem tempo: os 30 min não contam duas vezes
+    await casa.enviar();
+    expect(['tp', 'tc', 'te'].map(id => aberta(casa.d, id))).toEqual([true, false, false]);
+    await casa.fechar();
+  });
+});
+
 /* ---------- 7. O que outra pessoa muda chega na hora (tempo real) ---------- */
 describe('7. Tempo real: toda tabela que o app grava está no canal da casa', () => {
   test('as tabelas das ligações 1 a 5', async () => {

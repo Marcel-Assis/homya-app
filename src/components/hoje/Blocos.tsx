@@ -8,7 +8,6 @@ import { BarChart3, CalendarDays, ChevronRight, CircleDashed, Flame, House, Moon
 import { useAbrirAnotar } from '@/components/Anotar';
 import { Avatar } from '@/components/Avatar';
 import { AvatarCasa } from '@/components/casa/AvatarCasa';
-import { JanelaAparencia } from '@/components/eu/Ajustes';
 import { Anel, Barra, Botao, FioDoAlto, Grupo, Icone, Janela, Linha, LinhaChave, LinhaItem, Segmentado, SetaQueGira, Texto, abrindo, useAviso } from '@/components/ui';
 import { avisosNoAparelho, useAvisos } from '@/dados/avisos';
 import { useCtxCasa } from '@/dados/casa';
@@ -23,7 +22,6 @@ import { chaveMetas } from '@/dados/boasvindas';
 import { haQuanto, inicioDaSemana, naCasa, placar } from '@/dados/regras/casa';
 import { semanaPassada } from '@/dados/regras/pontos';
 import { useSequencia } from '@/dados/pontos';
-import { JanelaSemana, type Periodo } from '@/components/eu/JanelaSemana';
 import { useSino } from '@/components/SinoCtx';
 import { novaEtapa, paraMarcar, STEP_BORDER, trilha, type AcaoPasso } from '@/dados/regras/passo';
 import { BLOCOS_HOJE, DENTRO_DO_HOJE } from '@/dados/regras/telas';
@@ -187,7 +185,6 @@ export function SuaSemana() {
   const { dados, eu } = useDados();
   const seq = useSequencia();
   const router = useRouter();
-  const [aberta, setAberta] = useState<Periodo | null>(null);
   const ws = inicioDaSemana(hojeStr());
   const n = dados.conclusoes.filter(c => c.user_id === eu && diaLocal(c.completed_at) >= ws).length;
   const sq = seq?.n ?? 0;
@@ -200,12 +197,10 @@ export function SuaSemana() {
           titulo={sq > 1 ? `Sequência de ${sq} dias` : feitas}
           detalhe={[sq > 1 ? `${feitas} nesta semana` : 'nesta semana']}
           seta
-          aoTocar={() => setAberta('w')}
+          aoTocar={() => router.navigate('/eu/semana')}
           rotuloTocar={`Abrir Sua semana: ${sq > 1 ? `sequência de ${sq} dias, ` : ''}${feitas}`}
         />
       </Grupo>
-      {/* fora do Grupo: dentro, a janela contava como uma linha e ganhava o traço de separação */}
-      <JanelaSemana aberta={!!aberta} inicial={aberta ?? 'w'} key={aberta ?? 'x'} aoFechar={() => setAberta(null)} aoAbrir={() => (setAberta(null), router.navigate('/eu'))} />
     </>
   );
 }
@@ -234,7 +229,6 @@ export function ResumosDeUmaVez({ casaToda }: { casaToda: boolean }) {
   const { dados, eu, casaId } = useDados();
   const ctx = useCtxCasa();
   const router = useRouter();
-  const [aberta, setAberta] = useState(false);
   const hoje = hojeStr();
   const mes = somarMeses(hoje.slice(0, 8) + '01', -1);
   const kS = `homya-resumo-${casaId}-${ctx ? somarDias(inicioDaSemana(hoje), -7) : ''}`,
@@ -263,9 +257,8 @@ export function ResumosDeUmaVez({ casaToda }: { casaToda: boolean }) {
     <>
       <Grupo>
         {sp ? linha(Trophy, 'Resumo da semana passada', `${sp.batida ? 'Meta batida' : 'Meta não batida'}: ${sp.total} de ${sp.meta} pts`, () => router.navigate('/casa'), kS) : null}
-        {nMes ? linha(BarChart3, `Seu ${nome}`, `${nMes} ${nMes === 1 ? 'tarefa' : 'tarefas'} e o que mais mudou`, () => setAberta(true), kM) : null}
+        {nMes ? linha(BarChart3, `Seu ${nome}`, `${nMes} ${nMes === 1 ? 'tarefa' : 'tarefas'} e o que mais mudou`, () => router.navigate({ pathname: '/eu/semana', params: { periodo: 'mes' } }), kM) : null}
       </Grupo>
-      <JanelaSemana aberta={aberta} inicial="m" aoFechar={() => setAberta(false)} aoAbrir={() => (setAberta(false), router.navigate('/eu'))} />
     </>
   );
 }
@@ -308,7 +301,6 @@ export function ProximoPasso() {
   const abrirAnotar = useAbrirAnotar();
   const router = useRouter();
   const aviso = useAviso();
-  const [aparencia, setAparencia] = useState(false);
   /* esconder (o X) e a comemoração vista ficam no aparelho, como no PWA */
   const kEsc = `homya-pp-${casaId}`,
     kCel = `homya-pp-cel2-${casaId}`;
@@ -406,7 +398,9 @@ export function ProximoPasso() {
     if (a === 'dinheiro') return router.navigate('/dinheiro');
     if (a === 'habito') return router.navigate('/eu');
     if (a === 'avisos') return avisos.mudar(true);
-    setAparencia(true);
+    /* o tema conta como visto ao abrir a página Aparência */
+    marcar('pplook');
+    router.navigate('/eu/aparencia');
   };
   return (
     <View className="mb-6">
@@ -429,7 +423,6 @@ export function ProximoPasso() {
         </View>
       </View>
       {/* o passo vale ao fechar a Aparência: marcado ao abrir, o último passo fechava a trilha e a janela sumia junto */}
-      <JanelaAparencia aberta={aparencia} aoFechar={() => (setAparencia(false), marcar('pplook'))} />
     </View>
   );
 }

@@ -125,7 +125,7 @@ export default function Hoje() {
     i.tipo === 'bloco' ? (
       <LinhaBloco key={i.id} i={i} aoAbrir={t => setAlvo({ t })} />
     ) : i.tipo === 'habito' && ctxH ? (
-      <LinhaHabito key={i.id} g={i.g} c={ctxH} rapido aoAbrir={() => setHabito({ id: i.g.id })} />
+      <LinhaHabito key={i.id} g={i.g} c={ctxH} rapido aoAbrir={() => router.navigate({ pathname: '/habito/[id]', params: { id: i.g.id, de: 'hoje' } })} />
     ) : i.tipo === 'carro' ? (
       <LinhaItem
         key={i.id}
@@ -146,7 +146,7 @@ export default function Hoje() {
         detalhe={i.detalhe}
         rotuloConcluir={`Marcar ${i.titulo}`}
         aoConcluir={() => resolver(i)}
-        aoTocar={() => setHabito({ id: i.g.id })}
+        aoTocar={() => router.navigate({ pathname: '/habito/[id]', params: { id: i.g.id, de: 'hoje' } })}
         rotuloTocar={`Abrir a dieta: ${i.titulo}`}
       />
     ) : i.tipo === 'etapa' ? (

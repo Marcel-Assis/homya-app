@@ -18,6 +18,8 @@ const plataforma = () => (Platform.OS === 'ios' ? 'ios' : Platform.OS === 'andro
 const kVista = (uid: string) => `homya-novidades-${uid}`;
 
 /* os avisos e as respostas: lidos ao abrir o Eu; sem internet, fica o que veio da última vez */
+export type Equipe = ReturnType<typeof useEquipe>;
+
 export function useEquipe() {
   const { sessao } = useSessao();
   const uid = sessao?.user.id ?? null;
@@ -144,4 +146,65 @@ export async function sairDaCasa(id: string): Promise<string | null> {
   );
   if (!r.error) return null;
   return /fetch|network/i.test(r.error.message) ? 'Sem internet. Conecte e tente de novo.' : 'Não deu para sair da casa agora. Tente de novo.';
+}
+
+/* Ajustes › O que avisar (pushCatsHtml, morningHtml e "Avisar quando eu concluir" do PWA): as mesmas escolhas do site, no
+   user_state (get_prefs), então valem em todos os aparelhos. Cada mudança vai pela fila e a tela muda na hora */
+export const CATEGORIAS_AVISO: [string, string, string][] = [
+  ['tarefas', 'Tarefas', 'tarefas do dia, compromissos e o que a casa concluiu'],
+  ['compras', 'Compras', 'itens novos na lista, compra concluída e dia de mercado'],
+  ['contas', 'Contas', 'conta vencendo e conta paga'],
+  ['metas', 'Metas', 'resumo de segunda, ranking e meta batida'],
+  ['lembretes', 'Lembretes', 'prazo acabando, documento vencendo, sequência em risco e incentivos'],
+];
+export const SILENCIOS: [number, number][] = [
+  [22, 7],
+  [21, 8],
+  [20, 9],
+];
+export type PrefsAvisos = { nudges: boolean; notifyDone: boolean; pushOff: string[]; cap: number; de: number; ate: number; manha: boolean };
+
+export function usePrefsAvisos() {
+  const [p, setP] = useState<PrefsAvisos | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    supabase.rpc('get_prefs').then(
+      r => {
+        const d = (r.data ?? {}) as { nudges?: boolean; notify_done?: boolean; push_off?: string[]; push_cap?: number; quiet_from?: number; quiet_to?: number; morning?: boolean };
+        if (vivo)
+          setP({ nudges: d.nudges !== false, notifyDone: d.notify_done !== false, pushOff: d.push_off ?? [], cap: d.push_cap ?? 4, de: d.quiet_from ?? 22, ate: d.quiet_to ?? 7, manha: !!d.morning });
+      },
+      () => vivo && setP({ nudges: true, notifyDone: true, pushOff: [], cap: 4, de: 22, ate: 7, manha: false }),
+    );
+    return () => {
+      vivo = false;
+    };
+  }, []);
+  const ligada = (k: string) => !!p && (k === 'lembretes' ? p.nudges : !p.pushOff.includes(k));
+  const categoria = (k: string, on: boolean) => {
+    if (!p) return;
+    if (k === 'lembretes') {
+      setP({ ...p, nudges: on });
+      return chamarFuncao('set_nudges', { p_on: on }, null);
+    }
+    setP({ ...p, pushOff: on ? p.pushOff.filter(x => x !== k) : [...p.pushOff.filter(x => x !== k), k] });
+    chamarFuncao('set_push_cat', { p_cat: k, p_on: on }, null);
+  };
+  /* avisos por dia e silêncio: uma chamada com os três valores, como no site */
+  const limites = (cap: number, de: number, ate: number) => {
+    if (!p) return;
+    setP({ ...p, cap, de, ate });
+    chamarFuncao('set_push_prefs', { p_cap: cap, p_from: de, p_to: ate }, null);
+  };
+  const manha = (on: boolean) => {
+    if (!p) return;
+    setP({ ...p, manha: on });
+    chamarFuncao('set_morning', { p_on: on }, null);
+  };
+  const concluir = (on: boolean) => {
+    if (!p) return;
+    setP({ ...p, notifyDone: on });
+    chamarFuncao('set_notify_done', { p_on: on }, null);
+  };
+  return { p, ligada, categoria, limites, manha, concluir };
 }

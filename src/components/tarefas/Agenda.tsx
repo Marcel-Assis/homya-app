@@ -1,4 +1,4 @@
-/* O Dia e o Mês de Tarefas (a Agenda do PWA, js/agenda.js): o dia com o anterior e o próximo, e o mês em grade com uma marca
+/* O Dia, a Semana e o Mês de Tarefas (a Agenda do PWA, js/agenda.js): o dia com o anterior e o próximo, e o mês em grade com uma marca
    nos dias que têm algo; o dia escolhido mostra a lista embaixo. Tarefa e compromisso juntos, o compromisso com o ícone do
    calendário (não se conclui), e a sessão de filme marcada, que abre o filme. A próxima vez de uma que se repete aparece no dia, sem círculo: conclui-se no dia dela. */
 import { useEffect, useMemo, useState } from 'react';
@@ -268,6 +268,49 @@ export function VistaMes({ tarefas, dia, aoDia, abrir }: { tarefas: Tarefa[]; di
         ))}
       </View>
       <ListaDoDia itens={itens} dia={dia} abrir={abrir} />
+    </>
+  );
+}
+
+/* a Semana (Gus 25/10, "Páginas dedicadas": a agenda com a semana e o mês), como a lista do Calendário do iPhone: os 7 dias a
+   partir do dia escolhido (hoje, ao abrir), cada um com o que tem; o que venceu fica só em Hoje; os dias seguidos sem nada viram
+   uma linha só, que abre o Dia para marcar algo */
+export function VistaSemana({ tarefas, dia, aoDia, abrir, aoAbrirDia }: { tarefas: Tarefa[]; dia: string; aoDia: (d: string) => void; abrir: Abrir; aoAbrirDia: (d: string) => void }) {
+  const { dados, eu } = useDados();
+  const hoje = hojeStr();
+  const dias = useMemo(() => Array.from({ length: 7 }, (_, i) => somarDias(dia, i)), [dia]);
+  const itens = useMemo(
+    () => dias.map(d => (eu ? agendaDoDia(tarefas, dados.compromissos, d, hoje, eu, dados.filmes).filter(i => d === hoje || !(i.tipo === 'tarefa' && i.atrasado)) : [])),
+    [dias, tarefas, dados.compromissos, dados.filmes, hoje, eu],
+  );
+  const fim = dias[6];
+  const titulo = dia.slice(5, 7) === fim.slice(5, 7) ? `${Number(dia.slice(8))} a ${Number(fim.slice(8))} de ${nomeMes(dia)}` : `${curto(dia)} a ${curto(fim)}`;
+  const nome = (d: string) => (d === hoje ? 'Hoje' : d === somarDias(hoje, 1) ? 'Amanhã' : `${DIAS_SEMANA[new Date(`${d}T12:00:00`).getDay()]}, ${curto(d)}`);
+  /* os dias seguidos sem nada juntos: [primeiro, último] */
+  const blocos: ({ k: 'dia'; d: string; i: number } | { k: 'livre'; de: string; ate: string })[] = [];
+  dias.forEach((d, i) => {
+    const ult = blocos[blocos.length - 1];
+    if (itens[i].length) blocos.push({ k: 'dia', d, i });
+    else if (ult?.k === 'livre') ult.ate = d;
+    else blocos.push({ k: 'livre', de: d, ate: d });
+  });
+  return (
+    <>
+      <Passar titulo={titulo} rotulo={['Semana anterior', 'Próxima semana']} aoPassar={n => aoDia(somarDias(dia, n * 7))} />
+      {blocos.map(b =>
+        b.k === 'dia' ? (
+          <ListaDoDia key={b.d} itens={itens[b.i]} dia={b.d} abrir={abrir} rotulo={nome(b.d)} vazio={false} />
+        ) : (
+          <Grupo key={b.de}>
+            <Linha
+              titulo={b.de === b.ate ? nome(b.de) : `${nome(b.de)} a ${nome(b.ate).split(',')[0].toLowerCase()}`}
+              valor="nada marcado"
+              aoTocar={() => aoAbrirDia(b.de)}
+              rotuloAcessivel={`${nome(b.de)}${b.de === b.ate ? '' : ` a ${nome(b.ate)}`}, nada marcado. Abrir o dia`}
+            />
+          </Grupo>
+        ),
+      )}
     </>
   );
 }

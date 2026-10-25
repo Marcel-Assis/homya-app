@@ -13,11 +13,23 @@ import { MOV, SetaQueGira } from './Movimento';
 import { Texto } from './Texto';
 
 /* brilho: a linha de degradê no alto (FioDoAlto), só no grupo que mostra número ou gráfico, nunca numa lista */
-export function Grupo({ rotulo, nota, children, className, brilho }: { rotulo?: string; nota?: string; children: ReactNode; className?: string; brilho?: boolean | 'quente' }) {
+/* acao: um texto que se toca à direita do rótulo ("Ordenar", no título da primeira seção da lista de compras) */
+export function Grupo({ rotulo, nota, children, className, brilho, acao }: { rotulo?: string; nota?: string; children: ReactNode; className?: string; brilho?: boolean | 'quente'; acao?: { titulo: string; aoTocar: () => void; rotulo?: string } }) {
   const filhos = Children.toArray(children).filter(Boolean);
   return (
     <View className={cn('mb-6', className)}>
-      {rotulo ? (
+      {rotulo && acao ? (
+        <View className="mb-1 flex-row items-center justify-between pl-4 pr-2">
+          <Texto estilo="rotulo" tom="suave" accessibilityRole="header" className="flex-1">
+            {rotulo}
+          </Texto>
+          <Pressable accessibilityRole="button" accessibilityLabel={acao.rotulo ?? acao.titulo} onPress={acao.aoTocar} className="min-h-toque justify-center px-2">
+            <Texto estilo="detalhe" tom="destaque" className="font-media">
+              {acao.titulo}
+            </Texto>
+          </Pressable>
+        </View>
+      ) : rotulo ? (
         <Texto estilo="rotulo" tom="suave" className="mb-2 px-4" accessibilityRole="header">
           {rotulo}
         </Texto>
@@ -135,10 +147,13 @@ export function Escolha<T extends string | number>({
   mostra,
   extra,
   valores,
+  icones,
 }: {
   titulo: string;
   icone?: LucideIcon;
   opcoes: [T, string][];
+  /* o ícone de cada opção (os tipos de gasto e de conta, Gus 25/10): achar de olho; sem ícone, a opção fica alinhada ao nome */
+  icones?: (v: T) => LucideIcon | null;
   valor: T | null;
   aoEscolher: (v: T) => void;
   aberta: boolean;
@@ -169,7 +184,9 @@ export function Escolha<T extends string | number>({
       </Pressable>
       {aberta ? (
         <Animated.View entering={FadeIn.duration(MOV.normal)} accessibilityRole={valores ? undefined : 'radiogroup'} accessibilityLabel={titulo}>
-          {opcoes.map(([v, r]) => (
+          {opcoes.map(([v, r]) => {
+            const ic = icones?.(v);
+            return (
             <View key={String(v)}>
               <View className="ml-14 h-px bg-border" />
               <Pressable
@@ -177,14 +194,16 @@ export function Escolha<T extends string | number>({
                 accessibilityState={valores ? { checked: on(v) } : { selected: on(v) }}
                 accessibilityLabel={r}
                 onPress={() => aoEscolher(v)}
-                className="min-h-toque flex-row items-center pl-14 pr-4 active:bg-accent">
+                className={cn('min-h-toque flex-row items-center pr-4 active:bg-accent', icones ? 'gap-3 pl-4' : 'pl-14')}>
+                {icones ? ic ? <IconeTile icone={ic} /> : <View className="w-6" /> : null}
                 <Texto className="flex-1" numberOfLines={1}>
                   {r}
                 </Texto>
                 {on(v) ? <Icone icone={Check} cor="primary" tamanho={18} /> : null}
               </Pressable>
             </View>
-          ))}
+            );
+          })}
           {extra ? <View className="pb-3 pl-14 pr-4">{extra}</View> : null}
         </Animated.View>
       ) : null}

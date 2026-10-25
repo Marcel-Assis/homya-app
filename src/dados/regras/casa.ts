@@ -27,7 +27,8 @@ export type InfoCasa = {
   titulo: string | null;
   ligaMelhor: number | null;
 };
-export type Comodo = { id: string; n: string; e?: string };
+/* i: o ícone escolhido (chave de ICONES_COMODO, Gus 25/10); e: o emoji do PWA */
+export type Comodo = { id: string; n: string; e?: string; i?: string };
 export type Voto = {
   id: string;
   kind: 'goal' | 'task';
@@ -249,7 +250,7 @@ export function comodosDaTarefa(t: TarefaCasa) {
 /* a tarefa mãe com tarefas dentro (isBlock do PWA): não conta como atrasada */
 const ehBloco = (t: TarefaCasa, ts: TarefaCasa[]) => !!opcoes(t).b && t.status === 'open' && ts.some(k => k.status === 'open' && opcoes(k).in === t.id);
 /* o cômodo de uma conclusão: pela tarefa (task_id) ou, sem ela, pelo nome de uma tarefa com cômodo */
-function comodosDaFeita(c: CtxCasa, f: Feita) {
+export function comodosDaFeita(c: CtxCasa, f: Feita) {
   const t = (f.task_id && c.tarefas.find(x => x.id === f.task_id)) || c.tarefas.find(x => opcoes(x).c && mesmaTarefa(x.title, f.title));
   return t ? comodosDaTarefa(t) : [];
 }

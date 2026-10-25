@@ -7,7 +7,8 @@ import * as AppleAuthentication from 'expo-apple-authentication';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Captcha, chaveCaptcha } from '@/components/Captcha';
+import { Captcha } from '@/components/Captcha';
+import { fraseDoCaptcha } from '@/components/captcha-comum';
 import { Logo } from '@/components/Logo';
 import { Botao, Campo, MarcaApple, MarcaGoogle, Sol, Texto, type CampoRef } from '@/components/ui';
 import { appleNoAparelho, entrarComApple, entrarComGoogle, entrarComSenha, esqueciSenha } from '@/dados/entrar';
@@ -24,17 +25,26 @@ export default function Entrar() {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [captcha, setCaptcha] = useState('');
+  const [erroCaptcha, setErroCaptcha] = useState('');
+  const [vezCaptcha, setVezCaptcha] = useState(0);
   const [erro, setErro] = useState<{ email?: string; senha?: string; geral?: string; social?: string }>({});
   const [aviso, setAviso] = useState('');
   const [enviando, setEnviando] = useState<'' | 'senha' | 'apple' | 'google' | 'esqueci'>('');
   const senhaRef = useRef<CampoRef>(null);
   const aoCaptcha = useCallback((t: string) => setCaptcha(t), []);
+  const aoErroCaptcha = useCallback((c: string) => setErroCaptcha(c), []);
+  /* o token vale uma tentativa: depois de cada envio, um teste novo (a key nova remonta o Captcha) */
+  const novoCaptcha = () => {
+    setCaptcha('');
+    setErroCaptcha('');
+    setVezCaptcha(v => v + 1);
+  };
 
   const confere = () => {
     const e: typeof erro = {};
     if (!emailOk(email)) e.email = 'Escreva o e-mail inteiro, como nome@exemplo.com.';
     if (senha.length < 6) e.senha = 'A senha tem pelo menos 6 caracteres.';
-    if (!e.email && !e.senha && chaveCaptcha && !captcha) e.geral = 'Confirme que você não é um robô, logo acima.';
+    if (!e.email && !e.senha && !captcha && !erroCaptcha) e.geral = 'Confirme que você não é um robô, logo acima.';
     setErro(e);
     return !e.email && !e.senha && !e.geral;
   };
@@ -45,6 +55,7 @@ export default function Entrar() {
     setEnviando('senha');
     const r = await entrarComSenha(modo, email.trim(), senha, captcha || undefined);
     setEnviando('');
+    novoCaptcha();
     if (r.erro) setErro({ geral: r.erro });
     if (r.aviso) setAviso(r.aviso);
   };
@@ -55,6 +66,7 @@ export default function Entrar() {
     setEnviando('esqueci');
     const r = await esqueciSenha(email.trim(), captcha || undefined);
     setEnviando('');
+    novoCaptcha();
     if (r.erro) setErro({ geral: r.erro });
     else setAviso('Enviamos um link para criar uma senha nova. Abra o e-mail e volte para entrar.');
   };
@@ -138,7 +150,15 @@ export default function Entrar() {
           onSubmitEditing={enviar}
           erro={erro.senha}
         />
-        <Captcha aoResolver={aoCaptcha} />
+        <Captcha key={vezCaptcha} aoResolver={aoCaptcha} aoErro={aoErroCaptcha} />
+        {erroCaptcha ? (
+          <View className="-mt-2 mb-3">
+            <Texto estilo="detalhe" tom="atrasado" accessibilityLiveRegion="polite">
+              {fraseDoCaptcha(erroCaptcha)}
+            </Texto>
+            {erroCaptcha.startsWith('1102') ? null : <Botao titulo="Tentar de novo" tipo="texto" onPress={novoCaptcha} className="self-start" />}
+          </View>
+        ) : null}
         {erro.geral ? (
           <Texto estilo="detalhe" tom="atrasado" className="mb-3" accessibilityLiveRegion="polite">
             {erro.geral}

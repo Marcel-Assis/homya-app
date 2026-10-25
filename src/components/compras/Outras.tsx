@@ -1,16 +1,20 @@
 /* Outras listas, fora do mercado (como no PWA, shop-outras.js): Farmácia, Livros, Pet… Sem carrinho nem verba: cada item tem
    o "comprei" no círculo, preço e link opcionais e o repetir (remédio de uso contínuo, ração: volta sozinho para a lista).
-   Uma lista por vez (a ficha escolhida no alto de Compras); o que já foi comprado fica recolhido no fim. */
+   Cada lista é uma página (/compras/lista/[k], Gus 25/10), com Lista · Comprados: o que foi comprado é o acompanhamento
+   (livre no mês; o gasto por mês em barras é do Plus). */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Linking, Pressable, View } from 'react-native';
-import { Lock, Repeat, ShoppingBag, Check } from 'lucide-react-native';
+import { Linking, View } from 'react-native';
+import { Lock, Repeat, ShoppingBag, Check, House } from 'lucide-react-native';
+import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
+import { FRASE_HISTORICO } from '@/dados/regras/planos';
 
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
-import { Botao, Campo, Capa, Escolha, Grupo, Icone, Janela, LinhaItem, QuemVe, SetaQueGira, Texto, Vazio, abrindo, useAberta, useAviso } from '@/components/ui';
+import { Barras, Botao, Campo, Capa, Escolha, Grupo, Icone, Janela, LinhaItem, QuemVe, Segmentado, Texto, Troca, Vazio, useAberta, useAviso } from '@/components/ui';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
-import { lerValor, nomeRepetir, previsaoOutra, ultimosPrecos, voltaEm, type OutroItem } from '@/dados/regras/compras';
-import { brl, curto } from '@/lib/datas';
+import { comodosDe } from '@/dados/regras/casa';
+import { gastoDaLista, lerValor, nomeRepetir, porComodo, previsaoOutra, ultimosPrecos, voltaEm, type OutroItem } from '@/dados/regras/compras';
+import { brl, curto, hojeStr } from '@/lib/datas';
 
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
 const valorEscrito = (v: number | null | undefined) => (v == null ? '' : v.toFixed(2).replace('.', ','));
@@ -20,19 +24,26 @@ export function ListaOutra({ lista }: { lista: string }) {
   const { anotarOutro, comprarOutro } = useCompras();
   const aviso = useAviso();
   const [aberto, setAberto] = useState<OutroItem | null>(null);
-  const [verComprados, setVerComprados] = useState(false);
+  const [secao, setSecao] = useState<'lista' | 'comprados'>('lista');
+  const { histDesde: desde } = useTravas();
   const todos = dados.outros.filter(o => o.list === lista);
   const falta = todos.filter(o => !o.done);
   const comprados = todos.filter(o => o.done).sort((a, b) => String(b.done_at ?? '').localeCompare(String(a.done_at ?? '')));
+  const diaDe = (o: OutroItem) => (o.done_at ? hojeStr(new Date(o.done_at)) : '');
+  const vistos = comprados.filter(o => !desde || diaDe(o) >= desde), antigos = comprados.length - vistos.length;
+  const gasto = useMemo(() => gastoDaLista(dados.outros, lista, hojeStr()), [dados.outros, lista]);
   const precos = useMemo(() => ultimosPrecos(dados.itensIdas, dados.idas), [dados.itensIdas, dados.idas]);
   const prev = previsaoOutra(dados.outros, lista, precos);
   const soEu = todos.some(o => o.private);
+  /* com algum item num cômodo, a lista se separa por cômodo, na ordem dos cômodos da casa */
+  const comodos = comodosDe(dados.casa);
+  const grupos = porComodo(falta, comodos);
 
   const comprar = (o: OutroItem) => {
-    const desfazer = comprarOutro(o);
-    if (o.done) return aviso(`${o.title} voltou para a lista`, { desfazer });
+    const { desfazer, gasto, saiu } = comprarOutro(o);
+    if (o.done) return aviso(`${o.title} voltou para a lista${saiu ? ` · ${brl(saiu)} saiu de Dinheiro` : ''}`, { desfazer });
     const volta = voltaEm({ ...o, done: true, done_at: new Date().toISOString() });
-    aviso(`${o.title}: comprado${volta ? ` · volta ${curto(volta)}` : ''}`, { desfazer });
+    aviso(`${o.title}: comprado${gasto ? ` · ${brl(gasto)} em Dinheiro` : ''}${volta ? ` · volta ${curto(volta)}` : ''}`, { desfazer });
   };
 
   return (
@@ -41,7 +52,7 @@ export function ListaOutra({ lista }: { lista: string }) {
         <View className="flex-row items-center gap-1.5">
           {soEu ? <Icone icone={Lock} tamanho={13} cor="capa-texto" /> : null}
           <Texto estilo="rotulo" className="text-capa-texto opacity-75">
-            {soEu ? `${lista} · só você vê` : lista}
+            {soEu ? 'Só você vê' : 'Na lista'}
           </Texto>
         </View>
         <Texto estilo="titulo" className="mt-2 font-regular text-capa-texto">
@@ -56,70 +67,98 @@ export function ListaOutra({ lista }: { lista: string }) {
         </Texto>
       </Capa>
 
+      {comprados.length ? (
+        <View className="mb-5">
+          <Segmentado
+            rotulo="Mostrar"
+            opcoes={[
+              ['lista', 'Lista'],
+              ['comprados', `Comprados · ${comprados.length}`],
+            ]}
+            valor={secao}
+            aoMudar={setSecao}
+          />
+        </View>
+      ) : null}
+
+      <Troca chave={comprados.length ? secao : 'lista'}>
+      {secao === 'lista' || !comprados.length ? (
+      <>
       <CampoAnotar
         placeholder={`Anotar em ${lista}…`}
         rotulo={`Anotar item em ${lista}`}
         aoAnotar={t => {
           const r = anotarOutro(t, lista);
           if (r.ja) return aviso(`${r.ja.title} já está em ${lista}`);
-          if (r.titulo) aviso(`Em ${lista}: ${r.titulo}`, { desfazer: r.desfazer });
+          if (r.titulo) aviso(`Em ${lista}: ${r.titulo}${r.comodo ? ` · ${r.comodo}` : ''}`, { desfazer: r.desfazer });
         }}
       />
 
       {falta.length ? (
-        <Grupo rotulo={`Para comprar · ${falta.length}`}>
-          {falta.map(o => (
-            <LinhaItem
-              key={o.id}
-              titulo={o.title}
-              detalhe={[o.price != null ? brl(Number(o.price)) : '', o.repeat_days ? nomeRepetir(o.repeat_days) : '']}
-              rotuloConcluir={`Marcar ${o.title} como comprado`}
-              aoConcluir={() => comprar(o)}
-              aoTocar={() => setAberto(o)}
-              rotuloTocar={`Abrir ${o.title}`}
-            />
-          ))}
-        </Grupo>
+        grupos.map((g, i) => (
+          <Grupo key={g.comodo?.id ?? 'outros'} rotulo={grupos.length > 1 ? `${g.comodo ? g.comodo.n : 'Outros'} · ${g.itens.length}` : `Para comprar · ${falta.length}`}>
+            {g.itens.map(o => (
+              <LinhaItem
+                key={o.id}
+                titulo={o.title}
+                detalhe={[o.price != null ? brl(Number(o.price)) : '', o.repeat_days ? nomeRepetir(o.repeat_days) : '']}
+                rotuloConcluir={`Marcar ${o.title} como comprado`}
+                aoConcluir={() => comprar(o)}
+                aoTocar={() => setAberto(o)}
+                rotuloTocar={`Abrir ${o.title}`}
+              />
+            ))}
+          </Grupo>
+        ))
       ) : (
         <Grupo>
-          <Vazio
-            icone={comprados.length ? Check : ShoppingBag}
-            titulo={comprados.length ? `Tudo comprado em ${lista}` : 'Lista vazia'}
-            texto="Anote no campo acima o que precisa comprar."
-          />
+          <Vazio icone={comprados.length ? Check : ShoppingBag} titulo={comprados.length ? `Tudo comprado em ${lista}` : 'Lista vazia'} texto="Anote no campo acima o que precisa comprar." />
         </Grupo>
       )}
 
-      {comprados.length ? (
-        <Grupo>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ expanded: verComprados }}
-            onPress={() => setVerComprados(v => !v)}
-            className="min-h-toque flex-row items-center gap-3 px-4 py-3">
-            <Icone icone={Check} tamanho={20} cor="success" />
-            <Texto className="flex-1">{`Comprados (${comprados.length})`}</Texto>
-            <SetaQueGira aberta={verComprados} />
-          </Pressable>
-          {verComprados
-            ? abrindo(comprados.slice(0, 30).map(o => {
-                const v = voltaEm(o);
-                return (
-                  <LinhaItem
-                    key={o.id}
-                    titulo={o.title}
-                    detalhe={[v ? `volta ${curto(v)}` : '', o.price != null ? brl(Number(o.price)) : '']}
-                    feito
-                    rotuloConcluir={`Voltar ${o.title} para a lista`}
-                    aoDesmarcar={() => comprar(o)}
-                    aoTocar={() => setAberto(o)}
-                    rotuloTocar={`Abrir ${o.title}`}
-                  />
-                );
-              }))
-            : null}
-        </Grupo>
-      ) : null}
+      </>
+      ) : (
+        <>
+          {/* o que saiu na lista, mês a mês, com a média (no Grátis, borrado, com o convite do Plus por cima) */}
+          {gasto.barras.some(b => b.v > 0) ? (
+            <PreviaPlus titulo={`Veja quanto sai em ${lista} por mês com o Homya Plus`} motivo="O gasto por mês de cada lista é do Homya Plus.">
+            <Grupo brilho>
+              <View className="px-4 py-4">
+                <Texto estilo="rotulo" tom="suave">{`${lista} em ${gasto.nome}`}</Texto>
+                <Texto estilo="numero" className="mb-3 mt-1">
+                  {brl(gasto.total)}
+                </Texto>
+                <Barras
+                  itens={gasto.barras.map((b, i) => ({ rotulo: b.rotulo, v: b.v, dica: `${b.nome[0].toUpperCase() + b.nome.slice(1)}: ${brl(b.v)}${i === gasto.barras.length - 1 ? ' (até agora)' : ''}` }))}
+                  media={gasto.media}
+                  aviso={gasto.media ? `Média por mês: ${brl(gasto.media)} (a linha tracejada)` : 'Toque numa barra para ver o mês.'}
+                  rotulo={`${lista} por mês: ${gasto.barras.map(b => `${b.nome} ${brl(b.v)}`).join(', ')}`}
+                />
+              </View>
+            </Grupo>
+            </PreviaPlus>
+          ) : null}
+          <Grupo rotulo={`Comprados · ${vistos.length}`}>
+            {vistos.slice(0, 60).map(o => {
+              const v = voltaEm(o);
+              return (
+                <LinhaItem
+                  key={o.id}
+                  titulo={o.title}
+                  detalhe={[o.done_at ? curto(diaDe(o)) : '', o.price != null ? brl(Number(o.price)) : '', v ? `volta ${curto(v)}` : '']}
+                  feito
+                  rotuloConcluir={`Voltar ${o.title} para a lista`}
+                  aoDesmarcar={() => comprar(o)}
+                  aoTocar={() => setAberto(o)}
+                  rotuloTocar={`Abrir ${o.title}`}
+                />
+              );
+            })}
+          </Grupo>
+          {antigos ? <LinhaPlus titulo={`${antigos} ${antigos === 1 ? 'compra dos meses anteriores' : 'compras dos meses anteriores'}`} motivo={FRASE_HISTORICO} /> : null}
+        </>
+      )}
+      </Troca>
 
       <Janela aberta={!!aberto} titulo={aberto?.title ?? ''} aoFechar={() => setAberto(null)} aoSalvar={() => setAberto(null)}>
         {aberto ? <ItemOutro key={aberto.id} item={aberto} aoFechar={() => setAberto(null)} /> : null}
@@ -146,13 +185,15 @@ function ItemOutro({ item, aoFechar }: { item: OutroItem; aoFechar: () => void }
   const [link, setLink] = useState(item.link ?? '');
   const [rep, setRep] = useState(item.repeat_days ?? 0);
   const [soEu, setSoEu] = useState(item.private);
+  const comodos = comodosDe(dados.casa);
+  const [comodo, setComodo] = useState(item.room && comodos.some(r => r.id === item.room) ? item.room : '');
   const [erro, setErro] = useState<string | null>(null);
   /* "Quem vê" vale para a lista toda: só aparece para quem tem todos os itens dela */
   const daLista = dados.outros.filter(o => o.list === item.list);
   const minha = daLista.every(o => o.created_by === eu) && dados.membros.length > 1;
 
-  const atual = useRef({ titulo, preco, link, rep, soEu, fora: false });
-  atual.current = { ...atual.current, titulo, preco, link, rep, soEu };
+  const atual = useRef({ titulo, preco, link, rep, soEu, comodo, fora: false });
+  atual.current = { ...atual.current, titulo, preco, link, rep, soEu, comodo };
   useEffect(
     () => () => {
       const a = atual.current;
@@ -167,6 +208,7 @@ function ItemOutro({ item, aoFechar }: { item: OutroItem; aoFechar: () => void }
       if ((l || null) !== (item.link ?? null)) patch.link = l ? l.slice(0, 300) : null;
       if ((a.rep || null) !== (item.repeat_days ?? null)) Object.assign(patch, { repeat_days: a.rep || null, ...(a.rep ? {} : { repeat_until: null }) });
       if (a.soEu !== item.private) patch.private = a.soEu;
+      if ((a.comodo || null) !== (item.room && comodos.some(r => r.id === item.room) ? item.room : null)) patch.room = a.comodo || null;
       if (Object.keys(patch).length) mudarOutro(item, patch);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -190,10 +232,7 @@ function ItemOutro({ item, aoFechar }: { item: OutroItem; aoFechar: () => void }
       />
       <Campo rotulo="Link da loja, se tiver" value={link} onChangeText={setLink} keyboardType="url" autoCapitalize="none" placeholder="Cole o link" />
       {item.link ? <Botao titulo="Abrir o link" tipo="texto" className="-mt-2 mb-3" onPress={() => void Linking.openURL(item.link!)} /> : null}
-      <Grupo
-        nota={
-          rep ? `Depois de comprado, volta sozinho para a lista ${nomeRepetir(rep)}.` : 'Remédio de uso contínuo, ração? Depois de comprado, o item volta sozinho para a lista.'
-        }>
+      <Grupo nota={rep ? `Depois de comprado, volta sozinho para a lista ${nomeRepetir(rep)}.` : 'Remédio de uso contínuo, ração? Depois de comprado, o item volta sozinho para a lista.'}>
         <Escolha
           titulo="Repetir"
           icone={Repeat}
@@ -203,6 +242,15 @@ function ItemOutro({ item, aoFechar }: { item: OutroItem; aoFechar: () => void }
           aoEscolher={v => (setRep(Number(v)), lin.fechar())}
           aberta={lin.aberta === 'rep'}
           aoAbrir={() => lin.abrir('rep')}
+        />
+        <Escolha
+          titulo="Cômodo"
+          icone={House}
+          opcoes={[['', 'Nenhum'], ...comodos.map(r => [r.id, r.n] as [string, string])]}
+          valor={comodo}
+          aoEscolher={v => (setComodo(v), lin.fechar())}
+          aberta={lin.aberta === 'com'}
+          aoAbrir={() => lin.abrir('com')}
         />
         {minha ? <QuemVe titulo={`Quem vê a lista ${item.list}`} soEu={soEu} aoMudar={setSoEu} aberta={lin.aberta === 've'} aoAbrir={() => lin.abrir('ve')} /> : null}
       </Grupo>

@@ -6,6 +6,9 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Check, ChevronRight, Circle, Users } from 'lucide-react-native';
 
+import { JanelaPlanos } from '@/components/eu/Planos';
+import { usePerfil } from '@/dados/perfil';
+import { fraseDoLimite } from '@/dados/regras/planos';
 import { IconeComodo } from '@/components/casa/IconeComodo';
 import { Botao, Escolha, Grupo, Icone, Janela, LinhaChave, Texto, useAberta, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
@@ -16,7 +19,10 @@ import { hojeStr } from '@/lib/datas';
 
 export function JanelaIdeias({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
   const [ideia, setIdeia] = useState<Ideia | null>(null);
+  const { cheio } = usePerfil();
   const fechar = () => (setIdeia(null), aoFechar());
+  /* no Grátis, com as 30 tarefas por fazer, as ideias (que viram tarefas) abrem o Plus */
+  if (aberta && cheio('tasks')) return <JanelaPlanos aberta motivo={fraseDoLimite('tasks')} aoFechar={fechar} />;
   return (
     <Janela aberta={aberta} titulo={ideia?.titulo ?? 'Ideias para a casa'} aoFechar={fechar} aoVoltar={ideia ? () => setIdeia(null) : undefined}>
       {aberta ? ideia ? <PaginaDaIdeia key={ideia.id} x={ideia} aoFechar={fechar} /> : <Lista aoFechar={fechar} aoAbrir={setIdeia} /> : null}
@@ -146,7 +152,7 @@ function Lista({ aoFechar, aoAbrir }: { aoFechar: () => void; aoAbrir: (x: Ideia
                       {ja ? 'já tem' : frequenciaDaIdeia(x.dias)}
                     </Texto>
                   </View>
-                  <IconeComodo id={g.c.id} nome={g.c.n} tamanho={16} cor="muted-foreground" />
+                  <IconeComodo id={g.c.id} nome={g.c.n} icone={g.c.i} tamanho={16} cor="muted-foreground" />
                   <Icone icone={ChevronRight} tamanho={18} cor="muted-foreground" />
                 </Pressable>
               </View>

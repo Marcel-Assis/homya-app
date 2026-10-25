@@ -113,6 +113,12 @@ test('filmes: a sessão de hoje pede a sua resposta; já respondeu, some', () =>
   expect(pedidos(entrada({ filmes: [f], pessoasFilmes: [{ movie_id: 'f', user_id: 'eu', going: true, rating: null }] }))).toEqual([]);
 });
 
+test('"Como foi sua semana?" só avisa (ord 3), no sino', () => {
+  const ps = pedidos(entrada({ semana: { w: '2026-10-13', texto: 'Como foi sua semana?', sub: '4 tarefas feitas · marque em um toque' } }));
+  expect(ps.map(p => [p.k, p.ord, p.hoje])).toEqual([['semana', 3, false]]);
+  expect(numeroDoSino(ps)).toBe(1);
+});
+
 test('os pontos do dependente esperando o ok: só para o responsável, com quem fez e quantos pts, travando (ord 1)', () => {
   const ms = [...membros, { user_id: 'k', display_name: 'Lia', avatar: null, role: 'dependent' }];
   const cs = [{ id: 'c1', task_id: 't', title: 'Arrumar a cama', user_id: 'k', completed_at: hoje + 'T09:00:00Z', points: 0, held: 10 }];

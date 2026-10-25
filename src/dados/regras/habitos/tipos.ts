@@ -18,6 +18,7 @@ export const TIPOS: Record<string, Tipo> = {
   fight: { e: '🥊', l: 'Luta (rounds)', frase: 'Rounds e descanso com aviso', pronto: true },
   sleep: { e: '😴', l: 'Sono', frase: 'Horário de deitar e acordar', pronto: true },
   gym: { e: '🏋️', l: 'Treino', frase: 'Séries, repetições e carga', pronto: true },
+  fast: { e: '⏳', l: 'Jejum intermitente', frase: 'A janela 16:8 com o relógio do jejum', pronto: true },
 };
 export const PRONTOS = Object.entries(TIPOS)
   .filter(([, t]) => t.pronto)
