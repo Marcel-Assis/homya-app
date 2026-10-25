@@ -720,6 +720,9 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
   );
 }
 
+/* o modelo que o plano ainda segue (os mesmos treinos, na mesma ordem): a ficha fica marcada até a pessoa mudar os nomes */
+const modeloDoPlano = (plan: { n: string }[]) =>
+  Object.keys(MODELOS).find(k => MODELOS[k].length === plan.length && MODELOS[k].every((p, i) => p.n === plan[i].n)) ?? null;
 /* os treinos da semana: o modelo pronto (AB, ABC…) e cada treino com os dias e os exercícios, um por linha */
 function PlanoTreino({ f, mudar, erro, novo }: { f: Form; mudar: (k: keyof Form, v: unknown) => void; erro: string | null; novo: boolean }) {
   const plan = f.plan || [];
@@ -737,7 +740,7 @@ function PlanoTreino({ f, mudar, erro, novo }: { f: Form; mudar: (k: keyof Form,
             rotulo="Modelo de treino"
             className="mb-5"
             opcoes={OPCOES_MODELO}
-            valor={null}
+            valor={modeloDoPlano(plan)}
             aoTocar={k =>
               mudar(
                 'plan',

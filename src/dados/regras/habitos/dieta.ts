@@ -357,6 +357,10 @@ export function precoDoAlimento(fd: Alimento, precos: ItemPreco[]): Preco | null
   if (!last) return null;
   return { up: num(last.up) / last.fx, src: 'hist', last, pu };
 }
+/* vendido a granel, no peso: fruta, legume, verdura, carne, frango, peixe e o pão francês. Comprado em kg, não vira "2 de 1 kg" */
+const GRANEL =
+  /\bpao\b(?! (de )?(forma|integral|sanduiche|leite|queijo))|banana|\bmacas?\b|laranja|tangerina|mexerica|bergamota|\bperas?\b|kiwi|mamao|melancia|melao|abacate|manga|uva|tomate|pepino|abobrinha|brocolis|legume|cenoura|beterraba|abobora|chuchu|batata|mandioca|aipim|macaxeira|alface|rucula|couve|espinafre|carne|patinho|acem|alcatra|coxao|musculo|contra.?file|bife|frango|sobrecoxa|coxa|porco|lombo|pernil|suino|tilapia|peixe|merluza|salmao|pescada/;
+export const aGranel = (n: string) => GRANEL.test(norm(n));
 /* 0,995 kg já é "1 kg", não "1000 g" */
 export const quantoTexto = (dim: Dim, amt: number, n: string) =>
   dim === 'u'
@@ -408,14 +412,32 @@ export function listaDaDieta(c: CfgDieta, per: PeriodoDieta, precos: ItemPreco[]
   return [...by.values()]
     .map(x => {
       const pr = precoDoAlimento(x.fd, precos),
-        pu = pr?.pu,
-        sealed = !!pu && fechado(x.fd, pr!.last);
+        last = pr?.last,
+        cost = pr ? centavos(x.amt * pr.up) : null;
+      /* comprado no peso (kg, g, L) e vendido a granel: compra-se o que a dieta pede, sem pacote. O pão francês da dieta em
+         unidades vira o peso ("cerca de 350 g"); a batata-doce em kg já diz quanto, sem "compra 2 de 1 kg" */
+      if (last && (last.dim === 'm' || last.dim === 'v') && !pacoteDoRotulo(x.fd) && aGranel(x.n)) {
+        if (x.dim === last.dim) return { ...x, pr, cost, pack: null };
+        const w = x.dim === 'u' ? unidadeDe(x.n).w : null;
+        if (w) {
+          const q = quantoTexto(last.dim, Math.ceil((x.amt * w) / 50 - 1e-9) * 0.05, x.n);
+          return { ...x, pr, cost, pack: { n: 1, q, t: `cerca de ${q}`, qty: q, v: cost ?? 0 } };
+        }
+      }
+      /* comprado em unidades (o leite em "12 un", 1 L cada): a conta é por unidade, "2 un de 1 L", não "1 de 12 un" */
+      const solta = last?.dim === 'u' && x.dim !== 'u' && !pacoteDoRotulo(x.fd) && last.fx > 0,
+        pu = solta ? last!.fx : pr?.pu,
+        sealed = !solta && !!pu && fechado(x.fd, last ?? null);
       const n = pu ? Math.max(1, Math.ceil(x.amt / pu - 1e-9)) : 0;
       return {
         ...x,
         pr,
-        cost: pr ? centavos(x.amt * pr.up) : null,
-        pack: pu && (sealed || Math.abs(pu - x.amt) > pu * 0.05) ? { ...pacotes(x.fd, pr!.last, n, sealed, pu), v: centavos(n * pu * pr!.up) } : null,
+        cost,
+        pack: solta
+          ? { n, q: quantoTexto(x.dim, pu!, x.n), t: `${n} un de ${quantoTexto(x.dim, pu!, x.n)}`, qty: `${n} un`, v: centavos(n * pu! * pr!.up) }
+          : pu && (sealed || Math.abs(pu - x.amt) > pu * 0.05)
+            ? { ...pacotes(x.fd, last ?? null, n, sealed, pu), v: centavos(n * pu * pr!.up) }
+            : null,
       };
     })
     .sort((a, b) => (b.cost ?? -1) - (a.cost ?? -1) || a.n.localeCompare(b.n));
