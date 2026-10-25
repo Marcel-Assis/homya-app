@@ -15,29 +15,27 @@ export const PLAN_MORADORES = 6;
 /* o Grátis vê o mês atual e os 3 de antes (histórico de compras, meses de Dinheiro); o dado continua guardado */
 export const PLAN_HIST_MESES = 3;
 /* [chave, nome no plural, singular, Grátis, Plus] */
-export const PLAN_LIMITS: [string, string, string, number, number][] = [
-  ['goals', 'hábitos ativos (contando projetos e guardar)', 'hábito', 3, Infinity],
-  ['others', 'outras listas de compras', 'lista', 0, Infinity],
-];
+/* sem limite de criar (Gus, 25/10): a funcionalidade é livre no Grátis, o Plus é o acompanhamento (gráficos, análises e o
+   histórico antigo, por useTravas em components/eu/Plus.tsx). A peça fica para um limite que voltar: [chave, o quê, unidade, grátis, plus] */
+export const PLAN_LIMITS: [string, string, string, number, number][] = [];
 /* o que o Plus da casa dá (o cartão) e o que o Grátis já tem (a lista embaixo). Só o que já existe no app: a planilha e as
    paletas entram aqui quando chegarem (plus-v1.md, seção 9) */
 export const PLAN_PLUS = [
   'Todos os gráficos e análises',
   'Histórico completo, além de 3 meses',
-  'Mais de uma casa',
-  'Hábitos sem limite',
-  'Outras listas além da do mercado',
+  'O desempenho de cada hábito',
+  'Quem fez o quê na casa',
 ];
 export const PLAN_GRATIS = [
   'Tarefas, compras, contas, gastos e compromissos sem limite',
+  'Hábitos, listas de compras e casas sem limite',
   'Ranking, pontos e ligas da casa',
-  'Até 3 hábitos ativos',
-  'A lista do mercado',
+  'Os últimos 3 meses de histórico',
 ];
 export const PLAN_FAQ: [string, string][] = [
   ['Como funcionam os 7 dias grátis?', 'Você usa tudo do Plus por 7 dias sem pagar. A cobrança só vem no 8º dia, e cancelando antes nada é cobrado. Avisamos 2 dias antes.'],
   ['Quem da casa usa o Plus?', `Todo mundo que mora com quem assinou, até ${PLAN_MORADORES} pessoas. Basta uma assinatura por casa. Quem sai da casa volta ao Grátis; quem assinou leva o Plus junto.`],
-  ['O que acontece com o que eu já tenho?', 'Nada some. No Grátis, você continua vendo, marcando e pagando tudo; só não cria além do limite.'],
+  ['O que acontece com o que eu já tenho?', 'Nada some. No Grátis, você continua criando, marcando e pagando tudo; só os gráficos e o histórico além de 3 meses ficam no Plus.'],
   ['Como cancelo?', 'Onde você assinou: na loja, pela loja; no site, em Homya Plus no seu perfil. O plano vale até o fim do período pago.'],
   ['Vale no celular e no site?', 'Sim. O plano fica no cadastro de quem assinou: entre no site, no Android ou no iPhone e ele vem junto, pelo mesmo preço.'],
 ];
