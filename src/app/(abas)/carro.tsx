@@ -11,6 +11,7 @@ import { JanelaCarroFeito } from '@/components/dinheiro/Janelas';
 import { JanelaAbastecer, JanelaCadastro, JanelaItem, JanelaKm, JanelaVerba } from '@/components/dinheiro/Carro';
 import { Barras, Bloco, Blocos, Botao, Capa, Grupo, Linha, LinhaItem, Texto, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
+import { PreviaPlus } from '@/components/eu/Plus';
 import { useDados } from '@/dados/dados';
 import {
   ateQuando,
@@ -85,7 +86,7 @@ export default function CarroTela() {
 
   if (!c || !info)
     return (
-      <Tela titulo="Carro" voltar={['Dinheiro', '/dinheiro']}>
+      <Tela titulo="Carro" voltar={['Dinheiro', '/dinheiro']} aba="dinheiro">
         <Vazio
           icone={Car}
           titulo="Nenhum carro ou moto"
@@ -125,7 +126,7 @@ export default function CarroTela() {
   const porMes = c.budget_period === 'month';
 
   return (
-    <Tela titulo={c.name || V.nome} voltar={['Dinheiro', '/dinheiro']}>
+    <Tela titulo={c.name || V.nome} voltar={['Dinheiro', '/dinheiro']} aba="dinheiro">
       {/* 1. O número que decide */}
       <Capa className="mb-4">
         <Texto estilo="rotulo" className="text-capa-texto opacity-75">
@@ -216,6 +217,7 @@ export default function CarroTela() {
             />
           </Blocos>
           {barras.filter(x => x.v > 0).length >= 1 && l.length >= 2 ? (
+            <PreviaPlus titulo="O gasto mês a mês no Homya Plus" motivo="Os gráficos e as comparações são do Homya Plus.">
             <Grupo brilho rotulo={`Gasto com ${el ? 'recarga' : 'combustível'} por ${porMes ? 'mês' : 'semana'}`}>
               <View className="px-4 py-3">
                 <Barras
@@ -225,6 +227,7 @@ export default function CarroTela() {
                 />
               </View>
             </Grupo>
+            </PreviaPlus>
           ) : null}
         </>
       ) : null}

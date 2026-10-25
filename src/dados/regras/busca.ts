@@ -4,14 +4,19 @@
 import { dobrar } from './anotar';
 
 /* para onde leva: uma tela (rota do Expo Router) ou uma janela que o Anotar abre por cima */
-export type Janela = 'gasto' | 'conta' | 'habito' | 'abastecer' | 'notas' | 'aparencia' | 'pix' | 'renda';
+export type Janela = 'gasto' | 'conta' | 'habito' | 'abastecer' | 'notas' | 'pix' | 'renda';
 export type Destino = { rota: string } | { janela: Janela };
 export type Funcao = { id: string; titulo: string; onde: string; palavras: string; ir: Destino; parte?: 'bills' | 'goals' | 'carro' | 'casa' };
 
 export const FUNCOES: Funcao[] = [
   { id: 'compras', titulo: 'Lista de compras', onde: 'Casa', palavras: 'mercado lista comprar supermercado feira', ir: { rota: '/compras' } },
   { id: 'mercado', titulo: 'Ir ao mercado', onde: 'Compras', palavras: 'modo mercado carrinho finalizar compra', ir: { rota: '/mercado' } },
+  { id: 'foradalista', titulo: 'Pôr no carrinho algo fora da lista', onde: 'Compras › Ir ao mercado', palavras: 'esqueci peguei fora da lista adicionar item carrinho mercado', ir: { rota: '/mercado' } },
+  { id: 'somar', titulo: 'Somar a quantidade de um item', onde: 'Lista de compras', palavras: 'somar juntar quantidade mais item repetido ja esta na lista', ir: { rota: '/compras' } },
   { id: 'precos', titulo: 'Histórico e preços', onde: 'Compras', palavras: 'preco pago quanto paguei historico produto marca comparar ultimas compras', ir: { rota: '/historico' } },
+  { id: 'comodolista', titulo: 'Item de outra lista por cômodo', onde: 'Compras › outra lista › item', palavras: 'comodo banheiro quarto sala cozinha decoracao separar por comodo', ir: { rota: '/compras' } },
+  { id: 'juntar', titulo: 'Juntar nomes parecidos', onde: 'Compras › Histórico › Preços', palavras: 'juntar mesmo produto nome errado escrito diferente duplicado unir', ir: { rota: '/historico' } },
+  { id: 'precotempo', titulo: 'Preço de um produto ao longo do tempo', onde: 'Compras › Histórico › Preços', palavras: 'grafico preco subiu caiu variacao menor maior media por kg litro', ir: { rota: '/historico' } },
   { id: 'gastos', titulo: 'Novo gasto', onde: 'Dinheiro', palavras: 'gasto gastei despesa pix cartao paguei', ir: { janela: 'gasto' }, parte: 'bills' },
   { id: 'conta', titulo: 'Nova conta', onde: 'Dinheiro', palavras: 'conta boleto luz agua internet aluguel fatura vencimento', ir: { janela: 'conta' }, parte: 'bills' },
   { id: 'renda', titulo: 'Renda', onde: 'Dinheiro', palavras: 'salario ganho entrada quanto sobra', ir: { janela: 'renda' }, parte: 'bills' },
@@ -24,7 +29,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'jejum', titulo: 'Jejum intermitente', onde: 'Eu', palavras: 'jejum intermitente 16:8 janela fome fasting relogio', ir: { janela: 'habito' }, parte: 'goals' },
   { id: 'foradoplano', titulo: 'Comi fora do plano', onde: 'Eu › Dieta', palavras: 'fora do plano lanche barra whey extra comi besteira proteina carboidrato gordura macros', ir: { rota: '/eu' }, parte: 'goals' },
   { id: 'kcal', titulo: 'Kcal e alvo da dieta', onde: 'Eu › Dieta', palavras: 'calorias kcal alvo proteina dieta emagrecer refeicao comer', ir: { rota: '/eu' }, parte: 'goals' },
-  { id: 'pausar', titulo: 'Pausar por uns dias', onde: 'Eu › Ajustes', palavras: 'pausar viagem ferias folga doente sequencia', ir: { rota: '/eu' } },
+  { id: 'pausar', titulo: 'Pausar por uns dias', onde: 'Eu › Ajustes', palavras: 'pausar viagem ferias folga doente sequencia', ir: { rota: '/eu/ajustes/pausa' } },
   { id: 'editarcompras', titulo: 'Editar Compras', onde: 'Lista de compras', palavras: 'editar compras esconder previsao sugestoes verba', ir: { rota: '/compras' } },
   { id: 'pomodoro', titulo: 'Pomodoro do estudo', onde: 'Eu › Estudo', palavras: 'pomodoro foco pausa estudar cronometro', ir: { rota: '/eu' }, parte: 'goals' },
   { id: 'baixardados', titulo: 'Baixar meus dados', onde: 'Eu › Sua conta', palavras: 'baixar exportar copia backup dados lgpd', ir: { rota: '/eu' } },
@@ -32,7 +37,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'projetos', titulo: 'Projetos', onde: 'Tarefas', palavras: 'projeto etapas reforma mudanca obra quarto bebe planejar', ir: { rota: '/tarefas?abrir=projetos' }, parte: 'goals' },
   { id: 'notas', titulo: 'Anotações', onde: 'Casa', palavras: 'anotacoes notas ideias bloco diario lembrete pasta', ir: { janela: 'notas' } },
   { id: 'casa', titulo: 'Casa', onde: 'Menu', palavras: 'meta premio semana pontos liga ranking mural regras filmes comodos faxina convidar convite', ir: { rota: '/casa' }, parte: 'casa' },
-  { id: 'aparencia', titulo: 'Aparência', onde: 'Eu', palavras: 'cor cores tema escuro claro paleta', ir: { janela: 'aparencia' } },
+  { id: 'aparencia', titulo: 'Aparência', onde: 'Eu', palavras: 'cor cores tema escuro claro paleta', ir: { rota: '/eu/aparencia' } },
   { id: 'eu', titulo: 'Seu perfil e ajustes', onde: 'Eu', palavras: 'perfil foto nome apelido ajustes notificacoes avisos bordas titulos conta sair trocar casa', ir: { rota: '/eu' } },
 ];
 

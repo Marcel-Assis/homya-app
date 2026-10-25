@@ -56,7 +56,7 @@ export function acha(q: string, texto: string) {
 }
 
 /* ---------- "Como faço…": o caminho até lá e o toque que abre ---------- */
-export type Ir = '/' | '/eu' | '/casa' | '/dinheiro' | '/compras' | '/carro' | '/historico' | '/analises';
+export type Ir = '/' | '/eu' | '/casa' | '/dinheiro' | '/compras' | '/carro' | '/historico' | '/analises' | '/eu/ajustes' | '/eu/ajustes/pausa' | '/eu/ajustes/agenda' | '/eu/aparencia' | '/eu/casas';
 export type ComoFaco = { id: string; t: string; onde: string; passos: string; ir?: Ir; kw?: string };
 
 export const COMO_FACO: ComoFaco[] = [
@@ -74,19 +74,19 @@ export const COMO_FACO: ComoFaco[] = [
   { id: 'jejum', t: 'Fazer jejum intermitente', onde: 'Eu › Novo hábito › Jejum intermitente', passos: 'Crie o hábito Jejum intermitente e escolha a janela (16:8 é ficar 16 horas sem comer e comer em 8) e quantos dias na semana. No hábito, toque em Começar o jejum na hora em que parou de comer (ou Há 1 h, Há 2 h). O relógio conta as horas e diz a que horas termina; quando comer, toque em Encerrar o jejum.' },
   { id: 'foradoplano', t: 'Anotar o que comeu fora do plano', onde: 'Eu › Dieta', passos: 'Abra a dieta e, em Fora do plano, escreva o que comeu (barra de proteína, whey): o Homya sugere da base de alimentos, com as kcal pela quantidade. Toque em Adicionar no dia: soma nas kcal de hoje e nas barras de proteína, carboidrato e gordura.' },
   { id: 'kcal', t: 'Ver as calorias de hoje contra o meu alvo', onde: 'Eu › Dieta › Editar', passos: 'Abra a dieta e toque em Editar, no fim. Em Alvo de kcal, escolha o objetivo e escreva peso, altura e idade (ou escreva o alvo). A dieta mostra as kcal e a proteína de hoje contra o alvo, e o treino e a corrida do dia somam a ele.', ir: '/eu', kw: 'calorias kcal alvo proteina dieta emagrecer perder ganhar peso comer refeicao' },
-  { id: 'pausar', t: 'Viajar sem perder a sequência', onde: 'Eu › Ajustes › Pausar por uns dias', passos: 'Em Eu, abra Ajustes e toque em Pausar por uns dias. Escolha por quanto tempo (até 30 dias): a sequência fica guardada e os seus hábitos saem do Hoje até a volta. Voltar agora encerra antes.', ir: '/eu', kw: 'pausar viagem ferias doente folga sequencia dias seguidos' },
+  { id: 'pausar', t: 'Viajar sem perder a sequência', onde: 'Eu › Ajustes › Pausar por uns dias', passos: 'Em Eu, abra Ajustes e toque em Pausar por uns dias. Escolha por quanto tempo (até 30 dias): a sequência fica guardada e os seus hábitos saem do Hoje até a volta. Voltar agora encerra antes.', ir: '/eu/ajustes/pausa', kw: 'pausar viagem ferias doente folga sequencia dias seguidos' },
   { id: 'editarcompras', t: 'Esconder a previsão ou as sugestões das Compras', onde: 'Casa › Lista de compras › Editar', passos: 'No fim do Mercado, toque em Editar e desligue o que não quer ver: o dia do mercado, a verba, a previsão de gasto ou as sugestões. Só muda para você.', ir: '/compras', kw: 'editar compras esconder previsao sugestoes verba dia do mercado' },
   { id: 'pomodoro', t: 'Estudar com pomodoro', onde: 'Eu › Estudo', passos: 'Abra o hábito de estudo, escolha a matéria e toque em Começar pomodoro. O Homya conta o foco e a pausa (pode fechar o app); Parar e salvar soma o tempo e pergunta como foi: o assunto e as questões.', ir: '/eu', kw: 'pomodoro estudar foco pausa cronometro materia questoes concurso' },
   { id: 'pedirver', t: 'Pedir para alguém conferir um gasto ou uma conta', onde: 'Dinheiro › o gasto ou a conta', passos: 'Abra o gasto ou a conta e toque em Pedir para … ver. A pessoa responde no sino: Está certo ou um comentário.', ir: '/dinheiro', kw: 'conferir ver revisar gasto conta perguntar comentar' },
   { id: 'baixardados', t: 'Baixar uma cópia dos meus dados', onde: 'Eu › Sua conta › Baixar meus dados', passos: 'Em Eu, na parte Sua conta, toque em Baixar meus dados. Sai um arquivo com as tarefas, compras, contas, gastos e hábitos.', ir: '/eu', kw: 'baixar exportar copia backup dados lgpd arquivo' },
   { id: 'parar', t: 'Acompanhar quantos dias estou sem fumar (ou beber, ou outro vício)', onde: 'Eu › Novo hábito › Parar de…', passos: 'Em Eu, toque em Novo hábito e escolha Parar de…: o que você quer parar, quando parou e quanto gastava por dia. O cartão mostra os dias sem e o que sobrou no bolso; abra o hábito para guardar esse dinheiro num objetivo ou registrar uma recaída.', ir: '/eu', kw: 'parar fumar cigarro beber alcool vicio largar dias sem economia recaida' },
   { id: 'convidar', t: 'Convidar alguém para a casa', onde: 'Casa', passos: 'Na Casa, toque em Convidar para a casa. O celular abre o compartilhar com o link; a pessoa abre e entra direto.', ir: '/casa', kw: 'chamar morar junto codigo' },
-  { id: 'novacasa', t: 'Criar outra casa ou entrar com código', onde: 'Eu › Minhas casas', passos: 'Em Eu, toque em Minhas casas e depois em Criar casa ou Entrar com código. Você pode estar em até 3 casas.', ir: '/eu', kw: 'casa nova codigo trocar' },
+  { id: 'novacasa', t: 'Criar outra casa ou entrar com código', onde: 'Eu › Minhas casas', passos: 'Em Eu, toque em Minhas casas e depois em Criar casa ou Entrar com código. Você pode estar em até 3 casas.', ir: '/eu/casas', kw: 'casa nova codigo trocar' },
   { id: 'pix', t: 'Salvar a chave Pix para os acertos', onde: 'Dinheiro', passos: 'Em Dinheiro, na parte de acertos, toque em Sua chave Pix. Quem te deve vê a chave na hora de acertar.', ir: '/dinheiro', kw: 'pix acerto dividir' },
   { id: 'carro', t: 'Anotar um abastecimento', onde: 'Dinheiro › Carro ou moto', passos: 'Em Dinheiro, toque em Carro ou moto e depois em Abastecer. Também dá pelo +: "gasolina 200".', ir: '/carro', kw: 'gasolina etanol combustivel' },
-  { id: 'agenda', t: 'Ver os compromissos no calendário do celular', onde: 'Eu › Ajustes › Agenda no celular', passos: 'Em Eu › Ajustes, toque em Agenda no celular e copie o link. No iPhone, abra no Calendário; no Google Agenda, cole em Outras agendas › Do URL.', ir: '/eu', kw: 'google iphone ical calendario' },
-  { id: 'aparencia', t: 'Usar o tema escuro', onde: 'Eu › Aparência', passos: 'Em Eu, toque em Aparência e escolha o tema: Automático, Claro ou Escuro.', ir: '/eu', kw: 'cor escuro claro' },
-  { id: 'esconder', t: 'Esconder Dinheiro, Hábitos ou os pontos', onde: 'Eu › Ajustes › O que você usa', passos: 'Em Eu › Ajustes, desligue a parte que você não usa. Some só para você; nada é apagado.', ir: '/eu', kw: 'desligar esconder pontos ranking' },
+  { id: 'agenda', t: 'Ver os compromissos no calendário do celular', onde: 'Eu › Ajustes › Agenda no celular', passos: 'Em Eu › Ajustes, toque em Agenda no celular e copie o link. No iPhone, abra no Calendário; no Google Agenda, cole em Outras agendas › Do URL.', ir: '/eu/ajustes/agenda', kw: 'google iphone ical calendario' },
+  { id: 'aparencia', t: 'Usar o tema escuro', onde: 'Eu › Aparência', passos: 'Em Eu, toque em Aparência e escolha o tema: Automático, Claro ou Escuro.', ir: '/eu/aparencia', kw: 'cor escuro claro' },
+  { id: 'esconder', t: 'Esconder Dinheiro, Hábitos ou os pontos', onde: 'Eu › Ajustes › O que você usa', passos: 'Em Eu › Ajustes, desligue a parte que você não usa. Some só para você; nada é apagado.', ir: '/eu/ajustes', kw: 'desligar esconder pontos ranking' },
   { id: 'senha', t: 'Trocar a senha', onde: 'Eu › Sua conta › Alterar senha', passos: 'Em Eu, na parte Sua conta, toque em Alterar senha. Quem entra pelo Google troca a senha no Google.', ir: '/eu', kw: 'senha trocar mudar' },
 ];
 
@@ -103,6 +103,13 @@ export const FAQ: Assunto[] = [
       ['Excluí algo sem querer. Dá para voltar?', 'Sim. Ao excluir ou concluir, aparece embaixo um aviso com Desfazer por alguns segundos: toque nele e tudo volta como estava. Só o que não tem volta, como sair da casa ou excluir o cadastro, pede confirmação.'],
       ['Funciona sem internet?', 'Sim. O que você faz aparece na hora e fica guardado no celular; no alto aparece "Sem internet" com quantas mudanças estão esperando. Quando a conexão volta, tudo vai sozinho para a casa.'],
       ['Onde estão as Compras?', 'Dentro da Casa, na linha Lista de compras. O Hoje também mostra a linha Mercado quando há itens na lista.'],
+      ['Anotei um item que já estava na lista. E agora?', 'O app não repete o item: o aviso mostra a quantidade que já está na lista e oferece Somar (2 kg + 1 kg vira 3 kg). Unidades diferentes, como kg e g, não somam.'],
+      ['Peguei no mercado algo que não estava na lista', 'No Ir ao mercado, escreva no campo "Pegou algo fora da lista?" no fim da lista: o item entra direto no carrinho e abre o preço.'],
+      ['Dá para separar uma lista por cômodo?', 'Sim, nas outras listas (Decoração, Farmácia…). Escreva "espelho pro banheiro" no campo, ou abra o item e escolha o Cômodo. Com algum item num cômodo, a lista se separa pelos cômodos da casa.'],
+      ['Comprei algo da farmácia. Entra em Dinheiro?', 'Entra, se o item tem preço: ao marcar como comprado numa outra lista, ele vira um gasto do dia a dia em Dinheiro, com o tipo pelo nome (Farmácia vira Saúde) e o mesmo "Quem vê" da lista. Desmarcar tira o gasto.'],
+      ['Onde vejo se um produto ficou mais caro?', 'Em Compras › Histórico › Preços, toque no produto: o gráfico mostra o preço em cada compra, com o menor, o maior e a média, e quanto mudou desde a primeira compra. Com medidas diferentes (1 kg e 5 kg), escolha a medida no alto.'],
+      ['O mesmo produto aparece com dois nomes', 'Em Compras › Histórico › Preços, "Parece o mesmo produto?" sugere os nomes parecidos. Juntar troca o nome menos usado pelo outro no histórico, na lista e nos frequentes, para toda a casa; "Não" para de sugerir aquele par.'],
+      ['Como o app sabe o que pode estar acabando?', 'Pelo ritmo das compras: com duas compras ou mais de um produto, ele calcula de quanto em quanto tempo a casa compra e sugere quando o prazo chega ("há 16 dias"). O que você marca como Acabando em Em casa aparece primeiro.'],
     ],
   },
   {
@@ -117,7 +124,7 @@ export const FAQ: Assunto[] = [
   {
     t: 'Dinheiro',
     qs: [
-      ['O que é o "livre para gastar"?', 'É o que sobra do mês (a renda menos as contas e os gastos já anotados) dividido pelos dias que faltam. Sem renda informada, a capa mostra quanto falta pagar.'],
+      ['O que é o "falta pagar" e a "sobra prevista"?', 'No alto de Dinheiro, o quanto ainda falta pagar até o fim do mês: as contas abertas, as atrasadas e o carro previsto. Com a renda informada, a sobra prevista é a renda menos as contas, os gastos e o mercado previsto.'],
       ['Quem deve a quem?', 'Morando junto, os Acertos de Dinheiro mostram quem deve a quem pelo que cada um pagou da casa. Quem recebe salva a chave Pix, e quem deve vê a chave na hora de acertar.'],
       ['O que é "Todo mês nos seus gastos"?', 'Quando o mesmo gasto aparece por pelo menos dois meses seguidos com um valor parecido (uma assinatura, a academia), o Homya sugere virar conta, para lembrar do vencimento. Toque para criar a conta já preenchida; se não for, deslize e toque em Não é.'],
       ['Como vejo quanto ainda dá para gastar em cada tipo?', 'Com o Plano do mês feito, Dinheiro mostra os Limites do mês: quanto ainda dá em Essencial, Desejos e Guardar. Ao anotar um gasto, o aviso também diz quanto ainda dá naquele tipo.'],

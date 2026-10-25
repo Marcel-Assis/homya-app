@@ -1,9 +1,11 @@
-/* Você no Eu (o perfil do PWA): o cartão com o avatar, o nível e o título; tocar abre "Editar perfil", com o apelido, o título e a
-   borda. As bordas moram numa página só: a surpresa do dia (a barra, abrir), as suas (tocar usa), as próximas com "?" e só como
-   liberar, e quantas ainda vêm na surpresa. Tudo salva ao fechar, com Desfazer. Sem "Pontos e ranking", nada disto aparece. */
+/* Você no Eu (o perfil do PWA): o cartão com o avatar, o nível e o título; tocar abre a página do perfil, com o Editar (foto e
+   apelido) no alto, o que você já fez na casa, o Título e as Bordas. As bordas moram numa página só: a surpresa do dia (a barra,
+   abrir), as suas (tocar usa, com Desfazer), as próximas com "?" e só como liberar, e quantas ainda vêm na surpresa. Sem
+   "Pontos e ranking", só a foto e o apelido. */
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Camera, Check, CircleUser, Gift, Image as ImageIcon, Lock, Sparkles, Tag, ChevronRight } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
+import { Camera, Check, CircleCheck, CircleUser, Flame, Gift, Image as ImageIcon, Lock, Sparkles, Star, Tag, Trophy, ChevronRight } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { Barra, Botao, Campo, FioDoAlto, Grupo, Icone, Janela, Linha, Texto, useAviso } from '@/components/ui';
@@ -39,7 +41,7 @@ export function CartaoPerfil({ aoAbrir }: { aoAbrir: () => void }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${casa.display_name}${jogo ? `, nível ${L.n}, ${tituloDe(ctx, ctx.eu)}` : ''}. Editar perfil`}
+      accessibilityLabel={`${casa.display_name}${jogo ? `, nível ${L.n}, ${tituloDe(ctx, ctx.eu)}` : ''}. Abrir o perfil`}
       onPress={aoAbrir}
       /* num grupo, como o cartão do Apple ID nos Ajustes do iPhone: o avatar dentro da margem e o › de que abre */
       className="mb-6 flex-row items-center gap-4 rounded-lg border border-border bg-card p-4 active:bg-accent">
@@ -73,19 +75,62 @@ export function CartaoPerfil({ aoAbrir }: { aoAbrir: () => void }) {
   );
 }
 
-type Pagina = 'editar' | 'bordas' | 'titulos';
 type Abrindo = null | 'abrindo' | { k: number; rar: string } | { erro: string };
 
-export function JanelaPerfil({ aberta, inicial = 'editar', aoFechar }: { aberta: boolean; inicial?: Pagina; aoFechar: () => void }) {
+/* a página do perfil (app/(abas)/eu/perfil): você no alto, o que já fez na casa e, com pontos, o título e as bordas, cada um na
+   sua página. Mudar a foto e o apelido é a janela do Editar, no alto. */
+export function PaginaPerfil() {
+  const router = useRouter();
+  const { casa } = useSessao();
+  const { ctx, jogo } = usePerfil();
+  if (!casa || !ctx) return null;
+  const L = nivel(ctx, ctx.eu),
+    st = ctx.stats?.members?.find(m => m.user_id === ctx.eu),
+    tot = Number(st?.total_points ?? 0),
+    seq = Number(st?.streak?.n ?? 0),
+    melhor = Number(st?.best_streak ?? 0);
+  const dias = (n: number) => (n === 1 ? '1 dia' : `${n} dias`);
+  return (
+    <>
+      <View className="mb-6 items-center gap-2">
+        <Avatar nome={casa.display_name} tamanho={96} borda={jogo ? bordaDe(ctx, ctx.eu) : null} foto={fotoDe(ctx)} emoji={emojiDe(ctx)} />
+        <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
+          {jogo ? `Nível ${L.n} · ${tituloDe(ctx, ctx.eu)}` : casa.name}
+        </Texto>
+        {jogo && L.proximo != null ? (
+          <View className="w-full gap-1 px-8">
+            <Barra pct={L.pct / 100} rotulo={`${L.pct}% do nível ${L.n + 1}`} />
+            <Texto estilo="detalhe" tom="suave" className="text-center">
+              {`Faltam ${Math.max(0, L.proximo - tot)} pts para o nível ${L.n + 1}`}
+            </Texto>
+          </View>
+        ) : null}
+      </View>
+      {jogo ? (
+        <>
+          <Grupo rotulo="Na casa">
+            <Linha titulo="Sequência" icone={Flame} valor={dias(seq)} />
+            <Linha titulo="Melhor sequência" icone={Trophy} valor={dias(Math.max(seq, melhor))} />
+            <Linha titulo="Pontos no total" icone={Star} valor={String(tot)} />
+            <Linha titulo="Tarefas feitas" icone={CircleCheck} valor={String(st?.tasks_done ?? 0)} />
+          </Grupo>
+          <Grupo nota={proximasNota(ctx)}>
+            <Linha titulo="Título" icone={Tag} valor={tituloDe(ctx, ctx.eu)} aoTocar={() => router.push('/eu/perfil/titulo')} />
+            <Linha titulo="Bordas" icone={Sparkles} valor={nomeDaBorda(bordaDe(ctx, ctx.eu))} aoTocar={() => router.push('/eu/perfil/bordas')} />
+          </Grupo>
+        </>
+      ) : null}
+    </>
+  );
+}
+
+/* Editar perfil: a foto e o apelido, numa janela (mudar uma coisa e sair); salva ao fechar, com Desfazer */
+export function JanelaEditarPerfil({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
   const { casa, mudarApelido } = useSessao();
-  const { ctx, jogo, salvarTituloBorda, abrirSurpresa } = usePerfil();
+  const { ctx } = usePerfil();
   const aviso = useAviso();
-  const [pag, setPag] = useState<Pagina>(inicial);
   const [nome, setNome] = useState(casa?.display_name ?? '');
   const [erro, setErro] = useState<string | null>(null);
-  const [titulo, setTitulo] = useState(ctx ? tituloDe(ctx, ctx.eu) : '');
-  const [borda, setBorda] = useState(ctx ? bordaDe(ctx, ctx.eu) : 1);
-  const [abrindo, setAbrindo] = useState<Abrindo>(null);
   const foto = useTrocarFoto();
   const [enviando, setEnviando] = useState(false);
   const [fotoErro, setFotoErro] = useState<string | null>(null);
@@ -104,83 +149,73 @@ export function JanelaPerfil({ aberta, inicial = 'editar', aoFechar }: { aberta:
     if ('erro' in r) setFotoErro(r.erro);
     else aviso('Agora aparece a sua inicial');
   };
-
-  const antes = { nome: casa.display_name, titulo: tituloDe(ctx, ctx.eu), borda: bordaDe(ctx, ctx.eu) };
-  /* fechar salva o que mudou (apelido, título e borda juntos, um Desfazer só) */
+  const antes = casa.display_name;
   const fechar = () => {
     const n = nome.trim();
-    if (!n) return (setPag('editar'), setErro('Escreva como a casa te chama, com até 20 letras.'));
-    if (n.length > 20) return (setPag('editar'), setErro('Use até 20 letras: o apelido aparece no ranking e nas tarefas.'));
-    const mudouNome = n !== antes.nome,
-      mudouJogo = jogo && (titulo !== antes.titulo || borda !== antes.borda);
+    if (!n) return setErro('Escreva como a casa te chama, com até 20 letras.');
+    if (n.length > 20) return setErro('Use até 20 letras: o apelido aparece no ranking e nas tarefas.');
     aoFechar();
-    if (!mudouNome && !mudouJogo) return;
-    if (mudouNome) mudarApelido(n);
-    const volta = mudouJogo ? salvarTituloBorda(titulo, borda) : null;
-    aviso('Perfil salvo', {
-      desfazer: () => {
-        if (mudouNome) mudarApelido(antes.nome);
-        volta?.();
-      },
-    });
+    if (n === antes) return;
+    mudarApelido(n);
+    aviso('Perfil salvo', { desfazer: () => mudarApelido(antes) });
+  };
+  return (
+    <Janela aberta={aberta} titulo="Editar perfil" aoFechar={fechar} aoSalvar={fechar}>
+      <View className="mb-6 items-center">
+        <Avatar nome={nome || casa.display_name} tamanho={88} foto={foto.atual} emoji={emojiDe(ctx)} />
+      </View>
+      {/* a foto: escolher, tirar com a câmera ou voltar à inicial (precisa de internet) */}
+      <Grupo nota={fotoErro ?? `Quem mora com você vê a sua foto. Sem foto, aparece ${emojiDe(ctx) ? 'o seu emoji' : 'a sua inicial'}.`}>
+        <Linha
+          titulo={enviando ? 'Enviando a foto…' : foto.atual ? 'Trocar a foto' : 'Escolher uma foto'}
+          icone={ImageIcon}
+          aoTocar={enviando ? undefined : () => trocarFoto(false)}
+        />
+        <Linha titulo="Tirar uma foto" icone={Camera} aoTocar={enviando ? undefined : () => trocarFoto(true)} />
+        {foto.atual ? <Linha titulo={emojiDe(ctx) ? 'Usar o emoji' : 'Usar a inicial'} icone={CircleUser} aoTocar={enviando ? undefined : tirarFoto} /> : null}
+      </Grupo>
+      <Campo rotulo="Apelido" value={nome} onChangeText={t => (setNome(t), setErro(null))} maxLength={24} returnKeyType="done" erro={erro} />
+    </Janela>
+  );
+}
+
+/* Título e Bordas, cada um na sua página: tocar já usa, com Desfazer */
+export function PaginaTitulo() {
+  const { ctx, salvarTituloBorda } = usePerfil();
+  const aviso = useAviso();
+  if (!ctx) return null;
+  const atual = tituloDe(ctx, ctx.eu);
+  return (
+    <Titulos
+      ctx={ctx}
+      atual={atual}
+      aoEscolher={t => {
+        if (t === atual) return;
+        const volta = salvarTituloBorda(t, bordaDe(ctx, ctx.eu));
+        aviso(`Título: ${t}`, { desfazer: volta });
+      }}
+    />
+  );
+}
+
+export function PaginaBordas() {
+  const { casa } = useSessao();
+  const { ctx, salvarTituloBorda, abrirSurpresa } = usePerfil();
+  const aviso = useAviso();
+  const [abrindo, setAbrindo] = useState<Abrindo>(null);
+  if (!casa || !ctx) return null;
+  const atual = bordaDe(ctx, ctx.eu);
+  const usar = (k: number) => {
+    setAbrindo(null);
+    if (k === atual) return;
+    const volta = salvarTituloBorda(tituloDe(ctx, ctx.eu), k);
+    aviso(`Borda: ${nomeDaBorda(k)}`, { desfazer: volta });
   };
   const abrir = async () => {
     setAbrindo('abrindo');
-    const r = await abrirSurpresa();
-    setAbrindo(r);
+    setAbrindo(await abrirSurpresa());
   };
-
-  const titulosDaPagina: Record<Pagina, string> = { editar: 'Editar perfil', bordas: 'Bordas', titulos: 'Título' };
-  return (
-    <Janela
-      aberta={aberta}
-      titulo={titulosDaPagina[pag]}
-      aoVoltar={pag !== 'editar' ? () => setPag('editar') : undefined}
-      aoFechar={fechar}
-      aoSalvar={pag === 'editar' ? fechar : undefined}>
-      {pag === 'editar' ? (
-        <>
-          <View className="mb-6 items-center gap-2">
-            <Avatar nome={nome || casa.display_name} tamanho={88} borda={jogo ? borda : null} foto={foto.atual} emoji={emojiDe(ctx)} />
-            {jogo ? (
-              <Texto estilo="detalhe" tom="suave">
-                {`Nível ${nivel(ctx, ctx.eu).n} · ${titulo}`}
-              </Texto>
-            ) : null}
-          </View>
-          {/* a foto: escolher, tirar com a câmera ou voltar à inicial (precisa de internet) */}
-          <Grupo nota={fotoErro ?? `Quem mora com você vê a sua foto. Sem foto, aparece ${emojiDe(ctx) ? 'o seu emoji' : 'a sua inicial'}.`}>
-            <Linha
-              titulo={enviando ? 'Enviando a foto…' : foto.atual ? 'Trocar a foto' : 'Escolher uma foto'}
-              icone={ImageIcon}
-              aoTocar={enviando ? undefined : () => trocarFoto(false)}
-            />
-            <Linha titulo="Tirar uma foto" icone={Camera} aoTocar={enviando ? undefined : () => trocarFoto(true)} />
-            {foto.atual ? <Linha titulo={emojiDe(ctx) ? 'Usar o emoji' : 'Usar a inicial'} icone={CircleUser} aoTocar={enviando ? undefined : tirarFoto} /> : null}
-          </Grupo>
-          <Campo rotulo="Apelido" value={nome} onChangeText={t => (setNome(t), setErro(null))} maxLength={24} returnKeyType="done" erro={erro} />
-          {jogo ? (
-            <Grupo className="mt-6" nota={proximasNota(ctx)}>
-              <Linha titulo="Título" icone={Tag} valor={titulo} aoTocar={() => setPag('titulos')} />
-              <Linha titulo="Borda" icone={Sparkles} valor={nomeDaBorda(borda)} aoTocar={() => setPag('bordas')} />
-            </Grupo>
-          ) : null}
-        </>
-      ) : pag === 'titulos' ? (
-        <Titulos ctx={ctx} atual={titulo} aoEscolher={t => (setTitulo(t), setPag('editar'))} />
-      ) : (
-        <Bordas
-          ctx={ctx}
-          nome={nome || casa.display_name}
-          atual={borda}
-          abrindo={abrindo}
-          aoAbrir={abrir}
-          aoUsar={k => (setBorda(k), setAbrindo(null))}
-          aoFecharSurpresa={() => setAbrindo(null)}
-        />
-      )}
-    </Janela>
-  );
+  return <Bordas ctx={ctx} nome={casa.display_name} atual={atual} abrindo={abrindo} aoAbrir={abrir} aoUsar={usar} aoFecharSurpresa={() => setAbrindo(null)} />;
 }
 
 const fotoDe = (c: CtxPerfil) => c.membros.find(m => m.user_id === c.eu)?.photo ?? null;

@@ -1,6 +1,6 @@
 /* Janela, como no iPhone: título no centro, voltar à esquerda e X à direita; na janela de um item aberto para mudar,
    "Salvar" no lugar do X. No iPhone, arrastar para baixo fecha (pageSheet). Botão principal no fim dos campos, rolando junto. */
-import type { ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, type ComponentRef, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronLeft, X } from 'lucide-react-native';
@@ -37,9 +37,26 @@ export function Janela({ aberta, titulo, aoFechar, aoVoltar, aoSalvar, escuro, c
   );
 }
 
+/* a página que troca dentro da janela sem mudar o título (o exercício do Treino) também começa no alto: useNoTopo(chave) */
+const Topo = createContext<() => void>(() => {});
+export function useNoTopo(chave: unknown) {
+  const irAoTopo = useContext(Topo);
+  const primeira = useRef(true);
+  useEffect(() => {
+    if (primeira.current) primeira.current = false;
+    else irAoTopo();
+  }, [chave, irAoTopo]);
+}
+
 function Folha({ aberta, titulo, aoFechar, aoVoltar, aoSalvar, children }: Props) {
   const insets = useSafeAreaInsets();
   const { estilo } = useTema(); // o Modal abre fora da raiz: as cores do tema vão junto
+  /* toda janela, e cada página dentro dela (o título muda), começa no alto: nada herda a rolagem da anterior */
+  const rolagem = useRef<ComponentRef<typeof ScrollView>>(null);
+  const irAoTopo = useRef(() => rolagem.current?.scrollTo({ y: 0, animated: false })).current;
+  useEffect(() => {
+    if (aberta) irAoTopo();
+  }, [aberta, titulo, irAoTopo]);
   return (
     <Modal visible={aberta} animationType="slide" presentationStyle="pageSheet" onRequestClose={aoFechar}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 bg-background" style={estilo}>
@@ -66,10 +83,13 @@ function Folha({ aberta, titulo, aoFechar, aoVoltar, aoSalvar, children }: Props
             )}
           </View>
         </View>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 24 }}>
-          {children}
+        <ScrollView ref={rolagem} keyboardShouldPersistTaps="handled" style={contida} contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 24 }}>
+          <Topo.Provider value={irAoTopo}>{children}</Topo.Provider>
         </ScrollView>
       </KeyboardAvoidingView>
     </Modal>
   );
 }
+
+/* no navegador, rolar além do fim da janela não rola a tela de trás (ao fechar, ela continua onde estava) */
+const contida = Platform.OS === 'web' ? ({ overscrollBehavior: 'contain' } as object) : undefined;

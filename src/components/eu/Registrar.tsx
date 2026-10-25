@@ -7,7 +7,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, TextInput, Vibration, View } from 'react-native';
 import { Check, ChevronLeft, ChevronRight, Minus, Pause, PiggyBank, Plus, Play, RotateCcw, ShoppingCart, Timer } from 'lucide-react-native';
 
-import { Anel, Barra, Barras, Botao, Campo, Fichas, FioDoAlto, Grupo, Icone, Linha, LinhaItem, Segmentado, Texto, useAviso } from '@/components/ui';
+import { Anel, Barra, Barras, Botao, Campo, Fichas, FioDoAlto, Grupo, Icone, Linha, LinhaItem, Segmentado, Texto, useAviso, useNoTopo } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
 import { ICONE_HUMOR } from './IconeHabito';
@@ -495,6 +495,7 @@ function Treino({ g, c, exFixo, aoSair, aoAbrir }: Props & { exFixo?: string; ao
   const jaMarcou = treinou(g, c, plano && plano.id !== 'all' ? plano : undefined, c.hoje);
   const [ex, setEx0] = useState<string | null>(exFixo ?? null);
   const setEx = (x: string | null) => (x === null && aoSair ? aoSair() : setEx0(x));
+  useNoTopo(ex); // o exercício aberto, e a lista de volta, começam no alto
   const [linhas, setLinhas] = useState<LinhaSerie[]>(() =>
     exFixo ? linhasDoExercicio(ultimaVez(g, c, exFixo, c.hoje), todosDoTreino(g, c).find(x => x.ex === exFixo && x.dia === c.hoje)) : [],
   );

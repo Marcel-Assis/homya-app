@@ -5,17 +5,17 @@
    O "livre para gastar hoje" é a sobra do mês dividida pelos dias que faltam, contando hoje: o número que responde "posso gastar?". */
 import { deYmd, diaLocal, diasNoMes, mesChave, somarDias, somarMeses } from '@/lib/datas';
 import { carroNoMes, carroVence, valorDoItem, type Abastecimento, type Carro, type ItemCarro } from './carro';
-import type { Compra } from './compras';
+import { lerValor, type Compra } from './compras';
 import { contaNoMes, vencimento, type Conta, type Membro, type Pagamento } from './hoje';
-import { centavos, ehDividida, emReal, partesDaConta, partesPagas } from './partes';
+import { centavos, ehDividida, emReal, MOEDAS, partesDaConta, partesPagas } from './partes';
 
 export { centavos, ehDividida, emReal, MOEDAS, partesDaConta, partesPagas, type ParteDe } from './partes';
 
 export type Renda = { user_id: string; amount: number; shared: boolean; currency: string | null; months: Record<string, number> | null };
-export type Extra = { id: string; user_id: string; title: string; amount: number; currency: string | null; month: string; recurring: boolean; private: boolean };
+export type Extra = { id: string; user_id: string; title: string; amount: number; currency: string | null; month: string; recurring: boolean; private: boolean; created_at?: string };
 export type Gasto = {
   id: string; user_id: string; title: string; amount: number; category: string | null; day: string; private: boolean; bill_id: string | null; created_at?: string;
-  split?: boolean | null; split_parts?: { p?: { u?: string | null; n?: string; v: number }[] } | null;
+  split?: boolean | null; split_parts?: { m?: string; t?: number; p?: { u?: string | null; n?: string; v: number }[] } | null;
   review?: Revisao | null;
 };
 /* o pedido para outra pessoa ver um gasto ou uma conta (money_review, v143): quem pediu, para quem, quando, e a resposta */
@@ -70,12 +70,15 @@ export function fixoEm(c: ContaDin, k: string) {
 
 /* fatura do cartão: o gasto "pago com" a conta do tipo Cartão soma na fatura, que fecha 7 dias antes do vencimento */
 const faturaFecha = (c: Conta, k: string) => somarDias(vencimento(c, k), -7);
-function faturaDe(c: Conta, dia: string) {
+export function faturaDe(c: Conta, dia: string) {
   let k = dia.slice(0, 8) + '01';
   for (let i = 0; i < 3 && dia > faturaFecha(c, k); i++) k = somarMeses(k, 1);
   return k;
 }
 const gastosDaFatura = (c: Conta, k: string, gs: Gasto[]) => gs.filter(x => x.bill_id === c.id && faturaDe(c, x.day) === k);
+/* os cartões em que um gasto pode entrar (faturaCards): contas do tipo Cartão que repetem, ativas, e as "só eu" de quem anota */
+export const cartoesDaFatura = (contas: Conta[], eu: string) =>
+  contas.filter(c => c.category === 'Cartão' && c.recurring && !c.installments && c.active !== false && (!c.private || c.created_by === eu));
 export const gastoNoCartao = (x: Gasto, contas: Conta[]) => !!x.bill_id && contas.some(c => c.id === x.bill_id);
 
 export type Valor = { v: number; est: boolean; nada?: boolean; fatura?: number; moeda?: boolean };
@@ -226,7 +229,7 @@ export function mesDinheiro(d: DadosDinheiro, k: string, eu: string, hoje: strin
   if (parteCasa && parteCasa.v) tipos['Sua parte da casa'] = parteCasa.v;
   const guardarCasa = centavos(guardar - (separa ? lista.reduce((s, c, i) => s + (c.category === 'Guardar' && c.private ? vals[i].v : 0), 0) : 0));
   return {
-    k, vista, tipos, lista, pgs, vals, partes, contas, pago, mercado, idas, carro, carroPrev, carroVenc, gastos, gs, gsVista, guardar: guardarCasa, renda, extra, xs, por, parteCasa,
+    k, vista, tipos, lista, pgs, vals, partes, contas, pago, mercado, idas, carro, carroPrev, carroL: car.l, carroNome: car.nome, carroVenc, gastos, gs, gsVista, guardar: guardarCasa, renda, extra, xs, por, parteCasa,
     // o que saiu, inteiro (as contas só suas também), e o que foi guardado: "Saiu no mês" é saiu − guardado (spent e saved)
     saiu: centavos(contas + mercado + carro + (parteCasa ? parteCasa.v : 0) + gastos), guardado: guardar,
     contasCasa, saiuCasa: centavos(contasCasa + mercado + carro), est: vals.some(a => a.est && !a.nada) || carroPrev > 0,
@@ -388,9 +391,130 @@ export function novaRegra<R extends { recurring: boolean; yearly?: boolean | nul
 /* o tipo do gasto pelo nome, quando a pessoa não escolheu (GASTO_CATS do PWA) */
 export const GASTO_TIPOS: [string, RegExp][] = [
   ['🍽️ Comer fora', /\b(ifood|restaurante|lanche|padaria|almo[çc]o|jantar|pizza|caf[eé]|bar\b|delivery|rappi|sorvete|a[çc]a[ií])/i],
+  ['Mercado', /\b(supermercado|mercado(?! livre)|feira|hortifr|a[çc]ougue|sacol[ãa]o|atacad)/i],
+  ['✈️ Viagem', /\b(viagem|hotel|pousada|airbnb|hospedagem|passagem a[ée]rea)/i],
   ['Transporte', /\b(uber|99\b|[ôo]nibus|metr[ôo]|gasolina|combust[íi]vel|estacionamento|ped[áa]gio|t[áa]xi|passagem)/i],
   ['Saúde', /\b(farm[áa]cia|rem[ée]dio|consulta|exame|dentista|drogaria|academia)/i],
-  ['🎉 Lazer', /\b(cinema|show|ingresso|festa|passeio|viagem|jogo|livro)/i],
-  ['🛍️ Compras', /\b(roupa|sapato|t[êe]nis|presente|loja|shopping|amazon|shopee|mercado livre)/i],
+  ['🏠 Casa', /\b(m[óo]ve(l|is)|reforma|conserto|encanador|eletricista|botij[ãa]o|g[áa]s\b|diarista|faxina|material de constru|leroy)/i],
+  ['🐶 Pet', /\b(pet|ra[çc][ãa]o|veterin[áa]ri|banho e tosa|cobasi|petz)/i],
+  ['💅 Beleza', /\b(cabel|sal[ãa]o|manicure|unha|barb(eiro|earia)|maquiagem|perfume|est[ée]tica|depila)/i],
+  ['Educação', /\b(curso|apostila|material escolar|escola|faculdade|mensalidade)/i],
+  ['🎁 Presentes', /\b(presente|anivers[áa]rio|lembrancinha)/i],
+  ['🎉 Lazer', /\b(cinema|show|ingresso|festa|passeio|jogo|livro)/i],
+  ['🛍️ Compras', /\b(roupa|sapato|t[êe]nis|loja|shopping|amazon|shopee|mercado livre)/i],
 ];
 export const tipoDoGasto = (t: string) => GASTO_TIPOS.find(([, re]) => re.test(t))?.[0] ?? 'Outros';
+
+/* Extrato do mês (extratoOf do PWA, a partir do Unstop): o que entrou e o que saiu numa lista só, por dia, o mais novo em cima.
+   Saiu = gastos, contas pagas, carro e mercado; Entrou = renda e entradas extras. Renda, entrada que se repete e a sua parte da
+   casa (em "Seu") não têm dia: ficam em "No mês" (d = ''). */
+export type LinhaExtrato = { d: string; t: string; v: number; c?: string; sub?: string; at?: string; g?: Gasto; x?: Extra; entrou?: boolean };
+export function extratoDoMes(d: DadosDinheiro, M: Mes, eu: string) {
+  const saiu: LinhaExtrato[] = [],
+    entrou: LinhaExtrato[] = [],
+    k = M.k,
+    fim = somarMeses(k, 1);
+  M.gs.forEach(x => saiu.push({ g: x, d: x.day, t: x.title, v: Number(x.amount), c: x.category || 'Outros', at: x.created_at }));
+  if (M.parteCasa && M.parteCasa.v > 0)
+    saiu.push({ d: '', t: 'Sua parte da casa', v: M.parteCasa.v, c: 'Sua parte da casa', sub: M.parteCasa.poe ? 'O que você põe na casa' : 'O que você pagou da casa' });
+  M.lista.forEach((c, i) => {
+    if (c.category === 'Guardar') return;
+    const cat = c.category || 'Outros';
+    if (ehDividida(c))
+      return d.partes.forEach(x => {
+        if (x.bill_id === c.id && String(x.month).slice(0, 10) === k && x.paid_on) saiu.push({ d: String(x.paid_on).slice(0, 10), t: c.title, v: Number(x.amount), c: cat, sub: 'Conta paga' });
+      });
+    const p = M.pgs[i];
+    if (paga(p)) saiu.push({ d: String(p!.paid_on || vencimento(c, k)).slice(0, 10), t: c.title, v: Number(p!.amount), c: cat, sub: 'Conta paga' });
+  });
+  M.carroL.forEach(l => saiu.push({ d: l.d, t: l.t, v: l.v, c: 'Transporte', sub: M.carroNome }));
+  M.idas.forEach(p => saiu.push({ d: p.purchased_on, t: p.store || 'Mercado', v: Number(p.total || 0), c: 'Mercado', sub: 'Compra do mercado', at: p.created_at }));
+  M.xs.forEach(x => {
+    const dia = String(x.created_at || '').slice(0, 10);
+    entrou.push({ x, d: !x.recurring && dia >= k && dia < fim ? dia : '', t: x.title, v: emReal(x.amount, x.currency, d.cotacao) || 0, sub: x.recurring ? 'Todo mês' : 'Entrada', entrou: true });
+  });
+  const base = centavos(M.renda - M.extra);
+  if (base > 0) entrou.push({ d: '', t: M.vista === 'eu' || d.membros.length < 2 ? 'Sua renda' : 'Renda da casa', v: base, sub: 'Todo mês', entrou: true });
+  /* a barra por tipo: até 5 partes; do 5º tipo em diante, tudo junto em Outros */
+  const por: Record<string, number> = {};
+  saiu.forEach(x => (por[x.c || 'Outros'] = centavos((por[x.c || 'Outros'] || 0) + x.v)));
+  const todos = Object.entries(por).sort((a, b) => b[1] - a[1]);
+  let tipos = todos;
+  if (todos.length > 5) {
+    tipos = todos.slice(0, 4).map(x => [x[0], x[1]] as [string, number]);
+    const resto = centavos(todos.slice(4).reduce((s, x) => s + x[1], 0)),
+      o = tipos.find(x => x[0] === 'Outros');
+    if (o) o[1] = centavos(o[1] + resto);
+    else tipos.push(['Outros', resto]);
+  }
+  return {
+    saiu,
+    entrou,
+    tipos,
+    totalSaiu: centavos(saiu.reduce((s, x) => s + x.v, 0)),
+    totalEntrou: centavos(entrou.reduce((s, x) => s + x.v, 0)),
+  };
+}
+
+/* "Outro dia": o dia escrito (15/10 ou 15/10/2026); sem o ano, o último 15/10 até hoje */
+export function lerDia(t: string, hoje: string) {
+  const m = t.trim().match(/^(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{2,4}))?$/);
+  if (!m) return null;
+  const d = Number(m[1]),
+    mm = Number(m[2]);
+  let a = m[3] ? Number(m[3].length === 2 ? `20${m[3]}` : m[3]) : Number(hoje.slice(0, 4));
+  if (!(mm >= 1 && mm <= 12 && d >= 1 && d <= 31)) return null;
+  const s = (y: number) => `${y}-${String(mm).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  if (!m[3] && s(a) > hoje) a -= 1;
+  return d > diasNoMes(`${s(a).slice(0, 8)}01`) ? null : s(a);
+}
+
+
+/* o aviso amarelo do campo de dinheiro (data-warn="valor pouco" do PWA): abaixo de R$ 5, quase sempre faltou um zero ou sobrou a vírgula */
+export function avisoPouco(t: string, simbolo = 'R$') {
+  const v = lerValor(t);
+  if (v == null || Number.isNaN(v) || !(v > 0) || v >= 5) return undefined;
+  const s = simbolo ? `${simbolo} ` : '';
+  return `Abaixo de ${s}5: confira a vírgula (180 é ${s}180,00; 1,80 é ${s}1,80).`;
+}
+
+/* A sobra do mês aberta (o resumo do Mês do PWA): para onde vai a renda (contas e gastos, mercado, carro, guardou e a sobra),
+   quem põe quanto na casa, o que é previsão, o que só você vê e, com outra moeda, cada moeda no seu valor (fxSplitHtml). */
+export function sobraAberta(d: DadosDinheiro, T: ReturnType<typeof totalDoMes>, eu: string) {
+  const M = T.M,
+    k = M.k;
+  const contasGastos = centavos(T.saiu - T.mercado - M.carro);
+  const partes = [
+    { nome: 'Contas e gastos', v: contasGastos },
+    { nome: 'Mercado', v: T.mercado },
+    { nome: 'Carro', v: M.carro },
+    { nome: 'Guardou', v: M.guardado },
+    { nome: 'Sobra', v: Math.max(0, T.sobra) },
+  ].filter(x => x.v > 0);
+  // quem põe quanto: a renda que a casa vê ou, na "só eu", o que a pessoa disse que põe; sem nenhum dos dois, null
+  const poe =
+    M.vista === 'eu' || d.membros.length < 2
+      ? []
+      : d.membros.map(m => {
+          const r = d.rendas.find(x => x.user_id === m.user_id && x.shared),
+            a = Number(d.aportes.find(x => x.user_id === m.user_id)?.amount) || 0;
+          return { u: m.user_id, v: r ? centavos(rendaDoMes(r, k, d.cotacao)) : a ? centavos(a) : null };
+        });
+  const soVoce = centavos(
+    M.lista.reduce((s, c, i) => s + (c.private && c.created_by === eu ? M.vals[i].v : 0), 0) + M.gs.reduce((s, x) => s + (x.private ? Number(x.amount) : 0), 0),
+  );
+  // as moedas em uso (fxUsed) e o mês sem converter: o que entra e o que sai em cada uma
+  const usadas = [...new Set([...d.contas.filter(c => c.active !== false), ...d.rendas, ...d.extras].map(x => x.currency).filter((c): c is string => !!c && !!MOEDAS[c]))];
+  const porMoeda: Record<string, { entra: number; sai: number }> = {};
+  const soma = (c: string | null | undefined, tipo: 'entra' | 'sai', v: number) => {
+    const m = c && MOEDAS[c] ? c : 'BRL';
+    (porMoeda[m] ||= { entra: 0, sai: 0 })[tipo] = centavos(porMoeda[m][tipo] + (Number(v) || 0));
+  };
+  if (usadas.length) {
+    d.rendas.filter(r => (M.vista === 'eu' ? r.user_id === eu : r.shared || r.user_id === eu)).forEach(r => soma(r.currency, 'entra', r.months?.[k] != null ? Number(r.months[k]) : Number(r.amount)));
+    M.xs.filter(x => M.vista !== 'eu' || x.user_id === eu).forEach(x => soma(x.currency, 'entra', x.amount));
+    M.lista.forEach((c, i) => (c.currency && !c.variable ? soma(c.currency, 'sai', fixoEm(c, k)) : soma(null, 'sai', M.vals[i].v)));
+    soma(null, 'sai', T.mercado + M.gastos + M.carro);
+  }
+  return { partes, contasGastos, poe, soVoce, previsao: T.est, usadas, porMoeda };
+}

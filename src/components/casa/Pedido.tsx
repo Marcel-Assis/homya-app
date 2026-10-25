@@ -13,6 +13,7 @@ import { useDados } from '@/dados/dados';
 import { useParados } from '@/dados/parado';
 import { useResponderMissao } from '@/dados/pontos';
 import { useRevisao } from '@/dados/revisao';
+import { useAprovarPontos } from '@/dados/aprovar';
 import type { Pedido } from '@/dados/regras/pedidos';
 
 const ICONE: Partial<Record<Pedido['k'], LucideIcon>> = { liga: Trophy, parado: Users, revisao: MessageCircle, sequencia: Flame, nota: NotebookPen, carro: Car, surpresa: Gift, filme: Clapperboard };
@@ -25,6 +26,7 @@ export function LinhaPedido({ p }: { p: Pedido }) {
   const aviso = useAviso();
   const [enviando, setEnviando] = useState<0 | 1 | null>(null);
   const revisar = useRevisao();
+  const aprovar = useAprovarPontos();
   const { chamar, dispensar } = useParados();
   /* "Comentar" abre o campo ali mesmo, no lugar dos botões */
   const [comentario, setComentario] = useState<string | null>(null);
@@ -34,7 +36,12 @@ export function LinhaPedido({ p }: { p: Pedido }) {
 
   /* os botões que respondem na linha: [rótulo, o que fazem] */
   const botoes: [string, () => Promise<void> | void][] =
-    p.k === 'parado'
+    p.k === 'pontos' && p.ref
+      ? [
+          ['Aprovar', () => aviso(aprovar(p.ref!, true) ?? 'Já respondido')],
+          ['Sem pontos', () => aviso(aprovar(p.ref!, false) ?? 'Já respondido')],
+        ]
+      : p.k === 'parado'
       ? [
           [m ? `Chamar ${m.display_name}` : 'Chamar', () => chamar(m?.display_name ?? null)],
           ['Agora não', () => (dispensar(), aviso('Tudo bem. Para chamar depois, abra a pessoa em Casa › Quem mora.'))],

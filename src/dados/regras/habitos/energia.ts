@@ -5,6 +5,9 @@ import { daBase } from './alimentos';
 import { type Ctx, lerNumero, num } from './base';
 import { cru, infoDoAlimento, nutrientePorUnidade, type Alimento, type Refeicao } from './dieta';
 import { todosDoTreino } from './treino';
+import type { Objetivo } from './corpo';
+
+export * from './corpo';
 
 /* proteína por dia de um alimento (g): só dos grupos de proteína (carnes, ovos, leite e derivados, feijão e outras leguminosas) */
 export function proteina(fd: Alimento) {
@@ -36,30 +39,6 @@ export function alvoMacros(kcal: number, kg: number | null, obj: Objetivo = 'man
   return { p, c: Math.max(0, Math.round((kcal - p * 4 - g * 9) / 4)), g };
 }
 export const somaProteina = (meals: Refeicao[]) => Math.round(meals.flatMap(m => m.foods || []).reduce((s, fd) => s + proteina(fd), 0));
-
-export type Objetivo = 'perder' | 'manter' | 'ganhar';
-export type Corpo = { kg: number; cm: number; age: number; sex: 'f' | 'm'; obj: Objetivo };
-export const OBJETIVOS: [Objetivo, string][] = [
-  ['perder', 'Perder'],
-  ['manter', 'Manter'],
-  ['ganhar', 'Ganhar'],
-];
-export const SEXOS: ['f' | 'm', string][] = [
-  ['f', 'Mulher'],
-  ['m', 'Homem'],
-];
-export const corpoDe = (cfg: Record<string, any> | null | undefined): Corpo | null => {
-  const b = cfg?.body;
-  return b && num(b.kg) > 0 && num(b.cm) > 0 && num(b.age) > 0 && (b.sex === 'f' || b.sex === 'm') ? { kg: num(b.kg), cm: num(b.cm), age: num(b.age), sex: b.sex, obj: b.obj || 'manter' } : null;
-};
-/* o alvo calculado (Mifflin-St Jeor, pouca atividade: o exercício volta à parte, pelo que foi feito no dia), arredondado de 50 em 50;
-   perder tira 500 kcal e ganhar soma 300, sem descer de 1.200 (mulher) ou 1.500 (homem) */
-export function alvoCalculado(b: Corpo) {
-  const base = 10 * b.kg + 6.25 * b.cm - 5 * b.age + (b.sex === 'm' ? 5 : -161),
-    v = base * 1.2 + (b.obj === 'perder' ? -500 : b.obj === 'ganhar' ? 300 : 0);
-  return Math.max(b.sex === 'm' ? 1500 : 1200, Math.round(v / 50) * 50);
-}
-export const alvoKcal = (cfg: Record<string, any> | null | undefined) => (num(cfg?.kt) > 0 ? num(cfg!.kt) : (b => (b ? alvoCalculado(b) : null))(corpoDe(cfg)));
 
 /* o que o treino e a corrida gastaram no dia (kcal), pelo peso: corrida ≈ 1 kcal por kg por km; musculação ≈ 5 MET,
    uns 8 minutos por exercício anotado */

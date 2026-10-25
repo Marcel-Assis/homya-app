@@ -1,5 +1,6 @@
-/* Dinheiro: posso gastar? No alto, o mês (‹ outubro ›). A capa com o número que decide: o livre para gastar hoje (a sobra do mês
-   dividida pelos dias que faltam); sem renda informada, quanto falta pagar. Logo abaixo, dois blocos: falta pagar e o que saiu.
+/* Dinheiro: quanto falta pagar? No alto, o mês (‹ outubro ›). A capa com o número que decide: quanto falta pagar até o fim do mês
+   (Gus, 25/10; como o "a pagar" do Mobills e do Organizze), com quantas contas e atrasadas. Logo abaixo, dois
+   blocos: a sobra prevista (o saldo previsto do mês; sem renda, as contas do mês) e o que saiu.
    Depois, o que precisa de ação: A pagar (o círculo paga, com Desfazer; o nome abre a conta), o Dia a dia (mercado e gastos),
    as Pagas recolhidas no fim, o que entrou (a renda), Guardar e quitar e, morando junto, os Acertos (quem deve a quem, com o Pix).
    Morando junto, o filtro Seu · Da casa · Tudo (abre no Seu, como o homya.app). As contas são as mesmas do homya.app (js/bills.js). */
@@ -7,26 +8,30 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
-import { Car, ChartColumn, Check, ChevronLeft, ChevronRight, Coins, House, PieChart, Plus, Receipt, Repeat, ShoppingCart, Wallet, X } from 'lucide-react-native';
+import { Car, ChartColumn, Check, ChevronLeft, ChevronRight, Coins, FileText, House, PieChart, Plus, Receipt, Repeat, ShoppingCart, Trash2, Wallet, X } from 'lucide-react-native';
 
 import { GrupoGuardar, JanelaObjetivo } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
-import { Barra, Bloco, Blocos, Botao, IconeTile, BotaoOrdenar, Capa, FiltroFichas, Grupo, Icone, Linha, LinhaChave, LinhaItem, ListaOrdenar, SetaQueGira, Texto, TituloComAcao, Vazio, Troca, abrindo, useAviso } from '@/components/ui';
+import { Barra, Bloco, Blocos, Botao, Fichas, IconeTile, BotaoOrdenar, Capa, FiltroFichas, Grupo, Icone, Linha, LinhaChave, LinhaItem, ListaOrdenar, SetaQueGira, Texto, TituloComAcao, Vazio, Troca, abrindo, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
+import { JanelaSobra } from '@/components/dinheiro/Sobra';
 import { assinaturasNosGastos } from '@/dados/regras/assinaturas';
 import { nomeNoPlano } from '@/components/dinheiro/Plano';
 import { iconeDoTipo } from '@/components/dinheiro/tipos';
 import { gravar, ler } from '@/lib/guardado';
+import { LinhaPlus, useTravas } from '@/components/eu/Plus';
+import { FRASE_HISTORICO } from '@/dados/regras/planos';
 import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { useOrdem } from '@/dados/ordem';
 import { carroDe, valorDoItem, type ItemCarro } from '@/dados/regras/carro';
-import { aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, fixoEm, linhaDaConta, livreHoje, MOEDAS, paga, pagaNumToque, pagasDoMes, quemDeve, totalDoMes, type Extra, type Valor, type Vista } from '@/dados/regras/dinheiro';
+import { aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, fixoEm, linhaDaConta, MOEDAS, paga, pagaNumToque, pagasDoMes, quemDeve, totalDoMes, type Extra, type Valor, type Vista } from '@/dados/regras/dinheiro';
 import { configDoPlano, divisaoTxt, limiteEstado, limiteTxt, planoDoMes } from '@/dados/regras/plano';
 import type { Conta, Pagamento } from '@/dados/regras/hoje';
-import { brl, curto, hojeStr, mesChave, nomeMes, somarDias, somarMeses } from '@/lib/datas';
+import { brl, curto, diasNoMes, hojeStr, mesChave, nomeMes, somarDias, somarMeses } from '@/lib/datas';
 
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
+const CONTAS_COMECO = ['Aluguel', 'Luz', 'Internet', 'Celular'];
 const Maiuscula = (s: string) => s[0].toUpperCase() + s.slice(1);
 type Linha = { c: Conta; k: string; a: Valor; p?: Pagamento; falta?: number };
 const VISTAS: [Vista, string][] = [
@@ -38,18 +43,21 @@ const VISTAS: [Vista, string][] = [
 export default function Dinheiro() {
   const { dados, eu, carregando, casaId } = useDados();
   const d = useDadosDinheiro();
-  const { pagarMes, despagar, acertar, dividirMercado } = useDinheiro();
+  const { pagarMes, despagar, acertar, dividirMercado, tirarConta } = useDinheiro();
   const aviso = useAviso();
   const router = useRouter();
   const hoje = hojeStr(),
     agora = mesChave();
-  const [k, setK] = useState(agora);
+  const [k0, setK] = useState(agora);
+  /* no Grátis, os meses de antes de histDesde ficam no Homya Plus (o dado continua guardado) */
+  const { histDesde } = useTravas();
+  const k = histDesde && k0 < histDesde ? histDesde : k0;
   // vindo do Ano das Análises: abre naquele mês
   const q = useLocalSearchParams<{ k?: string }>();
   useEffect(() => {
     if (q.k && /^\d{4}-\d{2}-01$/.test(q.k)) setK(q.k);
   }, [q.k]);
-  const [conta, setConta] = useState<{ c: Conta | null; inicial?: { titulo: string; valor: number; dia: number } } | null>(null);
+  const [conta, setConta] = useState<{ c: Conta | null; inicial?: { titulo: string; valor: number | null; dia?: number } } | null>(null);
   /* as assinaturas que a pessoa disse que não são (deslizar › Não é), guardadas no aparelho */
   const [fora, setFora] = useState<string[]>([]);
   const chaveFora = `homya-assinaturas-fora-${casaId}`;
@@ -57,8 +65,11 @@ export default function Dinheiro() {
     ler<string[]>(chaveFora, []).then(setFora);
   }, [chaveFora]);
   const [pagar, setPagar] = useState<{ c: Conta; k: string } | null>(null);
-  const [gastos, setGastos] = useState<'lista' | 'novo' | null>(null);
+  const [novoGasto, setNovoGasto] = useState(false);
+  /* os gastos do mês (e o extrato) são uma página: abre no mês e na visão de agora */
+  const abrirGastos = (v?: 'entrou') => router.push({ pathname: '/dinheiro/gastos', params: { mes: k, vista, ...(v ? { v } : {}) } });
   const [renda, setRenda] = useState(false);
+  const [sobra, setSobra] = useState(false);
   const [verPagas, setVerPagas] = useState(false);
   const [pix, setPix] = useState(false);
   const [carroItem, setCarroItem] = useState<ItemCarro | null>(null);
@@ -84,7 +95,6 @@ export default function Dinheiro() {
   // o limite é da casa (households.money_plan): conta tudo o que saiu no tipo, como o aviso do Novo gasto
   const lims = useMemo(() => (k === agora ? planoDoMes(d, dados.planoDinheiro, k, euU, hoje, 'tudo').lims : []), [d, dados.planoDinheiro, k, agora, euU, hoje, vista]);
   const assin = useMemo(() => (k === agora && vista !== 'casa' && !dep ? assinaturasNosGastos(d.gastos, d.contas, euU, k, fora) : []), [d.gastos, d.contas, euU, k, agora, vista, dep, fora]);
-  const livre = M.renda > 0 ? livreHoje(T.sobra, k, hoje) : null;
   const passou = k < agora,
     mes = nomeMes(k);
   const dividas = useMemo(() => (varios && vista !== 'eu' && k <= agora ? quemDeve(d, k, hoje) : []), [d, k, hoje, varios, vista, agora]);
@@ -133,8 +143,24 @@ export default function Dinheiro() {
         rotuloConcluir={paga(x.p) ? `Desfazer o pagamento de ${x.c.title}` : `Pagar ${x.c.title}`}
         aoConcluir={() => tocarCirculo(x)}
         aoDesmarcar={() => tocarCirculo(x)}
-        aoTocar={() => setConta({ c: x.c })}
+        aoTocar={() => router.push({ pathname: '/conta/[id]', params: { id: x.c.id, mes: x.k } })}
         rotuloTocar={`Abrir ${x.c.title}`}
+        /* deslizar para a esquerda exclui (ou encerra a já paga), com Desfazer, como dentro da conta */
+        acoes={
+          dep || x.c.category === 'Guardar'
+            ? undefined
+            : [
+                {
+                  titulo: 'Excluir',
+                  icone: Trash2,
+                  perigo: true,
+                  aoTocar: () => {
+                    const r = tirarConta(x.c);
+                    aviso(r.encerrou ? `${x.c.title} encerrada: some dos próximos meses` : `${x.c.title} excluída`, { desfazer: r.desfazer });
+                  },
+                },
+              ]
+        }
       />
     );
   };
@@ -222,31 +248,15 @@ export default function Dinheiro() {
     );
   };
 
-  /* a capa: o número que decide */
+  /* a capa: o número que decide, quanto falta pagar até o fim do mês, e quantas contas (e atrasadas); a sobra fica no bloco abaixo */
   const capa = (() => {
     if (carregando && !dados.contas.length) return { rotulo: 'Dinheiro', numero: '', frase: 'Abrindo as contas…' };
-    if (livre && T.sobra > 0)
-      return {
-        rotulo: 'Livre para gastar hoje',
-        numero: brl(livre.hoje),
-        frase: `${brl(T.sobra)} até o dia ${livre.ate}, já sem as contas${T.mercadoPrevisto ? ' e o mercado previsto' : ''}`,
-      };
-    if (M.renda > 0)
-      return passou
-        ? {
-            rotulo: T.sobra >= 0 ? `Sobrou em ${mes}` : `Faltou em ${mes}`,
-            numero: brl(Math.abs(T.sobra)),
-            frase: `Entrou ${brl(M.renda)}, saiu ${brl(T.saiu)}`,
-          }
-        : {
-            rotulo: T.sobra >= 0 ? `Sobra em ${mes}` : `Falta em ${mes}`,
-            numero: brl(Math.abs(T.sobra)),
-            frase: T.sobra >= 0 ? 'Já sem as contas e o mercado previsto' : `As contas e os gastos passam da renda de ${mes}`,
-          };
+    const contas = falta.n ? `${n(falta.n, 'conta', 'contas')}${falta.semValor ? `, ${falta.semValor} sem valor` : ''}` : M.lista.length ? 'Tudo pago' : 'Nenhuma conta no mês';
+    const atrasou = velhas.length + abertas.filter(x => linhaDaConta(x.c, x.k, x.a, undefined, hoje, euU, dados.membros).estado === 'atrasado').length;
     return {
-      rotulo: passou ? `Ficou sem pagar em ${mes}` : `Falta pagar em ${mes}`,
+      rotulo: passou ? `Ficou sem pagar em ${mes}` : `Falta pagar até ${diasNoMes(k)} de ${mes}`,
       numero: brl(falta.v),
-      frase: falta.n ? `${n(falta.n, 'conta', 'contas')}${falta.semValor ? `, ${falta.semValor} sem valor` : ''}` : M.lista.length ? 'Tudo pago' : 'Nenhuma conta no mês',
+      frase: [contas, atrasou && !passou ? n(atrasou, 'atrasada', 'atrasadas') : ''].filter(Boolean).join(' · '),
     };
   })();
 
@@ -257,9 +267,10 @@ export default function Dinheiro() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Mês anterior"
+          disabled={k === histDesde}
           onPress={() => setK(somarMeses(k, -1))}
           className="min-h-toque min-w-toque items-center justify-center">
-          <Icone icone={ChevronLeft} tamanho={22} />
+          <Icone icone={ChevronLeft} tamanho={22} cor={k === histDesde ? 'muted-foreground' : undefined} />
         </Pressable>
         <Pressable
           accessibilityRole="button"
@@ -278,6 +289,7 @@ export default function Dinheiro() {
           <Icone icone={ChevronRight} tamanho={22} />
         </Pressable>
       </View>
+      {k === histDesde ? <LinhaPlus titulo="Meses anteriores no Homya Plus" motivo={FRASE_HISTORICO} /> : null}
 
       {/* morando junto: Seu · Da casa · Tudo */}
       {varios ? (
@@ -323,15 +335,15 @@ export default function Dinheiro() {
           <View className="h-2.5" />
         )}
 
-        {/* 2. Falta pagar e o que saiu (com a renda: a capa já é o livre; sem ela, o bloco da esquerda vira a renda) */}
+        {/* 2. A sobra prevista (o saldo previsto do mês, como no Mobills; sem renda, as contas do mês) e o que saiu */}
         <Blocos>
           {M.renda ? (
             <Bloco
               className="w-[48.5%]"
-              quente={velhas.length > 0 || aPagar.some(x => linhaDaConta(x.c, x.k, x.a, undefined, hoje, eu ?? '', dados.membros).estado === 'atrasado')}
-              rotulo={passou ? 'Ficou sem pagar' : 'Falta pagar'}
-              valor={brl(falta.v)}
-              detalhe={falta.n ? n(falta.n, 'conta', 'contas') : 'Tudo pago'}
+              quente={T.sobra < 0}
+              rotulo={passou ? (T.sobra >= 0 ? 'Sobrou' : 'Faltou') : T.sobra >= 0 ? 'Sobra prevista' : 'Falta prevista'}
+              valor={brl(Math.abs(T.sobra))}
+              detalhe={passou ? `entrou ${brl(M.renda)}` : `de ${brl(M.renda)} de renda`}
             />
           ) : (
             <Bloco className="w-[48.5%]" rotulo="Contas do mês" valor={brl(M.contas)} detalhe={`${brl(M.pago)} pago`} />
@@ -340,6 +352,7 @@ export default function Dinheiro() {
             className="w-[48.5%]"
             rotulo={passou ? `Saiu em ${mes}` : 'Saiu no mês'}
             valor={brl(T.saiu)}
+            aoTocar={() => setSobra(true)}
             detalhe={
               vista === 'eu'
                 ? M.parteCasa
@@ -388,8 +401,19 @@ export default function Dinheiro() {
             {M.lista.length ? (
               <Vazio icone={Wallet} titulo={`Tudo pago em ${mes}`} texto="As contas pagas estão no fim da tela." />
             ) : (
-              <Vazio icone={Wallet} titulo="Nenhuma conta no mês" texto="Cadastre aluguel, luz, internet: o Homya avisa antes de vencer e conta quanto falta pagar." />
+              <Vazio icone={Wallet} titulo="Nenhuma conta no mês" texto="Toque numa conta para cadastrar. Ela se repete todo mês e o Homya avisa antes de vencer." />
             )}
+            {/* casa nova sem contas: as mais comuns num toque (contasVazioHtml); a janela abre com o nome e o tipo adivinhado */}
+            {!M.lista.length && !dep ? (
+              <View className="items-center px-4 pb-4">
+                <Fichas
+                  rotulo="Contas mais comuns"
+                  opcoes={CONTAS_COMECO.map(t => [t, t] as [string, string])}
+                  valor={null}
+                  aoTocar={t => setConta({ c: null, inicial: { titulo: t, valor: null } })}
+                />
+              </View>
+            ) : null}
             <Linha titulo="Nova conta" icone={Plus} aoTocar={() => setConta({ c: null })} />
           </Grupo>
         ) : null}
@@ -419,7 +443,7 @@ export default function Dinheiro() {
               aoTocar={() => router.navigate('/historico')}
             />
           )}
-          {M.gs.length ? <Linha titulo="Gastos" icone={Receipt} detalhe={n(M.gs.length, 'gasto', 'gastos')} valor={brl(M.gastos)} aoTocar={() => setGastos('lista')} /> : null}
+          {M.gs.length ? <Linha titulo="Gastos" icone={Receipt} detalhe={n(M.gs.length, 'gasto', 'gastos')} valor={brl(M.gastos)} aoTocar={() => abrirGastos()} /> : null}
           {carro ? (
             <Linha
               titulo={carro.name || 'Carro'}
@@ -431,7 +455,7 @@ export default function Dinheiro() {
           ) : !carro0 && vista !== 'casa' && !dep ? (
             <Linha titulo="Carro ou moto" icone={Car} detalhe="abastecer, troca de óleo" aoTocar={() => router.navigate('/carro')} />
           ) : null}
-          <Linha titulo="Novo gasto" icone={Plus} detalhe={M.gs.length ? undefined : 'padaria, Uber, farmácia…'} aoTocar={() => setGastos('novo')} />
+          <Linha titulo="Novo gasto" icone={Plus} detalhe={M.gs.length ? undefined : 'padaria, Uber, farmácia…'} aoTocar={() => setNovoGasto(true)} />
         </Grupo>
 
         {/* 4a. Os limites por tipo do Plano, à vista (como os orçamentos do YNAB e do Mobills): quanto já foi e quanto ainda dá */}
@@ -533,11 +557,12 @@ export default function Dinheiro() {
               />
             );
           })}
+          {M.renda > 0 ? <Linha titulo="Extrato do mês" icone={FileText} detalhe="o que entrou e o que saiu, por dia" aoTocar={() => abrirGastos('entrou')} /> : null}
           {dep ? null : <Linha titulo="Adicionar entrada" icone={Plus} detalhe={M.xs.length ? undefined : 'freela, venda, presente…'} aoTocar={() => setEntrada({ x: null })} />}
         </Grupo>
 
         {/* Guardar e quitar: juntar dinheiro e quitar dívida, com quanto já tem e quanto falta */}
-        <GrupoGuardar vista={vista} aoAbrir={id => setObjetivo({ id })} aoNovo={() => setObjetivo({ novo: true })} />
+        <GrupoGuardar vista={vista} aoAbrir={id => router.push({ pathname: '/dinheiro/objetivo/[id]', params: { id } })} aoNovo={() => setObjetivo({ novo: true })} />
 
         {/* 7. Acertos: quem deve a quem (contas e gastos divididos, e o mercado se a casa ligou) */}
         {varios && vista !== 'eu' && k <= agora ? (
@@ -586,16 +611,16 @@ export default function Dinheiro() {
         aoFechar={() => setConta(null)}
         aoPagar={contaAPagar && !paga(contaAPagar.p) ? () => tocarCirculo(contaAPagar) : undefined}
       />
-      <JanelaPagar alvo={pagar} aoFechar={() => setPagar(null)} aoAbrirConta={c => setConta({ c })} />
-      <JanelaGastos
-        aberta={!!gastos}
-        mes={k}
-        novo={gastos === 'novo'}
-        aoFechar={() => setGastos(null)}
-        so={M.gs.map(g => g.id)}
-        nota={M.parteCasa ? 'Os seus gastos da casa já estão em Sua parte da casa. Veja todos em Tudo.' : undefined}
-      />
+      <JanelaPagar alvo={pagar} aoFechar={() => setPagar(null)} aoAbrirConta={c => router.push({ pathname: '/conta/[id]', params: { id: c.id } })} />
+      <JanelaGastos aberta={novoGasto} mes={k} novo aoFechar={() => setNovoGasto(false)} />
       <JanelaRenda aberta={renda} mes={k} aoFechar={() => setRenda(false)} />
+      <JanelaSobra
+        aberta={sobra}
+        mes={k}
+        vista={vista}
+        aoFechar={() => setSobra(false)}
+        aoExtrato={() => (setSobra(false), abrirGastos())}
+      />
       <JanelaEntrada alvo={entrada} mes={k} vista={vista} aoFechar={() => setEntrada(null)} />
       <JanelaPix aberta={pix} aoFechar={() => setPix(false)} />
       <JanelaCarroFeito item={carroItem} aoFechar={() => setCarroItem(null)} />

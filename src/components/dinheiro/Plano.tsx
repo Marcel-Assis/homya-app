@@ -166,7 +166,7 @@ function Limite({ tipo, k, vista, aoFechar }: { tipo: string | null; k: string; 
       ...GASTO_TIPOS.map(x => x[0]),
       ...TIPOS_CONTA,
     ]),
-  ].filter(t => t !== 'Guardar' && (!lims[t] || t === tipo));
+  ].filter(t => t !== 'Guardar' && t !== 'Mercado' && (!lims[t] || t === tipo)); // o mercado tem a verba dele, em Compras
 
   const salvar = () => {
     const v = lerValor(valor);

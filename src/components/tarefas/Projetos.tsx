@@ -1,36 +1,29 @@
-/* Projetos (Tarefas › Projetos, SHEETS.projetos do PWA): a lista dos projetos com a barra de etapas, a página de um projeto
-   (marcar a etapa com Desfazer, adicionar etapa, concluir, excluir com Desfazer) e o Novo projeto (nome, etapas, quem vê).
+/* Projetos (Tarefas › Projetos, SHEETS.projetos do PWA): a lista dos projetos com a barra de etapas e o Novo projeto (nome,
+   etapas, quem vê); o projeto abre na página dele, src/app/(abas)/projeto/[id].tsx.
    A etapa ligada a uma tarefa se marca sozinha quando a tarefa é concluída. */
 import { useRef, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
-import { Check, ClipboardList, Plus, Trash2, X } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
+import { ClipboardList, Plus, X } from 'lucide-react-native';
 
-import { Barra, Botao, Campo, type CampoRef, Grupo, Icone, Janela, LinhaItem, QuemVe, Texto, useAberta, Vazio, useAviso } from '@/components/ui';
+import { Barra, Botao, Campo, type CampoRef, Grupo, Icone, Janela, QuemVe, Texto, useAberta, Vazio, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import { novoId } from '@/dados/fila';
 import { useHabitos } from '@/dados/habitos';
-import type { Habito } from '@/dados/regras/habitos/base';
-import { lerProjeto, progressoDoProjeto, projetosDe, type Etapa } from '@/dados/regras/projetos';
-import { curto } from '@/lib/datas';
+import { lerProjeto, progressoDoProjeto, projetosDe } from '@/dados/regras/projetos';
 import { useTema } from '@/tema/TemaProvider';
 
-type Pagina = { k: 'lista' } | { k: 'ver'; id: string } | { k: 'novo' };
+type Pagina = { k: 'lista' } | { k: 'novo' };
 
+/* a lista e o Novo projeto ficam na janela; o projeto abre na página dele (/projeto/[id], Gus 25/10) */
 export function JanelaProjetos({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
+  const router = useRouter();
   const [pag, setPag] = useState<Pagina>({ k: 'lista' });
   const fechar = () => (setPag({ k: 'lista' }), aoFechar());
-  const { dados } = useDados();
-  const g = pag.k === 'ver' ? dados.habitos.find(x => x.id === pag.id) : null;
-  const titulo = pag.k === 'novo' ? 'Novo projeto' : g ? g.title : 'Projetos';
+  const ir = (id: string) => (fechar(), router.navigate({ pathname: '/projeto/[id]', params: { id } }));
   return (
-    <Janela aberta={aberta} titulo={titulo} aoFechar={fechar} aoVoltar={pag.k !== 'lista' ? () => setPag({ k: 'lista' }) : undefined}>
-      {!aberta ? null : pag.k === 'novo' ? (
-        <Novo aoCriar={id => setPag({ k: 'ver', id })} />
-      ) : g ? (
-        <Ver g={g} aoSair={() => setPag({ k: 'lista' })} />
-      ) : (
-        <Lista aoAbrir={id => setPag({ k: 'ver', id })} aoNovo={() => setPag({ k: 'novo' })} />
-      )}
+    <Janela aberta={aberta} titulo={pag.k === 'novo' ? 'Novo projeto' : 'Projetos'} aoFechar={fechar} aoVoltar={pag.k !== 'lista' ? () => setPag({ k: 'lista' }) : undefined}>
+      {!aberta ? null : pag.k === 'novo' ? <Novo aoCriar={ir} /> : <Lista aoAbrir={ir} aoNovo={() => setPag({ k: 'novo' })} />}
     </Janela>
   );
 }
@@ -80,7 +73,7 @@ function Lista({ aoAbrir, aoNovo }: { aoAbrir: (id: string) => void; aoNovo: () 
 }
 
 /* o campo de uma etapa nova, com o + (o tsubadd do PWA) */
-function NovaEtapa({ aoPor, rotulo, dica }: { aoPor: (t: string) => void; rotulo: string; dica: string }) {
+export function NovaEtapa({ aoPor, rotulo, dica }: { aoPor: (t: string) => void; rotulo: string; dica: string }) {
   const { cores } = useTema();
   const [t, setT] = useState('');
   const campo = useRef<CampoRef>(null);
@@ -181,74 +174,6 @@ function Novo({ aoCriar }: { aoCriar: (id: string) => void }) {
         </Grupo>
       ) : null}
       <Botao titulo="Criar projeto" onPress={salvar} />
-    </>
-  );
-}
-
-function Ver({ g, aoSair }: { g: Habito; aoSair: () => void }) {
-  const { dados, eu } = useDados();
-  const { registrar, apagarRegistro, salvar, conquistar, reabrir, excluir } = useHabitos();
-  const aviso = useAviso();
-  const P = progressoDoProjeto(g, dados.entradas, dados.conclusoes);
-  const dono = g.created_by === eu;
-  const aberto = g.status === 'active';
-  const nome = (uid: string | null) => (uid === eu ? 'você' : (dados.membros.find(m => m.user_id === uid)?.display_name ?? ''));
-  return (
-    <>
-      <View className="mb-6 gap-2 px-2">
-        <Texto estilo="numero">{P.texto}</Texto>
-        <Barra pct={P.pct} rotulo={`${g.title}: ${P.texto}`} cor={P.total && P.feitas >= P.total ? 'success' : 'grafico-1'} />
-      </View>
-      <Grupo rotulo="Etapas">
-        {P.etapas.map(({ x, st }) => {
-          const meu = !st?.entrada || st.entrada.user_id === eu || dono;
-          return (
-            <LinhaItem
-              key={x.id}
-              titulo={x.t}
-              feito={!!st}
-              detalhe={st ? [`${nome(st.uid)}${st.dia ? ` · ${curto(st.dia)}` : ''}`, st.sozinha ? 'pela tarefa' : ''] : x.link?.k === 'task' ? ['vira feita com a tarefa'] : []}
-              rotuloConcluir={st ? `Desmarcar ${x.t}` : `Marcar ${x.t}`}
-              aoConcluir={aberto && !st ? () => aviso(`Etapa feita: ${x.t}`, { desfazer: registrar(g, 1, { note: x.id }).desfazer }) : undefined}
-              aoDesmarcar={aberto && st?.entrada && meu ? () => aviso(`Etapa desmarcada: ${x.t}`, { desfazer: apagarRegistro(st.entrada!) }) : undefined}
-            />
-          );
-        })}
-        {aberto && dono && P.total < 30 ? (
-          <NovaEtapa
-            rotulo="Nova etapa"
-            dica="Adicionar etapa"
-            aoPor={t => {
-              const steps: Etapa[] = [...((g.steps as Etapa[]) ?? []), { id: novoId().slice(0, 8), t }];
-              aviso(`Etapa adicionada: ${t}`, { desfazer: salvar(g, { steps }) });
-            }}
-          />
-        ) : null}
-      </Grupo>
-      {dono ? (
-        <View className="gap-3">
-          {aberto ? (
-            <Botao
-              titulo="Concluir projeto"
-              icone={Check}
-              tipo={P.total && P.feitas >= P.total ? 'principal' : 'contorno'}
-              onPress={() => aviso(`Projeto concluído: ${g.title}`, { desfazer: conquistar(g) })}
-            />
-          ) : (
-            <Botao titulo="Reabrir projeto" tipo="contorno" onPress={() => aviso(`Projeto reaberto: ${g.title}`, { desfazer: reabrir(g) })} />
-          )}
-          <Botao
-            titulo="Excluir projeto"
-            tipo="perigo"
-            icone={Trash2}
-            onPress={() => {
-              const { desfazer } = excluir(g);
-              aoSair();
-              aviso(`Projeto excluído: ${g.title}`, { desfazer });
-            }}
-          />
-        </View>
-      ) : null}
     </>
   );
 }

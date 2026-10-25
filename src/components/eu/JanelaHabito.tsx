@@ -8,6 +8,7 @@ import { CirclePause, CirclePlay, Pencil, Target, Trash2, Trophy, Undo2 } from '
 import { Barra, FioDoAlto, Grupo, Icone, Janela, Linha, Texto, Vazio, useAviso } from '@/components/ui';
 import { CalendarioHabito } from '@/components/eu/Calendario';
 import { useDados } from '@/dados/dados';
+import { usePerfil } from '@/dados/perfil';
 import { useHabitos } from '@/dados/habitos';
 import { dono, GPER, GPLU, pausaAte, pausadoAgora, podeMarcar, sequencia, type Ctx, type Habito } from '@/dados/regras/habitos';
 import { perfDe, progresso } from '@/dados/regras/habitos/progresso';
@@ -18,6 +19,8 @@ import { horasTexto } from '@/dados/regras/habitos/jejum';
 import { curto, semEmojis } from '@/lib/datas';
 import { LinhaPlus } from './Plus';
 import { Desempenho } from './Desempenho';
+import { JanelaPlanos } from './Planos';
+import { FRASE_HABITOS } from './Plus';
 import { FormHabito } from './FormHabito';
 import { Registrar } from './Registrar';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
@@ -47,6 +50,7 @@ export function JanelaHabito({
   aoCriado?: (id: string) => void;
 }) {
   const { ctx } = useHabitos();
+  const { cheio } = usePerfil();
   const [pag, setPag0] = useState<Pagina | null>(null);
   const [criado, setCriado] = useState<string | null>(null);
   const id = alvo && 'id' in alvo ? alvo.id : criado;
@@ -76,6 +80,8 @@ export function JanelaHabito({
     : P.p !== 'ver' && !inicio
       ? () => setPag({ p: 'ver' })
       : undefined;
+  /* no limite do plano, o novo abre o Homya Plus no lugar (o + e a Busca chegam aqui sem passar pelo Eu) */
+  if (novo && !criado && cheio('goals')) return <JanelaPlanos aberta motivo={FRASE_HABITOS} aoFechar={fechar} />;
   return (
     <Janela aberta={!!alvo} titulo={titulo} aoFechar={fechar} aoVoltar={voltar}>
       {novo ? (

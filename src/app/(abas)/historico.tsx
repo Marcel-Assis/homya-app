@@ -1,16 +1,28 @@
-/* Histórico (Compras › Histórico e preços): as compras e os Preços numa página, como no PWA. Compras: todas as idas ao
-   mercado, do mês mais recente para o mais antigo, com o que saiu em cada mês. Preços: a busca por produto, com o último preço
-   pago; tocar abre cada vez que a casa comprou, com o menor preço e a média. */
-import { useMemo, useState } from 'react';
+/* Histórico (Compras › Histórico e preços): as compras e os Preços numa página, como no PWA. Compras: o cartão do mercado
+   do mês (o que saiu, a comparação com o mês anterior até o mesmo dia e as barras dos últimos 4 meses), todas as idas ao
+   mercado por mês e, em "Ver mais", para onde foi o dinheiro (rosca por produto ou por seção). Preços: os nomes que parecem
+   o mesmo produto (Juntar), a busca por nome, marca ou mercado e os mais comprados, com ↑/↓; tocar abre a página do produto
+   (/compras/produto/[k]) e a compra abre a página dela (/compras/compra/[id]). No Grátis, o mês atual; as barras, a
+   comparação, a rosca, onde sai mais barato e o ↑/↓ ficam no Plus (Gus, 25/10), com a linha do Plus no lugar. */
+import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { ChartLine, Search, Store } from 'lucide-react-native';
+import { ChartLine, ChartPie, Search, Store } from 'lucide-react-native';
 
-import { JanelaCompra } from '@/components/compras/UmaCompra';
-import { Campo, Grupo, Janela, Linha, Segmentado, Texto, Vazio, Troca } from '@/components/ui';
+import { Barras, Botao, Campo, Grupo, Janela, Linha, LinhaItem, Rosca, Segmentado, Texto, Vazio, Troca, corDaFatia, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
+import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
+import { FRASE_HISTORICO } from '@/dados/regras/planos';
+import { useRouter } from 'expo-router';
+import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
-import { MIN_PRODUTOS_LOJA, ondeMaisBarato, precoPorLoja, produtos, type Compra, type Produto } from '@/dados/regras/compras';
+import {
+  MIN_PRODUTOS_LOJA, buscarProdutos, direcaoDoPreco, mercadoDoMes, nomesParecidos, ondeMaisBarato, paraOndeFoi, porMedida, produtos, serieDe,
+  type Compra,
+} from '@/dados/regras/compras';
 import { brl, curto, diaFalado, hojeStr, nomeMes } from '@/lib/datas';
+import { gravar, ler } from '@/lib/guardado';
+import { useTema } from '@/tema/TemaProvider';
+import { degradeDe, type Cor } from '@/tema/tokens';
 
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
 
@@ -18,17 +30,34 @@ export default function Historico() {
   const { dados } = useDados();
   const [aba, setAba] = useState<'compras' | 'precos'>('compras');
   const [busca, setBusca] = useState('');
-  const [ida, setIda] = useState<Compra | null>(null);
-  const [prod, setProd] = useState<Produto | null>(null);
+  const router = useRouter();
+  /* no Grátis: as compras do mês; gráficos e comparações no Plus (no lugar, com a linha do Plus) */
+  const { graficos, histDesde: desde } = useTravas();
   const meses = useMemo(() => {
     const g = new Map<string, Compra[]>();
-    dados.idas.forEach(c => g.set(c.purchased_on.slice(0, 7), [...(g.get(c.purchased_on.slice(0, 7)) ?? []), c]));
+    dados.idas.filter(c => !desde || c.purchased_on >= desde).forEach(c => g.set(c.purchased_on.slice(0, 7), [...(g.get(c.purchased_on.slice(0, 7)) ?? []), c]));
     return [...g];
-  }, [dados.idas]);
-  const lista = useMemo(() => produtos(dados.itensIdas, dados.idas, busca), [dados.itensIdas, dados.idas, busca]);
+  }, [dados.idas, desde]);
+  const antigas = desde ? dados.idas.filter(c => c.purchased_on < desde).length : 0;
+  /* no Grátis, só as compras do mês entram nos produtos e na comparação dos mercados */
+  const idasVistas = useMemo(() => (desde ? dados.idas.filter(c => c.purchased_on >= desde) : dados.idas), [dados.idas, desde]);
+  const todos = useMemo(() => produtos(dados.itensIdas, idasVistas), [dados.itensIdas, idasVistas]);
+  const lista = useMemo(() => buscarProdutos(todos, busca), [todos, busca]);
+  const mes = useMemo(() => mercadoDoMes(dados.idas, hojeStr()), [dados.idas]);
+  const [maisAberto, setMaisAberto] = useState(false);
+  const [porSecao, setPorSecao] = useState<'produto' | 'secao'>('produto');
+  const foi = useMemo(() => paraOndeFoi(dados.itensIdas, dados.idas, hojeStr(), porSecao === 'secao', dados.secoes), [dados.itensIdas, dados.idas, porSecao, dados.secoes]);
+  const { cores } = useTema();
+  const { juntarNomes } = useCompras();
+  const aviso = useAviso();
+  /* Juntar vale para a casa toda e não volta atrás: confirma antes, dizendo o que muda */
+  const [juntar, setJuntar] = useState<{ de: string; para: string } | null>(null);
+  /* o "Não" dos nomes parecidos fica lembrado neste aparelho, como no PWA */
+  const [nao, setNao] = useState<string[]>([]);
+  useEffect(() => void ler<string[]>('homya-juntar-nao', []).then(setNao), []);
+  const parecidos = useMemo(() => nomesParecidos(dados.itensIdas, nao), [dados.itensIdas, nao]);
   const ano = new Date().getFullYear();
   const lojas = useMemo(() => ondeMaisBarato(dados.idas, dados.itensIdas, hojeStr()), [dados.idas, dados.itensIdas]);
-  const porLoja = useMemo(() => (prod ? precoPorLoja(prod.vezes) : []), [prod]);
 
   return (
     <Tela titulo="Histórico" voltar={['Compras', '/compras']}>
@@ -48,7 +77,33 @@ export default function Historico() {
       <Troca chave={aba}>
         {aba === 'compras' ? (
           meses.length ? (
-            meses.map(([m, cs]) => {
+            <>
+            {/* o mercado do mês: o que saiu, a comparação até o mesmo dia e as barras dos últimos 4 meses (a média é dos meses fechados);
+               no Grátis, borrado, com o convite do Plus por cima */}
+            <PreviaPlus titulo="Veja o seu mês no mercado com o Homya Plus" motivo="Os gráficos e as comparações do mercado são do Homya Plus.">
+            <Grupo brilho>
+              <View className="px-4 py-4">
+                <Texto estilo="rotulo" tom="suave">{`Mercado em ${mes.nome}`}</Texto>
+                <Texto estilo="numero" className="mt-1">
+                  {brl(mes.total)}
+                </Texto>
+                {mes.pct != null ? (
+                      <Texto estilo="detalhe" tom={mes.pct < 0 ? 'feito' : mes.pct > 0 ? 'atencao' : 'suave'} className="mb-3">
+                        {mes.pct === 0 ? `igual a ${mes.antes} até o dia ${mes.dia}` : `${Math.abs(mes.pct)}% a ${mes.pct < 0 ? 'menos' : 'mais'} que ${mes.antes} até o dia ${mes.dia}`}
+                      </Texto>
+                    ) : (
+                      <View className="mb-3" />
+                    )}
+                    <Barras
+                      itens={mes.barras.map((b, i) => ({ rotulo: b.rotulo, v: b.v, dica: `${b.nome[0].toUpperCase() + b.nome.slice(1)}: ${brl(b.v)}${i === mes.barras.length - 1 ? ' (até agora)' : ''}` }))}
+                      media={mes.media}
+                      aviso={mes.media ? `Média por mês: ${brl(mes.media)} (a linha tracejada)` : undefined}
+                      rotulo={`No mercado por mês: ${mes.barras.map(b => `${b.nome} ${brl(b.v)}`).join(', ')}`}
+                    />
+              </View>
+            </Grupo>
+            </PreviaPlus>
+            {meses.map(([m, cs]) => {
               const saiu = cs.reduce((s, c) => s + Number(c.total || 0), 0), nm = nomeMes(m + '-01');
               return (
                 <Grupo key={m} rotulo={`${nm[0].toUpperCase() + nm.slice(1)}${+m.slice(0, 4) !== ano ? ` de ${m.slice(0, 4)}` : ''} · ${brl(saiu)}`}>
@@ -59,12 +114,56 @@ export default function Historico() {
                       titulo={c.store || 'Mercado'}
                       detalhe={`${diaFalado(c.purchased_on)} · ${n(c.item_count, 'item', 'itens')}`}
                       valor={c.priced_count ? brl(Number(c.total)) : undefined}
-                      aoTocar={() => setIda(c)}
+                      aoTocar={() => router.push({ pathname: '/compras/compra/[id]', params: { id: c.id } })}
                     />
                   ))}
                 </Grupo>
               );
-            })
+            })}
+            {antigas ? <LinhaPlus titulo={n(antigas, 'compra dos meses anteriores', 'compras dos meses anteriores')} motivo={FRASE_HISTORICO} /> : null}
+            {/* Ver mais (nível 3): para onde foi o dinheiro nos últimos 30 dias, por produto ou por seção */}
+            {foi.total > 0 || maisAberto ? (
+              <Grupo>
+                <Linha icone={ChartPie} titulo={maisAberto ? 'Ver menos' : 'Ver mais'} aoTocar={() => setMaisAberto(!maisAberto)} />
+              </Grupo>
+            ) : null}
+            {maisAberto ? (
+              <PreviaPlus titulo="Veja para onde foi o dinheiro com o Homya Plus" motivo="Os gráficos e as comparações do mercado são do Homya Plus.">
+              <Grupo brilho rotulo="Para onde foi o dinheiro · últimos 30 dias">
+                <View className="gap-4 px-4 py-4">
+                  <Segmentado
+                    rotulo="Ver por"
+                    opcoes={[
+                      ['produto', 'Por produto'],
+                      ['secao', 'Por seção'],
+                    ]}
+                    valor={porSecao}
+                    aoMudar={setPorSecao}
+                  />
+                  {foi.total > 0 ? (
+                    <View className="items-center">
+                      <Rosca
+                        fatias={foi.fatias.map((f, i) => {
+                          const outros = f.nome === 'Outros' && i === 5;
+                          return { v: f.v, cor: corDaFatia(cores, i, outros), deg: outros || i > 3 ? undefined : degradeDe(cores, `grafico-${i + 1}` as Cor) };
+                        })}
+                        centro={brl(Math.round(foi.total)).replace(/,00$/, '')}
+                        rotulo={`Saiu ${brl(foi.total)}: ${foi.fatias.map(f => `${f.nome} ${brl(f.v)}`).join(', ')}`}
+                      />
+                    </View>
+                  ) : (
+                    <Texto tom="suave">Sem compras com preço nos últimos 30 dias.</Texto>
+                  )}
+                </View>
+                {foi.fatias.map((f, i) => (
+                  <LinhaItem key={f.nome} titulo={f.nome} marca={f.nome === 'Outros' && i === 5 ? corDaFatia(cores, i, true) : i > 3 ? corDaFatia(cores, i, false) : degradeDe(cores, `grafico-${i + 1}` as Cor)[0]} direita={`${brl(f.v)} · ${Math.round((f.v / foi.total) * 100)}%`} />
+                ))}
+              </Grupo>
+              </PreviaPlus>
+            ) : null}
+            </>
+          ) : antigas ? (
+            <LinhaPlus titulo={n(antigas, 'compra dos meses anteriores', 'compras dos meses anteriores')} motivo={FRASE_HISTORICO} />
           ) : (
             <Grupo>
               <Vazio icone={Store} titulo="Nenhuma compra ainda" texto="Finalize uma ida ao mercado e ela aparece aqui, com o que veio e quanto custou." />
@@ -74,6 +173,7 @@ export default function Historico() {
           <>
             {/* onde sai mais barato: só os produtos comprados em dois mercados ou mais, pelo último preço, na mesma medida */}
             {!busca && lojas.linhas.length >= 2 ? (
+              <PreviaPlus titulo="Veja onde sai mais barato com o Homya Plus" motivo="Os gráficos e as comparações do mercado são do Homya Plus.">
               <Grupo
                 rotulo={lojas.melhor ? `Onde sai mais barato: ${lojas.melhor.nome}` : 'Por mercado'}
                 nota={
@@ -92,26 +192,58 @@ export default function Historico() {
                   />
                 ))}
               </Grupo>
+              </PreviaPlus>
             ) : null}
-            <Campo rotulo="Buscar produto" value={busca} onChangeText={setBusca} placeholder="café, leite, sabão…" returnKeyType="search" autoCapitalize="none" />
-            {lista.length ? (
-              <Grupo rotulo={busca ? n(lista.length, 'produto', 'produtos') : 'Último preço pago'}>
-                {lista.slice(0, 80).map(p => (
-                  <Linha
-                    key={p.chave}
-                    titulo={p.titulo}
-                    detalhe={[curto(p.vezes[0].dia), p.vezes[0].loja].filter(Boolean).join(' · ')}
-                    valor={brl(p.vezes[0].preco)}
-                    aoTocar={() => setProd(p)}
-                  />
+            {/* nomes que parecem o mesmo produto: Juntar faz o menos usado virar o outro (histórico, lista e frequentes) */}
+            {!busca && parecidos.length ? (
+              <Grupo rotulo="Parece o mesmo produto?" nota="Juntando, o nome menos usado passa a ser o outro no histórico, na lista e nos frequentes, e os preços se comparam.">
+                {parecidos.map(x => (
+                  <View key={x.par} className="gap-2 px-4 py-3">
+                    <Texto>{`${x.de.titulo} e ${x.para.titulo}`}</Texto>
+                    <View className="flex-row gap-2">
+                      <Botao
+                        titulo="Juntar"
+                        pequeno
+                        onPress={() => setJuntar({ de: x.de.titulo, para: x.para.titulo })}
+                      />
+                      <Botao
+                        titulo="Não"
+                        tipo="contorno"
+                        pequeno
+                        onPress={() => {
+                          const l = [...nao, x.par].slice(-200);
+                          setNao(l);
+                          void gravar('homya-juntar-nao', l);
+                        }}
+                      />
+                    </View>
+                  </View>
                 ))}
+              </Grupo>
+            ) : null}
+            <Campo rotulo="Buscar produto" value={busca} onChangeText={setBusca} placeholder="Produto, marca ou mercado" returnKeyType="search" autoCapitalize="none" />
+            {lista.length ? (
+              <Grupo rotulo={busca ? n(lista.length, 'produto', 'produtos') : 'Mais comprados'}>
+                {lista.slice(0, 80).map(p => {
+                  const s = serieDe(p, porMedida(p.vezes[0].preco, p.vezes[0].qtd).ck), dir = direcaoDoPreco(p);
+                  return (
+                    <Linha
+                      key={p.chave}
+                      titulo={p.titulo}
+                      detalhe={s.pacote ?? n(p.vezes.length, 'compra', 'compras')}
+                      valor={`${brl(s.ultimo)}${s.suf}${dir && !graficos ? (dir < 0 ? ' ↓' : ' ↑') : ''}`}
+                      rotuloAcessivel={`${p.titulo}, ${brl(s.ultimo)}${s.suf}${dir ? (dir < 0 ? ', baixou' : ', subiu') : ''}`}
+                      aoTocar={() => router.push({ pathname: '/compras/produto/[k]', params: { k: p.chave } })}
+                    />
+                  );
+                })}
               </Grupo>
             ) : (
               <Grupo>
                 <Vazio
                   icone={busca ? Search : ChartLine}
                   titulo={busca ? 'Nada com esse nome' : 'Sem preços ainda'}
-                  texto={busca ? 'Confira a escrita, ou busque pelo começo do nome, como "cafe".' : 'Ponha os preços no Modo mercado e eles aparecem aqui, a cada compra.'}
+                  texto={busca ? 'Tente uma palavra só, como "arroz", ou a marca.' : 'Ponha os preços no Modo mercado e eles aparecem aqui, a cada compra.'}
                 />
               </Grupo>
             )}
@@ -119,42 +251,23 @@ export default function Historico() {
         )}
       </Troca>
 
-      <JanelaCompra ida={ida} aoFechar={() => setIda(null)} />
-      <Janela aberta={!!prod} titulo={prod?.titulo ?? ''} aoFechar={() => setProd(null)}>
-        {prod ? (
+      <Janela aberta={!!juntar} titulo="Juntar os nomes?" aoFechar={() => setJuntar(null)}>
+        {juntar ? (
           <>
-            <Texto estilo="numero" className="px-2">
-              {brl(prod.vezes[0].preco)}
-            </Texto>
-            <Texto tom="suave" className="mb-5 px-2">
-              {`da última vez, ${diaFalado(prod.vezes[0].dia)}${prod.vezes[0].qtd ? ` (${prod.vezes[0].qtd})` : ''}`}
-            </Texto>
-            {prod.vezes.length > 1 ? (
-              <Grupo>
-                <Linha titulo="Menor preço" valor={brl(prod.menor)} />
-                <Linha titulo="Média" valor={brl(prod.media)} />
-              </Grupo>
-            ) : null}
-            {porLoja.length ? (
-              <Grupo rotulo="Por mercado · último preço">
-                {porLoja.map((r, i) => (
-                  <Linha
-                    key={r.k}
-                    titulo={r.loja}
-                    detalhe={[r.marca, curto(r.dia)].filter(Boolean).join(' · ')}
-                    valor={`${brl(r.v)}${r.suf}${i === 0 ? ' · mais barato' : r.v - porLoja[0].v < 0.005 ? ' · mesmo preço' : ` · +${brl(r.v - porLoja[0].v)}`}`}
-                  />
-                ))}
-              </Grupo>
-            ) : null}
-            <Grupo rotulo={`Cada compra · ${prod.vezes.length}`}>
-              {prod.vezes.map((v, i) => (
-                <Linha key={i} titulo={curto(v.dia)} detalhe={[v.loja, v.qtd, v.marca].filter(Boolean).join(' · ') || undefined} valor={brl(v.preco)} />
-              ))}
-            </Grupo>
+            <Texto className="mb-5 px-2">{`"${juntar.de}" passa a ser "${juntar.para}" para a casa toda: no histórico, na lista, nos frequentes e no código de barras, e também na sua dieta. Isso não se desfaz.`}</Texto>
+            <Botao
+              titulo={`Juntar em ${juntar.para}`}
+              onPress={() => {
+                juntarNomes(juntar.de, juntar.para);
+                setJuntar(null);
+                aviso(`Pronto: agora é tudo ${juntar.para}`);
+              }}
+            />
+            <Botao titulo="Cancelar" tipo="contorno" className="mt-2" onPress={() => setJuntar(null)} />
           </>
         ) : null}
       </Janela>
     </Tela>
   );
 }
+
