@@ -271,7 +271,7 @@ export function useDinheiro() {
   /* gasto do dia a dia: quem anota é quem pagou */
   const anotarGasto = useCallback(
     /* bill_id: pago com o cartão (soma na fatura); split_parts: a conta dividida (bar, pizza) */
-    (g: Pick<Gasto, 'title' | 'amount' | 'category' | 'day' | 'private'> & Partial<Pick<Gasto, 'bill_id' | 'split_parts'>>) => {
+    (g: Pick<Gasto, 'title' | 'amount' | 'category' | 'day' | 'private'> & Partial<Pick<Gasto, 'bill_id' | 'split' | 'split_parts'>>) => {
       if (!eu || !casaId) return () => {};
       const x: Gasto = { bill_id: null, ...g, id: novoId(), user_id: eu, created_at: new Date().toISOString() };
       mudar(d => ({ ...d, gastos: [x, ...d.gastos] }));
@@ -288,7 +288,7 @@ export function useDinheiro() {
             day: x.day,
             private: x.private,
             bill_id: x.bill_id ?? null,
-            ...(x.split_parts ? { split_parts: x.split_parts } : {}),
+            ...(x.split_parts ? { split: !!x.split, split_parts: x.split_parts } : {}),
           },
         },
         casaId,
@@ -301,7 +301,7 @@ export function useDinheiro() {
     [eu, casaId, mudar],
   );
   const mudarGasto = useCallback(
-    (g: Gasto, patch: Partial<Pick<Gasto, 'title' | 'amount' | 'category' | 'day' | 'private' | 'bill_id' | 'split_parts'>>) => {
+    (g: Gasto, patch: Partial<Pick<Gasto, 'title' | 'amount' | 'category' | 'day' | 'private' | 'bill_id' | 'split' | 'split_parts'>>) => {
       if (!casaId) return () => {};
       mudar(d => ({ ...d, gastos: d.gastos.map(e => (e.id === g.id ? { ...e, ...patch } : e)) }));
       gravarLinha('expenses', { id: g.id }, { patch }, casaId);
@@ -381,7 +381,7 @@ export function useDinheiro() {
           gravarLinha('income_extras', { id: antiga.id }, { patch: { title, amount, currency, recurring, private: priv } }, casaId);
         };
       }
-      const nova: Extra = { ...x, id: novoId(), user_id: eu, month: k };
+      const nova: Extra = { ...x, id: novoId(), user_id: eu, month: k, created_at: new Date().toISOString() };
       mudar(d => ({ ...d, extras: [nova, ...d.extras] }));
       gravarLinha('income_extras', { id: nova.id }, { ins: { household_id: casaId, user_id: eu, month: k, ...x } }, casaId);
       return () => {

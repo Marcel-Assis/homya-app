@@ -4,10 +4,10 @@
    as Pagas recolhidas no fim, o que entrou (a renda), Guardar e quitar e, morando junto, os Acertos (quem deve a quem, com o Pix).
    Morando junto, o filtro Seu · Da casa · Tudo (abre no Seu, como o homya.app). As contas são as mesmas do homya.app (js/bills.js). */
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
-import { Car, ChartColumn, Check, ChevronLeft, ChevronRight, Coins, House, PieChart, Plus, Receipt, Repeat, ShoppingCart, Wallet, X } from 'lucide-react-native';
+import { Car, ChartColumn, Check, ChevronLeft, ChevronRight, Coins, FileText, House, PieChart, Plus, Receipt, Repeat, ShoppingCart, Wallet, X } from 'lucide-react-native';
 
 import { GrupoGuardar, JanelaObjetivo } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
@@ -57,7 +57,7 @@ export default function Dinheiro() {
     ler<string[]>(chaveFora, []).then(setFora);
   }, [chaveFora]);
   const [pagar, setPagar] = useState<{ c: Conta; k: string } | null>(null);
-  const [gastos, setGastos] = useState<'lista' | 'novo' | null>(null);
+  const [gastos, setGastos] = useState<'lista' | 'novo' | 'entrou' | null>(null);
   const [renda, setRenda] = useState(false);
   const [verPagas, setVerPagas] = useState(false);
   const [pix, setPix] = useState(false);
@@ -533,6 +533,7 @@ export default function Dinheiro() {
               />
             );
           })}
+          {M.renda > 0 ? <Linha titulo="Extrato do mês" icone={FileText} detalhe="o que entrou e o que saiu, por dia" aoTocar={() => setGastos('entrou')} /> : null}
           {dep ? null : <Linha titulo="Adicionar entrada" icone={Plus} detalhe={M.xs.length ? undefined : 'freela, venda, presente…'} aoTocar={() => setEntrada({ x: null })} />}
         </Grupo>
 
@@ -592,7 +593,9 @@ export default function Dinheiro() {
         mes={k}
         novo={gastos === 'novo'}
         aoFechar={() => setGastos(null)}
-        so={M.gs.map(g => g.id)}
+        vista={vista}
+        inicio={gastos === 'entrou' ? 'entrou' : 'saiu'}
+        aoEntrada={x => setTimeout(() => setEntrada({ x }), Platform.OS === 'web' ? 0 : 400)} // no celular, uma janela não abre enquanto a outra sai
         nota={M.parteCasa ? 'Os seus gastos da casa já estão em Sua parte da casa. Veja todos em Tudo.' : undefined}
       />
       <JanelaRenda aberta={renda} mes={k} aoFechar={() => setRenda(false)} />

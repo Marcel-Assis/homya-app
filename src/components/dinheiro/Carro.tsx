@@ -165,18 +165,20 @@ export function JanelaAbastecer({ alvo, carro, aoFechar }: { alvo: { l: Abasteci
     </Janela>
   );
 }
-function Abastecer({ l, c, aoFechar }: { l: Abastecimento | null; c: Carro; aoFechar: () => void }) {
+/* inicial: "gasolina 200" anotado no Novo gasto vira abastecimento com o valor, o dia e o combustível do nome */
+export function Abastecer({ l, c, aoFechar, inicial }: { l: Abastecimento | null; c: Carro; aoFechar: () => void; inicial?: { valor: number | null; dia: string; titulo: string } }) {
   const { dados, eu } = useDados();
   const { abastecer, mudarAbastecimento, excluirAbastecimento } = useCarro();
   const aviso = useAviso();
   const hoje = hojeStr(),
     ls = dados.abastecimentos;
-  const [fuel, setFuel] = useState(l?.fuel ?? combustivel(c, ls));
-  const [valor, setValor] = useState(escrito(l?.amount));
+  const doNome = inicial && (/etanol|[áa]lcool/i.test(inicial.titulo) ? 'e' : /diesel/i.test(inicial.titulo) ? 'd' : null);
+  const [fuel, setFuel] = useState(l?.fuel ?? doNome ?? combustivel(c, ls));
+  const [valor, setValor] = useState(escrito(l?.amount ?? inicial?.valor));
   const [litros, setLitros] = useState(l && Number(l.price) > 0 ? String(Math.round((l.amount / Number(l.price)) * 100) / 100).replace('.', ',') : '');
   const [cheio, setCheio] = useState(l ? l.full_tank !== false : true);
   const [km, setKm] = useState(l?.km != null ? String(l.km) : '');
-  const [dia, setDia] = useState(l?.on_day ?? hoje);
+  const [dia, setDia] = useState(l?.on_day ?? inicial?.dia ?? hoje);
   const [quem, setQuem] = useState(l?.paid_by ?? l?.created_by ?? eu ?? '');
   const ab = useAberta();
   const [erro, setErro] = useState<{ campo: 'valor' | 'litros' | 'km'; frase: string } | null>(null);

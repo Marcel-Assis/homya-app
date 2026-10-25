@@ -2,16 +2,17 @@
    entre quem), a janela de pagar com a parte de cada um (o círculo marca a parte de quem pagou, "A sua parte" quando ficou em
    branco, "Alguém pagou outro valor" e os acertos da conta) e o Pix ou código de barras com Copiar. */
 import { useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { Pressable, Share, TextInput, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import { Check, Copy, User } from 'lucide-react-native';
+import { Check, Copy, Plus, Receipt, Send, User, X } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { Barra, Botao, Campo, Escolha, Grupo, Icone, LinhaItem, Segmentado, Texto, useAberta, useAviso } from '@/components/ui';
+import { Barra, Botao, Campo, Escolha, Grupo, Icone, LinhaChave, LinhaItem, Segmentado, Texto, useAberta, useAviso } from '@/components/ui';
 import { CONTA_MAX, useDadosDinheiro, useDinheiro, type Divisao } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { lerValor } from '@/dados/regras/compras';
 import { dividasDaConta, MOEDAS, pagamentoDe, partesDaConta } from '@/dados/regras/dinheiro';
+import { calcDivGasto, FORA_MAX, idCurto, type FormDivGasto } from '@/dados/regras/dividirGasto';
 import type { Conta } from '@/dados/regras/hoje';
 import { centavos } from '@/dados/regras/partes';
 import { brl, nomeMes } from '@/lib/datas';
@@ -399,6 +400,178 @@ export function PagarDividida({ c, k, total, aoFechar, aoAbrirConta }: { c: Cont
         />
       ) : null}
       <Botao titulo="Mudar a conta" tipo="texto" className="mt-2" onPress={() => (aoFechar(), aoAbrirConta(c))} />
+    </View>
+  );
+}
+
+/* ---------- dividir um gasto (bar, pizza, restaurante; gastoDiv* do PWA, como o Splitwise e o Tricount) ----------
+   Igual: o valor do gasto entre quem estava (o centavo que sobra fica com quem pagou). Por consumo: quanto cada um consumiu,
+   com os 10% do garçom, e a soma vira o valor do gasto. Amigos de fora da casa entram pelo nome, e cada um recebe a parte
+   com a sua chave Pix. A parte de quem mora na casa entra nos Acertos. */
+export function PaginaDividirGasto({
+  f,
+  aoMudar,
+  valor,
+  titulo,
+  soEu,
+  erro,
+}: {
+  f: FormDivGasto;
+  aoMudar: (f: FormDivGasto) => void;
+  valor: number | null;
+  titulo: string;
+  soEu: boolean;
+  erro?: string | null;
+}) {
+  const { dados, eu } = useDados();
+  const { cores } = useTema();
+  const aviso = useAviso();
+  const [nomeNovo, setNomeNovo] = useState('');
+  const responsaveis = dados.membros.filter(m => m.role !== 'dependent').map(m => m.user_id);
+  const casa = soEu ? [eu ?? ''] : [eu ?? '', ...responsaveis.filter(u => u !== eu)];
+  const dc = calcDivGasto(f, valor, eu ?? '', responsaveis, soEu);
+  const parte = (k: string) => dc?.parts.find(p => p.k === k)?.v ?? 0;
+  const pix = dados.membros.find(m => m.user_id === eu)?.pix;
+  const nome = (u: string) => (u === eu ? 'Você' : (dados.membros.find(m => m.user_id === u)?.display_name ?? 'Alguém'));
+  const por = (f2: FormDivGasto) => aoMudar(f2);
+  const pôr = () => {
+    const n = nomeNovo.replace(/\s+/g, ' ').trim().slice(0, 30);
+    if (!n || f.fora.length >= FORA_MAX) return;
+    por({ ...f, fora: [...f.fora, { id: idCurto(), n }] });
+    setNomeNovo('');
+  };
+  const enviar = async (o: { id: string; n: string }) => {
+    const v = parte(o.id);
+    if (!(v > 0)) return aviso(f.modo === 'val' ? `Escreva quanto ${o.n} consumiu.` : 'Escreva o valor da conta no gasto.');
+    const texto = `${o.n}, a sua parte${titulo ? ` de ${titulo}` : ''}: ${brl(v)}.${pix ? ` Pix: ${pix}` : ''}`;
+    await Share.share({ message: texto }).catch(async () => {
+      await Clipboard.setStringAsync(texto).catch(() => {});
+      aviso('Copiado. Cole no WhatsApp.');
+    });
+  };
+  const direita = (k: string, n: string) =>
+    f.modo === 'val' ? (
+      <View className="flex-row items-center gap-1">
+        <Texto tom="suave">R$</Texto>
+        <TextInput
+          accessibilityLabel={`Quanto ${n} consumiu`}
+          value={f.valores[k] ?? ''}
+          onChangeText={v => por({ ...f, valores: { ...f.valores, [k]: v } })}
+          keyboardType="decimal-pad"
+          placeholder="0,00"
+          placeholderTextColor={cores['muted-foreground']}
+          className="min-h-[44px] w-24 rounded-full border border-input bg-card px-3 text-right font-regular text-corpo text-foreground outline-none focus:border-ring"
+        />
+      </View>
+    ) : (
+      <Texto tom="suave">{brl(parte(k))}</Texto>
+    );
+  const soma = !dc
+    ? ''
+    : f.modo === 'eq'
+      ? dc.total > 0
+        ? `${brl(dc.parts[dc.parts.length - 1]?.v ?? 0)} para cada um, entre ${dc.parts.length}.`
+        : 'Escreva o valor da conta no gasto para ver a parte de cada um.'
+      : dc.base > 0
+        ? `Soma ${brl(dc.base)}${f.garcom ? `, com os 10%: ${brl(dc.total)}` : ''}. A soma vira o valor do gasto.`
+        : 'Escreva quanto cada um consumiu.';
+  return (
+    <View className="mb-4">
+      <Segmentado<FormDivGasto['modo']>
+        rotulo="Como dividir"
+        opcoes={[
+          ['', 'Não'],
+          ['eq', 'Igual'],
+          ['val', 'Por consumo'],
+        ]}
+        valor={f.modo}
+        aoMudar={modo => por({ ...f, modo })}
+      />
+      {f.modo ? (
+        <>
+          <Grupo rotulo="Quem estava" className="mt-4">
+            {casa.map(u => {
+              const on = f.quem.includes(u),
+                m = dados.membros.find(x => x.user_id === u);
+              return (
+                <View key={u} className="min-h-toque flex-row items-center gap-3 px-4 py-2">
+                  <Pressable
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: on }}
+                    accessibilityLabel={`${on ? 'Tirar' : 'Pôr'} ${u === eu ? 'você' : nome(u)} na divisão`}
+                    onPress={() => por({ ...f, quem: on ? f.quem.filter(x => x !== u) : [...f.quem, u] })}
+                    className="min-h-toque flex-1 flex-row items-center gap-3">
+                    <View className={`h-6 w-6 items-center justify-center rounded-full border-2 ${on ? 'border-primary bg-primary' : 'border-input'}`}>
+                      {on ? <Icone icone={Check} tamanho={14} cor="primary-foreground" /> : null}
+                    </View>
+                    {m ? <Avatar nome={m.display_name} tamanho={28} foto={m.photo} emoji={m.avatar} /> : null}
+                    <Texto className="flex-1" numberOfLines={1}>
+                      {nome(u)}
+                    </Texto>
+                  </Pressable>
+                  {on ? direita(u, nome(u)) : null}
+                </View>
+              );
+            })}
+            {f.fora.map(o => (
+              <View key={o.id} className="min-h-toque flex-row items-center gap-2 px-2 py-2">
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Tirar ${o.n} da divisão`}
+                  onPress={() => {
+                    const valores = { ...f.valores };
+                    delete valores[o.id];
+                    por({ ...f, fora: f.fora.filter(x => x.id !== o.id), valores });
+                  }}
+                  className="h-11 w-11 items-center justify-center">
+                  <Icone icone={X} tamanho={18} cor="muted-foreground" />
+                </Pressable>
+                <Texto className="flex-1" numberOfLines={1}>
+                  {o.n}
+                </Texto>
+                {direita(o.id, o.n)}
+                <Pressable accessibilityRole="button" accessibilityLabel={`Enviar a parte de ${o.n}`} onPress={() => void enviar(o)} className="h-11 w-11 items-center justify-center">
+                  <Icone icone={Send} tamanho={18} cor="primary" />
+                </Pressable>
+              </View>
+            ))}
+            {f.fora.length < FORA_MAX ? (
+              <View className="min-h-toque flex-row items-center gap-2 px-4 py-2">
+                <TextInput
+                  accessibilityLabel="Pôr um amigo de fora na divisão"
+                  value={nomeNovo}
+                  onChangeText={setNomeNovo}
+                  onSubmitEditing={pôr}
+                  onBlur={pôr}
+                  maxLength={30}
+                  returnKeyType="done"
+                  placeholder="Nome de quem estava"
+                  placeholderTextColor={cores['muted-foreground']}
+                  className="min-h-[44px] flex-1 font-regular text-corpo text-foreground outline-none"
+                />
+                <Pressable accessibilityRole="button" accessibilityLabel="Pôr na divisão" onPress={pôr} className="h-11 w-11 items-center justify-center">
+                  <Icone icone={Plus} tamanho={20} cor="primary" />
+                </Pressable>
+              </View>
+            ) : null}
+          </Grupo>
+          {f.modo === 'val' ? (
+            <Grupo className="mt-4">
+              <LinhaChave titulo="10% do garçom" icone={Receipt} ligado={f.garcom} aoMudar={garcom => por({ ...f, garcom })} />
+            </Grupo>
+          ) : null}
+          <Texto estilo="detalhe" tom={erro ? 'atrasado' : 'suave'} className="mt-2 px-4" accessibilityLiveRegion="polite">
+            {erro ?? soma}
+          </Texto>
+          <Texto estilo="detalhe" tom="suave" className="mt-1 px-4">
+            {`${soEu || dados.membros.length < 2 ? '' : 'A parte de quem mora na casa entra nos Acertos, em Dinheiro › Análises › Por pessoa. '}Enviar, ao lado do amigo, manda a parte dele${pix ? ' com a sua chave Pix' : ''}.`}
+          </Texto>
+        </>
+      ) : (
+        <Texto estilo="detalhe" tom="suave" className="mt-2 px-4">
+          Divida a conta do bar, da pizza ou do restaurante entre quem estava: em partes iguais ou pelo que cada um consumiu.
+        </Texto>
+      )}
     </View>
   );
 }

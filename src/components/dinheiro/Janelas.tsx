@@ -5,15 +5,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { useTema } from '@/tema/TemaProvider';
-import { Bell, CalendarDays, Coins, Eye, PieChart, Plus, QrCode, Receipt, Repeat, Tag, User, Users } from 'lucide-react-native';
+import { Bell, CalendarDays, Coins, CreditCard, Eye, FileText, Fuel, PieChart, Plus, QrCode, Receipt, Repeat, ShoppingCart, Tag, Trash2, User, Users, Wallet } from 'lucide-react-native';
 
-import { Botao, Campo, CirculoDoItem, Escolha, Grupo, Janela, Linha, LinhaChave, LinhaItem, Texto, Vazio, useAberta, useAviso } from '@/components/ui';
+import { BarraDividida, Botao, Campo, CirculoDoItem, Escolha, Fichas, Grupo, Janela, Linha, LinhaChave, LinhaItem, Segmentado, Texto, Vazio, useAberta, useAviso } from '@/components/ui';
 import { CONTA_MAX, GASTO_MAX, repeteDe, useDadosDinheiro, useDinheiro, type FormConta, type Repete } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { lerValor } from '@/dados/regras/compras';
-import { kmAgora, carroDe, valorDoItem, type ItemCarro } from '@/dados/regras/carro';
+import { kmAgora, carroDe, valorDoItem, type Carro, type ItemCarro } from '@/dados/regras/carro';
+import { Abastecer } from './Carro';
 import {
+  cartoesDaFatura,
   ehDividida,
+  extratoDoMes,
+  faturaDe,
+  mesDinheiro,
+  GASTO_TIPOS,
+  lerDia,
   gastoNoCartao,
   MOEDAS,
   mesAntes,
@@ -24,16 +31,31 @@ import {
   valorDoMes,
   type Extra,
   type Gasto,
+  type LinhaExtrato,
   type Vista,
 } from '@/dados/regras/dinheiro';
 import { centavos } from '@/dados/regras/partes';
 import { LinhaRevisao } from './Revisao';
-import { CodigoParaPagar, divisaoDoForm, divisaoParaGravar, PagarDividida, PaginaDividir, type FormDivisao } from './Dividir';
+import { calcDivGasto, divGastoDoForm, divGastoParaGravar, divGastoValor, type FormDivGasto } from '@/dados/regras/dividirGasto';
+import {
+  CodigoParaPagar,
+  divisaoDoForm,
+  divisaoParaGravar,
+  PagarDividida,
+  PaginaDividir,
+  PaginaDividirGasto,
+  type FormDivisao,
+} from './Dividir';
 import type { Conta } from '@/dados/regras/hoje';
 import { limiteDoTipo, limiteTxt, PARTES, parteDoTipo, TIPOS_CONTA, tipoDaConta, type Parte } from '@/dados/regras/plano';
 import { brl, curto, deYmd, diasNoMes, hojeStr, mesChave, nomeMes, somarDias, semEmoji, somarMeses } from '@/lib/datas';
 
 const escrito = (v: number | null | undefined) => (v == null ? '' : v.toFixed(2).replace('.', ','));
+/* o valor escrito, ou nada quando não é número */
+const valorDe = (t: string) => {
+  const v = lerValor(t);
+  return v != null && !Number.isNaN(v) ? v : null;
+};
 const Maiuscula = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 /* o rótulo de um grupo de opções, acima do segmentado */
@@ -61,15 +83,37 @@ const REPETE: [Repete, string][] = [
 ];
 
 /* inicial: a nova já preenchida (a assinatura achada nos gastos vira conta com o nome, o valor e o dia) */
-type Inicial = { titulo: string; valor: number; dia: number };
+type Inicial = { titulo: string; valor: number | null; dia?: number; soEu?: boolean };
 /* a conta aberta para mudar segue o item de compra (Gus, 15/10): "Salvar" no alto no lugar do X, salva ao fechar (com erro, fica
    aberta) e, quando ela está a pagar, o círculo de pagar ao lado do nome (aoPagar). A nova tem o botão no fim. */
 export function JanelaConta({ aberta, conta, mes, aoFechar, aoPagar, inicial }: { aberta: boolean; conta: Conta | null; mes: string; aoFechar: () => void; aoPagar?: () => void; inicial?: Inicial }) {
+  const { dados, eu } = useDados();
   const salvar = useRef<() => boolean>(() => true);
   const fechar = () => salvar.current() && aoFechar();
+  /* a nova pode virar gasto (Gasto | Conta mensal), levando o que já foi escrito */
+  const [gasto, setGasto] = useState<Rascunho | null>(null);
+  useEffect(() => {
+    if (!aberta) (setGasto(null), setDeGasto(null));
+  }, [aberta]);
+  const [deGasto, setDeGasto] = useState<Rascunho | null>(null);
+  const dep = dados.membros.find(m => m.user_id === eu)?.role === 'dependent';
+  const troca = !conta && !dep;
   return (
-    <Janela aberta={aberta} titulo={conta ? 'Conta' : 'Nova conta'} aoFechar={conta ? fechar : aoFechar} aoSalvar={conta ? fechar : undefined}>
-      {aberta ? <FormDaConta key={conta?.id ?? `nova${inicial?.titulo ?? ''}`} conta={conta} mes={mes} aoFechar={aoFechar} aoPagar={aoPagar} inicial={inicial} salvarAoFechar={salvar} /> : null}
+    <Janela aberta={aberta} titulo={conta ? 'Conta' : gasto ? 'Novo gasto' : 'Nova conta'} aoFechar={conta ? fechar : aoFechar} aoSalvar={conta ? fechar : undefined}>
+      {aberta && gasto && troca ? (
+        <FormGasto g={null} inicial={gasto} aoFim={aoFechar} aoTrocar={r => (setDeGasto(r), setGasto(null))} />
+      ) : aberta ? (
+        <FormDaConta
+          key={conta?.id ?? `nova${inicial?.titulo ?? ''}${deGasto ? JSON.stringify(deGasto) : ''}`}
+          conta={conta}
+          mes={mes}
+          aoFechar={aoFechar}
+          aoPagar={aoPagar}
+          inicial={deGasto ? { titulo: deGasto.titulo, valor: valorDe(deGasto.valor), soEu: deGasto.soEu } : inicial}
+          salvarAoFechar={salvar}
+          aoTrocar={troca ? setGasto : undefined}
+        />
+      ) : null}
     </Janela>
   );
 }
@@ -81,6 +125,7 @@ function FormDaConta({
   aoPagar,
   salvarAoFechar,
   inicial,
+  aoTrocar,
 }: {
   conta: Conta | null;
   mes: string;
@@ -88,6 +133,7 @@ function FormDaConta({
   aoPagar?: () => void;
   salvarAoFechar: React.RefObject<() => boolean>;
   inicial?: Inicial;
+  aoTrocar?: (r: Rascunho) => void;
 }) {
   const { dados, eu } = useDados();
   const { salvarConta, tirarConta, mudarRepeticao } = useDinheiro();
@@ -96,10 +142,10 @@ function FormDaConta({
   const [titulo, setTitulo] = useState(conta?.title ?? inicial?.titulo ?? '');
   const [valor, setValor] = useState(escrito(conta?.amount ?? inicial?.valor));
   const [varia, setVaria] = useState(!!conta?.variable);
-  const [dia, setDia] = useState(conta ? String(conta.due_day) : inicial ? String(inicial.dia) : '');
+  const [dia, setDia] = useState(conta ? String(conta.due_day) : inicial?.dia ? String(inicial.dia) : '');
   const [repete, setRepete] = useState<Repete>(conta ? repeteDe(conta) : '1');
   const [parcelas, setParcelas] = useState(conta?.installments ? String(conta.installments) : '');
-  const [soEu, setSoEu] = useState(!!conta?.private);
+  const [soEu, setSoEu] = useState(conta ? !!conta.private : !!inicial?.soEu);
   const [quem, setQuem] = useState(conta?.assigned_to ?? '');
   const [tipo, setTipo] = useState<string | null>(conta ? (conta.category ?? null) : null); // na nova, sem escolha, vem do nome
   const [tocouTipo, setTocouTipo] = useState(!!conta);
@@ -228,12 +274,13 @@ function FormDaConta({
       onChangeText={v => (setTitulo(v), setErros(x => ({ ...x, titulo: undefined })))}
       placeholder="Luz, aluguel, internet"
       maxLength={80}
-      autoFocus={!conta}
+      autoFocus={!conta && !inicial?.titulo}
       erro={erros.titulo}
     />
   );
   return (
     <View>
+      {!conta && aoTrocar ? <GastoOuConta valor="c" aoMudar={x => x === 'g' && aoTrocar({ titulo, valor, soEu })} /> : null}
       {conta && aoPagar ? (
         <View className="flex-row items-center gap-3">
           <CirculoDoItem
@@ -589,160 +636,415 @@ function Pagar({ c, k, aoFechar, aoAbrirConta }: { c: Conta; k: string; aoFechar
 }
 
 /* ---------- gastos do dia a dia ---------- */
-type Pagina = { tipo: 'lista' } | { tipo: 'novo' } | { tipo: 'um'; g: Gasto };
+/* o que já foi escrito passa de uma janela para a outra ao trocar Gasto | Conta mensal */
+type Rascunho = { titulo: string; valor: string; soEu: boolean };
+type Pagina =
+  | { tipo: 'lista' }
+  | { tipo: 'novo'; r?: Rascunho }
+  | { tipo: 'um'; g: Gasto }
+  | { tipo: 'conta'; r: Rascunho }
+  | { tipo: 'abastecer'; valor: number | null; dia: string; titulo: string };
+
+/* Gasto ou conta mensal: a escolha vem antes dos campos, no alto das duas janelas novas (gtipoHtml do PWA, como Despesa e
+   Receita no Mobills); trocar leva o nome, o valor e quem vê */
+function GastoOuConta({ valor, aoMudar }: { valor: 'g' | 'c'; aoMudar: (v: 'g' | 'c') => void }) {
+  return (
+    <View className="mb-5">
+      <Segmentado
+        rotulo="Gasto ou conta mensal"
+        opcoes={[
+          ['g', 'Gasto'],
+          ['c', 'Conta mensal'],
+        ]}
+        valor={valor}
+        aoMudar={aoMudar}
+      />
+    </View>
+  );
+}
 
 /* so: os gastos que a linha de Dinheiro somou (a visão aberta: Seu, Da casa ou Tudo), para a lista bater com o número da linha;
    nota: uma frase sobre o que ficou de fora (em Seu, os da casa já estão na sua parte) */
-type Recorte = { so?: string[]; nota?: string };
-export function JanelaGastos({ aberta, mes, novo, aoFechar, so, nota }: { aberta: boolean; mes: string; novo?: boolean; aoFechar: () => void } & Recorte) {
-  return aberta ? <Gastos mes={mes} novo={!!novo} aoFechar={aoFechar} so={so} nota={nota} /> : null;
+type Recorte = { vista?: Vista; inicio?: VistaExtrato; nota?: string; aoEntrada?: (x: Extra | null) => void };
+export function JanelaGastos({ aberta, mes, novo, aoFechar, ...r }: { aberta: boolean; mes: string; novo?: boolean; aoFechar: () => void } & Recorte) {
+  return aberta ? <Gastos mes={mes} novo={!!novo} aoFechar={aoFechar} {...r} /> : null;
 }
 
 /* a janela monta aberta: começa na lista do mês ou direto no Novo gasto */
-function Gastos({ mes, novo, aoFechar, so, nota }: { mes: string; novo: boolean; aoFechar: () => void } & Recorte) {
+function Gastos({ mes, novo, aoFechar, vista = 'tudo', inicio = 'saiu', nota, aoEntrada }: { mes: string; novo: boolean; aoFechar: () => void } & Recorte) {
+  const { dados, eu } = useDados();
   const [pg, setPg] = useState<Pagina>({ tipo: novo ? 'novo' : 'lista' });
-  const titulo = pg.tipo === 'lista' ? `Gastos de ${nomeMes(mes)}` : pg.tipo === 'novo' ? 'Novo gasto' : pg.g.title;
+  const salvarConta = useRef<() => boolean>(() => true);
+  const dep = dados.membros.find(m => m.user_id === eu)?.role === 'dependent';
+  const carro = dep ? null : carroDe(dados.carros);
+  const titulo =
+    pg.tipo === 'lista'
+      ? `Extrato de ${nomeMes(mes)}`
+      : pg.tipo === 'novo'
+        ? 'Novo gasto'
+        : pg.tipo === 'conta'
+          ? 'Nova conta'
+          : pg.tipo === 'abastecer'
+            ? 'Abastecer'
+            : pg.g.title;
   const lista = () => (novo ? aoFechar() : setPg({ tipo: 'lista' }));
   return (
     <Janela aberta titulo={titulo} aoFechar={aoFechar} aoVoltar={pg.tipo !== 'lista' && !novo ? lista : undefined}>
       {pg.tipo === 'lista' ? (
-        <ListaGastos mes={mes} so={so} nota={nota} aoAbrir={g => setPg({ tipo: 'um', g })} aoNovo={() => setPg({ tipo: 'novo' })} />
-      ) : (
-        <FormGasto key={pg.tipo === 'um' ? pg.g.id : 'novo'} g={pg.tipo === 'um' ? pg.g : null} aoFim={lista} />
-      )}
+        <Extrato
+          mes={mes}
+          vista={vista}
+          inicio={inicio}
+          nota={nota}
+          aoAbrir={g => setPg({ tipo: 'um', g })}
+          aoNovo={() => setPg({ tipo: 'novo' })}
+          aoEntrada={aoEntrada ? x => (aoFechar(), aoEntrada(x)) : undefined}
+        />
+      ) : pg.tipo === 'conta' ? (
+        <FormDaConta
+          conta={null}
+          mes={mes}
+          aoFechar={aoFechar}
+          salvarAoFechar={salvarConta}
+          inicial={{ titulo: pg.r.titulo, valor: valorDe(pg.r.valor), soEu: pg.r.soEu }}
+          aoTrocar={r => setPg({ tipo: 'novo', r })}
+        />
+      ) : pg.tipo === 'abastecer' && carro ? (
+        <Abastecer l={null} c={carro} aoFechar={aoFechar} inicial={{ valor: pg.valor, dia: pg.dia, titulo: pg.titulo }} />
+      ) : pg.tipo === 'novo' || pg.tipo === 'um' ? (
+        <FormGasto
+          key={pg.tipo === 'um' ? pg.g.id : 'novo'}
+          g={pg.tipo === 'um' ? pg.g : null}
+          inicial={pg.tipo === 'novo' ? pg.r : undefined}
+          aoFim={lista}
+          aoTrocar={pg.tipo === 'novo' && !dep ? r => setPg({ tipo: 'conta', r }) : undefined}
+          carro={carro}
+          aoAbastecer={x => setPg({ tipo: 'abastecer', ...x })}
+        />
+      ) : null}
     </Janela>
   );
 }
 
-function ListaGastos({ mes, aoAbrir, aoNovo, so, nota }: { mes: string; aoAbrir: (g: Gasto) => void; aoNovo: () => void } & Recorte) {
+/* Extrato do mês (SHEETS.gastos do PWA): Saiu · Entrou · Tudo, o resumo (entrou, saiu, sobrou até agora), para onde foi e a
+   lista por dia, o mais novo em cima. A linha Gastos abre em Saiu; as entradas abrem em Entrou. */
+type VistaExtrato = 'saiu' | 'entrou' | 'tudo';
+function Extrato({
+  mes,
+  vista,
+  inicio,
+  aoAbrir,
+  aoNovo,
+  aoEntrada,
+  nota,
+}: {
+  mes: string;
+  vista: Vista;
+  inicio: VistaExtrato;
+  aoAbrir: (g: Gasto) => void;
+  aoNovo: () => void;
+  aoEntrada?: (x: Extra | null) => void;
+  nota?: string;
+}) {
   const { dados, eu } = useDados();
-  const lista = useMemo(
-    () =>
-      dados.gastos
-        .filter(x => x.day.slice(0, 7) === mes.slice(0, 7) && (!x.private || x.user_id === eu) && (!so || so.includes(x.id)))
-        .sort((a, b) => b.day.localeCompare(a.day) || String(b.created_at).localeCompare(String(a.created_at))),
-    [dados.gastos, mes, eu, so],
+  const d = useDadosDinheiro();
+  const { excluirGasto } = useDinheiro();
+  const aviso = useAviso();
+  const hoje = hojeStr();
+  const [v, setV] = useState<VistaExtrato>(inicio);
+  const E = useMemo(() => extratoDoMes(d, mesDinheiro(d, mes, eu ?? '', hoje, false, vista), eu ?? ''), [d, mes, eu, hoje, vista]);
+  const dep = dados.membros.find(m => m.user_id === eu)?.role === 'dependent';
+  const lista = (v === 'entrou' ? E.entrou : v === 'saiu' ? E.saiu : [...E.entrou, ...E.saiu]).sort(
+    (a, b) => (b.d || '9').localeCompare(a.d || '9') || String(b.at ?? '').localeCompare(String(a.at ?? '')),
   );
-  const total = lista.reduce((s, x) => s + Number(x.amount), 0);
-  const nome = (id: string) => (id === eu ? 'você' : (dados.membros.find(m => m.user_id === id)?.display_name ?? 'alguém'));
-  const dia = (d: string) => (d === hojeStr() ? 'hoje' : d === somarDias(hojeStr(), -1) ? 'ontem' : curto(d));
+  const dias = [...new Set(lista.map(x => x.d))];
+  const somaDia = (dia: string) => centavos(lista.filter(x => x.d === dia).reduce((s, x) => s + (x.entrou ? x.v : -x.v), 0));
+  const nomeDia = (dia: string) => (!dia ? 'No mês' : dia === hoje ? 'Hoje' : dia === somarDias(hoje, -1) ? 'Ontem' : curto(dia));
+  const nome = (id: string) => dados.membros.find(m => m.user_id === id)?.display_name ?? '';
+  const sobra = centavos(E.totalEntrou - E.totalSaiu);
+  const linha = (x: LinhaExtrato, i: number) => {
+    const g = x.g,
+      dono = g?.user_id ?? x.x?.user_id,
+      meu = !!dono && dono === eu;
+    const cartao = g?.bill_id ? dados.contas.find(c => c.id === g.bill_id) : null;
+    const icone = x.entrou ? Wallet : g ? Receipt : x.c === 'Mercado' ? ShoppingCart : x.c === 'Transporte' && !g ? Fuel : FileText;
+    return (
+      <LinhaItem
+        key={`${x.d}${x.t}${i}`}
+        icone={icone}
+        titulo={x.t}
+        detalhe={[
+          (dono && !meu && dados.membros.length > 1 ? nome(dono) : g ? semEmoji(x.c ?? 'Outros') : (x.sub ?? '')) + ((g ?? x.x)?.private ? ' · só eu' : ''),
+          cartao ? cartao.title : '',
+        ].filter(Boolean)}
+        direita={`${x.entrou ? '+' : '−'} ${brl(x.v)}`}
+        aoTocar={g ? () => aoAbrir(g) : x.x && meu && aoEntrada ? () => aoEntrada(x.x!) : undefined}
+        rotuloTocar={`Abrir ${x.t}`}
+        acoes={
+          g && meu && !dep
+            ? [{ titulo: 'Excluir', icone: Trash2, perigo: true, aoTocar: () => aviso(`${g.title} excluído`, { desfazer: excluirGasto(g) }) }]
+            : undefined
+        }
+      />
+    );
+  };
   return (
     <>
-      {lista.length ? (
-        <Grupo rotulo={`${lista.length} ${lista.length === 1 ? 'gasto' : 'gastos'} · ${brl(total)}`} nota={nota}>
-          {lista.map(g => (
-            <LinhaItem
-              key={g.id}
-              icone={Receipt}
-              titulo={g.title}
-              detalhe={[dia(g.day), g.private ? 'só eu' : dados.membros.length > 1 ? `pago por ${nome(g.user_id)}` : semEmoji(g.category ?? '')]}
-              direita={brl(Number(g.amount))}
-              aoTocar={() => aoAbrir(g)}
-              rotuloTocar={`Abrir ${g.title}`}
-            />
-          ))}
-          <Linha titulo="Novo gasto" icone={Plus} aoTocar={aoNovo} />
+      <View className="mb-5">
+        <Segmentado<VistaExtrato>
+          rotulo="O que mostrar"
+          opcoes={[
+            ['saiu', 'Saiu'],
+            ['entrou', 'Entrou'],
+            ['tudo', 'Tudo'],
+          ]}
+          valor={v}
+          aoMudar={setV}
+        />
+      </View>
+      <Grupo brilho>
+        <View className="min-h-toque flex-row items-center px-4 py-2">
+          <Texto className="flex-1">Entrou</Texto>
+          <Texto className="font-semi" tom="feito">{`+ ${brl(E.totalEntrou)}`}</Texto>
+        </View>
+        <View className="min-h-toque flex-row items-center px-4 py-2">
+          <Texto className="flex-1">Saiu</Texto>
+          <Texto className="font-semi">{`− ${brl(E.totalSaiu)}`}</Texto>
+        </View>
+        <View className="min-h-toque flex-row items-center px-4 py-2">
+          <Texto className="flex-1 font-semi">Sobrou até agora</Texto>
+          <Texto className="font-semi" tom={sobra < 0 ? 'atrasado' : 'normal'}>
+            {brl(sobra)}
+          </Texto>
+        </View>
+      </Grupo>
+      {v === 'saiu' && E.totalSaiu > 0 ? (
+        <Grupo brilho rotulo="Para onde foi">
+          <View className="px-4 py-4">
+            <BarraDividida rotulo="Saídas por tipo" partes={E.tipos.map(([c, n]) => ({ nome: c, v: n, valor: brl(n) }))} />
+          </View>
         </Grupo>
+      ) : null}
+      {lista.length ? (
+        dias.map((dia, j) => {
+          const s = somaDia(dia);
+          return (
+            <Grupo key={dia || 'mes'} rotulo={`${nomeDia(dia)} · ${s < 0 ? '−' : '+'} ${brl(Math.abs(s))}`} nota={j === dias.length - 1 && v !== 'entrou' ? nota : undefined}>
+              {lista.filter(x => x.d === dia).map(linha)}
+            </Grupo>
+          );
+        })
       ) : (
         <Grupo>
           <Vazio
-            icone={Receipt}
-            titulo="Nenhum gasto no mês"
-            texto="Padaria, Uber, farmácia: anote o que sai no dia a dia e ele entra no que sobra do mês."
-            botao={{ titulo: 'Adicionar gasto', aoTocar: aoNovo }}
+            icone={v === 'entrou' ? Wallet : Receipt}
+            titulo={v === 'entrou' ? `Nada entrou em ${nomeMes(mes)}` : `Nenhum gasto em ${nomeMes(mes)}`}
+            texto={v === 'entrou' ? 'Anote um freela ou um dinheiro que entrou.' : 'Anote o que sai no dia a dia: padaria, Uber, farmácia.'}
           />
         </Grupo>
+      )}
+      {dep ? null : v === 'entrou' ? (
+        aoEntrada ? <Botao titulo="Nova entrada" icone={Plus} onPress={() => aoEntrada(null)} /> : null
+      ) : (
+        <>
+          <Botao titulo="Novo gasto" icone={Plus} onPress={aoNovo} />
+          {v === 'tudo' && aoEntrada ? <Botao titulo="Anotar entrada" tipo="texto" className="mt-2" onPress={() => aoEntrada(null)} /> : null}
+        </>
       )}
     </>
   );
 }
 
-function FormGasto({ g, aoFim }: { g: Gasto | null; aoFim: () => void }) {
+/* "gasolina 200" anotado como gasto: com carro, a janela oferece anotar como abastecimento, que entra no Carro (GASTO_CARRO) */
+const GASTO_CARRO = /\b(gasolina|etanol|[áa]lcool|diesel|posto|combust[íi]vel|abasteci)/i;
+function FormGasto({
+  g,
+  aoFim,
+  inicial,
+  aoTrocar,
+  carro,
+  aoAbastecer,
+}: {
+  g: Gasto | null;
+  aoFim: () => void;
+  inicial?: Rascunho;
+  aoTrocar?: (r: Rascunho) => void;
+  carro?: Carro | null;
+  aoAbastecer?: (x: { valor: number | null; dia: string; titulo: string }) => void;
+}) {
   const lin = useAberta();
   const { dados, eu } = useDados();
   const { anotarGasto, mudarGasto, excluirGasto } = useDinheiro();
   const aviso = useAviso();
   const hoje = hojeStr();
-  const [valor, setValor] = useState(escrito(g?.amount));
-  const [titulo, setTitulo] = useState(g?.title ?? '');
+  const responsaveis = dados.membros.filter(m => m.role !== 'dependent').map(m => m.user_id);
+  const cartoes = cartoesDaFatura(dados.contas, eu ?? '');
+  /* o último jeito de pagar fica escolhido (quem usa o cartão para tudo não escolhe toda vez) */
+  const ultimoCartao = () => {
+    const l = dados.gastos.filter(x => x.user_id === eu).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0];
+    return l?.bill_id && cartoes.some(c => c.id === l.bill_id) ? l.bill_id : '';
+  };
+  const [valor, setValor] = useState(g ? escrito(g.amount) : (inicial?.valor ?? ''));
+  const [titulo, setTitulo] = useState(g?.title ?? inicial?.titulo ?? '');
   const [dia, setDia] = useState(g?.day ?? hoje);
-  const [soEu, setSoEu] = useState(!!g?.private);
-  const [erros, setErros] = useState<Partial<Record<'valor' | 'titulo', string>>>({});
+  const [soEu, setSoEu] = useState(g ? !!g.private : !!inicial?.soEu);
+  const [tipo, setTipo] = useState<string | null>(g ? (g.category ?? null) : null); // no novo, sem escolha, vem do nome
+  const [cartao, setCartao] = useState<string>(() => (g ? (g.bill_id ?? '') : ultimoCartao()));
+  const [div, setDiv] = useState<FormDivGasto>(() => divGastoDoForm(g, eu ?? '', responsaveis));
+  const [erroDiv, setErroDiv] = useState<string | null>(null);
+  const [verDiv, setVerDiv] = useState(false);
   const dias = [hoje, somarDias(hoje, -1), somarDias(hoje, -2)];
+  const [outro, setOutro] = useState(!dias.includes(dia));
+  const [outroTxt, setOutroTxt] = useState(dias.includes(dia) ? '' : `${dia.slice(8, 10)}/${dia.slice(5, 7)}`);
+  const [erros, setErros] = useState<Partial<Record<'valor' | 'titulo' | 'dia', string>>>({});
   const meu = !g || g.user_id === eu;
   // o limite do tipo (Dinheiro › Plano), à vista ao anotar: quanto ainda dá no mês (gastoLimTxt)
   const dd = useDadosDinheiro();
-  const tipoAgora = tipoDoGasto(titulo),
+  const tipoVale = tipo ?? tipoDoGasto(titulo),
     kDia = `${dia.slice(0, 8)}01`;
-  const lim = !g ? limiteDoTipo(dd, dados.planoDinheiro, tipoAgora, kDia, eu ?? '', hoje, 'tudo') : null;
-  const cartao = !!g && gastoNoCartao(g, dados.contas);
+  const tipos = [...new Set([...GASTO_TIPOS.map(t => t[0]), tipoVale, 'Outros'])];
+  const lim = !g ? limiteDoTipo(dd, dados.planoDinheiro, tipoVale, kDia, eu ?? '', hoje, 'tudo') : null;
+  const doCartao = cartoes.find(c => c.id === cartao);
+  const v0 = valorDe(valor);
+  const ehCarro = !g && !!carro && !!aoAbastecer && GASTO_CARRO.test(titulo);
+  const rasc = (): Rascunho => ({ titulo, valor, soEu });
 
   const salvar = () => {
-    const v = lerValor(valor),
-      t = titulo.replace(/\s+/g, ' ').trim().slice(0, 80);
+    const t = titulo.replace(/\s+/g, ' ').trim().slice(0, 80);
+    const dv = divGastoParaGravar(div, v0 ?? null, eu ?? '', responsaveis, soEu, dados.membros.length);
+    if (typeof dv === 'string') {
+      setErroDiv(dv);
+      setVerDiv(true);
+      return;
+    }
+    const v = dv.valor;
     const e: typeof erros = {};
     if (!(v && v > 0)) e.valor = 'Escreva quanto foi, como 12,50.';
     else if (v >= GASTO_MAX) e.valor = 'O valor passa do limite. Confira os centavos.';
     if (!t) e.titulo = 'Escreva em quê, como Padaria.';
+    if (outro && !lerDia(outroTxt, hoje)) e.dia = 'Escreva o dia, como 15/10.';
+    else if (dia > hoje) e.dia = 'Escolha um dia até hoje.';
     setErros(e);
     if (Object.keys(e).length) return;
+    const bill_id = doCartao ? doCartao.id : null;
+    const dividiu = !!div.modo || !!g?.split || !!g?.split_parts; // só quando há divisão: o gasto comum grava igual a antes
     if (g) {
       const patch: Parameters<typeof mudarGasto>[1] = {};
-      if (t !== g.title) Object.assign(patch, { title: t, category: tipoDoGasto(t) === 'Outros' ? g.category : tipoDoGasto(t) });
+      if (t !== g.title) patch.title = t;
+      if (tipoVale !== (g.category ?? null)) patch.category = tipoVale;
       if (v !== Number(g.amount)) patch.amount = v as number;
       if (dia !== g.day) patch.day = dia;
       if (soEu !== !!g.private) patch.private = soEu;
+      if (bill_id !== (g.bill_id ?? null)) patch.bill_id = bill_id;
+      if (dividiu && JSON.stringify(dv.split_parts) !== JSON.stringify(g.split_parts ?? null)) Object.assign(patch, { split: dv.split, split_parts: dv.split_parts });
       if (Object.keys(patch).length) aviso('Gasto salvo', { desfazer: mudarGasto(g, patch) });
       return aoFim();
     }
-    const desfazer = anotarGasto({ title: t, amount: v as number, category: tipoDoGasto(t), day: dia, private: soEu });
+    const desfazer = anotarGasto({
+      title: t,
+      amount: v as number,
+      category: tipoVale,
+      day: dia,
+      private: soEu,
+      bill_id,
+      ...(div.modo ? { split: dv.split, split_parts: dv.split_parts } : {}),
+    });
     aoFim();
     /* o aviso já diz quanto ainda dá no limite do tipo (como o YNAB): a pessoa vê na hora o efeito do gasto */
-    const L = limiteDoTipo(dd, dados.planoDinheiro, tipoDoGasto(t), dia.slice(0, 8) + '01', eu ?? '', hoje, 'tudo');
-    aviso(`Gasto anotado: ${brl(v as number)}${L ? ` · ${semEmoji(tipoDoGasto(t))}: ${limiteTxt({ sobra: centavos(L.sobra - (v as number)) }, brl)}` : ''}`, { desfazer });
+    const L = limiteDoTipo(dd, dados.planoDinheiro, tipoVale, dia.slice(0, 8) + '01', eu ?? '', hoje, 'tudo');
+    aviso(`Gasto anotado: ${brl(v as number)}${L ? ` · ${semEmoji(tipoVale)}: ${limiteTxt({ sobra: centavos(L.sobra - (v as number)) }, brl)}` : ''}`, { desfazer });
   };
 
   if (!meu)
     return (
       <Texto className="px-2">{`${brl(Number(g!.amount))} em ${curto(g!.day)}, pago por ${dados.membros.find(m => m.user_id === g!.user_id)?.display_name ?? 'outra pessoa'}. Só quem anotou muda.`}</Texto>
     );
+  const nomeDia = (x: string) => ['Hoje', 'Ontem', 'Anteontem'][dias.indexOf(x)];
   return (
     <View>
+      {aoTrocar ? <GastoOuConta valor="g" aoMudar={x => x === 'c' && aoTrocar(rasc())} /> : null}
       <Campo
         rotulo="Quanto (R$)"
         value={valor}
-        onChangeText={v => (setValor(v), setErros(x => ({ ...x, valor: undefined })))}
+        onChangeText={x => (setValor(x), setErros(e => ({ ...e, valor: undefined })))}
         keyboardType="decimal-pad"
         placeholder="0,00"
-        autoFocus={!g}
+        autoFocus={!g && !inicial?.valor}
         erro={erros.valor}
+        aviso={!erros.valor && v0 != null && v0 > 0 && v0 < 5 ? 'Abaixo de R$ 5: confira a vírgula (180 é R$ 180,00; 1,80 é R$ 1,80).' : undefined}
       />
       <Campo
         rotulo="Em quê"
         value={titulo}
-        onChangeText={v => (setTitulo(v), setErros(x => ({ ...x, titulo: undefined })))}
+        onChangeText={x => (setTitulo(x), setErros(e => ({ ...e, titulo: undefined })))}
         placeholder="Padaria, Uber, farmácia"
         maxLength={80}
+        autoFocus={!g && !!inicial?.valor && !inicial.titulo}
         returnKeyType="done"
         onSubmitEditing={salvar}
         erro={erros.titulo}
       />
-      {lim ? <Nota>{`${semEmoji(tipoAgora)}: ${limiteTxt(lim, brl)} em ${nomeMes(kDia)}.`}</Nota> : null}
-      {/* quando e quem vê em linhas (Gus 22/10) */}
+      {/* o tipo vem do nome e as fichas trocam com um toque (gastoCatsHtml) */}
+      <Fichas rotulo="Tipo" opcoes={tipos.map(x => [x, semEmoji(x)] as [string, string])} valor={tipoVale} aoTocar={setTipo} className="mb-2" />
+      {lim ? <Nota>{`${semEmoji(tipoVale)}: ${limiteTxt(lim, brl)} em ${nomeMes(kDia)}.`}</Nota> : <View className="mb-4" />}
+      {ehCarro ? (
+        <Botao
+          titulo={`Registrar como abastecimento${carro?.name ? ` do ${carro.name}` : ''}`}
+          icone={Fuel}
+          tipo="texto"
+          className="-mt-2 mb-3"
+          onPress={() => aoAbastecer!({ valor: v0 ?? null, dia, titulo })}
+        />
+      ) : null}
+      {/* quando, como pagou e quem vê em linhas (Gus 22/10) */}
       <Grupo>
         <Escolha
           titulo="Quando"
           icone={CalendarDays}
-          opcoes={
-            dias.includes(dia)
-              ? (dias.map((x, i) => [x, ['Hoje', 'Ontem', 'Anteontem'][i]]) as [string, string][])
-              : ([[dia, curto(dia)], ...dias.map((x, i) => [x, ['Hoje', 'Ontem', 'Anteontem'][i]])] as [string, string][])
-          }
-          valor={dia}
-          aoEscolher={v => (setDia(v), lin.fechar())}
+          opcoes={[...(dias.map(x => [x, nomeDia(x)]) as [string, string][]), ['outro', 'Outro dia']]}
+          valor={outro ? 'outro' : dia}
+          mostra={outro ? (lerDia(outroTxt, hoje) ? curto(lerDia(outroTxt, hoje)!) : 'Outro dia') : undefined}
+          aoEscolher={x => {
+            setErros(e => ({ ...e, dia: undefined }));
+            if (x === 'outro') return setOutro(true);
+            setOutro(false);
+            setDia(x);
+            lin.fechar();
+          }}
           aberta={lin.aberta === 'quando'}
           aoAbrir={() => lin.abrir('quando')}
+          extra={
+            outro ? (
+              <Campo
+                rotulo="Dia"
+                value={outroTxt}
+                onChangeText={x => {
+                  setOutroTxt(x);
+                  setErros(e => ({ ...e, dia: undefined }));
+                  const d = lerDia(x, hoje);
+                  if (d) setDia(d);
+                }}
+                placeholder="Como 15/10"
+                keyboardType="numbers-and-punctuation"
+                maxLength={10}
+                erro={erros.dia}
+                autoFocus
+              />
+            ) : null
+          }
         />
+        {cartoes.length ? (
+          <Escolha
+            titulo="Pago com"
+            icone={CreditCard}
+            opcoes={[['', 'Na hora (dinheiro, Pix, débito)'], ...cartoes.map(c => [c.id, `${c.title}: fatura de ${nomeMes(faturaDe(c, dia))}`] as [string, string])]}
+            valor={cartao}
+            mostra={doCartao ? doCartao.title : 'Na hora'}
+            aoEscolher={x => (setCartao(x), lin.fechar())}
+            aberta={lin.aberta === 'cartao'}
+            aoAbrir={() => lin.abrir('cartao')}
+          />
+        ) : null}
         {dados.membros.length > 1 ? (
           <Escolha
             titulo="Quem vê"
@@ -752,13 +1054,55 @@ function FormGasto({ g, aoFim }: { g: Gasto | null; aoFim: () => void }) {
               ['eu', 'Só eu'],
             ]}
             valor={soEu ? 'eu' : 'casa'}
-            aoEscolher={v => (setSoEu(v === 'eu'), lin.fechar())}
+            aoEscolher={x => (setSoEu(x === 'eu'), lin.fechar())}
             aberta={lin.aberta === 've'}
             aoAbrir={() => lin.abrir('ve')}
           />
         ) : null}
+        <Escolha
+          titulo="Dividir a conta"
+          icone={Users}
+          opcoes={[]}
+          valor={null}
+          mostra={divGastoValor(div, v0 ?? null, eu ?? '', responsaveis, soEu)}
+          aoEscolher={() => {}}
+          aberta={verDiv}
+          aoAbrir={() => (lin.fechar(), setVerDiv(x => !x))}
+        />
       </Grupo>
-      {cartao ? <Nota>Este gasto entrou na fatura de um cartão: ele soma na conta do cartão, não no dia.</Nota> : null}
+      {erros.dia && !outro ? (
+        <Texto estilo="detalhe" tom="atrasado" className="mt-2 px-4">
+          {erros.dia}
+        </Texto>
+      ) : null}
+      {verDiv ? (
+        <View className="mt-4">
+          <PaginaDividirGasto
+            f={div}
+            aoMudar={x => {
+              setDiv(x);
+              setErroDiv(null);
+              // por consumo: a soma vira o valor do gasto
+              const dc = calcDivGasto(x, v0 ?? null, eu ?? '', responsaveis, soEu);
+              if (x.modo === 'val' && dc && dc.total > 0) setValor(escrito(dc.total));
+            }}
+            valor={v0 ?? null}
+            titulo={titulo.trim()}
+            soEu={soEu}
+            erro={erroDiv}
+          />
+        </View>
+      ) : (
+        <Nota>
+          {doCartao
+            ? `Entra na fatura de ${nomeMes(faturaDe(doCartao, dia))} do ${doCartao.title}, não no dia.`
+            : div.modo
+              ? soEu || dados.membros.length < 2
+                ? 'Em Dividir a conta, Enviar manda a parte de cada amigo com a sua chave Pix.'
+                : 'Quem mora na casa entra no acerto, em Análises › Por pessoa.'
+              : 'Pagou por todos, no bar ou na pizza? Divida: o Homya calcula a parte de cada um.'}
+        </Nota>
+      )}
       <Botao titulo={g ? 'Salvar' : 'Adicionar gasto'} onPress={salvar} />
       {g ? <View className="mt-4"><LinhaRevisao t="g" item={g} /></View> : null}
       {g ? (

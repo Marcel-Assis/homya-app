@@ -250,7 +250,7 @@ async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | 
       .order('day', { ascending: false })
       .limit(3000),
     supabase.from('incomes').select('user_id,amount,shared,currency,months'),
-    supabase.from('income_extras').select('id,user_id,title,amount,currency,month,recurring,private').order('created_at', { ascending: false }).limit(2000),
+    supabase.from('income_extras').select('id,user_id,title,amount,currency,month,recurring,private,created_at').order('created_at', { ascending: false }).limit(2000),
     supabase.from('house_contribs').select('user_id,amount'),
     supabase.from('bill_shares').select('id,bill_id,month,user_id,amount,paid_on').gte('month', somarMeses(mesChave(), -12)).limit(5000),
     supabase.from('settlements').select('id,user_id,other_id,inbound,amount,day').gte('day', somarMeses(mesChave(), -13)).limit(5000),
