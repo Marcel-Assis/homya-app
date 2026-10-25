@@ -19,6 +19,7 @@ import {
   type PassoFaxina,
   type Voto,
 } from './regras/casa';
+import type { Tarefa } from './regras/hoje';
 import { supabase } from './supabase';
 
 export function ctxCasaDe(d: TudoDaCasa, eu: string, hoje = hojeStr(), agora = new Date()): CtxCasa {
@@ -192,5 +193,23 @@ export function useCasa() {
     [casaId, mudar],
   );
 
-  return { ctx, podeCasa, desmarcarFaxina, salvarMeta, votar, cancelarVoto, salvarComodos, marcarFaxina, guardarMetaDaSemana };
+  /* propor tirar a tarefa de outra pessoa (taskdisagree do PWA): vira votação dos responsáveis; com um responsável só, sai na hora */
+  const proporTirar = useCallback(
+    async (t: Tarefa): Promise<{ ok: boolean; msg: string; saiu?: boolean; desfazer?: () => void }> => {
+      if (!ctx || !eu) return { ok: false, msg: '' };
+      const r = await supabase.rpc('start_vote', { p_kind: 'task', p_task_id: t.id, p_change: null });
+      if (r.error) return { ok: false, msg: erroDe(r.error) || 'Precisa de internet para abrir uma votação: a casa vota junto.' };
+      const v = r.data as Voto | null;
+      if (!v) return { ok: false, msg: 'Não deu para abrir a votação agora. Tente de novo.' };
+      if (v.status === 'ok') {
+        mudar(d => ({ ...d, tarefas: d.tarefas.filter(x => x.id !== t.id) }));
+        return { ok: true, saiu: true, msg: `${t.title} saiu da lista` };
+      }
+      mudar(d => ({ ...d, votos: [...d.votos.filter(x => x.id !== v.id), v] }));
+      return { ok: true, msg: `Pedido enviado: ${esperando({ ...ctx, votos: [v] }, v, dados.perfil.parados ?? [])}`, desfazer: () => cancelarVoto(v.id) };
+    },
+    [ctx, eu, mudar, cancelarVoto, dados.perfil.parados],
+  );
+
+  return { ctx, podeCasa, desmarcarFaxina, salvarMeta, votar, cancelarVoto, salvarComodos, marcarFaxina, guardarMetaDaSemana, proporTirar };
 }

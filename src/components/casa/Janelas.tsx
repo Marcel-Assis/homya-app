@@ -150,6 +150,7 @@ export function JanelaVoto({ voto, aoFechar }: { voto: Voto | null; aoFechar: ()
 }
 function Votar({ v, aoFechar }: { v: Voto; aoFechar: () => void }) {
   const { ctx, votar, cancelarVoto } = useCasa();
+  const { dados } = useDados();
   const aviso = useAviso();
   const [enviando, setEnviando] = useState<'sim' | 'nao' | null>(null);
   if (!ctx) return null;
@@ -183,7 +184,7 @@ function Votar({ v, aoFechar }: { v: Voto; aoFechar: () => void }) {
         {meu || ja || dep
           ? dep
             ? 'Os responsáveis estão votando.'
-            : esperando(ctx, v)
+            : esperando(ctx, v, dados.perfil.parados ?? [])
           : v.kind === 'task'
             ? 'A tarefa sai da lista se a maioria concordar.'
             : 'Vale quando a maioria dos responsáveis concordar.'}

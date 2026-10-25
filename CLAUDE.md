@@ -36,5 +36,12 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   (que para sozinho com "reduzir movimento" ligado; fora dele, pergunte a `useMenosMovimento`). Nada de animação em laço fora das bordas.
 - Ícones só do Lucide (`Icone`), traço 2. Toque com pelo menos 44 px. Campo com letra de 17 px. Erro de campo embaixo do campo, nunca em aviso.
 - Layout ou navegação novos: prints antes, e aplica só com o ok do Marcel ou do Gus. Cada tela passa pelas 10 heurísticas de Nielsen.
+- **Página ou janela** (Gus 25/10; o padrão completo no documento "Páginas dedicadas: proposta para o app novo"): o que a pessoa
+  acompanha e a que volta (um hábito, um projeto, uma conta, Pontos, Filmes) é uma página, rota própria em `src/app/(abas)` com a
+  `Tela` (`voltar` com o nome de onde a pessoa veio, que recua pelo histórico; `aba` acende a aba onde a página mora; `direita` com
+  "Editar"), a capa, até 4 seções no `Segmentado` e, no fim, o Acompanhamento. Janela fica para criar, mudar, pagar ou confirmar num
+  passo. Rotas com o nome da coisa, no singular, dentro da aba quando só ela abre (`/eu/ajustes`), na raiz quando várias abrem (`/habito/[id]`).
+- **Acompanhamento e Plus** (Gus 25/10): tudo o que se faz é livre; o histórico dos últimos 3 meses também. Gráfico, média,
+  evolução, comparação e o histórico mais antigo ficam atrás de `useTravas().graficos` (`LinhaPlus`, `VazioPlus`), no lugar, nunca escondidos.
 - PR em rascunho primeiro; ao marcar como pronto, o CI (`Testes`) roda uma vez. Merge pelo método "merge".
 - Antes de enviar: `npm run tipos` e `npm test`.

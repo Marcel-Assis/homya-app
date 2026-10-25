@@ -121,3 +121,27 @@ test('os pontos do dependente esperando o ok: só para o responsável, com quem 
   expect(pedidos(entrada({ ctx: ctx({ eu: 'k', membros: ms, conclusoes: cs }) })).some(x => x.k === 'pontos')).toBe(false);
   expect(pedidos(entrada({ ctx: ctx({ membros: ms, conclusoes: [{ ...cs[0], held: null, points: 10 }] }) })).some(x => x.k === 'pontos')).toBe(false);
 });
+
+test('a casa que só você usa: um pedido para chamar de volta, uma vez, só para responsável', () => {
+  const p = pedidos(entrada({ parados: ['ma'] })).find(x => x.k === 'parado');
+  expect(p).toMatchObject({ texto: 'Faz 2 dias que Marcel não abre o Homya', quem: 'ma', hoje: true, ord: 1 });
+  /* já respondeu (Chamar ou Agora não), ninguém parado ou só parte da casa parada: nada */
+  expect(pedidos(entrada({ parados: ['ma'], paradoVisto: true })).some(x => x.k === 'parado')).toBe(false);
+  expect(pedidos(entrada({ parados: [] })).some(x => x.k === 'parado')).toBe(false);
+  const tres = [...membros, { user_id: 'an', display_name: 'Ana', avatar: null, role: 'adult' }];
+  expect(pedidos(entrada({ ctx: ctx({ membros: tres }), parados: ['ma'] })).some(x => x.k === 'parado')).toBe(false);
+  expect(pedidos(entrada({ ctx: ctx({ membros: tres }), parados: ['ma', 'an'] })).find(x => x.k === 'parado')?.texto).toBe('Faz 2 dias que Marcel e Ana não abrem o Homya');
+  /* dependente não chama ninguém */
+  const dep = [{ ...membros[0], role: 'dependent' }, membros[1]];
+  expect(pedidos(entrada({ ctx: ctx({ membros: dep }), parados: ['ma'] })).some(x => x.k === 'parado')).toBe(false);
+});
+
+test('a liga no sábado fica só no sino; no domingo vai inteira no Hoje', () => {
+  const casa = (pos: number, pts: number, me = false) => ({ pos, id: 'c' + pos, name: 'C', avatar: null, frame: null, title: null, harmony: null, lg: 2, pts, active: 2, members: 2, me });
+  const ranking = { ws: '', ends_at: '', league: 2, best: 2, public: true, up: 1, down: 1, mix: null, reached: null, rows: [casa(1, 300), casa(2, 200), casa(3, 150, true)], houses: 3 };
+  const sab = pedidos(entrada({ ranking, agora: new Date('2026-10-24T12:00:00').getTime() }));
+  expect(sab.some(p => p.k === 'liga')).toBe(true);
+  expect(pedidosDoHoje(sab).n).toBe(0);
+  const dom = pedidos(entrada({ ranking, agora: new Date('2026-10-25T12:00:00').getTime() }));
+  expect(pedidosDoHoje(dom).alto?.k).toBe('liga');
+});

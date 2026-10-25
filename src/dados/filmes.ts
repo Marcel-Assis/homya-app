@@ -1,52 +1,11 @@
-/* As gravações dos Filmes da casa, como js/filmes.js do PWA: o filme (movies) e a parte de cada um (movie_people: vou/não vou e a
-   nota, cada pessoa só a própria linha) pela fila, com Desfazer. A busca no TMDB é a função filmes do servidor ({ q } devolve
-   { results }, { id } devolve { movie } com a sinopse, a duração e os gêneros): precisa de internet. */
-import { useCallback, useRef, useState } from 'react';
+/* As gravações dos Filmes da casa: o filme (movies) e a parte de cada um (movie_people: vou/não vou e a nota, cada pessoa só a
+   própria linha) pela fila, com Desfazer. Sem busca de fora: o filme entra pelo nome, e funciona sem internet. */
+import { useCallback } from 'react';
 
+import { hojeStr } from '@/lib/datas';
 import { useDados } from './dados';
 import { gravarLinha, novoId } from './fila';
-import { jaTem, marcarVisto, minhaParte, type Achado, type Filme, type ParteDoFilme } from './regras/filmes';
-import { supabase } from './supabase';
-
-export function useBuscaDeFilmes() {
-  const [res, setRes] = useState<Achado[]>([]);
-  const [erro, setErro] = useState<string | null>(null);
-  const [buscando, setBuscando] = useState(false);
-  const seq = useRef(0),
-    tempo = useRef<ReturnType<typeof setTimeout> | null>(null);
-  /* espera um instante parado e pergunta ao servidor; a resposta de uma busca antiga não troca a nova */
-  const buscar = useCallback((q: string) => {
-    if (tempo.current) clearTimeout(tempo.current);
-    setErro(null);
-    const n = ++seq.current;
-    if (q.trim().length < 2) {
-      setRes([]);
-      setBuscando(false);
-      return;
-    }
-    setBuscando(true);
-    tempo.current = setTimeout(async () => {
-      const r = await supabase.functions.invoke('filmes', { body: { q: q.trim() } }).then(
-        x => x,
-        () => ({ data: null, error: true }),
-      );
-      if (n !== seq.current) return;
-      setBuscando(false);
-      if (r.error || !r.data) {
-        setRes([]);
-        setErro('A busca não respondeu agora. Tente de novo ou adicione só com o nome.');
-      } else setRes(((r.data as { results?: Achado[] }).results ?? []) as Achado[]);
-    }, 300);
-  }, []);
-  const limpar = useCallback(() => {
-    seq.current++;
-    if (tempo.current) clearTimeout(tempo.current);
-    setRes([]);
-    setErro(null);
-    setBuscando(false);
-  }, []);
-  return { res, erro, buscando, buscar, limpar };
-}
+import { jaTem, lerFilme, marcarVisto, minhaParte, type Filme, type ParteDoFilme } from './regras/filmes';
 
 export function useFilmes() {
   const { dados, eu, casaId, mudar } = useDados();
@@ -64,40 +23,32 @@ export function useFilmes() {
     [trocar, casaId],
   );
 
-  /* entra em "Para ver"; o que já está na lista volta como ja. Com o TMDB, a sinopse e a duração chegam depois */
+  /* entra em "Para ver" pelo nome ("Duna 2021": o ano no fim é opcional), ou já assistido hoje por você (o Histórico); o que já
+     está na lista volta como ja */
   const adicionar = useCallback(
-    (p: { tmdb_id?: number | null; title: string; year?: number | null; poster?: string | null; genres?: string[] }): { m?: Filme; ja?: Filme; desfazer?: () => void } => {
+    (texto: string, o: { visto?: boolean } = {}): { m?: Filme; ja?: Filme; desfazer?: () => void } => {
       if (!eu || !casaId) return {};
+      const p = lerFilme(texto);
+      if (!p.title) return {};
       const ja = jaTem(dados.filmes, p);
       if (ja) return { ja };
       const m: Filme = {
         id: novoId(),
-        tmdb_id: p.tmdb_id || null,
-        title: String(p.title).replace(/\s+/g, ' ').trim().slice(0, 120),
-        year: p.year || null,
-        poster: p.poster || null,
-        genres: (p.genres || []).slice(0, 6),
+        tmdb_id: null,
+        title: p.title,
+        year: p.year,
+        poster: null,
+        genres: [],
         overview: null,
         runtime: null,
         session_at: null,
-        watched_on: null,
-        watched_by: [],
+        watched_on: o.visto ? hojeStr() : null,
+        watched_by: o.visto ? [eu] : [],
         created_by: eu,
         created_at: new Date().toISOString(),
       };
       mudar(d => ({ ...d, filmes: [...d.filmes, m] }));
       gravarLinha('movies', { id: m.id }, { ins: { ...m, household_id: casaId } }, casaId);
-      if (m.tmdb_id)
-        supabase.functions.invoke('filmes', { body: { id: m.tmdb_id } }).then(
-          r => {
-            const x = (r.data as { movie?: { overview?: string; runtime?: number; genres?: string[] } } | null)?.movie;
-            if (!x) return;
-            const p2 = { overview: x.overview || null, runtime: x.runtime || null, genres: (x.genres?.length ? x.genres : m.genres).slice(0, 6) };
-            trocar(m.id, p2);
-            gravarLinha('movies', { id: m.id }, { patch: p2 }, casaId);
-          },
-          () => {},
-        );
       return {
         m,
         desfazer: () => {
@@ -106,7 +57,7 @@ export function useFilmes() {
         },
       };
     },
-    [eu, casaId, dados.filmes, mudar, trocar],
+    [eu, casaId, dados.filmes, mudar],
   );
 
   /* a sua parte: só a própria linha (a chave é o filme e a pessoa) */

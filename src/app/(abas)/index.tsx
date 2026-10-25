@@ -217,7 +217,7 @@ export default function Hoje() {
 
       {/* 2. O pedido que vence hoje (votação que fecha, surpresa, sequência), com a resposta na linha */}
       {P.alto ? (
-        <Grupo rotulo="Vence hoje">
+        <Grupo rotulo={P.alto.k === 'parado' ? 'Para você' : 'Vence hoje'}>
           <LinhaPedido p={P.alto} />
         </Grupo>
       ) : null}

@@ -239,7 +239,12 @@ function Lista({ visao, setVisao, abrir }: { visao: Visao; setVisao: (v: Visao) 
           />
         ) : (
           <>
-            <Vazio icone={NotebookPen} titulo={varias ? 'Nada da casa ainda' : 'Nenhuma anotação ainda'} texto="Anote o que todos precisam saber, como a senha do Wi-Fi:" />
+            <Vazio
+              icone={NotebookPen}
+              titulo={varias ? 'Nada da casa ainda' : 'Nenhuma anotação ainda'}
+              texto="Anote o que todos precisam saber, como a senha do Wi-Fi."
+              botao={{ titulo: 'Nova anotação', aoTocar: () => abrir(null) }}
+            />
             <Fichas
               rotulo="Modelos"
               opcoes={modelosEm(notas, varias ? 'house' : 'all')

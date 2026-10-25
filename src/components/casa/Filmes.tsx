@@ -1,20 +1,19 @@
-/* Casa › Filmes, como js/filmes.js do PWA: a busca no topo (tocar no resultado já põe em "Para ver"), os pedidos que esperam a sua
-   resposta (vou / não vou, assistiram?), as sessões marcadas e o resto por gênero; "Assistidos" com a média da casa. O filme abre
-   numa página da mesma janela: o cartaz, a sessão (quando, quem vai) ou as notas, e Excluir no fim. Busca e cartaz: TMDB. */
+/* Casa › Filmes: o campo "Anotar filme" no topo (sem busca de fora: o nome, e o ano opcional no fim), Para ver | Histórico. Para ver:
+   os pedidos que esperam a sua resposta (vou / não vou, assistiram?), as sessões marcadas e o resto. Histórico: os assistidos por
+   mês, com a média da casa e a sua nota (1 a 5 estrelas). O filme abre numa página da mesma janela: a sessão (quando, quem vai) ou
+   as notas de cada um, e Excluir no fim. O TMDB saiu (Gus 25/10): sem cartaz, sinopse nem duração. */
 import { useEffect, useMemo, useState } from 'react';
-import { Image, Pressable, View } from 'react-native';
-import { Calendar, Check, Film, Plus, Star, Tag, User } from 'lucide-react-native';
+import { Pressable, View } from 'react-native';
+import { Calendar, Check, Film, Star, Tag, User } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { Abre, Botao, Campo, Grupo, Icone, Janela, Linha, LinhaChave, Segmentado, SetaQueGira, Texto, Vazio, useAberta, useAviso } from '@/components/ui';
+import { CampoAnotar } from '@/components/compras/CampoAnotar';
+import { Botao, Grupo, Icone, Janela, Linha, LinhaChave, Segmentado, Texto, Vazio, useAberta, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
-import { useBuscaDeFilmes, useFilmes } from '@/dados/filmes';
+import { useFilmes } from '@/dados/filmes';
 import {
   DEPOIS_DA_SESSAO,
-  duracao,
   GENEROS,
-  IMG_TMDB,
-  jaTem,
   listaDeFilmes,
   media,
   minhaParte,
@@ -24,15 +23,13 @@ import {
   quemViu,
   textoDaMedia,
   instanteDaSessao,
-  type Achado,
   type Filme,
 } from '@/dados/regras/filmes';
-import { hojeStr, ymd } from '@/lib/datas';
+import { curto, hojeStr, ymd } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
 import { LinhasDiaHora } from './Quando';
 
 type Pagina = { p: 'lista' } | { p: 'filme'; id: string; sec?: 'quando' | 'quem' | 'genero' };
-const CREDITO = 'Busca: TMDB. Este app usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.';
 
 /* filme: abre direto num filme (a sessão no Dia de Tarefas) */
 export function JanelaFilmes({ aberta, aoFechar, filme }: { aberta: boolean; aoFechar: () => void; filme?: string }) {
@@ -70,163 +67,110 @@ export function JanelaFilmes({ aberta, aoFechar, filme }: { aberta: boolean; aoF
   );
 }
 
-/* na lista, o filme sem cartaz fica sem a caixa (a caixa vazia parecia um botão); só a página do filme mostra o desenho no lugar */
-function Cartaz({ poster, grande }: { poster: string | null; grande?: boolean }) {
-  const w = grande ? 96 : 40,
-    h = Math.round(w * 1.5);
-  if (!poster)
-    return (
-      <View style={{ width: w, height: h }} className="items-center justify-center rounded-md border border-border bg-muted">
-        <Icone icone={Film} tamanho={grande ? 28 : 18} cor="muted-foreground" />
-      </View>
-    );
-  return (
-    <Image source={{ uri: `${IMG_TMDB}${grande ? 'w342' : 'w185'}${poster}` }} style={{ width: w, height: h }} className="rounded-md bg-muted" accessibilityIgnoresInvertColors />
-  );
-}
-
 /* ---------- a lista ---------- */
 function Lista({ abrir }: { abrir: (id: string, sec?: 'quando') => void }) {
   const { filmes, pessoas, eu, adicionar, minha, visto } = useFilmes();
   const { dados } = useDados();
-  const B = useBuscaDeFilmes();
   const aviso = useAviso();
-  const [q, setQ] = useState('');
   const [tipo, setTipo] = useState<'want' | 'seen'>('want');
   const solo = dados.membros.length < 2;
   const L = useMemo(() => (eu ? listaDeFilmes(filmes, pessoas, eu, solo) : null), [filmes, pessoas, eu, solo]);
   const nome = (u: string) => (u === eu ? 'Você' : (dados.membros.find(x => x.user_id === u)?.display_name ?? 'Alguém'));
-  const digitando = q.trim().length > 0;
-  const por = (p: Achado | { title: string }) => {
-    const r = adicionar(p);
-    setQ('');
-    B.limpar();
-    setTipo('want');
+  if (!L || !eu) return null;
+  const ver = tipo;
+  /* em Para ver, o filme entra para ver; no Histórico, entra assistido hoje e abre para a sua nota */
+  const anotar = (t: string) => {
+    const r = adicionar(t, { visto: ver === 'seen' });
     if (r.ja) {
       aviso(`${r.ja.title} já está nos ${solo ? 'seus filmes' : 'filmes da casa'}`);
       abrir(r.ja.id);
+    } else if (r.m && ver === 'seen') {
+      aviso(`${r.m.title} no histórico`, { desfazer: r.desfazer });
+      abrir(r.m.id);
     } else if (r.m) aviso(`${r.m.title} em Para ver`, { desfazer: r.desfazer });
   };
-  const enter = () => {
-    const t = q.trim().toLowerCase(),
-      iguais = B.res.filter(r => r.title.toLowerCase() === t);
-    if (B.res.length === 1 || iguais.length === 1) return por(B.res.length === 1 ? B.res[0] : iguais[0]);
-    if (!B.res.length && !B.buscando && q.trim()) por({ title: q.trim() });
-  };
-  if (!L || !eu) return null;
-  const ver = tipo === 'seen' && L.nVistos ? 'seen' : 'want';
   return (
     <>
-      <Campo
-        rotulo={solo ? 'Buscar filme para ver' : 'Buscar filme para a casa ver'}
-        value={q}
-        onChangeText={t => {
-          setQ(t);
-          B.buscar(t);
-        }}
-        placeholder="Buscar filme"
-        maxLength={80}
-        returnKeyType="done"
-        onSubmitEditing={enter}
-        autoCorrect={false}
+      <CampoAnotar
+        placeholder={ver === 'seen' ? (solo ? 'Anotar filme que você viu' : 'Anotar filme que vocês viram') : 'Anotar filme: nome e ano'}
+        rotulo={ver === 'seen' ? 'Anotar filme assistido' : 'Anotar filme para ver'}
+        aoAnotar={anotar}
       />
-      {digitando ? (
-        <>
-          {B.erro || (q.trim().length >= 2 && (B.buscando || !B.res.length)) ? (
-            <Texto estilo="detalhe" tom="suave" className="mb-3 px-2">
-              {B.erro ?? (B.buscando ? 'Buscando…' : 'Nenhum filme com esse nome. Confira a escrita ou adicione assim mesmo.')}
-            </Texto>
-          ) : null}
-          <Grupo nota={B.res.length ? CREDITO : undefined}>
-            {B.res.map(r => (
-              <Pressable
-                key={r.tmdb_id}
-                accessibilityRole="button"
-                accessibilityLabel={`Pôr ${r.title} em Para ver`}
-                onPress={() => por(r)}
-                className="min-h-toque flex-row items-center gap-3 px-4 py-2 active:bg-accent">
-                <View className="flex-1">
-                  <Texto numberOfLines={2}>{r.title}</Texto>
-                  <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
-                    {jaTem(filmes, r) ? `já está nos ${solo ? 'seus filmes' : 'filmes da casa'}` : [r.year, r.genres?.[0]].filter(Boolean).join(' · ')}
-                  </Texto>
-                </View>
-                {r.poster ? <Cartaz poster={r.poster} /> : null}
-              </Pressable>
-            ))}
-            <Linha icone={Plus} titulo={`Adicionar “${q.trim()}”`} aoTocar={() => por({ title: q.trim() })} />
-          </Grupo>
-        </>
-      ) : !filmes.length ? (
-        <Vazio icone={Film} titulo="Nenhum filme ainda" texto={solo ? 'Busque o filme que você quer ver.' : 'Busque o que a casa quer ver. Quem mora com você vê na hora.'} />
+      <View className="mb-5">
+        <Segmentado
+          rotulo="Filmes"
+          opcoes={[
+            ['want', 'Para ver'],
+            ['seen', 'Histórico'],
+          ]}
+          valor={ver}
+          aoMudar={setTipo}
+        />
+      </View>
+      {ver === 'seen' ? (
+        !L.nVistos ? (
+          <Vazio
+            icone={Star}
+            titulo="Nenhum filme no histórico"
+            texto={solo ? 'Anote o filme que você viu e dê a sua nota.' : 'Anote o filme que vocês viram: cada um dá a sua nota, de 1 a 5 estrelas.'}
+          />
+        ) : (
+          L.historico.map(([mes, xs]) => (
+            <Grupo key={mes} rotulo={mes}>
+              {xs.map(m => (
+                <LinhaFilme key={m.id} m={m} solo={solo} aoAbrir={() => abrir(m.id)} />
+              ))}
+            </Grupo>
+          ))
+        )
+      ) : !L.nQuerem && !L.assistiram.length ? (
+        <Vazio
+          icone={L.nVistos ? Check : Film}
+          titulo={L.nVistos ? 'Tudo assistido' : 'Nenhum filme ainda'}
+          texto={solo ? 'Anote o próximo filme que você quer ver.' : 'Anote o que a casa quer ver. Quem mora com você vê na hora.'}
+        />
       ) : (
         <>
-          {L.nVistos ? (
-            <View className="mb-5">
-              <Segmentado
-                rotulo="Filmes"
-                opcoes={[
-                  ['want', 'Para ver'],
-                  ['seen', 'Assistidos'],
-                ]}
-                valor={ver}
-                aoMudar={setTipo}
-              />
-            </View>
-          ) : null}
-          {ver === 'seen' ? (
-            L.assistidos.map(([g, xs]) => (
-              <Grupo key={g} rotulo={g}>
-                {xs.map(m => (
-                  <LinhaFilme key={m.id} m={m} solo={solo} aoAbrir={() => abrir(m.id)} />
-                ))}
-              </Grupo>
-            ))
-          ) : (
-            <>
-              {L.responder.length || L.assistiram.length ? (
-                <Grupo rotulo="Para você responder">
-                  {L.responder.map(m => {
-                    const vao = quemVai(m, pessoas);
-                    return (
-                      <Pedido
-                        key={m.id}
-                        icone={Calendar}
-                        texto={`${m.title} · ${quando(m.session_at as string)}`}
-                        sub={vao.length ? `${vao.map(nome).join(', ')} ${vao.length === 1 ? 'vai' : 'vão'}` : undefined}
-                        sim={['Vou', () => (minha(m, { going: true }), aviso(`Você vai: ${m.title}`))]}
-                        nao={['Não vou', () => (minha(m, { going: false }), aviso('Avisado: você não vai desta vez'))]}
-                      />
-                    );
-                  })}
-                  {L.assistiram.map(m => (
-                    <Pedido
-                      key={m.id}
-                      icone={Film}
-                      texto={`${solo ? 'Você assistiu' : 'Vocês assistiram'} ${m.title}?`}
-                      sim={[solo ? 'Assisti' : 'Assistimos', () => aviso(`${m.title} nos assistidos`, { desfazer: visto(m) })]}
-                      nao={['Remarcar', () => abrir(m.id, 'quando')]}
-                    />
-                  ))}
-                </Grupo>
-              ) : null}
-              {L.marcadas.length ? (
-                <Grupo rotulo="Sessões marcadas">
-                  {L.marcadas.map(m => (
-                    <LinhaFilme key={m.id} m={m} solo={solo} aoAbrir={() => abrir(m.id)} />
-                  ))}
-                </Grupo>
-              ) : null}
-              {L.resto.map(([g, xs]) => (
-                <Grupo key={g} rotulo={g}>
-                  {xs.map(m => (
-                    <LinhaFilme key={m.id} m={m} solo={solo} aoAbrir={() => abrir(m.id)} />
-                  ))}
-                </Grupo>
+          {L.responder.length || L.assistiram.length ? (
+            <Grupo rotulo="Para você responder">
+              {L.responder.map(m => {
+                const vao = quemVai(m, pessoas);
+                return (
+                  <Pedido
+                    key={m.id}
+                    icone={Calendar}
+                    texto={`${m.title} · ${quando(m.session_at as string)}`}
+                    sub={vao.length ? `${vao.map(nome).join(', ')} ${vao.length === 1 ? 'vai' : 'vão'}` : undefined}
+                    sim={['Vou', () => (minha(m, { going: true }), aviso(`Você vai: ${m.title}`))]}
+                    nao={['Não vou', () => (minha(m, { going: false }), aviso('Avisado: você não vai desta vez'))]}
+                  />
+                );
+              })}
+              {L.assistiram.map(m => (
+                <Pedido
+                  key={m.id}
+                  icone={Film}
+                  texto={`${solo ? 'Você assistiu' : 'Vocês assistiram'} ${m.title}?`}
+                  sim={[solo ? 'Assisti' : 'Assistimos', () => aviso(`${m.title} no histórico`, { desfazer: visto(m) })]}
+                  nao={['Remarcar', () => abrir(m.id, 'quando')]}
+                />
               ))}
-              {!L.nQuerem ? <Vazio icone={Check} titulo="Tudo assistido" texto={solo ? 'Busque o próximo filme.' : 'Busque o próximo filme da casa.'} /> : null}
-            </>
-          )}
+            </Grupo>
+          ) : null}
+          {L.marcadas.length ? (
+            <Grupo rotulo="Sessões marcadas">
+              {L.marcadas.map(m => (
+                <LinhaFilme key={m.id} m={m} solo={solo} aoAbrir={() => abrir(m.id)} />
+              ))}
+            </Grupo>
+          ) : null}
+          {L.resto.length ? (
+            <Grupo rotulo="Para ver">
+              {L.resto.map(m => (
+                <LinhaFilme key={m.id} m={m} solo={solo} aoAbrir={() => abrir(m.id)} />
+              ))}
+            </Grupo>
+          ) : null}
         </>
       )}
     </>
@@ -253,7 +197,7 @@ function Pedido({ icone, texto, sub, sim, nao }: { icone: typeof Film; texto: st
     </View>
   );
 }
-/* círculo (assistimos / voltar para Para ver) · nome · um detalhe · cartaz à direita */
+/* círculo (assistimos / voltar para Para ver) · nome · um detalhe (no Histórico, a média da casa e a sua nota; em Para ver, o ano e o gênero) */
 function LinhaFilme({ m, solo, aoAbrir }: { m: Filme; solo: boolean; aoAbrir: () => void }) {
   const { pessoas, eu, visto, naoVisto } = useFilmes();
   const aviso = useAviso();
@@ -261,11 +205,11 @@ function LinhaFilme({ m, solo, aoAbrir }: { m: Filme; solo: boolean; aoAbrir: ()
     me = eu ? minhaParte(m, pessoas, eu) : null,
     med = media(m, pessoas);
   const det = visto_
-    ? [med && !solo ? `★ ${textoDaMedia(med)}` : '', me?.rating ? `você ${me.rating}` : eu && quemViu(m, pessoas).includes(eu) ? 'sem sua nota' : '']
+    ? [med && !solo ? `★ ${textoDaMedia(med)} da casa` : '', me?.rating ? (solo ? `★ ${me.rating}` : `sua nota ${me.rating}`) : eu && quemViu(m, pessoas).includes(eu) ? 'sem sua nota' : '']
     : m.session_at
       ? [quando(m.session_at), solo ? '' : (n => (n ? `${n} ${n === 1 ? 'vai' : 'vão'}` : 'ninguém confirmou'))(quemVai(m, pessoas).length)]
-      : [m.year ? String(m.year) : ''];
-  const tocar = () => (visto_ ? aviso(`${m.title} de volta em Para ver`, { desfazer: naoVisto(m) }) : aviso(`${m.title} nos assistidos`, { desfazer: visto(m) }));
+      : [m.year ? String(m.year) : '', m.genres[0] || ''];
+  const tocar = () => (visto_ ? aviso(`${m.title} de volta em Para ver`, { desfazer: naoVisto(m) }) : aviso(`${m.title} no histórico`, { desfazer: visto(m) }));
   return (
     <View className="min-h-toque flex-row items-center gap-1 py-2 pl-2 pr-4">
       <Pressable
@@ -279,7 +223,7 @@ function LinhaFilme({ m, solo, aoAbrir }: { m: Filme; solo: boolean; aoAbrir: ()
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel={`Abrir ${m.title}`} onPress={aoAbrir} className="flex-1 flex-row items-center gap-3 active:opacity-70">
         <View className="flex-1">
-          <Texto numberOfLines={2} tom={visto_ ? 'suave' : 'normal'}>
+          <Texto numberOfLines={2}>
             {m.title}
           </Texto>
           {det.filter(Boolean).length ? (
@@ -288,7 +232,6 @@ function LinhaFilme({ m, solo, aoAbrir }: { m: Filme; solo: boolean; aoAbrir: ()
             </Texto>
           ) : null}
         </View>
-        {m.poster ? <Cartaz poster={m.poster} /> : null}
       </Pressable>
     </View>
   );
@@ -317,7 +260,6 @@ function PaginaFilme({ m, ir, aoSair }: { m: Filme; ir: (s: 'quando' | 'quem' | 
   const { pessoas, eu, minha, nota, visto, naoVisto, excluir } = useFilmes();
   const { dados } = useDados();
   const aviso = useAviso();
-  const [sinopse, setSinopse] = useState(false);
   if (!eu) return null;
   const solo = dados.membros.length < 2,
     visto_ = !!m.watched_on,
@@ -325,58 +267,25 @@ function PaginaFilme({ m, ir, aoSair }: { m: Filme; ir: (s: 'quando' | 'quem' | 
     med = media(m, pessoas),
     vao = quemVai(m, pessoas);
   const nome = (u: string) => (u === eu ? 'Você' : (dados.membros.find(x => x.user_id === u)?.display_name ?? 'Alguém'));
-  const info = [m.year, duracao(m.runtime)].filter(Boolean).join(' · ');
+  const info = [m.year, m.genres[0], m.watched_on ? `assistido em ${curto(String(m.watched_on).slice(0, 10))}` : ''].filter(Boolean).join(' · ');
   const atrasada = !!m.session_at && Date.parse(m.session_at) <= Date.now() - DEPOIS_DA_SESSAO;
   const outros = quemViu(m, pessoas).filter(u => u !== eu);
   return (
     <>
-      <View className="mb-5 flex-row gap-4">
-        <Cartaz poster={m.poster} grande />
-        <View className="flex-1 gap-1.5">
-          <Texto estilo="titulo">{m.title}</Texto>
-          {info ? (
-            <Texto estilo="detalhe" tom="suave">
-              {info}
-            </Texto>
-          ) : null}
-          {m.genres.length ? (
-            <View className="flex-row flex-wrap gap-1.5">
-              {m.genres.map(g => (
-                <View key={g} className="rounded-full border border-border px-2.5 py-0.5">
-                  <Texto estilo="detalhe" className="text-rotulo">
-                    {g}
-                  </Texto>
-                </View>
-              ))}
-            </View>
-          ) : null}
-          {med && !solo ? <Texto estilo="detalhe">{`★ ${textoDaMedia(med)} · média da casa`}</Texto> : null}
-        </View>
+      <View className="mb-5 gap-1 px-2">
+        <Texto estilo="titulo">{m.title}</Texto>
+        {info ? (
+          <Texto estilo="detalhe" tom="suave">
+            {info}
+          </Texto>
+        ) : null}
+        {med && !solo ? <Texto estilo="detalhe">{`★ ${textoDaMedia(med)} · média da casa`}</Texto> : null}
       </View>
-      {m.overview ? (
-        <Grupo>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ expanded: sinopse }}
-            onPress={() => setSinopse(x => !x)}
-            className="min-h-toque flex-row items-center px-4 py-3 active:bg-accent">
-            <Texto className="flex-1">Sinopse</Texto>
-            <SetaQueGira aberta={sinopse} baixo />
-          </Pressable>
-          {sinopse ? (
-            <Abre>
-              <Texto estilo="detalhe" className="px-4 pb-4">
-                {m.overview}
-              </Texto>
-            </Abre>
-          ) : null}
-        </Grupo>
-      ) : null}
       {!visto_ ? (
         <>
           <Grupo rotulo="Sessão">
             <Linha icone={Calendar} titulo="Quando" valor={m.session_at ? quando(m.session_at) : 'Marcar'} aoTocar={() => ir('quando')} />
-            {!m.tmdb_id ? <Linha icone={Tag} titulo="Gênero" valor={m.genres[0] || 'Escolher'} aoTocar={() => ir('genero')} /> : null}
+            <Linha icone={Tag} titulo="Gênero" valor={m.genres[0] || 'Escolher'} aoTocar={() => ir('genero')} />
           </Grupo>
           {atrasada ? (
             <Texto estilo="detalhe" tom="atrasado" className="-mt-4 mb-5 px-4">
@@ -402,7 +311,7 @@ function PaginaFilme({ m, ir, aoSair }: { m: Filme; ir: (s: 'quando' | 'quem' | 
               </Texto>
             </View>
           ) : null}
-          <Botao titulo={solo ? 'Já assisti' : 'Já assistimos'} className="mb-3" onPress={() => aviso(`${m.title} nos assistidos`, { desfazer: visto(m) })} />
+          <Botao titulo={solo ? 'Já assisti' : 'Já assistimos'} className="mb-3" onPress={() => aviso(`${m.title} no histórico`, { desfazer: visto(m) })} />
         </>
       ) : (
         <>
@@ -435,20 +344,13 @@ function PaginaFilme({ m, ir, aoSair }: { m: Filme; ir: (s: 'quando' | 'quem' | 
               })}
             </Grupo>
           ) : null}
-          {!solo || !m.tmdb_id ? (
-            <Grupo>
-              {!solo ? <Linha icone={User} titulo="Quem assistiu" valor={String((m.watched_by || []).length || 1)} aoTocar={() => ir('quem')} /> : null}
-              {!m.tmdb_id ? <Linha icone={Tag} titulo="Gênero" valor={m.genres[0] || 'Escolher'} aoTocar={() => ir('genero')} /> : null}
-            </Grupo>
-          ) : null}
+          <Grupo>
+            {!solo ? <Linha icone={User} titulo="Quem assistiu" valor={String((m.watched_by || []).length || 1)} aoTocar={() => ir('quem')} /> : null}
+            <Linha icone={Tag} titulo="Gênero" valor={m.genres[0] || 'Escolher'} aoTocar={() => ir('genero')} />
+          </Grupo>
           <Botao tipo="contorno" titulo="Voltar para Para ver" className="mb-3" onPress={() => aviso(`${m.title} de volta em Para ver`, { desfazer: naoVisto(m) })} />
         </>
       )}
-      {m.tmdb_id ? (
-        <Texto estilo="detalhe" tom="suave" className="mb-4 px-2">
-          Dados e cartaz: TMDB.
-        </Texto>
-      ) : null}
       {m.created_by === eu ? (
         <Botao
           tipo="perigo"
