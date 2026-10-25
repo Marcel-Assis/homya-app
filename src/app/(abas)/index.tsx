@@ -59,7 +59,7 @@ const valorDaConta = (i: Extract<ItemHoje, { tipo: 'conta' }>) => (i.est ? '~' :
 
 export default function Hoje() {
   const { casa } = useSessao();
-  const { dados, eu, carregando, concluir, desconcluir, pagar } = useDados();
+  const { dados, eu, carregando, concluir, desconcluir, pagar, feita } = useDados();
   const aviso = useAviso();
   const acoes = useAcoesDaTarefa();
   const { moverAtrasadas } = useTarefas();
@@ -102,12 +102,12 @@ export default function Hoje() {
     });
   }, [dados, eu, ctxH, comHabitos, comContas, diaDeHoje]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* o círculo (e o botão da capa): conclui a tarefa ou paga a conta, com Desfazer no aviso */
+  /* o círculo: conclui a tarefa ou paga a conta, com Desfazer no aviso */
   const resolver = (i: ItemHoje) => {
     if (i.tipo === 'tarefa') {
       const desfazer = concluir(i.t);
       const faltam = (h?.itens.filter(x => x.tipo !== 'compromisso' && x.tipo !== 'filme' && !(x.tipo === 'bloco' && !x.dentro.length)).length ?? 1) - 1;
-      aviso(faltam ? `Feita: ${i.titulo}` : 'Dia fechado! Tudo feito por hoje', { desfazer });
+      aviso(faltam ? feita(i.t) : 'Dia fechado! Tudo feito por hoje', { desfazer });
     } else if (i.tipo === 'bloco' && i.dentro.length) {
       concluirBloco(i, concluir, aviso);
     } else if (i.tipo === 'conta') {
