@@ -1,13 +1,15 @@
-/* Casa › Anotações, como js/notas.js do PWA: A casa · Só eu (as mesmas palavras do "Quem vê"), a busca a partir de 5, o que vence
-   logo no alto, as fixadas, cada pasta e, recolhidas no fim, as arquivadas. A anotação abre numa página da mesma janela: título e
-   texto, a lista com caixinhas, quem vê e as opções raras em linhas (lembrete, vence em, pasta, fixar). Nova: "Adicionar anotação"
-   no fim; já gravada: "Salvar" no alto, que também vale ao fechar. A de outra pessoa só se lê e se transforma. */
-import { useMemo, useState } from 'react';
+/* Casa › Anotações, como js/notas.js do PWA, numa página (Gus, 25/10): A casa · Só eu (as mesmas palavras do "Quem vê"), a busca a
+   partir de 5, o que vence logo no alto, as fixadas, cada pasta e, recolhidas no fim, as arquivadas. A anotação é uma página inteira
+   (/casa/nota/[id]): título e texto, a lista com caixinhas, quem vê e as opções raras em linhas (lembrete, vence em e pasta abrem numa
+   janela; fixar). Nova: "Adicionar anotação" no fim; já gravada: "Salvar" no alto, e sair também grava. A de outra pessoa só se lê. */
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, Share, View } from 'react-native';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Archive, Bell, Bookmark, CalendarClock, Check, CheckSquare, Folder, ListChecks, Lock, NotebookPen, Plus, Search, Send, ShoppingCart, X } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { Botao, Campo, Fichas, Grupo, Icone, Janela, Linha, LinhaChave, QuemVe, Segmentado, Texto, Vazio, useAberta, useAviso } from '@/components/ui';
+import { Tela } from '@/components/ui/Tela';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { novoId } from '@/dados/fila';
@@ -54,7 +56,6 @@ type Form = {
   hora: string;
   vence: string;
 };
-type Pagina = { p: 'lista' } | { p: 'nota'; sec?: 'rem' | 'vence' | 'pasta' };
 const p2 = (n: number) => String(n).padStart(2, '0');
 
 function formDe(n: Nota | null, f: Partial<Form> = {}): Form {
@@ -76,24 +77,68 @@ function formDe(n: Nota | null, f: Partial<Form> = {}): Form {
   };
 }
 
-export function JanelaNotas({ aberta, aoFechar, inicio = 'house' }: { aberta: boolean; aoFechar: () => void; inicio?: Visao }) {
+/* Anotações, a página (Gus, 25/10): v = "mine" abre em Só eu (Minhas anotações do Eu, o sino); de = o nome de onde veio */
+export function PaginaNotas() {
+  const q = useLocalSearchParams<{ v?: string; de?: string }>();
+  const router = useRouter();
+  const { dados } = useDados();
+  const [visao, setVisao] = useState<Visao>(q.v === 'mine' ? 'mine' : 'house');
+  useEffect(() => {
+    if (q.v === 'mine' || q.v === 'house') setVisao(q.v);
+  }, [q.v]);
+  const varias = dados.membros.length > 1;
+  const abrir = (n: Nota | null, extra?: { modelo?: string }, sec?: 'vence') =>
+    router.push({
+      pathname: '/casa/nota/[id]',
+      params: { id: n?.id ?? 'nova', ...(n ? {} : { v: !varias || visao === 'mine' ? 'mine' : 'house' }), ...(extra?.modelo ? { modelo: extra.modelo } : {}), ...(sec ? { sec } : {}) },
+    });
+  return (
+    <Tela titulo="Anotações" voltar={[q.de || 'Casa', '/casa']} aba="casa">
+      <Lista visao={visao} setVisao={setVisao} abrir={abrir} />
+    </Tela>
+  );
+}
+
+/* a anotação em página inteira: id = "nova" para criar (v: quem vê; modelo: um dos modelos prontos; sec: "vence" já abre a data).
+   A sua grava ao sair (o voltar, outra aba) e no "Salvar" do alto; a nova tem "Adicionar anotação" no fim. A de outra pessoa só se lê. */
+export function PaginaDaNota() {
+  const q = useLocalSearchParams<{ id: string; v?: string; modelo?: string; sec?: string }>();
+  const router = useRouter();
   const { notas, salvar } = useNotas();
   const { dados, eu } = useDados();
   const aviso = useAviso();
-  const [pg, setPg] = useState<Pagina>({ p: 'lista' });
-  const [f, setF] = useState<Form>(formDe(null));
-  const [erro, setErro] = useState<{ k: 'titulo' | 'rem' | 'vence'; m: string } | null>(null);
-  const [visao, setVisao] = useState<Visao>(inicio);
   const varias = dados.membros.length > 1;
-  const n0 = f.id ? (notas.find(n => n.id === f.id) ?? null) : null;
+  const nova = q.id === 'nova';
+  const n0 = nova ? null : (notas.find(n => n.id === q.id) ?? null);
+  const inicio = (): Form => {
+    if (!nova) return formDe(n0);
+    const m = q.modelo ? modelosEm(notas, 'all').find(x => x[0] === q.modelo) : null;
+    return formDe(null, m ? { titulo: m[1], texto: m[2], pasta: PASTA_CASA, priv: varias ? m[3] : true } : { priv: !varias || q.v === 'mine' });
+  };
+  const [f, setF] = useState<Form>(inicio);
+  const [sec, setSec] = useState<'rem' | 'vence' | 'pasta' | null>(q.sec === 'vence' ? 'vence' : null);
+  const [erro, setErro] = useState<{ k: 'titulo' | 'rem' | 'vence'; m: string } | null>(null);
+  /* depois de excluir, arquivar ou adicionar, sair não grava de novo */
+  const pronto = useRef(false);
+  /* outra anotação na mesma página (o menu reaproveita a tela): começa do zero, com o título em foco de novo */
+  const [vez, setVez] = useState(0);
+  const zerar = () => {
+    setVez(v => v + 1);
+    setF(inicio());
+    setErro(null);
+    setSec(q.sec === 'vence' ? 'vence' : null);
+    pronto.current = false;
+  };
+  useEffect(zerar, [q.id, q.modelo, q.v]); // eslint-disable-line react-hooks/exhaustive-deps
+  /* a nova já gravada (ao sair ou no "Adicionar"): abrir "Nova anotação" de novo começa em branco */
+  useFocusEffect(
+    useCallback(() => {
+      if (nova && pronto.current) zerar();
+    }, [nova]), // eslint-disable-line react-hooks/exhaustive-deps
+  );
   const minha = !n0 || n0.created_by === eu;
 
-  const abrir = (n: Nota | null, extra?: Partial<Form>, sec?: 'vence') => {
-    setErro(null);
-    setF(formDe(n, n ? extra : { priv: !varias || visao === 'mine', ...extra }));
-    setPg({ p: 'nota', sec });
-  };
-  /* o que a janela grava (ou o erro, que fica embaixo do campo) */
+  /* o que a página grava (ou o erro, que fica embaixo do campo) */
   const ler = (): { x: NotaNova } | { erro: { k: 'titulo' | 'rem' | 'vence'; m: string } } | null => {
     const body = juntarNota(f.titulo, f.texto),
       itens = f.itens.filter(x => x.t.trim());
@@ -111,9 +156,9 @@ export function JanelaNotas({ aberta, aoFechar, inicio = 'house' }: { aberta: bo
     if (f.vence.trim() && !due) return { erro: { k: 'vence', m: 'Escreva a data como 10/03/2027.' } };
     return { x: { body, folder: f.pasta || null, items: itens.length ? itens : null, private: varias ? f.priv : true, pinned: f.fixada, remind_at: remind, due_on: due } };
   };
-  /* grava e diz o que fez; false: ficou um erro na tela */
-  const gravar = (como: 'add' | 'fechar') => {
-    if (!minha) return true;
+  /* grava e diz o que fez; false: ficou um erro na tela. saindo: a página já fechou, o erro vai no aviso */
+  const gravar = (como: 'add' | 'fechar' | 'saindo') => {
+    if (!minha || pronto.current) return true;
     const r = ler();
     if (!r) {
       if (como === 'add') {
@@ -123,62 +168,79 @@ export function JanelaNotas({ aberta, aoFechar, inicio = 'house' }: { aberta: bo
       return true;
     }
     if ('erro' in r) {
+      if (como === 'saindo') {
+        aviso(`Anotação não salva: ${r.erro.m}`);
+        return true;
+      }
       setErro(r.erro);
-      if (r.erro.k !== 'titulo') setPg({ p: 'nota', sec: r.erro.k === 'rem' ? 'rem' : 'vence' });
+      if (r.erro.k !== 'titulo') setSec(r.erro.k);
       return false;
     }
+    /* sem mudança, só sai */
+    if (n0 && JSON.stringify(formDe(n0)) === JSON.stringify({ ...f, lista: false })) return true;
     const s = salvar(f.id, r.x);
     if (s) {
       const lembrete = r.x.remind_at && r.x.remind_at !== (n0?.remind_at ?? null) ? `. Lembrete ${textoDoLembrete(r.x.remind_at)}` : '';
       aviso((n0 ? 'Alterações salvas' : r.x.folder ? `Anotação salva em ${r.x.folder}` : 'Anotação salva') + lembrete, { desfazer: s.desfazer });
-      if (varias) setVisao(r.x.private ? 'mine' : 'house'); // a lista mostra a aba onde ela ficou
     }
+    /* a nova foi gravada: a página continua com id "nova", e sair não pode gravar outra */
+    if (!n0) pronto.current = true;
     return true;
   };
-  const fechar = () => {
-    if (pg.p === 'nota' && !gravar('fechar')) return;
-    setPg({ p: 'lista' });
-    aoFechar();
-  };
-  const voltar = () => {
-    if (pg.p === 'nota' && pg.sec) return setPg({ p: 'nota' });
-    if (pg.p === 'nota' && !gravar('fechar')) return;
-    setPg({ p: 'lista' });
-  };
-  const titulo =
-    pg.p === 'lista' ? 'Anotações' : pg.sec === 'rem' ? 'Lembrete' : pg.sec === 'vence' ? 'Vence em' : pg.sec === 'pasta' ? 'Pasta' : n0 ? 'Anotação' : 'Nova anotação';
+  const ultimo = useRef(gravar);
+  ultimo.current = gravar;
+  useFocusEffect(useCallback(() => () => void ultimo.current('saindo'), []));
+  const sair = () => (router.canGoBack() ? router.back() : router.navigate('/casa/notas'));
+  const titulo = n0 ? 'Anotação' : 'Nova anotação';
   return (
-    <Janela
-      aberta={aberta}
+    <Tela
       titulo={titulo}
-      aoFechar={fechar}
-      aoVoltar={pg.p === 'lista' ? undefined : voltar}
-      aoSalvar={pg.p === 'nota' && !pg.sec && n0 && minha ? fechar : undefined}>
-      {!aberta ? null : pg.p === 'lista' ? (
-        <Lista visao={visao} setVisao={setVisao} abrir={abrir} />
+      voltar={['Anotações', '/casa/notas']}
+      aba="casa"
+      direita={
+        n0 && minha ? (
+          <Pressable accessibilityRole="button" onPress={() => gravar('fechar') && sair()} className="min-h-toque justify-center px-2">
+            <Texto estilo="botao" tom="destaque">
+              Salvar
+            </Texto>
+          </Pressable>
+        ) : undefined
+      }>
+      {!nova && !n0 ? (
+        <Vazio icone={NotebookPen} titulo="Anotação não encontrada" texto="Ela foi excluída ou você não vê mais. Volte para as anotações." />
       ) : !minha && n0 ? (
-        <Leitura n={n0} aoPronto={() => setPg({ p: 'lista' })} />
-      ) : pg.sec ? (
-        <Secao sec={pg.sec} f={f} setF={setF} erro={erro} limpar={() => setErro(null)} pastas={pastasDe(notas)} />
+        <Leitura n={n0} aoPronto={sair} />
       ) : (
         <Edicao
+          key={vez}
           f={f}
           setF={setF}
           n0={n0}
           erro={erro?.k === 'titulo' ? erro.m : null}
           limpar={() => setErro(null)}
-          ir={sec => setPg({ p: 'nota', sec })}
-          aoAdicionar={() => gravar('add') && setPg({ p: 'lista' })}
-          aoSair={() => setPg({ p: 'lista' })}
+          ir={setSec}
+          aoAdicionar={() => gravar('add') && sair()}
+          aoSair={() => {
+            pronto.current = true;
+            sair();
+          }}
           antes={() => gravar('fechar')}
         />
       )}
-    </Janela>
+      <Janela aberta={!!sec} titulo={sec === 'rem' ? 'Lembrete' : sec === 'vence' ? 'Vence em' : 'Pasta'} aoFechar={() => setSec(null)}>
+        {sec ? (
+          <>
+            <Secao sec={sec} f={f} setF={setF} erro={erro} limpar={() => setErro(null)} pastas={pastasDe(notas)} />
+            <Botao titulo="Pronto" className="mt-4" onPress={() => setSec(null)} />
+          </>
+        ) : null}
+      </Janela>
+    </Tela>
   );
 }
 
 /* ---------- a lista ---------- */
-function Lista({ visao, setVisao, abrir }: { visao: Visao; setVisao: (v: Visao) => void; abrir: (n: Nota | null, f?: Partial<Form>, sec?: 'vence') => void }) {
+function Lista({ visao, setVisao, abrir }: { visao: Visao; setVisao: (v: Visao) => void; abrir: (n: Nota | null, f?: { modelo?: string }, sec?: 'vence') => void }) {
   const { notas, eu } = useNotas();
   const { dados } = useDados();
   const [q, setQ] = useState('');
@@ -190,7 +252,7 @@ function Lista({ visao, setVisao, abrir }: { visao: Visao; setVisao: (v: Visao) 
   const modelos = !q.trim() && notas.length ? modelosEm(notas, v) : [];
   const modelo = (k: string) => {
     const m = modelosEm(notas, 'all').find(x => x[0] === k);
-    if (m) abrir(null, { titulo: m[1], texto: m[2], pasta: PASTA_CASA, priv: varias ? m[3] : true }, m[4] ? 'vence' : undefined);
+    if (m) abrir(null, { modelo: k }, m[4] ? 'vence' : undefined);
   };
   const busca = notas.length >= 5 || q;
   return (

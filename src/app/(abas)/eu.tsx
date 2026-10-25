@@ -16,7 +16,6 @@ import { JanelaFale } from '@/components/eu/Ajuda';
 import { JanelaExcluir, JanelaSenha, abrirPrivacidade, abrirTermos, useBaixarDados } from '@/components/eu/Conta';
 import { CartaoPerfil } from '@/components/eu/Perfil';
 import { JanelaPlanos } from '@/components/eu/Planos';
-import { JanelaNotas } from '@/components/casa/Notas';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
 import { JanelaIdeias, formDe as formDaIdeia } from '@/components/eu/JanelaIdeias';
 import { LinhaHabito } from '@/components/eu/LinhaHabito';
@@ -47,7 +46,7 @@ export default function Eu() {
   const baixar = useBaixarDados();
   const { ctx } = useHabitos();
   const { ctx: ctxP, jogo, ligados, plano, cheio, ocultos } = usePerfil();
-  const [janela, setJanela] = useState<'' | 'ideias' | 'respirar' | 'excluir' | 'senha' | 'fale' | 'notas'>('');
+  const [janela, setJanela] = useState<'' | 'ideias' | 'respirar' | 'excluir' | 'senha' | 'fale'>('');
   const [planos, setPlanos] = useState<string | null>(null);
   const [habito, setHabito] = useState<AlvoHabito>(null);
   /* o endereço antigo do pedido "Como foi sua semana?" (/eu?semana=…) leva para a página da Sua semana */
@@ -150,7 +149,7 @@ export default function Eu() {
       <Grupo>
         {jogo ? <Linha titulo="Bordas e títulos" icone={Sparkles} valor={ctxP ? nomeDaBorda(bordaDe(ctxP, ctxP.eu)) : undefined} aoTocar={() => router.push('/eu/perfil/bordas')} /> : null}
         {ligados ? <Linha titulo="Homya Plus" icone={Gem} valor={plano === 'plus' ? 'Ativo' : PLAN_NAME.free} aoTocar={() => router.push('/eu/plus')} /> : null}
-        <Linha titulo="Minhas anotações" icone={NotebookPen} aoTocar={() => setJanela('notas')} />
+        <Linha titulo="Minhas anotações" icone={NotebookPen} aoTocar={() => router.navigate({ pathname: '/casa/notas', params: { v: 'mine', de: 'Eu' } })} />
         <Linha titulo="Ajustes" icone={Settings} aoTocar={() => router.push('/eu/ajustes')} />
         <Linha titulo="Aparência" icone={Palette} aoTocar={() => router.push('/eu/aparencia')} />
       </Grupo>
@@ -204,7 +203,6 @@ export default function Eu() {
       <JanelaExcluir aberta={janela === 'excluir'} aoFechar={() => setJanela('')} />
       <JanelaPlanos aberta={planos != null} motivo={planos || undefined} aoFechar={() => setPlanos(null)} />
 
-      <JanelaNotas aberta={janela === 'notas'} inicio="mine" aoFechar={() => setJanela('')} />
       <JanelaSenha aberta={janela === 'senha'} aoFechar={() => setJanela('')} />
       <JanelaFale aberta={janela === 'fale'} aoFechar={() => setJanela('')} />
     </Tela>

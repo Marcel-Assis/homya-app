@@ -1,4 +1,4 @@
-/* Casa › Mural, como js/mural.js do PWA: as regras da casa fixadas no alto, o comunicado novo e os recados dos últimos 30 dias.
+/* Casa › Mural, como js/mural.js do PWA, numa página (Gus, 25/10): as regras da casa fixadas no alto, o comunicado novo e os recados dos últimos 30 dias.
    Só quem mora junto vê (e o admin pode desligar: flags.mural). Escrever pede a chave "mural" do dependente; mudar as regras, a "house".
    Apagar o seu recado é na hora, com Desfazer. */
 import { useEffect, useState } from 'react';
@@ -7,6 +7,7 @@ import { List, MessageSquare, Plus, Trash2 } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { Botao, Campo, Grupo, Icone, Janela, Linha, LinhaChave, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
+import { Tela } from '@/components/ui/Tela';
 import { useDados } from '@/dados/dados';
 import { useMural, usePode } from '@/dados/pontos';
 import type { Recado } from '@/dados/regras/casa';
@@ -46,18 +47,21 @@ export function valorDoMural(novos: number, recados: number) {
   return novos ? plural(novos, 'novo', 'novos') : recados ? plural(recados, 'recado', 'recados') : 'Vazio';
 }
 
-type Pagina = 'inicio' | 'regras' | 'escrever';
-export function JanelaMural({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
-  const [pg, setPg] = useState<Pagina>('inicio');
-  const fechar = () => {
-    setPg('inicio');
-    aoFechar();
-  };
-  const titulo = pg === 'regras' ? 'Regras da casa' : pg === 'escrever' ? 'Comunicado da casa' : 'Mural da casa';
+type Pagina = 'regras' | 'escrever';
+/* a página (Gus, 25/10): as regras numa linha no alto e os comunicados; escrever e mudar as regras abrem numa janela */
+export function PaginaMural() {
+  const [janela, setJanela] = useState<Pagina | null>(null);
+  const fechar = () => setJanela(null);
   return (
-    <Janela aberta={aberta} titulo={titulo} aoFechar={fechar} aoVoltar={pg === 'inicio' ? undefined : () => setPg('inicio')}>
-      {!aberta ? null : pg === 'inicio' ? <Inicio ir={setPg} /> : pg === 'regras' ? <Regras aoPronto={() => setPg('inicio')} /> : <Escrever aoPronto={() => setPg('inicio')} />}
-    </Janela>
+    <Tela titulo="Mural" voltar={['Casa', '/casa']} aba="casa">
+      <Inicio ir={setJanela} />
+      <Janela aberta={janela === 'regras'} titulo="Regras da casa" aoFechar={fechar}>
+        {janela === 'regras' ? <Regras aoPronto={fechar} /> : null}
+      </Janela>
+      <Janela aberta={janela === 'escrever'} titulo="Comunicado da casa" aoFechar={fechar}>
+        {janela === 'escrever' ? <Escrever aoPronto={fechar} /> : null}
+      </Janela>
+    </Tela>
   );
 }
 
