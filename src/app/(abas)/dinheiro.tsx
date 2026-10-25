@@ -1,5 +1,6 @@
-/* Dinheiro: posso gastar? No alto, o mês (‹ outubro ›). A capa com o número que decide: o livre para gastar hoje (a sobra do mês
-   dividida pelos dias que faltam); sem renda informada, quanto falta pagar. Logo abaixo, dois blocos: falta pagar e o que saiu.
+/* Dinheiro: quanto falta pagar? No alto, o mês (‹ outubro ›). A capa com o número que decide: quanto falta pagar até o fim do mês
+   (Gus, 25/10; como o "a pagar" do Mobills e do Organizze), com quantas contas e atrasadas. Logo abaixo, dois
+   blocos: a sobra prevista (o saldo previsto do mês; sem renda, as contas do mês) e o que saiu.
    Depois, o que precisa de ação: A pagar (o círculo paga, com Desfazer; o nome abre a conta), o Dia a dia (mercado e gastos),
    as Pagas recolhidas no fim, o que entrou (a renda), Guardar e quitar e, morando junto, os Acertos (quem deve a quem, com o Pix).
    Morando junto, o filtro Seu · Da casa · Tudo (abre no Seu, como o homya.app). As contas são as mesmas do homya.app (js/bills.js). */
@@ -24,10 +25,10 @@ import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { useOrdem } from '@/dados/ordem';
 import { carroDe, valorDoItem, type ItemCarro } from '@/dados/regras/carro';
-import { aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, fixoEm, linhaDaConta, livreHoje, MOEDAS, paga, pagaNumToque, pagasDoMes, quemDeve, totalDoMes, type Extra, type Valor, type Vista } from '@/dados/regras/dinheiro';
+import { aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, fixoEm, linhaDaConta, MOEDAS, paga, pagaNumToque, pagasDoMes, quemDeve, totalDoMes, type Extra, type Valor, type Vista } from '@/dados/regras/dinheiro';
 import { configDoPlano, divisaoTxt, limiteEstado, limiteTxt, planoDoMes } from '@/dados/regras/plano';
 import type { Conta, Pagamento } from '@/dados/regras/hoje';
-import { brl, curto, hojeStr, mesChave, nomeMes, somarDias, somarMeses } from '@/lib/datas';
+import { brl, curto, diasNoMes, hojeStr, mesChave, nomeMes, somarDias, somarMeses } from '@/lib/datas';
 
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
 const CONTAS_COMECO = ['Aluguel', 'Luz', 'Internet', 'Celular'];
@@ -94,7 +95,6 @@ export default function Dinheiro() {
   // o limite é da casa (households.money_plan): conta tudo o que saiu no tipo, como o aviso do Novo gasto
   const lims = useMemo(() => (k === agora ? planoDoMes(d, dados.planoDinheiro, k, euU, hoje, 'tudo').lims : []), [d, dados.planoDinheiro, k, agora, euU, hoje, vista]);
   const assin = useMemo(() => (k === agora && vista !== 'casa' && !dep ? assinaturasNosGastos(d.gastos, d.contas, euU, k, fora) : []), [d.gastos, d.contas, euU, k, agora, vista, dep, fora]);
-  const livre = M.renda > 0 ? livreHoje(T.sobra, k, hoje) : null;
   const passou = k < agora,
     mes = nomeMes(k);
   const dividas = useMemo(() => (varios && vista !== 'eu' && k <= agora ? quemDeve(d, k, hoje) : []), [d, k, hoje, varios, vista, agora]);
@@ -248,31 +248,15 @@ export default function Dinheiro() {
     );
   };
 
-  /* a capa: o número que decide */
+  /* a capa: o número que decide, quanto falta pagar até o fim do mês, e quantas contas (e atrasadas); a sobra fica no bloco abaixo */
   const capa = (() => {
     if (carregando && !dados.contas.length) return { rotulo: 'Dinheiro', numero: '', frase: 'Abrindo as contas…' };
-    if (livre && T.sobra > 0)
-      return {
-        rotulo: 'Livre para gastar hoje',
-        numero: brl(livre.hoje),
-        frase: `${brl(T.sobra)} até o dia ${livre.ate}, já sem as contas${T.mercadoPrevisto ? ' e o mercado previsto' : ''}`,
-      };
-    if (M.renda > 0)
-      return passou
-        ? {
-            rotulo: T.sobra >= 0 ? `Sobrou em ${mes}` : `Faltou em ${mes}`,
-            numero: brl(Math.abs(T.sobra)),
-            frase: `Entrou ${brl(M.renda)}, saiu ${brl(T.saiu)}`,
-          }
-        : {
-            rotulo: T.sobra >= 0 ? `Sobra em ${mes}` : `Falta em ${mes}`,
-            numero: brl(Math.abs(T.sobra)),
-            frase: T.sobra >= 0 ? 'Já sem as contas e o mercado previsto' : `As contas e os gastos passam da renda de ${mes}`,
-          };
+    const contas = falta.n ? `${n(falta.n, 'conta', 'contas')}${falta.semValor ? `, ${falta.semValor} sem valor` : ''}` : M.lista.length ? 'Tudo pago' : 'Nenhuma conta no mês';
+    const atrasou = velhas.length + abertas.filter(x => linhaDaConta(x.c, x.k, x.a, undefined, hoje, euU, dados.membros).estado === 'atrasado').length;
     return {
-      rotulo: passou ? `Ficou sem pagar em ${mes}` : `Falta pagar em ${mes}`,
+      rotulo: passou ? `Ficou sem pagar em ${mes}` : `Falta pagar até ${diasNoMes(k)} de ${mes}`,
       numero: brl(falta.v),
-      frase: falta.n ? `${n(falta.n, 'conta', 'contas')}${falta.semValor ? `, ${falta.semValor} sem valor` : ''}` : M.lista.length ? 'Tudo pago' : 'Nenhuma conta no mês',
+      frase: [contas, atrasou && !passou ? n(atrasou, 'atrasada', 'atrasadas') : ''].filter(Boolean).join(' · '),
     };
   })();
 
@@ -351,15 +335,15 @@ export default function Dinheiro() {
           <View className="h-2.5" />
         )}
 
-        {/* 2. Falta pagar e o que saiu (com a renda: a capa já é o livre; sem ela, o bloco da esquerda vira a renda) */}
+        {/* 2. A sobra prevista (o saldo previsto do mês, como no Mobills; sem renda, as contas do mês) e o que saiu */}
         <Blocos>
           {M.renda ? (
             <Bloco
               className="w-[48.5%]"
-              quente={velhas.length > 0 || aPagar.some(x => linhaDaConta(x.c, x.k, x.a, undefined, hoje, eu ?? '', dados.membros).estado === 'atrasado')}
-              rotulo={passou ? 'Ficou sem pagar' : 'Falta pagar'}
-              valor={brl(falta.v)}
-              detalhe={falta.n ? n(falta.n, 'conta', 'contas') : 'Tudo pago'}
+              quente={T.sobra < 0}
+              rotulo={passou ? (T.sobra >= 0 ? 'Sobrou' : 'Faltou') : T.sobra >= 0 ? 'Sobra prevista' : 'Falta prevista'}
+              valor={brl(Math.abs(T.sobra))}
+              detalhe={passou ? `entrou ${brl(M.renda)}` : `de ${brl(M.renda)} de renda`}
             />
           ) : (
             <Bloco className="w-[48.5%]" rotulo="Contas do mês" valor={brl(M.contas)} detalhe={`${brl(M.pago)} pago`} />
