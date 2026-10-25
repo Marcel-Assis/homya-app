@@ -422,12 +422,24 @@ export const comodoDaIdeia = (id: string, comodos: { id: string; n: string }[]) 
 export const temIdeia = (x: Ideia, ts: Tarefa[], comodo: string | null) =>
   ts.some(t => t.status === 'open' && t.title.toLowerCase() === x.titulo.toLowerCase() && (!comodo || !regraDe(t).c || regraDe(t).c === comodo));
 /* a tarefa da ideia (ideaRow do PWA): toda semana cai num dia da semana; mais espaçada vira limpeza por frequência (pede atenção, não atrasa) */
-export function tarefaDaIdeia(x: Ideia, comodo: string | null, hoje: string) {
-  const wd = new Date(`${hoje}T12:00:00`).getDay(), o: Regra = {};
+/* a página da ideia (ideaRow do PWA): o dia da semana do cômodo (toda semana), o rodízio (a vez começa no primeiro) ou quem faz */
+export function tarefaDaIdeia(x: Ideia, comodo: string | null, hoje: string, q: { wd?: number; rot?: string[] | null; quem?: string | null } = {}) {
+  const wd = q.wd ?? new Date(`${hoje}T12:00:00`).getDay(), o: Regra = {};
   if (x.dias === 7) o.w = [wd];
   else if (x.dias >= 15) o.f = true;
   if (comodo) o.c = comodo;
-  return { title: x.titulo, due_date: hoje, due_time: null, recurrence_days: x.dias, opts: Object.keys(o).length ? o : null, private: false, assigned_to: null, subtasks: null };
+  if (q.rot && q.rot.length >= 2) o.r = q.rot;
+  let due = hoje;
+  if (x.dias === 7) while (new Date(`${due}T12:00:00`).getDay() !== wd) due = somarDias(due, 1);
+  const assigned_to = q.rot && q.rot.length >= 2 ? q.rot[0] : (q.quem ?? null);
+  return { title: x.titulo, due_date: due, due_time: null, recurrence_days: x.dias, opts: Object.keys(o).length ? o : null, private: false, assigned_to, subtasks: null };
+}
+/* uma tarefa por cômodo escolhido; no rodízio, cada cômodo começa com uma pessoa diferente */
+export function tarefasDaIdeia(x: Ideia, on: Record<string, number>, hoje: string, quem: 'r' | 'q' | 'v', membros: string[], eu: string) {
+  const rot = quem === 'r' && membros.length > 1 ? membros : null;
+  return Object.keys(on).map((c, i) =>
+    tarefaDaIdeia(x, c, hoje, { wd: x.dias === 7 ? on[c] : undefined, rot: rot ? [...rot.slice(i % rot.length), ...rot.slice(0, i % rot.length)] : null, quem: quem === 'v' ? eu : null }),
+  );
 }
 
 /* ---------- tarefa com tarefas dentro (js/dentro.js do PWA): a mãe (opts.b) junta as de dentro (opts.in = id da mãe) ----------

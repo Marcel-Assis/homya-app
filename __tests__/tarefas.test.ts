@@ -1,6 +1,6 @@
 /* Tarefas: a lista por dia, repetir (dias da semana, dia do mês, a cada N dias) e o formulário. Hoje é quarta, 21/10/2026. */
 import type { Tarefa } from '../src/dados/regras/hoje';
-import { IDEIAS, agendaDoDia, agrupar, comExtras, caiNoDia, colunasDe, comodoDaIdeia, compraDoPasso, detalheDaTarefa, fmtMin, frequenciaDaIdeia, proximoDaVez, tarefaDaIdeia, temIdeia, tempoGasto, gradeDoMes, erroDaTarefa, formDe, passosDosComodos, historicoDaTarefa, sugestoesDeTarefa, lerTarefaEscrita, atrasadasDe, previsaoDoDia, porDia, proximaData, proximasVezes, rotuloRepetir } from '../src/dados/regras/tarefas';
+import { IDEIAS, agendaDoDia, agrupar, comExtras, caiNoDia, colunasDe, comodoDaIdeia, compraDoPasso, detalheDaTarefa, fmtMin, frequenciaDaIdeia, proximoDaVez, tarefaDaIdeia, tarefasDaIdeia, temIdeia, tempoGasto, gradeDoMes, erroDaTarefa, formDe, passosDosComodos, historicoDaTarefa, sugestoesDeTarefa, lerTarefaEscrita, atrasadasDe, previsaoDoDia, porDia, proximaData, proximasVezes, rotuloRepetir } from '../src/dados/regras/tarefas';
 
 const H = '2026-10-21';
 const t = (p: Partial<Tarefa>) => ({ id: p.title ?? 'x', title: 'x', due_date: H, due_time: null, recurrence_days: null, opts: null, status: 'open', ...p }) as Tarefa;
@@ -268,4 +268,16 @@ test('a previsão do dia: a média das últimas vezes, menos o cronômetro; sem 
   expect(previsaoDoDia([{ id: '1', title: 'Louça' }, { id: '2', title: 'Lixo' }], cs)).toEqual({ min: 15, known: 1, n: 2 });
   expect(previsaoDoDia([{ id: '1', title: 'Louça' }], cs, () => 300)).toEqual({ min: 10, known: 1, n: 1 });
   expect(previsaoDoDia([{ id: '2', title: 'Lixo' }], cs)).toBeNull();
+});
+
+test('a página da ideia: um cômodo por tarefa, no dia escolhido, com o rodízio começando em pessoas diferentes', () => {
+  const fogao = IDEIAS.find(x => x.dias === 7)!;
+  const ts = tarefasDaIdeia(fogao, { c1: 5, c2: 1 }, H, 'r', ['a', 'b'], 'a');
+  expect(ts.map(x => [x.due_date, x.opts, x.assigned_to])).toEqual([
+    ['2026-10-23', { w: [5], c: 'c1', r: ['a', 'b'] }, 'a'],
+    ['2026-10-26', { w: [1], c: 'c2', r: ['b', 'a'] }, 'b'],
+  ]);
+  const forno = IDEIAS.find(x => x.dias >= 15)!;
+  expect(tarefasDaIdeia(forno, { c1: 0 }, H, 'v', ['a', 'b'], 'a')[0]).toMatchObject({ due_date: H, assigned_to: 'a', opts: { f: true, c: 'c1' } });
+  expect(tarefasDaIdeia(forno, { c1: 0 }, H, 'q', ['a', 'b'], 'a')[0].assigned_to).toBeNull();
 });
