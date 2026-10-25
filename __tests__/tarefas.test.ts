@@ -1,6 +1,6 @@
 /* Tarefas: a lista por dia, repetir (dias da semana, dia do mês, a cada N dias) e o formulário. Hoje é quarta, 21/10/2026. */
 import type { Tarefa } from '../src/dados/regras/hoje';
-import { IDEIAS, agendaDoDia, agrupar, comExtras, caiNoDia, colunasDe, comodoDaIdeia, compraDoPasso, detalheDaTarefa, fmtMin, frequenciaDaIdeia, proximoDaVez, tarefaDaIdeia, temIdeia, tempoGasto, gradeDoMes, erroDaTarefa, formDe, passosDosComodos, porDia, proximaData, proximasVezes, rotuloRepetir } from '../src/dados/regras/tarefas';
+import { IDEIAS, agendaDoDia, agrupar, comExtras, caiNoDia, colunasDe, comodoDaIdeia, compraDoPasso, detalheDaTarefa, fmtMin, frequenciaDaIdeia, proximoDaVez, tarefaDaIdeia, temIdeia, tempoGasto, gradeDoMes, erroDaTarefa, formDe, passosDosComodos, historicoDaTarefa, sugestoesDeTarefa, porDia, proximaData, proximasVezes, rotuloRepetir } from '../src/dados/regras/tarefas';
 
 const H = '2026-10-21';
 const t = (p: Partial<Tarefa>) => ({ id: p.title ?? 'x', title: 'x', due_date: H, due_time: null, recurrence_days: null, opts: null, status: 'open', ...p }) as Tarefa;
@@ -233,4 +233,18 @@ test('vários cômodos viram passos; tirar o cômodo tira o passo', () => {
   const ps = passosDosComodos([meu], [{ id: 'cozinha', n: 'Cozinha' }, { id: 'sala', n: 'Sala' }], id);
   expect(ps.map(p => [p.t, !!p.r])).toEqual([['Cozinha', true], ['Sala', true], ['Comprar sabão', false]]);
   expect(passosDosComodos(ps, [{ id: 'cozinha', n: 'Cozinha' }], id)).toEqual([meu]);
+});
+
+test('histórico e sugestões do banco de tarefas', () => {
+  const cs = [
+    { task_id: 'a', title: 'Lavar a louça', user_id: 'eu', completed_at: '2026-10-19T10:00:00' },
+    { task_id: 'b', title: 'lavar a louca', user_id: 'ma', completed_at: '2026-10-20T10:00:00' },
+    { task_id: 'c', title: 'Outra', user_id: 'ma', completed_at: '2026-10-21T10:00:00' },
+  ];
+  expect(historicoDaTarefa({ id: 'a', title: 'Lavar a louça' }, cs)).toMatchObject({ n: 2, ultima: { user_id: 'ma' } });
+  expect(historicoDaTarefa({ id: 'z', title: 'Nova' }, cs)).toBeNull();
+  const ms = [{ id: '1', title: 'Lavar a louça', uses: 9, recurrence_days: 1 }, { id: '2', title: 'Lavar o carro', uses: 3, recurrence_days: null }, { id: '3', title: 'Varrer', uses: 2, recurrence_days: 7 }];
+  expect(sugestoesDeTarefa(ms, 'lav').map(m => m.title)).toEqual(['Lavar a louça', 'Lavar o carro']);
+  expect(sugestoesDeTarefa(ms, 'l')).toEqual([]);
+  expect(sugestoesDeTarefa(ms, 'varrer')).toEqual([]);
 });

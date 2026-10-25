@@ -26,12 +26,14 @@ import { INFO_VAZIA, infoDe, type InfoCasa, type Recado, type Voto } from './reg
 import type { Estoque, Missao } from './regras/pontos';
 import type { Nota } from './regras/notas';
 import type { Filme, ParteDoFilme } from './regras/filmes';
+import type { ModeloTarefa } from './regras/tarefas';
 import type { Tela } from './regras/telas';
 
 /* compras: a lista inteira (o que falta e o que já está no carrinho); idas: as últimas compras finalizadas, com os itens delas */
 export type TudoDaCasa = Dados & {
   compras: ItemLista[];
   frequentes: Frequente[];
+  modelosTarefa: ModeloTarefa[];
   idas: Compra[];
   itensIdas: ItemCompra[];
   /* a verba, o Dia do mercado (dia, hora, repetir) e a ordem das seções de cada mercado (aisle_orders) */
@@ -110,6 +112,7 @@ const VAZIO: TudoDaCasa = {
   membros: [],
   compras: [],
   frequentes: [],
+  modelosTarefa: [],
   idas: [],
   itensIdas: [],
   mercado: { valor: null, periodo: null, loja: null, dia: null, hora: null, repete: null, val: null, ordens: null },
@@ -277,6 +280,8 @@ async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | 
     supabase.from('notes').select('*').order('created_at').limit(1000),
     supabase.from('movies').select('*').order('created_at').limit(500),
     supabase.from('movie_people').select('movie_id,user_id,going,rating,updated_at').limit(3000),
+    /* o banco de tarefas (templates do PWA): as que a casa mais usa, sugeridas ao escrever o nome de uma nova */
+    supabase.from('templates').select('id,title,uses,recurrence_days,points').order('uses', { ascending: false }).limit(200),
   ]);
   if (r.some(x => x.error)) return null; // sem internet (ou o banco recusou): fica com a cópia
   const metas = ((r[22].data ?? []) as Habito[]).map(g => ({
@@ -357,6 +362,7 @@ async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | 
     notas: ((r[31].data ?? []) as Nota[]).map(n => ({ ...n, due_on: n.due_on ? String(n.due_on).slice(0, 10) : null })),
     filmes: ((r[32].data ?? []) as Filme[]).map(m => ({ ...m, genres: m.genres || [], watched_by: m.watched_by || [], watched_on: m.watched_on ? String(m.watched_on).slice(0, 10) : null })),
     pessoasFilmes: (r[33].data ?? []) as ParteDoFilme[],
+    modelosTarefa: (r[34].data ?? []) as ModeloTarefa[],
   };
 }
 

@@ -464,3 +464,21 @@ export function marcarComTempo<P extends { id: string; done: boolean; s?: unknow
 }
 /* o tempo do passo feito, como "12 min" (só de 1 minuto para cima) */
 export const tempoDoPasso = (p: { done: boolean; s?: unknown }) => (p.done && typeof p.s === 'number' && p.s >= 60 ? `${Math.round(p.s / 60)} min` : null);
+
+/* o histórico na janela da tarefa (taskHistHtml do PWA): quantas vezes foi feita e a última (quem e quando).
+   Conta pela própria tarefa e pelo nome, porque a que se repete ganha uma linha nova a cada vez */
+const semAcento = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+export function historicoDaTarefa(t: Pick<Tarefa, 'id' | 'title'>, cs: { task_id: string | null; title: string; user_id: string; completed_at: string }[]) {
+  const nome = semAcento(t.title);
+  const xs = cs.filter(c => c.task_id === t.id || (!!c.title && semAcento(c.title) === nome)).sort((a, b) => b.completed_at.localeCompare(a.completed_at));
+  return xs.length ? { n: xs.length, ultima: xs[0] } : null;
+}
+
+/* o banco de tarefas (templates do PWA): a casa toda vê; uses conta quantas vezes foi usada */
+export type ModeloTarefa = { id: string; title: string; uses: number | null; recurrence_days: number | null; points?: number | null };
+/* as sugestões enquanto escreve o nome: as mais usadas que têm o que foi escrito, sem a que já é o nome inteiro */
+export function sugestoesDeTarefa(ms: ModeloTarefa[], texto: string, n = 5) {
+  const q = semAcento(texto);
+  if (q.length < 2) return [];
+  return ms.filter(m => semAcento(m.title).includes(q) && semAcento(m.title) !== q).slice(0, n);
+}

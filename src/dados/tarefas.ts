@@ -41,6 +41,12 @@ export function useTarefas() {
       const agora = new Date().toISOString();
       mudar(d => ({ ...d, tarefas: [...d.tarefas, ...rows.map(r => ({ ...r, status: 'open', completed_by: null, completed_at: null, created_at: agora }) as Tarefa)] }));
       rows.forEach(({ id: rid, ...r }) => gravarLinha('tasks', { id: rid }, { ins: r }, casaId));
+      /* o banco de tarefas: a que já está lá conta mais um uso (saveTplUse do PWA); a só sua não entra, a casa toda vê */
+      const modelo = !row.private ? dados.modelosTarefa.find(m => m.title.toLowerCase() === row.title.toLowerCase()) : undefined;
+      if (modelo) {
+        mudar(d => ({ ...d, modelosTarefa: d.modelosTarefa.map(m => (m.id === modelo.id ? { ...m, uses: (m.uses ?? 0) + 1 } : m)) }));
+        gravarLinha('templates', { id: modelo.id }, { patch: { uses: (modelo.uses ?? 0) + 1 } }, casaId);
+      }
       return {
         tarefa: { ...row, id } as Tarefa,
         n: rows.length,
@@ -51,7 +57,7 @@ export function useTarefas() {
         },
       };
     },
-    [eu, casaId, mudar],
+    [eu, casaId, mudar, dados.modelosTarefa],
   );
 
   /* mudada: grava só o que mudou; null quando nada mudou */

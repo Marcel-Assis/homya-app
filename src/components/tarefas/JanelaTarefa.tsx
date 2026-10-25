@@ -3,8 +3,9 @@
    ao fechar ("Salvar" no lugar do X); com erro, fica aberta. A de outra pessoa abre para ler, concluir e marcar os passos. */
 import { useRef, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
-import { Bell, BellPlus, CalendarX, Check, Circle, Hourglass, Eye, House, Pause, Play, Plus, Repeat, ShoppingCart, Timer, User, X } from 'lucide-react-native';
+import { Bell, BellPlus, CalendarX, Check, History, Circle, Hourglass, Eye, House, Pause, Play, Plus, Repeat, ShoppingCart, Timer, User, X } from 'lucide-react-native';
 
+import { Avatar } from '@/components/Avatar';
 import { LinhasDiaHora, lerHora } from '@/components/casa/Quando';
 import { DIAS_FICHAS, Erro, Rotulo, alternar } from '@/components/eu/campos';
 import {
@@ -46,11 +47,13 @@ import {
   somarMin,
   tempoDoPasso,
   textoDoAviso,
+  historicoDaTarefa,
+  sugestoesDeTarefa,
   type FormTarefa,
   type TipoRepetir,
 } from '@/dados/regras/tarefas';
 import { useTarefas } from '@/dados/tarefas';
-import { curto, diaFalado, hojeStr, somarDias } from '@/lib/datas';
+import { curto, diaFalado, diaLocal, hojeStr, somarDias } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
 
 /* alvo: { t } abre uma tarefa; { t: null } abre uma nova (no dia, se veio do Dia ou do Mês) */
@@ -156,6 +159,20 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
         ) : null}
         <View className="flex-1">
           <Campo rotulo="O quê" value={f.titulo} onChangeText={v => mudar({ titulo: v })} placeholder="Lavar a louça" maxLength={80} autoFocus={!t} erro={erros.titulo} />
+          {/* o banco de tarefas: as que a casa mais usa, enquanto escreve (só na nova) */}
+          {!t && sugestoesDeTarefa(dados.modelosTarefa, f.titulo).length ? (
+            <View className="mt-2">
+              <Fichas<string>
+                rotulo="Sugestões"
+                opcoes={sugestoesDeTarefa(dados.modelosTarefa, f.titulo).map(m => [m.id, m.title] as [string, string])}
+                valor={null}
+                aoTocar={id => {
+                  const m = dados.modelosTarefa.find(x => x.id === id);
+                  if (m) mudar({ titulo: m.title, ...(m.recurrence_days && !f.repete ? { repete: 'd' as const, cada: m.recurrence_days } : {}) });
+                }}
+              />
+            </View>
+          ) : null}
         </View>
       </View>
 
@@ -516,10 +533,11 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
 
       <View className="h-5" />
       <Rotulo>Passos</Rotulo>
-      <Passos passos={f.passos} tarefa={t?.id ?? null} aoMudar={passos => mudar({ passos })} />
+      <Passos passos={f.passos} tarefa={t?.id ?? null} aoMudar={passos => mudar({ passos })} quemOk={junto && !f.soEu} />
 
       <View className="h-6" />
       {/* a nova tem o botão no fim; a aberta salva pelo "Salvar" do alto, e aqui fica o Concluir com o tempo e quem fez */}
+      {t ? <Historico t={t} /> : null}
       {t ? null : <Botao titulo="Adicionar tarefa" onPress={() => gravar() && aoFechar()} />}
       {t ? (
         <>
@@ -757,7 +775,9 @@ function Concluir({ t, aoFeito, contorno }: { t: Tarefa; aoFeito: () => void; co
 }
 
 /* o passo que foi para a lista de Compras leva a ligação embaixo do nome (.lk do PWA); o carrinho na linha o põe lá */
-function LinhaPasso({ p, aoMarcar, aoTirar, aoComprar }: { p: Passo; aoMarcar: () => void; aoTirar?: () => void; aoComprar?: () => void }) {
+function LinhaPasso({ p, aoMarcar, aoTirar, aoComprar, aoQuem }: { p: Passo; aoMarcar: () => void; aoTirar?: () => void; aoComprar?: () => void; aoQuem?: () => void }) {
+  const { dados, eu } = useDados();
+  const quem = p.u ? dados.membros.find(m => m.user_id === p.u) : undefined;
   return (
     <View className="min-h-toque flex-row items-center border-b border-border pl-2 pr-1 last:border-b-0">
       <Pressable
@@ -784,6 +804,20 @@ function LinhaPasso({ p, aoMarcar, aoTirar, aoComprar }: { p: Passo; aoMarcar: (
           ) : null}
         </View>
       </Pressable>
+      {/* quem faz este passo (subWhoHtml do PWA, o dia da faxina): tocar troca, de ninguém para cada morador e de volta */}
+      {aoQuem ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={quem ? `Quem faz: ${quem.user_id === eu ? 'você' : quem.display_name}. Tocar para trocar` : `Escolher quem faz ${p.t}`}
+          onPress={aoQuem}
+          className="min-h-toque min-w-toque items-center justify-center">
+          {quem ? <Avatar nome={quem.display_name} tamanho={26} foto={quem.photo} emoji={quem.avatar} /> : <Icone icone={User} tamanho={18} cor="muted-foreground" />}
+        </Pressable>
+      ) : quem ? (
+        <View accessibilityLabel={`Quem faz: ${quem.user_id === eu ? 'você' : quem.display_name}`} className="min-w-toque items-center justify-center">
+          <Avatar nome={quem.display_name} tamanho={26} foto={quem.photo} emoji={quem.avatar} />
+        </View>
+      ) : null}
       {aoComprar && !p.shop && !p.done ? (
         <Pressable
           accessibilityRole="button"
@@ -803,8 +837,26 @@ function LinhaPasso({ p, aoMarcar, aoTirar, aoComprar }: { p: Passo; aoMarcar: (
 }
 
 /* a lista de passos no formulário: marcar, tirar e o campo do próximo (Enter ou +), que continua aberto */
-function Passos({ passos, tarefa, aoMudar }: { passos: Passo[]; tarefa: string | null; aoMudar: (p: Passo[]) => void }) {
+/* quantas vezes foi feita e a última, com quem e quando */
+function Historico({ t }: { t: Tarefa }) {
+  const { dados, eu } = useDados();
+  const h = historicoDaTarefa(t, dados.conclusoes);
+  if (!h) return null;
+  const hoje = hojeStr(), d = diaLocal(h.ultima.completed_at);
+  const quem = h.ultima.user_id === eu ? 'você' : (dados.membros.find(m => m.user_id === h.ultima.user_id)?.display_name.split(' ')[0] ?? 'alguém');
+  return (
+    <Grupo>
+      <Linha icone={History} titulo={`Feita ${h.n} ${h.n === 1 ? 'vez' : 'vezes'}`} valor={`última: ${quem}, ${d === hoje ? 'hoje' : d === somarDias(hoje, -1) ? 'ontem' : curto(d)}`} />
+    </Grupo>
+  );
+}
+
+/* quemOk: morando junto e da casa, cada passo pode ter quem faz */
+function Passos({ passos, tarefa, aoMudar, quemOk }: { passos: Passo[]; tarefa: string | null; aoMudar: (p: Passo[]) => void; quemOk?: boolean }) {
   const { cores } = useTema();
+  const { dados } = useDados();
+  const ids = dados.membros.map(m => m.user_id);
+  const proximoQuem = (u?: string) => ids[u ? ids.indexOf(u) + 1 : 0] || undefined; // depois do último volta para ninguém
   const { anotarItem } = useCompras();
   const aviso = useAviso();
   const campo = useRef<CampoRef>(null);
@@ -838,6 +890,7 @@ function Passos({ passos, tarefa, aoMudar }: { passos: Passo[]; tarefa: string |
           aoMarcar={() => aoMudar(marcarComTempo(passos, p.id, tarefa ? segundosNaTarefa(tarefa) : null))}
           aoTirar={() => aoMudar(passos.filter(x => x.id !== p.id))}
           aoComprar={() => comprar(p)}
+          aoQuem={quemOk ? () => aoMudar(passos.map(x => (x.id === p.id ? { ...x, u: proximoQuem(x.u) } : x))) : undefined}
         />
       ))}
       <View className="min-h-toque flex-row items-center pl-4 pr-1">
