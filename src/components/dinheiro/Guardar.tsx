@@ -8,7 +8,10 @@ import { CalendarDays, Check, CreditCard, Flag, PiggyBank, Plus, Target, Undo2 }
 
 import { Barra, Botao, Campo, FioDoAlto, Grupo, Icone, Janela, Linha, LinhaChave, QuemVe, Segmentado, Texto, Vazio, useAberta, useAviso, Escolha } from '@/components/ui';
 import { CONTA_MAX, type FormObjetivo, useDinheiro } from '@/dados/dinheiro';
+import { JanelaPlanos } from '@/components/eu/Planos';
+import { FRASE_HABITOS } from '@/components/eu/Plus';
 import { useDados } from '@/dados/dados';
+import { usePerfil } from '@/dados/perfil';
 import { lerValor } from '@/dados/regras/compras';
 import type { Vista } from '@/dados/regras/dinheiro';
 import { guardarDaVista, guardarPorMes, pagamentosQueContam, podeLancar, prazos, progresso, ritmo, type Objetivo } from '@/dados/regras/guardar';
@@ -74,6 +77,7 @@ export function JanelaObjetivo({ alvo, vista, aoFechar }: { alvo: { id: string }
   const g = id ? dados.objetivos.find(x => x.id === id) : null;
   const fechar = () => (setPag({ p: 'ver' }), setCriado(null), aoFechar());
   const novo = !!alvo && !id;
+  const { cheio } = usePerfil();
   const titulo = novo
     ? 'Juntar dinheiro'
     : !g
@@ -87,6 +91,8 @@ export function JanelaObjetivo({ alvo, vista, aoFechar }: { alvo: { id: string }
         : pag.p === 'editar'
           ? 'Editar'
           : g.title;
+  /* o juntar dinheiro conta no limite de hábitos do Grátis */
+  if (novo && cheio('goals')) return <JanelaPlanos aberta motivo={FRASE_HABITOS} aoFechar={fechar} />;
   return (
     <Janela aberta={!!alvo} titulo={titulo} aoFechar={fechar} aoVoltar={!novo && pag.p !== 'ver' ? () => setPag({ p: 'ver' }) : undefined}>
       {novo ? (

@@ -8,7 +8,6 @@ import { useRouter } from 'expo-router';
 import { JanelaNotas } from '@/components/casa/Notas';
 import { JanelaAbastecer } from '@/components/dinheiro/Carro';
 import { JanelaConta, JanelaGastos, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
-import { JanelaAparencia } from '@/components/eu/Ajustes';
 import { JanelaHabito } from '@/components/eu/JanelaHabito';
 import { useDados } from '@/dados/dados';
 import { carroDe } from '@/dados/regras/carro';
@@ -56,7 +55,6 @@ export function JanelasDoCriar({ janela, aoFechar }: { janela: Janela | null; ao
       <JanelaHabito alvo={janela === 'habito' ? { novo: true } : null} aoFechar={aoFechar} />
       {carro ? <JanelaAbastecer alvo={janela === 'abastecer' ? { l: null } : null} carro={carro} aoFechar={aoFechar} /> : null}
       <JanelaNotas aberta={janela === 'notas'} inicio="mine" aoFechar={aoFechar} />
-      <JanelaAparencia aberta={janela === 'aparencia'} aoFechar={aoFechar} />
       <JanelaPix aberta={janela === 'pix'} aoFechar={aoFechar} />
       <JanelaRenda aberta={janela === 'renda'} mes={mes} aoFechar={aoFechar} />
     </>
