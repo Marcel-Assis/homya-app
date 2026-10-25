@@ -3,7 +3,7 @@
    Mora no sino e, quando vence hoje, no alto do Hoje. */
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Bike, Car, ChevronRight, Clapperboard, Flame, Gift, MessageCircle, NotebookPen, type LucideIcon } from 'lucide-react-native';
+import { Bike, Car, ChevronRight, Clapperboard, Flame, Gift, MessageCircle, NotebookPen, Trophy, Users, type LucideIcon } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { useSino } from '@/components/SinoCtx';
@@ -15,7 +15,7 @@ import { useResponderMissao } from '@/dados/pontos';
 import { useRevisao } from '@/dados/revisao';
 import type { Pedido } from '@/dados/regras/pedidos';
 
-const ICONE: Partial<Record<Pedido['k'], LucideIcon>> = { revisao: MessageCircle, sequencia: Flame, nota: NotebookPen, carro: Car, surpresa: Gift, filme: Clapperboard };
+const ICONE: Partial<Record<Pedido['k'], LucideIcon>> = { liga: Trophy, parado: Users, revisao: MessageCircle, sequencia: Flame, nota: NotebookPen, carro: Car, surpresa: Gift, filme: Clapperboard };
 
 export function LinhaPedido({ p }: { p: Pedido }) {
   const { dados } = useDados();

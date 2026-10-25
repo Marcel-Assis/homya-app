@@ -10,9 +10,10 @@ import { minhaParte, proximas, quando, semMinhaNota, type Filme, type ParteDoFil
 import { textoVenceu, venceu } from './hoje';
 import { textoDoVence, tituloDa, venceEm, type Nota } from './notas';
 import { textoDaMissao, DUO_BONUS, type Missao } from './pontos';
+import { pedidoDaLiga, type Ranking } from './ligas';
 import type { PedidoRev, TipoRev } from './revisao';
 
-export type TipoDePedido = 'parado' | 'voto' | 'dupla' | 'sequencia' | 'nota' | 'carro' | 'surpresa' | 'filme' | 'tarefa' | 'revisao';
+export type TipoDePedido = 'liga' | 'parado' | 'voto' | 'dupla' | 'sequencia' | 'nota' | 'carro' | 'surpresa' | 'filme' | 'tarefa' | 'revisao';
 export type Pedido = {
   id: string;
   k: TipoDePedido;
@@ -56,6 +57,8 @@ export type Entrada = {
   /* quem da casa não abre o app há 2 dias (house_parados) e se você já respondeu ao pedido (Editar Hoje: focovisto, o mesmo do PWA) */
   parados?: string[];
   paradoVisto?: boolean;
+  /* o ranking desta semana (house_ranking), lido só no fim de semana e com a liga ligada */
+  ranking?: Ranking | null;
   agora?: number;
 };
 
@@ -73,6 +76,10 @@ export function pedidos(e: Entrada): Pedido[] {
   /* a casa que só você usa: chamar quem parou de abrir o app (uma vez; "Agora não" ou "Chamar" guardam a resposta) */
   const pa = e.paradoVisto ? null : pedidoParado(c, e.parados);
   if (pa) out.push({ id: 'parado', k: 'parado', texto: pa.texto, sub: 'O recado vai pelo WhatsApp.', quem: pa.quem, hoje: true, ord: 1 });
+
+  /* a liga no fim de semana: na zona de queda ou perto de subir (só avisa; abre Pontos e prêmios) */
+  const lg = e.jogo && !e.solo ? pedidoDaLiga(e.ranking ?? null, new Date(agora)) : null;
+  if (lg) out.push({ id: 'liga', k: 'liga', texto: lg.texto, sub: lg.sub, tom: lg.hoje ? 'atencao' : undefined, hoje: lg.hoje, ord: 3 });
 
   /* votações em que é a sua vez */
   for (const p of pedidosDaCasa(c, e.jogo))
