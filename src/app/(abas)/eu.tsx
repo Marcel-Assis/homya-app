@@ -142,7 +142,7 @@ export default function Eu() {
       <CartaoPerfil aoAbrir={() => setPerfil('editar')} />
       <Grupo>
         {jogo ? <Linha titulo="Bordas e títulos" icone={Sparkles} valor={ctxP ? nomeDaBorda(bordaDe(ctxP, ctxP.eu)) : undefined} aoTocar={() => setPerfil('bordas')} /> : null}
-        {ligados ? <Linha titulo="Homya Plus" icone={Gem} valor={PLAN_NAME[plano]} aoTocar={() => setPlanos('')} /> : null}
+        {ligados ? <Linha titulo="Homya Plus" icone={Gem} valor={plano === 'plus' ? 'Ativo' : PLAN_NAME.free} aoTocar={() => setPlanos('')} /> : null}
         <Linha titulo="Ajustes" icone={Settings} aoTocar={() => setJanela('ajustes')} />
         <Linha titulo="Aparência" icone={Palette} aoTocar={() => setJanela('aparencia')} />
       </Grupo>
