@@ -131,7 +131,7 @@ O que já está pronto, sem as contas da Apple e do Google:
 
 Quando as contas existirem, nesta ordem:
 
-1. `npx eas-cli login` com a conta da Expo do Homya e `npx eas-cli init`: grava o `extra.eas.projectId` no `app.json`
+1. Feito (25/10): o projeto `homya` da Expo existe e o `extra.eas.projectId` está no `app.json`
    (sem ele, as notificações ficam em "Pelo site").
 2. Android: criar o projeto no Firebase com o pacote `app.homya`, baixar o `google-services.json` (pôr em `android.googleServicesFile`)
    e subir a chave de conta de serviço do FCM v1 em `npx eas-cli credentials`. iPhone: o EAS cria a chave de avisos (APNs) sozinho
