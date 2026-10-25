@@ -33,7 +33,7 @@ function Passar({ titulo, rotulo, aoPassar }: { titulo: string; rotulo: [string,
 }
 
 function ListaDoDia({ itens, dia, abrir, rotulo, vazio = true }: { itens: ItemAgenda[]; dia: string; abrir: Abrir; rotulo?: string; vazio?: boolean }) {
-  const { concluir } = useDados();
+  const { concluir, feita } = useDados();
   const aviso = useAviso();
   const hoje = hojeStr();
   return (
@@ -54,7 +54,7 @@ function ListaDoDia({ itens, dia, abrir, rotulo, vazio = true }: { itens: ItemAg
                 detalhe={[i.atrasado ? textoVenceu(i.t.due_date, hoje) : i.hora ? hora(i.hora) : ''].filter(Boolean)}
                 estado={i.atrasado ? 'atrasado' : 'normal'}
                 rotuloConcluir={`Concluir ${i.titulo}`}
-                aoConcluir={() => aviso(`Feita: ${i.titulo}`, { desfazer: concluir(i.t) })}
+                aoConcluir={() => aviso(feita(i.t), { desfazer: concluir(i.t) })}
                 aoTocar={() => abrir.tarefa(i.t)}
               />
             ),
@@ -121,7 +121,7 @@ const PX = 20;
 const HORAS = 44;
 function GradeDasHoras({ g, agora, abrir }: { g: NonNullable<ReturnType<typeof gradeDoDia>>; agora: number | null; abrir: Abrir }) {
   const [varios, setVarios] = useState<BlocoGrade[] | null>(null);
-  const { concluir } = useDados();
+  const { concluir, feita } = useDados();
   const aviso = useAviso();
   const y = (m: number) => ((m - g.h0 * 60) / 15) * PX + 10; // 10 px no alto para a primeira hora não colar na borda
   const horas = Array.from({ length: g.h1 - g.h0 }, (_, i) => g.h0 + i);
@@ -155,7 +155,7 @@ function GradeDasHoras({ g, agora, abrir }: { g: NonNullable<ReturnType<typeof g
                 titulo={b.titulo}
                 detalhe={[`${hmDe(b.s)}–${hmDe(b.e)}`]}
                 rotuloConcluir={`Concluir ${b.titulo}`}
-                aoConcluir={() => (setVarios(v => v?.filter(x => x.id !== b.id) || null), aviso(`Feita: ${b.titulo}`, { desfazer: concluir(t) }))}
+                aoConcluir={() => (setVarios(v => v?.filter(x => x.id !== b.id) || null), aviso(feita(t), { desfazer: concluir(t) }))}
                 aoTocar={() => tocar(b, abrir)}
               />
             ) : (
@@ -180,7 +180,7 @@ function tocar(b: BlocoGrade, abrir: Abrir) {
 
 /* um bloco: a tarefa com o círculo (concluir), o resto com o ícone; o nome e a hora, cortados ao caber */
 function Bloco({ b, abrir, aoVarios }: { b: BlocoGrade; abrir: Abrir; aoVarios: () => void }) {
-  const { concluir } = useDados();
+  const { concluir, feita } = useDados();
   const aviso = useAviso();
   const tarefa = tarefaDe(b);
   const curto = b.e - b.s <= 30;
@@ -193,7 +193,7 @@ function Bloco({ b, abrir, aoVarios }: { b: BlocoGrade; abrir: Abrir; aoVarios: 
           accessibilityRole="button"
           accessibilityLabel={`Concluir ${b.titulo}`}
           hitSlop={8}
-          onPress={() => aviso(`Feita: ${b.titulo}`, { desfazer: concluir(tarefa) })}
+          onPress={() => aviso(feita(tarefa), { desfazer: concluir(tarefa) })}
           className="mt-0.5 h-4 w-4 rounded-full border-2 border-muted-foreground"
         />
       ) : (

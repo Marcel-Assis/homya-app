@@ -12,6 +12,7 @@ import { useCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
 import { useResponderMissao } from '@/dados/pontos';
 import { useRevisao } from '@/dados/revisao';
+import { useAprovarPontos } from '@/dados/aprovar';
 import type { Pedido } from '@/dados/regras/pedidos';
 
 const ICONE: Partial<Record<Pedido['k'], LucideIcon>> = { revisao: MessageCircle, sequencia: Flame, nota: NotebookPen, carro: Car, surpresa: Gift, filme: Clapperboard };
@@ -24,6 +25,7 @@ export function LinhaPedido({ p }: { p: Pedido }) {
   const aviso = useAviso();
   const [enviando, setEnviando] = useState<0 | 1 | null>(null);
   const revisar = useRevisao();
+  const aprovar = useAprovarPontos();
   /* "Comentar" abre o campo ali mesmo, no lugar dos botões */
   const [comentario, setComentario] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -32,7 +34,12 @@ export function LinhaPedido({ p }: { p: Pedido }) {
 
   /* os botões que respondem na linha: [rótulo, o que fazem] */
   const botoes: [string, () => Promise<void> | void][] =
-    p.k === 'voto' && p.v
+    p.k === 'pontos' && p.ref
+      ? [
+          ['Aprovar', () => aviso(aprovar(p.ref!, true) ?? 'Já respondido')],
+          ['Sem pontos', () => aviso(aprovar(p.ref!, false) ?? 'Já respondido')],
+        ]
+      : p.k === 'voto' && p.v
       ? [
           [p.v.kind === 'goal' ? 'Concordo' : 'Tirar', async () => aviso(await votar(p.v!, true))],
           [p.v.kind === 'goal' ? 'Prefiro a meta atual' : 'Manter', async () => aviso(await votar(p.v!, false))],

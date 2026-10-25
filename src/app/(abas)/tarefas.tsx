@@ -28,7 +28,7 @@ import { diaLocal, hojeStr, hora, somarDias } from '@/lib/datas';
 
 export default function Tarefas() {
   const { de, abrir: abrirPagina } = useLocalSearchParams<{ de?: string; abrir?: string }>();
-  const { dados, eu, concluir, desconcluir } = useDados();
+  const { dados, eu, concluir, feita, desconcluir } = useDados();
   const { moverAtrasadas } = useTarefas();
   const aviso = useAviso();
   const anotar = useAbrirAnotar();
@@ -135,7 +135,7 @@ export default function Tarefas() {
                       detalhe={eu ? detalheDaTarefa(t, eu, dados.membros, hoje) : []}
                       estado={g.atrasado ? 'atrasado' : 'normal'}
                       rotuloConcluir={`Concluir ${t.title}`}
-                      aoConcluir={() => aviso(`Feita: ${t.title}`, { desfazer: concluir(t) })}
+                      aoConcluir={() => aviso(feita(t), { desfazer: concluir(t) })}
                       aoTocar={() => setAlvo({ t })}
                       acoes={acoes(t)}
                     />
@@ -175,7 +175,7 @@ export default function Tarefas() {
                           detalhe={eu ? detalheDaTarefa(k, eu, dados.membros, hoje) : []}
                           estado={k.due_date < hoje ? 'atrasado' : 'normal'}
                           rotuloConcluir={`Concluir ${k.title}`}
-                          aoConcluir={() => aviso(`Feita: ${k.title}`, { desfazer: concluir(k) })}
+                          aoConcluir={() => aviso(feita(k), { desfazer: concluir(k) })}
                           aoTocar={() => setAlvo({ t: k })}
                           acoes={acoes(k)}
                         />
@@ -213,6 +213,8 @@ export default function Tarefas() {
                   <LinhaItem
                     key={c.id}
                     titulo={c.title}
+                    detalhe={c.held ? ['esperando o ok'] : []}
+                    estado={c.held ? 'hoje' : 'normal'}
                     feito
                     rotuloConcluir={`Desmarcar ${c.title}`}
                     aoDesmarcar={() => (desconcluir(c), aviso(`${c.title}: volta para a lista`))}
