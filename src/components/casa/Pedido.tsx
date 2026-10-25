@@ -10,6 +10,7 @@ import { useSino } from '@/components/SinoCtx';
 import { Botao, Campo, Icone, Texto, useAviso } from '@/components/ui';
 import { useCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
+import { useParados } from '@/dados/parado';
 import { useResponderMissao } from '@/dados/pontos';
 import { useRevisao } from '@/dados/revisao';
 import type { Pedido } from '@/dados/regras/pedidos';
@@ -24,6 +25,7 @@ export function LinhaPedido({ p }: { p: Pedido }) {
   const aviso = useAviso();
   const [enviando, setEnviando] = useState<0 | 1 | null>(null);
   const revisar = useRevisao();
+  const { chamar, dispensar } = useParados();
   /* "Comentar" abre o campo ali mesmo, no lugar dos botões */
   const [comentario, setComentario] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -32,7 +34,12 @@ export function LinhaPedido({ p }: { p: Pedido }) {
 
   /* os botões que respondem na linha: [rótulo, o que fazem] */
   const botoes: [string, () => Promise<void> | void][] =
-    p.k === 'voto' && p.v
+    p.k === 'parado'
+      ? [
+          [m ? `Chamar ${m.display_name}` : 'Chamar', () => chamar(m?.display_name ?? null)],
+          ['Agora não', () => (dispensar(), aviso('Tudo bem. Para chamar depois, abra a pessoa em Casa › Quem mora.'))],
+        ]
+      : p.k === 'voto' && p.v
       ? [
           [p.v.kind === 'goal' ? 'Concordo' : 'Tirar', async () => aviso(await votar(p.v!, true))],
           [p.v.kind === 'goal' ? 'Prefiro a meta atual' : 'Manter', async () => aviso(await votar(p.v!, false))],

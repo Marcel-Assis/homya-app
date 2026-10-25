@@ -5,14 +5,14 @@
    e conta no número até você abrir o sino. */
 import { curto, diaLocal, diasEntre } from '@/lib/datas';
 import { carroDe, detalheDoItem, itensDo, proximaVez, veiculo, type Abastecimento, type Carro, type ItemCarro } from './carro';
-import { pedidosDaCasa, type CtxCasa, type Voto } from './casa';
+import { pedidoParado, pedidosDaCasa, type CtxCasa, type Voto } from './casa';
 import { minhaParte, proximas, quando, semMinhaNota, type Filme, type ParteDoFilme } from './filmes';
 import { textoVenceu, venceu } from './hoje';
 import { textoDoVence, tituloDa, venceEm, type Nota } from './notas';
 import { textoDaMissao, DUO_BONUS, type Missao } from './pontos';
 import type { PedidoRev, TipoRev } from './revisao';
 
-export type TipoDePedido = 'voto' | 'dupla' | 'sequencia' | 'nota' | 'carro' | 'surpresa' | 'filme' | 'tarefa' | 'revisao';
+export type TipoDePedido = 'parado' | 'voto' | 'dupla' | 'sequencia' | 'nota' | 'carro' | 'surpresa' | 'filme' | 'tarefa' | 'revisao';
 export type Pedido = {
   id: string;
   k: TipoDePedido;
@@ -53,6 +53,9 @@ export type Entrada = {
   revs?: PedidoRev[];
   /* quando você abriu o sino pela última vez (ISO) */
   visto: string;
+  /* quem da casa não abre o app há 2 dias (house_parados) e se você já respondeu ao pedido (Editar Hoje: focovisto, o mesmo do PWA) */
+  parados?: string[];
+  paradoVisto?: boolean;
   agora?: number;
 };
 
@@ -66,6 +69,10 @@ export function pedidos(e: Entrada): Pedido[] {
     agora = e.agora ?? c.agora.getTime(),
     out: Pedido[] = [];
   const nome = (id: string) => c.membros.find(m => m.user_id === id)?.display_name ?? 'Alguém';
+
+  /* a casa que só você usa: chamar quem parou de abrir o app (uma vez; "Agora não" ou "Chamar" guardam a resposta) */
+  const pa = e.paradoVisto ? null : pedidoParado(c, e.parados);
+  if (pa) out.push({ id: 'parado', k: 'parado', texto: pa.texto, sub: 'O recado vai pelo WhatsApp.', quem: pa.quem, hoje: true, ord: 1 });
 
   /* votações em que é a sua vez */
   for (const p of pedidosDaCasa(c, e.jogo))

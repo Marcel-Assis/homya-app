@@ -27,6 +27,7 @@ import {
   metaParaGuardar,
   naCasa,
   nomeDaLiga,
+  PARADO_DIAS,
   placar,
   proximaFaxina,
   resumoDoComodo,
@@ -55,6 +56,7 @@ export default function Casa() {
   const [morador, setMorador] = useState<string | null>(null);
   const [perfil, setPerfil] = useState(false);
   const jogo = !(dados.perfil.ocultos || []).includes('game');
+  const parados = (dados.perfil.parados ?? []).filter(u => u !== eu);
 
   /* a meta desta semana vai para o histórico (house_weeks), como o syncWeekGoal do PWA */
   const guardar = ctx && podeCasa && doBanco ? metaParaGuardar(ctx) : null;
@@ -116,15 +118,16 @@ export default function Casa() {
           <Pressable
             key={m.user_id}
             accessibilityRole="button"
-            accessibilityLabel={`${m.user_id === eu ? 'Você' : m.display_name}, ${ehDependente(m) ? 'dependente' : 'responsável'}`}
+            accessibilityLabel={`${m.user_id === eu ? 'Você' : m.display_name}, ${parados.includes(m.user_id) ? `${PARADO_DIAS} dias sem abrir o app` : ehDependente(m) ? 'dependente' : 'responsável'}`}
             onPress={() => (m.user_id === eu ? setPerfil(true) : setMorador(m.user_id))}
             className="min-h-toque flex-row items-center gap-3 px-4 py-2 active:bg-accent">
             <Avatar nome={m.display_name} tamanho={32} foto={m.photo} emoji={m.avatar} borda={m.border} />
             <Texto className="flex-1" numberOfLines={1}>
               {m.user_id === eu ? `${m.display_name} (você)` : m.display_name}
             </Texto>
-            <Texto estilo="detalhe" tom="suave">
-              {ehDependente(m) ? 'Dependente' : 'Responsável'}
+            {/* quem não abre o app há 2 dias: o aviso no lugar do papel (abre a pessoa, com o Chamar de volta) */}
+            <Texto estilo="detalhe" tom={parados.includes(m.user_id) ? 'atencao' : 'suave'}>
+              {parados.includes(m.user_id) ? `${PARADO_DIAS} dias sem abrir` : ehDependente(m) ? 'Dependente' : 'Responsável'}
             </Texto>
             <Icone icone={ChevronRight} cor="muted-foreground" tamanho={18} />
           </Pressable>

@@ -10,6 +10,7 @@ import { faltaParaRecuperar } from './regras/pontos';
 import { barraDaSurpresa } from './regras/perfil';
 import { pedidos, type Pedido } from './regras/pedidos';
 import { pedidosRev } from './regras/revisao';
+import { ligadoNa, telaDe } from './regras/telas';
 
 export function usePedidos(visto: string): Pedido[] {
   const { dados } = useDados();
@@ -34,6 +35,8 @@ export function usePedidos(visto: string): Pedido[] {
       pessoasFilmes: dados.pessoasFilmes,
       revs: pedidosRev(dados.contas, dados.gastos, ctx.eu, id => dados.membros.find(m => m.user_id === id)?.display_name ?? 'Alguém'),
       visto,
+      parados: dados.perfil.parados ?? [],
+      paradoVisto: ligadoNa(telaDe(dados.perfil.telas, 'hoje'), 'focovisto', false),
     });
   }, [ctx, jogo, seq, perfil, dados, visto]);
 }
