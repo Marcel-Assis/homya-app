@@ -56,6 +56,7 @@ import {
 } from '@/dados/regras/tarefas';
 import { useTarefas } from '@/dados/tarefas';
 import { DoHabito } from './DoHabito';
+import { AbrirOProjeto } from './Etapa';
 import { useConcluirTarefa } from './LinhaBloco';
 import { curto, diaFalado, diaLocal, hojeStr, somarDias } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
@@ -213,6 +214,7 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
         </View>
       </View>
       {t ? <DoHabito t={t} /> : null}
+      {t ? <AbrirOProjeto titulo={t.title} aoSair={fechar} /> : null}
 
       {/* quando, quem e onde em linhas, como nos Ajustes do iPhone (Gus 22/10): o valor à direita, as opções abrem ali mesmo */}
       <Grupo>
