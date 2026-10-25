@@ -3,14 +3,16 @@
    nessa casa (o avatar de quem não tem foto), o apelido e, ao criar, o nome (com ideias prontas) e o emoji da casa. */
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { Sparkles, Tag } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { Botao, Campo, Fichas, Segmentado, Texto } from '@/components/ui';
+
+import { Botao, Campo, Fichas, Grupo, Linha, Segmentado, Texto } from '@/components/ui';
 import { pedirConvite } from '@/dados/convite';
 import { gravarLinha } from '@/dados/fila';
 import { NOMES_CASA } from '@/dados/regras/boasvindas';
-import { EMOJIS_CASA, primeiroEmoji } from '@/dados/regras/editarCasa';
-import { EMOJIS_VOCE } from '@/dados/regras/perfil';
+import { EMOJIS_CASA, nomeDaMoldura, nomeDoTitulo, primeiroEmoji } from '@/dados/regras/editarCasa';
+import { BORDERS, EMOJIS_VOCE } from '@/dados/regras/perfil';
 import { cn } from '@/lib/cn';
 import { useSessao } from '@/dados/sessao';
 import { supabase } from '@/dados/supabase';
@@ -49,7 +51,8 @@ export function NovaCasa({ inicial = 'criar', fixo, apelidoInicial = '', aoEntra
     }
     if (modo === 'criar') {
       /* o emoji da casa aparece no ranking de casas; vai pela fila, como no Editar casa */
-      if (emojiCasa !== '🏠') gravarLinha('households', { id }, { patch: { avatar: emojiCasa } }, id);
+      /* e o título e a borda que toda casa nova já tem (Casa nova e Primeiros passos), já escolhidos */
+      gravarLinha('households', { id }, { patch: { ...(emojiCasa !== '🏠' ? { avatar: emojiCasa } : {}), house_title: 'h0', frame: 'hm1' } }, id);
       pedirConvite(id);
     }
     escolherCasa(id);
@@ -75,6 +78,14 @@ export function NovaCasa({ inicial = 'criar', fixo, apelidoInicial = '', aoEntra
           <Campo rotulo="Nome da casa" placeholder="Apê da Vila" value={nome} onChangeText={setNome} maxLength={40} erro={erro.nome} />
           <Fichas rotulo="Ideias de nome" opcoes={NOMES_CASA.map(n => [n, n] as [string, string])} valor={nome} aoTocar={setNome} className="-mt-2 mb-6" />
           <GradeDeEmojis rotulo="Emoji da casa" nota="Aparece no ranking de casas." emojis={EMOJIS_CASA} valor={emojiCasa} aoEscolher={setEmojiCasa} />
+          {/* o que já vem (Gus, 25/10: só mostrar, sem dar nada novo): bordas e títulos são ganhos */}
+          <Grupo
+            rotulo="Já vem com a casa"
+            nota={`Mais títulos e bordas chegam com a harmonia da casa, as ligas e o uso, em Casa › Editar casa. As suas chegam a cada nível, no seu perfil.`}>
+            <Linha icone={Tag} titulo="Título da casa" valor={nomeDoTitulo('h0')} />
+            <Linha icone={Sparkles} titulo="Borda da casa" valor={nomeDaMoldura('hm1')} />
+            <Linha icone={Sparkles} titulo="Sua próxima borda" valor={`${BORDERS[1]}, no nível 2`} />
+          </Grupo>
         </>
       ) : (
         <Campo rotulo="Código de convite" placeholder="ABC123" value={codigo} onChangeText={setCodigo} autoCapitalize="characters" autoCorrect={false} erro={erro.codigo} />
