@@ -43,6 +43,20 @@ export default function Abas() {
             <Tabs.Screen name="casa/morador/[id]" options={{ title: 'Morador' }} getId={({ params }) => params?.id} />
             <Tabs.Screen name="casa/filmes" options={{ title: 'Filmes' }} />
             <Tabs.Screen name="casa/filme/[id]" options={{ title: 'Filme' }} getId={({ params }) => params?.id} />
+            {/* as páginas do Eu (cada uma precisa estar aqui: sem a linha, o endereço cai no Hoje) */}
+            <Tabs.Screen name="eu/perfil/index" options={{ title: 'Perfil' }} />
+            <Tabs.Screen name="eu/perfil/titulo" options={{ title: 'Título' }} />
+            <Tabs.Screen name="eu/perfil/bordas" options={{ title: 'Bordas' }} />
+            <Tabs.Screen name="eu/plus" options={{ title: 'Homya Plus' }} />
+            <Tabs.Screen name="eu/ajustes/index" options={{ title: 'Ajustes' }} />
+            <Tabs.Screen name="eu/ajustes/avisos" options={{ title: 'O que avisar' }} />
+            <Tabs.Screen name="eu/ajustes/agenda" options={{ title: 'Agenda no celular' }} />
+            <Tabs.Screen name="eu/ajustes/pausa" options={{ title: 'Pausar por uns dias' }} />
+            <Tabs.Screen name="eu/aparencia" options={{ title: 'Aparência' }} />
+            <Tabs.Screen name="eu/casas" options={{ title: 'Minhas casas' }} />
+            <Tabs.Screen name="eu/ajuda" options={{ title: 'Ajuda' }} />
+            <Tabs.Screen name="eu/novidades" options={{ title: 'Novidades' }} />
+            <Tabs.Screen name="eu/mensagens" options={{ title: 'Mensagens da equipe' }} />
           </Tabs>
           <JanelaConvidarAgora />
         </SinoProvider>

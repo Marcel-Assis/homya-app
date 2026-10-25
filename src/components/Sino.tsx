@@ -9,8 +9,6 @@ import { Bell, CircleCheck, Megaphone } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { LinhaPedido } from '@/components/casa/Pedido';
-import { JanelaNovidades } from '@/components/eu/Ajuda';
-import { JanelaPerfil } from '@/components/eu/Perfil';
 import { Grupo, Icone, Janela, Linha, Texto } from '@/components/ui';
 import { daCasaHoje, useDados } from '@/dados/dados';
 import { useEquipe } from '@/dados/equipe';
@@ -22,7 +20,6 @@ import { CtxDoSino, useSino } from './SinoCtx';
 
 const CHAVE = 'homya-sino-visto';
 
-type Pagina = 'perfil' | 'novidades' | null;
 const Ctx = CtxDoSino;
 export { useSino };
 
@@ -30,7 +27,6 @@ export function SinoProvider({ children }: { children: ReactNode }) {
   const { dados, eu } = useDados();
   const router = useRouter();
   const [aberta, setAberta] = useState(false);
-  const [pagina, setPagina] = useState<Pagina>(null);
   const [visto, setVisto] = useState<string>('');
   useEffect(() => {
     ler<string>(CHAVE, '').then(setVisto);
@@ -55,7 +51,7 @@ export function SinoProvider({ children }: { children: ReactNode }) {
       if (p.k === 'nota' && p.ref) router.navigate({ pathname: '/casa/nota/[id]', params: { id: p.ref } });
       else if (p.k === 'filme' && p.ref) router.navigate({ pathname: '/casa/filme/[id]', params: { id: p.ref } });
       else if (p.k === 'sequencia' || p.k === 'dupla' || p.k === 'liga') router.navigate({ pathname: '/casa/pontos', params: { aba: p.k === 'liga' ? 'liga' : 'semana' } });
-      else if (p.k === 'surpresa') setTimeout(() => setPagina('perfil'), 350);
+      else if (p.k === 'surpresa') router.push('/eu/perfil/bordas');
       else if (p.k === 'carro') router.navigate('/carro');
       else if (p.k === 'voto') router.navigate('/casa');
       else router.navigate('/');
@@ -64,7 +60,6 @@ export function SinoProvider({ children }: { children: ReactNode }) {
   );
   const n = numeroDoSino(pedidos);
   const valor = useMemo(() => ({ abrir, irPara, novo, n, pedidos, equipe }), [abrir, irPara, novo, n, pedidos, equipe]);
-  const fechar = () => setPagina(null);
   return (
     <Ctx.Provider value={valor}>
       {children}
@@ -89,8 +84,7 @@ export function SinoProvider({ children }: { children: ReactNode }) {
               valor={`Versão ${NOVIDADES[0]?.v ?? ''}`}
               aoTocar={() => {
                 setAberta(false);
-                equipe.verNovidades();
-                setTimeout(() => setPagina('novidades'), 350);
+                router.push('/eu/novidades');
               }}
             />
           </Grupo>
@@ -114,8 +108,6 @@ export function SinoProvider({ children }: { children: ReactNode }) {
           </Grupo>
         ) : null}
       </Janela>
-      <JanelaPerfil aberta={pagina === 'perfil'} inicial="bordas" aoFechar={fechar} />
-      <JanelaNovidades aberta={pagina === 'novidades'} avisos={equipe.avisos} aoFechar={fechar} />
     </Ctx.Provider>
   );
 }
