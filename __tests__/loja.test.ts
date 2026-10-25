@@ -11,6 +11,13 @@ test('acha o pacote pelo período', () => {
   expect(pacoteDe(null, 'mes')).toBeNull();
 });
 
+test('aceita os pacotes padrão do RevenueCat, e o nosso vence quando há os dois', () => {
+  const padrao = [pac('$rc_monthly'), pac('$rc_annual'), pac('$rc_lifetime')];
+  expect(pacoteDe(padrao, 'mes')?.identifier).toBe('$rc_monthly');
+  expect(pacoteDe(padrao, 'ano')?.identifier).toBe('$rc_annual');
+  expect(pacoteDe([pac('$rc_monthly'), pac('plus_mes')], 'mes')?.identifier).toBe('plus_mes');
+});
+
 test('o teste grátis vem da oferta de entrada (iPhone) ou da fase grátis (Android)', () => {
   expect(temTeste(pac('plus_ano', { introPrice: { price: 0 } }))).toBe(true);
   expect(temTeste(pac('plus_ano', { introPrice: { price: 4.9 } }))).toBe(false);
