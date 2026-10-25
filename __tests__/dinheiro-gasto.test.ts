@@ -1,6 +1,6 @@
 /* O Novo gasto como no homya.app (js/gastos.js): dividir a conta (gastoDivCalc e gastoSave), o "Outro dia" escrito e o Extrato
    do mês (extratoOf): o que entrou soma a renda do mês, em cada visão. */
-import { extratoDoMes, lerDia, mesDinheiro, totalDoMes, type DadosDinheiro, type Gasto, type Vista } from '../src/dados/regras/dinheiro';
+import { extratoDoMes, lerDia, mesDinheiro, tipoDoGasto, totalDoMes, type DadosDinheiro, type Gasto, type Vista } from '../src/dados/regras/dinheiro';
 import { calcDivGasto, divGastoDoForm, divGastoParaGravar, type FormDivGasto } from '../src/dados/regras/dividirGasto';
 import casaA from './dados/dinheiro-pwa.json';
 
@@ -89,4 +89,21 @@ describe('Extrato do mês', () => {
     expect(E.tipos.reduce((s, x) => s + x[1], 0)).toBeCloseTo(E.totalSaiu, 2);
     expect(totalDoMes(d, k, P.eu, P.hoje, v).M.renda).toBe(M.renda);
   });
+});
+
+describe('o tipo do gasto pelo nome', () => {
+  test.each([
+    ['iFood', '🍽️ Comer fora'],
+    ['Supermercado Extra', 'Mercado'],
+    ['Mercado Livre', '🛍️ Compras'],
+    ['Hotel em Paraty', '✈️ Viagem'],
+    ['Passagem de ônibus', 'Transporte'],
+    ['Ração do Thor', '🐶 Pet'],
+    ['Corte de cabelo', '💅 Beleza'],
+    ['Presente da Ana', '🎁 Presentes'],
+    ['Botijão de gás', '🏠 Casa'],
+    ['Curso de inglês', 'Educação'],
+    ['Cinema', '🎉 Lazer'],
+    ['Coisa qualquer', 'Outros'],
+  ])('%s', (t, esperado) => expect(tipoDoGasto(t)).toBe(esperado));
 });

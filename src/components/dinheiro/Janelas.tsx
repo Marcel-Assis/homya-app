@@ -7,7 +7,7 @@ import { Pressable, TextInput, View } from 'react-native';
 import { useTema } from '@/tema/TemaProvider';
 import { Bell, CalendarDays, Coins, CreditCard, Eye, FileText, Fuel, PieChart, Plus, QrCode, Receipt, Repeat, ShoppingCart, Tag, Trash2, User, Users, Wallet } from 'lucide-react-native';
 
-import { BarraDividida, Botao, Campo, CirculoDoItem, Escolha, Fichas, Grupo, Janela, Linha, LinhaChave, LinhaItem, Segmentado, Texto, Vazio, useAberta, useAviso } from '@/components/ui';
+import { BarraDividida, Botao, Campo, CirculoDoItem, Escolha, Grupo, Janela, Linha, LinhaChave, LinhaItem, Segmentado, Texto, Vazio, useAberta, useAviso } from '@/components/ui';
 import { CONTA_MAX, GASTO_MAX, repeteDe, useDadosDinheiro, useDinheiro, type FormConta, type Repete } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { lerValor } from '@/dados/regras/compras';
@@ -19,6 +19,7 @@ import {
   extratoDoMes,
   faturaDe,
   mesDinheiro,
+  avisoPouco,
   GASTO_TIPOS,
   lerDia,
   gastoNoCartao,
@@ -566,6 +567,7 @@ function Pagar({ c, k, aoFechar, aoAbrirConta }: { c: Conta; k: string; aoFechar
         autoFocus={!inicial}
         selectTextOnFocus
         erro={erro}
+        aviso={erro ? undefined : avisoPouco(valor)}
       />
       {c.currency && !p ? (
         <Nota>
@@ -971,7 +973,7 @@ function FormGasto({
         placeholder="0,00"
         autoFocus={!g && !inicial?.valor}
         erro={erros.valor}
-        aviso={!erros.valor && v0 != null && v0 > 0 && v0 < 5 ? 'Abaixo de R$ 5: confira a vírgula (180 é R$ 180,00; 1,80 é R$ 1,80).' : undefined}
+        aviso={erros.valor ? undefined : avisoPouco(valor)}
       />
       <Campo
         rotulo="Em quê"
@@ -984,8 +986,6 @@ function FormGasto({
         onSubmitEditing={salvar}
         erro={erros.titulo}
       />
-      {/* o tipo vem do nome e as fichas trocam com um toque (gastoCatsHtml) */}
-      <Fichas rotulo="Tipo" opcoes={tipos.map(x => [x, semEmoji(x)] as [string, string])} valor={tipoVale} aoTocar={setTipo} className="mb-2" />
       {lim ? <Nota>{`${semEmoji(tipoVale)}: ${limiteTxt(lim, brl)} em ${nomeMes(kDia)}.`}</Nota> : <View className="mb-4" />}
       {ehCarro ? (
         <Botao
@@ -998,6 +998,16 @@ function FormGasto({
       ) : null}
       {/* quando, como pagou e quem vê em linhas (Gus 22/10) */}
       <Grupo>
+        {/* o tipo vem do nome; a lista abre na linha, como nos Ajustes do iPhone (Gus 25/10: mais tipos sem poluir a janela) */}
+        <Escolha
+          titulo="Tipo"
+          icone={Tag}
+          opcoes={tipos.map(x => [x, semEmoji(x)] as [string, string])}
+          valor={tipoVale}
+          aoEscolher={x => (setTipo(x), lin.fechar())}
+          aberta={lin.aberta === 'tipo'}
+          aoAbrir={() => lin.abrir('tipo')}
+        />
         <Escolha
           titulo="Quando"
           icone={CalendarDays}
@@ -1180,6 +1190,7 @@ function Renda({ mes, aoFechar }: { mes: string; aoFechar: () => void }) {
         placeholder="0,00"
         autoFocus={!minha}
         erro={erros.valor}
+        aviso={erros.valor ? undefined : avisoPouco(valor, simbolo(moeda))}
       />
       <Grupo>
         <Escolha

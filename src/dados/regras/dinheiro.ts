@@ -5,7 +5,7 @@
    O "livre para gastar hoje" é a sobra do mês dividida pelos dias que faltam, contando hoje: o número que responde "posso gastar?". */
 import { deYmd, diaLocal, diasNoMes, mesChave, somarDias, somarMeses } from '@/lib/datas';
 import { carroNoMes, carroVence, valorDoItem, type Abastecimento, type Carro, type ItemCarro } from './carro';
-import type { Compra } from './compras';
+import { lerValor, type Compra } from './compras';
 import { contaNoMes, vencimento, type Conta, type Membro, type Pagamento } from './hoje';
 import { centavos, ehDividida, emReal, partesDaConta, partesPagas } from './partes';
 
@@ -391,10 +391,17 @@ export function novaRegra<R extends { recurring: boolean; yearly?: boolean | nul
 /* o tipo do gasto pelo nome, quando a pessoa não escolheu (GASTO_CATS do PWA) */
 export const GASTO_TIPOS: [string, RegExp][] = [
   ['🍽️ Comer fora', /\b(ifood|restaurante|lanche|padaria|almo[çc]o|jantar|pizza|caf[eé]|bar\b|delivery|rappi|sorvete|a[çc]a[ií])/i],
+  ['Mercado', /\b(supermercado|mercado(?! livre)|feira|hortifr|a[çc]ougue|sacol[ãa]o|atacad)/i],
+  ['✈️ Viagem', /\b(viagem|hotel|pousada|airbnb|hospedagem|passagem a[ée]rea)/i],
   ['Transporte', /\b(uber|99\b|[ôo]nibus|metr[ôo]|gasolina|combust[íi]vel|estacionamento|ped[áa]gio|t[áa]xi|passagem)/i],
   ['Saúde', /\b(farm[áa]cia|rem[ée]dio|consulta|exame|dentista|drogaria|academia)/i],
-  ['🎉 Lazer', /\b(cinema|show|ingresso|festa|passeio|viagem|jogo|livro)/i],
-  ['🛍️ Compras', /\b(roupa|sapato|t[êe]nis|presente|loja|shopping|amazon|shopee|mercado livre)/i],
+  ['🏠 Casa', /\b(m[óo]ve(l|is)|reforma|conserto|encanador|eletricista|botij[ãa]o|g[áa]s\b|diarista|faxina|material de constru|leroy)/i],
+  ['🐶 Pet', /\b(pet|ra[çc][ãa]o|veterin[áa]ri|banho e tosa|cobasi|petz)/i],
+  ['💅 Beleza', /\b(cabel|sal[ãa]o|manicure|unha|barb(eiro|earia)|maquiagem|perfume|est[ée]tica|depila)/i],
+  ['Educação', /\b(curso|apostila|material escolar|escola|faculdade|mensalidade)/i],
+  ['🎁 Presentes', /\b(presente|anivers[áa]rio|lembrancinha)/i],
+  ['🎉 Lazer', /\b(cinema|show|ingresso|festa|passeio|jogo|livro)/i],
+  ['🛍️ Compras', /\b(roupa|sapato|t[êe]nis|loja|shopping|amazon|shopee|mercado livre)/i],
 ];
 export const tipoDoGasto = (t: string) => GASTO_TIPOS.find(([, re]) => re.test(t))?.[0] ?? 'Outros';
 
@@ -462,3 +469,11 @@ export function lerDia(t: string, hoje: string) {
   return d > diasNoMes(`${s(a).slice(0, 8)}01`) ? null : s(a);
 }
 
+
+/* o aviso amarelo do campo de dinheiro (data-warn="valor pouco" do PWA): abaixo de R$ 5, quase sempre faltou um zero ou sobrou a vírgula */
+export function avisoPouco(t: string, simbolo = 'R$') {
+  const v = lerValor(t);
+  if (v == null || Number.isNaN(v) || !(v > 0) || v >= 5) return undefined;
+  const s = simbolo ? `${simbolo} ` : '';
+  return `Abaixo de ${s}5: confira a vírgula (180 é ${s}180,00; 1,80 é ${s}1,80).`;
+}

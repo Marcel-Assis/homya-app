@@ -9,6 +9,7 @@ import { Botao, Campo, Escolha, Grupo, Icone, Janela, LinhaChave, QuemVe, Segmen
 import { useCarro } from '@/dados/carro';
 import { useDados } from '@/dados/dados';
 import { lerValor } from '@/dados/regras/compras';
+import { avisoPouco } from '@/dados/regras/dinheiro';
 import {
   COMBUSTIVEIS,
   combustivel,
@@ -242,6 +243,7 @@ export function Abastecer({ l, c, aoFechar, inicial }: { l: Abastecimento | null
             placeholder="0,00"
             autoFocus={!l}
             erro={erro?.campo === 'valor' ? erro.frase : null}
+            aviso={erro?.campo === 'valor' ? undefined : avisoPouco(valor)}
           />
         </View>
         <View className="w-28">
@@ -397,6 +399,7 @@ function Verba({ c, aoFechar }: { c: Carro; aoFechar: () => void }) {
         keyboardType="decimal-pad"
         placeholder={litros ? '0' : '0,00'}
         erro={erro}
+        aviso={erro || litros ? undefined : avisoPouco(v)}
       />
       {litros && n && !Number.isNaN(n) && p ? (
         <Nota>{`${qtd(n, f)} a ${brl(p)} dá cerca de ${brl(n * p)} ${porPer}. Se o ${palavraUnidade(f)} subir, a verba sobe junto.`}</Nota>
@@ -588,6 +591,7 @@ function Item({ it, c, aoFechar, aoFeita }: { it: ItemCarro | null; c: Carro; ao
                 keyboardType="decimal-pad"
                 placeholder="0,00"
                 erro={erros.valor}
+                aviso={erros.valor ? undefined : avisoPouco(ultValor)}
               />
             </View>
           </View>

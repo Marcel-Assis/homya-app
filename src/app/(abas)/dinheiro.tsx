@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
-import { Car, ChartColumn, Check, ChevronLeft, ChevronRight, Coins, FileText, House, PieChart, Plus, Receipt, Repeat, ShoppingCart, Wallet, X } from 'lucide-react-native';
+import { Car, ChartColumn, Check, ChevronLeft, ChevronRight, Coins, FileText, House, PieChart, Plus, Receipt, Repeat, ShoppingCart, Trash2, Wallet, X } from 'lucide-react-native';
 
 import { GrupoGuardar, JanelaObjetivo } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
@@ -38,7 +38,7 @@ const VISTAS: [Vista, string][] = [
 export default function Dinheiro() {
   const { dados, eu, carregando, casaId } = useDados();
   const d = useDadosDinheiro();
-  const { pagarMes, despagar, acertar, dividirMercado } = useDinheiro();
+  const { pagarMes, despagar, acertar, dividirMercado, tirarConta } = useDinheiro();
   const aviso = useAviso();
   const router = useRouter();
   const hoje = hojeStr(),
@@ -135,6 +135,22 @@ export default function Dinheiro() {
         aoDesmarcar={() => tocarCirculo(x)}
         aoTocar={() => setConta({ c: x.c })}
         rotuloTocar={`Abrir ${x.c.title}`}
+        /* deslizar para a esquerda exclui (ou encerra a já paga), com Desfazer, como dentro da conta */
+        acoes={
+          dep || x.c.category === 'Guardar'
+            ? undefined
+            : [
+                {
+                  titulo: 'Excluir',
+                  icone: Trash2,
+                  perigo: true,
+                  aoTocar: () => {
+                    const r = tirarConta(x.c);
+                    aviso(r.encerrou ? `${x.c.title} encerrada: some dos próximos meses` : `${x.c.title} excluída`, { desfazer: r.desfazer });
+                  },
+                },
+              ]
+        }
       />
     );
   };

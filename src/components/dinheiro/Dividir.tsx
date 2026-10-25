@@ -11,7 +11,7 @@ import { Barra, Botao, Campo, Escolha, Grupo, Icone, LinhaChave, LinhaItem, Segm
 import { CONTA_MAX, useDadosDinheiro, useDinheiro, type Divisao } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { lerValor } from '@/dados/regras/compras';
-import { dividasDaConta, MOEDAS, pagamentoDe, partesDaConta } from '@/dados/regras/dinheiro';
+import { avisoPouco, dividasDaConta, MOEDAS, pagamentoDe, partesDaConta } from '@/dados/regras/dinheiro';
 import { calcDivGasto, FORA_MAX, idCurto, type FormDivGasto } from '@/dados/regras/dividirGasto';
 import type { Conta } from '@/dados/regras/hoje';
 import { centavos } from '@/dados/regras/partes';
@@ -244,6 +244,7 @@ export function PagarDividida({ c, k, total, aoFechar, aoAbrirConta }: { c: Cont
             keyboardType="decimal-pad"
             placeholder="0,00"
             erro={erros.conta}
+            aviso={erros.conta ? undefined : avisoPouco(valorConta)}
           />
           <Botao
             titulo="Anotar o valor"

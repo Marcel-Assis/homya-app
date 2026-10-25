@@ -87,7 +87,7 @@ test('pagar num toque só com valor certo; o tipo do gasto vem do nome', () => {
   expect(pagaNumToque(conta('a'), { v: 100, est: true })).toBe(false);
   expect(pagaNumToque(conta('a', { split: { parts: [1, 2] } }), { v: 100, est: false })).toBe(false);
   expect(tipoDoGasto('Uber pro trabalho')).toBe('Transporte');
-  expect(tipoDoGasto('Presente da Ana')).toBe('🛍️ Compras');
+  expect(tipoDoGasto('Tênis novo')).toBe('🛍️ Compras');
   expect(tipoDoGasto('Chaveiro')).toBe('Outros');
 });
 
