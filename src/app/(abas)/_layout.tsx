@@ -35,6 +35,14 @@ export default function Abas() {
             <Tabs.Screen name="analises" options={{ title: 'Análises' }} />
             <Tabs.Screen name="plano" options={{ title: 'Plano do mês' }} />
             <Tabs.Screen name="carro" options={{ title: 'Carro' }} />
+            <Tabs.Screen name="casa/notas" options={{ title: 'Anotações' }} />
+            <Tabs.Screen name="casa/nota/[id]" options={{ title: 'Anotação' }} getId={({ params }) => params?.id} />
+            <Tabs.Screen name="casa/pontos" options={{ title: 'Pontos e prêmios' }} />
+            <Tabs.Screen name="casa/mural" options={{ title: 'Mural' }} />
+            <Tabs.Screen name="casa/quem-fez" options={{ title: 'Quem fez o quê' }} />
+            <Tabs.Screen name="casa/morador/[id]" options={{ title: 'Morador' }} getId={({ params }) => params?.id} />
+            <Tabs.Screen name="casa/filmes" options={{ title: 'Filmes' }} />
+            <Tabs.Screen name="casa/filme/[id]" options={{ title: 'Filme' }} getId={({ params }) => params?.id} />
           </Tabs>
           <JanelaConvidarAgora />
         </SinoProvider>
