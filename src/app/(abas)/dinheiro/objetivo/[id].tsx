@@ -8,7 +8,7 @@ import { CalendarDays, CreditCard, PiggyBank, Plus, Target } from 'lucide-react-
 
 import { Barra, Barras, Bloco, Blocos, Botao, Campo, Grupo, Linha, Segmentado, Texto, Troca, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
-import { LinhaPlus, useTravas } from '@/components/eu/Plus';
+import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
 import { CapaNumero, Maiuscula, mesCurto } from '@/components/dinheiro/Paginas';
 import { JanelaEditarObjetivo, JanelaLancar, Lancamentos, SemLancamentos, useGuardar } from '@/components/dinheiro/Guardar';
@@ -128,14 +128,13 @@ export default function PaginaObjetivo() {
             {(graficos ? recentes : P.log).length ? (
               <Lancamentos g={g} log={graficos ? recentes : P.log} rotulo={graficos ? `Em ${nomeMes(desde)}` : 'Todos os lançamentos'} />
             ) : P.log.length ? (
-              <Vazio icone={divida ? CreditCard : PiggyBank} titulo={`Nada em ${nomeMes(desde)}`} texto={FRASE_HISTORICO} />
+              <Vazio icone={divida ? CreditCard : PiggyBank} titulo={`Nada em ${nomeMes(desde)}`} texto={divida ? 'Nenhum pagamento neste mês ainda.' : 'Nada guardado neste mês ainda.'} />
             ) : (
               <SemLancamentos g={g} />
             )}
-            {graficos ? (
-              <LinhaPlus titulo="Meses anteriores e a previsão no Homya Plus" motivo={`${FRASE_HISTORICO} O saldo mês a mês, quando chega e simular outro valor também.`} />
-            ) : P.log.length ? (
-              <>
+            {graficos && P.log.some(x => x.dia < desde) ? <LinhaPlus titulo="Meses anteriores no Homya Plus" motivo={FRASE_HISTORICO} /> : null}
+            {P.log.length ? (
+              <PreviaPlus titulo="O saldo e a previsão no Homya Plus" motivo="O saldo mês a mês, quando o objetivo chega e simular outro valor por mês são do Homya Plus.">
                 <Grupo brilho rotulo="Saldo mês a mês">
                   <View className="px-4 py-4">
                     <Barras
@@ -166,7 +165,7 @@ export default function PaginaObjetivo() {
                     />
                   </>
                 ) : null}
-              </>
+              </PreviaPlus>
             ) : null}
           </>
         )}

@@ -1,10 +1,10 @@
 /* Peças das páginas dedicadas de Dinheiro (Gus, 25/10): a capa com o número que decide, o mês (‹ outubro ›) e a evolução dos
-   gastos (★ Homya Plus). Sem peça nova: Capa, Segmentado, Barras, Blocos e as travas do Plus (LinhaPlus, VazioPlus). */
+   gastos (★ Homya Plus). Sem peça nova: Capa, Segmentado, Barras, Blocos e as travas do Plus (LinhaPlus, PreviaPlus). */
 import { Pressable, TextInput, View } from 'react-native';
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react-native';
 
 import { Barras, Bloco, Blocos, Capa, Grupo, Icone, Texto } from '@/components/ui';
-import { LinhaPlus, useTravas, VazioPlus } from '@/components/eu/Plus';
+import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
@@ -69,23 +69,14 @@ export function useDesdeDosGastos() {
 }
 
 /* a evolução (★ Plus): o que saiu mês a mês, a comparação com o mês passado, onde mais subiu e a média por dia.
-   cat: só uma categoria (a página dela). No Grátis, a linha "Ver com o Plus" no lugar. */
+   cat: só uma categoria (a página dela). No Grátis, a evolução de verdade, borrada, com o convite do Plus por cima. */
 export function EvolucaoDosGastos({ k, vista, cat }: { k: string; vista: Vista; cat?: string }) {
   const d = useDadosDinheiro();
   const { eu } = useDados();
-  const { graficos } = useTravas();
-  if (graficos)
-    return (
-      <VazioPlus
-        titulo="A evolução no Homya Plus"
-        texto={`Veja ${cat ? semEmoji(cat) : 'o que saiu'} mês a mês, a comparação com o mês passado, onde mais subiu e a média por dia.`}
-        motivo="A evolução dos gastos é do Homya Plus."
-      />
-    );
   const X = evolucaoDosGastos(d, k, eu ?? '', hojeStr(), vista, MESES_DOS_GASTOS + 1, cat);
   const mesPassado = nomeMes(somarMeses(k, -1));
   return (
-    <>
+    <PreviaPlus titulo="A evolução dos gastos no Homya Plus" motivo="A evolução dos gastos é do Homya Plus.">
       <Grupo brilho rotulo="Mês a mês" nota={X.media ? `A linha tracejada é a média dos meses antes de ${nomeMes(k)}.` : undefined}>
         <View className="px-4 py-4">
           <Barras
@@ -105,7 +96,7 @@ export function EvolucaoDosGastos({ k, vista, cat }: { k: string; vista: Vista; 
           {`O que mais subiu: ${semEmoji(X.subiu.c)}, ${brl(X.subiu.mais)} a mais que em ${mesPassado}.`}
         </Texto>
       ) : null}
-    </>
+    </PreviaPlus>
   );
 }
 

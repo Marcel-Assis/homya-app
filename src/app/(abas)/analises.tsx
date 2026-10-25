@@ -9,7 +9,7 @@ import { ChartPie, ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { BarraDividida, Barras, Bloco, Blocos, Grupo, Icone, Linha, LinhaItem, Rosca, FiltroFichas, Segmentado, Texto, Troca, Vazio, corDaFatia } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { PainelCotacoes } from '@/components/dinheiro/Cotacoes';
-import { useTravas, VazioPlus } from '@/components/eu/Plus';
+import { PreviaPlus } from '@/components/eu/Plus';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { analiseDoMes, anoDinheiro, porPessoa, type Fatia } from '@/dados/regras/analises';
@@ -39,7 +39,6 @@ export default function Analises() {
   const d = useDadosDinheiro();
   const { cores } = useTema();
   const router = useRouter();
-  const travas = useTravas();
   const q = useLocalSearchParams<{ k?: string; vista?: Vista }>();
   const hoje = hojeStr(),
     agora = mesChave(),
@@ -83,16 +82,11 @@ export default function Analises() {
     </View>
   );
 
-  /* no Grátis (Gus, 25/10), as análises inteiras são do Homya Plus; o dólar e o euro do dia continuam livres */
-  if (travas.graficos)
-    return (
-      <Tela titulo="Análises" voltar={['Dinheiro', '/dinheiro']} aba="dinheiro">
-        <VazioPlus titulo="Análises no Homya Plus" texto="Veja para onde foi o dinheiro, mês a mês e no ano, e quem pagou quanto." motivo="As análises e os gráficos são do Homya Plus." />
-        <PainelCotacoes />
-      </Tela>
-    );
+  /* no Grátis (Gus, 25/10), as análises inteiras são do Homya Plus: aparecem de verdade, borradas, com o convite por cima;
+     o dólar e o euro do dia continuam livres */
   return (
     <Tela titulo="Análises" voltar={['Dinheiro', '/dinheiro']} aba="dinheiro">
+      <PreviaPlus titulo="Análises no Homya Plus" motivo="As análises e os gráficos são do Homya Plus." altura={680}>
       <View className="mb-3">
         <Segmentado
           rotulo="Período"
@@ -282,6 +276,7 @@ export default function Analises() {
           )
         ) : null}
       </Troca>
+      </PreviaPlus>
       {/* zona 6: as cotações, recolhidas, só para consulta */}
       <PainelCotacoes />
     </Tela>

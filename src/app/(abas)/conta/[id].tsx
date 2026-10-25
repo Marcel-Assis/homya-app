@@ -8,7 +8,7 @@ import { CalendarDays, Check, Circle, CircleCheck, Eye, FileText, Repeat, Tag, T
 
 import { Barras, Bloco, Blocos, Botao, Grupo, Linha, LinhaItem, Segmentado, Texto, Troca, Vazio, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
-import { LinhaPlus, useTravas } from '@/components/eu/Plus';
+import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
 import { CapaNumero, Maiuscula, mesCurto } from '@/components/dinheiro/Paginas';
 import { CodigoParaPagar } from '@/components/dinheiro/Dividir';
@@ -186,10 +186,9 @@ export default function PaginaConta() {
             ) : (
               <Vazio icone={FileText} titulo="Nenhum mês ainda" texto="Quando a conta for paga, cada mês aparece aqui com quem pagou e se foi em dia." />
             )}
-            {graficos ? (
-              <LinhaPlus titulo="Meses anteriores e o ano no Homya Plus" motivo={`${FRASE_HISTORICO} O gráfico do ano, a média e o total também.`} />
-            ) : ANO ? (
-              <>
+            {graficos && H.some(x => histDesde && x.k < histDesde) ? <LinhaPlus titulo="Meses anteriores no Homya Plus" motivo={FRASE_HISTORICO} /> : null}
+            {ANO ? (
+              <PreviaPlus titulo="Quanto a conta variou no Homya Plus" motivo="O gráfico do ano, a média e o total são do Homya Plus.">
                 <Grupo brilho rotulo="Quanto variou">
                   <View className="px-4 py-4">
                     <Barras
@@ -210,7 +209,7 @@ export default function PaginaConta() {
                   <Bloco className="w-[48.5%]" rotulo="Média" valor={brl(ANO.media)} detalhe={`${ANO.n} ${ANO.n === 1 ? 'mês pago' : 'meses pagos'}`} />
                   <Bloco className="w-[48.5%]" rotulo="No total" valor={brl(ANO.total)} detalhe={ANO.menor !== ANO.maior ? `de ${brl(ANO.menor)} a ${brl(ANO.maior)}` : 'sempre igual'} />
                 </Blocos>
-              </>
+              </PreviaPlus>
             ) : null}
           </>
         )}
