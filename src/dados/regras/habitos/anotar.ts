@@ -15,7 +15,7 @@ import { cfgDe, duracao, fmt, lerNumero, num, type Ctx, type Habito } from './ba
 import { km, ritmo } from './corrida';
 import type { Extra } from './dieta';
 import { ESTUDO, daVez, hm } from './estudo';
-import { livroAtual, paginas } from './leitura';
+import { livroAtual, livros, naEstante, paginas } from './leitura';
 import { meusAtivos } from './progresso';
 import { horasDeSono } from './sono';
 
@@ -28,8 +28,24 @@ export type AcaoHabito =
   | { k: 'estudo'; min: number; sid: string | null }
   | { k: 'numero'; n: number }
   | { k: 'marcar'; n: number };
-/* o que a parte vira no hábito: titulo e detalhe para "O que eu entendi"; falta: a frase que diz como escrever (não grava) */
-export type LeituraHabito = { goal: string; nome: string; titulo: string; detalhe: string; ja: boolean; falta: string | null; acao: AcaoHabito };
+/* o que a pessoa muda na própria linha quando a leitura falha (Gus, 25/10): o hábito (quando há dois do mesmo tipo), o livro, a
+   matéria e os números (quanto e kcal, ml, km e tempo, páginas, horas, vezes) */
+export type Ajuste = { goal?: string; livro?: string; sid?: string; q?: number; k?: number; ml?: number; km?: number; min?: number; n?: number; h?: number };
+export type CampoAjuste = { k: 'q' | 'k' | 'ml' | 'km' | 'min' | 'n' | 'h'; rotulo: string; valor: number; decimal: boolean };
+export type EscolhaAjuste = { k: 'goal' | 'livro' | 'sid'; rotulo: string; valor: string; opcoes: [string, string][] };
+/* o que a parte vira no hábito: titulo e detalhe para "O que eu entendi"; falta: a frase que diz como escrever (não grava);
+   campos e escolhas: o que dá para mudar tocando na linha */
+export type LeituraHabito = {
+  goal: string;
+  nome: string;
+  titulo: string;
+  detalhe: string;
+  ja: boolean;
+  falta: string | null;
+  acao: AcaoHabito;
+  campos: CampoAjuste[];
+  escolhas: EscolhaAjuste[];
+};
 
 const maiuscula = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 const N = '(\\d+(?:[.,]\\d+)?)';
@@ -45,6 +61,7 @@ export function lerMinutos(f: string) {
   return m ? +m[1] : 0;
 }
 const relogio = (h: string, m?: string) => `${String(+h % 24).padStart(2, '0')}:${m ?? '00'}`;
+const r2 = (n: number) => Math.round(n * 100) / 100;
 
 /* ---------- dieta: o que comeu fora do plano ---------- */
 const COMI = /^(?:eu\s+)?(?:comi|almocei|jantei|lanchei|belisquei|tomei\s+caf[eé]\s+com)\s+(.+)$/;
@@ -71,7 +88,7 @@ function achar(nome: string): ItemBase | null {
     .join(' ');
   return daBase(nome) ?? daBase(sing) ?? buscarAlimentos(nome, 1).find(x => dobrar(x.n).startsWith(dobrar(sing))) ?? null;
 }
-function fora(g: Habito, resto: string, bruto: string): LeituraHabito {
+function fora(resto: string): AcaoHabito {
   const { nome, q, u, kcal } = lerComida(resto),
     b = achar(nome),
     medida = b?.u ?? u ?? 'un';
@@ -81,22 +98,13 @@ function fora(g: Habito, resto: string, bruto: string): LeituraHabito {
     if (b.u === 'un' && u === 'g' && b.w) qn = Math.round((q / b.w) * 10) / 10;
     else if (b.u !== 'un' && (u === null || u === 'un')) qn = b.q * q;
   }
-  const m = b ? nutrientes(b, qn) : { k: 0, p: 0, c: 0, g: 0 },
-    k = kcal > 0 ? kcal : m.k,
-    n = maiuscula(b ? b.n : nome).slice(0, 30);
-  const x: Extra = { id: Math.random().toString(36).slice(2, 7), n, q: qn, u: medida, k, p: m.p, c: m.c, g: m.g };
-  const falta = !nome
-    ? 'Escreva o que comeu, como "comi uma coxinha".'
-    : k > 0 && k <= 5000
-      ? null
-      : k > 5000
-        ? 'Confira as kcal, de 1 a 5.000.'
-        : `O Homya não conhece "${nome}": escreva as kcal, como "${dobrar(bruto).trim()} 200 kcal".`;
-  return { goal: g.id, nome: g.title, titulo: n, detalhe: k > 0 ? `${fmt(k)} kcal fora do plano` : 'fora do plano · kcal a anotar', ja: false, falta, acao: { k: 'fora', xs: [x] } };
+  const m = b ? nutrientes(b, qn) : { k: 0, p: 0, c: 0, g: 0 };
+  const x: Extra = { id: Math.random().toString(36).slice(2, 7), n: maiuscula(b ? b.n : nome).slice(0, 30), q: qn, u: medida, k: kcal > 0 ? kcal : m.k, p: m.p, c: m.c, g: m.g };
+  return { k: 'fora', xs: [x] };
 }
 
 /* ---------- água ---------- */
-function agua(g: Habito, c: Ctx, f: string): LeituraHabito | null {
+function agua(g: Habito, f: string): AcaoHabito | null {
   const copo = num(g.cfg?.cup) || AGUA.cup;
   const m = f.match(new RegExp(`${N}\\s*(ml|l|litros?|copos?|garrafas?)(?![a-z])`));
   let v = 0;
@@ -106,100 +114,40 @@ function agua(g: Habito, c: Ctx, f: string): LeituraHabito | null {
     if (e) v = numero(e[1]) * (/^copo/.test(e[2]) ? copo : /^garrafa/.test(e[2]) ? 500 : 1000);
     else if (/(?:^|\s)(?:bebi|tomei)\s/.test(f) || /^agua$/.test(f)) v = copo;
   }
-  if (!(v > 0)) return null;
-  const novo = aguaDoDia(g, c, c.hoje) + v;
-  return {
-    goal: g.id,
-    nome: g.title,
-    titulo: `${ml(v)} de água`,
-    detalhe: `fica ${ml(novo)} hoje${num(g.target) ? ` de ${ml(num(g.target))}` : ''}`,
-    ja: false,
-    falta: v > 10000 ? 'Confira a quantidade: até 10 L de uma vez.' : null,
-    acao: { k: 'agua', ml: Math.round(v) },
-  };
+  return v > 0 ? { k: 'agua', ml: Math.round(v) } : null;
 }
 
 /* ---------- leitura, corrida, sono e estudo ---------- */
-function leitura(g: Habito, f: string): LeituraHabito | null {
+function leitura(g: Habito, f: string): AcaoHabito | null {
   const b = livroAtual(g),
     pg = f.match(/(?:ate\s+a\s+)?pagina\s+(\d+)/),
     n = f.match(/(\d+)\s*(?:paginas|pags?|pgs?)(?![a-z])/);
   if (!pg && !n) return null;
-  const ate = pg && b && !n ? +pg[1] : null,
-    lidas = ate != null ? ate - (b!.at || 0) : n ? +n[1] : 0;
-  const falta =
-    b?.n && ate != null && ate > b.n
-      ? `O livro tem ${fmt(b.n)} páginas: escreva uma página até essa.`
-      : !(lidas > 0 && lidas <= 2000)
-        ? ate != null
-          ? `Escreva uma página depois da ${fmt(b!.at || 0)}.`
-          : 'Escreva quantas páginas leu, como "li 20 páginas".'
-        : null;
-  return {
-    goal: g.id,
-    nome: g.title,
-    titulo: paginas(Math.max(0, lidas)),
-    detalhe: b ? `em ${b.t}${ate != null ? ` · até a página ${fmt(ate)}` : ''}` : 'leitura de hoje',
-    ja: false,
-    falta,
-    acao: { k: 'paginas', n: lidas, pg: ate, livro: b?.id ?? null },
-  };
+  const ate = pg && b && !n ? +pg[1] : null;
+  return { k: 'paginas', n: ate != null ? ate - (b!.at || 0) : n ? +n[1] : 0, pg: ate, livro: b?.id ?? null };
 }
-function corrida(g: Habito, f: string): LeituraHabito | null {
+function corrida(f: string): AcaoHabito | null {
   const m = f.match(new RegExp(`${N}\\s*(?:km|quilometros?)(?![a-z])`));
   if (!m) return null;
-  const d = numero(m[1]),
-    t = f.slice((m.index ?? 0) + m[0].length),
-    min = Math.round(lerMinutos(t) * 100) / 100;
-  return {
-    goal: g.id,
-    nome: g.title,
-    titulo: `${km(d)} de corrida`,
-    detalhe: min ? `${hm(min)} · ${ritmo(min, d).replace(' por km', '/km')}` : 'hoje, sem o tempo',
-    ja: false,
-    falta: !(d > 0 && d < 300) ? 'Escreva a distância em km, como "corri 5 km".' : min && !(min >= 1 && min < 1440) ? 'Escreva o tempo como "em 32 min".' : null,
-    acao: { k: 'corrida', km: d, min },
-  };
+  return { k: 'corrida', km: numero(m[1]), min: r2(lerMinutos(f.slice((m.index ?? 0) + m[0].length))) };
 }
-function sono(g: Habito, c: Ctx, f: string): LeituraHabito | null {
+function sono(f: string): AcaoHabito | null {
   const p = f.match(/(?:das?\s+)?(\d{1,2})(?:[:h](\d{2})?)?\s*(?:h(?:oras?)?)?\s*(?:as|ate)\s+(\d{1,2})(?:[:h](\d{2})?)?/);
-  let bed: string | null = null,
-    wake: string | null = null,
-    h = 0;
   if (p) {
-    bed = relogio(p[1], p[2]);
-    wake = relogio(p[3], p[4]);
-    h = horasDeSono(bed, wake);
-  } else {
-    const r = f.match(/(\d{1,2}):(\d{2})(?!\d)/); // "dormi 7:30" são horas, não minutos
-    h = Math.round(((r ? +r[1] * 60 + +r[2] : lerMinutos(f)) / 60) * 12) / 12;
+    const bed = relogio(p[1], p[2]),
+      wake = relogio(p[3], p[4]);
+    return { k: 'sono', h: horasDeSono(bed, wake), bed, wake };
   }
-  if (!(h > 0)) return null;
-  const ja = c.entradas.some(e => e.goal_id === g.id && e.user_id === c.eu && e.on_day === c.hoje);
-  return {
-    goal: g.id,
-    nome: g.title,
-    titulo: `Noite de ${duracao(h)}`,
-    detalhe: ja ? 'a noite de hoje já está anotada' : bed ? `${bed} até ${wake}` : 'a noite de hoje',
-    ja,
-    falta: !(h >= 1 && h <= 16) ? 'Confira: a noite precisa ter de 1 a 16 horas.' : null,
-    acao: { k: 'sono', h, bed, wake },
-  };
+  const r = f.match(/(\d{1,2}):(\d{2})(?!\d)/), // "dormi 7:30" são horas, não minutos
+    h = Math.round(((r ? +r[1] * 60 + +r[2] : lerMinutos(f)) / 60) * 12) / 12;
+  return h > 0 ? { k: 'sono', h, bed: null, wake: null } : null;
 }
-function estudo(g: Habito, c: Ctx, f: string): LeituraHabito | null {
+function estudo(g: Habito, c: Ctx, f: string): AcaoHabito | null {
   const min = Math.round(lerMinutos(f));
   if (!min) return null;
   const x = cfgDe(g, ESTUDO),
     m = x.subj.find(s => s.n && new RegExp(`(?:^|\\s)${dobrar(s.n).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![a-z])`).test(f)) ?? daVez(g, c, x);
-  return {
-    goal: g.id,
-    nome: g.title,
-    titulo: `${hm(min)} de estudo`,
-    detalhe: m ? `em ${m.n}` : 'estudo de hoje',
-    ja: false,
-    falta: !(min >= 1 && min <= 600) ? 'Escreva quantos minutos, de 1 a 600.' : null,
-    acao: { k: 'estudo', min, sid: m?.id ?? null },
-  };
+  return { k: 'estudo', min, sid: m?.id ?? null };
 }
 
 /* ---------- do seu jeito: pelo nome do hábito ---------- */
@@ -212,66 +160,176 @@ const casaNome = (titulo: string, f: string) => {
     ts = f.replace(/[^a-z0-9 ]/g, ' ').split(/\s+/);
   return ws.length > 0 && ws.every(w => ts.some(t => t.startsWith(w.slice(0, 5))));
 };
-function doSeuJeito(g: Habito, c: Ctx, f: string): LeituraHabito | null {
-  if (!casaNome(g.title, f)) return null;
+const DO_SEU_JEITO = ['habit', 'count', 'number'];
+function doSeuJeito(g: Habito, f: string): AcaoHabito | null {
   const v = f.match(/(?:^|\s)(\d+(?:[.,]\d+)?)(?=\s|$|[a-z])/),
     n = v ? num(lerNumero(v[1])) : 0;
-  if (g.kind === 'number') {
-    if (!v) return null;
-    return { goal: g.id, nome: g.title, titulo: `${fmt(n)}${g.unit ? ` ${g.unit}` : ''}`, detalhe: `em ${g.title}`, ja: false, falta: null, acao: { k: 'numero', n } };
+  if (g.kind === 'number') return v ? { k: 'numero', n } : null;
+  return { k: 'marcar', n: g.kind === 'count' && n > 0 ? Math.round(n) : 1 };
+}
+
+/* ---------- o ajuste na linha ---------- */
+function ajustar(a: AcaoHabito, aj: Ajuste): AcaoHabito {
+  const tem = (v: number | undefined): v is number => v != null && Number.isFinite(v);
+  if (a.k === 'fora') {
+    const x = a.xs[0],
+      b = achar(x.n),
+      q = tem(aj.q) ? aj.q : x.q;
+    const m = tem(aj.q) && b ? nutrientes(b, q) : { k: x.k, p: x.p, c: x.c, g: x.g };
+    return { k: 'fora', xs: [{ ...x, q, ...m, k: tem(aj.k) ? Math.round(aj.k) : m.k }] };
   }
+  if (a.k === 'agua') return tem(aj.ml) ? { k: 'agua', ml: Math.round(aj.ml) } : a;
+  if (a.k === 'corrida') return { k: 'corrida', km: tem(aj.km) ? aj.km : a.km, min: tem(aj.min) ? aj.min : a.min };
+  if (a.k === 'paginas') {
+    const outro = aj.livro != null && aj.livro !== a.livro;
+    return tem(aj.n) || outro ? { k: 'paginas', n: tem(aj.n) ? Math.round(aj.n) : a.n, pg: null, livro: aj.livro ?? a.livro } : a;
+  }
+  if (a.k === 'sono') return tem(aj.h) ? { k: 'sono', h: aj.h, bed: null, wake: null } : a;
+  if (a.k === 'estudo') return { k: 'estudo', min: tem(aj.min) ? Math.round(aj.min) : a.min, sid: aj.sid ?? a.sid };
+  return tem(aj.n) ? { ...a, n: a.k === 'marcar' ? Math.round(aj.n) : aj.n } : a;
+}
+
+/* ---------- o que aparece na linha ---------- */
+function descrever(g: Habito, c: Ctx, a: AcaoHabito, mesmos: Habito[]): LeituraHabito {
+  const base = { goal: g.id, nome: g.title, acao: a, ja: false };
+  const qual: EscolhaAjuste[] = mesmos.length > 1 ? [{ k: 'goal', rotulo: 'Em qual hábito', valor: g.id, opcoes: mesmos.map(h => [h.id, h.title] as [string, string]) }] : [];
+  if (a.k === 'fora') {
+    const x = a.xs[0];
+    return {
+      ...base,
+      titulo: x.n || 'Fora do plano',
+      detalhe: x.k > 0 ? `${fmt(x.k)} kcal fora do plano` : 'fora do plano · kcal a anotar',
+      falta: !x.n
+        ? 'Escreva o que comeu, como "comi uma coxinha".'
+        : !(x.q > 0)
+          ? 'Escreva quanto comeu.'
+          : x.k > 5000
+            ? 'Confira as kcal, de 1 a 5.000.'
+            : x.k > 0
+              ? null
+              : `O Homya não conhece "${x.n}": toque na linha e escreva as kcal.`,
+      campos: [
+        { k: 'q', rotulo: `Quanto (${x.u === 'un' ? 'unidades' : x.u})`, valor: x.q, decimal: true },
+        { k: 'k', rotulo: 'Kcal', valor: x.k, decimal: false },
+      ],
+      escolhas: qual,
+    };
+  }
+  if (a.k === 'agua') {
+    const novo = aguaDoDia(g, c, c.hoje) + a.ml;
+    return {
+      ...base,
+      titulo: `${ml(a.ml)} de água`,
+      detalhe: `fica ${ml(novo)} hoje${num(g.target) ? ` de ${ml(num(g.target))}` : ''}`,
+      falta: !(a.ml > 0 && a.ml <= 10000) ? 'Confira a quantidade: de 1 ml a 10 L de uma vez.' : null,
+      campos: [{ k: 'ml', rotulo: 'Quanto (ml)', valor: a.ml, decimal: false }],
+      escolhas: qual,
+    };
+  }
+  if (a.k === 'corrida')
+    return {
+      ...base,
+      titulo: `${km(a.km)} de corrida`,
+      detalhe: a.min && a.km > 0 ? `${hm(a.min)} · ${ritmo(a.min, a.km).replace(' por km', '/km')}` : 'hoje, sem o tempo',
+      falta: !(a.km > 0 && a.km < 300) ? 'Escreva a distância em km, como "corri 5 km".' : a.min && !(a.min >= 1 && a.min < 1440) ? 'Escreva o tempo como "em 32 min".' : null,
+      campos: [
+        { k: 'km', rotulo: 'Distância (km)', valor: a.km, decimal: true },
+        { k: 'min', rotulo: 'Tempo (min)', valor: a.min, decimal: true },
+      ],
+      escolhas: qual,
+    };
+  if (a.k === 'paginas') {
+    const b = a.livro ? livros(g).find(x => x.id === a.livro) : null,
+      lendo = naEstante(g, 'lendo');
+    return {
+      ...base,
+      titulo: paginas(Math.max(0, a.n)),
+      detalhe: b ? `em ${b.t}${a.pg != null ? ` · até a página ${fmt(a.pg)}` : ''}` : 'leitura de hoje',
+      falta:
+        b?.n && a.pg != null && a.pg > b.n
+          ? `O livro tem ${fmt(b.n)} páginas: escreva uma página até essa.`
+          : !(a.n > 0 && a.n <= 2000)
+            ? a.pg != null && b
+              ? `Escreva uma página depois da ${fmt(b.at || 0)}.`
+              : 'Escreva quantas páginas leu, como "li 20 páginas".'
+            : null,
+      campos: [{ k: 'n', rotulo: 'Páginas', valor: a.n, decimal: false }],
+      escolhas: [...qual, ...(lendo.length > 1 ? [{ k: 'livro' as const, rotulo: 'Livro', valor: a.livro ?? '', opcoes: lendo.map(x => [x.id, x.t] as [string, string]) }] : [])],
+    };
+  }
+  if (a.k === 'sono') {
+    const ja = c.entradas.some(e => e.goal_id === g.id && e.user_id === c.eu && e.on_day === c.hoje);
+    return {
+      ...base,
+      ja,
+      titulo: `Noite de ${duracao(a.h)}`,
+      detalhe: ja ? 'a noite de hoje já está anotada' : a.bed ? `${a.bed} até ${a.wake}` : 'a noite de hoje',
+      falta: !(a.h >= 1 && a.h <= 16) ? 'Confira: a noite precisa ter de 1 a 16 horas.' : null,
+      campos: ja ? [] : [{ k: 'h', rotulo: 'Horas', valor: a.h, decimal: true }],
+      escolhas: qual,
+    };
+  }
+  if (a.k === 'estudo') {
+    const S = cfgDe(g, ESTUDO).subj,
+      m = S.find(s => s.id === a.sid);
+    return {
+      ...base,
+      titulo: `${hm(a.min)} de estudo`,
+      detalhe: m ? `em ${m.n}` : 'estudo de hoje',
+      falta: !(a.min >= 1 && a.min <= 600) ? 'Escreva quantos minutos, de 1 a 600.' : null,
+      campos: [{ k: 'min', rotulo: 'Minutos', valor: a.min, decimal: false }],
+      escolhas: [...qual, ...(S.length > 1 ? [{ k: 'sid' as const, rotulo: 'Matéria', valor: a.sid ?? '', opcoes: S.map(s => [s.id, s.n] as [string, string]) }] : [])],
+    };
+  }
+  if (a.k === 'numero')
+    return {
+      ...base,
+      titulo: `${fmt(a.n)}${g.unit ? ` ${g.unit}` : ''}`,
+      detalhe: `em ${g.title}`,
+      falta: null,
+      campos: [{ k: 'n', rotulo: g.unit ? `Quanto (${g.unit})` : 'Quanto', valor: a.n, decimal: true }],
+      escolhas: qual,
+    };
   const feito = g.kind === 'habit' && c.entradas.some(e => e.goal_id === g.id && e.user_id === c.eu && e.on_day === c.hoje);
-  const vezes = g.kind === 'count' && n > 0 ? Math.round(n) : 1;
   return {
-    goal: g.id,
-    nome: g.title,
-    titulo: g.title,
-    detalhe: feito ? 'já marcado hoje' : g.kind === 'count' ? `+${vezes} hoje` : 'marcar hoje',
+    ...base,
     ja: feito,
-    falta: vezes > 1000 ? 'Confira o número: até 1.000 de uma vez.' : null,
-    acao: { k: 'marcar', n: vezes },
+    titulo: g.title,
+    detalhe: feito ? 'já marcado hoje' : g.kind === 'count' ? `+${a.n} hoje` : 'marcar hoje',
+    falta: !(a.n >= 1 && a.n <= 1000) ? 'Confira o número: de 1 a 1.000 de uma vez.' : null,
+    campos: g.kind === 'count' ? [{ k: 'n', rotulo: 'Vezes', valor: a.n, decimal: false }] : [],
+    escolhas: qual,
   };
 }
 
-/* a parte num dos seus hábitos ativos, ou null */
-export function lerHabito(bruto: string, c: Ctx): LeituraHabito | null {
+/* a parte num dos seus hábitos ativos, ou null; aj: o que a pessoa mudou na linha (o hábito escolhido vale entre os do mesmo tipo) */
+export function lerHabito(bruto: string, c: Ctx, aj: Ajuste = {}): LeituraHabito | null {
   const f = dobrar(bruto).replace(/\s+/g, ' ').trim();
   if (!f || /r\$|\d\s*reais(?![a-z])/.test(f)) return null;
-  const H = meusAtivos(c),
-    de = (k: string) => H.find(g => g.kind === k);
-  const dieta = de('diet'),
-    comi = f.match(COMI);
-  if (comi && dieta && !/(?:^|\s)agua(?![a-z])/.test(f)) return fora(dieta, comi[1], bruto);
-  const ag = de('water');
-  if (ag && /(?:^|\s)(?:agua|bebi)(?![a-z])/.test(f)) {
-    const r = agua(ag, c, f);
-    if (r) return r;
-  }
-  const run = de('run');
-  if (run && /^(?:eu\s+)?(?:corri|corrida|correr)(?![a-z])/.test(f)) {
-    const r = corrida(run, f);
-    if (r) return r;
-  }
-  const read = de('read');
-  if (read && /^(?:eu\s+)?(?:li|lido|leitura|ler)(?![a-z])/.test(f)) {
-    const r = leitura(read, f);
-    if (r) return r;
-  }
-  const sleep = de('sleep');
-  if (sleep && /^(?:eu\s+)?(?:dormi|sono)(?![a-z])/.test(f)) {
-    const r = sono(sleep, c, f);
-    if (r) return r;
-  }
-  const est = de('study');
-  if (est && /^(?:eu\s+)?(?:estudei|estudo|estudar)(?![a-z])/.test(f)) {
-    const r = estudo(est, c, f);
-    if (r) return r;
-  }
-  for (const g of H.filter(x => x.kind === 'habit' || x.kind === 'count' || x.kind === 'number')) {
-    const r = doSeuJeito(g, c, f);
-    if (r) return r;
-  }
-  return null;
+  const H = meusAtivos(c);
+  const pronto = (k: string, a: (g: Habito) => AcaoHabito | null): LeituraHabito | null => {
+    const mesmos = H.filter(g => g.kind === k),
+      g = mesmos.find(x => x.id === aj.goal) ?? mesmos[0];
+    const acao = g ? a(g) : null;
+    return g && acao ? descrever(g, c, ajustar(acao, aj), mesmos) : null;
+  };
+  const comi = f.match(COMI);
+  const r =
+    (comi && !/(?:^|\s)agua(?![a-z])/.test(f) ? pronto('diet', () => fora(comi[1])) : null) ??
+    (/(?:^|\s)(?:agua|bebi)(?![a-z])/.test(f) ? pronto('water', g => agua(g, f)) : null) ??
+    (/^(?:eu\s+)?(?:corri|corrida|correr)(?![a-z])/.test(f) ? pronto('run', () => corrida(f)) : null) ??
+    (/^(?:eu\s+)?(?:li|lido|leitura|ler)(?![a-z])/.test(f) ? pronto('read', g => leitura(g, f)) : null) ??
+    (/^(?:eu\s+)?(?:dormi|sono)(?![a-z])/.test(f) ? pronto('sleep', () => sono(f)) : null) ??
+    (/^(?:eu\s+)?(?:estudei|estudo|estudar)(?![a-z])/.test(f) ? pronto('study', g => estudo(g, c, f)) : null);
+  if (r) return r;
+  /* do seu jeito: pelo nome; escolhido na linha, vale o escolhido (entre os do seu jeito do mesmo tipo) */
+  const seus = H.filter(x => DO_SEU_JEITO.includes(x.kind));
+  const casou = seus.find(g => casaNome(g.title, f));
+  if (!casou) return null;
+  const mesmos = seus.filter(x => x.kind === casou.kind),
+    g = mesmos.find(x => x.id === aj.goal) ?? casou,
+    acao = doSeuJeito(g, f);
+  return acao ? descrever(g, c, ajustar(acao, aj), mesmos) : null;
 }
 
 /* várias partes no mesmo hábito viram uma gravação só ("comi coxinha e pão de queijo", "bebi 500 ml, bebi 300 ml"): os fora do

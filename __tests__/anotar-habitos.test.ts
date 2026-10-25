@@ -96,3 +96,26 @@ test('partes no mesmo hábito viram uma gravação só', () => {
 test('"e meia" não separa a parte', () => {
   expect(lerTexto('estudei 1 hora e meia, corri 5 km e li 10 páginas', anot()).map(p => p.titulo)).toEqual(['1h30 de estudo', '5 km de corrida', '10 páginas']);
 });
+test('ajustar na linha: a quantidade refaz as kcal; as kcal escritas valem', () => {
+  const c = ctx();
+  expect(lerHabito('comi uma coxinha', c, { q: 2 })!.acao).toMatchObject({ xs: [{ q: 2, k: 464 }] });
+  expect(lerHabito('comi uma coxinha', c, { q: 2, k: 400 })!.acao).toMatchObject({ xs: [{ q: 2, k: 400 }] });
+  const bolo = lerHabito('comi um bolinho da tia', c, { k: 180 })!;
+  expect(bolo.falta).toBeNull();
+  expect(bolo.campos.map(x => x.k)).toEqual(['q', 'k']);
+  expect(lerHabito('corri 5 km em 30 min', c, { km: 6 })!.detalhe).toBe('30 min · 5:00/km');
+  expect(lerHabito('dormi 7h', c, { h: 8 })!.titulo).toBe('Noite de 8h');
+  expect(lerHabito('estudei 40 min', c, { sid: 'm1', min: 50 })!.acao).toEqual({ k: 'estudo', min: 50, sid: 'm1' });
+});
+test('com dois hábitos do mesmo tipo, a linha deixa escolher em qual entra', () => {
+  const c = ctx([], [...HABITOS, H('w2', 'water', 'Água do treino')]);
+  const l = lerHabito('bebi 500 ml', c)!;
+  expect(l.goal).toBe('w');
+  expect(l.escolhas[0]).toMatchObject({ k: 'goal', opcoes: [['w', 'Água'], ['w2', 'Água do treino']] });
+  expect(lerHabito('bebi 500 ml', c, { goal: 'w2' })!.goal).toBe('w2');
+  expect(lerHabito('bebi 500 ml', ctx())!.escolhas).toEqual([]);
+  const livros = ctx([], HABITOS.map(g => (g.kind === 'read' ? { ...g, cfg: { books: [{ id: 'a', t: 'Torto arado', n: 264, at: 118 }, { id: 'b', t: 'Itamar', n: 100, at: 10 }], cur: 'a' } } : g)));
+  const li = lerHabito('li 20 páginas', livros)!;
+  expect(li.escolhas.find(e => e.k === 'livro')!.opcoes.map(o => o[0]).sort()).toEqual(['a', 'b']);
+  expect(lerHabito('li 20 páginas', livros, { livro: 'b' })!.detalhe).toBe('em Itamar');
+});

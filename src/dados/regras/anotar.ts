@@ -3,7 +3,7 @@
    ou tarefa) e tira do texto o que entendeu (dia, hora, valor, quantidade). A pessoa vê o que foi entendido e troca o tipo
    num toque antes de gravar: tarefa, compra, conta, compromisso, gasto do dia a dia, abastecimento (só com carro) e registro num
    dos seus hábitos ("comi uma coxinha", "corri 5 km": a leitura mora em habitos/anotar.ts e chega pelo Contexto). A ideia vem depois. */
-import type { LeituraHabito } from './habitos/anotar';
+import type { Ajuste, LeituraHabito } from './habitos/anotar';
 import { brl, curto, deYmd, diaFalado, diasNoMes, hojeStr, hora, mesChave, somarDias, somarMeses } from '@/lib/datas';
 
 export type TipoParte = 'tarefa' | 'compra' | 'conta' | 'compromisso' | 'gasto' | 'abastecer' | 'habito';
@@ -40,7 +40,7 @@ export type Contexto = {
   frequentes: string[];
   contas?: string[];
   carro?: { combustivel: string; preco: (f: string) => number } | null;
-  habito?: (bruto: string) => LeituraHabito | null;
+  habito?: (bruto: string, aj?: Ajuste) => LeituraHabito | null;
 };
 
 /* sem acento e em minúsculas, do mesmo tamanho (as posições valem no texto original) */
@@ -270,8 +270,9 @@ export function adivinhar(bruto: string, ctx: Contexto, hoje = hojeStr()): TipoP
 }
 
 /* ---------- o que cada parte vira ---------- */
-export function parte(bruto: string, tipo: TipoParte, ctx: Contexto, hoje = hojeStr()): Parte {
-  const h = tipo === 'habito' ? ctx.habito?.(bruto) : null;
+/* aj: o que a pessoa mudou na linha do hábito (o hábito, o livro, os números) */
+export function parte(bruto: string, tipo: TipoParte, ctx: Contexto, hoje = hojeStr(), aj?: Ajuste): Parte {
+  const h = tipo === 'habito' ? ctx.habito?.(bruto, aj) : null;
   if (h) return { tipo: 'habito', bruto, titulo: h.titulo, detalhe: h.detalhe, ja: h.ja, h };
   if (tipo === 'habito') tipo = 'tarefa';
   if (tipo === 'compra') {
