@@ -346,6 +346,10 @@ export const votosAbertos = (c: CtxCasa, jogo = true) =>
       (!c.membros.length || c.membros.some(m => m.user_id === v.created_by)) &&
       (v.kind !== 'goal' || jogo),
   );
+/* a votação aberta para tirar a tarefa, e se você pode propor (canAskRemove do PWA): responsável, tarefa da casa, aberta, de outra pessoa */
+export const votoDaTarefa = (c: CtxCasa, t: Tarefa) => votosAbertos(c).find(v => v.kind === 'task' && v.task_id === t.id) ?? null;
+export const podeProporTirar = (c: CtxCasa, t: Tarefa) =>
+  !ehDependente(c.membros.find(m => m.user_id === c.eu)) && !t.private && t.status === 'open' && !!t.created_by && t.created_by !== c.eu && !votoDaTarefa(c, t);
 export const meuVoto = (c: CtxCasa, v: Voto) => (v.yes_ids.includes(c.eu) ? 'sim' : v.no_ids.includes(c.eu) ? 'nao' : null);
 /* com 2 ou mais responsáveis (ou sendo dependente), mudar a meta e o prêmio vira proposta */
 export const metaPedeVoto = (c: CtxCasa) => ehDependente(c.membros.find(m => m.user_id === c.eu)) || eleitores(c).length > 1;

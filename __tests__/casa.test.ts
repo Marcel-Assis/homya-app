@@ -1,5 +1,5 @@
 /* A Casa no app novo: o Dia da faxina (o horário de cada passo), a linha curta de cada cômodo e o "Na casa" */
-import { horariosDaFaxina, naCasa, pedidosDaCasa, resumoDoComodo, tarefaDaFaxina, INFO_VAZIA, type CtxCasa } from '../src/dados/regras/casa';
+import { horariosDaFaxina, naCasa, pedidosDaCasa, podeProporTirar, resumoDoComodo, tarefaDaFaxina, votoDaTarefa, INFO_VAZIA, type CtxCasa, type Voto } from '../src/dados/regras/casa';
 
 const hoje = '2026-10-21';
 const membros = [
@@ -118,4 +118,16 @@ test('para você responder: só as votações em que é a sua vez, a que fecha h
   /* sem Pontos e ranking, a de meta não aparece; o dependente não vota */
   expect(pedidosDaCasa(c, false).map(x => x.id)).toEqual(['hoje']);
   expect(pedidosDaCasa({ ...c, membros: [{ ...membros[0], role: 'dependent' }, membros[1]] })).toEqual([]);
+});
+
+test('propor tirar a tarefa: só a de outra pessoa, da casa e aberta, por responsável, e uma votação por vez', () => {
+  const dela = t('Lavar o carro', hoje, { created_by: 'ma' });
+  expect(podeProporTirar(ctx(), dela)).toBe(true);
+  expect(podeProporTirar(ctx(), { ...dela, created_by: 'eu' })).toBe(false);
+  expect(podeProporTirar(ctx(), { ...dela, private: true })).toBe(false);
+  expect(podeProporTirar(ctx(), { ...dela, status: 'done' })).toBe(false);
+  expect(podeProporTirar(ctx({ membros: [{ ...membros[0], role: 'dependent' }, membros[1]] }), dela)).toBe(false);
+  const v = { id: 'v', kind: 'task', task_id: dela.id, change: null, created_by: 'eu', yes_ids: ['eu'], no_ids: [], status: 'open', created_at: hoje + 'T10:00:00Z', ends_at: '2026-10-23T10:00:00Z' } as Voto;
+  expect(votoDaTarefa(ctx({ votos: [v] }), dela)).toBe(v);
+  expect(podeProporTirar(ctx({ votos: [v] }), dela)).toBe(false);
 });
