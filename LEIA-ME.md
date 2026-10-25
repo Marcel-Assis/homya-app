@@ -74,8 +74,9 @@ As linhas da Casa que abrem uma página (`MaisDaCasa`, em `src/components/casa/M
   envia uma cópia, arquiva e exclui com Desfazer. A de outra pessoa abre só para ler (`notes`).
 - **Pontos e prêmios**: a liga entre casas (`house_ranking`), a missão em dupla, a sequência e a loja de prêmios (`reward_shop`).
 - **Mural**: regras da casa e comunicados.
-- **Filmes**: busca no TMDB (a função `filmes` do servidor; sem internet, entra só com o nome), Para ver e Assistidos por
-  gênero, a sessão com quem vai, a nota de cada um e a média da casa (`movies`, `movie_people`).
+- **Filmes**: o campo "Anotar filme" (o nome e, se quiser, o ano no fim: "Duna 2021"; sem busca de fora, o TMDB saiu em 25/10),
+  Para ver | Histórico. Para ver: a sessão com quem vai e o resto. Histórico: os assistidos por mês, com a média da casa e a sua
+  nota (1 a 5 estrelas); anotar ali entra como visto hoje e abre para a nota (`movies`, `movie_people`).
 - **Quem fez o quê**: Casa em dia, Harmonia, quem fez cada tarefa e as semanas da casa.
 - **Editar casa**: emoji, nome, título e borda da casa (só os liberados: `my_house_titles` e `house_unlocks`) e a chave das
   ligas. As bordas da casa (`src/components/bordas/casa.ts`) aparecem no avatar da casa (`AvatarCasa`), também na liga.
