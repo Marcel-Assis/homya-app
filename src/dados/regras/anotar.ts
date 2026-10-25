@@ -1,10 +1,12 @@
 /* O Anotar (o + do menu), sem tela e sem rede (testado em __tests__/anotar.test.ts). Como o campo Anotar do PWA (js/anotar.js):
    separa o texto em partes (vírgula, ";", quebra de linha e " e "), adivinha o tipo de cada uma (conta, compromisso, compra
    ou tarefa) e tira do texto o que entendeu (dia, hora, valor, quantidade). A pessoa vê o que foi entendido e troca o tipo
-   num toque antes de gravar: tarefa, compra, conta, compromisso, gasto do dia a dia e abastecimento (só com carro). A ideia vem depois. */
+   num toque antes de gravar: tarefa, compra, conta, compromisso, gasto do dia a dia, abastecimento (só com carro) e registro num
+   dos seus hábitos ("comi uma coxinha", "corri 5 km": a leitura mora em habitos/anotar.ts e chega pelo Contexto). A ideia vem depois. */
+import type { LeituraHabito } from './habitos/anotar';
 import { brl, curto, deYmd, diaFalado, diasNoMes, hojeStr, hora, mesChave, somarDias, somarMeses } from '@/lib/datas';
 
-export type TipoParte = 'tarefa' | 'compra' | 'conta' | 'compromisso' | 'gasto' | 'abastecer';
+export type TipoParte = 'tarefa' | 'compra' | 'conta' | 'compromisso' | 'gasto' | 'abastecer' | 'habito';
 export const TIPOS: [TipoParte, string][] = [
   ['tarefa', 'Tarefa'],
   ['compra', 'Compra'],
@@ -12,9 +14,11 @@ export const TIPOS: [TipoParte, string][] = [
   ['compromisso', 'Compromisso'],
   ['gasto', 'Gasto'],
   ['abastecer', 'Abastecer'],
+  ['habito', 'Hábito'],
 ];
-/* os tipos que a pessoa pode trocar: Abastecer só com carro cadastrado */
-export const tiposDe = (ctx: Contexto) => TIPOS.filter(t => t[0] !== 'abastecer' || !!ctx.carro);
+/* os tipos que a pessoa pode trocar: Abastecer só com carro cadastrado; Hábito só quando a parte entra num dos seus hábitos */
+export const tiposDe = (ctx: Contexto, bruto?: string) =>
+  TIPOS.filter(t => (t[0] !== 'abastecer' || !!ctx.carro) && (t[0] !== 'habito' || (bruto != null && !!ctx.habito?.(bruto))));
 export const MAX_PARTES = 12;
 
 export type Parte =
@@ -24,11 +28,20 @@ export type Parte =
   | { tipo: 'compromisso'; bruto: string; titulo: string; dia: string; hora: string | null; detalhe: string }
   | { tipo: 'gasto'; bruto: string; titulo: string; valor: number | null; dia: string; detalhe: string }
   /* combustivel: g gasolina · e etanol · d diesel; preco: o do litro (dos litros escritos ou do último abastecimento) */
-  | { tipo: 'abastecer'; bruto: string; titulo: string; combustivel: string; valor: number | null; litros: number | null; preco: number | null; detalhe: string };
+  | { tipo: 'abastecer'; bruto: string; titulo: string; combustivel: string; valor: number | null; litros: number | null; preco: number | null; detalhe: string }
+  /* h: em qual hábito entra e o quê (habitos/anotar.ts); ja: o hábito já marcado hoje, ou a noite já anotada */
+  | { tipo: 'habito'; bruto: string; titulo: string; detalhe: string; ja: boolean; h: LeituraHabito };
 
 /* o que a casa já tem, para não repetir e para reconhecer produtos */
 /* carro: o carro da casa, com o combustível mais usado e o preço do litro de cada um no último abastecimento */
-export type Contexto = { lista: string[]; frequentes: string[]; contas?: string[]; carro?: { combustivel: string; preco: (f: string) => number } | null };
+/* habito: a leitura da parte nos seus hábitos ativos (lerHabito com o Ctx dos hábitos), ou null */
+export type Contexto = {
+  lista: string[];
+  frequentes: string[];
+  contas?: string[];
+  carro?: { combustivel: string; preco: (f: string) => number } | null;
+  habito?: (bruto: string) => LeituraHabito | null;
+};
 
 /* sem acento e em minúsculas, do mesmo tamanho (as posições valem no texto original) */
 export const dobrar = (s: string) => s.split('').map(c => c.normalize('NFD')[0] || c).join('').toLowerCase();
@@ -73,6 +86,10 @@ export function separar(texto: string) {
   for (let i = 0; i < xs.length; i += 2) {
     const p = xs[i].trim(), sep = xs[i - 1] || '';
     if (!p) continue;
+    if (out.length && /\se\s/i.test(sep) && /^meia(?![a-z])/i.test(dobrar(p))) {
+      out[out.length - 1] += ` e ${p}`; // "1 hora e meia" continua junto
+      continue;
+    }
     if (out.length && SO_DIAS.test(dobrar(p))) {
       out[out.length - 1] += `${/,/.test(sep) ? ',' : ' e'} ${p}`; // "seg, qua e sex" continua junto
       continue;
@@ -244,6 +261,7 @@ export function adivinhar(bruto: string, ctx: Contexto, hoje = hojeStr()): TipoP
   const Q = lerQuando(bruto, hoje), quando = !!(Q.dia || Q.hora || Q.repete), mes = /tod[oa]\s+m[eê]s|mensal/.test(f);
   if (ctx.carro && COMBUSTIVEL.test(f) && num && !diaConta && !mes) return 'abastecer';
   if (pagar || (diaConta && (valor || nomeConta)) || (nomeConta && num)) return 'conta';
+  if (ctx.habito?.(bruto)) return 'habito'; // "comi uma coxinha", "corri 5 km", "li 20 páginas": verbo de registro, sem reais
   if (!Q.repete && (Q.dia || Q.hora) && EV.test(f)) return 'compromisso';
   // "padaria 12,50": valor sem dia de vencimento nem nome de conta; "uber 25": número solto com palavra de gasto
   if (!diaConta && !mes && (valor || (num && (GASTO.test(f) || COMBUSTIVEL.test(f))))) return 'gasto';
@@ -253,6 +271,9 @@ export function adivinhar(bruto: string, ctx: Contexto, hoje = hojeStr()): TipoP
 
 /* ---------- o que cada parte vira ---------- */
 export function parte(bruto: string, tipo: TipoParte, ctx: Contexto, hoje = hojeStr()): Parte {
+  const h = tipo === 'habito' ? ctx.habito?.(bruto) : null;
+  if (h) return { tipo: 'habito', bruto, titulo: h.titulo, detalhe: h.detalhe, ja: h.ja, h };
+  if (tipo === 'habito') tipo = 'tarefa';
   if (tipo === 'compra') {
     const { titulo, qtd } = lerQtd(bruto), ja = ctx.lista.some(x => chaveProduto(x) === chaveProduto(titulo));
     return { tipo, bruto, titulo, qtd, ja, detalhe: ja ? 'já está na lista' : qtd ? `${qtd} na lista` : 'na lista de compras' };
@@ -286,6 +307,7 @@ export function parte(bruto: string, tipo: TipoParte, ctx: Contexto, hoje = hoje
 
 /* o que falta para gravar a parte, numa frase que diz como escrever (o erro fica embaixo do campo); null: pode gravar */
 export function faltaNaParte(p: Parte): string | null {
+  if (p.tipo === 'habito') return p.h.falta;
   if (p.tipo === 'gasto' && !(p.valor && p.valor > 0)) return `Escreva quanto foi o gasto, como "${p.titulo.toLowerCase()} 25".`;
   if (p.tipo === 'abastecer' && !(p.valor && p.valor > 0)) return 'Escreva quanto foi o abastecimento, como "gasolina 200".';
   if (p.tipo === 'abastecer' && !(p.preco && p.preco > 0)) return 'Escreva os litros também, como "gasolina 40 l 240": é o primeiro abastecimento.';

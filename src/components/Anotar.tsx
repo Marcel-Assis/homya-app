@@ -1,22 +1,29 @@
 /* Anotar (o + do menu, em qualquer tela): um campo só para "leite, luz dia 10, lixo terça". Enquanto a pessoa escreve,
    aparece o que o Homya entendeu de cada parte (Nielsen 1, status à vista); tocar no tipo troca (compra, conta, tarefa,
    compromisso, gasto, abastecer) antes de gravar (Nielsen 3 e 5). Grava pela fila, fecha na hora e o aviso tem Desfazer.
-   O mesmo campo busca no Homya ("carro", "pix": "Abrir no Homya") e, vazio, mostra as fichas de criar (Gus, 21/10; Criar.tsx). */
+   O mesmo campo busca no Homya ("carro", "pix": "Abrir no Homya") e, vazio, mostra as fichas de criar (Gus, 21/10; Criar.tsx).
+   Também registra nos seus hábitos (Gus, 25/10): "comi uma coxinha" entra como fora do plano, "corri 5 km" na corrida; vazio,
+   as fichas de Registrar abrem a página de cada hábito que pede algo hoje. */
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import { CalendarDays, CircleCheck, Fuel, Receipt, ShoppingCart, Wallet, type LucideIcon } from 'lucide-react-native';
+import { CalendarDays, CircleCheck, Fuel, Receipt, ShoppingCart, Sparkles, Wallet, type LucideIcon } from 'lucide-react-native';
 
 import { JanelasDoCriar, useIrPara, useMostrar } from '@/components/Criar';
 import { Botao, Campo, Fichas, Grupo, Icone, Janela, Linha, Texto, useAviso } from '@/components/ui';
 import { ATALHOS, buscar, type Destino } from '@/dados/regras/busca';
 import { useDados } from '@/dados/dados';
-import { MAX_PARTES, faltaNaParte, parte, separar, adivinhar, tiposDe, type Parte, type TipoParte } from '@/dados/regras/anotar';
+import { useAnotarHabitos } from '@/dados/anotarHabitos';
+import { useCtxHabitos } from '@/dados/habitos';
+import { lerHabito } from '@/dados/regras/habitos/anotar';
+import { meusAtivos, pedeHoje } from '@/dados/regras/habitos';
+import { MAX_PARTES, TIPOS as TIPOS_TODOS, faltaNaParte, parte, separar, adivinhar, tiposDe, type Parte, type TipoParte } from '@/dados/regras/anotar';
 import { carroDe, combustivel, preco } from '@/dados/regras/carro';
 
-const ICONE: Record<TipoParte, LucideIcon> = { tarefa: CircleCheck, compra: ShoppingCart, conta: Wallet, compromisso: CalendarDays, gasto: Receipt, abastecer: Fuel };
+const ICONE: Record<TipoParte, LucideIcon> = { tarefa: CircleCheck, compra: ShoppingCart, conta: Wallet, compromisso: CalendarDays, gasto: Receipt, abastecer: Fuel, habito: Sparkles };
 const NOME: Record<TipoParte, [string, string]> = { tarefa: ['tarefa', 'tarefas'], compra: ['compra', 'compras'], conta: ['conta', 'contas'], compromisso: ['compromisso', 'compromissos'],
   gasto: ['gasto', 'gastos'],
   abastecer: ['abastecimento', 'abastecimentos'],
+  habito: ['registro', 'registros'],
 };
 
 const Ctx = createContext<() => void>(() => {});
@@ -32,6 +39,8 @@ export function resumo(ps: Parte[]) {
 
 function JanelaAnotar({ aoFechar, aoIr }: { aoFechar: () => void; aoIr: (d: Destino) => void }) {
   const { dados, anotar } = useDados();
+  const hc = useCtxHabitos();
+  const anotarHabitos = useAnotarHabitos();
   const aviso = useAviso();
   const [texto, setTexto] = useState('');
   const [trocas, setTrocas] = useState<Record<number, TipoParte>>({});
@@ -43,9 +52,10 @@ function JanelaAnotar({ aoFechar, aoIr }: { aoFechar: () => void; aoIr: (d: Dest
       frequentes: dados.frequentes.map(f => f.title),
       contas: dados.contas.filter(x => x.active).map(x => x.title),
       carro: c ? { combustivel: combustivel(c, ls), preco: (f: string) => preco(c, ls, f) } : null,
+      habito: hc ? (b: string) => lerHabito(b, hc) : undefined,
     };
-  }, [dados]);
-  const TIPOS = useMemo(() => tiposDe(ctx), [ctx]);
+  }, [dados, hc]);
+  const habitos = useMemo(() => (hc ? meusAtivos(hc).filter(g => g.kind !== 'tasks' && pedeHoje(g, hc)) : []), [hc]);
   const brutos = useMemo(() => separar(texto), [texto]);
   const partes = useMemo(() => brutos.map((b, i) => parte(b, trocas[i] ?? adivinhar(b, ctx), ctx)), [brutos, trocas, ctx]);
   const novas = partes.filter(p => !('ja' in p && p.ja));
@@ -54,7 +64,9 @@ function JanelaAnotar({ aoFechar, aoIr }: { aoFechar: () => void; aoIr: (d: Dest
   const atalhos = ATALHOS.filter(mostrar);
 
   const trocar = (i: number) => {
-    const at = partes[i].tipo, k = TIPOS.findIndex(t => t[0] === at);
+    const TIPOS = tiposDe(ctx, brutos[i]),
+      at = partes[i].tipo,
+      k = TIPOS.findIndex(t => t[0] === at);
     setTrocas(t => ({ ...t, [i]: TIPOS[(k + 1) % TIPOS.length][0] }));
   };
   const gravar = () => {
@@ -62,9 +74,13 @@ function JanelaAnotar({ aoFechar, aoIr }: { aoFechar: () => void; aoIr: (d: Dest
     if (!novas.length) return setErro('Tudo isso já estava anotado. Confira na lista ou em Dinheiro.');
     const falta = novas.map(faltaNaParte).find(Boolean);
     if (falta) return setErro(falta);
-    const r = anotar(partes);
+    const hs = novas.flatMap(p => (p.tipo === 'habito' ? [p] : []));
+    const r = anotar(partes.filter(p => p.tipo !== 'habito')),
+      voltaH = hs.length ? anotarHabitos(hs.map(p => p.h)) : null;
     aoFechar();
-    aviso(`Anotado: ${resumo(novas)}`, { desfazer: r.desfazer });
+    /* um registro só diz onde entrou: "Coxinha: 290 kcal fora do plano · Dieta" */
+    const frase = novas.length === 1 && hs.length === 1 ? `${hs[0].titulo}: ${hs[0].detalhe}` : `Anotado: ${resumo(novas)}`;
+    aviso(frase, { desfazer: () => (r.desfazer(), voltaH?.()) });
   };
 
   return (
@@ -110,7 +126,7 @@ function JanelaAnotar({ aoFechar, aoIr }: { aoFechar: () => void; aoIr: (d: Dest
                 className="min-h-toque justify-center">
                 <View className="rounded-full border border-input px-3 py-1">
                   <Texto estilo="detalhe" className="font-media">
-                    {TIPOS.find(t => t[0] === p.tipo)![1]}
+                    {TIPOS_TODOS.find(t => t[0] === p.tipo)![1]}
                   </Texto>
                 </View>
               </Pressable>
@@ -121,8 +137,21 @@ function JanelaAnotar({ aoFechar, aoIr }: { aoFechar: () => void; aoIr: (d: Dest
         <>
           <Texto estilo="detalhe" tom="suave" className="mb-6 px-2">
             Separe com vírgula. O Homya entende compra, conta com valor e dia, gasto com valor, compromisso e tarefa com dia e hora.
-            Para achar algo, escreva o nome, como “carro” ou “pix”.
+            {habitos.length ? ' E registra nos seus hábitos, como “comi uma coxinha” ou “corri 5 km”.' : ''} Para achar algo, escreva o nome, como “carro” ou “pix”.
           </Texto>
+          {habitos.length ? (
+            <View className="mb-6">
+              <Texto estilo="rotulo" tom="suave" className="mb-2 px-4" accessibilityRole="header">
+                Registrar
+              </Texto>
+              <Fichas
+                rotulo="Registrar"
+                opcoes={habitos.slice(0, 6).map(g => [g.id, g.title] as [string, string])}
+                valor={null}
+                aoTocar={id => aoIr({ rota: `/habito/${id}` })}
+              />
+            </View>
+          ) : null}
           {atalhos.length ? (
             <View className="mb-6">
               <Texto estilo="rotulo" tom="suave" className="mb-2 px-4" accessibilityRole="header">
