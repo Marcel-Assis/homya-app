@@ -18,6 +18,8 @@ const plataforma = () => (Platform.OS === 'ios' ? 'ios' : Platform.OS === 'andro
 const kVista = (uid: string) => `homya-novidades-${uid}`;
 
 /* os avisos e as respostas: lidos ao abrir o Eu; sem internet, fica o que veio da última vez */
+export type Equipe = ReturnType<typeof useEquipe>;
+
 export function useEquipe() {
   const { sessao } = useSessao();
   const uid = sessao?.user.id ?? null;

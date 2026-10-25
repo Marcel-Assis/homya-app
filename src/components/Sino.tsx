@@ -1,20 +1,23 @@
 /* O sino, à direita do topo de toda tela. Número só do que é para você responder (os pedidos de todas as áreas, em
    regras/pedidos.ts, e a tarefa que alguém passou para você até você abrir o sino); o que alguém da casa fez e você não viu
-   acende só um ponto. Abre a janela Avisos, que o Hoje também abre (a linha "Para você responder"): por isso a janela, e as
+   acende só um ponto, como a versão nova ("Novo no Homya", depois de "Para você responder", leva às Novidades). Abre a janela Avisos, que o Hoje também abre (a linha "Para você responder"): por isso a janela, e as
    páginas que um pedido abre, moram no SinoProvider, uma só para todas as abas. */
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Bell, CircleCheck } from 'lucide-react-native';
+import { Bell, CircleCheck, Megaphone } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { JanelaFilmes } from '@/components/casa/Filmes';
 import { JanelaNotas } from '@/components/casa/Notas';
 import { LinhaPedido } from '@/components/casa/Pedido';
 import { JanelaPontos } from '@/components/casa/Pontos';
+import { JanelaNovidades } from '@/components/eu/Ajuda';
 import { JanelaPerfil } from '@/components/eu/Perfil';
-import { Grupo, Icone, Janela, Texto } from '@/components/ui';
+import { Grupo, Icone, Janela, Linha, Texto } from '@/components/ui';
 import { daCasaHoje, useDados } from '@/dados/dados';
+import { useEquipe } from '@/dados/equipe';
+import { NOVIDADES } from '@/dados/regras/ajuda';
 import { usePedidos } from '@/dados/pedidos';
 import { numeroDoSino, type Pedido } from '@/dados/regras/pedidos';
 import { ler, gravar } from '@/lib/guardado';
@@ -22,7 +25,7 @@ import { CtxDoSino, useSino } from './SinoCtx';
 
 const CHAVE = 'homya-sino-visto';
 
-type Pagina = 'notas' | 'filmes' | 'pontos' | 'perfil' | null;
+type Pagina = 'notas' | 'filmes' | 'pontos' | 'perfil' | 'novidades' | null;
 const Ctx = CtxDoSino;
 export { useSino };
 
@@ -36,8 +39,10 @@ export function SinoProvider({ children }: { children: ReactNode }) {
     ler<string>(CHAVE, '').then(setVisto);
   }, []);
   const pedidos = usePedidos(visto);
+  const equipe = useEquipe();
   const casa = daCasaHoje(dados, eu);
-  const novo = casa.some(c => c.completed_at > visto);
+  /* o ponto: alguém da casa fez algo que você não viu, ou a versão nova (some ao abrir as Novidades) */
+  const novo = casa.some(c => c.completed_at > visto) || equipe.novidade;
   const nome = (id: string) => dados.membros.find(m => m.user_id === id)?.display_name ?? 'Alguém';
   const abrir = useCallback(() => {
     setAberta(true);
@@ -58,7 +63,7 @@ export function SinoProvider({ children }: { children: ReactNode }) {
     [router],
   );
   const n = numeroDoSino(pedidos);
-  const valor = useMemo(() => ({ abrir, irPara, novo, n, pedidos }), [abrir, irPara, novo, n, pedidos]);
+  const valor = useMemo(() => ({ abrir, irPara, novo, n, pedidos, equipe }), [abrir, irPara, novo, n, pedidos, equipe]);
   const fechar = () => setPagina(null);
   return (
     <Ctx.Provider value={valor}>
@@ -76,6 +81,20 @@ export function SinoProvider({ children }: { children: ReactNode }) {
             </View>
           )}
         </Grupo>
+        {equipe.novidade ? (
+          <Grupo rotulo="Novo no Homya">
+            <Linha
+              icone={Megaphone}
+              titulo="Novidades"
+              valor={`Versão ${NOVIDADES[0]?.v ?? ''}`}
+              aoTocar={() => {
+                setAberta(false);
+                equipe.verNovidades();
+                setTimeout(() => setPagina('novidades'), 350);
+              }}
+            />
+          </Grupo>
+        ) : null}
         {casa.length ? (
           <Grupo rotulo="Na casa hoje">
             {casa.slice(0, 20).map(c => {
@@ -99,6 +118,7 @@ export function SinoProvider({ children }: { children: ReactNode }) {
       <JanelaFilmes aberta={pagina === 'filmes'} aoFechar={fechar} />
       <JanelaPontos aberta={pagina === 'pontos'} aoFechar={fechar} />
       <JanelaPerfil aberta={pagina === 'perfil'} inicial="bordas" aoFechar={fechar} />
+      <JanelaNovidades aberta={pagina === 'novidades'} avisos={equipe.avisos} aoFechar={fechar} />
     </Ctx.Provider>
   );
 }
@@ -108,7 +128,7 @@ export function Sino() {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={n ? `Avisos: ${n} para você responder` : novo ? 'Avisos: tem novidade da casa' : 'Avisos'}
+      accessibilityLabel={n ? `Avisos: ${n} para você responder` : novo ? 'Avisos: tem novidade' : 'Avisos'}
       onPress={abrir}
       className="min-h-toque min-w-toque items-end justify-center">
       <View>

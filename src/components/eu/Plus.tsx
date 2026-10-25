@@ -10,6 +10,9 @@ import { PLAN_HIST_MESES } from '@/dados/regras/planos';
 import { mesChave, somarMeses } from '@/lib/datas';
 import { JanelaPlanos } from './Planos';
 
+/* criar além do limite de hábitos (que conta também os projetos e o juntar dinheiro), em qualquer porta: o Eu, o + e a Busca */
+export const FRASE_HABITOS = 'Você chegou ao limite de hábitos do Grátis. O que já existe continua igual.';
+
 /* gratis: no Grátis com os planos ligados (mais de uma casa, bordas); graficos: os gráficos e as análises estão trancados;
    histDesde: o primeiro mês que o Grátis vê ("AAAA-MM-01"), ou null */
 export function useTravas() {

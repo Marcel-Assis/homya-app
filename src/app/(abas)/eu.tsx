@@ -31,7 +31,8 @@ import { inicio } from '@/dados/regras/habitos';
 import { ideias, type Ideia } from '@/dados/regras/habitos/ideias';
 import { NOTAS_SEMANA, notaDa, resumoDoMes } from '@/dados/regras/habitos/mes';
 import { useSessao } from '@/dados/sessao';
-import { temSenha, useEquipe } from '@/dados/equipe';
+import { useSino } from '@/components/SinoCtx';
+import { temSenha } from '@/dados/equipe';
 import { naoVistas } from '@/dados/regras/ajuda';
 import { usePerfil } from '@/dados/perfil';
 import { bordaDe, nomeDaBorda } from '@/dados/regras/perfil';
@@ -39,7 +40,8 @@ import { PLAN_NAME } from '@/dados/regras/planos';
 
 export default function Eu() {
   const { casa, casas, sessao, sair } = useSessao();
-  const equipe = useEquipe();
+  /* a mesma equipe do sino: abrir as Novidades aqui apaga o ponto do sino também */
+  const { equipe } = useSino();
   const { dados } = useDados();
   const baixar = useBaixarDados();
   const { ctx } = useHabitos();
