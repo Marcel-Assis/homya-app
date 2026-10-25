@@ -4,6 +4,7 @@
    prontas e as necessidades escolhidas, guardadas no aparelho para o Hoje mostrar os primeiros passos. */
 import { hojeStr } from '@/lib/datas';
 import { gravar } from '@/lib/guardado';
+import { pedirConvite } from './convite';
 import { chamarFuncao, gravarLinha, novoId } from './fila';
 import { supabase } from './supabase';
 import { aplicarDe, TRES, type Caminho, type Respostas } from './regras/boasvindas';
@@ -45,6 +46,8 @@ export async function comecarCasa(
       : { erro: 'Não deu para criar a casa agora. Tente de novo.' };
   }
   if (c === 'criar') await aplicar(id, r, eu);
+  /* quem mora junto: a janela "Casa criada!" pede o convite uma vez */
+  if (c === 'criar' && !aplicarDe(r).sozinho) pedirConvite(id);
   return { id };
 }
 

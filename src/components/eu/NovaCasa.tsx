@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { Botao, Campo, Segmentado, Texto } from '@/components/ui';
+import { pedirConvite } from '@/dados/convite';
 import { useSessao } from '@/dados/sessao';
 import { supabase } from '@/dados/supabase';
 
@@ -37,6 +38,7 @@ export function NovaCasa({ inicial = 'criar', fixo, apelidoInicial = '', aoEntra
       if (r.status === 0) return setErro({ geral: 'Sem internet. Conecte e tente de novo.' });
       return setErro(modo === 'entrar' ? { codigo: 'Esse código não abriu nenhuma casa. Confira com quem te convidou.' } : { geral: 'Não deu para criar a casa agora. Tente de novo.' });
     }
+    if (modo === 'criar') pedirConvite(id);
     escolherCasa(id);
     await recarregar();
     aoEntrar?.(modo);
