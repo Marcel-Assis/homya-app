@@ -73,7 +73,7 @@ import { daBase, nutrientes, type ItemBase } from '@/dados/regras/habitos/alimen
 import { macrosTexto, SugestoesAlimento } from './Alimentos';
 import { cfgDe } from '@/dados/regras/habitos';
 import { cfgParar, economia, recorde } from '@/dados/regras/habitos/parar';
-import { cfgJejum, emJejum, horasTexto, jejumEncerrado } from '@/dados/regras/habitos/jejum';
+import { cfgJejum, emJejum, ETAPAS_JEJUM, etapaDoJejum, horaDaEtapa, horasTexto, jejumEncerrado } from '@/dados/regras/habitos/jejum';
 import { useDinheiro } from '@/dados/dinheiro';
 import { brl, hora } from '@/lib/datas';
 import { curto, hojeStr, somarDias } from '@/lib/datas';
@@ -1301,15 +1301,20 @@ function Jejum({ g, c }: Props) {
     /* o resumo do alto já diz quanto falta e a que horas termina: aqui, a hora em que começou */
     const d = new Date(String(x.on)),
       ini = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    const E = etapaDoJejum(h);
     return (
+      <>
       <View className="mb-6 items-center overflow-hidden rounded-lg border border-border bg-card p-4">
         <FioDoAlto />
         <Anel pct={Math.min(1, h / x.h)} tamanho={160} meio={horasTexto(h)} rotulo={`${horasTexto(h)} de ${x.h} horas de jejum`} />
-        <Texto estilo="detalhe" tom={h >= x.h ? 'feito' : 'suave'} className="mb-4 mt-3 text-center">
+        <Texto className="mt-3 text-center">{E.etapa[1]}</Texto>
+        <Texto estilo="detalhe" tom={h >= x.h ? 'feito' : 'suave'} className="mb-4 mt-1 text-center">
           {h >= x.h ? `${x.h} horas feitas. Encerre quando comer.` : `Começou ${d.toDateString() === agora.toDateString() ? 'às' : 'ontem às'} ${ini}`}
         </Texto>
         <Botao titulo="Encerrar o jejum" icone={Check} className="self-stretch" onPress={encerrar} />
       </View>
+      <EtapasDoJejum h={h} on={String(x.on)} agora={agora} />
+      </>
     );
   }
   return (
@@ -1328,6 +1333,44 @@ function Jejum({ g, c }: Props) {
         aoTocar={setAntes}
       />
       <Botao titulo={`Começar o jejum de ${x.h} horas`} icone={Play} onPress={comecar} />
+      <Nota>Durante o jejum, o relógio mostra em que etapa você está: digestão, queima de gordura, cetose e autofagia.</Nota>
     </View>
+  );
+}
+
+/* as etapas do jejum (Zero, Fastic): as que passaram com o ✓, a de agora com o que acontece no corpo e as próximas com a hora */
+function EtapasDoJejum({ h, on, agora }: { h: number; on: string; agora: Date }) {
+  const E = etapaDoJejum(h);
+  return (
+    <Grupo rotulo="Etapas do jejum" nota="Estimativas comuns, que mudam de pessoa para pessoa. Se sentir tontura ou mal-estar, coma e encerre o jejum.">
+      {ETAPAS_JEJUM.map(([a, n, frase], i) => {
+        const passou = i < E.i,
+          agoraE = i === E.i;
+        return (
+          <View
+            key={n}
+            accessible
+            accessibilityLabel={`${n}: ${passou ? 'já passou' : agoraE ? `agora. ${frase}` : `começa ${horaDaEtapa(on, a, agora)}`}`}
+            className={cn('min-h-toque flex-row gap-3 px-4 py-3', i ? 'border-t border-border' : '')}>
+            <View className={cn('mt-[3px] h-[20px] w-[20px] items-center justify-center rounded-full border-2', passou ? 'border-success bg-success' : agoraE ? 'border-primary' : 'border-input')}>
+              {passou ? <Icone icone={Check} tamanho={12} cor="background" /> : agoraE ? <View className="h-[8px] w-[8px] rounded-full bg-primary" /> : null}
+            </View>
+            <View className="flex-1">
+              <View className="flex-row items-center justify-between gap-2">
+                <Texto tom={passou ? 'suave' : 'normal'}>{n}</Texto>
+                <Texto estilo="detalhe" tom={agoraE ? 'destaque' : 'suave'}>
+                  {agoraE ? 'agora' : passou ? `${a} h` : horaDaEtapa(on, a, agora)}
+                </Texto>
+              </View>
+              {agoraE ? (
+                <Texto estilo="detalhe" tom="suave" className="mt-1">
+                  {E.prox ? `${frase} ${E.prox.nome} em ${horasTexto(E.prox.falta)}.` : frase}
+                </Texto>
+              ) : null}
+            </View>
+          </View>
+        );
+      })}
+    </Grupo>
   );
 }

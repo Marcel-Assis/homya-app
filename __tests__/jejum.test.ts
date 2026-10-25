@@ -32,3 +32,11 @@ test('o formulário guarda a janela e é sempre só seu', () => {
   expect(r.row).toMatchObject({ kind: 'fast', target: 3, private: true, cfg: { h: 18, on: null } });
   expect('erro' in montarHabito({ kind: 'fast', title: 'Jejum', jh: '4', jd: '3' }, null, false)).toBe(true);
 });
+
+test('etapas do jejum: a de agora e a próxima', () => {
+  const { etapaDoJejum } = require('../src/dados/regras/habitos/jejum');
+  expect(etapaDoJejum(2).etapa[1]).toBe('Digestão');
+  expect(etapaDoJejum(13.3)).toMatchObject({ i: 2, prox: { nome: 'Cetose' } });
+  expect(etapaDoJejum(13.3).prox.falta).toBeCloseTo(2.7);
+  expect(etapaDoJejum(60).prox).toBeNull();
+});

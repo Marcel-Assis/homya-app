@@ -79,3 +79,28 @@ KIT.fast = {
   },
   hoje: () => false,
 };
+
+/* as etapas do jejum (Zero, Fastic; Gus 25/10): o que costuma acontecer no corpo a partir de cada hora, para a pessoa se guiar.
+   São estimativas comuns, que variam de pessoa para pessoa; o texto diz isso e não promete resultado. [hora, nome, o que acontece] */
+export const ETAPAS_JEJUM: [number, string, string][] = [
+  [0, 'Digestão', 'O corpo usa a energia da última refeição: o açúcar no sangue sobe e depois começa a cair.'],
+  [4, 'Açúcar normal', 'A insulina baixa e o corpo passa a usar a reserva de açúcar do fígado.'],
+  [12, 'Queima de gordura', 'A reserva de açúcar vai acabando e o corpo passa a usar mais gordura como energia.'],
+  [16, 'Cetose', 'O fígado começa a fazer cetonas a partir da gordura. Muita gente sente menos fome aqui.'],
+  [24, 'Autofagia', 'As células começam a reciclar partes velhas, a "limpeza" do corpo.'],
+  [48, 'Cetose profunda', 'As cetonas sobem mais. Jejum tão longo só com acompanhamento médico.'],
+];
+/* a etapa de agora (índice) e quando começa a próxima */
+export function etapaDoJejum(h: number) {
+  let i = 0;
+  ETAPAS_JEJUM.forEach(([a], j) => (h >= a ? (i = j) : null));
+  const prox = ETAPAS_JEJUM[i + 1];
+  return { i, etapa: ETAPAS_JEJUM[i], prox: prox ? { nome: prox[1], falta: prox[0] - h } : null };
+}
+/* a hora do relógio em que a etapa começa ("19:58", ou "amanhã às 07:58") */
+export function horaDaEtapa(on: string, h: number, agora: Date) {
+  const d = new Date(Date.parse(on) + h * 36e5),
+    hh = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  const dias = Math.round((new Date(d.toDateString()).getTime() - new Date(agora.toDateString()).getTime()) / 864e5);
+  return dias <= 0 ? hh : dias === 1 ? `amanhã às ${hh}` : `em ${dias} dias, às ${hh}`;
+}
