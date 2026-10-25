@@ -1,5 +1,5 @@
 /* A leitura na página do hábito (Goodreads, StoryGraph): a estante (Lendo, Quero ler, Lidos), cada livro abre a página dele, e a
-   Evolução, com os livros do ano e as páginas do mês (livres) e a meta de livros no ano e o ritmo de cada livro (do Plus). */
+   Evolução, com as páginas da semana e os livros em andamento (livres); os livros do ano, o mês, a meta e o ritmo de cada livro são do Plus. */
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -22,7 +22,6 @@ import {
   type Livro,
 } from '@/dados/regras/habitos/leitura';
 import { curto } from '@/lib/datas';
-import { LinhaPlus } from './Plus';
 
 export const NOME_ESTANTE: Record<Estante, string> = { lendo: 'Lendo', quero: 'Quero ler', lidos: 'Lidos' };
 export const notaTexto = (r?: number) => (r ? `nota ${r} de 5` : '');
@@ -129,18 +128,39 @@ export function EvolucaoLeitura({ g, c, plus }: { g: Habito; c: Ctx; plus: boole
     .map(b => ({ b, l: leituraDoLivro(g, c, b.id) }))
     .filter(x => x.l.dias)
     .slice(0, 8);
+  const s0 = inicio('week', c.hoje),
+    naSemana = c.entradas.filter(e => e.goal_id === g.id && e.user_id === c.eu && e.on_day >= s0 && e.on_day < proximo('week', s0));
   return (
     <View>
       <View className="mb-6">
         <Blocos>
-          <Bloco className="w-[48.5%]" rotulo={`Lidos em ${ano}`} valor={livrosDoAno(lidos)} detalhe={meta && !plus ? `meta: ${meta}` : 'terminados'} quente />
-          <Bloco className="w-[48.5%]" rotulo="No mês" valor={`${fmt(Math.round(pags))} pág.`} detalhe={`${new Set(noMes.map(e => e.on_day)).size} dias de leitura`} />
+          <Bloco
+            className="w-[48.5%]"
+            rotulo="Na semana"
+            valor={`${fmt(Math.round(naSemana.reduce((a, e) => a + num(e.amount), 0)))} pág.`}
+            detalhe={`${new Set(naSemana.map(e => e.on_day)).size} dias de leitura`}
+          />
+          <Bloco
+            className="w-[48.5%]"
+            rotulo="Lendo"
+            valor={livrosDoAno(naEstante(g, 'lendo').length)}
+            detalhe={`${naEstante(g, 'quero').length} em Quero ler`}
+          />
         </Blocos>
       </View>
-      {plus ? (
-        <LinhaPlus titulo="Meta de livros no ano e ritmo de cada livro com o Plus" motivo="A meta do ano e o ritmo de cada livro são do Homya Plus." />
-      ) : (
+      {plus ? null : (
         <>
+          <View className="mb-6">
+            <Blocos>
+              <Bloco className="w-[48.5%]" rotulo={`Lidos em ${ano}`} valor={livrosDoAno(lidos)} detalhe={meta ? `meta: ${meta}` : 'terminados'} quente />
+              <Bloco
+                className="w-[48.5%]"
+                rotulo="No mês"
+                valor={`${fmt(Math.round(pags))} pág.`}
+                detalhe={`${new Set(noMes.map(e => e.on_day)).size} dias de leitura`}
+              />
+            </Blocos>
+          </View>
           <Grupo rotulo={`Meta de ${ano}`} brilho nota={meta ? undefined : 'Escolha quantos livros quer ler no ano, como no desafio de leitura.'}>
             <View className="px-4 py-4">
               {meta ? (
@@ -161,7 +181,12 @@ export function EvolucaoLeitura({ g, c, plus }: { g: Habito; c: Ctx; plus: boole
           {comRitmo.length ? (
             <Grupo rotulo="Ritmo de cada livro" nota="Páginas por dia de leitura: o dia sem leitura não conta.">
               {comRitmo.map(({ b, l }) => (
-                <Linha key={b.id} titulo={b.t} detalhe={`${l.dias} ${l.dias === 1 ? 'dia' : 'dias'} de leitura`} valor={`${fmt(Math.round(l.porDia))} pág./dia`} />
+                <Linha
+                  key={b.id}
+                  titulo={b.t}
+                  detalhe={`${l.dias} ${l.dias === 1 ? 'dia' : 'dias'} de leitura`}
+                  valor={`${fmt(Math.round(l.porDia))} pág./dia`}
+                />
               ))}
             </Grupo>
           ) : null}

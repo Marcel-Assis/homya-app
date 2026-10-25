@@ -1,4 +1,4 @@
-/* A página de uma corrida (Strava): a distância, o tempo e o ritmo do dia, contra o ritmo médio dos últimos 30 dias, e Apagar com
+/* A página de uma corrida (Strava): a distância, o tempo e o ritmo do dia, contra o ritmo médio dos últimos 30 dias (a comparação é do Plus), e Apagar com
    Desfazer. Voltar leva para a corrida. */
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -6,6 +6,7 @@ import { Trash2 } from 'lucide-react-native';
 
 import { Bloco, Blocos, Capa, Grupo, Linha, Texto, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
+import { useTravas } from '@/components/eu/Plus';
 import { diaCurto } from '@/components/eu/PaginaCorrida';
 import { useHabitos } from '@/dados/habitos';
 import { num } from '@/dados/regras/habitos';
@@ -16,6 +17,7 @@ export default function PaginaCorrida() {
   const router = useRouter();
   const { ctx, apagarRegistro } = useHabitos();
   const aviso = useAviso();
+  const travas = useTravas();
   const g = ctx?.habitos.find(x => x.id === id);
   const e = g && ctx ? corridas(g, ctx).find(x => x.on_day === dia) : null;
   if (!ctx || !g) return null;
@@ -56,7 +58,7 @@ export default function PaginaCorrida() {
             rotulo="Ritmo"
             valor={r ? segParaRitmo(r) : '—'}
             detalhe={
-              r && media
+              r && media && !travas.graficos
                 ? r < media
                   ? `${segParaRitmo(media - r)} mais rápido que a média`
                   : r > media

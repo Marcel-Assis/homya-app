@@ -1,5 +1,5 @@
 /* A página de uma matéria (os apps de concurso, como o Estudei): o tempo da semana no alto, o total e as questões, e cada sessão com
-   os assuntos (os últimos 3 meses no Grátis); o acerto da matéria é do Plus. Voltar leva para o estudo. */
+   os assuntos (só o mês atual no Grátis); o acerto da matéria é do Plus. Voltar leva para o estudo. */
 import { View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 
@@ -10,6 +10,7 @@ import { diaCurto } from '@/components/eu/PaginaCorrida';
 import { useHabitos } from '@/dados/habitos';
 import { cfgDe, inicio, num, proximo } from '@/dados/regras/habitos';
 import { acerto, assuntosDe, daVez, diasTexto, ehCiclo, ESTUDO, hm, minutos, questoesDe, sessoesDaMateria } from '@/dados/regras/habitos/estudo';
+import { FRASE_HISTORICO } from '@/dados/regras/planos';
 
 export default function PaginaMateria() {
   const { id, sid } = useLocalSearchParams<{ id: string; sid: string }>();
@@ -48,7 +49,7 @@ export default function PaginaMateria() {
       </Capa>
       <View className="mb-6">
         <Blocos>
-          <Bloco className="w-[48.5%]" rotulo={travas.histDesde ? 'Em 3 meses' : 'No total'} valor={hm(total)} detalhe={`${new Set(L.map(e => e.on_day)).size} dias`} />
+          <Bloco className="w-[48.5%]" rotulo={travas.histDesde ? 'Este mês' : 'No total'} valor={hm(total)} detalhe={`${new Set(L.map(e => e.on_day)).size} dias`} />
           <Bloco className="w-[48.5%]" rotulo="Questões" valor={String(q.q)} detalhe={q.q ? `${q.a} certas` : 'nenhuma anotada'} quente />
         </Blocos>
       </View>
@@ -73,7 +74,7 @@ export default function PaginaMateria() {
           ))}
         </Grupo>
       ) : null}
-      {T.length > L.length ? <LinhaPlus titulo={`Mais ${T.length - L.length} sessões antigas com o Plus`} motivo="O histórico antes de 3 meses é do Homya Plus." /> : null}
+      {T.length > L.length ? <LinhaPlus titulo={`Mais ${T.length - L.length} sessões antigas com o Plus`} motivo={FRASE_HISTORICO} /> : null}
     </Tela>
   );
 }

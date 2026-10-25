@@ -1,5 +1,5 @@
 /* A corrida na página do hábito (Strava, Nike Run Club): Corridas, cada uma com km, tempo e ritmo (abre a página dela), e a Evolução,
-   com os km da semana e do mês e a maior corrida (livres) e o ritmo do mês e os recordes de 5 e 10 km (do Plus). */
+   com os km e o tempo da semana (livres); o mês, a maior corrida, o ritmo e os recordes de 5 e 10 km são do Plus. */
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Footprints, Trophy } from 'lucide-react-native';
@@ -9,6 +9,7 @@ import { inicio, num, type Ctx, type Habito } from '@/dados/regras/habitos';
 import { corridas, km, ritmo, ritmoDoMes, ritmoSeg, segParaRitmo, semanaDeCorrida, tempoComoSeDigita } from '@/dados/regras/habitos/corrida';
 import { curto } from '@/lib/datas';
 import { LinhaPlus } from './Plus';
+import { FRASE_HISTORICO } from '@/dados/regras/planos';
 
 const DIA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 export const diaCurto = (d: string) => `${DIA[new Date(d + 'T12:00:00').getDay()]}, ${curto(d)}`;
@@ -33,7 +34,7 @@ export function Corridas({ g, c, desde }: { g: Habito; c: Ctx; desde: string | n
     );
   return (
     <View>
-      <Grupo rotulo={desde ? 'Últimos 3 meses' : 'Corridas'}>
+      <Grupo rotulo={desde ? 'Este mês' : 'Corridas'}>
         {L.map(e => (
           <Linha
             key={e.id}
@@ -50,7 +51,7 @@ export function Corridas({ g, c, desde }: { g: Habito; c: Ctx; desde: string | n
         ))}
       </Grupo>
       {T.length > L.length ? (
-        <LinhaPlus titulo={`Mais ${T.length - L.length} corridas antigas com o Plus`} motivo="O histórico antes de 3 meses é do Homya Plus." />
+        <LinhaPlus titulo={`Mais ${T.length - L.length} corridas antigas com o Plus`} motivo={FRASE_HISTORICO} />
       ) : null}
     </View>
   );
@@ -68,53 +69,27 @@ export function EvolucaoCorrida({ g, c, plus }: { g: Habito; c: Ctx; plus: boole
       <View className="mb-6">
         <Blocos>
           <Bloco className="w-[48.5%]" rotulo="Na semana" valor={km(sem.km)} detalhe={`${sem.dias} ${sem.dias === 1 ? 'corrida' : 'corridas'}`} />
-          <Bloco
-            className="w-[48.5%]"
-            rotulo="No mês"
-            valor={km(mes.reduce((t, e) => t + num(e.amount), 0))}
-            detalhe={`${mes.length} ${mes.length === 1 ? 'corrida' : 'corridas'}`}
-          />
-          <Bloco
-            className="w-full"
-            rotulo="Maior corrida"
-            valor={maior ? km(num(maior.amount)) : '—'}
-            detalhe={maior ? curto(maior.on_day) : 'nenhuma ainda'}
-            quente
-          />
+          <Bloco className="w-[48.5%]" rotulo="Tempo na semana" valor={sem.min ? tempoComoSeDigita(sem.min) : '—'} detalhe={sem.min ? 'correndo' : 'sem tempo anotado'} />
         </Blocos>
       </View>
-      {plus ? (
-        <LinhaPlus titulo="Ritmo do mês e recordes de 5 e 10 km com o Plus" motivo="O ritmo, a comparação com o mês passado e os recordes são do Homya Plus." />
-      ) : (
-        <Grupo rotulo="Ritmo e recordes" nota="O ritmo conta só as corridas com o tempo anotado.">
-          <Linha
-            titulo="Ritmo nos últimos 30 dias"
-            valor={R.p1 ? `${segParaRitmo(R.p1)}/km` : '—'}
-            detalhe={
-              R.p1 && R.p0
-                ? R.p1 < R.p0
-                  ? `${segParaRitmo(R.p0 - R.p1)} mais rápido que antes`
-                  : R.p1 > R.p0
-                    ? `${segParaRitmo(R.p1 - R.p0)} mais lento que antes`
-                    : 'igual aos 30 dias antes'
-                : undefined
-            }
-          />
-          <Linha
-            icone={Trophy}
-            titulo="Melhor ritmo em 5 km ou mais"
-            valor={r5 ? `${segParaRitmo(r5.seg)}/km` : '—'}
-            detalhe={r5 ? curto(r5.dia) : undefined}
-          />
-          {r10 ? (
+      {plus ? null : (
+        <>
+          <View className="mb-6">
+            <Blocos>
+              <Bloco className="w-[48.5%]" rotulo="No mês" valor={km(mes.reduce((t, e) => t + num(e.amount), 0))} detalhe={`${mes.length} ${mes.length === 1 ? 'corrida' : 'corridas'}`} />
+              <Bloco className="w-[48.5%]" rotulo="Maior corrida" valor={maior ? km(num(maior.amount)) : '—'} detalhe={maior ? curto(maior.on_day) : 'nenhuma ainda'} quente />
+            </Blocos>
+          </View>
+          <Grupo rotulo="Ritmo e recordes" nota="O ritmo conta só as corridas com o tempo anotado.">
             <Linha
-              icone={Trophy}
-              titulo="Melhor ritmo em 10 km ou mais"
-              valor={r10 ? `${segParaRitmo(r10.seg)}/km` : '—'}
-              detalhe={r10 ? curto(r10.dia) : undefined}
+              titulo="Ritmo nos últimos 30 dias"
+              valor={R.p1 ? `${segParaRitmo(R.p1)}/km` : '—'}
+              detalhe={R.p1 && R.p0 ? (R.p1 < R.p0 ? `${segParaRitmo(R.p0 - R.p1)} mais rápido que antes` : R.p1 > R.p0 ? `${segParaRitmo(R.p1 - R.p0)} mais lento que antes` : 'igual aos 30 dias antes') : undefined}
             />
-          ) : null}
-        </Grupo>
+            <Linha icone={Trophy} titulo="Melhor ritmo em 5 km ou mais" valor={r5 ? `${segParaRitmo(r5.seg)}/km` : '—'} detalhe={r5 ? curto(r5.dia) : undefined} />
+            {r10 ? <Linha icone={Trophy} titulo="Melhor ritmo em 10 km ou mais" valor={`${segParaRitmo(r10.seg)}/km`} detalhe={curto(r10.dia)} /> : null}
+          </Grupo>
+        </>
       )}
     </View>
   );

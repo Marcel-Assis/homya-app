@@ -90,3 +90,34 @@ export const AJUDAS_SONO: Record<string, { t: string; at: (p: { bed: string }) =
 };
 
 KIT.sleep = { prog: progressoSono, hoje: sonoPendente };
+
+/* A página do sono (Sleep Cycle, Rise, o Saúde do iPhone): as noites da semana, a média, a dívida de sono e a regularidade */
+export function noitesDaSemana(g: Habito, c: Ctx, de = inicio('week', c.hoje)) {
+  const N = progressoSono(g, c).noites;
+  return Array.from({ length: 7 }, (_, i) => somarDias(de, i))
+    .filter(d => d <= c.hoje)
+    .map(dia => ({ dia, n: N.find(x => x.dia === dia) || null, plano: sonoDe(g).days.includes(deYmd(dia).getDay()) }))
+    .reverse();
+}
+const media = (v: number[]) => (v.length ? v.reduce((a, x) => a + x, 0) / v.length : 0);
+export const noitesEntre = (g: Habito, c: Ctx, de: string, ate: string) => progressoSono(g, c).noites.filter(n => n.dia >= de && n.dia < ate);
+export const mediaDeSono = (ns: Noite[]) => media(ns.map(n => n.h));
+/* a dívida de sono (Rise): o que faltou para o alvo nas noites anotadas dos últimos 14 dias (a noite a mais não paga a que faltou) */
+export function dividaDeSono(g: Habito, c: Ctx, dias = 14) {
+  const T = num(g.target);
+  return noitesEntre(g, c, somarDias(c.hoje, -dias + 1), somarDias(c.hoje, 1)).reduce((a, n) => a + Math.max(0, T - n.h), 0);
+}
+/* regularidade: quanto o horário de deitar varia, em minutos (o desvio médio em torno da média; null com menos de 3 noites) */
+export function variacaoDoDeitar(g: Habito, ns: Noite[]) {
+  const at = ns.filter(n => n.bed).map(n => atraso(g, n.bed!));
+  if (at.length < 3) return null;
+  const m = media(at);
+  return { min: Math.round(media(at.map(x => Math.abs(x - m)))), deitar: deMin(hm(sonoDe(g).bed)! + Math.round(m)) };
+}
+/* a média de cada dia da semana (de segunda a domingo), só dos dias com noite anotada */
+export function mediaPorDiaDaSemana(ns: Noite[]) {
+  return DIAS_SONO.map(([d, , nome]) => {
+    const L = ns.filter(n => deYmd(n.dia).getDay() === d);
+    return { d, nome, h: L.length ? mediaDeSono(L) : null };
+  });
+}

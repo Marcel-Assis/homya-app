@@ -20,6 +20,7 @@ import { LinhaPlus, useTravas } from './Plus';
 import { Desempenho } from './Desempenho';
 import { FormHabito } from './FormHabito';
 import { Registrar } from './Registrar';
+import { FRASE_HISTORICO } from '@/dados/regras/planos';
 
 export type AlvoHabito = { id: string } | { novo: true; kind?: string; inicial?: Partial<Form> } | null;
 type Pagina = { p: 'ver' } | { p: 'editar' } | { p: 'pausar' } | { p: 'tipo' } | { p: 'form'; kind: string };
@@ -155,6 +156,7 @@ export function VerHabito({
   so,
   desde,
   parte,
+  semPlus,
 }: {
   g: Habito;
   c: Ctx;
@@ -165,6 +167,8 @@ export function VerHabito({
   desde?: string | null;
   /* a dieta: só o Hoje ou só o Plano */
   parte?: 'hoje' | 'plano';
+  /* na página, a linha do Plus vem uma só, no fim: o calendário e o desempenho não põem a deles */
+  semPlus?: boolean;
   aoEditar: () => void;
   aoPausar: () => void;
   aoFechar: () => void;
@@ -232,11 +236,11 @@ export function VerHabito({
       {ver('registrar') && vivo && pode ? <Registrar g={g} c={c} aoRespirar={aoRespirar} aoLutar={aoLutar} aoExercicio={aoExercicio} parte={parte} /> : null}
 
       {/* o mês em grade, como no Loop e no Streaks (o de marcar deixa marcar um dia que passou) */}
-      {ver('calendario') && g.kind !== 'number' && g.kind !== 'quit' ? <CalendarioHabito g={g} c={c} /> : null}
+      {ver('calendario') && g.kind !== 'number' && g.kind !== 'quit' ? <CalendarioHabito g={g} c={c} semPlus={semPlus} /> : null}
 
       {ver('desempenho') && perf ? (
         travas.graficos ? (
-          <LinhaPlus titulo="Gráfico, média e melhor marca com o Plus" motivo="O desempenho do hábito em gráfico é do Homya Plus." />
+          semPlus ? null : <LinhaPlus titulo="Gráfico, média e melhor marca com o Plus" motivo="O desempenho do hábito em gráfico é do Homya Plus." />
         ) : (
           <View className="mb-6">
             <Desempenho o={perf} />
@@ -245,7 +249,7 @@ export function VerHabito({
       ) : null}
 
       {ver('registros') && regs.length ? (
-        <Grupo rotulo={g.kind === 'quit' ? 'Recaídas' : desde === undefined ? 'Últimos registros' : desde ? 'Últimos 3 meses' : 'Registros'}>
+        <Grupo rotulo={g.kind === 'quit' ? 'Recaídas' : desde === undefined ? 'Últimos registros' : desde ? 'Este mês' : 'Registros'}>
           {regs.map((r, i) => {
             const e = r.entrada && r.id ? c.entradas.find(x => x.id === r.id) : null;
             const desfaz = e && (e.user_id === c.eu || meu) && g.status !== 'done';
@@ -287,7 +291,7 @@ export function VerHabito({
           })}
         </Grupo>
       ) : null}
-      {ver('registros') && antigos > 0 ? <LinhaPlus titulo={`Mais ${antigos} ${antigos === 1 ? 'registro antigo' : 'registros antigos'} com o Plus`} motivo="O histórico antes de 3 meses é do Homya Plus." /> : null}
+      {ver('registros') && antigos > 0 ? <LinhaPlus titulo={`Mais ${antigos} ${antigos === 1 ? 'registro antigo' : 'registros antigos'} com o Plus`} motivo={FRASE_HISTORICO} /> : null}
 
       {ver('acoes') && meu ? (
         <Grupo>

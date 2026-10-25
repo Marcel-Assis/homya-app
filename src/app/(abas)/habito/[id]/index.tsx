@@ -1,7 +1,7 @@
 /* A página do hábito (no lugar da janela longa, Gus 25/10; o padrão no documento "Páginas dedicadas"): voltar leva para onde a
    pessoa estava (Hoje ou Eu), "Editar" no alto, a capa com o número do período e até 3 seções no segmentado, a primeira sempre "o que
-   faço agora" e a última o Acompanhamento. Tudo o que se faz é livre; no Grátis, gráfico, média, recorde e o histórico antes de
-   3 meses ficam no lugar com "Ver com o Plus" (useTravas). Treino (Hevy, Strong): Treino · Histórico · Evolução, com a página do
+   faço agora" e a última o Acompanhamento. Tudo o que se faz é livre, com o progresso do dia e da semana; no Grátis, as
+   análises (gráfico, média, recorde, o mês e o ano) e os meses anteriores ficam no lugar com a linha do Plus (useTravas, Gus 25/10). Treino (Hevy, Strong): Treino · Histórico · Evolução, com a página do
    exercício. Dieta (MyFitnessPal, Yazio): Hoje · Plano · Evolução. Os outros: Hoje · Histórico · Evolução. */
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -17,12 +17,16 @@ import { Respirar } from '@/components/eu/Respirar';
 import { Corridas, EvolucaoCorrida } from '@/components/eu/PaginaCorrida';
 import { EvolucaoLeitura, Livros } from '@/components/eu/PaginaLeitura';
 import { EvolucaoEstudo, Materias } from '@/components/eu/PaginaEstudo';
+import { EvolucaoSono, SemanaDeSono } from '@/components/eu/PaginaSono';
 import { useHabitos } from '@/dados/habitos';
 import { fmt, GPLU, GPER, inicio, sequencia, type Ctx, type Habito } from '@/dados/regras/habitos';
 import { diarioDaDieta, kcalDoDia } from '@/dados/regras/habitos/dieta';
 import { progresso } from '@/dados/regras/habitos/progresso';
 import { exercicios, recordeDe, series, todosDoTreino, nomeDoExercicio, type Anotado } from '@/dados/regras/habitos/treino';
 import { curto } from '@/lib/datas';
+import { FRASE_HISTORICO } from '@/dados/regras/planos';
+
+const FRASE_ANALISES = 'As análises, os gráficos e os meses anteriores são do Homya Plus. O que você faz no dia e na semana continua livre.';
 
 const DIA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const diaDe = (d: string) => `${DIA[new Date(d + 'T12:00:00').getDay()]}, ${curto(d)}`;
@@ -64,7 +68,7 @@ export default function PaginaHabito() {
       </Pressable>
     );
   const abrirEx = (ex: string) => router.navigate({ pathname: '/habito/[id]/[ex]', params: { id: g.id, ex } });
-  const meio = g.kind === 'diet' ? 'Plano' : g.kind === 'run' ? 'Corridas' : g.kind === 'read' ? 'Livros' : g.kind === 'study' ? 'Matérias' : 'Histórico';
+  const meio = g.kind === 'diet' ? 'Plano' : g.kind === 'run' ? 'Corridas' : g.kind === 'read' ? 'Livros' : g.kind === 'study' ? 'Matérias' : g.kind === 'sleep' ? 'Semana' : 'Histórico';
   const sair = () => (router.canGoBack() ? router.back() : router.navigate(voltar[1]));
   const ver = (so: Parameters<typeof VerHabito>[0]['so'], extra?: Partial<Parameters<typeof VerHabito>[0]>) => (
     <VerHabito
@@ -98,7 +102,7 @@ export default function PaginaHabito() {
         <Segmentado
           rotulo="Seções do hábito"
           opcoes={[
-            ['hoje', g.kind === 'gym' ? 'Treino' : g.kind === 'study' ? 'Agora' : 'Hoje'],
+            ['hoje', g.kind === 'gym' ? 'Treino' : g.kind === 'study' ? 'Agora' : g.kind === 'sleep' ? 'Esta noite' : 'Hoje'],
             ['meio', meio],
             ['evolucao', 'Evolução'],
           ]}
@@ -121,6 +125,8 @@ export default function PaginaHabito() {
           <Livros g={g} />
         ) : g.kind === 'study' ? (
           <Materias g={g} c={ctx} />
+        ) : g.kind === 'sleep' ? (
+          <SemanaDeSono g={g} c={ctx} />
         ) : g.kind === 'run' ? (
           <Corridas g={g} c={ctx} desde={travas.histDesde} />
         ) : g.kind === 'gym' ? (
@@ -130,8 +136,10 @@ export default function PaginaHabito() {
         )
       ) : (
         <View>
-          {g.kind === 'gym' ? <EvolucaoTreino g={g} c={ctx} aoEx={abrirEx} plus={travas.graficos} /> : g.kind === 'diet' ? <EvolucaoDieta g={g} c={ctx} desde={travas.histDesde} plus={travas.graficos} /> : g.kind === 'run' ? <EvolucaoCorrida g={g} c={ctx} plus={travas.graficos} /> : g.kind === 'read' ? <EvolucaoLeitura g={g} c={ctx} plus={travas.graficos} /> : g.kind === 'study' ? <EvolucaoEstudo g={g} c={ctx} plus={travas.graficos} /> : <NumerosDoMes g={g} c={ctx} />}
-          {ver(['calendario', 'desempenho'])}
+          {g.kind === 'gym' ? <EvolucaoTreino g={g} c={ctx} aoEx={abrirEx} plus={travas.graficos} /> : g.kind === 'diet' ? <EvolucaoDieta g={g} c={ctx} desde={travas.histDesde} plus={travas.graficos} /> : g.kind === 'run' ? <EvolucaoCorrida g={g} c={ctx} plus={travas.graficos} /> : g.kind === 'read' ? <EvolucaoLeitura g={g} c={ctx} plus={travas.graficos} /> : g.kind === 'study' ? <EvolucaoEstudo g={g} c={ctx} plus={travas.graficos} /> : g.kind === 'sleep' ? <EvolucaoSono g={g} c={ctx} plus={travas.graficos} /> : <NumerosDaSemana g={g} c={ctx} />}
+          {ver(['calendario', 'desempenho'], { semPlus: true })}
+          {/* no Grátis, uma linha só leva ao Plus: as análises, os gráficos e os meses anteriores */}
+          {travas.graficos ? <LinhaPlus titulo="Análises, gráficos e meses anteriores com o Plus" motivo={FRASE_ANALISES} /> : null}
         </View>
       )}
 
@@ -142,7 +150,7 @@ export default function PaginaHabito() {
   );
 }
 
-/* o Histórico dos outros hábitos: os registros dos últimos 3 meses (todos com o Plus) */
+/* o Histórico dos outros hábitos: os registros do mês atual (todos com o Plus) */
 function Historico({ g, c, ver }: { g: Habito; c: Ctx; ver: (so: ['registros'], extra: { desde: string | null }) => React.ReactNode }) {
   const travas = useTravas();
   const tem = c.entradas.some(e => e.goal_id === g.id);
@@ -150,16 +158,16 @@ function Historico({ g, c, ver }: { g: Habito; c: Ctx; ver: (so: ['registros'], 
   return <View>{ver(['registros'], { desde: travas.histDesde })}</View>;
 }
 
-/* os números do mês, livres: em quantos dias registrou e a melhor sequência de agora */
-function NumerosDoMes({ g, c }: { g: Habito; c: Ctx }) {
-  const mes = inicio('month', c.hoje);
-  const dias = new Set(c.entradas.filter(e => e.goal_id === g.id && e.user_id === c.eu && e.on_day >= mes).map(e => e.on_day)).size;
+/* os números da semana, livres: em quantos dias registrou e a sequência de agora */
+function NumerosDaSemana({ g, c }: { g: Habito; c: Ctx }) {
+  const sem = inicio('week', c.hoje);
+  const dias = new Set(c.entradas.filter(e => e.goal_id === g.id && e.user_id === c.eu && e.on_day >= sem).map(e => e.on_day)).size;
   const per = String(g.period || 'week'),
     seq = sequencia(g, c).n;
   return (
     <View className="mb-6">
       <Blocos>
-        <Bloco className="w-[48.5%]" rotulo="Dias no mês" valor={String(dias)} detalhe="com registro" />
+        <Bloco className="w-[48.5%]" rotulo="Dias na semana" valor={String(dias)} detalhe="com registro" />
         <Bloco className="w-[48.5%]" rotulo="Sequência" valor={String(seq)} detalhe={seq === 1 ? (GPER[per] || GPER.week)[0].toLowerCase() : GPLU[per] || 'semanas'} quente />
       </Blocos>
     </View>
@@ -181,7 +189,7 @@ function NumerosDoTreino({ g, c }: { g: Habito; c: Ctx }) {
   );
 }
 
-/* o histórico do treino, como no Hevy: cada dia, os exercícios com as séries e o volume (os últimos 3 meses no Grátis) */
+/* o histórico do treino, como no Hevy: cada dia, os exercícios com as séries e o volume (só o mês atual no Grátis) */
 function Sessoes({ g, c, desde }: { g: Habito; c: Ctx; desde: string | null }) {
   const porDia = new Map<string, Anotado[]>();
   const T = todosDoTreino(g, c);
@@ -201,14 +209,15 @@ function Sessoes({ g, c, desde }: { g: Habito; c: Ctx; desde: string | null }) {
           </Grupo>
         );
       })}
-      {antigos ? <LinhaPlus titulo={`Mais ${antigos} ${antigos === 1 ? 'treino antigo' : 'treinos antigos'} com o Plus`} motivo="O histórico antes de 3 meses é do Homya Plus." /> : null}
+      {antigos ? <LinhaPlus titulo={`Mais ${antigos} ${antigos === 1 ? 'treino antigo' : 'treinos antigos'} com o Plus`} motivo={FRASE_HISTORICO} /> : null}
     </View>
   );
 }
 
-/* a evolução do treino: treinos e volume do mês (livres) e os recordes de cada exercício (Strong, do Plus) */
+/* a evolução do treino (Strong): os treinos e o volume do mês e os recordes de cada exercício, do Plus (o da semana fica em Treino) */
 function EvolucaoTreino({ g, c, aoEx, plus }: { g: Habito; c: Ctx; aoEx: (ex: string) => void; plus: boolean }) {
   const T = todosDoTreino(g, c).filter(x => x.dia >= inicio('month', c.hoje));
+  if (plus) return null;
   return (
     <View>
       <View className="mb-6">
@@ -217,21 +226,17 @@ function EvolucaoTreino({ g, c, aoEx, plus }: { g: Habito; c: Ctx; aoEx: (ex: st
           <Bloco className="w-[48.5%]" rotulo="Volume no mês" valor={peso(T.reduce((t, x) => t + x.vol, 0))} detalhe="peso × repetições" quente />
         </Blocos>
       </View>
-      {plus ? (
-        <LinhaPlus titulo="Recordes de cada exercício com o Plus" motivo="Os recordes e a evolução do treino são do Homya Plus." />
-      ) : (
-        <Grupo rotulo="Recordes" nota="O maior peso de cada exercício. Toque para ver as séries e cada vez que foi feito.">
-          {exercicios(g).map(x => {
-            const r = recordeDe(g, c, x.id);
-            return <Linha key={x.id} icone={Trophy} titulo={x.n} valor={r ? `${fmt(r)} kg` : '—'} aoTocar={() => aoEx(x.id)} />;
-          })}
-        </Grupo>
-      )}
+      <Grupo rotulo="Recordes" nota="O maior peso de cada exercício. Toque para ver as séries e cada vez que foi feito.">
+        {exercicios(g).map(x => {
+          const r = recordeDe(g, c, x.id);
+          return <Linha key={x.id} icone={Trophy} titulo={x.n} valor={r ? `${fmt(r)} kg` : '—'} aoTocar={() => aoEx(x.id)} />;
+        })}
+      </Grupo>
     </View>
   );
 }
 
-/* a evolução da dieta: as kcal de hoje e da semana e o diário dos últimos 3 meses (livres); o gráfico de kcal e macros é do Plus */
+/* a evolução da dieta: as kcal de hoje e da semana e o diário do mês atual (livres); o gráfico de kcal e macros é do Plus */
 function EvolucaoDieta({ g, c, desde, plus }: { g: Habito; c: Ctx; desde: string | null; plus: boolean }) {
   const sem = inicio('week', c.hoje);
   const D = diarioDaDieta(g, c, desde);
@@ -245,9 +250,8 @@ function EvolucaoDieta({ g, c, desde, plus }: { g: Habito; c: Ctx; desde: string
           <Bloco className="w-[48.5%]" rotulo="Kcal na semana" valor={nf(daSemana.reduce((t, x) => t + x.k, 0))} detalhe={`${daSemana.length} ${daSemana.length === 1 ? 'dia anotado' : 'dias anotados'}`} quente />
         </Blocos>
       </View>
-      {plus ? <LinhaPlus titulo="Gráfico de kcal e macros com o Plus" motivo="O gráfico de kcal, proteína, carboidrato e gordura é do Homya Plus." /> : null}
       {D.length ? (
-        <Grupo rotulo={desde ? 'Diário dos últimos 3 meses' : 'Diário'}>
+        <Grupo rotulo={desde ? 'Diário deste mês' : 'Diário'}>
           {D.map(x => (
             <Linha
               key={x.dia}
@@ -260,7 +264,7 @@ function EvolucaoDieta({ g, c, desde, plus }: { g: Habito; c: Ctx; desde: string
       ) : (
         <Vazio icone={CalendarDays} titulo="Nada anotado ainda" texto="Marque as refeições em Hoje: cada dia aparece aqui, com as kcal." />
       )}
-      {antigos > 0 ? <LinhaPlus titulo={`Mais ${antigos} ${antigos === 1 ? 'dia antigo' : 'dias antigos'} com o Plus`} motivo="O histórico antes de 3 meses é do Homya Plus." /> : null}
+      {antigos > 0 ? <LinhaPlus titulo={`Mais ${antigos} ${antigos === 1 ? 'dia antigo' : 'dias antigos'} com o Plus`} motivo={FRASE_HISTORICO} /> : null}
     </View>
   );
 }

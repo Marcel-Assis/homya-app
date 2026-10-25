@@ -1,4 +1,4 @@
-/* A página do exercício (Hevy, Strong): as séries de hoje no alto e cada vez que ele foi feito (os últimos 3 meses no Grátis);
+/* A página do exercício (Hevy, Strong): as séries de hoje no alto e cada vez que ele foi feito (só o mês atual no Grátis);
    o recorde, o melhor volume e o gráfico da evolução são do Plus. Voltar leva para o treino. */
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -11,6 +11,7 @@ import { useHabitos } from '@/dados/habitos';
 import { fmt } from '@/dados/regras/habitos';
 import { nomeDoExercicio, recordeDe, series, todosDoTreino } from '@/dados/regras/habitos/treino';
 import { curto } from '@/lib/datas';
+import { FRASE_HISTORICO } from '@/dados/regras/planos';
 
 export default function PaginaExercicio() {
   const { id, ex } = useLocalSearchParams<{ id: string; ex: string }>();
@@ -46,7 +47,7 @@ export default function PaginaExercicio() {
           ))}
         </Grupo>
       ) : null}
-      {T.length > L.length ? <LinhaPlus titulo={`Mais ${T.length - L.length} vezes antigas com o Plus`} motivo="O histórico antes de 3 meses é do Homya Plus." /> : null}
+      {T.length > L.length ? <LinhaPlus titulo={`Mais ${T.length - L.length} vezes antigas com o Plus`} motivo={FRASE_HISTORICO} /> : null}
     </Tela>
   );
 }
