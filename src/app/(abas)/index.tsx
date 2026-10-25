@@ -11,9 +11,8 @@ import { Bell, CalendarDays, Check, Film, ListChecks, ShoppingCart, Wallet } fro
 
 import { useAbrirAnotar } from '@/components/Anotar';
 import { LinhaPedido } from '@/components/casa/Pedido';
-import { JanelaCarroFeito, JanelaConta, JanelaPagar } from '@/components/dinheiro/Janelas';
+import { JanelaCarroFeito, JanelaPagar } from '@/components/dinheiro/Janelas';
 import { BlocoAmanha, EditarHoje, LinhaDaCasa, NaCasa, PassarParaAlguem, PrimeirosPassos, ProximoPasso, ProximosDias, ResumosDeUmaVez, SuaSemana, useBlocosDoHoje, usePrimeirosPassos } from '@/components/hoje/Blocos';
-import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
 import { LinhaHabito } from '@/components/eu/LinhaHabito';
 import { useSino } from '@/components/Sino';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
@@ -64,6 +63,8 @@ export default function Hoje() {
   const { moverAtrasadas } = useTarefas();
   const anotar = useAbrirAnotar();
   const router = useRouter();
+  /* a página da conta (Dinheiro), no mês da linha; o voltar diz Hoje */
+  const abrirConta = (c: Conta, mes?: string) => router.push({ pathname: '/conta/[id]', params: { id: c.id, de: 'hoje', ...(mes ? { mes } : {}) } });
   const sino = useSino();
   /* o pedido que vence hoje vai inteiro no alto; os outros viram a linha "Para você responder", que abre o sino */
   const P = pedidosDoHoje(sino.pedidos);
@@ -72,7 +73,6 @@ export default function Hoje() {
   const [verFeitas, setVerFeitas] = useState(false);
   /* a conta que varia, dividida ou em outra moeda abre a mesma janela de pagar de Dinheiro */
   const [pagarConta, setPagarConta] = useState<{ c: Conta; k: string } | null>(null);
-  const [abrirConta, setAbrirConta] = useState<Conta | null>(null);
   const bloco = useBlocosDoHoje();
   const passos = usePrimeirosPassos();
   const focoEu = useFocoEu();
@@ -82,7 +82,6 @@ export default function Hoje() {
   const dia = diaPorExtenso();
   const ctxH = useCtxHabitos();
   const { definirDia, registrar } = useHabitos();
-  const [habito, setHabito] = useState<AlvoHabito>(null);
   const [carroItem, setCarroItem] = useState<ItemCarro | null>(null);
   /* Editar Hoje › Dentro de "Para hoje": sem os hábitos de hoje ou sem as contas que vencem */
   const diaDeHoje = useDia();
@@ -185,7 +184,7 @@ export default function Hoje() {
         rotuloConcluir={i.tipo === 'conta' ? `Pagar ${i.titulo}` : `Concluir ${i.titulo}`}
         aoConcluir={() => resolver(i)}
         abreAntes={i.tipo === 'conta' && (!i.simples || i.valor == null)}
-        aoTocar={i.tipo === 'tarefa' ? () => setAlvo({ t: i.t }) : i.tipo === 'conta' ? () => setPagarConta({ c: i.c, k: i.mes }) : undefined}
+        aoTocar={i.tipo === 'tarefa' ? () => setAlvo({ t: i.t }) : i.tipo === 'conta' ? () => abrirConta(i.c, i.mes) : undefined}
         rotuloTocar={i.tipo === 'conta' ? `Abrir ${i.titulo}` : undefined}
         acoes={i.tipo === 'tarefa' ? acoes(i.t) : undefined}
       />
@@ -352,9 +351,7 @@ export default function Hoje() {
       <ResumosDeUmaVez casaToda={!dados.casa.sozinho && !focoEu} />
       <EditarHoje />
 
-      <JanelaPagar alvo={pagarConta} aoFechar={() => setPagarConta(null)} aoAbrirConta={c => (setPagarConta(null), setAbrirConta(c))} />
-      <JanelaConta aberta={!!abrirConta} conta={abrirConta} mes={pagarConta?.k ?? hojeStr().slice(0, 8) + '01'} aoFechar={() => setAbrirConta(null)} />
-      <JanelaHabito alvo={habito} aoFechar={() => setHabito(null)} />
+      <JanelaPagar alvo={pagarConta} aoFechar={() => setPagarConta(null)} aoAbrirConta={c => (setPagarConta(null), abrirConta(c, pagarConta?.k))} />
       <JanelaCarroFeito item={carroItem} aoFechar={() => setCarroItem(null)} />
       <JanelaTarefa alvo={alvo} aoFechar={() => setAlvo(null)} />
       <JanelaCompromisso alvo={comp} aoFechar={() => setComp(null)} />
