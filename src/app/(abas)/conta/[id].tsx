@@ -27,7 +27,10 @@ const REPETE = (c: { recurring: boolean; yearly?: boolean | null; installments: 
 
 export default function PaginaConta() {
   /* mes: o mês que a página abre (a atrasada do mês passado, vinda do Hoje ou de Dinheiro); sem ele, o de agora */
-  const { id, mes } = useLocalSearchParams<{ id: string; mes?: string }>();
+  const { id, mes, de } = useLocalSearchParams<{ id: string; mes?: string; de?: string }>();
+  /* aberta pelo Hoje: o voltar diz Hoje e a aba Hoje fica acesa, como na página do hábito */
+  const deHoje = de === 'hoje';
+  const voltar: [string, '/' | '/dinheiro'] = deHoje ? ['Hoje', '/'] : ['Dinheiro', '/dinheiro'];
   const { dados, eu } = useDados();
   const d = useDadosDinheiro();
   const { pagarMes, despagar, tirarConta } = useDinheiro();
@@ -48,7 +51,7 @@ export default function PaginaConta() {
 
   if (!c)
     return (
-      <Tela titulo="Conta" voltar={['Dinheiro', '/dinheiro']} aba="dinheiro">
+      <Tela titulo="Conta" voltar={voltar} aba={deHoje ? 'index' : 'dinheiro'}>
         <Vazio icone={FileText} titulo="Esta conta não existe mais" texto="Ela foi excluída. Volte para Dinheiro para ver as outras." />
       </Tela>
     );
@@ -91,8 +94,8 @@ export default function PaginaConta() {
   return (
     <Tela
       titulo={c.title}
-      voltar={['Dinheiro', '/dinheiro']}
-      aba="dinheiro"
+      voltar={voltar}
+      aba={deHoje ? 'index' : 'dinheiro'}
       direita={
         dep ? undefined : (
           <Pressable accessibilityRole="button" accessibilityLabel={`Editar ${c.title}`} onPress={() => setEditar(true)} className="min-h-toque justify-center px-2">
