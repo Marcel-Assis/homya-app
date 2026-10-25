@@ -4,7 +4,7 @@
    "+ copo"); o pedido que vence hoje, inteiro, acima da lista; a linha do mercado e a "Para você responder (N)",
    que abre o sino; o que você já fez hoje, recolhido; depois das 20h, o Amanhã; o Próximo passo; e, no fim, a linha da casa
    e o Editar (os blocos que a pessoa liga). Só o que é seu. */
-import { useMemo, useRef, useState, type ComponentRef } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Bell, CalendarDays, Check, Film, ListChecks, ShoppingCart, Wallet } from 'lucide-react-native';
@@ -13,7 +13,7 @@ import { useAbrirAnotar } from '@/components/Anotar';
 import { JanelaFilmes } from '@/components/casa/Filmes';
 import { LinhaPedido } from '@/components/casa/Pedido';
 import { JanelaCarroFeito, JanelaConta, JanelaPagar } from '@/components/dinheiro/Janelas';
-import { BlocoAmanha, EditarHoje, LinhaDaCasa, PrimeirosPassos, ProximoPasso, useBlocosDoHoje, usePrimeirosPassos } from '@/components/hoje/Blocos';
+import { BlocoAmanha, EditarHoje, LinhaDaCasa, NaCasa, PassarParaAlguem, PrimeirosPassos, ProximoPasso, ProximosDias, ResumosDeUmaVez, SuaSemana, useBlocosDoHoje, useFocoEu, usePrimeirosPassos } from '@/components/hoje/Blocos';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
 import { LinhaHabito } from '@/components/eu/LinhaHabito';
 import { useSino } from '@/components/Sino';
@@ -42,6 +42,18 @@ import { sobraDaVerba, totalCarrinho, ultimosPrecos } from '@/dados/regras/compr
 import { brl, diaPorExtenso, hojeStr, saudacao } from '@/lib/datas';
 
 const minAgora = () => new Date().getHours() * 60 + new Date().getMinutes();
+/* virada do dia com o app aberto (hojeDiaWatch do PWA): um relógio até a meia-noite redesenha o Hoje no dia novo; de hora em hora no
+   máximo, porque o relógio do celular pode mudar (voltar ao app já relê tudo, em dados.tsx) */
+function useDia() {
+  const [x, setX] = useState({ dia: hojeStr(), n: 0 });
+  useEffect(() => {
+    const n = new Date(),
+      meia = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 2);
+    const t = setTimeout(() => setX(v => ({ dia: hojeStr(), n: v.n + 1 })), Math.min(meia.getTime() - n.getTime(), 36e5));
+    return () => clearTimeout(t);
+  }, [x.n]);
+  return x.dia;
+}
 /* o valor da conta na linha e no Agora: em real, ou em dólar e euro quando a conta é nessa moeda */
 const valorDaConta = (i: Extract<ItemHoje, { tipo: 'conta' }>) => (i.est ? '~' : '') + (i.moeda && MOEDAS[i.moeda] ? brl(i.valor!).replace('R$', MOEDAS[i.moeda]) : brl(i.valor!));
 
@@ -64,6 +76,7 @@ export default function Hoje() {
   const [abrirConta, setAbrirConta] = useState<Conta | null>(null);
   const bloco = useBlocosDoHoje();
   const passos = usePrimeirosPassos();
+  const focoEu = useFocoEu();
   const [alvo, setAlvo] = useState<AlvoTarefa>(null);
   const [comp, setComp] = useState<AlvoCompromisso>(null);
   const [filme, setFilme] = useState<string | null>(null);
@@ -73,17 +86,21 @@ export default function Hoje() {
   const { definirDia } = useHabitos();
   const [habito, setHabito] = useState<AlvoHabito>(null);
   const [carroItem, setCarroItem] = useState<ItemCarro | null>(null);
+  /* Editar Hoje › Dentro de "Para hoje": sem os hábitos de hoje ou sem as contas que vencem */
+  const diaDeHoje = useDia();
+  const comHabitos = bloco('habitos'),
+    comContas = bloco('contas');
   const h = useMemo(() => {
     if (!eu) return null;
     const hoje = hojeStr();
     const tarefas = dados.tarefas.filter(t => t.status === 'open' && t.due_date <= hoje && ehMinha(t, eu, dados.membros));
-    return montarHoje(dados, eu, hoje, minAgora(), {
+    return montarHoje(comContas ? dados : { ...dados, contas: [] }, eu, hoje, minAgora(), {
       carro: carroNoHoje(dados.carros, dados.abastecimentos, dados.itensCarro, dados.membros, eu, hoje),
-      habitos: ctxH ? habitosNoHoje(ctxH, tarefas) : [],
+      habitos: ctxH && comHabitos ? habitosNoHoje(ctxH, tarefas) : [],
       filmes: filmesNoHoje(dados.filmes, dados.pessoasFilmes, eu, hoje),
-      refeicoes: ctxH ? refeicoesNoHoje(ctxH) : [],
+      refeicoes: ctxH && comHabitos ? refeicoesNoHoje(ctxH) : [],
     });
-  }, [dados, eu, ctxH]);
+  }, [dados, eu, ctxH, comHabitos, comContas, diaDeHoje]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* o círculo (e o botão da capa): conclui a tarefa ou paga a conta, com Desfazer no aviso */
   const resolver = (i: ItemHoje) => {
@@ -270,6 +287,8 @@ export default function Hoje() {
         </View>
       ) : null}
 
+      <PassarParaAlguem />
+
       {/* 4. O mercado, todas as tarefas e o que espera a sua resposta, a um toque */}
       <Grupo>
         {mercado && bloco('mercado') ? (
@@ -311,9 +330,19 @@ export default function Hoje() {
       </Grupo>
 
       {/* 6. Planejar amanhã à noite, o Próximo passo e, no fim, a porta da Casa */}
+      {bloco('proximos') ? <ProximosDias /> : null}
       {bloco('amanha') ? <BlocoAmanha /> : null}
       {bloco('passo') && !passos ? <ProximoPasso /> : null}
-      {bloco('casa') && !passos ? <LinhaDaCasa /> : null}
+      {/* a porta da casa: morando sozinho(a), a Sua semana; com "O que é meu", a Sua semana e a casa a par; senão, a linha da casa */}
+      {bloco('casa') && !passos ? dados.casa.sozinho ? <SuaSemana /> : focoEu ? (
+          <>
+            <SuaSemana />
+            <NaCasa />
+          </>
+        ) : (
+          <LinhaDaCasa />
+        ) : null}
+      <ResumosDeUmaVez casaToda={!dados.casa.sozinho && !focoEu} />
       <EditarHoje />
 
       <JanelaPagar alvo={pagarConta} aoFechar={() => setPagarConta(null)} aoAbrirConta={c => (setPagarConta(null), setAbrirConta(c))} />

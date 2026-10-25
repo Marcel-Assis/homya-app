@@ -251,8 +251,10 @@ export type Hoje = { itens: ItemHoje[]; agora: ItemHoje | null; feitas: Conclusa
 export function montarHoje(d: Dados, eu: string, hoje: string, agoraMin: number, mais: { carro?: ItemHoje[]; habitos?: ItemHoje[]; filmes?: ItemHoje[]; refeicoes?: ItemHoje[] } = {}): Hoje {
   const { blocos, fora } = blocosDoHoje(d, eu, hoje);
   const abertas = d.tarefas.filter(t => t.status === 'open' && t.due_date <= hoje && ehMinha(t, eu, d.membros) && !fora.has(t.id));
-  const atrasadas = abertas.filter(t => venceu(t, hoje)).sort((a, b) => a.due_date.localeCompare(b.due_date));
-  const doDia = abertas.filter(t => !atrasadas.includes(t));
+  /* dentro de cada grupo, o que está com você vem antes do que é de qualquer pessoa (mineFirst do PWA) */
+  const minhaAntes = (a: Tarefa, b: Tarefa) => +(b.assigned_to === eu) - +(a.assigned_to === eu);
+  const atrasadas = abertas.filter(t => venceu(t, hoje)).sort((a, b) => a.due_date.localeCompare(b.due_date)).sort(minhaAntes);
+  const doDia = abertas.filter(t => !atrasadas.includes(t)).sort(minhaAntes);
   const linhaT = (t: Tarefa): ItemHoje => {
     const late = venceu(t, hoje);
     const det = [late ? textoVenceu(t.due_date, hoje) : t.due_time ? hora(t.due_time.slice(0, 5)) : ''];

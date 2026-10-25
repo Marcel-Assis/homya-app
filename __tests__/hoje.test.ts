@@ -182,3 +182,8 @@ test('dia sem nada a fazer: leva a Tarefas quando há tarefa nos próximos dias;
   const comp = montarHoje(base({ compromissos: [{ id: 'e', title: 'Dentista', on_day: H, at_time: '15:30:00', end_day: null, private: false, created_by: EU, yearly: false }] }), EU, H, 540);
   expect(textoDoResumo(resumoDoDia(comp, 0, 540))).toEqual({ titulo: 'Nenhuma tarefa hoje', linha: 'depois: Dentista, 15h30', botao: 'anotar' });
 });
+
+test('o que está com você vem antes do que é de qualquer pessoa, no mesmo grupo', () => {
+  const h = montarHoje(base({ tarefas: [t({ title: 'Da casa' }), t({ title: 'Minha', assigned_to: EU }), t({ title: 'Velha da casa', due_date: '2026-10-19' }), t({ title: 'Velha minha', due_date: '2026-10-20', assigned_to: EU })] }), EU, H, 540);
+  expect(h.itens.map(i => i.titulo)).toEqual(['Velha minha', 'Velha da casa', 'Minha', 'Da casa']);
+});
