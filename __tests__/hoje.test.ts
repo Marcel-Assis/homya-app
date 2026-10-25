@@ -1,5 +1,5 @@
 /* O Hoje: só o que é seu, na ordem certa (venceu, com hora, sem hora), e o "Agora". Hoje é terça, 21/10/2026, 9h. */
-import { cortar, montarHoje, type Conta, type Dados, type Tarefa } from '../src/dados/regras/hoje';
+import { cortar, maeQueFecha, montarHoje, type Conta, type Dados, type Tarefa } from '../src/dados/regras/hoje';
 import { filmesNoHoje } from '../src/dados/regras/hoje-mais';
 
 const EU = 'eu', H = '2026-10-21';
@@ -104,4 +104,39 @@ test('o dia da faxina mostra quantos passos são seus e ainda faltam', () => {
   const fax = t({ title: 'Dia da faxina', due_time: '09:00', subtasks: [{ id: 'a', t: 'Banheiro', done: false, u: EU }, { id: 'b', t: 'Cozinha', done: false, u: 'ma' }, { id: 'c', t: 'Pó', done: true, u: EU }, { id: 'd', t: 'Lixo', done: false, u: EU }] });
   const L = montarHoje(base({ tarefas: [fax] }), EU, H, 8 * 60).itens.find(i => i.id === fax.id)!;
   expect(L.detalhe).toEqual(['9h', '2 passos seus']);
+});
+
+/* tarefa com tarefas dentro (blockRowHtml do PWA): a mãe com as de dentro de hoje; a feita por alguém da casa continua, riscada */
+test('a mãe junta as de dentro; a que o Marcel fez hoje continua no meu Hoje', () => {
+  const mae = t({ title: 'Arrumar a casa', due_time: '08:00:00', opts: { b: true } });
+  const areia = t({ title: 'Limpar areia', due_date: '2026-10-22', recurrence_days: 1, opts: { in: 'Arrumar a casa' } });
+  const lixo = t({ title: 'Tirar o lixo', opts: { in: 'Arrumar a casa' } });
+  const velha = t({ title: 'Regar', due_date: '2026-10-20', opts: { in: 'Arrumar a casa' } });
+  const feita = { id: 'k', task_id: 'Limpar areia', title: 'Limpar areia', user_id: 'ma', completed_at: '2026-10-21T08:10:00' };
+  const h = montarHoje(base({ tarefas: [mae, areia, lixo, velha], conclusoes: [feita] }), EU, H, 540);
+  /* a de dentro que venceu fica solta, com as atrasadas; a mãe não aparece sozinha */
+  expect(h.itens.map(i => i.titulo)).toEqual(['Regar', 'Arrumar a casa']);
+  const b = h.itens[1];
+  expect(b).toMatchObject({ tipo: 'bloco', hora: '08:00', detalhe: ['8h', '1 de 2 tarefas'] });
+  if (b.tipo !== 'bloco') throw new Error();
+  expect(b.dentro.map(x => x.title)).toEqual(['Tirar o lixo']);
+  expect(b.feitas.map(x => x.user_id)).toEqual(['ma']);
+  /* tudo feito: o bloco fica, com a mãe marcada, e não vira o "Agora" */
+  const tudo = montarHoje(base({ tarefas: [mae, areia], conclusoes: [feita] }), EU, H, 540);
+  expect(tudo.itens).toHaveLength(1);
+  expect(tudo.itens[0]).toMatchObject({ tipo: 'bloco', detalhe: ['8h', '1 de 1 tarefa'] });
+  expect(tudo.agora).toBeNull();
+  /* a só sua de outra pessoa não entra */
+  const sozinha = montarHoje(base({ tarefas: [mae, areia], conclusoes: [{ ...feita, private: true }] }), EU, H, 540);
+  expect(sozinha.itens).toHaveLength(0);
+});
+
+test('concluir a última de dentro encerra a mãe (a que repete, não)', () => {
+  const mae = t({ title: 'Mãe', opts: { b: true } });
+  const a = t({ title: 'A', opts: { in: 'Mãe' } }), b2 = t({ title: 'B', opts: { in: 'Mãe' } });
+  expect(maeQueFecha(a, [mae, a, b2])).toBeNull();
+  expect(maeQueFecha(a, [mae, a, b2], ['B'])?.title).toBe('Mãe');
+  expect(maeQueFecha(a, [mae, a, { ...b2, status: 'done' }])?.title).toBe('Mãe');
+  expect(maeQueFecha(a, [mae, a, { ...b2, status: 'done', recurrence_days: 7 }])).toBeNull();
+  expect(maeQueFecha(a, [{ ...mae, recurrence_days: 7 }, a])).toBeNull();
 });

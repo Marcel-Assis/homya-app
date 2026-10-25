@@ -42,7 +42,7 @@ export type Conclusao = {
   minutes?: number | null;
 };
 /* concluir por outra pessoa (ou a dois), num dia que já passou, com o tempo que levou (o cid é o id da conclusão no aparelho) */
-export type ComoConcluir = { por?: string[]; dia?: string; minutos?: number; cid?: string };
+export type ComoConcluir = { por?: string[]; dia?: string; minutos?: number; cid?: string; junto?: string[] };
 export type Conta = {
   id: string;
   title: string;
@@ -98,6 +98,9 @@ export type Dados = { tarefas: Tarefa[]; conclusoes: Conclusao[]; contas: Conta[
 /* uma linha do Hoje: o que é, o detalhe (no máximo duas partes) e o estado da cor do detalhe */
 export type ItemHoje =
   | { tipo: 'tarefa'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: string | null; t: Tarefa }
+  /* a tarefa com tarefas dentro (blockRowHtml do PWA): a mãe no horário dela, as de dentro de hoje abertas e as já feitas
+     hoje por qualquer pessoa da casa, riscadas, para todo mundo ver o que já foi */
+  | { tipo: 'bloco'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: string | null; t: Tarefa; dentro: Tarefa[]; feitas: Conclusao[] }
   | { tipo: 'conta'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; c: Conta; mes: string; valor: number | null; est?: boolean; moeda?: string | null; simples: boolean }
   | { tipo: 'compromisso'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: string | null; e: Compromisso }
   /* o gasto do carro vencido ou de hoje (troca de óleo, revisão) e o hábito que pede algo hoje: montados em hoje-mais.ts */
@@ -196,13 +199,53 @@ export function compromissoHoje(e: Compromisso, hoje: string) {
   return e.on_day.slice(0, 10) <= hoje && hoje <= fim;
 }
 
+/* tarefa com tarefas dentro (js/dentro.js do PWA): a mãe tem opts.b e cada de dentro guarda o id dela em opts.in */
+const optsDe = (t?: { opts?: Record<string, unknown> | null } | null) => (t?.opts && typeof t.opts === 'object' ? t.opts : {}) as { b?: unknown; in?: unknown };
+/* as mães de hoje (agItems e blockDone do PWA): a mãe aberta com alguma de dentro aberta. No bloco entram as de dentro de hoje
+   que são suas e as feitas hoje por qualquer pessoa (a só sua de outra pessoa, não), uma por tarefa; a de dentro que venceu fica
+   solta, com as atrasadas. A mãe não aparece sozinha: cai no horário dela, e sem nada hoje não entra */
+export function blocosDoHoje(d: Pick<Dados, 'tarefas' | 'conclusoes' | 'membros'>, eu: string, hoje: string) {
+  const maes = new Map(d.tarefas.filter(t => t.status === 'open' && optsDe(t).b).map(t => [t.id, t]));
+  const dentroDe = (t?: Tarefa) => {
+    const m = optsDe(t).in;
+    return typeof m === 'string' && !optsDe(t).b ? maes.get(m) : undefined;
+  };
+  const comDentro = new Set(d.tarefas.filter(t => t.status === 'open' && dentroDe(t)).map(t => optsDe(t).in as string));
+  const blocos: { mae: Tarefa; dentro: Tarefa[]; feitas: Conclusao[] }[] = [];
+  for (const id of comDentro) {
+    const mae = maes.get(id)!;
+    if (mae.private && mae.created_by && mae.created_by !== eu) continue;
+    const dentro = d.tarefas.filter(t => t.status === 'open' && dentroDe(t) === mae && t.due_date === hoje && ehMinha(t, eu, d.membros));
+    const vistas = new Set<string>();
+    const feitas = d.conclusoes
+      .filter(c => diaLocal(c.completed_at) === hoje && !(c.private && c.user_id !== eu) && !!c.task_id && dentroDe(d.tarefas.find(t => t.id === c.task_id)) === mae)
+      .sort((a, b) => a.completed_at.localeCompare(b.completed_at))
+      .filter(c => !vistas.has(c.task_id!) && !!vistas.add(c.task_id!));
+    if (dentro.length || feitas.length) blocos.push({ mae, dentro, feitas });
+  }
+  /* as mães e as de dentro que já estão no bloco saem das linhas soltas */
+  const fora = new Set<string>([...comDentro, ...blocos.flatMap(b => b.dentro.map(t => t.id))]);
+  return { blocos, fora };
+}
+
+/* concluir a última de dentro aberta (blockCloseIfLast do PWA): a mãe se encerra junto, sem pontos. Só quando nenhuma de dentro
+   repete (a que repete volta aberta na próxima data) e a mãe também não repete. junto: as de dentro concluídas no mesmo toque */
+export function maeQueFecha(t: Tarefa, tarefas: Tarefa[], junto: string[] = []) {
+  const id = optsDe(t).in;
+  const mae = typeof id === 'string' ? tarefas.find(x => x.id === id && x.status === 'open' && optsDe(x).b) : undefined;
+  if (!mae || mae.recurrence_days || t.recurrence_days) return null;
+  const outras = tarefas.filter(x => x.id !== t.id && optsDe(x).in === mae.id);
+  return outras.some(x => x.recurrence_days || (x.status === 'open' && !junto.includes(x.id))) ? null : mae;
+}
+
 export type Hoje = { itens: ItemHoje[]; agora: ItemHoje | null; feitas: Conclusao[]; nAtrasadas: number };
 
 /* agoraMin: os minutos do dia agora (para escolher o que vem "Agora": o que venceu, senão o próximo com hora, senão o primeiro).
    mais: o carro e os hábitos de hoje (hoje-mais.ts); o carro vencido entra com o que venceu, o de hoje e os hábitos no fim,
    como em hojeRows do PWA. O "Agora" é sempre uma tarefa, conta ou compromisso: o carro e o hábito têm o toque deles na linha. */
 export function montarHoje(d: Dados, eu: string, hoje: string, agoraMin: number, mais: { carro?: ItemHoje[]; habitos?: ItemHoje[]; filmes?: ItemHoje[]; refeicoes?: ItemHoje[] } = {}): Hoje {
-  const abertas = d.tarefas.filter(t => t.status === 'open' && t.due_date <= hoje && ehMinha(t, eu, d.membros));
+  const { blocos, fora } = blocosDoHoje(d, eu, hoje);
+  const abertas = d.tarefas.filter(t => t.status === 'open' && t.due_date <= hoje && ehMinha(t, eu, d.membros) && !fora.has(t.id));
   const atrasadas = abertas.filter(t => venceu(t, hoje)).sort((a, b) => a.due_date.localeCompare(b.due_date));
   const doDia = abertas.filter(t => !atrasadas.includes(t));
   const linhaT = (t: Tarefa): ItemHoje => {
@@ -229,6 +272,20 @@ export function montarHoje(d: Dados, eu: string, hoje: string, agoraMin: number,
       detalhe: [e.at_time ? hora(e.at_time.slice(0, 5)) : 'o dia todo', 'compromisso'],
     }));
 
+  const linhasB: ItemHoje[] = blocos.map(({ mae, dentro, feitas }) => {
+    const n = dentro.length + feitas.length;
+    return {
+      tipo: 'bloco',
+      id: mae.id,
+      titulo: mae.title,
+      t: mae,
+      dentro,
+      feitas,
+      hora: mae.due_time ? mae.due_time.slice(0, 5) : null,
+      estado: 'normal',
+      detalhe: [mae.due_time ? hora(mae.due_time.slice(0, 5)) : mae.private ? 'só eu' : '', `${feitas.length} de ${n} ${n === 1 ? 'tarefa' : 'tarefas'}`].filter(Boolean),
+    };
+  });
   const carro = mais.carro ?? [];
   const mesAgora = mesChave(deYmd(hoje));
   const antigas = contas.filter(c => c.estado === 'atrasado' && c.mes !== mesAgora);
@@ -250,17 +307,18 @@ export function montarHoje(d: Dados, eu: string, hoje: string, agoraMin: number,
         ]
       : antigas;
   const vencidas = [...juntas, ...contas.filter(c => c.estado === 'atrasado' && c.mes === mesAgora), ...carro.filter(c => c.estado === 'atrasado'), ...atrasadas.map(linhaT)];
-  const comHora = [...doDia.filter(t => t.due_time).map(linhaT), ...comps.filter(c => c.hora), ...(mais.filmes ?? []), ...(mais.refeicoes ?? [])].sort((a, b) => minutosDe(a.hora!) - minutosDe(b.hora!));
+  const comHora = [...doDia.filter(t => t.due_time).map(linhaT), ...comps.filter(c => c.hora), ...linhasB.filter(b => b.hora), ...(mais.filmes ?? []), ...(mais.refeicoes ?? [])].sort((a, b) => minutosDe(a.hora!) - minutosDe(b.hora!));
   const semHora = [
     ...comps.filter(c => !c.hora),
     ...contas.filter(c => c.estado === 'hoje'),
     ...carro.filter(c => c.estado !== 'atrasado'),
     ...doDia.filter(t => !t.due_time).map(linhaT),
     ...(mais.habitos ?? []),
+    ...linhasB.filter(b => !b.hora),
   ];
   const itens = [...vencidas, ...comHora, ...semHora];
 
-  const fazer = (i: ItemHoje) => i.tipo === 'tarefa' || i.tipo === 'conta';
+  const fazer = (i: ItemHoje) => i.tipo === 'tarefa' || i.tipo === 'conta' || (i.tipo === 'bloco' && i.dentro.length > 0);
   const proxima = comHora.find(i => minutosDe(i.hora!) >= agoraMin - 30); // o que começou há pouco ainda é "agora"
   const agora = vencidas.find(fazer) ?? proxima ?? semHora.find(fazer) ?? null;
 

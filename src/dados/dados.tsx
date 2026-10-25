@@ -16,7 +16,7 @@ import { carroDe, type Abastecimento, type Carro, type ItemCarro } from './regra
 import { centavos, tipoDoGasto, type Acerto, type Aporte, type Cotacao, type Extra, type Gasto, type ParteConta, type Renda } from './regras/dinheiro';
 import type { Lancamento, Objetivo } from './regras/guardar';
 import { tipoDaConta, type PlanoDinheiro } from './regras/plano';
-import type { ComoConcluir, Conclusao, Conta, Dados, ItemHoje, Pagamento, Tarefa } from './regras/hoje';
+import { maeQueFecha, type ComoConcluir, type Conclusao, type Conta, type Dados, type ItemHoje, type Pagamento, type Tarefa } from './regras/hoje';
 import { ehHabito, type Entrada, type Habito } from './regras/habitos/base';
 import type { NotaSemana } from './regras/habitos/mes';
 import { useSessao } from './sessao';
@@ -491,17 +491,26 @@ export function DadosProvider({ children }: { children: ReactNode }) {
         private: !!t.private,
         ...(i === 0 && o.minutos ? { minutes: o.minutos } : {}),
       }));
-      mudar(d => ({ ...d, tarefas: d.tarefas.map(x => (x.id === t.id ? { ...x, status: 'done', completed_by: por[0], completed_at: quando } : x)), conclusoes: [...cs, ...d.conclusoes] }));
+      /* a última de dentro aberta encerra a mãe junto, sem pontos (blockCloseIfLast do PWA) */
+      const mae = maeQueFecha(t, dados.tarefas, o.junto);
+      const fim = { status: 'done', completed_by: eu, completed_at: agora };
+      mudar(d => ({
+        ...d,
+        tarefas: d.tarefas.map(x => (x.id === t.id ? { ...x, status: 'done', completed_by: por[0], completed_at: quando } : mae && x.id === mae.id ? { ...x, ...fim } : x)),
+        conclusoes: [...cs, ...d.conclusoes],
+      }));
+      if (mae) gravarLinha('tasks', { id: mae.id }, { patch: fim }, casaId);
       chamarFuncao('complete_task', { p_task_id: t.id, p_today: hojeStr(), p_done_at: agora, ...(outro ? { p_by: por, p_day: o.dia ?? hojeStr() } : {}) }, casaId, { cid: cs[0].id });
       if (o.minutos) anotarMinutos(cs[0].id, o.minutos, casaId);
       return () => {
         const ids = new Set(cs.map(c => c.id));
-        mudar(d => ({ ...d, tarefas: d.tarefas.map(x => (x.id === t.id ? t : x)), conclusoes: d.conclusoes.filter(x => !ids.has(x.id)) }));
+        mudar(d => ({ ...d, tarefas: d.tarefas.map(x => (x.id === t.id ? t : mae && x.id === mae.id ? mae : x)), conclusoes: d.conclusoes.filter(x => !ids.has(x.id)) }));
+        if (mae) gravarLinha('tasks', { id: mae.id }, { patch: { status: 'open', completed_by: null, completed_at: null } }, casaId);
         const saiu = !tirarDaFila(op => ehRpc(op) && op.rpc === 'complete_task' && op.args.p_task_id === t.id);
         if (saiu) chamarFuncao('undo_complete', { p_task_id: t.id }, casaId);
       };
     },
-    [eu, casaId, mudar],
+    [eu, casaId, mudar, dados.tarefas],
   );
 
   /* desfazer uma conclusão que já saiu do aviso (undoTask do PWA): a tarefa volta a ficar aberta, as conclusões dela saem e,
