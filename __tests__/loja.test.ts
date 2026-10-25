@@ -3,12 +3,12 @@ import { nivelDaLoja, PACOTE, pacoteDe, precoDaLoja, temTeste, type PacoteLoja }
 
 const pac = (identifier: string, product: Partial<PacoteLoja['product']> = {}): PacoteLoja => ({ identifier, product: { priceString: 'R$ 99,00', ...product } });
 
-test('acha o pacote pelo plano e pelo período', () => {
-  const lista = [pac('plus_mes'), pac('plus_ano'), pac('max_ano')];
-  expect(PACOTE('max', 'mes')).toBe('max_mes');
-  expect(pacoteDe(lista, 'plus', 'ano')?.identifier).toBe('plus_ano');
-  expect(pacoteDe(lista, 'max', 'mes')).toBeNull();
-  expect(pacoteDe(null, 'plus', 'mes')).toBeNull();
+test('acha o pacote pelo período', () => {
+  const lista = [pac('plus_mes'), pac('plus_ano')];
+  expect(PACOTE('mes')).toBe('plus_mes');
+  expect(pacoteDe(lista, 'ano')?.identifier).toBe('plus_ano');
+  expect(pacoteDe([pac('plus_ano')], 'mes')).toBeNull();
+  expect(pacoteDe(null, 'mes')).toBeNull();
 });
 
 test('o teste grátis vem da oferta de entrada (iPhone) ou da fase grátis (Android)', () => {
@@ -24,8 +24,7 @@ test('o preço é o da loja; sem a loja, o da tabela', () => {
   expect(precoDaLoja(null, 'R$ 99,00')).toBe('R$ 99,00');
 });
 
-test('o plano liberado vem dos direitos ativos, o Max primeiro', () => {
-  expect(nivelDaLoja({ plus: {}, max: {} })).toBe('max');
+test('o plano liberado vem do direito ativo plus', () => {
   expect(nivelDaLoja({ plus: {} })).toBe('plus');
   expect(nivelDaLoja({})).toBe('free');
   expect(nivelDaLoja(null)).toBe('free');
