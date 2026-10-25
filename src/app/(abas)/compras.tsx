@@ -5,7 +5,7 @@
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { CalendarDays, ChartLine, House, ListOrdered, Lock, Plus, Receipt, ScanBarcode, Share2, ShoppingCart, Store, Wallet } from 'lucide-react-native';
+import { CalendarDays, ChartLine, House, Lightbulb, ListOrdered, Lock, Plus, Receipt, Repeat, ScanBarcode, Share2, ShoppingCart, Store, Trash2, Wallet } from 'lucide-react-native';
 
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
 import { JanelaCodigo } from '@/components/compras/CodigoDeBarras';
@@ -13,10 +13,9 @@ import { JanelaEmCasa } from '@/components/compras/EmCasa';
 import { JanelaItem } from '@/components/compras/Item';
 import { JanelaMercado, type PagMercado } from '@/components/compras/Mercado';
 import { JanelaNota } from '@/components/compras/NotaFiscal';
-import { JanelaNovaLista, ListaOutra } from '@/components/compras/Outras';
+import { JanelaNovaLista } from '@/components/compras/Outras';
 import { useJanelaPlanos } from '@/components/eu/Plus';
 import { usePerfil } from '@/dados/perfil';
-import { JanelaCompra } from '@/components/compras/UmaCompra';
 import { Botao, Capa, Grupo, Icone, Janela, Linha, LinhaChave, LinhaItem, Texto, Vazio, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { IconeProduto } from '@/components/IconeProduto';
@@ -26,23 +25,25 @@ import { useLimiteIda } from '@/dados/mercado';
 import { BLOCOS_COMPRAS } from '@/dados/regras/telas';
 import { useTela } from '@/dados/telas';
 import {
-  SECOES, chaveDoMercado, costumaAcabar, emCasa, fraseVerba, listasOutras, nomeDaOrdem, nomeRepeteMercado, nomeVerba, posicaoDaSecao, previsao, proximaIda, quandoMercado, secaoDe,
+  SECOES, candidatoRepetir, chaveDoMercado, costumaAcabar, podeAcabar, porSecao, somarQuantidade, sugestoesAoDigitar, emCasa, fraseVerba, listasOutras, nomeDaOrdem, nomeRepeteMercado, nomeVerba, posicaoDaSecao, previsao, proximaIda, quandoMercado, secaoDe,
   sequenciaDasSecoes, sobraDaIda, sobraDaVerba, textoDaLista, totalCarrinho, ultimosPrecos, type Compra, type ItemLista,
 } from '@/dados/regras/compras';
 import { brl, diaFalado, hojeStr } from '@/lib/datas';
+import { chaveProduto, lerQtd } from '@/dados/regras/anotar';
 import { cn } from '@/lib/cn';
 
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
 
 export default function Compras() {
   const { dados } = useDados();
-  const [atual, setAtual] = useState<string | null>(null); // null: o Mercado
   const [nova, setNova] = useState(false);
+  const router = useRouter();
   /* outra lista além da do mercado é do Homya Plus: no limite, o + abre os planos */
   const { cheio } = usePerfil();
   const planos = useJanelaPlanos();
   const listas = listasOutras(dados.outros);
-  const aberta = atual && listas.includes(atual) ? atual : null;
+  /* cada outra lista é uma página (/compras/lista/[k]); a ficha leva até ela */
+  const abrir = (l: string) => router.push({ pathname: '/compras/lista/[k]', params: { k: l } });
   const ficha = (sel: boolean, rotulo: string, aoTocar: () => void, conteudo: React.ReactNode, n = 0) => (
     <Pressable
       key={rotulo}
@@ -64,10 +65,10 @@ export default function Compras() {
     <Tela titulo="Compras" voltar={['Casa', '/casa']}>
       {/* as listas: Mercado, cada outra lista e + para uma nova (filtro da zona 3, botões pequenos) */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-4 mb-4" contentContainerClassName="gap-2 px-4" accessibilityRole="tablist">
-        {ficha(!aberta, 'Mercado', () => setAtual(null), nome(!aberta, 'Mercado'))}
+        {ficha(true, 'Mercado', () => {}, nome(true, 'Mercado'))}
         {listas.map(l => {
-          const sel = aberta === l, priv = dados.outros.some(o => o.list === l && o.private);
-          return ficha(sel, l, () => setAtual(l), (
+          const sel = false, priv = dados.outros.some(o => o.list === l && o.private);
+          return ficha(sel, l, () => abrir(l), (
             <>
               {priv ? <Icone icone={Lock} tamanho={13} cor={sel ? 'secondary-foreground' : 'foreground'} /> : null}
               {nome(sel, l)}
@@ -77,14 +78,14 @@ export default function Compras() {
         {ficha(false, 'Nova lista', () => (cheio('others') ? planos.abrir('Outras listas além da do mercado são do Homya Plus. As que você já tem continuam aqui.') : setNova(true)), <Icone icone={Plus} tamanho={18} />)}
       </ScrollView>
 
-      {aberta ? <ListaOutra key={aberta} lista={aberta} /> : <ListaMercado />}
+      <ListaMercado />
 
       <JanelaNovaLista
         aberta={nova}
         aoFechar={() => setNova(false)}
         aoCriar={l => {
           setNova(false);
-          setAtual(l);
+          abrir(l);
         }}
       />
       {planos.janela}
@@ -94,11 +95,10 @@ export default function Compras() {
 
 function ListaMercado() {
   const { dados, carregando } = useDados();
-  const { anotarItem, alternar } = useCompras();
+  const { anotarItem, alternar, excluir, mudarItem, repetirNaLista, naoSugerirRepetir } = useCompras();
   const aviso = useAviso();
   const router = useRouter();
   const [aberto, setAberto] = useState<ItemLista | null>(null);
-  const [aberta, setAberta] = useState<Compra | null>(null);
   const [codigo, setCodigo] = useState(false);
   const [mercado, setMercado] = useState<PagMercado | null>(null);
   const [estoque, setEstoque] = useState(false);
@@ -127,13 +127,49 @@ function ListaMercado() {
     if (!t) return aviso('A lista está vazia');
     void Share.share({ message: t });
   };
-  const acabar = mostra('sugestao') ? costumaAcabar(dados.frequentes, dados.compras) : [];
+  /* o que pode estar acabando (pelo ritmo das compras, e os marcados "Acabando" em Em casa) e, para completar, o que a casa
+     mais compra; "há 9 dias" mostra o ritmo */
+  const acabar = useMemo(() => {
+    if (!mostra('sugestao')) return [];
+    const ritmo = podeAcabar(dados.frequentes, dados.compras, dados.itensIdas, dados.idas, hojeStr());
+    const ja = new Set(ritmo.map(r => r.chave));
+    const mais = costumaAcabar(dados.frequentes, dados.compras)
+      .filter(f => !ja.has(chaveProduto(f.title)))
+      .map(f => ({ chave: f.id, titulo: f.title, quantidade: f.quantity, ha: null }));
+    return [...ritmo, ...mais].slice(0, 6);
+  }, [dados.frequentes, dados.compras, dados.itensIdas, dados.idas, tela]);
+  const acabando1 = useMemo(() => new Set(dados.frequentes.filter(f => f.stock === 1).map(f => chaveProduto(f.title))), [dados.frequentes]);
+  const sugestao = useMemo(
+    () => (mostra('sugestao') ? candidatoRepetir(dados.frequentes, dados.compras, dados.itensIdas, dados.idas) : null),
+    [dados.frequentes, dados.compras, dados.itensIdas, dados.idas, tela],
+  );
+  /* com 4 itens ou mais, a lista se divide pelas seções do mercado, cada uma com o seu título (como no PWA) */
+  const grupos = useMemo(() => (lista.length >= 4 ? porSecao(lista, dados.secoes, seq) : null), [lista, dados.secoes, seq]);
+  const voces = dados.membros.length > 1;
 
   const anotar = (t: string, qtd?: string | null) => {
     const r = anotarItem(t, qtd);
-    if (r.ja) return aviso(`${r.ja.title} já está na lista`);
+    if (r.ja) {
+      /* o mesmo item já está na lista: oferece somar a quantidade (L5 do PWA) */
+      const ja = r.ja, soma = somarQuantidade(ja.quantity, qtd !== undefined ? qtd : lerQtd(t).qtd);
+      return aviso(`${ja.title} já está na lista${ja.quantity ? ` (${ja.quantity})` : ''}`, soma ? { alt: [`Somar: ${soma}`, () => aviso(`${ja.title}: ${soma}`, { desfazer: mudarItem(ja, { quantity: soma }) })] } : undefined);
+    }
     if (r.titulo) aviso(`Na lista: ${r.titulo}`, { desfazer: r.desfazer });
   };
+  const linha = (i: ItemLista) => (
+    <LinhaItem
+      key={i.id}
+      titulo={i.title}
+      figura={<IconeProduto titulo={i.title} escolhas={dados.secoes} tamanho={20} />}
+      detalhe={i.quantity ? [i.quantity] : []}
+      rotuloConcluir={`Pôr ${i.title} no carrinho`}
+      aoConcluir={() => aviso(`No carrinho: ${i.title}`, { desfazer: alternar(i) })}
+      aoTocar={() => setAberto(i)}
+      rotuloTocar={`Abrir ${i.title}`}
+      acoes={[{ titulo: 'Excluir', icone: Trash2, perigo: true, aoTocar: () => aviso(`${i.title} saiu da lista`, { desfazer: excluir(i) }) }]}
+    />
+  );
+  const ordenar = { titulo: 'Ordenar', rotulo: 'Ordenar as seções na ordem do mercado', aoTocar: () => setMercado('ordem' as PagMercado) };
 
   return (
     <>
@@ -181,7 +217,8 @@ function ListaMercado() {
       <CampoAnotar
         placeholder="Anotar item: leite, arroz…"
         rotulo="Anotar item"
-        aoAnotar={t => anotar(t)}
+        aoAnotar={(t, q) => anotar(t, q)}
+        sugerir={t => sugestoesAoDigitar(dados.frequentes, dados.compras, t).map(f => ({ id: f.id, titulo: f.title, qtd: f.quantity }))}
         extra={
           <Pressable accessibilityRole="button" accessibilityLabel="Ler o código de barras" onPress={() => setCodigo(true)} className="h-11 w-11 items-center justify-center rounded-full active:bg-accent">
             <Icone icone={ScanBarcode} tamanho={22} />
@@ -190,47 +227,73 @@ function ListaMercado() {
       />
 
       {/* 3. A lista em linhas com o círculo (como no resto do app), na ordem do corredor; o círculo põe no carrinho */}
-      {lista.length ? (
-        <Grupo rotulo={`Na lista · ${lista.length}`}>
-          {lista.map(i => (
-            <LinhaItem
-              key={i.id}
-              titulo={i.title}
-              figura={<IconeProduto titulo={i.title} escolhas={dados.secoes} tamanho={20} />}
-              detalhe={i.quantity ? [i.quantity] : []}
-              rotuloConcluir={`Pôr ${i.title} no carrinho`}
-              aoConcluir={() => aviso(`No carrinho: ${i.title}`, { desfazer: alternar(i) })}
-              aoTocar={() => setAberto(i)}
-              rotuloTocar={`Abrir ${i.title}`}
-            />
-          ))}
-        </Grupo>
+      {grupos ? (
+        grupos.map((g, k) => (
+          <Grupo key={g.secao.id} rotulo={g.secao.nome} acao={k === 0 ? ordenar : undefined}>
+            {g.itens.map(linha)}
+          </Grupo>
+        ))
+      ) : lista.length ? (
+        <Grupo rotulo={`Na lista · ${lista.length}`}>{lista.map(linha)}</Grupo>
       ) : !carregando ? (
         <Grupo rotulo="Na lista">
           <Vazio icone={ShoppingCart} titulo="Lista em dia" texto="Anote no campo acima o que acabou, ou toque num item que costuma acabar." />
         </Grupo>
       ) : null}
 
-      {/* 4. Costuma acabar: os frequentes que não estão na lista, num toque */}
+      {/* 4. Pode estar acabando: pelo ritmo das compras ("há 9 dias") e o que a casa mais compra, num toque */}
       {acabar.length ? (
         <View className="mb-6">
           <Texto estilo="rotulo" tom="suave" className="mb-2 px-4" accessibilityRole="header">
-            Costuma acabar
+            Pode estar acabando
           </Texto>
           <View className="flex-row flex-wrap gap-2">
-            {acabar.map(f => (
-              <Pressable
-                key={f.id}
-                accessibilityRole="button"
-                accessibilityLabel={`Pôr ${f.title} na lista`}
-                onPress={() => anotar(f.title, f.quantity)}
-                className="min-h-toque flex-row items-center gap-1.5 rounded-full border border-border bg-card pl-3 pr-4 active:bg-accent">
-                <Icone icone={Plus} tamanho={16} cor="muted-foreground" />
-                <Texto estilo="detalhe">{f.title}</Texto>
-              </Pressable>
-            ))}
+            {acabar.map(f => {
+              const det = f.ha != null ? `há ${f.ha} dias` : acabando1.has(f.chave) ? 'acabando' : '';
+              return (
+                <Pressable
+                  key={f.chave}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Pôr ${f.titulo} na lista${det ? `, comprado ${det}` : ''}`}
+                  onPress={() => anotar(f.titulo, f.quantidade)}
+                  className="min-h-toque flex-row items-center gap-1.5 rounded-full border border-border bg-card pl-3 pr-4 active:bg-accent">
+                  <Icone icone={Plus} tamanho={16} cor="muted-foreground" />
+                  <Texto estilo="detalhe">{f.titulo}</Texto>
+                  {det ? (
+                    <Texto estilo="detalhe" tom="suave">
+                      {det}
+                    </Texto>
+                  ) : null}
+                </Pressable>
+              );
+            })}
           </View>
         </View>
+      ) : null}
+
+      {/* a sugestão de repetir: um produto comprado num ritmo regular, que ainda não volta sozinho */}
+      {sugestao ? (
+        <Grupo>
+          <View className="gap-3 px-4 py-4">
+            <View className="flex-row items-center gap-2">
+              <Icone icone={Lightbulb} tamanho={18} cor="destaque" />
+              <Texto estilo="botao">Sugestão</Texto>
+            </View>
+            <Texto>{`${voces ? 'Vocês compram' : 'Você compra'} ${sugestao.titulo} a cada ${sugestao.dias} dias. Quer que ele volte para a lista sozinho?`}</Texto>
+            <View className="flex-row flex-wrap items-center gap-2">
+              <Botao
+                titulo={`Repetir a cada ${sugestao.dias} dias`}
+                icone={Repeat}
+                pequeno
+                onPress={() => {
+                  repetirNaLista(sugestao.titulo, sugestao.dias);
+                  aviso(`${sugestao.titulo} volta para a lista a cada ${sugestao.dias} dias`);
+                }}
+              />
+              <Botao titulo="Agora não" tipo="texto" pequeno onPress={() => aviso('Não vou sugerir de novo', { desfazer: naoSugerirRepetir(sugestao.titulo) })} />
+            </View>
+          </View>
+        </Grupo>
       ) : null}
 
       {/* 5. Acompanhamento: as últimas compras (o Histórico inteiro e os Preços chegam na segunda parte) */}
@@ -243,7 +306,7 @@ function ListaMercado() {
               titulo={c.store || 'Mercado'}
               detalhe={`${diaFalado(c.purchased_on)} · ${n(c.item_count, 'item', 'itens')}`}
               valor={c.priced_count ? brl(Number(c.total)) : undefined}
-              aoTocar={() => setAberta(c)}
+              aoTocar={() => router.push({ pathname: '/compras/compra/[id]', params: { id: c.id, de: 'compras' } })}
             />
           ))}
           <Linha icone={ChartLine} titulo="Histórico e preços" aoTocar={() => router.navigate('/historico')} />
@@ -280,7 +343,6 @@ function ListaMercado() {
       <JanelaMercado inicio={mercado} aoFechar={() => setMercado(null)} />
       <JanelaEmCasa aberta={estoque} aoFechar={() => setEstoque(false)} aoNota={() => (setEstoque(false), setNota(true))} />
       <JanelaNota aberta={nota} aoFechar={() => setNota(false)} />
-      <JanelaCompra ida={aberta} aoFechar={() => setAberta(null)} />
       <JanelaCodigo aberta={codigo} aoFechar={() => setCodigo(false)} />
     </>
   );

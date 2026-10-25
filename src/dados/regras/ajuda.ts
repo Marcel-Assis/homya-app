@@ -101,6 +101,13 @@ export const FAQ: Assunto[] = [
       ['Excluí algo sem querer. Dá para voltar?', 'Sim. Ao excluir ou concluir, aparece embaixo um aviso com Desfazer por alguns segundos: toque nele e tudo volta como estava. Só o que não tem volta, como sair da casa ou excluir o cadastro, pede confirmação.'],
       ['Funciona sem internet?', 'Sim. O que você faz aparece na hora e fica guardado no celular; no alto aparece "Sem internet" com quantas mudanças estão esperando. Quando a conexão volta, tudo vai sozinho para a casa.'],
       ['Onde estão as Compras?', 'Dentro da Casa, na linha Lista de compras. O Hoje também mostra a linha Mercado quando há itens na lista.'],
+      ['Anotei um item que já estava na lista. E agora?', 'O app não repete o item: o aviso mostra a quantidade que já está na lista e oferece Somar (2 kg + 1 kg vira 3 kg). Unidades diferentes, como kg e g, não somam.'],
+      ['Peguei no mercado algo que não estava na lista', 'No Ir ao mercado, escreva no campo "Pegou algo fora da lista?" no fim da lista: o item entra direto no carrinho e abre o preço.'],
+      ['Dá para separar uma lista por cômodo?', 'Sim, nas outras listas (Decoração, Farmácia…). Escreva "espelho pro banheiro" no campo, ou abra o item e escolha o Cômodo. Com algum item num cômodo, a lista se separa pelos cômodos da casa.'],
+      ['Comprei algo da farmácia. Entra em Dinheiro?', 'Entra, se o item tem preço: ao marcar como comprado numa outra lista, ele vira um gasto do dia a dia em Dinheiro, com o tipo pelo nome (Farmácia vira Saúde) e o mesmo "Quem vê" da lista. Desmarcar tira o gasto.'],
+      ['Onde vejo se um produto ficou mais caro?', 'Em Compras › Histórico › Preços, toque no produto: o gráfico mostra o preço em cada compra, com o menor, o maior e a média, e quanto mudou desde a primeira compra. Com medidas diferentes (1 kg e 5 kg), escolha a medida no alto.'],
+      ['O mesmo produto aparece com dois nomes', 'Em Compras › Histórico › Preços, "Parece o mesmo produto?" sugere os nomes parecidos. Juntar troca o nome menos usado pelo outro no histórico, na lista e nos frequentes, para toda a casa; "Não" para de sugerir aquele par.'],
+      ['Como o app sabe o que pode estar acabando?', 'Pelo ritmo das compras: com duas compras ou mais de um produto, ele calcula de quanto em quanto tempo a casa compra e sugere quando o prazo chega ("há 16 dias"). O que você marca como Acabando em Em casa aparece primeiro.'],
     ],
   },
   {

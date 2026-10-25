@@ -65,6 +65,22 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
   com a busca por produto; cada produto mostra cada vez que a casa comprou, o menor preço e a média.
 - **Código de barras** (o botão no campo Anotar item): a câmera lê o código e o item entra com o nome que a casa já deu a ele
   (`shop_eans`, ou o que veio numa nota); sem nome, o das notas de outras casas (`ean_nome`); sem ele, a pessoa escreve uma vez.
+- **O que faltava do PWA (frente de Compras, 25/10):** com 4 itens ou mais, a lista se divide pelas seções do mercado, com
+  "Ordenar" no título da primeira; enquanto digita no Anotar item, os frequentes que batem aparecem com a quantidade de costume;
+  anotar o que já está na lista oferece "Somar" no aviso; deslizar a linha exclui, com Desfazer; "Pode estar acabando" vem pelo
+  ritmo das compras ("há 16 dias") e pelos marcados Acabando em Em casa; a sugestão "Vocês compram X a cada N dias" (Repetir ou
+  Agora não, que grava `repeat_ask`). No mercado, "Pegou algo fora da lista?" põe direto no carrinho e abre o preço, − e + mudam a
+  quantidade no carrinho (o total acompanha) e, ao finalizar, o resumo: mais caros, mais baratos, sem valor, a economia e os pontos.
+- **Histórico e preços (frente de Compras, 25/10):** o cartão "Mercado em outubro" mostra o que saiu, a comparação com o mês
+  anterior até o mesmo dia e as barras dos últimos 4 meses com a média; "Ver mais" abre a rosca "Para onde foi o dinheiro" dos
+  últimos 30 dias, por produto ou por seção. Em Preços, a busca acha por palavras em qualquer ordem, pela marca e pelo mercado,
+  sem acento e com uma letra trocada; sem busca, a lista vem pelos mais comprados, com ↑/↓ do último preço. "Parece o mesmo
+  produto?" junta nomes parecidos (`merge_item_titles`). A página do produto tem a medida (quando há mais de uma), a variação
+  desde a compra anterior e desde a primeira, menor, maior e média, por mercado e o gráfico do preço no tempo (`PrecoNoTempo`).
+- **Outras listas (frente de Compras, 25/10):** o item tem cômodo (`shop_others.room`, o id de `households.rooms`): "espelho pro
+  banheiro" no campo já separa (`comodoNoTexto`), e a janela do item tem a linha Cômodo. Com algum item num cômodo, a lista se
+  separa pelos cômodos da casa, e o resto vai em "Outros". Marcar como comprado um item com preço cria um gasto do dia a dia
+  (`expenses`, tipo pelo nome da lista e do item, mesmo "Quem vê"); desmarcar tira o gasto. Dependente e quem desligou Dinheiro não criam gasto.
 - As regras ficam em `src/dados/regras/compras.ts` (testadas em `__tests__/compras.test.ts`) e as gravações em
   `src/dados/compras.ts`; as peças da área em `src/components/compras/`.
 

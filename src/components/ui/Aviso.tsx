@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MOV } from './Movimento';
 import { Texto } from './Texto';
 
+/* alt: uma segunda saída no lugar do Desfazer ("Somar", quando o item já está na lista), como o alt do flash do PWA */
 type Opcoes = { desfazer?: () => void; alt?: [string, () => void] };
 type Atual = { msg: string; desfazer?: () => void; alt?: [string, () => void]; n: number };
 const Ctx = createContext<(msg: string, o?: Opcoes) => void>(() => {});
@@ -25,7 +26,7 @@ export function AvisoProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!atual) return;
     if (t.current) clearTimeout(t.current);
-    t.current = setTimeout(() => setAtual(null), atual.desfazer ? 6000 : 3500);
+    t.current = setTimeout(() => setAtual(null), atual.desfazer || atual.alt ? 6000 : 3500);
   }, [atual]);
 
   return (

@@ -3,7 +3,7 @@
 import { Fragment, useId, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, { useAnimatedProps, useAnimatedStyle } from 'react-native-reanimated';
-import Svg, { Circle, Defs, Line, LinearGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
 import { cn } from '@/lib/cn';
 import { semEmojis } from '@/lib/datas';
@@ -168,6 +168,99 @@ export function Barras({ itens, media, alvo, rotulo, inicial, aviso }: { itens: 
             </Pressable>
           ))}
         </View>
+      </View>
+    </View>
+  );
+}
+
+/* o preço ao longo do tempo (priceChart do PWA): a linha no degradê da marca, a área clara embaixo, a média tracejada e os
+   pontos; o menor preço no verde de feito e o maior no vermelho, com o nome escrito (cor nunca sozinha). Tocar num ponto diz
+   o dia e o valor em cima */
+export function PrecoNoTempo({ pontos, fmt, rotulo }: { pontos: { dia: string; v: number; rotulo: string }[]; fmt: (v: number) => string; rotulo: string }) {
+  const { cores } = useTema();
+  const gid = 'p' + useId().replace(/:/g, '');
+  const [sel, setSel] = useState<number | null>(null);
+  const n = pontos.length;
+  const W = 340, H = 180, L = 8, R = 8, T = 26, B = 22, pw = W - L - R, ph = H - T - B;
+  const vals = pontos.map(p => p.v);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (lo === hi) [lo, hi] = [lo * 0.9, hi * 1.1 || 1];
+  else [lo, hi] = [lo - (hi - lo) * 0.25, hi + (hi - lo) * 0.25];
+  lo = Math.max(0, lo);
+  const t = (d: string) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
+  const t0 = n ? t(pontos[0].dia) : 0, t1 = n ? t(pontos[n - 1].dia) : 0;
+  const X = (i: number) => (n === 1 ? L + pw / 2 : t1 === t0 ? L + (pw * i) / (n - 1) : L + (pw * (t(pontos[i].dia) - t0)) / (t1 - t0));
+  const Y = (v: number) => T + ph * (1 - (v - lo) / (hi - lo));
+  const iMin = vals.indexOf(Math.min(...vals)), iMax = vals.lastIndexOf(Math.max(...vals)), media = vals.reduce((a, b) => a + b, 0) / (n || 1);
+  const linha = pontos.map((p, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(p.v).toFixed(1)}`).join(' ');
+  const area = n > 1 ? `${linha} L${X(n - 1).toFixed(1)},${T + ph} L${X(0).toFixed(1)},${T + ph} Z` : '';
+  const [a, b] = degradeDe(cores);
+  const marca = (i: number, txt: string, cor: string, acima: boolean) => (
+    <SvgText x={Math.min(Math.max(X(i), L + 34), W - R - 34)} y={Y(vals[i]) + (acima ? -11 : 19)} fill={cor} fontSize={11} fontWeight="600" textAnchor="middle">
+      {txt}
+    </SvgText>
+  );
+  const atual = sel != null ? pontos[sel] : null;
+  return (
+    <View>
+      <Texto estilo="detalhe" tom="suave" className="mb-2" accessibilityLiveRegion="polite">
+        {atual ? atual.rotulo : n > 1 ? 'Toque num ponto para ver o dia e o preço.' : ' '}
+      </Texto>
+      <View accessible accessibilityRole="image" accessibilityLabel={rotulo}>
+        <Svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`}>
+          <Defs>
+            <LinearGradient id={`${gid}l`} x1="0" y1="0" x2="1" y2="0">
+              <Stop offset="0" stopColor={a} />
+              <Stop offset="1" stopColor={b} />
+            </LinearGradient>
+            <LinearGradient id={`${gid}a`} x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={b} stopOpacity={0.22} />
+              <Stop offset="1" stopColor={b} stopOpacity={0} />
+            </LinearGradient>
+          </Defs>
+          <Line x1={L} x2={W - R} y1={T + ph} y2={T + ph} stroke={cores.border} strokeWidth={1} />
+          {n > 1 ? <Line x1={L} x2={W - R} y1={Y(media)} y2={Y(media)} stroke={cores['muted-foreground']} strokeWidth={1} strokeDasharray="4 4" /> : null}
+          {area ? <Path d={area} fill={`url(#${gid}a)`} /> : null}
+          {n > 1 ? <Path d={linha} fill="none" stroke={`url(#${gid}l)`} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" /> : null}
+          {pontos.map((p, i) => {
+            const cor = n > 1 && iMin !== iMax && i === iMin ? cores.success : n > 1 && iMin !== iMax && i === iMax ? cores.destructive : b;
+            const cheio = i === n - 1 || i === sel;
+            return <Circle key={i} cx={X(i)} cy={Y(p.v)} r={cheio || cor !== b ? 5.5 : 4} fill={cheio ? cor : cores.card} stroke={cor} strokeWidth={2.2} />;
+          })}
+          {n > 1 && iMin !== iMax ? (
+            <>
+              {marca(iMin, `menor ${fmt(vals[iMin])}`, cores.success, false)}
+              {marca(iMax, `maior ${fmt(vals[iMax])}`, cores.destructive, true)}
+            </>
+          ) : n ? (
+            marca(n - 1, fmt(vals[n - 1]), cores.foreground, true)
+          ) : null}
+          {n ? (
+            <SvgText x={L} y={H - 4} fill={cores['muted-foreground']} fontSize={11} textAnchor="start">
+              {pontos[0].dia.slice(8, 10) + '/' + pontos[0].dia.slice(5, 7)}
+            </SvgText>
+          ) : null}
+          {n > 1 ? (
+            <SvgText x={W - R} y={H - 4} fill={cores['muted-foreground']} fontSize={11} textAnchor="end">
+              {pontos[n - 1].dia.slice(8, 10) + '/' + pontos[n - 1].dia.slice(5, 7)}
+            </SvgText>
+          ) : null}
+        </Svg>
+        {/* os toques por cima do desenho, um por ponto */}
+        {n > 1 ? (
+          <View className="absolute inset-0">
+            {pontos.map((p, i) => (
+              <Pressable
+                key={i}
+                accessibilityRole="button"
+                accessibilityLabel={p.rotulo}
+                onPress={() => setSel(i)}
+                className="absolute bottom-0 top-0 w-11"
+                style={{ left: `${(X(i) / W) * 100}%`, marginLeft: -22 }}
+              />
+            ))}
+          </View>
+        ) : null}
       </View>
     </View>
   );

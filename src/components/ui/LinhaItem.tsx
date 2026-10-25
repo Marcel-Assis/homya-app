@@ -39,6 +39,8 @@ type Props = {
   seta?: boolean;
   /* um desenho entre o círculo e o nome (o ícone do produto, na lista de compras) */
   figura?: ReactNode;
+  /* um controle à direita no lugar do texto (o − e + da quantidade, no carrinho do mercado) */
+  controle?: ReactNode;
 };
 export type AcaoDaLinha = { titulo: string; icone: LucideIcon; aoTocar: () => void; perigo?: boolean };
 
@@ -92,7 +94,7 @@ function Deslizar({ acoes, titulo, children }: { acoes: AcaoDaLinha[]; titulo: s
   );
 }
 
-function Corpo({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConcluir, rotuloConcluir, feito, riscado, aoDesmarcar, aoTocar, rotuloTocar, abreAntes, marca, seta, figura }: Props) {
+function Corpo({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConcluir, rotuloConcluir, feito, riscado, aoDesmarcar, aoTocar, rotuloTocar, abreAntes, marca, seta, figura, controle }: Props) {
   const [marcado, setMarcado] = useState(!!feito);
   useEffect(() => setMarcado(!!feito), [feito]);
   const det = detalhe.filter(Boolean);
@@ -151,6 +153,7 @@ function Corpo({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConc
           {direita}
         </Texto>
       ) : null}
+      {controle}
       {seta ? <Icone icone={ChevronRight} cor="muted-foreground" tamanho={18} /> : null}
     </View>
   );

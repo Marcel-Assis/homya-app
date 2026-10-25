@@ -1,8 +1,8 @@
 /* Compras, sem tela e sem rede (testado em __tests__/compras.test.ts). As mesmas regras do PWA (js/shop.js e js/precos.js):
    a seção do mercado pelo nome (a escolha da casa vale mais que o dicionário), a previsão pelo último preço pago,
    a verba por ida, semana, quinzena ou mês, e o mesmo item que não entra duas vezes. */
-import { brl } from '@/lib/datas';
-import { chaveProduto } from './anotar';
+import { brl, hojeStr } from '@/lib/datas';
+import { chaveProduto, dobrar } from './anotar';
 
 export type ItemLista = { id: string; title: string; quantity: string | null; checked: boolean; checked_at?: string | null; price?: number | null; brand?: string | null; added_by?: string | null; created_at?: string };
 /* o frequente (shopping_templates) guarda também o repetir na lista e o que tem em casa (stock: 2 tem, 1 acabando, 0 acabou) */
@@ -156,9 +156,11 @@ export const jaNaLista = (titulo: string, lista: ItemLista[]) => lista.find(i =>
 /* o nome do frequente vale ("ovo" com "Ovos" nos frequentes entra como "Ovos") */
 export const nomeDoFrequente = (titulo: string, fs: Frequente[]) => fs.find(f => chaveProduto(f.title) === chaveProduto(titulo))?.title ?? titulo;
 
+/* o frequente que só guarda o "Agora não" da sugestão de repetir (nunca foi anotado): não é produto da casa */
+export const soResposta = (f: Frequente) => !f.uses && f.repeat_ask === false;
 /* costuma acabar: os frequentes que não estão na lista nem no carrinho, dos mais usados */
 export const costumaAcabar = (fs: Frequente[], lista: ItemLista[], n = 6) =>
-  fs.filter(f => !lista.some(i => chaveProduto(i.title) === chaveProduto(f.title))).sort((a, b) => b.uses - a.uses).slice(0, n);
+  fs.filter(f => !soResposta(f) && !lista.some(i => chaveProduto(i.title) === chaveProduto(f.title))).sort((a, b) => b.uses - a.uses).slice(0, n);
 
 /* "R$ 12,50" ou "12,5" escrito pela pessoa: null quando não é número */
 export function lerValor(s: string) {
@@ -545,6 +547,7 @@ export function estoqueDoFrequente(f: Frequente, itens: ItemCompra[], compras: C
 export function emCasa(fs: Frequente[], lista: ItemLista[], itens: ItemCompra[], compras: Compra[]) {
   const na = new Set(lista.filter(i => !i.checked).map(i => chaveProduto(i.title)));
   return fs
+    .filter(f => !soResposta(f))
     .map(f => ({ f, nivel: estoqueDoFrequente(f, itens, compras), naLista: na.has(chaveProduto(f.title)) }))
     .sort((a, b) => (a.naLista ? 2 : a.nivel) - (b.naLista ? 2 : b.nivel));
 }
@@ -632,4 +635,355 @@ function sha256(msg: Uint8Array) {
   const out = new Uint8Array(32);
   H.forEach((x, i) => new DataView(out.buffer).setUint32(i * 4, x));
   return out;
+}
+
+/* ---------- Somar ao item da lista (sumQty do PWA, L5) ---------- */
+/* anotar de novo o que já está na lista: mesma unidade soma; sem quantidade, mais 1 un (ou mais uma embalagem igual em kg e L);
+   "2 × 500 g" ganha mais uma embalagem; unidades diferentes ou texto livre ("1 maço") não somam (null) */
+const livre = (m: Medida) => !m.unidade && /[^\d.,\s]/.test(m.qtd);
+export function somarQuantidade(atual: string | null | undefined, mais: string | null | undefined): string | null {
+  const tem = !!String(atual ?? '').trim(), vem = !!String(mais ?? '').trim();
+  const a = lerMedida(atual), b = lerMedida(mais);
+  if (a.embalagens > 1 && (!vem || (b.unidade === a.unidade && numQ(b.qtd) === numQ(a.qtd) && b.embalagens === 1))) return textoDaMedida({ ...a, embalagens: a.embalagens + 1 });
+  const ua = a.unidade || 'un', na = numQ(a.qtd) * a.embalagens || (tem ? 0 : 1);
+  if (tem && (!na || livre(a))) return null;
+  if (!vem) return `${fmtQtd(na + (ua === 'un' || ua === 'pct' ? 1 : na))} ${ua}`;
+  const nb = numQ(b.qtd) * b.embalagens;
+  if (!nb || livre(b) || (b.unidade || 'un') !== ua) return null;
+  return `${fmtQtd(na + nb)} ${ua}`;
+}
+
+/* ---------- Sugestões ao digitar (shopMatch do PWA, N9) ---------- */
+/* cada pedaço digitado começa uma palavra do nome, sem acento e em qualquer ordem: "pa hi" acha "Papel higiênico";
+   os frequentes que não estão na lista, do mais comprado */
+export function sugestoesAoDigitar(fs: Frequente[], lista: ItemLista[], q: string, n = 8) {
+  const ps = dobrar(q).split(/\s+/).filter(Boolean);
+  if (!ps.length) return [];
+  const ja = new Set(lista.map(i => chaveProduto(i.title)));
+  return fs
+    .filter(f => !soResposta(f) && !ja.has(chaveProduto(f.title)) && (ws => ps.every(p => ws.some(w => w.startsWith(p))))(dobrar(f.title).split(/[\s/-]+/)))
+    .sort((a, b) => b.uses - a.uses)
+    .slice(0, n);
+}
+
+/* ---------- Pode estar acabando (restockList do PWA) ---------- */
+/* pelo ritmo das compras: com 2 compras ou mais, o produto que passou de 85% do intervalo médio; os marcados "Acabando" em
+   Em casa vêm antes. O que já está na lista (ou no carrinho) e o que já volta sozinho ficam de fora */
+export type Acabando = { chave: string; titulo: string; quantidade: string | null; ha: number | null };
+export function podeAcabar(fs: Frequente[], lista: ItemLista[], itens: ItemCompra[], compras: Compra[], hoje: string, n = 6): Acabando[] {
+  const ida = new Map(compras.map(c => [c.id, c]));
+  const g = new Map<string, { dias: Set<string>; ultimo: ItemCompra; dia: string }>();
+  itens.forEach(i => {
+    const c = ida.get(i.purchase_id);
+    if (!c) return;
+    const k = chaveProduto(i.title), x = g.get(k);
+    if (!x) g.set(k, { dias: new Set([c.purchased_on]), ultimo: i, dia: c.purchased_on });
+    else {
+      x.dias.add(c.purchased_on);
+      if (c.purchased_on > x.dia) Object.assign(x, { ultimo: i, dia: c.purchased_on });
+    }
+  });
+  const naLista = new Set(lista.map(i => chaveProduto(i.title)));
+  const freq = (k: string) => fs.find(f => chaveProduto(f.title) === k);
+  const ritmo: (Acabando & { r: number })[] = [];
+  g.forEach((v, k) => {
+    if (naLista.has(k) || freq(k)?.repeat_days != null) return;
+    const ds = [...v.dias].sort();
+    const gaps = ds.slice(1).map((d, i) => diasEntre(ds[i], d)).filter(x => x > 0);
+    if (!gaps.length) return;
+    const media = gaps.reduce((a, b) => a + b, 0) / gaps.length, ha = diasEntre(ds[ds.length - 1], hoje);
+    if (media >= 3 && ha >= media * 0.85) ritmo.push({ chave: k, titulo: freq(k)?.title ?? v.ultimo.title, quantidade: v.ultimo.quantity, ha, r: ha / media });
+  });
+  const vistos = new Set(ritmo.map(o => o.chave));
+  const baixo = fs
+    .filter(f => f.stock === 1 && !naLista.has(chaveProduto(f.title)) && !vistos.has(chaveProduto(f.title)))
+    .map(f => ({ chave: chaveProduto(f.title), titulo: f.title, quantidade: f.quantity, ha: null }));
+  return [...baixo, ...ritmo.sort((a, b) => b.r - a.r).map(({ r: _, ...x }) => x)].slice(0, n);
+}
+
+/* ---------- Sugestão de repetir (repeatCandidate do PWA) ---------- */
+/* um produto comprado num ritmo regular (3 compras ou mais, de 3 a 120 dias, variação até 40%) que ainda não repete e que
+   ninguém respondeu "Agora não" (repeat_ask false) */
+export function candidatoRepetir(fs: Frequente[], lista: ItemLista[], itens: ItemCompra[], compras: Compra[]) {
+  const ida = new Map(compras.map(c => [c.id, c]));
+  const g = new Map<string, { titulo: string; dias: Set<string> }>();
+  itens.forEach(i => {
+    const c = ida.get(i.purchase_id);
+    if (!c) return;
+    const k = chaveProduto(i.title);
+    if (!g.has(k)) g.set(k, { titulo: i.title, dias: new Set() });
+    g.get(k)!.dias.add(c.purchased_on);
+  });
+  const naLista = new Set(lista.map(i => chaveProduto(i.title)));
+  const out: { chave: string; titulo: string; dias: number; n: number; reg: number }[] = [];
+  g.forEach((v, k) => {
+    if (naLista.has(k)) return;
+    const f = fs.find(x => chaveProduto(x.title) === k);
+    if (f && (f.repeat_days != null || f.repeat_ask === false)) return;
+    const ds = [...v.dias].sort();
+    if (ds.length < 3) return;
+    const gaps = ds.slice(1).map((d, i) => diasEntre(ds[i], d)).filter(x => x > 0);
+    if (gaps.length < 2) return;
+    const media = gaps.reduce((a, b) => a + b, 0) / gaps.length, dp = Math.sqrt(gaps.reduce((a, b) => a + (b - media) ** 2, 0) / gaps.length);
+    if (media < 3 || media > 120 || dp / media > 0.4) return;
+    out.push({ chave: k, titulo: f?.title ?? v.titulo, dias: Math.round(media), n: ds.length, reg: dp / media });
+  });
+  return out.sort((a, b) => b.n - a.n || a.reg - b.reg)[0] ?? null;
+}
+
+/* ---------- Resumo da compra (a janela da compra logo depois de finalizar, como no PWA) ---------- */
+/* cada item com preço e medida contra a compra anterior do mesmo produto na mesma medida (por kg, litro ou unidade):
+   quantos ficaram mais caros e mais baratos, quantos sem valor e quanto a casa economizou */
+export function compararComAnterior(it: ItemCompra, itens: ItemCompra[], compras: Compra[]) {
+  const ida = new Map(compras.map(c => [c.id, c])), d = ida.get(it.purchase_id)?.purchased_on;
+  if (it.price == null || !d || !lerMedida(it.quantity).unidade) return null;
+  const a = porMedida(Number(it.price), it.quantity), k = chaveProduto(it.title);
+  const antes = itens
+    .filter(x => x.id !== it.id && x.price != null && chaveProduto(x.title) === k && (ida.get(x.purchase_id)?.purchased_on ?? '9') < d && porMedida(Number(x.price), x.quantity).ck === a.ck)
+    .sort((x, y) => ida.get(y.purchase_id)!.purchased_on.localeCompare(ida.get(x.purchase_id)!.purchased_on))[0];
+  if (!antes) return null;
+  const b = porMedida(Number(antes.price), antes.quantity);
+  return { antes: b.v, agora: a.v, suf: a.suf, dif: Math.round((b.v - a.v) * (Number(it.price) / a.v) * 100) / 100 };
+}
+export function resumoDaCompra(ida: Compra, itens: ItemCompra[], compras: Compra[]) {
+  const dela = itens.filter(i => i.purchase_id === ida.id);
+  let caros = 0, baratos = 0, economia = 0;
+  dela.forEach(i => {
+    const c = compararComAnterior(i, itens, compras);
+    if (!c || Math.abs(c.agora - c.antes) < 0.005) return;
+    if (c.agora > c.antes) caros++;
+    else baratos++;
+    if (c.dif > 0) economia += c.dif;
+  });
+  return { caros, baratos, semValor: dela.filter(i => i.price == null).length, economia: Math.round(economia * 100) / 100, pontos: 10 + Math.min(10, ida.priced_count || 0) };
+}
+
+/* ---------- − e + na linha do carrinho (stepCartQty do PWA) ---------- */
+/* em g, ml e L muda quantas embalagens ("2 × 2 L"); em un, kg e pct, um passo (1 un, 0,5 kg). O mínimo é 1 passo ou 1 embalagem.
+   Com preço, o total acompanha a quantidade. Texto livre ("1 maço") não muda (null) */
+export function passoNoCarrinho(q: string | null | undefined, preco: number | null | undefined, dir: 1 | -1) {
+  const m = lerMedida(q || '1 un');
+  if (livre(m)) return null;
+  let nova: Medida, razao: number;
+  if (EMBALAGEM.includes(m.unidade)) {
+    const e = m.embalagens + dir;
+    if (e < 1) return null;
+    nova = { ...m, embalagens: e };
+    razao = e / m.embalagens;
+  } else {
+    const u = m.unidade || 'un', a = numQ(m.qtd) || 1, v = Math.round((a + passoDa(u) * dir) * 1000) / 1000;
+    if (v <= 0) return null;
+    nova = { qtd: fmtQtd(v), unidade: u, embalagens: 1 };
+    razao = v / a;
+  }
+  return { quantity: textoDaMedida(nova), price: preco == null ? null : Math.round(Number(preco) * razao * 100) / 100 };
+}
+
+/* ---------- Histórico: o mercado do mês (viewHistory do PWA) ---------- */
+const MES_CURTO = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const MES_LONGO = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const mesAntes = (k: string, n: number) => {
+  const d = new Date(Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1 - n, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+};
+/* o que saiu no mês, a comparação com o mês anterior até o mesmo dia e as barras dos últimos 4 meses; a média é só dos meses
+   fechados com compra (o mês de agora, pela metade, puxaria para baixo) */
+export function mercadoDoMes(compras: Compra[], hoje: string, meses = 4) {
+  const dia = +hoje.slice(8, 10), k0 = hoje.slice(0, 7);
+  const soma = (k: string, ate = 31) => compras.filter(c => c.purchased_on.startsWith(k) && +c.purchased_on.slice(8, 10) <= ate).reduce((s, c) => s + Number(c.total || 0), 0);
+  const barras = Array.from({ length: meses }, (_, i) => mesAntes(k0, meses - 1 - i)).map(k => ({ k, rotulo: MES_CURTO[+k.slice(5, 7) - 1], nome: MES_LONGO[+k.slice(5, 7) - 1], v: Math.round(soma(k) * 100) / 100 }));
+  const total = barras[meses - 1].v, ant = soma(barras[meses - 2].k, dia);
+  const fechados = barras.slice(0, -1).filter(b => b.v > 0);
+  return {
+    nome: barras[meses - 1].nome,
+    total,
+    pct: ant > 0 ? Math.round(((total - ant) / ant) * 100) : null,
+    antes: barras[meses - 2].nome,
+    dia,
+    barras,
+    media: fechados.length ? fechados.reduce((s, b) => s + b.v, 0) / fechados.length : undefined,
+  };
+}
+
+/* para onde foi o dinheiro nos últimos 30 dias (ou no mês): os 5 produtos (ou seções) que mais pesaram e o resto em Outros */
+export function paraOndeFoi(itens: ItemCompra[], compras: Compra[], hoje: string, porSecaoDoMercado: boolean, escolhas: Record<string, string> = {}) {
+  const desde = maisDias(hoje, -30), ida = new Map(compras.map(c => [c.id, c]));
+  const g = new Map<string, { nome: string; v: number }>();
+  itens.forEach(i => {
+    const c = ida.get(i.purchase_id);
+    if (i.price == null || !c || c.purchased_on < desde) return;
+    const s = porSecaoDoMercado ? SECOES[secaoDe(i.title, escolhas)] : null;
+    const k = s ? s.id : chaveProduto(i.title);
+    if (!g.has(k)) g.set(k, { nome: s ? s.nome : i.title, v: 0 });
+    g.get(k)!.v += Number(i.price);
+  });
+  const todos = [...g.values()].sort((a, b) => b.v - a.v), resto = todos.slice(5).reduce((s, x) => s + x.v, 0);
+  const fatias = [...todos.slice(0, 5), ...(resto > 0 ? [{ nome: 'Outros', v: resto }] : [])].map(x => ({ ...x, v: Math.round(x.v * 100) / 100 }));
+  return { fatias, total: Math.round(fatias.reduce((s, x) => s + x.v, 0) * 100) / 100 };
+}
+
+/* ---------- Preços: a medida, a série e a busca (priceDetail, priceFind e mergeSuggestions do PWA) ---------- */
+/* as medidas em que o produto foi comprado, da mais recente: "Por kg", "Por litro", "Por unidade" ou a quantidade escrita */
+export function medidasDe(p: Produto) {
+  const vistos = new Map<string, string>();
+  p.vezes.forEach(v => {
+    const m = porMedida(v.preco, v.qtd);
+    if (!vistos.has(m.ck)) vistos.set(m.ck, m.ck === 'kg' ? 'Por kg' : m.ck === 'L' ? 'Por litro' : m.ck === 'un' ? 'Por unidade' : m.ck === 'pct' ? 'Por pacote' : v.qtd || 'Sem quantidade');
+  });
+  return [...vistos].map(([ck, nome]) => ({ ck, nome }));
+}
+/* a série de uma medida, da mais antiga para a mais nova. Comprado sempre no mesmo tamanho (Café 500 g), o preço do pacote vem
+   primeiro, como a pessoa pagou (packView do PWA); em 1 kg, 1 L e 1 un, ou com tamanhos diferentes, o preço por medida */
+export function serieDe(p: Produto, ck: string) {
+  const vs = p.vezes.filter(v => porMedida(v.preco, v.qtd).ck === ck).slice().reverse();
+  const m0 = lerMedida(vs[0]?.qtd), q0 = textoDaMedida(m0);
+  const pacote = !!m0.unidade && !!q0 && !['1 kg', '1 L', '1 un'].includes(q0) && vs.every(v => textoDaMedida(lerMedida(v.qtd)) === q0) && !ck.startsWith('q:');
+  const pontos = vs.map(v => {
+    const m = porMedida(v.preco, v.qtd);
+    return { dia: v.dia, loja: v.loja, marca: v.marca, qtd: v.qtd, total: v.preco, v: pacote ? v.preco : m.v, porMedida: m.v, suf: m.suf };
+  });
+  const vals = pontos.map(x => x.v);
+  return {
+    pontos,
+    pacote: pacote ? `${m0.unidade === 'L' || m0.unidade === 'ml' || m0.unidade === 'un' ? 'a embalagem' : 'o pacote'} de ${q0}` : null,
+    suf: pacote ? '' : (pontos[0]?.suf ?? ''),
+    ultimo: vals[vals.length - 1],
+    anterior: vals.length > 1 ? vals[vals.length - 2] : null,
+    primeiro: vals[0],
+    menor: Math.min(...vals),
+    maior: Math.max(...vals),
+    media: vals.reduce((s, x) => s + x, 0) / (vals.length || 1),
+  };
+}
+/* o último preço na mesma medida contra o anterior: 1 subiu, -1 baixou, 0 igual (ou sem anterior) */
+export function direcaoDoPreco(p: Produto) {
+  const a = porMedida(p.vezes[0].preco, p.vezes[0].qtd), b = p.vezes.slice(1).map(v => porMedida(v.preco, v.qtd)).find(m => m.ck === a.ck);
+  return b ? Math.sign(Math.round((a.v - b.v) * 100)) : 0;
+}
+
+/* distância de edição com teto (editDist do PWA): passou do teto, devolve teto + 1 */
+export function distancia(a: string, b: string, max: number) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let ant = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    let lo = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(ant[j] + 1, cur[j - 1] + 1, ant[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      lo = Math.min(lo, cur[j]);
+    }
+    if (lo > max) return max + 1;
+    ant = cur;
+  }
+  return ant[b.length];
+}
+/* achar um produto comprado: palavras em qualquer ordem, sem acento e no plural, também pela marca e pelo mercado ("ninho" acha o
+   Leite em pó da Ninho); sem nada, uma letra trocada ainda acha ("aroz" → Arroz). Sem busca, os mais comprados primeiro */
+export function buscarProdutos(lista: Produto[], q: string) {
+  const ws = chaveProduto(q).split(' ').filter(Boolean);
+  const maisComprados = lista.slice().sort((a, b) => b.vezes.length - a.vezes.length || a.titulo.localeCompare(b.titulo, 'pt-BR'));
+  if (!ws.length) return maisComprados;
+  const toks = (p: Produto) => chaveProduto([p.titulo, ...p.vezes.flatMap(v => [v.marca, v.loja])].filter(Boolean).join(' ')).split(' ');
+  const comPeso = maisComprados
+    .map(p => {
+      const ts = toks(p), nome = chaveProduto(p.titulo).split(' ');
+      if (!ws.every(w => ts.some(t => t.startsWith(w)))) return null;
+      return [ws.filter(w => nome.some(t => t.startsWith(w))).length, p] as const; // o que bate no nome vem antes do que bate na marca
+    })
+    .filter((x): x is readonly [number, Produto] => !!x)
+    .sort((a, b) => b[0] - a[0])
+    .map(x => x[1]);
+  if (comPeso.length) return comPeso;
+  const longas = ws.filter(w => w.length >= 4);
+  if (!longas.length) return [];
+  return maisComprados.filter(p => longas.every(w => toks(p).some(t => distancia(w, t.slice(0, w.length + 1), 1) <= 1)));
+}
+/* nomes que parecem o mesmo produto (letra trocada, junto ou separado): até 3 pares; o menos usado vira o mais usado ao juntar.
+   "Leite 1 L" e "Leite 2 L" não; os pares em "nao" (a pessoa disse Não) ficam de fora */
+export function nomesParecidos(itens: ItemCompra[], nao: string[] = []) {
+  const g = new Map<string, { chave: string; titulo: string; n: number }>();
+  itens.forEach(i => {
+    const k = chaveProduto(i.title);
+    if (!g.has(k)) g.set(k, { chave: k, titulo: i.title, n: 0 });
+    g.get(k)!.n++;
+  });
+  const ks = [...g.values()], no = new Set(nao), out: { par: string; para: (typeof ks)[number]; de: (typeof ks)[number] }[] = [];
+  for (let i = 0; i < ks.length; i++)
+    for (let j = i + 1; j < ks.length; j++) {
+      const a = ks[i], b = ks[j], L = Math.min(a.chave.length, b.chave.length);
+      if (L < 5) continue;
+      if (/\d/.test(a.chave + b.chave) && a.chave.replace(/\d/g, '') === b.chave.replace(/\d/g, '')) continue;
+      const max = L >= 9 ? 2 : 1;
+      if (distancia(a.chave, b.chave, max) > max) continue;
+      const par = [a.chave, b.chave].sort().join('~');
+      if (no.has(par)) continue;
+      const [para, de] = a.n >= b.n ? [a, b] : [b, a];
+      out.push({ par, para, de });
+    }
+  return out.slice(0, 3);
+}
+
+/* ---------- outras listas: cômodo e o gasto da compra (grupo C) ---------- */
+type ComodoDaLista = { id: string; n: string; e?: string };
+/* "espelho pro banheiro" e "cabide quarto" → o item e o cômodo; "mesa de cozinha" fica inteira, com o cômodo (othRoomGuess do PWA).
+   Só o fim do texto conta, e o nome do cômodo com 3 letras ou mais */
+export function comodoNoTexto(texto: string, comodos: ComodoDaLista[]): { titulo: string; comodo: string | null } {
+  const t = texto.replace(/\s+/g, ' ').trim(), n = dobrar(t).toLowerCase();
+  for (const r of comodos) {
+    const w = dobrar(r.n).toLowerCase().trim().replace(/s$/, '');
+    if (w.length < 3) continue;
+    const m = n.match(new RegExp(`^(.+?)\\s+(?:(?:pro|pra|para o|para a|para|no|na|p/)\\s+|(de|do|da)\\s+)?${w.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}s?$`));
+    if (m) return { titulo: m[2] ? t : t.slice(0, m[1].length).trim(), comodo: r.id };
+  }
+  return { titulo: t, comodo: null };
+}
+/* a lista por cômodo, na ordem dos cômodos da casa; sem cômodo (ou de um cômodo apagado) vai no fim, em "Outros".
+   Só separa quando algum item tem cômodo */
+export function porComodo<T extends { room?: string | null }>(itens: T[], comodos: ComodoDaLista[]): { comodo: ComodoDaLista | null; itens: T[] }[] {
+  if (!itens.some(o => o.room && comodos.some(r => r.id === o.room))) return [{ comodo: null, itens }];
+  const g = comodos.map(r => ({ comodo: r as ComodoDaLista | null, itens: itens.filter(o => o.room === r.id) }));
+  g.push({ comodo: null, itens: itens.filter(o => !o.room || !comodos.some(r => r.id === o.room)) });
+  return g.filter(x => x.itens.length);
+}
+/* compra com preço numa outra lista vira um gasto do dia a dia (othGastoAdd do PWA): o tipo pelo nome da lista ou do item
+   (Farmácia → Saúde), o mesmo "Quem vê" da lista. Não vira compra do mercado (a farmácia não é ida ao mercado) */
+const valorDoGasto = (o: OutroItem) => Math.round(Number(o.price) * 100) / 100;
+export function gastoDaCompra(o: OutroItem, dia: string, tipo: (t: string) => string) {
+  const v = valorDoGasto(o);
+  if (!(v > 0)) return null;
+  return { title: o.title.slice(0, 40), amount: v, category: tipo(`${o.list} ${o.title}`), day: dia, private: !!o.private };
+}
+/* o gasto que a compra criou, para desmarcar: mesmo nome, valor e dia, de quem marcou (othGastoDel) */
+export function gastoDaCompraFeita<G extends { id: string; user_id: string; title: string; amount: number; day: string }>(o: OutroItem, gastos: G[], eu: string, dia: string | null) {
+  /* o mesmo arredondamento de gastoDaCompra, senão um preço de 3 casas não acha o gasto */
+  const v = valorDoGasto(o);
+  if (!dia || !(v > 0)) return null;
+  return gastos.find(e => e.user_id === eu && e.title === o.title.slice(0, 40) && Number(e.amount) === v && e.day === dia) ?? null;
+}
+/* o que saiu numa outra lista, mês a mês (o acompanhamento da página da lista): o preço de cada item comprado, no dia em que
+   foi marcado; as mesmas barras e média do mercado */
+export function gastoDaLista(outros: OutroItem[], lista: string, hoje: string, meses = 4) {
+  const idas = outros
+    .filter(o => o.list === lista && o.done && o.done_at && Number(o.price) > 0)
+    .map(o => ({ purchased_on: hojeStr(new Date(o.done_at as string)), total: Number(o.price) }) as Compra);
+  return mercadoDoMes(idas, hoje, meses);
+}
+/* juntar nomes também na dieta (o alimento liga ao produto pela chave, fd.prod do PWA): os alimentos que apontavam para um dos
+   nomes juntados passam a apontar para o nome que fica, para não perderem o preço. Devolve só as dietas que mudaram */
+export function dietasJuntadas<H extends { id: string; kind: string; cfg?: unknown }>(habitos: H[], de: string[], para: string) {
+  const ks = new Set(de.map(chaveProduto)), alvo = chaveProduto(para);
+  return habitos.flatMap(h => {
+    const c = (h.cfg || {}) as { meals?: { foods?: { n: string; prod?: string | null }[] }[] };
+    if (h.kind !== 'diet' || !Array.isArray(c.meals)) return [];
+    let mudou = false;
+    const meals = c.meals.map(m => ({
+      ...m,
+      foods: (m.foods || []).map(fd => {
+        if (!ks.has(fd.prod || chaveProduto(fd.n))) return fd;
+        mudou = true;
+        return { ...fd, prod: alvo };
+      }),
+    }));
+    return mudou ? [{ id: h.id, cfg: { ...c, meals } }] : [];
+  });
 }
