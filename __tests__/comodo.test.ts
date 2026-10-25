@@ -38,3 +38,4 @@ test('o mais esquecido: o cômodo com tarefa que nunca foi cuidado vem antes do 
   expect(maisEsquecido(C)).toMatchObject({ r: { id: 'varanda' }, n: null });
   expect(maisEsquecido(ctx({ ...C, tarefas: C.tarefas.filter(x => x.id !== 'regar') }))).toMatchObject({ r: { id: 'banheiro' }, n: 15 });
 });
+

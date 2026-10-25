@@ -152,7 +152,7 @@ function Lista({ aoFechar, aoAbrir }: { aoFechar: () => void; aoAbrir: (x: Ideia
                       {ja ? 'já tem' : frequenciaDaIdeia(x.dias)}
                     </Texto>
                   </View>
-                  <IconeComodo id={g.c.id} nome={g.c.n} tamanho={16} cor="muted-foreground" />
+                  <IconeComodo id={g.c.id} nome={g.c.n} icone={g.c.i} tamanho={16} cor="muted-foreground" />
                   <Icone icone={ChevronRight} tamanho={18} cor="muted-foreground" />
                 </Pressable>
               </View>

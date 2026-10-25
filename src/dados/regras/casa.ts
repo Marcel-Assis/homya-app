@@ -27,7 +27,8 @@ export type InfoCasa = {
   titulo: string | null;
   ligaMelhor: number | null;
 };
-export type Comodo = { id: string; n: string; e?: string };
+/* i: o ícone escolhido (chave de ICONES_COMODO, Gus 25/10); e: o emoji do PWA */
+export type Comodo = { id: string; n: string; e?: string; i?: string };
 export type Voto = {
   id: string;
   kind: 'goal' | 'task';

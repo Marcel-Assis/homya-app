@@ -6,7 +6,7 @@ import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Sparkles, Trash2 } from 'lucide-react-native';
 
-import { IconeComodo } from '@/components/casa/IconeComodo';
+import { EscolhaDoIcone, IconeComodo, chaveDoIcone } from '@/components/casa/IconeComodo';
 import { JanelaFaxina } from '@/components/casa/Janelas';
 import { LinhaPlus, useTravas } from '@/components/eu/Plus';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
@@ -72,7 +72,7 @@ function CapaDoComodo({ ctx, r }: { ctx: CtxCasa; r: Comodo }) {
   return (
     <Capa className="mb-5">
       <View className="flex-row items-center gap-2">
-        <IconeComodo id={r.id} nome={r.n} tamanho={16} cor="capa-texto" />
+        <IconeComodo id={r.id} nome={r.n} icone={r.i} tamanho={16} cor="capa-texto" />
         <Texto estilo="rotulo" className="text-capa-texto opacity-75">
           Em dia
         </Texto>
@@ -190,6 +190,7 @@ function Editar({ r, aoFechar }: { r: Comodo; aoFechar: () => void }) {
   const router = useRouter();
   const aviso = useAviso();
   const [nome, setNome] = useState(r.n);
+  const [icone, setIcone] = useState(chaveDoIcone(r.id, r.n, r.i));
   const [erro, setErro] = useState<string | null>(null);
   if (!ctx) return null;
   const lista = comodosDe(ctx.info);
@@ -197,12 +198,14 @@ function Editar({ r, aoFechar }: { r: Comodo; aoFechar: () => void }) {
     const n = nome.trim().slice(0, 30);
     if (!n) return setErro('Escreva o nome do cômodo, como “Quarto da Ana”.');
     if (lista.some(x => x.id !== r.id && x.n.toLowerCase() === n.toLowerCase())) return setErro('Já existe um cômodo com esse nome.');
-    if (n !== r.n) aviso('Cômodo salvo', { desfazer: salvarComodos(lista.map(x => (x.id === r.id ? { ...x, n } : x))) });
+    const mudouIcone = icone !== chaveDoIcone(r.id, r.n, r.i);
+    if (n !== r.n || mudouIcone) aviso('Cômodo salvo', { desfazer: salvarComodos(lista.map(x => (x.id === r.id ? { ...x, n, ...(mudouIcone ? { i: icone } : {}) } : x))) });
     aoFechar();
   };
   return (
     <>
       <Campo rotulo="Nome" value={nome} onChangeText={v => (setNome(v), setErro(null))} maxLength={30} erro={erro} />
+      <EscolhaDoIcone valor={icone} aoEscolher={setIcone} />
       <Botao titulo="Salvar" onPress={salvar} />
       <View className="mt-6">
         <Botao
