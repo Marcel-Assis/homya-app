@@ -7,8 +7,6 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { CalendarDays, Check, ClipboardList, Lightbulb, ListChecks, Plus, ShoppingCart, Timer } from 'lucide-react-native';
 
 import { useAbrirAnotar } from '@/components/Anotar';
-import { JanelaFilmes } from '@/components/casa/Filmes';
-import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
 import { TarefasDoParado } from '@/components/casa/Parado';
 import { VistaDia, VistaMes, VistaSemana } from '@/components/tarefas/Agenda';
 import { JanelaIdeias } from '@/components/tarefas/Ideias';
@@ -41,8 +39,6 @@ export default function Tarefas() {
   const [verFeitas, setVerFeitas] = useState(false);
   const [alvo, setAlvo] = useState<AlvoTarefa>(null);
   const [comp, setComp] = useState<AlvoCompromisso>(null);
-  const [filme, setFilme] = useState<string | null>(null);
-  const [habito, setHabito] = useState<AlvoHabito>(null);
   const [ideias, setIdeias] = useState(false);
   const [projetos, setProjetos] = useState(false);
   useEffect(() => {
@@ -63,7 +59,7 @@ export default function Tarefas() {
     () => comExtras(porDia(juntas.soltas, hoje), filtro === 'casa' ? dados.compromissos.filter(e => !e.private) : dados.compromissos, { dia: ida, hora: dados.mercado.hora, n: nLista }, hoje, eu ?? ''),
     [juntas, hoje, dados.compromissos, ida, dados.mercado.hora, nLista, eu, filtro],
   );
-  const abrir = { tarefa: (t: Tarefa | null, d?: string) => setAlvo({ t, dia: d }), compromisso: (e: Compromisso | null, d?: string) => setComp({ e, dia: d }), filme: (id: string) => setFilme(id), habito: (id: string) => setHabito({ id }) };
+  const abrir = { tarefa: (t: Tarefa | null, d?: string) => setAlvo({ t, dia: d }), compromisso: (e: Compromisso | null, d?: string) => setComp({ e, dia: d }), filme: (id: string) => router.navigate({ pathname: '/casa/filme/[id]', params: { id } }), habito: (id: string) => router.navigate({ pathname: '/habito/[id]', params: { id } }) };
   const feitas = dados.conclusoes.filter(c => c.user_id === eu && diaLocal(c.completed_at) === hoje);
   /* as de dentro já feitas hoje por qualquer pessoa da casa, riscadas dentro da mãe, como no Hoje */
   const feitasDentro = useMemo(() => new Map(eu ? blocosDoHoje(dados, eu, hoje).blocos.map(b => [b.mae.id, b.feitas]) : []), [dados, eu, hoje]);
@@ -246,8 +242,6 @@ export default function Tarefas() {
       <JanelaProjetos aberta={projetos} aoFechar={() => setProjetos(false)} />
       <JanelaTarefa alvo={alvo} aoFechar={() => setAlvo(null)} />
       <JanelaCompromisso alvo={comp} aoFechar={() => setComp(null)} />
-      <JanelaHabito alvo={habito} aoFechar={() => setHabito(null)} />
-      <JanelaFilmes aberta={!!filme} filme={filme ?? undefined} aoFechar={() => setFilme(null)} />
     </Tela>
   );
 }

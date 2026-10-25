@@ -3,7 +3,7 @@
    Gus 25/10): o filme entra pelo nome, com o ano opcional no fim ("Duna 2021"). Tabelas movies e movie_people (a parte de cada um:
    vou/não vou e a nota; cada pessoa grava só a própria linha); tmdb_id, poster, overview e runtime ficam no banco para os
    filmes antigos, mas o app não mostra mais. */
-import { curto, diaLocal, diasEntre, DIAS_SEMANA, hojeStr, nomeMes, ymd } from '@/lib/datas';
+import { curto, deYmd, diaLocal, diasEntre, DIAS_SEMANA, hojeStr, nomeMes, ymd } from '@/lib/datas';
 
 export const GENEROS = ['Ação', 'Animação', 'Aventura', 'Comédia', 'Documentário', 'Drama', 'Família', 'Fantasia', 'Ficção científica', 'Musical', 'Romance', 'Suspense', 'Terror'];
 /* a sessão continua "marcada" até 3 h depois do horário; depois pergunta se assistiram */
@@ -80,15 +80,38 @@ export function lerFilme(t: string, ano = new Date().getFullYear()): { title: st
   return y && y >= 1888 && y <= ano + 3 ? { title: m![1].trim().slice(0, 120), year: y } : { title: s.slice(0, 120), year: null };
 }
 /* a lista da página: as sessões que esperam a sua resposta, as que passaram (assistiram?), as marcadas, o resto e o Histórico */
-export function listaDeFilmes(ms_: Filme[], ps: ParteDoFilme[], eu: string, solo: boolean, agora = Date.now()) {
+/* desde: o primeiro mês que o Grátis vê ("AAAA-MM-01", useTravas().histDesde); os vistos antes dele contam em antigos */
+export function listaDeFilmes(ms_: Filme[], ps: ParteDoFilme[], eu: string, solo: boolean, agora = Date.now(), desde: string | null = null) {
   const querem = ms_.filter(m => !m.watched_on),
-    vistos = ms_.filter(m => m.watched_on);
+    todos = ms_.filter(m => m.watched_on),
+    vistos = desde ? todos.filter(m => String(m.watched_on).slice(0, 10) >= desde) : todos;
   const pergunta = (m: Filme) => !solo && minhaParte(m, ps, eu)?.going == null;
   const responder = proximas(ms_, agora).filter(pergunta),
     assistiram = passadas(ms_, agora);
   const marcadas = querem.filter(m => m.session_at && !pergunta(m) && ms(m.session_at) > agora - DEPOIS_DA_SESSAO).sort((a, b) => String(a.session_at).localeCompare(String(b.session_at)));
   const resto = querem.filter(m => !m.session_at).sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
-  return { responder, assistiram, marcadas, resto, historico: historico(vistos, hojeStr(new Date(agora))), nVistos: vistos.length, nQuerem: querem.length };
+  return { responder, assistiram, marcadas, resto, historico: historico(vistos, hojeStr(new Date(agora))), nVistos: todos.length, antigos: todos.length - vistos.length, nQuerem: querem.length };
+}
+/* o acompanhamento dos filmes (do Plus): quantos por mês nos últimos 6, o gênero mais visto e a nota média que cada um dá */
+export function resumoDosFilmes(ms_: Filme[], ps: ParteDoFilme[], hoje = hojeStr()) {
+  const vistos = ms_.filter(m => m.watched_on);
+  const mes0 = hoje.slice(0, 8) + '01';
+  const porMes = Array.from({ length: 6 }, (_, i) => {
+    const d = deYmd(mes0);
+    d.setMonth(d.getMonth() - (5 - i));
+    const k = ymd(d).slice(0, 7);
+    return { mes: k + '-01', n: vistos.filter(m => String(m.watched_on).slice(0, 7) === k).length };
+  });
+  const gen: Record<string, number> = {};
+  vistos.forEach(m => m.genres[0] && (gen[m.genres[0]] = (gen[m.genres[0]] || 0) + 1));
+  const genero = Object.entries(gen).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR'))[0]?.[0] ?? null;
+  const notas: Record<string, number[]> = {};
+  const ids = new Set(vistos.map(m => m.id));
+  ps.forEach(p => p.rating && ids.has(p.movie_id) && (notas[p.user_id] ||= []).push(p.rating));
+  const porPessoa = Object.entries(notas)
+    .map(([u, r]) => ({ u, media: r.reduce((a, b) => a + b, 0) / r.length, n: r.length }))
+    .sort((a, b) => b.media - a.media || b.n - a.n);
+  return { porMes, genero, porPessoa, noAno: vistos.filter(m => String(m.watched_on).slice(0, 4) === hoje.slice(0, 4)).length };
 }
 /* a linha "Filmes" da Casa: a próxima sessão, o que falta nota ou quantos para ver */
 export function valorDosFilmes(ms_: Filme[], ps: ParteDoFilme[], eu: string, hoje = hojeStr(), agora = Date.now()) {

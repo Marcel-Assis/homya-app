@@ -10,7 +10,6 @@ import { useRouter } from 'expo-router';
 import { Bell, CalendarDays, Check, Film, ListChecks, ShoppingCart, Wallet } from 'lucide-react-native';
 
 import { useAbrirAnotar } from '@/components/Anotar';
-import { JanelaFilmes } from '@/components/casa/Filmes';
 import { LinhaPedido } from '@/components/casa/Pedido';
 import { JanelaCarroFeito, JanelaPagar } from '@/components/dinheiro/Janelas';
 import { BlocoAmanha, EditarHoje, LinhaDaCasa, NaCasa, PassarParaAlguem, PrimeirosPassos, ProximoPasso, ProximosDias, ResumosDeUmaVez, SuaSemana, useBlocosDoHoje, usePrimeirosPassos } from '@/components/hoje/Blocos';
@@ -79,7 +78,6 @@ export default function Hoje() {
   const focoEu = useFocoEu();
   const [alvo, setAlvo] = useState<AlvoTarefa>(null);
   const [comp, setComp] = useState<AlvoCompromisso>(null);
-  const [filme, setFilme] = useState<string | null>(null);
   const nome = casa?.display_name ?? 'você';
   const dia = diaPorExtenso();
   const ctxH = useCtxHabitos();
@@ -160,7 +158,7 @@ export default function Hoje() {
         rotuloTocar={`Abrir o projeto ${i.g.title}`}
       />
     ) : i.tipo === 'filme' ? (
-      <LinhaItem key={i.id} titulo={i.titulo} detalhe={i.detalhe} estado={i.estado} icone={Film} aoTocar={() => setFilme(i.ref)} rotuloTocar={`Filme ${i.titulo}`} />
+      <LinhaItem key={i.id} titulo={i.titulo} detalhe={i.detalhe} estado={i.estado} icone={Film} aoTocar={() => router.navigate({ pathname: '/casa/filme/[id]', params: { id: i.ref } })} rotuloTocar={`Filme ${i.titulo}`} />
     ) : i.tipo === 'atrasadas' ? (
       /* a carteira e o › no lugar do círculo: a linha abre Dinheiro, não paga as contas de uma vez */
       <LinhaItem
@@ -357,7 +355,6 @@ export default function Hoje() {
       <JanelaCarroFeito item={carroItem} aoFechar={() => setCarroItem(null)} />
       <JanelaTarefa alvo={alvo} aoFechar={() => setAlvo(null)} />
       <JanelaCompromisso alvo={comp} aoFechar={() => setComp(null)} />
-      <JanelaFilmes aberta={!!filme} filme={filme ?? undefined} aoFechar={() => setFilme(null)} />
     </Tela>
   );
 }

@@ -14,6 +14,7 @@ import { Abre, Botao, Campo, Escolha, Fichas, Grupo, Icone, Janela, Linha, SetaQ
 import { ATALHOS, buscar, type Destino } from '@/dados/regras/busca';
 import { useDados } from '@/dados/dados';
 import { useAnotarHabitos } from '@/dados/anotarHabitos';
+import { textoDasTarefas } from '@/dados/regras/habitos/tarefas';
 import { useCtxHabitos } from '@/dados/habitos';
 import { lerHabito, type Ajuste, type LeituraHabito } from '@/dados/regras/habitos/anotar';
 import { fmt, lerNumero } from '@/dados/regras/habitos/base';
@@ -97,12 +98,12 @@ function JanelaAnotar({ aoFechar, aoIr, aoPlanos, inicial = '' }: { aoFechar: ()
     if (falta) return setErro(falta);
     const hs = novas.flatMap(p => (p.tipo === 'habito' ? [p] : []));
     const r = anotar(dentro.filter(p => p.tipo !== 'habito')),
-      voltaH = hs.length ? anotarHabitos(hs.map(p => p.h)) : null;
+      rh = hs.length ? anotarHabitos(hs.map(p => p.h)) : null;
     aoFechar();
     /* um registro só diz onde entrou: "Coxinha: 290 kcal fora do plano · Dieta" */
-    const msg = novas.length === 1 && hs.length === 1 ? `${hs[0].titulo}: ${hs[0].detalhe}` : `Anotado: ${resumo(novas)}`;
+    const msg = (novas.length === 1 && hs.length === 1 ? `${hs[0].titulo}: ${hs[0].detalhe}` : `Anotado: ${resumo(novas)}`) + textoDasTarefas(rh?.n ?? 0);
     const deFora = partes.filter((_, i) => fora.has(i)).map(p => p.titulo);
-    aviso(deFora.length ? `${msg}. ${deFora.join(', ')} ficou de fora: chegou ao limite do Grátis (Eu › Homya Plus)` : msg, { desfazer: () => (r.desfazer(), voltaH?.()) });
+    aviso(deFora.length ? `${msg}. ${deFora.join(', ')} ficou de fora: chegou ao limite do Grátis (Eu › Homya Plus)` : msg, { desfazer: () => (r.desfazer(), rh?.desfazer()) });
   };
 
   return (
