@@ -251,7 +251,7 @@ export default function Historico() {
       <Janela aberta={!!juntar} titulo="Juntar os nomes?" aoFechar={() => setJuntar(null)}>
         {juntar ? (
           <>
-            <Texto className="mb-5 px-2">{`"${juntar.de}" passa a ser "${juntar.para}" para a casa toda: no histórico, na lista, nos frequentes, no código de barras e na dieta. Isso não se desfaz.`}</Texto>
+            <Texto className="mb-5 px-2">{`"${juntar.de}" passa a ser "${juntar.para}" para a casa toda: no histórico, na lista, nos frequentes e no código de barras, e também na sua dieta. Isso não se desfaz.`}</Texto>
             <Botao
               titulo={`Juntar em ${juntar.para}`}
               onPress={() => {
