@@ -3,7 +3,7 @@
    por quem; o ritmo e a previsão no Plus). Mora em Tarefas; Editar abre a janela do nome, do prazo e das ações raras. */
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Check, ClipboardList, Trash2, Undo2 } from 'lucide-react-native';
 
 import { NovaEtapa } from '@/components/tarefas/Projetos';
@@ -283,6 +283,7 @@ function JanelaEditar({ g, aberta, aoFechar }: { g: Habito; aberta: boolean; aoF
   );
 }
 function Editar({ g, aoFechar }: { g: Habito; aoFechar: () => void }) {
+  const router = useRouter();
   const { eu } = useDados();
   const { salvar, conquistar, reabrir, excluir } = useHabitos();
   const aviso = useAviso();
@@ -333,6 +334,7 @@ function Editar({ g, aoFechar }: { g: Habito; aoFechar: () => void }) {
             const { desfazer } = excluir(g);
             aoFechar();
             aviso(`Projeto excluído: ${g.title}`, { desfazer });
+            router.back(); // volta para onde a pessoa veio (Tarefas), com o Desfazer à vista
           }}
         />
       </View>

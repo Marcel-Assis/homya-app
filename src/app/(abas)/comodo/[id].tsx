@@ -213,7 +213,8 @@ function Editar({ r, aoFechar }: { r: Comodo; aoFechar: () => void }) {
           onPress={() => {
             const desfazer = salvarComodos(lista.filter(x => x.id !== r.id));
             aoFechar();
-            router.navigate('/casa');
+            /* volta pelo histórico: a Casa fica onde estava, sem a página do cômodo excluído atrás dela */
+            router.back();
             aviso(`${r.n} excluído`, { desfazer });
           }}
         />
