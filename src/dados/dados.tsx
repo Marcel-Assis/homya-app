@@ -16,7 +16,7 @@ import { carroDe, type Abastecimento, type Carro, type ItemCarro } from './regra
 import { centavos, tipoDoGasto, type Acerto, type Aporte, type Cotacao, type Extra, type Gasto, type ParteConta, type Renda } from './regras/dinheiro';
 import type { Lancamento, Objetivo } from './regras/guardar';
 import { tipoDaConta, type PlanoDinheiro } from './regras/plano';
-import { pontosEsperam, textoDeFeita } from './regras/acesso';
+import { pontosDeCada, pontosEsperam, textoDeFeita } from './regras/acesso';
 import { maeQueFecha, type ComoConcluir, type Conclusao, type Conta, type Dados, type ItemHoje, type Pagamento, type Tarefa } from './regras/hoje';
 import { ehHabito, type Entrada, type Habito } from './regras/habitos/base';
 import type { NotaSemana } from './regras/habitos/mes';
@@ -492,21 +492,23 @@ export function DadosProvider({ children }: { children: ReactNode }) {
       const outro = por.length > 1 || por[0] !== eu || (!!o.dia && o.dia !== hojeStr());
       const quando = o.dia && o.dia !== hojeStr() ? `${o.dia}T12:00:00` : agora;
       /* os pontos e o prazo, como o banco grava (complete_task): a capa da Casa soma na hora; feita a dois, cada um leva a sua parte */
-      const pts = Math.round((t.points ?? 0) / por.length);
-      /* dependente sem "Ganhar pontos sem o ok": nasce com 0 pts e os pontos em held, até um responsável aprovar */
-      const espera = pontosEsperam(atual.current.membros.find(m => m.user_id === eu), t);
-      const cs: Conclusao[] = por.map((u, i) => ({
-        id: i === 0 && o.cid ? o.cid : novoId(),
-        task_id: t.id,
-        title: t.title,
-        user_id: u,
-        completed_at: quando,
-        points: espera ? 0 : pts,
-        ...(espera && pts > 0 ? { held: pts } : {}),
-        on_time: t.due_date >= (o.dia ?? hojeStr()),
-        private: !!t.private,
-        ...(i === 0 && o.minutos ? { minutes: o.minutos } : {}),
-      }));
+      const pts = pontosDeCada(t.due_date, o.dia ?? hojeStr(), por.length);
+      const cs: Conclusao[] = por.map((u, i) => {
+        /* dependente sem "Ganhar pontos sem o ok": nasce com 0 pts e os pontos em held, até um responsável aprovar; vale quem fez, não quem marcou */
+        const espera = pontosEsperam(atual.current.membros.find(m => m.user_id === u), t);
+        return {
+          id: i === 0 && o.cid ? o.cid : novoId(),
+          task_id: t.id,
+          title: t.title,
+          user_id: u,
+          completed_at: quando,
+          points: espera ? 0 : pts,
+          ...(espera && pts > 0 ? { held: pts } : {}),
+          on_time: t.due_date >= (o.dia ?? hojeStr()),
+          private: !!t.private,
+          ...(i === 0 && o.minutos ? { minutes: o.minutos } : {}),
+        };
+      });
       /* a última de dentro aberta encerra a mãe junto, sem pontos (blockCloseIfLast do PWA) */
       const mae = maeQueFecha(t, atual.current.tarefas, o.junto);
       const fim = { status: 'done', completed_by: por[0], completed_at: agora };
@@ -530,7 +532,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
   );
 
   const feita = useCallback(
-    (t: Tarefa, titulo = t.title) => textoDeFeita(titulo, pontosEsperam(dados.membros.find(m => m.user_id === eu), t), Math.round(t.points ?? 0)),
+    (t: Tarefa, titulo = t.title) => textoDeFeita(titulo, pontosEsperam(dados.membros.find(m => m.user_id === eu), t), pontosDeCada(t.due_date, hojeStr())),
     [dados.membros, eu],
   );
 

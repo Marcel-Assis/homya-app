@@ -238,11 +238,11 @@ describe('3. Modo mercado: a compra vira gasto, Preços e a verba da Dieta', () 
 });
 
 /* ---------- 4. A tarefa feita dá pontos na Casa; o que é só meu não conta ---------- */
-/* o que complete_task faz no banco: marca feita e grava a conclusão com os pontos (sem repetir: a próxima não importa aqui) */
+/* o que complete_task faz no banco: marca feita e grava a conclusão com os pontos, 10 mais 5 no prazo (v153; sem repetir: a próxima não importa aqui) */
 const completeTask = (a: Record<string, any>, b: Banco, eu: string) => {
   const t = b.tasks.find(x => x.id === a.p_task_id)!;
   Object.assign(t, { status: 'done', completed_by: eu, completed_at: a.p_done_at });
-  (b.completions ??= []).push({ id: `c-${t.id}`, task_id: t.id, title: t.title, user_id: eu, completed_at: a.p_done_at, points: t.points, on_time: t.due_date >= a.p_today, private: !!t.private });
+  (b.completions ??= []).push({ id: `c-${t.id}`, task_id: t.id, title: t.title, user_id: eu, completed_at: a.p_done_at, points: 10 + (a.p_today <= t.due_date ? 5 : 0), on_time: t.due_date >= a.p_today, private: !!t.private });
 };
 
 describe('4. Pontos: a tarefa feita conta na Casa', () => {
@@ -256,7 +256,7 @@ describe('4. Pontos: a tarefa feita conta na Casa', () => {
   };
   const ws = inicioDaSemana(H), we = somarDias(ws, 7);
 
-  test('concluir dá 10 pts na semana da casa, na hora e depois do banco; a "só eu" não conta', async () => {
+  test('concluir dá 15 pts no prazo na semana da casa, na hora e depois do banco; a "só eu" não conta', async () => {
     const casa = await abrirCasa(comTarefas(), () => ({}), { complete_task: completeTask });
     const [louca, ler] = casa.d.tarefas;
     await casa.fazer(() => casa.c.concluir(louca));
@@ -266,10 +266,10 @@ describe('4. Pontos: a tarefa feita conta na Casa', () => {
       const s = semana(ctxCasaDe(casa.d, EU, H), ws, we);
       return { total: s.total, eu: s.por.find(r => r.m.user_id === EU)!.p, n: s.lista.length };
     };
-    expect(placar()).toEqual({ total: 10, eu: 10, n: 1 });
+    expect(placar()).toEqual({ total: 15, eu: 15, n: 1 });
     expect(montarHoje(casa.d, EU, H, 600).feitas.map(c => c.title).sort()).toEqual(['Lavar a louça', 'Ler 10 páginas']);
     await casa.enviar();
-    expect(placar()).toEqual({ total: 10, eu: 10, n: 1 });
+    expect(placar()).toEqual({ total: 15, eu: 15, n: 1 });
     await casa.fechar();
   });
 

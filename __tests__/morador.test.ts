@@ -1,5 +1,5 @@
 /* O perfil de outro morador (nível de acesso) e a liga vista de fora (o resultado da semana e a borda de quem é de outra casa) */
-import { erroDoAcesso, permDe, podeMudarAcesso, pontosEsperam, textoDeFeita } from '../src/dados/regras/acesso';
+import { erroDoAcesso, permDe, podeMudarAcesso, pontosDeCada, pontosEsperam, textoDeFeita } from '../src/dados/regras/acesso';
 import { linhasDoResultado } from '../src/dados/regras/ligas';
 import { bordaDeFora } from '../src/dados/regras/perfil';
 
@@ -55,4 +55,8 @@ test('os pontos do dependente sem "Ganhar pontos sem o ok" esperam um responsáv
   expect(pontosEsperam({ user_id: 'a', role: 'admin' }, {})).toBe(false);
   expect(textoDeFeita('Louça', true, 10)).toBe('Feita! Os 10 pts valem quando um responsável aprovar');
   expect(textoDeFeita('Louça', false, 10)).toBe('Feita: Louça');
+});
+
+test('os pontos de cada um como o banco: 10 + 5 no prazo, divididos para cima', () => {
+  expect([pontosDeCada('2026-10-25', '2026-10-25'), pontosDeCada('2026-10-24', '2026-10-25'), pontosDeCada('2026-10-25', '2026-10-25', 2), pontosDeCada('2026-10-25', '2026-10-25', 3)]).toEqual([15, 10, 8, 5]);
 });

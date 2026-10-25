@@ -55,6 +55,9 @@ import {
   type TipoRepetir,
 } from '@/dados/regras/tarefas';
 import { useTarefas } from '@/dados/tarefas';
+import { DoHabito } from './DoHabito';
+import { AbrirOProjeto } from './Etapa';
+import { useConcluirTarefa } from './LinhaBloco';
 import { curto, diaFalado, diaLocal, hojeStr, somarDias } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
 
@@ -99,6 +102,7 @@ const ordenado = (ds: number[]) => [...new Set(ds)].sort().join('');
 
 function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: () => void }) {
   const { dados, eu, concluir, feita } = useDados();
+  const concluirTarefa = useConcluirTarefa();
   const { criar, salvar, excluir, pular, marcarPasso } = useTarefas();
   const aviso = useAviso();
   const hoje = hojeStr();
@@ -171,9 +175,8 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
             aoTocar={() => {
               if (!gravar()) return;
               aoFechar();
-              aviso(feita(t, f.titulo.trim() || t.title), {
-                desfazer: concluir(t),
-              });
+              const c = concluirTarefa(t);
+              aviso(c.n ? `${t.title}: ${c.n} ${c.n === 1 ? 'tarefa feita' : 'tarefas feitas'}` : feita(t, f.titulo.trim() || t.title), { desfazer: c.desfazer });
             }}
           />
         ) : null}
@@ -210,6 +213,8 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
           ) : null}
         </View>
       </View>
+      {t ? <DoHabito t={t} /> : null}
+      {t ? <AbrirOProjeto titulo={t.title} aoSair={fechar} /> : null}
 
       {/* quando, quem e onde em linhas, como nos Ajustes do iPhone (Gus 22/10): o valor à direita, as opções abrem ali mesmo */}
       <Grupo>
@@ -693,7 +698,7 @@ const TEMPOS: [number, string][] = [
   [60, '1 h'],
 ];
 function Concluir({ t, aoFeito, contorno }: { t: Tarefa; aoFeito: () => void; contorno?: boolean }) {
-  const { dados, eu, concluir, feita } = useDados();
+  const { dados, eu, feita } = useDados();
   const aviso = useAviso();
   const crono = useCronometro(true);
   const [tempo, setTempo] = useState(false);
@@ -706,12 +711,14 @@ function Concluir({ t, aoFeito, contorno }: { t: Tarefa; aoFeito: () => void; co
   const [outro, setOutro] = useState('');
   const junto = dados.membros.length > 1 && !t.private;
   const minutos = min || Number(outro) || (meu ? minutosDe(meu) : 0);
+  const concluirTarefa = useConcluirTarefa();
   const feito = () => {
-    const desfazer = concluir(t, { por, dia, minutos: minutos || undefined });
+    const c = concluirTarefa(t, { por, dia, minutos: minutos || undefined });
+    const desfazer = c.desfazer;
     if (meu) parar();
     aoFeito();
     const quem = por.length === 1 && por[0] !== eu ? ` por ${nomeCurto(dados.membros.find(m => m.user_id === por[0])?.display_name ?? '')}` : '';
-    aviso(`Feita${quem}: ${t.title}${minutos ? ` · ${minutos} min` : ''}`, {
+    aviso(c.n ? `${t.title}: ${c.n} ${c.n === 1 ? 'tarefa feita' : 'tarefas feitas'}` : quem || minutos ? `Feita${quem}: ${t.title}${minutos ? ` · ${minutos} min` : ''}` : feita(t), {
       desfazer,
     });
   };

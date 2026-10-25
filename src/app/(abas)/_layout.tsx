@@ -36,6 +36,7 @@ export default function Abas() {
             <Tabs.Screen name="plano" options={{ title: 'Plano do mês' }} />
             <Tabs.Screen name="carro" options={{ title: 'Carro' }} />
             <Tabs.Screen name="hoje/editar" options={{ title: 'Editar Hoje' }} />
+            <Tabs.Screen name="projeto/[id]" options={{ title: 'Projeto' }} getId={({ params }) => (params as { id?: string } | undefined)?.id} />
           </Tabs>
           <JanelaConvidarAgora />
         </SinoProvider>
