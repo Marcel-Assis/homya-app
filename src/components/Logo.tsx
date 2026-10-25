@@ -15,13 +15,10 @@ export function Simbolo({ tamanho = 40, invertido }: { tamanho?: number; inverti
   const { cores } = useTema();
   const [fundo, letra] = invertido ? [cores.background, cores.foreground] : [cores.foreground, cores.background];
   return (
-    /* o esconder do leitor de tela fica na View: no navegador, o Svg passaria essas props para o elemento e o React reclama */
-    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Svg width={tamanho} height={tamanho} viewBox="0 0 100 100">
-        <Rect width={100} height={100} rx={6} fill={fundo} />
-        <Path d={SIMBOLO_H} fill={letra} />
-      </Svg>
-    </View>
+    <Svg width={tamanho} height={tamanho} viewBox="0 0 100 100" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Rect width={100} height={100} rx={6} fill={fundo} />
+      <Path d={SIMBOLO_H} fill={letra} />
+    </Svg>
   );
 }
 
