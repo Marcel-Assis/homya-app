@@ -18,6 +18,7 @@ import { Corridas, EvolucaoCorrida } from '@/components/eu/PaginaCorrida';
 import { EvolucaoLeitura, Livros } from '@/components/eu/PaginaLeitura';
 import { EvolucaoEstudo, Materias } from '@/components/eu/PaginaEstudo';
 import { EvolucaoSono, SemanaDeSono } from '@/components/eu/PaginaSono';
+import { Ciclos, DiarioDeHumor, EvolucaoAgua, EvolucaoCiclo, EvolucaoHumor, EvolucaoParar } from '@/components/eu/PaginaOutros';
 import { useHabitos } from '@/dados/habitos';
 import { fmt, GPLU, GPER, inicio, sequencia, type Ctx, type Habito } from '@/dados/regras/habitos';
 import { diarioDaDieta, kcalDoDia } from '@/dados/regras/habitos/dieta';
@@ -68,7 +69,7 @@ export default function PaginaHabito() {
       </Pressable>
     );
   const abrirEx = (ex: string) => router.navigate({ pathname: '/habito/[id]/[ex]', params: { id: g.id, ex } });
-  const meio = g.kind === 'diet' ? 'Plano' : g.kind === 'run' ? 'Corridas' : g.kind === 'read' ? 'Livros' : g.kind === 'study' ? 'Matérias' : g.kind === 'sleep' ? 'Semana' : 'Histórico';
+  const meio = g.kind === 'diet' ? 'Plano' : g.kind === 'run' ? 'Corridas' : g.kind === 'read' ? 'Livros' : g.kind === 'study' ? 'Matérias' : g.kind === 'sleep' ? 'Semana' : g.kind === 'mood' ? 'Diário' : g.kind === 'cycle' ? 'Ciclos' : g.kind === 'quit' ? 'Recaídas' : 'Histórico';
   const sair = () => (router.canGoBack() ? router.back() : router.navigate(voltar[1]));
   const ver = (so: Parameters<typeof VerHabito>[0]['so'], extra?: Partial<Parameters<typeof VerHabito>[0]>) => (
     <VerHabito
@@ -83,17 +84,19 @@ export default function PaginaHabito() {
       {...extra}
     />
   );
+  /* a capa: "1,3 L de 2 L" e o resto embaixo ("hoje"); no ciclo, o dia e a duração embaixo */
+  const capa = partesDaCapa(g.kind, String(P.val), P.de ? String(P.de) : '');
   return (
     <Tela titulo={g.title} voltar={voltar} aba={deHoje ? 'index' : 'eu'} direita={editarBtn}>
       <Capa className="mb-5">
         <Texto estilo="rotulo" className="text-capa-texto opacity-75">
-          {P.anel && g.kind === 'fast' ? 'Agora' : per === 'day' ? 'Hoje' : per === 'month' ? 'Este mês' : 'Esta semana'}
+          {(P.anel && g.kind === 'fast') || g.kind === 'cycle' ? 'Agora' : g.kind === 'quit' ? 'Até agora' : per === 'day' ? 'Hoje' : per === 'month' ? 'Este mês' : 'Esta semana'}
         </Texto>
         <Texto estilo="tituloGrande" className="mt-2 text-capa-texto" numberOfLines={1}>
-          {P.de ? `${P.val} de ${String(P.de).split(' ')[0]}` : String(P.val)}
+          {capa.de ? `${P.val} de ${capa.de}` : String(P.val)}
         </Texto>
         <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">
-          {[P.de ? String(P.de).split(' ').slice(1).join(' ') : '', P.falta, seq ? `${seq} ${seq === 1 ? (GPER[per] || GPER.week)[0].toLowerCase() : GPLU[per] || 'semanas'} seguid${seq === 1 ? 'a' : 'as'}` : '']
+          {[capa.resto, P.falta, seq ? `${seq} ${seq === 1 ? (GPER[per] || GPER.week)[0].toLowerCase() : GPLU[per] || 'semanas'} seguid${seq === 1 ? 'a' : 'as'}` : '']
             .filter(Boolean)
             .join(' · ')}
         </Texto>
@@ -127,6 +130,10 @@ export default function PaginaHabito() {
           <Materias g={g} c={ctx} />
         ) : g.kind === 'sleep' ? (
           <SemanaDeSono g={g} c={ctx} />
+        ) : g.kind === 'mood' ? (
+          <DiarioDeHumor g={g} c={ctx} desde={travas.histDesde} />
+        ) : g.kind === 'cycle' ? (
+          <Ciclos g={g} c={ctx} desde={travas.histDesde} />
         ) : g.kind === 'run' ? (
           <Corridas g={g} c={ctx} desde={travas.histDesde} />
         ) : g.kind === 'gym' ? (
@@ -136,7 +143,7 @@ export default function PaginaHabito() {
         )
       ) : (
         <View>
-          {g.kind === 'gym' ? <EvolucaoTreino g={g} c={ctx} aoEx={abrirEx} plus={travas.graficos} /> : g.kind === 'diet' ? <EvolucaoDieta g={g} c={ctx} desde={travas.histDesde} plus={travas.graficos} /> : g.kind === 'run' ? <EvolucaoCorrida g={g} c={ctx} plus={travas.graficos} /> : g.kind === 'read' ? <EvolucaoLeitura g={g} c={ctx} plus={travas.graficos} /> : g.kind === 'study' ? <EvolucaoEstudo g={g} c={ctx} plus={travas.graficos} /> : g.kind === 'sleep' ? <EvolucaoSono g={g} c={ctx} plus={travas.graficos} /> : <NumerosDaSemana g={g} c={ctx} />}
+          {g.kind === 'gym' ? <EvolucaoTreino g={g} c={ctx} aoEx={abrirEx} plus={travas.graficos} /> : g.kind === 'diet' ? <EvolucaoDieta g={g} c={ctx} desde={travas.histDesde} plus={travas.graficos} /> : g.kind === 'run' ? <EvolucaoCorrida g={g} c={ctx} plus={travas.graficos} /> : g.kind === 'read' ? <EvolucaoLeitura g={g} c={ctx} plus={travas.graficos} /> : g.kind === 'study' ? <EvolucaoEstudo g={g} c={ctx} plus={travas.graficos} /> : g.kind === 'sleep' ? <EvolucaoSono g={g} c={ctx} plus={travas.graficos} /> : g.kind === 'mood' ? <EvolucaoHumor g={g} c={ctx} plus={travas.graficos} /> : g.kind === 'water' ? <EvolucaoAgua g={g} c={ctx} plus={travas.graficos} /> : g.kind === 'quit' ? <EvolucaoParar g={g} c={ctx} plus={travas.graficos} /> : g.kind === 'cycle' ? <EvolucaoCiclo g={g} c={ctx} plus={travas.graficos} /> : <NumerosDaSemana g={g} c={ctx} />}
           {ver(['calendario', 'desempenho'], { semPlus: true })}
           {/* no Grátis, uma linha só leva ao Plus: as análises, os gráficos e os meses anteriores */}
           {travas.graficos ? <LinhaPlus titulo="Análises, gráficos e meses anteriores com o Plus" motivo={FRASE_ANALISES} /> : null}
@@ -267,4 +274,14 @@ function EvolucaoDieta({ g, c, desde, plus }: { g: Habito; c: Ctx; desde: string
       {antigos > 0 ? <LinhaPlus titulo={`Mais ${antigos} ${antigos === 1 ? 'dia antigo' : 'dias antigos'} com o Plus`} motivo={FRASE_HISTORICO} /> : null}
     </View>
   );
+}
+
+/* divide o "de" do progresso entre o número com a unidade (vai no alto) e o resto (vai embaixo); a palavra que já está no valor sai */
+function partesDaCapa(kind: string, val: string, de: string) {
+  if (!de) return { de: '', resto: '' };
+  if (kind === 'cycle') return { de: '', resto: `ciclo de ${de}` };
+  const m = /^([~\d.,]+(?:\s?(?:L|ml|km|h|kg)\b)?)\s*(.*)$/.exec(de);
+  if (!m) return { de: '', resto: de };
+  const resto = m[2] && val.includes(m[2].split(' ')[0]) ? m[2].split(' ').slice(1).join(' ') : m[2];
+  return { de: m[1], resto };
 }
