@@ -1,7 +1,7 @@
 /* A gravação do que o Anotar entendeu como registro de hábito (regras/habitos/anotar.ts), pelas mesmas gravações da página do
    hábito: o fora do plano no registro do dia da dieta, a água somada no dia, a corrida e as páginas somadas no registro de hoje
    (com o livro avançando), a noite no lugar da de hoje, o estudo na matéria e o marcar do hábito. Partes no mesmo hábito chegam
-   juntas (juntarLeituras), uma gravação por hábito. Devolve o Desfazer de tudo. */
+   juntas (juntarLeituras), uma gravação por hábito. Devolve o Desfazer de tudo e quantas tarefas de hoje o registro concluiu. */
 import { useCallback } from 'react';
 
 import { hojeStr } from '@/lib/datas';
@@ -16,7 +16,13 @@ export function useAnotarHabitos() {
   return useCallback(
     (ls: LeituraHabito[]) => {
       const voltas: (() => void)[] = [];
-      if (!ctx) return () => {};
+      if (!ctx) return { desfazer: () => {}, n: 0 };
+      let n = 0;
+      const reg = (...a: Parameters<typeof registrar>) => {
+        const r = registrar(...a);
+        n += r.n;
+        return r;
+      };
       const hoje = hojeStr();
       for (const l of juntarLeituras(ls)) {
         const g = ctx.habitos.find(x => x.id === l.goal);
@@ -34,11 +40,11 @@ export function useAnotarHabitos() {
           voltas.push(
             o
               ? definirDia(g, Math.round((num(o.amount) + a.km) * 100) / 100, hoje, String(Math.round((num(o.note) + a.min) * 100) / 100 || '') || null)
-              : registrar(g, a.km, { note: a.min ? String(a.min) : null }).desfazer,
+              : reg(g, a.km, { note: a.min ? String(a.min) : null }).desfazer,
           );
         } else if (a.k === 'paginas') {
           const o = meu(a.livro);
-          voltas.push(o ? definirDia(g, num(o.amount) + a.n, hoje, o.note) : registrar(g, a.n, { note: a.livro }).desfazer);
+          voltas.push(o ? definirDia(g, num(o.amount) + a.n, hoje, o.note) : reg(g, a.n, { note: a.livro }).desfazer);
           if (a.livro) {
             const dep = livrosDepois(g, { b: a.livro, mode: a.pg != null ? 'p' : 'n', pg: String(a.pg ?? ''), n: String(a.n) }, hoje);
             voltas.push(mudarCfg(g, cfgDosLivros(g, dep.books, (g.cfg?.cur as string) ?? null)));
@@ -46,18 +52,18 @@ export function useAnotarHabitos() {
         } else if (a.k === 'sono') {
           const o = meu(),
             volta = o ? apagarRegistro(o) : null;
-          const { desfazer } = registrar(g, a.h, { note: a.bed && a.wake ? `${a.bed}|${a.wake}` : null });
+          const { desfazer } = reg(g, a.h, { note: a.bed && a.wake ? `${a.bed}|${a.wake}` : null });
           voltas.push(() => (desfazer(), volta?.()));
         } else if (a.k === 'estudo') {
-          voltas.push(registrar(g, a.min, { note: a.sid }).desfazer);
+          voltas.push(reg(g, a.min, { note: a.sid }).desfazer);
         } else if (a.k === 'numero' || (g.kind === 'count' && a.n > 1)) {
-          voltas.push(registrar(g, a.n).desfazer);
+          voltas.push(reg(g, a.n).desfazer);
         } else {
           const r = marcar(g);
           if (r.desfazer) voltas.push(r.desfazer);
         }
       }
-      return () => voltas.reverse().forEach(v => v());
+      return { desfazer: () => voltas.reverse().forEach(v => v()), n };
     },
     [ctx, registrar, definirDia, apagarRegistro, marcar, mudarCfg],
   );

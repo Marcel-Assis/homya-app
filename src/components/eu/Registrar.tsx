@@ -15,6 +15,7 @@ import { useHabitos } from '@/dados/habitos';
 import { useDados } from '@/dados/dados';
 import { useCompras } from '@/dados/compras';
 import { doDia, fmt, lerNumero, num, type Ctx, type Entrada, type Habito } from '@/dados/regras/habitos';
+import { textoDasTarefas } from '@/dados/regras/habitos/tarefas';
 import { AGUA, aguaDoDia, ml } from '@/dados/regras/habitos/agua';
 import { HUMORES, PESOU, leituraHumor } from '@/dados/regras/habitos/humor';
 import { horasDeSono, noite, noHorario, noiteDeHoje, sonoDe, dicaSono } from '@/dados/regras/habitos/sono';
@@ -244,9 +245,9 @@ function Numero({ g }: Props) {
   const salvar = () => {
     const n = lerNumero(v);
     if (n == null) return setErro(`Escreva o número de hoje${g.unit ? `, em ${g.unit}` : ''}, como 80,5.`);
-    const { desfazer } = registrar(g, n);
+    const { desfazer, n: nt } = registrar(g, n);
     setV('');
-    aviso(`Anotado: ${fmt(n)}${g.unit ? ` ${g.unit}` : ''}`, { desfazer });
+    aviso(`Anotado: ${fmt(n)}${g.unit ? ` ${g.unit}` : ''}${textoDasTarefas(nt)}`, { desfazer });
   };
   return (
     <View className="mb-6">
@@ -353,8 +354,8 @@ function Sono({ g, c }: Props) {
     const h = horasDeSono(bed, wake);
     if (h < 1 || h > 16) return setErro({ campo: 'wake', frase: 'Confira os horários: a noite precisa ter de 1 a 16 horas.' });
     const volta = hoje ? apagarRegistro(hoje) : null;
-    const { desfazer } = registrar(g, h, { note: `${bed}|${wake}` });
-    aviso(noHorario(g, { bed, h }) ? 'Noite no horário' : 'Noite anotada', { desfazer: () => (desfazer(), volta?.()) });
+    const { desfazer, n } = registrar(g, h, { note: `${bed}|${wake}` });
+    aviso((noHorario(g, { bed, h }) ? 'Noite no horário' : 'Noite anotada') + textoDasTarefas(n), { desfazer: () => (desfazer(), volta?.()) });
   };
   const dica = dicaSono(g, c);
   return (
@@ -416,12 +417,12 @@ function Corrida({ g, c }: Props) {
         frase: 'Escreva o tempo como 32 ou 32:30.',
       });
     const o = c.entradas.find(e => e.goal_id === g.id && e.user_id === c.eu && e.on_day === dia);
-    const desfazer = o
-      ? definirDia(g, Math.round((num(o.amount) + d) * 100) / 100, dia, String(Math.round((num(o.note) + min) * 100) / 100 || '') || null)
-      : registrar(g, d, { note: min ? String(min) : null, dia }).desfazer;
+    const r = o
+      ? { desfazer: definirDia(g, Math.round((num(o.amount) + d) * 100) / 100, dia, String(Math.round((num(o.note) + min) * 100) / 100 || '') || null), n: 0 }
+      : registrar(g, d, { note: min ? String(min) : null, dia });
     setK('');
     setT('');
-    aviso(`${km(d)} anotados${dia === c.hoje ? '' : ` em ${curto(dia)}`}${min ? ` · ${ritmo(min, d).replace(' por km', '/km')}` : ''}`, { desfazer });
+    aviso(`${km(d)} anotados${dia === c.hoje ? '' : ` em ${curto(dia)}`}${min ? ` · ${ritmo(min, d).replace(' por km', '/km')}` : ''}${textoDasTarefas(r.n)}`, { desfazer: r.desfazer });
   };
   return (
     <View className="mb-6">
@@ -489,8 +490,8 @@ function Treino({ g, c, exFixo, aoSair, aoAbrir }: Props & { exFixo?: string; ao
   };
   /* sem anotar exercício (karatê, dança, um treino livre): só marca o dia, como o gymMark do PWA */
   const marcarDia = () => {
-    const { desfazer } = registrar(g, 0, { note: `@${plano && plano.id !== 'all' ? plano.id : ''}` });
-    aviso('Treino de hoje marcado', { desfazer });
+    const { desfazer, n } = registrar(g, 0, { note: `@${plano && plano.id !== 'all' ? plano.id : ''}` });
+    aviso(`Treino de hoje marcado${textoDasTarefas(n)}`, { desfazer });
   };
   const jaMarcou = treinou(g, c, plano && plano.id !== 'all' ? plano : undefined, c.hoje);
   const [ex, setEx0] = useState<string | null>(exFixo ?? null);
@@ -781,17 +782,17 @@ function Estudo({ g, c }: Props) {
   const salvar = () => {
     const m = Math.round(num(lerNumero(min)));
     if (!(m >= 1 && m <= 600)) return setErro('Escreva quantos minutos, de 1 a 600.');
-    const { desfazer } = registrar(g, m, { note: sid || null });
-    aviso(`${hmEstudo(m)} de ${nome(sid)}`, { desfazer });
+    const { desfazer, n } = registrar(g, m, { note: sid || null });
+    aviso(`${hmEstudo(m)} de ${nome(sid)}${textoDasTarefas(n)}`, { desfazer });
   };
   /* parar soma os minutos de foco no dia em que o pomodoro começou e abre o "Como foi" */
   const pararPomodoro = () => {
     const r = pararPomodoroAgora();
     if (!r) return;
     if (r.minutos < 1) return aviso('Pomodoro parado');
-    const { e } = registrar(g, r.minutos, { dia: r.dia, note: r.sid || null });
+    const { e, n } = registrar(g, r.minutos, { dia: r.dia, note: r.sid || null });
     if (e) setComoFoi({ e, n: nome(r.sid), m: r.minutos });
-    aviso(`${hmEstudo(r.minutos)} de estudo somados`);
+    aviso(`${hmEstudo(r.minutos)} de estudo somados${textoDasTarefas(n)}`);
   };
   /* o esquecido para sozinho depois de 4 horas, com o que contou */
   const acabou = !!pomo && pomo.gid === g.id && estadoPomodoro(pomo).acabou;
@@ -947,11 +948,12 @@ function Leitura({ g, c }: Props) {
     const n = paginasDoRegistro(g, f),
       note = b ? b.id : null,
       o = c.entradas.find(x => x.goal_id === g.id && x.user_id === c.eu && x.on_day === c.hoje && (x.note || null) === note);
-    const volta = o ? definirDia(g, num(o.amount) + n, c.hoje, o.note) : registrar(g, n, { note }).desfazer;
+    const r = o ? { desfazer: definirDia(g, num(o.amount) + n, c.hoje, o.note), n: 0 } : registrar(g, n, { note }),
+      volta = r.desfazer;
     const dep = livrosDepois(g, f, c.hoje),
       voltaCfg = b ? mudarCfg(g, cfgDosLivros(g, dep.books, (g.cfg?.cur as string) ?? null)) : null;
     setV('');
-    aviso(dep.fim && b ? `Você terminou ${b.t}!` : `${paginas(n)} anotadas`, { desfazer: () => (volta(), voltaCfg?.()) });
+    aviso((dep.fim && b ? `Você terminou ${b.t}!` : `${paginas(n)} anotadas`) + textoDasTarefas(r.n), { desfazer: () => (volta(), voltaCfg?.()) });
   };
   const salvarLivro = () => {
     if (!novo) return;
@@ -1322,9 +1324,10 @@ function Jejum({ g, c }: Props) {
   const encerrar = () => {
     const r = jejumEncerrado(g, new Date(), c.hoje);
     if (!r) return;
-    const volta = registrar(g, r.amount, { dia: r.on_day, info: r.info }).desfazer,
+    const reg = registrar(g, r.amount, { dia: r.on_day, info: r.info }),
+      volta = reg.desfazer,
       volta2 = mudarCfg(g, { on: null });
-    aviso(r.amount >= x.h - 0.05 ? `Jejum de ${horasTexto(r.amount)}: janela batida!` : `Jejum de ${horasTexto(r.amount)} anotado`, {
+    aviso((r.amount >= x.h - 0.05 ? `Jejum de ${horasTexto(r.amount)}: janela batida!` : `Jejum de ${horasTexto(r.amount)} anotado`) + textoDasTarefas(reg.n), {
       desfazer: () => (volta(), volta2()),
     });
   };
