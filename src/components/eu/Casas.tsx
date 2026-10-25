@@ -7,22 +7,28 @@ import { Check, House, KeyRound, LogOut, Plus } from 'lucide-react-native';
 
 import { Botao, Grupo, Icone, Janela, Linha, Texto, useAviso } from '@/components/ui';
 import { NovaCasa, type Modo } from '@/components/eu/NovaCasa';
+import { useJanelaPlanos, useTravas } from '@/components/eu/Plus';
 import { sairDaCasa } from '@/dados/equipe';
 import { MAX_CASAS } from '@/dados/regras/ajuda';
 import { useSessao } from '@/dados/sessao';
 
 type Pagina = 'lista' | Modo | 'sair';
+const FRASE_CASA = 'Mais de uma casa é do Homya Plus. A sua casa de hoje continua igual.';
 const TITULO: Record<Pagina, string> = { lista: 'Minhas casas', criar: 'Criar casa', entrar: 'Entrar com código', sair: 'Sair da casa' };
 
 export function JanelaCasas({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
   const { casa, casas, escolherCasa, recarregar } = useSessao();
   const aviso = useAviso();
   const [pag, setPag] = useState<Pagina>('lista');
+  /* mais de uma casa é do Homya Plus: no Grátis, criar ou entrar em outra abre os planos */
+  const { gratis } = useTravas();
+  const planos = useJanelaPlanos();
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   if (!casa) return null;
   const fechar = () => (setPag('lista'), setErro(null), aoFechar());
   const sozinho = casa.member_count <= 1;
+  const maisUma = gratis && casas.length >= 1;
   const sair = async () => {
     setEnviando(true);
     const e = await sairDaCasa(casa.id);
@@ -59,8 +65,8 @@ export function JanelaCasas({ aberta, aoFechar }: { aberta: boolean; aoFechar: (
           </Grupo>
           {casas.length < MAX_CASAS ? (
             <Grupo nota={`Você usa o mesmo cadastro em até ${MAX_CASAS} casas. Cada casa tem as suas tarefas, compras e contas.`}>
-              <Linha icone={Plus} titulo="Criar casa" aoTocar={() => setPag('criar')} />
-              <Linha icone={KeyRound} titulo="Entrar com código" aoTocar={() => setPag('entrar')} />
+              <Linha icone={Plus} titulo="Criar casa" aoTocar={() => (maisUma ? planos.abrir(FRASE_CASA) : setPag('criar'))} />
+              <Linha icone={KeyRound} titulo="Entrar com código" aoTocar={() => (maisUma ? planos.abrir(FRASE_CASA) : setPag('entrar'))} />
             </Grupo>
           ) : (
             <Texto estilo="detalhe" tom="suave" className="mb-6 px-4">
@@ -101,6 +107,7 @@ export function JanelaCasas({ aberta, aoFechar }: { aberta: boolean; aoFechar: (
           }}
         />
       )}
+      {planos.janela}
     </Janela>
   );
 }

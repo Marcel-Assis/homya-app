@@ -12,20 +12,21 @@ export const PLAN_MONEY = { plus: { mes: 14.9, ano: 119.9 } };
 export const PLAN_PITCH = 'Para todo mundo da casa, até 6 pessoas';
 export const PLAN_TRIAL = 7;
 export const PLAN_MORADORES = 6;
+/* o Grátis vê o mês atual e os 3 de antes (histórico de compras, meses de Dinheiro); o dado continua guardado */
+export const PLAN_HIST_MESES = 3;
 /* [chave, nome no plural, singular, Grátis, Plus] */
 export const PLAN_LIMITS: [string, string, string, number, number][] = [
   ['goals', 'hábitos ativos (contando projetos e guardar)', 'hábito', 3, Infinity],
   ['others', 'outras listas de compras', 'lista', 0, Infinity],
 ];
-/* o que o Plus da casa dá (o cartão) e o que o Grátis já tem (a lista embaixo) */
+/* o que o Plus da casa dá (o cartão) e o que o Grátis já tem (a lista embaixo). Só o que já existe no app: a planilha e as
+   paletas entram aqui quando chegarem (plus-v1.md, seção 9) */
 export const PLAN_PLUS = [
   'Todos os gráficos e análises',
   'Histórico completo, além de 3 meses',
   'Mais de uma casa',
-  'Planilha das contas e dos gastos',
   'Hábitos sem limite',
   'Outras listas além da do mercado',
-  'Todas as paletas e bordas',
 ];
 export const PLAN_GRATIS = [
   'Tarefas, compras, contas, gastos e compromissos sem limite',
