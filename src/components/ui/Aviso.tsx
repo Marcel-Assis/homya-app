@@ -1,6 +1,7 @@
 /* Aviso curto embaixo da tela, acima do menu, como no WhatsApp: "Excluída · Desfazer". Desfazer no lugar de pedir confirmação.
    Sobe um pouco ao aparecer e desce ao sumir (Movimento).
-   Erro de campo nunca vem aqui: fica embaixo do campo (Campo). */
+   Erro de campo nunca vem aqui: fica embaixo do campo (Campo). alt: uma segunda saída depois do Desfazer (flash alt do PWA),
+   como "Só esta" ao excluir a tarefa que se repete. */
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
@@ -9,8 +10,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MOV } from './Movimento';
 import { Texto } from './Texto';
 
-type Opcoes = { desfazer?: () => void };
-type Atual = { msg: string; desfazer?: () => void; n: number };
+/* alt: uma segunda saída no lugar do Desfazer ("Somar", quando o item já está na lista), como o alt do flash do PWA */
+type Opcoes = { desfazer?: () => void; alt?: [string, () => void] };
+type Atual = { msg: string; desfazer?: () => void; alt?: [string, () => void]; n: number };
 const Ctx = createContext<(msg: string, o?: Opcoes) => void>(() => {});
 
 export function AvisoProvider({ children }: { children: ReactNode }) {
@@ -19,12 +21,12 @@ export function AvisoProvider({ children }: { children: ReactNode }) {
   const insets = useSafeAreaInsets();
 
   const mostrar = useCallback((msg: string, o?: Opcoes) => {
-    setAtual(a => ({ msg, desfazer: o?.desfazer, n: (a?.n ?? 0) + 1 }));
+    setAtual(a => ({ msg, desfazer: o?.desfazer, alt: o?.alt, n: (a?.n ?? 0) + 1 }));
   }, []);
   useEffect(() => {
     if (!atual) return;
     if (t.current) clearTimeout(t.current);
-    t.current = setTimeout(() => setAtual(null), atual.desfazer ? 6000 : 3500);
+    t.current = setTimeout(() => setAtual(null), atual.desfazer || atual.alt ? 6000 : 3500);
   }, [atual]);
 
   return (
@@ -50,6 +52,19 @@ export function AvisoProvider({ children }: { children: ReactNode }) {
                 className="min-h-toque justify-center px-2">
                 <Texto estilo="botao" className="text-background underline">
                   Desfazer
+                </Texto>
+              </Pressable>
+            ) : null}
+            {atual.alt ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  atual.alt?.[1]();
+                  setAtual(null);
+                }}
+                className="min-h-toque justify-center px-2">
+                <Texto estilo="botao" className="text-background underline">
+                  {atual.alt[0]}
                 </Texto>
               </Pressable>
             ) : null}

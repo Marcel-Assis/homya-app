@@ -1,10 +1,11 @@
-/* Leitura (js/leitura.js): páginas por dia. cfg = { books: [{ id, t (nome), n (páginas, opcional), at (página atual), done (dia em que terminou) }], cur };
+/* Leitura (js/leitura.js): páginas por dia. cfg = { books: [{ id, t (nome), n (páginas, opcional), at (página atual), done (dia em que terminou),
+   q (1 = quero ler), r (a nota, de 1 a 5) }], cur, ano (meta de livros no ano) };
    cada registro guarda as páginas do dia e, em note, o livro (um registro por livro por dia, somado). */
 import { somarDias } from '../../../lib/datas';
 import { cfgDe, type Ctx, fmt, type Habito, lerNumero, nasceu, num } from './base';
 import { KIT } from './progresso';
 
-export type Livro = { id: string; t: string; n?: number; at?: number; done?: string };
+export type Livro = { id: string; t: string; n?: number; at?: number; done?: string; q?: 1; r?: number };
 export const LEITURA = { books: [] as Livro[], cur: null as string | null };
 export const PAGINAS_PADRAO = 20;
 export const CFG_LEITURA_MAX = 1700;
@@ -13,7 +14,7 @@ export const livros = (g: Habito) => (cfgDe(g, LEITURA).books || []) as Livro[];
 export const livroAtual = (g: Habito) => {
   const c = cfgDe(g, LEITURA),
     b = livros(g);
-  return b.find(x => x.id === c.cur && !x.done) || b.filter(x => !x.done).at(-1) || null;
+  return b.find(x => x.id === c.cur && !x.done && !x.q) || b.filter(x => !x.done && !x.q).at(-1) || null;
 };
 const minhas = (g: Habito, c: Ctx) => c.entradas.filter(e => e.goal_id === g.id && e.user_id === c.eu);
 export const paginasDoDia = (g: Habito, c: Ctx, dia = c.hoje) =>
@@ -78,6 +79,41 @@ export function livrosDepois(g: Habito, f: { b?: string | null; mode?: 'p' | 'n'
     fim = !!b.n && at >= b.n;
   return { books: livros(g).map(x => (x.id === b.id ? { ...x, at: b.n ? Math.min(at, b.n) : at, ...(fim ? { done: dia } : {}) } : x)), fim, livro: b };
 }
+
+/* A estante (Goodreads, StoryGraph): lendo, quero ler e lidos. O "quero ler" entra no começo da lista, para o PWA (que pega o último
+   não terminado) não o tomar pelo livro de agora; ao começar, ele vai para o fim. */
+export type Estante = 'lendo' | 'quero' | 'lidos';
+export const estanteDe = (b: Livro): Estante => (b.done ? 'lidos' : b.q ? 'quero' : 'lendo');
+export const naEstante = (g: Habito, e: Estante) => {
+  const L = livros(g).filter(b => estanteDe(b) === e);
+  return e === 'lidos' ? L.sort((a, b) => (b.done || '').localeCompare(a.done || '')) : e === 'lendo' ? L.reverse() : L;
+};
+export const pctDoLivro = (b: Livro) => (b.done ? 1 : b.n ? Math.min(1, (b.at || 0) / b.n) : 0);
+/* o que se leu de um livro: os dias, as páginas, o primeiro e o último dia */
+export function leituraDoLivro(g: Habito, c: Ctx, id: string) {
+  const es = minhas(g, c)
+    .filter(e => e.note === id && num(e.amount) > 0)
+    .sort((a, b) => a.on_day.localeCompare(b.on_day));
+  const pags = es.reduce((a, e) => a + num(e.amount), 0),
+    dias = new Set(es.map(e => e.on_day)).size;
+  return { es, pags, dias, de: es[0]?.on_day ?? null, ate: es.at(-1)?.on_day ?? null, porDia: dias ? pags / dias : 0 };
+}
+export const lidosNoAno = (g: Habito, ano: string) => livros(g).filter(b => b.done && b.done.startsWith(ano)).length;
+export const metaDoAno = (g: Habito) => Math.round(num(cfgDe(g, LEITURA as typeof LEITURA & { ano?: number }).ano)) || 0;
+/* as mudanças da estante: devolvem os livros novos (o cfg sai por cfgDosLivros) */
+export function livroNovo(g: Habito, t: string, n: number, at: number, quero: boolean): { books: Livro[]; b: Livro } {
+  const b: Livro = { id: Math.random().toString(36).slice(2, 8), t: t.trim().slice(0, 80), ...(n > 0 ? { n } : {}), at: quero ? 0 : Math.max(0, at), ...(quero ? { q: 1 as const } : {}) };
+  return { b, books: quero ? [b, ...livros(g)] : [...livros(g), b] };
+}
+export const comecarLivro = (g: Habito, id: string) => {
+  const b = livros(g).find(x => x.id === id);
+  if (!b) return livros(g);
+  const { q: _q, ...resto } = b;
+  return [...livros(g).filter(x => x.id !== id), { ...resto, at: b.at || 0 }];
+};
+export const terminarLivro = (g: Habito, id: string, dia: string) => livros(g).map(x => (x.id === id ? { ...x, done: dia, ...(x.n ? { at: x.n } : {}) } : x));
+export const darNota = (g: Habito, id: string, r: number) => livros(g).map(x => (x.id === id ? { ...x, r } : x));
+export const tirarLivro = (g: Habito, id: string) => livros(g).filter(x => x.id !== id);
 
 KIT.read = {
   prog: (g, c) => {

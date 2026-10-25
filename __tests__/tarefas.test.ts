@@ -1,6 +1,6 @@
 /* Tarefas: a lista por dia, repetir (dias da semana, dia do mês, a cada N dias) e o formulário. Hoje é quarta, 21/10/2026. */
 import type { Tarefa } from '../src/dados/regras/hoje';
-import { IDEIAS, agendaDoDia, agrupar, comExtras, caiNoDia, colunasDe, comodoDaIdeia, compraDoPasso, detalheDaTarefa, fmtMin, frequenciaDaIdeia, proximoDaVez, tarefaDaIdeia, temIdeia, tempoGasto, gradeDoMes, erroDaTarefa, formDe, porDia, proximaData, proximasVezes, rotuloRepetir } from '../src/dados/regras/tarefas';
+import { IDEIAS, agendaDoDia, agrupar, comExtras, caiNoDia, colunasDe, comodoDaIdeia, compraDoPasso, detalheDaTarefa, fmtMin, frequenciaDaIdeia, proximoDaVez, tarefaDaIdeia, tarefasDaIdeia, temIdeia, tempoGasto, gradeDoMes, erroDaTarefa, formDe, passosDosComodos, historicoDaTarefa, sugestoesDeTarefa, lerTarefaEscrita, atrasadasDe, previsaoDoDia, porDia, proximaData, proximasVezes, rotuloRepetir, acompanhamentoDeTarefas } from '../src/dados/regras/tarefas';
 
 const H = '2026-10-21';
 const t = (p: Partial<Tarefa>) => ({ id: p.title ?? 'x', title: 'x', due_date: H, due_time: null, recurrence_days: null, opts: null, status: 'open', ...p }) as Tarefa;
@@ -200,4 +200,93 @@ test('a lista mostra os compromissos e o mercado no dia deles, e um dia só com 
   expect(gs[0].extras).toEqual([]);
   expect(gs[1].extras.map(x => x.tipo)).toEqual(['compromisso']);
   expect(gs[2].extras).toEqual([{ tipo: 'mercado', id: 'mercado', hora: null, n: 4 }]);
+});
+
+/* a janela da tarefa com o que o protótipo tem: termina, avisos, até quando, depois de feita, 2 semanas, atenção aos poucos, cômodos */
+test('o formulário grava e lê o fim, os avisos, a regra e os cômodos (em opts, como o PWA)', () => {
+  const f = { ...formDe(null, H), titulo: 'Remédio', hora: '08:00', fim: '08:30', aviso: 10, aviso2: 0, repete: 'd' as const, cada: 3, depoisDeFeita: true, freq: true, ate: '2026-11-05', comodos: ['cozinha', 'sala'] };
+  const c = colunasDe(f);
+  expect(c.opts).toMatchObject({ e: '08:30', a: 10, a2: 0, ad: true, f: true, c: 'cozinha', cs: ['cozinha', 'sala'] });
+  expect(c.repeat_until).toBe('2026-11-05');
+  const volta = formDe(t({ ...c, title: 'Remédio' }), H);
+  expect(volta).toMatchObject({ fim: '08:30', aviso: 10, aviso2: 0, depoisDeFeita: true, freq: true, ate: '2026-11-05', comodos: ['cozinha', 'sala'] });
+  /* sem hora, o fim e os avisos saem; sem repetir, o até quando sai */
+  expect(colunasDe({ ...f, hora: '', repete: '' }).opts).toEqual({ c: 'cozinha', cs: ['cozinha', 'sala'] });
+  expect(colunasDe({ ...f, repete: '' }).repeat_until).toBeNull();
+  /* a cada 2 semanas */
+  const w = colunasDe({ ...formDe(null, H), titulo: 'Feira', repete: 'w', semana: [6], semanas: 2 });
+  expect(w).toMatchObject({ recurrence_days: 14, opts: { w: [6], n: 2 } });
+  expect(formDe(t({ ...w }), H).semanas).toBe(2);
+});
+
+test('erros: termina antes de começar e o até quando antes do dia', () => {
+  const f = { ...formDe(null, H), titulo: 'x', hora: '10:00', fim: '09:00' };
+  expect(erroDaTarefa(f).fim).toMatch(/Termina depois/);
+  expect(erroDaTarefa({ ...f, fim: '', repete: 'd', ate: '2026-10-01' }).ate).toMatch(/data final/);
+  expect(proximasVezes({ ...formDe(null, H), titulo: 'x', repete: 'd', cada: 1, ate: '2026-10-22' })).toEqual(['2026-10-21', '2026-10-22']);
+});
+
+test('vários cômodos viram passos; tirar o cômodo tira o passo', () => {
+  let n = 0;
+  const id = () => `id${++n}aaaaaa`;
+  const meu = { id: 'p', t: 'Comprar sabão', done: false };
+  const ps = passosDosComodos([meu], [{ id: 'cozinha', n: 'Cozinha' }, { id: 'sala', n: 'Sala' }], id);
+  expect(ps.map(p => [p.t, !!p.r])).toEqual([['Cozinha', true], ['Sala', true], ['Comprar sabão', false]]);
+  expect(passosDosComodos(ps, [{ id: 'cozinha', n: 'Cozinha' }], id)).toEqual([meu]);
+});
+
+test('histórico e sugestões do banco de tarefas', () => {
+  const cs = [
+    { task_id: 'a', title: 'Lavar a louça', user_id: 'eu', completed_at: '2026-10-19T10:00:00' },
+    { task_id: 'b', title: 'lavar a louca', user_id: 'ma', completed_at: '2026-10-20T10:00:00' },
+    { task_id: 'c', title: 'Outra', user_id: 'ma', completed_at: '2026-10-21T10:00:00' },
+  ];
+  expect(historicoDaTarefa({ id: 'a', title: 'Lavar a louça' }, cs)).toMatchObject({ n: 2, ultima: { user_id: 'ma' } });
+  expect(historicoDaTarefa({ id: 'z', title: 'Nova' }, cs)).toBeNull();
+  const ms = [{ id: '1', title: 'Lavar a louça', uses: 9, recurrence_days: 1 }, { id: '2', title: 'Lavar o carro', uses: 3, recurrence_days: null }, { id: '3', title: 'Varrer', uses: 2, recurrence_days: 7 }];
+  expect(sugestoesDeTarefa(ms, 'lav').map(m => m.title)).toEqual(['Lavar a louça', 'Lavar o carro']);
+  expect(sugestoesDeTarefa(ms, 'l')).toEqual([]);
+  expect(sugestoesDeTarefa(ms, 'varrer')).toEqual([]);
+});
+
+test('data e pessoa escritas no nome', () => {
+  const ms = [{ user_id: 'eu', display_name: 'Gus', avatar: null }, { user_id: 'ma', display_name: 'Marcel Assis', avatar: null }];
+  const r = lerTarefaEscrita('lavar o carro sexta 18h com Marcel', ms, 'eu', H);
+  expect(r).toMatchObject({ titulo: 'Lavar o carro', dia: '2026-10-23', hora: '18:00', quem: 'ma' });
+  expect(lerTarefaEscrita('tirar o lixo toda terça', ms, 'eu', H)).toMatchObject({ titulo: 'Tirar o lixo', repete: 7, dia: '2026-10-27' });
+  expect(lerTarefaEscrita('Lavar a louça', ms, 'eu', H)).toBeNull();
+});
+
+test('as atrasadas de uma vez: só as que você pode mudar, sem a mãe das de dentro', () => {
+  const membros = [{ user_id: 'a', display_name: 'Gus', role: 'admin' }, { user_id: 'b', display_name: 'Marcel', role: 'admin' }] as never[];
+  const ts = [t({ title: 'minha', due_date: '2026-10-19', created_by: 'a' }), t({ title: 'do Marcel', due_date: '2026-10-19', created_by: 'b' }), t({ title: 'mãe', due_date: '2026-10-19', created_by: 'a', opts: { b: true } }), t({ title: 'hoje', created_by: 'a' })];
+  expect(atrasadasDe(ts, H, 'a', membros).map(x => x.title)).toEqual(['minha']);
+});
+
+test('a previsão do dia: a média das últimas vezes, menos o cronômetro; sem média não conta', () => {
+  const cs = [{ title: 'Louça', minutes: 10 }, { title: 'louça ', minutes: 20 }, { title: 'Lixo', minutes: null }];
+  expect(previsaoDoDia([{ id: '1', title: 'Louça' }, { id: '2', title: 'Lixo' }], cs)).toEqual({ min: 15, known: 1, n: 2 });
+  expect(previsaoDoDia([{ id: '1', title: 'Louça' }], cs, () => 300)).toEqual({ min: 10, known: 1, n: 1 });
+  expect(previsaoDoDia([{ id: '2', title: 'Lixo' }], cs)).toBeNull();
+});
+
+test('a página da ideia: um cômodo por tarefa, no dia escolhido, com o rodízio começando em pessoas diferentes', () => {
+  const fogao = IDEIAS.find(x => x.dias === 7)!;
+  const ts = tarefasDaIdeia(fogao, { c1: 5, c2: 1 }, H, 'r', ['a', 'b'], 'a');
+  expect(ts.map(x => [x.due_date, x.opts, x.assigned_to])).toEqual([
+    ['2026-10-23', { w: [5], c: 'c1', r: ['a', 'b'] }, 'a'],
+    ['2026-10-26', { w: [1], c: 'c2', r: ['b', 'a'] }, 'b'],
+  ]);
+  const forno = IDEIAS.find(x => x.dias >= 15)!;
+  expect(tarefasDaIdeia(forno, { c1: 0 }, H, 'v', ['a', 'b'], 'a')[0]).toMatchObject({ due_date: H, assigned_to: 'a', opts: { f: true, c: 'c1' } });
+  expect(tarefasDaIdeia(forno, { c1: 0 }, H, 'q', ['a', 'b'], 'a')[0].assigned_to).toBeNull();
+});
+
+test('o acompanhamento: as suas da semana, a sua parte na casa (sem o pessoal) e as semanas do gráfico', () => {
+  const c = (u: string, d: string, priv = false) => ({ user_id: u, completed_at: `${d}T15:00:00Z`, private: priv });
+  const cs = [c('eu', '2026-10-20'), c('eu', '2026-10-25', true), c('ma', '2026-10-21'), c('ma', '2026-10-22'), c('eu', '2026-10-14'), c('eu', '2026-10-13'), c('eu', '2026-10-18')];
+  const A = acompanhamentoDeTarefas(cs, 'eu', '2026-10-25', 3);
+  expect([A.minhas, A.parte]).toEqual([2, 1 / 3]);
+  expect(A.barras.map(b => [b.rotulo, b.v])).toEqual([['05/10', 0], ['12/10', 3], ['19/10', 2]]);
+  expect(A.media).toBe(1.5);
 });

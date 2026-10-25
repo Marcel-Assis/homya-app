@@ -8,29 +8,33 @@ import { CalendarDays, Check, ClipboardList, Lightbulb, ListChecks, Plus, Shoppi
 
 import { useAbrirAnotar } from '@/components/Anotar';
 import { TarefasDoParado } from '@/components/casa/Parado';
-import { VistaDia, VistaMes } from '@/components/tarefas/Agenda';
+import { VistaDia, VistaMes, VistaSemana } from '@/components/tarefas/Agenda';
 import { JanelaIdeias } from '@/components/tarefas/Ideias';
 import { JanelaProjetos } from '@/components/tarefas/Projetos';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
+import { LinhaAtrasadas } from '@/components/tarefas/LinhaAtrasadas';
 import { useAcoesDaTarefa } from '@/components/tarefas/acoes';
-import { FiltroFichas, Grupo, Icone, Linha, LinhaItem, Segmentado, SetaQueGira, Texto, Vazio, Troca, abrindo, useAviso } from '@/components/ui';
+import { useTarefas } from '@/dados/tarefas';
+import { Barras, FiltroFichas, Grupo, Icone, Linha, LinhaItem, Segmentado, SetaQueGira, Texto, Vazio, Troca, abrindo, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { textoDoTempo, useCronometro } from '@/dados/cronometro';
 import { useDados } from '@/dados/dados';
-import { agrupar, comExtras, detalheDaTarefa, filtrar, porDia, type Filtro } from '@/dados/regras/tarefas';
+import { acompanhamentoDeTarefas, agrupar, atrasadasDe, comExtras, detalheDaTarefa, filtrar, porDia, type Filtro } from '@/dados/regras/tarefas';
 import { proximaIda } from '@/dados/regras/compras';
 import { projetosDe } from '@/dados/regras/projetos';
-import type { Compromisso, Tarefa } from '@/dados/regras/hoje';
-import { diaLocal, hojeStr, hora } from '@/lib/datas';
+import { blocosDoHoje, venceu, type Compromisso, type Tarefa } from '@/dados/regras/hoje';
+import { PreviaPlus } from '@/components/eu/Plus';
+import { diaLocal, hojeStr, hora, somarDias } from '@/lib/datas';
 
 export default function Tarefas() {
   const { de, abrir: abrirPagina } = useLocalSearchParams<{ de?: string; abrir?: string }>();
-  const { dados, eu, concluir, desconcluir } = useDados();
+  const { dados, eu, concluir, feita, desconcluir } = useDados();
+  const { moverAtrasadas } = useTarefas();
   const aviso = useAviso();
   const anotar = useAbrirAnotar();
   const acoes = useAcoesDaTarefa();
-  const [vista, setVista] = useState<'lista' | 'dia' | 'mes'>('lista');
+  const [vista, setVista] = useState<'lista' | 'dia' | 'semana' | 'mes'>('lista');
   const [filtro, setFiltro] = useState<Filtro>('seu');
   const [verFeitas, setVerFeitas] = useState(false);
   const [alvo, setAlvo] = useState<AlvoTarefa>(null);
@@ -55,8 +59,11 @@ export default function Tarefas() {
     () => comExtras(porDia(juntas.soltas, hoje), filtro === 'casa' ? dados.compromissos.filter(e => !e.private) : dados.compromissos, { dia: ida, hora: dados.mercado.hora, n: nLista }, hoje, eu ?? ''),
     [juntas, hoje, dados.compromissos, ida, dados.mercado.hora, nLista, eu, filtro],
   );
-  const abrir = { tarefa: (t: Tarefa | null, d?: string) => setAlvo({ t, dia: d }), compromisso: (e: Compromisso | null, d?: string) => setComp({ e, dia: d }), filme: (id: string) => router.navigate({ pathname: '/casa/filme/[id]', params: { id } }) };
+  const abrir = { tarefa: (t: Tarefa | null, d?: string) => setAlvo({ t, dia: d }), compromisso: (e: Compromisso | null, d?: string) => setComp({ e, dia: d }), filme: (id: string) => router.navigate({ pathname: '/casa/filme/[id]', params: { id } }), habito: (id: string) => router.navigate({ pathname: '/habito/[id]', params: { id } }) };
   const feitas = dados.conclusoes.filter(c => c.user_id === eu && diaLocal(c.completed_at) === hoje);
+  /* as de dentro já feitas hoje por qualquer pessoa da casa, riscadas dentro da mãe, como no Hoje */
+  const feitasDentro = useMemo(() => new Map(eu ? blocosDoHoje(dados, eu, hoje).blocos.map(b => [b.mae.id, b.feitas]) : []), [dados, eu, hoje]);
+  const nome = (u: string) => (u === eu ? 'você' : (dados.membros.find(m => m.user_id === u)?.display_name.split(' ')[0] ?? 'alguém'));
 
   return (
     <Tela titulo="Tarefas" voltar={de === 'casa' ? ['Casa', '/casa'] : de === 'aba' ? undefined : ['Hoje', '/']} contexto={de === 'aba' ? 'O que tem para fazer' : undefined}>
@@ -66,6 +73,7 @@ export default function Tarefas() {
           opcoes={[
             ['lista', 'Lista'],
             ['dia', 'Dia'],
+            ['semana', 'Semana'],
             ['mes', 'Mês'],
           ]}
           valor={vista}
@@ -96,7 +104,9 @@ export default function Tarefas() {
 
       {/* trocar Lista · Dia · Mês ou de quem: o que vem abaixo entra num fade curto */}
       <Troca chave={`${vista}-${filtro}`}>
-        {vista === 'dia' ? <VistaDia tarefas={minhas} dia={dia} aoDia={setDia} abrir={abrir} /> : vista === 'mes' ? <VistaMes tarefas={minhas} dia={dia} aoDia={setDia} abrir={abrir} /> : null}
+        {vista === 'dia' ? <VistaDia tarefas={minhas} dia={dia} aoDia={setDia} abrir={abrir} aoLista={() => setVista('lista')} /> : vista === 'semana' ? (
+          <VistaSemana tarefas={minhas} dia={dia} aoDia={setDia} abrir={abrir} aoAbrirDia={d => (setDia(d), setVista('dia'))} />
+        ) : vista === 'mes' ? <VistaMes tarefas={minhas} dia={dia} aoDia={setDia} abrir={abrir} /> : null}
 
         {vista !== 'lista' ? null : grupos.length ? (
           grupos.map(g => (
@@ -116,6 +126,10 @@ export default function Tarefas() {
                   />
                 ),
               )}
+              {/* as atrasadas de uma vez, no fim do grupo (v128 do PWA): para hoje ou para amanhã, com Desfazer */}
+              {g.atrasado && eu && atrasadasDe(minhas, hoje, eu, dados.membros).length > 1 ? (
+                <LinhaAtrasadas ts={atrasadasDe(minhas, hoje, eu, dados.membros)} mover={moverAtrasadas} />
+              ) : null}
               {g.tarefas.map(t => {
                 const ks = juntas.dentro.get(t.id);
                 if (!ks) {
@@ -126,7 +140,7 @@ export default function Tarefas() {
                       detalhe={eu ? detalheDaTarefa(t, eu, dados.membros, hoje) : []}
                       estado={g.atrasado ? 'atrasado' : 'normal'}
                       rotuloConcluir={`Concluir ${t.title}`}
-                      aoConcluir={() => aviso(`Feita: ${t.title}`, { desfazer: concluir(t) })}
+                      aoConcluir={() => aviso(feita(t), { desfazer: concluir(t) })}
                       aoTocar={() => setAlvo({ t })}
                       acoes={acoes(t)}
                     />
@@ -148,6 +162,17 @@ export default function Tarefas() {
                       aoTocar={() => setAlvo({ t: dados.tarefas.find(x => x.id === t.id) ?? t })}
                     />
                     <View className="pl-8">
+                      {(t.due_date === hoje ? (feitasDentro.get(t.id) ?? []) : []).map(c => (
+                        <LinhaItem
+                          key={c.id}
+                          titulo={c.title}
+                          detalhe={[`feita por ${nome(c.user_id)}`]}
+                          feito
+                          riscado
+                          rotuloConcluir={`Desmarcar ${c.title}`}
+                          aoDesmarcar={c.user_id === eu || c.logged_by === eu ? () => (desconcluir(c), aviso(`${c.title}: volta para a lista`)) : undefined}
+                        />
+                      ))}
                       {ks.map(k => (
                         <LinhaItem
                           key={k.id}
@@ -155,7 +180,7 @@ export default function Tarefas() {
                           detalhe={eu ? detalheDaTarefa(k, eu, dados.membros, hoje) : []}
                           estado={k.due_date < hoje ? 'atrasado' : 'normal'}
                           rotuloConcluir={`Concluir ${k.title}`}
-                          aoConcluir={() => aviso(`Feita: ${k.title}`, { desfazer: concluir(k) })}
+                          aoConcluir={() => aviso(feita(k), { desfazer: concluir(k) })}
                           aoTocar={() => setAlvo({ t: k })}
                           acoes={acoes(k)}
                         />
@@ -193,6 +218,8 @@ export default function Tarefas() {
                   <LinhaItem
                     key={c.id}
                     titulo={c.title}
+                    detalhe={c.held ? ['esperando o ok'] : []}
+                    estado={c.held ? 'hoje' : 'normal'}
                     feito
                     rotuloConcluir={`Desmarcar ${c.title}`}
                     aoDesmarcar={() => (desconcluir(c), aviso(`${c.title}: volta para a lista`))}
@@ -201,7 +228,8 @@ export default function Tarefas() {
               : null}
           </Grupo>
         ) : null}
-        {/* zona 6: o raro, no fim */}
+        {/* zona 6: o acompanhamento; depois o raro, no fim */}
+        {vista === 'lista' && eu ? <Acompanhamento /> : null}
         {vista === 'lista' ? (
           <Grupo>
             <Linha icone={ClipboardList} titulo="Projetos" valor={nProjetos ? String(nProjetos) : undefined} aoTocar={() => setProjetos(true)} />
@@ -215,5 +243,30 @@ export default function Tarefas() {
       <JanelaTarefa alvo={alvo} aoFechar={() => setAlvo(null)} />
       <JanelaCompromisso alvo={comp} aoFechar={() => setComp(null)} />
     </Tela>
+  );
+}
+
+/* o Acompanhamento (Gus 25/10, "Páginas dedicadas"): o número da semana é livre; as semanas no gráfico, com a média, no Plus */
+function Acompanhamento() {
+  const { dados, eu } = useDados();
+  const hoje = hojeStr();
+  const A = useMemo(() => acompanhamentoDeTarefas(dados.conclusoes, eu ?? '', hoje), [dados.conclusoes, eu, hoje]);
+  const atrasadas = useMemo(() => (eu ? filtrar(dados.tarefas, 'seu', eu, dados.membros).filter(t => venceu(t, hoje)).length : 0), [dados.tarefas, dados.membros, eu, hoje]);
+  const junto = dados.membros.length > 1;
+  return (
+    <>
+      <Grupo rotulo="Acompanhamento" brilho>
+        <Linha titulo="Feitas por você na semana" valor={String(A.minhas)} />
+        <Linha titulo="Atrasadas" valor={String(atrasadas)} />
+        {junto && A.parte != null ? <Linha titulo="Sua parte na casa" valor={`${Math.round(A.parte * 100)}%`} /> : null}
+      </Grupo>
+      <PreviaPlus titulo="As suas semanas, com a média" motivo="O gráfico das suas semanas e a média são do Homya Plus.">
+        <Grupo rotulo="Por semana">
+          <View className="px-2 py-3">
+            <Barras itens={A.barras} media={A.media} rotulo="Tarefas feitas por semana" />
+          </View>
+        </Grupo>
+      </PreviaPlus>
+    </>
   );
 }

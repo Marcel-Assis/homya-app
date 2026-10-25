@@ -5,9 +5,9 @@
    privacidade, termos, sair e excluir o cadastro, como as lojas pedem). Hábitos desligado em Ajustes some com a parte de cima.
    Perfil, Homya Plus, Ajustes, Aparência, Ajuda, Novidades, Mensagens e Minhas casas são páginas (app/(abas)/eu), como nos Ajustes do
    iPhone; o que é um passo só (Fale com a gente, alterar a senha, excluir) continua janela. */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Calendar, ChartColumn, CircleHelp, Download, FileText, Gem, House, Inbox, KeyRound, Lightbulb, LogOut, MessageCircle, Megaphone, NotebookPen, Palette, Plus, Settings, Shield, Sparkles, Trash2, Trophy, Wind } from 'lucide-react-native';
 
 import { Capa, Fichas, Grupo, Linha, Texto } from '@/components/ui';
@@ -18,7 +18,6 @@ import { CartaoPerfil } from '@/components/eu/Perfil';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
 import { JanelaIdeias, formDe as formDaIdeia } from '@/components/eu/JanelaIdeias';
-import { JanelaSemana, type Periodo } from '@/components/eu/JanelaSemana';
 import { LinhaHabito } from '@/components/eu/LinhaHabito';
 import { PainelEu } from '@/components/eu/PainelEu';
 import { Luta } from '@/components/eu/Luta';
@@ -50,7 +49,11 @@ export default function Eu() {
   const [janela, setJanela] = useState<'' | 'ideias' | 'respirar' | 'excluir' | 'senha' | 'fale'>('');
   const [planos, setPlanos] = useState<string | null>(null);
   const [habito, setHabito] = useState<AlvoHabito>(null);
-  const [semana, setSemana] = useState<Periodo | null>(null);
+  /* o endereço antigo do pedido "Como foi sua semana?" (/eu?semana=…) leva para a página da Sua semana */
+  const q = useLocalSearchParams<{ semana?: string }>();
+  useEffect(() => {
+    if (q.semana) router.navigate('/eu/semana');
+  }, [q.semana, router]);
   const [calma, setCalma] = useState<Habito | null>(null);
   const [luta, setLuta] = useState<Habito | null>(null);
   const [passado, setPassado] = useState(false);
@@ -60,7 +63,8 @@ export default function Eu() {
   /* no limite do plano, criar abre o Homya Plus */
   const novo = (x: Exclude<AlvoHabito, null | { id: string }> = { novo: true }) =>
     cheio('goals') ? setPlanos(`Você chegou ao limite de hábitos do ${PLAN_NAME[plano]}. O que já existe continua igual.`) : setHabito(x);
-  const abrir = (id: string) => setHabito({ id });
+  /* o hábito abre na página dele (Gus, 25/10); o novo também, logo depois de criado */
+  const abrir = (id: string) => router.navigate({ pathname: '/habito/[id]', params: { id, de: 'eu' } });
   const respirar = (g: Habito | null) => (setCalma(g), setJanela('respirar'));
   const ideia = (x: Ideia) => {
     const { kind, inicial } = formDaIdeia(x);
@@ -118,8 +122,8 @@ export default function Eu() {
       {/* 3. o raro, no fim: acompanhamento, pausados, ideias e Respirar (em crise, a um toque) */}
       {A ? (
         <Grupo rotulo="Acompanhar">
-          <Linha titulo="Sua semana" icone={Calendar} valor={nota ? NOTAS_SEMANA[nota.rating]?.[1] : 'Como foi?'} aoTocar={() => setSemana('w')} />
-          <Linha titulo="Seu mês" icone={ChartColumn} valor={mes ? mes.split(' · ')[0] : undefined} aoTocar={() => setSemana('m')} />
+          <Linha titulo="Sua semana" icone={Calendar} valor={nota ? NOTAS_SEMANA[nota.rating]?.[1] : 'Como foi?'} aoTocar={() => router.navigate('/eu/semana')} />
+          <Linha titulo="Seu mês" icone={ChartColumn} valor={mes ? mes.split(' · ')[0] : undefined} aoTocar={() => router.navigate({ pathname: '/eu/semana', params: { periodo: 'mes' } })} />
           {passados ? <Linha titulo="Pausados e conquistados" icone={Trophy} valor={String(passados)} aoTocar={() => setPassado(!passado)} /> : null}
           {ativos ? <Linha titulo="Ideias para você" icone={Lightbulb} aoTocar={() => setJanela('ideias')} /> : null}
           <Linha titulo="Respirar" icone={Wind} aoTocar={() => respirar(null)} />
@@ -191,8 +195,7 @@ export default function Eu() {
         <Texto estilo="detalhe" tom="suave">{`Homya · versão ${versaoDoApp()}`}</Texto>
       </View>
 
-      <JanelaHabito alvo={habito} aoFechar={() => setHabito(null)} aoRespirar={g => (setHabito(null), respirar(g))} aoLutar={g => (setHabito(null), setLuta(g))} />
-      <JanelaSemana aberta={!!semana} inicial={semana ?? 'w'} key={semana ?? 'x'} aoFechar={() => setSemana(null)} aoAbrir={id => (setSemana(null), abrir(id))} />
+      <JanelaHabito alvo={habito} aoFechar={() => setHabito(null)} aoCriado={abrir} aoRespirar={g => (setHabito(null), respirar(g))} aoLutar={g => (setHabito(null), setLuta(g))} />
       <JanelaIdeias aberta={janela === 'ideias'} aoFechar={() => setJanela('')} aoEscolher={ideia} />
       <Respirar aberta={janela === 'respirar'} g={calma} aoFechar={() => (setJanela(''), setCalma(null))} />
       <Luta g={luta} aoFechar={() => setLuta(null)} />

@@ -16,8 +16,10 @@ import { carroDe, type Abastecimento, type Carro, type ItemCarro } from './regra
 import { centavos, tipoDoGasto, type Acerto, type Aporte, type Cotacao, type Extra, type Gasto, type ParteConta, type Renda } from './regras/dinheiro';
 import type { Lancamento, Objetivo } from './regras/guardar';
 import { tipoDaConta, type PlanoDinheiro } from './regras/plano';
-import type { ComoConcluir, Conclusao, Conta, Dados, ItemHoje, Pagamento, Tarefa } from './regras/hoje';
+import { pontosDeCada, pontosEsperam, textoDeFeita } from './regras/acesso';
+import { maeQueFecha, type ComoConcluir, type Conclusao, type Conta, type Dados, type ItemHoje, type Pagamento, type Tarefa } from './regras/hoje';
 import { ehHabito, type Entrada, type Habito } from './regras/habitos/base';
+import { marcaDoTreinoDeHoje, marcasDaTarefa } from './regras/habitos/tarefas';
 import type { NotaSemana } from './regras/habitos/mes';
 import { useSessao } from './sessao';
 import { supabase } from './supabase';
@@ -26,12 +28,14 @@ import { INFO_VAZIA, infoDe, type InfoCasa, type Recado, type Voto } from './reg
 import type { Estoque, Missao } from './regras/pontos';
 import type { Nota } from './regras/notas';
 import type { Filme, ParteDoFilme } from './regras/filmes';
+import type { ModeloTarefa } from './regras/tarefas';
 import type { Tela } from './regras/telas';
 
 /* compras: a lista inteira (o que falta e o que já está no carrinho); idas: as últimas compras finalizadas, com os itens delas */
 export type TudoDaCasa = Dados & {
   compras: ItemLista[];
   frequentes: Frequente[];
+  modelosTarefa: ModeloTarefa[];
   idas: Compra[];
   itensIdas: ItemCompra[];
   /* a verba, o Dia do mercado (dia, hora, repetir) e a ordem das seções de cada mercado (aisle_orders) */
@@ -112,6 +116,7 @@ const VAZIO: TudoDaCasa = {
   membros: [],
   compras: [],
   frequentes: [],
+  modelosTarefa: [],
   idas: [],
   itensIdas: [],
   mercado: { valor: null, periodo: null, loja: null, dia: null, hora: null, repete: null, val: null, ordens: null },
@@ -190,6 +195,8 @@ type Ctx = {
   doBanco: boolean;
   eu: string | null;
   concluir: (t: Tarefa, o?: ComoConcluir) => () => void;
+  /* o aviso de feita da tarefa ("Feita: X", ou que os pontos esperam o ok de um responsável) */
+  feita: (t: Tarefa, titulo?: string) => string;
   /* desfazer a conclusão de uma feita hoje (o círculo das feitas): volta a ficar aberta, sem os pontos */
   desconcluir: (c: Conclusao) => void;
   pagar: (i: Extract<ItemHoje, { tipo: 'conta' }>) => () => void;
@@ -226,7 +233,7 @@ async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | 
     todas(() =>
       supabase
         .from('completions')
-        .select('id,task_id,title,user_id,completed_at,logged_by,points,on_time,minutes,private')
+        .select('id,task_id,title,user_id,completed_at,logged_by,points,on_time,minutes,private,held')
         .gte('completed_at', d120)
         .order('completed_at', { ascending: false })
         .order('id'),
@@ -254,7 +261,7 @@ async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | 
       .order('day', { ascending: false })
       .limit(3000),
     supabase.from('incomes').select('user_id,amount,shared,currency,months'),
-    supabase.from('income_extras').select('id,user_id,title,amount,currency,month,recurring,private').order('created_at', { ascending: false }).limit(2000),
+    supabase.from('income_extras').select('id,user_id,title,amount,currency,month,recurring,private,created_at').order('created_at', { ascending: false }).limit(2000),
     supabase.from('house_contribs').select('user_id,amount'),
     supabase.from('bill_shares').select('id,bill_id,month,user_id,amount,paid_on').gte('month', somarMeses(mesChave(), -12)).limit(5000),
     supabase.from('settlements').select('id,user_id,other_id,inbound,amount,day').gte('day', somarMeses(mesChave(), -13)).limit(5000),
@@ -281,6 +288,8 @@ async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | 
     supabase.from('notes').select('*').order('created_at').limit(1000),
     supabase.from('movies').select('*').order('created_at').limit(500),
     supabase.from('movie_people').select('movie_id,user_id,going,rating,updated_at').limit(3000),
+    /* o banco de tarefas (templates do PWA): as que a casa mais usa, sugeridas ao escrever o nome de uma nova */
+    supabase.from('templates').select('id,title,uses,recurrence_days,points').order('uses', { ascending: false }).limit(200),
   ]);
   if (r.some(x => x.error)) return null; // sem internet (ou o banco recusou): fica com a cópia
   const metas = ((r[22].data ?? []) as Habito[]).map(g => ({
@@ -361,6 +370,7 @@ async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | 
     notas: ((r[31].data ?? []) as Nota[]).map(n => ({ ...n, due_on: n.due_on ? String(n.due_on).slice(0, 10) : null })),
     filmes: ((r[32].data ?? []) as Filme[]).map(m => ({ ...m, genres: m.genres || [], watched_by: m.watched_by || [], watched_on: m.watched_on ? String(m.watched_on).slice(0, 10) : null })),
     pessoasFilmes: (r[33].data ?? []) as ParteDoFilme[],
+    modelosTarefa: (r[34].data ?? []) as ModeloTarefa[],
   };
 }
 
@@ -483,29 +493,63 @@ export function DadosProvider({ children }: { children: ReactNode }) {
       const outro = por.length > 1 || por[0] !== eu || (!!o.dia && o.dia !== hojeStr());
       const quando = o.dia && o.dia !== hojeStr() ? `${o.dia}T12:00:00` : agora;
       /* os pontos e o prazo, como o banco grava (complete_task): a capa da Casa soma na hora; feita a dois, cada um leva a sua parte */
-      const pts = Math.round((t.points ?? 0) / por.length);
-      const cs: Conclusao[] = por.map((u, i) => ({
-        id: i === 0 && o.cid ? o.cid : novoId(),
-        task_id: t.id,
-        title: t.title,
-        user_id: u,
-        completed_at: quando,
-        points: pts,
-        on_time: t.due_date >= (o.dia ?? hojeStr()),
-        private: !!t.private,
-        ...(i === 0 && o.minutos ? { minutes: o.minutos } : {}),
+      const pts = pontosDeCada(t.due_date, o.dia ?? hojeStr(), por.length);
+      const cs: Conclusao[] = por.map((u, i) => {
+        /* dependente sem "Ganhar pontos sem o ok": nasce com 0 pts e os pontos em held, até um responsável aprovar; vale quem fez, não quem marcou */
+        const espera = pontosEsperam(atual.current.membros.find(m => m.user_id === u), t);
+        return {
+          id: i === 0 && o.cid ? o.cid : novoId(),
+          task_id: t.id,
+          title: t.title,
+          user_id: u,
+          completed_at: quando,
+          points: espera ? 0 : pts,
+          ...(espera && pts > 0 ? { held: pts } : {}),
+          on_time: t.due_date >= (o.dia ?? hojeStr()),
+          private: !!t.private,
+          ...(i === 0 && o.minutos ? { minutes: o.minutos } : {}),
+        };
+      });
+      /* a última de dentro aberta encerra a mãe junto, sem pontos (blockCloseIfLast do PWA) */
+      const mae = maeQueFecha(t, atual.current.tarefas, o.junto);
+      const fim = { status: 'done', completed_by: por[0], completed_at: agora };
+      mudar(d => ({
+        ...d,
+        tarefas: d.tarefas.map(x => (x.id === t.id ? { ...x, status: 'done', completed_by: por[0], completed_at: quando } : mae && x.id === mae.id ? { ...x, ...fim } : x)),
+        conclusoes: [...cs, ...d.conclusoes],
       }));
-      mudar(d => ({ ...d, tarefas: d.tarefas.map(x => (x.id === t.id ? { ...x, status: 'done', completed_by: por[0], completed_at: quando } : x)), conclusoes: [...cs, ...d.conclusoes] }));
+      if (mae) gravarLinha('tasks', { id: mae.id }, { patch: fim }, casaId);
       chamarFuncao('complete_task', { p_task_id: t.id, p_today: hojeStr(), p_done_at: agora, ...(outro ? { p_by: por, p_day: o.dia ?? hojeStr() } : {}) }, casaId, { cid: cs[0].id });
       if (o.minutos) anotarMinutos(cs[0].id, o.minutos, casaId);
+      /* a tarefa que um hábito pôs em Tarefas marca o hábito (kitTaskDone do PWA): o dia do treino, a luta, os minutos da matéria */
+      const hoje = hojeStr();
+      const marcas: Entrada[] =
+        por.includes(eu) && (o.dia ?? hoje) === hoje
+          ? marcasDaTarefa(t.title, { ...atual.current, eu, hoje }, o.minutos).map(m => ({ id: novoId(), goal_id: m.goal_id, user_id: eu, amount: m.amount, note: m.note, on_day: hoje, created_at: agora }))
+          : [];
+      if (marcas.length) {
+        mudar(d => ({ ...d, entradas: [...d.entradas, ...marcas] }));
+        marcas.forEach(({ id, ...row }) => gravarLinha('goal_entries', { id }, { ins: { ...row, household_id: casaId } }, casaId));
+      }
       return () => {
         const ids = new Set(cs.map(c => c.id));
-        mudar(d => ({ ...d, tarefas: d.tarefas.map(x => (x.id === t.id ? t : x)), conclusoes: d.conclusoes.filter(x => !ids.has(x.id)) }));
+        if (marcas.length) {
+          const fora = new Set(marcas.map(m => m.id));
+          mudar(d => ({ ...d, entradas: d.entradas.filter(x => !fora.has(x.id)) }));
+          marcas.forEach(m => gravarLinha('goal_entries', { id: m.id }, { del: true }, casaId));
+        }
+        mudar(d => ({ ...d, tarefas: d.tarefas.map(x => (x.id === t.id ? t : mae && x.id === mae.id ? mae : x)), conclusoes: d.conclusoes.filter(x => !ids.has(x.id)) }));
+        if (mae) gravarLinha('tasks', { id: mae.id }, { patch: { status: 'open', completed_by: null, completed_at: null } }, casaId);
         const saiu = !tirarDaFila(op => ehRpc(op) && op.rpc === 'complete_task' && op.args.p_task_id === t.id);
         if (saiu) chamarFuncao('undo_complete', { p_task_id: t.id }, casaId);
       };
     },
     [eu, casaId, mudar],
+  );
+
+  const feita = useCallback(
+    (t: Tarefa, titulo = t.title) => textoDeFeita(titulo, pontosEsperam(dados.membros.find(m => m.user_id === eu), t), pontosDeCada(t.due_date, hojeStr())),
+    [dados.membros, eu],
   );
 
   /* desfazer uma conclusão que já saiu do aviso (undoTask do PWA): a tarefa volta a ficar aberta, as conclusões dela saem e,
@@ -523,8 +567,17 @@ export function DadosProvider({ children }: { children: ReactNode }) {
       }));
       const saiu = !tirarDaFila(op => ehRpc(op) && op.rpc === 'complete_task' && op.args.p_task_id === c.task_id);
       if (saiu) chamarFuncao('undo_complete', { p_task_id: c.task_id }, casaId);
+      /* a marca de treino que a conclusão de hoje pôs no hábito sai junto (kitTaskUndo do PWA); as cargas anotadas ficam */
+      if (eu && c.user_id === eu && diaLocal(c.completed_at) === hojeStr()) {
+        const fora = marcaDoTreinoDeHoje(c.title, { ...atual.current, eu, hoje: hojeStr() });
+        if (fora.length) {
+          const ids = new Set(fora.map(e => e.id));
+          mudar(d => ({ ...d, entradas: d.entradas.filter(x => !ids.has(x.id)) }));
+          fora.forEach(e => gravarLinha('goal_entries', { id: e.id }, { del: true }, casaId));
+        }
+      }
     },
-    [casaId, dados.tarefas, mudar],
+    [eu, casaId, dados.tarefas, mudar],
   );
 
   /* pagar num toque: o valor do mês, pago hoje por você (payBill do PWA) */
@@ -602,7 +655,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
           mudar(d => ({ ...d, compromissos: [...d.compromissos, { ...row, id, end_day: null, yearly: false }] }));
           gravarLinha('events', { id }, { ins: row }, casaId);
           feitos.push(['events', id]);
-        } else {
+        } else if (p.tipo === 'tarefa') {
           const row = {
             household_id: casaId,
             title: p.titulo.slice(0, 120),
@@ -643,8 +696,8 @@ export function DadosProvider({ children }: { children: ReactNode }) {
   const cotacao = useCotacao(dados.cotacaoCasa, outraMoeda);
 
   const valor = useMemo(
-    () => ({ dados, carregando, doBanco, eu, concluir, desconcluir, pagar, anotar, recarregar, mudar, casaId, cotacao }),
-    [dados, carregando, doBanco, eu, concluir, desconcluir, pagar, anotar, recarregar, mudar, casaId, cotacao],
+    () => ({ dados, carregando, doBanco, eu, concluir, feita, desconcluir, pagar, anotar, recarregar, mudar, casaId, cotacao }),
+    [dados, carregando, doBanco, eu, concluir, feita, desconcluir, pagar, anotar, recarregar, mudar, casaId, cotacao],
   );
   return <C.Provider value={valor}>{children}</C.Provider>;
 }

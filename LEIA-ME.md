@@ -39,6 +39,8 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
 - **Anotar** (o + do menu): "leite, luz dia 10, lixo terça" vira compra, conta, compromisso e tarefa; "padaria 12,50" vira
   gasto do dia a dia em Dinheiro e, com carro cadastrado, "gasolina 200" vira abastecimento (o preço do litro vem dos litros
   escritos ou do último abastecimento); a pessoa vê o que foi entendido e toca no tipo para trocar. O que já está na lista ou em Dinheiro não é anotado de novo.
+  No Grátis (com os planos ligados), a tarefa e o gasto que passam do limite (30 tarefas por fazer, 60 gastos no mês) aparecem com
+  "Fica de fora: limite do Grátis" e não são gravados; se nada cabe, abre o Homya Plus com a frase do limite (`foraDoLimite`).
   As regras ficam em `src/dados/regras/anotar.ts` (testadas em `__tests__/anotar.test.ts`).
 - **Sino**: "Para você responder" (votações e convites chegam com a Casa) e "Na casa hoje", o que as outras pessoas fizeram;
   um ponto acende quando há novidade que você não viu.
@@ -63,6 +65,22 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
   com a busca por produto; cada produto mostra cada vez que a casa comprou, o menor preço e a média.
 - **Código de barras** (o botão no campo Anotar item): a câmera lê o código e o item entra com o nome que a casa já deu a ele
   (`shop_eans`, ou o que veio numa nota); sem nome, o das notas de outras casas (`ean_nome`); sem ele, a pessoa escreve uma vez.
+- **O que faltava do PWA (frente de Compras, 25/10):** com 4 itens ou mais, a lista se divide pelas seções do mercado, com
+  "Ordenar" no título da primeira; enquanto digita no Anotar item, os frequentes que batem aparecem com a quantidade de costume;
+  anotar o que já está na lista oferece "Somar" no aviso; deslizar a linha exclui, com Desfazer; "Pode estar acabando" vem pelo
+  ritmo das compras ("há 16 dias") e pelos marcados Acabando em Em casa; a sugestão "Vocês compram X a cada N dias" (Repetir ou
+  Agora não, que grava `repeat_ask`). No mercado, "Pegou algo fora da lista?" põe direto no carrinho e abre o preço, − e + mudam a
+  quantidade no carrinho (o total acompanha) e, ao finalizar, o resumo: mais caros, mais baratos, sem valor, a economia e os pontos.
+- **Histórico e preços (frente de Compras, 25/10):** o cartão "Mercado em outubro" mostra o que saiu, a comparação com o mês
+  anterior até o mesmo dia e as barras dos últimos 4 meses com a média; "Ver mais" abre a rosca "Para onde foi o dinheiro" dos
+  últimos 30 dias, por produto ou por seção. Em Preços, a busca acha por palavras em qualquer ordem, pela marca e pelo mercado,
+  sem acento e com uma letra trocada; sem busca, a lista vem pelos mais comprados, com ↑/↓ do último preço. "Parece o mesmo
+  produto?" junta nomes parecidos (`merge_item_titles`). A página do produto tem a medida (quando há mais de uma), a variação
+  desde a compra anterior e desde a primeira, menor, maior e média, por mercado e o gráfico do preço no tempo (`PrecoNoTempo`).
+- **Outras listas (frente de Compras, 25/10):** o item tem cômodo (`shop_others.room`, o id de `households.rooms`): "espelho pro
+  banheiro" no campo já separa (`comodoNoTexto`), e a janela do item tem a linha Cômodo. Com algum item num cômodo, a lista se
+  separa pelos cômodos da casa, e o resto vai em "Outros". Marcar como comprado um item com preço cria um gasto do dia a dia
+  (`expenses`, tipo pelo nome da lista e do item, mesmo "Quem vê"); desmarcar tira o gasto. Dependente e quem desligou Dinheiro não criam gasto.
 - As regras ficam em `src/dados/regras/compras.ts` (testadas em `__tests__/compras.test.ts`) e as gravações em
   `src/dados/compras.ts`; as peças da área em `src/components/compras/`.
 
@@ -131,7 +149,7 @@ O que já está pronto, sem as contas da Apple e do Google:
 
 Quando as contas existirem, nesta ordem:
 
-1. `npx eas-cli login` com a conta da Expo do Homya e `npx eas-cli init`: grava o `extra.eas.projectId` no `app.json`
+1. Feito (25/10): o projeto `homya` da Expo existe e o `extra.eas.projectId` está no `app.json`
    (sem ele, as notificações ficam em "Pelo site").
 2. Android: criar o projeto no Firebase com o pacote `app.homya`, baixar o `google-services.json` (pôr em `android.googleServicesFile`)
    e subir a chave de conta de serviço do FCM v1 em `npx eas-cli credentials`. iPhone: o EAS cria a chave de avisos (APNs) sozinho
@@ -144,13 +162,13 @@ Quando as contas existirem, nesta ordem:
 
 No celular, a tela dos planos (Eu › Homya Plus) compra pela loja: a Apple e a Play cobram, o RevenueCat confirma, e a função
 `revenuecat` do `casa-em-dia` grava o plano em `user_plans` (`tier` `plus`, fonte `apple` ou `play`). Desde 25/10 há um plano
-pago só, o Homya Plus da casa (R$ 14,90 por mês ou R$ 119,90 por ano, 7 dias grátis), que vale para todos os moradores. O plano
-fica no cadastro de quem assinou, então vale no site e no outro celular. O que o admin deu (Fundador, cortesia) não é apagado pela loja. Os preços na tela vêm da loja; embaixo ficam
+pago só, o Homya Plus (R$ 14,90 por mês ou R$ 119,90 por ano, 7 dias grátis). É por pessoa (Gus, 25/10): vale só para quem assinou,
+em todas as casas dela (até 3); quem mora junto e quer as análises assina o seu. O plano fica no cadastro, então vale no site e no outro celular. O que o admin deu (Fundador, cortesia) não é apagado pela loja. Os preços na tela vêm da loja; embaixo ficam
 Restaurar compras, Gerenciar assinatura, a frase da renovação, Termos e Privacidade, como a Apple e a Play pedem. Sem a chave do
 RevenueCat (web, Expo Go), o botão continua só anotando o interesse. Os limites só valem com `flags.planos` ligado no admin.
 
 - App: `src/dados/loja.ts` (o SDK `react-native-purchases`, ligado em `sessao.tsx` com o id do cadastro) e `src/dados/regras/loja.ts`.
-- Nomes que o app procura no RevenueCat: o direito (entitlement) `plus`; na oferta atual, os pacotes `plus_mes` e `plus_ano`.
+- Nomes que o app procura no RevenueCat: o direito (entitlement) `plus`; na oferta atual, os pacotes padrão `$rc_monthly` e `$rc_annual` (ou `plus_mes` e `plus_ano`, que vencem quando há os dois). O vitalício dos amigos é o Fundador do painel, de graça: não há produto vitalício na loja.
   O teste de 7 dias é a oferta de entrada de cada produto na loja (sem ela, o botão vira "Assinar o Plus").
 
 Para ligar, nesta ordem:
@@ -238,12 +256,31 @@ gasta o token, e o teste volta novo depois de cada envio.
   com peso e repetições e a última vez ao lado; o círculo marca a série e começa o descanso (60 s, 90 s ou 2 min, `cfg.rest`), que vibra
   no fim. Cada exercício é um registro do dia (`anotarExercicio`, pela nota `exercício|…`). A evolução mostra o maior peso de cada treino
   e o recorde. Em Eu, o segundo hábito de Mover (o treino, quando há corrida) ganha cartão.
+- **Hábitos e Tarefas se marcam** (kitTaskDone e goalTasksDone do PWA, `regras/habitos/tarefas.ts`): concluir "Treino de pernas"
+  marca o dia do treino (registro `@id do treino` com 0), a tarefa de luta marca o treino do dia e o tempo do cronômetro de
+  "Estudar Inglês" (ou do "Ciclo de estudos", na matéria da vez) vai para a matéria; desfazer tira. E o contrário: anotar hoje o
+  treino, a corrida, o estudo ou a luta conclui a tarefa dele que vence hoje ou já passou (sem tempo, para nada somar duas vezes).
 - **Dieta com custo e kcal** (MyFitnessPal, Yazio): a janela da dieta tem as kcal e a proteína de hoje contra o alvo, quanto custa no
   período contra a verba, o que mais pesa e o que comprar, com a troca mais barata. O alvo (`cfg.kt` ou `cfg.body`, em
   `regras/habitos/energia.ts`) vem do corpo (Mifflin-St Jeor, perder −500, ganhar +300) ou é escrito; o treino e a corrida do dia
   somam a ele. As refeições com horário entram no Hoje (`refeicoesNoHoje`), e o círculo marca que comeu.
 - **Medidas caseiras na dieta** (DIET_MED do PWA): no alimento, "medida" e quantas (colher, xícara, copo, concha, escumadeira,
   fatia, pedaço, scoop). Salvar guarda o peso em `q` e a medida em `m`/`mq` (`MEDIDAS`, `pesoDaMedida` em `regras/habitos/dieta.ts`).
+- **Base de alimentos e macros** (Gus, 25/10): `regras/habitos/alimentos.ts` tem uns 270 alimentos como se comem (kcal, proteína,
+  carboidrato e gordura por 100 g ou por unidade). Ao digitar o alimento, `SugestoesAlimento` (`eu/Alimentos.tsx`) sugere; a linha das
+  kcal pela quantidade tem "Mudar kcal" (`kc`). A janela da dieta mostra as barras de proteína, carboidrato e gordura contra
+  `alvoMacros` (`energia.ts`: proteína 1,6 a 2 g/kg, gordura 25%, carboidrato o resto).
+- **Fora do plano na dieta**: o que comeu além das refeições (barra, whey) fica no registro do dia, em `info.x` (até 10, `extras`,
+  `infoDoDia` em `dieta.ts`), e soma nas kcal e nos macros de hoje.
+- **Compra da dieta em unidade ou a granel**: leite comprado em caixas vira "2 un" e pão francês comprado a granel vira "cerca de
+  350 g" (`listaDaDieta`, `aGranel`), sem "compra 1 de 12 un".
+- **Treino na agenda** (kitAgenda do PWA): "Pôr em Tarefas" no treino, corrida, luta e estudo cria uma tarefa só sua por dia da
+  semana (`regras/habitos/agenda.ts`, `useAgendaDoHabito` em `dados/agendaHabito.ts`); mudar os dias renomeia ou tira, com Desfazer.
+- **Jejum intermitente** (Zero, Fastic): hábito pronto `fast` (`regras/habitos/jejum.ts`, migração v159 do `casa-em-dia`). `cfg = { h, on }`:
+  a janela em horas e quando começou; o relógio no hábito conta e diz a que horas termina, e Encerrar grava as horas no dia
+  (`jejumEncerrado`, `info = { s, e }`). O alvo é de dias na semana que bateram a janela (`diasBatidos`). Sempre Só eu.
+- **Pedido "Como foi sua semana?"**: no dia de marcar, o sino pede a nota da semana (`k: 'semana'` em `regras/pedidos.ts`) e abre a
+  janela da semana em Eu.
 - **Pausar por uns dias** (SHEETS.away do PWA, v140): Eu › Ajustes. Grava `set_away` (a sequência lê `perfil.pausas`) e pausa os seus
   hábitos ativos até a data (`PausarDias` em `eu/Ajustes.tsx`, regras `novaPausa`/`pausaDeAgora` em `regras/pontos.ts`).
 - **Editar Compras** (listaedit do PWA, as mesmas chaves em `telas.compras`): no fim do Mercado, esconde o dia do mercado, a verba na

@@ -4,6 +4,7 @@
    de "Para hoje" e não conta de novo no Hoje (a sessão de filme de hoje, filmesNoHoje em hoje-mais.ts). A tarefa que alguém passou para você fica só no sino,
    e conta no número até você abrir o sino. */
 import { curto, diaLocal, diasEntre } from '@/lib/datas';
+import { ehResponsavel } from './acesso';
 import { carroDe, detalheDoItem, itensDo, proximaVez, veiculo, type Abastecimento, type Carro, type ItemCarro } from './carro';
 import { pedidoParado, pedidosDaCasa, type CtxCasa, type Voto } from './casa';
 import { minhaParte, proximas, quando, semMinhaNota, type Filme, type ParteDoFilme } from './filmes';
@@ -13,7 +14,7 @@ import { textoDaMissao, DUO_BONUS, type Missao } from './pontos';
 import { pedidoDaLiga, type Ranking } from './ligas';
 import type { PedidoRev, TipoRev } from './revisao';
 
-export type TipoDePedido = 'liga' | 'parado' | 'voto' | 'dupla' | 'sequencia' | 'nota' | 'carro' | 'surpresa' | 'filme' | 'tarefa' | 'revisao';
+export type TipoDePedido = 'pontos' | 'liga' | 'parado' | 'voto' | 'dupla' | 'sequencia' | 'nota' | 'carro' | 'surpresa' | 'filme' | 'tarefa' | 'revisao' | 'semana';
 export type Pedido = {
   id: string;
   k: TipoDePedido;
@@ -54,6 +55,8 @@ export type Entrada = {
   pessoasFilmes: ParteDoFilme[];
   /* Dinheiro: os pedidos para ver um gasto ou uma conta */
   revs?: PedidoRev[];
+  /* "Como foi sua semana?" no dia de marcar e no seguinte, até marcar (pedidoDaSemana em habitos/mes.ts) */
+  semana?: { w: string; texto: string; sub: string } | null;
   /* quando você abriu o sino pela última vez (ISO) */
   visto: string;
   /* quem da casa não abre o app há 2 dias (house_parados) e se você já respondeu ao pedido (Editar Hoje: focovisto, o mesmo do PWA) */
@@ -86,6 +89,14 @@ export function pedidos(e: Entrada): Pedido[] {
   /* votações em que é a sua vez */
   for (const p of pedidosDaCasa(c, e.jogo))
     out.push({ id: 'v' + p.id, k: 'voto', texto: p.texto, sub: p.fecha, tom: p.hoje ? 'atencao' : undefined, quem: p.quem, v: p.v, hoje: p.hoje, ord: 1 });
+
+  /* os pontos de um dependente que esperam o seu ok (só um responsável aprova; heldLineHtml do PWA): os 3 mais antigos */
+  if (ehResponsavel(c.membros.find(m => m.user_id === c.eu)))
+    c.conclusoes
+      .filter(x => x.held)
+      .sort((a, b) => a.completed_at.localeCompare(b.completed_at))
+      .slice(0, 3)
+      .forEach(x => out.push({ id: 'p' + x.id, k: 'pontos', texto: `${nome(x.user_id)} fez “${x.title}”`, sub: `${x.held} pts esperando o seu ok`, quem: x.user_id, ref: x.id, hoje: false, ord: 1 }));
 
   /* o convite para a missão em dupla, só para quem foi chamado */
   if (e.jogo && !e.solo) {
@@ -167,6 +178,9 @@ export function pedidos(e: Entrada): Pedido[] {
     const r = semMinhaNota(e.filmes, e.pessoasFilmes, c.eu, hoje).find(m => diasEntre(String(m.watched_on).slice(0, 10), hoje) <= 1);
     if (r) out.push({ id: 'f' + r.id, k: 'filme', texto: `Sua nota para ${r.title}`, ref: r.id, hoje: false, ord: 3 });
   }
+
+  /* a nota da semana: só avisa (semPedido do PWA) */
+  if (e.semana) out.push({ id: 'sem' + e.semana.w, k: 'semana', texto: e.semana.texto, sub: e.semana.sub, hoje: false, ord: 3 });
 
   /* a tarefa que alguém da casa passou para você nos últimos 7 dias (só no sino) */
   const desde = agora - DIAS_DO_SINO * 864e5;

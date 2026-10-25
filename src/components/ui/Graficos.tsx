@@ -1,9 +1,9 @@
 /* Gráficos de Dinheiro, como no PWA (js/charts.js): a rosca com o total no centro e as barras com a média.
    Cores só por token (grafico-1…5; o "Outros" em cinza). Tocar numa barra mostra o valor dela em cima, sem caixa flutuante. */
-import { useId, useState } from 'react';
+import { Fragment, useId, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, { useAnimatedProps, useAnimatedStyle } from 'react-native-reanimated';
-import Svg, { Circle, Defs, Line, LinearGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
 import { cn } from '@/lib/cn';
 import { semEmojis } from '@/lib/datas';
@@ -62,8 +62,20 @@ export function Rosca({
       </Svg>
       {/* no furo da rosca, só o número grande (o total, ou a maior fatia); o nome fica ao lado ou na legenda */}
       <View style={{ maxWidth: tamanho * 0.6 }} className="items-center">
-        {/* o valor em reais (R$ 1.091) fica um pouco menor para caber no furo */}
-        <Texto estilo="numero" className={centro.length > 6 ? 'text-center text-[20px] leading-[26px]' : 'text-center'} numberOfLines={1} adjustsFontSizeToFit>
+        {/* o valor em reais (R$ 1.091) diminui pelo tamanho para caber no furo (na web, adjustsFontSizeToFit não vale e cortava em "R$ 7…") */}
+        <Texto
+          estilo="numero"
+          className={
+            centro.length > 8
+              ? 'text-center text-[14px] leading-[18px]'
+              : centro.length > 6
+                ? 'text-center text-[16px] leading-[22px]'
+                : centro.length > 4
+                  ? 'text-center text-[20px] leading-[26px]'
+                  : 'text-center'
+          }
+          numberOfLines={1}
+          adjustsFontSizeToFit>
           {centro}
         </Texto>
         {sub ? (
@@ -161,6 +173,99 @@ export function Barras({ itens, media, alvo, rotulo, inicial, aviso }: { itens: 
   );
 }
 
+/* o preço ao longo do tempo (priceChart do PWA): a linha no degradê da marca, a área clara embaixo, a média tracejada e os
+   pontos; o menor preço no verde de feito e o maior no vermelho, com o nome escrito (cor nunca sozinha). Tocar num ponto diz
+   o dia e o valor em cima */
+export function PrecoNoTempo({ pontos, fmt, rotulo }: { pontos: { dia: string; v: number; rotulo: string }[]; fmt: (v: number) => string; rotulo: string }) {
+  const { cores } = useTema();
+  const gid = 'p' + useId().replace(/:/g, '');
+  const [sel, setSel] = useState<number | null>(null);
+  const n = pontos.length;
+  const W = 340, H = 180, L = 8, R = 8, T = 26, B = 22, pw = W - L - R, ph = H - T - B;
+  const vals = pontos.map(p => p.v);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (lo === hi) [lo, hi] = [lo * 0.9, hi * 1.1 || 1];
+  else [lo, hi] = [lo - (hi - lo) * 0.25, hi + (hi - lo) * 0.25];
+  lo = Math.max(0, lo);
+  const t = (d: string) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
+  const t0 = n ? t(pontos[0].dia) : 0, t1 = n ? t(pontos[n - 1].dia) : 0;
+  const X = (i: number) => (n === 1 ? L + pw / 2 : t1 === t0 ? L + (pw * i) / (n - 1) : L + (pw * (t(pontos[i].dia) - t0)) / (t1 - t0));
+  const Y = (v: number) => T + ph * (1 - (v - lo) / (hi - lo));
+  const iMin = vals.indexOf(Math.min(...vals)), iMax = vals.lastIndexOf(Math.max(...vals)), media = vals.reduce((a, b) => a + b, 0) / (n || 1);
+  const linha = pontos.map((p, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(p.v).toFixed(1)}`).join(' ');
+  const area = n > 1 ? `${linha} L${X(n - 1).toFixed(1)},${T + ph} L${X(0).toFixed(1)},${T + ph} Z` : '';
+  const [a, b] = degradeDe(cores);
+  const marca = (i: number, txt: string, cor: string, acima: boolean) => (
+    <SvgText x={Math.min(Math.max(X(i), L + 34), W - R - 34)} y={Y(vals[i]) + (acima ? -11 : 19)} fill={cor} fontSize={11} fontWeight="600" textAnchor="middle">
+      {txt}
+    </SvgText>
+  );
+  const atual = sel != null ? pontos[sel] : null;
+  return (
+    <View>
+      <Texto estilo="detalhe" tom="suave" className="mb-2" accessibilityLiveRegion="polite">
+        {atual ? atual.rotulo : n > 1 ? 'Toque num ponto para ver o dia e o preço.' : ' '}
+      </Texto>
+      <View accessible accessibilityRole="image" accessibilityLabel={rotulo}>
+        <Svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`}>
+          <Defs>
+            <LinearGradient id={`${gid}l`} x1="0" y1="0" x2="1" y2="0">
+              <Stop offset="0" stopColor={a} />
+              <Stop offset="1" stopColor={b} />
+            </LinearGradient>
+            <LinearGradient id={`${gid}a`} x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={b} stopOpacity={0.22} />
+              <Stop offset="1" stopColor={b} stopOpacity={0} />
+            </LinearGradient>
+          </Defs>
+          <Line x1={L} x2={W - R} y1={T + ph} y2={T + ph} stroke={cores.border} strokeWidth={1} />
+          {n > 1 ? <Line x1={L} x2={W - R} y1={Y(media)} y2={Y(media)} stroke={cores['muted-foreground']} strokeWidth={1} strokeDasharray="4 4" /> : null}
+          {area ? <Path d={area} fill={`url(#${gid}a)`} /> : null}
+          {n > 1 ? <Path d={linha} fill="none" stroke={`url(#${gid}l)`} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" /> : null}
+          {pontos.map((p, i) => {
+            const cor = n > 1 && iMin !== iMax && i === iMin ? cores.success : n > 1 && iMin !== iMax && i === iMax ? cores.destructive : b;
+            const cheio = i === n - 1 || i === sel;
+            return <Circle key={i} cx={X(i)} cy={Y(p.v)} r={cheio || cor !== b ? 5.5 : 4} fill={cheio ? cor : cores.card} stroke={cor} strokeWidth={2.2} />;
+          })}
+          {n > 1 && iMin !== iMax ? (
+            <>
+              {marca(iMin, `menor ${fmt(vals[iMin])}`, cores.success, false)}
+              {marca(iMax, `maior ${fmt(vals[iMax])}`, cores.destructive, true)}
+            </>
+          ) : n ? (
+            marca(n - 1, fmt(vals[n - 1]), cores.foreground, true)
+          ) : null}
+          {n ? (
+            <SvgText x={L} y={H - 4} fill={cores['muted-foreground']} fontSize={11} textAnchor="start">
+              {pontos[0].dia.slice(8, 10) + '/' + pontos[0].dia.slice(5, 7)}
+            </SvgText>
+          ) : null}
+          {n > 1 ? (
+            <SvgText x={W - R} y={H - 4} fill={cores['muted-foreground']} fontSize={11} textAnchor="end">
+              {pontos[n - 1].dia.slice(8, 10) + '/' + pontos[n - 1].dia.slice(5, 7)}
+            </SvgText>
+          ) : null}
+        </Svg>
+        {/* os toques por cima do desenho, um por ponto */}
+        {n > 1 ? (
+          <View className="absolute inset-0">
+            {pontos.map((p, i) => (
+              <Pressable
+                key={i}
+                accessibilityRole="button"
+                accessibilityLabel={p.rotulo}
+                onPress={() => setSel(i)}
+                className="absolute bottom-0 top-0 w-11"
+                style={{ left: `${(X(i) / W) * 100}%`, marginLeft: -22 }}
+              />
+            ))}
+          </View>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
 /* a barra de progresso (o .gbar do PWA): trilho cinza e o que já foi feito na cor do gráfico; completa, no verde de feito (success) */
 /* sobreCapa: o trilho em branco translúcido, para a capa preta. Ao abrir e quando o valor muda, enche até o ponto (Movimento) */
 export function Barra({ pct, rotulo, cor = 'grafico-1', sobreCapa }: { pct: number; rotulo: string; cor?: Cor; sobreCapa?: boolean }) {
@@ -234,6 +339,46 @@ export function Anel({ pct, meio, rotulo, sobreCapa, tamanho = 64 }: { pct: numb
         {p > 0 ? <ArcoQueEnche c={32} r={R} pct={p} stroke={cheio} largura={5} /> : null}
       </Svg>
       {meio ? <Texto className="text-titulo">{meio}</Texto> : null}
+    </View>
+  );
+}
+
+/* a barra dividida (o "Para onde foi" do Extrato): cada parte no degradê da sua cor de gráfico, o "Outros" em cinza, e a legenda
+   embaixo com o nome e o valor de cada uma. Até 5 partes (quem chama junta o resto em Outros). */
+export function BarraDividida({ partes, rotulo }: { partes: { nome: string; v: number; valor: string }[]; rotulo: string }) {
+  const { cores } = useTema();
+  const id = 'b' + useId().replace(/:/g, '');
+  const tot = partes.reduce((s, p) => s + Math.max(0, p.v), 0);
+  if (!(tot > 0)) return null;
+  let x = 0;
+  return (
+    <View>
+      <View accessible accessibilityRole="image" accessibilityLabel={`${rotulo}: ${partes.map(p => `${semEmojis(p.nome)} ${p.valor}`).join(', ')}`} className="h-2.5 overflow-hidden rounded-full bg-muted">
+        <Svg width="100%" height="100%" viewBox="0 0 100 10" preserveAspectRatio="none">
+          {partes.map((p, i) => {
+            const outros = p.nome === 'Outros' && i === partes.length - 1 && partes.length > 1;
+            const w = (Math.max(0, p.v) / tot) * 100,
+              x0 = x;
+            x += w;
+            return outros ? (
+              <Rect key={i} x={x0} width={Math.max(0, w - 0.6)} height={10} fill={cores.input} />
+            ) : (
+              <Fragment key={i}>
+                <Degrade id={`${id}${i}`} cores={degradeDe(cores, `grafico-${Math.min(i, 4) + 1}` as Cor)} />
+                <Rect x={x0} width={Math.max(0, w - 0.6)} height={10} fill={`url(#${id}${i})`} />
+              </Fragment>
+            );
+          })}
+        </Svg>
+      </View>
+      <View className="mt-3 flex-row flex-wrap gap-x-4 gap-y-1">
+        {partes.map((p, i) => (
+          <View key={i} className="flex-row items-center gap-1.5">
+            <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: corDaFatia(cores, Math.min(i, 4), p.nome === 'Outros' && i === partes.length - 1 && partes.length > 1) }} />
+            <Texto estilo="detalhe" tom="suave">{`${semEmojis(p.nome)} ${p.valor}`}</Texto>
+          </View>
+        ))}
+      </View>
     </View>
   );
 }

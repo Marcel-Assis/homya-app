@@ -1,5 +1,5 @@
 /* Boas-vindas: os passos de cada caminho, o que some morando sozinho(a) e o que as respostas gravam */
-import { aplicarDe, metasDe, metasLigadas, nomePronto, NOMES_SOZINHO, passosDe, resumoDe } from '../src/dados/regras/boasvindas';
+import { aplicarDe, metasDe, primeirosPassos, type CtxPassos, metasLigadas, nomePronto, NOMES_SOZINHO, passosDe, resumoDe } from '../src/dados/regras/boasvindas';
 
 test('criar tem 5 passos; sozinho(a) pula o nome da casa; o convite tem 2', () => {
   expect(passosDe('criar', false)).toEqual(['apelido', 'quem', 'casa', 'metas', 'resumo']);
@@ -24,4 +24,17 @@ test('o que fica gravado: pontos desligados sozinho(a), blocos que a pessoa desl
   expect(aplicarDe({ quem: 'couple', metas: ['dividir', 'mercado'], res: {} })).toMatchObject({ ocultar: [], blocosDesligados: [], tres: true });
   expect(aplicarDe({ quem: 'family', metas: ['dividir', 'mercado'], res: { tres: false, mercado: false } })).toMatchObject({ blocosDesligados: ['mercado'], tres: false });
   expect(aplicarDe({ quem: 'alone', metas: [], res: { game: true } }).ocultar).toEqual([]);
+});
+
+const nada = { tarefas: false, compras: false, contas: false, gastos: false, agenda: false, habito: false, juntar: false };
+const ctxP = (o: Partial<CtxPassos> = {}): CtxPassos => ({ sozinho: false, dinheiro: true, compras: true, habitos: true, tem: nada, ...o });
+
+test('primeiros passos: na ordem das respostas, até 3, completados pelo padrão (tarefas, compras, contas)', () => {
+  expect(primeirosPassos(['agenda', 'cuidar'], ctxP()).map(p => p.k)).toEqual(['agenda', 'cuidar', 'lembrar']);
+  expect(primeirosPassos([], ctxP()).map(p => [p.k, p.ex])).toEqual([['lembrar', 'dentista quinta 15h'], ['mercado', 'leite, pão, café'], ['contas', 'luz dia 10']]);
+});
+
+test('primeiros passos: o que não vale fica fora (dependente sem Dinheiro, dividir morando sozinho) e o feito vem marcado', () => {
+  expect(primeirosPassos(['dividir', 'contas', 'gastos'], ctxP({ sozinho: true, dinheiro: false })).map(p => p.k)).toEqual(['lembrar', 'mercado']);
+  expect(primeirosPassos([], ctxP({ tem: { ...nada, compras: true } })).map(p => p.feito)).toEqual([false, true, false]);
 });

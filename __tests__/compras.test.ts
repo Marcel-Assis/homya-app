@@ -229,3 +229,171 @@ test('nota fiscal: a chave do QR, a quantidade e o mesmo código para a mesma no
   expect(idDaNota('c', 'k')).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
   expect(idDaNota('c', 'k')).toBe('6ef3b942-713f-4c2b-9abf-2fe836f4053f');
 });
+
+/* ---------- o que faltava do PWA (frente de Compras, 25/10) ---------- */
+import { candidatoRepetir, compararComAnterior, passoNoCarrinho, podeAcabar, resumoDaCompra, somarQuantidade, sugestoesAoDigitar } from '../src/dados/regras/compras';
+
+test('Somar ao item da lista: mesma unidade soma, sem quantidade +1, embalagem igual, unidades diferentes não', () => {
+  expect(somarQuantidade('2 kg', '1 kg')).toBe('3 kg');
+  expect(somarQuantidade('6 un', null)).toBe('7 un');
+  expect(somarQuantidade(null, null)).toBe('2 un');
+  expect(somarQuantidade('1 kg', null)).toBe('2 kg');
+  expect(somarQuantidade('2 × 500 g', null)).toBe('3 × 500 g');
+  expect(somarQuantidade('2 × 500 g', '500 g')).toBe('3 × 500 g');
+  expect(somarQuantidade('2 kg', '500 g')).toBeNull();
+  expect(somarQuantidade('1 maço', null)).toBeNull();
+  expect(somarQuantidade('12 rolos', '12 rolos')).toBeNull();
+});
+
+test('sugestões ao digitar: pedaço de palavra, sem acento, fora da lista, do mais comprado', () => {
+  const fs = [['Papel higiênico', 3], ['Pão de forma', 9], ['Ovos', 5], ['Pão francês', 2]].map(([title, uses]) => ({ id: String(title), title: String(title), quantity: null, uses: Number(uses) }));
+  expect(sugestoesAoDigitar(fs, [], 'pa hi').map(f => f.title)).toEqual(['Papel higiênico']);
+  expect(sugestoesAoDigitar(fs, [item('Pão de forma')], 'pao').map(f => f.title)).toEqual(['Pão francês']);
+  expect(sugestoesAoDigitar(fs, [], '  ')).toEqual([]);
+});
+
+test('pode estar acabando: pelo ritmo, com os marcados "Acabando" antes; o que repete ou está na lista fica de fora', () => {
+  const cs = [ida('a', '2026-09-01'), ida('b', '2026-09-15'), ida('c', '2026-09-29')];
+  const its = ['a', 'b', 'c'].flatMap(p => [pi(p, 'Café', 20, '500 g'), pi(p, 'Arroz', 25, '5 kg')]).concat([pi('c', 'Sabão', 10)]);
+  const fs = [{ id: 'f1', title: 'Arroz', quantity: null, uses: 3, repeat_days: 14 }, { id: 'f2', title: 'Leite', quantity: '6 un', uses: 1, stock: 1 }];
+  const r = podeAcabar(fs, [], its, cs, '2026-10-12');
+  expect(r.map(x => [x.titulo, x.ha])).toEqual([['Leite', null], ['Café', 13]]);
+  expect(podeAcabar(fs, [item('Café')], its, cs, '2026-10-12').map(x => x.titulo)).toEqual(['Leite']);
+  expect(podeAcabar([], [], its, cs, '2026-10-02')).toEqual([]); // 3 dias de 14: ainda não
+});
+
+test('sugestão de repetir: ritmo regular com 3 compras; "Agora não" e o que já repete não voltam', () => {
+  const cs = [ida('a', '2026-08-01'), ida('b', '2026-08-29'), ida('c', '2026-09-26'), ida('d', '2026-10-10')];
+  const its = [pi('a', 'Óleo de soja', 8), pi('b', 'Óleo de soja', 8), pi('c', 'Óleo de soja', 8), pi('a', 'Sal', 3), pi('d', 'Sal', 3)];
+  expect(candidatoRepetir([], [], its, cs)).toMatchObject({ titulo: 'Óleo de soja', dias: 28, n: 3 });
+  expect(candidatoRepetir([{ id: 'f', title: 'Óleo de soja', quantity: null, uses: 3, repeat_ask: false }], [], its, cs)).toBeNull();
+  expect(candidatoRepetir([], [item('Óleo de soja')], its, cs)).toBeNull();
+});
+
+test('resumo da compra: mais caros, mais baratos, sem valor, economia e pontos', () => {
+  const cs = [{ ...ida('a', '2026-10-01'), priced_count: 2 }, { ...ida('b', '2026-10-15'), priced_count: 3 }];
+  const its = [pi('a', 'Arroz', 30, '5 kg'), pi('a', 'Café', 20, '500 g'), pi('b', 'Arroz', 25, '5 kg'), pi('b', 'Café', 22, '500 g'), pi('b', 'Pão', 8, null), pi('b', 'Leite', null, '1 L')];
+  expect(compararComAnterior(its[2], its, cs)).toMatchObject({ antes: 6, agora: 5, suf: '/kg', dif: 5 });
+  expect(resumoDaCompra(cs[1], its, cs)).toEqual({ caros: 1, baratos: 1, semValor: 1, economia: 5, pontos: 13 });
+  expect(resumoDaCompra(cs[0], its, cs)).toMatchObject({ caros: 0, baratos: 0, economia: 0 });
+});
+
+test('− e + no carrinho: passo em un e kg, embalagem em g e L, o total acompanha, mínimo de 1', () => {
+  expect(passoNoCarrinho('2 un', 10, 1)).toEqual({ quantity: '3 un', price: 15 });
+  expect(passoNoCarrinho(null, null, 1)).toEqual({ quantity: '2 un', price: null });
+  expect(passoNoCarrinho('1 kg', 6, -1)).toEqual({ quantity: '0,5 kg', price: 3 });
+  expect(passoNoCarrinho('2 L', 9, 1)).toEqual({ quantity: '2 × 2 L', price: 18 });
+  expect(passoNoCarrinho('2 × 500 g', 10, -1)).toEqual({ quantity: '500 g', price: 5 });
+  expect(passoNoCarrinho('1 un', 5, -1)).toBeNull();
+  expect(passoNoCarrinho('500 g', 5, -1)).toBeNull();
+  expect(passoNoCarrinho('1 maço', 5, 1)).toBeNull();
+});
+
+test('o frequente que só guarda o "Agora não" não aparece em Costuma acabar, Em casa nem nas sugestões', () => {
+  const fs = [{ id: 'a', title: 'Óleo de soja', quantity: null, uses: 0, repeat_ask: false }, { id: 'b', title: 'Ovos', quantity: null, uses: 2 }];
+  expect(costumaAcabar(fs, []).map(f => f.title)).toEqual(['Ovos']);
+  expect(emCasa(fs, [], [], []).map(x => x.f.title)).toEqual(['Ovos']);
+  expect(sugestoesAoDigitar(fs, [], 'ol')).toEqual([]);
+});
+
+/* ---------- grupo B: Histórico e preços ---------- */
+import { buscarProdutos, direcaoDoPreco, medidasDe, mercadoDoMes, nomesParecidos, paraOndeFoi, serieDe } from '../src/dados/regras/compras';
+
+test('mercado do mês: o total, a comparação até o mesmo dia e a média só dos meses fechados', () => {
+  const c = (id: string, d: string, total: number) => ({ ...ida(id, d), total });
+  const r = mercadoDoMes([c('a', '2026-10-05', 100), c('b', '2026-09-03', 80), c('c', '2026-09-20', 60), c('d', '2026-07-10', 40)], '2026-10-10');
+  expect(r).toMatchObject({ nome: 'outubro', total: 100, antes: 'setembro', pct: 25, dia: 10 });
+  expect(r.barras.map(b => [b.rotulo, b.v])).toEqual([['jul', 40], ['ago', 0], ['set', 140], ['out', 100]]);
+  expect(r.media).toBe(90);
+});
+
+test('para onde foi o dinheiro: 5 maiores e Outros, por produto ou por seção, nos últimos 30 dias', () => {
+  const cs = [ida('a', '2026-10-05'), ida('v', '2026-08-01')];
+  const its = [pi('a', 'Arroz', 30), pi('a', 'Feijão', 10), pi('a', 'Leite', 20), pi('a', 'Queijo', 15), pi('a', 'Café', 25), pi('a', 'Sal', 2), pi('a', 'Açúcar', 3), pi('v', 'Carne', 99)];
+  const p = paraOndeFoi(its, cs, '2026-10-10', false);
+  expect(p.fatias.map(f => f.nome)).toEqual(['Arroz', 'Café', 'Leite', 'Queijo', 'Feijão', 'Outros']);
+  expect(p.total).toBe(105);
+  expect(paraOndeFoi(its, cs, '2026-10-10', true).fatias[0]).toMatchObject({ nome: 'Mercearia' });
+});
+
+test('preços: a medida, o pacote primeiro, a direção e a busca por marca, mercado e letra trocada', () => {
+  const cs = [ida('a', '2026-09-01', 'Atacadão'), ida('b', '2026-10-01', 'Pão de Açúcar')];
+  const its = [pi('a', 'Café', 20, '500 g', 'Pilão'), pi('b', 'Café', 22, '500 g', 'Pilão'), pi('a', 'Arroz', 25, '5 kg', 'Tio João'), pi('b', 'Arroz', 30, '1 kg')];
+  const ps = produtos(its, cs);
+  const cafe = ps.find(p => p.titulo === 'Café')!, arroz = ps.find(p => p.titulo === 'Arroz')!;
+  expect(medidasDe(arroz)).toEqual([{ ck: 'kg', nome: 'Por kg' }]);
+  const s = serieDe(cafe, 'kg');
+  expect(s).toMatchObject({ pacote: 'o pacote de 500 g', ultimo: 22, anterior: 20, primeiro: 20, menor: 20, maior: 22 });
+  expect(serieDe(arroz, 'kg')).toMatchObject({ pacote: null, suf: '/kg', ultimo: 30, primeiro: 5 });
+  expect(direcaoDoPreco(cafe)).toBe(1);
+  expect(buscarProdutos(ps, 'tio joao').map(p => p.titulo)).toEqual(['Arroz']);
+  expect(buscarProdutos(ps, 'atacadao').length).toBe(2);
+  expect(buscarProdutos(ps, 'aroz').map(p => p.titulo)).toEqual(['Arroz']);
+  expect(buscarProdutos(ps, 'xyz')).toEqual([]);
+});
+
+test('nomes parecidos: letra trocada junta no mais usado; tamanhos diferentes e o "Não" ficam de fora', () => {
+  const its = [pi('a', 'Detergente', 2), pi('b', 'Detergente', 2), pi('c', 'Detegente', 2), pi('a', 'Leite 1 L', 5), pi('a', 'Leite 2 L', 9)];
+  const r = nomesParecidos(its);
+  expect(r.map(x => [x.de.titulo, x.para.titulo])).toEqual([['Detegente', 'Detergente']]);
+  expect(nomesParecidos(its, [r[0].par])).toEqual([]);
+});
+
+import { comodoNoTexto, gastoDaCompra, gastoDaCompraFeita, porComodo } from '../src/dados/regras/compras';
+import { tipoDoGasto } from '../src/dados/regras/dinheiro';
+
+describe('outras listas: cômodo e gasto (grupo C)', () => {
+  const comodos = [
+    { id: 'cozinha', n: 'Cozinha' },
+    { id: 'banheiro', n: 'Banheiro' },
+    { id: 'quartos', n: 'Quartos' },
+  ];
+  test('comodoNoTexto tira o cômodo do fim, e mantém "de cozinha" no nome', () => {
+    expect(comodoNoTexto('espelho pro banheiro', comodos)).toEqual({ titulo: 'espelho', comodo: 'banheiro' });
+    expect(comodoNoTexto('Cabide quarto', comodos)).toEqual({ titulo: 'Cabide', comodo: 'quartos' });
+    expect(comodoNoTexto('mesa de cozinha', comodos)).toEqual({ titulo: 'mesa de cozinha', comodo: 'cozinha' });
+    expect(comodoNoTexto('Tapete para o Banheiro', comodos)).toEqual({ titulo: 'Tapete', comodo: 'banheiro' });
+    expect(comodoNoTexto('banheiro', comodos)).toEqual({ titulo: 'banheiro', comodo: null });
+    expect(comodoNoTexto('Protetor solar', comodos)).toEqual({ titulo: 'Protetor solar', comodo: null });
+  });
+  test('porComodo separa na ordem da casa só quando algum item tem cômodo', () => {
+    const a = { id: 'a', room: null }, b = { id: 'b', room: 'banheiro' }, c = { id: 'c', room: 'cozinha' }, x = { id: 'x', room: 'apagado' };
+    expect(porComodo([a, x], comodos)).toEqual([{ comodo: null, itens: [a, x] }]);
+    expect(porComodo([a, b, c, x], comodos).map(g => [g.comodo?.id ?? null, g.itens.map(i => i.id)])).toEqual([
+      ['cozinha', ['c']],
+      ['banheiro', ['b']],
+      [null, ['a', 'x']],
+    ]);
+  });
+  test('gastoDaCompra: só com preço, o tipo pela lista e o quem vê', () => {
+    const o = { id: 'o', list: 'Farmácia', title: 'Dipirona', price: 12.5, link: null, done: false, done_at: null, created_by: 'eu', repeat_days: null, repeat_until: null, private: true };
+    expect(gastoDaCompra(o, '2026-10-25', tipoDoGasto)).toEqual({ title: 'Dipirona', amount: 12.5, category: 'Saúde', day: '2026-10-25', private: true });
+    expect(gastoDaCompra({ ...o, price: null }, '2026-10-25', tipoDoGasto)).toBeNull();
+    const gs = [
+      { id: 'g1', user_id: 'outro', title: 'Dipirona', amount: 12.5, day: '2026-10-25' },
+      { id: 'g2', user_id: 'eu', title: 'Dipirona', amount: 12.5, day: '2026-10-25' },
+    ];
+    expect(gastoDaCompraFeita(o, gs, 'eu', '2026-10-25')?.id).toBe('g2');
+    expect(gastoDaCompraFeita(o, gs, 'eu', '2026-10-24')).toBeNull();
+    /* preço de 3 casas: o gasto grava arredondado, e desmarcar ainda o acha */
+    const o3 = { ...o, price: 12.499 };
+    expect(gastoDaCompra(o3, '2026-10-25', tipoDoGasto)?.amount).toBe(12.5);
+    expect(gastoDaCompraFeita(o3, gs, 'eu', '2026-10-25')?.id).toBe('g2');
+  });
+});
+
+import { gastoDaLista } from '../src/dados/regras/compras';
+test('gastoDaLista soma o preço do que foi comprado, mês a mês', () => {
+  const o = (title: string, price: number | null, done_at: string | null, list = 'Farmácia') => ({ id: title, list, title, price, link: null, done: !!done_at, done_at, created_by: 'eu', repeat_days: null, repeat_until: null, private: false });
+  const g = gastoDaLista([o('A', 10, '2026-10-05T12:00:00'), o('B', 5.5, '2026-10-20T12:00:00'), o('C', 20, '2026-09-10T12:00:00'), o('D', 7, null), o('E', 3, '2026-10-02T12:00:00', 'Pet')], 'Farmácia', '2026-10-25');
+  expect(g.total).toBe(15.5);
+  expect(g.barras.map(b => b.v)).toEqual([0, 0, 20, 15.5]);
+});
+
+import { dietasJuntadas } from '../src/dados/regras/compras';
+test('dietasJuntadas aponta os alimentos para o nome que fica', () => {
+  const h = (id: string, kind: string, foods: { n: string; prod?: string }[]) => ({ id, kind, cfg: { per: 'w', meals: [{ id: 'm', n: 'Almoço', at: '12:00', foods }] } });
+  const r = dietasJuntadas([h('d1', 'diet', [{ n: 'Detegente' }, { n: 'Arroz' }]), h('d2', 'diet', [{ n: 'Arroz' }]), h('x', 'water', [{ n: 'Detegente' }])], ['Detegente'], 'Detergente');
+  expect(r.map(x => x.id)).toEqual(['d1']);
+  expect((r[0].cfg as { meals: { foods: { prod?: string }[] }[] }).meals[0].foods.map(f => f.prod)).toEqual(['detergente', undefined]);
+});

@@ -4,6 +4,7 @@
 import { deYmd, diaLocal, diasNoMes, hora, mesChave, minutosDe, somarDias, somarMeses } from '@/lib/datas';
 import type { ItemCarro } from './carro';
 import type { Habito } from './habitos/base';
+import type { Etapa } from './projetos';
 import type { ParteConta, Revisao } from './dinheiro';
 import { ehDividida, partesDaConta } from './partes';
 
@@ -40,9 +41,11 @@ export type Conclusao = {
   on_time?: boolean | null;
   private?: boolean | null;
   minutes?: number | null;
+  /* os pontos que esperam o ok de um responsável (dependente sem "Ganhar pontos sem o ok"); points fica 0 até lá */
+  held?: number | null;
 };
 /* concluir por outra pessoa (ou a dois), num dia que já passou, com o tempo que levou (o cid é o id da conclusão no aparelho) */
-export type ComoConcluir = { por?: string[]; dia?: string; minutos?: number; cid?: string };
+export type ComoConcluir = { por?: string[]; dia?: string; minutos?: number; cid?: string; junto?: string[] };
 export type Conta = {
   id: string;
   title: string;
@@ -68,6 +71,9 @@ export type Conta = {
   /* a parte do Plano só desta conta (Essencial, Desejos, Guardar); sem ela, a do tipo */
   plan_group?: string | null;
   amount_hist?: { to: string; v: number }[] | null;
+  /* a chave Pix ou a linha do boleto (um toque copia na hora de pagar) e quem mais recebe o lembrete do vencimento */
+  pay_code?: string | null;
+  remind_also?: string[] | null;
 };
 export type Pagamento = { id: string; bill_id: string; month: string; amount: number; paid: boolean | null; paid_by: string | null; paid_on: string | null };
 export type Compromisso = {
@@ -98,11 +104,16 @@ export type Dados = { tarefas: Tarefa[]; conclusoes: Conclusao[]; contas: Conta[
 /* uma linha do Hoje: o que é, o detalhe (no máximo duas partes) e o estado da cor do detalhe */
 export type ItemHoje =
   | { tipo: 'tarefa'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: string | null; t: Tarefa }
+  /* a tarefa com tarefas dentro (blockRowHtml do PWA): a mãe no horário dela, as de dentro de hoje abertas e as já feitas
+     hoje por qualquer pessoa da casa, riscadas, para todo mundo ver o que já foi */
+  | { tipo: 'bloco'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: string | null; t: Tarefa; dentro: Tarefa[]; feitas: Conclusao[] }
   | { tipo: 'conta'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; c: Conta; mes: string; valor: number | null; est?: boolean; moeda?: string | null; simples: boolean }
   | { tipo: 'compromisso'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: string | null; e: Compromisso }
   /* o gasto do carro vencido ou de hoje (troca de óleo, revisão) e o hábito que pede algo hoje: montados em hoje-mais.ts */
   | { tipo: 'carro'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; it: ItemCarro; valor: number | null }
   | { tipo: 'habito'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; g: Habito }
+  /* a etapa de projeto com prazo até hoje, sua ou sem quem faz (Gus, 25/10): o círculo marca a etapa, o toque abre o projeto */
+  | { tipo: 'etapa'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; g: Habito; x: Etapa }
   /* a refeição da dieta com horário (agDiet do PWA): o círculo marca que comeu */
   | { tipo: 'refeicao'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: string; g: Habito; m: string }
   /* a sessão de filme da casa marcada para hoje (no PWA, uma linha de Para hoje): abre o filme, onde se diz se vai */
@@ -196,15 +207,62 @@ export function compromissoHoje(e: Compromisso, hoje: string) {
   return e.on_day.slice(0, 10) <= hoje && hoje <= fim;
 }
 
+/* tarefa com tarefas dentro (js/dentro.js do PWA): a mãe tem opts.b e cada de dentro guarda o id dela em opts.in */
+const optsDe = (t?: { opts?: Record<string, unknown> | null } | null) => (t?.opts && typeof t.opts === 'object' ? t.opts : {}) as { b?: unknown; in?: unknown };
+/* as mães abertas com alguma de dentro aberta (isBlock do PWA): não aparecem sozinhas, só como o bloco das de dentro */
+export function maesComDentro(ts: Tarefa[]) {
+  const maes = new Set(ts.filter(t => t.status === 'open' && optsDe(t).b).map(t => t.id));
+  return new Set(ts.filter(t => t.status === 'open' && !optsDe(t).b && maes.has(optsDe(t).in as string)).map(t => optsDe(t).in as string));
+}
+/* as mães de hoje (agItems e blockDone do PWA): a mãe aberta com alguma de dentro aberta. No bloco entram as de dentro de hoje
+   que são suas e as feitas hoje por qualquer pessoa (a só sua de outra pessoa, não), uma por tarefa; a de dentro que venceu fica
+   solta, com as atrasadas. A mãe não aparece sozinha: cai no horário dela, e sem nada hoje não entra */
+export function blocosDoHoje(d: Pick<Dados, 'tarefas' | 'conclusoes' | 'membros'>, eu: string, hoje: string) {
+  const maes = new Map(d.tarefas.filter(t => t.status === 'open' && optsDe(t).b).map(t => [t.id, t]));
+  const dentroDe = (t?: Tarefa) => {
+    const m = optsDe(t).in;
+    return typeof m === 'string' && !optsDe(t).b ? maes.get(m) : undefined;
+  };
+  const comDentro = maesComDentro(d.tarefas);
+  const blocos: { mae: Tarefa; dentro: Tarefa[]; feitas: Conclusao[] }[] = [];
+  for (const id of comDentro) {
+    const mae = maes.get(id)!;
+    if (mae.private && mae.created_by && mae.created_by !== eu) continue;
+    const dentro = d.tarefas.filter(t => t.status === 'open' && dentroDe(t) === mae && t.due_date === hoje && ehMinha(t, eu, d.membros));
+    const vistas = new Set<string>();
+    const feitas = d.conclusoes
+      .filter(c => diaLocal(c.completed_at) === hoje && !(c.private && c.user_id !== eu) && !!c.task_id && dentroDe(d.tarefas.find(t => t.id === c.task_id)) === mae)
+      .sort((a, b) => a.completed_at.localeCompare(b.completed_at))
+      .filter(c => !vistas.has(c.task_id!) && !!vistas.add(c.task_id!));
+    if (dentro.length || feitas.length) blocos.push({ mae, dentro, feitas });
+  }
+  /* as mães e as de dentro que já estão no bloco saem das linhas soltas */
+  const fora = new Set<string>([...comDentro, ...blocos.flatMap(b => b.dentro.map(t => t.id))]);
+  return { blocos, fora };
+}
+
+/* concluir a última de dentro aberta (blockCloseIfLast do PWA): a mãe se encerra junto, sem pontos. Só quando nenhuma de dentro
+   repete (a que repete volta aberta na próxima data) e a mãe também não repete. junto: as de dentro concluídas no mesmo toque */
+export function maeQueFecha(t: Tarefa, tarefas: Tarefa[], junto: string[] = []) {
+  const id = optsDe(t).in;
+  const mae = typeof id === 'string' ? tarefas.find(x => x.id === id && x.status === 'open' && optsDe(x).b) : undefined;
+  if (!mae || mae.recurrence_days || t.recurrence_days) return null;
+  const outras = tarefas.filter(x => x.id !== t.id && optsDe(x).in === mae.id);
+  return outras.some(x => x.recurrence_days || (x.status === 'open' && !junto.includes(x.id))) ? null : mae;
+}
+
 export type Hoje = { itens: ItemHoje[]; agora: ItemHoje | null; feitas: Conclusao[]; nAtrasadas: number };
 
 /* agoraMin: os minutos do dia agora (para escolher o que vem "Agora": o que venceu, senão o próximo com hora, senão o primeiro).
    mais: o carro e os hábitos de hoje (hoje-mais.ts); o carro vencido entra com o que venceu, o de hoje e os hábitos no fim,
    como em hojeRows do PWA. O "Agora" é sempre uma tarefa, conta ou compromisso: o carro e o hábito têm o toque deles na linha. */
-export function montarHoje(d: Dados, eu: string, hoje: string, agoraMin: number, mais: { carro?: ItemHoje[]; habitos?: ItemHoje[]; filmes?: ItemHoje[]; refeicoes?: ItemHoje[] } = {}): Hoje {
-  const abertas = d.tarefas.filter(t => t.status === 'open' && t.due_date <= hoje && ehMinha(t, eu, d.membros));
-  const atrasadas = abertas.filter(t => venceu(t, hoje)).sort((a, b) => a.due_date.localeCompare(b.due_date));
-  const doDia = abertas.filter(t => !atrasadas.includes(t));
+export function montarHoje(d: Dados, eu: string, hoje: string, agoraMin: number, mais: { carro?: ItemHoje[]; habitos?: ItemHoje[]; filmes?: ItemHoje[]; refeicoes?: ItemHoje[]; etapas?: ItemHoje[] } = {}): Hoje {
+  const { blocos, fora } = blocosDoHoje(d, eu, hoje);
+  const abertas = d.tarefas.filter(t => t.status === 'open' && t.due_date <= hoje && ehMinha(t, eu, d.membros) && !fora.has(t.id));
+  /* dentro de cada grupo, o que está com você vem antes do que é de qualquer pessoa (mineFirst do PWA) */
+  const minhaAntes = (a: Tarefa, b: Tarefa) => +(b.assigned_to === eu) - +(a.assigned_to === eu);
+  const atrasadas = abertas.filter(t => venceu(t, hoje)).sort((a, b) => a.due_date.localeCompare(b.due_date)).sort(minhaAntes);
+  const doDia = abertas.filter(t => !atrasadas.includes(t)).sort(minhaAntes);
   const linhaT = (t: Tarefa): ItemHoje => {
     const late = venceu(t, hoje);
     const det = [late ? textoVenceu(t.due_date, hoje) : t.due_time ? hora(t.due_time.slice(0, 5)) : ''];
@@ -229,6 +287,20 @@ export function montarHoje(d: Dados, eu: string, hoje: string, agoraMin: number,
       detalhe: [e.at_time ? hora(e.at_time.slice(0, 5)) : 'o dia todo', 'compromisso'],
     }));
 
+  const linhasB: ItemHoje[] = blocos.map(({ mae, dentro, feitas }) => {
+    const n = dentro.length + feitas.length;
+    return {
+      tipo: 'bloco',
+      id: mae.id,
+      titulo: mae.title,
+      t: mae,
+      dentro,
+      feitas,
+      hora: mae.due_time ? mae.due_time.slice(0, 5) : null,
+      estado: 'normal',
+      detalhe: [mae.due_time ? hora(mae.due_time.slice(0, 5)) : mae.private ? 'só eu' : '', `${feitas.length} de ${n} ${n === 1 ? 'tarefa' : 'tarefas'}`].filter(Boolean),
+    };
+  });
   const carro = mais.carro ?? [];
   const mesAgora = mesChave(deYmd(hoje));
   const antigas = contas.filter(c => c.estado === 'atrasado' && c.mes !== mesAgora);
@@ -249,18 +321,20 @@ export function montarHoje(d: Dados, eu: string, hoje: string, agoraMin: number,
           },
         ]
       : antigas;
-  const vencidas = [...juntas, ...contas.filter(c => c.estado === 'atrasado' && c.mes === mesAgora), ...carro.filter(c => c.estado === 'atrasado'), ...atrasadas.map(linhaT)];
-  const comHora = [...doDia.filter(t => t.due_time).map(linhaT), ...comps.filter(c => c.hora), ...(mais.filmes ?? []), ...(mais.refeicoes ?? [])].sort((a, b) => minutosDe(a.hora!) - minutosDe(b.hora!));
+  const vencidas = [...juntas, ...contas.filter(c => c.estado === 'atrasado' && c.mes === mesAgora), ...carro.filter(c => c.estado === 'atrasado'), ...atrasadas.map(linhaT), ...(mais.etapas ?? []).filter(e => e.estado === 'atrasado')];
+  const comHora = [...doDia.filter(t => t.due_time).map(linhaT), ...comps.filter(c => c.hora), ...linhasB.filter(b => b.hora), ...(mais.filmes ?? []), ...(mais.refeicoes ?? [])].sort((a, b) => minutosDe(a.hora!) - minutosDe(b.hora!));
   const semHora = [
     ...comps.filter(c => !c.hora),
     ...contas.filter(c => c.estado === 'hoje'),
     ...carro.filter(c => c.estado !== 'atrasado'),
     ...doDia.filter(t => !t.due_time).map(linhaT),
+    ...(mais.etapas ?? []).filter(e => e.estado !== 'atrasado'),
     ...(mais.habitos ?? []),
+    ...linhasB.filter(b => !b.hora),
   ];
   const itens = [...vencidas, ...comHora, ...semHora];
 
-  const fazer = (i: ItemHoje) => i.tipo === 'tarefa' || i.tipo === 'conta';
+  const fazer = (i: ItemHoje) => i.tipo === 'tarefa' || i.tipo === 'conta' || i.tipo === 'etapa' || (i.tipo === 'bloco' && i.dentro.length > 0);
   const proxima = comHora.find(i => minutosDe(i.hora!) >= agoraMin - 30); // o que começou há pouco ainda é "agora"
   const agora = vencidas.find(fazer) ?? proxima ?? semHora.find(fazer) ?? null;
 
@@ -275,4 +349,37 @@ export function cortar(itens: ItemHoje[]) {
   let sobra = Math.max(3, HOJE_MAX - itens.filter(fixa).length);
   const vis = itens.filter(i => fixa(i) || sobra-- > 0);
   return itens.length - vis.length <= 1 ? { vis: itens, resto: 0 } : { vis, resto: itens.length - vis.length };
+}
+
+/* o resumo do dia na capa do Hoje (Gus, 25/10): quanto do que é seu hoje já foi feito e o que ainda espera você.
+   feitasFora: o que saiu da lista hoje sem virar conclusão (a conta paga hoje por você, o hábito marcado hoje).
+   O compromisso e o filme lembram, não se fazem: ficam fora da conta, mas podem ser a próxima coisa com hora */
+export type Resumo = { feitas: number; total: number; venceu: number; proxima: ItemHoje | null; primeira: ItemHoje | null };
+/* a tarefa com tarefas dentro conta cada uma de dentro que falta (as feitas por você já estão nas conclusões) */
+const pesoDe = (i: ItemHoje) => (i.tipo === 'atrasadas' ? i.n : i.tipo === 'bloco' ? i.dentro.length : i.tipo === 'compromisso' || i.tipo === 'filme' ? 0 : 1);
+export function resumoDoDia(h: Hoje, feitasFora: number, agoraMin: number): Resumo {
+  const falta = h.itens.reduce((s, i) => s + pesoDe(i), 0),
+    feitas = h.feitas.length + feitasFora;
+  const venceu = h.itens.filter(i => i.estado === 'atrasado').reduce((s, i) => s + pesoDe(i), 0);
+  const proxima = h.itens.find(i => i.hora && i.estado !== 'atrasado' && minutosDe(i.hora) >= agoraMin) ?? null;
+  return { feitas, total: feitas + falta, venceu, proxima, primeira: h.itens.find(i => pesoDe(i) > 0) ?? null };
+}
+/* o título e a linha do que espera: "3 de 8 feitas" e "1 venceu · depois: Dentista, 15h30"; sem nada vencido nem com hora, por onde começar.
+   O dia sem nada a fazer ensina (hojeVazioHtml do PWA): com tarefas nos próximos dias, leva a Tarefas; casa sem tarefa, o Anotar;
+   quem não cria tarefas (dependente), espera a casa combinar; só compromisso no dia, "Nenhuma tarefa hoje" */
+export type Vazio = { outrosDias: boolean; podeCriar: boolean };
+export function textoDoResumo(r: Resumo, v: Vazio = { outrosDias: false, podeCriar: true }) {
+  const espera = [r.venceu ? `${r.venceu} ${r.venceu === 1 ? 'venceu' : 'venceram'}` : '', r.proxima ? `depois: ${r.proxima.titulo}, ${hora(r.proxima.hora!)}` : ''].filter(Boolean).join(' · ');
+  if (!r.total) {
+    const titulo = r.proxima ? 'Nenhuma tarefa hoje' : 'Seu dia está livre';
+    if (v.outrosDias) return { titulo, linha: espera || 'O que vem nos próximos dias está em Tarefas.', botao: 'tarefas' as const };
+    if (!v.podeCriar) return { titulo, linha: espera || 'Quando combinarem uma tarefa com você, ela aparece aqui.', botao: null };
+    return { titulo, linha: espera || 'Anote o que precisa fazer, comprar ou pagar.', botao: 'anotar' as const };
+  }
+  if (r.feitas >= r.total) return { titulo: 'Tudo feito por hoje', linha: r.proxima ? espera : `Você fez ${r.feitas} hoje. Bom trabalho.`, botao: null };
+  return {
+    titulo: !r.feitas ? `${r.total} para hoje` : `${r.feitas} de ${r.total} feitas`,
+    linha: espera || (r.primeira ? `Comece por: ${r.primeira.titulo}` : ''),
+    botao: null,
+  };
 }

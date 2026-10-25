@@ -3,7 +3,7 @@
    (period "day"); os antigos têm horas por semana. Um registro por matéria por dia: amount = minutos, note = id da matéria,
    info = { q: questões feitas, a: certas, r: [assuntos] }. */
 import { deYmd } from '@/lib/datas';
-import { cfgDe, type Ctx, fmt, type Habito, inicio, nasceu, num, proximo } from './base';
+import { cfgDe, type Ctx, type Entrada, fmt, type Habito, inicio, nasceu, num, proximo } from './base';
 import { KIT } from './progresso';
 
 export type Materia = { id: string; n: string; wd?: number[]; w?: number };
@@ -105,3 +105,33 @@ KIT.study.perf = (g, c) => {
     },
   };
 };
+
+/* A página de cada matéria (os apps de concurso, como o Estudei): as sessões, as questões e o acerto, os assuntos */
+export const sessoesDaMateria = (g: Habito, c: Ctx, sid: string) =>
+  doEstudo(g, c).filter(e => e.note === sid && num(e.amount) > 0).sort((a, b) => b.on_day.localeCompare(a.on_day));
+export const questoesDe = (es: Entrada[]) =>
+  es.reduce((t, e) => ({ q: t.q + num(e.info?.q), a: t.a + num(e.info?.a) }), { q: 0, a: 0 });
+export const acerto = (x: { q: number; a: number }) => (x.q ? x.a / x.q : null);
+export const assuntosDe = (e: Entrada) => ((e.info?.r as string[] | undefined) || []).filter(Boolean);
+/* dias até a prova (null sem data ou se já passou) */
+export const diasAteAProva = (g: Habito, hoje: string) => {
+  const p = cfgDe(g, ESTUDO).exam;
+  if (!p || p < hoje) return null;
+  return Math.round((deYmd(p).getTime() - deYmd(hoje).getTime()) / 864e5);
+};
+/* a parte do dia em que mais se estudou (pela hora em que a sessão foi anotada) */
+export const PARTES_DO_DIA: [number, string][] = [
+  [5, 'manhã'],
+  [12, 'tarde'],
+  [18, 'noite'],
+];
+export function melhorParteDoDia(es: Entrada[]) {
+  const t: Record<string, number> = {};
+  es.forEach(e => {
+    const h = new Date(e.created_at).getHours(),
+      p = h < 5 ? 'madrugada' : [...PARTES_DO_DIA].reverse().find(([de]) => h >= de)![1];
+    t[p] = (t[p] || 0) + num(e.amount);
+  });
+  const L = Object.entries(t).sort((a, b) => b[1] - a[1]);
+  return L.length ? { parte: L[0][0], min: L[0][1] } : null;
+}

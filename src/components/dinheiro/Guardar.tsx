@@ -14,7 +14,7 @@ import { useDados } from '@/dados/dados';
 import { usePerfil } from '@/dados/perfil';
 import { lerValor } from '@/dados/regras/compras';
 import type { Vista } from '@/dados/regras/dinheiro';
-import { guardarDaVista, guardarPorMes, pagamentosQueContam, podeLancar, prazos, progresso, ritmo, type Objetivo } from '@/dados/regras/guardar';
+import { guardarDaVista, guardarPorMes, pagamentosQueContam, podeLancar, prazos, progresso, ritmo, type Objetivo, type Vez } from '@/dados/regras/guardar';
 import { brl, curto, hojeStr, somarDias } from '@/lib/datas';
 
 const escrito = (v: number | null | undefined) => (v == null ? '' : v.toFixed(2).replace('.', ','));
@@ -29,7 +29,7 @@ function Nota({ children }: { children: string }) {
 }
 
 /* os objetivos e os pagamentos que contam, já na visão aberta */
-function useGuardar(vista: Vista) {
+export function useGuardar(vista: Vista) {
   const { dados, eu } = useDados();
   const pagamentos = useMemo(() => pagamentosQueContam(dados.pagamentos, dados.pagamentosGuardar), [dados.pagamentos, dados.pagamentosGuardar]);
   const lista = useMemo(() => guardarDaVista(dados.objetivos, eu ?? '', vista), [dados.objetivos, eu, vista]);
@@ -120,8 +120,6 @@ export function JanelaObjetivo({ alvo, vista, aoFechar }: { alvo: { id: string }
 
 function VerObjetivo({ g, aoLancar, aoEditar }: { g: Objetivo; aoLancar: (m: 'in' | 'out') => void; aoEditar: () => void }) {
   const { dados, eu } = useDados();
-  const { apagarLancamento } = useDinheiro();
-  const aviso = useAviso();
   const { prog } = useGuardar('tudo');
   const hoje = hojeStr(),
     P = prog(g),
@@ -174,35 +172,61 @@ function VerObjetivo({ g, aoLancar, aoEditar }: { g: Objetivo; aoLancar: (m: 'in
       ) : null}
 
       {P.log.length ? (
-        <Grupo rotulo="Últimos lançamentos">
-          {P.log.slice(0, 8).map(x => {
-            const e = !x.conta ? dados.lancamentos.find(l => l.id === x.id) : null;
-            const o = x.conta ? (divida ? 'Parcela paga em Dinheiro' : 'Conta paga em Dinheiro') : divida ? 'Pagou' : x.v < 0 ? 'Tirou' : 'Guardou';
-            const desfaz = e && (e.user_id === eu || dono);
-            return (
-              <View key={x.id} className="min-h-toque flex-row items-center gap-3 px-4 py-2">
-                <View className="flex-1">
-                  <Texto>{o}</Texto>
-                  <Texto estilo="detalhe" tom="suave">
-                    {[nome(x.uid), curto(x.dia)].filter(Boolean).join(' · ')}
-                  </Texto>
-                </View>
-                <Texto estilo="detalhe" tom={x.v < 0 ? 'suave' : 'normal'}>{`${x.v < 0 ? '− ' : '+ '}${brl(Math.abs(x.v))}`}</Texto>
-                {desfaz ? (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={`Apagar este lançamento de ${brl(Math.abs(x.v))}`}
-                    onPress={() => aviso('Lançamento apagado', { desfazer: apagarLancamento(e!) })}
-                    className="min-h-toque min-w-toque items-center justify-center">
-                    <Icone icone={Undo2} tamanho={18} cor="muted-foreground" />
-                  </Pressable>
-                ) : null}
-              </View>
-            );
-          })}
-        </Grupo>
+        <Lancamentos g={g} log={P.log.slice(0, 8)} rotulo="Últimos lançamentos" />
       ) : (
-        <Vazio
+        <SemLancamentos g={g} />
+      )}
+
+      {dono ? <Botao titulo="Editar" tipo="contorno" className="mt-2" onPress={aoEditar} /> : null}
+    </View>
+  );
+}
+
+/* os lançamentos (Guardei, Tirei, Paguei e a conta paga), com Desfazer em quem lançou ou no dono; a janela e a página usam */
+export function Lancamentos({ g, log, rotulo, nota }: { g: Objetivo; log: Vez[]; rotulo: string; nota?: string }) {
+  const { dados, eu } = useDados();
+  const { apagarLancamento } = useDinheiro();
+  const aviso = useAviso();
+  const nome = (u: string | null, cap = false) => (!u ? '' : u === eu ? (cap ? 'Você' : 'você') : (dados.membros.find(m => m.user_id === u)?.display_name ?? 'Alguém'));
+  const dono = g.created_by === eu,
+    divida = g.kind === 'debt';
+  return (
+    <Grupo rotulo={rotulo} nota={nota}>
+    {log.map(x => {
+      const e = !x.conta ? dados.lancamentos.find(l => l.id === x.id) : null;
+      const o = x.conta ? (divida ? 'Parcela paga em Dinheiro' : 'Conta paga em Dinheiro') : divida ? 'Pagou' : x.v < 0 ? 'Tirou' : 'Guardou';
+      const desfaz = e && (e.user_id === eu || dono);
+      return (
+        <View key={x.id} className="min-h-toque flex-row items-center gap-3 px-4 py-2">
+          <View className="flex-1">
+            <Texto>{o}</Texto>
+            <Texto estilo="detalhe" tom="suave">
+              {[nome(x.uid), curto(x.dia)].filter(Boolean).join(' · ')}
+            </Texto>
+          </View>
+          <Texto estilo="detalhe" tom={x.v < 0 ? 'suave' : 'normal'}>{`${x.v < 0 ? '− ' : '+ '}${brl(Math.abs(x.v))}`}</Texto>
+          {desfaz ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Apagar este lançamento de ${brl(Math.abs(x.v))}`}
+              onPress={() => aviso('Lançamento apagado', { desfazer: apagarLancamento(e!) })}
+              className="min-h-toque min-w-toque items-center justify-center">
+              <Icone icone={Undo2} tamanho={18} cor="muted-foreground" />
+            </Pressable>
+          ) : null}
+        </View>
+      );
+    })}
+        </Grupo>
+  );
+}
+
+export function SemLancamentos({ g }: { g: Objetivo }) {
+  const { dados, eu } = useDados();
+  const pode = podeLancar(g, eu ?? '', dados.membros),
+    divida = g.kind === 'debt';
+  return (
+    <Vazio
           icone={divida ? CreditCard : PiggyBank}
           titulo="Nenhum lançamento ainda"
           texto={
@@ -211,10 +235,23 @@ function VerObjetivo({ g, aoLancar, aoEditar }: { g: Objetivo; aoLancar: (m: 'in
               : 'Quando alguém lançar, aparece aqui.'
           }
         />
-      )}
+  );
+}
 
-      {dono ? <Botao titulo="Editar" tipo="contorno" className="mt-2" onPress={aoEditar} /> : null}
-    </View>
+/* na página do objetivo: Guardei · Tirei (ou Paguei) e Editar abrem como janela curta */
+export function JanelaLancar({ g, m, aoFechar }: { g: Objetivo; m: 'in' | 'out' | null; aoFechar: () => void }) {
+  return (
+    <Janela aberta={!!m} titulo={g.kind === 'debt' ? 'Quanto pagou' : m === 'out' ? 'Quanto tirou' : 'Quanto guardou'} aoFechar={aoFechar}>
+      {m ? <Lancar key={m} g={g} m={m} aoFim={aoFechar} /> : null}
+    </Janela>
+  );
+}
+/* aoExcluir: o objetivo saiu (a página volta) */
+export function JanelaEditarObjetivo({ g, aberta, aoFechar, aoExcluir }: { g: Objetivo; aberta: boolean; aoFechar: () => void; aoExcluir: () => void }) {
+  return (
+    <Janela aberta={aberta} titulo="Editar" aoFechar={aoFechar}>
+      {aberta ? <FormObjetivo key={`e${g.id}`} g={g} daCasa={false} aoFim={x => (x === null ? (aoFechar(), aoExcluir()) : aoFechar())} /> : null}
+    </Janela>
   );
 }
 
