@@ -6,7 +6,7 @@ import { BookCheck, BookOpen, Play, Star, Trash2 } from 'lucide-react-native';
 
 import { Barra, Bloco, Blocos, Capa, Grupo, Icone, Linha, Texto, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
-import { LinhaPlus, useTravas } from '@/components/eu/Plus';
+import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { NOME_ESTANTE } from '@/components/eu/PaginaLeitura';
 import { useHabitos } from '@/dados/habitos';
 import { fmt } from '@/dados/regras/habitos';
@@ -90,13 +90,15 @@ export default function PaginaLivro() {
         </View>
       ) : null}
       {e !== 'quero' && l.dias ? (
-        travas.graficos ? (
-          <LinhaPlus titulo="Seu ritmo neste livro com o Plus" motivo="O ritmo de cada livro é do Homya Plus." />
-        ) : (
+        (<View className="mb-6">
+          <PreviaPlus titulo="Seu ritmo neste livro" motivo="O ritmo de cada livro é do Homya Plus.">
+          <View className="min-h-[150px]">
           <Grupo>
             <Linha titulo="Ritmo neste livro" valor={`${fmt(Math.round(l.porDia))} pág./dia`} />
           </Grupo>
-        )
+          </View>
+        </PreviaPlus>
+        </View>)
       ) : null}
 
       {e === 'lidos' ? (

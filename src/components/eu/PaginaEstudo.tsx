@@ -9,6 +9,7 @@ import { Bloco, Blocos, Grupo, Linha, Vazio } from '@/components/ui';
 import { cfgDe, inicio, proximo, type Ctx, type Habito } from '@/dados/regras/habitos';
 import { acerto, daVez, diasAteAProva, diasTexto, doEstudo, ehCiclo, ESTUDO, hm, melhorParteDoDia, minutos, questoesDe } from '@/dados/regras/habitos/estudo';
 import { curto } from '@/lib/datas';
+import { PreviaPlus } from './Plus';
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 export const provaTexto = (n: number) => (n === 0 ? 'A prova é hoje' : n === 1 ? 'A prova é amanhã' : `Faltam ${n} dias para a prova`);
@@ -49,7 +50,7 @@ export function Materias({ g, c }: { g: Habito; c: Ctx }) {
   );
 }
 
-export function EvolucaoEstudo({ g, c, plus }: { g: Habito; c: Ctx; plus: boolean }) {
+export function EvolucaoEstudo({ g, c }: { g: Habito; c: Ctx }) {
   const x = cfgDe(g, ESTUDO),
     s0 = inicio('week', c.hoje),
     m0 = inicio('month', c.hoje),
@@ -67,7 +68,7 @@ export function EvolucaoEstudo({ g, c, plus }: { g: Habito; c: Ctx; plus: boolea
           <Bloco className="w-[48.5%]" rotulo="Questões na semana" valor={String(qs.q)} detalhe={qs.q ? `${qs.a} certas` : 'nenhuma anotada'} quente />
         </Blocos>
       </View>
-      {plus ? null : (
+      {(<PreviaPlus titulo="O mês, cada matéria, o acerto e quando você rende mais" motivo="As análises do estudo (o mês, cada matéria, o acerto e a parte do dia) são do Homya Plus.">
         <>
           <View className="mb-6">
             <Blocos>
@@ -89,7 +90,7 @@ export function EvolucaoEstudo({ g, c, plus }: { g: Habito; c: Ctx; plus: boolea
             </Grupo>
           ) : null}
         </>
-      )}
+      </PreviaPlus>)}
     </View>
   );
 }

@@ -19,7 +19,6 @@ import { CartaoPerfil, JanelaPerfil } from '@/components/eu/Perfil';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
 import { JanelaIdeias, formDe as formDaIdeia } from '@/components/eu/JanelaIdeias';
-import { JanelaSemana, type Periodo } from '@/components/eu/JanelaSemana';
 import { LinhaHabito } from '@/components/eu/LinhaHabito';
 import { PainelEu } from '@/components/eu/PainelEu';
 import { Luta } from '@/components/eu/Luta';
@@ -50,12 +49,11 @@ export default function Eu() {
   const [perfil, setPerfil] = useState<'editar' | 'bordas' | null>(null);
   const [planos, setPlanos] = useState<string | null>(null);
   const [habito, setHabito] = useState<AlvoHabito>(null);
-  const [semana, setSemana] = useState<Periodo | null>(null);
-  /* o pedido "Como foi sua semana?" (sino e Hoje) abre a Sua semana: ?semana=<quando tocou>, para abrir de novo a cada toque */
+  /* o endereço antigo do pedido "Como foi sua semana?" (/eu?semana=…) leva para a página da Sua semana */
   const q = useLocalSearchParams<{ semana?: string }>();
   useEffect(() => {
-    if (q.semana) setSemana('w');
-  }, [q.semana]);
+    if (q.semana) router.navigate('/eu/semana');
+  }, [q.semana, router]);
   const [calma, setCalma] = useState<Habito | null>(null);
   const [luta, setLuta] = useState<Habito | null>(null);
   const [passado, setPassado] = useState(false);
@@ -124,8 +122,8 @@ export default function Eu() {
       {/* 3. o raro, no fim: acompanhamento, pausados, ideias e Respirar (em crise, a um toque) */}
       {A ? (
         <Grupo rotulo="Acompanhar">
-          <Linha titulo="Sua semana" icone={Calendar} valor={nota ? NOTAS_SEMANA[nota.rating]?.[1] : 'Como foi?'} aoTocar={() => setSemana('w')} />
-          <Linha titulo="Seu mês" icone={ChartColumn} valor={mes ? mes.split(' · ')[0] : undefined} aoTocar={() => setSemana('m')} />
+          <Linha titulo="Sua semana" icone={Calendar} valor={nota ? NOTAS_SEMANA[nota.rating]?.[1] : 'Como foi?'} aoTocar={() => router.navigate('/eu/semana')} />
+          <Linha titulo="Seu mês" icone={ChartColumn} valor={mes ? mes.split(' · ')[0] : undefined} aoTocar={() => router.navigate({ pathname: '/eu/semana', params: { periodo: 'mes' } })} />
           {passados ? <Linha titulo="Pausados e conquistados" icone={Trophy} valor={String(passados)} aoTocar={() => setPassado(!passado)} /> : null}
           {ativos ? <Linha titulo="Ideias para você" icone={Lightbulb} aoTocar={() => setJanela('ideias')} /> : null}
           <Linha titulo="Respirar" icone={Wind} aoTocar={() => respirar(null)} />
@@ -188,7 +186,6 @@ export default function Eu() {
       </Grupo>
 
       <JanelaHabito alvo={habito} aoFechar={() => setHabito(null)} aoCriado={abrir} aoRespirar={g => (setHabito(null), respirar(g))} aoLutar={g => (setHabito(null), setLuta(g))} />
-      <JanelaSemana aberta={!!semana} inicial={semana ?? 'w'} key={semana ?? 'x'} aoFechar={() => setSemana(null)} aoAbrir={id => (setSemana(null), abrir(id))} />
       <JanelaIdeias aberta={janela === 'ideias'} aoFechar={() => setJanela('')} aoEscolher={ideia} />
       <Respirar aberta={janela === 'respirar'} g={calma} aoFechar={() => (setJanela(''), setCalma(null))} />
       <Luta g={luta} aoFechar={() => setLuta(null)} />

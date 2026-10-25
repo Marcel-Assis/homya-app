@@ -22,6 +22,7 @@ import {
   type Livro,
 } from '@/dados/regras/habitos/leitura';
 import { curto } from '@/lib/datas';
+import { PreviaPlus } from './Plus';
 
 export const NOME_ESTANTE: Record<Estante, string> = { lendo: 'Lendo', quero: 'Quero ler', lidos: 'Lidos' };
 export const notaTexto = (r?: number) => (r ? `nota ${r} de 5` : '');
@@ -115,7 +116,7 @@ function NovoLivro({ g, aoFim }: { g: Habito; aoFim: () => void }) {
   );
 }
 
-export function EvolucaoLeitura({ g, c, plus }: { g: Habito; c: Ctx; plus: boolean }) {
+export function EvolucaoLeitura({ g, c }: { g: Habito; c: Ctx }) {
   const { mudarCfg } = useHabitos();
   const ano = c.hoje.slice(0, 4),
     lidos = lidosNoAno(g, ano),
@@ -148,7 +149,7 @@ export function EvolucaoLeitura({ g, c, plus }: { g: Habito; c: Ctx; plus: boole
           />
         </Blocos>
       </View>
-      {plus ? null : (
+      {(<PreviaPlus titulo="Os livros do ano, a meta e o ritmo de cada livro" motivo="As análises da leitura (o ano, a meta e o ritmo de cada livro) são do Homya Plus.">
         <>
           <View className="mb-6">
             <Blocos>
@@ -191,7 +192,7 @@ export function EvolucaoLeitura({ g, c, plus }: { g: Habito; c: Ctx; plus: boole
             </Grupo>
           ) : null}
         </>
-      )}
+      </PreviaPlus>)}
     </View>
   );
 }

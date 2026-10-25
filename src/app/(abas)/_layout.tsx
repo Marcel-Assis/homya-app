@@ -35,6 +35,7 @@ export default function Abas() {
             <Tabs.Screen name="analises" options={{ title: 'Análises' }} />
             <Tabs.Screen name="plano" options={{ title: 'Plano do mês' }} />
             <Tabs.Screen name="carro" options={{ title: 'Carro' }} />
+            <Tabs.Screen name="eu/semana" options={{ title: 'Sua semana' }} />
             <Tabs.Screen name="habito/[id]/index" options={{ title: 'Hábito' }} getId={({ params }) => (params as { id?: string } | undefined)?.id} />
             <Tabs.Screen name="habito/[id]/[ex]" options={{ title: 'Exercício' }} getId={({ params }) => (p => (p ? `${p.id}/${p.ex}` : undefined))(params as { id?: string; ex?: string } | undefined)} />
             <Tabs.Screen name="habito/[id]/corrida/[dia]" options={{ title: 'Corrida' }} getId={({ params }) => (p => (p ? `${p.id}/${p.dia}` : undefined))(params as { id?: string; dia?: string } | undefined)} />

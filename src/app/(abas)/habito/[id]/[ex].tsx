@@ -5,7 +5,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { Bloco, Blocos, Grupo, Linha } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
-import { LinhaPlus, useTravas } from '@/components/eu/Plus';
+import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { SeriesDoExercicio } from '@/components/eu/Registrar';
 import { useHabitos } from '@/dados/habitos';
 import { fmt } from '@/dados/regras/habitos';
@@ -30,16 +30,14 @@ export default function PaginaExercicio() {
   return (
     <Tela titulo={nomeDoExercicio(g, ex)} voltar={[g.title, `/habito/${g.id}` as never]} aba="eu">
       <SeriesDoExercicio key={ex} g={g} c={ctx} ex={ex} aoSair={sair} />
-      {travas.graficos ? (
-        <LinhaPlus titulo="Recorde e melhor volume com o Plus" motivo="Os recordes de cada exercício são do Homya Plus." />
-      ) : (
+      {<PreviaPlus titulo="Recorde e melhor volume" motivo="Os recordes de cada exercício são do Homya Plus.">
         <View className="mb-6">
           <Blocos>
             <Bloco className="w-[48.5%]" rotulo="Recorde" valor={rec ? `${fmt(rec)} kg` : '—'} detalhe="maior peso" quente />
             <Bloco className="w-[48.5%]" rotulo="Melhor volume" valor={melhorVol ? `${fmt(Math.round(melhorVol))} kg` : '—'} detalhe="num treino" />
           </Blocos>
         </View>
-      )}
+      </PreviaPlus>}
       {L.length ? (
         <Grupo rotulo="Cada vez que fez">
           {L.map(x => (

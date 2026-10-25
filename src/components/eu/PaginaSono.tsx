@@ -9,6 +9,7 @@ import { duracao, inicio, num, proximo, type Ctx, type Habito } from '@/dados/re
 import { dividaDeSono, mediaDeSono, mediaPorDiaDaSemana, noHorario, noitesDaSemana, noitesEntre, variacaoDoDeitar } from '@/dados/regras/habitos/sono';
 import { somarDias } from '@/lib/datas';
 import { diaCurto } from './PaginaCorrida';
+import { PreviaPlus } from './Plus';
 
 export function SemanaDeSono({ g, c }: { g: Habito; c: Ctx }) {
   const L = noitesDaSemana(g, c);
@@ -30,7 +31,7 @@ export function SemanaDeSono({ g, c }: { g: Habito; c: Ctx }) {
   );
 }
 
-export function EvolucaoSono({ g, c, plus }: { g: Habito; c: Ctx; plus: boolean }) {
+export function EvolucaoSono({ g, c }: { g: Habito; c: Ctx }) {
   const s0 = inicio('week', c.hoje),
     sem = noitesEntre(g, c, s0, proximo('week', s0)),
     ult30 = noitesEntre(g, c, somarDias(c.hoje, -29), somarDias(c.hoje, 1)),
@@ -52,7 +53,7 @@ export function EvolucaoSono({ g, c, plus }: { g: Habito; c: Ctx; plus: boolean 
           />
         </Blocos>
       </View>
-      {!plus && ult30.length ? (
+      {ult30.length ? (<PreviaPlus titulo="A dívida de sono, a regularidade e cada dia da semana" motivo="A dívida de sono, a regularidade e a média de cada dia são do Homya Plus.">
         <>
           <Grupo rotulo="Seu ritmo" nota="A dívida soma o que faltou para o alvo nos últimos 14 dias; a noite a mais não paga a que faltou.">
             <Linha titulo="Dívida de sono" valor={divida ? duracao(divida) : 'nenhuma'} detalhe="nos últimos 14 dias" />
@@ -64,7 +65,7 @@ export function EvolucaoSono({ g, c, plus }: { g: Habito; c: Ctx; plus: boolean 
             ))}
           </Grupo>
         </>
-      ) : null}
+      </PreviaPlus>) : null}
     </View>
   );
 }

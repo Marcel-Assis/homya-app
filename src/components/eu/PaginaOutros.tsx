@@ -16,7 +16,7 @@ import { diasSem, recaidas, recorde } from '@/dados/regras/habitos/parar';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
 import { curto, diasEntre, somarDias } from '@/lib/datas';
 import { diaCurto } from './PaginaCorrida';
-import { LinhaPlus } from './Plus';
+import { LinhaPlus, PreviaPlus } from './Plus';
 
 const meus = (g: Habito, c: Ctx) => c.entradas.filter(e => e.goal_id === g.id && e.user_id === c.eu);
 const daSemana = (g: Habito, c: Ctx) => {
@@ -45,7 +45,7 @@ export function DiarioDeHumor({ g, c, desde }: { g: Habito; c: Ctx; desde: strin
     </View>
   );
 }
-export function EvolucaoHumor({ g, c, plus }: { g: Habito; c: Ctx; plus: boolean }) {
+export function EvolucaoHumor({ g, c }: { g: Habito; c: Ctx }) {
   const S = daSemana(g, c),
     m = S.length ? S.reduce((a, e) => a + num(e.amount), 0) / S.length : 0,
     P = oQuePesa(g, c);
@@ -57,19 +57,19 @@ export function EvolucaoHumor({ g, c, plus }: { g: Habito; c: Ctx; plus: boolean
           <Bloco className="w-[48.5%]" rotulo="Dias anotados" valor={String(S.length)} detalhe="nesta semana" quente />
         </Blocos>
       </View>
-      {!plus && P.length ? (
+      {P.length ? (<PreviaPlus titulo="O que mais pesa no seu humor" motivo="O que mais pesa no seu humor é do Homya Plus.">
         <Grupo rotulo="O que mais pesou" nota={leituraHumor(g, c)}>
           {P.map(x => (
             <Linha key={x.k} titulo={x.k} detalhe={`${dias(x.n)} nos últimos 30`} valor={`humor ${fmt(Math.round(x.m * 10) / 10)}`} />
           ))}
         </Grupo>
-      ) : null}
+      </PreviaPlus>) : null}
     </View>
   );
 }
 
 /* Água */
-export function EvolucaoAgua({ g, c, plus }: { g: Habito; c: Ctx; plus: boolean }) {
+export function EvolucaoAgua({ g, c }: { g: Habito; c: Ctx }) {
   const T = num(g.target),
     s0 = inicio('week', c.hoje),
     D = Array.from({ length: Math.min(7, diasEntre(s0, c.hoje) + 1) }, (_, i) => aguaDoDia(g, c, somarDias(s0, i))),
@@ -83,18 +83,18 @@ export function EvolucaoAgua({ g, c, plus }: { g: Habito; c: Ctx; plus: boolean 
           <Bloco className="w-[48.5%]" rotulo="No alvo" valor={`${D.filter(x => T && x >= T).length} de ${D.length}`} detalhe="dias da semana" quente />
         </Blocos>
       </View>
-      {!plus && U.length ? (
+      {U.length ? (<PreviaPlus titulo="A média e o melhor dia dos últimos 30" motivo="As análises da água são do Homya Plus.">
         <Grupo rotulo="Últimos 30 dias">
           <Linha titulo="Média por dia" valor={ml(U.reduce((a, x) => a + x.v, 0) / U.length)} detalhe={`em ${dias(U.length)} com registro`} />
           {melhor ? <Linha titulo="Melhor dia" valor={ml(melhor.v)} detalhe={curto(melhor.dia)} /> : null}
         </Grupo>
-      ) : null}
+      </PreviaPlus>) : null}
     </View>
   );
 }
 
 /* Parar de… */
-export function EvolucaoParar({ g, c, plus }: { g: Habito; c: Ctx; plus: boolean }) {
+export function EvolucaoParar({ g, c }: { g: Habito; c: Ctx }) {
   const R = recaidas(g, c),
     s0 = inicio('week', c.hoje),
     m0 = inicio('month', c.hoje);
@@ -106,12 +106,12 @@ export function EvolucaoParar({ g, c, plus }: { g: Habito; c: Ctx; plus: boolean
           <Bloco className="w-[48.5%]" rotulo="Na semana" valor={String(R.filter(e => e.on_day >= s0).length)} detalhe="recaídas" />
         </Blocos>
       </View>
-      {!plus ? (
+      <PreviaPlus titulo="O recorde e as recaídas do mês" motivo="As análises do hábito são do Homya Plus.">
         <Grupo rotulo="Seu histórico">
           <Linha titulo="Maior sequência sem" valor={dias(recorde(g, c))} />
           <Linha titulo="Recaídas no mês" valor={String(R.filter(e => e.on_day >= m0).length)} />
         </Grupo>
-      ) : null}
+      </PreviaPlus>
     </View>
   );
 }
@@ -137,7 +137,7 @@ export function Ciclos({ g, c, desde }: { g: Habito; c: Ctx; desde: string | nul
     </View>
   );
 }
-export function EvolucaoCiclo({ g, c, plus }: { g: Habito; c: Ctx; plus: boolean }) {
+export function EvolucaoCiclo({ g, c }: { g: Habito; c: Ctx }) {
   const I = infoCiclo(g, c),
     H = historicoCiclo(g, c, I),
     sy: Record<string, number> = {};
@@ -154,13 +154,13 @@ export function EvolucaoCiclo({ g, c, plus }: { g: Habito; c: Ctx; plus: boolean
           <Bloco className="w-[48.5%]" rotulo="Próxima" valor={I.next ? curto(I.next) : '—'} detalhe={I.next ? `em ${dias(Math.max(0, diasEntre(c.hoje, I.next)))}` : 'anote um ciclo'} quente />
         </Blocos>
       </View>
-      {!plus && H.length > 1 ? (
+      {H.length > 1 ? (<PreviaPlus titulo="As médias dos seus ciclos e os sintomas mais comuns" motivo="As análises do ciclo são do Homya Plus.">
         <Grupo rotulo="Seus ciclos" nota={I.irregular ? 'Seus ciclos variam bastante: a previsão fica menos certa.' : undefined}>
           <Linha titulo="Ciclo em média" valor={dias(I.len)} />
           <Linha titulo="Menstruação em média" valor={dias(I.dur)} />
           {top.length ? <Linha titulo="Sintomas mais comuns" detalhe={top.join(', ')} /> : null}
         </Grupo>
-      ) : null}
+      </PreviaPlus>) : null}
     </View>
   );
 }

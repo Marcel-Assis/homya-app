@@ -1,7 +1,7 @@
 /* A página do hábito (no lugar da janela longa, Gus 25/10; o padrão no documento "Páginas dedicadas"): voltar leva para onde a
    pessoa estava (Hoje ou Eu), "Editar" no alto, a capa com o número do período e até 3 seções no segmentado, a primeira sempre "o que
    faço agora" e a última o Acompanhamento. Tudo o que se faz é livre, com o progresso do dia e da semana; no Grátis, as
-   análises (gráfico, média, recorde, o mês e o ano) e os meses anteriores ficam no lugar com a linha do Plus (useTravas, Gus 25/10). Treino (Hevy, Strong): Treino · Histórico · Evolução, com a página do
+   análises (gráfico, média, recorde, o mês e o ano) aparecem borradas com o convite do Plus por cima (PreviaPlus), e os meses anteriores numa linha do Plus (useTravas, Gus 25/10). Treino (Hevy, Strong): Treino · Histórico · Evolução, com a página do
    exercício. Dieta (MyFitnessPal, Yazio): Hoje · Plano · Evolução. Os outros: Hoje · Histórico · Evolução. */
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -11,7 +11,7 @@ import { CalendarDays, Target, Trophy } from 'lucide-react-native';
 import { Bloco, Blocos, Capa, Grupo, Linha, Segmentado, Texto, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { JanelaHabito, VerHabito } from '@/components/eu/JanelaHabito';
-import { LinhaPlus, useTravas } from '@/components/eu/Plus';
+import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { Luta } from '@/components/eu/Luta';
 import { Respirar } from '@/components/eu/Respirar';
 import { Corridas, EvolucaoCorrida } from '@/components/eu/PaginaCorrida';
@@ -27,7 +27,6 @@ import { exercicios, recordeDe, series, todosDoTreino, nomeDoExercicio, type Ano
 import { curto } from '@/lib/datas';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
 
-const FRASE_ANALISES = 'As análises, os gráficos e os meses anteriores são do Homya Plus. O que você faz no dia e na semana continua livre.';
 
 const DIA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const diaDe = (d: string) => `${DIA[new Date(d + 'T12:00:00').getDay()]}, ${curto(d)}`;
@@ -47,7 +46,7 @@ export default function PaginaHabito() {
   const [luta, setLuta] = useState<Habito | null>(null);
   const g = ctx?.habitos.find(x => x.id === id);
   const deHoje = de === 'hoje';
-  const voltar: [string, '/' | '/eu'] = deHoje ? ['Hoje', '/'] : ['Eu', '/eu'];
+  const voltar: [string, '/' | '/eu' | '/eu/semana'] = deHoje ? ['Hoje', '/'] : de === 'semana' ? ['Sua semana', '/eu/semana'] : ['Eu', '/eu'];
   if (!ctx) return null;
   if (!g)
     return (
@@ -143,10 +142,8 @@ export default function PaginaHabito() {
         )
       ) : (
         <View>
-          {g.kind === 'gym' ? <EvolucaoTreino g={g} c={ctx} aoEx={abrirEx} plus={travas.graficos} /> : g.kind === 'diet' ? <EvolucaoDieta g={g} c={ctx} desde={travas.histDesde} plus={travas.graficos} /> : g.kind === 'run' ? <EvolucaoCorrida g={g} c={ctx} plus={travas.graficos} /> : g.kind === 'read' ? <EvolucaoLeitura g={g} c={ctx} plus={travas.graficos} /> : g.kind === 'study' ? <EvolucaoEstudo g={g} c={ctx} plus={travas.graficos} /> : g.kind === 'sleep' ? <EvolucaoSono g={g} c={ctx} plus={travas.graficos} /> : g.kind === 'mood' ? <EvolucaoHumor g={g} c={ctx} plus={travas.graficos} /> : g.kind === 'water' ? <EvolucaoAgua g={g} c={ctx} plus={travas.graficos} /> : g.kind === 'quit' ? <EvolucaoParar g={g} c={ctx} plus={travas.graficos} /> : g.kind === 'cycle' ? <EvolucaoCiclo g={g} c={ctx} plus={travas.graficos} /> : <NumerosDaSemana g={g} c={ctx} />}
-          {ver(['calendario', 'desempenho'], { semPlus: true })}
-          {/* no Grátis, uma linha só leva ao Plus: as análises, os gráficos e os meses anteriores */}
-          {travas.graficos ? <LinhaPlus titulo="Análises, gráficos e meses anteriores com o Plus" motivo={FRASE_ANALISES} /> : null}
+          {g.kind === 'gym' ? <EvolucaoTreino g={g} c={ctx} aoEx={abrirEx} /> : g.kind === 'diet' ? <EvolucaoDieta g={g} c={ctx} desde={travas.histDesde} /> : g.kind === 'run' ? <EvolucaoCorrida g={g} c={ctx} /> : g.kind === 'read' ? <EvolucaoLeitura g={g} c={ctx} /> : g.kind === 'study' ? <EvolucaoEstudo g={g} c={ctx} /> : g.kind === 'sleep' ? <EvolucaoSono g={g} c={ctx} /> : g.kind === 'mood' ? <EvolucaoHumor g={g} c={ctx} /> : g.kind === 'water' ? <EvolucaoAgua g={g} c={ctx} /> : g.kind === 'quit' ? <EvolucaoParar g={g} c={ctx} /> : g.kind === 'cycle' ? <EvolucaoCiclo g={g} c={ctx} /> : <NumerosDaSemana g={g} c={ctx} />}
+          {ver(['calendario', 'desempenho'])}
         </View>
       )}
 
@@ -222,10 +219,10 @@ function Sessoes({ g, c, desde }: { g: Habito; c: Ctx; desde: string | null }) {
 }
 
 /* a evolução do treino (Strong): os treinos e o volume do mês e os recordes de cada exercício, do Plus (o da semana fica em Treino) */
-function EvolucaoTreino({ g, c, aoEx, plus }: { g: Habito; c: Ctx; aoEx: (ex: string) => void; plus: boolean }) {
+function EvolucaoTreino({ g, c, aoEx }: { g: Habito; c: Ctx; aoEx: (ex: string) => void }) {
   const T = todosDoTreino(g, c).filter(x => x.dia >= inicio('month', c.hoje));
-  if (plus) return null;
   return (
+    <PreviaPlus titulo="Os treinos do mês e os recordes" motivo="As análises do treino (o mês, o volume e os recordes) são do Homya Plus.">
     <View>
       <View className="mb-6">
         <Blocos>
@@ -240,11 +237,12 @@ function EvolucaoTreino({ g, c, aoEx, plus }: { g: Habito; c: Ctx; aoEx: (ex: st
         })}
       </Grupo>
     </View>
+    </PreviaPlus>
   );
 }
 
 /* a evolução da dieta: as kcal de hoje e da semana e o diário do mês atual (livres); o gráfico de kcal e macros é do Plus */
-function EvolucaoDieta({ g, c, desde, plus }: { g: Habito; c: Ctx; desde: string | null; plus: boolean }) {
+function EvolucaoDieta({ g, c, desde }: { g: Habito; c: Ctx; desde: string | null }) {
   const sem = inicio('week', c.hoje);
   const D = diarioDaDieta(g, c, desde);
   const daSemana = D.filter(x => x.dia >= sem);

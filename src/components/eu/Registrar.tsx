@@ -1,7 +1,7 @@
 /* O toque do dia de cada hábito, dentro da janela dele (o detail de cada pronto no PWA): água copo a copo, as carinhas do humor,
    a noite do sono, a corrida, as séries do treino, o tempo de estudo, as páginas da leitura, o ciclo, as refeições da dieta e o
    "Marcar hoje" do hábito do seu jeito. Tudo grava na hora pela fila e o aviso traz o Desfazer. */
-import { LinhaPlus, useTravas } from './Plus';
+import { PreviaPlus } from './Plus';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { Pressable, TextInput, Vibration, View } from 'react-native';
@@ -499,7 +499,6 @@ function Treino({ g, c, exFixo, aoSair, aoAbrir }: Props & { exFixo?: string; ao
     exFixo ? linhasDoExercicio(ultimaVez(g, c, exFixo, c.hoje), todosDoTreino(g, c).find(x => x.ex === exFixo && x.dia === c.hoje)) : [],
   );
   const [erro, setErro] = useState<{ i: number; campo: 'kg' | 'r'; frase: string } | null>(null);
-  const travas = useTravas();
   /* o descanso entre séries: começa ao marcar uma série feita e fica à vista também na lista */
   const [pausa, setPausa] = useState<{ fim: number; n: string } | null>(null);
   const rest = descanso(g);
@@ -624,7 +623,11 @@ function Treino({ g, c, exFixo, aoSair, aoAbrir }: Props & { exFixo?: string; ao
           {exFixo ? null : <Botao titulo="Voltar" tipo="contorno" className="flex-1" onPress={() => setEx(null)} />}
           <Botao titulo="Salvar" className="flex-1" onPress={salvar} />
         </View>
-        {E.pontos.length > 1 ? travas.graficos ? <LinhaPlus titulo="A evolução do peso com o Plus" motivo="O gráfico da evolução de cada exercício é do Homya Plus." /> : <Evolucao g={g} c={c} ex={ex} /> : null}
+        {E.pontos.length > 1 ? (
+          <PreviaPlus titulo="A evolução do peso" motivo="O gráfico da evolução de cada exercício é do Homya Plus.">
+            <Evolucao g={g} c={c} ex={ex} />
+          </PreviaPlus>
+        ) : null}
       </View>
     );
   }

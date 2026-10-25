@@ -5,7 +5,7 @@ import { useLocalSearchParams } from 'expo-router';
 
 import { Bloco, Blocos, Capa, Grupo, Linha, Texto } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
-import { LinhaPlus, useTravas } from '@/components/eu/Plus';
+import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { diaCurto } from '@/components/eu/PaginaCorrida';
 import { useHabitos } from '@/dados/habitos';
 import { cfgDe, inicio, num, proximo } from '@/dados/regras/habitos';
@@ -54,13 +54,15 @@ export default function PaginaMateria() {
         </Blocos>
       </View>
       {ac != null ? (
-        travas.graficos ? (
-          <LinhaPlus titulo="O acerto nesta matéria com o Plus" motivo="O acerto de cada matéria é do Homya Plus." />
-        ) : (
+        (<View className="mb-6">
+          <PreviaPlus titulo="O acerto nesta matéria" motivo="O acerto de cada matéria é do Homya Plus.">
+          <View className="min-h-[150px]">
           <Grupo>
             <Linha titulo="Acerto nesta matéria" valor={`${Math.round(ac * 100)}%`} />
           </Grupo>
-        )
+          </View>
+        </PreviaPlus>
+        </View>)
       ) : null}
       {L.length ? (
         <Grupo rotulo="Cada sessão">

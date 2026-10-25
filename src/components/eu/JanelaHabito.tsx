@@ -16,7 +16,7 @@ import { IconeHabito } from './IconeHabito';
 import type { FormHabito as Form } from '@/dados/regras/habitos/form';
 import { horasTexto } from '@/dados/regras/habitos/jejum';
 import { curto, semEmojis } from '@/lib/datas';
-import { LinhaPlus, useTravas } from './Plus';
+import { LinhaPlus } from './Plus';
 import { Desempenho } from './Desempenho';
 import { FormHabito } from './FormHabito';
 import { Registrar } from './Registrar';
@@ -156,7 +156,6 @@ export function VerHabito({
   so,
   desde,
   parte,
-  semPlus,
 }: {
   g: Habito;
   c: Ctx;
@@ -167,8 +166,6 @@ export function VerHabito({
   desde?: string | null;
   /* a dieta: só o Hoje ou só o Plano */
   parte?: 'hoje' | 'plano';
-  /* na página, a linha do Plus vem uma só, no fim: o calendário e o desempenho não põem a deles */
-  semPlus?: boolean;
   aoEditar: () => void;
   aoPausar: () => void;
   aoFechar: () => void;
@@ -192,7 +189,6 @@ export function VerHabito({
     : g.status === 'done'
       ? `Conquistado${g.done_at ? ` em ${curto(String(g.done_at).slice(0, 10))}` : ''}!`
       : `${Maiuscula(P.falta)}${/[.!?]$/.test(P.falta) ? '' : '.'}${seq ? ` ${seq} ${seq === 1 ? per : GPLU[String(g.period)] || 'semanas'} seguid${seq === 1 && per === 'semana' ? 'a' : seq === 1 ? 'o' : per === 'semana' ? 'as' : 'os'}.` : ''}`;
-  const travas = useTravas();
   const todosRegs = P.log.filter(r => r.entrada || r.tarefa),
     regs = desde === undefined ? todosRegs.slice(0, 8) : todosRegs.filter(r => !desde || String(r.dia).slice(0, 10) >= desde).slice(0, 200),
     antigos = desde ? todosRegs.length - regs.length : 0;
@@ -236,16 +232,13 @@ export function VerHabito({
       {ver('registrar') && vivo && pode ? <Registrar g={g} c={c} aoRespirar={aoRespirar} aoLutar={aoLutar} aoExercicio={aoExercicio} parte={parte} /> : null}
 
       {/* o mês em grade, como no Loop e no Streaks (o de marcar deixa marcar um dia que passou) */}
-      {ver('calendario') && g.kind !== 'number' && g.kind !== 'quit' ? <CalendarioHabito g={g} c={c} semPlus={semPlus} /> : null}
+      {ver('calendario') && g.kind !== 'number' && g.kind !== 'quit' ? <CalendarioHabito g={g} c={c} /> : null}
 
+      {/* no Grátis, o desempenho vem borrado com o convite do Plus (PreviaPlus, dentro do Desempenho) */}
       {ver('desempenho') && perf ? (
-        travas.graficos ? (
-          semPlus ? null : <LinhaPlus titulo="Gráfico, média e melhor marca com o Plus" motivo="O desempenho do hábito em gráfico é do Homya Plus." />
-        ) : (
-          <View className="mb-6">
-            <Desempenho o={perf} />
-          </View>
-        )
+        <View className="mb-6">
+          <Desempenho o={perf} />
+        </View>
       ) : null}
 
       {ver('registros') && regs.length ? (

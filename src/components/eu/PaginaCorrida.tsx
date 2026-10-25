@@ -8,7 +8,7 @@ import { Bloco, Blocos, Grupo, Linha, Vazio } from '@/components/ui';
 import { inicio, num, type Ctx, type Habito } from '@/dados/regras/habitos';
 import { corridas, km, ritmo, ritmoDoMes, ritmoSeg, segParaRitmo, semanaDeCorrida, tempoComoSeDigita } from '@/dados/regras/habitos/corrida';
 import { curto } from '@/lib/datas';
-import { LinhaPlus } from './Plus';
+import { LinhaPlus, PreviaPlus } from './Plus';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
 
 const DIA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -57,7 +57,7 @@ export function Corridas({ g, c, desde }: { g: Habito; c: Ctx; desde: string | n
   );
 }
 
-export function EvolucaoCorrida({ g, c, plus }: { g: Habito; c: Ctx; plus: boolean }) {
+export function EvolucaoCorrida({ g, c }: { g: Habito; c: Ctx }) {
   const sem = semanaDeCorrida(g, c, inicio('week', c.hoje)),
     mes = corridas(g, c).filter(e => e.on_day >= inicio('month', c.hoje)),
     maior = corridas(g, c).reduce<{ amount: number; on_day: string } | null>((a, e) => (!a || num(e.amount) > num(a.amount) ? e : a), null);
@@ -72,7 +72,7 @@ export function EvolucaoCorrida({ g, c, plus }: { g: Habito; c: Ctx; plus: boole
           <Bloco className="w-[48.5%]" rotulo="Tempo na semana" valor={sem.min ? tempoComoSeDigita(sem.min) : '—'} detalhe={sem.min ? 'correndo' : 'sem tempo anotado'} />
         </Blocos>
       </View>
-      {plus ? null : (
+      {(<PreviaPlus titulo="O mês, a maior corrida, o ritmo e os recordes" motivo="As análises da corrida (o mês, o ritmo e os recordes) são do Homya Plus.">
         <>
           <View className="mb-6">
             <Blocos>
@@ -90,7 +90,7 @@ export function EvolucaoCorrida({ g, c, plus }: { g: Habito; c: Ctx; plus: boole
             {r10 ? <Linha icone={Trophy} titulo="Melhor ritmo em 10 km ou mais" valor={`${segParaRitmo(r10.seg)}/km`} detalhe={curto(r10.dia)} /> : null}
           </Grupo>
         </>
-      )}
+      </PreviaPlus>)}
     </View>
   );
 }

@@ -53,7 +53,7 @@ export function SinoProvider({ children }: { children: ReactNode }) {
       if (pg) setTimeout(() => setPagina(pg), 350);
       else if (p.k === 'carro') router.navigate('/carro');
       else if (p.k === 'voto') router.navigate('/casa');
-      else if (p.k === 'semana') router.navigate({ pathname: '/eu', params: { semana: String(Date.now()) } });
+      else if (p.k === 'semana') router.navigate('/eu/semana');
       else router.navigate('/');
     },
     [router],

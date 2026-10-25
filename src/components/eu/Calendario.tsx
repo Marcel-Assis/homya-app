@@ -22,7 +22,7 @@ export function diasFeitos(g: Habito, c: Ctx, k: string) {
   return new Set(entradasDe(g, c).filter(e => e.user_id === c.eu && e.on_day >= k && e.on_day < ate && num(e.amount) > 0).map(e => e.on_day));
 }
 
-export function CalendarioHabito({ g, c, semPlus }: { g: Habito; c: Ctx; semPlus?: boolean }) {
+export function CalendarioHabito({ g, c }: { g: Habito; c: Ctx }) {
   const { cores } = useTema();
   const { registrar, apagarRegistro } = useHabitos();
   const aviso = useAviso();
@@ -111,7 +111,7 @@ export function CalendarioHabito({ g, c, semPlus }: { g: Habito; c: Ctx; semPlus
           </Texto>
         ) : null}
       </View>
-      {travado && !semPlus ? <LinhaPlus titulo="Os meses anteriores com o Plus" motivo={FRASE_HISTORICO} /> : null}
+      {travado ? <LinhaPlus titulo="Os meses anteriores com o Plus" motivo={FRASE_HISTORICO} /> : null}
     </>
   );
 }
