@@ -32,7 +32,8 @@ import {
   textoDaMissao,
   type Missao,
 } from '@/dados/regras/pontos';
-import { curto } from '@/lib/datas';
+import { FRASE_HISTORICO } from '@/dados/regras/planos';
+import { curto, somarDias } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
 import { AvatarCasa } from './AvatarCasa';
 import { CapaDaSemana } from './CapaDaSemana';
@@ -167,7 +168,7 @@ function SecaoSemana({ ir, aoLoja }: { ir: (j: JanelaDePontos) => void; aoLoja: 
   );
 }
 
-/* ---------- o acompanhamento: as semanas que passaram (livre, até 3 meses no Grátis) e, no Plus, o gráfico e quem mais somou ---------- */
+/* ---------- o acompanhamento: as semanas que passaram (no Grátis, as do mês atual e a semana passada) e, no Plus, o gráfico e quem mais somou ---------- */
 function Acompanhamento({ aoSemana }: { aoSemana: () => void }) {
   const ctx = useCtxCasa();
   const S = useSemanas();
@@ -178,7 +179,8 @@ function Acompanhamento({ aoSemana }: { aoSemana: () => void }) {
   const todas = historicoDeSemanas(ctx, S.map, 27).slice(1);
   const primeira = todas.findLastIndex(w => w.pts > 0);
   const passadas = primeira < 0 ? [] : todas.slice(0, primeira + 1);
-  const vistas = histDesde ? passadas.filter(w => w.ws >= histDesde) : passadas;
+  /* a semana passada é o progresso da semana (livre); as outras, só as que tocam o mês atual */
+  const vistas = histDesde ? passadas.filter((w, i) => i === 0 || somarDias(w.ws, 6) >= histDesde) : passadas;
   const antigas = passadas.length - vistas.length;
   const oito = historicoDeSemanas(ctx, S.map, 8).reverse();
   const Q = quemFez(ctx, 30, true);
@@ -200,7 +202,7 @@ function Acompanhamento({ aoSemana }: { aoSemana: () => void }) {
           ))}
         </Grupo>
       ) : null}
-      {antigas ? <LinhaPlus titulo={`${antigas} ${antigas === 1 ? 'semana' : 'semanas'} de antes`} motivo="O histórico de mais de 3 meses é do Homya Plus." /> : null}
+      {antigas ? <LinhaPlus titulo={`${antigas} ${antigas === 1 ? 'semana' : 'semanas'} de antes`} motivo={FRASE_HISTORICO} /> : null}
       {graficos ? (
         <LinhaPlus titulo="Pontos por semana e quem mais somou" motivo="Os gráficos dos pontos são do Homya Plus." />
       ) : (

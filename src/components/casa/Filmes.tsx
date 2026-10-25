@@ -1,7 +1,7 @@
 /* Casa › Filmes, uma página (Gus, 25/10): o campo "Anotar filme" no topo (o nome, e o ano opcional no fim), Para ver | Histórico.
    Para ver: os pedidos que esperam a sua resposta (vou / não vou, assistiram?), as sessões marcadas e o resto. Histórico: os
    assistidos por mês, com a média da casa e a sua nota (1 a 5 estrelas), e no fim o acompanhamento (filmes por mês, gênero e notas,
-   do Plus; no Grátis, os últimos 3 meses). O filme é uma página dele (/casa/filme/[id]): a sessão e quem assistiu abrem numa janela. */
+   do Plus; no Grátis, o mês atual). O filme é uma página dele (/casa/filme/[id]): a sessão e quem assistiu abrem numa janela. */
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -29,6 +29,7 @@ import {
   instanteDaSessao,
   type Filme,
 } from '@/dados/regras/filmes';
+import { FRASE_HISTORICO } from '@/dados/regras/planos';
 import { curto, hojeStr, nomeMes, ymd } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
 import { LinhasDiaHora } from './Quando';
@@ -130,8 +131,8 @@ function Lista({ abrir }: { abrir: (id: string, sec?: 'quando') => void }) {
                 ))}
               </Grupo>
             ))}
-            {/* no Grátis, os últimos 3 meses; o que veio antes fica no Plus, no lugar */}
-            {L.antigos ? <LinhaPlus titulo={`${L.antigos} ${L.antigos === 1 ? 'filme' : 'filmes'} de antes`} motivo="O histórico de mais de 3 meses é do Homya Plus." /> : null}
+            {/* no Grátis, o mês atual; o que veio antes fica no Plus, no lugar */}
+            {L.antigos ? <LinhaPlus titulo={`${L.antigos} ${L.antigos === 1 ? 'filme' : 'filmes'} de antes`} motivo={FRASE_HISTORICO} /> : null}
             <Acompanhamento solo={solo} />
           </>
         )
