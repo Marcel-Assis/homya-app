@@ -115,7 +115,7 @@ export const FAQ: Assunto[] = [
   {
     t: 'Dinheiro',
     qs: [
-      ['O que é o "livre para gastar"?', 'É o que sobra do mês (a renda menos as contas e os gastos já anotados) dividido pelos dias que faltam. Sem renda informada, a capa mostra quanto falta pagar.'],
+      ['O que é o "falta pagar" e a "sobra prevista"?', 'No alto de Dinheiro, o quanto ainda falta pagar até o fim do mês: as contas abertas, as atrasadas e o carro previsto. Com a renda informada, a sobra prevista é a renda menos as contas, os gastos e o mercado previsto.'],
       ['Quem deve a quem?', 'Morando junto, os Acertos de Dinheiro mostram quem deve a quem pelo que cada um pagou da casa. Quem recebe salva a chave Pix, e quem deve vê a chave na hora de acertar.'],
       ['O que é "Todo mês nos seus gastos"?', 'Quando o mesmo gasto aparece por pelo menos dois meses seguidos com um valor parecido (uma assinatura, a academia), o Homya sugere virar conta, para lembrar do vencimento. Toque para criar a conta já preenchida; se não for, deslize e toque em Não é.'],
       ['Como vejo quanto ainda dá para gastar em cada tipo?', 'Com o Plano do mês feito, Dinheiro mostra os Limites do mês: quanto ainda dá em Essencial, Desejos e Guardar. Ao anotar um gasto, o aviso também diz quanto ainda dá naquele tipo.'],

@@ -68,6 +68,9 @@ export type Conta = {
   /* a parte do Plano só desta conta (Essencial, Desejos, Guardar); sem ela, a do tipo */
   plan_group?: string | null;
   amount_hist?: { to: string; v: number }[] | null;
+  /* a chave Pix ou a linha do boleto (um toque copia na hora de pagar) e quem mais recebe o lembrete do vencimento */
+  pay_code?: string | null;
+  remind_also?: string[] | null;
 };
 export type Pagamento = { id: string; bill_id: string; month: string; amount: number; paid: boolean | null; paid_by: string | null; paid_on: string | null };
 export type Compromisso = {

@@ -5,11 +5,11 @@
    o limite por tipo e como funciona. Os números são os do homya.app (src/dados/regras/plano.ts). */
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ChartPie, ChevronLeft, ChevronRight, Gauge, Plus, ShoppingCart, Wallet } from 'lucide-react-native';
 
 import { JanelaObjetivo } from '@/components/dinheiro/Guardar';
-import { JanelaConta, JanelaRenda } from '@/components/dinheiro/Janelas';
+import { JanelaRenda } from '@/components/dinheiro/Janelas';
 import { JanelaDivisao, JanelaLimite, JanelaParte, nomeNoPlano } from '@/components/dinheiro/Plano';
 import { iconeDoTipo } from '@/components/dinheiro/tipos';
 import { Abre, Barra, Botao, Capa, FiltroFichas, Grupo, Icone, Linha, LinhaItem, SetaQueGira, Texto, Vazio, Troca, useAviso } from '@/components/ui';
@@ -75,7 +75,7 @@ export default function Plano() {
   const [parte, setParte] = useState<string | null>(null);
   const [limite, setLimite] = useState<{ tipo: string | null } | null>(null);
   const [renda, setRenda] = useState(false);
-  const [conta, setConta] = useState<string | null>(null);
+  const router = useRouter();
   const [objetivo, setObjetivo] = useState<{ novo: true; titulo: string; porMes: number } | null>(null);
   const [como, setComo] = useState(false);
 
@@ -99,7 +99,7 @@ export default function Plano() {
         x.c === 'Sua parte da casa'
           ? () => setVista('tudo')
           : x.conta
-            ? () => setConta(x.conta!)
+            ? () => router.push({ pathname: '/conta/[id]', params: { id: x.conta! } })
             : pode
               ? () => setParte(x.c)
               : undefined
@@ -129,7 +129,7 @@ export default function Plano() {
   );
 
   return (
-    <Tela titulo="Plano do mês" voltar={['Dinheiro', '/dinheiro']}>
+    <Tela titulo="Plano do mês" voltar={['Dinheiro', '/dinheiro']} aba="dinheiro">
       {/* o mês: anterior e próximo */}
       <View className="mb-3 flex-row items-center justify-between">
         <Pressable accessibilityRole="button" accessibilityLabel="Mês anterior" onPress={() => setK(somarMeses(k, -1))} className="min-h-toque min-w-toque items-center justify-center">
@@ -249,7 +249,6 @@ export default function Plano() {
       <JanelaParte tipo={parte} aoFechar={() => setParte(null)} />
       <JanelaLimite alvo={limite} k={k} vista={vista} aoFechar={() => setLimite(null)} />
       <JanelaRenda aberta={renda} mes={k} aoFechar={() => setRenda(false)} />
-      <JanelaConta aberta={!!conta} conta={dados.contas.find(c => c.id === conta) ?? null} mes={k} aoFechar={() => setConta(null)} />
       <JanelaObjetivo alvo={objetivo} vista={vista} aoFechar={() => setObjetivo(null)} />
     </Tela>
   );
