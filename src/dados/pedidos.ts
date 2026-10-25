@@ -10,6 +10,8 @@ import { faltaParaRecuperar } from './regras/pontos';
 import { barraDaSurpresa } from './regras/perfil';
 import { pedidos, type Pedido } from './regras/pedidos';
 import { pedidosRev } from './regras/revisao';
+import { useCtxHabitos } from './habitos';
+import { diaDeMarcar, pedidoDaSemana } from './regras/habitos/mes';
 import { ligadoNa, telaDe } from './regras/telas';
 
 export function usePedidos(visto: string): Pedido[] {
@@ -17,6 +19,7 @@ export function usePedidos(visto: string): Pedido[] {
   const ctx = useCtxCasa();
   const { ctx: perfil, jogo } = usePerfil();
   const seq = useSequencia();
+  const ch = useCtxHabitos();
   /* o ranking só no fim de semana (uma leitura por abertura, como o PWA) */
   const { liga } = useJogo();
   const fds = [0, 6].includes(new Date().getDay());
@@ -38,10 +41,11 @@ export function usePedidos(visto: string): Pedido[] {
       filmes: dados.filmes,
       pessoasFilmes: dados.pessoasFilmes,
       revs: pedidosRev(dados.contas, dados.gastos, ctx.eu, id => dados.membros.find(m => m.user_id === id)?.display_name ?? 'Alguém'),
+      semana: ch ? pedidoDaSemana(ch, dados.notasSemana, diaDeMarcar(telaDe(dados.perfil.telas, 'hoje')), [(dados.perfil.stats as { created_at?: string } | null)?.created_at]) : null,
       visto,
       parados: dados.perfil.parados ?? [],
       ranking: liga && fds ? ranking : null,
       paradoVisto: ligadoNa(telaDe(dados.perfil.telas, 'hoje'), 'focovisto', false),
     });
-  }, [ctx, jogo, seq, perfil, dados, visto, liga, fds, ranking]);
+  }, [ctx, ch, jogo, seq, perfil, dados, visto, liga, fds, ranking]);
 }

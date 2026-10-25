@@ -18,11 +18,11 @@ test('alvo pelo corpo e alvo escrito', () => {
   expect(corpoDe({ body: { kg: 70 } })).toBeNull();
 });
 
-test('proteína só dos alimentos de proteína', () => {
-  expect(proteina({ id: 'a', n: 'Arroz', q: 150, u: 'g' })).toBe(0);
+test('proteína de todos os alimentos da base, pelo peso como se come', () => {
+  expect(proteina({ id: 'a', n: 'Arroz', q: 150, u: 'g' })).toBeCloseTo(3.75);
   expect(proteina({ id: 'f', n: 'Frango', q: 150, u: 'g' })).toBeGreaterThan(20);
   expect(somaProteina([{ id: 'm', n: 'Almoço', at: '', foods: [{ id: 'f', n: 'Frango', q: 150, u: 'g' }, { id: 'a', n: 'Arroz', q: 150, u: 'g' }] }])).toBe(
-    Math.round(proteina({ id: 'f', n: 'Frango', q: 150, u: 'g' })),
+    Math.round(proteina({ id: 'f', n: 'Frango', q: 150, u: 'g' }) + 3.75),
   );
 });
 
@@ -54,4 +54,13 @@ test('as refeições com horário que faltam entram no Hoje', () => {
   } as unknown as Habito;
   const c = { eu: 'eu', hoje: '2026-10-22', habitos: [g], membros: [{ user_id: 'eu' }], entradas: [{ id: 'e', goal_id: 'd', user_id: 'eu', amount: 1, on_day: '2026-10-22', info: { m: ['j'] } }] } as unknown as Ctx;
   expect(refeicoesNoHoje(c).map(i => [i.titulo, i.hora])).toEqual([['Almoço', '12:30']]);
+});
+
+test('macros da base de alimentos e o alvo de cada um', () => {
+  const { macros, alvoMacros } = require('../src/dados/regras/habitos/energia');
+  expect(macros({ id: 'o', n: 'Ovo', q: 2, u: 'un' })).toEqual({ p: 13.3, c: 0.6, g: 9.5 });
+  expect(macros({ id: 'w', n: 'whey', q: 30, u: 'g' }).p).toBeCloseTo(24);
+  const A = alvoMacros(2000, 70);
+  expect(A.p).toBe(112);
+  expect(A.p * 4 + A.c * 4 + A.g * 9).toBeGreaterThan(1990);
 });

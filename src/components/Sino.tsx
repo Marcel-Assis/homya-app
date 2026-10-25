@@ -57,6 +57,7 @@ export function SinoProvider({ children }: { children: ReactNode }) {
       else if (p.k === 'surpresa') router.push('/eu/perfil/bordas');
       else if (p.k === 'carro') router.navigate('/carro');
       else if (p.k === 'voto') router.navigate('/casa');
+      else if (p.k === 'semana') router.navigate('/eu/semana');
       else router.navigate('/');
     },
     [router],

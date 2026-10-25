@@ -63,6 +63,9 @@ export type FormHabito = {
   qdays?: string;
   qcost?: string;
   qsince?: string;
+  /* jejum: as horas da janela e os dias na semana */
+  jh?: string;
+  jd?: string;
   /* ciclo */
   clen?: string;
   cdur?: string;
@@ -88,7 +91,7 @@ export function montarHabito(f: FormHabito, g0: Habito | null, sozinho: boolean,
   if (!title) return { erro: { campo: 'title', frase: 'Escreva o nome do hábito, como “Ler 20 minutos”.' } };
   const K = f.kind,
     T = lerNumero(f.target),
-    priv = !!f.priv || sozinho || K === 'mood' || K === 'cycle' || K === 'quit';
+    priv = !!f.priv || sozinho || K === 'mood' || K === 'cycle' || K === 'quit' || K === 'fast';
   const base: Linha = {
     kind: K,
     title,
@@ -244,6 +247,12 @@ export function montarHabito(f: FormHabito, g0: Habito | null, sozinho: boolean,
     if (custo == null || custo < 0 || custo > 10000) return erro('qcost', 'Escreva quanto gastava por dia, como 12,50.');
     const since = (cfg0.since as string) || (f.qsince && f.qsince <= hoje ? f.qsince : hoje);
     row = { ...base, target: t, unit: 'dias', period: null, private: true, cfg: { ...cfg0, since, cost: custo || undefined } };
+  } else if (K === 'fast') {
+    const h = Math.round(num(lerNumero(f.jh ?? '16'))),
+      d = Math.round(num(lerNumero(f.jd ?? '5')));
+    if (!(h >= 8 && h <= 72)) return erro('jh', 'Escolha de 8 a 72 horas de jejum.');
+    if (!(d >= 1 && d <= 7)) return erro('jd', 'Escolha de 1 a 7 dias na semana.');
+    row = { ...base, target: d, unit: 'dias', period: 'week', private: true, cfg: { ...cfg0, h, on: (cfg0.on as string | null) ?? null } };
   } else if (K === 'cycle') {
     const len = Math.round(num(lerNumero(f.clen ?? '28'))),
       dur = Math.round(num(lerNumero(f.cdur))) || 5;
@@ -295,6 +304,7 @@ export function formDe(g: Habito): FormHabito {
   }
   if (g.kind === 'read') Object.assign(f, { pages: s(g.target) });
   if (g.kind === 'quit') Object.assign(f, { qdays: s(g.target), qcost: c.cost ? s(c.cost) : '' });
+  if (g.kind === 'fast') Object.assign(f, { jh: s(c.h ?? 16), jd: s(g.target) });
   if (g.kind === 'cycle') Object.assign(f, { clen: s(c.len ?? 28), cdur: s(c.dur ?? 5), bct: c.bc?.t || '', bch: c.bc?.h || '08:00' });
   if (g.kind === 'sleep') {
     const sl = { mode: 'hours', bed: '23:00', wake: '07:00', days: [0, 1, 2, 3, 4, 5, 6], ...(g.sleep || {}) };

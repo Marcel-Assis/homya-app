@@ -9,10 +9,11 @@ import { Botao, Campo, Escolha, Fichas, Grupo, Icone, LinhaChave, Segmentado, Te
 import { useDados } from '@/dados/dados';
 import { useHabitos } from '@/dados/habitos';
 import { lerNumero, MAX_ATIVOS, type Habito } from '@/dados/regras/habitos';
-import { alvoCalculado, corpoDe, OBJETIVOS, SEXOS, type Objetivo } from '@/dados/regras/habitos/energia';
+import { alvoCalculado, corpoDe, macros, OBJETIVOS, SEXOS, type Objetivo } from '@/dados/regras/habitos/energia';
 import { meusAtivos } from '@/dados/regras/habitos/progresso';
 import {
   cfgDieta,
+  kcal,
   montarDieta,
   medidaSugerida,
   MEDIDAS,
@@ -31,6 +32,7 @@ import {
   type Refeicao,
 } from '@/dados/regras/habitos/dieta';
 import { alternar, DIAS_FICHAS, Erro, Rotulo } from './campos';
+import { macrosTexto, SugestoesAlimento } from './Alimentos';
 
 const novoId = () => Math.random().toString(36).slice(2, 8);
 const escrito = (v: unknown) => (v == null || v === '' ? '' : String(v).replace('.', ','));
@@ -60,6 +62,8 @@ export function FormDieta({ g, aoFim }: { g: Habito | null; aoFim: (id: string |
   const [erro, setErro] = useState<ErroDieta | null>(null);
   /* a linha de medida aberta (uma por vez), pelo id do alimento */
   const [medAberta, setMedAberta] = useState<string | null>(null);
+  /* os alimentos com o campo das kcal aberto ("Mudar kcal") */
+  const [kcAberto, setKcAberto] = useState<string[]>([]);
   /* o alvo calculado pelo corpo, enquanto a pessoa escreve (fica à vista embaixo dos campos) */
   const calc = (b => (b ? alvoCalculado(b) : null))(corpoDe({ body: { kg: lerNumero(f.kg), cm: lerNumero(f.cm), age: lerNumero(f.age), sex: f.sex, obj: f.obj } }));
   const mudar = <K extends keyof Form>(k: K, v: Form[K]) => (setF(x => ({ ...x, [k]: v })), setErro(null));
@@ -122,6 +126,7 @@ export function FormDieta({ g, aoFim }: { g: Habito | null; aoFim: (id: string |
                     <Icone icone={Trash2} tamanho={18} cor="muted-foreground" />
                   </Pressable>
                 </View>
+                <SugestoesAlimento texto={x.n} aoEscolher={b => alimento(i, j, { n: b.n, u: b.u, q: String(b.q), m: undefined, mq: undefined, kc: undefined })} />
                 <View className="-mt-1 mb-3">
                   <Segmentado
                     rotulo={`Medida de ${x.n || 'o alimento'}`}
@@ -155,7 +160,14 @@ export function FormDieta({ g, aoFim }: { g: Habito | null; aoFim: (id: string |
                     </Texto>
                   </View>
                 ) : null}
-                <Erro frase={erroDe(i, j)} />
+                <KcalDoAlimento
+                  x={x}
+                  aberto={kcAberto.includes(x.id)}
+                  aoAbrir={() => setKcAberto(L => [...L, x.id])}
+                  aoMudar={t => alimento(i, j, { kc: t })}
+                  erro={erro && erro.refeicao === i && erro.alimento === j && erro.campo === 'kc' ? erro.frase : null}
+                />
+                <Erro frase={erro?.campo === 'kc' ? null : erroDe(i, j)} />
               </View>
             ))}
             <Pressable
@@ -238,6 +250,39 @@ export function FormDieta({ g, aoFim }: { g: Habito | null; aoFim: (id: string |
         <LinhaChave titulo="Avisar da verba" ligado={f.warn} aoMudar={v => mudar('warn', v)} />
       </Grupo>
       <Botao titulo={g ? 'Salvar' : 'Começar'} onPress={salvarForm} />
+    </View>
+  );
+}
+
+/* as kcal e os macros pela quantidade; "Mudar kcal" abre o campo das kcal (por 100 g ou ml, ou por unidade) */
+function KcalDoAlimento({ x, aberto, aoAbrir, aoMudar, erro }: { x: Alimento; aberto: boolean; aoAbrir: () => void; aoMudar: (t: string) => void; erro: string | null }) {
+  if (!x.n.trim()) return null;
+  const k = kcal(x),
+    m = macros(x),
+    escrito = x.kc != null && x.kc !== '',
+    por = x.u === 'un' ? 'por unidade' : `em 100 ${x.u === 'ml' ? 'ml' : 'g'}`;
+  return (
+    <View className="mb-3">
+      {k != null && k > 0 ? (
+        <Texto estilo="detalhe" tom="suave" className="px-2">
+          {macrosTexto({ k, ...m })}
+        </Texto>
+      ) : k == null ? (
+        <Texto estilo="detalhe" tom="suave" className="px-2">
+          O Homya não conhece este alimento: escreva as kcal para ele entrar na conta do dia.
+        </Texto>
+      ) : null}
+      {aberto || escrito || k == null ? (
+        <View className="mt-2">
+          <Campo rotulo={`Kcal ${por}`} value={String(x.kc ?? '')} onChangeText={aoMudar} keyboardType="number-pad" maxLength={4} placeholder="250" erro={erro} />
+        </View>
+      ) : (
+        <Pressable accessibilityRole="button" onPress={aoAbrir} className="min-h-toque justify-center px-2">
+          <Texto estilo="detalhe" tom="destaque">
+            Mudar kcal
+          </Texto>
+        </Pressable>
+      )}
     </View>
   );
 }

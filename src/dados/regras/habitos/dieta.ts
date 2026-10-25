@@ -6,6 +6,7 @@ import { brl, deYmd, somarDias } from '@/lib/datas';
 import { chaveProduto, dobrar } from '../anotar';
 import { comEmbalagens, DIM_NOME, juntarQtd, lerMedida, type Dim, type ItemPreco } from '../medidas';
 import { fmt, hm, inicio, lerNumero, nasceu, num, proximo, type Ctx, type Entrada, type Habito } from './base';
+import { daBase } from './alimentos';
 import { alvoKcal } from './corpo';
 import { KIT } from './progresso';
 
@@ -292,6 +293,9 @@ export function kcal(fd: Alimento) {
   const q = qtd(fd.q),
     own = qtd(fd.kc);
   if (!(q > 0)) return 0;
+  /* da base de alimentos (o que se come pronto): pelo peso como se come, sem passar pelo cru da compra */
+  const b = own > 0 ? null : daBase(fd.n);
+  if (b) return fd.u === 'un' ? (b.u === 'un' && b.w ? (q * b.w * b.k) / 100 : null) : (q / 100) * b.k;
   if (fd.u === 'un') {
     if (own > 0) return q * own;
     const w = unidadeDe(fd.n).w,
@@ -357,6 +361,10 @@ export function precoDoAlimento(fd: Alimento, precos: ItemPreco[]): Preco | null
   if (!last) return null;
   return { up: num(last.up) / last.fx, src: 'hist', last, pu };
 }
+/* vendido a granel, no peso: fruta, legume, verdura, carne, frango, peixe e o pão francês. Comprado em kg, não vira "2 de 1 kg" */
+const GRANEL =
+  /\bpao\b(?! (de )?(forma|integral|sanduiche|leite|queijo))|banana|\bmacas?\b|laranja|tangerina|mexerica|bergamota|\bperas?\b|kiwi|mamao|melancia|melao|abacate|manga|uva|tomate|pepino|abobrinha|brocolis|legume|cenoura|beterraba|abobora|chuchu|batata|mandioca|aipim|macaxeira|alface|rucula|couve|espinafre|carne|patinho|acem|alcatra|coxao|musculo|contra.?file|bife|frango|sobrecoxa|coxa|porco|lombo|pernil|suino|tilapia|peixe|merluza|salmao|pescada/;
+export const aGranel = (n: string) => GRANEL.test(norm(n));
 /* 0,995 kg já é "1 kg", não "1000 g" */
 export const quantoTexto = (dim: Dim, amt: number, n: string) =>
   dim === 'u'
@@ -408,14 +416,32 @@ export function listaDaDieta(c: CfgDieta, per: PeriodoDieta, precos: ItemPreco[]
   return [...by.values()]
     .map(x => {
       const pr = precoDoAlimento(x.fd, precos),
-        pu = pr?.pu,
-        sealed = !!pu && fechado(x.fd, pr!.last);
+        last = pr?.last,
+        cost = pr ? centavos(x.amt * pr.up) : null;
+      /* comprado no peso (kg, g, L) e vendido a granel: compra-se o que a dieta pede, sem pacote. O pão francês da dieta em
+         unidades vira o peso ("cerca de 350 g"); a batata-doce em kg já diz quanto, sem "compra 2 de 1 kg" */
+      if (last && (last.dim === 'm' || last.dim === 'v') && !pacoteDoRotulo(x.fd) && aGranel(x.n)) {
+        if (x.dim === last.dim) return { ...x, pr, cost, pack: null };
+        const w = x.dim === 'u' ? unidadeDe(x.n).w : null;
+        if (w) {
+          const q = quantoTexto(last.dim, Math.ceil((x.amt * w) / 50 - 1e-9) * 0.05, x.n);
+          return { ...x, pr, cost, pack: { n: 1, q, t: `cerca de ${q}`, qty: q, v: cost ?? 0 } };
+        }
+      }
+      /* comprado em unidades (o leite em "12 un", 1 L cada): a conta é por unidade, "2 un de 1 L", não "1 de 12 un" */
+      const solta = last?.dim === 'u' && x.dim !== 'u' && !pacoteDoRotulo(x.fd) && last.fx > 0,
+        pu = solta ? last!.fx : pr?.pu,
+        sealed = !solta && !!pu && fechado(x.fd, last ?? null);
       const n = pu ? Math.max(1, Math.ceil(x.amt / pu - 1e-9)) : 0;
       return {
         ...x,
         pr,
-        cost: pr ? centavos(x.amt * pr.up) : null,
-        pack: pu && (sealed || Math.abs(pu - x.amt) > pu * 0.05) ? { ...pacotes(x.fd, pr!.last, n, sealed, pu), v: centavos(n * pu * pr!.up) } : null,
+        cost,
+        pack: solta
+          ? { n, q: quantoTexto(x.dim, pu!, x.n), t: `${n} un de ${quantoTexto(x.dim, pu!, x.n)}`, qty: `${n} un`, v: centavos(n * pu! * pr!.up) }
+          : pu && (sealed || Math.abs(pu - x.amt) > pu * 0.05)
+            ? { ...pacotes(x.fd, last ?? null, n, sealed, pu), v: centavos(n * pu * pr!.up) }
+            : null,
       };
     })
     .sort((a, b) => (b.cost ?? -1) - (a.cost ?? -1) || a.n.localeCompare(b.n));
@@ -431,6 +457,17 @@ export function somaDaDieta(c: CfgDieta, per: PeriodoDieta, precos: ItemPreco[])
 /* ---------- refeições feitas: um registro por dia ---------- */
 export const registroDoDia = (g: Habito, c: Ctx, dia = c.hoje): Entrada | null => c.entradas.find(e => e.goal_id === g.id && e.user_id === c.eu && e.on_day === dia) || null;
 export const feitas = (g: Habito, c: Ctx, dia = c.hoje): string[] => registroDoDia(g, c, dia)?.info?.m || [];
+/* o que comeu fora do plano (a barra de proteína, o whey): no mesmo registro do dia, em info.x, com as kcal e os macros já
+   contados na hora (o registro cabe em 1 KB: até 10 por dia) */
+export type Extra = { id: string; n: string; q: number; u: 'g' | 'ml' | 'un'; k: number; p: number; c: number; g: number };
+export const EXTRAS_MAX = 10;
+export const extras = (g: Habito, c: Ctx, dia = c.hoje): Extra[] => {
+  const x = registroDoDia(g, c, dia)?.info?.x;
+  return Array.isArray(x) ? x : [];
+};
+export const kcalExtras = (L: Extra[]) => L.reduce((s, x) => s + num(x.k), 0);
+/* o info do dia com as refeições e os extras: sem nenhum dos dois, null (o registro some) */
+export const infoDoDia = (m: string[], x: Extra[]) => (m.length || x.length ? { ...(m.length ? { m } : {}), ...(x.length ? { x } : {}) } : null);
 /* a próxima refeição do dia (timed = false: só as sem horário) */
 export const proximaRefeicao = (g: Habito, c: Ctx, dia = c.hoje, timed = true) => {
   const cf = cfgDieta(g),
@@ -712,7 +749,7 @@ KIT.diet = {
       show = MOSTRAR_DIETA[cf.show || ''] ? cf.show! : 'ref';
     const feitasHoje = feitas(g, c),
       kc = somaKcal(cf.meals),
-      eat = Math.round(somaKcal(cf.meals.filter(m => feitasHoje.includes(m.id))).k),
+      eat = Math.round(somaKcal(cf.meals.filter(m => feitasHoje.includes(m.id))).k + kcalExtras(extras(g, c))),
       tot = Math.round(kc.k / 10) * 10,
       nf = (v: number) => v.toLocaleString('pt-BR');
     const cur = c.entradas.filter(e => e.goal_id === g.id && e.user_id === c.eu && e.on_day >= from && e.on_day < to).reduce((s, e) => s + (e.info?.m || []).length, 0),
@@ -759,3 +796,13 @@ KIT.diet = {
   },
   hoje: (g, c) => !!proximaRefeicao(g, c, c.hoje, false), // só as sem horário: as com horário estão na linha do tempo
 };
+
+/* o diário da dieta (a Evolução da página): as kcal de cada dia com registro, das refeições marcadas e do que comeu fora do plano */
+export const kcalDoDia = (g: Habito, c: Ctx, dia: string) => {
+  const m = feitas(g, c, dia);
+  return Math.round(somaKcal(cfgDieta(g).meals.filter(r => m.includes(r.id))).k + kcalExtras(extras(g, c, dia)));
+};
+export function diarioDaDieta(g: Habito, c: Ctx, desde: string | null) {
+  const dias = [...new Set(c.entradas.filter(e => e.goal_id === g.id && e.user_id === c.eu && (!desde || e.on_day >= desde)).map(e => e.on_day))].sort().reverse();
+  return dias.map(dia => ({ dia, k: kcalDoDia(g, c, dia), ref: feitas(g, c, dia).length, fora: extras(g, c, dia).length }));
+}

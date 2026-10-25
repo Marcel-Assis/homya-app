@@ -91,3 +91,20 @@ KIT.mood.perf = (g, c) => ({
   cfmt: n => fmt(Math.round(n * 10) / 10),
   val: (a, b) => mediaPorDia(g, c, a, b),
 });
+
+/* o que pesou num registro (a nota separada por vírgula) */
+export const pesouEm = (note: string | null) =>
+  String(note || '')
+    .split(',')
+    .map(x => x.trim())
+    .filter(Boolean);
+/* o que pesou nos últimos 30 dias, com a média do humor nos dias em que pesou (como o "o que muda o seu humor" do Daylio) */
+export function oQuePesa(g: Habito, c: Ctx) {
+  const es = c.entradas.filter(e => e.goal_id === g.id && e.user_id === c.eu).filter(e => e.on_day > somarDias(c.hoje, -30)),
+    t: Record<string, number[]> = {};
+  es.forEach(e => pesouEm(e.note).forEach(k => (t[k] = [...(t[k] || []), num(e.amount)])));
+  return Object.entries(t)
+    .map(([k, v]) => ({ k, n: v.length, m: v.reduce((a, x) => a + x, 0) / v.length }))
+    .sort((a, b) => b.n - a.n)
+    .slice(0, 6);
+}

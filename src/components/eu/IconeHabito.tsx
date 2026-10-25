@@ -9,6 +9,7 @@ import {
   Flower2,
   Footprints,
   Frown,
+  Hourglass,
   Gauge,
   GraduationCap,
   Hash,
@@ -45,6 +46,7 @@ export const ICONE_DO_TIPO: Record<string, LucideIcon> = {
   fight: Swords,
   sleep: Moon,
   gym: Dumbbell,
+  fast: Hourglass,
 };
 export const iconeDo = (kind: string) => ICONE_DO_TIPO[kind] || Target;
 /* 1 Muito mal … 5 Muito bem */

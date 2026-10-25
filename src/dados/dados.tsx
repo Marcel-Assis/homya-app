@@ -655,7 +655,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
           mudar(d => ({ ...d, compromissos: [...d.compromissos, { ...row, id, end_day: null, yearly: false }] }));
           gravarLinha('events', { id }, { ins: row }, casaId);
           feitos.push(['events', id]);
-        } else {
+        } else if (p.tipo === 'tarefa') {
           const row = {
             household_id: casaId,
             title: p.titulo.slice(0, 120),
