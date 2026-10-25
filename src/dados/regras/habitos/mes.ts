@@ -36,7 +36,8 @@ export const feitasEntre = (c: Ctx, a: string, b: string) => c.conclusoes.filter
 export const variacao = (v: number, p: number) => (p > 0 ? Math.round(((v - p) / p) * 100) : null);
 export const variacaoTexto = (ch: number | null, prev: string) => (ch == null ? '' : ch === 0 ? `igual ${prev.startsWith('a ') ? 'à' + prev.slice(1) : 'a ' + prev}` : `${ch > 0 ? '▲' : '▼'} ${Math.abs(ch)}% que ${prev}`);
 
-export type LinhaHabito = { g: Habito; v: number; ch: number | null; valor: string; detalhe: string };
+/* livre: o detalhe sem a comparação com o anterior (no Grátis, a comparação é do Plus) */
+export type LinhaHabito = { g: Habito; v: number; ch: number | null; valor: string; detalhe: string; livre: string };
 /* uma linha por hábito com registro no período: o valor e a comparação com o anterior */
 export function linhasDosHabitos(R: Faixa, c: Ctx): LinhaHabito[] {
   const prev = R.prev || nomeMes(R.pk);
@@ -55,7 +56,8 @@ export function linhasDosHabitos(R: Faixa, c: Ctx): LinhaHabito[] {
         : o.media
           ? 'média por dia'
           : variacaoTexto(ch, prev) || (R.prev ? 'primeira semana' : 'primeiro mês');
-      return { g, v, ch, valor: o.fmt(v), detalhe };
+      const livre = lidos || o.media ? detalhe : R.prev ? (R.cur ? 'nesta semana' : 'na semana') : 'no mês';
+      return { g, v, ch, valor: o.fmt(v), detalhe, livre };
     })
     .filter((x): x is LinhaHabito => !!x);
 }
@@ -150,7 +152,8 @@ export function suaSemana(w: string, c: Ctx, notas: NotaSemana[]) {
       ? ch && ch > 0
         ? `${n} tarefa${n > 1 ? 's' : ''} feita${n > 1 ? 's' : ''}, ${ch}% a mais que na semana anterior.`
         : `${n} tarefa${n > 1 ? 's' : ''} feita${n > 1 ? 's' : ''}${cur ? ' até agora' : ''}. Cada uma conta.`
-      : '';
+      : '',
+    fraseLivre = n ? `${n} tarefa${n > 1 ? 's' : ''} feita${n > 1 ? 's' : ''}${cur ? ' até agora' : ''}. Cada uma conta.` : '';
   const linhas = linhasDosHabitos({ a: w, b, pa: somarDias(w, -7), pb, prev: 'a semana anterior', cur, pk: somarDias(w, -7) }, c);
   const semanas = Array.from({ length: 7 }, (_, i) => somarDias(w, -7 * (6 - i))).map(x => ({ w: x, nota: notaDa(notas, c.eu, x)?.rating || 0 }));
   let s = inicio('week', c.hoje);
@@ -174,6 +177,7 @@ export function suaSemana(w: string, c: Ctx, notas: NotaSemana[]) {
     atrasadas: atrasadas && (cur || w === anterior('week', inicio('week', c.hoje))) ? atrasadas : 0,
     dica,
     frase,
+    fraseLivre,
     linhas,
     semanas,
     barras,

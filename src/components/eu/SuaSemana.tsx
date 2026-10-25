@@ -1,7 +1,8 @@
 /* Sua semana e Seu mês (js/mes.js do PWA), as partes da página /eu/semana: as setas para o período anterior.
    A semana: como foi (Produtiva, Mais ou menos, Procrastinei), o que atrapalhou, uma dica, as tarefas feitas, no prazo e o
    tempo, e cada hábito comparado com a semana anterior. O mês: tarefas, dias com registro, o destaque e os hábitos.
-   No Grátis (Gus, 25/10), a semana é livre e as semanas dos meses anteriores, o gráfico das semanas e o Seu mês são do Plus. */
+   No Grátis (Gus, 25/10), a semana é livre e as semanas dos meses anteriores, o gráfico das semanas, a comparação com a semana
+   anterior e o Seu mês são do Plus. */
 import { Pressable, View } from 'react-native';
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 
@@ -9,7 +10,7 @@ import { Barras, Bloco, Blocos, Fichas, Grupo, Icone, Linha, Texto } from '@/com
 import { useDados } from '@/dados/dados';
 import { useHabitos } from '@/dados/habitos';
 import { anterior, inicio, proximo, type Ctx } from '@/dados/regras/habitos';
-import { ATRAPALHOU, faixaDaSemana, minutosTexto, NOTAS_SEMANA, seuMes, suaSemana, type LinhaHabito } from '@/dados/regras/habitos/mes';
+import { ATRAPALHOU, faixaDaSemana, minutosTexto, NOTAS_SEMANA, seuMes, suaSemana, type LinhaHabito, variacaoTexto } from '@/dados/regras/habitos/mes';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
 import { iconeDo } from './IconeHabito';
 import { LinhaPlus, PreviaPlus, useTravas } from './Plus';
@@ -55,6 +56,10 @@ export function Semana({ w, c, atual, aoTrocar, aoAbrir }: { w: string; c: Ctx; 
   const { notaDaSemana, etiquetaDaSemana } = useHabitos();
   const travas = useTravas();
   const S = suaSemana(w, c, dados.notasSemana);
+  /* no Grátis, a comparação com a semana anterior vai para a prévia borrada; a semana mostra o que foi feito */
+  const comparar = !travas.graficos,
+    linhas = comparar ? S.linhas : S.linhas.map(r => ({ ...r, detalhe: r.livre })),
+    frase = comparar ? S.frase : S.fraseLivre;
   /* no Grátis, a seta para antes do mês atual (a semana que começou no mês anterior ainda abre) */
   const travada = !S.primeira && !!travas.histDesde && proximo('week', anterior('week', w)) <= travas.histDesde;
   return (
@@ -92,9 +97,9 @@ export function Semana({ w, c, atual, aoTrocar, aoAbrir }: { w: string; c: Ctx; 
         <Bloco className="w-[48.5%]" rotulo="Tarefas feitas" valor={String(S.n)} detalhe={S.min ? `${minutosTexto(S.min)} nelas` : undefined} />
         <Bloco className="w-[48.5%]" rotulo="No prazo" valor={S.noPrazo == null ? '—' : `${S.noPrazo}%`} />
       </Blocos>
-      {S.frase ? (
+      {frase ? (
         <Texto estilo="detalhe" className="mb-5 ml-2">
-          {S.frase}
+          {frase}
         </Texto>
       ) : null}
       {S.atrasadas ? (
@@ -102,7 +107,19 @@ export function Semana({ w, c, atual, aoTrocar, aoAbrir }: { w: string; c: Ctx; 
           {`${S.atrasadas} tarefa${S.atrasadas > 1 ? 's' : ''} atrasada${S.atrasadas > 1 ? 's' : ''} para a próxima semana.`}
         </Texto>
       ) : null}
-      <Habitos linhas={S.linhas} aoAbrir={aoAbrir} />
+      <Habitos linhas={linhas} aoAbrir={aoAbrir} />
+      {!comparar && (S.n || S.linhas.length) ? (
+        <View className="mb-6">
+          <PreviaPlus titulo="Comparado com a semana anterior" motivo="A comparação com a semana anterior é do Homya Plus.">
+            <Grupo rotulo="Comparado com a semana anterior">
+              {S.n ? <Linha titulo="Tarefas feitas" valor={String(S.n)} detalhe={variacaoTexto(S.ch, 'a semana anterior') || 'sem tarefas na anterior'} /> : null}
+              {S.linhas.map(r => (
+                <Linha key={r.g.id} titulo={r.g.title} icone={iconeDo(r.g.kind)} valor={r.valor} detalhe={r.detalhe} />
+              ))}
+            </Grupo>
+          </PreviaPlus>
+        </View>
+      ) : null}
       {travada ? <LinhaPlus titulo="As semanas anteriores com o Plus" motivo={FRASE_HISTORICO} /> : null}
       <PreviaPlus titulo="As tarefas das últimas 8 semanas" motivo="O gráfico das semanas é do Homya Plus.">
         <>
