@@ -796,3 +796,13 @@ KIT.diet = {
   },
   hoje: (g, c) => !!proximaRefeicao(g, c, c.hoje, false), // só as sem horário: as com horário estão na linha do tempo
 };
+
+/* o diário da dieta (a Evolução da página): as kcal de cada dia com registro, das refeições marcadas e do que comeu fora do plano */
+export const kcalDoDia = (g: Habito, c: Ctx, dia: string) => {
+  const m = feitas(g, c, dia);
+  return Math.round(somaKcal(cfgDieta(g).meals.filter(r => m.includes(r.id))).k + kcalExtras(extras(g, c, dia)));
+};
+export function diarioDaDieta(g: Habito, c: Ctx, desde: string | null) {
+  const dias = [...new Set(c.entradas.filter(e => e.goal_id === g.id && e.user_id === c.eu && (!desde || e.on_day >= desde)).map(e => e.on_day))].sort().reverse();
+  return dias.map(dia => ({ dia, k: kcalDoDia(g, c, dia), ref: feitas(g, c, dia).length, fora: extras(g, c, dia).length }));
+}

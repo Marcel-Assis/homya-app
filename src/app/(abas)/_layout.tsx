@@ -35,6 +35,8 @@ export default function Abas() {
             <Tabs.Screen name="analises" options={{ title: 'Análises' }} />
             <Tabs.Screen name="plano" options={{ title: 'Plano do mês' }} />
             <Tabs.Screen name="carro" options={{ title: 'Carro' }} />
+            <Tabs.Screen name="habito/[id]/index" options={{ title: 'Hábito' }} />
+            <Tabs.Screen name="habito/[id]/[ex]" options={{ title: 'Exercício' }} />
           </Tabs>
           <JanelaConvidarAgora />
         </SinoProvider>

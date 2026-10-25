@@ -9,6 +9,8 @@ export const PLAN_NAME: Record<Nivel, string> = { free: 'Grátis', plus: 'Plus',
 export const PLAN_MONEY = { plus: { mes: 12.9, ano: 99 }, max: { mes: 22.9, ano: 179 } };
 export const PLAN_PITCH = { plus: 'Mais espaço e todos os gráficos', max: 'Sem limites, para a casa toda' };
 export const PLAN_TRIAL = 7;
+/* o Grátis vê o mês atual e os 3 de antes (histórico de compras, meses de Dinheiro); o dado continua guardado */
+export const PLAN_HIST_MESES = 3;
 /* [chave, nome no plural, singular, Grátis, Plus] (Max: sem limite) */
 export const PLAN_LIMITS: [string, string, string, number, number][] = [
   ['tasks', 'tarefas ativas', 'tarefa', 10, 50],

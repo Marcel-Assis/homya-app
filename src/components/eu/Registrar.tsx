@@ -1,6 +1,7 @@
 /* O toque do dia de cada hábito, dentro da janela dele (o detail de cada pronto no PWA): água copo a copo, as carinhas do humor,
    a noite do sono, a corrida, as séries do treino, o tempo de estudo, as páginas da leitura, o ciclo, as refeições da dieta e o
    "Marcar hoje" do hábito do seu jeito. Tudo grava na hora pela fila e o aviso traz o Desfazer. */
+import { LinhaPlus, useTravas } from './Plus';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { Pressable, TextInput, Vibration, View } from 'react-native';
@@ -124,7 +125,8 @@ function TrocarDia({ dia, aoMudar }: { dia: string; aoMudar: (d: string) => void
   );
 }
 
-export function Registrar({ g, c, aoRespirar, aoLutar }: Props) {
+/* na página do hábito, cada seção mostra a sua parte: aoExercicio abre a página do exercício; parte separa o Hoje e o Plano da dieta */
+export function Registrar({ g, c, aoRespirar, aoLutar, aoExercicio, parte }: Props & { aoExercicio?: (ex: string) => void; parte?: 'hoje' | 'plano' }) {
   const pode = g.status === 'active';
   if (!pode) return null;
   switch (g.kind) {
@@ -137,7 +139,7 @@ export function Registrar({ g, c, aoRespirar, aoLutar }: Props) {
     case 'run':
       return <Corrida g={g} c={c} />;
     case 'gym':
-      return <Treino g={g} c={c} />;
+      return <Treino g={g} c={c} aoAbrir={aoExercicio} />;
     case 'fast':
       return <Jejum g={g} c={c} />;
     case 'study':
@@ -151,7 +153,7 @@ export function Registrar({ g, c, aoRespirar, aoLutar }: Props) {
     case 'cycle':
       return <Ciclo g={g} c={c} />;
     case 'diet':
-      return <Dieta g={g} c={c} />;
+      return <Dieta g={g} c={c} parte={parte} />;
     case 'number':
       return <Numero g={g} c={c} />;
     case 'tasks':
@@ -429,7 +431,12 @@ function Corrida({ g, c }: Props) {
 }
 
 /* ---------- treino: um exercício por vez, as séries de hoje ---------- */
-function Treino({ g, c }: Props) {
+/* na página do exercício (habito/[id]/[ex]): as séries de um exercício só; Salvar volta para o treino */
+export function SeriesDoExercicio({ g, c, ex, aoSair }: { g: Habito; c: Ctx; ex: string; aoSair: () => void }) {
+  return <Treino g={g} c={c} exFixo={ex} aoSair={aoSair} />;
+}
+
+function Treino({ g, c, exFixo, aoSair, aoAbrir }: Props & { exFixo?: string; aoSair?: () => void; aoAbrir?: (ex: string) => void }) {
   const { anotarExercicio, mudarCfg, registrar } = useHabitos();
   const aviso = useAviso();
   const { cores } = useTema();
@@ -459,14 +466,19 @@ function Treino({ g, c }: Props) {
     aviso('Treino de hoje marcado', { desfazer });
   };
   const jaMarcou = treinou(g, c, plano && plano.id !== 'all' ? plano : undefined, c.hoje);
-  const [ex, setEx] = useState<string | null>(null);
-  const [linhas, setLinhas] = useState<LinhaSerie[]>([]);
+  const [ex, setEx0] = useState<string | null>(exFixo ?? null);
+  const setEx = (x: string | null) => (x === null && aoSair ? aoSair() : setEx0(x));
+  const [linhas, setLinhas] = useState<LinhaSerie[]>(() =>
+    exFixo ? linhasDoExercicio(ultimaVez(g, c, exFixo, c.hoje), todosDoTreino(g, c).find(x => x.ex === exFixo && x.dia === c.hoje)) : [],
+  );
   const [erro, setErro] = useState<{ i: number; campo: 'kg' | 'r'; frase: string } | null>(null);
+  const travas = useTravas();
   /* o descanso entre séries: começa ao marcar uma série feita e fica à vista também na lista */
   const [pausa, setPausa] = useState<{ fim: number; n: string } | null>(null);
   const rest = descanso(g);
   const doDiaDe = (id: string) => todosDoTreino(g, c).find(x => x.ex === id && x.dia === c.hoje);
   const abrir = (id: string) => {
+    if (aoAbrir) return aoAbrir(id);
     setEx(id);
     setLinhas(linhasDoExercicio(ultimaVez(g, c, id, c.hoje), doDiaDe(id)));
     setErro(null);
@@ -496,7 +508,7 @@ function Treino({ g, c }: Props) {
     return (
       <View className="mb-6">
         {barra}
-        <Rotulo>{nomeDoExercicio(g, ex)}</Rotulo>
+        <Rotulo>{exFixo ? 'Séries de hoje' : nomeDoExercicio(g, ex)}</Rotulo>
         {sug ? (
           <View className="mb-3 flex-row items-center gap-2 px-2">
             <Texto estilo="detalhe" tom="suave" className="flex-1">{`Da última vez você fez tudo: ${sug.txt}.`}</Texto>
@@ -582,10 +594,10 @@ function Treino({ g, c }: Props) {
           <Segmentado rotulo="Descanso entre séries" opcoes={DESCANSOS.map(([v, l]) => [String(v), l] as [string, string])} valor={String(rest)} aoMudar={v => mudarCfg(g, { rest: +v })} />
         </View>
         <View className="mb-6 flex-row gap-2">
-          <Botao titulo="Voltar" tipo="contorno" className="flex-1" onPress={() => setEx(null)} />
+          {exFixo ? null : <Botao titulo="Voltar" tipo="contorno" className="flex-1" onPress={() => setEx(null)} />}
           <Botao titulo="Salvar" className="flex-1" onPress={salvar} />
         </View>
-        {E.pontos.length > 1 ? <Evolucao g={g} c={c} ex={ex} /> : null}
+        {E.pontos.length > 1 ? travas.graficos ? <LinhaPlus titulo="A evolução do peso com o Plus" motivo="O gráfico da evolução de cada exercício é do Homya Plus." /> : <Evolucao g={g} c={c} ex={ex} /> : null}
       </View>
     );
   }
@@ -1007,7 +1019,7 @@ function Ciclo({ g, c }: Props) {
 }
 
 /* ---------- dieta: as kcal de hoje, as refeições, quanto custa no período e pôr na lista ---------- */
-function Dieta({ g, c }: Props) {
+function Dieta({ g, c, parte }: Props & { parte?: 'hoje' | 'plano' }) {
   const { definirDia } = useHabitos();
   const { dados } = useDados();
   const { anotarItem } = useCompras();
@@ -1032,8 +1044,8 @@ function Dieta({ g, c }: Props) {
     pesa = S0.bud && S0.tot > S0.bud && S0.L[0]?.cost ? S0.L[0] : null;
   return (
     <View className="mb-6">
-      {on ? <KcalDeHoje g={g} c={c} /> : null}
-      {on ? (
+      {parte !== 'plano' && on ? <KcalDeHoje g={g} c={c} /> : null}
+      {parte === 'plano' ? null : on ? (
         <Grupo rotulo="Refeições de hoje" nota="Marque o que comeu. Com horário, a refeição também aparece no Hoje.">
           {cf.meals.map(m => (
             <LinhaItem
@@ -1050,8 +1062,8 @@ function Dieta({ g, c }: Props) {
       ) : (
         <Nota>Hoje é dia livre na dieta.</Nota>
       )}
-      <ForaDoPlano g={g} c={c} />
-      {S0.L.length ? (
+      {parte === 'plano' ? null : <ForaDoPlano g={g} c={c} />}
+      {parte !== 'hoje' && S0.L.length ? (
         <>
           <View className="mb-4">
             <Segmentado rotulo="Período" opcoes={OPCOES_PERIODO_DIETA} valor={per} aoMudar={(v: PeriodoDieta) => (setPer(v), setAberto(null))} />
@@ -1064,7 +1076,7 @@ function Dieta({ g, c }: Props) {
             </Texto>
             {S0.bud ? <Barra pct={S0.tot / S0.bud} rotulo={`Verba: ${Math.round((S0.tot / S0.bud) * 100)}%`} cor="grafico-2" /> : null}
             <Texto estilo="detalhe" tom="suave" className="mt-2">
-              {S0.bud ? `Verba ${brl(S0.bud)} · ` : 'Sem verba: ponha uma em Mudar'}
+              {S0.bud ? `Verba ${brl(S0.bud)} · ` : 'Sem verba: ponha uma em Editar'}
               {S0.bud ? <Texto estilo="detalhe" tom={S0.tot > S0.bud ? 'atrasado' : 'suave'}>{S0.tot > S0.bud ? `${brl(S0.tot - S0.bud)} acima` : `ainda sobra ${brl(S0.bud - S0.tot)}`}</Texto> : null}
               {S0.none ? ` · ${S0.none} sem preço` : ''}
             </Texto>
@@ -1099,7 +1111,7 @@ function Dieta({ g, c }: Props) {
           </Grupo>
         </>
       ) : null}
-      <Botao titulo="Pôr na lista de Compras" tipo="contorno" icone={ShoppingCart} onPress={porNaLista} />
+      {parte === 'hoje' ? null : <Botao titulo="Pôr na lista de Compras" tipo="contorno" icone={ShoppingCart} onPress={porNaLista} />}
     </View>
   );
 }
@@ -1118,7 +1130,7 @@ function KcalDeHoje({ g, c }: Props) {
     gasto = corpo ? gastoDoDia(c, corpo.kg) : { treino: 0, corrida: 0, total: 0 },
     alvo = (alvo0 || 0) + gasto.total;
   /* sem alvo, as kcal do plano já estão na linha do alto: só o convite para o alvo */
-  if (!alvo0) return <Nota>Ponha o seu peso, altura e idade em Mudar para ter o alvo de kcal do dia, com o treino e a corrida somando.</Nota>;
+  if (!alvo0) return <Nota>Ponha o seu peso, altura e idade em Editar para ter o alvo de kcal do dia, com o treino e a corrida somando.</Nota>;
   const nf = (v: number) => Math.round(v).toLocaleString('pt-BR'),
     falta = alvo - comeu,
     A = alvoMacros(alvo, corpo?.kg ?? null, corpo?.obj);
@@ -1175,7 +1187,7 @@ function ForaDoPlano({ g, c }: Props) {
   const adicionar = () => {
     const n = nome.trim().slice(0, 30);
     if (!n) return setErro({ campo: 'n', frase: 'Escreva o que comeu, como “barra de proteína”.' });
-    if (L.length >= EXTRAS_MAX) return setErro({ campo: 'n', frase: `Até ${EXTRAS_MAX} por dia fora do plano. Ponha os de sempre numa refeição em Mudar.` });
+    if (L.length >= EXTRAS_MAX) return setErro({ campo: 'n', frase: `Até ${EXTRAS_MAX} por dia fora do plano. Ponha os de sempre numa refeição em Editar.` });
     if (!(qn > 0)) return setErro({ campo: 'q', frase: `Escreva quanto, como ${u === 'un' ? '1' : '30'}.` });
     const own = num(lerNumero(kc));
     if (!b && !(own > 0)) return setErro({ campo: 'kc', frase: 'O Homya não conhece este: escreva as kcal, como 200.' });

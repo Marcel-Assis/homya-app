@@ -1,7 +1,6 @@
 /* A janela do hábito (objDetailHtml e o objSheet do PWA). Aberta num hábito: quanto já foi no período, o toque do dia
    (Registrar), o desempenho, os últimos registros (com Desfazer) e, no fim, Editar, Pausar, Conquistado e Excluir.
    Nova: primeiro o tipo (os prontos do Homya e os do seu jeito), depois o formulário. As páginas abrem dentro da janela. */
-import { horasTexto } from '@/dados/regras/habitos/jejum';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { CirclePause, CirclePlay, Pencil, Target, Trash2, Trophy, Undo2 } from 'lucide-react-native';
@@ -15,7 +14,9 @@ import { perfDe, progresso } from '@/dados/regras/habitos/progresso';
 import { DO_SEU_JEITO, PRONTOS, TIPOS } from '@/dados/regras/habitos/tipos';
 import { IconeHabito } from './IconeHabito';
 import type { FormHabito as Form } from '@/dados/regras/habitos/form';
+import { horasTexto } from '@/dados/regras/habitos/jejum';
 import { curto, semEmojis } from '@/lib/datas';
+import { LinhaPlus, useTravas } from './Plus';
 import { Desempenho } from './Desempenho';
 import { FormHabito } from './FormHabito';
 import { Registrar } from './Registrar';
@@ -23,18 +24,37 @@ import { Registrar } from './Registrar';
 export type AlvoHabito = { id: string } | { novo: true; kind?: string; inicial?: Partial<Form> } | null;
 type Pagina = { p: 'ver' } | { p: 'editar' } | { p: 'pausar' } | { p: 'tipo' } | { p: 'form'; kind: string };
 
+const SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const diaDaSemana = (d: string) => `${SEMANA[new Date(d + 'T12:00:00').getDay()]}, ${curto(d)}`;
 const Maiuscula = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
-export function JanelaHabito({ alvo, aoFechar, aoRespirar, aoLutar }: { alvo: AlvoHabito; aoFechar: () => void; aoRespirar?: (g: Habito) => void; aoLutar?: (g: Habito) => void }) {
+export function JanelaHabito({
+  alvo,
+  aoFechar,
+  aoRespirar,
+  aoLutar,
+  inicio,
+  aoCriado,
+}: {
+  alvo: AlvoHabito;
+  aoFechar: () => void;
+  aoRespirar?: (g: Habito) => void;
+  aoLutar?: (g: Habito) => void;
+  /* aberta da página do hábito: já no Editar ou no Pausar, e fecha ao terminar */
+  inicio?: 'editar' | 'pausar';
+  /* o hábito novo abre na página dele (a janela fecha) */
+  aoCriado?: (id: string) => void;
+}) {
   const { ctx } = useHabitos();
-  const [pag, setPag] = useState<Pagina | null>(null);
+  const [pag, setPag0] = useState<Pagina | null>(null);
   const [criado, setCriado] = useState<string | null>(null);
   const id = alvo && 'id' in alvo ? alvo.id : criado;
   const g = id && ctx ? ctx.habitos.find(x => x.id === id) : null;
   const novo = !!alvo && !id;
   /* a página aberta: a escolhida, ou a primeira (o tipo, no novo sem tipo) */
-  const P: Pagina = pag ?? (novo ? (alvo && 'kind' in alvo && alvo.kind ? { p: 'form', kind: alvo.kind } : { p: 'tipo' }) : { p: 'ver' });
-  const fechar = () => (setPag(null), setCriado(null), aoFechar());
+  const P: Pagina = pag ?? (novo ? (alvo && 'kind' in alvo && alvo.kind ? { p: 'form', kind: alvo.kind } : { p: 'tipo' }) : { p: inicio ?? 'ver' });
+  const fechar = (): void => void (setPag0(null), setCriado(null), aoFechar());
+  const setPag = (x: Pagina | null): void => (inicio && x?.p === 'ver' && !novo ? fechar() : setPag0(x));
   const titulo = novo
     ? P.p === 'form'
       ? TIPOS[P.kind]?.pronto
@@ -52,7 +72,7 @@ export function JanelaHabito({ alvo, aoFechar, aoRespirar, aoLutar }: { alvo: Al
     ? P.p === 'form' && !(alvo && 'kind' in alvo && alvo.kind)
       ? () => setPag({ p: 'tipo' })
       : undefined
-    : P.p !== 'ver'
+    : P.p !== 'ver' && !inicio
       ? () => setPag({ p: 'ver' })
       : undefined;
   return (
@@ -64,7 +84,7 @@ export function JanelaHabito({ alvo, aoFechar, aoRespirar, aoLutar }: { alvo: Al
             g={null}
             kind={P.kind}
             inicial={alvo && 'inicial' in alvo ? alvo.inicial : undefined}
-            aoFim={x => (x ? (setCriado(x), setPag({ p: 'ver' })) : fechar())}
+            aoFim={x => (x ? (aoCriado ? (fechar(), aoCriado(x)) : (setCriado(x), setPag({ p: 'ver' }))) : fechar())}
           />
         ) : (
           <EscolherTipo aoEscolher={kind => setPag({ p: 'form', kind })} />
@@ -122,7 +142,8 @@ function EscolherTipo({ aoEscolher }: { aoEscolher: (k: string) => void }) {
   );
 }
 
-function VerHabito({
+export type ParteHabito = 'resumo' | 'registrar' | 'calendario' | 'desempenho' | 'registros' | 'acoes';
+export function VerHabito({
   g,
   c,
   aoEditar,
@@ -130,9 +151,20 @@ function VerHabito({
   aoFechar,
   aoRespirar,
   aoLutar,
+  aoExercicio,
+  so,
+  desde,
+  parte,
 }: {
   g: Habito;
   c: Ctx;
+  aoExercicio?: (ex: string) => void;
+  /* na página do hábito, cada seção mostra só as suas partes */
+  so?: ParteHabito[];
+  /* na seção Histórico da página: todos os registros desde esta data ("AAAA-MM-DD"; null = todos), em vez dos últimos 8 */
+  desde?: string | null;
+  /* a dieta: só o Hoje ou só o Plano */
+  parte?: 'hoje' | 'plano';
   aoEditar: () => void;
   aoPausar: () => void;
   aoFechar: () => void;
@@ -156,7 +188,10 @@ function VerHabito({
     : g.status === 'done'
       ? `Conquistado${g.done_at ? ` em ${curto(String(g.done_at).slice(0, 10))}` : ''}!`
       : `${Maiuscula(P.falta)}${/[.!?]$/.test(P.falta) ? '' : '.'}${seq ? ` ${seq} ${seq === 1 ? per : GPLU[String(g.period)] || 'semanas'} seguid${seq === 1 && per === 'semana' ? 'a' : seq === 1 ? 'o' : per === 'semana' ? 'as' : 'os'}.` : ''}`;
-  const regs = P.log.filter(r => r.entrada || r.tarefa).slice(0, 8);
+  const travas = useTravas();
+  const todosRegs = P.log.filter(r => r.entrada || r.tarefa),
+    regs = desde === undefined ? todosRegs.slice(0, 8) : todosRegs.filter(r => !desde || String(r.dia).slice(0, 10) >= desde).slice(0, 200),
+    antigos = desde ? todosRegs.length - regs.length : 0;
   const porque = g.cfg?.why as string | undefined;
 
   const tirar = () => {
@@ -165,8 +200,10 @@ function VerHabito({
     aviso(`${g.title} excluído${n ? ` com ${n} tarefa${n === 1 ? '' : 's'}` : ''}`, { desfazer });
   };
 
+  const ver = (x: ParteHabito) => !so || so.includes(x);
   return (
     <View>
+      {ver('resumo') ? (
       <View className="mb-5 overflow-hidden rounded-lg border border-border bg-card p-4">
         <FioDoAlto />
         <Texto estilo="numero">
@@ -190,29 +227,49 @@ function VerHabito({
           </Texto>
         ) : null}
       </View>
-
-      {vivo && pode ? <Registrar g={g} c={c} aoRespirar={aoRespirar} aoLutar={aoLutar} /> : null}
-
-      {/* o mês em grade, como no Loop e no Streaks (o de marcar deixa marcar um dia que passou) */}
-      {g.kind !== 'number' && g.kind !== 'quit' ? <CalendarioHabito g={g} c={c} /> : null}
-
-      {perf ? (
-        <View className="mb-6">
-          <Desempenho o={perf} />
-        </View>
       ) : null}
 
-      {regs.length ? (
-        <Grupo rotulo={g.kind === 'quit' ? 'Recaídas' : 'Últimos registros'}>
+      {ver('registrar') && vivo && pode ? <Registrar g={g} c={c} aoRespirar={aoRespirar} aoLutar={aoLutar} aoExercicio={aoExercicio} parte={parte} /> : null}
+
+      {/* o mês em grade, como no Loop e no Streaks (o de marcar deixa marcar um dia que passou) */}
+      {ver('calendario') && g.kind !== 'number' && g.kind !== 'quit' ? <CalendarioHabito g={g} c={c} /> : null}
+
+      {ver('desempenho') && perf ? (
+        travas.graficos ? (
+          <LinhaPlus titulo="Gráfico, média e melhor marca com o Plus" motivo="O desempenho do hábito em gráfico é do Homya Plus." />
+        ) : (
+          <View className="mb-6">
+            <Desempenho o={perf} />
+          </View>
+        )
+      ) : null}
+
+      {ver('registros') && regs.length ? (
+        <Grupo rotulo={g.kind === 'quit' ? 'Recaídas' : desde === undefined ? 'Últimos registros' : desde ? 'Últimos 3 meses' : 'Registros'}>
           {regs.map((r, i) => {
             const e = r.entrada && r.id ? c.entradas.find(x => x.id === r.id) : null;
             const desfaz = e && (e.user_id === c.eu || meu) && g.status !== 'done';
             return (
               <View key={r.id || `${r.dia}${i}`} className="min-h-toque flex-row items-center gap-3 px-4 py-2">
                 <View className="flex-1">
-                  <Texto numberOfLines={1}>{r.tarefa ? `Concluiu “${r.tarefa}”` : g.kind === 'number' ? 'Anotou' : g.kind === 'habit' ? 'Fez' : g.kind === 'quit' ? 'Recaída' : g.kind === 'fast' ? 'Jejum' : 'Registrou'}</Texto>
+                  {/* na página (Histórico), o dia é o título, como no Saúde; na janela, o que foi feito */}
+                  <Texto numberOfLines={1}>
+                    {desde !== undefined && !r.tarefa
+                      ? diaDaSemana(String(r.dia).slice(0, 10))
+                      : r.tarefa
+                        ? `Concluiu “${r.tarefa}”`
+                        : g.kind === 'number'
+                          ? 'Anotou'
+                          : g.kind === 'habit'
+                            ? 'Fez'
+                            : g.kind === 'quit'
+                              ? 'Recaída'
+                              : g.kind === 'fast'
+                                ? 'Jejum'
+                                : 'Registrou'}
+                  </Texto>
                   <Texto estilo="detalhe" tom="suave">
-                    {[nome(r.uid), curto(String(r.dia).slice(0, 10))].join(' · ')}
+                    {desde !== undefined && !r.tarefa ? nome(r.uid) : [nome(r.uid), curto(String(r.dia).slice(0, 10))].join(' · ')}
                   </Texto>
                 </View>
                 {g.kind === 'habit' || g.kind === 'quit' || r.tarefa ? null : <Texto estilo="detalhe">{g.kind === 'fast' ? horasTexto(r.v) : perf ? semEmojis(perf.fmt(r.v)) : String(r.v).replace('.', ',')}</Texto>}
@@ -230,10 +287,12 @@ function VerHabito({
           })}
         </Grupo>
       ) : null}
+      {ver('registros') && antigos > 0 ? <LinhaPlus titulo={`Mais ${antigos} ${antigos === 1 ? 'registro antigo' : 'registros antigos'} com o Plus`} motivo="O histórico antes de 3 meses é do Homya Plus." /> : null}
 
-      {meu ? (
+      {ver('acoes') && meu ? (
         <Grupo>
-          {g.status === 'done' ? null : <Linha titulo="Editar" icone={Pencil} aoTocar={aoEditar} />}
+          {/* na página, o Editar fica no alto */}
+          {g.status === 'done' || so ? null : <Linha titulo="Editar" icone={Pencil} aoTocar={aoEditar} />}
           {g.status === 'done' ? null : pausado ? (
             <Linha titulo="Retomar" icone={CirclePlay} aoTocar={() => aviso(`${g.title} voltou`, { desfazer: pausar(g, null) })} />
           ) : (

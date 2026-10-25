@@ -5,7 +5,7 @@
    privacidade, termos, sair e excluir o cadastro, como as lojas pedem). Hábitos desligado em Ajustes some com a parte de cima. */
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Calendar, ChartColumn, CircleHelp, Download, FileText, Gem, House, Inbox, KeyRound, Lightbulb, LogOut, MessageCircle, Megaphone, Palette, Plus, Settings, Shield, Sparkles, Trash2, Trophy, Wind } from 'lucide-react-native';
 
 import { Capa, Fichas, Grupo, Linha, Texto } from '@/components/ui';
@@ -39,6 +39,7 @@ import { bordaDe, nomeDaBorda } from '@/dados/regras/perfil';
 import { PLAN_NAME } from '@/dados/regras/planos';
 
 export default function Eu() {
+  const router = useRouter();
   const { casa, casas, sessao, sair } = useSessao();
   const equipe = useEquipe();
   const { dados } = useDados();
@@ -64,7 +65,8 @@ export default function Eu() {
   /* no limite do plano, criar abre o Homya Plus */
   const novo = (x: Exclude<AlvoHabito, null | { id: string }> = { novo: true }) =>
     cheio('goals') ? setPlanos(`Você chegou ao limite de hábitos do ${PLAN_NAME[plano]}. O que já existe continua igual.`) : setHabito(x);
-  const abrir = (id: string) => setHabito({ id });
+  /* o hábito abre na página dele (Gus, 25/10); o novo também, logo depois de criado */
+  const abrir = (id: string) => router.navigate({ pathname: '/habito/[id]', params: { id, de: 'eu' } });
   const respirar = (g: Habito | null) => (setCalma(g), setJanela('respirar'));
   const ideia = (x: Ideia) => {
     const { kind, inicial } = formDaIdeia(x);
@@ -185,7 +187,7 @@ export default function Eu() {
         <Linha icone={Trash2} titulo="Excluir cadastro" perigo aoTocar={() => setJanela('excluir')} />
       </Grupo>
 
-      <JanelaHabito alvo={habito} aoFechar={() => setHabito(null)} aoRespirar={g => (setHabito(null), respirar(g))} aoLutar={g => (setHabito(null), setLuta(g))} />
+      <JanelaHabito alvo={habito} aoFechar={() => setHabito(null)} aoCriado={abrir} aoRespirar={g => (setHabito(null), respirar(g))} aoLutar={g => (setHabito(null), setLuta(g))} />
       <JanelaSemana aberta={!!semana} inicial={semana ?? 'w'} key={semana ?? 'x'} aoFechar={() => setSemana(null)} aoAbrir={id => (setSemana(null), abrir(id))} />
       <JanelaIdeias aberta={janela === 'ideias'} aoFechar={() => setJanela('')} aoEscolher={ideia} />
       <Respirar aberta={janela === 'respirar'} g={calma} aoFechar={() => (setJanela(''), setCalma(null))} />
