@@ -120,8 +120,10 @@ export function PaginaDaNota() {
   const [erro, setErro] = useState<{ k: 'titulo' | 'rem' | 'vence'; m: string } | null>(null);
   /* depois de excluir, arquivar ou adicionar, sair não grava de novo */
   const pronto = useRef(false);
-  /* outra anotação na mesma página (o menu reaproveita a tela): começa do zero */
+  /* outra anotação na mesma página (o menu reaproveita a tela): começa do zero, com o título em foco de novo */
+  const [vez, setVez] = useState(0);
   const zerar = () => {
+    setVez(v => v + 1);
     setF(inicio());
     setErro(null);
     setSec(q.sec === 'vence' ? 'vence' : null);
@@ -210,6 +212,7 @@ export function PaginaDaNota() {
         <Leitura n={n0} aoPronto={sair} />
       ) : (
         <Edicao
+          key={vez}
           f={f}
           setF={setF}
           n0={n0}
