@@ -504,3 +504,21 @@ export function lerTarefaEscrita(texto: string, membros: Membro[], eu: string, h
   const nome = membros.find(m => m.user_id === quem)?.display_name.split(' ')[0];
   return { titulo: titulo ? titulo[0].toUpperCase() + titulo.slice(1) : titulo, dia: q.dia, hora: q.hora, repete: q.repete, quem, partes: [...q.partes, ...(nome ? [`com ${nome}`] : [])] };
 }
+
+/* as atrasadas que você pode mudar, para passar de uma vez (moveLate do PWA); a mãe das de dentro fica de fora */
+export function atrasadasDe(ts: Tarefa[], hoje: string, eu: string, membros: Membro[]) {
+  return ts.filter(t => venceu(t, hoje) && !regraDe(t).b && podeMudar(t, eu, membros));
+}
+/* a previsão do que falta hoje (todayEstimate do PWA): a média de cada tarefa (as últimas 10 com tempo), menos o cronômetro
+   que já rodou. known = quantas têm média; o Hoje mostra só quando todas têm (known === n) */
+export function previsaoDoDia(ts: Pick<Tarefa, 'id' | 'title'>[], cs: { title: string; minutes?: number | null }[], jaRodou: (id: string) => number = () => 0) {
+  let min = 0, known = 0;
+  for (const t of ts) {
+    const k = t.title.trim().toLowerCase();
+    const xs = cs.filter(c => c.minutes && c.title.trim().toLowerCase() === k).slice(0, 10);
+    if (!xs.length) continue;
+    known++;
+    min += Math.max(0, xs.reduce((a, c) => a + (c.minutes ?? 0), 0) / xs.length - jaRodou(t.id) / 60);
+  }
+  return known ? { min: Math.max(1, Math.round(min)), known, n: ts.length } : null;
+}

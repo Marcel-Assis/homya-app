@@ -1,6 +1,6 @@
 /* Tarefas: a lista por dia, repetir (dias da semana, dia do mês, a cada N dias) e o formulário. Hoje é quarta, 21/10/2026. */
 import type { Tarefa } from '../src/dados/regras/hoje';
-import { IDEIAS, agendaDoDia, agrupar, comExtras, caiNoDia, colunasDe, comodoDaIdeia, compraDoPasso, detalheDaTarefa, fmtMin, frequenciaDaIdeia, proximoDaVez, tarefaDaIdeia, temIdeia, tempoGasto, gradeDoMes, erroDaTarefa, formDe, passosDosComodos, historicoDaTarefa, sugestoesDeTarefa, lerTarefaEscrita, porDia, proximaData, proximasVezes, rotuloRepetir } from '../src/dados/regras/tarefas';
+import { IDEIAS, agendaDoDia, agrupar, comExtras, caiNoDia, colunasDe, comodoDaIdeia, compraDoPasso, detalheDaTarefa, fmtMin, frequenciaDaIdeia, proximoDaVez, tarefaDaIdeia, temIdeia, tempoGasto, gradeDoMes, erroDaTarefa, formDe, passosDosComodos, historicoDaTarefa, sugestoesDeTarefa, lerTarefaEscrita, atrasadasDe, previsaoDoDia, porDia, proximaData, proximasVezes, rotuloRepetir } from '../src/dados/regras/tarefas';
 
 const H = '2026-10-21';
 const t = (p: Partial<Tarefa>) => ({ id: p.title ?? 'x', title: 'x', due_date: H, due_time: null, recurrence_days: null, opts: null, status: 'open', ...p }) as Tarefa;
@@ -255,4 +255,17 @@ test('data e pessoa escritas no nome', () => {
   expect(r).toMatchObject({ titulo: 'Lavar o carro', dia: '2026-10-23', hora: '18:00', quem: 'ma' });
   expect(lerTarefaEscrita('tirar o lixo toda terça', ms, 'eu', H)).toMatchObject({ titulo: 'Tirar o lixo', repete: 7, dia: '2026-10-27' });
   expect(lerTarefaEscrita('Lavar a louça', ms, 'eu', H)).toBeNull();
+});
+
+test('as atrasadas de uma vez: só as que você pode mudar, sem a mãe das de dentro', () => {
+  const membros = [{ user_id: 'a', display_name: 'Gus', role: 'admin' }, { user_id: 'b', display_name: 'Marcel', role: 'admin' }] as never[];
+  const ts = [t({ title: 'minha', due_date: '2026-10-19', created_by: 'a' }), t({ title: 'do Marcel', due_date: '2026-10-19', created_by: 'b' }), t({ title: 'mãe', due_date: '2026-10-19', created_by: 'a', opts: { b: true } }), t({ title: 'hoje', created_by: 'a' })];
+  expect(atrasadasDe(ts, H, 'a', membros).map(x => x.title)).toEqual(['minha']);
+});
+
+test('a previsão do dia: a média das últimas vezes, menos o cronômetro; sem média não conta', () => {
+  const cs = [{ title: 'Louça', minutes: 10 }, { title: 'louça ', minutes: 20 }, { title: 'Lixo', minutes: null }];
+  expect(previsaoDoDia([{ id: '1', title: 'Louça' }, { id: '2', title: 'Lixo' }], cs)).toEqual({ min: 15, known: 1, n: 2 });
+  expect(previsaoDoDia([{ id: '1', title: 'Louça' }], cs, () => 300)).toEqual({ min: 10, known: 1, n: 1 });
+  expect(previsaoDoDia([{ id: '2', title: 'Lixo' }], cs)).toBeNull();
 });

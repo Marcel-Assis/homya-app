@@ -113,6 +113,16 @@ export function useTarefas() {
     [patch],
   );
 
+  /* as atrasadas de uma vez para hoje ou amanhã (moveLate do PWA): só a data muda, com um Desfazer só */
+  const moverAtrasadas = useCallback(
+    (ts: Tarefa[], dia: string) => {
+      const antes = ts.map(t => [t.id, t.due_date] as const);
+      ts.forEach(t => patch(t.id, { due_date: dia }));
+      return () => antes.forEach(([id, d]) => patch(id, { due_date: d }));
+    },
+    [patch],
+  );
+
   /* marcar um passo: grava na hora, com Desfazer */
   const marcarPasso = useCallback(
     (t: Tarefa, passoId: string) => {
@@ -172,5 +182,5 @@ export function useTarefas() {
     [eu, casaId, mudar],
   );
 
-  return { tarefas: dados.tarefas, criar, criarLinhas, salvar, excluir, pular, adiar, marcarPasso, porDentro, tirarDeDentro };
+  return { tarefas: dados.tarefas, criar, criarLinhas, salvar, excluir, pular, adiar, marcarPasso, porDentro, tirarDeDentro, moverAtrasadas };
 }
