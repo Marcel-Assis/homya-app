@@ -1,10 +1,14 @@
 /* As travas do Homya Plus (chartsLocked, planHistOk e planFull do PWA): no Grátis, com os planos ligados no admin, o gráfico vira
    uma linha que leva aos planos, o histórico mostra só o mês atual e criar além do limite abre os planos com a frase do
-   limite. Nada abre sozinho: a oferta fica no lugar do que a pessoa tocou. */
-import { useState } from 'react';
+   limite. Nada abre sozinho: a oferta fica no lugar do que a pessoa tocou. A análise trancada aparece borrada (PreviaPlus, Gus 25/10),
+   para a pessoa ver o que ganha. */
+import { useState, type ReactNode } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { BlurView } from 'expo-blur';
 import { ChartColumn, Gem } from 'lucide-react-native';
 
-import { Grupo, Linha, Vazio } from '@/components/ui';
+import { Botao, Grupo, Icone, Linha, Texto, Vazio } from '@/components/ui';
+import { useTema } from '@/tema/TemaProvider';
 import { usePerfil } from '@/dados/perfil';
 import { PLAN_HIST_MESES } from '@/dados/regras/planos';
 import { mesChave, somarMeses } from '@/lib/datas';
@@ -18,7 +22,11 @@ export const FRASE_HABITOS = 'Você chegou ao limite de hábitos do Grátis. O q
 export function useTravas() {
   const { ligados, plano } = usePerfil();
   const gratis = ligados && plano === 'free';
-  return { gratis, graficos: gratis, histDesde: gratis ? somarMeses(mesChave(), -PLAN_HIST_MESES) : null };
+  return {
+    gratis,
+    graficos: gratis,
+    histDesde: gratis ? somarMeses(mesChave(), -PLAN_HIST_MESES) : null,
+  };
 }
 
 /* a janela dos planos para abrir de um toque (criar além do limite): abrir(frase) e o elemento para pôr na tela */
@@ -51,5 +59,31 @@ export function VazioPlus({ titulo, texto, motivo }: { titulo: string; texto: st
       <Vazio icone={ChartColumn} titulo={titulo} texto={texto} botao={{ titulo: 'Ver o Homya Plus', aoTocar: () => setAberta(true) }} />
       <JanelaPlanos aberta={aberta} motivo={motivo} aoFechar={() => setAberta(false)} />
     </>
+  );
+}
+
+/* a análise de verdade, borrada, com o convite por cima (Gus, 25/10): no Grátis, ponha o gráfico ou a seção dentro dela em vez
+   de trocá-la por uma linha. Fora do Grátis (ou com os planos desligados), mostra o conteúdo como está. O conteúdo não recebe
+   toque nem é lido pelo leitor de tela; quem lê ouve só o convite. */
+export function PreviaPlus({ titulo, motivo, children, altura }: { titulo: string; motivo: string; children: ReactNode; altura?: number }) {
+  const { graficos } = useTravas();
+  const { modo } = useTema();
+  const [aberta, setAberta] = useState(false);
+  if (!graficos) return <>{children}</>;
+  return (
+    <View className="overflow-hidden rounded-lg" style={altura ? { maxHeight: altura } : undefined}>
+      <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
+        {children}
+      </View>
+      <BlurView intensity={28} tint={modo === 'escuro' ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />
+      <View className="absolute inset-0 items-center justify-center gap-3 px-6">
+        <Icone icone={Gem} tamanho={28} cor="primary" />
+        <Texto estilo="corpo" className="text-center font-forte">
+          {titulo}
+        </Texto>
+        <Botao titulo="Ver com o Homya Plus" pequeno onPress={() => setAberta(true)} />
+      </View>
+      <JanelaPlanos aberta={aberta} motivo={motivo} aoFechar={() => setAberta(false)} />
+    </View>
   );
 }
