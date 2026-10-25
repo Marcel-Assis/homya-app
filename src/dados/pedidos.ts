@@ -10,12 +10,16 @@ import { faltaParaRecuperar } from './regras/pontos';
 import { barraDaSurpresa } from './regras/perfil';
 import { pedidos, type Pedido } from './regras/pedidos';
 import { pedidosRev } from './regras/revisao';
+import { useCtxHabitos } from './habitos';
+import { diaDeMarcar, pedidoDaSemana } from './regras/habitos/mes';
+import { telaDe } from './regras/telas';
 
 export function usePedidos(visto: string): Pedido[] {
   const { dados } = useDados();
   const ctx = useCtxCasa();
   const { ctx: perfil, jogo } = usePerfil();
   const seq = useSequencia();
+  const ch = useCtxHabitos();
   return useMemo(() => {
     if (!ctx) return [];
     return pedidos({
@@ -33,7 +37,8 @@ export function usePedidos(visto: string): Pedido[] {
       filmes: dados.filmes,
       pessoasFilmes: dados.pessoasFilmes,
       revs: pedidosRev(dados.contas, dados.gastos, ctx.eu, id => dados.membros.find(m => m.user_id === id)?.display_name ?? 'Alguém'),
+      semana: ch ? pedidoDaSemana(ch, dados.notasSemana, diaDeMarcar(telaDe(dados.perfil.telas, 'hoje')), [(dados.perfil.stats as { created_at?: string } | null)?.created_at]) : null,
       visto,
     });
-  }, [ctx, jogo, seq, perfil, dados, visto]);
+  }, [ctx, ch, jogo, seq, perfil, dados, visto]);
 }

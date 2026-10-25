@@ -12,7 +12,7 @@ import { textoDoVence, tituloDa, venceEm, type Nota } from './notas';
 import { textoDaMissao, DUO_BONUS, type Missao } from './pontos';
 import type { PedidoRev, TipoRev } from './revisao';
 
-export type TipoDePedido = 'voto' | 'dupla' | 'sequencia' | 'nota' | 'carro' | 'surpresa' | 'filme' | 'tarefa' | 'revisao';
+export type TipoDePedido = 'voto' | 'dupla' | 'sequencia' | 'nota' | 'carro' | 'surpresa' | 'filme' | 'tarefa' | 'revisao' | 'semana';
 export type Pedido = {
   id: string;
   k: TipoDePedido;
@@ -51,6 +51,8 @@ export type Entrada = {
   pessoasFilmes: ParteDoFilme[];
   /* Dinheiro: os pedidos para ver um gasto ou uma conta */
   revs?: PedidoRev[];
+  /* "Como foi sua semana?" no dia de marcar e no seguinte, até marcar (pedidoDaSemana em habitos/mes.ts) */
+  semana?: { w: string; texto: string; sub: string } | null;
   /* quando você abriu o sino pela última vez (ISO) */
   visto: string;
   agora?: number;
@@ -151,6 +153,9 @@ export function pedidos(e: Entrada): Pedido[] {
     const r = semMinhaNota(e.filmes, e.pessoasFilmes, c.eu, hoje).find(m => diasEntre(String(m.watched_on).slice(0, 10), hoje) <= 1);
     if (r) out.push({ id: 'f' + r.id, k: 'filme', texto: `Sua nota para ${r.title}`, ref: r.id, hoje: false, ord: 3 });
   }
+
+  /* a nota da semana: só avisa (semPedido do PWA) */
+  if (e.semana) out.push({ id: 'sem' + e.semana.w, k: 'semana', texto: e.semana.texto, sub: e.semana.sub, hoje: false, ord: 3 });
 
   /* a tarefa que alguém da casa passou para você nos últimos 7 dias (só no sino) */
   const desde = agora - DIAS_DO_SINO * 864e5;

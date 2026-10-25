@@ -3,8 +3,9 @@
    No fim, o raro: Sua semana, Seu mês, os pausados e conquistados, as ideias e Respirar; e você (perfil e bordas, Homya Plus,
    Ajustes, Aparência), a ajuda (Ajuda, Novidades, Fale com a gente e Mensagens da equipe) e a conta (Minhas casas, alterar a senha,
    privacidade, termos, sair e excluir o cadastro, como as lojas pedem). Hábitos desligado em Ajustes some com a parte de cima. */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
 import { Calendar, ChartColumn, CircleHelp, Download, FileText, Gem, House, Inbox, KeyRound, Lightbulb, LogOut, MessageCircle, Megaphone, Palette, Plus, Settings, Shield, Sparkles, Trash2, Trophy, Wind } from 'lucide-react-native';
 
 import { Capa, Fichas, Grupo, Linha, Texto } from '@/components/ui';
@@ -49,6 +50,11 @@ export default function Eu() {
   const [planos, setPlanos] = useState<string | null>(null);
   const [habito, setHabito] = useState<AlvoHabito>(null);
   const [semana, setSemana] = useState<Periodo | null>(null);
+  /* o pedido "Como foi sua semana?" (sino e Hoje) abre a Sua semana: ?semana=<quando tocou>, para abrir de novo a cada toque */
+  const q = useLocalSearchParams<{ semana?: string }>();
+  useEffect(() => {
+    if (q.semana) setSemana('w');
+  }, [q.semana]);
   const [calma, setCalma] = useState<Habito | null>(null);
   const [luta, setLuta] = useState<Habito | null>(null);
   const [passado, setPassado] = useState(false);

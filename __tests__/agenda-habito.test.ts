@@ -31,5 +31,5 @@ test('corrida, luta e as matérias do estudo com dias', () => {
   expect(itensDaAgenda({ kind: 'run', title: 'Corrida', cfg: { wd: [1, 3] } })[0].t).toBe('Correr');
   expect(itensDaAgenda({ kind: 'fight', title: 'Jiu-jítsu', cfg: { wd: [4] } })[0].t).toBe('Jiu-jítsu');
   expect(itensDaAgenda({ kind: 'study', title: 'Estudo', cfg: { subj: [{ id: 's', n: 'Inglês', wd: [1] }, { id: 'x', n: 'Livre' }] } }).map(x => x.t)).toEqual(['Estudar Inglês']);
-  expect(itensDaAgenda({ kind: 'study', title: 'Estudo', cfg: { mode: 'cycle', subj: [{ id: 's', n: 'Inglês', wd: [1] }] } })).toEqual([]);
+  expect(itensDaAgenda({ kind: 'study', title: 'Estudo', cfg: { mode: 'cycle', subj: [{ id: 's', n: 'Inglês', wd: [1] }] } }).map(x => [x.t, x.wd.length])).toEqual([['Ciclo de estudos', 7]]);
 });

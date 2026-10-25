@@ -112,3 +112,9 @@ test('filmes: a sessão de hoje pede a sua resposta; já respondeu, some', () =>
   /* já respondeu: nada */
   expect(pedidos(entrada({ filmes: [f], pessoasFilmes: [{ movie_id: 'f', user_id: 'eu', going: true, rating: null }] }))).toEqual([]);
 });
+
+test('"Como foi sua semana?" só avisa (ord 3), no sino', () => {
+  const ps = pedidos(entrada({ semana: { w: '2026-10-13', texto: 'Como foi sua semana?', sub: '4 tarefas feitas · marque em um toque' } }));
+  expect(ps.map(p => [p.k, p.ord, p.hoje])).toEqual([['semana', 3, false]]);
+  expect(numeroDoSino(ps)).toBe(1);
+});

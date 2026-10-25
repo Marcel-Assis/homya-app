@@ -16,7 +16,8 @@ export function itensDaAgenda(g: H): ItemAgenda[] {
   if (g.kind === 'gym') return ((c.plan as { id: string; n: string; wd?: number[]; at?: string }[]) || []).filter(p => dias(p).length).map(p => ({ k: p.id, t: tarefaDoTreino(p.n), wd: dias(p), at: p.at || null }));
   if (g.kind === 'run' && dias(c).length) return [{ k: 'run', t: 'Correr', wd: dias(c) }];
   if (g.kind === 'fight' && dias(c).length) return [{ k: 'fight', t: g.title, wd: dias(c) }];
-  if (g.kind === 'study' && c.mode !== 'cycle') return ((c.subj as { id: string; n: string; wd?: number[] }[]) || []).filter(s => dias(s).length).map(s => ({ k: s.id, t: `Estudar ${s.n}`, wd: dias(s) }));
+  if (g.kind === 'study' && c.mode === 'cycle') return [{ k: 'cyc', t: 'Ciclo de estudos', wd: [0, 1, 2, 3, 4, 5, 6] }]; // a tarefa de todo dia no ciclo (STUDY_CYC)
+  if (g.kind === 'study') return ((c.subj as { id: string; n: string; wd?: number[] }[]) || []).filter(s => dias(s).length).map(s => ({ k: s.id, t: `Estudar ${s.n}`, wd: dias(s) }));
   return [];
 }
 export const temAgenda = (g: H) => itensDaAgenda(g).length > 0;
