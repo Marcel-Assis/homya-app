@@ -37,6 +37,11 @@ export default function Abas() {
             <Tabs.Screen name="carro" options={{ title: 'Carro' }} />
             <Tabs.Screen name="projeto/[id]" options={{ title: 'Projeto' }} getId={({ params }) => (params as { id?: string } | undefined)?.id} />
             <Tabs.Screen name="comodo/[id]" options={{ title: 'Cômodo' }} getId={({ params }) => (params as { id?: string } | undefined)?.id} />
+            {/* as páginas de Dinheiro (as dinâmicas, uma por conta, categoria ou objetivo, para o estado não passar de uma para outra) */}
+            <Tabs.Screen name="conta/[id]" options={{ title: 'Conta' }} getId={({ params }) => (params as { id?: string } | undefined)?.id} />
+            <Tabs.Screen name="dinheiro/gastos" options={{ title: 'Gastos' }} />
+            <Tabs.Screen name="dinheiro/categoria/[k]" options={{ title: 'Categoria' }} getId={({ params }) => (params as { k?: string } | undefined)?.k} />
+            <Tabs.Screen name="dinheiro/objetivo/[id]" options={{ title: 'Objetivo' }} getId={({ params }) => (params as { id?: string } | undefined)?.id} />
             {/* as páginas do Eu (cada uma precisa estar aqui: sem a linha, o endereço cai no Hoje) */}
             <Tabs.Screen name="eu/perfil/index" options={{ title: 'Perfil' }} />
             <Tabs.Screen name="eu/perfil/titulo" options={{ title: 'Título' }} />

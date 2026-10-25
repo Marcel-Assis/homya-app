@@ -1,5 +1,5 @@
 /* Homya Plus (a janela dos planos do PWA; no Eu, uma página): sempre no escuro, com a paleta da pessoa. No alto, o que muda; o período (Mensal ·
-   Anual, com quanto economiza); um cartão só, o Homya Plus da casa (Gus, 25/10); o que o Grátis tem; as perguntas. No celular, a assinatura é pela
+   Anual, com quanto economiza); um cartão só, o Homya Plus de quem assina, em todas as casas dela (Gus, 25/10); o que o Grátis tem; as perguntas. No celular, a assinatura é pela
    loja (src/dados/loja.ts): o preço vem da loja, o botão compra, e embaixo ficam Restaurar compras, Gerenciar assinatura e a
    frase da renovação, como a Apple e a Play pedem. Sem a loja (site, Expo Go), "Testar 7 dias grátis" só anota o interesse. */
 import { useEffect, useState } from 'react';
@@ -74,7 +74,7 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
       <View className="mb-6 items-center gap-2 pt-2">
         <Icone icone={Sparkles} tamanho={32} />
         <Texto estilo="tituloGrande" className="text-center font-leve">
-          Mais para a sua casa
+          O seu Plus, em todas as suas casas
         </Texto>
         <Texto tom="suave" className="text-center">
           {motivo || `Você está no ${PLAN_NAME[plano]}. Teste ${PLAN_TRIAL} dias grátis e cancele quando quiser.`}

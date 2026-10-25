@@ -41,7 +41,7 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   `Tela` (`voltar` com o nome de onde a pessoa veio, que recua pelo histórico; `aba` acende a aba onde a página mora; `direita` com
   "Editar"), a capa, até 4 seções no `Segmentado` e, no fim, o Acompanhamento. Janela fica para criar, mudar, pagar ou confirmar num
   passo. Rotas com o nome da coisa, no singular, dentro da aba quando só ela abre (`/eu/ajustes`), na raiz quando várias abrem (`/habito/[id]`).
-  Página nova = uma linha `Tabs.Screen` em `src/app/(abas)/_layout.tsx` (sem ela, o endereço aberto na web cai no Hoje).
+  Página nova = uma linha `Tabs.Screen` em `src/app/(abas)/_layout.tsx` (sem ela, o endereço aberto na web cai no Hoje); com item (`/habito/[id]`), `getId: ({ params }) => params?.id`, para o estado não passar de um item para outro.
 - **Acompanhamento e Plus** (Gus 25/10): tudo o que se faz é livre. Gráfico, média,
   evolução, comparação e o histórico mais antigo ficam atrás de `useTravas().graficos`, no lugar, nunca escondidos: o gráfico ou a seção de verdade dentro de `PreviaPlus`, borrada com o convite por cima (Gus 25/10); `LinhaPlus` só para os meses de antes (`histDesde`, `FRASE_HISTORICO`). No Grátis, o progresso do dia e da semana é livre, o histórico é o mês atual e há limite de 30 tarefas por fazer e 60 gastos por mês (`cheio`, `fraseDoLimite`).
 - PR em rascunho primeiro; ao marcar como pronto, o CI (`Testes`) roda uma vez. Merge pelo método "merge".

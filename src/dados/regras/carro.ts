@@ -111,7 +111,7 @@ export function carroVence(cs: Carro[], ls: Abastecimento[], its: ItemCarro[], k
 /* o que o carro gastou no mês: abastecimentos e gastos feitos; quem pagou conta no "Por pessoa" (o carro "só eu" não) */
 export function carroNoMes(cs: Carro[], ls: Abastecimento[], its: ItemCarro[], k: string, vale: (c: Carro) => boolean) {
   const c = carroDe(cs),
-    z = { v: 0, n: 0, por: {} as Record<string, number>, priv: !!c?.private };
+    z = { v: 0, n: 0, por: {} as Record<string, number>, priv: !!c?.private, l: [] as { d: string; t: string; v: number }[], nome: c?.name || 'Carro' };
   if (!c || !vale(c)) return z;
   const fim = somarMeses(k, 1),
     soma = (v: number, u?: string | null) => {
@@ -120,8 +120,10 @@ export function carroNoMes(cs: Carro[], ls: Abastecimento[], its: ItemCarro[], k
     };
   logs(c, ls)
     .filter(l => l.on_day >= k && l.on_day < fim)
-    .forEach(l => (z.n++, soma(Number(l.amount), l.paid_by || l.created_by)));
-  itensDo(c, its).forEach(it => historico(it).forEach(h => h.d >= k && h.d < fim && soma(Number(h.v) || 0, h.by)));
+    .forEach(l => (z.n++, soma(Number(l.amount), l.paid_by || l.created_by), z.l.push({ d: l.on_day, t: l.fuel === 'k' ? 'Recarga' : 'Abastecimento', v: Number(l.amount) })));
+  itensDo(c, its).forEach(it =>
+    historico(it).forEach(h => h.d >= k && h.d < fim && (soma(Number(h.v) || 0, h.by), z.l.push({ d: h.d, t: it.title || z.nome, v: Number(h.v) || 0 }))),
+  );
   z.v = Math.round(z.v * 100) / 100;
   return z;
 }

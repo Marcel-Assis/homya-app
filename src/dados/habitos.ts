@@ -8,6 +8,7 @@ import { useDados, type TudoDaCasa } from './dados';
 import { chamarFuncao, gravarLinha, novoId } from './fila';
 import { cadaQuantosDias, ehHabito, mesmaTarefa, pausar as pausaDe, tarefasDoHabito, type Ctx, type Entrada, type Habito } from './regras/habitos';
 import { comEtiqueta, comNota, notaDa, type NotaSemana } from './regras/habitos/mes';
+import { tarefasDoRegistro, tarefasParaConcluir } from './regras/habitos/tarefas';
 import { paraComparar } from './regras/medidas';
 import type { Tarefa } from './regras/hoje';
 
@@ -60,10 +61,22 @@ export function useHabitos() {
     [mudar, casaId],
   );
 
+  /* anotou hoje no hábito: a tarefa dele que vence hoje ou já passou ("Treino de pernas", "Correr", "Estudar Inglês") sai do Hoje,
+     concluída sem tempo, para nada somar de novo no hábito (goalTasksDone do PWA). n: quantas, para o aviso (textoDasTarefas) */
+  const concluirDoRegistro = useCallback(
+    (g: Habito, note: string | null | undefined, dia: string) => {
+      if (!eu || dia !== hojeStr()) return { n: 0, desfazer: () => {} };
+      const ts = tarefasParaConcluir(tarefasDoRegistro(g, { note }, dia), dados.tarefas, eu, dia);
+      const voltas = ts.map(t => concluir(t));
+      return { n: ts.length, desfazer: () => voltas.reverse().forEach(f => f()) };
+    },
+    [eu, dados.tarefas, concluir],
+  );
+
   /* um registro novo (o dia, a nota e o resto do registro em info: o dia do ciclo, as séries do treino) */
   const registrar = useCallback(
     (g: Habito, amount: number, o: { dia?: string; note?: string | null; info?: Record<string, unknown> | null } = {}) => {
-      if (!eu || !casaId) return { e: null, desfazer: () => {} };
+      if (!eu || !casaId) return { e: null, n: 0, desfazer: () => {} };
       const e: Entrada = {
         id: novoId(),
         goal_id: g.id,
@@ -75,9 +88,10 @@ export function useHabitos() {
         ...(o.info ? { info: o.info } : {}),
       };
       porEntrada(e);
-      return { e, desfazer: () => tirarEntrada(e.id) };
+      const t = amount > 0 || String(e.note || '').startsWith('@') ? concluirDoRegistro(g, e.note, e.on_day) : { n: 0, desfazer: () => {} };
+      return { e, n: t.n, desfazer: () => (t.desfazer(), tirarEntrada(e.id)) };
     },
-    [eu, casaId, porEntrada, tirarEntrada],
+    [eu, casaId, porEntrada, tirarEntrada, concluirDoRegistro],
   );
 
   /* o total do dia (água, humor, luta, respirar): muda o registro do dia, apaga com zero; água e luta somam no banco */
@@ -102,7 +116,10 @@ export function useHabitos() {
           ],
         }));
         chamarFuncao('goal_day_add', { p_goal: g.id, p_day: dia, p_delta: delta, p_id: id, p_op: novoId() }, casaId);
+        /* o primeiro treino de luta do dia conclui a tarefa de luta de hoje */
+        const t = g.kind === 'fight' && !(e && Number(e.amount) > 0) && novo > 0 ? concluirDoRegistro(g, null, dia) : null;
         return () => {
+          t?.desfazer();
           mudar(d => ({ ...d, entradas: e ? d.entradas.map(x => (x.id === id ? e : x)) : d.entradas.filter(x => x.id !== id) }));
           chamarFuncao('goal_day_add', { p_goal: g.id, p_day: dia, p_delta: -delta, p_id: id, p_op: novoId() }, casaId);
         };
@@ -123,7 +140,7 @@ export function useHabitos() {
       if (amount > 0 || info) return registrar(g, amount, { dia, note, info }).desfazer;
       return () => {};
     },
-    [eu, casaId, dados.entradas, mudar, porEntrada, tirarEntrada, registrar],
+    [eu, casaId, dados.entradas, mudar, porEntrada, tirarEntrada, registrar, concluirDoRegistro],
   );
 
   const apagarRegistro = useCallback(

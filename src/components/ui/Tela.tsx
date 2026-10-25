@@ -3,15 +3,17 @@
    Também é a página dedicada (Gus, 25/10): com `voltar`, o toque recua uma página pelo caminho que a pessoa fez (o menu guarda o
    histórico) e só vai ao endereço de `voltar` quando a página abriu direto (um link, o aviso no celular); `aba` diz qual aba do
    menu fica acesa enquanto ela está aberta. */
-import { useEffect, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import { useNavigation, useRouter, type Href } from 'expo-router';
+import { useNavigation, useRoute, useRouter, type Href } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SeloRede } from '@/components/SeloRede';
 import { Sino } from '@/components/Sino';
 import { VoceTopo } from '@/components/VoceTopo';
+import { chavesDo, chegouVoltando, nomeDoVoltar, type Caminho } from '@/lib/caminho';
+
 import { Icone } from './Icone';
 import { Texto } from './Texto';
 
@@ -30,24 +32,57 @@ type Props = {
   rolagem?: Ref<ComponentRef<typeof ScrollView>>;
 };
 
+/* o título de cada página aberta (pela chave da rota), para o voltar dizer de onde a pessoa veio; e o caminho da última vez */
+const titulos = new Map<string, string>();
+let antes: string[] = [];
+
 export function Tela({ titulo, contexto, cabecalho, direita, voltar, aba, children, rolagem }: Props) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const nav = useNavigation();
+  const rota = useRoute();
+  const sv = useRef<ComponentRef<typeof ScrollView>>(null);
+  useImperativeHandle(rolagem, () => sv.current!, []);
+  const [deOnde, setDeOnde] = useState(voltar?.[0]);
   useEffect(() => {
     if (aba) nav.setOptions({ aba });
   }, [nav, aba]);
+  /* a página dedicada abre no alto quando a pessoa chega nela (como no iPhone) e guarda a rolagem quando ela volta de uma
+     página de dentro; a aba guarda sempre. O voltar diz o nome de onde a pessoa veio (‹ Hoje, ‹ Eu, ‹ Treino) */
+  useEffect(() => {
+    titulos.set(rota.key, titulo);
+  }, [rota.key, titulo]);
+  useEffect(() => {
+    const aoEntrar = () => {
+      titulos.set(rota.key, titulo);
+      const agora = chavesDo(nav.getState() as Caminho);
+      if (voltar && !chegouVoltando(antes, agora)) sv.current?.scrollTo({ y: 0, animated: false });
+      antes = agora;
+      if (voltar) setDeOnde(nomeDoVoltar(agora, titulos, voltar[0]));
+    };
+    if (nav.isFocused()) aoEntrar();
+    return nav.addListener('focus', aoEntrar);
+  }, [nav, rota.key, titulo, voltar?.[0]]); // eslint-disable-line react-hooks/exhaustive-deps
+  /* a mesma página com outro item (outro hábito, outra conta): começa no alto */
+  const params = JSON.stringify(rota.params ?? null);
+  const primeira = useRef(true);
+  useEffect(() => {
+    if (primeira.current) primeira.current = false;
+    else if (voltar) sv.current?.scrollTo({ y: 0, animated: false });
+  }, [params]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <ScrollView ref={rolagem} className="flex-1 bg-background" contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 110, paddingHorizontal: 16 }}>
+    <ScrollView ref={sv} className="flex-1 bg-background" contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 110, paddingHorizontal: 16 }}>
       <View className="min-h-toque flex-row items-center justify-between">
         {voltar ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Voltar para ${voltar[0]}`}
+            accessibilityLabel={`Voltar para ${deOnde ?? voltar[0]}`}
             onPress={() => (router.canGoBack() ? router.back() : router.navigate(voltar[1]))}
             className="min-h-toque flex-row items-center">
             <Icone icone={ChevronLeft} tamanho={22} />
-            <Texto className="font-media">{voltar[0]}</Texto>
+            <Texto className="font-media" numberOfLines={1}>
+              {deOnde ?? voltar[0]}
+            </Texto>
           </Pressable>
         ) : (
           <Texto estilo="detalhe" tom="suave" numberOfLines={1} className="flex-1">

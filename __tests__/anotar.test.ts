@@ -1,5 +1,5 @@
 /* O Anotar: separa, adivinha o tipo e tira do texto o que entendeu. Hoje é terça, 21/10/2026. */
-import { adivinhar, faltaNaParte, lerQtd, lerQuando, lerTexto, parte, separar, tiposDe } from '../src/dados/regras/anotar';
+import { adivinhar, faltaNaParte, foraDoLimite, lerQtd, lerQuando, lerTexto, parte, separar, tiposDe } from '../src/dados/regras/anotar';
 
 const H = '2026-10-21';
 const ctx = { lista: ['Leite'], frequentes: ['Ração do Thor'] };
@@ -76,4 +76,14 @@ describe('gasto e abastecimento', () => {
     expect(tiposDe(ctx).map(t => t[0])).not.toContain('abastecer');
     expect(tiposDe(c).map(t => t[0])).toContain('abastecer');
   });
+});
+
+test('no Grátis, a tarefa e o gasto que passam do limite ficam de fora; compra, conta e o que já existe não contam', () => {
+  const ps = ['lixo terça', 'regar plantas', 'almoço 25', 'leite', 'pão', 'uber 18'].map((b, i) => parte(b, (['tarefa', 'tarefa', 'gasto', 'compra', 'compra', 'gasto'] as const)[i], ctx, H));
+  /* cabe mais 1 tarefa e 1 gasto */
+  expect([...foraDoLimite(ps, () => 1)]).toEqual([1, 5]);
+  /* no limite: só as compras entram ('leite' já está na lista e também não conta) */
+  expect([...foraDoLimite(ps, () => 0)]).toEqual([0, 1, 2, 5]);
+  /* sem limite (Plus ou planos desligados) */
+  expect(foraDoLimite(ps, () => Infinity).size).toBe(0);
 });
