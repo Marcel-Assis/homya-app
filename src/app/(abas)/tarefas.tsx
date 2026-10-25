@@ -17,14 +17,15 @@ import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/Ja
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
 import { useAcoesDaTarefa } from '@/components/tarefas/acoes';
 import { useTarefas } from '@/dados/tarefas';
-import { FiltroFichas, Grupo, Icone, Linha, LinhaItem, Segmentado, SetaQueGira, Texto, Vazio, Troca, abrindo, useAviso } from '@/components/ui';
+import { Barras, FiltroFichas, Grupo, Icone, Linha, LinhaItem, Segmentado, SetaQueGira, Texto, Vazio, Troca, abrindo, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { textoDoTempo, useCronometro } from '@/dados/cronometro';
 import { useDados } from '@/dados/dados';
-import { agrupar, atrasadasDe, comExtras, detalheDaTarefa, filtrar, porDia, type Filtro } from '@/dados/regras/tarefas';
+import { acompanhamentoDeTarefas, agrupar, atrasadasDe, comExtras, detalheDaTarefa, filtrar, porDia, type Filtro } from '@/dados/regras/tarefas';
 import { proximaIda } from '@/dados/regras/compras';
 import { projetosDe } from '@/dados/regras/projetos';
-import { blocosDoHoje, type Compromisso, type Tarefa } from '@/dados/regras/hoje';
+import { blocosDoHoje, venceu, type Compromisso, type Tarefa } from '@/dados/regras/hoje';
+import { PreviaPlus } from '@/components/eu/Plus';
 import { diaLocal, hojeStr, hora, somarDias } from '@/lib/datas';
 
 export default function Tarefas() {
@@ -230,7 +231,8 @@ export default function Tarefas() {
               : null}
           </Grupo>
         ) : null}
-        {/* zona 6: o raro, no fim */}
+        {/* zona 6: o acompanhamento; depois o raro, no fim */}
+        {vista === 'lista' && eu ? <Acompanhamento /> : null}
         {vista === 'lista' ? (
           <Grupo>
             <Linha icone={ClipboardList} titulo="Projetos" valor={nProjetos ? String(nProjetos) : undefined} aoTocar={() => setProjetos(true)} />
@@ -267,5 +269,30 @@ function LinhaAtrasadas({ ts, mover }: { ts: Tarefa[]; mover: (ts: Tarefa[], dia
         </Texto>
       </Pressable>
     </View>
+  );
+}
+
+/* o Acompanhamento (Gus 25/10, "Páginas dedicadas"): o número da semana é livre; as semanas no gráfico, com a média, no Plus */
+function Acompanhamento() {
+  const { dados, eu } = useDados();
+  const hoje = hojeStr();
+  const A = useMemo(() => acompanhamentoDeTarefas(dados.conclusoes, eu ?? '', hoje), [dados.conclusoes, eu, hoje]);
+  const atrasadas = useMemo(() => (eu ? filtrar(dados.tarefas, 'seu', eu, dados.membros).filter(t => venceu(t, hoje)).length : 0), [dados.tarefas, dados.membros, eu, hoje]);
+  const junto = dados.membros.length > 1;
+  return (
+    <>
+      <Grupo rotulo="Acompanhamento" brilho>
+        <Linha titulo="Feitas por você na semana" valor={String(A.minhas)} />
+        <Linha titulo="Atrasadas" valor={String(atrasadas)} />
+        {junto && A.parte != null ? <Linha titulo="Sua parte na casa" valor={`${Math.round(A.parte * 100)}%`} /> : null}
+      </Grupo>
+      <PreviaPlus titulo="As suas semanas, com a média" motivo="O gráfico das suas semanas e a média são do Homya Plus.">
+        <Grupo rotulo="Por semana">
+          <View className="px-2 py-3">
+            <Barras itens={A.barras} media={A.media} rotulo="Tarefas feitas por semana" />
+          </View>
+        </Grupo>
+      </PreviaPlus>
+    </>
   );
 }

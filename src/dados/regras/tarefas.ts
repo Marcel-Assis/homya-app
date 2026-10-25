@@ -535,3 +535,26 @@ export function previsaoDoDia(ts: Pick<Tarefa, 'id' | 'title'>[], cs: { title: s
   }
   return known ? { min: Math.max(1, Math.round(min)), known, n: ts.length } : null;
 }
+
+/* o Acompanhamento no fim de Tarefas (Gus 25/10): o que você fez nesta semana (de segunda a hoje), a sua parte no que a casa fez
+   (o pessoal não entra na casa) e as últimas n semanas para o gráfico, com a média das que já fecharam */
+type Conc = { user_id: string; completed_at: string; private?: boolean | null };
+export function acompanhamentoDeTarefas(cs: Conc[], eu: string, hoje: string, n = 8) {
+  const seg = somarDias(hoje, -((new Date(`${hoje}T12:00:00`).getDay() + 6) % 7));
+  const daSemana = (de: string) => cs.filter(c => {
+    const d = diaLocalDe(c.completed_at);
+    return d >= de && d < somarDias(de, 7);
+  });
+  const agora = daSemana(seg);
+  const minhas = agora.filter(c => c.user_id === eu).length;
+  const casa = agora.filter(c => !c.private);
+  const parte = casa.length ? casa.filter(c => c.user_id === eu).length / casa.length : null;
+  const barras = Array.from({ length: n }, (_, i) => {
+    const de = somarDias(seg, -7 * (n - 1 - i));
+    const v = daSemana(de).filter(c => c.user_id === eu).length;
+    return { rotulo: `${de.slice(8, 10)}/${de.slice(5, 7)}`, v, dica: `${v} ${v === 1 ? 'feita' : 'feitas'} na semana de ${de.slice(8, 10)}/${de.slice(5, 7)}` };
+  });
+  const fechadas = barras.slice(0, -1);
+  const media = fechadas.length ? fechadas.reduce((s, b) => s + b.v, 0) / fechadas.length : 0;
+  return { minhas, parte, barras, media };
+}
