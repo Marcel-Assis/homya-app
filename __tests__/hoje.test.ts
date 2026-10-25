@@ -1,6 +1,7 @@
 /* O Hoje: só o que é seu, na ordem certa (venceu, com hora, sem hora), e o "Agora". Hoje é terça, 21/10/2026, 9h. */
-import { cortar, maeQueFecha, montarHoje, type Conta, type Dados, type Tarefa } from '../src/dados/regras/hoje';
-import { filmesNoHoje } from '../src/dados/regras/hoje-mais';
+import { cortar, maeQueFecha, montarHoje, resumoDoDia, textoDoResumo, type Conta, type Dados, type Tarefa } from '../src/dados/regras/hoje';
+import { contasPagasHoje, etapasFeitasHoje, etapasNoHoje, filmesNoHoje, habitosFeitosHoje, linhaDoMercado } from '../src/dados/regras/hoje-mais';
+import type { Ctx as HCtx, Habito } from '../src/dados/regras/habitos';
 
 const EU = 'eu', H = '2026-10-21';
 const t = (o: Partial<Tarefa>): Tarefa => ({ id: o.title ?? 'x', household_id: 'c', title: 'x', due_date: H, due_time: null, status: 'open', assigned_to: null, private: false, recurrence_days: null, ...o });
@@ -106,6 +107,26 @@ test('o dia da faxina mostra quantos passos são seus e ainda faltam', () => {
   expect(L.detalhe).toEqual(['9h', '2 passos seus']);
 });
 
+test('resumo do dia: o que já foi feito, o que venceu e a próxima com hora; o compromisso não conta como coisa a fazer', () => {
+  const d = base({
+    tarefas: [t({ title: 'Ontem', due_date: '2026-10-20' }), t({ title: 'Cedo', due_time: '07:00:00' }), t({ title: 'Remédio', due_time: '21:00:00' }), t({ title: 'Sem hora' })],
+    compromissos: [{ id: 'e', title: 'Dentista', on_day: H, at_time: '15:30:00', end_day: null, private: false, created_by: 'ma', yearly: false }],
+    conclusoes: [{ id: 'k', task_id: 'z', title: 'Louça', user_id: EU, completed_at: '2026-10-21T08:00:00' }, { id: 'k2', task_id: 'y', title: 'Sala', user_id: 'ma', completed_at: '2026-10-21T08:00:00' }],
+  });
+  const r = resumoDoDia(montarHoje(d, EU, H, 540), 1, 540);
+  expect(r).toMatchObject({ feitas: 2, total: 6, venceu: 1 });
+  expect(r.proxima?.titulo).toBe('Dentista');
+  expect(textoDoResumo(r)).toEqual({ titulo: '2 de 6 feitas', linha: '1 venceu · depois: Dentista, 15h30', botao: null });
+});
+
+test('resumo do dia: nada feito, tudo feito e o dia livre', () => {
+  const h = montarHoje(base({ tarefas: [t({ title: 'Sem hora' })] }), EU, H, 540);
+  expect(textoDoResumo(resumoDoDia(h, 0, 540))).toEqual({ titulo: '1 para hoje', linha: 'Comece por: Sem hora', botao: null });
+  const feito = montarHoje(base({ conclusoes: [{ id: 'k', task_id: 'z', title: 'Louça', user_id: EU, completed_at: '2026-10-21T08:00:00' }] }), EU, H, 540);
+  expect(textoDoResumo(resumoDoDia(feito, 0, 540))).toEqual({ titulo: 'Tudo feito por hoje', linha: 'Você fez 1 hoje. Bom trabalho.', botao: null });
+  expect(textoDoResumo(resumoDoDia(montarHoje(base({}), EU, H, 540), 0, 540)).titulo).toBe('Seu dia está livre');
+});
+
 /* tarefa com tarefas dentro (blockRowHtml do PWA): a mãe com as de dentro de hoje; a feita por alguém da casa continua, riscada */
 test('a mãe junta as de dentro; a que o Marcel fez hoje continua no meu Hoje', () => {
   const mae = t({ title: 'Arrumar a casa', due_time: '08:00:00', opts: { b: true } });
@@ -139,4 +160,67 @@ test('concluir a última de dentro encerra a mãe (a que repete, não)', () => {
   expect(maeQueFecha(a, [mae, a, { ...b2, status: 'done' }])?.title).toBe('Mãe');
   expect(maeQueFecha(a, [mae, a, { ...b2, status: 'done', recurrence_days: 7 }])).toBeNull();
   expect(maeQueFecha(a, [{ ...mae, recurrence_days: 7 }, a])).toBeNull();
+});
+
+test('linha do mercado: o dia, quanto deve dar e quanto passa da verba; a ida que passou fica em vermelho', () => {
+  const lista = [
+    { id: '1', title: 'Leite', quantity: null, checked: false },
+    { id: '2', title: 'Café', quantity: null, checked: false },
+    { id: '3', title: 'Pão', quantity: null, checked: true },
+  ] as Parameters<typeof linhaDoMercado>[1];
+  const precos = new Map([['leite', { preco: 54.9 }], ['cafe', { preco: 21.5 }]]) as unknown as Parameters<typeof linhaDoMercado>[2];
+  const m = { dia: '2026-10-22', hora: null, repete: null, val: null };
+  expect(linhaDoMercado(m, lista, precos, null, H)).toEqual({ titulo: 'Mercado amanhã', detalhe: ['2 itens · uns R$ 76'], estado: 'normal' });
+  expect(linhaDoMercado(m, lista, precos, 50, H)).toMatchObject({ detalhe: ['R$ 27 acima da verba', '2 itens · uns R$ 76'], estado: 'atrasado' });
+  expect(linhaDoMercado({ ...m, dia: '2026-10-18' }, lista, precos, null, H)).toMatchObject({ titulo: 'Mercado', detalhe: ['era 18/10', '2 itens · uns R$ 76'] });
+  expect(linhaDoMercado(m, lista.slice(2), precos, null, H)).toBeNull();
+});
+
+test('dia sem nada a fazer: leva a Tarefas quando há tarefa nos próximos dias; o dependente espera a casa; só compromisso, "Nenhuma tarefa hoje"', () => {
+  const livre = resumoDoDia(montarHoje(base({}), EU, H, 540), 0, 540);
+  expect(textoDoResumo(livre, { outrosDias: true, podeCriar: true })).toMatchObject({ titulo: 'Seu dia está livre', botao: 'tarefas' });
+  expect(textoDoResumo(livre, { outrosDias: false, podeCriar: false })).toEqual({ titulo: 'Seu dia está livre', linha: 'Quando combinarem uma tarefa com você, ela aparece aqui.', botao: null });
+  const comp = montarHoje(base({ compromissos: [{ id: 'e', title: 'Dentista', on_day: H, at_time: '15:30:00', end_day: null, private: false, created_by: EU, yearly: false }] }), EU, H, 540);
+  expect(textoDoResumo(resumoDoDia(comp, 0, 540))).toEqual({ titulo: 'Nenhuma tarefa hoje', linha: 'depois: Dentista, 15h30', botao: 'anotar' });
+});
+
+test('o que está com você vem antes do que é de qualquer pessoa, no mesmo grupo', () => {
+  const h = montarHoje(base({ tarefas: [t({ title: 'Da casa' }), t({ title: 'Minha', assigned_to: EU }), t({ title: 'Velha da casa', due_date: '2026-10-19' }), t({ title: 'Velha minha', due_date: '2026-10-20', assigned_to: EU })] }), EU, H, 540);
+  expect(h.itens.map(i => i.titulo)).toEqual(['Velha minha', 'Velha da casa', 'Minha', 'Da casa']);
+});
+
+test('o resumo do dia não conta duas vezes o hábito marcado pela tarefa, nem a conta adiantada', () => {
+  const H = '2026-10-25';
+  const run = { id: 'r', kind: 'run', title: 'Corrida', created_by: 'eu', status: 'active', created_at: '2026-10-01', cfg: { wd: [0] } } as unknown as Habito;
+  const lido = { id: 'l', kind: 'read', title: 'Ler', created_by: 'eu', status: 'active', created_at: '2026-10-02', cfg: {} } as unknown as Habito;
+  const e = (goal_id: string) => ({ id: goal_id + '1', goal_id, user_id: 'eu', amount: 1, note: '', on_day: H, created_at: '' });
+  const c = { eu: 'eu', hoje: H, habitos: [run, lido], entradas: [e('r'), e('l')], membros: [{ user_id: 'eu', role: 'adult' }], tarefas: [], conclusoes: [] } as unknown as HCtx;
+  expect(habitosFeitosHoje(c, [])).toBe(2);
+  const correu = [{ id: 'c', task_id: 't', title: 'Correr', user_id: 'eu', completed_at: H + 'T07:00:00Z', points: 5 }] as unknown as Parameters<typeof habitosFeitosHoje>[2];
+  expect(habitosFeitosHoje(c, [], correu)).toBe(1);
+
+  const luz = { id: 'b', due_day: 20 } as unknown as Parameters<typeof contasPagasHoje>[0][number];
+  const pg = (month: string, paid_by = 'eu') => ({ id: month, bill_id: 'b', month, amount: 100, paid: true, paid_by, paid_on: H + 'T10:00:00Z' });
+  expect(contasPagasHoje([luz], [pg('2026-10-01')], 'eu', H)).toBe(1);
+  /* a de novembro paga adiantada e a que outra pessoa pagou não estavam no seu Para hoje */
+  expect(contasPagasHoje([luz], [pg('2026-11-01'), pg('2026-10-01', 'ma')], 'eu', H)).toBe(0);
+});
+
+test('a etapa de projeto que vence hoje ou venceu entra em Para hoje, com o nome do projeto; a marcada hoje conta como feita', () => {
+  const H = '2026-10-25';
+  const p = { id: 'p', kind: 'steps', title: 'Reforma', created_by: 'eu', status: 'active', created_at: '2026-10-01', steps: [{ id: 'a', t: 'Piso', d: H }, { id: 'b', t: 'Pintar', d: '2026-10-20' }, { id: 'c', t: 'Box', d: '2026-10-28' }] } as unknown as Habito;
+  const it = etapasNoHoje([p], 'eu', H, [], []);
+  expect(it.map(i => [i.titulo, i.detalhe, i.estado])).toEqual([
+    ['Pintar', ['venceu 20/10', 'Reforma'], 'atrasado'],
+    ['Piso', ['Reforma'], 'normal'],
+  ]);
+  const h = montarHoje(base({}), EU, H, 600, { etapas: it });
+  expect(h.itens.map(i => i.titulo)).toEqual(['Pintar', 'Piso']);
+  const feita = { id: 'e', goal_id: 'p', user_id: 'eu', amount: 1, note: 'a', on_day: H, created_at: H + 'T10:00:00Z' };
+  expect(etapasNoHoje([p], 'eu', H, [feita], []).map(i => i.titulo)).toEqual(['Pintar']);
+  expect(etapasFeitasHoje([p], 'eu', H, [feita], [])).toBe(1);
+  expect(etapasFeitasHoje([p], 'eu', H, [{ ...feita, user_id: 'ma' }], [])).toBe(0);
+  /* ligada a uma tarefa: a tarefa já representa a etapa, então não aparece duas vezes */
+  const ligada = { ...p, steps: [{ id: 'a', t: 'Piso', d: H, link: { k: 'task', title: 'Piso', at: H } }] } as unknown as Habito;
+  expect(etapasNoHoje([ligada], 'eu', H, [], [])).toEqual([]);
 });

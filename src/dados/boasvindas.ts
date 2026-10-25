@@ -45,7 +45,9 @@ export async function comecarCasa(
         }
       : { erro: 'Não deu para criar a casa agora. Tente de novo.' };
   }
+  /* quem entrou por convite também vê os primeiros passos (a casa é nova neste aparelho), na ordem padrão */
   if (c === 'criar') await aplicar(id, r, eu);
+  else await gravar(chaveMetas(id), []);
   /* quem mora junto: a janela "Casa criada!" pede o convite uma vez */
   if (c === 'criar' && !aplicarDe(r).sozinho) pedirConvite(id);
   return { id };

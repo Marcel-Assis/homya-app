@@ -19,3 +19,11 @@ export function useTela(t: 'hoje' | 'casa' | 'compras') {
   );
   return { ligado, trocar };
 }
+
+/* "O que é meu" (focoEu do PWA, Editar Hoje › O Homya mostra primeiro): só com mais gente na casa. Mora aqui para Casa e Dinheiro
+   perguntarem sem importar do Hoje */
+export function useFocoEu() {
+  const { dados } = useDados();
+  const { ligado } = useTela('hoje');
+  return dados.membros.length > 1 && ligado('foco', false);
+}
