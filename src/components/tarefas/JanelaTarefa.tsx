@@ -97,7 +97,7 @@ const minDaHora = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 
 const ordenado = (ds: number[]) => [...new Set(ds)].sort().join('');
 
 function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: () => void }) {
-  const { dados, eu, concluir } = useDados();
+  const { dados, eu, concluir, feita } = useDados();
   const { criar, salvar, excluir, pular, marcarPasso } = useTarefas();
   const aviso = useAviso();
   const hoje = hojeStr();
@@ -170,7 +170,7 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
             aoTocar={() => {
               if (!gravar()) return;
               aoFechar();
-              aviso(`Feita: ${f.titulo.trim() || t.title}`, {
+              aviso(feita(t, f.titulo.trim() || t.title), {
                 desfazer: concluir(t),
               });
             }}
@@ -618,7 +618,7 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
             rotulo={`Concluir ${t.title}`}
             aoTocar={() => {
               aoFechar();
-              aviso(`Feita: ${t.title}`, { desfazer: concluir(t) });
+              aviso(feita(t), { desfazer: concluir(t) });
             }}
           />
           <View className="flex-1 pt-1.5">
@@ -659,7 +659,7 @@ const TEMPOS: [number, string][] = [
   [60, '1 h'],
 ];
 function Concluir({ t, aoFeito, contorno }: { t: Tarefa; aoFeito: () => void; contorno?: boolean }) {
-  const { dados, eu, concluir } = useDados();
+  const { dados, eu, concluir, feita } = useDados();
   const aviso = useAviso();
   const crono = useCronometro(true);
   const [tempo, setTempo] = useState(false);

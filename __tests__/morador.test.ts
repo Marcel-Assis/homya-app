@@ -1,5 +1,5 @@
 /* O perfil de outro morador (nível de acesso) e a liga vista de fora (o resultado da semana e a borda de quem é de outra casa) */
-import { erroDoAcesso, permDe, podeMudarAcesso } from '../src/dados/regras/acesso';
+import { erroDoAcesso, permDe, podeMudarAcesso, pontosEsperam, textoDeFeita } from '../src/dados/regras/acesso';
 import { linhasDoResultado } from '../src/dados/regras/ligas';
 import { bordaDeFora } from '../src/dados/regras/perfil';
 
@@ -45,4 +45,14 @@ test('borda de quem é de outra casa: a do nível, a especial ou a do nível qua
   expect(bordaDeFora(7, 3)).toBe(3);
   expect(bordaDeFora(11, 1)).toBe(11);
   expect(bordaDeFora(120, 1)).toBe(120);
+});
+
+test('os pontos do dependente sem "Ganhar pontos sem o ok" esperam um responsável; a só sua não espera', () => {
+  const dep = { user_id: 'k', role: 'dependent', perms: { task_ok: false } };
+  expect(pontosEsperam(dep, { private: false })).toBe(true);
+  expect(pontosEsperam(dep, { private: true })).toBe(false);
+  expect(pontosEsperam({ ...dep, perms: { task_ok: true } }, {})).toBe(false);
+  expect(pontosEsperam({ user_id: 'a', role: 'admin' }, {})).toBe(false);
+  expect(textoDeFeita('Louça', true, 10)).toBe('Feita! Os 10 pts valem quando um responsável aprovar');
+  expect(textoDeFeita('Louça', false, 10)).toBe('Feita: Louça');
 });

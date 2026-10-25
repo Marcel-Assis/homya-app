@@ -12,7 +12,7 @@ import { useAcoesDaTarefa } from './acoes';
 type Bloco = Extract<ItemHoje, { tipo: 'bloco' }>;
 
 export function LinhaBloco({ i, aoAbrir }: { i: Bloco; aoAbrir: (t: Tarefa) => void }) {
-  const { dados, eu, concluir, desconcluir } = useDados();
+  const { dados, eu, concluir, feita, desconcluir } = useDados();
   const aviso = useAviso();
   const acoes = useAcoesDaTarefa();
   const nome = (u: string) => (u === eu ? 'você' : (dados.membros.find(m => m.user_id === u)?.display_name.split(' ')[0] ?? 'alguém'));
@@ -45,7 +45,7 @@ export function LinhaBloco({ i, aoAbrir }: { i: Bloco; aoAbrir: (t: Tarefa) => v
             titulo={k.title}
             detalhe={k.due_time ? [hora(k.due_time.slice(0, 5))] : []}
             rotuloConcluir={`Concluir ${k.title}`}
-            aoConcluir={() => aviso(`Feita: ${k.title}`, { desfazer: concluir(k) })}
+            aoConcluir={() => aviso(feita(k), { desfazer: concluir(k) })}
             aoTocar={() => aoAbrir(k)}
             acoes={acoes(k)}
           />

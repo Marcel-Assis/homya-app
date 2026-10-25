@@ -40,6 +40,8 @@ export type Conclusao = {
   on_time?: boolean | null;
   private?: boolean | null;
   minutes?: number | null;
+  /* os pontos que esperam o ok de um responsável (dependente sem "Ganhar pontos sem o ok"); points fica 0 até lá */
+  held?: number | null;
 };
 /* concluir por outra pessoa (ou a dois), num dia que já passou, com o tempo que levou (o cid é o id da conclusão no aparelho) */
 export type ComoConcluir = { por?: string[]; dia?: string; minutos?: number; cid?: string; junto?: string[] };

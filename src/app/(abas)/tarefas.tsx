@@ -8,6 +8,7 @@ import { CalendarDays, Check, ClipboardList, Lightbulb, ListChecks, Plus, Shoppi
 
 import { useAbrirAnotar } from '@/components/Anotar';
 import { JanelaFilmes } from '@/components/casa/Filmes';
+import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
 import { VistaDia, VistaMes } from '@/components/tarefas/Agenda';
 import { JanelaIdeias } from '@/components/tarefas/Ideias';
 import { JanelaProjetos } from '@/components/tarefas/Projetos';
@@ -28,7 +29,7 @@ import { diaLocal, hojeStr, hora, somarDias } from '@/lib/datas';
 
 export default function Tarefas() {
   const { de, abrir: abrirPagina } = useLocalSearchParams<{ de?: string; abrir?: string }>();
-  const { dados, eu, concluir, desconcluir } = useDados();
+  const { dados, eu, concluir, feita, desconcluir } = useDados();
   const { moverAtrasadas } = useTarefas();
   const aviso = useAviso();
   const anotar = useAbrirAnotar();
@@ -39,6 +40,7 @@ export default function Tarefas() {
   const [alvo, setAlvo] = useState<AlvoTarefa>(null);
   const [comp, setComp] = useState<AlvoCompromisso>(null);
   const [filme, setFilme] = useState<string | null>(null);
+  const [habito, setHabito] = useState<AlvoHabito>(null);
   const [ideias, setIdeias] = useState(false);
   const [projetos, setProjetos] = useState(false);
   useEffect(() => {
@@ -59,7 +61,7 @@ export default function Tarefas() {
     () => comExtras(porDia(juntas.soltas, hoje), filtro === 'casa' ? dados.compromissos.filter(e => !e.private) : dados.compromissos, { dia: ida, hora: dados.mercado.hora, n: nLista }, hoje, eu ?? ''),
     [juntas, hoje, dados.compromissos, ida, dados.mercado.hora, nLista, eu, filtro],
   );
-  const abrir = { tarefa: (t: Tarefa | null, d?: string) => setAlvo({ t, dia: d }), compromisso: (e: Compromisso | null, d?: string) => setComp({ e, dia: d }), filme: (id: string) => setFilme(id) };
+  const abrir = { tarefa: (t: Tarefa | null, d?: string) => setAlvo({ t, dia: d }), compromisso: (e: Compromisso | null, d?: string) => setComp({ e, dia: d }), filme: (id: string) => setFilme(id), habito: (id: string) => setHabito({ id }) };
   const feitas = dados.conclusoes.filter(c => c.user_id === eu && diaLocal(c.completed_at) === hoje);
   /* as de dentro já feitas hoje por qualquer pessoa da casa, riscadas dentro da mãe, como no Hoje */
   const feitasDentro = useMemo(() => new Map(eu ? blocosDoHoje(dados, eu, hoje).blocos.map(b => [b.mae.id, b.feitas]) : []), [dados, eu, hoje]);
@@ -100,7 +102,7 @@ export default function Tarefas() {
 
       {/* trocar Lista · Dia · Mês ou de quem: o que vem abaixo entra num fade curto */}
       <Troca chave={`${vista}-${filtro}`}>
-        {vista === 'dia' ? <VistaDia tarefas={minhas} dia={dia} aoDia={setDia} abrir={abrir} /> : vista === 'mes' ? <VistaMes tarefas={minhas} dia={dia} aoDia={setDia} abrir={abrir} /> : null}
+        {vista === 'dia' ? <VistaDia tarefas={minhas} dia={dia} aoDia={setDia} abrir={abrir} aoLista={() => setVista('lista')} /> : vista === 'mes' ? <VistaMes tarefas={minhas} dia={dia} aoDia={setDia} abrir={abrir} /> : null}
 
         {vista !== 'lista' ? null : grupos.length ? (
           grupos.map(g => (
@@ -134,7 +136,7 @@ export default function Tarefas() {
                       detalhe={eu ? detalheDaTarefa(t, eu, dados.membros, hoje) : []}
                       estado={g.atrasado ? 'atrasado' : 'normal'}
                       rotuloConcluir={`Concluir ${t.title}`}
-                      aoConcluir={() => aviso(`Feita: ${t.title}`, { desfazer: concluir(t) })}
+                      aoConcluir={() => aviso(feita(t), { desfazer: concluir(t) })}
                       aoTocar={() => setAlvo({ t })}
                       acoes={acoes(t)}
                     />
@@ -174,7 +176,7 @@ export default function Tarefas() {
                           detalhe={eu ? detalheDaTarefa(k, eu, dados.membros, hoje) : []}
                           estado={k.due_date < hoje ? 'atrasado' : 'normal'}
                           rotuloConcluir={`Concluir ${k.title}`}
-                          aoConcluir={() => aviso(`Feita: ${k.title}`, { desfazer: concluir(k) })}
+                          aoConcluir={() => aviso(feita(k), { desfazer: concluir(k) })}
                           aoTocar={() => setAlvo({ t: k })}
                           acoes={acoes(k)}
                         />
@@ -212,6 +214,8 @@ export default function Tarefas() {
                   <LinhaItem
                     key={c.id}
                     titulo={c.title}
+                    detalhe={c.held ? ['esperando o ok'] : []}
+                    estado={c.held ? 'hoje' : 'normal'}
                     feito
                     rotuloConcluir={`Desmarcar ${c.title}`}
                     aoDesmarcar={() => (desconcluir(c), aviso(`${c.title}: volta para a lista`))}
@@ -233,6 +237,7 @@ export default function Tarefas() {
       <JanelaProjetos aberta={projetos} aoFechar={() => setProjetos(false)} />
       <JanelaTarefa alvo={alvo} aoFechar={() => setAlvo(null)} />
       <JanelaCompromisso alvo={comp} aoFechar={() => setComp(null)} />
+      <JanelaHabito alvo={habito} aoFechar={() => setHabito(null)} />
       <JanelaFilmes aberta={!!filme} filme={filme ?? undefined} aoFechar={() => setFilme(null)} />
     </Tela>
   );

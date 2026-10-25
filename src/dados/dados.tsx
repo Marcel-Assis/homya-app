@@ -16,6 +16,7 @@ import { carroDe, type Abastecimento, type Carro, type ItemCarro } from './regra
 import { centavos, tipoDoGasto, type Acerto, type Aporte, type Cotacao, type Extra, type Gasto, type ParteConta, type Renda } from './regras/dinheiro';
 import type { Lancamento, Objetivo } from './regras/guardar';
 import { tipoDaConta, type PlanoDinheiro } from './regras/plano';
+import { pontosEsperam, textoDeFeita } from './regras/acesso';
 import { maeQueFecha, type ComoConcluir, type Conclusao, type Conta, type Dados, type ItemHoje, type Pagamento, type Tarefa } from './regras/hoje';
 import { ehHabito, type Entrada, type Habito } from './regras/habitos/base';
 import type { NotaSemana } from './regras/habitos/mes';
@@ -189,6 +190,8 @@ type Ctx = {
   doBanco: boolean;
   eu: string | null;
   concluir: (t: Tarefa, o?: ComoConcluir) => () => void;
+  /* o aviso de feita da tarefa ("Feita: X", ou que os pontos esperam o ok de um responsável) */
+  feita: (t: Tarefa, titulo?: string) => string;
   /* desfazer a conclusão de uma feita hoje (o círculo das feitas): volta a ficar aberta, sem os pontos */
   desconcluir: (c: Conclusao) => void;
   pagar: (i: Extract<ItemHoje, { tipo: 'conta' }>) => () => void;
@@ -225,7 +228,7 @@ async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | 
     todas(() =>
       supabase
         .from('completions')
-        .select('id,task_id,title,user_id,completed_at,logged_by,points,on_time,minutes,private')
+        .select('id,task_id,title,user_id,completed_at,logged_by,points,on_time,minutes,private,held')
         .gte('completed_at', d120)
         .order('completed_at', { ascending: false })
         .order('id'),
@@ -486,13 +489,16 @@ export function DadosProvider({ children }: { children: ReactNode }) {
       const quando = o.dia && o.dia !== hojeStr() ? `${o.dia}T12:00:00` : agora;
       /* os pontos e o prazo, como o banco grava (complete_task): a capa da Casa soma na hora; feita a dois, cada um leva a sua parte */
       const pts = Math.round((t.points ?? 0) / por.length);
+      /* dependente sem "Ganhar pontos sem o ok": nasce com 0 pts e os pontos em held, até um responsável aprovar */
+      const espera = pontosEsperam(atual.current.membros.find(m => m.user_id === eu), t);
       const cs: Conclusao[] = por.map((u, i) => ({
         id: i === 0 && o.cid ? o.cid : novoId(),
         task_id: t.id,
         title: t.title,
         user_id: u,
         completed_at: quando,
-        points: pts,
+        points: espera ? 0 : pts,
+        ...(espera && pts > 0 ? { held: pts } : {}),
         on_time: t.due_date >= (o.dia ?? hojeStr()),
         private: !!t.private,
         ...(i === 0 && o.minutos ? { minutes: o.minutos } : {}),
@@ -517,6 +523,11 @@ export function DadosProvider({ children }: { children: ReactNode }) {
       };
     },
     [eu, casaId, mudar],
+  );
+
+  const feita = useCallback(
+    (t: Tarefa, titulo = t.title) => textoDeFeita(titulo, pontosEsperam(dados.membros.find(m => m.user_id === eu), t), Math.round(t.points ?? 0)),
+    [dados.membros, eu],
   );
 
   /* desfazer uma conclusão que já saiu do aviso (undoTask do PWA): a tarefa volta a ficar aberta, as conclusões dela saem e,
@@ -654,8 +665,8 @@ export function DadosProvider({ children }: { children: ReactNode }) {
   const cotacao = useCotacao(dados.cotacaoCasa, outraMoeda);
 
   const valor = useMemo(
-    () => ({ dados, carregando, doBanco, eu, concluir, desconcluir, pagar, anotar, recarregar, mudar, casaId, cotacao }),
-    [dados, carregando, doBanco, eu, concluir, desconcluir, pagar, anotar, recarregar, mudar, casaId, cotacao],
+    () => ({ dados, carregando, doBanco, eu, concluir, feita, desconcluir, pagar, anotar, recarregar, mudar, casaId, cotacao }),
+    [dados, carregando, doBanco, eu, concluir, feita, desconcluir, pagar, anotar, recarregar, mudar, casaId, cotacao],
   );
   return <C.Provider value={valor}>{children}</C.Provider>;
 }

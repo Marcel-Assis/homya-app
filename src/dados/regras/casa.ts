@@ -51,6 +51,7 @@ export type Feita = {
   points?: number | null;
   on_time?: boolean | null;
   private?: boolean | null;
+  held?: number | null;
 };
 export type TarefaCasa = Tarefa & { created_at?: string | null; points?: number | null };
 

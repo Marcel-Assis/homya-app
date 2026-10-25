@@ -27,3 +27,9 @@ export function erroDoAcesso(membros: ComAcesso[], alvo: string, papel: 'admin' 
   if (papel === 'admin') return null;
   return membros.some(m => m.user_id !== alvo && ehResponsavel(m)) ? null : 'A casa precisa de pelo menos um responsável.';
 }
+
+/* os pontos da tarefa esperam o ok de um responsável (N7 do PWA, igual ao complete_task): dependente com "Ganhar pontos sem o ok"
+   desligado, numa tarefa da casa; a só sua não dá pontos para a casa e não espera nada */
+export const pontosEsperam = (m: ComAcesso | null | undefined, t: { private?: boolean | null }) => m?.role === 'dependent' && !permDe(m, 'task_ok') && !t.private;
+/* o aviso de feita: com os pontos esperando, diz que valem quando um responsável aprovar */
+export const textoDeFeita = (titulo: string, espera: boolean, pts: number) => (espera && pts > 0 ? `Feita! Os ${pts} pts valem quando um responsável aprovar` : `Feita: ${titulo}`);
