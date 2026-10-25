@@ -20,6 +20,7 @@ import { useSino } from '@/components/Sino';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
 import { useAcoesDaTarefa } from '@/components/tarefas/acoes';
+import { LinhaBloco, concluirBloco } from '@/components/tarefas/LinhaBloco';
 import { Abre, Anel, Capa, Grupo, Icone, Linha, LinhaItem, SetaQueGira, Texto, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { pedidosDoHoje } from '@/dados/regras/pedidos';
@@ -81,8 +82,10 @@ export default function Hoje() {
   const resolver = (i: ItemHoje) => {
     if (i.tipo === 'tarefa') {
       const desfazer = concluir(i.t);
-      const faltam = (h?.itens.filter(x => x.tipo !== 'compromisso' && x.tipo !== 'filme').length ?? 1) - 1;
+      const faltam = (h?.itens.filter(x => x.tipo !== 'compromisso' && x.tipo !== 'filme' && !(x.tipo === 'bloco' && !x.dentro.length)).length ?? 1) - 1;
       aviso(faltam ? `Feita: ${i.titulo}` : 'Dia fechado! Tudo feito por hoje', { desfazer });
+    } else if (i.tipo === 'bloco' && i.dentro.length) {
+      concluirBloco(i, concluir, aviso);
     } else if (i.tipo === 'conta') {
       if (!i.simples || i.valor == null) return setPagarConta({ c: i.c, k: i.mes });
       aviso(`${i.titulo}: paga, ${brl(i.valor)}`, { desfazer: pagar(i) });
@@ -92,7 +95,9 @@ export default function Hoje() {
     }
   };
   const linha = (i: ItemHoje) =>
-    i.tipo === 'habito' && ctxH ? (
+    i.tipo === 'bloco' ? (
+      <LinhaBloco key={i.id} i={i} aoAbrir={t => setAlvo({ t })} />
+    ) : i.tipo === 'habito' && ctxH ? (
       <LinhaHabito key={i.id} g={i.g} c={ctxH} rapido aoAbrir={() => setHabito({ id: i.g.id })} />
     ) : i.tipo === 'carro' ? (
       <LinhaItem

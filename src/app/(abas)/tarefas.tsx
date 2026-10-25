@@ -14,19 +14,21 @@ import { JanelaProjetos } from '@/components/tarefas/Projetos';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
 import { useAcoesDaTarefa } from '@/components/tarefas/acoes';
+import { useTarefas } from '@/dados/tarefas';
 import { FiltroFichas, Grupo, Icone, Linha, LinhaItem, Segmentado, SetaQueGira, Texto, Vazio, Troca, abrindo, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { textoDoTempo, useCronometro } from '@/dados/cronometro';
 import { useDados } from '@/dados/dados';
-import { agrupar, comExtras, detalheDaTarefa, filtrar, porDia, type Filtro } from '@/dados/regras/tarefas';
+import { agrupar, atrasadasDe, comExtras, detalheDaTarefa, filtrar, porDia, type Filtro } from '@/dados/regras/tarefas';
 import { proximaIda } from '@/dados/regras/compras';
 import { projetosDe } from '@/dados/regras/projetos';
-import type { Compromisso, Tarefa } from '@/dados/regras/hoje';
-import { diaLocal, hojeStr, hora } from '@/lib/datas';
+import { blocosDoHoje, type Compromisso, type Tarefa } from '@/dados/regras/hoje';
+import { diaLocal, hojeStr, hora, somarDias } from '@/lib/datas';
 
 export default function Tarefas() {
   const { de, abrir: abrirPagina } = useLocalSearchParams<{ de?: string; abrir?: string }>();
   const { dados, eu, concluir, desconcluir } = useDados();
+  const { moverAtrasadas } = useTarefas();
   const aviso = useAviso();
   const anotar = useAbrirAnotar();
   const acoes = useAcoesDaTarefa();
@@ -58,6 +60,9 @@ export default function Tarefas() {
   );
   const abrir = { tarefa: (t: Tarefa | null, d?: string) => setAlvo({ t, dia: d }), compromisso: (e: Compromisso | null, d?: string) => setComp({ e, dia: d }), filme: (id: string) => setFilme(id) };
   const feitas = dados.conclusoes.filter(c => c.user_id === eu && diaLocal(c.completed_at) === hoje);
+  /* as de dentro já feitas hoje por qualquer pessoa da casa, riscadas dentro da mãe, como no Hoje */
+  const feitasDentro = useMemo(() => new Map(eu ? blocosDoHoje(dados, eu, hoje).blocos.map(b => [b.mae.id, b.feitas]) : []), [dados, eu, hoje]);
+  const nome = (u: string) => (u === eu ? 'você' : (dados.membros.find(m => m.user_id === u)?.display_name.split(' ')[0] ?? 'alguém'));
 
   return (
     <Tela titulo="Tarefas" voltar={de === 'casa' ? ['Casa', '/casa'] : de === 'aba' ? undefined : ['Hoje', '/']} contexto={de === 'aba' ? 'O que tem para fazer' : undefined}>
@@ -114,6 +119,10 @@ export default function Tarefas() {
                   />
                 ),
               )}
+              {/* as atrasadas de uma vez, no fim do grupo (v128 do PWA): para hoje ou para amanhã, com Desfazer */}
+              {g.atrasado && eu && atrasadasDe(minhas, hoje, eu, dados.membros).length > 1 ? (
+                <LinhaAtrasadas ts={atrasadasDe(minhas, hoje, eu, dados.membros)} mover={moverAtrasadas} />
+              ) : null}
               {g.tarefas.map(t => {
                 const ks = juntas.dentro.get(t.id);
                 if (!ks) {
@@ -146,6 +155,17 @@ export default function Tarefas() {
                       aoTocar={() => setAlvo({ t: dados.tarefas.find(x => x.id === t.id) ?? t })}
                     />
                     <View className="pl-8">
+                      {(t.due_date === hoje ? (feitasDentro.get(t.id) ?? []) : []).map(c => (
+                        <LinhaItem
+                          key={c.id}
+                          titulo={c.title}
+                          detalhe={[`feita por ${nome(c.user_id)}`]}
+                          feito
+                          riscado
+                          rotuloConcluir={`Desmarcar ${c.title}`}
+                          aoDesmarcar={c.user_id === eu || c.logged_by === eu ? () => (desconcluir(c), aviso(`${c.title}: volta para a lista`)) : undefined}
+                        />
+                      ))}
                       {ks.map(k => (
                         <LinhaItem
                           key={k.id}
@@ -214,5 +234,26 @@ export default function Tarefas() {
       <JanelaCompromisso alvo={comp} aoFechar={() => setComp(null)} />
       <JanelaFilmes aberta={!!filme} filme={filme ?? undefined} aoFechar={() => setFilme(null)} />
     </Tela>
+  );
+}
+
+/* "Passar para hoje · Para amanhã": as atrasadas que você pode mudar, de uma vez */
+function LinhaAtrasadas({ ts, mover }: { ts: Tarefa[]; mover: (ts: Tarefa[], dia: string) => () => void }) {
+  const aviso = useAviso();
+  const ir = (n: 0 | 1) => aviso(`${ts.length} atrasadas ${n ? 'para amanhã' : 'para hoje'}`, { desfazer: mover(ts, somarDias(hojeStr(), n)) });
+  return (
+    <View className="min-h-toque flex-row items-center gap-2 px-4">
+      <Texto estilo="detalhe" tom="suave" className="flex-1">{`${ts.length} atrasadas`}</Texto>
+      <Pressable accessibilityRole="button" onPress={() => ir(0)} className="min-h-toque justify-center px-2">
+        <Texto estilo="botao" tom="destaque">
+          Passar para hoje
+        </Texto>
+      </Pressable>
+      <Pressable accessibilityRole="button" onPress={() => ir(1)} className="min-h-toque justify-center px-2">
+        <Texto estilo="botao" tom="destaque">
+          Para amanhã
+        </Texto>
+      </Pressable>
+    </View>
   );
 }

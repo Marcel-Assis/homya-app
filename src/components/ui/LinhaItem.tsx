@@ -24,6 +24,8 @@ type Props = {
   aoConcluir?: () => void;
   rotuloConcluir?: string;
   feito?: boolean;
+  /* o feito continua riscado mesmo podendo desmarcar (a de dentro que alguém da casa já fez, no Hoje) */
+  riscado?: boolean;
   /* o círculo que também desmarca (o carrinho do mercado: tocar de novo volta para a lista) */
   aoDesmarcar?: () => void;
   /* tocar no nome abre o item (o preço, no mercado) */
@@ -90,7 +92,7 @@ function Deslizar({ acoes, titulo, children }: { acoes: AcaoDaLinha[]; titulo: s
   );
 }
 
-function Corpo({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConcluir, rotuloConcluir, feito, aoDesmarcar, aoTocar, rotuloTocar, abreAntes, marca, seta, figura }: Props) {
+function Corpo({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConcluir, rotuloConcluir, feito, riscado, aoDesmarcar, aoTocar, rotuloTocar, abreAntes, marca, seta, figura }: Props) {
   const [marcado, setMarcado] = useState(!!feito);
   useEffect(() => setMarcado(!!feito), [feito]);
   const det = detalhe.filter(Boolean);
@@ -126,7 +128,7 @@ function Corpo({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConc
         onPress={() => (arrastando?.current ? undefined : aoTocar?.())}
         accessibilityRole={aoTocar ? 'button' : undefined}
         accessibilityLabel={aoTocar ? (rotuloTocar ?? titulo) : undefined}>
-        <Texto numberOfLines={2} className={cn(marcado && !aoDesmarcar && 'text-muted-foreground line-through')}>
+        <Texto numberOfLines={2} className={cn(marcado && (riscado || !aoDesmarcar) && 'text-muted-foreground line-through')}>
           {titulo}
         </Texto>
         {/* o detalhe quebra em 2 linhas no lugar de cortar (o Fold dobrado tem 344 px) */}

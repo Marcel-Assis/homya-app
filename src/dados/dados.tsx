@@ -16,7 +16,7 @@ import { carroDe, type Abastecimento, type Carro, type ItemCarro } from './regra
 import { centavos, tipoDoGasto, type Acerto, type Aporte, type Cotacao, type Extra, type Gasto, type ParteConta, type Renda } from './regras/dinheiro';
 import type { Lancamento, Objetivo } from './regras/guardar';
 import { tipoDaConta, type PlanoDinheiro } from './regras/plano';
-import type { ComoConcluir, Conclusao, Conta, Dados, ItemHoje, Pagamento, Tarefa } from './regras/hoje';
+import { maeQueFecha, type ComoConcluir, type Conclusao, type Conta, type Dados, type ItemHoje, type Pagamento, type Tarefa } from './regras/hoje';
 import { ehHabito, type Entrada, type Habito } from './regras/habitos/base';
 import type { NotaSemana } from './regras/habitos/mes';
 import { useSessao } from './sessao';
@@ -26,12 +26,14 @@ import { INFO_VAZIA, infoDe, type InfoCasa, type Recado, type Voto } from './reg
 import type { Estoque, Missao } from './regras/pontos';
 import type { Nota } from './regras/notas';
 import type { Filme, ParteDoFilme } from './regras/filmes';
+import type { ModeloTarefa } from './regras/tarefas';
 import type { Tela } from './regras/telas';
 
 /* compras: a lista inteira (o que falta e o que já está no carrinho); idas: as últimas compras finalizadas, com os itens delas */
 export type TudoDaCasa = Dados & {
   compras: ItemLista[];
   frequentes: Frequente[];
+  modelosTarefa: ModeloTarefa[];
   idas: Compra[];
   itensIdas: ItemCompra[];
   /* a verba, o Dia do mercado (dia, hora, repetir) e a ordem das seções de cada mercado (aisle_orders) */
@@ -110,6 +112,7 @@ const VAZIO: TudoDaCasa = {
   membros: [],
   compras: [],
   frequentes: [],
+  modelosTarefa: [],
   idas: [],
   itensIdas: [],
   mercado: { valor: null, periodo: null, loja: null, dia: null, hora: null, repete: null, val: null, ordens: null },
@@ -277,6 +280,8 @@ async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | 
     supabase.from('notes').select('*').order('created_at').limit(1000),
     supabase.from('movies').select('*').order('created_at').limit(500),
     supabase.from('movie_people').select('movie_id,user_id,going,rating,updated_at').limit(3000),
+    /* o banco de tarefas (templates do PWA): as que a casa mais usa, sugeridas ao escrever o nome de uma nova */
+    supabase.from('templates').select('id,title,uses,recurrence_days,points').order('uses', { ascending: false }).limit(200),
   ]);
   if (r.some(x => x.error)) return null; // sem internet (ou o banco recusou): fica com a cópia
   const metas = ((r[22].data ?? []) as Habito[]).map(g => ({
@@ -357,6 +362,7 @@ async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | 
     notas: ((r[31].data ?? []) as Nota[]).map(n => ({ ...n, due_on: n.due_on ? String(n.due_on).slice(0, 10) : null })),
     filmes: ((r[32].data ?? []) as Filme[]).map(m => ({ ...m, genres: m.genres || [], watched_by: m.watched_by || [], watched_on: m.watched_on ? String(m.watched_on).slice(0, 10) : null })),
     pessoasFilmes: (r[33].data ?? []) as ParteDoFilme[],
+    modelosTarefa: (r[34].data ?? []) as ModeloTarefa[],
   };
 }
 
@@ -491,12 +497,21 @@ export function DadosProvider({ children }: { children: ReactNode }) {
         private: !!t.private,
         ...(i === 0 && o.minutos ? { minutes: o.minutos } : {}),
       }));
-      mudar(d => ({ ...d, tarefas: d.tarefas.map(x => (x.id === t.id ? { ...x, status: 'done', completed_by: por[0], completed_at: quando } : x)), conclusoes: [...cs, ...d.conclusoes] }));
+      /* a última de dentro aberta encerra a mãe junto, sem pontos (blockCloseIfLast do PWA) */
+      const mae = maeQueFecha(t, atual.current.tarefas, o.junto);
+      const fim = { status: 'done', completed_by: por[0], completed_at: agora };
+      mudar(d => ({
+        ...d,
+        tarefas: d.tarefas.map(x => (x.id === t.id ? { ...x, status: 'done', completed_by: por[0], completed_at: quando } : mae && x.id === mae.id ? { ...x, ...fim } : x)),
+        conclusoes: [...cs, ...d.conclusoes],
+      }));
+      if (mae) gravarLinha('tasks', { id: mae.id }, { patch: fim }, casaId);
       chamarFuncao('complete_task', { p_task_id: t.id, p_today: hojeStr(), p_done_at: agora, ...(outro ? { p_by: por, p_day: o.dia ?? hojeStr() } : {}) }, casaId, { cid: cs[0].id });
       if (o.minutos) anotarMinutos(cs[0].id, o.minutos, casaId);
       return () => {
         const ids = new Set(cs.map(c => c.id));
-        mudar(d => ({ ...d, tarefas: d.tarefas.map(x => (x.id === t.id ? t : x)), conclusoes: d.conclusoes.filter(x => !ids.has(x.id)) }));
+        mudar(d => ({ ...d, tarefas: d.tarefas.map(x => (x.id === t.id ? t : mae && x.id === mae.id ? mae : x)), conclusoes: d.conclusoes.filter(x => !ids.has(x.id)) }));
+        if (mae) gravarLinha('tasks', { id: mae.id }, { patch: { status: 'open', completed_by: null, completed_at: null } }, casaId);
         const saiu = !tirarDaFila(op => ehRpc(op) && op.rpc === 'complete_task' && op.args.p_task_id === t.id);
         if (saiu) chamarFuncao('undo_complete', { p_task_id: t.id }, casaId);
       };
