@@ -201,6 +201,11 @@ export function compromissoHoje(e: Compromisso, hoje: string) {
 
 /* tarefa com tarefas dentro (js/dentro.js do PWA): a mãe tem opts.b e cada de dentro guarda o id dela em opts.in */
 const optsDe = (t?: { opts?: Record<string, unknown> | null } | null) => (t?.opts && typeof t.opts === 'object' ? t.opts : {}) as { b?: unknown; in?: unknown };
+/* as mães abertas com alguma de dentro aberta (isBlock do PWA): não aparecem sozinhas, só como o bloco das de dentro */
+export function maesComDentro(ts: Tarefa[]) {
+  const maes = new Set(ts.filter(t => t.status === 'open' && optsDe(t).b).map(t => t.id));
+  return new Set(ts.filter(t => t.status === 'open' && !optsDe(t).b && maes.has(optsDe(t).in as string)).map(t => optsDe(t).in as string));
+}
 /* as mães de hoje (agItems e blockDone do PWA): a mãe aberta com alguma de dentro aberta. No bloco entram as de dentro de hoje
    que são suas e as feitas hoje por qualquer pessoa (a só sua de outra pessoa, não), uma por tarefa; a de dentro que venceu fica
    solta, com as atrasadas. A mãe não aparece sozinha: cai no horário dela, e sem nada hoje não entra */
@@ -210,7 +215,7 @@ export function blocosDoHoje(d: Pick<Dados, 'tarefas' | 'conclusoes' | 'membros'
     const m = optsDe(t).in;
     return typeof m === 'string' && !optsDe(t).b ? maes.get(m) : undefined;
   };
-  const comDentro = new Set(d.tarefas.filter(t => t.status === 'open' && dentroDe(t)).map(t => optsDe(t).in as string));
+  const comDentro = maesComDentro(d.tarefas);
   const blocos: { mae: Tarefa; dentro: Tarefa[]; feitas: Conclusao[] }[] = [];
   for (const id of comDentro) {
     const mae = maes.get(id)!;

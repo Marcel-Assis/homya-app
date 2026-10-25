@@ -3,7 +3,7 @@
    (calDay e occursOn em js/tasks.js), as contas que vencem amanhã e que você paga, e os compromissos do dia. Só o que é seu,
    como o "Para hoje". Some quando amanhã não tem nada. */
 import { deYmd, diasEntre, hora, mesChave, minutosDe, somarDias } from '@/lib/datas';
-import { contaNoMes, ehMinha, vencimento, type Compromisso, type Dados, type Tarefa } from './hoje';
+import { contaNoMes, ehMinha, maesComDentro, vencimento, type Compromisso, type Dados, type Tarefa } from './hoje';
 
 export const AMANHA_H = 20;
 
@@ -35,7 +35,8 @@ const compromissoNoDia = (e: Compromisso, d: string) =>
 
 export function montarAmanha(d: Dados, eu: string, hoje: string): Amanha {
   const dia = somarDias(hoje, 1);
-  const minha = (t: Tarefa) => t.status === 'open' && ehMinha(t, eu, d.membros) && (!t.private || !t.created_by || t.created_by === eu);
+  const maes = maesComDentro(d.tarefas); // a mãe não conta sozinha: as de dentro já estão no dia delas
+  const minha = (t: Tarefa) => t.status === 'open' && !maes.has(t.id) && ehMinha(t, eu, d.membros) && (!t.private || !t.created_by || t.created_by === eu);
   const abertas = d.tarefas.filter(t => minha(t) && t.due_date === dia);
   // a repetição que ainda vai cair amanhã (a instância de hoje continua aberta: amanhã é a próxima vez)
   const previstas = d.tarefas.filter(t => {

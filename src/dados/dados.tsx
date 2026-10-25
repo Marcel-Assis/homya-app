@@ -492,8 +492,8 @@ export function DadosProvider({ children }: { children: ReactNode }) {
         ...(i === 0 && o.minutos ? { minutes: o.minutos } : {}),
       }));
       /* a última de dentro aberta encerra a mãe junto, sem pontos (blockCloseIfLast do PWA) */
-      const mae = maeQueFecha(t, dados.tarefas, o.junto);
-      const fim = { status: 'done', completed_by: eu, completed_at: agora };
+      const mae = maeQueFecha(t, atual.current.tarefas, o.junto);
+      const fim = { status: 'done', completed_by: por[0], completed_at: agora };
       mudar(d => ({
         ...d,
         tarefas: d.tarefas.map(x => (x.id === t.id ? { ...x, status: 'done', completed_by: por[0], completed_at: quando } : mae && x.id === mae.id ? { ...x, ...fim } : x)),
@@ -510,7 +510,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
         if (saiu) chamarFuncao('undo_complete', { p_task_id: t.id }, casaId);
       };
     },
-    [eu, casaId, mudar, dados.tarefas],
+    [eu, casaId, mudar],
   );
 
   /* desfazer uma conclusão que já saiu do aviso (undoTask do PWA): a tarefa volta a ficar aberta, as conclusões dela saem e,

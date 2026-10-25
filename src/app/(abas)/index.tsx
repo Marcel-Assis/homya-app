@@ -84,7 +84,7 @@ export default function Hoje() {
   const resolver = (i: ItemHoje) => {
     if (i.tipo === 'tarefa') {
       const desfazer = concluir(i.t);
-      const faltam = (h?.itens.filter(x => x.tipo !== 'compromisso' && x.tipo !== 'filme').length ?? 1) - 1;
+      const faltam = (h?.itens.filter(x => x.tipo !== 'compromisso' && x.tipo !== 'filme' && !(x.tipo === 'bloco' && !x.dentro.length)).length ?? 1) - 1;
       aviso(faltam ? `Feita: ${i.titulo}` : 'Dia fechado! Tudo feito por hoje', { desfazer });
     } else if (i.tipo === 'bloco' && i.dentro.length) {
       concluirBloco(i, concluir, aviso);
