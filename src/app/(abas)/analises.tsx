@@ -9,7 +9,7 @@ import { ChartPie, ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { BarraDividida, Barras, Bloco, Blocos, Grupo, Icone, Linha, LinhaItem, Rosca, FiltroFichas, Segmentado, Texto, Troca, Vazio, corDaFatia } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { PainelCotacoes } from '@/components/dinheiro/Cotacoes';
-import { useTravas, VazioPlus } from '@/components/eu/Plus';
+import { LinhaPlus, useTravas, VazioPlus } from '@/components/eu/Plus';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { analiseDoMes, anoDinheiro, porPessoa, type Fatia } from '@/dados/regras/analises';
@@ -83,12 +83,8 @@ export default function Analises() {
     </View>
   );
 
-  if (travas.graficos)
-    return (
-      <Tela titulo="Análises" voltar={['Dinheiro', '/dinheiro']} aba="dinheiro">
-        <VazioPlus titulo="Análises no Homya Plus" texto="Veja para onde foi o dinheiro, mês a mês e no ano, e quem pagou quanto." motivo="As análises e os gráficos são do Homya Plus." />
-      </Tela>
-    );
+  /* no Grátis (Gus, 25/10): o mês (até 3 para trás) fica livre; mês a mês, por pessoa e o ano são do Homya Plus, no lugar */
+  const travado = travas.graficos;
   return (
     <Tela titulo="Análises" voltar={['Dinheiro', '/dinheiro']} aba="dinheiro">
       <View className="mb-3">
@@ -107,7 +103,7 @@ export default function Analises() {
             `${Maiuscula(nomeMes(k))} ${k.slice(0, 4)}`,
             () => setK(somarMeses(k, -1)),
             () => setK(somarMeses(k, 1)),
-            true,
+            !travas.histDesde || k > travas.histDesde,
             k < agora,
           )
         : nav(
@@ -161,6 +157,9 @@ export default function Analises() {
                 {legenda(A.partes, A.T.mercadoPrevisto, k === agora ? undefined : nomeMes(somarMeses(k, -1)))}
               </Grupo>
 
+              {travado ? (
+                <LinhaPlus titulo="Ver mês a mês e por pessoa com o Plus" motivo="O gráfico mês a mês, as comparações e quem pagou quanto são do Homya Plus." />
+              ) : (
               <Grupo brilho rotulo="Saiu mês a mês" nota="Contas, gastos, mercado e carro. O que foi guardado não entra.">
                 <View className="px-4 py-4">
                   <Barras
@@ -187,8 +186,9 @@ export default function Analises() {
                   />
                 </View>
               </Grupo>
+              )}
 
-              {P.some(x => x.v > 0 || x.falta) ? (
+              {!travado && P.some(x => x.v > 0 || x.falta) ? (
                 <Grupo rotulo={`Por pessoa · pago ${brl(P.reduce((s, x) => s + x.v, 0))}`}>
                   {/* a barra dividida: quanto cada um pagou (como no PWA) */}
                   {P.filter(x => x.v > 0).length > 1 ? (
@@ -210,6 +210,8 @@ export default function Analises() {
           ) : (
             <Vazio icone={ChartPie} titulo="Nada para analisar" texto="Use a seta para ver outro mês, ou volte ao mês e anote as contas." />
           )
+        ) : ANO && travado ? (
+          <VazioPlus titulo="O ano no Homya Plus" texto="Veja o que saiu em cada mês do ano, o mês mais caro e quanto sobrou." motivo="O ano e as tendências são do Homya Plus." />
         ) : ANO ? (
           ANO.feitos.length ? (
             <>

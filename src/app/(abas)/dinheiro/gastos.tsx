@@ -87,6 +87,7 @@ export default function PaginaGastos() {
               vista={vista}
               inicio={q.v === 'entrou' ? 'entrou' : 'saiu'}
               busca={busca}
+              naPagina
               aoAbrir={setAberto}
               aoNovo={() => setNovo(true)}
               aoEntrada={x => setEntrada({ x })}

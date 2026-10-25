@@ -99,7 +99,7 @@ export default function Plano() {
         x.c === 'Sua parte da casa'
           ? () => setVista('tudo')
           : x.conta
-            ? () => router.push({ pathname: '/dinheiro/conta/[id]', params: { id: x.conta! } })
+            ? () => router.push({ pathname: '/conta/[id]', params: { id: x.conta! } })
             : pode
               ? () => setParte(x.c)
               : undefined

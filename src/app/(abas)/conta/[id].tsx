@@ -1,10 +1,10 @@
-/* Uma conta, página dedicada (Gus, 25/10; Mobills e Organizze): a capa com quanto é este mês, quando vence e se está paga;
+/* Uma conta, página dedicada (Gus, 25/10; Mobills e Organizze), em /conta/[id]?mes=AAAA-MM-01 (abre por Dinheiro, Plano e Hoje): a capa com quanto é este mês, quando vence e se está paga;
    Este mês (pagar, as partes da dividida, o Pix ou o código, o que dá para mudar) e Histórico (cada pagamento dos últimos 3 meses,
    com quem pagou e se foi em dia; ★ Homya Plus: quanto variou no ano, a média e o total). Mudar a conta abre a janela (Editar). */
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { CalendarDays, Check, Eye, FileText, Repeat, Tag, Trash2, User } from 'lucide-react-native';
+import { CalendarDays, Check, Circle, CircleCheck, Eye, FileText, Repeat, Tag, Trash2, User } from 'lucide-react-native';
 
 import { Barras, Bloco, Blocos, Botao, Grupo, Linha, LinhaItem, Segmentado, Texto, Troca, Vazio, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
@@ -17,7 +17,7 @@ import { useDados } from '@/dados/dados';
 import { ehDividida, MOEDAS, pagamentoDe, paga, pagaNumToque, partesDaConta, valorDoMes } from '@/dados/regras/dinheiro';
 import { pagamentosQueContam } from '@/dados/regras/guardar';
 import { vencimento } from '@/dados/regras/hoje';
-import { anoDaConta, historicoDaConta, MESES_LIVRES } from '@/dados/regras/paginasDinheiro';
+import { anoDaConta, historicoDaConta } from '@/dados/regras/paginasDinheiro';
 import { brl, curto, hojeStr, mesChave, nomeMes, somarDias, somarMeses } from '@/lib/datas';
 
 type Secao = 'mes' | 'historico';
@@ -25,7 +25,8 @@ const REPETE = (c: { recurring: boolean; yearly?: boolean | null; installments: 
   !c.recurring ? 'Só uma vez' : c.installments ? `${c.installments} parcelas` : c.yearly ? 'Todo ano' : 'Todo mês';
 
 export default function PaginaConta() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  /* mes: o mês que a página abre (a atrasada do mês passado, vinda do Hoje ou de Dinheiro); sem ele, o de agora */
+  const { id, mes } = useLocalSearchParams<{ id: string; mes?: string }>();
   const { dados, eu } = useDados();
   const d = useDadosDinheiro();
   const { pagarMes, despagar, tirarConta } = useDinheiro();
@@ -33,13 +34,13 @@ export default function PaginaConta() {
   const aviso = useAviso();
   const router = useRouter();
   const hoje = hojeStr(),
-    k = mesChave();
+    k = mes && /^\d{4}-\d{2}-01$/.test(mes) && mes <= mesChave() ? mes : mesChave();
   const [sec, setSec] = useState<Secao>('mes');
   const [editar, setEditar] = useState(false);
   const [pagar, setPagar] = useState(false);
   const c = dados.contas.find(x => x.id === id) ?? null;
   const ps = useMemo(() => pagamentosQueContam(dados.pagamentos, dados.pagamentosHarmonia), [dados.pagamentos, dados.pagamentosHarmonia]);
-  const H = useMemo(() => (c ? historicoDaConta(c, ps, dados.partes, k, hoje, 12) : []), [c, ps, dados.partes, k, hoje]);
+  const H = useMemo(() => (c ? historicoDaConta(c, ps, dados.partes, mesChave(), hoje, 12) : []), [c, ps, dados.partes, hoje]);
   const dep = dados.membros.find(m => m.user_id === eu)?.role === 'dependent';
   const varios = dados.membros.length > 1;
   const nome = (u: string | null) => (!u ? 'alguém' : u === eu ? 'você' : (dados.membros.find(m => m.user_id === u)?.display_name ?? 'alguém'));
@@ -112,7 +113,7 @@ export default function PaginaConta() {
         <Segmentado<Secao>
           rotulo="O que ver"
           opcoes={[
-            ['mes', 'Este mês'],
+            ['mes', k === mesChave() ? 'Este mês' : Maiuscula(nomeMes(k))],
             ['historico', 'Histórico'],
           ]}
           valor={sec}
@@ -165,12 +166,12 @@ export default function PaginaConta() {
         ) : (
           <>
             {mostra.length ? (
-              <Grupo rotulo={graficos ? `Últimos ${MESES_LIVRES} meses` : 'Últimos 12 meses'}>
+              <Grupo rotulo={graficos && histDesde ? `Desde ${nomeMes(histDesde)}` : 'Pagamentos'}>
                 {mostra.map(x => (
                   <LinhaItem
                     key={x.k}
                     titulo={`${Maiuscula(nomeMes(x.k))}${x.k.slice(0, 4) !== k.slice(0, 4) ? ` de ${x.k.slice(0, 4)}` : ''}`}
-                    feito={x.paga}
+                    icone={x.paga ? CircleCheck : Circle}
                     detalhe={
                       x.paga
                         ? [varios ? `paga por ${nome(x.quem)}` : 'paga', x.emDia === false ? `atrasada, em ${curto(x.dia!)}` : x.dia ? `em ${curto(x.dia)}` : ''].filter(Boolean)
@@ -205,8 +206,8 @@ export default function PaginaConta() {
                   </View>
                 </Grupo>
                 <Blocos>
-                  <Bloco rotulo="Média" valor={brl(ANO.media)} detalhe={`${ANO.n} ${ANO.n === 1 ? 'mês pago' : 'meses pagos'}`} />
-                  <Bloco rotulo="No total" valor={brl(ANO.total)} detalhe={ANO.menor !== ANO.maior ? `de ${brl(ANO.menor)} a ${brl(ANO.maior)}` : 'sempre igual'} />
+                  <Bloco className="w-[48.5%]" rotulo="Média" valor={brl(ANO.media)} detalhe={`${ANO.n} ${ANO.n === 1 ? 'mês pago' : 'meses pagos'}`} />
+                  <Bloco className="w-[48.5%]" rotulo="No total" valor={brl(ANO.total)} detalhe={ANO.menor !== ANO.maior ? `de ${brl(ANO.menor)} a ${brl(ANO.maior)}` : 'sempre igual'} />
                 </Blocos>
               </>
             ) : null}

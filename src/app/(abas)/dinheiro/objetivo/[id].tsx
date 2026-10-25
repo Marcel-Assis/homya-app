@@ -25,7 +25,7 @@ export default function PaginaObjetivo() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { dados, eu } = useDados();
   const { prog } = useGuardar('tudo');
-  const { graficos } = useTravas();
+  const { graficos, histDesde } = useTravas();
   const router = useRouter();
   const hoje = hojeStr(),
     k = mesChave();
@@ -61,7 +61,7 @@ export default function PaginaObjetivo() {
   const mostraPor = P.por.length > 1 || (P.por.length === 1 && (g.contrib !== 'me' || P.por[0].uid !== g.created_by));
 
   /* o histórico livre: os últimos 3 meses */
-  const desde = somarMeses(k, -(MESES_LIVRES - 1));
+  const desde = histDesde ?? somarMeses(k, -MESES_LIVRES);
   const recentes = P.log.filter(x => x.dia >= desde);
   const simulado = lerValor(simula);
   const chega = quandoChega(P.resta, P.log, k, typeof simulado === 'number' && simulado > 0 ? simulado : null);
@@ -125,9 +125,9 @@ export default function PaginaObjetivo() {
         ) : (
           <>
             {(graficos ? recentes : P.log).length ? (
-              <Lancamentos g={g} log={graficos ? recentes : P.log} rotulo={graficos ? `Últimos ${MESES_LIVRES} meses` : 'Todos os lançamentos'} />
+              <Lancamentos g={g} log={graficos ? recentes : P.log} rotulo={graficos ? `Desde ${nomeMes(desde)}` : 'Todos os lançamentos'} />
             ) : P.log.length ? (
-              <Vazio icone={divida ? CreditCard : PiggyBank} titulo={`Nada nos últimos ${MESES_LIVRES} meses`} texto="Os lançamentos mais antigos ficam no Homya Plus." />
+              <Vazio icone={divida ? CreditCard : PiggyBank} titulo={`Nada desde ${nomeMes(desde)}`} texto="Os lançamentos mais antigos ficam no Homya Plus." />
             ) : (
               <SemLancamentos g={g} />
             )}
@@ -149,11 +149,12 @@ export default function PaginaObjetivo() {
                   <>
                     <Blocos>
                       <Bloco
+                        className="w-[48.5%]"
                         rotulo="Chega em"
                         valor={chega ? Maiuscula(mesEAno(chega.k, hoje)) : '—'}
                         detalhe={chega ? `${brl(chega.porMes)} por mês` : 'sem lançamentos nos últimos 3 meses'}
                       />
-                      <Bloco rotulo="Falta" valor={brl(P.resta)} detalhe={g.due ? `data: ${mesEAno(g.due.slice(0, 8) + '01', hoje)}` : 'sem data'} />
+                      <Bloco className="w-[48.5%]" rotulo="Falta" valor={brl(P.resta)} detalhe={g.due ? `data: ${mesEAno(g.due.slice(0, 8) + '01', hoje)}` : 'sem data'} />
                     </Blocos>
                     <Campo
                       rotulo={divida ? 'Simular: se pagar por mês (R$)' : 'Simular: se guardar por mês (R$)'}

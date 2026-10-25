@@ -777,6 +777,7 @@ export function Extrato({
   aoEntrada,
   nota,
   busca = '',
+  naPagina = false,
 }: {
   mes: string;
   vista: Vista;
@@ -786,6 +787,8 @@ export function Extrato({
   aoEntrada?: (x: Extra | null) => void;
   nota?: string;
   busca?: string;
+  /* na página dos gastos, a capa já diz o que saiu e Categorias já divide: sem o resumo nem a barra */
+  naPagina?: boolean;
 }) {
   const { dados, eu } = useDados();
   const d = useDadosDinheiro();
@@ -844,6 +847,7 @@ export function Extrato({
           aoMudar={setV}
         />
       </View>
+      {naPagina ? null : (
       <Grupo brilho>
         <View className="min-h-toque flex-row items-center px-4 py-2">
           <Texto className="flex-1">Entrou</Texto>
@@ -860,7 +864,8 @@ export function Extrato({
           </Texto>
         </View>
       </Grupo>
-      {v === 'saiu' && E.totalSaiu > 0 ? (
+      )}
+      {v === 'saiu' && E.totalSaiu > 0 && !naPagina ? (
         <Grupo brilho rotulo="Para onde foi">
           <View className="px-4 py-4">
             <BarraDividida rotulo="Saídas por tipo" partes={E.tipos.map(([c, n]) => ({ nome: c, v: n, valor: brl(n) }))} />

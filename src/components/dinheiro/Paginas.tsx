@@ -4,7 +4,7 @@ import { Pressable, TextInput, View } from 'react-native';
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react-native';
 
 import { Barras, Bloco, Blocos, Capa, Grupo, Icone, Texto } from '@/components/ui';
-import { LinhaPlus, useTravas } from '@/components/eu/Plus';
+import { useTravas, VazioPlus } from '@/components/eu/Plus';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import type { Vista } from '@/dados/regras/dinheiro';
@@ -69,7 +69,14 @@ export function EvolucaoDosGastos({ k, vista, cat }: { k: string; vista: Vista; 
   const d = useDadosDinheiro();
   const { eu } = useDados();
   const { graficos } = useTravas();
-  if (graficos) return <LinhaPlus titulo="Ver a evolução com o Plus" motivo="O gráfico mês a mês, a comparação com o mês passado e a média por dia são do Homya Plus." />;
+  if (graficos)
+    return (
+      <VazioPlus
+        titulo="A evolução no Homya Plus"
+        texto={`Veja ${cat ? semEmoji(cat) : 'o que saiu'} mês a mês, a comparação com o mês passado, onde mais subiu e a média por dia.`}
+        motivo="A evolução dos gastos é do Homya Plus."
+      />
+    );
   const X = evolucaoDosGastos(d, k, eu ?? '', hojeStr(), vista, MESES_DOS_GASTOS + 1, cat);
   const mesPassado = nomeMes(somarMeses(k, -1));
   return (
@@ -85,8 +92,8 @@ export function EvolucaoDosGastos({ k, vista, cat }: { k: string; vista: Vista; 
         </View>
       </Grupo>
       <Blocos>
-        <Bloco rotulo={`Que ${mesPassado}`} valor={`${X.dif > 0 ? '+' : X.dif < 0 ? '−' : ''}${brl(Math.abs(X.dif))}`} detalhe={X.dif > 0 ? 'a mais' : X.dif < 0 ? 'a menos' : 'igual'} />
-        <Bloco rotulo="Por dia" valor={brl(X.porDia)} detalhe={`em ${nomeMes(k)}`} />
+        <Bloco className="w-[48.5%]" rotulo={`Comparado a ${mesPassado}`} valor={`${X.dif > 0 ? '+' : X.dif < 0 ? '−' : ''}${brl(Math.abs(X.dif))}`} detalhe={X.dif > 0 ? 'a mais' : X.dif < 0 ? 'a menos' : 'igual'} />
+        <Bloco className="w-[48.5%]" rotulo="Por dia" valor={brl(X.porDia)} detalhe={`em ${nomeMes(k)}`} />
       </Blocos>
       {X.subiu ? (
         <Texto estilo="detalhe" tom="suave" className="mb-4 px-2">

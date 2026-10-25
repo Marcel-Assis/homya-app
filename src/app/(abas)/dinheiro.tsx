@@ -142,7 +142,7 @@ export default function Dinheiro() {
         rotuloConcluir={paga(x.p) ? `Desfazer o pagamento de ${x.c.title}` : `Pagar ${x.c.title}`}
         aoConcluir={() => tocarCirculo(x)}
         aoDesmarcar={() => tocarCirculo(x)}
-        aoTocar={() => router.push({ pathname: '/dinheiro/conta/[id]', params: { id: x.c.id } })}
+        aoTocar={() => router.push({ pathname: '/conta/[id]', params: { id: x.c.id, mes: x.k } })}
         rotuloTocar={`Abrir ${x.c.title}`}
         /* deslizar para a esquerda exclui (ou encerra a já paga), com Desfazer, como dentro da conta */
         acoes={
@@ -626,7 +626,7 @@ export default function Dinheiro() {
         aoFechar={() => setConta(null)}
         aoPagar={contaAPagar && !paga(contaAPagar.p) ? () => tocarCirculo(contaAPagar) : undefined}
       />
-      <JanelaPagar alvo={pagar} aoFechar={() => setPagar(null)} aoAbrirConta={c => router.push({ pathname: '/dinheiro/conta/[id]', params: { id: c.id } })} />
+      <JanelaPagar alvo={pagar} aoFechar={() => setPagar(null)} aoAbrirConta={c => router.push({ pathname: '/conta/[id]', params: { id: c.id } })} />
       <JanelaGastos aberta={novoGasto} mes={k} novo aoFechar={() => setNovoGasto(false)} />
       <JanelaRenda aberta={renda} mes={k} aoFechar={() => setRenda(false)} />
       <JanelaSobra
