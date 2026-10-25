@@ -6,7 +6,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, TextInput, Vibration, View } from 'react-native';
 import { Check, ChevronLeft, ChevronRight, Minus, Pause, PiggyBank, Plus, Play, RotateCcw, ShoppingCart, Timer } from 'lucide-react-native';
 
-import { Anel, Barra, Barras, Botao, Campo, Fichas, FioDoAlto, Grupo, Icone, Linha, LinhaItem, Segmentado, Texto, useAviso } from '@/components/ui';
+import { Anel, Barra, Barras, Botao, Campo, Fichas, FioDoAlto, Grupo, Icone, Linha, LinhaItem, Segmentado, Texto, useAviso, useNoTopo } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
 import { ICONE_HUMOR } from './IconeHabito';
@@ -423,6 +423,7 @@ function Treino({ g, c }: Props) {
     todos = exercicios(g),
     lista = plano ? plano.ex.map(id => todos.find(x => x.id === id)).filter((x): x is { id: string; n: string } => !!x) : todos;
   const [ex, setEx] = useState<string | null>(null);
+  useNoTopo(ex); // o exercício aberto, e a lista de volta, começam no alto
   const [linhas, setLinhas] = useState<LinhaSerie[]>([]);
   const [erro, setErro] = useState<{ i: number; campo: 'kg' | 'r'; frase: string } | null>(null);
   /* o descanso entre séries: começa ao marcar uma série feita e fica à vista também na lista */
