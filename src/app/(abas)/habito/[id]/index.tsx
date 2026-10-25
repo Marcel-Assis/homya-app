@@ -15,6 +15,7 @@ import { LinhaPlus, useTravas } from '@/components/eu/Plus';
 import { Luta } from '@/components/eu/Luta';
 import { Respirar } from '@/components/eu/Respirar';
 import { Corridas, EvolucaoCorrida } from '@/components/eu/PaginaCorrida';
+import { EvolucaoLeitura, Livros } from '@/components/eu/PaginaLeitura';
 import { useHabitos } from '@/dados/habitos';
 import { fmt, GPLU, GPER, inicio, sequencia, type Ctx, type Habito } from '@/dados/regras/habitos';
 import { diarioDaDieta, kcalDoDia } from '@/dados/regras/habitos/dieta';
@@ -62,7 +63,7 @@ export default function PaginaHabito() {
       </Pressable>
     );
   const abrirEx = (ex: string) => router.navigate({ pathname: '/habito/[id]/[ex]', params: { id: g.id, ex } });
-  const meio = g.kind === 'diet' ? 'Plano' : g.kind === 'run' ? 'Corridas' : 'Histórico';
+  const meio = g.kind === 'diet' ? 'Plano' : g.kind === 'run' ? 'Corridas' : g.kind === 'read' ? 'Livros' : 'Histórico';
   const sair = () => (router.canGoBack() ? router.back() : router.navigate(voltar[1]));
   const ver = (so: Parameters<typeof VerHabito>[0]['so'], extra?: Partial<Parameters<typeof VerHabito>[0]>) => (
     <VerHabito
@@ -115,6 +116,8 @@ export default function PaginaHabito() {
       ) : sec === 'meio' ? (
         g.kind === 'diet' ? (
           ver(['registrar'], { parte: 'plano' })
+        ) : g.kind === 'read' ? (
+          <Livros g={g} />
         ) : g.kind === 'run' ? (
           <Corridas g={g} c={ctx} desde={travas.histDesde} />
         ) : g.kind === 'gym' ? (
@@ -124,7 +127,7 @@ export default function PaginaHabito() {
         )
       ) : (
         <View>
-          {g.kind === 'gym' ? <EvolucaoTreino g={g} c={ctx} aoEx={abrirEx} plus={travas.graficos} /> : g.kind === 'diet' ? <EvolucaoDieta g={g} c={ctx} desde={travas.histDesde} plus={travas.graficos} /> : g.kind === 'run' ? <EvolucaoCorrida g={g} c={ctx} plus={travas.graficos} /> : <NumerosDoMes g={g} c={ctx} />}
+          {g.kind === 'gym' ? <EvolucaoTreino g={g} c={ctx} aoEx={abrirEx} plus={travas.graficos} /> : g.kind === 'diet' ? <EvolucaoDieta g={g} c={ctx} desde={travas.histDesde} plus={travas.graficos} /> : g.kind === 'run' ? <EvolucaoCorrida g={g} c={ctx} plus={travas.graficos} /> : g.kind === 'read' ? <EvolucaoLeitura g={g} c={ctx} plus={travas.graficos} /> : <NumerosDoMes g={g} c={ctx} />}
           {ver(['calendario', 'desempenho'])}
         </View>
       )}

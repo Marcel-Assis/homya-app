@@ -38,6 +38,7 @@ export default function Abas() {
             <Tabs.Screen name="habito/[id]/index" options={{ title: 'Hábito' }} getId={({ params }) => (params as { id?: string } | undefined)?.id} />
             <Tabs.Screen name="habito/[id]/[ex]" options={{ title: 'Exercício' }} getId={({ params }) => (p => (p ? `${p.id}/${p.ex}` : undefined))(params as { id?: string; ex?: string } | undefined)} />
             <Tabs.Screen name="habito/[id]/corrida/[dia]" options={{ title: 'Corrida' }} getId={({ params }) => (p => (p ? `${p.id}/${p.dia}` : undefined))(params as { id?: string; dia?: string } | undefined)} />
+            <Tabs.Screen name="habito/[id]/livro/[livro]" options={{ title: 'Livro' }} getId={({ params }) => (p => (p ? `${p.id}/${p.livro}` : undefined))(params as { id?: string; livro?: string } | undefined)} />
           </Tabs>
           <JanelaConvidarAgora />
         </SinoProvider>
