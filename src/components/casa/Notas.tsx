@@ -118,16 +118,23 @@ export function PaginaDaNota() {
   const [f, setF] = useState<Form>(inicio);
   const [sec, setSec] = useState<'rem' | 'vence' | 'pasta' | null>(q.sec === 'vence' ? 'vence' : null);
   const [erro, setErro] = useState<{ k: 'titulo' | 'rem' | 'vence'; m: string } | null>(null);
-  /* outra anotação na mesma página (a pilha reaproveita): começa do zero */
-  useEffect(() => {
+  /* depois de excluir, arquivar ou adicionar, sair não grava de novo */
+  const pronto = useRef(false);
+  /* outra anotação na mesma página (o menu reaproveita a tela): começa do zero */
+  const zerar = () => {
     setF(inicio());
     setErro(null);
     setSec(q.sec === 'vence' ? 'vence' : null);
     pronto.current = false;
-  }, [q.id, q.modelo]); // eslint-disable-line react-hooks/exhaustive-deps
+  };
+  useEffect(zerar, [q.id, q.modelo, q.v]); // eslint-disable-line react-hooks/exhaustive-deps
+  /* a nova já gravada (ao sair ou no "Adicionar"): abrir "Nova anotação" de novo começa em branco */
+  useFocusEffect(
+    useCallback(() => {
+      if (nova && pronto.current) zerar();
+    }, [nova]), // eslint-disable-line react-hooks/exhaustive-deps
+  );
   const minha = !n0 || n0.created_by === eu;
-  /* depois de excluir, arquivar ou adicionar, sair não grava de novo */
-  const pronto = useRef(false);
 
   /* o que a página grava (ou o erro, que fica embaixo do campo) */
   const ler = (): { x: NotaNova } | { erro: { k: 'titulo' | 'rem' | 'vence'; m: string } } | null => {
