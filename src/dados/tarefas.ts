@@ -9,12 +9,12 @@ import type { Tarefa } from './regras/hoje';
 import { segundosNaTarefa } from './cronometro';
 import { colunasDe, marcarComTempo, proximaData, regraDe, type FormTarefa, type tarefaDaIdeia } from './regras/tarefas';
 
-const CAMPOS = ['title', 'due_date', 'due_time', 'recurrence_days', 'opts', 'private', 'assigned_to', 'subtasks'] as const;
+const CAMPOS = ['title', 'due_date', 'due_time', 'recurrence_days', 'opts', 'private', 'assigned_to', 'subtasks', 'repeat_until'] as const;
 const copia = (t: Tarefa) => Object.fromEntries(CAMPOS.map(k => [k, t[k] ?? null])) as Partial<Tarefa>;
 const igual = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
 export function useTarefas() {
-  const { dados, eu, casaId, mudar } = useDados();
+  const { dados, eu, casaId, mudar, concluir } = useDados();
   const trocar = useCallback((id: string, p: Partial<Tarefa>) => mudar(d => ({ ...d, tarefas: d.tarefas.map(t => (t.id === id ? { ...t, ...p } : t)) })), [mudar]);
   const patch = useCallback(
     (id: string, p: Partial<Tarefa>) => {
@@ -30,13 +30,24 @@ export function useTarefas() {
       if (!eu || !casaId) return null;
       const id = novoId();
       const row = { household_id: casaId, ...colunasDe(f), points: 10, created_by: eu };
-      mudar(d => ({ ...d, tarefas: [...d.tarefas, { ...row, id, status: 'open', completed_by: null, completed_at: null, created_at: new Date().toISOString() }] }));
-      gravarLinha('tasks', { id }, { ins: row }, casaId);
+      /* todo dia com outros horários (o remédio de 12 em 12 h): uma tarefa por horário, cada uma com o seu aviso; o fim fica só na primeira */
+      const outros = row.recurrence_days === 1 && row.due_time ? [...new Set(f.horarios.filter(h => h && h !== row.due_time))] : [];
+      const semFim = (() => {
+        if (!row.opts) return null;
+        const { e: _e, ...x } = row.opts as Record<string, unknown>;
+        return Object.keys(x).length ? x : null;
+      })();
+      const rows = [{ ...row, id }, ...outros.map(h => ({ ...row, id: novoId(), due_time: h, opts: semFim, subtasks: row.subtasks ? row.subtasks.map(p => ({ ...p, done: false })) : null }))];
+      const agora = new Date().toISOString();
+      mudar(d => ({ ...d, tarefas: [...d.tarefas, ...rows.map(r => ({ ...r, status: 'open', completed_by: null, completed_at: null, created_at: agora }) as Tarefa)] }));
+      rows.forEach(({ id: rid, ...r }) => gravarLinha('tasks', { id: rid }, { ins: r }, casaId));
       return {
         tarefa: { ...row, id } as Tarefa,
+        n: rows.length,
         desfazer: () => {
-          mudar(d => ({ ...d, tarefas: d.tarefas.filter(t => t.id !== id) }));
-          gravarLinha('tasks', { id }, { del: true }, casaId);
+          const ids = new Set<string>(rows.map(r => r.id));
+          mudar(d => ({ ...d, tarefas: d.tarefas.filter(t => !ids.has(t.id)) }));
+          rows.forEach(r => gravarLinha('tasks', { id: r.id }, { del: true }, casaId));
         },
       };
     },
@@ -102,9 +113,11 @@ export function useTarefas() {
       const antes = t.subtasks ?? [];
       const depois = marcarComTempo(antes, passoId, segundosNaTarefa(t.id));
       patch(t.id, { subtasks: depois });
-      return () => patch(t.id, { subtasks: antes });
+      /* vários cômodos (r: true): o último cômodo marcado conclui a tarefa, como no PWA */
+      const fecha = t.status === 'open' && depois.length > 1 && depois.every(p => p.r && p.done) ? concluir({ ...t, subtasks: depois }) : null;
+      return () => (fecha?.(), patch(t.id, { subtasks: antes }));
     },
-    [patch],
+    [patch, concluir],
   );
 
   /* as ideias para a casa escolhidas: entram de uma vez, com um Desfazer só */

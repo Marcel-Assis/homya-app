@@ -1,78 +1,201 @@
 /* A janela da tarefa (SHEETS.task do PWA, js/tasks.js): nova ou aberta para mudar. Campos na ordem o quê → quando → repete →
    quem → quem vê → cômodo → passos; o botão principal no fim dos campos e Excluir embaixo, com Desfazer. Aberta para mudar, salva
    ao fechar ("Salvar" no lugar do X); com erro, fica aberta. A de outra pessoa abre para ler, concluir e marcar os passos. */
-import { useRef, useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
-import { Check, Circle, Eye, House, Pause, Play, Plus, Repeat, ShoppingCart, Timer, User, X } from 'lucide-react-native';
+import { useRef, useState } from "react";
+import { Pressable, TextInput, View } from "react-native";
+import {
+  Bell,
+  BellPlus,
+  CalendarX,
+  Check,
+  Circle,
+  Hourglass,
+  Eye,
+  House,
+  Pause,
+  Play,
+  Plus,
+  Repeat,
+  ShoppingCart,
+  Timer,
+  User,
+  X,
+} from "lucide-react-native";
 
-import { LinhasDiaHora, lerHora } from '@/components/casa/Quando';
-import { DIAS_FICHAS, Erro, Rotulo, alternar } from '@/components/eu/campos';
-import { Abre, Botao, Campo, CirculoDoItem, Escolha, Fichas, Grupo, Icone, Janela, SetaQueGira, Texto, type CampoRef, useAviso } from '@/components/ui';
-import { acabou, continuar, iniciar, minutosDe, parar, pausar, segundosNaTarefa, tempoMedio, textoDoTempo, useCronometro } from '@/dados/cronometro';
-import { useCompras } from '@/dados/compras';
-import { useDados } from '@/dados/dados';
-import { novoId } from '@/dados/fila';
-import { comodosDe } from '@/dados/regras/casa';
-import { textoVenceu, venceu, type Passo, type Tarefa } from '@/dados/regras/hoje';
-import { colunasDe, compraDoPasso, erroDaTarefa, formDe, marcarComTempo, podeMudar, proximasVezes, regraDe, rotuloRepetir, tempoDoPasso, type FormTarefa, type TipoRepetir } from '@/dados/regras/tarefas';
-import { useTarefas } from '@/dados/tarefas';
-import { curto, diaFalado, hojeStr, somarDias } from '@/lib/datas';
-import { useTema } from '@/tema/TemaProvider';
+import { LinhasDiaHora, lerHora } from "@/components/casa/Quando";
+import { DIAS_FICHAS, Erro, Rotulo, alternar } from "@/components/eu/campos";
+import {
+  Abre,
+  Botao,
+  Campo,
+  CirculoDoItem,
+  Escolha,
+  Fichas,
+  Grupo,
+  Icone,
+  Janela,
+  Linha,
+  LinhaChave,
+  Segmentado,
+  SetaQueGira,
+  Texto,
+  type CampoRef,
+  useAviso,
+} from "@/components/ui";
+import {
+  acabou,
+  continuar,
+  iniciar,
+  minutosDe,
+  parar,
+  pausar,
+  segundosNaTarefa,
+  tempoMedio,
+  textoDoTempo,
+  useCronometro,
+} from "@/dados/cronometro";
+import { useCompras } from "@/dados/compras";
+import { useDados } from "@/dados/dados";
+import { novoId } from "@/dados/fila";
+import { comodosDe } from "@/dados/regras/casa";
+import {
+  textoVenceu,
+  venceu,
+  type Passo,
+  type Tarefa,
+} from "@/dados/regras/hoje";
+import {
+  AVISOS,
+  colunasDe,
+  compraDoPasso,
+  erroDaTarefa,
+  formDe,
+  marcarComTempo,
+  passosDosComodos,
+  podeMudar,
+  proximasVezes,
+  regraDe,
+  rotuloRepetir,
+  somarMin,
+  tempoDoPasso,
+  textoDoAviso,
+  type FormTarefa,
+  type TipoRepetir,
+} from "@/dados/regras/tarefas";
+import { useTarefas } from "@/dados/tarefas";
+import { curto, diaFalado, hojeStr, somarDias } from "@/lib/datas";
+import { useTema } from "@/tema/TemaProvider";
 
 /* alvo: { t } abre uma tarefa; { t: null } abre uma nova (no dia, se veio do Dia ou do Mês) */
 export type AlvoTarefa = { t: Tarefa | null; dia?: string } | null;
 
-export function JanelaTarefa({ alvo, aoFechar }: { alvo: AlvoTarefa; aoFechar: () => void }) {
-  if (!alvo) return <Janela aberta={false} titulo="" aoFechar={aoFechar} children={null} />;
-  return <Form key={alvo.t?.id ?? `nova-${alvo.dia ?? ''}`} t={alvo.t} dia={alvo.dia} aoFechar={aoFechar} />;
+export function JanelaTarefa({
+  alvo,
+  aoFechar,
+}: {
+  alvo: AlvoTarefa;
+  aoFechar: () => void;
+}) {
+  if (!alvo)
+    return (
+      <Janela aberta={false} titulo="" aoFechar={aoFechar} children={null} />
+    );
+  return (
+    <Form
+      key={alvo.t?.id ?? `nova-${alvo.dia ?? ""}`}
+      t={alvo.t}
+      dia={alvo.dia}
+      aoFechar={aoFechar}
+    />
+  );
 }
 
-const HORAS = ['08:00', '12:00', '18:00', '20:00'];
+const HORAS = ["08:00", "12:00", "18:00", "20:00"];
 const CADA: [number, string][] = [
-  [1, 'Todo dia'],
-  [2, 'A cada 2 dias'],
-  [3, 'A cada 3 dias'],
-  [7, 'Toda semana'],
-  [15, 'A cada 15 dias'],
-  [30, 'A cada 30 dias'],
+  [1, "Todo dia"],
+  [2, "A cada 2 dias"],
+  [3, "A cada 3 dias"],
+  [7, "Toda semana"],
+  [15, "A cada 15 dias"],
+  [30, "A cada 30 dias"],
 ];
-const nomeCurto = (nome: string) => nome.split(' ')[0];
+const nomeCurto = (nome: string) => nome.split(" ")[0];
+/* os atalhos de duração (T_DURS do PWA) e de "Até quando" (em dias a partir do dia da tarefa) */
+const DURACOES: [number, string][] = [
+  [15, "15 min"],
+  [30, "30 min"],
+  [60, "1 h"],
+  [120, "2 h"],
+];
+const ATE: [number, string][] = [
+  [7, "1 semana"],
+  [15, "15 dias"],
+  [30, "1 mês"],
+  [90, "3 meses"],
+];
+const SEMANA_ATALHOS: [string, string][] = [
+  ["12345", "Dias úteis"],
+  ["06", "Fim de semana"],
+  ["0123456", "Todo dia"],
+];
+const minDaHora = (h: string) =>
+  Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
+const ordenado = (ds: number[]) => [...new Set(ds)].sort().join("");
 
-function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: () => void }) {
+function Form({
+  t,
+  dia,
+  aoFechar,
+}: {
+  t: Tarefa | null;
+  dia?: string;
+  aoFechar: () => void;
+}) {
   const { dados, eu, concluir } = useDados();
   const { criar, salvar, excluir, pular, marcarPasso } = useTarefas();
   const aviso = useAviso();
   const hoje = hojeStr();
-  const [f, setF] = useState<FormTarefa>(() => ({ ...formDe(t, hoje), ...(dia && !t ? { dia } : {}) }));
+  const [f, setF] = useState<FormTarefa>(() => ({
+    ...formDe(t, hoje),
+    ...(dia && !t ? { dia } : {}),
+  }));
   const [erros, setErros] = useState<ReturnType<typeof erroDaTarefa>>({});
   const [revezando, setRevezando] = useState(f.revezar.length >= 2);
   /* a linha aberta (Dia, Hora, Repete, Quem vê, Quem faz, Cômodo): uma por vez */
   const [aberta, setAberta] = useState<string | null>(null);
-  const abrir = (k: string) => setAberta(x => (x === k ? null : k));
+  const abrir = (k: string) => setAberta((x) => (x === k ? null : k));
   const junto = dados.membros.length > 1;
   const pode = !t || !eu || podeMudar(t, eu, dados.membros);
   const mudar = (p: Partial<FormTarefa>) => {
-    setF(x => ({ ...x, ...p }));
+    setF((x) => ({ ...x, ...p }));
     setErros({});
   };
 
   const gravar = () => {
     const e = erroDaTarefa(f);
-    if (revezando && f.repete && !f.soEu && f.revezar.length < 2) e.revezar = 'Toque em pelo menos duas pessoas, na ordem da vez. Ou escolha uma pessoa em Quem faz.';
+    if (revezando && f.repete && !f.soEu && f.revezar.length < 2)
+      e.revezar =
+        "Toque em pelo menos duas pessoas, na ordem da vez. Ou escolha uma pessoa em Quem faz.";
     setErros(e);
     if (Object.keys(e).length) return false;
     if (t) {
       const desfazer = salvar(t, f);
-      if (desfazer) aviso('Tarefa salva', { desfazer });
+      if (desfazer) aviso("Tarefa salva", { desfazer });
       return true;
     }
     const r = criar(f);
     if (!r) return false;
     const c = colunasDe(f),
-      com = !f.soEu && f.quem && f.quem !== eu ? dados.membros.find(m => m.user_id === f.quem)?.display_name : null;
-    aviso(`${c.title}: para ${diaFalado(c.due_date, hoje)}${c.due_time ? ` às ${c.due_time}` : ''}${f.soEu ? ' · só você vê' : com ? ` · com ${com}` : ''}`, {
-      desfazer: r.desfazer,
-    });
+      com =
+        !f.soEu && f.quem && f.quem !== eu
+          ? dados.membros.find((m) => m.user_id === f.quem)?.display_name
+          : null;
+    aviso(
+      `${c.title}: para ${diaFalado(c.due_date, hoje)}${c.due_time ? ` às ${c.due_time}` : ""}${f.soEu ? " · só você vê" : com ? ` · com ${com}` : ""}`,
+      {
+        desfazer: r.desfazer,
+      },
+    );
     return true;
   };
   const fechar = () => (pode && t ? gravar() && aoFechar() : aoFechar());
@@ -82,7 +205,12 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
   const vezes = proximasVezes(f);
   const comodos = comodosDe(dados.casa);
   return (
-    <Janela aberta titulo={t ? 'Tarefa' : 'Nova tarefa'} aoFechar={fechar} aoSalvar={t ? fechar : undefined}>
+    <Janela
+      aberta
+      titulo={t ? "Tarefa" : "Nova tarefa"}
+      aoFechar={fechar}
+      aoSalvar={t ? fechar : undefined}
+    >
       {/* aberta para mudar, como o item de compra: o círculo de concluir ao lado do nome (salva o que mudou antes) */}
       <View className="flex-row items-center gap-3">
         {t ? (
@@ -91,12 +219,22 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
             aoTocar={() => {
               if (!gravar()) return;
               aoFechar();
-              aviso(`Feita: ${f.titulo.trim() || t.title}`, { desfazer: concluir(t) });
+              aviso(`Feita: ${f.titulo.trim() || t.title}`, {
+                desfazer: concluir(t),
+              });
             }}
           />
         ) : null}
         <View className="flex-1">
-          <Campo rotulo="O quê" value={f.titulo} onChangeText={v => mudar({ titulo: v })} placeholder="Lavar a louça" maxLength={80} autoFocus={!t} erro={erros.titulo} />
+          <Campo
+            rotulo="O quê"
+            value={f.titulo}
+            onChangeText={(v) => mudar({ titulo: v })}
+            placeholder="Lavar a louça"
+            maxLength={80}
+            autoFocus={!t}
+            erro={erros.titulo}
+          />
         </View>
       </View>
 
@@ -105,54 +243,285 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
         <LinhasDiaHora
           dia={f.dia}
           hora={f.hora}
-          aoDia={d => mudar({ dia: d, semana: f.repete === 'w' ? f.semana : [new Date(`${d}T12:00:00`).getDay()], diaMes: Number(d.slice(8, 10)) })}
-          aoHora={h => mudar({ hora: lerHora(h) ?? h })}
+          aoDia={(d) =>
+            mudar({
+              dia: d,
+              semana:
+                f.repete === "w"
+                  ? f.semana
+                  : [new Date(`${d}T12:00:00`).getDay()],
+              diaMes: Number(d.slice(8, 10)),
+            })
+          }
+          aoHora={(h) => {
+            const nova = lerHora(h) ?? h;
+            /* mudou a hora de começar: o fim anda junto, a duração fica (tTimeChanged do PWA) */
+            const dur =
+              f.hora && f.fim && lerHora(f.fim) && lerHora(nova)
+                ? minDaHora(f.fim) - minDaHora(f.hora)
+                : 0;
+            mudar({
+              hora: nova,
+              ...(!nova
+                ? { fim: "", aviso: null, aviso2: null }
+                : dur > 0 && lerHora(nova)
+                  ? { fim: somarMin(lerHora(nova)!, dur) }
+                  : {}),
+            });
+          }}
           horas={HORAS}
           erro={erros.hora}
           semHora
           aberta={aberta}
           aoAbrir={setAberta}
         />
+        {/* com hora: até quando vai e os avisos no celular (v116 do PWA) */}
+        {f.hora && lerHora(f.hora) ? (
+          <>
+            <Escolha<string>
+              titulo="Termina"
+              icone={Hourglass}
+              opcoes={[
+                ["", "Sem fim"],
+                ...DURACOES.map(
+                  ([m, r]) =>
+                    [
+                      somarMin(f.hora, m),
+                      `${r}, até ${somarMin(f.hora, m)}`,
+                    ] as [string, string],
+                ),
+              ]}
+              valor={f.fim}
+              mostra={f.fim || "Sem fim"}
+              aoEscolher={(v) => (mudar({ fim: v }), setAberta(null))}
+              aberta={aberta === "fim"}
+              aoAbrir={() => abrir("fim")}
+              extra={
+                <Campo
+                  rotulo="Ou outra hora"
+                  value={
+                    DURACOES.some(([m]) => somarMin(f.hora, m) === f.fim)
+                      ? ""
+                      : f.fim
+                  }
+                  onChangeText={(v) => mudar({ fim: lerHora(v) ?? v })}
+                  placeholder="Como 19:30"
+                  keyboardType="numbers-and-punctuation"
+                  maxLength={5}
+                  erro={erros.fim}
+                />
+              }
+            />
+            <View className="ml-14 h-px bg-border" />
+            <Escolha<string>
+              titulo="Avisar"
+              icone={Bell}
+              opcoes={[
+                ["", "Nenhum"],
+                ...AVISOS.map(([m, r]) => [String(m), r] as [string, string]),
+              ]}
+              valor={f.aviso == null ? "" : String(f.aviso)}
+              mostra={textoDoAviso(f.aviso)}
+              aoEscolher={(v) => (
+                mudar({
+                  aviso: v === "" ? null : Number(v),
+                  ...(v === "" ? { aviso2: null } : {}),
+                }),
+                setAberta(null)
+              )}
+              aberta={aberta === "aviso"}
+              aoAbrir={() => abrir("aviso")}
+            />
+            {f.aviso != null ? (
+              <>
+                <View className="ml-14 h-px bg-border" />
+                <Escolha<string>
+                  titulo="Segundo aviso"
+                  icone={BellPlus}
+                  opcoes={[
+                    ["", "Nenhum"],
+                    ...AVISOS.filter(([m]) => m !== f.aviso).map(
+                      ([m, r]) => [String(m), r] as [string, string],
+                    ),
+                  ]}
+                  valor={f.aviso2 == null ? "" : String(f.aviso2)}
+                  mostra={textoDoAviso(f.aviso2)}
+                  aoEscolher={(v) => (
+                    mudar({ aviso2: v === "" ? null : Number(v) }),
+                    setAberta(null)
+                  )}
+                  aberta={aberta === "aviso2"}
+                  aoAbrir={() => abrir("aviso2")}
+                />
+              </>
+            ) : null}
+          </>
+        ) : null}
         <Escolha<TipoRepetir>
           titulo="Repete"
           icone={Repeat}
           opcoes={[
-            ['', 'Não'],
-            ['d', 'A cada alguns dias'],
-            ['w', 'Toda semana'],
-            ['m', 'Todo mês'],
+            ["", "Não"],
+            ["d", "A cada alguns dias"],
+            ["w", "Toda semana"],
+            ["m", "Todo mês"],
           ]}
           valor={f.repete}
-          aoEscolher={v => (mudar({ repete: v }), setAberta(null))}
-          aberta={aberta === 'repete'}
-          aoAbrir={() => abrir('repete')}
+          aoEscolher={(v) => (
+            mudar({ repete: v, ...(v ? {} : { ate: "", freq: false }) }),
+            setAberta(null)
+          )}
+          aberta={aberta === "repete"}
+          aoAbrir={() => abrir("repete")}
         />
       </Grupo>
-      {f.repete === 'd' ? (
-        <Fichas
-          rotulo="A cada quantos dias"
-          opcoes={CADA.some(c => c[0] === f.cada) ? CADA : [...CADA, [f.cada, `A cada ${f.cada} dias`]]}
-          valor={f.cada}
-          aoTocar={v => mudar({ cada: v })}
-        />
-      ) : f.repete === 'w' ? (
-        <Fichas rotulo="Dias da semana" opcoes={DIAS_FICHAS} valores={f.semana} aoTocar={d => mudar({ semana: alternar(f.semana, d) })} />
-      ) : f.repete === 'm' ? (
+      {f.repete === "d" ? (
+        <>
+          <Fichas
+            rotulo="A cada quantos dias"
+            opcoes={
+              CADA.some((c) => c[0] === f.cada)
+                ? CADA
+                : [...CADA, [f.cada, `A cada ${f.cada} dias`]]
+            }
+            valor={f.cada}
+            aoTocar={(v) => mudar({ cada: v })}
+          />
+          <View className="h-3" />
+          <Rotulo>A próxima conta da</Rotulo>
+          <Segmentado<string>
+            rotulo="A próxima conta da"
+            opcoes={[
+              ["0", "Data marcada"],
+              ["1", "Depois de feita"],
+            ]}
+            valor={f.depoisDeFeita ? "1" : "0"}
+            aoMudar={(v) => mudar({ depoisDeFeita: v === "1" })}
+          />
+          <Texto estilo="detalhe" tom="suave" className="mt-2 px-2">
+            {f.depoisDeFeita
+              ? `A próxima vem ${f.cada === 1 ? "1 dia" : `${f.cada} dias`} depois do dia em que você fizer, mesmo adiantada.`
+              : "Mantém o ritmo do calendário: a próxima continua no dia combinado."}
+          </Texto>
+          {/* todo dia com hora, na nova: mais horários no mesmo dia (o remédio de 12 em 12 h) */}
+          {!t && f.cada === 1 && lerHora(f.hora) ? (
+            <>
+              <View className="h-3" />
+              <Grupo
+                nota={
+                  f.horarios.length
+                    ? `Vira ${1 + f.horarios.length} tarefas por dia, uma em cada horário, cada uma com o seu aviso.`
+                    : undefined
+                }
+              >
+                {f.horarios.map((h, i) => (
+                  <View
+                    key={i}
+                    className="flex-row items-center gap-2 px-4 py-1"
+                  >
+                    <View className="flex-1">
+                      <Campo
+                        rotulo={`E às (${i + 2}º horário)`}
+                        value={h}
+                        onChangeText={(v) =>
+                          mudar({
+                            horarios: f.horarios.map((x, j) =>
+                              j === i ? (lerHora(v) ?? v) : x,
+                            ),
+                          })
+                        }
+                        keyboardType="numbers-and-punctuation"
+                        maxLength={5}
+                        placeholder="Como 20:00"
+                      />
+                    </View>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Tirar o horário ${h}`}
+                      onPress={() =>
+                        mudar({
+                          horarios: f.horarios.filter((_, j) => j !== i),
+                        })
+                      }
+                      className="min-h-toque min-w-toque items-center justify-center"
+                    >
+                      <Icone icone={X} tamanho={18} cor="muted-foreground" />
+                    </Pressable>
+                  </View>
+                ))}
+                {f.horarios.length < 5 ? (
+                  <Linha
+                    icone={Plus}
+                    titulo="Outro horário no mesmo dia"
+                    aoTocar={() =>
+                      mudar({
+                        horarios: [
+                          ...f.horarios,
+                          somarMin(
+                            "00:00",
+                            (minDaHora(f.horarios.at(-1) || f.hora) + 12 * 60) %
+                              (24 * 60),
+                          ),
+                        ],
+                      })
+                    }
+                  />
+                ) : null}
+              </Grupo>
+            </>
+          ) : null}
+        </>
+      ) : f.repete === "w" ? (
+        <>
+          <Fichas
+            rotulo="Dias da semana"
+            opcoes={DIAS_FICHAS}
+            valores={f.semana}
+            aoTocar={(d) => {
+              const novo = alternar(f.semana, d);
+              if (novo.length) mudar({ semana: novo });
+            }}
+          />
+          <View className="h-2" />
+          <Fichas<string>
+            rotulo="Atalhos"
+            opcoes={SEMANA_ATALHOS}
+            valor={
+              SEMANA_ATALHOS.find(([k]) => k === ordenado(f.semana))?.[0] ??
+              null
+            }
+            aoTocar={(k) => mudar({ semana: [...k].map(Number) })}
+          />
+          <View className="h-3" />
+          <Rotulo>A cada</Rotulo>
+          <Segmentado<string>
+            rotulo="A cada quantas semanas"
+            opcoes={[
+              ["1", "1 semana"],
+              ["2", "2 semanas"],
+            ]}
+            valor={String(f.semanas || 1)}
+            aoMudar={(v) => mudar({ semanas: Number(v) })}
+          />
+        </>
+      ) : f.repete === "m" ? (
         <>
           <Fichas
             rotulo="Dia do mês"
             opcoes={[
               [Number(f.dia.slice(8, 10)), `Dia ${Number(f.dia.slice(8, 10))}`],
-              [-1, 'Último dia'],
+              [-1, "Último dia"],
             ]}
             valor={f.diaMes}
-            aoTocar={v => mudar({ diaMes: v })}
+            aoTocar={(v) => mudar({ diaMes: v })}
           />
           <View className="h-3" />
           <Campo
             rotulo="Ou outro dia"
-            value={f.diaMes > 0 ? String(f.diaMes) : ''}
-            onChangeText={v => mudar({ diaMes: Number(v.replace(/\D/g, '').slice(0, 2)) || 0 })}
+            value={f.diaMes > 0 ? String(f.diaMes) : ""}
+            onChangeText={(v) =>
+              mudar({ diaMes: Number(v.replace(/\D/g, "").slice(0, 2)) || 0 })
+            }
             keyboardType="number-pad"
             placeholder="5"
           />
@@ -161,24 +530,68 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
       ) : null}
       {vezes.length ? (
         <Texto estilo="detalhe" tom="suave" className="mb-1 mt-2 px-2">
-          {`${rotuloRepetir(colunasDe(f).recurrence_days, regraDe(colunasDe(f)))}. Próximas: ${vezes.map(d => curto(d)).join(', ')}.`}
+          {`${rotuloRepetir(colunasDe(f).recurrence_days, regraDe(colunasDe(f)))}. Próximas: ${vezes.map((d) => curto(d)).join(", ")}.`}
         </Texto>
+      ) : null}
+      {f.repete ? (
+        <>
+          <View className="h-3" />
+          <Grupo
+            nota={
+              f.freq
+                ? "Em vez de “atrasada”, a tarefa vai pedindo atenção aos poucos. Bom para o que não tem dia certo, como a faxina."
+                : f.ate
+                  ? `Repete até ${curto(f.ate)} e depois para sozinha.`
+                  : undefined
+            }
+          >
+            <Escolha<string>
+              titulo="Até quando"
+              icone={CalendarX}
+              opcoes={[
+                ["", "Sem fim"],
+                ...ATE.map(
+                  ([n, r]) => [somarDias(f.dia, n), r] as [string, string],
+                ),
+              ]}
+              valor={f.ate}
+              mostra={f.ate ? `Até ${curto(f.ate)}` : "Sem fim"}
+              aoEscolher={(v) => (mudar({ ate: v }), setAberta(null))}
+              aberta={aberta === "ate"}
+              aoAbrir={() => abrir("ate")}
+            />
+            <LinhaChave
+              titulo="Pedir atenção aos poucos"
+              ligado={f.freq}
+              aoMudar={(v) => mudar({ freq: v })}
+            />
+          </Grupo>
+          <Erro frase={erros.ate} />
+        </>
       ) : null}
 
       <View className="h-3" />
-      <Grupo nota={f.soEu ? 'Só você vê e não conta pontos para a casa.' : undefined}>
+      <Grupo
+        nota={
+          f.soEu
+            ? "Só você vê e não conta pontos para a casa."
+            : f.comodos.length > 1
+              ? "Cada cômodo vira um passo para marcar à parte, e a tarefa fica feita no último."
+              : undefined
+        }
+      >
         {junto ? (
           <Escolha
             titulo="Quem vê"
             icone={Eye}
             opcoes={[
-              ['casa', 'A casa'],
-              ['eu', 'Só eu'],
+              ["casa", "A casa"],
+              ["eu", "Só eu"],
             ]}
-            valor={f.soEu ? 'eu' : 'casa'}
-            aoEscolher={v => (mudar({ soEu: v === 'eu' }), setAberta(null))}
-            aberta={aberta === 've'}
-            aoAbrir={() => abrir('ve')}
+            valor={f.soEu ? "eu" : "casa"}
+            aoEscolher={(v) => (mudar({ soEu: v === "eu" }), setAberta(null))}
+            aberta={aberta === "ve"}
+            aoAbrir={() => abrir("ve")}
           />
         ) : null}
         {junto && !f.soEu ? (
@@ -186,13 +599,19 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
             titulo="Quem faz"
             icone={User}
             opcoes={[
-              ['', 'Qualquer pessoa'],
-              ...dados.membros.map(m => [m.user_id, m.user_id === eu ? 'Eu' : nomeCurto(m.display_name)] as [string, string]),
-              ...(f.repete ? [['rev', 'Revezar'] as [string, string]] : []),
+              ["", "Qualquer pessoa"],
+              ...dados.membros.map(
+                (m) =>
+                  [
+                    m.user_id,
+                    m.user_id === eu ? "Eu" : nomeCurto(m.display_name),
+                  ] as [string, string],
+              ),
+              ...(f.repete ? [["rev", "Revezar"] as [string, string]] : []),
             ]}
-            valor={revezando && f.repete ? 'rev' : f.quem}
-            aoEscolher={v => {
-              if (v === 'rev') {
+            valor={revezando && f.repete ? "rev" : f.quem}
+            aoEscolher={(v) => {
+              if (v === "rev") {
                 setRevezando(true);
                 mudar({ revezar: f.quem ? [f.quem] : [] });
               } else {
@@ -201,19 +620,51 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
               }
               setAberta(null);
             }}
-            aberta={aberta === 'faz'}
-            aoAbrir={() => abrir('faz')}
+            aberta={aberta === "faz"}
+            aoAbrir={() => abrir("faz")}
           />
         ) : null}
         {!f.soEu ? (
           <Escolha
             titulo="Cômodo"
             icone={House}
-            opcoes={[['', 'Nenhum'], ...comodos.map(c => [c.id, c.n] as [string, string])]}
-            valor={f.comodo}
-            aoEscolher={v => (mudar({ comodo: v }), setAberta(null))}
-            aberta={aberta === 'comodo'}
-            aoAbrir={() => abrir('comodo')}
+            opcoes={[
+              ["", "Nenhum"],
+              ...comodos.map((c) => [c.id, c.n] as [string, string]),
+            ]}
+            valor={f.comodos[0] ?? ""}
+            valores={f.comodos.length ? f.comodos : [""]}
+            mostra={
+              f.comodos.length > 1
+                ? `${f.comodos.length} cômodos`
+                : f.comodos.length
+                  ? comodos.find((c) => c.id === f.comodos[0])?.n
+                  : "Nenhum"
+            }
+            aoEscolher={(v) => {
+              /* um ou mais (Gus, 18/10): com dois ou mais, cada cômodo vira um passo, e a tarefa fica feita no último */
+              const ord = comodos.map((c) => c.id);
+              const cs = !v
+                ? []
+                : (f.comodos.includes(v)
+                    ? f.comodos.filter((x) => x !== v)
+                    : [...f.comodos, v]
+                  ).sort((a, b) => ord.indexOf(a) - ord.indexOf(b));
+              mudar({
+                comodos: cs,
+                comodo: cs[0] ?? "",
+                passos: passosDosComodos(
+                  f.passos,
+                  cs
+                    .map((id) => comodos.find((c) => c.id === id)!)
+                    .filter(Boolean),
+                  novoId,
+                ),
+              });
+              if (!v) setAberta(null);
+            }}
+            aberta={aberta === "comodo"}
+            aoAbrir={() => abrir("comodo")}
           />
         ) : null}
       </Grupo>
@@ -221,20 +672,29 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
         <>
           <Fichas
             rotulo="Na ordem da vez"
-            opcoes={dados.membros.map(m => {
+            opcoes={dados.membros.map((m) => {
               const i = f.revezar.indexOf(m.user_id),
-                nome = m.user_id === eu ? 'Eu' : nomeCurto(m.display_name);
-              return [m.user_id, i >= 0 ? `${i + 1}. ${nome}` : nome] as [string, string];
+                nome = m.user_id === eu ? "Eu" : nomeCurto(m.display_name);
+              return [m.user_id, i >= 0 ? `${i + 1}. ${nome}` : nome] as [
+                string,
+                string,
+              ];
             })}
             valores={f.revezar}
-            aoTocar={u => mudar({ revezar: f.revezar.includes(u) ? f.revezar.filter(x => x !== u) : [...f.revezar, u] })}
+            aoTocar={(u) =>
+              mudar({
+                revezar: f.revezar.includes(u)
+                  ? f.revezar.filter((x) => x !== u)
+                  : [...f.revezar, u],
+              })
+            }
           />
           <Erro frase={erros.revezar} />
           {!erros.revezar ? (
             <Texto estilo="detalhe" tom="suave" className="mt-2 px-2">
               {f.revezar.length < 2
-                ? 'Toque nas pessoas na ordem da vez (pelo menos duas).'
-                : `Cada vez é de uma pessoa: ${f.revezar.map(u => (u === eu ? 'você' : nomeCurto(dados.membros.find(m => m.user_id === u)?.display_name ?? ''))).join(', depois ')}.`}
+                ? "Toque nas pessoas na ordem da vez (pelo menos duas)."
+                : `Cada vez é de uma pessoa: ${f.revezar.map((u) => (u === eu ? "você" : nomeCurto(dados.membros.find((m) => m.user_id === u)?.display_name ?? ""))).join(", depois ")}.`}
             </Texto>
           ) : null}
         </>
@@ -242,11 +702,20 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
 
       <View className="h-5" />
       <Rotulo>Passos</Rotulo>
-      <Passos passos={f.passos} tarefa={t?.id ?? null} aoMudar={passos => mudar({ passos })} />
+      <Passos
+        passos={f.passos}
+        tarefa={t?.id ?? null}
+        aoMudar={(passos) => mudar({ passos })}
+      />
 
       <View className="h-6" />
       {/* a nova tem o botão no fim; a aberta salva pelo "Salvar" do alto, e aqui fica o Concluir com o tempo e quem fez */}
-      {t ? null : <Botao titulo="Adicionar tarefa" onPress={() => gravar() && aoFechar()} />}
+      {t ? null : (
+        <Botao
+          titulo="Adicionar tarefa"
+          onPress={() => gravar() && aoFechar()}
+        />
+      )}
       {t ? (
         <>
           <Concluir t={t} aoFeito={aoFechar} contorno />
@@ -259,12 +728,14 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
                 const r = pular(t);
                 if (!r) return;
                 aoFechar();
-                aviso(`${t.title}: fica para ${diaFalado(r.prox, hoje)}`, { desfazer: r.desfazer });
+                aviso(`${t.title}: fica para ${diaFalado(r.prox, hoje)}`, {
+                  desfazer: r.desfazer,
+                });
               }}
             />
           ) : null}
           <Botao
-            titulo={t.recurrence_days ? 'Excluir todas as vezes' : 'Excluir'}
+            titulo={t.recurrence_days ? "Excluir todas as vezes" : "Excluir"}
             tipo="perigo"
             className="mt-2"
             onPress={() => {
@@ -279,8 +750,12 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
 
   /* os passos de uma tarefa da outra pessoa também se marcam: grava na hora */
   function SoLer({ t, aoFechar }: { t: Tarefa; aoFechar: () => void }) {
-    const quem = t.assigned_to ? dados.membros.find(m => m.user_id === t.assigned_to)?.display_name : null;
-    const por = dados.membros.find(m => m.user_id === t.created_by)?.display_name ?? 'outra pessoa';
+    const quem = t.assigned_to
+      ? dados.membros.find((m) => m.user_id === t.assigned_to)?.display_name
+      : null;
+    const por =
+      dados.membros.find((m) => m.user_id === t.created_by)?.display_name ??
+      "outra pessoa";
     return (
       <Janela aberta titulo="Tarefa" aoFechar={aoFechar}>
         {/* o nome grande com o círculo de concluir, e o quando embaixo com a mesma palavra da lista ("Venceu ontem", em vermelho) */}
@@ -294,13 +769,20 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
           />
           <View className="flex-1 pt-1.5">
             <Texto estilo="titulo">{t.title}</Texto>
-            <Texto estilo="detalhe" tom={venceu(t, hoje) ? 'atrasado' : 'suave'} className="mt-1">
+            <Texto
+              estilo="detalhe"
+              tom={venceu(t, hoje) ? "atrasado" : "suave"}
+              className="mt-1"
+            >
               {venceu(t, hoje)
-                ? textoVenceu(t.due_date, hoje).replace(/^v/, 'V')
-                : `Para ${diaFalado(t.due_date, hoje)}${t.due_time ? ` às ${t.due_time.slice(0, 5)}` : ''}`}
+                ? textoVenceu(t.due_date, hoje).replace(/^v/, "V")
+                : `Para ${diaFalado(t.due_date, hoje)}${t.due_time ? ` às ${t.due_time.slice(0, 5)}` : ""}`}
             </Texto>
             <Texto estilo="detalhe" tom="suave">
-              {[rotuloRepetir(t.recurrence_days, regraDe(t)), quem ? `com ${quem}` : 'qualquer pessoa'].join(' · ')}
+              {[
+                rotuloRepetir(t.recurrence_days, regraDe(t)),
+                quem ? `com ${quem}` : "qualquer pessoa",
+              ].join(" · ")}
             </Texto>
           </View>
         </View>
@@ -308,8 +790,12 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
           <>
             <Rotulo>Passos</Rotulo>
             <View className="mb-5 overflow-hidden rounded-lg border border-border bg-card">
-              {t.subtasks.map(p => (
-                <LinhaPasso key={p.id} p={p} aoMarcar={() => marcarPasso(t, p.id)} />
+              {t.subtasks.map((p) => (
+                <LinhaPasso
+                  key={p.id}
+                  p={p}
+                  aoMarcar={() => marcarPasso(t, p.id)}
+                />
               ))}
             </View>
           </>
@@ -326,12 +812,20 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
 /* Concluir: o toque de sempre e, abrindo "Quem fez, que dia e quanto tempo", concluir por outra pessoa (ou a dois), num dia que
    passou (até anteontem, como o PWA) e com o tempo que levou. O cronômetro mora aqui: começa, pausa e, ao concluir, dá os minutos. */
 const TEMPOS: [number, string][] = [
-  [5, '5 min'],
-  [15, '15 min'],
-  [30, '30 min'],
-  [60, '1 h'],
+  [5, "5 min"],
+  [15, "15 min"],
+  [30, "30 min"],
+  [60, "1 h"],
 ];
-function Concluir({ t, aoFeito, contorno }: { t: Tarefa; aoFeito: () => void; contorno?: boolean }) {
+function Concluir({
+  t,
+  aoFeito,
+  contorno,
+}: {
+  t: Tarefa;
+  aoFeito: () => void;
+  contorno?: boolean;
+}) {
   const { dados, eu, concluir } = useDados();
   const aviso = useAviso();
   const crono = useCronometro(true);
@@ -342,51 +836,83 @@ function Concluir({ t, aoFeito, contorno }: { t: Tarefa; aoFeito: () => void; co
   const [por, setPor] = useState<string[]>(eu ? [eu] : []);
   const [dia, setDia] = useState(hojeStr());
   const [min, setMin] = useState(0);
-  const [outro, setOutro] = useState('');
+  const [outro, setOutro] = useState("");
   const junto = dados.membros.length > 1 && !t.private;
   const minutos = min || Number(outro) || (meu ? minutosDe(meu) : 0);
   const feito = () => {
     const desfazer = concluir(t, { por, dia, minutos: minutos || undefined });
     if (meu) parar();
     aoFeito();
-    const quem = por.length === 1 && por[0] !== eu ? ` por ${nomeCurto(dados.membros.find(m => m.user_id === por[0])?.display_name ?? '')}` : '';
-    aviso(`Feita${quem}: ${t.title}${minutos ? ` · ${minutos} min` : ''}`, { desfazer });
+    const quem =
+      por.length === 1 && por[0] !== eu
+        ? ` por ${nomeCurto(dados.membros.find((m) => m.user_id === por[0])?.display_name ?? "")}`
+        : "";
+    aviso(`Feita${quem}: ${t.title}${minutos ? ` · ${minutos} min` : ""}`, {
+      desfazer,
+    });
   };
   return (
     <>
       {meu ? (
         <View className="mb-3 flex-row items-center gap-3 rounded-lg border border-border bg-card px-4 py-2">
           <View className="flex-1">
-            <Texto estilo="numero" accessibilityLabel={`${meu.alvo ? 'Temporizador, falta' : 'Cronômetro'}: ${textoDoTempo(meu)}`}>
+            <Texto
+              estilo="numero"
+              accessibilityLabel={`${meu.alvo ? "Temporizador, falta" : "Cronômetro"}: ${textoDoTempo(meu)}`}
+            >
               {textoDoTempo(meu)}
             </Texto>
             {meu.alvo ? (
               <Texto estilo="detalhe" tom="suave">
-                {acabou(meu) ? 'Tempo acabou' : `Temporizador de ${Math.round(meu.alvo / 60000)} min`}
+                {acabou(meu)
+                  ? "Tempo acabou"
+                  : `Temporizador de ${Math.round(meu.alvo / 60000)} min`}
               </Texto>
             ) : null}
           </View>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={meu.inicio ? 'Pausar o cronômetro' : 'Continuar o cronômetro'}
+            accessibilityLabel={
+              meu.inicio ? "Pausar o cronômetro" : "Continuar o cronômetro"
+            }
             onPress={() => (meu.inicio ? pausar() : continuar())}
-            className="min-h-toque min-w-toque items-center justify-center">
+            className="min-h-toque min-w-toque items-center justify-center"
+          >
             <Icone icone={meu.inicio ? Pause : Play} tamanho={22} />
           </Pressable>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Parar o cronômetro sem concluir"
             onPress={parar}
-            className="min-h-toque min-w-toque items-center justify-center">
+            className="min-h-toque min-w-toque items-center justify-center"
+          >
             <Icone icone={X} tamanho={20} cor="muted-foreground" />
           </Pressable>
         </View>
       ) : null}
-      <Botao titulo={meu ? `Concluir · ${minutosDe(meu)} min` : 'Concluir'} tipo={contorno ? 'contorno' : 'principal'} onPress={feito} />
+      <Botao
+        titulo={meu ? `Concluir · ${minutosDe(meu)} min` : "Concluir"}
+        tipo={contorno ? "contorno" : "principal"}
+        onPress={feito}
+      />
       {!meu ? (
         <View className="mt-2 flex-row gap-2">
-          <Botao titulo="Cronômetro" tipo="texto" icone={Play} className="flex-1" onPress={() => iniciar(t.id, t.title)} accessibilityLabel="Começar cronômetro" />
-          <Botao titulo="Temporizador" tipo="texto" icone={Timer} className="flex-1" onPress={() => setTempo(v => !v)} accessibilityLabel="Escolher o temporizador" />
+          <Botao
+            titulo="Cronômetro"
+            tipo="texto"
+            icone={Play}
+            className="flex-1"
+            onPress={() => iniciar(t.id, t.title)}
+            accessibilityLabel="Começar cronômetro"
+          />
+          <Botao
+            titulo="Temporizador"
+            tipo="texto"
+            icone={Timer}
+            className="flex-1"
+            onPress={() => setTempo((v) => !v)}
+            accessibilityLabel="Escolher o temporizador"
+          />
         </View>
       ) : null}
       {!meu && tempo ? (
@@ -394,13 +920,15 @@ function Concluir({ t, aoFeito, contorno }: { t: Tarefa; aoFeito: () => void; co
           <Fichas
             rotulo="Temporizador de quantos minutos"
             opcoes={[
-              ...(media && ![10, 15, 25, 30].includes(media) ? [[media, `${media} min (média)`] as [number, string]] : []),
-              [10, '10 min'],
-              [15, '15 min'],
-              [25, '25 min'],
-              [30, '30 min'],
+              ...(media && ![10, 15, 25, 30].includes(media)
+                ? [[media, `${media} min (média)`] as [number, string]]
+                : []),
+              [10, "10 min"],
+              [15, "15 min"],
+              [25, "25 min"],
+              [30, "30 min"],
             ]}
-            aoTocar={m => {
+            aoTocar={(m) => {
               setTempo(false);
               iniciar(t.id, t.title, m);
             }}
@@ -413,10 +941,13 @@ function Concluir({ t, aoFeito, contorno }: { t: Tarefa; aoFeito: () => void; co
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: abrir }}
-        onPress={() => setAbrir(v => !v)}
-        className="mt-1 min-h-toque flex-row items-center justify-center gap-2">
+        onPress={() => setAbrir((v) => !v)}
+        className="mt-1 min-h-toque flex-row items-center justify-center gap-2"
+      >
         <Texto estilo="detalhe" tom="suave">
-          {junto ? 'Quem fez, que dia e quanto tempo' : 'Que dia e quanto tempo'}
+          {junto
+            ? "Quem fez, que dia e quanto tempo"
+            : "Que dia e quanto tempo"}
         </Texto>
         <SetaQueGira aberta={abrir} tamanho={16} />
       </Pressable>
@@ -428,9 +959,23 @@ function Concluir({ t, aoFeito, contorno }: { t: Tarefa; aoFeito: () => void; co
                 <Rotulo>Quem fez</Rotulo>
                 <Fichas
                   rotulo="Quem fez"
-                  opcoes={dados.membros.map(m => [m.user_id, m.user_id === eu ? 'Eu' : nomeCurto(m.display_name)] as [string, string])}
+                  opcoes={dados.membros.map(
+                    (m) =>
+                      [
+                        m.user_id,
+                        m.user_id === eu ? "Eu" : nomeCurto(m.display_name),
+                      ] as [string, string],
+                  )}
                   valores={por}
-                  aoTocar={u => setPor(p => (p.includes(u) ? (p.length > 1 ? p.filter(x => x !== u) : p) : [...p, u]))}
+                  aoTocar={(u) =>
+                    setPor((p) =>
+                      p.includes(u)
+                        ? p.length > 1
+                          ? p.filter((x) => x !== u)
+                          : p
+                        : [...p, u],
+                    )
+                  }
                 />
                 {por.length > 1 ? (
                   <Texto estilo="detalhe" tom="suave" className="mt-2 px-2">
@@ -444,9 +989,9 @@ function Concluir({ t, aoFeito, contorno }: { t: Tarefa; aoFeito: () => void; co
             <Fichas
               rotulo="Que dia"
               opcoes={[
-                [hojeStr(), 'Hoje'],
-                [somarDias(hojeStr(), -1), 'Ontem'],
-                [somarDias(hojeStr(), -2), 'Anteontem'],
+                [hojeStr(), "Hoje"],
+                [somarDias(hojeStr(), -1), "Ontem"],
+                [somarDias(hojeStr(), -2), "Anteontem"],
               ]}
               valor={dia}
               aoTocar={setDia}
@@ -457,17 +1002,17 @@ function Concluir({ t, aoFeito, contorno }: { t: Tarefa; aoFeito: () => void; co
               rotulo="Quanto tempo levou"
               opcoes={TEMPOS}
               valor={min || null}
-              aoTocar={v => {
+              aoTocar={(v) => {
                 setMin(v === min ? 0 : v);
-                setOutro('');
+                setOutro("");
               }}
             />
             <View className="h-3" />
             <Campo
               rotulo="Ou outro, em minutos"
               value={outro}
-              onChangeText={v => {
-                setOutro(v.replace(/\D/g, '').slice(0, 3));
+              onChangeText={(v) => {
+                setOutro(v.replace(/\D/g, "").slice(0, 3));
                 setMin(0);
               }}
               keyboardType="number-pad"
@@ -481,7 +1026,17 @@ function Concluir({ t, aoFeito, contorno }: { t: Tarefa; aoFeito: () => void; co
 }
 
 /* o passo que foi para a lista de Compras leva a ligação embaixo do nome (.lk do PWA); o carrinho na linha o põe lá */
-function LinhaPasso({ p, aoMarcar, aoTirar, aoComprar }: { p: Passo; aoMarcar: () => void; aoTirar?: () => void; aoComprar?: () => void }) {
+function LinhaPasso({
+  p,
+  aoMarcar,
+  aoTirar,
+  aoComprar,
+}: {
+  p: Passo;
+  aoMarcar: () => void;
+  aoTirar?: () => void;
+  aoComprar?: () => void;
+}) {
   return (
     <View className="min-h-toque flex-row items-center border-b border-border pl-2 pr-1 last:border-b-0">
       <Pressable
@@ -489,10 +1044,21 @@ function LinhaPasso({ p, aoMarcar, aoTirar, aoComprar }: { p: Passo; aoMarcar: (
         accessibilityState={{ checked: p.done }}
         accessibilityLabel={p.t}
         onPress={aoMarcar}
-        className="min-h-toque flex-1 flex-row items-center gap-3 px-2 py-2">
-        <Icone icone={p.done ? Check : Circle} tamanho={20} cor={p.done ? 'success' : 'muted-foreground'} />
+        className="min-h-toque flex-1 flex-row items-center gap-3 px-2 py-2"
+      >
+        <Icone
+          icone={p.done ? Check : Circle}
+          tamanho={20}
+          cor={p.done ? "success" : "muted-foreground"}
+        />
         <View className="flex-1">
-          <Texto className={p.done ? 'text-muted-foreground line-through' : undefined}>{p.t}</Texto>
+          <Texto
+            className={
+              p.done ? "text-muted-foreground line-through" : undefined
+            }
+          >
+            {p.t}
+          </Texto>
           {tempoDoPasso(p) ? (
             <Texto estilo="detalhe" tom="suave">
               {`Levou ${tempoDoPasso(p)}`}
@@ -513,12 +1079,18 @@ function LinhaPasso({ p, aoMarcar, aoTirar, aoComprar }: { p: Passo; aoMarcar: (
           accessibilityRole="button"
           accessibilityLabel={`Pôr ${p.t} na lista de Compras`}
           onPress={aoComprar}
-          className="min-h-toque min-w-toque items-center justify-center">
+          className="min-h-toque min-w-toque items-center justify-center"
+        >
           <Icone icone={ShoppingCart} tamanho={18} cor="muted-foreground" />
         </Pressable>
       ) : null}
       {aoTirar ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={`Tirar o passo ${p.t}`} onPress={aoTirar} className="min-h-toque min-w-toque items-center justify-center">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Tirar o passo ${p.t}`}
+          onPress={aoTirar}
+          className="min-h-toque min-w-toque items-center justify-center"
+        >
           <Icone icone={X} tamanho={18} cor="muted-foreground" />
         </Pressable>
       ) : null}
@@ -527,7 +1099,15 @@ function LinhaPasso({ p, aoMarcar, aoTirar, aoComprar }: { p: Passo; aoMarcar: (
 }
 
 /* a lista de passos no formulário: marcar, tirar e o campo do próximo (Enter ou +), que continua aberto */
-function Passos({ passos, tarefa, aoMudar }: { passos: Passo[]; tarefa: string | null; aoMudar: (p: Passo[]) => void }) {
+function Passos({
+  passos,
+  tarefa,
+  aoMudar,
+}: {
+  passos: Passo[];
+  tarefa: string | null;
+  aoMudar: (p: Passo[]) => void;
+}) {
   const { cores } = useTema();
   const { anotarItem } = useCompras();
   const aviso = useAviso();
@@ -537,30 +1117,40 @@ function Passos({ passos, tarefa, aoMudar }: { passos: Passo[]; tarefa: string |
     const nome = compraDoPasso(p),
       r = anotarItem(nome);
     if (!r.ja && !r.desfazer) return;
-    aoMudar(passos.map(x => (x.id === p.id ? { ...x, shop: true } : x)));
+    aoMudar(passos.map((x) => (x.id === p.id ? { ...x, shop: true } : x)));
     aviso(`${nome} na lista de Compras`, {
       desfazer: () => {
         r.desfazer?.();
-        aoMudar(passos.map(x => (x.id === p.id ? { ...x, shop: undefined } : x)));
+        aoMudar(
+          passos.map((x) => (x.id === p.id ? { ...x, shop: undefined } : x)),
+        );
       },
     });
   };
-  const [texto, setTexto] = useState('');
+  const [texto, setTexto] = useState("");
   const pôr = () => {
-    const t = texto.replace(/\s+/g, ' ').trim().slice(0, 80);
+    const t = texto.replace(/\s+/g, " ").trim().slice(0, 80);
     if (!t) return;
     aoMudar([...passos, { id: novoId().slice(0, 8), t, done: false }]);
-    setTexto('');
+    setTexto("");
     campo.current?.focus();
   };
   return (
     <View className="overflow-hidden rounded-lg border border-border bg-card">
-      {passos.map(p => (
+      {passos.map((p) => (
         <LinhaPasso
           key={p.id}
           p={p}
-          aoMarcar={() => aoMudar(marcarComTempo(passos, p.id, tarefa ? segundosNaTarefa(tarefa) : null))}
-          aoTirar={() => aoMudar(passos.filter(x => x.id !== p.id))}
+          aoMarcar={() =>
+            aoMudar(
+              marcarComTempo(
+                passos,
+                p.id,
+                tarefa ? segundosNaTarefa(tarefa) : null,
+              ),
+            )
+          }
+          aoTirar={() => aoMudar(passos.filter((x) => x.id !== p.id))}
           aoComprar={() => comprar(p)}
         />
       ))}
@@ -572,8 +1162,12 @@ function Passos({ passos, tarefa, aoMudar }: { passos: Passo[]; tarefa: string |
           onSubmitEditing={pôr}
           submitBehavior="submit"
           returnKeyType="done"
-          placeholder={passos.length ? 'Mais um passo' : 'Primeiro passo, como “separar a roupa”'}
-          placeholderTextColor={cores['muted-foreground']}
+          placeholder={
+            passos.length
+              ? "Mais um passo"
+              : "Primeiro passo, como “separar a roupa”"
+          }
+          placeholderTextColor={cores["muted-foreground"]}
           accessibilityLabel="Novo passo"
           className="min-h-toque min-w-0 flex-1 font-regular text-corpo text-foreground"
         />
@@ -582,7 +1176,8 @@ function Passos({ passos, tarefa, aoMudar }: { passos: Passo[]; tarefa: string |
           accessibilityLabel="Adicionar passo"
           disabled={!texto.trim()}
           onPress={pôr}
-          className="min-h-toque min-w-toque items-center justify-center disabled:opacity-40">
+          className="min-h-toque min-w-toque items-center justify-center disabled:opacity-40"
+        >
           <Icone icone={Plus} tamanho={22} />
         </Pressable>
       </View>

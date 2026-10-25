@@ -1,6 +1,6 @@
 /* Tarefas: a lista por dia, repetir (dias da semana, dia do mês, a cada N dias) e o formulário. Hoje é quarta, 21/10/2026. */
 import type { Tarefa } from '../src/dados/regras/hoje';
-import { IDEIAS, agendaDoDia, agrupar, comExtras, caiNoDia, colunasDe, comodoDaIdeia, compraDoPasso, detalheDaTarefa, fmtMin, frequenciaDaIdeia, proximoDaVez, tarefaDaIdeia, temIdeia, tempoGasto, gradeDoMes, erroDaTarefa, formDe, porDia, proximaData, proximasVezes, rotuloRepetir } from '../src/dados/regras/tarefas';
+import { IDEIAS, agendaDoDia, agrupar, comExtras, caiNoDia, colunasDe, comodoDaIdeia, compraDoPasso, detalheDaTarefa, fmtMin, frequenciaDaIdeia, proximoDaVez, tarefaDaIdeia, temIdeia, tempoGasto, gradeDoMes, erroDaTarefa, formDe, passosDosComodos, porDia, proximaData, proximasVezes, rotuloRepetir } from '../src/dados/regras/tarefas';
 
 const H = '2026-10-21';
 const t = (p: Partial<Tarefa>) => ({ id: p.title ?? 'x', title: 'x', due_date: H, due_time: null, recurrence_days: null, opts: null, status: 'open', ...p }) as Tarefa;
@@ -200,4 +200,37 @@ test('a lista mostra os compromissos e o mercado no dia deles, e um dia só com 
   expect(gs[0].extras).toEqual([]);
   expect(gs[1].extras.map(x => x.tipo)).toEqual(['compromisso']);
   expect(gs[2].extras).toEqual([{ tipo: 'mercado', id: 'mercado', hora: null, n: 4 }]);
+});
+
+/* a janela da tarefa com o que o protótipo tem: termina, avisos, até quando, depois de feita, 2 semanas, atenção aos poucos, cômodos */
+test('o formulário grava e lê o fim, os avisos, a regra e os cômodos (em opts, como o PWA)', () => {
+  const f = { ...formDe(null, H), titulo: 'Remédio', hora: '08:00', fim: '08:30', aviso: 10, aviso2: 0, repete: 'd' as const, cada: 3, depoisDeFeita: true, freq: true, ate: '2026-11-05', comodos: ['cozinha', 'sala'] };
+  const c = colunasDe(f);
+  expect(c.opts).toMatchObject({ e: '08:30', a: 10, a2: 0, ad: true, f: true, c: 'cozinha', cs: ['cozinha', 'sala'] });
+  expect(c.repeat_until).toBe('2026-11-05');
+  const volta = formDe(t({ ...c, title: 'Remédio' }), H);
+  expect(volta).toMatchObject({ fim: '08:30', aviso: 10, aviso2: 0, depoisDeFeita: true, freq: true, ate: '2026-11-05', comodos: ['cozinha', 'sala'] });
+  /* sem hora, o fim e os avisos saem; sem repetir, o até quando sai */
+  expect(colunasDe({ ...f, hora: '', repete: '' }).opts).toEqual({ c: 'cozinha', cs: ['cozinha', 'sala'] });
+  expect(colunasDe({ ...f, repete: '' }).repeat_until).toBeNull();
+  /* a cada 2 semanas */
+  const w = colunasDe({ ...formDe(null, H), titulo: 'Feira', repete: 'w', semana: [6], semanas: 2 });
+  expect(w).toMatchObject({ recurrence_days: 14, opts: { w: [6], n: 2 } });
+  expect(formDe(t({ ...w }), H).semanas).toBe(2);
+});
+
+test('erros: termina antes de começar e o até quando antes do dia', () => {
+  const f = { ...formDe(null, H), titulo: 'x', hora: '10:00', fim: '09:00' };
+  expect(erroDaTarefa(f).fim).toMatch(/Termina depois/);
+  expect(erroDaTarefa({ ...f, fim: '', repete: 'd', ate: '2026-10-01' }).ate).toMatch(/data final/);
+  expect(proximasVezes({ ...formDe(null, H), titulo: 'x', repete: 'd', cada: 1, ate: '2026-10-22' })).toEqual(['2026-10-21', '2026-10-22']);
+});
+
+test('vários cômodos viram passos; tirar o cômodo tira o passo', () => {
+  let n = 0;
+  const id = () => `id${++n}aaaaaa`;
+  const meu = { id: 'p', t: 'Comprar sabão', done: false };
+  const ps = passosDosComodos([meu], [{ id: 'cozinha', n: 'Cozinha' }, { id: 'sala', n: 'Sala' }], id);
+  expect(ps.map(p => [p.t, !!p.r])).toEqual([['Cozinha', true], ['Sala', true], ['Comprar sabão', false]]);
+  expect(passosDosComodos(ps, [{ id: 'cozinha', n: 'Cozinha' }], id)).toEqual([meu]);
 });

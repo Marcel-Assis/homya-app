@@ -157,7 +157,19 @@ export type FormTarefa = {
   revezar: string[]; // rodízio, na ordem da vez (duas pessoas ou mais, só no que se repete)
   soEu: boolean;
   comodo: string;
+  /* vários cômodos (cs do PWA): com dois ou mais, cada um vira um passo (r: true) e a tarefa fica feita no último */
+  comodos: string[];
   passos: Passo[];
+  /* termina (opts.e), os dois avisos em minutos antes (opts.a, opts.a2; null = sem aviso) e os outros horários do mesmo dia (só na nova, todo dia) */
+  fim: string;
+  aviso: number | null;
+  aviso2: number | null;
+  horarios: string[];
+  /* repetir até (repeat_until; '' = sem fim), a próxima depois de feita (opts.ad), a cada 2 semanas (opts.n) e pedir atenção aos poucos (opts.f) */
+  ate: string;
+  depoisDeFeita: boolean;
+  semanas: number;
+  freq: boolean;
 };
 export function formDe(t: Tarefa | null, hoje: string): FormTarefa {
   const o = t ? regraDe(t) : {}, rec = t?.recurrence_days || 0;
@@ -174,35 +186,45 @@ export function formDe(t: Tarefa | null, hoje: string): FormTarefa {
     revezar: Array.isArray(o.r) ? [...(o.r as string[])] : [],
     soEu: !!t?.private,
     comodo: typeof o.c === 'string' ? o.c : '',
+    comodos: Array.isArray(o.cs) ? (o.cs as string[]).filter(x => typeof x === 'string') : typeof o.c === 'string' ? [o.c] : [],
     passos: Array.isArray(t?.subtasks) ? t!.subtasks!.map(p => ({ ...p })) : [],
+    fim: typeof o.e === 'string' ? o.e : '',
+    aviso: typeof o.a === 'number' ? o.a : null,
+    aviso2: typeof o.a2 === 'number' ? o.a2 : null,
+    horarios: [],
+    ate: t?.repeat_until ? String(t.repeat_until).slice(0, 10) : '',
+    depoisDeFeita: !!o.ad,
+    semanas: o.w?.length && (o.n || 1) > 1 ? o.n! : 1,
+    freq: !!o.f,
   };
 }
 /* do formulário para as colunas: recurrence_days e opts (o resto da regra antiga fica: rodízio, avisos, mãe…) */
 export function colunasDe(f: FormTarefa, antes: Record<string, unknown> | null = null) {
   const A = (antes ?? {}) as Regra;
-  const { w: _w, n: _n, m: _m, fix: _f, ad: _a, c: _c, cs: _cs, r: _r, ...resto } = A;
+  const { w: _w, n: _n, m: _m, fix: _f, ad: _a, c: _c, cs: _cs, r: _r, e: _e, a: _al, a2: _al2, f: _fq, ...resto } = A;
   const o: Regra = { ...resto };
   let rec: number | null = null;
   if (f.repete === 'w') {
     o.w = (f.semana.length ? [...new Set(f.semana)] : [dow(f.dia)]).sort();
-    if ((A.n || 1) > 1 && A.w?.length) o.n = A.n; // "a cada 2 semanas", escolhido no homya.app: fica
+    if ((f.semanas || 1) > 1) o.n = f.semanas;
     rec = 7 * (o.n || 1);
   } else if (f.repete === 'm') {
     o.m = f.diaMes === -1 ? -1 : Math.max(1, Math.min(31, f.diaMes || Number(f.dia.slice(8, 10))));
     rec = 30;
   } else if (f.repete === 'd') {
     rec = Math.max(1, Math.min(90, f.cada || 1));
-    if (A.ad) o.ad = true; // "depois de feita" e "contando da data marcada" ficam como estavam
+    if (f.depoisDeFeita) o.ad = true; // depois de feita; senão "contando da data marcada" fica como estava
     else if (A.fix) o.fix = true;
   }
+  if (rec && f.freq) o.f = true;
+  if (f.hora && f.fim && f.fim !== f.hora) o.e = f.fim;
+  if (f.hora && f.aviso != null) o.a = f.aviso;
+  if (f.hora && f.aviso2 != null) o.a2 = f.aviso2;
   const rot = rec && !f.soEu && f.revezar.length >= 2 ? f.revezar : null; // sem repetir (ou só seu) não há rodízio
   if (rot) o.r = rot;
-  if (!rec) delete o.f;
-  const cs = Array.isArray((antes as Regra | null)?.cs) ? ((antes as Regra).cs as string[]) : null;
-  if (f.comodo) {
-    o.c = f.comodo;
-    if (cs && cs[0] === f.comodo) o.cs = cs; // vários cômodos que já estavam: ficam
-  }
+  const cs = f.comodos.length ? f.comodos : f.comodo ? [f.comodo] : [];
+  if (cs.length) o.c = cs[0];
+  if (cs.length > 1) o.cs = cs;
   /* dias da semana ou dia do mês: a primeira vez cai num dia da regra */
   const prova = { due_date: somarDias(f.dia, -7 * (o.n || 1)), recurrence_days: rec, opts: o }; // uma volta antes: caiNoDia não aceita o dia só por ser o marcado
   const due = rec && (o.w || o.m) && !caiNoDia(prova, f.dia) ? proximaData(f.dia, f.dia, rec, o) : f.dia;
@@ -215,14 +237,47 @@ export function colunasDe(f: FormTarefa, antes: Record<string, unknown> | null =
     private: f.soEu,
     assigned_to: f.soEu ? null : rot ? (rot.includes(f.quem) ? f.quem : rot[0]) : f.quem || null, // o rodízio começa pela primeira da ordem
     subtasks: f.passos.length ? f.passos : null,
+    repeat_until: rec && f.ate ? f.ate : null,
   };
 }
-export type ErrosTarefa = Partial<Record<'titulo' | 'hora' | 'diaMes' | 'revezar', string>>;
+/* vários cômodos (roomSubs do PWA): com dois ou mais, cada cômodo vira um passo (r: true, c = o cômodo) para marcar à parte;
+   os passos da pessoa ficam depois, e tirar o cômodo tira o passo dele */
+export function passosDosComodos(passos: Passo[], comodos: { id: string; n: string }[], novoId: () => string): Passo[] {
+  const meus = passos.filter(x => !x.r), deles = passos.filter(x => x.r);
+  if (comodos.length < 2) return meus;
+  return [...comodos.map(c => deles.find(x => x.c === c.id) ?? { id: novoId().slice(0, 8), t: c.n, done: false, c: c.id, r: true }), ...meus];
+}
+/* termina depois de começar (tendBad do PWA) */
+const minDe = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
+export const fimAntes = (f: Pick<FormTarefa, 'hora' | 'fim'>) => !!(f.hora && f.fim && f.fim !== f.hora && minDe(f.fim) < minDe(f.hora));
+/* os avisos (T_ALERTS do PWA), em minutos antes */
+export const AVISOS: [number, string][] = [
+  [0, 'Na hora'],
+  [5, '5 min antes'],
+  [10, '10 min antes'],
+  [15, '15 min antes'],
+  [30, '30 min antes'],
+  [60, '1 h antes'],
+  [120, '2 h antes'],
+  [1440, '1 dia antes'],
+  [2880, '2 dias antes'],
+  [10080, '1 semana antes'],
+];
+export const textoDoAviso = (v: number | null) => (v == null ? 'Nenhum' : (AVISOS.find(x => x[0] === v)?.[1] ?? `${v} min antes`));
+/* a hora mais N minutos (os atalhos de duração) */
+export const somarMin = (h: string, m: number) => {
+  const t = Math.min(23 * 60 + 59, minDe(h) + m);
+  return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+};
+export type ErrosTarefa = Partial<Record<'titulo' | 'hora' | 'diaMes' | 'revezar' | 'fim' | 'ate', string>>;
 export function erroDaTarefa(f: FormTarefa): ErrosTarefa {
   const e: ErrosTarefa = {};
   if (!f.titulo.trim()) e.titulo = 'Escreva o nome da tarefa, como “Lavar a louça”.';
   if (f.hora && !/^([01]\d|2[0-3]):[0-5]\d$/.test(f.hora)) e.hora = 'Escreva a hora assim: 18:30.';
   if (f.repete === 'm' && f.diaMes !== -1 && !(f.diaMes >= 1 && f.diaMes <= 31)) e.diaMes = 'Escolha um dia de 1 a 31.';
+  if (f.fim && !/^([01]\d|2[0-3]):[0-5]\d$/.test(f.fim)) e.fim = 'Escreva a hora assim: 19:30.';
+  else if (fimAntes(f)) e.fim = 'Termina depois de começar: escolha um horário mais tarde.';
+  if (f.repete && f.ate && f.ate < f.dia) e.ate = 'Escolha uma data final depois do dia da tarefa.';
   if (f.repete && !f.soEu && f.revezar.length === 1) e.revezar = 'Toque em pelo menos duas pessoas, na ordem da vez. Ou escolha “Uma pessoa”.';
   return e;
 }
@@ -232,7 +287,11 @@ export function proximasVezes(f: FormTarefa, n = 3) {
   if (!c.recurrence_days) return [];
   const out = [c.due_date];
   let d = c.due_date;
-  while (out.length < n) out.push((d = proximaData(d, d, c.recurrence_days, (c.opts ?? {}) as Regra)));
+  while (out.length < n) {
+    d = proximaData(d, d, c.recurrence_days, (c.opts ?? {}) as Regra);
+    if (c.repeat_until && d > c.repeat_until) break;
+    out.push(d);
+  }
   return out;
 }
 /* o passo que vai para a lista de Compras (tsubshop em js/tasks.js): "Comprar desinfetante" entra como "Desinfetante" */
