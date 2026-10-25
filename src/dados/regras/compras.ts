@@ -156,9 +156,11 @@ export const jaNaLista = (titulo: string, lista: ItemLista[]) => lista.find(i =>
 /* o nome do frequente vale ("ovo" com "Ovos" nos frequentes entra como "Ovos") */
 export const nomeDoFrequente = (titulo: string, fs: Frequente[]) => fs.find(f => chaveProduto(f.title) === chaveProduto(titulo))?.title ?? titulo;
 
+/* o frequente que só guarda o "Agora não" da sugestão de repetir (nunca foi anotado): não é produto da casa */
+export const soResposta = (f: Frequente) => !f.uses && f.repeat_ask === false;
 /* costuma acabar: os frequentes que não estão na lista nem no carrinho, dos mais usados */
 export const costumaAcabar = (fs: Frequente[], lista: ItemLista[], n = 6) =>
-  fs.filter(f => !lista.some(i => chaveProduto(i.title) === chaveProduto(f.title))).sort((a, b) => b.uses - a.uses).slice(0, n);
+  fs.filter(f => !soResposta(f) && !lista.some(i => chaveProduto(i.title) === chaveProduto(f.title))).sort((a, b) => b.uses - a.uses).slice(0, n);
 
 /* "R$ 12,50" ou "12,5" escrito pela pessoa: null quando não é número */
 export function lerValor(s: string) {
@@ -545,6 +547,7 @@ export function estoqueDoFrequente(f: Frequente, itens: ItemCompra[], compras: C
 export function emCasa(fs: Frequente[], lista: ItemLista[], itens: ItemCompra[], compras: Compra[]) {
   const na = new Set(lista.filter(i => !i.checked).map(i => chaveProduto(i.title)));
   return fs
+    .filter(f => !soResposta(f))
     .map(f => ({ f, nivel: estoqueDoFrequente(f, itens, compras), naLista: na.has(chaveProduto(f.title)) }))
     .sort((a, b) => (a.naLista ? 2 : a.nivel) - (b.naLista ? 2 : b.nivel));
 }
@@ -658,7 +661,7 @@ export function sugestoesAoDigitar(fs: Frequente[], lista: ItemLista[], q: strin
   if (!ps.length) return [];
   const ja = new Set(lista.map(i => chaveProduto(i.title)));
   return fs
-    .filter(f => !ja.has(chaveProduto(f.title)) && (ws => ps.every(p => ws.some(w => w.startsWith(p))))(dobrar(f.title).split(/[\s/-]+/)))
+    .filter(f => !soResposta(f) && !ja.has(chaveProduto(f.title)) && (ws => ps.every(p => ws.some(w => w.startsWith(p))))(dobrar(f.title).split(/[\s/-]+/)))
     .sort((a, b) => b.uses - a.uses)
     .slice(0, n);
 }

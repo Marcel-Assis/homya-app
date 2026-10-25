@@ -11,6 +11,8 @@ export type Funcao = { id: string; titulo: string; onde: string; palavras: strin
 export const FUNCOES: Funcao[] = [
   { id: 'compras', titulo: 'Lista de compras', onde: 'Casa', palavras: 'mercado lista comprar supermercado feira', ir: { rota: '/compras' } },
   { id: 'mercado', titulo: 'Ir ao mercado', onde: 'Compras', palavras: 'modo mercado carrinho finalizar compra', ir: { rota: '/mercado' } },
+  { id: 'foradalista', titulo: 'Pôr no carrinho algo fora da lista', onde: 'Compras › Ir ao mercado', palavras: 'esqueci peguei fora da lista adicionar item carrinho mercado', ir: { rota: '/mercado' } },
+  { id: 'somar', titulo: 'Somar a quantidade de um item', onde: 'Lista de compras', palavras: 'somar juntar quantidade mais item repetido ja esta na lista', ir: { rota: '/compras' } },
   { id: 'precos', titulo: 'Histórico e preços', onde: 'Compras', palavras: 'preco pago quanto paguei historico produto marca comparar ultimas compras', ir: { rota: '/historico' } },
   { id: 'gastos', titulo: 'Novo gasto', onde: 'Dinheiro', palavras: 'gasto gastei despesa pix cartao paguei', ir: { janela: 'gasto' }, parte: 'bills' },
   { id: 'conta', titulo: 'Nova conta', onde: 'Dinheiro', palavras: 'conta boleto luz agua internet aluguel fatura vencimento', ir: { janela: 'conta' }, parte: 'bills' },

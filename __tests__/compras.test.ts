@@ -288,3 +288,10 @@ test('− e + no carrinho: passo em un e kg, embalagem em g e L, o total acompan
   expect(passoNoCarrinho('500 g', 5, -1)).toBeNull();
   expect(passoNoCarrinho('1 maço', 5, 1)).toBeNull();
 });
+
+test('o frequente que só guarda o "Agora não" não aparece em Costuma acabar, Em casa nem nas sugestões', () => {
+  const fs = [{ id: 'a', title: 'Óleo de soja', quantity: null, uses: 0, repeat_ask: false }, { id: 'b', title: 'Ovos', quantity: null, uses: 2 }];
+  expect(costumaAcabar(fs, []).map(f => f.title)).toEqual(['Ovos']);
+  expect(emCasa(fs, [], [], []).map(x => x.f.title)).toEqual(['Ovos']);
+  expect(sugestoesAoDigitar(fs, [], 'ol')).toEqual([]);
+});
