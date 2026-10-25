@@ -68,6 +68,8 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   /* Dinheiro desligado em Ajustes: a aba some */
   const semDinheiro = (useDados().dados.perfil.ocultos || []).includes('bills');
   const atual = state.routes[state.index]?.name;
+  /* a página dedicada diz a aba dela (a prop aba da Tela); as de antes, a lista DENTRO */
+  const dona = (descriptors[state.routes[state.index]?.key]?.options as { aba?: string } | undefined)?.aba ?? DENTRO[atual];
   const novas = useBolinhas(atual);
   if (SEM_MENU.has(atual)) return null;
   return (
@@ -93,7 +95,7 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
         const rota = state.routes[i];
         if (!rota) return null;
         const nome = descriptors[rota.key].options.title ?? rota.name;
-        const aberta = state.index === i || DENTRO[atual] === nomeRota;
+        const aberta = state.index === i || dona === nomeRota;
         /* alguém da casa fez algo ali que você não viu (o mesmo que acende o sino) */
         const nova = !aberta && novas.has(nomeRota as Aba);
         return (
