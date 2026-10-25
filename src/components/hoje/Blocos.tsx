@@ -1,26 +1,33 @@
 /* Os blocos do fim do Hoje (você primeiro, a casa depois): Amanhã (depois das 20h), o Próximo passo, a linha da casa e o
    Editar Hoje. As regras moram em src/dados/regras/amanha.ts e passo.ts; o que a pessoa liga, em src/dados/telas.ts. */
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, Share, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { CalendarDays, ChevronRight, CircleDashed, Moon, Wallet, X } from 'lucide-react-native';
+import { BarChart3, CalendarDays, ChevronRight, CircleDashed, Flame, House, Moon, Share2, Trophy, Wallet, X } from 'lucide-react-native';
 
 import { useAbrirAnotar } from '@/components/Anotar';
 import { Avatar } from '@/components/Avatar';
 import { AvatarCasa } from '@/components/casa/AvatarCasa';
-import { Anel, Barra, Botao, FioDoAlto, Grupo, Icone, Janela, LinhaChave, LinhaItem, SetaQueGira, Texto, abrindo, useAviso } from '@/components/ui';
+import { Anel, Barra, Botao, FioDoAlto, Grupo, Icone, Janela, Linha, LinhaChave, LinhaItem, Segmentado, SetaQueGira, Texto, abrindo, useAviso } from '@/components/ui';
 import { avisosNoAparelho, useAvisos } from '@/dados/avisos';
 import { useCtxCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
 import { chamarFuncao, gravarLinha } from '@/dados/fila';
 import { usePerfil } from '@/dados/perfil';
 import { mostraAmanha, montarAmanha } from '@/dados/regras/amanha';
-import { placar } from '@/dados/regras/casa';
+import { ehMinha } from '@/dados/regras/hoje';
+import { permDe } from '@/dados/regras/acesso';
+import { primeirosPassos, type Meta, type PrimeiroPasso } from '@/dados/regras/boasvindas';
+import { chaveMetas } from '@/dados/boasvindas';
+import { haQuanto, inicioDaSemana, naCasa, placar } from '@/dados/regras/casa';
+import { semanaPassada } from '@/dados/regras/pontos';
+import { useSequencia } from '@/dados/pontos';
+import { useSino } from '@/components/SinoCtx';
 import { novaEtapa, paraMarcar, STEP_BORDER, trilha, type AcaoPasso } from '@/dados/regras/passo';
-import { BLOCOS_HOJE } from '@/dados/regras/telas';
+import { BLOCOS_HOJE, DENTRO_DO_HOJE } from '@/dados/regras/telas';
 import { useTela } from '@/dados/telas';
 import { gravar, ler } from '@/lib/guardado';
-import { hojeStr } from '@/lib/datas';
+import { diaLocal, hojeStr, nomeMes, somarDias, somarMeses } from '@/lib/datas';
 
 /* ---------- Amanhã, depois das 20h: a linha abre ali mesmo (o app novo ainda não tem Tarefas › Dia) ---------- */
 export function BlocoAmanha() {
@@ -48,6 +55,80 @@ export function BlocoAmanha() {
       </Pressable>
       {aberto ? abrindo(a.itens.map(i => <LinhaItem key={i.id} titulo={i.titulo} detalhe={[i.detalhe]} icone={ICONE[i.tipo]} />)) : null}
     </Grupo>
+  );
+}
+
+/* ---------- Primeiros passos (casa nova neste aparelho): até 3, das respostas do começo, logo abaixo do resumo do dia ----------
+   Somem ao completar os 3 (uma vez feitos, não voltam) ou no Dispensar, nunca por tempo. Enquanto aparecem, o Próximo passo e a
+   linha da casa esperam (welcomeOn do PWA: não há o que medir ainda) */
+export function usePrimeirosPassos() {
+  const { dados, eu, casaId } = useDados();
+  const kM = casaId ? chaveMetas(casaId) : '',
+    kV = `homya-boasvindas-${casaId}`;
+  const [metas, setMetas] = useState<Meta[] | null>(null);
+  const [visto, setVisto] = useState(true);
+  useEffect(() => {
+    if (!casaId) return;
+    ler<Meta[] | null>(kM, null).then(setMetas);
+    ler<boolean>(kV, false).then(setVisto);
+  }, [casaId, kM, kV]);
+  const xs = useMemo<PrimeiroPasso[]>(() => {
+    if (!metas || !eu) return [];
+    const m = dados.membros.find(x => x.user_id === eu);
+    const ocultos = dados.perfil.ocultos || [];
+    return primeirosPassos(metas, {
+      sozinho: dados.casa.sozinho || dados.membros.length < 2,
+      dinheiro: permDe(m, 'bills') && !ocultos.includes('bills'),
+      compras: permDe(m, 'shop'),
+      habitos: !ocultos.includes('goals'),
+      tem: {
+        tarefas: dados.tarefas.length > 0 || dados.conclusoes.length > 0,
+        compras: dados.compras.length + dados.idas.length > 0,
+        contas: dados.contas.length > 0,
+        gastos: dados.gastos.length > 0,
+        agenda: dados.compromissos.length > 0,
+        habito: dados.habitos.some(g => g.created_by === eu),
+        juntar: dados.objetivos.some(g => g.created_by === eu && g.kind === 'save'),
+      },
+    });
+  }, [metas, eu, dados]);
+  const todos = xs.length > 0 && xs.every(x => x.feito);
+  /* feito uma vez, não volta: apagar a tarefa depois não reabre os passos */
+  useEffect(() => {
+    if (todos && !visto) (setVisto(true), gravar(kV, true));
+  }, [todos, visto, kV]);
+  const dispensar = () => (setVisto(true), gravar(kV, true));
+  return visto || !xs.length || todos ? null : { xs, dispensar };
+}
+
+export function PrimeirosPassos({ p }: { p: { xs: PrimeiroPasso[]; dispensar: () => void } }) {
+  const anotar = useAbrirAnotar();
+  const router = useRouter();
+  const feitos = p.xs.filter(x => x.feito).length;
+  return (
+    <View className="mb-6">
+      <View className="mb-2 flex-row items-center px-4">
+        <Texto estilo="rotulo" tom="suave" className="flex-1" accessibilityRole="header">
+          {`Primeiros passos · ${feitos} de ${p.xs.length}`}
+        </Texto>
+        <Botao titulo="Dispensar" tipo="texto" pequeno onPress={p.dispensar} />
+      </View>
+      <Grupo className="mb-0">
+        {p.xs.map(x => (
+          <LinhaItem
+            key={x.k}
+            titulo={x.titulo}
+            feito={x.feito}
+            detalhe={[x.feito ? 'feito' : x.ex ? `ex.: ${x.ex}` : '']}
+            seta={!x.feito}
+            rotuloConcluir={x.titulo}
+            /* o passo com exemplo abre o Anotar com o exemplo, pronto para trocar; sem exemplo, o lugar certo */
+            aoTocar={x.feito ? undefined : () => (x.ex ? anotar(x.ex) : router.navigate(x.k === 'juntar' ? '/plano' : '/eu'))}
+            rotuloTocar={x.ex ? `${x.titulo}: abrir o Anotar com "${x.ex}"` : x.titulo}
+          />
+        ))}
+      </Grupo>
+    </View>
   );
 }
 
@@ -94,6 +175,120 @@ export function LinhaDaCasa() {
         </View>
         <Icone icone={ChevronRight} tamanho={18} cor="muted-foreground" />
       </Pressable>
+    </Grupo>
+  );
+}
+
+/* ---------- Sua semana: no lugar da linha da casa, para quem mora sozinho(a) ou escolheu "O que é meu" (hojeSemanaHtml do PWA) ----------
+   A sequência (com 2 dias ou mais) ou as tarefas feitas na semana; abre Sua semana */
+export function SuaSemana() {
+  const { dados, eu } = useDados();
+  const seq = useSequencia();
+  const router = useRouter();
+  const ws = inicioDaSemana(hojeStr());
+  const n = dados.conclusoes.filter(c => c.user_id === eu && diaLocal(c.completed_at) >= ws).length;
+  const sq = seq?.n ?? 0;
+  const feitas = `${n} ${n === 1 ? 'tarefa feita' : 'tarefas feitas'}`;
+  return (
+    <>
+      <Grupo rotulo="Sua semana">
+        <LinhaItem
+          icone={sq > 1 ? Flame : BarChart3}
+          titulo={sq > 1 ? `Sequência de ${sq} dias` : feitas}
+          detalhe={[sq > 1 ? `${feitas} nesta semana` : 'nesta semana']}
+          seta
+          aoTocar={() => router.navigate('/eu/semana')}
+          rotuloTocar={`Abrir Sua semana: ${sq > 1 ? `sequência de ${sq} dias, ` : ''}${feitas}`}
+        />
+      </Grupo>
+    </>
+  );
+}
+
+/* ---------- Na casa: com "O que é meu", embaixo da Sua semana, a casa a par (naCasaHtml do PWA) ----------
+   O que alguém fez por último (abre o sino) e a Casa; sem meta, prêmio nem Liga aqui: ficam na Casa */
+export function NaCasa() {
+  const { dados } = useDados();
+  const ctx = useCtxCasa();
+  const sino = useSino();
+  const router = useRouter();
+  if (!ctx) return null;
+  const jogo = !(dados.perfil.ocultos || []).includes('game');
+  const e = naCasa(ctx, { compras: dados.compras, pagamentos: dados.pagamentos, contas: dados.contas, recados: dados.recados }, jogo).find(x => x.tipo !== 'voto');
+  return (
+    <Grupo rotulo="Na casa">
+      {e ? <Linha titulo={e.texto} valor={haQuanto(e.quando, new Date())} aoTocar={sino.abrir} /> : null}
+      <Linha icone={House} titulo={dados.casa.nome || 'Casa'} aoTocar={() => router.navigate('/casa')} />
+    </Grupo>
+  );
+}
+
+/* ---------- resumos de uma vez, no fim do Hoje (summaryLine e mesHomeLine do PWA): somem no X ----------
+   o da semana passada na segunda, para quem mora junto e vê a casa toda; o do mês nos dias 1 a 5 */
+export function ResumosDeUmaVez({ casaToda }: { casaToda: boolean }) {
+  const { dados, eu, casaId } = useDados();
+  const ctx = useCtxCasa();
+  const router = useRouter();
+  const hoje = hojeStr();
+  const mes = somarMeses(hoje.slice(0, 8) + '01', -1);
+  const kS = `homya-resumo-${casaId}-${ctx ? somarDias(inicioDaSemana(hoje), -7) : ''}`,
+    kM = `homya-mes-${eu}-${mes}`;
+  const [vistos, setVistos] = useState<Record<string, boolean>>({});
+  useEffect(() => {
+    Promise.all([ler<boolean>(kS, false), ler<boolean>(kM, false)]).then(([a, b]) => setVistos({ [kS]: a, [kM]: b }));
+  }, [kS, kM]);
+  const dispensar = (k: string) => (setVistos(v => ({ ...v, [k]: true })), gravar(k, true));
+  const jogo = !(dados.perfil.ocultos || []).includes('game');
+  const sp = casaToda && jogo && ctx && new Date().getDay() === 1 && vistos[kS] === false ? semanaPassada(ctx, dados.idas) : null;
+  const nMes = +hoje.slice(8, 10) <= 5 && vistos[kM] === false ? dados.conclusoes.filter(c => c.user_id === eu && diaLocal(c.completed_at).slice(0, 8) === mes.slice(0, 8)).length : 0;
+  if (!sp && !nMes) return null;
+  const linha = (icone: typeof Trophy, titulo: string, detalhe: string, abrir: () => void, k: string) => (
+    <View className="min-h-toque flex-row items-center">
+      <View className="flex-1">
+        <LinhaItem icone={icone} titulo={titulo} detalhe={[detalhe]} aoTocar={abrir} />
+      </View>
+      <Pressable accessibilityRole="button" accessibilityLabel={`Dispensar ${titulo}`} onPress={() => dispensar(k)} hitSlop={8} className="min-h-toque min-w-toque items-center justify-center pr-2">
+        <Icone icone={X} tamanho={16} cor="muted-foreground" />
+      </Pressable>
+    </View>
+  );
+  const nome = nomeMes(mes);
+  return (
+    <>
+      <Grupo>
+        {sp ? linha(Trophy, 'Resumo da semana passada', `${sp.batida ? 'Meta batida' : 'Meta não batida'}: ${sp.total} de ${sp.meta} pts`, () => router.navigate('/casa'), kS) : null}
+        {nMes ? linha(BarChart3, `Seu ${nome}`, `${nMes} ${nMes === 1 ? 'tarefa' : 'tarefas'} e o que mais mudou`, () => router.navigate({ pathname: '/eu/semana', params: { periodo: 'mes' } }), kM) : null}
+      </Grupo>
+    </>
+  );
+}
+
+/* ---------- convite na hora em que faz sentido (passInviteHtml do PWA): sozinho na casa, sem ter dito que mora sozinho(a),
+   depois da primeira tarefa da casa. Uma vez por casa: tocar ou fechar some ---------- */
+export function PassarParaAlguem() {
+  const { dados, eu, casaId } = useDados();
+  const [visto, setVisto] = useState(true);
+  const k = `homya-passar-${casaId}`;
+  useEffect(() => void ler<boolean>(k, false).then(setVisto), [k]);
+  const convite = dados.casa.convite;
+  const t = dados.tarefas.find(x => !x.private && x.created_by === eu && x.status === 'open');
+  if (visto || !t || !convite || dados.membros.length > 1 || dados.casa.sozinho) return null;
+  const fechar = () => (setVisto(true), gravar(k, true));
+  const passar = () => {
+    fechar();
+    const url = `https://homya.app/?convite=${encodeURIComponent(convite)}`;
+    Share.share({ message: `Te passei “${t.title}” no Homya. Entra na nossa casa: ${url}`, url, title: 'Convite para o Homya' }).catch(() => {});
+  };
+  return (
+    <Grupo>
+      <View className="min-h-toque flex-row items-center">
+        <View className="flex-1">
+          <LinhaItem icone={Share2} titulo={`Passar “${t.title}” para alguém?`} detalhe={['Convide quem mora com você']} aoTocar={passar} />
+        </View>
+        <Pressable accessibilityRole="button" accessibilityLabel="Agora não" onPress={fechar} hitSlop={8} className="min-h-toque min-w-toque items-center justify-center pr-2">
+          <Icone icone={X} tamanho={16} cor="muted-foreground" />
+        </Pressable>
+      </View>
     </Grupo>
   );
 }
@@ -232,30 +427,82 @@ export function ProximoPasso() {
   );
 }
 
-/* ---------- Editar Hoje: "Editar" discreto no fim, como o Editar Resumo do Saúde ---------- */
+/* ---------- Editar Hoje: "Editar" discreto no fim, como o Editar Resumo do Saúde; abre a página Editar Hoje ---------- */
 export function EditarHoje() {
-  const [aberta, setAberta] = useState(false);
-  const { ligado, trocar } = useTela('hoje');
+  const router = useRouter();
   return (
     <View className="mb-6 items-center">
-      <Botao titulo="Editar" tipo="texto" pequeno onPress={() => setAberta(true)} accessibilityLabel="Editar Hoje" />
-      <Janela aberta={aberta} titulo="Editar Hoje" aoFechar={() => setAberta(false)}>
-        <Texto tom="suave" className="mb-4 px-1">
-          Escolha o que aparece no seu Hoje.
-        </Texto>
-        <Grupo rotulo="Blocos" nota="Só muda para você, em todos os seus aparelhos. Nada é apagado.">
-          {BLOCOS_HOJE.map(([k, nome, padrao]) => (
+      <Botao titulo="Editar" tipo="texto" pequeno onPress={() => router.push('/hoje/editar')} accessibilityLabel="Editar Hoje" />
+    </View>
+  );
+}
+
+/* a página Editar Hoje (rota /hoje/editar): o que aparece no seu Hoje, como nos Ajustes do iPhone; cada chave grava na hora */
+export function ConteudoEditarHoje() {
+  const { dados, eu } = useDados();
+  const { ligado, trocar } = useTela('hoje');
+  const m = dados.membros.find(x => x.user_id === eu);
+  const varios = dados.membros.length > 1;
+  const foco = ligado('foco', false);
+  /* as contas só para quem vê Dinheiro; os hábitos, com a aba ligada */
+  const dentro = DENTRO_DO_HOJE.filter(([k]) => (k === 'contas' ? permDe(m, 'bills') && !(dados.perfil.ocultos || []).includes('bills') : !(dados.perfil.ocultos || []).includes('goals')));
+  return (
+    <>
+      <Grupo rotulo="Blocos">
+        {BLOCOS_HOJE.map(([k, nome, padrao]) => (
+          <LinhaChave key={k} titulo={nome} ligado={ligado(k, padrao)} aoMudar={v => trocar(k, v, padrao)} />
+        ))}
+      </Grupo>
+      {dentro.length ? (
+        <Grupo rotulo="Dentro de “Para hoje”" nota="Só muda para você, em todos os seus aparelhos. Nada é apagado.">
+          {dentro.map(([k, nome, padrao]) => (
             <LinhaChave key={k} titulo={nome} ligado={ligado(k, padrao)} aoMudar={v => trocar(k, v, padrao)} />
           ))}
         </Grupo>
-        <Botao titulo="Pronto" onPress={() => setAberta(false)} />
-      </Janela>
-    </View>
+      ) : null}
+      {/* focoEu do PWA (Ajustes › O Homya mostra primeiro): muda como o Hoje termina; morando sozinho(a), não se aplica */}
+      {varios ? (
+        <Grupo
+          rotulo="O Homya mostra primeiro"
+          nota={
+            foco
+              ? 'O Hoje termina na Sua semana, com o que acontece na casa numa linha embaixo. A Liga, o prêmio e a Casa inteira continuam a um toque.'
+              : 'O Hoje termina na linha da casa, com a meta e o prêmio da semana.'
+          }>
+          <View className="p-2">
+            <Segmentado
+              rotulo="O Homya mostra primeiro"
+              opcoes={[
+                ['eu', 'O que é meu'],
+                ['casa', 'A casa toda'],
+              ]}
+              valor={foco ? 'eu' : 'casa'}
+              aoMudar={v => trocar('foco', v === 'eu', false)}
+            />
+          </View>
+        </Grupo>
+      ) : null}
+    </>
+  );
+}
+
+/* ---------- Próximos dias (desligado por padrão: o lugar deles é Tarefas): quantas tarefas suas nos próximos 7 dias ---------- */
+export function ProximosDias() {
+  const { dados, eu } = useDados();
+  const router = useRouter();
+  const hoje = hojeStr(),
+    ate = somarDias(hoje, 7);
+  const n = eu ? dados.tarefas.filter(t => t.status === 'open' && t.due_date > hoje && t.due_date <= ate && ehMinha(t, eu, dados.membros)).length : 0;
+  if (!n) return null;
+  return (
+    <Grupo>
+      <LinhaItem icone={CalendarDays} titulo="Próximos dias" detalhe={[`${n} ${n === 1 ? 'tarefa' : 'tarefas'}`]} seta aoTocar={() => router.navigate('/tarefas')} />
+    </Grupo>
   );
 }
 
 /* o bloco aparece? (padrão ligado; a escolha da pessoa vale nos dois apps) */
 export function useBlocosDoHoje() {
   const { ligado } = useTela('hoje');
-  return (k: string) => ligado(k, BLOCOS_HOJE.find(b => b[0] === k)?.[2] ?? true);
+  return (k: string) => ligado(k, [...BLOCOS_HOJE, ...DENTRO_DO_HOJE].find(b => b[0] === k)?.[2] ?? true);
 }

@@ -7,8 +7,11 @@ import { doDia, mesmaTarefa, nomesDasTarefas, type Ctx } from './habitos';
 import { meusAtivos, ordemDeHoje, pedeHoje } from './habitos/progresso';
 import { alimentosTexto, cfgDieta, diaDeDieta, feitas } from './habitos/dieta';
 import { minhaParte, proximas, type Filme, type ParteDoFilme } from './filmes';
-import type { ItemHoje, Membro, Tarefa } from './hoje';
-import { diaLocal, hora } from '@/lib/datas';
+import { previsao, proximaIda, quandoMercado, type DiaMercado, type ItemLista, type ultimosPrecos } from './compras';
+import { vencimento, type Conclusao, type Conta, type Estado, type ItemHoje, type Membro, type Pagamento, type Tarefa } from './hoje';
+import { brl, diaLocal, hora } from '@/lib/datas';
+import { etapasDeHoje, progressoDoProjeto, projetosDe, textoDoPrazo } from './projetos';
+import type { Entrada, Habito } from './habitos/base';
 
 /* o carro da casa (o "só eu" de outra pessoa não), para quem cuida do dinheiro (o dependente não) */
 export function carroNoHoje(cs: Carro[], ls: Abastecimento[], its: ItemCarro[], membros: Membro[], eu: string, hoje: string): ItemHoje[] {
@@ -60,4 +63,61 @@ export function refeicoesNoHoje(c: Ctx): ItemHoje[] {
         .meals.filter(m => /^\d{2}:\d{2}$/.test(m.at || '') && !d.includes(m.id))
         .map(m => ({ tipo: 'refeicao' as const, id: `refeicao:${g.id}:${m.id}`, titulo: m.n, detalhe: [hora(m.at), alimentosTexto(m)].filter(Boolean), estado: 'normal' as const, hora: m.at, g, m: m.id }));
     });
+}
+
+/* os hábitos com registro seu hoje que já saíram do Hoje (o "Fiz hoje", o alvo do dia batido): contam como feitos no resumo da capa */
+export function habitosFeitosHoje(c: Ctx, pendentes: ItemHoje[], feitasHoje: Conclusao[] = []) {
+  const ainda = new Set(pendentes.map(i => (i.tipo === 'habito' || i.tipo === 'refeicao' ? i.g.id : '')));
+  /* o hábito marcado por uma tarefa concluída hoje (Treino de pernas, Correr) já conta na conclusão: não conta duas vezes */
+  const pelaConclusao = (g: Parameters<typeof nomesDasTarefas>[0]) => nomesDasTarefas(g).some(([n]) => feitasHoje.some(f => mesmaTarefa(f.title, n)));
+  return meusAtivos(c).filter(g => !!doDia(g, c) && !ainda.has(g.id) && !pelaConclusao(g)).length;
+}
+
+/* as contas que você pagou hoje e que estavam em "Para hoje" (venciam até hoje); a adiantada do mês que vem não conta */
+export function contasPagasHoje(contas: Conta[], pagamentos: Pagamento[], eu: string | null, hoje: string) {
+  return pagamentos.filter(p => {
+    if (p.paid === false || p.paid_by !== eu || p.paid_on?.slice(0, 10) !== hoje) return false;
+    const c = contas.find(x => x.id === p.bill_id);
+    return !!c && vencimento(c, String(p.month).slice(0, 10)) <= hoje;
+  }).length;
+}
+
+/* a linha do mercado (hojeMercadoHtml do PWA), só com a lista cheia: o dia ("Mercado amanhã"; o que passou, "era 18/10" em
+   vermelho), quantos itens, quanto deve dar pelo último preço ("uns R$ 85") e quanto passa da verba, como na Lista de Compras.
+   sobra: o que resta da verba (sobraDaVerba), ou null sem verba ou com ela escondida */
+export function linhaDoMercado(m: DiaMercado, lista: ItemLista[], precos: ReturnType<typeof ultimosPrecos>, sobra: number | null, hoje: string) {
+  const falta = lista.filter(i => !i.checked);
+  if (!falta.length) return null;
+  const prox = proximaIda(m, hoje),
+    era = !prox && m.dia && m.dia < hoje ? m.dia : null;
+  const quando = prox ? quandoMercado(prox, null, hoje).replace(/^(Hoje|Amanhã)$/, s => s.toLowerCase()) : '';
+  const p = previsao(falta, precos),
+    redondo = (v: number) => brl(Math.round(v)).replace(/,00$/, '');
+  const acima = p.conhecidos && sobra != null ? Math.ceil(p.total - sobra) : 0;
+  const alerta = [era ? `era ${era.slice(8, 10)}/${era.slice(5, 7)}` : '', acima > 0 ? `${redondo(acima)} acima da verba` : ''].filter(Boolean).join(' · ');
+  const itens = `${falta.length} ${falta.length === 1 ? 'item' : 'itens'}${p.conhecidos ? ` · uns ${redondo(p.total)}` : ''}`;
+  return { titulo: quando ? `Mercado ${quando}` : 'Mercado', detalhe: alerta ? [alerta, itens] : [itens], estado: (alerta ? 'atrasado' : 'normal') as Estado };
+}
+
+/* as etapas de projeto que vencem hoje ou já venceram, suas ou sem quem faz (Gus, 25/10): "Para hoje" com o nome do projeto e,
+   na vencida, "venceu 20/10" em vermelho */
+export function etapasNoHoje(gs: Habito[], eu: string, hoje: string, es: Entrada[], cs: Conclusao[]): ItemHoje[] {
+  /* a ligada a uma tarefa fica de fora: a tarefa já está em Tarefas (e no Hoje) e, concluída, marca a etapa sozinha */
+  return etapasDeHoje(gs, eu, hoje, es, cs)
+    .filter(({ x }) => x.link?.k !== 'task')
+    .map(({ g, x, atrasada }) => ({
+    tipo: 'etapa',
+    id: `etapa:${g.id}:${x.id}`,
+    titulo: x.t,
+    detalhe: atrasada ? [textoDoPrazo(x.d, hoje), g.title] : [g.title],
+    estado: atrasada ? 'atrasado' : 'normal',
+    hora: null,
+    g,
+    x,
+  }));
+}
+
+/* as etapas que você marcou hoje à mão (a feita pela tarefa ligada já conta na conclusão) */
+export function etapasFeitasHoje(gs: Habito[], eu: string, hoje: string, es: Entrada[], cs: Conclusao[]) {
+  return projetosDe(gs, eu).reduce((n, g) => n + progressoDoProjeto(g, es, cs).etapas.filter(({ st }) => !!st && !st.sozinha && st.uid === eu && st.dia === hoje).length, 0);
 }

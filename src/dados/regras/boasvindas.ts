@@ -114,3 +114,33 @@ export function aplicarDe(r: Respostas) {
     tres: linhas.some(l => l[0] === 'tres') && on('tres'),
   };
 }
+
+/* Primeiros passos do Hoje (welcomeSteps do PWA): saem do que a pessoa respondeu no começo, na ordem das respostas, até 3; sem
+   respostas (quem entrou por convite), tarefas, compras e contas. Cada um ensina o Anotar com um exemplo ou abre o lugar certo.
+   O que cada um precisa para valer: contas e gastos, quem vê Dinheiro; compras, quem usa a lista; hábitos, a aba ligada; dividir, casa com mais gente */
+export type PrimeiroPasso = { k: Meta; titulo: string; ex: string; feito: boolean };
+export type CtxPassos = {
+  sozinho: boolean;
+  dinheiro: boolean;
+  compras: boolean;
+  habitos: boolean;
+  tem: { tarefas: boolean; compras: boolean; contas: boolean; gastos: boolean; agenda: boolean; habito: boolean; juntar: boolean };
+};
+export function primeirosPassos(metas: Meta[], c: CtxPassos): PrimeiroPasso[] {
+  const vale = (k: Meta) =>
+    (!['contas', 'gastos', 'juntar'].includes(k) || c.dinheiro) && (k !== 'mercado' || c.compras) && (k !== 'cuidar' || c.habitos) && (k !== 'dividir' || !c.sozinho);
+  const feito: Record<Meta, boolean> = {
+    lembrar: c.tem.tarefas,
+    dividir: c.tem.tarefas,
+    mercado: c.tem.compras,
+    contas: c.tem.contas,
+    gastos: c.tem.gastos,
+    agenda: c.tem.agenda,
+    cuidar: c.tem.habito,
+    juntar: c.tem.juntar,
+  };
+  return [...new Set<Meta>([...metas, 'lembrar', 'mercado', 'contas'])]
+    .filter(vale)
+    .slice(0, 3)
+    .map(k => ({ k, titulo: PRIMEIRO_PASSO[k][0], ex: PRIMEIRO_PASSO[k][1], feito: feito[k] }));
+}

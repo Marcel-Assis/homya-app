@@ -342,6 +342,19 @@ export function quemFez(c: CtxCasa, dias: 7 | 15 | 30, jogo: boolean) {
   return { n: noPeriodo.length, noPrazo, pts, atrasadas, diasComTarefa, porDia, media, por, tot, top5, jogo };
 }
 
+/* a semana (de segunda) ou o mês de agora, por pessoa: quantas tarefas, quantos pontos e a mais feita (o livre de Quem fez o quê) */
+export function quemFezAgora(c: CtxCasa, periodo: 'semana' | 'mes') {
+  const de = periodo === 'semana' ? inicioDaSemana(c.hoje) : c.hoje.slice(0, 8) + '01';
+  const noPeriodo = daCasa(c).filter(x => diaLocal(x.completed_at) >= de && diaLocal(x.completed_at) <= c.hoje);
+  return c.membros
+    .map(m => {
+      const meu = noPeriodo.filter(x => x.user_id === m.user_id),
+        cnt = meu.reduce<Record<string, number>>((o, x) => ((o[x.title] = (o[x.title] || 0) + 1), o), {});
+      return { m, n: meu.length, p: meu.reduce((s, x) => s + (x.points || 0), 0), maisFeita: Object.entries(cnt).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null };
+    })
+    .sort((a, b) => b.n - a.n || b.p - a.p);
+}
+
 /* porcentagens que somam 100 (pcts do PWA, maior resto), com 1 casa */
 export function pcts(vals: number[], casas = 1) {
   const tot = vals.reduce((s, v) => s + v, 0);

@@ -1,12 +1,16 @@
-/* Casa › Pontos e prêmios, como a página "pontos" do PWA (casaSubHtml com as linhas in: "pontos"): a liga entre casas, a missão em
-   dupla, a sua sequência com os dias livres, a loja de prêmios e a semana passada. Cada uma é uma página da mesma janela (voltar
-   recua uma página), no lugar das janelas separadas do PWA. As contas moram em src/dados/regras (ligas.ts e pontos.ts). */
-import { useState } from 'react';
+/* Casa › Pontos e prêmios, uma página (Gus, 25/10; a página "pontos" do PWA): a capa da semana, Semana · Liga · Loja e, no fim, o
+   acompanhamento (as semanas que passaram; no Plus, o gráfico e quem mais somou). Semana: a sua sequência, o saldo, a missão em
+   dupla e o que dá pontos. Liga: a posição da casa. Loja: trocar o saldo. A sequência, combinar a missão, as ligas, outra casa da liga,
+   o prêmio e a semana passada abrem numa janela. As contas moram em src/dados/regras (ligas.ts e pontos.ts). */
+import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
 import { CalendarCheck, ChevronRight, Flame, Gift, Pencil, Plus, Shield, Trophy, Users } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { Barra, Bloco, Blocos, Botao, Campo, Capa, Fichas, Grupo, Icone, Janela, Linha, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
+import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
+import { Barra, Barras, Bloco, Blocos, Botao, Campo, Capa, Fichas, Grupo, Icone, Janela, Linha, Segmentado, Texto, Troca, Vazio, corDaFatia, useAviso } from '@/components/ui';
+import { Tela } from '@/components/ui/Tela';
 import { useCtxCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
 import { useCasaDaLiga, useResultadoDaSemana } from '@/dados/ligaCasa';
@@ -20,30 +24,24 @@ import {
   DUO_OPCOES,
   LIVRES_MAX,
   faltaParaRecuperar,
+  historicoDeSemanas,
   livresParaMissao,
   progressoDaMissao,
+  quemFez,
   semanaPassada,
   textoDaMissao,
   type Missao,
 } from '@/dados/regras/pontos';
-import { curto } from '@/lib/datas';
+import { FRASE_HISTORICO } from '@/dados/regras/planos';
+import { curto, somarDias } from '@/lib/datas';
+import { useTema } from '@/tema/TemaProvider';
 import { AvatarCasa } from './AvatarCasa';
+import { CapaDaSemana } from './CapaDaSemana';
 import { Escudo } from './Escudo';
+import { JanelaMeta } from './Janelas';
 
-type Pagina = 'inicio' | 'liga' | 'ligas' | 'casa' | 'dupla' | 'sequencia' | 'loja' | 'premio' | 'semana';
-const TITULO: Record<Pagina, string> = {
-  inicio: 'Pontos e prêmios',
-  liga: 'Liga',
-  ligas: 'Ligas',
-  casa: 'Casa',
-  dupla: 'Missão em dupla',
-  sequencia: 'Sua sequência',
-  loja: 'Loja de prêmios',
-  premio: 'Prêmio',
-  semana: 'Semana passada',
-};
-/* de onde cada página volta */
-const VOLTA: Partial<Record<Pagina, Pagina>> = { liga: 'inicio', ligas: 'liga', casa: 'liga', dupla: 'inicio', sequencia: 'inicio', loja: 'inicio', premio: 'loja', semana: 'inicio' };
+type Secao = 'semana' | 'liga' | 'loja';
+type JanelaDePontos = 'sequencia' | 'dupla' | 'ligas' | 'casa' | 'premio' | 'semana' | 'meta';
 
 const nomeDe = (c: CtxCasa, id: string) => (id === c.eu ? 'Você' : (c.membros.find(m => m.user_id === id)?.display_name ?? 'Alguém'));
 const dias = (n: number) => `${n} dia${n === 1 ? '' : 's'}`;
@@ -62,65 +60,85 @@ function Rotulo({ children }: { children: string }) {
   );
 }
 
-export function JanelaPontos({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
-  const [pg, setPg] = useState<Pagina>('inicio');
+/* a página (Gus, 25/10): a capa da semana, Semana · Liga · Loja e, no fim, o acompanhamento (as semanas que passaram).
+   aba: a seção que abre ("liga" pelo sino da liga, "loja" pelo saldo) */
+export function PaginaPontos() {
+  const q = useLocalSearchParams<{ aba?: string }>();
+  const ctx = useCtxCasa();
+  const { liga, solo } = useJogo();
+  const secoes: [Secao, string][] = [['semana', 'Semana'], ...(liga ? [['liga', 'Liga'] as [Secao, string]] : []), ...(!solo ? [['loja', 'Loja'] as [Secao, string]] : [])];
+  const [sec, setSec] = useState<Secao>('semana');
+  useEffect(() => {
+    if (q.aba === 'liga' || q.aba === 'loja' || q.aba === 'semana') setSec(q.aba);
+  }, [q.aba]);
+  const [janela, setJanela] = useState<JanelaDePontos | null>(null);
   const [premio, setPremio] = useState<Premio | null>(null);
   const [casa, setCasa] = useState<string | null>(null);
-  const fechar = () => {
-    setPg('inicio');
-    aoFechar();
-  };
-  const voltar = VOLTA[pg];
+  const fechar = () => setJanela(null);
+  if (!ctx) return null;
+  const atual = secoes.some(x => x[0] === sec) ? sec : 'semana';
   return (
-    <Janela aberta={aberta} titulo={pg === 'premio' ? (premio ? 'Editar prêmio' : 'Novo prêmio') : TITULO[pg]} aoFechar={fechar} aoVoltar={voltar ? () => setPg(voltar) : undefined}>
-      {!aberta ? null : pg === 'inicio' ? (
-        <Inicio ir={setPg} />
-      ) : pg === 'liga' ? (
-        <PaginaLiga
-          ir={setPg}
-          aoAbrirCasa={id => {
-            setCasa(id);
-            setPg('casa');
-          }}
-        />
-      ) : pg === 'ligas' ? (
-        <PaginaLigas />
-      ) : pg === 'casa' ? (
-        <PaginaCasaDaLiga id={casa} />
-      ) : pg === 'dupla' ? (
-        <PaginaDupla aoPronto={() => setPg('inicio')} />
-      ) : pg === 'sequencia' ? (
-        <PaginaSequencia />
-      ) : pg === 'loja' ? (
-        <PaginaLoja
-          aoEditar={p => {
-            setPremio(p);
-            setPg('premio');
-          }}
-        />
-      ) : pg === 'premio' ? (
-        <PaginaPremio key={premio?.id ?? 'novo'} premio={premio} aoPronto={() => setPg('loja')} />
-      ) : (
-        <PaginaSemana />
-      )}
-    </Janela>
+    <Tela titulo="Pontos e prêmios" voltar={['Casa', '/casa']} aba="casa">
+      <CapaDaSemana ctx={ctx} aoTocar={() => setJanela('meta')} />
+      {secoes.length > 1 ? (
+        <View className="mb-5">
+          <Segmentado rotulo="Pontos e prêmios" opcoes={secoes} valor={atual} aoMudar={setSec} />
+        </View>
+      ) : null}
+      <Troca chave={atual}>
+        {atual === 'semana' ? (
+          <SecaoSemana ir={setJanela} aoLoja={() => setSec('loja')} />
+        ) : atual === 'liga' ? (
+          <PaginaLiga
+            ir={() => setJanela('ligas')}
+            aoAbrirCasa={id => {
+              setCasa(id);
+              setJanela('casa');
+            }}
+          />
+        ) : (
+          <PaginaLoja
+            aoEditar={p => {
+              setPremio(p);
+              setJanela('premio');
+            }}
+          />
+        )}
+      </Troca>
+      <Acompanhamento aoSemana={() => setJanela('semana')} />
+
+      <JanelaMeta aberta={janela === 'meta'} aoFechar={fechar} />
+      <Janela aberta={janela === 'sequencia'} titulo="Sua sequência" aoFechar={fechar}>
+        {janela === 'sequencia' ? <PaginaSequencia /> : null}
+      </Janela>
+      <Janela aberta={janela === 'dupla'} titulo="Missão em dupla" aoFechar={fechar}>
+        {janela === 'dupla' ? <PaginaDupla aoPronto={fechar} /> : null}
+      </Janela>
+      <Janela aberta={janela === 'ligas'} titulo="Ligas" aoFechar={fechar}>
+        {janela === 'ligas' ? <PaginaLigas /> : null}
+      </Janela>
+      <Janela aberta={janela === 'casa'} titulo="Casa" aoFechar={fechar}>
+        {janela === 'casa' ? <PaginaCasaDaLiga id={casa} /> : null}
+      </Janela>
+      <Janela aberta={janela === 'premio'} titulo={premio ? 'Editar prêmio' : 'Novo prêmio'} aoFechar={fechar}>
+        {janela === 'premio' ? <PaginaPremio key={premio?.id ?? 'novo'} premio={premio} aoPronto={fechar} /> : null}
+      </Janela>
+      <Janela aberta={janela === 'semana'} titulo="Semana passada" aoFechar={fechar}>
+        {janela === 'semana' ? <PaginaSemana /> : null}
+      </Janela>
+    </Tela>
   );
 }
 
-/* ---------- a primeira página: os blocos de número (sequência e saldo) e as linhas ---------- */
-function Inicio({ ir }: { ir: (p: Pagina) => void }) {
+/* ---------- Semana: a sua sequência e o saldo, a missão em dupla e o que dá pontos ---------- */
+function SecaoSemana({ ir, aoLoja }: { ir: (j: JanelaDePontos) => void; aoLoja: () => void }) {
   const ctx = useCtxCasa();
   const { dados } = useDados();
-  const { liga, solo } = useJogo();
-  const { dep } = usePode();
-  const { D } = useRanking(liga);
+  const { solo } = useJogo();
   const { L } = useLoja(!solo);
-  const { m } = useDupla();
+  const { m, cancelar, responder } = useDupla();
   const seq = useSequencia();
-  const res = useResultadoDaSemana(liga);
   if (!ctx) return null;
-  const F = fraseDaLiga(D, ctx.info.liga ?? 0);
-  const sp = semanaPassada(ctx, dados.idas);
   const livres = livresParaMissao(ctx, dados.missoes).length;
   return (
     <>
@@ -132,30 +150,90 @@ function Inicio({ ir }: { ir: (p: Pagina) => void }) {
           detalhe={seq?.livres ? `${seq.livres} ${seq.livres === 1 ? 'dia livre guardado' : 'dias livres guardados'}` : 'seguidos fazendo algo'}
           aoTocar={() => ir('sequencia')}
         />
-        {!solo ? (
-          <Bloco className="w-[48.5%]" quente rotulo="Saldo" valor={L ? `${L.balance} pts` : '…'} detalhe="para gastar na loja" aoTocar={() => ir('loja')} />
-        ) : null}
+        {!solo ? <Bloco className="w-[48.5%]" quente rotulo="Saldo" valor={L ? `${L.balance} pts` : '…'} detalhe="para gastar na loja" aoTocar={aoLoja} /> : null}
       </Blocos>
-      <Grupo>
-        {liga ? <Linha icone={Shield} titulo={F.fora ? F.nome : `Liga ${F.nome}`} valor={F.texto} aoTocar={() => ir('liga')} /> : null}
-        {!solo && (m || livres) ? <Linha icone={Users} titulo="Missão em dupla" valor={m ? valorDaDupla(ctx, m) : 'Combinar'} aoTocar={() => ir('dupla')} /> : null}
-        {!solo ? <Linha icone={Gift} titulo="Loja de prêmios" valor={valorDaLoja(L, ctx.eu, dep)} aoTocar={() => ir('loja')} /> : null}
-        {sp || res ? (
-          <Linha icone={Trophy} titulo="Semana passada" valor={sp ? `${sp.total} de ${sp.meta} pts` : `${res!.pos}º na liga`} aoTocar={() => ir('semana')} />
-        ) : null}
+      {!solo && m ? (
+        <CartaoDupla ctx={ctx} m={m} cancelar={cancelar} responder={responder} cs={dados.conclusoes} />
+      ) : !solo && livres ? (
+        <Grupo>
+          <Linha icone={Users} titulo="Missão em dupla" valor="Combinar" aoTocar={() => ir('dupla')} />
+        </Grupo>
+      ) : null}
+      <Grupo rotulo="O que dá pontos" nota="Pontos da semana somam para a meta. O nível é o que você juntou desde o começo e nunca cai; gastar o saldo na loja não mexe nele.">
+        <Linha icone={CalendarCheck} titulo="Tarefa feita" valor="10 pts" />
+        <Linha icone={Flame} titulo="Feita no prazo" valor="+5 pts" />
+        {!solo ? <Linha icone={Users} titulo="Missão em dupla cumprida" valor={`+${DUO_BONUS} pts cada`} /> : null}
       </Grupo>
-      <Nota>Pontos da semana somam para a meta. O nível é o que você juntou desde o começo e nunca cai; gastar o saldo na loja não mexe nele.</Nota>
     </>
   );
 }
-function valorDaDupla(c: CtxCasa, m: Missao) {
-  if (m.status === 'done') return `Cumprida · +${DUO_BONUS}`;
-  if (m.status === 'open') return m.partner === c.eu ? 'Responder' : 'Esperando';
-  return textoDaMissao(m);
+
+/* ---------- o acompanhamento: as semanas que passaram (no Grátis, as do mês atual e a semana passada) e, no Plus, o gráfico e quem mais somou ---------- */
+function Acompanhamento({ aoSemana }: { aoSemana: () => void }) {
+  const ctx = useCtxCasa();
+  const S = useSemanas();
+  const { histDesde } = useTravas();
+  const { solo } = useJogo();
+  const { cores } = useTema();
+  if (!ctx || !S) return null;
+  const todas = historicoDeSemanas(ctx, S.map, 27).slice(1);
+  const primeira = todas.findLastIndex(w => w.pts > 0);
+  const passadas = primeira < 0 ? [] : todas.slice(0, primeira + 1);
+  /* a semana passada é o progresso da semana (livre); as outras, só as que tocam o mês atual */
+  const vistas = histDesde ? passadas.filter((w, i) => i === 0 || somarDias(w.ws, 6) >= histDesde) : passadas;
+  const antigas = passadas.length - vistas.length;
+  const oito = historicoDeSemanas(ctx, S.map, 8).reverse();
+  const Q = quemFez(ctx, 30, true);
+  const quem = Q.por.filter(x => x.p > 0).sort((a, b) => b.p - a.p);
+  if (!vistas.length && !antigas) return null;
+  return (
+    <>
+      {vistas.length ? (
+        <Grupo rotulo="Semanas que passaram">
+          {vistas.slice(0, 13).map((w, i) => (
+            <Linha
+              key={w.ws}
+              icone={w.batida ? Trophy : undefined}
+              titulo={i === 0 ? 'Semana passada' : `Semana de ${curto(w.ws)}`}
+              valor={`${w.pts} de ${w.meta}`}
+              detalhe={w.batida ? 'meta batida' : `faltaram ${w.meta - w.pts} pts`}
+              aoTocar={i === 0 ? aoSemana : undefined}
+            />
+          ))}
+        </Grupo>
+      ) : null}
+      {antigas ? <LinhaPlus titulo={`${antigas} ${antigas === 1 ? 'semana' : 'semanas'} de antes`} motivo={FRASE_HISTORICO} /> : null}
+      <PreviaPlus titulo="Pontos por semana e quem mais somou" motivo="Os gráficos dos pontos são do Homya Plus." altura={420}>
+          <Grupo brilho="quente" rotulo="Pontos por semana" nota="A linha cheia é a meta desta semana; a tracejada, a média das 8.">
+            <View className="px-4 py-3">
+              <Barras
+                itens={oito.map(w => ({ rotulo: w.atual ? 'Esta' : curto(w.ws), v: w.pts, dica: `Semana de ${curto(w.ws)}: ${w.pts} de ${w.meta} pts${w.batida ? ' · meta batida' : ''}` }))}
+                media={oito.reduce((a, w) => a + w.pts, 0) / oito.length}
+                alvo={oito.at(-1)?.meta}
+                rotulo="Pontos da casa nas últimas 8 semanas"
+              />
+            </View>
+          </Grupo>
+          {!solo && quem.length > 1 ? (
+            <Grupo rotulo="Quem mais somou · 30 dias">
+              {quem.map(x => (
+                <View key={x.m.user_id} className="min-h-toque flex-row items-center gap-3 px-4 py-2">
+                  <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: corDaFatia(cores, ctx.membros.indexOf(x.m)) }} />
+                  <Texto className="flex-1" numberOfLines={1}>
+                    {nomeDe(ctx, x.m.user_id)}
+                  </Texto>
+                  <Texto estilo="detalhe" tom="suave">{`${x.p} pts`}</Texto>
+                </View>
+              ))}
+            </Grupo>
+          ) : null}
+      </PreviaPlus>
+    </>
+  );
 }
 
 /* ---------- a liga ---------- */
-function PaginaLiga({ ir, aoAbrirCasa }: { ir: (p: Pagina) => void; aoAbrirCasa: (id: string) => void }) {
+function PaginaLiga({ ir, aoAbrirCasa }: { ir: () => void; aoAbrirCasa: (id: string) => void }) {
   const ctx = useCtxCasa();
   const { D, recarregar } = useRanking(true);
   const { dep } = usePode();
@@ -179,20 +257,18 @@ function PaginaLiga({ ir, aoAbrirCasa }: { ir: (p: Pagina) => void; aoAbrirCasa:
   const curta = listaCurta(D) && !todas;
   return (
     <>
-      <Capa className="mb-6">
-        <View className="flex-row items-center gap-4">
+      {/* a capa da página é a da semana: a liga vem numa caixa com a linha de degradê no alto */}
+      <Grupo brilho="quente" nota={dicaDaLiga(D)}>
+        <View className="flex-row items-center gap-4 px-4 py-4">
           <Escudo liga={D.league} tamanho={48} />
           <View className="flex-1">
-            <Texto estilo="titulo" className="text-capa-texto" numberOfLines={1}>{`Liga ${F.nome}`}</Texto>
-            <Texto estilo="detalhe" className="text-capa-texto opacity-80" numberOfLines={2}>
+            <Texto estilo="titulo" numberOfLines={1}>{`Liga ${F.nome}`}</Texto>
+            <Texto estilo="detalhe" tom="suave" numberOfLines={2}>
               {F.termina ? `${F.texto} · termina em ${contagem(D.ends_at)}` : F.texto}
             </Texto>
           </View>
         </View>
-        <Texto estilo="detalhe" className="mt-4 text-capa-texto opacity-80">
-          {dicaDaLiga(D)}
-        </Texto>
-      </Capa>
+      </Grupo>
       {D.rows.length >= 3 ? (
         zonas(D, curta).map(z => (
           <Grupo key={z.k} rotulo={z.texto || undefined}>
@@ -210,7 +286,7 @@ function PaginaLiga({ ir, aoAbrirCasa }: { ir: (p: Pagina) => void; aoAbrirCasa:
         </Grupo>
       ) : null}
       <Grupo nota="A semana fecha no domingo à meia-noite. Conta a média de pontos por morador, então casa grande e casa pequena disputam igual.">
-        <Linha icone={Shield} titulo="Todas as ligas" valor={`${D.league + 1} de 10`} aoTocar={() => ir('ligas')} />
+        <Linha icone={Shield} titulo="Todas as ligas" valor={`${D.league + 1} de 10`} aoTocar={ir} />
       </Grupo>
     </>
   );
@@ -430,42 +506,39 @@ function CartaoDupla({
       ];
   return (
     <>
-      <Capa className="mb-6">
-        <Texto estilo="rotulo" className="text-capa-texto opacity-80">
-          Missão em dupla
-        </Texto>
-        <Texto estilo="titulo" className="mt-1 text-capa-texto">
-          {textoDaMissao(m)}
-        </Texto>
-        <Texto estilo="detalhe" className="mb-4 text-capa-texto opacity-80">
-          {feita ? `Cumprida · +${DUO_BONUS} pts para cada um` : dia < 6 ? 'até domingo' : 'último dia'}
-        </Texto>
-        {m.kind === 'each' ? (
-          dois.map(([u, v], i) => (
-            <View key={u} className="mb-3">
-              <View className="mb-1.5 flex-row items-center gap-2">
-                <Texto estilo="detalhe" className="flex-1 text-capa-texto">
-                  {nomeDe(ctx, u)}
-                </Texto>
-                <Texto estilo="detalhe" className="text-capa-texto opacity-80">{`${Math.min(v, m.target)} de ${m.target}`}</Texto>
+      {/* na seção Semana, abaixo da capa da semana: uma caixa com a linha de degradê, não outra capa */}
+      <Grupo brilho rotulo="Missão em dupla" nota={'Conta o que cada um fez desde que a missão começou, sem as tarefas "Só eu". Cumprida, o bônus entra sozinho para os dois.'}>
+        <View className="px-4 py-4">
+          <Texto className="font-semi">{textoDaMissao(m)}</Texto>
+          <Texto estilo="detalhe" tom={feita ? 'feito' : 'suave'} className="mb-3">
+            {feita ? `Cumprida · +${DUO_BONUS} pts para cada um` : dia < 6 ? 'até domingo' : 'último dia'}
+          </Texto>
+          {m.kind === 'each' ? (
+            dois.map(([u, v], i) => (
+              <View key={u} className="mb-3">
+                <View className="mb-1.5 flex-row items-center gap-2">
+                  <Texto estilo="detalhe" className="flex-1">
+                    {nomeDe(ctx, u)}
+                  </Texto>
+                  <Texto estilo="detalhe" tom="suave">{`${Math.min(v, m.target)} de ${m.target}`}</Texto>
+                </View>
+                <Barra pct={v / m.target} rotulo={`${nomeDe(ctx, u)}: ${v} de ${m.target} tarefas`} cor={i ? 'grafico-3' : 'grafico-1'} />
               </View>
-              <Barra pct={v / m.target} rotulo={`${nomeDe(ctx, u)}: ${v} de ${m.target} tarefas`} cor={i ? 'grafico-3' : 'grafico-1'} sobreCapa />
+            ))
+          ) : (
+            <View>
+              <View className="mb-1.5 flex-row items-center gap-2">
+                <Texto estilo="detalhe" className="flex-1" numberOfLines={1}>
+                  {dois.map(([u, v]) => `${nomeDe(ctx, u)} ${v}`).join(' · ')}
+                </Texto>
+                <Texto estilo="detalhe" tom="suave">{`${Math.min(p.a + p.b, m.target)} de ${m.target}`}</Texto>
+              </View>
+              <Barra pct={(p.a + p.b) / m.target} rotulo={`${p.a + p.b} de ${m.target} pontos juntos`} />
             </View>
-          ))
-        ) : (
-          <View>
-            <View className="mb-1.5 flex-row items-center gap-2">
-              <Texto estilo="detalhe" className="flex-1 text-capa-texto" numberOfLines={1}>
-                {dois.map(([u, v]) => `${nomeDe(ctx, u)} ${v}`).join(' · ')}
-              </Texto>
-              <Texto estilo="detalhe" className="text-capa-texto opacity-80">{`${Math.min(p.a + p.b, m.target)} de ${m.target}`}</Texto>
-            </View>
-            <Barra pct={(p.a + p.b) / m.target} rotulo={`${p.a + p.b} de ${m.target} pontos juntos`} sobreCapa />
-          </View>
-        )}
-      </Capa>
-      <Nota>Conta o que cada um fez desde que a missão começou, sem as tarefas "Só eu". Cumprida, o bônus entra sozinho para os dois.</Nota>
-      {!feita ? <Botao titulo="Desistir da missão" tipo="perigo" onPress={() => cancelar(m)} /> : null}
+          )}
+        </View>
+        {!feita ? <Linha titulo="Desistir da missão" perigo aoTocar={() => cancelar(m)} /> : null}
+      </Grupo>
     </>
   );
 }
@@ -555,14 +628,9 @@ function PaginaLoja({ aoEditar }: { aoEditar: (p: Premio | null) => void }) {
   };
   return (
     <>
-      <Capa className="mb-6">
-        <Texto estilo="tituloGrande" className="text-capa-texto">
-          {String(saldo)}
-        </Texto>
-        <Texto estilo="detalhe" className="text-capa-texto opacity-80">
-          saldo: pontos para gastar. Gastar não tira o seu nível.
-        </Texto>
-      </Capa>
+      <Blocos>
+        <Bloco className="w-full" quente rotulo="Saldo" valor={`${saldo} pts`} detalhe="para gastar na loja. Gastar não tira o seu nível." />
+      </Blocos>
       {decidir_.length || meus.length ? (
         <Grupo rotulo="Pedidos">
           {decidir_.map(c => (

@@ -1,9 +1,10 @@
-/* As linhas da Casa que abrem uma página (Pontos e prêmios, Mural e regras, Anotações, Filmes, Quem fez o quê), como as 5 linhas
+/* As linhas da Casa que abrem uma página dedicada (Pontos e prêmios, Mural e regras, Anotações, Filmes, Quem fez o quê), como as 5 linhas
    da Casa do PWA (CASA_LINHAS em js/ui.js). A tela da Casa (src/app/(abas)/casa.tsx) mostra este bloco depois do "Na casa" e antes
    de "Quem mora"; cada página nova entra aqui como uma Linha, sem mexer na tela. Anotações e Filmes ficam sempre (sem dado, abrem no vazio que ensina); as outras só aparecem com dado (G18). Cada pessoa
    desliga as que não usa em "Editar linhas", no fim da Casa (regras/linhasDaCasa.ts). */
 import { useState } from 'react';
 import { Pressable } from 'react-native';
+import { useRouter, type Href } from 'expo-router';
 import { ChartColumn, Clapperboard, Gift, House, MessageSquare, NotebookPen, type LucideIcon } from 'lucide-react-native';
 
 import { Grupo, Janela, Linha, LinhaChave, Texto } from '@/components/ui';
@@ -15,19 +16,17 @@ import { valorDasNotas } from '@/dados/regras/notas';
 import { telaDe } from '@/dados/regras/telas';
 import { useTela } from '@/dados/telas';
 import { JanelaEditarCasa } from './EditarCasa';
-import { JanelaFilmes } from './Filmes';
-import { JanelaMural, valorDoMural } from './Mural';
-import { JanelaNotas } from './Notas';
-import { JanelaPontos, useValorDosPontos } from './Pontos';
-import { JanelaQuemFez, useEmDia } from './QuemFez';
+import { valorDoMural } from './Mural';
+import { useValorDosPontos } from './Pontos';
+import { useEmDia } from './QuemFez';
 
-type Aberta = ChaveDaCasa | 'editar' | null;
-const LINHAS: Record<ChaveDaCasa, { icone: LucideIcon; titulo: string }> = {
-  notas: { icone: NotebookPen, titulo: 'Anotações' },
-  pontos: { icone: Gift, titulo: 'Pontos e prêmios' },
-  mural: { icone: MessageSquare, titulo: 'Mural' },
-  filmes: { icone: Clapperboard, titulo: 'Filmes' },
-  analises: { icone: ChartColumn, titulo: 'Quem fez o quê' },
+/* cada linha abre a página dela (Gus, 25/10) */
+const LINHAS: Record<ChaveDaCasa, { icone: LucideIcon; titulo: string; rota: Href }> = {
+  notas: { icone: NotebookPen, titulo: 'Anotações', rota: '/casa/notas' },
+  pontos: { icone: Gift, titulo: 'Pontos e prêmios', rota: '/casa/pontos' },
+  mural: { icone: MessageSquare, titulo: 'Mural', rota: '/casa/mural' },
+  filmes: { icone: Clapperboard, titulo: 'Filmes', rota: '/casa/filmes' },
+  analises: { icone: ChartColumn, titulo: 'Quem fez o quê', rota: '/casa/quem-fez' },
 };
 /* as linhas que existem agora, na ordem da pessoa */
 function linhasDaCasa(telas: Parameters<typeof telaDe>[0], o: { jogo: boolean; mural: boolean; quem: boolean }, valores: Partial<Record<ChaveDaCasa, string>> = {}) {
@@ -40,8 +39,8 @@ export function MaisDaCasa() {
   const { pode } = usePode();
   const pontos = useValorDosPontos();
   const E = useEmDia();
-  const [aberta, setAberta] = useState<Aberta>(null);
-  const fechar = () => setAberta(null);
+  const router = useRouter();
+  const [editar, setEditar] = useState(false);
   const tela = useTela('casa');
   /* as linhas que existem agora (as chaves são as do PWA: a escolha vale nos dois apps), na ordem da pessoa e sem as que ela desligou */
   const todas = linhasDaCasa(
@@ -61,21 +60,16 @@ export function MaisDaCasa() {
       {linhas.length ? (
         <Grupo>
           {linhas.map(l => (
-            <Linha key={l.k} icone={l.icone} titulo={l.titulo} valor={l.valor} aoTocar={() => setAberta(l.k)} />
+            <Linha key={l.k} icone={l.icone} titulo={l.titulo} valor={l.valor} aoTocar={() => router.push(l.rota)} />
           ))}
         </Grupo>
       ) : null}
       {pode('house') ? (
         <Grupo>
-          <Linha icone={House} titulo="Editar casa" aoTocar={() => setAberta('editar')} />
+          <Linha icone={House} titulo="Editar casa" aoTocar={() => setEditar(true)} />
         </Grupo>
       ) : null}
-      <JanelaNotas aberta={aberta === 'notas'} aoFechar={fechar} />
-      <JanelaPontos aberta={aberta === 'pontos'} aoFechar={fechar} />
-      <JanelaMural aberta={aberta === 'mural'} aoFechar={fechar} />
-      <JanelaFilmes aberta={aberta === 'filmes'} aoFechar={fechar} />
-      <JanelaQuemFez aberta={aberta === 'analises'} aoFechar={fechar} />
-      <JanelaEditarCasa aberta={aberta === 'editar'} aoFechar={fechar} />
+      <JanelaEditarCasa aberta={editar} aoFechar={() => setEditar(false)} />
     </>
   );
 }
