@@ -3,7 +3,7 @@
    outros fizeram nos últimos 3 dias), as páginas da Casa (MaisDaCasa) e quem mora, com o convite. Pontos, meta, prêmio e liga só com
    "Pontos e ranking" ligado (gameOn do PWA). */
 import { useEffect, useState } from 'react';
-import { Pressable, Share, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ChevronRight, Copy, Plus, ShoppingCart, Sparkles, Trophy, UserPlus, Vote } from 'lucide-react-native';
 import * as Clipboard from 'expo-clipboard';
@@ -17,6 +17,7 @@ import { JanelaPerfil } from '@/components/eu/Perfil';
 import { Barra, Botao, Capa, FioDoAlto, Grupo, Icone, Linha, Texto, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCasa } from '@/dados/casa';
+import { useConvite } from '@/dados/convite';
 import { useDados } from '@/dados/dados';
 import { useLugarNaLiga } from '@/dados/liga';
 import {
@@ -27,6 +28,7 @@ import {
   metaParaGuardar,
   naCasa,
   nomeDaLiga,
+  PARADO_DIAS,
   placar,
   proximaFaxina,
   resumoDoComodo,
@@ -55,6 +57,7 @@ export default function Casa() {
   const [morador, setMorador] = useState<string | null>(null);
   const [perfil, setPerfil] = useState(false);
   const jogo = !(dados.perfil.ocultos || []).includes('game');
+  const parados = (dados.perfil.parados ?? []).filter(u => u !== eu);
 
   /* a meta desta semana vai para o histórico (house_weeks), como o syncWeekGoal do PWA */
   const guardar = ctx && podeCasa && doBanco ? metaParaGuardar(ctx) : null;
@@ -62,19 +65,10 @@ export default function Casa() {
     if (guardar) guardarMetaDaSemana(guardar.goal);
   }, [guardar?.ws, guardar?.goal]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const { codigo: convite, mandar: convidar } = useConvite();
+
   if (!casa || !ctx || !eu) return null;
   const nome = dados.casa.nome || casa.name;
-  const convite = dados.casa.convite || casa.invite_code;
-  const convidar = async () => {
-    if (!convite) return;
-    const url = `https://homya.app/?convite=${encodeURIComponent(convite)}`;
-    try {
-      await Share.share({ message: `Entra na nossa casa “${nome}” no Homya, para dividirmos tarefas e compras: ${url}`, url, title: 'Convite para o Homya' });
-    } catch {
-      await Clipboard.setStringAsync(url);
-      aviso('Link do convite copiado');
-    }
-  };
   const eventos = naCasa(ctx, { compras: dados.compras, pagamentos: dados.pagamentos, contas: dados.contas, recados: dados.recados }, jogo).slice(0, 6);
   const fax = proximaFaxina(ctx);
   const naLista = dados.compras.filter(i => !i.checked).length;
@@ -116,15 +110,16 @@ export default function Casa() {
           <Pressable
             key={m.user_id}
             accessibilityRole="button"
-            accessibilityLabel={`${m.user_id === eu ? 'Você' : m.display_name}, ${ehDependente(m) ? 'dependente' : 'responsável'}`}
+            accessibilityLabel={`${m.user_id === eu ? 'Você' : m.display_name}, ${parados.includes(m.user_id) ? `${PARADO_DIAS} dias sem abrir o app` : ehDependente(m) ? 'dependente' : 'responsável'}`}
             onPress={() => (m.user_id === eu ? setPerfil(true) : setMorador(m.user_id))}
             className="min-h-toque flex-row items-center gap-3 px-4 py-2 active:bg-accent">
             <Avatar nome={m.display_name} tamanho={32} foto={m.photo} emoji={m.avatar} borda={m.border} />
             <Texto className="flex-1" numberOfLines={1}>
               {m.user_id === eu ? `${m.display_name} (você)` : m.display_name}
             </Texto>
-            <Texto estilo="detalhe" tom="suave">
-              {ehDependente(m) ? 'Dependente' : 'Responsável'}
+            {/* quem não abre o app há 2 dias: o aviso no lugar do papel (abre a pessoa, com o Chamar de volta) */}
+            <Texto estilo="detalhe" tom={parados.includes(m.user_id) ? 'atencao' : 'suave'}>
+              {parados.includes(m.user_id) ? `${PARADO_DIAS} dias sem abrir` : ehDependente(m) ? 'Dependente' : 'Responsável'}
             </Texto>
             <Icone icone={ChevronRight} cor="muted-foreground" tamanho={18} />
           </Pressable>

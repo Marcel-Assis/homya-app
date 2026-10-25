@@ -27,10 +27,11 @@ import {
   useAviso,
 } from '@/components/ui';
 import { acabou, continuar, iniciar, minutosDe, parar, pausar, segundosNaTarefa, tempoMedio, textoDoTempo, useCronometro } from '@/dados/cronometro';
+import { useCasa } from '@/dados/casa';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { novoId } from '@/dados/fila';
-import { comodosDe } from '@/dados/regras/casa';
+import { comodosDe, podeProporTirar, votoDaTarefa } from '@/dados/regras/casa';
 import { textoVenceu, venceu, type Passo, type Tarefa } from '@/dados/regras/hoje';
 import {
   AVISOS,
@@ -645,9 +646,42 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
         <Texto estilo="detalhe" tom="suave" className="mt-4 px-2">
           {`Quem criou muda esta tarefa: ${por}.`}
         </Texto>
+        <TirarDaLista t={t} aoSair={aoFechar} />
       </Janela>
     );
   }
+}
+
+/* não concorda com a tarefa de outra pessoa: propor tirar da lista (a casa vota; a votação aberta aparece no lugar do botão) */
+function TirarDaLista({ t, aoSair }: { t: Tarefa; aoSair: () => void }) {
+  const { ctx, proporTirar } = useCasa();
+  const aviso = useAviso();
+  const [enviando, setEnviando] = useState(false);
+  if (!ctx) return null;
+  const v = votoDaTarefa(ctx, t);
+  if (v)
+    return (
+      <Texto estilo="detalhe" tom="atencao" className="mt-2 px-2">
+        A casa está votando se tira esta tarefa da lista.
+      </Texto>
+    );
+  if (!podeProporTirar(ctx, t)) return null;
+  return (
+    <Botao
+      titulo="Propor tirar a tarefa"
+      tipo="texto"
+      className="mt-2 self-start"
+      enviando={enviando}
+      onPress={async () => {
+        setEnviando(true);
+        const r = await proporTirar(t);
+        setEnviando(false);
+        if (!r.msg) return;
+        if (r.saiu) aoSair();
+        aviso(r.msg, r.desfazer ? { desfazer: r.desfazer } : undefined);
+      }}
+    />
+  );
 }
 
 /* Concluir: o toque de sempre e, abrindo "Quem fez, que dia e quanto tempo", concluir por outra pessoa (ou a dois), num dia que

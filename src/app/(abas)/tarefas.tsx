@@ -9,6 +9,7 @@ import { CalendarDays, Check, ClipboardList, Lightbulb, ListChecks, Plus, Shoppi
 import { useAbrirAnotar } from '@/components/Anotar';
 import { JanelaFilmes } from '@/components/casa/Filmes';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
+import { TarefasDoParado } from '@/components/casa/Parado';
 import { VistaDia, VistaMes } from '@/components/tarefas/Agenda';
 import { JanelaIdeias } from '@/components/tarefas/Ideias';
 import { JanelaProjetos } from '@/components/tarefas/Projetos';
@@ -93,6 +94,9 @@ export default function Tarefas() {
           />
         ) : null}
       </View>
+
+      {/* zona 5: as tarefas de hoje com quem não abre o app há 2 dias, para passar para você */}
+      {vista === 'lista' ? <TarefasDoParado /> : null}
 
       {tCrono && crono ? (
         <Grupo rotulo="Cronômetro">

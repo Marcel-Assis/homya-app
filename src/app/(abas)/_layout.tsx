@@ -4,6 +4,7 @@
 import { Tabs } from 'expo-router';
 
 import { AnotarProvider } from '@/components/Anotar';
+import { JanelaConvidarAgora } from '@/components/casa/ConvidarAgora';
 import { MenuBrilho } from '@/components/MenuBrilho';
 import { useMenosMovimento } from '@/components/ui';
 import { SinoProvider } from '@/components/Sino';
@@ -34,6 +35,7 @@ export default function Abas() {
             <Tabs.Screen name="plano" options={{ title: 'Plano do mês' }} />
             <Tabs.Screen name="carro" options={{ title: 'Carro' }} />
           </Tabs>
+          <JanelaConvidarAgora />
         </SinoProvider>
       </AnotarProvider>
     </DadosProvider>

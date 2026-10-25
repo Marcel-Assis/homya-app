@@ -297,6 +297,34 @@ export function resumoDoComodo(c: CtxCasa, id: string): { texto: string; estado:
   return u ? { texto: u.texto.replace(/^l/, 'L'), estado: u.atrasado ? 'atrasado' : 'ok' } : { texto: 'Sem tarefas', estado: 'normal' };
 }
 
+/* ---------- quem não abre o app (v153, js/house.js do PWA) ----------
+   Quem não abre o Homya há 2 dias continua em tudo; só a votação deixa de esperar o voto (depois de 1 dia) e o revezamento pula a
+   vez. A casa que só você usa ganha um pedido de uma vez no Hoje para chamar a pessoa de volta. */
+export const PARADO_DIAS = 2;
+export const paradosOutros = (c: CtxCasa, parados: string[] = []) => c.membros.filter(m => m.user_id !== c.eu && parados.includes(m.user_id));
+export const nomesDosParados = (ms: Membro[]) =>
+  ms.length === 1 ? ms[0].display_name : ms.length === 2 ? `${ms[0].display_name} e ${ms[1].display_name}` : 'Quem mora com você';
+/* o pedido do Hoje: só quando todos os outros estão parados, para quem é responsável */
+export function pedidoParado(c: CtxCasa, parados: string[] = []) {
+  const ps = paradosOutros(c, parados);
+  if (c.membros.length < 2 || ps.length !== c.membros.length - 1 || ehDependente(c.membros.find(m => m.user_id === c.eu))) return null;
+  const um = ps.length === 1;
+  return { quem: um ? ps[0].user_id : undefined, texto: `Faz ${PARADO_DIAS} dias que ${nomesDosParados(ps)} não ${um ? 'abre' : 'abrem'} o Homya`, nome: um ? ps[0].display_name : null };
+}
+/* Tarefas: as de hoje ou atrasadas com quem está parado, para passar para você ("Deixar" guarda no aparelho as que você já viu) */
+export const tarefasDoParado = (c: CtxCasa, parados: string[] = [], deixadas: string[] = []) =>
+  ehDependente(c.membros.find(m => m.user_id === c.eu))
+    ? []
+    : c.tarefas.filter(
+        t => t.status === 'open' && !t.private && !!t.assigned_to && t.assigned_to !== c.eu && parados.includes(t.assigned_to) && !!t.due_date && t.due_date <= c.hoje && !deixadas.includes(t.id),
+      );
+/* a frase da regra, embaixo de "Chamar de volta" */
+export const regraDoParado = (nome: string) =>
+  `Faz ${PARADO_DIAS} dias que ${nome} não abre o Homya. Enquanto isso, a votação espera 1 dia e depois vale sem esse voto, e o revezamento pula a vez. Quando abrir o app, tudo volta ao normal.`;
+/* o recado que vai pelo WhatsApp (quem está parado já é da casa: vai o link do app, sem convite) */
+export const recadoDeVolta = (nome: string | null, casa: string) =>
+  `${nome ? `Oi, ${nome}! ` : ''}Estou usando o Homya na nossa casa “${casa || 'Casa'}”. Abre para ver o que é seu: https://homya.app/`;
+
 /* ---------- votações (js/votos.js) ---------- */
 export const ehDependente = (m?: Membro | null) => m?.role === 'dependent';
 /* quem vota: os responsáveis (com a proposta aberta há 1 dia, quem está parado e não votou deixa de contar) */
@@ -326,6 +354,10 @@ export const votosAbertos = (c: CtxCasa, jogo = true) =>
       (!c.membros.length || c.membros.some(m => m.user_id === v.created_by)) &&
       (v.kind !== 'goal' || jogo),
   );
+/* a votação aberta para tirar a tarefa, e se você pode propor (canAskRemove do PWA): responsável, tarefa da casa, aberta, de outra pessoa */
+export const votoDaTarefa = (c: CtxCasa, t: Tarefa) => votosAbertos(c).find(v => v.kind === 'task' && v.task_id === t.id) ?? null;
+export const podeProporTirar = (c: CtxCasa, t: Tarefa) =>
+  !ehDependente(c.membros.find(m => m.user_id === c.eu)) && !t.private && t.status === 'open' && !!t.created_by && t.created_by !== c.eu && !votoDaTarefa(c, t);
 export const meuVoto = (c: CtxCasa, v: Voto) => (v.yes_ids.includes(c.eu) ? 'sim' : v.no_ids.includes(c.eu) ? 'nao' : null);
 /* com 2 ou mais responsáveis (ou sendo dependente), mudar a meta e o prêmio vira proposta */
 export const metaPedeVoto = (c: CtxCasa) => ehDependente(c.membros.find(m => m.user_id === c.eu)) || eleitores(c).length > 1;
