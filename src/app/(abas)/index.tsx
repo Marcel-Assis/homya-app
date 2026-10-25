@@ -33,7 +33,7 @@ import { feitas } from '@/dados/regras/habitos/dieta';
 import { cortar, ehMinha, montarHoje, resumoDoDia, textoDoResumo, type Conta, type ItemHoje } from '@/dados/regras/hoje';
 import { atrasadasDe, filtrar, fmtMin, previsaoDoDia } from '@/dados/regras/tarefas';
 import { segundosNaTarefa, useCronometro } from '@/dados/cronometro';
-import { carroNoHoje, contasPagasHoje, filmesNoHoje, habitosFeitosHoje, habitosNoHoje, linhaDoMercado, refeicoesNoHoje } from '@/dados/regras/hoje-mais';
+import { carroNoHoje, contasPagasHoje, etapasFeitasHoje, etapasNoHoje, filmesNoHoje, habitosFeitosHoje, habitosNoHoje, linhaDoMercado, refeicoesNoHoje } from '@/dados/regras/hoje-mais';
 import type { ItemCarro } from '@/dados/regras/carro';
 import { useSessao } from '@/dados/sessao';
 import { useFocoEu, useTela } from '@/dados/telas';
@@ -83,7 +83,7 @@ export default function Hoje() {
   const nome = casa?.display_name ?? 'você';
   const dia = diaPorExtenso();
   const ctxH = useCtxHabitos();
-  const { definirDia } = useHabitos();
+  const { definirDia, registrar } = useHabitos();
   const [habito, setHabito] = useState<AlvoHabito>(null);
   const [carroItem, setCarroItem] = useState<ItemCarro | null>(null);
   /* Editar Hoje › Dentro de "Para hoje": sem os hábitos de hoje ou sem as contas que vencem */
@@ -99,6 +99,7 @@ export default function Hoje() {
       habitos: ctxH && comHabitos ? habitosNoHoje(ctxH, tarefas) : [],
       filmes: filmesNoHoje(dados.filmes, dados.pessoasFilmes, eu, hoje),
       refeicoes: ctxH && comHabitos ? refeicoesNoHoje(ctxH) : [],
+      etapas: etapasNoHoje(dados.habitos, eu, hoje, dados.entradas, dados.conclusoes),
     });
   }, [dados, eu, ctxH, comHabitos, comContas, diaDeHoje]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -113,6 +114,8 @@ export default function Hoje() {
     } else if (i.tipo === 'conta') {
       if (!i.simples || i.valor == null) return setPagarConta({ c: i.c, k: i.mes });
       aviso(`${i.titulo}: paga, ${brl(i.valor)}`, { desfazer: pagar(i) });
+    } else if (i.tipo === 'etapa') {
+      aviso(`Etapa feita: ${i.titulo}`, { desfazer: registrar(i.g, 1, { note: i.x.id }).desfazer });
     } else if (i.tipo === 'refeicao' && ctxH) {
       const L = [...feitas(i.g, ctxH), i.m];
       aviso(`Refeição marcada: ${i.titulo}`, { desfazer: definirDia(i.g, L.length, ctxH.hoje, null, { m: L }) });
@@ -145,6 +148,17 @@ export default function Hoje() {
         aoConcluir={() => resolver(i)}
         aoTocar={() => setHabito({ id: i.g.id })}
         rotuloTocar={`Abrir a dieta: ${i.titulo}`}
+      />
+    ) : i.tipo === 'etapa' ? (
+      <LinhaItem
+        key={i.id}
+        titulo={i.titulo}
+        detalhe={i.detalhe}
+        estado={i.estado}
+        rotuloConcluir={`Marcar a etapa ${i.titulo} como feita`}
+        aoConcluir={() => resolver(i)}
+        aoTocar={() => router.navigate({ pathname: '/projeto/[id]', params: { id: i.g.id } })}
+        rotuloTocar={`Abrir o projeto ${i.g.title}`}
       />
     ) : i.tipo === 'filme' ? (
       <LinhaItem key={i.id} titulo={i.titulo} detalhe={i.detalhe} estado={i.estado} icone={Film} aoTocar={() => setFilme(i.ref)} rotuloTocar={`Filme ${i.titulo}`} />
@@ -193,7 +207,7 @@ export default function Hoje() {
   const R = h
     ? resumoDoDia(
         h,
-        contasPagasHoje(dados.contas, dados.pagamentos, eu, hojeStr()) + (ctxH ? habitosFeitosHoje(ctxH, h.itens, h.feitas) : 0),
+        contasPagasHoje(dados.contas, dados.pagamentos, eu, hojeStr()) + (eu ? etapasFeitasHoje(dados.habitos, eu, hojeStr(), dados.entradas, dados.conclusoes) : 0) + (ctxH ? habitosFeitosHoje(ctxH, h.itens, h.feitas) : 0),
         minAgora(),
       )
     : null;

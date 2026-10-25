@@ -1,6 +1,6 @@
 /* O Hoje: só o que é seu, na ordem certa (venceu, com hora, sem hora), e o "Agora". Hoje é terça, 21/10/2026, 9h. */
 import { cortar, maeQueFecha, montarHoje, resumoDoDia, textoDoResumo, type Conta, type Dados, type Tarefa } from '../src/dados/regras/hoje';
-import { contasPagasHoje, filmesNoHoje, habitosFeitosHoje, linhaDoMercado } from '../src/dados/regras/hoje-mais';
+import { contasPagasHoje, etapasFeitasHoje, etapasNoHoje, filmesNoHoje, habitosFeitosHoje, linhaDoMercado } from '../src/dados/regras/hoje-mais';
 import type { Ctx as HCtx, Habito } from '../src/dados/regras/habitos';
 
 const EU = 'eu', H = '2026-10-21';
@@ -204,4 +204,20 @@ test('o resumo do dia não conta duas vezes o hábito marcado pela tarefa, nem a
   expect(contasPagasHoje([luz], [pg('2026-10-01')], 'eu', H)).toBe(1);
   /* a de novembro paga adiantada e a que outra pessoa pagou não estavam no seu Para hoje */
   expect(contasPagasHoje([luz], [pg('2026-11-01'), pg('2026-10-01', 'ma')], 'eu', H)).toBe(0);
+});
+
+test('a etapa de projeto que vence hoje ou venceu entra em Para hoje, com o nome do projeto; a marcada hoje conta como feita', () => {
+  const H = '2026-10-25';
+  const p = { id: 'p', kind: 'steps', title: 'Reforma', created_by: 'eu', status: 'active', created_at: '2026-10-01', steps: [{ id: 'a', t: 'Piso', d: H }, { id: 'b', t: 'Pintar', d: '2026-10-20' }, { id: 'c', t: 'Box', d: '2026-10-28' }] } as unknown as Habito;
+  const it = etapasNoHoje([p], 'eu', H, [], []);
+  expect(it.map(i => [i.titulo, i.detalhe, i.estado])).toEqual([
+    ['Pintar', ['venceu 20/10', 'Reforma'], 'atrasado'],
+    ['Piso', ['Reforma'], 'normal'],
+  ]);
+  const h = montarHoje(base({}), EU, H, 600, { etapas: it });
+  expect(h.itens.map(i => i.titulo)).toEqual(['Pintar', 'Piso']);
+  const feita = { id: 'e', goal_id: 'p', user_id: 'eu', amount: 1, note: 'a', on_day: H, created_at: H + 'T10:00:00Z' };
+  expect(etapasNoHoje([p], 'eu', H, [feita], []).map(i => i.titulo)).toEqual(['Pintar']);
+  expect(etapasFeitasHoje([p], 'eu', H, [feita], [])).toBe(1);
+  expect(etapasFeitasHoje([p], 'eu', H, [{ ...feita, user_id: 'ma' }], [])).toBe(0);
 });

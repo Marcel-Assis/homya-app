@@ -4,6 +4,7 @@
 import { deYmd, diaLocal, diasNoMes, hora, mesChave, minutosDe, somarDias, somarMeses } from '@/lib/datas';
 import type { ItemCarro } from './carro';
 import type { Habito } from './habitos/base';
+import type { Etapa } from './projetos';
 import type { ParteConta, Revisao } from './dinheiro';
 import { ehDividida, partesDaConta } from './partes';
 
@@ -108,6 +109,8 @@ export type ItemHoje =
   /* o gasto do carro vencido ou de hoje (troca de óleo, revisão) e o hábito que pede algo hoje: montados em hoje-mais.ts */
   | { tipo: 'carro'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; it: ItemCarro; valor: number | null }
   | { tipo: 'habito'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; g: Habito }
+  /* a etapa de projeto com prazo até hoje, sua ou sem quem faz (Gus, 25/10): o círculo marca a etapa, o toque abre o projeto */
+  | { tipo: 'etapa'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; g: Habito; x: Etapa }
   /* a refeição da dieta com horário (agDiet do PWA): o círculo marca que comeu */
   | { tipo: 'refeicao'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: string; g: Habito; m: string }
   /* a sessão de filme da casa marcada para hoje (no PWA, uma linha de Para hoje): abre o filme, onde se diz se vai */
@@ -250,7 +253,7 @@ export type Hoje = { itens: ItemHoje[]; agora: ItemHoje | null; feitas: Conclusa
 /* agoraMin: os minutos do dia agora (para escolher o que vem "Agora": o que venceu, senão o próximo com hora, senão o primeiro).
    mais: o carro e os hábitos de hoje (hoje-mais.ts); o carro vencido entra com o que venceu, o de hoje e os hábitos no fim,
    como em hojeRows do PWA. O "Agora" é sempre uma tarefa, conta ou compromisso: o carro e o hábito têm o toque deles na linha. */
-export function montarHoje(d: Dados, eu: string, hoje: string, agoraMin: number, mais: { carro?: ItemHoje[]; habitos?: ItemHoje[]; filmes?: ItemHoje[]; refeicoes?: ItemHoje[] } = {}): Hoje {
+export function montarHoje(d: Dados, eu: string, hoje: string, agoraMin: number, mais: { carro?: ItemHoje[]; habitos?: ItemHoje[]; filmes?: ItemHoje[]; refeicoes?: ItemHoje[]; etapas?: ItemHoje[] } = {}): Hoje {
   const { blocos, fora } = blocosDoHoje(d, eu, hoje);
   const abertas = d.tarefas.filter(t => t.status === 'open' && t.due_date <= hoje && ehMinha(t, eu, d.membros) && !fora.has(t.id));
   /* dentro de cada grupo, o que está com você vem antes do que é de qualquer pessoa (mineFirst do PWA) */
@@ -315,19 +318,20 @@ export function montarHoje(d: Dados, eu: string, hoje: string, agoraMin: number,
           },
         ]
       : antigas;
-  const vencidas = [...juntas, ...contas.filter(c => c.estado === 'atrasado' && c.mes === mesAgora), ...carro.filter(c => c.estado === 'atrasado'), ...atrasadas.map(linhaT)];
+  const vencidas = [...juntas, ...contas.filter(c => c.estado === 'atrasado' && c.mes === mesAgora), ...carro.filter(c => c.estado === 'atrasado'), ...atrasadas.map(linhaT), ...(mais.etapas ?? []).filter(e => e.estado === 'atrasado')];
   const comHora = [...doDia.filter(t => t.due_time).map(linhaT), ...comps.filter(c => c.hora), ...linhasB.filter(b => b.hora), ...(mais.filmes ?? []), ...(mais.refeicoes ?? [])].sort((a, b) => minutosDe(a.hora!) - minutosDe(b.hora!));
   const semHora = [
     ...comps.filter(c => !c.hora),
     ...contas.filter(c => c.estado === 'hoje'),
     ...carro.filter(c => c.estado !== 'atrasado'),
     ...doDia.filter(t => !t.due_time).map(linhaT),
+    ...(mais.etapas ?? []).filter(e => e.estado !== 'atrasado'),
     ...(mais.habitos ?? []),
     ...linhasB.filter(b => !b.hora),
   ];
   const itens = [...vencidas, ...comHora, ...semHora];
 
-  const fazer = (i: ItemHoje) => i.tipo === 'tarefa' || i.tipo === 'conta' || (i.tipo === 'bloco' && i.dentro.length > 0);
+  const fazer = (i: ItemHoje) => i.tipo === 'tarefa' || i.tipo === 'conta' || i.tipo === 'etapa' || (i.tipo === 'bloco' && i.dentro.length > 0);
   const proxima = comHora.find(i => minutosDe(i.hora!) >= agoraMin - 30); // o que começou há pouco ainda é "agora"
   const agora = vencidas.find(fazer) ?? proxima ?? semHora.find(fazer) ?? null;
 

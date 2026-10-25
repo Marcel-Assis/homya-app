@@ -10,6 +10,8 @@ import { minhaParte, proximas, type Filme, type ParteDoFilme } from './filmes';
 import { previsao, proximaIda, quandoMercado, type DiaMercado, type ItemLista, type ultimosPrecos } from './compras';
 import { vencimento, type Conclusao, type Conta, type Estado, type ItemHoje, type Membro, type Pagamento, type Tarefa } from './hoje';
 import { brl, diaLocal, hora } from '@/lib/datas';
+import { etapasDeHoje, progressoDoProjeto, projetosDe, textoDoPrazo } from './projetos';
+import type { Entrada, Habito } from './habitos/base';
 
 /* o carro da casa (o "só eu" de outra pessoa não), para quem cuida do dinheiro (o dependente não) */
 export function carroNoHoje(cs: Carro[], ls: Abastecimento[], its: ItemCarro[], membros: Membro[], eu: string, hoje: string): ItemHoje[] {
@@ -95,4 +97,24 @@ export function linhaDoMercado(m: DiaMercado, lista: ItemLista[], precos: Return
   const alerta = [era ? `era ${era.slice(8, 10)}/${era.slice(5, 7)}` : '', acima > 0 ? `${redondo(acima)} acima da verba` : ''].filter(Boolean).join(' · ');
   const itens = `${falta.length} ${falta.length === 1 ? 'item' : 'itens'}${p.conhecidos ? ` · uns ${redondo(p.total)}` : ''}`;
   return { titulo: quando ? `Mercado ${quando}` : 'Mercado', detalhe: alerta ? [alerta, itens] : [itens], estado: (alerta ? 'atrasado' : 'normal') as Estado };
+}
+
+/* as etapas de projeto que vencem hoje ou já venceram, suas ou sem quem faz (Gus, 25/10): "Para hoje" com o nome do projeto e,
+   na vencida, "venceu 20/10" em vermelho */
+export function etapasNoHoje(gs: Habito[], eu: string, hoje: string, es: Entrada[], cs: Conclusao[]): ItemHoje[] {
+  return etapasDeHoje(gs, eu, hoje, es, cs).map(({ g, x, atrasada }) => ({
+    tipo: 'etapa',
+    id: `etapa:${g.id}:${x.id}`,
+    titulo: x.t,
+    detalhe: atrasada ? [textoDoPrazo(x.d, hoje), g.title] : [g.title],
+    estado: atrasada ? 'atrasado' : 'normal',
+    hora: null,
+    g,
+    x,
+  }));
+}
+
+/* as etapas que você marcou hoje à mão (a feita pela tarefa ligada já conta na conclusão) */
+export function etapasFeitasHoje(gs: Habito[], eu: string, hoje: string, es: Entrada[], cs: Conclusao[]) {
+  return projetosDe(gs, eu).reduce((n, g) => n + progressoDoProjeto(g, es, cs).etapas.filter(({ st }) => !!st && !st.sozinha && st.uid === eu && st.dia === hoje).length, 0);
 }
