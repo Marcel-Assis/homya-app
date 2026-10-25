@@ -13,7 +13,6 @@ import { IconeComodo } from '@/components/casa/IconeComodo';
 import { JanelaComodo, JanelaFaxina, JanelaMeta, JanelaVoto } from '@/components/casa/Janelas';
 import { EditarLinhasDaCasa, MaisDaCasa } from '@/components/casa/Mais';
 import { JanelaMorador } from '@/components/casa/Morador';
-import { JanelaPerfil } from '@/components/eu/Perfil';
 import { Barra, Botao, Capa, FioDoAlto, Grupo, Icone, Linha, Texto, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCasa } from '@/dados/casa';
@@ -55,7 +54,6 @@ export default function Casa() {
   const [comodo, setComodo] = useState<string | null>(null);
   const [voto, setVoto] = useState<Voto | null>(null);
   const [morador, setMorador] = useState<string | null>(null);
-  const [perfil, setPerfil] = useState(false);
   const jogo = !(dados.perfil.ocultos || []).includes('game');
   const parados = (dados.perfil.parados ?? []).filter(u => u !== eu);
 
@@ -111,7 +109,7 @@ export default function Casa() {
             key={m.user_id}
             accessibilityRole="button"
             accessibilityLabel={`${m.user_id === eu ? 'Você' : m.display_name}, ${parados.includes(m.user_id) ? `${PARADO_DIAS} dias sem abrir o app` : ehDependente(m) ? 'dependente' : 'responsável'}`}
-            onPress={() => (m.user_id === eu ? setPerfil(true) : setMorador(m.user_id))}
+            onPress={() => (m.user_id === eu ? router.push('/eu/perfil') : setMorador(m.user_id))}
             className="min-h-toque flex-row items-center gap-3 px-4 py-2 active:bg-accent">
             <Avatar nome={m.display_name} tamanho={32} foto={m.photo} emoji={m.avatar} borda={m.border} />
             <Texto className="flex-1" numberOfLines={1}>
@@ -144,7 +142,6 @@ export default function Casa() {
       <JanelaComodo id={comodo} aoFechar={() => setComodo(null)} />
       <JanelaVoto voto={voto} aoFechar={() => setVoto(null)} />
       <JanelaMorador uid={morador} aoFechar={() => setMorador(null)} />
-      {perfil ? <JanelaPerfil aberta aoFechar={() => setPerfil(false)} /> : null}
     </Tela>
   );
 }

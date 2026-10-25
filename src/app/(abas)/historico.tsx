@@ -8,6 +8,7 @@ import { ChartLine, Search, Store } from 'lucide-react-native';
 import { JanelaCompra } from '@/components/compras/UmaCompra';
 import { Campo, Grupo, Janela, Linha, Segmentado, Texto, Vazio, Troca } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
+import { LinhaPlus, useTravas } from '@/components/eu/Plus';
 import { useDados } from '@/dados/dados';
 import { MIN_PRODUTOS_LOJA, ondeMaisBarato, precoPorLoja, produtos, type Compra, type Produto } from '@/dados/regras/compras';
 import { brl, curto, diaFalado, hojeStr, nomeMes } from '@/lib/datas';
@@ -20,14 +21,19 @@ export default function Historico() {
   const [busca, setBusca] = useState('');
   const [ida, setIda] = useState<Compra | null>(null);
   const [prod, setProd] = useState<Produto | null>(null);
+  /* no Grátis, as compras e os preços dos últimos meses (useTravas); as de antes ficam guardadas */
+  const { histDesde } = useTravas();
+  const idas = useMemo(() => (histDesde ? dados.idas.filter(c => c.purchased_on >= histDesde) : dados.idas), [dados.idas, histDesde]);
+  const antigas = dados.idas.length - idas.length;
   const meses = useMemo(() => {
     const g = new Map<string, Compra[]>();
-    dados.idas.forEach(c => g.set(c.purchased_on.slice(0, 7), [...(g.get(c.purchased_on.slice(0, 7)) ?? []), c]));
+    idas.forEach(c => g.set(c.purchased_on.slice(0, 7), [...(g.get(c.purchased_on.slice(0, 7)) ?? []), c]));
     return [...g];
-  }, [dados.idas]);
-  const lista = useMemo(() => produtos(dados.itensIdas, dados.idas, busca), [dados.itensIdas, dados.idas, busca]);
+  }, [idas]);
+  const lista = useMemo(() => produtos(dados.itensIdas, idas, busca), [dados.itensIdas, idas, busca]);
   const ano = new Date().getFullYear();
-  const lojas = useMemo(() => ondeMaisBarato(dados.idas, dados.itensIdas, hojeStr()), [dados.idas, dados.itensIdas]);
+  const lojas = useMemo(() => ondeMaisBarato(idas, dados.itensIdas, hojeStr()), [idas, dados.itensIdas]);
+  const maisAntigas = antigas ? <LinhaPlus titulo={`${n(antigas, 'compra mais antiga', 'compras mais antigas')} no Homya Plus`} motivo="O histórico além de 3 meses é do Homya Plus." /> : null;
   const porLoja = useMemo(() => (prod ? precoPorLoja(prod.vezes) : []), [prod]);
 
   return (
@@ -48,23 +54,28 @@ export default function Historico() {
       <Troca chave={aba}>
         {aba === 'compras' ? (
           meses.length ? (
-            meses.map(([m, cs]) => {
-              const saiu = cs.reduce((s, c) => s + Number(c.total || 0), 0), nm = nomeMes(m + '-01');
-              return (
-                <Grupo key={m} rotulo={`${nm[0].toUpperCase() + nm.slice(1)}${+m.slice(0, 4) !== ano ? ` de ${m.slice(0, 4)}` : ''} · ${brl(saiu)}`}>
-                  {cs.map(c => (
-                    <Linha
-                      key={c.id}
-                      icone={Store}
-                      titulo={c.store || 'Mercado'}
-                      detalhe={`${diaFalado(c.purchased_on)} · ${n(c.item_count, 'item', 'itens')}`}
-                      valor={c.priced_count ? brl(Number(c.total)) : undefined}
-                      aoTocar={() => setIda(c)}
-                    />
-                  ))}
-                </Grupo>
-              );
-            })
+            <>
+              {meses.map(([m, cs]) => {
+                const saiu = cs.reduce((s, c) => s + Number(c.total || 0), 0), nm = nomeMes(m + '-01');
+                return (
+                  <Grupo key={m} rotulo={`${nm[0].toUpperCase() + nm.slice(1)}${+m.slice(0, 4) !== ano ? ` de ${m.slice(0, 4)}` : ''} · ${brl(saiu)}`}>
+                    {cs.map(c => (
+                      <Linha
+                        key={c.id}
+                        icone={Store}
+                        titulo={c.store || 'Mercado'}
+                        detalhe={`${diaFalado(c.purchased_on)} · ${n(c.item_count, 'item', 'itens')}`}
+                        valor={c.priced_count ? brl(Number(c.total)) : undefined}
+                        aoTocar={() => setIda(c)}
+                      />
+                    ))}
+                  </Grupo>
+                );
+              })}
+              {maisAntigas}
+            </>
+          ) : antigas ? (
+            maisAntigas
           ) : (
             <Grupo>
               <Vazio icone={Store} titulo="Nenhuma compra ainda" texto="Finalize uma ida ao mercado e ela aparece aqui, com o que veio e quanto custou." />

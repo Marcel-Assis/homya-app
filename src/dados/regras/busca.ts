@@ -4,7 +4,7 @@
 import { dobrar } from './anotar';
 
 /* para onde leva: uma tela (rota do Expo Router) ou uma janela que o Anotar abre por cima */
-export type Janela = 'gasto' | 'conta' | 'habito' | 'abastecer' | 'notas' | 'aparencia' | 'pix' | 'renda';
+export type Janela = 'gasto' | 'conta' | 'habito' | 'abastecer' | 'notas' | 'pix' | 'renda';
 export type Destino = { rota: string } | { janela: Janela };
 export type Funcao = { id: string; titulo: string; onde: string; palavras: string; ir: Destino; parte?: 'bills' | 'goals' | 'carro' | 'casa' };
 
@@ -22,7 +22,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'habito', titulo: 'Novo hábito', onde: 'Eu', palavras: 'habito objetivo agua corrida treino leitura sono dieta estudo meditar humor parar fumar cigarro beber vicio largar', ir: { janela: 'habito' }, parte: 'goals' },
   { id: 'treino', titulo: 'Treino', onde: 'Eu', palavras: 'treino academia musculacao serie series peso repeticoes descanso recorde evolucao carga', ir: { rota: '/eu' }, parte: 'goals' },
   { id: 'kcal', titulo: 'Kcal e alvo da dieta', onde: 'Eu › Dieta', palavras: 'calorias kcal alvo proteina dieta emagrecer refeicao comer', ir: { rota: '/eu' }, parte: 'goals' },
-  { id: 'pausar', titulo: 'Pausar por uns dias', onde: 'Eu › Ajustes', palavras: 'pausar viagem ferias folga doente sequencia', ir: { rota: '/eu' } },
+  { id: 'pausar', titulo: 'Pausar por uns dias', onde: 'Eu › Ajustes', palavras: 'pausar viagem ferias folga doente sequencia', ir: { rota: '/eu/ajustes/pausa' } },
   { id: 'editarcompras', titulo: 'Editar Compras', onde: 'Lista de compras', palavras: 'editar compras esconder previsao sugestoes verba', ir: { rota: '/compras' } },
   { id: 'pomodoro', titulo: 'Pomodoro do estudo', onde: 'Eu › Estudo', palavras: 'pomodoro foco pausa estudar cronometro', ir: { rota: '/eu' }, parte: 'goals' },
   { id: 'baixardados', titulo: 'Baixar meus dados', onde: 'Eu › Sua conta', palavras: 'baixar exportar copia backup dados lgpd', ir: { rota: '/eu' } },
@@ -30,7 +30,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'projetos', titulo: 'Projetos', onde: 'Tarefas', palavras: 'projeto etapas reforma mudanca obra quarto bebe planejar', ir: { rota: '/tarefas?abrir=projetos' }, parte: 'goals' },
   { id: 'notas', titulo: 'Anotações', onde: 'Casa', palavras: 'anotacoes notas ideias bloco diario lembrete pasta', ir: { janela: 'notas' } },
   { id: 'casa', titulo: 'Casa', onde: 'Menu', palavras: 'meta premio semana pontos liga ranking mural regras filmes comodos faxina convidar convite', ir: { rota: '/casa' }, parte: 'casa' },
-  { id: 'aparencia', titulo: 'Aparência', onde: 'Eu', palavras: 'cor cores tema escuro claro paleta', ir: { janela: 'aparencia' } },
+  { id: 'aparencia', titulo: 'Aparência', onde: 'Eu', palavras: 'cor cores tema escuro claro paleta', ir: { rota: '/eu/aparencia' } },
   { id: 'eu', titulo: 'Seu perfil e ajustes', onde: 'Eu', palavras: 'perfil foto nome apelido ajustes notificacoes avisos bordas titulos conta sair trocar casa', ir: { rota: '/eu' } },
 ];
 

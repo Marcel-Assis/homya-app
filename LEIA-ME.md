@@ -144,8 +144,8 @@ Quando as contas existirem, nesta ordem:
 
 No celular, a tela dos planos (Eu › Homya Plus) compra pela loja: a Apple e a Play cobram, o RevenueCat confirma, e a função
 `revenuecat` do `casa-em-dia` grava o plano em `user_plans` (`tier` `plus`, fonte `apple` ou `play`). Desde 25/10 há um plano
-pago só, o Homya Plus da casa (R$ 14,90 por mês ou R$ 119,90 por ano, 7 dias grátis), que vale para todos os moradores. O plano
-fica no cadastro de quem assinou, então vale no site e no outro celular. O que o admin deu (Fundador, cortesia) não é apagado pela loja. Os preços na tela vêm da loja; embaixo ficam
+pago só, o Homya Plus (R$ 14,90 por mês ou R$ 119,90 por ano, 7 dias grátis). É por pessoa (Gus, 25/10): vale só para quem assinou,
+em todas as casas dela (até 3); quem mora junto e quer as análises assina o seu. O plano fica no cadastro, então vale no site e no outro celular. O que o admin deu (Fundador, cortesia) não é apagado pela loja. Os preços na tela vêm da loja; embaixo ficam
 Restaurar compras, Gerenciar assinatura, a frase da renovação, Termos e Privacidade, como a Apple e a Play pedem. Sem a chave do
 RevenueCat (web, Expo Go), o botão continua só anotando o interesse. Os limites só valem com `flags.planos` ligado no admin.
 
@@ -178,6 +178,8 @@ projeto de produção do Supabase: só com o ok do Marcel ou do Gus):
 
 1. **Supabase › Authentication › URL Configuration › Redirect URLs**: adicione `homya://**`. Sem isso, o navegador volta para o
    homya.app em vez do app.
+   Para testar: `http://localhost:8081/**` (o app na web, `npm run web`) e `exp://**` (o Expo Go). Endereço fora da lista faz o
+   Supabase voltar para o homya.app, e a pessoa entra no site em vez do app.
 2. **Apple** (precisa da conta de desenvolvedor aprovada): em Certificates, Identifiers & Profiles, ligar "Sign in with Apple" no
    App ID `app.homya`; criar um Services ID (ex.: `app.homya.entrar`) com o domínio do Supabase e a volta
    `https://<projeto>.supabase.co/auth/v1/callback`; criar uma chave (Keys) com Sign in with Apple e baixar o `.p8`. No Supabase ›
@@ -187,6 +189,14 @@ projeto de produção do Supabase: só com o ok do Marcel ou do Gus):
    três IDs em Client IDs (o Web primeiro) e "Skip nonce check" ligado (o iPhone precisa). No `.env` e no ambiente do EAS:
    `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` e `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` (o `app.config.ts` só liga o plugin do Google com ele).
 4. Novo build (`eas build`): a Apple e o Google nativos não funcionam no Expo Go.
+
+## Captcha das telas de entrar
+
+O mesmo Cloudflare Turnstile do homya.app (`src/components/Captcha.tsx`, e `.web.tsx` na web). A chave do site é pública:
+sem `EXPO_PUBLIC_TURNSTILE_SITE_KEY` no `.env`, vale a do `config.js` do homya.app (`captcha-comum.ts`). No celular, o teste roda
+numa WebView com o endereço do homya.app; na web, no endereço aberto, que precisa estar na lista da chave (Cloudflare › Turnstile ›
+o widget do Homya › Hostnames; para testar, `localhost`). Fora da lista, o teste mostra "não vale neste endereço". Cada tentativa
+gasta o token, e o teste volta novo depois de cada envio.
 
 ## Pastas
 

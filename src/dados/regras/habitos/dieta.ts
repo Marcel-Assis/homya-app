@@ -6,7 +6,7 @@ import { brl, deYmd, somarDias } from '@/lib/datas';
 import { chaveProduto, dobrar } from '../anotar';
 import { comEmbalagens, DIM_NOME, juntarQtd, lerMedida, type Dim, type ItemPreco } from '../medidas';
 import { fmt, hm, inicio, lerNumero, nasceu, num, proximo, type Ctx, type Entrada, type Habito } from './base';
-import { alvoKcal } from './energia';
+import { alvoKcal } from './corpo';
 import { KIT } from './progresso';
 
 export type Alimento = {

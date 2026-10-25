@@ -32,7 +32,7 @@ export function usePerfil() {
   }, [eu, hoje, dados]);
 
   const ligados = planosLigados(dados.perfil.flags);
-  const plano: Nivel = eu ? planoDe(eu, dados.perfil.planos, dados.membros) : 'free';
+  const plano: Nivel = eu ? planoDe(eu, dados.perfil.planos) : 'free';
   /* o limite já chegou? (só com os planos ligados) */
   const cheio = useCallback((k: string) => !!eu && usado(k, eu, dados, hoje) >= limite(k, ligados, plano), [eu, dados, hoje, ligados, plano]);
   /* "Pontos e ranking" desligado em Ajustes esconde nível, títulos, bordas e a surpresa */
