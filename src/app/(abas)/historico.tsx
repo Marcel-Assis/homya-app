@@ -2,15 +2,15 @@
    do mês (o que saiu, a comparação com o mês anterior até o mesmo dia e as barras dos últimos 4 meses), todas as idas ao
    mercado por mês e, em "Ver mais", para onde foi o dinheiro (rosca por produto ou por seção). Preços: os nomes que parecem
    o mesmo produto (Juntar), a busca por nome, marca ou mercado e os mais comprados, com ↑/↓; tocar abre a página do produto
-   (/compras/produto/[k]) e a compra abre a página dela (/compras/compra/[id]). No Grátis, os últimos 3 meses; as barras, a
-   comparação, a rosca, onde sai mais barato e o ↑/↓ ficam no Plus (Gus, 25/10), com Ver com o Plus no lugar. */
+   (/compras/produto/[k]) e a compra abre a página dela (/compras/compra/[id]). No Grátis, o mês atual; as barras, a
+   comparação, a rosca, onde sai mais barato e o ↑/↓ ficam no Plus (Gus, 25/10), com a linha do Plus no lugar. */
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { ChartLine, ChartPie, Search, Store } from 'lucide-react-native';
 
 import { Barras, Botao, Campo, Grupo, Janela, Linha, LinhaItem, Rosca, Segmentado, Texto, Vazio, Troca, corDaFatia, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
-import { VerComPlus, useTravaCompras } from '@/components/compras/Trava';
+import { FRASE_HISTORICO, LinhaPlus, useTravas } from '@/components/compras/Trava';
 import { useRouter } from 'expo-router';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
@@ -30,15 +30,15 @@ export default function Historico() {
   const [aba, setAba] = useState<'compras' | 'precos'>('compras');
   const [busca, setBusca] = useState('');
   const router = useRouter();
-  /* no Grátis: as compras dos últimos 3 meses; gráficos e comparações no Plus (no lugar, com Ver com o Plus) */
-  const { graficos, desde } = useTravaCompras();
+  /* no Grátis: as compras do mês; gráficos e comparações no Plus (no lugar, com a linha do Plus) */
+  const { graficos, histDesde: desde } = useTravas();
   const meses = useMemo(() => {
     const g = new Map<string, Compra[]>();
     dados.idas.filter(c => !desde || c.purchased_on >= desde).forEach(c => g.set(c.purchased_on.slice(0, 7), [...(g.get(c.purchased_on.slice(0, 7)) ?? []), c]));
     return [...g];
   }, [dados.idas, desde]);
   const antigas = desde ? dados.idas.filter(c => c.purchased_on < desde).length : 0;
-  /* no Grátis, só as compras dos últimos 3 meses entram nos produtos e na comparação dos mercados */
+  /* no Grátis, só as compras do mês entram nos produtos e na comparação dos mercados */
   const idasVistas = useMemo(() => (desde ? dados.idas.filter(c => c.purchased_on >= desde) : dados.idas), [dados.idas, desde]);
   const todos = useMemo(() => produtos(dados.itensIdas, idasVistas), [dados.itensIdas, idasVistas]);
   const lista = useMemo(() => buscarProdutos(todos, busca), [todos, busca]);
@@ -77,17 +77,15 @@ export default function Historico() {
         {aba === 'compras' ? (
           meses.length ? (
             <>
-            {/* o mercado do mês: o que saiu, a comparação até o mesmo dia e as barras dos últimos 4 meses (a média é dos meses fechados) */}
+            {/* o mercado do mês: o que saiu, a comparação até o mesmo dia e as barras dos últimos 4 meses (a média é dos meses fechados);
+               no Grátis sai inteiro: o total do mês já está no rótulo do mês, logo abaixo, e o resto é do Plus */}
+            {graficos ? null : (
             <Grupo brilho>
               <View className="px-4 py-4">
                 <Texto estilo="rotulo" tom="suave">{`Mercado em ${mes.nome}`}</Texto>
                 <Texto estilo="numero" className="mt-1">
                   {brl(mes.total)}
                 </Texto>
-                {graficos ? (
-                  <View className="mb-1" />
-                ) : (
-                  <>
                 {mes.pct != null ? (
                       <Texto estilo="detalhe" tom={mes.pct < 0 ? 'feito' : mes.pct > 0 ? 'atencao' : 'suave'} className="mb-3">
                         {mes.pct === 0 ? `igual a ${mes.antes} até o dia ${mes.dia}` : `${Math.abs(mes.pct)}% a ${mes.pct < 0 ? 'menos' : 'mais'} que ${mes.antes} até o dia ${mes.dia}`}
@@ -101,10 +99,9 @@ export default function Historico() {
                       aviso={mes.media ? `Média por mês: ${brl(mes.media)} (a linha tracejada)` : undefined}
                       rotulo={`No mercado por mês: ${mes.barras.map(b => `${b.nome} ${brl(b.v)}`).join(', ')}`}
                     />
-                  </>
-                )}
               </View>
             </Grupo>
+            )}
             {meses.map(([m, cs]) => {
               const saiu = cs.reduce((s, c) => s + Number(c.total || 0), 0), nm = nomeMes(m + '-01');
               return (
@@ -122,8 +119,8 @@ export default function Historico() {
                 </Grupo>
               );
             })}
-            {antigas ? <VerComPlus titulo={n(antigas, 'compra mais antiga', 'compras mais antigas')} motivo="O histórico além de 3 meses é do Homya Plus." /> : null}
-            {graficos ? <VerComPlus titulo="O mês em barras e para onde foi o dinheiro" motivo="Os gráficos e as comparações do mercado são do Homya Plus." /> : null}
+            {antigas ? <LinhaPlus titulo={n(antigas, 'compra dos meses anteriores', 'compras dos meses anteriores')} motivo={FRASE_HISTORICO} /> : null}
+            {graficos ? <LinhaPlus titulo="O mês em barras e para onde foi o dinheiro" motivo="Os gráficos e as comparações do mercado são do Homya Plus." /> : null}
             {/* Ver mais (nível 3): para onde foi o dinheiro nos últimos 30 dias, por produto ou por seção */}
             {!graficos && (foi.total > 0 || maisAberto) ? (
               <Grupo>

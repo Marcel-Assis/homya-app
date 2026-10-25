@@ -1,11 +1,11 @@
 /* Outras listas, fora do mercado (como no PWA, shop-outras.js): Farmácia, Livros, Pet… Sem carrinho nem verba: cada item tem
    o "comprei" no círculo, preço e link opcionais e o repetir (remédio de uso contínuo, ração: volta sozinho para a lista).
    Cada lista é uma página (/compras/lista/[k], Gus 25/10), com Lista · Comprados: o que foi comprado é o acompanhamento
-   (livre nos últimos 3 meses; o gasto por mês em barras é do Plus). */
+   (livre no mês; o gasto por mês em barras é do Plus). */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, View } from 'react-native';
 import { Lock, Repeat, ShoppingBag, Check, House } from 'lucide-react-native';
-import { VerComPlus, useTravaCompras } from './Trava';
+import { FRASE_HISTORICO, LinhaPlus, useTravas } from './Trava';
 
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
 import { Barras, Botao, Campo, Capa, Escolha, Grupo, Icone, Janela, LinhaItem, QuemVe, Segmentado, Texto, Troca, Vazio, useAberta, useAviso } from '@/components/ui';
@@ -24,14 +24,14 @@ export function ListaOutra({ lista }: { lista: string }) {
   const aviso = useAviso();
   const [aberto, setAberto] = useState<OutroItem | null>(null);
   const [secao, setSecao] = useState<'lista' | 'comprados'>('lista');
-  const { graficos, desde } = useTravaCompras();
+  const { graficos, histDesde: desde } = useTravas();
   const todos = dados.outros.filter(o => o.list === lista);
   const falta = todos.filter(o => !o.done);
   const comprados = todos.filter(o => o.done).sort((a, b) => String(b.done_at ?? '').localeCompare(String(a.done_at ?? '')));
   const diaDe = (o: OutroItem) => (o.done_at ? hojeStr(new Date(o.done_at)) : '');
   const vistos = comprados.filter(o => !desde || diaDe(o) >= desde), antigos = comprados.length - vistos.length;
   const gasto = useMemo(() => gastoDaLista(dados.outros, lista, hojeStr()), [dados.outros, lista]);
-  const saiu3 = vistos.reduce((t, o) => t + (Number(o.price) > 0 ? Number(o.price) : 0), 0);
+  const saiuMes = vistos.reduce((t, o) => t + (Number(o.price) > 0 ? Number(o.price) : 0), 0);
   const precos = useMemo(() => ultimosPrecos(dados.itensIdas, dados.idas), [dados.itensIdas, dados.idas]);
   const prev = previsaoOutra(dados.outros, lista, precos);
   const soEu = todos.some(o => o.private);
@@ -119,14 +119,14 @@ export function ListaOutra({ lista }: { lista: string }) {
       </>
       ) : (
         <>
-          {/* o que saiu na lista: o total dos últimos 3 meses (livre) e as barras por mês (Plus) */}
+          {/* o que saiu na lista: o total do mês (livre) e as barras por mês (Plus) */}
           {graficos ? (
-            saiu3 > 0 ? (
+            saiuMes > 0 ? (
               <Grupo>
                 <View className="px-4 py-4">
-                  <Texto estilo="rotulo" tom="suave">Saiu nos últimos 3 meses</Texto>
+                  <Texto estilo="rotulo" tom="suave">Saiu este mês</Texto>
                   <Texto estilo="numero" className="mt-1">
-                    {brl(saiu3)}
+                    {brl(saiuMes)}
                   </Texto>
                 </View>
               </Grupo>
@@ -147,7 +147,7 @@ export function ListaOutra({ lista }: { lista: string }) {
               </View>
             </Grupo>
           ) : null}
-          {graficos && gasto.barras.some(b => b.v > 0) ? <VerComPlus titulo="O gasto por mês em barras" motivo="O gasto por mês de cada lista é do Homya Plus." /> : null}
+          {graficos && gasto.barras.some(b => b.v > 0) ? <LinhaPlus titulo="O gasto por mês em barras" motivo="O gasto por mês de cada lista é do Homya Plus." /> : null}
           <Grupo rotulo={`Comprados · ${vistos.length}`}>
             {vistos.slice(0, 60).map(o => {
               const v = voltaEm(o);
@@ -165,7 +165,7 @@ export function ListaOutra({ lista }: { lista: string }) {
               );
             })}
           </Grupo>
-          {antigos ? <VerComPlus titulo={`${antigos} ${antigos === 1 ? 'compra mais antiga' : 'compras mais antigas'}`} motivo="O histórico além de 3 meses é do Homya Plus." /> : null}
+          {antigos ? <LinhaPlus titulo={`${antigos} ${antigos === 1 ? 'compra dos meses anteriores' : 'compras dos meses anteriores'}`} motivo={FRASE_HISTORICO} /> : null}
         </>
       )}
       </Troca>

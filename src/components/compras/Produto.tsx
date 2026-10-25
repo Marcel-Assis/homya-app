@@ -1,5 +1,5 @@
 /* A página de um produto (priceDetail do PWA; Gus, 25/10: página com endereço, /compras/produto/[k]). A capa diz o último preço,
-   onde e quando; a medida para comparar (com mais de uma) fica logo abaixo. Livre: cada compra dos últimos 3 meses.
+   onde e quando; a medida para comparar (com mais de uma) fica logo abaixo. Livre: cada compra do mês.
    Plus: a variação, o menor, o maior e a média, o último preço em cada mercado (onde está mais barato) e o gráfico do preço. */
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -7,10 +7,10 @@ import { View } from 'react-native';
 import { Capa, Fichas, Grupo, Linha, PrecoNoTempo, Texto } from '@/components/ui';
 import { medidasDe, precoPorLoja, serieDe, type Produto } from '@/dados/regras/compras';
 import { brl, curto, diaFalado } from '@/lib/datas';
-import { VerComPlus, useTravaCompras } from './Trava';
+import { FRASE_HISTORICO, LinhaPlus, useTravas } from './Trava';
 
 export function PaginaProduto({ prod }: { prod: Produto }) {
-  const { graficos, desde } = useTravaCompras();
+  const { graficos, histDesde: desde } = useTravas();
   const medidas = medidasDe(prod);
   const [ck, setCk] = useState(medidas[0]?.ck ?? '');
   const s = serieDe(prod, medidas.some(m => m.ck === ck) ? ck : medidas[0].ck);
@@ -48,7 +48,7 @@ export function PaginaProduto({ prod }: { prod: Produto }) {
 
       {/* o que quer dizer (Plus): a variação, menor, maior e média, por mercado e o gráfico */}
       {uma ? null : graficos ? (
-        <VerComPlus rotulo="Preço no tempo" titulo="O gráfico do preço e onde está mais barato" motivo="O gráfico do preço e a comparação entre mercados são do Homya Plus." />
+        <LinhaPlus titulo="O gráfico do preço e onde está mais barato" motivo="O gráfico do preço e a comparação entre mercados são do Homya Plus." />
       ) : (
         <>
           <Grupo brilho rotulo={`Preço no tempo · média ${fm(s.media)}`}>
@@ -81,7 +81,8 @@ export function PaginaProduto({ prod }: { prod: Produto }) {
         </>
       )}
 
-      {/* o que aconteceu (livre): cada compra dos últimos 3 meses; as de antes no Plus */}
+      {/* o que aconteceu (livre): cada compra do mês; as de antes no Plus */}
+      {vistos.length ? (
       <Grupo rotulo={`Cada compra · ${vistos.length}`}>
         {vistos
           .slice()
@@ -95,7 +96,8 @@ export function PaginaProduto({ prod }: { prod: Produto }) {
             />
           ))}
       </Grupo>
-      {antigos ? <VerComPlus titulo={`${antigos} ${antigos === 1 ? 'compra mais antiga' : 'compras mais antigas'}`} motivo="O histórico além de 3 meses é do Homya Plus." /> : null}
+      ) : null}
+      {antigos ? <LinhaPlus titulo={`${antigos} ${antigos === 1 ? 'compra dos meses anteriores' : 'compras dos meses anteriores'}`} motivo={FRASE_HISTORICO} /> : null}
     </>
   );
 }
