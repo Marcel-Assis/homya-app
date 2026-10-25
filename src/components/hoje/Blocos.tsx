@@ -193,17 +193,20 @@ export function SuaSemana() {
   const sq = seq?.n ?? 0;
   const feitas = `${n} ${n === 1 ? 'tarefa feita' : 'tarefas feitas'}`;
   return (
-    <Grupo rotulo="Sua semana">
-      <LinhaItem
-        icone={sq > 1 ? Flame : BarChart3}
-        titulo={sq > 1 ? `Sequência de ${sq} dias` : feitas}
-        detalhe={[sq > 1 ? `${feitas} nesta semana` : 'nesta semana']}
-        seta
-        aoTocar={() => setAberta('w')}
-        rotuloTocar={`Abrir Sua semana: ${sq > 1 ? `sequência de ${sq} dias, ` : ''}${feitas}`}
-      />
+    <>
+      <Grupo rotulo="Sua semana">
+        <LinhaItem
+          icone={sq > 1 ? Flame : BarChart3}
+          titulo={sq > 1 ? `Sequência de ${sq} dias` : feitas}
+          detalhe={[sq > 1 ? `${feitas} nesta semana` : 'nesta semana']}
+          seta
+          aoTocar={() => setAberta('w')}
+          rotuloTocar={`Abrir Sua semana: ${sq > 1 ? `sequência de ${sq} dias, ` : ''}${feitas}`}
+        />
+      </Grupo>
+      {/* fora do Grupo: dentro, a janela contava como uma linha e ganhava o traço de separação */}
       <JanelaSemana aberta={!!aberta} inicial={aberta ?? 'w'} key={aberta ?? 'x'} aoFechar={() => setAberta(null)} aoAbrir={() => (setAberta(null), router.navigate('/eu'))} />
-    </Grupo>
+    </>
   );
 }
 
@@ -257,11 +260,13 @@ export function ResumosDeUmaVez({ casaToda }: { casaToda: boolean }) {
   );
   const nome = nomeMes(mes);
   return (
-    <Grupo>
-      {sp ? linha(Trophy, 'Resumo da semana passada', `${sp.batida ? 'Meta batida' : 'Meta não batida'}: ${sp.total} de ${sp.meta} pts`, () => router.navigate('/casa'), kS) : null}
-      {nMes ? linha(BarChart3, `Seu ${nome}`, `${nMes} ${nMes === 1 ? 'tarefa' : 'tarefas'} e o que mais mudou`, () => setAberta(true), kM) : null}
+    <>
+      <Grupo>
+        {sp ? linha(Trophy, 'Resumo da semana passada', `${sp.batida ? 'Meta batida' : 'Meta não batida'}: ${sp.total} de ${sp.meta} pts`, () => router.navigate('/casa'), kS) : null}
+        {nMes ? linha(BarChart3, `Seu ${nome}`, `${nMes} ${nMes === 1 ? 'tarefa' : 'tarefas'} e o que mais mudou`, () => setAberta(true), kM) : null}
+      </Grupo>
       <JanelaSemana aberta={aberta} inicial="m" aoFechar={() => setAberta(false)} aoAbrir={() => (setAberta(false), router.navigate('/eu'))} />
-    </Grupo>
+    </>
   );
 }
 

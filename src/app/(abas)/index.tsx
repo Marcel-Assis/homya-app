@@ -334,14 +334,9 @@ export default function Hoje() {
       {bloco('amanha') ? <BlocoAmanha /> : null}
       {bloco('passo') && !passos ? <ProximoPasso /> : null}
       {/* a porta da casa: morando sozinho(a), a Sua semana; com "O que é meu", a Sua semana e a casa a par; senão, a linha da casa */}
-      {bloco('casa') && !passos ? dados.casa.sozinho ? <SuaSemana /> : focoEu ? (
-          <>
-            <SuaSemana />
-            <NaCasa />
-          </>
-        ) : (
-          <LinhaDaCasa />
-        ) : null}
+      {bloco('casa') && !passos && (dados.casa.sozinho || focoEu) ? <SuaSemana /> : null}
+      {bloco('casa') && !passos && !dados.casa.sozinho && focoEu ? <NaCasa /> : null}
+      {bloco('casa') && !passos && !dados.casa.sozinho && !focoEu ? <LinhaDaCasa /> : null}
       <ResumosDeUmaVez casaToda={!dados.casa.sozinho && !focoEu} />
       <EditarHoje />
 
