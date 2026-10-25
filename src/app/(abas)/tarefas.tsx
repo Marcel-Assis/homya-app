@@ -10,7 +10,7 @@ import { useAbrirAnotar } from '@/components/Anotar';
 import { JanelaFilmes } from '@/components/casa/Filmes';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
 import { TarefasDoParado } from '@/components/casa/Parado';
-import { VistaDia, VistaMes } from '@/components/tarefas/Agenda';
+import { VistaDia, VistaMes, VistaSemana } from '@/components/tarefas/Agenda';
 import { JanelaIdeias } from '@/components/tarefas/Ideias';
 import { JanelaProjetos } from '@/components/tarefas/Projetos';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
@@ -34,7 +34,7 @@ export default function Tarefas() {
   const aviso = useAviso();
   const anotar = useAbrirAnotar();
   const acoes = useAcoesDaTarefa();
-  const [vista, setVista] = useState<'lista' | 'dia' | 'mes'>('lista');
+  const [vista, setVista] = useState<'lista' | 'dia' | 'semana' | 'mes'>('lista');
   const [filtro, setFiltro] = useState<Filtro>('seu');
   const [verFeitas, setVerFeitas] = useState(false);
   const [alvo, setAlvo] = useState<AlvoTarefa>(null);
@@ -75,6 +75,7 @@ export default function Tarefas() {
           opcoes={[
             ['lista', 'Lista'],
             ['dia', 'Dia'],
+            ['semana', 'Semana'],
             ['mes', 'Mês'],
           ]}
           valor={vista}
@@ -105,7 +106,9 @@ export default function Tarefas() {
 
       {/* trocar Lista · Dia · Mês ou de quem: o que vem abaixo entra num fade curto */}
       <Troca chave={`${vista}-${filtro}`}>
-        {vista === 'dia' ? <VistaDia tarefas={minhas} dia={dia} aoDia={setDia} abrir={abrir} aoLista={() => setVista('lista')} /> : vista === 'mes' ? <VistaMes tarefas={minhas} dia={dia} aoDia={setDia} abrir={abrir} /> : null}
+        {vista === 'dia' ? <VistaDia tarefas={minhas} dia={dia} aoDia={setDia} abrir={abrir} aoLista={() => setVista('lista')} /> : vista === 'semana' ? (
+          <VistaSemana tarefas={minhas} dia={dia} aoDia={setDia} abrir={abrir} aoAbrirDia={d => (setDia(d), setVista('dia'))} />
+        ) : vista === 'mes' ? <VistaMes tarefas={minhas} dia={dia} aoDia={setDia} abrir={abrir} /> : null}
 
         {vista !== 'lista' ? null : grupos.length ? (
           grupos.map(g => (
