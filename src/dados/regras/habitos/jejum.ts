@@ -64,7 +64,7 @@ KIT.fast = {
       alvo: T,
       pct: Math.min(1, n / T),
       val: h != null ? horasTexto(h) : `${fmt(n)}`,
-      de: h != null ? `de ${x.h}h de jejum` : `de ${fmt(T)} dias na semana`,
+      de: h != null ? `${x.h}h de jejum` : `${fmt(T)} dias na semana`,
       ...(h != null ? { anel: { pct: Math.min(1, h / x.h), rotulo: horasTexto(h), aria: `${horasTexto(h)} de ${x.h} horas de jejum` } } : {}),
       log: ultimosJejuns(g, c).map(e => ({ id: e.id, uid: e.user_id, v: num(e.amount), dia: e.on_day, em: e.created_at, entrada: true })),
       falta:

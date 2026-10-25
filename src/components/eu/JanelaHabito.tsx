@@ -1,6 +1,7 @@
 /* A janela do hábito (objDetailHtml e o objSheet do PWA). Aberta num hábito: quanto já foi no período, o toque do dia
    (Registrar), o desempenho, os últimos registros (com Desfazer) e, no fim, Editar, Pausar, Conquistado e Excluir.
    Nova: primeiro o tipo (os prontos do Homya e os do seu jeito), depois o formulário. As páginas abrem dentro da janela. */
+import { horasTexto } from '@/dados/regras/habitos/jejum';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { CirclePause, CirclePlay, Pencil, Target, Trash2, Trophy, Undo2 } from 'lucide-react-native';
@@ -209,12 +210,12 @@ function VerHabito({
             return (
               <View key={r.id || `${r.dia}${i}`} className="min-h-toque flex-row items-center gap-3 px-4 py-2">
                 <View className="flex-1">
-                  <Texto numberOfLines={1}>{r.tarefa ? `Concluiu “${r.tarefa}”` : g.kind === 'number' ? 'Anotou' : g.kind === 'habit' ? 'Fez' : g.kind === 'quit' ? 'Recaída' : 'Registrou'}</Texto>
+                  <Texto numberOfLines={1}>{r.tarefa ? `Concluiu “${r.tarefa}”` : g.kind === 'number' ? 'Anotou' : g.kind === 'habit' ? 'Fez' : g.kind === 'quit' ? 'Recaída' : g.kind === 'fast' ? 'Jejum' : 'Registrou'}</Texto>
                   <Texto estilo="detalhe" tom="suave">
                     {[nome(r.uid), curto(String(r.dia).slice(0, 10))].join(' · ')}
                   </Texto>
                 </View>
-                {g.kind === 'habit' || g.kind === 'quit' || r.tarefa ? null : <Texto estilo="detalhe">{perf ? semEmojis(perf.fmt(r.v)) : String(r.v).replace('.', ',')}</Texto>}
+                {g.kind === 'habit' || g.kind === 'quit' || r.tarefa ? null : <Texto estilo="detalhe">{g.kind === 'fast' ? horasTexto(r.v) : perf ? semEmojis(perf.fmt(r.v)) : String(r.v).replace('.', ',')}</Texto>}
                 {desfaz ? (
                   <Pressable
                     accessibilityRole="button"
