@@ -133,7 +133,7 @@ O que já está pronto, sem as contas da Apple e do Google:
 
 Quando as contas existirem, nesta ordem:
 
-1. `npx eas-cli login` com a conta da Expo do Homya e `npx eas-cli init`: grava o `extra.eas.projectId` no `app.json`
+1. Feito (25/10): o projeto `homya` da Expo existe e o `extra.eas.projectId` está no `app.json`
    (sem ele, as notificações ficam em "Pelo site").
 2. Android: criar o projeto no Firebase com o pacote `app.homya`, baixar o `google-services.json` (pôr em `android.googleServicesFile`)
    e subir a chave de conta de serviço do FCM v1 em `npx eas-cli credentials`. iPhone: o EAS cria a chave de avisos (APNs) sozinho
@@ -152,7 +152,7 @@ Restaurar compras, Gerenciar assinatura, a frase da renovação, Termos e Privac
 RevenueCat (web, Expo Go), o botão continua só anotando o interesse. Os limites só valem com `flags.planos` ligado no admin.
 
 - App: `src/dados/loja.ts` (o SDK `react-native-purchases`, ligado em `sessao.tsx` com o id do cadastro) e `src/dados/regras/loja.ts`.
-- Nomes que o app procura no RevenueCat: o direito (entitlement) `plus`; na oferta atual, os pacotes `plus_mes` e `plus_ano`.
+- Nomes que o app procura no RevenueCat: o direito (entitlement) `plus`; na oferta atual, os pacotes padrão `$rc_monthly` e `$rc_annual` (ou `plus_mes` e `plus_ano`, que vencem quando há os dois). O vitalício dos amigos é o Fundador do painel, de graça: não há produto vitalício na loja.
   O teste de 7 dias é a oferta de entrada de cada produto na loja (sem ela, o botão vira "Assinar o Plus").
 
 Para ligar, nesta ordem:
