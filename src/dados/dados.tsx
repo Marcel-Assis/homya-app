@@ -98,6 +98,8 @@ export type Perfil = {
      (Editar Hoje: user_state.orders.telas, lido por get_orders, o mesmo do PWA) */
   guias?: string[] | null;
   telas?: Record<string, Tela> | null;
+  /* quem da casa não abre o app há 2 dias (house_parados, v153): só a lista, sem a data; volta a contar quando a pessoa abre */
+  parados?: string[] | null;
 };
 export type { Tela };
 const PERFIL_VAZIO: Perfil = { stats: null, presente: null, planos: null, flags: null, ocultos: null, nomeRanking: null };
@@ -148,13 +150,14 @@ const VAZIO: TudoDaCasa = {
 
 /* o perfil vem à parte: um erro aqui não derruba o resto (fica o que já tinha) */
 async function lerPerfil(): Promise<Partial<Perfil>> {
-  const [st, gi, pl, fl, pr, od] = await Promise.all([
+  const [st, gi, pl, fl, pr, od, pa] = await Promise.all([
     supabase.rpc('house_stats'),
     supabase.rpc('gift_state'),
     supabase.from('user_plans').select('user_id,tier,until,lifetime'),
     supabase.from('app_config').select('key,value').eq('key', 'flags'),
     supabase.rpc('get_prefs'),
     supabase.rpc('get_orders'),
+    supabase.rpc('house_parados'),
   ]).catch(() => [] as never[]);
   const o: Partial<Perfil> = {};
   if (st && !st.error && st.data) o.stats = st.data as Stats;
@@ -176,6 +179,7 @@ async function lerPerfil(): Promise<Partial<Perfil>> {
     const t = (od.data as { telas?: Record<string, Tela> }).telas;
     o.telas = t && typeof t === 'object' ? t : {};
   }
+  if (pa && !pa.error && Array.isArray(pa.data)) o.parados = (pa.data as unknown[]).map(String);
   return o;
 }
 

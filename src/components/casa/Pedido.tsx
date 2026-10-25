@@ -3,18 +3,19 @@
    Mora no sino e, quando vence hoje, no alto do Hoje. */
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Bike, Car, ChevronRight, Clapperboard, Flame, Gift, MessageCircle, NotebookPen, type LucideIcon } from 'lucide-react-native';
+import { Bike, Car, ChevronRight, Clapperboard, Flame, Gift, MessageCircle, NotebookPen, Trophy, Users, type LucideIcon } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { useSino } from '@/components/SinoCtx';
 import { Botao, Campo, Icone, Texto, useAviso } from '@/components/ui';
 import { useCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
+import { useParados } from '@/dados/parado';
 import { useResponderMissao } from '@/dados/pontos';
 import { useRevisao } from '@/dados/revisao';
 import type { Pedido } from '@/dados/regras/pedidos';
 
-const ICONE: Partial<Record<Pedido['k'], LucideIcon>> = { revisao: MessageCircle, sequencia: Flame, nota: NotebookPen, carro: Car, surpresa: Gift, filme: Clapperboard };
+const ICONE: Partial<Record<Pedido['k'], LucideIcon>> = { liga: Trophy, parado: Users, revisao: MessageCircle, sequencia: Flame, nota: NotebookPen, carro: Car, surpresa: Gift, filme: Clapperboard };
 
 export function LinhaPedido({ p }: { p: Pedido }) {
   const { dados } = useDados();
@@ -24,6 +25,7 @@ export function LinhaPedido({ p }: { p: Pedido }) {
   const aviso = useAviso();
   const [enviando, setEnviando] = useState<0 | 1 | null>(null);
   const revisar = useRevisao();
+  const { chamar, dispensar } = useParados();
   /* "Comentar" abre o campo ali mesmo, no lugar dos botões */
   const [comentario, setComentario] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -32,7 +34,12 @@ export function LinhaPedido({ p }: { p: Pedido }) {
 
   /* os botões que respondem na linha: [rótulo, o que fazem] */
   const botoes: [string, () => Promise<void> | void][] =
-    p.k === 'voto' && p.v
+    p.k === 'parado'
+      ? [
+          [m ? `Chamar ${m.display_name}` : 'Chamar', () => chamar(m?.display_name ?? null)],
+          ['Agora não', () => (dispensar(), aviso('Tudo bem. Para chamar depois, abra a pessoa em Casa › Quem mora.'))],
+        ]
+      : p.k === 'voto' && p.v
       ? [
           [p.v.kind === 'goal' ? 'Concordo' : 'Tirar', async () => aviso(await votar(p.v!, true))],
           [p.v.kind === 'goal' ? 'Prefiro a meta atual' : 'Manter', async () => aviso(await votar(p.v!, false))],

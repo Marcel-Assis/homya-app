@@ -2,12 +2,14 @@
    acesso (só um responsável vê e muda) e as conquistas. Abre ao tocar em alguém em "Quem mora", na Casa. Título, nível, borda e
    conquistas só com "Pontos e ranking" ligado. */
 import { View } from 'react-native';
-import { Award, Lock } from 'lucide-react-native';
+import { Award, Lock, Send } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { Grupo, Icone, Janela, Linha, LinhaChave, Segmentado, Texto, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import { useMudarAcesso } from '@/dados/morador';
+import { useParados } from '@/dados/parado';
+import { ehDependente, regraDoParado } from '@/dados/regras/casa';
 import { usePerfil } from '@/dados/perfil';
 import { erroDoAcesso, PERMISSOES, permDe, podeMudarAcesso } from '@/dados/regras/acesso';
 import { bordaDe, nivel, nomeDaBorda, selos, tituloDe } from '@/dados/regras/perfil';
@@ -17,6 +19,7 @@ export function JanelaMorador({ uid, aoFechar }: { uid: string | null; aoFechar:
   const { ctx, jogo } = usePerfil();
   const mudarAcesso = useMudarAcesso();
   const aviso = useAviso();
+  const { parados, chamar } = useParados();
   const m = uid ? dados.membros.find(x => x.user_id === uid) : undefined;
   const dep = m?.role === 'dependent';
   return (
@@ -46,6 +49,13 @@ export function JanelaMorador({ uid, aoFechar }: { uid: string | null; aoFechar:
               </View>
             ) : null}
           </View>
+
+          {/* não abre o app há 2 dias: chamar de volta, com a regra numa frase (só para quem é responsável) */}
+          {parados.includes(m.user_id) && !ehDependente(dados.membros.find(x => x.user_id === eu)) ? (
+            <Grupo nota={regraDoParado(m.display_name)}>
+              <Linha icone={Send} titulo={`Chamar ${m.display_name} de volta`} aoTocar={() => chamar(m.display_name)} />
+            </Grupo>
+          ) : null}
 
           {podeMudarAcesso(dados.membros, eu, m.user_id) ? (
             <>
