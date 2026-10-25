@@ -947,14 +947,16 @@ export function porComodo<T extends { room?: string | null }>(itens: T[], comodo
 }
 /* compra com preço numa outra lista vira um gasto do dia a dia (othGastoAdd do PWA): o tipo pelo nome da lista ou do item
    (Farmácia → Saúde), o mesmo "Quem vê" da lista. Não vira compra do mercado (a farmácia não é ida ao mercado) */
+const valorDoGasto = (o: OutroItem) => Math.round(Number(o.price) * 100) / 100;
 export function gastoDaCompra(o: OutroItem, dia: string, tipo: (t: string) => string) {
-  const v = Number(o.price);
+  const v = valorDoGasto(o);
   if (!(v > 0)) return null;
-  return { title: o.title.slice(0, 40), amount: Math.round(v * 100) / 100, category: tipo(`${o.list} ${o.title}`), day: dia, private: !!o.private };
+  return { title: o.title.slice(0, 40), amount: v, category: tipo(`${o.list} ${o.title}`), day: dia, private: !!o.private };
 }
 /* o gasto que a compra criou, para desmarcar: mesmo nome, valor e dia, de quem marcou (othGastoDel) */
 export function gastoDaCompraFeita<G extends { id: string; user_id: string; title: string; amount: number; day: string }>(o: OutroItem, gastos: G[], eu: string, dia: string | null) {
-  const v = Number(o.price);
+  /* o mesmo arredondamento de gastoDaCompra, senão um preço de 3 casas não acha o gasto */
+  const v = valorDoGasto(o);
   if (!dia || !(v > 0)) return null;
   return gastos.find(e => e.user_id === eu && e.title === o.title.slice(0, 40) && Number(e.amount) === v && e.day === dia) ?? null;
 }

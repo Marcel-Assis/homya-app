@@ -32,6 +32,9 @@ export default function Mercado() {
   const aviso = useAviso();
   const [feita, setFeita] = useState<Compra | null>(null);
   const router = useRouter();
+  /* volta para a Compras de onde a pessoa entrou: o menu tira a rota repetida do caminho, e um navigate deixaria o Mercado
+     vazio entre Compras e a Casa; sem histórico (aberto pelo endereço), vai direto */
+  const paraCompras = () => (router.canGoBack() ? router.back() : router.navigate('/compras'));
   const insets = useSafeAreaInsets();
   const [aberto, setAberto] = useState<ItemLista | null>(null);
   const [finalizando, setFinalizando] = useState(false);
@@ -141,7 +144,7 @@ export default function Mercado() {
         loja={nota?.loja}
         aoFechar={() => {
           setNota(null);
-          if (!dados.compras.some(i => i.checked)) router.navigate('/compras');
+          if (!dados.compras.some(i => i.checked)) paraCompras();
         }}
       />
       <Janela
@@ -149,7 +152,7 @@ export default function Mercado() {
         titulo="Compra registrada"
         aoFechar={() => {
           setFeita(null);
-          router.navigate('/compras');
+          paraCompras();
         }}>
         {feita ? (
           <Resumo
@@ -158,11 +161,11 @@ export default function Mercado() {
               const c = feita;
               setFeita(null);
               /* a compra abre como página, por cima de Compras: o voltar leva para a lista */
-              if (c) setTimeout(() => (router.navigate('/compras'), router.push({ pathname: '/compras/compra/[id]', params: { id: c.id, de: 'compras' } })), 350);
+              if (c) setTimeout(() => (paraCompras(), router.push({ pathname: '/compras/compra/[id]', params: { id: c.id, de: 'compras' } })), 350);
             }}
             aoFechar={() => {
               setFeita(null);
-              router.navigate('/compras');
+              paraCompras();
             }}
           />
         ) : null}

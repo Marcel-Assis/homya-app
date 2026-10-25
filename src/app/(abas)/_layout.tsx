@@ -35,9 +35,9 @@ export default function Abas() {
             <Tabs.Screen name="analises" options={{ title: 'Análises' }} />
             <Tabs.Screen name="plano" options={{ title: 'Plano do mês' }} />
             <Tabs.Screen name="carro" options={{ title: 'Carro' }} />
-            <Tabs.Screen name="compras/lista/[k]" options={{ title: 'Lista' }} />
-            <Tabs.Screen name="compras/compra/[id]" options={{ title: 'Compra' }} />
-            <Tabs.Screen name="compras/produto/[k]" options={{ title: 'Produto' }} />
+            <Tabs.Screen name="compras/lista/[k]" getId={({ params }) => (params as { k?: string } | undefined)?.k} options={{ title: 'Lista' }} />
+            <Tabs.Screen name="compras/compra/[id]" getId={({ params }) => (params as { id?: string } | undefined)?.id} options={{ title: 'Compra' }} />
+            <Tabs.Screen name="compras/produto/[k]" getId={({ params }) => (params as { k?: string } | undefined)?.k} options={{ title: 'Produto' }} />
           </Tabs>
           <JanelaConvidarAgora />
         </SinoProvider>

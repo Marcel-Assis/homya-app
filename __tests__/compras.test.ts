@@ -375,6 +375,10 @@ describe('outras listas: cômodo e gasto (grupo C)', () => {
     ];
     expect(gastoDaCompraFeita(o, gs, 'eu', '2026-10-25')?.id).toBe('g2');
     expect(gastoDaCompraFeita(o, gs, 'eu', '2026-10-24')).toBeNull();
+    /* preço de 3 casas: o gasto grava arredondado, e desmarcar ainda o acha */
+    const o3 = { ...o, price: 12.499 };
+    expect(gastoDaCompra(o3, '2026-10-25', tipoDoGasto)?.amount).toBe(12.5);
+    expect(gastoDaCompraFeita(o3, gs, 'eu', '2026-10-25')?.id).toBe('g2');
   });
 });
 
