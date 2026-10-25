@@ -56,13 +56,20 @@ test('bordas: a do nível, a da sequência e a da surpresa; a escolhida só vale
   expect(proximasBordas(c, EU)[0]).toBe('Nível 5 · faltam 200 pts');
 });
 
-test('planos: desligados, tudo liberado; o Max de quem mora junto vale para a casa', () => {
+test('planos: desligados, tudo liberado; o Plus de quem mora junto vale para a casa toda', () => {
   expect(planosLigados({})).toBe(false);
   expect(limite('goals', false, 'free')).toBe(Infinity);
-  expect(limite('goals', true, 'free')).toBe(1);
-  expect(limite('goals', true, 'plus')).toBe(5);
+  /* criar é livre no Grátis (Gus, 25/10): o Plus é o acompanhamento */
+  expect(limite('goals', true, 'free')).toBe(Infinity);
+  expect(limite('goals', true, 'plus')).toBe(Infinity);
+  expect(limite('others', true, 'free')).toBe(Infinity);
+  /* o essencial não tem limite no Grátis */
+  for (const k of ['tasks', 'bills', 'gastos', 'events', 'notes']) expect(limite(k, true, 'free')).toBe(Infinity);
   const membros = [{ user_id: EU }, { user_id: 'ma' }];
-  expect(planoDe(EU, [{ user_id: 'ma', tier: 'max', until: null, lifetime: false }] as never, membros)).toBe('max');
+  expect(planoDe(EU, [{ user_id: 'ma', tier: 'plus', until: null, lifetime: false }] as never, membros)).toBe('plus');
+  /* o Max antigo conta como Plus; o de quem não mora junto, não */
+  expect(planoDe(EU, [{ user_id: 'ma', tier: 'max', until: null, lifetime: false }] as never, membros)).toBe('plus');
+  expect(planoDe(EU, [{ user_id: 'outro', tier: 'plus', until: null, lifetime: false }] as never, membros)).toBe('free');
   expect(planoDe(EU, [{ user_id: EU, tier: 'plus', until: '2020-01-01', lifetime: false }] as never, membros)).toBe('free');
   const d = {
     tarefas: [],

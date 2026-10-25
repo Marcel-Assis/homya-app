@@ -18,6 +18,7 @@ import { assinaturasNosGastos } from '@/dados/regras/assinaturas';
 import { nomeNoPlano } from '@/components/dinheiro/Plano';
 import { iconeDoTipo } from '@/components/dinheiro/tipos';
 import { gravar, ler } from '@/lib/guardado';
+import { LinhaPlus, useTravas } from '@/components/eu/Plus';
 import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { useOrdem } from '@/dados/ordem';
@@ -45,7 +46,10 @@ export default function Dinheiro() {
   const router = useRouter();
   const hoje = hojeStr(),
     agora = mesChave();
-  const [k, setK] = useState(agora);
+  const [k0, setK] = useState(agora);
+  /* no Grátis, os meses de antes de histDesde ficam no Homya Plus (o dado continua guardado) */
+  const { histDesde } = useTravas();
+  const k = histDesde && k0 < histDesde ? histDesde : k0;
   // vindo do Ano das Análises: abre naquele mês
   const q = useLocalSearchParams<{ k?: string }>();
   useEffect(() => {
@@ -276,9 +280,10 @@ export default function Dinheiro() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Mês anterior"
+          disabled={k === histDesde}
           onPress={() => setK(somarMeses(k, -1))}
           className="min-h-toque min-w-toque items-center justify-center">
-          <Icone icone={ChevronLeft} tamanho={22} />
+          <Icone icone={ChevronLeft} tamanho={22} cor={k === histDesde ? 'muted-foreground' : undefined} />
         </Pressable>
         <Pressable
           accessibilityRole="button"
@@ -297,6 +302,7 @@ export default function Dinheiro() {
           <Icone icone={ChevronRight} tamanho={22} />
         </Pressable>
       </View>
+      {k === histDesde ? <LinhaPlus titulo="Meses mais antigos no Homya Plus" motivo="O histórico além de 3 meses é do Homya Plus." /> : null}
 
       {/* morando junto: Seu · Da casa · Tudo */}
       {varios ? (

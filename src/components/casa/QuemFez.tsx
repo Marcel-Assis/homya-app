@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { Check, HeartHandshake, Timer } from 'lucide-react-native';
 
+import { useTravas, VazioPlus } from '@/components/eu/Plus';
 import { Anel, Barra, Barras, Bloco, Blocos, Grupo, Icone, Janela, Linha, Rosca, Segmentado, Texto, Vazio, corDaFatia } from '@/components/ui';
 import { useCtxCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
@@ -56,6 +57,7 @@ function Inicio({ aoHarmonia, aoTempo }: { aoHarmonia: () => void; aoTempo: () =
   const H = useHarmonia();
   const S = useSemanas();
   const [dias, setDias] = useState<'7' | '15' | '30'>('7');
+  const { graficos } = useTravas();
   const Q = useMemo(() => (ctx ? quemFez(ctx, Number(dias) as 7 | 15 | 30, jogo) : null), [ctx, dias, jogo]);
   if (!ctx || !Q) return null;
   const varias = ctx.membros.length > 1;
@@ -103,104 +105,110 @@ function Inicio({ aoHarmonia, aoTempo }: { aoHarmonia: () => void; aoTempo: () =
         <Linha icone={Timer} titulo="Tempo gasto" valor={semana.total ? `${fmtMin(semana.total)} na semana` : undefined} aoTocar={aoTempo} />
       </Grupo>
 
-      <View className="mb-4">
-        <Segmentado
-          rotulo="Período"
-          opcoes={[
-            ['7', '1 semana'],
-            ['15', '15 dias'],
-            ['30', '30 dias'],
-          ]}
-          valor={dias}
-          aoMudar={setDias}
-        />
-      </View>
-      <Blocos>
-        <Bloco className="w-[48.5%]" rotulo="Tarefas feitas" valor={String(Q.n)} detalhe={`em ${plural(Q.diasComTarefa, 'dia', 'dias')}`} />
-        <Bloco className="w-[48.5%]" rotulo="No prazo" valor={Q.n ? fmtPct(Q.noPrazo) : '–'} detalhe={Q.atrasadas ? plural(Q.atrasadas, 'atrasada agora', 'atrasadas agora') : 'nada atrasado'} />
-        {jogo ? <Bloco className="w-[48.5%]" quente rotulo="Pontos" valor={String(Q.pts)} detalhe="da casa no período" /> : null}
-        <Bloco className="w-[48.5%]" quente={!jogo} rotulo="Por dia" valor={Q.media.toFixed(1).replace('.', ',')} detalhe="tarefas, em média" />
-      </Blocos>
+      {graficos ? (
+        <VazioPlus titulo="Quem fez o quê no Homya Plus" texto="Veja as tarefas por dia, quem fez quanto e as semanas da casa." motivo="Quem fez o quê e os gráficos da casa são do Homya Plus." />
+      ) : (
+        <>
+          <View className="mb-4">
+            <Segmentado
+              rotulo="Período"
+              opcoes={[
+                ['7', '1 semana'],
+                ['15', '15 dias'],
+                ['30', '30 dias'],
+              ]}
+              valor={dias}
+              aoMudar={setDias}
+            />
+          </View>
+          <Blocos>
+            <Bloco className="w-[48.5%]" rotulo="Tarefas feitas" valor={String(Q.n)} detalhe={`em ${plural(Q.diasComTarefa, 'dia', 'dias')}`} />
+            <Bloco className="w-[48.5%]" rotulo="No prazo" valor={Q.n ? fmtPct(Q.noPrazo) : '–'} detalhe={Q.atrasadas ? plural(Q.atrasadas, 'atrasada agora', 'atrasadas agora') : 'nada atrasado'} />
+            {jogo ? <Bloco className="w-[48.5%]" quente rotulo="Pontos" valor={String(Q.pts)} detalhe="da casa no período" /> : null}
+            <Bloco className="w-[48.5%]" quente={!jogo} rotulo="Por dia" valor={Q.media.toFixed(1).replace('.', ',')} detalhe="tarefas, em média" />
+          </Blocos>
 
-      {Q.n ? (
-        <Grupo brilho rotulo="Tarefas por dia">
-          <View className="px-4 py-3">
-            <Barras itens={barras} media={Q.media} rotulo={`Tarefas por dia nos últimos ${n} dias`} />
-            {varias ? (
-              <View className="mt-3 flex-row flex-wrap gap-x-4 gap-y-1">
-                {ctx.membros.map((m, j) => (
-                  <View key={m.user_id} className="flex-row items-center gap-1.5">
-                    <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: corDaFatia(cores, j) }} />
-                    <Texto estilo="detalhe" tom="suave">
-                      {nome(m.user_id)}
-                    </Texto>
+          {Q.n ? (
+            <Grupo brilho rotulo="Tarefas por dia">
+              <View className="px-4 py-3">
+                <Barras itens={barras} media={Q.media} rotulo={`Tarefas por dia nos últimos ${n} dias`} />
+                {varias ? (
+                  <View className="mt-3 flex-row flex-wrap gap-x-4 gap-y-1">
+                    {ctx.membros.map((m, j) => (
+                      <View key={m.user_id} className="flex-row items-center gap-1.5">
+                        <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: corDaFatia(cores, j) }} />
+                        <Texto estilo="detalhe" tom="suave">
+                          {nome(m.user_id)}
+                        </Texto>
+                      </View>
+                    ))}
                   </View>
-                ))}
+                ) : null}
               </View>
-            ) : null}
-          </View>
-        </Grupo>
-      ) : null}
+            </Grupo>
+          ) : null}
 
-      {varias && quem.length ? (
-        <Grupo brilho rotulo="Quem fez" nota={equilibrio(fatias)}>
-          <View className="flex-row items-center gap-4 px-4 py-4">
-            <Rosca
-              tamanho={112}
-              centro={String(Q.tot)}
-              sub="tarefas"
-              rotulo={quem.map((x, i) => `${nome(x.m.user_id)}: ${fmtPct(fatias[i])}`).join(', ')}
-              fatias={quem.map(x => {
-                const j = ctx.membros.indexOf(x.m);
-                return { v: x.n, cor: corDaFatia(cores, j), deg: degradeDe(cores, `grafico-${(j % 5) + 1}` as Cor) };
-              })}
-            />
-            <View className="flex-1 gap-2">
-              {quem.map((x, i) => (
-                <View key={x.m.user_id}>
-                  <View className="flex-row items-center gap-1.5">
-                    <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: corDaFatia(cores, ctx.membros.indexOf(x.m)) }} />
-                    <Texto estilo="detalhe" className="flex-1 font-semi" numberOfLines={1}>
-                      {nome(x.m.user_id)}
-                    </Texto>
-                    <Texto estilo="detalhe" tom="suave">
-                      {fmtPct(fatias[i])}
-                    </Texto>
-                  </View>
-                  <Texto estilo="detalhe" tom="suave" numberOfLines={1} className="ml-4">
-                    {[plural(x.n, 'tarefa', 'tarefas'), jogo ? `${x.p} pts` : null, x.maisFeita].filter(Boolean).join(' · ')}
-                  </Texto>
+          {varias && quem.length ? (
+            <Grupo brilho rotulo="Quem fez" nota={equilibrio(fatias)}>
+              <View className="flex-row items-center gap-4 px-4 py-4">
+                <Rosca
+                  tamanho={112}
+                  centro={String(Q.tot)}
+                  sub="tarefas"
+                  rotulo={quem.map((x, i) => `${nome(x.m.user_id)}: ${fmtPct(fatias[i])}`).join(', ')}
+                  fatias={quem.map(x => {
+                    const j = ctx.membros.indexOf(x.m);
+                    return { v: x.n, cor: corDaFatia(cores, j), deg: degradeDe(cores, `grafico-${(j % 5) + 1}` as Cor) };
+                  })}
+                />
+                <View className="flex-1 gap-2">
+                  {quem.map((x, i) => (
+                    <View key={x.m.user_id}>
+                      <View className="flex-row items-center gap-1.5">
+                        <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: corDaFatia(cores, ctx.membros.indexOf(x.m)) }} />
+                        <Texto estilo="detalhe" className="flex-1 font-semi" numberOfLines={1}>
+                          {nome(x.m.user_id)}
+                        </Texto>
+                        <Texto estilo="detalhe" tom="suave">
+                          {fmtPct(fatias[i])}
+                        </Texto>
+                      </View>
+                      <Texto estilo="detalhe" tom="suave" numberOfLines={1} className="ml-4">
+                        {[plural(x.n, 'tarefa', 'tarefas'), jogo ? `${x.p} pts` : null, x.maisFeita].filter(Boolean).join(' · ')}
+                      </Texto>
+                    </View>
+                  ))}
                 </View>
+              </View>
+            </Grupo>
+          ) : null}
+
+          {Q.top5.length ? (
+            <Grupo rotulo="Mais feitas">
+              {Q.top5.map(([t, v]) => (
+                <Linha key={t} titulo={t} valor={`${v}×`} />
               ))}
-            </View>
-          </View>
-        </Grupo>
-      ) : null}
+            </Grupo>
+          ) : null}
 
-      {Q.top5.length ? (
-        <Grupo rotulo="Mais feitas">
-          {Q.top5.map(([t, v]) => (
-            <Linha key={t} titulo={t} valor={`${v}×`} />
-          ))}
-        </Grupo>
-      ) : null}
-
-      {jogo && semanas.length ? (
-        <Grupo brilho="quente" rotulo="Semanas da casa" nota="A linha cheia é a meta desta semana; a tracejada, a média das 8.">
-          <View className="px-4 py-3">
-            <Barras
-              itens={semanas.map(w => ({
-                rotulo: w.atual ? 'Esta' : curto(w.ws),
-                v: w.pts,
-                dica: `Semana de ${curto(w.ws)}: ${w.pts} de ${w.meta} pts${w.batida ? ' · meta batida' : ''}`,
-              }))}
-              media={semanas.reduce((s, w) => s + w.pts, 0) / semanas.length}
-              alvo={semanas.at(-1)?.meta}
-              rotulo="Pontos da casa nas últimas 8 semanas"
-            />
-          </View>
-        </Grupo>
-      ) : null}
+          {jogo && semanas.length ? (
+            <Grupo brilho="quente" rotulo="Semanas da casa" nota="A linha cheia é a meta desta semana; a tracejada, a média das 8.">
+              <View className="px-4 py-3">
+                <Barras
+                  itens={semanas.map(w => ({
+                    rotulo: w.atual ? 'Esta' : curto(w.ws),
+                    v: w.pts,
+                    dica: `Semana de ${curto(w.ws)}: ${w.pts} de ${w.meta} pts${w.batida ? ' · meta batida' : ''}`,
+                  }))}
+                  media={semanas.reduce((s, w) => s + w.pts, 0) / semanas.length}
+                  alvo={semanas.at(-1)?.meta}
+                  rotulo="Pontos da casa nas últimas 8 semanas"
+                />
+              </View>
+            </Grupo>
+          ) : null}
+        </>
+      )}
     </>
   );
 }
@@ -278,8 +286,10 @@ function PaginaTempo() {
   const ctx = useCtxCasa();
   const { dados } = useDados();
   const [r, setR] = useState<PeriodoTempo>('semana');
+  const { graficos } = useTravas();
   const T = useMemo(() => (ctx ? tempoGasto(dados.conclusoes, ctx.membros, r, hojeStr(), ctx.eu) : null), [ctx, dados.conclusoes, r]);
   if (!ctx || !T) return null;
+  if (graficos) return <VazioPlus titulo="Tempo gasto no Homya Plus" texto="Veja quanto tempo cada tarefa levou, por dia e por pessoa." motivo="O tempo gasto e os gráficos da casa são do Homya Plus." />;
   const varias = ctx.membros.length > 1;
   const nome = (u: string) => (u === ctx.eu ? 'Você' : (ctx.membros.find(m => m.user_id === u)?.display_name ?? 'Alguém'));
   const maxT = T.porTarefa[0]?.min || 1;
