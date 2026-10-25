@@ -8,10 +8,7 @@ import { useRouter } from 'expo-router';
 import { Bell, CircleCheck, Megaphone } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { JanelaFilmes } from '@/components/casa/Filmes';
-import { JanelaNotas } from '@/components/casa/Notas';
 import { LinhaPedido } from '@/components/casa/Pedido';
-import { JanelaPontos } from '@/components/casa/Pontos';
 import { JanelaNovidades } from '@/components/eu/Ajuda';
 import { JanelaPerfil } from '@/components/eu/Perfil';
 import { Grupo, Icone, Janela, Linha, Texto } from '@/components/ui';
@@ -25,7 +22,7 @@ import { CtxDoSino, useSino } from './SinoCtx';
 
 const CHAVE = 'homya-sino-visto';
 
-type Pagina = 'notas' | 'filmes' | 'pontos' | 'perfil' | 'novidades' | null;
+type Pagina = 'perfil' | 'novidades' | null;
 const Ctx = CtxDoSino;
 export { useSino };
 
@@ -54,8 +51,11 @@ export function SinoProvider({ children }: { children: ReactNode }) {
   const irPara = useCallback(
     (p: Pedido) => {
       setAberta(false);
-      const pg: Pagina = p.k === 'nota' ? 'notas' : p.k === 'filme' ? 'filmes' : p.k === 'sequencia' || p.k === 'dupla' || p.k === 'liga' ? 'pontos' : p.k === 'surpresa' ? 'perfil' : null;
-      if (pg) setTimeout(() => setPagina(pg), 350);
+      /* a anotação, o filme e os pontos são páginas da Casa (Gus, 25/10) */
+      if (p.k === 'nota' && p.ref) router.navigate({ pathname: '/casa/nota/[id]', params: { id: p.ref } });
+      else if (p.k === 'filme' && p.ref) router.navigate({ pathname: '/casa/filme/[id]', params: { id: p.ref } });
+      else if (p.k === 'sequencia' || p.k === 'dupla' || p.k === 'liga') router.navigate({ pathname: '/casa/pontos', params: { aba: p.k === 'liga' ? 'liga' : 'semana' } });
+      else if (p.k === 'surpresa') setTimeout(() => setPagina('perfil'), 350);
       else if (p.k === 'carro') router.navigate('/carro');
       else if (p.k === 'voto') router.navigate('/casa');
       else router.navigate('/');
@@ -114,9 +114,6 @@ export function SinoProvider({ children }: { children: ReactNode }) {
           </Grupo>
         ) : null}
       </Janela>
-      <JanelaNotas aberta={pagina === 'notas'} inicio="mine" aoFechar={fechar} />
-      <JanelaFilmes aberta={pagina === 'filmes'} aoFechar={fechar} />
-      <JanelaPontos aberta={pagina === 'pontos'} aoFechar={fechar} />
       <JanelaPerfil aberta={pagina === 'perfil'} inicial="bordas" aoFechar={fechar} />
       <JanelaNovidades aberta={pagina === 'novidades'} avisos={equipe.avisos} aoFechar={fechar} />
     </Ctx.Provider>

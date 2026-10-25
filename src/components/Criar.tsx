@@ -1,11 +1,10 @@
 /* O que o Anotar abre por cima (escolha do Gus, 21/10): a busca de funções no mesmo campo e as fichas de criar embaixo.
-   Aqui moram as janelas que a busca e as fichas abrem fora das abas delas (gasto, conta, hábito, abastecer, anotação,
-   aparência, Pix e renda). O índice e as fichas ficam em src/dados/regras/busca.ts. */
+   Aqui moram as janelas que a busca e as fichas abrem fora das abas delas (gasto, conta, hábito, abastecer, aparência, Pix e
+   renda); a anotação é página da Casa. O índice e as fichas ficam em src/dados/regras/busca.ts. */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 
-import { JanelaNotas } from '@/components/casa/Notas';
 import { JanelaAbastecer } from '@/components/dinheiro/Carro';
 import { JanelaConta, JanelaGastos, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
 import { JanelaAparencia } from '@/components/eu/Ajustes';
@@ -55,7 +54,6 @@ export function JanelasDoCriar({ janela, aoFechar }: { janela: Janela | null; ao
       <JanelaConta aberta={janela === 'conta'} conta={null} mes={mes} aoFechar={aoFechar} />
       <JanelaHabito alvo={janela === 'habito' ? { novo: true } : null} aoFechar={aoFechar} />
       {carro ? <JanelaAbastecer alvo={janela === 'abastecer' ? { l: null } : null} carro={carro} aoFechar={aoFechar} /> : null}
-      <JanelaNotas aberta={janela === 'notas'} inicio="mine" aoFechar={aoFechar} />
       <JanelaAparencia aberta={janela === 'aparencia'} aoFechar={aoFechar} />
       <JanelaPix aberta={janela === 'pix'} aoFechar={aoFechar} />
       <JanelaRenda aberta={janela === 'renda'} mes={mes} aoFechar={aoFechar} />

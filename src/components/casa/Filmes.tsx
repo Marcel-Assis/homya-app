@@ -1,14 +1,17 @@
-/* Casa › Filmes: o campo "Anotar filme" no topo (sem busca de fora: o nome, e o ano opcional no fim), Para ver | Histórico. Para ver:
-   os pedidos que esperam a sua resposta (vou / não vou, assistiram?), as sessões marcadas e o resto. Histórico: os assistidos por
-   mês, com a média da casa e a sua nota (1 a 5 estrelas). O filme abre numa página da mesma janela: a sessão (quando, quem vai) ou
-   as notas de cada um, e Excluir no fim. O TMDB saiu (Gus 25/10): sem cartaz, sinopse nem duração. */
+/* Casa › Filmes, uma página (Gus, 25/10): o campo "Anotar filme" no topo (o nome, e o ano opcional no fim), Para ver | Histórico.
+   Para ver: os pedidos que esperam a sua resposta (vou / não vou, assistiram?), as sessões marcadas e o resto. Histórico: os
+   assistidos por mês, com a média da casa e a sua nota (1 a 5 estrelas), e no fim o acompanhamento (filmes por mês, gênero e notas,
+   do Plus; no Grátis, os últimos 3 meses). O filme é uma página dele (/casa/filme/[id]): a sessão e quem assistiu abrem numa janela. */
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Calendar, Check, Film, Star, Tag, User } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
-import { Botao, Grupo, Icone, Janela, Linha, LinhaChave, Segmentado, Texto, Vazio, useAberta, useAviso } from '@/components/ui';
+import { LinhaPlus, useTravas } from '@/components/eu/Plus';
+import { Barras, Bloco, Blocos, Botao, Escolha, Grupo, Icone, Janela, Linha, LinhaChave, Segmentado, Texto, Vazio, useAberta, useAviso } from '@/components/ui';
+import { Tela } from '@/components/ui/Tela';
 import { useDados } from '@/dados/dados';
 import { useFilmes } from '@/dados/filmes';
 import {
@@ -21,49 +24,52 @@ import {
   quando,
   quemVai,
   quemViu,
+  resumoDosFilmes,
   textoDaMedia,
   instanteDaSessao,
   type Filme,
 } from '@/dados/regras/filmes';
-import { curto, hojeStr, ymd } from '@/lib/datas';
+import { curto, hojeStr, nomeMes, ymd } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
 import { LinhasDiaHora } from './Quando';
 
-type Pagina = { p: 'lista' } | { p: 'filme'; id: string; sec?: 'quando' | 'quem' | 'genero' };
-
-/* filme: abre direto num filme (a sessão no Dia de Tarefas) */
-export function JanelaFilmes({ aberta, aoFechar, filme }: { aberta: boolean; aoFechar: () => void; filme?: string }) {
-  const [pg, setPg] = useState<Pagina>({ p: 'lista' });
-  useEffect(() => {
-    if (aberta && filme) setPg({ p: 'filme', id: filme });
-  }, [aberta, filme]);
-  const { filmes } = useFilmes();
-  const m = pg.p === 'filme' ? filmes.find(x => x.id === pg.id) : null;
-  const fechar = () => {
-    setPg({ p: 'lista' });
-    aoFechar();
-  };
-  const titulo = pg.p === 'lista' ? 'Filmes' : pg.sec === 'quando' ? 'Sessão' : pg.sec === 'quem' ? 'Quem assistiu' : pg.sec === 'genero' ? 'Gênero' : 'Filme';
+/* Casa › Filmes, a página (Gus, 25/10): o campo de anotar, Para ver | Histórico e, no fim do Histórico, o acompanhamento */
+export function PaginaFilmes() {
+  const router = useRouter();
   return (
-    <Janela
-      aberta={aberta}
-      titulo={titulo}
-      aoFechar={fechar}
-      aoVoltar={pg.p === 'lista' ? undefined : () => setPg(pg.p === 'filme' && pg.sec ? { p: 'filme', id: pg.id } : { p: 'lista' })}>
-      {!aberta ? null : pg.p === 'lista' ? (
-        <Lista abrir={(id, sec) => setPg({ p: 'filme', id, sec })} />
-      ) : !m ? (
-        <Vazio icone={Film} titulo="Filme tirado da lista" texto="Volte para a lista: este filme saiu dos filmes da casa." />
-      ) : pg.sec === 'quando' ? (
-        <Sessao m={m} aoPronto={() => setPg({ p: 'filme', id: m.id })} />
-      ) : pg.sec === 'quem' ? (
-        <QuemAssistiu m={m} />
-      ) : pg.sec === 'genero' ? (
-        <Genero m={m} aoPronto={() => setPg({ p: 'filme', id: m.id })} />
+    <Tela titulo="Filmes" voltar={['Casa', '/casa']}>
+      <Lista abrir={(id, sec) => router.push({ pathname: '/casa/filme/[id]', params: sec ? { id, sec } : { id } })} />
+    </Tela>
+  );
+}
+
+/* o filme, numa página só dele: a sessão ou as notas, e Excluir no fim; sec: "quando" já abre a sessão (Remarcar) */
+export function PaginaDoFilme() {
+  const { id, sec } = useLocalSearchParams<{ id: string; sec?: string }>();
+  const router = useRouter();
+  const { filmes } = useFilmes();
+  const [janela, setJanela] = useState<'quando' | 'quem' | null>(null);
+  useEffect(() => {
+    if (sec === 'quando') setJanela('quando');
+  }, [id, sec]);
+  const m = filmes.find(x => x.id === id);
+  const sair = () => (router.canGoBack() ? router.back() : router.navigate('/casa/filmes'));
+  return (
+    <Tela titulo={m?.title ?? 'Filme'} voltar={['Filmes', '/casa/filmes']}>
+      {!m ? (
+        <Vazio icone={Film} titulo="Filme tirado da lista" texto="Volte para os filmes: este saiu dos filmes da casa." />
       ) : (
-        <PaginaFilme m={m} ir={sec => setPg({ p: 'filme', id: m.id, sec })} aoSair={() => setPg({ p: 'lista' })} />
+        <>
+          <PaginaFilme m={m} ir={setJanela} aoSair={sair} />
+          <Janela aberta={janela === 'quando'} titulo="Sessão" aoFechar={() => setJanela(null)}>
+            {janela === 'quando' ? <Sessao m={m} aoPronto={() => setJanela(null)} /> : null}
+          </Janela>
+          <Janela aberta={janela === 'quem'} titulo="Quem assistiu" aoFechar={() => setJanela(null)}>
+            {janela === 'quem' ? <QuemAssistiu m={m} /> : null}
+          </Janela>
+        </>
       )}
-    </Janela>
+    </Tela>
   );
 }
 
@@ -73,8 +79,9 @@ function Lista({ abrir }: { abrir: (id: string, sec?: 'quando') => void }) {
   const { dados } = useDados();
   const aviso = useAviso();
   const [tipo, setTipo] = useState<'want' | 'seen'>('want');
+  const { histDesde } = useTravas();
   const solo = dados.membros.length < 2;
-  const L = useMemo(() => (eu ? listaDeFilmes(filmes, pessoas, eu, solo) : null), [filmes, pessoas, eu, solo]);
+  const L = useMemo(() => (eu ? listaDeFilmes(filmes, pessoas, eu, solo, Date.now(), histDesde) : null), [filmes, pessoas, eu, solo, histDesde]);
   const nome = (u: string) => (u === eu ? 'Você' : (dados.membros.find(x => x.user_id === u)?.display_name ?? 'Alguém'));
   if (!L || !eu) return null;
   const ver = tipo;
@@ -115,13 +122,18 @@ function Lista({ abrir }: { abrir: (id: string, sec?: 'quando') => void }) {
             texto={solo ? 'Anote o filme que você viu e dê a sua nota.' : 'Anote o filme que vocês viram: cada um dá a sua nota, de 1 a 5 estrelas.'}
           />
         ) : (
-          L.historico.map(([mes, xs]) => (
-            <Grupo key={mes} rotulo={mes}>
-              {xs.map(m => (
-                <LinhaFilme key={m.id} m={m} solo={solo} aoAbrir={() => abrir(m.id)} />
-              ))}
-            </Grupo>
-          ))
+          <>
+            {L.historico.map(([mes, xs]) => (
+              <Grupo key={mes} rotulo={mes}>
+                {xs.map(m => (
+                  <LinhaFilme key={m.id} m={m} solo={solo} aoAbrir={() => abrir(m.id)} />
+                ))}
+              </Grupo>
+            ))}
+            {/* no Grátis, os últimos 3 meses; o que veio antes fica no Plus, no lugar */}
+            {L.antigos ? <LinhaPlus titulo={`${L.antigos} ${L.antigos === 1 ? 'filme' : 'filmes'} de antes`} motivo="O histórico de mais de 3 meses é do Homya Plus." /> : null}
+            <Acompanhamento solo={solo} />
+          </>
         )
       ) : !L.nQuerem && !L.assistiram.length ? (
         <Vazio
@@ -173,6 +185,40 @@ function Lista({ abrir }: { abrir: (id: string, sec?: 'quando') => void }) {
           ) : null}
         </>
       )}
+    </>
+  );
+}
+/* o fim do Histórico (do Plus): filmes por mês, o gênero mais visto e a nota que cada um costuma dar */
+function Acompanhamento({ solo }: { solo: boolean }) {
+  const { filmes, pessoas, eu } = useFilmes();
+  const { dados } = useDados();
+  const { graficos } = useTravas();
+  const R = useMemo(() => resumoDosFilmes(filmes, pessoas), [filmes, pessoas]);
+  if (graficos) return <LinhaPlus titulo="Filmes por mês, gênero e notas" motivo="Os gráficos dos filmes são do Homya Plus." />;
+  const nome = (u: string) => (u === eu ? 'Você' : (dados.membros.find(x => x.user_id === u)?.display_name ?? 'Alguém'));
+  const mes = (k: string) => (n => n[0].toUpperCase() + n.slice(1, 3))(nomeMes(k));
+  return (
+    <>
+      <Blocos>
+        <Bloco className="w-[48.5%]" rotulo="No ano" valor={String(R.noAno)} detalhe={R.noAno === 1 ? 'filme visto' : 'filmes vistos'} />
+        <Bloco className="w-[48.5%]" quente rotulo="Gênero" valor={R.genero ?? '–'} detalhe="o mais visto" />
+      </Blocos>
+      <Grupo brilho rotulo="Filmes por mês">
+        <View className="px-4 py-3">
+          <Barras
+            itens={R.porMes.map(x => ({ rotulo: mes(x.mes), v: x.n, dica: `${mes(x.mes)} de ${x.mes.slice(0, 4)}: ${x.n} ${x.n === 1 ? 'filme' : 'filmes'}` }))}
+            media={R.porMes.reduce((a, x) => a + x.n, 0) / R.porMes.length}
+            rotulo="Filmes vistos por mês nos últimos 6 meses"
+          />
+        </View>
+      </Grupo>
+      {!solo && R.porPessoa.length > 1 ? (
+        <Grupo rotulo="Quem dá a nota mais alta">
+          {R.porPessoa.map(x => (
+            <Linha key={x.u} titulo={nome(x.u)} valor={`★ ${textoDaMedia(x.media)}`} detalhe={`${x.n} ${x.n === 1 ? 'nota' : 'notas'}`} />
+          ))}
+        </Grupo>
+      ) : null}
     </>
   );
 }
@@ -256,8 +302,9 @@ function Estrelas({ valor, aoTocar }: { valor: number; aoTocar: (v: number) => v
     </View>
   );
 }
-function PaginaFilme({ m, ir, aoSair }: { m: Filme; ir: (s: 'quando' | 'quem' | 'genero') => void; aoSair: () => void }) {
-  const { pessoas, eu, minha, nota, visto, naoVisto, excluir } = useFilmes();
+function PaginaFilme({ m, ir, aoSair }: { m: Filme; ir: (s: 'quando' | 'quem') => void; aoSair: () => void }) {
+  const { pessoas, eu, minha, nota, visto, naoVisto, excluir, genero } = useFilmes();
+  const lin = useAberta();
   const { dados } = useDados();
   const aviso = useAviso();
   if (!eu) return null;
@@ -272,8 +319,7 @@ function PaginaFilme({ m, ir, aoSair }: { m: Filme; ir: (s: 'quando' | 'quem' | 
   const outros = quemViu(m, pessoas).filter(u => u !== eu);
   return (
     <>
-      <View className="mb-5 gap-1 px-2">
-        <Texto estilo="titulo">{m.title}</Texto>
+      <View className="-mt-3 mb-5 gap-1">
         {info ? (
           <Texto estilo="detalhe" tom="suave">
             {info}
@@ -285,7 +331,7 @@ function PaginaFilme({ m, ir, aoSair }: { m: Filme; ir: (s: 'quando' | 'quem' | 
         <>
           <Grupo rotulo="Sessão">
             <Linha icone={Calendar} titulo="Quando" valor={m.session_at ? quando(m.session_at) : 'Marcar'} aoTocar={() => ir('quando')} />
-            <Linha icone={Tag} titulo="Gênero" valor={m.genres[0] || 'Escolher'} aoTocar={() => ir('genero')} />
+            <LinhaGenero m={m} genero={genero} lin={lin} />
           </Grupo>
           {atrasada ? (
             <Texto estilo="detalhe" tom="atrasado" className="-mt-4 mb-5 px-4">
@@ -346,7 +392,7 @@ function PaginaFilme({ m, ir, aoSair }: { m: Filme; ir: (s: 'quando' | 'quem' | 
           ) : null}
           <Grupo>
             {!solo ? <Linha icone={User} titulo="Quem assistiu" valor={String((m.watched_by || []).length || 1)} aoTocar={() => ir('quem')} /> : null}
-            <Linha icone={Tag} titulo="Gênero" valor={m.genres[0] || 'Escolher'} aoTocar={() => ir('genero')} />
+            <LinhaGenero m={m} genero={genero} lin={lin} />
           </Grupo>
           <Botao tipo="contorno" titulo="Voltar para Para ver" className="mb-3" onPress={() => aviso(`${m.title} de volta em Para ver`, { desfazer: naoVisto(m) })} />
         </>
@@ -421,22 +467,20 @@ function QuemAssistiu({ m }: { m: Filme }) {
     </Grupo>
   );
 }
-function Genero({ m, aoPronto }: { m: Filme; aoPronto: () => void }) {
-  const { genero } = useFilmes();
+/* o gênero em linha, como nos Ajustes do iPhone: o toque abre as opções ali mesmo, com o ✓ */
+function LinhaGenero({ m, genero, lin }: { m: Filme; genero: (m: Filme, g: string) => void; lin: ReturnType<typeof useAberta> }) {
   return (
-    <Grupo>
-      {GENEROS.map(g => (
-        <Linha
-          key={g}
-          titulo={g}
-          direita={m.genres[0] === g ? <Icone icone={Check} tamanho={18} /> : undefined}
-          rotuloAcessivel={g}
-          aoTocar={() => {
-            genero(m, g);
-            aoPronto();
-          }}
-        />
-      ))}
-    </Grupo>
+    <Escolha
+      titulo="Gênero"
+      icone={Tag}
+      opcoes={GENEROS.map(g => [g, g] as [string, string])}
+      valor={m.genres[0] || null}
+      aoEscolher={g => {
+        genero(m, g);
+        lin.fechar();
+      }}
+      aberta={lin.aberta === 'genero'}
+      aoAbrir={() => lin.abrir('genero')}
+    />
   );
 }

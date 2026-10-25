@@ -5,6 +5,7 @@
    privacidade, termos, sair e excluir o cadastro, como as lojas pedem). Hábitos desligado em Ajustes some com a parte de cima. */
 import { useState } from 'react';
 import { View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { Calendar, ChartColumn, CircleHelp, Download, FileText, Gem, House, Inbox, KeyRound, Lightbulb, LogOut, MessageCircle, Megaphone, NotebookPen, Palette, Plus, Settings, Shield, Sparkles, Trash2, Trophy, Wind } from 'lucide-react-native';
 
 import { Capa, Fichas, Grupo, Linha, Texto } from '@/components/ui';
@@ -16,7 +17,6 @@ import { JanelaAjustes, JanelaAparencia } from '@/components/eu/Ajustes';
 import { JanelaExcluir, JanelaSenha, abrirPrivacidade, abrirTermos, useBaixarDados } from '@/components/eu/Conta';
 import { CartaoPerfil, JanelaPerfil } from '@/components/eu/Perfil';
 import { JanelaPlanos } from '@/components/eu/Planos';
-import { JanelaNotas } from '@/components/casa/Notas';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
 import { JanelaIdeias, formDe as formDaIdeia } from '@/components/eu/JanelaIdeias';
 import { JanelaSemana, type Periodo } from '@/components/eu/JanelaSemana';
@@ -40,6 +40,7 @@ import { bordaDe, nomeDaBorda } from '@/dados/regras/perfil';
 import { PLAN_NAME } from '@/dados/regras/planos';
 
 export default function Eu() {
+  const router = useRouter();
   const { casa, casas, sessao, sair } = useSessao();
   /* a mesma equipe do sino: abrir as Novidades aqui apaga o ponto do sino também */
   const { equipe } = useSino();
@@ -47,7 +48,7 @@ export default function Eu() {
   const baixar = useBaixarDados();
   const { ctx } = useHabitos();
   const { ctx: ctxP, jogo, ligados, plano, cheio, ocultos } = usePerfil();
-  const [janela, setJanela] = useState<'' | 'casas' | 'ideias' | 'respirar' | 'ajustes' | 'aparencia' | 'excluir' | 'senha' | 'ajuda' | 'novidades' | 'fale' | 'mensagens' | 'suporte' | 'notas'>('');
+  const [janela, setJanela] = useState<'' | 'casas' | 'ideias' | 'respirar' | 'ajustes' | 'aparencia' | 'excluir' | 'senha' | 'ajuda' | 'novidades' | 'fale' | 'mensagens' | 'suporte'>('');
   const [perfil, setPerfil] = useState<'editar' | 'bordas' | null>(null);
   const [planos, setPlanos] = useState<string | null>(null);
   const [habito, setHabito] = useState<AlvoHabito>(null);
@@ -146,7 +147,7 @@ export default function Eu() {
       <Grupo>
         {jogo ? <Linha titulo="Bordas e títulos" icone={Sparkles} valor={ctxP ? nomeDaBorda(bordaDe(ctxP, ctxP.eu)) : undefined} aoTocar={() => setPerfil('bordas')} /> : null}
         {ligados ? <Linha titulo="Homya Plus" icone={Gem} valor={plano === 'plus' ? 'Ativo' : PLAN_NAME.free} aoTocar={() => setPlanos('')} /> : null}
-        <Linha titulo="Minhas anotações" icone={NotebookPen} aoTocar={() => setJanela('notas')} />
+        <Linha titulo="Minhas anotações" icone={NotebookPen} aoTocar={() => router.navigate({ pathname: '/casa/notas', params: { v: 'mine', de: 'Eu' } })} />
         <Linha titulo="Ajustes" icone={Settings} aoTocar={() => setJanela('ajustes')} />
         <Linha titulo="Aparência" icone={Palette} aoTocar={() => setJanela('aparencia')} />
       </Grupo>
@@ -204,7 +205,6 @@ export default function Eu() {
       <JanelaExcluir aberta={janela === 'excluir'} aoFechar={() => setJanela('')} />
       <JanelaPlanos aberta={planos != null} motivo={planos || undefined} aoFechar={() => setPlanos(null)} />
 
-      <JanelaNotas aberta={janela === 'notas'} inicio="mine" aoFechar={() => setJanela('')} />
       <JanelaCasas aberta={janela === 'casas'} aoFechar={() => setJanela('')} />
       <JanelaSenha aberta={janela === 'senha'} aoFechar={() => setJanela('')} />
       <JanelaAjuda aberta={janela === 'ajuda'} aoFechar={() => setJanela('')} aoFalar={() => setJanela('fale')} aoSuporte={() => setJanela('suporte')} />

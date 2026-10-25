@@ -7,7 +7,6 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { CalendarDays, Check, ClipboardList, Lightbulb, ListChecks, Plus, ShoppingCart, Timer } from 'lucide-react-native';
 
 import { useAbrirAnotar } from '@/components/Anotar';
-import { JanelaFilmes } from '@/components/casa/Filmes';
 import { TarefasDoParado } from '@/components/casa/Parado';
 import { VistaDia, VistaMes } from '@/components/tarefas/Agenda';
 import { JanelaIdeias } from '@/components/tarefas/Ideias';
@@ -36,7 +35,6 @@ export default function Tarefas() {
   const [verFeitas, setVerFeitas] = useState(false);
   const [alvo, setAlvo] = useState<AlvoTarefa>(null);
   const [comp, setComp] = useState<AlvoCompromisso>(null);
-  const [filme, setFilme] = useState<string | null>(null);
   const [ideias, setIdeias] = useState(false);
   const [projetos, setProjetos] = useState(false);
   useEffect(() => {
@@ -57,7 +55,7 @@ export default function Tarefas() {
     () => comExtras(porDia(juntas.soltas, hoje), filtro === 'casa' ? dados.compromissos.filter(e => !e.private) : dados.compromissos, { dia: ida, hora: dados.mercado.hora, n: nLista }, hoje, eu ?? ''),
     [juntas, hoje, dados.compromissos, ida, dados.mercado.hora, nLista, eu, filtro],
   );
-  const abrir = { tarefa: (t: Tarefa | null, d?: string) => setAlvo({ t, dia: d }), compromisso: (e: Compromisso | null, d?: string) => setComp({ e, dia: d }), filme: (id: string) => setFilme(id) };
+  const abrir = { tarefa: (t: Tarefa | null, d?: string) => setAlvo({ t, dia: d }), compromisso: (e: Compromisso | null, d?: string) => setComp({ e, dia: d }), filme: (id: string) => router.navigate({ pathname: '/casa/filme/[id]', params: { id } }) };
   const feitas = dados.conclusoes.filter(c => c.user_id === eu && diaLocal(c.completed_at) === hoje);
 
   return (
@@ -216,7 +214,6 @@ export default function Tarefas() {
       <JanelaProjetos aberta={projetos} aoFechar={() => setProjetos(false)} />
       <JanelaTarefa alvo={alvo} aoFechar={() => setAlvo(null)} />
       <JanelaCompromisso alvo={comp} aoFechar={() => setComp(null)} />
-      <JanelaFilmes aberta={!!filme} filme={filme ?? undefined} aoFechar={() => setFilme(null)} />
     </Tela>
   );
 }

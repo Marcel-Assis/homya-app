@@ -1,16 +1,20 @@
-/* Casa › Quem fez o quê, como a página "stats" do PWA (js/stats.js e as linhas in: "stats"): a Casa em dia (quanto da casa está em dia
-   agora, por área), a Harmonia (o nível da casa que sobe semana a semana), e o período de 1 semana, 15 ou 30 dias com os números,
-   as tarefas por dia (uma cor por pessoa), a divisão entre quem mora e as tarefas mais feitas. As contas moram em regras/pontos.ts. */
+/* Casa › Quem fez o quê, uma página (Gus, 25/10; a página "stats" do PWA, js/stats.js): a Casa em dia (quanto da casa está em dia
+   agora, por área), a Harmonia e o Tempo gasto (abrem numa janela), a semana ou o mês de agora de cada um (livre; tocar abre a página
+   da pessoa) e, no fim, o acompanhamento do Plus: o período de 1 semana, 15 ou 30 dias com os números, as tarefas por dia (uma cor
+   por pessoa), a divisão entre quem mora, as tarefas mais feitas e as semanas da casa. As contas moram em regras/pontos.ts. */
 import { useMemo, useState } from 'react';
-import { View } from 'react-native';
-import { Check, HeartHandshake, Timer } from 'lucide-react-native';
+import { Pressable, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Check, ChevronRight, HeartHandshake, Timer } from 'lucide-react-native';
 
+import { Avatar } from '@/components/Avatar';
 import { useTravas, VazioPlus } from '@/components/eu/Plus';
 import { Anel, Barra, Barras, Bloco, Blocos, Grupo, Icone, Janela, Linha, Rosca, Segmentado, Texto, Vazio, corDaFatia } from '@/components/ui';
+import { Tela } from '@/components/ui/Tela';
 import { useCtxCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
 import { useHarmonia, useJogo, usePode, useSemanas } from '@/dados/pontos';
-import { ESTAGIOS, GANHO, casaEmDia, fmtPct, historicoDeSemanas, pcts, quemFez } from '@/dados/regras/pontos';
+import { ESTAGIOS, GANHO, casaEmDia, fmtPct, historicoDeSemanas, pcts, quemFez, quemFezAgora } from '@/dados/regras/pontos';
 import { fmtMin, tempoGasto, type PeriodoTempo } from '@/dados/regras/tarefas';
 import { curto, deYmd, DIAS_SEMANA, hojeStr } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
@@ -34,17 +38,20 @@ export function useEmDia() {
   }, [ctx, dados.idas, dados.itensIdas, dados.contas, dados.pagamentos, dados.estoque, dep]);
 }
 
-type Pagina = 'inicio' | 'harmonia' | 'tempo';
-export function JanelaQuemFez({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
-  const [pg, setPg] = useState<Pagina>('inicio');
-  const fechar = () => {
-    setPg('inicio');
-    aoFechar();
-  };
+/* a página (Gus, 25/10): a Casa em dia, quem mora com a semana de cada um e o acompanhamento; Harmonia e Tempo gasto abrem numa janela */
+export function PaginaQuemFez() {
+  const [janela, setJanela] = useState<'harmonia' | 'tempo' | null>(null);
+  const fechar = () => setJanela(null);
   return (
-    <Janela aberta={aberta} titulo={pg === 'harmonia' ? 'Harmonia' : pg === 'tempo' ? 'Tempo gasto' : 'Quem fez o quê'} aoFechar={fechar} aoVoltar={pg === 'inicio' ? undefined : () => setPg('inicio')}>
-      {!aberta ? null : pg === 'inicio' ? <Inicio aoHarmonia={() => setPg('harmonia')} aoTempo={() => setPg('tempo')} /> : pg === 'tempo' ? <PaginaTempo /> : <PaginaHarmonia />}
-    </Janela>
+    <Tela titulo="Quem fez o quê" voltar={['Casa', '/casa']}>
+      <Inicio aoHarmonia={() => setJanela('harmonia')} aoTempo={() => setJanela('tempo')} />
+      <Janela aberta={janela === 'harmonia'} titulo="Harmonia" aoFechar={fechar}>
+        {janela === 'harmonia' ? <PaginaHarmonia /> : null}
+      </Janela>
+      <Janela aberta={janela === 'tempo'} titulo="Tempo gasto" aoFechar={fechar}>
+        {janela === 'tempo' ? <PaginaTempo /> : null}
+      </Janela>
+    </Tela>
   );
 }
 
@@ -105,6 +112,11 @@ function Inicio({ aoHarmonia, aoTempo }: { aoHarmonia: () => void; aoTempo: () =
         <Linha icone={Timer} titulo="Tempo gasto" valor={semana.total ? `${fmtMin(semana.total)} na semana` : undefined} aoTocar={aoTempo} />
       </Grupo>
 
+      {varias ? <SemanaDeCada /> : null}
+
+      <Texto estilo="rotulo" tom="suave" className="mb-1 mt-2 px-4" accessibilityRole="header">
+        Acompanhamento
+      </Texto>
       {graficos ? (
         <VazioPlus titulo="Quem fez o quê no Homya Plus" texto="Veja as tarefas por dia, quem fez quanto e as semanas da casa." motivo="Quem fez o quê e os gráficos da casa são do Homya Plus." />
       ) : (
@@ -149,7 +161,7 @@ function Inicio({ aoHarmonia, aoTempo }: { aoHarmonia: () => void; aoTempo: () =
           ) : null}
 
           {varias && quem.length ? (
-            <Grupo brilho rotulo="Quem fez" nota={equilibrio(fatias)}>
+            <Grupo brilho rotulo="Divisão" nota={equilibrio(fatias)}>
               <View className="flex-row items-center gap-4 px-4 py-4">
                 <Rosca
                   tamanho={112}
@@ -212,6 +224,51 @@ function Inicio({ aoHarmonia, aoTempo }: { aoHarmonia: () => void; aoTempo: () =
     </>
   );
 }
+/* livre: a semana ou o mês de agora de cada um; tocar abre a página da pessoa */
+function SemanaDeCada() {
+  const ctx = useCtxCasa();
+  const router = useRouter();
+  const { jogo } = useJogo();
+  const [p, setP] = useState<'semana' | 'mes'>('semana');
+  const L = useMemo(() => (ctx ? quemFezAgora(ctx, p) : []), [ctx, p]);
+  if (!ctx) return null;
+  return (
+    <>
+      <View className="mb-3">
+        <Segmentado
+          rotulo="Quem fez"
+          opcoes={[
+            ['semana', 'Esta semana'],
+            ['mes', 'Este mês'],
+          ]}
+          valor={p}
+          aoMudar={setP}
+        />
+      </View>
+      <Grupo rotulo="Quem fez">
+        {L.map(x => (
+          <Pressable
+            key={x.m.user_id}
+            accessibilityRole="button"
+            accessibilityLabel={`${x.m.user_id === ctx.eu ? 'Você' : x.m.display_name}: ${plural(x.n, 'tarefa', 'tarefas')}${jogo ? `, ${x.p} pontos` : ''}`}
+            onPress={() => router.push({ pathname: '/casa/morador/[id]', params: { id: x.m.user_id } })}
+            className="min-h-toque flex-row items-center gap-3 px-4 py-2 active:bg-accent">
+            <Avatar nome={x.m.display_name} tamanho={32} foto={x.m.photo} emoji={x.m.avatar} borda={x.m.border} />
+            <View className="flex-1">
+              <Texto numberOfLines={1}>{x.m.user_id === ctx.eu ? 'Você' : x.m.display_name}</Texto>
+              <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
+                {x.n ? [plural(x.n, 'tarefa', 'tarefas'), x.maisFeita].filter(Boolean).join(' · ') : 'nada feito ainda'}
+              </Texto>
+            </View>
+            {jogo ? <Texto estilo="detalhe" tom="suave">{`${x.p} pts`}</Texto> : null}
+            <Icone icone={ChevronRight} cor="muted-foreground" tamanho={18} />
+          </Pressable>
+        ))}
+      </Grupo>
+    </>
+  );
+}
+
 /* uma frase sobre a divisão (como o "equilíbrio" do PWA): até 15 pontos de diferença da divisão igual é equilibrado */
 function equilibrio(p: number[]) {
   if (p.length < 2) return 'Só uma pessoa fez tarefas no período.';

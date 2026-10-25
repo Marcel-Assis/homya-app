@@ -5,21 +5,20 @@
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ChevronRight, Copy, Plus, ShoppingCart, Sparkles, Trophy, UserPlus, Vote } from 'lucide-react-native';
+import { ChevronRight, Copy, Plus, ShoppingCart, Sparkles, UserPlus, Vote } from 'lucide-react-native';
 import * as Clipboard from 'expo-clipboard';
 
 import { Avatar } from '@/components/Avatar';
 import { IconeComodo } from '@/components/casa/IconeComodo';
 import { JanelaComodo, JanelaFaxina, JanelaMeta, JanelaVoto } from '@/components/casa/Janelas';
+import { CapaDaSemana } from '@/components/casa/CapaDaSemana';
 import { EditarLinhasDaCasa, MaisDaCasa } from '@/components/casa/Mais';
-import { JanelaMorador } from '@/components/casa/Morador';
 import { JanelaPerfil } from '@/components/eu/Perfil';
-import { Barra, Botao, Capa, FioDoAlto, Grupo, Icone, Linha, Texto, useAviso } from '@/components/ui';
+import { Barra, Botao, FioDoAlto, Grupo, Icone, Linha, Texto, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCasa } from '@/dados/casa';
 import { useConvite } from '@/dados/convite';
 import { useDados } from '@/dados/dados';
-import { useLugarNaLiga } from '@/dados/liga';
 import {
   comodosDe,
   ehDependente,
@@ -27,9 +26,7 @@ import {
   haQuanto,
   metaParaGuardar,
   naCasa,
-  nomeDaLiga,
   PARADO_DIAS,
-  placar,
   proximaFaxina,
   resumoDoComodo,
   type CtxCasa,
@@ -54,7 +51,6 @@ export default function Casa() {
   const [faxina, setFaxina] = useState(false);
   const [comodo, setComodo] = useState<string | null>(null);
   const [voto, setVoto] = useState<Voto | null>(null);
-  const [morador, setMorador] = useState<string | null>(null);
   const [perfil, setPerfil] = useState(false);
   const jogo = !(dados.perfil.ocultos || []).includes('game');
   const parados = (dados.perfil.parados ?? []).filter(u => u !== eu);
@@ -111,7 +107,7 @@ export default function Casa() {
             key={m.user_id}
             accessibilityRole="button"
             accessibilityLabel={`${m.user_id === eu ? 'Você' : m.display_name}, ${parados.includes(m.user_id) ? `${PARADO_DIAS} dias sem abrir o app` : ehDependente(m) ? 'dependente' : 'responsável'}`}
-            onPress={() => (m.user_id === eu ? setPerfil(true) : setMorador(m.user_id))}
+            onPress={() => (m.user_id === eu ? setPerfil(true) : router.push({ pathname: '/casa/morador/[id]', params: { id: m.user_id } }))}
             className="min-h-toque flex-row items-center gap-3 px-4 py-2 active:bg-accent">
             <Avatar nome={m.display_name} tamanho={32} foto={m.photo} emoji={m.avatar} borda={m.border} />
             <Texto className="flex-1" numberOfLines={1}>
@@ -143,7 +139,6 @@ export default function Casa() {
       <JanelaFaxina aberta={faxina} aoFechar={() => setFaxina(false)} />
       <JanelaComodo id={comodo} aoFechar={() => setComodo(null)} />
       <JanelaVoto voto={voto} aoFechar={() => setVoto(null)} />
-      <JanelaMorador uid={morador} aoFechar={() => setMorador(null)} />
       {perfil ? <JanelaPerfil aberta aoFechar={() => setPerfil(false)} /> : null}
     </Tela>
   );
@@ -160,52 +155,6 @@ function Pilha({ ctx }: { ctx: CtxCasa }) {
         </View>
       ))}
     </View>
-  );
-}
-
-/* a capa: o prêmio (ou "Meta da semana"), quantos pontos de quantos, a barra, quanto falta e a liga; tocar abre a meta */
-function CapaDaSemana({ ctx, aoTocar }: { ctx: CtxCasa; aoTocar: () => void }) {
-  const P = placar(ctx);
-  const lugar = useLugarNaLiga();
-  const premio = ctx.info.premio;
-  const liga = ctx.info.liga != null && ctx.info.ligaPublica && ctx.membros.length > 1 ? `Liga ${nomeDaLiga(ctx.info.liga)}${lugar ? `, ${lugar}º lugar` : ''}` : null;
-  const falta = P.batida ? 'Meta batida! A casa mandou bem' : `Faltam ${P.falta} pts · ${P.dias > 0 ? 'até domingo' : 'último dia'}`;
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`Meta da semana: ${P.total} de ${P.meta} pontos. ${falta}. Tocar para ver e mudar`}
-      onPress={aoTocar}
-      className="mb-6 active:opacity-90">
-      <Capa>
-        <View className="flex-row items-center gap-2">
-          <Icone icone={Trophy} tamanho={18} cor="capa-texto" />
-          <Texto className="flex-1 font-semi text-capa-texto" numberOfLines={1}>
-            {premio || 'Meta da semana'}
-          </Texto>
-          <Texto estilo="detalhe" className="text-capa-texto opacity-80">
-            {`${P.total} de ${P.meta}`}
-          </Texto>
-        </View>
-        <View className="my-3">
-          <Barra pct={P.total / (P.meta || 1)} rotulo={`${P.total} de ${P.meta} pontos`} sobreCapa />
-        </View>
-        <Texto estilo="detalhe" className="text-capa-texto opacity-80" numberOfLines={2}>
-          {[falta, premio && ctx.info.modoPremio === 'winner' ? 'para quem fizer mais' : null, liga].filter(Boolean).join(' · ')}
-        </Texto>
-        {ctx.membros.length > 1 ? (
-          <View className="mt-4 flex-row flex-wrap gap-x-4 gap-y-2">
-            {P.por.map(r => (
-              <View key={r.m.user_id} className="flex-row items-center gap-1.5">
-                <Avatar nome={r.m.display_name} tamanho={22} foto={r.m.photo} emoji={r.m.avatar} />
-                <Texto estilo="detalhe" className="font-semi text-capa-texto">
-                  {r.p}
-                </Texto>
-              </View>
-            ))}
-          </View>
-        ) : null}
-      </Capa>
-    </Pressable>
   );
 }
 

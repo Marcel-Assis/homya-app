@@ -4,7 +4,7 @@
 import { dobrar } from './anotar';
 
 /* para onde leva: uma tela (rota do Expo Router) ou uma janela que o Anotar abre por cima */
-export type Janela = 'gasto' | 'conta' | 'habito' | 'abastecer' | 'notas' | 'aparencia' | 'pix' | 'renda';
+export type Janela = 'gasto' | 'conta' | 'habito' | 'abastecer' | 'aparencia' | 'pix' | 'renda';
 export type Destino = { rota: string } | { janela: Janela };
 export type Funcao = { id: string; titulo: string; onde: string; palavras: string; ir: Destino; parte?: 'bills' | 'goals' | 'carro' | 'casa' };
 
@@ -28,7 +28,11 @@ export const FUNCOES: Funcao[] = [
   { id: 'baixardados', titulo: 'Baixar meus dados', onde: 'Eu › Sua conta', palavras: 'baixar exportar copia backup dados lgpd', ir: { rota: '/eu' } },
   { id: 'habitos', titulo: 'Seus hábitos', onde: 'Eu', palavras: 'habitos objetivos semana mes respirar calma', ir: { rota: '/eu' }, parte: 'goals' },
   { id: 'projetos', titulo: 'Projetos', onde: 'Tarefas', palavras: 'projeto etapas reforma mudanca obra quarto bebe planejar', ir: { rota: '/tarefas?abrir=projetos' }, parte: 'goals' },
-  { id: 'notas', titulo: 'Anotações', onde: 'Casa', palavras: 'anotacoes notas ideias bloco diario lembrete pasta', ir: { janela: 'notas' } },
+  { id: 'notas', titulo: 'Anotações', onde: 'Casa', palavras: 'anotacoes notas ideias bloco diario lembrete pasta', ir: { rota: '/casa/notas?v=mine' } },
+  { id: 'pontos', titulo: 'Pontos e prêmios', onde: 'Casa', palavras: 'pontos premio loja saldo liga ranking sequencia missao dupla', ir: { rota: '/casa/pontos' }, parte: 'casa' },
+  { id: 'mural', titulo: 'Mural', onde: 'Casa', palavras: 'mural recado comunicado regras combinados', ir: { rota: '/casa/mural' }, parte: 'casa' },
+  { id: 'filmes', titulo: 'Filmes', onde: 'Casa', palavras: 'filme filmes sessao cinema assistir nota estrelas serie', ir: { rota: '/casa/filmes' } },
+  { id: 'quemfez', titulo: 'Quem fez o quê', onde: 'Casa', palavras: 'quem fez divisao tarefas harmonia tempo gasto em dia', ir: { rota: '/casa/quem-fez' }, parte: 'casa' },
   { id: 'casa', titulo: 'Casa', onde: 'Menu', palavras: 'meta premio semana pontos liga ranking mural regras filmes comodos faxina convidar convite', ir: { rota: '/casa' }, parte: 'casa' },
   { id: 'aparencia', titulo: 'Aparência', onde: 'Eu', palavras: 'cor cores tema escuro claro paleta', ir: { janela: 'aparencia' } },
   { id: 'eu', titulo: 'Seu perfil e ajustes', onde: 'Eu', palavras: 'perfil foto nome apelido ajustes notificacoes avisos bordas titulos conta sair trocar casa', ir: { rota: '/eu' } },
@@ -59,7 +63,7 @@ export function buscar(texto: string, mostrar: (f: Funcao) => boolean = () => tr
 /* as fichas de criar, embaixo do campo vazio (os 3 grupos do Criar do PWA, sem o que o Anotar já cria escrevendo) */
 export const ATALHOS: { id: string; titulo: string; ir: Destino; parte?: Funcao['parte'] }[] = [
   { id: 'habito', titulo: 'Hábito', ir: { janela: 'habito' }, parte: 'goals' },
-  { id: 'notas', titulo: 'Anotação', ir: { janela: 'notas' } },
+  { id: 'notas', titulo: 'Anotação', ir: { rota: '/casa/nota/nova?v=mine' } },
   { id: 'gasto', titulo: 'Gasto', ir: { janela: 'gasto' }, parte: 'bills' },
   { id: 'conta', titulo: 'Conta', ir: { janela: 'conta' }, parte: 'bills' },
   { id: 'abastecer', titulo: 'Abastecer', ir: { janela: 'abastecer' }, parte: 'carro' },
