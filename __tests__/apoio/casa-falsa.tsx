@@ -32,6 +32,10 @@ jest.mock('../../src/dados/fila', () => {
     chamarFuncao: (rpc: string, args: Linha, casa: string | null) => {
       mockEstado.fila = enfileirar(mockEstado.fila, { rpc, args, casa, em: em() });
     },
+    /* o tempo do cronômetro: aqui a conclusão ainda não tem o id do banco, então vai pela função, como no app sem a cópia */
+    anotarMinutos: (cid: string, min: number, casa: string | null) => {
+      mockEstado.fila = enfileirar(mockEstado.fila, { rpc: 'set_completion_minutes', args: { p_completion_id: cid, p_minutes: min }, casa, em: em() });
+    },
     tirarDaFila: (achar: (o: Op) => boolean) => {
       const i = mockEstado.fila.findIndex(achar);
       if (i < 0) return false;
