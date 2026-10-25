@@ -39,6 +39,8 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
 - **Anotar** (o + do menu): "leite, luz dia 10, lixo terça" vira compra, conta, compromisso e tarefa; "padaria 12,50" vira
   gasto do dia a dia em Dinheiro e, com carro cadastrado, "gasolina 200" vira abastecimento (o preço do litro vem dos litros
   escritos ou do último abastecimento); a pessoa vê o que foi entendido e toca no tipo para trocar. O que já está na lista ou em Dinheiro não é anotado de novo.
+  No Grátis (com os planos ligados), a tarefa e o gasto que passam do limite (30 tarefas por fazer, 60 gastos no mês) aparecem com
+  "Fica de fora: limite do Grátis" e não são gravados; se nada cabe, abre o Homya Plus com a frase do limite (`foraDoLimite`).
   As regras ficam em `src/dados/regras/anotar.ts` (testadas em `__tests__/anotar.test.ts`).
 - **Sino**: "Para você responder" (votações e convites chegam com a Casa) e "Na casa hoje", o que as outras pessoas fizeram;
   um ponto acende quando há novidade que você não viu.

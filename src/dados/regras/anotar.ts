@@ -293,3 +293,20 @@ export function faltaNaParte(p: Parte): string | null {
 }
 
 export const lerTexto = (texto: string, ctx: Contexto, hoje = hojeStr()) => separar(texto).map(b => parte(b, adivinhar(b, ctx, hoje), ctx, hoje));
+
+/* o limite do Grátis no Anotar (planFull no anotSave do PWA; Gus, 25/10): a tarefa conta nas tarefas por fazer e o gasto nos
+   gastos do mês. folga(k): quantas ainda cabem. Devolve as posições das partes que passam do limite, que ficam de fora
+   (o que já existe não conta, porque não é anotado de novo) */
+export const LIMITE_DA_PARTE: Partial<Record<TipoParte, string>> = { tarefa: 'tasks', gasto: 'gastos' };
+export function foraDoLimite(ps: Parte[], folga: (k: string) => number) {
+  const resta = new Map<string, number>(),
+    fora = new Set<number>();
+  ps.forEach((p, i) => {
+    const k = LIMITE_DA_PARTE[p.tipo];
+    if (!k || ('ja' in p && p.ja)) return;
+    const r = resta.get(k) ?? folga(k);
+    if (r <= 0) fora.add(i);
+    else resta.set(k, r - 1);
+  });
+  return fora;
+}

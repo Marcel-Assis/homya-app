@@ -10,7 +10,11 @@ import { JanelasDoCriar, useIrPara, useMostrar } from '@/components/Criar';
 import { Botao, Campo, Fichas, Grupo, Icone, Janela, Linha, Texto, useAviso } from '@/components/ui';
 import { ATALHOS, buscar, type Destino } from '@/dados/regras/busca';
 import { useDados } from '@/dados/dados';
-import { MAX_PARTES, faltaNaParte, parte, separar, adivinhar, tiposDe, type Parte, type TipoParte } from '@/dados/regras/anotar';
+import { MAX_PARTES, LIMITE_DA_PARTE, faltaNaParte, foraDoLimite, parte, separar, adivinhar, tiposDe, type Parte, type TipoParte } from '@/dados/regras/anotar';
+import { usePerfil } from '@/dados/perfil';
+import { fraseDoLimite, limite, usado } from '@/dados/regras/planos';
+import { hojeStr } from '@/lib/datas';
+import { useJanelaPlanos } from '@/components/eu/Plus';
 import { carroDe, combustivel, preco } from '@/dados/regras/carro';
 
 const ICONE: Record<TipoParte, LucideIcon> = { tarefa: CircleCheck, compra: ShoppingCart, conta: Wallet, compromisso: CalendarDays, gasto: Receipt, abastecer: Fuel };
@@ -30,8 +34,9 @@ export function resumo(ps: Parte[]) {
   return xs.length > 1 ? `${xs.slice(0, -1).join(', ')} e ${xs.at(-1)}` : (xs[0] ?? '');
 }
 
-function JanelaAnotar({ aoFechar, aoIr }: { aoFechar: () => void; aoIr: (d: Destino) => void }) {
-  const { dados, anotar } = useDados();
+function JanelaAnotar({ aoFechar, aoIr, aoPlanos }: { aoFechar: () => void; aoIr: (d: Destino) => void; aoPlanos: (frase: string) => void }) {
+  const { dados, anotar, eu } = useDados();
+  const { ligados, plano } = usePerfil();
   const aviso = useAviso();
   const [texto, setTexto] = useState('');
   const [trocas, setTrocas] = useState<Record<number, TipoParte>>({});
@@ -48,7 +53,14 @@ function JanelaAnotar({ aoFechar, aoIr }: { aoFechar: () => void; aoIr: (d: Dest
   const TIPOS = useMemo(() => tiposDe(ctx), [ctx]);
   const brutos = useMemo(() => separar(texto), [texto]);
   const partes = useMemo(() => brutos.map((b, i) => parte(b, trocas[i] ?? adivinhar(b, ctx), ctx)), [brutos, trocas, ctx]);
-  const novas = partes.filter(p => !('ja' in p && p.ja));
+  /* no Grátis, o que passa do limite de tarefas ou de gastos fica de fora, e a linha já diz isso antes de gravar (Nielsen 5) */
+  const fora = useMemo(
+    () => foraDoLimite(partes, k => (eu ? limite(k, ligados, plano) - usado(k, eu, dados, hojeStr()) : Infinity)),
+    [partes, eu, ligados, plano, dados],
+  );
+  const dentro = partes.filter((_, i) => !fora.has(i));
+  const novas = dentro.filter(p => !('ja' in p && p.ja));
+  const frase = fora.size ? fraseDoLimite(LIMITE_DA_PARTE[partes[[...fora][0]].tipo]!) : '';
   const mostrar = useMostrar();
   const achadas = useMemo(() => buscar(texto, mostrar), [texto, mostrar]);
   const atalhos = ATALHOS.filter(mostrar);
@@ -59,12 +71,19 @@ function JanelaAnotar({ aoFechar, aoIr }: { aoFechar: () => void; aoIr: (d: Dest
   };
   const gravar = () => {
     if (!partes.length) return setErro('Escreva o que quer anotar, como "leite, luz dia 10, lixo terça".');
+    if (!novas.length && fora.size) {
+      aoFechar();
+      return aoPlanos(frase);
+    }
     if (!novas.length) return setErro('Tudo isso já estava anotado. Confira na lista ou em Dinheiro.');
     const falta = novas.map(faltaNaParte).find(Boolean);
     if (falta) return setErro(falta);
-    const r = anotar(partes);
+    const r = anotar(dentro);
     aoFechar();
-    aviso(`Anotado: ${resumo(novas)}`, { desfazer: r.desfazer });
+    const deFora = partes.filter((_, i) => fora.has(i)).map(p => p.titulo);
+    if (deFora.length)
+      aviso(`Anotado: ${resumo(novas)}. ${deFora.join(', ')} ficou de fora: chegou ao limite do Grátis (Eu › Homya Plus)`, { desfazer: r.desfazer });
+    else aviso(`Anotado: ${resumo(novas)}`, { desfazer: r.desfazer });
   };
 
   return (
@@ -99,8 +118,8 @@ function JanelaAnotar({ aoFechar, aoIr }: { aoFechar: () => void; aoIr: (d: Dest
               <Icone icone={ICONE[p.tipo]} tamanho={20} />
               <View className="flex-1">
                 <Texto numberOfLines={1}>{p.titulo}</Texto>
-                <Texto estilo="detalhe" tom={'ja' in p && p.ja ? 'atencao' : 'suave'} numberOfLines={1}>
-                  {p.detalhe}
+                <Texto estilo="detalhe" tom={fora.has(i) || ('ja' in p && p.ja) ? 'atencao' : 'suave'} numberOfLines={1}>
+                  {fora.has(i) ? 'Fica de fora: limite do Grátis' : p.detalhe}
                 </Texto>
               </View>
               <Pressable
@@ -143,13 +162,16 @@ export function AnotarProvider({ children }: { children: ReactNode }) {
   const abrir = useCallback(() => setAberta(true), []);
   const fechar = useCallback(() => setAberta(false), []);
   const { ir, janela, fechar: fecharJanela } = useIrPara(fechar);
+  /* os planos abrem depois que o Anotar fecha (o limite do Grátis); ficam aqui porque o aviso pode abrir depois */
+  const planos = useJanelaPlanos();
   return (
     <Ctx.Provider value={abrir}>
       {children}
       <Janela aberta={aberta} titulo="Anotar" aoFechar={() => setAberta(false)}>
-        {aberta ? <JanelaAnotar aoFechar={fechar} aoIr={ir} /> : null}
+        {aberta ? <JanelaAnotar aoFechar={fechar} aoIr={ir} aoPlanos={f => setTimeout(() => planos.abrir(f), 400)} /> : null}
       </Janela>
       <JanelasDoCriar janela={janela} aoFechar={fecharJanela} />
+      {planos.janela}
     </Ctx.Provider>
   );
 }
