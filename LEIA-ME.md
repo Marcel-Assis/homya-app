@@ -220,6 +220,10 @@ projeto de produção do Supabase: só com o ok do Marcel ou do Gus):
   com peso e repetições e a última vez ao lado; o círculo marca a série e começa o descanso (60 s, 90 s ou 2 min, `cfg.rest`), que vibra
   no fim. Cada exercício é um registro do dia (`anotarExercicio`, pela nota `exercício|…`). A evolução mostra o maior peso de cada treino
   e o recorde. Em Eu, o segundo hábito de Mover (o treino, quando há corrida) ganha cartão.
+- **Hábitos e Tarefas se marcam** (kitTaskDone e goalTasksDone do PWA, `regras/habitos/tarefas.ts`): concluir "Treino de pernas"
+  marca o dia do treino (registro `@id do treino` com 0), a tarefa de luta marca o treino do dia e o tempo do cronômetro de
+  "Estudar Inglês" (ou do "Ciclo de estudos", na matéria da vez) vai para a matéria; desfazer tira. E o contrário: anotar hoje o
+  treino, a corrida, o estudo ou a luta conclui a tarefa dele que vence hoje ou já passou (sem tempo, para nada somar duas vezes).
 - **Dieta com custo e kcal** (MyFitnessPal, Yazio): a janela da dieta tem as kcal e a proteína de hoje contra o alvo, quanto custa no
   período contra a verba, o que mais pesa e o que comprar, com a troca mais barata. O alvo (`cfg.kt` ou `cfg.body`, em
   `regras/habitos/energia.ts`) vem do corpo (Mifflin-St Jeor, perder −500, ganhar +300) ou é escrito; o treino e a corrida do dia

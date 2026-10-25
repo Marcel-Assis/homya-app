@@ -18,6 +18,7 @@ import type { Lancamento, Objetivo } from './regras/guardar';
 import { tipoDaConta, type PlanoDinheiro } from './regras/plano';
 import type { ComoConcluir, Conclusao, Conta, Dados, ItemHoje, Pagamento, Tarefa } from './regras/hoje';
 import { ehHabito, type Entrada, type Habito } from './regras/habitos/base';
+import { marcaDoTreinoDeHoje, marcasDaTarefa } from './regras/habitos/tarefas';
 import type { NotaSemana } from './regras/habitos/mes';
 import { useSessao } from './sessao';
 import { supabase } from './supabase';
@@ -494,8 +495,23 @@ export function DadosProvider({ children }: { children: ReactNode }) {
       mudar(d => ({ ...d, tarefas: d.tarefas.map(x => (x.id === t.id ? { ...x, status: 'done', completed_by: por[0], completed_at: quando } : x)), conclusoes: [...cs, ...d.conclusoes] }));
       chamarFuncao('complete_task', { p_task_id: t.id, p_today: hojeStr(), p_done_at: agora, ...(outro ? { p_by: por, p_day: o.dia ?? hojeStr() } : {}) }, casaId, { cid: cs[0].id });
       if (o.minutos) anotarMinutos(cs[0].id, o.minutos, casaId);
+      /* a tarefa que um hábito pôs em Tarefas marca o hábito (kitTaskDone do PWA): o dia do treino, a luta, os minutos da matéria */
+      const hoje = hojeStr();
+      const marcas: Entrada[] =
+        por.includes(eu) && (o.dia ?? hoje) === hoje
+          ? marcasDaTarefa(t.title, { ...atual.current, eu, hoje }, o.minutos).map(m => ({ id: novoId(), goal_id: m.goal_id, user_id: eu, amount: m.amount, note: m.note, on_day: hoje, created_at: agora }))
+          : [];
+      if (marcas.length) {
+        mudar(d => ({ ...d, entradas: [...d.entradas, ...marcas] }));
+        marcas.forEach(({ id, ...row }) => gravarLinha('goal_entries', { id }, { ins: { ...row, household_id: casaId } }, casaId));
+      }
       return () => {
         const ids = new Set(cs.map(c => c.id));
+        if (marcas.length) {
+          const fora = new Set(marcas.map(m => m.id));
+          mudar(d => ({ ...d, entradas: d.entradas.filter(x => !fora.has(x.id)) }));
+          marcas.forEach(m => gravarLinha('goal_entries', { id: m.id }, { del: true }, casaId));
+        }
         mudar(d => ({ ...d, tarefas: d.tarefas.map(x => (x.id === t.id ? t : x)), conclusoes: d.conclusoes.filter(x => !ids.has(x.id)) }));
         const saiu = !tirarDaFila(op => ehRpc(op) && op.rpc === 'complete_task' && op.args.p_task_id === t.id);
         if (saiu) chamarFuncao('undo_complete', { p_task_id: t.id }, casaId);
@@ -519,8 +535,17 @@ export function DadosProvider({ children }: { children: ReactNode }) {
       }));
       const saiu = !tirarDaFila(op => ehRpc(op) && op.rpc === 'complete_task' && op.args.p_task_id === c.task_id);
       if (saiu) chamarFuncao('undo_complete', { p_task_id: c.task_id }, casaId);
+      /* a marca de treino que a conclusão de hoje pôs no hábito sai junto (kitTaskUndo do PWA); as cargas anotadas ficam */
+      if (eu && c.user_id === eu && diaLocal(c.completed_at) === hojeStr()) {
+        const fora = marcaDoTreinoDeHoje(c.title, { ...atual.current, eu, hoje: hojeStr() });
+        if (fora.length) {
+          const ids = new Set(fora.map(e => e.id));
+          mudar(d => ({ ...d, entradas: d.entradas.filter(x => !ids.has(x.id)) }));
+          fora.forEach(e => gravarLinha('goal_entries', { id: e.id }, { del: true }, casaId));
+        }
+      }
     },
-    [casaId, dados.tarefas, mudar],
+    [eu, casaId, dados.tarefas, mudar],
   );
 
   /* pagar num toque: o valor do mês, pago hoje por você (payBill do PWA) */
