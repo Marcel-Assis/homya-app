@@ -103,6 +103,8 @@ export const FAQ: Assunto[] = [
       ['Onde estão as Compras?', 'Dentro da Casa, na linha Lista de compras. O Hoje também mostra a linha Mercado quando há itens na lista.'],
       ['Anotei um item que já estava na lista. E agora?', 'O app não repete o item: o aviso mostra a quantidade que já está na lista e oferece Somar (2 kg + 1 kg vira 3 kg). Unidades diferentes, como kg e g, não somam.'],
       ['Peguei no mercado algo que não estava na lista', 'No Ir ao mercado, escreva no campo "Pegou algo fora da lista?" no fim da lista: o item entra direto no carrinho e abre o preço.'],
+      ['Onde vejo se um produto ficou mais caro?', 'Em Compras › Histórico › Preços, toque no produto: o gráfico mostra o preço em cada compra, com o menor, o maior e a média, e quanto mudou desde a primeira compra. Com medidas diferentes (1 kg e 5 kg), escolha a medida no alto.'],
+      ['O mesmo produto aparece com dois nomes', 'Em Compras › Histórico › Preços, "Parece o mesmo produto?" sugere os nomes parecidos. Juntar troca o nome menos usado pelo outro no histórico, na lista e nos frequentes, para toda a casa; "Não" para de sugerir aquele par.'],
       ['Como o app sabe o que pode estar acabando?', 'Pelo ritmo das compras: com duas compras ou mais de um produto, ele calcula de quanto em quanto tempo a casa compra e sugere quando o prazo chega ("há 16 dias"). O que você marca como Acabando em Em casa aparece primeiro.'],
     ],
   },

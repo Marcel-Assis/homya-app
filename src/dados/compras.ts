@@ -305,6 +305,24 @@ export function useCompras() {
     [eu, casaId, dados.frequentes, mudar],
   );
 
+  /* juntar dois nomes do mesmo produto (mergeTitles do PWA): o nome menos usado vira o outro no histórico, na lista e nos
+     frequentes, pela mesma função do banco (merge_item_titles); os preços passam a se comparar */
+  const juntarNomes = useCallback(
+    (de: string, para: string) => {
+      if (!casaId) return;
+      const k = chaveProduto(de), igual = (t: string) => chaveProduto(t) === k;
+      const nomes = [...new Set([...dados.itensIdas, ...dados.compras, ...dados.frequentes].filter(r => igual(r.title)).map(r => r.title))];
+      mudar(d => ({
+        ...d,
+        itensIdas: d.itensIdas.map(i => (igual(i.title) ? { ...i, title: para } : i)),
+        compras: d.compras.map(i => (igual(i.title) ? { ...i, title: para } : i)),
+        frequentes: d.frequentes.filter(f => !igual(f.title) || !d.frequentes.some(x => x.title === para)).map(f => (igual(f.title) ? { ...f, title: para } : f)),
+      }));
+      chamarFuncao('merge_item_titles', { p_from: nomes, p_to: para }, casaId);
+    },
+    [casaId, dados.itensIdas, dados.compras, dados.frequentes, mudar],
+  );
+
   /* a seção do mercado de um produto: vale para a casa toda (o dicionário do app fica como padrão) */
   const escolherSecao = useCallback(
     (titulo: string, secao: string) => {
@@ -352,6 +370,6 @@ export function useCompras() {
 
   return {
     anotarItem, alternar, precificar, mudarItem, excluir, finalizar, repetir, anotarOutro, comprarOutro, mudarOutro, excluirOutro, lembrarEan, buscarEan,
-    repetirNaLista, naoSugerirRepetir, escolherSecao, marcarEstoque, tirarDeEmCasa,
+    repetirNaLista, naoSugerirRepetir, juntarNomes, escolherSecao, marcarEstoque, tirarDeEmCasa,
   };
 }

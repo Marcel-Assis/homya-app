@@ -69,6 +69,12 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
   ritmo das compras ("há 16 dias") e pelos marcados Acabando em Em casa; a sugestão "Vocês compram X a cada N dias" (Repetir ou
   Agora não, que grava `repeat_ask`). No mercado, "Pegou algo fora da lista?" põe direto no carrinho e abre o preço, − e + mudam a
   quantidade no carrinho (o total acompanha) e, ao finalizar, o resumo: mais caros, mais baratos, sem valor, a economia e os pontos.
+- **Histórico e preços (frente de Compras, 25/10):** o cartão "Mercado em outubro" mostra o que saiu, a comparação com o mês
+  anterior até o mesmo dia e as barras dos últimos 4 meses com a média; "Ver mais" abre a rosca "Para onde foi o dinheiro" dos
+  últimos 30 dias, por produto ou por seção. Em Preços, a busca acha por palavras em qualquer ordem, pela marca e pelo mercado,
+  sem acento e com uma letra trocada; sem busca, a lista vem pelos mais comprados, com ↑/↓ do último preço. "Parece o mesmo
+  produto?" junta nomes parecidos (`merge_item_titles`). A página do produto tem a medida (quando há mais de uma), a variação
+  desde a compra anterior e desde a primeira, menor, maior e média, por mercado e o gráfico do preço no tempo (`PrecoNoTempo`).
 - As regras ficam em `src/dados/regras/compras.ts` (testadas em `__tests__/compras.test.ts`) e as gravações em
   `src/dados/compras.ts`; as peças da área em `src/components/compras/`.
 

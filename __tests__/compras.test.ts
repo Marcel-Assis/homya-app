@@ -295,3 +295,46 @@ test('o frequente que só guarda o "Agora não" não aparece em Costuma acabar, 
   expect(emCasa(fs, [], [], []).map(x => x.f.title)).toEqual(['Ovos']);
   expect(sugestoesAoDigitar(fs, [], 'ol')).toEqual([]);
 });
+
+/* ---------- grupo B: Histórico e preços ---------- */
+import { buscarProdutos, direcaoDoPreco, medidasDe, mercadoDoMes, nomesParecidos, paraOndeFoi, serieDe } from '../src/dados/regras/compras';
+
+test('mercado do mês: o total, a comparação até o mesmo dia e a média só dos meses fechados', () => {
+  const c = (id: string, d: string, total: number) => ({ ...ida(id, d), total });
+  const r = mercadoDoMes([c('a', '2026-10-05', 100), c('b', '2026-09-03', 80), c('c', '2026-09-20', 60), c('d', '2026-07-10', 40)], '2026-10-10');
+  expect(r).toMatchObject({ nome: 'outubro', total: 100, antes: 'setembro', pct: 25, dia: 10 });
+  expect(r.barras.map(b => [b.rotulo, b.v])).toEqual([['jul', 40], ['ago', 0], ['set', 140], ['out', 100]]);
+  expect(r.media).toBe(90);
+});
+
+test('para onde foi o dinheiro: 5 maiores e Outros, por produto ou por seção, nos últimos 30 dias', () => {
+  const cs = [ida('a', '2026-10-05'), ida('v', '2026-08-01')];
+  const its = [pi('a', 'Arroz', 30), pi('a', 'Feijão', 10), pi('a', 'Leite', 20), pi('a', 'Queijo', 15), pi('a', 'Café', 25), pi('a', 'Sal', 2), pi('a', 'Açúcar', 3), pi('v', 'Carne', 99)];
+  const p = paraOndeFoi(its, cs, '2026-10-10', false);
+  expect(p.fatias.map(f => f.nome)).toEqual(['Arroz', 'Café', 'Leite', 'Queijo', 'Feijão', 'Outros']);
+  expect(p.total).toBe(105);
+  expect(paraOndeFoi(its, cs, '2026-10-10', true).fatias[0]).toMatchObject({ nome: 'Mercearia' });
+});
+
+test('preços: a medida, o pacote primeiro, a direção e a busca por marca, mercado e letra trocada', () => {
+  const cs = [ida('a', '2026-09-01', 'Atacadão'), ida('b', '2026-10-01', 'Pão de Açúcar')];
+  const its = [pi('a', 'Café', 20, '500 g', 'Pilão'), pi('b', 'Café', 22, '500 g', 'Pilão'), pi('a', 'Arroz', 25, '5 kg', 'Tio João'), pi('b', 'Arroz', 30, '1 kg')];
+  const ps = produtos(its, cs);
+  const cafe = ps.find(p => p.titulo === 'Café')!, arroz = ps.find(p => p.titulo === 'Arroz')!;
+  expect(medidasDe(arroz)).toEqual([{ ck: 'kg', nome: 'Por kg' }]);
+  const s = serieDe(cafe, 'kg');
+  expect(s).toMatchObject({ pacote: 'o pacote de 500 g', ultimo: 22, anterior: 20, primeiro: 20, menor: 20, maior: 22 });
+  expect(serieDe(arroz, 'kg')).toMatchObject({ pacote: null, suf: '/kg', ultimo: 30, primeiro: 5 });
+  expect(direcaoDoPreco(cafe)).toBe(1);
+  expect(buscarProdutos(ps, 'tio joao').map(p => p.titulo)).toEqual(['Arroz']);
+  expect(buscarProdutos(ps, 'atacadao').length).toBe(2);
+  expect(buscarProdutos(ps, 'aroz').map(p => p.titulo)).toEqual(['Arroz']);
+  expect(buscarProdutos(ps, 'xyz')).toEqual([]);
+});
+
+test('nomes parecidos: letra trocada junta no mais usado; tamanhos diferentes e o "Não" ficam de fora', () => {
+  const its = [pi('a', 'Detergente', 2), pi('b', 'Detergente', 2), pi('c', 'Detegente', 2), pi('a', 'Leite 1 L', 5), pi('a', 'Leite 2 L', 9)];
+  const r = nomesParecidos(its);
+  expect(r.map(x => [x.de.titulo, x.para.titulo])).toEqual([['Detegente', 'Detergente']]);
+  expect(nomesParecidos(its, [r[0].par])).toEqual([]);
+});

@@ -778,3 +778,147 @@ export function passoNoCarrinho(q: string | null | undefined, preco: number | nu
   }
   return { quantity: textoDaMedida(nova), price: preco == null ? null : Math.round(Number(preco) * razao * 100) / 100 };
 }
+
+/* ---------- Histórico: o mercado do mês (viewHistory do PWA) ---------- */
+const MES_CURTO = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const MES_LONGO = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const mesAntes = (k: string, n: number) => {
+  const d = new Date(Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1 - n, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+};
+/* o que saiu no mês, a comparação com o mês anterior até o mesmo dia e as barras dos últimos 4 meses; a média é só dos meses
+   fechados com compra (o mês de agora, pela metade, puxaria para baixo) */
+export function mercadoDoMes(compras: Compra[], hoje: string, meses = 4) {
+  const dia = +hoje.slice(8, 10), k0 = hoje.slice(0, 7);
+  const soma = (k: string, ate = 31) => compras.filter(c => c.purchased_on.startsWith(k) && +c.purchased_on.slice(8, 10) <= ate).reduce((s, c) => s + Number(c.total || 0), 0);
+  const barras = Array.from({ length: meses }, (_, i) => mesAntes(k0, meses - 1 - i)).map(k => ({ k, rotulo: MES_CURTO[+k.slice(5, 7) - 1], nome: MES_LONGO[+k.slice(5, 7) - 1], v: Math.round(soma(k) * 100) / 100 }));
+  const total = barras[meses - 1].v, ant = soma(barras[meses - 2].k, dia);
+  const fechados = barras.slice(0, -1).filter(b => b.v > 0);
+  return {
+    nome: barras[meses - 1].nome,
+    total,
+    pct: ant > 0 ? Math.round(((total - ant) / ant) * 100) : null,
+    antes: barras[meses - 2].nome,
+    dia,
+    barras,
+    media: fechados.length ? fechados.reduce((s, b) => s + b.v, 0) / fechados.length : undefined,
+  };
+}
+
+/* para onde foi o dinheiro nos últimos 30 dias (ou no mês): os 5 produtos (ou seções) que mais pesaram e o resto em Outros */
+export function paraOndeFoi(itens: ItemCompra[], compras: Compra[], hoje: string, porSecaoDoMercado: boolean, escolhas: Record<string, string> = {}) {
+  const desde = maisDias(hoje, -30), ida = new Map(compras.map(c => [c.id, c]));
+  const g = new Map<string, { nome: string; v: number }>();
+  itens.forEach(i => {
+    const c = ida.get(i.purchase_id);
+    if (i.price == null || !c || c.purchased_on < desde) return;
+    const s = porSecaoDoMercado ? SECOES[secaoDe(i.title, escolhas)] : null;
+    const k = s ? s.id : chaveProduto(i.title);
+    if (!g.has(k)) g.set(k, { nome: s ? s.nome : i.title, v: 0 });
+    g.get(k)!.v += Number(i.price);
+  });
+  const todos = [...g.values()].sort((a, b) => b.v - a.v), resto = todos.slice(5).reduce((s, x) => s + x.v, 0);
+  const fatias = [...todos.slice(0, 5), ...(resto > 0 ? [{ nome: 'Outros', v: resto }] : [])].map(x => ({ ...x, v: Math.round(x.v * 100) / 100 }));
+  return { fatias, total: Math.round(fatias.reduce((s, x) => s + x.v, 0) * 100) / 100 };
+}
+
+/* ---------- Preços: a medida, a série e a busca (priceDetail, priceFind e mergeSuggestions do PWA) ---------- */
+/* as medidas em que o produto foi comprado, da mais recente: "Por kg", "Por litro", "Por unidade" ou a quantidade escrita */
+export function medidasDe(p: Produto) {
+  const vistos = new Map<string, string>();
+  p.vezes.forEach(v => {
+    const m = porMedida(v.preco, v.qtd);
+    if (!vistos.has(m.ck)) vistos.set(m.ck, m.ck === 'kg' ? 'Por kg' : m.ck === 'L' ? 'Por litro' : m.ck === 'un' ? 'Por unidade' : m.ck === 'pct' ? 'Por pacote' : v.qtd || 'Sem quantidade');
+  });
+  return [...vistos].map(([ck, nome]) => ({ ck, nome }));
+}
+/* a série de uma medida, da mais antiga para a mais nova. Comprado sempre no mesmo tamanho (Café 500 g), o preço do pacote vem
+   primeiro, como a pessoa pagou (packView do PWA); em 1 kg, 1 L e 1 un, ou com tamanhos diferentes, o preço por medida */
+export function serieDe(p: Produto, ck: string) {
+  const vs = p.vezes.filter(v => porMedida(v.preco, v.qtd).ck === ck).slice().reverse();
+  const m0 = lerMedida(vs[0]?.qtd), q0 = textoDaMedida(m0);
+  const pacote = !!m0.unidade && !!q0 && !['1 kg', '1 L', '1 un'].includes(q0) && vs.every(v => textoDaMedida(lerMedida(v.qtd)) === q0) && !ck.startsWith('q:');
+  const pontos = vs.map(v => {
+    const m = porMedida(v.preco, v.qtd);
+    return { dia: v.dia, loja: v.loja, marca: v.marca, qtd: v.qtd, total: v.preco, v: pacote ? v.preco : m.v, porMedida: m.v, suf: m.suf };
+  });
+  const vals = pontos.map(x => x.v);
+  return {
+    pontos,
+    pacote: pacote ? `${m0.unidade === 'L' || m0.unidade === 'ml' || m0.unidade === 'un' ? 'a embalagem' : 'o pacote'} de ${q0}` : null,
+    suf: pacote ? '' : (pontos[0]?.suf ?? ''),
+    ultimo: vals[vals.length - 1],
+    anterior: vals.length > 1 ? vals[vals.length - 2] : null,
+    primeiro: vals[0],
+    menor: Math.min(...vals),
+    maior: Math.max(...vals),
+    media: vals.reduce((s, x) => s + x, 0) / (vals.length || 1),
+  };
+}
+/* o último preço na mesma medida contra o anterior: 1 subiu, -1 baixou, 0 igual (ou sem anterior) */
+export function direcaoDoPreco(p: Produto) {
+  const a = porMedida(p.vezes[0].preco, p.vezes[0].qtd), b = p.vezes.slice(1).map(v => porMedida(v.preco, v.qtd)).find(m => m.ck === a.ck);
+  return b ? Math.sign(Math.round((a.v - b.v) * 100)) : 0;
+}
+
+/* distância de edição com teto (editDist do PWA): passou do teto, devolve teto + 1 */
+export function distancia(a: string, b: string, max: number) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let ant = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    let lo = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(ant[j] + 1, cur[j - 1] + 1, ant[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      lo = Math.min(lo, cur[j]);
+    }
+    if (lo > max) return max + 1;
+    ant = cur;
+  }
+  return ant[b.length];
+}
+/* achar um produto comprado: palavras em qualquer ordem, sem acento e no plural, também pela marca e pelo mercado ("ninho" acha o
+   Leite em pó da Ninho); sem nada, uma letra trocada ainda acha ("aroz" → Arroz). Sem busca, os mais comprados primeiro */
+export function buscarProdutos(lista: Produto[], q: string) {
+  const ws = chaveProduto(q).split(' ').filter(Boolean);
+  const maisComprados = lista.slice().sort((a, b) => b.vezes.length - a.vezes.length || a.titulo.localeCompare(b.titulo, 'pt-BR'));
+  if (!ws.length) return maisComprados;
+  const toks = (p: Produto) => chaveProduto([p.titulo, ...p.vezes.flatMap(v => [v.marca, v.loja])].filter(Boolean).join(' ')).split(' ');
+  const comPeso = maisComprados
+    .map(p => {
+      const ts = toks(p), nome = chaveProduto(p.titulo).split(' ');
+      if (!ws.every(w => ts.some(t => t.startsWith(w)))) return null;
+      return [ws.filter(w => nome.some(t => t.startsWith(w))).length, p] as const; // o que bate no nome vem antes do que bate na marca
+    })
+    .filter((x): x is readonly [number, Produto] => !!x)
+    .sort((a, b) => b[0] - a[0])
+    .map(x => x[1]);
+  if (comPeso.length) return comPeso;
+  const longas = ws.filter(w => w.length >= 4);
+  if (!longas.length) return [];
+  return maisComprados.filter(p => longas.every(w => toks(p).some(t => distancia(w, t.slice(0, w.length + 1), 1) <= 1)));
+}
+/* nomes que parecem o mesmo produto (letra trocada, junto ou separado): até 3 pares; o menos usado vira o mais usado ao juntar.
+   "Leite 1 L" e "Leite 2 L" não; os pares em "nao" (a pessoa disse Não) ficam de fora */
+export function nomesParecidos(itens: ItemCompra[], nao: string[] = []) {
+  const g = new Map<string, { chave: string; titulo: string; n: number }>();
+  itens.forEach(i => {
+    const k = chaveProduto(i.title);
+    if (!g.has(k)) g.set(k, { chave: k, titulo: i.title, n: 0 });
+    g.get(k)!.n++;
+  });
+  const ks = [...g.values()], no = new Set(nao), out: { par: string; para: (typeof ks)[number]; de: (typeof ks)[number] }[] = [];
+  for (let i = 0; i < ks.length; i++)
+    for (let j = i + 1; j < ks.length; j++) {
+      const a = ks[i], b = ks[j], L = Math.min(a.chave.length, b.chave.length);
+      if (L < 5) continue;
+      if (/\d/.test(a.chave + b.chave) && a.chave.replace(/\d/g, '') === b.chave.replace(/\d/g, '')) continue;
+      const max = L >= 9 ? 2 : 1;
+      if (distancia(a.chave, b.chave, max) > max) continue;
+      const par = [a.chave, b.chave].sort().join('~');
+      if (no.has(par)) continue;
+      const [para, de] = a.n >= b.n ? [a, b] : [b, a];
+      out.push({ par, para, de });
+    }
+  return out.slice(0, 3);
+}
