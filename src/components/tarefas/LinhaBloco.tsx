@@ -6,7 +6,8 @@ import { View } from 'react-native';
 import { LinhaItem, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import type { ItemHoje, Tarefa } from '@/dados/regras/hoje';
-import { hora } from '@/lib/datas';
+import { regraDe } from '@/dados/regras/tarefas';
+import { hojeStr, hora } from '@/lib/datas';
 import { useAcoesDaTarefa } from './acoes';
 
 type Bloco = Extract<ItemHoje, { tipo: 'bloco' }>;
@@ -61,4 +62,17 @@ export function concluirBloco(i: Bloco, concluir: ReturnType<typeof useDados>['c
   const ks = i.dentro;
   const ds = ks.map((k, n) => concluir(k, n === ks.length - 1 ? { junto: ks.slice(0, -1).map(x => x.id) } : {}));
   aviso(`${i.titulo}: ${ks.length} ${ks.length === 1 ? 'tarefa feita' : 'tarefas feitas'}`, { desfazer: () => ds.forEach(d => d()) });
+}
+
+/* concluir a mãe pela janela dela: as de dentro de hoje (ou atrasadas) que faltam, com um Desfazer só; sem nenhuma, a mãe como
+   uma tarefa comum (o círculo da mãe no PWA conclui as de dentro, nunca só a mãe) */
+export function useConcluirTarefa() {
+  const { dados, concluir } = useDados();
+  return (t: Tarefa, o: Parameters<typeof concluir>[1] = {}) => {
+    const hoje = hojeStr();
+    const ks = regraDe(t).b ? dados.tarefas.filter(x => x.status === 'open' && regraDe(x).in === t.id && x.due_date <= hoje) : [];
+    if (!ks.length) return { desfazer: concluir(t, o), n: 0 };
+    const ds = ks.map((k, i) => concluir(k, { ...o, ...(i === ks.length - 1 ? { junto: ks.slice(0, -1).map(x => x.id) } : {}) }));
+    return { desfazer: () => ds.forEach(d => d()), n: ks.length };
+  };
 }
