@@ -86,7 +86,7 @@ export default function Casa() {
       }>
       {jogo ? <CapaDaSemana ctx={ctx} aoTocar={() => setMeta(true)} /> : null}
 
-      <Comodos ctx={ctx} podeCasa={podeCasa} aoAbrir={setComodo} />
+      <Comodos ctx={ctx} podeCasa={podeCasa} aoAbrir={id => (id === 'novo' ? setComodo(id) : router.navigate({ pathname: '/comodo/[id]', params: { id } }))} />
 
       <Grupo>
         <Linha icone={ShoppingCart} titulo="Lista de compras" valor={naLista ? `${naLista} ${naLista === 1 ? 'item' : 'itens'}` : ''} aoTocar={() => router.navigate('/compras')} />
@@ -245,7 +245,7 @@ function Comodos({ ctx, podeCasa, aoAbrir }: { ctx: CtxCasa; podeCasa: boolean; 
               {/* o cartão branco com borda fina e a linha de degradê no alto, na cor do gráfico de cada cômodo (como os hábitos do Eu) */}
               <FioDoAlto de={degradeDe(cores, cor)} />
               <View className="gap-1.5">
-                <IconeComodo id={r.id} nome={r.n} tamanho={18} cor={cor} />
+                <IconeComodo id={r.id} nome={r.n} icone={r.i} tamanho={18} cor={cor} />
                 {/* nome e situação guardam sempre duas linhas: a barra fica na mesma altura em todos os cartões (344 px quebra "Área de serviço") */}
                 <Texto estilo="detalhe" className="min-h-[36px] font-semi leading-[18px]" numberOfLines={2}>
                   {r.n}
