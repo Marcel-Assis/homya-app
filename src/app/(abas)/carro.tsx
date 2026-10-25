@@ -85,7 +85,7 @@ export default function CarroTela() {
 
   if (!c || !info)
     return (
-      <Tela titulo="Carro" voltar={['Dinheiro', '/dinheiro']}>
+      <Tela titulo="Carro" voltar={['Dinheiro', '/dinheiro']} aba="dinheiro">
         <Vazio
           icone={Car}
           titulo="Nenhum carro ou moto"
@@ -125,7 +125,7 @@ export default function CarroTela() {
   const porMes = c.budget_period === 'month';
 
   return (
-    <Tela titulo={c.name || V.nome} voltar={['Dinheiro', '/dinheiro']}>
+    <Tela titulo={c.name || V.nome} voltar={['Dinheiro', '/dinheiro']} aba="dinheiro">
       {/* 1. O número que decide */}
       <Capa className="mb-4">
         <Texto estilo="rotulo" className="text-capa-texto opacity-75">

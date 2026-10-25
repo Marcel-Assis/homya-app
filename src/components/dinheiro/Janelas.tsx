@@ -766,8 +766,9 @@ function Gastos({ mes, novo, aoFechar, vista = 'tudo', inicio = 'saiu', nota, ao
 
 /* Extrato do mês (SHEETS.gastos do PWA): Saiu · Entrou · Tudo, o resumo (entrou, saiu, sobrou até agora), para onde foi e a
    lista por dia, o mais novo em cima. A linha Gastos abre em Saiu; as entradas abrem em Entrou. */
-type VistaExtrato = 'saiu' | 'entrou' | 'tudo';
-function Extrato({
+export type VistaExtrato = 'saiu' | 'entrou' | 'tudo';
+/* busca: na página dos gastos, só as linhas com essas letras no nome (sem acento, sem maiúscula) */
+export function Extrato({
   mes,
   vista,
   inicio,
@@ -775,6 +776,7 @@ function Extrato({
   aoNovo,
   aoEntrada,
   nota,
+  busca = '',
 }: {
   mes: string;
   vista: Vista;
@@ -783,6 +785,7 @@ function Extrato({
   aoNovo: () => void;
   aoEntrada?: (x: Extra | null) => void;
   nota?: string;
+  busca?: string;
 }) {
   const { dados, eu } = useDados();
   const d = useDadosDinheiro();
@@ -792,7 +795,8 @@ function Extrato({
   const [v, setV] = useState<VistaExtrato>(inicio);
   const E = useMemo(() => extratoDoMes(d, mesDinheiro(d, mes, eu ?? '', hoje, false, vista), eu ?? ''), [d, mes, eu, hoje, vista]);
   const dep = dados.membros.find(m => m.user_id === eu)?.role === 'dependent';
-  const lista = (v === 'entrou' ? E.entrou : v === 'saiu' ? E.saiu : [...E.entrou, ...E.saiu]).sort(
+  const q = semAcento(busca.trim());
+  const lista = (v === 'entrou' ? E.entrou : v === 'saiu' ? E.saiu : [...E.entrou, ...E.saiu]).filter(x => !q || semAcento(x.t).includes(q)).sort(
     (a, b) => (b.d || '9').localeCompare(a.d || '9') || String(b.at ?? '').localeCompare(String(a.at ?? '')),
   );
   const dias = [...new Set(lista.map(x => x.d))];
@@ -874,11 +878,15 @@ function Extrato({
         })
       ) : (
         <Grupo>
-          <Vazio
-            icone={v === 'entrou' ? Wallet : Receipt}
-            titulo={v === 'entrou' ? `Nada entrou em ${nomeMes(mes)}` : `Nenhum gasto em ${nomeMes(mes)}`}
-            texto={v === 'entrou' ? 'Anote um freela ou um dinheiro que entrou.' : 'Anote o que sai no dia a dia: padaria, Uber, farmácia.'}
-          />
+          {q ? (
+            <Vazio icone={Receipt} titulo={`Nada com “${busca.trim()}”`} texto={`Confira o nome ou procure em outro mês: a busca olha só ${nomeMes(mes)}.`} />
+          ) : (
+            <Vazio
+              icone={v === 'entrou' ? Wallet : Receipt}
+              titulo={v === 'entrou' ? `Nada entrou em ${nomeMes(mes)}` : `Nenhum gasto em ${nomeMes(mes)}`}
+              texto={v === 'entrou' ? 'Anote um freela ou um dinheiro que entrou.' : 'Anote o que sai no dia a dia: padaria, Uber, farmácia.'}
+            />
+          )}
         </Grupo>
       )}
       {dep ? null : v === 'entrou' ? (
@@ -890,6 +898,20 @@ function Extrato({
         </>
       )}
     </>
+  );
+}
+
+const semAcento = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/* o gasto aberto para mudar, nas páginas (Gastos e a categoria): a mesma janela do Novo gasto, com o gasto já preenchido */
+export function JanelaGasto({ g, aoFechar }: { g: Gasto | null; aoFechar: () => void }) {
+  const { dados, eu } = useDados();
+  const dep = dados.membros.find(m => m.user_id === eu)?.role === 'dependent';
+  const carro = dep ? null : carroDe(dados.carros);
+  return (
+    <Janela aberta={!!g} titulo={g?.title ?? ''} aoFechar={aoFechar}>
+      {g ? <FormGasto key={g.id} g={g} aoFim={aoFechar} carro={carro} /> : null}
+    </Janela>
   );
 }
 

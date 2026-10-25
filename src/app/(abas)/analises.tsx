@@ -85,12 +85,12 @@ export default function Analises() {
 
   if (travas.graficos)
     return (
-      <Tela titulo="Análises" voltar={['Dinheiro', '/dinheiro']}>
+      <Tela titulo="Análises" voltar={['Dinheiro', '/dinheiro']} aba="dinheiro">
         <VazioPlus titulo="Análises no Homya Plus" texto="Veja para onde foi o dinheiro, mês a mês e no ano, e quem pagou quanto." motivo="As análises e os gráficos são do Homya Plus." />
       </Tela>
     );
   return (
-    <Tela titulo="Análises" voltar={['Dinheiro', '/dinheiro']}>
+    <Tela titulo="Análises" voltar={['Dinheiro', '/dinheiro']} aba="dinheiro">
       <View className="mb-3">
         <Segmentado
           rotulo="Período"

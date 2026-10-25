@@ -4,7 +4,7 @@
    as Pagas recolhidas no fim, o que entrou (a renda), Guardar e quitar e, morando junto, os Acertos (quem deve a quem, com o Pix).
    Morando junto, o filtro Seu · Da casa · Tudo (abre no Seu, como o homya.app). As contas são as mesmas do homya.app (js/bills.js). */
 import { useEffect, useMemo, useState } from 'react';
-import { Platform, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import { Car, ChartColumn, Check, ChevronLeft, ChevronRight, Coins, FileText, House, PieChart, Plus, Receipt, Repeat, ShoppingCart, Trash2, Wallet, X } from 'lucide-react-native';
@@ -63,7 +63,9 @@ export default function Dinheiro() {
     ler<string[]>(chaveFora, []).then(setFora);
   }, [chaveFora]);
   const [pagar, setPagar] = useState<{ c: Conta; k: string } | null>(null);
-  const [gastos, setGastos] = useState<'lista' | 'novo' | 'entrou' | null>(null);
+  const [novoGasto, setNovoGasto] = useState(false);
+  /* os gastos do mês (e o extrato) são uma página: abre no mês e na visão de agora */
+  const abrirGastos = (v?: 'entrou') => router.push({ pathname: '/dinheiro/gastos', params: { mes: k, vista, ...(v ? { v } : {}) } });
   const [renda, setRenda] = useState(false);
   const [sobra, setSobra] = useState(false);
   const [verPagas, setVerPagas] = useState(false);
@@ -140,7 +142,7 @@ export default function Dinheiro() {
         rotuloConcluir={paga(x.p) ? `Desfazer o pagamento de ${x.c.title}` : `Pagar ${x.c.title}`}
         aoConcluir={() => tocarCirculo(x)}
         aoDesmarcar={() => tocarCirculo(x)}
-        aoTocar={() => setConta({ c: x.c })}
+        aoTocar={() => router.push({ pathname: '/dinheiro/conta/[id]', params: { id: x.c.id } })}
         rotuloTocar={`Abrir ${x.c.title}`}
         /* deslizar para a esquerda exclui (ou encerra a já paga), com Desfazer, como dentro da conta */
         acoes={
@@ -456,7 +458,7 @@ export default function Dinheiro() {
               aoTocar={() => router.navigate('/historico')}
             />
           )}
-          {M.gs.length ? <Linha titulo="Gastos" icone={Receipt} detalhe={n(M.gs.length, 'gasto', 'gastos')} valor={brl(M.gastos)} aoTocar={() => setGastos('lista')} /> : null}
+          {M.gs.length ? <Linha titulo="Gastos" icone={Receipt} detalhe={n(M.gs.length, 'gasto', 'gastos')} valor={brl(M.gastos)} aoTocar={() => abrirGastos()} /> : null}
           {carro ? (
             <Linha
               titulo={carro.name || 'Carro'}
@@ -468,7 +470,7 @@ export default function Dinheiro() {
           ) : !carro0 && vista !== 'casa' && !dep ? (
             <Linha titulo="Carro ou moto" icone={Car} detalhe="abastecer, troca de óleo" aoTocar={() => router.navigate('/carro')} />
           ) : null}
-          <Linha titulo="Novo gasto" icone={Plus} detalhe={M.gs.length ? undefined : 'padaria, Uber, farmácia…'} aoTocar={() => setGastos('novo')} />
+          <Linha titulo="Novo gasto" icone={Plus} detalhe={M.gs.length ? undefined : 'padaria, Uber, farmácia…'} aoTocar={() => setNovoGasto(true)} />
         </Grupo>
 
         {/* 4a. Os limites por tipo do Plano, à vista (como os orçamentos do YNAB e do Mobills): quanto já foi e quanto ainda dá */}
@@ -570,12 +572,12 @@ export default function Dinheiro() {
               />
             );
           })}
-          {M.renda > 0 ? <Linha titulo="Extrato do mês" icone={FileText} detalhe="o que entrou e o que saiu, por dia" aoTocar={() => setGastos('entrou')} /> : null}
+          {M.renda > 0 ? <Linha titulo="Extrato do mês" icone={FileText} detalhe="o que entrou e o que saiu, por dia" aoTocar={() => abrirGastos('entrou')} /> : null}
           {dep ? null : <Linha titulo="Adicionar entrada" icone={Plus} detalhe={M.xs.length ? undefined : 'freela, venda, presente…'} aoTocar={() => setEntrada({ x: null })} />}
         </Grupo>
 
         {/* Guardar e quitar: juntar dinheiro e quitar dívida, com quanto já tem e quanto falta */}
-        <GrupoGuardar vista={vista} aoAbrir={id => setObjetivo({ id })} aoNovo={() => setObjetivo({ novo: true })} />
+        <GrupoGuardar vista={vista} aoAbrir={id => router.push({ pathname: '/dinheiro/objetivo/[id]', params: { id } })} aoNovo={() => setObjetivo({ novo: true })} />
 
         {/* 7. Acertos: quem deve a quem (contas e gastos divididos, e o mercado se a casa ligou) */}
         {varios && vista !== 'eu' && k <= agora ? (
@@ -624,24 +626,15 @@ export default function Dinheiro() {
         aoFechar={() => setConta(null)}
         aoPagar={contaAPagar && !paga(contaAPagar.p) ? () => tocarCirculo(contaAPagar) : undefined}
       />
-      <JanelaPagar alvo={pagar} aoFechar={() => setPagar(null)} aoAbrirConta={c => setConta({ c })} />
-      <JanelaGastos
-        aberta={!!gastos}
-        mes={k}
-        novo={gastos === 'novo'}
-        aoFechar={() => setGastos(null)}
-        vista={vista}
-        inicio={gastos === 'entrou' ? 'entrou' : 'saiu'}
-        aoEntrada={x => setTimeout(() => setEntrada({ x }), Platform.OS === 'web' ? 0 : 400)} // no celular, uma janela não abre enquanto a outra sai
-        nota={M.parteCasa ? 'Os seus gastos da casa já estão em Sua parte da casa. Veja todos em Tudo.' : undefined}
-      />
+      <JanelaPagar alvo={pagar} aoFechar={() => setPagar(null)} aoAbrirConta={c => router.push({ pathname: '/dinheiro/conta/[id]', params: { id: c.id } })} />
+      <JanelaGastos aberta={novoGasto} mes={k} novo aoFechar={() => setNovoGasto(false)} />
       <JanelaRenda aberta={renda} mes={k} aoFechar={() => setRenda(false)} />
       <JanelaSobra
         aberta={sobra}
         mes={k}
         vista={vista}
         aoFechar={() => setSobra(false)}
-        aoExtrato={() => (setSobra(false), setTimeout(() => setGastos('lista'), Platform.OS === 'web' ? 0 : 400))}
+        aoExtrato={() => (setSobra(false), abrirGastos())}
       />
       <JanelaEntrada alvo={entrada} mes={k} vista={vista} aoFechar={() => setEntrada(null)} />
       <JanelaPix aberta={pix} aoFechar={() => setPix(false)} />
