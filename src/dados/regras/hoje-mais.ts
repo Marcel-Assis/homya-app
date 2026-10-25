@@ -8,7 +8,7 @@ import { meusAtivos, ordemDeHoje, pedeHoje } from './habitos/progresso';
 import { alimentosTexto, cfgDieta, diaDeDieta, feitas } from './habitos/dieta';
 import { minhaParte, proximas, type Filme, type ParteDoFilme } from './filmes';
 import { previsao, proximaIda, quandoMercado, type DiaMercado, type ItemLista, type ultimosPrecos } from './compras';
-import type { Estado, ItemHoje, Membro, Tarefa } from './hoje';
+import { vencimento, type Conclusao, type Conta, type Estado, type ItemHoje, type Membro, type Pagamento, type Tarefa } from './hoje';
 import { brl, diaLocal, hora } from '@/lib/datas';
 
 /* o carro da casa (o "só eu" de outra pessoa não), para quem cuida do dinheiro (o dependente não) */
@@ -64,9 +64,20 @@ export function refeicoesNoHoje(c: Ctx): ItemHoje[] {
 }
 
 /* os hábitos com registro seu hoje que já saíram do Hoje (o "Fiz hoje", o alvo do dia batido): contam como feitos no resumo da capa */
-export function habitosFeitosHoje(c: Ctx, pendentes: ItemHoje[]) {
+export function habitosFeitosHoje(c: Ctx, pendentes: ItemHoje[], feitasHoje: Conclusao[] = []) {
   const ainda = new Set(pendentes.map(i => (i.tipo === 'habito' || i.tipo === 'refeicao' ? i.g.id : '')));
-  return meusAtivos(c).filter(g => !!doDia(g, c) && !ainda.has(g.id)).length;
+  /* o hábito marcado por uma tarefa concluída hoje (Treino de pernas, Correr) já conta na conclusão: não conta duas vezes */
+  const pelaConclusao = (g: Parameters<typeof nomesDasTarefas>[0]) => nomesDasTarefas(g).some(([n]) => feitasHoje.some(f => mesmaTarefa(f.title, n)));
+  return meusAtivos(c).filter(g => !!doDia(g, c) && !ainda.has(g.id) && !pelaConclusao(g)).length;
+}
+
+/* as contas que você pagou hoje e que estavam em "Para hoje" (venciam até hoje); a adiantada do mês que vem não conta */
+export function contasPagasHoje(contas: Conta[], pagamentos: Pagamento[], eu: string | null, hoje: string) {
+  return pagamentos.filter(p => {
+    if (p.paid === false || p.paid_by !== eu || p.paid_on?.slice(0, 10) !== hoje) return false;
+    const c = contas.find(x => x.id === p.bill_id);
+    return !!c && vencimento(c, String(p.month).slice(0, 10)) <= hoje;
+  }).length;
 }
 
 /* a linha do mercado (hojeMercadoHtml do PWA), só com a lista cheia: o dia ("Mercado amanhã"; o que passou, "era 18/10" em

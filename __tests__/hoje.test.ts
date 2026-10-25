@@ -1,6 +1,7 @@
 /* O Hoje: só o que é seu, na ordem certa (venceu, com hora, sem hora), e o "Agora". Hoje é terça, 21/10/2026, 9h. */
 import { cortar, maeQueFecha, montarHoje, resumoDoDia, textoDoResumo, type Conta, type Dados, type Tarefa } from '../src/dados/regras/hoje';
-import { filmesNoHoje, linhaDoMercado } from '../src/dados/regras/hoje-mais';
+import { contasPagasHoje, filmesNoHoje, habitosFeitosHoje, linhaDoMercado } from '../src/dados/regras/hoje-mais';
+import type { Ctx as HCtx, Habito } from '../src/dados/regras/habitos';
 
 const EU = 'eu', H = '2026-10-21';
 const t = (o: Partial<Tarefa>): Tarefa => ({ id: o.title ?? 'x', household_id: 'c', title: 'x', due_date: H, due_time: null, status: 'open', assigned_to: null, private: false, recurrence_days: null, ...o });
@@ -186,4 +187,21 @@ test('dia sem nada a fazer: leva a Tarefas quando há tarefa nos próximos dias;
 test('o que está com você vem antes do que é de qualquer pessoa, no mesmo grupo', () => {
   const h = montarHoje(base({ tarefas: [t({ title: 'Da casa' }), t({ title: 'Minha', assigned_to: EU }), t({ title: 'Velha da casa', due_date: '2026-10-19' }), t({ title: 'Velha minha', due_date: '2026-10-20', assigned_to: EU })] }), EU, H, 540);
   expect(h.itens.map(i => i.titulo)).toEqual(['Velha minha', 'Velha da casa', 'Minha', 'Da casa']);
+});
+
+test('o resumo do dia não conta duas vezes o hábito marcado pela tarefa, nem a conta adiantada', () => {
+  const H = '2026-10-25';
+  const run = { id: 'r', kind: 'run', title: 'Corrida', created_by: 'eu', status: 'active', created_at: '2026-10-01', cfg: { wd: [0] } } as unknown as Habito;
+  const lido = { id: 'l', kind: 'read', title: 'Ler', created_by: 'eu', status: 'active', created_at: '2026-10-02', cfg: {} } as unknown as Habito;
+  const e = (goal_id: string) => ({ id: goal_id + '1', goal_id, user_id: 'eu', amount: 1, note: '', on_day: H, created_at: '' });
+  const c = { eu: 'eu', hoje: H, habitos: [run, lido], entradas: [e('r'), e('l')], membros: [{ user_id: 'eu', role: 'adult' }], tarefas: [], conclusoes: [] } as unknown as HCtx;
+  expect(habitosFeitosHoje(c, [])).toBe(2);
+  const correu = [{ id: 'c', task_id: 't', title: 'Correr', user_id: 'eu', completed_at: H + 'T07:00:00Z', points: 5 }] as unknown as Parameters<typeof habitosFeitosHoje>[2];
+  expect(habitosFeitosHoje(c, [], correu)).toBe(1);
+
+  const luz = { id: 'b', due_day: 20 } as unknown as Parameters<typeof contasPagasHoje>[0][number];
+  const pg = (month: string, paid_by = 'eu') => ({ id: month, bill_id: 'b', month, amount: 100, paid: true, paid_by, paid_on: H + 'T10:00:00Z' });
+  expect(contasPagasHoje([luz], [pg('2026-10-01')], 'eu', H)).toBe(1);
+  /* a de novembro paga adiantada e a que outra pessoa pagou não estavam no seu Para hoje */
+  expect(contasPagasHoje([luz], [pg('2026-11-01'), pg('2026-10-01', 'ma')], 'eu', H)).toBe(0);
 });

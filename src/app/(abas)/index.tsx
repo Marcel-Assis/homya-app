@@ -13,7 +13,7 @@ import { useAbrirAnotar } from '@/components/Anotar';
 import { JanelaFilmes } from '@/components/casa/Filmes';
 import { LinhaPedido } from '@/components/casa/Pedido';
 import { JanelaCarroFeito, JanelaConta, JanelaPagar } from '@/components/dinheiro/Janelas';
-import { BlocoAmanha, EditarHoje, LinhaDaCasa, NaCasa, PassarParaAlguem, PrimeirosPassos, ProximoPasso, ProximosDias, ResumosDeUmaVez, SuaSemana, useBlocosDoHoje, useFocoEu, usePrimeirosPassos } from '@/components/hoje/Blocos';
+import { BlocoAmanha, EditarHoje, LinhaDaCasa, NaCasa, PassarParaAlguem, PrimeirosPassos, ProximoPasso, ProximosDias, ResumosDeUmaVez, SuaSemana, useBlocosDoHoje, usePrimeirosPassos } from '@/components/hoje/Blocos';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
 import { LinhaHabito } from '@/components/eu/LinhaHabito';
 import { useSino } from '@/components/Sino';
@@ -33,10 +33,10 @@ import { feitas } from '@/dados/regras/habitos/dieta';
 import { cortar, ehMinha, montarHoje, resumoDoDia, textoDoResumo, type Conta, type ItemHoje } from '@/dados/regras/hoje';
 import { atrasadasDe, filtrar, fmtMin, previsaoDoDia } from '@/dados/regras/tarefas';
 import { segundosNaTarefa, useCronometro } from '@/dados/cronometro';
-import { carroNoHoje, filmesNoHoje, habitosFeitosHoje, habitosNoHoje, linhaDoMercado, refeicoesNoHoje } from '@/dados/regras/hoje-mais';
+import { carroNoHoje, contasPagasHoje, filmesNoHoje, habitosFeitosHoje, habitosNoHoje, linhaDoMercado, refeicoesNoHoje } from '@/dados/regras/hoje-mais';
 import type { ItemCarro } from '@/dados/regras/carro';
 import { useSessao } from '@/dados/sessao';
-import { useTela } from '@/dados/telas';
+import { useFocoEu, useTela } from '@/dados/telas';
 import { permDe } from '@/dados/regras/acesso';
 import { sobraDaVerba, totalCarrinho, ultimosPrecos } from '@/dados/regras/compras';
 import { brl, diaPorExtenso, hojeStr, saudacao } from '@/lib/datas';
@@ -193,7 +193,7 @@ export default function Hoje() {
   const R = h
     ? resumoDoDia(
         h,
-        dados.pagamentos.filter(p => p.paid !== false && p.paid_by === eu && p.paid_on?.slice(0, 10) === hojeStr()).length + (ctxH ? habitosFeitosHoje(ctxH, h.itens) : 0),
+        contasPagasHoje(dados.contas, dados.pagamentos, eu, hojeStr()) + (ctxH ? habitosFeitosHoje(ctxH, h.itens, h.feitas) : 0),
         minAgora(),
       )
     : null;
