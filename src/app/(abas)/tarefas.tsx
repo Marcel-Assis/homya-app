@@ -21,7 +21,7 @@ import { useDados } from '@/dados/dados';
 import { agrupar, comExtras, detalheDaTarefa, filtrar, porDia, type Filtro } from '@/dados/regras/tarefas';
 import { proximaIda } from '@/dados/regras/compras';
 import { projetosDe } from '@/dados/regras/projetos';
-import type { Compromisso, Tarefa } from '@/dados/regras/hoje';
+import { blocosDoHoje, type Compromisso, type Tarefa } from '@/dados/regras/hoje';
 import { diaLocal, hojeStr, hora } from '@/lib/datas';
 
 export default function Tarefas() {
@@ -58,6 +58,9 @@ export default function Tarefas() {
   );
   const abrir = { tarefa: (t: Tarefa | null, d?: string) => setAlvo({ t, dia: d }), compromisso: (e: Compromisso | null, d?: string) => setComp({ e, dia: d }), filme: (id: string) => setFilme(id) };
   const feitas = dados.conclusoes.filter(c => c.user_id === eu && diaLocal(c.completed_at) === hoje);
+  /* as de dentro já feitas hoje por qualquer pessoa da casa, riscadas dentro da mãe, como no Hoje */
+  const feitasDentro = useMemo(() => new Map(eu ? blocosDoHoje(dados, eu, hoje).blocos.map(b => [b.mae.id, b.feitas]) : []), [dados, eu, hoje]);
+  const nome = (u: string) => (u === eu ? 'você' : (dados.membros.find(m => m.user_id === u)?.display_name.split(' ')[0] ?? 'alguém'));
 
   return (
     <Tela titulo="Tarefas" voltar={de === 'casa' ? ['Casa', '/casa'] : de === 'aba' ? undefined : ['Hoje', '/']} contexto={de === 'aba' ? 'O que tem para fazer' : undefined}>
@@ -146,6 +149,17 @@ export default function Tarefas() {
                       aoTocar={() => setAlvo({ t: dados.tarefas.find(x => x.id === t.id) ?? t })}
                     />
                     <View className="pl-8">
+                      {(t.due_date === hoje ? (feitasDentro.get(t.id) ?? []) : []).map(c => (
+                        <LinhaItem
+                          key={c.id}
+                          titulo={c.title}
+                          detalhe={[`feita por ${nome(c.user_id)}`]}
+                          feito
+                          riscado
+                          rotuloConcluir={`Desmarcar ${c.title}`}
+                          aoDesmarcar={c.user_id === eu || c.logged_by === eu ? () => (desconcluir(c), aviso(`${c.title}: volta para a lista`)) : undefined}
+                        />
+                      ))}
                       {ks.map(k => (
                         <LinhaItem
                           key={k.id}

@@ -36,7 +36,22 @@ export function useAcoesDaTarefa() {
       titulo: 'Excluir',
       icone: Trash2,
       perigo: true,
-      aoTocar: () => aviso(`Excluída: ${t.title}`, { desfazer: excluir(t) }),
+      /* a que se repete (askDelRepeat do PWA): exclui todas as vezes, com Desfazer e "Só esta", que volta a tarefa e pula esta vez */
+      aoTocar: () => {
+        const desfazer = excluir(t);
+        if (!t.recurrence_days) return aviso(`Excluída: ${t.title}`, { desfazer });
+        aviso(`Excluída: ${t.title}, todas as vezes`, {
+          desfazer,
+          alt: [
+            'Só esta',
+            () => {
+              desfazer();
+              const r = pular(t);
+              if (r) aviso(`${t.title}: só esta vez saiu`, { desfazer: r.desfazer });
+            },
+          ],
+        });
+      },
     });
     return xs;
   };
