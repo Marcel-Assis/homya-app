@@ -80,7 +80,7 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
                 quanto={0.92}
                 accessibilityRole="button"
                 accessibilityLabel="Anotar"
-                onPress={anotar}
+                onPress={() => anotar()}
                 className="h-[56px] w-[56px] items-center justify-center rounded-full bg-foreground">
                 <View>
                   <IconeHomya nome="mais" cor={cores.background} de={mais} tamanho={26} />

@@ -19,7 +19,8 @@ const NOME: Record<TipoParte, [string, string]> = { tarefa: ['tarefa', 'tarefas'
   abastecer: ['abastecimento', 'abastecimentos'],
 };
 
-const Ctx = createContext<() => void>(() => {});
+/* abrir já com um texto (o exemplo dos Primeiros passos do Hoje); sem texto, o campo vazio */
+const Ctx = createContext<(texto?: string) => void>(() => {});
 export const useAbrirAnotar = () => useContext(Ctx);
 
 /* "1 tarefa e 2 compras" */
@@ -30,10 +31,10 @@ export function resumo(ps: Parte[]) {
   return xs.length > 1 ? `${xs.slice(0, -1).join(', ')} e ${xs.at(-1)}` : (xs[0] ?? '');
 }
 
-function JanelaAnotar({ aoFechar, aoIr }: { aoFechar: () => void; aoIr: (d: Destino) => void }) {
+function JanelaAnotar({ aoFechar, aoIr, inicial = '' }: { aoFechar: () => void; aoIr: (d: Destino) => void; inicial?: string }) {
   const { dados, anotar } = useDados();
   const aviso = useAviso();
-  const [texto, setTexto] = useState('');
+  const [texto, setTexto] = useState(inicial);
   const [trocas, setTrocas] = useState<Record<number, TipoParte>>({});
   const [erro, setErro] = useState<string | undefined>();
   const ctx = useMemo(() => {
@@ -140,14 +141,18 @@ function JanelaAnotar({ aoFechar, aoIr }: { aoFechar: () => void; aoIr: (d: Dest
 
 export function AnotarProvider({ children }: { children: ReactNode }) {
   const [aberta, setAberta] = useState(false);
-  const abrir = useCallback(() => setAberta(true), []);
+  const [inicial, setInicial] = useState('');
+  const abrir = useCallback((t?: string) => {
+    setInicial(t ?? '');
+    setAberta(true);
+  }, []);
   const fechar = useCallback(() => setAberta(false), []);
   const { ir, janela, fechar: fecharJanela } = useIrPara(fechar);
   return (
     <Ctx.Provider value={abrir}>
       {children}
       <Janela aberta={aberta} titulo="Anotar" aoFechar={() => setAberta(false)}>
-        {aberta ? <JanelaAnotar aoFechar={fechar} aoIr={ir} /> : null}
+        {aberta ? <JanelaAnotar aoFechar={fechar} aoIr={ir} inicial={inicial} /> : null}
       </Janela>
       <JanelasDoCriar janela={janela} aoFechar={fecharJanela} />
     </Ctx.Provider>

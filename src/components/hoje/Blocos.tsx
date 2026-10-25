@@ -16,6 +16,9 @@ import { useDados } from '@/dados/dados';
 import { chamarFuncao, gravarLinha } from '@/dados/fila';
 import { usePerfil } from '@/dados/perfil';
 import { mostraAmanha, montarAmanha } from '@/dados/regras/amanha';
+import { permDe } from '@/dados/regras/acesso';
+import { primeirosPassos, type Meta, type PrimeiroPasso } from '@/dados/regras/boasvindas';
+import { chaveMetas } from '@/dados/boasvindas';
 import { placar } from '@/dados/regras/casa';
 import { novaEtapa, paraMarcar, STEP_BORDER, trilha, type AcaoPasso } from '@/dados/regras/passo';
 import { BLOCOS_HOJE } from '@/dados/regras/telas';
@@ -49,6 +52,80 @@ export function BlocoAmanha() {
       </Pressable>
       {aberto ? abrindo(a.itens.map(i => <LinhaItem key={i.id} titulo={i.titulo} detalhe={[i.detalhe]} icone={ICONE[i.tipo]} />)) : null}
     </Grupo>
+  );
+}
+
+/* ---------- Primeiros passos (casa nova neste aparelho): até 3, das respostas do começo, logo abaixo do resumo do dia ----------
+   Somem ao completar os 3 (uma vez feitos, não voltam) ou no Dispensar, nunca por tempo. Enquanto aparecem, o Próximo passo e a
+   linha da casa esperam (welcomeOn do PWA: não há o que medir ainda) */
+export function usePrimeirosPassos() {
+  const { dados, eu, casaId } = useDados();
+  const kM = casaId ? chaveMetas(casaId) : '',
+    kV = `homya-boasvindas-${casaId}`;
+  const [metas, setMetas] = useState<Meta[] | null>(null);
+  const [visto, setVisto] = useState(true);
+  useEffect(() => {
+    if (!casaId) return;
+    ler<Meta[] | null>(kM, null).then(setMetas);
+    ler<boolean>(kV, false).then(setVisto);
+  }, [casaId, kM, kV]);
+  const xs = useMemo<PrimeiroPasso[]>(() => {
+    if (!metas || !eu) return [];
+    const m = dados.membros.find(x => x.user_id === eu);
+    const ocultos = dados.perfil.ocultos || [];
+    return primeirosPassos(metas, {
+      sozinho: dados.casa.sozinho || dados.membros.length < 2,
+      dinheiro: permDe(m, 'bills') && !ocultos.includes('bills'),
+      compras: permDe(m, 'shop'),
+      habitos: !ocultos.includes('goals'),
+      tem: {
+        tarefas: dados.tarefas.length > 0 || dados.conclusoes.length > 0,
+        compras: dados.compras.length + dados.idas.length > 0,
+        contas: dados.contas.length > 0,
+        gastos: dados.gastos.length > 0,
+        agenda: dados.compromissos.length > 0,
+        habito: dados.habitos.some(g => g.created_by === eu),
+        juntar: dados.objetivos.some(g => g.created_by === eu && g.kind === 'save'),
+      },
+    });
+  }, [metas, eu, dados]);
+  const todos = xs.length > 0 && xs.every(x => x.feito);
+  /* feito uma vez, não volta: apagar a tarefa depois não reabre os passos */
+  useEffect(() => {
+    if (todos && !visto) (setVisto(true), gravar(kV, true));
+  }, [todos, visto, kV]);
+  const dispensar = () => (setVisto(true), gravar(kV, true));
+  return visto || !xs.length || todos ? null : { xs, dispensar };
+}
+
+export function PrimeirosPassos({ p }: { p: { xs: PrimeiroPasso[]; dispensar: () => void } }) {
+  const anotar = useAbrirAnotar();
+  const router = useRouter();
+  const feitos = p.xs.filter(x => x.feito).length;
+  return (
+    <View className="mb-6">
+      <View className="mb-2 flex-row items-center px-4">
+        <Texto estilo="rotulo" tom="suave" className="flex-1" accessibilityRole="header">
+          {`Primeiros passos · ${feitos} de ${p.xs.length}`}
+        </Texto>
+        <Botao titulo="Dispensar" tipo="texto" pequeno onPress={p.dispensar} />
+      </View>
+      <Grupo className="mb-0">
+        {p.xs.map(x => (
+          <LinhaItem
+            key={x.k}
+            titulo={x.titulo}
+            feito={x.feito}
+            detalhe={[x.feito ? 'feito' : x.ex ? `ex.: ${x.ex}` : '']}
+            seta={!x.feito}
+            rotuloConcluir={x.titulo}
+            /* o passo com exemplo abre o Anotar com o exemplo, pronto para trocar; sem exemplo, o lugar certo */
+            aoTocar={x.feito ? undefined : () => (x.ex ? anotar(x.ex) : router.navigate(x.k === 'juntar' ? '/plano' : '/eu'))}
+            rotuloTocar={x.ex ? `${x.titulo}: abrir o Anotar com "${x.ex}"` : x.titulo}
+          />
+        ))}
+      </Grupo>
+    </View>
   );
 }
 

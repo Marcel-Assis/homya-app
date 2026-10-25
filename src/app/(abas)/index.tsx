@@ -13,7 +13,7 @@ import { useAbrirAnotar } from '@/components/Anotar';
 import { JanelaFilmes } from '@/components/casa/Filmes';
 import { LinhaPedido } from '@/components/casa/Pedido';
 import { JanelaCarroFeito, JanelaConta, JanelaPagar } from '@/components/dinheiro/Janelas';
-import { BlocoAmanha, EditarHoje, LinhaDaCasa, ProximoPasso, useBlocosDoHoje } from '@/components/hoje/Blocos';
+import { BlocoAmanha, EditarHoje, LinhaDaCasa, PrimeirosPassos, ProximoPasso, useBlocosDoHoje, usePrimeirosPassos } from '@/components/hoje/Blocos';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
 import { LinhaHabito } from '@/components/eu/LinhaHabito';
 import { useSino } from '@/components/Sino';
@@ -55,6 +55,7 @@ export default function Hoje() {
   const [pagarConta, setPagarConta] = useState<{ c: Conta; k: string } | null>(null);
   const [abrirConta, setAbrirConta] = useState<Conta | null>(null);
   const bloco = useBlocosDoHoje();
+  const passos = usePrimeirosPassos();
   const [alvo, setAlvo] = useState<AlvoTarefa>(null);
   const [comp, setComp] = useState<AlvoCompromisso>(null);
   const [filme, setFilme] = useState<string | null>(null);
@@ -195,7 +196,7 @@ export default function Hoje() {
         </View>
         {R && !R.total && !carregando ? (
           <View className="mt-4 flex-row">
-            <Pressable accessibilityRole="button" onPress={anotar} className="min-h-toque flex-row items-center gap-2 rounded-full bg-capa-texto px-5 active:opacity-80">
+            <Pressable accessibilityRole="button" onPress={() => anotar()} className="min-h-toque flex-row items-center gap-2 rounded-full bg-capa-texto px-5 active:opacity-80">
               <Texto estilo="botao" className="text-capa">
                 Anotar
               </Texto>
@@ -203,6 +204,9 @@ export default function Hoje() {
           </View>
         ) : null}
       </Capa>
+
+      {/* casa nova: os primeiros passos, que ensinam o Anotar */}
+      {passos ? <PrimeirosPassos p={passos} /> : null}
 
       {/* 2. O pedido que vence hoje (votação que fecha, surpresa, sequência), com a resposta na linha */}
       {P.alto ? (
@@ -264,8 +268,8 @@ export default function Hoje() {
 
       {/* 6. Planejar amanhã à noite, o Próximo passo e, no fim, a porta da Casa */}
       {bloco('amanha') ? <BlocoAmanha /> : null}
-      {bloco('passo') ? <ProximoPasso /> : null}
-      {bloco('casa') ? <LinhaDaCasa /> : null}
+      {bloco('passo') && !passos ? <ProximoPasso /> : null}
+      {bloco('casa') && !passos ? <LinhaDaCasa /> : null}
       <EditarHoje />
 
       <JanelaPagar alvo={pagarConta} aoFechar={() => setPagarConta(null)} aoAbrirConta={c => (setPagarConta(null), setAbrirConta(c))} />
