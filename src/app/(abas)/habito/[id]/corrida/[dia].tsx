@@ -6,7 +6,7 @@ import { Trash2 } from 'lucide-react-native';
 
 import { Bloco, Blocos, Capa, Grupo, Linha, Texto, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
-import { diaDaCorrida } from '@/components/eu/PaginaCorrida';
+import { diaCurto } from '@/components/eu/PaginaCorrida';
 import { useHabitos } from '@/dados/habitos';
 import { num } from '@/dados/regras/habitos';
 import { corridas, km, ritmoDoMes, ritmoSeg, segParaRitmo, tempoComoSeDigita } from '@/dados/regras/habitos/corrida';
@@ -36,7 +36,7 @@ export default function PaginaCorrida() {
     aviso(`Corrida de ${km(k)} apagada`, { desfazer });
   };
   return (
-    <Tela titulo={diaDaCorrida(e.on_day)} voltar={voltar} aba="eu">
+    <Tela titulo={diaCurto(e.on_day)} voltar={voltar} aba="eu">
       <Capa className="mb-5">
         <Texto estilo="rotulo" className="text-capa-texto opacity-75">
           Distância

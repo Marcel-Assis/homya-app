@@ -11,7 +11,7 @@ import { curto } from '@/lib/datas';
 import { LinhaPlus } from './Plus';
 
 const DIA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-export const diaDaCorrida = (d: string) => `${DIA[new Date(d + 'T12:00:00').getDay()]}, ${curto(d)}`;
+export const diaCurto = (d: string) => `${DIA[new Date(d + 'T12:00:00').getDay()]}, ${curto(d)}`;
 export const detalheDaCorrida = (e: { amount: number; note: string | null }) =>
   num(e.note) > 0 ? `${tempoComoSeDigita(num(e.note))} · ${ritmo(num(e.note), num(e.amount)).replace(' por km', '/km')}` : 'sem tempo';
 
@@ -37,7 +37,7 @@ export function Corridas({ g, c, desde }: { g: Habito; c: Ctx; desde: string | n
         {L.map(e => (
           <Linha
             key={e.id}
-            titulo={diaDaCorrida(e.on_day)}
+            titulo={diaCurto(e.on_day)}
             detalhe={detalheDaCorrida(e)}
             valor={km(num(e.amount))}
             aoTocar={() =>

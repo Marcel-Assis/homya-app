@@ -1,0 +1,79 @@
+/* A página de uma matéria (os apps de concurso, como o Estudei): o tempo da semana no alto, o total e as questões, e cada sessão com
+   os assuntos (os últimos 3 meses no Grátis); o acerto da matéria é do Plus. Voltar leva para o estudo. */
+import { View } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
+
+import { Bloco, Blocos, Capa, Grupo, Linha, Texto } from '@/components/ui';
+import { Tela } from '@/components/ui/Tela';
+import { LinhaPlus, useTravas } from '@/components/eu/Plus';
+import { diaCurto } from '@/components/eu/PaginaCorrida';
+import { useHabitos } from '@/dados/habitos';
+import { cfgDe, inicio, num, proximo } from '@/dados/regras/habitos';
+import { acerto, assuntosDe, daVez, diasTexto, ehCiclo, ESTUDO, hm, minutos, questoesDe, sessoesDaMateria } from '@/dados/regras/habitos/estudo';
+
+export default function PaginaMateria() {
+  const { id, sid } = useLocalSearchParams<{ id: string; sid: string }>();
+  const { ctx } = useHabitos();
+  const travas = useTravas();
+  const g = ctx?.habitos.find(x => x.id === id);
+  if (!ctx || !g) return null;
+  const voltar: [string, never] = [g.title, `/habito/${g.id}` as never];
+  const x = cfgDe(g, ESTUDO),
+    m = x.subj.find(s => s.id === sid);
+  if (!m)
+    return (
+      <Tela titulo="Matéria" voltar={voltar} aba="eu">
+        <Texto tom="suave">Esta matéria saiu da lista.</Texto>
+      </Tela>
+    );
+  const s0 = inicio('week', ctx.hoje),
+    semana = minutos(g, ctx, s0, proximo('week', s0), m.id),
+    T = sessoesDaMateria(g, ctx, m.id),
+    L = travas.histDesde ? T.filter(e => e.on_day >= travas.histDesde!) : T,
+    total = L.reduce((a, e) => a + num(e.amount), 0),
+    q = questoesDe(L),
+    ac = acerto(q);
+  return (
+    <Tela titulo={m.n} voltar={voltar} aba="eu">
+      <Capa className="mb-5">
+        <Texto estilo="rotulo" className="text-capa-texto opacity-75">
+          Esta semana
+        </Texto>
+        <Texto estilo="tituloGrande" className="mt-2 text-capa-texto">
+          {hm(semana)}
+        </Texto>
+        <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">
+          {ehCiclo(x) ? (daVez(g, ctx, x)?.id === m.id ? 'é a da vez no ciclo' : `peso ${m.w || 1} no ciclo`) : diasTexto(m.wd)}
+        </Texto>
+      </Capa>
+      <View className="mb-6">
+        <Blocos>
+          <Bloco className="w-[48.5%]" rotulo={travas.histDesde ? 'Em 3 meses' : 'No total'} valor={hm(total)} detalhe={`${new Set(L.map(e => e.on_day)).size} dias`} />
+          <Bloco className="w-[48.5%]" rotulo="Questões" valor={String(q.q)} detalhe={q.q ? `${q.a} certas` : 'nenhuma anotada'} quente />
+        </Blocos>
+      </View>
+      {ac != null ? (
+        travas.graficos ? (
+          <LinhaPlus titulo="O acerto nesta matéria com o Plus" motivo="O acerto de cada matéria é do Homya Plus." />
+        ) : (
+          <Grupo>
+            <Linha titulo="Acerto nesta matéria" valor={`${Math.round(ac * 100)}%`} />
+          </Grupo>
+        )
+      ) : null}
+      {L.length ? (
+        <Grupo rotulo="Cada sessão">
+          {L.map(e => (
+            <Linha
+              key={e.id}
+              titulo={diaCurto(e.on_day)}
+              detalhe={[num(e.info?.q) ? `${num(e.info?.a)} de ${num(e.info?.q)} questões` : '', assuntosDe(e).join(', ')].filter(Boolean).join(' · ') || undefined}
+              valor={hm(num(e.amount))}
+            />
+          ))}
+        </Grupo>
+      ) : null}
+      {T.length > L.length ? <LinhaPlus titulo={`Mais ${T.length - L.length} sessões antigas com o Plus`} motivo="O histórico antes de 3 meses é do Homya Plus." /> : null}
+    </Tela>
+  );
+}

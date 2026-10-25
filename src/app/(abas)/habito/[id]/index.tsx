@@ -16,6 +16,7 @@ import { Luta } from '@/components/eu/Luta';
 import { Respirar } from '@/components/eu/Respirar';
 import { Corridas, EvolucaoCorrida } from '@/components/eu/PaginaCorrida';
 import { EvolucaoLeitura, Livros } from '@/components/eu/PaginaLeitura';
+import { EvolucaoEstudo, Materias } from '@/components/eu/PaginaEstudo';
 import { useHabitos } from '@/dados/habitos';
 import { fmt, GPLU, GPER, inicio, sequencia, type Ctx, type Habito } from '@/dados/regras/habitos';
 import { diarioDaDieta, kcalDoDia } from '@/dados/regras/habitos/dieta';
@@ -63,7 +64,7 @@ export default function PaginaHabito() {
       </Pressable>
     );
   const abrirEx = (ex: string) => router.navigate({ pathname: '/habito/[id]/[ex]', params: { id: g.id, ex } });
-  const meio = g.kind === 'diet' ? 'Plano' : g.kind === 'run' ? 'Corridas' : g.kind === 'read' ? 'Livros' : 'Histórico';
+  const meio = g.kind === 'diet' ? 'Plano' : g.kind === 'run' ? 'Corridas' : g.kind === 'read' ? 'Livros' : g.kind === 'study' ? 'Matérias' : 'Histórico';
   const sair = () => (router.canGoBack() ? router.back() : router.navigate(voltar[1]));
   const ver = (so: Parameters<typeof VerHabito>[0]['so'], extra?: Partial<Parameters<typeof VerHabito>[0]>) => (
     <VerHabito
@@ -97,7 +98,7 @@ export default function PaginaHabito() {
         <Segmentado
           rotulo="Seções do hábito"
           opcoes={[
-            ['hoje', g.kind === 'gym' ? 'Treino' : 'Hoje'],
+            ['hoje', g.kind === 'gym' ? 'Treino' : g.kind === 'study' ? 'Agora' : 'Hoje'],
             ['meio', meio],
             ['evolucao', 'Evolução'],
           ]}
@@ -118,6 +119,8 @@ export default function PaginaHabito() {
           ver(['registrar'], { parte: 'plano' })
         ) : g.kind === 'read' ? (
           <Livros g={g} />
+        ) : g.kind === 'study' ? (
+          <Materias g={g} c={ctx} />
         ) : g.kind === 'run' ? (
           <Corridas g={g} c={ctx} desde={travas.histDesde} />
         ) : g.kind === 'gym' ? (
@@ -127,7 +130,7 @@ export default function PaginaHabito() {
         )
       ) : (
         <View>
-          {g.kind === 'gym' ? <EvolucaoTreino g={g} c={ctx} aoEx={abrirEx} plus={travas.graficos} /> : g.kind === 'diet' ? <EvolucaoDieta g={g} c={ctx} desde={travas.histDesde} plus={travas.graficos} /> : g.kind === 'run' ? <EvolucaoCorrida g={g} c={ctx} plus={travas.graficos} /> : g.kind === 'read' ? <EvolucaoLeitura g={g} c={ctx} plus={travas.graficos} /> : <NumerosDoMes g={g} c={ctx} />}
+          {g.kind === 'gym' ? <EvolucaoTreino g={g} c={ctx} aoEx={abrirEx} plus={travas.graficos} /> : g.kind === 'diet' ? <EvolucaoDieta g={g} c={ctx} desde={travas.histDesde} plus={travas.graficos} /> : g.kind === 'run' ? <EvolucaoCorrida g={g} c={ctx} plus={travas.graficos} /> : g.kind === 'read' ? <EvolucaoLeitura g={g} c={ctx} plus={travas.graficos} /> : g.kind === 'study' ? <EvolucaoEstudo g={g} c={ctx} plus={travas.graficos} /> : <NumerosDoMes g={g} c={ctx} />}
           {ver(['calendario', 'desempenho'])}
         </View>
       )}
