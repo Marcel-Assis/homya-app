@@ -19,7 +19,9 @@ import { LinhaHabito } from '@/components/eu/LinhaHabito';
 import { useSino } from '@/components/Sino';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
+import { LinhaAtrasadas } from '@/components/tarefas/LinhaAtrasadas';
 import { useAcoesDaTarefa } from '@/components/tarefas/acoes';
+import { useTarefas } from '@/dados/tarefas';
 import { LinhaBloco, concluirBloco } from '@/components/tarefas/LinhaBloco';
 import { Abre, Anel, Capa, Grupo, Icone, Linha, LinhaItem, SetaQueGira, Texto, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
@@ -29,7 +31,8 @@ import { useDados } from '@/dados/dados';
 import { useCtxHabitos, useHabitos } from '@/dados/habitos';
 import { feitas } from '@/dados/regras/habitos/dieta';
 import { cortar, ehMinha, montarHoje, resumoDoDia, textoDoResumo, type Conta, type ItemHoje } from '@/dados/regras/hoje';
-import { filtrar } from '@/dados/regras/tarefas';
+import { atrasadasDe, filtrar, fmtMin, previsaoDoDia } from '@/dados/regras/tarefas';
+import { segundosNaTarefa, useCronometro } from '@/dados/cronometro';
 import { carroNoHoje, filmesNoHoje, habitosFeitosHoje, habitosNoHoje, refeicoesNoHoje } from '@/dados/regras/hoje-mais';
 import type { ItemCarro } from '@/dados/regras/carro';
 import { useSessao } from '@/dados/sessao';
@@ -44,6 +47,7 @@ export default function Hoje() {
   const { dados, eu, carregando, concluir, desconcluir, pagar } = useDados();
   const aviso = useAviso();
   const acoes = useAcoesDaTarefa();
+  const { moverAtrasadas } = useTarefas();
   const anotar = useAbrirAnotar();
   const router = useRouter();
   const sino = useSino();
@@ -156,6 +160,15 @@ export default function Hoje() {
     );
 
   const resto = h?.itens ?? [];
+  /* a previsão do que falta hoje, pela média de cada tarefa, menos o cronômetro que já rodou; só quando todas têm média */
+  useCronometro(); // redesenha quando o cronômetro liga, pausa ou para
+  const prev = previsaoDoDia(
+    resto.flatMap(i => (i.tipo === 'tarefa' ? [i.t] : i.tipo === 'bloco' ? i.dentro : [])),
+    dados.conclusoes,
+    id => segundosNaTarefa(id) ?? 0,
+  );
+  const minHoje = (h?.feitas ?? []).reduce((s, c) => s + (c.minutes ?? 0), 0);
+  const atrasadas = eu ? atrasadasDe(dados.tarefas.filter(t => ehMinha(t, eu, dados.membros)), hojeStr(), eu, dados.membros) : [];
   /* o que saiu da lista hoje sem virar conclusão: as contas que você pagou hoje e os hábitos que você marcou */
   const R = h
     ? resumoDoDia(
@@ -223,7 +236,9 @@ export default function Hoje() {
       {/* 3. O resto do dia */}
       {resto.length ? (
         <View>
-          <Grupo rotulo={`Para hoje · ${resto.length}`}>
+          <Grupo rotulo={`Para hoje · ${resto.length}`} nota={prev && prev.known === prev.n ? `Previsão: ~${fmtMin(prev.min)} para o que falta hoje` : undefined}>
+            {/* as atrasadas de uma vez, no alto da lista (no PWA, no título "Para hoje") */}
+            {atrasadas.length > 1 ? <LinhaAtrasadas ts={atrasadas} mover={moverAtrasadas} /> : null}
             {(verMais ? resto : vis).map(i => (vis.includes(i) ? linha(i) : <Abre key={i.id}>{linha(i)}</Abre>))}
             {nMais ? (
               <Pressable
@@ -257,7 +272,7 @@ export default function Hoje() {
               <Icone icone={Check} tamanho={20} cor="success" />
             </View>
             <Texto className="flex-1">
-              {h.feitas.length} {h.feitas.length === 1 ? 'feita' : 'feitas'} hoje
+              {h.feitas.length} {h.feitas.length === 1 ? 'feita' : 'feitas'} hoje{minHoje ? ` · ${fmtMin(minHoje)}` : ''}
             </Texto>
             <SetaQueGira aberta={verFeitas} />
           </Pressable>

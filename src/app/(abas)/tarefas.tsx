@@ -13,6 +13,7 @@ import { JanelaIdeias } from '@/components/tarefas/Ideias';
 import { JanelaProjetos } from '@/components/tarefas/Projetos';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
+import { LinhaAtrasadas } from '@/components/tarefas/LinhaAtrasadas';
 import { useAcoesDaTarefa } from '@/components/tarefas/acoes';
 import { useTarefas } from '@/dados/tarefas';
 import { FiltroFichas, Grupo, Icone, Linha, LinhaItem, Segmentado, SetaQueGira, Texto, Vazio, Troca, abrindo, useAviso } from '@/components/ui';
@@ -237,23 +238,3 @@ export default function Tarefas() {
   );
 }
 
-/* "Passar para hoje · Para amanhã": as atrasadas que você pode mudar, de uma vez */
-function LinhaAtrasadas({ ts, mover }: { ts: Tarefa[]; mover: (ts: Tarefa[], dia: string) => () => void }) {
-  const aviso = useAviso();
-  const ir = (n: 0 | 1) => aviso(`${ts.length} atrasadas ${n ? 'para amanhã' : 'para hoje'}`, { desfazer: mover(ts, somarDias(hojeStr(), n)) });
-  return (
-    <View className="min-h-toque flex-row items-center gap-2 px-4">
-      <Texto estilo="detalhe" tom="suave" className="flex-1">{`${ts.length} atrasadas`}</Texto>
-      <Pressable accessibilityRole="button" onPress={() => ir(0)} className="min-h-toque justify-center px-2">
-        <Texto estilo="botao" tom="destaque">
-          Passar para hoje
-        </Texto>
-      </Pressable>
-      <Pressable accessibilityRole="button" onPress={() => ir(1)} className="min-h-toque justify-center px-2">
-        <Texto estilo="botao" tom="destaque">
-          Para amanhã
-        </Texto>
-      </Pressable>
-    </View>
-  );
-}
