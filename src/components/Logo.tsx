@@ -15,7 +15,7 @@ export function Simbolo({ tamanho = 40, invertido }: { tamanho?: number; inverti
   const { cores } = useTema();
   const [fundo, letra] = invertido ? [cores.background, cores.foreground] : [cores.foreground, cores.background];
   return (
-    <Svg width={tamanho} height={tamanho} viewBox="0 0 100 100" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <Svg width={tamanho} height={tamanho} viewBox="0 0 100 100">
       <Rect width={100} height={100} rx={6} fill={fundo} />
       <Path d={SIMBOLO_H} fill={letra} />
     </Svg>

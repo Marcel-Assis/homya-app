@@ -8,6 +8,7 @@ import { ChartPie, ChevronLeft, ChevronRight } from 'lucide-react-native';
 
 import { Barras, Bloco, Blocos, Grupo, Icone, Linha, LinhaItem, Rosca, FiltroFichas, Segmentado, Texto, Troca, Vazio, corDaFatia } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
+import { useTravas, VazioPlus } from '@/components/eu/Plus';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { analiseDoMes, anoDinheiro, porPessoa, type Fatia } from '@/dados/regras/analises';
@@ -37,6 +38,7 @@ export default function Analises() {
   const d = useDadosDinheiro();
   const { cores } = useTema();
   const router = useRouter();
+  const travas = useTravas();
   const q = useLocalSearchParams<{ k?: string; vista?: Vista }>();
   const hoje = hojeStr(),
     agora = mesChave(),
@@ -80,6 +82,12 @@ export default function Analises() {
     </View>
   );
 
+  if (travas.graficos)
+    return (
+      <Tela titulo="Análises" voltar={['Dinheiro', '/dinheiro']}>
+        <VazioPlus titulo="Análises no Homya Plus" texto="Veja para onde foi o dinheiro, mês a mês e no ano, e quem pagou quanto." motivo="As análises e os gráficos são do Homya Plus." />
+      </Tela>
+    );
   return (
     <Tela titulo="Análises" voltar={['Dinheiro', '/dinheiro']}>
       <View className="mb-3">

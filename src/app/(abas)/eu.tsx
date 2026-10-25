@@ -1,11 +1,11 @@
 /* Eu: como eu estou? (viewGoals e o perfil do PWA, num lugar só). No alto, o painel (components/eu/PainelEu): os três anéis
    (Hábitos, Mover, Dormir), um cartão por hábito com o toque do dia e a Constância.
-   No fim, o raro: Sua semana, Seu mês, os pausados e conquistados, as ideias e Respirar; e você (perfil e bordas, Homya Plus,
+   No fim, o raro: Sua semana, Seu mês, os pausados e conquistados, as ideias e Respirar; e você (perfil e bordas, Homya Plus, Minhas anotações,
    Ajustes, Aparência), a ajuda (Ajuda, Novidades, Fale com a gente e Mensagens da equipe) e a conta (Minhas casas, alterar a senha,
    privacidade, termos, sair e excluir o cadastro, como as lojas pedem). Hábitos desligado em Ajustes some com a parte de cima. */
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Calendar, ChartColumn, CircleHelp, Download, FileText, Gem, House, Inbox, KeyRound, Lightbulb, LogOut, MessageCircle, Megaphone, Palette, Plus, Settings, Shield, Sparkles, Trash2, Trophy, Wind } from 'lucide-react-native';
+import { Calendar, ChartColumn, CircleHelp, Download, FileText, Gem, House, Inbox, KeyRound, Lightbulb, LogOut, MessageCircle, Megaphone, NotebookPen, Palette, Plus, Settings, Shield, Sparkles, Trash2, Trophy, Wind } from 'lucide-react-native';
 
 import { Capa, Fichas, Grupo, Linha, Texto } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
@@ -16,6 +16,7 @@ import { JanelaAjustes, JanelaAparencia } from '@/components/eu/Ajustes';
 import { JanelaExcluir, JanelaSenha, abrirPrivacidade, abrirTermos, useBaixarDados } from '@/components/eu/Conta';
 import { CartaoPerfil, JanelaPerfil } from '@/components/eu/Perfil';
 import { JanelaPlanos } from '@/components/eu/Planos';
+import { JanelaNotas } from '@/components/casa/Notas';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
 import { JanelaIdeias, formDe as formDaIdeia } from '@/components/eu/JanelaIdeias';
 import { JanelaSemana, type Periodo } from '@/components/eu/JanelaSemana';
@@ -31,7 +32,8 @@ import { inicio } from '@/dados/regras/habitos';
 import { ideias, type Ideia } from '@/dados/regras/habitos/ideias';
 import { NOTAS_SEMANA, notaDa, resumoDoMes } from '@/dados/regras/habitos/mes';
 import { useSessao } from '@/dados/sessao';
-import { temSenha, useEquipe } from '@/dados/equipe';
+import { useSino } from '@/components/SinoCtx';
+import { temSenha, versaoDoApp } from '@/dados/equipe';
 import { naoVistas } from '@/dados/regras/ajuda';
 import { usePerfil } from '@/dados/perfil';
 import { bordaDe, nomeDaBorda } from '@/dados/regras/perfil';
@@ -39,12 +41,13 @@ import { PLAN_NAME } from '@/dados/regras/planos';
 
 export default function Eu() {
   const { casa, casas, sessao, sair } = useSessao();
-  const equipe = useEquipe();
+  /* a mesma equipe do sino: abrir as Novidades aqui apaga o ponto do sino também */
+  const { equipe } = useSino();
   const { dados } = useDados();
   const baixar = useBaixarDados();
   const { ctx } = useHabitos();
   const { ctx: ctxP, jogo, ligados, plano, cheio, ocultos } = usePerfil();
-  const [janela, setJanela] = useState<'' | 'casas' | 'ideias' | 'respirar' | 'ajustes' | 'aparencia' | 'excluir' | 'senha' | 'ajuda' | 'novidades' | 'fale' | 'mensagens' | 'suporte'>('');
+  const [janela, setJanela] = useState<'' | 'casas' | 'ideias' | 'respirar' | 'ajustes' | 'aparencia' | 'excluir' | 'senha' | 'ajuda' | 'novidades' | 'fale' | 'mensagens' | 'suporte' | 'notas'>('');
   const [perfil, setPerfil] = useState<'editar' | 'bordas' | null>(null);
   const [planos, setPlanos] = useState<string | null>(null);
   const [habito, setHabito] = useState<AlvoHabito>(null);
@@ -142,7 +145,8 @@ export default function Eu() {
       <CartaoPerfil aoAbrir={() => setPerfil('editar')} />
       <Grupo>
         {jogo ? <Linha titulo="Bordas e títulos" icone={Sparkles} valor={ctxP ? nomeDaBorda(bordaDe(ctxP, ctxP.eu)) : undefined} aoTocar={() => setPerfil('bordas')} /> : null}
-        {ligados ? <Linha titulo="Homya Plus" icone={Gem} valor={PLAN_NAME[plano]} aoTocar={() => setPlanos('')} /> : null}
+        {ligados ? <Linha titulo="Homya Plus" icone={Gem} valor={plano === 'plus' ? 'Ativo' : PLAN_NAME.free} aoTocar={() => setPlanos('')} /> : null}
+        <Linha titulo="Minhas anotações" icone={NotebookPen} aoTocar={() => setJanela('notas')} />
         <Linha titulo="Ajustes" icone={Settings} aoTocar={() => setJanela('ajustes')} />
         <Linha titulo="Aparência" icone={Palette} aoTocar={() => setJanela('aparencia')} />
       </Grupo>
@@ -178,6 +182,15 @@ export default function Eu() {
       <Grupo>
         <Linha icone={Trash2} titulo="Excluir cadastro" perigo aoTocar={() => setJanela('excluir')} />
       </Grupo>
+      {/* com que cadastro entrou e qual versão está usando (o que o suporte pergunta primeiro) */}
+      <View className="mb-6 items-center gap-1">
+        {sessao?.user?.email ? (
+          <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
+            {sessao.user.email}
+          </Texto>
+        ) : null}
+        <Texto estilo="detalhe" tom="suave">{`Homya · versão ${versaoDoApp()}`}</Texto>
+      </View>
 
       <JanelaHabito alvo={habito} aoFechar={() => setHabito(null)} aoRespirar={g => (setHabito(null), respirar(g))} aoLutar={g => (setHabito(null), setLuta(g))} />
       <JanelaSemana aberta={!!semana} inicial={semana ?? 'w'} key={semana ?? 'x'} aoFechar={() => setSemana(null)} aoAbrir={id => (setSemana(null), abrir(id))} />
@@ -191,6 +204,7 @@ export default function Eu() {
       <JanelaExcluir aberta={janela === 'excluir'} aoFechar={() => setJanela('')} />
       <JanelaPlanos aberta={planos != null} motivo={planos || undefined} aoFechar={() => setPlanos(null)} />
 
+      <JanelaNotas aberta={janela === 'notas'} inicio="mine" aoFechar={() => setJanela('')} />
       <JanelaCasas aberta={janela === 'casas'} aoFechar={() => setJanela('')} />
       <JanelaSenha aberta={janela === 'senha'} aoFechar={() => setJanela('')} />
       <JanelaAjuda aberta={janela === 'ajuda'} aoFechar={() => setJanela('')} aoFalar={() => setJanela('fale')} aoSuporte={() => setJanela('suporte')} />
