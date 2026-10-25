@@ -54,12 +54,14 @@ export function Tela({ titulo, contexto, cabecalho, direita, voltar, aba, childr
             {contexto ?? ''}
           </Texto>
         )}
-        {direita ?? (
-          <View className="flex-row items-center gap-2">
-            <Sino />
-            <VoceTopo />
-          </View>
-        )}
+        {/* na página dedicada, à direita uma ação só (Editar) ou nada; o sino e você ficam nas abas */}
+        {direita ??
+          (voltar ? null : (
+            <View className="flex-row items-center gap-2">
+              <Sino />
+              <VoceTopo />
+            </View>
+          ))}
       </View>
       <View className="mb-5">
         {cabecalho ?? (

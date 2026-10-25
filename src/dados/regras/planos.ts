@@ -1,46 +1,69 @@
-/* Planos Grátis, Plus e Max (js/assinatura.js do PWA), sem tela. O plano é da pessoa (user_plans); sem linha é Grátis. O Max vale
-   para a casa toda. Os limites contam o que está ativo e foi criado por você, e só valem com a chave do admin ligada
+/* Planos: Grátis e Homya Plus da casa (Gus, 25/10; antes eram Grátis, Plus e Max, como em js/assinatura.js do PWA), sem tela.
+   O plano é de quem assinou (user_plans; sem linha é Grátis) e vale para todos que moram com essa pessoa, até 6. As linhas
+   antigas de Max contam como Plus. Regra do Gus (25/10, à noite): o app é livre de usar no Grátis, com o progresso do dia e da
+   semana; análises, gráficos e históricos são do Plus; e um limite pequeno de tarefas e gastos, para o banco não crescer sem o
+   Plus. Os limites contam o que está ativo e foi criado por você, e só valem com a chave do admin ligada
    (app_config.flags.planos): desligada, tudo segue liberado. O que a pessoa já criou nunca some; no limite, só não cria mais. */
 import type { Plano } from '../dados';
 import { mesChave } from '@/lib/datas';
 
-export type Nivel = 'free' | 'plus' | 'max';
-export const PLAN_NAME: Record<Nivel, string> = { free: 'Grátis', plus: 'Plus', max: 'Max' };
-export const PLAN_MONEY = { plus: { mes: 12.9, ano: 99 }, max: { mes: 22.9, ano: 179 } };
-export const PLAN_PITCH = { plus: 'Mais espaço e todos os gráficos', max: 'Sem limites, para a casa toda' };
+export type Nivel = 'free' | 'plus';
+export const PLAN_NAME: Record<Nivel, string> = { free: 'Grátis', plus: 'Homya Plus' };
+export const PLAN_MONEY = { plus: { mes: 14.9, ano: 119.9 } };
+export const PLAN_PITCH = 'Para todo mundo da casa, até 6 pessoas';
 export const PLAN_TRIAL = 7;
-/* [chave, nome no plural, singular, Grátis, Plus] (Max: sem limite) */
+export const PLAN_MORADORES = 6;
+/* o Grátis vê só o mês atual (histórico de compras, meses de Dinheiro); os de antes ficam no Plus, e o dado continua guardado */
+export const PLAN_HIST_MESES = 0;
+/* a frase da linha que leva ao Plus no lugar dos meses de antes */
+export const FRASE_HISTORICO = 'Os meses anteriores ficam no Homya Plus. Nada é apagado.';
+/* [chave, nome no plural, singular, Grátis, Plus] */
+/* [chave, o quê, unidade, grátis, plus]: só tarefas e gastos (Gus, 25/10); o resto é livre. O Plus não tem limite */
 export const PLAN_LIMITS: [string, string, string, number, number][] = [
-  ['tasks', 'tarefas ativas', 'tarefa', 10, 50],
-  ['bills', 'contas que se repetem', 'conta', 5, 20],
-  ['notes', 'anotações', 'anotação', 5, 50],
-  ['goals', 'hábitos ativos (contando projetos e guardar)', 'hábito', 1, 5],
-  ['others', 'outras listas de compras', 'lista', 0, 3],
-  ['gastos', 'gastos por mês', 'gasto', 15, 150],
-  ['events', 'compromissos ativos', 'compromisso', 5, 30],
+  ['tasks', 'tarefas por fazer', 'tarefa', 30, Infinity],
+  ['gastos', 'gastos por mês', 'gasto', 60, Infinity],
+];
+/* a frase da janela do Plus quando o limite chega (ao criar) */
+export const fraseDoLimite = (k: string) => {
+  const L = PLAN_LIMITS.find(x => x[0] === k);
+  return L ? `No Grátis, cada pessoa tem até ${L[3]} ${L[1]}. O que você já tem continua igual; no Homya Plus não há limite.` : '';
+};
+/* o que o Plus da casa dá (o cartão) e o que o Grátis já tem (a lista embaixo). Só o que já existe no app: a planilha e as
+   paletas entram aqui quando chegarem (plus-v1.md, seção 9) */
+export const PLAN_PLUS = [
+  'Todos os gráficos e análises',
+  'O histórico completo, dos meses anteriores',
+  'Tarefas e gastos sem limite',
+  'O desempenho de cada hábito',
+  'Quem fez o quê na casa',
+];
+export const PLAN_GRATIS = [
+  'Compras, contas, hábitos e compromissos sem limite',
+  'Até 30 tarefas por fazer e 60 gastos por mês',
+  'O progresso do dia e da semana',
+  'Ranking, pontos e ligas da casa',
 ];
 export const PLAN_FAQ: [string, string][] = [
-  ['Como funcionam os 7 dias grátis?', 'Você usa tudo do plano por 7 dias sem pagar. A cobrança só vem no 8º dia, e cancelando antes nada é cobrado. Avisamos 2 dias antes.'],
-  ['O que acontece com o que eu já tenho?', 'Nada some. No Grátis, você continua vendo, marcando e pagando tudo; só não cria além do limite.'],
+  ['Como funcionam os 7 dias grátis?', 'Você usa tudo do Plus por 7 dias sem pagar. A cobrança só vem no 8º dia, e cancelando antes nada é cobrado. Avisamos 2 dias antes.'],
+  ['Quem da casa usa o Plus?', `Todo mundo que mora com quem assinou, até ${PLAN_MORADORES} pessoas. Basta uma assinatura por casa. Quem sai da casa volta ao Grátis; quem assinou leva o Plus junto.`],
+  ['O que acontece com o que eu já tenho?', 'Nada some. No Grátis, você continua criando, marcando e pagando tudo; só as análises, os gráficos e os meses anteriores ficam no Plus. No limite de tarefas ou gastos, o que já existe continua; só não dá para criar mais.'],
   ['Como cancelo?', 'Onde você assinou: na loja, pela loja; no site, em Homya Plus no seu perfil. O plano vale até o fim do período pago.'],
-  ['Vale no celular e no site?', 'Sim. O plano fica no seu cadastro: entre no site, no Android ou no iPhone e ele vem junto, pelo mesmo preço.'],
+  ['Vale no celular e no site?', 'Sim. O plano fica no cadastro de quem assinou: entre no site, no Android ou no iPhone e ele vem junto, pelo mesmo preço.'],
 ];
 export const economiaDoAnual = () => Math.round((1 - PLAN_MONEY.plus.ano / (PLAN_MONEY.plus.mes * 12)) * 100);
 
 export const planosLigados = (flags: Record<string, unknown> | null | undefined) => flags?.planos === true;
 export const planoAtivo = (p: Plano | null | undefined, agora = new Date()) => !!p && (!!p.lifetime || !p.until || new Date(p.until) > agora);
-/* o plano que vale agora: o seu, ou o Max de quem mora com você */
+/* o plano que vale agora: o seu, ou o de quem mora com você (Plus ou o Max antigo) */
 export function planoDe(eu: string, planos: Plano[] | null, membros: { user_id: string }[]): Nivel {
   const rows = (planos || []).filter(p => planoAtivo(p));
-  if (rows.some(p => p.tier === 'max' && (p.user_id === eu || membros.some(m => m.user_id === p.user_id)))) return 'max';
-  if (rows.some(p => p.user_id === eu && p.tier === 'plus')) return 'plus';
-  return 'free';
+  return rows.some(p => p.user_id === eu || membros.some(m => m.user_id === p.user_id)) ? 'plus' : 'free';
 }
 export const meuPlano = (eu: string, planos: Plano[] | null) => (planos || []).find(p => p.user_id === eu && planoAtivo(p)) || null;
 export function limite(k: string, ligado: boolean, nivel: Nivel) {
   if (!ligado) return Infinity;
   const L = PLAN_LIMITS.find(x => x[0] === k);
-  return !L || nivel === 'max' ? Infinity : nivel === 'plus' ? L[4] : L[3];
+  return !L ? Infinity : nivel === 'plus' ? L[4] : L[3];
 }
 /* quanto você já usou de cada limite, com o que o app carregou */
 export function usado(

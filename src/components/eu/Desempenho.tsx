@@ -8,12 +8,15 @@ import { hojeStr, semEmojis } from '@/lib/datas';
 import { desempenho, FAIXAS, type Faixa, type PerfOpts } from '@/dados/regras/habitos';
 import { useTema } from '@/tema/TemaProvider';
 import { corDaFatia } from '@/components/ui';
+import { LinhaPlus, useTravas } from './Plus';
 
 export function Desempenho({ o }: { o: PerfOpts }) {
   const [faixa, setFaixa] = useState<Faixa | undefined>(undefined);
   const { cores } = useTema();
+  const { graficos } = useTravas();
   const D = desempenho(o, faixa, hojeStr());
   if (!D) return null;
+  if (graficos) return <LinhaPlus titulo="Desempenho no Homya Plus" motivo="O desempenho e os gráficos dos hábitos são do Homya Plus." />;
   return (
     <View className="mb-6">
       <Texto estilo="rotulo" tom="suave" className="mb-2 ml-2">

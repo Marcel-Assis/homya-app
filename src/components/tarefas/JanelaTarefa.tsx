@@ -55,6 +55,10 @@ import {
   type TipoRepetir,
 } from '@/dados/regras/tarefas';
 import { useTarefas } from '@/dados/tarefas';
+import { JanelaPlanos } from '@/components/eu/Planos';
+import { useTravas } from '@/components/eu/Plus';
+import { usePerfil } from '@/dados/perfil';
+import { fraseDoLimite } from '@/dados/regras/planos';
 import { DoHabito } from './DoHabito';
 import { AbrirOProjeto } from './Etapa';
 import { useConcluirTarefa } from './LinhaBloco';
@@ -65,7 +69,10 @@ import { useTema } from '@/tema/TemaProvider';
 export type AlvoTarefa = { t: Tarefa | null; dia?: string } | null;
 
 export function JanelaTarefa({ alvo, aoFechar }: { alvo: AlvoTarefa; aoFechar: () => void }) {
+  const { cheio } = usePerfil();
   if (!alvo) return <Janela aberta={false} titulo="" aoFechar={aoFechar} children={null} />;
+  /* no Grátis, até 30 tarefas por fazer: a nova abre o Plus; as que já existem abrem como sempre */
+  if (!alvo.t && cheio('tasks')) return <JanelaPlanos aberta motivo={fraseDoLimite('tasks')} aoFechar={aoFechar} />;
   return <Form key={alvo.t?.id ?? `nova-${alvo.dia ?? ''}`} t={alvo.t} dia={alvo.dia} aoFechar={aoFechar} />;
 }
 
@@ -971,13 +978,14 @@ function Dentro({ t }: { t: Tarefa }) {
 /* quantas vezes foi feita e a última, com quem e quando */
 function Historico({ t }: { t: Tarefa }) {
   const { dados, eu } = useDados();
-  const h = historicoDaTarefa(t, dados.conclusoes);
+  const { histDesde } = useTravas();
+  const h = historicoDaTarefa(t, dados.conclusoes, histDesde);
   if (!h) return null;
   const hoje = hojeStr(), d = diaLocal(h.ultima.completed_at);
   const quem = h.ultima.user_id === eu ? 'você' : (dados.membros.find(m => m.user_id === h.ultima.user_id)?.display_name.split(' ')[0] ?? 'alguém');
   return (
     <Grupo>
-      <Linha icone={History} titulo={`Feita ${h.n} ${h.n === 1 ? 'vez' : 'vezes'}`} valor={`última: ${quem}, ${d === hoje ? 'hoje' : d === somarDias(hoje, -1) ? 'ontem' : curto(d)}`} />
+      <Linha icone={History} titulo={`Feita ${h.n} ${h.n === 1 ? 'vez' : 'vezes'}${histDesde ? ' este mês' : ''}`} valor={`última: ${quem}, ${d === hoje ? 'hoje' : d === somarDias(hoje, -1) ? 'ontem' : curto(d)}`} />
     </Grupo>
   );
 }

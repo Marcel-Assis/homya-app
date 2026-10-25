@@ -481,9 +481,10 @@ export const tempoDoPasso = (p: { done: boolean; s?: unknown }) => (p.done && ty
 /* o histórico na janela da tarefa (taskHistHtml do PWA): quantas vezes foi feita e a última (quem e quando).
    Conta pela própria tarefa e pelo nome, porque a que se repete ganha uma linha nova a cada vez */
 const semAcento = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-export function historicoDaTarefa(t: Pick<Tarefa, 'id' | 'title'>, cs: { task_id: string | null; title: string; user_id: string; completed_at: string }[]) {
+export function historicoDaTarefa(t: Pick<Tarefa, 'id' | 'title'>, cs: { task_id: string | null; title: string; user_id: string; completed_at: string }[], desde?: string | null) {
   const nome = semAcento(t.title);
-  const xs = cs.filter(c => c.task_id === t.id || (!!c.title && semAcento(c.title) === nome)).sort((a, b) => b.completed_at.localeCompare(a.completed_at));
+  /* desde: o primeiro dia que o Grátis vê (o mês atual); o de antes fica no Plus */
+  const xs = cs.filter(c => (c.task_id === t.id || (!!c.title && semAcento(c.title) === nome)) && (!desde || diaLocalDe(c.completed_at) >= desde)).sort((a, b) => b.completed_at.localeCompare(a.completed_at));
   return xs.length ? { n: xs.length, ultima: xs[0] } : null;
 }
 
