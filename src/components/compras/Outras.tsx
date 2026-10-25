@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, View } from 'react-native';
 import { Lock, Repeat, ShoppingBag, Check, House } from 'lucide-react-native';
-import { FRASE_HISTORICO, LinhaPlus, useTravas } from './Trava';
+import { FRASE_HISTORICO, LinhaPlus, PreviaPlus, useTravas } from './Trava';
 
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
 import { Barras, Botao, Campo, Capa, Escolha, Grupo, Icone, Janela, LinhaItem, QuemVe, Segmentado, Texto, Troca, Vazio, useAberta, useAviso } from '@/components/ui';
@@ -24,14 +24,13 @@ export function ListaOutra({ lista }: { lista: string }) {
   const aviso = useAviso();
   const [aberto, setAberto] = useState<OutroItem | null>(null);
   const [secao, setSecao] = useState<'lista' | 'comprados'>('lista');
-  const { graficos, histDesde: desde } = useTravas();
+  const { histDesde: desde } = useTravas();
   const todos = dados.outros.filter(o => o.list === lista);
   const falta = todos.filter(o => !o.done);
   const comprados = todos.filter(o => o.done).sort((a, b) => String(b.done_at ?? '').localeCompare(String(a.done_at ?? '')));
   const diaDe = (o: OutroItem) => (o.done_at ? hojeStr(new Date(o.done_at)) : '');
   const vistos = comprados.filter(o => !desde || diaDe(o) >= desde), antigos = comprados.length - vistos.length;
   const gasto = useMemo(() => gastoDaLista(dados.outros, lista, hojeStr()), [dados.outros, lista]);
-  const saiuMes = vistos.reduce((t, o) => t + (Number(o.price) > 0 ? Number(o.price) : 0), 0);
   const precos = useMemo(() => ultimosPrecos(dados.itensIdas, dados.idas), [dados.itensIdas, dados.idas]);
   const prev = previsaoOutra(dados.outros, lista, precos);
   const soEu = todos.some(o => o.private);
@@ -119,19 +118,9 @@ export function ListaOutra({ lista }: { lista: string }) {
       </>
       ) : (
         <>
-          {/* o que saiu na lista: o total do mês (livre) e as barras por mês (Plus) */}
-          {graficos ? (
-            saiuMes > 0 ? (
-              <Grupo>
-                <View className="px-4 py-4">
-                  <Texto estilo="rotulo" tom="suave">Saiu este mês</Texto>
-                  <Texto estilo="numero" className="mt-1">
-                    {brl(saiuMes)}
-                  </Texto>
-                </View>
-              </Grupo>
-            ) : null
-          ) : gasto.barras.some(b => b.v > 0) ? (
+          {/* o que saiu na lista, mês a mês, com a média (no Grátis, borrado, com o convite do Plus por cima) */}
+          {gasto.barras.some(b => b.v > 0) ? (
+            <PreviaPlus titulo={`Veja quanto sai em ${lista} por mês com o Homya Plus`} motivo="O gasto por mês de cada lista é do Homya Plus.">
             <Grupo brilho>
               <View className="px-4 py-4">
                 <Texto estilo="rotulo" tom="suave">{`${lista} em ${gasto.nome}`}</Texto>
@@ -146,8 +135,8 @@ export function ListaOutra({ lista }: { lista: string }) {
                 />
               </View>
             </Grupo>
+            </PreviaPlus>
           ) : null}
-          {graficos && gasto.barras.some(b => b.v > 0) ? <LinhaPlus titulo="O gasto por mês em barras" motivo="O gasto por mês de cada lista é do Homya Plus." /> : null}
           <Grupo rotulo={`Comprados · ${vistos.length}`}>
             {vistos.slice(0, 60).map(o => {
               const v = voltaEm(o);

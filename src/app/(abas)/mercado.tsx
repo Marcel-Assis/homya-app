@@ -13,7 +13,7 @@ import { CampoAnotar } from '@/components/compras/CampoAnotar';
 import { JanelaMercado, type PagMercado } from '@/components/compras/Mercado';
 import { JanelaNota } from '@/components/compras/NotaFiscal';
 import { JanelaPreco } from '@/components/compras/Preco';
-import { LinhaPlus, useTravas } from '@/components/compras/Trava';
+import { PreviaPlus, useTravas } from '@/components/compras/Trava';
 
 import { Botao, Campo, Fichas, Grupo, Icone, Janela, Linha, LinhaItem, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
@@ -282,13 +282,9 @@ function Passos({ i, aoMudar }: { i: ItemLista; aoMudar: (q: string | null, prec
 function Resumo({ ida, aoVer, aoFechar }: { ida: Compra; aoVer: () => void; aoFechar: () => void }) {
   const { dados } = useDados();
   const { jogo } = useJogo();
-  const r0 = resumoDaCompra(ida, dados.itensIdas, dados.idas);
+  const r = resumoDaCompra(ida, dados.itensIdas, dados.idas);
   const voces = dados.membros.length > 1;
-  /* a comparação com a última vez é análise: no Grátis, a linha do Plus no lugar (Gus, 25/10); os itens sem valor e os pontos ficam */
   const { graficos } = useTravas();
-  const comparou = !!(r0.caros || r0.baratos || r0.economia > 0);
-  const r = graficos ? { ...r0, caros: 0, baratos: 0, economia: 0 } : r0;
-  const partes = [r.caros ? n(r.caros, 'mais caro', 'mais caros') : '', r.baratos ? n(r.baratos, 'mais barato', 'mais baratos') : '', r.semValor ? `${r.semValor} sem valor` : ''].filter(Boolean);
   return (
     <>
       <View className="mb-5 flex-row items-center gap-3 px-2">
@@ -300,16 +296,24 @@ function Resumo({ ida, aoVer, aoFechar }: { ida: Compra; aoVer: () => void; aoFe
           <Texto tom="suave">{[n(ida.item_count, 'item', 'itens'), ida.store].filter(Boolean).join(' · ')}</Texto>
         </View>
       </View>
-      {partes.length || r.economia > 0 || jogo ? (
-        <Grupo nota={r.caros || r.baratos ? 'Comparado com a última compra de cada produto, na mesma medida (kg, litro ou unidade).' : undefined}>
-          {r.caros ? <Linha icone={TrendingUp} titulo={n(r.caros, 'ficou mais caro', 'ficaram mais caros')} /> : null}
-          {r.baratos ? <Linha icone={TrendingDown} titulo={n(r.baratos, 'ficou mais barato', 'ficaram mais baratos')} /> : null}
-          {r.economia > 0 ? <Linha icone={TrendingDown} titulo={`${voces ? 'Vocês economizaram' : 'Você economizou'} ${brl(r.economia)}`} detalhe="em relação à última vez" /> : null}
+      {/* o que mudou de preço desde a última vez é análise: no Grátis, borrado, com o convite do Plus por cima (Gus, 25/10) */}
+      {r.caros || r.baratos || r.economia > 0 ? (
+        <PreviaPlus titulo="Veja o que mudou de preço com o Homya Plus" motivo="A comparação com a última compra é do Homya Plus.">
+          <View className={graficos ? 'min-h-[180px]' : undefined}>
+            <Grupo nota={r.caros || r.baratos ? 'Comparado com a última compra de cada produto, na mesma medida (kg, litro ou unidade).' : undefined}>
+              {r.caros ? <Linha icone={TrendingUp} titulo={n(r.caros, 'ficou mais caro', 'ficaram mais caros')} /> : null}
+              {r.baratos ? <Linha icone={TrendingDown} titulo={n(r.baratos, 'ficou mais barato', 'ficaram mais baratos')} /> : null}
+              {r.economia > 0 ? <Linha icone={TrendingDown} titulo={`${voces ? 'Vocês economizaram' : 'Você economizou'} ${brl(r.economia)}`} detalhe="em relação à última vez" /> : null}
+            </Grupo>
+          </View>
+        </PreviaPlus>
+      ) : null}
+      {r.semValor || jogo ? (
+        <Grupo>
           {r.semValor ? <Linha icone={Receipt} titulo={n(r.semValor, 'item sem valor', 'itens sem valor')} detalhe="Dá para pôr o preço na compra" /> : null}
           {jogo ? <Linha icone={Zap} titulo={`+${r.pontos} pts`} detalhe="para a meta da casa" /> : null}
         </Grupo>
       ) : null}
-      {graficos && comparou ? <LinhaPlus titulo="O que mudou de preço desde a última vez" motivo="A comparação com a última compra é do Homya Plus." /> : null}
       <Botao titulo="Pronto" onPress={aoFechar} />
       <Botao titulo="Ver a compra" tipo="texto" className="mt-2" onPress={aoVer} />
     </>

@@ -7,7 +7,7 @@ import { View } from 'react-native';
 import { Capa, Fichas, Grupo, Linha, PrecoNoTempo, Texto } from '@/components/ui';
 import { medidasDe, precoPorLoja, serieDe, type Produto } from '@/dados/regras/compras';
 import { brl, curto, diaFalado } from '@/lib/datas';
-import { FRASE_HISTORICO, LinhaPlus, useTravas } from './Trava';
+import { FRASE_HISTORICO, LinhaPlus, PreviaPlus, useTravas } from './Trava';
 
 export function PaginaProduto({ prod }: { prod: Produto }) {
   const { graficos, histDesde: desde } = useTravas();
@@ -46,11 +46,9 @@ export function PaginaProduto({ prod }: { prod: Produto }) {
         </View>
       ) : null}
 
-      {/* o que quer dizer (Plus): a variação, menor, maior e média, por mercado e o gráfico */}
-      {uma ? null : graficos ? (
-        <LinhaPlus titulo="O gráfico do preço e onde está mais barato" motivo="O gráfico do preço e a comparação entre mercados são do Homya Plus." />
-      ) : (
-        <>
+      {/* o que quer dizer (Plus; no Grátis, borrado): a variação, menor, maior e média, por mercado e o gráfico */}
+      {uma ? null : (
+        <PreviaPlus titulo="Veja o preço no tempo e onde está mais barato com o Homya Plus" motivo="O gráfico do preço e a comparação entre mercados são do Homya Plus.">
           <Grupo brilho rotulo={`Preço no tempo · média ${fm(s.media)}`}>
             <View className="px-4 py-4">
               <PrecoNoTempo
@@ -60,6 +58,9 @@ export function PaginaProduto({ prod }: { prod: Produto }) {
               />
             </View>
           </Grupo>
+          {/* no Grátis, a prévia é só o gráfico borrado: o resto daria uma prévia longa demais, e o convite já diz o que vem */}
+          {graficos ? null : (
+          <>
           <Grupo>
             {s.anterior != null ? <Linha titulo="Desde a compra anterior" valor={dif(s.ultimo, s.anterior)} /> : null}
             <Linha titulo="Desde a primeira compra" valor={dif(s.ultimo, s.primeiro)} />
@@ -78,7 +79,9 @@ export function PaginaProduto({ prod }: { prod: Produto }) {
               ))}
             </Grupo>
           ) : null}
-        </>
+          </>
+          )}
+        </PreviaPlus>
       )}
 
       {/* o que aconteceu (livre): cada compra do mês; as de antes no Plus */}

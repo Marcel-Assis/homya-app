@@ -10,7 +10,7 @@ import { ChartLine, ChartPie, Search, Store } from 'lucide-react-native';
 
 import { Barras, Botao, Campo, Grupo, Janela, Linha, LinhaItem, Rosca, Segmentado, Texto, Vazio, Troca, corDaFatia, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
-import { FRASE_HISTORICO, LinhaPlus, useTravas } from '@/components/compras/Trava';
+import { FRASE_HISTORICO, LinhaPlus, PreviaPlus, useTravas } from '@/components/compras/Trava';
 import { useRouter } from 'expo-router';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
@@ -56,7 +56,7 @@ export default function Historico() {
   useEffect(() => void ler<string[]>('homya-juntar-nao', []).then(setNao), []);
   const parecidos = useMemo(() => nomesParecidos(dados.itensIdas, nao), [dados.itensIdas, nao]);
   const ano = new Date().getFullYear();
-  const lojas = useMemo(() => ondeMaisBarato(idasVistas, dados.itensIdas, hojeStr()), [idasVistas, dados.itensIdas]);
+  const lojas = useMemo(() => ondeMaisBarato(dados.idas, dados.itensIdas, hojeStr()), [dados.idas, dados.itensIdas]);
 
   return (
     <Tela titulo="Histórico" voltar={['Compras', '/compras']}>
@@ -78,8 +78,8 @@ export default function Historico() {
           meses.length ? (
             <>
             {/* o mercado do mês: o que saiu, a comparação até o mesmo dia e as barras dos últimos 4 meses (a média é dos meses fechados);
-               no Grátis sai inteiro: o total do mês já está no rótulo do mês, logo abaixo, e o resto é do Plus */}
-            {graficos ? null : (
+               no Grátis, borrado, com o convite do Plus por cima */}
+            <PreviaPlus titulo="Veja o seu mês no mercado com o Homya Plus" motivo="Os gráficos e as comparações do mercado são do Homya Plus.">
             <Grupo brilho>
               <View className="px-4 py-4">
                 <Texto estilo="rotulo" tom="suave">{`Mercado em ${mes.nome}`}</Texto>
@@ -101,7 +101,7 @@ export default function Historico() {
                     />
               </View>
             </Grupo>
-            )}
+            </PreviaPlus>
             {meses.map(([m, cs]) => {
               const saiu = cs.reduce((s, c) => s + Number(c.total || 0), 0), nm = nomeMes(m + '-01');
               return (
@@ -120,14 +120,14 @@ export default function Historico() {
               );
             })}
             {antigas ? <LinhaPlus titulo={n(antigas, 'compra dos meses anteriores', 'compras dos meses anteriores')} motivo={FRASE_HISTORICO} /> : null}
-            {graficos ? <LinhaPlus titulo="O mês em barras e para onde foi o dinheiro" motivo="Os gráficos e as comparações do mercado são do Homya Plus." /> : null}
             {/* Ver mais (nível 3): para onde foi o dinheiro nos últimos 30 dias, por produto ou por seção */}
-            {!graficos && (foi.total > 0 || maisAberto) ? (
+            {foi.total > 0 || maisAberto ? (
               <Grupo>
                 <Linha icone={ChartPie} titulo={maisAberto ? 'Ver menos' : 'Ver mais'} aoTocar={() => setMaisAberto(!maisAberto)} />
               </Grupo>
             ) : null}
-            {!graficos && maisAberto ? (
+            {maisAberto ? (
+              <PreviaPlus titulo="Veja para onde foi o dinheiro com o Homya Plus" motivo="Os gráficos e as comparações do mercado são do Homya Plus.">
               <Grupo brilho rotulo="Para onde foi o dinheiro · últimos 30 dias">
                 <View className="gap-4 px-4 py-4">
                   <Segmentado
@@ -158,6 +158,7 @@ export default function Historico() {
                   <LinhaItem key={f.nome} titulo={f.nome} marca={f.nome === 'Outros' && i === 5 ? corDaFatia(cores, i, true) : i > 3 ? corDaFatia(cores, i, false) : degradeDe(cores, `grafico-${i + 1}` as Cor)[0]} direita={`${brl(f.v)} · ${Math.round((f.v / foi.total) * 100)}%`} />
                 ))}
               </Grupo>
+              </PreviaPlus>
             ) : null}
             </>
           ) : (
@@ -168,7 +169,8 @@ export default function Historico() {
         ) : (
           <>
             {/* onde sai mais barato: só os produtos comprados em dois mercados ou mais, pelo último preço, na mesma medida */}
-            {!busca && !graficos && lojas.linhas.length >= 2 ? (
+            {!busca && lojas.linhas.length >= 2 ? (
+              <PreviaPlus titulo="Veja onde sai mais barato com o Homya Plus" motivo="Os gráficos e as comparações do mercado são do Homya Plus.">
               <Grupo
                 rotulo={lojas.melhor ? `Onde sai mais barato: ${lojas.melhor.nome}` : 'Por mercado'}
                 nota={
@@ -187,6 +189,7 @@ export default function Historico() {
                   />
                 ))}
               </Grupo>
+              </PreviaPlus>
             ) : null}
             {/* nomes que parecem o mesmo produto: Juntar faz o menos usado virar o outro (histórico, lista e frequentes) */}
             {!busca && parecidos.length ? (
