@@ -95,7 +95,13 @@ function CapaDoProjeto({ g }: { g: Habito }) {
 function useDetalhe() {
   const { dados, eu } = useDados();
   const hoje = hojeStr();
-  return (x: Etapa) => [x.u ? (x.u === eu ? 'você' : (dados.membros.find(m => m.user_id === x.u)?.display_name.split(' ')[0] ?? '')) : '', textoDoPrazo(x.d, hoje)].filter(Boolean);
+  /* o prazo vencido vem primeiro, para a cor de atrasado ficar nele; o "fazendo" do Quadro antes de quem faz */
+  return (x: Etapa, fazendo = false) => {
+    const quem = x.u ? (x.u === eu ? 'você' : (dados.membros.find(m => m.user_id === x.u)?.display_name.split(' ')[0] ?? '')) : '';
+    const prazo = textoDoPrazo(x.d, hoje);
+    const late = !!x.d && x.d < hoje;
+    return [late ? prazo : '', fazendo && x.s === 'doing' ? 'fazendo' : '', quem, late ? '' : prazo].filter(Boolean).slice(0, 2);
+  };
 }
 
 function Etapas({ g }: { g: Habito }) {
@@ -118,7 +124,7 @@ function Etapas({ g }: { g: Habito }) {
           <LinhaItem
             key={x.id}
             titulo={x.t}
-            detalhe={[...(x.s === 'doing' ? ['fazendo'] : []), ...detalhe(x)].slice(0, 2)}
+            detalhe={detalhe(x, true)}
             estado={x.d && x.d < hojeStr() ? 'atrasado' : 'normal'}
             rotuloConcluir={`Marcar ${x.t}`}
             aoConcluir={aberto ? () => aviso(`Etapa feita: ${x.t}`, { desfazer: registrar(g, 1, { note: x.id }).desfazer }) : undefined}
@@ -227,7 +233,8 @@ function Notas({ g }: { g: Habito }) {
         multiline
         maxLength={2000}
         editable={dono}
-        className="min-h-[160px]"
+        className="min-h-[160px] rounded-lg"
+        textAlignVertical="top"
       />
       <Texto estilo="detalhe" tom="suave" className="mt-2 px-2">
         {dono ? 'Fica salvo ao sair do campo. Quem vê o projeto vê as notas.' : 'Só quem criou o projeto muda as notas.'}
@@ -246,14 +253,6 @@ function Atividade({ g }: { g: Habito }) {
   const nome = (uid: string | null) => (uid === eu ? 'Você' : (dados.membros.find(m => m.user_id === uid)?.display_name.split(' ')[0] ?? 'Alguém'));
   return (
     <>
-      {gratis ? (
-        <VerComPlus titulo="Ritmo e previsão de fim" motivo="O ritmo das etapas e quando o projeto deve terminar são do Homya Plus." />
-      ) : (
-        <Grupo rotulo="Ritmo">
-          <Linha titulo="Etapas por semana" valor={R.porSemana ? String(Math.round(R.porSemana * 10) / 10).replace('.', ',') : '0'} />
-          <Linha titulo="Deve terminar" valor={!R.faltam ? 'tudo feito' : R.fim ? `por volta de ${curto(R.fim)}` : 'faça uma etapa para prever'} />
-        </Grupo>
-      )}
       <Grupo rotulo="Feito">
         {A.lista.length ? (
           A.lista.map(({ x, st }) => <Linha key={x.id} titulo={x.t} valor={`${nome(st!.uid)}, ${curto(st!.dia)}`} />)
@@ -264,6 +263,14 @@ function Atividade({ g }: { g: Habito }) {
         )}
       </Grupo>
       {A.antes ? <VerComPlus titulo={`Mais ${A.antes} de antes de 3 meses`} motivo="O histórico de antes de 3 meses é do Homya Plus." /> : null}
+      {gratis ? (
+        <VerComPlus titulo="Ritmo e previsão de fim" motivo="O ritmo das etapas e quando o projeto deve terminar são do Homya Plus." />
+      ) : (
+        <Grupo rotulo="Ritmo">
+          <Linha titulo="Etapas por semana" valor={R.porSemana ? String(Math.round(R.porSemana * 10) / 10).replace('.', ',') : '0'} />
+          <Linha titulo="Deve terminar" valor={!R.faltam ? 'tudo feito' : R.fim ? `por volta de ${curto(R.fim)}` : 'faça uma etapa para prever'} />
+        </Grupo>
+      )}
     </>
   );
 }

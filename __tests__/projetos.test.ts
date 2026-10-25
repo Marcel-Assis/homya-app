@@ -1,5 +1,6 @@
 /* Projetos (Tarefas › Projetos): as etapas feitas à mão ou pela tarefa ligada, o progresso e o formulário. */
 import { atividadeDoProjeto, estadoDaEtapa, lerProjeto, progressoDoProjeto, projetoDaTarefa, projetosDe, quadroDoProjeto, ritmoDoProjeto, textoDoPrazo, trocarEtapa } from '../src/dados/regras/projetos';
+import type { Etapa } from '../src/dados/regras/projetos';
 import type { Entrada, Habito } from '../src/dados/regras/habitos/base';
 import type { Conclusao } from '../src/dados/regras/hoje';
 
@@ -35,12 +36,12 @@ test('o formulário pede nome e 2 etapas; a etapa igual mantém o id', () => {
 });
 
 test('a etapa guarda prazo, quem faz e o fazendo ao mudar o nome', () => {
-  const r = lerProjeto('Reformar', ['Escolher o piso', 'Pintar'], [{ id: 'a', t: 'Escolher o piso', d: '2026-10-30', u: 'ma', s: 'doing' }], () => 'nnnnnnnnnn');
+  const r = lerProjeto('Reformar', ['Escolher o piso', 'Pintar'], [{ id: 'a', t: 'Escolher o piso', d: '2026-10-30', u: 'ma', s: 'doing' } as Etapa], () => 'nnnnnnnnnn');
   expect(r.steps?.[0]).toMatchObject({ id: 'a', d: '2026-10-30', u: 'ma', s: 'doing' });
 });
 
 test('o quadro: a fazer, fazendo e feito; trocar de coluna tira o campo vazio', () => {
-  const x = g({ steps: [{ id: 'a', t: 'Piso' }, { id: 'b', t: 'Pintar', s: 'doing' }, { id: 'c', t: 'Luz' }] });
+  const x = g({ steps: [{ id: 'a', t: 'Piso' }, { id: 'b', t: 'Pintar', s: 'doing' }, { id: 'c', t: 'Luz' }] as Etapa[] });
   const Q = quadroDoProjeto(progressoDoProjeto(x, [e('c')], []));
   expect([Q.fazer, Q.fazendo, Q.feito].map(l => l.map(y => y.x.id))).toEqual([['a'], ['b'], ['c']]);
   expect(trocarEtapa(x.steps as never, 'b', { s: null })[1]).toEqual({ id: 'b', t: 'Pintar' });
