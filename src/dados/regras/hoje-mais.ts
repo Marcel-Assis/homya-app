@@ -102,7 +102,10 @@ export function linhaDoMercado(m: DiaMercado, lista: ItemLista[], precos: Return
 /* as etapas de projeto que vencem hoje ou já venceram, suas ou sem quem faz (Gus, 25/10): "Para hoje" com o nome do projeto e,
    na vencida, "venceu 20/10" em vermelho */
 export function etapasNoHoje(gs: Habito[], eu: string, hoje: string, es: Entrada[], cs: Conclusao[]): ItemHoje[] {
-  return etapasDeHoje(gs, eu, hoje, es, cs).map(({ g, x, atrasada }) => ({
+  /* a ligada a uma tarefa fica de fora: a tarefa já está em Tarefas (e no Hoje) e, concluída, marca a etapa sozinha */
+  return etapasDeHoje(gs, eu, hoje, es, cs)
+    .filter(({ x }) => x.link?.k !== 'task')
+    .map(({ g, x, atrasada }) => ({
     tipo: 'etapa',
     id: `etapa:${g.id}:${x.id}`,
     titulo: x.t,

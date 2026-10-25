@@ -220,4 +220,7 @@ test('a etapa de projeto que vence hoje ou venceu entra em Para hoje, com o nome
   expect(etapasNoHoje([p], 'eu', H, [feita], []).map(i => i.titulo)).toEqual(['Pintar']);
   expect(etapasFeitasHoje([p], 'eu', H, [feita], [])).toBe(1);
   expect(etapasFeitasHoje([p], 'eu', H, [{ ...feita, user_id: 'ma' }], [])).toBe(0);
+  /* ligada a uma tarefa: a tarefa já representa a etapa, então não aparece duas vezes */
+  const ligada = { ...p, steps: [{ id: 'a', t: 'Piso', d: H, link: { k: 'task', title: 'Piso', at: H } }] } as unknown as Habito;
+  expect(etapasNoHoje([ligada], 'eu', H, [], [])).toEqual([]);
 });
