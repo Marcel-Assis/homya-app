@@ -276,3 +276,29 @@ export function cortar(itens: ItemHoje[]) {
   const vis = itens.filter(i => fixa(i) || sobra-- > 0);
   return itens.length - vis.length <= 1 ? { vis: itens, resto: 0 } : { vis, resto: itens.length - vis.length };
 }
+
+/* o resumo do dia na capa do Hoje (Gus, 25/10): quanto do que é seu hoje já foi feito e o que ainda espera você.
+   feitasFora: o que saiu da lista hoje sem virar conclusão (a conta paga hoje por você, o hábito marcado hoje).
+   O compromisso e o filme lembram, não se fazem: ficam fora da conta, mas podem ser a próxima coisa com hora */
+export type Resumo = { feitas: number; total: number; venceu: number; proxima: ItemHoje | null; primeira: ItemHoje | null };
+const pesoDe = (i: ItemHoje) => (i.tipo === 'atrasadas' ? i.n : i.tipo === 'compromisso' || i.tipo === 'filme' ? 0 : 1);
+export function resumoDoDia(h: Hoje, feitasFora: number, agoraMin: number): Resumo {
+  const falta = h.itens.reduce((s, i) => s + pesoDe(i), 0),
+    feitas = h.feitas.length + feitasFora;
+  const venceu = h.itens.filter(i => i.estado === 'atrasado').reduce((s, i) => s + pesoDe(i), 0);
+  const proxima = h.itens.find(i => i.hora && i.estado !== 'atrasado' && minutosDe(i.hora) >= agoraMin) ?? null;
+  return { feitas, total: feitas + falta, venceu, proxima, primeira: h.itens.find(i => pesoDe(i) > 0) ?? null };
+}
+/* o título e a linha do que espera: "3 de 8 feitas" e "1 venceu · depois: Dentista, 15h30"; sem nada vencido nem com hora, por onde começar */
+export function textoDoResumo(r: Resumo) {
+  const titulo = !r.total ? 'Seu dia está livre' : r.feitas >= r.total ? 'Tudo feito por hoje' : !r.feitas ? `${r.total} para hoje` : `${r.feitas} de ${r.total} feitas`;
+  const espera = [r.venceu ? `${r.venceu} ${r.venceu === 1 ? 'venceu' : 'venceram'}` : '', r.proxima ? `depois: ${r.proxima.titulo}, ${hora(r.proxima.hora!)}` : ''].filter(Boolean).join(' · ');
+  const linha = !r.total
+    ? 'Anote o que precisa fazer, comprar ou pagar.'
+    : r.feitas >= r.total
+      ? r.proxima
+        ? espera
+        : `Você fez ${r.feitas} hoje. Bom trabalho.`
+      : espera || (r.primeira ? `Comece por: ${r.primeira.titulo}` : '');
+  return { titulo, linha };
+}

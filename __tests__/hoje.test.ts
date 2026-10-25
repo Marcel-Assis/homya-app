@@ -1,5 +1,5 @@
 /* O Hoje: só o que é seu, na ordem certa (venceu, com hora, sem hora), e o "Agora". Hoje é terça, 21/10/2026, 9h. */
-import { cortar, montarHoje, type Conta, type Dados, type Tarefa } from '../src/dados/regras/hoje';
+import { cortar, montarHoje, resumoDoDia, textoDoResumo, type Conta, type Dados, type Tarefa } from '../src/dados/regras/hoje';
 import { filmesNoHoje } from '../src/dados/regras/hoje-mais';
 
 const EU = 'eu', H = '2026-10-21';
@@ -104,4 +104,24 @@ test('o dia da faxina mostra quantos passos são seus e ainda faltam', () => {
   const fax = t({ title: 'Dia da faxina', due_time: '09:00', subtasks: [{ id: 'a', t: 'Banheiro', done: false, u: EU }, { id: 'b', t: 'Cozinha', done: false, u: 'ma' }, { id: 'c', t: 'Pó', done: true, u: EU }, { id: 'd', t: 'Lixo', done: false, u: EU }] });
   const L = montarHoje(base({ tarefas: [fax] }), EU, H, 8 * 60).itens.find(i => i.id === fax.id)!;
   expect(L.detalhe).toEqual(['9h', '2 passos seus']);
+});
+
+test('resumo do dia: o que já foi feito, o que venceu e a próxima com hora; o compromisso não conta como coisa a fazer', () => {
+  const d = base({
+    tarefas: [t({ title: 'Ontem', due_date: '2026-10-20' }), t({ title: 'Cedo', due_time: '07:00:00' }), t({ title: 'Remédio', due_time: '21:00:00' }), t({ title: 'Sem hora' })],
+    compromissos: [{ id: 'e', title: 'Dentista', on_day: H, at_time: '15:30:00', end_day: null, private: false, created_by: 'ma', yearly: false }],
+    conclusoes: [{ id: 'k', task_id: 'z', title: 'Louça', user_id: EU, completed_at: '2026-10-21T08:00:00' }, { id: 'k2', task_id: 'y', title: 'Sala', user_id: 'ma', completed_at: '2026-10-21T08:00:00' }],
+  });
+  const r = resumoDoDia(montarHoje(d, EU, H, 540), 1, 540);
+  expect(r).toMatchObject({ feitas: 2, total: 6, venceu: 1 });
+  expect(r.proxima?.titulo).toBe('Dentista');
+  expect(textoDoResumo(r)).toEqual({ titulo: '2 de 6 feitas', linha: '1 venceu · depois: Dentista, 15h30' });
+});
+
+test('resumo do dia: nada feito, tudo feito e o dia livre', () => {
+  const h = montarHoje(base({ tarefas: [t({ title: 'Sem hora' })] }), EU, H, 540);
+  expect(textoDoResumo(resumoDoDia(h, 0, 540))).toEqual({ titulo: '1 para hoje', linha: 'Comece por: Sem hora' });
+  const feito = montarHoje(base({ conclusoes: [{ id: 'k', task_id: 'z', title: 'Louça', user_id: EU, completed_at: '2026-10-21T08:00:00' }] }), EU, H, 540);
+  expect(textoDoResumo(resumoDoDia(feito, 0, 540))).toEqual({ titulo: 'Tudo feito por hoje', linha: 'Você fez 1 hoje. Bom trabalho.' });
+  expect(textoDoResumo(resumoDoDia(montarHoje(base({}), EU, H, 540), 0, 540)).titulo).toBe('Seu dia está livre');
 });

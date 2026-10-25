@@ -14,27 +14,25 @@ import { JanelaFilmes } from '@/components/casa/Filmes';
 import { LinhaPedido } from '@/components/casa/Pedido';
 import { JanelaCarroFeito, JanelaConta, JanelaPagar } from '@/components/dinheiro/Janelas';
 import { BlocoAmanha, EditarHoje, LinhaDaCasa, ProximoPasso, useBlocosDoHoje } from '@/components/hoje/Blocos';
-import { IconeHomya } from '@/components/IconesHomya';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
 import { LinhaHabito } from '@/components/eu/LinhaHabito';
 import { useSino } from '@/components/Sino';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
 import { useAcoesDaTarefa } from '@/components/tarefas/acoes';
-import { Abre, Capa, Grupo, Icone, Linha, LinhaItem, SetaQueGira, Texto, Vazio, useAviso } from '@/components/ui';
+import { Abre, Anel, Capa, Grupo, Icone, Linha, LinhaItem, SetaQueGira, Texto, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { pedidosDoHoje } from '@/dados/regras/pedidos';
 import { MOEDAS } from '@/dados/regras/dinheiro';
 import { useDados } from '@/dados/dados';
 import { useCtxHabitos, useHabitos } from '@/dados/habitos';
 import { feitas } from '@/dados/regras/habitos/dieta';
-import { cortar, ehMinha, montarHoje, type Conta, type ItemHoje } from '@/dados/regras/hoje';
+import { cortar, ehMinha, montarHoje, resumoDoDia, textoDoResumo, type Conta, type ItemHoje } from '@/dados/regras/hoje';
 import { filtrar } from '@/dados/regras/tarefas';
-import { carroNoHoje, filmesNoHoje, habitosNoHoje, refeicoesNoHoje } from '@/dados/regras/hoje-mais';
+import { carroNoHoje, filmesNoHoje, habitosFeitosHoje, habitosNoHoje, refeicoesNoHoje } from '@/dados/regras/hoje-mais';
 import type { ItemCarro } from '@/dados/regras/carro';
 import { useSessao } from '@/dados/sessao';
 import { brl, diaPorExtenso, hojeStr, saudacao } from '@/lib/datas';
-import { useTema } from '@/tema/TemaProvider';
 
 const minAgora = () => new Date().getHours() * 60 + new Date().getMinutes();
 /* o valor da conta na linha e no Agora: em real, ou em dólar e euro quando a conta é nessa moeda */
@@ -42,7 +40,6 @@ const valorDaConta = (i: Extract<ItemHoje, { tipo: 'conta' }>) => (i.est ? '~' :
 
 export default function Hoje() {
   const { casa } = useSessao();
-  const { cores } = useTema();
   const { dados, eu, carregando, concluir, desconcluir, pagar } = useDados();
   const aviso = useAviso();
   const acoes = useAcoesDaTarefa();
@@ -152,8 +149,16 @@ export default function Hoje() {
       />
     );
 
-  const ag = h?.agora ?? null;
-  const resto = h ? h.itens.filter(i => i !== ag) : [];
+  const resto = h?.itens ?? [];
+  /* o que saiu da lista hoje sem virar conclusão: as contas que você pagou hoje e os hábitos que você marcou */
+  const R = h
+    ? resumoDoDia(
+        h,
+        dados.pagamentos.filter(p => p.paid !== false && p.paid_by === eu && p.paid_on?.slice(0, 10) === hojeStr()).length + (ctxH ? habitosFeitosHoje(ctxH, h.itens) : 0),
+        minAgora(),
+      )
+    : null;
+  const TR = R ? textoDoResumo(R) : { titulo: '', linha: '' };
   const { vis, resto: nMais } = cortar(resto);
   const nCompras = dados.compras.filter(c => !c.checked).length;
 
@@ -170,44 +175,33 @@ export default function Hoje() {
           </Texto>
         </Texto>
       }>
-      {/* 1. Agora: uma coisa só, com o toque que resolve */}
+      {/* 1. O resumo do dia (Gus, 25/10): quanto do seu dia já foi feito, num anel, e o que ainda espera você */}
       <Capa className="mb-6">
-        {/* só a mais urgente, sem o número de atrasadas: o número já está no título "Para hoje" logo abaixo */}
         <Texto estilo="rotulo" className="text-capa-texto opacity-75">
-          {ag?.estado === 'atrasado' ? 'Venceu' : 'Agora'}
+          Seu dia
         </Texto>
-        {ag ? (
-          <>
-            <Texto estilo="titulo" className="mt-2 font-regular text-capa-texto" numberOfLines={2}>
-              {ag.titulo}
+        <View className="mt-3 flex-row items-center gap-4">
+          {R && R.total ? <Anel pct={R.feitas / R.total} sobreCapa rotulo={`${R.feitas} de ${R.total} feitas hoje`} tamanho={64} /> : null}
+          <View className="flex-1">
+            <Texto estilo="titulo" className="font-regular text-capa-texto" numberOfLines={2}>
+              {carregando && !R?.total ? 'Abrindo o seu dia…' : TR.titulo}
             </Texto>
-            <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80" numberOfLines={1}>
-              {[...ag.detalhe, ag.tipo === 'conta' && ag.valor != null ? valorDaConta(ag) : ''].filter(Boolean).join(' · ')}
-            </Texto>
-            {ag.tipo === 'tarefa' || ag.tipo === 'conta' || ag.tipo === 'refeicao' ? (
-              <View className="mt-4 flex-row">
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => resolver(ag)}
-                  className="min-h-toque flex-row items-center gap-2 rounded-full bg-capa-texto px-5 active:opacity-80">
-                  <Icone icone={Check} tamanho={18} cor="capa" />
-                  <Texto estilo="botao" className="text-capa">
-                    {ag.tipo === 'conta' ? 'Pagar' : 'Feito'}
-                  </Texto>
-                </Pressable>
-              </View>
+            {TR.linha ? (
+              <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80" numberOfLines={2}>
+                {TR.linha}
+              </Texto>
             ) : null}
-          </>
-        ) : (
-          <>
-            <Texto estilo="titulo" className="mt-2 font-regular text-capa-texto">
-              {carregando ? 'Abrindo o seu dia…' : h?.feitas.length ? 'Tudo feito por hoje' : 'Nada vence agora'}
-            </Texto>
-            <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">
-              {h?.feitas.length ? `Você fez ${h.feitas.length} hoje. Bom trabalho.` : 'Nada pendente por enquanto.'}
-            </Texto>
-          </>
-        )}
+          </View>
+        </View>
+        {R && !R.total && !carregando ? (
+          <View className="mt-4 flex-row">
+            <Pressable accessibilityRole="button" onPress={anotar} className="min-h-toque flex-row items-center gap-2 rounded-full bg-capa-texto px-5 active:opacity-80">
+              <Texto estilo="botao" className="text-capa">
+                Anotar
+              </Texto>
+            </Pressable>
+          </View>
+        ) : null}
       </Capa>
 
       {/* 2. O pedido que vence hoje (votação que fecha, surpresa, sequência), com a resposta na linha */}
@@ -234,15 +228,6 @@ export default function Hoje() {
             ) : null}
           </Grupo>
         </View>
-      ) : !ag && !carregando ? (
-        <Grupo rotulo="Para hoje">
-          <Vazio
-            desenho={<IconeHomya nome="hoje" tamanho={26} cor={cores.foreground} />}
-            titulo="Seu dia está livre"
-            texto="Anote o que precisa fazer, comprar ou pagar, tudo de uma vez."
-            botao={{ titulo: 'Anotar', aoTocar: anotar }}
-          />
-        </Grupo>
       ) : null}
 
       {/* 4. O mercado, todas as tarefas e o que espera a sua resposta, a um toque */}

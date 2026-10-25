@@ -61,3 +61,9 @@ export function refeicoesNoHoje(c: Ctx): ItemHoje[] {
         .map(m => ({ tipo: 'refeicao' as const, id: `refeicao:${g.id}:${m.id}`, titulo: m.n, detalhe: [hora(m.at), alimentosTexto(m)].filter(Boolean), estado: 'normal' as const, hora: m.at, g, m: m.id }));
     });
 }
+
+/* os hábitos com registro seu hoje que já saíram do Hoje (o "Fiz hoje", o alvo do dia batido): contam como feitos no resumo da capa */
+export function habitosFeitosHoje(c: Ctx, pendentes: ItemHoje[]) {
+  const ainda = new Set(pendentes.map(i => (i.tipo === 'habito' || i.tipo === 'refeicao' ? i.g.id : '')));
+  return meusAtivos(c).filter(g => !!doDia(g, c) && !ainda.has(g.id)).length;
+}
