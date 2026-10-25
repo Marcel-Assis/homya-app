@@ -56,6 +56,22 @@ export function quantoFalta(D: Ranking, me: CasaNaLiga | null) {
   return { naSubida, naQueda, falta: naSubida ? 0 : Math.max(1, (corte.length ? Math.min(...corte) : 0) - me.pts + 1) };
 }
 
+/* o pedido do fim de semana (HOJE_PEDIDOS de js/ranking.js): na zona de queda, ou perto (até 60 pts) de subir; o sino mostra no
+   sábado e no domingo, o Hoje mostra inteiro só no domingo, quando a liga fecha à noite */
+export function pedidoDaLiga(D: Ranking | null, agora = new Date()): { texto: string; sub: string; hoje: boolean } | null {
+  const wd = agora.getDay();
+  if (!(wd === 0 || wd === 6) || !D?.public || (D.rows || []).length < 3) return null;
+  const me = minhaCasa(D),
+    z = me ? quantoFalta(D, me) : null;
+  if (!me || !z) return null;
+  const quando = wd === 6 ? 'a liga fecha amanhã' : 'a liga fecha hoje à noite',
+    cur = D.league || 0;
+  if (z.naQueda) return { texto: 'A casa está na zona de queda', sub: `Faltam ${z.falta} pts · ${quando.replace('a liga ', '')}`, hoje: wd === 0 };
+  if (!z.naSubida && cur < LIGA_TOPO && D.up && z.falta <= 60)
+    return { texto: `Mais ${z.falta} pts e a casa sobe para a Liga ${nomeDaLiga(cur + 1)}`, sub: quando[0].toUpperCase() + quando.slice(1), hoje: wd === 0 };
+  return null;
+}
+
 /* quanto falta para a liga fechar (segunda às 0h): "2d 05h" ou "3h 20min" */
 export function contagem(iso: string, agora = new Date()) {
   const ms = Math.max(0, new Date(iso).getTime() - agora.getTime()),

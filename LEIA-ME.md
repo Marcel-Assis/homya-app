@@ -74,9 +74,16 @@ As linhas da Casa que abrem uma página (`MaisDaCasa`, em `src/components/casa/M
   envia uma cópia, arquiva e exclui com Desfazer. A de outra pessoa abre só para ler (`notes`).
 - **Pontos e prêmios**: a liga entre casas (`house_ranking`), a missão em dupla, a sequência e a loja de prêmios (`reward_shop`).
 - **Mural**: regras da casa e comunicados.
-- **Filmes**: busca no TMDB (a função `filmes` do servidor; sem internet, entra só com o nome), Para ver e Assistidos por
-  gênero, a sessão com quem vai, a nota de cada um e a média da casa (`movies`, `movie_people`).
+- **Filmes**: o campo "Anotar filme" (o nome e, se quiser, o ano no fim: "Duna 2021"; sem busca de fora, o TMDB saiu em 25/10),
+  Para ver | Histórico. Para ver: a sessão com quem vai e o resto. Histórico: os assistidos por mês, com a média da casa e a sua
+  nota (1 a 5 estrelas); anotar ali entra como visto hoje e abre para a nota (`movies`, `movie_people`).
 - **Quem fez o quê**: Casa em dia, Harmonia, quem fez cada tarefa e as semanas da casa.
+- **Quem não abre o app há 2 dias** (`house_parados`): na casa que só você usa, um pedido de uma vez no Hoje (Chamar ou Agora não);
+  em Quem mora, "2 dias sem abrir"; no morador, "Chamar de volta" com a regra (a votação vale sem esse voto depois de 1 dia);
+  em Tarefas, as de hoje com a pessoa, para "Passar para mim" ou "Deixar".
+- **Propor tirar a tarefa** (na tarefa de outra pessoa): vira votação dos responsáveis (`start_vote` com `task`).
+- **A liga no fim de semana**: na zona de queda ou a até 60 pts de subir, um aviso no sino (sábado e domingo) e inteiro no Hoje no domingo.
+- **Casa criada!**: logo depois de criar a casa (quem mora junto), a janela pede o convite uma vez: link, copiar ou o código.
 - **Editar casa**: emoji, nome, título e borda da casa (só os liberados: `my_house_titles` e `house_unlocks`) e a chave das
   ligas. As bordas da casa (`src/components/bordas/casa.ts`) aparecem no avatar da casa (`AvatarCasa`), também na liga.
 - As regras ficam em `src/dados/regras/` (`ligas.ts`, `pontos.ts`, `notas.ts`, `filmes.ts`, `editarCasa.ts`), testadas em
@@ -133,26 +140,27 @@ Quando as contas existirem, nesta ordem:
 4. `npx eas-cli build --profile teste --platform android` para o primeiro teste; depois `--profile producao` e
    `npx eas-cli submit --profile producao` (no Android vai como rascunho na faixa de teste interno).
 
-## Assinatura pelas lojas (Plus e Max, pelo RevenueCat)
+## Assinatura pelas lojas (Homya Plus, pelo RevenueCat)
 
 No celular, a tela dos planos (Eu › Homya Plus) compra pela loja: a Apple e a Play cobram, o RevenueCat confirma, e a função
-`revenuecat` do `casa-em-dia` grava o plano em `user_plans` (fonte `apple` ou `play`). O plano é do cadastro, então vale no site e
-no outro celular. O que o admin deu (Fundador, cortesia) não é apagado pela loja. Os preços na tela vêm da loja; embaixo ficam
+`revenuecat` do `casa-em-dia` grava o plano em `user_plans` (`tier` `plus`, fonte `apple` ou `play`). Desde 25/10 há um plano
+pago só, o Homya Plus da casa (R$ 14,90 por mês ou R$ 119,90 por ano, 7 dias grátis), que vale para todos os moradores. O plano
+fica no cadastro de quem assinou, então vale no site e no outro celular. O que o admin deu (Fundador, cortesia) não é apagado pela loja. Os preços na tela vêm da loja; embaixo ficam
 Restaurar compras, Gerenciar assinatura, a frase da renovação, Termos e Privacidade, como a Apple e a Play pedem. Sem a chave do
 RevenueCat (web, Expo Go), o botão continua só anotando o interesse. Os limites só valem com `flags.planos` ligado no admin.
 
 - App: `src/dados/loja.ts` (o SDK `react-native-purchases`, ligado em `sessao.tsx` com o id do cadastro) e `src/dados/regras/loja.ts`.
-- Nomes que o app procura no RevenueCat: direitos (entitlements) `plus` e `max`; na oferta atual, os pacotes `plus_mes`, `plus_ano`,
-  `max_mes` e `max_ano`. O teste de 7 dias é a oferta de entrada de cada produto na loja (sem ela, o botão vira "Assinar o Plus").
+- Nomes que o app procura no RevenueCat: o direito (entitlement) `plus`; na oferta atual, os pacotes `plus_mes` e `plus_ano`.
+  O teste de 7 dias é a oferta de entrada de cada produto na loja (sem ela, o botão vira "Assinar o Plus").
 
 Para ligar, nesta ordem:
 
-1. **Lojas:** na Play (Monetizar › Assinaturas) e na Apple (App Store Connect › Assinaturas, um grupo "Homya"), criar as 4
-   assinaturas com os preços da tabela e o teste de 7 dias. Na Apple, assinar o contrato de apps pagos e se inscrever no
+1. **Lojas:** na Play (Monetizar › Assinaturas) e na Apple (App Store Connect › Assinaturas, um grupo "Homya"), criar as 2
+   assinaturas (mensal e anual) com os preços acima e o teste de 7 dias. Na Apple, assinar o contrato de apps pagos e se inscrever no
    Programa para Pequenas Empresas (15% em vez de 30%).
 2. **RevenueCat** (app.revenuecat.com, grátis até US$ 2.500 por mês): um projeto com o app da Apple (`app.homya`, chave da API
-   da App Store) e o da Play (`app.homya`, conta de serviço do Google Cloud com acesso ao Play Console). Criar os direitos `plus` e
-   `max`, ligar cada produto ao seu, e a oferta `default` com os 4 pacotes acima.
+   da App Store) e o da Play (`app.homya`, conta de serviço do Google Cloud com acesso ao Play Console). Criar o direito `plus`, ligar
+   os dois produtos a ele, e a oferta `default` com os 2 pacotes acima.
 3. **Webhook:** em Integrations › Webhooks, o endereço `https://SEU-PROJETO.supabase.co/functions/v1/revenuecat` e, em
    Authorization header, uma senha aleatória no formato `Bearer …`. No Supabase (Edge Functions › Secrets), `REVENUECAT_WEBHOOK_AUTH`
    com o mesmo valor (com o `Bearer `) e `REVENUECAT_SECRET_KEY` com a chave secreta da API v1 (`sk_…`). Publicar a função.

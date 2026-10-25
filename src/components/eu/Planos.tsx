@@ -38,7 +38,7 @@ export function JanelaPlanos({ aberta, motivo, aoFechar }: { aberta: boolean; mo
     }
   };
   const testar = async (t: Exclude<Nivel, 'free'>) => {
-    const p = pacoteDe(pacotes, t, per);
+    const p = pacoteDe(pacotes, per);
     if (!loja || !p) {
       aoFechar();
       aviso(loja ? 'A assinatura ainda não abriu na loja. Tente de novo mais tarde.' : `Anotamos que você quer o ${PLAN_NAME[t]}. Avisamos quando a assinatura abrir no app.`);
@@ -87,7 +87,7 @@ export function JanelaPlanos({ aberta, motivo, aoFechar }: { aberta: boolean; mo
         {(['plus', 'max'] as const).map(t => {
           const v = PLAN_MONEY[t][per],
             atual = plano === t,
-            p = pacoteDe(pacotes, t, per),
+            p = pacoteDe(pacotes, per),
             /* sem a loja, o teste da tabela; com ela, só se o produto tem os dias grátis */
             teste = !loja || !p || temTeste(p);
           return (
