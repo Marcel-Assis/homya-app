@@ -19,6 +19,7 @@ import { nomeNoPlano } from '@/components/dinheiro/Plano';
 import { iconeDoTipo } from '@/components/dinheiro/tipos';
 import { gravar, ler } from '@/lib/guardado';
 import { LinhaPlus, useTravas } from '@/components/eu/Plus';
+import { FRASE_HISTORICO } from '@/dados/regras/planos';
 import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { useOrdem } from '@/dados/ordem';
@@ -304,7 +305,7 @@ export default function Dinheiro() {
           <Icone icone={ChevronRight} tamanho={22} />
         </Pressable>
       </View>
-      {k === histDesde ? <LinhaPlus titulo="Meses mais antigos no Homya Plus" motivo="O histórico além de 3 meses é do Homya Plus." /> : null}
+      {k === histDesde ? <LinhaPlus titulo="Meses anteriores no Homya Plus" motivo={FRASE_HISTORICO} /> : null}
 
       {/* morando junto: Seu · Da casa · Tudo */}
       {varios ? (

@@ -1,5 +1,5 @@
 /* As travas do Homya Plus (chartsLocked, planHistOk e planFull do PWA): no Grátis, com os planos ligados no admin, o gráfico vira
-   uma linha que leva aos planos, o histórico vai até 3 meses para trás e criar além do limite abre os planos com a frase do
+   uma linha que leva aos planos, o histórico mostra só o mês atual e criar além do limite abre os planos com a frase do
    limite. Nada abre sozinho: a oferta fica no lugar do que a pessoa tocou. */
 import { useState } from 'react';
 import { ChartColumn, Gem } from 'lucide-react-native';

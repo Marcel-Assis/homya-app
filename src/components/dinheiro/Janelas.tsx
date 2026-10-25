@@ -10,6 +10,9 @@ import { Bell, CalendarDays, Coins, CreditCard, Eye, FileText, Fuel, PieChart, P
 import { BarraDividida, Botao, Campo, CirculoDoItem, Escolha, Grupo, Janela, Linha, LinhaChave, LinhaItem, Segmentado, Texto, Vazio, useAberta, useAviso } from '@/components/ui';
 import { CONTA_MAX, GASTO_MAX, repeteDe, useDadosDinheiro, useDinheiro, type FormConta, type Repete } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
+import { usePerfil } from '@/dados/perfil';
+import { fraseDoLimite } from '@/dados/regras/planos';
+import { JanelaPlanos } from '@/components/eu/Planos';
 import { lerValor } from '@/dados/regras/compras';
 import { avisoDoKm, kmAgora, carroDe, valorDoItem, type Carro, type ItemCarro } from '@/dados/regras/carro';
 import { Abastecer } from './Carro';
@@ -711,6 +714,10 @@ export function JanelaGastos({ aberta, mes, novo, aoFechar, ...r }: { aberta: bo
 /* a janela monta aberta: começa na lista do mês ou direto no Novo gasto */
 function Gastos({ mes, novo, aoFechar, vista = 'tudo', inicio = 'saiu', nota, aoEntrada }: { mes: string; novo: boolean; aoFechar: () => void } & Recorte) {
   const { dados, eu } = useDados();
+  const { cheio } = usePerfil();
+  /* no limite de gastos do Grátis (60 por mês), o Novo gasto abre o Homya Plus no lugar; vale para toda porta (Dinheiro, o + e a Busca).
+     Conta ao abrir, para o gasto que acabou de entrar não trocar a janela por baixo da pessoa */
+  const [limite, setLimite] = useState(() => novo && cheio('gastos'));
   const [pg, setPg] = useState<Pagina>({ tipo: novo ? 'novo' : 'lista' });
   const salvarConta = useRef<() => boolean>(() => true);
   const dep = dados.membros.find(m => m.user_id === eu)?.role === 'dependent';
@@ -726,6 +733,7 @@ function Gastos({ mes, novo, aoFechar, vista = 'tudo', inicio = 'saiu', nota, ao
             ? 'Abastecer'
             : pg.g.title;
   const lista = () => (novo ? aoFechar() : setPg({ tipo: 'lista' }));
+  if (limite) return <JanelaPlanos aberta motivo={fraseDoLimite('gastos')} aoFechar={novo ? aoFechar : () => setLimite(false)} />;
   return (
     <Janela aberta titulo={titulo} aoFechar={aoFechar} aoVoltar={pg.tipo !== 'lista' && !novo ? lista : undefined}>
       {pg.tipo === 'lista' ? (
@@ -735,7 +743,7 @@ function Gastos({ mes, novo, aoFechar, vista = 'tudo', inicio = 'saiu', nota, ao
           inicio={inicio}
           nota={nota}
           aoAbrir={g => setPg({ tipo: 'um', g })}
-          aoNovo={() => setPg({ tipo: 'novo' })}
+          aoNovo={() => (cheio('gastos') ? setLimite(true) : setPg({ tipo: 'novo' }))}
           aoEntrada={aoEntrada ? x => (aoFechar(), aoEntrada(x)) : undefined}
         />
       ) : pg.tipo === 'conta' ? (

@@ -64,7 +64,12 @@ test('planos: desligados, tudo liberado; o Plus de quem mora junto vale para a c
   expect(limite('goals', true, 'plus')).toBe(Infinity);
   expect(limite('others', true, 'free')).toBe(Infinity);
   /* o essencial não tem limite no Grátis */
-  for (const k of ['tasks', 'bills', 'gastos', 'events', 'notes']) expect(limite(k, true, 'free')).toBe(Infinity);
+  for (const k of ['bills', 'events', 'notes']) expect(limite(k, true, 'free')).toBe(Infinity);
+  /* só tarefas e gastos têm limite no Grátis (Gus, 25/10); no Plus e com a chave desligada, não */
+  expect(limite('tasks', true, 'free')).toBe(30);
+  expect(limite('gastos', true, 'free')).toBe(60);
+  expect(limite('tasks', true, 'plus')).toBe(Infinity);
+  expect(limite('gastos', false, 'free')).toBe(Infinity);
   const membros = [{ user_id: EU }, { user_id: 'ma' }];
   expect(planoDe(EU, [{ user_id: 'ma', tier: 'plus', until: null, lifetime: false }] as never, membros)).toBe('plus');
   /* o Max antigo conta como Plus; o de quem não mora junto, não */

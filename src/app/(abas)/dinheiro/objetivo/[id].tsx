@@ -1,6 +1,6 @@
 /* Um objetivo de juntar dinheiro ou de quitar dívida, página dedicada (Gus, 25/10; YNAB e Mobills): a capa com quanto já tem de
    quanto e a data; Guardar (Guardei · Tirei ou Paguei, quanto por mês para chegar na data, quem pôs quanto) e Histórico (cada
-   lançamento dos últimos 3 meses; ★ Homya Plus: o saldo mês a mês, quando chega e simular outro valor por mês). */
+   lançamento do mês atual; ★ Homya Plus: os de antes, o saldo mês a mês, quando chega e simular outro valor por mês). */
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -9,6 +9,7 @@ import { CalendarDays, CreditCard, PiggyBank, Plus, Target } from 'lucide-react-
 import { Barra, Barras, Bloco, Blocos, Botao, Campo, Grupo, Linha, Segmentado, Texto, Troca, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { LinhaPlus, useTravas } from '@/components/eu/Plus';
+import { FRASE_HISTORICO } from '@/dados/regras/planos';
 import { CapaNumero, Maiuscula, mesCurto } from '@/components/dinheiro/Paginas';
 import { JanelaEditarObjetivo, JanelaLancar, Lancamentos, SemLancamentos, useGuardar } from '@/components/dinheiro/Guardar';
 import { useDados } from '@/dados/dados';
@@ -60,7 +61,7 @@ export default function PaginaObjetivo() {
   const total = P.por.reduce((s, x) => s + Math.max(0, x.v), 0);
   const mostraPor = P.por.length > 1 || (P.por.length === 1 && (g.contrib !== 'me' || P.por[0].uid !== g.created_by));
 
-  /* o histórico livre: os últimos 3 meses */
+  /* o histórico livre: o mês atual (no Grátis) */
   const desde = histDesde ?? somarMeses(k, -MESES_LIVRES);
   const recentes = P.log.filter(x => x.dia >= desde);
   const simulado = lerValor(simula);
@@ -125,14 +126,14 @@ export default function PaginaObjetivo() {
         ) : (
           <>
             {(graficos ? recentes : P.log).length ? (
-              <Lancamentos g={g} log={graficos ? recentes : P.log} rotulo={graficos ? `Desde ${nomeMes(desde)}` : 'Todos os lançamentos'} />
+              <Lancamentos g={g} log={graficos ? recentes : P.log} rotulo={graficos ? `Em ${nomeMes(desde)}` : 'Todos os lançamentos'} />
             ) : P.log.length ? (
-              <Vazio icone={divida ? CreditCard : PiggyBank} titulo={`Nada desde ${nomeMes(desde)}`} texto="Os lançamentos mais antigos ficam no Homya Plus." />
+              <Vazio icone={divida ? CreditCard : PiggyBank} titulo={`Nada em ${nomeMes(desde)}`} texto={FRASE_HISTORICO} />
             ) : (
               <SemLancamentos g={g} />
             )}
             {graficos ? (
-              <LinhaPlus titulo="Ver o saldo e a previsão com o Plus" motivo="O gráfico do saldo, quando o objetivo chega e simular outro valor por mês são do Homya Plus." />
+              <LinhaPlus titulo="Meses anteriores e a previsão no Homya Plus" motivo={`${FRASE_HISTORICO} O saldo mês a mês, quando chega e simular outro valor também.`} />
             ) : P.log.length ? (
               <>
                 <Grupo brilho rotulo="Saldo mês a mês">

@@ -1,4 +1,5 @@
 /* Eu › Ajuda, Novidades, Fale com a gente e Mensagens da equipe (SHEETS.help, news, feedback e replies do PWA).
+   Ajuda, Novidades e Mensagens são páginas (rotas em app/(abas)/eu); Fale com a gente é uma janela, porque escreve e sai.
    A Ajuda é uma busca só: "Como faço…" (o caminho e o Abrir, no lugar do Guia que aponta na tela) e as perguntas por assunto,
    que abrem na própria linha com o › que gira, como a Ajuda do iPhone. Os textos ficam em dados/regras/ajuda.ts. */
 import { useState } from 'react';
@@ -7,6 +8,7 @@ import { useRouter } from 'expo-router';
 import { ChevronRight, KeyRound, MessageCircle, Search, Sparkles } from 'lucide-react-native';
 
 import { Botao, Campo, Grupo, Icone, Janela, Linha, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
+import { JanelaSuporte } from '@/components/eu/Suporte';
 import { mandarSugestao, versaoDoApp } from '@/dados/equipe';
 import { acha, COMO_FACO, FAQ, NOVIDADES, perguntaDo, TIPOS, type Aviso, type ComoFaco, type Resposta, type Tipo } from '@/dados/regras/ajuda';
 import { useSessao } from '@/dados/sessao';
@@ -35,14 +37,15 @@ function Abre({ titulo, children, aberta, aoTocar }: { titulo: string; children:
   );
 }
 
-export function JanelaAjuda({ aberta, aoFechar, aoFalar, aoSuporte }: { aberta: boolean; aoFechar: () => void; aoFalar: () => void; aoSuporte: () => void }) {
+export function Ajuda() {
   const router = useRouter();
   const { cores } = useTema();
   const [q, setQ] = useState('');
   const [aberto, setAberto] = useState<string | null>(null);
   const [todas, setTodas] = useState<string[]>([]);
+  const [janela, setJanela] = useState<'' | 'fale' | 'suporte'>('');
   const busca = q.trim();
-  const fechar = () => (setQ(''), setAberto(null), aoFechar());
+  const fechar = () => (setQ(''), setAberto(null));
   const tocar = (k: string) => setAberto(a => (a === k ? null : k));
 
   /* sem busca, os 4 primeiros "Como faço…"; buscando, tudo o que acha, nos dois */
@@ -55,7 +58,7 @@ export function JanelaAjuda({ aberta, aoFechar, aoFalar, aoSuporte }: { aberta: 
   };
 
   return (
-    <Janela aberta={aberta} titulo="Ajuda" aoFechar={fechar}>
+    <>
       <View className="mb-6 min-h-[48px] flex-row items-center gap-2 rounded-full border border-input bg-card px-4">
         <Icone icone={Search} cor="muted-foreground" tamanho={18} />
         <TextInput
@@ -109,17 +112,19 @@ export function JanelaAjuda({ aberta, aoFechar, aoFalar, aoSuporte }: { aberta: 
       ) : null}
 
       <Grupo nota={`Homya · versão ${versaoDoApp()}`}>
-        <Linha icone={MessageCircle} titulo="Não achou? Fale com a gente" aoTocar={aoFalar} />
-        <Linha icone={KeyRound} titulo="Código de suporte" aoTocar={aoSuporte} />
+        <Linha icone={MessageCircle} titulo="Não achou? Fale com a gente" aoTocar={() => setJanela('fale')} />
+        <Linha icone={KeyRound} titulo="Código de suporte" aoTocar={() => setJanela('suporte')} />
       </Grupo>
-    </Janela>
+      <JanelaFale aberta={janela === 'fale'} aoFechar={() => setJanela('')} />
+      <JanelaSuporte aberta={janela === 'suporte'} aoFechar={() => setJanela('')} />
+    </>
   );
 }
 
 /* Novidades: os avisos da equipe primeiro (os mesmos do site), depois o que mudou em cada versão */
-export function JanelaNovidades({ aberta, avisos, aoFechar }: { aberta: boolean; avisos: Aviso[]; aoFechar: () => void }) {
+export function Novidades({ avisos }: { avisos: Aviso[] }) {
   return (
-    <Janela aberta={aberta} titulo="Novidades" aoFechar={aoFechar}>
+    <>
       {avisos.length ? (
         <Grupo rotulo="Avisos da equipe">
           {avisos.slice(0, 5).map(a => (
@@ -145,7 +150,7 @@ export function JanelaNovidades({ aberta, avisos, aoFechar }: { aberta: boolean;
           ))}
         </Grupo>
       ))}
-    </Janela>
+    </>
   );
 }
 
@@ -191,9 +196,9 @@ export function JanelaFale({ aberta, aoFechar }: { aberta: boolean; aoFechar: ()
 }
 
 /* Mensagens da equipe: as respostas às suas mensagens. Só você vê. Abrir conta como visto */
-export function JanelaMensagens({ aberta, respostas, aoFechar }: { aberta: boolean; respostas: Resposta[]; aoFechar: () => void }) {
+export function Mensagens({ respostas }: { respostas: Resposta[] }) {
   return (
-    <Janela aberta={aberta} titulo="Mensagens da equipe" aoFechar={aoFechar}>
+    <>
       {respostas.length ? (
         <Grupo nota="Só você vê estas mensagens.">
           {respostas.map(r => (
@@ -217,6 +222,6 @@ export function JanelaMensagens({ aberta, respostas, aoFechar }: { aberta: boole
       ) : (
         <Vazio icone={MessageCircle} titulo="Nenhuma resposta ainda" texto="Quando a equipe responder a sua mensagem, ela aparece aqui." />
       )}
-    </Janela>
+    </>
   );
 }

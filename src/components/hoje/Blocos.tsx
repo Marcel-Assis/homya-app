@@ -8,7 +8,6 @@ import { CalendarDays, ChevronRight, CircleDashed, Moon, Wallet, X } from 'lucid
 import { useAbrirAnotar } from '@/components/Anotar';
 import { Avatar } from '@/components/Avatar';
 import { AvatarCasa } from '@/components/casa/AvatarCasa';
-import { JanelaAparencia } from '@/components/eu/Ajustes';
 import { Anel, Barra, Botao, FioDoAlto, Grupo, Icone, Janela, LinhaChave, LinhaItem, SetaQueGira, Texto, abrindo, useAviso } from '@/components/ui';
 import { avisosNoAparelho, useAvisos } from '@/dados/avisos';
 import { useCtxCasa } from '@/dados/casa';
@@ -107,7 +106,6 @@ export function ProximoPasso() {
   const abrirAnotar = useAbrirAnotar();
   const router = useRouter();
   const aviso = useAviso();
-  const [aparencia, setAparencia] = useState(false);
   /* esconder (o X) e a comemoração vista ficam no aparelho, como no PWA */
   const kEsc = `homya-pp-${casaId}`,
     kCel = `homya-pp-cel2-${casaId}`;
@@ -205,7 +203,9 @@ export function ProximoPasso() {
     if (a === 'dinheiro') return router.navigate('/dinheiro');
     if (a === 'habito') return router.navigate('/eu');
     if (a === 'avisos') return avisos.mudar(true);
-    setAparencia(true);
+    /* o tema conta como visto ao abrir a página Aparência */
+    marcar('pplook');
+    router.navigate('/eu/aparencia');
   };
   return (
     <View className="mb-6">
@@ -228,7 +228,6 @@ export function ProximoPasso() {
         </View>
       </View>
       {/* o passo vale ao fechar a Aparência: marcado ao abrir, o último passo fechava a trilha e a janela sumia junto */}
-      <JanelaAparencia aberta={aparencia} aoFechar={() => (setAparencia(false), marcar('pplook'))} />
     </View>
   );
 }

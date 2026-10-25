@@ -9,6 +9,7 @@ import { CalendarDays, Check, Circle, CircleCheck, Eye, FileText, Repeat, Tag, T
 import { Barras, Bloco, Blocos, Botao, Grupo, Linha, LinhaItem, Segmentado, Texto, Troca, Vazio, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { LinhaPlus, useTravas } from '@/components/eu/Plus';
+import { FRASE_HISTORICO } from '@/dados/regras/planos';
 import { CapaNumero, Maiuscula, mesCurto } from '@/components/dinheiro/Paginas';
 import { CodigoParaPagar } from '@/components/dinheiro/Dividir';
 import { JanelaConta, JanelaPagar } from '@/components/dinheiro/Janelas';
@@ -82,7 +83,7 @@ export default function PaginaConta() {
     aviso(r.encerrou ? `${c.title} encerrada: some dos próximos meses` : `${c.title} excluída`, { desfazer: r.desfazer });
   };
 
-  /* o histórico: os últimos 3 meses no Grátis; no Plus, o ano */
+  /* o histórico: só o mês atual no Grátis; no Plus, o ano */
   const livres = H.filter(x => !histDesde || x.k >= histDesde);
   const ANO = anoDaConta(H);
   const mostra = graficos ? livres : H;
@@ -166,7 +167,7 @@ export default function PaginaConta() {
         ) : (
           <>
             {mostra.length ? (
-              <Grupo rotulo={graficos && histDesde ? `Desde ${nomeMes(histDesde)}` : 'Pagamentos'}>
+              <Grupo rotulo={graficos && histDesde ? `Em ${nomeMes(histDesde)}` : 'Pagamentos'}>
                 {mostra.map(x => (
                   <LinhaItem
                     key={x.k}
@@ -186,7 +187,7 @@ export default function PaginaConta() {
               <Vazio icone={FileText} titulo="Nenhum mês ainda" texto="Quando a conta for paga, cada mês aparece aqui com quem pagou e se foi em dia." />
             )}
             {graficos ? (
-              <LinhaPlus titulo="Ver o ano com o Plus" motivo="O gráfico de quanto a conta variou, a média e o total do ano são do Homya Plus." />
+              <LinhaPlus titulo="Meses anteriores e o ano no Homya Plus" motivo={`${FRASE_HISTORICO} O gráfico do ano, a média e o total também.`} />
             ) : ANO ? (
               <>
                 <Grupo brilho rotulo="Quanto variou">

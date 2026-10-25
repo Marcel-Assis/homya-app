@@ -4,7 +4,8 @@ import { Pressable, TextInput, View } from 'react-native';
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react-native';
 
 import { Barras, Bloco, Blocos, Capa, Grupo, Icone, Texto } from '@/components/ui';
-import { useTravas, VazioPlus } from '@/components/eu/Plus';
+import { LinhaPlus, useTravas, VazioPlus } from '@/components/eu/Plus';
+import { FRASE_HISTORICO } from '@/dados/regras/planos';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import type { Vista } from '@/dados/regras/dinheiro';
@@ -14,7 +15,7 @@ import { brl, hojeStr, mesChave, nomeMes, semEmoji, somarMeses } from '@/lib/dat
 
 export const Maiuscula = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 export const mesCurto = (k: string) => Maiuscula(nomeMes(k).slice(0, 3));
-/* os gastos chegam dos últimos 4 meses (dados.tsx); no Grátis, os 3 últimos */
+/* os gastos chegam dos últimos 4 meses (dados.tsx); no Grátis, só o mês atual */
 export const MESES_DOS_GASTOS = 4;
 
 /* a capa: o rótulo, o número grande e uma frase */
@@ -36,27 +37,31 @@ export function CapaNumero({ rotulo, numero, frase }: { rotulo: string; numero: 
   );
 }
 
-/* o mês aberto, com o anterior e o próximo; desde: o primeiro mês que dá para abrir */
+/* o mês aberto, com o anterior e o próximo; desde: o primeiro mês que dá para abrir. No Grátis, os de antes ficam no Plus (a linha) */
 export function MesDaPagina({ k, aoMudar, desde }: { k: string; aoMudar: (k: string) => void; desde: string }) {
+  const { histDesde } = useTravas();
   const agora = mesChave();
   const antes = k > desde,
     depois = k < agora;
   return (
-    <View className="mb-3 flex-row items-center justify-between">
-      <Pressable accessibilityRole="button" accessibilityLabel="Mês anterior" disabled={!antes} onPress={() => aoMudar(somarMeses(k, -1))} className="min-h-toque min-w-toque items-center justify-center">
-        <Icone icone={ChevronLeft} tamanho={22} cor={antes ? undefined : 'muted-foreground'} />
-      </Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel="Voltar ao mês de hoje" disabled={k === agora} onPress={() => aoMudar(agora)} className="min-h-toque justify-center px-3">
-        <Texto className="font-semi">{`${Maiuscula(nomeMes(k))} ${k.slice(0, 4)}`}</Texto>
-      </Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel="Próximo mês" disabled={!depois} onPress={() => aoMudar(somarMeses(k, 1))} className="min-h-toque min-w-toque items-center justify-center">
-        <Icone icone={ChevronRight} tamanho={22} cor={depois ? undefined : 'muted-foreground'} />
-      </Pressable>
-    </View>
+    <>
+      <View className="mb-3 flex-row items-center justify-between">
+        <Pressable accessibilityRole="button" accessibilityLabel="Mês anterior" disabled={!antes} onPress={() => aoMudar(somarMeses(k, -1))} className="min-h-toque min-w-toque items-center justify-center">
+          <Icone icone={ChevronLeft} tamanho={22} cor={antes ? undefined : 'muted-foreground'} />
+        </Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Voltar ao mês de hoje" disabled={k === agora} onPress={() => aoMudar(agora)} className="min-h-toque justify-center px-3">
+          <Texto className="font-semi">{`${Maiuscula(nomeMes(k))} ${k.slice(0, 4)}`}</Texto>
+        </Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Próximo mês" disabled={!depois} onPress={() => aoMudar(somarMeses(k, 1))} className="min-h-toque min-w-toque items-center justify-center">
+          <Icone icone={ChevronRight} tamanho={22} cor={depois ? undefined : 'muted-foreground'} />
+        </Pressable>
+      </View>
+      {histDesde && k <= histDesde ? <LinhaPlus titulo="Meses anteriores no Homya Plus" motivo={FRASE_HISTORICO} /> : null}
+    </>
   );
 }
 
-/* o primeiro mês dos gastos que a pessoa abre: os que o app guarda e, no Grátis, os 3 últimos */
+/* o primeiro mês dos gastos que a pessoa abre: os que o app guarda e, no Grátis, só o atual */
 export function useDesdeDosGastos() {
   const { histDesde } = useTravas();
   const guardados = somarMeses(mesChave(), -MESES_DOS_GASTOS);
