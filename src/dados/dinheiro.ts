@@ -614,10 +614,11 @@ export function useDinheiro() {
 
   /* o gasto do carro feito (carfsave): entra no histórico do item, com o valor, o dia e o km do painel */
   const carroFeito = useCallback(
-    (it: ItemCarro, v: number, dia: string, km: number | null) => {
+    /* onde: a oficina (opcional), que a próxima vez já sugere */
+    (it: ItemCarro, v: number, dia: string, km: number | null, onde?: string) => {
       if (!eu || !casaId) return () => {};
       const antes = it.hist,
-        h: Vez = { d: dia, v: centavos(v), by: eu, ...(km != null ? { km } : {}) };
+        h: Vez = { d: dia, v: centavos(v), by: eu, ...(km != null ? { km } : {}), ...(onde?.trim() ? { w: onde.trim().slice(0, 40) } : {}) };
       const hist = [...(Array.isArray(antes) ? antes : []), h].slice(-200);
       const por = (x: Vez[] | null) => {
         mudar(d => ({ ...d, itensCarro: d.itensCarro.map(i => (i.id === it.id ? { ...i, hist: x } : i)) }));

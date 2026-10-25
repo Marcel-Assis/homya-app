@@ -133,10 +133,13 @@ export function Escolha<T extends string | number>({
   aoAbrir,
   mostra,
   extra,
+  icones,
 }: {
   titulo: string;
   icone?: LucideIcon;
   opcoes: [T, string][];
+  /* o ícone de cada opção (os tipos de gasto e de conta, Gus 25/10): achar de olho; sem ícone, a opção fica alinhada ao nome */
+  icones?: (v: T) => LucideIcon | null;
   valor: T | null;
   aoEscolher: (v: T) => void;
   aberta: boolean;
@@ -165,7 +168,9 @@ export function Escolha<T extends string | number>({
       </Pressable>
       {aberta ? (
         <Animated.View entering={FadeIn.duration(MOV.normal)} accessibilityRole="radiogroup" accessibilityLabel={titulo}>
-          {opcoes.map(([v, r]) => (
+          {opcoes.map(([v, r]) => {
+            const ic = icones?.(v);
+            return (
             <View key={String(v)}>
               <View className="ml-14 h-px bg-border" />
               <Pressable
@@ -173,14 +178,16 @@ export function Escolha<T extends string | number>({
                 accessibilityState={{ selected: v === valor }}
                 accessibilityLabel={r}
                 onPress={() => aoEscolher(v)}
-                className="min-h-toque flex-row items-center pl-14 pr-4 active:bg-accent">
+                className={cn('min-h-toque flex-row items-center pr-4 active:bg-accent', icones ? 'gap-3 pl-4' : 'pl-14')}>
+                {icones ? ic ? <IconeTile icone={ic} /> : <View className="w-6" /> : null}
                 <Texto className="flex-1" numberOfLines={1}>
                   {r}
                 </Texto>
                 {v === valor ? <Icone icone={Check} cor="primary" tamanho={18} /> : null}
               </Pressable>
             </View>
-          ))}
+            );
+          })}
           {extra ? <View className="pb-3 pl-14 pr-4">{extra}</View> : null}
         </Animated.View>
       ) : null}

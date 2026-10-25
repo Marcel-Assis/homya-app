@@ -11,8 +11,9 @@ import { Car, ChartColumn, Check, ChevronLeft, ChevronRight, Coins, FileText, Ho
 
 import { GrupoGuardar, JanelaObjetivo } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
-import { Barra, Bloco, Blocos, Botao, IconeTile, BotaoOrdenar, Capa, FiltroFichas, Grupo, Icone, Linha, LinhaChave, LinhaItem, ListaOrdenar, SetaQueGira, Texto, TituloComAcao, Vazio, Troca, abrindo, useAviso } from '@/components/ui';
+import { Barra, Bloco, Blocos, Botao, Fichas, IconeTile, BotaoOrdenar, Capa, FiltroFichas, Grupo, Icone, Linha, LinhaChave, LinhaItem, ListaOrdenar, SetaQueGira, Texto, TituloComAcao, Vazio, Troca, abrindo, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
+import { JanelaSobra } from '@/components/dinheiro/Sobra';
 import { assinaturasNosGastos } from '@/dados/regras/assinaturas';
 import { nomeNoPlano } from '@/components/dinheiro/Plano';
 import { iconeDoTipo } from '@/components/dinheiro/tipos';
@@ -27,6 +28,7 @@ import type { Conta, Pagamento } from '@/dados/regras/hoje';
 import { brl, curto, hojeStr, mesChave, nomeMes, somarDias, somarMeses } from '@/lib/datas';
 
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
+const CONTAS_COMECO = ['Aluguel', 'Luz', 'Internet', 'Celular'];
 const Maiuscula = (s: string) => s[0].toUpperCase() + s.slice(1);
 type Linha = { c: Conta; k: string; a: Valor; p?: Pagamento; falta?: number };
 const VISTAS: [Vista, string][] = [
@@ -49,7 +51,7 @@ export default function Dinheiro() {
   useEffect(() => {
     if (q.k && /^\d{4}-\d{2}-01$/.test(q.k)) setK(q.k);
   }, [q.k]);
-  const [conta, setConta] = useState<{ c: Conta | null; inicial?: { titulo: string; valor: number; dia: number } } | null>(null);
+  const [conta, setConta] = useState<{ c: Conta | null; inicial?: { titulo: string; valor: number | null; dia?: number } } | null>(null);
   /* as assinaturas que a pessoa disse que não são (deslizar › Não é), guardadas no aparelho */
   const [fora, setFora] = useState<string[]>([]);
   const chaveFora = `homya-assinaturas-fora-${casaId}`;
@@ -59,6 +61,7 @@ export default function Dinheiro() {
   const [pagar, setPagar] = useState<{ c: Conta; k: string } | null>(null);
   const [gastos, setGastos] = useState<'lista' | 'novo' | 'entrou' | null>(null);
   const [renda, setRenda] = useState(false);
+  const [sobra, setSobra] = useState(false);
   const [verPagas, setVerPagas] = useState(false);
   const [pix, setPix] = useState(false);
   const [carroItem, setCarroItem] = useState<ItemCarro | null>(null);
@@ -356,6 +359,7 @@ export default function Dinheiro() {
             className="w-[48.5%]"
             rotulo={passou ? `Saiu em ${mes}` : 'Saiu no mês'}
             valor={brl(T.saiu)}
+            aoTocar={() => setSobra(true)}
             detalhe={
               vista === 'eu'
                 ? M.parteCasa
@@ -404,8 +408,19 @@ export default function Dinheiro() {
             {M.lista.length ? (
               <Vazio icone={Wallet} titulo={`Tudo pago em ${mes}`} texto="As contas pagas estão no fim da tela." />
             ) : (
-              <Vazio icone={Wallet} titulo="Nenhuma conta no mês" texto="Cadastre aluguel, luz, internet: o Homya avisa antes de vencer e conta quanto falta pagar." />
+              <Vazio icone={Wallet} titulo="Nenhuma conta no mês" texto="Toque numa conta para cadastrar. Ela se repete todo mês e o Homya avisa antes de vencer." />
             )}
+            {/* casa nova sem contas: as mais comuns num toque (contasVazioHtml); a janela abre com o nome e o tipo adivinhado */}
+            {!M.lista.length && !dep ? (
+              <View className="items-center px-4 pb-4">
+                <Fichas
+                  rotulo="Contas mais comuns"
+                  opcoes={CONTAS_COMECO.map(t => [t, t] as [string, string])}
+                  valor={null}
+                  aoTocar={t => setConta({ c: null, inicial: { titulo: t, valor: null } })}
+                />
+              </View>
+            ) : null}
             <Linha titulo="Nova conta" icone={Plus} aoTocar={() => setConta({ c: null })} />
           </Grupo>
         ) : null}
@@ -615,6 +630,13 @@ export default function Dinheiro() {
         nota={M.parteCasa ? 'Os seus gastos da casa já estão em Sua parte da casa. Veja todos em Tudo.' : undefined}
       />
       <JanelaRenda aberta={renda} mes={k} aoFechar={() => setRenda(false)} />
+      <JanelaSobra
+        aberta={sobra}
+        mes={k}
+        vista={vista}
+        aoFechar={() => setSobra(false)}
+        aoExtrato={() => (setSobra(false), setTimeout(() => setGastos('lista'), Platform.OS === 'web' ? 0 : 400))}
+      />
       <JanelaEntrada alvo={entrada} mes={k} vista={vista} aoFechar={() => setEntrada(null)} />
       <JanelaPix aberta={pix} aoFechar={() => setPix(false)} />
       <JanelaCarroFeito item={carroItem} aoFechar={() => setCarroItem(null)} />

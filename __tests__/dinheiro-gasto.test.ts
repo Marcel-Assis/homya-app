@@ -1,6 +1,6 @@
 /* O Novo gasto como no homya.app (js/gastos.js): dividir a conta (gastoDivCalc e gastoSave), o "Outro dia" escrito e o Extrato
    do mês (extratoOf): o que entrou soma a renda do mês, em cada visão. */
-import { extratoDoMes, lerDia, mesDinheiro, tipoDoGasto, totalDoMes, type DadosDinheiro, type Gasto, type Vista } from '../src/dados/regras/dinheiro';
+import { avisoPouco, extratoDoMes, lerDia, sobraAberta, mesDinheiro, tipoDoGasto, totalDoMes, type DadosDinheiro, type Gasto, type Vista } from '../src/dados/regras/dinheiro';
 import { calcDivGasto, divGastoDoForm, divGastoParaGravar, type FormDivGasto } from '../src/dados/regras/dividirGasto';
 import casaA from './dados/dinheiro-pwa.json';
 
@@ -89,6 +89,14 @@ describe('Extrato do mês', () => {
     expect(E.tipos.reduce((s, x) => s + x[1], 0)).toBeCloseTo(E.totalSaiu, 2);
     expect(totalDoMes(d, k, P.eu, P.hoje, v).M.renda).toBe(M.renda);
   });
+  test.each(['eu', 'casa', 'tudo'] as Vista[])('visão %s: a sobra aberta fecha com a renda', v => {
+    const T = totalDoMes(d, k, P.eu, P.hoje, v),
+      S = sobraAberta(d, T, P.eu);
+    // contas e gastos + mercado + carro = o que saiu; com o guardado e a sobra, dá a renda (quando sobra e a sobra é da casa toda)
+    expect(S.contasGastos + T.mercado + T.M.carro).toBeCloseTo(T.saiu, 2);
+    expect(S.partes.every(p => p.v > 0)).toBe(true);
+    if (v === 'eu') expect(S.poe).toEqual([]);
+  });
 });
 
 describe('o tipo do gasto pelo nome', () => {
@@ -106,4 +114,11 @@ describe('o tipo do gasto pelo nome', () => {
     ['Cinema', '🎉 Lazer'],
     ['Coisa qualquer', 'Outros'],
   ])('%s', (t, esperado) => expect(tipoDoGasto(t)).toBe(esperado));
+});
+
+test('aviso abaixo de R$ 5', () => {
+  expect(avisoPouco('1,80')).toMatch(/Abaixo de R\$ 5/);
+  expect(avisoPouco('180')).toBeUndefined();
+  expect(avisoPouco('')).toBeUndefined();
+  expect(avisoPouco('3', 'US$')).toMatch(/US\$ 5/);
 });

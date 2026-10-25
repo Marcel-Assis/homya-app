@@ -11,8 +11,9 @@ import { BarraDividida, Botao, Campo, CirculoDoItem, Escolha, Grupo, Janela, Lin
 import { CONTA_MAX, GASTO_MAX, repeteDe, useDadosDinheiro, useDinheiro, type FormConta, type Repete } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { lerValor } from '@/dados/regras/compras';
-import { kmAgora, carroDe, valorDoItem, type Carro, type ItemCarro } from '@/dados/regras/carro';
+import { avisoDoKm, kmAgora, carroDe, valorDoItem, type Carro, type ItemCarro } from '@/dados/regras/carro';
 import { Abastecer } from './Carro';
+import { iconeDaLinha, iconeDoTipo } from './iconesDosTipos';
 import {
   cartoesDaFatura,
   ehDividida,
@@ -150,6 +151,9 @@ function FormDaConta({
   const [quem, setQuem] = useState(conta?.assigned_to ?? '');
   const [tipo, setTipo] = useState<string | null>(conta ? (conta.category ?? null) : null); // na nova, sem escolha, vem do nome
   const [tocouTipo, setTocouTipo] = useState(!!conta);
+  const [novoTipo, setNovoTipo] = useState(false);
+  const [nomeTipo, setNomeTipo] = useState('');
+  const [emojiTipo, setEmojiTipo] = useState('');
   const [parte, setParte] = useState<Parte | ''>((conta?.plan_group as Parte | null) ?? '');
   /* Mais opções (optRowsHtml do PWA): o que quase ninguém muda fica numa linha com o valor, e abre ali mesmo */
   const [moeda, setMoeda] = useState(conta?.currency ?? '');
@@ -166,7 +170,7 @@ function FormDaConta({
   const tipoVale = tocouTipo ? tipo : tipoDaConta(titulo);
   // os tipos prontos e os que a casa criou (guardados como "emoji nome")
   const tipos = [
-    ...new Set([...TIPOS_CONTA.filter(t => t !== 'Outros'), ...dados.contas.map(c => c.category).filter((c): c is string => !!c && !TIPOS_CONTA.includes(c)), 'Outros']),
+    ...new Set([...TIPOS_CONTA.filter(t => t !== 'Outros'), ...[...dados.contas.map(c => c.category), tipo].filter((c): c is string => !!c && !TIPOS_CONTA.includes(c)), 'Outros']),
   ];
   const quemPaga = outros && !soEu && dados.membros.length <= 3;
   const parteDoTipoVale = PARTES.find(x => x[0] === parteDoTipo(dados.planoDinheiro, tipoVale || 'Outros'))![1];
@@ -444,13 +448,45 @@ function FormDaConta({
         />
         <Escolha
           titulo="Tipo"
-          icone={Tag}
-          opcoes={tipos.map(t => [t, semEmoji(t)] as [string, string])}
-          valor={tipoVale}
-          mostra={semEmoji(tipoVale || 'Outros')}
-          aoEscolher={t => (setTipo(t), setTocouTipo(true), setSec(null))}
+          icone={iconeDaLinha(tipoVale)}
+          icones={iconeDoTipo}
+          /* os prontos sem emoji; os que a casa criou com o emoji dela; "Novo tipo" abre o nome e o ícone ali mesmo */
+          opcoes={[...tipos.map(t => [t, t] as [string, string]), ['+novo', 'Novo tipo…']]}
+          valor={novoTipo ? '+novo' : tipoVale}
+          mostra={tipoVale || 'Outros'}
+          aoEscolher={t => (t === '+novo' ? setNovoTipo(true) : (setNovoTipo(false), setTipo(t), setTocouTipo(true), setSec(null)))}
           aberta={sec === 'tipo'}
           aoAbrir={() => abrir('tipo')}
+          extra={
+            novoTipo ? (
+              <View className="pb-1">
+                <View className="flex-row gap-3">
+                  <View className="w-20">
+                    <Campo rotulo="Ícone" value={emojiTipo} onChangeText={v => setEmojiTipo(Array.from(v.trim()).slice(-2).join(''))} placeholder="🐶" maxLength={4} />
+                  </View>
+                  <View className="flex-1">
+                    <Campo rotulo="Nome do tipo" value={nomeTipo} onChangeText={setNomeTipo} placeholder="Pet, Filhos, Igreja" maxLength={24} autoFocus />
+                  </View>
+                </View>
+                <Botao
+                  titulo="Criar tipo"
+                  tipo="contorno"
+                  pequeno
+                  onPress={() => {
+                    const n = nomeTipo.replace(/\s+/g, ' ').trim();
+                    if (!n) return;
+                    const t = `${emojiTipo ? `${emojiTipo} ` : ''}${n[0].toUpperCase()}${n.slice(1)}`;
+                    setTipo(t);
+                    setTocouTipo(true);
+                    setNovoTipo(false);
+                    setNomeTipo('');
+                    setEmojiTipo('');
+                    setSec(null);
+                  }}
+                />
+              </View>
+            ) : null
+          }
         />
         <Escolha<Parte | ''>
           titulo="Parte no plano"
@@ -1001,7 +1037,8 @@ function FormGasto({
         {/* o tipo vem do nome; a lista abre na linha, como nos Ajustes do iPhone (Gus 25/10: mais tipos sem poluir a janela) */}
         <Escolha
           titulo="Tipo"
-          icone={Tag}
+          icone={iconeDaLinha(tipoVale)}
+          icones={iconeDoTipo}
           opcoes={tipos.map(x => [x, semEmoji(x)] as [string, string])}
           valor={tipoVale}
           aoEscolher={x => (setTipo(x), lin.fechar())}
@@ -1459,13 +1496,18 @@ function CarroFeito({ it, aoFechar }: { it: ItemCarro; aoFechar: () => void }) {
   const [valor, setValor] = useState('');
   const [dia, setDia] = useState(hoje);
   const [km, setKm] = useState('');
+  const ultima = (Array.isArray(it.hist) ? it.hist : []).slice(-1)[0];
+  const [onde, setOnde] = useState(ultima?.w ?? '');
   const [erro, setErro] = useState<{ campo: 'valor' | 'km'; frase: string } | null>(null);
+  // km menor que o último (ou longe demais): o aviso amarelo embaixo do campo, como no abastecer
+  const kmN = km.trim() ? Number(km.replace(/\D/g, '')) : null;
+  const avisoKm = c && kmN != null && Number.isFinite(kmN) ? avisoDoKm(c, dados.abastecimentos, dados.itensCarro, kmN, dia, it.id) : null;
   const salvar = () => {
     const v = valor.trim() ? lerValor(valor) : 0,
       k = km.trim() ? Number(km.replace(/\D/g, '')) : null;
     if (v == null || Number.isNaN(v) || v >= CONTA_MAX) return setErro({ campo: 'valor', frase: 'Escreva o valor, como 280,00.' });
     if (k != null && (!Number.isFinite(k) || k >= 10000000)) return setErro({ campo: 'km', frase: 'Escreva o km do painel, como 52340.' });
-    const desfazer = carroFeito(it, v, dia, k);
+    const desfazer = carroFeito(it, v, dia, k, onde);
     aoFechar();
     aviso(`${it.title} feita`, { desfazer });
   };
@@ -1516,7 +1558,9 @@ function CarroFeito({ it, aoFechar }: { it: ItemCarro; aoFechar: () => void }) {
         keyboardType="number-pad"
         placeholder={K ? `cerca de ${K.km}` : '52340'}
         erro={erro?.campo === 'km' ? erro.frase : null}
+        aviso={erro?.campo === 'km' ? undefined : (avisoKm ?? undefined)}
       />
+      <Campo rotulo="Onde (opcional)" value={onde} onChangeText={setOnde} placeholder="Oficina do Zé" maxLength={40} />
       <Botao titulo="Marcar como feita" onPress={salvar} />
     </View>
   );

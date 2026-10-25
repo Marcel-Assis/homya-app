@@ -7,7 +7,7 @@ import { deYmd, diaLocal, diasNoMes, mesChave, somarDias, somarMeses } from '@/l
 import { carroNoMes, carroVence, valorDoItem, type Abastecimento, type Carro, type ItemCarro } from './carro';
 import { lerValor, type Compra } from './compras';
 import { contaNoMes, vencimento, type Conta, type Membro, type Pagamento } from './hoje';
-import { centavos, ehDividida, emReal, partesDaConta, partesPagas } from './partes';
+import { centavos, ehDividida, emReal, MOEDAS, partesDaConta, partesPagas } from './partes';
 
 export { centavos, ehDividida, emReal, MOEDAS, partesDaConta, partesPagas, type ParteDe } from './partes';
 
@@ -476,4 +476,45 @@ export function avisoPouco(t: string, simbolo = 'R$') {
   if (v == null || Number.isNaN(v) || !(v > 0) || v >= 5) return undefined;
   const s = simbolo ? `${simbolo} ` : '';
   return `Abaixo de ${s}5: confira a vírgula (180 é ${s}180,00; 1,80 é ${s}1,80).`;
+}
+
+/* A sobra do mês aberta (o resumo do Mês do PWA): para onde vai a renda (contas e gastos, mercado, carro, guardou e a sobra),
+   quem põe quanto na casa, o que é previsão, o que só você vê e, com outra moeda, cada moeda no seu valor (fxSplitHtml). */
+export function sobraAberta(d: DadosDinheiro, T: ReturnType<typeof totalDoMes>, eu: string) {
+  const M = T.M,
+    k = M.k;
+  const contasGastos = centavos(T.saiu - T.mercado - M.carro);
+  const partes = [
+    { nome: 'Contas e gastos', v: contasGastos },
+    { nome: 'Mercado', v: T.mercado },
+    { nome: 'Carro', v: M.carro },
+    { nome: 'Guardou', v: M.guardado },
+    { nome: 'Sobra', v: Math.max(0, T.sobra) },
+  ].filter(x => x.v > 0);
+  // quem põe quanto: a renda que a casa vê ou, na "só eu", o que a pessoa disse que põe; sem nenhum dos dois, null
+  const poe =
+    M.vista === 'eu' || d.membros.length < 2
+      ? []
+      : d.membros.map(m => {
+          const r = d.rendas.find(x => x.user_id === m.user_id && x.shared),
+            a = Number(d.aportes.find(x => x.user_id === m.user_id)?.amount) || 0;
+          return { u: m.user_id, v: r ? centavos(rendaDoMes(r, k, d.cotacao)) : a ? centavos(a) : null };
+        });
+  const soVoce = centavos(
+    M.lista.reduce((s, c, i) => s + (c.private && c.created_by === eu ? M.vals[i].v : 0), 0) + M.gs.reduce((s, x) => s + (x.private ? Number(x.amount) : 0), 0),
+  );
+  // as moedas em uso (fxUsed) e o mês sem converter: o que entra e o que sai em cada uma
+  const usadas = [...new Set([...d.contas.filter(c => c.active !== false), ...d.rendas, ...d.extras].map(x => x.currency).filter((c): c is string => !!c && !!MOEDAS[c]))];
+  const porMoeda: Record<string, { entra: number; sai: number }> = {};
+  const soma = (c: string | null | undefined, tipo: 'entra' | 'sai', v: number) => {
+    const m = c && MOEDAS[c] ? c : 'BRL';
+    (porMoeda[m] ||= { entra: 0, sai: 0 })[tipo] = centavos(porMoeda[m][tipo] + (Number(v) || 0));
+  };
+  if (usadas.length) {
+    d.rendas.filter(r => (M.vista === 'eu' ? r.user_id === eu : r.shared || r.user_id === eu)).forEach(r => soma(r.currency, 'entra', r.months?.[k] != null ? Number(r.months[k]) : Number(r.amount)));
+    M.xs.filter(x => M.vista !== 'eu' || x.user_id === eu).forEach(x => soma(x.currency, 'entra', x.amount));
+    M.lista.forEach((c, i) => (c.currency && !c.variable ? soma(c.currency, 'sai', fixoEm(c, k)) : soma(null, 'sai', M.vals[i].v)));
+    soma(null, 'sai', T.mercado + M.gastos + M.carro);
+  }
+  return { partes, contasGastos, poe, soVoce, previsao: T.est, usadas, porMoeda };
 }
