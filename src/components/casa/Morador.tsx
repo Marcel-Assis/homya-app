@@ -30,7 +30,7 @@ export function PaginaMorador() {
   const m = uid ? dados.membros.find(x => x.user_id === uid) : undefined;
   const dep = m?.role === 'dependent';
   return (
-    <Tela titulo={m ? (m.user_id === eu ? 'Você' : m.display_name) : 'Morador'} voltar={['Casa', '/casa']}>
+    <Tela titulo={m ? (m.user_id === eu ? 'Você' : m.display_name) : 'Morador'} voltar={['Casa', '/casa']} aba="casa">
       {!m || !ctx || !eu ? (
         <Vazio icone={Users} titulo="Não mora mais aqui" texto="Esta pessoa saiu da casa. Volte para a Casa." />
       ) : (

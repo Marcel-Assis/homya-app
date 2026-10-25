@@ -37,7 +37,7 @@ import { LinhasDiaHora } from './Quando';
 export function PaginaFilmes() {
   const router = useRouter();
   return (
-    <Tela titulo="Filmes" voltar={['Casa', '/casa']}>
+    <Tela titulo="Filmes" voltar={['Casa', '/casa']} aba="casa">
       <Lista abrir={(id, sec) => router.push({ pathname: '/casa/filme/[id]', params: sec ? { id, sec } : { id } })} />
     </Tela>
   );
@@ -55,7 +55,7 @@ export function PaginaDoFilme() {
   const m = filmes.find(x => x.id === id);
   const sair = () => (router.canGoBack() ? router.back() : router.navigate('/casa/filmes'));
   return (
-    <Tela titulo={m?.title ?? 'Filme'} voltar={['Filmes', '/casa/filmes']}>
+    <Tela titulo={m?.title ?? 'Filme'} voltar={['Filmes', '/casa/filmes']} aba="casa">
       {!m ? (
         <Vazio icone={Film} titulo="Filme tirado da lista" texto="Volte para os filmes: este saiu dos filmes da casa." />
       ) : (

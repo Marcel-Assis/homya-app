@@ -53,7 +53,7 @@ export function PaginaMural() {
   const [janela, setJanela] = useState<Pagina | null>(null);
   const fechar = () => setJanela(null);
   return (
-    <Tela titulo="Mural" voltar={['Casa', '/casa']}>
+    <Tela titulo="Mural" voltar={['Casa', '/casa']} aba="casa">
       <Inicio ir={setJanela} />
       <Janela aberta={janela === 'regras'} titulo="Regras da casa" aoFechar={fechar}>
         {janela === 'regras' ? <Regras aoPronto={fechar} /> : null}

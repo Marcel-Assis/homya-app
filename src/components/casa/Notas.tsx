@@ -93,7 +93,7 @@ export function PaginaNotas() {
       params: { id: n?.id ?? 'nova', ...(n ? {} : { v: !varias || visao === 'mine' ? 'mine' : 'house' }), ...(extra?.modelo ? { modelo: extra.modelo } : {}), ...(sec ? { sec } : {}) },
     });
   return (
-    <Tela titulo="Anotações" voltar={[q.de || 'Casa', '/casa']}>
+    <Tela titulo="Anotações" voltar={[q.de || 'Casa', '/casa']} aba="casa">
       <Lista visao={visao} setVisao={setVisao} abrir={abrir} />
     </Tela>
   );
@@ -187,6 +187,7 @@ export function PaginaDaNota() {
     <Tela
       titulo={titulo}
       voltar={['Anotações', '/casa/notas']}
+      aba="casa"
       direita={
         n0 && minha ? (
           <Pressable accessibilityRole="button" onPress={() => gravar('fechar') && sair()} className="min-h-toque justify-center px-2">

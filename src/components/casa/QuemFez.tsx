@@ -43,7 +43,7 @@ export function PaginaQuemFez() {
   const [janela, setJanela] = useState<'harmonia' | 'tempo' | null>(null);
   const fechar = () => setJanela(null);
   return (
-    <Tela titulo="Quem fez o quê" voltar={['Casa', '/casa']}>
+    <Tela titulo="Quem fez o quê" voltar={['Casa', '/casa']} aba="casa">
       <Inicio aoHarmonia={() => setJanela('harmonia')} aoTempo={() => setJanela('tempo')} />
       <Janela aberta={janela === 'harmonia'} titulo="Harmonia" aoFechar={fechar}>
         {janela === 'harmonia' ? <PaginaHarmonia /> : null}

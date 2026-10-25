@@ -77,7 +77,7 @@ export function PaginaPontos() {
   if (!ctx) return null;
   const atual = secoes.some(x => x[0] === sec) ? sec : 'semana';
   return (
-    <Tela titulo="Pontos e prêmios" voltar={['Casa', '/casa']}>
+    <Tela titulo="Pontos e prêmios" voltar={['Casa', '/casa']} aba="casa">
       <CapaDaSemana ctx={ctx} aoTocar={() => setJanela('meta')} />
       {secoes.length > 1 ? (
         <View className="mb-5">

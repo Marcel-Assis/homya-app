@@ -2,8 +2,7 @@
    As outras rotas são páginas dedicadas: o menu guarda o histórico, e o voltar delas recua pelo caminho que a pessoa fez.
    Trocar de aba é um fade curto (sem nada, com "reduzir movimento" ligado).
    Os dados da casa aberta, o Anotar (o +), a janela do sino e os avisos tocados valem para todas as abas. */
-import { useEffect } from 'react';
-import { Tabs, usePathname } from 'expo-router';
+import { Tabs } from 'expo-router';
 
 import { AnotarProvider } from '@/components/Anotar';
 import { JanelaConvidarAgora } from '@/components/casa/ConvidarAgora';
@@ -13,7 +12,6 @@ import { SinoProvider } from '@/components/Sino';
 import { useOuvirAvisos } from '@/dados/avisos';
 import { DadosProvider } from '@/dados/dados';
 import { useSessao } from '@/dados/sessao';
-import { marcarCaminho } from '@/lib/caminho';
 import { useTema } from '@/tema/TemaProvider';
 
 export default function Abas() {
@@ -21,9 +19,6 @@ export default function Abas() {
   const { escolherCasa } = useSessao();
   const menos = useMenosMovimento();
   useOuvirAvisos(escolherCasa); // avisos no celular: renova o código e abre a aba do aviso tocado
-  /* o endereço de agora: a página que abrir em seguida guarda de onde veio (o efeito daqui roda depois do dela) */
-  const caminho = usePathname();
-  useEffect(() => marcarCaminho(caminho), [caminho]);
   return (
     <DadosProvider>
       <AnotarProvider>
