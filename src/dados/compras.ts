@@ -7,7 +7,9 @@ import { useDados } from './dados';
 import { chamarFuncao, gravarLinha, novoId } from './fila';
 import { mudarLimiteIda } from './mercado';
 import { chaveProduto, lerQtd } from './regras/anotar';
-import { diasDeCompra, jaNaLista, nomeDaLista, nomeDaNota, nomeDoFrequente, voltaDaLista, type Compra, type Frequente, type ItemCompra, type ItemLista, type OutroItem } from './regras/compras';
+import { comodosDe } from './regras/casa';
+import { tipoDoGasto } from './regras/dinheiro';
+import { comodoNoTexto, diasDeCompra, gastoDaCompra, gastoDaCompraFeita, jaNaLista, nomeDaLista, nomeDaNota, nomeDoFrequente, voltaDaLista, type Compra, type Frequente, type ItemCompra, type ItemLista, type OutroItem } from './regras/compras';
 import { supabase } from './supabase';
 
 export function useCompras() {
@@ -162,44 +164,78 @@ export function useCompras() {
   );
   /* o item novo segue o "Quem vê" da lista (a lista nova escolhe) */
   const anotarOutro = useCallback(
-    (texto: string, lista: string, soEu?: boolean): { ja?: OutroItem; desfazer?: () => void; titulo?: string; lista?: string } => {
+    (texto: string, lista: string, soEu?: boolean): { ja?: OutroItem; desfazer?: () => void; titulo?: string; lista?: string; comodo?: string | null } => {
       if (!eu || !casaId) return {};
-      const title = texto.replace(/\s+/g, ' ').trim().slice(0, 80), list = nomeDaLista(lista, dados.outros);
+      /* "espelho pro banheiro": o item e o cômodo */
+      const achou = comodoNoTexto(texto, comodosDe(dados.casa));
+      const title = achou.titulo.slice(0, 80), list = nomeDaLista(lista, dados.outros), room = achou.comodo;
       if (!title || !list) return {};
       const ja = dados.outros.find(o => o.list === list && !o.done && chaveProduto(o.title) === chaveProduto(title));
       if (ja) return { ja };
       const priv = soEu ?? dados.outros.some(o => o.list === list && o.private);
       const id = novoId();
-      const row = { household_id: casaId, list, title, private: priv, price: null, link: null, done: false, done_at: null, created_by: eu, repeat_days: null, repeat_until: null, room: null };
+      const row = { household_id: casaId, list, title, private: priv, price: null, link: null, done: false, done_at: null, created_by: eu, repeat_days: null, repeat_until: null, room };
       mudar(d => ({ ...d, outros: [...d.outros, { id, ...row, created_at: new Date().toISOString() }] }));
       gravarLinha('shop_others', { id }, { ins: row }, casaId);
       return {
         titulo: title,
         lista: list,
+        comodo: room ? (comodosDe(dados.casa).find(r => r.id === room)?.n ?? null) : null,
         desfazer: () => {
           mudar(d => ({ ...d, outros: d.outros.filter(x => x.id !== id) }));
           gravarLinha('shop_others', { id }, { del: true }, casaId);
         },
       };
     },
-    [eu, casaId, dados.outros, mudar],
+    [eu, casaId, dados.outros, dados.casa, mudar],
   );
+  /* comprado com preço: vira um gasto do dia a dia em Dinheiro (quem tem Dinheiro); desmarcar tira o gasto. Devolve o desfazer e o valor */
+  const dep = dados.membros.find(m => m.user_id === eu)?.role === 'dependent';
+  const usaDinheiro = !dep && !(dados.perfil.ocultos || []).includes('bills');
   const comprarOutro = useCallback(
-    (o: OutroItem) => {
-      if (!casaId) return () => {};
+    (o: OutroItem): { desfazer: () => void; gasto?: number; saiu?: number } => {
+      if (!casaId || !eu) return { desfazer: () => {} };
       const antes = { done: o.done, done_at: o.done_at };
-      const patch = o.done ? { done: false, done_at: null } : { done: true, done_at: new Date().toISOString() };
+      const agora = new Date().toISOString();
+      const patch = o.done ? { done: false, done_at: null } : { done: true, done_at: agora };
       trocarOutro(o.id, patch);
       gravarLinha('shop_others', { id: o.id }, { patch }, casaId);
-      return () => {
-        trocarOutro(o.id, antes);
-        gravarLinha('shop_others', { id: o.id }, { patch: antes }, casaId);
+      let volta = () => {}, gasto: number | undefined, saiu: number | undefined;
+      const g = usaDinheiro && !o.done ? gastoDaCompra(o, hojeStr(), tipoDoGasto) : null;
+      const x = usaDinheiro && o.done ? gastoDaCompraFeita(o, dados.gastos, eu, o.done_at ? hojeStr(new Date(o.done_at)) : null) : null;
+      if (g) {
+        const novo = { ...g, id: novoId(), user_id: eu, bill_id: null, created_at: agora };
+        mudar(d => ({ ...d, gastos: [novo, ...d.gastos] }));
+        gravarLinha('expenses', { id: novo.id }, { ins: { household_id: casaId, user_id: eu, ...g, bill_id: null } }, casaId);
+        gasto = g.amount;
+        volta = () => {
+          mudar(d => ({ ...d, gastos: d.gastos.filter(e => e.id !== novo.id) }));
+          gravarLinha('expenses', { id: novo.id }, { del: true }, casaId);
+        };
+      } else if (x) {
+        mudar(d => ({ ...d, gastos: d.gastos.filter(e => e.id !== x.id) }));
+        gravarLinha('expenses', { id: x.id }, { del: true }, casaId);
+        saiu = Number(x.amount);
+        volta = () => {
+          mudar(d => ({ ...d, gastos: [x, ...d.gastos] }));
+          const { id: _, created_at: __, ...row } = x;
+          gravarLinha('expenses', { id: x.id }, { ins: { household_id: casaId, ...row } }, casaId);
+        };
+      }
+      return {
+        gasto,
+        saiu,
+        desfazer: () => {
+          trocarOutro(o.id, antes);
+          gravarLinha('shop_others', { id: o.id }, { patch: antes }, casaId);
+          volta();
+        },
       };
     },
-    [casaId, trocarOutro],
+    [casaId, eu, usaDinheiro, dados.gastos, trocarOutro, mudar],
   );
   const mudarOutro = useCallback(
-    (o: OutroItem, patch: Partial<Pick<OutroItem, 'title' | 'price' | 'link' | 'repeat_days' | 'repeat_until' | 'private'>>) => {
+    (o: OutroItem, patch: Partial<Pick<OutroItem, 'title' | 'price' | 'link' | 'repeat_days' | 'repeat_until' | 'private' | 'room'>>) => {
       if (!casaId) return;
       trocarOutro(o.id, patch);
       gravarLinha('shop_others', { id: o.id }, { patch }, casaId);

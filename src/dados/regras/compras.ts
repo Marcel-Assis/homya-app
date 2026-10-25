@@ -922,3 +922,39 @@ export function nomesParecidos(itens: ItemCompra[], nao: string[] = []) {
     }
   return out.slice(0, 3);
 }
+
+/* ---------- outras listas: cômodo e o gasto da compra (grupo C) ---------- */
+type ComodoDaLista = { id: string; n: string; e?: string };
+/* "espelho pro banheiro" e "cabide quarto" → o item e o cômodo; "mesa de cozinha" fica inteira, com o cômodo (othRoomGuess do PWA).
+   Só o fim do texto conta, e o nome do cômodo com 3 letras ou mais */
+export function comodoNoTexto(texto: string, comodos: ComodoDaLista[]): { titulo: string; comodo: string | null } {
+  const t = texto.replace(/\s+/g, ' ').trim(), n = dobrar(t).toLowerCase();
+  for (const r of comodos) {
+    const w = dobrar(r.n).toLowerCase().trim().replace(/s$/, '');
+    if (w.length < 3) continue;
+    const m = n.match(new RegExp(`^(.+?)\\s+(?:(?:pro|pra|para o|para a|para|no|na|p/)\\s+|(de|do|da)\\s+)?${w.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}s?$`));
+    if (m) return { titulo: m[2] ? t : t.slice(0, m[1].length).trim(), comodo: r.id };
+  }
+  return { titulo: t, comodo: null };
+}
+/* a lista por cômodo, na ordem dos cômodos da casa; sem cômodo (ou de um cômodo apagado) vai no fim, em "Outros".
+   Só separa quando algum item tem cômodo */
+export function porComodo<T extends { room?: string | null }>(itens: T[], comodos: ComodoDaLista[]): { comodo: ComodoDaLista | null; itens: T[] }[] {
+  if (!itens.some(o => o.room && comodos.some(r => r.id === o.room))) return [{ comodo: null, itens }];
+  const g = comodos.map(r => ({ comodo: r as ComodoDaLista | null, itens: itens.filter(o => o.room === r.id) }));
+  g.push({ comodo: null, itens: itens.filter(o => !o.room || !comodos.some(r => r.id === o.room)) });
+  return g.filter(x => x.itens.length);
+}
+/* compra com preço numa outra lista vira um gasto do dia a dia (othGastoAdd do PWA): o tipo pelo nome da lista ou do item
+   (Farmácia → Saúde), o mesmo "Quem vê" da lista. Não vira compra do mercado (a farmácia não é ida ao mercado) */
+export function gastoDaCompra(o: OutroItem, dia: string, tipo: (t: string) => string) {
+  const v = Number(o.price);
+  if (!(v > 0)) return null;
+  return { title: o.title.slice(0, 40), amount: v, category: tipo(`${o.list} ${o.title}`), day: dia, private: !!o.private };
+}
+/* o gasto que a compra criou, para desmarcar: mesmo nome, valor e dia, de quem marcou (othGastoDel) */
+export function gastoDaCompraFeita<G extends { id: string; user_id: string; title: string; amount: number; day: string }>(o: OutroItem, gastos: G[], eu: string, dia: string | null) {
+  const v = Number(o.price);
+  if (!dia || !(v > 0)) return null;
+  return gastos.find(e => e.user_id === eu && e.title === o.title.slice(0, 40) && Number(e.amount) === v && e.day === dia) ?? null;
+}

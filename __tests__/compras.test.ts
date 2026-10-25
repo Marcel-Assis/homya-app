@@ -338,3 +338,42 @@ test('nomes parecidos: letra trocada junta no mais usado; tamanhos diferentes e 
   expect(r.map(x => [x.de.titulo, x.para.titulo])).toEqual([['Detegente', 'Detergente']]);
   expect(nomesParecidos(its, [r[0].par])).toEqual([]);
 });
+
+import { comodoNoTexto, gastoDaCompra, gastoDaCompraFeita, porComodo } from '../src/dados/regras/compras';
+import { tipoDoGasto } from '../src/dados/regras/dinheiro';
+
+describe('outras listas: cômodo e gasto (grupo C)', () => {
+  const comodos = [
+    { id: 'cozinha', n: 'Cozinha' },
+    { id: 'banheiro', n: 'Banheiro' },
+    { id: 'quartos', n: 'Quartos' },
+  ];
+  test('comodoNoTexto tira o cômodo do fim, e mantém "de cozinha" no nome', () => {
+    expect(comodoNoTexto('espelho pro banheiro', comodos)).toEqual({ titulo: 'espelho', comodo: 'banheiro' });
+    expect(comodoNoTexto('Cabide quarto', comodos)).toEqual({ titulo: 'Cabide', comodo: 'quartos' });
+    expect(comodoNoTexto('mesa de cozinha', comodos)).toEqual({ titulo: 'mesa de cozinha', comodo: 'cozinha' });
+    expect(comodoNoTexto('Tapete para o Banheiro', comodos)).toEqual({ titulo: 'Tapete', comodo: 'banheiro' });
+    expect(comodoNoTexto('banheiro', comodos)).toEqual({ titulo: 'banheiro', comodo: null });
+    expect(comodoNoTexto('Protetor solar', comodos)).toEqual({ titulo: 'Protetor solar', comodo: null });
+  });
+  test('porComodo separa na ordem da casa só quando algum item tem cômodo', () => {
+    const a = { id: 'a', room: null }, b = { id: 'b', room: 'banheiro' }, c = { id: 'c', room: 'cozinha' }, x = { id: 'x', room: 'apagado' };
+    expect(porComodo([a, x], comodos)).toEqual([{ comodo: null, itens: [a, x] }]);
+    expect(porComodo([a, b, c, x], comodos).map(g => [g.comodo?.id ?? null, g.itens.map(i => i.id)])).toEqual([
+      ['cozinha', ['c']],
+      ['banheiro', ['b']],
+      [null, ['a', 'x']],
+    ]);
+  });
+  test('gastoDaCompra: só com preço, o tipo pela lista e o quem vê', () => {
+    const o = { id: 'o', list: 'Farmácia', title: 'Dipirona', price: 12.5, link: null, done: false, done_at: null, created_by: 'eu', repeat_days: null, repeat_until: null, private: true };
+    expect(gastoDaCompra(o, '2026-10-25', tipoDoGasto)).toEqual({ title: 'Dipirona', amount: 12.5, category: 'Saúde', day: '2026-10-25', private: true });
+    expect(gastoDaCompra({ ...o, price: null }, '2026-10-25', tipoDoGasto)).toBeNull();
+    const gs = [
+      { id: 'g1', user_id: 'outro', title: 'Dipirona', amount: 12.5, day: '2026-10-25' },
+      { id: 'g2', user_id: 'eu', title: 'Dipirona', amount: 12.5, day: '2026-10-25' },
+    ];
+    expect(gastoDaCompraFeita(o, gs, 'eu', '2026-10-25')?.id).toBe('g2');
+    expect(gastoDaCompraFeita(o, gs, 'eu', '2026-10-24')).toBeNull();
+  });
+});

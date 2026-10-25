@@ -75,6 +75,10 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
   sem acento e com uma letra trocada; sem busca, a lista vem pelos mais comprados, com ↑/↓ do último preço. "Parece o mesmo
   produto?" junta nomes parecidos (`merge_item_titles`). A página do produto tem a medida (quando há mais de uma), a variação
   desde a compra anterior e desde a primeira, menor, maior e média, por mercado e o gráfico do preço no tempo (`PrecoNoTempo`).
+- **Outras listas (frente de Compras, 25/10):** o item tem cômodo (`shop_others.room`, o id de `households.rooms`): "espelho pro
+  banheiro" no campo já separa (`comodoNoTexto`), e a janela do item tem a linha Cômodo. Com algum item num cômodo, a lista se
+  separa pelos cômodos da casa, e o resto vai em "Outros". Marcar como comprado um item com preço cria um gasto do dia a dia
+  (`expenses`, tipo pelo nome da lista e do item, mesmo "Quem vê"); desmarcar tira o gasto. Dependente e quem desligou Dinheiro não criam gasto.
 - As regras ficam em `src/dados/regras/compras.ts` (testadas em `__tests__/compras.test.ts`) e as gravações em
   `src/dados/compras.ts`; as peças da área em `src/components/compras/`.
 
