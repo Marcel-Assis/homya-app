@@ -8,7 +8,7 @@ import { Check, ClipboardList, Trash2, Undo2 } from 'lucide-react-native';
 
 import { NovaEtapa } from '@/components/tarefas/Projetos';
 import { JanelaEtapa } from '@/components/tarefas/Etapa';
-import { LinhaPlus, useTravas } from '@/components/eu/Plus';
+import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { Barra, Botao, Campo, Capa, Escolha, Grupo, Janela, Linha, LinhaItem, Segmentado, SetaQueGira, Texto, Vazio, abrindo, useAberta, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useDados } from '@/dados/dados';
@@ -247,7 +247,7 @@ function Notas({ g }: { g: Habito }) {
 /* a Atividade: cada etapa feita, com quem e quando (o mês atual no Grátis); o ritmo e a previsão no Plus */
 function Atividade({ g }: { g: Habito }) {
   const { dados, eu } = useDados();
-  const { graficos, histDesde } = useTravas();
+  const { histDesde } = useTravas();
   const P = progressoDoProjeto(g, dados.entradas, dados.conclusoes);
   const A = atividadeDoProjeto(P, histDesde);
   const R = ritmoDoProjeto(P, hojeStr());
@@ -264,14 +264,12 @@ function Atividade({ g }: { g: Habito }) {
         )}
       </Grupo>
       {A.antes ? <LinhaPlus titulo={`Mais ${A.antes} dos meses anteriores`} motivo={FRASE_HISTORICO} /> : null}
-      {graficos ? (
-        <LinhaPlus titulo="Ritmo e previsão de fim" motivo="O ritmo das etapas e quando o projeto deve terminar são do Homya Plus." />
-      ) : (
+      <PreviaPlus titulo="Ritmo e previsão de fim" motivo="O ritmo das etapas e quando o projeto deve terminar são do Homya Plus.">
         <Grupo rotulo="Ritmo">
           <Linha titulo="Etapas por semana" valor={R.porSemana ? String(Math.round(R.porSemana * 10) / 10).replace('.', ',') : '0'} />
           <Linha titulo="Deve terminar" valor={!R.faltam ? 'tudo feito' : R.fim ? `por volta de ${curto(R.fim)}` : 'faça uma etapa para prever'} />
         </Grupo>
-      )}
+      </PreviaPlus>
     </>
   );
 }
