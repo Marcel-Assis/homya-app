@@ -12,8 +12,6 @@ import { JanelaFilmes } from '@/components/casa/Filmes';
 import { JanelaNotas } from '@/components/casa/Notas';
 import { LinhaPedido } from '@/components/casa/Pedido';
 import { JanelaPontos } from '@/components/casa/Pontos';
-import { JanelaNovidades } from '@/components/eu/Ajuda';
-import { JanelaPerfil } from '@/components/eu/Perfil';
 import { Grupo, Icone, Janela, Linha, Texto } from '@/components/ui';
 import { daCasaHoje, useDados } from '@/dados/dados';
 import { useEquipe } from '@/dados/equipe';
@@ -25,7 +23,7 @@ import { CtxDoSino, useSino } from './SinoCtx';
 
 const CHAVE = 'homya-sino-visto';
 
-type Pagina = 'notas' | 'filmes' | 'pontos' | 'perfil' | 'novidades' | null;
+type Pagina = 'notas' | 'filmes' | 'pontos' | null;
 const Ctx = CtxDoSino;
 export { useSino };
 
@@ -54,8 +52,9 @@ export function SinoProvider({ children }: { children: ReactNode }) {
   const irPara = useCallback(
     (p: Pedido) => {
       setAberta(false);
-      const pg: Pagina = p.k === 'nota' ? 'notas' : p.k === 'filme' ? 'filmes' : p.k === 'sequencia' || p.k === 'dupla' || p.k === 'liga' ? 'pontos' : p.k === 'surpresa' ? 'perfil' : null;
+      const pg: Pagina = p.k === 'nota' ? 'notas' : p.k === 'filme' ? 'filmes' : p.k === 'sequencia' || p.k === 'dupla' || p.k === 'liga' ? 'pontos' : null;
       if (pg) setTimeout(() => setPagina(pg), 350);
+      else if (p.k === 'surpresa') router.push('/eu/perfil/bordas');
       else if (p.k === 'carro') router.navigate('/carro');
       else if (p.k === 'voto') router.navigate('/casa');
       else router.navigate('/');
@@ -89,8 +88,7 @@ export function SinoProvider({ children }: { children: ReactNode }) {
               valor={`Versão ${NOVIDADES[0]?.v ?? ''}`}
               aoTocar={() => {
                 setAberta(false);
-                equipe.verNovidades();
-                setTimeout(() => setPagina('novidades'), 350);
+                router.push('/eu/novidades');
               }}
             />
           </Grupo>
@@ -117,8 +115,6 @@ export function SinoProvider({ children }: { children: ReactNode }) {
       <JanelaNotas aberta={pagina === 'notas'} inicio="mine" aoFechar={fechar} />
       <JanelaFilmes aberta={pagina === 'filmes'} aoFechar={fechar} />
       <JanelaPontos aberta={pagina === 'pontos'} aoFechar={fechar} />
-      <JanelaPerfil aberta={pagina === 'perfil'} inicial="bordas" aoFechar={fechar} />
-      <JanelaNovidades aberta={pagina === 'novidades'} avisos={equipe.avisos} aoFechar={fechar} />
     </Ctx.Provider>
   );
 }

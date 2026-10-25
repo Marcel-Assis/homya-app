@@ -1,4 +1,4 @@
-/* Homya Plus (a janela dos planos do PWA): sempre no escuro, com a paleta da pessoa. No alto, o que muda; o período (Mensal ·
+/* Homya Plus (a janela dos planos do PWA; no Eu, uma página): sempre no escuro, com a paleta da pessoa. No alto, o que muda; o período (Mensal ·
    Anual, com quanto economiza); um cartão só, o Homya Plus da casa (Gus, 25/10); o que o Grátis tem; as perguntas. No celular, a assinatura é pela
    loja (src/dados/loja.ts): o preço vem da loja, o botão compra, e embaixo ficam Restaurar compras, Gerenciar assinatura e a
    frase da renovação, como a Apple e a Play pedem. Sem a loja (site, Expo Go), "Testar 7 dias grátis" só anota o interesse. */
@@ -15,7 +15,18 @@ import { usePerfil } from '@/dados/perfil';
 import { economiaDoAnual, PLAN_FAQ, PLAN_GRATIS, PLAN_MONEY, PLAN_NAME, PLAN_PITCH, PLAN_PLUS, PLAN_TRIAL, type Nivel } from '@/dados/regras/planos';
 import { brl } from '@/lib/datas';
 
+/* a janela, para quem bate numa trava (Ver com o Plus) e volta para onde estava */
 export function JanelaPlanos({ aberta, motivo, aoFechar }: { aberta: boolean; motivo?: string; aoFechar: () => void }) {
+  return (
+    <Janela aberta={aberta} titulo="Homya Plus" aoFechar={aoFechar} escuro>
+      <Planos ativo={aberta} motivo={motivo} aoFim={aoFechar} />
+    </Janela>
+  );
+}
+
+/* o conteúdo, na janela e na página Eu › Homya Plus (app/(abas)/eu/plus.tsx); aoFim sai depois de assinar */
+export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motivo?: string; aoFim: () => void }) {
+  const aoFechar = aoFim;
   const { plano } = usePerfil();
   const aviso = useAviso();
   const [per, setPer] = useState<Periodo>('mes');
@@ -25,8 +36,8 @@ export function JanelaPlanos({ aberta, motivo, aoFechar }: { aberta: boolean; mo
   const [pacotes, setPacotes] = useState<Pacote[] | null>(null);
   const [enviando, setEnviando] = useState<string | null>(null);
   useEffect(() => {
-    if (aberta && loja && !pacotes) lojaPacotes().then(setPacotes);
-  }, [aberta, loja, pacotes]);
+    if (ativo && loja && !pacotes) lojaPacotes().then(setPacotes);
+  }, [ativo, loja, pacotes]);
   /* o servidor grava o plano quando a loja confirma; relê logo e mais uma vez, para o aviso chegar */
   const pronto = (n: Nivel) => {
     recarregar();
@@ -59,7 +70,7 @@ export function JanelaPlanos({ aberta, motivo, aoFechar }: { aberta: boolean; mo
     n === 'free' ? aviso('Não achamos assinatura nesta conta da loja.') : pronto(n);
   };
   return (
-    <Janela aberta={aberta} titulo="Homya Plus" aoFechar={aoFechar} escuro>
+    <>
       <View className="mb-6 items-center gap-2 pt-2">
         <Icone icone={Sparkles} tamanho={32} />
         <Texto estilo="tituloGrande" className="text-center font-leve">
@@ -173,6 +184,6 @@ export function JanelaPlanos({ aberta, motivo, aoFechar }: { aberta: boolean; mo
           </Pressable>
         ))}
       </Grupo>
-    </Janela>
+    </>
   );
 }

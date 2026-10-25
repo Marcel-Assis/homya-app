@@ -2,19 +2,19 @@
    (Hábitos, Mover, Dormir), um cartão por hábito com o toque do dia e a Constância.
    No fim, o raro: Sua semana, Seu mês, os pausados e conquistados, as ideias e Respirar; e você (perfil e bordas, Homya Plus, Minhas anotações,
    Ajustes, Aparência), a ajuda (Ajuda, Novidades, Fale com a gente e Mensagens da equipe) e a conta (Minhas casas, alterar a senha,
-   privacidade, termos, sair e excluir o cadastro, como as lojas pedem). Hábitos desligado em Ajustes some com a parte de cima. */
+   privacidade, termos, sair e excluir o cadastro, como as lojas pedem). Hábitos desligado em Ajustes some com a parte de cima.
+   Perfil, Homya Plus, Ajustes, Aparência, Ajuda, Novidades, Mensagens e Minhas casas são páginas (app/(abas)/eu), como nos Ajustes do
+   iPhone; o que é um passo só (Fale com a gente, alterar a senha, excluir) continua janela. */
 import { useState } from 'react';
 import { View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { Calendar, ChartColumn, CircleHelp, Download, FileText, Gem, House, Inbox, KeyRound, Lightbulb, LogOut, MessageCircle, Megaphone, NotebookPen, Palette, Plus, Settings, Shield, Sparkles, Trash2, Trophy, Wind } from 'lucide-react-native';
 
 import { Capa, Fichas, Grupo, Linha, Texto } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
-import { JanelaAjuda, JanelaFale, JanelaMensagens, JanelaNovidades } from '@/components/eu/Ajuda';
-import { JanelaSuporte } from '@/components/eu/Suporte';
-import { JanelaCasas } from '@/components/eu/Casas';
-import { JanelaAjustes, JanelaAparencia } from '@/components/eu/Ajustes';
+import { JanelaFale } from '@/components/eu/Ajuda';
 import { JanelaExcluir, JanelaSenha, abrirPrivacidade, abrirTermos, useBaixarDados } from '@/components/eu/Conta';
-import { CartaoPerfil, JanelaPerfil } from '@/components/eu/Perfil';
+import { CartaoPerfil } from '@/components/eu/Perfil';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { JanelaNotas } from '@/components/casa/Notas';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
@@ -47,8 +47,8 @@ export default function Eu() {
   const baixar = useBaixarDados();
   const { ctx } = useHabitos();
   const { ctx: ctxP, jogo, ligados, plano, cheio, ocultos } = usePerfil();
-  const [janela, setJanela] = useState<'' | 'casas' | 'ideias' | 'respirar' | 'ajustes' | 'aparencia' | 'excluir' | 'senha' | 'ajuda' | 'novidades' | 'fale' | 'mensagens' | 'suporte' | 'notas'>('');
-  const [perfil, setPerfil] = useState<'editar' | 'bordas' | null>(null);
+  const router = useRouter();
+  const [janela, setJanela] = useState<'' | 'ideias' | 'respirar' | 'excluir' | 'senha' | 'fale' | 'notas'>('');
   const [planos, setPlanos] = useState<string | null>(null);
   const [habito, setHabito] = useState<AlvoHabito>(null);
   const [semana, setSemana] = useState<Periodo | null>(null);
@@ -142,23 +142,23 @@ export default function Eu() {
       ) : null}
 
       {/* 4. você: o perfil, as bordas, o plano e os ajustes */}
-      <CartaoPerfil aoAbrir={() => setPerfil('editar')} />
+      <CartaoPerfil aoAbrir={() => router.push('/eu/perfil')} />
       <Grupo>
-        {jogo ? <Linha titulo="Bordas e títulos" icone={Sparkles} valor={ctxP ? nomeDaBorda(bordaDe(ctxP, ctxP.eu)) : undefined} aoTocar={() => setPerfil('bordas')} /> : null}
-        {ligados ? <Linha titulo="Homya Plus" icone={Gem} valor={plano === 'plus' ? 'Ativo' : PLAN_NAME.free} aoTocar={() => setPlanos('')} /> : null}
+        {jogo ? <Linha titulo="Bordas e títulos" icone={Sparkles} valor={ctxP ? nomeDaBorda(bordaDe(ctxP, ctxP.eu)) : undefined} aoTocar={() => router.push('/eu/perfil/bordas')} /> : null}
+        {ligados ? <Linha titulo="Homya Plus" icone={Gem} valor={plano === 'plus' ? 'Ativo' : PLAN_NAME.free} aoTocar={() => router.push('/eu/plus')} /> : null}
         <Linha titulo="Minhas anotações" icone={NotebookPen} aoTocar={() => setJanela('notas')} />
-        <Linha titulo="Ajustes" icone={Settings} aoTocar={() => setJanela('ajustes')} />
-        <Linha titulo="Aparência" icone={Palette} aoTocar={() => setJanela('aparencia')} />
+        <Linha titulo="Ajustes" icone={Settings} aoTocar={() => router.push('/eu/ajustes')} />
+        <Linha titulo="Aparência" icone={Palette} aoTocar={() => router.push('/eu/aparencia')} />
       </Grupo>
 
       {/* 5. ajuda: as perguntas, o que é novo e a conversa com a equipe */}
       <Grupo>
-        <Linha titulo="Ajuda" icone={CircleHelp} aoTocar={() => setJanela('ajuda')} />
+        <Linha titulo="Ajuda" icone={CircleHelp} aoTocar={() => router.push('/eu/ajuda')} />
         <Linha
           titulo="Novidades"
           icone={Megaphone}
           direita={equipe.novidade ? <View accessibilityLabel="tem novidade" className="h-2 w-2 rounded-full bg-primary" /> : null}
-          aoTocar={() => (equipe.verNovidades(), setJanela('novidades'))}
+          aoTocar={() => router.push('/eu/novidades')}
         />
         <Linha titulo="Fale com a gente" icone={MessageCircle} aoTocar={() => setJanela('fale')} />
         {equipe.respostas.length ? (
@@ -166,13 +166,13 @@ export default function Eu() {
             titulo="Mensagens da equipe"
             icone={Inbox}
             valor={naoVistas(equipe.respostas).length ? String(naoVistas(equipe.respostas).length) : undefined}
-            aoTocar={() => (equipe.verRespostas(), setJanela('mensagens'))}
+            aoTocar={() => router.push('/eu/mensagens')}
           />
         ) : null}
       </Grupo>
 
       <Grupo rotulo="Sua conta">
-        <Linha icone={House} titulo="Minhas casas" valor={casas.length > 1 ? String(casas.length) : undefined} aoTocar={() => setJanela('casas')} />
+        <Linha icone={House} titulo="Minhas casas" valor={casas.length > 1 ? String(casas.length) : undefined} aoTocar={() => router.push('/eu/casas')} />
         {temSenha(sessao?.user) ? <Linha icone={KeyRound} titulo="Alterar senha" aoTocar={() => setJanela('senha')} /> : null}
         <Linha icone={Download} titulo="Baixar meus dados" aoTocar={() => void baixar()} />
         <Linha icone={Shield} titulo="Privacidade" aoTocar={abrirPrivacidade} />
@@ -198,20 +198,12 @@ export default function Eu() {
       <Respirar aberta={janela === 'respirar'} g={calma} aoFechar={() => (setJanela(''), setCalma(null))} />
       <Luta g={luta} aoFechar={() => setLuta(null)} />
 
-      {perfil ? <JanelaPerfil aberta inicial={perfil} aoFechar={() => setPerfil(null)} /> : null}
-      <JanelaAjustes aberta={janela === 'ajustes'} aoFechar={() => setJanela('')} />
-      <JanelaAparencia aberta={janela === 'aparencia'} aoFechar={() => setJanela('')} />
       <JanelaExcluir aberta={janela === 'excluir'} aoFechar={() => setJanela('')} />
       <JanelaPlanos aberta={planos != null} motivo={planos || undefined} aoFechar={() => setPlanos(null)} />
 
       <JanelaNotas aberta={janela === 'notas'} inicio="mine" aoFechar={() => setJanela('')} />
-      <JanelaCasas aberta={janela === 'casas'} aoFechar={() => setJanela('')} />
       <JanelaSenha aberta={janela === 'senha'} aoFechar={() => setJanela('')} />
-      <JanelaAjuda aberta={janela === 'ajuda'} aoFechar={() => setJanela('')} aoFalar={() => setJanela('fale')} aoSuporte={() => setJanela('suporte')} />
-      <JanelaNovidades aberta={janela === 'novidades'} avisos={equipe.avisos} aoFechar={() => setJanela('')} />
       <JanelaFale aberta={janela === 'fale'} aoFechar={() => setJanela('')} />
-      <JanelaSuporte aberta={janela === 'suporte'} aoFechar={() => setJanela('')} />
-      <JanelaMensagens aberta={janela === 'mensagens'} respostas={equipe.respostas} aoFechar={() => setJanela('')} />
     </Tela>
   );
 }
