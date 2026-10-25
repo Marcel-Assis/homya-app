@@ -126,6 +126,35 @@ export function useTarefas() {
     [patch, concluir],
   );
 
+  /* tarefas dentro (kidLink e blockMark do PWA): a de dentro guarda o id da mãe em opts.in e a mãe ganha opts.b; tirar a
+     última de dentro devolve a mãe a uma tarefa comum. Cada uma continua nos dias dela */
+  const opcoes = (t: Tarefa, mais: Record<string, unknown>, tirar: string[] = []) => {
+    const o = { ...(t.opts ?? {}), ...mais };
+    tirar.forEach(k => delete o[k]);
+    return Object.keys(o).length ? o : null;
+  };
+  const porDentro = useCallback(
+    (k: Tarefa, mae: Tarefa) => {
+      const antes = { k: k.opts ?? null, m: mae.opts ?? null };
+      patch(k.id, { opts: opcoes(k, { in: mae.id }) });
+      if (!regraDe(mae).b) patch(mae.id, { opts: opcoes(mae, { b: true }) });
+      return () => (patch(k.id, { opts: antes.k }), patch(mae.id, { opts: antes.m }));
+    },
+    [patch],
+  );
+  const tirarDeDentro = useCallback(
+    (k: Tarefa) => {
+      const id = regraDe(k).in;
+      const mae = dados.tarefas.find(x => x.id === id);
+      const antes = { k: k.opts ?? null, m: mae?.opts ?? null };
+      patch(k.id, { opts: opcoes(k, {}, ['in']) });
+      const sobram = dados.tarefas.filter(x => x.id !== k.id && x.status === 'open' && regraDe(x).in === id);
+      if (mae && !sobram.length) patch(mae.id, { opts: opcoes(mae, {}, ['b']) });
+      return () => (patch(k.id, { opts: antes.k }), mae && patch(mae.id, { opts: antes.m }));
+    },
+    [patch, dados.tarefas],
+  );
+
   /* as ideias para a casa escolhidas: entram de uma vez, com um Desfazer só */
   const criarLinhas = useCallback(
     (cols: ReturnType<typeof tarefaDaIdeia>[]) => {
@@ -143,5 +172,5 @@ export function useTarefas() {
     [eu, casaId, mudar],
   );
 
-  return { tarefas: dados.tarefas, criar, criarLinhas, salvar, excluir, pular, adiar, marcarPasso };
+  return { tarefas: dados.tarefas, criar, criarLinhas, salvar, excluir, pular, adiar, marcarPasso, porDentro, tirarDeDentro };
 }

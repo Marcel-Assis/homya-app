@@ -3,7 +3,7 @@
    ao fechar ("Salvar" no lugar do X); com erro, fica aberta. A de outra pessoa abre para ler, concluir e marcar os passos. */
 import { useRef, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
-import { Bell, BellPlus, CalendarX, Check, History, Circle, Hourglass, Eye, House, Pause, Play, Plus, Repeat, ShoppingCart, Timer, User, X } from 'lucide-react-native';
+import { Bell, BellPlus, CalendarX, Check, History, ListTree, Sparkles, Circle, Hourglass, Eye, House, Pause, Play, Plus, Repeat, ShoppingCart, Timer, User, X } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { LinhasDiaHora, lerHora } from '@/components/casa/Quando';
@@ -49,6 +49,7 @@ import {
   textoDoAviso,
   historicoDaTarefa,
   sugestoesDeTarefa,
+  lerTarefaEscrita,
   type FormTarefa,
   type TipoRepetir,
 } from '@/dados/regras/tarefas';
@@ -116,13 +117,31 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
     setErros({});
   };
 
+  /* data e pessoa escritas no nome (só na nova): "Usar" põe nos campos; ao adicionar sem tocar, vale do mesmo jeito (nlpCommit do PWA) */
+  const escrita = !t && eu ? lerTarefaEscrita(f.titulo, dados.membros, eu, hoje) : null;
+  const comEscrita = (x: FormTarefa, w: NonNullable<typeof escrita>): FormTarefa => ({
+    ...x,
+    titulo: w.titulo || x.titulo,
+    ...(w.dia ? { dia: w.dia, semana: [new Date(`${w.dia}T12:00:00`).getDay()], diaMes: Number(w.dia.slice(8, 10)) } : {}),
+    ...(w.hora ? { hora: w.hora } : {}),
+    ...(w.repete === 1 ? { repete: 'd' as const, cada: 1 } : w.repete === 7 ? { repete: 'w' as const } : {}),
+    ...(w.quem ? { quem: w.quem, soEu: false } : {}),
+  });
   const gravar = () => {
+    if (escrita) {
+      const g = comEscrita(f, escrita);
+      setF(g);
+      return gravarCom(g);
+    }
+    return gravarCom(f);
+  };
+  const gravarCom = (f: FormTarefa) => {
     const e = erroDaTarefa(f);
     if (revezando && f.repete && !f.soEu && f.revezar.length < 2) e.revezar = 'Toque em pelo menos duas pessoas, na ordem da vez. Ou escolha uma pessoa em Quem faz.';
     setErros(e);
     if (Object.keys(e).length) return false;
     if (t) {
-      const desfazer = salvar(t, f);
+      const desfazer = salvar(dados.tarefas.find(x => x.id === t.id) ?? t, f); // a de agora: pôr dentro mexe em opts com a janela aberta
       if (desfazer) aviso('Tarefa salva', { desfazer });
       return true;
     }
@@ -159,6 +178,21 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
         ) : null}
         <View className="flex-1">
           <Campo rotulo="O quê" value={f.titulo} onChangeText={v => mudar({ titulo: v })} placeholder="Lavar a louça" maxLength={80} autoFocus={!t} erro={erros.titulo} />
+          {escrita ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Usar: ${escrita.partes.join(', ')}`}
+              onPress={() => setF(x => comEscrita(x, escrita))}
+              className="mt-2 min-h-toque flex-row items-center gap-2 px-2">
+              <Icone icone={Sparkles} tamanho={16} cor="destaque" />
+              <Texto estilo="detalhe" className="flex-1" numberOfLines={2}>
+                {`Entendi: ${escrita.partes.join(' · ')}`}
+              </Texto>
+              <Texto estilo="botao" tom="destaque">
+                Usar
+              </Texto>
+            </Pressable>
+          ) : null}
           {/* o banco de tarefas: as que a casa mais usa, enquanto escreve (só na nova) */}
           {!t && sugestoesDeTarefa(dados.modelosTarefa, f.titulo).length ? (
             <View className="mt-2">
@@ -534,6 +568,7 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
       <View className="h-5" />
       <Rotulo>Passos</Rotulo>
       <Passos passos={f.passos} tarefa={t?.id ?? null} aoMudar={passos => mudar({ passos })} quemOk={junto && !f.soEu} />
+      {t ? <Dentro t={t} /> : null}
 
       <View className="h-6" />
       {/* a nova tem o botão no fim; a aberta salva pelo "Salvar" do alto, e aqui fica o Concluir com o tempo e quem fez */}
@@ -837,6 +872,61 @@ function LinhaPasso({ p, aoMarcar, aoTirar, aoComprar, aoQuem }: { p: Passo; aoM
 }
 
 /* a lista de passos no formulário: marcar, tirar e o campo do próximo (Enter ou +), que continua aberto */
+/* tarefas dentro (kidsPageHtml do PWA): na mãe, as de dentro (cada uma nos dias dela) e "Pôr uma tarefa dentro"; na de dentro,
+   a mãe e o Tirar. Grava na hora, com Desfazer */
+function Dentro({ t }: { t: Tarefa }) {
+  const { dados, eu } = useDados();
+  const { porDentro, tirarDeDentro } = useTarefas();
+  const aviso = useAviso();
+  const [aberta, setAberta] = useState(false);
+  const agora = dados.tarefas.find(x => x.id === t.id) ?? t;
+  const o = regraDe(agora);
+  const mae = typeof o.in === 'string' ? dados.tarefas.find(x => x.id === o.in && x.status === 'open') : undefined;
+  if (mae)
+    return (
+      <>
+        <View className="h-5" />
+        <Rotulo>Dentro de</Rotulo>
+        <Grupo>
+          <Linha icone={ListTree} titulo={mae.title} valor="Tirar" aoTocar={() => aviso(`${agora.title}: saiu de ${mae.title}`, { desfazer: tirarDeDentro(agora) })} rotuloAcessivel={`Tirar de dentro de ${mae.title}`} />
+        </Grupo>
+      </>
+    );
+  const kids = dados.tarefas.filter(x => x.status === 'open' && regraDe(x).in === agora.id);
+  /* kidCanAdd do PWA: aberta, sem ser mãe nem estar em outra, e a só sua só de quem criou */
+  const podem = dados.tarefas.filter(
+    x => x.status === 'open' && x.id !== agora.id && !regraDe(x).b && !regraDe(x).in && (!x.private || x.created_by === eu) && !(agora.private && !x.private),
+  );
+  if (agora.private && !kids.length && !podem.length) return null;
+  return (
+    <>
+      <View className="h-5" />
+      <Rotulo>Tarefas dentro</Rotulo>
+      <Grupo nota={kids.length ? 'Cada uma continua nos dias dela e aparece aqui dentro no Hoje e em Tarefas.' : 'Junte tarefas que fazem parte desta, como “Arrumar a casa”: lixo, louça, roupa.'}>
+        {kids.map(k => (
+          <Linha key={k.id} titulo={k.title} detalhe={diaFalado(k.due_date, hojeStr())} valor="Tirar" aoTocar={() => aviso(`${k.title}: saiu de ${agora.title}`, { desfazer: tirarDeDentro(k) })} rotuloAcessivel={`Tirar ${k.title} de dentro`} />
+        ))}
+        {podem.length && kids.length < 20 ? (
+          <Escolha<string>
+            titulo="Pôr uma tarefa dentro"
+            icone={Plus}
+            opcoes={podem.slice(0, 30).map(x => [x.id, x.title] as [string, string])}
+            valor={null}
+            mostra=""
+            aoEscolher={id => {
+              const k = dados.tarefas.find(x => x.id === id);
+              if (k) aviso(`${k.title}: dentro de ${agora.title}`, { desfazer: porDentro(k, agora) });
+              setAberta(false);
+            }}
+            aberta={aberta}
+            aoAbrir={() => setAberta(v => !v)}
+          />
+        ) : null}
+      </Grupo>
+    </>
+  );
+}
+
 /* quantas vezes foi feita e a última, com quem e quando */
 function Historico({ t }: { t: Tarefa }) {
   const { dados, eu } = useDados();

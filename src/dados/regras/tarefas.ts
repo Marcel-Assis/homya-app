@@ -1,5 +1,6 @@
 /* Tarefas (a aba tasks do PWA, js/tasks.js): a lista de tudo o que está aberto, por dia, sem tela e sem rede.
    O filtro é o mesmo de Dinheiro: Seu (forMe: com você, sem ninguém ou com quem já saiu), Da casa (o que não é só seu) e Tudo. */
+import { dobrar, lerQuando } from './anotar';
 import { diaLocal as diaLocalDe, diasEntre, somarDias } from '@/lib/datas';
 import { compromissoHoje, ehFreq, ehMinha, textoVenceu, venceu, type Compromisso, type Membro, type Passo, type Tarefa } from './hoje';
 
@@ -481,4 +482,25 @@ export function sugestoesDeTarefa(ms: ModeloTarefa[], texto: string, n = 5) {
   const q = semAcento(texto);
   if (q.length < 2) return [];
   return ms.filter(m => semAcento(m.title).includes(q) && semAcento(m.title) !== q).slice(0, n);
+}
+
+/* data e pessoa escritas no nome (parseTaskText do PWA): "lavar o carro sexta 18h com Marcel" vira o nome limpo, o dia, a hora,
+   a repetição e quem faz. null quando não há nada para entender */
+export function lerTarefaEscrita(texto: string, membros: Membro[], eu: string, hoje: string) {
+  const q = lerQuando(texto, hoje);
+  let titulo = q.titulo, quem: string | null = null;
+  for (const m of membros) {
+    if (m.user_id === eu) continue;
+    const nome = dobrar(m.display_name.split(' ')[0]);
+    const re = new RegExp(`(?:^|\\s)(?:com|para|pra)\\s+(?:a\\s+|o\\s+)?${nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=\\s|$)`, 'i');
+    const k = dobrar(titulo).match(re);
+    if (k && k.index != null) {
+      quem = m.user_id;
+      titulo = (titulo.slice(0, k.index) + titulo.slice(k.index + k[0].length)).replace(/\s{2,}/g, ' ').trim();
+      break;
+    }
+  }
+  if (!q.dia && !q.hora && !q.repete && !quem) return null;
+  const nome = membros.find(m => m.user_id === quem)?.display_name.split(' ')[0];
+  return { titulo: titulo ? titulo[0].toUpperCase() + titulo.slice(1) : titulo, dia: q.dia, hora: q.hora, repete: q.repete, quem, partes: [...q.partes, ...(nome ? [`com ${nome}`] : [])] };
 }

@@ -1,6 +1,6 @@
 /* Tarefas: a lista por dia, repetir (dias da semana, dia do mês, a cada N dias) e o formulário. Hoje é quarta, 21/10/2026. */
 import type { Tarefa } from '../src/dados/regras/hoje';
-import { IDEIAS, agendaDoDia, agrupar, comExtras, caiNoDia, colunasDe, comodoDaIdeia, compraDoPasso, detalheDaTarefa, fmtMin, frequenciaDaIdeia, proximoDaVez, tarefaDaIdeia, temIdeia, tempoGasto, gradeDoMes, erroDaTarefa, formDe, passosDosComodos, historicoDaTarefa, sugestoesDeTarefa, porDia, proximaData, proximasVezes, rotuloRepetir } from '../src/dados/regras/tarefas';
+import { IDEIAS, agendaDoDia, agrupar, comExtras, caiNoDia, colunasDe, comodoDaIdeia, compraDoPasso, detalheDaTarefa, fmtMin, frequenciaDaIdeia, proximoDaVez, tarefaDaIdeia, temIdeia, tempoGasto, gradeDoMes, erroDaTarefa, formDe, passosDosComodos, historicoDaTarefa, sugestoesDeTarefa, lerTarefaEscrita, porDia, proximaData, proximasVezes, rotuloRepetir } from '../src/dados/regras/tarefas';
 
 const H = '2026-10-21';
 const t = (p: Partial<Tarefa>) => ({ id: p.title ?? 'x', title: 'x', due_date: H, due_time: null, recurrence_days: null, opts: null, status: 'open', ...p }) as Tarefa;
@@ -247,4 +247,12 @@ test('histórico e sugestões do banco de tarefas', () => {
   expect(sugestoesDeTarefa(ms, 'lav').map(m => m.title)).toEqual(['Lavar a louça', 'Lavar o carro']);
   expect(sugestoesDeTarefa(ms, 'l')).toEqual([]);
   expect(sugestoesDeTarefa(ms, 'varrer')).toEqual([]);
+});
+
+test('data e pessoa escritas no nome', () => {
+  const ms = [{ user_id: 'eu', display_name: 'Gus', avatar: null }, { user_id: 'ma', display_name: 'Marcel Assis', avatar: null }];
+  const r = lerTarefaEscrita('lavar o carro sexta 18h com Marcel', ms, 'eu', H);
+  expect(r).toMatchObject({ titulo: 'Lavar o carro', dia: '2026-10-23', hora: '18:00', quem: 'ma' });
+  expect(lerTarefaEscrita('tirar o lixo toda terça', ms, 'eu', H)).toMatchObject({ titulo: 'Tirar o lixo', repete: 7, dia: '2026-10-27' });
+  expect(lerTarefaEscrita('Lavar a louça', ms, 'eu', H)).toBeNull();
 });
