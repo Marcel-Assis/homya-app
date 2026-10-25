@@ -6,6 +6,7 @@ import { brl, deYmd, somarDias } from '@/lib/datas';
 import { chaveProduto, dobrar } from '../anotar';
 import { comEmbalagens, DIM_NOME, juntarQtd, lerMedida, type Dim, type ItemPreco } from '../medidas';
 import { fmt, hm, inicio, lerNumero, nasceu, num, proximo, type Ctx, type Entrada, type Habito } from './base';
+import { daBase } from './alimentos';
 import { alvoKcal } from './energia';
 import { KIT } from './progresso';
 
@@ -292,6 +293,9 @@ export function kcal(fd: Alimento) {
   const q = qtd(fd.q),
     own = qtd(fd.kc);
   if (!(q > 0)) return 0;
+  /* da base de alimentos (o que se come pronto): pelo peso como se come, sem passar pelo cru da compra */
+  const b = own > 0 ? null : daBase(fd.n);
+  if (b) return fd.u === 'un' ? (b.u === 'un' && b.w ? (q * b.w * b.k) / 100 : null) : (q / 100) * b.k;
   if (fd.u === 'un') {
     if (own > 0) return q * own;
     const w = unidadeDe(fd.n).w,
@@ -453,6 +457,17 @@ export function somaDaDieta(c: CfgDieta, per: PeriodoDieta, precos: ItemPreco[])
 /* ---------- refeições feitas: um registro por dia ---------- */
 export const registroDoDia = (g: Habito, c: Ctx, dia = c.hoje): Entrada | null => c.entradas.find(e => e.goal_id === g.id && e.user_id === c.eu && e.on_day === dia) || null;
 export const feitas = (g: Habito, c: Ctx, dia = c.hoje): string[] => registroDoDia(g, c, dia)?.info?.m || [];
+/* o que comeu fora do plano (a barra de proteína, o whey): no mesmo registro do dia, em info.x, com as kcal e os macros já
+   contados na hora (o registro cabe em 1 KB: até 10 por dia) */
+export type Extra = { id: string; n: string; q: number; u: 'g' | 'ml' | 'un'; k: number; p: number; c: number; g: number };
+export const EXTRAS_MAX = 10;
+export const extras = (g: Habito, c: Ctx, dia = c.hoje): Extra[] => {
+  const x = registroDoDia(g, c, dia)?.info?.x;
+  return Array.isArray(x) ? x : [];
+};
+export const kcalExtras = (L: Extra[]) => L.reduce((s, x) => s + num(x.k), 0);
+/* o info do dia com as refeições e os extras: sem nenhum dos dois, null (o registro some) */
+export const infoDoDia = (m: string[], x: Extra[]) => (m.length || x.length ? { ...(m.length ? { m } : {}), ...(x.length ? { x } : {}) } : null);
 /* a próxima refeição do dia (timed = false: só as sem horário) */
 export const proximaRefeicao = (g: Habito, c: Ctx, dia = c.hoje, timed = true) => {
   const cf = cfgDieta(g),
@@ -734,7 +749,7 @@ KIT.diet = {
       show = MOSTRAR_DIETA[cf.show || ''] ? cf.show! : 'ref';
     const feitasHoje = feitas(g, c),
       kc = somaKcal(cf.meals),
-      eat = Math.round(somaKcal(cf.meals.filter(m => feitasHoje.includes(m.id))).k),
+      eat = Math.round(somaKcal(cf.meals.filter(m => feitasHoje.includes(m.id))).k + kcalExtras(extras(g, c))),
       tot = Math.round(kc.k / 10) * 10,
       nf = (v: number) => v.toLocaleString('pt-BR');
     const cur = c.entradas.filter(e => e.goal_id === g.id && e.user_id === c.eu && e.on_day >= from && e.on_day < to).reduce((s, e) => s + (e.info?.m || []).length, 0),

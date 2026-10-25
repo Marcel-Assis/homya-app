@@ -13,6 +13,8 @@ import { MAX_ATIVOS, type Habito } from '@/dados/regras/habitos';
 import { meusAtivos } from '@/dados/regras/habitos/progresso';
 import { TIPOS } from '@/dados/regras/habitos/tipos';
 import { MODELOS, OPCOES_MODELO } from '@/dados/regras/habitos/treino';
+import { agendaEmTarefas, itensDaAgenda } from '@/dados/regras/habitos/agenda';
+import { useAgendaDoHabito } from '@/dados/agendaHabito';
 import { HORAS_ESTUDO } from '@/dados/regras/habitos/estudo';
 import { CONTRACEPTIVOS } from '@/dados/regras/habitos/ciclo';
 import { lerData } from '@/dados/regras/carro';
@@ -78,6 +80,10 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
   const [prova, setProva] = useState(() => (f.exam ? curto(f.exam) : ''));
   const [ultima, setUltima] = useState('');
   const lin = useAberta();
+  /* a agenda em Tarefas (treino, corrida, luta e estudo com dias): nova, liga; na edição, como está em Tarefas */
+  const comAgenda = ['gym', 'run', 'fight', 'study'].includes(kind);
+  const porNaAgenda = useAgendaDoHabito();
+  const [mkTask, setMkTask] = useState(() => (g ? agendaEmTarefas(itensDaAgenda(g), dados.tarefas, eu || '') : true));
   const mudar = (k: keyof Form, v: unknown) => (setF(x => ({ ...x, [k]: v })), erro?.campo === k && setErro(null));
   const e = (k: string) => (erro?.campo === k ? erro.frase : null);
   /* o campo de número: liga ao formulário e mostra a frase embaixo */
@@ -114,14 +120,20 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
       return setErro({ campo: 'title', frase: `Você já tem ${MAX_ATIVOS} hábitos ativos. Pause ou conclua um para começar outro.` });
     const r = montarHabito(F, g, sozinho, hoje);
     if ('erro' in r) return setErro(r.erro);
+    const agenda = () =>
+      comAgenda
+        ? porNaAgenda(mkTask ? itensDaAgenda({ kind, title: String(r.row.title ?? g?.title ?? ''), cfg: (r.row.cfg as Habito['cfg']) ?? g?.cfg ?? null }) : [], g ? itensDaAgenda(g) : [])
+        : { n: 0, desfazer: () => {} };
     if (g) {
-      const desfazer = salvar(g, r.row);
+      const desfazer = salvar(g, r.row),
+        A = agenda();
       aoFim(g.id);
-      return aviso('Hábito salvo', { desfazer });
+      return aviso('Hábito salvo', { desfazer: () => (A.desfazer(), desfazer()) });
     }
     const { g: novo, desfazer } = criar(r.row, r.tarefa);
+    const A = agenda();
     aoFim(novo?.id ?? null);
-    aviso(`${r.row.title} começou${r.tarefa ? ' · a tarefa está em Tarefas' : ''}`, { desfazer });
+    aviso(`${r.row.title} começou${r.tarefa || A.n ? ' · as tarefas estão em Tarefas' : ''}`, { desfazer: () => (A.desfazer(), desfazer()) });
   };
 
   const nomeCampo = (
@@ -715,6 +727,11 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
             : null
         }
       />
+      {comAgenda ? (
+        <Grupo nota={`Uma tarefa só sua em cada dia ${kind === 'study' ? 'de cada matéria' : kind === 'gym' ? 'de cada treino' : 'escolhido'}. Concluir a tarefa já marca o hábito.`}>
+          <LinhaChave titulo="Pôr em Tarefas" ligado={mkTask} aoMudar={setMkTask} />
+        </Grupo>
+      ) : null}
       <Botao titulo={g ? 'Salvar' : 'Começar'} onPress={salvarForm} />
     </View>
   );
