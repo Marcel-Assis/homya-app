@@ -1,38 +1,23 @@
 /* A página de uma corrida (Strava): a distância, o tempo e o ritmo do dia, contra o ritmo médio dos últimos 30 dias, e Apagar com
    Desfazer. Voltar leva para a corrida. */
-import { View } from "react-native";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import { Trash2 } from "lucide-react-native";
+import { View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Trash2 } from 'lucide-react-native';
 
-import {
-  Bloco,
-  Blocos,
-  Capa,
-  Grupo,
-  Linha,
-  Texto,
-  useAviso,
-} from "@/components/ui";
-import { Tela } from "@/components/ui/Tela";
-import { diaDaCorrida } from "@/components/eu/PaginaCorrida";
-import { useHabitos } from "@/dados/habitos";
-import { num } from "@/dados/regras/habitos";
-import {
-  corridas,
-  km,
-  ritmoDoMes,
-  ritmoSeg,
-  segParaRitmo,
-  tempoComoSeDigita,
-} from "@/dados/regras/habitos/corrida";
+import { Bloco, Blocos, Capa, Grupo, Linha, Texto, useAviso } from '@/components/ui';
+import { Tela } from '@/components/ui/Tela';
+import { diaDaCorrida } from '@/components/eu/PaginaCorrida';
+import { useHabitos } from '@/dados/habitos';
+import { num } from '@/dados/regras/habitos';
+import { corridas, km, ritmoDoMes, ritmoSeg, segParaRitmo, tempoComoSeDigita } from '@/dados/regras/habitos/corrida';
 
 export default function PaginaCorrida() {
   const { id, dia } = useLocalSearchParams<{ id: string; dia: string }>();
   const router = useRouter();
   const { ctx, apagarRegistro } = useHabitos();
   const aviso = useAviso();
-  const g = ctx?.habitos.find((x) => x.id === id);
-  const e = g && ctx ? corridas(g, ctx).find((x) => x.on_day === dia) : null;
+  const g = ctx?.habitos.find(x => x.id === id);
+  const e = g && ctx ? corridas(g, ctx).find(x => x.on_day === dia) : null;
   if (!ctx || !g) return null;
   const voltar: [string, never] = [g.title, `/habito/${g.id}` as never];
   if (!e)
@@ -60,41 +45,31 @@ export default function PaginaCorrida() {
           {km(k)}
         </Texto>
         <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">
-          {r ? `${segParaRitmo(r)} por km` : "sem o tempo anotado"}
+          {r ? `${segParaRitmo(r)} por km` : 'sem o tempo anotado'}
         </Texto>
       </Capa>
       <View className="mb-6">
         <Blocos>
-          <Bloco
-            className="w-[48.5%]"
-            rotulo="Tempo"
-            valor={min ? tempoComoSeDigita(min) : "—"}
-            detalhe={min ? "min:seg" : "não anotado"}
-          />
+          <Bloco className="w-[48.5%]" rotulo="Tempo" valor={min ? tempoComoSeDigita(min) : '—'} detalhe={min ? 'min:seg' : 'não anotado'} />
           <Bloco
             className="w-[48.5%]"
             rotulo="Ritmo"
-            valor={r ? segParaRitmo(r) : "—"}
+            valor={r ? segParaRitmo(r) : '—'}
             detalhe={
               r && media
                 ? r < media
                   ? `${segParaRitmo(media - r)} mais rápido que a média`
                   : r > media
                     ? `${segParaRitmo(r - media)} mais lento que a média`
-                    : "na média"
-                : "por km"
+                    : 'na média'
+                : 'por km'
             }
             quente
           />
         </Blocos>
       </View>
       <Grupo>
-        <Linha
-          titulo="Apagar a corrida"
-          icone={Trash2}
-          perigo
-          aoTocar={apagar}
-        />
+        <Linha titulo="Apagar a corrida" icone={Trash2} perigo aoTocar={apagar} />
       </Grupo>
     </Tela>
   );

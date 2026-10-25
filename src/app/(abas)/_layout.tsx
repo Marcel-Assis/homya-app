@@ -2,17 +2,17 @@
    As outras rotas são páginas dedicadas: o menu guarda o histórico, e o voltar delas recua pelo caminho que a pessoa fez.
    Trocar de aba é um fade curto (sem nada, com "reduzir movimento" ligado).
    Os dados da casa aberta, o Anotar (o +), a janela do sino e os avisos tocados valem para todas as abas. */
-import { Tabs } from "expo-router";
+import { Tabs } from 'expo-router';
 
-import { AnotarProvider } from "@/components/Anotar";
-import { JanelaConvidarAgora } from "@/components/casa/ConvidarAgora";
-import { MenuBrilho } from "@/components/MenuBrilho";
-import { useMenosMovimento } from "@/components/ui";
-import { SinoProvider } from "@/components/Sino";
-import { useOuvirAvisos } from "@/dados/avisos";
-import { DadosProvider } from "@/dados/dados";
-import { useSessao } from "@/dados/sessao";
-import { useTema } from "@/tema/TemaProvider";
+import { AnotarProvider } from '@/components/Anotar';
+import { JanelaConvidarAgora } from '@/components/casa/ConvidarAgora';
+import { MenuBrilho } from '@/components/MenuBrilho';
+import { useMenosMovimento } from '@/components/ui';
+import { SinoProvider } from '@/components/Sino';
+import { useOuvirAvisos } from '@/dados/avisos';
+import { DadosProvider } from '@/dados/dados';
+import { useSessao } from '@/dados/sessao';
+import { useTema } from '@/tema/TemaProvider';
 
 export default function Abas() {
   const { cores } = useTema();
@@ -23,51 +23,21 @@ export default function Abas() {
     <DadosProvider>
       <AnotarProvider>
         <SinoProvider>
-          <Tabs
-            backBehavior="history"
-            tabBar={(p) => <MenuBrilho {...p} />}
-            screenOptions={{
-              headerShown: false,
-              animation: menos ? "none" : "fade",
-              sceneStyle: { backgroundColor: cores.background },
-            }}
-          >
-            <Tabs.Screen name="index" options={{ title: "Hoje" }} />
-            <Tabs.Screen name="eu" options={{ title: "Eu" }} />
-            <Tabs.Screen name="casa" options={{ title: "Casa" }} />
-            <Tabs.Screen name="dinheiro" options={{ title: "Dinheiro" }} />
-            <Tabs.Screen name="compras" options={{ title: "Compras" }} />
-            <Tabs.Screen name="tarefas" options={{ title: "Tarefas" }} />
-            <Tabs.Screen name="mercado" options={{ title: "Mercado" }} />
-            <Tabs.Screen name="historico" options={{ title: "Histórico" }} />
-            <Tabs.Screen name="analises" options={{ title: "Análises" }} />
-            <Tabs.Screen name="plano" options={{ title: "Plano do mês" }} />
-            <Tabs.Screen name="carro" options={{ title: "Carro" }} />
-            <Tabs.Screen
-              name="habito/[id]/index"
-              options={{ title: "Hábito" }}
-              getId={({ params }) =>
-                (params as { id?: string } | undefined)?.id
-              }
-            />
-            <Tabs.Screen
-              name="habito/[id]/[ex]"
-              options={{ title: "Exercício" }}
-              getId={({ params }) =>
-                ((p) => (p ? `${p.id}/${p.ex}` : undefined))(
-                  params as { id?: string; ex?: string } | undefined,
-                )
-              }
-            />
-            <Tabs.Screen
-              name="habito/[id]/corrida/[dia]"
-              options={{ title: "Corrida" }}
-              getId={({ params }) =>
-                ((p) => (p ? `${p.id}/${p.dia}` : undefined))(
-                  params as { id?: string; dia?: string } | undefined,
-                )
-              }
-            />
+          <Tabs backBehavior="history" tabBar={p => <MenuBrilho {...p} />} screenOptions={{ headerShown: false, animation: menos ? 'none' : 'fade', sceneStyle: { backgroundColor: cores.background } }}>
+            <Tabs.Screen name="index" options={{ title: 'Hoje' }} />
+            <Tabs.Screen name="eu" options={{ title: 'Eu' }} />
+            <Tabs.Screen name="casa" options={{ title: 'Casa' }} />
+            <Tabs.Screen name="dinheiro" options={{ title: 'Dinheiro' }} />
+            <Tabs.Screen name="compras" options={{ title: 'Compras' }} />
+            <Tabs.Screen name="tarefas" options={{ title: 'Tarefas' }} />
+            <Tabs.Screen name="mercado" options={{ title: 'Mercado' }} />
+            <Tabs.Screen name="historico" options={{ title: 'Histórico' }} />
+            <Tabs.Screen name="analises" options={{ title: 'Análises' }} />
+            <Tabs.Screen name="plano" options={{ title: 'Plano do mês' }} />
+            <Tabs.Screen name="carro" options={{ title: 'Carro' }} />
+            <Tabs.Screen name="habito/[id]/index" options={{ title: 'Hábito' }} getId={({ params }) => (params as { id?: string } | undefined)?.id} />
+            <Tabs.Screen name="habito/[id]/[ex]" options={{ title: 'Exercício' }} getId={({ params }) => (p => (p ? `${p.id}/${p.ex}` : undefined))(params as { id?: string; ex?: string } | undefined)} />
+            <Tabs.Screen name="habito/[id]/corrida/[dia]" options={{ title: 'Corrida' }} getId={({ params }) => (p => (p ? `${p.id}/${p.dia}` : undefined))(params as { id?: string; dia?: string } | undefined)} />
           </Tabs>
           <JanelaConvidarAgora />
         </SinoProvider>
