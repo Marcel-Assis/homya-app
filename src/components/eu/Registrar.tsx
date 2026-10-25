@@ -72,6 +72,7 @@ import { daBase, nutrientes, type ItemBase } from '@/dados/regras/habitos/alimen
 import { macrosTexto, SugestoesAlimento } from './Alimentos';
 import { cfgDe } from '@/dados/regras/habitos';
 import { cfgParar, economia, recorde } from '@/dados/regras/habitos/parar';
+import { cfgJejum, emJejum, horasTexto, jejumEncerrado, terminaAs } from '@/dados/regras/habitos/jejum';
 import { useDinheiro } from '@/dados/dinheiro';
 import { brl, hora } from '@/lib/datas';
 import { curto, hojeStr, somarDias } from '@/lib/datas';
@@ -137,6 +138,8 @@ export function Registrar({ g, c, aoRespirar, aoLutar }: Props) {
       return <Corrida g={g} c={c} />;
     case 'gym':
       return <Treino g={g} c={c} />;
+    case 'fast':
+      return <Jejum g={g} c={c} />;
     case 'study':
       return <Estudo g={g} c={c} />;
     case 'calm':
@@ -1251,5 +1254,64 @@ function ForaDoPlano({ g, c }: Props) {
         </View>
       </Grupo>
     </>
+  );
+}
+
+/* ---------- jejum intermitente: o relógio do jejum, começar (agora ou há pouco) e encerrar ---------- */
+function Jejum({ g, c }: Props) {
+  const { mudarCfg, registrar } = useHabitos();
+  const aviso = useAviso();
+  const [agora, setAgora] = useState(() => new Date());
+  const [antes, setAntes] = useState('0');
+  useEffect(() => {
+    const t = setInterval(() => setAgora(new Date()), 30000);
+    return () => clearInterval(t);
+  }, []);
+  const x = cfgJejum(g),
+    h = emJejum(g, agora);
+  const comecar = () => {
+    const on = new Date(Date.now() - +antes * 36e5).toISOString();
+    aviso(`Jejum começou${+antes ? ` há ${antes} h` : ''}: ${x.h} horas`, { desfazer: mudarCfg(g, { on }) });
+    setAntes('0');
+  };
+  const encerrar = () => {
+    const r = jejumEncerrado(g, new Date(), c.hoje);
+    if (!r) return;
+    const volta = registrar(g, r.amount, { dia: r.on_day, info: r.info }).desfazer,
+      volta2 = mudarCfg(g, { on: null });
+    aviso(r.amount >= x.h - 0.05 ? `Jejum de ${horasTexto(r.amount)}: janela batida!` : `Jejum de ${horasTexto(r.amount)} anotado`, {
+      desfazer: () => (volta(), volta2()),
+    });
+  };
+  if (h != null) {
+    const fim = terminaAs(g, agora);
+    return (
+      <View className="mb-6 items-center overflow-hidden rounded-lg border border-border bg-card p-4">
+        <FioDoAlto />
+        <Anel pct={Math.min(1, h / x.h)} tamanho={160} meio={horasTexto(h)} rotulo={`${horasTexto(h)} de ${x.h} horas de jejum`} />
+        <Texto estilo="detalhe" tom={h >= x.h ? 'feito' : 'suave'} className="mb-4 mt-3 text-center">
+          {h >= x.h ? `${x.h} horas feitas. Encerre quando comer.` : `Termina ${/^\d/.test(String(fim)) ? 'às ' : ''}${fim}`}
+        </Texto>
+        <Botao titulo="Encerrar o jejum" icone={Check} className="self-stretch" onPress={encerrar} />
+      </View>
+    );
+  }
+  return (
+    <View className="mb-6">
+      <Rotulo>Parei de comer</Rotulo>
+      <Fichas
+        rotulo="Parei de comer"
+        className="mb-4"
+        opcoes={[
+          ['0', 'Agora'],
+          ['1', 'Há 1 h'],
+          ['2', 'Há 2 h'],
+          ['3', 'Há 3 h'],
+        ]}
+        valor={antes}
+        aoTocar={setAntes}
+      />
+      <Botao titulo={`Começar o jejum de ${x.h} horas`} icone={Play} onPress={comecar} />
+    </View>
   );
 }

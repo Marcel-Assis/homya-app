@@ -13,3 +13,4 @@ import './leitura';
 import './ciclo';
 import './dieta';
 import './parar';
+import './jejum';

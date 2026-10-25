@@ -14,6 +14,7 @@ import { meusAtivos } from '@/dados/regras/habitos/progresso';
 import { TIPOS } from '@/dados/regras/habitos/tipos';
 import { MODELOS, OPCOES_MODELO } from '@/dados/regras/habitos/treino';
 import { agendaEmTarefas, itensDaAgenda } from '@/dados/regras/habitos/agenda';
+import { JANELAS } from '@/dados/regras/habitos/jejum';
 import { useAgendaDoHabito } from '@/dados/agendaHabito';
 import { HORAS_ESTUDO } from '@/dados/regras/habitos/estudo';
 import { CONTRACEPTIVOS } from '@/dados/regras/habitos/ciclo';
@@ -57,6 +58,7 @@ const PADRAO: Record<string, Partial<Form>> = {
   fight: { fpre: '3x3', frest: '60', ft: '3', fwd: [], fwarn: true },
   read: { pages: '20' },
   quit: { title: '', qdays: '30', qcost: '' },
+  fast: { jh: '16', jd: '5' },
   cycle: { clen: '28', cdur: '5', bct: '', bch: '08:00' },
   sleep: { smodeSono: 'hours', hours: '8', bed: '23:00', wake: '07:00', days: [0, 1, 2, 3, 4, 5, 6] },
 };
@@ -577,6 +579,24 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
         </>
       ) : null}
 
+      {kind === 'fast' ? (
+        <>
+          <Rotulo>Janela</Rotulo>
+          <Fichas rotulo="Janela do jejum" className="mb-2" opcoes={JANELAS} valor={f.jh} aoTocar={v => mudar('jh', v)} />
+          <Nota>{`${f.jh || 16} horas sem comer e ${Math.max(0, 24 - Number(f.jh || 16))} para comer. O 16:8 é o mais comum para começar.`}</Nota>
+          <Erro frase={e('jh')} />
+          <Rotulo>Dias na semana</Rotulo>
+          <Fichas
+            rotulo="Dias de jejum na semana"
+            className="mb-2"
+            opcoes={['3', '5', '7'].map(v => [v, v === '7' ? 'Todo dia' : `${v} dias`] as [string, string])}
+            valor={f.jd}
+            aoTocar={v => mudar('jd', v)}
+          />
+          <Erro frase={e('jd')} />
+          <Nota>Jejum não é para todo mundo: grávidas, quem amamenta, tem diabetes ou já teve transtorno alimentar deve falar antes com um médico.</Nota>
+        </>
+      ) : null}
       {kind === 'quit' ? (
         <>
           <Rotulo>Chegar a quantos dias sem</Rotulo>
@@ -679,7 +699,7 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
         <Campo rotulo="Por que isso importa (opcional)" value={f.why ?? ''} onChangeText={t => mudar('why', t)} maxLength={140} placeholder="Para ter mais energia" />
       )}
 
-      {sozinho || kind === 'mood' || kind === 'cycle' || kind === 'quit' ? null : (
+      {sozinho || kind === 'mood' || kind === 'cycle' || kind === 'quit' || kind === 'fast' ? null : (
         <>
           <Grupo>
             <QuemVe soEu={!!f.priv} aoMudar={v => mudar('priv', v)} aberta={lin.aberta === 've'} aoAbrir={() => lin.abrir('ve')} />

@@ -226,6 +226,21 @@ projeto de produção do Supabase: só com o ok do Marcel ou do Gus):
   somam a ele. As refeições com horário entram no Hoje (`refeicoesNoHoje`), e o círculo marca que comeu.
 - **Medidas caseiras na dieta** (DIET_MED do PWA): no alimento, "medida" e quantas (colher, xícara, copo, concha, escumadeira,
   fatia, pedaço, scoop). Salvar guarda o peso em `q` e a medida em `m`/`mq` (`MEDIDAS`, `pesoDaMedida` em `regras/habitos/dieta.ts`).
+- **Base de alimentos e macros** (Gus, 25/10): `regras/habitos/alimentos.ts` tem uns 270 alimentos como se comem (kcal, proteína,
+  carboidrato e gordura por 100 g ou por unidade). Ao digitar o alimento, `SugestoesAlimento` (`eu/Alimentos.tsx`) sugere; a linha das
+  kcal pela quantidade tem "Mudar kcal" (`kc`). A janela da dieta mostra as barras de proteína, carboidrato e gordura contra
+  `alvoMacros` (`energia.ts`: proteína 1,6 a 2 g/kg, gordura 25%, carboidrato o resto).
+- **Fora do plano na dieta**: o que comeu além das refeições (barra, whey) fica no registro do dia, em `info.x` (até 10, `extras`,
+  `infoDoDia` em `dieta.ts`), e soma nas kcal e nos macros de hoje.
+- **Compra da dieta em unidade ou a granel**: leite comprado em caixas vira "2 un" e pão francês comprado a granel vira "cerca de
+  350 g" (`listaDaDieta`, `aGranel`), sem "compra 1 de 12 un".
+- **Treino na agenda** (kitAgenda do PWA): "Pôr em Tarefas" no treino, corrida, luta e estudo cria uma tarefa só sua por dia da
+  semana (`regras/habitos/agenda.ts`, `useAgendaDoHabito` em `dados/agendaHabito.ts`); mudar os dias renomeia ou tira, com Desfazer.
+- **Jejum intermitente** (Zero, Fastic): hábito pronto `fast` (`regras/habitos/jejum.ts`, migração v159 do `casa-em-dia`). `cfg = { h, on }`:
+  a janela em horas e quando começou; o relógio no hábito conta e diz a que horas termina, e Encerrar grava as horas no dia
+  (`jejumEncerrado`, `info = { s, e }`). O alvo é de dias na semana que bateram a janela (`diasBatidos`). Sempre Só eu.
+- **Pedido "Como foi sua semana?"**: no dia de marcar, o sino pede a nota da semana (`k: 'semana'` em `regras/pedidos.ts`) e abre a
+  janela da semana em Eu.
 - **Pausar por uns dias** (SHEETS.away do PWA, v140): Eu › Ajustes. Grava `set_away` (a sequência lê `perfil.pausas`) e pausa os seus
   hábitos ativos até a data (`PausarDias` em `eu/Ajustes.tsx`, regras `novaPausa`/`pausaDeAgora` em `regras/pontos.ts`).
 - **Editar Compras** (listaedit do PWA, as mesmas chaves em `telas.compras`): no fim do Mercado, esconde o dia do mercado, a verba na

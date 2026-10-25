@@ -14,6 +14,7 @@ import { AGUA, aguaDoDia, ml } from '@/dados/regras/habitos/agua';
 import { HUMORES } from '@/dados/regras/habitos/humor';
 import { noite } from '@/dados/regras/habitos/sono';
 import { economia } from '@/dados/regras/habitos/parar';
+import { cfgJejum } from '@/dados/regras/habitos/jejum';
 import { noAlvo, progresso, rotuloDoAnel } from '@/dados/regras/habitos/progresso';
 import { ICONE_HUMOR, IconeHabito } from './IconeHabito';
 import { brl, curto, deYmd, somarDias } from '@/lib/datas';
@@ -227,6 +228,7 @@ function Cartao({ g, c, cor, largo, aoAbrir, aoRespirar, aoLutar }: { g: Habito;
   } else if (pode && g.kind === 'calm') acao = { icone: Play, rot: 'Respirar agora', fn: aoRespirar };
   else if (pode && g.kind === 'fight') acao = { icone: Play, rot: 'Começar os rounds', fn: aoLutar };
   else if (pode && g.kind === 'study') acao = { icone: Play, rot: 'Estudar agora', fn: aoAbrir };
+  else if (pode && g.kind === 'fast' && !cfgJejum(g).on) acao = { icone: Play, rot: 'Começar o jejum', fn: aoAbrir };
 
   return (
     <Pressable

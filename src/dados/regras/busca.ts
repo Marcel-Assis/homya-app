@@ -21,6 +21,8 @@ export const FUNCOES: Funcao[] = [
   { id: 'abastecer', titulo: 'Abastecer o carro', onde: 'Dinheiro › Carro', palavras: 'abastecer abasteci gasolina etanol posto recarga', ir: { janela: 'abastecer' }, parte: 'carro' },
   { id: 'habito', titulo: 'Novo hábito', onde: 'Eu', palavras: 'habito objetivo agua corrida treino leitura sono dieta estudo meditar humor parar fumar cigarro beber vicio largar', ir: { janela: 'habito' }, parte: 'goals' },
   { id: 'treino', titulo: 'Treino', onde: 'Eu', palavras: 'treino academia musculacao serie series peso repeticoes descanso recorde evolucao carga', ir: { rota: '/eu' }, parte: 'goals' },
+  { id: 'jejum', titulo: 'Jejum intermitente', onde: 'Eu', palavras: 'jejum intermitente 16:8 janela fome fasting relogio', ir: { janela: 'habito' }, parte: 'goals' },
+  { id: 'foradoplano', titulo: 'Comi fora do plano', onde: 'Eu › Dieta', palavras: 'fora do plano lanche barra whey extra comi besteira proteina carboidrato gordura macros', ir: { rota: '/eu' }, parte: 'goals' },
   { id: 'kcal', titulo: 'Kcal e alvo da dieta', onde: 'Eu › Dieta', palavras: 'calorias kcal alvo proteina dieta emagrecer refeicao comer', ir: { rota: '/eu' }, parte: 'goals' },
   { id: 'pausar', titulo: 'Pausar por uns dias', onde: 'Eu › Ajustes', palavras: 'pausar viagem ferias folga doente sequencia', ir: { rota: '/eu' } },
   { id: 'editarcompras', titulo: 'Editar Compras', onde: 'Lista de compras', palavras: 'editar compras esconder previsao sugestoes verba', ir: { rota: '/compras' } },
