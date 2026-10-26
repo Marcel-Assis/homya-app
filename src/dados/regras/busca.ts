@@ -42,6 +42,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'quemfez', titulo: 'Quem fez o quê', onde: 'Casa', palavras: 'quem fez divisao tarefas harmonia tempo gasto em dia', ir: { rota: '/casa/quem-fez' }, parte: 'casa' },
   { id: 'casa', titulo: 'Casa', onde: 'Menu', palavras: 'meta premio semana pontos liga ranking mural regras filmes comodos faxina convidar convite', ir: { rota: '/casa' }, parte: 'casa' },
   { id: 'aparencia', titulo: 'Aparência', onde: 'Eu', palavras: 'cor cores tema escuro claro paleta', ir: { rota: '/eu/aparencia' } },
+  { id: 'icone', titulo: 'Ícone do app', onde: 'Eu › Aparência', palavras: 'icone logo trocar mudar tela inicial celular cor do icone', ir: { rota: '/eu/aparencia' } },
   { id: 'eu', titulo: 'Seu perfil e ajustes', onde: 'Eu', palavras: 'perfil foto nome apelido ajustes notificacoes avisos bordas titulos conta sair trocar casa', ir: { rota: '/eu' } },
 ];
 
