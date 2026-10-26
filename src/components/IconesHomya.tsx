@@ -28,12 +28,12 @@ export function IconeHomya({ nome, aberta = false, tamanho = 24, cor, de }: Prop
     </Defs>
   );
   /* o Hoje é o H do símbolo, sem a caixa em volta (Gus, 26/10): a caixa fazia dele o único ícone com moldura e miolo cheio.
-     Aba fechada, só o traço, da mesma espessura dos outros; aberta, o H cheio no degradê */
+     Aba fechada, o H cheio em cinza (o só traço ficou estranho, Gus 26/10); aberta, cheio no degradê */
   if (nome === 'hoje')
     return (
       <Svg width={tamanho} height={tamanho} viewBox="0 0 100 100">
         {grad}
-        <Path d={SIMBOLO_H} fill={cheio} stroke={traco} strokeWidth={7} strokeLinejoin="round" />
+        <Path d={SIMBOLO_H} fill={aberta ? cheio : tinta} />
       </Svg>
     );
   const p = { fill: cheio, stroke: traco, strokeWidth: 1.7, strokeLinejoin: 'round' as const };
