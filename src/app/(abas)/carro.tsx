@@ -112,12 +112,15 @@ export default function CarroTela() {
           {
             rotulo: `${combu} ${PERIODO_DO[B.per]}`,
             numero: `Ainda dá ${qtd(B.sobra / B.p, f)}`,
-            frase: `Cerca de ${brl(B.sobra)} com o ${palavraUnidade(f)} a ${brl(B.p)}\n${brl(B.gasto)} de ${brl(B.verba)} em ${abW(B.n)} · ${ateQuando(B.per, hoje)}`,
+            /* sem abastecimento no período, o "R$ 0,00 de R$ 247,60 em 0 abastecimentos" não dizia nada (Gus, 26/10) */
+            frase: B.n
+              ? `Cerca de ${brl(B.sobra)} com o ${palavraUnidade(f)} a ${brl(B.p)}\n${brl(B.gasto)} de ${brl(B.verba)} em ${abW(B.n)} · ${ateQuando(B.per, hoje)}`
+              : `Cerca de ${brl(B.sobra)} com o ${palavraUnidade(f)} a ${brl(B.p)} · ${ateQuando(B.per, hoje)}`,
           }
         : {
           rotulo: `${combu} ${PERIODO_DO[B.per]}`,
           numero: B.sobra < 0 ? `${brl(-B.sobra)} acima` : `Ainda dá ${brl(B.sobra)}`,
-          frase: `${brl(B.gasto)} de ${brl(B.verba)} em ${abW(B.n)} · ${B.sobra >= 0 ? ateQuando(B.per, hoje) : 'volta no próximo período'}${B.p && B.sobra > 0 ? `\nCerca de ${qtd(B.sobra / B.p, f)} com o ${palavraUnidade(f)} a ${brl(B.p)}` : ''}`,
+          frase: `${B.n ? `${brl(B.gasto)} de ${brl(B.verba)} em ${abW(B.n)}` : `Verba de ${brl(B.verba)}`} · ${B.sobra >= 0 ? ateQuando(B.per, hoje) : 'volta no próximo período'}${B.p && B.sobra > 0 ? `\nCerca de ${qtd(B.sobra / B.p, f)} com o ${palavraUnidade(f)} a ${brl(B.p)}` : ''}`,
         };
 
   const recentes = l.slice().reverse(),
@@ -144,7 +147,7 @@ export default function CarroTela() {
         <Texto estilo="detalhe" tom="suave" className="mb-3 px-2">
           {E.proprio
             ? `${V.no}, o etanol compensa até ${brl(E.ate)} o litro (${E.ke!.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} km/L com etanol, ${E.kg!.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} com gasolina).`
-            : `O etanol compensa até ${brl(E.ate)} o litro (70% da gasolina). Depois de encher o tanque com cada um, a conta passa a usar o consumo ${V.d}.`}
+            : `O etanol compensa até ${brl(E.ate)} o litro (70% da gasolina).`}
         </Texto>
       ) : null}
       <View className="h-3" />

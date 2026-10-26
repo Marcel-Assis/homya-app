@@ -194,8 +194,7 @@ function JanelaAnotar({ aoFechar, aoIr, aoPlanos, inicial = '' }: { aoFechar: ()
       ) : (
         <>
           <Texto estilo="detalhe" tom="suave" className="mb-6 px-2">
-            Separe com vírgula. O Homya entende compra, conta com valor e dia, gasto com valor, compromisso e tarefa com dia e hora.
-            {habitos.length ? ' E registra nos seus hábitos, como “comi uma coxinha” ou “corri 5 km”.' : ''} Para achar algo, escreva o nome, como “carro” ou “pix”.
+            {`Separe com vírgula: vira compra, conta, gasto, compromisso ou tarefa${habitos.length ? ', ou entra no hábito (“corri 5 km”)' : ''}. Para achar algo, escreva o nome.`}
           </Texto>
           {habitos.length ? (
             <View className="mb-6">

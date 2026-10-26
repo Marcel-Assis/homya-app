@@ -7,7 +7,7 @@ import { Pressable, TextInput, View } from 'react-native';
 import { useTema } from '@/tema/TemaProvider';
 import { Bell, CalendarDays, Coins, CreditCard, Eye, FileText, Fuel, PieChart, Plus, QrCode, Receipt, Repeat, ShoppingCart, Tag, Trash2, User, Users, Wallet } from 'lucide-react-native';
 
-import { BarraDividida, Botao, Campo, CirculoDoItem, Escolha, Grupo, Janela, Linha, LinhaChave, LinhaItem, Segmentado, Texto, Vazio, useAberta, useAviso } from '@/components/ui';
+import { BarraDividida, Botao, Campo, CirculoDoItem, Escolha, FiltroFichas, Grupo, Janela, Linha, LinhaChave, LinhaItem, Segmentado, Texto, Vazio, useAberta, useAviso } from '@/components/ui';
 import { CONTA_MAX, GASTO_MAX, repeteDe, useDadosDinheiro, useDinheiro, type FormConta, type Repete } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { usePerfil } from '@/dados/perfil';
@@ -843,8 +843,9 @@ export function Extrato({
   };
   return (
     <>
-      <View className="mb-5">
-        <Segmentado<VistaExtrato>
+      {/* é um filtro, não uma seção: fichas pequenas (como Seu · Da casa · Tudo), para não empilhar dois segmentados na página */}
+      <View className="mb-4">
+        <FiltroFichas<VistaExtrato>
           rotulo="O que mostrar"
           opcoes={[
             ['saiu', 'Saiu'],

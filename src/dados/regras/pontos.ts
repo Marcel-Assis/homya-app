@@ -316,7 +316,7 @@ export function casaEmDia(
 }
 
 /* ---------- Quem fez o quê (7, 15 ou 30 dias) ---------- */
-export function quemFez(c: CtxCasa, dias: 7 | 15 | 30, jogo: boolean) {
+export function quemFez(c: CtxCasa, dias: number, jogo: boolean) {
   const t0 = c.hoje,
     de = somarDias(t0, -(dias - 1));
   const lista = Array.from({ length: dias }, (_, i) => somarDias(t0, i - dias + 1));

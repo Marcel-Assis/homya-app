@@ -97,7 +97,7 @@ export default function Historico() {
                     <Barras
                       itens={mes.barras.map((b, i) => ({ rotulo: b.rotulo, v: b.v, dica: `${b.nome[0].toUpperCase() + b.nome.slice(1)}: ${brl(b.v)}${i === mes.barras.length - 1 ? ' (até agora)' : ''}` }))}
                       media={mes.media}
-                      aviso={mes.media ? `Média por mês: ${brl(mes.media)} (a linha tracejada)` : undefined}
+                      aviso={mes.media ? `Média por mês: ${brl(mes.media)} (a linha tracejada)` : 'Toque numa barra para ver o mês.'}
                       rotulo={`No mercado por mês: ${mes.barras.map(b => `${b.nome} ${brl(b.v)}`).join(', ')}`}
                     />
               </View>
