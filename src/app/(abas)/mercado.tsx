@@ -15,7 +15,7 @@ import { JanelaNota } from '@/components/compras/NotaFiscal';
 import { JanelaPreco } from '@/components/compras/Preco';
 import { PreviaPlus, useTravas } from '@/components/eu/Plus';
 
-import { Barra, Botao, Campo, Fichas, Grupo, Icone, Janela, Linha, LinhaItem, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
+import { Barra, Botao, Campo, Fichas, Grupo, Icone, Janela, Linha, LinhaItem, SecaoDoGrupo, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
@@ -71,9 +71,10 @@ export default function Mercado() {
           </View>
         ) : null}
         {grupos.length ? (
-          grupos.map(g => (
-            <Grupo key={g.secao.id} rotulo={g.secao.nome}>
-              {g.itens.map(i => {
+          <Grupo rotulo="Falta pegar">
+            {grupos.flatMap(g => [
+              <SecaoDoGrupo key={'s' + g.secao.id} titulo={g.secao.nome} />,
+              ...g.itens.map(i => {
                 const u = ultimo(i);
                 return (
                   <LinhaItem
@@ -86,9 +87,9 @@ export default function Mercado() {
                     rotuloTocar={`Preço de ${i.title}`}
                   />
                 );
-              })}
-            </Grupo>
-          ))
+              }),
+            ])}
+          </Grupo>
         ) : (
           <Grupo>
             <Vazio icone={ShoppingCart} titulo={carrinho.length ? 'Tudo no carrinho' : 'Lista vazia'} texto={carrinho.length ? 'Confira os preços e toque em Finalizar.' : 'Anote o que precisa em Compras.'} />
