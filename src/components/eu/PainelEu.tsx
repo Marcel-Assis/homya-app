@@ -58,8 +58,8 @@ export function PainelEu({ ativos, c, aoAbrir, aoRespirar, aoLutar }: Props) {
 
 /* os três anéis, na capa: cores dos gráficos do tema escuro (a capa é preta nos dois temas) */
 function Aneis({ ativos, c, aoAbrir }: { ativos: Habito[]; c: Ctx; aoAbrir: (id: string) => void }) {
-  const { paleta } = useTema();
-  const k = coresDe('escuro', paleta);
+  const { paleta, temaCor } = useTema();
+  const k = coresDe('escuro', paleta, 'off', temaCor);
   /* no alvo: o que bateu o alvo do período (o estudo em 0 de 2h não conta como feito) */
   const feitos = ativos.filter(g => noAlvo(g, c)).length;
   const mov = ativos.filter(g => MOVER.includes(g.kind));

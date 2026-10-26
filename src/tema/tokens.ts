@@ -115,9 +115,64 @@ const CVD: Record<Exclude<Daltonismo, 'off'>, Record<Modo, Estado>> = {
   },
 };
 
-export function coresDe(modo: Modo, paleta: Paleta, cvd: Daltonismo = 'off'): Cores {
+/* os temas de cor (Eu › Aparência › Cores, Gus 26/10): todos com a mesma estrutura do Homya, só trocam as 4 cores do brilho.
+   1 é o início (a cor que se toca), 2 o meio, 3 o fundo escuro e 4 a ponta quente; os degradês saem delas pelos mesmos papéis
+   de DEGRADE (principal 1 → 2, quente 2 → 4, 2 → 1 e 3 → 1), então barra, anel, rosca, sol, menu e botão mudam juntos.
+   O Homya é o padrão (o brand book da Ticto); os outros dois têm cores próprias e ficam no Plus quando plus é true.
+   Cada um traz a cor de destaque (AA sobre o fundo), o fundo suave dela, as cores do gráfico nos dois modos e a tinta do botão. */
+export type TemaCor = 'homya' | 'brasa' | 'oceano';
+export const TEMA_COR_PADRAO: TemaCor = 'homya';
+type CoresDoTema = { destaque: string; suave: string; sobreSuave: string; graficos: [string, string, string, string] };
+export const TEMAS_COR: {
+  id: TemaCor;
+  nome: string;
+  plus: boolean;
+  brilho: [string, string, string, string];
+  tinta: 'capa-texto' | 'capa';
+  claro?: CoresDoTema;
+  escuro?: CoresDoTema;
+}[] = [
+  { id: 'homya', nome: 'Homya', plus: false, brilho: [BRILHO['brilho-1'], BRILHO['brilho-2'], BRILHO['brilho-3'], BRILHO['brilho-4']], tinta: 'capa-texto' },
+  {
+    /* do vermelho da brasa ao dourado, com o vinho no fundo */
+    id: 'brasa',
+    nome: 'Brasa',
+    plus: true,
+    brilho: ['#E63E1C', '#FF8A1F', '#5A1208', '#FFC93C'],
+    tinta: 'capa',
+    claro: { destaque: '#B83A12', suave: '#FCECE5', sobreSuave: '#8F2C0C', graficos: ['#E63E1C', '#FFC93C', '#FF8A1F', '#5A1208'] },
+    escuro: { destaque: '#FF7A45', suave: '#2B140A', sobreSuave: '#FFB08A', graficos: ['#FF7A45', '#FFC93C', '#FF8A1F', '#D9826B'] },
+  },
+  {
+    /* do azul ao verde-água, com o marinho no fundo */
+    id: 'oceano',
+    nome: 'Oceano',
+    plus: true,
+    brilho: ['#2F5BEA', '#0891B2', '#0B2559', '#2DD4A7'],
+    tinta: 'capa-texto',
+    claro: { destaque: '#2450D8', suave: '#E7EEFD', sobreSuave: '#1A3DA8', graficos: ['#2F5BEA', '#2DD4A7', '#0891B2', '#0B2559'] },
+    escuro: { destaque: '#7AA2FF', suave: '#0C1A33', sobreSuave: '#A9C4FF', graficos: ['#7AA2FF', '#2DD4A7', '#22B8D8', '#7F9CD6'] },
+  },
+];
+export const FRASE_TEMA_COR = 'Brasa e Oceano ficam no Homya Plus. O Homya é de todo mundo.';
+export const temaCorDe = (id: string | null | undefined) => TEMAS_COR.find(t => t.id === id) ?? TEMAS_COR[0];
+
+export function coresDe(modo: Modo, paleta: Paleta, cvd: Daltonismo = 'off', temaCor: TemaCor = TEMA_COR_PADRAO): Cores {
   const c = { ...BASE[modo] };
   if (cvd !== 'off') Object.assign(c, CVD[cvd]?.[modo]);
+  const tc = temaCorDe(temaCor),
+    d = tc[modo];
+  if (d) {
+    const [b1, b2, b3, b4] = tc.brilho,
+      [g1, g2, g3, g4] = d.graficos;
+    Object.assign(c, {
+      'brilho-1': b1, 'brilho-2': b2, 'brilho-3': b3, 'brilho-4': b4,
+      'grafico-1': g1, 'grafico-2': g2, 'grafico-3': g3, 'grafico-4': g4, premio: g2,
+      primary: d.destaque, destaque: d.destaque, ring: d.destaque, 'pessoa-1': d.destaque,
+      secondary: d.suave, accent: d.suave, 'secondary-foreground': d.sobreSuave, 'accent-foreground': d.sobreSuave,
+    });
+    return c;
+  }
   const p = PALETAS.find(x => x.id === paleta);
   if (!p || paleta === 'indigo') return c;
   const t = TROCAS[paleta][modo];
