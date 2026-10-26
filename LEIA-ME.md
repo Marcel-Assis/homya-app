@@ -39,6 +39,8 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
 - **Anotar** (o + do menu): "leite, luz dia 10, lixo terça" vira compra, conta, compromisso e tarefa; "padaria 12,50" vira
   gasto do dia a dia em Dinheiro e, com carro cadastrado, "gasolina 200" vira abastecimento (o preço do litro vem dos litros
   escritos ou do último abastecimento); a pessoa vê o que foi entendido e toca no tipo para trocar. O que já está na lista ou em Dinheiro não é anotado de novo.
+  "ideia: festa surpresa" (ou "nota:", "anotação:") vira anotação só sua; com o prefixo no começo, o texto inteiro é uma anotação só,
+  e o aviso tem "Ver".
   No Grátis (com os planos ligados), a tarefa e o gasto que passam do limite (30 tarefas por fazer, 60 gastos no mês) aparecem com
   "Fica de fora: limite do Grátis" e não são gravados; se nada cabe, abre o Homya Plus com a frase do limite (`foraDoLimite`).
   As regras ficam em `src/dados/regras/anotar.ts` (testadas em `__tests__/anotar.test.ts`).
@@ -90,6 +92,9 @@ As linhas da Casa que abrem uma página (`MaisDaCasa`, em `src/components/casa/M
 - **Anotações**: A casa | Só eu, busca, pastas, fixadas, "Vencem logo", modelos de um toque e arquivadas no fim. Na anotação:
   título, texto, lista com caixinhas, Quem vê, lembrete, Vence em, pasta e fixar; transforma em tarefa ou item de compra,
   envia uma cópia, arquiva e exclui com Desfazer. A de outra pessoa abre só para ler (`notes`).
+  A página mora na raiz (`/notas`, `/nota/[id]`): o Hoje (bloco Anotações, com até 3: o que vence logo, o lembrete, as fixadas e as
+  suas mudadas por último, `notasDoHoje`, e a Nova anotação; desliga em Editar), o Eu (Minhas anotações) e a Casa abrem, e o voltar
+  e a aba acesa seguem de onde a pessoa veio (`de`).
 - **Pontos e prêmios**: a liga entre casas (`house_ranking`), a missão em dupla, a sequência e a loja de prêmios (`reward_shop`).
 - **Mural**: regras da casa e comunicados.
 - **Filmes**: o campo "Anotar filme" (o nome e, se quiser, o ano no fim: "Duna 2021"; sem busca de fora, o TMDB saiu em 25/10),

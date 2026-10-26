@@ -2,11 +2,13 @@
    separa o texto em partes (vírgula, ";", quebra de linha e " e "), adivinha o tipo de cada uma (conta, compromisso, compra
    ou tarefa) e tira do texto o que entendeu (dia, hora, valor, quantidade). A pessoa vê o que foi entendido e troca o tipo
    num toque antes de gravar: tarefa, compra, conta, compromisso, gasto do dia a dia, abastecimento (só com carro) e registro num
-   dos seus hábitos ("comi uma coxinha", "corri 5 km": a leitura mora em habitos/anotar.ts e chega pelo Contexto). A ideia vem depois. */
+   dos seus hábitos ("comi uma coxinha", "corri 5 km": a leitura mora em habitos/anotar.ts e chega pelo Contexto) e anotação
+   ("ideia: festa surpresa", "nota: …": só sua, em Anotações; o prefixo no começo guarda o texto inteiro, como no PWA). */
 import type { Ajuste, LeituraHabito } from './habitos/anotar';
+import { NOTA_MAX } from './notas';
 import { brl, curto, deYmd, diaFalado, diasNoMes, hojeStr, hora, mesChave, somarDias, somarMeses } from '@/lib/datas';
 
-export type TipoParte = 'tarefa' | 'compra' | 'conta' | 'compromisso' | 'gasto' | 'abastecer' | 'habito';
+export type TipoParte = 'tarefa' | 'compra' | 'conta' | 'compromisso' | 'gasto' | 'abastecer' | 'habito' | 'nota';
 export const TIPOS: [TipoParte, string][] = [
   ['tarefa', 'Tarefa'],
   ['compra', 'Compra'],
@@ -15,6 +17,7 @@ export const TIPOS: [TipoParte, string][] = [
   ['gasto', 'Gasto'],
   ['abastecer', 'Abastecer'],
   ['habito', 'Hábito'],
+  ['nota', 'Anotação'],
 ];
 /* os tipos que a pessoa pode trocar: Abastecer só com carro cadastrado; Hábito só quando a parte entra num dos seus hábitos */
 export const tiposDe = (ctx: Contexto, bruto?: string) =>
@@ -30,7 +33,9 @@ export type Parte =
   /* combustivel: g gasolina · e etanol · d diesel; preco: o do litro (dos litros escritos ou do último abastecimento) */
   | { tipo: 'abastecer'; bruto: string; titulo: string; combustivel: string; valor: number | null; litros: number | null; preco: number | null; detalhe: string }
   /* h: em qual hábito entra e o quê (habitos/anotar.ts); ja: o hábito já marcado hoje, ou a noite já anotada */
-  | { tipo: 'habito'; bruto: string; titulo: string; detalhe: string; ja: boolean; h: LeituraHabito };
+  | { tipo: 'habito'; bruto: string; titulo: string; detalhe: string; ja: boolean; h: LeituraHabito }
+  /* titulo: a primeira linha da anotação; texto: o que ela guarda (sem o "ideia:") */
+  | { tipo: 'nota'; bruto: string; titulo: string; texto: string; detalhe: string };
 
 /* o que a casa já tem, para não repetir e para reconhecer produtos */
 /* carro: o carro da casa, com o combustível mais usado e o preço do litro de cada um no último abastecimento */
@@ -80,7 +85,14 @@ const ehProduto = (titulo: string, ctx: Contexto) => {
 /* ---------- separar ---------- */
 const DS = '(?:domingo|segunda|terca|quarta|quinta|sexta|sabado|dom|seg|ter|qua|qui|sex|sab)(?:-feira)?s?';
 const SO_DIAS = new RegExp(`^${DS}(?:\\s*(?:,|\\se)\\s*${DS})*$`);
+/* "ideia: …", "nota: …", "anotação: …" (o travessão longo também: o iPhone troca "--" por "—"); sem nada depois, não é anotação */
+export const PREFIXO_NOTA = /^\s*(?:ideia|nota|anota(?:r|[cç][aã]o))\s*[:\-–—]\s*/i;
+export const ehNota = (bruto: string) => PREFIXO_NOTA.test(bruto) && !!bruto.replace(PREFIXO_NOTA, '').trim();
+
 export function separar(texto: string) {
+  /* com o prefixo no começo, o texto inteiro é uma anotação só ("ideia: festa, balões e bolo"); "ideia:" sozinho não grava nada */
+  if (ehNota(texto)) return [String(texto).trim()];
+  if (PREFIXO_NOTA.test(texto)) return [];
   const xs = String(texto || '').split(/(,(?!\d)|;|\n|\s+e\s+)/i);
   const out: string[] = [];
   for (let i = 0; i < xs.length; i += 2) {
@@ -254,6 +266,7 @@ export function lerAbastecer(bruto: string, ctx: Contexto) {
 /* ---------- o tipo de cada parte ---------- */
 const EV = /(?:^|\s)(?:consulta|dentista|medic[oa]|exame|reuniao|aniversario|vacina|entrevista|viagem|visita|casamento|formatura|batizado|terapia|festa)(?![a-z])/;
 export function adivinhar(bruto: string, ctx: Contexto, hoje = hojeStr()): TipoParte {
+  if (ehNota(bruto)) return 'nota'; // "leite, ideia: festa surpresa": a parte com o prefixo é anotação
   const f = dobrar(bruto);
   const valor = /r\$\s*\d|\d,\d{2}(?!\d)|\d\s*reais/.test(f), num = valor || SOLTO.test(f);
   const diaConta = /(?:^|\s)(?:dia|vence)\s+\d{1,2}(?!\d|\/)/.test(f), pagar = /^(?:pagar|paga|boleto|fatura|conta\s+d[aeo])\s/.test(f);
@@ -275,6 +288,10 @@ export function parte(bruto: string, tipo: TipoParte, ctx: Contexto, hoje = hoje
   const h = tipo === 'habito' ? ctx.habito?.(bruto, aj) : null;
   if (h) return { tipo: 'habito', bruto, titulo: h.titulo, detalhe: h.detalhe, ja: h.ja, h };
   if (tipo === 'habito') tipo = 'tarefa';
+  if (tipo === 'nota') {
+    const texto = maiuscula(bruto.replace(PREFIXO_NOTA, '').trim()).slice(0, NOTA_MAX);
+    return { tipo, bruto, titulo: texto.split('\n')[0].slice(0, 80), texto, detalhe: 'só você vê, em Anotações' };
+  }
   if (tipo === 'compra') {
     const { titulo, qtd } = lerQtd(bruto), ja = ctx.lista.some(x => chaveProduto(x) === chaveProduto(titulo));
     return { tipo, bruto, titulo, qtd, ja, detalhe: ja ? 'já está na lista' : qtd ? `${qtd} na lista` : 'na lista de compras' };

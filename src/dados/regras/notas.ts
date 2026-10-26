@@ -161,6 +161,20 @@ export function valorDasNotas(ns: Nota[], hoje = hojeStr()) {
     v = xs.filter(n => venceLogo(n, hoje)).length;
   return v ? `${v} vence${v === 1 ? '' : 'm'} logo` : xs.length ? String(xs.length) : '';
 }
+/* as anotações do Hoje (Gus, 26/10: à vista e a um toque, como o widget das Notas do iPhone e as fixadas do Keep): o que vence
+   logo, o lembrete que ainda vai tocar, as fixadas e, completando, as suas mudadas por último; até HOJE_NOTAS. As da casa só entram
+   vencendo ou fixadas, para o Hoje mostrar primeiro o que é seu */
+export const HOJE_NOTAS = 3;
+export function notasDoHoje(ns: Nota[], eu: string, hoje = hojeStr(), agora = new Date(), max = HOJE_NOTAS) {
+  const xs = ns.filter(n => !n.archived),
+    peso = (n: Nota) => (venceLogo(n, hoje) ? 0 : n.created_by === eu && lembreteAberto(n, agora) ? 1 : n.pinned ? 2 : 3),
+    recente = (n: Nota) => quandoMudou(n) || '';
+  const lista = xs
+    .filter(n => peso(n) < 3 || n.created_by === eu)
+    .sort((a, b) => peso(a) - peso(b) || (peso(a) === 0 ? (venceEm(a, hoje) as number) - (venceEm(b, hoje) as number) : recente(b).localeCompare(recente(a))));
+  return { notas: lista.slice(0, max), total: xs.length };
+}
+
 /* o detalhe da linha (uma informação além do título): a data (vence em, lembrete); sem data, a prévia ou "2 de 5" (só nas suas) */
 export function detalheDaNota(n: Nota, minha: boolean, hoje = hojeStr(), agora = new Date()): { texto: string; estado: 'normal' | 'atencao' | 'atrasado'; lembrete?: boolean } | null {
   if (n.due_on && !n.archived) return { texto: textoDoVence(n, hoje), estado: estadoDoVence(n, hoje) };

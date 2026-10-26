@@ -22,7 +22,7 @@ import { useEmDia } from './QuemFez';
 
 /* cada linha abre a página dela (Gus, 25/10) */
 const LINHAS: Record<ChaveDaCasa, { icone: LucideIcon; titulo: string; rota: Href }> = {
-  notas: { icone: NotebookPen, titulo: 'Anotações', rota: '/casa/notas' },
+  notas: { icone: NotebookPen, titulo: 'Anotações', rota: '/notas' },
   pontos: { icone: Gift, titulo: 'Pontos e prêmios', rota: '/casa/pontos' },
   mural: { icone: MessageSquare, titulo: 'Mural', rota: '/casa/mural' },
   filmes: { icone: Clapperboard, titulo: 'Filmes', rota: '/casa/filmes' },
