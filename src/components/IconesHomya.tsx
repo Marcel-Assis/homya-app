@@ -1,7 +1,7 @@
 /* Os ícones próprios do menu, no desenho do símbolo H: forma cheia, um canto cortado a 45° e raio pequeno.
-   O Hoje é o próprio símbolo (pedido do Gus, 21/10). Aba fechada: só o traço; aberta: a forma cheia com o degradê frio da marca. */
+   O Hoje é o H do símbolo (pedido do Gus, 21/10; sem a caixa desde 26/10). Aba fechada: só o traço; aberta: a forma cheia com o degradê frio da marca. */
 import { useId } from 'react';
-import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import { SIMBOLO_H } from '@/components/Logo';
 import { useTema } from '@/tema/TemaProvider';
@@ -27,16 +27,13 @@ export function IconeHomya({ nome, aberta = false, tamanho = 24, cor, de }: Prop
       </LinearGradient>
     </Defs>
   );
+  /* o Hoje é o H do símbolo, sem a caixa em volta (Gus, 26/10): a caixa fazia dele o único ícone com moldura e miolo cheio.
+     Aba fechada, o H cheio em cinza (o só traço ficou estranho, Gus 26/10); aberta, cheio no degradê */
   if (nome === 'hoje')
     return (
       <Svg width={tamanho} height={tamanho} viewBox="0 0 100 100">
         {grad}
-        {aberta ? (
-          <Rect x={6} y={6} width={88} height={88} rx={14} fill={cheio} />
-        ) : (
-          <Rect x={9.5} y={9.5} width={81} height={81} rx={12} fill="none" stroke={tinta} strokeWidth={7} />
-        )}
-        <Path d={SIMBOLO_H} fill={aberta ? cores.background : tinta} />
+        <Path d={SIMBOLO_H} fill={aberta ? cheio : tinta} />
       </Svg>
     );
   const p = { fill: cheio, stroke: traco, strokeWidth: 1.7, strokeLinejoin: 'round' as const };
