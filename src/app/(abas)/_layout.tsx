@@ -45,6 +45,8 @@ export default function Abas() {
             <Tabs.Screen name="dinheiro/objetivo/[id]" options={{ title: 'Objetivo' }} getId={({ params }) => (params as { id?: string } | undefined)?.id} />
             <Tabs.Screen name="notas" options={{ title: 'Anotações' }} />
             <Tabs.Screen name="nota/[id]" options={{ title: 'Anotação' }} getId={({ params }) => params?.id} />
+            <Tabs.Screen name="casa/notas" options={{ title: 'Anotações' }} />
+            <Tabs.Screen name="casa/nota/[id]" options={{ title: 'Anotação' }} getId={({ params }) => params?.id} />
             <Tabs.Screen name="casa/pontos" options={{ title: 'Pontos e prêmios' }} />
             <Tabs.Screen name="casa/mural" options={{ title: 'Mural' }} />
             <Tabs.Screen name="casa/quem-fez" options={{ title: 'Quem fez o quê' }} />
