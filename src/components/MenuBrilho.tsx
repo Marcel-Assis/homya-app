@@ -2,7 +2,7 @@
    com fundo de vidro e linha fina em cima. Toda aba tem ícone e nome (Nielsen: reconhecer, não lembrar); a aberta ganha
    o ícone cheio com o degradê, o nome em branco e uma linha de degradê embaixo, então não depende só da cor.
    Ao abrir uma aba, o ícone dá um pulinho e a linha de degradê cresce do meio; o + encolhe um pouco ao toque (Movimento).
-   O + é um círculo preto (branco no escuro) com o desenho do + no degradê (useDegradeDoMais, Gus 22/10) e abre o Anotar. Compras mora dentro da Casa: com ela aberta, a Casa fica marcada. */
+   O + é um círculo no degradê da marca com o + claro e um brilho embaixo (Gus, 26/10) e abre o Anotar. Compras mora dentro da Casa: com ela aberta, a Casa fica marcada. */
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, { ZoomIn, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
@@ -12,7 +12,7 @@ import type { BottomTabBarProps } from 'expo-router/tabs';
 
 import { IconeHomya, type NomeIcone } from '@/components/IconesHomya';
 import { useAbrirAnotar } from '@/components/Anotar';
-import { Apertavel, MOV, Texto, useDegradeDoMais } from '@/components/ui';
+import { Apertavel, FundoBrilho, MOV, Texto, useBrilho } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useBolinhas } from '@/dados/bolinhas';
 import type { Aba } from '@/dados/regras/bolinhas';
@@ -60,10 +60,31 @@ function Pulo({ aberta, children }: { aberta: boolean; children: ReactNode }) {
   return <Animated.View style={estilo}>{children}</Animated.View>;
 }
 
+/* o + do menu (opção C do Gus, 26/10): um círculo no degradê da marca, com o + em traço arredondado e um brilho suave embaixo.
+   Na Grafite, sem degradê, fica em preto (branco no escuro) */
+function BotaoMais({ onPress }: { onPress: () => void }) {
+  const { cores } = useTema();
+  const { de, tinta } = useBrilho();
+  return (
+    <View className="w-[64px] items-center" style={{ marginTop: -20 }}>
+      <Apertavel
+        quanto={0.92}
+        accessibilityRole="button"
+        accessibilityLabel="Anotar"
+        onPress={onPress}
+        className="h-[56px] w-[56px] items-center justify-center overflow-hidden rounded-full bg-foreground"
+        style={de ? { shadowColor: cores['brilho-2'], shadowOpacity: 0.45, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } } : undefined}>
+        {de ? <FundoBrilho de={de} /> : null}
+        <View className="z-10">
+          <IconeHomya nome="mais" cor={cores[tinta]} tamanho={26} />
+        </View>
+      </Apertavel>
+    </View>
+  );
+}
+
 export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
-  const { cores } = useTema();
-  const mais = useDegradeDoMais();
   const anotar = useAbrirAnotar();
   /* Dinheiro desligado em Ajustes: a aba some */
   const semDinheiro = (useDados().dados.perfil.ocultos || []).includes('bills');
@@ -75,21 +96,7 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   return (
     <View className="absolute bottom-0 left-0 right-0 flex-row items-start border-t border-vidro-borda bg-vidro px-1.5 pt-2" style={{ height: ALTURA_MENU + insets.bottom }}>
       {ORDEM.map(nomeRota => {
-        if (nomeRota === '+')
-          return (
-            <View key="+" className="w-[64px] items-center" style={{ marginTop: -22 }}>
-              <Apertavel
-                quanto={0.92}
-                accessibilityRole="button"
-                accessibilityLabel="Anotar"
-                onPress={() => anotar()}
-                className="h-[56px] w-[56px] items-center justify-center rounded-full bg-foreground">
-                <View>
-                  <IconeHomya nome="mais" cor={cores.background} de={mais} tamanho={26} />
-                </View>
-              </Apertavel>
-            </View>
-          );
+        if (nomeRota === '+') return <BotaoMais key="+" onPress={() => anotar()} />;
         if (nomeRota === 'dinheiro' && semDinheiro) return null;
         const i = state.routes.findIndex(r => r.name === nomeRota);
         const rota = state.routes[i];
