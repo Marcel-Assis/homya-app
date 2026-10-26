@@ -63,14 +63,17 @@ function Inicio({ aoHarmonia, aoTempo }: { aoHarmonia: () => void; aoTempo: () =
   const E = useEmDia();
   const H = useHarmonia();
   const S = useSemanas();
-  const [dias, setDias] = useState<'7' | '15' | '30'>('7');
-  const Q = useMemo(() => (ctx ? quemFez(ctx, Number(dias) as 7 | 15 | 30, jogo) : null), [ctx, dias, jogo]);
+  /* um período só na página (Gus, 26/10): a semana (de segunda) ou o mês de agora valem para Quem fez e para o Acompanhamento,
+     para os números baterem (antes eram "Esta semana" em cima e "1 semana" corrida embaixo) */
+  const [p, setP] = useState<'semana' | 'mes'>('semana');
+  const dias = !ctx ? 7 : p === 'semana' ? ((deYmd(ctx.hoje).getDay() + 6) % 7) + 1 : Number(ctx.hoje.slice(8, 10));
+  const Q = useMemo(() => (ctx ? quemFez(ctx, dias, jogo) : null), [ctx, dias, jogo]);
   if (!ctx || !Q) return null;
   const varias = ctx.membros.length > 1;
   const nome = (u: string) => (u === ctx.eu ? 'Você' : (ctx.membros.find(m => m.user_id === u)?.display_name ?? 'Alguém'));
-  const n = Number(dias);
+  const n = dias;
   const barras = Q.porDia.map((d, i) => ({
-    rotulo: n === 7 ? DIAS_SEMANA[deYmd(d.dia).getDay()].slice(0, 1).toUpperCase() : i % 5 === (n - 1) % 5 ? String(deYmd(d.dia).getDate()) : '',
+    rotulo: p === 'semana' ? DIAS_SEMANA[deYmd(d.dia).getDay()].slice(0, 1).toUpperCase() : i % 5 === (n - 1) % 5 ? String(deYmd(d.dia).getDate()) : '',
     v: d.n,
     dica: `${curto(d.dia)}: ${plural(d.n, 'tarefa', 'tarefas')}`,
     partes: varias ? d.por.map((v, j) => ({ v, cor: j + 1 })) : undefined,
@@ -111,24 +114,23 @@ function Inicio({ aoHarmonia, aoTempo }: { aoHarmonia: () => void; aoTempo: () =
         <Linha icone={Timer} titulo="Tempo gasto" valor={semana.total ? `${fmtMin(semana.total)} na semana` : undefined} aoTocar={aoTempo} />
       </Grupo>
 
-      {varias ? <SemanaDeCada /> : null}
+      <View className="mb-3">
+        <Segmentado
+          rotulo="Período"
+          opcoes={[
+            ['semana', 'Esta semana'],
+            ['mes', 'Este mês'],
+          ]}
+          valor={p}
+          aoMudar={setP}
+        />
+      </View>
+      {varias ? <SemanaDeCada p={p} /> : null}
 
       <Texto estilo="rotulo" tom="suave" className="mb-1 mt-2 px-4" accessibilityRole="header">
         Acompanhamento
       </Texto>
       <PreviaPlus titulo="Tarefas por dia, divisão e semanas da casa" motivo="Quem fez o quê e os gráficos da casa são do Homya Plus." altura={460}>
-          <View className="mb-4">
-            <Segmentado
-              rotulo="Período"
-              opcoes={[
-                ['7', '1 semana'],
-                ['15', '15 dias'],
-                ['30', '30 dias'],
-              ]}
-              valor={dias}
-              aoMudar={setDias}
-            />
-          </View>
           <Blocos>
             <Bloco className="w-[48.5%]" rotulo="Tarefas feitas" valor={String(Q.n)} detalhe={`em ${plural(Q.diasComTarefa, 'dia', 'dias')}`} />
             <Bloco className="w-[48.5%]" rotulo="No prazo" valor={Q.n ? fmtPct(Q.noPrazo) : '–'} detalhe={Q.atrasadas ? plural(Q.atrasadas, 'atrasada agora', 'atrasadas agora') : 'nada atrasado'} />
@@ -139,7 +141,7 @@ function Inicio({ aoHarmonia, aoTempo }: { aoHarmonia: () => void; aoTempo: () =
           {Q.n ? (
             <Grupo brilho rotulo="Tarefas por dia">
               <View className="px-4 py-3">
-                <Barras itens={barras} media={Q.media} rotulo={`Tarefas por dia nos últimos ${n} dias`} />
+                <Barras itens={barras} media={Q.media} rotulo={`Tarefas por dia ${p === 'semana' ? 'nesta semana' : 'neste mês'}`} />
                 {varias ? (
                   <View className="mt-3 flex-row flex-wrap gap-x-4 gap-y-1">
                     {ctx.membros.map((m, j) => (
@@ -220,26 +222,14 @@ function Inicio({ aoHarmonia, aoTempo }: { aoHarmonia: () => void; aoTempo: () =
   );
 }
 /* livre: a semana ou o mês de agora de cada um; tocar abre a página da pessoa */
-function SemanaDeCada() {
+function SemanaDeCada({ p }: { p: 'semana' | 'mes' }) {
   const ctx = useCtxCasa();
   const router = useRouter();
   const { jogo } = useJogo();
-  const [p, setP] = useState<'semana' | 'mes'>('semana');
   const L = useMemo(() => (ctx ? quemFezAgora(ctx, p) : []), [ctx, p]);
   if (!ctx) return null;
   return (
     <>
-      <View className="mb-3">
-        <Segmentado
-          rotulo="Quem fez"
-          opcoes={[
-            ['semana', 'Esta semana'],
-            ['mes', 'Este mês'],
-          ]}
-          valor={p}
-          aoMudar={setP}
-        />
-      </View>
       <Grupo rotulo="Quem fez">
         {L.map(x => (
           <Pressable

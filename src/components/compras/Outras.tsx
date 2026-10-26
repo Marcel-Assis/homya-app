@@ -9,7 +9,7 @@ import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
 
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
-import { Barras, Botao, Campo, Capa, Escolha, Grupo, Icone, Janela, LinhaItem, QuemVe, Segmentado, Texto, Troca, Vazio, useAberta, useAviso } from '@/components/ui';
+import { Barras, Botao, Campo, Capa, Escolha, Grupo, Icone, Janela, LinhaItem, QuemVe, SecaoDoGrupo, Segmentado, Texto, Troca, Vazio, useAberta, useAviso } from '@/components/ui';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { comodosDe } from '@/dados/regras/casa';
@@ -95,9 +95,11 @@ export function ListaOutra({ lista }: { lista: string }) {
       />
 
       {falta.length ? (
-        grupos.map((g, i) => (
-          <Grupo key={g.comodo?.id ?? 'outros'} rotulo={grupos.length > 1 ? `${g.comodo ? g.comodo.n : 'Outros'} · ${g.itens.length}` : `Para comprar · ${falta.length}`}>
-            {g.itens.map(o => (
+        /* os cômodos como faixas dentro de um cartão só, como as seções do mercado */
+        <Grupo rotulo={`Para comprar · ${falta.length}`}>
+          {grupos.flatMap(g => [
+            grupos.length > 1 ? <SecaoDoGrupo key={'s' + (g.comodo?.id ?? 'outros')} titulo={g.comodo ? g.comodo.n : 'Outros'} /> : null,
+            ...g.itens.map(o => (
               <LinhaItem
                 key={o.id}
                 titulo={o.title}
@@ -107,9 +109,9 @@ export function ListaOutra({ lista }: { lista: string }) {
                 aoTocar={() => setAberto(o)}
                 rotuloTocar={`Abrir ${o.title}`}
               />
-            ))}
-          </Grupo>
-        ))
+            )),
+          ])}
+        </Grupo>
       ) : (
         <Grupo>
           <Vazio icone={comprados.length ? Check : ShoppingBag} titulo={comprados.length ? `Tudo comprado em ${lista}` : 'Lista vazia'} texto="Anote no campo acima o que precisa comprar." />

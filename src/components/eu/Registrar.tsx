@@ -281,9 +281,12 @@ function Agua({ g, c }: Props) {
   return (
     <View className="mb-6">
       <TrocarDia dia={dia} aoMudar={setDia} />
-      <Texto estilo="detalhe" tom="suave" className="mb-3 text-center">
-        {`${ml(cur)} de ${ml(T)}`}
-      </Texto>
+      {/* o de hoje já está na capa logo acima: o número só aparece para outro dia */}
+      {dia === c.hoje ? <View className="h-2" /> : (
+        <Texto estilo="detalhe" tom="suave" className="mb-3 text-center">
+          {`${ml(cur)} de ${ml(T)}`}
+        </Texto>
+      )}
       <View className="flex-row gap-2">
         <Botao titulo={`Tomei ${ml(copo)}`} icone={Plus} className="flex-1" onPress={() => mudar(copo)} />
         {cur > 0 ? <Botao titulo="Tirar um copo" tipo="contorno" icone={Minus} className="flex-1" onPress={() => mudar(-copo)} /> : null}
@@ -1004,7 +1007,7 @@ function Leitura({ g, c }: Props) {
           />
         </View>
       ) : null}
-      <Campo rotulo={b && modo === 'p' ? 'Parei na página' : 'Quantas páginas leu'} value={v} onChangeText={t => (setV(t), setErro(null))} keyboardType="number-pad" erro={erro} />
+      <Campo rotulo={b && modo === 'p' ? 'Parei na página' : 'Quantas páginas leu'} placeholder={b && modo === 'p' && b.at ? `a última foi a ${fmt(b.at)}` : undefined} value={v} onChangeText={t => (setV(t), setErro(null))} keyboardType="number-pad" erro={erro} />
       <Botao titulo="Anotar leitura" onPress={salvar} />
       <Botao titulo={b ? 'Começar outro livro' : 'Qual livro você está lendo?'} tipo="texto" className="mt-2" onPress={() => setNovo({ t: '', n: '', at: '' })} />
     </View>

@@ -3,7 +3,7 @@
    O círculo tem área de toque de 44 px e, ao tocar, enche na hora com um pulinho (o item sai da lista logo depois). */
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { type SharedValue, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import ReanimatedSwipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { Check, ChevronRight, type LucideIcon } from 'lucide-react-native';
 
@@ -71,8 +71,8 @@ function Deslizar({ acoes, titulo, children }: { acoes: AcaoDaLinha[]; titulo: s
         friction={1.6}
         overshootRight={false}
         rightThreshold={40}
-        renderRightActions={() => (
-          <View className="flex-row">
+        renderRightActions={progresso => (
+          <Acoes progresso={progresso}>
             {acoes.map(a => (
               <Pressable
                 key={a.titulo}
@@ -86,12 +86,18 @@ function Deslizar({ acoes, titulo, children }: { acoes: AcaoDaLinha[]; titulo: s
                 </Texto>
               </Pressable>
             ))}
-          </View>
+          </Acoes>
         )}>
         <View className="bg-card">{children}</View>
       </ReanimatedSwipeable>
     </Arrastando.Provider>
   );
+}
+
+/* as ações ficam escondidas até a linha começar a deslizar: paradas atrás da linha, o vermelho vazava no canto arredondado */
+function Acoes({ progresso, children }: { progresso: SharedValue<number>; children: ReactNode }) {
+  const estilo = useAnimatedStyle(() => ({ opacity: progresso.value > 0.01 ? 1 : 0 }));
+  return <Animated.View style={estilo} className="flex-row">{children}</Animated.View>;
 }
 
 function Corpo({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConcluir, rotuloConcluir, feito, riscado, aoDesmarcar, aoTocar, rotuloTocar, abreAntes, marca, seta, figura, controle }: Props) {

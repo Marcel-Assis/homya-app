@@ -229,6 +229,9 @@ function Cartao({ g, c, cor, largo, aoAbrir, aoRespirar, aoLutar }: { g: Habito;
   else if (pode && g.kind === 'fight') acao = { icone: Play, rot: 'Começar os rounds', fn: aoLutar };
   else if (pode && g.kind === 'study') acao = { icone: Play, rot: 'Estudar agora', fn: aoAbrir };
   else if (pode && g.kind === 'fast' && !cfgJejum(g).on) acao = { icone: Play, rot: 'Começar o jejum', fn: aoAbrir };
+  /* os outros (leitura, corrida, treino, sono, dieta…) ganham o + no mesmo lugar, que abre o registro de hoje: todo cartão
+     mostra onde se registra, sempre no mesmo canto (curadoria de 26/10) */
+  else if (pode && g.kind !== 'fast') acao = { icone: Plus, rot: `Registrar hoje: ${g.title}`, fn: aoAbrir };
 
   return (
     <Pressable

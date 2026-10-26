@@ -1,6 +1,6 @@
 /* Lista agrupada, como nos Ajustes do iPhone: rótulo em maiúsculas acima, o grupo, uma nota pequena embaixo.
    Caixa preta (ou branca) com borda fina e cantos de 18 px, como na Ticto. Linha que abre algo tem ›; o valor escolhido fica em cinza à direita. Ícone em tom sobre tom (fundo secondary). */
-import { Children, Fragment, useState, type ReactNode } from 'react';
+import { Children, Fragment, isValidElement, useState, type ReactNode } from 'react';
 import { Pressable, Switch, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { Check, ChevronRight, Eye, type LucideIcon } from 'lucide-react-native';
@@ -38,7 +38,7 @@ export function Grupo({ rotulo, nota, children, className, brilho, acao }: { rot
         {brilho ? <FioDoAlto quente={brilho === 'quente'} /> : null}
         {filhos.map((f, i) => (
           <Fragment key={i}>
-            {i > 0 ? <View className="ml-14 h-px bg-border" /> : null}
+            {i > 0 && !ehSecao(f) && !ehSecao(filhos[i - 1]) ? <View className="ml-14 h-px bg-border" /> : null}
             {f}
           </Fragment>
         ))}
@@ -50,6 +50,21 @@ export function Grupo({ rotulo, nota, children, className, brilho, acao }: { rot
       ) : null}
     </View>
   );
+}
+
+/* uma seção dentro do grupo (a lista de compras pelos corredores): uma faixa fina com o nome, em vez de um cartão por seção,
+   para a lista caber numa tela (curadoria de 26/10: 11 itens viravam 8 cartões) */
+export function SecaoDoGrupo({ titulo }: { titulo: string }) {
+  return (
+    <View accessibilityRole="header" className="bg-muted px-4 py-1.5">
+      <Texto estilo="rotulo" tom="suave">
+        {titulo}
+      </Texto>
+    </View>
+  );
+}
+function ehSecao(f: ReactNode) {
+  return isValidElement(f) && f.type === SecaoDoGrupo;
 }
 
 /* o ícone da linha: só o traço, na cor da paleta, sem quadradinho atrás (o quadrado colorido era do app antigo) */

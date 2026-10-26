@@ -111,7 +111,7 @@ function Tarefas({ ctx, r, aoAbrir }: { ctx: CtxCasa; r: Comodo; aoAbrir: (t: Ta
           <LinhaItem
             key={t.id}
             titulo={t.title}
-            detalhe={[diaFalado(t.due_date, ctx.hoje), u ? `${quem(u.quem)}, ${ha(u.n)}` : 'nunca feita']}
+            detalhe={[diaFalado(t.due_date, ctx.hoje), u ? `última: ${quem(u.quem)}, ${ha(u.n)}` : 'nunca feita']}
             estado={t.due_date < ctx.hoje ? 'atrasado' : t.due_date === ctx.hoje ? 'hoje' : 'normal'}
             aoConcluir={() => aviso(feita(t), { desfazer: concluir(t) })}
             rotuloConcluir={`Concluir ${t.title}`}

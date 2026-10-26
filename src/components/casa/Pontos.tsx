@@ -135,7 +135,7 @@ function SecaoSemana({ ir, aoLoja }: { ir: (j: JanelaDePontos) => void; aoLoja: 
   const ctx = useCtxCasa();
   const { dados } = useDados();
   const { solo } = useJogo();
-  const { L } = useLoja(!solo);
+  const { L, erro: semLoja } = useLoja(!solo);
   const { m, cancelar, responder } = useDupla();
   const seq = useSequencia();
   if (!ctx) return null;
@@ -150,7 +150,7 @@ function SecaoSemana({ ir, aoLoja }: { ir: (j: JanelaDePontos) => void; aoLoja: 
           detalhe={seq?.livres ? `${seq.livres} ${seq.livres === 1 ? 'dia livre guardado' : 'dias livres guardados'}` : 'seguidos fazendo algo'}
           aoTocar={() => ir('sequencia')}
         />
-        {!solo ? <Bloco className="w-[48.5%]" quente rotulo="Saldo" valor={L ? `${L.balance} pts` : '…'} detalhe="para gastar na loja" aoTocar={aoLoja} /> : null}
+        {!solo ? <Bloco className="w-[48.5%]" quente rotulo="Saldo" valor={L ? `${L.balance} pts` : semLoja ? '—' : '…'} detalhe={L || !semLoja ? 'para gastar na loja' : 'aparece com internet'} aoTocar={aoLoja} /> : null}
       </Blocos>
       {!solo && m ? (
         <CartaoDupla ctx={ctx} m={m} cancelar={cancelar} responder={responder} cs={dados.conclusoes} />

@@ -16,7 +16,7 @@ import { JanelaNota } from '@/components/compras/NotaFiscal';
 import { JanelaNovaLista } from '@/components/compras/Outras';
 import { useJanelaPlanos } from '@/components/eu/Plus';
 import { usePerfil } from '@/dados/perfil';
-import { Botao, Capa, Grupo, Icone, Janela, Linha, LinhaChave, LinhaItem, Texto, Vazio, useAviso } from '@/components/ui';
+import { Botao, Capa, Grupo, Icone, Janela, Linha, LinhaChave, LinhaItem, SecaoDoGrupo, Texto, Vazio, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { IconeProduto } from '@/components/IconeProduto';
 import { useCompras } from '@/dados/compras';
@@ -244,11 +244,9 @@ function ListaMercado() {
 
       {/* 3. A lista em linhas com o círculo (como no resto do app), na ordem do corredor; o círculo põe no carrinho */}
       {grupos ? (
-        grupos.map((g, k) => (
-          <Grupo key={g.secao.id} rotulo={g.secao.nome} acao={k === 0 ? ordenar : undefined}>
-            {g.itens.map(linha)}
-          </Grupo>
-        ))
+        <Grupo rotulo={`Na lista · ${lista.length}`} acao={ordenar}>
+          {grupos.flatMap(g => [<SecaoDoGrupo key={'s' + g.secao.id} titulo={g.secao.nome} />, ...g.itens.map(linha)])}
+        </Grupo>
       ) : lista.length ? (
         <Grupo rotulo={`Na lista · ${lista.length}`}>{lista.map(linha)}</Grupo>
       ) : !carregando ? (

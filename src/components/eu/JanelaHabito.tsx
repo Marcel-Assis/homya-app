@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { CirclePause, CirclePlay, Pencil, Target, Trash2, Trophy, Undo2 } from 'lucide-react-native';
 
-import { Barra, FioDoAlto, Grupo, Icone, Janela, Linha, Texto, Vazio, useAviso } from '@/components/ui';
+import { Barra, Botao, FioDoAlto, Grupo, Icone, Janela, Linha, Texto, Vazio, useAviso } from '@/components/ui';
 import { CalendarioHabito } from '@/components/eu/Calendario';
 import { useDados } from '@/dados/dados';
 import { usePerfil } from '@/dados/perfil';
@@ -306,9 +306,10 @@ export function VerHabito({
           ) : (
             <Linha titulo="Marcar como conquistado" icone={Trophy} aoTocar={() => aviso(`${g.title} conquistado!`, { desfazer: conquistar(g) })} />
           )}
-          <Linha titulo="Excluir" icone={Trash2} perigo aoTocar={tirar} />
         </Grupo>
       ) : null}
+      {/* Excluir longe de Pausar e Conquistado, sozinho no fim, como na página da conta */}
+      {ver('acoes') && meu ? <Botao titulo="Excluir hábito" tipo="perigo" icone={Trash2} onPress={tirar} /> : null}
     </View>
   );
 }

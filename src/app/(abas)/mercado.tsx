@@ -15,7 +15,7 @@ import { JanelaNota } from '@/components/compras/NotaFiscal';
 import { JanelaPreco } from '@/components/compras/Preco';
 import { PreviaPlus, useTravas } from '@/components/eu/Plus';
 
-import { Botao, Campo, Fichas, Grupo, Icone, Janela, Linha, LinhaItem, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
+import { Barra, Botao, Campo, Fichas, Grupo, Icone, Janela, Linha, LinhaItem, SecaoDoGrupo, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
@@ -59,10 +59,22 @@ export default function Mercado() {
   return (
     <View className="flex-1 bg-background">
       <Tela titulo="No mercado" voltar={['Compras', '/compras']} direita={<View />}>
+        {/* quanto falta, à vista no alto (heurística 1): no mercado a pergunta é "falta muito?" */}
+        {carrinho.length + faltam.length ? (
+          <View className="mb-4 px-2" accessibilityLiveRegion="polite">
+            <Texto estilo="detalhe" tom="suave" className="mb-2">
+              {faltam.length
+                ? `${carrinho.length} de ${carrinho.length + faltam.length} no carrinho · ${faltam.length === 1 ? 'falta 1' : `faltam ${faltam.length}`}`
+                : 'Tudo no carrinho'}
+            </Texto>
+            <Barra pct={carrinho.length / (carrinho.length + faltam.length)} rotulo={`${carrinho.length} de ${carrinho.length + faltam.length} itens no carrinho`} />
+          </View>
+        ) : null}
         {grupos.length ? (
-          grupos.map(g => (
-            <Grupo key={g.secao.id} rotulo={g.secao.nome}>
-              {g.itens.map(i => {
+          <Grupo rotulo="Falta pegar">
+            {grupos.flatMap(g => [
+              <SecaoDoGrupo key={'s' + g.secao.id} titulo={g.secao.nome} />,
+              ...g.itens.map(i => {
                 const u = ultimo(i);
                 return (
                   <LinhaItem
@@ -75,9 +87,9 @@ export default function Mercado() {
                     rotuloTocar={`Preço de ${i.title}`}
                   />
                 );
-              })}
-            </Grupo>
-          ))
+              }),
+            ])}
+          </Grupo>
         ) : (
           <Grupo>
             <Vazio icone={ShoppingCart} titulo={carrinho.length ? 'Tudo no carrinho' : 'Lista vazia'} texto={carrinho.length ? 'Confira os preços e toque em Finalizar.' : 'Anote o que precisa em Compras.'} />

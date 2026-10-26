@@ -186,7 +186,7 @@ function NumerosDoTreino({ g, c }: { g: Habito; c: Ctx }) {
   return (
     <View className="mb-6">
       <Blocos>
-        <Bloco className="w-[48.5%]" rotulo="Volume na semana" valor={peso(semana.reduce((t, x) => t + x.vol, 0))} detalhe={`${semana.reduce((t, x) => t + x.s.length, 0)} séries`} />
+        <Bloco className="w-[48.5%]" rotulo="Volume na semana" valor={semana.length ? peso(semana.reduce((t, x) => t + x.vol, 0)) : '—'} detalhe={semana.length ? `${semana.reduce((t, x) => t + x.s.length, 0)} séries` : 'nenhum treino ainda'} />
         <Bloco className="w-[48.5%]" rotulo="Último treino" valor={ult ? curto(ult) : '—'} detalhe={ult ? `${new Set(T.map(x => x.dia)).size} treinos no total` : 'nenhum ainda'} quente />
       </Blocos>
     </View>
