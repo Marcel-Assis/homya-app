@@ -1,5 +1,5 @@
 /* Os ícones próprios do menu, no desenho do símbolo H: forma cheia, um canto cortado a 45° e raio pequeno.
-   O Hoje é o H do símbolo (pedido do Gus, 21/10; sem a caixa desde 26/10). Aba fechada: só o traço; aberta: a forma cheia com o degradê frio da marca. */
+   O Hoje é o H do símbolo (pedido do Gus, 21/10; sem a caixa desde 26/10). Sempre a forma cheia: aberta, com o degradê frio da marca; fechada, em cinza (Gus, 26/10). */
 import { useId } from 'react';
 import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
@@ -15,10 +15,10 @@ export function IconeHomya({ nome, aberta = false, tamanho = 24, cor, de }: Prop
   const { cores } = useTema();
   const id = useId().replace(/:/g, '');
   const tinta = cor ?? cores['muted-foreground'];
-  /* cheio: o degradê; traço: a cor do texto. O corte (a faixa do cartão, o H) usa o fundo */
-  const cheio = aberta ? `url(#${id})` : 'none';
-  const traco = aberta ? 'none' : tinta;
-  const corte = aberta ? cores.background : tinta;
+  /* sempre cheios, como no menu do iPhone (Gus, 26/10): aberta, o degradê; fechada, a cor do texto. O corte (a faixa do cartão) usa o fundo */
+  const cheio = aberta ? `url(#${id})` : tinta;
+  const traco = 'none';
+  const corte = cores.background;
   const grad = (
     <Defs>
       <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0">
@@ -31,7 +31,7 @@ export function IconeHomya({ nome, aberta = false, tamanho = 24, cor, de }: Prop
      Aba fechada, o H cheio em cinza (o só traço ficou estranho, Gus 26/10); aberta, cheio no degradê */
   if (nome === 'hoje')
     return (
-      <Svg width={tamanho} height={tamanho} viewBox="0 0 100 100">
+      <Svg width={tamanho} height={tamanho} viewBox="9 9 82 82">
         {grad}
         <Path d={SIMBOLO_H} fill={aberta ? cheio : tinta} />
       </Svg>
