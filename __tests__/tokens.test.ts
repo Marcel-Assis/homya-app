@@ -1,6 +1,6 @@
 /* Tokens: a lista do Tailwind é a mesma do app, toda paleta tem todas as cores, e o texto sobre a cor de destaque
    passa no contraste AA (4,5:1) nos dois temas e nas 6 paletas. */
-import { CORES, DALTONISMO, PALETAS, coresDe, type Modo } from '../src/tema/tokens';
+import { CORES, DALTONISMO, PALETAS, TEMAS_COR, coresDe, degradeDe, type Modo } from '../src/tema/tokens';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { CORES: LISTA_TAILWIND } = require('../src/tema/cores-lista');
 
@@ -46,5 +46,23 @@ describe.each(MODOS)('daltonismo no tema %s', modo => {
     expect(new Set([c.success, c.warning, c.destructive]).size).toBe(3);
     if (cvd === 'off') expect(c).toEqual(coresDe(modo, 'indigo'));
     else expect(c.success).not.toBe(coresDe(modo, 'indigo').success);
+  });
+});
+
+/* temas de cor (Eu › Aparência › Cores): a mesma estrutura do Homya, com as cores próprias. O destaque passa no AA, o texto do
+   botão principal passa no início do degradê (onde fica o texto), e os quatro degradês do gráfico saem das cores do tema */
+describe.each(MODOS)('temas de cor no tema %s', modo => {
+  test.each(TEMAS_COR.map(t => t.id))('%s', id => {
+    const t = TEMAS_COR.find(x => x.id === id)!;
+    const c = coresDe(modo, 'indigo', 'off', id);
+    for (const k of CORES) expect(c[k]).toMatch(k.startsWith('vidro') ? /^#[0-9a-fA-F]{8}$/ : /^#[0-9a-fA-F]{6}$/);
+    expect(contraste(c.destaque, c.background)).toBeGreaterThanOrEqual(4.5);
+    expect(contraste(c.destaque, c.card)).toBeGreaterThanOrEqual(4.5);
+    expect(contraste(c.primary, c['primary-foreground'])).toBeGreaterThanOrEqual(4.5);
+    expect(contraste(c['secondary-foreground'], c.secondary)).toBeGreaterThanOrEqual(4.5);
+    expect(contraste(c[t.tinta], c['brilho-1'])).toBeGreaterThanOrEqual(4.5);
+    expect(degradeDe(c, 'grafico-1')).toEqual([t.brilho[0], t.brilho[1]]);
+    expect(degradeDe(c, 'grafico-2')).toEqual([t.brilho[1], t.brilho[3]]);
+    if (id === 'homya') expect(c).toEqual(coresDe(modo, 'indigo'));
   });
 });
