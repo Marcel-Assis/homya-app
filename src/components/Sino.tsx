@@ -48,7 +48,7 @@ export function SinoProvider({ children }: { children: ReactNode }) {
     (p: Pedido) => {
       setAberta(false);
       /* a anotação, o filme e os pontos são páginas da Casa (Gus, 25/10) */
-      if (p.k === 'nota' && p.ref) router.navigate({ pathname: '/casa/nota/[id]', params: { id: p.ref } });
+      if (p.k === 'nota' && p.ref) router.navigate({ pathname: '/nota/[id]', params: { id: p.ref } });
       else if (p.k === 'filme' && p.ref) router.navigate({ pathname: '/casa/filme/[id]', params: { id: p.ref } });
       else if (p.k === 'sequencia' || p.k === 'dupla' || p.k === 'liga') router.navigate({ pathname: '/casa/pontos', params: { aba: p.k === 'liga' ? 'liga' : 'semana' } });
       else if (p.k === 'surpresa') router.push('/eu/perfil/bordas');

@@ -2,7 +2,7 @@
    com o sol) com a próxima coisa e o botão que resolve; depois, o resto do dia numa lista só (o que venceu, o que tem hora,
    o resto), até 8 linhas e "Ver mais", com o gasto do carro que venceu e os hábitos de hoje (o toque do dia na linha, como
    "+ copo"); o pedido que vence hoje, inteiro, acima da lista; a linha do mercado e a "Para você responder (N)",
-   que abre o sino; o que você já fez hoje, recolhido; depois das 20h, o Amanhã; o Próximo passo; e, no fim, a linha da casa
+   que abre o sino; o que você já fez hoje, recolhido; as anotações (até 3 e a Nova); depois das 20h, o Amanhã; o Próximo passo; e, no fim, a linha da casa
    e o Editar (os blocos que a pessoa liga). Só o que é seu. */
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -12,7 +12,7 @@ import { Bell, CalendarDays, Check, Film, ListChecks, ShoppingCart, Wallet } fro
 import { useAbrirAnotar } from '@/components/Anotar';
 import { LinhaPedido } from '@/components/casa/Pedido';
 import { JanelaCarroFeito, JanelaPagar } from '@/components/dinheiro/Janelas';
-import { BlocoAmanha, EditarHoje, LinhaDaCasa, NaCasa, PassarParaAlguem, PrimeirosPassos, ProximoPasso, ProximosDias, ResumosDeUmaVez, SuaSemana, useBlocosDoHoje, usePrimeirosPassos } from '@/components/hoje/Blocos';
+import { AnotacoesDoHoje, BlocoAmanha, EditarHoje, LinhaDaCasa, NaCasa, PassarParaAlguem, PrimeirosPassos, ProximoPasso, ProximosDias, ResumosDeUmaVez, SuaSemana, useBlocosDoHoje, usePrimeirosPassos } from '@/components/hoje/Blocos';
 import { LinhaHabito } from '@/components/eu/LinhaHabito';
 import { useSino } from '@/components/Sino';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
@@ -339,6 +339,9 @@ export default function Hoje() {
             ))
           : null}
       </Grupo>
+
+      {/* 5. As anotações, a um toque (Gus, 26/10) */}
+      {bloco('notas') ? <AnotacoesDoHoje /> : null}
 
       {/* 6. Planejar amanhã à noite, o Próximo passo e, no fim, a porta da Casa */}
       {bloco('proximos') ? <ProximosDias /> : null}

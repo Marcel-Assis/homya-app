@@ -35,7 +35,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'baixardados', titulo: 'Baixar meus dados', onde: 'Eu › Sua conta', palavras: 'baixar exportar copia backup dados lgpd', ir: { rota: '/eu' } },
   { id: 'habitos', titulo: 'Seus hábitos', onde: 'Eu', palavras: 'habitos objetivos semana mes respirar calma', ir: { rota: '/eu' }, parte: 'goals' },
   { id: 'projetos', titulo: 'Projetos', onde: 'Tarefas', palavras: 'projeto etapas reforma mudanca obra quarto bebe planejar', ir: { rota: '/tarefas?abrir=projetos' }, parte: 'goals' },
-  { id: 'notas', titulo: 'Anotações', onde: 'Casa', palavras: 'anotacoes notas ideias bloco diario lembrete pasta', ir: { rota: '/casa/notas?v=mine' } },
+  { id: 'notas', titulo: 'Anotações', onde: 'Casa', palavras: 'anotacoes notas ideias bloco diario lembrete pasta', ir: { rota: '/notas?v=mine' } },
   { id: 'pontos', titulo: 'Pontos e prêmios', onde: 'Casa', palavras: 'pontos premio loja saldo liga ranking sequencia missao dupla', ir: { rota: '/casa/pontos' }, parte: 'casa' },
   { id: 'mural', titulo: 'Mural', onde: 'Casa', palavras: 'mural recado comunicado regras combinados', ir: { rota: '/casa/mural' }, parte: 'casa' },
   { id: 'filmes', titulo: 'Filmes', onde: 'Casa', palavras: 'filme filmes sessao cinema assistir nota estrelas serie', ir: { rota: '/casa/filmes' } },
@@ -70,7 +70,7 @@ export function buscar(texto: string, mostrar: (f: Funcao) => boolean = () => tr
 /* as fichas de criar, embaixo do campo vazio (os 3 grupos do Criar do PWA, sem o que o Anotar já cria escrevendo) */
 export const ATALHOS: { id: string; titulo: string; ir: Destino; parte?: Funcao['parte'] }[] = [
   { id: 'habito', titulo: 'Hábito', ir: { janela: 'habito' }, parte: 'goals' },
-  { id: 'notas', titulo: 'Anotação', ir: { rota: '/casa/nota/nova?v=mine' } },
+  { id: 'notas', titulo: 'Anotação', ir: { rota: '/nota/nova?v=mine' } },
   { id: 'gasto', titulo: 'Gasto', ir: { janela: 'gasto' }, parte: 'bills' },
   { id: 'conta', titulo: 'Conta', ir: { janela: 'conta' }, parte: 'bills' },
   { id: 'abastecer', titulo: 'Abastecer', ir: { janela: 'abastecer' }, parte: 'carro' },

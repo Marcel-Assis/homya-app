@@ -3,9 +3,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, Share, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { BarChart3, CalendarDays, ChevronRight, CircleDashed, Flame, House, Moon, Share2, Trophy, Wallet, X } from 'lucide-react-native';
+import { BarChart3, CalendarDays, ChevronRight, CircleDashed, Flame, House, Moon, Plus, Share2, Trophy, Wallet, X } from 'lucide-react-native';
 
 import { useAbrirAnotar } from '@/components/Anotar';
+import { LinhaNota } from '@/components/casa/Notas';
 import { Avatar } from '@/components/Avatar';
 import { AvatarCasa } from '@/components/casa/AvatarCasa';
 import { Anel, Barra, Botao, FioDoAlto, Grupo, Icone, Janela, Linha, LinhaChave, LinhaItem, Segmentado, SetaQueGira, Texto, abrindo, useAviso } from '@/components/ui';
@@ -15,6 +16,7 @@ import { useDados } from '@/dados/dados';
 import { chamarFuncao, gravarLinha } from '@/dados/fila';
 import { usePerfil } from '@/dados/perfil';
 import { mostraAmanha, montarAmanha } from '@/dados/regras/amanha';
+import { notasDoHoje } from '@/dados/regras/notas';
 import { ehMinha } from '@/dados/regras/hoje';
 import { permDe } from '@/dados/regras/acesso';
 import { primeirosPassos, type Meta, type PrimeiroPasso } from '@/dados/regras/boasvindas';
@@ -175,6 +177,27 @@ export function LinhaDaCasa() {
         </View>
         <Icone icone={ChevronRight} tamanho={18} cor="muted-foreground" />
       </Pressable>
+    </Grupo>
+  );
+}
+
+/* ---------- Anotações: à vista e a um toque (Gus, 26/10), como o widget das Notas do iPhone e as fixadas do Keep ----------
+   Até 3 (o que vence logo, o lembrete, as fixadas e as suas mudadas por último, notasDoHoje); "Ver todas" no rótulo e a
+   Nova anotação na última linha. Sem nenhuma, só a Nova anotação. Abre na raiz (/notas), com o voltar para o Hoje */
+export function AnotacoesDoHoje() {
+  const { dados, eu } = useDados();
+  const router = useRouter();
+  const { notas, total } = useMemo(() => notasDoHoje(dados.notas, eu ?? ''), [dados.notas, eu]);
+  const varias = dados.membros.length > 1;
+  const nova = () => router.push({ pathname: '/nota/[id]', params: { id: 'nova', v: 'mine', de: 'hoje' } });
+  return (
+    <Grupo
+      rotulo="Anotações"
+      acao={total ? { titulo: 'Ver todas', rotulo: `Ver todas as ${total} anotações`, aoTocar: () => router.push({ pathname: '/notas', params: { v: 'mine', de: 'hoje' } }) } : undefined}>
+      {notas.map(n => (
+        <LinhaNota key={n.id} n={n} minha={n.created_by === eu} busca varias={varias} aoTocar={() => router.push({ pathname: '/nota/[id]', params: { id: n.id, de: 'hoje' } })} />
+      ))}
+      <Linha titulo="Nova anotação" icone={Plus} aoTocar={nova} />
     </Grupo>
   );
 }

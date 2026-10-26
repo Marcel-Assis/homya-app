@@ -149,7 +149,7 @@ export default function Eu() {
       <Grupo>
         {jogo ? <Linha titulo="Bordas e títulos" icone={Sparkles} valor={ctxP ? nomeDaBorda(bordaDe(ctxP, ctxP.eu)) : undefined} aoTocar={() => router.push('/eu/perfil/bordas')} /> : null}
         {ligados ? <Linha titulo="Homya Plus" icone={Gem} valor={plano === 'plus' ? 'Ativo' : PLAN_NAME.free} aoTocar={() => router.push('/eu/plus')} /> : null}
-        <Linha titulo="Minhas anotações" icone={NotebookPen} aoTocar={() => router.navigate({ pathname: '/casa/notas', params: { v: 'mine', de: 'Eu' } })} />
+        <Linha titulo="Minhas anotações" icone={NotebookPen} aoTocar={() => router.navigate({ pathname: '/notas', params: { v: 'mine', de: 'eu' } })} />
         <Linha titulo="Ajustes" icone={Settings} aoTocar={() => router.push('/eu/ajustes')} />
         <Linha titulo="Aparência" icone={Palette} aoTocar={() => router.push('/eu/aparencia')} />
       </Grupo>

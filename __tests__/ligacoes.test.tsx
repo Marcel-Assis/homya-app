@@ -17,7 +17,7 @@ import { mesDinheiro } from '../src/dados/regras/dinheiro';
 import { carroDe, preco } from '../src/dados/regras/carro';
 import { montarHoje } from '../src/dados/regras/hoje';
 import { precoDoAlimento, type Alimento } from '../src/dados/regras/habitos/dieta';
-import type { Nota } from '../src/dados/regras/notas';
+import { notasDoHoje, type Nota } from '../src/dados/regras/notas';
 import { somarDias } from '../src/lib/datas';
 
 const H = '2026-10-21';
@@ -413,6 +413,23 @@ describe('7. Tempo real: toda tabela que o app grava está no canal da casa', ()
     const ouvidas = new Set(casa.canais.map(c => c.table));
     for (const t of ['shopping_items', 'bills', 'bill_payments', 'tasks', 'completions', 'events', 'purchases', 'notes', 'expenses', 'goal_entries', 'fuel_logs'])
       expect([t, ouvidas.has(t)]).toEqual([t, true]);
+    await casa.fechar();
+  });
+});
+
+/* ---------- O Anotar guarda a ideia nas suas anotações, e o Hoje mostra ---------- */
+describe('Anotar e Anotações: "ideia:" vira anotação só sua, à vista no Hoje', () => {
+  test('"leite, ideia: viagem para Paraty" vira compra e anotação "Só eu"; o Hoje mostra a anotação; o Desfazer apaga as duas', async () => {
+    const casa = await abrirCasa(base());
+    const ps = lerTexto('leite, ideia: viagem para Paraty', { lista: [], frequentes: [] }, H);
+    const r = await casa.fazer(() => casa.c.anotar(ps));
+    expect(r.n).toBe(2);
+    expect(tabelasDa(casa.fila)).toEqual(['shopping_items', 'notes']);
+    await casa.enviar();
+    expect(casa.d.notas).toEqual([expect.objectContaining({ body: 'Viagem para Paraty', private: true, created_by: EU, archived: false })]);
+    expect(notasDoHoje(casa.d.notas, EU, H).notas.map(n => n.body)).toEqual(['Viagem para Paraty']);
+    await casa.fazer(() => r.desfazer());
+    expect(casa.d.notas).toEqual([]);
     await casa.fechar();
   });
 });

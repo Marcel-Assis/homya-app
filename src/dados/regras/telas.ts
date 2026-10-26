@@ -6,6 +6,7 @@ export type Tela = { on: string[]; off: string[]; order: string[]; at: number };
 /* os blocos do Hoje do app novo que a pessoa pode ligar: [chave, nome, padrão]. "hoje" (a capa Agora e o Depois) fica sempre */
 export const BLOCOS_HOJE: [string, string, boolean][] = [
   ['mercado', 'Linha do mercado', true],
+  ['notas', 'Anotações', true],
   ['proximos', 'Próximos dias', false],
   ['passo', 'Próximo passo', true],
   ['amanha', 'Amanhã, depois das 20h', true],

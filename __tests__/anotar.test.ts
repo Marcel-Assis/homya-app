@@ -87,3 +87,19 @@ test('no Grátis, a tarefa e o gasto que passam do limite ficam de fora; compra,
   /* sem limite (Plus ou planos desligados) */
   expect(foraDoLimite(ps, () => Infinity).size).toBe(0);
 });
+
+test('"ideia:" guarda uma anotação só sua: com o prefixo no começo, o texto inteiro; no meio, só aquela parte', () => {
+  expect(lerTexto('ideia: festa surpresa, balões e bolo', ctx, H)).toEqual([
+    expect.objectContaining({ tipo: 'nota', titulo: 'Festa surpresa, balões e bolo', texto: 'Festa surpresa, balões e bolo', detalhe: 'só você vê, em Anotações' }),
+  ]);
+  expect(lerTexto('Nota — senha do portão 4321', ctx, H)[0]).toMatchObject({ tipo: 'nota', texto: 'Senha do portão 4321' });
+  const ps = lerTexto('leite, ideia: viagem para Paraty', ctx, H);
+  expect(ps.map(p => p.tipo)).toEqual(['compra', 'nota']);
+  expect(ps[1]).toMatchObject({ titulo: 'Viagem para Paraty' });
+  /* "ideia:" sozinho não grava nada; "ideia viagem" (sem dois-pontos) continua tarefa */
+  expect(separar('ideia:')).toEqual([]);
+  expect(adivinhar('ideia viagem', ctx, H)).toBe('tarefa');
+  /* trocar o tipo também chega em Anotação */
+  expect(tiposDe(ctx, 'comprar presente').map(t => t[0])).toContain('nota');
+  expect(parte('comprar presente', 'nota', ctx, H)).toMatchObject({ tipo: 'nota', texto: 'Comprar presente' });
+});
