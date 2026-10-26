@@ -226,6 +226,16 @@ numa WebView com o endereço do homya.app; na web, no endereço aberto, que prec
 o widget do Homya › Hostnames; para testar, `localhost`). Fora da lista, o teste mostra "não vale neste endereço". Cada tentativa
 gasta o token, e o teste volta novo depois de cada envio.
 
+## Ícone do app (Eu › Aparência)
+- A grade **Ícone do app** fica abaixo do Tema: Preto (o padrão do `app.json`), Branco, Sol, Noite, Índigo, Magenta, Ameixa e Laranja,
+  todos com o H da marca sem nada dentro. Preto e Branco são livres; os coloridos, no Grátis com os planos ligados, levam o selo do
+  Plus e abrem o convite (Gus, 26/10). Quem sai do Plus continua com o ícone que já tinha.
+- A lista é `ICONES_APP` (`src/dados/regras/icone.ts`); o `id` é o `name` do plugin `expo-alternate-app-icons` no `app.json`
+  (`__tests__/icone.test.ts` confere). A troca é `trocarIcone` (`src/dados/icone.ts`), só no build das lojas: na web e no Expo Go o
+  grupo não aparece. No iPhone o sistema mostra um aviso; no Android o app fecha e abre de novo.
+- Os desenhos saem de `python3 lojas/icones.py` (Pillow e numpy) em `assets/images/icones/`: o do iPhone, a frente e o fundo do
+  Android e a prévia da grade. Ícone novo: uma linha no script, uma em `ICONES_APP`, uma no `app.json` e um build novo das lojas.
+
 ## Pastas
 
 | Pasta | O que tem |
