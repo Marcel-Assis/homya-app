@@ -71,6 +71,11 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
   ritmo das compras ("há 16 dias") e pelos marcados Acabando em Em casa; a sugestão "Vocês compram X a cada N dias" (Repetir ou
   Agora não, que grava `repeat_ask`). No mercado, "Pegou algo fora da lista?" põe direto no carrinho e abre o preço, − e + mudam a
   quantidade no carrinho (o total acompanha) e, ao finalizar, o resumo: mais caros, mais baratos, sem valor, a economia e os pontos.
+- **Lista colada e a busca completa (26/10):** colar no "Anotar item" uma lista do WhatsApp (a de outro app ou a que o Homya
+  envia) põe um item por linha, com a quantidade; o que já está na lista e o que veio riscado ficam de fora (`linhasColadas` em
+  `dados/regras/compras.ts`, `anotarColada` em `dados/compras.ts`). O Buscar no Homya (o campo do +) ganhou o resto do `BUSCA_FN`
+  do PWA: Em casa, verba, nota fiscal, dividir a conta, acerto, guardar e quitar, faxina, remédio, Respirar, Sua semana, regras,
+  liga, convidar e o resto; o que mora numa janela abre direto nela (`?abrir=` em Compras, Tarefas, Casa e Eu; `?periodo=ano` nas Análises).
 - **Histórico e preços (frente de Compras, 25/10):** o cartão "Mercado em outubro" mostra o que saiu, a comparação com o mês
   anterior até o mesmo dia e as barras dos últimos 4 meses com a média; "Ver mais" abre a rosca "Para onde foi o dinheiro" dos
   últimos 30 dias, por produto ou por seção. Em Preços, a busca acha por palavras em qualquer ordem, pela marca e pelo mercado,

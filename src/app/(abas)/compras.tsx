@@ -2,9 +2,9 @@
    + para uma nova); o Mercado abre primeiro. No Mercado: a capa com quanto tem na lista, a previsão pelo último preço pago,
    a verba e o botão que leva ao mercado; logo abaixo, o campo "Anotar item" (com o código de barras); depois a lista em grade,
    na ordem do corredor; o que costuma acabar, num toque; e as últimas compras, com o Histórico e os Preços. */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { CalendarDays, ChartLine, House, Lightbulb, ListOrdered, Lock, Plus, Receipt, Repeat, ScanBarcode, Share2, ShoppingCart, Store, Trash2, Wallet } from 'lucide-react-native';
 
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
@@ -95,7 +95,7 @@ export default function Compras() {
 
 function ListaMercado() {
   const { dados, carregando } = useDados();
-  const { anotarItem, alternar, excluir, mudarItem, repetirNaLista, naoSugerirRepetir } = useCompras();
+  const { anotarItem, anotarColada, alternar, excluir, mudarItem, repetirNaLista, naoSugerirRepetir } = useCompras();
   const aviso = useAviso();
   const router = useRouter();
   const [aberto, setAberto] = useState<ItemLista | null>(null);
@@ -104,6 +104,13 @@ function ListaMercado() {
   const [estoque, setEstoque] = useState(false);
   const [nota, setNota] = useState(false);
   const [editar, setEditar] = useState(false);
+  /* da busca do Anotar: abre a página do mercado da casa que a pessoa procurou */
+  const { abrir } = useLocalSearchParams<{ abrir?: string }>();
+  useEffect(() => {
+    if (abrir === 'emcasa') setEstoque(true);
+    else if (abrir === 'nota') setNota(true);
+    else if (abrir === 'verba' || abrir === 'dia' || abrir === 'ordem') setMercado(abrir);
+  }, [abrir]);
   const tela = useTela('compras');
   const mostra = (k: string) => tela.ligado(k, true);
 
@@ -148,6 +155,14 @@ function ListaMercado() {
   const voces = dados.membros.length > 1;
 
   const anotar = (t: string, qtd?: string | null) => {
+    /* uma lista colada (a do WhatsApp): um item por linha, sem o que já está na lista nem o que veio riscado */
+    const col = anotarColada(t);
+    if (col) {
+      const n = col.titulos.length,
+        fora = col.fora ? ` · ${col.fora} já ${col.fora === 1 ? 'estava' : 'estavam'} na lista ou ${col.fora === 1 ? 'veio riscado' : 'vieram riscados'}` : '';
+      if (!n) return aviso('Esses itens já estão na lista');
+      return aviso(`${n === 1 ? `Na lista: ${col.titulos[0]}` : `${n} itens na lista`}${fora}`, { desfazer: col.desfazer });
+    }
     const r = anotarItem(t, qtd);
     if (r.ja) {
       /* o mesmo item já está na lista: oferece somar a quantidade (L5 do PWA) */
@@ -217,6 +232,7 @@ function ListaMercado() {
       <CampoAnotar
         placeholder="Anotar item: leite, arroz…"
         rotulo="Anotar item"
+        colar
         aoAnotar={(t, q) => anotar(t, q)}
         sugerir={t => sugestoesAoDigitar(dados.frequentes, dados.compras, t).map(f => ({ id: f.id, titulo: f.title, qtd: f.quantity }))}
         extra={

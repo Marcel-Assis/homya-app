@@ -1,5 +1,5 @@
 /* Compras: seção pelo nome, previsão, verba e o item que não entra duas vezes. Hoje é quarta, 21/10/2026. */
-import { costumaAcabar, eanNorm, emojiDe, fraseVerba, jaNaLista, lerValor, listasOutras, nomeDaLista, nomeDaNota, nomeDoEan, nomeRepetir, porSecao, previsao, previsaoOutra, produtos, secaoDe, SECOES, sobraDaVerba, totalCarrinho, ultimosPrecos, voltaEm } from '../src/dados/regras/compras';
+import { costumaAcabar, linhasColadas, eanNorm, emojiDe, fraseVerba, jaNaLista, lerValor, listasOutras, nomeDaLista, nomeDaNota, nomeDoEan, nomeRepetir, porSecao, previsao, previsaoOutra, produtos, secaoDe, SECOES, sobraDaVerba, totalCarrinho, ultimosPrecos, voltaEm } from '../src/dados/regras/compras';
 
 const H = '2026-10-21';
 const item = (title: string, o = {}) => ({ id: title, title, quantity: null, checked: false, ...o });
@@ -396,4 +396,16 @@ test('dietasJuntadas aponta os alimentos para o nome que fica', () => {
   const r = dietasJuntadas([h('d1', 'diet', [{ n: 'Detegente' }, { n: 'Arroz' }]), h('d2', 'diet', [{ n: 'Arroz' }]), h('x', 'water', [{ n: 'Detegente' }])], ['Detegente'], 'Detergente');
   expect(r.map(x => x.id)).toEqual(['d1']);
   expect((r[0].cfg as { meals: { foods: { prod?: string }[] }[] }).meals[0].foods.map(f => f.prod)).toEqual(['detergente', undefined]);
+});
+
+test('a lista colada do WhatsApp vira um item por linha', () => {
+  const zap = 'Lista de compras · Casa Verde\n\n*Hortifruti*\n• Banana (6 un)\n• 2 kg de batata\n\n*Frios*\n- [x] Leite\n✅ Queijo\nOvos 30\nbanana\nPara o churrasco:\nhttps://exemplo.com\n\n_Enviada pelo Homya_';
+  expect(linhasColadas(zap)).toEqual([
+    { titulo: 'Banana', qtd: '6 un', feito: false },
+    { titulo: 'Batata', qtd: '2 kg', feito: false },
+    { titulo: 'Leite', qtd: null, feito: true },
+    { titulo: 'Queijo', qtd: null, feito: true },
+    { titulo: 'Ovos', qtd: '30 un', feito: false },
+  ]);
+  expect(linhasColadas('arroz; feijão; 1. café').map(l => l.titulo)).toEqual(['Arroz', 'Feijão', 'Café']);
 });
