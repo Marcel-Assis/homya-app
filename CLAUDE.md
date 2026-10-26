@@ -10,7 +10,7 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
 - **Toda gravação passa pela fila** (`gravarLinha`, `chamarFuncao` em `src/dados/fila.ts`): a tela muda na hora e funciona sem internet.
 - **Cores só por token** (`src/tema/tokens.ts` = o design system v5): classes `bg-primary`, `text-muted-foreground`…, ou `useTema().cores`
   quando a cor vai em JavaScript. Nada de cor fixa. Regra 60-30-10: a cor de destaque só no que se toca.
-- **Identidade (estilo Ticto, Gus 21/10)**: cores só do brand book da Ticto (paleta padrão Índigo e as outras 4 tiradas da marca; o rosa saiu de vez; fora dele só o verde de feito e o vermelho de atrasado), fonte Hanken Grotesk (peso pela família: `font-leve`…`font-forte`,
+- **Identidade (estilo Ticto, Gus 21/10)**: cores só do brand book da Ticto (paleta padrão Índigo e as outras 4 tiradas da marca; o rosa saiu de vez; fora dele só o verde de feito e o vermelho de atrasado, e os temas de cor Brasa e Oceano, Gus 26/10), fonte Hanken Grotesk (peso pela família: `font-leve`…`font-forte`,
   nunca `font-bold`), caixas com borda fina, botão em pílula. Degradê no sol desfocado (`Sol`, sem borda nenhuma): na capa preta
   do alto da tela (`Capa`) e no fundo do Entrar; nunca dentro do símbolo.
 - **Progresso e gráficos sempre no degradê da marca (Gus 21/10)**: barra de progresso, anel, barras de gráfico e fatia de rosca usam os
@@ -29,6 +29,10 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   dentro de um `Grupo`, com o valor à direita; o toque abre as opções ali mesmo, com o ✓, e `useAberta` deixa uma aberta por vez. Dia e hora juntos:
   `LinhasDiaHora` (`casa/Quando.tsx`). Fichas ficam para escolher várias (dias da semana, a ordem da vez) e para atalhos de um toque.
 - **Aparência só com o tema** (Gus 22/10): Automático, Claro ou Escuro; a paleta fica no Índigo e o daltonismo desligado (`TemaProvider`).
+- **Temas de cor** (Gus 26/10): Eu › Aparência › Cores (Homya, Brasa, Oceano; os dois novos no Plus). Todo tema tem a mesma estrutura:
+  4 cores de brilho (1 início, 2 meio, 3 fundo escuro, 4 ponta quente) e os 4 degradês saem delas pelos papéis de `DEGRADE`
+  (principal 1 → 2, quente 2 → 4, 2 → 1 e 3 → 1). Tema novo = uma linha em `TEMAS_COR` (`tokens.ts`); nenhuma tela muda.
+  Degradê sempre por `degradeDe`, `FioDoAlto` ou `cores['brilho-N']`, nunca com cor fixa, para seguir o tema.
 - **Use as peças de `src/components/ui`** antes de criar outra; peça nova entra lá e no `index.ts`.
 - **Movimento** (Gus 22/10): sutil, de 150 a 320 ms, e só quando diz algo (deu certo, abriu, mudou de valor); nunca segura o toque.
   Durações e molas em `MOV` (`ui/Movimento.tsx`); toque que aperta com `Apertavel`, valor que enche com `useAte` ou `ArcoQueEnche`,
