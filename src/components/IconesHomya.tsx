@@ -31,9 +31,9 @@ export function IconeHomya({ nome, aberta = false, tamanho = 24, cor, de }: Prop
      Aba fechada, só o traço, da mesma espessura dos outros; aberta, o H cheio no degradê */
   if (nome === 'hoje')
     return (
-      <Svg width={tamanho} height={tamanho} viewBox="18 18 64 64">
+      <Svg width={tamanho} height={tamanho} viewBox="0 0 100 100">
         {grad}
-        <Path d={SIMBOLO_H} fill={cheio} stroke={traco} strokeWidth={4.5} strokeLinejoin="round" />
+        <Path d={SIMBOLO_H} fill={cheio} stroke={traco} strokeWidth={7} strokeLinejoin="round" />
       </Svg>
     );
   const p = { fill: cheio, stroke: traco, strokeWidth: 1.7, strokeLinejoin: 'round' as const };
