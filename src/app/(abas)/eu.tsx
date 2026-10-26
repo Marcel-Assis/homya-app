@@ -50,10 +50,13 @@ export default function Eu() {
   const [planos, setPlanos] = useState<string | null>(null);
   const [habito, setHabito] = useState<AlvoHabito>(null);
   /* o endereço antigo do pedido "Como foi sua semana?" (/eu?semana=…) leva para a página da Sua semana */
-  const q = useLocalSearchParams<{ semana?: string }>();
+  const q = useLocalSearchParams<{ semana?: string; abrir?: string }>();
   useEffect(() => {
     if (q.semana) router.navigate('/eu/semana');
   }, [q.semana, router]);
+  useEffect(() => {
+    if (q.abrir === 'respirar') setJanela('respirar'); // da busca do Anotar
+  }, [q.abrir]);
   const [calma, setCalma] = useState<Habito | null>(null);
   const [luta, setLuta] = useState<Habito | null>(null);
   const [passado, setPassado] = useState(false);

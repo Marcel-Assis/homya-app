@@ -39,11 +39,11 @@ export default function Analises() {
   const d = useDadosDinheiro();
   const { cores } = useTema();
   const router = useRouter();
-  const q = useLocalSearchParams<{ k?: string; vista?: Vista }>();
+  const q = useLocalSearchParams<{ k?: string; vista?: Vista; periodo?: string }>();
   const hoje = hojeStr(),
     agora = mesChave(),
     euU = eu ?? '';
-  const [periodo, setPeriodo] = useState<'mes' | 'ano'>('mes');
+  const [periodo, setPeriodo] = useState<'mes' | 'ano'>(q.periodo === 'ano' ? 'ano' : 'mes');
   const [k, setK] = useState(q.k && /^\d{4}-\d{2}-01$/.test(q.k) ? q.k : agora);
   const [Y, setY] = useState(+agora.slice(0, 4));
   const varios = dados.membros.length > 1;

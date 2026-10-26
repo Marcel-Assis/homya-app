@@ -2,7 +2,7 @@
    a seção do mercado pelo nome (a escolha da casa vale mais que o dicionário), a previsão pelo último preço pago,
    a verba por ida, semana, quinzena ou mês, e o mesmo item que não entra duas vezes. */
 import { brl, hojeStr } from '@/lib/datas';
-import { chaveProduto, dobrar } from './anotar';
+import { chaveProduto, dobrar, lerQtd } from './anotar';
 
 export type ItemLista = { id: string; title: string; quantity: string | null; checked: boolean; checked_at?: string | null; price?: number | null; brand?: string | null; added_by?: string | null; created_at?: string };
 /* o frequente (shopping_templates) guarda também o repetir na lista e o que tem em casa (stock: 2 tem, 1 acabando, 0 acabou) */
@@ -454,6 +454,32 @@ export function textoDaLista(lista: ItemLista[], escolhas: Record<string, string
   if (!falta.length) return '';
   const secs = porSecao(falta, escolhas, seq).map(g => `*${g.secao.nome}*\n${g.itens.map(i => `• ${i.title}${i.quantity ? ` (${i.quantity})` : ''}`).join('\n')}`);
   return `Lista de compras${casa ? ` · ${casa}` : ''}\n\n${secs.join('\n\n')}\n\n_Enviada pelo Homya_`;
+}
+
+/* ---------- Colar uma lista (shareLines do PWA): a do WhatsApp, a de outro app ou a que o Homya envia ----------
+   Uma linha (ou um ";") por item, com a quantidade ("2 kg de batata", "Arroz (5 kg)"). Ficam de fora o título, as seções
+   (*Frios*), o rodapé "Enviada pelo Homya", links e linhas que terminam em ":"; o que veio riscado (✅, [x]) volta com feito,
+   para não entrar. O mesmo nome duas vezes entra uma vez só. Só vale como lista com 2 itens ou mais (quem chama confere). */
+const FEITO = /^\s*(?:[-–—•·▪◦*]\s*)?(?:\[[xX]\]|☑|✅|✔️?)\s*/u;
+export function linhasColadas(texto: string): { titulo: string; qtd: string | null; feito: boolean }[] {
+  const out: { titulo: string; qtd: string | null; feito: boolean }[] = [], visto = new Set<string>();
+  for (const bruto of String(texto || '').split(/\r?\n|;/)) {
+    const s = bruto.trim();
+    if (!s) continue;
+    if (/^\*[^*\s][^*]*\*$/.test(s) || /^_[^_]+_$/.test(s) || /^🛒/u.test(s) || /^enviada pelo homya$/i.test(s) || /^lista de compras\b/i.test(s)) continue;
+    const feito = FEITO.test(s);
+    let t = s.replace(FEITO, '').replace(/[*_~`]/g, '').replace(/^[\s\-–—•·▪◦☐]+/u, '').replace(/^\[\s?\]\s*/, '').replace(/^\d+[.)]\s+/, '').trim();
+    if (!t || /:$/.test(t) || /^https?:\/\//i.test(t) || t.length > 80) continue;
+    let qtd: string | null = null;
+    const par = t.match(/^(.+?)\s*\(([^()]+)\)$/); // "Arroz (5 kg)": como o Homya envia
+    if (par) [t, qtd] = [par[1].trim(), par[2].trim()];
+    const lido = lerQtd(t);
+    const titulo = lido.titulo.slice(0, 80), k = chaveProduto(titulo);
+    if (!titulo || visto.has(k)) continue;
+    visto.add(k);
+    out.push({ titulo, qtd: qtd ?? (lido.qtd || null), feito });
+  }
+  return out.slice(0, 60);
 }
 
 /* ---------- Onde sai mais barato (storeCompare do PWA): o último preço de cada produto em cada mercado, na mesma medida ---------- */

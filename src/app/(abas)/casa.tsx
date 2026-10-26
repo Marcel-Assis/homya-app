@@ -4,7 +4,7 @@
    "Pontos e ranking" ligado (gameOn do PWA). */
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ChevronRight, Copy, Plus, ShoppingCart, Sparkles, UserPlus, Vote } from 'lucide-react-native';
 import * as Clipboard from 'expo-clipboard';
 
@@ -48,6 +48,10 @@ export default function Casa() {
   const aviso = useAviso();
   const [meta, setMeta] = useState(false);
   const [faxina, setFaxina] = useState(false);
+  const { abrir } = useLocalSearchParams<{ abrir?: string }>();
+  useEffect(() => {
+    if (abrir === 'faxina') setFaxina(true); // da busca do Anotar
+  }, [abrir]);
   const [comodo, setComodo] = useState<string | null>(null);
   const [voto, setVoto] = useState<Voto | null>(null);
   const jogo = !(dados.perfil.ocultos || []).includes('game');
