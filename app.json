@@ -66,7 +66,75 @@
           "defaultChannel": "default"
         }
       ],
-      "expo-apple-authentication"
+      "expo-apple-authentication",
+      [
+        "expo-alternate-app-icons",
+        [
+          {
+            "name": "Branco",
+            "ios": "./assets/images/icones/branco.png",
+            "android": {
+              "foregroundImage": "./assets/images/icones/branco-frente.png",
+              "backgroundColor": "#FFFFFF",
+              "monochromeImage": "./assets/images/android-icon-monochrome.png"
+            }
+          },
+          {
+            "name": "Sol",
+            "ios": "./assets/images/icones/sol.png",
+            "android": {
+              "foregroundImage": "./assets/images/icones/sol-frente.png",
+              "backgroundImage": "./assets/images/icones/sol-fundo.png",
+              "monochromeImage": "./assets/images/android-icon-monochrome.png"
+            }
+          },
+          {
+            "name": "Noite",
+            "ios": "./assets/images/icones/noite.png",
+            "android": {
+              "foregroundImage": "./assets/images/icones/noite-frente.png",
+              "backgroundImage": "./assets/images/icones/noite-fundo.png",
+              "monochromeImage": "./assets/images/android-icon-monochrome.png"
+            }
+          },
+          {
+            "name": "Indigo",
+            "ios": "./assets/images/icones/indigo.png",
+            "android": {
+              "foregroundImage": "./assets/images/icones/indigo-frente.png",
+              "backgroundColor": "#501BE3",
+              "monochromeImage": "./assets/images/android-icon-monochrome.png"
+            }
+          },
+          {
+            "name": "Magenta",
+            "ios": "./assets/images/icones/magenta.png",
+            "android": {
+              "foregroundImage": "./assets/images/icones/magenta-frente.png",
+              "backgroundColor": "#A8248F",
+              "monochromeImage": "./assets/images/android-icon-monochrome.png"
+            }
+          },
+          {
+            "name": "Ameixa",
+            "ios": "./assets/images/icones/ameixa.png",
+            "android": {
+              "foregroundImage": "./assets/images/icones/ameixa-frente.png",
+              "backgroundColor": "#4D0F66",
+              "monochromeImage": "./assets/images/android-icon-monochrome.png"
+            }
+          },
+          {
+            "name": "Laranja",
+            "ios": "./assets/images/icones/laranja.png",
+            "android": {
+              "foregroundImage": "./assets/images/icones/laranja-frente.png",
+              "backgroundColor": "#FF9129",
+              "monochromeImage": "./assets/images/android-icon-monochrome.png"
+            }
+          }
+        ]
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

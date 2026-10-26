@@ -1,13 +1,18 @@
 /* O campo "Anotar item" de Compras: escreve e Enter (ou o +), sem janela; o campo continua aberto para o próximo.
    À esquerda do +, um botão opcional (o código de barras, no mercado). Enquanto digita, os frequentes que batem aparecem
-   embaixo com a quantidade de costume ("ov" → Ovos · 30 un); um toque põe na lista (shopChipsHtml do PWA). */
-import { useRef, useState, type ReactNode } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+   embaixo com a quantidade de costume ("ov" → Ovos · 30 un); um toque põe na lista (shopChipsHtml do PWA).
+   Com `colar`, o campo aceita uma lista colada com várias linhas (a do WhatsApp): o Enter continua pondo na lista, e quem
+   chama separa as linhas (linhasColadas em dados/regras/compras.ts). No celular, o campo aceita as linhas; no navegador, que
+   juntaria as linhas numa só, o colar com mais de uma linha vai direto para a lista. */
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Platform, Pressable, TextInput, View } from 'react-native';
 import { Plus } from 'lucide-react-native';
 
 import { IconeHomya } from '@/components/IconesHomya';
 import { Icone, Texto, useDegradeDoMais, type CampoRef } from '@/components/ui';
 import { useTema } from '@/tema/TemaProvider';
+
+const NATIVO = Platform.OS !== 'web';
 
 export type Sugestao = { id: string; titulo: string; qtd: string | null };
 export function CampoAnotar({
@@ -16,12 +21,14 @@ export function CampoAnotar({
   aoAnotar,
   extra,
   sugerir,
+  colar,
 }: {
   placeholder: string;
   rotulo: string;
   aoAnotar: (t: string, qtd?: string | null) => void;
   extra?: ReactNode;
   sugerir?: (t: string) => Sugestao[];
+  colar?: boolean;
 }) {
   const { cores } = useTema();
   const mais = useDegradeDoMais();
@@ -33,6 +40,21 @@ export function CampoAnotar({
     setTexto('');
     campo.current?.focus();
   };
+  /* no navegador o campo é de uma linha só: a lista colada vai inteira para quem chama, antes de virar uma linha */
+  const ultimo = useRef(aoAnotar);
+  ultimo.current = aoAnotar;
+  useEffect(() => {
+    const el = campo.current as unknown as HTMLElement | null;
+    if (NATIVO || !colar || !el?.addEventListener) return;
+    const colou = (e: ClipboardEvent) => {
+      const t = e.clipboardData?.getData('text') ?? '';
+      if (!/\n/.test(t.trim())) return;
+      e.preventDefault();
+      ultimo.current(t);
+    };
+    el.addEventListener('paste', colou as EventListener);
+    return () => el.removeEventListener('paste', colou as EventListener);
+  }, [colar]);
   const sug = texto.trim() && sugerir ? sugerir(texto) : [];
   return (
     <View className="mb-6">
@@ -43,11 +65,14 @@ export function CampoAnotar({
           onChangeText={setTexto}
           onSubmitEditing={enviar}
           submitBehavior="submit"
+          multiline={NATIVO && colar}
+          scrollEnabled={false}
+          textAlignVertical="center"
           returnKeyType="done"
           placeholder={placeholder}
           placeholderTextColor={cores['muted-foreground']}
           accessibilityLabel={rotulo}
-          className="min-h-[50px] min-w-0 flex-1 font-regular text-corpo text-foreground"
+          className={`min-h-[50px] min-w-0 flex-1 font-regular text-corpo text-foreground${NATIVO && colar ? ' max-h-40 py-3' : ''}`}
         />
         {extra}
         <Pressable

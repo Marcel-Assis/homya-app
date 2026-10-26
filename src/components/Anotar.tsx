@@ -7,7 +7,7 @@
    ali mesmo as opções (o hábito, quando há dois do mesmo tipo, o livro, a matéria) e os números (quanto e kcal, km e tempo…). */
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import { CalendarDays, CircleCheck, Fuel, Receipt, ShoppingCart, Sparkles, Wallet, type LucideIcon } from 'lucide-react-native';
+import { CalendarDays, CircleCheck, Fuel, NotebookPen, Receipt, ShoppingCart, Sparkles, Wallet, type LucideIcon } from 'lucide-react-native';
 
 import { JanelasDoCriar, useIrPara, useMostrar } from '@/components/Criar';
 import { Abre, Botao, Campo, Escolha, Fichas, Grupo, Icone, Janela, Linha, SetaQueGira, Texto, useAberta, useAviso } from '@/components/ui';
@@ -26,11 +26,12 @@ import { hojeStr } from '@/lib/datas';
 import { useJanelaPlanos } from '@/components/eu/Plus';
 import { carroDe, combustivel, preco } from '@/dados/regras/carro';
 
-const ICONE: Record<TipoParte, LucideIcon> = { tarefa: CircleCheck, compra: ShoppingCart, conta: Wallet, compromisso: CalendarDays, gasto: Receipt, abastecer: Fuel, habito: Sparkles };
+const ICONE: Record<TipoParte, LucideIcon> = { tarefa: CircleCheck, compra: ShoppingCart, conta: Wallet, compromisso: CalendarDays, gasto: Receipt, abastecer: Fuel, habito: Sparkles, nota: NotebookPen };
 const NOME: Record<TipoParte, [string, string]> = { tarefa: ['tarefa', 'tarefas'], compra: ['compra', 'compras'], conta: ['conta', 'contas'], compromisso: ['compromisso', 'compromissos'],
   gasto: ['gasto', 'gastos'],
   abastecer: ['abastecimento', 'abastecimentos'],
   habito: ['registro', 'registros'],
+  nota: ['anotação', 'anotações'],
 };
 
 /* abrir já com um texto (o exemplo dos Primeiros passos do Hoje); sem texto, o campo vazio */
@@ -103,7 +104,12 @@ function JanelaAnotar({ aoFechar, aoIr, aoPlanos, inicial = '' }: { aoFechar: ()
     /* um registro só diz onde entrou: "Coxinha: 290 kcal fora do plano · Dieta" */
     const msg = (novas.length === 1 && hs.length === 1 ? `${hs[0].titulo}: ${hs[0].detalhe}` : `Anotado: ${resumo(novas)}`) + textoDasTarefas(rh?.n ?? 0);
     const deFora = partes.filter((_, i) => fora.has(i)).map(p => p.titulo);
-    aviso(deFora.length ? `${msg}. ${deFora.join(', ')} ficou de fora: chegou ao limite do Grátis (Eu › Homya Plus)` : msg, { desfazer: () => (r.desfazer(), rh?.desfazer()) });
+    /* a anotação diz onde ficou e leva até lá (Ver), como o "Ver" do aviso do PWA */
+    const so = novas.every(p => p.tipo === 'nota');
+    aviso(deFora.length ? `${msg}. ${deFora.join(', ')} ficou de fora: chegou ao limite do Grátis (Eu › Homya Plus)` : so ? `${msg}, só sua, em Anotações` : msg, {
+      desfazer: () => (r.desfazer(), rh?.desfazer()),
+      ...(so ? { alt: ['Ver', () => aoIr({ rota: '/notas?v=mine' })] as [string, () => void] } : {}),
+    });
   };
 
   return (
@@ -194,7 +200,7 @@ function JanelaAnotar({ aoFechar, aoIr, aoPlanos, inicial = '' }: { aoFechar: ()
       ) : (
         <>
           <Texto estilo="detalhe" tom="suave" className="mb-6 px-2">
-            {`Separe com vírgula: vira compra, conta, gasto, compromisso ou tarefa${habitos.length ? ', ou entra no hábito (“corri 5 km”)' : ''}. Para achar algo, escreva o nome.`}
+            {`Separe com vírgula: vira compra, conta, gasto, compromisso ou tarefa${habitos.length ? ', ou entra no hábito (“corri 5 km”)' : ''}. Para uma ideia só sua, comece com “ideia:”; para achar algo, escreva o nome.`}
           </Texto>
           {habitos.length ? (
             <View className="mb-6">

@@ -43,6 +43,7 @@ export default function Tarefas() {
   const [projetos, setProjetos] = useState(false);
   useEffect(() => {
     if (abrirPagina === 'projetos') setProjetos(true); // da busca do Anotar
+    else if (abrirPagina === 'ideias') setIdeias(true);
   }, [abrirPagina]);
   const nProjetos = eu ? projetosDe(dados.habitos, eu).filter(g => g.status === 'active').length : 0;
   const [dia, setDia] = useState(hojeStr());

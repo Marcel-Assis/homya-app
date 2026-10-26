@@ -17,7 +17,7 @@ import { mesDinheiro } from '../src/dados/regras/dinheiro';
 import { carroDe, preco } from '../src/dados/regras/carro';
 import { montarHoje } from '../src/dados/regras/hoje';
 import { precoDoAlimento, type Alimento } from '../src/dados/regras/habitos/dieta';
-import type { Nota } from '../src/dados/regras/notas';
+import { notasDoHoje, type Nota } from '../src/dados/regras/notas';
 import { somarDias } from '../src/lib/datas';
 
 const H = '2026-10-21';
@@ -237,6 +237,26 @@ describe('3. Modo mercado: a compra vira gasto, Preços e a verba da Dieta', () 
   });
 });
 
+describe('3b. Lista colada do WhatsApp: cada linha vira um item de Compras', () => {
+  test('o que já está na lista e o riscado ficam de fora; vai para o banco, e o Desfazer tira tudo', async () => {
+    const b = base();
+    b.shopping_items = [{ id: 's1', title: 'Leite', quantity: null, checked: false, added_by: EU, created_at: '2026-10-20T10:00:00Z' }];
+    const casa = await abrirCasa(b, useCompras);
+    const zap = '*Mercado*\n• Arroz (5 kg)\n• leite\n✅ Café\n2 kg de batata';
+    const r = await casa.fazer(() => casa.c.anotarColada(zap));
+    expect(r).toMatchObject({ titulos: ['Arroz', 'Batata'], fora: 2 });
+    expect(tabelasDa(casa.fila)).toEqual(['shopping_items']);
+    expect(casa.fila).toHaveLength(2);
+    await casa.enviar(); // e continua igual depois de reler do banco
+    expect(casa.d.compras.map(i => [i.title, i.quantity])).toEqual([['Leite', null], ['Arroz', '5 kg'], ['Batata', '2 kg']]);
+    await casa.fazer(() => r!.desfazer());
+    await casa.enviar();
+    expect(casa.d.compras.map(i => i.title)).toEqual(['Leite']);
+    expect(await casa.fazer(() => casa.c.anotarColada('Feijão'))).toBeNull(); // uma linha só é um item, pelo caminho de sempre
+    await casa.fechar();
+  });
+});
+
 /* ---------- 4. A tarefa feita dá pontos na Casa; o que é só meu não conta ---------- */
 /* o que complete_task faz no banco: marca feita e grava a conclusão com os pontos, 10 mais 5 no prazo (v153; sem repetir: a próxima não importa aqui) */
 const completeTask = (a: Record<string, any>, b: Banco, eu: string) => {
@@ -413,6 +433,23 @@ describe('7. Tempo real: toda tabela que o app grava está no canal da casa', ()
     const ouvidas = new Set(casa.canais.map(c => c.table));
     for (const t of ['shopping_items', 'bills', 'bill_payments', 'tasks', 'completions', 'events', 'purchases', 'notes', 'expenses', 'goal_entries', 'fuel_logs'])
       expect([t, ouvidas.has(t)]).toEqual([t, true]);
+    await casa.fechar();
+  });
+});
+
+/* ---------- O Anotar guarda a ideia nas suas anotações, e o Hoje mostra ---------- */
+describe('Anotar e Anotações: "ideia:" vira anotação só sua, à vista no Hoje', () => {
+  test('"leite, ideia: viagem para Paraty" vira compra e anotação "Só eu"; o Hoje mostra a anotação; o Desfazer apaga as duas', async () => {
+    const casa = await abrirCasa(base());
+    const ps = lerTexto('leite, ideia: viagem para Paraty', { lista: [], frequentes: [] }, H);
+    const r = await casa.fazer(() => casa.c.anotar(ps));
+    expect(r.n).toBe(2);
+    expect(tabelasDa(casa.fila)).toEqual(['shopping_items', 'notes']);
+    await casa.enviar();
+    expect(casa.d.notas).toEqual([expect.objectContaining({ body: 'Viagem para Paraty', private: true, created_by: EU, archived: false })]);
+    expect(notasDoHoje(casa.d.notas, EU, H).notas.map(n => n.body)).toEqual(['Viagem para Paraty']);
+    await casa.fazer(() => r.desfazer());
+    expect(casa.d.notas).toEqual([]);
     await casa.fechar();
   });
 });

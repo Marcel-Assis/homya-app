@@ -670,6 +670,12 @@ export function DadosProvider({ children }: { children: ReactNode }) {
           mudar(d => ({ ...d, tarefas: [...d.tarefas, { ...row, id, status: 'open', assigned_to: null, completed_by: null, completed_at: null }] }));
           gravarLinha('tasks', { id }, { ins: row }, casaId);
           feitos.push(['tasks', id]);
+        } else if (p.tipo === 'nota') {
+          // como a Nova anotação (salvar em src/dados/notas.ts), só sua: "ideia: festa surpresa"
+          const row = { household_id: casaId, body: p.texto, folder: null, items: null, private: true, pinned: false, remind_at: null, due_on: null, archived: false, created_by: eu };
+          mudar(d => ({ ...d, notas: [...d.notas, { ...row, id, reminded_at: null, created_at: agora, updated_at: agora }] }));
+          gravarLinha('notes', { id }, { ins: row }, casaId);
+          feitos.push(['notes', id]);
         }
       }
       return {
@@ -684,6 +690,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
             tarefas: d.tarefas.filter(x => !ids.has(x.id)),
             gastos: d.gastos.filter(x => !ids.has(x.id)),
             abastecimentos: d.abastecimentos.filter(x => !ids.has(x.id)),
+            notas: d.notas.filter(x => !ids.has(x.id)),
           }));
           feitos.forEach(([t, id]) => gravarLinha(t, { id }, { del: true }, casaId)); // ainda na fila, a criação e a exclusão se anulam
         },

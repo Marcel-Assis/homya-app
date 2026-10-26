@@ -39,6 +39,8 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
 - **Anotar** (o + do menu): "leite, luz dia 10, lixo terça" vira compra, conta, compromisso e tarefa; "padaria 12,50" vira
   gasto do dia a dia em Dinheiro e, com carro cadastrado, "gasolina 200" vira abastecimento (o preço do litro vem dos litros
   escritos ou do último abastecimento); a pessoa vê o que foi entendido e toca no tipo para trocar. O que já está na lista ou em Dinheiro não é anotado de novo.
+  "ideia: festa surpresa" (ou "nota:", "anotação:") vira anotação só sua; com o prefixo no começo, o texto inteiro é uma anotação só,
+  e o aviso tem "Ver".
   No Grátis (com os planos ligados), a tarefa e o gasto que passam do limite (30 tarefas por fazer, 60 gastos no mês) aparecem com
   "Fica de fora: limite do Grátis" e não são gravados; se nada cabe, abre o Homya Plus com a frase do limite (`foraDoLimite`).
   As regras ficam em `src/dados/regras/anotar.ts` (testadas em `__tests__/anotar.test.ts`).
@@ -71,6 +73,11 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
   ritmo das compras ("há 16 dias") e pelos marcados Acabando em Em casa; a sugestão "Vocês compram X a cada N dias" (Repetir ou
   Agora não, que grava `repeat_ask`). No mercado, "Pegou algo fora da lista?" põe direto no carrinho e abre o preço, − e + mudam a
   quantidade no carrinho (o total acompanha) e, ao finalizar, o resumo: mais caros, mais baratos, sem valor, a economia e os pontos.
+- **Lista colada e a busca completa (26/10):** colar no "Anotar item" uma lista do WhatsApp (a de outro app ou a que o Homya
+  envia) põe um item por linha, com a quantidade; o que já está na lista e o que veio riscado ficam de fora (`linhasColadas` em
+  `dados/regras/compras.ts`, `anotarColada` em `dados/compras.ts`). O Buscar no Homya (o campo do +) ganhou o resto do `BUSCA_FN`
+  do PWA: Em casa, verba, nota fiscal, dividir a conta, acerto, guardar e quitar, faxina, remédio, Respirar, Sua semana, regras,
+  liga, convidar e o resto; o que mora numa janela abre direto nela (`?abrir=` em Compras, Tarefas, Casa e Eu; `?periodo=ano` nas Análises).
 - **Histórico e preços (frente de Compras, 25/10):** o cartão "Mercado em outubro" mostra o que saiu, a comparação com o mês
   anterior até o mesmo dia e as barras dos últimos 4 meses com a média; "Ver mais" abre a rosca "Para onde foi o dinheiro" dos
   últimos 30 dias, por produto ou por seção. Em Preços, a busca acha por palavras em qualquer ordem, pela marca e pelo mercado,
@@ -90,6 +97,9 @@ As linhas da Casa que abrem uma página (`MaisDaCasa`, em `src/components/casa/M
 - **Anotações**: A casa | Só eu, busca, pastas, fixadas, "Vencem logo", modelos de um toque e arquivadas no fim. Na anotação:
   título, texto, lista com caixinhas, Quem vê, lembrete, Vence em, pasta e fixar; transforma em tarefa ou item de compra,
   envia uma cópia, arquiva e exclui com Desfazer. A de outra pessoa abre só para ler (`notes`).
+  A página mora na raiz (`/notas`, `/nota/[id]`): o Hoje (bloco Anotações, com até 3: o que vence logo, o lembrete, as fixadas e as
+  suas mudadas por último, `notasDoHoje`, e a Nova anotação; desliga em Editar), o Eu (Minhas anotações) e a Casa abrem, e o voltar
+  e a aba acesa seguem de onde a pessoa veio (`de`).
 - **Pontos e prêmios**: a liga entre casas (`house_ranking`), a missão em dupla, a sequência e a loja de prêmios (`reward_shop`).
 - **Mural**: regras da casa e comunicados.
 - **Filmes**: o campo "Anotar filme" (o nome e, se quiser, o ano no fim: "Duna 2021"; sem busca de fora, o TMDB saiu em 25/10),
@@ -215,6 +225,16 @@ sem `EXPO_PUBLIC_TURNSTILE_SITE_KEY` no `.env`, vale a do `config.js` do homya.a
 numa WebView com o endereço do homya.app; na web, no endereço aberto, que precisa estar na lista da chave (Cloudflare › Turnstile ›
 o widget do Homya › Hostnames; para testar, `localhost`). Fora da lista, o teste mostra "não vale neste endereço". Cada tentativa
 gasta o token, e o teste volta novo depois de cada envio.
+
+## Ícone do app (Eu › Aparência)
+- A grade **Ícone do app** fica abaixo do Tema: Preto (o padrão do `app.json`), Branco, Sol, Noite, Índigo, Magenta, Ameixa e Laranja,
+  todos com o H da marca sem nada dentro. Preto e Branco são livres; os coloridos, no Grátis com os planos ligados, levam o selo do
+  Plus e abrem o convite (Gus, 26/10). Quem sai do Plus continua com o ícone que já tinha.
+- A lista é `ICONES_APP` (`src/dados/regras/icone.ts`); o `id` é o `name` do plugin `expo-alternate-app-icons` no `app.json`
+  (`__tests__/icone.test.ts` confere). A troca é `trocarIcone` (`src/dados/icone.ts`), só no build das lojas: na web e no Expo Go o
+  grupo não aparece. No iPhone o sistema mostra um aviso; no Android o app fecha e abre de novo.
+- Os desenhos saem de `python3 lojas/icones.py` (Pillow e numpy) em `assets/images/icones/`: o do iPhone, a frente e o fundo do
+  Android e a prévia da grade. Ícone novo: uma linha no script, uma em `ICONES_APP`, uma no `app.json` e um build novo das lojas.
 
 ## Pastas
 

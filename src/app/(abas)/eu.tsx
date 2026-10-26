@@ -50,10 +50,13 @@ export default function Eu() {
   const [planos, setPlanos] = useState<string | null>(null);
   const [habito, setHabito] = useState<AlvoHabito>(null);
   /* o endereço antigo do pedido "Como foi sua semana?" (/eu?semana=…) leva para a página da Sua semana */
-  const q = useLocalSearchParams<{ semana?: string }>();
+  const q = useLocalSearchParams<{ semana?: string; abrir?: string }>();
   useEffect(() => {
     if (q.semana) router.navigate('/eu/semana');
   }, [q.semana, router]);
+  useEffect(() => {
+    if (q.abrir === 'respirar') setJanela('respirar'); // da busca do Anotar
+  }, [q.abrir]);
   const [calma, setCalma] = useState<Habito | null>(null);
   const [luta, setLuta] = useState<Habito | null>(null);
   const [passado, setPassado] = useState(false);
@@ -149,7 +152,7 @@ export default function Eu() {
       <Grupo>
         {jogo ? <Linha titulo="Bordas e títulos" icone={Sparkles} valor={ctxP ? nomeDaBorda(bordaDe(ctxP, ctxP.eu)) : undefined} aoTocar={() => router.push('/eu/perfil/bordas')} /> : null}
         {ligados ? <Linha titulo="Homya Plus" icone={Gem} valor={plano === 'plus' ? 'Ativo' : PLAN_NAME.free} aoTocar={() => router.push('/eu/plus')} /> : null}
-        <Linha titulo="Minhas anotações" icone={NotebookPen} aoTocar={() => router.navigate({ pathname: '/casa/notas', params: { v: 'mine', de: 'Eu' } })} />
+        <Linha titulo="Minhas anotações" icone={NotebookPen} aoTocar={() => router.navigate({ pathname: '/notas', params: { v: 'mine', de: 'eu' } })} />
         <Linha titulo="Ajustes" icone={Settings} aoTocar={() => router.push('/eu/ajustes')} />
         <Linha titulo="Aparência" icone={Palette} aoTocar={() => router.push('/eu/aparencia')} />
       </Grupo>

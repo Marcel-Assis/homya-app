@@ -1,6 +1,7 @@
-/* Casa › Anotações, como js/notas.js do PWA, numa página (Gus, 25/10): A casa · Só eu (as mesmas palavras do "Quem vê"), a busca a
+/* Anotações, como js/notas.js do PWA, numa página (Gus, 25/10), na raiz (/notas): o Hoje, o Eu e a Casa abrem, e o voltar e a aba
+   acesa seguem de onde a pessoa veio (de: hoje, eu ou casa). A casa · Só eu (as mesmas palavras do "Quem vê"), a busca a
    partir de 5, o que vence logo no alto, as fixadas, cada pasta e, recolhidas no fim, as arquivadas. A anotação é uma página inteira
-   (/casa/nota/[id]): título e texto, a lista com caixinhas, quem vê e as opções raras em linhas (lembrete, vence em e pasta abrem numa
+   (/nota/[id]): título e texto, a lista com caixinhas, quem vê e as opções raras em linhas (lembrete, vence em e pasta abrem numa
    janela; fixar). Nova: "Adicionar anotação" no fim; já gravada: "Salvar" no alto, e sair também grava. A de outra pessoa só se lê. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, Share, View } from 'react-native';
@@ -78,6 +79,11 @@ function formDe(n: Nota | null, f: Partial<Form> = {}): Form {
 }
 
 /* Anotações, a página (Gus, 25/10): v = "mine" abre em Só eu (Minhas anotações do Eu, o sino); de = o nome de onde veio */
+/* de onde a pessoa abriu: o nome do voltar, o endereço e a aba que fica acesa (sem "de", a Casa, como antes) */
+type Origem = { de: 'hoje' | 'eu' | 'casa'; nome: string; rota: '/' | '/eu' | '/casa'; aba: 'index' | 'eu' | 'casa' };
+export const origemDas = (de?: string): Origem =>
+  de === 'hoje' ? { de, nome: 'Hoje', rota: '/', aba: 'index' } : de === 'eu' ? { de, nome: 'Eu', rota: '/eu', aba: 'eu' } : { de: 'casa', nome: 'Casa', rota: '/casa', aba: 'casa' };
+
 export function PaginaNotas() {
   const q = useLocalSearchParams<{ v?: string; de?: string }>();
   const router = useRouter();
@@ -87,13 +93,14 @@ export function PaginaNotas() {
     if (q.v === 'mine' || q.v === 'house') setVisao(q.v);
   }, [q.v]);
   const varias = dados.membros.length > 1;
+  const o = origemDas(q.de);
   const abrir = (n: Nota | null, extra?: { modelo?: string }, sec?: 'vence') =>
     router.push({
-      pathname: '/casa/nota/[id]',
-      params: { id: n?.id ?? 'nova', ...(n ? {} : { v: !varias || visao === 'mine' ? 'mine' : 'house' }), ...(extra?.modelo ? { modelo: extra.modelo } : {}), ...(sec ? { sec } : {}) },
+      pathname: '/nota/[id]',
+      params: { id: n?.id ?? 'nova', de: o.de, ...(n ? {} : { v: !varias || visao === 'mine' ? 'mine' : 'house' }), ...(extra?.modelo ? { modelo: extra.modelo } : {}), ...(sec ? { sec } : {}) },
     });
   return (
-    <Tela titulo="Anotações" voltar={[q.de || 'Casa', '/casa']} aba="casa">
+    <Tela titulo="Anotações" voltar={[o.nome, o.rota]} aba={o.aba}>
       <Lista visao={visao} setVisao={setVisao} abrir={abrir} />
     </Tela>
   );
@@ -102,7 +109,8 @@ export function PaginaNotas() {
 /* a anotação em página inteira: id = "nova" para criar (v: quem vê; modelo: um dos modelos prontos; sec: "vence" já abre a data).
    A sua grava ao sair (o voltar, outra aba) e no "Salvar" do alto; a nova tem "Adicionar anotação" no fim. A de outra pessoa só se lê. */
 export function PaginaDaNota() {
-  const q = useLocalSearchParams<{ id: string; v?: string; modelo?: string; sec?: string }>();
+  const q = useLocalSearchParams<{ id: string; v?: string; modelo?: string; sec?: string; de?: string }>();
+  const o = origemDas(q.de);
   const router = useRouter();
   const { notas, salvar } = useNotas();
   const { dados, eu } = useDados();
@@ -190,13 +198,13 @@ export function PaginaDaNota() {
   const ultimo = useRef(gravar);
   ultimo.current = gravar;
   useFocusEffect(useCallback(() => () => void ultimo.current('saindo'), []));
-  const sair = () => (router.canGoBack() ? router.back() : router.navigate('/casa/notas'));
+  const sair = () => (router.canGoBack() ? router.back() : router.navigate({ pathname: '/notas', params: { de: o.de } }));
   const titulo = n0 ? 'Anotação' : 'Nova anotação';
   return (
     <Tela
       titulo={titulo}
-      voltar={['Anotações', '/casa/notas']}
-      aba="casa"
+      voltar={['Anotações', { pathname: '/notas', params: { de: o.de } }]}
+      aba={o.aba}
       direita={
         n0 && minha ? (
           <Pressable accessibilityRole="button" onPress={() => gravar('fechar') && sair()} className="min-h-toque justify-center px-2">
@@ -341,7 +349,7 @@ function Lista({ visao, setVisao, abrir }: { visao: Visao; setVisao: (v: Visao) 
     </>
   );
 }
-function LinhaNota({ n, minha, busca, varias, aoTocar }: { n: Nota; minha: boolean; busca: boolean; varias: boolean; aoTocar: () => void }) {
+export function LinhaNota({ n, minha, busca, varias, aoTocar }: { n: Nota; minha: boolean; busca: boolean; varias: boolean; aoTocar: () => void }) {
   const { dados } = useDados();
   const d = detalheDaNota(n, minha) ?? { texto: haQuanto(n.updated_at || n.created_at), estado: 'normal' as const };
   const autor = dados.membros.find(m => m.user_id === n.created_by);

@@ -22,3 +22,18 @@ test('o que a pessoa desligou não aparece', () => {
   expect(ids('gasolina', f => f.parte !== 'bills' && f.parte !== 'carro')).toEqual([]);
   expect(ids('gasolina').slice(0, 2)).toEqual(['carro', 'abastecer']);
 });
+
+test('acha o que veio do protótipo e leva ao lugar certo', () => {
+  expect(ids('dividir conta')[0]).toBe('dividir');
+  expect(ids('em casa')[0]).toBe('emcasa');
+  expect(ids('nota fiscal')[0]).toBe('nfce');
+  expect(ids('faxina')[0]).toBe('faxina');
+  expect(ids('remédio')[0]).toBe('remedio');
+  expect(ids('respirar')[0]).toBe('respirar');
+  expect(ids('whatsapp')).toContain('colar');
+  expect(buscar('faxina')[0].ir).toEqual({ rota: '/casa?abrir=faxina' });
+});
+
+test('o que se compra no mercado não vira função', () => {
+  for (const t of ['leite', 'arroz', 'pão', 'banana', 'ovos', 'café', 'sabão']) expect([t, ids(t)]).toEqual([t, []]);
+});

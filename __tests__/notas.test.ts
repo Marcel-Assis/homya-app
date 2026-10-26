@@ -14,6 +14,7 @@ import {
   textoParaEnviar,
   tituloDa,
   valorDasNotas,
+  notasDoHoje,
   type Nota,
 } from '../src/dados/regras/notas';
 
@@ -101,4 +102,23 @@ test('lê a data escrita', () => {
   expect(lerData('5/3/27')).toBe('2027-03-05');
   expect(lerData('31/02/2027')).toBeNull();
   expect(lerData('amanhã')).toBeNull();
+});
+
+test('as anotações do Hoje: vence logo, lembrete, fixadas e as suas por último; as da casa só fixadas ou vencendo', () => {
+  const agora = new Date('2026-10-21T12:00:00Z');
+  const ns = [
+    nota({ id: 'velha', body: 'Ideias de presente', created_by: 'eu', updated_at: '2026-10-01T10:00:00Z' }),
+    nota({ id: 'nova', body: 'Livros para ler', created_by: 'eu', private: true, updated_at: '2026-10-20T10:00:00Z' }),
+    nota({ id: 'outro', body: 'Receita do bolo', created_by: 'ma', updated_at: '2026-10-21T09:00:00Z' }),
+    nota({ id: 'wifi', body: 'Senha do Wi-Fi', created_by: 'ma', pinned: true, updated_at: '2026-09-01T10:00:00Z' }),
+    nota({ id: 'cnh', body: 'CNH', created_by: 'ma', due_on: '2026-11-05' }),
+    nota({ id: 'arq', body: 'Arquivada', created_by: 'eu', archived: true, pinned: true }),
+  ];
+  const r = notasDoHoje(ns, 'eu', H, agora);
+  expect(r.notas.map(n => n.id)).toEqual(['cnh', 'wifi', 'nova']);
+  expect(r.total).toBe(5);
+  expect(notasDoHoje(ns, 'eu', H, agora, 10).notas.map(n => n.id)).toEqual(['cnh', 'wifi', 'nova', 'velha']);
+  const lembrete = nota({ id: 'lem', body: 'Ligar para o banco', created_by: 'eu', remind_at: '2026-10-22T12:00:00Z' });
+  expect(notasDoHoje([...ns, lembrete], 'eu', H, agora).notas.map(n => n.id)).toEqual(['cnh', 'lem', 'wifi']);
+  expect(notasDoHoje([], 'eu', H, agora)).toEqual({ notas: [], total: 0 });
 });

@@ -1,0 +1,34 @@
+/* Eu › Aparência › Ícone do app: a lista bate com o app.json e com os desenhos, e o Grátis troca só para os livres. */
+import app from '../app.json';
+import { FRASE_ICONE, ICONES_APP, iconeDe, podeUsarIcone } from '../src/dados/regras/icone';
+import { buscar } from '../src/dados/regras/busca';
+
+type Alternativo = { name: string; ios: string; android: { foregroundImage: string; backgroundImage?: string; backgroundColor?: string } };
+const plugin = app.expo.plugins.find(p => Array.isArray(p) && p[0] === 'expo-alternate-app-icons') as [string, Alternativo[]] | undefined;
+
+test('cada ícone alternativo está no app.json com o mesmo nome, e o Android tem o fundo', () => {
+  expect(plugin).toBeTruthy();
+  const alt = plugin![1];
+  expect(alt.map(i => i.name)).toEqual(ICONES_APP.filter(i => i.id).map(i => i.id));
+  for (const i of alt) {
+    expect(i.ios).toBe(`./assets/images/icones/${i.name.toLowerCase()}.png`);
+    expect(i.android.backgroundImage || i.android.backgroundColor).toBeTruthy();
+  }
+});
+
+test('o Preto é o padrão, e um nome que saiu da lista volta para ele', () => {
+  expect(iconeDe(null).nome).toBe('Preto');
+  expect(iconeDe('Sol').nome).toBe('Sol');
+  expect(iconeDe('Antigo').nome).toBe('Preto');
+});
+
+test('no Grátis, só o Preto e o Branco; no Plus, todos', () => {
+  const livres = ICONES_APP.filter(i => podeUsarIcone(i, true)).map(i => i.nome);
+  expect(livres).toEqual(['Preto', 'Branco']);
+  expect(ICONES_APP.every(i => podeUsarIcone(i, false))).toBe(true);
+  expect(FRASE_ICONE).toMatch(/Plus/);
+});
+
+test('a busca acha o ícone do app', () => {
+  expect(buscar('icone').map(f => f.id)).toContain('icone');
+});

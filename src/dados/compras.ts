@@ -9,7 +9,7 @@ import { mudarLimiteIda } from './mercado';
 import { chaveProduto, lerQtd } from './regras/anotar';
 import { comodosDe } from './regras/casa';
 import { tipoDoGasto } from './regras/dinheiro';
-import { comodoNoTexto, diasDeCompra, dietasJuntadas, gastoDaCompra, gastoDaCompraFeita, jaNaLista, nomeDaLista, nomeDaNota, nomeDoFrequente, voltaDaLista, type Compra, type Frequente, type ItemCompra, type ItemLista, type OutroItem } from './regras/compras';
+import { comodoNoTexto, diasDeCompra, dietasJuntadas, gastoDaCompra, gastoDaCompraFeita, jaNaLista, linhasColadas, nomeDaLista, nomeDaNota, nomeDoFrequente, voltaDaLista, type Compra, type Frequente, type ItemCompra, type ItemLista, type OutroItem } from './regras/compras';
 import { supabase } from './supabase';
 
 export function useCompras() {
@@ -45,6 +45,18 @@ export function useCompras() {
       };
     },
     [eu, casaId, dados.compras, dados.frequentes, mudar],
+  );
+
+  /* uma lista colada (a do WhatsApp, receber do PWA): um item por linha; o que já está na lista e o que veio riscado ficam
+     de fora. Devolve null quando o texto não é uma lista (uma linha só), para o campo anotar como um item */
+  const anotarColada = useCallback(
+    (texto: string): { titulos: string[]; fora: number; desfazer: () => void } | null => {
+      const linhas = /[\n;]/.test(texto) ? linhasColadas(texto) : [];
+      if (linhas.length < 2) return null;
+      const novos = linhas.filter(l => !l.feito).map(l => anotarItem(l.titulo, l.qtd)).filter(r => r.titulo);
+      return { titulos: novos.map(r => r.titulo!), fora: linhas.length - novos.length, desfazer: () => novos.forEach(r => r.desfazer?.()) };
+    },
+    [anotarItem],
   );
 
   /* mercado em um toque: o círculo põe no carrinho (sem quantidade, vale 1 un); de novo, volta para a lista */
@@ -418,7 +430,7 @@ export function useCompras() {
   );
 
   return {
-    anotarItem, alternar, precificar, mudarItem, excluir, finalizar, repetir, anotarOutro, comprarOutro, mudarOutro, excluirOutro, lembrarEan, buscarEan,
+    anotarItem, anotarColada, alternar, precificar, mudarItem, excluir, finalizar, repetir, anotarOutro, comprarOutro, mudarOutro, excluirOutro, lembrarEan, buscarEan,
     repetirNaLista, naoSugerirRepetir, juntarNomes, escolherSecao, marcarEstoque, tirarDeEmCasa,
   };
 }

@@ -88,6 +88,6 @@ test('a busca leva às páginas da Casa', () => {
   expect(ir('filmes')).toEqual({ rota: '/casa/filmes' });
   expect(ir('mural')).toEqual({ rota: '/casa/mural' });
   expect(ir('loja')).toEqual({ rota: '/casa/pontos' });
-  expect(ir('anotacoes')).toEqual({ rota: '/casa/notas?v=mine' });
-  expect(ATALHOS.find(a => a.id === 'notas')?.ir).toEqual({ rota: '/casa/nota/nova?v=mine' });
+  expect(ir('anotacoes')).toEqual({ rota: '/notas?v=mine' });
+  expect(ATALHOS.find(a => a.id === 'notas')?.ir).toEqual({ rota: '/nota/nova?v=mine' });
 });
