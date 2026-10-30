@@ -10,8 +10,9 @@ import { Receipt } from 'lucide-react-native';
 
 import { Botao, Campo, Grupo, Janela, Linha, Texto, Vazio, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
+import { versaoDoApp } from '@/dados/equipe';
 import { useIdas } from '@/dados/idas';
-import { lerNota, lojaDaNota, nomeConhecido, nomeDaNota, pagoNaNota, qtdDaNota, type LidaNota, type Nota } from '@/dados/regras/compras';
+import { avisoDaNota, lerNota, lerTextoDaNota, lojaDaNota, nomeConhecido, nomeDaNota, pagoNaNota, qtdDaNota, type LidaNota, type Nota } from '@/dados/regras/compras';
 import { supabase } from '@/dados/supabase';
 import { brl, curto } from '@/lib/datas';
 
@@ -37,6 +38,8 @@ function Leitor({ aoFechar, loja }: { aoFechar: () => void; loja?: string }) {
   const [nota, setNota] = useState<Nota | null>(null);
   const [falha, setFalha] = useState<string | null>(null);
   const [lendo, setLendo] = useState(false);
+  const [texto, setTexto] = useState('');
+  const [erroTexto, setErroTexto] = useState<string | null>(null);
   const ocupado = useRef(false);
 
   /* os itens pela função nfce do servidor (na região de São Paulo: alguns sites da Sefaz recusam acesso de fora do Brasil) */
@@ -46,7 +49,7 @@ function Leitor({ aoFechar, loja }: { aoFechar: () => void; loja?: string }) {
     setLendo(true);
     let motivo: string | null = null, nt: Nota | null = null;
     try {
-      const res = await supabase.functions.invoke('nfce', { body: { url: r.url }, headers: { 'x-region': 'sa-east-1' } });
+      const res = await supabase.functions.invoke('nfce', { body: { url: r.url, v: versaoDoApp() }, headers: { 'x-region': 'sa-east-1' } });
       nt = (res.data as { nota?: Nota } | null)?.nota ?? null;
       if (res.error) {
         try {
@@ -60,15 +63,7 @@ function Leitor({ aoFechar, loja }: { aoFechar: () => void; loja?: string }) {
     }
     setLendo(false);
     if (nt && Array.isArray(nt.items) && nt.items.length) return setNota(nt);
-    setFalha(
-      motivo === 'rede'
-        ? 'Sem internet: leia a nota de novo quando a internet voltar.'
-        : motivo === 'barrado'
-          ? 'O site da Sefaz não deixou o Homya ler os itens agora.'
-          : motivo
-            ? `A Sefaz respondeu: ${String(motivo).replace(/[.\s]*$/, '.')}`
-            : 'Não deu para ler os itens desta nota agora.',
-    );
+    setFalha(avisoDaNota(motivo));
   };
   const ler = (txt: string) => {
     if (ocupado.current) return;
@@ -88,6 +83,15 @@ function Leitor({ aoFechar, loja }: { aoFechar: () => void; loja?: string }) {
     setNota(null);
     setFalha(null);
     setLink('');
+    setTexto('');
+    setErroTexto(null);
+  };
+  /* plano B: o texto copiado da página da nota vira os itens */
+  const lerTexto = () => {
+    const nt = lerTextoDaNota(texto);
+    if (!nt) return setErroTexto(texto.trim() ? 'Não achei os itens nesse texto. Na página da nota, use Selecionar tudo antes de Copiar e cole tudo aqui.' : 'Cole aqui o texto da página da nota.');
+    setErroTexto(null);
+    setNota(nt);
   };
 
   if (nota && lida) {
@@ -139,12 +143,26 @@ function Leitor({ aoFechar, loja }: { aoFechar: () => void; loja?: string }) {
           {lida.total ? <Linha titulo="Total da nota" valor={brl(lida.total)} /> : null}
         </Grupo>
         <Texto tom="suave" className="mb-5 px-2" accessibilityLiveRegion="polite">
-          {lendo ? 'Lendo os itens da nota…' : `${falha ?? ''}${lida.url && falha ? ' Toque em Abrir a nota para ver os itens no site da Sefaz.' : ''}`}
+          {lendo ? 'Lendo os itens da nota…' : (falha ?? '')}
         </Texto>
         {!lendo && lida.url ? (
           <>
-            <Botao titulo="Tentar de novo" tipo="contorno" onPress={() => void buscar(lida)} />
-            <Botao titulo="Abrir a nota" tipo="texto" className="mt-2" onPress={() => void Linking.openURL(lida.url!)} />
+            <Grupo rotulo="Ler pelo site da Sefaz">
+              <Linha titulo="Abrir a nota" icone={Receipt} aoTocar={() => void Linking.openURL(lida.url!)} />
+            </Grupo>
+            <Campo
+              rotulo="Cole aqui o texto da nota"
+              value={texto}
+              onChangeText={v => (setTexto(v), setErroTexto(null))}
+              placeholder="Na página da nota: toque e segure, Selecionar tudo, Copiar"
+              multiline
+              maxLength={60000}
+              className="min-h-[120px] rounded-lg"
+              textAlignVertical="top"
+              erro={erroTexto}
+            />
+            <Botao titulo="Ler o texto" onPress={lerTexto} />
+            <Botao titulo="Tentar de novo" tipo="contorno" className="mt-2" onPress={() => void buscar(lida)} />
           </>
         ) : null}
         {!lendo ? <Botao titulo="Ler outra" tipo="texto" className="mt-2" onPress={outra} /> : null}

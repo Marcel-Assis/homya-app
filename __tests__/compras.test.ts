@@ -1,5 +1,5 @@
 /* Compras: seção pelo nome, previsão, verba e o item que não entra duas vezes. Hoje é quarta, 21/10/2026. */
-import { costumaAcabar, linhasColadas, eanNorm, emojiDe, fraseVerba, jaNaLista, lerValor, listasOutras, nomeDaLista, nomeDaNota, nomeDoEan, nomeRepetir, porSecao, previsao, previsaoOutra, produtos, secaoDe, SECOES, sobraDaVerba, totalCarrinho, ultimosPrecos, voltaEm } from '../src/dados/regras/compras';
+import { avisoDaNota, costumaAcabar, linhasColadas, eanNorm, emojiDe, fraseVerba, jaNaLista, lerTextoDaNota, lerValor, listasOutras, nomeDaLista, nomeDaNota, nomeDoEan, nomeRepetir, porSecao, previsao, previsaoOutra, produtos, secaoDe, SECOES, sobraDaVerba, totalCarrinho, ultimosPrecos, voltaEm } from '../src/dados/regras/compras';
 
 const H = '2026-10-21';
 const item = (title: string, o = {}) => ({ id: title, title, quantity: null, checked: false, ...o });
@@ -408,4 +408,30 @@ test('a lista colada do WhatsApp vira um item por linha', () => {
     { titulo: 'Ovos', qtd: '30 un', feito: false },
   ]);
   expect(linhasColadas('arroz; feijão; 1. café').map(l => l.titulo)).toEqual(['Arroz', 'Feijão', 'Café']);
+});
+
+/* nota fiscal, 29/10: quando a função não lê a Sefaz, o aviso diz o que houve e o texto copiado da página vira os itens */
+test('nota fiscal: aviso por motivo e plano B pelo texto colado', () => {
+  expect(avisoDaNota('formato')).toMatch(/^O site da Sefaz mudou.*A equipe já foi avisada\. Abra a nota e cole o texto/);
+  expect(avisoDaNota(null)).toMatch(/^Não deu para ler os itens desta nota agora\. Abra a nota/);
+  expect(avisoDaNota('rede')).toMatch(/^Sem internet/);
+  expect(avisoDaNota('NFC-e não encontrada')).toBe('A Sefaz respondeu: NFC-e não encontrada.');
+  const sp = lerTextoDaNota(`SENDAS DISTRIBUIDORA S/A
+CNPJ: 06.057.223/0001-71
+BANANA PRATA KG (Código: 2051 )
+Qtde.:1,035 UN: KG Vl. Unit.: 5,99	Vl. Total
+6,20
+LEITE UHT INT 1L (Código: 7891000100103 )
+Qtde.:12 UN: UN Vl. Unit.: 4,49	Vl. Total
+53,88
+Valor total R$: 60,08
+Descontos R$: 1,08
+Valor a pagar R$: 59,00
+Emissão: 14/10/2026 18:22:33`);
+  expect(sp?.items.map(i => [i.name, i.qty, i.unit, i.total])).toEqual([['BANANA PRATA KG', 1.035, 'kg', 6.2], ['LEITE UHT INT 1L', 12, 'un', 53.88]]);
+  expect(sp).toMatchObject({ date: '2026-10-14', discount: 1.08, paid: 59 });
+  expect(sp?.items[1].ean).toBe('7891000100103');
+  const mg = lerTextoDaNota('TOMATE ITALIANO (Código: 123) Qtde total de ítens: 0.8150 UN: KG Valor total R$: R$ 7,33\nARROZ 5KG (Código: 9) Qtde total de ítens: 1.0000 UN: UN Valor total R$: R$ 27,90');
+  expect(mg?.items.map(i => [i.name, i.qty, i.total])).toEqual([['TOMATE ITALIANO', 0.815, 7.33], ['ARROZ 5KG', 1, 27.9]]);
+  expect(lerTextoDaNota('texto qualquer')).toBeNull();
 });
