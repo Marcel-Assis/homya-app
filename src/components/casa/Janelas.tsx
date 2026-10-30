@@ -49,7 +49,7 @@ const nomeDe = (c: CtxCasa, id: string) => (id === c.eu ? 'Você' : (c.membros.f
 /* ---------- meta e prêmio ---------- */
 export function JanelaMeta({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
   return (
-    <Janela aberta={aberta} titulo="Meta da semana" aoFechar={aoFechar}>
+    <Janela aberta={aberta} titulo="Desafio da semana" aoFechar={aoFechar}>
       {aberta ? <Meta aoFechar={aoFechar} /> : null}
     </Janela>
   );
@@ -71,7 +71,7 @@ function Meta({ aoFechar }: { aoFechar: () => void }) {
     varias = ctx.membros.length > 1;
   const salvar = async () => {
     const n = parseInt(meta.replace(/\D/g, ''), 10);
-    if (modo === 'fixed' && !(n >= 10 && n <= 5000)) return setErro('Escolha uma meta de 10 a 5000 pontos.');
+    if (modo === 'fixed' && !(n >= 10 && n <= 5000)) return setErro('Escolha um desafio de 10 a 5000 pontos.');
     setEnviando(true);
     const r = await salvarMeta({ modoMeta: modo, meta: modo === 'fixed' ? n : null, premio, modoPremio });
     setEnviando(false);
@@ -98,7 +98,7 @@ function Meta({ aoFechar }: { aoFechar: () => void }) {
         <>
           <Grupo nota={modo === 'auto' ? `Soma 10 pts por tarefa da casa na semana: nesta, ${auto} pts. Muda sozinha quando entram ou saem tarefas.` : undefined}>
             <Escolha
-              titulo="Meta da semana"
+              titulo="Desafio da semana"
               icone={Target}
               opcoes={[
                 ['auto', 'Automática'],
@@ -115,12 +115,12 @@ function Meta({ aoFechar }: { aoFechar: () => void }) {
           ) : null}
           <Campo rotulo="Prêmio da semana" value={premio} onChangeText={setPremio} placeholder="Ex.: pizza na sexta" maxLength={60} />
           {premio.trim() && varias ? (
-            <Grupo nota={modoPremio === 'goal' ? 'Todo mundo ganha quando a casa bate a meta.' : 'Fica com quem fizer mais pontos na semana; empate, os dois ganham.'}>
+            <Grupo nota={modoPremio === 'goal' ? 'Todo mundo ganha quando a casa cumpre o desafio.' : 'Fica com quem fizer mais pontos na semana; empate, os dois ganham.'}>
               <Escolha
                 titulo="Quem ganha"
                 icone={Gift}
                 opcoes={[
-                  ['goal', 'A casa, na meta'],
+                  ['goal', 'A casa, no desafio'],
                   ['winner', 'Quem fizer mais'],
                 ]}
                 valor={modoPremio}
@@ -134,7 +134,7 @@ function Meta({ aoFechar }: { aoFechar: () => void }) {
           <Botao titulo={voto ? 'Propor à casa' : 'Salvar'} onPress={salvar} enviando={enviando} />
         </>
       ) : (
-        <Nota>Só os responsáveis da casa mudam a meta e o prêmio.</Nota>
+        <Nota>Só os responsáveis da casa mudam o desafio e o prêmio.</Nota>
       )}
     </View>
   );
@@ -202,7 +202,7 @@ function Votar({ v, aoFechar }: { v: Voto; aoFechar: () => void }) {
       ) : !ja && !dep ? (
         <View className="gap-2">
           <Botao titulo={v.kind === 'task' ? 'Tirar' : 'Concordo'} onPress={() => responder(true)} enviando={enviando === 'sim'} disabled={!!enviando} />
-          <Botao titulo={v.kind === 'goal' ? 'Prefiro a meta atual' : 'Manter'} tipo="contorno" onPress={() => responder(false)} enviando={enviando === 'nao'} disabled={!!enviando} />
+          <Botao titulo={v.kind === 'goal' ? 'Prefiro o desafio atual' : 'Manter'} tipo="contorno" onPress={() => responder(false)} enviando={enviando === 'nao'} disabled={!!enviando} />
         </View>
       ) : null}
     </View>

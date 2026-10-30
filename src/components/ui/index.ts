@@ -18,3 +18,4 @@ export * from './Ordenar';
 export * from './Marcas';
 export * from './Brilho';
 export * from './Movimento';
+export * from './Dica';

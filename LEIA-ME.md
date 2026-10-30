@@ -329,3 +329,18 @@ gasta o token, e o teste volta novo depois de cada envio.
 - **Todo mês nos seus gastos** (Mobills, Rocket Money): em Dinheiro, o gasto que se repete por 2 meses ou mais com valor parecido
   vira sugestão de conta (`regras/assinaturas.ts`); "Não é" esconde neste aparelho.
 - **Limites do mês** (YNAB): com o Plano feito, Dinheiro mostra quanto ainda dá em cada tipo, e o Novo gasto diz "ainda dá R$ X".
+
+## Metas (30/10)
+- **Metas**, à esquerda no menu de baixo (o Hoje ficou no meio e continua sendo a página inicial): uma meta grande ("Morar fora",
+  "Chegar ao peso ideal") feita de partes. Cada parte usa algo que você já tem no Homya (um hábito, um projeto, um objetivo de
+  juntar dinheiro) ou cria o novo na aba dele; um marco ("Passaporte") mora só na meta. O que você registra em qualquer aba soma na meta.
+- **Modelos** por área da vida (Saúde, Mente, Finanças, Carreira, Aprendizado, Relações, Casa, Lazer), com 3 sugeridos pelo que você
+  já usa. No modelo dá para ligar ou desligar cada parte, mudar como conta (somar, dias feitos, média, melhor marca, do início ao alvo,
+  dias seguidos, etapas, níveis, feito ou não), o alvo e a unidade, e adicionar parte. "Do meu jeito" começa sem partes.
+- **Página da meta**: Partes (o % de cada uma; o marco se marca ali), Trilha (o caminho do feito ao que falta) e Ritmo (no ritmo ou
+  perdendo ritmo, por parte; o gráfico semana a semana, a comparação com o ideal e a previsão de chegada são do Plus). Editar muda o
+  nome, a data, quem vê, o porquê e as partes; tirar uma parte ou excluir a meta não apaga o que ela usa.
+- **O + flutuante** abre o Criar: o campo de escrever e todas as opções num toque (Organizar, Você, Dinheiro, Planejar). Some ao rolar
+  para baixo e volta ao subir.
+- Banco: o tipo 'meta' em `goals` vem da migração v162 do `casa-em-dia`.
+

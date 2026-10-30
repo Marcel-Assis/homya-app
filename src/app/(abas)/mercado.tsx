@@ -323,7 +323,7 @@ function Resumo({ ida, aoVer, aoFechar }: { ida: Compra; aoVer: () => void; aoFe
       {r.semValor || jogo ? (
         <Grupo>
           {r.semValor ? <Linha icone={Receipt} titulo={n(r.semValor, 'item sem valor', 'itens sem valor')} detalhe="Dá para pôr o preço na compra" /> : null}
-          {jogo ? <Linha icone={Zap} titulo={`+${r.pontos} pts`} detalhe="para a meta da casa" /> : null}
+          {jogo ? <Linha icone={Zap} titulo={`+${r.pontos} pts`} detalhe="para o desafio da semana" /> : null}
         </Grupo>
       ) : null}
       <Botao titulo="Pronto" onPress={aoFechar} />

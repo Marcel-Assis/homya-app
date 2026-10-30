@@ -6,7 +6,7 @@ import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-nativ
 import { SIMBOLO_H } from '@/components/Logo';
 import { useTema } from '@/tema/TemaProvider';
 
-export type NomeIcone = 'hoje' | 'eu' | 'casa' | 'dinheiro' | 'mais';
+export type NomeIcone = 'hoje' | 'eu' | 'metas' | 'casa' | 'dinheiro' | 'mais';
 
 /* de: um degradê próprio para o desenho (o + do menu) */
 type Props = { nome: NomeIcone; aberta?: boolean; tamanho?: number; cor?: string; de?: [string, string] | null };
@@ -50,6 +50,12 @@ export function IconeHomya({ nome, aberta = false, tamanho = 24, cor, de }: Prop
           {/* a casa de cantos macios, com a porta vazada (Gus, 26/10) */}
           <Path d="M3.5 10.6 12 4l8.5 6.6V19a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z" {...p} stroke={cheio} strokeWidth={1.6} />
           <Rect x={9.6} y={14.2} width={4.8} height={7.6} rx={1.6} fill={corte} />
+        </>
+      ) : nome === 'metas' ? (
+        <>
+          {/* a bandeira no alto do caminho (Metas, Gus 30/10): o mastro e o pano com o corte em V */}
+          <Rect x={4} y={2.5} width={2.4} height={19} rx={1.2} fill={cheio} />
+          <Path d="M7.4 4h11a1 1 0 0 1 .8 1.6L16.6 9.2l2.6 3.6a1 1 0 0 1-.8 1.6h-11Z" {...p} />
         </>
       ) : nome === 'dinheiro' ? (
         <>

@@ -141,7 +141,7 @@ export const FAQ: Assunto[] = [
     qs: [
       ['Onde ficam os meus hábitos?', 'Em Eu. No alto, os anéis e um cartão por hábito, com o toque do dia (como "+ copo"). Os pausados e conquistados ficam no fim, em Acompanhar.'],
       ['Como marco um dia que esqueci?', 'Abra o hábito: o calendário do mês mostra os dias feitos. No hábito de marcar, toque num dia que já passou para marcar ou desmarcar, com Desfazer.'],
-      ['Quem vê o meu hábito Parar de…?', 'Só você: ele nasce Só eu e não entra na meta nem no ranking da casa. Uma recaída não apaga o recorde, que fica guardado no hábito.'],
+      ['Quem vê o meu hábito Parar de…?', 'Só você: ele nasce Só eu e não entra no desafio nem no ranking da casa. Uma recaída não apaga o recorde, que fica guardado no hábito.'],
       ['Como o Homya calcula o meu alvo de kcal?', 'Pelo peso, altura, idade e sexo (a fórmula de Mifflin-St Jeor, com pouca atividade), menos 500 para perder peso ou mais 300 para ganhar. O treino e a corrida do dia somam uma estimativa pelo seu peso. Se preferir, escreva o alvo em Editar.'],
       ['De onde vêm as kcal e os macros dos alimentos?', 'De uma base com uns 270 alimentos do dia a dia, pesados como se come (arroz cozido, frango grelhado). Ao digitar, o Homya sugere e calcula pela quantidade. Se o seu é diferente, toque em Mudar kcal e escreva o do rótulo.'],
       ['Como o Homya calcula o alvo de proteína, carboidrato e gordura?', 'A proteína vai de 1,6 a 2 g por kg do seu peso (mais quando o objetivo é ganhar), a gordura fica em 25% das kcal e o carboidrato completa o resto.'],
@@ -157,7 +157,7 @@ export const FAQ: Assunto[] = [
   {
     t: 'Pontos e ranking',
     qs: [
-      ['Como funcionam os pontos?', 'Cada tarefa feita vale pontos para você e para a meta da semana da casa. O nível é o que você juntou desde o começo e nunca cai. Na Casa, Pontos e prêmios mostra a liga, a missão em dupla e a loja de prêmios.'],
+      ['Como funcionam os pontos?', 'Cada tarefa feita vale pontos para você e para o desafio da semana da casa. O nível é o que você juntou desde o começo e nunca cai. Na Casa, Pontos e prêmios mostra a liga, a missão em dupla e a loja de prêmios.'],
       ['Não quero pontos. Dá para desligar?', 'Dá. Em Seu perfil › Ajustes › O que você usa, desligue Pontos e ranking. Some só para você, e o Homya fica uma lista calma.'],
     ],
   },

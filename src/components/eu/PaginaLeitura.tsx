@@ -149,11 +149,11 @@ export function EvolucaoLeitura({ g, c }: { g: Habito; c: Ctx }) {
           />
         </Blocos>
       </View>
-      {(<PreviaPlus titulo="Os livros do ano, a meta e o ritmo de cada livro" motivo="As análises da leitura (o ano, a meta e o ritmo de cada livro) são do Homya Plus.">
+      {(<PreviaPlus titulo="Os livros do ano, o alvo e o ritmo de cada livro" motivo="As análises da leitura (o ano, o alvo e o ritmo de cada livro) são do Homya Plus.">
         <>
           <View className="mb-6">
             <Blocos>
-              <Bloco className="w-[48.5%]" rotulo={`Lidos em ${ano}`} valor={livrosDoAno(lidos)} detalhe={meta ? `meta: ${meta}` : 'terminados'} quente />
+              <Bloco className="w-[48.5%]" rotulo={`Lidos em ${ano}`} valor={livrosDoAno(lidos)} detalhe={meta ? `alvo: ${meta}` : 'terminados'} quente />
               <Bloco
                 className="w-[48.5%]"
                 rotulo="No mês"
@@ -162,7 +162,7 @@ export function EvolucaoLeitura({ g, c }: { g: Habito; c: Ctx }) {
               />
             </Blocos>
           </View>
-          <Grupo rotulo={`Meta de ${ano}`} brilho nota={meta ? undefined : 'Escolha quantos livros quer ler no ano, como no desafio de leitura.'}>
+          <Grupo rotulo={`Alvo de ${ano}`} brilho nota={meta ? undefined : 'Escolha quantos livros quer ler no ano, como no desafio de leitura.'}>
             <View className="px-4 py-4">
               {meta ? (
                 <>

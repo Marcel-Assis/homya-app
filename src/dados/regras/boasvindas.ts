@@ -17,7 +17,7 @@ export const COM_QUEM: [ComQuem, string, string][] = [
 ];
 
 /* as necessidades (ONB_GOALS): [valor, rótulo, só para quem mora junto] */
-export type Meta = 'lembrar' | 'dividir' | 'mercado' | 'contas' | 'gastos' | 'juntar' | 'cuidar' | 'agenda';
+export type Meta = 'lembrar' | 'dividir' | 'mercado' | 'contas' | 'gastos' | 'juntar' | 'cuidar' | 'agenda' | 'grande';
 export const METAS: [Meta, string, boolean?][] = [
   ['lembrar', 'Não esquecer o que tenho que fazer'],
   ['dividir', 'Dividir as tarefas da casa', true],
@@ -27,6 +27,8 @@ export const METAS: [Meta, string, boolean?][] = [
   ['juntar', 'Juntar dinheiro ou sair das dívidas'],
   ['cuidar', 'Cuidar de mim: água, sono, treino, estudo'],
   ['agenda', 'Não perder compromissos'],
+  /* só do app novo (Metas, 30/10): o PWA ignora a chave que não conhece */
+  ['grande', 'Chegar a um objetivo grande, como morar fora'],
 ];
 export const metasDe = (sozinho: boolean) => METAS.filter(m => !(m[2] && sozinho));
 /* sozinho(a), "Dividir" não vale mesmo se marcado antes de trocar a resposta */
@@ -45,6 +47,7 @@ export const PRIMEIRO_PASSO: Record<Meta, [string, string]> = {
   juntar: ['Juntar dinheiro para algo', ''],
   cuidar: ['Criar um hábito para você', ''],
   agenda: ['Marcar um compromisso', 'reunião quinta 19h'],
+  grande: ['Criar a sua meta, em Metas', ''],
 };
 
 /* o resumo (ONB_RES): [chave, rótulo, as metas que trazem a linha (null: sempre), bloco do Hoje?]. Só o que o app novo tem:
@@ -124,7 +127,7 @@ export type CtxPassos = {
   dinheiro: boolean;
   compras: boolean;
   habitos: boolean;
-  tem: { tarefas: boolean; compras: boolean; contas: boolean; gastos: boolean; agenda: boolean; habito: boolean; juntar: boolean };
+  tem: { tarefas: boolean; compras: boolean; contas: boolean; gastos: boolean; agenda: boolean; habito: boolean; juntar: boolean; meta?: boolean };
 };
 export function primeirosPassos(metas: Meta[], c: CtxPassos): PrimeiroPasso[] {
   const vale = (k: Meta) =>
@@ -138,6 +141,7 @@ export function primeirosPassos(metas: Meta[], c: CtxPassos): PrimeiroPasso[] {
     agenda: c.tem.agenda,
     cuidar: c.tem.habito,
     juntar: c.tem.juntar,
+    grande: !!c.tem.meta,
   };
   return [...new Set<Meta>([...metas, 'lembrar', 'mercado', 'contas'])]
     .filter(vale)

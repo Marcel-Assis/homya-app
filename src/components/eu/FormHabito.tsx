@@ -8,7 +8,7 @@ import { Bell, CalendarRange, Hash, Link2, ListOrdered, Moon, Pill, Plus, Repeat
 import { Botao, Campo, Fichas, Grupo, Icone, LinhaChave, QuemVe, Escolha, Texto, useAberta, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import { useHabitos } from '@/dados/habitos';
-import { formDe, montarHabito, type ErroForm, type FormHabito as Form } from '@/dados/regras/habitos/form';
+import { formDe, montarHabito, PADRAO_FORM, type ErroForm, type FormHabito as Form } from '@/dados/regras/habitos/form';
 import { MAX_ATIVOS, type Habito } from '@/dados/regras/habitos';
 import { meusAtivos } from '@/dados/regras/habitos/progresso';
 import { TIPOS } from '@/dados/regras/habitos/tipos';
@@ -44,25 +44,6 @@ function Nota({ children }: { children: string }) {
   );
 }
 
-/* o que cada pronto já vem preenchido (o PWA abre com os valores mais comuns) */
-const PADRAO: Record<string, Partial<Form>> = {
-  habit: { target: '3', period: 'week', taskTitle: null },
-  count: { target: '' },
-  number: { unit: 'kg' },
-  tasks: { target: '10', period: 'week' },
-  water: { ml: '2000', cup: '250', every: '120', from: '08:00', to: '22:00' },
-  run: { rmode: 'km', rt: '10', rwd: [] },
-  gym: { plan: MODELOS.ab.map((p, i) => ({ id: `n${i}`, ...p })), gt: '3' },
-  study: { subj: [], sh: '2', focus: '25', pause: '5', smode: 'wd', rev: true },
-  calm: { cmode: 'breathe', cmin: '5', cfreq: '1d' },
-  fight: { fpre: '3x3', frest: '60', ft: '3', fwd: [], fwarn: true },
-  read: { pages: '20' },
-  quit: { title: '', qdays: '30', qcost: '' },
-  fast: { jh: '16', jd: '5' },
-  cycle: { clen: '28', cdur: '5', bct: '', bch: '08:00' },
-  sleep: { smodeSono: 'hours', hours: '8', bed: '23:00', wake: '07:00', days: [0, 1, 2, 3, 4, 5, 6] },
-};
-
 type Props = { g: Habito | null; kind: string; inicial?: Partial<Form>; aoFim: (id: string | null) => void };
 
 export function FormHabito(p: Props) {
@@ -76,7 +57,7 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
   const aviso = useAviso();
   const hoje = hojeStr();
   const sozinho = dados.membros.length <= 1;
-  const [f, setF] = useState<Form>(() => (g ? formDe(g) : { kind, title: TIPOS[kind]?.pronto ? TIPOS[kind].l : '', priv: false, why: '', ...PADRAO[kind], ...inicial }));
+  const [f, setF] = useState<Form>(() => (g ? formDe(g) : { kind, title: TIPOS[kind]?.pronto ? TIPOS[kind].l : '', priv: false, why: '', ...PADRAO_FORM[kind], ...inicial }));
   const [erro, setErro] = useState<ErroForm | null>(null);
   const [nova, setNova] = useState('');
   const [prova, setProva] = useState(() => (f.exam ? curto(f.exam) : ''));

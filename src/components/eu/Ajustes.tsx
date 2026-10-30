@@ -235,7 +235,7 @@ export function OQueAvisar() {
       {dados.membros.length > 1 ? (
         <Grupo
           rotulo="A casa"
-          nota={p.notifyDone ? 'Quem mora com você recebe um resumo do que você concluiu no celular. A meta batida avisa na hora.' : 'Suas conclusões aparecem só no app (no sino), sem notificação no celular dos outros.'}>
+          nota={p.notifyDone ? 'Quem mora com você recebe um resumo do que você concluiu no celular. O desafio cumprido avisa na hora.' : 'Suas conclusões aparecem só no app (no sino), sem notificação no celular dos outros.'}>
           <LinhaChave titulo="Avisar quando eu concluir uma tarefa" ligado={p.notifyDone} aoMudar={concluir} />
         </Grupo>
       ) : null}

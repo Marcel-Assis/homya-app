@@ -5,6 +5,7 @@
    menu fica acesa enquanto ela está aberta. */
 import { useEffect, useImperativeHandle, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
+import { aoRolar, mostrarMais } from './rolagem';
 import { useNavigation, useRoute, useRouter, type Href } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,7 +19,7 @@ import { Icone } from './Icone';
 import { Texto } from './Texto';
 
 /* as abas do menu de baixo (os nomes das rotas) */
-export type AbaDoMenu = 'index' | 'eu' | 'casa' | 'dinheiro';
+export type AbaDoMenu = 'index' | 'eu' | 'metas' | 'casa' | 'dinheiro';
 
 type Props = {
   titulo: string;
@@ -54,6 +55,7 @@ export function Tela({ titulo, contexto, cabecalho, direita, voltar, aba, childr
   }, [rota.key, titulo]);
   useEffect(() => {
     const aoEntrar = () => {
+      mostrarMais();
       titulos.set(rota.key, titulo);
       const agora = chavesDo(nav.getState() as Caminho);
       if (voltar && !chegouVoltando(antes, agora)) sv.current?.scrollTo({ y: 0, animated: false });
@@ -71,7 +73,12 @@ export function Tela({ titulo, contexto, cabecalho, direita, voltar, aba, childr
     else if (voltar) sv.current?.scrollTo({ y: 0, animated: false });
   }, [params]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <ScrollView ref={sv} className="flex-1 bg-background" contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 110, paddingHorizontal: 16 }}>
+    <ScrollView
+      ref={sv}
+      onScroll={e => aoRolar(e.nativeEvent.contentOffset.y)}
+      scrollEventThrottle={32}
+      className="flex-1 bg-background"
+      contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 110 + 72, paddingHorizontal: 16 }}>
       <View className="min-h-toque flex-row items-center justify-between">
         {voltar ? (
           <Pressable

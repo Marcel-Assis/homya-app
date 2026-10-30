@@ -51,7 +51,7 @@ export type Progresso = {
   anel?: { pct: number; rotulo: string; aria: string };
 };
 
-export const FORA = ['save', 'debt', 'steps'];
+export const FORA = ['save', 'debt', 'steps', 'meta'];
 export const ehHabito = (g: { kind: string }) => !FORA.includes(g.kind);
 export const GPER: Record<string, [string, string, string]> = {
   day: ['Dia', 'hoje', 'por dia'],

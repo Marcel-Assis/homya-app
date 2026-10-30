@@ -9,7 +9,7 @@ test('criar tem 5 passos; sozinho(a) pula o nome da casa; o convite tem 2', () =
 
 test('sozinho(a), "Dividir as tarefas" não aparece e não vale, mesmo marcado antes', () => {
   expect(metasDe(true).map(m => m[0])).not.toContain('dividir');
-  expect(metasDe(false)).toHaveLength(8);
+  expect(metasDe(false)).toHaveLength(9);
   expect(metasLigadas(['dividir', 'mercado'], true)).toEqual(['mercado']);
   expect(NOMES_SOZINHO).toContain(nomePronto(true, 0.5));
 });
@@ -37,4 +37,10 @@ test('primeiros passos: na ordem das respostas, até 3, completados pelo padrão
 test('primeiros passos: o que não vale fica fora (dependente sem Dinheiro, dividir morando sozinho) e o feito vem marcado', () => {
   expect(primeirosPassos(['dividir', 'contas', 'gastos'], ctxP({ sozinho: true, dinheiro: false })).map(p => p.k)).toEqual(['lembrar', 'mercado']);
   expect(primeirosPassos([], ctxP({ tem: { ...nada, compras: true } })).map(p => p.feito)).toEqual([false, true, false]);
+});
+
+test('"Chegar a um objetivo grande" vira o primeiro passo de criar a meta, feito quando ela existe', () => {
+  const c = { sozinho: true, dinheiro: true, compras: true, habitos: true, tem: { tarefas: false, compras: false, contas: false, gastos: false, agenda: false, habito: false, juntar: false } };
+  expect(primeirosPassos(['grande'], c)[0]).toMatchObject({ k: 'grande', feito: false });
+  expect(primeirosPassos(['grande'], { ...c, tem: { ...c.tem, meta: true } })[0].feito).toBe(true);
 });

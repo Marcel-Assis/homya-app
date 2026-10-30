@@ -49,7 +49,7 @@ export function LinhaPedido({ p }: { p: Pedido }) {
       : p.k === 'voto' && p.v
       ? [
           [p.v.kind === 'goal' ? 'Concordo' : 'Tirar', async () => aviso(await votar(p.v!, true))],
-          [p.v.kind === 'goal' ? 'Prefiro a meta atual' : 'Manter', async () => aviso(await votar(p.v!, false))],
+          [p.v.kind === 'goal' ? 'Prefiro o desafio atual' : 'Manter', async () => aviso(await votar(p.v!, false))],
         ]
       : p.k === 'dupla' && p.m
         ? [
