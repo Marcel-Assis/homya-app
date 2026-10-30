@@ -165,8 +165,9 @@ Quando as contas existirem, nesta ordem:
    e subir a chave de conta de serviço do FCM v1 em `npx eas-cli credentials`. iPhone: o EAS cria a chave de avisos (APNs) sozinho
    no primeiro build, com o login da conta da Apple.
    O Team ID da Apple (conta individual "Marcel Assis") é `7TM5LPN2KV`: está no `app.json` (`ios.appleTeamId`) e no envio
-   do `eas.json`. O link de convite (homya.app/?convite=CÓDIGO) abre o app no iPhone pelo `apple-app-site-association` do
-   `casa-em-dia` (`ios.associatedDomains`); as boas-vindas já abrem em "Recebi um convite" com o código (`src/dados/conviteLink.ts`).
+   do `eas.json`. O link de convite (homya.app/?convite=CÓDIGO) abre o app no iPhone pelo
+   `public/.well-known/apple-app-site-association` (vai junto no `expo export` da web, que é o que fica no homya.app quando o
+   app novo lançar; `ios.associatedDomains`); as boas-vindas já abrem em "Recebi um convite" com o código (`src/dados/conviteLink.ts`).
 3. Aplicar a migração v156 nos dois projetos do Supabase e publicar a função `push` (com o "pode aplicar" do Marcel ou do Gus).
 4. `npx eas-cli build --profile teste --platform android` para o primeiro teste; depois `--profile producao` e
    `npx eas-cli submit --profile producao` (no Android vai como rascunho na faixa de teste interno).
