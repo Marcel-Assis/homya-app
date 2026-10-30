@@ -42,6 +42,9 @@ export default function Tarefas() {
   const [ideias, setIdeias] = useState(false);
   const [projetos, setProjetos] = useState(false);
   useEffect(() => {
+    if (de === 'casa') setFiltro('tudo'); // a linha Tarefas da Casa conta as de todos
+  }, [de]);
+  useEffect(() => {
     if (abrirPagina === 'projetos') setProjetos(true); // da busca do Anotar
     else if (abrirPagina === 'ideias') setIdeias(true);
     else if (abrirPagina === 'tarefa') setAlvo({ t: null }); // da grade do Criar
@@ -256,6 +259,8 @@ function Acompanhamento() {
   const A = useMemo(() => acompanhamentoDeTarefas(dados.conclusoes, eu ?? '', hoje), [dados.conclusoes, eu, hoje]);
   const atrasadas = useMemo(() => (eu ? filtrar(dados.tarefas, 'seu', eu, dados.membros).filter(t => venceu(t, hoje)).length : 0), [dados.tarefas, dados.membros, eu, hoje]);
   const junto = dados.membros.length > 1;
+  /* sem nenhuma tarefa feita por você, o acompanhamento seria só zeros: aparece depois da primeira (avaliação de iniciantes, 30/10) */
+  if (!dados.conclusoes.some(c => c.user_id === eu)) return null;
   return (
     <>
       <Grupo rotulo="Acompanhamento" brilho>

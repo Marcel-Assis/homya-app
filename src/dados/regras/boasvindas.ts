@@ -50,6 +50,26 @@ export const PRIMEIRO_PASSO: Record<Meta, [string, string]> = {
   grande: ['Criar a sua meta, em Metas', ''],
 };
 
+/* onde mora cada coisa que a pessoa escolheu (avaliação de iniciantes, 30/10): o resumo mostra o lugar no menu, para ela não
+   procurar Compras ou Hábitos numa aba que não existe. O + vale para todos e vem por último */
+export const ONDE_FICA: Record<Meta, [string, string]> = {
+  lembrar: ['Suas tarefas', 'no Hoje'],
+  dividir: ['Tarefas da casa', 'na Casa'],
+  mercado: ['Lista de compras', 'na Casa'],
+  contas: ['Contas do mês', 'em Dinheiro'],
+  gastos: ['Gastos do dia a dia', 'em Dinheiro'],
+  juntar: ['Juntar dinheiro', 'em Dinheiro'],
+  cuidar: ['Hábitos', 'no Eu'],
+  agenda: ['Compromissos', 'no Hoje'],
+  grande: ['Metas', 'em Metas'],
+};
+export const ondeFica = (metas: Meta[], sozinho: boolean): [string, string][] => {
+  const vistos = new Set<string>();
+  return [...metasLigadas(metas, sozinho).map(m => ONDE_FICA[m]), ['Criar qualquer coisa', 'no botão +'] as [string, string]].filter(([n]) =>
+    vistos.has(n) ? false : (vistos.add(n), true),
+  );
+};
+
 /* o resumo (ONB_RES): [chave, rótulo, as metas que trazem a linha (null: sempre), bloco do Hoje?]. Só o que o app novo tem:
    os blocos do Hoje que a pessoa liga (Editar Hoje), as 3 tarefas prontas e os pontos */
 export type ItemResumo = 'amanha' | 'mercado' | 'tres' | 'game';
@@ -59,6 +79,8 @@ export const RESUMO: [ItemResumo, string, Meta[] | null, boolean][] = [
   ['tres', '3 tarefas da casa para começar', ['dividir'], false],
   ['game', 'Pontos e prêmio da semana', null, false],
 ];
+/* a frase que explica os pontos, embaixo da chave (quem chega não sabe o que são) */
+export const NOTA_PONTOS = 'Cada tarefa feita dá pontos para a casa; vencer o desafio da semana libera o prêmio.';
 export const resumoDe = (metas: Meta[], sozinho: boolean) => {
   const on = metasLigadas(metas, sozinho);
   return RESUMO.filter(r => !r[2] || r[2].some(m => on.includes(m)));

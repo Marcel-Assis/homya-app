@@ -21,7 +21,9 @@ import { LinhaAtrasadas } from '@/components/tarefas/LinhaAtrasadas';
 import { useAcoesDaTarefa } from '@/components/tarefas/acoes';
 import { useTarefas } from '@/dados/tarefas';
 import { LinhaBloco, concluirBloco } from '@/components/tarefas/LinhaBloco';
-import { Abre, Anel, Capa, Grupo, Icone, Linha, LinhaItem, SetaQueGira, Texto, useAviso } from '@/components/ui';
+import { Abre, Anel, Capa, EtiquetaNovoLugar, Grupo, Icone, Linha, LinhaItem, SetaQueGira, Texto, useAviso, useNovoLugar } from '@/components/ui';
+import { OQueMudou } from '@/components/hoje/OQueMudou';
+import { useDicas } from '@/dados/dicas';
 import { Tela } from '@/components/ui/Tela';
 import { pedidosDoHoje } from '@/dados/regras/pedidos';
 import { MOEDAS } from '@/dados/regras/dinheiro';
@@ -220,6 +222,8 @@ export default function Hoje() {
   const telaCompras = useTela('compras');
   const precos = useMemo(() => ultimosPrecos(dados.itensIdas, dados.idas), [dados.itensIdas, dados.idas]);
   const verba = telaCompras.ligado('verba', true) ? sobraDaVerba(dados.mercado, totalCarrinho(dados.compras), dados.idas, hojeStr()) : null;
+  const novoTarefas = useNovoLugar('dicatarefas');
+  const { marcar: marcarDica } = useDicas();
   const mercado = linhaDoMercado(dados.mercado, dados.compras, precos, verba?.sobra ?? null, hojeStr());
 
   return (
@@ -267,6 +271,9 @@ export default function Hoje() {
         ) : null}
       </Capa>
 
+      {/* quem já usava o site: o que mudou de lugar, até o "Entendi" */}
+      <OQueMudou />
+
       {/* casa nova: os primeiros passos, que ensinam o Anotar */}
       {passos ? <PrimeirosPassos p={passos} /> : null}
 
@@ -312,8 +319,17 @@ export default function Hoje() {
             aoTocar={() => router.navigate('/compras')}
             rotuloTocar={`${mercado.titulo}: ${mercado.detalhe.join(', ')}. Abrir Compras`}
           />
+        ) : bloco('mercado') ? (
+          /* a lista vazia continua à vista: é o caminho mais curto para Compras, que mora na Casa (avaliação de iniciantes, 30/10) */
+          <Linha icone={ShoppingCart} titulo="Lista de compras" valor="vazia" aoTocar={() => router.navigate('/compras')} />
         ) : null}
-        <Linha icone={ListChecks} titulo="Suas tarefas" valor={String(filtrar(dados.tarefas, 'seu', eu ?? '', dados.membros).length)} aoTocar={() => router.navigate('/tarefas')} />
+        <Linha
+          icone={ListChecks}
+          titulo="Suas tarefas"
+          valor={String(filtrar(dados.tarefas, 'seu', eu ?? '', dados.membros).length)}
+          direita={novoTarefas ? <EtiquetaNovoLugar /> : null}
+          aoTocar={() => (novoTarefas && marcarDica('dicatarefas'), router.navigate('/tarefas'))}
+        />
         {P.resto.length ? <Linha icone={Bell} titulo="Para você responder" valor={String(P.n)} aoTocar={sino.abrir} /> : null}
         {/* o que já foi feito, recolhido na última linha dos atalhos */}
         {h?.feitas.length ? (

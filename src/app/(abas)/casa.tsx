@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ChevronRight, Copy, Plus, ShoppingCart, Sparkles, UserPlus, Vote } from 'lucide-react-native';
+import { ChevronRight, Copy, ListChecks, Plus, ShoppingCart, Sparkles, UserPlus, Vote } from 'lucide-react-native';
 import * as Clipboard from 'expo-clipboard';
 
 import { Avatar } from '@/components/Avatar';
@@ -13,7 +13,8 @@ import { IconeComodo } from '@/components/casa/IconeComodo';
 import { JanelaComodo, JanelaFaxina, JanelaMeta, JanelaVoto } from '@/components/casa/Janelas';
 import { CapaDaSemana } from '@/components/casa/CapaDaSemana';
 import { EditarLinhasDaCasa, MaisDaCasa } from '@/components/casa/Mais';
-import { Barra, Botao, FioDoAlto, Grupo, Icone, Linha, Texto, useAviso } from '@/components/ui';
+import { Barra, Botao, DicaUmaVez, EtiquetaNovoLugar, FioDoAlto, Grupo, Icone, Linha, SetaQueGira, Texto, useAviso, useNovoLugar } from '@/components/ui';
+import { useDicas } from '@/dados/dicas';
 import { Tela } from '@/components/ui/Tela';
 import { useCasa } from '@/dados/casa';
 import { useConvite } from '@/dados/convite';
@@ -23,6 +24,7 @@ import {
   ehDependente,
   emDia,
   haQuanto,
+  jogoComecou,
   metaParaGuardar,
   naCasa,
   PARADO_DIAS,
@@ -64,12 +66,15 @@ export default function Casa() {
   }, [guardar?.ws, guardar?.goal]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const { codigo: convite, mandar: convidar } = useConvite();
+  const novoCompras = useNovoLugar('dicacompras');
+  const { marcar } = useDicas();
 
   if (!casa || !ctx || !eu) return null;
   const nome = dados.casa.nome || casa.name;
   const eventos = naCasa(ctx, { compras: dados.compras, pagamentos: dados.pagamentos, contas: dados.contas, recados: dados.recados }, jogo).slice(0, 6);
   const fax = proximaFaxina(ctx);
   const naLista = dados.compras.filter(i => !i.checked).length;
+  const abertas = dados.tarefas.filter(t => t.status === 'open').length;
   const varias = dados.membros.length > 1;
 
   return (
@@ -84,14 +89,27 @@ export default function Casa() {
           {varias ? <Pilha ctx={ctx} /> : null}
         </View>
       }>
-      {jogo ? <CapaDaSemana ctx={ctx} aoTocar={() => setMeta(true)} /> : null}
+      {/* o placar só depois da primeira tarefa feita na casa (avaliação de iniciantes, 30/10): antes, "0 de 50" não diz nada */}
+      {jogo && jogoComecou(ctx) ? <CapaDaSemana ctx={ctx} aoTocar={() => setMeta(true)} /> : null}
 
-      <Comodos ctx={ctx} podeCasa={podeCasa} aoAbrir={id => (id === 'novo' ? setComodo(id) : router.navigate({ pathname: '/comodo/[id]', params: { id } }))} />
-
-      <Grupo>
-        <Linha icone={ShoppingCart} titulo="Lista de compras" valor={naLista ? `${naLista} ${naLista === 1 ? 'item' : 'itens'}` : ''} aoTocar={() => router.navigate('/compras')} />
+      {/* as listas da casa primeiro: Compras e Tarefas não estão no menu, então ficam no alto da Casa, antes dos cômodos */}
+      <DicaUmaVez chave="dicacompras" so="veterano" texto="A lista de compras e as tarefas da casa agora moram aqui, na Casa." />
+      <Grupo
+        nota={
+          jogo && !jogoComecou(ctx) ? 'Cada tarefa feita dá pontos para a casa. Vencer o desafio da semana libera o prêmio que vocês combinarem.' : undefined
+        }>
+        <Linha
+          icone={ShoppingCart}
+          titulo="Lista de compras"
+          valor={naLista ? `${naLista} ${naLista === 1 ? 'item' : 'itens'}` : 'vazia'}
+          direita={novoCompras ? <EtiquetaNovoLugar /> : null}
+          aoTocar={() => (novoCompras && marcar('dicacompras'), router.navigate('/compras'))}
+        />
+        <Linha icone={ListChecks} titulo="Tarefas" valor={abertas ? String(abertas) : 'nenhuma'} aoTocar={() => router.navigate({ pathname: '/tarefas', params: { de: 'casa' } })} />
         <Linha icone={Sparkles} titulo="Dia da faxina" valor={fax ? diaFalado(fax.due_date, ctx.hoje) : 'Marcar'} aoTocar={() => setFaxina(true)} />
       </Grupo>
+
+      <Comodos vazio={!abertas && !ctx.conclusoes.length} ctx={ctx} podeCasa={podeCasa} aoAbrir={id => (id === 'novo' ? setComodo(id) : router.navigate({ pathname: '/comodo/[id]', params: { id } }))} />
 
       {eventos.length ? (
         <Grupo rotulo="Na casa">
@@ -160,9 +178,27 @@ function Pilha({ ctx }: { ctx: CtxCasa }) {
 }
 
 /* os cômodos em três colunas, cada um com a sua cor: o ícone, o nome, quanto está em dia e o que pede ação */
-function Comodos({ ctx, podeCasa, aoAbrir }: { ctx: CtxCasa; podeCasa: boolean; aoAbrir: (id: string) => void }) {
+function Comodos({ ctx, podeCasa, aoAbrir, vazio }: { ctx: CtxCasa; podeCasa: boolean; aoAbrir: (id: string) => void; vazio: boolean }) {
   const { cores } = useTema();
+  const [aberto, setAberto] = useState(false);
   const L = comodosDe(ctx.info);
+  /* casa sem nenhuma tarefa: seis cartões "Sem tarefas" não dizem nada; uma linha que abre os cartões, e a frase do que eles mostram */
+  if (vazio && !aberto)
+    return (
+      <Grupo rotulo="Cômodos" nota="Ao criar uma tarefa, escolha o cômodo: o cartão dele mostra o que está em dia.">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: false }}
+          accessibilityLabel={`Ver os ${L.length} cômodos`}
+          onPress={() => setAberto(true)}
+          className="min-h-toque flex-row items-center gap-3 px-4 py-3 active:bg-accent">
+          <Texto className="flex-1" numberOfLines={1}>
+            {L.length > 2 ? `${L.slice(0, 2).map(r => r.n).join(', ')} e mais ${L.length - 2}` : L.map(r => r.n).join(' e ')}
+          </Texto>
+          <SetaQueGira aberta={false} />
+        </Pressable>
+      </Grupo>
+    );
   return (
     <View className="mb-6">
       <View className="mb-1 flex-row items-center justify-between pl-4">

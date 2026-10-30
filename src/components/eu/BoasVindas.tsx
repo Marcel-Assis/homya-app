@@ -25,7 +25,7 @@ import {
 } from 'lucide-react-native';
 
 import { Logo } from '@/components/Logo';
-import { Barra, Botao, Campo, Fichas, Grupo, Icone, IconeTile, LinhaChave, Texto } from '@/components/ui';
+import { Barra, Botao, Campo, Fichas, Grupo, Icone, IconeTile, Linha, LinhaChave, Texto } from '@/components/ui';
 import { comecarCasa } from '@/dados/boasvindas';
 import {
   COM_QUEM,
@@ -37,6 +37,8 @@ import {
   nomePronto,
   passosDe,
   PRIMEIRO_PASSO,
+  NOTA_PONTOS,
+  ondeFica,
   resumoDe,
   type Caminho,
   type ComQuem,
@@ -296,10 +298,22 @@ export function BoasVindas() {
             </View>
           </Grupo>
         ) : null}
+        <Grupo rotulo="Onde fica cada coisa">
+          {ondeFica(metas, sozinho).map(([n, onde]) => (
+            <Linha key={n} titulo={n} valor={onde} />
+          ))}
+        </Grupo>
         {grupos
           .filter(g => g[1].length)
           .map(([h, L], j, todos) => (
-            <Grupo key={h} rotulo={h} nota={j === todos.length - 1 ? 'Nada fica escondido: tudo continua no menu, e Seu perfil › Ajustes muda depois.' : undefined}>
+            <Grupo
+              key={h}
+              rotulo={h}
+              nota={
+                [L.some(l => l[0] === 'game') ? NOTA_PONTOS : '', j === todos.length - 1 ? 'Nada fica escondido: tudo continua no menu, e Seu perfil › Ajustes muda depois.' : '']
+                  .filter(Boolean)
+                  .join(' ') || undefined
+              }>
               {L.map(([k, l]) => (
                 <LinhaChave key={k} titulo={l} icone={IC_RES[k]} ligado={ligadoNoResumo(res, k, sozinho)} aoMudar={v => setRes(r => ({ ...r, [k]: v }))} />
               ))}

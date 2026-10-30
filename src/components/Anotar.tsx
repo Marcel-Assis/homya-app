@@ -7,7 +7,7 @@
    ali mesmo as opções (o hábito, quando há dois do mesmo tipo, o livro, a matéria) e os números (quanto e kcal, km e tempo…). */
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import { CalendarDays, CircleCheck, ClipboardList, Dumbbell, FileText, Flag, Fuel, GraduationCap, NotebookPen, PiggyBank, Plus, Receipt, Repeat, Salad, ShoppingCart, Sparkles, StickyNote, Wallet, type LucideIcon } from 'lucide-react-native';
+import { CalendarDays, ChevronDown, CircleCheck, ClipboardList, Dumbbell, FileText, Flag, Fuel, GraduationCap, NotebookPen, PiggyBank, Plus, Receipt, Repeat, Salad, ShoppingCart, Sparkles, StickyNote, Wallet, type LucideIcon } from 'lucide-react-native';
 
 import { JanelasDoCriar, useIrPara, useMostrar } from '@/components/Criar';
 import { Abre, Apertavel, Botao, Campo, Escolha, Fichas, Grupo, Icone, Janela, Linha, SetaQueGira, Texto, useAberta, useAviso } from '@/components/ui';
@@ -173,10 +173,12 @@ function JanelaAnotar({ aoFechar, aoIr, aoPlanos, inicial = '' }: { aoFechar: ()
                     accessibilityLabel={`${p.titulo}: ${NOME[p.tipo][0]}. Tocar para trocar o tipo`}
                     onPress={() => trocar(i)}
                     className="min-h-toque justify-center">
-                    <View className="rounded-full border border-input px-3 py-1">
+                    {/* o ▾ diz que o tipo é um botão que troca (avaliação de iniciantes, 30/10) */}
+                    <View className="flex-row items-center gap-1 rounded-full border border-input py-1 pl-3 pr-2">
                       <Texto estilo="detalhe" className="font-media">
                         {TIPOS_TODOS.find(t => t[0] === p.tipo)![1]}
                       </Texto>
+                      <Icone icone={ChevronDown} tamanho={14} cor="muted-foreground" />
                     </View>
                   </Pressable>
                 </View>
