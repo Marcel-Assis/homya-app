@@ -1,4 +1,4 @@
-/* O menu de baixo (MenuBrilho): Hoje, Eu, Metas no meio, Casa e Dinheiro, com os ícones próprios, e o + flutuante à direita. Compras abre pela Casa.
+/* O menu de baixo (MenuBrilho): Metas, Eu, Hoje no meio (a página inicial), Casa e Dinheiro, com os ícones próprios, e o + flutuante à direita. Compras abre pela Casa.
    As outras rotas são páginas dedicadas: o menu guarda o histórico, e o voltar delas recua pelo caminho que a pessoa fez.
    Trocar de aba é um fade curto (sem nada, com "reduzir movimento" ligado).
    Os dados da casa aberta, o Anotar (o +), a janela do sino e os avisos tocados valem para todas as abas. */

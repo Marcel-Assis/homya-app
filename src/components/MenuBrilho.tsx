@@ -1,4 +1,4 @@
-/* O menu de baixo, versão "Brilho" (escolha do Gus, 21/10): Hoje, Eu, Metas no meio (Gus, 30/10), Casa e Dinheiro, de ponta a ponta,
+/* O menu de baixo, versão "Brilho" (escolha do Gus, 21/10): Metas, Eu, Hoje no meio (Gus, 30/10; continua a página inicial), Casa e Dinheiro, de ponta a ponta,
    com fundo de vidro e linha fina em cima. Toda aba tem ícone e nome (Nielsen: reconhecer, não lembrar); a aberta ganha
    o ícone cheio com o degradê, o nome em branco e uma linha de degradê embaixo, então não depende só da cor.
    Ao abrir uma aba, o ícone dá um pulinho e a linha de degradê cresce do meio; o + encolhe um pouco ao toque (Movimento).
@@ -22,7 +22,7 @@ import { useTema } from '@/tema/TemaProvider';
 
 export const ALTURA_MENU = 70;
 
-const ORDEM = ['index', 'eu', 'metas', 'casa', 'dinheiro'];
+const ORDEM = ['metas', 'eu', 'index', 'casa', 'dinheiro'];
 const ICONE: Record<string, NomeIcone> = {
   index: 'hoje',
   eu: 'eu',
