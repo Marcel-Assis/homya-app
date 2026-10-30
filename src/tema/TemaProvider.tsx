@@ -15,7 +15,7 @@ type Tema = {
   prefModo: PrefModo;
   paleta: Paleta;
   cvd: Daltonismo;
-  /* o tema de cor (Eu › Aparência › Cores): as 4 cores do brilho e os degradês que saem delas */
+  /* o tema de cor (Seu perfil › Aparência › Cores): as 4 cores do brilho e os degradês que saem delas */
   temaCor: TemaCor;
   setTemaCor: (t: TemaCor) => void;
   setCvd: (d: Daltonismo) => void;

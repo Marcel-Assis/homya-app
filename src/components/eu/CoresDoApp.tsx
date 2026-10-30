@@ -1,4 +1,4 @@
-/* Eu › Aparência › Cores: os temas de cor (Gus 26/10). Cada um troca as 4 cores do brilho, e com elas todos os degradês do app
+/* Seu perfil › Aparência › Cores: os temas de cor (Gus 26/10). Cada um troca as 4 cores do brilho, e com elas todos os degradês do app
    (barras, anéis, gráficos, o sol da capa, o menu e o botão principal). A grade mostra a prévia de cada um: o degradê principal
    em cima e o quente embaixo, nas cores do modo aberto. Como os ícones coloridos, os que não são o Homya levam o selo do Plus no
    Grátis e abrem o convite; quem já escolheu continua com ele. */

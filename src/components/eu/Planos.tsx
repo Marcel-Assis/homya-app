@@ -24,7 +24,7 @@ export function JanelaPlanos({ aberta, motivo, aoFechar }: { aberta: boolean; mo
   );
 }
 
-/* o conteúdo, na janela e na página Eu › Homya Plus (app/(abas)/eu/plus.tsx); aoFim sai depois de assinar */
+/* o conteúdo, na janela e na página Seu perfil › Homya Plus (app/(abas)/eu/plus.tsx); aoFim sai depois de assinar */
 export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motivo?: string; aoFim: () => void }) {
   const aoFechar = aoFim;
   const { plano } = usePerfil();

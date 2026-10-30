@@ -1,4 +1,4 @@
-/* Eu › Ajuda, Novidades, Fale com a gente e Mensagens da equipe (SHEETS.help, news, feedback e replies do PWA).
+/* Seu perfil › Ajuda, Novidades, Fale com a gente e Mensagens da equipe (SHEETS.help, news, feedback e replies do PWA).
    Ajuda, Novidades e Mensagens são páginas (rotas em app/(abas)/eu); Fale com a gente é uma janela, porque escreve e sai.
    A Ajuda é uma busca só: "Como faço…" (o caminho e o Abrir, no lugar do Guia que aponta na tela) e as perguntas por assunto,
    que abrem na própria linha com o › que gira, como a Ajuda do iPhone. Os textos ficam em dados/regras/ajuda.ts. */
@@ -188,7 +188,7 @@ export function JanelaFale({ aberta, aoFechar }: { aberta: boolean; aoFechar: ()
         className="min-h-[140px] rounded-lg"
       />
       <Texto estilo="detalhe" tom="suave" className="mb-6 px-2">
-        {`Junto vão o seu apelido e e-mail${sessao?.user.email ? ` (${sessao.user.email})` : ''}, para a gente poder responder, e a versão do app (${versaoDoApp()}). A resposta chega em Eu › Mensagens da equipe.`}
+        {`Junto vão o seu apelido e e-mail${sessao?.user.email ? ` (${sessao.user.email})` : ''}, para a gente poder responder, e a versão do app (${versaoDoApp()}). A resposta chega em Seu perfil › Mensagens da equipe.`}
       </Texto>
       <Botao titulo="Enviar" onPress={enviar} />
     </Janela>

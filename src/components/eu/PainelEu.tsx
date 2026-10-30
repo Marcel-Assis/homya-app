@@ -112,9 +112,10 @@ function Aneis({ ativos, c, aoAbrir }: { ativos: Habito[]; c: Ctx; aoAbrir: (id:
               );
             })}
           </Svg>
-          {/* no centro, o número grande dos hábitos no alvo (o anel de fora) */}
+          {/* no centro, o número dos hábitos no alvo (o anel de fora); com os três anéis o vão do meio é pequeno (46 px), então o
+             número desce de tamanho para ficar com folga dentro do anel de dentro */}
           <View className="absolute inset-0 items-center justify-center" pointerEvents="none">
-            <Texto estilo="numero" className="text-capa-texto">
+            <Texto estilo={linhas.length < 3 ? 'numero' : `${feitos}/${ativos.length}`.length > 4 ? 'corpo' : 'titulo'} className="font-regular text-capa-texto">
               {`${feitos}/${ativos.length}`}
             </Texto>
           </View>

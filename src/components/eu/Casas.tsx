@@ -1,4 +1,4 @@
-/* Eu › Minhas casas (SHEETS.houses e addhouse do PWA): trocar a casa aberta neste aparelho, criar outra ou entrar com um
+/* Seu perfil › Minhas casas (SHEETS.houses e addhouse do PWA): trocar a casa aberta neste aparelho, criar outra ou entrar com um
    código (até 3 casas) e sair da casa aberta. É uma página (app/(abas)/eu/casas.tsx); criar, entrar e sair abrem numa janela,
    porque são um passo só. Sair não tem volta: a janela pede confirmação e diz o que acontece (a casa onde só tem você é apagada). */
 import { useState } from "react";

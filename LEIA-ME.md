@@ -117,9 +117,13 @@ As linhas da Casa que abrem uma página (`MaisDaCasa`, em `src/components/casa/M
 - As regras ficam em `src/dados/regras/` (`ligas.ts`, `pontos.ts`, `notas.ts`, `filmes.ts`, `editarCasa.ts`), testadas em
   `__tests__/`, e as gravações em `src/dados/` (`pontos.ts`, `notas.ts`, `filmes.ts`, `editarCasa.ts`).
 
-## O que chegou em Eu (ajuda, casas e conta)
+## Seu perfil (ajuda, casas e conta)
 
-- **Ajuda** (Eu › Ajuda): uma busca só, "Como faço…" (o caminho até lá e o Abrir) e as perguntas por assunto, que abrem na própria
+- **Seu perfil** (`app/(abas)/voce.tsx`, Gus 30/10): abre pela sua foto, no alto de toda aba (`VoceTopo`), como o "Seu perfil" do PWA.
+  Tem o cartão do perfil, Bordas, Homya Plus, Ajustes, Aparência, a ajuda e Sua conta. As páginas continuam em `/eu/...` e voltam para
+  ele; nenhuma acende a aba Eu, que fica só com o que é seu no dia a dia (hábitos, Sua semana, Seu mês, Minhas anotações, Respirar).
+
+- **Ajuda** (Seu perfil › Ajuda): uma busca só, "Como faço…" (o caminho até lá e o Abrir) e as perguntas por assunto, que abrem na própria
   linha. Os textos são do app novo (os do PWA apontam para abas que aqui não existem) e moram em `src/dados/regras/ajuda.ts`; a busca
   é a do PWA (cada palavra, sem acento, com os sinônimos simples). No fim, "Não achou? Fale com a gente".
 - **Novidades**: os avisos da equipe (`announcements`, os mesmos do site, sem os limitados à versão do site) e o que mudou em cada
@@ -128,8 +132,8 @@ As linhas da Casa que abrem uma página (`MaisDaCasa`, em `src/components/casa/M
   aparecem em Mensagens da equipe, com o número das não vistas (`feedback_seen`).
 - **Minhas casas**: trocar a casa aberta, criar outra ou entrar com código (até 3, `create_household` e `join_household`, a mesma peça
   `NovaCasa` da tela de quem ainda não tem casa) e sair da casa (`leave_household`, com a página que diz o que acontece).
-- **Alterar senha** (só quem entra com e-mail e senha), **Agenda no celular** (Eu › Ajustes: o link `webcal://` da função `agenda`, com
-  copiar, abrir e trocar) e **Compartilhar os preços das notas** (Eu › Ajustes › Compras, `set_share_prices`).
+- **Alterar senha** (só quem entra com e-mail e senha), **Agenda no celular** (Seu perfil › Ajustes: o link `webcal://` da função `agenda`, com
+  copiar, abrir e trocar) e **Compartilhar os preços das notas** (Seu perfil › Ajustes › Compras, `set_share_prices`).
 
 ## Boas-vindas e cores para daltonismo
 
@@ -139,7 +143,7 @@ As linhas da Casa que abrem uma página (`MaisDaCasa`, em `src/components/casa/M
   Ao terminar (`dados/boasvindas.ts`): cria a casa e grava pela fila morar sozinho(a) (`lives_alone`), Sem pontos (`set_hide`, que já vem
   desligado para quem mora sozinho(a)), os blocos do Hoje que a pessoa desligou (`set_tela`), as 3 tarefas prontas de quem quer dividir
   e as necessidades escolhidas no aparelho (`homya-metas-<casa>`), para os primeiros passos do Hoje.
-- **Cores para daltonismo** (Eu › Aparência): troca só as cores de estado (`coresDe(modo, paleta, cvd)` em `tema/tokens.ts`). Vermelho e verde:
+- **Cores para daltonismo** (Seu perfil › Aparência): troca só as cores de estado (`coresDe(modo, paleta, cvd)` em `tema/tokens.ts`). Vermelho e verde:
   feito azul, atrasado magenta. Azul e amarelo: atenção roxo, feito verde-azulado. Fica no aparelho, com o tema e a paleta.
 
 ## Para as lojas (fase 6)
@@ -149,11 +153,11 @@ O que já está pronto, sem as contas da Apple e do Google:
 - **Builds** (`eas.json`): `teste` (para instalar direto: APK no Android e, no iPhone, os aparelhos cadastrados) e `producao`
   (o pacote das lojas, com o número de versão contado pelo EAS). As variáveis `EXPO_PUBLIC_*` do `.env` vão no EAS, em
   Environment variables (`preview` para o teste, `production` para as lojas), nunca no repositório.
-- **Notificações**: Eu › Ajustes › Notificações liga os avisos neste celular (`src/dados/avisos.ts`). O aparelho grava o código da
+- **Notificações**: Seu perfil › Ajustes › Notificações liga os avisos neste celular (`src/dados/avisos.ts`). O aparelho grava o código da
   Expo pela fila (`save_app_push`, migração v156 do `casa-em-dia`) e a função `push` do banco manda a ele os mesmos avisos do site,
   com as mesmas regras. Tocar no aviso abre a aba e a casa dele (`src/dados/regras/avisos.ts`). Ao sair, o aparelho para de receber.
   Na web e no simulador, a linha diz "Pelo site".
-- **Privacidade e excluir o cadastro**: Eu › Sua conta tem Privacidade, Termos de uso e Excluir cadastro (a mesma função `account`
+- **Privacidade e excluir o cadastro**: Seu perfil › Sua conta tem Privacidade, Termos de uso e Excluir cadastro (a mesma função `account`
   do PWA; precisa de internet). O Google também pede o link https://homya.app/excluir-conta.html.
 - **Ficha das lojas**: os textos, o questionário de privacidade e a nota para a revisão em `lojas/ficha.md`.
 
@@ -170,7 +174,7 @@ Quando as contas existirem, nesta ordem:
 
 ## Assinatura pelas lojas (Homya Plus, pelo RevenueCat)
 
-No celular, a tela dos planos (Eu › Homya Plus) compra pela loja: a Apple e a Play cobram, o RevenueCat confirma, e a função
+No celular, a tela dos planos (Seu perfil › Homya Plus) compra pela loja: a Apple e a Play cobram, o RevenueCat confirma, e a função
 `revenuecat` do `casa-em-dia` grava o plano em `user_plans` (`tier` `plus`, fonte `apple` ou `play`). Desde 25/10 há um plano
 pago só, o Homya Plus (R$ 14,90 por mês ou R$ 119,90 por ano, 7 dias grátis). É por pessoa (Gus, 25/10): vale só para quem assinou,
 em todas as casas dela (até 3); quem mora junto e quer as análises assina o seu. O plano fica no cadastro, então vale no site e no outro celular. O que o admin deu (Fundador, cortesia) não é apagado pela loja. Os preços na tela vêm da loja; embaixo ficam
@@ -226,7 +230,7 @@ numa WebView com o endereço do homya.app; na web, no endereço aberto, que prec
 o widget do Homya › Hostnames; para testar, `localhost`). Fora da lista, o teste mostra "não vale neste endereço". Cada tentativa
 gasta o token, e o teste volta novo depois de cada envio.
 
-## Cores do app (Eu › Aparência › Cores)
+## Cores do app (Seu perfil › Aparência › Cores)
 - A grade **Cores** fica entre o Tema e o Ícone do app: Homya (o padrão, do brand book), Brasa (vermelho-brasa → laranja → dourado,
   com vinho no fundo) e Oceano (azul → ciano → verde-água, com marinho no fundo). Homya é livre; Brasa e Oceano, no Grátis com os
   planos ligados, levam o selo do Plus e abrem o convite (Gus, 26/10). Quem sai do Plus continua com as cores que já tinha. Fica só no aparelho.
@@ -234,7 +238,7 @@ gasta o token, e o teste volta novo depois de cada envio.
   barras, anéis, roscas, o sol das capas, o menu, a foto sem imagem e o botão principal seguem sozinhos. Na Brasa o texto do botão
   principal é preto. `__tests__/tokens.test.ts` confere o contraste AA de cada tema nos dois modos.
 
-## Ícone do app (Eu › Aparência)
+## Ícone do app (Seu perfil › Aparência)
 - A grade **Ícone do app** fica abaixo do Tema: Preto (o padrão do `app.json`), Branco, Sol, Noite, Índigo, Magenta, Ameixa e Laranja,
   todos com o H da marca sem nada dentro. Preto e Branco são livres; os coloridos, no Grátis com os planos ligados, levam o selo do
   Plus e abrem o convite (Gus, 26/10). Quem sai do Plus continua com o ícone que já tinha.
@@ -309,11 +313,11 @@ gasta o token, e o teste volta novo depois de cada envio.
   (`jejumEncerrado`, `info = { s, e }`). O alvo é de dias na semana que bateram a janela (`diasBatidos`). Sempre Só eu.
 - **Pedido "Como foi sua semana?"**: no dia de marcar, o sino pede a nota da semana (`k: 'semana'` em `regras/pedidos.ts`) e abre a
   janela da semana em Eu.
-- **Pausar por uns dias** (SHEETS.away do PWA, v140): Eu › Ajustes. Grava `set_away` (a sequência lê `perfil.pausas`) e pausa os seus
+- **Pausar por uns dias** (SHEETS.away do PWA, v140): Seu perfil › Ajustes. Grava `set_away` (a sequência lê `perfil.pausas`) e pausa os seus
   hábitos ativos até a data (`PausarDias` em `eu/Ajustes.tsx`, regras `novaPausa`/`pausaDeAgora` em `regras/pontos.ts`).
 - **Editar Compras** (listaedit do PWA, as mesmas chaves em `telas.compras`): no fim do Mercado, esconde o dia do mercado, a verba na
   linha, a previsão e as sugestões (`BLOCOS_COMPRAS`).
-- **Código de suporte** (`eu/Suporte.tsx`): Eu › Ajuda › Código de suporte (`create_support_code`, vale 24 horas).
+- **Código de suporte** (`eu/Suporte.tsx`): Seu perfil › Ajuda › Código de suporte (`create_support_code`, vale 24 horas).
 - **Outras listas**: repetir também a cada 15 dias.
 - **Pomodoro do estudo** (pomo e studyend do PWA): `dados/pomodoro.ts` guarda no aparelho e conta pelo relógio (`estadoPomodoro`);
   no celular marca o aviso da próxima troca de fase. Parar soma os minutos no dia em que começou e abre o "Como foi" (assunto e
@@ -321,7 +325,7 @@ gasta o token, e o teste volta novo depois de cada envio.
 - **Tempo de cada passo** (subTimed do PWA): com o cronômetro da tarefa ligado, marcar um passo guarda `s` e `at` (`marcarComTempo`).
 - **Pedir para alguém ver** (money_review, v143): `components/dinheiro/Revisao.tsx` na janela do gasto e da conta; o pedido e a
   resposta entram no sino (`pedidosRev`, k `revisao`), com Está certo · Comentar · Ok na linha.
-- **Baixar meus dados** (exportData do PWA): Eu › Sua conta; no site baixa o .json, no celular abre o Compartilhar (`meusDados`).
+- **Baixar meus dados** (exportData do PWA): Seu perfil › Sua conta; no site baixa o .json, no celular abre o Compartilhar (`meusDados`).
 - **Todo mês nos seus gastos** (Mobills, Rocket Money): em Dinheiro, o gasto que se repete por 2 meses ou mais com valor parecido
   vira sugestão de conta (`regras/assinaturas.ts`); "Não é" esconde neste aparelho.
 - **Limites do mês** (YNAB): com o Plano feito, Dinheiro mostra quanto ainda dá em cada tipo, e o Novo gasto diz "ainda dá R$ X".

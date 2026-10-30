@@ -1,5 +1,5 @@
 /* Criar casa ou entrar com o código de convite (create_household e join_household, as mesmas funções do banco que o PWA usa).
-   Usada na tela de quem ainda não tem casa (app/casas.tsx) e em Eu › Minhas casas. Como o SHEETS.addhouse do PWA: o seu emoji
+   Usada na tela de quem ainda não tem casa (app/casas.tsx) e em Seu perfil › Minhas casas. Como o SHEETS.addhouse do PWA: o seu emoji
    nessa casa (o avatar de quem não tem foto), o apelido e, ao criar, o nome (com ideias prontas) e o emoji da casa. */
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -19,7 +19,7 @@ import { supabase } from '@/dados/supabase';
 
 export type Modo = 'criar' | 'entrar';
 
-/* fixo: a janela já escolheu (Eu › Minhas casas › Criar casa), sem a troca no alto */
+/* fixo: a janela já escolheu (Seu perfil › Minhas casas › Criar casa), sem a troca no alto */
 export function NovaCasa({ inicial = 'criar', fixo, apelidoInicial = '', aoEntrar }: { inicial?: Modo; fixo?: boolean; apelidoInicial?: string; aoEntrar?: (modo: Modo) => void }) {
   const { recarregar, escolherCasa } = useSessao();
   const [modo, setModo] = useState<Modo>(inicial);
