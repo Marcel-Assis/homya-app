@@ -1,4 +1,4 @@
-/* Eu › Aparência › Ícone do app: a grade com a prévia de cada ícone, como nos apps do iPhone que têm ícone alternativo (o que decide
+/* Seu perfil › Aparência › Ícone do app: a grade com a prévia de cada ícone, como nos apps do iPhone que têm ícone alternativo (o que decide
    é ver o desenho, por isso a grade e não linhas). O escolhido ganha o contorno na cor da paleta. Os coloridos, no Grátis com os
    planos ligados, levam o selo do Plus e abrem o convite. Some onde o celular não troca o ícone (web, Expo Go). */
 import { useState } from 'react';

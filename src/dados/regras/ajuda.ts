@@ -56,7 +56,7 @@ export function acha(q: string, texto: string) {
 }
 
 /* ---------- "Como faço…": o caminho até lá e o toque que abre ---------- */
-export type Ir = '/' | '/eu' | '/casa' | '/dinheiro' | '/compras' | '/carro' | '/historico' | '/analises' | '/eu/ajustes' | '/eu/ajustes/pausa' | '/eu/ajustes/agenda' | '/eu/aparencia' | '/eu/casas';
+export type Ir = '/' | '/eu' | '/voce' | '/casa' | '/dinheiro' | '/compras' | '/carro' | '/historico' | '/analises' | '/eu/ajustes' | '/eu/ajustes/pausa' | '/eu/ajustes/agenda' | '/eu/aparencia' | '/eu/casas';
 export type ComoFaco = { id: string; t: string; onde: string; passos: string; ir?: Ir; kw?: string };
 
 export const COMO_FACO: ComoFaco[] = [
@@ -74,22 +74,22 @@ export const COMO_FACO: ComoFaco[] = [
   { id: 'jejum', t: 'Fazer jejum intermitente', onde: 'Eu › Novo hábito › Jejum intermitente', passos: 'Crie o hábito Jejum intermitente e escolha a janela (16:8 é ficar 16 horas sem comer e comer em 8) e quantos dias na semana. No hábito, toque em Começar o jejum na hora em que parou de comer (ou Há 1 h, Há 2 h). O relógio conta as horas e diz a que horas termina; quando comer, toque em Encerrar o jejum.' },
   { id: 'foradoplano', t: 'Anotar o que comeu fora do plano', onde: 'Eu › Dieta', passos: 'Abra a dieta e, em Fora do plano, escreva o que comeu (barra de proteína, whey): o Homya sugere da base de alimentos, com as kcal pela quantidade. Toque em Adicionar no dia: soma nas kcal de hoje e nas barras de proteína, carboidrato e gordura.' },
   { id: 'kcal', t: 'Ver as calorias de hoje contra o meu alvo', onde: 'Eu › Dieta › Editar', passos: 'Abra a dieta e toque em Editar, no fim. Em Alvo de kcal, escolha o objetivo e escreva peso, altura e idade (ou escreva o alvo). A dieta mostra as kcal e a proteína de hoje contra o alvo, e o treino e a corrida do dia somam a ele.', ir: '/eu', kw: 'calorias kcal alvo proteina dieta emagrecer perder ganhar peso comer refeicao' },
-  { id: 'pausar', t: 'Viajar sem perder a sequência', onde: 'Eu › Ajustes › Pausar por uns dias', passos: 'Em Eu, abra Ajustes e toque em Pausar por uns dias. Escolha por quanto tempo (até 30 dias): a sequência fica guardada e os seus hábitos saem do Hoje até a volta. Voltar agora encerra antes.', ir: '/eu/ajustes/pausa', kw: 'pausar viagem ferias doente folga sequencia dias seguidos' },
+  { id: 'pausar', t: 'Viajar sem perder a sequência', onde: 'Seu perfil › Ajustes › Pausar por uns dias', passos: 'Toque na sua foto, no alto, abra Ajustes e toque em Pausar por uns dias. Escolha por quanto tempo (até 30 dias): a sequência fica guardada e os seus hábitos saem do Hoje até a volta. Voltar agora encerra antes.', ir: '/eu/ajustes/pausa', kw: 'pausar viagem ferias doente folga sequencia dias seguidos' },
   { id: 'editarcompras', t: 'Esconder a previsão ou as sugestões das Compras', onde: 'Casa › Lista de compras › Editar', passos: 'No fim do Mercado, toque em Editar e desligue o que não quer ver: o dia do mercado, a verba, a previsão de gasto ou as sugestões. Só muda para você.', ir: '/compras', kw: 'editar compras esconder previsao sugestoes verba dia do mercado' },
   { id: 'pomodoro', t: 'Estudar com pomodoro', onde: 'Eu › Estudo', passos: 'Abra o hábito de estudo, escolha a matéria e toque em Começar pomodoro. O Homya conta o foco e a pausa (pode fechar o app); Parar e salvar soma o tempo e pergunta como foi: o assunto e as questões.', ir: '/eu', kw: 'pomodoro estudar foco pausa cronometro materia questoes concurso' },
   { id: 'pedirver', t: 'Pedir para alguém conferir um gasto ou uma conta', onde: 'Dinheiro › o gasto ou a conta', passos: 'Abra o gasto ou a conta e toque em Pedir para … ver. A pessoa responde no sino: Está certo ou um comentário.', ir: '/dinheiro', kw: 'conferir ver revisar gasto conta perguntar comentar' },
-  { id: 'baixardados', t: 'Baixar uma cópia dos meus dados', onde: 'Eu › Sua conta › Baixar meus dados', passos: 'Em Eu, na parte Sua conta, toque em Baixar meus dados. Sai um arquivo com as tarefas, compras, contas, gastos e hábitos.', ir: '/eu', kw: 'baixar exportar copia backup dados lgpd arquivo' },
+  { id: 'baixardados', t: 'Baixar uma cópia dos meus dados', onde: 'Seu perfil › Sua conta › Baixar meus dados', passos: 'Toque na sua foto, no alto, e, em Sua conta, em Baixar meus dados. Sai um arquivo com as tarefas, compras, contas, gastos e hábitos.', ir: '/voce', kw: 'baixar exportar copia backup dados lgpd arquivo' },
   { id: 'parar', t: 'Acompanhar quantos dias estou sem fumar (ou beber, ou outro vício)', onde: 'Eu › Novo hábito › Parar de…', passos: 'Em Eu, toque em Novo hábito e escolha Parar de…: o que você quer parar, quando parou e quanto gastava por dia. O cartão mostra os dias sem e o que sobrou no bolso; abra o hábito para guardar esse dinheiro num objetivo ou registrar uma recaída.', ir: '/eu', kw: 'parar fumar cigarro beber alcool vicio largar dias sem economia recaida' },
   { id: 'convidar', t: 'Convidar alguém para a casa', onde: 'Casa', passos: 'Na Casa, toque em Convidar para a casa. O celular abre o compartilhar com o link; a pessoa abre e entra direto.', ir: '/casa', kw: 'chamar morar junto codigo' },
-  { id: 'novacasa', t: 'Criar outra casa ou entrar com código', onde: 'Eu › Minhas casas', passos: 'Em Eu, toque em Minhas casas e depois em Criar casa ou Entrar com código. Você pode estar em até 3 casas.', ir: '/eu/casas', kw: 'casa nova codigo trocar' },
+  { id: 'novacasa', t: 'Criar outra casa ou entrar com código', onde: 'Seu perfil › Minhas casas', passos: 'Toque na sua foto, no alto, e em Minhas casas e depois em Criar casa ou Entrar com código. Você pode estar em até 3 casas.', ir: '/eu/casas', kw: 'casa nova codigo trocar' },
   { id: 'pix', t: 'Salvar a chave Pix para os acertos', onde: 'Dinheiro', passos: 'Em Dinheiro, na parte de acertos, toque em Sua chave Pix. Quem te deve vê a chave na hora de acertar.', ir: '/dinheiro', kw: 'pix acerto dividir' },
   { id: 'carro', t: 'Anotar um abastecimento', onde: 'Dinheiro › Carro ou moto', passos: 'Em Dinheiro, toque em Carro ou moto e depois em Abastecer. Também dá pelo +: "gasolina 200".', ir: '/carro', kw: 'gasolina etanol combustivel' },
-  { id: 'agenda', t: 'Ver os compromissos no calendário do celular', onde: 'Eu › Ajustes › Agenda no celular', passos: 'Em Eu › Ajustes, toque em Agenda no celular e copie o link. No iPhone, abra no Calendário; no Google Agenda, cole em Outras agendas › Do URL.', ir: '/eu/ajustes/agenda', kw: 'google iphone ical calendario' },
-  { id: 'aparencia', t: 'Usar o tema escuro', onde: 'Eu › Aparência', passos: 'Em Eu, toque em Aparência e escolha o tema: Automático, Claro ou Escuro.', ir: '/eu/aparencia', kw: 'cor escuro claro' },
-  { id: 'cores', t: 'Trocar as cores do app', onde: 'Eu › Aparência › Cores', passos: 'Em Eu, toque em Aparência e escolha as cores: Homya, Brasa ou Oceano. Os degradês, os gráficos e os botões mudam juntos. Brasa e Oceano ficam no Homya Plus.', ir: '/eu/aparencia', kw: 'cor cores tema degradê brasa oceano' },
-  { id: 'icone', t: 'Trocar o ícone do app', onde: 'Eu › Aparência › Ícone do app', passos: 'Em Eu, toque em Aparência e escolha o ícone na grade. O celular avisa da troca. Os coloridos ficam no Homya Plus; o Preto e o Branco são de todo mundo.', ir: '/eu/aparencia', kw: 'icone logo tela inicial' },
-  { id: 'esconder', t: 'Esconder Dinheiro, Hábitos ou os pontos', onde: 'Eu › Ajustes › O que você usa', passos: 'Em Eu › Ajustes, desligue a parte que você não usa. Some só para você; nada é apagado.', ir: '/eu/ajustes', kw: 'desligar esconder pontos ranking' },
-  { id: 'senha', t: 'Trocar a senha', onde: 'Eu › Sua conta › Alterar senha', passos: 'Em Eu, na parte Sua conta, toque em Alterar senha. Quem entra pelo Google troca a senha no Google.', ir: '/eu', kw: 'senha trocar mudar' },
+  { id: 'agenda', t: 'Ver os compromissos no calendário do celular', onde: 'Seu perfil › Ajustes › Agenda no celular', passos: 'Toque na sua foto, no alto, abra Ajustes e toque em Agenda no celular e copie o link. No iPhone, abra no Calendário; no Google Agenda, cole em Outras agendas › Do URL.', ir: '/eu/ajustes/agenda', kw: 'google iphone ical calendario' },
+  { id: 'aparencia', t: 'Usar o tema escuro', onde: 'Seu perfil › Aparência', passos: 'Toque na sua foto, no alto, e em Aparência, e escolha o tema: Automático, Claro ou Escuro.', ir: '/eu/aparencia', kw: 'cor escuro claro' },
+  { id: 'cores', t: 'Trocar as cores do app', onde: 'Seu perfil › Aparência › Cores', passos: 'Toque na sua foto, no alto, e em Aparência, e escolha as cores: Homya, Brasa ou Oceano. Os degradês, os gráficos e os botões mudam juntos. Brasa e Oceano ficam no Homya Plus.', ir: '/eu/aparencia', kw: 'cor cores tema degradê brasa oceano' },
+  { id: 'icone', t: 'Trocar o ícone do app', onde: 'Seu perfil › Aparência › Ícone do app', passos: 'Toque na sua foto, no alto, e em Aparência, e escolha o ícone na grade. O celular avisa da troca. Os coloridos ficam no Homya Plus; o Preto e o Branco são de todo mundo.', ir: '/eu/aparencia', kw: 'icone logo tela inicial' },
+  { id: 'esconder', t: 'Esconder Dinheiro, Hábitos ou os pontos', onde: 'Seu perfil › Ajustes › O que você usa', passos: 'Toque na sua foto, no alto, abra Ajustes e desligue a parte que você não usa. Some só para você; nada é apagado.', ir: '/eu/ajustes', kw: 'desligar esconder pontos ranking' },
+  { id: 'senha', t: 'Trocar a senha', onde: 'Seu perfil › Sua conta › Alterar senha', passos: 'Toque na sua foto, no alto, e, em Sua conta, em Alterar senha. Quem entra pelo Google troca a senha no Google.', ir: '/voce', kw: 'senha trocar mudar' },
 ];
 
 /* ---------- perguntas frequentes, por assunto ---------- */
@@ -103,8 +103,8 @@ export const FAQ: Assunto[] = [
       ['O que aparece no Hoje?', 'No alto, a capa Agora mostra uma coisa só: o que venceu, senão o próximo com hora, senão o primeiro do dia. Embaixo, em Depois, o resto do seu dia numa lista. O Hoje mostra só o que é seu: a tarefa e a conta de outra pessoa ficam na Casa e em Dinheiro.'],
       ['Como anoto alguma coisa?', 'Toque no + do meio do menu e escreva do seu jeito: "leite, luz dia 10, lixo terça". O Homya separa por vírgula e "e", diz o que entendeu (compra, conta, tarefa, compromisso, gasto) e você toca no tipo para trocar antes de gravar. O que já está na lista ou em Dinheiro não entra de novo.'],
       ['Excluí algo sem querer. Dá para voltar?', 'Sim. Ao excluir ou concluir, aparece embaixo um aviso com Desfazer por alguns segundos: toque nele e tudo volta como estava. Só o que não tem volta, como sair da casa ou excluir o cadastro, pede confirmação.'],
-      ['Dá para mudar o ícone do Homya no celular?', 'Dá. Em Eu › Aparência, escolha o ícone na grade: Preto, Branco ou um dos coloridos do Homya Plus. O celular avisa da troca (no Android, o app fecha e abre de novo). Vale só neste celular; quem sai do Plus continua com o ícone que já tinha.'],
-      ['Dá para trocar as cores do app?', 'Dá. Em Eu › Aparência › Cores, escolha Homya, Brasa (do vermelho ao dourado) ou Oceano (do azul ao verde-água). Os degradês das barras, dos anéis e dos gráficos, o menu e os botões mudam juntos. Brasa e Oceano ficam no Homya Plus; vale só neste celular, e quem sai do Plus continua com as cores que já tinha.'],
+      ['Dá para mudar o ícone do Homya no celular?', 'Dá. Em Seu perfil › Aparência, escolha o ícone na grade: Preto, Branco ou um dos coloridos do Homya Plus. O celular avisa da troca (no Android, o app fecha e abre de novo). Vale só neste celular; quem sai do Plus continua com o ícone que já tinha.'],
+      ['Dá para trocar as cores do app?', 'Dá. Em Seu perfil › Aparência › Cores, escolha Homya, Brasa (do vermelho ao dourado) ou Oceano (do azul ao verde-água). Os degradês das barras, dos anéis e dos gráficos, o menu e os botões mudam juntos. Brasa e Oceano ficam no Homya Plus; vale só neste celular, e quem sai do Plus continua com as cores que já tinha.'],
       ['Funciona sem internet?', 'Sim. O que você faz aparece na hora e fica guardado no celular; no alto aparece "Sem internet" com quantas mudanças estão esperando. Quando a conexão volta, tudo vai sozinho para a casa.'],
       ['Onde estão as Compras?', 'Dentro da Casa, na linha Lista de compras. O Hoje também mostra a linha Mercado quando há itens na lista.'],
       ['Anotei um item que já estava na lista. E agora?', 'O app não repete o item: o aviso mostra a quantidade que já está na lista e oferece Somar (2 kg + 1 kg vira 3 kg). Unidades diferentes, como kg e g, não somam.'],
@@ -121,7 +121,7 @@ export const FAQ: Assunto[] = [
     t: 'Casa e pessoas',
     qs: [
       ['Como convido alguém para a minha casa?', 'Na Casa, toque em Convidar para a casa. O celular abre o compartilhar com um link: a pessoa abre, faz o cadastro e entra direto. Também dá para mandar o Código da casa, que ela usa em Entrar com código.'],
-      ['Posso estar em mais de uma casa?', 'Pode, em até 3, com o mesmo cadastro. Em Eu › Minhas casas você troca a casa aberta, cria outra ou entra com um código. A casa aberta vale só neste aparelho.'],
+      ['Posso estar em mais de uma casa?', 'Pode, em até 3, com o mesmo cadastro. Em Seu perfil › Minhas casas você troca a casa aberta, cria outra ou entra com um código. A casa aberta vale só neste aparelho.'],
       ['O que acontece se eu sair da casa?', 'Você deixa de ver as tarefas, compras e contas dela; para voltar, precisa de um novo convite. Se você é a única pessoa da casa, ela é apagada com tudo dentro.'],
       ['O que é o cadeado?', 'Mostra o que é só seu: ninguém da casa vê. O que é da casa é o normal e não leva marca.'],
     ],
@@ -158,17 +158,18 @@ export const FAQ: Assunto[] = [
     t: 'Pontos e ranking',
     qs: [
       ['Como funcionam os pontos?', 'Cada tarefa feita vale pontos para você e para a meta da semana da casa. O nível é o que você juntou desde o começo e nunca cai. Na Casa, Pontos e prêmios mostra a liga, a missão em dupla e a loja de prêmios.'],
-      ['Não quero pontos. Dá para desligar?', 'Dá. Em Eu › Ajustes › O que você usa, desligue Pontos e ranking. Some só para você, e o Homya fica uma lista calma.'],
+      ['Não quero pontos. Dá para desligar?', 'Dá. Em Seu perfil › Ajustes › O que você usa, desligue Pontos e ranking. Some só para você, e o Homya fica uma lista calma.'],
     ],
   },
   {
     t: 'Cadastro e privacidade',
     qs: [
-      ['Como troco a senha?', 'Em Eu › Sua conta › Alterar senha. Quem entra pelo Google não tem senha no Homya: troca a do Google.'],
-      ['O que é compartilhar os preços das notas?', 'Ao ler uma nota fiscal, o preço de cada item fica guardado para aquele mercado, sem o seu nome nem o da casa, para quem compra na mesma cidade comparar. Desligue em Eu › Ajustes › Compras, e os preços ficam só com a casa.'],
-      ['Como excluo meu cadastro?', 'Em Eu › Sua conta › Excluir cadastro. Antes de confirmar, a janela diz tudo o que some. Não tem volta.'],
-      ['A equipe pediu um código de suporte. Onde gero?', 'Em Eu › Ajuda, no fim, toque em Código de suporte e em Gerar código. Ele vale 24 horas e deixa a equipe ver só dados técnicos da casa (versão, erros e quantidades), nunca nomes, itens ou valores.'],
-      ['Encontrei um problema. Como aviso?', 'Em Eu › Fale com a gente, escolha Problema e conte o que aconteceu e em qual tela. A resposta, se houver, chega em Eu › Mensagens da equipe.'],
+      ['Onde ficam os ajustes, a ajuda e o meu cadastro?', 'Na sua foto, no alto de toda aba. Ela abre Seu perfil: o perfil e as bordas, Ajustes, Aparência, Ajuda, Minhas casas e Sua conta. O Eu fica só com os seus hábitos, a sua semana e as suas anotações.'],
+      ['Como troco a senha?', 'Em Seu perfil › Sua conta › Alterar senha. Quem entra pelo Google não tem senha no Homya: troca a do Google.'],
+      ['O que é compartilhar os preços das notas?', 'Ao ler uma nota fiscal, o preço de cada item fica guardado para aquele mercado, sem o seu nome nem o da casa, para quem compra na mesma cidade comparar. Desligue em Seu perfil › Ajustes › Compras, e os preços ficam só com a casa.'],
+      ['Como excluo meu cadastro?', 'Em Seu perfil › Sua conta › Excluir cadastro. Antes de confirmar, a janela diz tudo o que some. Não tem volta.'],
+      ['A equipe pediu um código de suporte. Onde gero?', 'Em Seu perfil › Ajuda, no fim, toque em Código de suporte e em Gerar código. Ele vale 24 horas e deixa a equipe ver só dados técnicos da casa (versão, erros e quantidades), nunca nomes, itens ou valores.'],
+      ['Encontrei um problema. Como aviso?', 'Em Seu perfil › Fale com a gente, escolha Problema e conte o que aconteceu e em qual tela. A resposta, se houver, chega em Seu perfil › Mensagens da equipe.'],
     ],
   },
 ];

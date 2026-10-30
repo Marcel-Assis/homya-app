@@ -1,4 +1,4 @@
-/* Eu › Homya Plus: a página dos planos, sempre no escuro com a paleta da pessoa (como a janela das travas) */
+/* Seu perfil › Homya Plus: a página dos planos, sempre no escuro com a paleta da pessoa (como a janela das travas) */
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 
@@ -11,8 +11,8 @@ function NoEscuro() {
   const { estilo } = useTema();
   return (
     <View style={estilo} className="flex-1 bg-background">
-      <Tela titulo="Homya Plus" voltar={['Eu', '/eu']} aba="eu">
-        <Planos aoFim={() => (router.canGoBack() ? router.back() : router.navigate('/eu'))} />
+      <Tela titulo="Homya Plus" voltar={['Seu perfil', '/voce']}>
+        <Planos aoFim={() => (router.canGoBack() ? router.back() : router.navigate('/voce'))} />
       </Tela>
     </View>
   );

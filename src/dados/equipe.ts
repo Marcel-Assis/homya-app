@@ -1,4 +1,4 @@
-/* Eu › Ajuda: os avisos da equipe (announcements) e as respostas às sugestões (feedback), o que é novo desde a última visita,
+/* Seu perfil › Ajuda: os avisos da equipe (announcements) e as respostas às sugestões (feedback), o que é novo desde a última visita,
    Fale com a gente, Alterar senha, Agenda no celular e Compartilhar os preços das notas. As mesmas tabelas e funções do PWA
    (js/settings.js e js/compromissos.js). Mandar a sugestão e as chaves vão pela fila; a senha e o link da agenda precisam da
    resposta do servidor, então esperam (como no PWA). */

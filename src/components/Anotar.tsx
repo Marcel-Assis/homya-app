@@ -106,7 +106,7 @@ function JanelaAnotar({ aoFechar, aoIr, aoPlanos, inicial = '' }: { aoFechar: ()
     const deFora = partes.filter((_, i) => fora.has(i)).map(p => p.titulo);
     /* a anotação diz onde ficou e leva até lá (Ver), como o "Ver" do aviso do PWA */
     const so = novas.every(p => p.tipo === 'nota');
-    aviso(deFora.length ? `${msg}. ${deFora.join(', ')} ficou de fora: chegou ao limite do Grátis (Eu › Homya Plus)` : so ? `${msg}, só sua, em Anotações` : msg, {
+    aviso(deFora.length ? `${msg}. ${deFora.join(', ')} ficou de fora: chegou ao limite do Grátis (Seu perfil › Homya Plus)` : so ? `${msg}, só sua, em Anotações` : msg, {
       desfazer: () => (r.desfazer(), rh?.desfazer()),
       ...(so ? { alt: ['Ver', () => aoIr({ rota: '/notas?v=mine' })] as [string, () => void] } : {}),
     });
