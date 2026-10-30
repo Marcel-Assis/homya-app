@@ -12,6 +12,8 @@ import { useDados } from '@/dados/dados';
 import { lojaComprar, lojaDisponivel, lojaGerenciar, lojaPacotes, lojaRestaurar, type Pacote } from '@/dados/loja';
 import { nivelDaLoja, pacoteDe, precoDaLoja, temTeste, type Periodo } from '@/dados/regras/loja';
 import { usePerfil } from '@/dados/perfil';
+import { medir } from '@/dados/uso';
+import { portaDoPlus } from '@/dados/uso-regras';
 import { economiaDoAnual, PLAN_FAQ, PLAN_GRATIS, PLAN_MONEY, PLAN_NAME, PLAN_PITCH, PLAN_PLUS, PLAN_TRIAL, type Nivel } from '@/dados/regras/planos';
 import { brl } from '@/lib/datas';
 
@@ -38,6 +40,10 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
   useEffect(() => {
     if (ativo && loja && !pacotes) lojaPacotes().then(setPacotes);
   }, [ativo, loja, pacotes]);
+  /* para o painel (Marketing › Homya Plus): abriu, e por qual porta */
+  useEffect(() => {
+    if (ativo) medir('planos', { k: portaDoPlus(motivo) });
+  }, [ativo]); // eslint-disable-line react-hooks/exhaustive-deps
   /* o servidor grava o plano quando a loja confirma; relê logo e mais uma vez, para o aviso chegar */
   const pronto = (n: Nivel) => {
     recarregar();
@@ -49,6 +55,7 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
   };
   const testar = async () => {
     const t = 'plus';
+    medir('plan_want', { v: t, per });
     const p = pacoteDe(pacotes, per);
     if (!loja || !p) {
       aoFechar();
