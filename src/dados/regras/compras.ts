@@ -636,7 +636,7 @@ const gtinNota = (c: string | null) => {
 };
 export function lerTextoDaNota(txt: string): (Nota & { items: ItemNota[] }) | null {
   const s = String(txt || '').replace(/\r/g, '').replace(/[ \t\u00a0]+/g, ' ').slice(0, 60000);
-  const re = /\(\s*C[óo]digo\s*:?\s*(\d*)\s*\)\s*(?:Qtde\.?\s*:\s*([\d.,]+)\s*UN\s*:\s*([A-Za-z]+)\s*Vl\.?\s*Unit\.?\s*:\s*([\d.,]+)\s*Vl\.?\s*Total\s*:?\s*([\d.,]+)|Qtde\s+total\s+de\s+[íi]tens\s*:\s*([\d.,]+)\s*UN\s*:\s*([A-Za-z]+)\s*Valor\s+total\s+R\$\s*:?\s*(?:R\$)?\s*([\d.,]+))/gi;
+  const re = /\(\s*C[óo]digo\s*:?\s*(\d*)\s*\)\s*(?:Qtde\.?\s*:\s*([\d.,]+)\s*UN\s*:\s*([A-Za-z]+)\d*\s*Vl\.?\s*Unit\.?\s*:\s*([\d.,]+)\s*Vl\.?\s*Total\s*:?\s*([\d.,]+)|Qtde\s+total\s+de\s+[íi]tens\s*:\s*([\d.,]+)\s*UN\s*:\s*([A-Za-z]+)\s*Valor\s+total\s+R\$\s*:?\s*(?:R\$)?\s*([\d.,]+))/gi;
   const items: ItemNota[] = [];
   let at = 0, m: RegExpExecArray | null;
   while ((m = re.exec(s)) && items.length < 300) {

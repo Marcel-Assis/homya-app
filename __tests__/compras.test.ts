@@ -433,5 +433,8 @@ Emissão: 14/10/2026 18:22:33`);
   expect(sp?.items[1].ean).toBe('7891000100103');
   const mg = lerTextoDaNota('TOMATE ITALIANO (Código: 123) Qtde total de ítens: 0.8150 UN: KG Valor total R$: R$ 7,33\nARROZ 5KG (Código: 9) Qtde total de ítens: 1.0000 UN: UN Valor total R$: R$ 27,90');
   expect(mg?.items.map(i => [i.name, i.qty, i.total])).toEqual([['TOMATE ITALIANO', 0.815, 7.33], ['ARROZ 5KG', 1, 27.9]]);
+  // RJ: unidade com número colado ("UN: UN0001Vl. Unit.") e o código quebrando a linha
+  const rj = lerTextoDaNota('ROSQUINHA MABEL BANANA E CANELA 300G (Código: 24268 )\nQtde.:1 UN: UN0001Vl. Unit.: 5,99\tVl. Total\n5,99\nGOMA MASCAR TRIDENT MELANCIA 8G (Código:\n21805 )\nQtde.:1 UN: UN0001Vl. Unit.: 3,99\tVl. Total\n3,99\nValor a pagar R$: 9,98');
+  expect(rj?.items.map(i => [i.name, i.unit, i.total])).toEqual([['ROSQUINHA MABEL BANANA E CANELA 300G', 'un', 5.99], ['GOMA MASCAR TRIDENT MELANCIA 8G', 'un', 3.99]]);
   expect(lerTextoDaNota('texto qualquer')).toBeNull();
 });
