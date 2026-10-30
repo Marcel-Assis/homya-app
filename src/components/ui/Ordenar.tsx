@@ -6,6 +6,7 @@ import { Animated, PanResponder, Pressable, View } from 'react-native';
 import { GripVertical } from 'lucide-react-native';
 
 import { mover } from '@/dados/regras/ordem';
+import { useTema } from '@/tema/TemaProvider';
 import { Icone } from './Icone';
 import { Texto } from './Texto';
 
@@ -37,6 +38,7 @@ export function TituloComAcao({ rotulo, children }: { rotulo: string; children: 
 type Item = { id: string; titulo: string };
 
 export function ListaOrdenar({ itens, aoMudar }: { itens: Item[]; aoMudar: (ids: string[]) => void }) {
+  const { cores } = useTema();
   const [ids, setIds] = useState(() => itens.map(x => x.id));
   const chaveItens = itens.map(x => x.id).join();
   useEffect(() => setIds(itens.map(x => x.id)), [chaveItens]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -103,8 +105,8 @@ export function ListaOrdenar({ itens, aoMudar }: { itens: Item[]; aoMudar: (ids:
               { name: 'descer', label: 'Descer' },
             ]}
             onAccessibilityAction={e => passo(e.nativeEvent.actionName === 'subir' ? -1 : 1)}
-            style={arrastando === id ? { transform: [{ translateY: dy }], zIndex: 2 } : undefined}
-            className={arrastando === id ? 'bg-accent' : 'bg-card'}>
+            /* o Animated não lê className no iPhone: o fundo vai no style */
+            style={arrastando === id ? { transform: [{ translateY: dy }], zIndex: 2, backgroundColor: cores.accent } : { backgroundColor: cores.card }}>
             {i > 0 ? <View className="ml-4 h-px bg-border" /> : null}
             <View style={{ height: ALTURA - (i > 0 ? 1 : 0) }} className="flex-row items-center pl-4">
               <Texto className="flex-1" numberOfLines={1}>

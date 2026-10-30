@@ -3,7 +3,7 @@
    Quem pediu menos movimento no aparelho (iPhone: Acessibilidade › Movimento; Android: Remover animações) vê tudo parado:
    o Reanimated pula para o fim sozinho (ReduceMotion.System, o padrão), e o que não é Reanimated pergunta a useMenosMovimento. */
 import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
-import { AccessibilityInfo, Pressable, type PressableProps } from 'react-native';
+import { AccessibilityInfo, Pressable, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import { cssInterop } from 'nativewind';
 import Animated, { Easing, FadeIn, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { ChevronDown, ChevronRight } from 'lucide-react-native';
@@ -59,14 +59,21 @@ export function useAperto(quanto = 0.97) {
   };
 }
 
-/* um Pressable que aperta: o mesmo toque e a mesma classe, com a escala junto (o botão, o + do menu) */
+/* um Pressable que aperta: o mesmo toque e a mesma classe, com a escala junto (o botão, o + do menu).
+   No iPhone e no Android, o NativeWind junta a classe e o style num objeto só; com o estilo animado dentro, o Reanimated
+   jogava o objeto inteiro fora e o botão ficava sem forma (sem borda redonda, altura e espaço; o 1º build do TestFlight).
+   Por isso a classe vira um style à parte (classeEstilo) e chega ao Pressable animado numa lista, separada da escala. */
 const PressableAnimado = Animated.createAnimatedComponent(Pressable);
-cssInterop(PressableAnimado, { className: 'style' });
+type PropsDoAperto = PressableProps & { classeEstilo?: StyleProp<ViewStyle> };
+const PressableComClasse = cssInterop(
+  ({ classeEstilo, style, ...p }: PropsDoAperto) => <PressableAnimado {...p} style={[classeEstilo, style as StyleProp<ViewStyle>]} />,
+  { className: 'classeEstilo' },
+);
 
 export function Apertavel({ quanto, style, onPressIn, onPressOut, ...p }: PressableProps & { quanto?: number; className?: string }) {
   const a = useAperto(quanto);
   return (
-    <PressableAnimado
+    <PressableComClasse
       {...p}
       style={[style as object, a.estilo]}
       onPressIn={e => {
