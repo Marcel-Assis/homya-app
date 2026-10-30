@@ -59,16 +59,22 @@ export function useAperto(quanto = 0.97) {
   };
 }
 
-/* um Pressable que aperta: o mesmo toque e a mesma classe, com a escala junto (o botão, o + do menu) */
+/* um Pressable que aperta: o mesmo toque e a mesma classe, com a escala junto (o botão, o + do menu).
+   A classe vira estilo antes, e só então a escala entra (estiloAnimado): no iPhone e no Android, o NativeWind juntava os dois
+   num objeto só, o Reanimated o tomava inteiro pela escala e o botão perdia a classe (sem cantos, sem margem, texto fora do centro). */
 const PressableAnimado = Animated.createAnimatedComponent(Pressable);
-cssInterop(PressableAnimado, { className: 'style' });
+function PressableComEscala({ style, estiloAnimado, ...p }: PressableProps & { estiloAnimado: object }) {
+  return <PressableAnimado {...p} style={[style as object, estiloAnimado]} />;
+}
+cssInterop(PressableComEscala, { className: 'style' });
 
 export function Apertavel({ quanto, style, onPressIn, onPressOut, ...p }: PressableProps & { quanto?: number; className?: string }) {
   const a = useAperto(quanto);
   return (
-    <PressableAnimado
+    <PressableComEscala
       {...p}
-      style={[style as object, a.estilo]}
+      style={style}
+      estiloAnimado={a.estilo}
       onPressIn={e => {
         a.aoEncostar();
         onPressIn?.(e);
