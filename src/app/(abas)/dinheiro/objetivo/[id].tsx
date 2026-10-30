@@ -11,6 +11,7 @@ import { Tela } from '@/components/ui/Tela';
 import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
 import { CapaNumero, Maiuscula, mesCurto } from '@/components/dinheiro/Paginas';
+import { FazParteDe } from '@/components/metas/FazParteDe';
 import { JanelaEditarObjetivo, JanelaLancar, Lancamentos, SemLancamentos, useGuardar } from '@/components/dinheiro/Guardar';
 import { useDados } from '@/dados/dados';
 import { lerValor } from '@/dados/regras/compras';
@@ -80,6 +81,7 @@ export default function PaginaObjetivo() {
         ) : undefined
       }>
       <CapaNumero {...capa} />
+      <FazParteDe id={g.id} />
       <View className="mb-4">
         <Barra pct={P.pct} rotulo={`${pct}% de ${brl(P.alvo)}`} />
       </View>

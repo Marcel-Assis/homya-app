@@ -6,15 +6,14 @@ import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Flag, LayoutGrid, Plus } from 'lucide-react-native';
 
-import { JanelaModelos } from '@/components/metas/Modelos';
+import { JanelaModelos, MODELO_LIVRE } from '@/components/metas/Modelos';
 
 import { Anel, Grupo, Linha, Texto, Vazio } from '@/components/ui';
 import { FioDoAlto } from '@/components/ui/Brilho';
 import { Tela } from '@/components/ui/Tela';
 import { useDados } from '@/dados/dados';
-import { useMetas } from '@/dados/metas';
+import { useMetas, useMeus } from '@/dados/metas';
 import type { Habito } from '@/dados/regras/habitos/base';
-import { TIPOS } from '@/dados/regras/habitos/tipos';
 import { MODELOS, progressoDaMeta, quandoDaMeta, sugeridos, type Fontes } from '@/dados/regras/metas';
 import { hojeStr } from '@/lib/datas';
 
@@ -28,36 +27,40 @@ export default function Metas() {
   }, [nova]);
   /* o que a pessoa já usa: os tipos dos hábitos ativos dela e os objetivos de Dinheiro */
   const kinds = useMemo(
-    () => [...dados.habitos.filter(g => g.status === 'active' && g.created_by === eu).map(g => g.kind), ...dados.objetivos.filter(o => o.status === 'active').map(o => o.kind)],
-    [dados.habitos, dados.objetivos, eu],
-  );
-  const sug = useMemo(() => sugeridos(kinds), [kinds]);
-  const meus = useMemo(
     () => [
-      ...dados.habitos
-        .filter(g => g.status === 'active' && g.created_by === eu && g.kind !== 'meta')
-        .map(g => ({ kind: g.kind, titulo: g.title, onde: g.kind === 'steps' ? 'projeto' : (TIPOS[g.kind]?.l ?? 'hábito') })),
-      ...dados.objetivos.filter(o => o.status === 'active').map(o => ({ kind: o.kind, titulo: o.title, onde: 'objetivo' })),
+      ...dados.habitos.filter(g => g.status === 'active' && g.created_by === eu).map(g => g.kind),
+      ...dados.objetivos.filter(o => o.status === 'active').map(o => o.kind),
     ],
     [dados.habitos, dados.objetivos, eu],
   );
+  const sug = useMemo(() => sugeridos(kinds), [kinds]);
+  const meus = useMeus();
   return (
     <Tela titulo="Metas">
       {metas.length ? (
         metas.map(m => <CartaoMeta key={m.id} m={m} f={fontes} />)
       ) : (
         <Grupo>
-          <Vazio icone={Flag} titulo="O que você quer conquistar?" texto="Uma meta junta o dinheiro, as tarefas e os hábitos que levam até ela, e mostra quanto falta." />
+          <Vazio
+            icone={Flag}
+            titulo="O que você quer conquistar?"
+            texto="Uma meta junta o dinheiro, as tarefas e os hábitos que levam até ela, e mostra quanto falta."
+          />
         </Grupo>
       )}
       <Grupo rotulo="Sugeridas para você" nota="Pelo que você já usa no Homya. O modelo monta as partes; você só ajusta os números.">
         {sug.map(x => (
-          <Linha key={x.id} titulo={x.titulo} valor={x.ligadas ? `liga ${x.ligadas} que você tem` : `${x.partes.filter(p => !p.extra).length} partes`} aoTocar={() => setModelo({ id: x.id })} />
+          <Linha
+            key={x.id}
+            titulo={x.titulo}
+            valor={x.ligadas ? `liga ${x.ligadas} que você tem` : `${x.partes.filter(p => !p.extra).length} partes`}
+            aoTocar={() => setModelo({ id: x.id })}
+          />
         ))}
       </Grupo>
       <Grupo>
         <Linha titulo="Todos os modelos" icone={LayoutGrid} valor={String(MODELOS.length)} aoTocar={() => setModelo({})} />
-        <Linha titulo="Do meu jeito" icone={Plus} aoTocar={() => {}} />
+        <Linha titulo="Do meu jeito" icone={Plus} aoTocar={() => setModelo({ id: MODELO_LIVRE.id })} />
       </Grupo>
       <JanelaModelos aberta={!!modelo} inicial={modelo?.id} meus={meus} aoFechar={() => setModelo(null)} />
     </Tela>

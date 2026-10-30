@@ -4,20 +4,52 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Check, CircleCheck, ClipboardList, Dumbbell, Flag, Footprints, GraduationCap, PiggyBank, Plus, Repeat, Scale, type LucideIcon } from 'lucide-react-native';
+import {
+  Check,
+  CircleCheck,
+  ClipboardList,
+  Dumbbell,
+  Flag,
+  Footprints,
+  GraduationCap,
+  PiggyBank,
+  Plus,
+  Repeat,
+  Scale,
+  type LucideIcon,
+} from 'lucide-react-native';
 
-import { Barra, Capa, Grupo, Icone, Linha, Segmentado, Texto, Vazio } from '@/components/ui';
+import { Barra, Campo, Capa, Escolha, Grupo, Icone, Linha, QuemVe, Segmentado, Texto, useAberta, useAviso, Vazio } from '@/components/ui';
+import { Janela } from '@/components/ui/Janela';
 import { Tela } from '@/components/ui/Tela';
-import { useMetas } from '@/dados/metas';
+import { EditarParte, PARTE_VAZIA, paraNova, type Editavel } from '@/components/metas/Modelos';
+import { useDados } from '@/dados/dados';
+import { useGravarMeta, useMetas, useMeus } from '@/dados/metas';
 import type { Habito } from '@/dados/regras/habitos/base';
-import { progressoDaMeta, quandoDaMeta, ritmoDaMeta, trilhaDaMeta, type CfgMeta, type EstadoRitmo, type Fontes, type LeituraParte } from '@/dados/regras/metas';
+import {
+  conferirMeta,
+  lerParte,
+  partesDe,
+  PRAZOS,
+  prazoDe,
+  progressoDaMeta,
+  quandoDaMeta,
+  ritmoDaMeta,
+  trilhaDaMeta,
+  type CfgMeta,
+  type EstadoRitmo,
+  type Fontes,
+  type LeituraParte,
+  type Parte,
+} from '@/dados/regras/metas';
+import { lerNumero } from '@/dados/regras/habitos/base';
 import { PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { FioDoAlto } from '@/components/ui/Brilho';
 import { degradeDe } from '@/tema/tokens';
 import { useTema } from '@/tema/TemaProvider';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop, Text as SvgText } from 'react-native-svg';
 import { cn } from '@/lib/cn';
-import { hojeStr } from '@/lib/datas';
+import { curto, hojeStr } from '@/lib/datas';
 
 type Secao = 'partes' | 'trilha' | 'ritmo';
 
@@ -25,6 +57,7 @@ export default function PaginaMeta() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { metas, fontes } = useMetas();
   const [sec, setSec] = useState<Secao>('partes');
+  const [editar, setEditar] = useState(false);
   const m = metas.find(x => x.id === id);
   const voltar: [string, '/metas'] = ['Metas', '/metas'];
   if (!m)
@@ -41,7 +74,7 @@ export default function PaginaMeta() {
       voltar={voltar}
       aba="metas"
       direita={
-        <Pressable accessibilityRole="button" className="min-h-toque justify-center px-2">
+        <Pressable accessibilityRole="button" onPress={() => setEditar(true)} className="min-h-toque justify-center px-2">
           <Texto estilo="botao" tom="destaque">
             Editar
           </Texto>
@@ -61,6 +94,7 @@ export default function PaginaMeta() {
         />
       </View>
       {sec === 'partes' ? <Partes m={m} f={fontes} /> : sec === 'trilha' ? <Trilha m={m} f={fontes} /> : <Ritmo m={m} f={fontes} />}
+      <JanelaEditar m={m} aberta={editar} aoFechar={() => setEditar(false)} />
     </Tela>
   );
 }
@@ -103,7 +137,19 @@ const iconeDa = (x: LeituraParte, f: Fontes): LucideIcon =>
 
 function Partes({ m, f }: { m: Habito; f: Fontes }) {
   const router = useRouter();
+  const aviso = useAviso();
+  const meus = useMeus();
+  const { marcarMarco, adicionarParte } = useGravarMeta();
+  const [nova, setNova] = useState<Editavel | null>(null);
   const P = progressoDaMeta(m, f);
+  /* o marco se marca aqui mesmo (não mora em outra aba); o resto abre onde ele mora */
+  const tocar = (x: LeituraParte) => {
+    if (x.p.k === 'marco') {
+      const volta = marcarMarco(m, x.p.id);
+      return aviso(x.p.feito ? `Desmarcado: ${x.titulo}` : `Feito: ${x.titulo}`, { desfazer: volta });
+    }
+    if (x.rota) router.push(x.rota as never);
+  };
   return (
     <>
       <Grupo rotulo="O que leva até lá">
@@ -113,11 +159,19 @@ function Partes({ m, f }: { m: Habito; f: Fontes }) {
             <Pressable
               key={x.p.k + x.p.id}
               accessibilityRole="button"
-              accessibilityLabel={`${x.titulo}, ${x.texto}, ${pct}%`}
-              onPress={x.rota ? () => router.push(x.rota as never) : undefined}
+              accessibilityLabel={
+                x.p.k === 'marco' ? `${x.titulo}: ${x.texto}. Toque para ${x.p.feito ? 'desmarcar' : 'marcar como feito'}` : `${x.titulo}, ${x.texto}, ${pct}%`
+              }
+              onPress={() => tocar(x)}
               className="min-h-toque flex-row items-center gap-3 px-4 py-3">
               <View className="w-6 items-center">
-                <Icone icone={iconeDa(x, f)} tamanho={20} cor="destaque" />
+                {x.p.k === 'marco' ? (
+                  <View className={cn('h-6 w-6 items-center justify-center rounded-full border-2', x.p.feito ? 'border-success bg-success' : 'border-primary')}>
+                    {x.p.feito ? <Icone icone={Check} tamanho={14} cor="background" /> : null}
+                  </View>
+                ) : (
+                  <Icone icone={iconeDa(x, f)} tamanho={20} cor="destaque" />
+                )}
               </View>
               <View className="flex-1 gap-1">
                 <View className="flex-row items-baseline justify-between gap-2">
@@ -137,10 +191,154 @@ function Partes({ m, f }: { m: Habito; f: Fontes }) {
           );
         })}
       </Grupo>
-      <Grupo nota="Ligue um objetivo de Dinheiro, um projeto, um hábito ou uma tarefa, ou crie um marco só da meta.">
-        <Linha titulo="Adicionar parte" icone={Plus} aoTocar={() => {}} />
+      <Grupo nota="Ligue um objetivo de Dinheiro, um projeto ou um hábito que você já tem, crie um novo ou um marco só da meta, como “Passaporte”.">
+        <Linha titulo="Adicionar parte" icone={Plus} aoTocar={() => setNova({ ...PARTE_VAZIA })} />
       </Grupo>
+      <Janela aberta={!!nova} titulo="Nova parte" aoFechar={() => setNova(null)}>
+        {nova ? (
+          <EditarParte
+            p={nova}
+            meus={meus}
+            pronto="Adicionar parte"
+            aoMudar={x => setNova(v => (v ? { ...v, ...x } : v))}
+            aoPronto={() => {
+              const n = paraNova(nova, meus);
+              const e = conferirMeta(m.title, [n]);
+              if (e) return aviso(e.frase);
+              const r = adicionarParte(m, n);
+              setNova(null);
+              if (r) aviso(`Parte adicionada: ${n.t.trim()}${r.onde ? ` · está também em ${r.onde}` : ''}`, { desfazer: r.desfazer });
+            }}
+          />
+        ) : null}
+      </Janela>
     </>
+  );
+}
+
+/* Editar (Gus, 30/10): o nome, a data, quem vê e o porquê; as partes (mudar o nome, o alvo, como conta, ou tirar, com Desfazer:
+   o item ligado continua na aba dele); e excluir a meta, que também não apaga as partes */
+function JanelaEditar({ m, aberta, aoFechar }: { m: Habito; aberta: boolean; aoFechar: () => void }) {
+  const aviso = useAviso();
+  const router = useRouter();
+  const { dados } = useDados();
+  const meus = useMeus();
+  const { mudarMeta, trocarPartes, excluirMeta } = useGravarMeta();
+  const ab = useAberta();
+  const junto = dados.membros.length > 1;
+  const inicio = () => ({ nome: m.title, prazo: m.due ? 'manter' : '0', soEu: !!m.private, porque: (m.cfg as CfgMeta | null)?.porque ?? '' });
+  const [f, setF] = useState(inicio);
+  const [parte, setParte] = useState<number | null>(null);
+  const [ed, setEd] = useState<Editavel | null>(null);
+  const [erro, setErro] = useState<string | undefined>();
+  const [antes, setAntes] = useState(aberta);
+  if (aberta !== antes) {
+    setAntes(aberta);
+    if (aberta) (setF(inicio()), setParte(null), setErro(undefined));
+  }
+  const partes = partesDe(m);
+  const { fontes } = useMetas();
+  /* o nome que aparece na página (o do item ligado quando a parte não tem um) */
+  const nomeDa = (p: Parte) => p.t || lerParte(m, p, fontes)?.titulo || 'Parte';
+  const prazos: [string, string][] = m.due ? [['manter', `Até ${curto(m.due)}/${m.due.slice(0, 4)}`], ...PRAZOS] : PRAZOS;
+  const salvar = () => {
+    if (!f.nome.trim()) return setErro('Dê um nome à meta, como “Morar fora”.');
+    const due = f.prazo === 'manter' ? m.due : prazoDe(f.prazo, hojeStr());
+    const volta = mudarMeta(m, { titulo: f.nome, due, porque: f.porque, priv: f.soEu });
+    aoFechar();
+    aviso('Meta salva', { desfazer: volta });
+  };
+  const abrirParte = (i: number) => {
+    const p = partes[i];
+    setParte(i);
+    setEd({
+      ...PARTE_VAZIA,
+      t: p.t ?? '',
+      como: p.como ?? (p.k === 'marco' ? 'marco' : 'soma'),
+      alvo: p.alvo ? String(p.alvo).replace('.', ',') : '',
+      un: p.un ?? '',
+      usa: p.id,
+    });
+  };
+  if (parte != null && ed && partes[parte]) {
+    const p = partes[parte];
+    return (
+      <Janela aberta={aberta} titulo="Parte da meta" aoFechar={aoFechar} aoVoltar={() => setParte(null)}>
+        <EditarParte
+          p={ed}
+          meus={meus}
+          semUsa
+          semComo={p.k !== 'habito'}
+          pronto="Salvar parte"
+          aoMudar={x => setEd(v => (v ? { ...v, ...x } : v))}
+          aoPronto={() => {
+            const a = lerNumero(ed.alvo);
+            const nova: Parte = {
+              ...p,
+              t: ed.t.trim().slice(0, 60),
+              ...(p.k === 'habito' ? { como: ed.como, alvo: a != null && a > 0 ? a : undefined, un: ed.un.trim() || undefined } : {}),
+            };
+            const volta = trocarPartes(
+              m,
+              partes.map((x, i) => (i === parte ? nova : x)),
+            );
+            setParte(null);
+            aviso('Parte salva · o % já mudou', { desfazer: volta });
+          }}
+          aoTirar={() => {
+            const volta = trocarPartes(
+              m,
+              partes.filter((_, i) => i !== parte),
+            );
+            setParte(null);
+            aviso(`Parte tirada: ${nomeDa(p)}${p.k === 'marco' ? '' : ' · continua na aba dela'}`, { desfazer: volta });
+          }}
+        />
+      </Janela>
+    );
+  }
+  return (
+    <Janela aberta={aberta} titulo="Editar meta" aoFechar={aoFechar} aoSalvar={salvar}>
+      <Campo rotulo="Nome da meta" value={f.nome} onChangeText={nome => (setF(x => ({ ...x, nome })), setErro(undefined))} maxLength={60} erro={erro} />
+      <Grupo>
+        <Escolha
+          titulo="Até quando"
+          opcoes={prazos}
+          valor={f.prazo}
+          aoEscolher={prazo => (setF(x => ({ ...x, prazo })), ab.fechar())}
+          aberta={ab.aberta === 'prazo'}
+          aoAbrir={() => ab.abrir('prazo')}
+        />
+        {junto ? <QuemVe soEu={f.soEu} aoMudar={soEu => setF(x => ({ ...x, soEu }))} aberta={ab.aberta === 've'} aoAbrir={() => ab.abrir('ve')} /> : null}
+      </Grupo>
+      {partes.length ? (
+        <Grupo rotulo="Partes" nota="Tirar uma parte não apaga o que ela usa: o hábito, o projeto e o objetivo continuam nas abas deles.">
+          {partes.map((p, i) => (
+            <Linha key={p.k + p.id} titulo={nomeDa(p)} aoTocar={() => abrirParte(i)} />
+          ))}
+        </Grupo>
+      ) : null}
+      <Campo
+        rotulo="Por quê (opcional)"
+        value={f.porque}
+        onChangeText={porque => setF(x => ({ ...x, porque }))}
+        placeholder="Ex.: viver uma experiência nova"
+        maxLength={140}
+      />
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => {
+          const volta = excluirMeta(m);
+          aoFechar();
+          router.replace('/metas');
+          aviso(`Meta excluída: ${m.title} · as partes continuam nas abas delas`, { desfazer: volta });
+        }}
+        className="mt-4 min-h-toque items-center justify-center">
+        <Texto estilo="botao" tom="atrasado">
+          Excluir meta
+        </Texto>
+      </Pressable>
+    </Janela>
   );
 }
 
@@ -191,7 +389,12 @@ function Trilha({ m, f }: { m: Habito; f: Fontes }) {
 
 const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const mesAno = (d: string) => `${MES[Number(d.slice(5, 7)) - 1]}/${d.slice(0, 4)}`;
-const TOM_DO_ESTADO: Record<EstadoRitmo, 'feito' | 'normal' | 'atencao'> = { feita: 'feito', adiantada: 'feito', 'no ritmo': 'normal', 'perdendo ritmo': 'atencao' };
+const TOM_DO_ESTADO: Record<EstadoRitmo, 'feito' | 'normal' | 'atencao'> = {
+  feita: 'feito',
+  adiantada: 'feito',
+  'no ritmo': 'normal',
+  'perdendo ritmo': 'atencao',
+};
 
 function Ritmo({ m, f }: { m: Habito; f: Fontes }) {
   const R = ritmoDaMeta(m, f, hojeStr());
@@ -209,13 +412,17 @@ function Ritmo({ m, f }: { m: Habito; f: Fontes }) {
             {atras ? 'Perdendo ritmo' : 'No ritmo'}
           </Texto>
           <Texto estilo="detalhe" tom="suave" className="mt-1">
-            {R.ideal != null && !graficos ? `Você está em ${pct(agora)}; para chegar na data, o ideal hoje seria ${pct(R.ideal)}.` : `Você está em ${pct(agora)}.`}
+            {R.ideal != null && !graficos
+              ? `Você está em ${pct(agora)}; para chegar na data, o ideal hoje seria ${pct(R.ideal)}.`
+              : `Você está em ${pct(agora)}.`}
           </Texto>
           <View className="mt-4">
             <PreviaPlus titulo="O ritmo da meta" motivo="O gráfico semana a semana e a previsão de chegada são do Homya Plus.">
               <GraficoRitmo pontos={R.pontos} />
               <Texto estilo="detalhe" tom="suave" className="mt-2">
-                {R.chegada ? `No ritmo das últimas semanas (+${pct(R.porSemana)} por semana), você chega em ${mesAno(R.chegada)}.` : 'Sem avanço nas últimas semanas: ainda não dá para prever a chegada.'}
+                {R.chegada
+                  ? `No ritmo das últimas semanas (+${pct(R.porSemana)} por semana), você chega em ${mesAno(R.chegada)}.`
+                  : 'Sem avanço nas últimas semanas: ainda não dá para prever a chegada.'}
               </Texto>
             </PreviaPlus>
           </View>
@@ -247,7 +454,14 @@ function Ritmo({ m, f }: { m: Habito; f: Fontes }) {
 function GraficoRitmo({ pontos }: { pontos: { dia: string; v: number; ideal: number | null }[] }) {
   const { cores } = useTema();
   const [a, b] = degradeDe(cores);
-  const W = 320, H = 150, L = 4, Rr = 40, T = 10, B = 22, pw = W - L - Rr, ph = H - T - B;
+  const W = 320,
+    H = 150,
+    L = 4,
+    Rr = 40,
+    T = 10,
+    B = 22,
+    pw = W - L - Rr,
+    ph = H - T - B;
   const n = pontos.length;
   const X = (i: number) => L + (n > 1 ? (pw * i) / (n - 1) : pw / 2);
   const Y = (v: number) => T + ph * (1 - v);
@@ -273,7 +487,13 @@ function GraficoRitmo({ pontos }: { pontos: { dia: string; v: number; ideal: num
           </SvgText>
         ))}
         {id.length > 1 ? (
-          <Path d={id.map((p, i) => `${i ? 'L' : 'M'}${X(pontos.indexOf(p)).toFixed(1)},${Y(p.ideal!).toFixed(1)}`).join(' ')} fill="none" stroke={cores['muted-foreground']} strokeWidth={1.5} strokeDasharray="4 4" />
+          <Path
+            d={id.map((p, i) => `${i ? 'L' : 'M'}${X(pontos.indexOf(p)).toFixed(1)},${Y(p.ideal!).toFixed(1)}`).join(' ')}
+            fill="none"
+            stroke={cores['muted-foreground']}
+            strokeWidth={1.5}
+            strokeDasharray="4 4"
+          />
         ) : null}
         <Path d={linha} fill="none" stroke="url(#ritmo-l)" strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" />
         <Circle cx={X(n - 1)} cy={Y(fim.v)} r={5} fill={b} />
@@ -285,8 +505,12 @@ function GraficoRitmo({ pontos }: { pontos: { dia: string; v: number; ideal: num
         </SvgText>
       </Svg>
       <View className="mt-1 flex-row gap-4">
-        <Texto estilo="detalhe" tom="suave">— você</Texto>
-        <Texto estilo="detalhe" tom="suave">- - ideal até a data</Texto>
+        <Texto estilo="detalhe" tom="suave">
+          — você
+        </Texto>
+        <Texto estilo="detalhe" tom="suave">
+          - - ideal até a data
+        </Texto>
       </View>
     </View>
   );

@@ -5,6 +5,7 @@ import { lerNumero, num, type Habito } from './base';
 import { CICLO as CFG_CICLO, CONTRACEPTIVOS } from './ciclo';
 import { PRONTOS_LUTA } from './luta';
 import { planoSono } from './sono';
+import { MODELOS as MODELOS_TREINO } from './treino';
 
 export type FormHabito = {
   kind: string;
@@ -79,6 +80,25 @@ export type FormHabito = {
   hours?: string;
   days?: number[];
 };
+/* o que cada pronto já vem preenchido (o PWA abre com os valores mais comuns) */
+export const PADRAO_FORM: Record<string, Partial<FormHabito>> = {
+  habit: { target: '3', period: 'week', taskTitle: null },
+  count: { target: '' },
+  number: { unit: 'kg' },
+  tasks: { target: '10', period: 'week' },
+  water: { ml: '2000', cup: '250', every: '120', from: '08:00', to: '22:00' },
+  run: { rmode: 'km', rt: '10', rwd: [] },
+  gym: { plan: MODELOS_TREINO.ab.map((p, i) => ({ id: `n${i}`, ...p })), gt: '3' },
+  study: { subj: [], sh: '2', focus: '25', pause: '5', smode: 'wd', rev: true },
+  calm: { cmode: 'breathe', cmin: '5', cfreq: '1d' },
+  fight: { fpre: '3x3', frest: '60', ft: '3', fwd: [], fwarn: true },
+  read: { pages: '20' },
+  quit: { title: '', qdays: '30', qcost: '' },
+  fast: { jh: '16', jd: '5' },
+  cycle: { clen: '28', cdur: '5', bct: '', bch: '08:00' },
+  sleep: { smodeSono: 'hours', hours: '8', bed: '23:00', wake: '07:00', days: [0, 1, 2, 3, 4, 5, 6] },
+};
+
 export type ErroForm = { campo: string; frase: string };
 type Linha = Partial<Habito> & { kind: string; title: string };
 const novoIdCurto = () => Math.random().toString(36).slice(2, 8);

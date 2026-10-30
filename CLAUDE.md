@@ -18,7 +18,8 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   Use as peças `Barra` (com `cor`), `Anel`, `Barras` e `Rosca` (com `deg` em cada fatia) de `ui/Graficos.tsx`; nada de progresso em cor lisa.
   Completo fica no verde de feito. Cartões de uma lista de itens com número (os hábitos do Eu) ganham cada um a sua cor do gráfico
   (a linha de degradê no alto, `FioDoAlto` de `ui/Brilho.tsx`, como no `Bloco`; ícone, número e o botão do toque no degradê). A linha de degradê no alto (`FioDoAlto`, ou `Grupo brilho`; `brilho="quente"` em pontos, prêmio e o que pede atenção) vai só na caixa de número, progresso ou gráfico, nunca numa lista (Gus 22/10), nunca só preto e branco. Rótulo dentro da rosca: só o número grande; o nome vai na legenda. Menu de baixo "Brilho" (`MenuBrilho`, Gus 21/10):
-  Hoje · Eu · + · Casa · Dinheiro, com Compras dentro da Casa, e ícones próprios no desenho do H (`IconeHomya`; o Hoje é o símbolo). Símbolo: o H com o corte sob a barra (`SIMBOLO_H` em `src/components/Logo.tsx`).
+  Metas · Eu · Hoje · Casa · Dinheiro (Gus, 30/10: o Hoje no meio e sempre a página inicial), com Compras dentro da Casa; o + flutua à direita, acima do menu,
+  abre o Criar (o campo de escrever e a grade com todas as opções, `GRUPOS_CRIAR`) e some ao rolar para baixo (`ui/rolagem.ts`), e ícones próprios no desenho do H (`IconeHomya`; o Hoje é o símbolo). Símbolo: o H com o corte sob a barra (`SIMBOLO_H` em `src/components/Logo.tsx`).
 - **Toda tela segue o manual da marca** (https://claude.ai/artifact/M5tN79DWB3J6or6DcpwmzR, Gus 21/10): nada copia o visual do PWA que está no ar.
   A cor da paleta vai no que se toca (Gus 22/10, o preto no branco deixava o app sem cor). Botões no modelo B (Gus 22/10): o botão
   principal no degradê da marca de cada paleta; o + do menu num círculo no degradê da marca, com brilho embaixo (Gus 26/10); o + do Anotar item em preto (branco no escuro) com só o desenho do + no degradê (`useDegradeDoMais`, Gus 22/10); ícones do menu sempre cheios, cinza na aba fechada e no degradê na aberta (Gus 26/10) (`BRILHO_DO_BOTAO` em `tokens.ts`, `FundoBrilho`/`useBrilho`
@@ -33,6 +34,9 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   4 cores de brilho (1 início, 2 meio, 3 fundo escuro, 4 ponta quente) e os 4 degradês saem delas pelos papéis de `DEGRADE`
   (principal 1 → 2, quente 2 → 4, 2 → 1 e 3 → 1). Tema novo = uma linha em `TEMAS_COR` (`tokens.ts`); nenhuma tela muda.
   Degradê sempre por `degradeDe`, `FioDoAlto` ou `cores['brilho-N']`, nunca com cor fixa, para seguir o tema.
+- **Metas** (Gus, 30/10): a meta é uma linha de `goals` com kind 'meta' e as partes em `cfg.partes` (`src/dados/regras/metas.ts`).
+  Uma parte liga o que já existe (hábito, projeto, objetivo de Dinheiro) ou cria o novo na aba dele; o % nunca é gravado, sai na hora
+  dos registros. Item que uma meta usa mostra "Faz parte de" abaixo da capa (`FazParteDe`). Modelo novo: uma linha em `CATEGORIAS`.
 - **Use as peças de `src/components/ui`** antes de criar outra; peça nova entra lá e no `index.ts`.
 - **Movimento** (Gus 22/10): sutil, de 150 a 320 ms, e só quando diz algo (deu certo, abriu, mudou de valor); nunca segura o toque.
   Durações e molas em `MOV` (`ui/Movimento.tsx`); toque que aperta com `Apertavel`, valor que enche com `useAte` ou `ArcoQueEnche`,

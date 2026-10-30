@@ -19,6 +19,7 @@ import { useBolinhas } from '@/dados/bolinhas';
 import type { Aba } from '@/dados/regras/bolinhas';
 import { useDados } from '@/dados/dados';
 import { useTema } from '@/tema/TemaProvider';
+import { useMaisEscondido } from '@/components/ui/rolagem';
 
 export const ALTURA_MENU = 70;
 
@@ -78,8 +79,14 @@ function Pulo({ aberta, children }: { aberta: boolean; children: ReactNode }) {
 function BotaoMais({ onPress, baixo }: { onPress: () => void; baixo: number }) {
   const { cores } = useTema();
   const { de, tinta } = useBrilho();
+  const escondido = useMaisEscondido();
+  const v = useSharedValue(1);
+  useEffect(() => {
+    v.value = withTiming(escondido ? 0 : 1, { duration: MOV.normal, easing: MOV.saida });
+  }, [escondido, v]);
+  const anim = useAnimatedStyle(() => ({ opacity: v.value, transform: [{ translateY: (1 - v.value) * 24 }, { scale: 0.8 + 0.2 * v.value }] }));
   return (
-    <View pointerEvents="box-none" className="absolute right-4" style={{ bottom: baixo }}>
+    <Animated.View pointerEvents={escondido ? 'none' : 'box-none'} style={[{ position: 'absolute', right: 16, bottom: baixo }, anim]}>
       <Apertavel
         quanto={0.92}
         accessibilityRole="button"
@@ -101,7 +108,7 @@ function BotaoMais({ onPress, baixo }: { onPress: () => void; baixo: number }) {
           <IconeHomya nome="mais" cor={cores[tinta]} tamanho={26} />
         </View>
       </Apertavel>
-    </View>
+    </Animated.View>
   );
 }
 

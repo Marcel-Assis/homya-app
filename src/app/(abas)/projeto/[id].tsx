@@ -11,6 +11,7 @@ import { JanelaEtapa } from '@/components/tarefas/Etapa';
 import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { Barra, Botao, Campo, Capa, Escolha, Grupo, Janela, Linha, LinhaItem, Segmentado, SetaQueGira, Texto, Vazio, abrindo, useAberta, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
+import { FazParteDe } from '@/components/metas/FazParteDe';
 import { useDados } from '@/dados/dados';
 import { novoId } from '@/dados/fila';
 import { useHabitos } from '@/dados/habitos';
@@ -49,6 +50,7 @@ export default function PaginaProjeto() {
         </Pressable>
       }>
       <CapaDoProjeto g={g} />
+      <FazParteDe id={g.id} />
       <View className="mb-5">
         <Segmentado
           rotulo="Seções do projeto"
