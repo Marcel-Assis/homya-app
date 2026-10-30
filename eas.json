@@ -27,6 +27,9 @@
       "android": {
         "track": "internal",
         "releaseStatus": "draft"
+      },
+      "ios": {
+        "appleTeamId": "7TM5LPN2KV"
       }
     }
   }

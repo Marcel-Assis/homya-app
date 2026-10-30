@@ -16,7 +16,12 @@
       "usesAppleSignIn": true,
       "infoPlist": {
         "CFBundleDevelopmentRegion": "pt-BR"
-      }
+      },
+      "appleTeamId": "7TM5LPN2KV",
+      "associatedDomains": [
+        "applinks:homya.app",
+        "webcredentials:homya.app"
+      ]
     },
     "android": {
       "package": "app.homya",
