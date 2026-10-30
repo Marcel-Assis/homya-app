@@ -1,6 +1,6 @@
 /* Os modelos de meta num menu (Gus, 30/10): os assuntos, os modelos de cada um e, no modelo, as partes sugeridas, como chaves.
-   As que quase sempre são necessárias vêm ligadas; as que "também podem ajudar" vêm desligadas. "Você já tem" avisa quando a
-   parte pode ligar algo que a pessoa já usa (a Corrida, um objetivo de Dinheiro), em vez de criar outro. */
+   As que quase sempre são necessárias vêm ligadas; as que "também podem ajudar" vêm desligadas. Quando a pessoa já tem algo que
+   serve para a parte (o Estudo, um objetivo de Dinheiro), a linha diz o que vai usar ("usa o seu Estudo: Inglês"), em vez de criar outro. */
 import { useState } from 'react';
 import { View } from 'react-native';
 import {
@@ -27,7 +27,6 @@ import {
   Users,
   Wallet,
   TrendingUp,
-  Palette,
   type LucideIcon,
 } from 'lucide-react-native';
 
@@ -36,13 +35,14 @@ import { Janela } from '@/components/ui/Janela';
 import { CATEGORIAS, MODELOS, type Modelo } from '@/dados/regras/metas';
 
 const ICONE_DA_CATEGORIA: Record<string, LucideIcon> = {
-  viagem: Plane,
+  saude: HeartPulse,
+  mente: Smile,
+  financas: Wallet,
+  carreira: Briefcase,
+  aprender: GraduationCap,
+  relacoes: Users,
   casa: Home,
-  dinheiro: Wallet,
-  corpo: HeartPulse,
-  estudo: Briefcase,
-  familia: Users,
-  pessoal: Palette,
+  lazer: Plane,
 };
 export const ICONE_DA_LIGA: Record<string, LucideIcon> = {
   save: PiggyBank,
@@ -68,8 +68,9 @@ export const ICONE_DA_LIGA: Record<string, LucideIcon> = {
 
 type Pagina = { p: 'assuntos' } | { p: 'assunto'; id: string } | { p: 'modelo'; id: string; de?: string };
 
-/* kinds: os tipos que a pessoa já usa (hábitos e objetivos), para o "Você já tem" */
-export function JanelaModelos({ aberta, inicial, kinds, aoFechar }: { aberta: boolean; inicial?: string; kinds: string[]; aoFechar: () => void }) {
+/* meus: o que a pessoa já usa (hábitos, projetos e objetivos), para a parte usar o que existe */
+export type Meu = { kind: string; titulo: string; onde: string };
+export function JanelaModelos({ aberta, inicial, meus, aoFechar }: { aberta: boolean; inicial?: string; meus: Meu[]; aoFechar: () => void }) {
   const [pg, setPg] = useState<Pagina>(inicial ? { p: 'modelo', id: inicial } : { p: 'assuntos' });
   const [abertaAntes, setAbertaAntes] = useState(aberta);
   /* cada vez que abre, começa no modelo tocado ou nos assuntos */
@@ -84,7 +85,7 @@ export function JanelaModelos({ aberta, inicial, kinds, aoFechar }: { aberta: bo
   return (
     <Janela aberta={aberta} titulo={titulo} aoFechar={aoFechar} aoVoltar={voltar}>
       {mod ? (
-        <PaginaModelo key={mod.id} m={mod} kinds={kinds} aoCriar={aoFechar} />
+        <PaginaModelo key={mod.id} m={mod} meus={meus} aoCriar={aoFechar} />
       ) : cat ? (
         <Grupo nota="Toque num modelo para ver as partes que ele sugere.">
           {cat.modelos.map(m => (
@@ -102,18 +103,25 @@ export function JanelaModelos({ aberta, inicial, kinds, aoFechar }: { aberta: bo
   );
 }
 
-function PaginaModelo({ m, kinds, aoCriar }: { m: Modelo; kinds: string[]; aoCriar: () => void }) {
+function PaginaModelo({ m, meus, aoCriar }: { m: Modelo; meus: Meu[]; aoCriar: () => void }) {
   const aviso = useAviso();
   const [on, setOn] = useState<boolean[]>(m.partes.map(p => !p.extra));
-  const tem = new Set(kinds);
   const linha = (i: number) => {
     const p = m.partes[i];
+    const meu = meus.find(x => x.kind === p.liga);
     return (
       <View key={i}>
         <LinhaChave titulo={p.t} icone={ICONE_DA_LIGA[p.liga]} ligado={on[i]} aoMudar={v => setOn(o => o.map((x, k) => (k === i ? v : x)))} />
-        <Texto estilo="detalhe" tom={tem.has(p.liga) ? 'destaque' : 'suave'} className="-mt-2 pb-2 pl-[52px] pr-4" numberOfLines={1}>
-          {tem.has(p.liga) ? `${p.medida} · você já tem` : p.medida}
+        <Texto estilo="detalhe" tom="suave" className="-mt-2 pl-[52px] pr-4" numberOfLines={1}>
+          {meu ? `${p.medida} · usa o seu ${meu.onde}:` : `${p.medida} · cria um novo`}
         </Texto>
+        {meu ? (
+          <Texto estilo="detalhe" tom="destaque" className="pb-2 pl-[52px] pr-4" numberOfLines={1}>
+            {meu.titulo}
+          </Texto>
+        ) : (
+          <View className="pb-2" />
+        )}
       </View>
     );
   };
@@ -122,7 +130,7 @@ function PaginaModelo({ m, kinds, aoCriar }: { m: Modelo; kinds: string[]; aoCri
   const n = on.filter(Boolean).length;
   return (
     <>
-      <Grupo rotulo="Sugeridas" nota="Quase toda meta assim precisa destas partes.">
+      <Grupo rotulo="Sugeridas" nota="Quase toda meta assim precisa destas partes. O que você já registra no Homya passa a contar aqui; o que é novo aparece também na aba dele (Eu, Tarefas ou Dinheiro).">
         {base.map(linha)}
       </Grupo>
       {extras.length ? <Grupo rotulo="Também podem ajudar">{extras.map(linha)}</Grupo> : null}

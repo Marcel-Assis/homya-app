@@ -14,6 +14,7 @@ import { Tela } from '@/components/ui/Tela';
 import { useDados } from '@/dados/dados';
 import { useMetas } from '@/dados/metas';
 import type { Habito } from '@/dados/regras/habitos/base';
+import { TIPOS } from '@/dados/regras/habitos/tipos';
 import { MODELOS, progressoDaMeta, quandoDaMeta, sugeridos, type Fontes } from '@/dados/regras/metas';
 import { hojeStr } from '@/lib/datas';
 
@@ -31,6 +32,15 @@ export default function Metas() {
     [dados.habitos, dados.objetivos, eu],
   );
   const sug = useMemo(() => sugeridos(kinds), [kinds]);
+  const meus = useMemo(
+    () => [
+      ...dados.habitos
+        .filter(g => g.status === 'active' && g.created_by === eu && g.kind !== 'meta')
+        .map(g => ({ kind: g.kind, titulo: g.title, onde: g.kind === 'steps' ? 'projeto' : (TIPOS[g.kind]?.l ?? 'hábito') })),
+      ...dados.objetivos.filter(o => o.status === 'active').map(o => ({ kind: o.kind, titulo: o.title, onde: 'objetivo' })),
+    ],
+    [dados.habitos, dados.objetivos, eu],
+  );
   return (
     <Tela titulo="Metas">
       {metas.length ? (
@@ -49,7 +59,7 @@ export default function Metas() {
         <Linha titulo="Todos os modelos" icone={LayoutGrid} valor={String(MODELOS.length)} aoTocar={() => setModelo({})} />
         <Linha titulo="Do meu jeito" icone={Plus} aoTocar={() => {}} />
       </Grupo>
-      <JanelaModelos aberta={!!modelo} inicial={modelo?.id} kinds={kinds} aoFechar={() => setModelo(null)} />
+      <JanelaModelos aberta={!!modelo} inicial={modelo?.id} meus={meus} aoFechar={() => setModelo(null)} />
     </Tela>
   );
 }
