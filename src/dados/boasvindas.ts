@@ -6,6 +6,7 @@ import { hojeStr } from '@/lib/datas';
 import { gravar } from '@/lib/guardado';
 import { pedirConvite } from './convite';
 import { chamarFuncao, gravarLinha, novoId } from './fila';
+import { NOVATO } from './regras/dicas';
 import { supabase } from './supabase';
 import { aplicarDe, TRES, type Caminho, type Respostas } from './regras/boasvindas';
 import { colunasDe, formDe } from './regras/tarefas';
@@ -55,6 +56,8 @@ export async function comecarCasa(
 
 async function aplicar(casa: string, r: Respostas, eu: string) {
   const a = aplicarDe(r);
+  /* quem fez as boas-vindas no app novo nunca vê o "O que mudou" nem as dicas de quem vem do site (src/dados/regras/dicas.ts) */
+  chamarFuncao('mark_guide_done', { p_id: NOVATO }, casa);
   if (a.sozinho) gravarLinha('households', { id: casa }, { patch: { lives_alone: true } }, casa);
   /* Sem pontos e os blocos do Hoje valem para a pessoa em todas as casas: junta com o que ela já tinha escolhido */
   if (a.ocultar.length || a.blocosDesligados.length) {

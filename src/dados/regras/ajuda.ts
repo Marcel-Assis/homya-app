@@ -56,11 +56,13 @@ export function acha(q: string, texto: string) {
 }
 
 /* ---------- "Como faço…": o caminho até lá e o toque que abre ---------- */
-export type Ir = '/' | '/eu' | '/voce' | '/casa' | '/dinheiro' | '/compras' | '/carro' | '/historico' | '/analises' | '/eu/ajustes' | '/eu/ajustes/pausa' | '/eu/ajustes/agenda' | '/eu/aparencia' | '/eu/casas';
+export type Ir = '/' | '/eu' | '/voce' | '/casa' | '/dinheiro' | '/compras' | '/tarefas' | '/carro' | '/historico' | '/analises' | '/eu/ajustes' | '/eu/ajustes/pausa' | '/eu/ajustes/agenda' | '/eu/aparencia' | '/eu/casas';
 export type ComoFaco = { id: string; t: string; onde: string; passos: string; ir?: Ir; kw?: string };
 
 export const COMO_FACO: ComoFaco[] = [
   { id: 'anotar', t: 'Anotar uma compra, conta ou tarefa', onde: 'o + do menu', passos: 'Toque no + do meio do menu e escreva, por exemplo, "leite, luz dia 10, lixo terça". O Homya separa cada parte e mostra o que entendeu antes de gravar.', ir: '/', kw: 'criar novo adicionar' },
+  { id: 'mudou', t: 'Achar o que mudou de lugar desde o site', onde: 'Hoje', passos: 'Tarefas ficam no Hoje, em Suas tarefas, e na Casa. Compras ficam na Casa, em Lista de compras. Hábitos ficam no Eu. O Anotar virou o botão +. Perfil, ajustes e ajuda ficam na sua foto, no alto.', ir: '/', kw: 'site antigo homya.app sumiu onde foi parar aba mudou lugar tarefas compras habitos perfil' },
+  { id: 'tarefas', t: 'Ver todas as minhas tarefas', onde: 'Hoje › Suas tarefas, ou Casa › Tarefas', passos: 'No Hoje, toque em Suas tarefas. Na Casa, a linha Tarefas mostra as de todos. Lá dá para ver por Lista, Dia, Semana ou Mês.', ir: '/tarefas', kw: 'aba lista afazeres semana mes calendario' },
   { id: 'concluir', t: 'Marcar uma tarefa como feita', onde: 'Hoje', passos: 'No Hoje, toque no círculo da linha. Errou? Toque em Desfazer no aviso que aparece embaixo.', ir: '/', kw: 'feito concluir terminar' },
   { id: 'pagar', t: 'Pagar uma conta', onde: 'Hoje ou Dinheiro', passos: 'No Hoje, toque no círculo da conta que vence. Em Dinheiro, abra a conta e toque em Pagar.', ir: '/dinheiro', kw: 'paguei boleto' },
   { id: 'novaconta', t: 'Cadastrar uma conta do mês', onde: 'Dinheiro', passos: 'Em Dinheiro, toque em Nova conta: nome, valor, dia do vencimento e se repete todo mês.', ir: '/dinheiro', kw: 'boleto aluguel luz' },
@@ -106,7 +108,8 @@ export const FAQ: Assunto[] = [
       ['Dá para mudar o ícone do Homya no celular?', 'Dá. Em Seu perfil › Aparência, escolha o ícone na grade: Preto, Branco ou um dos coloridos do Homya Plus. O celular avisa da troca (no Android, o app fecha e abre de novo). Vale só neste celular; quem sai do Plus continua com o ícone que já tinha.'],
       ['Dá para trocar as cores do app?', 'Dá. Em Seu perfil › Aparência › Cores, escolha Homya, Brasa (do vermelho ao dourado) ou Oceano (do azul ao verde-água). Os degradês das barras, dos anéis e dos gráficos, o menu e os botões mudam juntos. Brasa e Oceano ficam no Homya Plus; vale só neste celular, e quem sai do Plus continua com as cores que já tinha.'],
       ['Funciona sem internet?', 'Sim. O que você faz aparece na hora e fica guardado no celular; no alto aparece "Sem internet" com quantas mudanças estão esperando. Quando a conexão volta, tudo vai sozinho para a casa.'],
-      ['Onde estão as Compras?', 'Dentro da Casa, na linha Lista de compras. O Hoje também mostra a linha Mercado quando há itens na lista.'],
+      ['Mudou tudo de lugar. Onde ficou cada coisa?', 'Tarefas: no Hoje, em Suas tarefas, e na Casa. Compras: na Casa, em Lista de compras (o Hoje também tem a linha). Hábitos: no Eu. O campo Anotar: o botão +. Perfil, ajustes e ajuda: na sua foto, no alto. Tudo o que você tinha no site continua aqui.'],
+      ['Onde estão as Compras?', 'Dentro da Casa, na linha Lista de compras, logo no alto. O Hoje também tem a linha da lista, mesmo vazia.'],
       ['Anotei um item que já estava na lista. E agora?', 'O app não repete o item: o aviso mostra a quantidade que já está na lista e oferece Somar (2 kg + 1 kg vira 3 kg). Unidades diferentes, como kg e g, não somam.'],
       ['Peguei no mercado algo que não estava na lista', 'No Ir ao mercado, escreva no campo "Pegou algo fora da lista?" no fim da lista: o item entra direto no carrinho e abre o preço.'],
       ['Dá para separar uma lista por cômodo?', 'Sim, nas outras listas (Decoração, Farmácia…). Escreva "espelho pro banheiro" no campo, ou abra o item e escolha o Cômodo. Com algum item num cômodo, a lista se separa pelos cômodos da casa.'],

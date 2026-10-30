@@ -336,36 +336,40 @@ export default function Dinheiro() {
         )}
 
         {/* 2. A sobra prevista (o saldo previsto do mês, como no Mobills; sem renda, as contas do mês) e o que saiu */}
-        <Blocos>
-          {M.renda ? (
+        {/* sem renda, sem conta e sem nada que saiu, os dois números seriam R$ 0,00 repetidos: aparecem com o primeiro dado
+            (avaliação de iniciantes, 30/10) */}
+        {M.renda || M.lista.length || T.saiu ? (
+          <Blocos>
+            {M.renda ? (
+              <Bloco
+                className="w-[48.5%]"
+                quente={T.sobra < 0}
+                rotulo={passou ? (T.sobra >= 0 ? 'Sobrou' : 'Faltou') : T.sobra >= 0 ? 'Sobra prevista' : 'Falta prevista'}
+                valor={brl(Math.abs(T.sobra))}
+                detalhe={passou ? `entrou ${brl(M.renda)}` : `de ${brl(M.renda)} de renda`}
+              />
+            ) : (
+              <Bloco className="w-[48.5%]" rotulo="Contas do mês" valor={brl(M.contas)} detalhe={`${brl(M.pago)} pago`} />
+            )}
             <Bloco
               className="w-[48.5%]"
-              quente={T.sobra < 0}
-              rotulo={passou ? (T.sobra >= 0 ? 'Sobrou' : 'Faltou') : T.sobra >= 0 ? 'Sobra prevista' : 'Falta prevista'}
-              valor={brl(Math.abs(T.sobra))}
-              detalhe={passou ? `entrou ${brl(M.renda)}` : `de ${brl(M.renda)} de renda`}
+              rotulo={passou ? `Saiu em ${mes}` : 'Saiu no mês'}
+              valor={brl(T.saiu)}
+              aoTocar={() => setSobra(true)}
+              detalhe={
+                vista === 'eu'
+                  ? M.parteCasa
+                    ? 'sua parte da casa e seus gastos'
+                    : 'contas e gastos'
+                  : M.carro
+                    ? 'contas, mercado e carro'
+                    : M.gastos
+                      ? 'contas, gastos e mercado'
+                      : 'contas e mercado'
+              }
             />
-          ) : (
-            <Bloco className="w-[48.5%]" rotulo="Contas do mês" valor={brl(M.contas)} detalhe={`${brl(M.pago)} pago`} />
-          )}
-          <Bloco
-            className="w-[48.5%]"
-            rotulo={passou ? `Saiu em ${mes}` : 'Saiu no mês'}
-            valor={brl(T.saiu)}
-            aoTocar={() => setSobra(true)}
-            detalhe={
-              vista === 'eu'
-                ? M.parteCasa
-                  ? 'sua parte da casa e seus gastos'
-                  : 'contas e gastos'
-                : M.carro
-                  ? 'contas, mercado e carro'
-                  : M.gastos
-                    ? 'contas, gastos e mercado'
-                    : 'contas e mercado'
-            }
-          />
-        </Blocos>
+          </Blocos>
+        ) : null}
 
         {/* 3. A pagar: o que venceu primeiro, depois pelo vencimento (ou na ordem que a pessoa escolheu em "Ordenar") */}
         {ordenando && paraOrdenar.length > 1 ? (

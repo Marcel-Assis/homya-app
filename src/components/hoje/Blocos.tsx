@@ -21,11 +21,11 @@ import { ehMinha } from '@/dados/regras/hoje';
 import { permDe } from '@/dados/regras/acesso';
 import { primeirosPassos, type Meta, type PrimeiroPasso } from '@/dados/regras/boasvindas';
 import { chaveMetas } from '@/dados/boasvindas';
-import { haQuanto, inicioDaSemana, naCasa, placar } from '@/dados/regras/casa';
+import { faltaEmTarefas, haQuanto, inicioDaSemana, jogoComecou, naCasa, placar, tarefasQueFaltam } from '@/dados/regras/casa';
 import { semanaPassada } from '@/dados/regras/pontos';
 import { useSequencia } from '@/dados/pontos';
 import { useSino } from '@/components/SinoCtx';
-import { novaEtapa, paraMarcar, STEP_BORDER, trilha, type AcaoPasso } from '@/dados/regras/passo';
+import { novaEtapa, paraMarcar, progressoDaTrilha, STEP_BORDER, trilha, type AcaoPasso } from '@/dados/regras/passo';
 import { BLOCOS_HOJE, DENTRO_DO_HOJE } from '@/dados/regras/telas';
 import { useTela } from '@/dados/telas';
 import { gravar, ler } from '@/lib/guardado';
@@ -142,19 +142,22 @@ export function LinhaDaCasa() {
   const router = useRouter();
   if (!ctx) return null;
   const jogo = !(dados.perfil.ocultos || []).includes('game');
-  const P = jogo ? placar(ctx) : null;
+  // o placar só depois da primeira tarefa feita na casa; antes, a linha diz o que a Casa é (avaliação de iniciantes, 30/10)
+  const P = jogo && jogoComecou(ctx) ? placar(ctx) : null;
   const nome = dados.casa.nome || 'Casa';
   const premio = ctx.info.premio;
-  // o que a linha diz (houseLineTxt do PWA): o prêmio e quanto falta; sem prêmio, a meta da semana; sem pontos, só o nome
+  const faltam = P ? faltaEmTarefas(tarefasQueFaltam(ctx, P.falta)) : '';
+  // o que a linha diz (houseLineTxt do PWA): o prêmio e quanto falta, em tarefas; sem prêmio, a meta da semana; sem pontos, o que a Casa tem
   const meta = !P
     ? null
     : !premio
-      ? `Desafio da semana: ${P.total} de ${P.meta} pts`
+      ? `Desafio da semana: ${P.total} de ${P.meta} pts${P.falta ? ` · ${faltam}` : ''}`
       : ctx.info.modoPremio === 'winner'
         ? `Prêmio: ${premio} · para quem fizer mais pts`
         : P.falta
-          ? `Prêmio: ${premio} · falta${P.falta === 1 ? '' : 'm'} ${P.falta} pts`
+          ? `Prêmio: ${premio} · ${faltam}`
           : `Prêmio liberado: ${premio}`;
+  const sobre = meta ? null : ctx.membros.length > 1 ? 'Tarefas, compras e cômodos de todos' : 'Lista de compras, cômodos e convidar quem mora com você';
   return (
     <Grupo rotulo="Casa">
       <Pressable
@@ -174,6 +177,10 @@ export function LinhaDaCasa() {
               </Texto>
               <Barra pct={P!.total / (P!.meta || 1)} rotulo={`${P!.total} de ${P!.meta} pontos`} cor="grafico-2" />
             </>
+          ) : sobre ? (
+            <Texto estilo="detalhe" tom="suave" numberOfLines={2}>
+              {sobre}
+            </Texto>
           ) : null}
         </View>
         <Icone icone={ChevronRight} tamanho={18} cor="muted-foreground" />
@@ -342,6 +349,7 @@ export function ProximoPasso() {
     () =>
       trilha({
         conclusoes: dados.conclusoes.filter(c => c.user_id === eu).length,
+        tarefas: dados.tarefas.filter(t => t.created_by === eu).length,
         compras: dados.compras.length + dados.idas.length,
         membros: dados.membros.length,
         sozinho: dados.casa.sozinho,
@@ -412,11 +420,12 @@ export function ProximoPasso() {
     );
   }
 
-  const feitos = xs.filter(x => x.feito).length,
+  const { feitos, total } = progressoDaTrilha(xs),
     prox = xs.find(x => !x.feito);
   if (!prox) return null;
   const mostrar = (a: AcaoPasso) => {
     if (a === 'anotar') return abrirAnotar();
+    if (a === 'tarefas') return router.navigate('/tarefas');
     if (a === 'compras') return router.navigate('/compras');
     if (a === 'convidar') return router.navigate('/casa');
     if (a === 'dinheiro') return router.navigate('/dinheiro');
@@ -432,13 +441,13 @@ export function ProximoPasso() {
       <View className="overflow-hidden rounded-lg border border-border bg-card px-4 py-3">
         <FioDoAlto />
         <View className="flex-row items-center gap-3">
-          <Anel pct={feitos / xs.length} rotulo={`${feitos} de ${xs.length} passos`} tamanho={44} />
+          <Anel pct={feitos / total} rotulo={`${feitos} de ${total} passos`} tamanho={44} />
           <View className="flex-1">
             <Texto className="font-semi" numberOfLines={2}>
               {prox.titulo}
             </Texto>
             <Texto estilo="detalhe" tom="suave" numberOfLines={2}>
-              {`${feitos} de ${xs.length} · ao terminar os ${xs.length}: borda Estreia`}
+              {`${feitos} de ${total} · no fim, uma borda para a sua foto`}
             </Texto>
           </View>
         </View>

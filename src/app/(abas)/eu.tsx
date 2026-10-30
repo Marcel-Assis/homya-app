@@ -7,7 +7,7 @@ import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Calendar, ChartColumn, Lightbulb, NotebookPen, Plus, Trophy, Wind } from 'lucide-react-native';
 
-import { Capa, Fichas, Grupo, Linha, Texto } from '@/components/ui';
+import { Capa, DicaUmaVez, Fichas, Grupo, Linha, Texto } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
@@ -77,6 +77,7 @@ export default function Eu() {
 
   return (
     <Tela titulo="Eu" contexto={casa.display_name}>
+      <DicaUmaVez chave="dicahabitos" so="veterano" texto="Seus hábitos agora ficam aqui, no Eu. Perfil e ajustes estão na sua foto, no alto." />
       {/* 1. o painel: os três anéis, um cartão por hábito (com o toque do dia) e a constância */}
       {A && ctx && A.aneis.length ? (
         <PainelEu ativos={A.aneis} c={ctx} aoAbrir={abrir} aoRespirar={respirar} aoLutar={setLuta} />

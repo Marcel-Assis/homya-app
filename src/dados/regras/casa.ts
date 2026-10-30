@@ -216,6 +216,21 @@ export function placar(c: CtxCasa) {
   };
 }
 
+/* o placar só aparece depois da primeira tarefa feita na casa: antes disso, "0 de 50 pts" não diz nada a quem acabou de chegar
+   (avaliação de iniciantes, 30/10) */
+export const jogoComecou = (c: Pick<CtxCasa, 'conclusoes'>) => c.conclusoes.some(x => !x.private);
+
+/* quanto falta em tarefas, não em pontos (gradiente da meta: "faltam 2 tarefas" puxa mais que "faltam 20 pts"), pela média
+   de pontos das tarefas feitas (10 sem histórico) */
+export function tarefasQueFaltam(c: Pick<CtxCasa, 'conclusoes'>, falta: number) {
+  if (falta <= 0) return 0;
+  const ps = c.conclusoes.filter(x => !x.private && (x.points ?? 0) > 0).map(x => x.points!);
+  const media = ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : 10;
+  return Math.max(1, Math.ceil(falta / media));
+}
+
+export const faltaEmTarefas = (n: number) => (n === 1 ? 'falta 1 tarefa' : `faltam ${n} tarefas`);
+
 /* equilíbrio: cada pessoa a até 10 pontos percentuais da divisão igual */
 export function equilibrio(por: { m: Membro; p: number }[], total: number, rotulo: string) {
   if (por.length < 2 || !total) return null;
