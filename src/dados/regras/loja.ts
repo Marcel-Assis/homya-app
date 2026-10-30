@@ -1,5 +1,5 @@
 /* A assinatura pelas lojas, sem tela: a Apple e a Play cobram, o RevenueCat confirma e avisa o servidor, que grava o plano em
-   user_plans (função revenuecat no casa-em-dia). Um plano pago só, o Homya Plus da casa
+   user_plans (função revenuecat no casa-em-dia). Um plano pago só, o Homya Plus, de cada pessoa e em todas as casas dela
    (Gus, 25/10): no RevenueCat, o direito "plus" e a oferta atual com dois pacotes, os padrões dele ($rc_monthly e $rc_annual)
    ou os nossos (plus_mes e plus_ano); o teste de 7 dias é a oferta de entrada do produto na loja. */
 import type { Nivel } from './planos';
