@@ -91,6 +91,7 @@ export function usePrimeirosPassos() {
         agenda: dados.compromissos.length > 0,
         habito: dados.habitos.some(g => g.created_by === eu),
         juntar: dados.objetivos.some(g => g.created_by === eu && g.kind === 'save'),
+        meta: dados.habitos.some(g => g.created_by === eu && g.kind === 'meta'),
       },
     });
   }, [metas, eu, dados]);
@@ -125,7 +126,7 @@ export function PrimeirosPassos({ p }: { p: { xs: PrimeiroPasso[]; dispensar: ()
             seta={!x.feito}
             rotuloConcluir={x.titulo}
             /* o passo com exemplo abre o Anotar com o exemplo, pronto para trocar; sem exemplo, o lugar certo */
-            aoTocar={x.feito ? undefined : () => (x.ex ? anotar(x.ex) : router.navigate(x.k === 'juntar' ? '/plano' : '/eu'))}
+            aoTocar={x.feito ? undefined : () => (x.ex ? anotar(x.ex) : router.navigate(x.k === 'juntar' ? '/plano' : x.k === 'grande' ? '/metas?nova=1' : '/eu'))}
             rotuloTocar={x.ex ? `${x.titulo}: abrir o Anotar com "${x.ex}"` : x.titulo}
           />
         ))}
@@ -148,7 +149,7 @@ export function LinhaDaCasa() {
   const meta = !P
     ? null
     : !premio
-      ? `${ctx.membros.length > 1 ? 'Meta da casa' : 'Meta da semana'}: ${P.total} de ${P.meta} pts`
+      ? `Desafio da semana: ${P.total} de ${P.meta} pts`
       : ctx.info.modoPremio === 'winner'
         ? `Prêmio: ${premio} · para quem fizer mais pts`
         : P.falta
@@ -279,7 +280,7 @@ export function ResumosDeUmaVez({ casaToda }: { casaToda: boolean }) {
   return (
     <>
       <Grupo>
-        {sp ? linha(Trophy, 'Resumo da semana passada', `${sp.batida ? 'Meta batida' : 'Meta não batida'}: ${sp.total} de ${sp.meta} pts`, () => router.navigate('/casa'), kS) : null}
+        {sp ? linha(Trophy, 'Resumo da semana passada', `${sp.batida ? 'Desafio cumprido' : 'Desafio não cumprido'}: ${sp.total} de ${sp.meta} pts`, () => router.navigate('/casa'), kS) : null}
         {nMes ? linha(BarChart3, `Seu ${nome}`, `${nMes} ${nMes === 1 ? 'tarefa' : 'tarefas'} e o que mais mudou`, () => router.navigate({ pathname: '/eu/semana', params: { periodo: 'mes' } }), kM) : null}
       </Grupo>
     </>
@@ -490,7 +491,7 @@ export function ConteudoEditarHoje() {
           nota={
             foco
               ? 'O Hoje termina na Sua semana, com o que acontece na casa numa linha embaixo. A Liga, o prêmio e a Casa inteira continuam a um toque.'
-              : 'O Hoje termina na linha da casa, com a meta e o prêmio da semana.'
+              : 'O Hoje termina na linha da casa, com o desafio e o prêmio da semana.'
           }>
           <View className="p-2">
             <Segmentado

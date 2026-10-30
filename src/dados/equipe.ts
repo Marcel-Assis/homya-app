@@ -154,7 +154,7 @@ export const CATEGORIAS_AVISO: [string, string, string][] = [
   ['tarefas', 'Tarefas', 'tarefas do dia, compromissos e o que a casa concluiu'],
   ['compras', 'Compras', 'itens novos na lista, compra concluída e dia de mercado'],
   ['contas', 'Contas', 'conta vencendo e conta paga'],
-  ['metas', 'Metas', 'resumo de segunda, ranking e meta batida'],
+  ['metas', 'Desafio da semana', 'resumo de segunda, ranking e desafio cumprido'],
   ['lembretes', 'Lembretes', 'prazo acabando, documento vencendo, sequência em risco e incentivos'],
 ];
 export const SILENCIOS: [number, number][] = [

@@ -202,13 +202,13 @@ function Inicio({ aoHarmonia, aoTempo }: { aoHarmonia: () => void; aoTempo: () =
           ) : null}
 
           {jogo && semanas.length ? (
-            <Grupo brilho="quente" rotulo="Semanas da casa" nota="A linha cheia é a meta desta semana; a tracejada, a média das 8.">
+            <Grupo brilho="quente" rotulo="Semanas da casa" nota="A linha cheia é o desafio desta semana; a tracejada, a média das 8.">
               <View className="px-4 py-3">
                 <Barras
                   itens={semanas.map(w => ({
                     rotulo: w.atual ? 'Esta' : curto(w.ws),
                     v: w.pts,
-                    dica: `Semana de ${curto(w.ws)}: ${w.pts} de ${w.meta} pts${w.batida ? ' · meta batida' : ''}`,
+                    dica: `Semana de ${curto(w.ws)}: ${w.pts} de ${w.meta} pts${w.batida ? ' · desafio cumprido' : ''}`,
                   }))}
                   media={semanas.reduce((s, w) => s + w.pts, 0) / semanas.length}
                   alvo={semanas.at(-1)?.meta}
@@ -287,16 +287,16 @@ function PaginaHarmonia() {
       {u ? (
         <Grupo rotulo="Semana passada">
           <Linha
-            titulo={u.pct >= 1 ? 'Meta batida' : u.pct >= 0.6 ? 'Perto da meta' : 'Abaixo da meta'}
+            titulo={u.pct >= 1 ? 'Desafio cumprido' : u.pct >= 0.6 ? 'Perto do desafio' : 'Abaixo do desafio'}
             detalhe={`${u.pts} pts${u.contas ? ' · contas da casa em dia' : ''}`}
             valor={u.d > 0 ? `+${u.d}` : String(u.d)}
           />
         </Grupo>
       ) : null}
       <Grupo rotulo="Como sobe" nota="O nível conquistado não se perde: a Harmonia nunca cai abaixo do começo do maior nível já alcançado.">
-        <Linha titulo="Meta da semana batida" valor={`+${GANHO.batida}`} />
-        <Linha titulo="60% da meta ou mais" valor={`+${GANHO.perto}`} />
-        <Linha titulo="Abaixo de 60% da meta" valor={String(GANHO.abaixo)} />
+        <Linha titulo="Desafio da semana cumprido" valor={`+${GANHO.batida}`} />
+        <Linha titulo="60% do desafio ou mais" valor={`+${GANHO.perto}`} />
+        <Linha titulo="Abaixo de 60% do desafio" valor={String(GANHO.abaixo)} />
         <Linha titulo="Contas da casa pagas em dia" valor={`+${GANHO.contas}`} />
       </Grupo>
       <Grupo rotulo="Níveis">

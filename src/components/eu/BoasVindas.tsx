@@ -8,6 +8,7 @@ import {
   Check,
   ChartPie,
   ChevronLeft,
+  Flag,
   Heart,
   House,
   KeyRound,
@@ -59,6 +60,7 @@ const IC_META: Record<Meta, LucideIcon> = {
   juntar: PiggyBank,
   cuidar: Target,
   agenda: CalendarDays,
+  grande: Flag,
 };
 const IC_RES: Record<ItemResumo, LucideIcon> = {
   amanha: CalendarDays,

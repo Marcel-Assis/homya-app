@@ -21,6 +21,7 @@ import {
 
 import { Barra, Campo, Capa, Escolha, Grupo, Icone, Linha, QuemVe, Segmentado, Texto, useAberta, useAviso, Vazio } from '@/components/ui';
 import { Janela } from '@/components/ui/Janela';
+import { DicaUmaVez } from '@/components/ui/Dica';
 import { Tela } from '@/components/ui/Tela';
 import { EditarParte, PARTE_VAZIA, paraNova, type Editavel } from '@/components/metas/Modelos';
 import { useDados } from '@/dados/dados';
@@ -152,6 +153,7 @@ function Partes({ m, f }: { m: Habito; f: Fontes }) {
   };
   return (
     <>
+      <DicaUmaVez chave="dicametas" texto="O que você registra em Eu, Dinheiro e Tarefas soma aqui sozinho. O marco você marca tocando nele, nesta lista." />
       <Grupo rotulo="O que leva até lá">
         {P.partes.map(x => {
           const pct = Math.round(x.pct * 100);

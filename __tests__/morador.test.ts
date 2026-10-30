@@ -32,7 +32,7 @@ test('resultado da semana: lugar, média, subiu/ficou/desceu e o destaque', () =
   const nome = (id: string) => (id === 'ma' ? 'Marcel' : null);
   const l = linhasDoResultado(base, nome);
   expect(l.map(x => x.titulo)).toEqual(['2º lugar na Liga Prata', 'Média por morador', 'Subiu para a Liga Ouro', 'Destaque da casa: Marcel']);
-  expect(l[1]).toMatchObject({ valor: '53 pts', detalhe: 'e a casa bateu a meta' });
+  expect(l[1]).toMatchObject({ valor: '53 pts', detalhe: 'e a casa cumpriu o desafio' });
   expect(linhasDoResultado({ ...base, moved: -1 }, nome)[2].titulo).toBe('Desceu para a Liga Bronze');
   expect(linhasDoResultado({ ...base, moved: 0, mvp: null }, nome).map(x => x.titulo)).toEqual(['2º lugar na Liga Prata', 'Média por morador', 'Ficou na Liga Prata']);
   /* morando sozinho, sem destaque */
