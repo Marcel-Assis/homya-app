@@ -82,17 +82,102 @@ export function progressoDaMeta(m: Habito, f: Fontes) {
   return { pct, partes, foco };
 }
 
-/* os modelos prontos (Gus, 30/10): o nome e as partes que a meta sugere, para a pessoa só ajustar os números */
-export const MODELOS: { id: string; titulo: string; partes: string[] }[] = [
-  { id: 'fora', titulo: 'Morar fora', partes: ['Juntar dinheiro', 'Documentos', 'Idioma', 'Corpo'] },
-  { id: 'casa', titulo: 'Comprar a casa', partes: ['Entrada', 'Documentos', 'Mudança'] },
-  { id: 'casamento', titulo: 'Casamento', partes: ['Juntar dinheiro', 'Lista de tarefas', 'Corpo'] },
-  { id: 'viagem', titulo: 'Viagem', partes: ['Juntar dinheiro', 'Roteiro', 'Documentos'] },
-  { id: 'corrida', titulo: 'Correr 10 km ou maratona', partes: ['Quilômetros', 'Treino', 'Sono'] },
-  { id: 'peso', titulo: 'Emagrecer', partes: ['Peso', 'Dieta', 'Treino'] },
-  { id: 'estudo', titulo: 'Concurso ou faculdade', partes: ['Horas de estudo', 'Inscrição', 'Simulados'] },
-  { id: 'dividas', titulo: 'Sair das dívidas', partes: ['Quitar dívidas', 'Reserva', 'Gastos do mês'] },
+/* os modelos prontos (Gus, 30/10), num menu por assunto para a lista não ficar extensa. Cada modelo sugere as partes que quase
+   sempre são necessárias (ligadas) e as que podem ajudar (desligadas); a pessoa só confirma. `liga` diz de onde a parte vem:
+   um tipo de hábito (gym, run, study…), Dinheiro (save, debt, limite), um projeto (steps), uma tarefa, um marco ou um contador */
+export type ParteSugerida = { t: string; medida: string; liga: string; extra?: boolean };
+export type Modelo = { id: string; titulo: string; partes: ParteSugerida[] };
+export type Categoria = { id: string; titulo: string; modelos: Modelo[] };
+
+const P = (t: string, medida: string, liga: string, extra = false): ParteSugerida => ({ t, medida, liga, extra });
+export const CATEGORIAS: Categoria[] = [
+  {
+    id: 'viagem',
+    titulo: 'Viagens e mudança',
+    modelos: [
+      { id: 'fora', titulo: 'Morar fora', partes: [P('Juntar dinheiro', 'R$ até o alvo', 'save'), P('Documentos e visto', 'etapas', 'steps'), P('Idioma', 'palavras ou horas', 'study'), P('Visto aprovado', 'marco', 'marco'), P('Corpo em dia', 'treinos por semana', 'gym', true), P('Vender o que não vai', 'itens vendidos', 'contador', true)] },
+      { id: 'viagem', titulo: 'Viagem dos sonhos', partes: [P('Juntar dinheiro', 'R$ até o alvo', 'save'), P('Roteiro e reservas', 'etapas', 'steps'), P('Passaporte em dia', 'marco', 'marco'), P('Gastar menos com delivery', 'no máximo por mês', 'limite', true)] },
+      { id: 'intercambio', titulo: 'Intercâmbio', partes: [P('Juntar dinheiro', 'R$ até o alvo', 'save'), P('Idioma', 'palavras ou horas', 'study'), P('Inscrição e documentos', 'etapas', 'steps'), P('Prova de proficiência', 'nota do início ao alvo', 'number', true)] },
+      { id: 'cidade', titulo: 'Mudar de cidade', partes: [P('Juntar para a mudança', 'R$ até o alvo', 'save'), P('Achar onde morar', 'imóveis visitados', 'contador'), P('Mudança', 'etapas', 'steps'), P('Emprego na cidade nova', 'marco', 'marco', true)] },
+    ],
+  },
+  {
+    id: 'casa',
+    titulo: 'Casa',
+    modelos: [
+      { id: 'comprar', titulo: 'Comprar a casa', partes: [P('Entrada', 'R$ até o alvo', 'save'), P('Documentos e financiamento', 'etapas', 'steps'), P('Visitar imóveis', 'imóveis visitados', 'contador'), P('Quitar dívidas antes', 'R$ até zerar', 'debt', true)] },
+      { id: 'reforma', titulo: 'Reformar', partes: [P('Juntar para a obra', 'R$ até o alvo', 'save'), P('Etapas da obra', 'etapas', 'steps'), P('Orçamentos', 'orçamentos pedidos', 'contador', true)] },
+      { id: 'mobiliar', titulo: 'Mobiliar a casa nova', partes: [P('Lista do que comprar', 'etapas', 'steps'), P('Juntar dinheiro', 'R$ até o alvo', 'save'), P('Cômodos prontos', 'etapas', 'steps', true)] },
+      { id: 'organizar', titulo: 'Casa organizada', partes: [P('Tarefas da casa em dia', 'semanas no ritmo', 'tasks'), P('Destralhar cômodo por cômodo', 'etapas', 'steps'), P('Mercado dentro da verba', 'meses dentro', 'limite', true)] },
+    ],
+  },
+  {
+    id: 'dinheiro',
+    titulo: 'Dinheiro',
+    modelos: [
+      { id: 'dividas', titulo: 'Sair das dívidas', partes: [P('Quitar as dívidas', 'R$ até zerar', 'debt'), P('Gastar menos', 'no máximo por mês', 'limite'), P('Renda extra', 'R$ somados', 'contador', true)] },
+      { id: 'reserva', titulo: 'Reserva de emergência', partes: [P('Juntar 6 meses de custo', 'R$ até o alvo', 'save'), P('Guardar todo mês', 'meses no ritmo', 'save'), P('Gastar menos com delivery', 'no máximo por mês', 'limite', true)] },
+      { id: 'carro', titulo: 'Comprar o carro', partes: [P('Entrada', 'R$ até o alvo', 'save'), P('Tirar a carteira', 'marco', 'marco', true), P('Pesquisar modelos', 'etapas', 'steps', true)] },
+      { id: 'investir', titulo: 'Começar a investir', partes: [P('Reserva primeiro', 'R$ até o alvo', 'save'), P('Aprender sobre investimentos', 'horas ou aulas', 'study'), P('Primeiro aporte', 'marco', 'marco')] },
+    ],
+  },
+  {
+    id: 'corpo',
+    titulo: 'Corpo e saúde',
+    modelos: [
+      { id: 'peso', titulo: 'Emagrecer', partes: [P('Peso', 'do início ao alvo', 'number'), P('Dieta', 'dias no plano', 'diet'), P('Treino', 'treinos por semana', 'gym'), P('Beber água', 'dias no alvo', 'water', true), P('Dormir bem', 'média de horas', 'sleep', true)] },
+      { id: 'massa', titulo: 'Ganhar massa', partes: [P('Treino', 'treinos por semana', 'gym'), P('Carga no supino', 'melhor marca', 'gym'), P('Dieta', 'dias no plano', 'diet'), P('Peso', 'do início ao alvo', 'number', true)] },
+      { id: 'corrida', titulo: 'Correr 10 km ou a maratona', partes: [P('Quilômetros', 'km no total', 'run'), P('Melhor tempo', 'melhor marca', 'run'), P('Treino de força', 'treinos por semana', 'gym', true), P('Inscrição na prova', 'marco', 'marco', true)] },
+      { id: 'sono', titulo: 'Dormir melhor', partes: [P('Sono', 'média de horas', 'sleep'), P('Menos tela à noite', 'no máximo por dia', 'limite'), P('Respirar antes de dormir', 'dias seguidos', 'calm', true)] },
+      { id: 'fumar', titulo: 'Parar de fumar', partes: [P('Dias sem fumar', 'sequência', 'quit'), P('O que sobrou no bolso', 'R$ até o alvo', 'save', true), P('Respirar na vontade', 'vezes', 'calm', true)] },
+    ],
+  },
+  {
+    id: 'estudo',
+    titulo: 'Estudo e carreira',
+    modelos: [
+      { id: 'ingles', titulo: 'Aprender inglês', partes: [P('Palavras aprendidas', 'palavras no total', 'study'), P('Horas de estudo', 'horas no total', 'study'), P('Nível', 'A1 a C2', 'niveis'), P('Conversar com nativos', 'conversas', 'contador', true)] },
+      { id: 'concurso', titulo: 'Passar no concurso', partes: [P('Horas de estudo', 'horas no total', 'study'), P('Questões', 'questões feitas', 'study'), P('Simulados', 'nota do início ao alvo', 'number'), P('Inscrição', 'marco', 'marco', true)] },
+      { id: 'faculdade', titulo: 'Terminar a faculdade', partes: [P('Disciplinas', 'etapas', 'steps'), P('TCC', 'etapas', 'steps'), P('Horas de estudo', 'horas por semana', 'study', true)] },
+      { id: 'carreira', titulo: 'Trocar de carreira', partes: [P('Curso da área nova', 'aulas ou horas', 'study'), P('Currículos enviados', 'currículos', 'contador'), P('Entrevistas', 'entrevistas feitas', 'contador'), P('Reserva para a transição', 'R$ até o alvo', 'save', true)] },
+      { id: 'promocao', titulo: 'Ser promovido', partes: [P('Entregas do ano', 'etapas', 'steps'), P('Curso ou certificação', 'marco', 'marco'), P('Conversas com o gestor', 'vezes por mês', 'contador', true)] },
+    ],
+  },
+  {
+    id: 'familia',
+    titulo: 'Família e eventos',
+    modelos: [
+      { id: 'casamento', titulo: 'Casamento', partes: [P('Juntar dinheiro', 'R$ até o alvo', 'save'), P('Preparativos', 'etapas', 'steps'), P('Convidados confirmados', 'pessoas', 'contador', true), P('Corpo em dia', 'treinos por semana', 'gym', true)] },
+      { id: 'bebe', titulo: 'Chegada do bebê', partes: [P('Enxoval', 'etapas', 'steps'), P('Juntar dinheiro', 'R$ até o alvo', 'save'), P('Quarto pronto', 'marco', 'marco'), P('Consultas do pré-natal', 'consultas', 'contador', true)] },
+      { id: 'festa', titulo: 'Festa ou aniversário', partes: [P('Juntar dinheiro', 'R$ até o alvo', 'save'), P('Preparativos', 'etapas', 'steps')] },
+      { id: 'pet', titulo: 'Adotar um pet', partes: [P('Preparar a casa', 'etapas', 'steps'), P('Reserva para o pet', 'R$ até o alvo', 'save', true)] },
+    ],
+  },
+  {
+    id: 'pessoal',
+    titulo: 'Hobbies e você',
+    modelos: [
+      { id: 'livros', titulo: 'Ler mais livros no ano', partes: [P('Livros terminados', 'livros no total', 'read'), P('Páginas', 'páginas no total', 'read', true), P('Menos tela', 'no máximo por dia', 'limite', true)] },
+      { id: 'instrumento', titulo: 'Aprender um instrumento', partes: [P('Horas de prática', 'horas no total', 'contador'), P('Músicas aprendidas', 'músicas', 'contador'), P('Comprar o instrumento', 'R$ até o alvo', 'save', true)] },
+      { id: 'projeto', titulo: 'Tirar um projeto do papel', partes: [P('Etapas do projeto', 'etapas', 'steps'), P('Horas dedicadas', 'horas por semana', 'contador'), P('Lançamento', 'marco', 'marco')] },
+      { id: 'mente', titulo: 'Cuidar da mente', partes: [P('Respirar ou meditar', 'minutos no total', 'calm'), P('Humor', 'média da semana', 'mood'), P('Sono', 'média de horas', 'sleep', true)] },
+    ],
+  },
 ];
+export const MODELOS = CATEGORIAS.flatMap(c => c.modelos);
+
+/* sugeridos para você: os modelos que combinam com o que a pessoa já usa (os tipos dos hábitos dela e os objetivos de Dinheiro),
+   os que mais partes ligam primeiro; sem nada, os mais escolhidos */
+export function sugeridos(kinds: string[], max = 3) {
+  const tem = new Set(kinds);
+  const nota = (m: Modelo) => m.partes.filter(p => !p.extra && tem.has(p.liga)).length;
+  const comum = ['fora', 'reserva', 'peso', 'ingles'];
+  return [...MODELOS]
+    .map(m => ({ m, n: nota(m) }))
+    .sort((a, b) => b.n - a.n || comum.indexOf(b.m.id) - comum.indexOf(a.m.id))
+    .slice(0, max)
+    .map(x => ({ ...x.m, ligadas: x.n }));
+}
 
 /* a trilha: as paradas que terminam (marcos, etapas do projeto, o dinheiro a cada 25%) na ordem do caminho */
 export type Parada = { titulo: string; feito: boolean; onde: string };

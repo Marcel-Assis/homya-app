@@ -1,19 +1,36 @@
 /* Metas (Gus, 30/10): o centro do menu. Cada meta grande ("Morar fora") é um cartão com o anel do %, a data e a parte que mais
-   precisa de você agora; tocar abre a página da meta. Embaixo, os modelos prontos, para criar sem montar do zero. */
+   precisa de você agora; tocar abre a página da meta. Embaixo, 3 modelos sugeridos pelo que a pessoa já usa e o menu com todos,
+   por assunto (JanelaModelos), para criar sem montar do zero e sem uma lista extensa na tela. */
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { useRouter } from 'expo-router';
-import { Flag, Plus } from 'lucide-react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Flag, LayoutGrid, Plus } from 'lucide-react-native';
+
+import { JanelaModelos } from '@/components/metas/Modelos';
 
 import { Anel, Grupo, Linha, Texto, Vazio } from '@/components/ui';
 import { FioDoAlto } from '@/components/ui/Brilho';
 import { Tela } from '@/components/ui/Tela';
+import { useDados } from '@/dados/dados';
 import { useMetas } from '@/dados/metas';
 import type { Habito } from '@/dados/regras/habitos/base';
-import { MODELOS, progressoDaMeta, quandoDaMeta, type Fontes } from '@/dados/regras/metas';
+import { MODELOS, progressoDaMeta, quandoDaMeta, sugeridos, type Fontes } from '@/dados/regras/metas';
 import { hojeStr } from '@/lib/datas';
 
 export default function Metas() {
   const { metas, fontes } = useMetas();
+  const { dados, eu } = useDados();
+  const [modelo, setModelo] = useState<{ id?: string } | null>(null);
+  const { nova } = useLocalSearchParams<{ nova?: string }>();
+  useEffect(() => {
+    if (nova) setModelo({}); // o Meta da grade do Criar
+  }, [nova]);
+  /* o que a pessoa já usa: os tipos dos hábitos ativos dela e os objetivos de Dinheiro */
+  const kinds = useMemo(
+    () => [...dados.habitos.filter(g => g.status === 'active' && g.created_by === eu).map(g => g.kind), ...dados.objetivos.filter(o => o.status === 'active').map(o => o.kind)],
+    [dados.habitos, dados.objetivos, eu],
+  );
+  const sug = useMemo(() => sugeridos(kinds), [kinds]);
   return (
     <Tela titulo="Metas">
       {metas.length ? (
@@ -23,12 +40,16 @@ export default function Metas() {
           <Vazio icone={Flag} titulo="O que você quer conquistar?" texto="Uma meta junta o dinheiro, as tarefas e os hábitos que levam até ela, e mostra quanto falta." />
         </Grupo>
       )}
-      <Grupo rotulo="Começar de um modelo" nota="O modelo já monta as partes; você só ajusta os números.">
-        {MODELOS.slice(0, metas.length ? 4 : 8).map(x => (
-          <Linha key={x.id} titulo={x.titulo} valor={`${x.partes.length} partes`} aoTocar={() => {}} />
+      <Grupo rotulo="Sugeridas para você" nota="Pelo que você já usa no Homya. O modelo monta as partes; você só ajusta os números.">
+        {sug.map(x => (
+          <Linha key={x.id} titulo={x.titulo} valor={x.ligadas ? `liga ${x.ligadas} que você tem` : `${x.partes.filter(p => !p.extra).length} partes`} aoTocar={() => setModelo({ id: x.id })} />
         ))}
+      </Grupo>
+      <Grupo>
+        <Linha titulo="Todos os modelos" icone={LayoutGrid} valor={String(MODELOS.length)} aoTocar={() => setModelo({})} />
         <Linha titulo="Do meu jeito" icone={Plus} aoTocar={() => {}} />
       </Grupo>
+      <JanelaModelos aberta={!!modelo} inicial={modelo?.id} kinds={kinds} aoFechar={() => setModelo(null)} />
     </Tela>
   );
 }
