@@ -299,8 +299,8 @@ export function BoasVindas() {
           </Grupo>
         ) : null}
         <Grupo rotulo="Onde fica cada coisa">
-          {ondeFica(metas, sozinho).map(([n, onde]) => (
-            <Linha key={n} titulo={n} valor={onde} />
+          {ondeFica(metas, sozinho).map(([k, n, onde]) => (
+            <Linha key={n} icone={k === 'mais' ? Plus : IC_META[k]} titulo={n} valor={onde} />
           ))}
         </Grupo>
         {grupos

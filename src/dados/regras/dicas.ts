@@ -21,7 +21,7 @@ export function mostraDica(chave: string, guias: string[], doBanco: boolean, so:
 
 /* o que mudou de lugar do site para o app novo: [o nome no site, onde ficou, a rota que leva até lá] */
 export const MUDOU_DE_LUGAR: [string, string, string][] = [
-  ['Tarefas', 'No Hoje, em "Suas tarefas", e na Casa', '/tarefas'],
+  ['Tarefas', 'No Hoje e na Casa', '/tarefas'],
   ['Compras', 'Na Casa, em Lista de compras', '/compras'],
   ['Hábitos', 'No Eu', '/eu'],
   ['O campo Anotar', 'No botão +, em toda tela', ''],

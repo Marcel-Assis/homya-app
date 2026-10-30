@@ -51,9 +51,9 @@ test('quanto falta em tarefas, pela média de pontos (10 sem histórico)', () =>
 
 test('o resumo das boas-vindas diz onde mora cada coisa escolhida, e o + por último', () => {
   const L = ondeFica(['mercado', 'cuidar', 'dividir'], false);
-  expect(L).toContainEqual(['Lista de compras', 'na Casa']);
-  expect(L).toContainEqual(['Hábitos', 'no Eu']);
-  expect(L[L.length - 1]).toEqual(['Criar qualquer coisa', 'no botão +']);
+  expect(L).toContainEqual(['mercado', 'Lista de compras', 'na Casa']);
+  expect(L).toContainEqual(['cuidar', 'Hábitos', 'no Eu']);
+  expect(L[L.length - 1]).toEqual(['mais', 'Criar qualquer coisa', 'no botão +']);
   // morando sozinho(a), "dividir as tarefas" não vale
-  expect(ondeFica(['dividir'], true).map(l => l[0])).not.toContain('Tarefas da casa');
+  expect(ondeFica(['dividir'], true).map(l => l[1])).not.toContain('Tarefas da casa');
 });

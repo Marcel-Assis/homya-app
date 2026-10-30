@@ -63,10 +63,10 @@ export const ONDE_FICA: Record<Meta, [string, string]> = {
   agenda: ['Compromissos', 'no Hoje'],
   grande: ['Metas', 'em Metas'],
 };
-export const ondeFica = (metas: Meta[], sozinho: boolean): [string, string][] => {
+export const ondeFica = (metas: Meta[], sozinho: boolean): [Meta | 'mais', string, string][] => {
   const vistos = new Set<string>();
-  return [...metasLigadas(metas, sozinho).map(m => ONDE_FICA[m]), ['Criar qualquer coisa', 'no botão +'] as [string, string]].filter(([n]) =>
-    vistos.has(n) ? false : (vistos.add(n), true),
+  return [...metasLigadas(metas, sozinho).map(m => [m, ...ONDE_FICA[m]] as [Meta, string, string]), ['mais', 'Criar qualquer coisa', 'no botão +'] as ['mais', string, string]].filter(
+    ([, n]) => (vistos.has(n) ? false : (vistos.add(n), true)),
   );
 };
 

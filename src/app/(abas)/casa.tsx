@@ -13,7 +13,7 @@ import { IconeComodo } from '@/components/casa/IconeComodo';
 import { JanelaComodo, JanelaFaxina, JanelaMeta, JanelaVoto } from '@/components/casa/Janelas';
 import { CapaDaSemana } from '@/components/casa/CapaDaSemana';
 import { EditarLinhasDaCasa, MaisDaCasa } from '@/components/casa/Mais';
-import { Barra, Botao, DicaUmaVez, EtiquetaNovoLugar, FioDoAlto, Grupo, Icone, Linha, SetaQueGira, Texto, useAviso, useNovoLugar } from '@/components/ui';
+import { Barra, Botao, DicaUmaVez, FioDoAlto, Grupo, Icone, Linha, SetaQueGira, Texto, useAviso, useNovoLugar } from '@/components/ui';
 import { useDicas } from '@/dados/dicas';
 import { Tela } from '@/components/ui/Tela';
 import { useCasa } from '@/dados/casa';
@@ -102,7 +102,6 @@ export default function Casa() {
           icone={ShoppingCart}
           titulo="Lista de compras"
           valor={naLista ? `${naLista} ${naLista === 1 ? 'item' : 'itens'}` : 'vazia'}
-          direita={novoCompras ? <EtiquetaNovoLugar /> : null}
           aoTocar={() => (novoCompras && marcar('dicacompras'), router.navigate('/compras'))}
         />
         <Linha icone={ListChecks} titulo="Tarefas" valor={abertas ? String(abertas) : 'nenhuma'} aoTocar={() => router.navigate({ pathname: '/tarefas', params: { de: 'casa' } })} />
