@@ -11,7 +11,7 @@ import { Tela } from '@/components/ui/Tela';
 import { useMetas } from '@/dados/metas';
 import type { Habito } from '@/dados/regras/habitos/base';
 import { progressoDaMeta, quandoDaMeta, ritmoDaMeta, trilhaDaMeta, type CfgMeta, type EstadoRitmo, type Fontes, type LeituraParte } from '@/dados/regras/metas';
-import { PreviaPlus } from '@/components/eu/Plus';
+import { PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { FioDoAlto } from '@/components/ui/Brilho';
 import { degradeDe } from '@/tema/tokens';
 import { useTema } from '@/tema/TemaProvider';
@@ -198,6 +198,8 @@ function Ritmo({ m, f }: { m: Habito; f: Fontes }) {
   const agora = R.pontos[R.pontos.length - 1].v;
   const pct = (v: number) => `${Math.round(v * 100)}%`;
   const atras = R.ideal != null && agora < R.ideal - 0.05;
+  /* no Grátis, a comparação com o ideal fica com o gráfico, dentro da prévia do Plus (Gus, 30/10) */
+  const { graficos } = useTravas();
   return (
     <>
       <View className="mb-6 overflow-hidden rounded-lg border border-border bg-card">
@@ -207,7 +209,7 @@ function Ritmo({ m, f }: { m: Habito; f: Fontes }) {
             {atras ? 'Perdendo ritmo' : 'No ritmo'}
           </Texto>
           <Texto estilo="detalhe" tom="suave" className="mt-1">
-            {R.ideal != null ? `Você está em ${pct(agora)}; para chegar na data, o ideal hoje seria ${pct(R.ideal)}.` : `Você está em ${pct(agora)}.`}
+            {R.ideal != null && !graficos ? `Você está em ${pct(agora)}; para chegar na data, o ideal hoje seria ${pct(R.ideal)}.` : `Você está em ${pct(agora)}.`}
           </Texto>
           <View className="mt-4">
             <PreviaPlus titulo="O ritmo da meta" motivo="O gráfico semana a semana e a previsão de chegada são do Homya Plus.">
