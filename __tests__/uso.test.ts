@@ -1,5 +1,6 @@
 /* Medição de uso do app: os nomes que o painel do administrador lê. */
-import { abaDoPainel, agenteDoApp, deveEnviarErro, plataformaDoApp, versaoDoApp } from '../src/dados/uso-regras';
+import { abaDoPainel, agenteDoApp, deveEnviarErro, origemDoLink, plataformaDoApp, portaDoPlus, versaoDoApp } from '../src/dados/uso-regras';
+import { FRASE_HISTORICO, fraseDoLimite } from '../src/dados/regras/planos';
 
 describe('medição de uso', () => {
   test('as abas do app usam os nomes que o painel já conhece do PWA', () => {
@@ -29,5 +30,19 @@ describe('medição de uso', () => {
     expect(deveEnviarErro(vistos, 'a')).toBe(false);
     ['b', 'c', 'd', 'e'].forEach(m => deveEnviarErro(vistos, m));
     expect(deveEnviarErro(vistos, 'f')).toBe(false);
+  });
+
+  test('a porta do Plus usa as chaves do painel', () => {
+    expect(portaDoPlus()).toBe('menu');
+    expect(portaDoPlus(FRASE_HISTORICO)).toBe('hist');
+    expect(portaDoPlus(fraseDoLimite('tasks'))).toBe('tasks');
+    expect(portaDoPlus(fraseDoLimite('gastos'))).toBe('gastos');
+    expect(portaDoPlus('Os gráficos dos filmes são do Homya Plus.')).toBe('charts');
+  });
+
+  test('a origem leva só a campanha do link e a loja', () => {
+    expect(origemDoLink('homya://?utm_source=instagram&utm_medium=bio&utm_campaign=lanc', 'ios')).toEqual({ p_s: 'instagram', p_m: 'bio', p_c: 'lanc', p_r: null, p_l: 'app-ios' });
+    expect(origemDoLink(null, 'android')).toEqual({ p_s: null, p_m: null, p_c: null, p_r: null, p_l: 'app-android' });
+    expect(origemDoLink('https://homya.app/?convite=ABC123', 'ios').p_l).toBe('convite');
   });
 });
