@@ -97,7 +97,8 @@ function Deslizar({ acoes, titulo, children }: { acoes: AcaoDaLinha[]; titulo: s
 /* as ações ficam escondidas até a linha começar a deslizar: paradas atrás da linha, o vermelho vazava no canto arredondado */
 function Acoes({ progresso, children }: { progresso: SharedValue<number>; children: ReactNode }) {
   const estilo = useAnimatedStyle(() => ({ opacity: progresso.value > 0.01 ? 1 : 0 }));
-  return <Animated.View style={estilo} className="flex-row">{children}</Animated.View>;
+  /* o Animated não lê className no iPhone: a fila das ações vai no style */
+  return <Animated.View style={[{ flexDirection: 'row' }, estilo]}>{children}</Animated.View>;
 }
 
 function Corpo({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConcluir, rotuloConcluir, feito, riscado, aoDesmarcar, aoTocar, rotuloTocar, abreAntes, marca, seta, figura, controle }: Props) {

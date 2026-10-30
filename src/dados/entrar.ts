@@ -16,6 +16,8 @@ export function traduzirErro(msg: string): string {
   if (m.includes('captcha')) return 'Confirme que você não é um robô e tente de novo.';
   if (m.includes('password')) return 'A senha precisa ter pelo menos 6 caracteres.';
   if (m.includes('network') || m.includes('fetch')) return 'Sem internet. Conecte e tente de novo.';
+  /* Apple ou Google ainda desligados no Supabase (Authentication › Sign In / Providers) */
+  if (m.includes('not enabled') || m.includes('provider_disabled')) return 'Esta forma de entrar ainda não está ligada. Entre com e-mail e senha por enquanto.';
   if (m.includes('rate limit')) return 'Muitas tentativas seguidas. Espere um minuto e tente de novo.';
   return 'Não deu para entrar agora. Tente de novo em instantes.';
 }
