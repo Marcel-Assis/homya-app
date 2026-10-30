@@ -53,7 +53,8 @@ export default function Abas() {
             <Tabs.Screen name="casa/morador/[id]" options={{ title: 'Morador' }} getId={({ params }) => params?.id} />
             <Tabs.Screen name="casa/filmes" options={{ title: 'Filmes' }} />
             <Tabs.Screen name="casa/filme/[id]" options={{ title: 'Filme' }} getId={({ params }) => params?.id} />
-            {/* as páginas do Eu (cada uma precisa estar aqui: sem a linha, o endereço cai no Hoje) */}
+            {/* Seu perfil (a sua foto, no alto) e as páginas dele e do Eu (cada uma precisa estar aqui: sem a linha, o endereço cai no Hoje) */}
+            <Tabs.Screen name="voce" options={{ title: 'Seu perfil' }} />
             <Tabs.Screen name="eu/perfil/index" options={{ title: 'Perfil' }} />
             <Tabs.Screen name="eu/perfil/titulo" options={{ title: 'Título' }} />
             <Tabs.Screen name="eu/perfil/bordas" options={{ title: 'Bordas' }} />

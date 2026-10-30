@@ -1,10 +1,10 @@
-/* Eu › Aparência: o tema (Automático, Claro ou Escuro), as cores e o ícone do app */
+/* Seu perfil › Aparência: o tema (Automático, Claro ou Escuro), as cores e o ícone do app */
 import { Aparencia } from '@/components/eu/Ajustes';
 import { Tela } from '@/components/ui/Tela';
 
 export default function Pagina() {
   return (
-    <Tela titulo="Aparência" voltar={['Eu', '/eu']} aba="eu">
+    <Tela titulo="Aparência" voltar={['Seu perfil', '/voce']}>
       <Aparencia />
     </Tela>
   );

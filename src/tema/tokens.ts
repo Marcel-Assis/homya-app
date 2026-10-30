@@ -115,7 +115,7 @@ const CVD: Record<Exclude<Daltonismo, 'off'>, Record<Modo, Estado>> = {
   },
 };
 
-/* os temas de cor (Eu › Aparência › Cores, Gus 26/10): todos com a mesma estrutura do Homya, só trocam as 4 cores do brilho.
+/* os temas de cor (Seu perfil › Aparência › Cores, Gus 26/10): todos com a mesma estrutura do Homya, só trocam as 4 cores do brilho.
    1 é o início (a cor que se toca), 2 o meio, 3 o fundo escuro e 4 a ponta quente; os degradês saem delas pelos mesmos papéis
    de DEGRADE (principal 1 → 2, quente 2 → 4, 2 → 1 e 3 → 1), então barra, anel, rosca, sol, menu e botão mudam juntos.
    O Homya é o padrão (o brand book da Ticto); os outros dois têm cores próprias e ficam no Plus quando plus é true.
