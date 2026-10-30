@@ -18,7 +18,7 @@ import { Icone } from './Icone';
 import { Texto } from './Texto';
 
 /* as abas do menu de baixo (os nomes das rotas) */
-export type AbaDoMenu = 'index' | 'eu' | 'casa' | 'dinheiro';
+export type AbaDoMenu = 'index' | 'eu' | 'metas' | 'casa' | 'dinheiro';
 
 type Props = {
   titulo: string;
@@ -71,7 +71,7 @@ export function Tela({ titulo, contexto, cabecalho, direita, voltar, aba, childr
     else if (voltar) sv.current?.scrollTo({ y: 0, animated: false });
   }, [params]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <ScrollView ref={sv} className="flex-1 bg-background" contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 110, paddingHorizontal: 16 }}>
+    <ScrollView ref={sv} className="flex-1 bg-background" contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 110 + 72, paddingHorizontal: 16 }}>
       <View className="min-h-toque flex-row items-center justify-between">
         {voltar ? (
           <Pressable

@@ -44,6 +44,8 @@ export default function Tarefas() {
   useEffect(() => {
     if (abrirPagina === 'projetos') setProjetos(true); // da busca do Anotar
     else if (abrirPagina === 'ideias') setIdeias(true);
+    else if (abrirPagina === 'tarefa') setAlvo({ t: null }); // da grade do Criar
+    else if (abrirPagina === 'compromisso') setComp({ e: null });
   }, [abrirPagina]);
   const nProjetos = eu ? projetosDe(dados.habitos, eu).filter(g => g.status === 'active').length : 0;
   const [dia, setDia] = useState(hojeStr());

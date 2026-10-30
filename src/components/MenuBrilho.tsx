@@ -1,8 +1,9 @@
-/* O menu de baixo, versão "Brilho" (escolha do Gus, 21/10): Hoje, Eu, o + no meio, Casa e Dinheiro, de ponta a ponta,
+/* O menu de baixo, versão "Brilho" (escolha do Gus, 21/10): Hoje, Eu, Metas no meio (Gus, 30/10), Casa e Dinheiro, de ponta a ponta,
    com fundo de vidro e linha fina em cima. Toda aba tem ícone e nome (Nielsen: reconhecer, não lembrar); a aberta ganha
    o ícone cheio com o degradê, o nome em branco e uma linha de degradê embaixo, então não depende só da cor.
    Ao abrir uma aba, o ícone dá um pulinho e a linha de degradê cresce do meio; o + encolhe um pouco ao toque (Movimento).
-   O + é um círculo no degradê da marca com o + claro e um brilho embaixo (Gus, 26/10) e abre o Anotar. Compras mora dentro da Casa: com ela aberta, a Casa fica marcada. */
+   O + é um círculo no degradê da marca com o + claro e um brilho embaixo (Gus, 26/10); desde 30/10 flutua à direita, acima do
+   menu, como o + do Todoist e do Gmail, e abre o Criar (o campo e todas as opções em grade). Compras mora dentro da Casa: com ela aberta, a Casa fica marcada. */
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, { ZoomIn, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
@@ -21,11 +22,23 @@ import { useTema } from '@/tema/TemaProvider';
 
 export const ALTURA_MENU = 70;
 
-const ORDEM: (string | '+')[] = ['index', 'eu', '+', 'casa', 'dinheiro'];
-const ICONE: Record<string, NomeIcone> = { index: 'hoje', eu: 'eu', casa: 'casa', dinheiro: 'dinheiro',
+const ORDEM = ['index', 'eu', 'metas', 'casa', 'dinheiro'];
+const ICONE: Record<string, NomeIcone> = {
+  index: 'hoje',
+  eu: 'eu',
+  metas: 'metas',
+  casa: 'casa',
+  dinheiro: 'dinheiro',
 };
 /* telas que moram dentro de uma seção do menu */
-const DENTRO: Record<string, string> = { tarefas: 'index', compras: 'casa', mercado: 'casa', historico: 'casa', analises: 'dinheiro', plano: 'dinheiro', carro: 'dinheiro',
+const DENTRO: Record<string, string> = {
+  tarefas: 'index',
+  compras: 'casa',
+  mercado: 'casa',
+  historico: 'casa',
+  analises: 'dinheiro',
+  plano: 'dinheiro',
+  carro: 'dinheiro',
 };
 /* telas de foco, sem o menu (o Modo mercado tem a barra do carrinho no lugar) */
 const SEM_MENU = new Set(['mercado']);
@@ -60,20 +73,29 @@ function Pulo({ aberta, children }: { aberta: boolean; children: ReactNode }) {
   return <Animated.View style={estilo}>{children}</Animated.View>;
 }
 
-/* o + do menu (opção C do Gus, 26/10): um círculo no degradê da marca, com o + em traço arredondado e um brilho suave embaixo.
+/* o + flutuante (Gus, 30/10): o mesmo círculo no degradê da marca, com o brilho embaixo, à direita e 16 px acima do menu.
    Na Grafite, sem degradê, fica em preto (branco no escuro) */
-function BotaoMais({ onPress }: { onPress: () => void }) {
+function BotaoMais({ onPress, baixo }: { onPress: () => void; baixo: number }) {
   const { cores } = useTema();
   const { de, tinta } = useBrilho();
   return (
-    <View className="w-[64px] items-center" style={{ marginTop: -20 }}>
+    <View pointerEvents="box-none" className="absolute right-4" style={{ bottom: baixo }}>
       <Apertavel
         quanto={0.92}
         accessibilityRole="button"
-        accessibilityLabel="Anotar"
+        accessibilityLabel="Criar"
         onPress={onPress}
         className="h-[56px] w-[56px] items-center justify-center overflow-hidden rounded-full bg-foreground"
-        style={de ? { shadowColor: cores['brilho-2'], shadowOpacity: 0.45, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } } : undefined}>
+        style={
+          de
+            ? {
+                shadowColor: cores['brilho-2'],
+                shadowOpacity: 0.45,
+                shadowRadius: 14,
+                shadowOffset: { width: 0, height: 6 },
+              }
+            : undefined
+        }>
         {de ? <FundoBrilho de={de} /> : null}
         <View className="z-10">
           <IconeHomya nome="mais" cor={cores[tinta]} tamanho={26} />
@@ -94,36 +116,40 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   const novas = useBolinhas(atual);
   if (SEM_MENU.has(atual)) return null;
   return (
-    <View className="absolute bottom-0 left-0 right-0 flex-row items-start border-t border-vidro-borda bg-vidro px-1.5 pt-2" style={{ height: ALTURA_MENU + insets.bottom }}>
-      {ORDEM.map(nomeRota => {
-        if (nomeRota === '+') return <BotaoMais key="+" onPress={() => anotar()} />;
-        if (nomeRota === 'dinheiro' && semDinheiro) return null;
-        const i = state.routes.findIndex(r => r.name === nomeRota);
-        const rota = state.routes[i];
-        if (!rota) return null;
-        const nome = descriptors[rota.key].options.title ?? rota.name;
-        const aberta = state.index === i || dona === nomeRota;
-        /* alguém da casa fez algo ali que você não viu (o mesmo que acende o sino) */
-        const nova = !aberta && novas.has(nomeRota as Aba);
-        return (
-          <Pressable
-            key={rota.key}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: aberta }}
-            accessibilityLabel={nova ? `${nome} (novidade)` : nome}
-            onPress={() => (state.index !== i ? navigateToTab(rota.key) : undefined)}
-            className="min-h-toque flex-1 items-center gap-1">
-            <Pulo aberta={aberta}>
-              <IconeHomya nome={ICONE[nomeRota]} aberta={aberta} tamanho={24} />
-              {nova ? <View className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-background bg-primary" /> : null}
-            </Pulo>
-            <Texto className={cn('text-micro', aberta ? 'font-semi text-foreground' : 'font-media text-muted-foreground')} numberOfLines={1}>
-              {nome}
-            </Texto>
-            {aberta ? <Linha /> : null}
-          </Pressable>
-        );
-      })}
-    </View>
+    <>
+      <BotaoMais onPress={() => anotar()} baixo={ALTURA_MENU + insets.bottom + 16} />
+      <View
+        className="absolute bottom-0 left-0 right-0 flex-row items-start border-t border-vidro-borda bg-vidro px-1.5 pt-2"
+        style={{ height: ALTURA_MENU + insets.bottom }}>
+        {ORDEM.map(nomeRota => {
+          if (nomeRota === 'dinheiro' && semDinheiro) return null;
+          const i = state.routes.findIndex(r => r.name === nomeRota);
+          const rota = state.routes[i];
+          if (!rota) return null;
+          const nome = descriptors[rota.key].options.title ?? rota.name;
+          const aberta = state.index === i || dona === nomeRota;
+          /* alguém da casa fez algo ali que você não viu (o mesmo que acende o sino) */
+          const nova = !aberta && novas.has(nomeRota as Aba);
+          return (
+            <Pressable
+              key={rota.key}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: aberta }}
+              accessibilityLabel={nova ? `${nome} (novidade)` : nome}
+              onPress={() => (state.index !== i ? navigateToTab(rota.key) : undefined)}
+              className="min-h-toque flex-1 items-center gap-1">
+              <Pulo aberta={aberta}>
+                <IconeHomya nome={ICONE[nomeRota]} aberta={aberta} tamanho={24} />
+                {nova ? <View className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-background bg-primary" /> : null}
+              </Pulo>
+              <Texto className={cn('text-micro', aberta ? 'font-semi text-foreground' : 'font-media text-muted-foreground')} numberOfLines={1}>
+                {nome}
+              </Texto>
+              {aberta ? <Linha /> : null}
+            </Pressable>
+          );
+        })}
+      </View>
+    </>
   );
 }

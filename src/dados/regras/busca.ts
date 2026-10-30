@@ -4,7 +4,7 @@
 import { dobrar } from './anotar';
 
 /* para onde leva: uma tela (rota do Expo Router) ou uma janela que o Anotar abre por cima */
-export type Janela = 'gasto' | 'conta' | 'habito' | 'abastecer' | 'pix' | 'renda';
+export type Janela = 'gasto' | 'conta' | 'habito' | 'treino' | 'estudo' | 'dieta' | 'abastecer' | 'pix' | 'renda';
 export type Destino = { rota: string } | { janela: Janela };
 export type Funcao = { id: string; titulo: string; onde: string; palavras: string; ir: Destino; parte?: 'bills' | 'goals' | 'carro' | 'casa' };
 
@@ -107,6 +107,46 @@ export function buscar(texto: string, mostrar: (f: Funcao) => boolean = () => tr
     .slice(0, max)
     .map(x => x[0]);
 }
+
+/* a grade do Criar (Gus, 30/10: "tenho preguiça de digitar"): tudo o que dá para criar, em 4 grupos, cada um abrindo a janela
+   ou a página certa, sem depender de o texto ser entendido. Os ícones ficam na tela (GradeCriar) */
+export type OpcaoCriar = { id: string; titulo: string; ir: Destino; parte?: Funcao['parte'] };
+export const GRUPOS_CRIAR: { titulo: string; opcoes: OpcaoCriar[] }[] = [
+  {
+    titulo: 'Organizar',
+    opcoes: [
+      { id: 'tarefa', titulo: 'Tarefa', ir: { rota: '/tarefas?abrir=tarefa' } },
+      { id: 'compromisso', titulo: 'Agenda', ir: { rota: '/tarefas?abrir=compromisso' } },
+      { id: 'compra', titulo: 'Compra', ir: { rota: '/compras' } },
+      { id: 'notas', titulo: 'Anotação', ir: { rota: '/nota/nova?v=mine' } },
+    ],
+  },
+  {
+    titulo: 'Você',
+    opcoes: [
+      { id: 'habito', titulo: 'Hábito', ir: { janela: 'habito' }, parte: 'goals' },
+      { id: 'treino', titulo: 'Treino', ir: { janela: 'treino' }, parte: 'goals' },
+      { id: 'estudo', titulo: 'Estudo', ir: { janela: 'estudo' }, parte: 'goals' },
+      { id: 'dieta', titulo: 'Dieta', ir: { janela: 'dieta' }, parte: 'goals' },
+    ],
+  },
+  {
+    titulo: 'Dinheiro',
+    opcoes: [
+      { id: 'gasto', titulo: 'Gasto', ir: { janela: 'gasto' }, parte: 'bills' },
+      { id: 'conta', titulo: 'Conta', ir: { janela: 'conta' }, parte: 'bills' },
+      { id: 'juntar', titulo: 'Juntar', ir: { rota: '/plano' }, parte: 'bills' },
+      { id: 'abastecer', titulo: 'Abastecer', ir: { janela: 'abastecer' }, parte: 'carro' },
+    ],
+  },
+  {
+    titulo: 'Planejar',
+    opcoes: [
+      { id: 'meta', titulo: 'Meta', ir: { rota: '/metas?nova=1' } },
+      { id: 'projeto', titulo: 'Projeto', ir: { rota: '/tarefas?abrir=projetos' }, parte: 'goals' },
+    ],
+  },
+];
 
 /* as fichas de criar, embaixo do campo vazio (os 3 grupos do Criar do PWA, sem o que o Anotar já cria escrevendo) */
 export const ATALHOS: { id: string; titulo: string; ir: Destino; parte?: Funcao['parte'] }[] = [

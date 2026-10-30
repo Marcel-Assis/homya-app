@@ -1,4 +1,4 @@
-/* O menu de baixo (MenuBrilho): Hoje, Eu, o + no meio, Casa e Dinheiro, com os ícones próprios. Compras abre pela Casa.
+/* O menu de baixo (MenuBrilho): Hoje, Eu, Metas no meio, Casa e Dinheiro, com os ícones próprios, e o + flutuante à direita. Compras abre pela Casa.
    As outras rotas são páginas dedicadas: o menu guarda o histórico, e o voltar delas recua pelo caminho que a pessoa fez.
    Trocar de aba é um fade curto (sem nada, com "reduzir movimento" ligado).
    Os dados da casa aberta, o Anotar (o +), a janela do sino e os avisos tocados valem para todas as abas. */
@@ -26,6 +26,7 @@ export default function Abas() {
           <Tabs backBehavior="history" tabBar={p => <MenuBrilho {...p} />} screenOptions={{ headerShown: false, animation: menos ? 'none' : 'fade', sceneStyle: { backgroundColor: cores.background } }}>
             <Tabs.Screen name="index" options={{ title: 'Hoje' }} />
             <Tabs.Screen name="eu" options={{ title: 'Eu' }} />
+            <Tabs.Screen name="metas" options={{ title: 'Metas' }} />
             <Tabs.Screen name="casa" options={{ title: 'Casa' }} />
             <Tabs.Screen name="dinheiro" options={{ title: 'Dinheiro' }} />
             <Tabs.Screen name="compras" options={{ title: 'Compras' }} />
@@ -36,6 +37,7 @@ export default function Abas() {
             <Tabs.Screen name="plano" options={{ title: 'Plano do mês' }} />
             <Tabs.Screen name="carro" options={{ title: 'Carro' }} />
             <Tabs.Screen name="hoje/editar" options={{ title: 'Editar Hoje' }} />
+            <Tabs.Screen name="meta/[id]" options={{ title: 'Meta' }} getId={({ params }) => (params as { id?: string } | undefined)?.id} />
             <Tabs.Screen name="projeto/[id]" options={{ title: 'Projeto' }} getId={({ params }) => (params as { id?: string } | undefined)?.id} />
             <Tabs.Screen name="comodo/[id]" options={{ title: 'Cômodo' }} getId={({ params }) => (params as { id?: string } | undefined)?.id} />
             {/* as páginas de Dinheiro (as dinâmicas, uma por conta, categoria ou objetivo, para o estado não passar de uma para outra) */}
