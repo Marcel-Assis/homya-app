@@ -286,20 +286,25 @@ export function Barra({ pct, rotulo, cor = 'grafico-1', sobreCapa, marca }: { pc
   const { cores } = useTema();
   const id = 'g' + useId().replace(/:/g, '');
   const p = Math.max(0, Math.min(1, pct || 0));
+  /* a largura em pixels, medida no trilho (Gus, 31/10: no iPhone, a barra de 67% aparecia em 10%). O desenho do degradê tem
+     tamanho fixo (o do valor final) e o que anima é só a janela que o mostra: com "100%" dentro da largura que anima, o iPhone
+     media o desenho num quadro do começo da animação e ele ficava curto */
+  const [W, setW] = useState(0);
   const v = useAte(p);
-  const largura = useAnimatedStyle(() => ({ width: `${v.value * 100}%` }));
+  const largura = useAnimatedStyle(() => ({ width: v.value * W }));
   const barra = (
     <View
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel={rotulo}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(p * 100) }}
+      onLayout={e => setW(e.nativeEvent.layout.width)}
       style={sobreCapa ? { backgroundColor: cores['capa-texto'] + '2e' } : undefined}
       className={cn('h-2 overflow-hidden rounded-full', !sobreCapa && 'bg-muted')}>
       {/* completa, no verde de feito; até lá, no degradê da marca */}
       <Animated.View style={[{ height: '100%', overflow: 'hidden', borderRadius: 999, backgroundColor: p >= 1 ? cores.success : undefined }, largura]}>
-        {p > 0 && p < 1 ? (
-          <Svg width="100%" height="100%">
+        {p > 0 && p < 1 && W > 0 ? (
+          <Svg width={p * W} height="100%">
             <Degrade id={id} cores={degradeDe(cores, cor)} />
             <Rect width="100%" height="100%" fill={`url(#${id})`} />
           </Svg>
