@@ -306,6 +306,13 @@ Grava no fim, pelas funções de sempre (`salvarComodos`, `criarLinhas`, `salvar
 toda semana se espalham pelos dias a partir de hoje; no Grátis, o passo das tarefas avisa quando passa do limite. Regras em
 `regras/montarCasa.ts`.
 
+## Carro: Cadastrar em etapas (31/10)
+
+O carro ou a moto novos (Dinheiro › Carro ou moto › Cadastrar) vão em 5 passos (`components/dinheiro/CadastrarCarro.tsx`, peça `Etapas`):
+qual é (tipo, nome, quem vê) → km do painel (pode pular) → verba do combustível (período, litros ou reais; pode pular) → lembretes
+(troca de óleo e revisão marcadas, meses e km de costume) → resumo e Cadastrar. Grava no fim (`cadastrar` com a verba, `anotarKm`,
+`novoItem`) com um Desfazer só. Mudar depois continua na janela de um passo (`JanelaCadastro`). Regras em `regras/cadastrarCarro.ts`.
+
 ## Pastas
 
 | Pasta | O que tem |
