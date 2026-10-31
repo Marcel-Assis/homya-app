@@ -18,6 +18,8 @@ export type FormHabito = {
   period?: string;
   unit?: string;
   start?: string;
+  /* criado por uma parte de meta: o peso e o contar nascem sem alvo ou sem o número de hoje (o primeiro registro vira o início) */
+  daMeta?: boolean;
   /* hábito com tarefa: "@nova" cria uma tarefa que se repete (newTask, newTime) */
   taskTitle?: string | null;
   newTask?: string;
@@ -132,11 +134,12 @@ export function montarHabito(f: FormHabito, g0: Habito | null, sozinho: boolean,
   const erro = (campo: string, frase: string) => ({ erro: { campo, frase } });
 
   if (K === 'habit' || K === 'count' || K === 'number' || K === 'tasks') {
-    if (T == null) return erro('target', K === 'number' ? 'Diga aonde quer chegar.' : 'Escreva quanto quer alcançar, como 12.');
-    if (K !== 'number' && T <= 0) return erro('target', 'Escreva um valor maior que zero.');
-    if ((K === 'habit' || K === 'tasks') && !(T >= 1 && T <= 9999)) return erro('target', 'Escolha um número de 1 a 9999.');
+    const semAlvo = !!f.daMeta && (K === 'number' || K === 'count');
+    if (T == null && !semAlvo) return erro('target', K === 'number' ? 'Diga aonde quer chegar.' : 'Escreva quanto quer alcançar, como 12.');
+    if (K !== 'number' && T != null && T <= 0) return erro('target', 'Escreva um valor maior que zero.');
+    if ((K === 'habit' || K === 'tasks') && !(T != null && T >= 1 && T <= 9999)) return erro('target', 'Escolha um número de 1 a 9999.');
     const st = lerNumero(f.start);
-    if (K === 'number' && st == null) return erro('start', 'Diga quanto está hoje, como 80.');
+    if (K === 'number' && st == null && !f.daMeta) return erro('start', 'Diga quanto está hoje, como 80.');
     const per = ['day', 'week', 'month'].includes(f.period || '') ? (K === 'tasks' && f.period === 'day' ? 'week' : f.period!) : 'week';
     row = {
       ...base,

@@ -47,7 +47,10 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
 - **Sino**: "Para você responder" (votações e convites chegam com a Casa) e "Na casa hoje", o que as outras pessoas fizeram;
   um ponto acende quando há novidade que você não viu.
 - **Dados** (`src/dados/dados.tsx`): abre com a cópia do aparelho, relê do banco ao abrir, ao voltar para o app, quando
-  alguém da casa muda algo (tempo real) e quando a fila termina de enviar.
+  alguém da casa muda algo (tempo real) e quando a fila termina de enviar. Relê só o que mudou, como o PWA: a leitura é feita
+  de partes (`src/dados/partes.ts`), a fila anota as tabelas que mandou, o tempo real ignora o eco da própria gravação e a volta
+  ao app pergunta ao banco quais tabelas mudaram (`house_revs`). Em segundo plano, o tempo real desliga depois de 30 s.
+  Função nova do banco que a fila manda: uma linha em `RPC_TABELAS` (`src/dados/regras/leitura.ts`); sem ela, cada envio relê tudo.
 
 ## O que chegou na fase 2 (Compras, primeira parte)
 
@@ -231,11 +234,12 @@ o widget do Homya › Hostnames; para testar, `localhost`). Fora da lista, o tes
 gasta o token, e o teste volta novo depois de cada envio.
 
 ## Cores do app (Seu perfil › Aparência › Cores)
-- A grade **Cores** fica entre o Tema e o Ícone do app: Homya (o padrão, do brand book), Brasa (vermelho-brasa → laranja → dourado,
-  com vinho no fundo) e Oceano (azul → ciano → verde-água, com marinho no fundo). Homya é livre; Brasa e Oceano, no Grátis com os
+- A grade **Cores** fica entre o Tema e o Ícone do app: Homya (o padrão, do brand book), Pôr do sol (laranja, framboesa e dourado,
+  com roxo no fundo; inspirado no Instagram) e Noite calma (azul, azul-céu e lavanda, com marinho no fundo; inspirado no Calm),
+  que trocaram a Brasa e o Oceano em 31/10 (os ids `brasa` e `oceano` ficam, para quem já tinha escolhido). Homya é livre; os outros dois, no Grátis com os
   planos ligados, levam o selo do Plus e abrem o convite (Gus, 26/10). Quem sai do Plus continua com as cores que já tinha. Fica só no aparelho.
 - Cada tema troca as 4 cores do brilho, o destaque e o fundo suave dele, e as cores do gráfico (`TEMAS_COR` em `src/tema/tokens.ts`);
-  barras, anéis, roscas, o sol das capas, o menu, a foto sem imagem e o botão principal seguem sozinhos. Na Brasa o texto do botão
+  barras, anéis, roscas, o sol das capas, o menu, a foto sem imagem e o botão principal seguem sozinhos. No Pôr do sol o texto do botão
   principal é preto. `__tests__/tokens.test.ts` confere o contraste AA de cada tema nos dois modos.
 
 ## Ícone do app (Seu perfil › Aparência)
@@ -247,6 +251,22 @@ gasta o token, e o teste volta novo depois de cada envio.
   grupo não aparece. No iPhone o sistema mostra um aviso; no Android o app fecha e abre de novo.
 - Os desenhos saem de `python3 lojas/icones.py` (Pillow e numpy) em `assets/images/icones/`: o do iPhone, a frente e o fundo do
   Android e a prévia da grade. Ícone novo: uma linha no script, uma em `ICONES_APP`, uma no `app.json` e um build novo das lojas.
+
+## Widgets na tela inicial (31/10)
+- Quatro widgets, no iPhone e no Android (`expo-widgets` com o Expo UI): **Hoje** (pequeno: a capa com quantas coisas faltam;
+  médio e grande: o mesmo "Para hoje" do app), **Hábitos** (o anel do que falta hoje; no médio, até 3), **Compras** (a lista do
+  mercado) e **Dinheiro** (quanto falta pagar e a conta que vence primeiro). No iPhone, os quatro também vão na tela bloqueada.
+- O app monta a "foto" de cada um com as mesmas regras das abas (`src/widgets/fotos.ts`, testado em `__tests__/widgets.test.ts`) e
+  manda quando ela muda (`src/widgets/Widgets.tsx`, no layout das abas). O widget roda sem o app: o que outra pessoa faz chega na
+  próxima vez que o app abrir. À meia-noite, o Hoje do iPhone vira "Abra o Homya" para não mostrar o dia de ontem.
+- Os desenhos: `src/widgets/ios.tsx` (SwiftUI) e `src/widgets/android.tsx` (Glance). A função com `'widget'` vira texto e roda
+  separada do app: só as peças do Expo UI e a foto (as cores vêm nela, dos tokens do tema da pessoa). No Android só algumas peças
+  funcionam (sem degradê nem desfoque); o teste confere.
+- Tocar abre o app no lugar: `widgetURL` no iPhone; no Android, o widget é um botão com o endereço, e `plugins/widgets-abrem-o-app.js`
+  abre o app (o `expo-widgets` sozinho não abre). Marcar no próprio widget fica para depois (quem grava no banco é o app).
+- "Mostrar valores no widget" (Seu perfil › Ajustes › Widgets, só neste aparelho): desligado, o Dinheiro mostra R$ •••.
+- Widget novo: uma foto em `fotos.ts`, o desenho nos dois arquivos, uma linha no `expo-widgets` do `app.json` (e no plugin) e um
+  build novo das lojas (não vai pela atualização automática).
 
 ## Pastas
 
@@ -335,8 +355,13 @@ gasta o token, e o teste volta novo depois de cada envio.
   "Chegar ao peso ideal") feita de partes. Cada parte usa algo que você já tem no Homya (um hábito, um projeto, um objetivo de
   juntar dinheiro) ou cria o novo na aba dele; um marco ("Passaporte") mora só na meta. O que você registra em qualquer aba soma na meta.
 - **Modelos** por área da vida (Saúde, Mente, Finanças, Carreira, Aprendizado, Relações, Casa, Lazer), com 3 sugeridos pelo que você
-  já usa. No modelo dá para ligar ou desligar cada parte, mudar como conta (somar, dias feitos, média, melhor marca, do início ao alvo,
-  dias seguidos, etapas, níveis, feito ou não), o alvo e a unidade, e adicionar parte. "Do meu jeito" começa sem partes.
+  já usa. No modelo dá para ligar ou desligar cada parte e adicionar parte (primeiro o tipo: dinheiro, tarefa, projeto, marco, um
+  hábito pronto ou do seu jeito). "Do meu jeito" começa sem partes.
+- **A página da parte** (curadoria 31/10): no alto, "Na meta" (o que ela usa, como conta, com as medidas do assunto, e o alvo com a
+  unidade já escrita, como "Chegar a correr (km)"); embaixo, o formulário completo do tipo, o mesmo da aba dele (o Parar de… com os
+  dias e o quanto gastava, o objetivo com o "Guardar todo mês", a tarefa com dia, hora, repete e passos, as etapas do projeto). Tudo
+  é criado junto ao tocar em "Criar meta", com um Desfazer só. Duas partes do mesmo hábito pronto (Dias sem e O que sobrou no bolso,
+  Treino e Carga máxima) usam um hábito só. O bolso é o quanto gastava por dia vezes os dias sem.
 - **Página da meta**: Partes (o % de cada uma; o marco se marca ali), Trilha (o caminho do feito ao que falta) e Ritmo (no ritmo ou
   perdendo ritmo, por parte; o gráfico semana a semana, a comparação com o ideal e a previsão de chegada são do Plus). Editar muda o
   nome, a data, quem vê, o porquê e as partes; tirar uma parte ou excluir a meta não apaga o que ela usa.

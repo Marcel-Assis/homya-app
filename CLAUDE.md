@@ -8,9 +8,10 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   com o "pode aplicar" do Marcel ou do Gus. Regra do banco nunca fica só no app.
 - **Segredos**: só a chave pública do Supabase, e só no `.env` (fora do git). A `service_role` nunca entra aqui.
 - **Toda gravação passa pela fila** (`gravarLinha`, `chamarFuncao` em `src/dados/fila.ts`): a tela muda na hora e funciona sem internet.
+  A leitura relê só o que mudou (`src/dados/partes.ts`): função nova do banco na fila = uma linha em `RPC_TABELAS`; tabela nova = uma parte em `PARTES` e as linhas dela em `TABELA_PARTES` (`regras/leitura.ts`).
 - **Cores só por token** (`src/tema/tokens.ts` = o design system v5): classes `bg-primary`, `text-muted-foreground`…, ou `useTema().cores`
   quando a cor vai em JavaScript. Nada de cor fixa. Regra 60-30-10: a cor de destaque só no que se toca.
-- **Identidade (estilo Ticto, Gus 21/10)**: cores só do brand book da Ticto (paleta padrão Índigo e as outras 4 tiradas da marca; o rosa saiu de vez; fora dele só o verde de feito e o vermelho de atrasado, e os temas de cor Brasa e Oceano, Gus 26/10), fonte Hanken Grotesk (peso pela família: `font-leve`…`font-forte`,
+- **Identidade (estilo Ticto, Gus 21/10)**: cores só do brand book da Ticto (paleta padrão Índigo e as outras 4 tiradas da marca; o rosa saiu de vez; fora dele só o verde de feito e o vermelho de atrasado, e os temas de cor Pôr do sol e Noite calma, Gus 26/10 e 31/10), fonte Hanken Grotesk (peso pela família: `font-leve`…`font-forte`,
   nunca `font-bold`), caixas com borda fina, botão em pílula. Degradê no sol desfocado (`Sol`, sem borda nenhuma): na capa preta
   do alto da tela (`Capa`) e no fundo do Entrar; nunca dentro do símbolo.
 - **Progresso e gráficos sempre no degradê da marca (Gus 21/10)**: barra de progresso, anel, barras de gráfico e fatia de rosca usam os
@@ -30,13 +31,14 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   dentro de um `Grupo`, com o valor à direita; o toque abre as opções ali mesmo, com o ✓, e `useAberta` deixa uma aberta por vez. Dia e hora juntos:
   `LinhasDiaHora` (`casa/Quando.tsx`). Fichas ficam para escolher várias (dias da semana, a ordem da vez) e para atalhos de um toque.
 - **Aparência só com o tema** (Gus 22/10): Automático, Claro ou Escuro; a paleta fica no Índigo e o daltonismo desligado (`TemaProvider`).
-- **Temas de cor** (Gus 26/10): Seu perfil › Aparência › Cores (Homya, Brasa, Oceano; os dois novos no Plus). Todo tema tem a mesma estrutura:
+- **Temas de cor** (Gus 26/10): Seu perfil › Aparência › Cores (Homya, Pôr do sol, Noite calma; os dois no Plus; cada tema com pelo menos 3 cores que se alternam, para não cansar, Gus 31/10). Todo tema tem a mesma estrutura:
   4 cores de brilho (1 início, 2 meio, 3 fundo escuro, 4 ponta quente) e os 4 degradês saem delas pelos papéis de `DEGRADE`
   (principal 1 → 2, quente 2 → 4, 2 → 1 e 3 → 1). Tema novo = uma linha em `TEMAS_COR` (`tokens.ts`); nenhuma tela muda.
   Degradê sempre por `degradeDe`, `FioDoAlto` ou `cores['brilho-N']`, nunca com cor fixa, para seguir o tema.
 - **Metas** (Gus, 30/10): a meta é uma linha de `goals` com kind 'meta' e as partes em `cfg.partes` (`src/dados/regras/metas.ts`).
   Uma parte liga o que já existe (hábito, projeto, objetivo de Dinheiro) ou cria o novo na aba dele; o % nunca é gravado, sai na hora
   dos registros. Uma palavra por coisa: **meta** é só a da aba Metas; a dos pontos da casa é o **Desafio da semana**. Item que uma meta usa mostra "Faz parte de" abaixo da capa (`FazParteDe`). Modelo novo: uma linha em `CATEGORIAS`.
+  Cada parte conta por uma medida do tipo dela (`MEDIDAS`: nome, unidade fixa e se o alvo mora no item ou na parte); nada de alvo e unidade soltos. A página da parte abre o formulário completo do tipo em rascunho (`rascunho` em `FormHabito`, `FormObjetivo`, `FormTarefaDaMeta`), e a meta cria tudo junto (curadoria 31/10).
 - **Cartão de número, um só para toda seção** (Gus 31/10): hábito, cômodo, meta, os números de Dinheiro e os blocos das páginas usam `Cartao`
   (`ui/Cartao.tsx`; o `Bloco` já desenha por ele) dentro de `Cartoes`: dois por fileira (o que sobra sozinho fica largo), 132 px no mínimo,
   na ordem ícone e nome → número grande na cor do cartão com a unidade em cinza (o toque do dia no canto) → detalhe e barra no pé. Cores em
@@ -48,6 +50,8 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   (que para sozinho com "reduzir movimento" ligado; fora dele, pergunte a `useMenosMovimento`). Nada de animação em laço fora das bordas.
   Estilo animado (`useAnimatedStyle`) nunca passa por um componente com `cssInterop`: o NativeWind o junta à classe e, no aparelho,
   o Reanimated descarta o objeto inteiro (o botão perde cantos e margem; na web não aparece). `Apertavel` resolve a classe antes da escala.
+- **O que vem antes do nome numa linha** (ícone, foto, número; Gus 31/10) vai em `CaixaDoIcone` (`ui/Lista.tsx`; o `IconeTile` já usa): 44 px a partir de 8 px da borda,
+  como o círculo da `LinhaItem`, para o ícone e o nome ficarem na mesma coluna em todo cartão; o fio entre as linhas começa no nome (`ml-16`). Nada de `w-6` solto.
 - Ícones só do Lucide (`Icone`), traço 2. Toque com pelo menos 44 px. Campo com letra de 17 px. Erro de campo embaixo do campo, nunca em aviso.
 - Layout ou navegação novos: prints antes, e aplica só com o ok do Marcel ou do Gus. Cada tela passa pelas 10 heurísticas de Nielsen.
 - **Seu perfil pela foto** (Gus 30/10): o perfil, os ajustes, a aparência, a ajuda e a conta moram em Seu perfil (`/voce`), que abre pela
@@ -60,5 +64,8 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   Página nova = uma linha `Tabs.Screen` em `src/app/(abas)/_layout.tsx` (sem ela, o endereço aberto na web cai no Hoje); com item (`/habito/[id]`), `getId: ({ params }) => params?.id`, para o estado não passar de um item para outro.
 - **Acompanhamento e Plus** (Gus 25/10): tudo o que se faz é livre. Gráfico, média,
   evolução, comparação e o histórico mais antigo ficam atrás de `useTravas().graficos`, no lugar, nunca escondidos: o gráfico ou a seção de verdade dentro de `PreviaPlus`, borrada com o convite por cima (Gus 25/10); `LinhaPlus` só para os meses de antes (`histDesde`, `FRASE_HISTORICO`). No Grátis, o progresso do dia e da semana é livre, o histórico é o mês atual e há limite de 30 tarefas por fazer e 60 gastos por mês (`cheio`, `fraseDoLimite`).
+- **Widgets da tela inicial** (Gus 31/10): o que o widget mostra sai das mesmas regras da aba (uma foto em `src/widgets/fotos.ts`, com
+  as cores dos tokens); o desenho fica em `src/widgets/ios.tsx` e `android.tsx`, só com as peças do Expo UI que o widget tem, e o toque
+  abre o app no lugar (`homya://`). Valor de dinheiro vai escondido por padrão. Mudou o `app.json` dos widgets: build novo das lojas.
 - PR em rascunho primeiro; ao marcar como pronto, o CI (`Testes`) roda uma vez. Merge pelo método "merge".
 - Antes de enviar: `npm run tipos` e `npm test`.

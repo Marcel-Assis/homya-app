@@ -13,7 +13,7 @@ import {
   type Fontes,
   type Parte,
 } from '../src/dados/regras/metas';
-import type { Entrada, Habito } from '../src/dados/regras/habitos/base';
+import { ehHabito, vaiEmHabitos, type Entrada, type Habito } from '../src/dados/regras/habitos/base';
 import type { Objetivo } from '../src/dados/regras/guardar';
 
 const hab = (o: Partial<Habito>) =>
@@ -147,7 +147,7 @@ test('o que se cria para cada parte nova e o que se confere antes', () => {
   expect(destinoDa('save')).toEqual({ k: 'objetivo', kind: 'save' });
   expect(destinoDa('niveis')).toEqual({ k: 'projeto', kind: 'steps' });
   expect(destinoDa('contador')).toEqual({ k: 'habito', kind: 'count' });
-  expect(destinoDa('diet')).toEqual({ k: 'habito', kind: 'habit' });
+  expect(destinoDa('diet')).toEqual({ k: 'habito', kind: 'diet' });
   expect(destinoDa('marco')).toEqual({ k: 'marco' });
   const p = { t: 'Juntar', liga: 'save', como: 'soma', alvo: null, un: '', usa: null };
   expect(conferirMeta(' ', [p])?.campo).toBe('titulo');
@@ -155,4 +155,71 @@ test('o que se cria para cada parte nova e o que se confere antes', () => {
   expect(conferirMeta('Viagem', [p])?.frase).toMatch(/Diga quanto/);
   expect(conferirMeta('Viagem', [{ ...p, alvo: 5000 }])).toBeNull();
   expect(conferirMeta('Viagem', [{ ...p, usa: { k: 'objetivo', id: 'o' } }])).toBeNull();
+});
+
+/* a meta sumia logo depois de criada (Gus, 30/10): a releitura do banco tirava o kind 'meta' de dados.habitos */
+test('a meta continua depois de reler o banco', () => {
+  const lidos = ['meta', 'steps', 'habit', 'number', 'save', 'debt'].map(kind => ({ kind }));
+  expect(lidos.filter(vaiEmHabitos).map(g => g.kind)).toEqual(['meta', 'steps', 'habit', 'number']);
+  expect(ehHabito({ kind: 'meta' })).toBe(false); // e não aparece como hábito no Eu
+});
+
+/* ---------- curadoria 31/10: cada parte com a medida do assunto ---------- */
+import { conferirMeta as conferir, DIVIDE, medidasDe, MEDIDAS } from '../src/dados/regras/metas';
+
+test('nenhum modelo pede alvo e unidade soltos: toda parte tem uma medida do tipo dela', () => {
+  for (const m of MODELOS)
+    for (const p of m.partes) {
+      const ms = medidasDe(p.liga);
+      expect(MEDIDAS[p.liga]).toBeDefined();
+      expect(ms.some(x => x.como === p.como)).toBe(true);
+    }
+});
+
+test('o bolso do Parar de…: os dias sem vezes o que gastava, com o alvo do fim dos dias sem', () => {
+  const g = hab({ id: 'q', kind: 'quit', title: 'Parar de fumar', target: 30, unit: null, cfg: { since: '2026-10-01', cost: 12 } as never });
+  const f = fontes({ habitos: [g] });
+  const m = meta([{ k: 'habito', id: 'q', t: 'Dias sem', como: 'sequencia' }, { k: 'habito', id: 'q', t: 'O que sobrou no bolso', como: 'bolso' }], {
+    created_at: '2026-10-01T10:00:00Z',
+  });
+  const [dias, bolso] = progressoDaMeta(m, f, '2026-10-11').partes;
+  expect(dias.texto).toBe('10 de 30 dias');
+  expect(bolso.texto).toBe('R$ 120 de R$ 360');
+  expect(Math.round(bolso.pct * 100)).toBe(33);
+});
+
+test('livros terminados e dias no alvo da água', () => {
+  const l = hab({ id: 'l', kind: 'read', title: 'Leitura', cfg: { books: [{ id: 'a', t: 'A', done: '2026-09-20' }, { id: 'b', t: 'B', done: '2026-08-01' }] } as never });
+  const w = hab({ id: 'w', kind: 'water', title: 'Água', target: 2000 });
+  const f = fontes({ habitos: [l, w], entradas: [ent('w', '2026-09-02', 2100), ent('w', '2026-09-03', 1500)] });
+  const m = meta([
+    { k: 'habito', id: 'l', como: 'livros', alvo: 12 },
+    { k: 'habito', id: 'w', como: 'noalvo', alvo: 10 },
+  ]);
+  const [livros, agua] = progressoDaMeta(m, f, '2026-09-30').partes;
+  expect(livros.texto).toBe('1 de 12 livros');
+  expect(agua.texto).toBe('1 de 10 dias');
+});
+
+test('conferir: o que falta diz onde tocar (o valor, o quanto gastava, o alvo do contador)', () => {
+  const base = { alvo: null, un: '', usa: null };
+  expect(conferir('X', [{ ...base, t: 'Dias sem', liga: 'quit', como: 'sequencia' }, { ...base, t: 'Bolso', liga: 'quit', como: 'bolso', junto: true }])?.frase).toMatch(
+    /gastava por dia: toque em “Dias sem”/,
+  );
+  expect(
+    conferir('X', [
+      { ...base, t: 'Dias sem', liga: 'quit', como: 'sequencia', rascunho: { habito: { kind: 'quit', title: 'Parar', priv: true, why: '', qcost: '12' } } },
+      { ...base, t: 'Bolso', liga: 'quit', como: 'bolso', junto: true },
+    ]),
+  ).toBeNull();
+  expect(conferir('X', [{ ...base, t: 'Currículos', liga: 'contador', como: 'soma' }])?.frase).toMatch(/aonde quer chegar/);
+  expect(conferir('X', [{ ...base, t: 'Maior distância', liga: 'run', como: 'recorde' }])?.frase).toMatch(/21 km/);
+  expect(conferir('X', [{ ...base, t: 'Reserva', liga: 'save', como: 'soma', rascunho: { objetivo: { titulo: 'Reserva', tipo: 'save', alvo: 9000, prazo: null, soEu: true, criarConta: false, porMes: null, conta: null } } }])).toBeNull();
+});
+
+test('duas partes do mesmo hábito pronto dividem um só; contadores não', () => {
+  expect(DIVIDE('gym')).toBe(true);
+  expect(DIVIDE('quit')).toBe(true);
+  expect(DIVIDE('contador')).toBe(false);
+  expect(destinoDa('tarefa').k).toBe('tarefa');
 });

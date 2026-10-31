@@ -37,7 +37,8 @@ import { macrosTexto, SugestoesAlimento } from './Alimentos';
 const novoId = () => Math.random().toString(36).slice(2, 8);
 const escrito = (v: unknown) => (v == null || v === '' ? '' : String(v).replace('.', ','));
 
-export function FormDieta({ g, aoFim }: { g: Habito | null; aoFim: (id: string | null) => void }) {
+/* rascunho: a dieta de uma meta; "Pronto" devolve a linha montada e a meta cria junto (curadoria 31/10) */
+export function FormDieta({ g, aoFim, rascunho }: { g: Habito | null; aoFim: (id: string | null) => void; rascunho?: (row: Record<string, unknown>) => void }) {
   const { dados } = useDados();
   const { ctx, criar, salvar } = useHabitos();
   const aviso = useAviso();
@@ -76,10 +77,11 @@ export function FormDieta({ g, aoFim }: { g: Habito | null; aoFim: (id: string |
   const erroDe = (i: number, j: number) => (erro && erro.refeicao === i && erro.alimento === j ? erro.frase : null);
 
   const salvarForm = () => {
-    if (!g && ctx && meusAtivos(ctx).length >= MAX_ATIVOS)
+    if (!g && !rascunho && ctx && meusAtivos(ctx).length >= MAX_ATIVOS)
       return setErro({ campo: 'add', frase: `Você já tem ${MAX_ATIVOS} hábitos ativos. Pause ou conclua um para começar outro.` });
     const r = montarDieta(f, g?.cfg ?? null);
     if ('erro' in r) return setErro(r.erro);
+    if (rascunho) return rascunho({ kind: 'diet', title: 'Dieta', emoji: null, private: true, ...r.row });
     if (g) {
       const desfazer = salvar(g, r.row);
       aoFim(g.id);
@@ -249,7 +251,7 @@ export function FormDieta({ g, aoFim }: { g: Habito | null; aoFim: (id: string |
       <Grupo nota="Avisa quando o que falta comprar passa da verba.">
         <LinhaChave titulo="Avisar da verba" ligado={f.warn} aoMudar={v => mudar('warn', v)} />
       </Grupo>
-      <Botao titulo={g ? 'Salvar' : 'Começar'} onPress={salvarForm} />
+      <Botao titulo={g ? 'Salvar' : rascunho ? 'Pronto' : 'Começar'} onPress={salvarForm} />
     </View>
   );
 }

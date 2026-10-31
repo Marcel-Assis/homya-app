@@ -5,19 +5,41 @@ import { useCallback, useMemo } from 'react';
 
 import { diasEntre, hojeStr, somarDias } from '@/lib/datas';
 import { useDados } from './dados';
-import { useDinheiro } from './dinheiro';
+import { useDadosDinheiro, useDinheiro } from './dinheiro';
 import { novoId } from './fila';
 import { useHabitos } from './habitos';
+import { useTarefas } from './tarefas';
+import { useAgendaDoHabito } from './agendaHabito';
+import { itensDaAgenda } from './regras/habitos/agenda';
+import { formDe as formTarefaDe } from './regras/tarefas';
 import type { Habito } from './regras/habitos/base';
+import { dietaDaMeta } from './regras/habitos/dieta';
 import { montarHabito, PADRAO_FORM } from './regras/habitos/form';
+import { mesDinheiro } from './regras/dinheiro';
 import { pagamentosQueContam } from './regras/guardar';
 import { TIPOS } from './regras/habitos/tipos';
-import { destinoDa, ehMeta, NIVEIS, partesDe, type CfgMeta, type Fontes, type Parte, type ParteNova } from './regras/metas';
+import { destinoDa, DIVIDE, ehMeta, formDaParte, NIVEIS, partesDe, type CfgMeta, type Fontes, type Parte, type ParteNova } from './regras/metas';
+
+/* a verba do mercado num mês, pelo período dela (por ida não vira mês) */
+const VERBA_NO_MES: Record<string, number> = { month: 1, fortnight: 2, week: 52 / 12 };
 
 export function useMetas() {
   const { dados, eu } = useDados();
-  const fontes: Fontes = useMemo(
-    () => ({
+  const d = useDadosDinheiro();
+  const fontes: Fontes = useMemo(() => {
+    /* o que saiu (tudo o que você vê da casa, sem o Guardar) e o mercado de cada mês, calculados uma vez por mês pedido */
+    const cache = new Map<string, { saiu: number; mercado: number }>(),
+      hoje = hojeStr();
+    const mes = (k: string) => {
+      if (!cache.has(k)) {
+        const M = mesDinheiro(d, k, eu ?? '', hoje, true, 'tudo');
+        cache.set(k, { saiu: Math.round((M.saiu - M.guardado) * 100) / 100, mercado: M.mercado });
+      }
+      return cache.get(k)!;
+    };
+    const v = Number(dados.mercado.valor) || 0,
+      x = VERBA_NO_MES[dados.mercado.periodo || ''];
+    return {
       habitos: dados.habitos,
       entradas: dados.entradas,
       conclusoes: dados.conclusoes,
@@ -26,9 +48,9 @@ export function useMetas() {
       lancamentos: dados.lancamentos,
       pagamentos: pagamentosQueContam(dados.pagamentos, dados.pagamentosGuardar),
       contas: dados.contas,
-    }),
-    [dados],
-  );
+      dinheiro: { mes, verbaMes: v > 0 && x ? Math.round(v * x) : null },
+    };
+  }, [dados, d, eu]);
   const metas = useMemo(() => dados.habitos.filter(g => ehMeta(g) && g.status === 'active' && (!g.private || g.created_by === eu)), [dados.habitos, eu]);
   return { metas, fontes };
 }
@@ -59,9 +81,12 @@ export function useGravarMeta() {
   const { dados } = useDados();
   const { criar, salvar, excluir } = useHabitos();
   const { salvarObjetivo } = useDinheiro();
+  const { criar: criarTarefa } = useTarefas();
+  const porNaAgenda = useAgendaDoHabito();
   const sozinho = dados.membros.length < 2;
 
-  /* a parte nova na aba dela; devolve a parte da meta e o Desfazer (null quando não deu para criar) */
+  /* a parte nova na aba dela; devolve a parte da meta e o Desfazer (null quando não deu para criar). Com o rascunho (o formulário
+     completo que a pessoa montou), cria com ele; sem, com os valores mais comuns do pronto */
   const criarParte = useCallback(
     (p: ParteNova, due: string | null): { parte: Parte; desfazer: () => void; onde: string | null } | null => {
       const t = p.t.trim().slice(0, 60);
@@ -77,36 +102,56 @@ export function useGravarMeta() {
       };
       if (p.usa) return { parte: { k: p.usa.k, id: p.usa.id, ...base }, desfazer: () => {}, onde: null };
       const d = destinoDa(p.liga);
+      const r = p.rascunho;
+      if (d.k === 'dinheiro') return { parte: { k: 'dinheiro', id: p.liga, ...base }, desfazer: () => {}, onde: null };
       if (d.k === 'marco') return { parte: { k: 'marco', id: novoId(), feito: null, t }, desfazer: () => {}, onde: null };
+      if (d.k === 'tarefa') {
+        /* a tarefa: a do formulário de Tarefas, ou uma só sua para hoje (o primeiro passo, como marcar o check-up) */
+        const x = criarTarefa(r?.tarefa ?? { ...formTarefaDe(null, hoje), titulo: t, soEu: true });
+        return x ? { parte: { k: 'tarefa', id: x.tarefa.id, t: r?.tarefa?.titulo.trim().slice(0, 60) || t }, desfazer: x.desfazer, onde: 'Tarefas' } : null;
+      }
       if (d.k === 'objetivo') {
         /* o alvo é o do objetivo, em Dinheiro: a parte não guarda outro */
-        const o = salvarObjetivo({
-          titulo: t,
-          tipo: d.kind as 'save' | 'debt',
-          alvo: p.alvo ?? 0,
-          prazo: due,
-          soEu: true,
-          criarConta: false,
-          porMes: null,
-          conta: null,
-        });
-        return o.id ? { parte: { k: 'objetivo', id: o.id, t }, desfazer: o.desfazer, onde: 'Dinheiro' } : null;
+        const o = salvarObjetivo(
+          r?.objetivo ?? { titulo: t, tipo: d.kind as 'save' | 'debt', alvo: p.alvo ?? 0, prazo: due, soEu: true, criarConta: false, porMes: null, conta: null },
+        );
+        return o.id ? { parte: { k: 'objetivo', id: o.id, t: r?.objetivo?.titulo || t }, desfazer: o.desfazer, onde: 'Dinheiro' } : null;
       }
       if (d.k === 'projeto') {
-        const steps = p.liga === 'niveis' ? NIVEIS.map(n => ({ id: novoId().slice(0, 8), t: n })) : [];
+        const nomes = r?.etapas ?? (p.liga === 'niveis' ? NIVEIS : []);
+        const steps = nomes.filter(n => n.trim()).map(n => ({ id: novoId().slice(0, 8), t: n.trim().slice(0, 80) }));
         const { g, desfazer } = criar({ kind: 'steps', title: t, emoji: '📋', steps, private: true, contrib: 'me' });
         return g ? { parte: { k: 'projeto', id: g.id, t }, desfazer, onde: 'Tarefas' } : null;
       }
-      /* o hábito nasce com os valores mais comuns do pronto (os mesmos do formulário), só seu; se o pronto pedir algo que a
-         meta não sabe, vira um hábito de marcar o dia com o mesmo nome */
+      /* o hábito nasce do formulário que a pessoa montou, ou com os valores mais comuns do pronto (os mesmos do formulário) e os
+         da parte (formDaParte), só seu; se ainda assim o pronto pedir algo que a meta não sabe, vira um hábito de marcar o dia */
       const kind = d.kind!;
-      let r = montarHabito({ kind, title: t, priv: true, why: '', ...PADRAO_FORM[kind], ...(kind === 'quit' ? { title: t } : {}) }, null, sozinho);
-      if ('erro' in r) r = montarHabito({ kind: 'habit', title: t, priv: true, why: '', ...PADRAO_FORM.habit }, null, sozinho);
-      if ('erro' in r) return null;
-      const { g, desfazer } = criar(r.row, null);
-      return g ? { parte: { k: 'habito', id: g.id, ...base }, desfazer, onde: 'Eu' } : null;
+      if (kind === 'diet' && !r?.habito) {
+        const { g, desfazer } = criar(r?.dieta ? ({ ...r.dieta, title: t } as Parameters<typeof criar>[0]) : dietaDaMeta(t), null);
+        return g ? { parte: { k: 'habito', id: g.id, ...base }, desfazer, onde: 'Eu' } : null;
+      }
+      const titulo = r?.habito?.title?.trim() || t;
+      let m = r?.habito
+        ? montarHabito({ ...r.habito, kind }, null, sozinho)
+        : montarHabito(
+            { kind, title: t, priv: true, why: '', ...PADRAO_FORM[kind], ...p.form, ...formDaParte(kind, p), ...(kind === 'quit' ? { title: t } : {}) },
+            null,
+            sozinho,
+          );
+      if ('erro' in m) m = montarHabito({ kind: 'habit', title: titulo, priv: true, why: '', ...PADRAO_FORM.habit }, null, sozinho);
+      if ('erro' in m) return null;
+      const { g, desfazer } = criar(m.row, m.tarefa);
+      if (!g) return null;
+      /* o "Pôr em Tarefas" do formulário: a agenda do treino, da corrida e do estudo */
+      const A =
+        r?.agenda && ['gym', 'run', 'fight', 'study'].includes(kind)
+          ? porNaAgenda(itensDaAgenda({ kind, title: String(m.row.title ?? titulo), cfg: (m.row.cfg as Habito['cfg']) ?? null }), [])
+          : null;
+      /* o nome da parte acompanha o do hábito que a pessoa escreveu ("Parar de fumar"); a parte que lê outra medida fica com o dela */
+      const nomeParte = r?.habito && !p.junto ? titulo.slice(0, 60) : t;
+      return { parte: { k: 'habito', id: g.id, ...base, t: nomeParte }, desfazer: () => (A?.desfazer(), desfazer()), onde: 'Eu' };
     },
-    [criar, salvarObjetivo, sozinho],
+    [criar, salvarObjetivo, sozinho, criarTarefa, porNaAgenda],
   );
 
   /* criar: as partes primeiro (para a meta já nascer ligada a elas) e a meta; onde: as abas em que algo novo apareceu */
@@ -115,8 +160,13 @@ export function useGravarMeta() {
       const voltas: (() => void)[] = [];
       const partes: Parte[] = [];
       const onde = new Set<string>();
-      for (const p of n.partes) {
+      /* o hábito novo que duas partes dividem (Treino e Carga máxima): a primeira cria, a outra só liga */
+      const feitos = new Map<string, { k: Parte['k']; id: string }>();
+      for (const p0 of n.partes) {
+        const ja = !p0.usa && DIVIDE(p0.liga) ? feitos.get(p0.liga) : undefined;
+        const p = ja ? { ...p0, usa: ja } : p0;
         const x = criarParte(p, n.due);
+        if (x && !p.usa && DIVIDE(p.liga)) feitos.set(p.liga, { k: x.parte.k, id: x.parte.id });
         if (!x) continue;
         partes.push(x.parte);
         voltas.push(x.desfazer);

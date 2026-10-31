@@ -12,7 +12,7 @@ import { ArrowUpRight, Car, ChartColumn, Check, ChevronLeft, ChevronRight, Coins
 
 import { GrupoGuardar, JanelaObjetivo } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
-import { Barra, Botao, Cartao, Cartoes, Fichas, IconeTile, BotaoOrdenar, Capa, FiltroFichas, Grupo, Icone, Linha, LinhaChave, LinhaItem, ListaOrdenar, SetaQueGira, Texto, TituloComAcao, Vazio, Troca, abrindo, useAviso } from '@/components/ui';
+import { abrindo, Barra, Botao, Cartao, Cartoes, BotaoOrdenar, CaixaDoIcone, Capa, Fichas, FiltroFichas, Grupo, Icone, IconeTile, Linha, LinhaChave, LinhaItem, ListaOrdenar, SetaQueGira, Texto, TituloComAcao, Troca, useAviso, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { JanelaSobra } from '@/components/dinheiro/Sobra';
 import { assinaturasNosGastos } from '@/dados/regras/assinaturas';
@@ -519,9 +519,9 @@ export default function Dinheiro() {
               disabled={!aPagar.length}
               onPress={() => setVerPagas(!verPagas)}
               className="min-h-toque flex-row items-center gap-3 px-4 py-3 active:bg-accent">
-              <View className="w-6 items-center">
+              <CaixaDoIcone>
                 <Icone icone={Check} tamanho={20} cor="destaque" />
-              </View>
+              </CaixaDoIcone>
               <Texto className="flex-1">{aPagar.length ? 'Pagas' : 'Todas pagas'}</Texto>
               <Texto estilo="detalhe" tom="suave">
                 {String(pagas.length)}

@@ -134,6 +134,109 @@
             }
           }
         ]
+      ],
+      [
+        "./plugins/widgets-abrem-o-app.js",
+        {
+          "widgets": [
+            "Hoje",
+            "Habito",
+            "Compras",
+            "Dinheiro"
+          ]
+        }
+      ],
+      [
+        "expo-widgets",
+        {
+          "enableAndroid": true,
+          "widgets": [
+            {
+              "name": "Hoje",
+              "displayName": "Hoje",
+              "description": "O que você faz hoje: o que venceu, o que tem hora e o resto do dia.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "systemLarge",
+                  "accessoryCircular",
+                  "accessoryRectangular",
+                  "accessoryInline"
+                ],
+                "initialLayout": "./src/widgets/ios.tsx"
+              },
+              "android": {
+                "targetCellWidth": 4,
+                "targetCellHeight": 2,
+                "resizeMode": "both",
+                "initialLayout": "./src/widgets/android.tsx"
+              }
+            },
+            {
+              "name": "Habito",
+              "displayName": "Hábitos",
+              "description": "O anel do hábito que falta hoje e os outros de hoje.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryCircular",
+                  "accessoryRectangular",
+                  "accessoryInline"
+                ],
+                "initialLayout": "./src/widgets/ios.tsx"
+              },
+              "android": {
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "resizeMode": "both",
+                "initialLayout": "./src/widgets/android.tsx"
+              }
+            },
+            {
+              "name": "Compras",
+              "displayName": "Compras",
+              "description": "A lista do mercado que a casa vê.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "systemLarge",
+                  "accessoryRectangular",
+                  "accessoryInline"
+                ],
+                "initialLayout": "./src/widgets/ios.tsx"
+              },
+              "android": {
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "resizeMode": "both",
+                "initialLayout": "./src/widgets/android.tsx"
+              }
+            },
+            {
+              "name": "Dinheiro",
+              "displayName": "Dinheiro",
+              "description": "Quanto falta pagar no mês e a conta que vence primeiro.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryRectangular",
+                  "accessoryInline"
+                ],
+                "initialLayout": "./src/widgets/ios.tsx"
+              },
+              "android": {
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "resizeMode": "both",
+                "initialLayout": "./src/widgets/android.tsx"
+              }
+            }
+          ]
+        }
       ]
     ],
     "experiments": {

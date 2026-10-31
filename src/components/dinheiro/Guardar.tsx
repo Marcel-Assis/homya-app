@@ -7,7 +7,7 @@ import { Pressable, View } from 'react-native';
 import { CalendarDays, Check, CreditCard, Flag, PiggyBank, Plus, Target, Undo2 } from 'lucide-react-native';
 
 import { Barra, Botao, Campo, FioDoAlto, Grupo, Icone, Janela, Linha, LinhaChave, QuemVe, Segmentado, Texto, Vazio, useAberta, useAviso, Escolha } from '@/components/ui';
-import { CONTA_MAX, type FormObjetivo, useDinheiro } from '@/dados/dinheiro';
+import { CONTA_MAX, type FormObjetivo as FormObjetivoT, useDinheiro } from '@/dados/dinheiro';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { FRASE_HABITOS } from '@/components/eu/Plus';
 import { useDados } from '@/dados/dados';
@@ -320,20 +320,35 @@ function Lancar({ g, m: m0, aoFim }: { g: Objetivo; m: 'in' | 'out'; aoFim: () =
 
 /* o formulário: nome, juntar ou quitar, quanto, até quando, onde guardar (a conta "Guardar") ou a conta que abate a dívida, quem vê.
    aoFim recebe o id do novo (abre nele), "" ao salvar a mudança e null ao excluir */
-function FormObjetivo({ g, inicial, daCasa, aoFim }: { g: Objetivo | null; inicial?: { titulo?: string; porMes?: number }; daCasa: boolean; aoFim: (id: string | null) => void }) {
+/* rascunho: o objetivo de uma meta (curadoria 31/10); começa com o que já foi escrito e "Pronto" devolve o formulário conferido */
+export type RascunhoObjetivo = { f?: Partial<FormObjetivoT>; aoPronto: (f: FormObjetivoT) => void };
+export function FormObjetivo({
+  g,
+  inicial,
+  daCasa,
+  aoFim,
+  rascunho,
+}: {
+  g: Objetivo | null;
+  inicial?: { titulo?: string; porMes?: number };
+  daCasa: boolean;
+  aoFim: (id: string | null) => void;
+  rascunho?: RascunhoObjetivo;
+}) {
+  const R = rascunho?.f;
   const lin = useAberta();
   const { dados, eu } = useDados();
   const { salvarObjetivo, excluirObjetivo } = useDinheiro();
   const aviso = useAviso();
   const hoje = hojeStr();
-  const [titulo, setTitulo] = useState(g?.title ?? inicial?.titulo ?? '');
-  const [tipo, setTipo] = useState<'save' | 'debt'>(g?.kind === 'debt' ? 'debt' : 'save');
-  const [alvo, setAlvo] = useState(escrito(g?.target));
-  const [prazo, setPrazo] = useState(g?.due ?? '');
-  const [soEu, setSoEu] = useState(g ? !!g.private : !daCasa);
-  const [criarConta, setCriarConta] = useState(true);
-  const [porMes, setPorMes] = useState(inicial?.porMes ? escrito(inicial.porMes) : '');
-  const [conta, setConta] = useState(g?.bill_id ?? '');
+  const [titulo, setTitulo] = useState(g?.title ?? R?.titulo ?? inicial?.titulo ?? '');
+  const [tipo, setTipo] = useState<'save' | 'debt'>(g?.kind === 'debt' || R?.tipo === 'debt' ? 'debt' : 'save');
+  const [alvo, setAlvo] = useState(escrito(g?.target ?? (R?.alvo || null)));
+  const [prazo, setPrazo] = useState(g?.due ?? R?.prazo ?? '');
+  const [soEu, setSoEu] = useState(g ? !!g.private : R?.soEu ?? !daCasa);
+  const [criarConta, setCriarConta] = useState(R?.criarConta ?? true);
+  const [porMes, setPorMes] = useState(R?.porMes ? escrito(R.porMes) : inicial?.porMes ? escrito(inicial.porMes) : '');
+  const [conta, setConta] = useState(g?.bill_id ?? R?.conta ?? '');
   const [erros, setErros] = useState<Partial<Record<'titulo' | 'alvo' | 'porMes', string>>>({});
   const casa = dados.membros.length > 1;
   const opcoesPrazo = prazos(hoje);
@@ -354,7 +369,7 @@ function FormObjetivo({ g, inicial, daCasa, aoFim }: { g: Objetivo | null; inici
     if (!g && tipo === 'save' && criarConta && !porMes.trim() && !sugestao && !e.alvo) e.porMes = 'Escreva quanto guardar por mês, ou escolha até quando.';
     setErros(e);
     if (Object.keys(e).length) return;
-    const f: FormObjetivo = {
+    const f: FormObjetivoT = {
       titulo: t,
       tipo,
       alvo: A as number,
@@ -374,6 +389,7 @@ function FormObjetivo({ g, inicial, daCasa, aoFim }: { g: Objetivo | null; inici
       if (!igual) aviso('Objetivo salvo', { desfazer: salvarObjetivo(f, g).desfazer });
       return aoFim('');
     }
+    if (rascunho) return rascunho.aoPronto(f);
     const r = salvarObjetivo(f);
     aviso(r.conta ? 'Criado. A conta para guardar já está em Dinheiro.' : 'Objetivo criado', { desfazer: r.desfazer });
     aoFim(r.id);
@@ -474,7 +490,7 @@ function FormObjetivo({ g, inicial, daCasa, aoFim }: { g: Objetivo | null; inici
         </Grupo>
       ) : null}
 
-      <Botao titulo={g ? 'Salvar' : 'Criar objetivo'} onPress={salvar} />
+      <Botao titulo={g ? 'Salvar' : rascunho ? 'Pronto' : 'Criar objetivo'} onPress={salvar} />
       {g ? (
         <Botao
           titulo="Excluir objetivo"

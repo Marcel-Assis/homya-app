@@ -2,14 +2,18 @@
    dinheiro, um projeto com etapas, hábitos, uma tarefa) e de marcos que só a meta tem ("visto aprovado"). Cada parte sabe o
    próprio %; o da meta é a média, com peso igual (ou o peso da parte). Sem tela e sem rede. A meta mora em `goals`
    (kind 'meta'), com as partes em `cfg.partes`. */
-import { brl, diasEntre, hojeStr, somarDias } from '@/lib/datas';
+import { brl, deYmd, diasEntre, hojeStr, mesChave, somarDias, somarMeses } from '@/lib/datas';
 
 import { progresso as progressoGuardar, type Lancamento, type Objetivo } from './guardar';
 import type { Entrada, Habito } from './habitos/base';
 import type { Conclusao, Conta, Pagamento, Tarefa } from './hoje';
 import { progressoDoProjeto } from './projetos';
+import type { FormHabito } from './habitos/form';
+import type { FormTarefa } from './tarefas';
+import type { FormObjetivo } from '../dinheiro';
 
-export type TipoParte = 'objetivo' | 'projeto' | 'habito' | 'tarefa' | 'marco';
+/* dinheiro: lê o que já está em Dinheiro, sem criar nada (id 'gastos', o que saiu no mês; 'mercado', as compras do mês) */
+export type TipoParte = 'objetivo' | 'projeto' | 'habito' | 'tarefa' | 'marco' | 'dinheiro';
 /* alvo: o total até a data da meta (km, horas, treinos), nos hábitos; feito: o dia em que o marco foi marcado; como: como o hábito
    conta (soma, frequencia, media, recorde, inicio, sequencia, maximo); sem ele, o treino e o hábito contam os dias e o resto soma */
 export type Parte = { k: TipoParte; id: string; t?: string; alvo?: number; un?: string; feito?: string | null; peso?: number; como?: string };
@@ -27,6 +31,8 @@ export type Fontes = {
   lancamentos: Lancamento[];
   pagamentos: Pagamento[];
   contas: Conta[];
+  /* o que saiu e o mercado de um mês ("AAAA-MM-01") e a verba do mercado no mês, para as partes de Dinheiro */
+  dinheiro?: { mes: (k: string) => { saiu: number; mercado: number }; verbaMes: number | null };
 };
 
 export type LeituraParte = { p: Parte; titulo: string; onde: string; pct: number; texto: string; rota: string | null };
@@ -34,6 +40,7 @@ export type LeituraParte = { p: Parte; titulo: string; onde: string; pct: number
 const num = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(1).replace('.', ','));
 
 export function lerParte(m: Habito, p: Parte, f: Fontes, hoje = hojeStr()): LeituraParte | null {
+  if (p.k === 'dinheiro') return lerDinheiro(m, p, f, hoje);
   if (p.k === 'marco') return { p, titulo: p.t ?? 'Marco', onde: 'marco', pct: p.feito ? 1 : 0, texto: p.feito ? 'feito' : 'a fazer', rota: null };
   if (p.k === 'objetivo') {
     const o = f.objetivos.find(x => x.id === p.id);
@@ -72,19 +79,57 @@ export function lerParte(m: Habito, p: Parte, f: Fontes, hoje = hojeStr()): Leit
   const vals = es.map(e => Number(e.amount));
   const soma = vals.reduce((s, v) => s + v, 0);
   const dias = new Set(es.map(e => e.on_day)).size;
-  const como = p.como ?? (g.kind === 'gym' || g.kind === 'habit' ? 'frequencia' : g.kind === 'number' ? 'inicio' : 'soma');
-  const alvo = p.alvo ?? (como === 'inicio' && g.target != null ? Number(g.target) : 0);
+  const como = p.como ?? (g.kind === 'gym' || g.kind === 'habit' ? 'frequencia' : g.kind === 'number' ? 'inicio' : g.kind === 'quit' ? 'sequencia' : 'soma');
+  /* o que deixou de gastar por dia (Parar de…): o bolso é ele vezes os dias sem */
+  const custo = g.kind === 'quit' ? Number((g.cfg as { cost?: number } | null)?.cost) || 0 : 0;
+  const md = MEDIDAS[g.kind] ? medidaDe(g.kind, como) : null;
+  /* o alvo da parte, ou o do item quando o número mora nele (os dias sem, o peso alvo, a média de sono, a meta do contador) */
+  const alvoItem = md?.alvo === 'item' || como === 'inicio' ? (como === 'bolso' ? custo * (Number(g.target) || 0) : Number(g.target) || 0) : 0;
+  const alvo = p.alvo ?? alvoItem;
   let feito: number,
     pct: number | null = null;
   if (g.kind === 'tasks') feito = f.conclusoes.filter(c => c.completed_at.slice(0, 10) >= desde && c.user_id === m.created_by).length;
-  else if (como === 'frequencia' || como === 'maximo') feito = dias;
+  else if (como === 'maximo' && g.kind === 'number') {
+    /* no máximo por dia (tela): os dias anotados dentro do limite, sobre os dias anotados */
+    const lim = p.alvo ?? (g.target != null ? Number(g.target) : 0),
+      porDia = new Map(es.map(e => [e.on_day, Number(e.amount)])),
+      dentro = [...porDia.values()].filter(v => v <= lim).length,
+      u = p.un || g.unit || '',
+      ate = `${num(lim)}${u ? ' ' + u : ''}`;
+    return {
+      p,
+      titulo: p.t || g.title,
+      onde: p.t && p.t !== g.title ? g.title : 'hábito',
+      pct: porDia.size ? dentro / porDia.size : 0,
+      texto: porDia.size ? `${dentro} de ${porDia.size} ${porDia.size === 1 ? 'dia' : 'dias'} até ${ate}` : `até ${ate} por dia · anote o primeiro`,
+      rota: `/habito/${g.id}`,
+    };
+  } else if (como === 'frequencia' || como === 'maximo') feito = dias;
   else if (como === 'media') feito = vals.length ? Math.round((soma / vals.length) * 10) / 10 : 0;
   else if (como === 'recorde') feito = vals.length ? Math.max(...vals) : 0;
   else if (g.kind === 'quit') {
-    /* parar de…: cada registro é uma recaída; conta os dias desde a última (ou desde que parou) */
+    /* parar de…: cada registro é uma recaída; conta os dias desde a última (ou desde que parou); o bolso, os dias vezes o custo */
     const ult = f.entradas.filter(e => e.goal_id === g.id && Number(e.amount) > 0).reduce((a, e) => (e.on_day > a ? e.on_day : a), '');
-    feito = Math.max(0, diasEntre(ult || String((g.cfg as { since?: string } | null)?.since || g.created_at).slice(0, 10), hoje));
-  } else if (como === 'sequencia')
+    const sem = Math.max(0, diasEntre(ult || String((g.cfg as { since?: string } | null)?.since || g.created_at).slice(0, 10), hoje));
+    if (como === 'bolso')
+      return {
+        p,
+        titulo: p.t || g.title,
+        onde: p.t && p.t !== g.title ? g.title : 'hábito',
+        pct: alvo > 0 ? Math.min(1, (sem * custo) / alvo) : 0,
+        texto: custo ? `${reais(sem * custo)}${alvo > 0 ? ` de ${reais(alvo)}` : ''}` : 'diga quanto gastava por dia no hábito',
+        rota: `/habito/${g.id}`,
+      };
+    feito = sem;
+  } else if (como === 'noalvo') {
+    /* os dias em que bateu o alvo do dia (a água: a soma dos copos contra os ml do dia) */
+    const porDia = new Map<string, number>();
+    es.forEach(e => porDia.set(e.on_day, (porDia.get(e.on_day) ?? 0) + Number(e.amount)));
+    const T = Number(g.target) || 0;
+    feito = [...porDia.values()].filter(v => (T ? v >= T : v > 0)).length;
+  } else if (como === 'livros')
+    /* os livros terminados desde a meta (a Leitura guarda o dia em que cada um terminou) */
+    feito = ((g.cfg as { books?: { done?: string }[] } | null)?.books ?? []).filter(b => b.done && b.done >= desde).length; else if (como === 'sequencia')
     feito = seguidos(
       es.map(e => e.on_day),
       hoje,
@@ -98,6 +143,7 @@ export function lerParte(m: Habito, p: Parte, f: Fontes, hoje = hojeStr()): Leit
   } else feito = g.kind === 'study' && !/^min/.test(p.un || '') ? Math.round(soma / 6) / 10 : soma;
   const un =
     p.un ||
+    md?.un ||
     (g.kind === 'gym' && como === 'recorde'
       ? 'kg'
       : g.kind === 'gym'
@@ -120,6 +166,28 @@ export function lerParte(m: Habito, p: Parte, f: Fontes, hoje = hojeStr()): Leit
   };
 }
 
+/* as partes de Dinheiro: o mês de agora contra o máximo e quantos meses, desde a meta, ficaram dentro dele. Com prazo, a conta
+   é sobre os meses até lá; sem prazo, sobre os que já passaram. O mercado sem máximo usa a verba do mês */
+/* em reais redondos, para a linha caber com o "· Dinheiro" no fim */
+const reais = (v: number) => brl(Math.round(v)).replace(/,00$/, '');
+function lerDinheiro(m: Habito, p: Parte, f: Fontes, hoje: string): LeituraParte {
+  const D = f.dinheiro,
+    mercado = p.id === 'mercado';
+  const onde = mercado ? 'Compras' : 'Dinheiro',
+    rota = mercado ? '/historico' : '/dinheiro',
+    titulo = p.t || (mercado ? 'Mercado dentro da verba' : 'Gastos do mês');
+  if (!D) return { p, titulo, onde, pct: 0, texto: 'aparece com os dados da casa', rota };
+  const lim = p.alvo ?? (mercado ? D.verbaMes : null),
+    agora = mesChave(deYmd(hoje)),
+    v = (k: string) => (mercado ? D.mes(k).mercado : D.mes(k).saiu);
+  if (!lim) return { p, titulo, onde, pct: 0, texto: `${reais(v(agora))} no mês · ${mercado ? 'sem verba por mês' : 'sem máximo'}`, rota };
+  const ks: string[] = [];
+  for (let k = mesChave(deYmd(m.created_at.slice(0, 10))); k <= agora; k = somarMeses(k, 1)) ks.push(k);
+  const dentro = ks.filter(k => v(k) <= lim).length,
+    total = ks.length + (m.due ? Math.max(0, Math.round(diasEntre(hoje, m.due) / 30.4)) : 0);
+  return { p, titulo, onde, pct: total ? dentro / total : 0, texto: `${reais(v(agora))} de ${reais(lim)} no mês`, rota };
+}
+
 /* os dias seguidos até hoje (ou até ontem, quando hoje ainda não teve) */
 function seguidos(ds: string[], hoje: string) {
   const tem = new Set(ds);
@@ -140,15 +208,81 @@ export function progressoDaMeta(m: Habito, f: Fontes, hoje = hojeStr()) {
   return { pct, partes, foco };
 }
 
+/* como (comoDe a parte): o nome de cada medida nas palavras do assunto, a unidade fixa e de onde vem o número (Gus, 31/10: "Alvo,
+   unidade, 1500, palavras: não faz sentido"). alvo 'item': o número mora no que a parte usa (os dias sem do Parar de…, o peso
+   alvo, a meta do contador, o valor do objetivo) e a meta só lê; alvo 'parte': a meta pergunta, com a unidade já escrita; sem alvo:
+   feito ou não, etapas. opcional: sem número, a parte usa um padrão (3 por semana até a data, a verba do mercado) */
+export type Medida = { como: string; nome: string; un?: string; alvo?: 'item' | 'parte'; pergunta?: string; ex?: string; opcional?: boolean };
+const M = (como: string, nome: string, o: Omit<Medida, 'como' | 'nome'> = {}): Medida => ({ como, nome, ...o });
+const DIAS = (nome: string, pergunta = 'Quantos dias até a data', ex = '90'): Medida => M('frequencia', nome, { un: 'dias', alvo: 'parte', pergunta, ex, opcional: true });
+const SEGUIDOS = M('sequencia', 'Dias seguidos', { un: 'dias', alvo: 'parte', pergunta: 'Chegar a quantos dias seguidos', ex: '30' });
+export const MEDIDAS: Record<string, Medida[]> = {
+  save: [M('soma', 'R$ até o alvo', { alvo: 'item' })],
+  debt: [M('soma', 'R$ até zerar', { alvo: 'item' })],
+  steps: [M('etapas', 'Etapas feitas')],
+  niveis: [M('niveis', 'Níveis, de A1 a C2')],
+  marco: [M('marco', 'Feito ou não')],
+  tarefa: [M('marco', 'Feita ou não')],
+  gastos: [M('maximo', 'No máximo por mês', { un: 'R$', alvo: 'parte', pergunta: 'Gastar no máximo por mês', ex: '3000' })],
+  mercado: [M('maximo', 'Meses dentro da verba', { un: 'R$', alvo: 'parte', pergunta: 'No máximo por mês no mercado', ex: 'a sua verba', opcional: true })],
+  habit: [DIAS('Dias feitos'), SEGUIDOS],
+  count: [M('soma', 'Somar até o alvo', { alvo: 'item' }), DIAS('Dias com registro')],
+  number: [
+    M('inicio', 'Do início ao alvo', { alvo: 'item' }),
+    M('recorde', 'Melhor marca', { alvo: 'parte', pergunta: 'Chegar a', ex: '100' }),
+    M('media', 'Média', { alvo: 'parte', pergunta: 'Média que quer ter', ex: '70' }),
+  ],
+  tela: [M('maximo', 'No máximo por dia', { un: 'min', alvo: 'parte', pergunta: 'No máximo por dia', ex: '60' })],
+  tasks: [M('soma', 'Tarefas feitas', { un: 'tarefas', alvo: 'parte', pergunta: 'Quantas tarefas até a data', ex: '100' })],
+  water: [M('noalvo', 'Dias no alvo do dia', { un: 'dias', alvo: 'parte', pergunta: 'Quantos dias no alvo até a data', ex: '60', opcional: true }), SEGUIDOS],
+  calm: [DIAS('Dias que praticou'), SEGUIDOS, M('soma', 'Sessões', { un: 'sessões', alvo: 'parte', pergunta: 'Quantas sessões até a data', ex: '100' })],
+  mood: [M('media', 'Média do humor', { alvo: 'parte', pergunta: 'Chegar a uma média de (1 a 5)', ex: '4' }), DIAS('Dias anotados')],
+  run: [
+    M('soma', 'Quilômetros', { un: 'km', alvo: 'parte', pergunta: 'Quantos km até a data', ex: '300' }),
+    M('recorde', 'Maior distância', { un: 'km', alvo: 'parte', pergunta: 'Chegar a correr', ex: '21' }),
+    DIAS('Dias de corrida'),
+  ],
+  gym: [
+    M('frequencia', 'Treinos feitos', { un: 'treinos', alvo: 'parte', pergunta: 'Quantos treinos até a data', ex: '120', opcional: true }),
+    M('recorde', 'Carga máxima', { un: 'kg', alvo: 'parte', pergunta: 'Chegar a quantos kg', ex: '100' }),
+  ],
+  study: [M('soma', 'Horas de estudo', { un: 'h', alvo: 'parte', pergunta: 'Quantas horas até a data', ex: '200' }), DIAS('Dias de estudo')],
+  read: [
+    M('livros', 'Livros terminados', { un: 'livros', alvo: 'parte', pergunta: 'Quantos livros até a data', ex: '12' }),
+    M('soma', 'Páginas', { un: 'páginas', alvo: 'parte', pergunta: 'Quantas páginas até a data', ex: '3000' }),
+  ],
+  diet: [DIAS('Dias no plano')],
+  sleep: [M('media', 'Média de horas', { un: 'h', alvo: 'item' }), DIAS('Noites anotadas')],
+  quit: [M('sequencia', 'Dias sem', { un: 'dias', alvo: 'item' }), M('bolso', 'O que sobrou no bolso', { un: 'R$', alvo: 'item' })],
+  fast: [DIAS('Dias de jejum')],
+  fight: [DIAS('Dias de treino')],
+};
+MEDIDAS.contador = MEDIDAS.count;
+/* as medidas de uma liga (ou do tipo do hábito que a parte usa) e a escolhida; sem como, a primeira */
+export const medidasDe = (liga: string) => MEDIDAS[liga] ?? MEDIDAS.habit;
+export const medidaDe = (liga: string, como?: string | null) => medidasDe(liga).find(m => m.como === como) ?? medidasDe(liga)[0];
+
 /* os modelos prontos (Gus, 30/10), num menu por área da vida (a Roda da Vida que o Griply e o Strides usam para separar metas),
    para a lista não ficar extensa. Cada modelo sugere as partes que quase sempre são necessárias (ligadas) e as que podem ajudar
    (desligadas); a pessoa só confirma. `liga` diz de onde a parte vem: um tipo de hábito (gym, run, study…), Dinheiro (save, debt,
-   limite), um projeto (steps), as tarefas da casa (tasks), um marco, um contador ou uma escada de níveis */
-export type ParteSugerida = { t: string; medida: string; liga: string; extra?: boolean };
+   gastos, mercado), um projeto (steps), uma tarefa, as tarefas da casa (tasks), um marco, um contador ou uma escada de níveis;
+   `como`, a medida (MEDIDAS). Duas partes do mesmo hábito pronto (Treino e Carga máxima) usam um hábito só (curadoria 31/10) */
+/* form: os valores do formulário do hábito que o modelo já sabe (um programa por mês = 1 vez por mês) */
+export type ParteSugerida = { t: string; liga: string; como: string; extra?: boolean; un?: string; form?: Record<string, unknown> };
 export type Modelo = { id: string; titulo: string; partes: ParteSugerida[] };
 export type Categoria = { id: string; titulo: string; modelos: Modelo[] };
 
-const P = (t: string, medida: string, liga: string, extra = false): ParteSugerida => ({ t, medida, liga, extra });
+const P = (t: string, liga: string, como?: string | null, extra = false, un?: string, form?: Record<string, unknown>): ParteSugerida => ({
+  t,
+  liga,
+  como: como ?? medidasDe(liga)[0].como,
+  extra,
+  ...(un ? { un } : {}),
+  ...(form ? { form } : {}),
+});
+const POR_MES = { period: 'month', target: '1' };
+/* o nome da medida que aparece embaixo da parte no modelo ("Dias sem", "Quilômetros") */
+export const nomeDaMedida = (p: Pick<ParteSugerida, 'liga' | 'como'>) => medidaDe(p.liga, p.como).nome;
 export const CATEGORIAS: Categoria[] = [
   {
     id: 'saude',
@@ -157,46 +291,37 @@ export const CATEGORIAS: Categoria[] = [
       {
         id: 'peso',
         titulo: 'Chegar ao peso ideal',
-        partes: [
-          P('Peso', 'do início ao alvo', 'number'),
-          P('Dieta', 'dias no plano', 'diet'),
-          P('Exercício', 'treinos por semana', 'gym'),
-          P('Beber água', 'dias no alvo', 'water', true),
-          P('Sono', 'média de horas', 'sleep', true),
-        ],
+        partes: [P('Peso', 'number'), P('Dieta', 'diet'), P('Exercício', 'gym'), P('Beber água', 'water', null, true), P('Sono', 'sleep', null, true)],
+      },
+      {
+        id: 'comer',
+        titulo: 'Comer melhor',
+        partes: [P('Dieta', 'diet'), P('Beber água', 'water'), P('Mercado dentro da verba', 'mercado', null, true)],
       },
       {
         id: 'forca',
         titulo: 'Ganhar força',
-        partes: [P('Treino', 'treinos por semana', 'gym'), P('Carga máxima', 'melhor marca', 'gym'), P('Proteína em dia', 'dias no plano', 'diet', true)],
+        partes: [P('Treino', 'gym'), P('Carga máxima', 'gym', 'recorde'), P('Proteína em dia', 'diet', null, true)],
       },
       {
         id: 'prova',
         titulo: 'Completar uma prova de corrida',
-        partes: [
-          P('Quilômetros', 'km no total', 'run'),
-          P('Melhor tempo', 'melhor marca', 'run'),
-          P('Inscrição', 'marco', 'marco'),
-          P('Treino de força', 'treinos por semana', 'gym', true),
-        ],
+        partes: [P('Quilômetros', 'run'), P('Maior distância', 'run', 'recorde'), P('Inscrição', 'marco'), P('Treino de força', 'gym', null, true)],
       },
       {
         id: 'sono',
         titulo: 'Dormir melhor',
-        partes: [
-          P('Sono', 'média de horas', 'sleep'),
-          P('Menos tela à noite', 'no máximo por dia', 'limite'),
-          P('Respirar antes de dormir', 'dias seguidos', 'calm', true),
-        ],
+        partes: [P('Sono', 'sleep'), P('Menos tela à noite', 'tela'), P('Respirar antes de dormir', 'calm', 'sequencia', true)],
       },
       {
         id: 'largar',
         titulo: 'Largar um vício',
-        partes: [
-          P('Dias sem', 'sequência', 'quit'),
-          P('O que sobrou no bolso', 'R$ até o alvo', 'save', true),
-          P('Respirar na vontade', 'vezes', 'calm', true),
-        ],
+        partes: [P('Dias sem', 'quit'), P('O que sobrou no bolso', 'quit', 'bolso'), P('Respirar na vontade', 'calm', 'soma', true)],
+      },
+      {
+        id: 'checkup',
+        titulo: 'Cuidar da saúde',
+        partes: [P('Marcar o check-up', 'tarefa'), P('Exames e consultas', 'steps'), P('Caminhar', 'run', 'frequencia', true)],
       },
     ],
   },
@@ -204,19 +329,14 @@ export const CATEGORIAS: Categoria[] = [
     id: 'mente',
     titulo: 'Mente e bem-estar',
     modelos: [
-      { id: 'meditar', titulo: 'Meditar todo dia', partes: [P('Meditar', 'dias seguidos', 'calm'), P('Minutos', 'minutos no total', 'calm', true)] },
+      { id: 'meditar', titulo: 'Meditar todo dia', partes: [P('Meditar', 'calm', 'sequencia'), P('Sessões', 'calm', 'soma', true)] },
       {
         id: 'humor',
         titulo: 'Menos ansiedade',
-        partes: [
-          P('Humor', 'média da semana', 'mood'),
-          P('Respirar', 'vezes por semana', 'calm'),
-          P('Sono', 'média de horas', 'sleep', true),
-          P('Menos redes sociais', 'no máximo por dia', 'limite', true),
-        ],
+        partes: [P('Humor', 'mood'), P('Respirar', 'calm'), P('Sono', 'sleep', null, true), P('Menos redes sociais', 'tela', null, true)],
       },
-      { id: 'tela', titulo: 'Menos tempo de tela', partes: [P('Tela', 'no máximo por dia', 'limite'), P('Ler no lugar', 'páginas no total', 'read', true)] },
-      { id: 'diario', titulo: 'Escrever um diário', partes: [P('Escrever', 'dias por semana', 'contador'), P('Humor', 'média da semana', 'mood', true)] },
+      { id: 'tela', titulo: 'Menos tempo de tela', partes: [P('Tela', 'tela'), P('Ler no lugar', 'read', 'soma', true)] },
+      { id: 'diario', titulo: 'Escrever um diário', partes: [P('Escrever', 'habit'), P('Humor', 'mood', null, true)] },
     ],
   },
   {
@@ -226,39 +346,27 @@ export const CATEGORIAS: Categoria[] = [
       {
         id: 'reserva',
         titulo: 'Reserva de emergência',
-        partes: [P('Juntar 6 meses de custo', 'R$ até o alvo', 'save'), P('Gastar menos', 'no máximo por mês', 'limite', true)],
+        partes: [P('Reserva de emergência', 'save'), P('Gastar menos', 'gastos', null, true)],
       },
       {
         id: 'dividas',
         titulo: 'Sair das dívidas',
-        partes: [
-          P('Quitar as dívidas', 'R$ até zerar', 'debt'),
-          P('Gastar menos', 'no máximo por mês', 'limite'),
-          P('Renda extra', 'R$ somados', 'contador', true),
-        ],
+        partes: [P('Quitar as dívidas', 'debt'), P('Gastar menos', 'gastos'), P('Renda extra', 'contador', null, true, 'R$')],
       },
       {
         id: 'compra',
         titulo: 'Juntar para uma compra grande',
-        partes: [P('Juntar dinheiro', 'R$ até o alvo', 'save'), P('Pesquisar e escolher', 'etapas', 'steps', true)],
+        partes: [P('Juntar dinheiro', 'save'), P('Pesquisar e escolher', 'steps', null, true)],
       },
       {
         id: 'investir',
         titulo: 'Começar a investir',
-        partes: [
-          P('Aprender sobre investimentos', 'horas ou aulas', 'study'),
-          P('Aportar todo mês', 'meses no ritmo', 'save'),
-          P('Primeiro aporte', 'marco', 'marco', true),
-        ],
+        partes: [P('Aprender sobre investimentos', 'study'), P('Investir todo mês', 'save'), P('Primeiro aporte', 'marco', null, true)],
       },
       {
         id: 'orcamento',
         titulo: 'Viver dentro do orçamento',
-        partes: [
-          P('Gastos do mês', 'no máximo por mês', 'limite'),
-          P('Mercado dentro da verba', 'meses dentro', 'limite'),
-          P('Contas em dia', 'meses sem atraso', 'contador', true),
-        ],
+        partes: [P('Gastos do mês', 'gastos'), P('Mercado dentro da verba', 'mercado'), P('Guardar o que sobrar', 'save', null, true)],
       },
     ],
   },
@@ -269,34 +377,22 @@ export const CATEGORIAS: Categoria[] = [
       {
         id: 'emprego',
         titulo: 'Conseguir um emprego',
-        partes: [
-          P('Currículos enviados', 'currículos', 'contador'),
-          P('Entrevistas', 'entrevistas feitas', 'contador'),
-          P('Portfólio', 'etapas', 'steps', true),
-        ],
+        partes: [P('Currículos enviados', 'contador', null, false, 'currículos'), P('Entrevistas', 'contador', null, false, 'entrevistas'), P('Portfólio', 'steps', null, true)],
       },
       {
         id: 'promocao',
         titulo: 'Ser promovido',
-        partes: [P('Entregas do ano', 'etapas', 'steps'), P('Certificação', 'marco', 'marco'), P('Conversas com o gestor', 'vezes por mês', 'contador', true)],
+        partes: [P('Entregas do ano', 'steps'), P('Certificação', 'marco'), P('Conversas com o gestor', 'habit', null, true, undefined, POR_MES)],
       },
       {
         id: 'negocio',
         titulo: 'Abrir um negócio',
-        partes: [
-          P('Plano e abertura', 'etapas', 'steps'),
-          P('Capital inicial', 'R$ até o alvo', 'save'),
-          P('Primeiros clientes', 'clientes', 'contador', true),
-        ],
+        partes: [P('Plano e abertura', 'steps'), P('Capital inicial', 'save'), P('Primeiros clientes', 'contador', null, true, 'clientes')],
       },
       {
         id: 'transicao',
         titulo: 'Mudar de área',
-        partes: [
-          P('Curso da área nova', 'aulas ou horas', 'study'),
-          P('Projetos práticos', 'etapas', 'steps'),
-          P('Reserva para a transição', 'R$ até o alvo', 'save', true),
-        ],
+        partes: [P('Curso da área nova', 'study'), P('Projetos práticos', 'steps'), P('Reserva para a transição', 'save', null, true)],
       },
     ],
   },
@@ -308,31 +404,27 @@ export const CATEGORIAS: Categoria[] = [
         id: 'idioma',
         titulo: 'Aprender um idioma',
         partes: [
-          P('Palavras aprendidas', 'palavras no total', 'study'),
-          P('Horas de estudo', 'horas no total', 'study'),
-          P('Nível', 'A1 a C2', 'niveis'),
-          P('Conversas', 'conversas', 'contador', true),
+          P('Horas de estudo', 'study'),
+          P('Nível', 'niveis'),
+          P('Palavras aprendidas', 'contador', null, true, 'palavras'),
+          P('Conversas', 'contador', null, true, 'conversas'),
         ],
       },
       {
         id: 'concurso',
         titulo: 'Passar numa prova',
-        partes: [
-          P('Horas de estudo', 'horas no total', 'study'),
-          P('Questões', 'questões feitas', 'study'),
-          P('Simulados', 'nota do início ao alvo', 'number', true),
-        ],
+        partes: [P('Horas de estudo', 'study'), P('Questões', 'contador', null, false, 'questões'), P('Nota nos simulados', 'number', null, true, 'pontos')],
       },
       {
         id: 'livros',
         titulo: 'Ler mais livros no ano',
-        partes: [P('Livros terminados', 'livros no total', 'read'), P('Páginas', 'páginas no total', 'read', true)],
+        partes: [P('Livros terminados', 'read'), P('Páginas', 'read', 'soma', true)],
       },
-      { id: 'curso', titulo: 'Terminar um curso', partes: [P('Aulas', 'etapas', 'steps'), P('Horas de estudo', 'horas por semana', 'study', true)] },
+      { id: 'curso', titulo: 'Terminar um curso', partes: [P('Aulas', 'steps'), P('Horas de estudo', 'study', null, true)] },
       {
         id: 'instrumento',
         titulo: 'Tocar um instrumento',
-        partes: [P('Prática', 'minutos no total', 'contador'), P('Músicas aprendidas', 'músicas', 'contador', true)],
+        partes: [P('Prática', 'habit'), P('Músicas aprendidas', 'contador', null, true, 'músicas')],
       },
     ],
   },
@@ -343,19 +435,19 @@ export const CATEGORIAS: Categoria[] = [
       {
         id: 'evento',
         titulo: 'Preparar um grande evento',
-        partes: [P('Juntar dinheiro', 'R$ até o alvo', 'save'), P('Preparativos', 'etapas', 'steps'), P('Convidados confirmados', 'pessoas', 'contador', true)],
+        partes: [P('Juntar dinheiro', 'save'), P('Preparativos', 'steps'), P('Convidados confirmados', 'contador', null, true, 'pessoas')],
       },
       {
         id: 'presenca',
         titulo: 'Mais tempo com quem importa',
-        partes: [P('Encontros ou ligações', 'vezes por semana', 'contador'), P('Um programa por mês', 'meses no ritmo', 'contador', true)],
+        partes: [P('Encontros ou ligações', 'habit'), P('Um programa por mês', 'habit', null, true, undefined, POR_MES)],
       },
       {
         id: 'bebe',
         titulo: 'Chegada de um bebê',
-        partes: [P('Enxoval e quarto', 'etapas', 'steps'), P('Juntar dinheiro', 'R$ até o alvo', 'save'), P('Consultas', 'consultas', 'contador', true)],
+        partes: [P('Enxoval e quarto', 'steps'), P('Juntar dinheiro', 'save'), P('Consultas do pré-natal', 'contador', null, true, 'consultas')],
       },
-      { id: 'pet', titulo: 'Adotar um pet', partes: [P('Preparar a casa', 'etapas', 'steps'), P('Reserva para o pet', 'R$ até o alvo', 'save', true)] },
+      { id: 'pet', titulo: 'Adotar um pet', partes: [P('Preparar a casa', 'steps'), P('Reserva para o pet', 'save', null, true)] },
     ],
   },
   {
@@ -365,27 +457,23 @@ export const CATEGORIAS: Categoria[] = [
       {
         id: 'imovel',
         titulo: 'Comprar um imóvel',
-        partes: [
-          P('Entrada', 'R$ até o alvo', 'save'),
-          P('Documentos e financiamento', 'etapas', 'steps'),
-          P('Imóveis visitados', 'imóveis', 'contador', true),
-        ],
+        partes: [P('Entrada', 'save'), P('Documentos e financiamento', 'steps'), P('Imóveis visitados', 'contador', null, true, 'imóveis')],
       },
       {
         id: 'reforma',
         titulo: 'Reformar',
-        partes: [
-          P('Juntar para a obra', 'R$ até o alvo', 'save'),
-          P('Etapas da obra', 'etapas', 'steps'),
-          P('Orçamentos', 'orçamentos pedidos', 'contador', true),
-        ],
+        partes: [P('Juntar para a obra', 'save'), P('Etapas da obra', 'steps'), P('Orçamentos pedidos', 'contador', null, true, 'orçamentos')],
       },
       {
         id: 'organizada',
         titulo: 'Casa organizada',
-        partes: [P('Tarefas da casa em dia', 'semanas no ritmo', 'tasks'), P('Destralhar cômodo por cômodo', 'etapas', 'steps', true)],
+        partes: [P('Tarefas da casa em dia', 'tasks'), P('Destralhar cômodo por cômodo', 'steps', null, true)],
       },
-      { id: 'mudanca', titulo: 'Fazer uma mudança', partes: [P('Mudança', 'etapas', 'steps'), P('Juntar para a mudança', 'R$ até o alvo', 'save', true)] },
+      {
+        id: 'mudanca',
+        titulo: 'Fazer uma mudança',
+        partes: [P('Mudança', 'steps'), P('Dia da mudança', 'tarefa'), P('Juntar para a mudança', 'save', null, true)],
+      },
     ],
   },
   {
@@ -395,22 +483,22 @@ export const CATEGORIAS: Categoria[] = [
       {
         id: 'viagem',
         titulo: 'Fazer uma viagem',
-        partes: [P('Juntar dinheiro', 'R$ até o alvo', 'save'), P('Roteiro e reservas', 'etapas', 'steps'), P('Documentos', 'marco', 'marco', true)],
+        partes: [P('Juntar dinheiro', 'save'), P('Roteiro e reservas', 'steps'), P('Passaporte e documentos', 'marco', null, true)],
       },
       {
         id: 'hobby',
         titulo: 'Começar um hobby',
-        partes: [P('Praticar', 'vezes por semana', 'contador'), P('Comprar o necessário', 'R$ até o alvo', 'save', true)],
+        partes: [P('Praticar', 'habit'), P('Comprar o necessário', 'save', null, true)],
       },
       {
         id: 'projeto',
         titulo: 'Tirar um projeto do papel',
-        partes: [P('Etapas do projeto', 'etapas', 'steps'), P('Horas dedicadas', 'horas por semana', 'contador'), P('Lançamento', 'marco', 'marco', true)],
+        partes: [P('Etapas do projeto', 'steps'), P('Horas dedicadas', 'contador', null, false, 'h'), P('Lançamento', 'marco', null, true)],
       },
       {
         id: 'lista',
         titulo: 'Lista de coisas para viver',
-        partes: [P('Experiências', 'etapas', 'steps'), P('Juntar para elas', 'R$ até o alvo', 'save', true)],
+        partes: [P('Experiências', 'steps'), P('Juntar para elas', 'save', null, true)],
       },
     ],
   },
@@ -511,19 +599,60 @@ export function ritmoDaMeta(m: Habito, f: Fontes, hoje: string) {
 }
 
 /* ---------- criar a meta pelo modelo ---------- */
-/* a parte montada na tela do modelo: usa o que já existe (usa) ou cria um novo na aba dele */
-export type ParteNova = { t: string; liga: string; como: string; alvo: number | null; un: string; usa: { k: TipoParte; id: string } | null };
+/* o que a pessoa montou no formulário completo do tipo (curadoria 31/10: "abra as páginas completas de cada parte"): o do hábito
+   (os mesmos campos de Eu › Novo hábito), o do objetivo de Dinheiro, o da tarefa e as etapas do projeto. Fica guardado até
+   "Criar meta", que cria tudo de uma vez, com um Desfazer só; agenda: o "Pôr em Tarefas" do treino, da corrida e do estudo */
+export type Rascunho = {
+  habito?: FormHabito;
+  /* a Dieta montada (as refeições): a linha pronta, como o formulário dela grava */
+  dieta?: Record<string, unknown>;
+  agenda?: boolean;
+  objetivo?: FormObjetivo;
+  tarefa?: FormTarefa;
+  etapas?: string[];
+};
+/* a parte montada na tela do modelo: usa o que já existe (usa) ou cria um novo na aba dele; junto: usa o mesmo hábito novo de
+   outra parte da meta (Treino e Carga máxima, Dias sem e O que sobrou no bolso); form: o que o modelo já sabe do formulário */
+export type ParteNova = {
+  t: string;
+  liga: string;
+  como: string;
+  alvo: number | null;
+  un: string;
+  usa: { k: TipoParte; id: string } | null;
+  rascunho?: Rascunho | null;
+  junto?: boolean;
+  form?: Record<string, unknown>;
+};
 
 /* o que se cria para a parte nova, e onde ela aparece: Dinheiro (objetivo), Tarefas › Projetos (projeto), Eu (hábito) ou só na meta
-   (marco). A dieta e o "no máximo" viram um hábito de marcar o dia (no plano, dentro do limite); o contador, um de somar */
+   (marco). Gastos e mercado só leem Dinheiro e Compras; a tela vira um peso e medidas em minutos, com o máximo por dia; a dieta,
+   uma Dieta com as refeições para montar (Gus, 31/10); o contador, um de somar. O "limite" antigo continua um hábito de marcar o dia */
 export function destinoDa(liga: string): { k: TipoParte; kind?: string } {
   if (liga === 'save' || liga === 'debt') return { k: 'objetivo', kind: liga };
   if (liga === 'steps' || liga === 'niveis') return { k: 'projeto', kind: 'steps' };
   if (liga === 'marco') return { k: 'marco' };
+  if (liga === 'tarefa') return { k: 'tarefa' };
+  if (liga === 'gastos' || liga === 'mercado') return { k: 'dinheiro' };
   if (liga === 'contador') return { k: 'habito', kind: 'count' };
-  if (liga === 'diet' || liga === 'limite') return { k: 'habito', kind: 'habit' };
+  if (liga === 'tela') return { k: 'habito', kind: 'number' };
+  if (liga === 'limite') return { k: 'habito', kind: 'habit' };
   return { k: 'habito', kind: liga };
 }
+/* o formulário do hábito que nasce de uma parte, além dos valores comuns do pronto: o peso e o contar levam o alvo da parte (sem
+   ele, nascem sem alvo; o peso começa no primeiro número anotado) e a unidade; o estudo tem a parte como a matéria. Sem isso, o
+   pronto pedia o que a meta não sabe e a parte virava um hábito de marcar o dia, sem as métricas dela (o "Peso", Gus 31/10) */
+export function formDaParte(kind: string, p: Pick<ParteNova, 't' | 'alvo' | 'un'> & { liga?: string }): Record<string, unknown> {
+  const t = p.t.trim();
+  if (kind === 'number')
+    return { daMeta: true, target: p.alvo != null ? String(p.alvo) : '', start: '', unit: p.un.trim() || (p.liga === 'tela' ? 'min' : /peso|kg|quilo/i.test(t) ? 'kg' : '') };
+  if (kind === 'count') return { daMeta: true, target: p.alvo && p.alvo > 0 ? String(p.alvo) : '', unit: p.un.trim() };
+  if (kind === 'study') return { subj: [{ n: t.slice(0, 40) }] };
+  return {};
+}
+/* os hábitos prontos que duas partes da mesma meta dividem (cada parte lê uma medida dele); o contador e o hábito do seu jeito
+   não: "Currículos" e "Entrevistas" são dois contadores */
+export const DIVIDE = (liga: string) => destinoDa(liga).k === 'habito' && !['contador', 'count', 'habit', 'number', 'tela', 'limite', 'tasks'].includes(liga);
 /* a escada de níveis vira as etapas do projeto (A1 a C2, a régua dos idiomas) */
 export const NIVEIS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
@@ -550,8 +679,28 @@ export function conferirMeta(titulo: string, partes: ParteNova[]): { campo: stri
   if (!partes.length) return { campo: 'partes', frase: 'Ligue pelo menos uma parte.' };
   const i = partes.findIndex(p => !p.t.trim());
   if (i >= 0) return { campo: 'partes', frase: 'Uma parte está sem nome: toque nela e escreva um.' };
-  /* o dinheiro novo precisa do valor: sem ele, o objetivo nasce em 0% para sempre */
-  const din = partes.find(p => !p.usa && (p.liga === 'save' || p.liga === 'debt') && !(p.alvo && p.alvo > 0));
-  if (din) return { campo: 'partes', frase: `Diga quanto em “${din.t.trim()}”: toque na parte e escreva o alvo, como 5000.` };
+  /* o número que a parte compara: no objetivo novo (o valor), no máximo do mês e da tela, no alvo do peso e do contador e no
+     quanto gastava (o bolso). Sem ele a parte nasce em 0% para sempre; a frase diz onde tocar */
+  const nome = (p: ParteNova) => `“${p.t.trim()}”`;
+  const dono = (p: ParteNova) => (p.junto ? (partes.find(x => x.liga === p.liga && !x.junto && !x.usa) ?? p) : p);
+  for (const p of partes) {
+    if (p.usa) continue;
+    const r = dono(p).rascunho;
+    if ((p.liga === 'save' || p.liga === 'debt') && !(p.alvo && p.alvo > 0) && !(r?.objetivo?.alvo && r.objetivo.alvo > 0))
+      return { campo: 'partes', frase: `Diga quanto em ${nome(p)}: toque na parte e escreva o valor, como 5000.` };
+    if ((p.liga === 'gastos' || p.liga === 'tela') && !(p.alvo && p.alvo > 0))
+      return {
+        campo: 'partes',
+        frase: `Diga o máximo em ${nome(p)}: toque na parte e escreva, como ${p.liga === 'tela' ? '60 (minutos por dia)' : '3000 (reais por mês)'}.`,
+      };
+    const md = medidaDe(p.liga, p.como);
+    if (md.alvo === 'parte' && !md.opcional && !(p.alvo && p.alvo > 0))
+      return { campo: 'partes', frase: `Diga aonde quer chegar em ${nome(p)}: toque na parte e escreva, como ${md.ex}${md.un ? ` ${md.un}` : ''}.` };
+    const alvoDoForm = Number(String(r?.habito?.target ?? p.form?.target ?? '').replace(',', '.')) > 0;
+    if ((p.como === 'inicio' || (p.como === 'soma' && (p.liga === 'contador' || p.liga === 'count'))) && !(p.alvo && p.alvo > 0) && !alvoDoForm)
+      return { campo: 'partes', frase: `Diga aonde quer chegar em ${nome(p)}: toque na parte e escreva o alvo.` };
+    if (p.como === 'bolso' && !String(r?.habito?.qcost ?? '').trim())
+      return { campo: 'partes', frase: `Diga quanto gastava por dia: toque em ${nome(dono(p))} e escreva, como 12,50.` };
+  }
   return null;
 }

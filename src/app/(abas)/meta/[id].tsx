@@ -15,15 +15,19 @@ import {
   PiggyBank,
   Plus,
   Repeat,
+  Salad,
   Scale,
+  ShoppingCart,
+  Smartphone,
+  Wallet,
   type LucideIcon,
 } from 'lucide-react-native';
 
-import { Barra, Campo, Capa, Escolha, Grupo, Icone, Linha, QuemVe, Segmentado, Texto, useAberta, useAviso, Vazio } from '@/components/ui';
+import { Barra, CaixaDoIcone, Campo, Capa, Escolha, Grupo, Icone, Linha, QuemVe, Segmentado, Texto, useAberta, useAviso, Vazio } from '@/components/ui';
 import { Janela } from '@/components/ui/Janela';
 import { DicaUmaVez } from '@/components/ui/Dica';
 import { Tela } from '@/components/ui/Tela';
-import { EditarParte, PARTE_VAZIA, paraNova, type Editavel } from '@/components/metas/Modelos';
+import { EditarParte, parteVazia, paraNova, TiposDeParte, type Editavel } from '@/components/metas/Modelos';
 import { useDados } from '@/dados/dados';
 import { useGravarMeta, useMetas, useMeus } from '@/dados/metas';
 import type { Habito } from '@/dados/regras/habitos/base';
@@ -124,9 +128,13 @@ function CapaDaMeta({ m, f }: { m: Habito; f: Fontes }) {
   );
 }
 
-const ICONE_DO_TIPO: Record<string, LucideIcon> = { gym: Dumbbell, run: Footprints, study: GraduationCap, number: Scale };
+const ICONE_DO_TIPO: Record<string, LucideIcon> = { gym: Dumbbell, run: Footprints, study: GraduationCap, number: Scale, diet: Salad };
 const iconeDa = (x: LeituraParte, f: Fontes): LucideIcon =>
-  x.p.k === 'objetivo'
+  x.p.k === 'dinheiro'
+    ? x.p.id === 'mercado'
+      ? ShoppingCart
+      : Wallet
+    : x.p.k === 'objetivo'
     ? PiggyBank
     : x.p.k === 'projeto'
       ? ClipboardList
@@ -134,14 +142,15 @@ const iconeDa = (x: LeituraParte, f: Fontes): LucideIcon =>
         ? CircleCheck
         : x.p.k === 'marco'
           ? Flag
-          : (ICONE_DO_TIPO[f.habitos.find(h => h.id === x.p.id)?.kind ?? ''] ?? Repeat);
+          : (h => (h?.kind === 'number' && h.unit === 'min' ? Smartphone : (ICONE_DO_TIPO[h?.kind ?? ''] ?? Repeat)))(f.habitos.find(h => h.id === x.p.id));
 
 function Partes({ m, f }: { m: Habito; f: Fontes }) {
   const router = useRouter();
   const aviso = useAviso();
   const meus = useMeus();
   const { marcarMarco, adicionarParte } = useGravarMeta();
-  const [nova, setNova] = useState<Editavel | null>(null);
+  /* a parte nova: primeiro o tipo ('tipo'), depois a página dela */
+  const [nova, setNova] = useState<Editavel | 'tipo' | null>(null);
   const P = progressoDaMeta(m, f);
   /* o marco se marca aqui mesmo (não mora em outra aba); o resto abre onde ele mora */
   const tocar = (x: LeituraParte) => {
@@ -166,7 +175,7 @@ function Partes({ m, f }: { m: Habito; f: Fontes }) {
               }
               onPress={() => tocar(x)}
               className="min-h-toque flex-row items-center gap-3 px-4 py-3">
-              <View className="w-6 items-center">
+              <CaixaDoIcone>
                 {x.p.k === 'marco' ? (
                   <View className={cn('h-6 w-6 items-center justify-center rounded-full border-2', x.p.feito ? 'border-success bg-success' : 'border-primary')}>
                     {x.p.feito ? <Icone icone={Check} tamanho={14} cor="background" /> : null}
@@ -174,7 +183,7 @@ function Partes({ m, f }: { m: Habito; f: Fontes }) {
                 ) : (
                   <Icone icone={iconeDa(x, f)} tamanho={20} cor="destaque" />
                 )}
-              </View>
+              </CaixaDoIcone>
               <View className="flex-1 gap-1">
                 <View className="flex-row items-baseline justify-between gap-2">
                   <Texto className="flex-1" numberOfLines={1}>
@@ -194,17 +203,24 @@ function Partes({ m, f }: { m: Habito; f: Fontes }) {
         })}
       </Grupo>
       <Grupo nota="Ligue um objetivo de Dinheiro, um projeto ou um hábito que você já tem, crie um novo ou um marco só da meta, como “Passaporte”.">
-        <Linha titulo="Adicionar parte" icone={Plus} aoTocar={() => setNova({ ...PARTE_VAZIA })} />
+        <Linha titulo="Adicionar parte" icone={Plus} aoTocar={() => setNova('tipo')} />
       </Grupo>
-      <Janela aberta={!!nova} titulo="Nova parte" aoFechar={() => setNova(null)}>
-        {nova ? (
+      <Janela
+        aberta={!!nova}
+        titulo={nova === 'tipo' || !nova ? 'Nova parte' : nova.t || 'Nova parte'}
+        aoFechar={() => setNova(null)}
+        aoVoltar={nova && nova !== 'tipo' ? () => setNova('tipo') : undefined}>
+        {nova === 'tipo' ? (
+          <TiposDeParte aoEscolher={(liga, como) => setNova(parteVazia(liga, como))} />
+        ) : nova ? (
           <EditarParte
             p={nova}
             meus={meus}
+            due={m.due}
             pronto="Adicionar parte"
-            aoMudar={x => setNova(v => (v ? { ...v, ...x } : v))}
-            aoPronto={() => {
-              const n = paraNova(nova, meus);
+            aoMudar={x => setNova(v => (v && v !== 'tipo' ? { ...v, ...x } : v))}
+            aoPronto={fim => {
+              const n = paraNova(fim, meus);
               const e = conferirMeta(m.title, [n]);
               if (e) return aviso(e.frase);
               const r = adicionarParte(m, n);
@@ -250,13 +266,23 @@ function JanelaEditar({ m, aberta, aoFechar }: { m: Habito; aberta: boolean; aoF
     aoFechar();
     aviso('Meta salva', { desfazer: volta });
   };
+  /* a liga da parte que já existe: o tipo do hábito (a tela é o peso e medidas em minutos), o do objetivo, ou o da parte */
+  const ligaDa = (p: Parte) => {
+    if (p.k === 'habito') {
+      const h = dados.habitos.find(x => x.id === p.id);
+      return h?.kind === 'number' && p.como === 'maximo' ? 'tela' : h?.kind === 'count' ? 'contador' : (h?.kind ?? 'habit');
+    }
+    if (p.k === 'objetivo') return dados.objetivos.find(x => x.id === p.id)?.kind === 'debt' ? 'debt' : 'save';
+    if (p.k === 'projeto') return 'steps';
+    if (p.k === 'dinheiro') return p.id;
+    return p.k;
+  };
   const abrirParte = (i: number) => {
     const p = partes[i];
     setParte(i);
     setEd({
-      ...PARTE_VAZIA,
+      ...parteVazia(ligaDa(p), p.como),
       t: p.t ?? '',
-      como: p.como ?? (p.k === 'marco' ? 'marco' : 'soma'),
       alvo: p.alvo ? String(p.alvo).replace('.', ',') : '',
       un: p.un ?? '',
       usa: p.id,
@@ -269,16 +295,19 @@ function JanelaEditar({ m, aberta, aoFechar }: { m: Habito; aberta: boolean; aoF
         <EditarParte
           p={ed}
           meus={meus}
-          semUsa
-          semComo={p.k !== 'habito'}
+          due={m.due}
+          existente={{
+            nome: lerParte(m, p, fontes)?.titulo ?? 'a parte',
+            abrir: (r => (r ? () => (aoFechar(), router.push(r as never)) : null))(lerParte(m, p, fontes)?.rota ?? null),
+          }}
           pronto="Salvar parte"
           aoMudar={x => setEd(v => (v ? { ...v, ...x } : v))}
-          aoPronto={() => {
-            const a = lerNumero(ed.alvo);
+          aoPronto={fim => {
+            const a = lerNumero(fim.alvo);
             const nova: Parte = {
               ...p,
-              t: ed.t.trim().slice(0, 60),
-              ...(p.k === 'habito' ? { como: ed.como, alvo: a != null && a > 0 ? a : undefined, un: ed.un.trim() || undefined } : {}),
+              t: fim.t.trim().slice(0, 60),
+              ...(p.k === 'habito' || p.k === 'dinheiro' ? { como: fim.como, alvo: a != null && a > 0 ? a : undefined, un: fim.un?.trim() || undefined } : {}),
             };
             const volta = trocarPartes(
               m,
@@ -433,9 +462,9 @@ function Ritmo({ m, f }: { m: Habito; f: Fontes }) {
       <Grupo rotulo="Cada parte" nota="Perdendo ritmo: parada há 14 dias ou bem abaixo do ideal para a data.">
         {R.partes.map(x => (
           <View key={x.p.k + x.p.id} className="min-h-toque flex-row items-center gap-3 px-4 py-3">
-            <View className="w-6 items-center">
+            <CaixaDoIcone>
               <Icone icone={iconeDa(x, f)} tamanho={20} cor="destaque" />
-            </View>
+            </CaixaDoIcone>
             <View className="flex-1">
               <Texto numberOfLines={1}>{x.titulo}</Texto>
               <Texto estilo="detalhe" tom="suave" numberOfLines={1}>

@@ -4,7 +4,7 @@
    "+ copo"); o pedido que vence hoje, inteiro, acima da lista; a linha do mercado e a "Para você responder (N)",
    que abre o sino; o que você já fez hoje, recolhido; as anotações (até 3 e a Nova); depois das 20h, o Amanhã; o Próximo passo; e, no fim, a linha da casa
    e o Editar (os blocos que a pessoa liga). Só o que é seu. */
-import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Bell, CalendarDays, Check, Film, ListChecks, ShoppingCart, Wallet } from 'lucide-react-native';
@@ -14,6 +14,7 @@ import { LinhaPedido } from '@/components/casa/Pedido';
 import { JanelaCarroFeito, JanelaPagar } from '@/components/dinheiro/Janelas';
 import { AnotacoesDoHoje, BlocoAmanha, EditarHoje, LinhaDaCasa, NaCasa, PassarParaAlguem, PrimeirosPassos, ProximoPasso, ProximosDias, ResumosDeUmaVez, SuaSemana, useBlocosDoHoje, usePrimeirosPassos } from '@/components/hoje/Blocos';
 import { LinhaHabito } from '@/components/eu/LinhaHabito';
+import { useHojeDoDia } from '@/components/hoje/useHojeDoDia';
 import { useSino } from '@/components/Sino';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
@@ -21,39 +22,25 @@ import { LinhaAtrasadas } from '@/components/tarefas/LinhaAtrasadas';
 import { useAcoesDaTarefa } from '@/components/tarefas/acoes';
 import { useTarefas } from '@/dados/tarefas';
 import { LinhaBloco, concluirBloco } from '@/components/tarefas/LinhaBloco';
-import { Abre, Anel, Capa, EtiquetaNovoLugar, Grupo, Icone, Linha, LinhaItem, SetaQueGira, Texto, useAviso, useNovoLugar } from '@/components/ui';
+import { Abre, Anel, CaixaDoIcone, Capa, EtiquetaNovoLugar, Grupo, Icone, Linha, LinhaItem, SetaQueGira, Texto, useAviso, useNovoLugar } from '@/components/ui';
 import { OQueMudou } from '@/components/hoje/OQueMudou';
 import { useDicas } from '@/dados/dicas';
 import { Tela } from '@/components/ui/Tela';
 import { pedidosDoHoje } from '@/dados/regras/pedidos';
 import { MOEDAS } from '@/dados/regras/dinheiro';
 import { useDados } from '@/dados/dados';
-import { useCtxHabitos, useHabitos } from '@/dados/habitos';
+import { useHabitos } from '@/dados/habitos';
 import { feitas } from '@/dados/regras/habitos/dieta';
-import { cortar, ehMinha, montarHoje, resumoDoDia, textoDoResumo, type Conta, type ItemHoje } from '@/dados/regras/hoje';
+import { cortar, ehMinha, type Conta, type ItemHoje } from '@/dados/regras/hoje';
 import { atrasadasDe, filtrar, fmtMin, previsaoDoDia } from '@/dados/regras/tarefas';
 import { segundosNaTarefa, useCronometro } from '@/dados/cronometro';
-import { carroNoHoje, contasPagasHoje, etapasFeitasHoje, etapasNoHoje, filmesNoHoje, habitosFeitosHoje, habitosNoHoje, linhaDoMercado, refeicoesNoHoje } from '@/dados/regras/hoje-mais';
+import { linhaDoMercado } from '@/dados/regras/hoje-mais';
 import type { ItemCarro } from '@/dados/regras/carro';
 import { useSessao } from '@/dados/sessao';
 import { useFocoEu, useTela } from '@/dados/telas';
-import { permDe } from '@/dados/regras/acesso';
 import { sobraDaVerba, totalCarrinho, ultimosPrecos } from '@/dados/regras/compras';
 import { brl, diaPorExtenso, hojeStr, saudacao } from '@/lib/datas';
 
-const minAgora = () => new Date().getHours() * 60 + new Date().getMinutes();
-/* virada do dia com o app aberto (hojeDiaWatch do PWA): um relógio até a meia-noite redesenha o Hoje no dia novo; de hora em hora no
-   máximo, porque o relógio do celular pode mudar (voltar ao app já relê tudo, em dados.tsx) */
-function useDia() {
-  const [x, setX] = useState({ dia: hojeStr(), n: 0 });
-  useEffect(() => {
-    const n = new Date(),
-      meia = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 2);
-    const t = setTimeout(() => setX(v => ({ dia: hojeStr(), n: v.n + 1 })), Math.min(meia.getTime() - n.getTime(), 36e5));
-    return () => clearTimeout(t);
-  }, [x.n]);
-  return x.dia;
-}
 /* o valor da conta na linha e no Agora: em real, ou em dólar e euro quando a conta é nessa moeda */
 const valorDaConta = (i: Extract<ItemHoje, { tipo: 'conta' }>) => (i.est ? '~' : '') + (i.moeda && MOEDAS[i.moeda] ? brl(i.valor!).replace('R$', MOEDAS[i.moeda]) : brl(i.valor!));
 
@@ -82,25 +69,10 @@ export default function Hoje() {
   const [comp, setComp] = useState<AlvoCompromisso>(null);
   const nome = casa?.display_name ?? 'você';
   const dia = diaPorExtenso();
-  const ctxH = useCtxHabitos();
   const { definirDia, registrar } = useHabitos();
   const [carroItem, setCarroItem] = useState<ItemCarro | null>(null);
-  /* Editar Hoje › Dentro de "Para hoje": sem os hábitos de hoje ou sem as contas que vencem */
-  const diaDeHoje = useDia();
-  const comHabitos = bloco('habitos'),
-    comContas = bloco('contas');
-  const h = useMemo(() => {
-    if (!eu) return null;
-    const hoje = hojeStr();
-    const tarefas = dados.tarefas.filter(t => t.status === 'open' && t.due_date <= hoje && ehMinha(t, eu, dados.membros));
-    return montarHoje(comContas ? dados : { ...dados, contas: [] }, eu, hoje, minAgora(), {
-      carro: carroNoHoje(dados.carros, dados.abastecimentos, dados.itensCarro, dados.membros, eu, hoje),
-      habitos: ctxH && comHabitos ? habitosNoHoje(ctxH, tarefas) : [],
-      filmes: filmesNoHoje(dados.filmes, dados.pessoasFilmes, eu, hoje),
-      refeicoes: ctxH && comHabitos ? refeicoesNoHoje(ctxH) : [],
-      etapas: etapasNoHoje(dados.habitos, eu, hoje, dados.entradas, dados.conclusoes),
-    });
-  }, [dados, eu, ctxH, comHabitos, comContas, diaDeHoje]); // eslint-disable-line react-hooks/exhaustive-deps
+  /* o seu dia (o mesmo do widget Hoje): a lista, o resumo e o texto da capa */
+  const { h, R, TR, ctxH } = useHojeDoDia();
 
   /* o círculo: conclui a tarefa ou paga a conta, com Desfazer no aviso */
   const resolver = (i: ItemHoje) => {
@@ -202,21 +174,6 @@ export default function Hoje() {
   );
   const minHoje = (h?.feitas ?? []).reduce((s, c) => s + (c.minutes ?? 0), 0);
   const atrasadas = eu ? atrasadasDe(dados.tarefas.filter(t => ehMinha(t, eu, dados.membros)), hojeStr(), eu, dados.membros) : [];
-  /* o que saiu da lista hoje sem virar conclusão: as contas que você pagou hoje e os hábitos que você marcou */
-  const R = h
-    ? resumoDoDia(
-        h,
-        contasPagasHoje(dados.contas, dados.pagamentos, eu, hojeStr()) + (eu ? etapasFeitasHoje(dados.habitos, eu, hojeStr(), dados.entradas, dados.conclusoes) : 0) + (ctxH ? habitosFeitosHoje(ctxH, h.itens, h.feitas) : 0),
-        minAgora(),
-      )
-    : null;
-  /* o dia sem nada a fazer: com tarefas nos próximos dias, o botão leva a Tarefas; quem não cria tarefas não ganha o Anotar */
-  const TR = R
-    ? textoDoResumo(R, {
-        outrosDias: !!eu && dados.tarefas.some(t => t.status === 'open' && t.due_date > hojeStr() && ehMinha(t, eu, dados.membros)),
-        podeCriar: permDe(dados.membros.find(m => m.user_id === eu), 'own_tasks'),
-      })
-    : { titulo: '', linha: '', botao: null };
   const { vis, resto: nMais } = cortar(resto);
   /* a verba e o dia do mercado seguem o Editar de Compras (as mesmas chaves do PWA) */
   const telaCompras = useTela('compras');
@@ -335,9 +292,9 @@ export default function Hoje() {
             accessibilityState={{ expanded: verFeitas }}
             onPress={() => setVerFeitas(v => !v)}
             className="min-h-toque flex-row items-center gap-3 px-4 py-3">
-            <View className="w-6 items-center">
+            <CaixaDoIcone>
               <Icone icone={Check} tamanho={20} cor="success" />
-            </View>
+            </CaixaDoIcone>
             <Texto className="flex-1">
               {h.feitas.length} {h.feitas.length === 1 ? 'feita' : 'feitas'} hoje{minHoje ? ` · ${fmtMin(minHoje)}` : ''}
             </Texto>
