@@ -12,7 +12,7 @@ import { Bell, CalendarDays, Check, Film, ListChecks, ShoppingCart, Wallet } fro
 import { useAbrirAnotar } from '@/components/Anotar';
 import { LinhaPedido } from '@/components/casa/Pedido';
 import { JanelaCarroFeito, JanelaPagar } from '@/components/dinheiro/Janelas';
-import { AnotacoesDoHoje, BlocoAmanha, EditarHoje, LinhaDaCasa, NaCasa, PassarParaAlguem, PrimeirosPassos, ProximoPasso, ProximosDias, ResumosDeUmaVez, SuaSemana, useBlocosDoHoje, usePrimeirosPassos } from '@/components/hoje/Blocos';
+import { BlocoAmanha, EditarHoje, LinhaDaCasa, NaCasa, PassarParaAlguem, PrimeirosPassos, ProximoPasso, ProximosDias, ResumosDeUmaVez, SuaSemana, useBlocosDoHoje, usePrimeirosPassos } from '@/components/hoje/Blocos';
 import { LinhaHabito } from '@/components/eu/LinhaHabito';
 import { useHojeDoDia } from '@/components/hoje/useHojeDoDia';
 import { useSino } from '@/components/Sino';
@@ -311,7 +311,6 @@ export default function Hoje() {
       </Grupo>
 
       {/* 5. As anotações, a um toque (Gus, 26/10) */}
-      {bloco('notas') ? <AnotacoesDoHoje /> : null}
 
       {/* 6. Planejar amanhã à noite, o Próximo passo e, no fim, a porta da Casa */}
       {bloco('proximos') ? <ProximosDias /> : null}
