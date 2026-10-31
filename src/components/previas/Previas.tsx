@@ -138,7 +138,7 @@ export const PREVIAS: Record<SecaoDaPrevia, { chave: string; nome: string; acao:
   dinheiro: {
     chave: 'pvdin',
     nome: 'Dinheiro',
-    acao: 'Adicionar a primeira conta',
+    acao: 'Montar o seu mês',
     paginas: [
       {
         titulo: 'Quanto falta pagar',

@@ -21,3 +21,4 @@ export * from './Movimento';
 export * from './Dica';
 export * from './Cartao';
 export * from './Previa';
+export * from './Etapas';

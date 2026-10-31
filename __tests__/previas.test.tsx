@@ -28,5 +28,5 @@ test('três páginas, título curto e uma frase que cabe no celular', () => {
 });
 
 test('o primeiro passo começa com verbo', () => {
-  for (const p of todas) expect(p.acao).toMatch(/^(Criar|Adicionar|Convidar|Anotar)\b/);
+  for (const p of todas) expect(p.acao).toMatch(/^(Criar|Adicionar|Convidar|Anotar|Montar)\b/);
 });
