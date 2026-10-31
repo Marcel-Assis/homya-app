@@ -2,6 +2,7 @@
    dinheiro, um projeto com etapas, hábitos, uma tarefa) e de marcos que só a meta tem ("visto aprovado"). Cada parte sabe o
    próprio %; o da meta é a média, com peso igual (ou o peso da parte). Sem tela e sem rede. A meta mora em `goals`
    (kind 'meta'), com as partes em `cfg.partes`. */
+import { lerData } from './notas';
 import { brl, deYmd, diasEntre, hojeStr, mesChave, somarDias, somarMeses } from '@/lib/datas';
 
 import { progresso as progressoGuardar, type Lancamento, type Objetivo } from './guardar';
@@ -805,6 +806,18 @@ export const PRAZOS: [string, string][] = [
   ['24', 'Em 2 anos'],
   ['0', 'Sem data'],
 ];
+/* a data final que a pessoa escreve (Gus, 31/10: além de 3 meses, 1 ano…): "15/07/2027" → o dia, ou a frase do erro */
+export function lerDataFinal(t: string, hoje: string): { due: string } | { erro: string } {
+  const d = lerData(t);
+  if (!d)
+    return { erro: /^\s*\d{1,2}[/.-]\d{1,2}[/.-](\d{2}|\d{4})\s*$/.test(t) ? 'Essa data não existe: confira o dia e o mês.' : 'Escreva a data como 15/07/2027.' };
+  if (d <= hoje) return { erro: 'Escolha uma data depois de hoje.' };
+  return { due: d };
+}
+export const mostrarDataFinal = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
+/* a opção da data escrita, depois dos prazos prontos */
+export const DATA_FINAL: [string, string] = ['data', 'Escolher a data'];
+
 export function prazoDe(meses: string, hoje: string) {
   const n = Number(meses);
   if (!n) return null;

@@ -60,6 +60,9 @@ import {
   PRAZOS,
   prazoDe,
   quandoDaMeta,
+  DATA_FINAL,
+  lerDataFinal,
+  mostrarDataFinal,
   type Modelo,
   type ParteNova,
   type ParteSugerida,
@@ -339,6 +342,7 @@ function PaginaModelo({
   const [noPasso, setNoPasso] = useState<string | null>(null);
   const [nome, setNome] = useState(livre ? '' : m.titulo);
   const [prazo, setPrazo] = useState('12');
+  const [dataTxt, setDataTxt] = useState('');
   const [soEu, setSoEu] = useState(true);
   const [porque, setPorque] = useState('');
   const ab = useAberta();
@@ -353,7 +357,8 @@ function PaginaModelo({
     else if (etapa > 0) aoSub({ titulo: livre ? 'Nova meta' : m.titulo, voltar: () => (setEtapa(e => e - 1), setErro(null)) });
     else aoSub(null);
   }, [edit, etapa, tituloParte, livre, m.titulo, aoSub]);
-  const due = prazoDe(prazo, hojeStr());
+  const dataLida = prazo === DATA_FINAL[0] ? lerDataFinal(dataTxt, hojeStr()) : null;
+  const due = dataLida ? ('due' in dataLida ? dataLida.due : null) : prazoDe(prazo, hojeStr());
   if (edit === 'tipo')
     return (
       <TiposDeParte
@@ -440,6 +445,7 @@ function PaginaModelo({
   const seguir = () => {
     setErro(null);
     if (etapa === 0 && !nome.trim()) return setErro({ campo: 'titulo', frase: 'Dê um nome à meta, como “Morar fora”.' });
+    if (etapa === 1 && dataLida && 'erro' in dataLida) return setErro({ campo: 'data', frase: dataLida.erro });
     if (etapa === 2) {
       const ok = passos.filter(x => x.t.trim()).map(x => ({ ...x, t: x.t.trim() }));
       if (!ok.length) return setErro({ campo: 'passo0', frase: 'Escreva pelo menos um passo, como “Tirar o passaporte”.' });
@@ -496,7 +502,7 @@ function PaginaModelo({
     corpo = (
       <>
         <Grupo>
-          {PRAZOS.map(([v, t]) => (
+          {[...PRAZOS, DATA_FINAL].map(([v, t]) => (
             <Pressable
               key={v}
               accessibilityRole="radio"
@@ -504,7 +510,7 @@ function PaginaModelo({
               onPress={() => setPrazo(v)}
               className="min-h-toque flex-row items-center gap-3 px-4 py-3 active:bg-accent">
               <Texto className="flex-1">{t}</Texto>
-              {v !== '0' ? (
+              {v !== '0' && v !== DATA_FINAL[0] ? (
                 <Texto estilo="detalhe" tom="suave">
                   {quandoDaMeta(prazoDe(v, hojeStr()), hojeStr())?.ate ?? ''}
                 </Texto>
@@ -513,6 +519,18 @@ function PaginaModelo({
             </Pressable>
           ))}
         </Grupo>
+        {prazo === DATA_FINAL[0] ? (
+          <Campo
+            rotulo="Data final"
+            value={dataTxt}
+            onChangeText={t => (setDataTxt(t), setErro(null))}
+            placeholder="Ex.: 15/07/2027"
+            keyboardType="numbers-and-punctuation"
+            maxLength={10}
+            autoFocus
+            erro={erro?.campo === 'data' ? erro.frase : undefined}
+          />
+        ) : null}
         {junto ? (
           <Grupo>
             <QuemVe soEu={soEu} aoMudar={setSoEu} aberta={ab.aberta === 've'} aoAbrir={() => ab.abrir('ve')} />
@@ -586,7 +604,11 @@ function PaginaModelo({
           />
         </Grupo>
         <Grupo>
-          <Linha titulo="Até quando" valor={PRAZOS.find(([v]) => v === prazo)?.[1]} aoTocar={() => setEtapa(1)} />
+          <Linha
+            titulo="Até quando"
+            valor={due && prazo === DATA_FINAL[0] ? `Até ${mostrarDataFinal(due)}` : PRAZOS.find(([v]) => v === prazo)?.[1]}
+            aoTocar={() => setEtapa(1)}
+          />
           {junto ? <Linha titulo="Quem vê" valor={soEu ? 'Só eu' : 'A casa'} aoTocar={() => setEtapa(1)} /> : null}
           <Linha titulo="Passos" valor={String(passos.length)} aoTocar={() => setEtapa(2)} />
         </Grupo>

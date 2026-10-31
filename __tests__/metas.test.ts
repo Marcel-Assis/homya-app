@@ -169,7 +169,7 @@ test('a meta continua depois de reler o banco', () => {
 });
 
 /* ---------- curadoria 31/10: cada parte com a medida do assunto ---------- */
-import { conferirMeta as conferir, DIVIDE, medidasDe, MEDIDAS } from '../src/dados/regras/metas';
+import { conferirMeta as conferir, lerDataFinal, DIVIDE, medidasDe, MEDIDAS } from '../src/dados/regras/metas';
 
 test('nenhum modelo pede alvo e unidade soltos: toda parte tem uma medida do tipo dela', () => {
   for (const m of MODELOS)
@@ -344,4 +344,14 @@ test('todo modelo tem a trilha montada, e cada parte mora em um passo só', () =
     const usados = ps.flatMap(([, is]) => is).sort((a, b) => a - b);
     expect(usados).toEqual(m.partes.map((_, i) => i));
   }
+});
+
+describe('data final escrita', () => {
+  it('lê a data, recusa a que não existe e a que já passou', () => {
+    expect(lerDataFinal('15/07/2027', '2026-10-31')).toEqual({ due: '2027-07-15' });
+    expect(lerDataFinal('15/7/27', '2026-10-31')).toEqual({ due: '2027-07-15' });
+    expect(lerDataFinal('31/02/2027', '2026-10-31')).toEqual({ erro: 'Essa data não existe: confira o dia e o mês.' });
+    expect(lerDataFinal('julho', '2026-10-31')).toEqual({ erro: 'Escreva a data como 15/07/2027.' });
+    expect(lerDataFinal('30/10/2026', '2026-10-31')).toEqual({ erro: 'Escolha uma data depois de hoje.' });
+  });
 });

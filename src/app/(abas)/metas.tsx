@@ -1,6 +1,6 @@
-/* Metas (Gus, 30/10): o centro do menu. Cada meta grande ("Morar fora") é um cartão de número (o padrão de toda seção) com o %, a data e a parte que mais
-   precisa de você agora; tocar abre a página da meta. Embaixo, 3 modelos sugeridos pelo que a pessoa já usa e o menu com todos,
-   por assunto (JanelaModelos), para criar sem montar do zero e sem uma lista extensa na tela. */
+/* Metas (Gus, 30/10): o centro do menu. Cada meta grande ("Morar fora") é um cartão de número (o padrão de toda seção) com o %, a data
+   e o passo de agora; tocar abre a página da meta. Criar é sempre em páginas (JanelaModelos → PaginaModelo), com os modelos na
+   primeira; na primeira vez, a prévia "Como funciona" (Gus, 31/10). */
 import { useEffect, useMemo, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { CircleHelp, Flag, Plus } from 'lucide-react-native';

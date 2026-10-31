@@ -41,6 +41,8 @@ import {
   trilhaDaMeta,
   PRAZOS,
   prazoDe,
+  DATA_FINAL,
+  lerDataFinal,
   estadoDaMeta,
   NOME_DO_ESTADO,
   passoDaParte,
@@ -487,7 +489,7 @@ function JanelaEditar({ m, aberta, aoFechar }: { m: Habito; aberta: boolean; aoF
   const { mudarMeta, trocarPartes, excluirMeta, mudarTrilha } = useGravarMeta();
   const ab = useAberta();
   const junto = dados.membros.length > 1;
-  const inicio = () => ({ nome: m.title, prazo: m.due ? 'manter' : '0', soEu: !!m.private, porque: (m.cfg as CfgMeta | null)?.porque ?? '' });
+  const inicio = () => ({ nome: m.title, prazo: m.due ? 'manter' : '0', data: '', soEu: !!m.private, porque: (m.cfg as CfgMeta | null)?.porque ?? '' });
   const [f, setF] = useState(inicio);
   const [parte, setParte] = useState<number | null>(null);
   const [ed, setEd] = useState<Editavel | null>(null);
@@ -501,10 +503,13 @@ function JanelaEditar({ m, aberta, aoFechar }: { m: Habito; aberta: boolean; aoF
   const { fontes } = useMetas();
   /* o nome que aparece na página (o do item ligado quando a parte não tem um) */
   const nomeDa = (p: Parte) => p.t || lerParte(m, p, fontes)?.titulo || 'Parte';
-  const prazos: [string, string][] = m.due ? [['manter', `Até ${curto(m.due)}/${m.due.slice(0, 4)}`], ...PRAZOS] : PRAZOS;
+  const prazos: [string, string][] = [...(m.due ? [['manter', `Até ${curto(m.due)}/${m.due.slice(0, 4)}`] as [string, string]] : []), ...PRAZOS, DATA_FINAL];
+  const [erroData, setErroData] = useState<string | undefined>();
   const salvar = () => {
     if (!f.nome.trim()) return setErro('Dê um nome à meta, como “Morar fora”.');
-    const due = f.prazo === 'manter' ? m.due : prazoDe(f.prazo, hojeStr());
+    const lida = f.prazo === DATA_FINAL[0] ? lerDataFinal(f.data, hojeStr()) : null;
+    if (lida && 'erro' in lida) return (setErroData(lida.erro), ab.abrir('prazo'));
+    const due = lida ? lida.due : f.prazo === 'manter' ? m.due : prazoDe(f.prazo, hojeStr());
     const volta = mudarMeta(m, { titulo: f.nome, due, porque: f.porque, priv: f.soEu });
     aoFechar();
     aviso('Meta salva', { desfazer: volta });
@@ -585,9 +590,24 @@ function JanelaEditar({ m, aberta, aoFechar }: { m: Habito; aberta: boolean; aoF
           titulo="Até quando"
           opcoes={prazos}
           valor={f.prazo}
-          aoEscolher={prazo => (setF(x => ({ ...x, prazo })), ab.fechar())}
+          aoEscolher={prazo => (setF(x => ({ ...x, prazo })), prazo !== DATA_FINAL[0] && ab.fechar())}
           aberta={ab.aberta === 'prazo'}
           aoAbrir={() => ab.abrir('prazo')}
+          mostra={f.prazo === DATA_FINAL[0] && f.data ? f.data : undefined}
+          extra={
+            f.prazo === DATA_FINAL[0] ? (
+              <Campo
+                rotulo="Data final"
+                value={f.data}
+                onChangeText={data => (setF(x => ({ ...x, data })), setErroData(undefined))}
+                placeholder="Ex.: 15/07/2027"
+                keyboardType="numbers-and-punctuation"
+                maxLength={10}
+                autoFocus
+                erro={erroData}
+              />
+            ) : null
+          }
         />
         {junto ? <QuemVe soEu={f.soEu} aoMudar={soEu => setF(x => ({ ...x, soEu }))} aberta={ab.aberta === 've'} aoAbrir={() => ab.abrir('ve')} /> : null}
       </Grupo>
