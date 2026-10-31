@@ -9,6 +9,7 @@ import { Car, Fuel, Gauge, Plus, Settings, Wallet, Wrench, Zap } from 'lucide-re
 
 import { JanelaCarroFeito } from '@/components/dinheiro/Janelas';
 import { JanelaAbastecer, JanelaCadastro, JanelaItem, JanelaKm, JanelaVerba } from '@/components/dinheiro/Carro';
+import { CadastrarCarro } from '@/components/dinheiro/CadastrarCarro';
 import { Barras, Bloco, Blocos, Botao, Capa, Grupo, Linha, LinhaItem, Texto, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { PreviaPlus } from '@/components/eu/Plus';
@@ -93,7 +94,7 @@ export default function CarroTela() {
           texto="Cadastre para anotar os abastecimentos, ver o km por litro e ser avisado da troca de óleo e da revisão."
           botao={dep ? undefined : { titulo: 'Cadastrar carro ou moto', aoTocar: () => setCadastro(true) }}
         />
-        <JanelaCadastro aberta={cadastro} carro={null} aoFechar={() => setCadastro(false)} />
+        {cadastro ? <CadastrarCarro aberta aoFechar={() => setCadastro(false)} /> : null}
       </Tela>
     );
 
