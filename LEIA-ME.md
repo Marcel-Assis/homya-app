@@ -47,7 +47,10 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
 - **Sino**: "Para você responder" (votações e convites chegam com a Casa) e "Na casa hoje", o que as outras pessoas fizeram;
   um ponto acende quando há novidade que você não viu.
 - **Dados** (`src/dados/dados.tsx`): abre com a cópia do aparelho, relê do banco ao abrir, ao voltar para o app, quando
-  alguém da casa muda algo (tempo real) e quando a fila termina de enviar.
+  alguém da casa muda algo (tempo real) e quando a fila termina de enviar. Relê só o que mudou, como o PWA: a leitura é feita
+  de partes (`src/dados/partes.ts`), a fila anota as tabelas que mandou, o tempo real ignora o eco da própria gravação e a volta
+  ao app pergunta ao banco quais tabelas mudaram (`house_revs`). Em segundo plano, o tempo real desliga depois de 30 s.
+  Função nova do banco que a fila manda: uma linha em `RPC_TABELAS` (`src/dados/regras/leitura.ts`); sem ela, cada envio relê tudo.
 
 ## O que chegou na fase 2 (Compras, primeira parte)
 

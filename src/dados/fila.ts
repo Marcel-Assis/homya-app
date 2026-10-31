@@ -6,6 +6,7 @@ import NetInfo from '@react-native-community/netinfo';
 import { ler, gravar } from '@/lib/guardado';
 import { supabase } from './supabase';
 import { desfecho, ehRpc, enfileirar, type Linha, type Op } from './fila-regras';
+import { tabelasDaOp } from './regras/leitura';
 
 type Estado = { pendentes: number; semRede: boolean; semLogin: boolean };
 type Ouvinte = (e: Estado) => void;
@@ -18,6 +19,9 @@ let semRede = false;
 let semLogin = false;
 let espera: ReturnType<typeof setTimeout> | null = null;
 const ouvintes = new Set<Ouvinte>();
+/* as tabelas que as gravações enviadas mudaram (as aceitas e as recusadas, que precisam voltar ao que o banco tem):
+   quando a fila esvazia, a leitura relê só essas (tirarTocadas) */
+const tocadas = new Set<string>();
 let aoRecusar: AoRecusar = () => {};
 
 const chave = () => (uid ? `homya-fila-${uid}` : null);
@@ -42,6 +46,7 @@ export const quandoRecusar = (f: AoRecusar) => {
 export async function carregarFila(id: string | null) {
   if (id === uid) return;
   uid = id;
+  tocadas.clear();
   log = id ? await ler<Op[]>(chave()!, []) : [];
   semLogin = false;
   avisar();
@@ -129,6 +134,7 @@ export async function enviar() {
       }
       if (d === 'sem-login') { semLogin = true; avisar(); return; }
       log = log.slice(1);
+      tabelasDaOp(op).forEach(t => tocadas.add(t));
       const id = (r.data as { id?: string } | null)?.id;
       if (d === 'ok' && ehRpc(op) && op.cid && id) {
         idReal.set(op.cid, id);
@@ -141,6 +147,13 @@ export async function enviar() {
   } finally {
     enviando = false;
   }
+}
+
+/* as tabelas que a fila mudou desde a última vez que alguém perguntou ('*': uma função que a leitura não conhece) */
+export function tirarTocadas() {
+  const ts = [...tocadas];
+  tocadas.clear();
+  return ts;
 }
 
 /* depois de entrar de novo */

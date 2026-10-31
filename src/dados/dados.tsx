@@ -1,15 +1,18 @@
 /* Os dados da casa aberta: tarefas, conclusões, contas, compromissos, quem mora, a lista de compras e as últimas idas ao mercado.
    Como no PWA (PARTS em js/core.js): abre com a cópia do aparelho (funciona sem internet), relê do banco ao abrir, ao voltar
-   para o app, quando outra pessoa muda algo (tempo real) e quando a fila termina de enviar. Enquanto há mudança na fila,
-   a leitura do banco não passa por cima do que a pessoa acabou de fazer. Toda gravação vai pela fila: a tela muda na hora. */
+   para o app, quando outra pessoa muda algo (tempo real) e quando a fila termina de enviar, e cada vez só as partes que mudaram
+   (src/dados/partes.ts, regras em regras/leitura.ts). Enquanto há mudança na fila, a leitura do banco não passa por cima do que
+   a pessoa acabou de fazer. Toda gravação vai pela fila: a tela muda na hora. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 
 import { ler, gravar } from '@/lib/guardado';
-import { diaLocal, hojeStr, mesChave, somarDias, somarMeses } from '@/lib/datas';
-import { anotarMinutos, chamarFuncao, gravarLinha, novoId, ouvirFila, tirarDaFila } from './fila';
+import { diaLocal, hojeStr } from '@/lib/datas';
+import { anotarMinutos, chamarFuncao, gravarLinha, novoId, ouvirFila, tirarDaFila, tirarTocadas } from './fila';
 import { useCotacao } from './cotacao';
 import { ehRpc } from './fila-regras';
+import { lerContadores, lerPartes, LISTA_DA_TABELA } from './partes';
+import { ehEco, partesDe, partesQueMudaram, TABELA_PARTES, TODAS_AS_PARTES } from './regras/leitura';
 import type { Parte } from './regras/anotar';
 import type { Compra, DiaMercado, Frequente, ItemCompra, ItemLista, Ordens, OutroItem, Verba } from './regras/compras';
 import { carroDe, type Abastecimento, type Carro, type ItemCarro } from './regras/carro';
@@ -17,14 +20,14 @@ import { centavos, tipoDoGasto, type Acerto, type Aporte, type Cotacao, type Ext
 import type { Lancamento, Objetivo } from './regras/guardar';
 import { tipoDaConta, type PlanoDinheiro } from './regras/plano';
 import { pontosDeCada, pontosEsperam, textoDeFeita } from './regras/acesso';
-import { maeQueFecha, type ComoConcluir, type Conclusao, type Conta, type Dados, type ItemHoje, type Pagamento, type Tarefa } from './regras/hoje';
-import { vaiEmHabitos, type Entrada, type Habito } from './regras/habitos/base';
+import { maeQueFecha, type ComoConcluir, type Conclusao, type Dados, type ItemHoje, type Pagamento, type Tarefa } from './regras/hoje';
+import type { Entrada, Habito } from './regras/habitos/base';
 import { marcaDoTreinoDeHoje, marcasDaTarefa } from './regras/habitos/tarefas';
 import type { NotaSemana } from './regras/habitos/mes';
 import { useSessao } from './sessao';
 import { supabase } from './supabase';
 import type { Presente, Stats } from './regras/perfil';
-import { INFO_VAZIA, infoDe, type InfoCasa, type Recado, type Voto } from './regras/casa';
+import { INFO_VAZIA, type InfoCasa, type Recado, type Voto } from './regras/casa';
 import type { Estoque, Missao } from './regras/pontos';
 import type { Nota } from './regras/notas';
 import type { Filme, ParteDoFilme } from './regras/filmes';
@@ -153,41 +156,6 @@ const VAZIO: TudoDaCasa = {
   pessoasFilmes: [],
 };
 
-/* o perfil vem à parte: um erro aqui não derruba o resto (fica o que já tinha) */
-async function lerPerfil(): Promise<Partial<Perfil>> {
-  const [st, gi, pl, fl, pr, od, pa] = await Promise.all([
-    supabase.rpc('house_stats'),
-    supabase.rpc('gift_state'),
-    supabase.from('user_plans').select('user_id,tier,until,lifetime'),
-    supabase.from('app_config').select('key,value').eq('key', 'flags'),
-    supabase.rpc('get_prefs'),
-    supabase.rpc('get_orders'),
-    supabase.rpc('house_parados'),
-  ]).catch(() => [] as never[]);
-  const o: Partial<Perfil> = {};
-  if (st && !st.error && st.data) o.stats = st.data as Stats;
-  if (gi && !gi.error && gi.data) {
-    const g = gi.data as Presente;
-    o.presente = { ...g, from: g.from ? String(g.from).slice(0, 10) : null, carry: Number(g.carry || 0), owned: (g.owned || []).map(Number), day: hojeStr() };
-  }
-  if (pl && !pl.error) o.planos = (pl.data ?? []) as Plano[];
-  if (fl && !fl.error) o.flags = ((fl.data ?? [])[0]?.value as Record<string, unknown>) ?? {};
-  if (pr && !pr.error && pr.data) {
-    const p = pr.data as { hide?: string[]; rank_name?: string | null };
-    o.ocultos = Array.isArray(p.hide) ? p.hide : [];
-    o.nomeRanking = p.rank_name ?? null;
-    o.pausas = Array.isArray((p as { away?: unknown }).away) ? ((p as { away: [string, string][] }).away) : [];
-    const gd = (p as { guide_done?: unknown }).guide_done;
-    o.guias = Array.isArray(gd) ? gd.map(String) : [];
-  }
-  if (od && !od.error && od.data) {
-    const t = (od.data as { telas?: Record<string, Tela> }).telas;
-    o.telas = t && typeof t === 'object' ? t : {};
-  }
-  if (pa && !pa.error && Array.isArray(pa.data)) o.parados = (pa.data as unknown[]).map(String);
-  return o;
-}
-
 type Ctx = {
   dados: TudoDaCasa;
   /* ainda sem nada (nem cópia nem banco) */
@@ -201,7 +169,8 @@ type Ctx = {
   desconcluir: (c: Conclusao) => void;
   pagar: (i: Extract<ItemHoje, { tipo: 'conta' }>) => () => void;
   anotar: (ps: Parte[]) => { n: number; desfazer: () => void };
-  recarregar: () => void;
+  /* relê do banco: as partes dadas (regras/leitura.ts), ou tudo */
+  recarregar: (partes?: readonly string[]) => void;
   /* para as gravações das áreas (src/dados/compras.ts): muda a cópia na hora e guarda no aparelho */
   mudar: (f: (d: TudoDaCasa) => TudoDaCasa) => void;
   casaId: string | null;
@@ -210,169 +179,9 @@ type Ctx = {
 };
 const C = createContext<Ctx | null>(null);
 const chave = (casa: string) => `homya-dados-${casa}`;
-
-/* o banco devolve no máximo 1000 linhas por pedido: as tabelas que passam disso vêm em partes (allRows do PWA) */
-async function todas<T>(mk: () => { range: (a: number, b: number) => PromiseLike<{ data: T[] | null; error: unknown }> }, max = 20000) {
-  const out: T[] = [];
-  for (let a = 0; a < max; a += 1000) {
-    const r = await mk().range(a, a + 999);
-    if (r.error) return { data: null, error: r.error };
-    out.push(...(r.data ?? []));
-    if ((r.data ?? []).length < 1000) break;
-  }
-  return { data: out, error: null };
-}
-
-async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | null> {
-  const desde = somarDias(hojeStr(), -90),
-    d120 = somarDias(hojeStr(), -120),
-    mes0 = somarMeses(mesChave(), -4);
-  const r = await Promise.all([
-    /* as feitas nos últimos 90 dias, como no PWA: a data de criação delas decide se a conclusão foi rápida (os pontos válidos) */
-    todas(() => supabase.from('tasks').select('*').or(`status.eq.open,completed_at.gte.${desde}`).order('due_date').order('id')),
-    todas(() =>
-      supabase
-        .from('completions')
-        .select('id,task_id,title,user_id,completed_at,logged_by,points,on_time,minutes,private,held')
-        .gte('completed_at', d120)
-        .order('completed_at', { ascending: false })
-        .order('id'),
-    ),
-    supabase.from('bills').select('*').order('due_day'),
-    supabase.from('bill_payments').select('id,bill_id,month,amount,paid,paid_by,paid_on').gte('month', mes0).limit(3000),
-    supabase.from('events').select('id,title,on_day,at_time,end_day,private,created_by,yearly').order('on_day').limit(1000),
-    /* members: tudo, para a foto (v155) vir quando a coluna existir */
-    supabase.from('members').select('*').order('created_at'),
-    supabase.from('shopping_items').select('id,title,quantity,checked,checked_at,price,brand,added_by,created_at').order('created_at').limit(800),
-    supabase.from('shopping_templates').select('id,title,quantity,uses,repeat_days,repeat_next,repeat_ask,stock,stock_at').order('uses', { ascending: false }).limit(300),
-    supabase
-      .from('purchases')
-      .select('id,purchased_on,store,total,item_count,priced_count,created_by,created_at,discount,cnpj,purchase_items(id,purchase_id,title,quantity,price,brand,ean,code)')
-      .order('purchased_on', { ascending: false })
-      .limit(80),
-    supabase.from('shop_others').select('id,list,title,price,link,done,done_at,created_by,created_at,repeat_days,repeat_until,private,room').order('created_at').limit(1000),
-    supabase.from('households').select('*').eq('id', casaId).maybeSingle(),
-    supabase.from('shop_aisles').select('key,aisle'),
-    supabase.from('shop_eans').select('ean,title').limit(2000),
-    supabase
-      .from('expenses')
-      .select('id,user_id,title,amount,category,day,private,bill_id,created_at,split,split_parts,review')
-      .gte('day', mes0)
-      .order('day', { ascending: false })
-      .limit(3000),
-    supabase.from('incomes').select('user_id,amount,shared,currency,months'),
-    supabase.from('income_extras').select('id,user_id,title,amount,currency,month,recurring,private,created_at').order('created_at', { ascending: false }).limit(2000),
-    supabase.from('house_contribs').select('user_id,amount'),
-    supabase.from('bill_shares').select('id,bill_id,month,user_id,amount,paid_on').gte('month', somarMeses(mesChave(), -12)).limit(5000),
-    supabase.from('settlements').select('id,user_id,other_id,inbound,amount,day').gte('day', somarMeses(mesChave(), -13)).limit(5000),
-    supabase.from('cars').select('id,name,active,private,kind,budget,budget_unit,budget_period,created_by').order('created_at'),
-    supabase
-      .from('fuel_logs')
-      .select('id,car_id,on_day,amount,km,paid_by,created_by,created_at,fuel,price,full_tank')
-      .gte('on_day', somarMeses(mesChave(), -13))
-      .order('on_day')
-      .limit(3000),
-    supabase.from('car_items').select('id,car_id,title,active,every_months,every_km,warn_days,hist').order('created_at'),
-    supabase
-      .from('goals')
-      .select('id,title,emoji,kind,target,start_value,unit,period,due,private,contrib,contributors,bill_id,task_title,steps,status,done_at,created_by,created_at,sleep,cfg')
-      .order('created_at'),
-    todas(() => supabase.from('goal_entries').select('id,goal_id,user_id,amount,note,on_day,created_at,info').order('on_day').order('id')),
-    supabase.from('week_checks').select('user_id,week,rating,tags,updated_at').gte('week', somarDias(hojeStr(), -400)),
-    supabase.from('house_weeks').select('ws,goal').gte('ws', d120),
-    supabase.from('house_votes').select('*').eq('status', 'open'),
-    supabase.from('house_posts').select('id,user_id,body,created_at').gte('created_at', somarDias(hojeStr(), -30)).order('created_at', { ascending: false }).limit(40),
-    supabase.from('duo_missions').select('*').gte('ws', somarDias(hojeStr(), -14)),
-    supabase.from('bill_payments').select('id,bill_id,month,amount,paid,paid_by,paid_on,created_at').gte('month', somarMeses(mesChave(), -12)).limit(5000),
-    supabase.from('shopping_templates').select('title,stock,stock_at').not('stock', 'is', null).limit(500),
-    supabase.from('notes').select('*').order('created_at').limit(1000),
-    supabase.from('movies').select('*').order('created_at').limit(500),
-    supabase.from('movie_people').select('movie_id,user_id,going,rating,updated_at').limit(3000),
-    /* o banco de tarefas (templates do PWA): as que a casa mais usa, sugeridas ao escrever o nome de uma nova */
-    supabase.from('templates').select('id,title,uses,recurrence_days,points').order('uses', { ascending: false }).limit(200),
-  ]);
-  if (r.some(x => x.error)) return null; // sem internet (ou o banco recusou): fica com a cópia
-  const metas = ((r[22].data ?? []) as Habito[]).map(g => ({
-    ...g,
-    target: g.target == null ? null : Number(g.target),
-    start_value: g.start_value == null ? null : Number(g.start_value),
-    due: g.due ? String(g.due).slice(0, 10) : null,
-  }));
-  const objetivos: Objetivo[] = metas.filter(g => g.kind === 'save' || g.kind === 'debt');
-  const deGuardar = new Set(objetivos.map(g => g.id));
-  const entradas = ((r[23].data ?? []) as Entrada[]).map(x => ({ ...x, amount: Number(x.amount), on_day: String(x.on_day).slice(0, 10) }));
-  const ligadas = [...new Set(objetivos.map(g => g.bill_id).filter(Boolean))] as string[];
-  const pg = ligadas.length
-    ? await supabase.from('bill_payments').select('id,bill_id,month,amount,paid,paid_by,paid_on').in('bill_id', ligadas).limit(5000)
-    : { data: [], error: null };
-  if (pg.error) return null;
-  const [t, c, b, p, e, m, s, f, pu, ou] = r.map(x => (x.data ?? []) as unknown[]);
-  const casa = (r[10].data ?? {}) as Record<string, unknown>;
-  const fx = casa.fx as { USD?: number; EUR?: number; at?: string } | null;
-  const brutas = pu as (Compra & { purchase_items?: ItemCompra[] })[];
-  const idas = brutas.map(({ purchase_items: _, ...x }) => ({ ...x, purchased_on: String(x.purchased_on).slice(0, 10), total: Number(x.total), discount: x.discount == null ? null : Number(x.discount) }));
-  return {
-    tarefas: t as Tarefa[],
-    conclusoes: c as Conclusao[],
-    contas: (b as Conta[]).map(x => ({ ...x, amount: x.amount == null ? null : Number(x.amount) })),
-    pagamentos: (p as Pagamento[]).map(x => ({ ...x, amount: Number(x.amount), month: String(x.month).slice(0, 10) })),
-    compromissos: e as Dados['compromissos'],
-    membros: m as Dados['membros'],
-    compras: (s as ItemLista[]).map(x => ({ ...x, price: x.price == null ? null : Number(x.price) })),
-    frequentes: f as Frequente[],
-    idas,
-    itensIdas: brutas.flatMap(x => x.purchase_items ?? []).map(x => ({ ...x, price: x.price == null ? null : Number(x.price) })),
-    mercado: {
-      valor: casa.market_budget == null ? null : Number(casa.market_budget),
-      periodo: (casa.market_budget_period as string) ?? null,
-      extra: casa.market_budget_extra == null ? null : Number(casa.market_budget_extra),
-      extraDesde: (casa.market_budget_extra_from as string) ?? null,
-      loja: (casa.market_store as string) ?? null,
-      dia: casa.market_day ? String(casa.market_day).slice(0, 10) : null,
-      hora: (casa.market_time as string) ?? null,
-      repete: (casa.market_repeat as DiaMercado['repete']) ?? null,
-      val: casa.market_repeat_val == null ? null : Number(casa.market_repeat_val),
-      ordens: (casa.aisle_orders as Ordens) ?? null,
-    },
-    secoes: Object.fromEntries(((r[11].data ?? []) as { key: string; aisle: string }[]).map(x => [x.key, x.aisle])),
-    outros: (ou as OutroItem[]).map(x => ({ ...x, price: x.price == null ? null : Number(x.price) })),
-    eans: Object.fromEntries(((r[12].data ?? []) as { ean: string; title: string }[]).map(x => [x.ean, x.title])),
-    gastos: ((r[13].data ?? []) as Gasto[]).map(x => ({ ...x, amount: Number(x.amount), day: String(x.day).slice(0, 10) })),
-    rendas: ((r[14].data ?? []) as Renda[]).map(x => ({ ...x, amount: Number(x.amount) })),
-    extras: ((r[15].data ?? []) as Extra[]).map(x => ({ ...x, amount: Number(x.amount), month: String(x.month).slice(0, 10) })),
-    aportes: ((r[16].data ?? []) as Aporte[]).map(x => ({ ...x, amount: Number(x.amount) })),
-    partes: ((r[17].data ?? []) as ParteConta[]).map(x => ({ ...x, amount: Number(x.amount), month: String(x.month).slice(0, 10) })),
-    acertos: ((r[18].data ?? []) as Acerto[]).map(x => ({ ...x, amount: Number(x.amount), day: String(x.day).slice(0, 10) })),
-    carros: ((r[19].data ?? []) as Carro[]).map(c => ({ ...c, budget: c.budget == null ? null : Number(c.budget) })),
-    abastecimentos: ((r[20].data ?? []) as Abastecimento[]).map(x => ({
-      ...x,
-      amount: Number(x.amount),
-      price: x.price == null ? null : Number(x.price),
-      km: x.km == null ? null : Number(x.km),
-      on_day: String(x.on_day).slice(0, 10),
-    })),
-    itensCarro: (r[21].data ?? []) as ItemCarro[],
-    cotacaoCasa: fx && (fx.USD || fx.EUR) ? { USD: fx.USD ? Number(fx.USD) : undefined, EUR: fx.EUR ? Number(fx.EUR) : undefined, at: fx.at } : null,
-    planoDinheiro: (casa.money_plan as PlanoDinheiro | null) ?? null,
-    objetivos,
-    lancamentos: entradas.filter(x => deGuardar.has(x.goal_id)).map(({ info: _, ...x }) => x as Lancamento),
-    pagamentosGuardar: ((pg.data ?? []) as Pagamento[]).map(x => ({ ...x, amount: Number(x.amount), month: String(x.month).slice(0, 10) })),
-    habitos: metas.filter(vaiEmHabitos), // os projetos (steps) e as metas vêm junto: moram em Tarefas › Projetos e em Metas; o Ctx dos hábitos tira
-    entradas: entradas.filter(x => !deGuardar.has(x.goal_id)),
-    notasSemana: ((r[24].data ?? []) as NotaSemana[]).map(x => ({ ...x, week: String(x.week).slice(0, 10), tags: x.tags || [] })),
-    casa: infoDe(casa),
-    metasSemana: Object.fromEntries(((r[25].data ?? []) as { ws: string; goal: number }[]).map(x => [String(x.ws).slice(0, 10), Number(x.goal)])),
-    votos: (r[26].data ?? []) as Voto[],
-    recados: (r[27].data ?? []) as Recado[],
-    missoes: ((r[28].data ?? []) as Missao[]).map(x => ({ ...x, ws: String(x.ws).slice(0, 10) })),
-    pagamentosHarmonia: ((r[29].data ?? []) as (Pagamento & { created_at: string | null })[]).map(x => ({ ...x, amount: Number(x.amount), month: String(x.month).slice(0, 10) })),
-    estoque: (r[30].data ?? []) as Estoque[],
-    notas: ((r[31].data ?? []) as Nota[]).map(n => ({ ...n, due_on: n.due_on ? String(n.due_on).slice(0, 10) : null })),
-    filmes: ((r[32].data ?? []) as Filme[]).map(m => ({ ...m, genres: m.genres || [], watched_by: m.watched_by || [], watched_on: m.watched_on ? String(m.watched_on).slice(0, 10) : null })),
-    pessoasFilmes: (r[33].data ?? []) as ParteDoFilme[],
-    modelosTarefa: (r[34].data ?? []) as ModeloTarefa[],
-  };
-}
+const chaveRevs = (casa: string) => `homya-revs-${casa}`;
+/* as tabelas da casa que avisam no tempo real (households vem à parte, pelo id) */
+const TABELAS_AO_VIVO = Object.keys(TABELA_PARTES).filter(t => t !== 'households' && t !== 'perfil');
 
 export function DadosProvider({ children }: { children: ReactNode }) {
   const { casa, sessao } = useSessao();
@@ -395,94 +204,162 @@ export function DadosProvider({ children }: { children: ReactNode }) {
     [casaId],
   );
 
-  const recarregar = useCallback(async () => {
-    if (!casaId || pendentes.current) return; // com mudança na fila, espera ela sair (a fila chama de novo)
-    const [d, pf] = await Promise.all([lerDoBanco(casaId), lerPerfil()]);
-    if (!d || pendentes.current) return;
-    mudar(a => ({ ...d, perfil: { ...PERFIL_VAZIO, ...a.perfil, ...pf } }));
-    setCarregando(false);
-    setDoBanco(true);
-  }, [casaId, mudar]);
+  /* ler só o que mudou (como o loadAll do PWA): as partes pedidas esperam juntas enquanto há mudança na fila (a leitura não passa
+     por cima do que a pessoa acabou de fazer) e saem quando ela esvazia. Sem partes: tudo. contadores: os do banco no começo
+     desta leitura (house_revs), guardados com a cópia para a próxima volta comparar. */
+  const sujas = useRef(new Set<string>());
+  const casaAberta = useRef(casaId);
+  casaAberta.current = casaId;
+  const seq = useRef(0);
+  const lidaEm = useRef<Record<string, number>>({});
+  const base = useRef<{ casa: string; revs: Record<string, number>; tudoEm: number } | null>(null);
+  const recarregar = useCallback(
+    async (partes?: readonly string[], revs?: Record<string, number> | null) => {
+      (partes ?? TODAS_AS_PARTES).forEach(p => sujas.current.add(p));
+      if (!casaId || pendentes.current || !sujas.current.size) return; // a fila chama de novo quando esvaziar
+      const nomes = [...sujas.current];
+      sujas.current.clear();
+      const tudo = TODAS_AS_PARTES.every(p => nomes.includes(p));
+      const meu = ++seq.current;
+      const r = await lerPartes(casaId, nomes);
+      if (casaAberta.current !== casaId) return; // trocou de casa no meio: esta leitura é da outra
+      if (pendentes.current) {
+        nomes.forEach(p => sujas.current.add(p)); // chegou mudança no meio: relê quando a fila esvaziar
+        return;
+      }
+      /* uma leitura mais nova da mesma parte já chegou: fica a nova */
+      const d: Partial<TudoDaCasa> = {};
+      const feitas = Object.keys(r.porParte);
+      for (const p of feitas)
+        if ((lidaEm.current[p] ?? 0) <= meu) {
+          lidaEm.current[p] = meu;
+          Object.assign(d, r.porParte[p]);
+        }
+      const perfilNovo = r.perfil && (lidaEm.current.perfil ?? 0) <= meu ? r.perfil : null;
+      if (perfilNovo) lidaEm.current.perfil = meu;
+      if (Object.keys(d).length || perfilNovo) mudar(a => ({ ...a, ...d, perfil: perfilNovo ? { ...PERFIL_VAZIO, ...a.perfil, ...perfilNovo } : a.perfil }));
+      if (!r.ok) {
+        nomes.filter(p => p !== 'perfil' && !feitas.includes(p)).forEach(p => sujas.current.add(p)); // sem internet: tenta na próxima
+        return;
+      }
+      setCarregando(false);
+      setDoBanco(true);
+      if (revs && (tudo || base.current?.casa === casaId)) {
+        base.current = { casa: casaId, revs, tudoEm: tudo ? Date.now() : (base.current?.tudoEm ?? 0) };
+        gravar(chaveRevs(casaId), base.current);
+      }
+    },
+    [casaId, mudar],
+  );
 
-  /* ao abrir a casa: a cópia do aparelho na hora, depois o banco */
+  /* abertura e volta ao app (C19 do PWA): os contadores dizem quais tabelas mudaram desde a última leitura, e só essas partes
+     são relidas. Sem base (primeira vez, outra casa, banco sem contadores) ou com a última leitura inteira há mais de 12 h: tudo. */
+  const atualizar = useCallback(async () => {
+    if (!casaId) return;
+    const revs = await lerContadores();
+    const b = base.current?.casa === casaId ? base.current : null;
+    const ps = b && Date.now() - b.tudoEm < 12 * 3600e3 ? partesQueMudaram(revs, b.revs) : null;
+    if (!ps) return recarregar(undefined, revs);
+    if (ps.length) return recarregar(ps, revs);
+  }, [casaId, recarregar]);
+
+  /* ao abrir a casa: a cópia do aparelho na hora, depois o banco (só o que mudou desde a cópia) */
   useEffect(() => {
     if (!casaId) return;
     let vivo = true;
     setCarregando(true);
     setDoBanco(false);
-    ler<TudoDaCasa | null>(chave(casaId), null).then(c => {
+    Promise.all([ler<TudoDaCasa | null>(chave(casaId), null), ler<typeof base.current>(chaveRevs(casaId), null)]).then(([c, b]) => {
       if (!vivo) return;
       atual.current = c ? { ...VAZIO, ...c } : VAZIO; // a cópia de uma versão anterior pode não ter as partes novas
+      base.current = c && b?.casa === casaId ? b : null;
       setDados(atual.current);
       if (c) setCarregando(false);
-      recarregar();
+      atualizar();
     });
     return () => {
       vivo = false;
     };
-  }, [casaId, recarregar]);
+  }, [casaId, atualizar]);
 
-  /* a fila esvaziou: relê para pegar o que o banco calculou (a próxima da tarefa que repete, os pontos) */
+  /* a fila esvaziou: relê só as tabelas que ela mudou, para pegar o que o banco calculou (a próxima da tarefa que repete, os pontos) */
   useEffect(
     () =>
       ouvirFila(e => {
         const antes = pendentes.current;
         pendentes.current = e.pendentes;
-        if (antes && !e.pendentes) recarregar();
+        if (antes && !e.pendentes) recarregar(partesDe(tirarTocadas()));
       }),
     [recarregar],
   );
 
-  /* voltou para o app, ou outra pessoa da casa mudou algo */
+  /* outra pessoa da casa mudou algo: relê só a parte daquela tabela. O eco da própria gravação (a linha chega igual ao que
+     já está na tela) não relê nada. Em segundo plano o tempo real desliga depois de 30 s (economia de conexão e de leituras);
+     ao voltar, os contadores dizem o que mudou. Saiu só por um instante e o tempo real seguiu ligado: não relê nada. */
   useEffect(() => {
     if (!casaId) return;
-    const s = AppState.addEventListener('change', st => st === 'active' && recarregar());
+    let canal: ReturnType<typeof supabase.channel> | null = null;
+    let aoVivo = false;
+    let saiuEm = 0;
+    let desliga: ReturnType<typeof setTimeout> | null = null;
     let espera: ReturnType<typeof setTimeout> | null = null;
-    const logo = () => {
+    const juntas = new Set<string>();
+    const logo = (tabela: string, ev: unknown) => {
+      const lista = LISTA_DA_TABELA[tabela]?.(atual.current) ?? null;
+      if (ehEco(lista, ev as Parameters<typeof ehEco>[1])) return;
+      partesDe([tabela]).forEach(p => juntas.add(p));
       if (espera) clearTimeout(espera);
-      espera = setTimeout(recarregar, 800);
+      espera = setTimeout(() => {
+        const ps = [...juntas];
+        juntas.clear();
+        recarregar(ps);
+      }, 800);
     };
-    const canal = supabase.channel(`casa-${casaId}`);
-    for (const t of [
-      'tasks',
-      'completions',
-      'bills',
-      'bill_payments',
-      'events',
-      'shopping_items',
-      'shopping_templates',
-      'purchases',
-      'shop_others',
-      'expenses',
-      'incomes',
-      'income_extras',
-      'house_contribs',
-      'bill_shares',
-      'settlements',
-      'cars',
-      'fuel_logs',
-      'car_items',
-      'members',
-      'goals',
-      'goal_entries',
-      'week_checks',
-      'house_weeks',
-      'house_votes',
-      'house_posts',
-      'duo_missions',
-      'notes',
-      'movies',
-      'movie_people',
-    ])
-      canal.on('postgres_changes', { event: '*', schema: 'public', table: t, filter: `household_id=eq.${casaId}` }, logo);
-    canal.on('postgres_changes', { event: '*', schema: 'public', table: 'households', filter: `id=eq.${casaId}` }, logo);
-    canal.subscribe();
+    const ligar = () => {
+      if (canal) return;
+      let caiu = false;
+      const c = supabase.channel(`casa-${casaId}`);
+      for (const t of TABELAS_AO_VIVO)
+        c.on('postgres_changes', { event: '*', schema: 'public', table: t, filter: `household_id=eq.${casaId}` }, ev => logo(t, ev));
+      c.on('postgres_changes', { event: '*', schema: 'public', table: 'households', filter: `id=eq.${casaId}` }, ev => logo('households', ev));
+      c.subscribe(st => {
+        const antes = aoVivo;
+        aoVivo = st === 'SUBSCRIBED';
+        if (antes && !aoVivo) caiu = true;
+        if (aoVivo && caiu) {
+          caiu = false;
+          atualizar(); // caiu e voltou (ficou sem sinal): avisos perdidos no meio
+        }
+      });
+      canal = c;
+    };
+    const desligar = () => {
+      if (canal) supabase.removeChannel(canal);
+      canal = null;
+      aoVivo = false;
+    };
+    ligar();
+    const s = AppState.addEventListener('change', st => {
+      if (st === 'active') {
+        if (desliga) clearTimeout(desliga);
+        desliga = null;
+        const rapido = saiuEm && aoVivo && Date.now() - saiuEm < 30e3;
+        saiuEm = 0;
+        ligar();
+        if (!rapido) atualizar();
+      } else if (!saiuEm) {
+        saiuEm = Date.now();
+        if (desliga) clearTimeout(desliga);
+        desliga = setTimeout(desligar, 30e3);
+      }
+    });
     return () => {
       s.remove();
       if (espera) clearTimeout(espera);
-      supabase.removeChannel(canal);
+      if (desliga) clearTimeout(desliga);
+      desligar();
     };
-  }, [casaId, recarregar]);
+  }, [casaId, recarregar, atualizar]);
 
   /* concluir: some da lista na hora; a função do banco dá os pontos e cria a próxima, se repete (complete_task, como no PWA) */
   const concluir = useCallback(
