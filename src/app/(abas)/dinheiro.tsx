@@ -5,11 +5,12 @@
    as Pagas recolhidas no fim, o que entrou (a renda), Guardar e quitar e, morando junto, os Acertos (quem deve a quem, com o Pix).
    Morando junto, o filtro Seu · Da casa · Tudo (abre no Seu, como o homya.app). As contas são as mesmas do homya.app (js/bills.js). */
 import { PreviaDaSecao } from '@/components/previas/Previas';
+import { MontarMes } from '@/components/dinheiro/MontarMes';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
-import { ArrowUpRight, Car, ChartColumn, Check, ChevronLeft, ChevronRight, Coins, FileText, House, PieChart, PiggyBank, Plus, Receipt, Repeat, ShoppingCart, Trash2, Wallet, X } from 'lucide-react-native';
+import { ArrowUpRight, Car, ListChecks, ChartColumn, Check, ChevronLeft, ChevronRight, Coins, FileText, House, PieChart, PiggyBank, Plus, Receipt, Repeat, ShoppingCart, Trash2, Wallet, X } from 'lucide-react-native';
 
 import { GrupoGuardar, JanelaObjetivo } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
@@ -70,6 +71,7 @@ export default function Dinheiro() {
   /* os gastos do mês (e o extrato) são uma página: abre no mês e na visão de agora */
   const abrirGastos = (v?: 'entrou') => router.push({ pathname: '/dinheiro/gastos', params: { mes: k, vista, ...(v ? { v } : {}) } });
   const [renda, setRenda] = useState(false);
+  const [montar, setMontar] = useState(false);
   const [sobra, setSobra] = useState(false);
   const [verPagas, setVerPagas] = useState(false);
   const [pix, setPix] = useState(false);
@@ -96,6 +98,8 @@ export default function Dinheiro() {
   // o limite é da casa (households.money_plan): conta tudo o que saiu no tipo, como o aviso do Novo gasto
   const lims = useMemo(() => (k === agora ? planoDoMes(d, dados.planoDinheiro, k, euU, hoje, 'tudo').lims : []), [d, dados.planoDinheiro, k, agora, euU, hoje, vista]);
   const assin = useMemo(() => (k === agora && vista !== 'casa' && !dep ? assinaturasNosGastos(d.gastos, d.contas, euU, k, fora) : []), [d.gastos, d.contas, euU, k, agora, vista, dep, fora]);
+  /* casa nova (nenhuma conta e sem renda): a capa leva a Montar o seu mês, em etapas, no lugar de Informar a renda */
+  const comecar = !dep && k === agora && !dados.contas.length && !M.renda;
   const passou = k < agora,
     mes = nomeMes(k);
   const dividas = useMemo(() => (varios && vista !== 'eu' && k <= agora ? quemDeve(d, k, hoje) : []), [d, k, hoje, varios, vista, agora]);
@@ -263,7 +267,7 @@ export default function Dinheiro() {
 
   return (
     <Tela titulo="Dinheiro" contexto={dados.casa.nome || undefined}>
-      <PreviaDaSecao secao="dinheiro" acao={() => setConta({ c: null })} />
+      <PreviaDaSecao secao="dinheiro" acao={() => setMontar(true)} />
       {/* o mês: anterior e próximo */}
       <View className="mb-3 flex-row items-center justify-between">
         <Pressable
@@ -316,11 +320,11 @@ export default function Dinheiro() {
             <View className="mt-4 flex-row">
               <Pressable
                 accessibilityRole="button"
-                onPress={() => setRenda(true)}
+                onPress={() => (comecar ? setMontar(true) : setRenda(true))}
                 className="min-h-toque flex-row items-center gap-2 rounded-full bg-capa-texto px-5 active:opacity-80">
-                <Icone icone={Wallet} tamanho={18} cor="capa" />
+                <Icone icone={comecar ? ListChecks : Wallet} tamanho={18} cor="capa" />
                 <Texto estilo="botao" className="text-capa">
-                  Informar a renda
+                  {comecar ? 'Montar o seu mês' : 'Informar a renda'}
                 </Texto>
               </Pressable>
             </View>
@@ -328,7 +332,9 @@ export default function Dinheiro() {
         </Capa>
         {!M.renda && !passou ? (
           <Texto estilo="detalhe" tom="suave" className="mb-4 px-4">
-            Com a renda, o Homya mostra quanto você pode gastar por dia até o fim do mês.
+            {comecar
+              ? 'Em 5 passos: renda, contas do mês e verba do mercado. No fim, o Homya mostra quanto deve sobrar.'
+              : 'Com a renda, o Homya mostra quanto você pode gastar por dia até o fim do mês.'}
           </Texto>
         ) : (
           <View className="h-2.5" />
@@ -621,6 +627,7 @@ export default function Dinheiro() {
       <JanelaPagar alvo={pagar} aoFechar={() => setPagar(null)} aoAbrirConta={c => router.push({ pathname: '/conta/[id]', params: { id: c.id } })} />
       <JanelaGastos aberta={novoGasto} mes={k} novo aoFechar={() => setNovoGasto(false)} />
       <JanelaRenda aberta={renda} mes={k} aoFechar={() => setRenda(false)} />
+      <MontarMes aberta={montar} mes={agora} aoFechar={() => setMontar(false)} aoSalvo={setK} />
       <JanelaSobra
         aberta={sobra}
         mes={k}
