@@ -67,7 +67,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'comodos', titulo: 'Cômodos', onde: 'Casa', palavras: 'comodos comodo cozinha banheiro quarto sala lavanderia quem mexe', ir: { rota: '/casa' }, parte: 'casa' },
   { id: 'regras', titulo: 'Regras da casa', onde: 'Casa › Mural', palavras: 'regras combinados acordos convivencia', ir: { rota: '/casa/mural' }, parte: 'casa' },
   { id: 'liga', titulo: 'Liga e ranking', onde: 'Casa › Pontos e prêmios', palavras: 'liga ranking subir cair divisao competir outras casas', ir: { rota: '/casa/pontos' }, parte: 'casa' },
-  { id: 'convite', titulo: 'Convidar para a casa', onde: 'Casa', palavras: 'convidar convite chamar morar junto entrar codigo link', ir: { rota: '/casa' }, parte: 'casa' },
+  { id: 'convite', titulo: 'Convidar para a casa', onde: 'Casa', palavras: 'convidar convite chamar morar junto entrar codigo link', ir: { rota: '/casa?abrir=convite' }, parte: 'casa' },
   { id: 'chamar', titulo: 'Chamar de volta quem não usa o Homya', onde: 'Casa › Quem mora', palavras: 'chamar de volta parado nao usa sumiu lembrar', ir: { rota: '/casa' }, parte: 'casa' },
   { id: 'respirar', titulo: 'Respirar agora', onde: 'Eu', palavras: 'respirar respiracao calma ansiedade relaxar acalmar', ir: { rota: '/eu?abrir=respirar' } },
   { id: 'semana', titulo: 'Sua semana', onde: 'Eu', palavras: 'semana resumo como foi nota da semana', ir: { rota: '/eu/semana' } },
