@@ -37,3 +37,8 @@ test('acha o que veio do protótipo e leva ao lugar certo', () => {
 test('o que se compra no mercado não vira função', () => {
   for (const t of ['leite', 'arroz', 'pão', 'banana', 'ovos', 'café', 'sabão']) expect([t, ids(t)]).toEqual([t, []]);
 });
+
+test('Minhas listas aparece ao buscar lista só minha', () => {
+  expect(ids('lista pessoal')).toContain('minhaslistas');
+  expect(buscar('meu mercado').find(x => x.id === 'minhaslistas')?.ir).toEqual({ rota: '/eu/listas' });
+});

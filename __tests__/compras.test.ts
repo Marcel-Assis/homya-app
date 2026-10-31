@@ -1,5 +1,5 @@
 /* Compras: seção pelo nome, previsão, verba e o item que não entra duas vezes. Hoje é quarta, 21/10/2026. */
-import { costumaAcabar, linhasColadas, eanNorm, emojiDe, fraseVerba, jaNaLista, lerValor, listasOutras, nomeDaLista, nomeDaNota, nomeDoEan, nomeRepetir, porSecao, previsao, previsaoOutra, produtos, secaoDe, SECOES, sobraDaVerba, totalCarrinho, ultimosPrecos, voltaEm } from '../src/dados/regras/compras';
+import { costumaAcabar, linhasColadas, eanNorm, emojiDe, fraseVerba, jaNaLista, lerValor, listasOutras, minhasListas, nomeDaLista, nomeDaNota, nomeDoEan, nomeRepetir, porSecao, previsao, previsaoOutra, produtos, secaoDe, SECOES, sobraDaVerba, totalCarrinho, ultimosPrecos, voltaEm } from '../src/dados/regras/compras';
 
 const H = '2026-10-21';
 const item = (title: string, o = {}) => ({ id: title, title, quantity: null, checked: false, ...o });
@@ -408,4 +408,15 @@ test('a lista colada do WhatsApp vira um item por linha', () => {
     { titulo: 'Ovos', qtd: '30 un', feito: false },
   ]);
   expect(linhasColadas('arroz; feijão; 1. café').map(l => l.titulo)).toEqual(['Arroz', 'Feijão', 'Café']);
+});
+
+/* Minhas listas (Eu, Gus 31/10): só as suas "Só eu", com quantos itens faltam */
+test('minhasListas pega só as listas Só eu de quem criou', () => {
+  const o = (list: string, title: string, x = {}) => ({ id: list + title, list, title, price: null, link: null, done: false, done_at: null, created_by: 'eu', repeat_days: null, repeat_until: null, private: true, ...x });
+  const os = [o('Meu mercado', 'Whey'), o('Meu mercado', 'Café', { done: true }), o('Farmácia', 'Dipirona', { private: false }), o('Presentes', 'Livro', { created_by: 'outra' }), o('Roupas', 'Tênis')];
+  expect(minhasListas(os, 'eu')).toEqual([
+    { lista: 'Meu mercado', falta: 1 },
+    { lista: 'Roupas', falta: 1 },
+  ]);
+  expect(minhasListas(os, null)).toEqual([]);
 });
