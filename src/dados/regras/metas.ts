@@ -815,9 +815,10 @@ export function prazoDe(meses: string, hoje: string) {
 }
 
 /* confere antes de criar: o nome da meta, pelo menos uma parte e o nome de cada parte; o erro volta com o campo */
-export function conferirMeta(titulo: string, partes: ParteNova[]): { campo: string; frase: string } | null {
+export function conferirMeta(titulo: string, partes: ParteNova[], passos = 0): { campo: string; frase: string } | null {
   if (!titulo.trim()) return { campo: 'titulo', frase: 'Dê um nome à meta, como “Morar fora”.' };
-  if (!partes.length) return { campo: 'partes', frase: 'Ligue pelo menos uma parte.' };
+  /* com passos, a meta pode nascer sem itens: o passo sem item se marca quando a pessoa fizer */
+  if (!partes.length && !passos) return { campo: 'partes', frase: 'Ligue pelo menos uma parte.' };
   const i = partes.findIndex(p => !p.t.trim());
   if (i >= 0) return { campo: 'partes', frase: 'Uma parte está sem nome: toque nela e escreva um.' };
   /* o número que a parte compara: no objetivo novo (o valor), no máximo do mês e da tela, no alvo do peso e do contador e no
