@@ -13,7 +13,7 @@ import { IconeComodo } from '@/components/casa/IconeComodo';
 import { JanelaComodo, JanelaFaxina, JanelaMeta, JanelaVoto } from '@/components/casa/Janelas';
 import { CapaDaSemana } from '@/components/casa/CapaDaSemana';
 import { EditarLinhasDaCasa, MaisDaCasa } from '@/components/casa/Mais';
-import { Barra, Botao, CaixaDoIcone, DicaUmaVez, FioDoAlto, Grupo, Icone, Linha, SetaQueGira, Texto, useAviso, useNovoLugar } from '@/components/ui';
+import { Botao, CaixaDoIcone, Cartao, Cartoes, corDoCartao, DicaUmaVez, Grupo, Icone, Linha, SetaQueGira, Texto, useAviso, useNovoLugar } from '@/components/ui';
 import { useDicas } from '@/dados/dicas';
 import { Tela } from '@/components/ui/Tela';
 import { useCasa } from '@/dados/casa';
@@ -36,10 +36,7 @@ import {
 } from '@/dados/regras/casa';
 import { useSessao } from '@/dados/sessao';
 import { brl, diaFalado } from '@/lib/datas';
-import { useTema } from '@/tema/TemaProvider';
-import { degradeDe, type Cor } from '@/tema/tokens';
 
-const COR_CARTAO: Cor[] = ['grafico-1', 'grafico-2', 'grafico-3', 'grafico-4'];
 const TOM_ESTADO = { atrasado: 'atrasado', hoje: 'atencao', ok: 'feito', normal: 'suave' } as const;
 
 export default function Casa() {
@@ -184,9 +181,8 @@ function Pilha({ ctx }: { ctx: CtxCasa }) {
   );
 }
 
-/* os cômodos em três colunas, cada um com a sua cor: o ícone, o nome, quanto está em dia e o que pede ação */
+/* os cômodos no cartão de número (dois por fileira, como os hábitos do Eu), cada um com a sua cor: o ícone, o nome, quanto está em dia e o que pede ação */
 function Comodos({ ctx, podeCasa, aoAbrir, vazio }: { ctx: CtxCasa; podeCasa: boolean; aoAbrir: (id: string) => void; vazio: boolean }) {
-  const { cores } = useTema();
   const [aberto, setAberto] = useState(false);
   const L = comodosDe(ctx.info);
   /* casa sem nenhuma tarefa: seis cartões "Sem tarefas" não dizem nada; uma linha que abre os cartões, e a frase do que eles mostram */
@@ -226,41 +222,30 @@ function Comodos({ ctx, podeCasa, aoAbrir, vazio }: { ctx: CtxCasa; podeCasa: bo
           </Pressable>
         ) : null}
       </View>
-      <View className="flex-row flex-wrap justify-between gap-y-2.5">
+      <Cartoes className="mb-0">
         {L.map((r, i) => {
-          const cor = COR_CARTAO[i % COR_CARTAO.length],
+          const cor = corDoCartao(i),
             F = emDia(ctx, r.id),
             R = resumoDoComodo(ctx, r.id);
           return (
-            <Pressable
+            <Cartao
               key={r.id}
-              onPress={() => aoAbrir(r.id)}
-              accessibilityRole="button"
-              accessibilityLabel={`${r.n}: ${F ? `${Math.round(F.p * 100)}% em dia, ` : ''}${R.texto}`}
-              className="min-h-[112px] w-[31.8%] justify-between overflow-hidden rounded-lg border border-border bg-card p-3 active:opacity-80">
-              {/* o cartão branco com borda fina e a linha de degradê no alto, na cor do gráfico de cada cômodo (como os hábitos do Eu) */}
-              <FioDoAlto de={degradeDe(cores, cor)} />
-              <View className="gap-1.5">
-                <IconeComodo id={r.id} nome={r.n} icone={r.i} tamanho={18} cor={cor} />
-                {/* nome e situação guardam sempre duas linhas: a barra fica na mesma altura em todos os cartões (344 px quebra "Área de serviço") */}
-                <Texto estilo="detalhe" className="min-h-[36px] font-semi leading-[18px]" numberOfLines={2}>
-                  {r.n}
-                </Texto>
-              </View>
-              <View className="gap-1.5">
-                <Barra pct={F?.p ?? 0} rotulo={F ? `${Math.round(F.p * 100)}% em dia` : 'Nada para medir ainda'} cor={cor} />
-                <Texto estilo="detalhe" tom={TOM_ESTADO[R.estado]} className="min-h-[34px] text-[13px] leading-[17px]" numberOfLines={2}>
-                  {R.texto}
-                </Texto>
-              </View>
-            </Pressable>
+              nome={r.n}
+              simbolo={<IconeComodo id={r.id} nome={r.n} icone={r.i} tamanho={16} cor={cor} />}
+              cor={cor}
+              numero={F ? `${Math.round(F.p * 100)}%` : undefined}
+              unidade={F ? 'em dia' : 'Nada para medir'}
+              detalhe={R.texto}
+              tomDetalhe={TOM_ESTADO[R.estado]}
+              pct={F?.p ?? 0}
+              rotuloBarra={F ? `${Math.round(F.p * 100)}% em dia` : 'Nada para medir ainda'}
+              largo={L.length % 2 === 1 && i === L.length - 1}
+              aoTocar={() => aoAbrir(r.id)}
+              aria={`${r.n}: ${F ? `${Math.round(F.p * 100)}% em dia, ` : ''}${R.texto}`}
+            />
           );
         })}
-        {/* completa a última linha para as colunas não abrirem */}
-        {Array.from({ length: (3 - (L.length % 3)) % 3 }, (_, i) => (
-          <View key={'v' + i} className="w-[31.8%]" />
-        ))}
-      </View>
+      </Cartoes>
     </View>
   );
 }

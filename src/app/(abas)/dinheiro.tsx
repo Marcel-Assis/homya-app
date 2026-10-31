@@ -8,11 +8,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
-import { Car, ChartColumn, Check, ChevronLeft, ChevronRight, Coins, FileText, House, PieChart, Plus, Receipt, Repeat, ShoppingCart, Trash2, Wallet, X } from 'lucide-react-native';
+import { ArrowUpRight, Car, ChartColumn, Check, ChevronLeft, ChevronRight, Coins, FileText, House, PieChart, PiggyBank, Plus, Receipt, Repeat, ShoppingCart, Trash2, Wallet, X } from 'lucide-react-native';
 
 import { GrupoGuardar, JanelaObjetivo } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
-import { abrindo, Barra, Bloco, Blocos, Botao, BotaoOrdenar, CaixaDoIcone, Capa, Fichas, FiltroFichas, Grupo, Icone, IconeTile, Linha, LinhaChave, LinhaItem, ListaOrdenar, SetaQueGira, Texto, TituloComAcao, Troca, useAviso, Vazio } from '@/components/ui';
+import { abrindo, Barra, Botao, Cartao, Cartoes, BotaoOrdenar, CaixaDoIcone, Capa, Fichas, FiltroFichas, Grupo, Icone, IconeTile, Linha, LinhaChave, LinhaItem, ListaOrdenar, SetaQueGira, Texto, TituloComAcao, Troca, useAviso, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { JanelaSobra } from '@/components/dinheiro/Sobra';
 import { assinaturasNosGastos } from '@/dados/regras/assinaturas';
@@ -301,12 +301,9 @@ export default function Dinheiro() {
       {/* trocar a vista ou o mês: o que vem abaixo entra num fade curto */}
       <Troca chave={`${k}-${vista}`}>
         {/* 1. O número que decide */}
-        <Capa className="mb-2.5">
-          <Texto estilo="rotulo" className="text-capa-texto opacity-75">
-            {capa.rotulo}
-          </Texto>
+        <Capa className="mb-2.5" rotulo={capa.rotulo}>
           {capa.numero ? (
-            <Texto estilo="tituloGrande" className="mt-2 text-capa-texto" accessibilityLiveRegion="polite">
+            <Texto estilo="tituloGrande" className="-mt-1 text-capa-texto" accessibilityLiveRegion="polite">
               {capa.numero}
             </Texto>
           ) : null}
@@ -339,23 +336,27 @@ export default function Dinheiro() {
         {/* sem renda, sem conta e sem nada que saiu, os dois números seriam R$ 0,00 repetidos: aparecem com o primeiro dado
             (avaliação de iniciantes, 30/10) */}
         {M.renda || M.lista.length || T.saiu ? (
-          <Blocos>
+          <Cartoes>
             {M.renda ? (
-              <Bloco
-                className="w-[48.5%]"
-                quente={T.sobra < 0}
-                rotulo={passou ? (T.sobra >= 0 ? 'Sobrou' : 'Faltou') : T.sobra >= 0 ? 'Sobra prevista' : 'Falta prevista'}
-                valor={brl(Math.abs(T.sobra))}
+              <Cartao
+                icone={PiggyBank}
+                cor={T.sobra < 0 ? 'grafico-2' : 'grafico-1'}
+                nome={passou ? (T.sobra >= 0 ? 'Sobrou' : 'Faltou') : T.sobra >= 0 ? 'Sobra prevista' : 'Falta prevista'}
+                numero={brl(Math.abs(T.sobra))}
                 detalhe={passou ? `entrou ${brl(M.renda)}` : `de ${brl(M.renda)} de renda`}
+                tomDetalhe={T.sobra < 0 ? 'atrasado' : 'suave'}
+                pct={Math.max(0, T.sobra) / M.renda}
               />
             ) : (
-              <Bloco className="w-[48.5%]" rotulo="Contas do mês" valor={brl(M.contas)} detalhe={`${brl(M.pago)} pago`} />
+              <Cartao icone={Receipt} nome="Contas do mês" numero={brl(M.contas)} detalhe={`${brl(M.pago)} pago`} pct={M.contas ? M.pago / M.contas : 0} />
             )}
-            <Bloco
-              className="w-[48.5%]"
-              rotulo={passou ? `Saiu em ${mes}` : 'Saiu no mês'}
-              valor={brl(T.saiu)}
+            <Cartao
+              icone={ArrowUpRight}
+              cor="grafico-2"
+              nome={passou ? `Saiu em ${mes}` : 'Saiu no mês'}
+              numero={brl(T.saiu)}
               aoTocar={() => setSobra(true)}
+              pct={M.renda ? T.saiu / M.renda : undefined}
               detalhe={
                 vista === 'eu'
                   ? M.parteCasa
@@ -368,7 +369,7 @@ export default function Dinheiro() {
                       : 'contas e mercado'
               }
             />
-          </Blocos>
+          </Cartoes>
         ) : null}
 
         {/* 3. A pagar: o que venceu primeiro, depois pelo vencimento (ou na ordem que a pessoa escolheu em "Ordenar") */}

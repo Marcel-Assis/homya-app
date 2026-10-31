@@ -1,22 +1,20 @@
-/* Metas (Gus, 30/10): o centro do menu. Cada meta grande ("Morar fora") é um cartão com o anel do %, a data e a parte que mais
+/* Metas (Gus, 30/10): o centro do menu. Cada meta grande ("Morar fora") é um cartão de número (o padrão de toda seção) com o %, a data e a parte que mais
    precisa de você agora; tocar abre a página da meta. Embaixo, 3 modelos sugeridos pelo que a pessoa já usa e o menu com todos,
    por assunto (JanelaModelos), para criar sem montar do zero e sem uma lista extensa na tela. */
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Flag, LayoutGrid, Plus } from 'lucide-react-native';
 
 import { JanelaModelos, MODELO_LIVRE } from '@/components/metas/Modelos';
 
-import { Anel, Grupo, Linha, Texto, Vazio } from '@/components/ui';
-import { FioDoAlto } from '@/components/ui/Brilho';
+import { Cartao, Cartoes, corDoCartao, Grupo, Linha, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useDados } from '@/dados/dados';
 import { useMetas, useMeus } from '@/dados/metas';
 import type { Habito } from '@/dados/regras/habitos/base';
-import { estadoDaMeta, MODELOS, NOME_DO_ESTADO, quandoDaMeta, sugeridos, type Estado, type Fontes } from '@/dados/regras/metas';
-import { cn } from '@/lib/cn';
+import { estadoDaMeta, MODELOS, NOME_DO_ESTADO, quandoDaMeta, sugeridos, type Fontes } from '@/dados/regras/metas';
 import { hojeStr } from '@/lib/datas';
+import type { Cor } from '@/tema/tokens';
 
 export default function Metas() {
   const { metas, fontes } = useMetas();
@@ -39,7 +37,11 @@ export default function Metas() {
   return (
     <Tela titulo="Metas">
       {metas.length ? (
-        metas.map(m => <CartaoMeta key={m.id} m={m} f={fontes} />)
+        <Cartoes>
+          {metas.map((m, i) => (
+            <CartaoMeta key={m.id} m={m} f={fontes} cor={corDoCartao(i)} />
+          ))}
+        </Cartoes>
       ) : (
         <Grupo>
           <Vazio
@@ -77,47 +79,26 @@ export default function Metas() {
   );
 }
 
-/* o tom do estado, só no texto: verde adiantada ou concluída, amarelo atrás */
-const TOM_ESTADO: Record<Estado, string> = {
-  feita: 'text-success',
-  adiantada: 'text-success',
-  'no ritmo': 'text-foreground',
-  atrás: 'text-warning',
-  'sem data': 'text-muted-foreground',
-};
-
-/* o cartão (curadoria 31/10): o anel, o nome, a data com o estado do ritmo (o Strides pinta no ritmo ou atrás) e o próximo passo */
-function CartaoMeta({ m, f }: { m: Habito; f: Fontes }) {
+/* a meta no cartão de número padrão (o mesmo do Eu, da Casa e de Dinheiro), na largura toda: o %, a data com o estado do ritmo
+   (o Strides pinta no ritmo ou atrás; atrás vai na cor quente) e o próximo passo */
+function CartaoMeta({ m, f, cor }: { m: Habito; f: Fontes; cor: Cor }) {
   const router = useRouter();
   const E = estadoDaMeta(m, f, hojeStr());
   const pct = Math.round(E.pct * 100);
   const q = quandoDaMeta(m.due, hojeStr());
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${m.title}: ${pct}%, ${NOME_DO_ESTADO[E.estado]}`}
-      onPress={() => router.push({ pathname: '/meta/[id]', params: { id: m.id } })}
-      className="mb-4 overflow-hidden rounded-lg border border-border bg-card">
-      <FioDoAlto quente={E.estado === 'atrás'} />
-      <View className="flex-row items-center gap-4 p-4">
-        <Anel pct={E.pct} meio={`${pct}%`} rotulo={`${m.title}: ${pct}%`} tamanho={72} />
-        <View className="flex-1">
-          <Texto estilo="titulo" numberOfLines={1}>
-            {`${m.emoji ? m.emoji + ' ' : ''}${m.title}`}
-          </Texto>
-          <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
-            {q ? `${q.ate} · ` : ''}
-            <Texto estilo="detalhe" className={cn('font-semi', TOM_ESTADO[E.estado])}>
-              {NOME_DO_ESTADO[E.estado]}
-            </Texto>
-          </Texto>
-          {E.agora ? (
-            <Texto estilo="detalhe" tom="destaque" className="mt-1" numberOfLines={1}>
-              {`Passo ${E.agora.n} de ${E.agora.de}: ${E.agora.passo.titulo}`}
-            </Texto>
-          ) : null}
-        </View>
-      </View>
-    </Pressable>
+    <Cartao
+      largo
+      icone={Flag}
+      cor={E.estado === 'atrás' ? 'grafico-2' : cor}
+      nome={`${m.emoji ? m.emoji + ' ' : ''}${m.title}`}
+      numero={`${pct}%`}
+      unidade={[q?.ate, NOME_DO_ESTADO[E.estado]].filter(Boolean).join(' · ')}
+      detalhe={E.agora ? `Passo ${E.agora.n} de ${E.agora.de}: ${E.agora.passo.titulo}` : undefined}
+      tomDetalhe="destaque"
+      pct={E.pct}
+      aoTocar={() => router.push({ pathname: '/meta/[id]', params: { id: m.id } })}
+      aria={`${m.title}: ${pct}%, ${NOME_DO_ESTADO[E.estado]}`}
+    />
   );
 }

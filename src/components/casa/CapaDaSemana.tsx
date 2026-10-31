@@ -21,11 +21,11 @@ export function CapaDaSemana({ ctx, aoTocar }: { ctx: CtxCasa; aoTocar: () => vo
       accessibilityLabel={`Desafio da semana: ${P.total} de ${P.meta} pontos. ${falta}. Tocar para ver e mudar`}
       onPress={aoTocar}
       className="mb-6 active:opacity-90">
-      <Capa>
+      <Capa rotulo="Desafio da semana">
         <View className="flex-row items-center gap-2">
           <Icone icone={Trophy} tamanho={18} cor="capa-texto" />
           <Texto className="flex-1 font-semi text-capa-texto" numberOfLines={1}>
-            {premio || 'Desafio da semana'}
+            {premio || 'Pontos da casa'}
           </Texto>
           <Texto estilo="detalhe" className="text-capa-texto opacity-80">
             {`${P.total} de ${P.meta}`}

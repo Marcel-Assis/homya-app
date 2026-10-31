@@ -1,43 +1,25 @@
-/* Bloco de uma área (Casa, Dinheiro), como os cartões de número do brand book: borda fina, uma linha de degradê
-   em cima (frio: índigo → magenta; quente: magenta → laranja, sem o rosa), o rótulo numerado, o número grande e uma linha de detalhe. Toque abre a área. */
-import { Pressable, View } from 'react-native';
-
-import { cn } from '@/lib/cn';
-import { FioDoAlto } from './Brilho';
-import { Texto } from './Texto';
+/* Bloco de um número nas páginas (Casa, Dinheiro, hábitos): desde 31/10 é o cartão de número padrão (`Cartao`), para toda seção
+   ter o mesmo cartão: o nome no alto, o número grande na cor do cartão e a linha de detalhe no pé. `quente` (pontos, prêmio,
+   o que pede atenção) usa a segunda cor do gráfico (magenta → laranja). Toque abre a área. */
+import { Cartao, Cartoes } from './Cartao';
 
 type Props = { rotulo: string; valor: string; detalhe?: string; quente?: boolean; aoTocar?: () => void; className?: string };
 
 export function Bloco({ rotulo, valor, detalhe, quente, aoTocar, className }: Props) {
   return (
-    <Pressable
-      accessibilityRole={aoTocar ? 'button' : undefined}
-      accessibilityLabel={`${rotulo}: ${valor}${detalhe ? `, ${detalhe}` : ''}`}
-      disabled={!aoTocar}
-      onPress={aoTocar}
-      className={cn('min-h-[112px] overflow-hidden rounded-lg border border-border bg-card px-4 pb-4 pt-4 active:opacity-80', className)}>
-      <FioDoAlto quente={quente} />
-      <Texto estilo="rotulo" tom="suave" className="text-micro" numberOfLines={1}>
-        {rotulo}
-      </Texto>
-      {/* dois por linha cabem no celular de 344 px: o número longo (R$ 10.157,71) diminui em vez de cortar */}
-      <Texto
-        estilo="numero"
-        className={cn('mt-2', valor.length <= 8 ? 'text-[24px] leading-[30px]' : valor.length <= 10 ? 'text-[20px] leading-[30px]' : 'text-[18px] leading-[30px]')}
-        numberOfLines={1}
-        adjustsFontSizeToFit>
-        {valor}
-      </Texto>
-      {detalhe ? (
-        <Texto estilo="detalhe" tom="suave" className="mt-0.5 text-[13px] leading-[18px]" numberOfLines={2}>
-          {detalhe}
-        </Texto>
-      ) : null}
-    </Pressable>
+    <Cartao
+      nome={rotulo}
+      numero={valor}
+      detalhe={detalhe}
+      cor={quente ? 'grafico-2' : 'grafico-1'}
+      largo={className?.includes('w-full')}
+      aoTocar={aoTocar}
+      className={className}
+    />
   );
 }
 
 /* dois blocos por linha */
 export function Blocos({ children }: { children: React.ReactNode }) {
-  return <View className="mb-6 flex-row flex-wrap justify-between gap-y-2.5">{children}</View>;
+  return <Cartoes>{children}</Cartoes>;
 }
