@@ -4,6 +4,7 @@
    Depois, o que precisa de ação: A pagar (o círculo paga, com Desfazer; o nome abre a conta), o Dia a dia (mercado e gastos),
    as Pagas recolhidas no fim, o que entrou (a renda), Guardar e quitar e, morando junto, os Acertos (quem deve a quem, com o Pix).
    Morando junto, o filtro Seu · Da casa · Tudo (abre no Seu, como o homya.app). As contas são as mesmas do homya.app (js/bills.js). */
+import { PreviaDaSecao } from '@/components/previas/Previas';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -262,6 +263,7 @@ export default function Dinheiro() {
 
   return (
     <Tela titulo="Dinheiro" contexto={dados.casa.nome || undefined}>
+      <PreviaDaSecao secao="dinheiro" acao={() => setConta({ c: null })} />
       {/* o mês: anterior e próximo */}
       <View className="mb-3 flex-row items-center justify-between">
         <Pressable

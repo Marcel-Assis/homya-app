@@ -2,6 +2,7 @@
    (quanto cada um está em dia e o que pede ação), a lista de compras e o Dia da faxina, o "Na casa" (votações primeiro, depois o que os
    outros fizeram nos últimos 3 dias), as páginas da Casa (MaisDaCasa) e quem mora, com o convite. Pontos, meta, prêmio e liga só com
    "Pontos e ranking" ligado (gameOn do PWA). */
+import { PreviaDaSecao } from '@/components/previas/Previas';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -122,6 +123,7 @@ export default function Casa() {
       ) : null}
 
       <MaisDaCasa />
+      <PreviaDaSecao secao="casa" acao={varias || !convite ? undefined : convidar} />
 
       <Grupo rotulo="Quem mora" nota={varias ? undefined : 'Convide quem mora com você: as tarefas, a lista e as contas ficam juntas.'}>
         {dados.membros.map(m => (
