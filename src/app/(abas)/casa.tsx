@@ -17,7 +17,7 @@ import { Barra, Botao, DicaUmaVez, FioDoAlto, Grupo, Icone, Linha, SetaQueGira, 
 import { useDicas } from '@/dados/dicas';
 import { Tela } from '@/components/ui/Tela';
 import { useCasa } from '@/dados/casa';
-import { useConvite } from '@/dados/convite';
+import { abrirConvite, useConvite } from '@/dados/convite';
 import { useDados } from '@/dados/dados';
 import {
   comodosDe,
@@ -53,7 +53,13 @@ export default function Casa() {
   const { abrir } = useLocalSearchParams<{ abrir?: string }>();
   useEffect(() => {
     if (abrir === 'faxina') setFaxina(true); // da busca do Anotar
-  }, [abrir]);
+    /* do "Me mostre" do Próximo passo, da busca e da Ajuda: a janela de convidar por cima da Casa, que mostra onde o convite mora.
+       O pedido sai do endereço, para o próximo toque abrir de novo */
+    if (abrir === 'convite') {
+      if (!ehDependente(dados.membros.find(m => m.user_id === eu))) abrirConvite();
+      router.setParams({ abrir: undefined });
+    }
+  }, [abrir]); // eslint-disable-line react-hooks/exhaustive-deps
   const [comodo, setComodo] = useState<string | null>(null);
   const [voto, setVoto] = useState<Voto | null>(null);
   const jogo = !(dados.perfil.ocultos || []).includes('game');

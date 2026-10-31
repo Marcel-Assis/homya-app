@@ -56,7 +56,7 @@ export function acha(q: string, texto: string) {
 }
 
 /* ---------- "Como faço…": o caminho até lá e o toque que abre ---------- */
-export type Ir = '/' | '/eu' | '/voce' | '/casa' | '/dinheiro' | '/compras' | '/tarefas' | '/carro' | '/historico' | '/analises' | '/eu/ajustes' | '/eu/ajustes/pausa' | '/eu/ajustes/agenda' | '/eu/aparencia' | '/eu/casas';
+export type Ir = '/' | '/eu' | '/voce' | '/casa' | '/casa?abrir=convite' | '/dinheiro' | '/compras' | '/tarefas' | '/carro' | '/historico' | '/analises' | '/eu/ajustes' | '/eu/ajustes/pausa' | '/eu/ajustes/agenda' | '/eu/aparencia' | '/eu/casas';
 export type ComoFaco = { id: string; t: string; onde: string; passos: string; ir?: Ir; kw?: string };
 
 export const COMO_FACO: ComoFaco[] = [
@@ -82,7 +82,7 @@ export const COMO_FACO: ComoFaco[] = [
   { id: 'pedirver', t: 'Pedir para alguém conferir um gasto ou uma conta', onde: 'Dinheiro › o gasto ou a conta', passos: 'Abra o gasto ou a conta e toque em Pedir para … ver. A pessoa responde no sino: Está certo ou um comentário.', ir: '/dinheiro', kw: 'conferir ver revisar gasto conta perguntar comentar' },
   { id: 'baixardados', t: 'Baixar uma cópia dos meus dados', onde: 'Seu perfil › Sua conta › Baixar meus dados', passos: 'Toque na sua foto, no alto, e, em Sua conta, em Baixar meus dados. Sai um arquivo com as tarefas, compras, contas, gastos e hábitos.', ir: '/voce', kw: 'baixar exportar copia backup dados lgpd arquivo' },
   { id: 'parar', t: 'Acompanhar quantos dias estou sem fumar (ou beber, ou outro vício)', onde: 'Eu › Novo hábito › Parar de…', passos: 'Em Eu, toque em Novo hábito e escolha Parar de…: o que você quer parar, quando parou e quanto gastava por dia. O cartão mostra os dias sem e o que sobrou no bolso; abra o hábito para guardar esse dinheiro num objetivo ou registrar uma recaída.', ir: '/eu', kw: 'parar fumar cigarro beber alcool vicio largar dias sem economia recaida' },
-  { id: 'convidar', t: 'Convidar alguém para a casa', onde: 'Casa', passos: 'Na Casa, toque em Convidar para a casa. O celular abre o compartilhar com o link; a pessoa abre e entra direto.', ir: '/casa', kw: 'chamar morar junto codigo' },
+  { id: 'convidar', t: 'Convidar alguém para a casa', onde: 'Casa', passos: 'Na Casa, toque em Convidar para a casa. O celular abre o compartilhar com o link; a pessoa abre e entra direto.', ir: '/casa?abrir=convite', kw: 'chamar morar junto codigo' },
   { id: 'novacasa', t: 'Criar outra casa ou entrar com código', onde: 'Seu perfil › Minhas casas', passos: 'Toque na sua foto, no alto, e em Minhas casas e depois em Criar casa ou Entrar com código. Você pode estar em até 3 casas.', ir: '/eu/casas', kw: 'casa nova codigo trocar' },
   { id: 'pix', t: 'Salvar a chave Pix para os acertos', onde: 'Dinheiro', passos: 'Em Dinheiro, na parte de acertos, toque em Sua chave Pix. Quem te deve vê a chave na hora de acertar.', ir: '/dinheiro', kw: 'pix acerto dividir' },
   { id: 'carro', t: 'Anotar um abastecimento', onde: 'Dinheiro › Carro ou moto', passos: 'Em Dinheiro, toque em Carro ou moto e depois em Abastecer. Também dá pelo +: "gasolina 200".', ir: '/carro', kw: 'gasolina etanol combustivel' },

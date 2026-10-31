@@ -1,5 +1,5 @@
 /* O Próximo passo: a trilha do fim do Hoje, os mesmos ids do PWA, e a borda Estreia ao terminar. */
-import { novaEtapa, paraMarcar, progressoDaTrilha, trilha, type EntradaTrilha } from '../src/dados/regras/passo';
+import { novaEtapa, paraMarcar, progressoDaTrilha, ROTA_DO_PASSO, trilha, type EntradaTrilha } from '../src/dados/regras/passo';
 
 const base = (o: Partial<EntradaTrilha> = {}): EntradaTrilha => ({ conclusoes: 0, compras: 0, membros: 1, sozinho: false, contasDaCasa: false, habitos: 0, avisos: false, guias: [], aparencia: false, ...o });
 
@@ -38,4 +38,10 @@ test('tudo feito: a etapa sobe para 2 (borda Estreia), uma vez', () => {
 test('a casa criada conta como o primeiro passo feito', () => {
   const xs = trilha(base());
   expect(progressoDaTrilha(xs)).toEqual({ feitos: 1, total: xs.length + 1 });
+});
+
+test('o "Me mostre" do convite abre a janela de convidar, não só a Casa', () => {
+  expect(ROTA_DO_PASSO.convidar).toBe('/casa?abrir=convite');
+  // anotar, avisos e aparência não são só uma tela: o Hoje cuida deles
+  expect(ROTA_DO_PASSO.anotar).toBeUndefined();
 });

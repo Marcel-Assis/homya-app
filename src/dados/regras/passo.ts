@@ -45,6 +45,16 @@ export function trilha(e: EntradaTrilha): Passo[] {
   return xs.filter((x): x is Passo => !!x).slice(0, 8);
 }
 
+/* para onde o "Me mostre" leva cada passo que é uma tela; o convite abre a janela de convidar por cima da Casa
+   (só ir para a Casa deixava a pessoa procurando onde convidar, Gus 31/10) */
+export const ROTA_DO_PASSO: Partial<Record<AcaoPasso, string>> = {
+  tarefas: '/tarefas',
+  compras: '/compras',
+  convidar: '/casa?abrir=convite',
+  dinheiro: '/dinheiro',
+  habito: '/eu',
+};
+
 /* os passos feitos agora que ainda não estão na conta (para marcar uma vez, com mark_guide_done) */
 /* o progresso conta a casa criada como o primeiro passo feito (é um passo de verdade: quem chega aqui já criou ou entrou numa casa) */
 export const progressoDaTrilha = (xs: Passo[]) => ({ feitos: xs.filter(x => x.feito).length + 1, total: xs.length + 1 });

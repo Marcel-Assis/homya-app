@@ -2,7 +2,7 @@
    Editar Hoje. As regras moram em src/dados/regras/amanha.ts e passo.ts; o que a pessoa liga, em src/dados/telas.ts. */
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, Share, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { BarChart3, CalendarDays, ChevronRight, CircleDashed, Flame, House, Moon, Plus, Share2, Trophy, Wallet, X } from 'lucide-react-native';
 
 import { useAbrirAnotar } from '@/components/Anotar';
@@ -25,7 +25,7 @@ import { faltaEmTarefas, haQuanto, inicioDaSemana, jogoComecou, naCasa, placar, 
 import { semanaPassada } from '@/dados/regras/pontos';
 import { useSequencia } from '@/dados/pontos';
 import { useSino } from '@/components/SinoCtx';
-import { novaEtapa, paraMarcar, progressoDaTrilha, STEP_BORDER, trilha, type AcaoPasso } from '@/dados/regras/passo';
+import { novaEtapa, paraMarcar, progressoDaTrilha, ROTA_DO_PASSO, STEP_BORDER, trilha, type AcaoPasso } from '@/dados/regras/passo';
 import { BLOCOS_HOJE, DENTRO_DO_HOJE } from '@/dados/regras/telas';
 import { useTela } from '@/dados/telas';
 import { gravar, ler } from '@/lib/guardado';
@@ -425,11 +425,8 @@ export function ProximoPasso() {
   if (!prox) return null;
   const mostrar = (a: AcaoPasso) => {
     if (a === 'anotar') return abrirAnotar();
-    if (a === 'tarefas') return router.navigate('/tarefas');
-    if (a === 'compras') return router.navigate('/compras');
-    if (a === 'convidar') return router.navigate('/casa');
-    if (a === 'dinheiro') return router.navigate('/dinheiro');
-    if (a === 'habito') return router.navigate('/eu');
+    const rota = ROTA_DO_PASSO[a];
+    if (rota) return router.navigate(rota as Href);
     if (a === 'avisos') return avisos.mudar(true);
     /* o tema conta como visto ao abrir a página Aparência */
     marcar('pplook');
