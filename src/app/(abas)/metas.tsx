@@ -14,7 +14,7 @@ import { Tela } from '@/components/ui/Tela';
 import { useDados } from '@/dados/dados';
 import { useMetas, useMeus } from '@/dados/metas';
 import type { Habito } from '@/dados/regras/habitos/base';
-import { estadoDaMeta, MODELOS, NOME_DO_ESTADO, passoDaParte, quandoDaMeta, sugeridos, type Estado, type Fontes } from '@/dados/regras/metas';
+import { estadoDaMeta, MODELOS, NOME_DO_ESTADO, quandoDaMeta, sugeridos, type Estado, type Fontes } from '@/dados/regras/metas';
 import { cn } from '@/lib/cn';
 import { hojeStr } from '@/lib/datas';
 
@@ -111,9 +111,9 @@ function CartaoMeta({ m, f }: { m: Habito; f: Fontes }) {
               {NOME_DO_ESTADO[E.estado]}
             </Texto>
           </Texto>
-          {E.prox ? (
+          {E.agora ? (
             <Texto estilo="detalhe" tom="destaque" className="mt-1" numberOfLines={1}>
-              {`Próximo passo: ${E.prox.titulo}${(p => (p ? `, ${p}` : ''))(passoDaParte(E.prox, m.due))}`}
+              {`Passo ${E.agora.n} de ${E.agora.de}: ${E.agora.passo.titulo}`}
             </Texto>
           ) : null}
         </View>

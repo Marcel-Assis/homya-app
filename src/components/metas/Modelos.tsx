@@ -175,7 +175,7 @@ export function JanelaModelos({ aberta, inicial, meus, aoFechar }: { aberta: boo
 
 /* a parte que a pessoa monta: a do modelo, mudada ou nova. usa: 'novo' (cria), 'junto' (o mesmo hábito novo de outra parte da
    meta) ou o id de algo que já existe; rascunho: o formulário completo do tipo, quando a pessoa abriu e tocou em Pronto */
-export type Editavel = ParteSugerida & { on: boolean; alvo: string; usa: string; rascunho?: Rascunho | null; peso?: number };
+export type Editavel = ParteSugerida & { on: boolean; alvo: string; usa: string; rascunho?: Rascunho | null; peso?: number; passo?: string };
 
 /* o quanto a parte vale na média da meta (curadoria 31/10: a média com peso que os usuários do Griply pedem) */
 export const PESOS: [string, string][] = [
@@ -469,6 +469,7 @@ export function EditarParte({
   aoTirar,
   pronto = 'Pronto',
   existente,
+  passos,
 }: {
   p: Editavel;
   meus: Meu[];
@@ -482,6 +483,8 @@ export function EditarParte({
   pronto?: string;
   /* a parte que já está numa meta: o que ela usa não muda (tire e adicione outra); abre o item na página dele */
   existente?: { abrir: (() => void) | null; nome: string };
+  /* os passos da trilha, para mudar a parte de passo ('' = um passo sozinha) */
+  passos?: [string, string][];
 }) {
   const ab = useAberta();
   const [erro, setErro] = useState<{ campo: 'nome' | 'alvo'; frase: string } | null>(null);
@@ -559,6 +562,16 @@ export function EditarParte({
           ) : (
             <Linha titulo="Conta" valor={md.nome} />
           )}
+          {passos?.length ? (
+            <Escolha
+              titulo="Passo"
+              opcoes={[...passos, ['', 'Um passo sozinha']]}
+              valor={p.passo ?? ''}
+              aoEscolher={v => (aoMudar({ passo: v }), ab.fechar())}
+              aberta={ab.aberta === 'passo'}
+              aoAbrir={() => ab.abrir('passo')}
+            />
+          ) : null}
           <Escolha
             titulo="Vale na meta"
             opcoes={PESOS}

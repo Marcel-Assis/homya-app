@@ -18,7 +18,7 @@ import { montarHabito, PADRAO_FORM } from './regras/habitos/form';
 import { mesDinheiro } from './regras/dinheiro';
 import { pagamentosQueContam } from './regras/guardar';
 import { TIPOS } from './regras/habitos/tipos';
-import { destinoDa, DIVIDE, ehMeta, formDaParte, NIVEIS, partesDe, type CfgMeta, type Fontes, type Parte, type ParteNova } from './regras/metas';
+import { destinoDa, DIVIDE, ehMeta, formDaParte, NIVEIS, partesDe, passosDe, type CfgMeta, type Fontes, type Parte, type ParteNova, type Passo } from './regras/metas';
 
 /* a verba do mercado num mês, pelo período dela (por ida não vira mês) */
 const VERBA_NO_MES: Record<string, number> = { month: 1, fortnight: 2, week: 52 / 12 };
@@ -200,10 +200,10 @@ export function useGravarMeta() {
 
   /* uma parte nova numa meta que já existe */
   const adicionarParte = useCallback(
-    (m: Habito, p: ParteNova) => {
+    (m: Habito, p: ParteNova, passo?: string) => {
       const x = criarParte(p, m.due);
       if (!x) return null;
-      const volta = trocarPartes(m, [...partesDe(m), comPeso(x.parte, p.peso)]);
+      const volta = trocarPartes(m, [...partesDe(m), { ...comPeso(x.parte, p.peso), ...(passo ? { passo } : {}) }]);
       return { onde: x.onde, desfazer: () => (volta(), x.desfazer()) };
     },
     [criarParte, trocarPartes],
@@ -219,8 +219,19 @@ export function useGravarMeta() {
     [trocarPartes],
   );
 
+  /* a trilha: trocar os passos (criar, renomear, mudar a ordem, tirar) e, junto, as partes (mudar de passo) */
+  const mudarTrilha = useCallback(
+    (m: Habito, passos: Passo[], partes?: Parte[]) => salvar(m, { cfg: { ...(m.cfg || {}), passos, ...(partes ? { partes } : {}) } }),
+    [salvar],
+  );
+  /* o passo sem itens se marca como feito na própria trilha */
+  const marcarPasso = useCallback(
+    (m: Habito, id: string) => mudarTrilha(m, passosDe(m).map(p => (p.id === id ? { ...p, feito: p.feito ? null : hojeStr() } : p))),
+    [mudarTrilha],
+  );
+
   /* excluir a meta: as partes continuam nas abas delas */
   const excluirMeta = useCallback((m: Habito) => excluir(m).desfazer, [excluir]);
 
-  return { criarMeta, mudarMeta, trocarPartes, adicionarParte, marcarMarco, excluirMeta };
+  return { criarMeta, mudarMeta, trocarPartes, adicionarParte, marcarMarco, mudarTrilha, marcarPasso, excluirMeta };
 }

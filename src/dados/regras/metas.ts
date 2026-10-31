@@ -13,14 +13,29 @@ import type { FormTarefa } from './tarefas';
 import type { FormObjetivo } from '../dinheiro';
 
 /* dinheiro: lê o que já está em Dinheiro, sem criar nada (id 'gastos', o que saiu no mês; 'mercado', as compras do mês) */
-export type TipoParte = 'objetivo' | 'projeto' | 'habito' | 'tarefa' | 'marco' | 'dinheiro';
+export type TipoParte = 'objetivo' | 'projeto' | 'habito' | 'tarefa' | 'marco' | 'dinheiro' | 'conta';
 /* alvo: o total até a data da meta (km, horas, treinos), nos hábitos; feito: o dia em que o marco foi marcado; como: como o hábito
    conta (soma, frequencia, media, recorde, inicio, sequencia, maximo); sem ele, o treino e o hábito contam os dias e o resto soma */
-export type Parte = { k: TipoParte; id: string; t?: string; alvo?: number; un?: string; feito?: string | null; peso?: number; como?: string };
-export type CfgMeta = { partes?: Parte[]; porque?: string };
+/* passo: o id do passo da trilha em que a parte mora (Gus, 31/10: "a meta é um passo a passo, com as tarefas, contas e hábitos
+   de cada passo"); sem ele, a parte é um passo sozinha */
+export type Parte = {
+  k: TipoParte;
+  id: string;
+  t?: string;
+  alvo?: number;
+  un?: string;
+  feito?: string | null;
+  peso?: number;
+  como?: string;
+  passo?: string;
+};
+/* o passo da trilha, na ordem em que a pessoa quer chegar; feito: o dia em que foi marcado, para o passo sem itens */
+export type Passo = { id: string; t: string; feito?: string | null };
+export type CfgMeta = { partes?: Parte[]; passos?: Passo[]; porque?: string };
 
 export const ehMeta = (g: { kind: string }) => g.kind === 'meta';
 export const partesDe = (m: Habito) => ((m.cfg as CfgMeta | null)?.partes ?? []) as Parte[];
+export const passosDe = (m: Habito) => ((m.cfg as CfgMeta | null)?.passos ?? []) as Passo[];
 
 export type Fontes = {
   habitos: Habito[];
@@ -64,6 +79,15 @@ export function lerParte(m: Habito, p: Parte, f: Fontes, hoje = hojeStr()): Leit
       rota: `/dinheiro/objetivo/${o.id}`,
       n: { feito: P.tem, alvo: P.alvo, un: 'R$', dinheiro: true },
     };
+  }
+  if (p.k === 'conta') {
+    /* a conta da meta (a primeira parcela, a taxa do visto): feita quando foi paga depois que a meta nasceu */
+    const c = f.contas.find(x => x.id === p.id);
+    if (!c) return null;
+    const desde = m.created_at.slice(0, 10);
+    const paga = f.pagamentos.some(x => x.bill_id === p.id && x.paid !== false && (x.paid_on ?? x.month) >= desde.slice(0, 8) + '01');
+    const valor = c.amount != null ? brl(Number(c.amount)) : null;
+    return { p, titulo: p.t || c.title, onde: 'Dinheiro', pct: paga ? 1 : 0, texto: paga ? 'paga' : valor ? `${valor} a pagar` : 'a pagar', rota: '/dinheiro' };
   }
   if (p.k === 'tarefa') {
     const t = f.tarefas.find(x => x.id === p.id);
@@ -213,11 +237,46 @@ export function progressoDaMeta(m: Habito, f: Fontes, hoje = hojeStr()) {
   const partes = partesDe(m)
     .map(p => lerParte(m, p, f, hoje))
     .filter((x): x is LeituraParte => !!x);
-  const peso = partes.reduce((s, x) => s + (x.p.peso ?? 1), 0);
-  const pct = peso ? partes.reduce((s, x) => s + x.pct * (x.p.peso ?? 1), 0) / peso : 0;
+  /* com passos, cada passo vale igual (o passo é a média dos itens dele); sem passos, cada parte é um passo e vale o peso dela */
+  const T = agrupar(m, partes);
+  const peso = T.reduce((s, x) => s + x.peso, 0);
+  const pct = peso ? T.reduce((s, x) => s + x.pct * x.peso, 0) / peso : 0;
   /* a parte que mais precisa de você: a mais atrasada que ainda não terminou */
   const foco = partes.filter(x => x.pct < 1).sort((a, b) => a.pct - b.pct)[0] ?? null;
   return { pct, partes, foco };
+}
+
+/* ---------- a trilha: os passos em ordem e o que mora em cada um ----------
+   estado: feito (e todos os de antes também), adiantado (feito antes de um que vem antes, para não parecer que a pessoa pulou um
+   passo: o "Você está aqui" fica no primeiro que falta), agora (o primeiro que falta) e depois */
+export type EstadoPasso = 'feito' | 'adiantado' | 'agora' | 'depois';
+export type LeituraPasso = { id: string; titulo: string; itens: LeituraParte[]; pct: number; peso: number; passo: Passo | null; estado: EstadoPasso };
+const media = (xs: LeituraParte[]) => {
+  const p = xs.reduce((s, x) => s + (x.p.peso ?? 1), 0);
+  return p ? xs.reduce((s, x) => s + x.pct * (x.p.peso ?? 1), 0) / p : 0;
+};
+function agrupar(m: Habito, partes: LeituraParte[]): LeituraPasso[] {
+  const ps = passosDe(m);
+  const ids = new Set(ps.map(x => x.id));
+  const out: Omit<LeituraPasso, 'estado'>[] = ps.map(x => {
+    const itens = partes.filter(y => y.p.passo === x.id);
+    return { id: x.id, titulo: x.t, itens, pct: itens.length ? media(itens) : x.feito ? 1 : 0, peso: 1, passo: x };
+  });
+  /* a parte sem passo (a meta antiga, ou a que ficou fora) é um passo sozinha, no fim */
+  partes
+    .filter(y => !y.p.passo || !ids.has(y.p.passo))
+    .forEach(y => out.push({ id: `${y.p.k}:${y.p.id}`, titulo: y.titulo, itens: [y], pct: y.pct, peso: y.p.peso ?? 1, passo: null }));
+  const agora = out.findIndex(x => x.pct < 1);
+  return out.map((x, i) => ({
+    ...x,
+    estado: x.pct >= 1 ? (agora >= 0 && i > agora ? 'adiantado' : 'feito') : i === agora ? 'agora' : 'depois',
+  }));
+}
+export function trilhaDaMeta(m: Habito, f: Fontes, hoje = hojeStr()) {
+  const partes = partesDe(m)
+    .map(p => lerParte(m, p, f, hoje))
+    .filter((x): x is LeituraParte => !!x);
+  return agrupar(m, partes);
 }
 
 /* como (comoDe a parte): o nome de cada medida nas palavras do assunto, a unidade fixa e de onde vem o número (Gus, 31/10: "Alvo,
@@ -235,6 +294,7 @@ export const MEDIDAS: Record<string, Medida[]> = {
   niveis: [M('niveis', 'Níveis, de A1 a C2')],
   marco: [M('marco', 'Feito ou não')],
   tarefa: [M('marco', 'Feita ou não')],
+  conta: [M('marco', 'Paga ou não')],
   gastos: [M('maximo', 'No máximo por mês', { un: 'R$', alvo: 'parte', pergunta: 'Gastar no máximo por mês', ex: '3000' })],
   mercado: [M('maximo', 'Meses dentro da verba', { un: 'R$', alvo: 'parte', pergunta: 'No máximo por mês no mercado', ex: 'a sua verba', opcional: true })],
   habit: [DIAS('Dias feitos'), SEGUIDOS],
@@ -607,7 +667,10 @@ export function estadoDaMeta(m: Habito, f: Fontes, hoje = hojeStr()) {
   /* o próximo passo: o marco ou a tarefa a fazer, na ordem da lista; sem eles, a parte mais atrás */
   const prox =
     P.partes.find(x => (x.p.k === 'marco' || x.p.k === 'tarefa') && x.pct < 1) ?? P.partes.filter(x => x.pct < 1).sort((a, b) => a.pct - b.pct)[0] ?? null;
-  return { ...P, ideal: id, estado, prox };
+  /* o passo da trilha em que a pessoa está, e qual é na conta (2 de 5) */
+  const T = agrupar(m, P.partes);
+  const i = T.findIndex(x => x.estado === 'agora');
+  return { ...P, ideal: id, estado, prox, agora: i >= 0 ? { passo: T[i], n: i + 1, de: T.length } : null };
 }
 export const NOME_DO_ESTADO: Record<Estado, string> = {
   feita: 'Concluída',
@@ -667,6 +730,7 @@ export function destinoDa(liga: string): { k: TipoParte; kind?: string } {
   if (liga === 'steps' || liga === 'niveis') return { k: 'projeto', kind: 'steps' };
   if (liga === 'marco') return { k: 'marco' };
   if (liga === 'tarefa') return { k: 'tarefa' };
+  if (liga === 'conta') return { k: 'conta' };
   if (liga === 'gastos' || liga === 'mercado') return { k: 'dinheiro' };
   if (liga === 'contador') return { k: 'habito', kind: 'count' };
   if (liga === 'tela') return { k: 'habito', kind: 'number' };
