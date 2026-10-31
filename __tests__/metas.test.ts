@@ -147,7 +147,7 @@ test('o que se cria para cada parte nova e o que se confere antes', () => {
   expect(destinoDa('save')).toEqual({ k: 'objetivo', kind: 'save' });
   expect(destinoDa('niveis')).toEqual({ k: 'projeto', kind: 'steps' });
   expect(destinoDa('contador')).toEqual({ k: 'habito', kind: 'count' });
-  expect(destinoDa('diet')).toEqual({ k: 'habito', kind: 'habit' });
+  expect(destinoDa('diet')).toEqual({ k: 'habito', kind: 'diet' });
   expect(destinoDa('marco')).toEqual({ k: 'marco' });
   const p = { t: 'Juntar', liga: 'save', como: 'soma', alvo: null, un: '', usa: null };
   expect(conferirMeta(' ', [p])?.campo).toBe('titulo');

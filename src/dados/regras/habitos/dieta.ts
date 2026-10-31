@@ -806,3 +806,27 @@ export function diarioDaDieta(g: Habito, c: Ctx, desde: string | null) {
   const dias = [...new Set(c.entradas.filter(e => e.goal_id === g.id && e.user_id === c.eu && (!desde || e.on_day >= desde)).map(e => e.on_day))].sort().reverse();
   return dias.map(dia => ({ dia, k: kcalDoDia(g, c, dia), ref: feitas(g, c, dia).length, fora: extras(g, c, dia).length }));
 }
+
+/* a Dieta que nasce de uma parte de meta (Gus, 31/10): as refeições de sempre, todos os dias, ainda sem alimentos. Marcar as
+   refeições já conta os dias no plano; a página convida a montar o plano em Editar (planoVazio) */
+export function dietaDaMeta(title: string) {
+  const novoId = () => Math.random().toString(36).slice(2, 8);
+  const meals = REFEICOES_INICIAIS.map(n => ({ id: novoId(), n, at: '', foods: [] as Alimento[] }));
+  return {
+    kind: 'diet',
+    title: title.trim().slice(0, 60) || 'Dieta',
+    emoji: null,
+    private: true,
+    contrib: 'me',
+    contributors: [],
+    due: null,
+    start_value: null,
+    target: meals.length * 7,
+    unit: 'refeições',
+    period: 'week',
+    task_title: null,
+    steps: null,
+    cfg: { per: 'w', bud: null, wd: [0, 1, 2, 3, 4, 5, 6], ppl: 1, warn: true, show: null, meals },
+  };
+}
+export const planoVazio = (g: { cfg: Record<string, any> | null }) => !cfgDieta(g).meals.some(m => m.foods.length);

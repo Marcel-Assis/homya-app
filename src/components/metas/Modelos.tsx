@@ -26,6 +26,8 @@ import {
   Smile,
   Users,
   Wallet,
+  ShoppingCart,
+  Smartphone,
   TrendingUp,
   ChevronRight,
   Plus,
@@ -57,6 +59,9 @@ export const ICONE_DA_LIGA: Record<string, LucideIcon> = {
   save: PiggyBank,
   debt: PiggyBank,
   limite: Ban,
+  gastos: Wallet,
+  mercado: ShoppingCart,
+  tela: Smartphone,
   steps: ClipboardList,
   gym: Dumbbell,
   run: Footprints,
@@ -74,6 +79,9 @@ export const ICONE_DA_LIGA: Record<string, LucideIcon> = {
   contador: Hash,
   niveis: TrendingUp,
 };
+
+/* as partes que só leem o que já existe, sem criar nada */
+const LE: Record<string, string> = { gastos: 'lê o que saiu em Dinheiro', mercado: 'lê as compras do mercado' };
 
 type Pagina = { p: 'assuntos' } | { p: 'assunto'; id: string } | { p: 'modelo'; id: string; de?: string };
 
@@ -145,7 +153,7 @@ const comoDa = (p: ParteSugerida) =>
       ? 'etapas'
       : p.liga === 'niveis'
         ? 'niveis'
-        : p.liga === 'limite'
+        : p.liga === 'limite' || p.liga === 'gastos' || p.liga === 'mercado' || p.liga === 'tela'
           ? 'maximo'
           : p.liga === 'quit'
             ? 'sequencia'
@@ -241,7 +249,7 @@ function PaginaModelo({ m, meus, aoCriar }: { m: Modelo; meus: Meu[]; aoCriar: (
               <Icone icone={ChevronRight} tamanho={16} cor="muted-foreground" />
             </View>
             <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
-              {usa ? `${det} · usa:` : `${det} · cria um novo`}
+              {usa ? `${det} · usa:` : `${det} · ${LE[p.liga] ?? 'cria um novo'}`}
             </Texto>
             {usa ? (
               <Texto estilo="detalhe" tom="destaque" numberOfLines={1}>
@@ -350,6 +358,8 @@ export function EditarParte({
   const [erro, setErro] = useState<string | undefined>();
   const usos: [string, string][] = [['novo', 'Criar um novo'], ...meus.map(x => [x.id, `${x.onde}: ${x.titulo}`] as [string, string])];
   const semAlvo = semComo || p.como === 'marco' || p.como === 'etapas' || p.como === 'niveis';
+  /* gastos e mercado leem Dinheiro e Compras: só o máximo do mês, em reais (o mercado sem ele usa a verba) */
+  const din = p.liga === 'gastos' || p.liga === 'mercado';
   return (
     <>
       <Campo
@@ -360,7 +370,7 @@ export function EditarParte({
         maxLength={60}
         erro={erro}
       />
-      {semUsa && semComo ? null : (
+      {din || (semUsa && semComo) ? null : (
         <Grupo>
           {semUsa ? null : (
             <Escolha
@@ -384,7 +394,15 @@ export function EditarParte({
           )}
         </Grupo>
       )}
-      {semAlvo ? null : (
+      {din ? (
+        <Campo
+          rotulo="No máximo por mês (R$)"
+          value={p.alvo}
+          onChangeText={alvo => aoMudar({ alvo })}
+          keyboardType="decimal-pad"
+          placeholder={p.liga === 'mercado' ? 'a sua verba' : '3000'}
+        />
+      ) : semAlvo ? null : (
         <View className="flex-row gap-3">
           <View className="flex-1">
             <Campo rotulo="Alvo" value={p.alvo} onChangeText={alvo => aoMudar({ alvo })} keyboardType="decimal-pad" placeholder="1500" />

@@ -5,19 +5,37 @@ import { useCallback, useMemo } from 'react';
 
 import { diasEntre, hojeStr, somarDias } from '@/lib/datas';
 import { useDados } from './dados';
-import { useDinheiro } from './dinheiro';
+import { useDadosDinheiro, useDinheiro } from './dinheiro';
 import { novoId } from './fila';
 import { useHabitos } from './habitos';
 import type { Habito } from './regras/habitos/base';
+import { dietaDaMeta } from './regras/habitos/dieta';
 import { montarHabito, PADRAO_FORM } from './regras/habitos/form';
+import { mesDinheiro } from './regras/dinheiro';
 import { pagamentosQueContam } from './regras/guardar';
 import { TIPOS } from './regras/habitos/tipos';
 import { destinoDa, ehMeta, formDaParte, NIVEIS, partesDe, type CfgMeta, type Fontes, type Parte, type ParteNova } from './regras/metas';
 
+/* a verba do mercado num mês, pelo período dela (por ida não vira mês) */
+const VERBA_NO_MES: Record<string, number> = { month: 1, fortnight: 2, week: 52 / 12 };
+
 export function useMetas() {
   const { dados, eu } = useDados();
-  const fontes: Fontes = useMemo(
-    () => ({
+  const d = useDadosDinheiro();
+  const fontes: Fontes = useMemo(() => {
+    /* o que saiu (tudo o que você vê da casa, sem o Guardar) e o mercado de cada mês, calculados uma vez por mês pedido */
+    const cache = new Map<string, { saiu: number; mercado: number }>(),
+      hoje = hojeStr();
+    const mes = (k: string) => {
+      if (!cache.has(k)) {
+        const M = mesDinheiro(d, k, eu ?? '', hoje, true, 'tudo');
+        cache.set(k, { saiu: Math.round((M.saiu - M.guardado) * 100) / 100, mercado: M.mercado });
+      }
+      return cache.get(k)!;
+    };
+    const v = Number(dados.mercado.valor) || 0,
+      x = VERBA_NO_MES[dados.mercado.periodo || ''];
+    return {
       habitos: dados.habitos,
       entradas: dados.entradas,
       conclusoes: dados.conclusoes,
@@ -26,9 +44,9 @@ export function useMetas() {
       lancamentos: dados.lancamentos,
       pagamentos: pagamentosQueContam(dados.pagamentos, dados.pagamentosGuardar),
       contas: dados.contas,
-    }),
-    [dados],
-  );
+      dinheiro: { mes, verbaMes: v > 0 && x ? Math.round(v * x) : null },
+    };
+  }, [dados, d, eu]);
   const metas = useMemo(() => dados.habitos.filter(g => ehMeta(g) && g.status === 'active' && (!g.private || g.created_by === eu)), [dados.habitos, eu]);
   return { metas, fontes };
 }
@@ -77,6 +95,7 @@ export function useGravarMeta() {
       };
       if (p.usa) return { parte: { k: p.usa.k, id: p.usa.id, ...base }, desfazer: () => {}, onde: null };
       const d = destinoDa(p.liga);
+      if (d.k === 'dinheiro') return { parte: { k: 'dinheiro', id: p.liga, ...base }, desfazer: () => {}, onde: null };
       if (d.k === 'marco') return { parte: { k: 'marco', id: novoId(), feito: null, t }, desfazer: () => {}, onde: null };
       if (d.k === 'objetivo') {
         /* o alvo é o do objetivo, em Dinheiro: a parte não guarda outro */
@@ -100,6 +119,10 @@ export function useGravarMeta() {
       /* o hábito nasce com os valores mais comuns do pronto (os mesmos do formulário) e os da parte (formDaParte), só seu; se
          ainda assim o pronto pedir algo que a meta não sabe, vira um hábito de marcar o dia com o mesmo nome */
       const kind = d.kind!;
+      if (kind === 'diet') {
+        const { g, desfazer } = criar(dietaDaMeta(t), null);
+        return g ? { parte: { k: 'habito', id: g.id, ...base }, desfazer, onde: 'Eu' } : null;
+      }
       let r = montarHabito({ kind, title: t, priv: true, why: '', ...PADRAO_FORM[kind], ...formDaParte(kind, p), ...(kind === 'quit' ? { title: t } : {}) }, null, sozinho);
       if ('erro' in r) r = montarHabito({ kind: 'habit', title: t, priv: true, why: '', ...PADRAO_FORM.habit }, null, sozinho);
       if ('erro' in r) return null;
