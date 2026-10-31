@@ -193,18 +193,19 @@ export function LinhaDaCasa() {
 /* ---------- Anotações: à vista e a um toque (Gus, 26/10), como o widget das Notas do iPhone e as fixadas do Keep ----------
    Até 3 (o que vence logo, o lembrete, as fixadas e as suas mudadas por último, notasDoHoje); "Ver todas" no rótulo e a
    Nova anotação na última linha. Sem nenhuma, só a Nova anotação. Abre na raiz (/notas), com o voltar para o Hoje */
-export function AnotacoesDoHoje() {
+/* no topo do Eu (Gus 31/10), o mesmo cartão só com as suas "Só eu" (soEu), e o voltar para o Eu */
+export function AnotacoesDoHoje({ de = 'hoje', soEu }: { de?: 'hoje' | 'eu'; soEu?: boolean } = {}) {
   const { dados, eu } = useDados();
   const router = useRouter();
-  const { notas, total } = useMemo(() => notasDoHoje(dados.notas, eu ?? ''), [dados.notas, eu]);
+  const { notas, total } = useMemo(() => notasDoHoje(soEu ? dados.notas.filter(n => n.private && n.created_by === eu) : dados.notas, eu ?? ''), [dados.notas, eu, soEu]);
   const varias = dados.membros.length > 1;
-  const nova = () => router.push({ pathname: '/nota/[id]', params: { id: 'nova', v: 'mine', de: 'hoje' } });
+  const nova = () => router.push({ pathname: '/nota/[id]', params: { id: 'nova', v: 'mine', de } });
   return (
     <Grupo
-      rotulo="Anotações"
-      acao={total ? { titulo: 'Ver todas', rotulo: `Ver todas as ${total} anotações`, aoTocar: () => router.push({ pathname: '/notas', params: { v: 'mine', de: 'hoje' } }) } : undefined}>
+      rotulo={soEu ? 'Suas anotações' : 'Anotações'}
+      acao={total ? { titulo: 'Ver todas', rotulo: `Ver todas as ${total} anotações`, aoTocar: () => router.push({ pathname: '/notas', params: { v: 'mine', de } }) } : undefined}>
       {notas.map(n => (
-        <LinhaNota key={n.id} n={n} minha={n.created_by === eu} busca varias={varias} aoTocar={() => router.push({ pathname: '/nota/[id]', params: { id: n.id, de: 'hoje' } })} />
+        <LinhaNota key={n.id} n={n} minha={n.created_by === eu} busca varias={varias && !soEu} aoTocar={() => router.push({ pathname: '/nota/[id]', params: { id: n.id, de } })} />
       ))}
       <Linha titulo="Nova anotação" icone={Plus} aoTocar={nova} />
     </Grupo>
