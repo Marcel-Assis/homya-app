@@ -51,6 +51,7 @@ jest.mock('../../src/dados/fila', () => {
     liberarFila: () => {},
     enviar: async () => {},
     quandoRecusar: () => {},
+    tirarTocadas: () => [],
   };
 });
 

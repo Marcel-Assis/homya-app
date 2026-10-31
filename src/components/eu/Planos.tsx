@@ -46,8 +46,8 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
   }, [ativo]); // eslint-disable-line react-hooks/exhaustive-deps
   /* o servidor grava o plano quando a loja confirma; relê logo e mais uma vez, para o aviso chegar */
   const pronto = (n: Nivel) => {
-    recarregar();
-    setTimeout(recarregar, 4000);
+    recarregar(['perfil']);
+    setTimeout(() => recarregar(['perfil']), 4000);
     if (n !== 'free') {
       aoFechar();
       aviso(`Pronto, você está no ${PLAN_NAME[n]}.`);
