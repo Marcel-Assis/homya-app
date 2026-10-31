@@ -297,6 +297,15 @@ as refeições → os dias e quantas pessoas comem → o alvo de kcal (pode pula
 e Começar. Continuar confere só até o passo de agora; o erro de um passo que já passou volta para ele (`passoDoErro`, `PASSOS_DIETA`
 em `regras/habitos/dieta.ts`). Editar continua numa página só. O Treino fica numa página: o modelo (AB, ABC…) já monta os treinos.
 
+## Casa: Montar a casa (31/10)
+
+Com a Casa sem nenhuma tarefa e nada feito, a capa do alto leva a Montar a casa (`components/casa/MontarCasa.tsx`, peça `Etapas`), e a
+prévia da Casa termina nele. Cômodos (fichas e "Outro") → tarefas de cada cômodo (as `IDEIAS`, as de até uma vez por semana marcadas, as
+que a casa já tem como "já tem") → quem faz (só morando junto) → prêmio da semana (só com pontos; pode pular) → resumo e Salvar a casa.
+Grava no fim, pelas funções de sempre (`salvarComodos`, `criarLinhas`, `salvarMeta`, que pode virar votação), com um Desfazer só. As de
+toda semana se espalham pelos dias a partir de hoje; no Grátis, o passo das tarefas avisa quando passa do limite. Regras em
+`regras/montarCasa.ts`.
+
 ## Pastas
 
 | Pasta | O que tem |
