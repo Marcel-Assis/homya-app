@@ -151,3 +151,15 @@ test('o toque abre o app no lugar: widgetURL no iPhone, o target homya:// no And
   expect(rodar(ios.Dinheiro.layout, f.Dinheiro[0], { colorScheme: 'light', widgetFamily: 'systemSmall' }, u)).toContain('homya:///dinheiro');
   expect(rodar(and.Compras.layout, f.Compras[0], { colorScheme: 'light' }, u)).toContain('"target":"homya:///compras"');
 });
+
+test('nenhuma palavra quebra no meio: todo texto tem um limite de linhas (e no iPhone, diminui um pouco antes de cortar)', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const fs = require('fs') as { readFileSync: (c: string, e: string) => string };
+  const ler = (so: string) => fs.readFileSync(`src/widgets/${so}.tsx`, 'utf8');
+  const ios = ler('ios').match(/<Text modifiers=\{\[font\([^\]]*\]\}/g) ?? [];
+  expect(ios.length).toBeGreaterThan(20);
+  for (const t of ios) expect(t).toMatch(/lineLimit\(\d\).*minimumScaleFactor/);
+  const and = ler('android').match(/<Text color=[^>]*>/g) ?? [];
+  expect(and.length).toBeGreaterThan(10);
+  for (const t of and) expect(t).toContain('maxLines=');
+});

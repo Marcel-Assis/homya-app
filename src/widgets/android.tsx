@@ -24,8 +24,8 @@ const HojeW = (p: FotoHoje, env: WidgetEnvironment) => {
     <Button {...alvo} colors={{ containerColor: c.fundo }} modifiers={[fillMaxSize(), cornerRadius(24)]}>
       <Column verticalArrangement={{ spacedBy: 6 }} modifiers={[fillMaxSize(), paddingAll(16)]}>
         <Row horizontalArrangement="spaceBetween" verticalAlignment="center" modifiers={[fillMaxWidth()]}>
-          <Text color={c.texto} style={{ fontSize: 17, fontWeight: '600' }}>{`Hoje · ${p.dia}`}</Text>
-          <Text color={c.suave} style={{ fontSize: 13 }}>{p.falta ? `${p.falta} para hoje` : ''}</Text>
+          <Text color={c.texto} maxLines={1} style={{ fontSize: 17, fontWeight: '600' }}>{`Hoje · ${p.dia}`}</Text>
+          <Text color={c.suave} maxLines={1} style={{ fontSize: 13 }}>{p.falta ? `${p.falta} para hoje` : ''}</Text>
         </Row>
         {linhas.length ? (
           linhas.map((l, i) => (
@@ -36,11 +36,11 @@ const HojeW = (p: FotoHoje, env: WidgetEnvironment) => {
           ))
         ) : (
           <Column verticalArrangement={{ spacedBy: 2 }}>
-            <Text color={c.texto} style={{ fontSize: 15, fontWeight: '600' }}>{p.titulo}</Text>
+            <Text color={c.texto} maxLines={1} style={{ fontSize: 15, fontWeight: '600' }}>{p.titulo}</Text>
             <Text color={c.suave} maxLines={2} style={{ fontSize: 13 }}>{p.linha}</Text>
           </Column>
         )}
-        {mais > 0 ? <Text color={c.suave} style={{ fontSize: 13 }}>{`e mais ${mais}`}</Text> : null}
+        {mais > 0 ? <Text color={c.suave} maxLines={1} style={{ fontSize: 13 }}>{`e mais ${mais}`}</Text> : null}
       </Column>
     </Button>
   );
@@ -56,7 +56,7 @@ const HabitoW = (p: FotoHabito, env: WidgetEnvironment) => {
   return (
     <Button {...alvo} colors={{ containerColor: c.fundo }} modifiers={[fillMaxSize(), cornerRadius(24)]}>
       <Column verticalArrangement={{ spacedBy: 6 }} modifiers={[fillMaxSize(), paddingAll(16)]}>
-        <Text color={c.texto} style={{ fontSize: 15, fontWeight: '600' }}>Hábitos de hoje</Text>
+        <Text color={c.texto} maxLines={1} style={{ fontSize: 15, fontWeight: '600' }}>Hábitos de hoje</Text>
         {p.outros.length ? (
           p.outros.map((o, i) => (
             <Column key={`h${i}`} verticalArrangement={{ spacedBy: 4 }} modifiers={[fillMaxWidth()]}>
@@ -68,7 +68,7 @@ const HabitoW = (p: FotoHabito, env: WidgetEnvironment) => {
             </Column>
           ))
         ) : (
-          <Text color={c.suave} style={{ fontSize: 13 }}>Crie um hábito no Eu</Text>
+          <Text color={c.suave} maxLines={1} style={{ fontSize: 13 }}>Crie um hábito no Eu</Text>
         )}
       </Column>
     </Button>
@@ -88,8 +88,8 @@ const ComprasW = (p: FotoCompras, env: WidgetEnvironment) => {
     <Button {...alvo} colors={{ containerColor: c.fundo }} modifiers={[fillMaxSize(), cornerRadius(24)]}>
       <Column verticalArrangement={{ spacedBy: 4 }} modifiers={[fillMaxSize(), paddingAll(16)]}>
         <Row horizontalArrangement="spaceBetween" verticalAlignment="center" modifiers={[fillMaxWidth()]}>
-          <Text color={c.texto} style={{ fontSize: 17, fontWeight: '600' }}>Mercado</Text>
-          <Text color={c.suave} style={{ fontSize: 13 }}>{`${p.n} ${p.n === 1 ? 'item' : 'itens'}`}</Text>
+          <Text color={c.texto} maxLines={1} style={{ fontSize: 17, fontWeight: '600' }}>Mercado</Text>
+          <Text color={c.suave} maxLines={1} style={{ fontSize: 13 }}>{`${p.n} ${p.n === 1 ? 'item' : 'itens'}`}</Text>
         </Row>
         {itens.length ? (
           itens.map((t, i) => (
@@ -98,7 +98,7 @@ const ComprasW = (p: FotoCompras, env: WidgetEnvironment) => {
         ) : (
           <Text color={c.suave} maxLines={2} style={{ fontSize: 13 }}>Nada para comprar. Toque para anotar.</Text>
         )}
-        {mais > 0 ? <Text color={c.suave} style={{ fontSize: 13 }}>{`e mais ${mais}`}</Text> : null}
+        {mais > 0 ? <Text color={c.suave} maxLines={1} style={{ fontSize: 13 }}>{`e mais ${mais}`}</Text> : null}
       </Column>
     </Button>
   );
@@ -114,7 +114,7 @@ const DinheiroW = (p: FotoDinheiro, env: WidgetEnvironment) => {
   return (
     <Button {...alvo} colors={{ containerColor: c.capa }} modifiers={[fillMaxSize(), cornerRadius(24)]}>
       <Column verticalArrangement={{ spacedBy: 2 }} modifiers={[fillMaxSize(), paddingAll(16)]}>
-        <Text color={c.capaTexto} style={{ fontSize: 12, fontWeight: '600' }}>{p.tudoPago ? 'DINHEIRO' : 'FALTA PAGAR'}</Text>
+        <Text color={c.capaTexto} maxLines={1} style={{ fontSize: 12, fontWeight: '600' }}>{p.tudoPago ? 'DINHEIRO' : 'FALTA PAGAR'}</Text>
         <Text color={c.capaTexto} maxLines={1} style={{ fontSize: 28, fontWeight: '700' }}>{p.tudoPago ? 'Tudo pago' : p.valor}</Text>
         <Text color={c.capaTexto} maxLines={1} style={{ fontSize: 13 }}>{p.contas}</Text>
         <Spacer modifiers={[height(8)]} />

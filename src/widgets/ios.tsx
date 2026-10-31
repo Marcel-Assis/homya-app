@@ -3,7 +3,7 @@
    Por isso as cores vêm na foto e os pedaços repetidos moram dentro de cada função. Tocar abre o app no lugar (widgetURL).
    Na tela bloqueada (accessory) o sistema pinta tudo numa cor só: lá vai só o texto e o anel. */
 import { Gauge, HStack, Image, Spacer, Text, VStack } from '@expo/ui/swift-ui';
-import { containerBackground, font, foregroundStyle, gaugeStyle, lineLimit, padding, privacySensitive, tint, widgetURL } from '@expo/ui/swift-ui/modifiers';
+import { containerBackground, font, foregroundStyle, gaugeStyle, layoutPriority, lineLimit, minimumScaleFactor, padding, privacySensitive, tint, widgetURL } from '@expo/ui/swift-ui/modifiers';
 import { createWidget, type WidgetEnvironment } from 'expo-widgets';
 
 import type { FotoCompras, FotoDinheiro, FotoHabito, FotoHoje } from './fotos';
@@ -15,7 +15,7 @@ const HojeW = (p: FotoHoje, env: WidgetEnvironment) => {
   if (!p || !p.cores)
     return (
       <VStack modifiers={[containerBackground({ type: 'hierarchical', style: 'quinary' }, 'widget'), widgetURL('homya:///')]}>
-        <Text modifiers={[font({ size: 14 })]}>Abra o Homya para ver aqui.</Text>
+        <Text modifiers={[font({ size: 14 }), lineLimit(1), minimumScaleFactor(0.75)]}>Abra o Homya para ver aqui.</Text>
       </VStack>
     );
   const c = env.colorScheme === 'dark' ? p.cores.escuro : p.cores.claro;
@@ -33,8 +33,8 @@ const HojeW = (p: FotoHoje, env: WidgetEnvironment) => {
   if (f === 'accessoryRectangular')
     return (
       <VStack alignment="leading" spacing={1} modifiers={[widgetURL(p.url)]}>
-        <Text modifiers={[font({ size: 15, weight: 'semibold' })]}>{p.falta ? `Para hoje: ${p.falta}` : 'Seu dia está livre'}</Text>
-        <Text modifiers={[font({ size: 13 }), lineLimit(1)]}>{espera}</Text>
+        <Text modifiers={[font({ size: 15, weight: 'semibold' }), lineLimit(1), minimumScaleFactor(0.75)]}>{p.falta ? `Para hoje: ${p.falta}` : 'Seu dia está livre'}</Text>
+        <Text modifiers={[font({ size: 13 }), lineLimit(1), minimumScaleFactor(0.75)]}>{espera}</Text>
       </VStack>
     );
 
@@ -48,11 +48,11 @@ const HojeW = (p: FotoHoje, env: WidgetEnvironment) => {
           containerBackground({ type: 'radialGradient', colors: [c.b2, c.b1, c.capa], center: { x: 0.5, y: 1.25 }, startRadius: 0, endRadius: 150 }, 'widget'),
           widgetURL(p.url),
         ]}>
-        <Text modifiers={[font({ size: 12, weight: 'semibold' }), foregroundStyle(c.capaTexto), lineLimit(1)]}>{`HOJE · ${p.dia.toUpperCase()}`}</Text>
-        <Text modifiers={[font({ size: 44, weight: 'bold' }), foregroundStyle(c.capaTexto)]}>{String(p.falta)}</Text>
-        <Text modifiers={[font({ size: 14 }), foregroundStyle(c.capaTexto), lineLimit(1)]}>{p.falta ? (p.venceu ? `para hoje · ${p.venceu}` : 'para hoje') : p.titulo}</Text>
+        <Text modifiers={[font({ size: 12, weight: 'semibold' }), foregroundStyle(c.capaTexto), lineLimit(1), minimumScaleFactor(0.75)]}>{`HOJE · ${p.dia.toUpperCase()}`}</Text>
+        <Text modifiers={[font({ size: 40, weight: 'bold' }), foregroundStyle(c.capaTexto), lineLimit(1), minimumScaleFactor(0.75)]}>{String(p.falta)}</Text>
+        <Text modifiers={[font({ size: 14 }), foregroundStyle(c.capaTexto), lineLimit(1), minimumScaleFactor(0.75)]}>{p.falta ? (p.venceu ? `para hoje · ${p.venceu}` : 'para hoje') : p.titulo}</Text>
         <Spacer />
-        <Text modifiers={[font({ size: 14, weight: 'medium' }), foregroundStyle(c.capaTexto), lineLimit(2)]}>{p.proximo ? `Próximo: ${p.proximo}` : p.linha}</Text>
+        <Text modifiers={[font({ size: 14, weight: 'medium' }), foregroundStyle(c.capaTexto), lineLimit(2), minimumScaleFactor(0.75)]}>{p.proximo ? `Próximo: ${p.proximo}` : p.linha}</Text>
       </VStack>
     );
 
@@ -63,34 +63,34 @@ const HojeW = (p: FotoHoje, env: WidgetEnvironment) => {
   return (
     <VStack alignment="leading" spacing={f === 'systemMedium' ? 6 : 8} modifiers={[containerBackground(c.fundo, 'widget'), widgetURL(p.url)]}>
       <HStack spacing={8}>
-        <Text modifiers={[font({ size: 17, weight: 'semibold' }), foregroundStyle(c.texto)]}>Hoje</Text>
-        <Text modifiers={[font({ size: 13 }), foregroundStyle(c.suave)]}>{p.dia}</Text>
+        <Text modifiers={[font({ size: 17, weight: 'semibold' }), foregroundStyle(c.texto), lineLimit(1), minimumScaleFactor(0.75), layoutPriority(1)]}>Hoje</Text>
+        <Text modifiers={[font({ size: 13 }), foregroundStyle(c.suave), lineLimit(1), minimumScaleFactor(0.75)]}>{p.dia}</Text>
         <Spacer />
-        <Text modifiers={[font({ size: 13 }), foregroundStyle(c.suave)]}>{p.falta ? `${p.falta} para hoje` : ''}</Text>
+        <Text modifiers={[font({ size: 13 }), foregroundStyle(c.suave), lineLimit(1), minimumScaleFactor(0.75)]}>{p.falta ? `${p.falta} para hoje` : ''}</Text>
       </HStack>
       {linhas.length ? (
         linhas.map((l, i) => (
           <HStack key={`l${i}`} spacing={10}>
             <Image systemName="circle" size={18} color={c.suave} />
-            <Text modifiers={[font({ size: 15, weight: 'medium' }), foregroundStyle(c.texto), lineLimit(1)]}>{l.t}</Text>
+            <Text modifiers={[font({ size: 15, weight: 'medium' }), foregroundStyle(c.texto), lineLimit(1), minimumScaleFactor(0.75)]}>{l.t}</Text>
             <Spacer />
-            <Text modifiers={[font({ size: 13 }), foregroundStyle(corDe(l.e)), lineLimit(1)]}>{l.d}</Text>
+            <Text modifiers={[font({ size: 13 }), foregroundStyle(corDe(l.e)), lineLimit(1), minimumScaleFactor(0.75)]}>{l.d}</Text>
           </HStack>
         ))
       ) : (
         <VStack alignment="leading" spacing={2}>
-          <Text modifiers={[font({ size: 15, weight: 'semibold' }), foregroundStyle(c.texto)]}>{p.titulo}</Text>
-          <Text modifiers={[font({ size: 13 }), foregroundStyle(c.suave), lineLimit(2)]}>{p.linha}</Text>
+          <Text modifiers={[font({ size: 15, weight: 'semibold' }), foregroundStyle(c.texto), lineLimit(1), minimumScaleFactor(0.75)]}>{p.titulo}</Text>
+          <Text modifiers={[font({ size: 13 }), foregroundStyle(c.suave), lineLimit(2), minimumScaleFactor(0.75)]}>{p.linha}</Text>
         </VStack>
       )}
-      {mais > 0 ? <Text modifiers={[font({ size: 13 }), foregroundStyle(c.suave)]}>{`e mais ${mais}`}</Text> : null}
+      {mais > 0 ? <Text modifiers={[font({ size: 13 }), foregroundStyle(c.suave), lineLimit(1), minimumScaleFactor(0.75)]}>{`e mais ${mais}`}</Text> : null}
       <Spacer />
       {f !== 'systemMedium' && p.mercado ? (
         <HStack spacing={8}>
           <Image systemName="cart" size={16} color={c.destaque} />
-          <Text modifiers={[font({ size: 15 }), foregroundStyle(c.texto)]}>Mercado</Text>
+          <Text modifiers={[font({ size: 15 }), foregroundStyle(c.texto), lineLimit(1), minimumScaleFactor(0.75), layoutPriority(1)]}>Mercado</Text>
           <Spacer />
-          <Text modifiers={[font({ size: 13 }), foregroundStyle(c.suave), lineLimit(1)]}>{p.mercado}</Text>
+          <Text modifiers={[font({ size: 13 }), foregroundStyle(c.suave), lineLimit(1), minimumScaleFactor(0.75)]}>{p.mercado}</Text>
         </HStack>
       ) : null}
     </VStack>
@@ -104,7 +104,7 @@ const HabitoW = (p: FotoHabito, env: WidgetEnvironment) => {
   if (!p || !p.cores)
     return (
       <VStack modifiers={[containerBackground({ type: 'hierarchical', style: 'quinary' }, 'widget'), widgetURL('homya:///')]}>
-        <Text modifiers={[font({ size: 14 })]}>Abra o Homya para ver aqui.</Text>
+        <Text modifiers={[font({ size: 14 }), lineLimit(1), minimumScaleFactor(0.75)]}>Abra o Homya para ver aqui.</Text>
       </VStack>
     );
   const c = env.colorScheme === 'dark' ? p.cores.escuro : p.cores.claro;
@@ -123,16 +123,16 @@ const HabitoW = (p: FotoHabito, env: WidgetEnvironment) => {
   if (f === 'accessoryRectangular')
     return (
       <VStack alignment="leading" spacing={1} modifiers={[widgetURL(p.url)]}>
-        <Text modifiers={[font({ size: 15, weight: 'semibold' }), lineLimit(1)]}>{h ? h.nome : 'Hábitos'}</Text>
-        <Text modifiers={[font({ size: 13 }), lineLimit(1)]}>{h ? h.texto : vazio}</Text>
+        <Text modifiers={[font({ size: 15, weight: 'semibold' }), lineLimit(1), minimumScaleFactor(0.75)]}>{h ? h.nome : 'Hábitos'}</Text>
+        <Text modifiers={[font({ size: 13 }), lineLimit(1), minimumScaleFactor(0.75)]}>{h ? h.texto : vazio}</Text>
       </VStack>
     );
 
   if (!h)
     return (
       <VStack alignment="leading" spacing={4} modifiers={[containerBackground(c.fundo, 'widget'), widgetURL(p.url)]}>
-        <Text modifiers={[font({ size: 15, weight: 'semibold' }), foregroundStyle(c.texto)]}>Hábitos</Text>
-        <Text modifiers={[font({ size: 13 }), foregroundStyle(c.suave)]}>{vazio}</Text>
+        <Text modifiers={[font({ size: 15, weight: 'semibold' }), foregroundStyle(c.texto), lineLimit(1), minimumScaleFactor(0.75), layoutPriority(1)]}>Hábitos</Text>
+        <Text modifiers={[font({ size: 13 }), foregroundStyle(c.suave), lineLimit(1), minimumScaleFactor(0.75)]}>{vazio}</Text>
         <Spacer />
       </VStack>
     );
@@ -141,26 +141,26 @@ const HabitoW = (p: FotoHabito, env: WidgetEnvironment) => {
     return (
       <VStack spacing={8} modifiers={[containerBackground(c.fundo, 'widget'), widgetURL(h.url)]}>
         <HStack>
-          <Text modifiers={[font({ size: 15, weight: 'semibold' }), foregroundStyle(c.texto), lineLimit(1)]}>{h.nome}</Text>
+          <Text modifiers={[font({ size: 15, weight: 'semibold' }), foregroundStyle(c.texto), lineLimit(1), minimumScaleFactor(0.75)]}>{h.nome}</Text>
           <Spacer />
         </HStack>
         <Gauge value={h.pct} modifiers={[gaugeStyle('circularCapacity'), tint(h.feito ? c.feito : deg)]} currentValueLabel={<Text>{h.feito ? '✓' : `${Math.round(h.pct * 100)}%`}</Text>}>
           <Text>{h.nome}</Text>
         </Gauge>
-        <Text modifiers={[font({ size: 13 }), foregroundStyle(h.feito ? c.feito : c.suave), lineLimit(1)]}>{h.texto}</Text>
+        <Text modifiers={[font({ size: 13 }), foregroundStyle(h.feito ? c.feito : c.suave), lineLimit(2), minimumScaleFactor(0.75)]}>{h.texto}</Text>
       </VStack>
     );
 
   /* médio e grande: os hábitos de hoje, cada um com a barra no degradê */
   return (
     <VStack alignment="leading" spacing={8} modifiers={[containerBackground(c.fundo, 'widget'), widgetURL(p.url)]}>
-      <Text modifiers={[font({ size: 17, weight: 'semibold' }), foregroundStyle(c.texto)]}>Hábitos de hoje</Text>
+      <Text modifiers={[font({ size: 17, weight: 'semibold' }), foregroundStyle(c.texto), lineLimit(1), minimumScaleFactor(0.75), layoutPriority(1)]}>Hábitos de hoje</Text>
       {p.outros.map((o, i) => (
         <VStack key={`h${i}`} alignment="leading" spacing={4}>
           <HStack>
-            <Text modifiers={[font({ size: 15 }), foregroundStyle(c.texto), lineLimit(1)]}>{o.nome}</Text>
+            <Text modifiers={[font({ size: 15 }), foregroundStyle(c.texto), lineLimit(1), minimumScaleFactor(0.75)]}>{o.nome}</Text>
             <Spacer />
-            <Text modifiers={[font({ size: 13 }), foregroundStyle(o.feito ? c.feito : c.suave)]}>{o.texto}</Text>
+            <Text modifiers={[font({ size: 13 }), foregroundStyle(o.feito ? c.feito : c.suave), lineLimit(1), minimumScaleFactor(0.75)]}>{o.texto}</Text>
           </HStack>
           <Gauge value={o.pct} modifiers={[gaugeStyle('linearCapacity'), tint(o.feito ? c.feito : deg)]}>
             <Text>{o.nome}</Text>
@@ -179,7 +179,7 @@ const ComprasW = (p: FotoCompras, env: WidgetEnvironment) => {
   if (!p || !p.cores)
     return (
       <VStack modifiers={[containerBackground({ type: 'hierarchical', style: 'quinary' }, 'widget'), widgetURL('homya:///')]}>
-        <Text modifiers={[font({ size: 14 })]}>Abra o Homya para ver aqui.</Text>
+        <Text modifiers={[font({ size: 14 }), lineLimit(1), minimumScaleFactor(0.75)]}>Abra o Homya para ver aqui.</Text>
       </VStack>
     );
   const c = env.colorScheme === 'dark' ? p.cores.escuro : p.cores.claro;
@@ -190,8 +190,8 @@ const ComprasW = (p: FotoCompras, env: WidgetEnvironment) => {
   if (f === 'accessoryRectangular' || f === 'accessoryCircular')
     return (
       <VStack alignment="leading" spacing={1} modifiers={[widgetURL(p.url)]}>
-        <Text modifiers={[font({ size: 15, weight: 'semibold' })]}>Mercado</Text>
-        <Text modifiers={[font({ size: 13 }), lineLimit(1)]}>{p.n ? nTxt : 'Lista vazia'}</Text>
+        <Text modifiers={[font({ size: 15, weight: 'semibold' }), lineLimit(1), minimumScaleFactor(0.75), layoutPriority(1)]}>Mercado</Text>
+        <Text modifiers={[font({ size: 13 }), lineLimit(1), minimumScaleFactor(0.75)]}>{p.n ? nTxt : 'Lista vazia'}</Text>
       </VStack>
     );
 
@@ -202,23 +202,23 @@ const ComprasW = (p: FotoCompras, env: WidgetEnvironment) => {
     <VStack alignment="leading" spacing={f === 'systemSmall' ? 4 : 6} modifiers={[containerBackground(c.fundo, 'widget'), widgetURL(p.url)]}>
       <HStack spacing={8}>
         <Image systemName="cart" size={16} color={c.destaque} />
-        <Text modifiers={[font({ size: 17, weight: 'semibold' }), foregroundStyle(c.texto)]}>Mercado</Text>
+        <Text modifiers={[font({ size: 17, weight: 'semibold' }), foregroundStyle(c.texto), lineLimit(1), minimumScaleFactor(0.75), layoutPriority(1)]}>Mercado</Text>
         <Spacer />
-        {f !== 'systemSmall' ? <Text modifiers={[font({ size: 13 }), foregroundStyle(c.suave)]}>{nTxt}</Text> : null}
+        {f !== 'systemSmall' ? <Text modifiers={[font({ size: 13 }), foregroundStyle(c.suave), lineLimit(1), minimumScaleFactor(0.75)]}>{nTxt}</Text> : null}
       </HStack>
-      {f === 'systemSmall' ? <Text modifiers={[font({ size: 28, weight: 'bold' }), foregroundStyle(c.texto)]}>{String(p.n)}</Text> : null}
+      {f === 'systemSmall' ? <Text modifiers={[font({ size: 28, weight: 'bold' }), foregroundStyle(c.texto), lineLimit(1), minimumScaleFactor(0.75)]}>{String(p.n)}</Text> : null}
       {itens.length ? (
         itens.map((t, i) => (
           <HStack key={`c${i}`} spacing={8}>
             {f === 'systemSmall' ? null : <Image systemName="circle" size={16} color={c.suave} />}
-            <Text modifiers={[font({ size: 14 }), foregroundStyle(c.texto), lineLimit(1)]}>{t}</Text>
+            <Text modifiers={[font({ size: 14 }), foregroundStyle(c.texto), lineLimit(1), minimumScaleFactor(0.75)]}>{t}</Text>
             <Spacer />
           </HStack>
         ))
       ) : (
-        <Text modifiers={[font({ size: 13 }), foregroundStyle(c.suave), lineLimit(2)]}>Nada para comprar. Toque para anotar.</Text>
+        <Text modifiers={[font({ size: 13 }), foregroundStyle(c.suave), lineLimit(2), minimumScaleFactor(0.75)]}>Nada para comprar. Toque para anotar.</Text>
       )}
-      {mais > 0 ? <Text modifiers={[font({ size: 13 }), foregroundStyle(c.suave)]}>{`e mais ${mais}`}</Text> : null}
+      {mais > 0 ? <Text modifiers={[font({ size: 13 }), foregroundStyle(c.suave), lineLimit(1), minimumScaleFactor(0.75)]}>{`e mais ${mais}`}</Text> : null}
       <Spacer />
     </VStack>
   );
@@ -231,7 +231,7 @@ const DinheiroW = (p: FotoDinheiro, env: WidgetEnvironment) => {
   if (!p || !p.cores)
     return (
       <VStack modifiers={[containerBackground({ type: 'hierarchical', style: 'quinary' }, 'widget'), widgetURL('homya:///')]}>
-        <Text modifiers={[font({ size: 14 })]}>Abra o Homya para ver aqui.</Text>
+        <Text modifiers={[font({ size: 14 }), lineLimit(1), minimumScaleFactor(0.75)]}>Abra o Homya para ver aqui.</Text>
       </VStack>
     );
   const c = env.colorScheme === 'dark' ? p.cores.escuro : p.cores.claro;
@@ -241,8 +241,8 @@ const DinheiroW = (p: FotoDinheiro, env: WidgetEnvironment) => {
   if (f === 'accessoryRectangular' || f === 'accessoryCircular')
     return (
       <VStack alignment="leading" spacing={1} modifiers={[widgetURL(p.url)]}>
-        <Text modifiers={[font({ size: 15, weight: 'semibold' })]}>{p.tudoPago ? 'Tudo pago' : 'Falta pagar'}</Text>
-        <Text modifiers={[font({ size: 13 }), lineLimit(1)]}>{p.urgente || p.contas}</Text>
+        <Text modifiers={[font({ size: 15, weight: 'semibold' }), lineLimit(1), minimumScaleFactor(0.75)]}>{p.tudoPago ? 'Tudo pago' : 'Falta pagar'}</Text>
+        <Text modifiers={[font({ size: 13 }), lineLimit(1), minimumScaleFactor(0.75)]}>{p.urgente || p.contas}</Text>
       </VStack>
     );
 
@@ -254,12 +254,12 @@ const DinheiroW = (p: FotoDinheiro, env: WidgetEnvironment) => {
         containerBackground({ type: 'radialGradient', colors: [c.b4, c.b2, c.capa], center: { x: 0.5, y: 1.25 }, startRadius: 0, endRadius: 150 }, 'widget'),
         widgetURL(p.url),
       ]}>
-      <Text modifiers={[font({ size: 12, weight: 'semibold' }), foregroundStyle(c.capaTexto)]}>{p.tudoPago ? 'DINHEIRO' : 'FALTA PAGAR'}</Text>
-      <Text modifiers={[font({ size: 28, weight: 'bold' }), foregroundStyle(c.capaTexto), privacySensitive(), lineLimit(1)]}>{p.tudoPago ? 'Tudo pago' : p.valor}</Text>
-      <Text modifiers={[font({ size: 13 }), foregroundStyle(c.capaTexto), lineLimit(1)]}>{p.contas}</Text>
+      <Text modifiers={[font({ size: 12, weight: 'semibold' }), foregroundStyle(c.capaTexto), lineLimit(1), minimumScaleFactor(0.75)]}>{p.tudoPago ? 'DINHEIRO' : 'FALTA PAGAR'}</Text>
+      <Text modifiers={[font({ size: 28, weight: 'bold' }), foregroundStyle(c.capaTexto), privacySensitive(), lineLimit(1), minimumScaleFactor(0.75)]}>{p.tudoPago ? 'Tudo pago' : p.valor}</Text>
+      <Text modifiers={[font({ size: 13 }), foregroundStyle(c.capaTexto), lineLimit(1), minimumScaleFactor(0.75)]}>{p.contas}</Text>
       <Spacer />
-      {p.urgente ? <Text modifiers={[font({ size: 14, weight: 'medium' }), foregroundStyle(c.capaTexto), lineLimit(2)]}>{p.urgente}</Text> : null}
-      {f !== 'systemSmall' ? <Text modifiers={[font({ size: 13 }), foregroundStyle(c.capaTexto), padding({ top: 2 })]}>Toque para ver as contas</Text> : null}
+      {p.urgente ? <Text modifiers={[font({ size: 14, weight: 'medium' }), foregroundStyle(c.capaTexto), lineLimit(2), minimumScaleFactor(0.75)]}>{p.urgente}</Text> : null}
+      {f !== 'systemSmall' ? <Text modifiers={[font({ size: 13 }), foregroundStyle(c.capaTexto), padding({ top: 2 }), lineLimit(1), minimumScaleFactor(0.75)]}>Toque para ver as contas</Text> : null}
     </VStack>
   );
 };
