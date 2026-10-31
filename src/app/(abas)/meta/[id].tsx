@@ -1,6 +1,5 @@
 /* A página da meta (Gus, 30/10): a capa com o % geral, a data e o porquê; Partes (uma linha por parte, com a barra e o %, que abre
-   o que ela já é no app: o objetivo, o projeto, o hábito), Trilha (as paradas do caminho, do que já foi feito ao que falta) e
-   Ritmo (o % semana a semana contra a linha ideal e, por parte, se está no ritmo ou perdendo ritmo; o gráfico é do Plus). */
+   o que ela já é no app: o objetivo, o projeto, o hábito),    Ritmo (o % semana a semana contra a linha ideal e, por parte, se está no ritmo ou perdendo ritmo; o gráfico é do Plus). */
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -14,6 +13,7 @@ import {
   GraduationCap,
   PiggyBank,
   Plus,
+  Receipt,
   Repeat,
   Salad,
   Scale,
@@ -23,11 +23,13 @@ import {
   type LucideIcon,
 } from 'lucide-react-native';
 
-import { Barra, CaixaDoIcone, Campo, Capa, Escolha, Grupo, Icone, Linha, QuemVe, Segmentado, Texto, useAberta, useAviso, Vazio } from '@/components/ui';
+import { Barra, Botao, CaixaDoIcone, Campo, Capa, Escolha, Grupo, Icone, Linha, QuemVe, Segmentado, Texto, useAberta, useAviso, Vazio } from '@/components/ui';
+import { novoId } from '@/dados/fila';
 import { Janela } from '@/components/ui/Janela';
 import { DicaUmaVez } from '@/components/ui/Dica';
+import { ListaOrdenar } from '@/components/ui/Ordenar';
 import { Tela } from '@/components/ui/Tela';
-import { EditarParte, parteVazia, paraNova, TiposDeParte, type Editavel } from '@/components/metas/Modelos';
+import { EditarParte, nomeDoPeso, parteVazia, paraNova, TiposDeParte, type Editavel } from '@/components/metas/Modelos';
 import { useDados } from '@/dados/dados';
 import { useGravarMeta, useMetas, useMeus } from '@/dados/metas';
 import type { Habito } from '@/dados/regras/habitos/base';
@@ -35,16 +37,21 @@ import {
   conferirMeta,
   lerParte,
   partesDe,
+  passosDe,
+  trilhaDaMeta,
   PRAZOS,
   prazoDe,
+  estadoDaMeta,
+  NOME_DO_ESTADO,
+  passoDaParte,
   progressoDaMeta,
   quandoDaMeta,
   ritmoDaMeta,
-  trilhaDaMeta,
   type CfgMeta,
   type EstadoRitmo,
   type Fontes,
   type LeituraParte,
+  type LeituraPasso,
   type Parte,
 } from '@/dados/regras/metas';
 import { lerNumero } from '@/dados/regras/habitos/base';
@@ -56,12 +63,12 @@ import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop, Text as SvgText } 
 import { cn } from '@/lib/cn';
 import { curto, hojeStr } from '@/lib/datas';
 
-type Secao = 'partes' | 'trilha' | 'ritmo';
+type Secao = 'trilha' | 'ritmo';
 
 export default function PaginaMeta() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { metas, fontes } = useMetas();
-  const [sec, setSec] = useState<Secao>('partes');
+  const [sec, setSec] = useState<Secao>('trilha');
   const [editar, setEditar] = useState(false);
   const m = metas.find(x => x.id === id);
   const voltar: [string, '/metas'] = ['Metas', '/metas'];
@@ -90,7 +97,6 @@ export default function PaginaMeta() {
         <Segmentado
           rotulo="Seções da meta"
           opcoes={[
-            ['partes', 'Partes'],
             ['trilha', 'Trilha'],
             ['ritmo', 'Ritmo'],
           ]}
@@ -98,33 +104,75 @@ export default function PaginaMeta() {
           aoMudar={setSec}
         />
       </View>
-      {sec === 'partes' ? <Partes m={m} f={fontes} /> : sec === 'trilha' ? <Trilha m={m} f={fontes} /> : <Ritmo m={m} f={fontes} />}
+      {sec === 'trilha' ? <Trilha m={m} f={fontes} /> : <Ritmo m={m} f={fontes} />}
       <JanelaEditar m={m} aberta={editar} aoFechar={() => setEditar(false)} />
     </Tela>
   );
 }
 
+/* a capa (curadoria 31/10): o %, a barra com o traço de onde deveria estar hoje (a linha do ritmo do Strides), o estado em
+   palavras e o porquê. "Como chegamos a 35%" abre a conta, parte por parte (no Griply a conta não aparece, e é a queixa mais comum) */
 function CapaDaMeta({ m, f }: { m: Habito; f: Fontes }) {
-  const P = progressoDaMeta(m, f);
+  const E = estadoDaMeta(m, f, hojeStr());
   const q = quandoDaMeta(m.due, hojeStr());
   const porque = (m.cfg as CfgMeta | null)?.porque;
+  const [conta, setConta] = useState(false);
+  const pct = Math.round(E.pct * 100);
+  const frase =
+    E.estado === 'sem data'
+      ? 'Dê uma data para ver o ritmo.'
+      : E.estado === 'feita'
+        ? 'Meta concluída!'
+        : `${NOME_DO_ESTADO[E.estado]} · o ideal hoje é ${Math.round((E.ideal ?? 0) * 100)}%`;
   return (
     <Capa className="mb-5">
       <Texto estilo="rotulo" className="text-capa-texto opacity-75">
         {q ? `${q.ate} · ${q.falta}` : 'Sem data'}
       </Texto>
       <Texto estilo="tituloGrande" className="mt-2 text-capa-texto" numberOfLines={1}>
-        {`${Math.round(P.pct * 100)}%`}
+        {`${pct}%`}
       </Texto>
       <View className="mt-3">
-        <Barra pct={P.pct} rotulo={`${m.title}: ${Math.round(P.pct * 100)}%`} cor={P.pct >= 1 ? 'success' : 'grafico-1'} sobreCapa />
+        <Barra pct={E.pct} rotulo={`${m.title}: ${pct}%`} cor={E.pct >= 1 ? 'success' : 'grafico-1'} sobreCapa marca={E.ideal} />
       </View>
+      <Texto estilo="detalhe" className="mt-3 font-semi text-capa-texto">
+        {frase}
+      </Texto>
       {porque ? (
-        <Texto estilo="detalhe" className="mt-3 text-capa-texto opacity-80" numberOfLines={2}>
+        <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80" numberOfLines={2}>
           {`Por quê: ${porque}`}
         </Texto>
       ) : null}
+      <Pressable accessibilityRole="button" onPress={() => setConta(true)} className="mt-1 min-h-toque justify-center self-start">
+        <Texto estilo="detalhe" className="text-capa-texto underline">
+          {`Como chegamos a ${pct}%`}
+        </Texto>
+      </Pressable>
+      <JanelaConta m={m} f={f} aberta={conta} aoFechar={() => setConta(false)} />
     </Capa>
+  );
+}
+
+/* a conta do %: cada parte com o % dela e o quanto vale; o geral é a média com esses pesos */
+function JanelaConta({ m, f, aberta, aoFechar }: { m: Habito; f: Fontes; aberta: boolean; aoFechar: () => void }) {
+  const P = progressoDaMeta(m, f);
+  const soma = P.partes.reduce((s, x) => s + (x.p.peso ?? 1), 0) || 1;
+  return (
+    <Janela aberta={aberta} titulo="Como chegamos ao %" aoFechar={aoFechar}>
+      <Grupo
+        rotulo="Cada parte"
+        nota="Cada parte conta o quanto já andou, mesmo sem terminar (30 de 60 dias é 50%), e soma a parte dela no %. Todas valem igual; a mais importante pode valer 2×, em Editar › a parte.">
+        {P.partes.map(x => (
+          <Linha
+            key={x.p.k + x.p.id}
+            titulo={x.titulo}
+            detalhe={[`${x.texto} (${Math.round(x.pct * 100)}%)`, nomeDoPeso(x.p.peso)].filter(Boolean).join(' · ')}
+            valor={`+${Math.round(((x.pct * (x.p.peso ?? 1)) / soma) * 100)}%`}
+          />
+        ))}
+        <Linha titulo="A meta" valor={`${Math.round(P.pct * 100)}%`} />
+      </Grupo>
+    </Janela>
   );
 }
 
@@ -134,6 +182,8 @@ const iconeDa = (x: LeituraParte, f: Fontes): LucideIcon =>
     ? x.p.id === 'mercado'
       ? ShoppingCart
       : Wallet
+    : x.p.k === 'conta'
+    ? Receipt
     : x.p.k === 'objetivo'
     ? PiggyBank
     : x.p.k === 'projeto'
@@ -144,93 +194,286 @@ const iconeDa = (x: LeituraParte, f: Fontes): LucideIcon =>
           ? Flag
           : (h => (h?.kind === 'number' && h.unit === 'min' ? Smartphone : (ICONE_DO_TIPO[h?.kind ?? ''] ?? Repeat)))(f.habitos.find(h => h.id === x.p.id));
 
-function Partes({ m, f }: { m: Habito; f: Fontes }) {
+/* a linha de uma parte (um item do passo): o ícone (o marco é um círculo de marcar), o nome, o %, o detalhe com o passo até a
+   data e a barra com o traço do ritmo */
+/* compacta: dentro do passo de agora, na trilha (sem a caixa do ícone, alinhada ao nome do passo) */
+function LinhaParte({ x, m, f, ideal, aoTocar, compacta }: { x: LeituraParte; m: Habito; f: Fontes; ideal: number | null; aoTocar: () => void; compacta?: boolean }) {
+  const pct = Math.round(x.pct * 100);
+  const passo = passoDaParte(x, m.due);
+  const peso = nomeDoPeso(x.p.peso);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={x.p.k === 'marco' ? `${x.titulo}: ${x.texto}. Toque para ${x.p.feito ? 'desmarcar' : 'marcar como feito'}` : `${x.titulo}, ${x.texto}, ${pct}%`}
+      onPress={aoTocar}
+      className={cn('min-h-toque flex-row items-center gap-3', compacta ? 'py-2' : 'px-4 py-3')}>
+      {(ic => (compacta ? ic : <CaixaDoIcone>{ic}</CaixaDoIcone>))(
+        x.p.k === 'marco' ? (
+          <View className={cn('h-6 w-6 items-center justify-center rounded-full border-2', x.p.feito ? 'border-success bg-success' : 'border-primary')}>
+            {x.p.feito ? <Icone icone={Check} tamanho={14} cor="background" /> : null}
+          </View>
+        ) : (
+          <Icone icone={iconeDa(x, f)} tamanho={20} cor="destaque" />
+        ),
+      )}
+      <View className="flex-1 gap-1">
+        <View className="flex-row items-baseline justify-between gap-2">
+          <Texto className="flex-1" numberOfLines={1}>
+            {x.titulo}
+          </Texto>
+          <Texto estilo="detalhe" className={cn('font-semi', x.pct >= 1 ? 'text-success' : 'text-foreground')}>
+            {x.pct >= 1 ? 'feito' : `${pct}%`}
+          </Texto>
+        </View>
+        <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
+          {[x.texto, passo ?? x.onde, peso].filter(Boolean).join(' · ')}
+        </Texto>
+        {x.p.k === 'marco' || x.p.k === 'tarefa' || x.p.k === 'conta' ? null : (
+          <Barra pct={x.pct} rotulo={`${x.titulo}: ${pct}%`} cor={x.pct >= 1 ? 'success' : 'grafico-1'} marca={ideal} />
+        )}
+      </View>
+    </Pressable>
+  );
+}
+
+/* o detalhe do passo na trilha: onde a pessoa está, o que foi feito antes da hora e quanto falta nos outros */
+function detalheDoPasso(x: LeituraPasso) {
+  const feitos = x.itens.filter(y => y.pct >= 1).length;
+  const faltam = x.itens.length - feitos;
+  const itens =
+    x.itens.length > 1 ? (x.estado === 'agora' ? (faltam === 1 ? 'falta 1 item' : `faltam ${faltam} itens`) : `${feitos} de ${x.itens.length} itens`) : x.itens.length ? x.itens[0].texto : x.estado === 'agora' ? 'toque para marcar' : '';
+  if (x.estado === 'agora') return `Você está aqui${itens ? ` · ${itens}` : ''}`;
+  if (x.estado === 'adiantado') return 'Feito antes da hora';
+  if (x.estado === 'feito') return x.itens.length > 1 ? `${x.itens.length} itens feitos` : 'feito';
+  return [itens, x.pct > 0 ? `${Math.round(x.pct * 100)}%` : null].filter(Boolean).join(' · ');
+}
+
+/* a Trilha (Gus, 31/10: "gostei muito e queria que fosse o padrão"): a meta é um passo a passo, de cima para baixo, e cada passo
+   junta o que leva até ele (tarefas, contas, hábitos, objetivos, marcos). O passo de agora abre os itens ali mesmo; tocar num
+   passo abre a página dele. Passo feito antes de um que vem antes fica com o ✓ e "Feito antes da hora", e o caminho só pinta de
+   verde até o primeiro que falta, para não parecer que a pessoa pulou um passo */
+function Trilha({ m, f }: { m: Habito; f: Fontes }) {
   const router = useRouter();
   const aviso = useAviso();
-  const meus = useMeus();
-  const { marcarMarco, adicionarParte } = useGravarMeta();
-  /* a parte nova: primeiro o tipo ('tipo'), depois a página dela */
-  const [nova, setNova] = useState<Editavel | 'tipo' | null>(null);
-  const P = progressoDaMeta(m, f);
-  /* o marco se marca aqui mesmo (não mora em outra aba); o resto abre onde ele mora */
-  const tocar = (x: LeituraParte) => {
+  const { marcarMarco, marcarPasso, mudarTrilha } = useGravarMeta();
+  const E = estadoDaMeta(m, f, hojeStr());
+  const T = trilhaDaMeta(m, f);
+  const q = quandoDaMeta(m.due, hojeStr());
+  const [aberto, setAberto] = useState<string | null>(null);
+  const [novo, setNovo] = useState<string | null>(null);
+  const feitos = T.filter(x => x.pct >= 1).length;
+  const tocarParte = (x: LeituraParte) => {
     if (x.p.k === 'marco') {
       const volta = marcarMarco(m, x.p.id);
       return aviso(x.p.feito ? `Desmarcado: ${x.titulo}` : `Feito: ${x.titulo}`, { desfazer: volta });
     }
     if (x.rota) router.push(x.rota as never);
   };
+  /* o passo sem itens se marca tocando no círculo */
+  const tocarPasso = (x: LeituraPasso) => {
+    if (x.passo && !x.itens.length) {
+      const volta = marcarPasso(m, x.passo.id);
+      return aviso(x.pct >= 1 ? `Desmarcado: ${x.titulo}` : `Feito: ${x.titulo}`, { desfazer: volta });
+    }
+    if (!x.passo && x.itens.length === 1) return tocarParte(x.itens[0]);
+    setAberto(x.id);
+  };
+  /* o caminho fica verde até o primeiro passo que falta */
+  const ate = T.findIndex(x => x.pct < 1);
   return (
     <>
-      <DicaUmaVez chave="dicametas" texto="O que você registra em Eu, Dinheiro e Tarefas soma aqui sozinho. O marco você marca tocando nele, nesta lista." />
-      <Grupo rotulo="O que leva até lá">
-        {P.partes.map(x => {
-          const pct = Math.round(x.pct * 100);
-          return (
-            <Pressable
-              key={x.p.k + x.p.id}
-              accessibilityRole="button"
-              accessibilityLabel={
-                x.p.k === 'marco' ? `${x.titulo}: ${x.texto}. Toque para ${x.p.feito ? 'desmarcar' : 'marcar como feito'}` : `${x.titulo}, ${x.texto}, ${pct}%`
-              }
-              onPress={() => tocar(x)}
-              className="min-h-toque flex-row items-center gap-3 px-4 py-3">
-              <CaixaDoIcone>
-                {x.p.k === 'marco' ? (
-                  <View className={cn('h-6 w-6 items-center justify-center rounded-full border-2', x.p.feito ? 'border-success bg-success' : 'border-primary')}>
-                    {x.p.feito ? <Icone icone={Check} tamanho={14} cor="background" /> : null}
-                  </View>
-                ) : (
-                  <Icone icone={iconeDa(x, f)} tamanho={20} cor="destaque" />
-                )}
-              </CaixaDoIcone>
-              <View className="flex-1 gap-1">
-                <View className="flex-row items-baseline justify-between gap-2">
-                  <Texto className="flex-1" numberOfLines={1}>
-                    {x.titulo}
-                  </Texto>
-                  <Texto estilo="detalhe" className={cn('font-semi', x.pct >= 1 ? 'text-success' : 'text-foreground')}>
-                    {x.pct >= 1 ? 'feito' : `${pct}%`}
-                  </Texto>
+      <DicaUmaVez chave="dicatrilha" texto="Cada passo junta o que leva até ele. O que você registra em Eu, Dinheiro e Tarefas soma sozinho; o marco você marca tocando nele." />
+      <Grupo rotulo={`${feitos} de ${T.length} passos`}>
+        <View className="px-4 pt-3">
+          {T.map((x, i) => {
+            const verde = ate < 0 || i < ate;
+            const ok = x.pct >= 1;
+            return (
+              <View key={x.id} className="flex-row gap-3">
+                <View className="w-11 items-center">
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`${x.titulo}: ${detalheDoPasso(x)}`}
+                    onPress={() => tocarPasso(x)}
+                    className="min-h-toque min-w-toque items-center justify-center">
+                    <View
+                      className={cn(
+                        'h-8 w-8 items-center justify-center rounded-full border-2',
+                        ok ? 'border-success bg-success' : x.estado === 'agora' ? 'border-primary bg-secondary' : 'border-border bg-card',
+                      )}>
+                      {ok ? (
+                        <Icone icone={Check} tamanho={16} cor="background" />
+                      ) : x.estado === 'agora' ? (
+                        <View className="h-3 w-3 rounded-full bg-primary" />
+                      ) : (
+                        <Texto estilo="detalhe" tom="suave">
+                          {String(i + 1)}
+                        </Texto>
+                      )}
+                    </View>
+                  </Pressable>
+                  {i < T.length - 1 ? <View className={cn('w-0.5 flex-1', verde ? 'bg-success' : 'bg-border')} style={{ minHeight: 14 }} /> : null}
                 </View>
-                <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
-                  {`${x.texto} · ${x.onde}`}
-                </Texto>
-                <Barra pct={x.pct} rotulo={`${x.titulo}: ${pct}%`} cor={x.pct >= 1 ? 'success' : 'grafico-1'} />
+                <View className="flex-1 pb-4">
+                  <Pressable accessibilityRole="button" onPress={() => setAberto(x.id)} className="min-h-toque justify-center">
+                    <View className="flex-row items-baseline justify-between gap-2">
+                      <Texto numberOfLines={2} tom={ok && x.estado === 'feito' ? 'suave' : 'normal'} className={cn('flex-1', x.estado === 'agora' && 'font-semi')}>
+                        {x.titulo}
+                      </Texto>
+                      {!ok && x.pct > 0 && x.estado === 'agora' ? (
+                        <Texto estilo="detalhe" className="font-semi">
+                          {`${Math.round(x.pct * 100)}%`}
+                        </Texto>
+                      ) : null}
+                    </View>
+                    <Texto
+                      estilo="detalhe"
+                      tom={x.estado === 'agora' ? 'destaque' : x.estado === 'adiantado' ? 'feito' : 'suave'}
+                      numberOfLines={1}>
+                      {detalheDoPasso(x)}
+                    </Texto>
+                  </Pressable>
+                  {/* o passo de agora mostra o que mora nele, para agir sem abrir nada */}
+                  {x.estado === 'agora' && x.passo && x.itens.length ? (
+                    <View className="mt-1">
+                      {[...x.itens.filter(y => y.pct < 1), ...x.itens.filter(y => y.pct >= 1)].map((y, j) => (
+                        <LinhaParte key={y.p.k + y.p.id + j} x={y} m={m} f={f} ideal={E.ideal} aoTocar={() => tocarParte(y)} compacta />
+                      ))}
+                    </View>
+                  ) : null}
+                </View>
               </View>
-            </Pressable>
-          );
-        })}
+            );
+          })}
+          <View className="flex-row items-center gap-3 pb-4">
+            <View className="w-11 items-center">
+              <Icone icone={Flag} tamanho={22} cor="destaque" />
+            </View>
+            <Texto className="flex-1 font-semi">{q ? `Chegada: ${q.ate.replace('até ', '')}` : 'Chegada'}</Texto>
+          </View>
+        </View>
       </Grupo>
-      <Grupo nota="Ligue um objetivo de Dinheiro, um projeto ou um hábito que você já tem, crie um novo ou um marco só da meta, como “Passaporte”.">
-        <Linha titulo="Adicionar parte" icone={Plus} aoTocar={() => setNova('tipo')} />
+      <Grupo nota="Um passo junta o que leva até ele: tarefas, contas, hábitos, objetivos de Dinheiro e marcos. Dá para fazer um passo antes do outro; o ✓ fica e o “Você está aqui” continua no primeiro que falta.">
+        <Linha titulo="Adicionar passo" icone={Plus} aoTocar={() => setNovo('')} />
       </Grupo>
+      <Janela aberta={novo != null} titulo="Novo passo" aoFechar={() => setNovo(null)}>
+        <Campo rotulo="Nome do passo" value={novo ?? ''} onChangeText={setNovo} placeholder="Ex.: Tirar os documentos" maxLength={60} />
+        <Botao
+          titulo="Adicionar passo"
+          onPress={() => {
+            const t = (novo ?? '').trim();
+            if (!t) return aviso('Dê um nome ao passo, como “Tirar os documentos”.');
+            const volta = mudarTrilha(m, [...passosDe(m), { id: novoId(), t: t.slice(0, 60), feito: null }]);
+            setNovo(null);
+            aviso(`Passo adicionado: ${t}`, { desfazer: volta });
+          }}
+        />
+      </Janela>
+      <PaginaPasso m={m} f={f} id={aberto} aoFechar={() => setAberto(null)} />
+    </>
+  );
+}
+
+/* a página do passo: o % dele, o que mora nele (com o mesmo toque da trilha), adicionar um item (o mesmo "Nova parte": tarefa,
+   conta, hábito, objetivo, marco), marcar o passo sem itens e tirar o passo (os itens continuam na meta, cada um como um passo) */
+function PaginaPasso({ m, f, id, aoFechar }: { m: Habito; f: Fontes; id: string | null; aoFechar: () => void }) {
+  const router = useRouter();
+  const aviso = useAviso();
+  const meus = useMeus();
+  const { marcarMarco, marcarPasso, adicionarParte, mudarTrilha } = useGravarMeta();
+  const [nova, setNova] = useState<Editavel | 'tipo' | null>(null);
+  const E = estadoDaMeta(m, f, hojeStr());
+  const x = trilhaDaMeta(m, f).find(y => y.id === id);
+  const fechar = () => (setNova(null), aoFechar());
+  if (!x) return null;
+  const tocarParte = (y: LeituraParte) => {
+    if (y.p.k === 'marco') {
+      const volta = marcarMarco(m, y.p.id);
+      return aviso(y.p.feito ? `Desmarcado: ${y.titulo}` : `Feito: ${y.titulo}`, { desfazer: volta });
+    }
+    if (y.rota) (fechar(), router.push(y.rota as never));
+  };
+  if (nova)
+    return (
       <Janela
-        aberta={!!nova}
-        titulo={nova === 'tipo' || !nova ? 'Nova parte' : nova.t || 'Nova parte'}
-        aoFechar={() => setNova(null)}
-        aoVoltar={nova && nova !== 'tipo' ? () => setNova('tipo') : undefined}>
+        aberta
+        titulo={nova === 'tipo' ? 'Novo item do passo' : nova.t || 'Novo item'}
+        aoFechar={fechar}
+        aoVoltar={() => setNova(nova === 'tipo' ? null : 'tipo')}>
         {nova === 'tipo' ? (
           <TiposDeParte aoEscolher={(liga, como) => setNova(parteVazia(liga, como))} />
-        ) : nova ? (
+        ) : (
           <EditarParte
             p={nova}
             meus={meus}
             due={m.due}
-            pronto="Adicionar parte"
-            aoMudar={x => setNova(v => (v && v !== 'tipo' ? { ...v, ...x } : v))}
+            pronto="Adicionar ao passo"
+            aoMudar={v => setNova(a => (a && a !== 'tipo' ? { ...a, ...v } : a))}
             aoPronto={fim => {
               const n = paraNova(fim, meus);
               const e = conferirMeta(m.title, [n]);
               if (e) return aviso(e.frase);
-              const r = adicionarParte(m, n);
+              const r = adicionarParte(m, n, x.passo?.id);
               setNova(null);
-              if (r) aviso(`Parte adicionada: ${n.t.trim()}${r.onde ? ` · está também em ${r.onde}` : ''}`, { desfazer: r.desfazer });
+              if (r) aviso(`Adicionado a ${x.titulo}: ${n.t.trim()}${r.onde ? ` · está também em ${r.onde}` : ''}`, { desfazer: r.desfazer });
             }}
           />
-        ) : null}
+        )}
       </Janela>
-    </>
+    );
+  const pct = Math.round(x.pct * 100);
+  return (
+    <Janela aberta titulo={x.titulo} aoFechar={fechar}>
+      <View className="mb-5 px-1">
+        <View className="mb-2 flex-row items-baseline justify-between">
+          <Texto estilo="titulo">{x.pct >= 1 ? 'Passo feito' : `${pct}%`}</Texto>
+          <Texto estilo="detalhe" tom={x.estado === 'adiantado' ? 'feito' : 'suave'}>
+            {detalheDoPasso(x)}
+          </Texto>
+        </View>
+        <Barra pct={x.pct} rotulo={`${x.titulo}: ${pct}%`} cor={x.pct >= 1 ? 'success' : 'grafico-1'} />
+      </View>
+      {x.itens.length ? (
+        <Grupo rotulo="O que leva até este passo">
+          {[...x.itens.filter(y => y.pct < 1), ...x.itens.filter(y => y.pct >= 1)].map(y => (
+            <LinhaParte key={y.p.k + y.p.id} x={y} m={m} f={f} ideal={E.ideal} aoTocar={() => tocarParte(y)} />
+          ))}
+        </Grupo>
+      ) : null}
+      {x.passo ? (
+        <Grupo nota={x.itens.length ? 'O passo fica feito quando tudo o que mora nele termina.' : 'Sem itens, o passo fica feito quando você marca.'}>
+          <Linha titulo="Adicionar ao passo" icone={Plus} aoTocar={() => setNova('tipo')} />
+          {!x.itens.length ? (
+            <Linha
+              titulo={x.pct >= 1 ? 'Desmarcar o passo' : 'Marcar como feito'}
+              icone={Check}
+              aoTocar={() => {
+                const volta = marcarPasso(m, x.passo!.id);
+                aviso(x.pct >= 1 ? `Desmarcado: ${x.titulo}` : `Feito: ${x.titulo}`, { desfazer: volta });
+              }}
+            />
+          ) : null}
+        </Grupo>
+      ) : null}
+      {x.passo ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => {
+            const volta = mudarTrilha(
+              m,
+              passosDe(m).filter(p => p.id !== x.passo!.id),
+              partesDe(m).map(p => (p.passo === x.passo!.id ? { ...p, passo: undefined } : p)),
+            );
+            fechar();
+            aviso(`Passo tirado: ${x.titulo}${x.itens.length ? ' · os itens continuam na meta' : ''}`, { desfazer: volta });
+          }}
+          className="mt-4 min-h-toque items-center justify-center">
+          <Texto estilo="botao" tom="atrasado">
+            Tirar este passo
+          </Texto>
+        </Pressable>
+      ) : null}
+    </Janela>
   );
 }
 
@@ -241,7 +484,7 @@ function JanelaEditar({ m, aberta, aoFechar }: { m: Habito; aberta: boolean; aoF
   const router = useRouter();
   const { dados } = useDados();
   const meus = useMeus();
-  const { mudarMeta, trocarPartes, excluirMeta } = useGravarMeta();
+  const { mudarMeta, trocarPartes, excluirMeta, mudarTrilha } = useGravarMeta();
   const ab = useAberta();
   const junto = dados.membros.length > 1;
   const inicio = () => ({ nome: m.title, prazo: m.due ? 'manter' : '0', soEu: !!m.private, porque: (m.cfg as CfgMeta | null)?.porque ?? '' });
@@ -286,6 +529,8 @@ function JanelaEditar({ m, aberta, aoFechar }: { m: Habito; aberta: boolean; aoF
       alvo: p.alvo ? String(p.alvo).replace('.', ',') : '',
       un: p.un ?? '',
       usa: p.id,
+      peso: p.peso,
+      passo: p.passo ?? '',
     });
   };
   if (parte != null && ed && partes[parte]) {
@@ -300,12 +545,16 @@ function JanelaEditar({ m, aberta, aoFechar }: { m: Habito; aberta: boolean; aoF
             nome: lerParte(m, p, fontes)?.titulo ?? 'a parte',
             abrir: (r => (r ? () => (aoFechar(), router.push(r as never)) : null))(lerParte(m, p, fontes)?.rota ?? null),
           }}
+          passos={passosDe(m).map(x => [x.id, x.t] as [string, string])}
           pronto="Salvar parte"
           aoMudar={x => setEd(v => (v ? { ...v, ...x } : v))}
           aoPronto={fim => {
             const a = lerNumero(fim.alvo);
+            const { peso: _velho, passo: _antes, ...semPeso } = p;
             const nova: Parte = {
-              ...p,
+              ...semPeso,
+              ...(fim.passo ? { passo: fim.passo } : {}),
+              ...(fim.peso && fim.peso !== 1 ? { peso: fim.peso } : {}),
               t: fim.t.trim().slice(0, 60),
               ...(p.k === 'habito' || p.k === 'dinheiro' ? { como: fim.como, alvo: a != null && a > 0 ? a : undefined, un: fim.un?.trim() || undefined } : {}),
             };
@@ -342,10 +591,28 @@ function JanelaEditar({ m, aberta, aoFechar }: { m: Habito; aberta: boolean; aoF
         />
         {junto ? <QuemVe soEu={f.soEu} aoMudar={soEu => setF(x => ({ ...x, soEu }))} aberta={ab.aberta === 've'} aoAbrir={() => ab.abrir('ve')} /> : null}
       </Grupo>
+      {passosDe(m).length > 1 ? (
+        <>
+          <Texto estilo="rotulo" tom="suave" className="mb-1 px-4" accessibilityRole="header">
+            Ordem dos passos
+          </Texto>
+          <ListaOrdenar
+            itens={passosDe(m).map(x => ({ id: x.id, titulo: x.t }))}
+            aoMudar={ids => {
+              const ps = passosDe(m);
+              const volta = mudarTrilha(m, ids.map(id => ps.find(x => x.id === id)!).filter(Boolean));
+              aviso('Ordem dos passos salva', { desfazer: volta });
+            }}
+          />
+          <Texto estilo="detalhe" tom="suave" className="mb-6 mt-2 px-4">
+            Arraste pela alça. A trilha segue essa ordem.
+          </Texto>
+        </>
+      ) : null}
       {partes.length ? (
-        <Grupo rotulo="Partes" nota="Tirar uma parte não apaga o que ela usa: o hábito, o projeto e o objetivo continuam nas abas deles.">
+        <Grupo rotulo="Itens da meta" nota="Toque para mudar o nome, o passo, como conta e quanto vale. Tirar um item não apaga o que ele usa: o hábito, o projeto e o objetivo continuam nas abas deles.">
           {partes.map((p, i) => (
-            <Linha key={p.k + p.id} titulo={nomeDa(p)} aoTocar={() => abrirParte(i)} />
+            <Linha key={p.k + p.id} titulo={nomeDa(p)} valor={passosDe(m).find(x => x.id === p.passo)?.t} aoTocar={() => abrirParte(i)} />
           ))}
         </Grupo>
       ) : null}
@@ -370,51 +637,6 @@ function JanelaEditar({ m, aberta, aoFechar }: { m: Habito; aberta: boolean; aoF
         </Texto>
       </Pressable>
     </Janela>
-  );
-}
-
-/* a trilha: um caminho de cima para baixo, com o feito em verde, a próxima parada em destaque e o resto em cinza */
-function Trilha({ m, f }: { m: Habito; f: Fontes }) {
-  const ps = trilhaDaMeta(m, f);
-  const prox = ps.findIndex(x => !x.feito);
-  const q = quandoDaMeta(m.due, hojeStr());
-  const feitas = ps.filter(x => x.feito).length;
-  return (
-    <Grupo rotulo={`${feitas} de ${ps.length} paradas`}>
-      <View className="px-4 py-3">
-        {ps.map((x, i) => {
-          const agora = i === prox;
-          return (
-            <View key={i} className="flex-row gap-3">
-              <View className="w-7 items-center">
-                <View
-                  className={cn(
-                    'h-7 w-7 items-center justify-center rounded-full border-2',
-                    x.feito ? 'border-success bg-success' : agora ? 'border-primary bg-secondary' : 'border-border bg-card',
-                  )}>
-                  {x.feito ? <Icone icone={Check} tamanho={14} cor="background" /> : agora ? <View className="h-2.5 w-2.5 rounded-full bg-primary" /> : null}
-                </View>
-                {i < ps.length - 1 ? <View className={cn('w-0.5 flex-1', x.feito ? 'bg-success' : 'bg-border')} style={{ minHeight: 18 }} /> : null}
-              </View>
-              <View className="flex-1 pb-4">
-                <Texto numberOfLines={1} tom={x.feito ? 'suave' : 'normal'} className={agora ? 'font-semi' : undefined}>
-                  {x.titulo}
-                </Texto>
-                <Texto estilo="detalhe" tom={agora ? 'destaque' : 'suave'} numberOfLines={1}>
-                  {agora ? `Você está aqui · ${x.onde}` : x.onde}
-                </Texto>
-              </View>
-            </View>
-          );
-        })}
-        <View className="flex-row gap-3">
-          <View className="w-7 items-center">
-            <Icone icone={Flag} tamanho={22} cor="destaque" />
-          </View>
-          <Texto className="flex-1 font-semi">{q ? `Chegada: ${q.ate.replace('até ', '')}` : 'Chegada'}</Texto>
-        </View>
-      </View>
-    </Grupo>
   );
 }
 

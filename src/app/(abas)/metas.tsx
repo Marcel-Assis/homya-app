@@ -14,7 +14,8 @@ import { Tela } from '@/components/ui/Tela';
 import { useDados } from '@/dados/dados';
 import { useMetas, useMeus } from '@/dados/metas';
 import type { Habito } from '@/dados/regras/habitos/base';
-import { MODELOS, progressoDaMeta, quandoDaMeta, sugeridos, type Fontes } from '@/dados/regras/metas';
+import { estadoDaMeta, MODELOS, NOME_DO_ESTADO, quandoDaMeta, sugeridos, type Estado, type Fontes } from '@/dados/regras/metas';
+import { cn } from '@/lib/cn';
 import { hojeStr } from '@/lib/datas';
 
 export default function Metas() {
@@ -48,49 +49,71 @@ export default function Metas() {
           />
         </Grupo>
       )}
-      <Grupo rotulo="Sugeridas para você" nota="Pelo que você já usa no Homya. O modelo monta as partes; você só ajusta os números.">
-        {sug.map(x => (
-          <Linha
-            key={x.id}
-            titulo={x.titulo}
-            valor={x.ligadas ? `liga ${x.ligadas} que você tem` : `${x.partes.filter(p => !p.extra).length} partes`}
-            aoTocar={() => setModelo({ id: x.id })}
-          />
-        ))}
-      </Grupo>
-      <Grupo>
-        <Linha titulo="Todos os modelos" icone={LayoutGrid} valor={String(MODELOS.length)} aoTocar={() => setModelo({})} />
-        <Linha titulo="Do meu jeito" icone={Plus} aoTocar={() => setModelo({ id: MODELO_LIVRE.id })} />
-      </Grupo>
+      {/* com metas, a lista é delas e os modelos moram no Nova meta (como o + do Strides); sem nenhuma, as sugestões ficam à vista */}
+      {metas.length ? (
+        <Grupo>
+          <Linha titulo="Nova meta" icone={Plus} aoTocar={() => setModelo({})} />
+        </Grupo>
+      ) : (
+        <>
+          <Grupo rotulo="Sugeridas para você" nota="Pelo que você já usa no Homya. O modelo monta as partes; você só ajusta os números.">
+            {sug.map(x => (
+              <Linha
+                key={x.id}
+                titulo={x.titulo}
+                valor={x.ligadas ? `liga ${x.ligadas} que você tem` : `${x.partes.filter(p => !p.extra).length} partes`}
+                aoTocar={() => setModelo({ id: x.id })}
+              />
+            ))}
+          </Grupo>
+          <Grupo>
+            <Linha titulo="Todos os modelos" icone={LayoutGrid} valor={String(MODELOS.length)} aoTocar={() => setModelo({})} />
+            <Linha titulo="Do meu jeito" icone={Plus} aoTocar={() => setModelo({ id: MODELO_LIVRE.id })} />
+          </Grupo>
+        </>
+      )}
       <JanelaModelos aberta={!!modelo} inicial={modelo?.id} meus={meus} aoFechar={() => setModelo(null)} />
     </Tela>
   );
 }
 
+/* o tom do estado, só no texto: verde adiantada ou concluída, amarelo atrás */
+const TOM_ESTADO: Record<Estado, string> = {
+  feita: 'text-success',
+  adiantada: 'text-success',
+  'no ritmo': 'text-foreground',
+  atrás: 'text-warning',
+  'sem data': 'text-muted-foreground',
+};
+
+/* o cartão (curadoria 31/10): o anel, o nome, a data com o estado do ritmo (o Strides pinta no ritmo ou atrás) e o próximo passo */
 function CartaoMeta({ m, f }: { m: Habito; f: Fontes }) {
   const router = useRouter();
-  const P = progressoDaMeta(m, f);
-  const pct = Math.round(P.pct * 100);
+  const E = estadoDaMeta(m, f, hojeStr());
+  const pct = Math.round(E.pct * 100);
   const q = quandoDaMeta(m.due, hojeStr());
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${m.title}: ${pct}%`}
+      accessibilityLabel={`${m.title}: ${pct}%, ${NOME_DO_ESTADO[E.estado]}`}
       onPress={() => router.push({ pathname: '/meta/[id]', params: { id: m.id } })}
       className="mb-4 overflow-hidden rounded-lg border border-border bg-card">
-      <FioDoAlto />
+      <FioDoAlto quente={E.estado === 'atrás'} />
       <View className="flex-row items-center gap-4 p-4">
-        <Anel pct={P.pct} meio={`${pct}%`} rotulo={`${m.title}: ${pct}%`} tamanho={72} />
+        <Anel pct={E.pct} meio={`${pct}%`} rotulo={`${m.title}: ${pct}%`} tamanho={72} />
         <View className="flex-1">
           <Texto estilo="titulo" numberOfLines={1}>
             {`${m.emoji ? m.emoji + ' ' : ''}${m.title}`}
           </Texto>
           <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
-            {[q?.ate, `${P.partes.length} partes`].filter(Boolean).join(' · ')}
+            {q ? `${q.ate} · ` : ''}
+            <Texto estilo="detalhe" className={cn('font-semi', TOM_ESTADO[E.estado])}>
+              {NOME_DO_ESTADO[E.estado]}
+            </Texto>
           </Texto>
-          {P.foco ? (
+          {E.agora ? (
             <Texto estilo="detalhe" tom="destaque" className="mt-1" numberOfLines={1}>
-              {`Agora: ${P.foco.titulo}`}
+              {`Passo ${E.agora.n} de ${E.agora.de}: ${E.agora.passo.titulo}`}
             </Texto>
           ) : null}
         </View>
