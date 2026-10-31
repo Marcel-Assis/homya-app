@@ -57,7 +57,7 @@ export function LinhasDiaHora({
         aberta={aberta === 'dia'}
         aoAbrir={() => aoAbrir(aberta === 'dia' ? null : 'dia')}
       />
-      <View className="ml-14 h-px bg-border" />
+      <View className="ml-16 h-px bg-border" />
       <Escolha
         titulo="Hora"
         icone={Clock}
@@ -83,7 +83,7 @@ export function LinhasDiaHora({
         }
       />
       {erro && aberta !== 'hora' ? (
-        <Texto estilo="detalhe" tom="atrasado" className="mb-3 ml-14">
+        <Texto estilo="detalhe" tom="atrasado" className="mb-3 ml-16">
           {erro}
         </Texto>
       ) : null}

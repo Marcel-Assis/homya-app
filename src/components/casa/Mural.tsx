@@ -6,7 +6,7 @@ import { Pressable, View } from 'react-native';
 import { List, MessageSquare, Plus, Trash2 } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { Botao, Campo, Grupo, Icone, Janela, Linha, LinhaChave, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
+import { Botao, CaixaDoIcone, Campo, Grupo, Icone, Janela, Linha, LinhaChave, Segmentado, Texto, useAviso, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useDados } from '@/dados/dados';
 import { useMural, usePode } from '@/dados/pontos';
@@ -86,7 +86,9 @@ function Inicio({ ir }: { ir: (p: Pagina) => void }) {
             const m = membro(p.user_id);
             return (
               <View key={p.id} className="flex-row gap-3 px-4 py-3">
-                <Avatar nome={m?.display_name ?? '?'} tamanho={32} foto={m?.photo} emoji={m?.avatar} borda={m?.border} />
+                <CaixaDoIcone>
+                  <Avatar nome={m?.display_name ?? '?'} tamanho={32} foto={m?.photo} emoji={m?.avatar} borda={m?.border} />
+                </CaixaDoIcone>
                 <View className="flex-1">
                   <View className="flex-row items-baseline gap-2">
                     <Texto className="font-semi" numberOfLines={1}>

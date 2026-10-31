@@ -23,7 +23,7 @@ import {
   type LucideIcon,
 } from 'lucide-react-native';
 
-import { Barra, Campo, Capa, Escolha, Grupo, Icone, Linha, QuemVe, Segmentado, Texto, useAberta, useAviso, Vazio } from '@/components/ui';
+import { Barra, CaixaDoIcone, Campo, Capa, Escolha, Grupo, Icone, Linha, QuemVe, Segmentado, Texto, useAberta, useAviso, Vazio } from '@/components/ui';
 import { Janela } from '@/components/ui/Janela';
 import { DicaUmaVez } from '@/components/ui/Dica';
 import { Tela } from '@/components/ui/Tela';
@@ -174,7 +174,7 @@ function Partes({ m, f }: { m: Habito; f: Fontes }) {
               }
               onPress={() => tocar(x)}
               className="min-h-toque flex-row items-center gap-3 px-4 py-3">
-              <View className="w-6 items-center">
+              <CaixaDoIcone>
                 {x.p.k === 'marco' ? (
                   <View className={cn('h-6 w-6 items-center justify-center rounded-full border-2', x.p.feito ? 'border-success bg-success' : 'border-primary')}>
                     {x.p.feito ? <Icone icone={Check} tamanho={14} cor="background" /> : null}
@@ -182,7 +182,7 @@ function Partes({ m, f }: { m: Habito; f: Fontes }) {
                 ) : (
                   <Icone icone={iconeDa(x, f)} tamanho={20} cor="destaque" />
                 )}
-              </View>
+              </CaixaDoIcone>
               <View className="flex-1 gap-1">
                 <View className="flex-row items-baseline justify-between gap-2">
                   <Texto className="flex-1" numberOfLines={1}>
@@ -441,9 +441,9 @@ function Ritmo({ m, f }: { m: Habito; f: Fontes }) {
       <Grupo rotulo="Cada parte" nota="Perdendo ritmo: parada há 14 dias ou bem abaixo do ideal para a data.">
         {R.partes.map(x => (
           <View key={x.p.k + x.p.id} className="min-h-toque flex-row items-center gap-3 px-4 py-3">
-            <View className="w-6 items-center">
+            <CaixaDoIcone>
               <Icone icone={iconeDa(x, f)} tamanho={20} cor="destaque" />
-            </View>
+            </CaixaDoIcone>
             <View className="flex-1">
               <Texto numberOfLines={1}>{x.titulo}</Texto>
               <Texto estilo="detalhe" tom="suave" numberOfLines={1}>

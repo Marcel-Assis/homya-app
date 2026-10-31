@@ -21,7 +21,7 @@ import { LinhaAtrasadas } from '@/components/tarefas/LinhaAtrasadas';
 import { useAcoesDaTarefa } from '@/components/tarefas/acoes';
 import { useTarefas } from '@/dados/tarefas';
 import { LinhaBloco, concluirBloco } from '@/components/tarefas/LinhaBloco';
-import { Abre, Anel, Capa, EtiquetaNovoLugar, Grupo, Icone, Linha, LinhaItem, SetaQueGira, Texto, useAviso, useNovoLugar } from '@/components/ui';
+import { Abre, Anel, CaixaDoIcone, Capa, EtiquetaNovoLugar, Grupo, Icone, Linha, LinhaItem, SetaQueGira, Texto, useAviso, useNovoLugar } from '@/components/ui';
 import { OQueMudou } from '@/components/hoje/OQueMudou';
 import { useDicas } from '@/dados/dicas';
 import { Tela } from '@/components/ui/Tela';
@@ -338,9 +338,9 @@ export default function Hoje() {
             accessibilityState={{ expanded: verFeitas }}
             onPress={() => setVerFeitas(v => !v)}
             className="min-h-toque flex-row items-center gap-3 px-4 py-3">
-            <View className="w-6 items-center">
+            <CaixaDoIcone>
               <Icone icone={Check} tamanho={20} cor="success" />
-            </View>
+            </CaixaDoIcone>
             <Texto className="flex-1">
               {h.feitas.length} {h.feitas.length === 1 ? 'feita' : 'feitas'} hoje{minHoje ? ` · ${fmtMin(minHoje)}` : ''}
             </Texto>

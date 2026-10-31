@@ -274,7 +274,7 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
                 />
               }
             />
-            <View className="ml-14 h-px bg-border" />
+            <View className="ml-16 h-px bg-border" />
             <Escolha<string>
               titulo="Avisar"
               icone={Bell}
@@ -293,7 +293,7 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
             />
             {f.aviso != null ? (
               <>
-                <View className="ml-14 h-px bg-border" />
+                <View className="ml-16 h-px bg-border" />
                 <Escolha<string>
                   titulo="Segundo aviso"
                   icone={BellPlus}

@@ -9,7 +9,7 @@ import { Check, ChevronRight, HeartHandshake, Timer } from 'lucide-react-native'
 
 import { Avatar } from '@/components/Avatar';
 import { PreviaPlus } from '@/components/eu/Plus';
-import { Anel, Barra, Barras, Bloco, Blocos, Grupo, Icone, Janela, Linha, Rosca, Segmentado, Texto, Vazio, corDaFatia } from '@/components/ui';
+import { Anel, Barra, Barras, Bloco, Blocos, CaixaDoIcone, corDaFatia, Grupo, Icone, Janela, Linha, Rosca, Segmentado, Texto, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCtxCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
@@ -238,7 +238,9 @@ function SemanaDeCada({ p }: { p: 'semana' | 'mes' }) {
             accessibilityLabel={`${x.m.user_id === ctx.eu ? 'Você' : x.m.display_name}: ${plural(x.n, 'tarefa', 'tarefas')}${jogo ? `, ${x.p} pontos` : ''}`}
             onPress={() => router.push({ pathname: '/casa/morador/[id]', params: { id: x.m.user_id } })}
             className="min-h-toque flex-row items-center gap-3 px-4 py-2 active:bg-accent">
-            <Avatar nome={x.m.display_name} tamanho={32} foto={x.m.photo} emoji={x.m.avatar} borda={x.m.border} />
+            <CaixaDoIcone>
+              <Avatar nome={x.m.display_name} tamanho={32} foto={x.m.photo} emoji={x.m.avatar} borda={x.m.border} />
+            </CaixaDoIcone>
             <View className="flex-1">
               <Texto numberOfLines={1}>{x.m.user_id === ctx.eu ? 'Você' : x.m.display_name}</Texto>
               <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
@@ -302,9 +304,9 @@ function PaginaHarmonia() {
       <Grupo rotulo="Níveis">
         {ESTAGIOS.map(([p, n, t], i) => (
           <View key={n} className="min-h-toque flex-row items-center gap-3 px-4 py-2" accessible accessibilityLabel={`${n}${i <= H.nivel ? ', conquistado' : ''}: ${t}`}>
-            <View className="w-6 items-center">
+            <CaixaDoIcone>
               {i <= H.nivel ? <Icone icone={Check} tamanho={18} cor="success" /> : <Texto estilo="detalhe" tom="suave">{String(i + 1)}</Texto>}
-            </View>
+            </CaixaDoIcone>
             <View className="flex-1">
               <Texto className={i === H.nivel ? 'font-semi' : undefined} tom={i > H.nivel ? 'suave' : i === H.nivel ? 'destaque' : 'normal'}>
                 {n}

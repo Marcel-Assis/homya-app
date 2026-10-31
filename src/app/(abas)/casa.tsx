@@ -13,7 +13,7 @@ import { IconeComodo } from '@/components/casa/IconeComodo';
 import { JanelaComodo, JanelaFaxina, JanelaMeta, JanelaVoto } from '@/components/casa/Janelas';
 import { CapaDaSemana } from '@/components/casa/CapaDaSemana';
 import { EditarLinhasDaCasa, MaisDaCasa } from '@/components/casa/Mais';
-import { Barra, Botao, DicaUmaVez, FioDoAlto, Grupo, Icone, Linha, SetaQueGira, Texto, useAviso, useNovoLugar } from '@/components/ui';
+import { Barra, Botao, CaixaDoIcone, DicaUmaVez, FioDoAlto, Grupo, Icone, Linha, SetaQueGira, Texto, useAviso, useNovoLugar } from '@/components/ui';
 import { useDicas } from '@/dados/dicas';
 import { Tela } from '@/components/ui/Tela';
 import { useCasa } from '@/dados/casa';
@@ -134,7 +134,9 @@ export default function Casa() {
             accessibilityLabel={`${m.user_id === eu ? 'Você' : m.display_name}, ${parados.includes(m.user_id) ? `${PARADO_DIAS} dias sem abrir o app` : ehDependente(m) ? 'dependente' : 'responsável'}`}
             onPress={() => (m.user_id === eu ? router.push('/eu/perfil') : router.push({ pathname: '/casa/morador/[id]', params: { id: m.user_id } }))}
             className="min-h-toque flex-row items-center gap-3 px-4 py-2 active:bg-accent">
-            <Avatar nome={m.display_name} tamanho={32} foto={m.photo} emoji={m.avatar} borda={m.border} />
+            <CaixaDoIcone>
+              <Avatar nome={m.display_name} tamanho={32} foto={m.photo} emoji={m.avatar} borda={m.border} />
+            </CaixaDoIcone>
             <Texto className="flex-1" numberOfLines={1}>
               {m.user_id === eu ? `${m.display_name} (você)` : m.display_name}
             </Texto>
@@ -270,11 +272,15 @@ function LinhaEvento({ e, ctx, aoVotar }: { e: Evento; ctx: CtxCasa; aoVotar: (v
   return (
     <View className="min-h-[60px] flex-row items-center gap-3 px-4 py-2.5">
       {e.tipo === 'voto' ? (
-        <View className="h-8 w-8 items-center justify-center rounded-full bg-secondary">
-          <Icone icone={Vote} tamanho={16} />
-        </View>
+        <CaixaDoIcone>
+          <View className="h-8 w-8 items-center justify-center rounded-full bg-secondary">
+            <Icone icone={Vote} tamanho={16} />
+          </View>
+        </CaixaDoIcone>
       ) : (
-        <Avatar nome={m?.display_name ?? 'Alguém'} tamanho={32} foto={m?.photo} emoji={m?.avatar} />
+        <CaixaDoIcone>
+          <Avatar nome={m?.display_name ?? 'Alguém'} tamanho={32} foto={m?.photo} emoji={m?.avatar} />
+        </CaixaDoIcone>
       )}
       <View className="flex-1">
         <Texto numberOfLines={2}>{e.texto}</Texto>
