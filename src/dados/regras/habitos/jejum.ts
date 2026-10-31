@@ -2,6 +2,7 @@
    começa o jejum na hora em que para de comer e encerra quando come. cfg = { h: horas de jejum, on: quando começou (ISO) ou null };
    target = os dias na semana em que quer bater as horas. Cada jejum encerrado é um registro no dia em que acabou: amount = as horas
    jejuadas (1 casa), info = { s: começo, e: fim }. Sempre só seu (migração v159: o tipo 'fast' no banco). */
+import { somarDias } from '@/lib/datas';
 import { cfgDe, entradasDe, fmt, inicio, num, proximo, type Ctx, type Entrada, type Habito } from './base';
 import { KIT } from './progresso';
 
@@ -103,4 +104,25 @@ export function horaDaEtapa(on: string, h: number, agora: Date) {
     hh = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   const dias = Math.round((new Date(d.toDateString()).getTime() - new Date(agora.toDateString()).getTime()) / 864e5);
   return dias <= 0 ? hh : dias === 1 ? `amanhã às ${hh}` : `em ${dias} dias, às ${hh}`;
+}
+
+/* a Evolução do jejum: os jejuns e a média de horas da semana (livres); a média, o maior jejum e os dias na janela dos últimos 30 */
+export function evolucaoJejum(g: Habito, c: Ctx) {
+  const H = cfgJejum(g).h,
+    L = meus(g, c),
+    s0 = inicio('week', c.hoje),
+    u0 = somarDias(c.hoje, -29);
+  const media = (xs: Entrada[]) => (xs.length ? Math.round((xs.reduce((a, e) => a + num(e.amount), 0) / xs.length) * 10) / 10 : null);
+  const S = L.filter(e => e.on_day >= s0),
+    U = L.filter(e => e.on_day >= u0);
+  return {
+    janela: H,
+    semana: { n: S.length, media: media(S) },
+    ult30: {
+      n: U.length,
+      media: media(U),
+      maior: U.length ? Math.max(...U.map(e => num(e.amount))) : null,
+      naJanela: new Set(U.filter(e => num(e.amount) >= H - 0.05).map(e => e.on_day)).size,
+    },
+  };
 }

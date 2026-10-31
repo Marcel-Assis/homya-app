@@ -524,6 +524,17 @@ export function destinoDa(liga: string): { k: TipoParte; kind?: string } {
   if (liga === 'diet' || liga === 'limite') return { k: 'habito', kind: 'habit' };
   return { k: 'habito', kind: liga };
 }
+/* o formulário do hábito que nasce de uma parte, além dos valores comuns do pronto: o peso e o contar levam o alvo da parte (sem
+   ele, nascem sem alvo; o peso começa no primeiro número anotado) e a unidade; o estudo tem a parte como a matéria. Sem isso, o
+   pronto pedia o que a meta não sabe e a parte virava um hábito de marcar o dia, sem as métricas dela (o "Peso", Gus 31/10) */
+export function formDaParte(kind: string, p: Pick<ParteNova, 't' | 'alvo' | 'un'>): Record<string, unknown> {
+  const t = p.t.trim();
+  if (kind === 'number')
+    return { daMeta: true, target: p.alvo != null ? String(p.alvo) : '', start: '', unit: p.un.trim() || (/peso|kg|quilo/i.test(t) ? 'kg' : '') };
+  if (kind === 'count') return { daMeta: true, target: p.alvo && p.alvo > 0 ? String(p.alvo) : '', unit: p.un.trim() };
+  if (kind === 'study') return { subj: [{ n: t.slice(0, 40) }] };
+  return {};
+}
 /* a escada de níveis vira as etapas do projeto (A1 a C2, a régua dos idiomas) */
 export const NIVEIS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 

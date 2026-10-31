@@ -69,23 +69,31 @@ export function progresso(g: Habito, c: Ctx): Progresso {
   if (k === 'count') {
     const cur = num(g.start_value) + vezes.reduce((a, r) => a + r.v, 0),
       u = unidade(g);
+    /* sem alvo (nascido de uma meta): só a soma, com a unidade */
+    if (!(T > 0)) return { cur, alvo: 0, pct: 0, val: fmt(cur) + (u ? ' ' + u : ''), de: '', log: vezes, falta: '' };
     return { cur, alvo: T, pct: T > 0 ? cur / T : 0, val: fmt(cur), de: `${fmt(T)}${u ? ' ' + u : ''}`, log: vezes, falta: cur >= T ? 'batido!' : `faltam ${fmt(T - cur)}` };
   }
   if (k === 'number') {
-    const st = num(g.start_value),
-      cur = vezes.length ? vezes[0].v : st,
-      u = unidade(g),
-      vao = T - st,
+    /* o início é o número de quando criou; sem ele (nascido de uma meta), o primeiro anotado. Sem alvo, só o número e quanto mudou */
+    const u = unidade(g),
+      com = (v: number) => fmt(v) + (u ? ' ' + u : ''),
+      st = g.start_value != null ? num(g.start_value) : vezes.length ? vezes[vezes.length - 1].v : null;
+    if (st == null) return { cur: 0, alvo: T, pct: 0, val: '—', de: g.target != null ? com(T) : '', log: vezes, falta: 'anote o primeiro número' };
+    const cur = vezes.length ? vezes[0].v : st,
+      mudou = Math.round((cur - st) * 10) / 10;
+    if (g.target == null)
+      return { cur, alvo: 0, pct: 0, val: com(cur), de: '', log: vezes, falta: mudou ? `${mudou > 0 ? '+' : '−'}${com(Math.abs(mudou))} desde o início` : '' };
+    const vao = T - st,
       pct = vao === 0 ? 1 : (cur - st) / vao,
       chegou = vao >= 0 ? cur >= T : cur <= T;
     return {
       cur,
       alvo: T,
       pct,
-      val: fmt(cur) + (u ? ' ' + u : ''),
-      de: fmt(T) + (u ? ' ' + u : ''),
+      val: com(cur),
+      de: com(T),
       log: vezes,
-      falta: chegou ? 'chegou!' : `faltam ${fmt(Math.abs(T - cur))}${u ? ' ' + u : ''}`,
+      falta: chegou ? 'chegou!' : `faltam ${com(Math.abs(T - cur))}`,
     };
   }
   return { cur: 0, alvo: T, pct: 0, val: '0', de: '', falta: '', log: [] };

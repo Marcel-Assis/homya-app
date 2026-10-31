@@ -12,7 +12,7 @@ import type { Habito } from './regras/habitos/base';
 import { montarHabito, PADRAO_FORM } from './regras/habitos/form';
 import { pagamentosQueContam } from './regras/guardar';
 import { TIPOS } from './regras/habitos/tipos';
-import { destinoDa, ehMeta, NIVEIS, partesDe, type CfgMeta, type Fontes, type Parte, type ParteNova } from './regras/metas';
+import { destinoDa, ehMeta, formDaParte, NIVEIS, partesDe, type CfgMeta, type Fontes, type Parte, type ParteNova } from './regras/metas';
 
 export function useMetas() {
   const { dados, eu } = useDados();
@@ -97,10 +97,10 @@ export function useGravarMeta() {
         const { g, desfazer } = criar({ kind: 'steps', title: t, emoji: '📋', steps, private: true, contrib: 'me' });
         return g ? { parte: { k: 'projeto', id: g.id, t }, desfazer, onde: 'Tarefas' } : null;
       }
-      /* o hábito nasce com os valores mais comuns do pronto (os mesmos do formulário), só seu; se o pronto pedir algo que a
-         meta não sabe, vira um hábito de marcar o dia com o mesmo nome */
+      /* o hábito nasce com os valores mais comuns do pronto (os mesmos do formulário) e os da parte (formDaParte), só seu; se
+         ainda assim o pronto pedir algo que a meta não sabe, vira um hábito de marcar o dia com o mesmo nome */
       const kind = d.kind!;
-      let r = montarHabito({ kind, title: t, priv: true, why: '', ...PADRAO_FORM[kind], ...(kind === 'quit' ? { title: t } : {}) }, null, sozinho);
+      let r = montarHabito({ kind, title: t, priv: true, why: '', ...PADRAO_FORM[kind], ...formDaParte(kind, p), ...(kind === 'quit' ? { title: t } : {}) }, null, sozinho);
       if ('erro' in r) r = montarHabito({ kind: 'habit', title: t, priv: true, why: '', ...PADRAO_FORM.habit }, null, sozinho);
       if ('erro' in r) return null;
       const { g, desfazer } = criar(r.row, null);
