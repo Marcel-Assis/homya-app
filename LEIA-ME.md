@@ -279,6 +279,17 @@ que o banco limita a 40 por pessoa) e vale em todo aparelho. Rever: Seu perfil �
 A peça é `Previa`/`usePrevia` (`src/components/ui/Previa.tsx`); as páginas moram em `src/components/previas/Previas.tsx`
 (seção nova: uma entrada em `PREVIAS`). O Hoje fica de fora (as boas-vindas já cobrem). Testes: `__tests__/previas.test.tsx`.
 
+## Dinheiro: Montar o seu mês (31/10)
+
+Com o Dinheiro vazio (nenhuma conta e sem renda), o botão da capa troca "Informar a renda" por **Montar o seu mês**, e a última
+página da prévia do Dinheiro leva para lá. É a primeira configuração em etapas (a peça `Etapas`, `ui/Etapas.tsx`, como as
+boas-vindas: uma pergunta por página, a barra "N de 5", voltar e "Pular esta etapa" no que é opcional): renda (e quem vê,
+morando junto) → as contas que chegam todo mês, em fichas, ou outra → o valor e o dia de cada uma ("Varia" para luz e água) →
+a verba do mercado e o período → "Seu mês está pronto", com quanto deve sobrar. Nada é gravado até "Salvar o meu mês"; aí tudo
+entra pela fila (as mesmas funções da Nova conta, da renda e da verba) com um Desfazer só. A conta cujo dia já passou começa no
+mês que vem (não nasce atrasada) e a tela vai até o mês da primeira. Regras em `src/dados/regras/montarMes.ts`
+(`__tests__/montar-mes.test.ts`).
+
 ## Pastas
 
 | Pasta | O que tem |
