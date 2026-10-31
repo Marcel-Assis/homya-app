@@ -165,6 +165,8 @@ export const FAQ: Assunto[] = [
       ['Posso dizer “2 conchas de feijão” na dieta?', 'Sim. No alimento, escolha medida e diga quantas: colher, xícara, copo, concha, escumadeira, fatia, pedaço ou scoop. O Homya guarda o peso (a concha de feijão tem uns 90 g) para a compra e as kcal.'],
       ['Quanto tempo leva cada passo da tarefa?', 'Com o cronômetro da tarefa ligado, cada passo que você marca guarda quanto levou desde o anterior, e o tempo aparece embaixo do passo.'],
       ['Excluir um hábito apaga o que eu registrei?', 'Sim, junto com os registros. Se quiser só parar por um tempo, abra o hábito e pause: ele vai para Pausados e conquistados e volta quando você quiser.'],
+      ['Excluir um hábito tira as tarefas dele de Tarefas?', 'O Homya pergunta. Se o hábito pôs tarefas em Tarefas (como “Treino de A”), a janela mostra quais são e você escolhe: Excluir o hábito e as tarefas, ou só o hábito. Se ele faz parte de uma meta, a janela avisa que ele sai dela. Depois, o Desfazer traz tudo de volta.'],
+      ['Excluir uma meta apaga o que ela usa?', 'Você escolhe. Em Editar › Excluir meta, a janela mostra os itens da meta e onde moram (Eu, Tarefas, Dinheiro). Excluir a meta e os itens tira tudo; Excluir só a meta deixa os itens nas abas deles. O que outra meta também usa, ou outra pessoa criou, fica sempre. O Desfazer traz tudo de volta.'],
     ],
   },
   {

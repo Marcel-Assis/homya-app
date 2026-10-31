@@ -885,3 +885,73 @@ export function conferirMeta(titulo: string, partes: ParteNova[], passos = 0): {
   }
   return null;
 }
+
+/* ---------- excluir com o que está ligado (Gus, 31/10: "ao excluir uma meta ou hábito, aparece alguma mensagem?") ----------
+   O que a meta usa e pode sair junto com ela: o hábito, o projeto, o objetivo, a tarefa e a conta que ainda existem.
+   Fica (sai = false, com o porquê): o que outra meta também usa e o que outra pessoa criou (só quem criou muda).
+   Marco e as partes de Dinheiro (o que saiu no mês, a verba) não são itens: somem com a meta. */
+export type ItemLigado = { k: TipoParte; id: string; titulo: string; onde: string; sai: boolean; porque?: string };
+const ONDE: Partial<Record<TipoParte, string>> = { habito: 'Eu', projeto: 'Tarefas', objetivo: 'Dinheiro', tarefa: 'Tarefas', conta: 'Dinheiro' };
+export function itensDaMeta(m: Habito, metas: Habito[], f: Fontes, eu: string): ItemLigado[] {
+  const outras = metas.filter(x => x.id !== m.id);
+  const vistos = new Set<string>();
+  return partesDe(m).flatMap(p => {
+    if (p.k === 'marco' || p.k === 'dinheiro' || vistos.has(p.id)) return [];
+    vistos.add(p.id);
+    const x: { title: string; created_by?: string | null } | undefined =
+      p.k === 'objetivo' ? f.objetivos.find(o => o.id === p.id)
+      : p.k === 'tarefa' ? f.tarefas.find(t => t.id === p.id && t.status === 'open')
+      : p.k === 'conta' ? f.contas.find(c => c.id === p.id && c.active !== false)
+      : f.habitos.find(g => g.id === p.id);
+    if (!x) return [];
+    const outra = outras.find(o => partesDe(o).some(q => q.id === p.id));
+    const deOutro = !!x.created_by && x.created_by !== eu;
+    return [{
+      k: p.k,
+      id: p.id,
+      titulo: x.title,
+      onde: ONDE[p.k] ?? '',
+      sai: !outra && !deOutro,
+      ...(outra ? { porque: `também está em ${outra.title}` } : deOutro ? { porque: 'outra pessoa criou' } : {}),
+    }];
+  });
+}
+
+/* as metas que usam um item (o hábito, o projeto, o objetivo, a tarefa, a conta), para dizer ao excluir que ele sai delas */
+export const metasDoItem = (id: string, metas: Habito[]) => metas.filter(m => partesDe(m).some(p => p.id === id));
+
+/* "Ele sai da meta Correr 10 km." / "Ele sai das metas A e B." */
+export function fraseDasMetas(ms: { title: string }[], ele = 'Ele') {
+  if (!ms.length) return '';
+  const nomes = ms.map(m => m.title);
+  const lista = nomes.length === 1 ? nomes[0] : `${nomes.slice(0, -1).join(', ')} e ${nomes[nomes.length - 1]}`;
+  return `${ele} sai da${nomes.length === 1 ? ' meta' : 's metas'} ${lista}, que ${nomes.length === 1 ? 'segue' : 'seguem'} com o resto.`;
+}
+
+/* no aviso de excluir o item (o projeto, o objetivo, a tarefa, a conta): " · saiu da meta Correr 10 km" */
+export function saiuDasMetas(id: string, habitos: Habito[]) {
+  const ms = metasDoItem(id, habitos.filter(x => ehMeta(x) && x.status === 'active'));
+  return ms.length ? ` · saiu da${ms.length === 1 ? ' meta' : 's metas'} ${ms.map(m => m.title).join(', ')}` : '';
+}
+
+/* "Como chegamos a X%" (curadoria 31/10): a parte de cada item no %, pela mesma conta da meta. Com passos, cada passo vale igual
+   e, dentro dele, cada item vale o seu peso; o passo sem item conta pelo marcado (feito ou não). Antes, cada item valia igual
+   à meta toda e a soma da janela não batia com o % (5% na capa, +9% na conta). */
+export type LinhaDaConta = { chave: string; titulo: string; texto: string; pct: number; peso?: number; contrib: number };
+export function contaDaMeta(m: Habito, f: Fontes, hoje = hojeStr()): { linhas: LinhaDaConta[]; pct: number } {
+  const T = trilhaDaMeta(m, f, hoje);
+  const total = T.reduce((s, x) => s + x.peso, 0) || 1;
+  const linhas = T.flatMap((x): LinhaDaConta[] => {
+    if (!x.itens.length) return [{ chave: `passo:${x.id}`, titulo: x.titulo, texto: x.pct >= 1 ? 'passo feito' : 'passo a fazer', pct: x.pct, contrib: (x.pct * x.peso) / total }];
+    const sw = x.itens.reduce((s, y) => s + (y.p.peso ?? 1), 0) || 1;
+    return x.itens.map(y => ({
+      chave: y.p.k + y.p.id,
+      titulo: y.titulo,
+      texto: y.texto,
+      pct: y.pct,
+      peso: y.p.peso,
+      contrib: ((y.pct * (y.p.peso ?? 1)) / sw) * (x.peso / total),
+    }));
+  });
+  return { linhas, pct: T.reduce((s, x) => s + x.pct * x.peso, 0) / total };
+}

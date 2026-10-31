@@ -3,14 +3,16 @@
    Nova: primeiro o tipo (os prontos do Homya e os do seu jeito), depois o formulário. As páginas abrem dentro da janela. */
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { CirclePause, CirclePlay, Pencil, Target, Trash2, Trophy, Undo2 } from 'lucide-react-native';
+import { CircleCheck, CirclePause, CirclePlay, Pencil, Target, Trash2, Trophy, Undo2 } from 'lucide-react-native';
 
-import { Barra, Botao, FioDoAlto, Grupo, Icone, Janela, Linha, Texto, Vazio, useAviso } from '@/components/ui';
+import { Barra, Botao, EscolhaExcluir, FioDoAlto, Grupo, Icone, Janela, Linha, Texto, Vazio, useAviso } from '@/components/ui';
 import { CalendarioHabito } from '@/components/eu/Calendario';
 import { useDados } from '@/dados/dados';
 import { usePerfil } from '@/dados/perfil';
 import { useHabitos } from '@/dados/habitos';
 import { dono, GPER, GPLU, pausaAte, pausadoAgora, podeMarcar, sequencia, type Ctx, type Habito } from '@/dados/regras/habitos';
+import { tarefasDoHabito } from '@/dados/regras/habitos/base';
+import { ehMeta, fraseDasMetas, metasDoItem } from '@/dados/regras/metas';
 import { perfDe, progresso } from '@/dados/regras/habitos/progresso';
 import { DO_SEU_JEITO, PRONTOS, TIPOS } from '@/dados/regras/habitos/tipos';
 import { IconeHabito } from './IconeHabito';
@@ -200,11 +202,18 @@ export function VerHabito({
     antigos = desde ? todosRegs.length - regs.length : 0;
   const porque = g.cfg?.why as string | undefined;
 
-  const tirar = () => {
-    const { n, desfazer } = excluir(g);
+  /* excluir (Gus, 31/10): com tarefas que ele pôs em Tarefas, ou numa meta, pergunta antes no próprio lugar do botão; sem nada
+     ligado, exclui direto, com Desfazer */
+  const tarefasDele = tarefasDoHabito(g, c);
+  const metasDele = metasDoItem(g.id, dados.habitos.filter(x => ehMeta(x) && x.status === 'active'));
+  const [perguntar, setPerguntar] = useState(false);
+  const feito = (soOHabito: boolean) => {
+    const { n, desfazer } = excluir(g, soOHabito);
     aoFechar();
     aviso(`${g.title} excluído${n ? ` com ${n} tarefa${n === 1 ? '' : 's'}` : ''}`, { desfazer });
   };
+  const tirar = () => (tarefasDele.length || metasDele.length ? setPerguntar(true) : feito(false));
+  const nT = tarefasDele.length;
 
   const ver = (x: ParteHabito) => !so || so.includes(x);
   return (
@@ -309,7 +318,29 @@ export function VerHabito({
         </Grupo>
       ) : null}
       {/* Excluir longe de Pausar e Conquistado, sozinho no fim, como na página da conta */}
-      {ver('acoes') && meu ? <Botao titulo="Excluir hábito" tipo="perigo" icone={Trash2} onPress={tirar} /> : null}
+      {ver('acoes') && meu ? (
+        perguntar ? (
+          <EscolhaExcluir
+            frase={[
+              nT ? `${g.title} pôs ${nT === 1 ? 'uma tarefa' : `${nT} tarefas`} em Tarefas. Quer que ${nT === 1 ? 'ela saia' : 'saiam'} junto?` : `Excluir ${g.title}?`,
+              fraseDasMetas(metasDele),
+            ].filter(Boolean).join(' ')}
+            rotulo={nT ? 'Tarefas do hábito' : undefined}
+            ligados={tarefasDele.map(t => ({ id: t.id, titulo: t.title, onde: 'Tarefas', icone: CircleCheck }))}
+            opcoes={
+              nT
+                ? [
+                    { titulo: nT === 1 ? 'Excluir o hábito e a tarefa' : `Excluir o hábito e as ${nT} tarefas`, tipo: 'perigo', aoTocar: () => feito(false) },
+                    { titulo: 'Excluir só o hábito', tipo: 'contorno', aoTocar: () => feito(true) },
+                  ]
+                : [{ titulo: 'Excluir hábito', tipo: 'perigo', aoTocar: () => feito(false) }]
+            }
+            aoCancelar={() => setPerguntar(false)}
+          />
+        ) : (
+          <Botao titulo="Excluir hábito" tipo="perigo" icone={Trash2} onPress={tirar} />
+        )
+      ) : null}
     </View>
   );
 }

@@ -294,12 +294,12 @@ export function useHabitos() {
   const conquistar = useCallback((g: Habito) => salvar(g, { status: 'done', done_at: new Date().toISOString() }), [salvar]);
   const reabrir = useCallback((g: Habito) => salvar(g, { status: 'active', done_at: null }), [salvar]);
 
-  /* excluir: some na hora, com os registros e as tarefas que ele pôs em Tarefas; o Desfazer traz tudo de volta */
+  /* excluir: some na hora, com os registros e (sem `soOHabito`) as tarefas que ele pôs em Tarefas; o Desfazer traz tudo de volta */
   const excluir = useCallback(
-    (g: Habito) => {
+    (g: Habito, soOHabito = false) => {
       if (!casaId || !ctx) return { n: 0, desfazer: () => {} };
       const ents = dados.entradas.filter(e => e.goal_id === g.id),
-        ts = tarefasDoHabito(g, ctx);
+        ts = soOHabito ? [] : tarefasDoHabito(g, ctx);
       mudar(d => ({
         ...d,
         habitos: d.habitos.filter(x => x.id !== g.id),

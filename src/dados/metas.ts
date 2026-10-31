@@ -86,8 +86,8 @@ export type NovaMeta = { titulo: string; due: string | null; porque: string; pri
 export function useGravarMeta() {
   const { dados } = useDados();
   const { criar, salvar, excluir } = useHabitos();
-  const { salvarObjetivo, salvarConta } = useDinheiro();
-  const { criar: criarTarefa } = useTarefas();
+  const { salvarObjetivo, salvarConta, excluirObjetivo, tirarConta } = useDinheiro();
+  const { criar: criarTarefa, excluir: excluirTarefa } = useTarefas();
   const porNaAgenda = useAgendaDoHabito();
   const sozinho = dados.membros.length < 2;
 
@@ -271,8 +271,31 @@ export function useGravarMeta() {
     [salvar],
   );
 
-  /* excluir a meta: as partes continuam nas abas delas */
-  const excluirMeta = useCallback((m: Habito) => excluir(m).desfazer, [excluir]);
+  /* excluir a meta; com `junto`, os itens escolhidos (itensDaMeta: os seus que nenhuma outra meta usa) saem também, cada um como
+     sairia na aba dele (o objetivo leva os lançamentos, a conta com pagamento é encerrada). Um Desfazer traz tudo de volta */
+  const excluirMeta = useCallback(
+    (m: Habito, junto: string[] = []) => {
+      const voltas = [excluir(m).desfazer];
+      for (const p of partesDe(m)) {
+        if (!junto.includes(p.id)) continue;
+        if (p.k === 'habito' || p.k === 'projeto') {
+          const g = dados.habitos.find(x => x.id === p.id);
+          if (g) voltas.push(excluir(g).desfazer);
+        } else if (p.k === 'objetivo') {
+          const o = dados.objetivos.find(x => x.id === p.id);
+          if (o) voltas.push(excluirObjetivo(o).desfazer);
+        } else if (p.k === 'tarefa') {
+          const t = dados.tarefas.find(x => x.id === p.id);
+          if (t) voltas.push(excluirTarefa(t));
+        } else if (p.k === 'conta') {
+          const c = dados.contas.find(x => x.id === p.id);
+          if (c) voltas.push(tirarConta(c).desfazer);
+        }
+      }
+      return () => voltas.reverse().forEach(v => v());
+    },
+    [excluir, excluirObjetivo, excluirTarefa, tirarConta, dados.habitos, dados.objetivos, dados.tarefas, dados.contas],
+  );
 
   return { criarMeta, mudarMeta, trocarPartes, adicionarParte, marcarMarco, mudarTrilha, marcarPasso, quemDoPasso, ligarNota, soltarNota, excluirMeta };
 }

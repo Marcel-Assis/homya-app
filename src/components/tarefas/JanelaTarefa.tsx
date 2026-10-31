@@ -30,6 +30,7 @@ import { acabou, continuar, iniciar, minutosDe, parar, pausar, segundosNaTarefa,
 import { useCasa } from '@/dados/casa';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
+import { saiuDasMetas } from '@/dados/regras/metas';
 import { novoId } from '@/dados/fila';
 import { comodosDe, podeProporTirar, votoDaTarefa } from '@/dados/regras/casa';
 import { textoVenceu, venceu, type Passo, type Tarefa } from '@/dados/regras/hoje';
@@ -622,7 +623,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
             className="mt-2"
             onPress={() => {
               aoFechar();
-              aviso(`${t.title} excluída`, { desfazer: excluir(t) });
+              aviso(`${t.title} excluída${saiuDasMetas(t.id, dados.habitos)}`, { desfazer: excluir(t) });
             }}
           />
         </>

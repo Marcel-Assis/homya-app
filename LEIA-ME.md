@@ -434,3 +434,15 @@ qual é (tipo, nome, quem vê) → km do painel (pode pular) → verba do combus
   para baixo e volta ao subir.
 - Banco: o tipo 'meta' em `goals` vem da migração v162 do `casa-em-dia`.
 
+## Excluir com o que está ligado (31/10)
+
+- **Meta:** Editar › Excluir meta abre uma janela com os itens da meta (hábito, projeto, objetivo, tarefa, conta) e onde moram.
+  "Excluir a meta e os itens" tira tudo; "Excluir só a meta" deixa os itens nas abas deles. O que outra meta usa, ou outra pessoa
+  criou, fica (a linha diz por quê). Meta só com marcos exclui direto. Um Desfazer traz tudo de volta (`itensDaMeta`, `excluirMeta`).
+- **Hábito:** se ele pôs tarefas em Tarefas, ou faz parte de uma meta, a escolha aparece no lugar do botão Excluir: com as tarefas ou
+  só o hábito, e de que meta ele sai.
+- **Projeto, objetivo, tarefa e conta** que fazem parte de uma meta dizem no aviso de que meta saíram; a página da conta mostra
+  "Faz parte de", como o hábito, o projeto e o objetivo.
+- **Fila:** quando o servidor está ocupado ou fora do ar, a fila espera mais a cada falha (15 s, 30 s, 1 min… até 5 min, com uma
+  variação por aparelho) em vez de todos tentarem a cada 15 s ao mesmo tempo (`esperaDaFila`).
+
