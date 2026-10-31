@@ -35,7 +35,16 @@ export type Fontes = {
   dinheiro?: { mes: (k: string) => { saiu: number; mercado: number }; verbaMes: number | null };
 };
 
-export type LeituraParte = { p: Parte; titulo: string; onde: string; pct: number; texto: string; rota: string | null };
+/* n: os números da parte (o feito, o alvo e a unidade), quando ela soma até um alvo: dão o "quanto por semana" do ritmo */
+export type LeituraParte = {
+  p: Parte;
+  titulo: string;
+  onde: string;
+  pct: number;
+  texto: string;
+  rota: string | null;
+  n?: { feito: number; alvo: number; un: string; dinheiro?: boolean };
+};
 
 const num = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(1).replace('.', ','));
 
@@ -53,6 +62,7 @@ export function lerParte(m: Habito, p: Parte, f: Fontes, hoje = hojeStr()): Leit
       pct: Math.min(1, P.pct),
       texto: `${brl(P.tem)} de ${brl(P.alvo)}`,
       rota: `/dinheiro/objetivo/${o.id}`,
+      n: { feito: P.tem, alvo: P.alvo, un: 'R$', dinheiro: true },
     };
   }
   if (p.k === 'tarefa') {
@@ -163,6 +173,8 @@ export function lerParte(m: Habito, p: Parte, f: Fontes, hoje = hojeStr()): Leit
     pct: pct ?? (alvo > 0 ? Math.min(1, feito / alvo) : 0),
     texto: alvo > 0 || como === 'inicio' ? `${num(feito)} de ${num(alvo)} ${un}`.trim() : `${num(feito)} ${un} · sem alvo`.replace(/\s+·/, ' ·'),
     rota: `/habito/${g.id}`,
+    /* só o que soma até o alvo tem "quanto por semana" (a sequência, a média e o início ao alvo não somam assim) */
+    ...(alvo > 0 && ['frequencia', 'soma', 'noalvo', 'livros'].includes(como) ? { n: { feito, alvo, un } } : {}),
   };
 }
 
@@ -598,6 +610,42 @@ export function ritmoDaMeta(m: Habito, f: Fontes, hoje: string) {
   return { pontos, ideal: id, partes, porSemana, chegada: semanasFalta != null ? somarDias(hoje, semanasFalta * 7) : null };
 }
 
+/* ---------- o ritmo à vista (curadoria 31/10, ideias do Strides e do YNAB) ----------
+   Strides: a linha do ritmo ("onde você deveria estar hoje") em cada barra, verde no ritmo e vermelho atrás.
+   YNAB: o alvo vira "quanto por mês" até a data, o número que diz o que fazer agora.
+   estadoDaMeta: o geral contra o ideal de hoje (com folga de 5 pontos); passoDaParte: quanto falta por semana (ou por mês, no dinheiro) */
+export type Estado = 'feita' | 'adiantada' | 'no ritmo' | 'atrás' | 'sem data';
+export function estadoDaMeta(m: Habito, f: Fontes, hoje = hojeStr()) {
+  const P = progressoDaMeta(m, f, hoje);
+  const id = ideal(m, hoje);
+  const estado: Estado = P.pct >= 1 ? 'feita' : id == null ? 'sem data' : P.pct < id - 0.05 ? 'atrás' : P.pct > id + 0.1 ? 'adiantada' : 'no ritmo';
+  /* o próximo passo: o marco ou a tarefa a fazer, na ordem da lista; sem eles, a parte mais atrás */
+  const prox =
+    P.partes.find(x => (x.p.k === 'marco' || x.p.k === 'tarefa') && x.pct < 1) ?? P.partes.filter(x => x.pct < 1).sort((a, b) => a.pct - b.pct)[0] ?? null;
+  return { ...P, ideal: id, estado, prox };
+}
+export const NOME_DO_ESTADO: Record<Estado, string> = {
+  feita: 'Concluída',
+  adiantada: 'Adiantada',
+  'no ritmo': 'No ritmo',
+  atrás: 'Atrás do ritmo',
+  'sem data': 'Sem data',
+};
+
+export function passoDaParte(x: LeituraParte, due: string | null, hoje = hojeStr()): string | null {
+  if (!x.n || !due || x.pct >= 1) return null;
+  const falta = x.n.alvo - x.n.feito,
+    dias = diasEntre(hoje, due);
+  if (falta <= 0 || dias <= 0) return null;
+  if (x.n.dinheiro) return `${reais(Math.ceil(falta / Math.max(1, Math.round(dias / 30.4))))} por mês`;
+  const v = falta / Math.max(1, dias / 7);
+  /* dias não passam de 7 por semana: aí o ritmo é "todo dia" */
+  if (x.n.un === 'dias') return v > 7 ? 'todo dia' : `${Math.ceil(v)} ${Math.ceil(v) === 1 ? 'dia' : 'dias'} por semana`;
+  /* menos de 1 por semana fica estranho ("0,9 livro"): aí vira por mês */
+  const [q, por] = v < 1 ? [falta / Math.max(1, dias / 30.4), 'mês'] : [v, 'semana'];
+  return `${num(q < 10 ? Math.ceil(q * 10) / 10 : Math.ceil(q))}${x.n.un ? ' ' + x.n.un : ''} por ${por}`;
+}
+
 /* ---------- criar a meta pelo modelo ---------- */
 /* o que a pessoa montou no formulário completo do tipo (curadoria 31/10: "abra as páginas completas de cada parte"): o do hábito
    (os mesmos campos de Eu › Novo hábito), o do objetivo de Dinheiro, o da tarefa e as etapas do projeto. Fica guardado até
@@ -623,6 +671,7 @@ export type ParteNova = {
   rascunho?: Rascunho | null;
   junto?: boolean;
   form?: Record<string, unknown>;
+  peso?: number;
 };
 
 /* o que se cria para a parte nova, e onde ela aparece: Dinheiro (objetivo), Tarefas › Projetos (projeto), Eu (hábito) ou só na meta

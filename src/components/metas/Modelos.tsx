@@ -175,7 +175,15 @@ export function JanelaModelos({ aberta, inicial, meus, aoFechar }: { aberta: boo
 
 /* a parte que a pessoa monta: a do modelo, mudada ou nova. usa: 'novo' (cria), 'junto' (o mesmo hábito novo de outra parte da
    meta) ou o id de algo que já existe; rascunho: o formulário completo do tipo, quando a pessoa abriu e tocou em Pronto */
-export type Editavel = ParteSugerida & { on: boolean; alvo: string; usa: string; rascunho?: Rascunho | null };
+export type Editavel = ParteSugerida & { on: boolean; alvo: string; usa: string; rascunho?: Rascunho | null; peso?: number };
+
+/* o quanto a parte vale na média da meta (curadoria 31/10: a média com peso que os usuários do Griply pedem) */
+export const PESOS: [string, string][] = [
+  ['2', 'Mais importante (vale 2×)'],
+  ['1', 'Normal'],
+  ['0.5', 'Menos importante (vale ½)'],
+];
+export const nomeDoPeso = (p?: number) => (p === 2 ? 'vale 2×' : p === 0.5 ? 'vale ½' : null);
 
 /* o que já existe e serve para a parte: o hábito do mesmo tipo, o objetivo do mesmo tipo, um projeto */
 export function servemPara(liga: string, meus: Meu[]) {
@@ -219,6 +227,7 @@ export function paraNova(e: Editavel, meus: Meu[], lider?: Editavel | null): Par
     junto: e.usa === 'junto',
     rascunho: e.usa === 'junto' ? (lider?.rascunho ?? null) : (e.rascunho ?? null),
     ...(e.form ? { form: e.form } : {}),
+    ...(e.peso && e.peso !== 1 ? { peso: e.peso } : {}),
   };
 }
 
@@ -526,8 +535,8 @@ export function EditarParte({
           erro={erro?.campo === 'nome' ? erro.frase : undefined}
         />
       ) : null}
-      {usos.length > 1 || meds.length > 1 || nota ? (
-        <Grupo rotulo="Na meta" nota={nota}>
+      {/* sempre à vista: o quanto a parte vale na meta */}
+      <Grupo rotulo="Na meta" nota={nota}>
           {!existente && usos.length > 1 && ['habito', 'objetivo', 'projeto'].includes(d.k) ? (
             <Escolha
               titulo="Usa"
@@ -550,8 +559,15 @@ export function EditarParte({
           ) : (
             <Linha titulo="Conta" valor={md.nome} />
           )}
+          <Escolha
+            titulo="Vale na meta"
+            opcoes={PESOS}
+            valor={String(p.peso ?? 1)}
+            aoEscolher={v => (aoMudar({ peso: Number(v) }), ab.fechar())}
+            aberta={ab.aberta === 'peso'}
+            aoAbrir={() => ab.abrir('peso')}
+          />
         </Grupo>
-      ) : null}
       {pedeAlvo ? (
         <Campo
           rotulo={`${md.pergunta}${md.un ? ` (${md.un})` : ''}${md.opcional ? ' · opcional' : ''}`}

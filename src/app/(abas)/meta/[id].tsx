@@ -27,7 +27,7 @@ import { Barra, CaixaDoIcone, Campo, Capa, Escolha, Grupo, Icone, Linha, QuemVe,
 import { Janela } from '@/components/ui/Janela';
 import { DicaUmaVez } from '@/components/ui/Dica';
 import { Tela } from '@/components/ui/Tela';
-import { EditarParte, parteVazia, paraNova, TiposDeParte, type Editavel } from '@/components/metas/Modelos';
+import { EditarParte, nomeDoPeso, parteVazia, paraNova, TiposDeParte, type Editavel } from '@/components/metas/Modelos';
 import { useDados } from '@/dados/dados';
 import { useGravarMeta, useMetas, useMeus } from '@/dados/metas';
 import type { Habito } from '@/dados/regras/habitos/base';
@@ -37,10 +37,12 @@ import {
   partesDe,
   PRAZOS,
   prazoDe,
+  estadoDaMeta,
+  NOME_DO_ESTADO,
+  passoDaParte,
   progressoDaMeta,
   quandoDaMeta,
   ritmoDaMeta,
-  trilhaDaMeta,
   type CfgMeta,
   type EstadoRitmo,
   type Fontes,
@@ -56,7 +58,7 @@ import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop, Text as SvgText } 
 import { cn } from '@/lib/cn';
 import { curto, hojeStr } from '@/lib/datas';
 
-type Secao = 'partes' | 'trilha' | 'ritmo';
+type Secao = 'partes' | 'ritmo';
 
 export default function PaginaMeta() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -91,40 +93,81 @@ export default function PaginaMeta() {
           rotulo="Seções da meta"
           opcoes={[
             ['partes', 'Partes'],
-            ['trilha', 'Trilha'],
             ['ritmo', 'Ritmo'],
           ]}
           valor={sec}
           aoMudar={setSec}
         />
       </View>
-      {sec === 'partes' ? <Partes m={m} f={fontes} /> : sec === 'trilha' ? <Trilha m={m} f={fontes} /> : <Ritmo m={m} f={fontes} />}
+      {sec === 'partes' ? <Partes m={m} f={fontes} /> : <Ritmo m={m} f={fontes} />}
       <JanelaEditar m={m} aberta={editar} aoFechar={() => setEditar(false)} />
     </Tela>
   );
 }
 
+/* a capa (curadoria 31/10): o %, a barra com o traço de onde deveria estar hoje (a linha do ritmo do Strides), o estado em
+   palavras e o porquê. "Como chegamos a 35%" abre a conta, parte por parte (no Griply a conta não aparece, e é a queixa mais comum) */
 function CapaDaMeta({ m, f }: { m: Habito; f: Fontes }) {
-  const P = progressoDaMeta(m, f);
+  const E = estadoDaMeta(m, f, hojeStr());
   const q = quandoDaMeta(m.due, hojeStr());
   const porque = (m.cfg as CfgMeta | null)?.porque;
+  const [conta, setConta] = useState(false);
+  const pct = Math.round(E.pct * 100);
+  const frase =
+    E.estado === 'sem data'
+      ? 'Dê uma data para ver o ritmo.'
+      : E.estado === 'feita'
+        ? 'Meta concluída!'
+        : `${NOME_DO_ESTADO[E.estado]} · o ideal hoje é ${Math.round((E.ideal ?? 0) * 100)}%`;
   return (
     <Capa className="mb-5">
       <Texto estilo="rotulo" className="text-capa-texto opacity-75">
         {q ? `${q.ate} · ${q.falta}` : 'Sem data'}
       </Texto>
       <Texto estilo="tituloGrande" className="mt-2 text-capa-texto" numberOfLines={1}>
-        {`${Math.round(P.pct * 100)}%`}
+        {`${pct}%`}
       </Texto>
       <View className="mt-3">
-        <Barra pct={P.pct} rotulo={`${m.title}: ${Math.round(P.pct * 100)}%`} cor={P.pct >= 1 ? 'success' : 'grafico-1'} sobreCapa />
+        <Barra pct={E.pct} rotulo={`${m.title}: ${pct}%`} cor={E.pct >= 1 ? 'success' : 'grafico-1'} sobreCapa marca={E.ideal} />
       </View>
+      <Texto estilo="detalhe" className="mt-3 font-semi text-capa-texto">
+        {frase}
+      </Texto>
       {porque ? (
-        <Texto estilo="detalhe" className="mt-3 text-capa-texto opacity-80" numberOfLines={2}>
+        <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80" numberOfLines={2}>
           {`Por quê: ${porque}`}
         </Texto>
       ) : null}
+      <Pressable accessibilityRole="button" onPress={() => setConta(true)} className="mt-1 min-h-toque justify-center self-start">
+        <Texto estilo="detalhe" className="text-capa-texto underline">
+          {`Como chegamos a ${pct}%`}
+        </Texto>
+      </Pressable>
+      <JanelaConta m={m} f={f} aberta={conta} aoFechar={() => setConta(false)} />
     </Capa>
+  );
+}
+
+/* a conta do %: cada parte com o % dela e o quanto vale; o geral é a média com esses pesos */
+function JanelaConta({ m, f, aberta, aoFechar }: { m: Habito; f: Fontes; aberta: boolean; aoFechar: () => void }) {
+  const P = progressoDaMeta(m, f);
+  const soma = P.partes.reduce((s, x) => s + (x.p.peso ?? 1), 0) || 1;
+  return (
+    <Janela aberta={aberta} titulo="Como chegamos ao %" aoFechar={aoFechar}>
+      <Grupo
+        rotulo="Cada parte"
+        nota="Cada parte conta o quanto já andou, mesmo sem terminar (30 de 60 dias é 50%), e soma a parte dela no %. Todas valem igual; a mais importante pode valer 2×, em Editar › a parte.">
+        {P.partes.map(x => (
+          <Linha
+            key={x.p.k + x.p.id}
+            titulo={x.titulo}
+            detalhe={[`${x.texto} (${Math.round(x.pct * 100)}%)`, nomeDoPeso(x.p.peso)].filter(Boolean).join(' · ')}
+            valor={`+${Math.round(((x.pct * (x.p.peso ?? 1)) / soma) * 100)}%`}
+          />
+        ))}
+        <Linha titulo="A meta" valor={`${Math.round(P.pct * 100)}%`} />
+      </Grupo>
+    </Janela>
   );
 }
 
@@ -151,7 +194,9 @@ function Partes({ m, f }: { m: Habito; f: Fontes }) {
   const { marcarMarco, adicionarParte } = useGravarMeta();
   /* a parte nova: primeiro o tipo ('tipo'), depois a página dela */
   const [nova, setNova] = useState<Editavel | 'tipo' | null>(null);
-  const P = progressoDaMeta(m, f);
+  const E = estadoDaMeta(m, f, hojeStr());
+  /* o que falta vem antes; o que já foi feito, no fim (Strides: Due antes de Done) */
+  const lista = [...E.partes.filter(x => x.pct < 1), ...E.partes.filter(x => x.pct >= 1)];
   /* o marco se marca aqui mesmo (não mora em outra aba); o resto abre onde ele mora */
   const tocar = (x: LeituraParte) => {
     if (x.p.k === 'marco') {
@@ -164,8 +209,10 @@ function Partes({ m, f }: { m: Habito; f: Fontes }) {
     <>
       <DicaUmaVez chave="dicametas" texto="O que você registra em Eu, Dinheiro e Tarefas soma aqui sozinho. O marco você marca tocando nele, nesta lista." />
       <Grupo rotulo="O que leva até lá">
-        {P.partes.map(x => {
+        {lista.map(x => {
           const pct = Math.round(x.pct * 100);
+          const passo = passoDaParte(x, m.due);
+          const peso = nomeDoPeso(x.p.peso);
           return (
             <Pressable
               key={x.p.k + x.p.id}
@@ -194,9 +241,14 @@ function Partes({ m, f }: { m: Habito; f: Fontes }) {
                   </Texto>
                 </View>
                 <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
-                  {`${x.texto} · ${x.onde}`}
+                  {[x.texto, passo ?? x.onde, peso].filter(Boolean).join(' · ')}
                 </Texto>
-                <Barra pct={x.pct} rotulo={`${x.titulo}: ${pct}%`} cor={x.pct >= 1 ? 'success' : 'grafico-1'} />
+                <Barra
+                  pct={x.pct}
+                  rotulo={`${x.titulo}: ${pct}%`}
+                  cor={x.pct >= 1 ? 'success' : 'grafico-1'}
+                  marca={x.p.k === 'marco' || x.p.k === 'tarefa' ? null : E.ideal}
+                />
               </View>
             </Pressable>
           );
@@ -286,6 +338,7 @@ function JanelaEditar({ m, aberta, aoFechar }: { m: Habito; aberta: boolean; aoF
       alvo: p.alvo ? String(p.alvo).replace('.', ',') : '',
       un: p.un ?? '',
       usa: p.id,
+      peso: p.peso,
     });
   };
   if (parte != null && ed && partes[parte]) {
@@ -304,8 +357,10 @@ function JanelaEditar({ m, aberta, aoFechar }: { m: Habito; aberta: boolean; aoF
           aoMudar={x => setEd(v => (v ? { ...v, ...x } : v))}
           aoPronto={fim => {
             const a = lerNumero(fim.alvo);
+            const { peso: _velho, ...semPeso } = p;
             const nova: Parte = {
-              ...p,
+              ...semPeso,
+              ...(fim.peso && fim.peso !== 1 ? { peso: fim.peso } : {}),
               t: fim.t.trim().slice(0, 60),
               ...(p.k === 'habito' || p.k === 'dinheiro' ? { como: fim.como, alvo: a != null && a > 0 ? a : undefined, un: fim.un?.trim() || undefined } : {}),
             };
@@ -370,51 +425,6 @@ function JanelaEditar({ m, aberta, aoFechar }: { m: Habito; aberta: boolean; aoF
         </Texto>
       </Pressable>
     </Janela>
-  );
-}
-
-/* a trilha: um caminho de cima para baixo, com o feito em verde, a próxima parada em destaque e o resto em cinza */
-function Trilha({ m, f }: { m: Habito; f: Fontes }) {
-  const ps = trilhaDaMeta(m, f);
-  const prox = ps.findIndex(x => !x.feito);
-  const q = quandoDaMeta(m.due, hojeStr());
-  const feitas = ps.filter(x => x.feito).length;
-  return (
-    <Grupo rotulo={`${feitas} de ${ps.length} paradas`}>
-      <View className="px-4 py-3">
-        {ps.map((x, i) => {
-          const agora = i === prox;
-          return (
-            <View key={i} className="flex-row gap-3">
-              <View className="w-7 items-center">
-                <View
-                  className={cn(
-                    'h-7 w-7 items-center justify-center rounded-full border-2',
-                    x.feito ? 'border-success bg-success' : agora ? 'border-primary bg-secondary' : 'border-border bg-card',
-                  )}>
-                  {x.feito ? <Icone icone={Check} tamanho={14} cor="background" /> : agora ? <View className="h-2.5 w-2.5 rounded-full bg-primary" /> : null}
-                </View>
-                {i < ps.length - 1 ? <View className={cn('w-0.5 flex-1', x.feito ? 'bg-success' : 'bg-border')} style={{ minHeight: 18 }} /> : null}
-              </View>
-              <View className="flex-1 pb-4">
-                <Texto numberOfLines={1} tom={x.feito ? 'suave' : 'normal'} className={agora ? 'font-semi' : undefined}>
-                  {x.titulo}
-                </Texto>
-                <Texto estilo="detalhe" tom={agora ? 'destaque' : 'suave'} numberOfLines={1}>
-                  {agora ? `Você está aqui · ${x.onde}` : x.onde}
-                </Texto>
-              </View>
-            </View>
-          );
-        })}
-        <View className="flex-row gap-3">
-          <View className="w-7 items-center">
-            <Icone icone={Flag} tamanho={22} cor="destaque" />
-          </View>
-          <Texto className="flex-1 font-semi">{q ? `Chegada: ${q.ate.replace('até ', '')}` : 'Chegada'}</Texto>
-        </View>
-      </View>
-    </Grupo>
   );
 }
 

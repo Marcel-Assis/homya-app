@@ -23,6 +23,9 @@ import { destinoDa, DIVIDE, ehMeta, formDaParte, NIVEIS, partesDe, type CfgMeta,
 /* a verba do mercado num mês, pelo período dela (por ida não vira mês) */
 const VERBA_NO_MES: Record<string, number> = { month: 1, fortnight: 2, week: 52 / 12 };
 
+/* o peso da parte só se grava quando não é o normal (1) */
+const comPeso = (x: Parte, peso?: number): Parte => (peso && peso !== 1 ? { ...x, peso } : x);
+
 export function useMetas() {
   const { dados, eu } = useDados();
   const d = useDadosDinheiro();
@@ -168,7 +171,7 @@ export function useGravarMeta() {
         const x = criarParte(p, n.due);
         if (x && !p.usa && DIVIDE(p.liga)) feitos.set(p.liga, { k: x.parte.k, id: x.parte.id });
         if (!x) continue;
-        partes.push(x.parte);
+        partes.push(comPeso(x.parte, p.peso));
         voltas.push(x.desfazer);
         if (x.onde) onde.add(x.onde);
       }
@@ -200,7 +203,7 @@ export function useGravarMeta() {
     (m: Habito, p: ParteNova) => {
       const x = criarParte(p, m.due);
       if (!x) return null;
-      const volta = trocarPartes(m, [...partesDe(m), x.parte]);
+      const volta = trocarPartes(m, [...partesDe(m), comPeso(x.parte, p.peso)]);
       return { onde: x.onde, desfazer: () => (volta(), x.desfazer()) };
     },
     [criarParte, trocarPartes],
