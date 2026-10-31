@@ -362,8 +362,14 @@ gasta o token, e o teste volta novo depois de cada envio.
   dias e o quanto gastava, o objetivo com o "Guardar todo mês", a tarefa com dia, hora, repete e passos, as etapas do projeto). Tudo
   é criado junto ao tocar em "Criar meta", com um Desfazer só. Duas partes do mesmo hábito pronto (Dias sem e O que sobrou no bolso,
   Treino e Carga máxima) usam um hábito só. O bolso é o quanto gastava por dia vezes os dias sem.
-- **Página da meta**: Partes (o % de cada uma; o marco se marca ali), Trilha (o caminho do feito ao que falta) e Ritmo (no ritmo ou
-  perdendo ritmo, por parte; o gráfico semana a semana, a comparação com o ideal e a previsão de chegada são do Plus). Editar muda o
+- **Página da meta** (31/10, ideias do Strides, do YNAB e do Griply): a capa com o %, a barra com o traço de onde deveria estar hoje
+  (o ideal é uma reta do dia em que a meta nasceu até a data), o estado em palavras (Adiantada, No ritmo, Atrás do ritmo em amarelo,
+  Concluída) e "Como chegamos a X%", que abre a conta parte por parte. Partes (o que falta antes, o feito no fim; cada linha com o
+  passo até a data, como "3 dias por semana" ou "R$ 420 por mês", e o traço do ritmo na barra; o marco se marca ali) e Ritmo (por
+  parte; o gráfico semana a semana, a comparação com o ideal e a previsão de chegada são do Plus). Cada parte tem "Vale na meta":
+  Mais importante (2×), Normal ou Menos importante (½); a meta é a média das partes com esse peso.
+- **Lista de metas**: cada cartão com o anel, a data, o estado e o próximo passo (o próximo marco ou tarefa; sem eles, a parte mais
+  atrás). Os modelos ficam em "Nova meta" e só aparecem à vista quando ainda não há meta. Editar muda o
   nome, a data, quem vê, o porquê e as partes; tirar uma parte ou excluir a meta não apaga o que ela usa.
 - **O + flutuante** abre o Criar: o campo de escrever e todas as opções num toque (Organizar, Você, Dinheiro, Planejar). Some ao rolar
   para baixo e volta ao subir.

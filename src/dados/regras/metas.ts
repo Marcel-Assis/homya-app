@@ -531,21 +531,6 @@ export function sugeridos(kinds: string[], max = 3) {
     .map(x => ({ ...x.m, ligadas: x.n }));
 }
 
-/* a trilha: as paradas que terminam (marcos, etapas do projeto, o dinheiro a cada 25%) na ordem do caminho */
-export type Parada = { titulo: string; feito: boolean; onde: string };
-export function trilhaDaMeta(m: Habito, f: Fontes): Parada[] {
-  const out: Parada[] = [];
-  for (const x of progressoDaMeta(m, f).partes) {
-    if (x.p.k === 'objetivo' || x.p.k === 'habito')
-      [0.25, 0.5, 0.75, 1].forEach(q => out.push({ titulo: `${x.titulo}: ${Math.round(q * 100)}%`, feito: x.pct >= q, onde: x.onde }));
-    else if (x.p.k === 'projeto') {
-      const g = f.habitos.find(h => h.id === x.p.id)!;
-      progressoDoProjeto(g, f.entradas, f.conclusoes).etapas.forEach(e => out.push({ titulo: e.x.t, feito: !!e.st, onde: x.titulo }));
-    } else out.push({ titulo: x.titulo, feito: x.pct >= 1, onde: x.onde });
-  }
-  /* o que já foi feito vem antes, como num caminho que se percorre */
-  return [...out.filter(x => x.feito), ...out.filter(x => !x.feito)];
-}
 
 /* a data da meta, falada: "até dez/2027 · faltam 14 meses" (ou dias, no último mês) */
 const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];

@@ -1,6 +1,5 @@
 /* A página da meta (Gus, 30/10): a capa com o % geral, a data e o porquê; Partes (uma linha por parte, com a barra e o %, que abre
-   o que ela já é no app: o objetivo, o projeto, o hábito), Trilha (as paradas do caminho, do que já foi feito ao que falta) e
-   Ritmo (o % semana a semana contra a linha ideal e, por parte, se está no ritmo ou perdendo ritmo; o gráfico é do Plus). */
+   o que ela já é no app: o objetivo, o projeto, o hábito),    Ritmo (o % semana a semana contra a linha ideal e, por parte, se está no ritmo ou perdendo ritmo; o gráfico é do Plus). */
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
