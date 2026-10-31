@@ -19,9 +19,12 @@ import {
   Scale,
   ShoppingCart,
   Smartphone,
+  UserRound,
   Wallet,
   type LucideIcon,
 } from 'lucide-react-native';
+import { LinhaNota } from '@/components/casa/Notas';
+import { useNotas } from '@/dados/notas';
 
 import { Barra, Botao, CaixaDoIcone, Campo, Capa, Escolha, Grupo, Icone, Linha, QuemVe, Segmentado, Texto, useAberta, useAviso, Vazio } from '@/components/ui';
 import { novoId } from '@/dados/fila';
@@ -43,6 +46,8 @@ import {
   prazoDe,
   DATA_FINAL,
   lerDataFinal,
+  notasDaMeta,
+  pastaDaMeta,
   estadoDaMeta,
   NOME_DO_ESTADO,
   passoDaParte,
@@ -65,7 +70,7 @@ import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop, Text as SvgText } 
 import { cn } from '@/lib/cn';
 import { curto, hojeStr } from '@/lib/datas';
 
-type Secao = 'trilha' | 'ritmo';
+type Secao = 'trilha' | 'ritmo' | 'notas';
 
 export default function PaginaMeta() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -101,12 +106,13 @@ export default function PaginaMeta() {
           opcoes={[
             ['trilha', 'Trilha'],
             ['ritmo', 'Ritmo'],
+            ['notas', 'Anotações'],
           ]}
           valor={sec}
           aoMudar={setSec}
         />
       </View>
-      {sec === 'trilha' ? <Trilha m={m} f={fontes} /> : <Ritmo m={m} f={fontes} />}
+      {sec === 'trilha' ? <Trilha m={m} f={fontes} /> : sec === 'ritmo' ? <Ritmo m={m} f={fontes} /> : <NotasDaMeta m={m} />}
       <JanelaEditar m={m} aberta={editar} aoFechar={() => setEditar(false)} />
     </Tela>
   );
@@ -238,6 +244,17 @@ function LinhaParte({ x, m, f, ideal, aoTocar, compacta }: { x: LeituraParte; m:
   );
 }
 
+/* quem faz o passo, pelo primeiro nome (meta da casa) */
+function useQuem() {
+  const { dados, eu } = useDados();
+  return (id?: string | null) => {
+    if (!id) return null;
+    if (id === eu) return 'Você';
+    const n = dados.membros.find(x => x.user_id === id)?.display_name;
+    return n ? n.split(' ')[0] : null;
+  };
+}
+
 /* o detalhe do passo na trilha: onde a pessoa está, o que foi feito antes da hora e quanto falta nos outros */
 function detalheDoPasso(x: LeituraPasso) {
   const feitos = x.itens.filter(y => y.pct >= 1).length;
@@ -264,6 +281,8 @@ function Trilha({ m, f }: { m: Habito; f: Fontes }) {
   const [aberto, setAberto] = useState<string | null>(null);
   const [novo, setNovo] = useState<string | null>(null);
   const feitos = T.filter(x => x.pct >= 1).length;
+  const quem = useQuem();
+  const comQuem = (x: LeituraPasso) => [!m.private ? quem(x.passo?.quem) : null, detalheDoPasso(x)].filter(Boolean).join(' · ');
   const tocarParte = (x: LeituraParte) => {
     if (x.p.k === 'marco') {
       const volta = marcarMarco(m, x.p.id);
@@ -332,7 +351,7 @@ function Trilha({ m, f }: { m: Habito; f: Fontes }) {
                       estilo="detalhe"
                       tom={x.estado === 'agora' ? 'destaque' : x.estado === 'adiantado' ? 'feito' : 'suave'}
                       numberOfLines={1}>
-                      {detalheDoPasso(x)}
+                      {comQuem(x)}
                     </Texto>
                   </Pressable>
                   {/* o passo de agora mostra o que mora nele, para agir sem abrir nada */}
@@ -382,8 +401,12 @@ function PaginaPasso({ m, f, id, aoFechar }: { m: Habito; f: Fontes; id: string 
   const router = useRouter();
   const aviso = useAviso();
   const meus = useMeus();
-  const { marcarMarco, marcarPasso, adicionarParte, mudarTrilha } = useGravarMeta();
+  const { marcarMarco, marcarPasso, adicionarParte, mudarTrilha, quemDoPasso } = useGravarMeta();
   const [nova, setNova] = useState<Editavel | 'tipo' | null>(null);
+  const { dados, eu } = useDados();
+  const { notas } = useNotas();
+  const ab = useAberta();
+  const quem = useQuem();
   const E = estadoDaMeta(m, f, hojeStr());
   const x = trilhaDaMeta(m, f).find(y => y.id === id);
   const fechar = () => (setNova(null), aoFechar());
@@ -442,6 +465,23 @@ function PaginaPasso({ m, f, id, aoFechar }: { m: Habito; f: Fontes; id: string 
           ))}
         </Grupo>
       ) : null}
+      {x.passo && !m.private && dados.membros.length > 1 ? (
+        <Grupo nota="A tarefa nova deste passo já vai para essa pessoa.">
+          <Escolha
+            titulo="Quem faz"
+            icone={UserRound}
+            opcoes={[['', 'Qualquer pessoa'], ...dados.membros.map(y => [y.user_id, y.user_id === eu ? 'Você' : y.display_name] as [string, string])]}
+            valor={x.passo.quem ?? ''}
+            aoEscolher={v => {
+              const volta = quemDoPasso(m, x.passo!.id, v || null);
+              ab.fechar();
+              aviso(v ? `${quem(v)} faz: ${x.titulo}` : `Qualquer pessoa faz: ${x.titulo}`, { desfazer: volta });
+            }}
+            aberta={ab.aberta === 'quem'}
+            aoAbrir={() => ab.abrir('quem')}
+          />
+        </Grupo>
+      ) : null}
       {x.passo ? (
         <Grupo nota={x.itens.length ? 'O passo fica feito quando tudo o que mora nele termina.' : 'Sem itens, o passo fica feito quando você marca.'}>
           <Linha titulo="Adicionar ao passo" icone={Plus} aoTocar={() => setNova('tipo')} />
@@ -455,6 +495,25 @@ function PaginaPasso({ m, f, id, aoFechar }: { m: Habito; f: Fontes; id: string 
               }}
             />
           ) : null}
+        </Grupo>
+      ) : null}
+      {x.passo ? (
+        <Grupo rotulo="Anotações">
+          {(notasDaMeta(m, notas).porPasso[x.passo.id] ?? []).map(n => (
+            <LinhaNota
+              key={n.id}
+              n={n}
+              minha={n.created_by === eu}
+              busca={false}
+              varias={dados.membros.length > 1}
+              aoTocar={() => (fechar(), router.push({ pathname: '/nota/[id]', params: { id: n.id, meta: m.id } }))}
+            />
+          ))}
+          <Linha
+            titulo="Nova anotação"
+            icone={Plus}
+            aoTocar={() => (fechar(), router.push({ pathname: '/nota/[id]', params: { id: 'nova', meta: m.id, passo: x.passo!.id } }))}
+          />
         </Grupo>
       ) : null}
       {x.passo ? (
@@ -476,6 +535,35 @@ function PaginaPasso({ m, f, id, aoFechar }: { m: Habito; f: Fontes; id: string 
         </Pressable>
       ) : null}
     </Janela>
+  );
+}
+
+/* as anotações da meta (Gus, 31/10: "juntar informações num espaço só"): as da meta toda e as de cada passo, na ordem da trilha.
+   São anotações de verdade (com lista, lembrete e vence em), na pasta da meta, e aparecem também em Anotações */
+function NotasDaMeta({ m }: { m: Habito }) {
+  const router = useRouter();
+  const { notas } = useNotas();
+  const { dados, eu } = useDados();
+  const N = notasDaMeta(m, notas);
+  const varias = dados.membros.length > 1;
+  const abrir = (id: string, passo?: string) => router.push({ pathname: '/nota/[id]', params: { id, meta: m.id, ...(passo ? { passo } : {}) } });
+  const linhas = (xs: typeof notas) =>
+    xs.map(n => <LinhaNota key={n.id} n={n} minha={n.created_by === eu} busca={false} varias={varias} aoTocar={() => abrir(n.id)} />);
+  return (
+    <>
+      <Grupo
+        rotulo="Da meta"
+        nota={`Documentos, links, ideias e listas da meta. Ficam também em Anotações, na pasta ${pastaDaMeta(m.title)}.`}>
+        {linhas(N.meta)}
+        <Linha titulo="Nova anotação" icone={Plus} aoTocar={() => abrir('nova')} />
+      </Grupo>
+      {passosDe(m).map((p, j) => (
+        <Grupo key={p.id} rotulo={`${j + 1}. ${p.t}`}>
+          {linhas(N.porPasso[p.id] ?? [])}
+          <Linha titulo="Anotar neste passo" icone={Plus} aoTocar={() => abrir('nova', p.id)} />
+        </Grupo>
+      ))}
+    </>
   );
 }
 

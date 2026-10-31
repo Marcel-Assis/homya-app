@@ -33,6 +33,7 @@ import {
   Check,
   ChevronRight,
   LayoutGrid,
+  UserRound,
   Plus,
   ListChecks,
   X,
@@ -320,7 +321,7 @@ function PaginaModelo({
 }) {
   const aviso = useAviso();
   const router = useRouter();
-  const { dados } = useDados();
+  const { dados, eu } = useDados();
   const { criarMeta } = useGravarMeta();
   const junto = dados.membros.length > 1;
   const livre = m.id === MODELO_LIVRE.id;
@@ -380,6 +381,7 @@ function PaginaModelo({
         due={due}
         aoMudar={patch => mudar(edit, patch)}
         passos={passos.map(x => [x.id, x.t] as [string, string])}
+        quem={!soEu ? passos.find(x => x.id === ps[edit].passo)?.quem : null}
         aoPronto={() => setEdit(null)}
         aoTirar={() => {
           setPs(xs => xs.filter((_, k) => k !== edit));
@@ -575,6 +577,17 @@ function PaginaModelo({
       <>
         {passos.map((x, j) => (
           <Grupo key={x.id} rotulo={`${j + 1}. ${x.t}`}>
+            {junto && !soEu ? (
+              <Escolha
+                titulo="Quem faz"
+                icone={UserRound}
+                opcoes={[['', 'Qualquer pessoa'], ...dados.membros.map(y => [y.user_id, y.user_id === eu ? 'Você' : y.display_name] as [string, string])]}
+                valor={x.quem ?? ''}
+                aoEscolher={v => (setPassos(xs => xs.map(y => (y.id === x.id ? { ...y, quem: v || null } : y))), ab.fechar())}
+                aberta={ab.aberta === `quem${x.id}`}
+                aoAbrir={() => ab.abrir(`quem${x.id}`)}
+              />
+            ) : null}
             {doPasso(x.id).map(linha)}
             <Linha
               titulo={doPasso(x.id).length ? 'Adicionar a este passo' : 'Adicionar um item'}
@@ -595,7 +608,12 @@ function PaginaModelo({
               return {
                 titulo: x.t,
                 estado: j === 0 ? 'agora' : 'depois',
-                detalhe: j === 0 ? 'Você começa aqui' : is.length ? `${is.length} ${is.length === 1 ? 'item' : 'itens'}` : 'Você marca quando fizer',
+                detalhe: [
+                  !soEu && x.quem ? (x.quem === eu ? 'Você' : dados.membros.find(y => y.user_id === x.quem)?.display_name.split(' ')[0]) : null,
+                  j === 0 ? 'Você começa aqui' : is.length ? `${is.length} ${is.length === 1 ? 'item' : 'itens'}` : 'Você marca quando fizer',
+                ]
+                  .filter(Boolean)
+                  .join(' · '),
                 /* o item com o mesmo nome do passo não se repete embaixo dele */
                 itens: is.map(i => nomeDaParte(ps[i])).filter(t => t.trim().toLowerCase() !== x.t.trim().toLowerCase()),
               };
@@ -712,6 +730,7 @@ export function EditarParte({
   pronto = 'Pronto',
   existente,
   passos,
+  quem,
 }: {
   p: Editavel;
   meus: Meu[];
@@ -727,6 +746,8 @@ export function EditarParte({
   existente?: { abrir: (() => void) | null; nome: string };
   /* os passos da trilha, para mudar a parte de passo ('' = um passo sozinha) */
   passos?: [string, string][];
+  /* quem faz o passo da parte (meta da casa): a tarefa nova já vai para essa pessoa */
+  quem?: string | null;
 }) {
   const ab = useAberta();
   const [erro, setErro] = useState<{ campo: 'nome' | 'alvo'; frase: string } | null>(null);
@@ -844,7 +865,7 @@ export function EditarParte({
           <Texto estilo="rotulo" tom="suave" className="mb-2 px-4" accessibilityRole="header">
             {nomeDoForm(p.liga)}
           </Texto>
-          <FormDoTipo p={p} due={due} aoPronto={guardar} />
+          <FormDoTipo p={p} due={due} quem={quem} aoPronto={guardar} />
         </>
       ) : (
         <Botao titulo={pronto} onPress={() => conferir() && aoPronto(p)} />
@@ -861,7 +882,7 @@ export function EditarParte({
 }
 
 /* o formulário completo do tipo, o mesmo da aba dele, em rascunho: começa com o que a meta já sabe (o nome, o alvo, a data) */
-function FormDoTipo({ p, due, aoPronto }: { p: Editavel; due: string | null; aoPronto: (r: Rascunho, t?: string) => void }) {
+function FormDoTipo({ p, due, quem, aoPronto }: { p: Editavel; due: string | null; quem?: string | null; aoPronto: (r: Rascunho, t?: string) => void }) {
   const d = destinoDa(p.liga);
   const r = p.rascunho;
   if (d.k === 'objetivo')
@@ -881,7 +902,7 @@ function FormDoTipo({ p, due, aoPronto }: { p: Editavel; due: string | null; aoP
       <FormTarefaDaMeta
         rascunho={{
           f: r?.tarefa,
-          inicial: { titulo: p.t, soEu: true },
+          inicial: { titulo: p.t, ...(quem ? { soEu: false, quem } : { soEu: true }) },
           aoPronto: f => aoPronto({ tarefa: f }, f.titulo),
         }}
       />

@@ -31,8 +31,34 @@ export type Parte = {
   passo?: string;
 };
 /* o passo da trilha, na ordem em que a pessoa quer chegar; feito: o dia em que foi marcado, para o passo sem itens */
-export type Passo = { id: string; t: string; feito?: string | null };
-export type CfgMeta = { partes?: Parte[]; passos?: Passo[]; porque?: string };
+/* quem: quem faz o passo, numa meta da casa (Gus, 31/10); a tarefa nova do passo já vai para essa pessoa */
+export type Passo = { id: string; t: string; feito?: string | null; quem?: string | null };
+/* notas: as anotações da meta (Gus, 31/10: juntar tudo num lugar só), id da anotação → id do passo ('' = da meta toda). São
+   anotações de verdade (tabela notes), na pasta da meta, e aparecem também em Anotações */
+export type CfgMeta = { partes?: Parte[]; passos?: Passo[]; porque?: string; notas?: Record<string, string> };
+export const notasLigadas = (m: Habito) => ((m.cfg as CfgMeta | null)?.notas ?? {}) as Record<string, string>;
+/* a pasta das anotações da meta, com o alvo antes do nome; cabe nos 24 caracteres da pasta */
+export const pastaDaMeta = (titulo: string) => {
+  const p = `🎯 ${titulo.trim()}`;
+  return p.length > 24 ? `${p.slice(0, 23).trimEnd()}…` : p;
+};
+/* as anotações que existem e não foram arquivadas, da meta toda e de cada passo (o passo que saiu manda as dele para a meta) */
+export function notasDaMeta<N extends { id: string; archived: boolean }>(m: Habito, notas: N[]) {
+  const liga = notasLigadas(m);
+  const passos = new Set(passosDe(m).map(p => p.id));
+  const meta: N[] = [];
+  const porPasso: Record<string, N[]> = {};
+  for (const n of notas) {
+    if (!(n.id in liga) || n.archived) continue;
+    const p = liga[n.id];
+    if (p && passos.has(p)) (porPasso[p] ??= []).push(n);
+    else meta.push(n);
+  }
+  return { meta, porPasso, total: meta.length + Object.values(porPasso).reduce((s, x) => s + x.length, 0) };
+}
+/* as fichas da lista (Gus, 31/10): as pessoais (só eu) e as da casa */
+export type VistaDasMetas = 'todas' | 'minhas' | 'casa';
+export const naVistaDaMeta = (m: { private?: boolean | null }, v: VistaDasMetas) => v === 'todas' || (v === 'minhas' ? !!m.private : !m.private);
 
 export const ehMeta = (g: { kind: string }) => g.kind === 'meta';
 export const partesDe = (m: Habito) => ((m.cfg as CfgMeta | null)?.partes ?? []) as Parte[];

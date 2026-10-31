@@ -9,12 +9,13 @@ import { JanelaModelos, MODELO_LIVRE } from '@/components/metas/Modelos';
 import { PreviaMetas } from '@/components/metas/Previa';
 import { useDicas } from '@/dados/dicas';
 
-import { Cartao, Cartoes, corDoCartao, Grupo, Linha, Vazio } from '@/components/ui';
+import { Cartao, Cartoes, corDoCartao, FiltroFichas, Grupo, Linha, Vazio } from '@/components/ui';
+import { View } from 'react-native';
 import { Tela } from '@/components/ui/Tela';
 import { useDados } from '@/dados/dados';
 import { useMetas, useMeus } from '@/dados/metas';
 import type { Habito } from '@/dados/regras/habitos/base';
-import { estadoDaMeta, NOME_DO_ESTADO, quandoDaMeta, sugeridos, type Fontes } from '@/dados/regras/metas';
+import { estadoDaMeta, naVistaDaMeta, NOME_DO_ESTADO, type VistaDasMetas, quandoDaMeta, sugeridos, type Fontes } from '@/dados/regras/metas';
 import { hojeStr } from '@/lib/datas';
 import type { Cor } from '@/tema/tokens';
 
@@ -41,14 +42,40 @@ export default function Metas() {
   );
   const sug = useMemo(() => sugeridos(kinds), [kinds]);
   const meus = useMeus();
+  /* pessoais e da casa (Gus, 31/10): as fichas só aparecem morando junto */
+  const [vista, setVista] = useState<VistaDasMetas>('todas');
+  const junto = dados.membros.length > 1;
+  const vistas = metas.filter(m => naVistaDaMeta(m, junto ? vista : 'todas'));
   return (
     <Tela titulo="Metas">
-      {metas.length ? (
+      {metas.length && junto ? (
+        <View className="mb-4">
+          <FiltroFichas<VistaDasMetas>
+            rotulo="Quais metas"
+            opcoes={[
+              ['todas', 'Todas'],
+              ['minhas', 'Pessoais'],
+              ['casa', 'Da casa'],
+            ]}
+            valor={vista}
+            aoMudar={setVista}
+          />
+        </View>
+      ) : null}
+      {vistas.length ? (
         <Cartoes>
-          {metas.map((m, i) => (
+          {vistas.map((m, i) => (
             <CartaoMeta key={m.id} m={m} f={fontes} cor={corDoCartao(i)} />
           ))}
         </Cartoes>
+      ) : metas.length ? (
+        <Grupo>
+          <Vazio
+            icone={Flag}
+            titulo={vista === 'casa' ? 'Nenhuma meta da casa ainda' : 'Nenhuma meta pessoal ainda'}
+            texto={vista === 'casa' ? 'Uma meta da casa todo mundo vê, e cada passo pode ter quem faz.' : 'Uma meta pessoal só você vê.'}
+          />
+        </Grupo>
       ) : (
         <Grupo>
           <Vazio

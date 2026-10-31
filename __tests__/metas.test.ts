@@ -355,3 +355,21 @@ describe('data final escrita', () => {
     expect(lerDataFinal('30/10/2026', '2026-10-31')).toEqual({ erro: 'Escolha uma data depois de hoje.' });
   });
 });
+
+describe('anotações e fichas da meta', () => {
+  const { notasDaMeta, naVistaDaMeta, pastaDaMeta } = jest.requireActual('../src/dados/regras/metas');
+  const m = { cfg: { passos: [{ id: 'p1', t: 'Passaporte' }], notas: { a: '', b: 'p1', c: 'sumiu', d: 'p1' } } };
+  it('separa as da meta e as de cada passo; o passo que saiu manda as dele para a meta; arquivada não entra', () => {
+    const ns = [{ id: 'a', archived: false }, { id: 'b', archived: false }, { id: 'c', archived: false }, { id: 'd', archived: true }, { id: 'x', archived: false }];
+    const N = notasDaMeta(m, ns);
+    expect(N.meta.map((n: { id: string }) => n.id)).toEqual(['a', 'c']);
+    expect(N.porPasso.p1.map((n: { id: string }) => n.id)).toEqual(['b']);
+    expect(N.total).toBe(3);
+  });
+  it('pessoais e da casa; a pasta cabe em 24 letras', () => {
+    expect(naVistaDaMeta({ private: true }, 'minhas')).toBe(true);
+    expect(naVistaDaMeta({ private: true }, 'casa')).toBe(false);
+    expect(naVistaDaMeta({ private: false }, 'todas')).toBe(true);
+    expect(pastaDaMeta('Uma viagem muito longa para Lisboa').length).toBeLessThanOrEqual(24);
+  });
+});
