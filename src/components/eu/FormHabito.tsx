@@ -44,14 +44,17 @@ function Nota({ children }: { children: string }) {
   );
 }
 
-type Props = { g: Habito | null; kind: string; inicial?: Partial<Form>; aoFim: (id: string | null) => void };
+/* rascunho (a parte de uma meta, curadoria 31/10): o mesmo formulário, mas "Pronto" só confere e devolve o que foi escrito; a meta
+   cria tudo junto ao tocar em "Criar meta". agenda: o "Pôr em Tarefas" ligado */
+export type RascunhoHabito = { aoPronto: (f: Form, agenda: boolean) => void; agenda?: boolean; dieta?: (row: Record<string, unknown>) => void };
+type Props = { g: Habito | null; kind: string; inicial?: Partial<Form>; aoFim: (id: string | null) => void; rascunho?: RascunhoHabito };
 
 export function FormHabito(p: Props) {
-  if (p.kind === 'diet') return <FormDieta g={p.g} aoFim={p.aoFim} />;
+  if (p.kind === 'diet') return <FormDieta g={p.g} aoFim={p.aoFim} rascunho={p.rascunho?.dieta} />;
   return <FormComum {...p} />;
 }
 
-function FormComum({ g, kind, inicial, aoFim }: Props) {
+function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
   const { dados, eu } = useDados();
   const { ctx, criar, salvar } = useHabitos();
   const aviso = useAviso();
@@ -66,7 +69,7 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
   /* a agenda em Tarefas (treino, corrida, luta e estudo com dias): nova, liga; na edição, como está em Tarefas */
   const comAgenda = ['gym', 'run', 'fight', 'study'].includes(kind);
   const porNaAgenda = useAgendaDoHabito();
-  const [mkTask, setMkTask] = useState(() => (g ? agendaEmTarefas(itensDaAgenda(g), dados.tarefas, eu || '') : true));
+  const [mkTask, setMkTask] = useState(() => (g ? agendaEmTarefas(itensDaAgenda(g), dados.tarefas, eu || '') : (rascunho?.agenda ?? true)));
   const mudar = (k: keyof Form, v: unknown) => (setF(x => ({ ...x, [k]: v })), erro?.campo === k && setErro(null));
   const e = (k: string) => (erro?.campo === k ? erro.frase : null);
   /* o campo de número: liga ao formulário e mostra a frase embaixo */
@@ -99,10 +102,12 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
       if (!d) return setErro({ campo: 'clast', frase: 'Escreva a data como 02/10.' });
       F = { ...F, clast: d };
     }
-    if (!g && ctx && meusAtivos(ctx).length >= MAX_ATIVOS)
+    if (!g && !rascunho && ctx && meusAtivos(ctx).length >= MAX_ATIVOS)
       return setErro({ campo: 'title', frase: `Você já tem ${MAX_ATIVOS} hábitos ativos. Pause ou conclua um para começar outro.` });
     const r = montarHabito(F, g, sozinho, hoje);
     if ('erro' in r) return setErro(r.erro);
+    /* na meta: conferido, volta para ela com o que foi escrito (cria junto com a meta) */
+    if (rascunho) return rascunho.aoPronto(F, comAgenda && mkTask);
     const agenda = () =>
       comAgenda
         ? porNaAgenda(mkTask ? itensDaAgenda({ kind, title: String(r.row.title ?? g?.title ?? ''), cfg: (r.row.cfg as Habito['cfg']) ?? g?.cfg ?? null }) : [], g ? itensDaAgenda(g) : [])
@@ -733,7 +738,7 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
           <LinhaChave titulo="Pôr em Tarefas" ligado={mkTask} aoMudar={setMkTask} />
         </Grupo>
       ) : null}
-      <Botao titulo={g ? 'Salvar' : 'Começar'} onPress={salvarForm} />
+      <Botao titulo={g ? 'Salvar' : rascunho ? 'Pronto' : 'Começar'} onPress={salvarForm} />
     </View>
   );
 }

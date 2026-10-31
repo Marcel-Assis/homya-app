@@ -107,16 +107,26 @@ const SEMANA_ATALHOS: [string, string][] = [
 const minDaHora = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
 const ordenado = (ds: number[]) => [...new Set(ds)].sort().join('');
 
-function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: () => void }) {
+/* rascunho: a tarefa de uma meta (curadoria 31/10), sem a janela em volta; "Pronto" confere e devolve o formulário, e a meta cria
+   junto ao tocar em "Criar meta" */
+export type RascunhoTarefa = { f?: FormTarefa; inicial?: Partial<FormTarefa>; aoPronto: (f: FormTarefa) => void };
+export function FormTarefaDaMeta({ rascunho }: { rascunho: RascunhoTarefa }) {
+  return <Form t={null} aoFechar={() => {}} rascunho={rascunho} />;
+}
+function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; aoFechar: () => void; rascunho?: RascunhoTarefa }) {
   const { dados, eu, concluir, feita } = useDados();
   const concluirTarefa = useConcluirTarefa();
   const { criar, salvar, excluir, pular, marcarPasso } = useTarefas();
   const aviso = useAviso();
   const hoje = hojeStr();
-  const [f, setF] = useState<FormTarefa>(() => ({
-    ...formDe(t, hoje),
-    ...(dia && !t ? { dia } : {}),
-  }));
+  const [f, setF] = useState<FormTarefa>(
+    () =>
+      rascunho?.f ?? {
+        ...formDe(t, hoje),
+        ...(dia && !t ? { dia } : {}),
+        ...rascunho?.inicial,
+      },
+  );
   const [erros, setErros] = useState<ReturnType<typeof erroDaTarefa>>({});
   const [revezando, setRevezando] = useState(f.revezar.length >= 2);
   /* a linha aberta (Dia, Hora, Repete, Quem vê, Quem faz, Cômodo): uma por vez */
@@ -152,6 +162,7 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
     if (revezando && f.repete && !f.soEu && f.revezar.length < 2) e.revezar = 'Toque em pelo menos duas pessoas, na ordem da vez. Ou escolha uma pessoa em Quem faz.';
     setErros(e);
     if (Object.keys(e).length) return false;
+    if (rascunho && !t) return (rascunho.aoPronto(f), false);
     if (t) {
       const desfazer = salvar(dados.tarefas.find(x => x.id === t.id) ?? t, f); // a de agora: pôr dentro mexe em opts com a janela aberta
       if (desfazer) aviso('Tarefa salva', { desfazer });
@@ -172,8 +183,8 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
 
   const vezes = proximasVezes(f);
   const comodos = comodosDe(dados.casa);
-  return (
-    <Janela aberta titulo={t ? 'Tarefa' : 'Nova tarefa'} aoFechar={fechar} aoSalvar={t ? fechar : undefined}>
+  const corpo = (
+    <>
       {/* aberta para mudar, como o item de compra: o círculo de concluir ao lado do nome (salva o que mudou antes) */}
       <View className="flex-row items-center gap-3">
         {t ? (
@@ -586,7 +597,7 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
       <View className="h-6" />
       {/* a nova tem o botão no fim; a aberta salva pelo "Salvar" do alto, e aqui fica o Concluir com o tempo e quem fez */}
       {t ? <Historico t={t} /> : null}
-      {t ? null : <Botao titulo="Adicionar tarefa" onPress={() => gravar() && aoFechar()} />}
+      {t ? null : <Botao titulo={rascunho ? 'Pronto' : 'Adicionar tarefa'} onPress={() => gravar() && aoFechar()} />}
       {t ? (
         <>
           <Concluir t={t} aoFeito={aoFechar} contorno />
@@ -616,8 +627,13 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
           />
         </>
       ) : null}
-    </Janela>
-  );
+      </>
+    );
+    return rascunho ? <View>{corpo}</View> : (
+      <Janela aberta titulo={t ? 'Tarefa' : 'Nova tarefa'} aoFechar={fechar} aoSalvar={t ? fechar : undefined}>
+        {corpo}
+      </Janela>
+    );
 
   /* os passos de uma tarefa da outra pessoa também se marcam: grava na hora */
   function SoLer({ t, aoFechar }: { t: Tarefa; aoFechar: () => void }) {
