@@ -268,6 +268,17 @@ gasta o token, e o teste volta novo depois de cada envio.
 - Widget novo: uma foto em `fotos.ts`, o desenho nos dois arquivos, uma linha no `expo-widgets` do `app.json` (e no plugin) e um
   build novo das lojas (não vai pela atualização automática).
 
+## Como funciona: a prévia de cada seção (31/10)
+
+Na primeira vez que a pessoa abre **Eu, Casa, Dinheiro ou Compras**, abre uma página inteira "Como funciona" com 3 páginas
+que deslizam para os lados (Continuar e Pular à vista). Cada página mostra um quadro "Exemplo" feito das peças de verdade
+(o cartão padrão, a capa, a linha de item) com dados de mentira, um título e uma frase; a última leva ao primeiro passo da
+seção ("Criar o primeiro hábito", "Adicionar a primeira conta", "Convidar quem mora com você") ou "Agora não".
+Aparece uma vez só: a chave (`pveu`, `pvcasa`, `pvdin`, `pvcompras`) vai para a conta (`perfil.guias`, a mesma lista das dicas,
+que o banco limita a 40 por pessoa) e vale em todo aparelho. Rever: Seu perfil › Ajuda › Como funciona cada seção.
+A peça é `Previa`/`usePrevia` (`src/components/ui/Previa.tsx`); as páginas moram em `src/components/previas/Previas.tsx`
+(seção nova: uma entrada em `PREVIAS`). O Hoje fica de fora (as boas-vindas já cobrem). Testes: `__tests__/previas.test.tsx`.
+
 ## Pastas
 
 | Pasta | O que tem |
