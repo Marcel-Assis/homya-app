@@ -1,7 +1,7 @@
 /* O menu de baixo (MenuBrilho): Metas, Eu, Hoje no meio (a página inicial), Casa e Dinheiro, com os ícones próprios, e o + flutuante à direita. Compras abre pela Casa.
    As outras rotas são páginas dedicadas: o menu guarda o histórico, e o voltar delas recua pelo caminho que a pessoa fez.
    Trocar de aba é um fade curto (sem nada, com "reduzir movimento" ligado).
-   Os dados da casa aberta, o Anotar (o +), a janela do sino e os avisos tocados valem para todas as abas. */
+   Os dados da casa aberta, o Anotar (o +), a janela do sino, os avisos tocados e os widgets da tela inicial valem para todas as abas. */
 import { Tabs } from 'expo-router';
 
 import { AnotarProvider } from '@/components/Anotar';
@@ -13,6 +13,7 @@ import { useOuvirAvisos } from '@/dados/avisos';
 import { DadosProvider } from '@/dados/dados';
 import { useSessao } from '@/dados/sessao';
 import { useTema } from '@/tema/TemaProvider';
+import { Widgets } from '@/widgets/Widgets';
 
 export default function Abas() {
   const { cores } = useTema();
@@ -81,6 +82,7 @@ export default function Abas() {
             <Tabs.Screen name="habito/[id]/materia/[sid]" options={{ title: 'Matéria' }} getId={({ params }) => (p => (p ? `${p.id}/${p.sid}` : undefined))(params as { id?: string; sid?: string } | undefined)} />
           </Tabs>
           <JanelaConvidarAgora />
+          <Widgets />
         </SinoProvider>
       </AnotarProvider>
     </DadosProvider>

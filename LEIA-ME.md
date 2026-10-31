@@ -249,6 +249,22 @@ gasta o token, e o teste volta novo depois de cada envio.
 - Os desenhos saem de `python3 lojas/icones.py` (Pillow e numpy) em `assets/images/icones/`: o do iPhone, a frente e o fundo do
   Android e a prévia da grade. Ícone novo: uma linha no script, uma em `ICONES_APP`, uma no `app.json` e um build novo das lojas.
 
+## Widgets na tela inicial (31/10)
+- Quatro widgets, no iPhone e no Android (`expo-widgets` com o Expo UI): **Hoje** (pequeno: a capa com quantas coisas faltam;
+  médio e grande: o mesmo "Para hoje" do app), **Hábitos** (o anel do que falta hoje; no médio, até 3), **Compras** (a lista do
+  mercado) e **Dinheiro** (quanto falta pagar e a conta que vence primeiro). No iPhone, os quatro também vão na tela bloqueada.
+- O app monta a "foto" de cada um com as mesmas regras das abas (`src/widgets/fotos.ts`, testado em `__tests__/widgets.test.ts`) e
+  manda quando ela muda (`src/widgets/Widgets.tsx`, no layout das abas). O widget roda sem o app: o que outra pessoa faz chega na
+  próxima vez que o app abrir. À meia-noite, o Hoje do iPhone vira "Abra o Homya" para não mostrar o dia de ontem.
+- Os desenhos: `src/widgets/ios.tsx` (SwiftUI) e `src/widgets/android.tsx` (Glance). A função com `'widget'` vira texto e roda
+  separada do app: só as peças do Expo UI e a foto (as cores vêm nela, dos tokens do tema da pessoa). No Android só algumas peças
+  funcionam (sem degradê nem desfoque); o teste confere.
+- Tocar abre o app no lugar: `widgetURL` no iPhone; no Android, o widget é um botão com o endereço, e `plugins/widgets-abrem-o-app.js`
+  abre o app (o `expo-widgets` sozinho não abre). Marcar no próprio widget fica para depois (quem grava no banco é o app).
+- "Mostrar valores no widget" (Seu perfil › Ajustes › Widgets, só neste aparelho): desligado, o Dinheiro mostra R$ •••.
+- Widget novo: uma foto em `fotos.ts`, o desenho nos dois arquivos, uma linha no `expo-widgets` do `app.json` (e no plugin) e um
+  build novo das lojas (não vai pela atualização automática).
+
 ## Pastas
 
 | Pasta | O que tem |
