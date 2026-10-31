@@ -73,17 +73,20 @@ export function useMeus() {
       ...dados.objetivos
         .filter(o => o.status === 'active' && (!o.private || o.created_by === eu))
         .map(o => ({ id: o.id, k: 'objetivo' as const, kind: o.kind, titulo: o.title, onde: 'objetivo' })),
+      /* as contas a pagar (para a parte "Pagar uma conta") */
+      ...dados.contas.filter(c => c.active && (!c.private || c.created_by === eu)).map(c => ({ id: c.id, k: 'conta' as const, kind: 'conta', titulo: c.title, onde: 'conta' })),
     ],
-    [dados.habitos, dados.objetivos, eu],
+    [dados.habitos, dados.objetivos, dados.contas, eu],
   );
 }
 
-export type NovaMeta = { titulo: string; due: string | null; porque: string; priv: boolean; partes: ParteNova[] };
+/* passos: a trilha, em ordem; cada parte nova diz o passo dela (ParteNova.passo) */
+export type NovaMeta = { titulo: string; due: string | null; porque: string; priv: boolean; partes: ParteNova[]; passos?: Passo[] };
 
 export function useGravarMeta() {
   const { dados } = useDados();
   const { criar, salvar, excluir } = useHabitos();
-  const { salvarObjetivo } = useDinheiro();
+  const { salvarObjetivo, salvarConta } = useDinheiro();
   const { criar: criarTarefa } = useTarefas();
   const porNaAgenda = useAgendaDoHabito();
   const sozinho = dados.membros.length < 2;
@@ -112,6 +115,21 @@ export function useGravarMeta() {
         /* a tarefa: a do formulário de Tarefas, ou uma só sua para hoje (o primeiro passo, como marcar o check-up) */
         const x = criarTarefa(r?.tarefa ?? { ...formTarefaDe(null, hoje), titulo: t, soEu: true });
         return x ? { parte: { k: 'tarefa', id: x.tarefa.id, t: r?.tarefa?.titulo.trim().slice(0, 60) || t }, desfazer: x.desfazer, onde: 'Tarefas' } : null;
+      }
+      if (d.k === 'conta') {
+        /* a conta nova da meta (a taxa do visto, a inscrição): uma vez, neste mês, só sua; o alvo da parte é o valor */
+        const c = salvarConta({
+          titulo: t,
+          valor: p.alvo ?? null,
+          varia: p.alvo == null,
+          dia: Number(hoje.slice(8, 10)),
+          repete: '0',
+          parcelas: null,
+          mes: hoje.slice(0, 8) + '01',
+          soEu: true,
+          quemPaga: null,
+        });
+        return 'id' in c && c.id ? { parte: { k: 'conta', id: c.id, t }, desfazer: c.desfazer, onde: 'Dinheiro' } : null;
       }
       if (d.k === 'objetivo') {
         /* o alvo é o do objetivo, em Dinheiro: a parte não guarda outro */
@@ -171,11 +189,13 @@ export function useGravarMeta() {
         const x = criarParte(p, n.due);
         if (x && !p.usa && DIVIDE(p.liga)) feitos.set(p.liga, { k: x.parte.k, id: x.parte.id });
         if (!x) continue;
-        partes.push(comPeso(x.parte, p.peso));
+        partes.push({ ...comPeso(x.parte, p.peso), ...(p.passo ? { passo: p.passo } : {}) });
         voltas.push(x.desfazer);
         if (x.onde) onde.add(x.onde);
       }
-      const cfg: CfgMeta = { partes, ...(n.porque.trim() ? { porque: n.porque.trim().slice(0, 140) } : {}) };
+      /* só os passos que têm nome; a parte de um passo que não ficou vira um passo sozinha */
+      const passos = (n.passos ?? []).filter(x => x.t.trim()).map(x => ({ id: x.id, t: x.t.trim().slice(0, 60), feito: null }));
+      const cfg: CfgMeta = { partes, ...(passos.length ? { passos } : {}), ...(n.porque.trim() ? { porque: n.porque.trim().slice(0, 140) } : {}) };
       const { g, desfazer } = criar({ kind: 'meta', title: n.titulo.trim().slice(0, 60), due: n.due, private: n.priv || sozinho, contrib: 'me', cfg });
       voltas.push(desfazer);
       return { g, onde: [...onde], desfazer: () => [...voltas].reverse().forEach(f => f()) };

@@ -17,6 +17,7 @@ import {
   Moon,
   Hash,
   PiggyBank,
+  Receipt,
   Plane,
   Scale,
   Ban,
@@ -60,7 +61,10 @@ import {
   type ParteSugerida,
   type Rascunho,
   type TipoParte,
+  PASSOS_DO_MODELO,
+  type Passo,
 } from '@/dados/regras/metas';
+import { novoId } from '@/dados/fila';
 import { lerNumero } from '@/dados/regras/habitos/base';
 import { PADRAO_FORM, type FormHabito as FormHabitoT } from '@/dados/regras/habitos/form';
 import { PRONTOS, TIPOS } from '@/dados/regras/habitos/tipos';
@@ -83,6 +87,7 @@ const ICONE_DA_CATEGORIA: Record<string, LucideIcon> = {
 export const ICONE_DA_LIGA: Record<string, LucideIcon> = {
   save: PiggyBank,
   debt: PiggyBank,
+  conta: Receipt,
   limite: Ban,
   gastos: Wallet,
   mercado: ShoppingCart,
@@ -190,6 +195,7 @@ export function servemPara(liga: string, meus: Meu[]) {
   const d = destinoDa(liga);
   if (d.k === 'objetivo') return meus.filter(x => x.k === 'objetivo' && x.kind === d.kind);
   if (d.k === 'projeto') return meus.filter(x => x.k === 'projeto');
+  if (d.k === 'conta') return meus.filter(x => x.k === 'conta');
   if (d.k === 'habito') return meus.filter(x => x.k === 'habito' && x.kind === d.kind);
   return [];
 }
@@ -228,6 +234,7 @@ export function paraNova(e: Editavel, meus: Meu[], lider?: Editavel | null): Par
     rascunho: e.usa === 'junto' ? (lider?.rascunho ?? null) : (e.rascunho ?? null),
     ...(e.form ? { form: e.form } : {}),
     ...(e.peso && e.peso !== 1 ? { peso: e.peso } : {}),
+    ...(e.passo ? { passo: e.passo } : {}),
   };
 }
 
@@ -256,9 +263,20 @@ function PaginaModelo({ m, meus, aoCriar, aoSub }: { m: Modelo; meus: Meu[]; aoC
   const { criarMeta } = useGravarMeta();
   const ab = useAberta();
   const junto = dados.membros.length > 1;
-  const [ps, setPs] = useState<Editavel[]>(() => deModelo(m.partes, meus));
-  /* a página aberta: uma parte (o índice) ou a escolha do tipo da parte nova */
-  const [edit, setEdit0] = useState<number | 'tipo' | null>(null);
+  /* a trilha do modelo: os passos e, em cada parte, o passo dela */
+  const [ini] = useState(() => {
+    const passos = (PASSOS_DO_MODELO[m.id] ?? []).map(([t]) => ({ id: novoId(), t }));
+    const ps = deModelo(m.partes, meus).map((x, i) => {
+      const j = (PASSOS_DO_MODELO[m.id] ?? []).findIndex(([, is]) => is.includes(i));
+      return j >= 0 ? { ...x, passo: passos[j].id } : x;
+    });
+    return { passos, ps };
+  });
+  const [ps, setPs] = useState<Editavel[]>(ini.ps);
+  const [passos, setPassos] = useState<Passo[]>(ini.passos);
+  const [nomePasso, setNomePasso] = useState('');
+  /* a página aberta: uma parte (o índice), a escolha do tipo da parte nova ou o nome do passo novo */
+  const [edit, setEdit0] = useState<number | 'tipo' | 'passo' | null>(null);
   const [nome, setNome] = useState(m.id === MODELO_LIVRE.id ? '' : m.titulo);
   const [prazo, setPrazo] = useState('12');
   const [soEu, setSoEu] = useState(true);
@@ -266,16 +284,33 @@ function PaginaModelo({ m, meus, aoCriar, aoSub }: { m: Modelo; meus: Meu[]; aoC
   const [erro, setErro] = useState<{ campo: string; frase: string } | null>(null);
   const { cores } = useTema();
   const mudar = (i: number, patch: Partial<Editavel>) => (setPs(xs => xs.map((x, k) => (k === i ? { ...x, ...patch } : x))), setErro(null));
-  const setEdit = (e: number | 'tipo' | null, lista = ps) => {
+  const setEdit = (e: number | 'tipo' | 'passo' | null, lista = ps) => {
     setEdit0(e);
-    aoSub(e == null ? null : { titulo: e === 'tipo' ? 'Nova parte' : lista[e]?.t || 'Nova parte', voltar: () => setEdit(null, lista) });
+    aoSub(
+      e == null ? null : { titulo: e === 'tipo' ? 'Nova parte' : e === 'passo' ? 'Novo passo' : lista[e]?.t || 'Nova parte', voltar: () => setEdit(null, lista) },
+    );
   };
+  if (edit === 'passo')
+    return (
+      <>
+        <Campo rotulo="Nome do passo" value={nomePasso} onChangeText={setNomePasso} placeholder="Ex.: Tirar os documentos" maxLength={60} />
+        <Botao
+          titulo="Adicionar passo"
+          onPress={() => {
+            if (!nomePasso.trim()) return;
+            setPassos(xs => [...xs, { id: novoId(), t: nomePasso.trim(), feito: null }]);
+            setNomePasso('');
+            setEdit(null);
+          }}
+        />
+      </>
+    );
   const due = prazoDe(prazo, hojeStr());
   if (edit === 'tipo')
     return (
       <TiposDeParte
         aoEscolher={(liga, como) => {
-          const nova = [...ps, parteVazia(liga, como)];
+          const nova = [...ps, { ...parteVazia(liga, como), passo: passos[passos.length - 1]?.id }];
           setPs(nova);
           setEdit(nova.length - 1, nova);
         }}
@@ -291,6 +326,7 @@ function PaginaModelo({ m, meus, aoCriar, aoSub }: { m: Modelo; meus: Meu[]; aoC
         lider={l != null ? ps[l].rascunho?.habito?.title || ps[l].t : null}
         due={due}
         aoMudar={patch => mudar(edit, patch)}
+        passos={passos.map(x => [x.id, x.t] as [string, string])}
         aoPronto={() => setEdit(null)}
         aoTirar={() => {
           setPs(xs => xs.filter((_, k) => k !== edit));
@@ -349,7 +385,7 @@ function PaginaModelo({ m, meus, aoCriar, aoSub }: { m: Modelo; meus: Meu[]; aoC
     });
     const e = conferirMeta(nome, partes);
     if (e) return setErro(e);
-    const r = criarMeta({ titulo: nome, due, porque, priv: soEu, partes });
+    const r = criarMeta({ titulo: nome, due, porque, priv: soEu, partes, passos });
     if (!r.g) return;
     aoCriar();
     router.push({ pathname: '/meta/[id]', params: { id: r.g.id } });
@@ -376,19 +412,44 @@ function PaginaModelo({ m, meus, aoCriar, aoSub }: { m: Modelo; meus: Meu[]; aoC
         />
         {junto ? <QuemVe soEu={soEu} aoMudar={setSoEu} aberta={ab.aberta === 've'} aoAbrir={() => ab.abrir('ve')} /> : null}
       </Grupo>
-      {base.length ? (
+      {passos.length ? (
+        <>
+          {passos.map((x, j) => {
+            const is = ps.map((_, i) => i).filter(i => ps[i].passo === x.id);
+            return (
+              <Grupo
+                key={x.id}
+                rotulo={`Passo ${j + 1}: ${x.t}`}
+                nota={j === 0 ? 'A meta é um passo a passo: cada passo junta o que leva até ele. Toque num item para montar do seu jeito.' : undefined}>
+                {is.length ? (
+                  is.map(linha)
+                ) : (
+                  <Linha titulo="Nenhum item ainda" detalhe="Você marca este passo quando fizer, ou adiciona um item a ele" />
+                )}
+              </Grupo>
+            );
+          })}
+          {(is => (is.length ? <Grupo rotulo="Fora dos passos">{is.map(linha)}</Grupo> : null))(
+            ps.map((_, i) => i).filter(i => !passos.some(x => x.id === ps[i].passo)),
+          )}
+        </>
+      ) : base.length ? (
         <Grupo
           rotulo="Partes"
           nota="Toque numa parte para montar do seu jeito: abre o formulário completo dela (o hábito, o objetivo, a tarefa ou o projeto). O que é novo aparece também na aba dele.">
           {base.map(linha)}
         </Grupo>
       ) : null}
-      {extras.length ? <Grupo rotulo="Também podem ajudar">{extras.map(linha)}</Grupo> : null}
+      {!passos.length && extras.length ? <Grupo rotulo="Também podem ajudar">{extras.map(linha)}</Grupo> : null}
       <Grupo nota={ps.length ? undefined : 'Cada parte é algo que leva até a meta: juntar dinheiro, um hábito, uma tarefa, um projeto ou um marco, como “Passaporte”.'}>
-        <Linha titulo="Adicionar parte" icone={Plus} aoTocar={() => setEdit('tipo')} />
+        <Linha titulo="Adicionar passo" icone={Plus} aoTocar={() => setEdit('passo')} />
+        <Linha titulo="Adicionar item" icone={Plus} aoTocar={() => setEdit('tipo')} />
       </Grupo>
       <Campo rotulo="Por quê (opcional)" value={porque} onChangeText={setPorque} placeholder="Ex.: viver uma experiência nova" maxLength={140} />
-      <Botao titulo={n ? `Criar meta com ${n} ${n === 1 ? 'parte' : 'partes'}` : 'Criar meta'} onPress={criar} />
+      <Botao
+        titulo={passos.length ? `Criar meta com ${passos.length} ${passos.length === 1 ? 'passo' : 'passos'}` : n ? `Criar meta com ${n} ${n === 1 ? 'parte' : 'partes'}` : 'Criar meta'}
+        onPress={criar}
+      />
       {erro && erro.campo !== 'titulo' ? (
         <Texto estilo="detalhe" tom="atrasado" className="mt-2 text-center">
           {erro.frase}
@@ -406,6 +467,7 @@ const TIPOS_DE_PARTE: [string, TipoDeParte[]][] = [
     [
       ['save', 'Juntar dinheiro'],
       ['debt', 'Quitar uma dívida'],
+      ['conta', 'Pagar uma conta'],
       ['gastos', 'Gastar no máximo por mês'],
       ['mercado', 'Mercado dentro da verba'],
     ],
@@ -500,7 +562,8 @@ export function EditarParte({
   const comForm = !existente && p.usa === 'novo' && ['habito', 'objetivo', 'tarefa', 'projeto'].includes(d.k);
   /* o nome vai no formulário do tipo; fica aqui no marco, no projeto, no que lê Dinheiro e no que usa outro */
   const comNome = !comForm || d.k === 'projeto';
-  const pedeAlvo = md.alvo === 'parte';
+  /* a conta só pergunta o valor quando é nova */
+  const pedeAlvo = md.alvo === 'parte' && !(d.k === 'conta' && (p.usa !== 'novo' || existente));
   const conferir = () => {
     if (comNome && !p.t.trim()) return (setErro({ campo: 'nome', frase: 'Dê um nome à parte, como “Passaporte”.' }), false);
     const a = lerNumero(p.alvo);
@@ -540,7 +603,7 @@ export function EditarParte({
       ) : null}
       {/* sempre à vista: o quanto a parte vale na meta */}
       <Grupo rotulo="Na meta" nota={nota}>
-          {!existente && usos.length > 1 && ['habito', 'objetivo', 'projeto'].includes(d.k) ? (
+          {!existente && usos.length > 1 && ['habito', 'objetivo', 'projeto', 'conta'].includes(d.k) ? (
             <Escolha
               titulo="Usa"
               opcoes={usos}

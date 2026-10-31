@@ -294,7 +294,7 @@ export const MEDIDAS: Record<string, Medida[]> = {
   niveis: [M('niveis', 'Níveis, de A1 a C2')],
   marco: [M('marco', 'Feito ou não')],
   tarefa: [M('marco', 'Feita ou não')],
-  conta: [M('marco', 'Paga ou não')],
+  conta: [M('marco', 'Paga ou não', { un: 'R$', alvo: 'parte', pergunta: 'Valor da conta', ex: '180', opcional: true })],
   gastos: [M('maximo', 'No máximo por mês', { un: 'R$', alvo: 'parte', pergunta: 'Gastar no máximo por mês', ex: '3000' })],
   mercado: [M('maximo', 'Meses dentro da verba', { un: 'R$', alvo: 'parte', pergunta: 'No máximo por mês no mercado', ex: 'a sua verba', opcional: true })],
   habit: [DIAS('Dias feitos'), SEGUIDOS],
@@ -577,6 +577,48 @@ export const CATEGORIAS: Categoria[] = [
 ];
 export const MODELOS = CATEGORIAS.flatMap(c => c.modelos);
 
+/* a trilha de cada modelo (Gus, 31/10: a meta é um passo a passo): o nome de cada passo, na ordem, e as partes (pelo índice) que
+   moram nele. O que vem antes é o que destrava o resto (juntar o dinheiro, os documentos), e o resultado fica no fim */
+export const PASSOS_DO_MODELO: Record<string, [string, number[]][]> = {
+  peso: [['Montar a rotina', [1, 2, 3, 4]], ['Chegar ao peso', [0]]],
+  comer: [['Planejar as refeições', [2]], ['Comer bem todo dia', [0, 1]]],
+  forca: [['Treinar com constância', [0, 2]], ['Aumentar a carga', [1]]],
+  prova: [['Fazer a inscrição', [2]], ['Pegar o ritmo', [0, 3]], ['Treino longo', [1]]],
+  sono: [['Preparar a noite', [1, 2]], ['Dormir bem', [0]]],
+  largar: [['Segurar a vontade', [2]], ['Ficar sem', [0, 1]]],
+  checkup: [['Marcar o check-up', [0]], ['Exames e consultas', [1]], ['Manter o cuidado', [2]]],
+  meditar: [['Meditar todo dia', [0, 1]]],
+  humor: [['Cuidar da rotina', [1, 2, 3]], ['Sentir a diferença', [0]]],
+  tela: [['Trocar a tela por outra coisa', [1]], ['Menos tela', [0]]],
+  diario: [['Escrever', [0, 1]]],
+  reserva: [['Gastar menos', [1]], ['Juntar a reserva', [0]]],
+  dividas: [['Organizar os gastos', [1, 2]], ['Quitar', [0]]],
+  compra: [['Pesquisar e escolher', [1]], ['Juntar o dinheiro', [0]]],
+  investir: [['Aprender o básico', [0]], ['Primeiro aporte', [2]], ['Investir todo mês', [1]]],
+  orcamento: [['Controlar os gastos', [0, 1]], ['Guardar o que sobrar', [2]]],
+  emprego: [['Preparar o portfólio', [2]], ['Enviar currículos', [0]], ['Fazer entrevistas', [1]]],
+  promocao: [['Combinar com o gestor', [2]], ['Tirar a certificação', [1]], ['Fazer as entregas', [0]]],
+  negocio: [['Juntar o capital', [1]], ['Planejar e abrir', [0]], ['Primeiros clientes', [2]]],
+  transicao: [['Juntar a reserva', [2]], ['Estudar a área nova', [0]], ['Fazer projetos práticos', [1]]],
+  idioma: [['Estudar com constância', [0, 2]], ['Praticar a conversa', [3]], ['Subir de nível', [1]]],
+  concurso: [['Estudar o conteúdo', [0]], ['Resolver questões', [1]], ['Fazer simulados', [2]]],
+  livros: [['Ler', [0, 1]]],
+  curso: [['Fazer as aulas', [0, 1]]],
+  instrumento: [['Praticar', [0]], ['Aprender músicas', [1]]],
+  evento: [['Juntar o dinheiro', [0]], ['Preparativos', [1]], ['Confirmar os convidados', [2]]],
+  presenca: [['Estar junto', [0, 1]]],
+  bebe: [['Juntar o dinheiro', [1]], ['Pré-natal', [2]], ['Enxoval e quarto', [0]]],
+  pet: [['Juntar a reserva', [1]], ['Preparar a casa', [0]]],
+  imovel: [['Juntar a entrada', [0]], ['Visitar imóveis', [2]], ['Documentos e financiamento', [1]]],
+  reforma: [['Juntar para a obra', [0]], ['Pedir orçamentos', [2]], ['Fazer a obra', [1]]],
+  organizada: [['Destralhar', [1]], ['Manter em dia', [0]]],
+  mudanca: [['Juntar para a mudança', [2]], ['Preparar a mudança', [0]], ['Dia da mudança', [1]]],
+  viagem: [['Tirar os documentos', [2]], ['Juntar o dinheiro', [0]], ['Roteiro e reservas', [1]]],
+  hobby: [['Comprar o necessário', [1]], ['Praticar', [0]]],
+  projeto: [['Tirar do papel', [0, 1]], ['Lançar', [2]]],
+  lista: [['Juntar para elas', [1]], ['Viver as experiências', [0]]],
+};
+
 /* sugeridos para você: os modelos que combinam com o que a pessoa já usa (os tipos dos hábitos dela e os objetivos de Dinheiro),
    os que mais partes ligam primeiro; sem nada, os mais escolhidos */
 export function sugeridos(kinds: string[], max = 3) {
@@ -720,6 +762,7 @@ export type ParteNova = {
   junto?: boolean;
   form?: Record<string, unknown>;
   peso?: number;
+  passo?: string;
 };
 
 /* o que se cria para a parte nova, e onde ela aparece: Dinheiro (objetivo), Tarefas › Projetos (projeto), Eu (hábito) ou só na meta
