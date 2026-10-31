@@ -81,7 +81,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'novidades', titulo: 'Novidades', onde: 'Eu', palavras: 'novidades novo versao atualizacao mudou', ir: { rota: '/eu/novidades' } },
   { id: 'casas', titulo: 'Minhas casas', onde: 'Eu', palavras: 'trocar de casa outra casa minhas casas sair', ir: { rota: '/eu/casas' } },
   { id: 'aparencia', titulo: 'Aparência', onde: 'Eu', palavras: 'cor cores tema escuro claro paleta', ir: { rota: '/eu/aparencia' } },
-  { id: 'cores', titulo: 'Cores do app', onde: 'Seu perfil › Aparência', palavras: 'cor cores tema degrade degradê brasa oceano laranja azul gradiente', ir: { rota: '/eu/aparencia' } },
+  { id: 'cores', titulo: 'Cores do app', onde: 'Seu perfil › Aparência', palavras: 'cor cores tema degrade degradê pôr do sol por do sol noite calma laranja azul lavanda gradiente', ir: { rota: '/eu/aparencia' } },
   { id: 'icone', titulo: 'Ícone do app', onde: 'Seu perfil › Aparência', palavras: 'icone logo trocar mudar tela inicial celular cor do icone', ir: { rota: '/eu/aparencia' } },
   { id: 'eu', titulo: 'Seu perfil e ajustes', onde: 'Eu', palavras: 'perfil foto nome apelido ajustes notificacoes avisos bordas titulos conta sair trocar casa', ir: { rota: '/eu' } },
 ];

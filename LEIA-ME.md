@@ -231,11 +231,12 @@ o widget do Homya › Hostnames; para testar, `localhost`). Fora da lista, o tes
 gasta o token, e o teste volta novo depois de cada envio.
 
 ## Cores do app (Seu perfil › Aparência › Cores)
-- A grade **Cores** fica entre o Tema e o Ícone do app: Homya (o padrão, do brand book), Brasa (vermelho-brasa → laranja → dourado,
-  com vinho no fundo) e Oceano (azul → ciano → verde-água, com marinho no fundo). Homya é livre; Brasa e Oceano, no Grátis com os
+- A grade **Cores** fica entre o Tema e o Ícone do app: Homya (o padrão, do brand book), Pôr do sol (laranja, framboesa e dourado,
+  com roxo no fundo; inspirado no Instagram) e Noite calma (azul, azul-céu e lavanda, com marinho no fundo; inspirado no Calm),
+  que trocaram a Brasa e o Oceano em 31/10 (os ids `brasa` e `oceano` ficam, para quem já tinha escolhido). Homya é livre; os outros dois, no Grátis com os
   planos ligados, levam o selo do Plus e abrem o convite (Gus, 26/10). Quem sai do Plus continua com as cores que já tinha. Fica só no aparelho.
 - Cada tema troca as 4 cores do brilho, o destaque e o fundo suave dele, e as cores do gráfico (`TEMAS_COR` em `src/tema/tokens.ts`);
-  barras, anéis, roscas, o sol das capas, o menu, a foto sem imagem e o botão principal seguem sozinhos. Na Brasa o texto do botão
+  barras, anéis, roscas, o sol das capas, o menu, a foto sem imagem e o botão principal seguem sozinhos. No Pôr do sol o texto do botão
   principal é preto. `__tests__/tokens.test.ts` confere o contraste AA de cada tema nos dois modos.
 
 ## Ícone do app (Seu perfil › Aparência)

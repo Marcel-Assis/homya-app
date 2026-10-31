@@ -134,27 +134,29 @@ export const TEMAS_COR: {
 }[] = [
   { id: 'homya', nome: 'Homya', plus: false, brilho: [BRILHO['brilho-1'], BRILHO['brilho-2'], BRILHO['brilho-3'], BRILHO['brilho-4']], tinta: 'capa-texto' },
   {
-    /* do vermelho da brasa ao dourado, com o vinho no fundo */
+    /* Pôr do sol (Gus 31/10, inspirado no Instagram; era a Brasa, o id fica para quem já escolheu): laranja, framboesa e dourado,
+       com o roxo no fundo; três cores que se alternam nos cartões, para não cansar */
     id: 'brasa',
-    nome: 'Brasa',
+    nome: 'Pôr do sol',
     plus: true,
-    brilho: ['#E63E1C', '#FF8A1F', '#5A1208', '#FFC93C'],
+    brilho: ['#F77737', '#E1306C', '#3D1A6E', '#FCAF45'],
     tinta: 'capa',
-    claro: { destaque: '#B83A12', suave: '#FCECE5', sobreSuave: '#8F2C0C', graficos: ['#E63E1C', '#FFC93C', '#FF8A1F', '#5A1208'] },
-    escuro: { destaque: '#FF7A45', suave: '#2B140A', sobreSuave: '#FFB08A', graficos: ['#FF7A45', '#FFC93C', '#FF8A1F', '#D9826B'] },
+    claro: { destaque: '#B4235A', suave: '#FCE8EF', sobreSuave: '#8E1B47', graficos: ['#F77737', '#C13584', '#E1306C', '#3D1A6E'] },
+    escuro: { destaque: '#FF7AA2', suave: '#2B0F1C', sobreSuave: '#FFB3C9', graficos: ['#FF8A4C', '#FF6F9C', '#FCAF45', '#A98BE0'] },
   },
   {
-    /* do azul ao verde-água, com o marinho no fundo */
+    /* Noite calma (Gus 31/10, inspirado no Calm; era o Oceano, o id fica para quem já escolheu): azul, azul-céu e lavanda,
+       com o marinho no fundo; sem o verde-água, que lembrava o verde de feito */
     id: 'oceano',
-    nome: 'Oceano',
+    nome: 'Noite calma',
     plus: true,
-    brilho: ['#2F5BEA', '#0891B2', '#0B2559', '#2DD4A7'],
+    brilho: ['#3366E0', '#5BC0EB', '#1B2559', '#A594F9'],
     tinta: 'capa-texto',
-    claro: { destaque: '#2450D8', suave: '#E7EEFD', sobreSuave: '#1A3DA8', graficos: ['#2F5BEA', '#2DD4A7', '#0891B2', '#0B2559'] },
-    escuro: { destaque: '#7AA2FF', suave: '#0C1A33', sobreSuave: '#A9C4FF', graficos: ['#7AA2FF', '#2DD4A7', '#22B8D8', '#7F9CD6'] },
+    claro: { destaque: '#2F5FD6', suave: '#E8EEFC', sobreSuave: '#1E46B0', graficos: ['#3366E0', '#8B78F0', '#2A9FD0', '#1B2559'] },
+    escuro: { destaque: '#7FA6FF', suave: '#0E1630', sobreSuave: '#B3C8FF', graficos: ['#7FA6FF', '#A594F9', '#5BC0EB', '#8C93D6'] },
   },
 ];
-export const FRASE_TEMA_COR = 'Brasa e Oceano ficam no Homya Plus. O Homya é de todo mundo.';
+export const FRASE_TEMA_COR = 'Pôr do sol e Noite calma ficam no Homya Plus. O Homya é de todo mundo.';
 export const temaCorDe = (id: string | null | undefined) => TEMAS_COR.find(t => t.id === id) ?? TEMAS_COR[0];
 
 export function coresDe(modo: Modo, paleta: Paleta, cvd: Daltonismo = 'off', temaCor: TemaCor = TEMA_COR_PADRAO): Cores {

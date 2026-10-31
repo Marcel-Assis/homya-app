@@ -244,7 +244,7 @@ export function OQueAvisar() {
 }
 
 /* Aparência: o tema (Gus 22/10): Automático, Claro ou Escuro, numa lista com o ✓, como nos Ajustes do iPhone, e o ícone do app
-   (IconeDoApp, Gus 26/10), com as Cores no meio (CoresDoApp: Homya, Brasa ou Oceano, Gus 26/10). A paleta fica no Índigo e as cores para daltonismo desligadas (TemaProvider); voltam quando a escolha for liberada. */
+   (IconeDoApp, Gus 26/10), com as Cores no meio (CoresDoApp: Homya, Pôr do sol ou Noite calma, Gus 26/10 e 31/10). A paleta fica no Índigo e as cores para daltonismo desligadas (TemaProvider); voltam quando a escolha for liberada. */
 export function Aparencia() {
   const { prefModo, setPrefModo } = useTema();
   return (

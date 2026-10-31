@@ -1,4 +1,4 @@
-/* Tema e paleta do app: Automático, Claro ou Escuro, as cores (Homya, Brasa ou Oceano), uma das paletas e as cores para daltonismo. Ficam só neste aparelho, como no PWA.
+/* Tema e paleta do app: Automático, Claro ou Escuro, as cores (Homya, Pôr do sol ou Noite calma), uma das paletas e as cores para daltonismo. Ficam só neste aparelho, como no PWA.
    As cores entram na raiz como variáveis (vars do NativeWind) e também saem em useTema().cores, para o que pede cor
    em JavaScript (ícones, barra de status, navegação). */
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';

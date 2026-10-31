@@ -11,7 +11,7 @@ import { BRILHO_DO_BOTAO, coresDe, temaCorDe, type Cor } from '@/tema/tokens';
 export function useBrilho(): { de: [string, string] | null; tinta: Cor } {
   const { cores, paleta, temaCor } = useTema();
   const b = BRILHO_DO_BOTAO[paleta];
-  /* fora do Homya, a tinta é a do tema de cor (na Brasa, o texto preto passa no contraste sobre o laranja) */
+  /* fora do Homya, a tinta é a do tema de cor (no Pôr do sol, o texto preto passa no contraste sobre o laranja) */
   if (!b) return { de: null, tinta: 'background' };
   return { de: [cores[b.de[0]], cores[b.de[1]]], tinta: temaCor === 'homya' ? b.tinta : temaCorDe(temaCor).tinta };
 }
