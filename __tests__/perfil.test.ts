@@ -81,6 +81,7 @@ test('planos: desligados, tudo liberado; o Plus vale só para quem assinou', () 
     habitos: [
       { created_by: EU, status: 'active' },
       { created_by: EU, status: 'paused' },
+      { created_by: EU, status: 'active', kind: 'meta' }, // a meta não conta no limite de hábitos
     ],
     objetivos: [{ created_by: EU, status: 'active' }],
     outros: [],

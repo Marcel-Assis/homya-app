@@ -18,7 +18,7 @@ import type { Lancamento, Objetivo } from './regras/guardar';
 import { tipoDaConta, type PlanoDinheiro } from './regras/plano';
 import { pontosDeCada, pontosEsperam, textoDeFeita } from './regras/acesso';
 import { maeQueFecha, type ComoConcluir, type Conclusao, type Conta, type Dados, type ItemHoje, type Pagamento, type Tarefa } from './regras/hoje';
-import { ehHabito, type Entrada, type Habito } from './regras/habitos/base';
+import { vaiEmHabitos, type Entrada, type Habito } from './regras/habitos/base';
 import { marcaDoTreinoDeHoje, marcasDaTarefa } from './regras/habitos/tarefas';
 import type { NotaSemana } from './regras/habitos/mes';
 import { useSessao } from './sessao';
@@ -357,7 +357,7 @@ async function lerDoBanco(casaId: string): Promise<Omit<TudoDaCasa, 'perfil'> | 
     objetivos,
     lancamentos: entradas.filter(x => deGuardar.has(x.goal_id)).map(({ info: _, ...x }) => x as Lancamento),
     pagamentosGuardar: ((pg.data ?? []) as Pagamento[]).map(x => ({ ...x, amount: Number(x.amount), month: String(x.month).slice(0, 10) })),
-    habitos: metas.filter(g => ehHabito(g) || g.kind === 'steps'), // os projetos (steps) vêm junto: moram em Tarefas › Projetos; o Ctx dos hábitos tira
+    habitos: metas.filter(vaiEmHabitos), // os projetos (steps) e as metas vêm junto: moram em Tarefas › Projetos e em Metas; o Ctx dos hábitos tira
     entradas: entradas.filter(x => !deGuardar.has(x.goal_id)),
     notasSemana: ((r[24].data ?? []) as NotaSemana[]).map(x => ({ ...x, week: String(x.week).slice(0, 10), tags: x.tags || [] })),
     casa: infoDe(casa),

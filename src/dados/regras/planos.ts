@@ -70,7 +70,7 @@ export function usado(
   d: {
     tarefas: { created_by?: string | null; status: string }[];
     contas: { created_by?: string | null; active: boolean; recurring: boolean }[];
-    habitos: { created_by: string | null; status: string }[];
+    habitos: { created_by: string | null; status: string; kind?: string }[];
     objetivos: { created_by: string | null; status: string }[];
     outros: { created_by: string | null; done: boolean; list: string }[];
     gastos: { user_id: string; day: string }[];
@@ -81,7 +81,8 @@ export function usado(
   const mk = mesChave().slice(0, 7);
   if (k === 'tasks') return d.tarefas.filter(t => t.created_by === eu && t.status !== 'done').length;
   if (k === 'bills') return d.contas.filter(b => b.created_by === eu && b.active !== false && b.recurring !== false).length;
-  if (k === 'goals') return [...d.habitos, ...d.objetivos].filter(g => g.created_by === eu && g.status === 'active').length;
+  // a meta não conta no limite de hábitos: ela só junta o que já existe (e cada parte nova já conta)
+  if (k === 'goals') return [...d.habitos.filter(g => g.kind !== 'meta'), ...d.objetivos].filter(g => g.created_by === eu && g.status === 'active').length;
   if (k === 'others') return new Set(d.outros.filter(o => o.created_by === eu && !o.done).map(o => o.list)).size;
   if (k === 'gastos') return d.gastos.filter(x => x.user_id === eu && String(x.day).slice(0, 7) === mk).length;
   if (k === 'events') return d.compromissos.filter(e => e.created_by === eu && (e.yearly || (e.end_day || e.on_day) >= hoje)).length;

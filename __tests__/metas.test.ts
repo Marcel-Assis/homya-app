@@ -13,7 +13,7 @@ import {
   type Fontes,
   type Parte,
 } from '../src/dados/regras/metas';
-import type { Entrada, Habito } from '../src/dados/regras/habitos/base';
+import { ehHabito, vaiEmHabitos, type Entrada, type Habito } from '../src/dados/regras/habitos/base';
 import type { Objetivo } from '../src/dados/regras/guardar';
 
 const hab = (o: Partial<Habito>) =>
@@ -155,4 +155,11 @@ test('o que se cria para cada parte nova e o que se confere antes', () => {
   expect(conferirMeta('Viagem', [p])?.frase).toMatch(/Diga quanto/);
   expect(conferirMeta('Viagem', [{ ...p, alvo: 5000 }])).toBeNull();
   expect(conferirMeta('Viagem', [{ ...p, usa: { k: 'objetivo', id: 'o' } }])).toBeNull();
+});
+
+/* a meta sumia logo depois de criada (Gus, 30/10): a releitura do banco tirava o kind 'meta' de dados.habitos */
+test('a meta continua depois de reler o banco', () => {
+  const lidos = ['meta', 'steps', 'habit', 'number', 'save', 'debt'].map(kind => ({ kind }));
+  expect(lidos.filter(vaiEmHabitos).map(g => g.kind)).toEqual(['meta', 'steps', 'habit', 'number']);
+  expect(ehHabito({ kind: 'meta' })).toBe(false); // e não aparece como hábito no Eu
 });

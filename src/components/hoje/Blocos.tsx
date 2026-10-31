@@ -19,6 +19,7 @@ import { mostraAmanha, montarAmanha } from '@/dados/regras/amanha';
 import { notasDoHoje } from '@/dados/regras/notas';
 import { ehMinha } from '@/dados/regras/hoje';
 import { permDe } from '@/dados/regras/acesso';
+import { ehHabito } from '@/dados/regras/habitos/base';
 import { primeirosPassos, type Meta, type PrimeiroPasso } from '@/dados/regras/boasvindas';
 import { chaveMetas } from '@/dados/boasvindas';
 import { faltaEmTarefas, haQuanto, inicioDaSemana, jogoComecou, naCasa, placar, tarefasQueFaltam } from '@/dados/regras/casa';
@@ -89,7 +90,7 @@ export function usePrimeirosPassos() {
         contas: dados.contas.length > 0,
         gastos: dados.gastos.length > 0,
         agenda: dados.compromissos.length > 0,
-        habito: dados.habitos.some(g => g.created_by === eu),
+        habito: dados.habitos.some(g => g.created_by === eu && g.kind !== 'meta'),
         juntar: dados.objetivos.some(g => g.created_by === eu && g.kind === 'save'),
         meta: dados.habitos.some(g => g.created_by === eu && g.kind === 'meta'),
       },
@@ -354,7 +355,7 @@ export function ProximoPasso() {
         membros: dados.membros.length,
         sozinho: dados.casa.sozinho,
         contasDaCasa: eus?.role === 'dependent' || ocultos.includes('bills') ? null : dados.contas.length > 0,
-        habitos: ocultos.includes('goals') ? null : dados.habitos.filter(g => g.created_by === eu && g.kind !== 'steps').length,
+        habitos: ocultos.includes('goals') ? null : dados.habitos.filter(g => g.created_by === eu && ehHabito(g)).length,
         avisos: !avisosNoAparelho || avisos.estado === 'indisponivel' || avisos.estado === 'carregando' ? null : avisos.estado === 'ligado',
         guias,
         aparencia: false,
