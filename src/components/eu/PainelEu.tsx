@@ -5,9 +5,9 @@
    Os anéis enchem ao abrir, como no app Fitness do iPhone (ArcoQueEnche). */
 import { Pressable, View } from 'react-native';
 import Svg, { Circle, Defs, G, LinearGradient, Stop } from 'react-native-svg';
-import { Check, Play, Plus } from 'lucide-react-native';
+import { CalendarCheck, Check, Play, Plus } from 'lucide-react-native';
 
-import { ArcoQueEnche, Barra, Capa, FioDoAlto, FundoBrilho, Icone, Texto, useAviso } from '@/components/ui';
+import { ArcoQueEnche, Barra, Capa, Cartao, Cartoes, CORES_DO_CARTAO, FundoBrilho, Icone, Texto, useAviso, type AcaoDoCartao } from '@/components/ui';
 import { useHabitos } from '@/dados/habitos';
 import { cfgDe, doDia, num, podeMarcar, type Ctx, type Habito } from '@/dados/regras/habitos';
 import { AGUA, aguaDoDia, ml } from '@/dados/regras/habitos/agua';
@@ -37,11 +37,11 @@ export function PainelEu({ ativos, c, aoAbrir, aoRespirar, aoLutar }: Props) {
     <>
       <Aneis ativos={ativos} c={c} aoAbrir={aoAbrir} />
       {ativos.some(g => !nosAneis(g)) ? (
-        <View className="mb-3 flex-row flex-wrap justify-between gap-y-3">
+        <Cartoes>
           {ativos
             .filter(g => !nosAneis(g))
             .map((g, i, xs) => (
-              <Cartao
+              <CartaoHabito
                 key={g.id}
                 largo={xs.length % 2 === 1 && i === xs.length - 1}
                 g={g}
@@ -49,7 +49,7 @@ export function PainelEu({ ativos, c, aoAbrir, aoRespirar, aoLutar }: Props) {
                 cor={COR_CARTAO[i % COR_CARTAO.length]}
                 aoAbrir={() => aoAbrir(g.id)} aoRespirar={() => aoRespirar(g)} aoLutar={() => aoLutar(g)} />
             ))}
-        </View>
+        </Cartoes>
       ) : null}
       <Constancia ativos={ativos} c={c} />
     </>
@@ -89,7 +89,7 @@ function Aneis({ ativos, c, aoAbrir }: { ativos: Habito[]; c: Ctx; aoAbrir: (id:
   const T = linhas.length > 1 ? 128 : 108,
     w = 11;
   return (
-    <Capa className="mb-3">
+    <Capa className="mb-2.5">
       <View className="flex-row items-center gap-5">
         <View accessible accessibilityRole="image" accessibilityLabel={linhas.map(l => `${l.nome}: ${l.valor}`).join(', ')}>
           <Svg width={T} height={T} viewBox={`0 0 ${T} ${T}`}>
@@ -152,11 +152,11 @@ function Aneis({ ativos, c, aoAbrir }: { ativos: Habito[]; c: Ctx; aoAbrir: (id:
 }
 
 /* as cores dos cartões, na ordem dos anéis (as do gráfico, que seguem a paleta): cada hábito com a sua, o fundo num véu dela */
-const COR_CARTAO: Cor[] = ['grafico-1', 'grafico-2', 'grafico-3', 'grafico-4'];
+const COR_CARTAO = CORES_DO_CARTAO;
 
 /* um cartão por hábito: o nome, o número grande e o toque do dia no canto, na cor do cartão */
 /* largo: o último quando sobra sozinho na fileira ocupa a largura toda (com um hábito só, a metade da direita ficava vazia) */
-function Cartao({ g, c, cor, largo, aoAbrir, aoRespirar, aoLutar }: { g: Habito; c: Ctx; cor: Cor; largo?: boolean; aoAbrir: () => void; aoRespirar: () => void; aoLutar: () => void }) {
+function CartaoHabito({ g, c, cor, largo, aoAbrir, aoRespirar, aoLutar }: { g: Habito; c: Ctx; cor: Cor; largo?: boolean; aoAbrir: () => void; aoRespirar: () => void; aoLutar: () => void }) {
   const { cores } = useTema();
   const { marcar, definirDia } = useHabitos();
   const aviso = useAviso();
@@ -167,7 +167,8 @@ function Cartao({ g, c, cor, largo, aoAbrir, aoRespirar, aoLutar }: { g: Habito;
 
   let num1 = P.val,
     num2 = P.de ? `de ${P.de}` : '',
-    acao: { icone: typeof Plus; rot: string; fn: () => void } | null = null,
+    acao: AcaoDoCartao | null = null,
+    detalhe: string | undefined,
     baixo: React.ReactNode = <Barra pct={P.pct} rotulo={R.aria} cor={cor} />;
 
   if (g.kind === 'water') {
@@ -212,16 +213,7 @@ function Cartao({ g, c, cor, largo, aoAbrir, aoRespirar, aoLutar }: { g: Habito;
     const E = economia(g, c);
     num1 = String(P.cur);
     num2 = P.cur === 1 ? 'dia sem' : 'dias sem';
-    baixo = (
-      <View className="gap-1.5">
-        {E ? (
-          <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
-            {`${brl(E.total)} no bolso`}
-          </Texto>
-        ) : null}
-        <Barra pct={P.pct} rotulo={R.aria} cor={cor} />
-      </View>
-    );
+    if (E) detalhe = `${brl(E.total)} no bolso`;
   } else if (pode && g.kind === 'count') acao = { icone: Plus, rot: `Somar 1 em ${g.title}`, fn: () => tocar(marcar(g)) };
   else if (pode && g.kind === 'habit') {
     const fez = !!doDia(g, c);
@@ -235,50 +227,19 @@ function Cartao({ g, c, cor, largo, aoAbrir, aoRespirar, aoLutar }: { g: Habito;
   else if (pode && g.kind !== 'fast') acao = { icone: Plus, rot: `Registrar hoje: ${g.title}`, fn: aoAbrir };
 
   return (
-    <Pressable
-      onPress={aoAbrir}
-      accessibilityRole="button"
-      accessibilityLabel={`${g.title}: ${R.aria}`}
-      className={cn('min-h-[132px] justify-between overflow-hidden rounded-lg border border-border bg-card p-4 active:opacity-80', largo ? 'w-full' : 'w-[48.5%]')}>
-      {/* a cor do cartão: a linha de degradê no alto, o ícone, o número e o botão do toque */}
-      <FioDoAlto de={degradeDe(cores, cor)} />
-      <View>
-        <View className="flex-row items-center gap-2">
-          <IconeHabito kind={g.kind} tamanho={16} cor={cor} />
-          <Texto estilo="detalhe" className="flex-1 font-semi" numberOfLines={1}>
-            {g.title}
-          </Texto>
-        </View>
-        <View className="mt-2 flex-row items-start gap-2">
-          <Texto className="flex-1" numberOfLines={3}>
-            {num1 ? (
-              <Texto estilo="numero" style={{ color: cores[cor] }}>
-                {num1}
-              </Texto>
-            ) : null}
-            {num2 ? (
-              <Texto estilo="detalhe" tom="suave">
-                {num1 ? ` ${num2}` : num2}
-              </Texto>
-            ) : null}
-          </Texto>
-          {acao ? (
-            <Pressable
-              onPress={acao.fn}
-              accessibilityRole="button"
-              accessibilityLabel={acao.rot}
-              hitSlop={8}
-              className="-mr-1 h-10 w-10 items-center justify-center overflow-hidden rounded-full active:opacity-80">
-              <FundoBrilho de={degradeDe(cores, cor)} />
-              <View>
-                <Icone icone={acao.icone} tamanho={18} cor="primary-foreground" />
-              </View>
-            </Pressable>
-          ) : null}
-        </View>
-      </View>
-      <View className="mt-3">{baixo}</View>
-    </Pressable>
+    <Cartao
+      nome={g.title}
+      simbolo={<IconeHabito kind={g.kind} tamanho={16} cor={cor} />}
+      cor={cor}
+      numero={num1 || undefined}
+      unidade={num2 || undefined}
+      detalhe={detalhe}
+      baixo={baixo}
+      acao={acao}
+      largo={largo}
+      aoTocar={aoAbrir}
+      aria={`${g.title}: ${R.aria}`}
+    />
   );
 }
 
@@ -295,19 +256,15 @@ function Constancia({ ativos, c }: { ativos: Habito[]; c: Ctx }) {
   for (let d = dias.has(c.hoje) ? c.hoje : somarDias(c.hoje, -1); dias.has(d); d = somarDias(d, -1)) seq++;
   const n = semanas.flatMap(s0 => Array.from({ length: 7 }, (_, i) => somarDias(s0, i))).filter(d => d <= c.hoje && dias.has(d)).length;
   return (
-    <View
-      className="mb-6 overflow-hidden rounded-lg border border-border bg-card p-4"
-      accessible
-      accessibilityLabel={`Constância: ${n} dias com registro nas últimas 3 semanas. Sequência de ${seq} dias.`}>
-      <FioDoAlto de={degradeDe(cores, 'grafico-1')} />
-      <View className="mb-3 flex-row items-baseline justify-between">
-        <Texto estilo="detalhe" className="font-semi">
-          Constância
-        </Texto>
-        <Texto estilo="detalhe" tom="suave">
-          {seq ? `sequência de ${seq} ${seq === 1 ? 'dia' : 'dias'}` : 'comece hoje'}
-        </Texto>
-      </View>
+    <Cartoes>
+      <Cartao
+        largo
+        nome="Constância"
+        icone={CalendarCheck}
+        numero={seq ? String(seq) : undefined}
+        unidade={seq ? (seq === 1 ? 'dia seguido' : 'dias seguidos') : 'Comece hoje'}
+        aria={`Constância: ${n} dias com registro nas últimas 3 semanas. Sequência de ${seq} dias.`}
+        baixo={
       <View className="gap-2">
         {/* as iniciais de segunda a domingo; a coluna de hoje em destaque */}
         <View className="flex-row" importantForAccessibility="no-hide-descendants">
@@ -341,6 +298,8 @@ function Constancia({ ativos, c }: { ativos: Habito[]; c: Ctx }) {
           </View>
         ))}
       </View>
-    </View>
+        }
+      />
+    </Cartoes>
   );
 }

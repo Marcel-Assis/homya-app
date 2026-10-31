@@ -240,11 +240,8 @@ export default function Hoje() {
         </Texto>
       }>
       {/* 1. O resumo do dia (Gus, 25/10): quanto do seu dia já foi feito, num anel, e o que ainda espera você */}
-      <Capa className="mb-6">
-        <Texto estilo="rotulo" className="text-capa-texto opacity-75">
-          Seu dia
-        </Texto>
-        <View className="mt-3 flex-row items-center gap-4">
+      <Capa className="mb-6" rotulo="Seu dia">
+        <View className="flex-row items-center gap-4">
           {R && R.total ? <Anel pct={R.feitas / R.total} sobreCapa rotulo={`${R.feitas} de ${R.total} feitas hoje`} tamanho={64} /> : null}
           <View className="flex-1">
             <Texto estilo="titulo" className="font-regular text-capa-texto" numberOfLines={2}>
