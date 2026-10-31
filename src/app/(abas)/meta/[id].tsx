@@ -15,7 +15,11 @@ import {
   PiggyBank,
   Plus,
   Repeat,
+  Salad,
   Scale,
+  ShoppingCart,
+  Smartphone,
+  Wallet,
   type LucideIcon,
 } from 'lucide-react-native';
 
@@ -124,9 +128,13 @@ function CapaDaMeta({ m, f }: { m: Habito; f: Fontes }) {
   );
 }
 
-const ICONE_DO_TIPO: Record<string, LucideIcon> = { gym: Dumbbell, run: Footprints, study: GraduationCap, number: Scale };
+const ICONE_DO_TIPO: Record<string, LucideIcon> = { gym: Dumbbell, run: Footprints, study: GraduationCap, number: Scale, diet: Salad };
 const iconeDa = (x: LeituraParte, f: Fontes): LucideIcon =>
-  x.p.k === 'objetivo'
+  x.p.k === 'dinheiro'
+    ? x.p.id === 'mercado'
+      ? ShoppingCart
+      : Wallet
+    : x.p.k === 'objetivo'
     ? PiggyBank
     : x.p.k === 'projeto'
       ? ClipboardList
@@ -134,7 +142,7 @@ const iconeDa = (x: LeituraParte, f: Fontes): LucideIcon =>
         ? CircleCheck
         : x.p.k === 'marco'
           ? Flag
-          : (ICONE_DO_TIPO[f.habitos.find(h => h.id === x.p.id)?.kind ?? ''] ?? Repeat);
+          : (h => (h?.kind === 'number' && h.unit === 'min' ? Smartphone : (ICONE_DO_TIPO[h?.kind ?? ''] ?? Repeat)))(f.habitos.find(h => h.id === x.p.id));
 
 function Partes({ m, f }: { m: Habito; f: Fontes }) {
   const router = useRouter();
