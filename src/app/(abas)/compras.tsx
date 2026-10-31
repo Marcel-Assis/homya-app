@@ -2,6 +2,7 @@
    + para uma nova); o Mercado abre primeiro. No Mercado: a capa com quanto tem na lista, a previsão pelo último preço pago,
    a verba e o botão que leva ao mercado; logo abaixo, o campo "Anotar item" (com o código de barras); depois a lista em grade,
    na ordem do corredor; o que costuma acabar, num toque; e as últimas compras, com o Histórico e os Preços. */
+import { PreviaDaSecao } from '@/components/previas/Previas';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -63,6 +64,7 @@ export default function Compras() {
 
   return (
     <Tela titulo="Compras" voltar={['Casa', '/casa']}>
+      <PreviaDaSecao secao="compras" />
       {/* as listas: Mercado, cada outra lista e + para uma nova (filtro da zona 3, botões pequenos) */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-4 mb-4" contentContainerClassName="gap-2 px-4" accessibilityRole="tablist">
         {ficha(true, 'Mercado', () => {}, nome(true, 'Mercado'))}

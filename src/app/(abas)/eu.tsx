@@ -2,6 +2,7 @@
    um cartão por hábito com o toque do dia e a Constância. No fim, o raro: Sua semana, Seu mês, Minhas anotações, os pausados e
    conquistados, as ideias e Respirar. Hábitos desligado em Ajustes some com a parte dos hábitos.
    O perfil, os ajustes, a ajuda e a conta não moram aqui: abrem pela sua foto, no alto de toda aba (app/(abas)/voce.tsx, Gus 30/10). */
+import { PreviaDaSecao } from '@/components/previas/Previas';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -138,6 +139,7 @@ export default function Eu() {
         </Grupo>
       ) : null}
 
+      <PreviaDaSecao secao="eu" acao={() => novo()} />
       <JanelaHabito alvo={habito} aoFechar={() => setHabito(null)} aoCriado={abrir} aoRespirar={g => (setHabito(null), respirar(g))} aoLutar={g => (setHabito(null), setLuta(g))} />
       <JanelaIdeias aberta={janela === 'ideias'} aoFechar={() => setJanela('')} aoEscolher={ideia} />
       <Respirar aberta={janela === 'respirar'} g={calma} aoFechar={() => (setJanela(''), setCalma(null))} />
