@@ -3,6 +3,10 @@
 import {
   conferirMeta,
   destinoDa,
+  estadoDaMeta,
+  passoDaParte,
+  trilhaDaMeta,
+  PASSOS_DO_MODELO,
   lerParte,
   MODELOS,
   prazoDe,
@@ -222,4 +226,122 @@ test('duas partes do mesmo hábito pronto dividem um só; contadores não', () =
   expect(DIVIDE('quit')).toBe(true);
   expect(DIVIDE('contador')).toBe(false);
   expect(destinoDa('tarefa').k).toBe('tarefa');
+});
+
+test('o estado contra o ideal de hoje e o próximo passo (curadoria 31/10)', () => {
+  /* nasceu em 01/09, vence em 01/09/2027: em 01/03/2027 o ideal é perto de 50% */
+  const m = meta(
+    [
+      { k: 'marco', id: 'a', t: 'Inscrição', feito: '2026-09-02' },
+      { k: 'marco', id: 'b', t: 'Tênis', feito: null },
+    ],
+    { created_at: '2026-09-01T10:00:00Z' },
+  );
+  const E = estadoDaMeta(m, fontes(), '2027-03-01');
+  expect(E.pct).toBe(0.5);
+  expect(E.estado).toBe('no ritmo');
+  expect(E.prox?.titulo).toBe('Tênis');
+  expect(estadoDaMeta(m, fontes(), '2027-08-01').estado).toBe('atrás');
+  expect(estadoDaMeta(m, fontes(), '2026-09-20').estado).toBe('adiantada');
+  expect(estadoDaMeta({ ...m, due: null }, fontes(), '2026-10-01').estado).toBe('sem data');
+});
+
+test('o passo: quanto falta por semana, por mês no dinheiro e quando dá menos de 1 por semana', () => {
+  const x = (n: { feito: number; alvo: number; un: string; dinheiro?: boolean }) => ({ p: { k: 'habito' as const, id: 'h' }, titulo: 'X', onde: '', pct: n.feito / n.alvo, texto: '', rota: null, n });
+  /* 50 dias em 140 dias (20 semanas): 2,5 por semana, arredonda para cima */
+  expect(passoDaParte(x({ feito: 10, alvo: 60, un: 'dias' }), '2027-03-01', '2026-10-12')).toBe('3 dias por semana');
+  expect(passoDaParte(x({ feito: 0, alvo: 300, un: 'dias' }), '2026-11-12', '2026-10-12')).toBe('todo dia');
+  expect(passoDaParte(x({ feito: 1000, alvo: 5000, un: 'R$', dinheiro: true }), '2027-02-10', '2026-10-12')).toBe('R$ 1.000 por mês');
+  expect(passoDaParte(x({ feito: 5, alvo: 12, un: 'livros' }), '2026-12-31', '2026-10-31')).toBe('3,5 livros por mês');
+  /* sem data, já feita ou sem números: nada */
+  expect(passoDaParte(x({ feito: 10, alvo: 60, un: 'dias' }), null)).toBeNull();
+  expect(passoDaParte(x({ feito: 60, alvo: 60, un: 'dias' }), '2027-03-01')).toBeNull();
+});
+
+test('o peso da parte: a mais importante vale 2× na média', () => {
+  const m = meta([
+    { k: 'marco', id: 'a', t: 'A', feito: '2026-09-02', peso: 2 },
+    { k: 'marco', id: 'b', t: 'B', feito: null },
+  ]);
+  expect(progressoDaMeta(m, fontes()).pct).toBeCloseTo(2 / 3);
+  expect(progressoDaMeta(meta([{ k: 'marco', id: 'a', t: 'A', feito: '2026-09-02', peso: 0.5 }, { k: 'marco', id: 'b', t: 'B', feito: null }]), fontes()).pct).toBeCloseTo(1 / 3);
+});
+
+test('a trilha: passos em ordem, o de agora é o primeiro que falta e o feito antes da hora não pula a vez', () => {
+  const m = hab({
+    id: 'm',
+    kind: 'meta',
+    title: 'Meia maratona',
+    due: '2027-03-01',
+    cfg: {
+      passos: [
+        { id: 'a', t: 'Básico' },
+        { id: 'b', t: 'Ritmo' },
+        { id: 'c', t: 'Exames' },
+        { id: 'd', t: 'Prova', feito: null },
+      ],
+      partes: [
+        { k: 'marco', id: 'x', t: 'Tênis', feito: '2026-09-02', passo: 'a' },
+        { k: 'marco', id: 'y', t: 'Planilha', feito: null, passo: 'b' },
+        { k: 'marco', id: 'z', t: 'Corrida longa', feito: '2026-09-03', passo: 'b' },
+        { k: 'marco', id: 'w', t: 'Check-up', feito: '2026-09-04', passo: 'c' },
+      ],
+    },
+  });
+  const T = trilhaDaMeta(m, fontes());
+  expect(T.map(x => [x.titulo, x.estado, x.pct])).toEqual([
+    ['Básico', 'feito', 1],
+    ['Ritmo', 'agora', 0.5],
+    ['Exames', 'adiantado', 1],
+    ['Prova', 'depois', 0],
+  ]);
+  /* a meta é a média dos passos; o cartão diz em que passo a pessoa está */
+  const E = estadoDaMeta(m, fontes(), '2026-10-01');
+  expect(E.pct).toBeCloseTo(2.5 / 4);
+  expect(E.agora).toMatchObject({ n: 2, de: 4 });
+  expect(E.agora?.passo.titulo).toBe('Ritmo');
+});
+
+test('a trilha: o passo sem itens se marca; a meta antiga (sem passos) vira um passo por parte; a parte fora dos passos vai no fim', () => {
+  const antiga = meta([
+    { k: 'marco', id: 'x', t: 'Passaporte', feito: '2026-09-02' },
+    { k: 'marco', id: 'y', t: 'Visto', feito: null },
+  ]);
+  expect(trilhaDaMeta(antiga, fontes()).map(x => [x.titulo, x.estado])).toEqual([
+    ['Passaporte', 'feito'],
+    ['Visto', 'agora'],
+  ]);
+  const m = hab({
+    id: 'm',
+    kind: 'meta',
+    title: 'Viagem',
+    due: '2027-03-01',
+    cfg: { passos: [{ id: 'a', t: 'Documentos', feito: '2026-09-05' }], partes: [{ k: 'marco', id: 'z', t: 'Hotel', feito: null }] },
+  });
+  expect(trilhaDaMeta(m, fontes()).map(x => [x.titulo, x.estado, x.itens.length])).toEqual([
+    ['Documentos', 'feito', 0],
+    ['Hotel', 'agora', 1],
+  ]);
+});
+
+test('a conta da meta: feita quando foi paga depois que a meta nasceu', () => {
+  const conta = { id: 'c', title: 'Taxa do visto', amount: 180, due_day: 10, recurring: false, month: '2026-09-01', active: true, variable: false, private: true } as never;
+  const m = meta([{ k: 'conta', id: 'c' }]);
+  const sem = lerParte(m, { k: 'conta', id: 'c' }, fontes({ contas: [conta] }));
+  expect(sem).toMatchObject({ titulo: 'Taxa do visto', pct: 0, texto: 'R$ 180,00 a pagar' });
+  const paga = lerParte(
+    m,
+    { k: 'conta', id: 'c' },
+    fontes({ contas: [conta], pagamentos: [{ id: 'p', bill_id: 'c', month: '2026-09-01', amount: 180, paid: true, paid_by: 'eu', paid_on: '2026-09-12' }] as never }),
+  );
+  expect(paga).toMatchObject({ pct: 1, texto: 'paga' });
+});
+
+test('todo modelo tem a trilha montada, e cada parte mora em um passo só', () => {
+  for (const m of MODELOS) {
+    const ps = PASSOS_DO_MODELO[m.id];
+    expect(ps?.length).toBeGreaterThan(0);
+    const usados = ps.flatMap(([, is]) => is).sort((a, b) => a - b);
+    expect(usados).toEqual(m.partes.map((_, i) => i));
+  }
 });

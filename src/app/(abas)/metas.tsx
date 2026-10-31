@@ -12,7 +12,7 @@ import { Tela } from '@/components/ui/Tela';
 import { useDados } from '@/dados/dados';
 import { useMetas, useMeus } from '@/dados/metas';
 import type { Habito } from '@/dados/regras/habitos/base';
-import { MODELOS, progressoDaMeta, quandoDaMeta, sugeridos, type Fontes } from '@/dados/regras/metas';
+import { estadoDaMeta, MODELOS, NOME_DO_ESTADO, quandoDaMeta, sugeridos, type Fontes } from '@/dados/regras/metas';
 import { hojeStr } from '@/lib/datas';
 import type { Cor } from '@/tema/tokens';
 
@@ -51,45 +51,54 @@ export default function Metas() {
           />
         </Grupo>
       )}
-      <Grupo rotulo="Sugeridas para você" nota="Pelo que você já usa no Homya. O modelo monta as partes; você só ajusta os números.">
-        {sug.map(x => (
-          <Linha
-            key={x.id}
-            titulo={x.titulo}
-            valor={x.ligadas ? `liga ${x.ligadas} que você tem` : `${x.partes.filter(p => !p.extra).length} partes`}
-            aoTocar={() => setModelo({ id: x.id })}
-          />
-        ))}
-      </Grupo>
-      <Grupo>
-        <Linha titulo="Todos os modelos" icone={LayoutGrid} valor={String(MODELOS.length)} aoTocar={() => setModelo({})} />
-        <Linha titulo="Do meu jeito" icone={Plus} aoTocar={() => setModelo({ id: MODELO_LIVRE.id })} />
-      </Grupo>
+      {/* com metas, a lista é delas e os modelos moram no Nova meta (como o + do Strides); sem nenhuma, as sugestões ficam à vista */}
+      {metas.length ? (
+        <Grupo>
+          <Linha titulo="Nova meta" icone={Plus} aoTocar={() => setModelo({})} />
+        </Grupo>
+      ) : (
+        <>
+          <Grupo rotulo="Sugeridas para você" nota="Pelo que você já usa no Homya. O modelo monta as partes; você só ajusta os números.">
+            {sug.map(x => (
+              <Linha
+                key={x.id}
+                titulo={x.titulo}
+                valor={x.ligadas ? `liga ${x.ligadas} que você tem` : `${x.partes.filter(p => !p.extra).length} partes`}
+                aoTocar={() => setModelo({ id: x.id })}
+              />
+            ))}
+          </Grupo>
+          <Grupo>
+            <Linha titulo="Todos os modelos" icone={LayoutGrid} valor={String(MODELOS.length)} aoTocar={() => setModelo({})} />
+            <Linha titulo="Do meu jeito" icone={Plus} aoTocar={() => setModelo({ id: MODELO_LIVRE.id })} />
+          </Grupo>
+        </>
+      )}
       <JanelaModelos aberta={!!modelo} inicial={modelo?.id} meus={meus} aoFechar={() => setModelo(null)} />
     </Tela>
   );
 }
 
-/* a meta no cartão de número padrão (o mesmo do Eu, da Casa e de Dinheiro), na largura toda: o %, a data e a parte que mais
-   precisa de você agora */
+/* a meta no cartão de número padrão (o mesmo do Eu, da Casa e de Dinheiro), na largura toda: o %, a data com o estado do ritmo
+   (o Strides pinta no ritmo ou atrás; atrás vai na cor quente) e o próximo passo */
 function CartaoMeta({ m, f, cor }: { m: Habito; f: Fontes; cor: Cor }) {
   const router = useRouter();
-  const P = progressoDaMeta(m, f);
-  const pct = Math.round(P.pct * 100);
+  const E = estadoDaMeta(m, f, hojeStr());
+  const pct = Math.round(E.pct * 100);
   const q = quandoDaMeta(m.due, hojeStr());
   return (
     <Cartao
       largo
       icone={Flag}
-      cor={cor}
+      cor={E.estado === 'atrás' ? 'grafico-2' : cor}
       nome={`${m.emoji ? m.emoji + ' ' : ''}${m.title}`}
       numero={`${pct}%`}
-      unidade={[q?.ate, `${P.partes.length} partes`].filter(Boolean).join(' · ')}
-      detalhe={P.foco ? `Agora: ${P.foco.titulo}` : undefined}
+      unidade={[q?.ate, NOME_DO_ESTADO[E.estado]].filter(Boolean).join(' · ')}
+      detalhe={E.agora ? `Passo ${E.agora.n} de ${E.agora.de}: ${E.agora.passo.titulo}` : undefined}
       tomDetalhe="destaque"
-      pct={P.pct}
+      pct={E.pct}
       aoTocar={() => router.push({ pathname: '/meta/[id]', params: { id: m.id } })}
-      aria={`${m.title}: ${pct}%`}
+      aria={`${m.title}: ${pct}%, ${NOME_DO_ESTADO[E.estado]}`}
     />
   );
 }

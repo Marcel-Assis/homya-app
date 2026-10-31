@@ -281,13 +281,14 @@ export function PrecoNoTempo({
 
 /* a barra de progresso (o .gbar do PWA): trilho cinza e o que já foi feito na cor do gráfico; completa, no verde de feito (success) */
 /* sobreCapa: o trilho em branco translúcido, para a capa preta. Ao abrir e quando o valor muda, enche até o ponto (Movimento) */
-export function Barra({ pct, rotulo, cor = 'grafico-1', sobreCapa }: { pct: number; rotulo: string; cor?: Cor; sobreCapa?: boolean }) {
+/* marca: onde deveria estar hoje (o ritmo, como a linha do Strides), um traço fino que passa da barra em cima e embaixo */
+export function Barra({ pct, rotulo, cor = 'grafico-1', sobreCapa, marca }: { pct: number; rotulo: string; cor?: Cor; sobreCapa?: boolean; marca?: number | null }) {
   const { cores } = useTema();
   const id = 'g' + useId().replace(/:/g, '');
   const p = Math.max(0, Math.min(1, pct || 0));
   const v = useAte(p);
   const largura = useAnimatedStyle(() => ({ width: `${v.value * 100}%` }));
-  return (
+  const barra = (
     <View
       accessible
       accessibilityRole="progressbar"
@@ -304,6 +305,26 @@ export function Barra({ pct, rotulo, cor = 'grafico-1', sobreCapa }: { pct: numb
           </Svg>
         ) : null}
       </Animated.View>
+    </View>
+  );
+  if (marca == null || p >= 1) return barra;
+  const m = Math.max(0, Math.min(1, marca));
+  return (
+    <View className="justify-center">
+      {barra}
+      <View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          left: `${m * 100}%`,
+          top: -3,
+          bottom: -3,
+          width: 2,
+          marginLeft: -1,
+          borderRadius: 1,
+          backgroundColor: sobreCapa ? cores['capa-texto'] : cores.foreground,
+        }}
+      />
     </View>
   );
 }
