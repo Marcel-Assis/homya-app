@@ -2,6 +2,7 @@
    (quanto cada um está em dia e o que pede ação), a lista de compras e o Dia da faxina, o "Na casa" (votações primeiro, depois o que os
    outros fizeram nos últimos 3 dias), as páginas da Casa (MaisDaCasa) e quem mora, com o convite. Pontos, meta, prêmio e liga só com
    "Pontos e ranking" ligado (gameOn do PWA). */
+import { MontarCasa } from '@/components/casa/MontarCasa';
 import { PreviaDaSecao } from '@/components/previas/Previas';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -14,7 +15,7 @@ import { IconeComodo } from '@/components/casa/IconeComodo';
 import { JanelaComodo, JanelaFaxina, JanelaMeta, JanelaVoto } from '@/components/casa/Janelas';
 import { CapaDaSemana } from '@/components/casa/CapaDaSemana';
 import { EditarLinhasDaCasa, MaisDaCasa } from '@/components/casa/Mais';
-import { Botao, CaixaDoIcone, Cartao, Cartoes, corDoCartao, DicaUmaVez, Grupo, Icone, Linha, SetaQueGira, Texto, useAviso, useNovoLugar } from '@/components/ui';
+import { Botao, CaixaDoIcone, Capa, Cartao, Cartoes, corDoCartao, DicaUmaVez, Grupo, Icone, Linha, SetaQueGira, Texto, useAviso, useNovoLugar } from '@/components/ui';
 import { useDicas } from '@/dados/dicas';
 import { Tela } from '@/components/ui/Tela';
 import { useCasa } from '@/dados/casa';
@@ -48,6 +49,7 @@ export default function Casa() {
   const aviso = useAviso();
   const [meta, setMeta] = useState(false);
   const [faxina, setFaxina] = useState(false);
+  const [montar, setMontar] = useState(false);
   const { abrir } = useLocalSearchParams<{ abrir?: string }>();
   useEffect(() => {
     if (abrir === 'faxina') setFaxina(true); // da busca do Anotar
@@ -80,6 +82,9 @@ export default function Casa() {
   const naLista = dados.compras.filter(i => !i.checked).length;
   const abertas = dados.tarefas.filter(t => t.status === 'open').length;
   const varias = dados.membros.length > 1;
+  /* casa nova (nenhuma tarefa e nada feito): a capa leva a Montar a casa, em etapas */
+  const nova = !abertas && !ctx.conclusoes.length;
+  const comecar = nova && podeCasa && !ehDependente(dados.membros.find(m => m.user_id === eu));
 
   return (
     <Tela
@@ -95,6 +100,27 @@ export default function Casa() {
       }>
       {/* o placar só depois da primeira tarefa feita na casa (avaliação de iniciantes, 30/10): antes, "0 de 50" não diz nada */}
       {jogo && jogoComecou(ctx) ? <CapaDaSemana ctx={ctx} aoTocar={() => setMeta(true)} /> : null}
+      {comecar ? (
+        <Capa rotulo="Comece por aqui" className="mb-6">
+          <Texto estilo="chamada" className="text-capa-texto">
+            Monte a casa em poucos passos
+          </Texto>
+          <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">
+            Cômodos, as tarefas de cada um e quem faz. No fim, tudo já aparece em Tarefas e no Hoje.
+          </Texto>
+          <View className="mt-4 flex-row">
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setMontar(true)}
+              className="min-h-toque flex-row items-center gap-2 rounded-full bg-capa-texto px-5 active:opacity-80">
+              <Icone icone={ListChecks} tamanho={18} cor="capa" />
+              <Texto estilo="botao" className="text-capa">
+                Montar a casa
+              </Texto>
+            </Pressable>
+          </View>
+        </Capa>
+      ) : null}
 
       {/* as listas da casa primeiro: Compras e Tarefas não estão no menu, então ficam no alto da Casa, antes dos cômodos */}
       <DicaUmaVez chave="dicacompras" so="veterano" texto="A lista de compras e as tarefas da casa agora moram aqui, na Casa." />
@@ -112,7 +138,7 @@ export default function Casa() {
         <Linha icone={Sparkles} titulo="Dia da faxina" valor={fax ? diaFalado(fax.due_date, ctx.hoje) : 'Marcar'} aoTocar={() => setFaxina(true)} />
       </Grupo>
 
-      <Comodos vazio={!abertas && !ctx.conclusoes.length} ctx={ctx} podeCasa={podeCasa} aoAbrir={id => (id === 'novo' ? setComodo(id) : router.navigate({ pathname: '/comodo/[id]', params: { id } }))} />
+      <Comodos vazio={nova} ctx={ctx} podeCasa={podeCasa} aoAbrir={id => (id === 'novo' ? setComodo(id) : router.navigate({ pathname: '/comodo/[id]', params: { id } }))} />
 
       {eventos.length ? (
         <Grupo rotulo="Na casa">
@@ -123,7 +149,8 @@ export default function Casa() {
       ) : null}
 
       <MaisDaCasa />
-      <PreviaDaSecao secao="casa" acao={varias || !convite ? undefined : convidar} />
+      <PreviaDaSecao secao="casa" acao={comecar ? () => setMontar(true) : varias || !convite ? undefined : convidar} acaoTitulo={comecar ? 'Montar a casa' : undefined} />
+      {montar ? <MontarCasa aberta aoFechar={() => setMontar(false)} /> : null}
 
       <Grupo rotulo="Quem mora" nota={varias ? undefined : 'Convide quem mora com você: as tarefas, a lista e as contas ficam juntas.'}>
         {dados.membros.map(m => (

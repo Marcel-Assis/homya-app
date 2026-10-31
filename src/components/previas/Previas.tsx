@@ -222,8 +222,8 @@ export const PREVIAS: Record<SecaoDaPrevia, { chave: string; nome: string; acao:
 };
 
 /* a prévia da seção: abre sozinha na primeira vez; `acao` é o primeiro passo dela */
-export function PreviaDaSecao({ secao, acao }: { secao: SecaoDaPrevia; acao?: () => void }) {
+export function PreviaDaSecao({ secao, acao, acaoTitulo }: { secao: SecaoDaPrevia; acao?: () => void; acaoTitulo?: string }) {
   const P = PREVIAS[secao];
   const { aberta, fechar } = usePrevia(P.chave);
-  return <Previa aberta={aberta} secao={P.nome} paginas={P.paginas} acao={acao ? { titulo: P.acao, fn: acao } : undefined} aoFechar={fechar} />;
+  return <Previa aberta={aberta} secao={P.nome} paginas={P.paginas} acao={acao ? { titulo: acaoTitulo ?? P.acao, fn: acao } : undefined} aoFechar={fechar} />;
 }
