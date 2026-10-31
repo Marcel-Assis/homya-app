@@ -38,7 +38,7 @@ export function Grupo({ rotulo, nota, children, className, brilho, acao }: { rot
         {brilho ? <FioDoAlto quente={brilho === 'quente'} /> : null}
         {filhos.map((f, i) => (
           <Fragment key={i}>
-            {i > 0 && !ehSecao(f) && !ehSecao(filhos[i - 1]) ? <View className="ml-14 h-px bg-border" /> : null}
+            {i > 0 && !ehSecao(f) && !ehSecao(filhos[i - 1]) ? <View className="ml-16 h-px bg-border" /> : null}
             {f}
           </Fragment>
         ))}
@@ -67,12 +67,19 @@ function ehSecao(f: ReactNode) {
   return isValidElement(f) && f.type === SecaoDoGrupo;
 }
 
+/* o lugar do que vem antes do nome (ícone, foto, número): 44 px a partir de 8 px da borda, como o círculo da LinhaItem.
+   Assim o centro do ícone (30 px) e o começo do nome (64 px) ficam iguais em toda linha de um cartão, com ou sem círculo,
+   e o fio entre as linhas (ml-16) começa junto do nome, como nos Ajustes do iPhone. Vai numa linha com px-4 e gap-3. */
+export function CaixaDoIcone({ children }: { children?: ReactNode }) {
+  return <View className="-ml-2 w-11 items-center justify-center">{children}</View>;
+}
+
 /* o ícone da linha: só o traço, na cor da paleta, sem quadradinho atrás (o quadrado colorido era do app antigo) */
 export function IconeTile({ icone }: { icone: LucideIcon }) {
   return (
-    <View className="w-6 items-center">
+    <CaixaDoIcone>
       <Icone icone={icone} tamanho={20} cor="destaque" />
-    </View>
+    </CaixaDoIcone>
   );
 }
 
@@ -203,14 +210,14 @@ export function Escolha<T extends string | number>({
             const ic = icones?.(v);
             return (
             <View key={String(v)}>
-              <View className="ml-14 h-px bg-border" />
+              <View className="ml-16 h-px bg-border" />
               <Pressable
                 accessibilityRole={valores ? 'checkbox' : 'radio'}
                 accessibilityState={valores ? { checked: on(v) } : { selected: on(v) }}
                 accessibilityLabel={r}
                 onPress={() => aoEscolher(v)}
-                className={cn('min-h-toque flex-row items-center pr-4 active:bg-accent', icones ? 'gap-3 pl-4' : 'pl-14')}>
-                {icones ? ic ? <IconeTile icone={ic} /> : <View className="w-6" /> : null}
+                className={cn('min-h-toque flex-row items-center pr-4 active:bg-accent', icones ? 'gap-3 pl-4' : 'pl-16')}>
+                {icones ? ic ? <IconeTile icone={ic} /> : <CaixaDoIcone /> : null}
                 <Texto className="flex-1" numberOfLines={1}>
                   {r}
                 </Texto>
@@ -219,7 +226,7 @@ export function Escolha<T extends string | number>({
             </View>
             );
           })}
-          {extra ? <View className="pb-3 pl-14 pr-4">{extra}</View> : null}
+          {extra ? <View className="pb-3 pl-16 pr-4">{extra}</View> : null}
         </Animated.View>
       ) : null}
     </View>

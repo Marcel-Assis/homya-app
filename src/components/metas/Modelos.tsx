@@ -34,7 +34,7 @@ import {
 
 import { useRouter } from 'expo-router';
 
-import { Botao, Campo, Escolha, Grupo, Icone, Linha, QuemVe, Texto, useAberta, useAviso } from '@/components/ui';
+import { Botao, CaixaDoIcone, Campo, Escolha, Grupo, Icone, Linha, QuemVe, Texto, useAberta, useAviso } from '@/components/ui';
 import { useTema } from '@/tema/TemaProvider';
 import { Janela } from '@/components/ui/Janela';
 import { useDados } from '@/dados/dados';
@@ -230,9 +230,9 @@ function PaginaModelo({ m, meus, aoCriar }: { m: Modelo; meus: Meu[]; aoCriar: (
           accessibilityLabel={`Editar ${p.t || 'parte sem nome'}`}
           onPress={() => setEdit(i)}
           className="flex-1 flex-row items-center gap-3">
-          <View className="w-6 items-center">
+          <CaixaDoIcone>
             <Icone icone={ICONE_DA_LIGA[p.liga] ?? Hash} tamanho={20} cor="destaque" />
-          </View>
+          </CaixaDoIcone>
           <View className="flex-1">
             <View className="flex-row items-center gap-1">
               <Texto numberOfLines={1} className="shrink">
