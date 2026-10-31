@@ -290,6 +290,13 @@ entra pela fila (as mesmas funções da Nova conta, da renda e da verba) com um 
 mês que vem (não nasce atrasada) e a tela vai até o mês da primeira. Regras em `src/dados/regras/montarMes.ts`
 (`__tests__/montar-mes.test.ts`).
 
+## Dieta nova em etapas (31/10)
+
+A dieta nova (Eu › Novo hábito › Dieta) vai em 5 passos dentro da própria janela (`CabecaDoPasso` e `PeDoPasso`, em `ui/Etapas.tsx`):
+as refeições → os dias e quantas pessoas comem → o alvo de kcal (pode pular) → a compra e a verba (pode pular) → o que o anel mostra,
+e Começar. Continuar confere só até o passo de agora; o erro de um passo que já passou volta para ele (`passoDoErro`, `PASSOS_DIETA`
+em `regras/habitos/dieta.ts`). Editar continua numa página só. O Treino fica numa página: o modelo (AB, ABC…) já monta os treinos.
+
 ## Pastas
 
 | Pasta | O que tem |

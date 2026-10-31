@@ -830,3 +830,21 @@ export function dietaDaMeta(title: string) {
   };
 }
 export const planoVazio = (g: { cfg: Record<string, any> | null }) => !cfgDieta(g).meals.some(m => m.foods.length);
+
+/* a dieta nova em etapas (Gus, 31/10): [pergunta, frase], na ordem da janela */
+export const PASSOS_DIETA: [string, string][] = [
+  ['Quais refeições você faz?', 'O nome, a hora e o que entra em cada uma. Dá para mudar depois.'],
+  ['Em que dias?', 'E quantas pessoas comem: a compra da dieta multiplica por elas.'],
+  ['Quer um alvo de calorias?', 'Com o peso, a altura e a idade, o Homya calcula. Se não quiser agora, pule.'],
+  ['Quanto vai para a compra?', 'O período da compra e a verba, se quiser um limite.'],
+  ['O que o anel mostra?', 'O número que você vê no Eu e no Hoje. Depois é só começar.'],
+];
+
+/* em que etapa mora o erro (para voltar a ela): refeições e alimentos, dias, corpo e alvo, verba */
+export function passoDoErro(e: ErroDieta) {
+  if (e.refeicao != null || e.campo === 'add' || e.campo === 'meals') return 0;
+  if (e.campo === 'wd' || e.campo === 'ppl') return 1;
+  if (['kg', 'cm', 'age', 'kt'].includes(e.campo)) return 2;
+  if (e.campo === 'bud') return 3;
+  return 4;
+}

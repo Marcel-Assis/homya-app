@@ -78,3 +78,36 @@ export function Etapas({ aberta, i, n, pergunta, sub, botao, enviando, aoContinu
     </Modal>
   );
 }
+
+/* As etapas dentro de uma janela (a Dieta nova): o mesmo alto (a barra, "N de M", a pergunta) e o mesmo pé (Continuar, Voltar,
+   Pular), sem abrir outra tela por cima. Na edição a janela mostra tudo numa página só: quem volta para mudar sabe o que quer. */
+export function CabecaDoPasso({ i, n, pergunta, sub }: { i: number; n: number; pergunta: string; sub?: string }) {
+  return (
+    <View className="mb-5">
+      <View className="mb-5 flex-row items-center gap-3">
+        <View className="flex-1">
+          <Barra pct={(i + 1) / n} rotulo={`Passo ${i + 1} de ${n}`} />
+        </View>
+        <Texto estilo="detalhe" tom="suave">{`${i + 1} de ${n}`}</Texto>
+      </View>
+      <Texto estilo="chamada" accessibilityRole="header" className="mb-1">
+        {pergunta}
+      </Texto>
+      {sub ? (
+        <Texto estilo="detalhe" tom="suave">
+          {sub}
+        </Texto>
+      ) : null}
+    </View>
+  );
+}
+
+export function PeDoPasso({ botao, aoContinuar, aoVoltar, aoPular }: { botao: string; aoContinuar: () => void; aoVoltar?: () => void; aoPular?: () => void }) {
+  return (
+    <View className="mt-2">
+      <Botao titulo={botao} onPress={aoContinuar} />
+      {aoPular ? <Botao titulo="Pular esta etapa" tipo="texto" onPress={aoPular} /> : null}
+      {aoVoltar ? <Botao titulo="Voltar" tipo="texto" onPress={aoVoltar} /> : null}
+    </View>
+  );
+}
