@@ -169,7 +169,7 @@ test('a meta continua depois de reler o banco', () => {
 });
 
 /* ---------- curadoria 31/10: cada parte com a medida do assunto ---------- */
-import { conferirMeta as conferir, DIVIDE, medidasDe, MEDIDAS } from '../src/dados/regras/metas';
+import { conferirMeta as conferir, lerDataFinal, DIVIDE, medidasDe, MEDIDAS } from '../src/dados/regras/metas';
 
 test('nenhum modelo pede alvo e unidade soltos: toda parte tem uma medida do tipo dela', () => {
   for (const m of MODELOS)
@@ -344,4 +344,32 @@ test('todo modelo tem a trilha montada, e cada parte mora em um passo só', () =
     const usados = ps.flatMap(([, is]) => is).sort((a, b) => a - b);
     expect(usados).toEqual(m.partes.map((_, i) => i));
   }
+});
+
+describe('data final escrita', () => {
+  it('lê a data, recusa a que não existe e a que já passou', () => {
+    expect(lerDataFinal('15/07/2027', '2026-10-31')).toEqual({ due: '2027-07-15' });
+    expect(lerDataFinal('15/7/27', '2026-10-31')).toEqual({ due: '2027-07-15' });
+    expect(lerDataFinal('31/02/2027', '2026-10-31')).toEqual({ erro: 'Essa data não existe: confira o dia e o mês.' });
+    expect(lerDataFinal('julho', '2026-10-31')).toEqual({ erro: 'Escreva a data como 15/07/2027.' });
+    expect(lerDataFinal('30/10/2026', '2026-10-31')).toEqual({ erro: 'Escolha uma data depois de hoje.' });
+  });
+});
+
+describe('anotações e fichas da meta', () => {
+  const { notasDaMeta, naVistaDaMeta, pastaDaMeta } = jest.requireActual('../src/dados/regras/metas');
+  const m = { cfg: { passos: [{ id: 'p1', t: 'Passaporte' }], notas: { a: '', b: 'p1', c: 'sumiu', d: 'p1' } } };
+  it('separa as da meta e as de cada passo; o passo que saiu manda as dele para a meta; arquivada não entra', () => {
+    const ns = [{ id: 'a', archived: false }, { id: 'b', archived: false }, { id: 'c', archived: false }, { id: 'd', archived: true }, { id: 'x', archived: false }];
+    const N = notasDaMeta(m, ns);
+    expect(N.meta.map((n: { id: string }) => n.id)).toEqual(['a', 'c']);
+    expect(N.porPasso.p1.map((n: { id: string }) => n.id)).toEqual(['b']);
+    expect(N.total).toBe(3);
+  });
+  it('pessoais e da casa; a pasta cabe em 24 letras', () => {
+    expect(naVistaDaMeta({ private: true }, 'minhas')).toBe(true);
+    expect(naVistaDaMeta({ private: true }, 'casa')).toBe(false);
+    expect(naVistaDaMeta({ private: false }, 'todas')).toBe(true);
+    expect(pastaDaMeta('Uma viagem muito longa para Lisboa').length).toBeLessThanOrEqual(24);
+  });
 });

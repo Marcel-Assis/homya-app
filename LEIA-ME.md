@@ -385,7 +385,12 @@ A peça é `Previa`/`usePrevia` (`src/components/ui/Previa.tsx`); as páginas mo
   Concluída) e "Como chegamos a X%", que abre a conta parte por parte. Trilha e Ritmo (por parte; o gráfico semana a semana, a
   comparação com o ideal e a previsão de chegada são do Plus). Cada item mostra o passo até a data ("3 dias por semana", "R$ 420
   por mês") e o traço do ritmo na barra, e tem "Vale na meta": Mais importante (2×), Normal ou Menos importante (½).
-- **Lista de metas**: cada cartão com o anel, a data, o estado e o passo de agora ("Passo 2 de 5: Pegar o ritmo"). Os modelos ficam em "Nova meta" e só aparecem à vista quando ainda não há meta. Editar muda o
+- **Prévia e criação em páginas** (Gus, 31/10): na primeira vez que a pessoa abre Metas, a janela "Como funciona" mostra uma meta de
+  exemplo (chave de dica `previametas`); ela volta pela linha "Como funciona uma meta". Criar é sempre em 5 páginas, como as
+  boas-vindas: o nome (com 3 modelos sugeridos e Todos os modelos; o modelo preenche as próximas), até quando (3, 6, 12, 24 meses,
+  sem data ou "Escolher a data", escrita como 15/07/2027, `lerDataFinal`), os passos em ordem, o que leva a cada passo e a revisão
+  com a trilha desenhada (`TrilhaDesenho`). Com passos, a meta pode nascer sem itens.
+- **Lista de metas**: cada cartão com o anel, a data, o estado e o passo de agora ("Passo 2 de 5: Pegar o ritmo"). "Nova meta" abre a criação em páginas. Editar muda o
   nome, a data, quem vê, o porquê e as partes; tirar uma parte ou excluir a meta não apaga o que ela usa.
 - **O + flutuante** abre o Criar: o campo de escrever e todas as opções num toque (Organizar, Você, Dinheiro, Planejar). Some ao rolar
   para baixo e volta ao subir.

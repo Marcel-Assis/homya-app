@@ -18,7 +18,7 @@ import { montarHabito, PADRAO_FORM } from './regras/habitos/form';
 import { mesDinheiro } from './regras/dinheiro';
 import { pagamentosQueContam } from './regras/guardar';
 import { TIPOS } from './regras/habitos/tipos';
-import { destinoDa, DIVIDE, ehMeta, formDaParte, NIVEIS, partesDe, passosDe, type CfgMeta, type Fontes, type Parte, type ParteNova, type Passo } from './regras/metas';
+import { destinoDa, DIVIDE, ehMeta, formDaParte, NIVEIS, partesDe, passosDe, notasLigadas, type CfgMeta, type Fontes, type Parte, type ParteNova, type Passo } from './regras/metas';
 
 /* a verba do mercado num mês, pelo período dela (por ida não vira mês) */
 const VERBA_NO_MES: Record<string, number> = { month: 1, fortnight: 2, week: 52 / 12 };
@@ -94,7 +94,7 @@ export function useGravarMeta() {
   /* a parte nova na aba dela; devolve a parte da meta e o Desfazer (null quando não deu para criar). Com o rascunho (o formulário
      completo que a pessoa montou), cria com ele; sem, com os valores mais comuns do pronto */
   const criarParte = useCallback(
-    (p: ParteNova, due: string | null): { parte: Parte; desfazer: () => void; onde: string | null } | null => {
+    (p: ParteNova, due: string | null, quem?: string | null): { parte: Parte; desfazer: () => void; onde: string | null } | null => {
       const t = p.t.trim().slice(0, 60);
       /* "vezes por semana" sem número: 3 por semana até a data (ou por um ano), para a parte já andar */
       const hoje = hojeStr();
@@ -113,7 +113,8 @@ export function useGravarMeta() {
       if (d.k === 'marco') return { parte: { k: 'marco', id: novoId(), feito: null, t }, desfazer: () => {}, onde: null };
       if (d.k === 'tarefa') {
         /* a tarefa: a do formulário de Tarefas, ou uma só sua para hoje (o primeiro passo, como marcar o check-up) */
-        const x = criarTarefa(r?.tarefa ?? { ...formTarefaDe(null, hoje), titulo: t, soEu: true });
+        /* no passo com quem faz (meta da casa), a tarefa vai para essa pessoa */
+        const x = criarTarefa(r?.tarefa ?? { ...formTarefaDe(null, hoje), titulo: t, ...(quem && !sozinho ? { soEu: false, quem } : { soEu: true }) });
         return x ? { parte: { k: 'tarefa', id: x.tarefa.id, t: r?.tarefa?.titulo.trim().slice(0, 60) || t }, desfazer: x.desfazer, onde: 'Tarefas' } : null;
       }
       if (d.k === 'conta') {
@@ -186,7 +187,7 @@ export function useGravarMeta() {
       for (const p0 of n.partes) {
         const ja = !p0.usa && DIVIDE(p0.liga) ? feitos.get(p0.liga) : undefined;
         const p = ja ? { ...p0, usa: ja } : p0;
-        const x = criarParte(p, n.due);
+        const x = criarParte(p, n.due, n.passos?.find(y => y.id === p.passo)?.quem);
         if (x && !p.usa && DIVIDE(p.liga)) feitos.set(p.liga, { k: x.parte.k, id: x.parte.id });
         if (!x) continue;
         partes.push({ ...comPeso(x.parte, p.peso), ...(p.passo ? { passo: p.passo } : {}) });
@@ -194,7 +195,9 @@ export function useGravarMeta() {
         if (x.onde) onde.add(x.onde);
       }
       /* só os passos que têm nome; a parte de um passo que não ficou vira um passo sozinha */
-      const passos = (n.passos ?? []).filter(x => x.t.trim()).map(x => ({ id: x.id, t: x.t.trim().slice(0, 60), feito: null }));
+      const passos = (n.passos ?? [])
+        .filter(x => x.t.trim())
+        .map(x => ({ id: x.id, t: x.t.trim().slice(0, 60), feito: null, ...(x.quem && !n.priv ? { quem: x.quem } : {}) }));
       const cfg: CfgMeta = { partes, ...(passos.length ? { passos } : {}), ...(n.porque.trim() ? { porque: n.porque.trim().slice(0, 140) } : {}) };
       const { g, desfazer } = criar({ kind: 'meta', title: n.titulo.trim().slice(0, 60), due: n.due, private: n.priv || sozinho, contrib: 'me', cfg });
       voltas.push(desfazer);
@@ -221,7 +224,7 @@ export function useGravarMeta() {
   /* uma parte nova numa meta que já existe */
   const adicionarParte = useCallback(
     (m: Habito, p: ParteNova, passo?: string) => {
-      const x = criarParte(p, m.due);
+      const x = criarParte(p, m.due, passo ? passosDe(m).find(y => y.id === passo)?.quem : null);
       if (!x) return null;
       const volta = trocarPartes(m, [...partesDe(m), { ...comPeso(x.parte, p.peso), ...(passo ? { passo } : {}) }]);
       return { onde: x.onde, desfazer: () => (volta(), x.desfazer()) };
@@ -250,8 +253,26 @@ export function useGravarMeta() {
     [mudarTrilha],
   );
 
+  /* quem faz o passo (meta da casa); null = qualquer pessoa */
+  const quemDoPasso = useCallback(
+    (m: Habito, id: string, quem: string | null) => mudarTrilha(m, passosDe(m).map(p => (p.id === id ? { ...p, quem } : p))),
+    [mudarTrilha],
+  );
+  /* ligar a anotação à meta (passo '' = a meta toda) ou soltar (a anotação continua em Anotações) */
+  const ligarNota = useCallback(
+    (m: Habito, nota: string, passo: string) => salvar(m, { cfg: { ...(m.cfg || {}), notas: { ...notasLigadas(m), [nota]: passo } } }),
+    [salvar],
+  );
+  const soltarNota = useCallback(
+    (m: Habito, nota: string) => {
+      const { [nota]: _, ...resto } = notasLigadas(m);
+      return salvar(m, { cfg: { ...(m.cfg || {}), notas: resto } });
+    },
+    [salvar],
+  );
+
   /* excluir a meta: as partes continuam nas abas delas */
   const excluirMeta = useCallback((m: Habito) => excluir(m).desfazer, [excluir]);
 
-  return { criarMeta, mudarMeta, trocarPartes, adicionarParte, marcarMarco, mudarTrilha, marcarPasso, excluirMeta };
+  return { criarMeta, mudarMeta, trocarPartes, adicionarParte, marcarMarco, mudarTrilha, marcarPasso, quemDoPasso, ligarNota, soltarNota, excluirMeta };
 }

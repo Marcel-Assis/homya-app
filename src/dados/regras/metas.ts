@@ -2,6 +2,7 @@
    dinheiro, um projeto com etapas, hábitos, uma tarefa) e de marcos que só a meta tem ("visto aprovado"). Cada parte sabe o
    próprio %; o da meta é a média, com peso igual (ou o peso da parte). Sem tela e sem rede. A meta mora em `goals`
    (kind 'meta'), com as partes em `cfg.partes`. */
+import { lerData } from './notas';
 import { brl, deYmd, diasEntre, hojeStr, mesChave, somarDias, somarMeses } from '@/lib/datas';
 
 import { progresso as progressoGuardar, type Lancamento, type Objetivo } from './guardar';
@@ -30,8 +31,34 @@ export type Parte = {
   passo?: string;
 };
 /* o passo da trilha, na ordem em que a pessoa quer chegar; feito: o dia em que foi marcado, para o passo sem itens */
-export type Passo = { id: string; t: string; feito?: string | null };
-export type CfgMeta = { partes?: Parte[]; passos?: Passo[]; porque?: string };
+/* quem: quem faz o passo, numa meta da casa (Gus, 31/10); a tarefa nova do passo já vai para essa pessoa */
+export type Passo = { id: string; t: string; feito?: string | null; quem?: string | null };
+/* notas: as anotações da meta (Gus, 31/10: juntar tudo num lugar só), id da anotação → id do passo ('' = da meta toda). São
+   anotações de verdade (tabela notes), na pasta da meta, e aparecem também em Anotações */
+export type CfgMeta = { partes?: Parte[]; passos?: Passo[]; porque?: string; notas?: Record<string, string> };
+export const notasLigadas = (m: Habito) => ((m.cfg as CfgMeta | null)?.notas ?? {}) as Record<string, string>;
+/* a pasta das anotações da meta, com o alvo antes do nome; cabe nos 24 caracteres da pasta */
+export const pastaDaMeta = (titulo: string) => {
+  const p = `🎯 ${titulo.trim()}`;
+  return p.length > 24 ? `${p.slice(0, 23).trimEnd()}…` : p;
+};
+/* as anotações que existem e não foram arquivadas, da meta toda e de cada passo (o passo que saiu manda as dele para a meta) */
+export function notasDaMeta<N extends { id: string; archived: boolean }>(m: Habito, notas: N[]) {
+  const liga = notasLigadas(m);
+  const passos = new Set(passosDe(m).map(p => p.id));
+  const meta: N[] = [];
+  const porPasso: Record<string, N[]> = {};
+  for (const n of notas) {
+    if (!(n.id in liga) || n.archived) continue;
+    const p = liga[n.id];
+    if (p && passos.has(p)) (porPasso[p] ??= []).push(n);
+    else meta.push(n);
+  }
+  return { meta, porPasso, total: meta.length + Object.values(porPasso).reduce((s, x) => s + x.length, 0) };
+}
+/* as fichas da lista (Gus, 31/10): as pessoais (só eu) e as da casa */
+export type VistaDasMetas = 'todas' | 'minhas' | 'casa';
+export const naVistaDaMeta = (m: { private?: boolean | null }, v: VistaDasMetas) => v === 'todas' || (v === 'minhas' ? !!m.private : !m.private);
 
 export const ehMeta = (g: { kind: string }) => g.kind === 'meta';
 export const partesDe = (m: Habito) => ((m.cfg as CfgMeta | null)?.partes ?? []) as Parte[];
@@ -805,6 +832,18 @@ export const PRAZOS: [string, string][] = [
   ['24', 'Em 2 anos'],
   ['0', 'Sem data'],
 ];
+/* a data final que a pessoa escreve (Gus, 31/10: além de 3 meses, 1 ano…): "15/07/2027" → o dia, ou a frase do erro */
+export function lerDataFinal(t: string, hoje: string): { due: string } | { erro: string } {
+  const d = lerData(t);
+  if (!d)
+    return { erro: /^\s*\d{1,2}[/.-]\d{1,2}[/.-](\d{2}|\d{4})\s*$/.test(t) ? 'Essa data não existe: confira o dia e o mês.' : 'Escreva a data como 15/07/2027.' };
+  if (d <= hoje) return { erro: 'Escolha uma data depois de hoje.' };
+  return { due: d };
+}
+export const mostrarDataFinal = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
+/* a opção da data escrita, depois dos prazos prontos */
+export const DATA_FINAL: [string, string] = ['data', 'Escolher a data'];
+
 export function prazoDe(meses: string, hoje: string) {
   const n = Number(meses);
   if (!n) return null;
@@ -815,9 +854,10 @@ export function prazoDe(meses: string, hoje: string) {
 }
 
 /* confere antes de criar: o nome da meta, pelo menos uma parte e o nome de cada parte; o erro volta com o campo */
-export function conferirMeta(titulo: string, partes: ParteNova[]): { campo: string; frase: string } | null {
+export function conferirMeta(titulo: string, partes: ParteNova[], passos = 0): { campo: string; frase: string } | null {
   if (!titulo.trim()) return { campo: 'titulo', frase: 'Dê um nome à meta, como “Morar fora”.' };
-  if (!partes.length) return { campo: 'partes', frase: 'Ligue pelo menos uma parte.' };
+  /* com passos, a meta pode nascer sem itens: o passo sem item se marca quando a pessoa fizer */
+  if (!partes.length && !passos) return { campo: 'partes', frase: 'Ligue pelo menos uma parte.' };
   const i = partes.findIndex(p => !p.t.trim());
   if (i >= 0) return { campo: 'partes', frase: 'Uma parte está sem nome: toque nela e escreva um.' };
   /* o número que a parte compara: no objetivo novo (o valor), no máximo do mês e da tela, no alvo do peso e do contador e no
