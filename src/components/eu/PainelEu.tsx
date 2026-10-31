@@ -17,6 +17,7 @@ import { economia } from '@/dados/regras/habitos/parar';
 import { cfgJejum } from '@/dados/regras/habitos/jejum';
 import { noAlvo, progresso, rotuloDoAnel } from '@/dados/regras/habitos/progresso';
 import { ICONE_HUMOR, IconeHabito } from './IconeHabito';
+import { CartaoNotas } from './CartaoNotas';
 import { brl, curto, deYmd, somarDias } from '@/lib/datas';
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
@@ -36,21 +37,21 @@ export function PainelEu({ ativos, c, aoAbrir, aoRespirar, aoLutar }: Props) {
   return (
     <>
       <Aneis ativos={ativos} c={c} aoAbrir={aoAbrir} />
-      {ativos.some(g => !nosAneis(g)) ? (
-        <Cartoes>
+      {/* o primeiro cartão é o das suas anotações (Gus 31/10); os hábitos vêm depois, na cor seguinte */}
+      <Cartoes>
+        <CartaoNotas cor={COR_CARTAO[0]} largo={ativos.every(nosAneis)} />
           {ativos
             .filter(g => !nosAneis(g))
             .map((g, i, xs) => (
               <CartaoHabito
                 key={g.id}
-                largo={xs.length % 2 === 1 && i === xs.length - 1}
+                largo={xs.length % 2 === 0 && i === xs.length - 1}
                 g={g}
                 c={c}
-                cor={COR_CARTAO[i % COR_CARTAO.length]}
+                cor={COR_CARTAO[(i + 1) % COR_CARTAO.length]}
                 aoAbrir={() => aoAbrir(g.id)} aoRespirar={() => aoRespirar(g)} aoLutar={() => aoLutar(g)} />
             ))}
-        </Cartoes>
-      ) : null}
+      </Cartoes>
       <Constancia ativos={ativos} c={c} />
     </>
   );

@@ -1,12 +1,12 @@
 /* Eu: como eu estou? (viewGoals do PWA). No alto, o painel (components/eu/PainelEu): os três anéis (Hábitos, Mover, Dormir),
-   um cartão por hábito com o toque do dia e a Constância. No fim, o raro: Sua semana, Seu mês, Minhas anotações, os pausados e
-   conquistados, as ideias e Respirar. Hábitos desligado em Ajustes some com a parte dos hábitos.
+   um cartão por hábito com o toque do dia e a Constância. No fim, o raro: Sua semana, Seu mês, Minhas listas, os pausados e
+   conquistados, as ideias e Respirar. As suas anotações são o primeiro cartão, logo depois da capa; as suas listas, em Minhas listas. Hábitos desligado em Ajustes some com a parte dos hábitos.
    O perfil, os ajustes, a ajuda e a conta não moram aqui: abrem pela sua foto, no alto de toda aba (app/(abas)/voce.tsx, Gus 30/10). */
 import { PreviaDaSecao } from '@/components/previas/Previas';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Calendar, ChartColumn, Lightbulb, NotebookPen, Plus, Trophy, Wind } from 'lucide-react-native';
+import { Calendar, ChartColumn, Lightbulb, Plus, ShoppingBag, Trophy, Wind } from 'lucide-react-native';
 
 import { Capa, DicaUmaVez, Fichas, Grupo, Linha, Texto } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
@@ -14,6 +14,8 @@ import { JanelaPlanos } from '@/components/eu/Planos';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
 import { JanelaIdeias, formDe as formDaIdeia } from '@/components/eu/JanelaIdeias';
 import { LinhaHabito } from '@/components/eu/LinhaHabito';
+import { CartaoNotas } from '@/components/eu/CartaoNotas';
+import { Cartoes } from '@/components/ui';
 import { PainelEu } from '@/components/eu/PainelEu';
 import { Luta } from '@/components/eu/Luta';
 import { Respirar } from '@/components/eu/Respirar';
@@ -27,11 +29,12 @@ import { NOTAS_SEMANA, notaDa, resumoDoMes } from '@/dados/regras/habitos/mes';
 import { useSessao } from '@/dados/sessao';
 import { usePerfil } from '@/dados/perfil';
 import { PLAN_NAME } from '@/dados/regras/planos';
+import { minhasListas } from '@/dados/regras/compras';
 
 export default function Eu() {
   const router = useRouter();
   const { casa } = useSessao();
-  const { dados } = useDados();
+  const { dados, eu } = useDados();
   const { ctx } = useHabitos();
   const { plano, cheio, ocultos } = usePerfil();
   const [janela, setJanela] = useState<'' | 'ideias' | 'respirar'>('');
@@ -39,6 +42,8 @@ export default function Eu() {
   const [habito, setHabito] = useState<AlvoHabito>(null);
   /* o endereço antigo do pedido "Como foi sua semana?" (/eu?semana=…) leva para a página da Sua semana */
   const q = useLocalSearchParams<{ semana?: string; abrir?: string }>();
+  /* as listas de compras só suas (Minhas listas): quantos itens faltam comprar nelas */
+  const faltaListas = minhasListas(dados.outros, eu).reduce((s, l) => s + l.falta, 0);
   useEffect(() => {
     if (q.semana) router.navigate('/eu/semana');
   }, [q.semana, router]);
@@ -95,6 +100,12 @@ export default function Eu() {
           </Texto>
         </Capa>
       ) : null}
+      {/* sem o painel (sem hábito, ou Hábitos desligado), as suas anotações num cartão largo */}
+      {!(A && ctx && A.aneis.length) ? (
+        <Cartoes>
+          <CartaoNotas cor="grafico-1" largo />
+        </Cartoes>
+      ) : null}
       {A ? (
         <Grupo>
           <Linha titulo="Novo hábito" icone={Plus} aoTocar={() => novo()} />
@@ -119,7 +130,7 @@ export default function Eu() {
             <Linha titulo="Seu mês" icone={ChartColumn} valor={mes ? mes.split(' · ')[0] : undefined} aoTocar={() => router.navigate({ pathname: '/eu/semana', params: { periodo: 'mes' } })} />
           </>
         ) : null}
-        <Linha titulo="Minhas anotações" icone={NotebookPen} aoTocar={() => router.navigate({ pathname: '/notas', params: { v: 'mine', de: 'eu' } })} />
+        <Linha titulo="Minhas listas" icone={ShoppingBag} valor={faltaListas ? `${faltaListas} para comprar` : undefined} aoTocar={() => router.navigate('/eu/listas')} />
         {A && passados ? <Linha titulo="Pausados e conquistados" icone={Trophy} valor={String(passados)} aoTocar={() => setPassado(!passado)} /> : null}
         {A && ativos ? <Linha titulo="Ideias para você" icone={Lightbulb} aoTocar={() => setJanela('ideias')} /> : null}
         {A ? <Linha titulo="Respirar" icone={Wind} aoTocar={() => respirar(null)} /> : null}

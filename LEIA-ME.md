@@ -66,6 +66,9 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
 - **Outras listas** (as fichas no alto de Compras: Mercado, Farmácia, Pet… e + para uma nova): sem carrinho nem verba; o
   círculo marca como comprado (com Desfazer), o item tem preço e link opcionais, o repetir (semanal ou mensal: o banco põe de
   volta na lista sozinho) e "Quem vê" (A casa | Só eu), que vale para a lista toda. Os comprados ficam recolhidos no fim.
+  As listas Só eu moram também no Eu, em **Minhas listas** (`/eu/listas`, `minhasListas`; Gus 31/10): a lista nova de lá já vem em
+  Só eu, e a página da lista volta para Minhas listas (`?de=eu`). Nome igual ao de uma lista com outro "Quem vê" pede outro nome,
+  para o seu não se misturar com o da casa. O Mercado continua da casa (carrinho, verba e histórico de todos).
 - **Histórico e preços** (Compras › Últimas compras › Histórico e preços): as compras por mês, com o que saiu, e os Preços,
   com a busca por produto; cada produto mostra cada vez que a casa comprou, o menor preço e a média.
 - **Código de barras** (o botão no campo Anotar item): a câmera lê o código e o item entra com o nome que a casa já deu a ele
@@ -101,7 +104,8 @@ As linhas da Casa que abrem uma página (`MaisDaCasa`, em `src/components/casa/M
   título, texto, lista com caixinhas, Quem vê, lembrete, Vence em, pasta e fixar; transforma em tarefa ou item de compra,
   envia uma cópia, arquiva e exclui com Desfazer. A de outra pessoa abre só para ler (`notes`).
   A página mora na raiz (`/notas`, `/nota/[id]`): o Hoje (bloco Anotações, com até 3: o que vence logo, o lembrete, as fixadas e as
-  suas mudadas por último, `notasDoHoje`, e a Nova anotação; desliga em Editar), o Eu (Minhas anotações) e a Casa abrem, e o voltar
+  suas mudadas por último, `notasDoHoje`, e a Nova anotação; desliga em Editar), o Eu (o cartão Anotações, o primeiro depois da capa:
+  quantas são só suas e a mais importante agora, com o + da Nova anotação; `components/eu/CartaoNotas.tsx`) e a Casa abrem, e o voltar
   e a aba acesa seguem de onde a pessoa veio (`de`).
 - **Pontos e prêmios**: a liga entre casas (`house_ranking`), a missão em dupla, a sequência e a loja de prêmios (`reward_shop`).
 - **Mural**: regras da casa e comunicados.
@@ -124,7 +128,7 @@ As linhas da Casa que abrem uma página (`MaisDaCasa`, em `src/components/casa/M
 
 - **Seu perfil** (`app/(abas)/voce.tsx`, Gus 30/10): abre pela sua foto, no alto de toda aba (`VoceTopo`), como o "Seu perfil" do PWA.
   Tem o cartão do perfil, Bordas, Homya Plus, Ajustes, Aparência, a ajuda e Sua conta. As páginas continuam em `/eu/...` e voltam para
-  ele; nenhuma acende a aba Eu, que fica só com o que é seu no dia a dia (hábitos, Sua semana, Seu mês, Minhas anotações, Respirar).
+  ele; nenhuma acende a aba Eu, que fica só com o que é seu no dia a dia (hábitos, as suas anotações, Sua semana, Seu mês, Minhas listas, Respirar).
 
 - **Ajuda** (Seu perfil › Ajuda): uma busca só, "Como faço…" (o caminho até lá e o Abrir) e as perguntas por assunto, que abrem na própria
   linha. Os textos são do app novo (os do PWA apontam para abas que aqui não existem) e moram em `src/dados/regras/ajuda.ts`; a busca

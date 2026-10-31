@@ -246,6 +246,9 @@ export function ultimoNaMedida(ultimo: { preco: number; qtd: string | null } | u
 
 /* ---------- Outras listas (shop-outras.js do PWA) ---------- */
 export const listasOutras = (os: OutroItem[]) => [...new Set(os.map(o => o.list))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+/* as listas só suas (Quem vê: Só eu), que moram também no Eu (Minhas listas): o nome e quantos itens faltam comprar */
+export const minhasListas = (os: OutroItem[], eu: string | null) =>
+  listasOutras(os.filter(o => o.private && o.created_by === eu)).map(l => ({ lista: l, falta: os.filter(o => o.list === l && !o.done).length }));
 /* a lista escrita pela pessoa vale com o nome que a casa já usa ("farmacia" entra em "Farmácia") */
 export const nomeDaLista = (nome: string, os: OutroItem[]) => {
   const n = nome.replace(/\s+/g, ' ').trim().slice(0, 24);
