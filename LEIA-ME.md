@@ -352,8 +352,13 @@ gasta o token, e o teste volta novo depois de cada envio.
   "Chegar ao peso ideal") feita de partes. Cada parte usa algo que você já tem no Homya (um hábito, um projeto, um objetivo de
   juntar dinheiro) ou cria o novo na aba dele; um marco ("Passaporte") mora só na meta. O que você registra em qualquer aba soma na meta.
 - **Modelos** por área da vida (Saúde, Mente, Finanças, Carreira, Aprendizado, Relações, Casa, Lazer), com 3 sugeridos pelo que você
-  já usa. No modelo dá para ligar ou desligar cada parte, mudar como conta (somar, dias feitos, média, melhor marca, do início ao alvo,
-  dias seguidos, etapas, níveis, feito ou não), o alvo e a unidade, e adicionar parte. "Do meu jeito" começa sem partes.
+  já usa. No modelo dá para ligar ou desligar cada parte e adicionar parte (primeiro o tipo: dinheiro, tarefa, projeto, marco, um
+  hábito pronto ou do seu jeito). "Do meu jeito" começa sem partes.
+- **A página da parte** (curadoria 31/10): no alto, "Na meta" (o que ela usa, como conta, com as medidas do assunto, e o alvo com a
+  unidade já escrita, como "Chegar a correr (km)"); embaixo, o formulário completo do tipo, o mesmo da aba dele (o Parar de… com os
+  dias e o quanto gastava, o objetivo com o "Guardar todo mês", a tarefa com dia, hora, repete e passos, as etapas do projeto). Tudo
+  é criado junto ao tocar em "Criar meta", com um Desfazer só. Duas partes do mesmo hábito pronto (Dias sem e O que sobrou no bolso,
+  Treino e Carga máxima) usam um hábito só. O bolso é o quanto gastava por dia vezes os dias sem.
 - **Página da meta**: Partes (o % de cada uma; o marco se marca ali), Trilha (o caminho do feito ao que falta) e Ritmo (no ritmo ou
   perdendo ritmo, por parte; o gráfico semana a semana, a comparação com o ideal e a previsão de chegada são do Plus). Editar muda o
   nome, a data, quem vê, o porquê e as partes; tirar uma parte ou excluir a meta não apaga o que ela usa.
