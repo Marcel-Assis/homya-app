@@ -1,40 +1,102 @@
-/* O selo de uma liga: o escudo liso do PWA (shieldHtml em js/ranking.js), liso na cor do nome da liga (Gus, 01/11) e com o número; a bloqueada fica cinza com o cadeado. Conquistada ganha
-   o visto no canto. */
+/* O brasão de uma liga (Gus, 01/11): o cristal facetado na cor do nome da liga, dentro de uma coroa de louros que enche a cada liga.
+   A coroa inteira fica num tom claro da cor; as folhas ganham a cor de baixo até o alto conforme a liga sobe, e na Lenda ela fecha.
+   Sem número e sem degradê: as facetas são a mesma cor com branco ou preto por cima. Bem pequeno (menos de 24 px), só o cristal.
+   A bloqueada fica cinza, com o cadeado; a conquistada ganha o visto no canto. */
+import type { ReactElement } from 'react';
 import { View } from 'react-native';
-import Svg, { Path, Text as SvgText } from 'react-native-svg';
-import { Check } from 'lucide-react-native';
+import Svg, { G, Path, Polygon } from 'react-native-svg';
+import { Check, Lock } from 'lucide-react-native';
 
 import { Icone } from '@/components/ui';
-import { corDaLiga } from '@/dados/regras/ligas';
+import { corDaLiga, LIGA_TOPO } from '@/dados/regras/ligas';
 import { useTema } from '@/tema/TemaProvider';
 
-const ESCUDO = 'M20 2 C26 4 31 5 35 5.5 C36.5 5.7 37 6.6 37 8 V20 C37 31 29 38.5 20 42 C11 38.5 3 31 3 20 V8 C3 6.6 3.5 5.7 5 5.5 C9 5 14 4 20 2 Z';
-const CADEADO = 'M16 23v-2.5a4 4 0 0 1 8 0V23M15 23h10v7H15z';
 export { corDaLiga };
+
+type P = [number, number];
+const pts = (l: P[]) => l.map(p => p.map(n => n.toFixed(2)).join(',')).join(' ');
+
+/* o hexágono lapidado: as 6 facetas de fora, mais claras em cima e mais escuras embaixo, e a mesa no meio */
+const LUZ = [0.28, 0.14, -0.14, -0.24, -0.06, 0.2];
+function Cristal({ cor, cx, cy, r, branco, preto }: { cor: string; cx: number; cy: number; r: number; branco: string; preto: string }) {
+  const F: P[] = [0, 1, 2, 3, 4, 5].map(k => {
+    const a = ((-90 + k * 60) * Math.PI) / 180;
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  });
+  const M = F.map(([x, y]): P => [cx + (x - cx) * 0.52, cy + (y - cy) * 0.52]);
+  return (
+    <G>
+      <Polygon points={pts(F)} fill={cor} />
+      {LUZ.map((v, k) => (
+        <Polygon key={k} points={pts([F[k], F[(k + 1) % 6], M[(k + 1) % 6], M[k]])} fill={v > 0 ? branco : preto} fillOpacity={Math.abs(v)} />
+      ))}
+      <Polygon points={pts(M)} fill={branco} fillOpacity={0.12} />
+    </G>
+  );
+}
+
+/* uma folha de louro ao longo do eixo x, de 0 a 6 */
+const FOLHA = 'M0 0 C1.8 -2 4.3 -2 6 0 C4.3 2 1.8 2 0 0 Z';
+const R = 18.5,
+  CX = 24,
+  CY = 24,
+  DE = 12,
+  ATE = 175,
+  PASSO = 16;
+/* os ramos (o caule) e as folhas, dos dois lados, de DE até fim (em graus, a partir de baixo) */
+function Louros({ cor, fim, opacidade }: { cor: string; fim: number; opacidade: number }) {
+  const ponto = (a: number): P => [Math.sin((a * Math.PI) / 180) * R, Math.cos((a * Math.PI) / 180) * R];
+  const lados = [-1, 1];
+  return (
+    <G opacity={opacidade}>
+      {lados.map(sd => {
+        let d = '';
+        for (let a = DE; a <= fim + 0.01; a += 3) {
+          const [x, y] = ponto(a);
+          d += `${d ? 'L' : 'M'}${(CX + sd * x).toFixed(2)} ${(CY + y).toFixed(2)}`;
+        }
+        const folhas: ReactElement[] = [];
+        for (let a = DE + PASSO * 0.4; a <= fim; a += PASSO)
+          for (const lado of [1, -1]) {
+            const [x, y] = ponto(a);
+            const th = (Math.atan2(-Math.sin((a * Math.PI) / 180), sd * Math.cos((a * Math.PI) / 180)) * 180) / Math.PI + lado * sd * -40;
+            folhas.push(<Path key={`${a}${lado}`} d={FOLHA} fill={cor} transform={`translate(${(CX + sd * x).toFixed(2)} ${(CY + y).toFixed(2)}) rotate(${th.toFixed(1)})`} />);
+          }
+        return (
+          <G key={sd}>
+            <Path d={d} stroke={cor} strokeWidth={1.2} fill="none" strokeLinecap="round" />
+            {folhas}
+          </G>
+        );
+      })}
+    </G>
+  );
+}
+
+/* até onde a coroa tem cor: um pouco a cada liga, e inteira na Lenda */
+export const fimDaCoroa = (liga: number) => (liga >= LIGA_TOPO ? ATE : Math.min(ATE, 40 + liga * 15));
 
 export function Escudo({ liga, estado = 'atual', tamanho = 34 }: { liga: number; estado?: 'feita' | 'atual' | 'bloqueada'; tamanho?: number }) {
   const { cores } = useTema();
-  const h = Math.round(tamanho * 1.1);
+  const bloqueada = estado === 'bloqueada';
+  const cor = bloqueada ? cores['muted-foreground'] : cores[corDaLiga(liga)];
+  const pequeno = tamanho < 24;
   return (
-    <View style={{ width: tamanho, height: h }} importantForAccessibility="no-hide-descendants">
-      <Svg width={tamanho} height={h} viewBox="0 0 40 44">
-        {estado === 'bloqueada' ? (
+    <View style={{ width: tamanho, height: tamanho }} importantForAccessibility="no-hide-descendants">
+      <Svg width={tamanho} height={tamanho} viewBox="0 0 48 48">
+        {pequeno ? null : (
           <>
-            <Path d={ESCUDO} fill={cores.muted} stroke={cores.border} strokeWidth={1.2} />
-            <Path d={CADEADO} fill="none" stroke={cores['muted-foreground']} strokeWidth={1.6} strokeLinejoin="round" />
-          </>
-        ) : (
-          <>
-            <Path d={ESCUDO} fill={cores[corDaLiga(liga)]} />
-            {/* o número da liga (1 a 10), para a ordem se ler sem saber os nomes; some no escudo bem pequeno */}
-            {tamanho >= 24 ? (
-              <SvgText x={20} y={27.5} textAnchor="middle" fontSize={liga >= 9 ? 12 : 14} fontWeight="600" fill={cores['liga-texto']}>
-                {String(liga + 1)}
-              </SvgText>
-            ) : null}
+            <Louros cor={cor} fim={ATE} opacidade={0.28} />
+            {bloqueada ? null : <Louros cor={cor} fim={fimDaCoroa(liga)} opacidade={1} />}
           </>
         )}
+        <Cristal cor={bloqueada ? cores.muted : cor} cx={CX} cy={CY} r={pequeno ? 21 : 10} branco={cores['faceta-luz']} preto={cores['faceta-sombra']} />
       </Svg>
+      {bloqueada && !pequeno ? (
+        <View className="absolute inset-0 items-center justify-center">
+          <Icone icone={Lock} cor="muted-foreground" tamanho={Math.round(tamanho * 0.2)} />
+        </View>
+      ) : null}
       {estado === 'feita' ? (
         <View className="absolute -bottom-0.5 -right-0.5 h-4 w-4 items-center justify-center rounded-full bg-success">
           <Icone icone={Check} cor="capa-texto" tamanho={10} />

@@ -28,7 +28,7 @@ export const CORES = [
   'warning', 'success', 'pessoa-1', 'pessoa-2', 'pessoa-3', 'pessoa-4', 'pessoa-5', 'pessoa-6',
   'grafico-1', 'grafico-2', 'grafico-3', 'grafico-4', 'grafico-5', 'premio', 'brilho-1', 'brilho-2', 'brilho-3', 'brilho-4', 'vidro', 'vidro-borda', 'capa', 'capa-texto',
   'nome', 'luz-1', 'luz-2', 'luz-3', 'exemplo',
-  'liga-0', 'liga-1', 'liga-2', 'liga-3', 'liga-4', 'liga-5', 'liga-6', 'liga-7', 'liga-8', 'liga-9', 'liga-texto',
+  'liga-0', 'liga-1', 'liga-2', 'liga-3', 'liga-4', 'liga-5', 'liga-6', 'liga-7', 'liga-8', 'liga-9', 'faceta-luz', 'faceta-sombra',
 ] as const;
 export type Cor = (typeof CORES)[number];
 export type Cores = Record<Cor, string>;
@@ -101,9 +101,9 @@ const BASE: Record<Modo, Cores> = {
     /* o exemplo dentro do campo (Gus, 01/11): mais claro que o texto suave, para não parecer preenchido; 3:1 sobre o cartão */
     exemplo: '#86869A',
     /* os brasões das ligas (Gus 01/11: "a cor do nome"): cada liga na cor do metal ou da pedra, lisa; 3:1 sobre o fundo e o cartão,
-       e o número (liga-texto) 4,5:1 sobre cada uma. Iguais em todas as paletas; a Lenda é o índigo da marca */
+       as facetas do cristal são faceta-luz e faceta-sombra por cima, com transparência. Iguais em todas as paletas; a Lenda é o índigo da marca */
     'liga-0': '#9A5A2B', 'liga-1': '#6B7480', 'liga-2': '#8C6A00', 'liga-3': '#1B7A52', 'liga-4': '#2F5FD0',
-    'liga-5': '#BE2F4C', 'liga-6': '#7F3FBF', 'liga-7': '#17788F', 'liga-8': '#2B2D3A', 'liga-9': '#545CE7', 'liga-texto': '#FFFFFF',
+    'liga-5': '#BE2F4C', 'liga-6': '#7F3FBF', 'liga-7': '#17788F', 'liga-8': '#2B2D3A', 'liga-9': '#545CE7', 'faceta-luz': '#FFFFFF', 'faceta-sombra': '#000000',
   },
   escuro: {
     background: '#0A1128', foreground: '#F4F5FA', card: '#141C38', 'card-foreground': '#F4F5FA',
@@ -117,7 +117,7 @@ const BASE: Record<Modo, Cores> = {
     vidro: '#0A1128F2', 'vidro-borda': '#212A4AFF', capa: '#16203F', 'capa-texto': '#F4F5FA',
     nome: '#8C93D9', 'luz-1': '#1E2D5C', 'luz-2': '#24306E', 'luz-3': '#2E2756', exemplo: '#7A7F98',
     'liga-0': '#D49A6A', 'liga-1': '#B8C2CC', 'liga-2': '#E3C24F', 'liga-3': '#4FC79A', 'liga-4': '#7FA6FF',
-    'liga-5': '#F27C93', 'liga-6': '#C08CF0', 'liga-7': '#6FD3EE', 'liga-8': '#A2A4B8', 'liga-9': '#8C93FF', 'liga-texto': '#0A1128',
+    'liga-5': '#F27C93', 'liga-6': '#C08CF0', 'liga-7': '#6FD3EE', 'liga-8': '#A2A4B8', 'liga-9': '#8C93FF', 'faceta-luz': '#FFFFFF', 'faceta-sombra': '#000000',
   },
 };
 

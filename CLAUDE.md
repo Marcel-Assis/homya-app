@@ -49,8 +49,9 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   na ordem ícone e nome → número grande na cor do cartão com a unidade em cinza (o toque do dia no canto) → detalhe e barra no pé. Cores em
   sequência por `corDoCartao(i)`. A `Capa` leva o rótulo em maiúsculas no alto pela prop `rotulo`. Nada de cartão desenhado à mão numa tela.
 - **Ligas** (Gus 01/11): bloco completo na Casa logo abaixo do Desafio (`CartaoDaLiga`: escudo, posição, vizinhança e a casa para passar, `rival`),
-  a posição na linha da casa do Hoje e o resultado da semana uma vez (`useResultadoDaLiga`, guardado no aparelho). Brasão na cor do nome
-  da liga (`liga-0..9` e `liga-texto` nos tokens, iguais em todas as paletas, com o número), a exceção à família do lilás.
+  a posição na linha da casa do Hoje e o resultado da semana uma vez (`useResultadoDaLiga`, guardado no aparelho). Brasão (`Escudo`): o cristal
+  facetado na cor do nome da liga numa coroa de louros que enche a cada liga e fecha na Lenda (`fimDaCoroa`), sem número; `liga-0..9`
+  e `faceta-luz`/`faceta-sombra` nos tokens, iguais em todas as paletas, a exceção à família do lilás.
 - **Anúncios do Grátis** (Gus 01/11): um anúncio nativo de uma linha e altura fixa no alto de toda seção e página, logo abaixo do título
   (`AnuncioDaTela` na `Tela`); nunca em janela, no Criar, nos ajustes do Seu perfil, no Plus nem no Mercado (`lugarDaRota`). Só no
   celular, no Grátis, com `flags.anuncios`, para responsável e depois de 7 dias (`mostraAnuncio`). O SDK do AdMob ainda não entrou

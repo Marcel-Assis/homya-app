@@ -38,7 +38,7 @@ describe.each(MODOS)('tema %s', modo => {
 /* AA no resto do tema (Gus 01/11): texto normal 4,5:1, texto grande (o nome do alto, o número do cartão) 3:1, e o que se toca ou
    desenha informação (borda do campo, círculo de marcar, barra, anel, ícone) 3:1 sobre o fundo, o cartão e a trilha */
 const PARES = MODOS.flatMap(m => PALETAS.map(p => [m, p.id] as [Modo, Paleta]));
-/* os brasões das ligas: o escudo 3:1 sobre o fundo e o cartão, o número 4,5:1 sobre o escudo */
+/* os brasões das ligas: o cristal e a coroa 3:1 sobre o fundo e o cartão */
 describe.each(MODOS)('brasões das ligas no tema %s', modo => {
   it('contraste', () => {
     const c = coresDe(modo, 'indigo');
@@ -46,7 +46,6 @@ describe.each(MODOS)('brasões das ligas no tema %s', modo => {
       const k = `liga-${i}` as Cor;
       expect(contraste(c[k], c.background)).toBeGreaterThanOrEqual(3);
       expect(contraste(c[k], c.card)).toBeGreaterThanOrEqual(3);
-      expect(contraste(c['liga-texto'], c[k])).toBeGreaterThanOrEqual(4.5);
     }
   });
 });
