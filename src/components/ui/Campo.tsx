@@ -20,7 +20,7 @@ export function Campo({ rotulo, erro, aviso, className, ref, ...p }: Props) {
       <TextInput
         ref={ref}
         accessibilityLabel={rotulo}
-        placeholderTextColor={cores['muted-foreground']}
+        placeholderTextColor={cores.exemplo}
         {...p}
         className={cn(
           'min-h-[52px] rounded-full border bg-card outline-none px-5 py-3 font-regular text-corpo text-foreground',

@@ -442,7 +442,7 @@ function FormDaConta({
               value={codigo}
               onChangeText={setCodigo}
               placeholder="Chave Pix ou linha do boleto"
-              placeholderTextColor={cores['muted-foreground']}
+              placeholderTextColor={cores.exemplo}
               maxLength={300}
               autoCapitalize="none"
               className="mt-2 min-h-[48px] rounded-full border border-input bg-card px-4 font-regular text-corpo text-foreground outline-none focus:border-ring"

@@ -10,10 +10,10 @@ import Animated, { ZoomIn, useAnimatedStyle, useSharedValue, withSequence, withS
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarProps } from 'expo-router/tabs';
-import { useRouter } from 'expo-router';
 
 import { IconeHomya, type NomeIcone } from '@/components/IconesHomya';
 import { useAbrirAnotar } from '@/components/Anotar';
+import { secaoDaAba } from '@/dados/regras/busca';
 import { Apertavel, FundoBrilho, MOV, Texto, useBrilho } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useBolinhas } from '@/dados/bolinhas';
@@ -144,9 +144,8 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   /* a página dedicada diz a aba dela (a prop aba da Tela); as de antes, a lista DENTRO */
   const dona = (descriptors[state.routes[state.index]?.key]?.options as { aba?: string } | undefined)?.aba ?? DENTRO[atual];
   const novas = useBolinhas(atual);
-  const router = useRouter();
-  /* em Metas o + cria a meta direto (como o + de Dinheiro no PWA abre o Novo gasto): a linha "Nova meta" saiu da lista */
-  const mais = atual === 'metas' ? { rotulo: 'Nova meta', fn: () => router.navigate({ pathname: '/metas', params: { nova: String(Date.now()) } }) } : { rotulo: 'Criar', fn: () => anotar() };
+  /* o + abre o Criar com os blocos da seção onde a pessoa está primeiro (Gus, 01/11) */
+  const mais = { rotulo: 'Criar', fn: () => anotar(undefined, secaoDaAba(dona ?? (atual === 'index' ? 'index' : atual))) };
   if (SEM_MENU.has(atual)) return null;
   return (
     <>

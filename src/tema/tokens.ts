@@ -26,7 +26,7 @@ export const CORES = [
   'background', 'foreground', 'card', 'card-foreground', 'primary', 'primary-foreground', 'destaque', 'secondary', 'secondary-foreground',
   'muted', 'muted-foreground', 'accent', 'accent-foreground', 'border', 'input', 'ring', 'destructive', 'destructive-foreground',
   'warning', 'success', 'pessoa-1', 'pessoa-2', 'pessoa-3', 'pessoa-4', 'pessoa-5', 'pessoa-6',
-  'grafico-1', 'grafico-2', 'grafico-3', 'grafico-4', 'grafico-5', 'premio', 'brilho-1', 'brilho-2', 'brilho-3', 'brilho-4', 'vidro', 'vidro-borda', 'capa', 'capa-texto',
+  'grafico-1', 'grafico-2', 'grafico-3', 'grafico-4', 'grafico-5', 'premio', 'brilho-1', 'brilho-2', 'brilho-3', 'brilho-4', 'vidro', 'vidro-borda', 'capa', 'capa-texto', 'exemplo',
 ] as const;
 export type Cor = (typeof CORES)[number];
 export type Cores = Record<Cor, string>;
@@ -71,6 +71,8 @@ const BASE: Record<Modo, Cores> = {
     'grafico-1': '#501BE3', 'grafico-2': '#FF9129', 'grafico-3': '#D939BD', 'grafico-4': '#4D0F66', 'grafico-5': '#9E9E9E', premio: '#FF9129',
     ...BRILHO,
     vidro: '#FFFFFFeb', 'vidro-borda': '#00000014', capa: '#000000', 'capa-texto': '#FFFFFF',
+    /* o exemplo dentro do campo (Gus, 01/11): mais claro que o texto suave, para não parecer preenchido; 3:1 sobre o cartão */
+    exemplo: '#8A8A88',
   },
   escuro: {
     background: '#000000', foreground: '#FFFFFF', card: '#0E0E0F', 'card-foreground': '#FFFFFF',
@@ -82,6 +84,7 @@ const BASE: Record<Modo, Cores> = {
     'grafico-1': '#9A80FF', 'grafico-2': '#FF9129', 'grafico-3': '#D939BD', 'grafico-4': '#C98BE6', 'grafico-5': '#9E9E9E', premio: '#FF9129',
     ...BRILHO,
     vidro: '#0C0C0Ee6', 'vidro-borda': '#FFFFFF29', capa: '#000000', 'capa-texto': '#FFFFFF',
+    exemplo: '#707072',
   },
 };
 

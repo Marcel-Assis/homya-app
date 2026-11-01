@@ -106,7 +106,7 @@ export function CampoBusca({ valor, aoMudar, dica, rotulo }: { valor: string; ao
         value={valor}
         onChangeText={aoMudar}
         placeholder={dica}
-        placeholderTextColor={cores['muted-foreground']}
+        placeholderTextColor={cores.exemplo}
         accessibilityLabel={rotulo}
         returnKeyType="search"
         autoCorrect={false}

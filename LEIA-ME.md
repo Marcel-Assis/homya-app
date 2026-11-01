@@ -452,7 +452,8 @@ qual é (tipo, nome, quem vê) → km do painel (pode pular) → verba do combus
   (até 3 linhas), o Próximo passo fica logo abaixo do Seu dia.
 - **Telas:** o anel Hábitos do Eu mostra o número; em Dinheiro, o Plus mora no cadeado da seta do mês anterior (`SetaMesAnterior`) e o
   cartão do mês aberto diz "Previsto no mês" (o que já saiu fica em Gastos); sem o + flutuante em Compras, listas, Filmes e no Seu
-  perfil; Metas sem a linha "Nova meta" quando já há metas; Tarefas e Compras vazias sem repetir a capa; a tarefa diz de que meta faz
+  perfil; o + abre o Criar com os blocos da seção primeiro (em Metas, metas e projetos; no Eu, hábitos, anotações e tarefas; na Casa,
+  tarefas e compras; em Dinheiro, gastos e contas; no Hoje, tarefa, anotação e gasto); Metas sem a linha "Nova meta" quando já há metas; Tarefas e Compras vazias sem repetir a capa; a tarefa diz de que meta faz
   parte; na trilha da meta, tarefa, conta e marco sem "0%"; o erro do teste de robô só depois do primeiro toque em Entrar.
 - **Primeiros dias:** quem quer gastar menos no mercado começa com 5 itens comuns na lista (chave no resumo das boas-vindas); no dia
   seguinte às 10h, um aviso só, marcado no aparelho (só com os avisos já permitidos); Enviar a lista leva no fim o link do convite da casa.

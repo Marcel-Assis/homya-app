@@ -3,7 +3,7 @@
    aparelhos não se sobrescreverem. */
 import { useCallback, useMemo } from 'react';
 
-import { hojeStr } from '@/lib/datas';
+import { curto, hojeStr, somarDias } from '@/lib/datas';
 import { useDados, type TudoDaCasa } from './dados';
 import { chamarFuncao, gravarLinha, novoId } from './fila';
 import { cadaQuantosDias, ehHabito, mesmaTarefa, pausar as pausaDe, tarefasDoHabito, type Ctx, type Entrada, type Habito } from './regras/habitos';
@@ -182,12 +182,15 @@ export function useHabitos() {
 
   /* o check do hábito: marca hoje; de novo, desfaz. Ligado a uma tarefa, conclui a de hoje (ela já conta no hábito) */
   const marcar = useCallback(
-    (g: Habito): { texto: string; desfazer?: () => void } => {
+    (g: Habito, dia = hojeStr()): { texto: string; desfazer?: () => void } => {
       if (!eu || !ctx) return { texto: '' };
-      const hoje = hojeStr();
+      const hoje = dia,
+        outroDia = dia !== hojeStr(),
+        quando = outroDia ? (dia === somarDias(hojeStr(), -1) ? 'ontem' : curto(dia)) : 'hoje';
       if (g.kind === 'habit') {
         const meu = dados.entradas.find(e => e.goal_id === g.id && e.user_id === eu && e.on_day === hoje);
         if (meu) return { texto: 'Desfeito', desfazer: apagarRegistro(meu) };
+        if (outroDia) return { texto: `Marcado ${quando}`, desfazer: registrar(g, 1, { dia }).desfazer };
         if (g.task_title && g.task_title !== '@mercado') {
           const feita = dados.conclusoes.find(c => c.user_id === eu && mesmaTarefa(c.title, g.task_title!) && c.completed_at.slice(0, 10) >= hoje);
           if (feita) return { texto: `Já conta hoje: “${g.task_title}” foi concluída` };
@@ -196,9 +199,9 @@ export function useHabitos() {
         }
         return { texto: 'Marcado hoje', desfazer: registrar(g, 1).desfazer };
       }
-      const { desfazer } = registrar(g, 1);
+      const { desfazer } = registrar(g, 1, outroDia ? { dia } : {});
       const n = dados.entradas.filter(e => e.goal_id === g.id && e.user_id === eu && e.on_day === hoje).reduce((a, e) => a + Number(e.amount), 0) + 1;
-      return { texto: `+1 em ${g.title} · ${n} hoje`, desfazer };
+      return { texto: `+1 em ${g.title} · ${n} ${quando}`, desfazer };
     },
     [eu, ctx, dados.entradas, dados.conclusoes, dados.tarefas, apagarRegistro, registrar, concluir],
   );
