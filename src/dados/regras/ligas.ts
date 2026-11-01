@@ -207,3 +207,11 @@ export function resultadoDaSemana(anterior: number | null, atual: number, pos: n
   if (anterior == null) return null;
   return { tipo: atual > anterior ? 'subiu' : atual < anterior ? 'caiu' : 'ficou', de: anterior, para: atual, pos };
 }
+
+/* (Gus, 01/11) a linha do cartão da casa, no alto da Casa, como o nível no cartão do perfil: a liga, a posição e os pts da semana;
+   sem liga (desligada, casa fora das ligas ou poucas casas), o título da casa ou quantas pessoas moram */
+export function resumoDaCasa(D: Ranking | null, o: { liga: boolean; titulo: string; pessoas: number }): string {
+  const me = o.liga && D?.public && (D.rows || []).length >= 3 ? minhaCasa(D) : null;
+  if (me) return `Liga ${nomeDaLiga(D!.league)} · ${me.pos}º · ${me.pts} pts`;
+  return o.titulo || (o.pessoas === 1 ? '1 pessoa' : `${o.pessoas} pessoas`);
+}

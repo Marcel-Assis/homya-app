@@ -1,6 +1,6 @@
 /* Seu perfil › Minhas casas (SHEETS.houses e addhouse do PWA): trocar a casa aberta neste aparelho, criar outra ou entrar com um
    código (até 3 casas) e sair da casa aberta. É uma página (app/(abas)/eu/casas.tsx); criar, entrar e sair abrem numa janela,
-   porque são um passo só. Sair não tem volta: a janela pede confirmação e diz o que acontece (a casa onde só tem você é apagada). */
+   porque são um passo só. Tocar na casa aberta abre o Editar casa (Gus 01/11), para quem pode mudar a casa. Sair não tem volta: a janela pede confirmação e diz o que acontece (a casa onde só tem você é apagada). */
 import { useState } from "react";
 import { View } from "react-native";
 import { Check, House, KeyRound, LogOut, Plus } from "lucide-react-native";
@@ -14,8 +14,10 @@ import {
   Texto,
   useAviso,
 } from "@/components/ui";
+import { JanelaEditarCasa } from "@/components/casa/EditarCasa";
 import { NovaCasa, type Modo } from "@/components/eu/NovaCasa";
 import { sairDaCasa } from "@/dados/equipe";
+import { usePode } from "@/dados/pontos";
 import { MAX_CASAS } from "@/dados/regras/ajuda";
 import { useSessao } from "@/dados/sessao";
 
@@ -33,6 +35,8 @@ export function MinhasCasas() {
   const [pag, setPag] = useState<Pagina>("lista");
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const [editar, setEditar] = useState(false);
+  const { pode } = usePode();
   if (!casa) return null;
   const fechar = () => (setPag("lista"), setErro(null));
   const sozinho = casa.member_count <= 1;
@@ -48,7 +52,13 @@ export function MinhasCasas() {
 
   return (
     <>
-      <Grupo nota="A casa aberta vale só neste aparelho: no outro celular, continua a mesma.">
+      <Grupo
+        nota={
+          pode("house")
+            ? "Toque na casa aberta para mudar o nome, o emoji e a borda. A casa aberta vale só neste aparelho."
+            : "A casa aberta vale só neste aparelho: no outro celular, continua a mesma."
+        }
+      >
         {casas.map((c) => (
           <Linha
             key={c.id}
@@ -58,9 +68,12 @@ export function MinhasCasas() {
             direita={
               c.id === casa.id ? <Icone icone={Check} cor="primary" /> : null
             }
+            rotuloAcessivel={c.id === casa.id && pode("house") ? `Editar ${c.name}` : undefined}
             aoTocar={
               c.id === casa.id
-                ? undefined
+                ? pode("house")
+                  ? () => setEditar(true)
+                  : undefined
                 : () => {
                     escolherCasa(c.id);
                     aviso(`Casa: ${c.name}`);
@@ -97,6 +110,7 @@ export function MinhasCasas() {
           aoTocar={() => setPag("sair")}
         />
       </Grupo>
+      <JanelaEditarCasa aberta={editar} aoFechar={() => setEditar(false)} />
       <Janela aberta={pag !== "lista"} titulo={TITULO[pag]} aoFechar={fechar}>
         {pag === "lista" ? null : pag === "sair" ? (
           <>
