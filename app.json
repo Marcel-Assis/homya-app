@@ -15,7 +15,8 @@
       },
       "usesAppleSignIn": true,
       "infoPlist": {
-        "CFBundleDevelopmentRegion": "pt-BR"
+        "CFBundleDevelopmentRegion": "pt-BR",
+        "GADNativeAdValidatorEnabled": false
       }
     },
     "android": {
