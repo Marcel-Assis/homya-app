@@ -20,7 +20,7 @@ import { useBolinhas } from '@/dados/bolinhas';
 import type { Aba } from '@/dados/regras/bolinhas';
 import { useDados } from '@/dados/dados';
 import { useTema } from '@/tema/TemaProvider';
-import { useMaisEscondido } from '@/components/ui/rolagem';
+import { irAoTopoDaAba, useMaisEscondido } from '@/components/ui/rolagem';
 
 export const ALTURA_MENU = 70;
 
@@ -168,7 +168,7 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
               accessibilityRole="tab"
               accessibilityState={{ selected: aberta }}
               accessibilityLabel={nova ? `${nome} (novidade)` : nome}
-              onPress={() => (state.index !== i ? navigateToTab(rota.key) : undefined)}
+              onPress={() => (state.index !== i ? navigateToTab(rota.key) : irAoTopoDaAba())}
               className="min-h-toque flex-1 items-center gap-1">
               <Pulo aberta={aberta}>
                 <IconeHomya nome={ICONE[nomeRota]} aberta={aberta} tamanho={24} />

@@ -1,6 +1,6 @@
 /* A página da meta (Gus, 30/10): a capa com o % geral, a data e o porquê; Partes (uma linha por parte, com a barra e o %, que abre
    o que ela já é no app: o objetivo, o projeto, o hábito),    Ritmo (o % semana a semana contra a linha ideal e, por parte, se está no ritmo ou perdendo ritmo; o gráfico é do Plus). */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
@@ -433,9 +433,14 @@ function PaginaPasso({ m, f, id, aoFechar }: { m: Habito; f: Fontes; id: string 
   const ab = useAberta();
   const quem = useQuem();
   const E = estadoDaMeta(m, f, hojeStr());
-  const x = trilhaDaMeta(m, f).find(y => y.id === id);
+  /* a janela fica montada e fecha pelo "aberta", como a JanelaTarefa (Gus 01/11: no iPhone, o X da página do passo não
+     fechava); o último passo continua desenhado enquanto ela desce */
+  const achado = id ? trilhaDaMeta(m, f).find(y => y.id === id) : undefined;
+  const ultimo = useRef(achado);
+  if (achado) ultimo.current = achado;
+  const x = achado ?? ultimo.current;
   const fechar = () => (setNova(null), aoFechar());
-  if (!x) return null;
+  if (!x) return <Janela aberta={false} titulo="" aoFechar={aoFechar} children={null} />;
   const tocarParte = (y: LeituraParte) => {
     if (y.p.k === 'marco') {
       const volta = marcarMarco(m, y.p.id);
@@ -446,7 +451,7 @@ function PaginaPasso({ m, f, id, aoFechar }: { m: Habito; f: Fontes; id: string 
   if (nova)
     return (
       <Janela
-        aberta
+        aberta={!!achado}
         titulo={nova === 'tipo' ? 'Novo item do passo' : nova.t || 'Novo item'}
         aoFechar={fechar}
         aoVoltar={() => setNova(nova === 'tipo' ? null : 'tipo')}>
@@ -473,7 +478,7 @@ function PaginaPasso({ m, f, id, aoFechar }: { m: Habito; f: Fontes; id: string 
     );
   const pct = Math.round(x.pct * 100);
   return (
-    <Janela aberta titulo={x.titulo} aoFechar={fechar}>
+    <Janela aberta={!!achado} titulo={x.titulo} aoFechar={fechar}>
       <View className="mb-5 px-1">
         <View className="mb-2 flex-row items-baseline justify-between">
           <Texto estilo="titulo">{x.pct >= 1 ? 'Passo feito' : `${pct}%`}</Texto>
