@@ -749,6 +749,19 @@ export const NOME_DO_ESTADO: Record<Estado, string> = {
   'sem data': 'Sem data',
 };
 
+/* a frase da capa (Gus, 01/11: "o ideal hoje é 0%" não diz nada): o estado em palavras; o número do ideal só quando a pessoa
+   está atrás, que é quando ele diz aonde chegar */
+export function fraseDoRitmo(E: { estado: Estado; ideal: number | null }) {
+  if (E.estado === 'sem data') return 'Dê uma data para ver o ritmo.';
+  if (E.estado === 'feita') return 'Meta concluída!';
+  if (E.estado === 'adiantada') return 'Adiantada: à frente do ritmo para a data';
+  if (E.estado === 'no ritmo') return 'No ritmo para chegar na data';
+  return `Atrás do ritmo: o ideal hoje seria ${Math.round((E.ideal ?? 0) * 100)}%`;
+}
+
+/* de quem é a meta, nas palavras das fichas da lista (Gus, 01/11: "não mostra qual é qual"); morando sozinho, nada */
+export const deQuemE = (m: { private?: boolean | null }, junto: boolean) => (junto ? (m.private ? 'Pessoal' : 'Da casa') : null);
+
 export function passoDaParte(x: LeituraParte, due: string | null, hoje = hojeStr()): string | null {
   if (!x.n || !due || x.pct >= 1) return null;
   const falta = x.n.alvo - x.n.feito,
@@ -761,6 +774,26 @@ export function passoDaParte(x: LeituraParte, due: string | null, hoje = hojeStr
   /* menos de 1 por semana fica estranho ("0,9 livro"): aí vira por mês */
   const [q, por] = v < 1 ? [falta / Math.max(1, dias / 30.4), 'mês'] : [v, 'semana'];
   return `${num(q < 10 ? Math.ceil(q * 10) / 10 : Math.ceil(q))}${x.n.un ? ' ' + x.n.un : ''} por ${por}`;
+}
+
+/* o que a meta já decidiu e o formulário de cada parte copiou ao abrir (Gus, 01/11: "se eu volto e mudo algo antes de criar, as
+   contas se atualizam?"): a data vira o prazo do objetivo e o "Quem faz" do passo vai para a tarefa. Mudou na meta depois de
+   montar a parte, o rascunho segue junto, a não ser que a pessoa tenha mudado aquele campo no formulário dela */
+export type Combinado = { due: string | null; quem: (passo?: string) => string | null };
+export function seguirAMeta<T extends { passo?: string; rascunho?: Rascunho | null }>(ps: T[], antes: Combinado, depois: Combinado): T[] {
+  return ps.map(p => {
+    const r = p.rascunho;
+    if (!r) return p;
+    let novo = r;
+    if (r.objetivo && r.objetivo.prazo === antes.due && antes.due !== depois.due) novo = { ...novo, objetivo: { ...r.objetivo, prazo: depois.due } };
+    const qa = antes.quem(p.passo),
+      qd = depois.quem(p.passo);
+    if (r.tarefa && qa !== qd) {
+      const igual = qa ? !r.tarefa.soEu && r.tarefa.quem === qa : r.tarefa.soEu;
+      if (igual) novo = { ...novo, tarefa: { ...r.tarefa, ...(qd ? { soEu: false, quem: qd } : { soEu: true }) } };
+    }
+    return novo === r ? p : { ...p, rascunho: novo };
+  });
 }
 
 /* ---------- criar a meta pelo modelo ---------- */

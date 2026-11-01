@@ -42,7 +42,7 @@ import {
 
 import { useRouter } from 'expo-router';
 
-import { Barra, Botao, CaixaDoIcone, Campo, Escolha, Grupo, Icone, Linha, QuemVe, Texto, useAberta, useAviso } from '@/components/ui';
+import { Barra, Botao, CaixaDoIcone, Campo, Escolha, Grupo, Icone, Linha, Segmentado, Texto, useAberta, useAviso } from '@/components/ui';
 import { useTema } from '@/tema/TemaProvider';
 import { Janela, useNoTopo } from '@/components/ui/Janela';
 import { TrilhaDesenho } from '@/components/metas/Previa';
@@ -71,6 +71,7 @@ import {
   type TipoParte,
   PASSOS_DO_MODELO,
   type Passo,
+  seguirAMeta,
 } from '@/dados/regras/metas';
 import { novoId } from '@/dados/fila';
 import { lerNumero } from '@/dados/regras/habitos/base';
@@ -295,12 +296,13 @@ function detalheDa(p: Editavel, ps: Editavel[], i: number, meus: Meu[]) {
    O nome → até quando → os passos → o que leva a cada passo → a revisão com a trilha desenhada. O modelo só preenche as
    páginas (o nome, os passos e os itens já vêm prontos); "Do meu jeito" começa em branco e sugere modelos na primeira. */
 const PERGUNTA = ['O que você quer conquistar?', 'Até quando?', 'Quais são os passos até lá?', 'O que leva a cada passo?', 'Tudo certo?'];
+/* uma frase curta por página (Gus, 01/11: "muito texto e muitas opções de uma vez" na primeira meta) */
 const SUB_DA_ETAPA = [
-  'Um nome curto, do seu jeito. Dá para mudar depois.',
-  'Com uma data, o Homya diz se você está no ritmo. Sem data, ele só soma o que você fez.',
-  'Na ordem em que você vai fazer. Dá para fazer um antes do outro: o ✓ fica.',
-  'Tarefas, contas, hábitos e dinheiro. O que você registra no Homya soma sozinho; o passo sem item você marca quando fizer.',
-  'É assim que a sua meta vai ficar. Dá para mudar tudo depois, em Editar.',
+  'Um nome curto. Dá para mudar depois.',
+  'Com uma data, o Homya mostra se você está no ritmo.',
+  'Na ordem em que você vai fazer.',
+  'O que você registra no Homya soma sozinho.',
+  'Dá para mudar tudo depois, em Editar.',
 ];
 const BOTAO_DA_ETAPA = ['Continuar', 'Continuar', 'Continuar', 'Continuar', 'Criar meta'];
 
@@ -360,6 +362,14 @@ function PaginaModelo({
   }, [edit, etapa, tituloParte, livre, m.titulo, aoSub]);
   const dataLida = prazo === DATA_FINAL[0] ? lerDataFinal(dataTxt, hojeStr()) : null;
   const due = dataLida ? ('due' in dataLida ? dataLida.due : null) : prazoDe(prazo, hojeStr());
+  /* voltou e mudou a data, de quem é a meta ou quem faz um passo: as partes já montadas seguem junto (seguirAMeta) */
+  const combinado = { due, soEu, quem: passos.map(x => `${x.id}:${x.quem ?? ''}`).join('|') };
+  const [visto, setVisto] = useState(combinado);
+  if (visto.due !== combinado.due || visto.soEu !== combinado.soEu || visto.quem !== combinado.quem) {
+    const quemDe = (c: typeof combinado) => (id?: string) => (c.soEu ? null : (c.quem.split('|').find(x => x.startsWith(`${id}:`))?.split(':')[1] || null));
+    setVisto(combinado);
+    setPs(xs => seguirAMeta(xs, { due: visto.due, quem: quemDe(visto) }, { due: combinado.due, quem: quemDe(combinado) }));
+  }
   if (edit === 'tipo')
     return (
       <TiposDeParte
@@ -410,7 +420,7 @@ function PaginaModelo({
               </Texto>
               <Icone icone={ChevronRight} tamanho={16} cor="muted-foreground" />
             </View>
-            <Texto estilo="detalhe" tom="suave" numberOfLines={2}>
+            <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
               {detalheDa(p, ps, i, meus)}
             </Texto>
           </View>
@@ -487,9 +497,28 @@ function PaginaModelo({
           onChangeText={t => (setNome(t), setErro(null))}
           placeholder="Ex.: Viagem para Lisboa"
           maxLength={60}
-          autoFocus={livre}
           erro={erro?.campo === 'titulo' ? erro.frase : undefined}
         />
+        {/* de quem é (Gus, 01/11: a criação não mostrava Pessoal ou Da casa): logo no começo, com o que cada uma quer dizer */}
+        {junto ? (
+          <View className="mb-6">
+            <Texto estilo="rotulo" tom="suave" className="mb-2 px-4">
+              De quem é a meta
+            </Texto>
+            <Segmentado
+              rotulo="De quem é a meta"
+              opcoes={[
+                ['eu', 'Pessoal'],
+                ['casa', 'Da casa'],
+              ]}
+              valor={soEu ? 'eu' : 'casa'}
+              aoMudar={v => setSoEu(v === 'eu')}
+            />
+            <Texto estilo="detalhe" tom="suave" className="mt-2 px-4">
+              {soEu ? 'Só você vê.' : 'Todos da casa veem, e cada passo pode ter quem faz.'}
+            </Texto>
+          </View>
+        ) : null}
         {livre && aoModelo && sug?.length ? (
           <Grupo rotulo="Ou comece por um modelo" nota="O modelo já traz os passos e o que leva a cada um; você ajusta nas próximas páginas.">
             {sug.map(x => (
@@ -529,16 +558,9 @@ function PaginaModelo({
             placeholder="Ex.: 15/07/2027"
             keyboardType="numbers-and-punctuation"
             maxLength={10}
-            autoFocus
             erro={erro?.campo === 'data' ? erro.frase : undefined}
           />
         ) : null}
-        {junto ? (
-          <Grupo>
-            <QuemVe soEu={soEu} aoMudar={setSoEu} aberta={ab.aberta === 've'} aoAbrir={() => ab.abrir('ve')} />
-          </Grupo>
-        ) : null}
-        <Campo rotulo="Por quê (opcional)" value={porque} onChangeText={setPorque} placeholder="Ex.: conhecer a terra da minha avó" maxLength={140} />
       </>
     );
   else if (etapa === 2)
@@ -627,9 +649,10 @@ function PaginaModelo({
             valor={due && prazo === DATA_FINAL[0] ? `Até ${mostrarDataFinal(due)}` : PRAZOS.find(([v]) => v === prazo)?.[1]}
             aoTocar={() => setEtapa(1)}
           />
-          {junto ? <Linha titulo="Quem vê" valor={soEu ? 'Só eu' : 'A casa'} aoTocar={() => setEtapa(1)} /> : null}
+          {junto ? <Linha titulo="De quem é" valor={soEu ? 'Pessoal' : 'Da casa'} aoTocar={() => setEtapa(0)} /> : null}
           <Linha titulo="Passos" valor={String(passos.length)} aoTocar={() => setEtapa(2)} />
         </Grupo>
+        <Campo rotulo="Por quê (opcional)" value={porque} onChangeText={setPorque} placeholder="Ex.: conhecer a terra da minha avó" maxLength={140} />
       </>
     );
   return (

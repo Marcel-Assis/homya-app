@@ -65,7 +65,7 @@ function Form({ e, dia, aoFechar }: { e: Compromisso | null; dia: string; aoFech
   const abrir = (k: string) => setAberta(x => (x === k ? null : k));
   return (
     <Janela aberta titulo={e ? e.title : 'Novo compromisso'} aoFechar={fechar} aoSalvar={e ? fechar : undefined}>
-      <Campo rotulo="O quê" value={f.titulo} onChangeText={v => mudar({ titulo: v })} placeholder="Dentista" maxLength={120} autoFocus={!e} erro={erro.titulo} />
+      <Campo rotulo="O quê" value={f.titulo} onChangeText={v => mudar({ titulo: v })} placeholder="Dentista" maxLength={120} erro={erro.titulo} />
       {/* quando e quem vê em linhas, como na Nova tarefa (Gus 22/10) */}
       <Grupo>
         <LinhasDiaHora

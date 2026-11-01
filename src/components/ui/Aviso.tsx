@@ -1,10 +1,11 @@
-/* Aviso curto embaixo da tela, acima do menu, como no WhatsApp: "Excluída · Desfazer". Desfazer no lugar de pedir confirmação.
-   Sobe um pouco ao aparecer e desce ao sumir (Movimento).
+/* Aviso curto no alto da tela, logo abaixo da barra de status, como os avisos do iPhone: "Excluída · Desfazer" (Gus 01/11:
+   embaixo ele cobria o botão e o que a pessoa acabou de mudar). Desfazer no lugar de pedir confirmação.
+   Desce um pouco ao aparecer e sobe ao sumir (Movimento).
    Erro de campo nunca vem aqui: fica embaixo do campo (Campo). alt: uma segunda saída depois do Desfazer (flash alt do PWA),
    como "Só esta" ao excluir a tarefa que se repete. */
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
+import Animated, { FadeInDown, FadeOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MOV } from './Movimento';
@@ -35,10 +36,10 @@ export function AvisoProvider({ children }: { children: ReactNode }) {
       {atual ? (
         <Animated.View
           entering={FadeInDown.duration(MOV.normal).easing(MOV.saida)}
-          exiting={FadeOutDown.duration(MOV.rapido)}
+          exiting={FadeOutUp.duration(MOV.rapido)}
           pointerEvents="box-none"
-          style={{ position: 'absolute', left: 16, right: 16, bottom: insets.bottom + 72 }}>
-          <View accessibilityLiveRegion="polite" accessibilityRole="alert" className="flex-row items-center gap-3 rounded-md bg-foreground px-4 py-3">
+          style={{ position: 'absolute', left: 16, right: 16, top: insets.top + 8 }}>
+          <View accessibilityLiveRegion="polite" accessibilityRole="alert" className="flex-row items-center gap-3 rounded-[20px] bg-foreground px-4 py-3 shadow-lg">
             <Texto estilo="detalhe" className="flex-1 text-background">
               {atual.msg}
             </Texto>

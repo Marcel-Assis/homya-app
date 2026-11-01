@@ -6,12 +6,14 @@ import { TextInput, View, type TextInputProps } from 'react-native';
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
 import { Texto } from './Texto';
+import { useTecladoProps } from './Teclado';
 
 export type CampoRef = ComponentRef<typeof TextInput>;
 type Props = TextInputProps & { rotulo: string; erro?: string | null; aviso?: string | null; ref?: Ref<CampoRef> };
 
 export function Campo({ rotulo, erro, aviso, className, ref, ...p }: Props) {
   const { cores } = useTema();
+  const teclado = useTecladoProps(p.multiline);
   return (
     <View className="mb-4">
       <Texto estilo="rotulo" tom="suave" className="mb-2 ml-2 normal-case tracking-normal">
@@ -21,6 +23,7 @@ export function Campo({ rotulo, erro, aviso, className, ref, ...p }: Props) {
         ref={ref}
         accessibilityLabel={rotulo}
         placeholderTextColor={cores.exemplo}
+        {...teclado}
         {...p}
         className={cn(
           'min-h-[52px] rounded-full border bg-card outline-none px-5 py-3 font-regular text-corpo text-foreground',

@@ -15,7 +15,7 @@ import { Tela } from '@/components/ui/Tela';
 import { useDados } from '@/dados/dados';
 import { useMetas, useMeus } from '@/dados/metas';
 import type { Habito } from '@/dados/regras/habitos/base';
-import { estadoDaMeta, naVistaDaMeta, NOME_DO_ESTADO, type VistaDasMetas, quandoDaMeta, sugeridos, type Fontes } from '@/dados/regras/metas';
+import { deQuemE, estadoDaMeta, naVistaDaMeta, NOME_DO_ESTADO, type VistaDasMetas, quandoDaMeta, sugeridos, type Fontes } from '@/dados/regras/metas';
 import { hojeStr } from '@/lib/datas';
 import type { Cor } from '@/tema/tokens';
 
@@ -65,7 +65,7 @@ export default function Metas() {
       {vistas.length ? (
         <Cartoes>
           {vistas.map((m, i) => (
-            <CartaoMeta key={m.id} m={m} f={fontes} cor={corDoCartao(i)} />
+            <CartaoMeta key={m.id} m={m} f={fontes} cor={corDoCartao(i)} de={deQuemE(m, junto)} />
           ))}
         </Cartoes>
       ) : metas.length ? (
@@ -104,7 +104,7 @@ export default function Metas() {
 
 /* a meta no cartão de número padrão (o mesmo do Eu, da Casa e de Dinheiro), na largura toda: o %, a data com o estado do ritmo
    (o Strides pinta no ritmo ou atrás; atrás vai na cor quente) e o próximo passo */
-function CartaoMeta({ m, f, cor }: { m: Habito; f: Fontes; cor: Cor }) {
+function CartaoMeta({ m, f, cor, de }: { m: Habito; f: Fontes; cor: Cor; de: string | null }) {
   const router = useRouter();
   const E = estadoDaMeta(m, f, hojeStr());
   const pct = Math.round(E.pct * 100);
@@ -116,12 +116,12 @@ function CartaoMeta({ m, f, cor }: { m: Habito; f: Fontes; cor: Cor }) {
       cor={E.estado === 'atrás' ? 'grafico-2' : cor}
       nome={`${m.emoji ? m.emoji + ' ' : ''}${m.title}`}
       numero={`${pct}%`}
-      unidade={[q?.ate, NOME_DO_ESTADO[E.estado]].filter(Boolean).join(' · ')}
+      unidade={[de, q?.ate, NOME_DO_ESTADO[E.estado]].filter(Boolean).join(' · ')}
       detalhe={E.agora ? `Passo ${E.agora.n} de ${E.agora.de}: ${E.agora.passo.titulo}` : undefined}
       tomDetalhe="destaque"
       pct={E.pct}
       aoTocar={() => router.push({ pathname: '/meta/[id]', params: { id: m.id } })}
-      aria={`${m.title}: ${pct}%, ${NOME_DO_ESTADO[E.estado]}`}
+      aria={`${m.title}${de ? `, ${de.toLowerCase()}` : ''}: ${pct}%, ${NOME_DO_ESTADO[E.estado]}`}
     />
   );
 }

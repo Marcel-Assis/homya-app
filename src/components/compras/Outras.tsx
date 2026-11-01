@@ -309,7 +309,6 @@ function NovaLista({ aoCriar, soEu: inicial = false }: { aoCriar: (lista: string
         onChangeText={v => (setLista(v), setErros(x => ({ ...x, lista: undefined })))}
         placeholder={inicial ? 'Meu mercado, Presentes, Roupas' : 'Farmácia, Livros, Pet'}
         maxLength={24}
-        autoFocus
         erro={erros.lista}
       />
       <Campo

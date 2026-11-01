@@ -618,6 +618,46 @@ export const qtdDaNota = (i: ItemNota) => {
   return `${Math.round(q * 1000) / 1000} ${u}`.replace('.', ',').slice(0, 20);
 };
 export const pagoNaNota = (n: Nota) => (Number(n.paid) > 0 ? Number(n.paid) : Math.max(0, n.items.reduce((s, i) => s + Number(i.total), 0) - Number(n.discount || 0)));
+/* o aviso quando a função nfce não traz os itens (NFCE_MOTIVO do PWA): o que houve e como seguir, numa frase. "barrado",
+   "formato" e "fora" também avisam a equipe pelo painel (a função alerta); "rede" é sem internet no celular; sem motivo, a função
+   nem respondeu. O texto colado (lerTextoDaNota) resolve quase todos. */
+const MOTIVO_DA_NOTA: Record<string, string> = {
+  barrado: 'O site da Sefaz não deixou o Homya ler os itens agora.',
+  formato: 'O site da Sefaz mudou e o Homya ainda não lê esta nota. A equipe já foi avisada.',
+  fora: 'O site da Sefaz não respondeu agora.',
+};
+export function avisoDaNota(motivo: string | null) {
+  if (motivo === 'rede') return 'Sem internet: leia a nota de novo quando a internet voltar.';
+  if (motivo && !MOTIVO_DA_NOTA[motivo]) return `A Sefaz respondeu: ${String(motivo).replace(/[.\s]*$/, '.')}`;
+  return `${MOTIVO_DA_NOTA[motivo ?? ''] ?? 'Não deu para ler os itens desta nota agora.'} Abra a nota e cole o texto dela abaixo, ou tente de novo daqui a pouco.`;
+}
+/* plano B (nfceTexto do PWA): a pessoa abre a nota no navegador, copia o texto da página e cola. Leiaute comum (SP):
+   "BANANA PRATA KG (Código: 2051 ) Qtde.:1,035 UN: KG Vl. Unit.: 5,99 Vl. Total 6,20"; Minas:
+   "TOMATE (Código: 123) Qtde total de ítens: 0.8150 UN: KG Valor total R$: R$ 7,33". O nome é a última linha antes de "(Código". */
+const numNota = (t: string) => { t = String(t || '').replace(/[.,]$/, ''); return t.includes(',') ? parseFloat(t.replace(/\./g, '').replace(',', '.')) : parseFloat(t); };
+const gtinNota = (c: string | null) => {
+  if (!c || !/^(\d{8}|\d{12,14})$/.test(c)) return null;
+  const d = [...c].map(Number), ck = d.pop();
+  return (10 - (d.reverse().reduce((t, x, i) => t + x * (i % 2 ? 1 : 3), 0) % 10)) % 10 === ck ? c : null;
+};
+export function lerTextoDaNota(txt: string): (Nota & { items: ItemNota[] }) | null {
+  const s = String(txt || '').replace(/\r/g, '').replace(/[ \t\u00a0]+/g, ' ').slice(0, 60000);
+  const re = /\(\s*C[óo]digo\s*:?\s*(\d*)\s*\)\s*(?:Qtde\.?\s*:\s*([\d.,]+)\s*UN\s*:\s*([A-Za-z]+)\d*\s*Vl\.?\s*Unit\.?\s*:\s*([\d.,]+)\s*Vl\.?\s*Total\s*:?\s*([\d.,]+)|Qtde\s+total\s+de\s+[íi]tens\s*:\s*([\d.,]+)\s*UN\s*:\s*([A-Za-z]+)\s*Valor\s+total\s+R\$\s*:?\s*(?:R\$)?\s*([\d.,]+))/gi;
+  const items: ItemNota[] = [];
+  let at = 0, m: RegExpExecArray | null;
+  while ((m = re.exec(s)) && items.length < 300) {
+    const antes = s.slice(at, m.index).split('\n').map(l => l.trim()).filter(Boolean), name = (antes.pop() || '').slice(-80).trim();
+    at = re.lastIndex;
+    const qty = numNota(m[2] || m[6]), total = numNota(m[5] || m[8]), up = m[4] ? numNota(m[4]) : NaN;
+    if (!name || !Number.isFinite(total)) continue;
+    items.push({ name, code: m[1] || null, ean: gtinNota(m[1] || null), qty: Number.isFinite(qty) && qty > 0 ? qty : 1, unit: String(m[3] || m[7] || 'un').toLowerCase(),
+      total: Math.round(total * 100) / 100, unit_price: Number.isFinite(up) ? up : null });
+  }
+  if (!items.length) return null;
+  const val = (l: string) => { const x = s.match(new RegExp(l + '\\s*R\\$\\s*:?\\s*([\\d.,]+)', 'i')); return x ? numNota(x[1]) : NaN; };
+  const d = s.match(/Emiss[ãa]o[^0-9]{0,40}(\d{2})\/(\d{2})\/(\d{4})/i), discount = val('Descontos'), paid = val('Valor\\s+a\\s+pagar');
+  return { store: null, date: d ? `${d[3]}-${d[2]}-${d[1]}` : null, items, discount: Number.isFinite(discount) && discount > 0 ? discount : 0, paid: Number.isFinite(paid) ? paid : null };
+}
 /* o nome que a casa já usa: o mesmo código de barras em qualquer mercado, ou o mesmo código do item no mesmo mercado (CNPJ) */
 export function nomeConhecido(cnpj: string, itens: ItemCompra[], compras: Compra[]) {
   const pc = new Map(compras.map(c => [c.id, c.cnpj])), by = new Map<string, ItemCompra>();
@@ -1018,4 +1058,30 @@ export function dietasJuntadas<H extends { id: string; kind: string; cfg?: unkno
     }));
     return mudou ? [{ id: h.id, cfg: { ...c, meals } }] : [];
   });
+}
+/* o campo único da janela da nota (curadoria 01/11, Gus): a pessoa cola o link do QR ou o texto da página da nota, sem esperar
+   o erro. O texto precisa da chave de acesso (44 números, de 4 em 4 na página) para a compra não entrar duas vezes e saber o
+   mercado. O endereço da página que abriu depois do QR já não tem a chave: em vez de recusar, diz como seguir. */
+export function chaveNoTexto(txt: string) {
+  const s = String(txt || '');
+  const m = s.match(/Chave\s+de\s+acesso\s*:?\s*((?:\d[\s.]*){44})/i) || s.match(/(?<!\d)((?:\d{4}\s){10}\d{4})(?!\d)/);
+  const c = m ? m[1].replace(/\D/g, '').slice(0, 44) : '';
+  return c.length === 44 && c.slice(20, 22) === '65' ? c : null;
+}
+export type Colado = { lida: LidaNota; nota: (Nota & { items: ItemNota[] }) | null } | { erro: string };
+export function lerColado(txt: string): Colado {
+  const s = String(txt || '').trim();
+  const nota = s.includes('\n') || /C[óo]digo/i.test(s) ? lerTextoDaNota(s) : null;
+  if (nota) {
+    const chave = chaveNoTexto(s), lida = chave ? lerNota(chave) : null;
+    return lida ? { lida, nota } : { erro: 'Achei os itens, mas não a chave da nota. Na página da nota, use Selecionar tudo antes de Copiar e cole tudo aqui.' };
+  }
+  const lida = lerNota(s);
+  if (lida) return { lida, nota: null };
+  let site = '';
+  try { site = new URL(s).hostname; } catch { /* não é link */ }
+  if (/(^|\.)gov\.br$/i.test(site))
+    return { erro: 'Esse é o endereço da página da nota, sem a chave. Nessa página, toque e segure, Selecionar tudo, Copiar, e cole o texto aqui.' };
+  if (/C[óo]digo/i.test(s)) return { erro: 'Não achei os itens nesse texto. Na página da nota, use Selecionar tudo antes de Copiar e cole tudo aqui.' };
+  return { erro: 'Esse link não é de uma nota fiscal do consumidor (NFC-e). Use o QR no pé da nota do mercado, ou cole o texto da página dela.' };
 }

@@ -133,7 +133,7 @@ function Cadastro({ carro, aoFechar, aoCriar }: { carro: Carro | null; aoFechar:
           aoMudar={setTipo}
         />
       </View>
-      <Campo rotulo="Nome" value={nome} onChangeText={v => (setNome(v), setErro(null))} placeholder={`Ex.: ${V.ex}`} maxLength={40} autoFocus={!carro} erro={erro} />
+      <Campo rotulo="Nome" value={nome} onChangeText={v => (setNome(v), setErro(null))} placeholder={`Ex.: ${V.ex}`} maxLength={40} erro={erro} />
       {casa ? (
         <>
           <Grupo className="mb-2">
@@ -242,7 +242,6 @@ export function Abastecer({ l, c, aoFechar, inicial }: { l: Abastecimento | null
             onChangeText={x => (setValor(x), setErro(null))}
             keyboardType="decimal-pad"
             placeholder="0,00"
-            autoFocus={!l}
             erro={erro?.campo === 'valor' ? erro.frase : null}
             aviso={erro?.campo === 'valor' ? undefined : avisoPouco(valor)}
           />
@@ -445,7 +444,6 @@ function Km({ c, aoFechar }: { c: Carro; aoFechar: () => void }) {
         onChangeText={x => (setKm(x.replace(/\D/g, '').slice(0, 9)), setErro(null))}
         keyboardType="number-pad"
         placeholder="Ex.: 52340"
-        autoFocus
         erro={erro}
         aviso={avisoDoKm(c, dados.abastecimentos, dados.itensCarro, K, hoje) ?? undefined}
       />

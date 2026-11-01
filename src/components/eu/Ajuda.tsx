@@ -3,11 +3,11 @@
    A Ajuda é uma busca só: "Como faço…" (o caminho e o Abrir, no lugar do Guia que aponta na tela) e as perguntas por assunto,
    que abrem na própria linha com o › que gira, como a Ajuda do iPhone. Os textos ficam em dados/regras/ajuda.ts. */
 import { useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ChevronRight, House, KeyRound, MessageCircle, Search, ShoppingCart, Sparkles, User, Wallet, type LucideIcon } from 'lucide-react-native';
 
-import { Botao, Campo, Grupo, Icone, Janela, Linha, Previa, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
+import { Botao, Campo, Grupo, Icone, Janela, Linha, Previa, Segmentado, Texto, Vazio, useAviso, EntradaDeTexto } from '@/components/ui';
 import { JanelaSuporte } from '@/components/eu/Suporte';
 import { PREVIAS, type SecaoDaPrevia } from '@/components/previas/Previas';
 import { mandarSugestao, versaoDoApp } from '@/dados/equipe';
@@ -65,7 +65,7 @@ export function Ajuda() {
     <>
       <View className="mb-6 min-h-[48px] flex-row items-center gap-2 rounded-full border border-input bg-card px-4">
         <Icone icone={Search} cor="muted-foreground" tamanho={18} />
-        <TextInput
+        <EntradaDeTexto
           value={q}
           onChangeText={t => (setQ(t), setAberto(null))}
           placeholder="Como faço… (ex.: Pix, convite, senha)"
