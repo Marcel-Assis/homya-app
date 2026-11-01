@@ -640,7 +640,8 @@ function PaginaModelo({
                 itens: is.map(i => nomeDaParte(ps[i])).filter(t => t.trim().toLowerCase() !== x.t.trim().toLowerCase()),
               };
             })}
-            chegada={q ? `Chegada: ${q.ate.replace('até ', '')}` : 'Chegada'}
+            titulo={nome.trim()}
+            chegada={q ? `Chegada: ${q.ate.replace('até ', '')}` : 'Sem data'}
           />
         </Grupo>
         <Grupo>
