@@ -119,3 +119,15 @@ export function CampoDinheiro({
 }
 
 export const valorEscrito = (v: number | null | undefined) => (v == null ? '' : v.toFixed(2).replace('.', ','));
+
+/* Pacotes iguais (Gus 01/11): "café 500 g, peguei 3" vira 3 × 500 g, com − e + numa linha (em g, ml e L) */
+export function Pacotes({ n, aoMudar, rotulo = 'Pacotes iguais' }: { n: number; aoMudar: (n: number) => void; rotulo?: string }) {
+  return (
+    <View className="mb-4 flex-row items-center gap-3 rounded-[20px] bg-card px-4 py-2" accessibilityLabel={`${rotulo}: ${n}`}>
+      <Texto className="flex-1">{rotulo}</Texto>
+      <Passo sinal={-1} rotulo={`Menos ${rotulo.toLowerCase()}`} aoTocar={() => aoMudar(Math.max(1, n - 1))} desligado={n <= 1} />
+      <Texto estilo="titulo" className="min-w-[40px] text-center" accessibilityLiveRegion="polite">{`× ${n}`}</Texto>
+      <Passo sinal={1} rotulo={`Mais ${rotulo.toLowerCase()}`} aoTocar={() => aoMudar(Math.min(99, n + 1))} />
+    </View>
+  );
+}
