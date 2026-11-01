@@ -4,7 +4,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
-import { SDK_DE_ANUNCIOS, useAnuncios } from './anuncios';
+import { useAnuncios } from './anuncios';
+
+/* liga quando o bloco Premiado do AdMob e as funções do banco que dão a borda entrarem */
+export const SDK_DO_PREMIO = false;
 import { useDados } from './dados';
 import { usePerfil } from './perfil';
 import { ehDependente } from './regras/casa';
@@ -38,7 +41,7 @@ export function usePremio(): Premio {
   }, [exemplo]);
   const flag = (dados.perfil.flags as Record<string, unknown> | null | undefined)?.anuncios === true;
   const modo =
-    exemplo || SDK_DE_ANUNCIOS
+    exemplo || SDK_DO_PREMIO
       ? modoDoPremio({
           plano: plano === 'plus' ? 'plus' : 'free',
           flag: exemplo || flag,

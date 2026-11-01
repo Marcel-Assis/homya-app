@@ -32,3 +32,14 @@ export function lugarDaRota(nome: string): LugarDoAnuncio | null {
   if (/^(casa|comodo\/|tarefas|notas)/.test(nome)) return 'casa';
   return 'metas'; // metas, hábitos, projetos e o Eu
 }
+
+/* o teste do admin (Gus, 01/11: "deixa uma opção pra mim, que sou adm, pra deixar ativo ou desativado a opção de ver anúncios pra
+   eu testar nas builds"): a chave em Seu perfil, só nesta conta e só neste aparelho; ligada, o anúncio aparece sem olhar plano,
+   chave do painel nem os 7 dias. O app novo usa outro banco, ainda sem ninguém em app_admins, então vai pelo e-mail da conta. */
+export const ADMINS_DE_TESTE = ['marcel.hrzn@gmail.com'];
+export const ehAdminDeTeste = (email: string | null | undefined) => !!email && ADMINS_DE_TESTE.includes(email.trim().toLowerCase());
+
+/* os IDs dos blocos do AdMob (não são segredo: vão dentro do app). Só iOS por enquanto; no Android, nada até a Play aprovar */
+export const BLOCO_DO_TOPO: Partial<Record<'ios' | 'android', string>> = { ios: 'ca-app-pub-8439643460318091/2533747616' };
+/* o vídeo premiado (recompensa 1 "surpresa"): entra no app junto com as funções do banco que dão a borda (SDK_DO_PREMIO) */
+export const BLOCO_PREMIADO: Partial<Record<'ios' | 'android', string>> = { ios: 'ca-app-pub-8439643460318091/7722942227' };
