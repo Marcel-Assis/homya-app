@@ -20,10 +20,11 @@ export function usePedidos(visto: string): Pedido[] {
   const { ctx: perfil, jogo } = usePerfil();
   const seq = useSequencia();
   const ch = useCtxHabitos();
-  /* o ranking só no fim de semana (uma leitura por abertura, como o PWA) */
+  /* o ranking só nos 3 últimos dias do mês, quando a temporada vai fechar (uma leitura por abertura) */
   const { liga } = useJogo();
-  const fds = [0, 6].includes(new Date().getDay());
-  const { D: ranking } = useRanking(liga && fds);
+  const hj = new Date(),
+    fimDoMes = new Date(hj.getFullYear(), hj.getMonth() + 1, 0).getDate() - hj.getDate() <= 2;
+  const { D: ranking } = useRanking(liga && fimDoMes);
   return useMemo(() => {
     if (!ctx) return [];
     return pedidos({
@@ -44,8 +45,8 @@ export function usePedidos(visto: string): Pedido[] {
       semana: ch ? pedidoDaSemana(ch, dados.notasSemana, diaDeMarcar(telaDe(dados.perfil.telas, 'hoje')), [(dados.perfil.stats as { created_at?: string } | null)?.created_at]) : null,
       visto,
       parados: dados.perfil.parados ?? [],
-      ranking: liga && fds ? ranking : null,
+      ranking: liga && fimDoMes ? ranking : null,
       paradoVisto: ligadoNa(telaDe(dados.perfil.telas, 'hoje'), 'focovisto', false),
     });
-  }, [ctx, ch, jogo, seq, perfil, dados, visto, liga, fds, ranking]);
+  }, [ctx, ch, jogo, seq, perfil, dados, visto, liga, fimDoMes, ranking]);
 }

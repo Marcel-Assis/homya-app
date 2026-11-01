@@ -1,10 +1,9 @@
 /* Pontos e prêmios e Quem fez o quê fecham igual nos dois apps. dados/pontos-pwa.json foi tirado do modo demonstração do PWA
    (casa-em-dia, http://localhost:8099), com conclusões a mais (buracos na sequência, "só eu", o bônus da dupla), estoque e prêmio:
    para cada pessoa, o streakInfo; o weekHitSet, o weeklyHistory, o harmonyOf, o billWeeks, o emDiaOf, o resumo da semana passada,
-   o duoProg de duas missões, as contas de viewStats (7, 15 e 30 dias) e as frases da liga (ligaCardHtml, leagueCardHtml,
-   zonedListHtml) com a casa em quatro lugares do grupo. */
+   o duoProg de duas missões, as contas de viewStats (7, 15 e 30 dias) (a liga mensal do app novo não
+   existe no PWA: __tests__/liga-mensal.test.ts). */
 import { equilibrio, infoDe, type CtxCasa } from '../src/dados/regras/casa';
-import { contagem, dicaDaLiga, fraseDaLiga, quantoFalta, trilha, zonas, type Ranking } from '../src/dados/regras/ligas';
 import {
   casaEmDia,
   faltaParaRecuperar,
@@ -112,38 +111,6 @@ describe('Quem fez o quê: as contas de cada período, iguais às do PWA', () =>
       const rot = R === '7' ? 'nesta semana' : `nos últimos ${R} dias`;
       expect(equilibrio(q.por.map(x => ({ m: x.m, p: x.p })), q.pts, rot)?.texto ?? null).toBe(s.bal);
     });
-});
-
-describe('a liga: a frase, a dica, quanto falta e as zonas, iguais às do PWA', () => {
-  for (const v of pwa.vars as Bruto[]) {
-    const R = v.D as Ranking,
-      me = R.rows.find(r => r.me)!;
-    test(`${me.pts} pts, ${me.pos}º`, () => {
-      const f = fraseDaLiga(R);
-      expect(v.card).toBe(`Liga da casa${f.nome}${f.texto}${f.termina ? `termina em${contagem(R.ends_at)}` : ''}`);
-      expect(v.tip.endsWith(dicaDaLiga(R))).toBe(true);
-      const z = quantoFalta(R, me)!;
-      expect({ inUp: z.naSubida, inDown: z.naQueda, need: z.falta }).toEqual(v.need);
-      expect(zonas(R).map(x => x.texto + x.casas.map(r => `[${r.pos}]`).join('')).join('')).toBe(v.zones);
-    });
-  }
-  test('a casa do demo (a liga de verdade)', () => {
-    const R = pwa.vars[0].D as unknown as Ranking;
-    expect(fraseDaLiga(null).texto).toBe('Carregando a liga…');
-    expect(fraseDaLiga({ ...R, public: false }).texto).toBe('A casa não está nas ligas');
-    expect(fraseDaLiga({ ...R, rows: R.rows.slice(0, 2) }).texto).toBe('Esperando mais casas para começar');
-    /* a vizinhança: 2 acima e 2 abaixo, com a barra de cada zona que tem alguém à vista */
-    const perto = zonas(R, true).flatMap(x => x.casas.map(r => r.pos));
-    const meu = R.rows.find(r => r.me)!.pos;
-    expect(perto.every(p => Math.abs(p - meu) <= 2)).toBe(true);
-    const t = trilha({ league: 2, best: 3, reached: { 1: '2026-10-08' } }, d => d.slice(8) + '/' + d.slice(5, 7));
-    expect(t.map(x => `${x.nome}:${x.estado}:${x.sub}`).slice(-4)).toEqual([
-      'Esmeralda:feita:Você já esteve aqui',
-      'Ouro:atual:É onde a sua casa está agora',
-      'Prata:feita:Conquistada em 08/10',
-      'Bronze:feita:Conquistada',
-    ]);
-  });
 });
 
 test('porcentagem com uma casa, como no PWA', () => {

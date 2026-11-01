@@ -1,10 +1,7 @@
-/* A liga vista de fora e o fechamento da semana, como o PWA (js/ranking.js): o detalhe de outra casa (house_detail, só o que a
-   casa mostra no ranking) e o resultado da semana passada (house_trophies da sua casa). Leem só quando a página abre. */
+/* A liga vista de fora, como o PWA (js/ranking.js): o detalhe de outra casa (house_detail, só o que a casa mostra no ranking).
+   Lê só quando a página abre. */
 import { useEffect, useState } from 'react';
 
-import { hojeStr, somarDias } from '@/lib/datas';
-import { useDados } from './dados';
-import { inicioDaSemana } from './regras/casa';
 import { supabase } from './supabase';
 
 export type MoradorDeFora = { name: string; avatar: string | null; title: string | null; border: number | null; total: number };
@@ -37,31 +34,4 @@ export function useCasaDaLiga(id: string | null) {
     };
   }, [id]);
   return d?.id === id ? d.casa : undefined;
-}
-
-export type Resultado = { ws: string; league: number; pos: number; houses: number; pts: number; hit: boolean; moved: number | null; mvp: string | null; mvp_pts: number | null };
-/* o resultado da semana que fechou no domingo (null: a casa não pontuou na liga ou sem internet) */
-export function useResultadoDaSemana(ligada = true) {
-  const { casaId } = useDados();
-  const ws = somarDias(inicioDaSemana(hojeStr()), -7);
-  const [r, setR] = useState<{ k: string; t: Resultado | null } | undefined>();
-  const k = `${casaId}|${ws}`;
-  useEffect(() => {
-    if (!casaId || !ligada) return;
-    let vivo = true;
-    supabase
-      .from('house_trophies')
-      .select('ws,league,pos,houses,pts,hit,moved,mvp,mvp_pts')
-      .eq('household_id', casaId)
-      .eq('ws', ws)
-      .maybeSingle()
-      .then(
-        x => (vivo ? setR({ k, t: x.error ? null : ((x.data as Resultado | null) ?? null) }) : undefined),
-        () => (vivo ? setR({ k, t: null }) : undefined),
-      );
-    return () => {
-      vivo = false;
-    };
-  }, [casaId, ligada, ws, k]);
-  return r?.k === k ? r.t : undefined;
 }

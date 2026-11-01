@@ -13,11 +13,11 @@ import { Barra, Barras, Bloco, Blocos, Botao, Campo, Capa, Fichas, Grupo, Icone,
 import { Tela } from '@/components/ui/Tela';
 import { useCtxCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
-import { useCasaDaLiga, useResultadoDaSemana } from '@/dados/ligaCasa';
+import { useCasaDaLiga } from '@/dados/ligaCasa';
 import { useDupla, useJogo, useLoja, usePode, usePublicarNaLiga, useRanking, useSemanas, useSequencia, valorDaLoja, type Premio } from '@/dados/pontos';
 import type { CtxCasa } from '@/dados/regras/casa';
 import { ETAPAS, nomeDoTitulo } from '@/dados/regras/editarCasa';
-import { contagem, dicaDaLiga, fraseDaLiga, linhasDoResultado, listaCurta, nomeDaLiga, trilha, zonas, type CasaNaLiga, type Ranking } from '@/dados/regras/ligas';
+import { contagem, dicaDaLiga, fraseDaLiga, listaCurta, nomeDaLiga, ptsDoMes, trilha, zonas, type CasaNaLiga, type Ranking } from '@/dados/regras/ligas';
 import { bordaDeFora, nivelDe } from '@/dados/regras/perfil';
 import {
   DUO_BONUS,
@@ -244,15 +244,6 @@ function PaginaLiga({ ir, aoAbrirCasa }: { ir: () => void; aoAbrirCasa: (id: str
     return (
       <Vazio icone={Shield} titulo="A liga não abriu" texto="A liga entre casas precisa de internet. Confira a conexão e tente de novo." botao={{ titulo: 'Tentar de novo', aoTocar: () => void recarregar() }} />
     );
-  if (!D.public)
-    return (
-      <Vazio
-        icone={Shield}
-        titulo="A casa não está nas ligas"
-        texto="Nas ligas, a sua casa disputa a semana com outras casas do mesmo nível. Aparecem só o nome, a foto e os pontos."
-        botao={dep ? undefined : { titulo: 'Participar das ligas', aoTocar: () => publicar(true) }}
-      />
-    );
   const F = fraseDaLiga(D, ctx.info.liga ?? 0);
   const curta = listaCurta(D) && !todas;
   return (
@@ -269,7 +260,12 @@ function PaginaLiga({ ir, aoAbrirCasa }: { ir: () => void; aoAbrirCasa: (id: str
           </View>
         </View>
       </Grupo>
-      {D.rows.length >= 3 ? (
+      {/* (Gus, 01/11) a liga vale desde o começo: a casa sobe pelos próprios pontos; as outras casas da mesma liga aparecem quando houver */}
+      {!D.public ? (
+        <Grupo nota="Assim a casa aparece para as outras casas da mesma liga. Aparecem só o nome, a foto e os pontos.">
+          {dep ? <Linha icone={Shield} titulo="Fora do ranking entre casas" /> : <Linha icone={Shield} titulo="Participar do ranking entre casas" aoTocar={() => publicar(true)} />}
+        </Grupo>
+      ) : D.rows.length >= 2 && ptsDoMes(D) > 0 ? (
         zonas(D, curta).map(z => (
           <Grupo key={z.k} rotulo={z.texto || undefined}>
             {z.casas.map(r => (
@@ -278,14 +274,14 @@ function PaginaLiga({ ir, aoAbrirCasa }: { ir: () => void; aoAbrirCasa: (id: str
           </Grupo>
         ))
       ) : (
-        <Nota>Esperando mais casas para começar: com 3 ou mais no grupo, a liga conta.</Nota>
+        <Nota>Por enquanto, só a sua casa está nesta liga. As outras aparecem aqui quando chegarem.</Nota>
       )}
       {curta ? (
         <Grupo>
           <Linha titulo={`Ver todas as ${D.rows.length} casas`} aoTocar={() => setTodas(true)} />
         </Grupo>
       ) : null}
-      <Grupo nota="A semana fecha no domingo à meia-noite. Conta a média de pontos por morador, então casa grande e casa pequena disputam igual.">
+      <Grupo nota="A temporada é o mês: no dia 1, todas as casas voltam para o Bronze. Conta a média de pontos de quem pontuou na casa, então casa grande e casa pequena disputam igual.">
         <Linha icone={Shield} titulo="Todas as ligas" valor={`${D.league + 1} de 10`} aoTocar={ir} />
       </Grupo>
     </>
@@ -341,7 +337,7 @@ function PaginaCasaDaLiga({ id }: { id: string | null }) {
         {d.title ? <Texto>{nomeDoTitulo(d.title)}</Texto> : null}
         <Texto estilo="detalhe" tom="suave" className="text-center">{`Harmonia: ${ETAPAS[h]} (nível ${h + 1}) · Liga ${nomeDaLiga(d.league)}`}</Texto>
         {podio ? (
-          <Texto estilo="detalhe" tom="feito" className="font-semi">{`${d.last!.pos}º lugar na semana passada`}</Texto>
+          <Texto estilo="detalhe" tom="feito" className="font-semi">{`${d.last!.pos}º lugar na Liga ${nomeDaLiga(d.last!.league)} no último mês`}</Texto>
         ) : null}
       </View>
       <Blocos>
@@ -373,10 +369,10 @@ function PaginaCasaDaLiga({ id }: { id: string | null }) {
 function PaginaLigas() {
   const { D } = useRanking(true);
   const ctx = useCtxCasa();
-  const base: Pick<Ranking, 'league' | 'best' | 'reached'> = D ?? { league: ctx?.info.liga ?? 0, best: ctx?.info.liga ?? 0, reached: null };
+  const base: Pick<Ranking, 'league' | 'best' | 'reached' | 'since' | 'marks'> = D ?? { league: ctx?.info.liga ?? 0, best: ctx?.info.liga ?? 0, reached: null };
   return (
     <>
-      <Grupo nota="Termine a semana na zona de subida para chegar à próxima. Liga conquistada fica marcada, mesmo se a casa voltar.">
+      <Grupo nota="Passou da marca de pontos por morador no mês, a casa sobe na hora, e ninguém cai durante o mês. No dia 1, todas voltam para o Bronze; a moldura de cada liga conquistada fica.">
         {trilha(base, curto).map(l => (
           <View key={l.i} className="min-h-toque flex-row items-center gap-3 px-4 py-2" accessible accessibilityLabel={`${l.nome}: ${l.sub}`}>
             <Escudo liga={l.i} estado={l.estado} tamanho={30} />
@@ -777,23 +773,9 @@ function PaginaPremio({ premio, aoPronto }: { premio: Premio | null; aoPronto: (
 function PaginaSemana() {
   const ctx = useCtxCasa();
   const { dados } = useDados();
-  const { liga } = useJogo();
-  const res = useResultadoDaSemana(liga);
   useSemanas();
   if (!ctx) return null;
   const s = semanaPassada(ctx, dados.idas);
-  /* a liga: o destaque só quando a casa tem mais de um morador */
-  const naLiga = res
-    ? linhasDoResultado(res, id => (ctx.membros.length > 1 ? (id === ctx.eu ? 'você' : (ctx.membros.find(m => m.user_id === id)?.display_name ?? null)) : null))
-    : [];
-  if (!s && naLiga.length)
-    return (
-      <Grupo rotulo="Na liga">
-        {naLiga.map(l => (
-          <Linha key={l.titulo} {...l} />
-        ))}
-      </Grupo>
-    );
   if (!s) return <Vazio icone={CalendarCheck} titulo="Nada na semana passada" texto="Quando a casa concluir tarefas, o resumo da semana aparece aqui toda segunda." />;
   return (
     <>
@@ -823,13 +805,7 @@ function PaginaSemana() {
           ))}
         </Grupo>
       ) : null}
-      {naLiga.length ? (
-        <Grupo rotulo="Na liga">
-          {naLiga.map(l => (
-            <Linha key={l.titulo} {...l} />
-          ))}
-        </Grupo>
-      ) : null}
+      
       {s.maisFeita ? (
         <Grupo rotulo="A mais feita">
           <Linha icone={Trophy} titulo={s.maisFeita[0]} valor={`${s.maisFeita[1]}×`} />

@@ -182,6 +182,7 @@ export const FAQ: Assunto[] = [
     t: 'Pontos e ranking',
     qs: [
       ['Como funcionam os pontos?', 'Cada tarefa feita vale pontos para você e para o desafio da semana da casa. O nível é o que você juntou desde o começo e nunca cai. Na Casa, Pontos e prêmios mostra a liga, a missão em dupla e a loja de prêmios.'],
+      ['Como funciona a liga?', 'A temporada é o mês. A liga sai da média de pontos de quem pontuou na casa no mês: passou da marca (Prata com 40 pts, Ouro com 100… Lenda com 1000), a casa sobe na hora, e ninguém cai durante o mês. Vale desde o primeiro dia, mesmo sem outras casas. No dia 1, todas voltam para o Bronze, e a moldura de cada liga conquistada fica. Está em Casa › Pontos e prêmios › Liga.'],
       ['Não quero pontos. Dá para desligar?', 'Dá. Em Seu perfil › Ajustes › O que você usa, desligue Pontos e ranking. Some só para você, e o Homya fica uma lista calma.'],
     ],
   },
@@ -211,6 +212,7 @@ export const NOVIDADES: Versao[] = [
       'Novo: cor de destaque Índigo, Verde ou Rosa, em Seu perfil › Aparência.',
       'Novo: Agenda no celular e Compartilhar os preços das notas, em Seu perfil › Ajustes.',
       'Novo: ao excluir uma meta ou um hábito, o Homya mostra o que está ligado e deixa escolher o que sai junto.',
+      'Novo: liga do mês. A casa sobe pelos próprios pontos e dá para chegar à Lenda até o fim do mês; no dia 1, todas recomeçam no Bronze. Em Casa › Pontos e prêmios › Liga.',
     ],
   },
 ];

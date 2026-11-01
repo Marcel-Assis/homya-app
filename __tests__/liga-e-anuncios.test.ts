@@ -1,7 +1,7 @@
-/* Ligas mais presentes e anúncios do Grátis (Gus, 01/11): a casa para passar, o resultado da semana, a cor de cada brasão,
+/* Ligas mais presentes e anúncios do Grátis (Gus, 01/11): a casa para passar, a cor de cada brasão,
    onde o anúncio aparece e para quem. */
 import { lugarDaRota, mostraAnuncio } from '../src/dados/regras/anuncios';
-import { corDaLiga, resultadoDaSemana, rival, type CasaNaLiga, type Ranking } from '../src/dados/regras/ligas';
+import { corDaLiga, rival, type CasaNaLiga, type Ranking } from '../src/dados/regras/ligas';
 
 const casa = (pos: number, pts: number, me = false): CasaNaLiga => ({ pos, id: 'c' + pos, name: `Casa ${pos}`, avatar: null, frame: null, title: null, harmony: null, lg: 2, pts, active: 2, members: 2, me });
 const ranking = (rows: CasaNaLiga[]): Ranking => ({ ws: '2026-10-26', ends_at: '2026-11-02T03:00:00Z', league: 2, best: 2, public: true, up: 2, down: 2, mix: null, reached: null, rows, houses: rows.length });
@@ -14,17 +14,6 @@ describe('a casa para passar', () => {
   });
   test('em 1º lugar, nenhuma', () => {
     expect(rival(ranking([casa(1, 312, true), casa(2, 268), casa(3, 256)]))).toBeNull();
-  });
-});
-
-describe('o resultado da semana', () => {
-  test('subiu, caiu ou ficou', () => {
-    expect(resultadoDaSemana(2, 3, 2)?.tipo).toBe('subiu');
-    expect(resultadoDaSemana(3, 2, 7)?.tipo).toBe('caiu');
-    expect(resultadoDaSemana(2, 2, 4)?.tipo).toBe('ficou');
-  });
-  test('sem a semana de antes no aparelho, nada', () => {
-    expect(resultadoDaSemana(null, 2, null)).toBeNull();
   });
 });
 

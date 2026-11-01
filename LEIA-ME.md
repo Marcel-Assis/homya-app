@@ -124,7 +124,14 @@ As linhas da Casa que abrem uma página (`MaisDaCasa`, em `src/components/casa/M
   A página mora na raiz (`/notas`, `/nota/[id]`): o Eu (o cartão Anotações, o primeiro depois da capa:
   quantas são só suas e a mais importante agora, com o + da Nova anotação; `components/eu/CartaoNotas.tsx`) e a Casa abrem, e o voltar
   e a aba acesa seguem de onde a pessoa veio (`de`).
-- **Pontos e prêmios**: a liga entre casas (`house_ranking`), a missão em dupla, a sequência e a loja de prêmios (`reward_shop`).
+- **Pontos e prêmios**: a liga do mês (`house_ranking`), a missão em dupla, a sequência e a loja de prêmios (`reward_shop`).
+- **A liga do mês** (v169, só no banco do app novo): a liga sai da média de pontos válidos por morador que pontuou no mês. Marcas:
+  Prata 40 · Ouro 100 · Esmeralda 180 · Safira 280 · Rubi 400 · Ametista 540 · Diamante 700 · Obsidiana 850 · Lenda 1000. Passou da
+  marca, a casa sobe na hora (`house_ranking` grava a liga, a data em `league_reached` e a melhor em `league_best`); ninguém cai no mês.
+  O ranking mostra até 20 casas da mesma liga (só com Participar do ranking ligado). No dia 1 às 0h05 (São Paulo), `close_house_month`
+  guarda o mês em `house_seasons` (liga, lugar, média, destaque), dá as molduras de pódio (3 casas ou mais na liga), a faixa Oceano
+  (Esmeralda), a moldura Lenda e o título Dinastia (Lenda 3 meses seguidos), e volta todas as casas para o Bronze. O app mostra o
+  fechamento uma vez nos 7 primeiros dias do mês.
 - **Mural**: regras da casa e comunicados.
 - **Filmes**: o campo "Anotar filme" (o nome e, se quiser, o ano no fim: "Duna 2021"; sem busca de fora, o TMDB saiu em 25/10),
   Para ver | Histórico. Para ver: a sessão com quem vai e o resto. Histórico: os assistidos por mês, com a média da casa e a sua
@@ -134,7 +141,7 @@ As linhas da Casa que abrem uma página (`MaisDaCasa`, em `src/components/casa/M
   em Quem mora, "2 dias sem abrir"; no morador, "Chamar de volta" com a regra (a votação vale sem esse voto depois de 1 dia);
   em Tarefas, as de hoje com a pessoa, para "Passar para mim" ou "Deixar".
 - **Propor tirar a tarefa** (na tarefa de outra pessoa): vira votação dos responsáveis (`start_vote` com `task`).
-- **A liga no fim de semana**: na zona de queda ou a até 60 pts de subir, um aviso no sino (sábado e domingo) e inteiro no Hoje no domingo.
+- **A liga no fim do mês**: a até 60 pts da próxima liga, um aviso no sino nos 3 últimos dias do mês e inteiro no Hoje no último.
 - **Casa criada!**: logo depois de criar a casa (quem mora junto), a janela pede o convite uma vez: link, copiar ou o código.
 - **Editar casa**: emoji, nome, título e borda da casa (só os liberados: `my_house_titles` e `house_unlocks`) e a chave das
   ligas. As bordas da casa (`src/components/bordas/casa.ts`) aparecem no avatar da casa (`AvatarCasa`), também na liga.

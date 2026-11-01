@@ -48,7 +48,7 @@ export function useJogo() {
     jogo,
     solo,
     mural: !solo && flag('mural'),
-    liga: ligaLigada({ jogo, flagRanking: flag('ranking'), feitas: dados.conclusoes.length, sozinho: solo && dados.casa.sozinho }),
+    liga: ligaLigada({ jogo, flagRanking: flag('ranking') }),
   };
 }
 
@@ -113,10 +113,10 @@ export function useRanking(ligada = true) {
   const D = ultima?.casa === casaId ? ultima.D : null;
   return { D, recarregar: () => casaId && lerRanking(casaId, true) };
 }
-/* para a capa da Casa: o lugar da casa na liga desta semana (null sem ranking ou antes de pontuar) */
+/* para a capa da Casa: o lugar da casa na liga do mês (null sem ranking, sem outra casa na liga ou antes de pontuar) */
 export function lugarNaLiga(D: Ranking | null) {
   const me = D?.public ? D.rows.find(r => r.me) : null;
-  return me && me.pts > 0 && (D?.rows.length ?? 0) >= 3 ? me.pos : null;
+  return me && me.pts > 0 && (D?.rows.length ?? 0) >= 2 ? me.pos : null;
 }
 /* entrar ou sair das ligas (Editar casa › Participar das ligas): só um responsável */
 export function usePublicarNaLiga() {

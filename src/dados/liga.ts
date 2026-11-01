@@ -1,10 +1,12 @@
-/* O lugar da casa na liga desta semana, para a capa da Casa ("Liga Ouro · 3º lugar"). Vem do ranking de casas (house_ranking, em
-   src/dados/pontos.ts); sem ele, ou antes de a casa pontuar na semana, null e a capa mostra só o nome da liga. */
+/* O lugar da casa na liga do mês, para a capa da Casa ("Liga Ouro · 3º lugar"), e o fechamento do mês que passou. Vêm do ranking de
+   casas (house_ranking, em src/dados/pontos.ts) e de house_seasons (v169). */
 import { useEffect, useState } from 'react';
 
+import { nomeMes } from '@/lib/datas';
 import { useDados } from './dados';
 import { lugarNaLiga, useJogo, useRanking } from './pontos';
-import { minhaCasa, resultadoDaSemana, type Resultado } from './regras/ligas';
+import { textoDoMes, type ResultadoDoMes } from './regras/ligas';
+import { supabase } from './supabase';
 import { gravar, ler } from '@/lib/guardado';
 
 export function useLugarNaLiga(): number | null {
@@ -12,32 +14,38 @@ export function useLugarNaLiga(): number | null {
   return lugarNaLiga(useRanking(liga).D);
 }
 
-/* o resultado da semana que fechou (Gus, 01/11), uma vez por semana, na primeira vez que a pessoa abre o app na semana nova.
-   Sem mudar o banco: o aparelho guarda a liga e a posição da última vez que viu o ranking (homya-liga-visto) e, quando a semana
-   do ranking muda, compara com a liga de agora. Visto o resultado, homya-liga-resultado guarda a semana, e ele não volta. */
-export function useResultadoDaLiga(): [Resultado | null, () => void] {
+/* o mês que fechou (Gus, 01/11), uma vez, na primeira abertura dos 7 primeiros dias do mês novo: a liga a que a casa chegou e o
+   lugar. Visto, homya-liga-mes guarda o mês, e ele não volta. Sem pontos no mês passado (sem linha em house_seasons), nada. */
+export type MesDaLiga = ResultadoDoMes & { titulo: string; frase: string };
+export function useResultadoDaLiga(): [MesDaLiga | null, () => void] {
   const { casaId } = useDados();
   const { liga } = useJogo();
-  const { D } = useRanking(liga);
-  const [r, setR] = useState<Resultado | null>(null);
+  const [r, setR] = useState<MesDaLiga | null>(null);
+  const hoje = new Date();
+  const mes = new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1);
+  const k = `${mes.getFullYear()}-${String(mes.getMonth() + 1).padStart(2, '0')}-01`;
+  const cedo = hoje.getDate() <= 7;
   useEffect(() => {
-    if (!casaId || !D?.public || !D.ws) return;
-    const kV = `homya-liga-visto-${casaId}`,
-      kR = `homya-liga-resultado-${casaId}`;
+    if (!casaId || !liga || !cedo) return;
+    let vivo = true;
     (async () => {
-      const visto = await ler<{ ws: string; league: number; pos: number | null } | null>(kV, null);
-      const mostrado = await ler<string | null>(kR, null);
-      if (visto && visto.ws !== D.ws && mostrado !== D.ws) {
-        const res = resultadoDaSemana(visto.league, D.league, visto.pos);
-        if (res && (res.tipo !== 'ficou' || res.pos)) setR(res);
-      }
-      const me = minhaCasa(D);
-      gravar(kV, { ws: D.ws, league: D.league, pos: me && me.pts > 0 ? me.pos : null });
+      if ((await ler<string | null>(`homya-liga-mes-${casaId}`, null)) === k) return;
+      const x = await supabase.from('house_seasons').select('month,league,pos,houses,pts').eq('household_id', casaId).eq('month', k).maybeSingle().then(
+        y => y,
+        () => ({ data: null, error: true }),
+      );
+      const t = !x.error ? (x.data as ResultadoDoMes | null) : null;
+      if (!vivo || !t) return;
+      const [titulo, frase] = textoDoMes(t, nomeMes(k));
+      setR({ ...t, titulo, frase });
     })();
-  }, [casaId, D?.ws, D?.league]); // eslint-disable-line react-hooks/exhaustive-deps
+    return () => {
+      vivo = false;
+    };
+  }, [casaId, liga, cedo, k]);
   const fechar = () => {
     setR(null);
-    if (casaId && D?.ws) gravar(`homya-liga-resultado-${casaId}`, D.ws);
+    if (casaId) gravar(`homya-liga-mes-${casaId}`, k);
   };
   return [r, fechar];
 }
