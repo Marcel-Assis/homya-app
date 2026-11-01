@@ -383,7 +383,7 @@ function Bordas({
             accessibilityLabel={`${b.nome}${b.rar ? `, ${b.rar}` : ''}`}
             onPress={() => aoUsar(b.k)}
             className="w-1/4 items-center gap-1.5 py-3 active:opacity-70">
-            <Avatar nome={nome} tamanho={44} borda={b.k} parado foto={fotoDe(ctx)} emoji={emojiDe(ctx)} />
+            <Avatar nome={nome} tamanho={44} borda={b.k} foto={fotoDe(ctx)} emoji={emojiDe(ctx)} />
             <View className="flex-row items-center gap-0.5">
               {b.k === atual ? <Icone icone={Check} tamanho={12} cor="primary" /> : null}
               <Texto estilo="detalhe" className={cn('text-micro', b.k === atual ? 'font-semi text-primary' : '')} numberOfLines={1}>
