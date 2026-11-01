@@ -19,6 +19,9 @@ export function mostraDica(chave: string, guias: string[], doBanco: boolean, so:
   return so === 'todos' || ehVeterano(guias);
 }
 
+/* as vistas da conta e as do aparelho juntas, sem repetir (a conta guarda no máximo 40; o aparelho guarda o resto) */
+export const juntarVistas = (daConta: string[], doAparelho: string[]) => [...new Set([...daConta, ...doAparelho])];
+
 /* o que mudou de lugar do site para o app novo: [o nome no site, onde ficou, a rota que leva até lá] */
 export const MUDOU_DE_LUGAR: [string, string, string][] = [
   ['Tarefas', 'No Hoje e na Casa', '/tarefas'],
