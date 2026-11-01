@@ -1,20 +1,22 @@
 /* "Concluir" no teclado, para guardar o teclado e continuar vendo o resto da tela (Gus 01/11).
    No iPhone, uma barra fina acima do teclado com "Concluir" à direita, como no Safari e no Lembretes (InputAccessoryView):
-   cada Modal tem a dele (useTecladoProps lê o id da janela onde o campo está). No Android, a tecla de ação do próprio
-   teclado vira "concluir" (o ✓) nos campos de uma linha; no de várias linhas, o Enter continua pulando linha e o voltar
+   na raiz (as abas). Dentro de um Modal (Janela, Etapas) a barra é um View comum no pé da janela, que aparece com o teclado
+   (BarraDaJanela): o InputAccessoryView dentro do Modal chegou junto com o X das janelas parando de fechar no iPhone (Gus 01/11).
+   No Android, a tecla de ação do próprio teclado vira "concluir" (o ✓) nos campos de uma linha; no de várias linhas, o Enter continua pulando linha e o voltar
    do sistema guarda o teclado, como em todo app Android. */
-import { createContext, useContext, useId, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { createContext, useContext, useEffect, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { InputAccessoryView, Keyboard, Platform, Pressable, TextInput, View, type TextInputProps } from 'react-native';
 
 import { Texto } from './Texto';
 
 const RAIZ = 'homya-concluir';
-const Ctx = createContext(RAIZ);
+/* null: o campo está numa janela, sem InputAccessoryView */
+const Ctx = createContext<string | null>(RAIZ);
 
 /* as props que todo campo de texto recebe; as do campo vêm depois e mandam (returnKeyType="next", "send"…) */
 export function useTecladoProps(multiline?: boolean | null): Partial<TextInputProps> {
   const id = useContext(Ctx);
-  if (Platform.OS === 'ios') return { inputAccessoryViewID: id };
+  if (Platform.OS === 'ios') return id ? { inputAccessoryViewID: id } : {};
   if (Platform.OS === 'android' && !multiline) return { returnKeyType: 'done', submitBehavior: 'blurAndSubmit' };
   return {};
 }
@@ -39,14 +41,30 @@ export function BarraDoTeclado() {
   return <Barra id={RAIZ} />;
 }
 
-/* dentro de um Modal (Janela, Etapas): a barra vive no Modal, com um id só dele */
+/* dentro de um Modal (Janela, Etapas): os campos ficam sem o InputAccessoryView; a BarraDaJanela, no pé da janela, faz o papel dele */
 export function ComBarraDoTeclado({ children }: { children: ReactNode }) {
-  const id = `homya-concluir-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  return <Ctx.Provider value={null}>{children}</Ctx.Provider>;
+}
+
+/* no iPhone, a barra fina com "Concluir" logo acima do teclado, só enquanto ele está aberto. Vai no fim do KeyboardAvoidingView
+   da janela, que já sobe o conteúdo até o teclado */
+export function BarraDaJanela() {
+  const [aberto, setAberto] = useState(false);
+  useEffect(() => {
+    if (Platform.OS !== 'ios') return;
+    const a = Keyboard.addListener('keyboardWillShow', () => setAberto(true));
+    const b = Keyboard.addListener('keyboardWillHide', () => setAberto(false));
+    return () => (a.remove(), b.remove());
+  }, []);
+  if (Platform.OS !== 'ios' || !aberto) return null;
   return (
-    <Ctx.Provider value={id}>
-      {children}
-      <Barra id={id} />
-    </Ctx.Provider>
+    <View className="flex-row items-center justify-end border-t border-border bg-muted px-2">
+      <Pressable accessibilityRole="button" accessibilityLabel="Guardar o teclado" onPress={() => Keyboard.dismiss()} className="min-h-toque justify-center px-3">
+        <Texto estilo="botao" tom="destaque">
+          Concluir
+        </Texto>
+      </Pressable>
+    </View>
   );
 }
 

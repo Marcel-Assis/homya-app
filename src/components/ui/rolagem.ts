@@ -30,3 +30,16 @@ export const useMaisEscondido = () =>
     () => escondido,
     () => false,
   );
+
+/* tocar de novo na aba aberta volta a tela para o alto, como no iPhone (Gus 01/11): o menu de baixo avisa, a Tela que está à
+   vista rola */
+const topo = new Set<() => void>();
+export function irAoTopoDaAba() {
+  topo.forEach(f => f());
+}
+export function aoPedirTopo(f: () => void) {
+  topo.add(f);
+  return () => {
+    topo.delete(f);
+  };
+}

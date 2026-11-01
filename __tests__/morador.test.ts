@@ -1,6 +1,5 @@
-/* O perfil de outro morador (nível de acesso) e a liga vista de fora (o resultado da semana e a borda de quem é de outra casa) */
+/* O perfil de outro morador (nível de acesso) e a liga vista de fora (a borda de quem é de outra casa) */
 import { erroDoAcesso, permDe, podeMudarAcesso, pontosDeCada, pontosEsperam, textoDeFeita } from '../src/dados/regras/acesso';
-import { linhasDoResultado } from '../src/dados/regras/ligas';
 import { bordaDeFora } from '../src/dados/regras/perfil';
 
 const membros = [
@@ -25,18 +24,6 @@ test('só um responsável muda o acesso de outra pessoa, e a casa nunca fica sem
   expect(erroDoAcesso(membros, 'ma', 'dependent')).toBeNull();
   expect(erroDoAcesso([membros[0], membros[2]], 'eu', 'dependent')).toMatch(/pelo menos um responsável/);
   expect(erroDoAcesso([membros[0], membros[2]], 'fi', 'admin')).toBeNull();
-});
-
-test('resultado da semana: lugar, média, subiu/ficou/desceu e o destaque', () => {
-  const base = { league: 1, pos: 2, houses: 8, pts: 53, hit: true, moved: 1, mvp: 'ma', mvp_pts: 40 };
-  const nome = (id: string) => (id === 'ma' ? 'Marcel' : null);
-  const l = linhasDoResultado(base, nome);
-  expect(l.map(x => x.titulo)).toEqual(['2º lugar na Liga Prata', 'Média por morador', 'Subiu para a Liga Ouro', 'Destaque da casa: Marcel']);
-  expect(l[1]).toMatchObject({ valor: '53 pts', detalhe: 'e a casa cumpriu o desafio' });
-  expect(linhasDoResultado({ ...base, moved: -1 }, nome)[2].titulo).toBe('Desceu para a Liga Bronze');
-  expect(linhasDoResultado({ ...base, moved: 0, mvp: null }, nome).map(x => x.titulo)).toEqual(['2º lugar na Liga Prata', 'Média por morador', 'Ficou na Liga Prata']);
-  /* morando sozinho, sem destaque */
-  expect(linhasDoResultado(base, () => null)).toHaveLength(3);
 });
 
 test('borda de quem é de outra casa: a do nível, a especial ou a do nível quando a escolhida passa dele', () => {

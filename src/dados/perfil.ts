@@ -1,6 +1,7 @@
 /* O perfil e o plano, com as gravações (saveProfile, saveBorder, open_gift, set_hide do PWA). O apelido, o título e a borda vão
    pela fila (members); abrir a surpresa precisa do banco (o sorteio é lá), então espera a resposta. */
 import { useCallback, useMemo } from 'react';
+import { Platform } from 'react-native';
 
 import { hojeStr } from '@/lib/datas';
 import { useLiberarTudo } from './chavesDoAdmin';
@@ -9,7 +10,7 @@ import { chamarFuncao, gravarLinha } from './fila';
 import { paraComparar } from './regras/medidas';
 import { novaPausa } from './regras/pontos';
 import { barraDaSurpresa, GIFT_GOAL, nivel, usosDe, type CtxPerfil } from './regras/perfil';
-import { limite, planoDe, planosLigados, usado, type Nivel } from './regras/planos';
+import { limite, planoDe, planoNoAparelho, planosLigados, usado } from './regras/planos';
 import { supabase } from './supabase';
 
 export function usePerfil() {
@@ -34,8 +35,7 @@ export function usePerfil() {
     };
   }, [eu, hoje, dados, tudo]);
 
-  const ligados = planosLigados(dados.perfil.flags);
-  const plano: Nivel = eu ? planoDe(eu, dados.perfil.planos) : 'free';
+  const { ligados, plano } = planoNoAparelho(Platform.OS === 'web', planosLigados(dados.perfil.flags), eu ? planoDe(eu, dados.perfil.planos) : 'free');
   /* o limite já chegou? (só com os planos ligados) */
   const cheio = useCallback((k: string) => !!eu && usado(k, eu, dados, hoje) >= limite(k, ligados, plano), [eu, dados, hoje, ligados, plano]);
   /* "Pontos e ranking" desligado em Ajustes esconde nível, títulos, bordas e a surpresa */

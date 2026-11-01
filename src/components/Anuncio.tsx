@@ -14,6 +14,7 @@ import { X } from 'lucide-react-native';
 import { AnuncioNativo } from '@/components/AnuncioNativo';
 import { useJanelaPlanos } from '@/components/eu/Plus';
 import { useAnuncios } from '@/dados/anuncios';
+import { useTemDados } from '@/dados/dados';
 import { CaixaDoIcone, Icone, Texto } from '@/components/ui';
 import { lugarDaRota, type LugarDoAnuncio } from '@/dados/regras/anuncios';
 
@@ -27,8 +28,12 @@ const EXEMPLO: Record<LugarDoAnuncio, { titulo: string; quem: string; botao: str
   metas: { titulo: 'Inglês em 15 minutos por dia', quem: 'Curso Exemplo', botao: 'Testar' },
 };
 
-/* o anúncio no alto de toda Tela, pelo nome da rota; nas rotas de ajuste, nada */
+/* o anúncio no alto de toda Tela, pelo nome da rota; nas rotas de ajuste, nada; antes de ter uma casa (/casas, entrar), nada */
 export function AnuncioDaTela({ rota }: { rota: string }) {
+  return useTemDados() ? <AnuncioDaCasa rota={rota} /> : null;
+}
+
+function AnuncioDaCasa({ rota }: { rota: string }) {
   const { mostra, exemplo } = useAnuncios();
   const lugar = lugarDaRota(rota);
   if (!mostra || !lugar) return null;

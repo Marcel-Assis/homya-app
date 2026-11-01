@@ -23,7 +23,7 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { aoRolar, mostrarMais } from "./rolagem";
+import { aoPedirTopo, aoRolar, mostrarMais } from "./rolagem";
 import { useNavigation, useRoute, useRouter, type Href } from "expo-router";
 import { ChevronLeft } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -129,6 +129,14 @@ export function Tela({
     if (nav.isFocused()) aoEntrar();
     return nav.addListener("focus", aoEntrar);
   }, [nav, rota.key, titulo, voltar?.[0]]); // eslint-disable-line react-hooks/exhaustive-deps
+  /* tocou na aba que já está aberta: a tela à vista sobe até o alto */
+  useEffect(
+    () =>
+      aoPedirTopo(() => {
+        if (nav.isFocused()) sv.current?.scrollTo({ y: 0, animated: true });
+      }),
+    [nav, sv],
+  );
   /* a mesma página com outro item (outro hábito, outra conta): começa no alto */
   const params = JSON.stringify(rota.params ?? null);
   const primeira = useRef(true);

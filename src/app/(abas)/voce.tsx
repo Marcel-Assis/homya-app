@@ -4,11 +4,14 @@
    privacidade, termos, sair e excluir o cadastro, como as lojas pedem). As linhas abrem as páginas de app/(abas)/eu; o que é um
    passo só (Fale com a gente, alterar a senha, excluir) continua janela. */
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { CircleHelp, Download, FileText, Gem, House, Inbox, KeyRound, LogOut, MessageCircle, Megaphone, Settings, Shield, Sparkles, Trash2 } from 'lucide-react-native';
+import { CircleHelp, Coins, Download, FileText, Gem, House, Inbox, KeyRound, LogOut, MessageCircle, Megaphone, Settings, Shield, Sparkles, Star, Trash2 } from 'lucide-react-native';
 
 import { Grupo, Linha, LinhaChave, Texto } from '@/components/ui';
+import { useAviso } from '@/components/ui/Aviso';
+import { abrirAvaliacao } from '@/dados/avaliar';
+import { MOEDAS_LIGADAS } from '@/dados/moedas';
 import { useLiberarTudo, useTesteDeAnuncios } from '@/dados/chavesDoAdmin';
 import { Tela } from '@/components/ui/Tela';
 import { JanelaFale } from '@/components/eu/Ajuda';
@@ -28,6 +31,7 @@ export default function SeuPerfil() {
   /* a mesma equipe do sino: abrir as Novidades aqui apaga o ponto do sino também */
   const { equipe } = useSino();
   const baixar = useBaixarDados();
+  const aviso = useAviso();
   const teste = useTesteDeAnuncios();
   const tudo = useLiberarTudo();
   const { ctx: ctxP, jogo, ligados, plano } = usePerfil();
@@ -45,6 +49,8 @@ export default function SeuPerfil() {
       <Grupo junto>
         {jogo ? <Linha titulo="Bordas e títulos" icone={Sparkles} valor={ctxP ? nomeDaBorda(bordaDe(ctxP, ctxP.eu)) : undefined} aoTocar={() => router.push('/eu/perfil/bordas')} /> : null}
         {ligados ? <Linha titulo="Homya Plus" icone={Gem} valor={plano === 'plus' ? 'Ativo' : PLAN_NAME.free} aoTocar={() => router.push('/eu/plus')} /> : null}
+        {/* as moedas do Plus (proposta 01/11): no Grátis a página abre com a prévia e o convite */}
+        {ligados && MOEDAS_LIGADAS ? <Linha titulo="Recompensas" icone={Coins} aoTocar={() => router.push('/eu/recompensas')} /> : null}
         <Linha titulo="Ajustes" icone={Settings} aoTocar={() => router.push('/eu/ajustes')} />
       </Grupo>
 
@@ -58,6 +64,14 @@ export default function SeuPerfil() {
           aoTocar={() => router.push('/eu/novidades')}
         />
         <Linha titulo="Fale com a gente" icone={MessageCircle} aoTocar={() => setJanela('fale')} />
+        {/* Gus 01/11: avaliar o app rápido, na loja (no celular; a janela de estrelas sozinha aparece depois de tarefas feitas, dados/avaliar.ts) */}
+        {Platform.OS !== 'web' ? (
+          <Linha
+            titulo="Avaliar o Homya"
+            icone={Star}
+            aoTocar={() => void abrirAvaliacao().then(ok => (ok ? null : aviso('Avaliar fica disponível quando o Homya estiver na loja.')))}
+          />
+        ) : null}
         {equipe.respostas.length ? (
           <Linha
             titulo="Mensagens da equipe"

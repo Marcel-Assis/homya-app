@@ -1,7 +1,7 @@
 /* As linhas da Casa que abrem uma página dedicada (Pontos e prêmios, Mural e regras, Anotações, Filmes, Quem fez o quê), como as 5 linhas
    da Casa do PWA (CASA_LINHAS em js/ui.js). A tela da Casa (src/app/(abas)/casa.tsx) mostra este bloco logo abaixo de Compras e Tarefas, antes
    dos cômodos; cada página nova entra aqui como uma Linha, sem mexer na tela. Anotações e Filmes ficam sempre (sem dado, abrem no vazio que ensina); as outras só aparecem com dado (G18). Cada pessoa
-   desliga as que não usa em "Editar linhas", no fim da Casa (regras/linhasDaCasa.ts). */
+   desliga as que não usa em "Editar atalhos e linhas", no fim da Casa (regras/linhasDaCasa.ts). */
 import { useState } from 'react';
 import { Pressable } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
@@ -15,6 +15,7 @@ import { valorDosFilmes } from '@/dados/regras/filmes';
 import { valorDasNotas } from '@/dados/regras/notas';
 import { telaDe } from '@/dados/regras/telas';
 import { useTela } from '@/dados/telas';
+import { EscolherAtalhos } from './AtalhosDaCasa';
 import { JanelaEditarCasa } from './EditarCasa';
 import { valorDoMural } from './Mural';
 import { useValorDosPontos } from './Pontos';
@@ -77,7 +78,8 @@ export function MaisDaCasa({ soEditar, moradores }: { soEditar?: boolean; morado
   );
 }
 
-/* "Editar linhas" no fim da Casa (o Editar Casa do PWA, G23): uma chave por linha, só para você, em todos os seus aparelhos */
+/* "Editar atalhos e linhas" no fim da Casa (o Editar Casa do PWA, G23): os atalhos do alto (a mesma escolha da ficha Editar da
+   fileira) e uma chave por linha, só para você, em todos os seus aparelhos */
 export function EditarLinhasDaCasa() {
   const { dados } = useDados();
   const { jogo, mural } = useJogo();
@@ -88,10 +90,11 @@ export function EditarLinhasDaCasa() {
     <>
       <Pressable accessibilityRole="button" onPress={() => setAberta(true)} className="mb-6 min-h-toque items-center justify-center self-center px-4">
         <Texto estilo="detalhe" tom="suave">
-          Editar linhas
+          Editar atalhos e linhas
         </Texto>
       </Pressable>
-      <Janela aberta={aberta} titulo="Linhas da Casa" aoFechar={() => setAberta(false)}>
+      <Janela aberta={aberta} titulo="Atalhos e linhas" aoFechar={() => setAberta(false)}>
+        <EscolherAtalhos />
         <Grupo rotulo="Linhas" nota="Só muda para você, em todos os seus aparelhos. A semana, os cômodos e quem mora ficam sempre.">
           {todas.map(l => (
             <LinhaChave key={l.k} icone={l.icone} titulo={l.titulo} ligado={tela.ligado(l.k, true)} aoMudar={v => tela.trocar(l.k, v, true)} />

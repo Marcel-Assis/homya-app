@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Homya</title>
+    <meta name="description" content="Suas tarefas, compras, contas e hábitos, e os da casa onde você mora, num lugar só" />
+    <!-- instalar na tela inicial (o mesmo manifest.json e id do PWA antigo: no Android, o ícone que já estava instalado vira o app novo) -->
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#FEFCFB" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0A1128" media="(prefers-color-scheme: dark)" />
+    <link rel="apple-touch-icon" href="/icons/icon-180.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Homya" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <!-- A recomendação do react-native-web: a página não rola, quem rola são as telas -->
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+  </head>
+
+  <body>
+    <noscript>O Homya precisa do JavaScript ligado no navegador.</noscript>
+    <div id="root"></div>
+  </body>
+</html>

@@ -124,7 +124,14 @@ As linhas da Casa que abrem uma página (`MaisDaCasa`, em `src/components/casa/M
   A página mora na raiz (`/notas`, `/nota/[id]`): o Eu (o cartão Anotações, o primeiro depois da capa:
   quantas são só suas e a mais importante agora, com o + da Nova anotação; `components/eu/CartaoNotas.tsx`) e a Casa abrem, e o voltar
   e a aba acesa seguem de onde a pessoa veio (`de`).
-- **Pontos e prêmios**: a liga entre casas (`house_ranking`), a missão em dupla, a sequência e a loja de prêmios (`reward_shop`).
+- **Pontos e prêmios**: a liga do mês (`house_ranking`), a missão em dupla, a sequência e a loja de prêmios (`reward_shop`).
+- **A liga do mês** (v169, só no banco do app novo): a liga sai da média de pontos válidos por morador que pontuou no mês. Marcas:
+  Prata 40 · Ouro 100 · Esmeralda 180 · Safira 280 · Rubi 400 · Ametista 540 · Diamante 700 · Obsidiana 850 · Lenda 1000. Passou da
+  marca, a casa sobe na hora (`house_ranking` grava a liga, a data em `league_reached` e a melhor em `league_best`); ninguém cai no mês.
+  O ranking mostra até 20 casas da mesma liga (só com Participar do ranking ligado). No dia 1 às 0h05 (São Paulo), `close_house_month`
+  guarda o mês em `house_seasons` (liga, lugar, média, destaque), dá as molduras de pódio (3 casas ou mais na liga), a faixa Oceano
+  (Esmeralda), a moldura Lenda e o título Dinastia (Lenda 3 meses seguidos), e volta todas as casas para o Bronze. O app mostra o
+  fechamento uma vez nos 7 primeiros dias do mês.
 - **Mural**: regras da casa e comunicados.
 - **Filmes**: o campo "Anotar filme" (o nome e, se quiser, o ano no fim: "Duna 2021"; sem busca de fora, o TMDB saiu em 25/10),
   Para ver | Histórico. Para ver: a sessão com quem vai e o resto. Histórico: os assistidos por mês, com a média da casa e a sua
@@ -134,7 +141,7 @@ As linhas da Casa que abrem uma página (`MaisDaCasa`, em `src/components/casa/M
   em Quem mora, "2 dias sem abrir"; no morador, "Chamar de volta" com a regra (a votação vale sem esse voto depois de 1 dia);
   em Tarefas, as de hoje com a pessoa, para "Passar para mim" ou "Deixar".
 - **Propor tirar a tarefa** (na tarefa de outra pessoa): vira votação dos responsáveis (`start_vote` com `task`).
-- **A liga no fim de semana**: na zona de queda ou a até 60 pts de subir, um aviso no sino (sábado e domingo) e inteiro no Hoje no domingo.
+- **A liga no fim do mês**: a até 60 pts da próxima liga, um aviso no sino nos 3 últimos dias do mês e inteiro no Hoje no último.
 - **Casa criada!**: logo depois de criar a casa (quem mora junto), a janela pede o convite uma vez: link, copiar ou o código.
 - **Editar casa**: emoji, nome, título e borda da casa (só os liberados: `my_house_titles` e `house_unlocks`) e a chave das
   ligas. As bordas da casa (`src/components/bordas/casa.ts`) aparecem no avatar da casa (`AvatarCasa`), também na liga.
@@ -154,6 +161,11 @@ As linhas da Casa que abrem uma página (`MaisDaCasa`, em `src/components/casa/M
   versão do app (`NOVIDADES`). Um ponto acende na linha quando há versão ou aviso novo desde a última visita (guardado no aparelho).
 - **Fale com a gente** e **Mensagens da equipe**: a mensagem vai pela fila para `feedback` (com a versão e o aparelho); as respostas
   aparecem em Mensagens da equipe, com o número das não vistas (`feedback_seen`).
+- **Avaliar o Homya** (Gus 01/11): a linha em Seu perfil abre a loja em escrever a avaliação (`StoreReview.storeUrl()`, que lê (ID Apple 6828663701)
+  `ios.appStoreUrl` e `android.playStoreUrl` do `app.json`; sem eles, a janela de estrelas do sistema). Sozinha, a janela de estrelas
+  (`expo-store-review`) aparece 2 s depois de a pessoa marcar uma tarefa feita hoje, com 3 dias de uso e 5 tarefas feitas neste aparelho,
+  no máximo a cada 120 dias e 3 vezes por ano; nunca na web nem para dependente, e não se a tarefa foi desfeita (`regras/avaliar.ts`,
+  `dados/avaliar.ts`; guardado no aparelho em `homya-avaliar`). No TestFlight e no Expo Go a janela não aparece (regra da Apple).
 - **Minhas casas**: trocar a casa aberta, criar outra ou entrar com código (até 3, `create_household` e `join_household`, a mesma peça
   `NovaCasa` da tela de quem ainda não tem casa) e sair da casa (`leave_household`, com a página que diz o que acontece).
 - **Alterar senha** (só quem entra com e-mail e senha), **Agenda no celular** (Seu perfil › Ajustes: o link `webcal://` da função `agenda`, com
@@ -192,6 +204,10 @@ Quando as contas existirem, nesta ordem:
 2. Android: criar o projeto no Firebase com o pacote `app.homya`, baixar o `google-services.json` (pôr em `android.googleServicesFile`)
    e subir a chave de conta de serviço do FCM v1 em `npx eas-cli credentials`. iPhone: o EAS cria a chave de avisos (APNs) sozinho
    no primeiro build, com o login da conta da Apple.
+   O Team ID da Apple (conta individual "Marcel Assis") é `7TM5LPN2KV`: está no `app.json` (`ios.appleTeamId`) e no envio
+   do `eas.json`. O link de convite (homya.app/?convite=CÓDIGO) abre o app no iPhone pelo
+   `public/.well-known/apple-app-site-association` (vai junto no `expo export` da web, que é o que fica no homya.app quando o
+   app novo lançar; `ios.associatedDomains`); as boas-vindas já abrem em "Recebi um convite" com o código (`src/dados/conviteLink.ts`).
 3. Aplicar a migração v156 nos dois projetos do Supabase e publicar a função `push` (com o "pode aplicar" do Marcel ou do Gus).
 4. `npx eas-cli build --profile teste --platform android` para o primeiro teste; depois `--profile producao` e
    `npx eas-cli submit --profile producao` (no Android vai como rascunho na faixa de teste interno).
@@ -330,6 +346,14 @@ O carro ou a moto novos (Dinheiro › Carro ou moto › Cadastrar) vão em 5 pas
 qual é (tipo, nome, quem vê) → km do painel (pode pular) → verba do combustível (período, litros ou reais; pode pular) → lembretes
 (troca de óleo e revisão marcadas, meses e km de costume) → resumo e Cadastrar. Grava no fim (`cadastrar` com a verba, `anotarKm`,
 `novoItem`) com um Desfazer só. Mudar depois continua na janela de um passo (`JanelaCadastro`). Regras em `regras/cadastrarCarro.ts`.
+
+## Moedas do Plus (Seu perfil › Recompensas, 01/11)
+Quem paga o Plus junta moedas por usar o app: dia ativo 5, semana completa 15, Desafio da semana 20, 1.000 pts da casa no mês 50,
+sequência de 30, 100 e 365 dias 100, 300 e 1.000. Teto de 400 por mês, a liberar por 7 dias, validade de 12 meses. Troca por cupons
+de parceiros, doação e vales (estoque por mês, um vale a cada 3 meses). A conta mora no banco (v170): a madrugada conta o dia de
+ontem e a troca confere o saldo; o app só mostra (`dados/moedas.ts`, `regras/moedas.ts`). Os códigos de cupom e de vale entram
+pelo SQL em `private.coin_codes`, e o item aparece quando `coin_catalog.active` liga. A linha no Seu perfil acende com
+`MOEDAS_LIGADAS`, depois da v170 aplicada.
 
 ## Pastas
 
@@ -504,3 +528,25 @@ qual é (tipo, nome, quem vê) → km do painel (pode pular) → verba do combus
   o que você fez (tarefas, contas que você pagou, hábitos) e o que ficou para fazer; o que vem mostra tarefas (com a próxima vez das
   que se repetem), compromissos, filmes e as suas contas que vencem, com Nova tarefa e Novo compromisso naquele dia. Regras em
   `src/dados/regras/diaEscolhido.ts`, tela em `src/components/hoje/DiaEscolhido.tsx`.
+
+## A web no lugar do PWA em homya.app (01/11)
+
+Até sair nas lojas, quem usa o PWA passa a usar o app novo pelo navegador, no mesmo endereço (homya.app). O que vai no site sai de
+`public/` no `expo export --platform web`:
+- `index.html` (o modelo da página: pt-BR, `manifest.json`, ícone do iPhone, tela cheia) e `manifest.json` com o mesmo `id` do PWA:
+  no Android, o ícone que a pessoa já tinha instalado passa a abrir o app novo; no iPhone, o ícone antigo abre o mesmo endereço.
+- `sw.js` no mesmo endereço do service worker do PWA: o navegador troca um pelo outro sozinho, e o novo apaga as cópias do PWA.
+  Abre sem internet (a página da rede primeiro, com no máximo 3 s de espera; os arquivos com hash da cópia) e mostra os avisos do
+  Web Push de quem já recebia no navegador, abrindo a aba certa (a lista `ABAS` repete a de `src/dados/regras/avisos.ts`, e
+  `__tests__/pwa.test.ts` confere). Ligar os avisos do navegador pela primeira vez no app novo ainda não existe.
+- `_headers` (segurança e cache) e as páginas que as lojas pedem: `privacidade.html`, `termos.html`, `excluir-conta.html`.
+- O registro do service worker fica em `src/dados/pwa.ts` (só no site publicado, nunca no `expo start`).
+
+Publicar: `wrangler.jsonc` (Workers com arquivos estáticos, a pasta `dist`, endereço que não é arquivo abre o `index.html`).
+No Cloudflare (Workers Builds ligado a este repositório): build `npx expo export --platform web`, deploy `npx wrangler deploy`,
+e as variáveis `EXPO_PUBLIC_*` do `.env` (só as públicas). O domínio homya.app sai do Worker `casa-em-dia` e entra neste.
+
+No navegador funciona igual: telas, animações (Reanimated) e gestos. Não tem: avisos novos, widgets, câmera do código de barras,
+anúncios, avaliar na loja e trocar o ícone (essas linhas nem aparecem).
+O Plus no navegador fica escondido e liberado para todos (Gus, 01/11): sem compra pelo site, o homya.app serve de teste do Plus
+(`planoNoAparelho` em `src/dados/regras/planos.ts`).
