@@ -47,8 +47,8 @@ export default function Mercado() {
   /* em qual mercado (Gus 01/11): com dois mercados ou mais com preços, a pessoa escolhe no alto (Compras já manda o da capa);
      os preços da última vez e o total seguem esse mercado, e o Finalizar já vem com ele */
   const { loja: lojaDaCapa } = useLocalSearchParams<{ loja?: string }>();
-  const porLoja = useMemo(() => precosPorLoja(dados.itensIdas, dados.idas), [dados.itensIdas, dados.idas]);
-  const lojasCmp = useMemo(() => lojasParaComparar(dados.idas, porLoja, hojeStr()), [dados.idas, porLoja]);
+  const porLoja = useMemo(() => precosPorLoja(dados.itensIdas, dados.idas, dados.precosVistos), [dados.itensIdas, dados.idas, dados.precosVistos]);
+  const lojasCmp = useMemo(() => lojasParaComparar(dados.idas, porLoja, hojeStr(), dados.precosVistos), [dados.idas, porLoja, dados.precosVistos]);
   const [lojaAqui, setLojaAqui] = useState<string | null>(null);
   const lojaAtual = lojaAqui ?? lojaDaCapa ?? (lojasCmp.length >= 2 ? (lojasCmp.find(l => l.k === chaveLoja(dados.mercado.loja))?.nome ?? lojasCmp[0].nome) : null);
   const naLoja = (i: ItemLista) => (lojaAtual ? porLoja.get(chaveLoja(lojaAtual))?.get(chaveProduto(i.title)) : undefined);

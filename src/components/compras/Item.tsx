@@ -3,19 +3,19 @@
    Salva ao fechar ("Salvar" no alto, arrastar); Excluir embaixo, com Desfazer. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Check, Receipt, Repeat, Store } from 'lucide-react-native';
+import { Check, Plus, Receipt, Repeat, Store } from 'lucide-react-native';
 
 import { Botao, Campo, CirculoDoItem, Fichas, Grupo, Janela, Linha, Texto, useAviso } from '@/components/ui';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { chaveProduto } from '@/dados/regras/anotar';
-import { diasDeCompra, precoPorLoja, produtos, fraseVolta, jaNaLista, lerMedida, nomeRepetirLista, secaoDe, SECOES, sugestaoRepetir, textoDaMedida, ultimosPrecos, type ItemLista, type Medida } from '@/dados/regras/compras';
+import { diasDeCompra, lerValor, nomesDasLojas, precoPorLoja, produtos, type Vez, fraseVolta, jaNaLista, lerMedida, nomeRepetirLista, secaoDe, SECOES, sugestaoRepetir, textoDaMedida, ultimosPrecos, type ItemLista, type Medida } from '@/dados/regras/compras';
 import { brl, curto, hojeStr } from '@/lib/datas';
 import { cn } from '@/lib/cn';
-import { Erro, Quantidade, Rotulo } from './pecas';
+import { CampoDinheiro, Erro, Quantidade, Rotulo } from './pecas';
 
-type Pag = 'inicio' | 'repetir' | 'secao';
-const NOMES: Record<Pag, string> = { inicio: 'Item', repetir: 'Repetir na lista', secao: 'Seção do mercado' };
+type Pag = 'inicio' | 'repetir' | 'secao' | 'preco';
+const NOMES: Record<Pag, string> = { inicio: 'Item', repetir: 'Repetir na lista', secao: 'Seção do mercado', preco: 'Anotar preço' };
 
 export function JanelaItem({ item, aoFechar, aoPreco }: { item: ItemLista | null; aoFechar: () => void; aoPreco?: (titulo: string) => void }) {
   const [pg, setPg] = useState<Pag>('inicio');
@@ -52,9 +52,12 @@ function Item({
   const ult = useMemo(() => ultimosPrecos(dados.itensIdas, dados.idas).get(chaveProduto(item.title)), [item.title, dados.itensIdas, dados.idas]);
   /* preço por mercado (Gus 01/11): o último em cada mercado, do mais barato, na mesma medida; com um mercado só, o Último preço */
   const lojas = useMemo(() => {
-    const p = produtos(dados.itensIdas, dados.idas).find(x => x.chave === chaveProduto(item.title));
-    return p ? precoPorLoja(p.vezes) : [];
-  }, [item.title, dados.itensIdas, dados.idas]);
+    const k = chaveProduto(item.title), p = produtos(dados.itensIdas, dados.idas).find(x => x.chave === k);
+    /* o preço visto entra como mais uma vez, no mesmo dia vale mais que a compra */
+    const vistos: Vez[] = dados.precosVistos.filter(v => v.pkey === k).map(v => ({ dia: v.seen_on, loja: v.store, qtd: v.quantity, preco: Number(v.price), marca: null, visto: true }));
+    const vezes = [...vistos, ...(p?.vezes ?? [])].sort((a, b) => b.dia.localeCompare(a.dia));
+    return precoPorLoja(vezes);
+  }, [item.title, dados.itensIdas, dados.idas, dados.precosVistos]);
   const s = SECOES[secaoDe(titulo || item.title, dados.secoes)];
 
   /* grava o que mudou; com erro, devolve false e a frase fica embaixo do campo */
@@ -130,6 +133,7 @@ function Item({
       </>
     );
   }
+  if (pg === 'preco') return <AnotarPreco titulo={titulo || item.title} qtd={textoDaMedida(m) || null} pronto={() => setPg('inicio')} />;
   if (pg === 'secao')
     return (
       <>
@@ -158,25 +162,27 @@ function Item({
         </View>
       </View>
       <Quantidade m={m} aoMudar={x => (setM(x), setErro({}))} erro={erro.un} />
-      {lojas.length ? (
+      {lojas.length || dados.idas.length ? (
         <Grupo rotulo="Preço por mercado" nota={lojas[0].suf ? `O preço ${({ '/kg': 'do kg', '/L': 'do litro', '/un': 'de cada', '/pct': 'do pacote' } as Record<string, string>)[lojas[0].suf] ?? ''}, para comparar embalagens diferentes.` : undefined}>
           {lojas.map((l, k) => (
             <Linha
               key={l.k}
               icone={Store}
               titulo={l.loja}
-              detalhe={k === 0 ? `mais barato · ${curto(l.dia)}` : curto(l.dia)}
+              detalhe={[k === 0 && lojas.length > 1 ? 'mais barato' : '', l.visto ? `visto ${curto(l.dia)}` : curto(l.dia)].filter(Boolean).join(' · ')}
               valor={`${brl(l.v)}${l.suf}`}
               aoTocar={aoPreco ? () => aoPreco(item.title) : undefined}
             />
           ))}
+          {!lojas.length && ult ? <Linha icone={Receipt} titulo="Último preço" valor={`${brl(ult.preco)} · ${curto(ult.dia)}`} aoTocar={aoPreco ? () => aoPreco(item.title) : undefined} /> : null}
+          <Linha icone={Plus} titulo="Anotar um preço que você viu" aoTocar={() => setPg('preco')} />
         </Grupo>
       ) : null}
       <Rotulo>Mais opções</Rotulo>
       <Grupo>
         <Linha icone={Repeat} titulo="Repetir na lista" valor={outro.trim() ? nomeRepetirLista(parseInt(outro, 10) || null) : nomeRepetirLista(rep)} aoTocar={() => setPg('repetir')} />
         <Linha icone={Store} titulo="Seção do mercado" valor={s.nome} aoTocar={() => setPg('secao')} />
-        {ult && !lojas.length ? <Linha icone={Receipt} titulo="Último preço" valor={`${brl(ult.preco)} · ${curto(ult.dia)}`} aoTocar={aoPreco ? () => aoPreco(item.title) : undefined} /> : null}
+        {ult && !lojas.length && !dados.idas.length ? <Linha icone={Receipt} titulo="Último preço" valor={`${brl(ult.preco)} · ${curto(ult.dia)}`} aoTocar={aoPreco ? () => aoPreco(item.title) : undefined} /> : null}
       </Grupo>
       <Erro frase={erro.dias} />
       <Botao
@@ -189,5 +195,36 @@ function Item({
         }}
       />
     </View>
+  );
+}
+
+/* Anotar preço (v168, Gus 01/11): o preço deste produto num mercado, sem ter comprado ali ("a coca no mercadinho Y é 11,90").
+   Fica na comparação por mercado; não é gasto. O preço é o da quantidade da lista (sem quantidade, de cada) */
+function AnotarPreco({ titulo, qtd, pronto }: { titulo: string; qtd: string | null; pronto: () => void }) {
+  const { dados } = useDados();
+  const { anotarPreco } = useCompras();
+  const aviso = useAviso();
+  const lojas = [...nomesDasLojas(dados.idas, dados.precosVistos).values()].slice(0, 6);
+  const [loja, setLoja] = useState(dados.mercado.loja ?? lojas[0] ?? '');
+  const [valor, setValor] = useState('');
+  const [erro, setErro] = useState<{ loja?: string; valor?: string }>({});
+  const salvar = () => {
+    const v = lerValor(valor);
+    if (!loja.trim()) return setErro({ loja: 'Escreva onde você viu o preço, como Mercadinho do prédio.' });
+    if (v == null || Number.isNaN(v) || v <= 0) return setErro({ valor: 'Escreva o preço em reais, como 11,90.' });
+    const desfazer = anotarPreco(titulo, loja, v, qtd);
+    pronto();
+    aviso(`${titulo}: ${brl(v)} no ${loja.trim()}`, { desfazer });
+  };
+  return (
+    <>
+      <Campo rotulo="Onde" value={loja} onChangeText={t => (setLoja(t), setErro({}))} placeholder="Nome do mercado" maxLength={40} returnKeyType="done" erro={erro.loja} />
+      {lojas.length ? <Fichas rotulo="Mercados" opcoes={lojas.map(x => [x, x] as [string, string])} valor={lojas.includes(loja) ? loja : null} aoTocar={l => (setLoja(l), setErro({}))} className="-mt-1 mb-4" /> : null}
+      <CampoDinheiro rotulo={qtd ? `Preço (${qtd})` : 'Preço de cada'} valor={valor} aoMudar={v => (setValor(v), setErro({}))} erro={erro.valor} aoEnviar={salvar} />
+      <Texto estilo="detalhe" tom="suave" className="-mt-2 mb-6 px-2">
+        Visto hoje. Entra na comparação por mercado e não é gasto. Anotar de novo no mesmo mercado troca o preço.
+      </Texto>
+      <Botao titulo="Salvar preço" onPress={salvar} />
+    </>
   );
 }

@@ -18,6 +18,7 @@ export const TABELA_PARTES: Record<string, string[]> = {
   households: ['casa'],
   shop_aisles: ['secoes'],
   shop_eans: ['eans'],
+  store_prices: ['vistos'],
   expenses: ['gastos'],
   incomes: ['rendas'],
   income_extras: ['extras'],

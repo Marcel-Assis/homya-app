@@ -92,7 +92,10 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
 - **Preço por mercado (01/11):** com 2 mercados ou mais com preço de 3 produtos (`lojasParaComparar`), a capa de Compras troca entre os
   dois mais frequentes e prevê por cada um (`previsaoNaLoja`), a linha diz o preço ali ou "mais barato no X" (`precoDoItemNaLoja`), a
   janela do item lista o último em cada mercado na mesma medida (`precoPorLoja`) e o No mercado escolhe o mercado no alto (`?loja=`).
-  Só com o que a casa comprou; anotar um preço visto sem comprar precisa de tabela nova (proposta b2, em espera).
+  A capa mostra "previsto no X ›", que abre todos os mercados com o previsto de cada um, e "Mais barato no Y".
+- **Preço visto (01/11, v168):** na janela do item, "Anotar um preço que você viu" grava em `store_prices` (uma linha por produto e
+  mercado, `chavesDoVisto`; `useCompras().anotarPreco`, com Desfazer). Não é gasto. `precosPorLoja` junta o visto com o pago (o mais
+  novo vale) e `lojasParaComparar` conta o mercado só de preços vistos.
 - **Nota fiscal pelo celular (01/11):** desde 30/10 a Sefaz de SP corta a conexão do servidor e a do RJ bloqueia o endereço dele;
   do celular da pessoa a página abre. O Leitor pede a página da nota no próprio aparelho (`notaPeloCelular` em
   `dados/regras/paginaDaNota.ts`, o mesmo leitor de `supabase/functions/nfce/ler.mjs` do PWA) e só chama a função `nfce` se não der

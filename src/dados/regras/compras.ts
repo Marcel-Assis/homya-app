@@ -275,7 +275,7 @@ export function previsaoOutra(os: OutroItem[], lista: string, precos: ReturnType
 }
 
 /* ---------- Preços: o que a casa já comprou, e quanto pagou em cada vez ---------- */
-export type Vez = { dia: string; loja: string | null; qtd: string | null; preco: number; marca: string | null };
+export type Vez = { dia: string; loja: string | null; qtd: string | null; preco: number; marca: string | null; visto?: boolean };
 export type Produto = { chave: string; titulo: string; vezes: Vez[]; menor: number; media: number };
 /* os produtos com preço, do comprado por último para o mais antigo; a busca acha pelo começo de qualquer palavra, sem acento */
 export function produtos(itens: ItemCompra[], compras: Compra[], busca = ''): Produto[] {
@@ -500,8 +500,8 @@ export function porMedida(preco: number, qtd: string | null) {
 }
 type Vista = { loja: string; k: string; v: number; marca: string | null; dia: string };
 /* o último de cada mercado; se uma marca foi comprada em dois mercados ou mais, compara essa marca */
-function ultimoPorLoja(rows: Vista[]) {
-  const qualquer = new Map<string, Vista>(), porMarca = new Map<string, Map<string, Vista>>();
+function ultimoPorLoja<T extends Vista>(rows: T[]) {
+  const qualquer = new Map<string, T>(), porMarca = new Map<string, Map<string, T>>();
   rows.forEach(r => {
     if (!qualquer.has(r.k)) qualquer.set(r.k, r);
     if (r.marca) {
@@ -510,11 +510,11 @@ function ultimoPorLoja(rows: Vista[]) {
       if (!porMarca.get(b)!.has(r.k)) porMarca.get(b)!.set(r.k, r);
     }
   });
-  let melhor: Map<string, Vista> | null = null;
+  let melhor: Map<string, T> | null = null;
   porMarca.forEach(m => {
     if (m.size >= 2 && (!melhor || m.size > melhor.size)) melhor = m;
   });
-  if (melhor) (melhor as Map<string, Vista>).forEach((r, k) => qualquer.set(k, r));
+  if (melhor) (melhor as Map<string, T>).forEach((r, k) => qualquer.set(k, r));
   return qualquer;
 }
 export const MIN_PRODUTOS_LOJA = 3;
@@ -560,7 +560,7 @@ export function ondeMaisBarato(compras: Compra[], itens: ItemCompra[], hoje: str
 export function precoPorLoja(vezes: Vez[]) {
   const rows = vezes.filter(v => v.loja).map(v => {
     const pm = porMedida(v.preco, v.qtd);
-    return { loja: v.loja!, k: chaveLoja(v.loja) + '', v: pm.v, suf: pm.suf, ck: pm.ck, marca: v.marca, dia: v.dia };
+    return { loja: v.loja!, k: chaveLoja(v.loja) + '', v: pm.v, suf: pm.suf, ck: pm.ck, marca: v.marca, dia: v.dia, visto: !!v.visto };
   });
   const ck = rows[0]?.ck, mesma = rows.filter(r => r.ck === ck);
   const m = ultimoPorLoja(mesma);
@@ -586,9 +586,11 @@ export function totalQueSobra(itens: ItemCompra[], pid: string, itemId: string, 
 }
 
 /* ---------- Preço por mercado (Gus 01/11, como o "Store Prices" do AnyList, só com o que a casa já comprou) ---------- */
-export type PrecoNaLoja = { preco: number; dia: string; qtd: string | null };
-/* o último preço de cada produto em cada mercado: loja → produto → preço */
-export function precosPorLoja(itens: ItemCompra[], compras: Compra[]) {
+export type PrecoNaLoja = { preco: number; dia: string; qtd: string | null; visto?: boolean };
+/* o preço visto num mercado sem ter comprado ali (store_prices, v168): uma linha por produto e mercado (pkey, skey) */
+export type PrecoVisto = { pkey: string; skey: string; title: string; store: string; price: number; quantity: string | null; seen_on: string };
+/* o último preço de cada produto em cada mercado: loja → produto → preço. O visto entra quando é do mesmo dia ou mais novo */
+export function precosPorLoja(itens: ItemCompra[], compras: Compra[], vistos: PrecoVisto[] = []) {
   const ida = new Map(compras.map(c => [c.id, c]));
   const out = new Map<string, Map<string, PrecoNaLoja>>();
   [...itens]
@@ -599,19 +601,35 @@ export function precosPorLoja(itens: ItemCompra[], compras: Compra[]) {
       if (!out.has(k)) out.set(k, new Map());
       if (!out.get(k)!.has(p)) out.get(k)!.set(p, { preco: Number(i.price), dia: c.purchased_on, qtd: i.quantity });
     });
+  vistos.forEach(v => {
+    if (!out.has(v.skey)) out.set(v.skey, new Map());
+    const ja = out.get(v.skey)!.get(v.pkey);
+    if (!ja || v.seen_on >= ja.dia) out.get(v.skey)!.set(v.pkey, { preco: Number(v.price), dia: v.seen_on, qtd: v.quantity, visto: true });
+  });
   return out;
 }
+/* o nome de cada mercado: o das compras e o dos preços vistos */
+export function nomesDasLojas(compras: Compra[], vistos: PrecoVisto[] = []) {
+  const m = new Map<string, string>();
+  compras.forEach(c => c.store && !m.has(chaveLoja(c.store)) && m.set(chaveLoja(c.store), c.store.trim()));
+  vistos.forEach(v => !m.has(v.skey) && m.set(v.skey, v.store));
+  return m;
+}
+/* um preço visto: as chaves que o banco guarda (o produto como na lista, o mercado sem acento) */
+export const chavesDoVisto = (titulo: string, loja: string) => ({ pkey: chaveProduto(titulo).slice(0, 80), skey: chaveLoja(loja) });
 /* os mercados que dá para comparar: com preço de 3 produtos ou mais, do mais frequente nos últimos 6 meses (até 4) */
-export function lojasParaComparar(compras: Compra[], porLoja: ReturnType<typeof precosPorLoja>, hoje: string) {
+export function lojasParaComparar(compras: Compra[], porLoja: ReturnType<typeof precosPorLoja>, hoje: string, vistos: PrecoVisto[] = []) {
   const desde = maisDias(hoje, -180), n = new Map<string, { k: string; nome: string; idas: number; ultima: string }>();
-  compras.forEach(c => {
-    const k = c.store && chaveLoja(c.store);
-    if (!k || c.purchased_on < desde || (porLoja.get(k)?.size ?? 0) < MIN_PRODUTOS_LOJA) return;
-    const o = n.get(k) ?? { k, nome: c.store!.trim(), idas: 0, ultima: c.purchased_on };
-    o.idas++;
-    if (c.purchased_on > o.ultima) o.ultima = c.purchased_on;
+  const conta = (k: string, nome: string, dia: string, ida: number) => {
+    if (!k || dia < desde || (porLoja.get(k)?.size ?? 0) < MIN_PRODUTOS_LOJA) return;
+    const o = n.get(k) ?? { k, nome, idas: 0, ultima: dia };
+    o.idas += ida;
+    if (dia > o.ultima) o.ultima = dia;
     n.set(k, o);
-  });
+  };
+  compras.forEach(c => c.store && conta(chaveLoja(c.store), c.store.trim(), c.purchased_on, 1));
+  /* o mercado só de preços vistos também entra (depois dos que a casa frequenta) */
+  vistos.forEach(v => conta(v.skey, v.store, v.seen_on, 0));
   return [...n.values()].sort((a, b) => b.idas - a.idas || b.ultima.localeCompare(a.ultima)).slice(0, 4);
 }
 /* o mesmo produto em dois mercados só se compara na mesma medida (o litro, o kg, a unidade) */

@@ -10,7 +10,7 @@ import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { chaveProduto, lerQtd } from '@/dados/regras/anotar';
 import {
-  chaveLoja, lerValor, lojasDasCompras, porSecao, precosPorLoja, somaDoRegistro, sugestoesAoDigitar, TOTAL_DA_COMPRA, ultimosPrecos, type ItemLista,
+  chaveLoja, lerValor, nomesDasLojas, porSecao, precosPorLoja, somaDoRegistro, sugestoesAoDigitar, TOTAL_DA_COMPRA, ultimosPrecos, type ItemLista,
 } from '@/dados/regras/compras';
 import { brl, hojeStr, somarDias } from '@/lib/datas';
 import { CampoAnotar } from './CampoAnotar';
@@ -48,9 +48,9 @@ function Registrar({ preco, setPreco, aoFechar }: { preco: Marcado | null; setPr
   const [total, setTotal] = useState('');
   const [erro, setErro] = useState<{ itens?: string; total?: string }>({});
 
-  const lojas = lojasDasCompras(dados.idas).map(l => l.nome).slice(0, 5);
+  const lojas = [...nomesDasLojas(dados.idas, dados.precosVistos).values()].slice(0, 5);
   const geral = useMemo(() => ultimosPrecos(dados.itensIdas, dados.idas), [dados.itensIdas, dados.idas]);
-  const porLoja = useMemo(() => precosPorLoja(dados.itensIdas, dados.idas), [dados.itensIdas, dados.idas]);
+  const porLoja = useMemo(() => precosPorLoja(dados.itensIdas, dados.idas, dados.precosVistos), [dados.itensIdas, dados.idas, dados.precosVistos]);
   /* o preço que vem sozinho: o daquele mercado; sem ele, o da última vez em qualquer lugar */
   const sugerido = (titulo: string, l = loja) => {
     const p = chaveProduto(titulo);
