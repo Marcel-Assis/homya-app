@@ -2,7 +2,7 @@
    As cores entram na raiz como variáveis (vars do NativeWind) e também saem em useTema().cores, para o que pede cor
    em JavaScript (ícones, barra de status, navegação). */
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useColorScheme, View } from 'react-native';
+import { Platform, useColorScheme, View } from 'react-native';
 import { vars } from 'nativewind';
 
 import { ler, gravar } from '@/lib/guardado';
@@ -48,6 +48,11 @@ export function TemaProvider({ children }: { children: ReactNode }) {
   /* um tema só (Gus 01/11): a cor de destaque (Índigo, Verde ou Rosa) é o que muda; o daltonismo segue desligado */
   const cores = useMemo(() => coresDe(modo, paleta, 'off'), [modo, paleta]);
   const estilo = useMemo(() => estiloDe(cores), [cores]);
+  /* na web (homya.app instalado na tela inicial), a barra de status do celular segue o tema do app, não o do sistema:
+     com o Escuro escolhido e o celular no claro, ela ficava branca sobre o app escuro (Gus, 01/11) */
+  useEffect(() => {
+    if (Platform.OS === 'web' && typeof document !== 'undefined') corDaBarraDoSistema(cores.background);
+  }, [cores.background]);
   const valor = useMemo(
     () => ({ cores, modo, prefModo, paleta, cvd: 'off' as Daltonismo, setCvd, setPrefModo, setPaleta, estilo }),
     [cores, modo, prefModo, paleta, estilo],
@@ -58,6 +63,16 @@ export function TemaProvider({ children }: { children: ReactNode }) {
       <View style={[{ flex: 1, backgroundColor: cores.background }, estilo]}>{children}</View>
     </Ctx.Provider>
   );
+}
+
+/* um theme-color só, com a cor do fundo do tema à vista (o index.html traz um por esquema, para o primeiro instante) */
+export function corDaBarraDoSistema(cor: string) {
+  const metas = Array.from(document.querySelectorAll('meta[name="theme-color"]'));
+  const [meta, ...resto] = metas.length ? metas : [document.head.appendChild(document.createElement('meta'))];
+  meta.setAttribute('name', 'theme-color');
+  meta.removeAttribute('media');
+  meta.setAttribute('content', cor);
+  resto.forEach(m => m.remove());
 }
 
 /* as variáveis de cor de um tema (o Homya Plus usa o escuro dentro de qualquer tema, com a paleta da pessoa) */
