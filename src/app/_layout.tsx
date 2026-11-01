@@ -2,6 +2,7 @@
 import '@/global.css';
 
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -31,9 +32,10 @@ function Portao() {
   const { modo, cores } = useTema();
   useMedirUso(); // abertura, abas e erros para o painel do administrador
   useConviteDoLink(); // o link de convite que abriu o app fica guardado até as boas-vindas
-  /* a fonte da marca vem junto com o app (sem internet também); se falhar, segue com a do sistema */
+  /* a fonte da marca vem junto com o app (sem internet também); se falhar, segue com a do sistema.
+     Na web não espera por ela: o Safari do iPhone segurava a abertura por segundos; a letra troca sozinha quando chega */
   const [fontes, erroFontes] = useFonts({ HankenGrotesk_300Light, HankenGrotesk_400Regular, HankenGrotesk_500Medium, HankenGrotesk_600SemiBold, HankenGrotesk_700Bold });
-  const pronto = !carregando && (fontes || !!erroFontes);
+  const pronto = !carregando && (fontes || !!erroFontes || Platform.OS === 'web');
   useEffect(() => {
     if (!pronto) return;
     SplashScreen.hideAsync();
