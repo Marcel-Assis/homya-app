@@ -114,6 +114,28 @@ const BASE: Record<Modo, Cores> = {
   },
 };
 
+/* a família de cada paleta (Gus 01/11, "o azul está perfeito, muito harmonioso"): o Verde e o Rosa repetem a receita do Índigo.
+   As três cores do gráfico são vizinhas da cor de destaque no OKLCH, com a mesma força entre si (3:1 sobre o fundo, o cartão e a
+   trilha), e a conta continua azul em todas; a luz do alto é o mesmo creme no meio, com a cor de destaque de um lado e a vizinha do outro.
+   Verde: lavanda, azul e ciano. Rosa: ameixa, azul-lavanda e framboesa. As cores de estado não entram aqui */
+type Familia = { g: [string, string, string]; luz: [string, string, string] };
+const FAMILIAS: Record<Exclude<Paleta, 'indigo'>, Record<Modo, Familia>> = {
+  verde: {
+    claro: { g: ['#7974C5', '#3786C3', '#0F8C99'], luz: ['#FFEBC4', '#C8F2E9', '#CEEBFE'] },
+    escuro: { g: ['#9D99ED', '#5EACEB', '#19B9CA'], luz: ['#043C36', '#003C4D', '#133155'] },
+  },
+  rosa: {
+    claro: { g: ['#9C63C2', '#6277D9', '#B9579C'], luz: ['#FEE8D7', '#FEDEE4', '#ECE0FC'] },
+    escuro: { g: ['#BC8FDD', '#8A9FF0', '#D686BC'], luz: ['#4E1C32', '#492352', '#312755'] },
+  },
+};
+/* o nome das cores do cartão do hábito em cada paleta (a mesma posição muda de cor) */
+export const NOMES_DO_HABITO: Record<Paleta, Partial<Record<Cor, string>>> = {
+  indigo: {},
+  verde: { 'grafico-2': 'Lavanda', 'grafico-3': 'Azul', 'grafico-4': 'Ciano' },
+  rosa: { 'grafico-2': 'Ameixa', 'grafico-3': 'Azul', 'grafico-4': 'Framboesa' },
+};
+
 /* o que cada paleta troca: a cor de destaque e o fundo suave dela (seleção, etiqueta), com o texto que vai por cima */
 type Troca = { suave: string; sobreSuave: string };
 const TROCAS: Record<Exclude<Paleta, 'indigo'>, Record<Modo, Troca>> = {
@@ -153,8 +175,12 @@ export function coresDe(modo: Modo, paleta: Paleta, cvd: Daltonismo = 'off'): Co
   /* a cor de destaque vale em tudo o que era do índigo: botão, + do menu, aba aberta, ícone e círculo das tarefas, o primeiro
      cartão, a primeira cor do gráfico, o anel e a foto sem imagem */
   const d = p[modo];
+  const [g2, g3, g4] = FAMILIAS[paleta][modo].g,
+    [l1, l2, l3] = FAMILIAS[paleta][modo].luz;
   Object.assign(c, {
     primary: d, destaque: d, ring: d, 'pessoa-1': d, nome: d, 'grafico-1': d, 'brilho-1': d, 'brilho-2': d,
+    'grafico-2': g2, 'grafico-3': g3, 'grafico-4': g4, 'pessoa-2': g2, 'pessoa-3': g3, 'pessoa-4': g4, premio: g2, 'brilho-3': g4, 'brilho-4': g2,
+    'luz-1': l1, 'luz-2': l2, 'luz-3': l3,
     secondary: t.suave, accent: t.suave, 'secondary-foreground': t.sobreSuave, 'accent-foreground': t.sobreSuave,
   });
   return c;
