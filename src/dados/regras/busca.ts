@@ -86,6 +86,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'plus', titulo: 'Homya Plus', onde: 'Eu', palavras: 'plus assinatura plano premium pagar limite', ir: { rota: '/eu/plus' } },
   { id: 'ajuda', titulo: 'Ajuda', onde: 'Eu', palavras: 'ajuda duvida como faco perguntas suporte', ir: { rota: '/eu/ajuda' } },
   { id: 'novidades', titulo: 'Novidades', onde: 'Eu', palavras: 'novidades novo versao atualizacao mudou', ir: { rota: '/eu/novidades' } },
+  { id: 'editarcasa', titulo: 'Editar casa', onde: 'Casa', palavras: 'nome da casa mudar nome emoji da casa borda da casa titulo da casa renomear', ir: { rota: '/casa' } },
   { id: 'casas', titulo: 'Minhas casas', onde: 'Seu perfil', palavras: 'trocar de casa outra casa minhas casas sair', ir: { rota: '/eu/casas' } },
   { id: 'aparencia', titulo: 'Aparência', onde: 'Seu perfil › Ajustes', palavras: 'cor cores tema escuro claro paleta', ir: { rota: '/eu/aparencia' } },
   { id: 'cores', titulo: 'Cor de destaque', onde: 'Seu perfil › Ajustes › Aparência', palavras: 'cor cores tema destaque índigo indigo verde rosa azul violeta roxo grafite cinza paleta', ir: { rota: '/eu/aparencia' } },

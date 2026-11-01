@@ -13,6 +13,7 @@ import { Avatar } from '@/components/Avatar';
 import { IconeComodo } from '@/components/casa/IconeComodo';
 import { JanelaComodo, JanelaFaxina, JanelaMeta, JanelaVoto } from '@/components/casa/Janelas';
 import { CapaDaSemana } from '@/components/casa/CapaDaSemana';
+import { CartaoDaCasa } from '@/components/casa/CartaoDaCasa';
 import { CartaoDaLiga } from '@/components/casa/CartaoDaLiga';
 import { EditarLinhasDaCasa, MaisDaCasa } from '@/components/casa/Mais';
 import { LinhaEvento } from '@/components/casa/NaCasa';
@@ -99,6 +100,8 @@ export default function Casa() {
           {varias ? <Pilha ctx={ctx} /> : null}
         </View>
       }>
+      {/* (Gus, 01/11) a casa no alto, como o cartão do perfil: o emoji, o nome e a liga; tocar abre o Editar casa */}
+      <CartaoDaCasa nome={nome} />
       {/* o placar só depois da primeira tarefa feita na casa (avaliação de iniciantes, 30/10): antes, "0 de 50" não diz nada */}
       {jogo && jogoComecou(ctx) ? <CapaDaSemana ctx={ctx} aoTocar={() => setMeta(true)} semLiga /> : null}
       {/* (Gus, 01/11) a liga num bloco próprio, logo abaixo da capa */}
