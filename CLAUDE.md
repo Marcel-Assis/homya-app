@@ -75,7 +75,7 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   controles empilhados · margem e título da tela→1º bloco · entre blocos · antes do raro). Título de bloco é sempre a `Divisoria`, com a ação
   à direita (`acao`: texto, ou `icone`); a `Capa` leva o `rotulo` em maiúsculas. `Grupo` só de `Linha`/`LinhaChave`/`Escolha` vira um cartão
   com fio (`junto`, automático); pílulas soltas só para o que se marca. Toda tela tem a barra fina de 44 pt ao rolar (`Tela`, nome em
-  `tituloBarra` quando difere do título). Linha "Novo X" só com a lista vazia. Página de acompanhar entra em `SEM_MAIS` (o + cobria o valor
+  `tituloBarra` quando difere do título), translúcida com desfoque e fio fino, como a do iPhone; na web, a barra de status do celular segue o tema do app (`corDaBarraDoSistema`). Linha "Novo X" só com a lista vazia. Página de acompanhar entra em `SEM_MAIS` (o + cobria o valor
   à direita). Tela que passa de duas rolagens ganha página: Casa › Na casa (`/casa/atividade`), Casa › Quem mora (`/casa/moradores`),
   Compras › Mercado da casa (`/compras/mercado-da-casa`); a Aparência mora em Ajustes e Minhas casas no alto do Seu perfil.
 - **Chaves do admin** (`src/dados/chavesDoAdmin.ts`, só para `ADMINS_DE_TESTE`, no grupo "Só para o admin" de Seu perfil): "Ver anúncios neste

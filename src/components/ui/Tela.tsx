@@ -12,7 +12,8 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
-import { Pressable, View, type ScrollView } from "react-native";
+import { Pressable, StyleSheet, View, type ScrollView } from "react-native";
+import { BlurView } from "expo-blur";
 import Animated, {
   Extrapolation,
   interpolate,
@@ -41,6 +42,7 @@ import {
 
 import { Icone } from "./Icone";
 import { LuzDoAlto } from "./Sol";
+import { useTema } from "@/tema/TemaProvider";
 import { Texto } from "./Texto";
 
 /* as abas do menu de baixo (os nomes das rotas) */
@@ -64,6 +66,9 @@ type Props = {
 const titulos = new Map<string, string>();
 let antes: string[] = [];
 
+/* o fundo do tema a 80%: a barra fina deixa ver, desfocado, o que rola por baixo (#RRGGBB → #RRGGBBCC) */
+const translucido = (cor: string) => (/^#[0-9a-f]{6}$/i.test(cor) ? `${cor}CC` : cor);
+
 export function Tela({
   titulo,
   tituloBarra,
@@ -76,6 +81,7 @@ export function Tela({
   rolagem,
 }: Props) {
   const insets = useSafeAreaInsets();
+  const { cores, modo } = useTema();
   const router = useRouter();
   const nav = useNavigation();
   const rota = useRoute();
@@ -220,10 +226,24 @@ export function Tela({
           barraVisivel,
         ]}
       >
+        {/* Suave, como a barra do iPhone: o fundo do tema translúcido, com o que rola desfocado por baixo, e um fio fino
+            embaixo (antes era um bloco liso do fundo, que no escuro virava uma faixa marinho por cima do brilho e dos cartões) */}
         <View
-          className="border-b border-border bg-background"
-          style={{ paddingTop: insets.top }}
+          style={{
+            paddingTop: insets.top,
+            borderBottomWidth: StyleSheet.hairlineWidth,
+            borderBottomColor: cores.border,
+            overflow: "hidden",
+          }}
         >
+          <BlurView
+            intensity={40}
+            tint={modo === "escuro" ? "dark" : "light"}
+            style={StyleSheet.absoluteFill}
+          />
+          <View
+            style={[StyleSheet.absoluteFill, { backgroundColor: translucido(cores.background) }]}
+          />
           <View className="h-11 flex-row items-center px-2">
             <View className="flex-1 flex-row items-center">
               {voltar ? (
