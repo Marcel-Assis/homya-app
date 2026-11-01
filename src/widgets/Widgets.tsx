@@ -12,7 +12,7 @@ import { aPagarDoMes, atrasadas, faltaPagar, totalDoMes, type Vista } from '@/da
 import { meusAtivos, ordemDeHoje, progresso } from '@/dados/regras/habitos/progresso';
 import { vencimento } from '@/dados/regras/hoje';
 import { hojeStr, mesChave } from '@/lib/datas';
-import { coresDe, PALETA_PADRAO } from '@/tema/tokens';
+import { coresDe } from '@/tema/tokens';
 import { useTema } from '@/tema/TemaProvider';
 import { coresDoWidget, fotoCompras, fotoDinheiro, fotoHabito, fotoHoje, habitoW, itensTexto, type ParDeCores } from './fotos';
 import { useValoresNoWidget } from './preferencia';
@@ -32,13 +32,13 @@ export function Widgets() {
   const { dados, eu, carregando } = useDados();
   const { h, R, TR, ctxH } = useHojeDoDia();
   const d = useDadosDinheiro();
-  const { temaCor } = useTema();
+  const { paleta } = useTema();
   const [mostrar] = useValoresNoWidget();
   const ocultos = dados.perfil.ocultos || [];
 
   const cores: ParDeCores = useMemo(
-    () => ({ claro: coresDoWidget(coresDe('claro', PALETA_PADRAO, 'off', temaCor)), escuro: coresDoWidget(coresDe('escuro', PALETA_PADRAO, 'off', temaCor)) }),
-    [temaCor],
+    () => ({ claro: coresDoWidget(coresDe('claro', paleta, 'off')), escuro: coresDoWidget(coresDe('escuro', paleta, 'off')) }),
+    [paleta],
   );
 
   const fotos = useMemo(() => {
