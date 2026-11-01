@@ -22,7 +22,8 @@ test('no celular: segue a página curta só no gov.br e devolve os itens', async
   const pedir = ((u: string) => { pedidos.push(u); return resp(pedidos.length === 1 ? '<meta http-equiv="refresh" content="0; url=/nota?p=1">' : sp); }) as unknown as typeof fetch;
   const n = await notaPeloCelular('http://www4.fazenda.rj.gov.br/consultaNFCe/QRCode?p=1', pedir);
   expect(n?.items.length).toBe(3);
-  expect(pedidos).toEqual(['http://www4.fazenda.rj.gov.br/consultaNFCe/QRCode?p=1', 'http://www4.fazenda.rj.gov.br/nota?p=1']);
+  // o QR do RJ vem em http: o app pede em https (o celular barra http)
+  expect(pedidos).toEqual(['https://www4.fazenda.rj.gov.br/consultaNFCe/QRCode?p=1', 'https://www4.fazenda.rj.gov.br/nota?p=1']);
   const fora = ((u: string) => resp(u.includes('gov.br') ? '<frame src="https://exemplo.com/x">' : sp)) as unknown as typeof fetch;
   expect(await notaPeloCelular('https://www.nfce.fazenda.sp.gov.br/q?p=1', fora)).toBeNull();
   expect(await notaPeloCelular('https://www.nfce.fazenda.sp.gov.br/q?p=1', (() => Promise.reject(new Error('rede'))) as unknown as typeof fetch)).toBeNull();
