@@ -1,7 +1,8 @@
-/* Entrar com o cadastro de hoje (o mesmo do homya.app): Apple e Google num toque, no alto, ou e-mail e senha. O sol da
-   marca ao fundo, a marca e o título fino, os dois botões de um toque (a Apple primeiro, como ela pede; no iPhone, o
-   botão da própria Apple), "ou com e-mail" e o formulário numa caixa de vidro (rótulos sempre à vista, erro embaixo
-   do campo) e, no fim, o link para criar o cadastro, como no design aprovado pelo Gus em 21/10. */
+/* Entrar com o cadastro de hoje (o mesmo do homya.app): Apple e Google num toque, no alto, ou e-mail e senha. No visual
+   Suave (Gus, 01/11), como o Hoje: a luz do alto atrás da marca, o título com "Homya" na cor do nome, os dois botões de um
+   toque em pílulas cinza-claras (a Apple primeiro, como ela pede; no iPhone, o botão da própria Apple), a Divisoria
+   "ou com e-mail" e os campos direto no fundo, sem caixa (rótulos sempre à vista, erro embaixo do campo) e, no fim, o
+   link para criar o cadastro. */
 import { useCallback, useRef, useState } from 'react';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
@@ -10,7 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Captcha } from '@/components/Captcha';
 import { fraseDoCaptcha } from '@/components/captcha-comum';
 import { Logo } from '@/components/Logo';
-import { Botao, Campo, MarcaApple, MarcaGoogle, Sol, Texto, type CampoRef } from '@/components/ui';
+import { Botao, Campo, Divisoria, LuzDoAlto, MarcaApple, MarcaGoogle, Texto, type CampoRef } from '@/components/ui';
 import { appleNoAparelho, entrarComApple, entrarComGoogle, entrarComSenha, esqueciSenha } from '@/dados/entrar';
 import { configurado } from '@/dados/supabase';
 import { useTema } from '@/tema/TemaProvider';
@@ -87,17 +88,17 @@ export default function Entrar() {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 bg-background">
-      <Sol forma="tela" />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: insets.top + 64, paddingBottom: insets.bottom + 24, paddingHorizontal: 16 }}>
+      <LuzDoAlto altura={insets.top + 340} />
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: insets.top + 48, paddingBottom: insets.bottom + 32, paddingHorizontal: 16 }}>
         <View className="mb-8">
-          <Logo tamanho={40} />
+          <Logo tamanho={36} />
           <Texto estilo="chamada" className="mt-8" accessibilityRole="header">
-            {modo === 'entrar' ? 'Entre no seu' : 'Crie o seu'}{'\n'}
-            <Texto estilo="chamada" className="font-semi">
-              Homya.
+            {modo === 'entrar' ? 'Entre no seu ' : 'Crie o seu '}
+            <Texto estilo="chamada" className="text-nome">
+              Homya
             </Texto>
           </Texto>
-          <Texto estilo="detalhe" tom="suave" className="mt-2">
+          <Texto estilo="corpo" tom="suave" className="mt-2">
             Sua vida e a da sua casa, em dia.
           </Texto>
         </View>
@@ -115,22 +116,16 @@ export default function Entrar() {
             style={{ height: 50, marginBottom: 12, opacity: enviando === 'apple' ? 0.5 : 1 }}
           />
         ) : (
-          <Botao titulo="Continuar com a Apple" tipo="contorno" marca={<MarcaApple />} onPress={() => umToque('apple')} enviando={enviando === 'apple'} className="mb-3" />
+          <Botao titulo="Continuar com a Apple" tipo="suave" marca={<MarcaApple />} onPress={() => umToque('apple')} enviando={enviando === 'apple'} className="mb-3" />
         )}
-        <Botao titulo="Continuar com Google" tipo="contorno" marca={<MarcaGoogle />} onPress={() => umToque('google')} enviando={enviando === 'google'} />
+        <Botao titulo="Continuar com Google" tipo="suave" marca={<MarcaGoogle />} onPress={() => umToque('google')} enviando={enviando === 'google'} />
         {erro.social ? (
           <Texto estilo="detalhe" tom="atrasado" className="mt-3" accessibilityLiveRegion="polite">
             {erro.social}
           </Texto>
         ) : null}
-        <View className="my-6 flex-row items-center gap-3">
-          <View className="h-px flex-1 bg-border" />
-          <Texto estilo="detalhe" tom="suave">
-            ou com e-mail
-          </Texto>
-          <View className="h-px flex-1 bg-border" />
-        </View>
-        <View className="mb-6 rounded-xl border border-vidro-borda bg-vidro p-4">
+        <Divisoria titulo="ou com e-mail" className="mb-4 mt-6" />
+        <View className="mb-6">
         <Campo
           rotulo="E-mail"
           value={email}

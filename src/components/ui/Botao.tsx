@@ -1,5 +1,5 @@
 /* Botão em pílula, como na Ticto: principal (a ação da tela, no degradê da marca: FundoBrilho), contorno (a segunda
-   opção, só a borda), texto e perigo (excluir). Verbo no começo ("Salvar"). Altura de 50 px (o pequeno, 44); ao encostar, encolhe um pouco e volta com mola (Apertavel); enquanto envia, mostra o carregando e não aceita outro toque. */
+   opção, só a borda), suave (a pílula cinza-clara do Suave, para escolhas lado a lado como Apple e Google), texto e perigo (excluir). Verbo no começo ("Salvar"). Altura de 50 px (o pequeno, 44); ao encostar, encolhe um pouco e volta com mola (Apertavel); enquanto envia, mostra o carregando e não aceita outro toque. */
 import type { ReactNode } from 'react';
 import { ActivityIndicator, View, type PressableProps } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
@@ -12,11 +12,12 @@ import { Icone } from './Icone';
 import { Apertavel } from './Movimento';
 import { Texto } from './Texto';
 
-const FUNDO = { principal: 'overflow-hidden', contorno: 'border border-input bg-transparent', texto: 'bg-transparent', perigo: 'bg-transparent',
+const FUNDO = { principal: 'overflow-hidden', contorno: 'border border-input bg-transparent', suave: 'bg-card', texto: 'bg-transparent', perigo: 'bg-transparent',
 } as const;
 const TINTA: Record<keyof typeof FUNDO, Cor> = {
   principal: 'capa-texto', // o do degradê vem de useBrilho
   contorno: 'foreground',
+  suave: 'foreground', // pílula cinza-clara do Suave, como as linhas do Grupo (Apple e Google no Entrar)
   texto: 'foreground', // link em branco (preto no claro), em negrito, como o "Criar cadastro" da Ticto
   perigo: 'destructive',
 };
