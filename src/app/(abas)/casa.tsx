@@ -2,12 +2,13 @@
    (quanto cada um está em dia e o que pede ação), a lista de compras e o Dia da faxina, o "Na casa" (votações primeiro, depois o que os
    outros fizeram nos últimos 3 dias), as páginas da Casa (MaisDaCasa) e quem mora, com o convite. Pontos, meta, prêmio e liga só com
    "Pontos e ranking" ligado (gameOn do PWA). */
+import { AtalhosDaCasa } from '@/components/casa/AtalhosDaCasa';
 import { MontarCasa } from '@/components/casa/MontarCasa';
 import { PreviaDaSecao } from '@/components/previas/Previas';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { History, ListChecks, ShoppingCart, Sparkles } from 'lucide-react-native';
+import { History, ListChecks } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { IconeComodo } from '@/components/casa/IconeComodo';
@@ -16,8 +17,7 @@ import { CapaDaSemana } from '@/components/casa/CapaDaSemana';
 import { CartaoDaLiga } from '@/components/casa/CartaoDaLiga';
 import { EditarLinhasDaCasa, MaisDaCasa } from '@/components/casa/Mais';
 import { LinhaEvento } from '@/components/casa/NaCasa';
-import { Atalhos, Capa, DicaUmaVez, Divisoria, Grupo, Icone, Linha, SetaQueGira, Texto, useNovoLugar } from '@/components/ui';
-import { useDicas } from '@/dados/dicas';
+import { Capa, DicaUmaVez, Divisoria, Grupo, Icone, Linha, SetaQueGira, Texto } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCasa } from '@/dados/casa';
 import { abrirConvite, useConvite } from '@/dados/convite';
@@ -31,14 +31,12 @@ import {
   metaParaGuardar,
   naCasa,
   
-  proximaFaxina,
   resumoDoComodo,
   type CtxCasa,
   
   type Voto,
 } from '@/dados/regras/casa';
 import { useSessao } from '@/dados/sessao';
-import { diaFalado } from '@/lib/datas';
 
 const TOM_ESTADO = { atrasado: 'atrasado', hoje: 'atencao', ok: 'feito', normal: 'suave' } as const;
 
@@ -71,16 +69,12 @@ export default function Casa() {
   }, [guardar?.ws, guardar?.goal]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const { codigo: convite, mandar: convidar } = useConvite();
-  const novoCompras = useNovoLugar('dicacompras');
-  const { marcar } = useDicas();
 
   if (!casa || !ctx || !eu) return null;
   const nome = dados.casa.nome || casa.name;
   const eventos = naCasa(ctx, { compras: dados.compras, pagamentos: dados.pagamentos, contas: dados.contas, recados: dados.recados }, jogo);
   /* na Casa: o que pede o seu voto e os 2 últimos; o resto em Casa › Na casa (curadoria de espaço, 01/11) */
   const resumo = [...eventos.filter(e => e.tipo === 'voto' && e.minhaVez), ...eventos.filter(e => !(e.tipo === 'voto' && e.minhaVez)).slice(0, 2)];
-  const fax = proximaFaxina(ctx);
-  const naLista = dados.compras.filter(i => !i.checked).length;
   const abertas = dados.tarefas.filter(t => t.status === 'open').length;
   const varias = dados.membros.length > 1;
   /* casa nova (nenhuma tarefa e nada feito): a capa leva a Montar a casa, em etapas */
@@ -127,14 +121,8 @@ export default function Casa() {
 
       {/* as listas da casa primeiro: Compras e Tarefas não estão no menu, então ficam no alto da Casa, antes dos cômodos */}
       <DicaUmaVez chave="dicacompras" so="veterano" texto="A lista de compras e as tarefas da casa agora moram aqui, na Casa." />
-      <Atalhos
-        rotulo="Listas da casa"
-        itens={[
-          { icone: ShoppingCart, titulo: 'Compras', valor: naLista ? String(naLista) : undefined, aoTocar: () => (novoCompras && marcar('dicacompras'), router.navigate('/compras')) },
-          { icone: ListChecks, titulo: 'Tarefas', valor: abertas ? String(abertas) : undefined, aoTocar: () => router.navigate({ pathname: '/tarefas', params: { de: 'casa' } }) },
-          { icone: Sparkles, titulo: 'Faxina', valor: fax ? diaFalado(fax.due_date, ctx.hoje) : undefined, aoTocar: () => setFaxina(true) },
-        ]}
-      />
+      {/* os atalhos que a pessoa escolhe (Gus 01/11), Compras, Tarefas e Faxina por padrão; "Editar" no fim da fileira */}
+      <AtalhosDaCasa ctx={ctx} aoFaxina={() => setFaxina(true)} />
 
       <Comodos vazio={nova} ctx={ctx} podeCasa={podeCasa} aoAbrir={id => (id === 'novo' ? setComodo(id) : router.navigate({ pathname: '/comodo/[id]', params: { id } }))} />
 
