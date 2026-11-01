@@ -90,7 +90,7 @@ export default function Hoje() {
   const bloco = useBlocosDoHoje();
   const passos = usePrimeirosPassos();
   const focoEu = useFocoEu();
-  /* o resultado da liga da semana que fechou, uma vez (Gus, 01/11) */
+  /* o fechamento do mês da liga, uma vez (Gus, 01/11) */
   const [resultado, fecharResultado] = useResultadoDaLiga();
   const [alvo, setAlvo] = useState<AlvoTarefa>(null);
   const [comp, setComp] = useState<AlvoCompromisso>(null);

@@ -70,7 +70,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'faxina', titulo: 'Dia da faxina', onde: 'Casa', palavras: 'faxina limpeza geral mutirao dividir comodos', ir: { rota: '/casa?abrir=faxina' }, parte: 'casa' },
   { id: 'comodos', titulo: 'Cômodos', onde: 'Casa', palavras: 'comodos comodo cozinha banheiro quarto sala lavanderia quem mexe', ir: { rota: '/casa' }, parte: 'casa' },
   { id: 'regras', titulo: 'Regras da casa', onde: 'Casa › Mural', palavras: 'regras combinados acordos convivencia', ir: { rota: '/casa/mural' }, parte: 'casa' },
-  { id: 'liga', titulo: 'Liga e ranking', onde: 'Casa › Pontos e prêmios', palavras: 'liga ranking subir cair divisao competir outras casas', ir: { rota: '/casa/pontos' }, parte: 'casa' },
+  { id: 'liga', titulo: 'Liga e ranking', onde: 'Casa › Pontos e prêmios', palavras: 'liga ranking subir divisao elo temporada mes lenda bronze competir outras casas', ir: { rota: '/casa/pontos' }, parte: 'casa' },
   { id: 'convite', titulo: 'Convidar para a casa', onde: 'Casa', palavras: 'convidar convite chamar morar junto entrar codigo link', ir: { rota: '/casa?abrir=convite' }, parte: 'casa' },
   { id: 'moradores', titulo: 'Quem mora', onde: 'Casa', palavras: 'moradores pessoas membros quem mora responsavel dependente codigo da casa', ir: { rota: '/casa/moradores' }, parte: 'casa' },
   { id: 'nacasa', titulo: 'Na casa', onde: 'Casa', palavras: 'atividade o que aconteceu feito por quem votacao historico da casa', ir: { rota: '/casa/atividade' }, parte: 'casa' },

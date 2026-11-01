@@ -1,0 +1,80 @@
+/* A liga mensal (Gus, 01/11): a liga sai da média de pontos por morador no mês, vale desde o primeiro dia e sem outras casas,
+   e recomeça no Bronze no dia 1 (house_ranking e close_house_month, v169) */
+import { dicaDaLiga, fraseDaLiga, ligaLigada, MARCAS, paraSubir, textoDoMes, trilha, zonas, type CasaNaLiga, type Ranking } from '../src/dados/regras/ligas';
+
+const casa = (pos: number, pts: number, me = false): CasaNaLiga => ({ pos, id: 'c' + pos, name: `Casa ${pos}`, avatar: null, frame: null, title: null, harmony: null, lg: 2, pts, active: 2, members: 2, me });
+const R = (o: Partial<Ranking> = {}): Ranking => ({
+  ws: '2026-11-01',
+  ends_at: '2026-12-01T03:00:00Z',
+  league: 2,
+  best: 2,
+  public: true,
+  up: 0,
+  down: 0,
+  mix: null,
+  reached: { 1: '2026-11-03', 2: '2026-11-06' },
+  rows: [casa(1, 150), casa(2, 120, true), casa(3, 101)],
+  houses: 3,
+  pts: 120,
+  marks: MARCAS,
+  since: '2026-11-06',
+  ...o,
+});
+
+test('liga desde o começo: com o placar ligado, mesmo sem tarefa feita e morando sozinho(a)', () => {
+  expect(ligaLigada({ jogo: true, flagRanking: true })).toBe(true);
+  expect(ligaLigada({ jogo: false, flagRanking: true })).toBe(false);
+  expect(ligaLigada({ jogo: true, flagRanking: false })).toBe(false);
+});
+
+test('a Lenda cabe num mês: 1000 pts por morador, uns 33 por dia', () => {
+  expect(MARCAS).toHaveLength(10);
+  expect(MARCAS[9]).toBe(1000);
+  expect(MARCAS[9] / 30).toBeLessThan(34);
+  expect(MARCAS.every((m, i) => !i || m > MARCAS[i - 1])).toBe(true);
+});
+
+test('quanto falta para a próxima liga', () => {
+  expect(paraSubir(R())).toEqual({ prox: 3, marca: 180, falta: 60 });
+  expect(paraSubir(R({ league: 9, pts: 1200 }))).toBeNull();
+});
+
+test('a frase do cartão: a posição só com outras casas, e o topo na Lenda', () => {
+  expect(fraseDaLiga(R()).texto).toBe('2º · +60 pts para a Esmeralda');
+  expect(fraseDaLiga(R({ rows: [casa(1, 120, true)], houses: 1 })).texto).toBe('+60 pts para a Esmeralda');
+  expect(fraseDaLiga(R({ public: false })).texto).toBe('+60 pts para a Esmeralda');
+  expect(fraseDaLiga(R({ league: 0, pts: 0, rows: [casa(1, 0, true)] })).texto).toBe('Conclua uma tarefa para começar a subir');
+  expect(fraseDaLiga(R({ league: 9, pts: 1100 })).estado).toBe('feito');
+  expect(fraseDaLiga(null).texto).toBe('Carregando a liga…');
+});
+
+test('a dica fala da marca e do reset', () => {
+  expect(dicaDaLiga(R())).toBe('A casa tem 120 pts por morador neste mês. Mais 60 e ela chega à Esmeralda.');
+  expect(dicaDaLiga(R({ league: 0, pts: 0 }))).toBe('Conclua tarefas para pontuar. Com 40 pts por morador neste mês, a casa chega à Prata.');
+  expect(dicaDaLiga(R({ league: 9, pts: 1000 }))).toMatch(/voltam para o Bronze/);
+});
+
+test('as casas da liga numa lista só, sem zona de queda', () => {
+  const z = zonas(R());
+  expect(z).toHaveLength(1);
+  expect(z[0].texto).toBe('Na Liga Ouro neste mês');
+  expect(z[0].casas.map(r => r.pos)).toEqual([1, 2, 3]);
+});
+
+test('a trilha: as ligas do mês com a marca de cada uma', () => {
+  const t = trilha(R(), d => d.slice(8) + '/' + d.slice(5, 7));
+  expect(t.map(x => `${x.nome}:${x.estado}:${x.sub}`).slice(-4)).toEqual([
+    'Esmeralda:bloqueada:Próxima: 180 pts por morador',
+    'Ouro:atual:Desde 06/11',
+    'Prata:feita:Conquistada em 03/11',
+    'Bronze:feita:Conquistada neste mês',
+  ]);
+  expect(t[0].sub).toBe('1000 pts por morador: o topo do mês');
+});
+
+test('o fechamento do mês', () => {
+  const [t, f] = textoDoMes({ month: '2026-10-01', league: 5, pos: 2, houses: 6, pts: 420 }, 'outubro');
+  expect(t).toBe('Em outubro, a casa chegou à Liga Rubi');
+  expect(f).toMatch(/^Terminou em 2º entre 6 casas da liga, com 420 pts por morador\./);
+  expect(textoDoMes({ month: '2026-10-01', league: 9, pos: null, houses: null, pts: 1010 }, 'outubro')[0]).toBe('Em outubro, a casa chegou à Lenda');
+});
