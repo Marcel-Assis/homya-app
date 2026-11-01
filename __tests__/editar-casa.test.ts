@@ -45,3 +45,9 @@ test('grava só o que mudou; nome vazio é erro do campo', () => {
   ]);
   expect(mudancasDaCasa(antes, { avatar: '', nome: '  ', titulo: null, moldura: null, publica: true })[1]).toMatch(/Dê um nome/);
 });
+
+test('Liberar tudo (admin): todo título e toda borda da casa valem', () => {
+  expect(TITULOS.every(t => tituloLiberado(t[0], L({ tudo: true })))).toBe(true);
+  expect(MOLDURAS.every(m => molduraLiberada(m[0], L({ tudo: true })))).toBe(true);
+  expect(MOLDURAS.every(m => molduraLiberada(m[0], L()))).toBe(false);
+});
