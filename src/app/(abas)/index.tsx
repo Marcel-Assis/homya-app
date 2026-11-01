@@ -44,6 +44,7 @@ import { useTarefas } from '@/dados/tarefas';
 import { LinhaBloco, concluirBloco } from '@/components/tarefas/LinhaBloco';
 import { Abre, Anel, CaixaDoIcone, Capa, EtiquetaNovoLugar, Grupo, Icone, Linha, LinhaItem, SetaQueGira, Texto, useAviso, useNovoLugar } from '@/components/ui';
 import { OQueMudou } from '@/components/hoje/OQueMudou';
+import { AvisoInstalar } from '@/components/hoje/Instalar';
 import { useDicas } from '@/dados/dicas';
 import { Tela } from '@/components/ui/Tela';
 import { pedidosDoHoje } from '@/dados/regras/pedidos';
@@ -313,6 +314,8 @@ export default function Hoje() {
         <DiaEscolhido dia={outroDia} aoHoje={() => setDiaSel(null)} aoTarefa={(t, d) => setAlvo({ t, dia: d })} aoCompromisso={(e, d) => setComp({ e, dia: d })} />
       ) : (
         <>
+          {/* na web do celular: instalar na tela inicial, ou trocar o ícone do Homya antigo (some no X, por um tempo) */}
+          <AvisoInstalar />
           {/* 1. O resumo do dia (Gus, 25/10): quanto do seu dia já foi feito, num anel, e o que ainda espera você */}
           <Capa className="mb-6" rotulo="Seu dia">
             <View className="flex-row items-center gap-4">

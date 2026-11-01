@@ -2,7 +2,10 @@
    Só no site publicado: no `expo start` (desenvolvimento), a cópia guardada atrapalharia ver a mudança na hora. */
 import { Platform } from 'react-native';
 
+import { marcarAbertura } from './instalar';
+
 export function registrarPwa() {
+  marcarAbertura(); // de qual ícone a pessoa abriu e o "Instalar app" do Chrome (dados/instalar.ts)
   if (Platform.OS !== 'web' || __DEV__ || typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
   const registrar = () => navigator.serviceWorker.register('/sw.js').catch(() => {});
   if (document.readyState === 'complete') registrar();

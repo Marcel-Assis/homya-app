@@ -4,7 +4,7 @@
   "short_name": "Homya",
   "description": "Suas tarefas, compras, contas e hábitos, e os da casa onde você mora, num lugar só",
   "lang": "pt-BR",
-  "start_url": "/",
+  "start_url": "/?icone=novo",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
