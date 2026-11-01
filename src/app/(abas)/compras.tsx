@@ -241,7 +241,7 @@ function ListaMercado() {
         sugerir={t => sugestoesAoDigitar(dados.frequentes, dados.compras, t).map(f => ({ id: f.id, titulo: f.title, qtd: f.quantity }))}
         extra={
           <Pressable accessibilityRole="button" accessibilityLabel="Ler o código de barras" onPress={() => setCodigo(true)} className="h-11 w-11 items-center justify-center rounded-full active:bg-accent">
-            <Icone icone={ScanBarcode} tamanho={22} />
+            <Icone icone={ScanBarcode} tamanho={22} cor="destaque" />
           </Pressable>
         }
       />

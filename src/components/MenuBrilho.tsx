@@ -174,7 +174,7 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
                 <IconeHomya nome={ICONE[nomeRota]} aberta={aberta} tamanho={24} />
                 {nova ? <View className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-background bg-primary" /> : null}
               </Pulo>
-              <Texto className={cn('text-micro', aberta ? 'font-semi text-foreground' : 'font-media text-muted-foreground')} numberOfLines={1}>
+              <Texto className={cn('text-micro', aberta ? 'font-semi text-primary' : 'font-media text-muted-foreground')} numberOfLines={1}>
                 {nome}
               </Texto>
               {null}

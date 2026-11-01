@@ -1,87 +1,67 @@
-/* Os ícones próprios do menu, no desenho do símbolo H: forma cheia, um canto cortado a 45° e raio pequeno.
-   O Hoje é o H do símbolo (pedido do Gus, 21/10; sem a caixa desde 26/10). Sempre a forma cheia: aberta, com o degradê frio da marca; fechada, em cinza (Gus, 26/10). */
-import { useId } from 'react';
-import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+/* Os ícones do menu de baixo, no traço da identidade Suave (Gus, 01/11): o mesmo traço de 2 px, pontas e cantos redondos,
+   do Lucide que o resto do app usa, no lugar das formas cheias e escuras do estilo Ticto. Fechada, o traço em cinza;
+   aberta, o traço na cor de destaque com o miolo em tom sobre tom (a cor a 16%), sem degradê.
+   O Hoje continua o H do símbolo (Gus, 21/10), agora só o contorno. */
+import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 
 import { SIMBOLO_H } from '@/components/Logo';
 import { useTema } from '@/tema/TemaProvider';
 
 export type NomeIcone = 'hoje' | 'eu' | 'metas' | 'casa' | 'dinheiro' | 'mais';
 
-/* de: um degradê próprio para o desenho (o + do menu) */
-/* o tamanho de cada desenho no quadro de 24 (Gus, 31/10: o menu parecia desalinhado): todos com o centro em 12 e cerca de 18 de altura,
-   para ficarem na mesma linha e com o mesmo peso. Medido no print do menu; cada matriz encolhe ou move só o desenho que fugia */
-const AJUSTE: Partial<Record<NomeIcone, string>> = {
-  /* a bandeira tinha 19 de altura e o peso à esquerda (o mastro): encolhe e vai um pouco para a direita */
-  metas: 'matrix(0.947 0 0 0.947 1.22 0.64)',
-  /* a casa, com o contorno, passava de 18,8 e ficava baixa */
-  casa: 'matrix(0.957 0 0 0.957 0.52 0.13)',
-  /* a carteira ficava meio ponto abaixo e à direita */
-  dinheiro: 'matrix(1 0 0 1 -0.3 -0.45)',
-};
-/* o H do símbolo com 17 de altura no quadro de 24 (antes 16,4, o menor do menu), centrado em 12 */
-const QUADRO_H = '10.5 10.5 79 79';
-type Props = { nome: NomeIcone; aberta?: boolean; tamanho?: number; cor?: string; de?: [string, string] | null };
+/* o H do símbolo com uns 17 de altura no quadro de 24, com folga para o traço */
+const QUADRO_H = '8 8 84 84';
+/* 2 px no quadro de 24 = 7 no quadro do H (84) */
+const TRACO_H = 7;
+type Props = { nome: NomeIcone; aberta?: boolean; tamanho?: number; cor?: string };
 
-export function IconeHomya({ nome, aberta = false, tamanho = 24, cor, de }: Props) {
+export function IconeHomya({ nome, aberta = false, tamanho = 24, cor }: Props) {
   const { cores } = useTema();
-  const id = useId().replace(/:/g, '');
-  const tinta = cor ?? cores['muted-foreground'];
-  /* sempre cheios, como no menu do iPhone (Gus, 26/10): aberta, o degradê; fechada, a cor do texto. O vazado (a porta, o fecho da carteira) usa o fundo */
-  const cheio = aberta ? `url(#${id})` : tinta;
-  const traco = 'none';
-  const corte = cores.background;
-  const grad = (
-    <Defs>
-      <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0">
-        <Stop offset="0" stopColor={de ? de[0] : cores.primary} />
-        <Stop offset="1" stopColor={de ? de[1] : cores.primary} />
-      </LinearGradient>
-    </Defs>
-  );
-  /* o Hoje é o H do símbolo, sem a caixa em volta (Gus, 26/10): a caixa fazia dele o único ícone com moldura e miolo cheio.
-     Aba fechada, o H cheio em cinza (o só traço ficou estranho, Gus 26/10); aberta, cheio no degradê */
+  const tinta = cor ?? (aberta ? cores.primary : cores['muted-foreground']);
+  /* o miolo da aba aberta: a mesma cor, bem clara (tom sobre tom) */
+  const miolo = aberta ? tinta : 'none';
+  const p = { stroke: tinta, strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
+  const m = { fill: miolo, fillOpacity: 0.16, stroke: 'none' };
   if (nome === 'hoje')
     return (
       <Svg width={tamanho} height={tamanho} viewBox={QUADRO_H}>
-        {grad}
-        <Path d={SIMBOLO_H} fill={aberta ? cheio : tinta} />
+        <Path d={SIMBOLO_H} {...p} strokeWidth={TRACO_H} fill={miolo} fillOpacity={0.16} />
       </Svg>
     );
-  const p = { fill: cheio, stroke: traco, strokeWidth: 1.7, strokeLinejoin: 'round' as const };
   return (
     <Svg width={tamanho} height={tamanho} viewBox="0 0 24 24">
-      {grad}
-      <G transform={AJUSTE[nome]}>
-        {nome === 'eu' ? (
-          <>
-            <Circle cx={12} cy={7.6} r={4.3} {...p} />
-            <Path d="M3.5 21v-.8A6.2 6.2 0 0 1 9.7 14h4.1l6.7 6.7V21Z" {...p} />
-          </>
-        ) : nome === 'casa' ? (
-          <>
-            {/* a casa de cantos macios, com a porta vazada (Gus, 26/10) */}
-            <Path d="M3.5 10.6 12 4l8.5 6.6V19a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z" {...p} stroke={cheio} strokeWidth={1.6} />
-            <Rect x={9.6} y={14.2} width={4.8} height={7.6} rx={1.6} fill={corte} />
-          </>
-        ) : nome === 'metas' ? (
-          <>
-            {/* a bandeira no alto do caminho (Metas, Gus 30/10): o mastro e o pano com o corte em V */}
-            <Rect x={4} y={2.5} width={2.4} height={19} rx={1.2} fill={cheio} />
-            <Path d="M7.4 4h11a1 1 0 0 1 .8 1.6L16.6 9.2l2.6 3.6a1 1 0 0 1-.8 1.6h-11Z" {...p} />
-          </>
-        ) : nome === 'dinheiro' ? (
-          <>
-            {/* a carteira, com o fecho vazado (Gus, 26/10) */}
-            <Path d="M5 4.5h11.5a1.5 1.5 0 0 1 1.5 1.5v1.5H5.5a1 1 0 0 0 0 2H19a2 2 0 0 1 2 2V18a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18V6.5a2 2 0 0 1 2-2Z" {...p} />
-            <Rect x={14.5} y={12.2} width={7.5} height={5} rx={2.5} fill={corte} />
-            <Circle cx={17} cy={14.7} r={1.2} fill={cheio} />
-          </>
-        ) : (
-          /* o + em traço de pontas redondas (Gus, 26/10) */
-          <Path d="M12 5v14M5 12h14" fill="none" stroke={de ? `url(#${id})` : tinta} strokeWidth={2.6} strokeLinecap="round" />
-        )}
-      </G>
+      {nome === 'eu' ? (
+        /* a pessoa (o User do Lucide) */
+        <G>
+          <Circle cx={12} cy={8} r={4.5} {...m} />
+          <Circle cx={12} cy={8} r={4.5} {...p} />
+          <Path d="M19.5 21v-1.5a4.5 4.5 0 0 0-4.5-4.5H9a4.5 4.5 0 0 0-4.5 4.5V21" {...p} />
+        </G>
+      ) : nome === 'casa' ? (
+        /* a casa com a porta (o House do Lucide) */
+        <G>
+          <Path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" {...m} />
+          <Path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" {...p} />
+          <Path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" {...p} />
+        </G>
+      ) : nome === 'metas' ? (
+        /* a bandeira (o Flag do Lucide) */
+        <G>
+          <Path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" {...m} />
+          <Path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" {...p} />
+          <Path d="M4 22v-7" {...p} />
+        </G>
+      ) : nome === 'dinheiro' ? (
+        /* a carteira (o Wallet do Lucide) */
+        <G>
+          <Rect x={3} y={5} width={18} height={15} rx={2} {...m} />
+          <Path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h14a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" {...p} />
+          <Path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" {...p} />
+        </G>
+      ) : (
+        /* o + em traço de pontas redondas (Gus, 26/10) */
+        <Path d="M12 5v14M5 12h14" fill="none" stroke={tinta} strokeWidth={2.6} strokeLinecap="round" />
+      )}
     </Svg>
   );
 }
