@@ -7,7 +7,7 @@ import { PreviaDaSecao } from '@/components/previas/Previas';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ListChecks, ShoppingCart, Sparkles } from 'lucide-react-native';
+import { History, ListChecks, ShoppingCart, Sparkles } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { IconeComodo } from '@/components/casa/IconeComodo';
@@ -16,7 +16,7 @@ import { CapaDaSemana } from '@/components/casa/CapaDaSemana';
 import { CartaoDaLiga } from '@/components/casa/CartaoDaLiga';
 import { EditarLinhasDaCasa, MaisDaCasa } from '@/components/casa/Mais';
 import { LinhaEvento } from '@/components/casa/NaCasa';
-import { Atalhos, Capa, DicaUmaVez, Divisoria, Grupo, Icone, SetaQueGira, Texto, useNovoLugar } from '@/components/ui';
+import { Atalhos, Capa, DicaUmaVez, Divisoria, Grupo, Icone, Linha, SetaQueGira, Texto, useNovoLugar } from '@/components/ui';
 import { useDicas } from '@/dados/dicas';
 import { Tela } from '@/components/ui/Tela';
 import { useCasa } from '@/dados/casa';
@@ -139,10 +139,14 @@ export default function Casa() {
       <Comodos vazio={nova} ctx={ctx} podeCasa={podeCasa} aoAbrir={id => (id === 'novo' ? setComodo(id) : router.navigate({ pathname: '/comodo/[id]', params: { id } }))} />
 
       {eventos.length ? (
-        <Grupo rotulo="Na casa" acao={eventos.length > resumo.length ? { titulo: 'Ver tudo', rotulo: `Ver tudo o que aconteceu na casa (${eventos.length})`, aoTocar: () => router.push('/casa/atividade') } : undefined}>
+        <Grupo rotulo="Na casa">
           {resumo.map(e => (
             <LinhaEvento key={e.id} e={e} ctx={ctx} aoVotar={setVoto} />
           ))}
+          {/* "Ver tudo" numa linha no fim do bloco: à direita do título, o + flutuante cobria */}
+          {eventos.length > resumo.length ? (
+            <Linha icone={History} titulo="Ver tudo" valor={`${eventos.length}`} rotuloAcessivel={`Ver tudo o que aconteceu na casa (${eventos.length})`} aoTocar={() => router.push('/casa/atividade')} />
+          ) : null}
         </Grupo>
       ) : null}
 
