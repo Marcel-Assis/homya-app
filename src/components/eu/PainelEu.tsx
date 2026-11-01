@@ -21,7 +21,7 @@ import { CartaoNotas } from './CartaoNotas';
 import { brl, curto, deYmd, somarDias } from '@/lib/datas';
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
-import { coresDe, degradeDe, type Cor } from '@/tema/tokens';
+import { degradeDe, type Cor } from '@/tema/tokens';
 
 const MOVER = ['run', 'gym'];
 /* os que o anel abre (o primeiro de Mover e o sono) não ganham cartão; o segundo de Mover (o treino de quem também corre) ganha,
@@ -57,10 +57,9 @@ export function PainelEu({ ativos, c, aoAbrir, aoRespirar, aoLutar }: Props) {
   );
 }
 
-/* os três anéis, na capa: cores dos gráficos do tema escuro (a capa é preta nos dois temas) */
+/* os três anéis, na capa: as cores do gráfico do tema aberto (a capa é clara no claro e escura no escuro desde o Suave) */
 function Aneis({ ativos, c, aoAbrir }: { ativos: Habito[]; c: Ctx; aoAbrir: (id: string) => void }) {
-  const { paleta, temaCor } = useTema();
-  const k = coresDe('escuro', paleta, 'off', temaCor);
+  const { cores: k } = useTema();
   /* no alvo: o que bateu o alvo do período (o estudo em 0 de 2h não conta como feito) */
   const feitos = ativos.filter(g => noAlvo(g, c)).length;
   const mov = ativos.filter(g => MOVER.includes(g.kind));
@@ -130,9 +129,13 @@ function Aneis({ ativos, c, aoAbrir }: { ativos: Habito[]; c: Ctx; aoAbrir: (id:
               accessibilityRole={l.id ? 'button' : undefined}
               accessibilityLabel={`${l.nome}: ${l.valor}${l.per ? `, ${l.per}` : ''}`}
               className="active:opacity-70">
-              <Texto estilo="rotulo" style={{ color: l.cor }}>
-                {l.nome}
-              </Texto>
+              {/* a cor do anel vai na bolinha (3:1), e o nome fica em cinza (4,5:1): letra de 13 px na cor do gráfico não passa no AA */}
+              <View className="flex-row items-center gap-1.5">
+                <View className="h-2 w-2 rounded-full" style={{ backgroundColor: l.cor }} />
+                <Texto estilo="rotulo" tom="suave">
+                  {l.nome}
+                </Texto>
+              </View>
               {/* o valor dos Hábitos já está no centro do anel: aqui, só o nome e o "no alvo" */}
               {l.id ? (
                 <Texto estilo="botao" className="text-capa-texto" numberOfLines={1}>

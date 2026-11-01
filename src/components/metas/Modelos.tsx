@@ -420,8 +420,8 @@ function PaginaModelo({
           value={p.on}
           onValueChange={v => mudar(i, { on: v })}
           trackColor={{ true: cores.destaque, false: cores.input }}
-          thumbColor={cores['sobre-cor']}
-          {...({ activeThumbColor: cores['sobre-cor'] } as object)}
+          thumbColor={cores['primary-foreground']}
+          {...({ activeThumbColor: cores['primary-foreground'] } as object)}
         />
       </View>
     );

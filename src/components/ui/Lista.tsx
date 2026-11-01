@@ -151,13 +151,13 @@ export function LinhaChave({ titulo, icone, ligado, aoMudar }: { titulo: string;
       className="min-h-toque flex-row items-center gap-3 px-4 py-2">
       {icone ? <IconeTile icone={icone} /> : null}
       <Texto className="flex-1">{titulo}</Texto>
-      {/* a bolinha branca nos dois temas, como no iPhone (o verde-água era o padrão do navegador; Gus 22/10); o trilho na cor da paleta */}
+      {/* a bolinha na cor do texto do botão (branca no claro, escura no escuro), para ter 3:1 sobre o trilho ligado e o desligado (AA); o trilho na cor da paleta */}
       <Switch
         value={ligado}
         onValueChange={aoMudar}
         trackColor={{ true: cores.destaque, false: cores.input }}
-        thumbColor={cores['sobre-cor']}
-        {...({ activeThumbColor: cores['sobre-cor'] } as object)}
+        thumbColor={cores['primary-foreground']}
+        {...({ activeThumbColor: cores['primary-foreground'] } as object)}
         importantForAccessibility="no"
       />
     </Pressable>

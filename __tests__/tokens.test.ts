@@ -30,6 +30,36 @@ describe.each(MODOS)('tema %s', modo => {
     expect(contraste(c.foreground, c.background)).toBeGreaterThanOrEqual(4.5);
     expect(contraste(c['muted-foreground'], c.card)).toBeGreaterThanOrEqual(4.5);
     expect(contraste(c['secondary-foreground'], c.secondary)).toBeGreaterThanOrEqual(4.5);
+    /* a bolinha da chave (primary-foreground) sobre o trilho ligado e o desligado: 3:1 (componente de interface) */
+    expect(contraste(c['primary-foreground'], c.input)).toBeGreaterThanOrEqual(3);
+  });
+});
+
+/* AA no resto do tema (Gus 01/11): texto normal 4,5:1, texto grande (o nome do alto, o número do cartão) 3:1, e o que se toca ou
+   desenha informação (borda do campo, círculo de marcar, barra, anel, ícone) 3:1 sobre o fundo, o cartão e a trilha */
+describe.each(MODOS)('AA no tema %s', modo => {
+  const c = coresDe(modo, 'indigo');
+  const fundos = [c.background, c.card, c.capa];
+  test('texto normal: cinza e texto sobre o fundo, o cartão e o brilho do alto', () => {
+    for (const f of [...fundos, c['luz-1'], c['luz-2'], c['luz-3']]) {
+      expect(contraste(c.foreground, f)).toBeGreaterThanOrEqual(4.5);
+      expect(contraste(c['muted-foreground'], f)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+  test('texto grande: o nome do alto sobre o fundo e o brilho', () => {
+    for (const f of [c.background, c['luz-1'], c['luz-2'], c['luz-3']]) expect(contraste(c.nome, f)).toBeGreaterThanOrEqual(3);
+  });
+  test('borda do que se toca (input) sobre o fundo e o cartão', () => {
+    for (const f of fundos) expect(contraste(c.input, f)).toBeGreaterThanOrEqual(3);
+  });
+  test('gráfico, pessoa e brilho: 3:1 sobre o fundo, o cartão e a trilha', () => {
+    const cores = ['grafico-1', 'grafico-2', 'grafico-3', 'grafico-4', 'grafico-5', 'premio', 'brilho-1', 'brilho-2', 'brilho-3', 'brilho-4',
+      'pessoa-1', 'pessoa-2', 'pessoa-3', 'pessoa-4', 'pessoa-5', 'pessoa-6'] as const;
+    for (const k of cores) for (const f of [...fundos, c.muted]) expect(contraste(c[k], f)).toBeGreaterThanOrEqual(3);
+  });
+  test('o ícone do botão do cartão (primary-foreground) sobre o degradê do gráfico', () => {
+    for (const k of ['grafico-1', 'grafico-2', 'grafico-3', 'grafico-4'] as const)
+      for (const x of degradeDe(c, k)) expect(contraste(c['primary-foreground'], x)).toBeGreaterThanOrEqual(3);
   });
 });
 
@@ -49,8 +79,8 @@ describe.each(MODOS)('daltonismo no tema %s', modo => {
   });
 });
 
-/* temas de cor (Eu › Aparência › Cores): a mesma estrutura do Homya, com as cores próprias. O destaque passa no AA, o texto do
-   botão principal passa no início do degradê (onde fica o texto), e os quatro degradês do gráfico saem das cores do tema */
+/* temas de cor (Eu › Aparência › Cores): a mesma estrutura do Homya, com as cores próprias. O destaque passa no AA (o botão principal
+   é liso, na cor de destaque, desde o Suave), e os quatro degradês do gráfico saem das cores do tema */
 describe.each(MODOS)('temas de cor no tema %s', modo => {
   test.each(TEMAS_COR.map(t => t.id))('%s', id => {
     const t = TEMAS_COR.find(x => x.id === id)!;
@@ -60,9 +90,10 @@ describe.each(MODOS)('temas de cor no tema %s', modo => {
     expect(contraste(c.destaque, c.card)).toBeGreaterThanOrEqual(4.5);
     expect(contraste(c.primary, c['primary-foreground'])).toBeGreaterThanOrEqual(4.5);
     expect(contraste(c['secondary-foreground'], c.secondary)).toBeGreaterThanOrEqual(4.5);
-    expect(contraste(c[t.tinta], c['brilho-1'])).toBeGreaterThanOrEqual(4.5);
-    expect(degradeDe(c, 'grafico-1')).toEqual([t.brilho[0], t.brilho[1]]);
-    expect(degradeDe(c, 'grafico-2')).toEqual([t.brilho[1], t.brilho[3]]);
+    /* o Homya tem um brilho por modo; os outros temas, o mesmo nos dois */
+    const b = id === 'homya' ? [c['brilho-1'], c['brilho-2'], c['brilho-3'], c['brilho-4']] : t.brilho;
+    expect(degradeDe(c, 'grafico-1')).toEqual([b[0], b[1]]);
+    expect(degradeDe(c, 'grafico-2')).toEqual([b[1], b[3]]);
     if (id === 'homya') expect(c).toEqual(coresDe(modo, 'indigo'));
   });
 });

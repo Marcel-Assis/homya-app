@@ -1,7 +1,7 @@
 /* Tokens do design system do Homya: a única fonte das cores do app.
    Todas as cores vêm do brand book da Ticto (pedido do Gus, 21/10): preto, #545454, #9E9E9E e branco na base
    ("New Ticto" escuro até 75% da tela, "Bright Ticto" claro até 25%), e as cores da marca: índigo #501BE3/#5D1AFF,
-   magenta #D939BD, ameixa #4D0F66 e laranja #FF9129. O rosa saiu de vez (Gus, 21/10): lembrava o app antigo.
+   magenta #DB44C1, ameixa #4D0F66 e laranja #FF9129. O rosa saiu de vez (Gus, 21/10): lembrava o app antigo.
    Onde a cor da marca não passa no contraste AA sobre o fundo, usamos a mesma cor mais clara (no escuro) ou mais
    fechada (no claro); o teste de tokens confere.
    Regra 60-30-10: 60% fundo, 30% superfícies e texto, 10% a cor de destaque, só no que se toca. primary é o botão
@@ -15,8 +15,8 @@ export const PALETA_PADRAO: Paleta = 'indigo';
 
 /* a cor de destaque de cada paleta, no claro e no escuro */
 export const PALETAS: { id: Paleta; nome: string; claro: string; escuro: string }[] = [
-  { id: 'indigo', nome: 'Lilás', claro: '#5B63E8', escuro: '#8C93FF' },
-  { id: 'magenta', nome: 'Magenta', claro: '#A8248F', escuro: '#D939BD' },
+  { id: 'indigo', nome: 'Lilás', claro: '#545CE7', escuro: '#8C93FF' },
+  { id: 'magenta', nome: 'Magenta', claro: '#A8248F', escuro: '#DB44C1' },
   { id: 'laranja', nome: 'Laranja', claro: '#A85400', escuro: '#FF9129' },
   { id: 'ameixa', nome: 'Ameixa', claro: '#4D0F66', escuro: '#C98BE6' },
   { id: 'grafite', nome: 'Grafite', claro: '#545454', escuro: '#FFFFFF' },
@@ -27,7 +27,7 @@ export const CORES = [
   'muted', 'muted-foreground', 'accent', 'accent-foreground', 'border', 'input', 'ring', 'destructive', 'destructive-foreground',
   'warning', 'success', 'pessoa-1', 'pessoa-2', 'pessoa-3', 'pessoa-4', 'pessoa-5', 'pessoa-6',
   'grafico-1', 'grafico-2', 'grafico-3', 'grafico-4', 'grafico-5', 'premio', 'brilho-1', 'brilho-2', 'brilho-3', 'brilho-4', 'vidro', 'vidro-borda', 'capa', 'capa-texto',
-  'nome', 'sobre-cor', 'luz-1', 'luz-2', 'luz-3',
+  'nome', 'luz-1', 'luz-2', 'luz-3',
 ] as const;
 export type Cor = (typeof CORES)[number];
 export type Cores = Record<Cor, string>;
@@ -37,7 +37,11 @@ export type Cores = Record<Cor, string>;
    o fundo escuro do sol; nunca sozinho na tela */
 /* capa: o cartão preto com o sol (sempre preto, como a capa do brand book); vidro: o fundo translúcido do menu e da caixa do Entrar */
 /* Suave (Gus, 01/11): os degradês viram tons do lilás (1 → 2) e do pêssego (2 → 4), sem o magenta da Ticto */
-const BRILHO = { 'brilho-1': '#9AA3F5', 'brilho-2': '#5B63E8', 'brilho-3': '#C4CEFF', 'brilho-4': '#F2A07B' };
+/* o brilho de cada modo (AA, Gus 01/11): no claro, escuro o bastante para a letra branca do avatar (4,5:1) e para a barra e o anel
+   sobre o cartão (3:1); no escuro, claro o bastante para a letra escura e para o cartão escuro */
+const BRILHO_CLARO = { 'brilho-1': '#5862F1', 'brilho-2': '#545CE7', 'brilho-3': '#845AD8', 'brilho-4': '#BA5523' };
+const BRILHO_ESCURO = { 'brilho-1': '#9AA3F5', 'brilho-2': '#8C93FF', 'brilho-3': '#C4CEFF', 'brilho-4': '#F2A07B' };
+const BRILHO = BRILHO_CLARO;
 
 /* o degradê de cada cor do gráfico, para o que mostra progresso (barras, anéis, gráfico de barras): só os dois da marca,
    o frio (índigo → magenta) e o quente (magenta → laranja), às vezes ao contrário; a ponta é a cor que fica na memória */
@@ -66,27 +70,29 @@ export const BRILHO_DO_BOTAO: Record<Paleta, { de: [Cor, Cor]; tinta: 'capa-text
 const BASE: Record<Modo, Cores> = {
   claro: {
     background: '#FFFFFF', foreground: '#14141A', card: '#F4F4F7', 'card-foreground': '#14141A',
-    primary: '#5B63E8', 'primary-foreground': '#FFFFFF', destaque: '#5B63E8', secondary: '#E9EAFD', 'secondary-foreground': '#3D44B8',
-    muted: '#EDEDF2', 'muted-foreground': '#696975', accent: '#E9EAFD', 'accent-foreground': '#3D44B8',
-    border: '#E9E9EF', input: '#D5D5DE', ring: '#5B63E8', destructive: '#C9352B', 'destructive-foreground': '#FFFFFF',
+    primary: '#545CE7', 'primary-foreground': '#FFFFFF', destaque: '#545CE7', secondary: '#E9EAFD', 'secondary-foreground': '#3D44B8',
+    muted: '#EDEDF2', 'muted-foreground': '#62626E', accent: '#E9EAFD', 'accent-foreground': '#3D44B8',
+    /* input é a borda do que se toca (campo, círculo de marcar, chave desligada): 3:1 sobre o fundo e o cartão; border só separa */
+    border: '#E9E9EF', input: '#86869A', ring: '#545CE7', destructive: '#C9352B', 'destructive-foreground': '#FFFFFF',
     warning: '#A85600', success: '#1B7A47',
-    'pessoa-1': '#5B63E8', 'pessoa-2': '#E0875C', 'pessoa-3': '#3FA57A', 'pessoa-4': '#9C7BE0', 'pessoa-5': '#5E9FD8', 'pessoa-6': '#696975',
-    'grafico-1': '#5B63E8', 'grafico-2': '#F2A07B', 'grafico-3': '#6CC6A0', 'grafico-4': '#B9A6F0', 'grafico-5': '#B0B0BB', premio: '#F2A07B',
-    ...BRILHO,
-    vidro: '#FFFFFF', 'vidro-borda': '#E9E9EF', capa: '#FFFFFF', 'capa-texto': '#14141A',
-    nome: '#7A84CF', 'sobre-cor': '#FFFFFF', 'luz-1': '#FFE2AA', 'luz-2': '#C9D2FF', 'luz-3': '#FFD0DC',
+    /* gráfico e pessoa: 3:1 sobre o cartão e a trilha (barra, anel, ícone, número grande); texto pequeno não usa estas cores */
+    'pessoa-1': '#545CE7', 'pessoa-2': '#D44F14', 'pessoa-3': '#3A8866', 'pessoa-4': '#8663E9', 'pessoa-5': '#2F7FC0', 'pessoa-6': '#62626E',
+    'grafico-1': '#545CE7', 'grafico-2': '#D44F14', 'grafico-3': '#3A8866', 'grafico-4': '#8663E9', 'grafico-5': '#7A7A8C', premio: '#D44F14',
+    ...BRILHO_CLARO,
+    vidro: '#FFFFFFF2', 'vidro-borda': '#E9E9EFFF', capa: '#FFFFFF', 'capa-texto': '#14141A',
+    nome: '#545CE7', 'luz-1': '#FFEBC4', 'luz-2': '#DDE3FF', 'luz-3': '#FFE0E8',
   },
   escuro: {
     background: '#0D0E13', foreground: '#F4F4F8', card: '#181920', 'card-foreground': '#F4F4F8',
     primary: '#8C93FF', 'primary-foreground': '#0D0E13', destaque: '#8C93FF', secondary: '#23254A', 'secondary-foreground': '#C3C7FF',
     muted: '#20212A', 'muted-foreground': '#9A9AA8', accent: '#23254A', 'accent-foreground': '#C3C7FF',
-    border: '#24252E', input: '#3A3B47', ring: '#8C93FF', destructive: '#FF7B72', 'destructive-foreground': '#2A0505',
+    border: '#24252E', input: '#6B6D83', ring: '#8C93FF', destructive: '#FF7B72', 'destructive-foreground': '#2A0505',
     warning: '#FFB340', success: '#4FD38A',
     'pessoa-1': '#8C93FF', 'pessoa-2': '#F2A07B', 'pessoa-3': '#6CC6A0', 'pessoa-4': '#B9A6F0', 'pessoa-5': '#7FB2EC', 'pessoa-6': '#9A9AA8',
     'grafico-1': '#8C93FF', 'grafico-2': '#F2A07B', 'grafico-3': '#6CC6A0', 'grafico-4': '#B9A6F0', 'grafico-5': '#6E6E7C', premio: '#F2A07B',
-    ...BRILHO,
-    vidro: '#121319', 'vidro-borda': '#24252E', capa: '#1B1C24', 'capa-texto': '#F4F4F8',
-    nome: '#8C93D9', 'sobre-cor': '#FFFFFF', 'luz-1': '#4A3712', 'luz-2': '#252C66', 'luz-3': '#4A1E30',
+    ...BRILHO_ESCURO,
+    vidro: '#121319F2', 'vidro-borda': '#24252EFF', capa: '#1B1C24', 'capa-texto': '#F4F4F8',
+    nome: '#8C93D9', 'luz-1': '#3A2C10', 'luz-2': '#20264F', 'luz-3': '#3A1826',
   },
 };
 
@@ -112,7 +118,7 @@ type Estado = Partial<Record<'success' | 'warning' | 'destructive' | 'destructiv
 const CVD: Record<Exclude<Daltonismo, 'off'>, Record<Modo, Estado>> = {
   rg: {
     claro: { success: '#0B62C4', destructive: '#A8248F' },
-    escuro: { success: '#6FB1FF', destructive: '#D939BD', 'destructive-foreground': '#000000' },
+    escuro: { success: '#6FB1FF', destructive: '#DB44C1', 'destructive-foreground': '#000000' },
   },
   by: {
     claro: { success: '#0F7A6A', warning: '#5F4BB6' },
@@ -137,7 +143,7 @@ export const TEMAS_COR: {
   claro?: CoresDoTema;
   escuro?: CoresDoTema;
 }[] = [
-  { id: 'homya', nome: 'Homya', plus: false, brilho: [BRILHO['brilho-1'], BRILHO['brilho-2'], BRILHO['brilho-3'], BRILHO['brilho-4']], tinta: 'capa-texto' },
+  { id: 'homya', nome: 'Homya', plus: false, brilho: [BRILHO['brilho-1'], BRILHO['brilho-2'], BRILHO['brilho-3'], BRILHO['brilho-4']], tinta: 'capa' },
   {
     /* Pôr do sol (Gus 31/10, inspirado no Instagram; era a Brasa, o id fica para quem já escolheu): laranja, framboesa e dourado,
        com o roxo no fundo; três cores que se alternam nos cartões, para não cansar */
