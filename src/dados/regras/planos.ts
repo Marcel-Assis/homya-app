@@ -91,3 +91,9 @@ export function usado(
   if (k === 'events') return d.compromissos.filter(e => e.created_by === eu && (e.yearly || (e.end_day || e.on_day) >= hoje)).length;
   return 0;
 }
+
+/* na web (o app no navegador, no lugar do PWA, até sair nas lojas; Gus, 01/11): o Plus fica escondido e liberado para todos,
+   porque não há compra pelo navegador, e o site serve de teste do Plus (sem limites, sem travas, sem a linha nem o convite) */
+export function planoNoAparelho(web: boolean, ligados: boolean, plano: Nivel): { ligados: boolean; plano: Nivel } {
+  return web ? { ligados: false, plano: 'plus' } : { ligados, plano };
+}
