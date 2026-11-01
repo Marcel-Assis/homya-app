@@ -12,7 +12,7 @@ import type { LucideIcon } from 'lucide-react-native';
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
 import { degradeDe, type Cor } from '@/tema/tokens';
-import { FioDoAlto, FundoBrilho } from './Brilho';
+import { FioDoAlto } from './Brilho';
 import { Barra } from './Graficos';
 import { Icone } from './Icone';
 import { Texto, type TextoProps } from './Texto';
@@ -62,7 +62,7 @@ export function Cartao({
   aria,
   className,
 }: Props) {
-  const { cores } = useTema();
+  const { cores, modo } = useTema();
   /* dois por fileira cabem no celular de 344 px: o número longo (R$ 10.157,71) diminui em vez de cortar */
   const n = numero ?? '';
   const tam = largo || n.length <= 7 ? '' : n.length <= 10 ? 'text-[22px] leading-[30px]' : 'text-[18px] leading-[30px]';
@@ -109,10 +109,9 @@ export function Cartao({
                 hitSlop={8}
                 className="-mr-1 h-10 w-10 items-center justify-center overflow-hidden rounded-full active:opacity-80"
               >
-                <FundoBrilho de={degradeDe(cores, cor)} />
-                <View>
-                  <Icone icone={acao.icone} tamanho={18} cor="primary-foreground" />
-                </View>
+                {/* tom sobre tom, como no Lóvi: o fundo suave da cor do cartão e o + nela (3:1) */}
+                <View className="absolute inset-0" style={{ backgroundColor: cores[cor] + (modo === 'escuro' ? '2E' : '24') }} />
+                <Icone icone={acao.icone} tamanho={18} cor={cor} />
               </Pressable>
             ) : null}
           </View>

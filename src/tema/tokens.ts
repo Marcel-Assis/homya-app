@@ -39,8 +39,8 @@ export type Cores = Record<Cor, string>;
 /* Suave (Gus, 01/11): os degradês viram tons do lilás (1 → 2) e do pêssego (2 → 4), sem o magenta da Ticto */
 /* o brilho de cada modo (AA, Gus 01/11): no claro, escuro o bastante para a letra branca do avatar (4,5:1) e para a barra e o anel
    sobre o cartão (3:1); no escuro, claro o bastante para a letra escura e para o cartão escuro */
-const BRILHO_CLARO = { 'brilho-1': '#5862F1', 'brilho-2': '#545CE7', 'brilho-3': '#845AD8', 'brilho-4': '#BA5523' };
-const BRILHO_ESCURO = { 'brilho-1': '#9AA3F5', 'brilho-2': '#8C93FF', 'brilho-3': '#C4CEFF', 'brilho-4': '#F2A07B' };
+const BRILHO_CLARO = { 'brilho-1': '#5862F1', 'brilho-2': '#545CE7', 'brilho-3': '#9351BD', 'brilho-4': '#B5418B' };
+const BRILHO_ESCURO = { 'brilho-1': '#9AA3F5', 'brilho-2': '#8C93FF', 'brilho-3': '#C89BEA', 'brilho-4': '#E791C2' };
 const BRILHO = BRILHO_CLARO;
 
 /* o degradê de cada cor do gráfico, para o que mostra progresso (barras, anéis, gráfico de barras): só os dois da marca,
@@ -53,14 +53,15 @@ export const DEGRADE: Partial<Record<Cor, [Cor, Cor]>> = {
 };
 /* Suave (Gus 01/11, "esse degradê tá muito feio"): anel, barra, fatia e botão do cartão ficam lisos, cada um na sua cor.
    As peças continuam pedindo um par de cores, então o par é a mesma cor duas vezes; DEGRADE fica só como o mapa antigo */
-/* a cor de cada assunto (Suave, Gus 01/11): só no ícone, no círculo e no número, para a tela ter 2 ou 3 cores sem perder o ar
+/* as cores do gráfico são vizinhas do lilás (lilás, rosa, azul, violeta), com a mesma força no OKLCH, para harmonizar
+   (Gus 01/11, "não está harmonizando"). A cor de cada assunto (Suave, Gus 01/11): só no ícone, no círculo e no número, para a tela ter 2 ou 3 cores sem perder o ar
    limpo, como os ícones do Lóvi. Texto continua preto ou cinza; estado (feito, atrasado) continua no verde e no vermelho */
 export const COR_DO_ASSUNTO = {
   tarefa: 'grafico-1',
-  conta: 'pessoa-5',
+  conta: 'grafico-3',
   mercado: 'grafico-2',
   compromisso: 'grafico-4',
-  habito: 'grafico-3',
+  habito: 'grafico-4',
   casa: 'grafico-2',
 } as const satisfies Record<string, Cor>;
 export const degradeDe = (c: Cores, cor: Cor = 'grafico-1'): [string, string] => [c[cor], c[cor]];
@@ -85,8 +86,8 @@ const BASE: Record<Modo, Cores> = {
     border: '#E9E9EF', input: '#86869A', ring: '#545CE7', destructive: '#C9352B', 'destructive-foreground': '#FFFFFF',
     warning: '#A85600', success: '#1B7A47',
     /* gráfico e pessoa: 3:1 sobre o cartão e a trilha (barra, anel, ícone, número grande); texto pequeno não usa estas cores */
-    'pessoa-1': '#545CE7', 'pessoa-2': '#D44F14', 'pessoa-3': '#3A8866', 'pessoa-4': '#8663E9', 'pessoa-5': '#2F7FC0', 'pessoa-6': '#62626E',
-    'grafico-1': '#545CE7', 'grafico-2': '#D44F14', 'grafico-3': '#3A8866', 'grafico-4': '#8663E9', 'grafico-5': '#7A7A8C', premio: '#D44F14',
+    'pessoa-1': '#545CE7', 'pessoa-2': '#B5418B', 'pessoa-3': '#007CCC', 'pessoa-4': '#9351BD', 'pessoa-5': '#00838A', 'pessoa-6': '#62626E',
+    'grafico-1': '#545CE7', 'grafico-2': '#B5418B', 'grafico-3': '#007CCC', 'grafico-4': '#9351BD', 'grafico-5': '#777986', premio: '#B5418B',
     ...BRILHO_CLARO,
     vidro: '#FFFFFFF2', 'vidro-borda': '#E9E9EFFF', capa: '#FFFFFF', 'capa-texto': '#14141A',
     nome: '#545CE7', 'luz-1': '#FFEBC4', 'luz-2': '#DDE3FF', 'luz-3': '#FFE0E8',
@@ -97,8 +98,8 @@ const BASE: Record<Modo, Cores> = {
     muted: '#20212A', 'muted-foreground': '#9A9AA8', accent: '#23254A', 'accent-foreground': '#C3C7FF',
     border: '#24252E', input: '#6B6D83', ring: '#8C93FF', destructive: '#FF7B72', 'destructive-foreground': '#2A0505',
     warning: '#FFB340', success: '#4FD38A',
-    'pessoa-1': '#8C93FF', 'pessoa-2': '#F2A07B', 'pessoa-3': '#6CC6A0', 'pessoa-4': '#B9A6F0', 'pessoa-5': '#7FB2EC', 'pessoa-6': '#9A9AA8',
-    'grafico-1': '#8C93FF', 'grafico-2': '#F2A07B', 'grafico-3': '#6CC6A0', 'grafico-4': '#B9A6F0', 'grafico-5': '#6E6E7C', premio: '#F2A07B',
+    'pessoa-1': '#8C93FF', 'pessoa-2': '#E791C2', 'pessoa-3': '#62BBF5', 'pessoa-4': '#C89BEA', 'pessoa-5': '#5CC4C4', 'pessoa-6': '#9A9AA8',
+    'grafico-1': '#8C93FF', 'grafico-2': '#E791C2', 'grafico-3': '#62BBF5', 'grafico-4': '#C89BEA', 'grafico-5': '#6E717E', premio: '#E791C2',
     ...BRILHO_ESCURO,
     vidro: '#121319F2', 'vidro-borda': '#24252EFF', capa: '#1B1C24', 'capa-texto': '#F4F4F8',
     nome: '#8C93D9', 'luz-1': '#3A2C10', 'luz-2': '#20264F', 'luz-3': '#3A1826',

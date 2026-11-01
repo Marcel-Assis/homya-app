@@ -57,9 +57,11 @@ describe.each(MODOS)('AA no tema %s', modo => {
       'pessoa-1', 'pessoa-2', 'pessoa-3', 'pessoa-4', 'pessoa-5', 'pessoa-6'] as const;
     for (const k of cores) for (const f of [...fundos, c.muted]) expect(contraste(c[k], f)).toBeGreaterThanOrEqual(3);
   });
-  test('o ícone do botão do cartão (primary-foreground) sobre o degradê do gráfico', () => {
+  test('o + do cartão na cor dele, sobre o fundo suave da mesma cor (14% no claro, 18% no escuro)', () => {
+    const mistura = (x: string, f: string, t: number) =>
+      '#' + [1, 3, 5].map(i => Math.round(parseInt(x.slice(i, i + 2), 16) * t + parseInt(f.slice(i, i + 2), 16) * (1 - t)).toString(16).padStart(2, '0')).join('');
     for (const k of ['grafico-1', 'grafico-2', 'grafico-3', 'grafico-4'] as const)
-      for (const x of degradeDe(c, k)) expect(contraste(c['primary-foreground'], x)).toBeGreaterThanOrEqual(3);
+      expect(contraste(c[k], mistura(c[k], c.card, modo === 'escuro' ? 0.18 : 0.14))).toBeGreaterThanOrEqual(3);
   });
 });
 
