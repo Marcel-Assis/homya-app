@@ -58,7 +58,8 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
 - **Anúncios do Grátis** (Gus 01/11): um anúncio nativo de uma linha e altura fixa no alto de toda seção e página, logo abaixo do título
   (`AnuncioDaTela` na `Tela`); nunca em janela, no Criar, nos ajustes do Seu perfil, no Plus nem no Mercado (`lugarDaRota`). Só no
   celular, no Grátis, com `flags.anuncios`, para responsável e depois de 7 dias (`mostraAnuncio`). O SDK do AdMob ainda não entrou
-  (`SDK_DE_ANUNCIOS`): até lá nada aparece. Nunca dar pontos por anúncio.
+  (`SDK_DE_ANUNCIOS`): até lá nada aparece. O validador de anúncio nativo do Google (a janelinha sobre o anúncio de teste) fica desligado
+  (`GADNativeAdValidatorEnabled: false` no `infoPlist`; Gus 01/11). Nunca dar pontos por anúncio.
 - **Vídeo premiado** (Gus 01/11): a surpresa do dia (Seu perfil › Bordas) enche com o uso só no Plus; no Grátis, só com vídeos
   (`VIDEOS_DA_SURPRESA`, uma surpresa por dia). A surpresa da casa (Editar casa › Borda) enche com um vídeo por morador por dia e dá
   as bordas de `MOLDURAS_DO_VIDEO`, que só saem ali; liga, pódio e harmonia continuam só pelo jogo. No Plus o mesmo toque vale sem
