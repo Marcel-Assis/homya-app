@@ -457,6 +457,11 @@ export function extratoDoMes(d: DadosDinheiro, M: Mes, eu: string) {
 }
 
 /* "Outro dia": o dia escrito (15/10 ou 15/10/2026); sem o ano, o último 15/10 até hoje */
+/* o dia do gasto novo: hoje; aberto num mês que já passou, o último dia dele (preencher os meses de antes, Gus 01/11) */
+export function diaDoGastoNovo(mes: string | undefined, hoje: string) {
+  if (!mes || mes.slice(0, 7) >= hoje.slice(0, 7)) return hoje;
+  return `${mes.slice(0, 8)}${String(diasNoMes(mes)).padStart(2, '0')}`;
+}
 export function lerDia(t: string, hoje: string) {
   const m = t.trim().match(/^(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{2,4}))?$/);
   if (!m) return null;

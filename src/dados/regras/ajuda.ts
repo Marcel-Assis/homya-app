@@ -106,6 +106,7 @@ export const FAQ: Assunto[] = [
   {
     t: 'Primeiros passos',
     qs: [
+      ['Como vejo outro dia no Hoje?', 'Toque num dia da semana no alto do Hoje: o que passou mostra o que você fez e o que ficou para fazer; o que vem mostra suas tarefas, compromissos e contas do dia. Deslize a semana para os lados para ir mais longe, e toque em Voltar para hoje.'],
       ['O que aparece no Hoje?', 'No alto, a capa Agora mostra uma coisa só: o que venceu, senão o próximo com hora, senão o primeiro do dia. Embaixo, em Depois, o resto do seu dia numa lista. O Hoje mostra só o que é seu: a tarefa e a conta de outra pessoa ficam na Casa e em Dinheiro.'],
       ['Como anoto alguma coisa?', 'Toque no + do meio do menu e escreva do seu jeito: "leite, luz dia 10, lixo terça". O Homya separa por vírgula e "e", diz o que entendeu (compra, conta, tarefa, compromisso, gasto) e você toca no tipo para escolher outro antes de gravar. O que já está na lista ou em Dinheiro não entra de novo.'],
       ['Abriu uma página "Como funciona". Dá para ver de novo?', 'Na primeira vez que você abre Eu, Casa, Dinheiro ou Compras, o Homya mostra como a seção fica, com exemplos (os números são de mentira). Ela aparece uma vez só, em qualquer aparelho. Para ver de novo, abra Seu perfil › Ajuda › Como funciona cada seção.'],
@@ -149,6 +150,8 @@ export const FAQ: Assunto[] = [
       ['Quem deve a quem?', 'Morando junto, os Acertos de Dinheiro mostram quem deve a quem pelo que cada um pagou da casa. Quem recebe salva a chave Pix, e quem deve vê a chave na hora de acertar.'],
       ['O que é "Todo mês nos seus gastos"?', 'Quando o mesmo gasto aparece por pelo menos dois meses seguidos com um valor parecido (uma assinatura, a academia), o Homya sugere virar conta, para lembrar do vencimento. Toque para criar a conta já preenchida; se não for, deslize e toque em Não é.'],
       ['Como vejo quanto ainda dá para gastar em cada tipo?', 'Com o Plano do mês feito, Dinheiro mostra os Limites do mês: quanto ainda dá em Essencial, Desejos e Guardar. Ao anotar um gasto, o aviso também diz quanto ainda dá naquele tipo.'],
+      ['Dá para ficar sem plano do mês?', 'Sim. Em Dinheiro › Plano do mês, toque em Editar e desligue Dividir a renda: o Dinheiro mostra o que entra e o que sai, sem as partes. Os limites por tipo continuam valendo, e a divisão volta igual quando você ligar de novo.'],
+      ['Como anoto o que entrou e saiu em meses passados?', 'Em Dinheiro, volte o mês com a seta ‹. O que você anotar ali fica naquele mês: a renda (Quanto entrou), o Novo gasto, que já começa no último dia do mês, e a Nova conta, que já vem como Uma vez e paga. Depois, compare os meses nas Análises.'],
       ['Quem vê os meus gastos?', 'O que você marca como Só eu, ninguém da casa vê. O que é da casa aparece para quem mora com você, em Dinheiro › Da casa.'],
     ],
   },

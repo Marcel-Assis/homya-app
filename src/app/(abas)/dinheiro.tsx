@@ -308,7 +308,7 @@ export default function Dinheiro() {
           <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80" numberOfLines={2}>
             {capa.frase}
           </Texto>
-          {!M.renda && !passou ? (
+          {!M.renda ? (
             <View className="mt-4 flex-row">
               <Pressable
                 accessibilityRole="button"
@@ -316,17 +316,19 @@ export default function Dinheiro() {
                 className="min-h-toque flex-row items-center gap-2 rounded-full bg-primary px-5 active:opacity-80">
                 <Icone icone={comecar ? ListChecks : Wallet} tamanho={18} cor="primary-foreground" />
                 <Texto estilo="botao" className="text-primary-foreground">
-                  {comecar ? 'Montar o seu mês' : 'Informar a renda'}
+                  {comecar ? 'Montar o seu mês' : passou ? `Quanto entrou em ${mes}` : 'Informar a renda'}
                 </Texto>
               </Pressable>
             </View>
           ) : null}
         </Capa>
-        {!M.renda && !passou ? (
+        {!M.renda ? (
           <Texto estilo="detalhe" tom="suave" className="mb-4 px-4">
             {comecar
               ? 'Em 5 passos: renda, contas do mês e verba do mercado. No fim, o Homya mostra quanto deve sobrar.'
-              : 'Com a renda, o Homya mostra quanto você pode gastar por dia até o fim do mês.'}
+              : passou
+                ? `Preencha ${mes}: o que entrou, os gastos e as contas ficam nesse mês, para comparar nas Análises.`
+                : 'Com a renda, o Homya mostra quanto você pode gastar por dia até o fim do mês.'}
           </Texto>
         ) : (
           <View className="h-2.5" />

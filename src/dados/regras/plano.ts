@@ -2,12 +2,16 @@
    partes (Essencial, Desejos, Guardar). Cada tipo de conta cai numa parte (o mercado é Essencial) e a pessoa muda a divisão e a
    parte de cada tipo; uma conta pode ter a parte dela (bills.plan_group). households.money_plan (v115) =
    { p: [essencial, desejos, guardar] em %, g: { tipo: "n" | "w" | "s" }, l: { tipo: valor por mês }, mk }: vale para a casa toda;
-   sem nada gravado, 50/30/20 com as partes de PLANO_PAD. Os números são os do Mês (totalDoMes), como no PWA. */
+   sem nada gravado, 50/30/20 com as partes de PLANO_PAD. Os números são os do Mês (totalDoMes), como no PWA.
+   sem: true = a casa escolheu ficar sem plano (Gus, 01/11): o Dinheiro não divide a renda em partes; a divisão e as partes
+   escolhidas ficam guardadas para quando voltar, e os limites por tipo continuam valendo (não dependem da divisão). */
 import { centavos, mesDinheiro, totalDoMes, type DadosDinheiro, type Vista } from './dinheiro';
 import { deYmd, mesChave } from '@/lib/datas';
 
 export type Parte = 'n' | 'w' | 's';
-export type PlanoDinheiro = { p?: number[]; g?: Record<string, string>; l?: Record<string, number>; mk?: boolean };
+export type PlanoDinheiro = { p?: number[]; g?: Record<string, string>; l?: Record<string, number>; mk?: boolean; sem?: boolean };
+/* a casa escolheu ficar sem plano (Plano do mês › Dividir a renda desligado) */
+export const semPlano = (m: PlanoDinheiro | null | undefined) => !!m?.sem;
 
 export const PARTES: [Parte, string, string][] = [
   ['n', 'Essencial', 'Casa, contas fixas, mercado, saúde e transporte'],
@@ -119,7 +123,12 @@ export const limiteEstado = (x: { sobra: number; L: number }): 'atrasado' | 'hoj
 
 /* gravar: o plano novo (a divisão, a parte de um tipo, um limite), mantendo o resto do que a casa já tinha */
 export function comDivisao(m: PlanoDinheiro | null, p: number[]): PlanoDinheiro {
-  return { ...(m ?? {}), p };
+  const { sem: _sem, ...resto } = m ?? {};
+  return { ...resto, p };
+}
+/* ficar sem plano: guarda o resto (a divisão e as partes voltam iguais quando a pessoa ligar de novo) */
+export function comSemPlano(m: PlanoDinheiro | null): PlanoDinheiro {
+  return { ...(m ?? {}), sem: true };
 }
 export function comParte(m: PlanoDinheiro | null, c: string, g: Parte): PlanoDinheiro {
   const gs = { ...(m?.g ?? {}) };

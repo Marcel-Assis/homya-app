@@ -464,3 +464,15 @@ qual é (tipo, nome, quem vê) → km do painel (pode pular) → verba do combus
 - **Textos:** Novidades com os lugares de agora (Seu perfil), "Você" no lugar de "Eu" nas escolhas de quem paga, "Dividir a conta" nas
   duas janelas, Dieta com a hora de exemplo de cada refeição, Água com "Tomei um copo".
 
+## Plano sem divisão, meses passados e outro dia no Hoje (01/11)
+
+- **Sem plano do mês** (Gus, 01/11): Plano do mês › Editar (ou a linha Divisão) tem a chave Dividir a renda. Desligada, grava
+  `money_plan.sem = true` (sem migração; a divisão e as partes ficam guardadas para quando voltar), a página mostra "Sem plano do mês",
+  a linha em Dinheiro diz "Nenhum" e a conta deixa de mostrar Parte no plano. Os limites por tipo continuam (`semPlano`, `comSemPlano`).
+- **Preencher meses passados**: em Dinheiro num mês que passou, a capa leva a "Quanto entrou em X" (a renda daquele mês vem
+  primeiro, já ligada), o Novo gasto começa no último dia do mês (`diaDoGastoNovo`) e a Nova conta vem como Uma vez e "Já paga em X"
+  (grava o pagamento no dia do vencimento, com um Desfazer só). No Grátis, os meses antes de `histDesde` seguem no Plus.
+- **Outro dia no Hoje**: os dias da semana do alto se tocam; deslizar troca de semana (4 para cada lado). O dia que passou mostra
+  o que você fez (tarefas, contas que você pagou, hábitos) e o que ficou para fazer; o que vem mostra tarefas (com a próxima vez das
+  que se repetem), compromissos, filmes e as suas contas que vencem, com Nova tarefa e Novo compromisso naquele dia. Regras em
+  `src/dados/regras/diaEscolhido.ts`, tela em `src/components/hoje/DiaEscolhido.tsx`.

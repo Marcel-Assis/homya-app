@@ -25,6 +25,7 @@ import {
   mesDinheiro,
   avisoPouco,
   GASTO_TIPOS,
+  diaDoGastoNovo,
   lerDia,
   gastoNoCartao,
   MOEDAS,
@@ -52,7 +53,7 @@ import {
   type FormDivisao,
 } from './Dividir';
 import type { Conta } from '@/dados/regras/hoje';
-import { limiteDoTipo, limiteTxt, PARTES, parteDoTipo, TIPOS_CONTA, tipoDaConta, type Parte } from '@/dados/regras/plano';
+import { limiteDoTipo, limiteTxt, PARTES, parteDoTipo, semPlano, TIPOS_CONTA, tipoDaConta, type Parte } from '@/dados/regras/plano';
 import { brl, curto, deYmd, diasNoMes, hojeStr, mesChave, nomeMes, somarDias, semEmoji, somarMeses } from '@/lib/datas';
 
 const escrito = (v: number | null | undefined) => (v == null ? '' : v.toFixed(2).replace('.', ','));
@@ -141,14 +142,17 @@ function FormDaConta({
   aoTrocar?: (r: Rascunho) => void;
 }) {
   const { dados, eu } = useDados();
-  const { salvarConta, tirarConta, mudarRepeticao } = useDinheiro();
+  const { salvarConta, tirarConta, mudarRepeticao, pagarMes } = useDinheiro();
   const { cores } = useTema();
+  /* conta nova num mês que já passou (preencher os meses de antes, Gus 01/11): começa como "Uma vez" e já paga, no dia do vencimento */
+  const mesPassado = !conta && mes < mesChave();
+  const [jaPaga, setJaPaga] = useState(mesPassado);
   const aviso = useAviso();
   const [titulo, setTitulo] = useState(conta?.title ?? inicial?.titulo ?? '');
   const [valor, setValor] = useState(escrito(conta?.amount ?? inicial?.valor));
   const [varia, setVaria] = useState(!!conta?.variable);
   const [dia, setDia] = useState(conta ? String(conta.due_day) : inicial?.dia ? String(inicial.dia) : '');
-  const [repete, setRepete] = useState<Repete>(conta ? repeteDe(conta) : '1');
+  const [repete, setRepete] = useState<Repete>(conta ? repeteDe(conta) : mes < mesChave() ? '0' : '1');
   const [parcelas, setParcelas] = useState(conta?.installments ? String(conta.installments) : '');
   const [soEu, setSoEu] = useState(conta ? !!conta.private : !!inicial?.soEu);
   const [quem, setQuem] = useState(conta?.assigned_to ?? '');
@@ -202,6 +206,7 @@ function FormDaConta({
     const np = parseInt(parcelas, 10);
     if (repete === 'p' && !(np >= 2 && np <= 120)) e.parcelas = 'Escreva quantas parcelas são, de 2 a 120.';
     if (repete === 'p' && v == null && !e.valor) e.valor = 'Escreva o valor de cada parcela, como 150,00.';
+    if (mesPassado && jaPaga && v == null && !e.valor) e.valor = `Escreva quanto foi em ${nomeMes(mes)}, como 150,00.`;
     setErros(e);
     if (Object.keys(e).length) return false;
     const dv = comQuem ? divisaoParaGravar(div, moedaVale && !moeda ? (v as number | null) : null, dados.membros) : null;
@@ -259,6 +264,12 @@ function FormDaConta({
       return true;
     }
     const r = salvarConta(f);
+    // no mês que já passou, a conta "já paga" entra com o pagamento daquele mês (a dividida e a em outra moeda seguem pela janela de pagar)
+    if (mesPassado && jaPaga && v != null && !dv && !f.moeda && f.mes === mes && r.id) {
+      const volta = pagarMes({ id: r.id } as Conta, mes, v, true, { dia: `${mes.slice(0, 8)}${String(Math.min(d, diasNoMes(mes))).padStart(2, '0')}` });
+      aviso(`Conta de ${nomeMes(mes)} anotada como paga`, { desfazer: () => (volta(), r.desfazer()) });
+      return true;
+    }
     aviso(f.mes !== mes ? `Conta criada: a primeira vence em ${curto(`${f.mes.slice(0, 8)}${String(Math.min(d, diasNoMes(f.mes))).padStart(2, '0')}`)}` : 'Conta criada', {
       desfazer: r.desfazer,
     });
@@ -338,6 +349,7 @@ function FormDaConta({
           aberta={sec === 'repete'}
           aoAbrir={() => abrir('repete')}
         />
+        {mesPassado ? <LinhaChave titulo={`Já paga em ${nomeMes(mes)}`} ligado={jaPaga} aoMudar={v => (setJaPaga(v), setErros(x => ({ ...x, valor: undefined })))} /> : null}
         {outros && (!conta || conta.created_by === eu || !conta.created_by) ? (
           <Escolha
             titulo="Quem vê"
@@ -490,6 +502,7 @@ function FormDaConta({
             ) : null
           }
         />
+        {semPlano(dados.planoDinheiro) ? null : (
         <Escolha<Parte | ''>
           titulo="Parte no plano"
           icone={PieChart}
@@ -500,6 +513,7 @@ function FormDaConta({
           aberta={sec === 'parte'}
           aoAbrir={() => abrir('parte')}
         />
+        )}
       </Grupo>
       {sec === 'dividir' && comQuem ? (
         <PaginaDividir f={div} aoMudar={x => (setDiv(x), setErroDiv(null))} valor={moedaVale && !moeda ? lerValor(valor) : null} erro={erroDiv} />
@@ -762,6 +776,7 @@ function Gastos({ mes, novo, aoFechar, vista = 'tudo', inicio = 'saiu', nota, ao
           inicial={pg.tipo === 'novo' ? pg.r : undefined}
           aoFim={lista}
           aoTrocar={pg.tipo === 'novo' && !dep ? r => setPg({ tipo: 'conta', r }) : undefined}
+          mes={mes}
           carro={carro}
           aoAbastecer={x => setPg({ tipo: 'abastecer', ...x })}
         />
@@ -936,11 +951,14 @@ function FormGasto({
   aoTrocar,
   carro,
   aoAbastecer,
+  mes,
 }: {
   g: Gasto | null;
   aoFim: () => void;
   inicial?: Rascunho;
   aoTrocar?: (r: Rascunho) => void;
+  /* o mês aberto em Dinheiro: num mês que já passou, o gasto novo começa no último dia dele (para preencher meses de antes) */
+  mes?: string;
   carro?: Carro | null;
   aoAbastecer?: (x: { valor: number | null; dia: string; titulo: string }) => void;
 }) {
@@ -958,7 +976,7 @@ function FormGasto({
   };
   const [valor, setValor] = useState(g ? escrito(g.amount) : (inicial?.valor ?? ''));
   const [titulo, setTitulo] = useState(g?.title ?? inicial?.titulo ?? '');
-  const [dia, setDia] = useState(g?.day ?? hoje);
+  const [dia, setDia] = useState(g?.day ?? diaDoGastoNovo(mes, hoje));
   const [soEu, setSoEu] = useState(g ? !!g.private : !!inicial?.soEu);
   const [tipo, setTipo] = useState<string | null>(g ? (g.category ?? null) : null); // no novo, sem escolha, vem do nome
   const [cartao, setCartao] = useState<string>(() => (g ? (g.bill_id ?? '') : ultimoCartao()));
@@ -967,7 +985,7 @@ function FormGasto({
   const [verDiv, setVerDiv] = useState(false);
   const dias = [hoje, somarDias(hoje, -1), somarDias(hoje, -2)];
   const [outro, setOutro] = useState(!dias.includes(dia));
-  const [outroTxt, setOutroTxt] = useState(dias.includes(dia) ? '' : `${dia.slice(8, 10)}/${dia.slice(5, 7)}`);
+  const [outroTxt, setOutroTxt] = useState(dias.includes(dia) ? '' : `${dia.slice(8, 10)}/${dia.slice(5, 7)}${dia.slice(0, 4) !== hoje.slice(0, 4) ? `/${dia.slice(0, 4)}` : ''}`);
   const [erros, setErros] = useState<Partial<Record<'valor' | 'titulo' | 'dia', string>>>({});
   const meu = !g || g.user_id === eu;
   // o limite do tipo (Dinheiro › Plano), à vista ao anotar: quanto ainda dá no mês (gastoLimTxt)
@@ -1228,7 +1246,9 @@ function Renda({ mes, aoFechar }: { mes: string; aoFechar: () => void }) {
   const doMes0 = minha?.months?.[mes];
   const [doMes, setDoMes] = useState(doMes0 != null ? escrito(Number(doMes0)) : '');
   /* o valor só deste mês fica atrás de uma chave: vazio, ele parecia preenchido com a renda e pedindo mudança */
-  const [diferente, setDiferente] = useState(doMes0 != null);
+  /* aberta em outro mês (preencher meses de antes, Gus 01/11): o valor daquele mês vem primeiro, já ligado */
+  const outroMes = mes !== mesChave();
+  const [diferente, setDiferente] = useState(doMes0 != null || outroMes);
   const [casaVe, setCasaVe] = useState(minha ? minha.shared : true);
   const [naCasa, setNaCasa] = useState(escrito(aporte?.amount));
   const [erros, setErros] = useState<Partial<Record<'valor' | 'doMes' | 'naCasa', string>>>({});
@@ -1236,8 +1256,9 @@ function Renda({ mes, aoFechar }: { mes: string; aoFechar: () => void }) {
   const nomeDoMes = Maiuscula(nomeMes(mes));
 
   const salvar = () => {
-    const v = lerValor(valor),
-      m = diferente ? lerValor(doMes) : null,
+    const m = diferente ? lerValor(doMes) : null,
+      // sem renda de todo mês, o valor só daquele mês basta (quem está preenchendo os meses de antes)
+      v = !valor.trim() && !minha && m != null && !Number.isNaN(m) ? m : lerValor(valor),
       c = lerValor(naCasa),
       e: typeof erros = {};
     if (v == null || Number.isNaN(v)) e.valor = 'Escreva quanto entra por mês, como 4.500,00.';
@@ -1249,8 +1270,30 @@ function Renda({ mes, aoFechar }: { mes: string; aoFechar: () => void }) {
     aoFechar();
     aviso('Renda salva', { desfazer });
   };
+  const blocoDoMes = (
+    <>
+      <Grupo className="mb-4">
+        <LinhaChave titulo={`${nomeDoMes} foi diferente`} ligado={diferente} aoMudar={v => (setDiferente(v), setErros(x => ({ ...x, doMes: undefined })))} />
+      </Grupo>
+      {diferente ? (
+        <>
+          <Campo
+            rotulo={`Quanto entrou em ${nomeDoMes} (${simbolo(moeda)})`}
+            value={doMes}
+            onChangeText={v => (setDoMes(v), setErros(x => ({ ...x, doMes: undefined })))}
+            keyboardType="decimal-pad"
+            placeholder="0,00"
+            autoFocus={!outroMes}
+            erro={erros.doMes}
+          />
+          <Nota>{`O valor vale só para ${nomeDoMes}; os outros meses ficam com a renda por mês.`}</Nota>
+        </>
+      ) : null}
+    </>
+  );
   return (
     <View>
+      {outroMes ? blocoDoMes : null}
       <Campo
         rotulo={`Quanto entra por mês (${simbolo(moeda)})`}
         value={valor}
@@ -1276,23 +1319,7 @@ function Renda({ mes, aoFechar }: { mes: string; aoFechar: () => void }) {
           ? `Recebe em ${NOME_MOEDA[moeda]}? O Homya converte para reais pela cotação do dia.`
           : 'Recebe em dólar ou euro? Escolha a moeda: o Homya converte para reais pela cotação do dia.'}
       </Nota>
-      <Grupo className="mb-4">
-        <LinhaChave titulo={`${nomeDoMes} foi diferente`} ligado={diferente} aoMudar={v => (setDiferente(v), setErros(x => ({ ...x, doMes: undefined })))} />
-      </Grupo>
-      {diferente ? (
-        <>
-          <Campo
-            rotulo={`Quanto entrou em ${nomeDoMes} (${simbolo(moeda)})`}
-            value={doMes}
-            onChangeText={v => (setDoMes(v), setErros(x => ({ ...x, doMes: undefined })))}
-            keyboardType="decimal-pad"
-            placeholder="0,00"
-            autoFocus
-            erro={erros.doMes}
-          />
-          <Nota>{`O valor vale só para ${nomeDoMes}; os outros meses ficam com a renda por mês.`}</Nota>
-        </>
-      ) : null}
+      {outroMes ? null : blocoDoMes}
       {outros ? (
         <>
           <Grupo>
