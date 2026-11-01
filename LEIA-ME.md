@@ -84,6 +84,10 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
   `dados/regras/compras.ts`, `anotarColada` em `dados/compras.ts`). O Buscar no Homya (o campo do +) ganhou o resto do `BUSCA_FN`
   do PWA: Em casa, verba, nota fiscal, dividir a conta, acerto, guardar e quitar, faxina, remédio, Respirar, Sua semana, regras,
   liga, convidar e o resto; o que mora numa janela abre direto nela (`?abrir=` em Compras, Tarefas, Casa e Eu; `?periodo=ano` nas Análises).
+- **Nota fiscal pelo celular (01/11):** desde 30/10 a Sefaz de SP corta a conexão do servidor e a do RJ bloqueia o endereço dele;
+  do celular da pessoa a página abre. O Leitor pede a página da nota no próprio aparelho (`notaPeloCelular` em
+  `dados/regras/paginaDaNota.ts`, o mesmo leitor de `supabase/functions/nfce/ler.mjs` do PWA) e só chama a função `nfce` se não der
+  (e na web, onde o navegador não deixa ler outro site). Lida no celular, a nota não entra na base comum de preços (`precos_nota`).
 - **Histórico e preços (frente de Compras, 25/10):** o cartão "Mercado em outubro" mostra o que saiu, a comparação com o mês
   anterior até o mesmo dia e as barras dos últimos 4 meses com a média; "Ver mais" abre a rosca "Para onde foi o dinheiro" dos
   últimos 30 dias, por produto ou por seção. Em Preços, a busca acha por palavras em qualquer ordem, pela marca e pelo mercado,

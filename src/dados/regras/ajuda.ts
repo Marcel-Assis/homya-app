@@ -129,6 +129,7 @@ export const FAQ: Assunto[] = [
       ['Como mando uma lista do WhatsApp para o Homya?', 'Copie a lista no WhatsApp e cole no campo "Anotar item", no alto da lista de compras. Cada linha vira um item, com a quantidade ("2 kg de batata", "Arroz (5 kg)"). O que já está na lista e o que veio riscado ficam de fora, e o aviso tem Desfazer.'],
       ['Como mando a lista de compras para alguém?', 'Na lista de compras, desça até Enviar a lista e escolha o WhatsApp ou outro app. Vai por seção do mercado e, no fim, com o link que abre o convite da sua casa: quem receber pode entrar e marcar o que comprou. Morando sozinho(a), vai o link do Homya.'],
       ['O mesmo produto aparece com dois nomes', 'Em Compras › Histórico › Preços, "Parece o mesmo produto?" sugere os nomes parecidos. Juntar troca o nome menos usado pelo outro no histórico, na lista e nos frequentes, para toda a casa; "Não" para de sugerir aquele par.'],
+      ['A nota fiscal não abriu os itens. E agora?', 'O Homya diz o motivo e dá outro caminho: toque em Abrir a nota, na página da Sefaz toque e segure, escolha Selecionar tudo e Copiar, volte e cole no campo Cole aqui o texto da nota. Ler o texto traz os mesmos itens, com o peso e o valor de cada um.'],
       ['Como o app sabe o que pode estar acabando?', 'Pelo ritmo das compras: com duas compras ou mais de um produto, ele calcula de quanto em quanto tempo a casa compra e sugere quando o prazo chega ("há 16 dias"). O que você marca como Acabando em Em casa aparece primeiro.'],
     ],
   },
