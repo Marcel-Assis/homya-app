@@ -101,9 +101,9 @@ export default function Casa() {
         </View>
       }>
       {/* (Gus, 01/11) a casa no alto, como o cartão do perfil: o emoji, o nome e a liga; tocar abre o Editar casa */}
-      <CartaoDaCasa nome={nome} />
-      {/* o placar só depois da primeira tarefa feita na casa (avaliação de iniciantes, 30/10): antes, "0 de 50" não diz nada */}
-      {jogo && jogoComecou(ctx) ? <CapaDaSemana ctx={ctx} aoTocar={() => setMeta(true)} semLiga /> : null}
+      {/* o placar só depois da primeira tarefa feita na casa (avaliação de iniciantes, 30/10): antes, "0 de 50" não diz nada.
+          Com o placar, a casa e o desafio numa capa só (Gus 01/11); sem ele, só o cartão da casa */}
+      {jogo && jogoComecou(ctx) ? <CapaDaSemana ctx={ctx} aoTocar={() => setMeta(true)} semLiga topo={<CartaoDaCasa nome={nome} naCapa />} /> : <CartaoDaCasa nome={nome} />}
       {/* (Gus, 01/11) a liga num bloco próprio, logo abaixo da capa */}
       {jogo && jogoComecou(ctx) ? <CartaoDaLiga /> : null}
       {comecar ? (
