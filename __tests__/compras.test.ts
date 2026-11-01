@@ -1,5 +1,5 @@
 /* Compras: seção pelo nome, previsão, verba e o item que não entra duas vezes. Hoje é quarta, 21/10/2026. */
-import { avisoDaNota, costumaAcabar, linhasColadas, eanNorm, emojiDe, fraseVerba, jaNaLista, lerTextoDaNota, lerValor, listasOutras, minhasListas, nomeDaLista, nomeDaNota, nomeDoEan, nomeRepetir, porSecao, previsao, previsaoOutra, produtos, secaoDe, SECOES, sobraDaVerba, totalCarrinho, ultimosPrecos, voltaEm } from '../src/dados/regras/compras';
+import { avisoDaNota, chaveNoTexto, costumaAcabar, lerColado, linhasColadas, eanNorm, emojiDe, fraseVerba, jaNaLista, lerTextoDaNota, lerValor, listasOutras, minhasListas, nomeDaLista, nomeDaNota, nomeDoEan, nomeRepetir, porSecao, previsao, previsaoOutra, produtos, secaoDe, SECOES, sobraDaVerba, totalCarrinho, ultimosPrecos, voltaEm } from '../src/dados/regras/compras';
 
 const H = '2026-10-21';
 const item = (title: string, o = {}) => ({ id: title, title, quantity: null, checked: false, ...o });
@@ -452,4 +452,21 @@ test('minhasListas pega só as listas Só eu de quem criou', () => {
     { lista: 'Roupas', falta: 1 },
   ]);
   expect(minhasListas(os, null)).toEqual([]);
+});
+
+test('nota: o campo único aceita o link do QR ou o texto da página, e explica o link da página sem a chave', () => {
+  const texto = `SENDAS DISTRIBUIDORA S/A
+BANANA PRATA KG (Código: 2051 )
+Qtde.:1,035 UN: KG Vl. Unit.: 5,99	Vl. Total
+6,20
+Chave de acesso:
+3526 1006 0572 2300 0171 6500 1000 0123 4510 0001 2345`;
+  expect(chaveNoTexto(texto)).toBe('35261006057223000171650010000123451000012345');
+  const r = lerColado(texto);
+  expect('lida' in r && r.lida.chave === '35261006057223000171650010000123451000012345' && r.nota?.items.length === 1).toBe(true);
+  expect(lerColado('BANANA (Código: 1 )\nQtde.:1 UN: UN Vl. Unit.: 2,00 Vl. Total 2,00')).toEqual({ erro: expect.stringMatching(/não a chave/) });
+  const q = lerColado('https://www.nfce.fazenda.sp.gov.br/qrcode?p=35261006057223000171650010000123451000012345|2|1|1|ABC');
+  expect('lida' in q && q.nota === null && q.lida.uf === 'SP').toBe(true);
+  expect(lerColado('https://consultadfe.fazenda.rj.gov.br/consultaNFCe/ResultadoConsulta.faces')).toEqual({ erro: expect.stringMatching(/sem a chave/) });
+  expect(lerColado('https://exemplo.com')).toEqual({ erro: expect.stringMatching(/não é de uma nota/) });
 });
