@@ -480,7 +480,7 @@ function Edicao({
                 <Campo rotulo="Novo item" value={novo} onChangeText={setNovo} maxLength={80} placeholder="Adicionar item à lista" onSubmitEditing={addItem} returnKeyType="done" />
               </View>
               <Pressable accessibilityRole="button" accessibilityLabel="Adicionar item" onPress={addItem} className="mt-3 h-11 w-11 items-center justify-center">
-                <Icone icone={Plus} tamanho={22} />
+                <Icone icone={Plus} tamanho={22} cor="destaque" />
               </Pressable>
             </View>
           ) : null}

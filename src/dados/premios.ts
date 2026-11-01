@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
-import { useVideoPremiado } from './admob';
+import { useVideoPremiado, type SemVideo } from './admob';
 import { useAnuncios, useTesteDeAnuncios } from './anuncios';
 import { useDados } from './dados';
 import { novoId } from './fila';
@@ -33,9 +33,11 @@ export type Premio = {
   somarCasa: (tem: string[]) => Promise<{ saiu: string | null } | Erro>;
 };
 
-const NAO_VALEU: Record<'saiu' | 'sem-video', string> = {
+const NAO_VALEU: Record<'saiu' | SemVideo, string> = {
   saiu: 'O vídeo só vale assistido até o fim.',
-  'sem-video': 'O vídeo ainda está carregando. Tente de novo em alguns segundos.',
+  carregando: 'O vídeo ainda está carregando. Tente de novo em alguns segundos.',
+  'sem-estoque': 'Não há vídeo disponível agora. Tente de novo mais tarde.',
+  erro: 'O vídeo não carregou. Confira a internet e tente de novo.',
 };
 const msg = (e: unknown) => {
   const m = String((e as { message?: string } | null)?.message || '');

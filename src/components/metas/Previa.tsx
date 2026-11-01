@@ -11,12 +11,41 @@ import { cn } from '@/lib/cn';
 
 export type PassoDesenho = { titulo: string; detalhe?: string; estado: 'feito' | 'agora' | 'depois'; pct?: number; itens?: string[] };
 
-/* a trilha sem toque: o círculo de cada passo (✓, o ponto do "agora" ou o número), o fio verde até o primeiro que falta e a chegada */
-export function TrilhaDesenho({ passos, chegada }: { passos: PassoDesenho[]; chegada: string }) {
+/* a chegada no alto da trilha (Gus, 01/11: "o objetivo final no topo, como uma trilha que começa de baixo e vai subindo"): a
+   bandeira com o nome da meta e a data; o fio que desce dela até o último passo fica verde quando todos estão feitos */
+export function ChegadaDaTrilha({ titulo, detalhe, verde, comFio }: { titulo: string; detalhe: string; verde: boolean; comFio: boolean }) {
+  return (
+    <View className="flex-row gap-3">
+      <View className="w-11 items-center">
+        <View className="min-h-toque min-w-toque items-center justify-center">
+          <View className={cn('h-10 w-10 items-center justify-center rounded-full', verde ? 'bg-success' : 'bg-secondary')}>
+            <Icone icone={Flag} tamanho={20} cor={verde ? 'background' : 'destaque'} />
+          </View>
+        </View>
+        {comFio ? <View className={cn('w-0.5 flex-1', verde ? 'bg-success' : 'bg-border')} style={{ minHeight: 14 }} /> : null}
+      </View>
+      <View className="min-h-toque flex-1 justify-center pb-4">
+        <Texto className="font-semi" numberOfLines={2}>
+          {titulo}
+        </Texto>
+        <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
+          {detalhe}
+        </Texto>
+      </View>
+    </View>
+  );
+}
+
+/* a trilha sem toque, de baixo para cima: a chegada no alto e o primeiro passo embaixo. O círculo de cada passo (✓, o ponto do
+   "agora" ou o número) e o fio, verde do primeiro passo até o primeiro que falta */
+export function TrilhaDesenho({ passos, chegada, titulo }: { passos: PassoDesenho[]; chegada: string; titulo: string }) {
   const ate = passos.findIndex(x => x.estado !== 'feito');
+  /* em ordem de cima para baixo: o último passo primeiro */
+  const deCima = passos.map((x, i) => ({ x, i })).reverse();
   return (
     <View className="px-4 pt-3">
-      {passos.map((x, i) => (
+      <ChegadaDaTrilha titulo={titulo} detalhe={chegada} verde={ate < 0} comFio={passos.length > 0} />
+      {deCima.map(({ x, i }) => (
         <View key={i} className="flex-row gap-3">
           <View className="w-11 items-center">
             <View className="min-h-toque min-w-toque items-center justify-center">
@@ -36,9 +65,8 @@ export function TrilhaDesenho({ passos, chegada }: { passos: PassoDesenho[]; che
                 )}
               </View>
             </View>
-            {i < passos.length - 1 ? (
-              <View className={cn('w-0.5 flex-1', ate < 0 || i < ate ? 'bg-success' : 'bg-border')} style={{ minHeight: 14 }} />
-            ) : null}
+            {/* o fio desce até o passo de antes: verde quando o de antes está feito e a trilha seguiu até este */}
+            {i > 0 ? <View className={cn('w-0.5 flex-1', ate < 0 || i - 1 < ate ? 'bg-success' : 'bg-border')} style={{ minHeight: 14 }} /> : null}
           </View>
           <View className="flex-1 pb-4">
             <View className="min-h-toque justify-center">
@@ -64,12 +92,6 @@ export function TrilhaDesenho({ passos, chegada }: { passos: PassoDesenho[]; che
           </View>
         </View>
       ))}
-      <View className="flex-row items-center gap-3 pb-4">
-        <View className="w-11 items-center">
-          <Icone icone={Flag} tamanho={22} cor="destaque" />
-        </View>
-        <Texto className="flex-1 font-semi">{chegada}</Texto>
-      </View>
     </View>
   );
 }
@@ -97,7 +119,7 @@ export function PreviaMetas({ aberta, primeira, aoCriar, aoFechar }: { aberta: b
         Um exemplo de como fica:
       </Texto>
       <Grupo rotulo="✈️ Viagem para Lisboa · 1 de 4 passos">
-        <TrilhaDesenho passos={EXEMPLO} chegada="Chegada: jul/2027" />
+        <TrilhaDesenho passos={EXEMPLO} titulo="Viagem para Lisboa" chegada="Chegada: jul/2027" />
       </Grupo>
       <Grupo>
         {PONTOS.map(([ic, t, s]) => (

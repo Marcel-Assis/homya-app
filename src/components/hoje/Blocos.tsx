@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, Share, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
-import { BarChart3, CalendarDays, ChevronRight, CircleDashed, Flame, House, Moon, Share2, Trophy, Wallet, X } from 'lucide-react-native';
+import { BarChart3, CalendarDays, ChevronRight, CircleDashed, Flame, Gift, House, Moon, Share2, Trophy, Wallet, X } from 'lucide-react-native';
 
 import { useAbrirAnotar } from '@/components/Anotar';
 import { Avatar } from '@/components/Avatar';
@@ -15,6 +15,9 @@ import { useCtxCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
 import { chamarFuncao, gravarLinha } from '@/dados/fila';
 import { usePerfil } from '@/dados/perfil';
+import { usePremio } from '@/dados/premios';
+import { barraDaSurpresa, GIFT_BORDERS, GIFT_GOAL } from '@/dados/regras/perfil';
+import { VIDEOS_DA_SURPRESA } from '@/dados/regras/premios';
 import { mostraAmanha, montarAmanha } from '@/dados/regras/amanha';
 import { ehMinha } from '@/dados/regras/hoje';
 import { permDe } from '@/dados/regras/acesso';
@@ -32,6 +35,25 @@ import { useTela } from '@/dados/telas';
 import { gravar, ler } from '@/lib/guardado';
 import { diaLocal, hojeStr, nomeMes, somarDias, somarMeses } from '@/lib/datas';
 
+/* ---------- A surpresa do dia no Hoje (Gus, 01/11: "deixar a surpresa do dia mais visível, de fácil acesso, pro usuário saber
+   que existe"): uma linha nos atalhos, com o estado à direita (quantos vídeos, os pontos, pronta ou amanhã); abre Seu perfil › Bordas.
+   Some sem os pontos (a surpresa é do jogo) e quando a pessoa já tem todas as bordas da surpresa ---------- */
+export function LinhaDaSurpresa() {
+  const { dados } = useDados();
+  const { ctx } = usePerfil();
+  const premio = usePremio();
+  const router = useRouter();
+  const jogo = !(dados.perfil.ocultos || []).includes('game');
+  const g = ctx?.presente;
+  if (!jogo || !ctx || !g || g.owned.length >= GIFT_BORDERS.length) return null;
+  const B = barraDaSurpresa(ctx);
+  const doVideo = premio.modo === 'video';
+  const pts = doVideo ? 0 : B.pts + (premio.modo === 'plus' ? Math.round((premio.videos * GIFT_GOAL) / VIDEOS_DA_SURPRESA) : 0);
+  const pronta = !B.abriuHoje && (doVideo ? premio.videos >= VIDEOS_DA_SURPRESA : pts >= GIFT_GOAL);
+  const valor = B.abriuHoje ? 'amanhã tem outra' : pronta ? 'pronta para abrir' : doVideo ? `${premio.videos} de ${VIDEOS_DA_SURPRESA} vídeos` : `${Math.min(pts, GIFT_GOAL)} de ${GIFT_GOAL}`;
+  return <Linha icone={Gift} titulo="Surpresa do dia" valor={valor} aoTocar={() => router.navigate('/eu/perfil/bordas')} />;
+}
+
 /* ---------- Amanhã, depois das 20h: a linha abre ali mesmo (o app novo ainda não tem Tarefas › Dia) ---------- */
 export function BlocoAmanha() {
   const { dados, eu } = useDados();
@@ -47,7 +69,7 @@ export function BlocoAmanha() {
         accessibilityLabel={`Amanhã: ${a.resumo}`}
         onPress={() => setAberto(v => !v)}
         className="min-h-toque flex-row items-center gap-3 px-4 py-3 active:bg-accent">
-        <Icone icone={Moon} tamanho={20} />
+        <Icone icone={Moon} tamanho={20} cor="destaque" />
         <View className="flex-1">
           <Texto className="font-semi">Amanhã</Texto>
           <Texto estilo="detalhe" tom="suave" numberOfLines={1}>

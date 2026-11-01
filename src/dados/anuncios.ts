@@ -1,14 +1,13 @@
 /* Os anúncios do Grátis (Gus, 01/11): se aparecem para esta pessoa, agora. As regras moram em regras/anuncios.ts.
    O SDK do AdMob (react-native-google-mobile-ads) ainda não está no app: até ele entrar (com a conta AdMob do Homya), nada
    aparece para ninguém, mesmo com a chave do admin ligada. O exemplo (homya-anuncio-exemplo no aparelho) existe só para os prints. */
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
 import { useDados } from './dados';
 import { usePerfil } from './perfil';
 import { ehDependente } from './regras/casa';
-import { ehAdminDeTeste, mostraAnuncio } from './regras/anuncios';
-import { useSessao } from './sessao';
+import { mostraAnuncio } from './regras/anuncios';
 import { gravar, ler } from '@/lib/guardado';
 
 /* o SDK (react-native-google-mobile-ads) está no app.json com o ID do app iOS do Homya; no Android vai o ID de exemplo do Google
@@ -16,26 +15,8 @@ import { gravar, ler } from '@/lib/guardado';
    (o Expo Go não tem o SDK), e no Android não sai nada (sem bloco, BLOCO_DO_TOPO). */
 export const SDK_DE_ANUNCIOS = true;
 
-/* a chave do teste do admin, guardada no aparelho e lida por todas as telas ao mesmo tempo */
-let teste = false;
-let testeLido = false;
-const ouvintes = new Set<() => void>();
-const avisar = () => ouvintes.forEach(f => f());
-function lerTeste() {
-  if (testeLido) return;
-  testeLido = true;
-  ler<boolean>('homya-anuncio-teste', false).then(v => ((teste = v), avisar()));
-}
-export function useTesteDeAnuncios(): { admin: boolean; ligado: boolean; mudar: (v: boolean) => void } {
-  const { sessao } = useSessao();
-  const admin = ehAdminDeTeste(sessao?.user?.email);
-  useEffect(lerTeste, []);
-  const ligado = useSyncExternalStore(
-    f => (ouvintes.add(f), () => ouvintes.delete(f)),
-    () => teste,
-  );
-  return { admin, ligado: admin && ligado, mudar: v => (gravar('homya-anuncio-teste', (teste = v)), avisar()) };
-}
+export { testeDoAdminLigado, useTesteDeAnuncios } from './chavesDoAdmin';
+import { useTesteDeAnuncios } from './chavesDoAdmin';
 
 let primeiro: string | null | undefined;
 let exemplo: boolean | undefined;

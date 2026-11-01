@@ -1,5 +1,5 @@
 /* O ícone de um item de compra (no lugar do emoji, Gus 21/10): o do produto quando o nome bate (leite, pão, ovo…), senão o da
-   seção do mercado. Traço do Lucide, na cor do texto. */
+   seção do mercado. Traço do Lucide, na cor de destaque (identidade Suave, Gus 01/11). */
 import {
   Apple,
   Banana,
@@ -99,5 +99,5 @@ export function iconeDoProduto(titulo: string, escolhas: Record<string, string> 
 export const iconeDaSecao = (id: string) => DA_SECAO[id] || Package;
 
 export function IconeProduto({ titulo, escolhas, tamanho = 22 }: { titulo: string; escolhas?: Record<string, string>; tamanho?: number }) {
-  return <Icone icone={iconeDoProduto(titulo, escolhas)} tamanho={tamanho} />;
+  return <Icone icone={iconeDoProduto(titulo, escolhas)} tamanho={tamanho} cor="destaque" />;
 }

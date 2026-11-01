@@ -18,7 +18,8 @@ test('cada ícone alternativo está no app.json com o mesmo nome, e o Android te
 
 test('o Preto é o padrão, e um nome que saiu da lista volta para ele', () => {
   expect(iconeDe(null).nome).toBe('Preto');
-  expect(iconeDe('Sol').nome).toBe('Sol');
+  expect(iconeDe('SuaveIndigo').nome).toBe('Índigo claro');
+  expect(iconeDe('Sol').nome).toBe('Preto');
   expect(iconeDe('Antigo').nome).toBe('Preto');
 });
 

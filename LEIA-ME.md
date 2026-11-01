@@ -249,7 +249,7 @@ gasta o token, e o teste volta novo depois de cada envio.
   Os temas Pôr do sol e Noite calma saíram; quem tinha escolhido volta ao padrão. Fica só no aparelho.
 
 ## Ícone do app (Seu perfil › Aparência)
-- A grade **Ícone do app** fica abaixo do Tema: Preto (o padrão do `app.json`), Branco, Sol, Noite, Índigo, Magenta, Ameixa e Laranja,
+- A grade **Ícone do app** fica abaixo do Tema: Preto (o padrão do `app.json`, Gus 01/11), Branco, as 6 cores de destaque no branco quente com o brilho do alto (Índigo claro…), as mesmas lisas e a Noite (lilás, azul e violeta),
   todos com o H da marca sem nada dentro. Preto e Branco são livres; os coloridos, no Grátis com os planos ligados, levam o selo do
   Plus e abrem o convite (Gus, 26/10). Quem sai do Plus continua com o ícone que já tinha.
 - A lista é `ICONES_APP` (`src/dados/regras/icone.ts`); o `id` é o `name` do plugin `expo-alternate-app-icons` no `app.json`
@@ -450,7 +450,7 @@ qual é (tipo, nome, quem vê) → km do painel (pode pular) → verba do combus
 
 ## Curadoria de 01/11 (aprovada pelo Gus)
 - **Hoje:** a mesma conta atrasada em mais de um mês vira uma linha ("Academia · 2 meses atrasados", com a soma); a conta que o
-  objetivo cria aparece pelo nome do objetivo, com "guardar" no detalhe; "Passar para hoje · Para amanhã" já com uma atrasada; a meta
+  objetivo cria aparece pelo nome do objetivo, com "guardar" no detalhe; "Mover para [Hoje] [Amanhã]" logo abaixo da última atrasada, já com uma (Gus 01/11); a meta
   mais atrás do ritmo entra no fim de "Para hoje" com a próxima ação (`metaNoHoje`, uma só, fora da conta do Seu dia); com o dia leve
   (até 3 linhas), o Próximo passo fica logo abaixo do Seu dia.
 - **Telas:** o anel Hábitos do Eu mostra o número; em Dinheiro, o Plus mora no cadeado da seta do mês anterior (`SetaMesAnterior`) e o
