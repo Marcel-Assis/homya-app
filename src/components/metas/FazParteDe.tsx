@@ -8,7 +8,8 @@ import { Icone, Texto } from '@/components/ui';
 import { useMetas } from '@/dados/metas';
 import { partesDe } from '@/dados/regras/metas';
 
-export function FazParteDe({ id }: { id: string }) {
+/* aoSair: dentro de uma janela (a da tarefa), fecha a janela antes de abrir a meta */
+export function FazParteDe({ id, aoSair }: { id: string; aoSair?: () => void }) {
   const router = useRouter();
   const { metas } = useMetas();
   const ms = metas.filter(m => partesDe(m).some(p => p.id === id));
@@ -20,7 +21,7 @@ export function FazParteDe({ id }: { id: string }) {
           key={m.id}
           accessibilityRole="link"
           accessibilityLabel={`Faz parte da meta ${m.title}`}
-          onPress={() => router.push({ pathname: '/meta/[id]', params: { id: m.id } })}
+          onPress={() => (aoSair?.(), router.push({ pathname: '/meta/[id]', params: { id: m.id } }))}
           className="min-h-toque flex-row items-center gap-2 px-1">
           <Icone icone={Flag} tamanho={18} cor="destaque" />
           <Texto estilo="detalhe" tom="suave" numberOfLines={1} className="shrink">

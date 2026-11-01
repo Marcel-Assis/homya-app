@@ -289,7 +289,7 @@ function Agua({ g, c }: Props) {
         </Texto>
       )}
       <View className="flex-row gap-2">
-        <Botao titulo={`Tomei ${ml(copo)}`} icone={Plus} className="flex-1" onPress={() => mudar(copo)} />
+        <Botao titulo="Tomei um copo" accessibilityLabel={`Tomei um copo de ${ml(copo)}`} icone={Plus} className="flex-1" onPress={() => mudar(copo)} />
         {cur > 0 ? <Botao titulo="Tirar um copo" tipo="contorno" icone={Minus} className="flex-1" onPress={() => mudar(-copo)} /> : null}
       </View>
     </View>

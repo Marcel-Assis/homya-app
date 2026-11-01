@@ -44,6 +44,11 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   na ordem ícone e nome → número grande na cor do cartão com a unidade em cinza (o toque do dia no canto) → detalhe e barra no pé. Cores em
   sequência por `corDoCartao(i)`. A `Capa` leva o rótulo em maiúsculas no alto pela prop `rotulo`. Nada de cartão desenhado à mão numa tela.
 - **Use as peças de `src/components/ui`** antes de criar outra; peça nova entra lá e no `index.ts`.
+- **Um caminho para criar por tela** (curadoria 01/11, Gus): tela com o campo de anotar no alto (Compras, outra lista, Filmes) e o Seu
+  perfil com os ajustes ficam sem o + flutuante (`SEM_MAIS` em `MenuBrilho.tsx`); em Metas o + cria a meta direto. A linha "Novo X" só
+  aparece com a lista vazia, e o vazio não repete o que a capa já diz.
+- **Datas e horas num formato** (curadoria 01/11): o que venceu é "venceu ontem" ou "venceu 18/10" (`textoVenceu`), a hora é "19h" ou
+  "15h30" (`hora` de `lib/datas`); "Excluir" para tirar algo, "Apagar" só para o registro de um dia.
 - **Excluir o que tem coisas ligadas** (Gus, 31/10): sem nada ligado, exclui direto, com Desfazer. Com algo ligado (os itens da meta,
   as tarefas que o hábito pôs em Tarefas, a meta que usa o item), pergunta antes com `JanelaExcluir` (numa página) ou `EscolhaExcluir`
   (no lugar do botão, dentro de uma janela já aberta): o que está ligado, onde mora, o que fica e por quê; o Desfazer continua no aviso.

@@ -191,8 +191,12 @@ test('ordem do mercado: a do mercado, a da casa ou a do app', () => {
 
 test('enviar a lista, por seção', () => {
   expect(textoDaLista([item('Sabão em pó'), item('Banana', { quantity: '1 kg' }), item('Leite', { checked: true })], {}, undefined, 'Casa da Ana')).toBe(
-    'Lista de compras · Casa da Ana\n\n*Hortifrúti*\n• Banana (1 kg)\n\n*Limpeza*\n• Sabão em pó\n\n_Enviada pelo Homya_',
+    'Lista de compras · Casa da Ana\n\n*Hortifrúti*\n• Banana (1 kg)\n\n*Limpeza*\n• Sabão em pó\n\n_Enviada pelo Homya_\nhttps://homya.app',
   );
+  /* com o código da casa, o link abre o convite; colar a lista de volta ignora o rodapé e o link */
+  const t = textoDaLista([item('Banana')], {}, undefined, null, 'AB12');
+  expect(t).toContain('https://homya.app/?convite=AB12');
+  expect(linhasColadas(t).map(x => x.titulo)).toEqual(['Banana']);
   expect(textoDaLista([], {}, undefined, null)).toBe('');
 });
 

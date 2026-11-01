@@ -955,3 +955,18 @@ export function contaDaMeta(m: Habito, f: Fontes, hoje = hojeStr()): { linhas: L
   });
   return { linhas, pct: T.reduce((s, x) => s + x.pct * x.peso, 0) / total };
 }
+
+/* ---------- a meta no Hoje (curadoria 01/11, aprovado pelo Gus; efeito de Zeigarnik) ----------
+   a meta mais atrás do ritmo entra em "Para hoje" como uma linha com a próxima ação ("Comprar tênis de corrida", "meta Correr uma
+   meia maratona"); fica fora quando a próxima ação já está na lista (a tarefa de hoje, o hábito do dia). Uma só, para o Hoje
+   continuar curto; não entra na conta do Seu dia (é um lembrete, não uma obrigação do dia) */
+export function metaNoHoje(metas: Habito[], f: Fontes, noHoje: Set<string>, eu: string, hoje = hojeStr()) {
+  const xs = metas
+    .filter(m => m.created_by === eu || !m.private)
+    .map(m => ({ m, E: estadoDaMeta(m, f, hoje) }))
+    .filter(x => x.E.estado === 'atrás' && x.E.prox && !noHoje.has(x.E.prox.p.id))
+    .sort((a, b) => a.E.pct - (a.E.ideal ?? 0) - (b.E.pct - (b.E.ideal ?? 0)));
+  const x = xs[0];
+  if (!x || !x.E.prox) return null;
+  return { id: `meta:${x.m.id}`, m: x.m, titulo: x.E.prox.titulo, detalhe: [`meta ${x.m.title}`] };
+}

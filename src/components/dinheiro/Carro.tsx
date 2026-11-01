@@ -298,7 +298,7 @@ export function Abastecer({ l, c, aoFechar, inicial }: { l: Abastecimento | null
           <Escolha
             titulo="Quem pagou"
             icone={User}
-            opcoes={membros.map(m => [m.user_id, m.user_id === eu ? 'Eu' : m.display_name.split(' ')[0]] as [string, string])}
+            opcoes={membros.map(m => [m.user_id, m.user_id === eu ? 'Você' : m.display_name.split(' ')[0]] as [string, string])}
             valor={quem}
             aoEscolher={v => (setQuem(v), ab.fechar())}
             aberta={ab.aberta === 'quem'}
@@ -611,7 +611,7 @@ function Item({ it, c, aoFechar, aoFeita }: { it: ItemCarro | null; c: Carro; ao
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={`Tirar a vez de ${curto(x.d)} do histórico`}
-                  onPress={() => aviso('Registro excluído', { desfazer: tirarVez(atual!, x) })}
+                  onPress={() => aviso('Registro apagado', { desfazer: tirarVez(atual!, x) })}
                   className="min-h-toque min-w-toque items-center justify-center">
                   <Icone icone={Undo2} tamanho={18} cor="muted-foreground" />
                 </Pressable>

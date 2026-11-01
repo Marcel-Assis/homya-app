@@ -381,7 +381,7 @@ function FormDaConta({
           <Escolha
             titulo="Quem paga"
             icone={User}
-            opcoes={[['', 'Qualquer pessoa'], ...dados.membros.map(m => [m.user_id, m.user_id === eu ? 'Eu' : m.display_name.split(' ')[0]] as [string, string])]}
+            opcoes={[['', 'Qualquer pessoa'], ...dados.membros.map(m => [m.user_id, m.user_id === eu ? 'Você' : m.display_name.split(' ')[0]] as [string, string])]}
             valor={quem}
             aoEscolher={v => (setQuem(v), setSec(null))}
             aberta={sec === 'quem'}
@@ -402,7 +402,7 @@ function FormDaConta({
         ) : null}
         {comQuem ? (
           <Escolha
-            titulo="Dividir"
+            titulo="Dividir a conta"
             icone={Users}
             opcoes={[]}
             valor={null}
@@ -1330,13 +1330,13 @@ function Renda({ mes, aoFechar }: { mes: string; aoFechar: () => void }) {
       <Botao titulo="Salvar" className="mt-2" onPress={salvar} />
       {minha ? (
         <Botao
-          titulo="Remover a renda"
+          titulo="Excluir a renda"
           tipo="perigo"
           className="mt-2"
           onPress={() => {
             const desfazer = salvarRenda(null, true, null);
             aoFechar();
-            aviso('Renda removida', { desfazer });
+            aviso('Renda excluída', { desfazer });
           }}
         />
       ) : null}

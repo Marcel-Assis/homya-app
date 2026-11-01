@@ -219,10 +219,12 @@ function LinhaParte({ x, m, f, ideal, aoTocar, compacta }: { x: LeituraParte; m:
   const pct = Math.round(x.pct * 100);
   const passo = passoDaParte(x, m.due);
   const peso = nomeDoPeso(x.p.peso);
+  /* tarefa, conta e marco são feito ou não: sem "0%" na linha (curadoria 01/11); o detalhe já diz "a fazer" */
+  const sim = x.p.k === 'marco' || x.p.k === 'tarefa' || x.p.k === 'conta';
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={x.p.k === 'marco' ? `${x.titulo}: ${x.texto}. Toque para ${x.p.feito ? 'desmarcar' : 'marcar como feito'}` : `${x.titulo}, ${x.texto}, ${pct}%`}
+      accessibilityLabel={x.p.k === 'marco' ? `${x.titulo}: ${x.texto}. Toque para ${x.p.feito ? 'desmarcar' : 'marcar como feito'}` : sim ? `${x.titulo}, ${x.texto}` : `${x.titulo}, ${x.texto}, ${pct}%`}
       onPress={aoTocar}
       className={cn('min-h-toque flex-row items-center gap-3', compacta ? 'py-2' : 'px-4 py-3')}>
       {(ic => (compacta ? ic : <CaixaDoIcone>{ic}</CaixaDoIcone>))(
@@ -239,14 +241,16 @@ function LinhaParte({ x, m, f, ideal, aoTocar, compacta }: { x: LeituraParte; m:
           <Texto className="flex-1" numberOfLines={1}>
             {x.titulo}
           </Texto>
-          <Texto estilo="detalhe" className={cn('font-semi', x.pct >= 1 ? 'text-success' : 'text-foreground')}>
-            {x.pct >= 1 ? 'feito' : `${pct}%`}
-          </Texto>
+          {x.pct >= 1 || !sim ? (
+            <Texto estilo="detalhe" className={cn('font-semi', x.pct >= 1 ? 'text-success' : 'text-foreground')}>
+              {x.pct >= 1 ? 'feito' : `${pct}%`}
+            </Texto>
+          ) : null}
         </View>
         <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
           {[x.texto, passo ?? x.onde, peso].filter(Boolean).join(' · ')}
         </Texto>
-        {x.p.k === 'marco' || x.p.k === 'tarefa' || x.p.k === 'conta' ? null : (
+        {sim ? null : (
           <Barra pct={x.pct} rotulo={`${x.titulo}: ${pct}%`} cor={x.pct >= 1 ? 'success' : 'grafico-1'} marca={ideal} />
         )}
       </View>

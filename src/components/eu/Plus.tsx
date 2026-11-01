@@ -3,14 +3,14 @@
    limite. Nada abre sozinho: a oferta fica no lugar do que a pessoa tocou. A análise trancada aparece borrada (PreviaPlus, Gus 25/10),
    para a pessoa ver o que ganha. */
 import { useState, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { BlurView } from 'expo-blur';
-import { ChartColumn, Gem } from 'lucide-react-native';
+import { ChartColumn, ChevronLeft, Gem, Lock } from 'lucide-react-native';
 
 import { Botao, Grupo, Icone, Linha, Texto, Vazio } from '@/components/ui';
 import { useTema } from '@/tema/TemaProvider';
 import { usePerfil } from '@/dados/perfil';
-import { PLAN_HIST_MESES } from '@/dados/regras/planos';
+import { FRASE_HISTORICO, PLAN_HIST_MESES } from '@/dados/regras/planos';
 import { mesChave, somarMeses } from '@/lib/datas';
 import { JanelaPlanos } from './Planos';
 
@@ -36,6 +36,26 @@ export function useJanelaPlanos() {
     abrir: (frase: string) => setMotivo(frase),
     janela: <JanelaPlanos aberta={motivo != null} motivo={motivo || undefined} aoFechar={() => setMotivo(null)} />,
   };
+}
+
+/* a seta do mês anterior (curadoria 01/11, aprovado pelo Gus): no Grátis, no primeiro mês que ele vê, a seta ganha o cadeado e
+   abre os planos no toque, no lugar da linha "Meses anteriores no Homya Plus" que vinha antes do número que decide */
+export function SetaMesAnterior({ trancado, pode, aoTocar }: { trancado: boolean; pode: boolean; aoTocar: () => void }) {
+  const [aberta, setAberta] = useState(false);
+  return (
+    <>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={trancado ? 'Meses anteriores no Homya Plus' : 'Mês anterior'}
+        disabled={!trancado && !pode}
+        onPress={() => (trancado ? setAberta(true) : aoTocar())}
+        className="min-h-toque min-w-toque flex-row items-center justify-center">
+        {trancado ? <Icone icone={Lock} tamanho={14} cor="muted-foreground" /> : null}
+        <Icone icone={ChevronLeft} tamanho={22} cor={pode || trancado ? undefined : 'muted-foreground'} />
+      </Pressable>
+      {trancado ? <JanelaPlanos aberta={aberta} motivo={FRASE_HISTORICO} aoFechar={() => setAberta(false)} /> : null}
+    </>
+  );
 }
 
 /* no lugar de um gráfico ou de meses antigos: uma linha com o que o Plus mostra */

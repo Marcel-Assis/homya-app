@@ -1,11 +1,10 @@
 /* Peças das páginas dedicadas de Dinheiro (Gus, 25/10): a capa com o número que decide, o mês (‹ outubro ›) e a evolução dos
-   gastos (★ Homya Plus). Sem peça nova: Capa, Segmentado, Barras, Blocos e as travas do Plus (LinhaPlus, PreviaPlus). */
+   gastos (★ Homya Plus). Sem peça nova: Capa, Segmentado, Barras, Blocos e as travas do Plus (SetaMesAnterior, PreviaPlus). */
 import { Pressable, TextInput, View } from 'react-native';
-import { ChevronLeft, ChevronRight, Search } from 'lucide-react-native';
+import { ChevronRight, Search } from 'lucide-react-native';
 
 import { Barras, Bloco, Blocos, Capa, Grupo, Icone, Texto } from '@/components/ui';
-import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
-import { FRASE_HISTORICO } from '@/dados/regras/planos';
+import { PreviaPlus, SetaMesAnterior, useTravas } from '@/components/eu/Plus';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import type { Vista } from '@/dados/regras/dinheiro';
@@ -46,9 +45,7 @@ export function MesDaPagina({ k, aoMudar, desde }: { k: string; aoMudar: (k: str
   return (
     <>
       <View className="mb-3 flex-row items-center justify-between">
-        <Pressable accessibilityRole="button" accessibilityLabel="Mês anterior" disabled={!antes} onPress={() => aoMudar(somarMeses(k, -1))} className="min-h-toque min-w-toque items-center justify-center">
-          <Icone icone={ChevronLeft} tamanho={22} cor={antes ? undefined : 'muted-foreground'} />
-        </Pressable>
+        <SetaMesAnterior trancado={!!histDesde && k <= histDesde} pode={antes} aoTocar={() => aoMudar(somarMeses(k, -1))} />
         <Pressable accessibilityRole="button" accessibilityLabel="Voltar ao mês de hoje" disabled={k === agora} onPress={() => aoMudar(agora)} className="min-h-toque justify-center px-3">
           <Texto className="font-semi">{`${Maiuscula(nomeMes(k))} ${k.slice(0, 4)}`}</Texto>
         </Pressable>
@@ -56,7 +53,6 @@ export function MesDaPagina({ k, aoMudar, desde }: { k: string; aoMudar: (k: str
           <Icone icone={ChevronRight} tamanho={22} cor={depois ? undefined : 'muted-foreground'} />
         </Pressable>
       </View>
-      {histDesde && k <= histDesde ? <LinhaPlus titulo="Meses anteriores no Homya Plus" motivo={FRASE_HISTORICO} /> : null}
     </>
   );
 }

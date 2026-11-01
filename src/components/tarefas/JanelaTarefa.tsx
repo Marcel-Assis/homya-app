@@ -60,10 +60,11 @@ import { JanelaPlanos } from '@/components/eu/Planos';
 import { useTravas } from '@/components/eu/Plus';
 import { usePerfil } from '@/dados/perfil';
 import { fraseDoLimite } from '@/dados/regras/planos';
+import { FazParteDe } from '@/components/metas/FazParteDe';
 import { DoHabito } from './DoHabito';
 import { AbrirOProjeto } from './Etapa';
 import { useConcluirTarefa } from './LinhaBloco';
-import { curto, diaFalado, diaLocal, hojeStr, somarDias } from '@/lib/datas';
+import { curto, diaFalado, diaLocal, hojeStr, hora, somarDias } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
 
 /* alvo: { t } abre uma tarefa; { t: null } abre uma nova (no dia, se veio do Dia ou do Mês) */
@@ -233,6 +234,8 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
         </View>
       </View>
       {t ? <DoHabito t={t} /> : null}
+      {/* a tarefa que uma meta usa diz de qual, como o hábito, o projeto, o objetivo e a conta (curadoria 01/11) */}
+      {t ? <FazParteDe id={t.id} aoSair={fechar} /> : null}
       {t ? <AbrirOProjeto titulo={t.title} aoSair={fechar} /> : null}
 
       {/* quando, quem e onde em linhas, como nos Ajustes do iPhone (Gus 22/10): o valor à direita, as opções abrem ali mesmo */}
@@ -521,7 +524,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
             icone={User}
             opcoes={[
               ['', 'Qualquer pessoa'],
-              ...dados.membros.map(m => [m.user_id, m.user_id === eu ? 'Eu' : nomeCurto(m.display_name)] as [string, string]),
+              ...dados.membros.map(m => [m.user_id, m.user_id === eu ? 'Você' : nomeCurto(m.display_name)] as [string, string]),
               ...(f.repete ? [['rev', 'Revezar'] as [string, string]] : []),
             ]}
             valor={revezando && f.repete ? 'rev' : f.quem}
@@ -569,7 +572,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
             rotulo="Na ordem da vez"
             opcoes={dados.membros.map(m => {
               const i = f.revezar.indexOf(m.user_id),
-                nome = m.user_id === eu ? 'Eu' : nomeCurto(m.display_name);
+                nome = m.user_id === eu ? 'Você' : nomeCurto(m.display_name);
               return [m.user_id, i >= 0 ? `${i + 1}. ${nome}` : nome] as [string, string];
             })}
             valores={f.revezar}
@@ -654,7 +657,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
           <View className="flex-1 pt-1.5">
             <Texto estilo="titulo">{t.title}</Texto>
             <Texto estilo="detalhe" tom={venceu(t, hoje) ? 'atrasado' : 'suave'} className="mt-1">
-              {venceu(t, hoje) ? textoVenceu(t.due_date, hoje).replace(/^v/, 'V') : `Para ${diaFalado(t.due_date, hoje)}${t.due_time ? ` às ${t.due_time.slice(0, 5)}` : ''}`}
+              {venceu(t, hoje) ? textoVenceu(t.due_date, hoje).replace(/^v/, 'V') : `Para ${diaFalado(t.due_date, hoje)}${t.due_time ? ` às ${hora(t.due_time.slice(0, 5))}` : ''}`}
             </Texto>
             <Texto estilo="detalhe" tom="suave">
               {[rotuloRepetir(t.recurrence_days, regraDe(t)), quem ? `com ${quem}` : 'qualquer pessoa'].join(' · ')}
@@ -822,7 +825,7 @@ function Concluir({ t, aoFeito, contorno }: { t: Tarefa; aoFeito: () => void; co
                 <Rotulo>Quem fez</Rotulo>
                 <Fichas
                   rotulo="Quem fez"
-                  opcoes={dados.membros.map(m => [m.user_id, m.user_id === eu ? 'Eu' : nomeCurto(m.display_name)] as [string, string])}
+                  opcoes={dados.membros.map(m => [m.user_id, m.user_id === eu ? 'Você' : nomeCurto(m.display_name)] as [string, string])}
                   valores={por}
                   aoTocar={u => setPor(p => (p.includes(u) ? (p.length > 1 ? p.filter(x => x !== u) : p) : [...p, u]))}
                 />

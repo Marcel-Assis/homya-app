@@ -87,7 +87,8 @@ export default function Metas() {
       )}
       {/* criar começa sempre pela criação em páginas; os modelos moram na primeira página dela */}
       <Grupo>
-        <Linha titulo={metas.length ? 'Nova meta' : 'Criar minha primeira meta'} icone={Plus} aoTocar={() => setModelo({ id: MODELO_LIVRE.id })} />
+        {/* com metas na lista, o + flutuante cria (um caminho por tela, curadoria 01/11); a linha fica só para a primeira */}
+        {metas.length ? null : <Linha titulo="Criar minha primeira meta" icone={Plus} aoTocar={() => setModelo({ id: MODELO_LIVRE.id })} />}
         <Linha titulo="Como funciona uma meta" icone={CircleHelp} aoTocar={() => setPrevia(true)} />
       </Grupo>
       <JanelaModelos aberta={!!modelo} inicial={modelo?.id} meus={meus} sug={sug} aoFechar={() => setModelo(null)} />

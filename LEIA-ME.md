@@ -445,3 +445,17 @@ qual é (tipo, nome, quem vê) → km do painel (pode pular) → verba do combus
 - **Fila:** quando o servidor está ocupado ou fora do ar, a fila espera mais a cada falha (15 s, 30 s, 1 min… até 5 min, com uma
   variação por aparelho) em vez de todos tentarem a cada 15 s ao mesmo tempo (`esperaDaFila`).
 
+## Curadoria de 01/11 (aprovada pelo Gus)
+- **Hoje:** a mesma conta atrasada em mais de um mês vira uma linha ("Academia · 2 meses atrasados", com a soma); a conta que o
+  objetivo cria aparece pelo nome do objetivo, com "guardar" no detalhe; "Passar para hoje · Para amanhã" já com uma atrasada; a meta
+  mais atrás do ritmo entra no fim de "Para hoje" com a próxima ação (`metaNoHoje`, uma só, fora da conta do Seu dia); com o dia leve
+  (até 3 linhas), o Próximo passo fica logo abaixo do Seu dia.
+- **Telas:** o anel Hábitos do Eu mostra o número; em Dinheiro, o Plus mora no cadeado da seta do mês anterior (`SetaMesAnterior`) e o
+  cartão do mês aberto diz "Previsto no mês" (o que já saiu fica em Gastos); sem o + flutuante em Compras, listas, Filmes e no Seu
+  perfil; Metas sem a linha "Nova meta" quando já há metas; Tarefas e Compras vazias sem repetir a capa; a tarefa diz de que meta faz
+  parte; na trilha da meta, tarefa, conta e marco sem "0%"; o erro do teste de robô só depois do primeiro toque em Entrar.
+- **Primeiros dias:** quem quer gastar menos no mercado começa com 5 itens comuns na lista (chave no resumo das boas-vindas); no dia
+  seguinte às 10h, um aviso só, marcado no aparelho (só com os avisos já permitidos); Enviar a lista leva no fim o link do convite da casa.
+- **Textos:** Novidades com os lugares de agora (Seu perfil), "Você" no lugar de "Eu" nas escolhas de quem paga, "Dividir a conta" nas
+  duas janelas, Dieta com a hora de exemplo de cada refeição, Água com "Tomei um copo".
+

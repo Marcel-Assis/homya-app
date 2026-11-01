@@ -19,7 +19,7 @@ import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { ehDividida, MOEDAS, pagamentoDe, paga, pagaNumToque, partesDaConta, valorDoMes } from '@/dados/regras/dinheiro';
 import { pagamentosQueContam } from '@/dados/regras/guardar';
-import { vencimento } from '@/dados/regras/hoje';
+import { textoVenceu, vencimento } from '@/dados/regras/hoje';
 import { anoDaConta, historicoDaConta } from '@/dados/regras/paginasDinheiro';
 import { brl, curto, hojeStr, mesChave, nomeMes, somarDias, somarMeses } from '@/lib/datas';
 
@@ -65,7 +65,7 @@ export default function PaginaConta() {
     atrasada = !pagou && venc < hoje;
   const doMes = H.find(x => x.k === k);
   const vale = !!doMes; // a conta vale neste mês (a de outro mês, a encerrada, mostra só o histórico)
-  const quando = venc === hoje ? 'vence hoje' : venc === somarDias(hoje, 1) ? 'vence amanhã' : atrasada ? `venceu dia ${+venc.slice(8)}` : `vence dia ${+venc.slice(8)}`;
+  const quando = venc === hoje ? 'vence hoje' : venc === somarDias(hoje, 1) ? 'vence amanhã' : atrasada ? textoVenceu(venc, hoje) : `vence dia ${+venc.slice(8)}`;
   const capa = !vale
     ? { rotulo: c.title, numero: c.amount != null ? brl(Number(c.amount)) : '—', frase: `Não vence em ${nomeMes(k)}` }
     : pagou

@@ -61,6 +61,9 @@ const escrito = (v: unknown) =>
   v == null || v === "" ? "" : String(v).replace(".", ",");
 
 /* rascunho: a dieta de uma meta; "Pronto" devolve a linha montada e a meta cria junto (curadoria 31/10) */
+/* a hora de exemplo de cada refeição (café, almoço, lanche, jantar): antes, todas mostravam 12:00 (curadoria 01/11) */
+const HORA_SUGERIDA = ['07:00', '12:00', '16:00', '20:00'];
+
 export function FormDieta({
   g,
   aoFim,
@@ -221,7 +224,7 @@ export function FormDieta({
                     rotulo="Hora"
                     value={m.at}
                     onChangeText={(t) => refeicao(i, { at: t })}
-                    placeholder="12:00"
+                    placeholder={HORA_SUGERIDA[i] ?? '12:00'}
                     keyboardType="numbers-and-punctuation"
                     maxLength={5}
                   />
