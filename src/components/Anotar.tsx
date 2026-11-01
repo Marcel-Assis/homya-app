@@ -11,7 +11,7 @@ import { CalendarDays, ChevronDown, CircleCheck, ClipboardList, Dumbbell, FileTe
 
 import { JanelasDoCriar, useIrPara, useMostrar } from '@/components/Criar';
 import { Abre, Apertavel, Botao, Campo, Escolha, Fichas, Grupo, Icone, Janela, Linha, SetaQueGira, Texto, useAberta, useAviso } from '@/components/ui';
-import { buscar, GRUPOS_CRIAR, type Destino } from '@/dados/regras/busca';
+import { buscar, gruposDaSecao, type Destino, type SecaoCriar } from '@/dados/regras/busca';
 import { useDados } from '@/dados/dados';
 import { useAnotarHabitos } from '@/dados/anotarHabitos';
 import { textoDasTarefas } from '@/dados/regras/habitos/tarefas';
@@ -35,7 +35,8 @@ const NOME: Record<TipoParte, [string, string]> = { tarefa: ['tarefa', 'tarefas'
 };
 
 /* abrir já com um texto (o exemplo dos Primeiros passos do Hoje); sem texto, o campo vazio */
-const Ctx = createContext<(texto?: string) => void>(() => {});
+/* abrir(texto?, secao?): a seção põe os blocos dela primeiro na grade (Gus, 01/11) */
+const Ctx = createContext<(texto?: string, secao?: SecaoCriar) => void>(() => {});
 export const useAbrirAnotar = () => useContext(Ctx);
 
 /* "1 tarefa e 2 compras" */
@@ -46,7 +47,7 @@ export function resumo(ps: Parte[]) {
   return xs.length > 1 ? `${xs.slice(0, -1).join(', ')} e ${xs.at(-1)}` : (xs[0] ?? '');
 }
 
-function JanelaAnotar({ aoFechar, aoIr, aoPlanos, inicial = '' }: { aoFechar: () => void; aoIr: (d: Destino) => void; aoPlanos: (frase: string) => void; inicial?: string }) {
+function JanelaAnotar({ aoFechar, aoIr, aoPlanos, inicial = '', secao }: { aoFechar: () => void; aoIr: (d: Destino) => void; aoPlanos: (frase: string) => void; inicial?: string; secao?: SecaoCriar }) {
   const { dados, anotar, eu } = useDados();
   const { ligados, plano } = usePerfil();
   const hc = useCtxHabitos();
@@ -203,7 +204,7 @@ function JanelaAnotar({ aoFechar, aoIr, aoPlanos, inicial = '' }: { aoFechar: ()
           <Texto estilo="detalhe" tom="suave" className="mb-6 px-2">
             Escreva separando com vírgula, ou toque no que quer criar.
           </Texto>
-          <GradeCriar aoIr={aoIr} />
+          <GradeCriar aoIr={aoIr} secao={secao} />
           {habitos.length ? (
             <View className="mb-6">
               <Texto estilo="rotulo" tom="suave" className="mb-2 px-4" accessibilityRole="header">
@@ -290,11 +291,11 @@ const ICONES_CRIAR: Record<string, LucideIcon> = {
   abastecer: Fuel,
   meta: Flag,
 };
-function GradeCriar({ aoIr }: { aoIr: (d: Destino) => void }) {
+function GradeCriar({ aoIr, secao }: { aoIr: (d: Destino) => void; secao?: SecaoCriar }) {
   const mostrar = useMostrar();
   return (
     <>
-      {GRUPOS_CRIAR.map(g => {
+      {gruposDaSecao(secao).map(g => {
         const os = g.opcoes.filter(mostrar);
         if (!os.length) return null;
         return (
@@ -325,8 +326,10 @@ export function AnotarProvider({ children }: { children: ReactNode }) {
   const [aberta, setAberta] = useState(false);
   const [inicial, setInicial] = useState('');
   /* um botão que passa o próprio aoTocar manda o evento do toque: só um texto vira o começo do campo */
-  const abrir = useCallback((t?: string) => {
+  const [secao, setSecao] = useState<SecaoCriar | undefined>();
+  const abrir = useCallback((t?: string, s?: SecaoCriar) => {
     setInicial(typeof t === 'string' ? t : '');
+    setSecao(typeof s === 'string' ? s : undefined);
     setAberta(true);
   }, []);
   const fechar = useCallback(() => setAberta(false), []);
@@ -337,7 +340,7 @@ export function AnotarProvider({ children }: { children: ReactNode }) {
     <Ctx.Provider value={abrir}>
       {children}
       <Janela aberta={aberta} titulo="Criar" aoFechar={() => setAberta(false)}>
-        {aberta ? <JanelaAnotar aoFechar={fechar} aoIr={ir} inicial={inicial} aoPlanos={f => setTimeout(() => planos.abrir(f), 400)} /> : null}
+        {aberta ? <JanelaAnotar aoFechar={fechar} aoIr={ir} inicial={inicial} secao={secao} aoPlanos={f => setTimeout(() => planos.abrir(f), 400)} /> : null}
       </Janela>
       <JanelasDoCriar janela={janela} aoFechar={fecharJanela} />
       {planos.janela}

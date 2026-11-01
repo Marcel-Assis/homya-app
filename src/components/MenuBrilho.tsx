@@ -13,6 +13,7 @@ import type { BottomTabBarProps } from 'expo-router/tabs';
 
 import { IconeHomya, type NomeIcone } from '@/components/IconesHomya';
 import { useAbrirAnotar } from '@/components/Anotar';
+import { secaoDaAba } from '@/dados/regras/busca';
 import { Apertavel, FundoBrilho, MOV, Texto, useBrilho } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useBolinhas } from '@/dados/bolinhas';
@@ -43,6 +44,28 @@ const DENTRO: Record<string, string> = {
 };
 /* telas de foco, sem o menu (o Modo mercado tem a barra do carrinho no lugar) */
 const SEM_MENU = new Set(['mercado']);
+/* telas sem o + flutuante (curadoria 01/11, aprovado pelo Gus): as que já têm o campo de anotar no alto (Compras, outra lista,
+   Filmes), para não haver dois "+" na mesma tela, e o Seu perfil com os ajustes, como nos Ajustes do iPhone (lá o + cobria
+   botões, como o "Testar 7 dias grátis") */
+const SEM_MAIS = new Set([
+  'compras',
+  'compras/lista/[k]',
+  'casa/filmes',
+  'voce',
+  'eu/perfil/index',
+  'eu/perfil/titulo',
+  'eu/perfil/bordas',
+  'eu/plus',
+  'eu/ajustes/index',
+  'eu/ajustes/avisos',
+  'eu/ajustes/agenda',
+  'eu/ajustes/pausa',
+  'eu/aparencia',
+  'eu/casas',
+  'eu/ajuda',
+  'eu/novidades',
+  'eu/mensagens',
+]);
 
 function Linha() {
   const { cores } = useTema();
@@ -76,7 +99,7 @@ function Pulo({ aberta, children }: { aberta: boolean; children: ReactNode }) {
 
 /* o + flutuante (Gus, 30/10): o mesmo círculo no degradê da marca, com o brilho embaixo, à direita e 16 px acima do menu.
    Na Grafite, sem degradê, fica em preto (branco no escuro) */
-function BotaoMais({ onPress, baixo }: { onPress: () => void; baixo: number }) {
+function BotaoMais({ onPress, baixo, rotulo = 'Criar' }: { onPress: () => void; baixo: number; rotulo?: string }) {
   const { cores } = useTema();
   const { de, tinta } = useBrilho();
   const escondido = useMaisEscondido();
@@ -90,7 +113,7 @@ function BotaoMais({ onPress, baixo }: { onPress: () => void; baixo: number }) {
       <Apertavel
         quanto={0.92}
         accessibilityRole="button"
-        accessibilityLabel="Criar"
+        accessibilityLabel={rotulo}
         onPress={onPress}
         className="h-[56px] w-[56px] items-center justify-center overflow-hidden rounded-full bg-foreground"
         style={
@@ -121,10 +144,12 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   /* a página dedicada diz a aba dela (a prop aba da Tela); as de antes, a lista DENTRO */
   const dona = (descriptors[state.routes[state.index]?.key]?.options as { aba?: string } | undefined)?.aba ?? DENTRO[atual];
   const novas = useBolinhas(atual);
+  /* o + abre o Criar com os blocos da seção onde a pessoa está primeiro (Gus, 01/11) */
+  const mais = { rotulo: 'Criar', fn: () => anotar(undefined, secaoDaAba(dona ?? (atual === 'index' ? 'index' : atual))) };
   if (SEM_MENU.has(atual)) return null;
   return (
     <>
-      <BotaoMais onPress={() => anotar()} baixo={ALTURA_MENU + insets.bottom + 16} />
+      {SEM_MAIS.has(atual) ? null : <BotaoMais onPress={mais.fn} rotulo={mais.rotulo} baixo={ALTURA_MENU + insets.bottom + 16} />}
       <View
         className="absolute bottom-0 left-0 right-0 flex-row items-start border-t border-vidro-borda bg-vidro px-1.5 pt-2"
         style={{ height: ALTURA_MENU + insets.bottom }}>

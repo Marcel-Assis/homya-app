@@ -1,6 +1,6 @@
 /* A página da meta (Gus, 30/10): a capa com o % geral, a data e o porquê; Partes (uma linha por parte, com a barra e o %, que abre
    o que ela já é no app: o objetivo, o projeto, o hábito),    Ritmo (o % semana a semana contra a linha ideal e, por parte, se está no ritmo ou perdendo ritmo; o gráfico é do Plus). */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
@@ -26,7 +26,7 @@ import {
 import { LinhaNota } from '@/components/casa/Notas';
 import { useNotas } from '@/dados/notas';
 
-import { Barra, Botao, CaixaDoIcone, Campo, Capa, Escolha, Grupo, Icone, Linha, QuemVe, Segmentado, Texto, useAberta, useAviso, Vazio } from '@/components/ui';
+import { Barra, Botao, CaixaDoIcone, Campo, Capa, Escolha, Grupo, Icone, JanelaExcluir, Linha, QuemVe, Segmentado, Texto, useAberta, useAviso, Vazio } from '@/components/ui';
 import { novoId } from '@/dados/fila';
 import { Janela } from '@/components/ui/Janela';
 import { DicaUmaVez } from '@/components/ui/Dica';
@@ -38,6 +38,8 @@ import { useGravarMeta, useMetas, useMeus } from '@/dados/metas';
 import type { Habito } from '@/dados/regras/habitos/base';
 import {
   conferirMeta,
+  contaDaMeta,
+  itensDaMeta,
   lerParte,
   partesDe,
   passosDe,
@@ -77,6 +79,7 @@ export default function PaginaMeta() {
   const { metas, fontes } = useMetas();
   const [sec, setSec] = useState<Secao>('trilha');
   const [editar, setEditar] = useState(false);
+  const [tirar, setTirar] = useState(false);
   const m = metas.find(x => x.id === id);
   const voltar: [string, '/metas'] = ['Metas', '/metas'];
   if (!m)
@@ -113,7 +116,8 @@ export default function PaginaMeta() {
         />
       </View>
       {sec === 'trilha' ? <Trilha m={m} f={fontes} /> : sec === 'ritmo' ? <Ritmo m={m} f={fontes} /> : <NotasDaMeta m={m} />}
-      <JanelaEditar m={m} aberta={editar} aoFechar={() => setEditar(false)} />
+      <JanelaEditar m={m} aberta={editar} aoFechar={() => setEditar(false)} aoExcluir={() => (setEditar(false), setTirar(true))} />
+      <ExcluirMeta m={m} aberta={tirar} aoFechar={() => setTirar(false)} />
     </Tela>
   );
 }
@@ -163,22 +167,28 @@ function CapaDaMeta({ m, f }: { m: Habito; f: Fontes }) {
 
 /* a conta do %: cada parte com o % dela e o quanto vale; o geral é a média com esses pesos */
 function JanelaConta({ m, f, aberta, aoFechar }: { m: Habito; f: Fontes; aberta: boolean; aoFechar: () => void }) {
-  const P = progressoDaMeta(m, f);
-  const soma = P.partes.reduce((s, x) => s + (x.p.peso ?? 1), 0) || 1;
+  const C = contaDaMeta(m, f);
+  const comPassos = passosDe(m).length > 0;
+  /* a parte pequena aparece com uma casa ("+0,4%") para a soma não parecer errada */
+  const mais = (v: number) => `+${(v < 0.01 && v > 0 ? (Math.round(v * 1000) / 10).toFixed(1) : String(Math.round(v * 100))).replace('.', ',')}%`;
   return (
     <Janela aberta={aberta} titulo="Como chegamos ao %" aoFechar={aoFechar}>
       <Grupo
         rotulo="Cada parte"
-        nota="Cada parte conta o quanto já andou, mesmo sem terminar (30 de 60 dias é 50%), e soma a parte dela no %. Todas valem igual; a mais importante pode valer 2×, em Editar › a parte.">
-        {P.partes.map(x => (
+        nota={
+          comPassos
+            ? 'Cada passo vale igual. Dentro do passo, cada item conta o quanto já andou, mesmo sem terminar (30 de 60 dias é 50%). O mais importante pode valer 2×, em Editar › a parte.'
+            : 'Cada parte conta o quanto já andou, mesmo sem terminar (30 de 60 dias é 50%), e soma a parte dela no %. Todas valem igual; a mais importante pode valer 2×, em Editar › a parte.'
+        }>
+        {C.linhas.map(x => (
           <Linha
-            key={x.p.k + x.p.id}
+            key={x.chave}
             titulo={x.titulo}
-            detalhe={[`${x.texto} (${Math.round(x.pct * 100)}%)`, nomeDoPeso(x.p.peso)].filter(Boolean).join(' · ')}
-            valor={`+${Math.round(((x.pct * (x.p.peso ?? 1)) / soma) * 100)}%`}
+            detalhe={[`${x.texto} (${Math.round(x.pct * 100)}%)`, nomeDoPeso(x.peso)].filter(Boolean).join(' · ')}
+            valor={mais(x.contrib)}
           />
         ))}
-        <Linha titulo="A meta" valor={`${Math.round(P.pct * 100)}%`} />
+        <Linha titulo="A meta" valor={`${Math.round(C.pct * 100)}%`} />
       </Grupo>
     </Janela>
   );
@@ -209,10 +219,12 @@ function LinhaParte({ x, m, f, ideal, aoTocar, compacta }: { x: LeituraParte; m:
   const pct = Math.round(x.pct * 100);
   const passo = passoDaParte(x, m.due);
   const peso = nomeDoPeso(x.p.peso);
+  /* tarefa, conta e marco são feito ou não: sem "0%" na linha (curadoria 01/11); o detalhe já diz "a fazer" */
+  const sim = x.p.k === 'marco' || x.p.k === 'tarefa' || x.p.k === 'conta';
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={x.p.k === 'marco' ? `${x.titulo}: ${x.texto}. Toque para ${x.p.feito ? 'desmarcar' : 'marcar como feito'}` : `${x.titulo}, ${x.texto}, ${pct}%`}
+      accessibilityLabel={x.p.k === 'marco' ? `${x.titulo}: ${x.texto}. Toque para ${x.p.feito ? 'desmarcar' : 'marcar como feito'}` : sim ? `${x.titulo}, ${x.texto}` : `${x.titulo}, ${x.texto}, ${pct}%`}
       onPress={aoTocar}
       className={cn('min-h-toque flex-row items-center gap-3', compacta ? 'py-2' : 'px-4 py-3')}>
       {(ic => (compacta ? ic : <CaixaDoIcone>{ic}</CaixaDoIcone>))(
@@ -229,14 +241,16 @@ function LinhaParte({ x, m, f, ideal, aoTocar, compacta }: { x: LeituraParte; m:
           <Texto className="flex-1" numberOfLines={1}>
             {x.titulo}
           </Texto>
-          <Texto estilo="detalhe" className={cn('font-semi', x.pct >= 1 ? 'text-success' : 'text-foreground')}>
-            {x.pct >= 1 ? 'feito' : `${pct}%`}
-          </Texto>
+          {x.pct >= 1 || !sim ? (
+            <Texto estilo="detalhe" className={cn('font-semi', x.pct >= 1 ? 'text-success' : 'text-foreground')}>
+              {x.pct >= 1 ? 'feito' : `${pct}%`}
+            </Texto>
+          ) : null}
         </View>
         <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
           {[x.texto, passo ?? x.onde, peso].filter(Boolean).join(' · ')}
         </Texto>
-        {x.p.k === 'marco' || x.p.k === 'tarefa' || x.p.k === 'conta' ? null : (
+        {sim ? null : (
           <Barra pct={x.pct} rotulo={`${x.titulo}: ${pct}%`} cor={x.pct >= 1 ? 'success' : 'grafico-1'} marca={ideal} />
         )}
       </View>
@@ -569,12 +583,12 @@ function NotasDaMeta({ m }: { m: Habito }) {
 
 /* Editar (Gus, 30/10): o nome, a data, quem vê e o porquê; as partes (mudar o nome, o alvo, como conta, ou tirar, com Desfazer:
    o item ligado continua na aba dele); e excluir a meta, que também não apaga as partes */
-function JanelaEditar({ m, aberta, aoFechar }: { m: Habito; aberta: boolean; aoFechar: () => void }) {
+function JanelaEditar({ m, aberta, aoFechar, aoExcluir }: { m: Habito; aberta: boolean; aoFechar: () => void; aoExcluir: () => void }) {
   const aviso = useAviso();
   const router = useRouter();
   const { dados } = useDados();
   const meus = useMeus();
-  const { mudarMeta, trocarPartes, excluirMeta, mudarTrilha } = useGravarMeta();
+  const { mudarMeta, trocarPartes, mudarTrilha } = useGravarMeta();
   const ab = useAberta();
   const junto = dados.membros.length > 1;
   const inicio = () => ({ nome: m.title, prazo: m.due ? 'manter' : '0', data: '', soEu: !!m.private, porque: (m.cfg as CfgMeta | null)?.porque ?? '' });
@@ -733,18 +747,59 @@ function JanelaEditar({ m, aberta, aoFechar }: { m: Habito; aberta: boolean; aoF
       />
       <Pressable
         accessibilityRole="button"
-        onPress={() => {
-          const volta = excluirMeta(m);
-          aoFechar();
-          router.replace('/metas');
-          aviso(`Meta excluída: ${m.title} · as partes continuam nas abas delas`, { desfazer: volta });
-        }}
+        onPress={aoExcluir}
         className="mt-4 min-h-toque items-center justify-center">
         <Texto estilo="botao" tom="atrasado">
           Excluir meta
         </Texto>
       </Pressable>
     </Janela>
+  );
+}
+
+const ICONE_DO_ITEM: Partial<Record<Parte['k'], LucideIcon>> = { habito: Repeat, projeto: ClipboardList, objetivo: PiggyBank, tarefa: CircleCheck, conta: Receipt };
+
+/* Excluir a meta (Gus, 31/10): a janela mostra os itens da meta e onde moram, e a pessoa escolhe se saem junto. O que outra meta
+   usa, ou outra pessoa criou, fica (e diz por quê). Sem item nenhum, exclui direto, com Desfazer. */
+function ExcluirMeta({ m, aberta, aoFechar }: { m: Habito; aberta: boolean; aoFechar: () => void }) {
+  const aviso = useAviso();
+  const router = useRouter();
+  const { eu } = useDados();
+  const { metas, fontes } = useMetas();
+  const { excluirMeta } = useGravarMeta();
+  const itens = itensDaMeta(m, metas, fontes, eu ?? '');
+  const saem = itens.filter(x => x.sai);
+  const feito = (junto: string[]) => {
+    const volta = excluirMeta(m, junto);
+    aoFechar();
+    router.replace('/metas');
+    const n = junto.length;
+    aviso(
+      n ? `Meta excluída com ${n} ${n === 1 ? 'item' : 'itens'}: ${m.title}` : `Meta excluída: ${m.title} · os itens continuam nas abas deles`,
+      { desfazer: volta },
+    );
+  };
+  /* sem nada que possa sair junto, não pergunta: exclui e oferece o Desfazer */
+  const direto = aberta && !saem.length;
+  useEffect(() => {
+    if (direto) feito([]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [direto]);
+  if (!saem.length) return null;
+  return (
+    <JanelaExcluir
+      aberta={aberta}
+      titulo="Excluir meta"
+      frase={`Os itens de ${m.title} moram nas abas deles. Quer que saiam junto com a meta?`}
+      rotulo="Itens da meta"
+      nota="O que tem registro some com ele. Depois, o Desfazer traz tudo de volta."
+      ligados={itens.map(x => ({ id: x.id, titulo: x.titulo, onde: x.onde, icone: ICONE_DO_ITEM[x.k], fica: x.sai ? undefined : x.porque }))}
+      aoFechar={aoFechar}
+      opcoes={[
+        { titulo: saem.length === 1 ? 'Excluir a meta e o item' : `Excluir a meta e os ${saem.length} itens`, tipo: 'perigo', aoTocar: () => feito(saem.map(x => x.id)) },
+        { titulo: 'Excluir só a meta', tipo: 'contorno', aoTocar: () => feito([]) },
+      ]}
+    />
   );
 }
 

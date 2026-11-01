@@ -70,7 +70,7 @@ export function CampoAnotar({
           textAlignVertical="center"
           returnKeyType="done"
           placeholder={placeholder}
-          placeholderTextColor={cores['muted-foreground']}
+          placeholderTextColor={cores.exemplo}
           accessibilityLabel={rotulo}
           className={`min-h-[50px] min-w-0 flex-1 font-regular text-corpo text-foreground${NATIVO && colar ? ' max-h-40 py-3' : ''}`}
         />

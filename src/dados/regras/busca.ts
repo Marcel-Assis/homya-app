@@ -150,6 +150,27 @@ export const GRUPOS_CRIAR: { titulo: string; opcoes: OpcaoCriar[] }[] = [
   },
 ];
 
+/* a grade do Criar pela seção onde a pessoa está (Gus, 01/11): o primeiro bloco é o que compõe a seção (em Metas, metas e
+   projetos; no Eu, hábitos, anotações e tarefas; na Casa, tarefas e compras; em Dinheiro, gastos e contas); no Hoje, o de acesso
+   rápido (tarefa, anotação, gasto). Depois, os outros grupos na ordem de sempre, sem repetir o que já subiu */
+export type SecaoCriar = 'hoje' | 'eu' | 'metas' | 'casa' | 'dinheiro';
+export const PRIMEIRO_DA_SECAO: Record<SecaoCriar, { titulo: string; ids: string[] }> = {
+  hoje: { titulo: 'Rápido', ids: ['tarefa', 'notas', 'gasto', 'compra'] },
+  eu: { titulo: 'No Eu', ids: ['habito', 'notas', 'tarefa', 'treino', 'dieta', 'estudo'] },
+  metas: { titulo: 'Metas', ids: ['meta', 'projeto', 'habito', 'juntar'] },
+  casa: { titulo: 'Na Casa', ids: ['tarefa', 'compra', 'compromisso', 'notas'] },
+  dinheiro: { titulo: 'Dinheiro', ids: ['gasto', 'conta', 'juntar', 'abastecer'] },
+};
+export function gruposDaSecao(secao: SecaoCriar = 'hoje') {
+  const todas = GRUPOS_CRIAR.flatMap(g => g.opcoes);
+  const P = PRIMEIRO_DA_SECAO[secao];
+  const primeiro = { titulo: P.titulo, opcoes: P.ids.map(id => todas.find(o => o.id === id)).filter((o): o is OpcaoCriar => !!o) };
+  const resto = GRUPOS_CRIAR.map(g => ({ ...g, opcoes: g.opcoes.filter(o => !P.ids.includes(o.id)) })).filter(g => g.opcoes.length);
+  return [primeiro, ...resto];
+}
+/* a aba do menu (a rota) → a seção do Criar */
+export const secaoDaAba = (aba?: string | null): SecaoCriar => (aba === 'eu' || aba === 'metas' || aba === 'casa' || aba === 'dinheiro' ? aba : 'hoje');
+
 /* as fichas de criar, embaixo do campo vazio (os 3 grupos do Criar do PWA, sem o que o Anotar já cria escrevendo) */
 export const ATALHOS: { id: string; titulo: string; ir: Destino; parte?: Funcao['parte'] }[] = [
   { id: 'habito', titulo: 'Hábito', ir: { janela: 'habito' }, parte: 'goals' },

@@ -18,7 +18,7 @@ import { doDia, fmt, lerNumero, num, type Ctx, type Entrada, type Habito } from 
 import { textoDasTarefas } from '@/dados/regras/habitos/tarefas';
 import { AGUA, aguaDoDia, ml } from '@/dados/regras/habitos/agua';
 import { HUMORES, PESOU, leituraHumor } from '@/dados/regras/habitos/humor';
-import { horasDeSono, noite, noHorario, noiteDeHoje, sonoDe, dicaSono } from '@/dados/regras/habitos/sono';
+import { horasDeSono, noite, noHorario, sonoDe, dicaSono } from '@/dados/regras/habitos/sono';
 import { km, minutosDaCorrida, ritmo } from '@/dados/regras/habitos/corrida';
 import {
   DESCANSOS,
@@ -42,8 +42,8 @@ import {
 } from '@/dados/regras/habitos/treino';
 import { ESTUDO, daVez, deHoje, estadoPomodoro, hm as hmEstudo, type Pomodoro } from '@/dados/regras/habitos/estudo';
 import { começar as começarPomodoro, parar as pararPomodoroAgora, pausarOuContinuar, pularPausa, usePomodoro } from '@/dados/pomodoro';
-import { cfgCalma, sessoesHoje } from '@/dados/regras/habitos/respirar';
-import { cfgLuta, lutaHoje, lutaTexto } from '@/dados/regras/habitos/luta';
+import { cfgCalma } from '@/dados/regras/habitos/respirar';
+import { cfgLuta, lutaTexto } from '@/dados/regras/habitos/luta';
 import { erroDoRegistro, livroAtual, livros, livrosDepois, paginas, paginasDoRegistro, previsao, cfgDosLivros } from '@/dados/regras/habitos/leitura';
 import { diaDoCiclo, FLUXOS, infoCiclo, limparInfo, listaDeSintomas, AVISO_CICLO } from '@/dados/regras/habitos/ciclo';
 import {
@@ -222,15 +222,18 @@ function Parar({ g, c }: Props) {
 function Marcar({ g, c }: Props) {
   const { marcar } = useHabitos();
   const aviso = useAviso();
-  const feitoHoje = g.kind === 'habit' && c.entradas.some(e => e.goal_id === g.id && e.user_id === c.eu && e.on_day === c.hoje);
+  const [dia, setDia] = useState(c.hoje);
+  const quando = dia === c.hoje ? 'hoje' : dia === somarDias(c.hoje, -1) ? 'ontem' : curto(dia);
+  const feitoHoje = g.kind === 'habit' && c.entradas.some(e => e.goal_id === g.id && e.user_id === c.eu && e.on_day === dia);
   const toque = () => {
-    const r = marcar(g);
+    const r = marcar(g, dia);
     if (r.texto) aviso(r.texto, r.desfazer ? { desfazer: r.desfazer } : undefined);
   };
   return (
     <View className="mb-6">
+      <TrocarDia dia={dia} aoMudar={setDia} />
       <Botao
-        titulo={g.kind === 'habit' ? (feitoHoje ? 'Desmarcar hoje' : 'Marcar hoje') : '+1'}
+        titulo={g.kind === 'habit' ? (feitoHoje ? `Desmarcar ${quando}` : `Marcar ${quando}`) : '+1'}
         icone={g.kind === 'habit' ? Check : Plus}
         tipo={feitoHoje ? 'contorno' : 'principal'}
         onPress={toque}
@@ -242,18 +245,20 @@ function Numero({ g }: Props) {
   const { registrar } = useHabitos();
   const aviso = useAviso();
   const [v, setV] = useState('');
+  const [dia, setDia] = useState(hojeStr());
   const [erro, setErro] = useState<string | null>(null);
   const salvar = () => {
     const n = lerNumero(v);
-    if (n == null) return setErro(`Escreva o número de hoje${g.unit ? `, em ${g.unit}` : ''}, como 80,5.`);
-    const { desfazer, n: nt } = registrar(g, n);
+    if (n == null) return setErro(`Escreva o número${g.unit ? `, em ${g.unit}` : ''}, como 80,5.`);
+    const { desfazer, n: nt } = registrar(g, n, { dia });
     setV('');
     aviso(`Anotado: ${fmt(n)}${g.unit ? ` ${g.unit}` : ''}${textoDasTarefas(nt)}`, { desfazer });
   };
   return (
     <View className="mb-6">
+      <TrocarDia dia={dia} aoMudar={setDia} />
       <Campo
-        rotulo={`Quanto está hoje${g.unit ? ` (${g.unit})` : ''}`}
+        rotulo={`Quanto está ${dia === hojeStr() ? 'hoje' : 'nesse dia'}${g.unit ? ` (${g.unit})` : ''}`}
         value={v}
         onChangeText={t => (setV(t), setErro(null))}
         keyboardType="decimal-pad"
@@ -289,7 +294,7 @@ function Agua({ g, c }: Props) {
         </Texto>
       )}
       <View className="flex-row gap-2">
-        <Botao titulo={`Tomei ${ml(copo)}`} icone={Plus} className="flex-1" onPress={() => mudar(copo)} />
+        <Botao titulo="Tomei um copo" accessibilityLabel={`Tomei um copo de ${ml(copo)}`} icone={Plus} className="flex-1" onPress={() => mudar(copo)} />
         {cur > 0 ? <Botao titulo="Tirar um copo" tipo="contorno" icone={Minus} className="flex-1" onPress={() => mudar(-copo)} /> : null}
       </View>
     </View>
@@ -347,10 +352,19 @@ function Humor({ g, c }: Props) {
 function Sono({ g, c }: Props) {
   const { registrar, apagarRegistro } = useHabitos();
   const aviso = useAviso();
-  const s = sonoDe(g),
-    hoje = noiteDeHoje(g, c);
+  const s = sonoDe(g);
+  const [dia, setDia] = useState(c.hoje);
+  const hoje = doDia(g, c, dia);
   const [bed, setBed] = useState(hoje ? noite(hoje).bed || s.bed : s.bed);
   const [wake, setWake] = useState(hoje ? noite(hoje).wake || s.wake : s.wake);
+  /* trocar o dia mostra a noite daquele dia (ou o plano, quando não foi anotada) */
+  const trocarDia = (d: string) => {
+    const e = doDia(g, c, d);
+    setDia(d);
+    setBed(e ? noite(e).bed || s.bed : s.bed);
+    setWake(e ? noite(e).wake || s.wake : s.wake);
+    setErro(null);
+  };
   const [erro, setErro] = useState<{ campo: string; frase: string } | null>(null);
   const ok = (t: string) => /^\d{1,2}:\d{2}$/.test(t);
   const salvar = () => {
@@ -358,13 +372,14 @@ function Sono({ g, c }: Props) {
     const h = horasDeSono(bed, wake);
     if (h < 1 || h > 16) return setErro({ campo: 'wake', frase: 'Confira os horários: a noite precisa ter de 1 a 16 horas.' });
     const volta = hoje ? apagarRegistro(hoje) : null;
-    const { desfazer, n } = registrar(g, h, { note: `${bed}|${wake}` });
+    const { desfazer, n } = registrar(g, h, { note: `${bed}|${wake}`, dia });
     aviso((noHorario(g, { bed, h }) ? 'Noite no horário' : 'Noite anotada') + textoDasTarefas(n), { desfazer: () => (desfazer(), volta?.()) });
   };
   const dica = dicaSono(g, c);
   return (
     <View className="mb-6">
-      <Rotulo>{hoje ? 'A noite de hoje' : 'Como foi a noite?'}</Rotulo>
+      <TrocarDia dia={dia} aoMudar={trocarDia} />
+      <Rotulo>{hoje ? (dia === c.hoje ? 'A noite de hoje' : 'A noite desse dia') : 'Como foi a noite?'}</Rotulo>
       <View className="flex-row gap-3">
         <View className="flex-1">
           <Campo
@@ -670,7 +685,7 @@ function Treino({ g, c, exFixo, aoSair, aoAbrir }: Props & { exFixo?: string; ao
             onSubmitEditing={porExercicio}
             accessibilityLabel="Exercício novo"
             placeholder="Exercício novo"
-            placeholderTextColor={cores['muted-foreground']}
+            placeholderTextColor={cores.exemplo}
             maxLength={40}
             className="min-h-[44px] flex-1 font-regular text-corpo text-foreground outline-none"
           />
@@ -694,7 +709,7 @@ function CampoSerie({ valor, aoMudar, rotulo, decimal, erro, largo }: { valor: s
       keyboardType={decimal ? 'decimal-pad' : 'number-pad'}
       maxLength={decimal ? 5 : 3}
       placeholder="0"
-      placeholderTextColor={cores['muted-foreground']}
+      placeholderTextColor={cores.exemplo}
       selectTextOnFocus
       className={cn(
         'min-h-[44px] rounded-full border bg-card px-2 text-center font-regular text-corpo text-foreground outline-none',
@@ -910,12 +925,14 @@ function ComoFoi({ n, m, aoFim }: { n: string; m: number; aoFim: (info: { r?: st
 function Calma({ g, c, aoRespirar }: Props & { aoRespirar?: () => void }) {
   const { definirDia } = useHabitos();
   const aviso = useAviso();
+  const [dia, setDia] = useState(c.hoje);
   const x = cfgCalma(g),
-    n = sessoesHoje(g, c);
+    n = num(doDia(g, c, dia)?.amount);
   return (
     <View className="mb-6 gap-2">
-      {aoRespirar ? <Botao titulo={`Começar · ${x.min} min`} icone={Play} onPress={aoRespirar} /> : null}
-      <Botao titulo="Já fiz, marcar" tipo="contorno" icone={Check} onPress={() => aviso('Sessão anotada', { desfazer: definirDia(g, n + 1) })} />
+      <TrocarDia dia={dia} aoMudar={setDia} />
+      {aoRespirar && dia === c.hoje ? <Botao titulo={`Começar · ${x.min} min`} icone={Play} onPress={aoRespirar} /> : null}
+      <Botao titulo="Já fiz, marcar" tipo="contorno" icone={Check} onPress={() => aviso('Sessão anotada', { desfazer: definirDia(g, n + 1, dia) })} />
     </View>
   );
 }
@@ -924,13 +941,15 @@ function Calma({ g, c, aoRespirar }: Props & { aoRespirar?: () => void }) {
 function Luta({ g, c, aoLutar }: Props & { aoLutar?: () => void }) {
   const { definirDia } = useHabitos();
   const aviso = useAviso();
+  const [dia, setDia] = useState(c.hoje);
   const x = cfgLuta(g),
-    n = lutaHoje(g, c);
+    n = num(doDia(g, c, dia)?.amount);
   return (
     <View className="mb-6 gap-2">
+      <TrocarDia dia={dia} aoMudar={setDia} />
       <Nota>{`${lutaTexto(x)}, ${x.rest} s de descanso`}</Nota>
-      {aoLutar ? <Botao titulo="Começar o treino" icone={Play} onPress={aoLutar} /> : null}
-      <Botao titulo="Já treinei, marcar" tipo="contorno" icone={Check} onPress={() => aviso('Treino anotado', { desfazer: definirDia(g, n + 1) })} />
+      {aoLutar && dia === c.hoje ? <Botao titulo="Começar o treino" icone={Play} onPress={aoLutar} /> : null}
+      <Botao titulo="Já treinei, marcar" tipo="contorno" icone={Check} onPress={() => aviso('Treino anotado', { desfazer: definirDia(g, n + 1, dia) })} />
     </View>
   );
 }
@@ -944,6 +963,7 @@ function Leitura({ g, c }: Props) {
   const [v, setV] = useState('');
   const [erro, setErro] = useState<string | null>(null);
   const [novo, setNovo] = useState<{ t: string; n: string; at: string } | null>(null);
+  const [dia, setDia] = useState(c.hoje);
   const pv = previsao(g, c);
   const salvar = () => {
     const f = { b: b?.id ?? null, mode: b ? modo : ('n' as const), pg: v, n: v };
@@ -951,10 +971,10 @@ function Leitura({ g, c }: Props) {
     if (e) return setErro(e);
     const n = paginasDoRegistro(g, f),
       note = b ? b.id : null,
-      o = c.entradas.find(x => x.goal_id === g.id && x.user_id === c.eu && x.on_day === c.hoje && (x.note || null) === note);
-    const r = o ? { desfazer: definirDia(g, num(o.amount) + n, c.hoje, o.note), n: 0 } : registrar(g, n, { note }),
+      o = c.entradas.find(x => x.goal_id === g.id && x.user_id === c.eu && x.on_day === dia && (x.note || null) === note);
+    const r = o ? { desfazer: definirDia(g, num(o.amount) + n, dia, o.note), n: 0 } : registrar(g, n, { note, dia }),
       volta = r.desfazer;
-    const dep = livrosDepois(g, f, c.hoje),
+    const dep = livrosDepois(g, f, dia),
       voltaCfg = b ? mudarCfg(g, cfgDosLivros(g, dep.books, (g.cfg?.cur as string) ?? null)) : null;
     setV('');
     aviso((dep.fim && b ? `Você terminou ${b.t}!` : `${paginas(n)} anotadas`) + textoDasTarefas(r.n), { desfazer: () => (volta(), voltaCfg?.()) });
@@ -992,6 +1012,7 @@ function Leitura({ g, c }: Props) {
     );
   return (
     <View className="mb-6">
+      <TrocarDia dia={dia} aoMudar={setDia} />
       {b ? (
         <Nota>{`${b.t} · página ${fmt(b.at || 0)}${b.n ? ` de ${fmt(b.n)}` : ''}${pv ? `. No seu ritmo, você termina em uns ${pv.dias} dia${pv.dias === 1 ? '' : 's'}.` : ''}`}</Nota>
       ) : null}

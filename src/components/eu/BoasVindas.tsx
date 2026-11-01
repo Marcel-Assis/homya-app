@@ -16,6 +16,7 @@ import {
   PiggyBank,
   Plus,
   ShoppingCart,
+  ShoppingBasket,
   Sparkles,
   Target,
   User,
@@ -67,6 +68,7 @@ const IC_META: Record<Meta, LucideIcon> = {
 const IC_RES: Record<ItemResumo, LucideIcon> = {
   amanha: CalendarDays,
   mercado: ShoppingCart,
+  cinco: ShoppingBasket,
   tres: ListChecks,
   game: Sparkles,
 };

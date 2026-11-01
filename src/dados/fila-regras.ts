@@ -47,3 +47,13 @@ export function desfecho(status: number, erro: boolean): Desfecho {
   if (status === 401) return 'sem-login'; // espera a pessoa entrar de novo; nada se perde
   return 'recusada'; // o banco disse não (regra, permissão): sai da fila e a pessoa é avisada
 }
+
+/* quanto esperar para tentar de novo (curadoria 31/10, contra o "estouro da manada"): se o servidor está ocupado ou fora do ar,
+   todos os aparelhos tentando a cada 15 s ao mesmo tempo atrapalham a volta dele. A espera dobra a cada falha seguida
+   (15 s, 30 s, 1 min, 2 min, até 5 min) e varia um pouco de aparelho para aparelho; a volta da internet tenta na hora.
+   O 429 (muitas gravações seguidas) já começa em 1 min. */
+export function esperaDaFila(falhas: number, status: number, sorte = Math.random()) {
+  const base = status === 429 ? 60000 : 15000;
+  const ms = Math.min(300000, base * 2 ** Math.max(0, falhas - 1));
+  return Math.round(ms * (0.8 + 0.4 * sorte));
+}

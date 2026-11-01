@@ -16,13 +16,13 @@ test('sozinho(a), "Dividir as tarefas" não aparece e não vale, mesmo marcado a
 
 test('o resumo mostra só o que veio das respostas, mais os pontos', () => {
   expect(resumoDe([], false).map(r => r[0])).toEqual(['game']);
-  expect(resumoDe(['lembrar', 'mercado', 'dividir'], false).map(r => r[0])).toEqual(['amanha', 'mercado', 'tres', 'game']);
+  expect(resumoDe(['lembrar', 'mercado', 'dividir'], false).map(r => r[0])).toEqual(['amanha', 'mercado', 'cinco', 'tres', 'game']);
 });
 
 test('o que fica gravado: pontos desligados sozinho(a), blocos que a pessoa desligou e as 3 tarefas', () => {
-  expect(aplicarDe({ quem: 'alone', metas: ['cuidar'], res: {} })).toEqual({ sozinho: true, metas: ['cuidar'], ocultar: ['game'], blocosDesligados: [], tres: false });
-  expect(aplicarDe({ quem: 'couple', metas: ['dividir', 'mercado'], res: {} })).toMatchObject({ ocultar: [], blocosDesligados: [], tres: true });
-  expect(aplicarDe({ quem: 'family', metas: ['dividir', 'mercado'], res: { tres: false, mercado: false } })).toMatchObject({ blocosDesligados: ['mercado'], tres: false });
+  expect(aplicarDe({ quem: 'alone', metas: ['cuidar'], res: {} })).toEqual({ sozinho: true, metas: ['cuidar'], ocultar: ['game'], blocosDesligados: [], tres: false, cinco: false });
+  expect(aplicarDe({ quem: 'couple', metas: ['dividir', 'mercado'], res: {} })).toMatchObject({ ocultar: [], blocosDesligados: [], tres: true, cinco: true });
+  expect(aplicarDe({ quem: 'family', metas: ['dividir', 'mercado'], res: { tres: false, mercado: false, cinco: false } })).toMatchObject({ blocosDesligados: ['mercado'], tres: false, cinco: false });
   expect(aplicarDe({ quem: 'alone', metas: [], res: { game: true } }).ocultar).toEqual([]);
 });
 

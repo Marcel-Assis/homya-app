@@ -133,12 +133,11 @@ function Aneis({ ativos, c, aoAbrir }: { ativos: Habito[]; c: Ctx; aoAbrir: (id:
               <Texto estilo="rotulo" style={{ color: l.cor }}>
                 {l.nome}
               </Texto>
-              {/* o valor dos Hábitos já está no centro do anel: aqui, só o nome e o "no alvo" */}
-              {l.id ? (
-                <Texto estilo="botao" className="text-capa-texto" numberOfLines={1}>
-                  {l.valor}
-                </Texto>
-              ) : null}
+              {/* o valor em todas as linhas, também nos Hábitos (o centro do anel é pequeno e "no alvo" sozinho não dizia
+                  quanto; curadoria 01/11) */}
+              <Texto estilo="botao" className="text-capa-texto" numberOfLines={1}>
+                {l.valor}
+              </Texto>
               {l.per ? (
                 <Texto estilo="detalhe" className="text-rotulo text-capa-texto opacity-60" numberOfLines={1}>
                   {l.per}

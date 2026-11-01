@@ -95,7 +95,7 @@ export function NovaEtapa({ aoPor, rotulo, dica }: { aoPor: (t: string) => void;
         returnKeyType="done"
         maxLength={80}
         placeholder={dica}
-        placeholderTextColor={cores['muted-foreground']}
+        placeholderTextColor={cores.exemplo}
         accessibilityLabel={rotulo}
         className="min-h-toque min-w-0 flex-1 font-regular text-corpo text-foreground"
       />
