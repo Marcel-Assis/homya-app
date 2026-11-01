@@ -10,6 +10,10 @@ import { Botao, Campo, Grupo, Icone, Janela, Linha, Texto, Vazio, useAviso } fro
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { eanNorm, nomeDoEan } from '@/dados/regras/compras';
+import { prepararLeitorDeCodigos } from '@/lib/leitorDeCodigos';
+
+/* na web, o leitor do QR e do código de barras vem do próprio site (sem ele a câmera não reconhecia nada no iPhone) */
+prepararLeitorDeCodigos();
 
 export function JanelaCodigo({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
   return (

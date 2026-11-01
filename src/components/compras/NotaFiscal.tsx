@@ -16,6 +16,10 @@ import { avisoDaNota, lerColado, lerTextoDaNota, lojaDaNota, nomeConhecido, nome
 import { notaPeloCelular } from '@/dados/regras/paginaDaNota';
 import { supabase } from '@/dados/supabase';
 import { brl, curto } from '@/lib/datas';
+import { prepararLeitorDeCodigos } from '@/lib/leitorDeCodigos';
+
+/* na web, o leitor do QR e do código de barras vem do próprio site (sem ele a câmera não reconhecia nada no iPhone) */
+prepararLeitorDeCodigos();
 
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
 const p2 = (x: number) => String(x).padStart(2, '0');
