@@ -79,7 +79,7 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
   return (
     <>
       <View className="mb-6 items-center gap-2 pt-2">
-        <Icone icone={Sparkles} tamanho={32} />
+        <Icone icone={Sparkles} tamanho={32} cor="destaque" />
         <Texto estilo="tituloGrande" className="text-center font-leve">
           O seu Plus, em todas as suas casas
         </Texto>

@@ -105,7 +105,7 @@ export function NovaEtapa({ aoPor, rotulo, dica }: { aoPor: (t: string) => void;
         disabled={!t.trim()}
         onPress={por}
         className="min-h-toque min-w-toque items-center justify-center disabled:opacity-40">
-        <Icone icone={Plus} tamanho={22} />
+        <Icone icone={Plus} tamanho={22} cor="destaque" />
       </Pressable>
     </View>
   );

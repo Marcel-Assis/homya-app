@@ -225,7 +225,7 @@ function Pedido({ icone, texto, sub, sim, nao }: { icone: typeof Film; texto: st
   return (
     <View className="gap-3 px-4 py-3">
       <View className="flex-row gap-3">
-        <Icone icone={icone} tamanho={20} />
+        <Icone icone={icone} tamanho={20} cor="destaque" />
         <View className="flex-1">
           <Texto>{texto}</Texto>
           {sub ? (

@@ -296,7 +296,7 @@ function Bordas({
           ) : (
             <>
               <View className="mb-2 flex-row items-center gap-2">
-                <Icone icone={Gift} tamanho={18} />
+                <Icone icone={Gift} tamanho={18} cor="destaque" />
                 <Texto className="flex-1 font-semi">Surpresa do dia</Texto>
                 <Texto estilo="detalhe" tom="suave">{`${Math.min(S.pts, GIFT_GOAL)} de ${GIFT_GOAL}`}</Texto>
               </View>

@@ -1,5 +1,5 @@
 /* O ícone de um item de compra (no lugar do emoji, Gus 21/10): o do produto quando o nome bate (leite, pão, ovo…), senão o da
-   seção do mercado. Traço do Lucide, na cor do mercado (COR_DO_ASSUNTO, identidade Suave, Gus 01/11). */
+   seção do mercado. Traço do Lucide, na cor de destaque (identidade Suave, Gus 01/11). */
 import {
   Apple,
   Banana,
@@ -42,7 +42,6 @@ import {
 import { Icone } from '@/components/ui';
 import { chaveProduto } from '@/dados/regras/anotar';
 import { SECOES, secaoDe } from '@/dados/regras/compras';
-import { COR_DO_ASSUNTO } from '@/tema/tokens';
 
 const DA_SECAO: Record<string, LucideIcon> = {
   horti: Salad,
@@ -100,5 +99,5 @@ export function iconeDoProduto(titulo: string, escolhas: Record<string, string> 
 export const iconeDaSecao = (id: string) => DA_SECAO[id] || Package;
 
 export function IconeProduto({ titulo, escolhas, tamanho = 22 }: { titulo: string; escolhas?: Record<string, string>; tamanho?: number }) {
-  return <Icone icone={iconeDoProduto(titulo, escolhas)} tamanho={tamanho} cor={COR_DO_ASSUNTO.mercado} />;
+  return <Icone icone={iconeDoProduto(titulo, escolhas)} tamanho={tamanho} cor="destaque" />;
 }

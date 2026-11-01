@@ -156,7 +156,7 @@ export function Novidades({ avisos }: { avisos: Aviso[] }) {
         <Grupo key={n.v} rotulo={`Versão ${n.v} · ${dataCurta(n.dia + 'T12:00:00')}`}>
           {n.itens.map(t => (
             <View key={t} className="flex-row gap-3 px-4 py-3">
-              <Icone icone={Sparkles} tamanho={18} />
+              <Icone icone={Sparkles} tamanho={18} cor="destaque" />
               <Texto estilo="detalhe" className="flex-1">
                 {t}
               </Texto>

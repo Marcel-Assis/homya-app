@@ -288,7 +288,7 @@ function LinhaEvento({ e, ctx, aoVotar }: { e: Evento; ctx: CtxCasa; aoVotar: (v
       {e.tipo === 'voto' ? (
         <CaixaDoIcone>
           <View className="h-8 w-8 items-center justify-center rounded-full bg-secondary">
-            <Icone icone={Vote} tamanho={16} />
+            <Icone icone={Vote} tamanho={16} cor="destaque" />
           </View>
         </CaixaDoIcone>
       ) : (

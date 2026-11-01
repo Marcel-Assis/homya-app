@@ -190,6 +190,8 @@ export default function Hoje() {
   const minHoje = (h?.feitas ?? []).reduce((s, c) => s + (c.minutes ?? 0), 0);
   const atrasadas = eu ? atrasadasDe(dados.tarefas.filter(t => ehMinha(t, eu, dados.membros)), hojeStr(), eu, dados.membros) : [];
   const { vis, resto: nMais } = cortar(resto);
+  /* a última atrasada que aparece na lista: a linha de mover vem logo abaixo dela */
+  const ultimaAtrasada = [...(verMais ? resto : vis)].reverse().find(i => i.tipo === 'tarefa' && atrasadas.some(t => t.id === i.id))?.id;
   const passoNoAlto = resto.length <= 3;
   /* a meta mais atrás do ritmo, com a próxima ação, no fim de "Para hoje" (fora quando a ação já está na lista) */
   const { metas, fontes } = useMetas();
@@ -280,10 +282,13 @@ export default function Hoje() {
       {resto.length ? (
         <View>
           <Grupo rotulo={`Para hoje · ${resto.length}`} nota={prev && prev.known === prev.n ? `Previsão: ~${fmtMin(prev.min)} para o que falta hoje` : undefined}>
-            {/* as atrasadas de uma vez, no alto da lista (no PWA, no título "Para hoje") */}
-            {/* com uma atrasada já aparece: mover para amanhã num toque tira o peso do vermelho (aversão à perda, curadoria 01/11) */}
-            {atrasadas.length ? <LinhaAtrasadas ts={atrasadas} mover={moverAtrasadas} /> : null}
-            {(verMais ? resto : vis).map(i => (vis.includes(i) ? linha(i) : <Abre key={i.id}>{linha(i)}</Abre>))}
+            {/* com uma atrasada já aparece: mover para amanhã num toque tira o peso do vermelho (aversão à perda, curadoria 01/11).
+                Logo abaixo da última atrasada, para a pessoa ver o que vai mudar de data (Gus 01/11: no alto da lista confundia) */}
+            {(verMais ? resto : vis).flatMap(i => {
+              const l = vis.includes(i) ? linha(i) : <Abre key={i.id}>{linha(i)}</Abre>;
+              return i.tipo === 'tarefa' && i.id === ultimaAtrasada ? [l, <LinhaAtrasadas key="mover-atrasadas" ts={atrasadas} mover={moverAtrasadas} />] : [l];
+            })}
+            {atrasadas.length && !ultimaAtrasada ? <LinhaAtrasadas ts={atrasadas} mover={moverAtrasadas} /> : null}
             {/* a meta fica sempre à vista, antes do Ver mais */}
             {linhaDaMeta}
             {nMais ? (

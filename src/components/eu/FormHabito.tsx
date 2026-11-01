@@ -392,7 +392,7 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
                   setNova('');
                 }}
                 className="min-h-toque min-w-toque items-center justify-center">
-                <Icone icone={Plus} tamanho={22} />
+                <Icone icone={Plus} tamanho={22} cor="destaque" />
               </Pressable>
             </View>
           </Grupo>
