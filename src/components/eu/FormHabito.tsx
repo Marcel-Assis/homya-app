@@ -406,7 +406,7 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
           </View>
           <Grupo>
             <Escolha
-              titulo="Ordem das matérias"
+              titulo="Ordem"
               icone={ListOrdered}
               opcoes={[
                 ['wd', 'Por dia da semana'],

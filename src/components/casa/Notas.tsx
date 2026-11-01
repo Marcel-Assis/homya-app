@@ -468,11 +468,11 @@ function Edicao({
               </Texto>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={`Apagar ${x.t}`}
+                accessibilityLabel={`Excluir ${x.t}`}
                 onPress={() => {
                   const antesL = f.itens;
                   mudarItens(f.itens.filter((_, j) => j !== i));
-                  aviso('Item apagado', { desfazer: () => mudarItens(antesL) });
+                  aviso('Item excluído', { desfazer: () => mudarItens(antesL) });
                 }}
                 className="h-11 w-11 items-center justify-center">
                 <Icone icone={X} tamanho={18} cor="muted-foreground" />

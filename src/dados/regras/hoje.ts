@@ -107,7 +107,7 @@ export type ItemHoje =
   /* a tarefa com tarefas dentro (blockRowHtml do PWA): a mãe no horário dela, as de dentro de hoje abertas e as já feitas
      hoje por qualquer pessoa da casa, riscadas, para todo mundo ver o que já foi */
   | { tipo: 'bloco'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: string | null; t: Tarefa; dentro: Tarefa[]; feitas: Conclusao[] }
-  | { tipo: 'conta'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; c: Conta; mes: string; valor: number | null; est?: boolean; moeda?: string | null; simples: boolean }
+  | { tipo: 'conta'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; c: Conta; mes: string; valor: number | null; est?: boolean; moeda?: string | null; simples: boolean; guardar?: boolean; meses?: number }
   | { tipo: 'compromisso'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: string | null; e: Compromisso }
   /* o gasto do carro vencido ou de hoje (troca de óleo, revisão) e o hábito que pede algo hoje: montados em hoje-mais.ts */
   | { tipo: 'carro'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; it: ItemCarro; valor: number | null }
@@ -184,7 +184,10 @@ function contasDoDia(d: Dados, eu: string, hoje: string) {
       out.push({
         tipo: 'conta',
         id: `${c.id}:${k}`,
-        titulo: c.title,
+        /* a conta que o objetivo cria ("Guardar: Viagem") aparece pelo nome do objetivo, com o cofrinho e "guardar" no detalhe
+           (curadoria 01/11: "Guardar:" é nome interno) */
+        titulo: guardarDe(c.title) ?? c.title,
+        guardar: guardarDe(c.title) != null,
         c,
         mes: k,
         valor,
@@ -194,11 +197,31 @@ function contasDoDia(d: Dados, eu: string, hoje: string) {
         simples: ehSimples(c) && !pg,
         hora: null,
         estado: atrasada ? 'atrasado' : 'hoje',
-        detalhe: [atrasada ? (k !== agora ? `venceu ${venc.slice(8)}/${venc.slice(5, 7)}` : `venceu dia ${+venc.slice(8)}`) : 'vence hoje', minha?.falta != null ? 'sua parte' : ''].filter(Boolean),
+        detalhe: [atrasada ? textoVenceu(venc, hoje) : 'vence hoje', minha?.falta != null ? 'sua parte' : guardarDe(c.title) != null ? 'guardar' : ''].filter(Boolean),
       });
     }
-  return out.sort((a, b) => vencimento(a.c, a.mes).localeCompare(vencimento(b.c, b.mes)));
+  out.sort((a, b) => vencimento(a.c, a.mes).localeCompare(vencimento(b.c, b.mes)));
+  /* a mesma conta atrasada em mais de um mês vira uma linha só, "2 meses atrasados", com a soma; o círculo paga o mês mais
+     antigo e o toque abre a conta, com os meses (curadoria 01/11: "Academia" aparecia duas vezes) */
+  const juntas: typeof out = [];
+  for (const x of out) {
+    const ja = juntas.find(y => y.c.id === x.c.id && y.estado === 'atrasado' && x.estado === 'atrasado');
+    if (!ja) {
+      juntas.push(x);
+      continue;
+    }
+    const n = (ja.meses ?? 1) + 1;
+    ja.meses = n;
+    ja.valor = ja.valor != null && x.valor != null && !ja.moeda && !x.moeda ? Math.round((ja.valor + x.valor) * 100) / 100 : ja.valor;
+    ja.est = ja.est || x.est;
+    ja.simples = false;
+    ja.detalhe = [`${n} meses atrasados`, ...ja.detalhe.filter(t => t === 'sua parte' || t === 'guardar')];
+  }
+  return juntas;
 }
+
+/* "Guardar: Viagem para o Nordeste" → "Viagem para o Nordeste" (a conta que o objetivo de juntar dinheiro cria) */
+export const guardarDe = (t: string) => (/^Guardar:\s*/i.test(t) ? t.replace(/^Guardar:\s*/i, '') || null : null);
 
 /* o compromisso cai hoje? (de um dia, de vários dias, ou que se repete todo ano) */
 export function compromissoHoje(e: Compromisso, hoje: string) {
@@ -304,6 +327,7 @@ export function montarHoje(d: Dados, eu: string, hoje: string, agoraMin: number,
   const carro = mais.carro ?? [];
   const mesAgora = mesChave(deYmd(hoje));
   const antigas = contas.filter(c => c.estado === 'atrasado' && c.mes !== mesAgora);
+  const nAntigas = antigas.reduce((s, c) => s + (c.tipo === 'conta' ? (c.meses ?? 1) : 1), 0);
   const juntas: ItemHoje[] =
     antigas.length > 1
       ? [
@@ -317,7 +341,7 @@ export function montarHoje(d: Dados, eu: string, hoje: string, agoraMin: number,
             /* a conta em dólar ou euro fica fora da soma (aqui não há cotação) e a soma vira estimativa */
             valor: Math.round(antigas.reduce((s, c) => s + (c.moeda ? 0 : (c.valor ?? 0)), 0) * 100) / 100,
             est: antigas.some(c => c.est || !!c.moeda),
-            n: antigas.length,
+            n: nAntigas,
           },
         ]
       : antigas;
@@ -339,7 +363,7 @@ export function montarHoje(d: Dados, eu: string, hoje: string, agoraMin: number,
   const agora = vencidas.find(fazer) ?? proxima ?? semHora.find(fazer) ?? null;
 
   const feitas = d.conclusoes.filter(c => c.user_id === eu && diaLocal(c.completed_at) === hoje).sort((a, b) => b.completed_at.localeCompare(a.completed_at));
-  return { itens, agora, feitas, nAtrasadas: vencidas.length - juntas.length + antigas.length };
+  return { itens, agora, feitas, nAtrasadas: vencidas.length - juntas.length + nAntigas };
 }
 
 /* teto do "Para hoje" (HOJE_MAX do PWA): até 8 linhas; o que venceu, o que tem hora e o hábito do dia ficam sempre à vista */

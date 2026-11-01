@@ -11,7 +11,7 @@ import { Pressable, View } from 'react-native';
 import { COR_DO_ASSUNTO } from '@/tema/tokens';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
-import { ArrowUpRight, Car, ListChecks, ChartColumn, Check, ChevronLeft, ChevronRight, Coins, FileText, House, PieChart, PiggyBank, Plus, Receipt, Repeat, ShoppingCart, Trash2, Wallet, X } from 'lucide-react-native';
+import { ArrowUpRight, Car, ListChecks, ChartColumn, Check, ChevronRight, Coins, FileText, House, PieChart, PiggyBank, Plus, Receipt, Repeat, ShoppingCart, Trash2, Wallet, X } from 'lucide-react-native';
 
 import { GrupoGuardar, JanelaObjetivo } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
@@ -22,15 +22,14 @@ import { assinaturasNosGastos } from '@/dados/regras/assinaturas';
 import { nomeNoPlano } from '@/components/dinheiro/Plano';
 import { iconeDoTipo } from '@/components/dinheiro/tipos';
 import { gravar, ler } from '@/lib/guardado';
-import { LinhaPlus, useTravas } from '@/components/eu/Plus';
-import { FRASE_HISTORICO } from '@/dados/regras/planos';
+import { SetaMesAnterior, useTravas } from '@/components/eu/Plus';
 import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { useOrdem } from '@/dados/ordem';
 import { carroDe, valorDoItem, type ItemCarro } from '@/dados/regras/carro';
 import { aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, fixoEm, linhaDaConta, MOEDAS, paga, pagaNumToque, pagasDoMes, quemDeve, totalDoMes, type Extra, type Valor, type Vista } from '@/dados/regras/dinheiro';
 import { configDoPlano, divisaoTxt, limiteEstado, limiteTxt, planoDoMes } from '@/dados/regras/plano';
-import type { Conta, Pagamento } from '@/dados/regras/hoje';
+import { textoVenceu, type Conta, type Pagamento } from '@/dados/regras/hoje';
 import { brl, curto, diasNoMes, hojeStr, mesChave, nomeMes, somarDias, somarMeses } from '@/lib/datas';
 
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
@@ -177,9 +176,7 @@ export default function Dinheiro() {
     const v = valorDoItem(it),
       atrasado = vence < hoje;
     const quando = atrasado
-      ? vence.slice(0, 7) === hoje.slice(0, 7)
-        ? `venceu dia ${+vence.slice(8)}`
-        : `venceu ${curto(vence)}`
+      ? textoVenceu(vence, hoje)
       : vence === hoje
         ? 'vence hoje'
         : vence === somarDias(hoje, 1)
@@ -273,14 +270,7 @@ export default function Dinheiro() {
       <PreviaDaSecao secao="dinheiro" acao={() => setMontar(true)} />
       {/* o mês: anterior e próximo */}
       <View className="mb-3 flex-row items-center justify-between">
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Mês anterior"
-          disabled={k === histDesde}
-          onPress={() => setK(somarMeses(k, -1))}
-          className="min-h-toque min-w-toque items-center justify-center">
-          <Icone icone={ChevronLeft} tamanho={22} cor={k === histDesde ? 'muted-foreground' : undefined} />
-        </Pressable>
+        <SetaMesAnterior trancado={!!histDesde && k === histDesde} pode={k !== histDesde} aoTocar={() => setK(somarMeses(k, -1))} />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Voltar ao mês de hoje"
@@ -298,7 +288,6 @@ export default function Dinheiro() {
           <Icone icone={ChevronRight} tamanho={22} />
         </Pressable>
       </View>
-      {k === histDesde ? <LinhaPlus titulo="Meses anteriores no Homya Plus" motivo={FRASE_HISTORICO} /> : null}
 
       {/* morando junto: Seu · Da casa · Tudo */}
       {varios ? (
@@ -364,7 +353,9 @@ export default function Dinheiro() {
             <Cartao
               icone={ArrowUpRight}
               cor="grafico-2"
-              nome={passou ? `Saiu em ${mes}` : 'Saiu no mês'}
+              /* no mês aberto, a conta que ainda não foi paga já entra: é o previsto (como em Análises), não o que saiu até hoje, que é o
+                 número de Gastos (curadoria 01/11: "Saiu" com dois valores em duas telas) */
+              nome={passou ? `Saiu em ${mes}` : 'Previsto no mês'}
               numero={brl(T.saiu)}
               aoTocar={() => setSobra(true)}
               pct={M.renda ? T.saiu / M.renda : undefined}

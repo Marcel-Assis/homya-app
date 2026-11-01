@@ -1,5 +1,5 @@
 /* O Hoje: só o que é seu, na ordem certa (venceu, com hora, sem hora), e o "Agora". Hoje é terça, 21/10/2026, 9h. */
-import { cortar, maeQueFecha, montarHoje, resumoDoDia, textoDoResumo, type Conta, type Dados, type Tarefa } from '../src/dados/regras/hoje';
+import { cortar, guardarDe, maeQueFecha, montarHoje, resumoDoDia, textoDoResumo, type Conta, type Dados, type Tarefa } from '../src/dados/regras/hoje';
 import { contasPagasHoje, etapasFeitasHoje, etapasNoHoje, filmesNoHoje, habitosFeitosHoje, linhaDoMercado } from '../src/dados/regras/hoje-mais';
 import type { Ctx as HCtx, Habito } from '../src/dados/regras/habitos';
 
@@ -39,7 +39,7 @@ test('contas: a vencida e a de hoje entram; a paga e a que outra pessoa paga, n�
     }),
     EU, H, 540,
   );
-  expect(h.itens.map(i => [i.titulo, i.detalhe[0]])).toEqual([['Luz', 'venceu dia 10'], ['Água', 'vence hoje']]);
+  expect(h.itens.map(i => [i.titulo, i.detalhe[0]])).toEqual([['Luz', 'venceu 10/10'], ['Água', 'vence hoje']]);
 });
 
 test('limpeza por frequência não "atrasa"; a que só se repete atrasa, como em Tarefas e no PWA (isLate)', () => {
@@ -82,7 +82,7 @@ test('a conta que varia mostra o valor do mês anterior como estimativa', () => 
 test('a conta dividida mostra a sua parte e sai do Hoje quando a sua parte foi paga', () => {
   const cond = c({ title: 'Condomínio', amount: 640, due_day: 10, split: { mode: 'eq', parts: [{ u: EU }, { u: 'ma' }] } });
   const h = montarHoje(base({ contas: [cond] }), EU, H, 540);
-  expect(h.itens.map(i => [i.titulo, i.detalhe, i.tipo === 'conta' ? i.valor : null])).toEqual([['Condomínio', ['venceu dia 10', 'sua parte'], 320]]);
+  expect(h.itens.map(i => [i.titulo, i.detalhe, i.tipo === 'conta' ? i.valor : null])).toEqual([['Condomínio', ['venceu 10/10', 'sua parte'], 320]]);
   const paga = montarHoje(base({ contas: [cond], partes: [{ id: 'x', bill_id: 'Condomínio', month: '2026-10-01', user_id: EU, amount: 320, paid_on: H }] }), EU, H, 540);
   expect(paga.itens).toHaveLength(0);
 });
@@ -96,8 +96,9 @@ test('as contas atrasadas de meses anteriores viram uma linha só, que abre Dinh
     540,
   );
   const j = h.itens.find(i => i.tipo === 'atrasadas');
-  expect(j).toMatchObject({ titulo: '2 contas atrasadas', detalhe: ['desde 12/09'], valor: 379.9 });
-  expect(h.itens.filter(i => i.tipo === 'conta').map(i => i.titulo)).toEqual(['Outra', 'Geladeira', 'Celular']);
+  /* a mesma conta atrasada em setembro e outubro fica numa linha só (a das antigas), com a soma dos dois meses */
+  expect(j).toMatchObject({ titulo: '2 contas atrasadas', detalhe: ['desde 12/09'], valor: 759.8 });
+  expect(h.itens.filter(i => i.tipo === 'conta').map(i => i.titulo)).toEqual(['Outra']);
   expect(h.nAtrasadas).toBe(5);
 });
 
@@ -223,4 +224,16 @@ test('a etapa de projeto que vence hoje ou venceu entra em Para hoje, com o nome
   /* ligada a uma tarefa: a tarefa já representa a etapa, então não aparece duas vezes */
   const ligada = { ...p, steps: [{ id: 'a', t: 'Piso', d: H, link: { k: 'task', title: 'Piso', at: H } }] } as unknown as Habito;
   expect(etapasNoHoje([ligada], 'eu', H, [], [])).toEqual([]);
+});
+
+test('a mesma conta atrasada em dois meses vira uma linha, "2 meses atrasados"; a do objetivo aparece pelo nome, com "guardar"', () => {
+  const pg = { id: 'p1', bill_id: 'x', month: '2026-09-01', amount: 1, paid: true, paid_by: EU, paid_on: '2026-09-01' };
+  const h = montarHoje(base({ contas: [c({ title: 'Academia', amount: 119, due_day: 18 }), c({ title: 'Guardar: Viagem', amount: 300, due_day: 21, created_at: '2026-10-01T00:00:00Z' })], pagamentos: [pg] }), EU, H, 540);
+  const ac = h.itens.find(i => i.titulo === 'Academia');
+  expect(ac).toMatchObject({ tipo: 'conta', detalhe: ['2 meses atrasados'], valor: 238, simples: false });
+  expect(h.itens.filter(i => i.titulo === 'Academia')).toHaveLength(1);
+  expect(h.itens.find(i => i.titulo === 'Viagem')).toMatchObject({ guardar: true });
+  expect(h.itens.find(i => i.titulo === 'Viagem')?.detalhe).toContain('guardar');
+  expect(guardarDe('Guardar: Viagem')).toBe('Viagem');
+  expect(guardarDe('Academia')).toBeNull();
 });

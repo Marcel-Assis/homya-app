@@ -44,6 +44,16 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   na ordem ícone e nome → número grande na cor do cartão com a unidade em cinza (o toque do dia no canto) → detalhe e barra no pé. Cores em
   sequência por `corDoCartao(i)`. A `Capa` leva o rótulo em maiúsculas no alto pela prop `rotulo`. Nada de cartão desenhado à mão numa tela.
 - **Use as peças de `src/components/ui`** antes de criar outra; peça nova entra lá e no `index.ts`.
+- **Um caminho para criar por tela** (curadoria 01/11, Gus): tela com o campo de anotar no alto (Compras, outra lista, Filmes) e o Seu
+  perfil com os ajustes ficam sem o + flutuante (`SEM_MAIS` em `MenuBrilho.tsx`); o + abre o Criar com os blocos da seção onde a pessoa
+  está primeiro (`gruposDaSecao`, Gus 01/11; no Hoje, o de acesso rápido). A linha "Novo X" só
+  aparece com a lista vazia, e o vazio não repete o que a capa já diz.
+- **Datas e horas num formato** (curadoria 01/11): o que venceu é "venceu ontem" ou "venceu 18/10" (`textoVenceu`), a hora é "19h" ou
+  "15h30" (`hora` de `lib/datas`); "Excluir" para tirar algo, "Apagar" só para o registro de um dia.
+- **Excluir o que tem coisas ligadas** (Gus, 31/10): sem nada ligado, exclui direto, com Desfazer. Com algo ligado (os itens da meta,
+  as tarefas que o hábito pôs em Tarefas, a meta que usa o item), pergunta antes com `JanelaExcluir` (numa página) ou `EscolhaExcluir`
+  (no lugar do botão, dentro de uma janela já aberta): o que está ligado, onde mora, o que fica e por quê; o Desfazer continua no aviso.
+  Item de meta excluído diz no aviso de que meta saiu (`saiuDasMetas`).
 - **Prévia da seção** (Gus, 31/10): a primeira vez numa seção abre "Como funciona" (`Previa`, `ui/Previa.tsx`): 3 páginas com o exemplo feito das peças de verdade, título, uma frase e, na última, o primeiro passo. Seção nova: uma entrada em `PREVIAS` (`components/previas/Previas.tsx`), com chave curta (conta para o limite de 40 de `perfil.guias`). Configuração em etapas (`Etapas`, `ui/Etapas.tsx`; a primeira é Montar o seu mês, em Dinheiro) só quando há 4 ou mais decisões feitas uma vez: grava tudo no fim, com um Desfazer só; o que se cria todo dia fica numa janela de um passo.
 - **Movimento** (Gus 22/10): sutil, de 150 a 320 ms, e só quando diz algo (deu certo, abriu, mudou de valor); nunca segura o toque.
   Durações e molas em `MOV` (`ui/Movimento.tsx`); toque que aperta com `Apertavel`, valor que enche com `useAte` ou `ArcoQueEnche`,

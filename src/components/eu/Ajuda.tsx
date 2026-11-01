@@ -69,7 +69,7 @@ export function Ajuda() {
           value={q}
           onChangeText={t => (setQ(t), setAberto(null))}
           placeholder="Como faço… (ex.: Pix, convite, senha)"
-          placeholderTextColor={cores['muted-foreground']}
+          placeholderTextColor={cores.exemplo}
           accessibilityLabel="Buscar na Ajuda"
           returnKeyType="search"
           autoCorrect={false}

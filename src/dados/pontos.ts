@@ -58,7 +58,9 @@ export function useSemanas() {
   const ctx = useCtxCasa();
   return useMemo(() => {
     if (!ctx) return null;
-    const ws = (dados.perfil.stats?.weeks ?? null) as { ws: string; pts?: number | null }[] | null;
+    /* weeks vem do banco; uma cópia antiga no aparelho trazia só o número de semanas: sem a lista, conta pelas conclusões */
+    const w0 = dados.perfil.stats?.weeks;
+    const ws = (Array.isArray(w0) ? w0 : null) as { ws: string; pts?: number | null }[] | null;
     const banco = ws?.some(w => w.pts != null) ? ws : null;
     const map = pontosPorSemana(ctx, banco);
     return { ctx, map, batidas: semanasBatidas(ctx, map) };

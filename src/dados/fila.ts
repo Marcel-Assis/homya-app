@@ -5,7 +5,7 @@ import NetInfo from '@react-native-community/netinfo';
 
 import { ler, gravar } from '@/lib/guardado';
 import { supabase } from './supabase';
-import { desfecho, ehRpc, enfileirar, type Linha, type Op } from './fila-regras';
+import { desfecho, ehRpc, enfileirar, esperaDaFila, type Linha, type Op } from './fila-regras';
 import { tabelasDaOp } from './regras/leitura';
 
 type Estado = { pendentes: number; semRede: boolean; semLogin: boolean };
@@ -18,6 +18,8 @@ let enviando = false;
 let semRede = false;
 let semLogin = false;
 let espera: ReturnType<typeof setTimeout> | null = null;
+/* as falhas seguidas do servidor (ocupado, fora do ar): a espera até a próxima tentativa cresce com elas */
+let falhas = 0;
 const ouvintes = new Set<Ouvinte>();
 /* as tabelas que as gravações enviadas mudaram (as aceitas e as recusadas, que precisam voltar ao que o banco tem):
    quando a fila esvazia, a leitura relê só essas (tirarTocadas) */
@@ -129,10 +131,12 @@ export async function enviar() {
       const d = !ehRpc(op) && op.ins && r.status === 409 ? 'ok' : desfecho(r.status, !!r.error);
       if (d === 'sem-rede') {
         if (!semRede) { semRede = true; avisar(); }
-        agendar(15000); // tenta de novo sozinha; a volta da internet também chama enviar()
+        falhas += 1;
+        agendar(esperaDaFila(falhas, r.status)); // tenta de novo sozinha, esperando mais a cada falha; a volta da internet também chama enviar()
         return;
       }
       if (d === 'sem-login') { semLogin = true; avisar(); return; }
+      falhas = 0;
       log = log.slice(1);
       tabelasDaOp(op).forEach(t => tocadas.add(t));
       const id = (r.data as { id?: string } | null)?.id;

@@ -133,7 +133,7 @@ function ListaMercado() {
   const ida = mostra('mercado') ? proximaIda(dados.mercado, hojeStr()) : null;
   const acabando = useMemo(() => emCasa(dados.frequentes, dados.compras, dados.itensIdas, dados.idas).filter(x => x.nivel < 2 && !x.naLista).length, [dados.frequentes, dados.compras, dados.itensIdas, dados.idas]);
   const enviar = () => {
-    const t = textoDaLista(dados.compras, dados.secoes, seq, dados.casa.nome || null);
+    const t = textoDaLista(dados.compras, dados.secoes, seq, dados.casa.nome || null, dados.casa.sozinho ? null : (dados.casa.convite ?? null));
     if (!t) return aviso('A lista está vazia');
     void Share.share({ message: t });
   };
@@ -198,7 +198,7 @@ function ListaMercado() {
           Na lista
         </Texto>
         <Texto estilo="titulo" className="mt-2 font-regular text-capa-texto">
-          {carregando && !dados.compras.length ? 'Abrindo a lista…' : lista.length ? n(lista.length, 'item', 'itens') : 'Nada para comprar'}
+          {carregando && !dados.compras.length ? 'Abrindo a lista…' : lista.length ? n(lista.length, 'item', 'itens') : 'Lista em dia'}
         </Texto>
         <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80" numberOfLines={2}>
           {lista.length && !mostra('previsao')
@@ -207,7 +207,7 @@ function ListaMercado() {
             ? `Deve dar uns ${brl(Math.round(prev.total)).replace(/,00$/, '')}${prev.conhecidos < prev.de ? ` (pelo preço de ${prev.conhecidos})` : ''}`
             : lista.length
               ? 'O total aparece quando você puser os preços no mercado.'
-              : 'Anote abaixo o que acabou.'}
+              : 'Nada para comprar. Anote abaixo o que acabou.'}
         </Texto>
         {/* o dia do mercado e a verba numa linha que abre o mercado da casa (marketLine do PWA) */}
         {verba || ida ? (
@@ -253,11 +253,8 @@ function ListaMercado() {
         </Grupo>
       ) : lista.length ? (
         <Grupo rotulo={`Na lista · ${lista.length}`}>{lista.map(linha)}</Grupo>
-      ) : !carregando ? (
-        <Grupo rotulo="Na lista">
-          <Vazio icone={ShoppingCart} titulo="Lista em dia" texto="Anote no campo acima o que acabou, ou toque num item que costuma acabar." />
-        </Grupo>
       ) : null}
+      {/* a lista vazia: a capa já diz "Lista em dia" e ensina o campo; o cartão vazio repetia o mesmo (curadoria 01/11) */}
 
       {/* 4. Pode estar acabando: pelo ritmo das compras ("há 9 dias") e o que a casa mais compra, num toque */}
       {acabar.length ? (

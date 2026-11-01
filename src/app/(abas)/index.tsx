@@ -5,11 +5,13 @@
    que abre o sino; o que você já fez hoje, recolhido; as anotações (até 3 e a Nova); depois das 20h, o Amanhã; o Próximo passo; e, no fim, a linha da casa
    e o Editar (os blocos que a pessoa liga). Só o que é seu. */
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
+import { useMetas } from '@/dados/metas';
+import { metaNoHoje } from '@/dados/regras/metas';
 import { Pressable, ScrollView, View } from 'react-native';
 import { cn } from '@/lib/cn';
 import { COR_DO_ASSUNTO } from '@/tema/tokens';
 import { useRouter } from 'expo-router';
-import { Bell, CalendarDays, Check, Film, ListChecks, ShoppingCart, Wallet } from 'lucide-react-native';
+import { Bell, CalendarDays, Check, Film, Flag, ListChecks, ShoppingCart, Wallet } from 'lucide-react-native';
 
 import { useAbrirAnotar } from '@/components/Anotar';
 import { LinhaPedido } from '@/components/casa/Pedido';
@@ -188,6 +190,24 @@ export default function Hoje() {
   const minHoje = (h?.feitas ?? []).reduce((s, c) => s + (c.minutes ?? 0), 0);
   const atrasadas = eu ? atrasadasDe(dados.tarefas.filter(t => ehMinha(t, eu, dados.membros)), hojeStr(), eu, dados.membros) : [];
   const { vis, resto: nMais } = cortar(resto);
+  const passoNoAlto = resto.length <= 3;
+  /* a meta mais atrás do ritmo, com a próxima ação, no fim de "Para hoje" (fora quando a ação já está na lista) */
+  const { metas, fontes } = useMetas();
+  const naMeta = useMemo(
+    () => (eu ? metaNoHoje(metas, fontes, new Set(resto.flatMap(i => [i.id, ...(i.tipo === 'habito' ? [i.g.id] : []), ...(i.tipo === 'tarefa' ? [i.t.id] : [])])), eu) : null),
+    [metas, fontes, resto, eu],
+  );
+  const linhaDaMeta = naMeta ? (
+    <LinhaItem
+      key={naMeta.id}
+      titulo={naMeta.titulo}
+      detalhe={naMeta.detalhe}
+      icone={Flag}
+      seta
+      aoTocar={() => router.navigate({ pathname: '/meta/[id]', params: { id: naMeta.m.id } })}
+      rotuloTocar={`${naMeta.titulo}, próximo passo da meta ${naMeta.m.title}. Abrir a meta`}
+    />
+  ) : null;
   /* a verba e o dia do mercado seguem o Editar de Compras (as mesmas chaves do PWA) */
   const telaCompras = useTela('compras');
   const precos = useMemo(() => ultimosPrecos(dados.itensIdas, dados.idas), [dados.itensIdas, dados.idas]);
@@ -239,6 +259,10 @@ export default function Hoje() {
         ) : null}
       </Capa>
 
+      {/* casa nova ou dia com pouca coisa (até 3 linhas): o Próximo passo logo abaixo do Seu dia, sem ficar atrás do + e abaixo
+          da dobra (curadoria 01/11, aprovado pelo Gus); com o dia cheio, ele volta para o fim */}
+      {bloco('passo') && !passos && passoNoAlto ? <ProximoPasso /> : null}
+
       {/* quem já usava o site: o que mudou de lugar, até o "Entendi" */}
       <OQueMudou />
 
@@ -257,8 +281,11 @@ export default function Hoje() {
         <View>
           <Grupo rotulo={`Para hoje · ${resto.length}`} nota={prev && prev.known === prev.n ? `Previsão: ~${fmtMin(prev.min)} para o que falta hoje` : undefined}>
             {/* as atrasadas de uma vez, no alto da lista (no PWA, no título "Para hoje") */}
-            {atrasadas.length > 1 ? <LinhaAtrasadas ts={atrasadas} mover={moverAtrasadas} /> : null}
+            {/* com uma atrasada já aparece: mover para amanhã num toque tira o peso do vermelho (aversão à perda, curadoria 01/11) */}
+            {atrasadas.length ? <LinhaAtrasadas ts={atrasadas} mover={moverAtrasadas} /> : null}
             {(verMais ? resto : vis).map(i => (vis.includes(i) ? linha(i) : <Abre key={i.id}>{linha(i)}</Abre>))}
+            {/* a meta fica sempre à vista, antes do Ver mais */}
+            {linhaDaMeta}
             {nMais ? (
               <Pressable
                 accessibilityRole="button"
@@ -271,6 +298,8 @@ export default function Hoje() {
             ) : null}
           </Grupo>
         </View>
+      ) : linhaDaMeta ? (
+        <Grupo rotulo="Para hoje">{linhaDaMeta}</Grupo>
       ) : null}
 
       <PassarParaAlguem />
@@ -331,7 +360,7 @@ export default function Hoje() {
       {/* 6. Planejar amanhã à noite, o Próximo passo e, no fim, a porta da Casa */}
       {bloco('proximos') ? <ProximosDias /> : null}
       {bloco('amanha') ? <BlocoAmanha /> : null}
-      {bloco('passo') && !passos ? <ProximoPasso /> : null}
+      {bloco('passo') && !passos && !passoNoAlto ? <ProximoPasso /> : null}
       {/* a porta da casa: morando sozinho(a), a Sua semana; com "O que é meu", a Sua semana e a casa a par; senão, a linha da casa */}
       {bloco('casa') && !passos && (dados.casa.sozinho || focoEu) ? <SuaSemana /> : null}
       {bloco('casa') && !passos && !dados.casa.sozinho && focoEu ? <NaCasa /> : null}

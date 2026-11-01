@@ -8,7 +8,8 @@ import { pedirConvite } from './convite';
 import { chamarFuncao, gravarLinha, novoId } from './fila';
 import { NOVATO } from './regras/dicas';
 import { supabase } from './supabase';
-import { aplicarDe, TRES, type Caminho, type Respostas } from './regras/boasvindas';
+import { marcarAvisoDoDia2 } from './diaDois';
+import { aplicarDe, CINCO, TRES, type Caminho, type Respostas } from './regras/boasvindas';
 import { colunasDe, formDe } from './regras/tarefas';
 import { mudarNa, telaDe, type Tela } from './regras/telas';
 
@@ -103,5 +104,9 @@ async function aplicar(casa: string, r: Respostas, eu: string) {
       );
     }
   }
+  if (a.cinco)
+    for (const title of CINCO)
+      gravarLinha('shopping_items', { id: novoId() }, { ins: { household_id: casa, title, quantity: null, added_by: eu, checked: false, checked_at: null, price: null } }, casa);
+  void marcarAvisoDoDia2(a.cinco);
   await gravar(chaveMetas(casa), a.metas);
 }
