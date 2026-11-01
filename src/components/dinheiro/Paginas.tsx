@@ -1,9 +1,9 @@
 /* Peças das páginas dedicadas de Dinheiro (Gus, 25/10): a capa com o número que decide, o mês (‹ outubro ›) e a evolução dos
    gastos (★ Homya Plus). Sem peça nova: Capa, Segmentado, Barras, Blocos e as travas do Plus (SetaMesAnterior, PreviaPlus). */
-import { Pressable, TextInput, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { ChevronRight, Search } from 'lucide-react-native';
 
-import { Barras, Bloco, Blocos, Capa, Grupo, Icone, Texto } from '@/components/ui';
+import { Barras, Bloco, Blocos, Capa, Grupo, Icone, Texto, EntradaDeTexto } from '@/components/ui';
 import { PreviaPlus, SetaMesAnterior, useTravas } from '@/components/eu/Plus';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
@@ -102,7 +102,7 @@ export function CampoBusca({ valor, aoMudar, dica, rotulo }: { valor: string; ao
   return (
     <View className="mb-4 min-h-[48px] flex-row items-center gap-2 rounded-full border border-input bg-card px-4">
       <Icone icone={Search} cor="muted-foreground" tamanho={18} />
-      <TextInput
+      <EntradaDeTexto
         value={valor}
         onChangeText={aoMudar}
         placeholder={dica}

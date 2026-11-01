@@ -20,6 +20,7 @@ import {
   ShoppingCart,
   Smartphone,
   UserRound,
+  Users,
   Wallet,
   type LucideIcon,
 } from 'lucide-react-native';
@@ -58,6 +59,8 @@ import {
   ritmoDaMeta,
   type CfgMeta,
   type EstadoRitmo,
+  fraseDoRitmo,
+  deQuemE,
   type Fontes,
   type LeituraParte,
   type LeituraPasso,
@@ -125,25 +128,33 @@ export default function PaginaMeta() {
 /* a capa (curadoria 31/10): o %, a barra com o traço de onde deveria estar hoje (a linha do ritmo do Strides), o estado em
    palavras e o porquê. "Como chegamos a 35%" abre a conta, parte por parte (no Griply a conta não aparece, e é a queixa mais comum) */
 function CapaDaMeta({ m, f }: { m: Habito; f: Fontes }) {
+  const { dados } = useDados();
+  const de = deQuemE(m, dados.membros.length > 1);
   const E = estadoDaMeta(m, f, hojeStr());
   const q = quandoDaMeta(m.due, hojeStr());
   const porque = (m.cfg as CfgMeta | null)?.porque;
   const [conta, setConta] = useState(false);
   const pct = Math.round(E.pct * 100);
-  const frase =
-    E.estado === 'sem data'
-      ? 'Dê uma data para ver o ritmo.'
-      : E.estado === 'feita'
-        ? 'Meta concluída!'
-        : `${NOME_DO_ESTADO[E.estado]} · o ideal hoje é ${Math.round((E.ideal ?? 0) * 100)}%`;
+  const frase = fraseDoRitmo(E);
   return (
     <Capa className="mb-5">
       <Texto estilo="rotulo" className="text-capa-texto opacity-75">
         {q ? `${q.ate} · ${q.falta}` : 'Sem data'}
       </Texto>
-      <Texto estilo="tituloGrande" className="mt-2 text-capa-texto" numberOfLines={1}>
-        {`${pct}%`}
-      </Texto>
+      {/* o % e, à direita, de quem é a meta (Gus, 01/11: "não mostra qual é qual") */}
+      <View className="mt-2 flex-row items-center justify-between gap-3">
+        <Texto estilo="tituloGrande" className="text-capa-texto" numberOfLines={1}>
+          {`${pct}%`}
+        </Texto>
+        {de ? (
+          <View className="flex-row items-center gap-1.5">
+            <Icone icone={m.private ? UserRound : Users} tamanho={18} cor="capa-texto" />
+            <Texto estilo="detalhe" className="text-capa-texto">
+              {de}
+            </Texto>
+          </View>
+        ) : null}
+      </View>
       <View className="mt-3">
         <Barra pct={E.pct} rotulo={`${m.title}: ${pct}%`} cor={E.pct >= 1 ? 'success' : 'grafico-1'} sobreCapa marca={E.ideal} />
       </View>

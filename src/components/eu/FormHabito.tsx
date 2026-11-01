@@ -134,7 +134,6 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
       onChangeText={t => mudar('title', t)}
       maxLength={60}
       placeholder={kind === 'quit' ? 'Parar de fumar' : kind === 'habit' ? 'Ler 20 minutos' : kind === 'count' ? 'Livros lidos' : kind === 'number' ? 'Peso' : TIPOS[kind]?.l}
-      autoFocus={!g && !TIPOS[kind]?.pronto}
       erro={e('title')}
     />
   );

@@ -3,11 +3,11 @@
    Campos na ordem o quê → quando → quem → como; o botão principal no fim dos campos; Excluir embaixo, com Desfazer.
    A conta e o gasto abertos para mudar salvam ao fechar ("Salvar" no lugar do X); com erro, a janela fica aberta. */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTema } from '@/tema/TemaProvider';
 import { Bell, CalendarDays, Coins, CreditCard, Eye, FileText, Fuel, PieChart, Plus, QrCode, Receipt, Repeat, ShoppingCart, Tag, Trash2, User, Users, Wallet } from 'lucide-react-native';
 
-import { BarraDividida, Botao, Campo, CirculoDoItem, Escolha, FiltroFichas, Grupo, Janela, Linha, LinhaChave, LinhaItem, Segmentado, Texto, Vazio, useAberta, useAviso } from '@/components/ui';
+import { BarraDividida, Botao, Campo, CirculoDoItem, Escolha, FiltroFichas, Grupo, Janela, Linha, LinhaChave, LinhaItem, Segmentado, Texto, Vazio, useAberta, useAviso, EntradaDeTexto } from '@/components/ui';
 import { CONTA_MAX, GASTO_MAX, repeteDe, useDadosDinheiro, useDinheiro, type FormConta, type Repete } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { usePerfil } from '@/dados/perfil';
@@ -293,7 +293,6 @@ function FormDaConta({
       onChangeText={v => (setTitulo(v), setErros(x => ({ ...x, titulo: undefined })))}
       placeholder="Luz, aluguel, internet"
       maxLength={80}
-      autoFocus={!conta && !inicial?.titulo}
       erro={erros.titulo}
     />
   );
@@ -449,7 +448,7 @@ function FormDaConta({
           aberta={sec === 'pix'}
           aoAbrir={() => abrir('pix')}
           extra={
-            <TextInput
+            <EntradaDeTexto
               accessibilityLabel="Pix ou linha do boleto"
               value={codigo}
               onChangeText={setCodigo}
@@ -617,7 +616,6 @@ function Pagar({ c, k, aoFechar, aoAbrirConta }: { c: Conta; k: string; aoFechar
         onChangeText={v => (setValor(v), setErro(null))}
         keyboardType="decimal-pad"
         placeholder={ant ? escrito(Number(ant.amount)) : '0,00'}
-        autoFocus={!inicial}
         selectTextOnFocus
         erro={erro}
         aviso={erro ? undefined : avisoPouco(valor)}
@@ -1061,7 +1059,6 @@ function FormGasto({
         onChangeText={x => (setValor(x), setErros(e => ({ ...e, valor: undefined })))}
         keyboardType="decimal-pad"
         placeholder="0,00"
-        autoFocus={!g && !inicial?.valor}
         erro={erros.valor}
         aviso={erros.valor ? undefined : avisoPouco(valor)}
       />
@@ -1071,7 +1068,6 @@ function FormGasto({
         onChangeText={x => (setTitulo(x), setErros(e => ({ ...e, titulo: undefined })))}
         placeholder="Padaria, Uber, farmácia"
         maxLength={80}
-        autoFocus={!g && !!inicial?.valor && !inicial.titulo}
         returnKeyType="done"
         onSubmitEditing={salvar}
         erro={erros.titulo}
@@ -1304,7 +1300,6 @@ function Renda({ mes, aoFechar }: { mes: string; aoFechar: () => void }) {
         onChangeText={v => (setValor(v), setErros(x => ({ ...x, valor: undefined })))}
         keyboardType="decimal-pad"
         placeholder="0,00"
-        autoFocus={!minha && !outroMes}
         erro={erros.valor}
         aviso={erros.valor ? undefined : avisoPouco(valor, simbolo(moeda))}
       />
@@ -1415,7 +1410,6 @@ function Entrada({ x, mes, soEu0, aoFechar }: { x: Extra | null; mes: string; so
         onChangeText={v => (setTitulo(v), setErros(y => ({ ...y, titulo: undefined })))}
         placeholder="Freela, venda, presente"
         maxLength={40}
-        autoFocus={!x}
         erro={erros.titulo}
       />
       <Campo
@@ -1518,7 +1512,6 @@ function Pix({ aoFechar }: { aoFechar: () => void }) {
         placeholder="CPF, celular, e-mail ou chave aleatória"
         autoCapitalize="none"
         autoCorrect={false}
-        autoFocus
         erro={erro}
       />
       <Nota>A casa vê a sua chave: quem te deve toca em “Acertar”, a chave é copiada e é só colar no app do banco.</Nota>
@@ -1582,7 +1575,6 @@ function CarroFeito({ it, aoFechar }: { it: ItemCarro; aoFechar: () => void }) {
         onChangeText={v => (setValor(v), setErro(null))}
         keyboardType="decimal-pad"
         placeholder={ult ? escrito(ult) : '0,00'}
-        autoFocus
         erro={erro?.campo === 'valor' ? erro.frase : null}
       />
       {ult ? (
