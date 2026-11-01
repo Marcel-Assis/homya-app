@@ -6,6 +6,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { Check, ChevronRight, Eye, type LucideIcon } from 'lucide-react-native';
 
 import { cn } from '@/lib/cn';
+import type { Cor } from '@/tema/tokens';
 import { useTema } from '@/tema/TemaProvider';
 import { FioDoAlto } from './Brilho';
 import { Icone } from './Icone';
@@ -84,10 +85,10 @@ export function CaixaDoIcone({ children }: { children?: ReactNode }) {
 }
 
 /* o ícone da linha: só o traço, na cor da paleta, sem quadradinho atrás (o quadrado colorido era do app antigo) */
-export function IconeTile({ icone }: { icone: LucideIcon }) {
+export function IconeTile({ icone, cor = 'destaque' }: { icone: LucideIcon; cor?: Cor }) {
   return (
     <CaixaDoIcone>
-      <Icone icone={icone} tamanho={20} cor="destaque" />
+      <Icone icone={icone} tamanho={20} cor={cor} />
     </CaixaDoIcone>
   );
 }
@@ -101,12 +102,14 @@ type LinhaProps = {
   perigo?: boolean;
   direita?: ReactNode;
   rotuloAcessivel?: string;
+  /* a cor do assunto no ícone (COR_DO_ASSUNTO) */
+  cor?: Cor;
 };
 
-export function Linha({ titulo, icone, valor, detalhe, aoTocar, perigo, direita, rotuloAcessivel }: LinhaProps) {
+export function Linha({ titulo, icone, valor, detalhe, aoTocar, perigo, direita, rotuloAcessivel, cor }: LinhaProps) {
   const conteudo = (
     <>
-      {icone ? <IconeTile icone={icone} /> : null}
+      {icone ? <IconeTile icone={icone} cor={cor} /> : null}
       <View className="flex-1">
         <Texto tom={perigo ? 'atrasado' : 'normal'} numberOfLines={2}>
           {titulo}

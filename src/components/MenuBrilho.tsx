@@ -52,8 +52,8 @@ function Linha() {
       <Svg width={22} height={3}>
         <Defs>
           <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0">
-            <Stop offset="0" stopColor={cores['brilho-1']} />
-            <Stop offset="1" stopColor={cores['brilho-2']} />
+            <Stop offset="0" stopColor={cores.primary} />
+            <Stop offset="1" stopColor={cores.primary} />
           </LinearGradient>
         </Defs>
         <Rect width={22} height={3} rx={1.5} fill={`url(#${id})`} />

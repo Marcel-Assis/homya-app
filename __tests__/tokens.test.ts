@@ -90,10 +90,9 @@ describe.each(MODOS)('temas de cor no tema %s', modo => {
     expect(contraste(c.destaque, c.card)).toBeGreaterThanOrEqual(4.5);
     expect(contraste(c.primary, c['primary-foreground'])).toBeGreaterThanOrEqual(4.5);
     expect(contraste(c['secondary-foreground'], c.secondary)).toBeGreaterThanOrEqual(4.5);
-    /* o Homya tem um brilho por modo; os outros temas, o mesmo nos dois */
-    const b = id === 'homya' ? [c['brilho-1'], c['brilho-2'], c['brilho-3'], c['brilho-4']] : t.brilho;
-    expect(degradeDe(c, 'grafico-1')).toEqual([b[0], b[1]]);
-    expect(degradeDe(c, 'grafico-2')).toEqual([b[1], b[3]]);
+    /* Suave: sem degradê, cada gráfico na sua cor lisa */
+    expect(degradeDe(c, 'grafico-1')).toEqual([c['grafico-1'], c['grafico-1']]);
+    expect(degradeDe(c, 'grafico-2')).toEqual([c['grafico-2'], c['grafico-2']]);
     if (id === 'homya') expect(c).toEqual(coresDe(modo, 'indigo'));
   });
 });

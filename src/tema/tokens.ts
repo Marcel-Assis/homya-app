@@ -51,10 +51,19 @@ export const DEGRADE: Partial<Record<Cor, [Cor, Cor]>> = {
   'grafico-3': ['brilho-2', 'brilho-1'],
   'grafico-4': ['brilho-3', 'brilho-1'],
 };
-export const degradeDe = (c: Cores, cor: Cor = 'grafico-1'): [string, string] => {
-  const d = DEGRADE[cor];
-  return d ? [c[d[0]], c[d[1]]] : [c[cor], c[cor]];
-};
+/* Suave (Gus 01/11, "esse degradê tá muito feio"): anel, barra, fatia e botão do cartão ficam lisos, cada um na sua cor.
+   As peças continuam pedindo um par de cores, então o par é a mesma cor duas vezes; DEGRADE fica só como o mapa antigo */
+/* a cor de cada assunto (Suave, Gus 01/11): só no ícone, no círculo e no número, para a tela ter 2 ou 3 cores sem perder o ar
+   limpo, como os ícones do Lóvi. Texto continua preto ou cinza; estado (feito, atrasado) continua no verde e no vermelho */
+export const COR_DO_ASSUNTO = {
+  tarefa: 'grafico-1',
+  conta: 'pessoa-5',
+  mercado: 'grafico-2',
+  compromisso: 'grafico-4',
+  habito: 'grafico-3',
+  casa: 'grafico-2',
+} as const satisfies Record<string, Cor>;
+export const degradeDe = (c: Cores, cor: Cor = 'grafico-1'): [string, string] => [c[cor], c[cor]];
 
 /* o botão principal e o + do menu no degradê da marca (Gus 22/10, opção B): a ponta de cada paleta, com o texto que passa no
    contraste; o Grafite fica sem cor, em preto (branco no escuro). O escolhido (segmentado) fica em preto ou branco e as fichas em tom suave */

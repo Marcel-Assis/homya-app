@@ -7,6 +7,7 @@
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { cn } from '@/lib/cn';
+import { COR_DO_ASSUNTO } from '@/tema/tokens';
 import { useRouter } from 'expo-router';
 import { Bell, CalendarDays, Check, Film, ListChecks, ShoppingCart, Wallet } from 'lucide-react-native';
 
@@ -111,6 +112,7 @@ export default function Hoje() {
         detalhe={i.detalhe}
         estado={i.estado}
         direita={i.valor != null ? brl(i.valor) : undefined}
+        cor={COR_DO_ASSUNTO.conta}
         rotuloConcluir={`Marcar ${i.titulo} como feita`}
         abreAntes
         aoConcluir={() => setCarroItem(i.it)}
@@ -122,6 +124,7 @@ export default function Hoje() {
         key={i.id}
         titulo={i.titulo}
         detalhe={i.detalhe}
+        cor={COR_DO_ASSUNTO.habito}
         rotuloConcluir={`Marcar ${i.titulo}`}
         aoConcluir={() => resolver(i)}
         aoTocar={() => router.navigate({ pathname: '/habito/[id]', params: { id: i.g.id, de: 'hoje' } })}
@@ -133,19 +136,21 @@ export default function Hoje() {
         titulo={i.titulo}
         detalhe={i.detalhe}
         estado={i.estado}
+        cor={COR_DO_ASSUNTO.tarefa}
         rotuloConcluir={`Marcar a etapa ${i.titulo} como feita`}
         aoConcluir={() => resolver(i)}
         aoTocar={() => router.navigate({ pathname: '/projeto/[id]', params: { id: i.g.id } })}
         rotuloTocar={`Abrir o projeto ${i.g.title}`}
       />
     ) : i.tipo === 'filme' ? (
-      <LinhaItem key={i.id} titulo={i.titulo} detalhe={i.detalhe} estado={i.estado} icone={Film} aoTocar={() => router.navigate({ pathname: '/casa/filme/[id]', params: { id: i.ref } })} rotuloTocar={`Filme ${i.titulo}`} />
+      <LinhaItem key={i.id} titulo={i.titulo} detalhe={i.detalhe} estado={i.estado} icone={Film} cor={COR_DO_ASSUNTO.casa} aoTocar={() => router.navigate({ pathname: '/casa/filme/[id]', params: { id: i.ref } })} rotuloTocar={`Filme ${i.titulo}`} />
     ) : i.tipo === 'atrasadas' ? (
       /* a carteira e o › no lugar do círculo: a linha abre Dinheiro, não paga as contas de uma vez */
       <LinhaItem
         key={i.id}
         titulo={i.titulo}
         icone={Wallet}
+        cor={COR_DO_ASSUNTO.conta}
         seta
         detalhe={i.detalhe}
         estado={i.estado}
@@ -154,7 +159,7 @@ export default function Hoje() {
         rotuloTocar={`${i.titulo}, ${brl(i.valor)}: abrir em Dinheiro`}
       />
     ) : i.tipo === 'compromisso' ? (
-      <LinhaItem key={i.id} titulo={i.titulo} detalhe={i.detalhe} icone={CalendarDays} aoTocar={() => setComp({ e: i.e })} />
+      <LinhaItem key={i.id} titulo={i.titulo} detalhe={i.detalhe} icone={CalendarDays} cor={COR_DO_ASSUNTO.compromisso} aoTocar={() => setComp({ e: i.e })} />
     ) : (
       <LinhaItem
         key={i.id}
@@ -162,6 +167,7 @@ export default function Hoje() {
         detalhe={i.detalhe}
         estado={i.estado}
         direita={i.tipo === 'conta' && i.valor != null ? valorDaConta(i) : undefined}
+        cor={i.tipo === 'conta' ? COR_DO_ASSUNTO.conta : COR_DO_ASSUNTO.tarefa}
         rotuloConcluir={i.tipo === 'conta' ? `Pagar ${i.titulo}` : `Concluir ${i.titulo}`}
         aoConcluir={() => resolver(i)}
         abreAntes={i.tipo === 'conta' && (!i.simples || i.valor == null)}
@@ -277,16 +283,18 @@ export default function Hoje() {
             detalhe={mercado.detalhe}
             estado={mercado.estado}
             icone={ShoppingCart}
+            cor={COR_DO_ASSUNTO.mercado}
             seta
             aoTocar={() => router.navigate('/compras')}
             rotuloTocar={`${mercado.titulo}: ${mercado.detalhe.join(', ')}. Abrir Compras`}
           />
         ) : bloco('mercado') ? (
           /* a lista vazia continua à vista: é o caminho mais curto para Compras, que mora na Casa (avaliação de iniciantes, 30/10) */
-          <Linha icone={ShoppingCart} titulo="Lista de compras" valor="vazia" aoTocar={() => router.navigate('/compras')} />
+          <Linha icone={ShoppingCart} cor={COR_DO_ASSUNTO.mercado} titulo="Lista de compras" valor="vazia" aoTocar={() => router.navigate('/compras')} />
         ) : null}
         <Linha
           icone={ListChecks}
+          cor={COR_DO_ASSUNTO.tarefa}
           titulo="Suas tarefas"
           valor={String(filtrar(dados.tarefas, 'seu', eu ?? '', dados.membros).length)}
           direita={novoTarefas ? <EtiquetaNovoLugar /> : null}

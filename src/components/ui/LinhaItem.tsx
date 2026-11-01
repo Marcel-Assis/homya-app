@@ -8,6 +8,8 @@ import ReanimatedSwipeable, { type SwipeableMethods } from 'react-native-gesture
 import { Check, ChevronRight, type LucideIcon } from 'lucide-react-native';
 
 import { cn } from '@/lib/cn';
+import { useTema } from '@/tema/TemaProvider';
+import type { Cor } from '@/tema/tokens';
 import { Icone } from './Icone';
 import { MOV } from './Movimento';
 import { Texto } from './Texto';
@@ -41,6 +43,8 @@ type Props = {
   figura?: ReactNode;
   /* um controle à direita no lugar do texto (o − e + da quantidade, no carrinho do mercado) */
   controle?: ReactNode;
+  /* a cor do assunto (Suave, como os ícones do Lóvi): o ícone e o círculo ficam nela (COR_DO_ASSUNTO); sem ela, o destaque */
+  cor?: Cor;
 };
 export type AcaoDaLinha = { titulo: string; icone: LucideIcon; aoTocar: () => void; perigo?: boolean };
 
@@ -100,7 +104,7 @@ function Acoes({ progresso, children }: { progresso: SharedValue<number>; childr
   return <Animated.View style={estilo} className="flex-row">{children}</Animated.View>;
 }
 
-function Corpo({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConcluir, rotuloConcluir, feito, riscado, aoDesmarcar, aoTocar, rotuloTocar, abreAntes, marca, seta, figura, controle }: Props) {
+function Corpo({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConcluir, rotuloConcluir, feito, riscado, aoDesmarcar, aoTocar, rotuloTocar, abreAntes, marca, seta, figura, controle, cor }: Props) {
   const [marcado, setMarcado] = useState(!!feito);
   useEffect(() => setMarcado(!!feito), [feito]);
   const det = detalhe.filter(Boolean);
@@ -113,7 +117,7 @@ function Corpo({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConc
         </View>
       ) : icone ? (
         <View className="h-11 w-11 items-center justify-center">
-          <Icone icone={icone} tamanho={20} cor="destaque" />
+          <Icone icone={icone} tamanho={20} cor={cor ?? 'destaque'} />
         </View>
       ) : (
         <Pressable
@@ -126,7 +130,7 @@ function Corpo({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConc
             (marcado ? aoDesmarcar : aoConcluir)?.();
           }}
           className="h-11 w-11 items-center justify-center">
-          <Circulo marcado={marcado} />
+          <Circulo marcado={marcado} cor={cor} />
         </Pressable>
       )}
       {figura ? <View className="w-6 items-center">{figura}</View> : null}
@@ -166,7 +170,8 @@ function Corpo({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConc
 }
 
 /* o círculo de feito: ao marcar, encolhe e volta com um quique pequeno (só na troca; ao abrir a tela, fica parado) */
-function Circulo({ marcado }: { marcado: boolean }) {
+function Circulo({ marcado, cor }: { marcado: boolean; cor?: Cor }) {
+  const { cores } = useTema();
   const e = useSharedValue(1);
   const antes = useRef(marcado);
   useEffect(() => {
@@ -176,7 +181,9 @@ function Circulo({ marcado }: { marcado: boolean }) {
   const estilo = useAnimatedStyle(() => ({ transform: [{ scale: e.value }] }));
   return (
     <Animated.View style={estilo}>
-      <View className={cn('h-[24px] w-[24px] items-center justify-center rounded-full border-2', marcado ? 'border-primary bg-primary' : 'border-input')}>
+      <View
+        className={cn('h-[24px] w-[24px] items-center justify-center rounded-full border-2', marcado ? 'border-primary bg-primary' : 'border-input')}
+        style={cor ? (marcado ? { borderColor: cores[cor], backgroundColor: cores[cor] } : { borderColor: cores[cor] }) : undefined}>
         {marcado ? <Icone icone={Check} tamanho={14} cor="primary-foreground" /> : null}
       </View>
     </Animated.View>
