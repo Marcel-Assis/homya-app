@@ -2,8 +2,8 @@
    A função push do banco manda o mesmo aviso ao site e ao app, com o endereço do PWA ("./?aba=compras&casa=…");
    aqui ele vira a aba do app novo e a casa que o aviso fala. */
 
-/* as abas do PWA e onde elas moram no app novo (Tarefas e Hábitos ficam no Hoje e no Eu; o placar, o mural e as anotações na Casa) */
-const ABAS: Record<string, string> = {
+/* as abas do PWA e onde elas moram no app novo (o public/sw.js repete esta lista para os avisos do navegador; Tarefas e Hábitos ficam no Hoje e no Eu; o placar, o mural e as anotações na Casa) */
+export const ABAS: Record<string, string> = {
   hoje: '/',
   tarefas: '/',
   compras: '/compras',

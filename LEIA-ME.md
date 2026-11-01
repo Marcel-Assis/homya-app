@@ -513,3 +513,23 @@ qual é (tipo, nome, quem vê) → km do painel (pode pular) → verba do combus
   o que você fez (tarefas, contas que você pagou, hábitos) e o que ficou para fazer; o que vem mostra tarefas (com a próxima vez das
   que se repetem), compromissos, filmes e as suas contas que vencem, com Nova tarefa e Novo compromisso naquele dia. Regras em
   `src/dados/regras/diaEscolhido.ts`, tela em `src/components/hoje/DiaEscolhido.tsx`.
+
+## A web no lugar do PWA em homya.app (01/11)
+
+Até sair nas lojas, quem usa o PWA passa a usar o app novo pelo navegador, no mesmo endereço (homya.app). O que vai no site sai de
+`public/` no `expo export --platform web`:
+- `index.html` (o modelo da página: pt-BR, `manifest.json`, ícone do iPhone, tela cheia) e `manifest.json` com o mesmo `id` do PWA:
+  no Android, o ícone que a pessoa já tinha instalado passa a abrir o app novo; no iPhone, o ícone antigo abre o mesmo endereço.
+- `sw.js` no mesmo endereço do service worker do PWA: o navegador troca um pelo outro sozinho, e o novo apaga as cópias do PWA.
+  Abre sem internet (a página da rede primeiro, com no máximo 3 s de espera; os arquivos com hash da cópia) e mostra os avisos do
+  Web Push de quem já recebia no navegador, abrindo a aba certa (a lista `ABAS` repete a de `src/dados/regras/avisos.ts`, e
+  `__tests__/pwa.test.ts` confere). Ligar os avisos do navegador pela primeira vez no app novo ainda não existe.
+- `_headers` (segurança e cache) e as páginas que as lojas pedem: `privacidade.html`, `termos.html`, `excluir-conta.html`.
+- O registro do service worker fica em `src/dados/pwa.ts` (só no site publicado, nunca no `expo start`).
+
+Publicar: `wrangler.jsonc` (Workers com arquivos estáticos, a pasta `dist`, endereço que não é arquivo abre o `index.html`).
+No Cloudflare (Workers Builds ligado a este repositório): build `npx expo export --platform web`, deploy `npx wrangler deploy`,
+e as variáveis `EXPO_PUBLIC_*` do `.env` (só as públicas). O domínio homya.app sai do Worker `casa-em-dia` e entra neste.
+
+No navegador funciona igual: telas, animações (Reanimated) e gestos. Não tem: avisos novos, widgets, câmera do código de barras,
+anúncios e comprar o Plus (só pelas lojas).

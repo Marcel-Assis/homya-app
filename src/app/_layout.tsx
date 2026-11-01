@@ -19,10 +19,12 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AvisoProvider, BarraDoTeclado } from '@/components/ui';
 import { useConviteDoLink } from '@/dados/conviteLink';
 import { SessaoProvider, useSessao } from '@/dados/sessao';
+import { registrarPwa } from '@/dados/pwa';
 import { useMedirUso } from '@/dados/uso';
 import { TemaProvider, useTema } from '@/tema/TemaProvider';
 
 SplashScreen.preventAutoHideAsync();
+registrarPwa(); // na web: instalar na tela inicial e abrir sem internet
 
 function Portao() {
   const { carregando, sessao, casa } = useSessao();

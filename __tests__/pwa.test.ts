@@ -1,0 +1,32 @@
+/* A web do app novo no lugar do PWA (public/): o service worker, o manifest e o que as lojas pedem no site */
+declare const __dirname: string;
+const fs = jest.requireActual('fs') as { readFileSync: (p: string, e: 'utf8') => string; existsSync: (p: string) => boolean };
+const path = { join: (...ps: string[]) => ps.join('/') };
+
+import { ABAS } from '@/dados/regras/avisos';
+
+const pub = (f: string) => fs.readFileSync(path.join(__dirname, '..', 'public', f), 'utf8');
+
+describe('web instalável', () => {
+  it('o aviso do navegador abre a mesma aba que o aviso do celular', () => {
+    const m = /const ABAS = (\{[^}]+\})/.exec(pub('sw.js'));
+    expect(m).not.toBeNull();
+    const doSw = Function(`return ${m![1]}`)() as Record<string, string>;
+    expect(doSw).toEqual(ABAS);
+  });
+  it('o manifest tem o mesmo id do PWA (o ícone instalado vira o app novo) e os ícones existem', () => {
+    const man = JSON.parse(pub('manifest.json'));
+    expect(man.id).toBe('/');
+    expect(man.display).toBe('standalone');
+    for (const i of man.icons) expect(fs.existsSync(path.join(__dirname, '..', 'public', i.src))).toBe(true);
+  });
+  it('o index.html liga o manifest e o ícone do iPhone', () => {
+    const html = pub('index.html');
+    expect(html).toContain('href="/manifest.json"');
+    expect(html).toContain('apple-touch-icon');
+    expect(html).toContain('lang="pt-BR"');
+  });
+  it('as páginas que as lojas pedem ficam no site', () => {
+    for (const f of ['privacidade.html', 'termos.html', 'excluir-conta.html']) expect(pub(f)).toContain('<title>');
+  });
+});
