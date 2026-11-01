@@ -1,4 +1,4 @@
-/* Tema e paleta do app: Automático, Claro ou Escuro, as cores (Homya, Pôr do sol ou Noite calma), uma das paletas e as cores para daltonismo. Ficam só neste aparelho, como no PWA.
+/* Tema e paleta do app: Automático, Claro ou Escuro, a cor de destaque (Índigo, Verde ou Rosa) e as cores para daltonismo. Ficam só neste aparelho, como no PWA.
    As cores entram na raiz como variáveis (vars do NativeWind) e também saem em useTema().cores, para o que pede cor
    em JavaScript (ícones, barra de status, navegação). */
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -6,7 +6,7 @@ import { useColorScheme, View } from 'react-native';
 import { vars } from 'nativewind';
 
 import { ler, gravar } from '@/lib/guardado';
-import { coresDe, CORES, DALTONISMO, PALETA_PADRAO, PALETAS, TEMA_COR_PADRAO, TEMAS_COR, type Cores, type Daltonismo, type Modo, type Paleta, type TemaCor } from './tokens';
+import { coresDe, CORES, DALTONISMO, PALETA_PADRAO, PALETAS, type Cores, type Daltonismo, type Modo, type Paleta } from './tokens';
 
 export type PrefModo = 'auto' | Modo;
 type Tema = {
@@ -15,9 +15,6 @@ type Tema = {
   prefModo: PrefModo;
   paleta: Paleta;
   cvd: Daltonismo;
-  /* o tema de cor (Seu perfil › Aparência › Cores): as 4 cores do brilho e os degradês que saem delas */
-  temaCor: TemaCor;
-  setTemaCor: (t: TemaCor) => void;
   setCvd: (d: Daltonismo) => void;
   setPrefModo: (m: PrefModo) => void;
   setPaleta: (p: Paleta) => void;
@@ -33,29 +30,27 @@ export function TemaProvider({ children }: { children: ReactNode }) {
   const [prefModo, setPrefModo] = useState<PrefModo>('auto');
   const [paleta, setPaleta] = useState<Paleta>(PALETA_PADRAO);
   const [cvd, setCvd] = useState<Daltonismo>('off');
-  const [temaCor, setTemaCor] = useState<TemaCor>(TEMA_COR_PADRAO);
   const [pronto, setPronto] = useState(false);
 
   useEffect(() => {
-    ler(CHAVE, { modo: 'auto' as PrefModo, paleta: PALETA_PADRAO as Paleta, cvd: 'off' as Daltonismo, cor: TEMA_COR_PADRAO as TemaCor }).then(p => {
+    ler(CHAVE, { modo: 'auto' as PrefModo, paleta: PALETA_PADRAO as Paleta, cvd: 'off' as Daltonismo }).then(p => {
       setPrefModo(p.modo);
       setCvd(DALTONISMO.some(x => x.id === p.cvd) ? p.cvd : 'off');
       setPaleta(PALETAS.some(x => x.id === p.paleta) ? p.paleta : PALETA_PADRAO); // as paletas de antes (Aurora, Framboesa, Azul…) viram o Índigo
-      setTemaCor(TEMAS_COR.some(x => x.id === p.cor) ? p.cor : TEMA_COR_PADRAO);
       setPronto(true);
     });
   }, []);
   useEffect(() => {
-    if (pronto) gravar(CHAVE, { modo: prefModo, paleta, cvd, cor: temaCor });
-  }, [pronto, prefModo, paleta, cvd, temaCor]);
+    if (pronto) gravar(CHAVE, { modo: prefModo, paleta, cvd });
+  }, [pronto, prefModo, paleta, cvd]);
 
   const modo: Modo = prefModo === 'auto' ? (sistema === 'dark' ? 'escuro' : 'claro') : prefModo;
-  /* a cor de destaque (Índigo, Verde ou Rosa, Gus 01/11) vale; o daltonismo segue desligado. O tema de cor (Plus) troca o destaque por cima */
-  const cores = useMemo(() => coresDe(modo, paleta, 'off', temaCor), [modo, paleta, temaCor]);
+  /* um tema só (Gus 01/11): a cor de destaque (Índigo, Verde ou Rosa) é o que muda; o daltonismo segue desligado */
+  const cores = useMemo(() => coresDe(modo, paleta, 'off'), [modo, paleta]);
   const estilo = useMemo(() => estiloDe(cores), [cores]);
   const valor = useMemo(
-    () => ({ cores, modo, prefModo, paleta, cvd: 'off' as Daltonismo, temaCor, setTemaCor, setCvd, setPrefModo, setPaleta, estilo }),
-    [cores, modo, prefModo, paleta, temaCor, estilo],
+    () => ({ cores, modo, prefModo, paleta, cvd: 'off' as Daltonismo, setCvd, setPrefModo, setPaleta, estilo }),
+    [cores, modo, prefModo, paleta, estilo],
   );
 
   return (
@@ -71,7 +66,7 @@ export const estiloDe = (cores: Cores) => vars(Object.fromEntries(CORES.map(c =>
 /* um pedaço sempre no escuro: as peças lá dentro (ícones, botões, gráficos) leem as cores escuras */
 export function TemaEscuro({ children }: { children: ReactNode }) {
   const t = useTema();
-  const cores = useMemo(() => coresDe('escuro', t.paleta, t.cvd, t.temaCor), [t.paleta, t.cvd, t.temaCor]);
+  const cores = useMemo(() => coresDe('escuro', t.paleta, t.cvd), [t.paleta, t.cvd]);
   const valor = useMemo(() => ({ ...t, cores, modo: 'escuro' as Modo, estilo: estiloDe(cores) }), [t, cores]);
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
 }

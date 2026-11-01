@@ -20,7 +20,6 @@ import { pausaDeAgora, PAUSA_MAX } from '@/dados/regras/pontos';
 import { curto, hojeStr, somarDias } from '@/lib/datas';
 import { useTema, type PrefModo } from '@/tema/TemaProvider';
 import { useValoresNoWidget } from '@/widgets/preferencia';
-import { CoresDoApp } from './CoresDoApp';
 import { IconeDoApp } from './IconeDoApp';
 
 const MODOS: [PrefModo, string][] = [
@@ -253,7 +252,7 @@ export function OQueAvisar() {
 }
 
 /* Aparência: o tema (Gus 22/10): Automático, Claro ou Escuro, numa lista com o ✓, como nos Ajustes do iPhone, e o ícone do app
-   (IconeDoApp, Gus 26/10), com as Cores no meio (CoresDoApp: Homya, Pôr do sol ou Noite calma, Gus 26/10 e 31/10). A paleta fica no Índigo e as cores para daltonismo desligadas (TemaProvider); voltam quando a escolha for liberada. */
+   (IconeDoApp, Gus 26/10), com a cor de destaque no meio (EscolherPaleta: Índigo, Verde ou Rosa). Um tema só (Gus 01/11): Pôr do sol e Noite calma saíram. As cores para daltonismo seguem desligadas (TemaProvider). */
 export function Aparencia() {
   const { prefModo, setPrefModo } = useTema();
   return (
@@ -275,7 +274,6 @@ export function Aparencia() {
       <Grupo rotulo="Cor de destaque" nota="Vai nos botões, no que se toca e no seu nome no alto. Fica só neste aparelho.">
         <EscolherPaleta />
       </Grupo>
-      <CoresDoApp />
       <IconeDoApp />
     </>
   );
