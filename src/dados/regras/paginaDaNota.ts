@@ -105,7 +105,9 @@ export function proximoEndereco(pagina: string): string | null {
 const doGoverno = (u: string, base?: string) => {
   try {
     const x = new URL(u, base);
-    return /^https?:$/.test(x.protocol) && /(^|\.)gov\.br$/i.test(x.hostname) && !x.port ? x.href : null;
+    // o QR do RJ vem em http:, e o iPhone e o Android barram http no app (só https): pede o mesmo endereço em https, como a função do servidor
+    if (x.protocol === 'http:') x.protocol = 'https:';
+    return x.protocol === 'https:' && /(^|\.)gov\.br$/i.test(x.hostname) && !x.port ? x.href : null;
   } catch {
     return null;
   }
