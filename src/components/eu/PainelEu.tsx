@@ -120,7 +120,7 @@ function Aneis({ ativos, c, aoAbrir }: { ativos: Habito[]; c: Ctx; aoAbrir: (id:
             </Texto>
           </View>
         </View>
-        <View className="flex-1 gap-2.5">
+        <View className="flex-1 gap-3">
           {linhas.map(l => (
             <Pressable
               key={l.nome}
@@ -138,11 +138,13 @@ function Aneis({ ativos, c, aoAbrir }: { ativos: Habito[]; c: Ctx; aoAbrir: (id:
               </View>
               {/* o valor em todas as linhas, também nos Hábitos (o centro do anel é pequeno e "no alvo" sozinho não dizia
                   quanto; curadoria 01/11) */}
-              <Texto estilo="botao" className="text-capa-texto" numberOfLines={1}>
+              {/* o valor em 20 px (28 px quando é a única linha, para não sobrar vazio ao lado do anel) e a legenda em 15 px
+                  (antes 16 e 13, Gus 01/11); sem numberOfLines, para nunca cortar a palavra com "…": se faltar espaço, quebra a linha */}
+              <Texto estilo={linhas.length > 1 ? 'titulo' : 'numero'} className="mt-0.5 text-capa-texto">
                 {l.valor}
               </Texto>
               {l.per ? (
-                <Texto estilo="detalhe" className="text-rotulo text-capa-texto opacity-60" numberOfLines={1}>
+                <Texto estilo="detalhe" tom="suave">
                   {l.per}
                 </Texto>
               ) : null}

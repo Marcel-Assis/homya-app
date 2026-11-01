@@ -77,7 +77,7 @@ function CapaDoComodo({ ctx, r }: { ctx: CtxCasa; r: Comodo }) {
           Em dia
         </Texto>
       </View>
-      <Texto estilo="tituloGrande" className="mt-2 text-capa-texto" numberOfLines={1}>
+      <Texto estilo="tituloGrande" className="mt-2 text-capa-texto">
         {F ? `${Math.round(F.p * 100)}%` : '—'}
       </Texto>
       <View className="mt-3">

@@ -60,7 +60,7 @@ export default function PaginaLivro() {
         <Texto estilo="rotulo" className="text-capa-texto opacity-75">
           {e === 'lidos' && b.done ? `Lido em ${curto(b.done)}` : agora ? 'Lendo agora' : NOME_ESTANTE[e]}
         </Texto>
-        <Texto estilo="tituloGrande" className="mt-2 text-capa-texto" numberOfLines={1}>
+        <Texto estilo="tituloGrande" className="mt-2 text-capa-texto">
           {e === 'quero' ? (b.n ? paginas(b.n) : 'Na lista') : e === 'lidos' ? (b.n ? paginas(b.n) : 'Terminado') : `Página ${fmt(b.at || 0)}`}
         </Texto>
         <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">

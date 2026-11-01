@@ -24,7 +24,7 @@ export function CapaDaSemana({ ctx, aoTocar, semLiga }: { ctx: CtxCasa; aoTocar:
       <Capa rotulo="Desafio da semana">
         <View className="flex-row items-center gap-2">
           <Icone icone={Trophy} tamanho={18} cor="capa-texto" />
-          <Texto className="flex-1 font-semi text-capa-texto" numberOfLines={1}>
+          <Texto className="flex-1 font-semi text-capa-texto">
             {premio || 'Pontos da casa'}
           </Texto>
           <Texto estilo="detalhe" className="text-capa-texto opacity-80">
@@ -34,7 +34,7 @@ export function CapaDaSemana({ ctx, aoTocar, semLiga }: { ctx: CtxCasa; aoTocar:
         <View className="my-3">
           <Barra pct={P.total / (P.meta || 1)} rotulo={`${P.total} de ${P.meta} pontos`} sobreCapa />
         </View>
-        <Texto estilo="detalhe" className="text-capa-texto opacity-80" numberOfLines={2}>
+        <Texto estilo="detalhe" className="text-capa-texto opacity-80">
           {[falta, premio && ctx.info.modoPremio === 'winner' ? 'para quem fizer mais' : null, liga].filter(Boolean).join(' · ')}
         </Texto>
         {ctx.membros.length > 1 ? (

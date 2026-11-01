@@ -30,8 +30,8 @@ export function CartaoDaLiga() {
         className="flex-row items-center gap-4 px-4 py-4 active:bg-accent">
         <Escudo liga={D.league} tamanho={44} />
         <View className="flex-1">
-          <Texto estilo="titulo" numberOfLines={1}>{`Liga ${F.nome}`}</Texto>
-          <Texto estilo="detalhe" tom={F.estado === 'feito' ? 'feito' : F.estado === 'atrasado' ? 'atrasado' : 'suave'} numberOfLines={1}>
+          <Texto estilo="titulo">{`Liga ${F.nome}`}</Texto>
+          <Texto estilo="detalhe" tom={F.estado === 'feito' ? 'feito' : F.estado === 'atrasado' ? 'atrasado' : 'suave'}>
             {F.texto}
           </Texto>
         </View>
@@ -56,7 +56,7 @@ function Vizinha({ r }: { r: CasaNaLiga }) {
     <View className="min-h-toque flex-row items-center gap-3 px-4 py-2" accessible accessibilityLabel={`${r.pos}º, ${r.name}${r.me ? ', a sua casa' : ''}, ${r.pts} pontos`}>
       <Texto estilo="detalhe" tom="suave" className="w-7 text-right">{`${r.pos}º`}</Texto>
       <AvatarCasa avatar={r.avatar} moldura={r.frame} tamanho={28} parado />
-      <Texto className={r.me ? 'flex-1 font-semi' : 'flex-1'} tom={r.me ? 'destaque' : 'normal'} numberOfLines={1}>
+      <Texto className={r.me ? 'flex-1 font-semi' : 'flex-1'} tom={r.me ? 'destaque' : 'normal'}>
         {r.me ? 'Sua casa' : r.name}
       </Texto>
       <Texto estilo="detalhe" tom={r.me ? 'normal' : 'suave'} className={r.me ? 'font-semi' : ''}>{`${r.pts} pts`}</Texto>

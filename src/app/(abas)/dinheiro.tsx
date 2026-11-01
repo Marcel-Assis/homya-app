@@ -305,7 +305,7 @@ export default function Dinheiro() {
               {capa.numero}
             </Texto>
           ) : null}
-          <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80" numberOfLines={2}>
+          <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">
             {capa.frase}
           </Texto>
           {!M.renda ? (
@@ -491,7 +491,7 @@ export default function Dinheiro() {
                 className="min-h-toque gap-2 px-4 py-3 active:opacity-70">
                 <View className="flex-row items-center gap-3">
                   <IconeTile icone={iconeDoTipo(x.c)} />
-                  <Texto className="flex-1" numberOfLines={1}>
+                  <Texto className="flex-1">
                     {nomeNoPlano(x.c)}
                   </Texto>
                   <Texto estilo="detalhe" tom={limiteEstado(x) === 'atrasado' ? 'atrasado' : limiteEstado(x) === 'hoje' ? 'atencao' : 'suave'}>

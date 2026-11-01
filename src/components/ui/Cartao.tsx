@@ -83,13 +83,13 @@ export function Cartao({
       <View>
         <View className="flex-row items-center gap-2">
           {simbolo ?? (icone ? <Icone icone={icone} tamanho={16} cor={cor} /> : null)}
-          <Texto estilo="detalhe" className="flex-1 font-semi" numberOfLines={1}>
+          <Texto estilo="detalhe" className="flex-1 font-semi">
             {nome}
           </Texto>
         </View>
         {numero || unidade || acao ? (
           <View className="mt-2 flex-row items-start gap-2">
-            <Texto className="flex-1" numberOfLines={3}>
+            <Texto className="flex-1">
               {numero ? (
                 <Texto estilo="numero" className={tam} style={{ color: cores[cor] }}>
                   {numero}
@@ -120,7 +120,7 @@ export function Cartao({
       {detalhe || barra ? (
         <View className="mt-3 gap-1.5">
           {detalhe ? (
-            <Texto estilo="detalhe" tom={tomDetalhe} numberOfLines={2}>
+            <Texto estilo="detalhe" tom={tomDetalhe}>
               {detalhe}
             </Texto>
           ) : null}
