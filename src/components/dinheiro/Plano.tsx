@@ -198,7 +198,6 @@ function Limite({ tipo, k, vista, aoFechar }: { tipo: string | null; k: string; 
         onChangeText={v => (setValor(v), setErros(x => ({ ...x, v: undefined })))}
         keyboardType="decimal-pad"
         placeholder="0,00"
-        autoFocus={!!tipo}
         erro={erros.v}
         aviso={!erros.v && (lerValor(valor) ?? 99) < 5 && lerValor(valor) !== null ? 'Abaixo de R$ 5: confira a vírgula (180 é R$ 180,00; 1,80 é R$ 1,80).' : undefined}
       />

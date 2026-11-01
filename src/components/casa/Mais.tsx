@@ -1,6 +1,6 @@
 /* As linhas da Casa que abrem uma página dedicada (Pontos e prêmios, Mural e regras, Anotações, Filmes, Quem fez o quê), como as 5 linhas
-   da Casa do PWA (CASA_LINHAS em js/ui.js). A tela da Casa (src/app/(abas)/casa.tsx) mostra este bloco depois do "Na casa" e antes
-   de "Quem mora"; cada página nova entra aqui como uma Linha, sem mexer na tela. Anotações e Filmes ficam sempre (sem dado, abrem no vazio que ensina); as outras só aparecem com dado (G18). Cada pessoa
+   da Casa do PWA (CASA_LINHAS em js/ui.js). A tela da Casa (src/app/(abas)/casa.tsx) mostra este bloco logo abaixo de Compras e Tarefas, antes
+   dos cômodos; cada página nova entra aqui como uma Linha, sem mexer na tela. Anotações e Filmes ficam sempre (sem dado, abrem no vazio que ensina); as outras só aparecem com dado (G18). Cada pessoa
    desliga as que não usa em "Editar linhas", no fim da Casa (regras/linhasDaCasa.ts). */
 import { useState } from 'react';
 import { Pressable } from 'react-native';
@@ -32,7 +32,9 @@ const LINHAS: Record<ChaveDaCasa, { icone: LucideIcon; titulo: string; rota: Hre
 function linhasDaCasa(telas: Parameters<typeof telaDe>[0], o: { jogo: boolean; mural: boolean; quem: boolean }, valores: Partial<Record<ChaveDaCasa, string>> = {}) {
   return ordemNa(telaDe(telas, 'casa'), chavesDaCasa(o)).map(k => ({ k, ...LINHAS[k], valor: valores[k] }));
 }
-export function MaisDaCasa() {
+/* as linhas logo abaixo de Compras e Tarefas, no alto da Casa (Gus 01/11: Anotações estava lá embaixo); editar: só o Editar casa,
+   que é configuração e fica no fim */
+export function MaisDaCasa({ soEditar }: { soEditar?: boolean } = {}) {
   const { dados, eu } = useDados();
   const { jogo, mural } = useJogo();
   const M = useMural();
@@ -57,14 +59,14 @@ export function MaisDaCasa() {
   const linhas = todas.filter(l => tela.ligado(l.k, true));
   return (
     <>
-      {linhas.length ? (
+      {!soEditar && linhas.length ? (
         <Grupo>
           {linhas.map(l => (
             <Linha key={l.k} icone={l.icone} titulo={l.titulo} valor={l.valor} aoTocar={() => router.push(l.rota)} />
           ))}
         </Grupo>
       ) : null}
-      {pode('house') ? (
+      {soEditar && pode('house') ? (
         <Grupo>
           <Linha icone={House} titulo="Editar casa" aoTocar={() => setEditar(true)} />
         </Grupo>

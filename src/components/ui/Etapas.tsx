@@ -11,6 +11,7 @@ import { Botao } from './Botao';
 import { Barra } from './Graficos';
 import { Icone } from './Icone';
 import { Texto } from './Texto';
+import { ComBarraDoTeclado } from './Teclado';
 
 type Props = {
   aberta: boolean;
@@ -36,6 +37,7 @@ export function Etapas({ aberta, i, n, pergunta, sub, botao, enviando, aoContinu
   const { estilo } = useTema();
   return (
     <Modal visible={aberta} animationType="slide" presentationStyle="fullScreen" onRequestClose={i ? aoVoltar : aoFechar}>
+      <ComBarraDoTeclado>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 bg-background" style={estilo}>
         <ScrollView
           keyboardShouldPersistTaps="handled"
@@ -75,6 +77,7 @@ export function Etapas({ aberta, i, n, pergunta, sub, botao, enviando, aoContinu
           {aoPular ? <Botao titulo="Pular esta etapa" tipo="texto" onPress={aoPular} /> : null}
         </ScrollView>
       </KeyboardAvoidingView>
+      </ComBarraDoTeclado>
     </Modal>
   );
 }

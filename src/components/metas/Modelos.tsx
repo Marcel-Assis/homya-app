@@ -487,7 +487,6 @@ function PaginaModelo({
           onChangeText={t => (setNome(t), setErro(null))}
           placeholder="Ex.: Viagem para Lisboa"
           maxLength={60}
-          autoFocus={livre}
           erro={erro?.campo === 'titulo' ? erro.frase : undefined}
         />
         {livre && aoModelo && sug?.length ? (

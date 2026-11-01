@@ -5,11 +5,11 @@
    chama separa as linhas (linhasColadas em dados/regras/compras.ts). No celular, o campo aceita as linhas; no navegador, que
    juntaria as linhas numa só, o colar com mais de uma linha vai direto para a lista. */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Platform, Pressable, TextInput, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import { Plus } from 'lucide-react-native';
 
 import { IconeHomya } from '@/components/IconesHomya';
-import { Icone, Texto, useDegradeDoMais, type CampoRef } from '@/components/ui';
+import { Icone, Texto, useDegradeDoMais, type CampoRef, EntradaDeTexto } from '@/components/ui';
 import { useTema } from '@/tema/TemaProvider';
 
 const NATIVO = Platform.OS !== 'web';
@@ -59,7 +59,7 @@ export function CampoAnotar({
   return (
     <View className="mb-6">
       <View className="min-h-[52px] flex-row items-center gap-1 rounded-full border border-input bg-card pl-5 pr-1">
-        <TextInput
+        <EntradaDeTexto
           ref={campo}
           value={texto}
           onChangeText={setTexto}
