@@ -3,6 +3,7 @@
    Agenda no celular (SHEETS.agendalink): o link para assinar no Calendário do iPhone e no Google Agenda, na página Agenda no celular.
    Compras: compartilhar os preços das notas (set_share_prices), ligado por padrão. O que avisar: as categorias, quantos por dia, o
    silêncio, o resumo da manhã e avisar a casa quando você conclui (pushCatsHtml e morningHtml do PWA), na página O que avisar. Cada uma é uma rota em app/(abas)/eu/ajustes. */
+import { EscolherPaleta } from '@/components/EscolherPaleta';
 import { useEffect, useState } from 'react';
 import { Linking, Platform, Pressable, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
@@ -270,6 +271,9 @@ export function Aparencia() {
             {prefModo === id ? <Icone icone={Check} cor="destaque" /> : null}
           </Pressable>
         ))}
+      </Grupo>
+      <Grupo rotulo="Cor de destaque" nota="Vai nos botões, no que se toca e no seu nome no alto. Fica só neste aparelho.">
+        <EscolherPaleta />
       </Grupo>
       <CoresDoApp />
       <IconeDoApp />

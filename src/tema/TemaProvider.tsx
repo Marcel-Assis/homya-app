@@ -50,14 +50,12 @@ export function TemaProvider({ children }: { children: ReactNode }) {
   }, [pronto, prefModo, paleta, cvd, temaCor]);
 
   const modo: Modo = prefModo === 'auto' ? (sistema === 'dark' ? 'escuro' : 'claro') : prefModo;
-  /* por enquanto só o tema principal (Gus 22/10): a paleta fica no Índigo e o daltonismo desligado, mesmo que o aparelho
-     tenha guardado outra escolha. Para liberar de novo, use paleta e cvd aqui e volte o EscolherPaleta em Aparência.
-     O tema de cor vale: ele troca o brilho e o destaque juntos, por cima da paleta. */
-  const cores = useMemo(() => coresDe(modo, PALETA_PADRAO, 'off', temaCor), [modo, temaCor]);
+  /* a cor de destaque (Índigo, Verde ou Rosa, Gus 01/11) vale; o daltonismo segue desligado. O tema de cor (Plus) troca o destaque por cima */
+  const cores = useMemo(() => coresDe(modo, paleta, 'off', temaCor), [modo, paleta, temaCor]);
   const estilo = useMemo(() => estiloDe(cores), [cores]);
   const valor = useMemo(
-    () => ({ cores, modo, prefModo, paleta: PALETA_PADRAO, cvd: 'off' as Daltonismo, temaCor, setTemaCor, setCvd, setPrefModo, setPaleta, estilo }),
-    [cores, modo, prefModo, temaCor, estilo],
+    () => ({ cores, modo, prefModo, paleta, cvd: 'off' as Daltonismo, temaCor, setTemaCor, setCvd, setPrefModo, setPaleta, estilo }),
+    [cores, modo, prefModo, paleta, temaCor, estilo],
   );
 
   return (
