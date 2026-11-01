@@ -10,7 +10,8 @@ import { ehDependente } from './regras/casa';
 import { mostraAnuncio } from './regras/anuncios';
 import { gravar, ler } from '@/lib/guardado';
 
-/* liga quando o SDK entrar no app (próximo PR, com o build novo das lojas) */
+/* liga quando o anúncio nativo do SDK estiver desenhado (o react-native-google-mobile-ads já está no app.json, com o ID do app
+   iOS do Homya; no Android vai o ID de exemplo do Google até a Play aprovar a conta, porque sem ID o app fecha ao abrir) */
 export const SDK_DE_ANUNCIOS = false;
 
 let primeiro: string | null | undefined;
