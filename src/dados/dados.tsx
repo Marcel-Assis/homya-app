@@ -593,6 +593,9 @@ export function DadosProvider({ children }: { children: ReactNode }) {
   return <C.Provider value={valor}>{children}</C.Provider>;
 }
 
+/* fora do DadosProvider (a escolha da casa, /casas, e o entrar): peças de toda Tela, como o anúncio, perguntam aqui antes */
+export const useTemDados = () => useContext(C) !== null;
+
 export function useDados() {
   const c = useContext(C);
   if (!c) throw new Error('useDados fora do DadosProvider');
