@@ -34,6 +34,7 @@ import { DicaUmaVez } from '@/components/ui/Dica';
 import { ListaOrdenar } from '@/components/ui/Ordenar';
 import { Tela } from '@/components/ui/Tela';
 import { EditarParte, nomeDoPeso, parteVazia, paraNova, TiposDeParte, type Editavel } from '@/components/metas/Modelos';
+import { ChegadaDaTrilha } from '@/components/metas/Previa';
 import { useDados } from '@/dados/dados';
 import { useGravarMeta, useMetas, useMeus } from '@/dados/metas';
 import type { Habito } from '@/dados/regras/habitos/base';
@@ -292,7 +293,7 @@ function detalheDoPasso(x: LeituraPasso) {
   return [itens, x.pct > 0 ? `${Math.round(x.pct * 100)}%` : null].filter(Boolean).join(' · ');
 }
 
-/* a Trilha (Gus, 31/10: "gostei muito e queria que fosse o padrão"): a meta é um passo a passo, de cima para baixo, e cada passo
+/* a Trilha (Gus, 31/10: "gostei muito e queria que fosse o padrão"): a meta é um passo a passo que sobe até a chegada (de baixo para cima, Gus 01/11), e cada passo
    junta o que leva até ele (tarefas, contas, hábitos, objetivos, marcos). O passo de agora abre os itens ali mesmo; tocar num
    passo abre a página dele. Passo feito antes de um que vem antes fica com o ✓ e "Feito antes da hora", e o caminho só pinta de
    verde até o primeiro que falta, para não parecer que a pessoa pulou um passo */
@@ -331,8 +332,10 @@ function Trilha({ m, f }: { m: Habito; f: Fontes }) {
       <DicaUmaVez chave="dicatrilha" texto="Cada passo junta o que leva até ele. O que você registra em Eu, Dinheiro e Tarefas soma sozinho; o marco você marca tocando nele." />
       <Grupo rotulo={`${feitos} de ${T.length} passos`}>
         <View className="px-4 pt-3">
-          {T.map((x, i) => {
-            const verde = ate < 0 || i < ate;
+          {/* de baixo para cima (Gus, 01/11): a chegada no alto e o primeiro passo embaixo; o fio sobe verde até o primeiro que falta */}
+          <ChegadaDaTrilha titulo={m.title} detalhe={q ? `Chegada: ${q.ate.replace('até ', '')}` : 'Sem data'} verde={ate < 0} comFio={T.length > 0} />
+          {T.map((x, i) => ({ x, i })).reverse().map(({ x, i }) => {
+            const verde = ate < 0 || i - 1 < ate;
             const ok = x.pct >= 1;
             return (
               <View key={x.id} className="flex-row gap-3">
@@ -358,7 +361,7 @@ function Trilha({ m, f }: { m: Habito; f: Fontes }) {
                       )}
                     </View>
                   </Pressable>
-                  {i < T.length - 1 ? <View className={cn('w-0.5 flex-1', verde ? 'bg-success' : 'bg-border')} style={{ minHeight: 14 }} /> : null}
+                  {i > 0 ? <View className={cn('w-0.5 flex-1', verde ? 'bg-success' : 'bg-border')} style={{ minHeight: 14 }} /> : null}
                 </View>
                 <View className="flex-1 pb-4">
                   <Pressable accessibilityRole="button" onPress={() => setAberto(x.id)} className="min-h-toque justify-center">
@@ -391,12 +394,6 @@ function Trilha({ m, f }: { m: Habito; f: Fontes }) {
               </View>
             );
           })}
-          <View className="flex-row items-center gap-3 pb-4">
-            <View className="w-11 items-center">
-              <Icone icone={Flag} tamanho={22} cor="destaque" />
-            </View>
-            <Texto className="flex-1 font-semi">{q ? `Chegada: ${q.ate.replace('até ', '')}` : 'Chegada'}</Texto>
-          </View>
         </View>
       </Grupo>
       <Grupo nota="Um passo junta o que leva até ele: tarefas, contas, hábitos, objetivos de Dinheiro e marcos. Dá para fazer um passo antes do outro; o ✓ fica e o “Você está aqui” continua no primeiro que falta.">
