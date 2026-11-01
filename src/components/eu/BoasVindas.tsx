@@ -1,6 +1,7 @@
 /* Boas-vindas de quem ainda não tem casa (renderOnboarding do PWA): uma pergunta por tela, com a barra de progresso e o voltar.
    Primeiro "Começar" ou "Recebi um convite". As regras moram em dados/regras/boasvindas.ts; criar e gravar, em dados/boasvindas.ts. */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import * as Linking from 'expo-linking';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -28,6 +29,8 @@ import {
 import { Logo } from '@/components/Logo';
 import { Barra, Botao, Campo, Fichas, Grupo, Icone, IconeTile, Linha, LinhaChave, Texto } from '@/components/ui';
 import { comecarCasa } from '@/dados/boasvindas';
+import { conviteGuardado, esquecerConvite } from '@/dados/conviteLink';
+import { conviteDoLink } from '@/dados/regras/link';
 import {
   COM_QUEM,
   ligadoNoResumo,
@@ -111,6 +114,20 @@ export function BoasVindas() {
   const [erro, setErro] = useState<{ campo?: string; msg: string } | null>(null);
   const [enviando, setEnviando] = useState(false);
 
+  /* chegou por um link de convite: abre em "Recebi um convite", já com o código, no passo do apelido (se a pessoa ainda não escolheu) */
+  const doLink = conviteDoLink(Linking.useLinkingURL());
+  const [convite, setConvite] = useState<string | null>(null);
+  useEffect(() => {
+    if (doLink) setConvite(doLink);
+    else conviteGuardado().then(c => c && setConvite(c));
+  }, [doLink]);
+  useEffect(() => {
+    if (!convite || caminho) return;
+    setCodigo(convite);
+    setCaminho('entrar');
+    setI(1);
+  }, [convite]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const sozinho = quem === 'alone';
   const passos = caminho ? passosDe(caminho, sozinho) : [];
   const passo = passos[i];
@@ -140,6 +157,7 @@ export function BoasVindas() {
       if (r.campo === 'codigo') setI(0);
       return setErro({ campo: r.campo, msg: r.erro });
     }
+    if (caminho === 'entrar') esquecerConvite();
     escolherCasa(r.id);
     await recarregar();
   };
