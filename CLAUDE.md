@@ -11,13 +11,14 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   A leitura relê só o que mudou (`src/dados/partes.ts`): função nova do banco na fila = uma linha em `RPC_TABELAS`; tabela nova = uma parte em `PARTES` e as linhas dela em `TABELA_PARTES` (`regras/leitura.ts`).
 - **Cores só por token** (`src/tema/tokens.ts` = o design system v5): classes `bg-primary`, `text-muted-foreground`…, ou `useTema().cores`
   quando a cor vai em JavaScript. Nada de cor fixa. Regra 60-30-10: a cor de destaque só no que se toca.
-- **Identidade "Suave"** (Gus 01/11, inspirada no Lóvi; substitui o estilo Ticto): fundo branco (quase preto no escuro), itens em pílulas
+- **Identidade "Suave"** (Gus 01/11, inspirada no Lóvi; substitui o estilo Ticto): fundo branco quente `#FEFCFB` (Prussian Blue `#0A1128` no escuro, Gus 01/11), itens em pílulas
   cinza-claras (`Grupo` desenha cada linha numa pílula de 20 px; `Divisoria` com o nome no meio no lugar do título de bloco), capa (`Capa`) num
   cartão branco com sombra (escuro no escuro), um brilho pastel no alto de toda tela (`LuzDoAlto`, tokens `luz-1..3`), título em semi, saudação
   com o nome na cor de destaque (`text-nome`) e a semana logo abaixo no Hoje. Fonte Hanken Grotesk (peso pela família: `font-leve`…`font-forte`,
   nunca `font-bold`), botão em pílula. Sem degradê: botão, + do menu, anel, barra, fatia e ícone da aba aberta em cor lisa (`degradeDe` devolve
   a mesma cor duas vezes; `FioDoAlto` não desenha nada). Gus 01/11: "esse degradê tá muito feio".
-- **Cores** (Gus 01/11): destaque lilás (`#545CE7`, `#8C93FF` no escuro) no que se toca, no círculo de feito e no nome do alto. Gráfico e assuntos
+- **Cores** (Gus 01/11): a cor de destaque a pessoa escolhe em Aparência (`PALETAS`: Índigo `#545CE7`, Verde `#25A18E`, Rosa `#C96480`; no
+  claro o verde e o rosa escurecem e no escuro o índigo clareia, para o AA) e vai no que se toca, no círculo de feito e no nome do alto. Gráfico e assuntos
   em quatro vizinhas do lilás com a mesma força no OKLCH (lilás, rosa, azul, violeta, `grafico-1..4`), para harmonizar; laranja e verde de
   gráfico saíram (o verde fica só para feito, o vermelho para atrasado). Cada assunto tem a sua cor só no ícone, no círculo e no número
   (`COR_DO_ASSUNTO`: tarefa lilás, conta azul, mercado rosa, compromisso e hábito violeta), via a prop `cor` de `LinhaItem` e `Linha`. Texto
@@ -36,7 +37,7 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
 - **Escolhas de uma janela em linhas** (Gus 22/10), como nos Ajustes do iPhone: Dia, Hora, Repete, Quem vê, Quem faz… são `Escolha` (`ui/Lista.tsx`)
   dentro de um `Grupo`, com o valor à direita; o toque abre as opções ali mesmo, com o ✓, e `useAberta` deixa uma aberta por vez. Dia e hora juntos:
   `LinhasDiaHora` (`casa/Quando.tsx`). Fichas ficam para escolher várias (dias da semana, a ordem da vez) e para atalhos de um toque.
-- **Aparência só com o tema** (Gus 22/10): Automático, Claro ou Escuro; a paleta fica no Lilás e o daltonismo desligado (`TemaProvider`).
+- **Aparência** (Gus 01/11): o tema (Automático, Claro ou Escuro), a cor de destaque (`EscolherPaleta`) e as Cores do Plus; o daltonismo segue desligado (`TemaProvider`).
 - **Temas de cor** (Gus 26/10): Seu perfil › Aparência › Cores (Homya, Pôr do sol, Noite calma; os dois no Plus). Cada tema troca as 4 cores
   de brilho, o destaque e as 4 do gráfico; tema novo = uma linha em `TEMAS_COR` (`tokens.ts`), com o AA conferido no teste; nenhuma tela muda.
 - **Metas** (Gus, 30/10): a meta é uma linha de `goals` com kind 'meta' e as partes em `cfg.partes` (`src/dados/regras/metas.ts`).
