@@ -10,11 +10,11 @@ import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { chaveProduto, lerQtd } from '@/dados/regras/anotar';
 import {
-  chaveLoja, lerValor, nomesDasLojas, porSecao, precosPorLoja, somaDoRegistro, sugestoesAoDigitar, TOTAL_DA_COMPRA, ultimosPrecos, type ItemLista,
+  chaveLoja, contaPacotes, ehEmbalagem, lerValor, nomesDasLojas, porSecao, precosPorLoja, somaDoRegistro, sugestoesAoDigitar, textoDaMedida, textoDosPacotes, TOTAL_DA_COMPRA, ultimosPrecos, type ItemLista,
 } from '@/dados/regras/compras';
 import { brl, hojeStr, somarDias } from '@/lib/datas';
 import { CampoAnotar } from './CampoAnotar';
-import { CampoDinheiro, Erro } from './pecas';
+import { CampoDinheiro, Erro, Pacotes } from './pecas';
 
 type Modo = 'itens' | 'total';
 /* o que entra na compra: da lista (sid) ou de fora dela; "mexido" = a pessoa escreveu o preço (trocar o mercado não muda) */
@@ -78,8 +78,8 @@ function Registrar({ preco, setPreco, aoFechar }: { preco: Marcado | null; setPr
     if (!ja) setMarcados(ms => [...ms, m]);
     setPreco(m);
   };
-  const salvarPreco = (m: Marcado, v: number | null) => {
-    const troca = (ms: Marcado[]) => ms.map(x => (x.id === m.id ? { ...x, price: v, mexido: true } : x));
+  const salvarPreco = (m: Marcado, v: number | null, quantity = m.quantity) => {
+    const troca = (ms: Marcado[]) => ms.map(x => (x.id === m.id ? { ...x, price: v, quantity, mexido: true } : x));
     setMarcados(troca);
     setFora(troca);
     setPreco(null);
@@ -229,20 +229,34 @@ function Registrar({ preco, setPreco, aoFechar }: { preco: Marcado | null; setPr
   );
 }
 
-/* o preço de um item da compra: o que pagou por ele (o total da linha); "Sem preço" deixa para pôr depois no Histórico */
-function PaginaPreco({ m, aoSalvar }: { m: Marcado; aoSalvar: (m: Marcado, v: number | null) => void }) {
-  const [valor, setValor] = useState(m.price != null ? m.price.toFixed(2).replace('.', ',') : '');
+/* o preço de um item da compra: o que pagou por ele (o total da linha); com pacotes iguais, o preço de um e quantos, e a conta embaixo.
+   "Sem preço" deixa para pôr depois no Histórico */
+function PaginaPreco({ m, aoSalvar }: { m: Marcado; aoSalvar: (m: Marcado, v: number | null, quantity?: string | null) => void }) {
+  const conta = contaPacotes(m.quantity);
+  const [n, setN] = useState(conta?.n ?? 1);
+  const um = m.price != null ? m.price / (conta?.n || 1) : null;
+  const [valor, setValor] = useState(um != null ? um.toFixed(2).replace('.', ',') : '');
   const [erro, setErro] = useState<string | null>(null);
+  const v = lerValor(valor);
+  const ok = v != null && !Number.isNaN(v) && v > 0;
+  const qtd = conta ? textoDosPacotes(conta.base, n, m.quantity) : m.quantity;
   const salvar = () => {
-    const v = lerValor(valor);
-    if (v != null && (Number.isNaN(v) || v <= 0)) return setErro('Escreva o preço em reais, como 9,90.');
-    aoSalvar(m, v);
+    if (v != null && !ok) return setErro('Escreva o preço em reais, como 9,90.');
+    aoSalvar(m, v == null ? null : Math.round(v * n * 100) / 100, qtd);
   };
+  const tamanho = conta?.base && ehEmbalagem(conta.base.unidade) ? textoDaMedida(conta.base) : null;
+  const rotulo = n > 1 ? (tamanho ? `Preço de 1 pacote (${tamanho})` : conta?.base ? 'Preço de 1' : 'Preço de 1 pacote') : m.quantity && !conta ? `Quanto pagou (${m.quantity})` : tamanho ? `Quanto pagou (${tamanho})` : 'Quanto pagou';
   return (
     <>
-      <CampoDinheiro rotulo={m.quantity ? `Quanto pagou (${m.quantity})` : 'Quanto pagou'} valor={valor} aoMudar={v => (setValor(v), setErro(null))} erro={erro} aoEnviar={salvar} />
+      <CampoDinheiro rotulo={rotulo} valor={valor} aoMudar={x => (setValor(x), setErro(null))} erro={erro} aoEnviar={salvar} />
+      {conta ? <Pacotes n={n} aoMudar={setN} rotulo={conta.base && !ehEmbalagem(conta.base.unidade) ? 'Quantos' : 'Pacotes iguais'} /> : null}
+      {conta && n > 1 && ok ? (
+        <Texto estilo="detalhe" tom="suave" className="mb-4 px-4" accessibilityLiveRegion="polite">
+          {`${n} × ${brl(v!)} = ${brl(Math.round(v! * n * 100) / 100)}`}
+        </Texto>
+      ) : null}
       <Botao titulo="Pronto" onPress={salvar} />
-      <Botao titulo="Sem preço" tipo="texto" className="mt-2" onPress={() => aoSalvar(m, null)} />
+      <Botao titulo="Sem preço" tipo="texto" className="mt-2" onPress={() => aoSalvar(m, null, qtd)} />
     </>
   );
 }

@@ -9,10 +9,10 @@ import { Botao, Campo, CirculoDoItem, Fichas, Grupo, Janela, Linha, Texto, useAv
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { chaveProduto } from '@/dados/regras/anotar';
-import { diasDeCompra, lerValor, nomesDasLojas, precoPorLoja, produtos, type Vez, fraseVolta, jaNaLista, lerMedida, nomeRepetirLista, secaoDe, SECOES, sugestaoRepetir, textoDaMedida, ultimosPrecos, type ItemLista, type Medida } from '@/dados/regras/compras';
+import { diasDeCompra, ehEmbalagem, lerValor, nomesDasLojas, precoPorLoja, produtos, type Vez, fraseVolta, jaNaLista, lerMedida, nomeRepetirLista, secaoDe, SECOES, sugestaoRepetir, textoDaMedida, ultimosPrecos, type ItemLista, type Medida } from '@/dados/regras/compras';
 import { brl, curto, hojeStr } from '@/lib/datas';
 import { cn } from '@/lib/cn';
-import { CampoDinheiro, Erro, Quantidade, Rotulo } from './pecas';
+import { CampoDinheiro, Erro, Pacotes, Quantidade, Rotulo } from './pecas';
 
 type Pag = 'inicio' | 'repetir' | 'secao' | 'preco';
 const NOMES: Record<Pag, string> = { inicio: 'Item', repetir: 'Repetir na lista', secao: 'Seção do mercado', preco: 'Anotar preço' };
@@ -162,6 +162,7 @@ function Item({
         </View>
       </View>
       <Quantidade m={m} aoMudar={x => (setM(x), setErro({}))} erro={erro.un} />
+      {ehEmbalagem(m.unidade) ? <Pacotes n={m.embalagens} aoMudar={n => setM({ ...m, embalagens: n })} /> : null}
       {lojas.length || dados.idas.length ? (
         <Grupo rotulo="Preço por mercado" nota={lojas[0].suf ? `O preço ${({ '/kg': 'do kg', '/L': 'do litro', '/un': 'de cada', '/pct': 'do pacote' } as Record<string, string>)[lojas[0].suf] ?? ''}, para comparar embalagens diferentes.` : undefined}>
           {lojas.map((l, k) => (

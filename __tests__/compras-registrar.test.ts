@@ -87,3 +87,29 @@ test('o preço do produto em cada mercado mostra o que foi visto', () => {
   ]);
   expect(r.map(x => [x.loja, x.visto])).toEqual([['Mercadinho X', false], ['Mercadinho Y', true]]);
 });
+
+describe('pacotes iguais', () => {
+  const { contaPacotes, textoDosPacotes } = require('@/dados/regras/compras');
+  it('500 g × 3 vira "3 × 500 g"', () => {
+    const c = contaPacotes('500 g');
+    expect(c.n).toBe(1);
+    expect(textoDosPacotes(c.base, 3, '500 g')).toBe('3 × 500 g');
+  });
+  it('lê os pacotes que já estavam', () => {
+    expect(contaPacotes('2 × 1 L').n).toBe(2);
+  });
+  it('sem medida vira unidades', () => {
+    const c = contaPacotes(null);
+    expect(textoDosPacotes(c.base, 3, null)).toBe('3 un');
+    expect(textoDosPacotes(c.base, 1, null)).toBe(null);
+  });
+  it('unidade soma', () => {
+    const c = contaPacotes('2 un');
+    expect(c.n).toBe(2);
+    expect(textoDosPacotes(c.base, 4, '2 un')).toBe('4 un');
+  });
+  it('kg e texto solto não têm contador', () => {
+    expect(contaPacotes('1,5 kg')).toBeNull();
+    expect(contaPacotes('1 maço')).toBeNull();
+  });
+});

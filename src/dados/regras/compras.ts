@@ -179,6 +179,7 @@ export type Medida = { qtd: string; unidade: Unidade; embalagens: number };
 const numQ = (s: string) => parseFloat(String(s || '').replace(',', '.')) || 0;
 export const fmtQtd = (v: number) => String(Math.round(v * 1000) / 1000).replace('.', ',');
 const EMBALAGEM = ['g', 'ml', 'L']; // "2 × 700 g" são duas embalagens de 700 g; em un, kg e pct vira uma quantidade só
+export const ehEmbalagem = (u: Unidade) => EMBALAGEM.includes(u);
 
 /* o texto salvo → os campos; o que não é número com unidade ("1 maço") fica como está, sem unidade */
 export function lerMedida(q: string | null | undefined): Medida {
@@ -200,6 +201,23 @@ export function textoDaMedida(m: Medida) {
   const base = m.unidade ? `${n || '1'} ${m.unidade}` : n;
   return m.embalagens > 1 && EMBALAGEM.includes(m.unidade) ? `${m.embalagens} × ${base}` : base;
 }
+/* quantos pacotes iguais: só onde a conta é clara (500 g, 2 L, unidade ou sem medida); kg e texto solto ("1 maço") ficam como estão */
+export function contaPacotes(q: string | null): { base: Medida | null; n: number } | null {
+  if (!q) return { base: null, n: 1 };
+  const m = lerMedida(q);
+  if (ehEmbalagem(m.unidade)) return { base: { ...m, embalagens: 1 }, n: m.embalagens };
+  if (m.unidade === 'un' || m.unidade === 'pct') {
+    const n = Math.round(parseFloat(m.qtd.replace(',', '.')) || 1);
+    return n >= 1 ? { base: { qtd: '1', unidade: m.unidade, embalagens: 1 }, n } : null;
+  }
+  return null;
+}
+export const textoDosPacotes = (base: Medida | null, n: number, original: string | null) => {
+  if (!base) return n > 1 ? `${n} un` : original;
+  if (ehEmbalagem(base.unidade)) return textoDaMedida({ ...base, embalagens: n });
+  return `${fmtQtd(n)} ${base.unidade}`;
+};
+
 /* o − e o + da quantidade: meio kg ou meio litro, 100 g ou ml, uma unidade */
 export const passoDa = (u: Unidade) => (u === 'kg' || u === 'L' ? 0.5 : u === 'g' || u === 'ml' ? 100 : 1);
 export function somarQtd(m: Medida, sinal: 1 | -1): Medida {
