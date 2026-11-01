@@ -47,7 +47,7 @@ export function BlocoAmanha() {
         accessibilityLabel={`Amanhã: ${a.resumo}`}
         onPress={() => setAberto(v => !v)}
         className="min-h-toque flex-row items-center gap-3 px-4 py-3 active:bg-accent">
-        <Icone icone={Moon} tamanho={20} />
+        <Icone icone={Moon} tamanho={20} cor="destaque" />
         <View className="flex-1">
           <Texto className="font-semi">Amanhã</Texto>
           <Texto estilo="detalhe" tom="suave" numberOfLines={1}>

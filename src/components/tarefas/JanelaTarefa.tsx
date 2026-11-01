@@ -1072,7 +1072,7 @@ function Passos({ passos, tarefa, aoMudar, quemOk }: { passos: Passo[]; tarefa: 
           disabled={!texto.trim()}
           onPress={pôr}
           className="min-h-toque min-w-toque items-center justify-center disabled:opacity-40">
-          <Icone icone={Plus} tamanho={22} />
+          <Icone icone={Plus} tamanho={22} cor="destaque" />
         </Pressable>
       </View>
     </View>

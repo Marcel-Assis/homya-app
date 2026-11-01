@@ -12,15 +12,25 @@ import { FRASE_ICONE, ICONES_APP, iconeDe, podeUsarIcone, type IconeApp } from '
 import { cn } from '@/lib/cn';
 import { useJanelaPlanos, useTravas } from './Plus';
 
+/* o require precisa do caminho escrito (o Metro não lê caminho montado) */
 const PREVIA: Record<string, number> = {
   Preto: require('../../../assets/images/icones/preto-previa.png'),
   Branco: require('../../../assets/images/icones/branco-previa.png'),
-  Sol: require('../../../assets/images/icones/sol-previa.png'),
-  Noite: require('../../../assets/images/icones/noite-previa.png'),
+  SuaveIndigo: require('../../../assets/images/icones/suaveindigo-previa.png'),
+  SuaveVerde: require('../../../assets/images/icones/suaveverde-previa.png'),
+  SuaveRosa: require('../../../assets/images/icones/suaverosa-previa.png'),
+  SuaveAzul: require('../../../assets/images/icones/suaveazul-previa.png'),
+  SuaveVioleta: require('../../../assets/images/icones/suavevioleta-previa.png'),
+  SuaveGrafite: require('../../../assets/images/icones/suavegrafite-previa.png'),
   Indigo: require('../../../assets/images/icones/indigo-previa.png'),
-  Magenta: require('../../../assets/images/icones/magenta-previa.png'),
-  Ameixa: require('../../../assets/images/icones/ameixa-previa.png'),
-  Laranja: require('../../../assets/images/icones/laranja-previa.png'),
+  Verde: require('../../../assets/images/icones/verde-previa.png'),
+  Rosa: require('../../../assets/images/icones/rosa-previa.png'),
+  Azul: require('../../../assets/images/icones/azul-previa.png'),
+  Violeta: require('../../../assets/images/icones/violeta-previa.png'),
+  Grafite: require('../../../assets/images/icones/grafite-previa.png'),
+  Noite: require('../../../assets/images/icones/noite-previa.png'),
+  NoiteAzul: require('../../../assets/images/icones/noiteazul-previa.png'),
+  NoiteVioleta: require('../../../assets/images/icones/noitevioleta-previa.png'),
 };
 
 export function IconeDoApp() {

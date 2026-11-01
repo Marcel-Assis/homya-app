@@ -363,7 +363,7 @@ export function FormDieta({
                   }
                   className="min-h-toque flex-row items-center gap-3 px-4 active:bg-accent"
                 >
-                  <Icone icone={Plus} tamanho={18} />
+                  <Icone icone={Plus} tamanho={18} cor="destaque" />
                   <Texto>{`Alimento no ${m.n.toLowerCase() || "refeição"}`}</Texto>
                 </Pressable>
               </Grupo>

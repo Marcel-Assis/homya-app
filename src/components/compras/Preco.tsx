@@ -145,7 +145,7 @@ function Preco({ item, pg, setPg, salvar, aoFechar }: { item: ItemLista; pg: Pag
           accessibilityRole="button"
           onPress={() => setValor(valorEscrito(naMedida.valor))}
           className="-mt-1 mb-4 min-h-toque flex-row items-center gap-2 self-start rounded-full border border-border bg-card px-4 active:bg-accent">
-          <Icone icone={Repeat} tamanho={16} />
+          <Icone icone={Repeat} tamanho={16} cor="destaque" />
           <Texto estilo="detalhe">{`Mesmo preço da última: ${brl(naMedida.valor)}${naMedida.suf}`}</Texto>
         </Pressable>
       ) : null}
