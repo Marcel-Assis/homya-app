@@ -532,4 +532,6 @@ No Cloudflare (Workers Builds ligado a este repositório): build `npx expo expor
 e as variáveis `EXPO_PUBLIC_*` do `.env` (só as públicas). O domínio homya.app sai do Worker `casa-em-dia` e entra neste.
 
 No navegador funciona igual: telas, animações (Reanimated) e gestos. Não tem: avisos novos, widgets, câmera do código de barras,
-anúncios e comprar o Plus (só pelas lojas).
+anúncios, avaliar na loja e trocar o ícone (essas linhas nem aparecem).
+O Plus no navegador fica escondido e liberado para todos (Gus, 01/11): sem compra pelo site, o homya.app serve de teste do Plus
+(`planoNoAparelho` em `src/dados/regras/planos.ts`).

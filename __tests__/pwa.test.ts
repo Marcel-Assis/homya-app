@@ -30,3 +30,12 @@ describe('web instalável', () => {
     for (const f of ['privacidade.html', 'termos.html', 'excluir-conta.html']) expect(pub(f)).toContain('<title>');
   });
 });
+
+describe('Plus na web', () => {
+  it('no navegador fica escondido e liberado para todos; no celular, como o banco diz', () => {
+    const { planoNoAparelho } = jest.requireActual('@/dados/regras/planos') as typeof import('@/dados/regras/planos');
+    expect(planoNoAparelho(true, true, 'free')).toEqual({ ligados: false, plano: 'plus' });
+    expect(planoNoAparelho(false, true, 'free')).toEqual({ ligados: true, plano: 'free' });
+    expect(planoNoAparelho(false, false, 'plus')).toEqual({ ligados: false, plano: 'plus' });
+  });
+});
