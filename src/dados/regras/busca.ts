@@ -30,6 +30,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'foradoplano', titulo: 'Comi fora do plano', onde: 'Eu › Dieta', palavras: 'fora do plano lanche barra whey extra comi besteira proteina carboidrato gordura macros', ir: { rota: '/eu' }, parte: 'goals' },
   { id: 'kcal', titulo: 'Kcal e alvo da dieta', onde: 'Eu › Dieta', palavras: 'calorias kcal alvo proteina dieta emagrecer refeicao comer', ir: { rota: '/eu' }, parte: 'goals' },
   { id: 'pausar', titulo: 'Pausar por uns dias', onde: 'Seu perfil › Ajustes', palavras: 'pausar viagem ferias folga doente sequencia', ir: { rota: '/eu/ajustes/pausa' } },
+  { id: 'atalhoscasa', titulo: 'Atalhos da Casa', onde: 'Casa', palavras: 'atalhos atalho editar ordem pilulas acrescentar tirar', ir: { rota: '/casa' } },
   { id: 'editarcompras', titulo: 'Editar Compras', onde: 'Lista de compras', palavras: 'editar compras esconder previsao sugestoes verba', ir: { rota: '/compras' } },
   { id: 'pomodoro', titulo: 'Pomodoro do estudo', onde: 'Eu › Estudo', palavras: 'pomodoro foco pausa estudar cronometro', ir: { rota: '/eu' }, parte: 'goals' },
   { id: 'baixardados', titulo: 'Baixar meus dados', onde: 'Seu perfil › Sua conta', palavras: 'baixar exportar copia backup dados lgpd', ir: { rota: '/voce' } },
