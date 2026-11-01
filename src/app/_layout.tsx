@@ -19,7 +19,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AvisoProvider, BarraDoTeclado } from '@/components/ui';
 import { useConviteDoLink } from '@/dados/conviteLink';
 import { SessaoProvider, useSessao } from '@/dados/sessao';
-import { registrarPwa } from '@/dados/pwa';
+import { registrarPwa, tirarAbertura } from '@/dados/pwa';
 import { useMedirUso } from '@/dados/uso';
 import { TemaProvider, useTema } from '@/tema/TemaProvider';
 
@@ -35,7 +35,9 @@ function Portao() {
   const [fontes, erroFontes] = useFonts({ HankenGrotesk_300Light, HankenGrotesk_400Regular, HankenGrotesk_500Medium, HankenGrotesk_600SemiBold, HankenGrotesk_700Bold });
   const pronto = !carregando && (fontes || !!erroFontes);
   useEffect(() => {
-    if (pronto) SplashScreen.hideAsync();
+    if (!pronto) return;
+    SplashScreen.hideAsync();
+    tirarAbertura();
   }, [pronto]);
   if (!pronto) return null;
   return (

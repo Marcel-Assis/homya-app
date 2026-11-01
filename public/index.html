@@ -29,11 +29,53 @@
         height: 100%;
         flex: 1;
       }
+      /* a abertura: o ícone no fundo do app, à vista antes do JavaScript carregar (src/dados/pwa.ts tira quando a tela fica pronta) */
+      body {
+        background: #fefcfb;
+      }
+      #abertura {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fefcfb;
+        transition: opacity 0.2s;
+      }
+      #abertura img {
+        width: 88px;
+        height: 88px;
+        border-radius: 22px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body,
+        #abertura {
+          background: #0a1128;
+        }
+      }
     </style>
   </head>
 
   <body>
     <noscript>O Homya precisa do JavaScript ligado no navegador.</noscript>
     <div id="root"></div>
+    <div id="abertura" aria-hidden="true"><img src="/icons/icon-192.png" alt="" /></div>
+    <script>
+      /* o service worker (sw.js) abre a cópia guardada na hora e avisa quando há versão nova publicada: se a página ainda está
+         abrindo, recarrega já na nova (uma vez por abertura); com a pessoa já usando, a nova entra na próxima vez. Fica aqui,
+         e não no app, para ouvir o aviso desde o começo. */
+      if ('serviceWorker' in navigator)
+        navigator.serviceWorker.addEventListener('message', function (e) {
+          if (!e.data || e.data.tipo !== 'nova-versao' || performance.now() > 15000) return;
+          try {
+            if (sessionStorage.getItem('homya-recarregou')) return;
+            sessionStorage.setItem('homya-recarregou', '1');
+          } catch (_) {
+            return;
+          }
+          location.reload();
+        });
+    </script>
   </body>
 </html>

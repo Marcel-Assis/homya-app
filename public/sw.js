@@ -1,7 +1,8 @@
 /* Service worker do Homya na web (o app novo, exportado pelo expo export). Mora no mesmo endereço do PWA antigo (/sw.js):
    o navegador de quem já usava o PWA troca o antigo por este sozinho, e este apaga as cópias guardadas do PWA (casa-em-dia-vNNN).
-   - Abre rápido e sem internet: a página (index.html) vem da rede primeiro e, com internet ruim, espera no máximo 3 s e abre a cópia;
-     os arquivos com o hash no nome (/_expo/static, /assets) vêm da cópia, porque não mudam.
+   - Abre rápido e sem internet: a página (index.html) vem da cópia guardada na hora e a nova é buscada por trás; quando a nova
+     mudou, a página que está abrindo recarrega (assim ninguém fica numa versão velha que pede um arquivo que já saiu do site).
+     Os arquivos com o hash no nome (/_expo/static, /assets) vêm da cópia, porque não mudam.
    - Os dados nunca vêm daqui: o Supabase (outra origem) passa direto, e o app guarda o que precisa no aparelho.
    - Avisos: a inscrição do Web Push do PWA continua neste service worker, então quem recebia avisos no navegador continua
      recebendo (a função push do banco manda o mesmo aviso, com o endereço do PWA "./?aba=compras&casa=…"). */
@@ -28,6 +29,9 @@ self.addEventListener('activate', e => {
   );
 });
 
+/* versão nova publicada: a página que acabou de abrir recarrega (ver src/dados/pwa.ts) */
+const avisar = () => self.clients.matchAll({ type: 'window' }).then(ws => ws.forEach(w => w.postMessage({ tipo: 'nova-versao' })));
+
 const guardar = (chave, r) => {
   if (r && r.ok && r.type === 'basic') {
     const copia = r.clone();
@@ -41,17 +45,27 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
 
-  /* a página: qualquer endereço do app abre o mesmo index.html (o roteador decide a tela) */
+  /* a página: qualquer endereço do app abre o mesmo index.html (o roteador decide a tela). Abre na hora pela cópia guardada
+     e busca a nova por trás; se a nova mudou (versão publicada), avisa a página, que recarrega se ainda está abrindo. */
   if (req.mode === 'navigate') {
     if (/\.html$/.test(url.pathname) && url.pathname !== '/index.html') return; // privacidade, termos, excluir-conta: direto
-    const rede = fetch(req).then(r => (url.search ? r : guardar(PAGINA, r)));
-    e.waitUntil(rede.catch(() => {}));
-    const copia = () => caches.match(PAGINA);
-    const espera = new Promise(res => setTimeout(res, 3000)).then(copia);
+    const rede = fetch(PAGINA, { cache: 'no-store' });
+    const copia = caches.match(PAGINA);
     e.respondWith(
-      Promise.race([rede, espera.then(c => c || rede)])
-        .then(r => r || rede)
-        .catch(() => copia().then(c => c || Response.error())),
+      copia
+        .then(c => c || rede.then(r => r.clone()))
+        .catch(() => copia.then(c => c || Response.error())),
+    );
+    e.waitUntil(
+      Promise.all([copia, rede])
+        .then(async ([c, r]) => {
+          if (!r.ok || r.type !== 'basic') return;
+          const depois = await r.clone().text();
+          const antes = c ? await (await caches.match(PAGINA)).text() : depois;
+          await caches.open(CACHE).then(x => x.put(PAGINA, r));
+          if (depois !== antes) avisar();
+        })
+        .catch(() => {}),
     );
     return;
   }
