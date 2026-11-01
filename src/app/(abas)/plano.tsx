@@ -114,7 +114,7 @@ export default function Plano() {
         accessibilityRole="button"
         accessibilityState={{ expanded: como }}
         onPress={() => setComo(!como)}
-        className="min-h-toque flex-row items-center justify-between rounded-lg border border-border bg-card px-4">
+        className="min-h-toque flex-row items-center justify-between rounded-[20px] bg-card px-4">
         <Texto>{`Como funciona o ${divisaoTxt(cfg.p)}`}</Texto>
         <SetaQueGira aberta={como} baixo />
       </Pressable>

@@ -3,10 +3,10 @@ import { Text, type TextProps } from 'react-native';
 import { cn } from '@/lib/cn';
 
 const ESTILO = {
-  tituloGrande: 'text-titulo-grande font-leve tracking-tighter',
-  chamada: 'text-chamada font-leve tracking-tighter',
+  tituloGrande: 'text-titulo-grande font-semi tracking-tight',
+  chamada: 'text-chamada font-semi tracking-tight',
   titulo: 'text-titulo font-semi tracking-tight',
-  numero: 'text-numero font-regular tracking-tight',
+  numero: 'text-numero font-semi tracking-tight',
   corpo: 'text-corpo font-regular',
   botao: 'text-botao font-semi',
   detalhe: 'text-detalhe font-regular',

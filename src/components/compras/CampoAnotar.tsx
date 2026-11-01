@@ -70,7 +70,7 @@ export function CampoAnotar({
           textAlignVertical="center"
           returnKeyType="done"
           placeholder={placeholder}
-          placeholderTextColor={cores['muted-foreground']}
+          placeholderTextColor={cores.exemplo}
           accessibilityLabel={rotulo}
           className={`min-h-[50px] min-w-0 flex-1 font-regular text-corpo text-foreground${NATIVO && colar ? ' max-h-40 py-3' : ''}`}
         />
@@ -80,8 +80,8 @@ export function CampoAnotar({
           accessibilityLabel="Pôr na lista"
           disabled={!texto.trim()}
           onPress={enviar}
-          className="h-11 w-11 items-center justify-center rounded-full bg-foreground active:opacity-80 disabled:opacity-40">
-          <IconeHomya nome="mais" cor={cores.background} de={mais} tamanho={22} />
+          className="h-11 w-11 items-center justify-center rounded-full bg-primary active:opacity-80 disabled:opacity-40">
+          <IconeHomya nome="mais" cor={cores['primary-foreground']} de={mais} tamanho={22} />
         </Pressable>
       </View>
       {sug.length ? (

@@ -2,7 +2,8 @@
    pessoa estava (Hoje ou Eu), "Editar" no alto, a capa com o número do período e até 3 seções no segmentado, a primeira sempre "o que
    faço agora" e a última o Acompanhamento. Tudo o que se faz é livre, com o progresso do dia e da semana; no Grátis, as
    análises (gráfico, média, recorde, o mês e o ano) aparecem borradas com o convite do Plus por cima (PreviaPlus), e os meses anteriores numa linha do Plus (useTravas, Gus 25/10). Treino (Hevy, Strong): Treino · Histórico · Evolução, com a página do
-   exercício. Dieta (MyFitnessPal, Yazio): Hoje · Plano · Evolução. Os outros: Hoje · Histórico · Evolução. */
+   exercício. Dieta (MyFitnessPal, Yazio): Hoje · Plano · Evolução. Os outros: Hoje · Histórico · Evolução. O peso e o jejum têm a
+   Evolução do assunto (PaginaNumero); o de marcar, o contar, respirar e luta ficam com os dias, a sequência e o Desempenho. */
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -10,6 +11,7 @@ import { CalendarDays, Target, Trophy } from 'lucide-react-native';
 
 import { Bloco, Blocos, Capa, Grupo, Linha, Segmentado, Texto, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
+import { FazParteDe } from '@/components/metas/FazParteDe';
 import { JanelaHabito, VerHabito } from '@/components/eu/JanelaHabito';
 import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { Luta } from '@/components/eu/Luta';
@@ -18,6 +20,7 @@ import { Corridas, EvolucaoCorrida } from '@/components/eu/PaginaCorrida';
 import { EvolucaoLeitura, Livros } from '@/components/eu/PaginaLeitura';
 import { EvolucaoEstudo, Materias } from '@/components/eu/PaginaEstudo';
 import { EvolucaoSono, SemanaDeSono } from '@/components/eu/PaginaSono';
+import { EvolucaoJejum, EvolucaoNumero } from '@/components/eu/PaginaNumero';
 import { Ciclos, DiarioDeHumor, EvolucaoAgua, EvolucaoCiclo, EvolucaoHumor, EvolucaoParar } from '@/components/eu/PaginaOutros';
 import { useHabitos } from '@/dados/habitos';
 import { fmt, GPLU, GPER, inicio, sequencia, type Ctx, type Habito } from '@/dados/regras/habitos';
@@ -89,7 +92,7 @@ export default function PaginaHabito() {
     <Tela titulo={g.title} voltar={voltar} aba={deHoje ? 'index' : 'eu'} direita={editarBtn}>
       <Capa className="mb-5">
         <Texto estilo="rotulo" className="text-capa-texto opacity-75">
-          {(P.anel && g.kind === 'fast') || g.kind === 'cycle' ? 'Agora' : g.kind === 'quit' ? 'Até agora' : per === 'day' ? 'Hoje' : per === 'month' ? 'Este mês' : 'Esta semana'}
+          {(P.anel && g.kind === 'fast') || g.kind === 'cycle' || g.kind === 'number' ? 'Agora' : g.kind === 'quit' ? 'Até agora' : per === 'day' ? 'Hoje' : per === 'month' ? 'Este mês' : 'Esta semana'}
         </Texto>
         <Texto estilo="tituloGrande" className="mt-2 text-capa-texto" numberOfLines={1}>
           {capa.de ? `${P.val} de ${capa.de}` : String(P.val)}
@@ -100,6 +103,7 @@ export default function PaginaHabito() {
             .join(' · ')}
         </Texto>
       </Capa>
+      <FazParteDe id={g.id} />
       <View className="mb-5">
         <Segmentado
           rotulo="Seções do hábito"
@@ -142,7 +146,7 @@ export default function PaginaHabito() {
         )
       ) : (
         <View>
-          {g.kind === 'gym' ? <EvolucaoTreino g={g} c={ctx} aoEx={abrirEx} /> : g.kind === 'diet' ? <EvolucaoDieta g={g} c={ctx} desde={travas.histDesde} /> : g.kind === 'run' ? <EvolucaoCorrida g={g} c={ctx} /> : g.kind === 'read' ? <EvolucaoLeitura g={g} c={ctx} /> : g.kind === 'study' ? <EvolucaoEstudo g={g} c={ctx} /> : g.kind === 'sleep' ? <EvolucaoSono g={g} c={ctx} /> : g.kind === 'mood' ? <EvolucaoHumor g={g} c={ctx} /> : g.kind === 'water' ? <EvolucaoAgua g={g} c={ctx} /> : g.kind === 'quit' ? <EvolucaoParar g={g} c={ctx} /> : g.kind === 'cycle' ? <EvolucaoCiclo g={g} c={ctx} /> : <NumerosDaSemana g={g} c={ctx} />}
+          {g.kind === 'gym' ? <EvolucaoTreino g={g} c={ctx} aoEx={abrirEx} /> : g.kind === 'diet' ? <EvolucaoDieta g={g} c={ctx} desde={travas.histDesde} /> : g.kind === 'run' ? <EvolucaoCorrida g={g} c={ctx} /> : g.kind === 'read' ? <EvolucaoLeitura g={g} c={ctx} /> : g.kind === 'study' ? <EvolucaoEstudo g={g} c={ctx} /> : g.kind === 'sleep' ? <EvolucaoSono g={g} c={ctx} /> : g.kind === 'mood' ? <EvolucaoHumor g={g} c={ctx} /> : g.kind === 'water' ? <EvolucaoAgua g={g} c={ctx} /> : g.kind === 'quit' ? <EvolucaoParar g={g} c={ctx} /> : g.kind === 'cycle' ? <EvolucaoCiclo g={g} c={ctx} /> : g.kind === 'number' ? <EvolucaoNumero g={g} c={ctx} /> : g.kind === 'fast' ? <EvolucaoJejum g={g} c={ctx} /> : <NumerosDaSemana g={g} c={ctx} />}
           {ver(['calendario', 'desempenho'])}
         </View>
       )}

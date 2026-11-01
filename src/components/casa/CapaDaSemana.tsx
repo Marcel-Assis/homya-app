@@ -1,4 +1,4 @@
-/* A capa da semana, na Casa e em Pontos e prêmios: o prêmio (ou "Meta da semana"), quantos pontos de quantos, a barra, quanto falta,
+/* A capa da semana, na Casa e em Pontos e prêmios: o prêmio (ou "Desafio da semana"), quantos pontos de quantos, a barra, quanto falta,
    a liga e os pontos de cada um. Tocar abre a meta. */
 import { Pressable, View } from 'react-native';
 import { Trophy } from 'lucide-react-native';
@@ -8,24 +8,24 @@ import { Barra, Capa, Icone, Texto } from '@/components/ui';
 import { useLugarNaLiga } from '@/dados/liga';
 import { nomeDaLiga, placar, type CtxCasa } from '@/dados/regras/casa';
 
-/* a capa: o prêmio (ou "Meta da semana"), quantos pontos de quantos, a barra, quanto falta e a liga; tocar abre a meta */
+/* a capa: o prêmio (ou "Desafio da semana"), quantos pontos de quantos, a barra, quanto falta e a liga; tocar abre a meta */
 export function CapaDaSemana({ ctx, aoTocar }: { ctx: CtxCasa; aoTocar: () => void }) {
   const P = placar(ctx);
   const lugar = useLugarNaLiga();
   const premio = ctx.info.premio;
   const liga = ctx.info.liga != null && ctx.info.ligaPublica && ctx.membros.length > 1 ? `Liga ${nomeDaLiga(ctx.info.liga)}${lugar ? `, ${lugar}º lugar` : ''}` : null;
-  const falta = P.batida ? 'Meta batida! A casa mandou bem' : `Faltam ${P.falta} pts · ${P.dias > 0 ? 'até domingo' : 'último dia'}`;
+  const falta = P.batida ? 'Desafio cumprido! A casa mandou bem' : `Faltam ${P.falta} pts · ${P.dias > 0 ? 'até domingo' : 'último dia'}`;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Meta da semana: ${P.total} de ${P.meta} pontos. ${falta}. Tocar para ver e mudar`}
+      accessibilityLabel={`Desafio da semana: ${P.total} de ${P.meta} pontos. ${falta}. Tocar para ver e mudar`}
       onPress={aoTocar}
       className="mb-6 active:opacity-90">
-      <Capa>
+      <Capa rotulo="Desafio da semana">
         <View className="flex-row items-center gap-2">
           <Icone icone={Trophy} tamanho={18} cor="capa-texto" />
           <Texto className="flex-1 font-semi text-capa-texto" numberOfLines={1}>
-            {premio || 'Meta da semana'}
+            {premio || 'Pontos da casa'}
           </Texto>
           <Texto estilo="detalhe" className="text-capa-texto opacity-80">
             {`${P.total} de ${P.meta}`}

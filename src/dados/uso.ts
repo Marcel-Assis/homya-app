@@ -4,11 +4,12 @@
 import { useEffect } from 'react';
 import { AppState, Platform } from 'react-native';
 import Constants from 'expo-constants';
+import * as Linking from 'expo-linking';
 import { usePathname } from 'expo-router';
 
 import { supabase } from './supabase';
 import { useSessao } from './sessao';
-import { abaDoPainel, agenteDoApp, deveEnviarErro, plataformaDoApp, versaoDoApp } from './uso-regras';
+import { abaDoPainel, agenteDoApp, deveEnviarErro, origemDoLink, plataformaDoApp, versaoDoApp } from './uso-regras';
 
 type Evento = { name: string; props: Record<string, unknown> | null; household_id: string | null; user_id: string };
 
@@ -25,6 +26,18 @@ function abriu() {
   if (!uid || Date.now() - ultimaAbertura < 30000) return;
   ultimaAbertura = Date.now();
   medir('open', { v: versaoDoApp(V), platform: plataformaDoApp(Platform.OS) });
+  enviarOrigem();
+}
+
+/* de onde a conta nova veio (aba Marketing do painel): uma vez por abertura; o banco só aceita da conta com até 3 dias e
+   fica com o primeiro registro (se a pessoa veio antes pelo site, vale o do site) */
+let origemFeita: string | null = null;
+function enviarOrigem() {
+  if (!uid || origemFeita === uid) return;
+  origemFeita = uid;
+  Linking.getInitialURL()
+    .then(url => supabase.rpc('set_origin', origemDoLink(url, Platform.OS)))
+    .then(() => {}, () => {});
 }
 
 export function medir(name: string, props?: Record<string, unknown>) {

@@ -176,7 +176,7 @@ export type ResultadoDaLiga = { league: number; pos: number; houses: number; pts
 export function linhasDoResultado(t: ResultadoDaLiga, nomeDe: (id: string) => string | null) {
   const out: { titulo: string; valor?: string; detalhe?: string }[] = [
     { titulo: `${t.pos}º lugar na Liga ${nomeDaLiga(t.league)}`, valor: `entre ${t.houses} ${t.houses === 1 ? 'casa' : 'casas'}` },
-    { titulo: 'Média por morador', valor: `${t.pts} pts`, detalhe: t.hit ? 'e a casa bateu a meta' : undefined },
+    { titulo: 'Média por morador', valor: `${t.pts} pts`, detalhe: t.hit ? 'e a casa cumpriu o desafio' : undefined },
   ];
   const mv = t.moved || 0;
   if (mv > 0) out.push({ titulo: `Subiu para a Liga ${nomeDaLiga(t.league + mv)}`, detalhe: 'terminou na zona de subida' });

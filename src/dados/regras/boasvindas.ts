@@ -17,7 +17,7 @@ export const COM_QUEM: [ComQuem, string, string][] = [
 ];
 
 /* as necessidades (ONB_GOALS): [valor, rótulo, só para quem mora junto] */
-export type Meta = 'lembrar' | 'dividir' | 'mercado' | 'contas' | 'gastos' | 'juntar' | 'cuidar' | 'agenda';
+export type Meta = 'lembrar' | 'dividir' | 'mercado' | 'contas' | 'gastos' | 'juntar' | 'cuidar' | 'agenda' | 'grande';
 export const METAS: [Meta, string, boolean?][] = [
   ['lembrar', 'Não esquecer o que tenho que fazer'],
   ['dividir', 'Dividir as tarefas da casa', true],
@@ -27,6 +27,8 @@ export const METAS: [Meta, string, boolean?][] = [
   ['juntar', 'Juntar dinheiro ou sair das dívidas'],
   ['cuidar', 'Cuidar de mim: água, sono, treino, estudo'],
   ['agenda', 'Não perder compromissos'],
+  /* só do app novo (Metas, 30/10): o PWA ignora a chave que não conhece */
+  ['grande', 'Chegar a um objetivo grande, como morar fora'],
 ];
 export const metasDe = (sozinho: boolean) => METAS.filter(m => !(m[2] && sozinho));
 /* sozinho(a), "Dividir" não vale mesmo se marcado antes de trocar a resposta */
@@ -45,17 +47,43 @@ export const PRIMEIRO_PASSO: Record<Meta, [string, string]> = {
   juntar: ['Juntar dinheiro para algo', ''],
   cuidar: ['Criar um hábito para você', ''],
   agenda: ['Marcar um compromisso', 'reunião quinta 19h'],
+  grande: ['Criar a sua meta, em Metas', ''],
+};
+
+/* onde mora cada coisa que a pessoa escolheu (avaliação de iniciantes, 30/10): o resumo mostra o lugar no menu, para ela não
+   procurar Compras ou Hábitos numa aba que não existe. O + vale para todos e vem por último */
+export const ONDE_FICA: Record<Meta, [string, string]> = {
+  lembrar: ['Suas tarefas', 'no Hoje'],
+  dividir: ['Tarefas da casa', 'na Casa'],
+  mercado: ['Lista de compras', 'na Casa'],
+  contas: ['Contas do mês', 'em Dinheiro'],
+  gastos: ['Gastos do dia a dia', 'em Dinheiro'],
+  juntar: ['Juntar dinheiro', 'em Dinheiro'],
+  cuidar: ['Hábitos', 'no Eu'],
+  agenda: ['Compromissos', 'no Hoje'],
+  grande: ['Metas', 'em Metas'],
+};
+export const ondeFica = (metas: Meta[], sozinho: boolean): [Meta | 'mais', string, string][] => {
+  const vistos = new Set<string>();
+  return [...metasLigadas(metas, sozinho).map(m => [m, ...ONDE_FICA[m]] as [Meta, string, string]), ['mais', 'Criar qualquer coisa', 'no botão +'] as ['mais', string, string]].filter(
+    ([, n]) => (vistos.has(n) ? false : (vistos.add(n), true)),
+  );
 };
 
 /* o resumo (ONB_RES): [chave, rótulo, as metas que trazem a linha (null: sempre), bloco do Hoje?]. Só o que o app novo tem:
    os blocos do Hoje que a pessoa liga (Editar Hoje), as 3 tarefas prontas e os pontos */
-export type ItemResumo = 'amanha' | 'mercado' | 'tres' | 'game';
+export type ItemResumo = 'amanha' | 'mercado' | 'cinco' | 'tres' | 'game';
 export const RESUMO: [ItemResumo, string, Meta[] | null, boolean][] = [
   ['amanha', 'À noite, o que vem amanhã', ['lembrar'], true],
   ['mercado', 'O que falta comprar', ['mercado'], true],
+  /* primeiros dias (curadoria 01/11, aprovado pelo Gus): a lista já começa com 5 itens comuns, para apagar ou marcar; a
+     primeira tela útil chega antes do primeiro trabalho */
+  ['cinco', '5 itens comuns na lista para começar', ['mercado'], false],
   ['tres', '3 tarefas da casa para começar', ['dividir'], false],
   ['game', 'Pontos e prêmio da semana', null, false],
 ];
+/* a frase que explica os pontos, embaixo da chave (quem chega não sabe o que são) */
+export const NOTA_PONTOS = 'Cada tarefa feita dá pontos para a casa; vencer o desafio da semana libera o prêmio.';
 export const resumoDe = (metas: Meta[], sozinho: boolean) => {
   const on = metasLigadas(metas, sozinho);
   return RESUMO.filter(r => !r[2] || r[2].some(m => on.includes(m)));
@@ -94,6 +122,9 @@ export const TRES: [string, 'd' | 'w', number, number[]][] = [
   ['Limpar o banheiro', 'd', 7, []],
 ];
 
+/* os 5 itens da lista de quem quer gastar menos no mercado */
+export const CINCO = ['Leite', 'Pão', 'Café', 'Arroz', 'Ovos'];
+
 /* o que fica gravado ao terminar, a partir das respostas (doOnboard e orgApply do PWA) */
 export type Respostas = {
   quem: ComQuem | null;
@@ -112,6 +143,7 @@ export function aplicarDe(r: Respostas) {
     /* só os blocos que vieram das respostas, e só o que a pessoa desligou (o padrão já é ligado) */
     blocosDesligados: linhas.filter(l => l[3] && !on(l[0])).map(l => l[0]),
     tres: linhas.some(l => l[0] === 'tres') && on('tres'),
+    cinco: linhas.some(l => l[0] === 'cinco') && on('cinco'),
   };
 }
 
@@ -124,7 +156,7 @@ export type CtxPassos = {
   dinheiro: boolean;
   compras: boolean;
   habitos: boolean;
-  tem: { tarefas: boolean; compras: boolean; contas: boolean; gastos: boolean; agenda: boolean; habito: boolean; juntar: boolean };
+  tem: { tarefas: boolean; compras: boolean; contas: boolean; gastos: boolean; agenda: boolean; habito: boolean; juntar: boolean; meta?: boolean };
 };
 export function primeirosPassos(metas: Meta[], c: CtxPassos): PrimeiroPasso[] {
   const vale = (k: Meta) =>
@@ -138,9 +170,19 @@ export function primeirosPassos(metas: Meta[], c: CtxPassos): PrimeiroPasso[] {
     agenda: c.tem.agenda,
     cuidar: c.tem.habito,
     juntar: c.tem.juntar,
+    grande: !!c.tem.meta,
   };
   return [...new Set<Meta>([...metas, 'lembrar', 'mercado', 'contas'])]
     .filter(vale)
     .slice(0, 3)
     .map(k => ({ k, titulo: PRIMEIRO_PASSO[k][0], ex: PRIMEIRO_PASSO[k][1], feito: feito[k] }));
+}
+
+/* o aviso do dia 2 (curadoria 01/11, aprovado pelo Gus): um só, no dia seguinte às 10h, para trazer a pessoa de volta ao que ela
+   mesma pediu; com a lista de exemplo, ela; sem, o Hoje */
+export function avisoDoDia2(cinco: boolean, agora = new Date()) {
+  const quando = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 1, 10, 0, 0);
+  return cinco
+    ? { quando, titulo: 'Sua lista de compras', texto: `Ela tem ${CINCO.length} itens. Vai ao mercado hoje?` }
+    : { quando, titulo: 'Bom dia!', texto: 'Veja o que tem para hoje no Homya: leva um minuto.' };
 }

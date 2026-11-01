@@ -15,6 +15,8 @@ import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { novoId } from '@/dados/fila';
 import { useNotas, type NotaNova } from '@/dados/notas';
+import { useGravarMeta, useMetas } from '@/dados/metas';
+import { pastaDaMeta } from '@/dados/regras/metas';
 import { usePode } from '@/dados/pontos';
 import {
   detalheDaNota,
@@ -109,10 +111,14 @@ export function PaginaNotas() {
 /* a anotação em página inteira: id = "nova" para criar (v: quem vê; modelo: um dos modelos prontos; sec: "vence" já abre a data).
    A sua grava ao sair (o voltar, outra aba) e no "Salvar" do alto; a nova tem "Adicionar anotação" no fim. A de outra pessoa só se lê. */
 export function PaginaDaNota() {
-  const q = useLocalSearchParams<{ id: string; v?: string; modelo?: string; sec?: string; de?: string }>();
+  const q = useLocalSearchParams<{ id: string; v?: string; modelo?: string; sec?: string; de?: string; meta?: string; passo?: string }>();
   const o = origemDas(q.de);
   const router = useRouter();
   const { notas, salvar } = useNotas();
+  /* aberta de uma meta (Gus, 31/10): a nova entra na pasta da meta e fica ligada a ela (ou ao passo); o voltar leva à meta */
+  const { metas } = useMetas();
+  const { ligarNota } = useGravarMeta();
+  const daMeta = q.meta ? (metas.find(x => x.id === q.meta) ?? null) : null;
   const { dados, eu } = useDados();
   const aviso = useAviso();
   const varias = dados.membros.length > 1;
@@ -120,6 +126,7 @@ export function PaginaDaNota() {
   const n0 = nova ? null : (notas.find(n => n.id === q.id) ?? null);
   const inicio = (): Form => {
     if (!nova) return formDe(n0);
+    if (daMeta) return formDe(null, { pasta: pastaDaMeta(daMeta.title), priv: !varias || !!daMeta.private });
     const m = q.modelo ? modelosEm(notas, 'all').find(x => x[0] === q.modelo) : null;
     return formDe(null, m ? { titulo: m[1], texto: m[2], pasta: PASTA_CASA, priv: varias ? m[3] : true } : { priv: !varias || q.v === 'mine' });
   };
@@ -186,8 +193,11 @@ export function PaginaDaNota() {
     }
     /* sem mudança, só sai */
     if (n0 && JSON.stringify(formDe(n0)) === JSON.stringify({ ...f, lista: false })) return true;
-    const s = salvar(f.id, r.x);
-    if (s) {
+    const s0 = salvar(f.id, r.x);
+    const ligou = s0 && !n0 && daMeta ? ligarNota(daMeta, s0.id, q.passo ?? '') : null;
+    const s = s0 && ligou ? { ...s0, desfazer: () => (ligou(), s0.desfazer()) } : s0;
+    if (s && ligou) aviso(`Anotação salva em ${daMeta!.title}`, { desfazer: s.desfazer });
+    else if (s) {
       const lembrete = r.x.remind_at && r.x.remind_at !== (n0?.remind_at ?? null) ? `. Lembrete ${textoDoLembrete(r.x.remind_at)}` : '';
       aviso((n0 ? 'Alterações salvas' : r.x.folder ? `Anotação salva em ${r.x.folder}` : 'Anotação salva') + lembrete, { desfazer: s.desfazer });
     }
@@ -203,8 +213,8 @@ export function PaginaDaNota() {
   return (
     <Tela
       titulo={titulo}
-      voltar={['Anotações', { pathname: '/notas', params: { de: o.de } }]}
-      aba={o.aba}
+      voltar={daMeta ? [daMeta.title, { pathname: '/meta/[id]', params: { id: daMeta.id } }] : ['Anotações', { pathname: '/notas', params: { de: o.de } }]}
+      aba={daMeta ? 'metas' : o.aba}
       direita={
         n0 && minha ? (
           <Pressable accessibilityRole="button" onPress={() => gravar('fechar') && sair()} className="min-h-toque justify-center px-2">
@@ -458,11 +468,11 @@ function Edicao({
               </Texto>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={`Apagar ${x.t}`}
+                accessibilityLabel={`Excluir ${x.t}`}
                 onPress={() => {
                   const antesL = f.itens;
                   mudarItens(f.itens.filter((_, j) => j !== i));
-                  aviso('Item apagado', { desfazer: () => mudarItens(antesL) });
+                  aviso('Item excluído', { desfazer: () => mudarItens(antesL) });
                 }}
                 className="h-11 w-11 items-center justify-center">
                 <Icone icone={X} tamanho={18} cor="muted-foreground" />

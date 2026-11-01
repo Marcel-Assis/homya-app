@@ -3,11 +3,12 @@
    Agenda no celular (SHEETS.agendalink): o link para assinar no Calendário do iPhone e no Google Agenda, na página Agenda no celular.
    Compras: compartilhar os preços das notas (set_share_prices), ligado por padrão. O que avisar: as categorias, quantos por dia, o
    silêncio, o resumo da manhã e avisar a casa quando você conclui (pushCatsHtml e morningHtml do PWA), na página O que avisar. Cada uma é uma rota em app/(abas)/eu/ajustes. */
+import { EscolherPaleta } from '@/components/EscolherPaleta';
 import { useEffect, useState } from 'react';
-import { Linking, Pressable, View } from 'react-native';
+import { Linking, Platform, Pressable, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { useRouter } from 'expo-router';
-import { Bell, BellRing, Calendar, CalendarPlus, ChartColumn, Check, Copy, Pause, Receipt, RefreshCw, Sun, Trophy, Wallet } from 'lucide-react-native';
+import { Bell, BellRing, Calendar, CalendarPlus, ChartColumn, Check, Copy, Eye, Pause, Receipt, RefreshCw, Sun, Trophy, Wallet } from 'lucide-react-native';
 
 import { Botao, Grupo, Icone, Linha, LinhaChave, Segmentado, Texto, useAviso } from '@/components/ui';
 import { useAvisos } from '@/dados/avisos';
@@ -18,7 +19,7 @@ import { usePerfil } from '@/dados/perfil';
 import { pausaDeAgora, PAUSA_MAX } from '@/dados/regras/pontos';
 import { curto, hojeStr, somarDias } from '@/lib/datas';
 import { useTema, type PrefModo } from '@/tema/TemaProvider';
-import { CoresDoApp } from './CoresDoApp';
+import { useValoresNoWidget } from '@/widgets/preferencia';
 import { IconeDoApp } from './IconeDoApp';
 
 const MODOS: [PrefModo, string][] = [
@@ -32,6 +33,7 @@ export function Ajustes() {
   const { ocultos, ocultar, pausas } = usePerfil();
   const agora = pausaDeAgora(pausas, hojeStr());
   const on = (k: string) => !ocultos.includes(k);
+  const [valores, setValores] = useValoresNoWidget();
   return (
     <>
       <Grupo rotulo="O que você usa" nota="Desligado, some só para você, em todos os aparelhos. O que já existe fica guardado e volta ao ligar.">
@@ -46,6 +48,12 @@ export function Ajustes() {
       <Grupo rotulo="Agenda" nota="Os compromissos da casa no Google Agenda ou no Calendário do iPhone.">
         <Linha titulo="Agenda no celular" icone={Calendar} aoTocar={() => router.push('/eu/ajustes/agenda')} />
       </Grupo>
+      {/* os widgets da tela inicial (só no app da loja): a tela inicial fica à vista, então o valor de Dinheiro vem escondido */}
+      {Platform.OS !== 'web' ? (
+        <Grupo rotulo="Widgets" nota="Para pôr um widget, toque e segure a tela inicial do celular e procure o Homya. Desligado, o widget Dinheiro mostra R$ ••• no lugar do valor.">
+          <LinhaChave titulo="Mostrar valores no widget" icone={Eye} ligado={valores} aoMudar={setValores} />
+        </Grupo>
+      ) : null}
       <Precos />
     </>
   );
@@ -137,7 +145,7 @@ export function Agenda() {
       <Texto estilo="detalhe" tom="suave" className="mb-4 px-2">
         Os compromissos, as tarefas com horário e o dia do mercado (da casa e os seus Só eu) aparecem no Google Agenda ou no Calendário do iPhone, e se atualizam sozinhos.
       </Texto>
-      <View className="mb-4 rounded-lg border border-border bg-card px-4 py-3" accessible accessibilityLabel={url ? `Seu link: ${url}` : 'Preparando o seu link'}>
+      <View className="mb-4 rounded-[20px] bg-card px-4 py-3" accessible accessibilityLabel={url ? `Seu link: ${url}` : 'Preparando o seu link'}>
         <Texto estilo="detalhe" tom={erro ? 'atrasado' : url ? 'normal' : 'suave'} selectable numberOfLines={3}>
           {erro ?? url ?? (buscando ? 'Preparando o seu link…' : '')}
         </Texto>
@@ -235,7 +243,7 @@ export function OQueAvisar() {
       {dados.membros.length > 1 ? (
         <Grupo
           rotulo="A casa"
-          nota={p.notifyDone ? 'Quem mora com você recebe um resumo do que você concluiu no celular. A meta batida avisa na hora.' : 'Suas conclusões aparecem só no app (no sino), sem notificação no celular dos outros.'}>
+          nota={p.notifyDone ? 'Quem mora com você recebe um resumo do que você concluiu no celular. O desafio cumprido avisa na hora.' : 'Suas conclusões aparecem só no app (no sino), sem notificação no celular dos outros.'}>
           <LinhaChave titulo="Avisar quando eu concluir uma tarefa" ligado={p.notifyDone} aoMudar={concluir} />
         </Grupo>
       ) : null}
@@ -244,7 +252,7 @@ export function OQueAvisar() {
 }
 
 /* Aparência: o tema (Gus 22/10): Automático, Claro ou Escuro, numa lista com o ✓, como nos Ajustes do iPhone, e o ícone do app
-   (IconeDoApp, Gus 26/10), com as Cores no meio (CoresDoApp: Homya, Brasa ou Oceano, Gus 26/10). A paleta fica no Índigo e as cores para daltonismo desligadas (TemaProvider); voltam quando a escolha for liberada. */
+   (IconeDoApp, Gus 26/10), com a cor de destaque no meio (EscolherPaleta: Índigo, Verde ou Rosa). Um tema só (Gus 01/11): Pôr do sol e Noite calma saíram. As cores para daltonismo seguem desligadas (TemaProvider). */
 export function Aparencia() {
   const { prefModo, setPrefModo } = useTema();
   return (
@@ -263,7 +271,9 @@ export function Aparencia() {
           </Pressable>
         ))}
       </Grupo>
-      <CoresDoApp />
+      <Grupo rotulo="Cor de destaque" nota="Vai nos botões, no que se toca e no seu nome no alto. Fica só neste aparelho.">
+        <EscolherPaleta />
+      </Grupo>
       <IconeDoApp />
     </>
   );

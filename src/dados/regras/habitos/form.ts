@@ -1,14 +1,18 @@
 /* O formulário do hábito (saveGoal_ e o save de cada pronto no PWA), sem tela: confere os campos e monta a linha de goals.
    O erro volta com o campo, para a frase ficar embaixo dele. A dieta tem o seu (montarDieta, em dieta.ts). */
+import { corDoHabito } from '@/tema/tokens';
 import { hojeStr, somarDias } from '@/lib/datas';
 import { lerNumero, num, type Habito } from './base';
 import { CICLO as CFG_CICLO, CONTRACEPTIVOS } from './ciclo';
 import { PRONTOS_LUTA } from './luta';
 import { planoSono } from './sono';
+import { MODELOS as MODELOS_TREINO } from './treino';
 
 export type FormHabito = {
   kind: string;
   title: string;
+  /* a cor do cartão que a pessoa escolheu (CORES_DO_HABITO); vazio = a da sequência */
+  cor?: string;
   emoji?: string;
   priv?: boolean;
   why?: string;
@@ -17,6 +21,8 @@ export type FormHabito = {
   period?: string;
   unit?: string;
   start?: string;
+  /* criado por uma parte de meta: o peso e o contar nascem sem alvo ou sem o número de hoje (o primeiro registro vira o início) */
+  daMeta?: boolean;
   /* hábito com tarefa: "@nova" cria uma tarefa que se repete (newTask, newTime) */
   taskTitle?: string | null;
   newTask?: string;
@@ -79,6 +85,25 @@ export type FormHabito = {
   hours?: string;
   days?: number[];
 };
+/* o que cada pronto já vem preenchido (o PWA abre com os valores mais comuns) */
+export const PADRAO_FORM: Record<string, Partial<FormHabito>> = {
+  habit: { target: '3', period: 'week', taskTitle: null },
+  count: { target: '' },
+  number: { unit: 'kg' },
+  tasks: { target: '10', period: 'week' },
+  water: { ml: '2000', cup: '250', every: '120', from: '08:00', to: '22:00' },
+  run: { rmode: 'km', rt: '10', rwd: [] },
+  gym: { plan: MODELOS_TREINO.ab.map((p, i) => ({ id: `n${i}`, ...p })), gt: '3' },
+  study: { subj: [], sh: '2', focus: '25', pause: '5', smode: 'wd', rev: true },
+  calm: { cmode: 'breathe', cmin: '5', cfreq: '1d' },
+  fight: { fpre: '3x3', frest: '60', ft: '3', fwd: [], fwarn: true },
+  read: { pages: '20' },
+  quit: { title: '', qdays: '30', qcost: '' },
+  fast: { jh: '16', jd: '5' },
+  cycle: { clen: '28', cdur: '5', bct: '', bch: '08:00' },
+  sleep: { smodeSono: 'hours', hours: '8', bed: '23:00', wake: '07:00', days: [0, 1, 2, 3, 4, 5, 6] },
+};
+
 export type ErroForm = { campo: string; frase: string };
 type Linha = Partial<Habito> & { kind: string; title: string };
 const novoIdCurto = () => Math.random().toString(36).slice(2, 8);
@@ -112,11 +137,12 @@ export function montarHabito(f: FormHabito, g0: Habito | null, sozinho: boolean,
   const erro = (campo: string, frase: string) => ({ erro: { campo, frase } });
 
   if (K === 'habit' || K === 'count' || K === 'number' || K === 'tasks') {
-    if (T == null) return erro('target', K === 'number' ? 'Diga aonde quer chegar.' : 'Escreva quanto quer alcançar, como 12.');
-    if (K !== 'number' && T <= 0) return erro('target', 'Escreva um valor maior que zero.');
-    if ((K === 'habit' || K === 'tasks') && !(T >= 1 && T <= 9999)) return erro('target', 'Escolha um número de 1 a 9999.');
+    const semAlvo = !!f.daMeta && (K === 'number' || K === 'count');
+    if (T == null && !semAlvo) return erro('target', K === 'number' ? 'Diga aonde quer chegar.' : 'Escreva quanto quer alcançar, como 12.');
+    if (K !== 'number' && T != null && T <= 0) return erro('target', 'Escreva um valor maior que zero.');
+    if ((K === 'habit' || K === 'tasks') && !(T != null && T >= 1 && T <= 9999)) return erro('target', 'Escolha um número de 1 a 9999.');
     const st = lerNumero(f.start);
-    if (K === 'number' && st == null) return erro('start', 'Diga quanto está hoje, como 80.');
+    if (K === 'number' && st == null && !f.daMeta) return erro('start', 'Diga quanto está hoje, como 80.');
     const per = ['day', 'week', 'month'].includes(f.period || '') ? (K === 'tasks' && f.period === 'day' ? 'week' : f.period!) : 'week';
     row = {
       ...base,
@@ -284,6 +310,9 @@ export function montarHabito(f: FormHabito, g0: Habito | null, sozinho: boolean,
   const c = { ...(row.cfg || (g0 ? cfg0 : {})) };
   if (why) c.why = why;
   else delete c.why;
+  const cor = corDoHabito(f.cor);
+  if (cor) c.cor = cor;
+  else delete c.cor;
   if (Object.keys(c).length) row.cfg = c;
   return { row, tarefa };
 }
@@ -292,7 +321,7 @@ export function montarHabito(f: FormHabito, g0: Habito | null, sozinho: boolean,
 export function formDe(g: Habito): FormHabito {
   const c = g.cfg || {},
     s = (v: unknown) => (v == null ? '' : String(v).replace('.', ','));
-  const f: FormHabito = { kind: g.kind, title: g.title, emoji: g.emoji || undefined, priv: !!g.private, why: c.why || '', target: s(g.target), period: g.period || 'week', unit: g.unit || '', start: s(g.start_value), taskTitle: g.task_title };
+  const f: FormHabito = { kind: g.kind, title: g.title, emoji: g.emoji || undefined, priv: !!g.private, why: c.why || '', cor: corDoHabito(c.cor) ?? '', target: s(g.target), period: g.period || 'week', unit: g.unit || '', start: s(g.start_value), taskTitle: g.task_title };
   if (g.kind === 'water') Object.assign(f, { ml: s(g.target), cup: s(c.cup ?? 250), every: s(c.every ?? 120), from: c.from || '08:00', to: c.to || '22:00' });
   if (g.kind === 'run') Object.assign(f, { rmode: c.mode === 'days' ? 'days' : 'km', rt: s(g.target), rwd: c.wd || [] });
   if (g.kind === 'gym') Object.assign(f, { gt: s(g.target), plan: ((c.plan as { id: string; n: string; wd: number[]; at?: string; ex: string[] }[]) || []).map(p => ({ ...p, ex: p.ex.map(id => ((c.ex as { id: string; n: string }[]) || []).find(x => x.id === id)?.n || id) })) });

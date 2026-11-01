@@ -5,15 +5,15 @@ import { View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { useTema } from '@/tema/TemaProvider';
-import { BRILHO_DO_BOTAO, coresDe, temaCorDe, type Cor } from '@/tema/tokens';
+import { BRILHO_DO_BOTAO, coresDe, type Cor } from '@/tema/tokens';
 
 /* a tinta do texto e do ícone por cima do botão principal */
 export function useBrilho(): { de: [string, string] | null; tinta: Cor } {
-  const { cores, paleta, temaCor } = useTema();
+  const { cores, paleta } = useTema();
   const b = BRILHO_DO_BOTAO[paleta];
-  /* fora do Homya, a tinta é a do tema de cor (na Brasa, o texto preto passa no contraste sobre o laranja) */
-  if (!b) return { de: null, tinta: 'background' };
-  return { de: [cores[b.de[0]], cores[b.de[1]]], tinta: temaCor === 'homya' ? b.tinta : temaCorDe(temaCor).tinta };
+  /* fora do Homya, a tinta é a do tema de cor (no Pôr do sol, o texto preto passa no contraste sobre o laranja) */
+  if (!b) return { de: null, tinta: 'primary-foreground' };
+  return { de: [cores[b.de[0]], cores[b.de[1]]], tinta: b.tinta };
 }
 
 export function FundoBrilho({ de, reto }: { de: [string, string]; reto?: boolean }) {
@@ -35,6 +35,12 @@ export function FundoBrilho({ de, reto }: { de: [string, string]; reto?: boolean
 
 /* a linha de degradê no alto de uma caixa, como nos cartões de número do brand book (Bloco, cartões do Eu) */
 export function FioDoAlto({ de, quente }: { de?: [string, string]; quente?: boolean }) {
+  /* Suave (Gus, 01/11): sem o fio colorido no alto das caixas */
+  if (SUAVE) return null;
+  return <FioDoAltoTicto de={de} quente={quente} />;
+}
+const SUAVE = true;
+function FioDoAltoTicto({ de, quente }: { de?: [string, string]; quente?: boolean }) {
   const { cores } = useTema();
   /* frio: índigo → magenta; quente: magenta → laranja (o de dinheiro que pede atenção, pontos e prêmio) */
   const cs = de ?? (quente ? [cores['brilho-2'], cores['brilho-4']] : [cores['brilho-1'], cores['brilho-2']]);
@@ -49,7 +55,7 @@ export function FioDoAlto({ de, quente }: { de?: [string, string]; quente?: bool
    dois temas, como o ícone da aba aberta. Sobre o preto, o índigo é o mais claro do tema escuro, para ter contraste.
    Na Grafite não há degradê: o + fica na cor do fundo. */
 export function useDegradeDoMais(): [string, string] | null {
-  const { cores, modo, paleta, temaCor } = useTema();
+  const { cores, modo, paleta } = useTema();
   if (!BRILHO_DO_BOTAO[paleta]) return null;
-  return [modo === 'escuro' ? cores['brilho-1'] : coresDe('escuro', paleta, 'off', temaCor)['grafico-1'], cores['brilho-2']];
+  return [modo === 'escuro' ? cores['brilho-1'] : coresDe('escuro', paleta, 'off')['grafico-1'], cores['brilho-2']];
 }

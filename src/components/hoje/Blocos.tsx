@@ -2,11 +2,10 @@
    Editar Hoje. As regras moram em src/dados/regras/amanha.ts e passo.ts; o que a pessoa liga, em src/dados/telas.ts. */
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, Share, View } from 'react-native';
-import { useRouter } from 'expo-router';
-import { BarChart3, CalendarDays, ChevronRight, CircleDashed, Flame, House, Moon, Plus, Share2, Trophy, Wallet, X } from 'lucide-react-native';
+import { useRouter, type Href } from 'expo-router';
+import { BarChart3, CalendarDays, ChevronRight, CircleDashed, Flame, House, Moon, Share2, Trophy, Wallet, X } from 'lucide-react-native';
 
 import { useAbrirAnotar } from '@/components/Anotar';
-import { LinhaNota } from '@/components/casa/Notas';
 import { Avatar } from '@/components/Avatar';
 import { AvatarCasa } from '@/components/casa/AvatarCasa';
 import { Anel, Barra, Botao, FioDoAlto, Grupo, Icone, Janela, Linha, LinhaChave, LinhaItem, Segmentado, SetaQueGira, Texto, abrindo, useAviso } from '@/components/ui';
@@ -16,16 +15,16 @@ import { useDados } from '@/dados/dados';
 import { chamarFuncao, gravarLinha } from '@/dados/fila';
 import { usePerfil } from '@/dados/perfil';
 import { mostraAmanha, montarAmanha } from '@/dados/regras/amanha';
-import { notasDoHoje } from '@/dados/regras/notas';
 import { ehMinha } from '@/dados/regras/hoje';
 import { permDe } from '@/dados/regras/acesso';
+import { ehHabito } from '@/dados/regras/habitos/base';
 import { primeirosPassos, type Meta, type PrimeiroPasso } from '@/dados/regras/boasvindas';
 import { chaveMetas } from '@/dados/boasvindas';
-import { haQuanto, inicioDaSemana, naCasa, placar } from '@/dados/regras/casa';
+import { faltaEmTarefas, haQuanto, inicioDaSemana, jogoComecou, naCasa, placar, tarefasQueFaltam } from '@/dados/regras/casa';
 import { semanaPassada } from '@/dados/regras/pontos';
 import { useSequencia } from '@/dados/pontos';
 import { useSino } from '@/components/SinoCtx';
-import { novaEtapa, paraMarcar, STEP_BORDER, trilha, type AcaoPasso } from '@/dados/regras/passo';
+import { novaEtapa, paraMarcar, progressoDaTrilha, ROTA_DO_PASSO, STEP_BORDER, trilha, type AcaoPasso } from '@/dados/regras/passo';
 import { BLOCOS_HOJE, DENTRO_DO_HOJE } from '@/dados/regras/telas';
 import { useTela } from '@/dados/telas';
 import { gravar, ler } from '@/lib/guardado';
@@ -89,8 +88,9 @@ export function usePrimeirosPassos() {
         contas: dados.contas.length > 0,
         gastos: dados.gastos.length > 0,
         agenda: dados.compromissos.length > 0,
-        habito: dados.habitos.some(g => g.created_by === eu),
+        habito: dados.habitos.some(g => g.created_by === eu && g.kind !== 'meta'),
         juntar: dados.objetivos.some(g => g.created_by === eu && g.kind === 'save'),
+        meta: dados.habitos.some(g => g.created_by === eu && g.kind === 'meta'),
       },
     });
   }, [metas, eu, dados]);
@@ -125,7 +125,7 @@ export function PrimeirosPassos({ p }: { p: { xs: PrimeiroPasso[]; dispensar: ()
             seta={!x.feito}
             rotuloConcluir={x.titulo}
             /* o passo com exemplo abre o Anotar com o exemplo, pronto para trocar; sem exemplo, o lugar certo */
-            aoTocar={x.feito ? undefined : () => (x.ex ? anotar(x.ex) : router.navigate(x.k === 'juntar' ? '/plano' : '/eu'))}
+            aoTocar={x.feito ? undefined : () => (x.ex ? anotar(x.ex) : router.navigate(x.k === 'juntar' ? '/plano' : x.k === 'grande' ? '/metas?nova=1' : '/eu'))}
             rotuloTocar={x.ex ? `${x.titulo}: abrir o Anotar com "${x.ex}"` : x.titulo}
           />
         ))}
@@ -141,19 +141,22 @@ export function LinhaDaCasa() {
   const router = useRouter();
   if (!ctx) return null;
   const jogo = !(dados.perfil.ocultos || []).includes('game');
-  const P = jogo ? placar(ctx) : null;
+  // o placar só depois da primeira tarefa feita na casa; antes, a linha diz o que a Casa é (avaliação de iniciantes, 30/10)
+  const P = jogo && jogoComecou(ctx) ? placar(ctx) : null;
   const nome = dados.casa.nome || 'Casa';
   const premio = ctx.info.premio;
-  // o que a linha diz (houseLineTxt do PWA): o prêmio e quanto falta; sem prêmio, a meta da semana; sem pontos, só o nome
+  const faltam = P ? faltaEmTarefas(tarefasQueFaltam(ctx, P.falta)) : '';
+  // o que a linha diz (houseLineTxt do PWA): o prêmio e quanto falta, em tarefas; sem prêmio, a meta da semana; sem pontos, o que a Casa tem
   const meta = !P
     ? null
     : !premio
-      ? `${ctx.membros.length > 1 ? 'Meta da casa' : 'Meta da semana'}: ${P.total} de ${P.meta} pts`
+      ? `Desafio da semana: ${P.total} de ${P.meta} pts${P.falta ? ` · ${faltam}` : ''}`
       : ctx.info.modoPremio === 'winner'
         ? `Prêmio: ${premio} · para quem fizer mais pts`
         : P.falta
-          ? `Prêmio: ${premio} · falta${P.falta === 1 ? '' : 'm'} ${P.falta} pts`
+          ? `Prêmio: ${premio} · ${faltam}`
           : `Prêmio liberado: ${premio}`;
+  const sobre = meta ? null : ctx.membros.length > 1 ? 'Tarefas, compras e cômodos de todos' : 'Lista de compras, cômodos e convidar quem mora com você';
   return (
     <Grupo rotulo="Casa">
       <Pressable
@@ -173,31 +176,14 @@ export function LinhaDaCasa() {
               </Texto>
               <Barra pct={P!.total / (P!.meta || 1)} rotulo={`${P!.total} de ${P!.meta} pontos`} cor="grafico-2" />
             </>
+          ) : sobre ? (
+            <Texto estilo="detalhe" tom="suave" numberOfLines={2}>
+              {sobre}
+            </Texto>
           ) : null}
         </View>
         <Icone icone={ChevronRight} tamanho={18} cor="muted-foreground" />
       </Pressable>
-    </Grupo>
-  );
-}
-
-/* ---------- Anotações: à vista e a um toque (Gus, 26/10), como o widget das Notas do iPhone e as fixadas do Keep ----------
-   Até 3 (o que vence logo, o lembrete, as fixadas e as suas mudadas por último, notasDoHoje); "Ver todas" no rótulo e a
-   Nova anotação na última linha. Sem nenhuma, só a Nova anotação. Abre na raiz (/notas), com o voltar para o Hoje */
-export function AnotacoesDoHoje() {
-  const { dados, eu } = useDados();
-  const router = useRouter();
-  const { notas, total } = useMemo(() => notasDoHoje(dados.notas, eu ?? ''), [dados.notas, eu]);
-  const varias = dados.membros.length > 1;
-  const nova = () => router.push({ pathname: '/nota/[id]', params: { id: 'nova', v: 'mine', de: 'hoje' } });
-  return (
-    <Grupo
-      rotulo="Anotações"
-      acao={total ? { titulo: 'Ver todas', rotulo: `Ver todas as ${total} anotações`, aoTocar: () => router.push({ pathname: '/notas', params: { v: 'mine', de: 'hoje' } }) } : undefined}>
-      {notas.map(n => (
-        <LinhaNota key={n.id} n={n} minha={n.created_by === eu} busca varias={varias} aoTocar={() => router.push({ pathname: '/nota/[id]', params: { id: n.id, de: 'hoje' } })} />
-      ))}
-      <Linha titulo="Nova anotação" icone={Plus} aoTocar={nova} />
     </Grupo>
   );
 }
@@ -279,7 +265,7 @@ export function ResumosDeUmaVez({ casaToda }: { casaToda: boolean }) {
   return (
     <>
       <Grupo>
-        {sp ? linha(Trophy, 'Resumo da semana passada', `${sp.batida ? 'Meta batida' : 'Meta não batida'}: ${sp.total} de ${sp.meta} pts`, () => router.navigate('/casa'), kS) : null}
+        {sp ? linha(Trophy, 'Resumo da semana passada', `${sp.batida ? 'Desafio cumprido' : 'Desafio não cumprido'}: ${sp.total} de ${sp.meta} pts`, () => router.navigate('/casa'), kS) : null}
         {nMes ? linha(BarChart3, `Seu ${nome}`, `${nMes} ${nMes === 1 ? 'tarefa' : 'tarefas'} e o que mais mudou`, () => router.navigate({ pathname: '/eu/semana', params: { periodo: 'mes' } }), kM) : null}
       </Grupo>
     </>
@@ -341,11 +327,12 @@ export function ProximoPasso() {
     () =>
       trilha({
         conclusoes: dados.conclusoes.filter(c => c.user_id === eu).length,
+        tarefas: dados.tarefas.filter(t => t.created_by === eu).length,
         compras: dados.compras.length + dados.idas.length,
         membros: dados.membros.length,
         sozinho: dados.casa.sozinho,
         contasDaCasa: eus?.role === 'dependent' || ocultos.includes('bills') ? null : dados.contas.length > 0,
-        habitos: ocultos.includes('goals') ? null : dados.habitos.filter(g => g.created_by === eu && g.kind !== 'steps').length,
+        habitos: ocultos.includes('goals') ? null : dados.habitos.filter(g => g.created_by === eu && ehHabito(g)).length,
         avisos: !avisosNoAparelho || avisos.estado === 'indisponivel' || avisos.estado === 'carregando' ? null : avisos.estado === 'ligado',
         guias,
         aparencia: false,
@@ -396,7 +383,7 @@ export function ProximoPasso() {
     return (
       <View className="mb-6">
         {cabeca('Próximo passo', () => esconder(kCel, setCelVista), 'Fechar')}
-        <View className="flex-row items-center gap-3 overflow-hidden rounded-lg border border-border bg-card px-4 py-3">
+        <View className="flex-row items-center gap-3 overflow-hidden rounded-[20px] bg-card px-4 py-3">
           <FioDoAlto />
           <Avatar nome={eus.display_name} foto={eus.photo} emoji={eus.avatar} borda={STEP_BORDER} tamanho={40} />
           <View className="flex-1">
@@ -411,15 +398,13 @@ export function ProximoPasso() {
     );
   }
 
-  const feitos = xs.filter(x => x.feito).length,
+  const { feitos, total } = progressoDaTrilha(xs),
     prox = xs.find(x => !x.feito);
   if (!prox) return null;
   const mostrar = (a: AcaoPasso) => {
     if (a === 'anotar') return abrirAnotar();
-    if (a === 'compras') return router.navigate('/compras');
-    if (a === 'convidar') return router.navigate('/casa');
-    if (a === 'dinheiro') return router.navigate('/dinheiro');
-    if (a === 'habito') return router.navigate('/eu');
+    const rota = ROTA_DO_PASSO[a];
+    if (rota) return router.navigate(rota as Href);
     if (a === 'avisos') return avisos.mudar(true);
     /* o tema conta como visto ao abrir a página Aparência */
     marcar('pplook');
@@ -428,16 +413,16 @@ export function ProximoPasso() {
   return (
     <View className="mb-6">
       {cabeca('Próximo passo', () => esconder(kEsc, setEscondido), 'Esconder o próximo passo')}
-      <View className="overflow-hidden rounded-lg border border-border bg-card px-4 py-3">
+      <View className="overflow-hidden rounded-[20px] bg-card px-4 py-3">
         <FioDoAlto />
         <View className="flex-row items-center gap-3">
-          <Anel pct={feitos / xs.length} rotulo={`${feitos} de ${xs.length} passos`} tamanho={44} />
+          <Anel pct={feitos / total} rotulo={`${feitos} de ${total} passos`} tamanho={44} />
           <View className="flex-1">
             <Texto className="font-semi" numberOfLines={2}>
               {prox.titulo}
             </Texto>
             <Texto estilo="detalhe" tom="suave" numberOfLines={2}>
-              {`${feitos} de ${xs.length} · ao terminar os ${xs.length}: borda Estreia`}
+              {`${feitos} de ${total} · no fim, uma borda para a sua foto`}
             </Texto>
           </View>
         </View>
@@ -490,7 +475,7 @@ export function ConteudoEditarHoje() {
           nota={
             foco
               ? 'O Hoje termina na Sua semana, com o que acontece na casa numa linha embaixo. A Liga, o prêmio e a Casa inteira continuam a um toque.'
-              : 'O Hoje termina na linha da casa, com a meta e o prêmio da semana.'
+              : 'O Hoje termina na linha da casa, com o desafio e o prêmio da semana.'
           }>
           <View className="p-2">
             <Segmentado

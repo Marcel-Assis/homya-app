@@ -9,7 +9,7 @@ import { Check, ChevronRight, HeartHandshake, Timer } from 'lucide-react-native'
 
 import { Avatar } from '@/components/Avatar';
 import { PreviaPlus } from '@/components/eu/Plus';
-import { Anel, Barra, Barras, Bloco, Blocos, Grupo, Icone, Janela, Linha, Rosca, Segmentado, Texto, Vazio, corDaFatia } from '@/components/ui';
+import { Anel, Barra, Barras, Bloco, Blocos, CaixaDoIcone, corDaFatia, Grupo, Icone, Janela, Linha, Rosca, Segmentado, Texto, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCtxCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
@@ -202,13 +202,13 @@ function Inicio({ aoHarmonia, aoTempo }: { aoHarmonia: () => void; aoTempo: () =
           ) : null}
 
           {jogo && semanas.length ? (
-            <Grupo brilho="quente" rotulo="Semanas da casa" nota="A linha cheia é a meta desta semana; a tracejada, a média das 8.">
+            <Grupo brilho="quente" rotulo="Semanas da casa" nota="A linha cheia é o desafio desta semana; a tracejada, a média das 8.">
               <View className="px-4 py-3">
                 <Barras
                   itens={semanas.map(w => ({
                     rotulo: w.atual ? 'Esta' : curto(w.ws),
                     v: w.pts,
-                    dica: `Semana de ${curto(w.ws)}: ${w.pts} de ${w.meta} pts${w.batida ? ' · meta batida' : ''}`,
+                    dica: `Semana de ${curto(w.ws)}: ${w.pts} de ${w.meta} pts${w.batida ? ' · desafio cumprido' : ''}`,
                   }))}
                   media={semanas.reduce((s, w) => s + w.pts, 0) / semanas.length}
                   alvo={semanas.at(-1)?.meta}
@@ -238,7 +238,9 @@ function SemanaDeCada({ p }: { p: 'semana' | 'mes' }) {
             accessibilityLabel={`${x.m.user_id === ctx.eu ? 'Você' : x.m.display_name}: ${plural(x.n, 'tarefa', 'tarefas')}${jogo ? `, ${x.p} pontos` : ''}`}
             onPress={() => router.push({ pathname: '/casa/morador/[id]', params: { id: x.m.user_id } })}
             className="min-h-toque flex-row items-center gap-3 px-4 py-2 active:bg-accent">
-            <Avatar nome={x.m.display_name} tamanho={32} foto={x.m.photo} emoji={x.m.avatar} borda={x.m.border} />
+            <CaixaDoIcone>
+              <Avatar nome={x.m.display_name} tamanho={32} foto={x.m.photo} emoji={x.m.avatar} borda={x.m.border} />
+            </CaixaDoIcone>
             <View className="flex-1">
               <Texto numberOfLines={1}>{x.m.user_id === ctx.eu ? 'Você' : x.m.display_name}</Texto>
               <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
@@ -287,24 +289,24 @@ function PaginaHarmonia() {
       {u ? (
         <Grupo rotulo="Semana passada">
           <Linha
-            titulo={u.pct >= 1 ? 'Meta batida' : u.pct >= 0.6 ? 'Perto da meta' : 'Abaixo da meta'}
+            titulo={u.pct >= 1 ? 'Desafio cumprido' : u.pct >= 0.6 ? 'Perto do desafio' : 'Abaixo do desafio'}
             detalhe={`${u.pts} pts${u.contas ? ' · contas da casa em dia' : ''}`}
             valor={u.d > 0 ? `+${u.d}` : String(u.d)}
           />
         </Grupo>
       ) : null}
       <Grupo rotulo="Como sobe" nota="O nível conquistado não se perde: a Harmonia nunca cai abaixo do começo do maior nível já alcançado.">
-        <Linha titulo="Meta da semana batida" valor={`+${GANHO.batida}`} />
-        <Linha titulo="60% da meta ou mais" valor={`+${GANHO.perto}`} />
-        <Linha titulo="Abaixo de 60% da meta" valor={String(GANHO.abaixo)} />
+        <Linha titulo="Desafio da semana cumprido" valor={`+${GANHO.batida}`} />
+        <Linha titulo="60% do desafio ou mais" valor={`+${GANHO.perto}`} />
+        <Linha titulo="Abaixo de 60% do desafio" valor={String(GANHO.abaixo)} />
         <Linha titulo="Contas da casa pagas em dia" valor={`+${GANHO.contas}`} />
       </Grupo>
       <Grupo rotulo="Níveis">
         {ESTAGIOS.map(([p, n, t], i) => (
           <View key={n} className="min-h-toque flex-row items-center gap-3 px-4 py-2" accessible accessibilityLabel={`${n}${i <= H.nivel ? ', conquistado' : ''}: ${t}`}>
-            <View className="w-6 items-center">
+            <CaixaDoIcone>
               {i <= H.nivel ? <Icone icone={Check} tamanho={18} cor="success" /> : <Texto estilo="detalhe" tom="suave">{String(i + 1)}</Texto>}
-            </View>
+            </CaixaDoIcone>
             <View className="flex-1">
               <Texto className={i === H.nivel ? 'font-semi' : undefined} tom={i > H.nivel ? 'suave' : i === H.nivel ? 'destaque' : 'normal'}>
                 {n}

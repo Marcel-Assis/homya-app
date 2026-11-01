@@ -42,8 +42,13 @@ export default function Tarefas() {
   const [ideias, setIdeias] = useState(false);
   const [projetos, setProjetos] = useState(false);
   useEffect(() => {
+    if (de === 'casa') setFiltro('tudo'); // a linha Tarefas da Casa conta as de todos
+  }, [de]);
+  useEffect(() => {
     if (abrirPagina === 'projetos') setProjetos(true); // da busca do Anotar
     else if (abrirPagina === 'ideias') setIdeias(true);
+    else if (abrirPagina === 'tarefa') setAlvo({ t: null }); // da grade do Criar
+    else if (abrirPagina === 'compromisso') setComp({ e: null });
   }, [abrirPagina]);
   const nProjetos = eu ? projetosDe(dados.habitos, eu).filter(g => g.status === 'active').length : 0;
   const [dia, setDia] = useState(hojeStr());
@@ -153,7 +158,7 @@ export default function Tarefas() {
                   <View key={t.id}>
                     <LinhaItem
                       titulo={t.title}
-                      detalhe={[t.due_time ? t.due_time.slice(0, 5) : '', `${ks.length} ${ks.length === 1 ? 'tarefa' : 'tarefas'} dentro`].filter(Boolean)}
+                      detalhe={[t.due_time ? hora(t.due_time.slice(0, 5)) : '', `${ks.length} ${ks.length === 1 ? 'tarefa' : 'tarefas'} dentro`].filter(Boolean)}
                       estado={g.atrasado ? 'atrasado' : 'normal'}
                       rotuloConcluir={doDia.length === 1 ? `Concluir a tarefa de ${t.title}` : `Concluir as ${doDia.length} tarefas de ${t.title}`}
                       aoConcluir={() => {
@@ -198,8 +203,9 @@ export default function Tarefas() {
           </Grupo>
         )}
 
-        {/* criar fica no fim da lista, para o que venceu subir para o alto (curadoria de 22/10) */}
-        {vista === 'lista' ? (
+        {/* criar fica no fim da lista, para o que venceu subir para o alto (curadoria de 22/10); com a lista vazia, o botão do
+            vazio já cria (um caminho por tela, curadoria 01/11) */}
+        {vista === 'lista' && grupos.length ? (
           <Grupo>
             <Linha icone={Plus} titulo="Nova tarefa" aoTocar={() => setAlvo({ t: null })} />
           </Grupo>
@@ -254,6 +260,8 @@ function Acompanhamento() {
   const A = useMemo(() => acompanhamentoDeTarefas(dados.conclusoes, eu ?? '', hoje), [dados.conclusoes, eu, hoje]);
   const atrasadas = useMemo(() => (eu ? filtrar(dados.tarefas, 'seu', eu, dados.membros).filter(t => venceu(t, hoje)).length : 0), [dados.tarefas, dados.membros, eu, hoje]);
   const junto = dados.membros.length > 1;
+  /* sem nenhuma tarefa feita por você, o acompanhamento seria só zeros: aparece depois da primeira (avaliação de iniciantes, 30/10) */
+  if (!dados.conclusoes.some(c => c.user_id === eu)) return null;
   return (
     <>
       <Grupo rotulo="Acompanhamento" brilho>

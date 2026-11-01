@@ -1,14 +1,15 @@
-/* Eu › Ajuda, Novidades, Fale com a gente e Mensagens da equipe (SHEETS.help, news, feedback e replies do PWA).
+/* Seu perfil › Ajuda, Novidades, Fale com a gente e Mensagens da equipe (SHEETS.help, news, feedback e replies do PWA).
    Ajuda, Novidades e Mensagens são páginas (rotas em app/(abas)/eu); Fale com a gente é uma janela, porque escreve e sai.
    A Ajuda é uma busca só: "Como faço…" (o caminho e o Abrir, no lugar do Guia que aponta na tela) e as perguntas por assunto,
    que abrem na própria linha com o › que gira, como a Ajuda do iPhone. Os textos ficam em dados/regras/ajuda.ts. */
 import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ChevronRight, KeyRound, MessageCircle, Search, Sparkles } from 'lucide-react-native';
+import { ChevronRight, House, KeyRound, MessageCircle, Search, ShoppingCart, Sparkles, User, Wallet, type LucideIcon } from 'lucide-react-native';
 
-import { Botao, Campo, Grupo, Icone, Janela, Linha, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
+import { Botao, Campo, Grupo, Icone, Janela, Linha, Previa, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
 import { JanelaSuporte } from '@/components/eu/Suporte';
+import { PREVIAS, type SecaoDaPrevia } from '@/components/previas/Previas';
 import { mandarSugestao, versaoDoApp } from '@/dados/equipe';
 import { acha, COMO_FACO, FAQ, NOVIDADES, perguntaDo, TIPOS, type Aviso, type ComoFaco, type Resposta, type Tipo } from '@/dados/regras/ajuda';
 import { useSessao } from '@/dados/sessao';
@@ -37,6 +38,8 @@ function Abre({ titulo, children, aberta, aoTocar }: { titulo: string; children:
   );
 }
 
+const IC_PREVIA: Record<SecaoDaPrevia, LucideIcon> = { eu: User, casa: House, dinheiro: Wallet, compras: ShoppingCart };
+
 export function Ajuda() {
   const router = useRouter();
   const { cores } = useTema();
@@ -44,6 +47,7 @@ export function Ajuda() {
   const [aberto, setAberto] = useState<string | null>(null);
   const [todas, setTodas] = useState<string[]>([]);
   const [janela, setJanela] = useState<'' | 'fale' | 'suporte'>('');
+  const [previa, setPrevia] = useState<SecaoDaPrevia | null>(null);
   const busca = q.trim();
   const fechar = () => (setQ(''), setAberto(null));
   const tocar = (k: string) => setAberto(a => (a === k ? null : k));
@@ -65,7 +69,7 @@ export function Ajuda() {
           value={q}
           onChangeText={t => (setQ(t), setAberto(null))}
           placeholder="Como faço… (ex.: Pix, convite, senha)"
-          placeholderTextColor={cores['muted-foreground']}
+          placeholderTextColor={cores.exemplo}
           accessibilityLabel="Buscar na Ajuda"
           returnKeyType="search"
           autoCorrect={false}
@@ -86,6 +90,15 @@ export function Ajuda() {
           ))}
         </Grupo>
       ) : null}
+
+      {/* a prévia de cada seção, a mesma que abre na primeira vez: para rever quando quiser */}
+      {busca ? null : (
+        <Grupo rotulo="Como funciona cada seção">
+          {(Object.keys(PREVIAS) as SecaoDaPrevia[]).map(k => (
+            <Linha key={k} icone={IC_PREVIA[k]} titulo={PREVIAS[k].nome} aoTocar={() => setPrevia(k)} />
+          ))}
+        </Grupo>
+      )}
 
       {assuntos.map(a => {
         const tudo = busca || todas.includes(a.t) || a.qs.length <= POR_ASSUNTO + 1;
@@ -117,6 +130,7 @@ export function Ajuda() {
       </Grupo>
       <JanelaFale aberta={janela === 'fale'} aoFechar={() => setJanela('')} />
       <JanelaSuporte aberta={janela === 'suporte'} aoFechar={() => setJanela('')} />
+      <Previa aberta={!!previa} secao={previa ? PREVIAS[previa].nome : ''} paginas={previa ? PREVIAS[previa].paginas : []} aoFechar={() => setPrevia(null)} />
     </>
   );
 }
@@ -188,7 +202,7 @@ export function JanelaFale({ aberta, aoFechar }: { aberta: boolean; aoFechar: ()
         className="min-h-[140px] rounded-lg"
       />
       <Texto estilo="detalhe" tom="suave" className="mb-6 px-2">
-        {`Junto vão o seu apelido e e-mail${sessao?.user.email ? ` (${sessao.user.email})` : ''}, para a gente poder responder, e a versão do app (${versaoDoApp()}). A resposta chega em Eu › Mensagens da equipe.`}
+        {`Junto vão o seu apelido e e-mail${sessao?.user.email ? ` (${sessao.user.email})` : ''}, para a gente poder responder, e a versão do app (${versaoDoApp()}). A resposta chega em Seu perfil › Mensagens da equipe.`}
       </Texto>
       <Botao titulo="Enviar" onPress={enviar} />
     </Janela>

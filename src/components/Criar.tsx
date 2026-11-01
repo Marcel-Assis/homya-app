@@ -51,7 +51,7 @@ export function JanelasDoCriar({ janela, aoFechar }: { janela: Janela | null; ao
     <>
       <JanelaGastos aberta={janela === 'gasto'} mes={mes} novo aoFechar={aoFechar} />
       <JanelaConta aberta={janela === 'conta'} conta={null} mes={mes} aoFechar={aoFechar} />
-      <JanelaHabito alvo={janela === 'habito' ? { novo: true } : null} aoFechar={aoFechar} />
+      <JanelaHabito alvo={janela === 'habito' ? { novo: true } : janela === 'treino' ? { novo: true, kind: 'gym' } : janela === 'estudo' ? { novo: true, kind: 'study' } : janela === 'dieta' ? { novo: true, kind: 'diet' } : null} aoFechar={aoFechar} />
       {carro ? <JanelaAbastecer alvo={janela === 'abastecer' ? { l: null } : null} carro={carro} aoFechar={aoFechar} /> : null}
       <JanelaPix aberta={janela === 'pix'} aoFechar={aoFechar} />
       <JanelaRenda aberta={janela === 'renda'} mes={mes} aoFechar={aoFechar} />

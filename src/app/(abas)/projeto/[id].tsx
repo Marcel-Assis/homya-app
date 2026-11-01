@@ -11,12 +11,14 @@ import { JanelaEtapa } from '@/components/tarefas/Etapa';
 import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { Barra, Botao, Campo, Capa, Escolha, Grupo, Janela, Linha, LinhaItem, Segmentado, SetaQueGira, Texto, Vazio, abrindo, useAberta, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
+import { FazParteDe } from '@/components/metas/FazParteDe';
 import { useDados } from '@/dados/dados';
 import { novoId } from '@/dados/fila';
 import { useHabitos } from '@/dados/habitos';
 import type { Habito } from '@/dados/regras/habitos/base';
 import { atividadeDoProjeto, diaDoPrazo, PRAZOS, progressoDoProjeto, quadroDoProjeto, ritmoDoProjeto, textoDoPrazo, trocarEtapa, type Etapa } from '@/dados/regras/projetos';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
+import { saiuDasMetas } from '@/dados/regras/metas';
 import { curto, hojeStr } from '@/lib/datas';
 
 type Secao = 'etapas' | 'quadro' | 'notas' | 'atividade';
@@ -49,6 +51,7 @@ export default function PaginaProjeto() {
         </Pressable>
       }>
       <CapaDoProjeto g={g} />
+      <FazParteDe id={g.id} />
       <View className="mb-5">
         <Segmentado
           rotulo="Seções do projeto"
@@ -284,7 +287,7 @@ function JanelaEditar({ g, aberta, aoFechar }: { g: Habito; aberta: boolean; aoF
 }
 function Editar({ g, aoFechar }: { g: Habito; aoFechar: () => void }) {
   const router = useRouter();
-  const { eu } = useDados();
+  const { dados, eu } = useDados();
   const { salvar, conquistar, reabrir, excluir } = useHabitos();
   const aviso = useAviso();
   const { aberta, abrir, fechar } = useAberta();
@@ -333,7 +336,7 @@ function Editar({ g, aoFechar }: { g: Habito; aoFechar: () => void }) {
           onPress={() => {
             const { desfazer } = excluir(g);
             aoFechar();
-            aviso(`Projeto excluído: ${g.title}`, { desfazer });
+            aviso(`Projeto excluído: ${g.title}${saiuDasMetas(g.id, dados.habitos)}`, { desfazer });
             router.back(); // volta para onde a pessoa veio (Tarefas), com o Desfazer à vista
           }}
         />

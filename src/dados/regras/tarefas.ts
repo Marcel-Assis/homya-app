@@ -1,7 +1,7 @@
 /* Tarefas (a aba tasks do PWA, js/tasks.js): a lista de tudo o que está aberto, por dia, sem tela e sem rede.
    O filtro é o mesmo de Dinheiro: Seu (forMe: com você, sem ninguém ou com quem já saiu), Da casa (o que não é só seu) e Tudo. */
 import { dobrar, lerQuando } from './anotar';
-import { diaLocal as diaLocalDe, diasEntre, somarDias } from '@/lib/datas';
+import { diaLocal as diaLocalDe, diasEntre, hora, somarDias } from '@/lib/datas';
 import { compromissoHoje, ehFreq, ehMinha, textoVenceu, venceu, type Compromisso, type Membro, type Passo, type Tarefa } from './hoje';
 
 export type Filtro = 'seu' | 'casa' | 'tudo';
@@ -64,7 +64,7 @@ export function comExtras(gs: GrupoTarefas[], es: Compromisso[], mercado: { dia:
 
 /* o detalhe da linha (no máximo duas coisas): a hora ou quando venceu, e com quem está quando não é com você */
 export function detalheDaTarefa(t: Tarefa, eu: string, membros: Membro[], hoje: string) {
-  const quando = venceu(t, hoje) ? textoVenceu(t.due_date, hoje) : t.due_date < hoje && ehFreq(t) ? 'pede atenção' : t.due_time ? t.due_time.slice(0, 5) : '';
+  const quando = venceu(t, hoje) ? textoVenceu(t.due_date, hoje) : t.due_date < hoje && ehFreq(t) ? 'pede atenção' : t.due_time ? hora(t.due_time.slice(0, 5)) : '';
   const quem = t.assigned_to && t.assigned_to !== eu ? membros.find(m => m.user_id === t.assigned_to)?.display_name ?? '' : '';
   const rep = t.recurrence_days === 1 ? 'todo dia' : t.recurrence_days === 7 ? 'toda semana' : '';
   /* rodízio à vista (rotMetaHtml do PWA): "sua vez" quando é você; senão quem vem depois */

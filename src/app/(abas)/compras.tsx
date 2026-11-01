@@ -2,6 +2,7 @@
    + para uma nova); o Mercado abre primeiro. No Mercado: a capa com quanto tem na lista, a previsão pelo último preço pago,
    a verba e o botão que leva ao mercado; logo abaixo, o campo "Anotar item" (com o código de barras); depois a lista em grade,
    na ordem do corredor; o que costuma acabar, num toque; e as últimas compras, com o Histórico e os Preços. */
+import { PreviaDaSecao } from '@/components/previas/Previas';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -31,6 +32,7 @@ import {
 import { brl, diaFalado, hojeStr } from '@/lib/datas';
 import { chaveProduto, lerQtd } from '@/dados/regras/anotar';
 import { cn } from '@/lib/cn';
+import { COR_DO_ASSUNTO } from '@/tema/tokens';
 
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
 
@@ -63,6 +65,7 @@ export default function Compras() {
 
   return (
     <Tela titulo="Compras" voltar={['Casa', '/casa']}>
+      <PreviaDaSecao secao="compras" />
       {/* as listas: Mercado, cada outra lista e + para uma nova (filtro da zona 3, botões pequenos) */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-4 mb-4" contentContainerClassName="gap-2 px-4" accessibilityRole="tablist">
         {ficha(true, 'Mercado', () => {}, nome(true, 'Mercado'))}
@@ -130,7 +133,7 @@ function ListaMercado() {
   const ida = mostra('mercado') ? proximaIda(dados.mercado, hojeStr()) : null;
   const acabando = useMemo(() => emCasa(dados.frequentes, dados.compras, dados.itensIdas, dados.idas).filter(x => x.nivel < 2 && !x.naLista).length, [dados.frequentes, dados.compras, dados.itensIdas, dados.idas]);
   const enviar = () => {
-    const t = textoDaLista(dados.compras, dados.secoes, seq, dados.casa.nome || null);
+    const t = textoDaLista(dados.compras, dados.secoes, seq, dados.casa.nome || null, dados.casa.sozinho ? null : (dados.casa.convite ?? null));
     if (!t) return aviso('A lista está vazia');
     void Share.share({ message: t });
   };
@@ -173,6 +176,7 @@ function ListaMercado() {
   };
   const linha = (i: ItemLista) => (
     <LinhaItem
+      cor={COR_DO_ASSUNTO.mercado}
       key={i.id}
       titulo={i.title}
       figura={<IconeProduto titulo={i.title} escolhas={dados.secoes} tamanho={20} />}
@@ -194,7 +198,7 @@ function ListaMercado() {
           Na lista
         </Texto>
         <Texto estilo="titulo" className="mt-2 font-regular text-capa-texto">
-          {carregando && !dados.compras.length ? 'Abrindo a lista…' : lista.length ? n(lista.length, 'item', 'itens') : 'Nada para comprar'}
+          {carregando && !dados.compras.length ? 'Abrindo a lista…' : lista.length ? n(lista.length, 'item', 'itens') : 'Lista em dia'}
         </Texto>
         <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80" numberOfLines={2}>
           {lista.length && !mostra('previsao')
@@ -203,7 +207,7 @@ function ListaMercado() {
             ? `Deve dar uns ${brl(Math.round(prev.total)).replace(/,00$/, '')}${prev.conhecidos < prev.de ? ` (pelo preço de ${prev.conhecidos})` : ''}`
             : lista.length
               ? 'O total aparece quando você puser os preços no mercado.'
-              : 'Anote abaixo o que acabou.'}
+              : 'Nada para comprar. Anote abaixo o que acabou.'}
         </Texto>
         {/* o dia do mercado e a verba numa linha que abre o mercado da casa (marketLine do PWA) */}
         {verba || ida ? (
@@ -218,9 +222,9 @@ function ListaMercado() {
             <Pressable
               accessibilityRole="button"
               onPress={() => router.navigate('/mercado')}
-              className="min-h-toque flex-row items-center gap-2 rounded-full bg-capa-texto px-5 active:opacity-80">
-              <Icone icone={ShoppingCart} tamanho={18} cor="capa" />
-              <Texto estilo="botao" className="text-capa">
+              className="min-h-toque flex-row items-center gap-2 rounded-full bg-primary px-5 active:opacity-80">
+              <Icone icone={ShoppingCart} tamanho={18} cor="primary-foreground" />
+              <Texto estilo="botao" className="text-primary-foreground">
                 {noCarrinho ? `Continuar · ${noCarrinho} no carrinho` : 'Ir ao mercado'}
               </Texto>
             </Pressable>
@@ -249,11 +253,8 @@ function ListaMercado() {
         </Grupo>
       ) : lista.length ? (
         <Grupo rotulo={`Na lista · ${lista.length}`}>{lista.map(linha)}</Grupo>
-      ) : !carregando ? (
-        <Grupo rotulo="Na lista">
-          <Vazio icone={ShoppingCart} titulo="Lista em dia" texto="Anote no campo acima o que acabou, ou toque num item que costuma acabar." />
-        </Grupo>
       ) : null}
+      {/* a lista vazia: a capa já diz "Lista em dia" e ensina o campo; o cartão vazio repetia o mesmo (curadoria 01/11) */}
 
       {/* 4. Pode estar acabando: pelo ritmo das compras ("há 9 dias") e o que a casa mais compra, num toque */}
       {acabar.length ? (

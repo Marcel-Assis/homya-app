@@ -10,7 +10,7 @@ import { Botao, Campo, Escolha, Grupo, Janela, LinhaChave, Texto, useAviso } fro
 import { colunasDoCompromisso, formDoCompromisso, useCompromissos, type FormCompromisso } from '@/dados/compromissos';
 import { useDados } from '@/dados/dados';
 import type { Compromisso } from '@/dados/regras/hoje';
-import { curto, diaFalado, hojeStr, somarDias } from '@/lib/datas';
+import { curto, diaFalado, hojeStr, hora, somarDias } from '@/lib/datas';
 
 export type AlvoCompromisso = { e: Compromisso | null; dia?: string } | null;
 const HORAS = ['09:00', '12:00', '15:00', '19:00'];
@@ -54,7 +54,7 @@ function Form({ e, dia, aoFechar }: { e: Compromisso | null; dia: string; aoFech
     const por = dados.membros.find(m => m.user_id === e.created_by)?.display_name ?? 'outra pessoa';
     return (
       <Janela aberta titulo={e.title} aoFechar={aoFechar}>
-        <Texto className="mb-1 px-2">{`${diaFalado(e.on_day.slice(0, 10), hojeStr())}${e.at_time ? ` às ${e.at_time.slice(0, 5)}` : ', o dia todo'}`}</Texto>
+        <Texto className="mb-1 px-2">{`${diaFalado(e.on_day.slice(0, 10), hojeStr())}${e.at_time ? ` às ${hora(e.at_time.slice(0, 5))}` : ', o dia todo'}`}</Texto>
         <Texto estilo="detalhe" tom="suave" className="px-2">
           {[e.end_day ? `até ${curto(e.end_day.slice(0, 10))}` : '', e.yearly ? 'todo ano' : '', `quem criou muda: ${por}`].filter(Boolean).join(' · ')}
         </Texto>

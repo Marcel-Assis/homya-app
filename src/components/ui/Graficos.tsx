@@ -175,8 +175,21 @@ export function Barras({ itens, media, alvo, rotulo, inicial, aviso }: { itens: 
 
 /* o preço ao longo do tempo (priceChart do PWA): a linha no degradê da marca, a área clara embaixo, a média tracejada e os
    pontos; o menor preço no verde de feito e o maior no vermelho, com o nome escrito (cor nunca sozinha). Tocar num ponto diz
-   o dia e o valor em cima */
-export function PrecoNoTempo({ pontos, fmt, rotulo }: { pontos: { dia: string; v: number; rotulo: string }[]; fmt: (v: number) => string; rotulo: string }) {
+   o dia e o valor em cima. neutro (o peso, Gus 31/10): o menor e o maior só escritos, sem verde e vermelho, porque subir pode ser o
+   alvo; dica: a frase de cima no lugar da do preço */
+export function PrecoNoTempo({
+  pontos,
+  fmt,
+  rotulo,
+  neutro,
+  dica = 'Toque num ponto para ver o dia e o preço.',
+}: {
+  pontos: { dia: string; v: number; rotulo: string }[];
+  fmt: (v: number) => string;
+  rotulo: string;
+  neutro?: boolean;
+  dica?: string;
+}) {
   const { cores } = useTema();
   const gid = 'p' + useId().replace(/:/g, '');
   const [sel, setSel] = useState<number | null>(null);
@@ -204,7 +217,7 @@ export function PrecoNoTempo({ pontos, fmt, rotulo }: { pontos: { dia: string; v
   return (
     <View>
       <Texto estilo="detalhe" tom="suave" className="mb-2" accessibilityLiveRegion="polite">
-        {atual ? atual.rotulo : n > 1 ? 'Toque num ponto para ver o dia e o preço.' : ' '}
+        {atual ? atual.rotulo : n > 1 ? dica : ' '}
       </Texto>
       <View accessible accessibilityRole="image" accessibilityLabel={rotulo}>
         <Svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`}>
@@ -223,14 +236,14 @@ export function PrecoNoTempo({ pontos, fmt, rotulo }: { pontos: { dia: string; v
           {area ? <Path d={area} fill={`url(#${gid}a)`} /> : null}
           {n > 1 ? <Path d={linha} fill="none" stroke={`url(#${gid}l)`} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" /> : null}
           {pontos.map((p, i) => {
-            const cor = n > 1 && iMin !== iMax && i === iMin ? cores.success : n > 1 && iMin !== iMax && i === iMax ? cores.destructive : b;
+            const cor = neutro ? b : n > 1 && iMin !== iMax && i === iMin ? cores.success : n > 1 && iMin !== iMax && i === iMax ? cores.destructive : b;
             const cheio = i === n - 1 || i === sel;
             return <Circle key={i} cx={X(i)} cy={Y(p.v)} r={cheio || cor !== b ? 5.5 : 4} fill={cheio ? cor : cores.card} stroke={cor} strokeWidth={2.2} />;
           })}
           {n > 1 && iMin !== iMax ? (
             <>
-              {marca(iMin, `menor ${fmt(vals[iMin])}`, cores.success, false)}
-              {marca(iMax, `maior ${fmt(vals[iMax])}`, cores.destructive, true)}
+              {marca(iMin, `menor ${fmt(vals[iMin])}`, neutro ? cores['muted-foreground'] : cores.success, false)}
+              {marca(iMax, `maior ${fmt(vals[iMax])}`, neutro ? cores['muted-foreground'] : cores.destructive, true)}
             </>
           ) : n ? (
             marca(n - 1, fmt(vals[n - 1]), cores.foreground, true)
@@ -268,29 +281,55 @@ export function PrecoNoTempo({ pontos, fmt, rotulo }: { pontos: { dia: string; v
 
 /* a barra de progresso (o .gbar do PWA): trilho cinza e o que já foi feito na cor do gráfico; completa, no verde de feito (success) */
 /* sobreCapa: o trilho em branco translúcido, para a capa preta. Ao abrir e quando o valor muda, enche até o ponto (Movimento) */
-export function Barra({ pct, rotulo, cor = 'grafico-1', sobreCapa }: { pct: number; rotulo: string; cor?: Cor; sobreCapa?: boolean }) {
+/* marca: onde deveria estar hoje (o ritmo, como a linha do Strides), um traço fino que passa da barra em cima e embaixo */
+export function Barra({ pct, rotulo, cor = 'grafico-1', sobreCapa, marca }: { pct: number; rotulo: string; cor?: Cor; sobreCapa?: boolean; marca?: number | null }) {
   const { cores } = useTema();
   const id = 'g' + useId().replace(/:/g, '');
   const p = Math.max(0, Math.min(1, pct || 0));
+  /* a largura em pixels, medida no trilho (Gus, 31/10: no iPhone, a barra de 67% aparecia em 10%). O desenho do degradê tem
+     tamanho fixo (o do valor final) e o que anima é só a janela que o mostra: com "100%" dentro da largura que anima, o iPhone
+     media o desenho num quadro do começo da animação e ele ficava curto */
+  const [W, setW] = useState(0);
   const v = useAte(p);
-  const largura = useAnimatedStyle(() => ({ width: `${v.value * 100}%` }));
-  return (
+  const largura = useAnimatedStyle(() => ({ width: v.value * W }));
+  const barra = (
     <View
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel={rotulo}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(p * 100) }}
+      onLayout={e => setW(e.nativeEvent.layout.width)}
       style={sobreCapa ? { backgroundColor: cores['capa-texto'] + '2e' } : undefined}
       className={cn('h-2 overflow-hidden rounded-full', !sobreCapa && 'bg-muted')}>
       {/* completa, no verde de feito; até lá, no degradê da marca */}
       <Animated.View style={[{ height: '100%', overflow: 'hidden', borderRadius: 999, backgroundColor: p >= 1 ? cores.success : undefined }, largura]}>
-        {p > 0 && p < 1 ? (
-          <Svg width="100%" height="100%">
+        {p > 0 && p < 1 && W > 0 ? (
+          <Svg width={p * W} height="100%">
             <Degrade id={id} cores={degradeDe(cores, cor)} />
             <Rect width="100%" height="100%" fill={`url(#${id})`} />
           </Svg>
         ) : null}
       </Animated.View>
+    </View>
+  );
+  if (marca == null || p >= 1) return barra;
+  const m = Math.max(0, Math.min(1, marca));
+  return (
+    <View className="justify-center">
+      {barra}
+      <View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          left: `${m * 100}%`,
+          top: -3,
+          bottom: -3,
+          width: 2,
+          marginLeft: -1,
+          borderRadius: 1,
+          backgroundColor: sobreCapa ? cores['capa-texto'] : cores.foreground,
+        }}
+      />
     </View>
   );
 }

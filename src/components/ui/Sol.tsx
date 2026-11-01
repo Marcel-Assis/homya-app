@@ -41,3 +41,31 @@ export function Sol({ forma = 'capa' }: { forma?: 'capa' | 'tela' }) {
     </View>
   );
 }
+
+/* A luz do alto da tela (Suave, Gus 01/11, inspirado no Lóvi): um brilho suave de manhã (amarelo no meio, lilás e rosa nas
+   pontas) atrás do título, que some antes da lista começar. Fica atrás de tudo e não recebe toque. */
+export function LuzDoAlto({ altura = 340 }: { altura?: number }) {
+  const { cores } = useTema();
+  const id = useId().replace(/:/g, '');
+  const mancha = (k: string, cx: string, cy: string, cor: string) => (
+    <RadialGradient id={id + k} cx={cx} cy={cy} rx="45%" ry="60%">
+      {QUEDA.map(([o, a]) => (
+        <Stop key={o} offset={o} stopColor={cor} stopOpacity={a * 0.9} />
+      ))}
+    </RadialGradient>
+  );
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: altura }}>
+      <Svg width="100%" height="100%">
+        <Defs>
+          {mancha('a', '12%', '25%', cores['luz-2'])}
+          {mancha('b', '92%', '30%', cores['luz-3'])}
+          {mancha('c', '52%', '18%', cores['luz-1'])}
+        </Defs>
+        <Rect width="100%" height="100%" fill={`url(#${id}a)`} />
+        <Rect width="100%" height="100%" fill={`url(#${id}b)`} />
+        <Rect width="100%" height="100%" fill={`url(#${id}c)`} />
+      </Svg>
+    </View>
+  );
+}

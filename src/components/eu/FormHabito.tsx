@@ -3,12 +3,14 @@
    Novo grava e abre o hábito; editar salva só o que mudou, com Desfazer. A dieta tem o dela (FormDieta). */
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Bell, CalendarRange, Hash, Link2, ListOrdered, Moon, Pill, Plus, Repeat, Ruler, Target, Timer, Trash2, Wind } from 'lucide-react-native';
+import { Bell, CalendarRange, Check, Hash, Link2, ListOrdered, Moon, Pill, Plus, Repeat, Ruler, Target, Timer, Trash2, Wind } from 'lucide-react-native';
 
 import { Botao, Campo, Fichas, Grupo, Icone, LinhaChave, QuemVe, Escolha, Texto, useAberta, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
+import { useTema } from '@/tema/TemaProvider';
+import { CORES_DO_HABITO } from '@/tema/tokens';
 import { useHabitos } from '@/dados/habitos';
-import { formDe, montarHabito, type ErroForm, type FormHabito as Form } from '@/dados/regras/habitos/form';
+import { formDe, montarHabito, PADRAO_FORM, type ErroForm, type FormHabito as Form } from '@/dados/regras/habitos/form';
 import { MAX_ATIVOS, type Habito } from '@/dados/regras/habitos';
 import { meusAtivos } from '@/dados/regras/habitos/progresso';
 import { TIPOS } from '@/dados/regras/habitos/tipos';
@@ -44,39 +46,24 @@ function Nota({ children }: { children: string }) {
   );
 }
 
-/* o que cada pronto já vem preenchido (o PWA abre com os valores mais comuns) */
-const PADRAO: Record<string, Partial<Form>> = {
-  habit: { target: '3', period: 'week', taskTitle: null },
-  count: { target: '' },
-  number: { unit: 'kg' },
-  tasks: { target: '10', period: 'week' },
-  water: { ml: '2000', cup: '250', every: '120', from: '08:00', to: '22:00' },
-  run: { rmode: 'km', rt: '10', rwd: [] },
-  gym: { plan: MODELOS.ab.map((p, i) => ({ id: `n${i}`, ...p })), gt: '3' },
-  study: { subj: [], sh: '2', focus: '25', pause: '5', smode: 'wd', rev: true },
-  calm: { cmode: 'breathe', cmin: '5', cfreq: '1d' },
-  fight: { fpre: '3x3', frest: '60', ft: '3', fwd: [], fwarn: true },
-  read: { pages: '20' },
-  quit: { title: '', qdays: '30', qcost: '' },
-  fast: { jh: '16', jd: '5' },
-  cycle: { clen: '28', cdur: '5', bct: '', bch: '08:00' },
-  sleep: { smodeSono: 'hours', hours: '8', bed: '23:00', wake: '07:00', days: [0, 1, 2, 3, 4, 5, 6] },
-};
-
-type Props = { g: Habito | null; kind: string; inicial?: Partial<Form>; aoFim: (id: string | null) => void };
+/* rascunho (a parte de uma meta, curadoria 31/10): o mesmo formulário, mas "Pronto" só confere e devolve o que foi escrito; a meta
+   cria tudo junto ao tocar em "Criar meta". agenda: o "Pôr em Tarefas" ligado */
+export type RascunhoHabito = { aoPronto: (f: Form, agenda: boolean) => void; agenda?: boolean; dieta?: (row: Record<string, unknown>) => void };
+type Props = { g: Habito | null; kind: string; inicial?: Partial<Form>; aoFim: (id: string | null) => void; rascunho?: RascunhoHabito };
 
 export function FormHabito(p: Props) {
-  if (p.kind === 'diet') return <FormDieta g={p.g} aoFim={p.aoFim} />;
+  if (p.kind === 'diet') return <FormDieta g={p.g} aoFim={p.aoFim} rascunho={p.rascunho?.dieta} />;
   return <FormComum {...p} />;
 }
 
-function FormComum({ g, kind, inicial, aoFim }: Props) {
+function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
   const { dados, eu } = useDados();
   const { ctx, criar, salvar } = useHabitos();
   const aviso = useAviso();
   const hoje = hojeStr();
   const sozinho = dados.membros.length <= 1;
-  const [f, setF] = useState<Form>(() => (g ? formDe(g) : { kind, title: TIPOS[kind]?.pronto ? TIPOS[kind].l : '', priv: false, why: '', ...PADRAO[kind], ...inicial }));
+  const { cores } = useTema();
+  const [f, setF] = useState<Form>(() => (g ? formDe(g) : { kind, title: TIPOS[kind]?.pronto ? TIPOS[kind].l : '', priv: false, why: '', ...PADRAO_FORM[kind], ...inicial }));
   const [erro, setErro] = useState<ErroForm | null>(null);
   const [nova, setNova] = useState('');
   const [prova, setProva] = useState(() => (f.exam ? curto(f.exam) : ''));
@@ -85,7 +72,7 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
   /* a agenda em Tarefas (treino, corrida, luta e estudo com dias): nova, liga; na edição, como está em Tarefas */
   const comAgenda = ['gym', 'run', 'fight', 'study'].includes(kind);
   const porNaAgenda = useAgendaDoHabito();
-  const [mkTask, setMkTask] = useState(() => (g ? agendaEmTarefas(itensDaAgenda(g), dados.tarefas, eu || '') : true));
+  const [mkTask, setMkTask] = useState(() => (g ? agendaEmTarefas(itensDaAgenda(g), dados.tarefas, eu || '') : (rascunho?.agenda ?? true)));
   const mudar = (k: keyof Form, v: unknown) => (setF(x => ({ ...x, [k]: v })), erro?.campo === k && setErro(null));
   const e = (k: string) => (erro?.campo === k ? erro.frase : null);
   /* o campo de número: liga ao formulário e mostra a frase embaixo */
@@ -118,10 +105,12 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
       if (!d) return setErro({ campo: 'clast', frase: 'Escreva a data como 02/10.' });
       F = { ...F, clast: d };
     }
-    if (!g && ctx && meusAtivos(ctx).length >= MAX_ATIVOS)
+    if (!g && !rascunho && ctx && meusAtivos(ctx).length >= MAX_ATIVOS)
       return setErro({ campo: 'title', frase: `Você já tem ${MAX_ATIVOS} hábitos ativos. Pause ou conclua um para começar outro.` });
     const r = montarHabito(F, g, sozinho, hoje);
     if ('erro' in r) return setErro(r.erro);
+    /* na meta: conferido, volta para ela com o que foi escrito (cria junto com a meta) */
+    if (rascunho) return rascunho.aoPronto(F, comAgenda && mkTask);
     const agenda = () =>
       comAgenda
         ? porNaAgenda(mkTask ? itensDaAgenda({ kind, title: String(r.row.title ?? g?.title ?? ''), cfg: (r.row.cfg as Habito['cfg']) ?? g?.cfg ?? null }) : [], g ? itensDaAgenda(g) : [])
@@ -417,7 +406,7 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
           </View>
           <Grupo>
             <Escolha
-              titulo="Ordem das matérias"
+              titulo="Ordem"
               icone={ListOrdered}
               opcoes={[
                 ['wd', 'Por dia da semana'],
@@ -699,6 +688,29 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
         <Campo rotulo="Por que isso importa (opcional)" value={f.why ?? ''} onChangeText={t => mudar('why', t)} maxLength={140} placeholder="Para ter mais energia" />
       )}
 
+      {/* a cor do cartão no Eu (Gus 01/11), como as cores das listas no Lembretes: tocar de novo volta para a automática */}
+      <Rotulo>Cor do cartão</Rotulo>
+      <View className="mb-6 flex-row gap-1" accessibilityRole="radiogroup">
+        {CORES_DO_HABITO.map(c => {
+          const sel = f.cor === c.id;
+          return (
+            <Pressable
+              key={c.id}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: sel }}
+              accessibilityLabel={c.nome}
+              onPress={() => mudar('cor', sel ? '' : c.id)}
+              className="h-11 w-11 items-center justify-center">
+              <View className={sel ? 'h-9 w-9 items-center justify-center rounded-full border-2' : 'h-9 w-9 items-center justify-center'} style={sel ? { borderColor: cores[c.id] } : undefined}>
+                <View className="h-7 w-7 items-center justify-center rounded-full" style={{ backgroundColor: cores[c.id] }}>
+                  {sel ? <Icone icone={Check} tamanho={14} cor="background" /> : null}
+                </View>
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
+
       {sozinho || kind === 'mood' || kind === 'cycle' || kind === 'quit' || kind === 'fast' ? null : (
         <>
           <Grupo>
@@ -752,7 +764,7 @@ function FormComum({ g, kind, inicial, aoFim }: Props) {
           <LinhaChave titulo="Pôr em Tarefas" ligado={mkTask} aoMudar={setMkTask} />
         </Grupo>
       ) : null}
-      <Botao titulo={g ? 'Salvar' : 'Começar'} onPress={salvarForm} />
+      <Botao titulo={g ? 'Salvar' : rascunho ? 'Pronto' : 'Começar'} onPress={salvarForm} />
     </View>
   );
 }

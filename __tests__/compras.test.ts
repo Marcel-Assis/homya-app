@@ -1,5 +1,5 @@
 /* Compras: seção pelo nome, previsão, verba e o item que não entra duas vezes. Hoje é quarta, 21/10/2026. */
-import { avisoDaNota, costumaAcabar, linhasColadas, eanNorm, emojiDe, fraseVerba, jaNaLista, lerTextoDaNota, lerValor, listasOutras, nomeDaLista, nomeDaNota, nomeDoEan, nomeRepetir, porSecao, previsao, previsaoOutra, produtos, secaoDe, SECOES, sobraDaVerba, totalCarrinho, ultimosPrecos, voltaEm } from '../src/dados/regras/compras';
+import { avisoDaNota, costumaAcabar, linhasColadas, eanNorm, emojiDe, fraseVerba, jaNaLista, lerTextoDaNota, lerValor, listasOutras, minhasListas, nomeDaLista, nomeDaNota, nomeDoEan, nomeRepetir, porSecao, previsao, previsaoOutra, produtos, secaoDe, SECOES, sobraDaVerba, totalCarrinho, ultimosPrecos, voltaEm } from '../src/dados/regras/compras';
 
 const H = '2026-10-21';
 const item = (title: string, o = {}) => ({ id: title, title, quantity: null, checked: false, ...o });
@@ -191,8 +191,12 @@ test('ordem do mercado: a do mercado, a da casa ou a do app', () => {
 
 test('enviar a lista, por seção', () => {
   expect(textoDaLista([item('Sabão em pó'), item('Banana', { quantity: '1 kg' }), item('Leite', { checked: true })], {}, undefined, 'Casa da Ana')).toBe(
-    'Lista de compras · Casa da Ana\n\n*Hortifrúti*\n• Banana (1 kg)\n\n*Limpeza*\n• Sabão em pó\n\n_Enviada pelo Homya_',
+    'Lista de compras · Casa da Ana\n\n*Hortifrúti*\n• Banana (1 kg)\n\n*Limpeza*\n• Sabão em pó\n\n_Enviada pelo Homya_\nhttps://homya.app',
   );
+  /* com o código da casa, o link abre o convite; colar a lista de volta ignora o rodapé e o link */
+  const t = textoDaLista([item('Banana')], {}, undefined, null, 'AB12');
+  expect(t).toContain('https://homya.app/?convite=AB12');
+  expect(linhasColadas(t).map(x => x.titulo)).toEqual(['Banana']);
   expect(textoDaLista([], {}, undefined, null)).toBe('');
 });
 
@@ -437,4 +441,15 @@ Emissão: 14/10/2026 18:22:33`);
   const rj = lerTextoDaNota('ROSQUINHA MABEL BANANA E CANELA 300G (Código: 24268 )\nQtde.:1 UN: UN0001Vl. Unit.: 5,99\tVl. Total\n5,99\nGOMA MASCAR TRIDENT MELANCIA 8G (Código:\n21805 )\nQtde.:1 UN: UN0001Vl. Unit.: 3,99\tVl. Total\n3,99\nValor a pagar R$: 9,98');
   expect(rj?.items.map(i => [i.name, i.unit, i.total])).toEqual([['ROSQUINHA MABEL BANANA E CANELA 300G', 'un', 5.99], ['GOMA MASCAR TRIDENT MELANCIA 8G', 'un', 3.99]]);
   expect(lerTextoDaNota('texto qualquer')).toBeNull();
+});
+
+/* Minhas listas (Eu, Gus 31/10): só as suas "Só eu", com quantos itens faltam */
+test('minhasListas pega só as listas Só eu de quem criou', () => {
+  const o = (list: string, title: string, x = {}) => ({ id: list + title, list, title, price: null, link: null, done: false, done_at: null, created_by: 'eu', repeat_days: null, repeat_until: null, private: true, ...x });
+  const os = [o('Meu mercado', 'Whey'), o('Meu mercado', 'Café', { done: true }), o('Farmácia', 'Dipirona', { private: false }), o('Presentes', 'Livro', { created_by: 'outra' }), o('Roupas', 'Tênis')];
+  expect(minhasListas(os, 'eu')).toEqual([
+    { lista: 'Meu mercado', falta: 1 },
+    { lista: 'Roupas', falta: 1 },
+  ]);
+  expect(minhasListas(os, null)).toEqual([]);
 });

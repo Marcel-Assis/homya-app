@@ -10,6 +10,7 @@ import { useCarro } from '@/dados/carro';
 import { useDados } from '@/dados/dados';
 import { lerValor } from '@/dados/regras/compras';
 import { avisoPouco } from '@/dados/regras/dinheiro';
+import { SUGESTOES_VERBA } from '@/dados/regras/cadastrarCarro';
 import {
   COMBUSTIVEIS,
   combustivel,
@@ -263,7 +264,7 @@ export function Abastecer({ l, c, aoFechar, inicial }: { l: Abastecimento | null
           {linhaPreco}
         </Texto>
       ) : null}
-      <View className="mb-4 overflow-hidden rounded-lg border border-border bg-card">
+      <View className="mb-4 overflow-hidden rounded-[20px] bg-card">
         <LinhaChave titulo={eletrico ? 'Carregou até 100%' : 'Encheu o tanque'} ligado={cheio} aoMudar={setCheio} />
       </View>
       <Campo
@@ -297,7 +298,7 @@ export function Abastecer({ l, c, aoFechar, inicial }: { l: Abastecimento | null
           <Escolha
             titulo="Quem pagou"
             icone={User}
-            opcoes={membros.map(m => [m.user_id, m.user_id === eu ? 'Eu' : m.display_name.split(' ')[0]] as [string, string])}
+            opcoes={membros.map(m => [m.user_id, m.user_id === eu ? 'Você' : m.display_name.split(' ')[0]] as [string, string])}
             valor={quem}
             aoEscolher={v => (setQuem(v), ab.fechar())}
             aberta={ab.aberta === 'quem'}
@@ -322,11 +323,6 @@ export function Abastecer({ l, c, aoFechar, inicial }: { l: Abastecimento | null
 }
 
 /* ---------- a verba do combustível ---------- */
-const SUGESTOES_VERBA: Record<string, Record<string, number[]>> = {
-  l: { week: [20, 30, 40, 60], fortnight: [40, 60, 80, 120], month: [80, 120, 160, 240] },
-  k: { week: [30, 50, 80, 120], fortnight: [60, 100, 160, 240], month: [120, 200, 300, 450] },
-  r: { week: [100, 200, 300, 400], fortnight: [200, 400, 600, 800], month: [400, 800, 1200, 1600] },
-};
 export function JanelaVerba({ aberta, carro, aoFechar }: { aberta: boolean; carro: Carro; aoFechar: () => void }) {
   return (
     <Janela aberta={aberta} titulo="Verba do combustível" aoFechar={aoFechar}>
@@ -615,7 +611,7 @@ function Item({ it, c, aoFechar, aoFeita }: { it: ItemCarro | null; c: Carro; ao
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={`Tirar a vez de ${curto(x.d)} do histórico`}
-                  onPress={() => aviso('Registro excluído', { desfazer: tirarVez(atual!, x) })}
+                  onPress={() => aviso('Registro apagado', { desfazer: tirarVez(atual!, x) })}
                   className="min-h-toque min-w-toque items-center justify-center">
                   <Icone icone={Undo2} tamanho={18} cor="muted-foreground" />
                 </Pressable>

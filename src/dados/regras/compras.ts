@@ -246,6 +246,9 @@ export function ultimoNaMedida(ultimo: { preco: number; qtd: string | null } | u
 
 /* ---------- Outras listas (shop-outras.js do PWA) ---------- */
 export const listasOutras = (os: OutroItem[]) => [...new Set(os.map(o => o.list))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+/* as listas só suas (Quem vê: Só eu), que moram também no Eu (Minhas listas): o nome e quantos itens faltam comprar */
+export const minhasListas = (os: OutroItem[], eu: string | null) =>
+  listasOutras(os.filter(o => o.private && o.created_by === eu)).map(l => ({ lista: l, falta: os.filter(o => o.list === l && !o.done).length }));
 /* a lista escrita pela pessoa vale com o nome que a casa já usa ("farmacia" entra em "Farmácia") */
 export const nomeDaLista = (nome: string, os: OutroItem[]) => {
   const n = nome.replace(/\s+/g, ' ').trim().slice(0, 24);
@@ -449,11 +452,14 @@ export function moverSecao(seq: number[], i: number, d: -1 | 1) {
 }
 
 /* ---------- Enviar a lista (shopListText do PWA): por seção do mercado, para quem não tem o Homya ---------- */
-export function textoDaLista(lista: ItemLista[], escolhas: Record<string, string>, seq: number[] | undefined, casa: string | null) {
+/* convite: o código da casa; o rodapé leva o link que abre o convite (curadoria 01/11, aprovado pelo Gus: a lista que vai pelo
+   WhatsApp é a porta para quem mora junto entrar). Sem código (morando sozinho), o link do site */
+export function textoDaLista(lista: ItemLista[], escolhas: Record<string, string>, seq: number[] | undefined, casa: string | null, convite: string | null = null) {
   const falta = lista.filter(i => !i.checked);
   if (!falta.length) return '';
   const secs = porSecao(falta, escolhas, seq).map(g => `*${g.secao.nome}*\n${g.itens.map(i => `• ${i.title}${i.quantity ? ` (${i.quantity})` : ''}`).join('\n')}`);
-  return `Lista de compras${casa ? ` · ${casa}` : ''}\n\n${secs.join('\n\n')}\n\n_Enviada pelo Homya_`;
+  const link = convite ? `Marque o que comprou no app:\nhttps://homya.app/?convite=${encodeURIComponent(convite)}` : 'https://homya.app';
+  return `Lista de compras${casa ? ` · ${casa}` : ''}\n\n${secs.join('\n\n')}\n\n_Enviada pelo Homya_\n${link}`;
 }
 
 /* ---------- Colar uma lista (shareLines do PWA): a do WhatsApp, a de outro app ou a que o Homya envia ----------

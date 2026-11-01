@@ -24,3 +24,23 @@ export function deveEnviarErro(vistos: Set<string>, msg: string) {
   vistos.add(msg);
   return true;
 }
+
+/* a porta que levou ao Homya Plus, com as chaves que o painel já conhece do PWA (RET_PLANO do admin.html): o app só tem a frase */
+export function portaDoPlus(motivo?: string) {
+  if (!motivo) return 'menu';
+  if (/anteriores|de antes/i.test(motivo)) return 'hist';
+  if (/tarefas por fazer/i.test(motivo)) return 'tasks';
+  if (/gastos por m/i.test(motivo)) return 'gastos';
+  return 'charts';
+}
+
+/* de onde a pessoa veio, para a aba Marketing do painel: a campanha (utm_*) do link que abriu o app, se houver, e a loja.
+   Nada de identificador do aparelho: só o nome da campanha, como no PWA (js/metrics.js) */
+export function origemDoLink(url: string | null | undefined, os: string) {
+  let q: URLSearchParams | null = null;
+  try {
+    if (url && url.includes('?')) q = new URLSearchParams(url.slice(url.indexOf('?') + 1).split('#')[0]);
+  } catch {}
+  const g = (k: string) => (q?.get(k) || '').slice(0, 80) || null;
+  return { p_s: g('utm_source') ?? g('ref'), p_m: g('utm_medium'), p_c: g('utm_campaign'), p_r: null, p_l: q?.get('convite') ? 'convite' : plataformaDoApp(os) };
+}

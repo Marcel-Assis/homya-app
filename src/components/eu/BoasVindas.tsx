@@ -8,6 +8,7 @@ import {
   Check,
   ChartPie,
   ChevronLeft,
+  Flag,
   Heart,
   House,
   KeyRound,
@@ -15,6 +16,7 @@ import {
   PiggyBank,
   Plus,
   ShoppingCart,
+  ShoppingBasket,
   Sparkles,
   Target,
   User,
@@ -24,7 +26,7 @@ import {
 } from 'lucide-react-native';
 
 import { Logo } from '@/components/Logo';
-import { Barra, Botao, Campo, Fichas, Grupo, Icone, IconeTile, LinhaChave, Texto } from '@/components/ui';
+import { Barra, Botao, Campo, Fichas, Grupo, Icone, IconeTile, Linha, LinhaChave, Texto } from '@/components/ui';
 import { comecarCasa } from '@/dados/boasvindas';
 import {
   COM_QUEM,
@@ -36,6 +38,8 @@ import {
   nomePronto,
   passosDe,
   PRIMEIRO_PASSO,
+  NOTA_PONTOS,
+  ondeFica,
   resumoDe,
   type Caminho,
   type ComQuem,
@@ -59,10 +63,12 @@ const IC_META: Record<Meta, LucideIcon> = {
   juntar: PiggyBank,
   cuidar: Target,
   agenda: CalendarDays,
+  grande: Flag,
 };
 const IC_RES: Record<ItemResumo, LucideIcon> = {
   amanha: CalendarDays,
   mercado: ShoppingCart,
+  cinco: ShoppingBasket,
   tres: ListChecks,
   game: Sparkles,
 };
@@ -205,7 +211,7 @@ export function BoasVindas() {
     );
   } else if (passo === 'apelido') {
     pergunta = 'Como quer ser chamado(a)?';
-    sub = caminho === 'entrar' ? 'É assim que a casa vai ver você.' : 'Dá para trocar o nome e a foto depois, em Eu.';
+    sub = caminho === 'entrar' ? 'É assim que a casa vai ver você.' : 'Dá para trocar o nome e a foto depois, na sua foto, no alto.';
     corpo = (
       <Campo
         rotulo="Seu apelido"
@@ -294,10 +300,22 @@ export function BoasVindas() {
             </View>
           </Grupo>
         ) : null}
+        <Grupo rotulo="Onde fica cada coisa">
+          {ondeFica(metas, sozinho).map(([k, n, onde]) => (
+            <Linha key={n} icone={k === 'mais' ? Plus : IC_META[k]} titulo={n} valor={onde} />
+          ))}
+        </Grupo>
         {grupos
           .filter(g => g[1].length)
           .map(([h, L], j, todos) => (
-            <Grupo key={h} rotulo={h} nota={j === todos.length - 1 ? 'Nada fica escondido: tudo continua no menu, e Eu › Ajustes muda depois.' : undefined}>
+            <Grupo
+              key={h}
+              rotulo={h}
+              nota={
+                [L.some(l => l[0] === 'game') ? NOTA_PONTOS : '', j === todos.length - 1 ? 'Nada fica escondido: tudo continua no menu, e Seu perfil › Ajustes muda depois.' : '']
+                  .filter(Boolean)
+                  .join(' ') || undefined
+              }>
               {L.map(([k, l]) => (
                 <LinhaChave key={k} titulo={l} icone={IC_RES[k]} ligado={ligadoNoResumo(res, k, sozinho)} aoMudar={v => setRes(r => ({ ...r, [k]: v }))} />
               ))}

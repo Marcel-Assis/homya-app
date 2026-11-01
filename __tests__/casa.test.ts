@@ -80,7 +80,7 @@ test('Na casa: a votação em que é a sua vez vem primeiro; o que é só seu ou
     ],
   });
   const e = naCasa(c, { compras: [], pagamentos: [], contas: [], recados: [] });
-  expect(e.map(x => x.texto)).toEqual(['Marcel propõe meta de 300 pts', 'Marcel fez Louça']);
+  expect(e.map(x => x.texto)).toEqual(['Marcel propõe desafio de 300 pts', 'Marcel fez Louça']);
   expect(e[0].tipo === 'voto' && e[0].minhaVez).toBe(true);
 });
 
@@ -112,7 +112,7 @@ test('para você responder: só as votações em que é a sua vez, a que fecha h
   const p = pedidosDaCasa(c);
   expect(p.map(x => [x.id, x.texto, x.fecha, x.sim])).toEqual([
     ['hoje', 'Marcel pediu para tirar “Lixo”', 'Fecha hoje', 'Tirar'],
-    ['depois', 'Marcel propõe meta de 300 pts', 'Fecha em 2 dias', 'Concordo'],
+    ['depois', 'Marcel propõe desafio de 300 pts', 'Fecha em 2 dias', 'Concordo'],
   ]);
   expect(p[0].hoje).toBe(true);
   /* sem Pontos e ranking, a de meta não aparece; o dependente não vota */
