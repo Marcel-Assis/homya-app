@@ -64,6 +64,15 @@ export const COR_DO_ASSUNTO = {
   habito: 'grafico-4',
   casa: 'grafico-2',
 } as const satisfies Record<string, Cor>;
+/* as cores que a pessoa escolhe para o cartão do hábito (Gus 01/11): as do gráfico e o verde-água, todas com 3:1 sobre o cartão */
+export const CORES_DO_HABITO: { id: Cor; nome: string }[] = [
+  { id: 'grafico-1', nome: 'Lilás' },
+  { id: 'grafico-2', nome: 'Rosa' },
+  { id: 'grafico-3', nome: 'Azul' },
+  { id: 'grafico-4', nome: 'Violeta' },
+  { id: 'pessoa-5', nome: 'Verde-água' },
+];
+export const corDoHabito = (v: unknown): Cor | null => CORES_DO_HABITO.find(c => c.id === v)?.id ?? null;
 export const degradeDe = (c: Cores, cor: Cor = 'grafico-1'): [string, string] => [c[cor], c[cor]];
 
 /* o botão principal e o + do menu no degradê da marca (Gus 22/10, opção B): a ponta de cada paleta, com o texto que passa no

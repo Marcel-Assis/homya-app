@@ -21,7 +21,7 @@ import { CartaoNotas } from './CartaoNotas';
 import { brl, curto, deYmd, somarDias } from '@/lib/datas';
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
-import { degradeDe, type Cor } from '@/tema/tokens';
+import { corDoHabito, degradeDe, type Cor } from '@/tema/tokens';
 
 const MOVER = ['run', 'gym'];
 /* os que o anel abre (o primeiro de Mover e o sono) não ganham cartão; o segundo de Mover (o treino de quem também corre) ganha,
@@ -48,7 +48,7 @@ export function PainelEu({ ativos, c, aoAbrir, aoRespirar, aoLutar }: Props) {
                 largo={xs.length % 2 === 0 && i === xs.length - 1}
                 g={g}
                 c={c}
-                cor={COR_CARTAO[(i + 1) % COR_CARTAO.length]}
+                cor={corDoHabito(g.cfg?.cor) ?? COR_CARTAO[(i + 1) % COR_CARTAO.length]}
                 aoAbrir={() => aoAbrir(g.id)} aoRespirar={() => aoRespirar(g)} aoLutar={() => aoLutar(g)} />
             ))}
       </Cartoes>

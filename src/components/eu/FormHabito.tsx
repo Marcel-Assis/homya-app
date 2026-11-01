@@ -3,10 +3,12 @@
    Novo grava e abre o hábito; editar salva só o que mudou, com Desfazer. A dieta tem o dela (FormDieta). */
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Bell, CalendarRange, Hash, Link2, ListOrdered, Moon, Pill, Plus, Repeat, Ruler, Target, Timer, Trash2, Wind } from 'lucide-react-native';
+import { Bell, CalendarRange, Check, Hash, Link2, ListOrdered, Moon, Pill, Plus, Repeat, Ruler, Target, Timer, Trash2, Wind } from 'lucide-react-native';
 
 import { Botao, Campo, Fichas, Grupo, Icone, LinhaChave, QuemVe, Escolha, Texto, useAberta, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
+import { useTema } from '@/tema/TemaProvider';
+import { CORES_DO_HABITO } from '@/tema/tokens';
 import { useHabitos } from '@/dados/habitos';
 import { formDe, montarHabito, PADRAO_FORM, type ErroForm, type FormHabito as Form } from '@/dados/regras/habitos/form';
 import { MAX_ATIVOS, type Habito } from '@/dados/regras/habitos';
@@ -60,6 +62,7 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
   const aviso = useAviso();
   const hoje = hojeStr();
   const sozinho = dados.membros.length <= 1;
+  const { cores } = useTema();
   const [f, setF] = useState<Form>(() => (g ? formDe(g) : { kind, title: TIPOS[kind]?.pronto ? TIPOS[kind].l : '', priv: false, why: '', ...PADRAO_FORM[kind], ...inicial }));
   const [erro, setErro] = useState<ErroForm | null>(null);
   const [nova, setNova] = useState('');
@@ -684,6 +687,29 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
       {kind === 'mood' || kind === 'cycle' ? null : (
         <Campo rotulo="Por que isso importa (opcional)" value={f.why ?? ''} onChangeText={t => mudar('why', t)} maxLength={140} placeholder="Para ter mais energia" />
       )}
+
+      {/* a cor do cartão no Eu (Gus 01/11), como as cores das listas no Lembretes: tocar de novo volta para a automática */}
+      <Rotulo>Cor do cartão</Rotulo>
+      <View className="mb-6 flex-row gap-1" accessibilityRole="radiogroup">
+        {CORES_DO_HABITO.map(c => {
+          const sel = f.cor === c.id;
+          return (
+            <Pressable
+              key={c.id}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: sel }}
+              accessibilityLabel={c.nome}
+              onPress={() => mudar('cor', sel ? '' : c.id)}
+              className="h-11 w-11 items-center justify-center">
+              <View className={sel ? 'h-9 w-9 items-center justify-center rounded-full border-2' : 'h-9 w-9 items-center justify-center'} style={sel ? { borderColor: cores[c.id] } : undefined}>
+                <View className="h-7 w-7 items-center justify-center rounded-full" style={{ backgroundColor: cores[c.id] }}>
+                  {sel ? <Icone icone={Check} tamanho={14} cor="background" /> : null}
+                </View>
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
 
       {sozinho || kind === 'mood' || kind === 'cycle' || kind === 'quit' || kind === 'fast' ? null : (
         <>
