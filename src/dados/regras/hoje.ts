@@ -1,7 +1,7 @@
 /* O que entra no Hoje, sem tela e sem rede (testado em __tests__/hoje.test.ts). As mesmas regras do PWA (hojeRows em js/home.js):
    só o que é seu (com você, só seu ou de qualquer pessoa da casa); primeiro o que venceu, depois o que tem hora, em ordem,
    e por fim o que é para hoje sem hora. A conta que outra pessoa paga fica em Dinheiro, não no seu Hoje. */
-import { deYmd, diaLocal, diasNoMes, hora, mesChave, minutosDe, somarDias, somarMeses } from '@/lib/datas';
+import { deYmd, diaLocal, diasNoMes, hora, mesChave, minutosDe, somarDias, somarMeses, ymd } from '@/lib/datas';
 import type { ItemCarro } from './carro';
 import type { Habito } from './habitos/base';
 import type { Etapa } from './projetos';
@@ -406,4 +406,16 @@ export function textoDoResumo(r: Resumo, v: Vazio = { outrosDias: false, podeCri
     linha: espera || (r.primeira ? `Comece por: ${r.primeira.titulo}` : ''),
     botao: null,
   };
+}
+
+type TarefaDoCartao = { status: string; due_date: string; title: string; due_time?: string | null };
+
+/* o cartão Tarefas do Eu: as abertas que são suas até hoje (as atrasadas primeiro, depois as com hora) e as que você concluiu hoje */
+export function tarefasDeHoje<X extends TarefaDoCartao>(tarefas: X[], conclusoes: Conclusao[], eu: string, minha: (t: X) => boolean, hoje = ymd(new Date())) {
+  const abertas = tarefas
+    .filter(t => t.status === 'open' && t.due_date <= hoje && minha(t))
+    .sort((a, b) => a.due_date.localeCompare(b.due_date) || (a.due_time ?? '99').localeCompare(b.due_time ?? '99'));
+  const feitas = conclusoes.filter(k => k.user_id === eu && k.task_id && diaLocal(k.completed_at) === hoje).length;
+  const atrasadas = abertas.filter(t => t.due_date < hoje).length;
+  return { feitas, total: feitas + abertas.length, atrasadas, proxima: abertas[0]?.title ?? null };
 }

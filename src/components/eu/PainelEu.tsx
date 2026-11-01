@@ -18,6 +18,7 @@ import { cfgJejum } from '@/dados/regras/habitos/jejum';
 import { noAlvo, progresso, rotuloDoAnel } from '@/dados/regras/habitos/progresso';
 import { ICONE_HUMOR, IconeHabito } from './IconeHabito';
 import { CartaoNotas } from './CartaoNotas';
+import { CartaoTarefas } from './CartaoTarefas';
 import { brl, curto, deYmd, somarDias } from '@/lib/datas';
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
@@ -37,18 +38,20 @@ export function PainelEu({ ativos, c, aoAbrir, aoRespirar, aoLutar }: Props) {
   return (
     <>
       <Aneis ativos={ativos} c={c} aoAbrir={aoAbrir} />
-      {/* o primeiro cartão é o das suas anotações (Gus 31/10); os hábitos vêm depois, na cor seguinte */}
+      {/* os primeiros cartões são o das suas anotações (Gus 31/10) e o das suas tarefas de hoje (Gus 01/11: tarefa em cartão,
+          não em anel); os hábitos vêm depois, nas cores seguintes */}
       <Cartoes>
-        <CartaoNotas cor={COR_CARTAO[0]} largo={ativos.every(nosAneis)} />
+        <CartaoNotas cor={COR_CARTAO[0]} />
+        <CartaoTarefas cor={COR_CARTAO[1]} />
           {ativos
             .filter(g => !nosAneis(g))
             .map((g, i, xs) => (
               <CartaoHabito
                 key={g.id}
-                largo={xs.length % 2 === 0 && i === xs.length - 1}
+                largo={xs.length % 2 === 1 && i === xs.length - 1}
                 g={g}
                 c={c}
-                cor={corDoHabito(g.cfg?.cor) ?? COR_CARTAO[(i + 1) % COR_CARTAO.length]}
+                cor={corDoHabito(g.cfg?.cor) ?? COR_CARTAO[(i + 2) % COR_CARTAO.length]}
                 aoAbrir={() => aoAbrir(g.id)} aoRespirar={() => aoRespirar(g)} aoLutar={() => aoLutar(g)} />
             ))}
       </Cartoes>
