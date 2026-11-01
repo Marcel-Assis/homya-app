@@ -11,6 +11,7 @@ import { Tela } from '@/components/ui/Tela';
 import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
 import { CapaNumero, Maiuscula, mesCurto } from '@/components/dinheiro/Paginas';
+import { FazParteDe } from '@/components/metas/FazParteDe';
 import { JanelaEditarObjetivo, JanelaLancar, Lancamentos, SemLancamentos, useGuardar } from '@/components/dinheiro/Guardar';
 import { useDados } from '@/dados/dados';
 import { lerValor } from '@/dados/regras/compras';
@@ -80,6 +81,7 @@ export default function PaginaObjetivo() {
         ) : undefined
       }>
       <CapaNumero {...capa} />
+      <FazParteDe id={g.id} />
       <View className="mb-4">
         <Barra pct={P.pct} rotulo={`${pct}% de ${brl(P.alvo)}`} />
       </View>
@@ -149,12 +151,12 @@ export default function PaginaObjetivo() {
                   <>
                     <Blocos>
                       <Bloco
-                        className="w-[48.5%]"
+                        className="w-[48.25%]"
                         rotulo="Chega em"
                         valor={chega ? Maiuscula(mesEAno(chega.k, hoje)) : '—'}
                         detalhe={chega ? `${brl(chega.porMes)} por mês` : 'sem lançamentos nos últimos 3 meses'}
                       />
-                      <Bloco className="w-[48.5%]" rotulo="Falta" valor={brl(P.resta)} detalhe={g.due ? `data: ${mesEAno(g.due.slice(0, 8) + '01', hoje)}` : 'sem data'} />
+                      <Bloco className="w-[48.25%]" rotulo="Falta" valor={brl(P.resta)} detalhe={g.due ? `data: ${mesEAno(g.due.slice(0, 8) + '01', hoje)}` : 'sem data'} />
                     </Blocos>
                     <Campo
                       rotulo={divida ? 'Simular: se pagar por mês (R$)' : 'Simular: se guardar por mês (R$)'}

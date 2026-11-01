@@ -136,33 +136,33 @@ export function EvolucaoLeitura({ g, c }: { g: Habito; c: Ctx }) {
       <View className="mb-6">
         <Blocos>
           <Bloco
-            className="w-[48.5%]"
+            className="w-[48.25%]"
             rotulo="Na semana"
             valor={`${fmt(Math.round(naSemana.reduce((a, e) => a + num(e.amount), 0)))} pág.`}
             detalhe={`${new Set(naSemana.map(e => e.on_day)).size} dias de leitura`}
           />
           <Bloco
-            className="w-[48.5%]"
+            className="w-[48.25%]"
             rotulo="Lendo"
             valor={livrosDoAno(naEstante(g, 'lendo').length)}
             detalhe={`${naEstante(g, 'quero').length} em Quero ler`}
           />
         </Blocos>
       </View>
-      {(<PreviaPlus titulo="Os livros do ano, a meta e o ritmo de cada livro" motivo="As análises da leitura (o ano, a meta e o ritmo de cada livro) são do Homya Plus.">
+      {(<PreviaPlus titulo="Os livros do ano, o alvo e o ritmo de cada livro" motivo="As análises da leitura (o ano, o alvo e o ritmo de cada livro) são do Homya Plus.">
         <>
           <View className="mb-6">
             <Blocos>
-              <Bloco className="w-[48.5%]" rotulo={`Lidos em ${ano}`} valor={livrosDoAno(lidos)} detalhe={meta ? `meta: ${meta}` : 'terminados'} quente />
+              <Bloco className="w-[48.25%]" rotulo={`Lidos em ${ano}`} valor={livrosDoAno(lidos)} detalhe={meta ? `alvo: ${meta}` : 'terminados'} quente />
               <Bloco
-                className="w-[48.5%]"
+                className="w-[48.25%]"
                 rotulo="No mês"
                 valor={`${fmt(Math.round(pags))} pág.`}
                 detalhe={`${new Set(noMes.map(e => e.on_day)).size} dias de leitura`}
               />
             </Blocos>
           </View>
-          <Grupo rotulo={`Meta de ${ano}`} brilho nota={meta ? undefined : 'Escolha quantos livros quer ler no ano, como no desafio de leitura.'}>
+          <Grupo rotulo={`Alvo de ${ano}`} brilho nota={meta ? undefined : 'Escolha quantos livros quer ler no ano, como no desafio de leitura.'}>
             <View className="px-4 py-4">
               {meta ? (
                 <>

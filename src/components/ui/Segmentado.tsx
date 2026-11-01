@@ -34,9 +34,9 @@ export function Segmentado<T extends string>({
   }, [i, cada, x, medido]);
   const pilula = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={rotulo} className="flex-row rounded-full border border-border bg-muted p-1">
+    <View accessibilityRole="radiogroup" accessibilityLabel={rotulo} className="flex-row rounded-full bg-muted p-1">
       <View pointerEvents="none" className="absolute bottom-1 left-1 right-1 top-1" onLayout={e => setLargura(e.nativeEvent.layout.width)}>
-        {cada ? <Animated.View style={[{ width: cada, height: '100%', borderRadius: 999, backgroundColor: cores.foreground }, pilula]} /> : null}
+        {cada ? <Animated.View style={[{ width: cada, height: '100%', borderRadius: 999, backgroundColor: cores.primary }, pilula]} /> : null}
       </View>
       {opcoes.map(([v, nome]) => {
         const sel = v === valor;
@@ -46,8 +46,8 @@ export function Segmentado<T extends string>({
             accessibilityRole="radio"
             accessibilityState={{ selected: sel }}
             onPress={() => aoMudar(v)}
-            className={cn('min-h-[40px] flex-1 items-center justify-center rounded-full px-2', sel && !cada && 'bg-foreground')}>
-            <Texto estilo="detalhe" className={cn(sel && 'font-semi text-background')}>
+            className={cn('min-h-[40px] flex-1 items-center justify-center rounded-full px-2', sel && !cada && 'bg-primary')}>
+            <Texto estilo="detalhe" className={cn(sel && 'font-semi text-primary-foreground')}>
               {nome}
             </Texto>
           </Pressable>

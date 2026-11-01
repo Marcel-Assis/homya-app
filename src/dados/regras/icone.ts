@@ -1,17 +1,19 @@
-/* Os ícones do app (Eu › Aparência › Ícone do app). O Preto é o ícone padrão (app.json, id null); os outros são os do plugin
+/* Os ícones do app (Seu perfil › Aparência › Ícone do app). O Preto é o ícone padrão (app.json, id null); os outros são os do plugin
    expo-alternate-app-icons no app.json, desenhados por lojas/icones.py com o H da marca (nada dentro do H). O id é o nome nativo
    do ícone e tem que ser igual ao "name" do app.json. plus: no Grátis, com os planos ligados, abre o convite do Plus. */
 export type IconeApp = { id: string | null; nome: string; plus: boolean };
 
+/* Identidade Suave (Gus 01/11): o Preto continua o padrão; os coloridos seguem as cores de destaque (PALETAS), lisos, no branco
+   quente com o brilho do alto (Suave) e no azul-escuro (Noite). Os ids antigos (Sol, Magenta, Ameixa, Laranja) saíram e contam como o Preto */
+const DESTAQUES: [string, string][] = [['Indigo', 'Índigo'], ['Verde', 'Verde'], ['Rosa', 'Rosa'], ['Azul', 'Azul'], ['Violeta', 'Violeta'], ['Grafite', 'Grafite']];
 export const ICONES_APP: IconeApp[] = [
   { id: null, nome: 'Preto', plus: false },
   { id: 'Branco', nome: 'Branco', plus: false },
-  { id: 'Sol', nome: 'Sol', plus: true },
+  ...DESTAQUES.map(([id, nome]) => ({ id: `Suave${id}`, nome: `${nome} claro`, plus: true })),
+  ...DESTAQUES.map(([id, nome]) => ({ id, nome, plus: true })),
   { id: 'Noite', nome: 'Noite', plus: true },
-  { id: 'Indigo', nome: 'Índigo', plus: true },
-  { id: 'Magenta', nome: 'Magenta', plus: true },
-  { id: 'Ameixa', nome: 'Ameixa', plus: true },
-  { id: 'Laranja', nome: 'Laranja', plus: true },
+  { id: 'NoiteAzul', nome: 'Noite azul', plus: true },
+  { id: 'NoiteVioleta', nome: 'Noite violeta', plus: true },
 ];
 
 export const FRASE_ICONE = 'Os ícones coloridos ficam no Homya Plus. O Preto e o Branco são de todo mundo.';

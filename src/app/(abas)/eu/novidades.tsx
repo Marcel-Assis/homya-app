@@ -1,4 +1,4 @@
-/* Eu › Novidades: os avisos da equipe e o que mudou em cada versão. Abrir apaga o ponto do sino */
+/* Seu perfil › Novidades: os avisos da equipe e o que mudou em cada versão. Abrir apaga o ponto do sino */
 import { useEffect } from 'react';
 
 import { Novidades } from '@/components/eu/Ajuda';
@@ -12,7 +12,7 @@ export default function Pagina() {
     ver();
   }, [ver]);
   return (
-    <Tela titulo="Novidades" voltar={['Eu', '/eu']} aba="eu">
+    <Tela titulo="Novidades" voltar={['Seu perfil', '/voce']}>
       <Novidades avisos={equipe.avisos} />
     </Tela>
   );

@@ -17,7 +17,7 @@ import { Tela } from '@/components/ui/Tela';
 import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import type { Vista } from '@/dados/regras/dinheiro';
-import { configDoPlano, divisaoTxt, fraseDoPlano, limiteEstado, limiteTxt, planoDoMes, type GrupoPlano } from '@/dados/regras/plano';
+import { configDoPlano, divisaoTxt, fraseDoPlano, limiteEstado, limiteTxt, planoDoMes, semPlano, type GrupoPlano } from '@/dados/regras/plano';
 import { brl, hojeStr, mesChave, nomeMes, somarMeses } from '@/lib/datas';
 import type { Cor } from '@/tema/tokens';
 
@@ -27,7 +27,11 @@ const VISTAS: [Vista, string][] = [
   ['casa', 'Da casa'],
   ['tudo', 'Tudo'],
 ];
-const COR: Record<string, Cor> = { n: 'grafico-1', w: 'grafico-2', s: 'grafico-3' };
+const COR: Record<string, Cor> = {
+  n: 'grafico-1',
+  w: 'grafico-2',
+  s: 'grafico-3',
+};
 
 /* uma parte na capa: nome e %, quanto vai, a barra e de quanto cabe (a palavra diz o estado; a cor fica na barra) */
 function ParteNaCapa({ x }: { x: GrupoPlano }) {
@@ -76,18 +80,43 @@ export default function Plano() {
   const [limite, setLimite] = useState<{ tipo: string | null } | null>(null);
   const [renda, setRenda] = useState(false);
   const router = useRouter();
-  const [objetivo, setObjetivo] = useState<{ novo: true; titulo: string; porMes: number } | null>(null);
+  const [objetivo, setObjetivo] = useState<{
+    novo: true;
+    titulo: string;
+    porMes: number;
+  } | null>(null);
   const [como, setComo] = useState(false);
 
   const X = useMemo(() => planoDoMes(d, dados.planoDinheiro, k, euU, hoje, vista), [d, dados.planoDinheiro, k, euU, hoje, vista]);
   const cfg = configDoPlano(dados.planoDinheiro),
     mes = nomeMes(k);
   const [n, , s] = X.gs;
+  /* a casa escolheu ficar sem plano (Gus, 01/11): a página diz isso e oferece voltar; os limites por tipo continuam */
+  const sem = semPlano(dados.planoDinheiro);
   const temLimite = X.lims.length > 0;
   const verbaMes = dados.mercado.periodo === 'month' ? dados.mercado.valor : null;
   const mostraVerba = vista !== 'eu' && !X.passou && X.verba >= 50 && pode && Math.abs((verbaMes || 0) - X.verba) >= 10;
   const mostraGuardar = !X.passou && X.falta >= 10 && !dep;
   const casaGuarda = vista !== 'eu' && varios;
+
+  /* os limites por tipo: "ainda dá", como a verba do mercado (valem com ou sem plano) */
+  const limitesGrupo = temLimite ? (
+    <Grupo rotulo="Limites por tipo">
+      {X.lims.map(x => (
+        <LinhaItem
+          key={x.c}
+          icone={iconeDoTipo(x.c)}
+          titulo={nomeNoPlano(x.c)}
+          detalhe={[limiteTxt(x, brl)]}
+          estado={limiteEstado(x)}
+          direita={`de ${brl(x.L)}`}
+          aoTocar={pode ? () => setLimite({ tipo: x.c }) : undefined}
+          rotuloTocar={`Mudar o limite de ${nomeNoPlano(x.c)}`}
+        />
+      ))}
+      {pode ? <Linha titulo="Novo limite" icone={Plus} aoTocar={() => setLimite({ tipo: null })} /> : null}
+    </Grupo>
+  ) : null;
 
   const linhaTipo = (x: GrupoPlano['its'][number]) => (
     <Linha
@@ -99,7 +128,11 @@ export default function Plano() {
         x.c === 'Sua parte da casa'
           ? () => setVista('tudo')
           : x.conta
-            ? () => router.push({ pathname: '/conta/[id]', params: { id: x.conta! } })
+            ? () =>
+                router.push({
+                  pathname: '/conta/[id]',
+                  params: { id: x.conta! },
+                })
             : pode
               ? () => setParte(x.c)
               : undefined
@@ -114,7 +147,7 @@ export default function Plano() {
         accessibilityRole="button"
         accessibilityState={{ expanded: como }}
         onPress={() => setComo(!como)}
-        className="min-h-toque flex-row items-center justify-between rounded-lg border border-border bg-card px-4">
+        className="min-h-toque flex-row items-center justify-between rounded-[20px] bg-card px-4">
         <Texto>{`Como funciona o ${divisaoTxt(cfg.p)}`}</Texto>
         <SetaQueGira aberta={como} baixo />
       </Pressable>
@@ -129,25 +162,48 @@ export default function Plano() {
   );
 
   return (
-    <Tela titulo="Plano do mês" voltar={['Dinheiro', '/dinheiro']} aba="dinheiro">
-      {/* o mês: anterior e próximo */}
-      <View className="mb-3 flex-row items-center justify-between">
-        <Pressable accessibilityRole="button" accessibilityLabel="Mês anterior" onPress={() => setK(somarMeses(k, -1))} className="min-h-toque min-w-toque items-center justify-center">
-          <Icone icone={ChevronLeft} tamanho={22} />
-        </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Voltar ao mês de hoje" disabled={k === agora} onPress={() => setK(agora)} className="min-h-toque justify-center px-3">
-          <Texto className="font-semi">{`${Maiuscula(mes)} ${k.slice(0, 4)}`}</Texto>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Próximo mês"
-          disabled={k >= somarMeses(agora, 12)}
-          onPress={() => setK(somarMeses(k, 1))}
-          className="min-h-toque min-w-toque items-center justify-center">
-          <Icone icone={ChevronRight} tamanho={22} />
-        </Pressable>
-      </View>
-      {varios ? (
+    <Tela
+      titulo="Plano do mês"
+      voltar={['Dinheiro', '/dinheiro']}
+      aba="dinheiro"
+      direita={
+        pode ? (
+          <Pressable accessibilityRole="button" accessibilityLabel="Editar o plano do mês" onPress={() => setDivisao(true)} className="min-h-toque justify-center px-2">
+            <Texto estilo="botao" tom="destaque">
+              Editar
+            </Texto>
+          </Pressable>
+        ) : undefined
+      }>
+      {/* o mês: anterior e próximo (sem plano, não há o que trocar) */}
+      {sem ? null : (
+        <View className="mb-3 flex-row items-center justify-between">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Mês anterior"
+            onPress={() => setK(somarMeses(k, -1))}
+            className="min-h-toque min-w-toque items-center justify-center">
+            <Icone icone={ChevronLeft} tamanho={22} />
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Voltar ao mês de hoje"
+            disabled={k === agora}
+            onPress={() => setK(agora)}
+            className="min-h-toque justify-center px-3">
+            <Texto className="font-semi">{`${Maiuscula(mes)} ${k.slice(0, 4)}`}</Texto>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Próximo mês"
+            disabled={k >= somarMeses(agora, 12)}
+            onPress={() => setK(somarMeses(k, 1))}
+            className="min-h-toque min-w-toque items-center justify-center">
+            <Icone icone={ChevronRight} tamanho={22} />
+          </Pressable>
+        </View>
+      )}
+      {varios && !sem ? (
         <View className="mb-4">
           <FiltroFichas rotulo="O que mostrar" opcoes={VISTAS} valor={vista} aoMudar={setVista} />
         </View>
@@ -155,13 +211,43 @@ export default function Plano() {
 
       {/* trocar a vista ou o mês: o que vem abaixo entra num fade curto */}
       <Troca chave={`${k}-${vista}`}>
-        {!X.renda ? (
+        {sem ? (
+          <>
+            <Vazio
+              icone={ChartPie}
+              titulo="Sem plano do mês"
+              texto="O Dinheiro mostra o que entra e o que sai, sem dividir a renda em partes."
+              botao={
+                dep
+                  ? undefined
+                  : {
+                      titulo: 'Dividir a renda',
+                      aoTocar: () => setDivisao(true),
+                    }
+              }
+            />
+            {limitesGrupo}
+            {pode ? (
+              <Grupo rotulo="Plano">
+                <Linha titulo="Divisão" icone={ChartPie} valor="Nenhuma" aoTocar={() => setDivisao(true)} />
+                {!temLimite ? <Linha titulo="Limite por tipo" icone={Gauge} valor="Nenhum" aoTocar={() => setLimite({ tipo: null })} /> : null}
+              </Grupo>
+            ) : null}
+          </>
+        ) : !X.renda ? (
           <>
             <Vazio
               icone={Wallet}
               titulo="Monte o plano do mês"
               texto={`Informe a renda: o Homya divide em ${cfg.p[0]}% para o essencial, ${cfg.p[1]}% para desejos e ${cfg.p[2]}% para guardar.`}
-              botao={dep ? undefined : { titulo: 'Informar a renda', aoTocar: () => setRenda(true) }}
+              botao={
+                dep
+                  ? undefined
+                  : {
+                      titulo: 'Informar a renda',
+                      aoTocar: () => setRenda(true),
+                    }
+              }
             />
             {comoFunciona}
           </>
@@ -190,29 +276,18 @@ export default function Plano() {
                   titulo={`Guardar ${brl(X.guardar)} por mês`}
                   tipo="contorno"
                   icone={Plus}
-                  onPress={() => setObjetivo({ novo: true, titulo: casaGuarda ? 'Reserva da casa' : 'Reserva', porMes: X.guardar })}
+                  onPress={() =>
+                    setObjetivo({
+                      novo: true,
+                      titulo: casaGuarda ? 'Reserva da casa' : 'Reserva',
+                      porMes: X.guardar,
+                    })
+                  }
                 />
               </View>
             ) : null}
 
-            {/* 3. Os limites por tipo: "ainda dá", como a verba do mercado */}
-            {temLimite ? (
-              <Grupo rotulo="Limites por tipo">
-                {X.lims.map(x => (
-                  <LinhaItem
-                    key={x.c}
-                    icone={iconeDoTipo(x.c)}
-                    titulo={nomeNoPlano(x.c)}
-                    detalhe={[limiteTxt(x, brl)]}
-                    estado={limiteEstado(x)}
-                    direita={`de ${brl(x.L)}`}
-                    aoTocar={pode ? () => setLimite({ tipo: x.c }) : undefined}
-                    rotuloTocar={`Mudar o limite de ${nomeNoPlano(x.c)}`}
-                  />
-                ))}
-                {pode ? <Linha titulo="Novo limite" icone={Plus} aoTocar={() => setLimite({ tipo: null })} /> : null}
-              </Grupo>
-            ) : null}
+            {limitesGrupo}
 
             {/* 4. Os tipos de cada parte */}
             {X.gs.map(x =>
@@ -225,7 +300,11 @@ export default function Plano() {
                       titulo={`Usar ${brl(X.verba)} como verba do mercado`}
                       icone={ShoppingCart}
                       detalhe="por mês, em Compras"
-                      aoTocar={() => aviso(`Verba do mercado: ${brl(X.verba)} por mês`, { desfazer: usarComoVerba(X.verba) })}
+                      aoTocar={() =>
+                        aviso(`Verba do mercado: ${brl(X.verba)} por mês`, {
+                          desfazer: usarComoVerba(X.verba),
+                        })
+                      }
                     />
                   ) : null}
                 </Grupo>
@@ -237,7 +316,7 @@ export default function Plano() {
 
             {/* 5. Configuração: a divisão e o limite por tipo */}
             <Grupo rotulo="Plano">
-              <Linha titulo="Divisão" icone={ChartPie} valor={divisaoTxt(cfg.p)} aoTocar={() => setDivisao(true)} />
+              <Linha titulo="Divisão" icone={ChartPie} valor={sem ? 'Nenhuma' : divisaoTxt(cfg.p)} aoTocar={() => setDivisao(true)} />
               {pode && !temLimite ? <Linha titulo="Limite por tipo" icone={Gauge} valor="Nenhum" aoTocar={() => setLimite({ tipo: null })} /> : null}
             </Grupo>
             {comoFunciona}

@@ -6,7 +6,7 @@ import { Pressable, View } from 'react-native';
 import { List, MessageSquare, Plus, Trash2 } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { Botao, Campo, Grupo, Icone, Janela, Linha, LinhaChave, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
+import { Botao, CaixaDoIcone, Campo, Grupo, Icone, Janela, Linha, LinhaChave, Segmentado, Texto, useAviso, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useDados } from '@/dados/dados';
 import { useMural, usePode } from '@/dados/pontos';
@@ -74,7 +74,7 @@ function Inicio({ ir }: { ir: (p: Pagina) => void }) {
   useEffect(() => marcarVisto(), [marcarVisto]);
   const nome = (u: string) => (u === eu ? 'Você' : (dados.membros.find(m => m.user_id === u)?.display_name ?? 'Alguém'));
   const membro = (u: string) => dados.membros.find(m => m.user_id === u);
-  const tirar = (p: Recado) => aviso('Comunicado apagado', { desfazer: apagar(p) });
+  const tirar = (p: Recado) => aviso('Comunicado excluído', { desfazer: apagar(p) });
   return (
     <>
       <Grupo>
@@ -86,7 +86,9 @@ function Inicio({ ir }: { ir: (p: Pagina) => void }) {
             const m = membro(p.user_id);
             return (
               <View key={p.id} className="flex-row gap-3 px-4 py-3">
-                <Avatar nome={m?.display_name ?? '?'} tamanho={32} foto={m?.photo} emoji={m?.avatar} borda={m?.border} />
+                <CaixaDoIcone>
+                  <Avatar nome={m?.display_name ?? '?'} tamanho={32} foto={m?.photo} emoji={m?.avatar} borda={m?.border} />
+                </CaixaDoIcone>
                 <View className="flex-1">
                   <View className="flex-row items-baseline gap-2">
                     <Texto className="font-semi" numberOfLines={1}>
@@ -99,7 +101,7 @@ function Inicio({ ir }: { ir: (p: Pagina) => void }) {
                   <Texto>{p.body}</Texto>
                 </View>
                 {p.user_id === eu ? (
-                  <Pressable accessibilityRole="button" accessibilityLabel="Apagar comunicado" onPress={() => tirar(p)} className="min-h-toque min-w-toque items-center justify-center">
+                  <Pressable accessibilityRole="button" accessibilityLabel="Excluir comunicado" onPress={() => tirar(p)} className="min-h-toque min-w-toque items-center justify-center">
                     <Icone icone={Trash2} tamanho={18} cor="muted-foreground" />
                   </Pressable>
                 ) : null}

@@ -1,8 +1,10 @@
 /* Fichas de um toque, em pílula (as sugestões, os dias da semana, o que pesou): uma escolha ou várias. A escolhida fica na cor do
    botão principal e diz "selecionado" ao leitor de tela; mais de 4 opções quebram linha (o segmentado fica para 2 a 4). */
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { SlidersHorizontal, type LucideIcon } from 'lucide-react-native';
 
 import { cn } from '@/lib/cn';
+import { Icone } from './Icone';
 import { Texto } from './Texto';
 
 type Props<T extends string | number> = {
@@ -13,8 +15,10 @@ type Props<T extends string | number> = {
   aoTocar: (v: T) => void;
   rotulo: string;
   className?: string;
+  /* dentro de uma pílula do Grupo (o fundo já é o do cartão): a ficha solta fica no fundo da tela, para se ver */
+  sobreCartao?: boolean;
 };
-export function Fichas<T extends string | number>({ opcoes, valor, valores, aoTocar, rotulo, className }: Props<T>) {
+export function Fichas<T extends string | number>({ opcoes, valor, valores, aoTocar, rotulo, className, sobreCartao }: Props<T>) {
   const varias = !!valores;
   return (
     <View accessibilityRole={varias ? undefined : 'radiogroup'} accessibilityLabel={rotulo} className={cn('flex-row flex-wrap gap-2', className)}>
@@ -26,7 +30,7 @@ export function Fichas<T extends string | number>({ opcoes, valor, valores, aoTo
             accessibilityRole={varias ? 'checkbox' : 'radio'}
             accessibilityState={varias ? { checked: sel } : { selected: sel }}
             onPress={() => aoTocar(v)}
-            className={cn('min-h-toque justify-center rounded-full border px-4', sel ? 'border-primary bg-secondary' : 'border-border bg-card active:bg-accent')}>
+            className={cn('min-h-toque justify-center rounded-full border px-4', sel ? 'border-primary bg-secondary' : sobreCartao ? 'border-border bg-background active:bg-accent' : 'border-border bg-card active:bg-accent')}>
             <Texto estilo="detalhe" className={sel ? 'font-semi text-secondary-foreground' : 'font-media'}>
               {l}
             </Texto>
@@ -59,5 +63,45 @@ export function FiltroFichas<T extends string>({ opcoes, valor, aoMudar, rotulo 
         );
       })}
     </View>
+  );
+}
+
+/* Atalhos de uma linha (Gus 01/11: Análises ficava no fim do Dinheiro e a seção tinha linha demais): o que se abre de vez em
+   quando vira uma ficha com ícone logo abaixo do resumo, em vez de uma linha de menu no fim. Rola para o lado se não couber.
+   editar: a última ficha, "Editar", em cinza, abre a escolha de quais atalhos aparecem e em que ordem (Casa, Gus 01/11) */
+export function Atalhos({ itens, rotulo, editar }: { itens: { icone: LucideIcon; titulo: string; valor?: string; aoTocar: () => void }[]; rotulo: string; editar?: { aoTocar: () => void; rotulo: string } }) {
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel={rotulo} className="-mx-4 mb-6" contentContainerClassName="gap-2 px-4">
+      {itens.map(a => (
+        <Pressable
+          key={a.titulo}
+          accessibilityRole="button"
+          accessibilityLabel={a.valor ? `${a.titulo}, ${a.valor}` : a.titulo}
+          onPress={a.aoTocar}
+          className="min-h-toque flex-row items-center gap-1.5 rounded-full bg-card px-3 active:bg-accent">
+          <Icone icone={a.icone} tamanho={18} cor="destaque" />
+          <Texto estilo="detalhe" className="font-media">
+            {a.titulo}
+          </Texto>
+          {a.valor ? (
+            <Texto estilo="detalhe" tom="suave">
+              {a.valor}
+            </Texto>
+          ) : null}
+        </Pressable>
+      ))}
+      {editar ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={editar.rotulo}
+          onPress={editar.aoTocar}
+          className="min-h-toque flex-row items-center gap-1.5 rounded-full border border-border px-3 active:bg-accent">
+          <Icone icone={SlidersHorizontal} tamanho={18} cor="muted-foreground" />
+          <Texto estilo="detalhe" tom="suave" className="font-media">
+            Editar
+          </Texto>
+        </Pressable>
+      ) : null}
+    </ScrollView>
   );
 }

@@ -9,11 +9,11 @@ import { useDados } from '@/dados/dados';
 import { listasOutras } from '@/dados/regras/compras';
 
 export default function Lista() {
-  const { k } = useLocalSearchParams<{ k: string }>();
+  const { k, de } = useLocalSearchParams<{ k: string; de?: string }>();
   const { dados } = useDados();
   const lista = listasOutras(dados.outros).find(l => l === k) ?? null;
   return (
-    <Tela titulo={lista ?? k ?? 'Lista'} voltar={['Compras', '/compras']} aba="casa">
+    <Tela titulo={lista ?? k ?? 'Lista'} voltar={de === 'eu' ? ['Minhas listas', '/eu/listas'] : ['Compras', '/compras']} aba={de === 'eu' ? 'eu' : 'casa'}>
       {lista ? (
         <ListaOutra key={lista} lista={lista} />
       ) : (

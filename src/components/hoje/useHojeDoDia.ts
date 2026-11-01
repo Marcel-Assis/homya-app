@@ -1,0 +1,65 @@
+/* O seu dia, montado uma vez só para o Hoje e para o widget Hoje da tela inicial do celular (os dois mostram o mesmo "Para hoje"):
+   a lista (montarHoje, com o carro, os hábitos, os filmes, as refeições e as etapas de hoje), o resumo ("3 de 8 feitas") e o texto
+   da capa. Segue o Editar Hoje (sem os hábitos ou sem as contas) e vira o dia sozinho à meia-noite. Só o que é seu. */
+import { useEffect, useMemo, useState } from 'react';
+
+import { useBlocosDoHoje } from '@/components/hoje/Blocos';
+import { useDados } from '@/dados/dados';
+import { useCtxHabitos } from '@/dados/habitos';
+import { permDe } from '@/dados/regras/acesso';
+import { ehMinha, montarHoje, resumoDoDia, textoDoResumo } from '@/dados/regras/hoje';
+import { carroNoHoje, contasPagasHoje, etapasFeitasHoje, etapasNoHoje, filmesNoHoje, habitosFeitosHoje, habitosNoHoje, refeicoesNoHoje } from '@/dados/regras/hoje-mais';
+import { hojeStr } from '@/lib/datas';
+
+export const minAgora = () => new Date().getHours() * 60 + new Date().getMinutes();
+/* virada do dia com o app aberto (hojeDiaWatch do PWA): um relógio até a meia-noite redesenha o Hoje no dia novo; de hora em hora no
+   máximo, porque o relógio do celular pode mudar (voltar ao app já relê tudo, em dados.tsx) */
+export function useDia() {
+  const [x, setX] = useState({ dia: hojeStr(), n: 0 });
+  useEffect(() => {
+    const n = new Date(),
+      meia = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 2);
+    const t = setTimeout(() => setX(v => ({ dia: hojeStr(), n: v.n + 1 })), Math.min(meia.getTime() - n.getTime(), 36e5));
+    return () => clearTimeout(t);
+  }, [x.n]);
+  return x.dia;
+}
+
+export function useHojeDoDia() {
+  const { dados, eu } = useDados();
+  const ctxH = useCtxHabitos();
+  const bloco = useBlocosDoHoje();
+  /* Editar Hoje › Dentro de "Para hoje": sem os hábitos de hoje ou sem as contas que vencem */
+  const diaDeHoje = useDia();
+  const comHabitos = bloco('habitos'),
+    comContas = bloco('contas');
+  const h = useMemo(() => {
+    if (!eu) return null;
+    const hoje = hojeStr();
+    const tarefas = dados.tarefas.filter(t => t.status === 'open' && t.due_date <= hoje && ehMinha(t, eu, dados.membros));
+    return montarHoje(comContas ? dados : { ...dados, contas: [] }, eu, hoje, minAgora(), {
+      carro: carroNoHoje(dados.carros, dados.abastecimentos, dados.itensCarro, dados.membros, eu, hoje),
+      habitos: ctxH && comHabitos ? habitosNoHoje(ctxH, tarefas) : [],
+      filmes: filmesNoHoje(dados.filmes, dados.pessoasFilmes, eu, hoje),
+      refeicoes: ctxH && comHabitos ? refeicoesNoHoje(ctxH) : [],
+      etapas: etapasNoHoje(dados.habitos, eu, hoje, dados.entradas, dados.conclusoes),
+    });
+  }, [dados, eu, ctxH, comHabitos, comContas, diaDeHoje]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* o que saiu da lista hoje sem virar conclusão: as contas que você pagou hoje e os hábitos que você marcou */
+  const R = h
+    ? resumoDoDia(
+        h,
+        contasPagasHoje(dados.contas, dados.pagamentos, eu, hojeStr()) + (eu ? etapasFeitasHoje(dados.habitos, eu, hojeStr(), dados.entradas, dados.conclusoes) : 0) + (ctxH ? habitosFeitosHoje(ctxH, h.itens, h.feitas) : 0),
+        minAgora(),
+      )
+    : null;
+  /* o dia sem nada a fazer: com tarefas nos próximos dias, o botão leva a Tarefas; quem não cria tarefas não ganha o Anotar */
+  const TR = R
+    ? textoDoResumo(R, {
+        outrosDias: !!eu && dados.tarefas.some(t => t.status === 'open' && t.due_date > hojeStr() && ehMinha(t, eu, dados.membros)),
+        podeCriar: permDe(dados.membros.find(m => m.user_id === eu), 'own_tasks'),
+      })
+    : { titulo: '', linha: '', botao: null };
+  return { h, R, TR, ctxH };
+}

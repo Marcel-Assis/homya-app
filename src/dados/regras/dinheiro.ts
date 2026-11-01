@@ -6,7 +6,7 @@
 import { deYmd, diaLocal, diasNoMes, mesChave, somarDias, somarMeses } from '@/lib/datas';
 import { carroNoMes, carroVence, valorDoItem, type Abastecimento, type Carro, type ItemCarro } from './carro';
 import { lerValor, type Compra } from './compras';
-import { contaNoMes, vencimento, type Conta, type Membro, type Pagamento } from './hoje';
+import { contaNoMes, textoVenceu, vencimento, type Conta, type Membro, type Pagamento } from './hoje';
 import { centavos, ehDividida, emReal, MOEDAS, partesDaConta, partesPagas } from './partes';
 
 export { centavos, ehDividida, emReal, MOEDAS, partesDaConta, partesPagas, type ParteDe } from './partes';
@@ -349,7 +349,7 @@ export function linhaDaConta(c: ContaDin, k: string, a: Valor, p: Pagamento | un
   const estado: 'atrasado' | 'hoje' | 'normal' = atrasada ? 'atrasado' : !paga(p) && venc <= somarDias(hoje, 1) ? 'hoje' : 'normal';
   const quando = paga(p)
     ? membros.length > 1 ? `paga por ${nome(p!.paid_by)}` : 'paga'
-    : atrasada ? (k.slice(0, 7) !== hoje.slice(0, 7) ? `venceu ${venc.slice(8)}/${venc.slice(5, 7)}` : `venceu dia ${dia}`)
+    : atrasada ? textoVenceu(venc, hoje)
       : venc === hoje ? 'vence hoje' : venc === somarDias(hoje, 1) ? 'vence amanhã' : `vence dia ${dia}`;
   const quem = !paga(p) && c.assigned_to && !c.private && membros.some(m => m.user_id === c.assigned_to) ? (c.assigned_to === eu ? 'para você' : `${nome(c.assigned_to)} paga`) : '';
   const mais = paga(p) ? '' : ehDividida(c) ? 'dividida' : quem || (c.installments ? `parcela ${parcelaNo(c, k)}/${c.installments}` : !c.recurring ? 'só este mês' : c.yearly ? 'todo ano' : a.nada && c.variable ? 'valor quando chegar' : a.fatura ? `${a.fatura} ${a.fatura === 1 ? 'gasto' : 'gastos'} na fatura` : '');
@@ -457,6 +457,11 @@ export function extratoDoMes(d: DadosDinheiro, M: Mes, eu: string) {
 }
 
 /* "Outro dia": o dia escrito (15/10 ou 15/10/2026); sem o ano, o último 15/10 até hoje */
+/* o dia do gasto novo: hoje; aberto num mês que já passou, o último dia dele (preencher os meses de antes, Gus 01/11) */
+export function diaDoGastoNovo(mes: string | undefined, hoje: string) {
+  if (!mes || mes.slice(0, 7) >= hoje.slice(0, 7)) return hoje;
+  return `${mes.slice(0, 8)}${String(diasNoMes(mes)).padStart(2, '0')}`;
+}
 export function lerDia(t: string, hoje: string) {
   const m = t.trim().match(/^(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{2,4}))?$/);
   if (!m) return null;

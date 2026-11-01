@@ -15,7 +15,8 @@
       },
       "usesAppleSignIn": true,
       "infoPlist": {
-        "CFBundleDevelopmentRegion": "pt-BR"
+        "CFBundleDevelopmentRegion": "pt-BR",
+        "GADNativeAdValidatorEnabled": false
       },
       "appleTeamId": "7TM5LPN2KV",
       "associatedDomains": [
@@ -85,11 +86,110 @@
             }
           },
           {
-            "name": "Sol",
-            "ios": "./assets/images/icones/sol.png",
+            "name": "SuaveIndigo",
+            "ios": "./assets/images/icones/suaveindigo.png",
             "android": {
-              "foregroundImage": "./assets/images/icones/sol-frente.png",
-              "backgroundImage": "./assets/images/icones/sol-fundo.png",
+              "foregroundImage": "./assets/images/icones/suaveindigo-frente.png",
+              "backgroundImage": "./assets/images/icones/suave-fundo.png",
+              "monochromeImage": "./assets/images/android-icon-monochrome.png"
+            }
+          },
+          {
+            "name": "SuaveVerde",
+            "ios": "./assets/images/icones/suaveverde.png",
+            "android": {
+              "foregroundImage": "./assets/images/icones/suaveverde-frente.png",
+              "backgroundImage": "./assets/images/icones/suave-fundo.png",
+              "monochromeImage": "./assets/images/android-icon-monochrome.png"
+            }
+          },
+          {
+            "name": "SuaveRosa",
+            "ios": "./assets/images/icones/suaverosa.png",
+            "android": {
+              "foregroundImage": "./assets/images/icones/suaverosa-frente.png",
+              "backgroundImage": "./assets/images/icones/suave-fundo.png",
+              "monochromeImage": "./assets/images/android-icon-monochrome.png"
+            }
+          },
+          {
+            "name": "SuaveAzul",
+            "ios": "./assets/images/icones/suaveazul.png",
+            "android": {
+              "foregroundImage": "./assets/images/icones/suaveazul-frente.png",
+              "backgroundImage": "./assets/images/icones/suave-fundo.png",
+              "monochromeImage": "./assets/images/android-icon-monochrome.png"
+            }
+          },
+          {
+            "name": "SuaveVioleta",
+            "ios": "./assets/images/icones/suavevioleta.png",
+            "android": {
+              "foregroundImage": "./assets/images/icones/suavevioleta-frente.png",
+              "backgroundImage": "./assets/images/icones/suave-fundo.png",
+              "monochromeImage": "./assets/images/android-icon-monochrome.png"
+            }
+          },
+          {
+            "name": "SuaveGrafite",
+            "ios": "./assets/images/icones/suavegrafite.png",
+            "android": {
+              "foregroundImage": "./assets/images/icones/suavegrafite-frente.png",
+              "backgroundImage": "./assets/images/icones/suave-fundo.png",
+              "monochromeImage": "./assets/images/android-icon-monochrome.png"
+            }
+          },
+          {
+            "name": "Indigo",
+            "ios": "./assets/images/icones/indigo.png",
+            "android": {
+              "foregroundImage": "./assets/images/icones/indigo-frente.png",
+              "backgroundColor": "#545CE7",
+              "monochromeImage": "./assets/images/android-icon-monochrome.png"
+            }
+          },
+          {
+            "name": "Verde",
+            "ios": "./assets/images/icones/verde.png",
+            "android": {
+              "foregroundImage": "./assets/images/icones/verde-frente.png",
+              "backgroundColor": "#1F8A7A",
+              "monochromeImage": "./assets/images/android-icon-monochrome.png"
+            }
+          },
+          {
+            "name": "Rosa",
+            "ios": "./assets/images/icones/rosa.png",
+            "android": {
+              "foregroundImage": "./assets/images/icones/rosa-frente.png",
+              "backgroundColor": "#C96480",
+              "monochromeImage": "./assets/images/android-icon-monochrome.png"
+            }
+          },
+          {
+            "name": "Azul",
+            "ios": "./assets/images/icones/azul.png",
+            "android": {
+              "foregroundImage": "./assets/images/icones/azul-frente.png",
+              "backgroundColor": "#0570A5",
+              "monochromeImage": "./assets/images/android-icon-monochrome.png"
+            }
+          },
+          {
+            "name": "Violeta",
+            "ios": "./assets/images/icones/violeta.png",
+            "android": {
+              "foregroundImage": "./assets/images/icones/violeta-frente.png",
+              "backgroundColor": "#874FBD",
+              "monochromeImage": "./assets/images/android-icon-monochrome.png"
+            }
+          },
+          {
+            "name": "Grafite",
+            "ios": "./assets/images/icones/grafite.png",
+            "android": {
+              "foregroundImage": "./assets/images/icones/grafite-frente.png",
+              "backgroundColor": "#656A76",
               "monochromeImage": "./assets/images/android-icon-monochrome.png"
             }
           },
@@ -103,42 +203,135 @@
             }
           },
           {
-            "name": "Indigo",
-            "ios": "./assets/images/icones/indigo.png",
+            "name": "NoiteAzul",
+            "ios": "./assets/images/icones/noiteazul.png",
             "android": {
-              "foregroundImage": "./assets/images/icones/indigo-frente.png",
-              "backgroundColor": "#501BE3",
+              "foregroundImage": "./assets/images/icones/noiteazul-frente.png",
+              "backgroundImage": "./assets/images/icones/noite-fundo.png",
               "monochromeImage": "./assets/images/android-icon-monochrome.png"
             }
           },
           {
-            "name": "Magenta",
-            "ios": "./assets/images/icones/magenta.png",
+            "name": "NoiteVioleta",
+            "ios": "./assets/images/icones/noitevioleta.png",
             "android": {
-              "foregroundImage": "./assets/images/icones/magenta-frente.png",
-              "backgroundColor": "#A8248F",
-              "monochromeImage": "./assets/images/android-icon-monochrome.png"
-            }
-          },
-          {
-            "name": "Ameixa",
-            "ios": "./assets/images/icones/ameixa.png",
-            "android": {
-              "foregroundImage": "./assets/images/icones/ameixa-frente.png",
-              "backgroundColor": "#4D0F66",
-              "monochromeImage": "./assets/images/android-icon-monochrome.png"
-            }
-          },
-          {
-            "name": "Laranja",
-            "ios": "./assets/images/icones/laranja.png",
-            "android": {
-              "foregroundImage": "./assets/images/icones/laranja-frente.png",
-              "backgroundColor": "#FF9129",
+              "foregroundImage": "./assets/images/icones/noitevioleta-frente.png",
+              "backgroundImage": "./assets/images/icones/noite-fundo.png",
               "monochromeImage": "./assets/images/android-icon-monochrome.png"
             }
           }
         ]
+      ],
+      [
+        "./plugins/widgets-abrem-o-app.js",
+        {
+          "widgets": [
+            "Hoje",
+            "Habito",
+            "Compras",
+            "Dinheiro"
+          ]
+        }
+      ],
+      [
+        "expo-widgets",
+        {
+          "enableAndroid": true,
+          "widgets": [
+            {
+              "name": "Hoje",
+              "displayName": "Hoje",
+              "description": "O que você faz hoje: o que venceu, o que tem hora e o resto do dia.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "systemLarge",
+                  "accessoryCircular",
+                  "accessoryRectangular",
+                  "accessoryInline"
+                ],
+                "initialLayout": "./src/widgets/ios.tsx"
+              },
+              "android": {
+                "targetCellWidth": 4,
+                "targetCellHeight": 2,
+                "resizeMode": "both",
+                "initialLayout": "./src/widgets/android.tsx"
+              }
+            },
+            {
+              "name": "Habito",
+              "displayName": "Hábitos",
+              "description": "O anel do hábito que falta hoje e os outros de hoje.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryCircular",
+                  "accessoryRectangular",
+                  "accessoryInline"
+                ],
+                "initialLayout": "./src/widgets/ios.tsx"
+              },
+              "android": {
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "resizeMode": "both",
+                "initialLayout": "./src/widgets/android.tsx"
+              }
+            },
+            {
+              "name": "Compras",
+              "displayName": "Compras",
+              "description": "A lista do mercado que a casa vê.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "systemLarge",
+                  "accessoryRectangular",
+                  "accessoryInline"
+                ],
+                "initialLayout": "./src/widgets/ios.tsx"
+              },
+              "android": {
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "resizeMode": "both",
+                "initialLayout": "./src/widgets/android.tsx"
+              }
+            },
+            {
+              "name": "Dinheiro",
+              "displayName": "Dinheiro",
+              "description": "Quanto falta pagar no mês e a conta que vence primeiro.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryRectangular",
+                  "accessoryInline"
+                ],
+                "initialLayout": "./src/widgets/ios.tsx"
+              },
+              "android": {
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "resizeMode": "both",
+                "initialLayout": "./src/widgets/android.tsx"
+              }
+            }
+          ]
+        }
+      ],
+      [
+        "react-native-google-mobile-ads",
+        {
+          "iosAppId": "ca-app-pub-8439643460318091~2436498516",
+          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "delayAppMeasurementInit": true
+        }
       ]
     ],
     "experiments": {

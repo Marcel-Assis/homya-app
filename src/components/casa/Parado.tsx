@@ -33,7 +33,7 @@ export function TarefasDoParado() {
           <Avatar nome={ps[0].display_name} tamanho={32} foto={ps[0].photo} emoji={ps[0].avatar} />
         ) : (
           <View className="w-8 items-center">
-            <Icone icone={Users} tamanho={20} />
+            <Icone icone={Users} tamanho={20} cor="destaque" />
           </View>
         )}
         <View className="flex-1">

@@ -1,5 +1,6 @@
 /* O convite para a casa: o link (homya.app/?convite=CÓDIGO, que o PWA e o app abrem direto na casa) pela folha de compartilhar do
-   aparelho, ou copiado. Logo depois de criar a casa, a janela "Casa criada!" pede o convite uma vez (SHEETS.invitenow do PWA). */
+   aparelho, ou copiado. Logo depois de criar a casa, a janela "Casa criada!" pede o convite uma vez (SHEETS.invitenow do PWA).
+   A mesma janela abre quando a pessoa pede (o "Me mostre" do Próximo passo, a busca e a Ajuda: /casa?abrir=convite). */
 import { useCallback, useEffect, useState } from 'react';
 import { Share } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
@@ -11,10 +12,16 @@ import { useSessao } from './sessao';
 
 const PEDIR = 'homya-convidar';
 let ouvir: ((id: string | null) => void) | null = null;
+let ouvirPedido: ((v: boolean) => void) | null = null;
 /* a casa acabou de ser criada (e não é de quem mora sozinho): a janela abre uma vez */
 export function pedirConvite(casaId: string) {
   gravar(PEDIR, casaId);
   ouvir?.(casaId);
+}
+
+/* a pessoa pediu para convidar: a janela abre por cima da tela onde ela está (fica só na memória) */
+export function abrirConvite() {
+  ouvirPedido?.(true);
 }
 
 export function useConvite() {
@@ -40,19 +47,24 @@ export function useConvite() {
   return { codigo, link, mandar, copiar };
 }
 
-/* a janela "Casa criada!": aberta enquanto a casa aberta é a que pediu o convite e ainda não tem mais ninguém */
+/* a janela "Casa criada!": aberta enquanto a casa aberta é a que pediu o convite e ainda não tem mais ninguém;
+   ou "Convidar para a casa", quando a pessoa pediu (abrirConvite) */
 export function useConvidarAgora() {
   const { casa } = useSessao();
   const { dados } = useDados();
   const [pedida, setPedida] = useState<string | null>(null);
+  const [pedido, setPedido] = useState(false);
   useEffect(() => {
     ler<string | null>(PEDIR, null).then(setPedida);
     ouvir = setPedida;
-    return () => void (ouvir = null);
+    ouvirPedido = setPedido;
+    return () => void ((ouvir = null), (ouvirPedido = null));
   }, []);
   const fechar = useCallback(() => {
     setPedida(null);
+    setPedido(false);
     gravar(PEDIR, null);
   }, []);
-  return { aberta: !!casa && pedida === casa.id && dados.membros.length < 2, fechar };
+  const criada = !!casa && pedida === casa.id && dados.membros.length < 2;
+  return { aberta: criada || (!!casa && pedido), criada, fechar };
 }

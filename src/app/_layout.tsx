@@ -16,7 +16,7 @@ import {
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { AvisoProvider } from '@/components/ui';
+import { AvisoProvider, BarraDoTeclado } from '@/components/ui';
 import { useConviteDoLink } from '@/dados/conviteLink';
 import { SessaoProvider, useSessao } from '@/dados/sessao';
 import { useMedirUso } from '@/dados/uso';
@@ -50,6 +50,7 @@ function Portao() {
           <Stack.Screen name="(abas)" />
         </Stack.Protected>
       </Stack>
+      <BarraDoTeclado />
     </>
   );
 }

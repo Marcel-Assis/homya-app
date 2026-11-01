@@ -27,6 +27,9 @@ export default function Entrar() {
   const [captcha, setCaptcha] = useState('');
   const [erroCaptcha, setErroCaptcha] = useState('');
   const [vezCaptcha, setVezCaptcha] = useState(0);
+  /* o erro do teste de robô só aparece depois do primeiro toque em Entrar (curadoria 01/11): antes, a pessoa via um erro sem
+     ter feito nada */
+  const [tentou, setTentou] = useState(false);
   const [erro, setErro] = useState<{ email?: string; senha?: string; geral?: string; social?: string }>({});
   const [aviso, setAviso] = useState('');
   const [enviando, setEnviando] = useState<'' | 'senha' | 'apple' | 'google' | 'esqueci'>('');
@@ -41,6 +44,7 @@ export default function Entrar() {
   };
 
   const confere = () => {
+    setTentou(true);
     const e: typeof erro = {};
     if (!emailOk(email)) e.email = 'Escreva o e-mail inteiro, como nome@exemplo.com.';
     if (senha.length < 6) e.senha = 'A senha tem pelo menos 6 caracteres.';
@@ -62,6 +66,7 @@ export default function Entrar() {
 
   const esqueci = async () => {
     setAviso('');
+    setTentou(true);
     if (!emailOk(email)) return setErro({ email: 'Escreva o seu e-mail para receber o link de nova senha.' });
     setEnviando('esqueci');
     const r = await esqueciSenha(email.trim(), captcha || undefined);
@@ -151,7 +156,7 @@ export default function Entrar() {
           erro={erro.senha}
         />
         <Captcha key={vezCaptcha} aoResolver={aoCaptcha} aoErro={aoErroCaptcha} />
-        {erroCaptcha ? (
+        {erroCaptcha && tentou ? (
           <View className="-mt-2 mb-3">
             <Texto estilo="detalhe" tom="atrasado" accessibilityLiveRegion="polite">
               {fraseDoCaptcha(erroCaptcha)}

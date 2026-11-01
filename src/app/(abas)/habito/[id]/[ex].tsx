@@ -33,8 +33,8 @@ export default function PaginaExercicio() {
       {<PreviaPlus titulo="Recorde e melhor volume" motivo="Os recordes de cada exercício são do Homya Plus.">
         <View className="mb-6">
           <Blocos>
-            <Bloco className="w-[48.5%]" rotulo="Recorde" valor={rec ? `${fmt(rec)} kg` : '—'} detalhe="maior peso" quente />
-            <Bloco className="w-[48.5%]" rotulo="Melhor volume" valor={melhorVol ? `${fmt(Math.round(melhorVol))} kg` : '—'} detalhe="num treino" />
+            <Bloco className="w-[48.25%]" rotulo="Recorde" valor={rec ? `${fmt(rec)} kg` : '—'} detalhe="maior peso" quente />
+            <Bloco className="w-[48.25%]" rotulo="Melhor volume" valor={melhorVol ? `${fmt(Math.round(melhorVol))} kg` : '—'} detalhe="num treino" />
           </Blocos>
         </View>
       </PreviaPlus>}

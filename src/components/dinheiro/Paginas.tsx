@@ -1,11 +1,10 @@
 /* Peças das páginas dedicadas de Dinheiro (Gus, 25/10): a capa com o número que decide, o mês (‹ outubro ›) e a evolução dos
-   gastos (★ Homya Plus). Sem peça nova: Capa, Segmentado, Barras, Blocos e as travas do Plus (LinhaPlus, PreviaPlus). */
-import { Pressable, TextInput, View } from 'react-native';
-import { ChevronLeft, ChevronRight, Search } from 'lucide-react-native';
+   gastos (★ Homya Plus). Sem peça nova: Capa, Segmentado, Barras, Blocos e as travas do Plus (SetaMesAnterior, PreviaPlus). */
+import { Pressable, View } from 'react-native';
+import { ChevronRight, Search } from 'lucide-react-native';
 
-import { Barras, Bloco, Blocos, Capa, Grupo, Icone, Texto } from '@/components/ui';
-import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
-import { FRASE_HISTORICO } from '@/dados/regras/planos';
+import { Barras, Bloco, Blocos, Capa, Grupo, Icone, Texto, EntradaDeTexto } from '@/components/ui';
+import { PreviaPlus, SetaMesAnterior, useTravas } from '@/components/eu/Plus';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import type { Vista } from '@/dados/regras/dinheiro';
@@ -46,9 +45,7 @@ export function MesDaPagina({ k, aoMudar, desde }: { k: string; aoMudar: (k: str
   return (
     <>
       <View className="mb-3 flex-row items-center justify-between">
-        <Pressable accessibilityRole="button" accessibilityLabel="Mês anterior" disabled={!antes} onPress={() => aoMudar(somarMeses(k, -1))} className="min-h-toque min-w-toque items-center justify-center">
-          <Icone icone={ChevronLeft} tamanho={22} cor={antes ? undefined : 'muted-foreground'} />
-        </Pressable>
+        <SetaMesAnterior trancado={!!histDesde && k <= histDesde} pode={antes} aoTocar={() => aoMudar(somarMeses(k, -1))} />
         <Pressable accessibilityRole="button" accessibilityLabel="Voltar ao mês de hoje" disabled={k === agora} onPress={() => aoMudar(agora)} className="min-h-toque justify-center px-3">
           <Texto className="font-semi">{`${Maiuscula(nomeMes(k))} ${k.slice(0, 4)}`}</Texto>
         </Pressable>
@@ -56,7 +53,6 @@ export function MesDaPagina({ k, aoMudar, desde }: { k: string; aoMudar: (k: str
           <Icone icone={ChevronRight} tamanho={22} cor={depois ? undefined : 'muted-foreground'} />
         </Pressable>
       </View>
-      {histDesde && k <= histDesde ? <LinhaPlus titulo="Meses anteriores no Homya Plus" motivo={FRASE_HISTORICO} /> : null}
     </>
   );
 }
@@ -88,8 +84,8 @@ export function EvolucaoDosGastos({ k, vista, cat }: { k: string; vista: Vista; 
         </View>
       </Grupo>
       <Blocos>
-        <Bloco className="w-[48.5%]" rotulo={`Comparado a ${mesPassado}`} valor={`${X.dif > 0 ? '+' : X.dif < 0 ? '−' : ''}${brl(Math.abs(X.dif))}`} detalhe={X.dif > 0 ? 'a mais' : X.dif < 0 ? 'a menos' : 'igual'} />
-        <Bloco className="w-[48.5%]" rotulo="Por dia" valor={brl(X.porDia)} detalhe={`em ${nomeMes(k)}`} />
+        <Bloco className="w-[48.25%]" rotulo={`Comparado a ${mesPassado}`} valor={`${X.dif > 0 ? '+' : X.dif < 0 ? '−' : ''}${brl(Math.abs(X.dif))}`} detalhe={X.dif > 0 ? 'a mais' : X.dif < 0 ? 'a menos' : 'igual'} />
+        <Bloco className="w-[48.25%]" rotulo="Por dia" valor={brl(X.porDia)} detalhe={`em ${nomeMes(k)}`} />
       </Blocos>
       {X.subiu ? (
         <Texto estilo="detalhe" tom="suave" className="mb-4 px-2">
@@ -106,11 +102,11 @@ export function CampoBusca({ valor, aoMudar, dica, rotulo }: { valor: string; ao
   return (
     <View className="mb-4 min-h-[48px] flex-row items-center gap-2 rounded-full border border-input bg-card px-4">
       <Icone icone={Search} cor="muted-foreground" tamanho={18} />
-      <TextInput
+      <EntradaDeTexto
         value={valor}
         onChangeText={aoMudar}
         placeholder={dica}
-        placeholderTextColor={cores['muted-foreground']}
+        placeholderTextColor={cores.exemplo}
         accessibilityLabel={rotulo}
         returnKeyType="search"
         autoCorrect={false}

@@ -57,7 +57,7 @@ function Lista({ abrir, aoNota }: { abrir: (id: string) => void; aoNota: () => v
       ) : (
         <>
           {acabando.length > 1 ? (
-            <View className="mb-6 overflow-hidden flex-row items-center gap-3 rounded-lg border border-border bg-card p-4">
+            <View className="mb-6 overflow-hidden flex-row items-center gap-3 rounded-[20px] bg-card p-4">
               <FioDoAlto quente />
               <View className="flex-1">
                 <Texto className="font-semi">{`${acabando.length} produtos acabando`}</Texto>

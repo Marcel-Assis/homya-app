@@ -5,13 +5,15 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Camera, Check, CircleCheck, CircleUser, Flame, Gift, Image as ImageIcon, Lock, Sparkles, Star, Tag, Trophy, ChevronRight } from 'lucide-react-native';
+import { Camera, Check, CircleCheck, Play, CircleUser, Flame, Gift, Image as ImageIcon, Lock, Sparkles, Star, Tag, Trophy, ChevronRight } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { Barra, Botao, Campo, FioDoAlto, Grupo, Icone, Janela, Linha, Texto, useAviso } from '@/components/ui';
+import { Barra, Botao, Campo, FioDoAlto, Grupo, Icone, Janela, Linha, Texto, useAviso, Divisoria } from '@/components/ui';
 import { useSessao } from '@/dados/sessao';
 import { useTrocarFoto } from '@/dados/foto';
 import { usePerfil } from '@/dados/perfil';
+import { usePremio } from '@/dados/premios';
+import { fraseDaSurpresaDoVideo, VIDEOS_DA_SURPRESA } from '@/dados/regras/premios';
 import {
   barraDaSurpresa,
   bordaDe,
@@ -44,7 +46,7 @@ export function CartaoPerfil({ aoAbrir }: { aoAbrir: () => void }) {
       accessibilityLabel={`${casa.display_name}${jogo ? `, nível ${L.n}, ${tituloDe(ctx, ctx.eu)}` : ''}. Abrir o perfil`}
       onPress={aoAbrir}
       /* num grupo, como o cartão do Apple ID nos Ajustes do iPhone: o avatar dentro da margem e o › de que abre */
-      className="mb-6 flex-row items-center gap-4 rounded-lg border border-border bg-card p-4 active:bg-accent">
+      className="mb-6 flex-row items-center gap-4 rounded-[20px] bg-card p-4 active:bg-accent">
       <Avatar nome={casa.display_name} tamanho={60} borda={jogo ? bordaDe(ctx, ctx.eu) : null} foto={fotoDe(ctx)} emoji={emojiDe(ctx)} />
       <View className="flex-1">
         <Texto estilo="titulo" numberOfLines={1}>
@@ -203,6 +205,7 @@ export function PaginaBordas() {
   const { ctx, salvarTituloBorda, abrirSurpresa } = usePerfil();
   const aviso = useAviso();
   const [abrindo, setAbrindo] = useState<Abrindo>(null);
+  const premio = usePremio();
   if (!casa || !ctx) return null;
   const atual = bordaDe(ctx, ctx.eu);
   const usar = (k: number) => {
@@ -215,7 +218,29 @@ export function PaginaBordas() {
     setAbrindo('abrindo');
     setAbrindo(await abrirSurpresa());
   };
-  return <Bordas ctx={ctx} nome={casa.display_name} atual={atual} abrindo={abrindo} aoAbrir={abrir} aoUsar={usar} aoFecharSurpresa={() => setAbrindo(null)} />;
+  /* no Grátis, a barra da surpresa enche com vídeos (no Plus, com o uso) */
+  const abrirDoVideo = async () => {
+    setAbrindo('abrindo');
+    setAbrindo(await premio.abrir());
+  };
+  const verVideo = async () => {
+    setAbrindo('abrindo');
+    const r = await premio.verVideo();
+    setAbrindo('erro' in r ? r : null);
+  };
+  return (
+    <Bordas
+      ctx={ctx}
+      nome={casa.display_name}
+      atual={atual}
+      abrindo={abrindo}
+      aoAbrir={abrir}
+      aoUsar={usar}
+      aoFecharSurpresa={() => setAbrindo(null)}
+      video={premio.modo === 'video' ? { feitos: premio.videos, abriuHoje: premio.abriuHoje, aoVer: verVideo, aoAbrir: abrirDoVideo } : null}
+      plusVideo={premio.modo === 'plus' && premio.temVideo ? { feitos: premio.videos, aoVer: verVideo, aoAbrir: abrirDoVideo } : null}
+    />
+  );
 }
 
 const fotoDe = (c: CtxPerfil) => c.membros.find(m => m.user_id === c.eu)?.photo ?? null;
@@ -256,6 +281,8 @@ function Bordas({
   aoAbrir,
   aoUsar,
   aoFecharSurpresa,
+  video,
+  plusVideo,
 }: {
   ctx: CtxPerfil;
   nome: string;
@@ -264,17 +291,37 @@ function Bordas({
   aoAbrir: () => void;
   aoUsar: (k: number) => void;
   aoFecharSurpresa: () => void;
+  video?: { feitos: number; abriuHoje: boolean; aoVer: () => void; aoAbrir: () => void } | null;
+  /* no Plus, a barra enche com o uso e, se a pessoa quiser, também com vídeo (Gus, 01/11): cada vídeo vale um terço */
+  plusVideo?: { feitos: number; aoVer: () => void; aoAbrir: () => void } | null;
 }) {
   const C = catalogo(ctx, ctx.eu),
     seus = C.filter(b => b.on),
     prox = C.filter(b => !b.on && b.grupo !== 'presente'),
     naSurpresa = GIFT_BORDERS.length - (ctx.presente?.owned.length ?? 0);
-  const S = barraDaSurpresa(ctx);
+  /* a barra: no Plus (e sem vídeo), os pontos do uso; no Grátis, os vídeos de hoje */
+  const P0 = barraDaSurpresa(ctx);
+  const doVideo = plusVideo ? Math.round((plusVideo.feitos * GIFT_GOAL) / VIDEOS_DA_SURPRESA) : 0;
+  const P = doVideo ? { ...P0, pts: P0.pts + doVideo, pronta: !P0.abriuHoje && P0.pts + doVideo >= GIFT_GOAL } : P0;
+  const S = video
+    ? { pts: video.feitos, meta: VIDEOS_DA_SURPRESA, unidade: 'vídeos', abriuHoje: video.abriuHoje, pronta: !video.abriuHoje && video.feitos >= VIDEOS_DA_SURPRESA, frase: fraseDaSurpresaDoVideo(video.feitos, video.abriuHoje) }
+    : {
+        pts: P.pts,
+        meta: GIFT_GOAL,
+        unidade: 'pontos',
+        abriuHoje: P.abriuHoje,
+        pronta: P.pronta,
+        frase: P.abriuHoje
+          ? 'Você já abriu a de hoje. A próxima abre amanhã.'
+          : P.pronta
+            ? 'Pronta para abrir.'
+            : `Hoje: ${P.hoje} de ${GIFT_DAY}. Cada parte do app que você usa no dia (tarefas, compras, contas, hábitos) vale ${GIFT_STEP}.`,
+      };
   return (
     <>
       {/* a surpresa do dia: a barra, ou o que saiu */}
       {ctx.presente ? (
-        <View className="mb-6 overflow-hidden rounded-lg border border-border bg-card p-4">
+        <View className="mb-6 overflow-hidden rounded-[20px] bg-card p-4">
           <FioDoAlto quente />
           {abrindo && abrindo !== 'abrindo' && 'k' in abrindo ? (
             <View className="items-center gap-2" accessibilityLiveRegion="polite">
@@ -296,32 +343,37 @@ function Bordas({
           ) : (
             <>
               <View className="mb-2 flex-row items-center gap-2">
-                <Icone icone={Gift} tamanho={18} />
+                <Icone icone={Gift} tamanho={18} cor="destaque" />
                 <Texto className="flex-1 font-semi">Surpresa do dia</Texto>
-                <Texto estilo="detalhe" tom="suave">{`${Math.min(S.pts, GIFT_GOAL)} de ${GIFT_GOAL}`}</Texto>
+                <Texto estilo="detalhe" tom="suave">{`${Math.min(S.pts, S.meta)} de ${S.meta}`}</Texto>
               </View>
-              <Barra pct={S.pts / GIFT_GOAL} rotulo={`${S.pts} de ${GIFT_GOAL} pontos da surpresa`} />
+              <Barra pct={S.pts / S.meta} rotulo={`${S.pts} de ${S.meta} ${S.unidade} da surpresa`} />
               <Texto estilo="detalhe" tom="suave" className="mt-2">
-                {S.abriuHoje
-                  ? 'Você já abriu a de hoje. A próxima abre amanhã.'
-                  : S.pronta
-                    ? 'Pronta para abrir.'
-                    : `Hoje: ${S.hoje} de ${GIFT_DAY}. Cada parte do app que você usa no dia (tarefas, compras, contas, hábitos) vale ${GIFT_STEP}.`}
+                {S.frase}
               </Texto>
               {abrindo && abrindo !== 'abrindo' && 'erro' in abrindo ? (
                 <Texto estilo="detalhe" tom="atrasado" className="mt-2">
                   {abrindo.erro}
                 </Texto>
               ) : null}
-              {S.pronta ? <Botao titulo={abrindo === 'abrindo' ? 'Abrindo…' : 'Abrir a surpresa'} enviando={abrindo === 'abrindo'} className="mt-3" onPress={aoAbrir} /> : null}
+              {S.pronta ? (
+                <Botao titulo={abrindo === 'abrindo' ? 'Abrindo…' : 'Abrir a surpresa'} enviando={abrindo === 'abrindo'} className="mt-3" onPress={video ? video.aoAbrir : plusVideo ? plusVideo.aoAbrir : aoAbrir} />
+              ) : (video || plusVideo) && !S.abriuHoje ? (
+                <>
+                  <Botao titulo="Ver um vídeo" tipo="contorno" icone={Play} enviando={abrindo === 'abrindo'} className="mt-3" onPress={(video ?? plusVideo)!.aoVer} />
+                  {plusVideo ? (
+                    <Texto estilo="detalhe" tom="suave" className="mt-2 text-center">
+                      Se quiser, cada vídeo enche um terço da barra.
+                    </Texto>
+                  ) : null}
+                </>
+              ) : null}
             </>
           )}
         </View>
       ) : null}
 
-      <Texto estilo="rotulo" tom="suave" className="mb-2 ml-2">
-        {`Suas bordas · ${seus.length}`}
-      </Texto>
+      <Divisoria titulo={`Suas bordas · ${seus.length}`} />
       <View className="mb-6 flex-row flex-wrap" accessibilityRole="radiogroup" accessibilityLabel="Suas bordas">
         {seus.map(b => (
           <Pressable
@@ -331,7 +383,7 @@ function Bordas({
             accessibilityLabel={`${b.nome}${b.rar ? `, ${b.rar}` : ''}`}
             onPress={() => aoUsar(b.k)}
             className="w-1/4 items-center gap-1.5 py-3 active:opacity-70">
-            <Avatar nome={nome} tamanho={44} borda={b.k} parado foto={fotoDe(ctx)} emoji={emojiDe(ctx)} />
+            <Avatar nome={nome} tamanho={44} borda={b.k} foto={fotoDe(ctx)} emoji={emojiDe(ctx)} />
             <View className="flex-row items-center gap-0.5">
               {b.k === atual ? <Icone icone={Check} tamanho={12} cor="primary" /> : null}
               <Texto estilo="detalhe" className={cn('text-micro', b.k === atual ? 'font-semi text-primary' : '')} numberOfLines={1}>
@@ -344,9 +396,7 @@ function Bordas({
 
       {prox.length ? (
         <>
-          <Texto estilo="rotulo" tom="suave" className="mb-2 ml-2">
-            {`Para liberar · ${prox.length}`}
-          </Texto>
+          <Divisoria titulo={`Para liberar · ${prox.length}`} />
           <View className="mb-6 flex-row flex-wrap">
             {prox.map(b => (
               <View key={b.k} accessible accessibilityLabel={`Borda para liberar: ${b.como}`} className="w-1/4 items-center gap-1.5 px-1 py-3">

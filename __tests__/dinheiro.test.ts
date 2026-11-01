@@ -77,8 +77,8 @@ test('no mês que passou, a conta sem lançamento não conta', () => {
 test('a linha da conta: o estado e uma coisa só', () => {
   const m = base().membros;
   expect(linhaDaConta(conta('a', { due_day: 21 }), OUT, { v: 100, est: false }, undefined, H, EU, m)).toEqual({ detalhe: ['vence hoje'], estado: 'hoje' });
-  expect(linhaDaConta(conta('a', { due_day: 5, assigned_to: ELA }), OUT, { v: 100, est: false }, undefined, H, EU, m)).toEqual({ detalhe: ['venceu dia 5', 'Ana paga'], estado: 'atrasado' });
-  expect(linhaDaConta(conta('a', { installments: 10 }), OUT, { v: 100, est: false }, undefined, H, EU, m).detalhe).toEqual(['venceu dia 10', 'parcela 4/10']);
+  expect(linhaDaConta(conta('a', { due_day: 5, assigned_to: ELA }), OUT, { v: 100, est: false }, undefined, H, EU, m)).toEqual({ detalhe: ['venceu 05/10', 'Ana paga'], estado: 'atrasado' });
+  expect(linhaDaConta(conta('a', { installments: 10 }), OUT, { v: 100, est: false }, undefined, H, EU, m).detalhe).toEqual(['venceu 10/10', 'parcela 4/10']);
   expect(linhaDaConta(conta('a', { private: true }), OUT, { v: 100, est: false }, pg('a', OUT, 100, { paid_by: ELA }), H, EU, m).detalhe).toEqual(['paga por Ana', 'só eu']);
 });
 

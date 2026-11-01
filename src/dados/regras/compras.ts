@@ -93,7 +93,7 @@ export function ultimosPrecos(itens: ItemCompra[], compras: Compra[]) {
   const quando = new Map(compras.map(c => [c.id, c.purchased_on]));
   const out = new Map<string, { preco: number; dia: string; qtd: string | null }>();
   [...itens]
-    .filter(i => i.price != null && quando.has(i.purchase_id))
+    .filter(i => i.price != null && quando.has(i.purchase_id) && deProduto(i))
     .sort((a, b) => quando.get(b.purchase_id)!.localeCompare(quando.get(a.purchase_id)!))
     .forEach(i => {
       const k = chaveProduto(i.title);
@@ -179,6 +179,7 @@ export type Medida = { qtd: string; unidade: Unidade; embalagens: number };
 const numQ = (s: string) => parseFloat(String(s || '').replace(',', '.')) || 0;
 export const fmtQtd = (v: number) => String(Math.round(v * 1000) / 1000).replace('.', ',');
 const EMBALAGEM = ['g', 'ml', 'L']; // "2 × 700 g" são duas embalagens de 700 g; em un, kg e pct vira uma quantidade só
+export const ehEmbalagem = (u: Unidade) => EMBALAGEM.includes(u);
 
 /* o texto salvo → os campos; o que não é número com unidade ("1 maço") fica como está, sem unidade */
 export function lerMedida(q: string | null | undefined): Medida {
@@ -200,6 +201,23 @@ export function textoDaMedida(m: Medida) {
   const base = m.unidade ? `${n || '1'} ${m.unidade}` : n;
   return m.embalagens > 1 && EMBALAGEM.includes(m.unidade) ? `${m.embalagens} × ${base}` : base;
 }
+/* quantos pacotes iguais: só onde a conta é clara (500 g, 2 L, unidade ou sem medida); kg e texto solto ("1 maço") ficam como estão */
+export function contaPacotes(q: string | null): { base: Medida | null; n: number } | null {
+  if (!q) return { base: null, n: 1 };
+  const m = lerMedida(q);
+  if (ehEmbalagem(m.unidade)) return { base: { ...m, embalagens: 1 }, n: m.embalagens };
+  if (m.unidade === 'un' || m.unidade === 'pct') {
+    const n = Math.round(parseFloat(m.qtd.replace(',', '.')) || 1);
+    return n >= 1 ? { base: { qtd: '1', unidade: m.unidade, embalagens: 1 }, n } : null;
+  }
+  return null;
+}
+export const textoDosPacotes = (base: Medida | null, n: number, original: string | null) => {
+  if (!base) return n > 1 ? `${n} un` : original;
+  if (ehEmbalagem(base.unidade)) return textoDaMedida({ ...base, embalagens: n });
+  return `${fmtQtd(n)} ${base.unidade}`;
+};
+
 /* o − e o + da quantidade: meio kg ou meio litro, 100 g ou ml, uma unidade */
 export const passoDa = (u: Unidade) => (u === 'kg' || u === 'L' ? 0.5 : u === 'g' || u === 'ml' ? 100 : 1);
 export function somarQtd(m: Medida, sinal: 1 | -1): Medida {
@@ -246,6 +264,9 @@ export function ultimoNaMedida(ultimo: { preco: number; qtd: string | null } | u
 
 /* ---------- Outras listas (shop-outras.js do PWA) ---------- */
 export const listasOutras = (os: OutroItem[]) => [...new Set(os.map(o => o.list))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+/* as listas só suas (Quem vê: Só eu), que moram também no Eu (Minhas listas): o nome e quantos itens faltam comprar */
+export const minhasListas = (os: OutroItem[], eu: string | null) =>
+  listasOutras(os.filter(o => o.private && o.created_by === eu)).map(l => ({ lista: l, falta: os.filter(o => o.list === l && !o.done).length }));
 /* a lista escrita pela pessoa vale com o nome que a casa já usa ("farmacia" entra em "Farmácia") */
 export const nomeDaLista = (nome: string, os: OutroItem[]) => {
   const n = nome.replace(/\s+/g, ' ').trim().slice(0, 24);
@@ -272,7 +293,7 @@ export function previsaoOutra(os: OutroItem[], lista: string, precos: ReturnType
 }
 
 /* ---------- Preços: o que a casa já comprou, e quanto pagou em cada vez ---------- */
-export type Vez = { dia: string; loja: string | null; qtd: string | null; preco: number; marca: string | null };
+export type Vez = { dia: string; loja: string | null; qtd: string | null; preco: number; marca: string | null; visto?: boolean };
 export type Produto = { chave: string; titulo: string; vezes: Vez[]; menor: number; media: number };
 /* os produtos com preço, do comprado por último para o mais antigo; a busca acha pelo começo de qualquer palavra, sem acento */
 export function produtos(itens: ItemCompra[], compras: Compra[], busca = ''): Produto[] {
@@ -280,7 +301,7 @@ export function produtos(itens: ItemCompra[], compras: Compra[], busca = ''): Pr
   const q = chaveProduto(busca);
   const g = new Map<string, { titulo: string; vezes: Vez[] }>();
   itens
-    .filter(i => i.price != null && ida.has(i.purchase_id))
+    .filter(i => i.price != null && ida.has(i.purchase_id) && deProduto(i))
     .sort((a, b) => ida.get(b.purchase_id)!.purchased_on.localeCompare(ida.get(a.purchase_id)!.purchased_on))
     .forEach(i => {
       const k = chaveProduto(i.title);
@@ -449,11 +470,14 @@ export function moverSecao(seq: number[], i: number, d: -1 | 1) {
 }
 
 /* ---------- Enviar a lista (shopListText do PWA): por seção do mercado, para quem não tem o Homya ---------- */
-export function textoDaLista(lista: ItemLista[], escolhas: Record<string, string>, seq: number[] | undefined, casa: string | null) {
+/* convite: o código da casa; o rodapé leva o link que abre o convite (curadoria 01/11, aprovado pelo Gus: a lista que vai pelo
+   WhatsApp é a porta para quem mora junto entrar). Sem código (morando sozinho), o link do site */
+export function textoDaLista(lista: ItemLista[], escolhas: Record<string, string>, seq: number[] | undefined, casa: string | null, convite: string | null = null) {
   const falta = lista.filter(i => !i.checked);
   if (!falta.length) return '';
   const secs = porSecao(falta, escolhas, seq).map(g => `*${g.secao.nome}*\n${g.itens.map(i => `• ${i.title}${i.quantity ? ` (${i.quantity})` : ''}`).join('\n')}`);
-  return `Lista de compras${casa ? ` · ${casa}` : ''}\n\n${secs.join('\n\n')}\n\n_Enviada pelo Homya_`;
+  const link = convite ? `Marque o que comprou no app:\nhttps://homya.app/?convite=${encodeURIComponent(convite)}` : 'https://homya.app';
+  return `Lista de compras${casa ? ` · ${casa}` : ''}\n\n${secs.join('\n\n')}\n\n_Enviada pelo Homya_\n${link}`;
 }
 
 /* ---------- Colar uma lista (shareLines do PWA): a do WhatsApp, a de outro app ou a que o Homya envia ----------
@@ -494,8 +518,8 @@ export function porMedida(preco: number, qtd: string | null) {
 }
 type Vista = { loja: string; k: string; v: number; marca: string | null; dia: string };
 /* o último de cada mercado; se uma marca foi comprada em dois mercados ou mais, compara essa marca */
-function ultimoPorLoja(rows: Vista[]) {
-  const qualquer = new Map<string, Vista>(), porMarca = new Map<string, Map<string, Vista>>();
+function ultimoPorLoja<T extends Vista>(rows: T[]) {
+  const qualquer = new Map<string, T>(), porMarca = new Map<string, Map<string, T>>();
   rows.forEach(r => {
     if (!qualquer.has(r.k)) qualquer.set(r.k, r);
     if (r.marca) {
@@ -504,11 +528,11 @@ function ultimoPorLoja(rows: Vista[]) {
       if (!porMarca.get(b)!.has(r.k)) porMarca.get(b)!.set(r.k, r);
     }
   });
-  let melhor: Map<string, Vista> | null = null;
+  let melhor: Map<string, T> | null = null;
   porMarca.forEach(m => {
     if (m.size >= 2 && (!melhor || m.size > melhor.size)) melhor = m;
   });
-  if (melhor) (melhor as Map<string, Vista>).forEach((r, k) => qualquer.set(k, r));
+  if (melhor) (melhor as Map<string, T>).forEach((r, k) => qualquer.set(k, r));
   return qualquer;
 }
 export const MIN_PRODUTOS_LOJA = 3;
@@ -523,7 +547,7 @@ export function ondeMaisBarato(compras: Compra[], itens: ItemCompra[], hoje: str
   });
   const grupos = new Map<string, { titulo: string; rows: Vista[] }>();
   [...itens]
-    .filter(i => i.price != null && ida.get(i.purchase_id)?.store && ida.get(i.purchase_id)!.purchased_on >= desde)
+    .filter(i => i.price != null && deProduto(i) && ida.get(i.purchase_id)?.store && ida.get(i.purchase_id)!.purchased_on >= desde)
     .sort((a, b) => ida.get(b.purchase_id)!.purchased_on.localeCompare(ida.get(a.purchase_id)!.purchased_on))
     .forEach(i => {
       const c = ida.get(i.purchase_id)!, pm = porMedida(Number(i.price), i.quantity), g = chaveProduto(i.title) + '|' + pm.ck;
@@ -554,12 +578,109 @@ export function ondeMaisBarato(compras: Compra[], itens: ItemCompra[], hoje: str
 export function precoPorLoja(vezes: Vez[]) {
   const rows = vezes.filter(v => v.loja).map(v => {
     const pm = porMedida(v.preco, v.qtd);
-    return { loja: v.loja!, k: chaveLoja(v.loja) + '', v: pm.v, suf: pm.suf, ck: pm.ck, marca: v.marca, dia: v.dia };
+    return { loja: v.loja!, k: chaveLoja(v.loja) + '', v: pm.v, suf: pm.suf, ck: pm.ck, marca: v.marca, dia: v.dia, visto: !!v.visto };
   });
   const ck = rows[0]?.ck, mesma = rows.filter(r => r.ck === ck);
   const m = ultimoPorLoja(mesma);
   if (m.size < 2) return [];
   return [...m.values()].sort((a, b) => a.v - b.v).map(r => ({ ...r, suf: mesma[0].suf }));
+}
+
+/* ---------- Registrar compra (Gus 01/11): a compra que a pessoa já sabe quanto foi, sem o modo mercado ----------
+   "Só o total" grava uma linha com este nome e o valor; o que saiu da lista entra junto, sem preço. Ela não é um
+   produto: fica fora dos preços, da comparação entre mercados, do ritmo e do "repetir" */
+export const TOTAL_DA_COMPRA = 'Total da compra';
+export const ehTotal = (t: string) => chaveProduto(t) === chaveProduto(TOTAL_DA_COMPRA);
+export const deProduto = <T extends { title: string }>(i: T) => !ehTotal(i.title);
+/* o total de quem marcou item por item: o que tem preço */
+export const somaDoRegistro = (its: { price: number | null }[]) => Math.round(its.reduce((s, i) => s + (i.price ?? 0), 0) * 100) / 100;
+/* pôr preço num item de uma compra registrada pelo total: o total da compra continua o que a pessoa pagou, então a linha
+   do total desconta a diferença (nunca abaixo de zero). Devolve o novo valor da linha do total, ou null quando não há */
+export function totalQueSobra(itens: ItemCompra[], pid: string, itemId: string, preco: number | null) {
+  const t = itens.find(i => i.purchase_id === pid && ehTotal(i.title));
+  if (!t || t.id === itemId) return null;
+  const antes = itens.find(i => i.id === itemId)?.price ?? 0;
+  return Math.max(0, Math.round((Number(t.price ?? 0) - ((preco ?? 0) - Number(antes))) * 100) / 100);
+}
+
+/* ---------- Preço por mercado (Gus 01/11, como o "Store Prices" do AnyList, só com o que a casa já comprou) ---------- */
+export type PrecoNaLoja = { preco: number; dia: string; qtd: string | null; visto?: boolean };
+/* o preço visto num mercado sem ter comprado ali (store_prices, v168): uma linha por produto e mercado (pkey, skey) */
+export type PrecoVisto = { pkey: string; skey: string; title: string; store: string; price: number; quantity: string | null; seen_on: string };
+/* o último preço de cada produto em cada mercado: loja → produto → preço. O visto entra quando é do mesmo dia ou mais novo */
+export function precosPorLoja(itens: ItemCompra[], compras: Compra[], vistos: PrecoVisto[] = []) {
+  const ida = new Map(compras.map(c => [c.id, c]));
+  const out = new Map<string, Map<string, PrecoNaLoja>>();
+  [...itens]
+    .filter(i => i.price != null && ida.get(i.purchase_id)?.store && deProduto(i))
+    .sort((a, b) => ida.get(b.purchase_id)!.purchased_on.localeCompare(ida.get(a.purchase_id)!.purchased_on))
+    .forEach(i => {
+      const c = ida.get(i.purchase_id)!, k = chaveLoja(c.store), p = chaveProduto(i.title);
+      if (!out.has(k)) out.set(k, new Map());
+      if (!out.get(k)!.has(p)) out.get(k)!.set(p, { preco: Number(i.price), dia: c.purchased_on, qtd: i.quantity });
+    });
+  vistos.forEach(v => {
+    if (!out.has(v.skey)) out.set(v.skey, new Map());
+    const ja = out.get(v.skey)!.get(v.pkey);
+    if (!ja || v.seen_on >= ja.dia) out.get(v.skey)!.set(v.pkey, { preco: Number(v.price), dia: v.seen_on, qtd: v.quantity, visto: true });
+  });
+  return out;
+}
+/* o nome de cada mercado: o das compras e o dos preços vistos */
+export function nomesDasLojas(compras: Compra[], vistos: PrecoVisto[] = []) {
+  const m = new Map<string, string>();
+  compras.forEach(c => c.store && !m.has(chaveLoja(c.store)) && m.set(chaveLoja(c.store), c.store.trim()));
+  vistos.forEach(v => !m.has(v.skey) && m.set(v.skey, v.store));
+  return m;
+}
+/* um preço visto: as chaves que o banco guarda (o produto como na lista, o mercado sem acento) */
+export const chavesDoVisto = (titulo: string, loja: string) => ({ pkey: chaveProduto(titulo).slice(0, 80), skey: chaveLoja(loja) });
+/* os mercados que dá para comparar: com preço de 3 produtos ou mais, do mais frequente nos últimos 6 meses (até 4) */
+export function lojasParaComparar(compras: Compra[], porLoja: ReturnType<typeof precosPorLoja>, hoje: string, vistos: PrecoVisto[] = []) {
+  const desde = maisDias(hoje, -180), n = new Map<string, { k: string; nome: string; idas: number; ultima: string }>();
+  const conta = (k: string, nome: string, dia: string, ida: number) => {
+    if (!k || dia < desde || (porLoja.get(k)?.size ?? 0) < MIN_PRODUTOS_LOJA) return;
+    const o = n.get(k) ?? { k, nome, idas: 0, ultima: dia };
+    o.idas += ida;
+    if (dia > o.ultima) o.ultima = dia;
+    n.set(k, o);
+  };
+  compras.forEach(c => c.store && conta(chaveLoja(c.store), c.store.trim(), c.purchased_on, 1));
+  /* o mercado só de preços vistos também entra (depois dos que a casa frequenta) */
+  vistos.forEach(v => conta(v.skey, v.store, v.seen_on, 0));
+  return [...n.values()].sort((a, b) => b.idas - a.idas || b.ultima.localeCompare(a.ultima)).slice(0, 4);
+}
+/* o mesmo produto em dois mercados só se compara na mesma medida (o litro, o kg, a unidade) */
+function comparavel(a: PrecoNaLoja, b: PrecoNaLoja) {
+  const x = porMedida(a.preco, a.qtd), y = porMedida(b.preco, b.qtd);
+  return x.ck === y.ck ? [x.v, y.v] : null;
+}
+/* o item da lista num mercado: o preço de lá e, quando outro mercado (dos que se comparam) é mais barato, qual */
+export function precoDoItemNaLoja(titulo: string, k: string, porLoja: ReturnType<typeof precosPorLoja>, lojas: { k: string; nome: string }[]) {
+  const p = chaveProduto(titulo), aqui = porLoja.get(k)?.get(p) ?? null;
+  let melhor: { nome: string; preco: number } | null = null;
+  if (aqui)
+    lojas.forEach(l => {
+      const o = l.k !== k ? porLoja.get(l.k)?.get(p) : null, c = o && comparavel(o, aqui);
+      if (c && c[0] < c[1] * 0.99 && (!melhor || o!.preco < melhor.preco)) melhor = { nome: l.nome, preco: o!.preco };
+    });
+  return { aqui, melhor: melhor as { nome: string; preco: number } | null };
+}
+/* a previsão num mercado: o preço de lá, e o da última vez em qualquer lugar para o que nunca foi comprado ali;
+   "mais baratos aqui" conta os itens com preço ali e em outro mercado em que ali é o menor */
+export function previsaoNaLoja(lista: ItemLista[], k: string, porLoja: ReturnType<typeof precosPorLoja>, geral: ReturnType<typeof ultimosPrecos>, lojas: { k: string }[]) {
+  let total = 0, conhecidos = 0, aqui = 0, comparados = 0, baratos = 0;
+  lista.forEach(i => {
+    const p = chaveProduto(i.title), l = porLoja.get(k)?.get(p), g = geral.get(p);
+    if (l || g) (total += (l ?? g)!.preco), conhecidos++;
+    if (!l) return;
+    aqui++;
+    const outros = lojas.filter(x => x.k !== k).map(x => porLoja.get(x.k)?.get(p)).map(o => o && comparavel(o, l)).filter(Boolean) as number[][];
+    if (!outros.length) return;
+    comparados++;
+    if (outros.every(([o, a]) => a <= o + 0.005)) baratos++;
+  });
+  return { total: Math.round(total * 100) / 100, conhecidos, de: lista.length, aqui, comparados, baratos };
 }
 
 /* ---------- Em casa (STOCK do PWA): 2 tem, 1 acabando, 0 acabou; a compra depois de marcado volta para "tem" ---------- */
@@ -612,6 +733,46 @@ export const qtdDaNota = (i: ItemNota) => {
   return `${Math.round(q * 1000) / 1000} ${u}`.replace('.', ',').slice(0, 20);
 };
 export const pagoNaNota = (n: Nota) => (Number(n.paid) > 0 ? Number(n.paid) : Math.max(0, n.items.reduce((s, i) => s + Number(i.total), 0) - Number(n.discount || 0)));
+/* o aviso quando a função nfce não traz os itens (NFCE_MOTIVO do PWA): o que houve e como seguir, numa frase. "barrado",
+   "formato" e "fora" também avisam a equipe pelo painel (a função alerta); "rede" é sem internet no celular; sem motivo, a função
+   nem respondeu. O texto colado (lerTextoDaNota) resolve quase todos. */
+const MOTIVO_DA_NOTA: Record<string, string> = {
+  barrado: 'O site da Sefaz não deixou o Homya ler os itens agora.',
+  formato: 'O site da Sefaz mudou e o Homya ainda não lê esta nota. A equipe já foi avisada.',
+  fora: 'O site da Sefaz não respondeu agora.',
+};
+export function avisoDaNota(motivo: string | null) {
+  if (motivo === 'rede') return 'Sem internet: leia a nota de novo quando a internet voltar.';
+  if (motivo && !MOTIVO_DA_NOTA[motivo]) return `A Sefaz respondeu: ${String(motivo).replace(/[.\s]*$/, '.')}`;
+  return `${MOTIVO_DA_NOTA[motivo ?? ''] ?? 'Não deu para ler os itens desta nota agora.'} Abra a nota e cole o texto dela abaixo, ou tente de novo daqui a pouco.`;
+}
+/* plano B (nfceTexto do PWA): a pessoa abre a nota no navegador, copia o texto da página e cola. Leiaute comum (SP):
+   "BANANA PRATA KG (Código: 2051 ) Qtde.:1,035 UN: KG Vl. Unit.: 5,99 Vl. Total 6,20"; Minas:
+   "TOMATE (Código: 123) Qtde total de ítens: 0.8150 UN: KG Valor total R$: R$ 7,33". O nome é a última linha antes de "(Código". */
+const numNota = (t: string) => { t = String(t || '').replace(/[.,]$/, ''); return t.includes(',') ? parseFloat(t.replace(/\./g, '').replace(',', '.')) : parseFloat(t); };
+const gtinNota = (c: string | null) => {
+  if (!c || !/^(\d{8}|\d{12,14})$/.test(c)) return null;
+  const d = [...c].map(Number), ck = d.pop();
+  return (10 - (d.reverse().reduce((t, x, i) => t + x * (i % 2 ? 1 : 3), 0) % 10)) % 10 === ck ? c : null;
+};
+export function lerTextoDaNota(txt: string): (Nota & { items: ItemNota[] }) | null {
+  const s = String(txt || '').replace(/\r/g, '').replace(/[ \t\u00a0]+/g, ' ').slice(0, 60000);
+  const re = /\(\s*C[óo]digo\s*:?\s*(\d*)\s*\)\s*(?:Qtde\.?\s*:\s*([\d.,]+)\s*UN\s*:\s*([A-Za-z]+)\d*\s*Vl\.?\s*Unit\.?\s*:\s*([\d.,]+)\s*Vl\.?\s*Total\s*:?\s*([\d.,]+)|Qtde\s+total\s+de\s+[íi]tens\s*:\s*([\d.,]+)\s*UN\s*:\s*([A-Za-z]+)\s*Valor\s+total\s+R\$\s*:?\s*(?:R\$)?\s*([\d.,]+))/gi;
+  const items: ItemNota[] = [];
+  let at = 0, m: RegExpExecArray | null;
+  while ((m = re.exec(s)) && items.length < 300) {
+    const antes = s.slice(at, m.index).split('\n').map(l => l.trim()).filter(Boolean), name = (antes.pop() || '').slice(-80).trim();
+    at = re.lastIndex;
+    const qty = numNota(m[2] || m[6]), total = numNota(m[5] || m[8]), up = m[4] ? numNota(m[4]) : NaN;
+    if (!name || !Number.isFinite(total)) continue;
+    items.push({ name, code: m[1] || null, ean: gtinNota(m[1] || null), qty: Number.isFinite(qty) && qty > 0 ? qty : 1, unit: String(m[3] || m[7] || 'un').toLowerCase(),
+      total: Math.round(total * 100) / 100, unit_price: Number.isFinite(up) ? up : null });
+  }
+  if (!items.length) return null;
+  const val = (l: string) => { const x = s.match(new RegExp(l + '\\s*R\\$\\s*:?\\s*([\\d.,]+)', 'i')); return x ? numNota(x[1]) : NaN; };
+  const d = s.match(/Emiss[ãa]o[^0-9]{0,40}(\d{2})\/(\d{2})\/(\d{4})/i), discount = val('Descontos'), paid = val('Valor\\s+a\\s+pagar');
+  return { store: null, date: d ? `${d[3]}-${d[2]}-${d[1]}` : null, items, discount: Number.isFinite(discount) && discount > 0 ? discount : 0, paid: Number.isFinite(paid) ? paid : null };
+}
 /* o nome que a casa já usa: o mesmo código de barras em qualquer mercado, ou o mesmo código do item no mesmo mercado (CNPJ) */
 export function nomeConhecido(cnpj: string, itens: ItemCompra[], compras: Compra[]) {
   const pc = new Map(compras.map(c => [c.id, c.cnpj])), by = new Map<string, ItemCompra>();
@@ -928,7 +1089,7 @@ export function buscarProdutos(lista: Produto[], q: string) {
    "Leite 1 L" e "Leite 2 L" não; os pares em "nao" (a pessoa disse Não) ficam de fora */
 export function nomesParecidos(itens: ItemCompra[], nao: string[] = []) {
   const g = new Map<string, { chave: string; titulo: string; n: number }>();
-  itens.forEach(i => {
+  itens.filter(deProduto).forEach(i => {
     const k = chaveProduto(i.title);
     if (!g.has(k)) g.set(k, { chave: k, titulo: i.title, n: 0 });
     g.get(k)!.n++;
@@ -1012,4 +1173,30 @@ export function dietasJuntadas<H extends { id: string; kind: string; cfg?: unkno
     }));
     return mudou ? [{ id: h.id, cfg: { ...c, meals } }] : [];
   });
+}
+/* o campo único da janela da nota (curadoria 01/11, Gus): a pessoa cola o link do QR ou o texto da página da nota, sem esperar
+   o erro. O texto precisa da chave de acesso (44 números, de 4 em 4 na página) para a compra não entrar duas vezes e saber o
+   mercado. O endereço da página que abriu depois do QR já não tem a chave: em vez de recusar, diz como seguir. */
+export function chaveNoTexto(txt: string) {
+  const s = String(txt || '');
+  const m = s.match(/Chave\s+de\s+acesso\s*:?\s*((?:\d[\s.]*){44})/i) || s.match(/(?<!\d)((?:\d{4}\s){10}\d{4})(?!\d)/);
+  const c = m ? m[1].replace(/\D/g, '').slice(0, 44) : '';
+  return c.length === 44 && c.slice(20, 22) === '65' ? c : null;
+}
+export type Colado = { lida: LidaNota; nota: (Nota & { items: ItemNota[] }) | null } | { erro: string };
+export function lerColado(txt: string): Colado {
+  const s = String(txt || '').trim();
+  const nota = s.includes('\n') || /C[óo]digo/i.test(s) ? lerTextoDaNota(s) : null;
+  if (nota) {
+    const chave = chaveNoTexto(s), lida = chave ? lerNota(chave) : null;
+    return lida ? { lida, nota } : { erro: 'Achei os itens, mas não a chave da nota. Na página da nota, use Selecionar tudo antes de Copiar e cole tudo aqui.' };
+  }
+  const lida = lerNota(s);
+  if (lida) return { lida, nota: null };
+  let site = '';
+  try { site = new URL(s).hostname; } catch { /* não é link */ }
+  if (/(^|\.)gov\.br$/i.test(site))
+    return { erro: 'Esse é o endereço da página da nota, sem a chave. Nessa página, toque e segure, Selecionar tudo, Copiar, e cole o texto aqui.' };
+  if (/C[óo]digo/i.test(s)) return { erro: 'Não achei os itens nesse texto. Na página da nota, use Selecionar tudo antes de Copiar e cole tudo aqui.' };
+  return { erro: 'Esse link não é de uma nota fiscal do consumidor (NFC-e). Use o QR no pé da nota do mercado, ou cole o texto da página dela.' };
 }

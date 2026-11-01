@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { CalendarDays, Check, ClipboardList, Lightbulb, ListChecks, Plus, ShoppingCart, Timer } from 'lucide-react-native';
+import { CalendarDays, Check, ClipboardList, Lightbulb, ListChecks, ShoppingCart, Timer } from 'lucide-react-native';
 
 import { useAbrirAnotar } from '@/components/Anotar';
 import { TarefasDoParado } from '@/components/casa/Parado';
@@ -20,12 +20,19 @@ import { Barras, FiltroFichas, Grupo, Icone, Linha, LinhaItem, Segmentado, SetaQ
 import { Tela } from '@/components/ui/Tela';
 import { textoDoTempo, useCronometro } from '@/dados/cronometro';
 import { useDados } from '@/dados/dados';
-import { acompanhamentoDeTarefas, agrupar, atrasadasDe, comExtras, detalheDaTarefa, filtrar, porDia, type Filtro } from '@/dados/regras/tarefas';
+import { acompanhamentoDeTarefas, agrupar, atrasadasDe, comExtras, detalheDaTarefa, diaCurto, filtrar, porDia, type Filtro } from '@/dados/regras/tarefas';
 import { proximaIda } from '@/dados/regras/compras';
 import { projetosDe } from '@/dados/regras/projetos';
 import { blocosDoHoje, venceu, type Compromisso, type Tarefa } from '@/dados/regras/hoje';
 import { PreviaPlus } from '@/components/eu/Plus';
-import { diaLocal, hojeStr, hora, somarDias } from '@/lib/datas';
+import { diaLocal, hojeStr, hora } from '@/lib/datas';
+
+/* em "Próximos dias", o dia vai no detalhe, junto da hora ("sáb 15h"); fica no máximo duas coisas na linha */
+function comDia(grupo: string, t: Tarefa, partes: string[]) {
+  if (grupo !== 'proximos') return partes;
+  const d = diaCurto(t.due_date);
+  return t.due_time ? [`${d} ${partes[0]}`, ...partes.slice(1)] : [d, ...partes].slice(0, 2);
+}
 
 export default function Tarefas() {
   const { de, abrir: abrirPagina } = useLocalSearchParams<{ de?: string; abrir?: string }>();
@@ -42,8 +49,13 @@ export default function Tarefas() {
   const [ideias, setIdeias] = useState(false);
   const [projetos, setProjetos] = useState(false);
   useEffect(() => {
+    if (de === 'casa') setFiltro('tudo'); // a linha Tarefas da Casa conta as de todos
+  }, [de]);
+  useEffect(() => {
     if (abrirPagina === 'projetos') setProjetos(true); // da busca do Anotar
     else if (abrirPagina === 'ideias') setIdeias(true);
+    else if (abrirPagina === 'tarefa') setAlvo({ t: null }); // da grade do Criar
+    else if (abrirPagina === 'compromisso') setComp({ e: null });
   }, [abrirPagina]);
   const nProjetos = eu ? projetosDe(dados.habitos, eu).filter(g => g.status === 'active').length : 0;
   const [dia, setDia] = useState(hojeStr());
@@ -115,12 +127,12 @@ export default function Tarefas() {
               {/* no alto do dia: os compromissos (não se concluem) e a ida ao mercado, pela hora */}
               {g.extras.map(x =>
                 x.tipo === 'compromisso' ? (
-                  <LinhaItem key={x.id} titulo={x.e.title} detalhe={[x.hora ? hora(x.hora) : 'o dia todo', 'compromisso']} icone={CalendarDays} aoTocar={() => abrir.compromisso(x.e)} />
+                  <LinhaItem key={x.id} titulo={x.e.title} detalhe={[[x.dia ? diaCurto(x.dia) : '', x.hora ? hora(x.hora) : 'o dia todo'].filter(Boolean).join(' '), 'compromisso']} icone={CalendarDays} aoTocar={() => abrir.compromisso(x.e)} />
                 ) : (
                   <LinhaItem
                     key={x.id}
                     titulo="Mercado"
-                    detalhe={[x.hora ? hora(x.hora) : '', `${x.n} ${x.n === 1 ? 'item' : 'itens'} na lista`].filter(Boolean)}
+                    detalhe={[[x.dia ? diaCurto(x.dia) : '', x.hora ? hora(x.hora) : ''].filter(Boolean).join(' '), `${x.n} ${x.n === 1 ? 'item' : 'itens'} na lista`].filter(Boolean)}
                     icone={ShoppingCart}
                     aoTocar={() => router.navigate('/compras')}
                     rotuloTocar="Abrir a lista de compras"
@@ -138,7 +150,7 @@ export default function Tarefas() {
                     <LinhaItem
                       key={t.id}
                       titulo={t.title}
-                      detalhe={eu ? detalheDaTarefa(t, eu, dados.membros, hoje) : []}
+                      detalhe={eu ? comDia(g.chave, t, detalheDaTarefa(t, eu, dados.membros, hoje)) : []}
                       estado={g.atrasado ? 'atrasado' : 'normal'}
                       rotuloConcluir={`Concluir ${t.title}`}
                       aoConcluir={() => aviso(feita(t), { desfazer: concluir(t) })}
@@ -153,7 +165,7 @@ export default function Tarefas() {
                   <View key={t.id}>
                     <LinhaItem
                       titulo={t.title}
-                      detalhe={[t.due_time ? t.due_time.slice(0, 5) : '', `${ks.length} ${ks.length === 1 ? 'tarefa' : 'tarefas'} dentro`].filter(Boolean)}
+                      detalhe={[t.due_time ? hora(t.due_time.slice(0, 5)) : '', `${ks.length} ${ks.length === 1 ? 'tarefa' : 'tarefas'} dentro`].filter(Boolean)}
                       estado={g.atrasado ? 'atrasado' : 'normal'}
                       rotuloConcluir={doDia.length === 1 ? `Concluir a tarefa de ${t.title}` : `Concluir as ${doDia.length} tarefas de ${t.title}`}
                       aoConcluir={() => {
@@ -198,12 +210,8 @@ export default function Tarefas() {
           </Grupo>
         )}
 
-        {/* criar fica no fim da lista, para o que venceu subir para o alto (curadoria de 22/10) */}
-        {vista === 'lista' ? (
-          <Grupo>
-            <Linha icone={Plus} titulo="Nova tarefa" aoTocar={() => setAlvo({ t: null })} />
-          </Grupo>
-        ) : null}
+        {/* criar fica no fim da lista, para o que venceu subir para o alto (curadoria de 22/10); com a lista vazia, o botão do
+            vazio já cria (um caminho por tela, curadoria 01/11) */}
 
         {vista === 'lista' && feitas.length ? (
           <Grupo>
@@ -254,6 +262,8 @@ function Acompanhamento() {
   const A = useMemo(() => acompanhamentoDeTarefas(dados.conclusoes, eu ?? '', hoje), [dados.conclusoes, eu, hoje]);
   const atrasadas = useMemo(() => (eu ? filtrar(dados.tarefas, 'seu', eu, dados.membros).filter(t => venceu(t, hoje)).length : 0), [dados.tarefas, dados.membros, eu, hoje]);
   const junto = dados.membros.length > 1;
+  /* sem nenhuma tarefa feita por você, o acompanhamento seria só zeros: aparece depois da primeira (avaliação de iniciantes, 30/10) */
+  if (!dados.conclusoes.some(c => c.user_id === eu)) return null;
   return (
     <>
       <Grupo rotulo="Acompanhamento" brilho>

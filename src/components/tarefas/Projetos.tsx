@@ -2,11 +2,11 @@
    etapas, quem vê); o projeto abre na página dele, src/app/(abas)/projeto/[id].tsx.
    A etapa ligada a uma tarefa se marca sozinha quando a tarefa é concluída. */
 import { useRef, useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ClipboardList, Plus, X } from 'lucide-react-native';
 
-import { Barra, Botao, Campo, type CampoRef, Grupo, Icone, Janela, QuemVe, Texto, useAberta, Vazio, useAviso } from '@/components/ui';
+import { Barra, Botao, Campo, type CampoRef, Grupo, Icone, Janela, QuemVe, Texto, useAberta, Vazio, useAviso, EntradaDeTexto } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import { novoId } from '@/dados/fila';
 import { useHabitos } from '@/dados/habitos';
@@ -86,7 +86,7 @@ export function NovaEtapa({ aoPor, rotulo, dica }: { aoPor: (t: string) => void;
   };
   return (
     <View className="min-h-toque flex-row items-center pl-4 pr-1">
-      <TextInput
+      <EntradaDeTexto
         ref={campo}
         value={t}
         onChangeText={setT}
@@ -95,7 +95,7 @@ export function NovaEtapa({ aoPor, rotulo, dica }: { aoPor: (t: string) => void;
         returnKeyType="done"
         maxLength={80}
         placeholder={dica}
-        placeholderTextColor={cores['muted-foreground']}
+        placeholderTextColor={cores.exemplo}
         accessibilityLabel={rotulo}
         className="min-h-toque min-w-0 flex-1 font-regular text-corpo text-foreground"
       />
@@ -105,7 +105,7 @@ export function NovaEtapa({ aoPor, rotulo, dica }: { aoPor: (t: string) => void;
         disabled={!t.trim()}
         onPress={por}
         className="min-h-toque min-w-toque items-center justify-center disabled:opacity-40">
-        <Icone icone={Plus} tamanho={22} />
+        <Icone icone={Plus} tamanho={22} cor="destaque" />
       </Pressable>
     </View>
   );

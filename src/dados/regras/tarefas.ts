@@ -1,7 +1,7 @@
 /* Tarefas (a aba tasks do PWA, js/tasks.js): a lista de tudo o que está aberto, por dia, sem tela e sem rede.
    O filtro é o mesmo de Dinheiro: Seu (forMe: com você, sem ninguém ou com quem já saiu), Da casa (o que não é só seu) e Tudo. */
 import { dobrar, lerQuando } from './anotar';
-import { diaLocal as diaLocalDe, diasEntre, somarDias } from '@/lib/datas';
+import { diaLocal as diaLocalDe, diasEntre, hora, somarDias } from '@/lib/datas';
 import { compromissoHoje, ehFreq, ehMinha, textoVenceu, venceu, type Compromisso, type Membro, type Passo, type Tarefa } from './hoje';
 
 export type Filtro = 'seu' | 'casa' | 'tudo';
@@ -16,8 +16,9 @@ export function filtrar(ts: Tarefa[], filtro: Filtro, eu: string, membros: Membr
   return abertas;
 }
 
-/* por dia: o que venceu primeiro, hoje, amanhã, os próximos 5 dias pelo nome e o resto em "Depois"; dentro do dia, o que tem
-   hora em ordem e o que não tem depois, pelo nome */
+/* por dia: o que venceu primeiro, hoje, amanhã, os próximos 5 dias juntos em "Próximos dias" (o dia vai no detalhe da linha;
+   curadoria de espaço, Gus 01/11: um título por dia com uma tarefa só alongava a lista) e o resto em "Depois"; dentro do dia, o
+   que tem hora em ordem e o que não tem depois, pelo nome */
 export function porDia(ts: Tarefa[], hoje: string): GrupoTarefas[] {
   const ord = (a: Tarefa, b: Tarefa) =>
     a.due_date.localeCompare(b.due_date) || (a.due_time ?? '99').localeCompare(b.due_time ?? '99') || a.title.localeCompare(b.title, 'pt-BR');
@@ -31,7 +32,7 @@ export function porDia(ts: Tarefa[], hoje: string): GrupoTarefas[] {
     if (venceu(t, hoje) && !regraDe(t).b) pôr('atrasadas', 'Atrasadas', t, true);
     else if (n <= 0) pôr(hoje, 'Hoje', t); // a limpeza por frequência que passou do dia fica em Hoje, pedindo atenção
     else if (n === 1) pôr(t.due_date, 'Amanhã', t);
-    else if (n <= 6) pôr(t.due_date, DIAS[new Date(`${t.due_date}T12:00:00`).getDay()], t);
+    else if (n <= 6) pôr('proximos', 'Próximos dias', t);
     else pôr('depois', 'Depois', t);
   });
   return [...gs.values()];
@@ -39,7 +40,9 @@ export function porDia(ts: Tarefa[], hoje: string): GrupoTarefas[] {
 
 /* os compromissos e a ida ao mercado nos dias da lista (viewUpcoming do PWA): no alto do dia, pela hora. Só nos 7 dias que a
    lista mostra por nome (hoje e os próximos 6); um dia que só tem compromisso também aparece. O mercado só com algo na lista */
-export type Extra = { tipo: 'compromisso'; id: string; hora: string | null; e: Compromisso } | { tipo: 'mercado'; id: string; hora: string | null; n: number };
+export type Extra = { tipo: 'compromisso'; id: string; hora: string | null; e: Compromisso; dia?: string } | { tipo: 'mercado'; id: string; hora: string | null; n: number; dia?: string };
+/* o nome curto do dia, no detalhe da linha em "Próximos dias" ("sáb", "seg") */
+export const diaCurto = (d: string) => DIAS[new Date(`${d}T12:00:00`).getDay()].slice(0, 3).toLowerCase();
 export type GrupoComExtras = GrupoTarefas & { extras: Extra[] };
 export function comExtras(gs: GrupoTarefas[], es: Compromisso[], mercado: { dia: string | null; hora: string | null; n: number }, hoje: string, eu: string): GrupoComExtras[] {
   const out: GrupoComExtras[] = gs.map(g => ({ ...g, extras: [] }));
@@ -51,20 +54,22 @@ export function comExtras(gs: GrupoTarefas[], es: Compromisso[], mercado: { dia:
     if (mercado.dia === d && mercado.n > 0) ex.push({ tipo: 'mercado', id: 'mercado', hora: mercado.hora ? mercado.hora.slice(0, 5) : null, n: mercado.n });
     if (!ex.length) continue;
     ex.sort((a, b) => (a.hora ?? '').localeCompare(b.hora ?? ''));
-    let g = out.find(x => x.chave === d);
+    /* de depois de amanhã em diante, tudo em "Próximos dias", com o dia em cada um */
+    const chave = i <= 1 ? d : 'proximos';
+    let g = out.find(x => x.chave === chave);
     if (!g) {
-      g = { chave: d, rotulo: i === 0 ? 'Hoje' : i === 1 ? 'Amanhã' : DIAS[new Date(`${d}T12:00:00`).getDay()], tarefas: [], extras: [] };
-      const depois = out.findIndex(x => x.chave === 'depois' || (x.chave !== 'atrasadas' && x.chave > d));
+      g = { chave, rotulo: i === 0 ? 'Hoje' : i === 1 ? 'Amanhã' : 'Próximos dias', tarefas: [], extras: [] };
+      const depois = out.findIndex(x => x.chave === 'depois' || (i <= 1 && x.chave !== 'atrasadas' && (x.chave === 'proximos' || x.chave > d)));
       out.splice(depois < 0 ? out.length : depois, 0, g);
     }
-    g.extras = ex;
+    g.extras = i <= 1 ? ex : [...g.extras, ...ex.map(x => ({ ...x, dia: d }))];
   }
   return out;
 }
 
 /* o detalhe da linha (no máximo duas coisas): a hora ou quando venceu, e com quem está quando não é com você */
 export function detalheDaTarefa(t: Tarefa, eu: string, membros: Membro[], hoje: string) {
-  const quando = venceu(t, hoje) ? textoVenceu(t.due_date, hoje) : t.due_date < hoje && ehFreq(t) ? 'pede atenção' : t.due_time ? t.due_time.slice(0, 5) : '';
+  const quando = venceu(t, hoje) ? textoVenceu(t.due_date, hoje) : t.due_date < hoje && ehFreq(t) ? 'pede atenção' : t.due_time ? hora(t.due_time.slice(0, 5)) : '';
   const quem = t.assigned_to && t.assigned_to !== eu ? membros.find(m => m.user_id === t.assigned_to)?.display_name ?? '' : '';
   const rep = t.recurrence_days === 1 ? 'todo dia' : t.recurrence_days === 7 ? 'toda semana' : '';
   /* rodízio à vista (rotMetaHtml do PWA): "sua vez" quando é você; senão quem vem depois */

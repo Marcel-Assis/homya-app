@@ -2,7 +2,7 @@
    quem → quem vê → cômodo → passos; o botão principal no fim dos campos e Excluir embaixo, com Desfazer. Aberta para mudar, salva
    ao fechar ("Salvar" no lugar do X); com erro, fica aberta. A de outra pessoa abre para ler, concluir e marcar os passos. */
 import { useRef, useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Bell, BellPlus, CalendarX, Check, History, ListTree, Sparkles, Circle, Hourglass, Eye, House, Pause, Play, Plus, Repeat, ShoppingCart, Timer, User, X } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
@@ -25,11 +25,13 @@ import {
   Texto,
   type CampoRef,
   useAviso,
+  EntradaDeTexto,
 } from '@/components/ui';
 import { acabou, continuar, iniciar, minutosDe, parar, pausar, segundosNaTarefa, tempoMedio, textoDoTempo, useCronometro } from '@/dados/cronometro';
 import { useCasa } from '@/dados/casa';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
+import { saiuDasMetas } from '@/dados/regras/metas';
 import { novoId } from '@/dados/fila';
 import { comodosDe, podeProporTirar, votoDaTarefa } from '@/dados/regras/casa';
 import { textoVenceu, venceu, type Passo, type Tarefa } from '@/dados/regras/hoje';
@@ -59,10 +61,11 @@ import { JanelaPlanos } from '@/components/eu/Planos';
 import { useTravas } from '@/components/eu/Plus';
 import { usePerfil } from '@/dados/perfil';
 import { fraseDoLimite } from '@/dados/regras/planos';
+import { FazParteDe } from '@/components/metas/FazParteDe';
 import { DoHabito } from './DoHabito';
 import { AbrirOProjeto } from './Etapa';
 import { useConcluirTarefa } from './LinhaBloco';
-import { curto, diaFalado, diaLocal, hojeStr, somarDias } from '@/lib/datas';
+import { curto, diaFalado, diaLocal, hojeStr, hora, somarDias } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
 
 /* alvo: { t } abre uma tarefa; { t: null } abre uma nova (no dia, se veio do Dia ou do Mês) */
@@ -107,16 +110,26 @@ const SEMANA_ATALHOS: [string, string][] = [
 const minDaHora = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
 const ordenado = (ds: number[]) => [...new Set(ds)].sort().join('');
 
-function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: () => void }) {
+/* rascunho: a tarefa de uma meta (curadoria 31/10), sem a janela em volta; "Pronto" confere e devolve o formulário, e a meta cria
+   junto ao tocar em "Criar meta" */
+export type RascunhoTarefa = { f?: FormTarefa; inicial?: Partial<FormTarefa>; aoPronto: (f: FormTarefa) => void };
+export function FormTarefaDaMeta({ rascunho }: { rascunho: RascunhoTarefa }) {
+  return <Form t={null} aoFechar={() => {}} rascunho={rascunho} />;
+}
+function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; aoFechar: () => void; rascunho?: RascunhoTarefa }) {
   const { dados, eu, concluir, feita } = useDados();
   const concluirTarefa = useConcluirTarefa();
   const { criar, salvar, excluir, pular, marcarPasso } = useTarefas();
   const aviso = useAviso();
   const hoje = hojeStr();
-  const [f, setF] = useState<FormTarefa>(() => ({
-    ...formDe(t, hoje),
-    ...(dia && !t ? { dia } : {}),
-  }));
+  const [f, setF] = useState<FormTarefa>(
+    () =>
+      rascunho?.f ?? {
+        ...formDe(t, hoje),
+        ...(dia && !t ? { dia } : {}),
+        ...rascunho?.inicial,
+      },
+  );
   const [erros, setErros] = useState<ReturnType<typeof erroDaTarefa>>({});
   const [revezando, setRevezando] = useState(f.revezar.length >= 2);
   /* a linha aberta (Dia, Hora, Repete, Quem vê, Quem faz, Cômodo): uma por vez */
@@ -152,6 +165,7 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
     if (revezando && f.repete && !f.soEu && f.revezar.length < 2) e.revezar = 'Toque em pelo menos duas pessoas, na ordem da vez. Ou escolha uma pessoa em Quem faz.';
     setErros(e);
     if (Object.keys(e).length) return false;
+    if (rascunho && !t) return (rascunho.aoPronto(f), false);
     if (t) {
       const desfazer = salvar(dados.tarefas.find(x => x.id === t.id) ?? t, f); // a de agora: pôr dentro mexe em opts com a janela aberta
       if (desfazer) aviso('Tarefa salva', { desfazer });
@@ -172,8 +186,8 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
 
   const vezes = proximasVezes(f);
   const comodos = comodosDe(dados.casa);
-  return (
-    <Janela aberta titulo={t ? 'Tarefa' : 'Nova tarefa'} aoFechar={fechar} aoSalvar={t ? fechar : undefined}>
+  const corpo = (
+    <>
       {/* aberta para mudar, como o item de compra: o círculo de concluir ao lado do nome (salva o que mudou antes) */}
       <View className="flex-row items-center gap-3">
         {t ? (
@@ -188,7 +202,7 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
           />
         ) : null}
         <View className="flex-1">
-          <Campo rotulo="O quê" value={f.titulo} onChangeText={v => mudar({ titulo: v })} placeholder="Lavar a louça" maxLength={80} autoFocus={!t} erro={erros.titulo} />
+          <Campo rotulo="O quê" value={f.titulo} onChangeText={v => mudar({ titulo: v })} placeholder="Lavar a louça" maxLength={80} erro={erros.titulo} />
           {escrita ? (
             <Pressable
               accessibilityRole="button"
@@ -221,6 +235,8 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
         </View>
       </View>
       {t ? <DoHabito t={t} /> : null}
+      {/* a tarefa que uma meta usa diz de qual, como o hábito, o projeto, o objetivo e a conta (curadoria 01/11) */}
+      {t ? <FazParteDe id={t.id} aoSair={fechar} /> : null}
       {t ? <AbrirOProjeto titulo={t.title} aoSair={fechar} /> : null}
 
       {/* quando, quem e onde em linhas, como nos Ajustes do iPhone (Gus 22/10): o valor à direita, as opções abrem ali mesmo */}
@@ -274,7 +290,7 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
                 />
               }
             />
-            <View className="ml-14 h-px bg-border" />
+            <View className="ml-16 h-px bg-border" />
             <Escolha<string>
               titulo="Avisar"
               icone={Bell}
@@ -293,7 +309,7 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
             />
             {f.aviso != null ? (
               <>
-                <View className="ml-14 h-px bg-border" />
+                <View className="ml-16 h-px bg-border" />
                 <Escolha<string>
                   titulo="Segundo aviso"
                   icone={BellPlus}
@@ -509,7 +525,7 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
             icone={User}
             opcoes={[
               ['', 'Qualquer pessoa'],
-              ...dados.membros.map(m => [m.user_id, m.user_id === eu ? 'Eu' : nomeCurto(m.display_name)] as [string, string]),
+              ...dados.membros.map(m => [m.user_id, m.user_id === eu ? 'Você' : nomeCurto(m.display_name)] as [string, string]),
               ...(f.repete ? [['rev', 'Revezar'] as [string, string]] : []),
             ]}
             valor={revezando && f.repete ? 'rev' : f.quem}
@@ -557,7 +573,7 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
             rotulo="Na ordem da vez"
             opcoes={dados.membros.map(m => {
               const i = f.revezar.indexOf(m.user_id),
-                nome = m.user_id === eu ? 'Eu' : nomeCurto(m.display_name);
+                nome = m.user_id === eu ? 'Você' : nomeCurto(m.display_name);
               return [m.user_id, i >= 0 ? `${i + 1}. ${nome}` : nome] as [string, string];
             })}
             valores={f.revezar}
@@ -586,7 +602,7 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
       <View className="h-6" />
       {/* a nova tem o botão no fim; a aberta salva pelo "Salvar" do alto, e aqui fica o Concluir com o tempo e quem fez */}
       {t ? <Historico t={t} /> : null}
-      {t ? null : <Botao titulo="Adicionar tarefa" onPress={() => gravar() && aoFechar()} />}
+      {t ? null : <Botao titulo={rascunho ? 'Pronto' : 'Adicionar tarefa'} onPress={() => gravar() && aoFechar()} />}
       {t ? (
         <>
           <Concluir t={t} aoFeito={aoFechar} contorno />
@@ -611,13 +627,18 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
             className="mt-2"
             onPress={() => {
               aoFechar();
-              aviso(`${t.title} excluída`, { desfazer: excluir(t) });
+              aviso(`${t.title} excluída${saiuDasMetas(t.id, dados.habitos)}`, { desfazer: excluir(t) });
             }}
           />
         </>
       ) : null}
-    </Janela>
-  );
+      </>
+    );
+    return rascunho ? <View>{corpo}</View> : (
+      <Janela aberta titulo={t ? 'Tarefa' : 'Nova tarefa'} aoFechar={fechar} aoSalvar={t ? fechar : undefined}>
+        {corpo}
+      </Janela>
+    );
 
   /* os passos de uma tarefa da outra pessoa também se marcam: grava na hora */
   function SoLer({ t, aoFechar }: { t: Tarefa; aoFechar: () => void }) {
@@ -637,7 +658,7 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
           <View className="flex-1 pt-1.5">
             <Texto estilo="titulo">{t.title}</Texto>
             <Texto estilo="detalhe" tom={venceu(t, hoje) ? 'atrasado' : 'suave'} className="mt-1">
-              {venceu(t, hoje) ? textoVenceu(t.due_date, hoje).replace(/^v/, 'V') : `Para ${diaFalado(t.due_date, hoje)}${t.due_time ? ` às ${t.due_time.slice(0, 5)}` : ''}`}
+              {venceu(t, hoje) ? textoVenceu(t.due_date, hoje).replace(/^v/, 'V') : `Para ${diaFalado(t.due_date, hoje)}${t.due_time ? ` às ${hora(t.due_time.slice(0, 5))}` : ''}`}
             </Texto>
             <Texto estilo="detalhe" tom="suave">
               {[rotuloRepetir(t.recurrence_days, regraDe(t)), quem ? `com ${quem}` : 'qualquer pessoa'].join(' · ')}
@@ -647,7 +668,7 @@ function Form({ t, dia, aoFechar }: { t: Tarefa | null; dia?: string; aoFechar: 
         {t.subtasks?.length ? (
           <>
             <Rotulo>Passos</Rotulo>
-            <View className="mb-5 overflow-hidden rounded-lg border border-border bg-card">
+            <View className="mb-5 overflow-hidden rounded-[20px] bg-card">
               {t.subtasks.map(p => (
                 <LinhaPasso key={p.id} p={p} aoMarcar={() => marcarPasso(t, p.id)} />
               ))}
@@ -732,7 +753,7 @@ function Concluir({ t, aoFeito, contorno }: { t: Tarefa; aoFeito: () => void; co
   return (
     <>
       {meu ? (
-        <View className="mb-3 flex-row items-center gap-3 rounded-lg border border-border bg-card px-4 py-2">
+        <View className="mb-3 flex-row items-center gap-3 rounded-[20px] bg-card px-4 py-2">
           <View className="flex-1">
             <Texto estilo="numero" accessibilityLabel={`${meu.alvo ? 'Temporizador, falta' : 'Cronômetro'}: ${textoDoTempo(meu)}`}>
               {textoDoTempo(meu)}
@@ -805,7 +826,7 @@ function Concluir({ t, aoFeito, contorno }: { t: Tarefa; aoFeito: () => void; co
                 <Rotulo>Quem fez</Rotulo>
                 <Fichas
                   rotulo="Quem fez"
-                  opcoes={dados.membros.map(m => [m.user_id, m.user_id === eu ? 'Eu' : nomeCurto(m.display_name)] as [string, string])}
+                  opcoes={dados.membros.map(m => [m.user_id, m.user_id === eu ? 'Você' : nomeCurto(m.display_name)] as [string, string])}
                   valores={por}
                   aoTocar={u => setPor(p => (p.includes(u) ? (p.length > 1 ? p.filter(x => x !== u) : p) : [...p, u]))}
                 />
@@ -1021,7 +1042,7 @@ function Passos({ passos, tarefa, aoMudar, quemOk }: { passos: Passo[]; tarefa: 
     campo.current?.focus();
   };
   return (
-    <View className="overflow-hidden rounded-lg border border-border bg-card">
+    <View className="overflow-hidden rounded-[20px] bg-card">
       {passos.map(p => (
         <LinhaPasso
           key={p.id}
@@ -1033,7 +1054,7 @@ function Passos({ passos, tarefa, aoMudar, quemOk }: { passos: Passo[]; tarefa: 
         />
       ))}
       <View className="min-h-toque flex-row items-center pl-4 pr-1">
-        <TextInput
+        <EntradaDeTexto
           ref={campo}
           value={texto}
           onChangeText={setTexto}
@@ -1041,7 +1062,7 @@ function Passos({ passos, tarefa, aoMudar, quemOk }: { passos: Passo[]; tarefa: 
           submitBehavior="submit"
           returnKeyType="done"
           placeholder={passos.length ? 'Mais um passo' : 'Ex.: separar a roupa'}
-          placeholderTextColor={cores['muted-foreground']}
+          placeholderTextColor={cores.exemplo}
           accessibilityLabel="Novo passo"
           className="min-h-toque min-w-0 flex-1 font-regular text-corpo text-foreground"
         />
@@ -1051,7 +1072,7 @@ function Passos({ passos, tarefa, aoMudar, quemOk }: { passos: Passo[]; tarefa: 
           disabled={!texto.trim()}
           onPress={pôr}
           className="min-h-toque min-w-toque items-center justify-center disabled:opacity-40">
-          <Icone icone={Plus} tamanho={22} />
+          <Icone icone={Plus} tamanho={22} cor="destaque" />
         </Pressable>
       </View>
     </View>

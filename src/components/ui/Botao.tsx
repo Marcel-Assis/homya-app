@@ -45,7 +45,7 @@ export function Botao({ titulo, tipo = 'principal', icone, marca, enviando, pequ
         'flex-row items-center justify-center gap-2 rounded-full min-h-toque active:opacity-70',
         pequeno ? 'px-4' : 'min-h-[50px] px-5 py-3',
         FUNDO[tipo],
-        tipo === 'principal' && !brilho.de && 'bg-foreground',
+        tipo === 'principal' && !brilho.de && 'bg-primary',
         (disabled || enviando) && 'opacity-50',
         className,
       )}>

@@ -88,7 +88,7 @@ O que o Homya guarda está em `privacidade.html` (casa-em-dia). Para os question
   `O Homya organiza tarefas, compras, contas e hábitos de uma pessoa e da casa onde ela mora. Use a conta de teste para ver uma casa com dados. Excluir o cadastro: aba Eu › Excluir cadastro. O app não tem compras dentro dele.`
 - **Homya Plus**: enquanto `flags.planos` estiver desligado, não aparecem. A venda no app é pela compra dentro do app
   (RevenueCat sobre o StoreKit e o Play Billing; passos no `LEIA-ME.md`, "Assinatura pelas lojas"). Ao ligar, a nota para a
-  revisão troca a última frase por: `O Homya Plus é uma assinatura pela compra dentro do app (mensal ou anual), com 7 dias grátis, que vale para a casa toda; aba Eu › Homya Plus.`
+  revisão troca a última frase por: `O Homya Plus é uma assinatura pela compra dentro do app (mensal ou anual), com 7 dias grátis; é de cada pessoa e vale em todas as casas dela (até 3); aba Eu › Homya Plus.`
   e na Apple as duas assinaturas sobem com um print da tela dos planos.
 
 ## Imagens

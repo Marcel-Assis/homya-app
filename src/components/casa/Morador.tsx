@@ -7,7 +7,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { Award, CalendarCheck, CalendarDays, Lock, Send, Users } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { Grupo, Icone, Linha, LinhaChave, Segmentado, Texto, Vazio, useAviso } from '@/components/ui';
+import { Grupo, Icone, Linha, LinhaChave, Segmentado, Texto, Vazio, useAviso, Divisoria } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCtxCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
@@ -69,9 +69,7 @@ export function PaginaMorador() {
 
           {podeMudarAcesso(dados.membros, eu, m.user_id) ? (
             <>
-              <Texto estilo="rotulo" tom="suave" className="mb-2 px-4" accessibilityRole="header">
-                Nível de acesso
-              </Texto>
+              <Divisoria titulo="Nível de acesso" />
               <Segmentado
                 rotulo="Nível de acesso"
                 opcoes={[

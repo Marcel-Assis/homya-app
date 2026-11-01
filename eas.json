@@ -29,6 +29,7 @@
         "releaseStatus": "draft"
       },
       "ios": {
+        "ascAppId": "6828663701",
         "appleTeamId": "7TM5LPN2KV"
       }
     }

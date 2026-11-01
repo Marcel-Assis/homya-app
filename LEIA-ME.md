@@ -47,7 +47,10 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
 - **Sino**: "Para você responder" (votações e convites chegam com a Casa) e "Na casa hoje", o que as outras pessoas fizeram;
   um ponto acende quando há novidade que você não viu.
 - **Dados** (`src/dados/dados.tsx`): abre com a cópia do aparelho, relê do banco ao abrir, ao voltar para o app, quando
-  alguém da casa muda algo (tempo real) e quando a fila termina de enviar.
+  alguém da casa muda algo (tempo real) e quando a fila termina de enviar. Relê só o que mudou, como o PWA: a leitura é feita
+  de partes (`src/dados/partes.ts`), a fila anota as tabelas que mandou, o tempo real ignora o eco da própria gravação e a volta
+  ao app pergunta ao banco quais tabelas mudaram (`house_revs`). Em segundo plano, o tempo real desliga depois de 30 s.
+  Função nova do banco que a fila manda: uma linha em `RPC_TABELAS` (`src/dados/regras/leitura.ts`); sem ela, cada envio relê tudo.
 
 ## O que chegou na fase 2 (Compras, primeira parte)
 
@@ -63,6 +66,9 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
 - **Outras listas** (as fichas no alto de Compras: Mercado, Farmácia, Pet… e + para uma nova): sem carrinho nem verba; o
   círculo marca como comprado (com Desfazer), o item tem preço e link opcionais, o repetir (semanal ou mensal: o banco põe de
   volta na lista sozinho) e "Quem vê" (A casa | Só eu), que vale para a lista toda. Os comprados ficam recolhidos no fim.
+  As listas Só eu moram também no Eu, em **Minhas listas** (`/eu/listas`, `minhasListas`; Gus 31/10): a lista nova de lá já vem em
+  Só eu, e a página da lista volta para Minhas listas (`?de=eu`). Nome igual ao de uma lista com outro "Quem vê" pede outro nome,
+  para o seu não se misturar com o da casa. O Mercado continua da casa (carrinho, verba e histórico de todos).
 - **Histórico e preços** (Compras › Últimas compras › Histórico e preços): as compras por mês, com o que saiu, e os Preços,
   com a busca por produto; cada produto mostra cada vez que a casa comprou, o menor preço e a média.
 - **Código de barras** (o botão no campo Anotar item): a câmera lê o código e o item entra com o nome que a casa já deu a ele
@@ -78,6 +84,24 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
   `dados/regras/compras.ts`, `anotarColada` em `dados/compras.ts`). O Buscar no Homya (o campo do +) ganhou o resto do `BUSCA_FN`
   do PWA: Em casa, verba, nota fiscal, dividir a conta, acerto, guardar e quitar, faxina, remédio, Respirar, Sua semana, regras,
   liga, convidar e o resto; o que mora numa janela abre direto nela (`?abrir=` em Compras, Tarefas, Casa e Eu; `?periodo=ano` nas Análises).
+- **Registrar compra (01/11):** atalho em Compras (`components/compras/Registrar.tsx`), uma janela para a compra que a pessoa já
+  sabe quanto foi. Item por item: marca o que comprou na lista (o preço vem do último daquele mercado, `precosPorLoja`) e põe o que
+  veio fora dela. Só o total: uma linha `TOTAL_DA_COMPRA` com o valor e, sem preço, os itens tirados da lista. A linha do total não é
+  produto (`deProduto`: fica fora de preços, comparação, ritmo e repetir); pôr preço num item dessa compra no Histórico desconta da
+  linha do total (`totalQueSobra`). Grava pela `finish_purchase` (`useCompras().registrar`), sem mudar o banco, com Desfazer.
+- **Preço por mercado (01/11):** com 2 mercados ou mais com preço de 3 produtos (`lojasParaComparar`), a capa de Compras troca entre os
+  dois mais frequentes e prevê por cada um (`previsaoNaLoja`), a linha diz o preço ali ou "mais barato no X" (`precoDoItemNaLoja`), a
+  janela do item lista o último em cada mercado na mesma medida (`precoPorLoja`) e o No mercado escolhe o mercado no alto (`?loja=`).
+  A capa mostra "previsto no X ›", que abre todos os mercados com o previsto de cada um, e "Mais barato no Y".
+- **Preço visto (01/11, v168):** na janela do item, "Anotar um preço que você viu" grava em `store_prices` (uma linha por produto e
+  mercado, `chavesDoVisto`; `useCompras().anotarPreco`, com Desfazer). Não é gasto. `precosPorLoja` junta o visto com o pago (o mais
+  novo vale) e `lojasParaComparar` conta o mercado só de preços vistos.
+- **Nota fiscal pelo celular (01/11):** desde 30/10 a Sefaz de SP corta a conexão do servidor e a do RJ bloqueia o endereço dele;
+  do celular da pessoa a página abre. O Leitor pede a página da nota no próprio aparelho (`notaPeloCelular` em
+  `dados/regras/paginaDaNota.ts`, o mesmo leitor de `supabase/functions/nfce/ler.mjs` do PWA) e só chama a função `nfce` se não der
+  (e na web, onde o navegador não deixa ler outro site). Lida no celular, a nota não entra na base comum de preços (`precos_nota`).
+  O campo da janela aceita o link do QR ou o texto copiado da página da nota, sem esperar o erro (`lerColado`): o texto precisa da
+  chave de acesso (vem na página) e o endereço da página que abriu depois do QR, que não tem a chave, explica como copiar o texto.
 - **Histórico e preços (frente de Compras, 25/10):** o cartão "Mercado em outubro" mostra o que saiu, a comparação com o mês
   anterior até o mesmo dia e as barras dos últimos 4 meses com a média; "Ver mais" abre a rosca "Para onde foi o dinheiro" dos
   últimos 30 dias, por produto ou por seção. Em Preços, a busca acha por palavras em qualquer ordem, pela marca e pelo mercado,
@@ -97,8 +121,8 @@ As linhas da Casa que abrem uma página (`MaisDaCasa`, em `src/components/casa/M
 - **Anotações**: A casa | Só eu, busca, pastas, fixadas, "Vencem logo", modelos de um toque e arquivadas no fim. Na anotação:
   título, texto, lista com caixinhas, Quem vê, lembrete, Vence em, pasta e fixar; transforma em tarefa ou item de compra,
   envia uma cópia, arquiva e exclui com Desfazer. A de outra pessoa abre só para ler (`notes`).
-  A página mora na raiz (`/notas`, `/nota/[id]`): o Hoje (bloco Anotações, com até 3: o que vence logo, o lembrete, as fixadas e as
-  suas mudadas por último, `notasDoHoje`, e a Nova anotação; desliga em Editar), o Eu (Minhas anotações) e a Casa abrem, e o voltar
+  A página mora na raiz (`/notas`, `/nota/[id]`): o Eu (o cartão Anotações, o primeiro depois da capa:
+  quantas são só suas e a mais importante agora, com o + da Nova anotação; `components/eu/CartaoNotas.tsx`) e a Casa abrem, e o voltar
   e a aba acesa seguem de onde a pessoa veio (`de`).
 - **Pontos e prêmios**: a liga entre casas (`house_ranking`), a missão em dupla, a sequência e a loja de prêmios (`reward_shop`).
 - **Mural**: regras da casa e comunicados.
@@ -117,9 +141,13 @@ As linhas da Casa que abrem uma página (`MaisDaCasa`, em `src/components/casa/M
 - As regras ficam em `src/dados/regras/` (`ligas.ts`, `pontos.ts`, `notas.ts`, `filmes.ts`, `editarCasa.ts`), testadas em
   `__tests__/`, e as gravações em `src/dados/` (`pontos.ts`, `notas.ts`, `filmes.ts`, `editarCasa.ts`).
 
-## O que chegou em Eu (ajuda, casas e conta)
+## Seu perfil (ajuda, casas e conta)
 
-- **Ajuda** (Eu › Ajuda): uma busca só, "Como faço…" (o caminho até lá e o Abrir) e as perguntas por assunto, que abrem na própria
+- **Seu perfil** (`app/(abas)/voce.tsx`, Gus 30/10): abre pela sua foto, no alto de toda aba (`VoceTopo`), como o "Seu perfil" do PWA.
+  Tem o cartão do perfil, Bordas, Homya Plus, Ajustes, Aparência, a ajuda e Sua conta. As páginas continuam em `/eu/...` e voltam para
+  ele; nenhuma acende a aba Eu, que fica só com o que é seu no dia a dia (hábitos, as suas anotações, Sua semana, Seu mês, Minhas listas, Respirar).
+
+- **Ajuda** (Seu perfil › Ajuda): uma busca só, "Como faço…" (o caminho até lá e o Abrir) e as perguntas por assunto, que abrem na própria
   linha. Os textos são do app novo (os do PWA apontam para abas que aqui não existem) e moram em `src/dados/regras/ajuda.ts`; a busca
   é a do PWA (cada palavra, sem acento, com os sinônimos simples). No fim, "Não achou? Fale com a gente".
 - **Novidades**: os avisos da equipe (`announcements`, os mesmos do site, sem os limitados à versão do site) e o que mudou em cada
@@ -128,8 +156,8 @@ As linhas da Casa que abrem uma página (`MaisDaCasa`, em `src/components/casa/M
   aparecem em Mensagens da equipe, com o número das não vistas (`feedback_seen`).
 - **Minhas casas**: trocar a casa aberta, criar outra ou entrar com código (até 3, `create_household` e `join_household`, a mesma peça
   `NovaCasa` da tela de quem ainda não tem casa) e sair da casa (`leave_household`, com a página que diz o que acontece).
-- **Alterar senha** (só quem entra com e-mail e senha), **Agenda no celular** (Eu › Ajustes: o link `webcal://` da função `agenda`, com
-  copiar, abrir e trocar) e **Compartilhar os preços das notas** (Eu › Ajustes › Compras, `set_share_prices`).
+- **Alterar senha** (só quem entra com e-mail e senha), **Agenda no celular** (Seu perfil › Ajustes: o link `webcal://` da função `agenda`, com
+  copiar, abrir e trocar) e **Compartilhar os preços das notas** (Seu perfil › Ajustes › Compras, `set_share_prices`).
 
 ## Boas-vindas e cores para daltonismo
 
@@ -139,7 +167,7 @@ As linhas da Casa que abrem uma página (`MaisDaCasa`, em `src/components/casa/M
   Ao terminar (`dados/boasvindas.ts`): cria a casa e grava pela fila morar sozinho(a) (`lives_alone`), Sem pontos (`set_hide`, que já vem
   desligado para quem mora sozinho(a)), os blocos do Hoje que a pessoa desligou (`set_tela`), as 3 tarefas prontas de quem quer dividir
   e as necessidades escolhidas no aparelho (`homya-metas-<casa>`), para os primeiros passos do Hoje.
-- **Cores para daltonismo** (Eu › Aparência): troca só as cores de estado (`coresDe(modo, paleta, cvd)` em `tema/tokens.ts`). Vermelho e verde:
+- **Cores para daltonismo** (Seu perfil › Aparência): troca só as cores de estado (`coresDe(modo, paleta, cvd)` em `tema/tokens.ts`). Vermelho e verde:
   feito azul, atrasado magenta. Azul e amarelo: atenção roxo, feito verde-azulado. Fica no aparelho, com o tema e a paleta.
 
 ## Para as lojas (fase 6)
@@ -149,11 +177,11 @@ O que já está pronto, sem as contas da Apple e do Google:
 - **Builds** (`eas.json`): `teste` (para instalar direto: APK no Android e, no iPhone, os aparelhos cadastrados) e `producao`
   (o pacote das lojas, com o número de versão contado pelo EAS). As variáveis `EXPO_PUBLIC_*` do `.env` vão no EAS, em
   Environment variables (`preview` para o teste, `production` para as lojas), nunca no repositório.
-- **Notificações**: Eu › Ajustes › Notificações liga os avisos neste celular (`src/dados/avisos.ts`). O aparelho grava o código da
+- **Notificações**: Seu perfil › Ajustes › Notificações liga os avisos neste celular (`src/dados/avisos.ts`). O aparelho grava o código da
   Expo pela fila (`save_app_push`, migração v156 do `casa-em-dia`) e a função `push` do banco manda a ele os mesmos avisos do site,
   com as mesmas regras. Tocar no aviso abre a aba e a casa dele (`src/dados/regras/avisos.ts`). Ao sair, o aparelho para de receber.
   Na web e no simulador, a linha diz "Pelo site".
-- **Privacidade e excluir o cadastro**: Eu › Sua conta tem Privacidade, Termos de uso e Excluir cadastro (a mesma função `account`
+- **Privacidade e excluir o cadastro**: Seu perfil › Sua conta tem Privacidade, Termos de uso e Excluir cadastro (a mesma função `account`
   do PWA; precisa de internet). O Google também pede o link https://homya.app/excluir-conta.html.
 - **Ficha das lojas**: os textos, o questionário de privacidade e a nota para a revisão em `lojas/ficha.md`.
 
@@ -174,7 +202,7 @@ Quando as contas existirem, nesta ordem:
 
 ## Assinatura pelas lojas (Homya Plus, pelo RevenueCat)
 
-No celular, a tela dos planos (Eu › Homya Plus) compra pela loja: a Apple e a Play cobram, o RevenueCat confirma, e a função
+No celular, a tela dos planos (Seu perfil › Homya Plus) compra pela loja: a Apple e a Play cobram, o RevenueCat confirma, e a função
 `revenuecat` do `casa-em-dia` grava o plano em `user_plans` (`tier` `plus`, fonte `apple` ou `play`). Desde 25/10 há um plano
 pago só, o Homya Plus (R$ 14,90 por mês ou R$ 119,90 por ano, 7 dias grátis). É por pessoa (Gus, 25/10): vale só para quem assinou,
 em todas as casas dela (até 3); quem mora junto e quer as análises assina o seu. O plano fica no cadastro, então vale no site e no outro celular. O que o admin deu (Fundador, cortesia) não é apagado pela loja. Os preços na tela vêm da loja; embaixo ficam
@@ -230,16 +258,14 @@ numa WebView com o endereço do homya.app; na web, no endereço aberto, que prec
 o widget do Homya › Hostnames; para testar, `localhost`). Fora da lista, o teste mostra "não vale neste endereço". Cada tentativa
 gasta o token, e o teste volta novo depois de cada envio.
 
-## Cores do app (Eu › Aparência › Cores)
-- A grade **Cores** fica entre o Tema e o Ícone do app: Homya (o padrão, do brand book), Brasa (vermelho-brasa → laranja → dourado,
-  com vinho no fundo) e Oceano (azul → ciano → verde-água, com marinho no fundo). Homya é livre; Brasa e Oceano, no Grátis com os
-  planos ligados, levam o selo do Plus e abrem o convite (Gus, 26/10). Quem sai do Plus continua com as cores que já tinha. Fica só no aparelho.
-- Cada tema troca as 4 cores do brilho, o destaque e o fundo suave dele, e as cores do gráfico (`TEMAS_COR` em `src/tema/tokens.ts`);
-  barras, anéis, roscas, o sol das capas, o menu, a foto sem imagem e o botão principal seguem sozinhos. Na Brasa o texto do botão
-  principal é preto. `__tests__/tokens.test.ts` confere o contraste AA de cada tema nos dois modos.
+## Cor de destaque (Seu perfil › Ajustes › Aparência)
+- Um tema só (Gus 01/11): a pessoa escolhe a cor de destaque, Índigo (padrão), Verde, Rosa, Azul, Violeta ou Grafite (`PALETAS` em `src/tema/tokens.ts`).
+  Cada uma traz a sua família (`FAMILIAS`): Verde com lavanda, azul e ciano; Rosa com ameixa, azul-lavanda e framboesa; Azul com lavanda, ciano e índigo; Violeta com rosa, azul e índigo; Grafite com rosa, azul e lavanda em tons calmos; a luz do alto
+  muda junto. O fundo (branco #FEFCFB no claro, Prussian Blue #0A1128 no escuro) e as cores de estado (feito, atenção, atrasado) não mudam.
+  Os temas Pôr do sol e Noite calma saíram; quem tinha escolhido volta ao padrão. Fica só no aparelho.
 
-## Ícone do app (Eu › Aparência)
-- A grade **Ícone do app** fica abaixo do Tema: Preto (o padrão do `app.json`), Branco, Sol, Noite, Índigo, Magenta, Ameixa e Laranja,
+## Ícone do app (Seu perfil › Ajustes › Aparência)
+- A grade **Ícone do app** fica abaixo do Tema: Preto (o padrão do `app.json`, Gus 01/11), Branco, as 6 cores de destaque no branco quente com o brilho do alto (Índigo claro…), as mesmas lisas e a Noite (lilás, azul e violeta),
   todos com o H da marca sem nada dentro. Preto e Branco são livres; os coloridos, no Grátis com os planos ligados, levam o selo do
   Plus e abrem o convite (Gus, 26/10). Quem sai do Plus continua com o ícone que já tinha.
 - A lista é `ICONES_APP` (`src/dados/regras/icone.ts`); o `id` é o `name` do plugin `expo-alternate-app-icons` no `app.json`
@@ -247,6 +273,67 @@ gasta o token, e o teste volta novo depois de cada envio.
   grupo não aparece. No iPhone o sistema mostra um aviso; no Android o app fecha e abre de novo.
 - Os desenhos saem de `python3 lojas/icones.py` (Pillow e numpy) em `assets/images/icones/`: o do iPhone, a frente e o fundo do
   Android e a prévia da grade. Ícone novo: uma linha no script, uma em `ICONES_APP`, uma no `app.json` e um build novo das lojas.
+
+## Widgets na tela inicial (31/10)
+- Quatro widgets, no iPhone e no Android (`expo-widgets` com o Expo UI): **Hoje** (pequeno: a capa com quantas coisas faltam;
+  médio e grande: o mesmo "Para hoje" do app), **Hábitos** (o anel do que falta hoje; no médio, até 3), **Compras** (a lista do
+  mercado) e **Dinheiro** (quanto falta pagar e a conta que vence primeiro). No iPhone, os quatro também vão na tela bloqueada.
+- O app monta a "foto" de cada um com as mesmas regras das abas (`src/widgets/fotos.ts`, testado em `__tests__/widgets.test.ts`) e
+  manda quando ela muda (`src/widgets/Widgets.tsx`, no layout das abas). O widget roda sem o app: o que outra pessoa faz chega na
+  próxima vez que o app abrir. À meia-noite, o Hoje do iPhone vira "Abra o Homya" para não mostrar o dia de ontem.
+- Os desenhos: `src/widgets/ios.tsx` (SwiftUI) e `src/widgets/android.tsx` (Glance). A função com `'widget'` vira texto e roda
+  separada do app: só as peças do Expo UI e a foto (as cores vêm nela, dos tokens do tema da pessoa). No Android só algumas peças
+  funcionam (sem degradê nem desfoque); o teste confere.
+- Tocar abre o app no lugar: `widgetURL` no iPhone; no Android, o widget é um botão com o endereço, e `plugins/widgets-abrem-o-app.js`
+  abre o app (o `expo-widgets` sozinho não abre). Marcar no próprio widget fica para depois (quem grava no banco é o app).
+- "Mostrar valores no widget" (Seu perfil › Ajustes › Widgets, só neste aparelho): desligado, o Dinheiro mostra R$ •••.
+- Widget novo: uma foto em `fotos.ts`, o desenho nos dois arquivos, uma linha no `expo-widgets` do `app.json` (e no plugin) e um
+  build novo das lojas (não vai pela atualização automática).
+
+## Como funciona: a prévia de cada seção (31/10)
+
+Na primeira vez que a pessoa abre **Eu, Casa, Dinheiro ou Compras**, abre uma página inteira "Como funciona" com 3 páginas
+que deslizam para os lados (Continuar e Pular à vista). Cada página mostra um quadro "Exemplo" feito das peças de verdade
+(o cartão padrão, a capa, a linha de item) com dados de mentira, um título e uma frase; a última leva ao primeiro passo da
+seção ("Criar o primeiro hábito", "Adicionar a primeira conta", "Convidar quem mora com você") ou "Agora não".
+Aparece uma vez só: a chave (`pveu`, `pvcasa`, `pvdin`, `pvcompras`) vai para a conta (`perfil.guias`, a mesma lista das dicas,
+que o banco limita a 40 por pessoa) e vale em todo aparelho. Rever: Seu perfil › Ajuda › Como funciona cada seção.
+A peça é `Previa`/`usePrevia` (`src/components/ui/Previa.tsx`); as páginas moram em `src/components/previas/Previas.tsx`
+(seção nova: uma entrada em `PREVIAS`). O Hoje fica de fora (as boas-vindas já cobrem). Testes: `__tests__/previas.test.tsx`.
+
+## Dinheiro: Montar o seu mês (31/10)
+
+Com o Dinheiro vazio (nenhuma conta e sem renda), o botão da capa troca "Informar a renda" por **Montar o seu mês**, e a última
+página da prévia do Dinheiro leva para lá. É a primeira configuração em etapas (a peça `Etapas`, `ui/Etapas.tsx`, como as
+boas-vindas: uma pergunta por página, a barra "N de 5", voltar e "Pular esta etapa" no que é opcional): renda (e quem vê,
+morando junto) → as contas que chegam todo mês, em fichas, ou outra → o valor e o dia de cada uma ("Varia" para luz e água) →
+a verba do mercado e o período → "Seu mês está pronto", com quanto deve sobrar. Nada é gravado até "Salvar o meu mês"; aí tudo
+entra pela fila (as mesmas funções da Nova conta, da renda e da verba) com um Desfazer só. A conta cujo dia já passou começa no
+mês que vem (não nasce atrasada) e a tela vai até o mês da primeira. Regras em `src/dados/regras/montarMes.ts`
+(`__tests__/montar-mes.test.ts`).
+
+## Dieta nova em etapas (31/10)
+
+A dieta nova (Eu › Novo hábito › Dieta) vai em 5 passos dentro da própria janela (`CabecaDoPasso` e `PeDoPasso`, em `ui/Etapas.tsx`):
+as refeições → os dias e quantas pessoas comem → o alvo de kcal (pode pular) → a compra e a verba (pode pular) → o que o anel mostra,
+e Começar. Continuar confere só até o passo de agora; o erro de um passo que já passou volta para ele (`passoDoErro`, `PASSOS_DIETA`
+em `regras/habitos/dieta.ts`). Editar continua numa página só. O Treino fica numa página: o modelo (AB, ABC…) já monta os treinos.
+
+## Casa: Montar a casa (31/10)
+
+Com a Casa sem nenhuma tarefa e nada feito, a capa do alto leva a Montar a casa (`components/casa/MontarCasa.tsx`, peça `Etapas`), e a
+prévia da Casa termina nele. Cômodos (fichas e "Outro") → tarefas de cada cômodo (as `IDEIAS`, as de até uma vez por semana marcadas, as
+que a casa já tem como "já tem") → quem faz (só morando junto) → prêmio da semana (só com pontos; pode pular) → resumo e Salvar a casa.
+Grava no fim, pelas funções de sempre (`salvarComodos`, `criarLinhas`, `salvarMeta`, que pode virar votação), com um Desfazer só. As de
+toda semana se espalham pelos dias a partir de hoje; no Grátis, o passo das tarefas avisa quando passa do limite. Regras em
+`regras/montarCasa.ts`.
+
+## Carro: Cadastrar em etapas (31/10)
+
+O carro ou a moto novos (Dinheiro › Carro ou moto › Cadastrar) vão em 5 passos (`components/dinheiro/CadastrarCarro.tsx`, peça `Etapas`):
+qual é (tipo, nome, quem vê) → km do painel (pode pular) → verba do combustível (período, litros ou reais; pode pular) → lembretes
+(troca de óleo e revisão marcadas, meses e km de costume) → resumo e Cadastrar. Grava no fim (`cadastrar` com a verba, `anotarKm`,
+`novoItem`) com um Desfazer só. Mudar depois continua na janela de um passo (`JanelaCadastro`). Regras em `regras/cadastrarCarro.ts`.
 
 ## Pastas
 
@@ -313,11 +400,11 @@ gasta o token, e o teste volta novo depois de cada envio.
   (`jejumEncerrado`, `info = { s, e }`). O alvo é de dias na semana que bateram a janela (`diasBatidos`). Sempre Só eu.
 - **Pedido "Como foi sua semana?"**: no dia de marcar, o sino pede a nota da semana (`k: 'semana'` em `regras/pedidos.ts`) e abre a
   janela da semana em Eu.
-- **Pausar por uns dias** (SHEETS.away do PWA, v140): Eu › Ajustes. Grava `set_away` (a sequência lê `perfil.pausas`) e pausa os seus
+- **Pausar por uns dias** (SHEETS.away do PWA, v140): Seu perfil › Ajustes. Grava `set_away` (a sequência lê `perfil.pausas`) e pausa os seus
   hábitos ativos até a data (`PausarDias` em `eu/Ajustes.tsx`, regras `novaPausa`/`pausaDeAgora` em `regras/pontos.ts`).
 - **Editar Compras** (listaedit do PWA, as mesmas chaves em `telas.compras`): no fim do Mercado, esconde o dia do mercado, a verba na
   linha, a previsão e as sugestões (`BLOCOS_COMPRAS`).
-- **Código de suporte** (`eu/Suporte.tsx`): Eu › Ajuda › Código de suporte (`create_support_code`, vale 24 horas).
+- **Código de suporte** (`eu/Suporte.tsx`): Seu perfil › Ajuda › Código de suporte (`create_support_code`, vale 24 horas).
 - **Outras listas**: repetir também a cada 15 dias.
 - **Pomodoro do estudo** (pomo e studyend do PWA): `dados/pomodoro.ts` guarda no aparelho e conta pelo relógio (`estadoPomodoro`);
   no celular marca o aviso da próxima troca de fase. Parar soma os minutos no dia em que começou e abre o "Como foi" (assunto e
@@ -325,7 +412,99 @@ gasta o token, e o teste volta novo depois de cada envio.
 - **Tempo de cada passo** (subTimed do PWA): com o cronômetro da tarefa ligado, marcar um passo guarda `s` e `at` (`marcarComTempo`).
 - **Pedir para alguém ver** (money_review, v143): `components/dinheiro/Revisao.tsx` na janela do gasto e da conta; o pedido e a
   resposta entram no sino (`pedidosRev`, k `revisao`), com Está certo · Comentar · Ok na linha.
-- **Baixar meus dados** (exportData do PWA): Eu › Sua conta; no site baixa o .json, no celular abre o Compartilhar (`meusDados`).
+- **Baixar meus dados** (exportData do PWA): Seu perfil › Sua conta; no site baixa o .json, no celular abre o Compartilhar (`meusDados`).
 - **Todo mês nos seus gastos** (Mobills, Rocket Money): em Dinheiro, o gasto que se repete por 2 meses ou mais com valor parecido
   vira sugestão de conta (`regras/assinaturas.ts`); "Não é" esconde neste aparelho.
 - **Limites do mês** (YNAB): com o Plano feito, Dinheiro mostra quanto ainda dá em cada tipo, e o Novo gasto diz "ainda dá R$ X".
+
+## Metas (30/10)
+- **Metas**, à esquerda no menu de baixo (o Hoje ficou no meio e continua sendo a página inicial): uma meta grande ("Morar fora",
+  "Chegar ao peso ideal") feita de partes. Cada parte usa algo que você já tem no Homya (um hábito, um projeto, um objetivo de
+  juntar dinheiro) ou cria o novo na aba dele; um marco ("Passaporte") mora só na meta. O que você registra em qualquer aba soma na meta.
+- **Modelos** por área da vida (Saúde, Mente, Finanças, Carreira, Aprendizado, Relações, Casa, Lazer), com 3 sugeridos pelo que você
+  já usa. No modelo dá para ligar ou desligar cada parte e adicionar parte (primeiro o tipo: dinheiro, tarefa, projeto, marco, um
+  hábito pronto ou do seu jeito). "Do meu jeito" começa sem partes.
+- **A página da parte** (curadoria 31/10): no alto, "Na meta" (o que ela usa, como conta, com as medidas do assunto, e o alvo com a
+  unidade já escrita, como "Chegar a correr (km)"); embaixo, o formulário completo do tipo, o mesmo da aba dele (o Parar de… com os
+  dias e o quanto gastava, o objetivo com o "Guardar todo mês", a tarefa com dia, hora, repete e passos, as etapas do projeto). Tudo
+  é criado junto ao tocar em "Criar meta", com um Desfazer só. Duas partes do mesmo hábito pronto (Dias sem e O que sobrou no bolso,
+  Treino e Carga máxima) usam um hábito só. O bolso é o quanto gastava por dia vezes os dias sem.
+- **A trilha** (Gus, 31/10): a meta é um passo a passo. Cada passo (`cfg.passos`, em ordem) junta o que leva até ele: tarefas,
+  contas a pagar, hábitos, objetivos de Dinheiro, projetos e marcos (cada parte diz o passo dela em `passo`). O passo é a média dos
+  itens dele (sem itens, a pessoa marca); a meta é a média dos passos. "Você está aqui" fica no primeiro passo que falta, com os
+  itens dele à vista; o passo feito antes de um que vem antes fica com o ✓ e "Feito antes da hora", e o caminho só fica verde até
+  o primeiro que falta. Tocar num passo abre a página dele (adicionar item, marcar, tirar o passo); em Editar, a ordem dos passos se
+  arrasta e cada item escolhe o passo. Os modelos já vêm em passos (`PASSOS_DO_MODELO`); a meta antiga, sem passos, mostra cada
+  parte como um passo.
+- **Página da meta** (31/10, ideias do Strides, do YNAB e do Griply): a capa com o %, a barra com o traço de onde deveria estar hoje
+  (o ideal é uma reta do dia em que a meta nasceu até a data), o estado em palavras (Adiantada, No ritmo, Atrás do ritmo em amarelo,
+  Concluída) e "Como chegamos a X%", que abre a conta parte por parte. Trilha e Ritmo (por parte; o gráfico semana a semana, a
+  comparação com o ideal e a previsão de chegada são do Plus). Cada item mostra o passo até a data ("3 dias por semana", "R$ 420
+  por mês") e o traço do ritmo na barra, e tem "Vale na meta": Mais importante (2×), Normal ou Menos importante (½).
+- **Prévia e criação em páginas** (Gus, 31/10): na primeira vez que a pessoa abre Metas, a janela "Como funciona" mostra uma meta de
+  exemplo (chave de dica `previametas`); ela volta pela linha "Como funciona uma meta". Criar é sempre em 5 páginas, como as
+  boas-vindas: o nome (com 3 modelos sugeridos e Todos os modelos; o modelo preenche as próximas), até quando (3, 6, 12, 24 meses,
+  sem data ou "Escolher a data", escrita como 15/07/2027, `lerDataFinal`), os passos em ordem, o que leva a cada passo e a revisão
+  com a trilha desenhada (`TrilhaDesenho`). Com passos, a meta pode nascer sem itens.
+- **Lista de metas**: cada cartão com o anel, a data, o estado e o passo de agora ("Passo 2 de 5: Pegar o ritmo"). "Nova meta" abre a criação em páginas. Editar muda o
+  nome, a data, quem vê, o porquê e as partes; tirar uma parte ou excluir a meta não apaga o que ela usa.
+- **O + flutuante** abre o Criar: o campo de escrever e todas as opções num toque (Organizar, Você, Dinheiro, Planejar). Some ao rolar
+  para baixo e volta ao subir.
+- Banco: o tipo 'meta' em `goals` vem da migração v162 do `casa-em-dia`.
+
+## Excluir com o que está ligado (31/10)
+
+- **Meta:** Editar › Excluir meta abre uma janela com os itens da meta (hábito, projeto, objetivo, tarefa, conta) e onde moram.
+  "Excluir a meta e os itens" tira tudo; "Excluir só a meta" deixa os itens nas abas deles. O que outra meta usa, ou outra pessoa
+  criou, fica (a linha diz por quê). Meta só com marcos exclui direto. Um Desfazer traz tudo de volta (`itensDaMeta`, `excluirMeta`).
+- **Hábito:** se ele pôs tarefas em Tarefas, ou faz parte de uma meta, a escolha aparece no lugar do botão Excluir: com as tarefas ou
+  só o hábito, e de que meta ele sai.
+- **Projeto, objetivo, tarefa e conta** que fazem parte de uma meta dizem no aviso de que meta saíram; a página da conta mostra
+  "Faz parte de", como o hábito, o projeto e o objetivo.
+- **Fila:** quando o servidor está ocupado ou fora do ar, a fila espera mais a cada falha (15 s, 30 s, 1 min… até 5 min, com uma
+  variação por aparelho) em vez de todos tentarem a cada 15 s ao mesmo tempo (`esperaDaFila`).
+
+## Curadoria de 01/11 (aprovada pelo Gus)
+- **Hoje:** a mesma conta atrasada em mais de um mês vira uma linha ("Academia · 2 meses atrasados", com a soma); a conta que o
+  objetivo cria aparece pelo nome do objetivo, com "guardar" no detalhe; "Mover para [Hoje] [Amanhã]" logo abaixo da última atrasada, já com uma (Gus 01/11); a meta
+  mais atrás do ritmo entra no fim de "Para hoje" com a próxima ação (`metaNoHoje`, uma só, fora da conta do Seu dia); com o dia leve
+  (até 3 linhas), o Próximo passo fica logo abaixo do Seu dia.
+- **Telas:** o anel Hábitos do Eu mostra o número; em Dinheiro, o Plus mora no cadeado da seta do mês anterior (`SetaMesAnterior`) e o
+  cartão do mês aberto diz "Previsto no mês" (o que já saiu fica em Gastos); sem o + flutuante em Compras, listas, Filmes e no Seu
+  perfil; o + abre o Criar com os blocos da seção primeiro (em Metas, metas e projetos; no Eu, hábitos, anotações e tarefas; na Casa,
+  tarefas e compras; em Dinheiro, gastos e contas; no Hoje, tarefa, anotação e gasto); Metas sem a linha "Nova meta" quando já há metas; Tarefas e Compras vazias sem repetir a capa; a tarefa diz de que meta faz
+  parte; na trilha da meta, tarefa, conta e marco sem "0%"; o erro do teste de robô só depois do primeiro toque em Entrar.
+- **Primeiros dias:** quem quer gastar menos no mercado começa com 5 itens comuns na lista (chave no resumo das boas-vindas); no dia
+  seguinte às 10h, um aviso só, marcado no aparelho (só com os avisos já permitidos); Enviar a lista leva no fim o link do convite da casa.
+- **Textos:** Novidades com os lugares de agora (Seu perfil), "Você" no lugar de "Eu" nas escolhas de quem paga, "Dividir a conta" nas
+  duas janelas, Dieta com a hora de exemplo de cada refeição, Água com "Tomei um copo".
+
+## Espaço e páginas novas (curadoria de 01/11, à noite)
+- **Régua de espaço:** 4 (dentro da linha) · 8 (entre pílulas, título do bloco → conteúdo) · 12 (cartões e controles empilhados) ·
+  16 (margem e título da tela → primeiro bloco) · 24 (entre blocos) · 32 (antes do que é raro).
+- **Um título de bloco só:** a `Divisoria` (nome no meio), com a ação à direita quando há (Adicionar, Ordenar, Ver tudo, Dispensar).
+- **Menus num cartão:** grupo só de linhas que abrem algo (`Linha`, `LinhaChave`, `Escolha`) vira um cartão com fio entre as linhas;
+  as pílulas soltas ficam para o que se marca (tarefa, item, hábito).
+- **Barra fina ao rolar:** em toda tela, depois que o título grande sai, aparece uma barra de 44 pt com o nome no meio (no Hoje,
+  "Hoje · dom 1"), o voltar ou o sino e a foto; tocar no nome volta ao alto.
+- **Casa:** o Desafio e a Liga, atalhos (Compras, Tarefas, Faxina), os cômodos em cartões pequenos, 3 por fileira, "Na casa" com as
+  2 últimas e "Ver tudo" (página Casa › Na casa) e a linha "Quem mora" (página Casa › Quem mora: moradores, convite, código, Editar casa).
+- **Compras:** a capa junta o previsto e a verba lado a lado, com a barra; atalhos Histórico, Nota fiscal e Enviar; o dia, a verba,
+  Em casa, a ordem das seções e as últimas compras moram em Compras › Mercado da casa.
+- **Seu perfil:** Minhas casas no alto; a Aparência virou a primeira linha de Ajustes.
+- **Tarefas:** depois de Hoje e Amanhã, "Próximos dias" junta os 5 dias seguintes, com o dia no detalhe.
+- **Linhas "Novo X"** só com a lista vazia (Eu, Dinheiro, Guardar, Tarefas): com a lista cheia, o + basta.
+- **Hábito:** a aba do dia se chama "Registrar". **Metas:** o cartão diz o estado ("35% adiantada"), o passo e "Pessoal · até mai/2027".
+
+## Plano sem divisão, meses passados e outro dia no Hoje (01/11)
+
+- **Sem plano do mês** (Gus, 01/11): Plano do mês › Editar (ou a linha Divisão) tem a chave Dividir a renda. Desligada, grava
+  `money_plan.sem = true` (sem migração; a divisão e as partes ficam guardadas para quando voltar), a página mostra "Sem plano do mês",
+  a linha em Dinheiro diz "Nenhum" e a conta deixa de mostrar Parte no plano. Os limites por tipo continuam (`semPlano`, `comSemPlano`).
+- **Preencher meses passados**: em Dinheiro num mês que passou, a capa leva a "Quanto entrou em X" (a renda daquele mês vem
+  primeiro, já ligada), o Novo gasto começa no último dia do mês (`diaDoGastoNovo`) e a Nova conta vem como Uma vez e "Já paga em X"
+  (grava o pagamento no dia do vencimento, com um Desfazer só). No Grátis, os meses antes de `histDesde` seguem no Plus.
+- **Outro dia no Hoje**: os dias da semana do alto se tocam; deslizar troca de semana (4 para cada lado). O dia que passou mostra
+  o que você fez (tarefas, contas que você pagou, hábitos) e o que ficou para fazer; o que vem mostra tarefas (com a próxima vez das
+  que se repetem), compromissos, filmes e as suas contas que vencem, com Nova tarefa e Novo compromisso naquele dia. Regras em
+  `src/dados/regras/diaEscolhido.ts`, tela em `src/components/hoje/DiaEscolhido.tsx`.

@@ -144,13 +144,13 @@ function SecaoSemana({ ir, aoLoja }: { ir: (j: JanelaDePontos) => void; aoLoja: 
     <>
       <Blocos>
         <Bloco
-          className="w-[48.5%]"
+          className="w-[48.25%]"
           rotulo="Sua sequência"
           valor={dias(seq?.n ?? 0)}
           detalhe={seq?.livres ? `${seq.livres} ${seq.livres === 1 ? 'dia livre guardado' : 'dias livres guardados'}` : 'seguidos fazendo algo'}
           aoTocar={() => ir('sequencia')}
         />
-        {!solo ? <Bloco className="w-[48.5%]" quente rotulo="Saldo" valor={L ? `${L.balance} pts` : semLoja ? '—' : '…'} detalhe={L || !semLoja ? 'para gastar na loja' : 'aparece com internet'} aoTocar={aoLoja} /> : null}
+        {!solo ? <Bloco className="w-[48.25%]" quente rotulo="Saldo" valor={L ? `${L.balance} pts` : semLoja ? '—' : '…'} detalhe={L || !semLoja ? 'para gastar na loja' : 'aparece com internet'} aoTocar={aoLoja} /> : null}
       </Blocos>
       {!solo && m ? (
         <CartaoDupla ctx={ctx} m={m} cancelar={cancelar} responder={responder} cs={dados.conclusoes} />
@@ -159,7 +159,7 @@ function SecaoSemana({ ir, aoLoja }: { ir: (j: JanelaDePontos) => void; aoLoja: 
           <Linha icone={Users} titulo="Missão em dupla" valor="Combinar" aoTocar={() => ir('dupla')} />
         </Grupo>
       ) : null}
-      <Grupo rotulo="O que dá pontos" nota="Pontos da semana somam para a meta. O nível é o que você juntou desde o começo e nunca cai; gastar o saldo na loja não mexe nele.">
+      <Grupo rotulo="O que dá pontos" nota="Pontos da semana somam para o desafio da semana. O nível é o que você juntou desde o começo e nunca cai; gastar o saldo na loja não mexe nele.">
         <Linha icone={CalendarCheck} titulo="Tarefa feita" valor="10 pts" />
         <Linha icone={Flame} titulo="Feita no prazo" valor="+5 pts" />
         {!solo ? <Linha icone={Users} titulo="Missão em dupla cumprida" valor={`+${DUO_BONUS} pts cada`} /> : null}
@@ -196,7 +196,7 @@ function Acompanhamento({ aoSemana }: { aoSemana: () => void }) {
               icone={w.batida ? Trophy : undefined}
               titulo={i === 0 ? 'Semana passada' : `Semana de ${curto(w.ws)}`}
               valor={`${w.pts} de ${w.meta}`}
-              detalhe={w.batida ? 'meta batida' : `faltaram ${w.meta - w.pts} pts`}
+              detalhe={w.batida ? 'desafio cumprido' : `faltaram ${w.meta - w.pts} pts`}
               aoTocar={i === 0 ? aoSemana : undefined}
             />
           ))}
@@ -204,10 +204,10 @@ function Acompanhamento({ aoSemana }: { aoSemana: () => void }) {
       ) : null}
       {antigas ? <LinhaPlus titulo={`${antigas} ${antigas === 1 ? 'semana' : 'semanas'} de antes`} motivo={FRASE_HISTORICO} /> : null}
       <PreviaPlus titulo="Pontos por semana e quem mais somou" motivo="Os gráficos dos pontos são do Homya Plus." altura={420}>
-          <Grupo brilho="quente" rotulo="Pontos por semana" nota="A linha cheia é a meta desta semana; a tracejada, a média das 8.">
+          <Grupo brilho="quente" rotulo="Pontos por semana" nota="A linha cheia é o desafio desta semana; a tracejada, a média das 8.">
             <View className="px-4 py-3">
               <Barras
-                itens={oito.map(w => ({ rotulo: w.atual ? 'Esta' : curto(w.ws), v: w.pts, dica: `Semana de ${curto(w.ws)}: ${w.pts} de ${w.meta} pts${w.batida ? ' · meta batida' : ''}` }))}
+                itens={oito.map(w => ({ rotulo: w.atual ? 'Esta' : curto(w.ws), v: w.pts, dica: `Semana de ${curto(w.ws)}: ${w.pts} de ${w.meta} pts${w.batida ? ' · desafio cumprido' : ''}` }))}
                 media={oito.reduce((a, w) => a + w.pts, 0) / oito.length}
                 alvo={oito.at(-1)?.meta}
                 rotulo="Pontos da casa nas últimas 8 semanas"
@@ -345,8 +345,8 @@ function PaginaCasaDaLiga({ id }: { id: string | null }) {
         ) : null}
       </View>
       <Blocos>
-        <Bloco className="w-[48.5%]" rotulo="Medalhas" valor={`${d.gold} · ${d.silver} · ${d.bronze}`} detalhe="ouro · prata · bronze" />
-        <Bloco className="w-[48.5%]" quente rotulo="Na meta" valor={`${d.hits} ${d.hits === 1 ? 'semana' : 'semanas'}`} detalhe="a casa bateu a meta" />
+        <Bloco className="w-[48.25%]" rotulo="Medalhas" valor={`${d.gold} · ${d.silver} · ${d.bronze}`} detalhe="ouro · prata · bronze" />
+        <Bloco className="w-[48.25%]" quente rotulo="Desafio cumprido" valor={`${d.hits} ${d.hits === 1 ? 'semana' : 'semanas'}`} detalhe="a casa cumpriu o desafio" />
       </Blocos>
       {d.members?.length ? (
         <Grupo rotulo="Moradores" nota="Só apelido, título e nível. Ninguém vê tarefas, compras ou contas, e não dá para adicionar ninguém.">
@@ -564,7 +564,7 @@ function PaginaSequencia() {
           {`${seq.n === 1 ? 'dia seguido' : 'dias seguidos'} fazendo algo na casa`}
         </Texto>
       </Capa>
-      <Grupo rotulo="Dias livres" nota={`Cada semana em que a casa bate a meta vale 1 dia livre, até ${LIVRES_MAX}. Num dia sem nada feito, ele é usado sozinho e a sequência continua.`}>
+      <Grupo rotulo="Dias livres" nota={`Cada semana em que a casa cumpre o desafio vale 1 dia livre, até ${LIVRES_MAX}. Num dia sem nada feito, ele é usado sozinho e a sequência continua.`}>
         <Linha
           titulo="Guardados"
           rotuloAcessivel={`${seq.livres} de ${LIVRES_MAX} dias livres guardados`}
@@ -801,7 +801,7 @@ function PaginaSemana() {
         <Texto estilo="rotulo" className="text-capa-texto opacity-80">{`Semana de ${curto(s.ls)}`}</Texto>
         <Texto estilo="tituloGrande" className="mt-1 text-capa-texto">{`${s.total} pts`}</Texto>
         <Texto estilo="detalhe" className="mb-3 text-capa-texto opacity-80">
-          {s.batida ? `Meta de ${s.meta} batida!` : `de ${s.meta} da meta · ${s.n} ${s.n === 1 ? 'tarefa' : 'tarefas'}`}
+          {s.batida ? `Desafio de ${s.meta} cumprido!` : `de ${s.meta} do desafio · ${s.n} ${s.n === 1 ? 'tarefa' : 'tarefas'}`}
         </Texto>
         <Barra pct={s.total / (s.meta || 1)} rotulo={`${s.total} de ${s.meta} pontos`} sobreCapa />
         {s.premio ? (

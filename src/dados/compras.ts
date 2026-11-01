@@ -9,7 +9,7 @@ import { mudarLimiteIda } from './mercado';
 import { chaveProduto, lerQtd } from './regras/anotar';
 import { comodosDe } from './regras/casa';
 import { tipoDoGasto } from './regras/dinheiro';
-import { comodoNoTexto, diasDeCompra, dietasJuntadas, gastoDaCompra, gastoDaCompraFeita, jaNaLista, linhasColadas, nomeDaLista, nomeDaNota, nomeDoFrequente, voltaDaLista, type Compra, type Frequente, type ItemCompra, type ItemLista, type OutroItem } from './regras/compras';
+import { comodoNoTexto, diasDeCompra, dietasJuntadas, gastoDaCompra, gastoDaCompraFeita, jaNaLista, linhasColadas, nomeDaLista, nomeDaNota, nomeDoFrequente, voltaDaLista, type Compra, type Frequente, type ItemCompra, type ItemLista, type OutroItem, chavesDoVisto, deProduto, type PrecoVisto } from './regras/compras';
 import { supabase } from './supabase';
 
 export function useCompras() {
@@ -156,11 +156,73 @@ export function useCompras() {
     [eu, casaId, dados.compras, mudar],
   );
 
+  /* Registrar compra (Gus 01/11): a compra que a pessoa já sabe quanto foi, sem passar pelo modo mercado. Item por item
+     (o que veio da lista leva o sid e sai dela) ou só o total (a linha "Total da compra" leva o valor). A mesma
+     finish_purchase do Finalizar, que aceita item fora da lista. O Desfazer exclui a compra e devolve a lista */
+  const registrar = useCallback(
+    (loja: string, dia: string, its: { sid?: string; title: string; quantity: string | null; price: number | null }[]) => {
+      if (!eu || !casaId || !its.length) return null;
+      const pid = novoId(), store = loja.trim() || null;
+      const itens: ItemCompra[] = its.map(i => ({ id: novoId(), purchase_id: pid, title: i.title.slice(0, 80), quantity: i.quantity, price: i.price, brand: null }));
+      const comPreco = itens.filter(i => i.price != null);
+      const ida: Compra = {
+        id: pid, purchased_on: dia, store, total: Math.round(comPreco.reduce((s, i) => s + Number(i.price), 0) * 100) / 100,
+        item_count: itens.length, priced_count: comPreco.length, created_by: eu, created_at: new Date().toISOString(),
+      };
+      const sids = new Set(its.map(i => i.sid).filter(Boolean) as string[]);
+      const saiu = dados.compras.filter(i => sids.has(i.id));
+      mudar(d => ({
+        ...d, compras: d.compras.filter(i => !sids.has(i.id)),
+        idas: [ida, ...d.idas].sort((a, b) => b.purchased_on.localeCompare(a.purchased_on)), itensIdas: [...itens, ...d.itensIdas],
+      }));
+      chamarFuncao(
+        'finish_purchase',
+        { p_date: dia, p_store: store, p_id: pid, p_items: its.map((i, k) => ({ sid: i.sid ?? null, pid: itens[k].id, title: itens[k].title, quantity: i.quantity, price: i.price, brand: null, added_by: eu })) },
+        casaId,
+      );
+      return {
+        ida,
+        desfazer: () => {
+          mudar(d => ({ ...d, idas: d.idas.filter(c => c.id !== pid), itensIdas: d.itensIdas.filter(i => i.purchase_id !== pid), compras: [...d.compras, ...saiu] }));
+          gravarLinha('purchases', { id: pid }, { del: true }, casaId);
+          saiu.forEach(i => {
+            const { id: _, created_at: __, ...resto } = i;
+            gravarLinha('shopping_items', { id: i.id }, { ins: { ...resto, household_id: casaId } }, casaId);
+          });
+        },
+      };
+    },
+    [eu, casaId, dados.compras, mudar],
+  );
+
+  /* Anotar preço visto (v168, Gus 01/11): o preço de um produto num mercado sem ter comprado ali. Uma linha por produto e
+     mercado: anotar de novo troca. Não é gasto. O Desfazer devolve o que estava (ou apaga) */
+  const anotarPreco = useCallback(
+    (titulo: string, loja: string, preco: number, quantity: string | null) => {
+      if (!eu || !casaId) return () => {};
+      const store = loja.trim().slice(0, 40), title = titulo.trim().slice(0, 80);
+      const { pkey, skey } = chavesDoVisto(title, store);
+      const antes = dados.precosVistos.find(v => v.pkey === pkey && v.skey === skey) ?? null;
+      const novo: PrecoVisto = { pkey, skey, title, store, price: preco, quantity, seen_on: hojeStr() };
+      const por = (v: PrecoVisto | null) => mudar(d => ({ ...d, precosVistos: [...(v ? [v] : []), ...d.precosVistos.filter(x => !(x.pkey === pkey && x.skey === skey))] }));
+      const gravar = (v: PrecoVisto) =>
+        gravarLinha('store_prices', { household_id: casaId, pkey, skey }, { ins: { title: v.title, store: v.store, price: v.price, quantity: v.quantity, seen_on: v.seen_on, created_by: eu, updated_at: new Date().toISOString() }, up: 'household_id,pkey,skey' }, casaId);
+      por(novo);
+      gravar(novo);
+      return () => {
+        por(antes);
+        if (antes) gravar(antes);
+        else gravarLinha('store_prices', { household_id: casaId, pkey, skey }, { del: true }, casaId);
+      };
+    },
+    [eu, casaId, dados.precosVistos, mudar],
+  );
+
   /* repetir uma compra: o que dela não está na lista volta para a lista */
   const repetir = useCallback(
     (ida: Compra) => {
       if (!eu || !casaId) return 0;
-      const novos = dados.itensIdas.filter(i => i.purchase_id === ida.id && !jaNaLista(i.title, dados.compras));
+      const novos = dados.itensIdas.filter(i => i.purchase_id === ida.id && deProduto(i) && !jaNaLista(i.title, dados.compras));
       const rows = novos.map(i => ({ id: novoId(), title: i.title, quantity: i.quantity }));
       mudar(d => ({ ...d, compras: [...d.compras, ...rows.map(r => ({ ...r, checked: false, added_by: eu, created_at: new Date().toISOString() }))] }));
       rows.forEach(r => gravarLinha('shopping_items', { id: r.id }, { ins: { household_id: casaId, title: r.title, quantity: r.quantity, added_by: eu, checked: false } }, casaId));
@@ -430,7 +492,7 @@ export function useCompras() {
   );
 
   return {
-    anotarItem, anotarColada, alternar, precificar, mudarItem, excluir, finalizar, repetir, anotarOutro, comprarOutro, mudarOutro, excluirOutro, lembrarEan, buscarEan,
+    anotarItem, anotarColada, alternar, precificar, mudarItem, excluir, finalizar, registrar, anotarPreco, repetir, anotarOutro, comprarOutro, mudarOutro, excluirOutro, lembrarEan, buscarEan,
     repetirNaLista, naoSugerirRepetir, juntarNomes, escolherSecao, marcarEstoque, tirarDeEmCasa,
   };
 }

@@ -8,6 +8,8 @@ import { CalendarDays, Check, Circle, CircleCheck, Eye, FileText, Repeat, Tag, T
 
 import { Barras, Bloco, Blocos, Botao, Grupo, Linha, LinhaItem, Segmentado, Texto, Troca, Vazio, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
+import { FazParteDe } from '@/components/metas/FazParteDe';
+import { saiuDasMetas } from '@/dados/regras/metas';
 import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
 import { CapaNumero, Maiuscula, mesCurto } from '@/components/dinheiro/Paginas';
@@ -17,7 +19,7 @@ import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { ehDividida, MOEDAS, pagamentoDe, paga, pagaNumToque, partesDaConta, valorDoMes } from '@/dados/regras/dinheiro';
 import { pagamentosQueContam } from '@/dados/regras/guardar';
-import { vencimento } from '@/dados/regras/hoje';
+import { textoVenceu, vencimento } from '@/dados/regras/hoje';
 import { anoDaConta, historicoDaConta } from '@/dados/regras/paginasDinheiro';
 import { brl, curto, hojeStr, mesChave, nomeMes, somarDias, somarMeses } from '@/lib/datas';
 
@@ -63,7 +65,7 @@ export default function PaginaConta() {
     atrasada = !pagou && venc < hoje;
   const doMes = H.find(x => x.k === k);
   const vale = !!doMes; // a conta vale neste mês (a de outro mês, a encerrada, mostra só o histórico)
-  const quando = venc === hoje ? 'vence hoje' : venc === somarDias(hoje, 1) ? 'vence amanhã' : atrasada ? `venceu dia ${+venc.slice(8)}` : `vence dia ${+venc.slice(8)}`;
+  const quando = venc === hoje ? 'vence hoje' : venc === somarDias(hoje, 1) ? 'vence amanhã' : atrasada ? textoVenceu(venc, hoje) : `vence dia ${+venc.slice(8)}`;
   const capa = !vale
     ? { rotulo: c.title, numero: c.amount != null ? brl(Number(c.amount)) : '—', frase: `Não vence em ${nomeMes(k)}` }
     : pagou
@@ -83,7 +85,7 @@ export default function PaginaConta() {
   const excluir = () => {
     const r = tirarConta(c);
     router.back();
-    aviso(r.encerrou ? `${c.title} encerrada: some dos próximos meses` : `${c.title} excluída`, { desfazer: r.desfazer });
+    aviso(r.encerrou ? `${c.title} encerrada: some dos próximos meses${saiuDasMetas(c.id, dados.habitos)}` : `${c.title} excluída${saiuDasMetas(c.id, dados.habitos)}`, { desfazer: r.desfazer });
   };
 
   /* o histórico: só o mês atual no Grátis; no Plus, o ano */
@@ -104,6 +106,7 @@ export default function PaginaConta() {
         )
       }>
       <CapaNumero {...capa} />
+      <FazParteDe id={c.id} />
       {vale && !dep ? (
         <Botao
           titulo={pagou ? 'Desfazer o pagamento' : sr ? 'Pagar a minha parte' : 'Pagar'}
@@ -209,8 +212,8 @@ export default function PaginaConta() {
                   </View>
                 </Grupo>
                 <Blocos>
-                  <Bloco className="w-[48.5%]" rotulo="Média" valor={brl(ANO.media)} detalhe={`${ANO.n} ${ANO.n === 1 ? 'mês pago' : 'meses pagos'}`} />
-                  <Bloco className="w-[48.5%]" rotulo="No total" valor={brl(ANO.total)} detalhe={ANO.menor !== ANO.maior ? `de ${brl(ANO.menor)} a ${brl(ANO.maior)}` : 'sempre igual'} />
+                  <Bloco className="w-[48.25%]" rotulo="Média" valor={brl(ANO.media)} detalhe={`${ANO.n} ${ANO.n === 1 ? 'mês pago' : 'meses pagos'}`} />
+                  <Bloco className="w-[48.25%]" rotulo="No total" valor={brl(ANO.total)} detalhe={ANO.menor !== ANO.maior ? `de ${brl(ANO.menor)} a ${brl(ANO.maior)}` : 'sempre igual'} />
                 </Blocos>
               </PreviaPlus>
             ) : null}

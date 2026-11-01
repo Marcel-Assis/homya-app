@@ -76,7 +76,6 @@ function Leitor({ aoFechar }: { aoFechar: () => void }) {
             setErro(null);
           }}
           placeholder="Leite integral 1 L"
-          autoFocus
           returnKeyType="done"
           onSubmitEditing={salvarNome}
           erro={erro}

@@ -2,6 +2,7 @@
    Anual, com quanto economiza); um cartão só, o Homya Plus de quem assina, em todas as casas dela (Gus, 25/10); o que o Grátis tem; as perguntas. No celular, a assinatura é pela
    loja (src/dados/loja.ts): o preço vem da loja, o botão compra, e embaixo ficam Restaurar compras, Gerenciar assinatura e a
    frase da renovação, como a Apple e a Play pedem. Sem a loja (site, Expo Go), "Testar 7 dias grátis" só anota o interesse. */
+import { useAnuncios } from '@/dados/anuncios';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { Check, ChevronDown, Sparkles } from 'lucide-react-native';
@@ -12,7 +13,9 @@ import { useDados } from '@/dados/dados';
 import { lojaComprar, lojaDisponivel, lojaGerenciar, lojaPacotes, lojaRestaurar, type Pacote } from '@/dados/loja';
 import { nivelDaLoja, pacoteDe, precoDaLoja, temTeste, type Periodo } from '@/dados/regras/loja';
 import { usePerfil } from '@/dados/perfil';
-import { economiaDoAnual, PLAN_FAQ, PLAN_GRATIS, PLAN_MONEY, PLAN_NAME, PLAN_PITCH, PLAN_PLUS, PLAN_TRIAL, type Nivel } from '@/dados/regras/planos';
+import { medir } from '@/dados/uso';
+import { portaDoPlus } from '@/dados/uso-regras';
+import { economiaDoAnual, PLAN_FAQ, PLAN_GRATIS, PLAN_MONEY, PLAN_NAME, PLAN_COM_ANUNCIOS, PLAN_PITCH, PLAN_PLUS, PLAN_SEM_ANUNCIOS, PLAN_TRIAL, type Nivel } from '@/dados/regras/planos';
 import { brl } from '@/lib/datas';
 
 /* a janela, para quem bate numa trava (Ver com o Plus) e volta para onde estava */
@@ -24,10 +27,11 @@ export function JanelaPlanos({ aberta, motivo, aoFechar }: { aberta: boolean; mo
   );
 }
 
-/* o conteúdo, na janela e na página Eu › Homya Plus (app/(abas)/eu/plus.tsx); aoFim sai depois de assinar */
+/* o conteúdo, na janela e na página Seu perfil › Homya Plus (app/(abas)/eu/plus.tsx); aoFim sai depois de assinar */
 export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motivo?: string; aoFim: () => void }) {
   const aoFechar = aoFim;
   const { plano } = usePerfil();
+  const { mostra: anuncios } = useAnuncios();
   const aviso = useAviso();
   const [per, setPer] = useState<Periodo>('mes');
   const [faq, setFaq] = useState<number | null>(null);
@@ -38,10 +42,14 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
   useEffect(() => {
     if (ativo && loja && !pacotes) lojaPacotes().then(setPacotes);
   }, [ativo, loja, pacotes]);
+  /* para o painel (Marketing › Homya Plus): abriu, e por qual porta */
+  useEffect(() => {
+    if (ativo) medir('planos', { k: portaDoPlus(motivo) });
+  }, [ativo]); // eslint-disable-line react-hooks/exhaustive-deps
   /* o servidor grava o plano quando a loja confirma; relê logo e mais uma vez, para o aviso chegar */
   const pronto = (n: Nivel) => {
-    recarregar();
-    setTimeout(recarregar, 4000);
+    recarregar(['perfil']);
+    setTimeout(() => recarregar(['perfil']), 4000);
     if (n !== 'free') {
       aoFechar();
       aviso(`Pronto, você está no ${PLAN_NAME[n]}.`);
@@ -49,6 +57,7 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
   };
   const testar = async () => {
     const t = 'plus';
+    medir('plan_want', { v: t, per });
     const p = pacoteDe(pacotes, per);
     if (!loja || !p) {
       aoFechar();
@@ -72,7 +81,7 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
   return (
     <>
       <View className="mb-6 items-center gap-2 pt-2">
-        <Icone icone={Sparkles} tamanho={32} />
+        <Icone icone={Sparkles} tamanho={32} cor="destaque" />
         <Texto estilo="tituloGrande" className="text-center font-leve">
           O seu Plus, em todas as suas casas
         </Texto>
@@ -112,7 +121,7 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
               <Texto estilo="detalhe" tom="suave" className="mb-3">
                 {per === 'ano' ? `${PLAN_PITCH} · −${economiaDoAnual()}% no ano` : PLAN_PITCH}
               </Texto>
-              {PLAN_PLUS.map(x => (
+              {(anuncios ? [PLAN_SEM_ANUNCIOS, ...PLAN_PLUS] : PLAN_PLUS).map(x => (
                 <View key={x} className="flex-row items-center gap-2 py-1">
                   <Icone icone={Check} tamanho={16} cor="success" />
                   <Texto estilo="detalhe" className="flex-1">
@@ -154,7 +163,7 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
 
       <Grupo rotulo="No Grátis" nota="Nada some: no limite, você só não cria mais.">
         <View className="px-4 py-2">
-          {PLAN_GRATIS.map(x => (
+          {(anuncios ? [...PLAN_GRATIS, PLAN_COM_ANUNCIOS] : PLAN_GRATIS).map(x => (
             <Texto key={x} estilo="detalhe" tom="suave" className="py-1">
               {x}
             </Texto>

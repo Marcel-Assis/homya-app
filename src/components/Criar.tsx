@@ -1,6 +1,6 @@
 /* O que o Anotar abre por cima (escolha do Gus, 21/10): a busca de funções no mesmo campo e as fichas de criar embaixo.
-   Aqui moram as janelas que a busca e as fichas abrem fora das abas delas (gasto, conta, hábito, abastecer, aparência, Pix e
-   renda); a anotação é página da Casa. O índice e as fichas ficam em src/dados/regras/busca.ts. */
+   Aqui moram as janelas que a busca e as fichas abrem fora das abas delas (tarefa, compromisso, gasto, conta, hábito, abastecer,
+   aparência, Pix e renda; Gus 01/11: a Tarefa do + ia para a página de Tarefas sem abrir a janela); a anotação é página da Casa. O índice e as fichas ficam em src/dados/regras/busca.ts. */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -8,6 +8,8 @@ import { useRouter } from 'expo-router';
 import { JanelaAbastecer } from '@/components/dinheiro/Carro';
 import { JanelaConta, JanelaGastos, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
 import { JanelaHabito } from '@/components/eu/JanelaHabito';
+import { JanelaCompromisso } from '@/components/tarefas/JanelaCompromisso';
+import { JanelaTarefa } from '@/components/tarefas/JanelaTarefa';
 import { useDados } from '@/dados/dados';
 import { carroDe } from '@/dados/regras/carro';
 import type { Destino, Funcao, Janela } from '@/dados/regras/busca';
@@ -49,9 +51,11 @@ export function JanelasDoCriar({ janela, aoFechar }: { janela: Janela | null; ao
   const mes = hojeStr().slice(0, 8) + '01';
   return (
     <>
+      <JanelaTarefa alvo={janela === 'tarefa' ? { t: null } : null} aoFechar={aoFechar} />
+      <JanelaCompromisso alvo={janela === 'compromisso' ? { e: null } : null} aoFechar={aoFechar} />
       <JanelaGastos aberta={janela === 'gasto'} mes={mes} novo aoFechar={aoFechar} />
       <JanelaConta aberta={janela === 'conta'} conta={null} mes={mes} aoFechar={aoFechar} />
-      <JanelaHabito alvo={janela === 'habito' ? { novo: true } : null} aoFechar={aoFechar} />
+      <JanelaHabito alvo={janela === 'habito' ? { novo: true } : janela === 'treino' ? { novo: true, kind: 'gym' } : janela === 'estudo' ? { novo: true, kind: 'study' } : janela === 'dieta' ? { novo: true, kind: 'diet' } : null} aoFechar={aoFechar} />
       {carro ? <JanelaAbastecer alvo={janela === 'abastecer' ? { l: null } : null} carro={carro} aoFechar={aoFechar} /> : null}
       <JanelaPix aberta={janela === 'pix'} aoFechar={aoFechar} />
       <JanelaRenda aberta={janela === 'renda'} mes={mes} aoFechar={aoFechar} />

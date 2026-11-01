@@ -9,7 +9,7 @@ import { gravarLinha, novoId } from './fila';
 import { historico, type Abastecimento, type Carro, type ItemCarro, type Vez } from './regras/carro';
 
 const sem = <T extends Record<string, unknown>>(o: T, ...ks: string[]) => Object.fromEntries(Object.entries(o).filter(([k]) => !ks.includes(k)));
-export type FormCarro = { name: string; kind: 'car' | 'moto'; private: boolean };
+export type FormCarro = { name: string; kind: 'car' | 'moto'; private: boolean; budget?: number | null; budget_unit?: string; budget_period?: string };
 export type FormAbastecer = { fuel: string; amount: number; price: number; full_tank: boolean; km: number | null; on_day: string; paid_by: string };
 export type FormItem = { title: string; every_months: number | null; every_km: number | null; warn_days: number };
 
@@ -39,7 +39,7 @@ export function useCarro() {
   const cadastrar = useCallback(
     (f: FormCarro) => {
       if (!eu || !casaId) return { id: '', desfazer: () => {} };
-      const c: Carro = { id: novoId(), name: f.name, kind: f.kind, private: f.private, active: true, budget: null, budget_unit: 'l', budget_period: 'week', created_by: eu };
+      const c: Carro = { id: novoId(), name: f.name, kind: f.kind, private: f.private, active: true, budget: f.budget ?? null, budget_unit: f.budget_unit ?? 'l', budget_period: f.budget_period ?? 'week', created_by: eu };
       mudar(d => ({ ...d, carros: [...d.carros, c] }));
       gravarLinha('cars', { id: c.id }, { ins: { household_id: casaId, ...sem(c, 'id') } }, casaId);
       return {

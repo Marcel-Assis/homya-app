@@ -6,8 +6,10 @@ import { hojeStr } from '@/lib/datas';
 import { gravar } from '@/lib/guardado';
 import { pedirConvite } from './convite';
 import { chamarFuncao, gravarLinha, novoId } from './fila';
+import { NOVATO } from './regras/dicas';
 import { supabase } from './supabase';
-import { aplicarDe, TRES, type Caminho, type Respostas } from './regras/boasvindas';
+import { marcarAvisoDoDia2 } from './diaDois';
+import { aplicarDe, CINCO, TRES, type Caminho, type Respostas } from './regras/boasvindas';
 import { colunasDe, formDe } from './regras/tarefas';
 import { mudarNa, telaDe, type Tela } from './regras/telas';
 
@@ -55,6 +57,8 @@ export async function comecarCasa(
 
 async function aplicar(casa: string, r: Respostas, eu: string) {
   const a = aplicarDe(r);
+  /* quem fez as boas-vindas no app novo nunca vê o "O que mudou" nem as dicas de quem vem do site (src/dados/regras/dicas.ts) */
+  chamarFuncao('mark_guide_done', { p_id: NOVATO }, casa);
   if (a.sozinho) gravarLinha('households', { id: casa }, { patch: { lives_alone: true } }, casa);
   /* Sem pontos e os blocos do Hoje valem para a pessoa em todas as casas: junta com o que ela já tinha escolhido */
   if (a.ocultar.length || a.blocosDesligados.length) {
@@ -100,5 +104,9 @@ async function aplicar(casa: string, r: Respostas, eu: string) {
       );
     }
   }
+  if (a.cinco)
+    for (const title of CINCO)
+      gravarLinha('shopping_items', { id: novoId() }, { ins: { household_id: casa, title, quantity: null, added_by: eu, checked: false, checked_at: null, price: null } }, casa);
+  void marcarAvisoDoDia2(a.cinco);
   await gravar(chaveMetas(casa), a.metas);
 }

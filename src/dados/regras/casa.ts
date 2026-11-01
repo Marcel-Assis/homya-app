@@ -216,6 +216,21 @@ export function placar(c: CtxCasa) {
   };
 }
 
+/* o placar só aparece depois da primeira tarefa feita na casa: antes disso, "0 de 50 pts" não diz nada a quem acabou de chegar
+   (avaliação de iniciantes, 30/10) */
+export const jogoComecou = (c: Pick<CtxCasa, 'conclusoes'>) => c.conclusoes.some(x => !x.private);
+
+/* quanto falta em tarefas, não em pontos (gradiente da meta: "faltam 2 tarefas" puxa mais que "faltam 20 pts"), pela média
+   de pontos das tarefas feitas (10 sem histórico) */
+export function tarefasQueFaltam(c: Pick<CtxCasa, 'conclusoes'>, falta: number) {
+  if (falta <= 0) return 0;
+  const ps = c.conclusoes.filter(x => !x.private && (x.points ?? 0) > 0).map(x => x.points!);
+  const media = ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : 10;
+  return Math.max(1, Math.ceil(falta / media));
+}
+
+export const faltaEmTarefas = (n: number) => (n === 1 ? 'falta 1 tarefa' : `faltam ${n} tarefas`);
+
 /* equilíbrio: cada pessoa a até 10 pontos percentuais da divisão igual */
 export function equilibrio(por: { m: Membro; p: number }[], total: number, rotulo: string) {
   if (por.length < 2 || !total) return null;
@@ -365,11 +380,11 @@ export const metaPedeVoto = (c: CtxCasa) => ehDependente(c.membros.find(m => m.u
 /* o que a proposta muda, em palavras */
 export function textoDaMudanca(info: InfoCasa, ch: NonNullable<Voto['change']>) {
   const partes: string[] = [];
-  if (ch.goal_mode === 'auto' && info.modoMeta !== 'auto') partes.push('meta automática');
-  else if (ch.week_goal && (ch.week_goal !== info.metaFixa || info.modoMeta === 'auto')) partes.push(`meta de ${ch.week_goal} pts`);
+  if (ch.goal_mode === 'auto' && info.modoMeta !== 'auto') partes.push('desafio automático');
+  else if (ch.week_goal && (ch.week_goal !== info.metaFixa || info.modoMeta === 'auto')) partes.push(`desafio de ${ch.week_goal} pts`);
   if ('week_prize' in ch && (ch.week_prize || null) !== (info.premio || null)) partes.push(ch.week_prize ? `prêmio “${ch.week_prize}”` : 'sem prêmio');
-  if (!partes.length && ch.prize_mode && ch.prize_mode !== info.modoPremio) partes.push(ch.prize_mode === 'winner' ? 'prêmio para quem fizer mais' : 'prêmio pela meta da casa');
-  return partes.join(' e ') || 'mudar a meta';
+  if (!partes.length && ch.prize_mode && ch.prize_mode !== info.modoPremio) partes.push(ch.prize_mode === 'winner' ? 'prêmio para quem fizer mais' : 'prêmio pelo desafio da semana');
+  return partes.join(' e ') || 'mudar o desafio';
 }
 /* quanto falta para a proposta valer */
 export function esperando(c: CtxCasa, v: Voto, parados: string[] = []) {
@@ -477,7 +492,7 @@ export function pedidosDaCasa(c: CtxCasa, jogo = true): PedidoVoto[] {
         fecha: d <= 0 ? 'Fecha hoje' : d === 1 ? 'Fecha amanhã' : `Fecha em ${d} dias`,
         hoje: d <= 0,
         sim: v.kind === 'goal' ? 'Concordo' : 'Tirar',
-        nao: v.kind === 'goal' ? 'Prefiro a meta atual' : 'Manter',
+        nao: v.kind === 'goal' ? 'Prefiro o desafio atual' : 'Manter',
       };
     });
 }

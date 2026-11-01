@@ -8,6 +8,7 @@ import { ChevronLeft, X } from 'lucide-react-native';
 import { TemaEscuro, useTema } from '@/tema/TemaProvider';
 import { Icone } from './Icone';
 import { Texto } from './Texto';
+import { BarraDaJanela, ComBarraDoTeclado } from './Teclado';
 
 type Props = {
   aberta: boolean;
@@ -59,6 +60,7 @@ function Folha({ aberta, titulo, aoFechar, aoVoltar, aoSalvar, children }: Props
   }, [aberta, titulo, irAoTopo]);
   return (
     <Modal visible={aberta} animationType="slide" presentationStyle="pageSheet" onRequestClose={aoFechar}>
+      <ComBarraDoTeclado>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 bg-background" style={estilo}>
         <View className="min-h-[56px] flex-row items-center border-b border-border px-2">
           <View className="w-24 items-start">
@@ -86,7 +88,9 @@ function Folha({ aberta, titulo, aoFechar, aoVoltar, aoSalvar, children }: Props
         <ScrollView ref={rolagem} keyboardShouldPersistTaps="handled" style={contida} contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 24 }}>
           <Topo.Provider value={irAoTopo}>{children}</Topo.Provider>
         </ScrollView>
+        <BarraDaJanela />
       </KeyboardAvoidingView>
+      </ComBarraDoTeclado>
     </Modal>
   );
 }

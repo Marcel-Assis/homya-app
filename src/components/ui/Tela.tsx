@@ -3,25 +3,53 @@
    Também é a página dedicada (Gus, 25/10): com `voltar`, o toque recua uma página pelo caminho que a pessoa fez (o menu guarda o
    histórico) e só vai ao endereço de `voltar` quando a página abriu direto (um link, o aviso no celular); `aba` diz qual aba do
    menu fica acesa enquanto ela está aberta. */
-import { useEffect, useImperativeHandle, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
-import { useNavigation, useRoute, useRouter, type Href } from 'expo-router';
-import { ChevronLeft } from 'lucide-react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type ComponentRef,
+  type ReactNode,
+  type Ref,
+} from "react";
+import { Pressable, View, type ScrollView } from "react-native";
+import Animated, {
+  Extrapolation,
+  interpolate,
+  useAnimatedReaction,
+  useAnimatedRef,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useSharedValue,
+} from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
+import { aoPedirTopo, aoRolar, mostrarMais } from "./rolagem";
+import { useNavigation, useRoute, useRouter, type Href } from "expo-router";
+import { ChevronLeft } from "lucide-react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { SeloRede } from '@/components/SeloRede';
-import { Sino } from '@/components/Sino';
-import { VoceTopo } from '@/components/VoceTopo';
-import { chavesDo, chegouVoltando, nomeDoVoltar, type Caminho } from '@/lib/caminho';
+import { AnuncioDaTela } from "@/components/Anuncio";
+import { SeloRede } from "@/components/SeloRede";
+import { Sino } from "@/components/Sino";
+import { VoceTopo } from "@/components/VoceTopo";
+import {
+  chavesDo,
+  chegouVoltando,
+  nomeDoVoltar,
+  type Caminho,
+} from "@/lib/caminho";
 
-import { Icone } from './Icone';
-import { Texto } from './Texto';
+import { Icone } from "./Icone";
+import { LuzDoAlto } from "./Sol";
+import { Texto } from "./Texto";
 
 /* as abas do menu de baixo (os nomes das rotas) */
-export type AbaDoMenu = 'index' | 'eu' | 'casa' | 'dinheiro';
+export type AbaDoMenu = "index" | "eu" | "metas" | "casa" | "dinheiro";
 
 type Props = {
   titulo: string;
+  /* o nome na barra fina que aparece ao rolar (sem ele, o título) */
+  tituloBarra?: string;
   contexto?: string;
   cabecalho?: ReactNode;
   direita?: ReactNode;
@@ -36,13 +64,49 @@ type Props = {
 const titulos = new Map<string, string>();
 let antes: string[] = [];
 
-export function Tela({ titulo, contexto, cabecalho, direita, voltar, aba, children, rolagem }: Props) {
+export function Tela({
+  titulo,
+  tituloBarra,
+  contexto,
+  cabecalho,
+  direita,
+  voltar,
+  aba,
+  children,
+  rolagem,
+}: Props) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const nav = useNavigation();
   const rota = useRoute();
-  const sv = useRef<ComponentRef<typeof ScrollView>>(null);
-  useImperativeHandle(rolagem, () => sv.current!, []);
+  const sv = useAnimatedRef<Animated.ScrollView>();
+  useImperativeHandle(
+    rolagem,
+    () => sv.current as unknown as ComponentRef<typeof ScrollView>,
+    [sv],
+  );
+  /* a luz do alto sobe junto com a tela, mas não desce quando a pessoa puxa o alto para baixo (Gus 01/11): fica parada atrás,
+     como o fundo do iPhone, e só o conteúdo estica */
+  const y = useSharedValue(0);
+  const aoRolarNaTela = useAnimatedScrollHandler((e) => {
+    y.value = e.contentOffset.y;
+    scheduleOnRN(aoRolar, e.contentOffset.y);
+  });
+  const luz = useAnimatedStyle(() => ({
+    transform: [{ translateY: -Math.max(0, y.value) }],
+  }));
+  /* a barra fina do alto (curadoria de espaço, Gus 01/11), como no iPhone: o título grande sobe com a tela e, no lugar dele, uma
+     barra de 44 pt com o nome no centro (o toque volta ao alto); nas abas, o sino e você à direita; nas páginas, o voltar */
+  const [barra, setBarra] = useState(false);
+  const barraVisivel = useAnimatedStyle(() => ({
+    opacity: interpolate(y.value, [56, 84], [0, 1], Extrapolation.CLAMP),
+  }));
+  useAnimatedReaction(
+    () => y.value > 70,
+    (v, antes) => {
+      if (v !== antes) scheduleOnRN(setBarra, v);
+    },
+  );
   const [deOnde, setDeOnde] = useState(voltar?.[0]);
   useEffect(() => {
     if (aba) nav.setOptions({ aba });
@@ -54,15 +118,25 @@ export function Tela({ titulo, contexto, cabecalho, direita, voltar, aba, childr
   }, [rota.key, titulo]);
   useEffect(() => {
     const aoEntrar = () => {
+      mostrarMais();
       titulos.set(rota.key, titulo);
       const agora = chavesDo(nav.getState() as Caminho);
-      if (voltar && !chegouVoltando(antes, agora)) sv.current?.scrollTo({ y: 0, animated: false });
+      if (voltar && !chegouVoltando(antes, agora))
+        sv.current?.scrollTo({ y: 0, animated: false });
       antes = agora;
       if (voltar) setDeOnde(nomeDoVoltar(agora, titulos, voltar[0]));
     };
     if (nav.isFocused()) aoEntrar();
-    return nav.addListener('focus', aoEntrar);
+    return nav.addListener("focus", aoEntrar);
   }, [nav, rota.key, titulo, voltar?.[0]]); // eslint-disable-line react-hooks/exhaustive-deps
+  /* tocou na aba que já está aberta: a tela à vista sobe até o alto */
+  useEffect(
+    () =>
+      aoPedirTopo(() => {
+        if (nav.isFocused()) sv.current?.scrollTo({ y: 0, animated: true });
+      }),
+    [nav, sv],
+  );
   /* a mesma página com outro item (outro hábito, outra conta): começa no alto */
   const params = JSON.stringify(rota.params ?? null);
   const primeira = useRef(true);
@@ -71,42 +145,124 @@ export function Tela({ titulo, contexto, cabecalho, direita, voltar, aba, childr
     else if (voltar) sv.current?.scrollTo({ y: 0, animated: false });
   }, [params]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <ScrollView ref={sv} className="flex-1 bg-background" contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 110, paddingHorizontal: 16 }}>
-      <View className="min-h-toque flex-row items-center justify-between">
-        {voltar ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Voltar para ${deOnde ?? voltar[0]}`}
-            onPress={() => (router.canGoBack() ? router.back() : router.navigate(voltar[1]))}
-            className="min-h-toque flex-row items-center">
-            <Icone icone={ChevronLeft} tamanho={22} />
-            <Texto className="font-media" numberOfLines={1}>
-              {deOnde ?? voltar[0]}
+    <View className="flex-1 bg-background">
+      {/* Suave: a luz do alto, atrás do título; fora da rolagem, para não descer com o puxão do alto */}
+      <Animated.View
+        pointerEvents="none"
+        style={[{ position: "absolute", top: 0, left: 0, right: 0 }, luz]}
+      >
+        <LuzDoAlto altura={insets.top + 300} />
+      </Animated.View>
+      <Animated.ScrollView
+        ref={sv}
+        onScroll={aoRolarNaTela}
+        scrollEventThrottle={16}
+        style={{ flex: 1 }}
+        contentContainerStyle={{
+          paddingTop: insets.top + 8,
+          paddingBottom: insets.bottom + 110 + 72,
+          paddingHorizontal: 16,
+        }}
+      >
+        <View className="min-h-toque flex-row items-center justify-between">
+          {voltar ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Voltar para ${deOnde ?? voltar[0]}`}
+              onPress={() =>
+                router.canGoBack() ? router.back() : router.navigate(voltar[1])
+              }
+              className="min-h-toque flex-row items-center"
+            >
+              <Icone icone={ChevronLeft} tamanho={22} />
+              <Texto className="font-media" numberOfLines={1}>
+                {deOnde ?? voltar[0]}
+              </Texto>
+            </Pressable>
+          ) : (
+            <Texto
+              estilo="detalhe"
+              tom="suave"
+              numberOfLines={1}
+              className="flex-1"
+            >
+              {contexto ?? ""}
             </Texto>
-          </Pressable>
-        ) : (
-          <Texto estilo="detalhe" tom="suave" numberOfLines={1} className="flex-1">
-            {contexto ?? ''}
-          </Texto>
-        )}
-        {/* na página dedicada, à direita uma ação só (Editar) ou nada; o sino e você ficam nas abas */}
-        {direita ??
-          (voltar ? null : (
-            <View className="flex-row items-center gap-2">
-              <Sino />
-              <VoceTopo />
+          )}
+          {/* na página dedicada, à direita uma ação só (Editar) ou nada; o sino e você ficam nas abas */}
+          {direita ??
+            (voltar ? null : (
+              <View className="flex-row items-center gap-2">
+                <Sino />
+                <VoceTopo />
+              </View>
+            ))}
+        </View>
+        <View className="mb-4">
+          {cabecalho ?? (
+            <Texto estilo="tituloGrande" accessibilityRole="header">
+              {titulo}
+            </Texto>
+          )}
+        </View>
+        <SeloRede />
+        {/* o anúncio do Grátis no alto de toda seção e página, logo abaixo do título (Gus, 01/11): sempre à vista, numa altura fixa */}
+        <AnuncioDaTela rota={rota.name} />
+        {children}
+      </Animated.ScrollView>
+      {/* o estilo animado num Animated.View sem classe (com cssInterop, o Reanimated o descarta no aparelho); a cor vem da View de dentro */}
+      <Animated.View
+        pointerEvents={barra ? "auto" : "none"}
+        accessibilityElementsHidden={!barra}
+        importantForAccessibility={barra ? "auto" : "no-hide-descendants"}
+        style={[
+          { position: "absolute", top: 0, left: 0, right: 0 },
+          barraVisivel,
+        ]}
+      >
+        <View
+          className="border-b border-border bg-background"
+          style={{ paddingTop: insets.top }}
+        >
+          <View className="h-11 flex-row items-center px-2">
+            <View className="flex-1 flex-row items-center">
+              {voltar ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Voltar para ${deOnde ?? voltar[0]}`}
+                  onPress={() =>
+                    router.canGoBack()
+                      ? router.back()
+                      : router.navigate(voltar[1])
+                  }
+                  className="min-h-toque min-w-toque justify-center"
+                >
+                  <Icone icone={ChevronLeft} tamanho={22} />
+                </Pressable>
+              ) : null}
             </View>
-          ))}
-      </View>
-      <View className="mb-5">
-        {cabecalho ?? (
-          <Texto estilo="tituloGrande" accessibilityRole="header">
-            {titulo}
-          </Texto>
-        )}
-      </View>
-      <SeloRede />
-      {children}
-    </ScrollView>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${tituloBarra ?? titulo}, voltar ao alto`}
+              onPress={() => sv.current?.scrollTo({ y: 0, animated: true })}
+              className="min-h-toque max-w-[60%] justify-center px-2"
+            >
+              <Texto className="font-semi" numberOfLines={1}>
+                {tituloBarra ?? titulo}
+              </Texto>
+            </Pressable>
+            <View className="flex-1 flex-row items-center justify-end">
+              {direita ??
+                (voltar ? null : (
+                  <View className="flex-row items-center gap-1">
+                    <Sino />
+                    <VoceTopo />
+                  </View>
+                ))}
+            </View>
+          </View>
+        </View>
+      </Animated.View>
+    </View>
   );
 }

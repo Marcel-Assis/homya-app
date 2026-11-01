@@ -13,7 +13,7 @@ import { Barras, Botao, Campo, Capa, Escolha, Grupo, Icone, Janela, LinhaItem, Q
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { comodosDe } from '@/dados/regras/casa';
-import { gastoDaLista, lerValor, nomeRepetir, porComodo, previsaoOutra, ultimosPrecos, voltaEm, type OutroItem } from '@/dados/regras/compras';
+import { gastoDaLista, lerValor, nomeDaLista, nomeRepetir, porComodo, previsaoOutra, ultimosPrecos, voltaEm, type OutroItem } from '@/dados/regras/compras';
 import { brl, curto, hojeStr } from '@/lib/datas';
 
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
@@ -270,26 +270,31 @@ function ItemOutro({ item, aoFechar }: { item: OutroItem; aoFechar: () => void }
 }
 
 /* lista nova: o nome e o primeiro item (a lista existe pelos itens dela) e quem vê */
-export function JanelaNovaLista({ aberta, aoFechar, aoCriar }: { aberta: boolean; aoFechar: () => void; aoCriar: (lista: string) => void }) {
+export function JanelaNovaLista({ aberta, aoFechar, aoCriar, soEu }: { aberta: boolean; aoFechar: () => void; aoCriar: (lista: string) => void; soEu?: boolean }) {
   return (
     <Janela aberta={aberta} titulo="Nova lista" aoFechar={aoFechar}>
-      {aberta ? <NovaLista aoCriar={aoCriar} /> : null}
+      {aberta ? <NovaLista aoCriar={aoCriar} soEu={soEu} /> : null}
     </Janela>
   );
 }
 
-function NovaLista({ aoCriar }: { aoCriar: (lista: string) => void }) {
+/* aberta pelo Eu (Minhas listas), já vem em Só eu */
+function NovaLista({ aoCriar, soEu: inicial = false }: { aoCriar: (lista: string) => void; soEu?: boolean }) {
   const lin = useAberta();
   const { dados } = useDados();
   const { anotarOutro } = useCompras();
   const aviso = useAviso();
   const [lista, setLista] = useState('');
   const [item, setItem] = useState('');
-  const [soEu, setSoEu] = useState(false);
+  const [soEu, setSoEu] = useState(inicial);
   const [erros, setErros] = useState<{ lista?: string; item?: string }>({});
   const criar = () => {
     const e = { lista: lista.trim() ? undefined : 'Escreva o nome da lista, como Farmácia.', item: item.trim() ? undefined : 'Escreva o primeiro item, como Protetor solar.' };
     if (e.lista || e.item) return setErros(e);
+    /* o nome de uma lista que já existe com outro "Quem vê": a lista nova pede outro nome, para não misturar o seu com o da casa */
+    const ja = dados.outros.find(o => o.list === nomeDaLista(lista, dados.outros));
+    if (ja && ja.private !== soEu)
+      return setErros({ lista: soEu ? `A casa já tem a lista ${ja.list}. Dê outro nome à sua.` : `Você já tem a lista ${ja.list} só sua. Dê outro nome.` });
     const r = anotarOutro(item, lista, soEu);
     if (r.ja) return setErros({ item: `${r.ja.title} já está em ${r.ja.list}.` });
     if (!r.lista) return;
@@ -302,9 +307,8 @@ function NovaLista({ aoCriar }: { aoCriar: (lista: string) => void }) {
         rotulo="Nome da lista"
         value={lista}
         onChangeText={v => (setLista(v), setErros(x => ({ ...x, lista: undefined })))}
-        placeholder="Farmácia, Livros, Pet"
+        placeholder={inicial ? 'Meu mercado, Presentes, Roupas' : 'Farmácia, Livros, Pet'}
         maxLength={24}
-        autoFocus
         erro={erros.lista}
       />
       <Campo

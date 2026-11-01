@@ -6,7 +6,8 @@ const L = (p: Partial<Liberados> = {}): Liberados => ({ titulos: ['h0'], itens: 
 
 test('as listas são as do PWA, e toda borda tem desenho', () => {
   expect(TITULOS).toHaveLength(21);
-  expect(MOLDURAS).toHaveLength(33);
+  // as 33 do PWA e as 8 da surpresa da casa (o vídeo premiado)
+  expect(MOLDURAS).toHaveLength(41);
   expect(MOLDURAS.filter(m => !ARTE_CASA[m[0]])).toEqual([]);
 });
 
@@ -43,4 +44,10 @@ test('grava só o que mudou; nome vazio é erro do campo', () => {
     null,
   ]);
   expect(mudancasDaCasa(antes, { avatar: '', nome: '  ', titulo: null, moldura: null, publica: true })[1]).toMatch(/Dê um nome/);
+});
+
+test('Liberar tudo (admin): todo título e toda borda da casa valem', () => {
+  expect(TITULOS.every(t => tituloLiberado(t[0], L({ tudo: true })))).toBe(true);
+  expect(MOLDURAS.every(m => molduraLiberada(m[0], L({ tudo: true })))).toBe(true);
+  expect(MOLDURAS.every(m => molduraLiberada(m[0], L()))).toBe(false);
 });

@@ -121,13 +121,13 @@ function Dia({ abrir, pronto }: { abrir: (p: PagMercado) => void; pronto: () => 
       <Botao titulo="Salvar" onPress={salvar} />
       {M.dia || M.repete ? (
         <Botao
-          titulo="Remover dia do mercado"
+          titulo="Tirar o dia do mercado"
           tipo="perigo"
           className="mt-2"
           onPress={() => {
             mudarDia({ dia: null, hora: null, repete: null, val: null });
             pronto();
-            aviso('Dia do mercado removido');
+            aviso('Dia do mercado tirado');
           }}
         />
       ) : null}

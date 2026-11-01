@@ -4,7 +4,7 @@
 import { dobrar } from './anotar';
 
 /* para onde leva: uma tela (rota do Expo Router) ou uma janela que o Anotar abre por cima */
-export type Janela = 'gasto' | 'conta' | 'habito' | 'abastecer' | 'pix' | 'renda';
+export type Janela = 'tarefa' | 'compromisso' | 'gasto' | 'conta' | 'habito' | 'treino' | 'estudo' | 'dieta' | 'abastecer' | 'pix' | 'renda';
 export type Destino = { rota: string } | { janela: Janela };
 export type Funcao = { id: string; titulo: string; onde: string; palavras: string; ir: Destino; parte?: 'bills' | 'goals' | 'carro' | 'casa' };
 
@@ -29,26 +29,30 @@ export const FUNCOES: Funcao[] = [
   { id: 'jejum', titulo: 'Jejum intermitente', onde: 'Eu', palavras: 'jejum intermitente 16:8 janela fome fasting relogio', ir: { janela: 'habito' }, parte: 'goals' },
   { id: 'foradoplano', titulo: 'Comi fora do plano', onde: 'Eu › Dieta', palavras: 'fora do plano lanche barra whey extra comi besteira proteina carboidrato gordura macros', ir: { rota: '/eu' }, parte: 'goals' },
   { id: 'kcal', titulo: 'Kcal e alvo da dieta', onde: 'Eu › Dieta', palavras: 'calorias kcal alvo proteina dieta emagrecer refeicao comer', ir: { rota: '/eu' }, parte: 'goals' },
-  { id: 'pausar', titulo: 'Pausar por uns dias', onde: 'Eu › Ajustes', palavras: 'pausar viagem ferias folga doente sequencia', ir: { rota: '/eu/ajustes/pausa' } },
+  { id: 'pausar', titulo: 'Pausar por uns dias', onde: 'Seu perfil › Ajustes', palavras: 'pausar viagem ferias folga doente sequencia', ir: { rota: '/eu/ajustes/pausa' } },
+  { id: 'atalhoscasa', titulo: 'Atalhos da Casa', onde: 'Casa', palavras: 'atalhos atalho editar ordem pilulas acrescentar tirar', ir: { rota: '/casa' } },
   { id: 'editarcompras', titulo: 'Editar Compras', onde: 'Lista de compras', palavras: 'editar compras esconder previsao sugestoes verba', ir: { rota: '/compras' } },
   { id: 'pomodoro', titulo: 'Pomodoro do estudo', onde: 'Eu › Estudo', palavras: 'pomodoro foco pausa estudar cronometro', ir: { rota: '/eu' }, parte: 'goals' },
-  { id: 'baixardados', titulo: 'Baixar meus dados', onde: 'Eu › Sua conta', palavras: 'baixar exportar copia backup dados lgpd', ir: { rota: '/eu' } },
+  { id: 'baixardados', titulo: 'Baixar meus dados', onde: 'Seu perfil › Sua conta', palavras: 'baixar exportar copia backup dados lgpd', ir: { rota: '/voce' } },
   { id: 'habitos', titulo: 'Seus hábitos', onde: 'Eu', palavras: 'habitos objetivos semana mes respirar calma', ir: { rota: '/eu' }, parte: 'goals' },
   { id: 'projetos', titulo: 'Projetos', onde: 'Tarefas', palavras: 'projeto etapas reforma mudanca obra quarto bebe planejar', ir: { rota: '/tarefas?abrir=projetos' }, parte: 'goals' },
-  { id: 'notas', titulo: 'Anotações', onde: 'Casa', palavras: 'anotacoes notas ideias bloco diario lembrete pasta', ir: { rota: '/notas?v=mine' } },
+  { id: 'minhaslistas', titulo: 'Minhas listas', onde: 'Eu', palavras: 'minhas listas lista pessoal so eu meu mercado presentes roupas compras privada', ir: { rota: '/eu/listas' } },
+  { id: 'notas', titulo: 'Anotações', onde: 'Eu e Casa', palavras: 'anotacoes notas ideias bloco diario lembrete pasta', ir: { rota: '/notas?v=mine' } },
   { id: 'pontos', titulo: 'Pontos e prêmios', onde: 'Casa', palavras: 'pontos premio loja saldo liga ranking sequencia missao dupla', ir: { rota: '/casa/pontos' }, parte: 'casa' },
   { id: 'mural', titulo: 'Mural', onde: 'Casa', palavras: 'mural recado comunicado regras combinados', ir: { rota: '/casa/mural' }, parte: 'casa' },
   { id: 'filmes', titulo: 'Filmes', onde: 'Casa', palavras: 'filme filmes sessao cinema assistir nota estrelas serie', ir: { rota: '/casa/filmes' } },
   { id: 'quemfez', titulo: 'Quem fez o quê', onde: 'Casa', palavras: 'quem fez divisao tarefas harmonia tempo gasto em dia', ir: { rota: '/casa/quem-fez' }, parte: 'casa' },
-  { id: 'casa', titulo: 'Casa', onde: 'Menu', palavras: 'meta premio semana pontos liga ranking mural regras filmes comodos faxina convidar convite', ir: { rota: '/casa' }, parte: 'casa' },
+  { id: 'casa', titulo: 'Casa', onde: 'Menu', palavras: 'desafio meta da semana premio semana pontos liga ranking mural regras filmes comodos faxina convidar convite', ir: { rota: '/casa' }, parte: 'casa' },
   /* o resto do BUSCA_FN do PWA, agora que o app novo já tem (Gus, 26/10) */
   { id: 'colar', titulo: 'Colar uma lista do WhatsApp', onde: 'Compras › Anotar item', palavras: 'colar lista whatsapp receber mandaram compartilhar receita', ir: { rota: '/compras' } },
-  { id: 'enviar', titulo: 'Enviar a lista', onde: 'Compras › Mercado da casa', palavras: 'enviar mandar compartilhar lista whatsapp mercado', ir: { rota: '/compras' } },
+  { id: 'enviar', titulo: 'Enviar a lista', onde: 'Compras', palavras: 'enviar mandar compartilhar lista whatsapp mercado', ir: { rota: '/compras' } },
   { id: 'emcasa', titulo: 'Em casa', onde: 'Compras › Mercado da casa', palavras: 'em casa estoque despensa acabando acabou tem falta repor', ir: { rota: '/compras?abrir=emcasa' } },
   { id: 'verba', titulo: 'Verba do mercado', onde: 'Compras › Mercado da casa', palavras: 'verba limite orcamento teto quanto gastar mercado ida', ir: { rota: '/compras?abrir=verba' } },
   { id: 'diamercado', titulo: 'Dia do mercado', onde: 'Compras › Mercado da casa', palavras: 'dia do mercado quando vou feira semanal quinzenal lembrete', ir: { rota: '/compras?abrir=dia' } },
   { id: 'ordem', titulo: 'Ordem das seções do mercado', onde: 'Compras › Mercado da casa', palavras: 'ordem secoes corredor meu mercado organizar', ir: { rota: '/compras?abrir=ordem' } },
-  { id: 'nfce', titulo: 'Ler a nota fiscal', onde: 'Compras › Mercado da casa', palavras: 'nota fiscal nfce qr cupom registrar compra', ir: { rota: '/compras?abrir=nota' } },
+  { id: 'registrar', titulo: 'Registrar compra', onde: 'Compras', palavras: 'registrar compra ja comprei sei o valor total mercado feira lancar compra rapida', ir: { rota: '/compras?abrir=registrar' } },
+  { id: 'precomercado', titulo: 'Preço em cada mercado', onde: 'Compras › item', palavras: 'preco por mercado loja comparar mais barato onde comprar atacadao', ir: { rota: '/compras' } },
+  { id: 'nfce', titulo: 'Ler a nota fiscal', onde: 'Compras', palavras: 'nota fiscal nfce qr cupom ler qr', ir: { rota: '/compras?abrir=nota' } },
   { id: 'codigo', titulo: 'Código de barras', onde: 'Compras', palavras: 'codigo de barras ean escanear camera ler produto', ir: { rota: '/compras' } },
   { id: 'outras', titulo: 'Outras listas', onde: 'Compras', palavras: 'outras listas farmacia presentes viagem lista nova', ir: { rota: '/compras' } },
   { id: 'dividir', titulo: 'Dividir a conta do bar ou do restaurante', onde: 'Dinheiro › Novo gasto', palavras: 'dividir rachar conta bar restaurante amigos parte cada um', ir: { janela: 'gasto' }, parte: 'bills' },
@@ -67,22 +71,27 @@ export const FUNCOES: Funcao[] = [
   { id: 'comodos', titulo: 'Cômodos', onde: 'Casa', palavras: 'comodos comodo cozinha banheiro quarto sala lavanderia quem mexe', ir: { rota: '/casa' }, parte: 'casa' },
   { id: 'regras', titulo: 'Regras da casa', onde: 'Casa › Mural', palavras: 'regras combinados acordos convivencia', ir: { rota: '/casa/mural' }, parte: 'casa' },
   { id: 'liga', titulo: 'Liga e ranking', onde: 'Casa › Pontos e prêmios', palavras: 'liga ranking subir cair divisao competir outras casas', ir: { rota: '/casa/pontos' }, parte: 'casa' },
-  { id: 'convite', titulo: 'Convidar para a casa', onde: 'Casa', palavras: 'convidar convite chamar morar junto entrar codigo link', ir: { rota: '/casa' }, parte: 'casa' },
-  { id: 'chamar', titulo: 'Chamar de volta quem não usa o Homya', onde: 'Casa › Quem mora', palavras: 'chamar de volta parado nao usa sumiu lembrar', ir: { rota: '/casa' }, parte: 'casa' },
+  { id: 'convite', titulo: 'Convidar para a casa', onde: 'Casa', palavras: 'convidar convite chamar morar junto entrar codigo link', ir: { rota: '/casa?abrir=convite' }, parte: 'casa' },
+  { id: 'moradores', titulo: 'Quem mora', onde: 'Casa', palavras: 'moradores pessoas membros quem mora responsavel dependente codigo da casa', ir: { rota: '/casa/moradores' }, parte: 'casa' },
+  { id: 'nacasa', titulo: 'Na casa', onde: 'Casa', palavras: 'atividade o que aconteceu feito por quem votacao historico da casa', ir: { rota: '/casa/atividade' }, parte: 'casa' },
+  { id: 'mercadodacasa', titulo: 'Mercado da casa', onde: 'Compras', palavras: 'ajustes do mercado ultimas compras dia verba ordem em casa', ir: { rota: '/compras/mercado-da-casa' } },
+  { id: 'chamar', titulo: 'Chamar de volta quem não usa o Homya', onde: 'Casa › Quem mora', palavras: 'chamar de volta parado nao usa sumiu lembrar', ir: { rota: '/casa/moradores' }, parte: 'casa' },
   { id: 'respirar', titulo: 'Respirar agora', onde: 'Eu', palavras: 'respirar respiracao calma ansiedade relaxar acalmar', ir: { rota: '/eu?abrir=respirar' } },
   { id: 'semana', titulo: 'Sua semana', onde: 'Eu', palavras: 'semana resumo como foi nota da semana', ir: { rota: '/eu/semana' } },
   { id: 'mes', titulo: 'Seu mês', onde: 'Eu', palavras: 'mes resumo do mes como foi', ir: { rota: '/eu/semana?periodo=mes' } },
   { id: 'bordas', titulo: 'Bordas e títulos', onde: 'Eu', palavras: 'bordas borda titulos moldura avatar foto enfeite', ir: { rota: '/eu/perfil/bordas' }, parte: 'casa' },
-  { id: 'avisos', titulo: 'Notificações', onde: 'Eu › Ajustes', palavras: 'notificacoes avisos lembretes resumo da manha silencio push', ir: { rota: '/eu/ajustes/avisos' } },
-  { id: 'agcel', titulo: 'Agenda no celular', onde: 'Eu › Ajustes', palavras: 'agenda celular google calendar ical sincronizar calendario', ir: { rota: '/eu/ajustes/agenda' } },
-  { id: 'usar', titulo: 'O que você usa', onde: 'Eu › Ajustes', palavras: 'desligar pontos ranking esconder dinheiro habitos usar', ir: { rota: '/eu/ajustes' } },
+  { id: 'avisos', titulo: 'Notificações', onde: 'Seu perfil › Ajustes', palavras: 'notificacoes avisos lembretes resumo da manha silencio push', ir: { rota: '/eu/ajustes/avisos' } },
+  { id: 'widget', titulo: 'Widgets na tela inicial', onde: 'Seu perfil › Ajustes', palavras: 'widget tela inicial inicio home bloqueada mostrar valores esconder', ir: { rota: '/eu/ajustes' } },
+  { id: 'agcel', titulo: 'Agenda no celular', onde: 'Seu perfil › Ajustes', palavras: 'agenda celular google calendar ical sincronizar calendario', ir: { rota: '/eu/ajustes/agenda' } },
+  { id: 'usar', titulo: 'O que você usa', onde: 'Seu perfil › Ajustes', palavras: 'desligar pontos ranking esconder dinheiro habitos usar', ir: { rota: '/eu/ajustes' } },
   { id: 'plus', titulo: 'Homya Plus', onde: 'Eu', palavras: 'plus assinatura plano premium pagar limite', ir: { rota: '/eu/plus' } },
   { id: 'ajuda', titulo: 'Ajuda', onde: 'Eu', palavras: 'ajuda duvida como faco perguntas suporte', ir: { rota: '/eu/ajuda' } },
   { id: 'novidades', titulo: 'Novidades', onde: 'Eu', palavras: 'novidades novo versao atualizacao mudou', ir: { rota: '/eu/novidades' } },
-  { id: 'casas', titulo: 'Minhas casas', onde: 'Eu', palavras: 'trocar de casa outra casa minhas casas sair', ir: { rota: '/eu/casas' } },
-  { id: 'aparencia', titulo: 'Aparência', onde: 'Eu', palavras: 'cor cores tema escuro claro paleta', ir: { rota: '/eu/aparencia' } },
-  { id: 'cores', titulo: 'Cores do app', onde: 'Eu › Aparência', palavras: 'cor cores tema degrade degradê brasa oceano laranja azul gradiente', ir: { rota: '/eu/aparencia' } },
-  { id: 'icone', titulo: 'Ícone do app', onde: 'Eu › Aparência', palavras: 'icone logo trocar mudar tela inicial celular cor do icone', ir: { rota: '/eu/aparencia' } },
+  { id: 'editarcasa', titulo: 'Editar casa', onde: 'Casa', palavras: 'nome da casa mudar nome emoji da casa borda da casa titulo da casa renomear', ir: { rota: '/casa' } },
+  { id: 'casas', titulo: 'Minhas casas', onde: 'Seu perfil', palavras: 'trocar de casa outra casa minhas casas sair', ir: { rota: '/eu/casas' } },
+  { id: 'aparencia', titulo: 'Aparência', onde: 'Seu perfil › Ajustes', palavras: 'cor cores tema escuro claro paleta', ir: { rota: '/eu/aparencia' } },
+  { id: 'cores', titulo: 'Cor de destaque', onde: 'Seu perfil › Ajustes › Aparência', palavras: 'cor cores tema destaque índigo indigo verde rosa azul violeta roxo grafite cinza paleta', ir: { rota: '/eu/aparencia' } },
+  { id: 'icone', titulo: 'Ícone do app', onde: 'Seu perfil › Ajustes › Aparência', palavras: 'icone logo trocar mudar tela inicial celular cor do icone', ir: { rota: '/eu/aparencia' } },
   { id: 'eu', titulo: 'Seu perfil e ajustes', onde: 'Eu', palavras: 'perfil foto nome apelido ajustes notificacoes avisos bordas titulos conta sair trocar casa', ir: { rota: '/eu' } },
 ];
 
@@ -107,6 +116,67 @@ export function buscar(texto: string, mostrar: (f: Funcao) => boolean = () => tr
     .slice(0, max)
     .map(x => x[0]);
 }
+
+/* a grade do Criar (Gus, 30/10: "tenho preguiça de digitar"): tudo o que dá para criar, em 4 grupos, cada um abrindo a janela
+   ou a página certa, sem depender de o texto ser entendido. Os ícones ficam na tela (GradeCriar) */
+export type OpcaoCriar = { id: string; titulo: string; ir: Destino; parte?: Funcao['parte'] };
+export const GRUPOS_CRIAR: { titulo: string; opcoes: OpcaoCriar[] }[] = [
+  {
+    titulo: 'Organizar',
+    opcoes: [
+      { id: 'tarefa', titulo: 'Tarefa', ir: { janela: 'tarefa' } },
+      { id: 'compromisso', titulo: 'Agenda', ir: { janela: 'compromisso' } },
+      { id: 'compra', titulo: 'Compra', ir: { rota: '/compras' } },
+      { id: 'notas', titulo: 'Anotação', ir: { rota: '/nota/nova?v=mine' } },
+    ],
+  },
+  {
+    titulo: 'Você',
+    opcoes: [
+      { id: 'habito', titulo: 'Hábito', ir: { janela: 'habito' }, parte: 'goals' },
+      { id: 'treino', titulo: 'Treino', ir: { janela: 'treino' }, parte: 'goals' },
+      { id: 'estudo', titulo: 'Estudo', ir: { janela: 'estudo' }, parte: 'goals' },
+      { id: 'dieta', titulo: 'Dieta', ir: { janela: 'dieta' }, parte: 'goals' },
+    ],
+  },
+  {
+    titulo: 'Dinheiro',
+    opcoes: [
+      { id: 'gasto', titulo: 'Gasto', ir: { janela: 'gasto' }, parte: 'bills' },
+      { id: 'conta', titulo: 'Conta', ir: { janela: 'conta' }, parte: 'bills' },
+      { id: 'juntar', titulo: 'Juntar', ir: { rota: '/plano' }, parte: 'bills' },
+      { id: 'abastecer', titulo: 'Abastecer', ir: { janela: 'abastecer' }, parte: 'carro' },
+    ],
+  },
+  {
+    titulo: 'Planejar',
+    opcoes: [
+      { id: 'meta', titulo: 'Meta', ir: { rota: '/metas?nova=1' } },
+      { id: 'projeto', titulo: 'Projeto', ir: { rota: '/tarefas?abrir=projetos' }, parte: 'goals' },
+    ],
+  },
+];
+
+/* a grade do Criar pela seção onde a pessoa está (Gus, 01/11): o primeiro bloco é o que compõe a seção (em Metas, metas e
+   projetos; no Eu, hábitos, anotações e tarefas; na Casa, tarefas e compras; em Dinheiro, gastos e contas); no Hoje, o de acesso
+   rápido (tarefa, anotação, gasto). Depois, os outros grupos na ordem de sempre, sem repetir o que já subiu */
+export type SecaoCriar = 'hoje' | 'eu' | 'metas' | 'casa' | 'dinheiro';
+export const PRIMEIRO_DA_SECAO: Record<SecaoCriar, { titulo: string; ids: string[] }> = {
+  hoje: { titulo: 'Rápido', ids: ['tarefa', 'notas', 'gasto', 'compra'] },
+  eu: { titulo: 'No Eu', ids: ['habito', 'notas', 'tarefa', 'treino', 'dieta', 'estudo'] },
+  metas: { titulo: 'Metas', ids: ['meta', 'projeto', 'habito', 'juntar'] },
+  casa: { titulo: 'Na Casa', ids: ['tarefa', 'compra', 'compromisso', 'notas'] },
+  dinheiro: { titulo: 'Dinheiro', ids: ['gasto', 'conta', 'juntar', 'abastecer'] },
+};
+export function gruposDaSecao(secao: SecaoCriar = 'hoje') {
+  const todas = GRUPOS_CRIAR.flatMap(g => g.opcoes);
+  const P = PRIMEIRO_DA_SECAO[secao];
+  const primeiro = { titulo: P.titulo, opcoes: P.ids.map(id => todas.find(o => o.id === id)).filter((o): o is OpcaoCriar => !!o) };
+  const resto = GRUPOS_CRIAR.map(g => ({ ...g, opcoes: g.opcoes.filter(o => !P.ids.includes(o.id)) })).filter(g => g.opcoes.length);
+  return [primeiro, ...resto];
+}
+/* a aba do menu (a rota) → a seção do Criar */
+export const secaoDaAba = (aba?: string | null): SecaoCriar => (aba === 'eu' || aba === 'metas' || aba === 'casa' || aba === 'dinheiro' ? aba : 'hoje');
 
 /* as fichas de criar, embaixo do campo vazio (os 3 grupos do Criar do PWA, sem o que o Anotar já cria escrevendo) */
 export const ATALHOS: { id: string; titulo: string; ir: Destino; parte?: Funcao['parte'] }[] = [

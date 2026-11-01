@@ -187,6 +187,7 @@ export function useDinheiro() {
       mudar(d => ({ ...d, contas: [...d.contas, { split: null, ...ins, yearly: f.repete === 'y', id, created_at: agora }] }));
       gravarLinha('bills', { id }, { ins: { household_id: casaId, ...ins } }, casaId);
       return {
+        id,
         desfazer: () => {
           mudar(d => ({ ...d, contas: d.contas.filter(c => c.id !== id) }));
           gravarLinha('bills', { id }, { del: true }, casaId);

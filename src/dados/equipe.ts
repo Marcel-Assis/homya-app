@@ -1,4 +1,4 @@
-/* Eu › Ajuda: os avisos da equipe (announcements) e as respostas às sugestões (feedback), o que é novo desde a última visita,
+/* Seu perfil › Ajuda: os avisos da equipe (announcements) e as respostas às sugestões (feedback), o que é novo desde a última visita,
    Fale com a gente, Alterar senha, Agenda no celular e Compartilhar os preços das notas. As mesmas tabelas e funções do PWA
    (js/settings.js e js/compromissos.js). Mandar a sugestão e as chaves vão pela fila; a senha e o link da agenda precisam da
    resposta do servidor, então esperam (como no PWA). */
@@ -154,7 +154,7 @@ export const CATEGORIAS_AVISO: [string, string, string][] = [
   ['tarefas', 'Tarefas', 'tarefas do dia, compromissos e o que a casa concluiu'],
   ['compras', 'Compras', 'itens novos na lista, compra concluída e dia de mercado'],
   ['contas', 'Contas', 'conta vencendo e conta paga'],
-  ['metas', 'Metas', 'resumo de segunda, ranking e meta batida'],
+  ['metas', 'Desafio da semana', 'resumo de segunda, ranking e desafio cumprido'],
   ['lembretes', 'Lembretes', 'prazo acabando, documento vencendo, sequência em risco e incentivos'],
 ];
 export const SILENCIOS: [number, number][] = [

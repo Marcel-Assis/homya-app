@@ -1,9 +1,9 @@
 /* Peças das janelas de Compras: o rótulo de um campo, a quantidade com − e + e a unidade em fichas (qtyPickHtml do PWA),
    e o campo de dinheiro com "R$" à esquerda. */
-import { Pressable, TextInput, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Minus, Plus } from 'lucide-react-native';
 
-import { Fichas, Icone, Texto } from '@/components/ui';
+import { Fichas, Icone, Texto, EntradaDeTexto } from '@/components/ui';
 import { somarQtd, UNIDADES, type Medida, type Unidade } from '@/dados/regras/compras';
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
@@ -45,13 +45,13 @@ export function Quantidade({ m, aoMudar, erro, rotulo = 'Quantidade' }: { m: Med
       <Rotulo>{rotulo}</Rotulo>
       <View className="mb-3 flex-row items-center gap-3">
         <Passo sinal={-1} rotulo="Diminuir a quantidade" aoTocar={() => aoMudar(somarQtd(m, -1))} desligado={livre || !m.qtd} />
-        <TextInput
+        <EntradaDeTexto
           accessibilityLabel={rotulo}
           value={m.qtd}
           onChangeText={qtd => aoMudar({ ...m, qtd })}
           keyboardType={livre ? 'default' : 'decimal-pad'}
           placeholder="1"
-          placeholderTextColor={cores['muted-foreground']}
+          placeholderTextColor={cores.exemplo}
           maxLength={20}
           className="min-h-[52px] min-w-0 flex-1 rounded-full border border-input bg-card px-5 py-3 text-center font-regular text-corpo text-foreground"
         />
@@ -96,13 +96,13 @@ export function CampoDinheiro({
         <Texto tom="suave" className="mr-2">
           R$
         </Texto>
-        <TextInput
+        <EntradaDeTexto
           accessibilityLabel={rotulo}
           value={valor}
           onChangeText={aoMudar}
           keyboardType="decimal-pad"
           placeholder={placeholder}
-          placeholderTextColor={cores['muted-foreground']}
+          placeholderTextColor={cores.exemplo}
           autoFocus={autoFocus}
           returnKeyType="done"
           onSubmitEditing={aoEnviar}
@@ -119,3 +119,15 @@ export function CampoDinheiro({
 }
 
 export const valorEscrito = (v: number | null | undefined) => (v == null ? '' : v.toFixed(2).replace('.', ','));
+
+/* Pacotes iguais (Gus 01/11): "café 500 g, peguei 3" vira 3 × 500 g, com − e + numa linha (em g, ml e L) */
+export function Pacotes({ n, aoMudar, rotulo = 'Pacotes iguais' }: { n: number; aoMudar: (n: number) => void; rotulo?: string }) {
+  return (
+    <View className="mb-4 flex-row items-center gap-3 rounded-[20px] bg-card px-4 py-2" accessibilityLabel={`${rotulo}: ${n}`}>
+      <Texto className="flex-1">{rotulo}</Texto>
+      <Passo sinal={-1} rotulo={`Menos ${rotulo.toLowerCase()}`} aoTocar={() => aoMudar(Math.max(1, n - 1))} desligado={n <= 1} />
+      <Texto estilo="titulo" className="min-w-[40px] text-center" accessibilityLiveRegion="polite">{`× ${n}`}</Texto>
+      <Passo sinal={1} rotulo={`Mais ${rotulo.toLowerCase()}`} aoTocar={() => aoMudar(Math.min(99, n + 1))} />
+    </View>
+  );
+}

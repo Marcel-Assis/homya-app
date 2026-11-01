@@ -38,5 +38,14 @@ export const ARTE_CASA: Record<string, Arte> = {
   silver: gira(9, '#78838f', '#eef2f6', '#ffffff', '#eef2f6', '#97a3b0', '#ffffff', '#78838f'),
   gold: { t: 'glow', c: ['#b0720b', '#ffdf86', '#fffdf0', '#ffdf86', '#d9971a', '#fff0b3', '#b0720b'], h: '#f0b42988' },
   aurora: { t: 'aurora', c: ['#8b5cf6', '#40c4ff', '#2dd4bf', '#ffc857', '#ff7a59', '#ff4f8b', '#8b5cf6'], s: 10 },
+  /* as da surpresa da casa (o vídeo premiado): anéis que giram devagar, sem emoji */
+  vd1: gira(16, '#c7d2fe', '#818cf8', '#e0e7ff', '#818cf8', '#c7d2fe'),
+  vd2: gira(12, '#a5f3fc', '#38bdf8', '#6366f1', '#38bdf8', '#a5f3fc'),
+  vd3: gira(18, '#f1f5f9', '#c4b5fd', '#bae6fd', '#c4b5fd', '#f1f5f9'),
+  vd4: gira(14, '#fbcfe8', '#f472b6', '#c4b5fd', '#f472b6', '#fbcfe8'),
+  vd5: gira(14, '#d1fae5', '#2dd4bf', '#a5b4fc', '#2dd4bf', '#d1fae5'),
+  vd6: gira(10, '#f0abfc', '#818cf8', '#38bdf8', '#5eead4', '#fde68a', '#f0abfc'),
+  vd7: { t: 'orbit', c: ['#a5b4fc', '#6366f1', '#a5b4fc'], h: '#818cf8' },
+  vd8: { t: 'shine', c: ['#312e81', '#6366f1', '#e0e7ff', '#6366f1', '#312e81', '#a5b4fc', '#312e81'] },
   legend: { t: 'ring', c: ['#fff6cc', '#d9971a', '#fffdf0', '#b0720b', '#ffe08a', '#fffdf0', '#d9971a', '#fff6cc'], s: 6, e: '👑' },
 };
