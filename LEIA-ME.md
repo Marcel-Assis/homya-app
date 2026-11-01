@@ -351,8 +351,9 @@ qual é (tipo, nome, quem vê) → km do painel (pode pular) → verba do combus
 Quem paga o Plus junta moedas por usar o app: dia ativo 5, semana completa 15, Desafio da semana 20, 1.000 pts da casa no mês 50,
 sequência de 30, 100 e 365 dias 100, 300 e 1.000. Teto de 400 por mês, a liberar por 7 dias, validade de 12 meses. Troca por cupons
 de parceiros, doação e vales (estoque por mês, um vale a cada 3 meses). A conta mora no banco (v170): a madrugada conta o dia de
-ontem e a troca confere o saldo; o app só mostra (`dados/moedas.ts`, `regras/moedas.ts`). Os códigos de cupom e de vale entram
-pelo SQL em `private.coin_codes`, e o item aparece quando `coin_catalog.active` liga. A linha no Seu perfil acende com
+ontem e a troca confere o saldo; o app só mostra (`dados/moedas.ts`, `regras/moedas.ts`). O admin do app cadastra os benefícios em
+Seu perfil › Só para o admin › Benefícios (`/eu/beneficios`, v171): cria o item, cola os códigos do parceiro (um por linha, até 500
+por vez, o repetido não entra) e liga "Aparece em Recompensas". A linha no Seu perfil acende com
 `MOEDAS_LIGADAS`, depois da v170 aplicada.
 
 ## Pastas

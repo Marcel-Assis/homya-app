@@ -5,7 +5,7 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
 
 ## Regras
 - **O banco é o do PWA** (`casa-em-dia`). Este repositório não tem migrações: mudança no banco é migração no `casa-em-dia`,
-  com o "pode aplicar" do Marcel ou do Gus. Regra do banco nunca fica só no app.
+  com o ok do Marcel ou do Gus (um "ok" ao pedido que inclui a migração já basta, Gus 01/11). Regra do banco nunca fica só no app.
 - **Segredos**: só a chave pública do Supabase, e só no `.env` (fora do git). A `service_role` nunca entra aqui.
 - **Toda gravação passa pela fila** (`gravarLinha`, `chamarFuncao` em `src/dados/fila.ts`): a tela muda na hora e funciona sem internet.
   A leitura relê só o que mudou (`src/dados/partes.ts`): função nova do banco na fila = uma linha em `RPC_TABELAS`; tabela nova = uma parte em `PARTES` e as linhas dela em `TABELA_PARTES` (`regras/leitura.ts`).
@@ -67,6 +67,10 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   O app nunca dá moedas: quem dá é a contagem de madrugada no banco (v170, `private.coin_award`) e quem gasta é `coin_redeem`;
   a tela lê `coin_state` (`dados/moedas.ts`). Regra de ganho nova = o banco e `REGRAS_DAS_MOEDAS` juntos, com o limite à vista
   em Como ganhar moedas. Sem Pix, sem mês de Plus grátis, sem sorteio nem prêmio por posição (promoção comercial); a liga não dá moedas.
+- **Benefícios** (Gus 01/11): o catálogo das moedas é cadastrado pelo admin do app (`app_admins`, `useAdminDoApp`) em Seu perfil › Só para o admin ›
+  Benefícios (`/eu/beneficios`): nome, tipo, preço, limite do mês, a chave "Aparece em Recompensas" e os códigos do parceiro colados um por linha
+  (`separarCodigos`, até 500 por vez). O banco confere de novo (v171: `coin_admin_list`, `coin_admin_save`, `coin_admin_codes`) e grava em `admin_log`;
+  os códigos nunca saem pela API. Salvar espera o banco, como a troca, para o admin ver quantos códigos entraram.
 - **Vídeo premiado** (Gus 01/11): a surpresa do dia (Seu perfil › Bordas) enche com o uso só no Plus; no Grátis, só com vídeos
   (`VIDEOS_DA_SURPRESA`, uma surpresa por dia). A surpresa da casa (Editar casa › Borda) enche com um vídeo por morador por dia e dá
   as bordas de `MOLDURAS_DO_VIDEO`, que só saem ali; liga, pódio e harmonia continuam só pelo jogo. No Plus o mesmo toque vale sem
