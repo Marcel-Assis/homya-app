@@ -6,6 +6,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { Check, ChevronRight, Eye, type LucideIcon } from 'lucide-react-native';
 
 import { cn } from '@/lib/cn';
+import type { Cor } from '@/tema/tokens';
 import { useTema } from '@/tema/TemaProvider';
 import { FioDoAlto } from './Brilho';
 import { Icone } from './Icone';
@@ -30,18 +31,20 @@ export function Grupo({ rotulo, nota, children, className, brilho, acao }: { rot
           </Pressable>
         </View>
       ) : rotulo ? (
-        <Texto estilo="rotulo" tom="suave" className="mb-2 px-4" accessibilityRole="header">
-          {rotulo}
-        </Texto>
+        <Divisoria titulo={rotulo} />
       ) : null}
-      <View className="overflow-hidden rounded-lg border border-border bg-card">
+      {/* Suave (Gus, 01/11): cada linha numa pílula cinza-clara, com 8 px entre elas, no lugar da caixa com fios */}
+      <View className="gap-2">
         {brilho ? <FioDoAlto quente={brilho === 'quente'} /> : null}
-        {filhos.map((f, i) => (
-          <Fragment key={i}>
-            {i > 0 && !ehSecao(f) && !ehSecao(filhos[i - 1]) ? <View className="ml-16 h-px bg-border" /> : null}
-            {f}
-          </Fragment>
-        ))}
+        {filhos.map((f, i) =>
+          ehSecao(f) ? (
+            <Fragment key={i}>{f}</Fragment>
+          ) : (
+            <View key={i} className="overflow-hidden rounded-[20px] bg-card">
+              {f}
+            </View>
+          ),
+        )}
       </View>
       {nota ? (
         <Texto estilo="detalhe" tom="suave" className="mt-2 px-4">
@@ -55,11 +58,18 @@ export function Grupo({ rotulo, nota, children, className, brilho, acao }: { rot
 /* uma seção dentro do grupo (a lista de compras pelos corredores): uma faixa fina com o nome, em vez de um cartão por seção,
    para a lista caber numa tela (curadoria de 26/10: 11 itens viravam 8 cartões) */
 export function SecaoDoGrupo({ titulo }: { titulo: string }) {
+  return <Divisoria titulo={titulo} />;
+}
+
+/* a divisória com o nome no meio, entre dois fios (Suave, Gus 01/11): separa os blocos de uma lista ("Agora", "Da casa") */
+export function Divisoria({ titulo }: { titulo: string }) {
   return (
-    <View accessibilityRole="header" className="bg-muted px-4 py-1.5">
-      <Texto estilo="rotulo" tom="suave">
+    <View accessibilityRole="header" className="mb-1 mt-2 flex-row items-center gap-3">
+      <View className="h-px flex-1 bg-border" />
+      <Texto estilo="detalhe" tom="suave" className="font-media" numberOfLines={1}>
         {titulo}
       </Texto>
+      <View className="h-px flex-1 bg-border" />
     </View>
   );
 }
@@ -75,10 +85,10 @@ export function CaixaDoIcone({ children }: { children?: ReactNode }) {
 }
 
 /* o ícone da linha: só o traço, na cor da paleta, sem quadradinho atrás (o quadrado colorido era do app antigo) */
-export function IconeTile({ icone }: { icone: LucideIcon }) {
+export function IconeTile({ icone, cor = 'destaque' }: { icone: LucideIcon; cor?: Cor }) {
   return (
     <CaixaDoIcone>
-      <Icone icone={icone} tamanho={20} cor="destaque" />
+      <Icone icone={icone} tamanho={20} cor={cor} />
     </CaixaDoIcone>
   );
 }
@@ -92,12 +102,14 @@ type LinhaProps = {
   perigo?: boolean;
   direita?: ReactNode;
   rotuloAcessivel?: string;
+  /* a cor do assunto no ícone (COR_DO_ASSUNTO) */
+  cor?: Cor;
 };
 
-export function Linha({ titulo, icone, valor, detalhe, aoTocar, perigo, direita, rotuloAcessivel }: LinhaProps) {
+export function Linha({ titulo, icone, valor, detalhe, aoTocar, perigo, direita, rotuloAcessivel, cor }: LinhaProps) {
   const conteudo = (
     <>
-      {icone ? <IconeTile icone={icone} /> : null}
+      {icone ? <IconeTile icone={icone} cor={cor} /> : null}
       <View className="flex-1">
         <Texto tom={perigo ? 'atrasado' : 'normal'} numberOfLines={2}>
           {titulo}
@@ -142,13 +154,13 @@ export function LinhaChave({ titulo, icone, ligado, aoMudar }: { titulo: string;
       className="min-h-toque flex-row items-center gap-3 px-4 py-2">
       {icone ? <IconeTile icone={icone} /> : null}
       <Texto className="flex-1">{titulo}</Texto>
-      {/* a bolinha branca nos dois temas, como no iPhone (o verde-água era o padrão do navegador; Gus 22/10); o trilho na cor da paleta */}
+      {/* a bolinha na cor do texto do botão (branca no claro, escura no escuro), para ter 3:1 sobre o trilho ligado e o desligado (AA); o trilho na cor da paleta */}
       <Switch
         value={ligado}
         onValueChange={aoMudar}
         trackColor={{ true: cores.destaque, false: cores.input }}
-        thumbColor={cores['capa-texto']}
-        {...({ activeThumbColor: cores['capa-texto'] } as object)}
+        thumbColor={cores['primary-foreground']}
+        {...({ activeThumbColor: cores['primary-foreground'] } as object)}
         importantForAccessibility="no"
       />
     </Pressable>

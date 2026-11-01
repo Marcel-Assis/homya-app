@@ -12,7 +12,7 @@ export function useBrilho(): { de: [string, string] | null; tinta: Cor } {
   const { cores, paleta, temaCor } = useTema();
   const b = BRILHO_DO_BOTAO[paleta];
   /* fora do Homya, a tinta é a do tema de cor (no Pôr do sol, o texto preto passa no contraste sobre o laranja) */
-  if (!b) return { de: null, tinta: 'background' };
+  if (!b) return { de: null, tinta: 'primary-foreground' };
   return { de: [cores[b.de[0]], cores[b.de[1]]], tinta: temaCor === 'homya' ? b.tinta : temaCorDe(temaCor).tinta };
 }
 
@@ -35,6 +35,12 @@ export function FundoBrilho({ de, reto }: { de: [string, string]; reto?: boolean
 
 /* a linha de degradê no alto de uma caixa, como nos cartões de número do brand book (Bloco, cartões do Eu) */
 export function FioDoAlto({ de, quente }: { de?: [string, string]; quente?: boolean }) {
+  /* Suave (Gus, 01/11): sem o fio colorido no alto das caixas */
+  if (SUAVE) return null;
+  return <FioDoAltoTicto de={de} quente={quente} />;
+}
+const SUAVE = true;
+function FioDoAltoTicto({ de, quente }: { de?: [string, string]; quente?: boolean }) {
   const { cores } = useTema();
   /* frio: índigo → magenta; quente: magenta → laranja (o de dinheiro que pede atenção, pontos e prêmio) */
   const cs = de ?? (quente ? [cores['brilho-2'], cores['brilho-4']] : [cores['brilho-1'], cores['brilho-2']]);

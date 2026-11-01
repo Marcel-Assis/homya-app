@@ -8,6 +8,7 @@ import { PreviaDaSecao } from '@/components/previas/Previas';
 import { MontarMes } from '@/components/dinheiro/MontarMes';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { COR_DO_ASSUNTO } from '@/tema/tokens';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import { ArrowUpRight, Car, ListChecks, ChartColumn, Check, ChevronRight, Coins, FileText, House, PieChart, PiggyBank, Plus, Receipt, Repeat, ShoppingCart, Trash2, Wallet, X } from 'lucide-react-native';
@@ -137,6 +138,7 @@ export default function Dinheiro() {
     const valor = x.p ? brl(Number(x.p.amount)) : semCotacao ? brl(fixoEm(x.c, x.k)).replace('R$', MOEDAS[x.c.currency!]) : x.a.nada ? '—' : `${x.a.est ? '~' : ''}${brl(parte ? x.falta! : x.a.v)}`;
     return (
       <LinhaItem
+        cor={COR_DO_ASSUNTO.conta}
         key={`${x.c.id}${x.k}`}
         titulo={x.c.title}
         detalhe={semCotacao ? [l.detalhe[0], 'fora do total: sem internet'] : l.detalhe}
@@ -182,6 +184,7 @@ export default function Dinheiro() {
           : `vence dia ${+vence.slice(8)}`;
     return (
       <LinhaItem
+        cor={COR_DO_ASSUNTO.conta}
         key={it.id}
         titulo={it.title}
         detalhe={[quando, carro?.name ?? 'Carro']}
@@ -310,9 +313,9 @@ export default function Dinheiro() {
               <Pressable
                 accessibilityRole="button"
                 onPress={() => (comecar ? setMontar(true) : setRenda(true))}
-                className="min-h-toque flex-row items-center gap-2 rounded-full bg-capa-texto px-5 active:opacity-80">
-                <Icone icone={comecar ? ListChecks : Wallet} tamanho={18} cor="capa" />
-                <Texto estilo="botao" className="text-capa">
+                className="min-h-toque flex-row items-center gap-2 rounded-full bg-primary px-5 active:opacity-80">
+                <Icone icone={comecar ? ListChecks : Wallet} tamanho={18} cor="primary-foreground" />
+                <Texto estilo="botao" className="text-primary-foreground">
                   {comecar ? 'Montar o seu mês' : 'Informar a renda'}
                 </Texto>
               </Pressable>
@@ -494,6 +497,7 @@ export default function Dinheiro() {
           <Grupo rotulo="Todo mês nos seus gastos" nota="Toque para virar conta: o Homya avisa antes de vencer e conta no que falta pagar. Deslize se não for.">
             {assin.map(a => (
               <LinhaItem
+                cor={COR_DO_ASSUNTO.conta}
                 key={a.chave}
                 titulo={a.titulo}
                 icone={Repeat}

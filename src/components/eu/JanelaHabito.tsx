@@ -219,7 +219,7 @@ export function VerHabito({
   return (
     <View>
       {ver('resumo') ? (
-      <View className="mb-5 overflow-hidden rounded-lg border border-border bg-card p-4">
+      <View className="mb-5 overflow-hidden rounded-[20px] bg-card p-4">
         <FioDoAlto />
         <Texto estilo="numero">
           {P.val}

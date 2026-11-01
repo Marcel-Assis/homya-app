@@ -32,6 +32,7 @@ import {
 import { brl, diaFalado, hojeStr } from '@/lib/datas';
 import { chaveProduto, lerQtd } from '@/dados/regras/anotar';
 import { cn } from '@/lib/cn';
+import { COR_DO_ASSUNTO } from '@/tema/tokens';
 
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
 
@@ -175,6 +176,7 @@ function ListaMercado() {
   };
   const linha = (i: ItemLista) => (
     <LinhaItem
+      cor={COR_DO_ASSUNTO.mercado}
       key={i.id}
       titulo={i.title}
       figura={<IconeProduto titulo={i.title} escolhas={dados.secoes} tamanho={20} />}
@@ -220,9 +222,9 @@ function ListaMercado() {
             <Pressable
               accessibilityRole="button"
               onPress={() => router.navigate('/mercado')}
-              className="min-h-toque flex-row items-center gap-2 rounded-full bg-capa-texto px-5 active:opacity-80">
-              <Icone icone={ShoppingCart} tamanho={18} cor="capa" />
-              <Texto estilo="botao" className="text-capa">
+              className="min-h-toque flex-row items-center gap-2 rounded-full bg-primary px-5 active:opacity-80">
+              <Icone icone={ShoppingCart} tamanho={18} cor="primary-foreground" />
+              <Texto estilo="botao" className="text-primary-foreground">
                 {noCarrinho ? `Continuar · ${noCarrinho} no carrinho` : 'Ir ao mercado'}
               </Texto>
             </Pressable>

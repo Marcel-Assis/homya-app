@@ -12,7 +12,7 @@ export function SugestoesAlimento({ texto, aoEscolher }: { texto: string; aoEsco
   const L = daBase(texto) ? [] : buscarAlimentos(texto, 5);
   if (!L.length) return null;
   return (
-    <View className="-mt-2 mb-4 overflow-hidden rounded-lg border border-border bg-card" accessibilityLabel="Sugestões de alimentos">
+    <View className="-mt-2 mb-4 overflow-hidden rounded-[20px] bg-card" accessibilityLabel="Sugestões de alimentos">
       {L.map((x, i) => (
         <Pressable
           key={x.n}

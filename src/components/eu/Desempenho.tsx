@@ -22,7 +22,7 @@ export function Desempenho({ o }: { o: PerfOpts }) {
       </Texto>
       {/* no Grátis, o desempenho aparece borrado com o convite do Plus por cima */}
       <PreviaPlus titulo="Média, melhor dia e constância" motivo="O desempenho e os gráficos dos hábitos são do Homya Plus.">
-        <View className="overflow-hidden rounded-lg border border-border bg-card p-4">
+        <View className="overflow-hidden rounded-[20px] bg-card p-4">
           <FioDoAlto />
           {D.faixas.length > 1 ? (
             <View className="mb-4">

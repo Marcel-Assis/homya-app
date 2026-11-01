@@ -5,10 +5,10 @@
 import { View } from 'react-native';
 import { Gem } from 'lucide-react-native';
 
-import { Apertavel, FundoBrilho, Grupo, Icone, Texto } from '@/components/ui';
+import { Apertavel, Grupo, Icone, Texto } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
-import { coresDe, degradeDe, FRASE_TEMA_COR, TEMAS_COR, type TemaCor } from '@/tema/tokens';
+import { coresDe, FRASE_TEMA_COR, TEMAS_COR, type TemaCor } from '@/tema/tokens';
 import { useJanelaPlanos, useTravas } from './Plus';
 
 export const podeUsarTemaCor = (plus: boolean, gratis: boolean) => !plus || !gratis;
@@ -26,7 +26,7 @@ export function CoresDoApp() {
 
   return (
     <>
-      <Grupo rotulo="Cores" nota="Muda os degradês, os gráficos e a cor dos botões. Fica só neste aparelho.">
+      <Grupo rotulo="Cores" nota="Muda a cor dos botões e dos gráficos. Fica só neste aparelho.">
         <View className="flex-row px-2 py-3">
           {TEMAS_COR.map(t => {
             const on = t.id === temaCor;
@@ -41,12 +41,13 @@ export function CoresDoApp() {
                 onPress={() => escolher(t.id, t.plus)}
                 className="w-1/3 items-center gap-1.5 py-2">
                 <View className={cn('rounded-xl border-2 p-0.5', on ? 'border-destaque' : 'border-transparent')}>
+                  {/* Suave: o destaque em cima e as 4 cores do gráfico embaixo, lisas */}
                   <View className="h-[64px] w-[88px] overflow-hidden rounded-lg">
-                    <View className="flex-1">
-                      <FundoBrilho de={degradeDe(cs, 'grafico-1')} />
-                    </View>
-                    <View className="h-[18px]">
-                      <FundoBrilho de={degradeDe(cs, 'grafico-2')} reto />
+                    <View className="flex-1" style={{ backgroundColor: cs.destaque }} />
+                    <View className="h-[18px] flex-row">
+                      {(['grafico-1', 'grafico-2', 'grafico-3', 'grafico-4'] as const).map(k => (
+                        <View key={k} className="flex-1" style={{ backgroundColor: cs[k] }} />
+                      ))}
                     </View>
                   </View>
                   {trava ? (

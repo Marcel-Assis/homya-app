@@ -11,30 +11,35 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   A leitura relê só o que mudou (`src/dados/partes.ts`): função nova do banco na fila = uma linha em `RPC_TABELAS`; tabela nova = uma parte em `PARTES` e as linhas dela em `TABELA_PARTES` (`regras/leitura.ts`).
 - **Cores só por token** (`src/tema/tokens.ts` = o design system v5): classes `bg-primary`, `text-muted-foreground`…, ou `useTema().cores`
   quando a cor vai em JavaScript. Nada de cor fixa. Regra 60-30-10: a cor de destaque só no que se toca.
-- **Identidade (estilo Ticto, Gus 21/10)**: cores só do brand book da Ticto (paleta padrão Índigo e as outras 4 tiradas da marca; o rosa saiu de vez; fora dele só o verde de feito e o vermelho de atrasado, e os temas de cor Pôr do sol e Noite calma, Gus 26/10 e 31/10), fonte Hanken Grotesk (peso pela família: `font-leve`…`font-forte`,
-  nunca `font-bold`), caixas com borda fina, botão em pílula. Degradê no sol desfocado (`Sol`, sem borda nenhuma): na capa preta
-  do alto da tela (`Capa`) e no fundo do Entrar; nunca dentro do símbolo.
-- **Progresso e gráficos sempre no degradê da marca (Gus 21/10)**: barra de progresso, anel, barras de gráfico e fatia de rosca usam os
-  degradês da marca (frio índigo → magenta, quente magenta → laranja), por `DEGRADE`/`degradeDe(cores, 'grafico-N')` em `src/tema/tokens.ts`.
-  Use as peças `Barra` (com `cor`), `Anel`, `Barras` e `Rosca` (com `deg` em cada fatia) de `ui/Graficos.tsx`; nada de progresso em cor lisa.
-  Completo fica no verde de feito. Cartões de uma lista de itens com número (os hábitos do Eu) ganham cada um a sua cor do gráfico
-  (a linha de degradê no alto, `FioDoAlto` de `ui/Brilho.tsx`, como no `Bloco`; ícone, número e o botão do toque no degradê). A linha de degradê no alto (`FioDoAlto`, ou `Grupo brilho`; `brilho="quente"` em pontos, prêmio e o que pede atenção) vai só na caixa de número, progresso ou gráfico, nunca numa lista (Gus 22/10), nunca só preto e branco. Rótulo dentro da rosca: só o número grande; o nome vai na legenda. Menu de baixo "Brilho" (`MenuBrilho`, Gus 21/10):
+- **Identidade "Suave"** (Gus 01/11, inspirada no Lóvi; substitui o estilo Ticto): fundo branco quente `#FEFCFB` (Prussian Blue `#0A1128` no escuro, Gus 01/11), itens em pílulas
+  cinza-claras (`Grupo` desenha cada linha numa pílula de 20 px; `Divisoria` com o nome no meio no lugar do título de bloco), capa (`Capa`) num
+  cartão branco com sombra (escuro no escuro), um brilho pastel no alto de toda tela (`LuzDoAlto`, tokens `luz-1..3`), título em semi, saudação
+  com o nome na cor de destaque (`text-nome`) e a semana logo abaixo no Hoje. Fonte Hanken Grotesk (peso pela família: `font-leve`…`font-forte`,
+  nunca `font-bold`), botão em pílula. Sem degradê: botão, + do menu, anel, barra, fatia e ícone da aba aberta em cor lisa (`degradeDe` devolve
+  a mesma cor duas vezes; `FioDoAlto` não desenha nada). Gus 01/11: "esse degradê tá muito feio".
+- **Cores** (Gus 01/11): a cor de destaque a pessoa escolhe em Aparência (`PALETAS`: Índigo `#545CE7`, Verde `#25A18E`, Rosa `#C96480`; no
+  claro o verde e o rosa escurecem e no escuro o índigo clareia, para o AA) e vai no que se toca, no círculo de feito e no nome do alto. Gráfico e assuntos
+  em quatro vizinhas do lilás com a mesma força no OKLCH (lilás, rosa, azul, violeta, `grafico-1..4`), para harmonizar; laranja e verde de
+  gráfico saíram (o verde fica só para feito, o vermelho para atrasado). Cada assunto tem a sua cor só no ícone, no círculo e no número
+  (`COR_DO_ASSUNTO`: tarefa lilás, conta azul, mercado rosa, compromisso e hábito violeta), via a prop `cor` de `LinhaItem` e `Linha`. Texto
+  continua preto ou cinza. O cartão do hábito usa a cor que a pessoa escolheu (`cfg.cor`, `CORES_DO_HABITO`) ou a da sequência (`corDoCartao(i)`);
+  o + do cartão em tom sobre tom (fundo suave da cor e o + nela). Avatar sem foto: letra `secondary-foreground` sobre `secondary`.
+- **Contraste AA sempre** (Gus 01/11): texto normal 4,5:1 (inclusive o cinza sobre o brilho do alto), texto grande (o nome do alto, o número do
+  cartão) 3:1, e o que se toca ou desenha informação 3:1: `input` é a borda do campo, do círculo de marcar e da chave desligada; gráfico, pessoa e
+  brilho sobre o cartão e a trilha; a bolinha da chave é `primary-foreground`. Letra pequena nunca na cor do gráfico (use a bolinha da cor ao lado).
+  `__tests__/tokens.test.ts` confere cada par; cor nova entra lá.
+  Rótulo dentro da rosca: só o número grande; o nome vai na legenda. Menu de baixo (`MenuBrilho`, branco, com a borda fina em cima):
   Metas · Eu · Hoje · Casa · Dinheiro (Gus, 30/10: o Hoje no meio e sempre a página inicial), com Compras dentro da Casa; o + flutua à direita, acima do menu,
   abre o Criar (o campo de escrever e a grade com todas as opções, `GRUPOS_CRIAR`) e some ao rolar para baixo (`ui/rolagem.ts`), e ícones próprios no desenho do H (`IconeHomya`; o Hoje é o símbolo). Símbolo: o H com o corte sob a barra (`SIMBOLO_H` em `src/components/Logo.tsx`).
-- **Toda tela segue o manual da marca** (https://claude.ai/artifact/M5tN79DWB3J6or6DcpwmzR, Gus 21/10): nada copia o visual do PWA que está no ar.
-  A cor da paleta vai no que se toca (Gus 22/10, o preto no branco deixava o app sem cor). Botões no modelo B (Gus 22/10): o botão
-  principal no degradê da marca de cada paleta; o + do menu num círculo no degradê da marca, com brilho embaixo (Gus 26/10); o + do Anotar item em preto (branco no escuro) com só o desenho do + no degradê (`useDegradeDoMais`, Gus 22/10); ícones do menu sempre cheios, cinza na aba fechada e no degradê na aberta (Gus 26/10) (`BRILHO_DO_BOTAO` em `tokens.ts`, `FundoBrilho`/`useBrilho`
-  de `ui/Brilho.tsx`; a Grafite fica sem degradê, no preto); a opção escolhida do segmentado em preto no branco (branco no escuro);
-  fichas escolhidas em tom suave (`bg-secondary`, borda `primary`); o filtro Seu · Da casa · Tudo em fichas pequenas (`FiltroFichas`).
-  A chave ligada, o ícone da linha (sem quadradinho atrás), a aba aberta e o foco seguem na cor da paleta; o círculo de feito fica no verde de feito. Texto continua preto ou branco, e a capa continua preta. Topo com a linha de contexto e o sino, título fino, uma capa (`Capa`) no alto para o que decide algo, blocos (`Bloco`) e listas abaixo.
+- A opção escolhida do segmentado em lilás (`bg-primary`, sobre o trilho `bg-muted`); fichas escolhidas em tom suave (`bg-secondary`, borda `primary`); o filtro
+  Seu · Da casa · Tudo em fichas pequenas (`FiltroFichas`). A chave ligada, o ícone da linha, a aba aberta e o foco seguem na cor da paleta.
+  Topo com a linha de contexto e o sino, título, uma capa (`Capa`) no alto para o que decide algo, blocos (`Bloco`) e listas abaixo.
 - **Escolhas de uma janela em linhas** (Gus 22/10), como nos Ajustes do iPhone: Dia, Hora, Repete, Quem vê, Quem faz… são `Escolha` (`ui/Lista.tsx`)
   dentro de um `Grupo`, com o valor à direita; o toque abre as opções ali mesmo, com o ✓, e `useAberta` deixa uma aberta por vez. Dia e hora juntos:
   `LinhasDiaHora` (`casa/Quando.tsx`). Fichas ficam para escolher várias (dias da semana, a ordem da vez) e para atalhos de um toque.
-- **Aparência só com o tema** (Gus 22/10): Automático, Claro ou Escuro; a paleta fica no Índigo e o daltonismo desligado (`TemaProvider`).
-- **Temas de cor** (Gus 26/10): Seu perfil › Aparência › Cores (Homya, Pôr do sol, Noite calma; os dois no Plus; cada tema com pelo menos 3 cores que se alternam, para não cansar, Gus 31/10). Todo tema tem a mesma estrutura:
-  4 cores de brilho (1 início, 2 meio, 3 fundo escuro, 4 ponta quente) e os 4 degradês saem delas pelos papéis de `DEGRADE`
-  (principal 1 → 2, quente 2 → 4, 2 → 1 e 3 → 1). Tema novo = uma linha em `TEMAS_COR` (`tokens.ts`); nenhuma tela muda.
-  Degradê sempre por `degradeDe`, `FioDoAlto` ou `cores['brilho-N']`, nunca com cor fixa, para seguir o tema.
+- **Aparência** (Gus 01/11): o tema (Automático, Claro ou Escuro), a cor de destaque (`EscolherPaleta`) e as Cores do Plus; o daltonismo segue desligado (`TemaProvider`).
+- **Temas de cor** (Gus 26/10): Seu perfil › Aparência › Cores (Homya, Pôr do sol, Noite calma; os dois no Plus). Cada tema troca as 4 cores
+  de brilho, o destaque e as 4 do gráfico; tema novo = uma linha em `TEMAS_COR` (`tokens.ts`), com o AA conferido no teste; nenhuma tela muda.
 - **Metas** (Gus, 30/10): a meta é uma linha de `goals` com kind 'meta' e as partes em `cfg.partes` (`src/dados/regras/metas.ts`).
   Uma parte liga o que já existe (hábito, projeto, objetivo de Dinheiro) ou cria o novo na aba dele; o % nunca é gravado, sai na hora
   dos registros. Uma palavra por coisa: **meta** é só a da aba Metas; a dos pontos da casa é o **Desafio da semana**. Item que uma meta usa mostra "Faz parte de" abaixo da capa (`FazParteDe`). A meta é uma trilha de passos (Gus 31/10): `cfg.passos` em ordem e `parte.passo`, lidos por `trilhaDaMeta` (passo feito fora da ordem = "Feito antes da hora", o "Você está aqui" no primeiro que falta); modelo novo = uma linha em `PASSOS_DO_MODELO`. O ritmo fica à vista (Gus 31/10): estado e próximo passo por `estadoDaMeta`, o passo de cada parte por `passoDaParte`, o traço do ideal em `Barra marca`; o peso da parte (`peso`, 2 ou ½) entra na média e a conta abre em "Como chegamos a X%". Modelo novo: uma linha em `CATEGORIAS`. Criar meta é sempre em páginas (`PaginaModelo`: nome → até quando → passos → itens → revisão; Gus 31/10), e a seção abre com a prévia na primeira vez (`PreviaMetas`).

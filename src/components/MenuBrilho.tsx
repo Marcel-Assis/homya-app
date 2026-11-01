@@ -75,8 +75,8 @@ function Linha() {
       <Svg width={22} height={3}>
         <Defs>
           <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0">
-            <Stop offset="0" stopColor={cores['brilho-1']} />
-            <Stop offset="1" stopColor={cores['brilho-2']} />
+            <Stop offset="0" stopColor={cores.primary} />
+            <Stop offset="1" stopColor={cores.primary} />
           </LinearGradient>
         </Defs>
         <Rect width={22} height={3} rx={1.5} fill={`url(#${id})`} />
@@ -115,12 +115,12 @@ function BotaoMais({ onPress, baixo, rotulo = 'Criar' }: { onPress: () => void; 
         accessibilityRole="button"
         accessibilityLabel={rotulo}
         onPress={onPress}
-        className="h-[56px] w-[56px] items-center justify-center overflow-hidden rounded-full bg-foreground"
+        className="h-[56px] w-[56px] items-center justify-center overflow-hidden rounded-full bg-primary"
         style={
-          de
+          true
             ? {
-                shadowColor: cores['brilho-2'],
-                shadowOpacity: 0.45,
+                shadowColor: cores.primary,
+                shadowOpacity: 0.35,
                 shadowRadius: 14,
                 shadowOffset: { width: 0, height: 6 },
               }
@@ -151,7 +151,7 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
     <>
       {SEM_MAIS.has(atual) ? null : <BotaoMais onPress={mais.fn} rotulo={mais.rotulo} baixo={ALTURA_MENU + insets.bottom + 16} />}
       <View
-        className="absolute bottom-0 left-0 right-0 flex-row items-start border-t border-vidro-borda bg-vidro px-1.5 pt-2"
+        className="absolute bottom-0 left-0 right-0 flex-row items-start border-t border-border bg-background px-1.5 pt-2"
         style={{ height: ALTURA_MENU + insets.bottom }}>
         {ORDEM.map(nomeRota => {
           if (nomeRota === 'dinheiro' && semDinheiro) return null;
@@ -177,7 +177,7 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
               <Texto className={cn('text-micro', aberta ? 'font-semi text-foreground' : 'font-media text-muted-foreground')} numberOfLines={1}>
                 {nome}
               </Texto>
-              {aberta ? <Linha /> : null}
+              {null}
             </Pressable>
           );
         })}

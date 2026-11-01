@@ -85,7 +85,7 @@ export function ListaOrdenar({ itens, aoMudar }: { itens: Item[]; aoMudar: (ids:
     });
 
   return (
-    <View className="overflow-hidden rounded-lg border border-border bg-card">
+    <View className="overflow-hidden rounded-[20px] bg-card">
       {ids.map((id, i) => {
         const t = nome.get(id) ?? '';
         const passo = (p: -1 | 1) => {

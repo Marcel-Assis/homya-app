@@ -34,8 +34,8 @@ export function IconeHomya({ nome, aberta = false, tamanho = 24, cor, de }: Prop
   const grad = (
     <Defs>
       <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0">
-        <Stop offset="0" stopColor={de ? de[0] : cores['brilho-1']} />
-        <Stop offset="1" stopColor={de ? de[1] : cores['brilho-2']} />
+        <Stop offset="0" stopColor={de ? de[0] : cores.primary} />
+        <Stop offset="1" stopColor={de ? de[1] : cores.primary} />
       </LinearGradient>
     </Defs>
   );

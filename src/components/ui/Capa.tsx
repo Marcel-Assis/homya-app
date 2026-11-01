@@ -5,15 +5,15 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { cn } from '@/lib/cn';
-import { Sol } from './Sol';
 import { Texto } from './Texto';
 
 export function Capa({ children, rotulo, className }: { children: ReactNode; rotulo?: string; className?: string }) {
   return (
-    <View className={cn('overflow-hidden rounded-xl border border-border bg-capa p-5', className)}>
-      <Sol forma="capa" />
+    <View
+      className={cn('rounded-[24px] border border-border bg-capa p-5', className)}
+      style={{ shadowColor: '#3C3C6E', shadowOpacity: 0.12, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 3 }}>
       {rotulo ? (
-        <Texto estilo="rotulo" className="mb-3 text-capa-texto opacity-75" numberOfLines={1}>
+        <Texto estilo="detalhe" tom="suave" className="mb-2" numberOfLines={1}>
           {rotulo}
         </Texto>
       ) : null}

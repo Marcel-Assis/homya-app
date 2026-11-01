@@ -118,7 +118,7 @@ function Aterrar({ aoFim }: { aoFim: () => void }) {
   const [, t, d] = ATERRAR[i];
   return (
     <View>
-      <View className="mb-6 items-center rounded-lg border border-border bg-card p-6">
+      <View className="mb-6 items-center rounded-[20px] bg-card p-6">
         <Icone icone={[Eye, Hand, Ear, Flower, Coffee][i]} tamanho={32} />
         <Texto estilo="titulo" className="mt-3 text-center" accessibilityLiveRegion="polite">
           {t}

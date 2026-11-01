@@ -264,7 +264,7 @@ export function Abastecer({ l, c, aoFechar, inicial }: { l: Abastecimento | null
           {linhaPreco}
         </Texto>
       ) : null}
-      <View className="mb-4 overflow-hidden rounded-lg border border-border bg-card">
+      <View className="mb-4 overflow-hidden rounded-[20px] bg-card">
         <LinhaChave titulo={eletrico ? 'Carregou até 100%' : 'Encheu o tanque'} ligado={cheio} aoMudar={setCheio} />
       </View>
       <Campo

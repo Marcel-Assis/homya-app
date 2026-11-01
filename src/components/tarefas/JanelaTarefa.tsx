@@ -667,7 +667,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
         {t.subtasks?.length ? (
           <>
             <Rotulo>Passos</Rotulo>
-            <View className="mb-5 overflow-hidden rounded-lg border border-border bg-card">
+            <View className="mb-5 overflow-hidden rounded-[20px] bg-card">
               {t.subtasks.map(p => (
                 <LinhaPasso key={p.id} p={p} aoMarcar={() => marcarPasso(t, p.id)} />
               ))}
@@ -752,7 +752,7 @@ function Concluir({ t, aoFeito, contorno }: { t: Tarefa; aoFeito: () => void; co
   return (
     <>
       {meu ? (
-        <View className="mb-3 flex-row items-center gap-3 rounded-lg border border-border bg-card px-4 py-2">
+        <View className="mb-3 flex-row items-center gap-3 rounded-[20px] bg-card px-4 py-2">
           <View className="flex-1">
             <Texto estilo="numero" accessibilityLabel={`${meu.alvo ? 'Temporizador, falta' : 'Cronômetro'}: ${textoDoTempo(meu)}`}>
               {textoDoTempo(meu)}
@@ -1041,7 +1041,7 @@ function Passos({ passos, tarefa, aoMudar, quemOk }: { passos: Passo[]; tarefa: 
     campo.current?.focus();
   };
   return (
-    <View className="overflow-hidden rounded-lg border border-border bg-card">
+    <View className="overflow-hidden rounded-[20px] bg-card">
       {passos.map(p => (
         <LinhaPasso
           key={p.id}

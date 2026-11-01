@@ -1,7 +1,7 @@
 /* Tokens do design system do Homya: a única fonte das cores do app.
    Todas as cores vêm do brand book da Ticto (pedido do Gus, 21/10): preto, #545454, #9E9E9E e branco na base
    ("New Ticto" escuro até 75% da tela, "Bright Ticto" claro até 25%), e as cores da marca: índigo #501BE3/#5D1AFF,
-   magenta #D939BD, ameixa #4D0F66 e laranja #FF9129. O rosa saiu de vez (Gus, 21/10): lembrava o app antigo.
+   magenta #E05BC9, ameixa #4D0F66 e laranja #FF9129. O rosa saiu de vez (Gus, 21/10): lembrava o app antigo.
    Onde a cor da marca não passa no contraste AA sobre o fundo, usamos a mesma cor mais clara (no escuro) ou mais
    fechada (no claro); o teste de tokens confere.
    Regra 60-30-10: 60% fundo, 30% superfícies e texto, 10% a cor de destaque, só no que se toca. primary é o botão
@@ -10,23 +10,24 @@
    e atrasado (vermelho) são as duas únicas cores de fora do brand book, porque o estado precisa ser reconhecido de cara. */
 
 export type Modo = 'claro' | 'escuro';
-export type Paleta = 'indigo' | 'magenta' | 'laranja' | 'ameixa' | 'grafite';
+export type Paleta = 'indigo' | 'verde' | 'rosa';
 export const PALETA_PADRAO: Paleta = 'indigo';
 
 /* a cor de destaque de cada paleta, no claro e no escuro */
-export const PALETAS: { id: Paleta; nome: string; claro: string; escuro: string }[] = [
-  { id: 'indigo', nome: 'Índigo', claro: '#501BE3', escuro: '#9A80FF' },
-  { id: 'magenta', nome: 'Magenta', claro: '#A8248F', escuro: '#D939BD' },
-  { id: 'laranja', nome: 'Laranja', claro: '#A85400', escuro: '#FF9129' },
-  { id: 'ameixa', nome: 'Ameixa', claro: '#4D0F66', escuro: '#C98BE6' },
-  { id: 'grafite', nome: 'Grafite', claro: '#545454', escuro: '#FFFFFF' },
+/* as cores de destaque (Gus 01/11): Slate Indigo, Verdigris e Blush Rose. No claro, um tom mais escuro de cada para o texto passar
+   4,5:1 sobre o cartão; no escuro, a cor da marca (o rosa um pouco mais claro, pelo mesmo motivo) */
+export const PALETAS: { id: Paleta; nome: string; claro: string; escuro: string; marca: string }[] = [
+  { id: 'indigo', nome: 'Índigo', claro: '#545CE7', escuro: '#8C93FF', marca: '#545CE7' },
+  { id: 'verde', nome: 'Verde', claro: '#1B7668', escuro: '#25A18E', marca: '#25A18E' },
+  { id: 'rosa', nome: 'Rosa', claro: '#B33F5F', escuro: '#D0778F', marca: '#C96480' },
 ];
 
 export const CORES = [
   'background', 'foreground', 'card', 'card-foreground', 'primary', 'primary-foreground', 'destaque', 'secondary', 'secondary-foreground',
   'muted', 'muted-foreground', 'accent', 'accent-foreground', 'border', 'input', 'ring', 'destructive', 'destructive-foreground',
   'warning', 'success', 'pessoa-1', 'pessoa-2', 'pessoa-3', 'pessoa-4', 'pessoa-5', 'pessoa-6',
-  'grafico-1', 'grafico-2', 'grafico-3', 'grafico-4', 'grafico-5', 'premio', 'brilho-1', 'brilho-2', 'brilho-3', 'brilho-4', 'vidro', 'vidro-borda', 'capa', 'capa-texto', 'exemplo',
+  'grafico-1', 'grafico-2', 'grafico-3', 'grafico-4', 'grafico-5', 'premio', 'brilho-1', 'brilho-2', 'brilho-3', 'brilho-4', 'vidro', 'vidro-borda', 'capa', 'capa-texto',
+  'nome', 'luz-1', 'luz-2', 'luz-3', 'exemplo',
 ] as const;
 export type Cor = (typeof CORES)[number];
 export type Cores = Record<Cor, string>;
@@ -35,7 +36,12 @@ export type Cores = Record<Cor, string>;
    sempre como o sol desfocado do brand book, que some aos poucos, sem borda nenhuma (Sol). brilho-3 é a ameixa da marca,
    o fundo escuro do sol; nunca sozinho na tela */
 /* capa: o cartão preto com o sol (sempre preto, como a capa do brand book); vidro: o fundo translúcido do menu e da caixa do Entrar */
-const BRILHO = { 'brilho-1': '#5D1AFF', 'brilho-2': '#D939BD', 'brilho-3': '#4D0F66', 'brilho-4': '#FF9129' };
+/* Suave (Gus, 01/11): os degradês viram tons do lilás (1 → 2) e do pêssego (2 → 4), sem o magenta da Ticto */
+/* o brilho de cada modo (AA, Gus 01/11): no claro, escuro o bastante para a letra branca do avatar (4,5:1) e para a barra e o anel
+   sobre o cartão (3:1); no escuro, claro o bastante para a letra escura e para o cartão escuro */
+const BRILHO_CLARO = { 'brilho-1': '#5862F1', 'brilho-2': '#545CE7', 'brilho-3': '#9351BD', 'brilho-4': '#B5418B' };
+const BRILHO_ESCURO = { 'brilho-1': '#9AA3F5', 'brilho-2': '#8C93FF', 'brilho-3': '#C89BEA', 'brilho-4': '#E791C2' };
+const BRILHO = BRILHO_CLARO;
 
 /* o degradê de cada cor do gráfico, para o que mostra progresso (barras, anéis, gráfico de barras): só os dois da marca,
    o frio (índigo → magenta) e o quente (magenta → laranja), às vezes ao contrário; a ponta é a cor que fica na memória */
@@ -45,56 +51,75 @@ export const DEGRADE: Partial<Record<Cor, [Cor, Cor]>> = {
   'grafico-3': ['brilho-2', 'brilho-1'],
   'grafico-4': ['brilho-3', 'brilho-1'],
 };
-export const degradeDe = (c: Cores, cor: Cor = 'grafico-1'): [string, string] => {
-  const d = DEGRADE[cor];
-  return d ? [c[d[0]], c[d[1]]] : [c[cor], c[cor]];
-};
+/* Suave (Gus 01/11, "esse degradê tá muito feio"): anel, barra, fatia e botão do cartão ficam lisos, cada um na sua cor.
+   As peças continuam pedindo um par de cores, então o par é a mesma cor duas vezes; DEGRADE fica só como o mapa antigo */
+/* as cores do gráfico são vizinhas do lilás (lilás, rosa, azul, violeta), com a mesma força no OKLCH, para harmonizar
+   (Gus 01/11, "não está harmonizando"). A cor de cada assunto (Suave, Gus 01/11): só no ícone, no círculo e no número, para a tela ter 2 ou 3 cores sem perder o ar
+   limpo, como os ícones do Lóvi. Texto continua preto ou cinza; estado (feito, atrasado) continua no verde e no vermelho */
+export const COR_DO_ASSUNTO = {
+  tarefa: 'grafico-1',
+  conta: 'grafico-3',
+  mercado: 'grafico-2',
+  compromisso: 'grafico-4',
+  habito: 'grafico-4',
+  casa: 'grafico-2',
+} as const satisfies Record<string, Cor>;
+/* as cores que a pessoa escolhe para o cartão do hábito (Gus 01/11): as do gráfico e o verde-água, todas com 3:1 sobre o cartão */
+export const CORES_DO_HABITO: { id: Cor; nome: string }[] = [
+  { id: 'grafico-1', nome: 'Lilás' },
+  { id: 'grafico-2', nome: 'Rosa' },
+  { id: 'grafico-3', nome: 'Azul' },
+  { id: 'grafico-4', nome: 'Violeta' },
+  { id: 'pessoa-5', nome: 'Verde-água' },
+];
+export const corDoHabito = (v: unknown): Cor | null => CORES_DO_HABITO.find(c => c.id === v)?.id ?? null;
+export const degradeDe = (c: Cores, cor: Cor = 'grafico-1'): [string, string] => [c[cor], c[cor]];
 
 /* o botão principal e o + do menu no degradê da marca (Gus 22/10, opção B): a ponta de cada paleta, com o texto que passa no
    contraste; o Grafite fica sem cor, em preto (branco no escuro). O escolhido (segmentado) fica em preto ou branco e as fichas em tom suave */
 export const BRILHO_DO_BOTAO: Record<Paleta, { de: [Cor, Cor]; tinta: 'capa-texto' | 'capa' } | null> = {
-  indigo: { de: ['brilho-1', 'brilho-2'], tinta: 'capa-texto' },
-  magenta: { de: ['brilho-2', 'brilho-1'], tinta: 'capa-texto' },
-  laranja: { de: ['brilho-2', 'brilho-4'], tinta: 'capa' },
-  ameixa: { de: ['brilho-3', 'brilho-1'], tinta: 'capa-texto' },
-  grafite: null,
+  /* Suave (Gus, 01/11): o botão principal e o + ficam lisos, na cor de destaque, em todas as paletas */
+  indigo: null,
+  verde: null,
+  rosa: null,
 };
 
 const BASE: Record<Modo, Cores> = {
   claro: {
-    background: '#FAFAF8', foreground: '#000000', card: '#FFFFFF', 'card-foreground': '#000000',
-    primary: '#501BE3', 'primary-foreground': '#FFFFFF', destaque: '#501BE3', secondary: '#EDE8FD', 'secondary-foreground': '#3D12B8',
-    muted: '#F0F0EE', 'muted-foreground': '#545454', accent: '#EDE8FD', 'accent-foreground': '#3D12B8',
-    border: '#E4E4E2', input: '#C9C9C7', ring: '#501BE3', destructive: '#C4302B', 'destructive-foreground': '#FFFFFF',
-    warning: '#A85400', success: '#187A50',
-    'pessoa-1': '#501BE3', 'pessoa-2': '#A85400', 'pessoa-3': '#A8248F', 'pessoa-4': '#4D0F66', 'pessoa-5': '#545454', 'pessoa-6': '#000000',
-    'grafico-1': '#501BE3', 'grafico-2': '#FF9129', 'grafico-3': '#D939BD', 'grafico-4': '#4D0F66', 'grafico-5': '#9E9E9E', premio: '#FF9129',
-    ...BRILHO,
-    vidro: '#FFFFFFeb', 'vidro-borda': '#00000014', capa: '#000000', 'capa-texto': '#FFFFFF',
+    background: '#FEFCFB', foreground: '#14141A', card: '#F5F2F0', 'card-foreground': '#14141A',
+    primary: '#545CE7', 'primary-foreground': '#FFFFFF', destaque: '#545CE7', secondary: '#E9EAFD', 'secondary-foreground': '#3D44B8',
+    muted: '#EEEAE8', 'muted-foreground': '#5E5E68', accent: '#E9EAFD', 'accent-foreground': '#3D44B8',
+    /* input é a borda do que se toca (campo, círculo de marcar, chave desligada): 3:1 sobre o fundo e o cartão; border só separa */
+    border: '#ECE8E6', input: '#837F8C', ring: '#545CE7', destructive: '#C9352B', 'destructive-foreground': '#FFFFFF',
+    warning: '#A85600', success: '#1B7A47',
+    /* gráfico e pessoa: 3:1 sobre o cartão e a trilha (barra, anel, ícone, número grande); texto pequeno não usa estas cores */
+    'pessoa-1': '#545CE7', 'pessoa-2': '#B5418B', 'pessoa-3': '#007CCC', 'pessoa-4': '#9351BD', 'pessoa-5': '#00838A', 'pessoa-6': '#62626E',
+    'grafico-1': '#545CE7', 'grafico-2': '#B5418B', 'grafico-3': '#007CCC', 'grafico-4': '#9351BD', 'grafico-5': '#777986', premio: '#B5418B',
+    ...BRILHO_CLARO,
+    vidro: '#FEFCFBF2', 'vidro-borda': '#ECE8E6FF', capa: '#FFFFFF', 'capa-texto': '#14141A',
+    nome: '#545CE7', 'luz-1': '#FFEBC4', 'luz-2': '#DDE3FF', 'luz-3': '#FFE0E8',
     /* o exemplo dentro do campo (Gus, 01/11): mais claro que o texto suave, para não parecer preenchido; 3:1 sobre o cartão */
-    exemplo: '#8A8A88',
+    exemplo: '#86869A',
   },
   escuro: {
-    background: '#000000', foreground: '#FFFFFF', card: '#0E0E0F', 'card-foreground': '#FFFFFF',
-    primary: '#9A80FF', 'primary-foreground': '#000000', destaque: '#9A80FF', secondary: '#1A1433', 'secondary-foreground': '#B9A8FF',
-    muted: '#161617', 'muted-foreground': '#9E9E9E', accent: '#1A1433', 'accent-foreground': '#B9A8FF',
-    border: '#262628', input: '#3A3A3C', ring: '#9A80FF', destructive: '#FF7F76', 'destructive-foreground': '#2A0505',
-    warning: '#FF9129', success: '#4CD39A',
-    'pessoa-1': '#9A80FF', 'pessoa-2': '#FF9129', 'pessoa-3': '#D939BD', 'pessoa-4': '#C98BE6', 'pessoa-5': '#9E9E9E', 'pessoa-6': '#FFFFFF',
-    'grafico-1': '#9A80FF', 'grafico-2': '#FF9129', 'grafico-3': '#D939BD', 'grafico-4': '#C98BE6', 'grafico-5': '#9E9E9E', premio: '#FF9129',
-    ...BRILHO,
-    vidro: '#0C0C0Ee6', 'vidro-borda': '#FFFFFF29', capa: '#000000', 'capa-texto': '#FFFFFF',
-    exemplo: '#707072',
+    background: '#0A1128', foreground: '#F4F5FA', card: '#141C38', 'card-foreground': '#F4F5FA',
+    primary: '#8C93FF', 'primary-foreground': '#0A1128', destaque: '#8C93FF', secondary: '#23254A', 'secondary-foreground': '#C3C7FF',
+    muted: '#1B2445', 'muted-foreground': '#A3A8BE', accent: '#23254A', 'accent-foreground': '#C3C7FF',
+    border: '#212A4A', input: '#66729A', ring: '#8C93FF', destructive: '#FF7B72', 'destructive-foreground': '#2A0505',
+    warning: '#FFB340', success: '#4FD38A',
+    'pessoa-1': '#8C93FF', 'pessoa-2': '#E791C2', 'pessoa-3': '#62BBF5', 'pessoa-4': '#C89BEA', 'pessoa-5': '#5CC4C4', 'pessoa-6': '#9A9AA8',
+    'grafico-1': '#8C93FF', 'grafico-2': '#E791C2', 'grafico-3': '#62BBF5', 'grafico-4': '#C89BEA', 'grafico-5': '#6E717E', premio: '#E791C2',
+    ...BRILHO_ESCURO,
+    vidro: '#0A1128F2', 'vidro-borda': '#212A4AFF', capa: '#16203F', 'capa-texto': '#F4F5FA',
+    nome: '#8C93D9', 'luz-1': '#1E2D5C', 'luz-2': '#24306E', 'luz-3': '#2E2756', exemplo: '#7A7F98',
   },
 };
 
 /* o que cada paleta troca: a cor de destaque e o fundo suave dela (seleção, etiqueta), com o texto que vai por cima */
 type Troca = { suave: string; sobreSuave: string };
 const TROCAS: Record<Exclude<Paleta, 'indigo'>, Record<Modo, Troca>> = {
-  magenta: { claro: { suave: '#F9E6F5', sobreSuave: '#86196F' }, escuro: { suave: '#2A1027', sobreSuave: '#EE8FDB' } },
-  laranja: { claro: { suave: '#FFF0E0', sobreSuave: '#8A4500' }, escuro: { suave: '#2B1A0A', sobreSuave: '#FFB46B' } },
-  ameixa: { claro: { suave: '#F1E7F5', sobreSuave: '#4D0F66' }, escuro: { suave: '#22132B', sobreSuave: '#DDB3F0' } },
-  grafite: { claro: { suave: '#EDEDEB', sobreSuave: '#3A3A3A' }, escuro: { suave: '#232325', sobreSuave: '#E4E4E4' } },
+  verde: { claro: { suave: '#E2F2EF', sobreSuave: '#145A50' }, escuro: { suave: '#0E2B33', sobreSuave: '#7FD6C7' } },
+  rosa: { claro: { suave: '#F8E6EB', sobreSuave: '#8E3049' }, escuro: { suave: '#2B1A33', sobreSuave: '#F0B3C3' } },
 };
 
 /* daltonismo (data-cvd do PWA): troca só as cores de estado, que são as que se confundem. Com dificuldade no vermelho e no
@@ -110,7 +135,7 @@ type Estado = Partial<Record<'success' | 'warning' | 'destructive' | 'destructiv
 const CVD: Record<Exclude<Daltonismo, 'off'>, Record<Modo, Estado>> = {
   rg: {
     claro: { success: '#0B62C4', destructive: '#A8248F' },
-    escuro: { success: '#6FB1FF', destructive: '#D939BD', 'destructive-foreground': '#000000' },
+    escuro: { success: '#6FB1FF', destructive: '#E05BC9', 'destructive-foreground': '#000000' },
   },
   by: {
     claro: { success: '#0F7A6A', warning: '#5F4BB6' },
@@ -135,7 +160,7 @@ export const TEMAS_COR: {
   claro?: CoresDoTema;
   escuro?: CoresDoTema;
 }[] = [
-  { id: 'homya', nome: 'Homya', plus: false, brilho: [BRILHO['brilho-1'], BRILHO['brilho-2'], BRILHO['brilho-3'], BRILHO['brilho-4']], tinta: 'capa-texto' },
+  { id: 'homya', nome: 'Homya', plus: false, brilho: [BRILHO['brilho-1'], BRILHO['brilho-2'], BRILHO['brilho-3'], BRILHO['brilho-4']], tinta: 'capa' },
   {
     /* Pôr do sol (Gus 31/10, inspirado no Instagram; era a Brasa, o id fica para quem já escolheu): laranja, framboesa e dourado,
        com o roxo no fundo; três cores que se alternam nos cartões, para não cansar */
@@ -182,7 +207,7 @@ export function coresDe(modo: Modo, paleta: Paleta, cvd: Daltonismo = 'off', tem
   if (!p || paleta === 'indigo') return c;
   const t = TROCAS[paleta][modo];
   Object.assign(c, {
-    primary: p[modo], destaque: p[modo], ring: p[modo], 'pessoa-1': p[modo],
+    primary: p[modo], destaque: p[modo], ring: p[modo], 'pessoa-1': p[modo], nome: p[modo],
     secondary: t.suave, accent: t.suave, 'secondary-foreground': t.sobreSuave, 'accent-foreground': t.sobreSuave,
   });
   return c;

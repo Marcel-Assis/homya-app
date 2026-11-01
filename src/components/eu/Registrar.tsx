@@ -740,7 +740,7 @@ function Descanso({ p, total, aoFim, aoSomar }: { p: { fim: number; n: string };
     return () => clearInterval(t);
   }, [p.fim]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <View className="mb-5 overflow-hidden rounded-lg border border-border bg-card px-4 py-3" accessibilityLiveRegion="polite">
+    <View className="mb-5 overflow-hidden rounded-[20px] bg-card px-4 py-3" accessibilityLiveRegion="polite">
       <FioDoAlto />
       <View className="mb-2 flex-row items-center">
         <Icone icone={Timer} tamanho={18} cor="destaque" />
@@ -772,7 +772,7 @@ function Evolucao({ g, c, ex }: { g: Habito; c: Ctx; ex: string }) {
   return (
     <View className="mb-6">
       <Rotulo>Evolução</Rotulo>
-      <View className="overflow-hidden rounded-lg border border-border bg-card p-4">
+      <View className="overflow-hidden rounded-[20px] bg-card p-4">
         <FioDoAlto />
         <Texto estilo="detalhe" tom="suave" className="mb-3">
           {E.comPeso ? `Recorde: ${fmt(rec)} kg` : `Melhor: ${fmt(Math.max(...E.pontos.map(x => x.v)))} repetições`}
@@ -1131,7 +1131,7 @@ function Dieta({ g, c, parte }: Props & { parte?: 'hoje' | 'plano' }) {
           <View className="mb-4">
             <Segmentado rotulo="Período" opcoes={OPCOES_PERIODO_DIETA} valor={per} aoMudar={(v: PeriodoDieta) => (setPer(v), setAberto(null))} />
           </View>
-          <View className="mb-6 overflow-hidden rounded-lg border border-border bg-card p-4">
+          <View className="mb-6 overflow-hidden rounded-[20px] bg-card p-4">
             <FioDoAlto />
             <Texto estilo="detalhe" tom="suave">{`Estimativa ${pw.replace(/^na /, 'da ').replace(/^no /, 'do ')}`}</Texto>
             <Texto estilo="numero" className="mb-2">
@@ -1205,7 +1205,7 @@ function KcalDeHoje({ g, c }: Props) {
     ['g', 'Gordura', 'grafico-3'],
   ];
   return (
-    <View className="mb-6 overflow-hidden rounded-lg border border-border bg-card p-4">
+    <View className="mb-6 overflow-hidden rounded-[20px] bg-card p-4">
       <FioDoAlto />
       <View accessible accessibilityLabel={`${nf(comeu)} de ${nf(alvo)} kcal hoje`}>
         <Texto estilo="detalhe" tom="suave">
@@ -1368,7 +1368,7 @@ function Jejum({ g, c }: Props) {
     const E = etapaDoJejum(h);
     return (
       <>
-      <View className="mb-6 items-center overflow-hidden rounded-lg border border-border bg-card p-4">
+      <View className="mb-6 items-center overflow-hidden rounded-[20px] bg-card p-4">
         <FioDoAlto />
         <Anel pct={Math.min(1, h / x.h)} tamanho={160} meio={horasTexto(h)} rotulo={`${horasTexto(h)} de ${x.h} horas de jejum`} />
         <Texto className="mt-3 text-center">{E.etapa[1]}</Texto>

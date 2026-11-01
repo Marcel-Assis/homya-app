@@ -112,9 +112,9 @@ export default function Casa() {
             <Pressable
               accessibilityRole="button"
               onPress={() => setMontar(true)}
-              className="min-h-toque flex-row items-center gap-2 rounded-full bg-capa-texto px-5 active:opacity-80">
-              <Icone icone={ListChecks} tamanho={18} cor="capa" />
-              <Texto estilo="botao" className="text-capa">
+              className="min-h-toque flex-row items-center gap-2 rounded-full bg-primary px-5 active:opacity-80">
+              <Icone icone={ListChecks} tamanho={18} cor="primary-foreground" />
+              <Texto estilo="botao" className="text-primary-foreground">
                 Montar a casa
               </Texto>
             </Pressable>
