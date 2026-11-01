@@ -80,8 +80,8 @@ export function CampoAnotar({
           accessibilityLabel="Pôr na lista"
           disabled={!texto.trim()}
           onPress={enviar}
-          className="h-11 w-11 items-center justify-center rounded-full bg-foreground active:opacity-80 disabled:opacity-40">
-          <IconeHomya nome="mais" cor={cores.background} de={mais} tamanho={22} />
+          className="h-11 w-11 items-center justify-center rounded-full bg-primary active:opacity-80 disabled:opacity-40">
+          <IconeHomya nome="mais" cor={cores['primary-foreground']} de={mais} tamanho={22} />
         </Pressable>
       </View>
       {sug.length ? (

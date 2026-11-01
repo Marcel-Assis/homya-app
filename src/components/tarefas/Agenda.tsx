@@ -255,10 +255,10 @@ export function VistaMes({ tarefas, dia, aoDia, abrir }: { tarefas: Tarefa[]; di
                   accessibilityLabel={`${diaFalado(d, hoje)}${tem.has(d) ? ', tem algo' : ''}`}
                   onPress={() => aoDia(d)}
                   className="min-h-toque flex-1 items-center justify-center py-1">
-                  <View className={cn('h-9 w-9 items-center justify-center rounded-full', d === dia && 'bg-foreground')}>
-                    <Texto className={cn(d === dia ? 'font-forte text-background' : d === hoje ? 'font-forte' : d < hoje ? 'text-muted-foreground' : '')}>{String(Number(d.slice(8)))}</Texto>
+                  <View className={cn('h-9 w-9 items-center justify-center rounded-full', d === dia && 'bg-primary')}>
+                    <Texto className={cn(d === dia ? 'font-forte text-primary-foreground' : d === hoje ? 'font-forte' : d < hoje ? 'text-muted-foreground' : '')}>{String(Number(d.slice(8)))}</Texto>
                   </View>
-                  <View className={cn('mt-0.5 h-1.5 w-1.5 rounded-full', tem.has(d) ? 'bg-foreground' : 'bg-transparent')} />
+                  <View className={cn('mt-0.5 h-1.5 w-1.5 rounded-full', tem.has(d) ? 'bg-primary' : 'bg-transparent')} />
                 </Pressable>
               ) : (
                 <View key={`v${i}`} className="flex-1" />
