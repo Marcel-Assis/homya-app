@@ -1,4 +1,4 @@
-/* Nota fiscal pelo QR (SHEETS.nfce do PWA): a câmera lê o QR no pé da nota (ou a pessoa cola o link), a função nfce do
+/* Nota fiscal pelo QR (SHEETS.nfce do PWA): a câmera lê o QR no pé da nota (ou a pessoa cola o link do QR ou o texto da página da nota), a função nfce do
    servidor lê os itens no site da Sefaz e a compra entra com o nome, o peso e o valor de cada um, como saíram no caixa.
    O nome que a casa já usa vale (o mesmo código de barras, ou o mesmo código no mesmo mercado). A mesma nota lida de novo
    não vira outra compra. O que estava no carrinho sai da lista (a nota é o registro), com Desfazer. */
@@ -12,7 +12,7 @@ import { Botao, Campo, Grupo, Janela, Linha, Texto, Vazio, useAviso } from '@/co
 import { useDados } from '@/dados/dados';
 import { versaoDoApp } from '@/dados/equipe';
 import { useIdas } from '@/dados/idas';
-import { avisoDaNota, lerNota, lerTextoDaNota, lojaDaNota, nomeConhecido, nomeDaNota, pagoNaNota, qtdDaNota, type LidaNota, type Nota } from '@/dados/regras/compras';
+import { avisoDaNota, lerColado, lerTextoDaNota, lojaDaNota, nomeConhecido, nomeDaNota, pagoNaNota, qtdDaNota, type LidaNota, type Nota } from '@/dados/regras/compras';
 import { notaPeloCelular } from '@/dados/regras/paginaDaNota';
 import { supabase } from '@/dados/supabase';
 import { brl, curto } from '@/lib/datas';
@@ -76,15 +76,16 @@ function Leitor({ aoFechar, loja }: { aoFechar: () => void; loja?: string }) {
   };
   const ler = (txt: string) => {
     if (ocupado.current) return;
-    const r = lerNota(txt);
-    if (!r) {
-      setLink(String(txt || '').slice(0, 300));
-      return setErro('Esse link não é de uma nota fiscal do consumidor (NFC-e). Use o QR no pé da nota do mercado.');
+    const c = lerColado(txt);
+    if ('erro' in c) {
+      setLink(String(txt || '').slice(0, 60000));
+      return setErro(c.erro);
     }
     ocupado.current = true;
     setErro(null);
-    setLida(r);
-    void buscar(r);
+    setLida(c.lida);
+    if (c.nota) return setNota(c.nota); // o texto da página já trouxe os itens
+    void buscar(c.lida);
   };
   const outra = () => {
     ocupado.current = false;
@@ -200,16 +201,20 @@ function Leitor({ aoFechar, loja }: { aoFechar: () => void; loja?: string }) {
         </Grupo>
       )}
       <Campo
-        rotulo="Ou cole o link do QR"
+        rotulo="Ou cole o link do QR ou o texto da nota"
         value={link}
         onChangeText={v => (setLink(v), setErro(null))}
-        placeholder="https://…"
+        placeholder="https://… ou o texto da página da nota"
         autoCapitalize="none"
-        keyboardType="url"
-        returnKeyType="done"
-        onSubmitEditing={() => ler(link)}
+        multiline
+        maxLength={60000}
+        className="min-h-[88px] rounded-lg"
+        textAlignVertical="top"
         erro={erro}
       />
+      <Texto estilo="detalhe" tom="suave" className="mb-3 px-2">
+        Os itens não vieram? Abra a nota, toque e segure na página, Selecionar tudo, Copiar, e cole aqui.
+      </Texto>
       <Botao titulo="Ler" onPress={() => ler(link)} disabled={!link.trim()} />
     </>
   );

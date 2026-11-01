@@ -88,6 +88,8 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
   do celular da pessoa a página abre. O Leitor pede a página da nota no próprio aparelho (`notaPeloCelular` em
   `dados/regras/paginaDaNota.ts`, o mesmo leitor de `supabase/functions/nfce/ler.mjs` do PWA) e só chama a função `nfce` se não der
   (e na web, onde o navegador não deixa ler outro site). Lida no celular, a nota não entra na base comum de preços (`precos_nota`).
+  O campo da janela aceita o link do QR ou o texto copiado da página da nota, sem esperar o erro (`lerColado`): o texto precisa da
+  chave de acesso (vem na página) e o endereço da página que abriu depois do QR, que não tem a chave, explica como copiar o texto.
 - **Histórico e preços (frente de Compras, 25/10):** o cartão "Mercado em outubro" mostra o que saiu, a comparação com o mês
   anterior até o mesmo dia e as barras dos últimos 4 meses com a média; "Ver mais" abre a rosca "Para onde foi o dinheiro" dos
   últimos 30 dias, por produto ou por seção. Em Preços, a busca acha por palavras em qualquer ordem, pela marca e pelo mercado,

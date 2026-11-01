@@ -1059,3 +1059,29 @@ export function dietasJuntadas<H extends { id: string; kind: string; cfg?: unkno
     return mudou ? [{ id: h.id, cfg: { ...c, meals } }] : [];
   });
 }
+/* o campo único da janela da nota (curadoria 01/11, Gus): a pessoa cola o link do QR ou o texto da página da nota, sem esperar
+   o erro. O texto precisa da chave de acesso (44 números, de 4 em 4 na página) para a compra não entrar duas vezes e saber o
+   mercado. O endereço da página que abriu depois do QR já não tem a chave: em vez de recusar, diz como seguir. */
+export function chaveNoTexto(txt: string) {
+  const s = String(txt || '');
+  const m = s.match(/Chave\s+de\s+acesso\s*:?\s*((?:\d[\s.]*){44})/i) || s.match(/(?<!\d)((?:\d{4}\s){10}\d{4})(?!\d)/);
+  const c = m ? m[1].replace(/\D/g, '').slice(0, 44) : '';
+  return c.length === 44 && c.slice(20, 22) === '65' ? c : null;
+}
+export type Colado = { lida: LidaNota; nota: (Nota & { items: ItemNota[] }) | null } | { erro: string };
+export function lerColado(txt: string): Colado {
+  const s = String(txt || '').trim();
+  const nota = s.includes('\n') || /C[óo]digo/i.test(s) ? lerTextoDaNota(s) : null;
+  if (nota) {
+    const chave = chaveNoTexto(s), lida = chave ? lerNota(chave) : null;
+    return lida ? { lida, nota } : { erro: 'Achei os itens, mas não a chave da nota. Na página da nota, use Selecionar tudo antes de Copiar e cole tudo aqui.' };
+  }
+  const lida = lerNota(s);
+  if (lida) return { lida, nota: null };
+  let site = '';
+  try { site = new URL(s).hostname; } catch { /* não é link */ }
+  if (/(^|\.)gov\.br$/i.test(site))
+    return { erro: 'Esse é o endereço da página da nota, sem a chave. Nessa página, toque e segure, Selecionar tudo, Copiar, e cole o texto aqui.' };
+  if (/C[óo]digo/i.test(s)) return { erro: 'Não achei os itens nesse texto. Na página da nota, use Selecionar tudo antes de Copiar e cole tudo aqui.' };
+  return { erro: 'Esse link não é de uma nota fiscal do consumidor (NFC-e). Use o QR no pé da nota do mercado, ou cole o texto da página dela.' };
+}
