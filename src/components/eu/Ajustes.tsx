@@ -8,9 +8,9 @@ import { useEffect, useState } from 'react';
 import { Linking, Platform, Pressable, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { useRouter } from 'expo-router';
-import { Bell, BellRing, Calendar, CalendarPlus, ChartColumn, Check, Copy, Eye, Pause, Receipt, RefreshCw, Sun, Trophy, Wallet } from 'lucide-react-native';
+import { Bell, BellRing, Calendar, CalendarPlus, ChartColumn, Check, Copy, Eye, Palette, Pause, Receipt, RefreshCw, Sun, Trophy, Wallet } from 'lucide-react-native';
 
-import { Botao, Grupo, Icone, Linha, LinhaChave, Segmentado, Texto, useAviso } from '@/components/ui';
+import { Botao, Grupo, Icone, Linha, LinhaChave, Segmentado, Texto, useAviso, Divisoria } from '@/components/ui';
 import { useAvisos } from '@/dados/avisos';
 import { CATEGORIAS_AVISO, linkAgenda, SILENCIOS, useCompartilharPrecos, usePrefsAvisos } from '@/dados/equipe';
 import { useDados } from '@/dados/dados';
@@ -19,6 +19,7 @@ import { usePerfil } from '@/dados/perfil';
 import { pausaDeAgora, PAUSA_MAX } from '@/dados/regras/pontos';
 import { curto, hojeStr, somarDias } from '@/lib/datas';
 import { useTema, type PrefModo } from '@/tema/TemaProvider';
+import { PALETAS } from '@/tema/tokens';
 import { useValoresNoWidget } from '@/widgets/preferencia';
 import { IconeDoApp } from './IconeDoApp';
 
@@ -34,9 +35,15 @@ export function Ajustes() {
   const agora = pausaDeAgora(pausas, hojeStr());
   const on = (k: string) => !ocultos.includes(k);
   const [valores, setValores] = useValoresNoWidget();
+  const { prefModo, paleta } = useTema();
+  const nomeDaAparencia = `${PALETAS.find(x => x.id === paleta)?.nome ?? ''} · ${prefModo === 'auto' ? 'Automático' : prefModo === 'claro' ? 'Claro' : 'Escuro'}`;
   return (
     <>
-      <Grupo rotulo="O que você usa" nota="Desligado, some só para você, em todos os aparelhos. O que já existe fica guardado e volta ao ligar.">
+      {/* Gus 01/11: a Aparência mora nos Ajustes (antes era uma linha do Seu perfil) */}
+      <Grupo junto>
+        <Linha titulo="Aparência" icone={Palette} valor={nomeDaAparencia} aoTocar={() => router.push('/eu/aparencia')} />
+      </Grupo>
+      <Grupo junto rotulo="O que você usa" nota="Desligado, some só para você, em todos os aparelhos. O que já existe fica guardado e volta ao ligar.">
         <LinhaChave titulo="Dinheiro" icone={Wallet} ligado={on('bills')} aoMudar={v => ocultar('bills', v)} />
         <LinhaChave titulo="Hábitos" icone={ChartColumn} ligado={on('goals')} aoMudar={v => ocultar('goals', v)} />
         <LinhaChave titulo="Pontos e ranking" icone={Trophy} ligado={on('game')} aoMudar={v => ocultar('game', v)} />
@@ -212,15 +219,11 @@ export function OQueAvisar() {
           <LinhaChave key={k} titulo={l} ligado={ligada(k)} aoMudar={v => categoria(k, v)} />
         ))}
       </Grupo>
-      <Texto estilo="rotulo" tom="suave" className="mb-2 px-4" accessibilityRole="header">
-        Quantos avisos por dia
-      </Texto>
+      <Divisoria titulo="Quantos avisos por dia" />
       <View className="mb-6">
         <Segmentado rotulo="Quantos avisos por dia" opcoes={CAPS} valor={String(p.cap)} aoMudar={v => limites(Number(v), p.de, p.ate)} />
       </View>
-      <Texto estilo="rotulo" tom="suave" className="mb-2 px-4" accessibilityRole="header">
-        Silêncio
-      </Texto>
+      <Divisoria titulo="Silêncio" />
       <View className="mb-2">
         <Segmentado
           rotulo="Silêncio"
@@ -257,7 +260,7 @@ export function Aparencia() {
   const { prefModo, setPrefModo } = useTema();
   return (
     <>
-      <Grupo rotulo="Tema" nota="Automático segue o celular. Fica só neste aparelho.">
+      <Grupo junto rotulo="Tema" nota="Automático segue o celular. Fica só neste aparelho.">
         {MODOS.map(([id, nome]) => (
           <Pressable
             key={id}

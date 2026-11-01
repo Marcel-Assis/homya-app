@@ -212,8 +212,8 @@ export default function PaginaConta() {
                   </View>
                 </Grupo>
                 <Blocos>
-                  <Bloco className="w-[48.5%]" rotulo="Média" valor={brl(ANO.media)} detalhe={`${ANO.n} ${ANO.n === 1 ? 'mês pago' : 'meses pagos'}`} />
-                  <Bloco className="w-[48.5%]" rotulo="No total" valor={brl(ANO.total)} detalhe={ANO.menor !== ANO.maior ? `de ${brl(ANO.menor)} a ${brl(ANO.maior)}` : 'sempre igual'} />
+                  <Bloco className="w-[48.25%]" rotulo="Média" valor={brl(ANO.media)} detalhe={`${ANO.n} ${ANO.n === 1 ? 'mês pago' : 'meses pagos'}`} />
+                  <Bloco className="w-[48.25%]" rotulo="No total" valor={brl(ANO.total)} detalhe={ANO.menor !== ANO.maior ? `de ${brl(ANO.menor)} a ${brl(ANO.maior)}` : 'sempre igual'} />
                 </Blocos>
               </PreviaPlus>
             ) : null}

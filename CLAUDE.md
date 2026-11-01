@@ -63,6 +63,13 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   (`VIDEOS_DA_SURPRESA`, uma surpresa por dia). A surpresa da casa (Editar casa › Borda) enche com um vídeo por morador por dia e dá
   as bordas de `MOLDURAS_DO_VIDEO`, que só saem ali; liga, pódio e harmonia continuam só pelo jogo. No Plus o mesmo toque vale sem
   vídeo; web e dependente não têm vídeo (`modoDoPremio`, `regras/premios.ts`). Vídeo nunca dá pontos.
+- **Espaço** (curadoria 01/11, Gus): régua 4 · 8 · 12 · 16 · 24 · 32 (dentro da linha · entre pílulas e título→conteúdo · cartões e
+  controles empilhados · margem e título da tela→1º bloco · entre blocos · antes do raro). Título de bloco é sempre a `Divisoria`, com a ação
+  à direita (`acao`: texto, ou `icone`); a `Capa` leva o `rotulo` em maiúsculas. `Grupo` só de `Linha`/`LinhaChave`/`Escolha` vira um cartão
+  com fio (`junto`, automático); pílulas soltas só para o que se marca. Toda tela tem a barra fina de 44 pt ao rolar (`Tela`, nome em
+  `tituloBarra` quando difere do título). Linha "Novo X" só com a lista vazia. Página de acompanhar entra em `SEM_MAIS` (o + cobria o valor
+  à direita). Tela que passa de duas rolagens ganha página: Casa › Na casa (`/casa/atividade`), Casa › Quem mora (`/casa/moradores`),
+  Compras › Mercado da casa (`/compras/mercado-da-casa`); a Aparência mora em Ajustes e Minhas casas no alto do Seu perfil.
 - **Chaves do admin** (`src/dados/chavesDoAdmin.ts`, só para `ADMINS_DE_TESTE`, no grupo "Só para o admin" de Seu perfil): "Ver anúncios neste
   aparelho" (os blocos de teste do Google) e "Liberar tudo" (Gus 01/11: todas as bordas, títulos e enfeites da casa; `tudo` em `CtxPerfil` e
   `Liberados`; o banco deixa por `private.enfeites_livres`, v167, separado de `app_admins`). Chave nova do admin: um `chaveDoAdmin` ali.

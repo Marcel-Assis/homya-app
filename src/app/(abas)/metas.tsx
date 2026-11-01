@@ -116,9 +116,10 @@ function CartaoMeta({ m, f, cor, de }: { m: Habito; f: Fontes; cor: Cor; de: str
       cor={E.estado === 'atrás' ? 'grafico-2' : cor}
       nome={`${m.emoji ? m.emoji + ' ' : ''}${m.title}`}
       numero={`${pct}%`}
-      unidade={[de, q?.ate, NOME_DO_ESTADO[E.estado]].filter(Boolean).join(' · ')}
-      detalhe={E.agora ? `Passo ${E.agora.n} de ${E.agora.de}: ${E.agora.passo.titulo}` : undefined}
-      tomDetalhe="destaque"
+      /* curadoria de espaço (01/11): o % com o estado na linha do número; o passo e de quem é, até quando, no pé, em cinza
+         (na cor de destaque, o passo parecia um link) */
+      unidade={NOME_DO_ESTADO[E.estado].toLowerCase()}
+      detalhe={[E.agora ? `Passo ${E.agora.n} de ${E.agora.de}: ${E.agora.passo.titulo}` : '', [de, q?.ate].filter(Boolean).join(' · ')].filter(Boolean).join('\n') || undefined}
       pct={E.pct}
       aoTocar={() => router.push({ pathname: '/meta/[id]', params: { id: m.id } })}
       aria={`${m.title}${de ? `, ${de.toLowerCase()}` : ''}: ${pct}%, ${NOME_DO_ESTADO[E.estado]}`}

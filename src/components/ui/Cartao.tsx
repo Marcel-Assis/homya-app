@@ -75,7 +75,7 @@ export function Cartao({
       accessibilityLabel={aria ?? `${nome}: ${[numero, unidade].filter(Boolean).join(' ')}${detalhe ? `, ${detalhe}` : ''}`}
       className={cn(
         'min-h-[132px] justify-between overflow-hidden rounded-[20px] bg-card p-4 active:opacity-80',
-        largo ? 'w-full' : 'w-[48.5%]',
+        largo ? 'w-full' : 'w-[48.25%]',
         className,
       )}
     >
@@ -133,5 +133,5 @@ export function Cartao({
 
 /* a grade dos cartões: dois por fileira, o mesmo vão na horizontal e na vertical */
 export function Cartoes({ children, className }: { children: ReactNode; className?: string }) {
-  return <View className={cn('mb-6 flex-row flex-wrap justify-between gap-y-2.5', className)}>{children}</View>;
+  return <View className={cn('mb-6 flex-row flex-wrap justify-between gap-y-3', className)}>{children}</View>;
 }

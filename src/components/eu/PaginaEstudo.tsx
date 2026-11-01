@@ -64,8 +64,8 @@ export function EvolucaoEstudo({ g, c }: { g: Habito; c: Ctx }) {
     <View>
       <View className="mb-6">
         <Blocos>
-          <Bloco className="w-[48.5%]" rotulo="Na semana" valor={hm(minutos(g, c, s0, proximo('week', s0)))} detalhe="de estudo" />
-          <Bloco className="w-[48.5%]" rotulo="Questões na semana" valor={String(qs.q)} detalhe={qs.q ? `${qs.a} certas` : 'nenhuma anotada'} quente />
+          <Bloco className="w-[48.25%]" rotulo="Na semana" valor={hm(minutos(g, c, s0, proximo('week', s0)))} detalhe="de estudo" />
+          <Bloco className="w-[48.25%]" rotulo="Questões na semana" valor={String(qs.q)} detalhe={qs.q ? `${qs.a} certas` : 'nenhuma anotada'} quente />
         </Blocos>
       </View>
       {(<PreviaPlus titulo="O mês, cada matéria, o acerto e quando você rende mais" motivo="As análises do estudo (o mês, cada matéria, o acerto e a parte do dia) são do Homya Plus.">

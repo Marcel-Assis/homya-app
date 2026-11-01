@@ -6,7 +6,7 @@ import { BookCheck, BookOpen, Play, Star, Trash2 } from 'lucide-react-native';
 
 import { Barra, Bloco, Blocos, Capa, Grupo, Icone, Linha, Texto, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
-import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
+import { PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { NOME_ESTANTE } from '@/components/eu/PaginaLeitura';
 import { useHabitos } from '@/dados/habitos';
 import { fmt } from '@/dados/regras/habitos';
@@ -84,8 +84,8 @@ export default function PaginaLivro() {
       {e !== 'quero' ? (
         <View className="mb-6">
           <Blocos>
-            <Bloco className="w-[48.5%]" rotulo="Começou" valor={l.de ? curto(l.de) : '—'} detalhe={l.de ? 'primeira leitura' : 'nada anotado'} />
-            <Bloco className="w-[48.5%]" rotulo="Páginas lidas" valor={fmt(Math.round(l.pags))} detalhe={`em ${l.dias} ${l.dias === 1 ? 'dia' : 'dias'}`} quente />
+            <Bloco className="w-[48.25%]" rotulo="Começou" valor={l.de ? curto(l.de) : '—'} detalhe={l.de ? 'primeira leitura' : 'nada anotado'} />
+            <Bloco className="w-[48.25%]" rotulo="Páginas lidas" valor={fmt(Math.round(l.pags))} detalhe={`em ${l.dias} ${l.dias === 1 ? 'dia' : 'dias'}`} quente />
           </Blocos>
         </View>
       ) : null}

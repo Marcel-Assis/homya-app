@@ -151,12 +151,12 @@ export default function PaginaObjetivo() {
                   <>
                     <Blocos>
                       <Bloco
-                        className="w-[48.5%]"
+                        className="w-[48.25%]"
                         rotulo="Chega em"
                         valor={chega ? Maiuscula(mesEAno(chega.k, hoje)) : '—'}
                         detalhe={chega ? `${brl(chega.porMes)} por mês` : 'sem lançamentos nos últimos 3 meses'}
                       />
-                      <Bloco className="w-[48.5%]" rotulo="Falta" valor={brl(P.resta)} detalhe={g.due ? `data: ${mesEAno(g.due.slice(0, 8) + '01', hoje)}` : 'sem data'} />
+                      <Bloco className="w-[48.25%]" rotulo="Falta" valor={brl(P.resta)} detalhe={g.due ? `data: ${mesEAno(g.due.slice(0, 8) + '01', hoje)}` : 'sem data'} />
                     </Blocos>
                     <Campo
                       rotulo={divida ? 'Simular: se pagar por mês (R$)' : 'Simular: se guardar por mês (R$)'}

@@ -53,8 +53,8 @@ export function EvolucaoHumor({ g, c }: { g: Habito; c: Ctx }) {
     <View>
       <View className="mb-6">
         <Blocos>
-          <Bloco className="w-[48.5%]" rotulo="Na semana" valor={S.length ? nomeDoHumor(m) : '—'} detalhe={S.length ? `média ${fmt(Math.round(m * 10) / 10)} de 5` : 'nada anotado'} />
-          <Bloco className="w-[48.5%]" rotulo="Dias anotados" valor={String(S.length)} detalhe="nesta semana" quente />
+          <Bloco className="w-[48.25%]" rotulo="Na semana" valor={S.length ? nomeDoHumor(m) : '—'} detalhe={S.length ? `média ${fmt(Math.round(m * 10) / 10)} de 5` : 'nada anotado'} />
+          <Bloco className="w-[48.25%]" rotulo="Dias anotados" valor={String(S.length)} detalhe="nesta semana" quente />
         </Blocos>
       </View>
       {P.length ? (<PreviaPlus titulo="O que mais pesa no seu humor" motivo="O que mais pesa no seu humor é do Homya Plus.">
@@ -79,8 +79,8 @@ export function EvolucaoAgua({ g, c }: { g: Habito; c: Ctx }) {
     <View>
       <View className="mb-6">
         <Blocos>
-          <Bloco className="w-[48.5%]" rotulo="Média da semana" valor={ml(D.reduce((a, x) => a + x, 0) / D.length)} detalhe={`alvo: ${ml(T)}`} />
-          <Bloco className="w-[48.5%]" rotulo="No alvo" valor={`${D.filter(x => T && x >= T).length} de ${D.length}`} detalhe="dias da semana" quente />
+          <Bloco className="w-[48.25%]" rotulo="Média da semana" valor={ml(D.reduce((a, x) => a + x, 0) / D.length)} detalhe={`alvo: ${ml(T)}`} />
+          <Bloco className="w-[48.25%]" rotulo="No alvo" valor={`${D.filter(x => T && x >= T).length} de ${D.length}`} detalhe="dias da semana" quente />
         </Blocos>
       </View>
       {U.length ? (<PreviaPlus titulo="A média e o melhor dia dos últimos 30" motivo="As análises da água são do Homya Plus.">
@@ -102,8 +102,8 @@ export function EvolucaoParar({ g, c }: { g: Habito; c: Ctx }) {
     <View>
       <View className="mb-6">
         <Blocos>
-          <Bloco className="w-[48.5%]" rotulo="Dias sem" valor={fmt(diasSem(g, c))} detalhe="desde a última vez" quente />
-          <Bloco className="w-[48.5%]" rotulo="Na semana" valor={String(R.filter(e => e.on_day >= s0).length)} detalhe="recaídas" />
+          <Bloco className="w-[48.25%]" rotulo="Dias sem" valor={fmt(diasSem(g, c))} detalhe="desde a última vez" quente />
+          <Bloco className="w-[48.25%]" rotulo="Na semana" valor={String(R.filter(e => e.on_day >= s0).length)} detalhe="recaídas" />
         </Blocos>
       </View>
       <PreviaPlus titulo="O recorde e as recaídas do mês" motivo="As análises do hábito são do Homya Plus.">
@@ -150,8 +150,8 @@ export function EvolucaoCiclo({ g, c }: { g: Habito; c: Ctx }) {
     <View>
       <View className="mb-6">
         <Blocos>
-          <Bloco className="w-[48.5%]" rotulo="Hoje" valor={I.day ? `Dia ${I.day}` : '—'} detalhe={I.phase || 'do ciclo'} />
-          <Bloco className="w-[48.5%]" rotulo="Próxima" valor={I.next ? curto(I.next) : '—'} detalhe={I.next ? `em ${dias(Math.max(0, diasEntre(c.hoje, I.next)))}` : 'anote um ciclo'} quente />
+          <Bloco className="w-[48.25%]" rotulo="Hoje" valor={I.day ? `Dia ${I.day}` : '—'} detalhe={I.phase || 'do ciclo'} />
+          <Bloco className="w-[48.25%]" rotulo="Próxima" valor={I.next ? curto(I.next) : '—'} detalhe={I.next ? `em ${dias(Math.max(0, diasEntre(c.hoje, I.next)))}` : 'anote um ciclo'} quente />
         </Blocos>
       </View>
       {H.length > 1 ? (<PreviaPlus titulo="As médias dos seus ciclos e os sintomas mais comuns" motivo="As análises do ciclo são do Homya Plus.">

@@ -52,9 +52,9 @@ export default function PaginaCorrida() {
       </Capa>
       <View className="mb-6">
         <Blocos>
-          <Bloco className="w-[48.5%]" rotulo="Tempo" valor={min ? tempoComoSeDigita(min) : '—'} detalhe={min ? 'min:seg' : 'não anotado'} />
+          <Bloco className="w-[48.25%]" rotulo="Tempo" valor={min ? tempoComoSeDigita(min) : '—'} detalhe={min ? 'min:seg' : 'não anotado'} />
           <Bloco
-            className="w-[48.5%]"
+            className="w-[48.25%]"
             rotulo="Ritmo"
             valor={r ? segParaRitmo(r) : '—'}
             detalhe={

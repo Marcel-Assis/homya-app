@@ -6,10 +6,10 @@
 import { Pressable, View } from 'react-native';
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 
-import { Barras, Bloco, Blocos, Fichas, Grupo, Icone, Linha, Texto } from '@/components/ui';
+import { Barras, Bloco, Blocos, Fichas, Grupo, Icone, Linha, Texto, Divisoria } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import { useHabitos } from '@/dados/habitos';
-import { anterior, inicio, proximo, type Ctx } from '@/dados/regras/habitos';
+import { anterior, proximo, type Ctx } from '@/dados/regras/habitos';
 import { ATRAPALHOU, faixaDaSemana, minutosTexto, NOTAS_SEMANA, seuMes, suaSemana, type LinhaHabito, variacaoTexto } from '@/dados/regras/habitos/mes';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
 import { iconeDo } from './IconeHabito';
@@ -69,9 +69,7 @@ export function Semana({ w, c, atual, aoTrocar, aoAbrir }: { w: string; c: Ctx; 
         aoAntes={S.primeira || travada ? null : () => aoTrocar(anterior('week', w))}
         aoDepois={w < atual ? () => aoTrocar(proximo('week', w)) : null}
       />
-      <Texto estilo="rotulo" tom="suave" className="mb-2 ml-2">
-        Como foi?
-      </Texto>
+      <Divisoria titulo="Como foi?" />
       <Fichas
         rotulo="Como foi a semana"
         className="mb-4"
@@ -81,9 +79,7 @@ export function Semana({ w, c, atual, aoTrocar, aoAbrir }: { w: string; c: Ctx; 
       />
       {S.nota && S.nota.rating > 1 ? (
         <>
-          <Texto estilo="rotulo" tom="suave" className="mb-2 ml-2">
-            O que atrapalhou
-          </Texto>
+          <Divisoria titulo="O que atrapalhou" />
           <Fichas rotulo="O que atrapalhou" className="mb-4" opcoes={ATRAPALHOU.map(t => [t, t] as [string, string])} valores={S.nota.tags} aoTocar={t => etiquetaDaSemana(w, t)} />
         </>
       ) : null}
@@ -94,8 +90,8 @@ export function Semana({ w, c, atual, aoTrocar, aoAbrir }: { w: string; c: Ctx; 
       ) : null}
 
       <Blocos>
-        <Bloco className="w-[48.5%]" rotulo="Tarefas feitas" valor={String(S.n)} detalhe={S.min ? `${minutosTexto(S.min)} nelas` : undefined} />
-        <Bloco className="w-[48.5%]" rotulo="No prazo" valor={S.noPrazo == null ? '—' : `${S.noPrazo}%`} />
+        <Bloco className="w-[48.25%]" rotulo="Tarefas feitas" valor={String(S.n)} detalhe={S.min ? `${minutosTexto(S.min)} nelas` : undefined} />
+        <Bloco className="w-[48.25%]" rotulo="No prazo" valor={S.noPrazo == null ? '—' : `${S.noPrazo}%`} />
       </Blocos>
       {frase ? (
         <Texto estilo="detalhe" className="mb-5 ml-2">
@@ -123,9 +119,7 @@ export function Semana({ w, c, atual, aoTrocar, aoAbrir }: { w: string; c: Ctx; 
       {travada ? <LinhaPlus titulo="As semanas anteriores com o Plus" motivo={FRASE_HISTORICO} /> : null}
       <PreviaPlus titulo="As tarefas das últimas 8 semanas" motivo="O gráfico das semanas é do Homya Plus.">
         <>
-          <Texto estilo="rotulo" tom="suave" className="mb-2 ml-2">
-            Tarefas por semana
-          </Texto>
+          <Divisoria titulo="Tarefas por semana" />
           <Barras
             key={w}
             itens={S.barras}
@@ -151,8 +145,8 @@ export function Mes({ k, c, atual, aoTrocar, aoAbrir }: { k: string; c: Ctx; atu
         aoDepois={k < atual ? () => aoTrocar(proximo('month', k)) : null}
       />
       <Blocos>
-        <Bloco className="w-[48.5%]" rotulo="Tarefas feitas" valor={String(M.tarefas.n)} detalhe={M.tarefas.pts ? `${M.tarefas.pts} pts` : undefined} />
-        <Bloco className="w-[48.5%]" rotulo="Dias ativos" valor={String(M.dias)} detalhe="com tarefa ou registro" />
+        <Bloco className="w-[48.25%]" rotulo="Tarefas feitas" valor={String(M.tarefas.n)} detalhe={M.tarefas.pts ? `${M.tarefas.pts} pts` : undefined} />
+        <Bloco className="w-[48.25%]" rotulo="Dias ativos" valor={String(M.dias)} detalhe="com tarefa ou registro" />
       </Blocos>
       {M.destaque ? (
         <Texto estilo="detalhe" className="mb-5 ml-2">
@@ -160,9 +154,7 @@ export function Mes({ k, c, atual, aoTrocar, aoAbrir }: { k: string; c: Ctx; atu
         </Texto>
       ) : null}
       <Habitos linhas={M.linhas} aoAbrir={aoAbrir} />
-      <Texto estilo="rotulo" tom="suave" className="mb-2 ml-2">
-        Tarefas por mês
-      </Texto>
+      <Divisoria titulo="Tarefas por mês" />
       <Barras
         key={k}
         itens={M.barras}

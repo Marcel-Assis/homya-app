@@ -84,8 +84,8 @@ export function EvolucaoDosGastos({ k, vista, cat }: { k: string; vista: Vista; 
         </View>
       </Grupo>
       <Blocos>
-        <Bloco className="w-[48.5%]" rotulo={`Comparado a ${mesPassado}`} valor={`${X.dif > 0 ? '+' : X.dif < 0 ? '−' : ''}${brl(Math.abs(X.dif))}`} detalhe={X.dif > 0 ? 'a mais' : X.dif < 0 ? 'a menos' : 'igual'} />
-        <Bloco className="w-[48.5%]" rotulo="Por dia" valor={brl(X.porDia)} detalhe={`em ${nomeMes(k)}`} />
+        <Bloco className="w-[48.25%]" rotulo={`Comparado a ${mesPassado}`} valor={`${X.dif > 0 ? '+' : X.dif < 0 ? '−' : ''}${brl(Math.abs(X.dif))}`} detalhe={X.dif > 0 ? 'a mais' : X.dif < 0 ? 'a menos' : 'igual'} />
+        <Bloco className="w-[48.25%]" rotulo="Por dia" valor={brl(X.porDia)} detalhe={`em ${nomeMes(k)}`} />
       </Blocos>
       {X.subiu ? (
         <Texto estilo="detalhe" tom="suave" className="mb-4 px-2">

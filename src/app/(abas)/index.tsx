@@ -291,6 +291,7 @@ export default function Hoje() {
     <Tela
       rolagem={rolagem}
       titulo="Hoje"
+      tituloBarra={`Hoje · ${dia.split(',')[0].slice(0, 3)} ${new Date().getDate()}`}
       contexto={dia[0].toUpperCase() + dia.slice(1)}
       cabecalho={
         <View>

@@ -6,7 +6,7 @@ import { PreviaDaSecao } from '@/components/previas/Previas';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { CalendarDays, ChartLine, House, Lightbulb, ListOrdered, Lock, Plus, Receipt, Repeat, ScanBarcode, Share2, ShoppingCart, Store, Trash2, Wallet } from 'lucide-react-native';
+import { ChartLine, Lightbulb, Lock, Plus, Receipt, Repeat, ScanBarcode, Settings2, Share2, ShoppingCart, Trash2 } from 'lucide-react-native';
 
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
 import { JanelaCodigo } from '@/components/compras/CodigoDeBarras';
@@ -17,7 +17,7 @@ import { JanelaNota } from '@/components/compras/NotaFiscal';
 import { JanelaNovaLista } from '@/components/compras/Outras';
 import { useJanelaPlanos } from '@/components/eu/Plus';
 import { usePerfil } from '@/dados/perfil';
-import { Botao, Capa, Grupo, Icone, Janela, Linha, LinhaChave, LinhaItem, SecaoDoGrupo, Texto, Vazio, useAviso } from '@/components/ui';
+import { Atalhos, Barra, Botao, Capa, Divisoria, Grupo, Icone, Janela, Linha, LinhaChave, LinhaItem, SecaoDoGrupo, Texto, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { IconeProduto } from '@/components/IconeProduto';
 import { useCompras } from '@/dados/compras';
@@ -26,10 +26,10 @@ import { useLimiteIda } from '@/dados/mercado';
 import { BLOCOS_COMPRAS } from '@/dados/regras/telas';
 import { useTela } from '@/dados/telas';
 import {
-  SECOES, candidatoRepetir, chaveDoMercado, costumaAcabar, podeAcabar, porSecao, somarQuantidade, sugestoesAoDigitar, emCasa, fraseVerba, listasOutras, nomeDaOrdem, nomeRepeteMercado, nomeVerba, posicaoDaSecao, previsao, proximaIda, quandoMercado, secaoDe,
-  sequenciaDasSecoes, sobraDaIda, sobraDaVerba, textoDaLista, totalCarrinho, ultimosPrecos, type Compra, type ItemLista,
+  candidatoRepetir, chaveDoMercado, costumaAcabar, podeAcabar, porSecao, somarQuantidade, sugestoesAoDigitar, emCasa, fraseVerba, listasOutras, posicaoDaSecao, previsao, proximaIda, quandoMercado, secaoDe,
+  sequenciaDasSecoes, sobraDaIda, sobraDaVerba, textoDaLista, totalCarrinho, ultimosPrecos, type ItemLista,
 } from '@/dados/regras/compras';
-import { brl, diaFalado, hojeStr } from '@/lib/datas';
+import { brl, hojeStr } from '@/lib/datas';
 import { chaveProduto, lerQtd } from '@/dados/regras/anotar';
 import { cn } from '@/lib/cn';
 import { COR_DO_ASSUNTO } from '@/tema/tokens';
@@ -194,28 +194,50 @@ function ListaMercado() {
     <>
       {/* 1. O resumo que decide: quanto tem na lista, quanto deve dar e o botão do mercado */}
       <Capa className="mb-4">
-        <Texto estilo="rotulo" className="text-capa-texto opacity-75">
-          Na lista
+        {/* curadoria de espaço (Gus 01/11, "a verba no topo, junto com os preços"): o previsto e a verba lado a lado, com a barra */}
+        <Texto estilo="rotulo" tom="suave">
+          {lista.length ? `Para comprar · ${n(lista.length, 'item', 'itens')}` : 'Para comprar'}
         </Texto>
-        <Texto estilo="titulo" className="mt-2 font-regular text-capa-texto">
-          {carregando && !dados.compras.length ? 'Abrindo a lista…' : lista.length ? n(lista.length, 'item', 'itens') : 'Lista em dia'}
-        </Texto>
-        <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80" numberOfLines={2}>
-          {lista.length && !mostra('previsao')
-            ? 'Toque em Ir ao mercado quando for comprar.'
-            : lista.length && prev.conhecidos
-            ? `Deve dar uns ${brl(Math.round(prev.total)).replace(/,00$/, '')}${prev.conhecidos < prev.de ? ` (pelo preço de ${prev.conhecidos})` : ''}`
-            : lista.length
-              ? 'O total aparece quando você puser os preços no mercado.'
-              : 'Nada para comprar. Anote abaixo o que acabou.'}
-        </Texto>
-        {/* o dia do mercado e a verba numa linha que abre o mercado da casa (marketLine do PWA) */}
+        {lista.length && prev.conhecidos && mostra('previsao') ? (
+          <View className="mt-2 flex-row items-end justify-between gap-3">
+            <View className="shrink">
+              <Texto estilo="numero">{`~${brl(Math.round(prev.total)).replace(/,00$/, '')}`}</Texto>
+              <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
+                {prev.conhecidos < prev.de ? `previsto, pelo preço de ${prev.conhecidos}` : 'previsto'}
+              </Texto>
+            </View>
+            {verba ? (
+              <Pressable accessibilityRole="button" accessibilityHint="Abre a verba do mercado" onPress={() => setMercado('verba')} className="items-end">
+                <Texto estilo="titulo">{brl(verba.verba).replace(/,00$/, '')}</Texto>
+                <Texto estilo="detalhe" tom="suave">
+                  de verba
+                </Texto>
+              </Pressable>
+            ) : null}
+          </View>
+        ) : (
+          <Texto estilo="titulo" className="mt-2">
+            {carregando && !dados.compras.length ? 'Abrindo a lista…' : lista.length ? 'O total aparece quando você puser os preços' : 'Lista em dia'}
+          </Texto>
+        )}
+        {verba && lista.length && prev.conhecidos ? (
+          <View className="mt-3">
+            <Barra pct={(verba.usado + prev.total) / verba.verba} marca={verba.usado / verba.verba || null} rotulo="Previsto e já gasto, perto da verba" cor={verba.sobra - prev.total < 0 ? 'destructive' : 'primary'} />
+          </View>
+        ) : null}
         {verba || ida ? (
-          <Pressable accessibilityRole="button" accessibilityHint="Abre o Dia do mercado e a verba" onPress={() => setMercado(ida ? 'dia' : 'verba')} className="mt-1 min-h-toque justify-center">
-            <Texto estilo="detalhe" className="text-capa-texto opacity-80" numberOfLines={2}>
-              {[ida ? `Mercado ${quandoMercado(ida, dados.mercado.hora, hojeStr()).toLowerCase()}` : '', fraseVerba(verba) ?? ''].filter(Boolean).join(' · ')}
-            </Texto>
-          </Pressable>
+          <Texto estilo="detalhe" tom="suave" className="mt-2" numberOfLines={2}>
+            {[
+              verba && lista.length && prev.conhecidos
+                ? verba.sobra - prev.total >= 0
+                  ? `Sobram ${brl(verba.sobra - prev.total)} ${verba.ate}`
+                  : `Passa ${brl(prev.total - verba.sobra)} da verba`
+                : fraseVerba(verba) ?? '',
+              ida ? `mercado ${quandoMercado(ida, dados.mercado.hora, hojeStr()).toLowerCase()}` : '',
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </Texto>
         ) : null}
         {lista.length || noCarrinho ? (
           <View className="mt-4 flex-row">
@@ -246,6 +268,15 @@ function ListaMercado() {
         }
       />
 
+      <Atalhos
+        rotulo="Atalhos do mercado"
+        itens={[
+          { icone: ChartLine, titulo: 'Histórico', aoTocar: () => router.navigate('/historico') },
+          { icone: Receipt, titulo: 'Nota fiscal', aoTocar: () => setNota(true) },
+          ...(lista.length ? [{ icone: Share2, titulo: 'Enviar', aoTocar: enviar }] : []),
+        ]}
+      />
+
       {/* 3. A lista em linhas com o círculo (como no resto do app), na ordem do corredor; o círculo põe no carrinho */}
       {grupos ? (
         <Grupo rotulo={`Na lista · ${lista.length}`} acao={ordenar}>
@@ -259,9 +290,7 @@ function ListaMercado() {
       {/* 4. Pode estar acabando: pelo ritmo das compras ("há 9 dias") e o que a casa mais compra, num toque */}
       {acabar.length ? (
         <View className="mb-6">
-          <Texto estilo="rotulo" tom="suave" className="mb-2 px-4" accessibilityRole="header">
-            Pode estar acabando
-          </Texto>
+          <Divisoria titulo="Pode estar acabando" />
           <View className="flex-row flex-wrap gap-2">
             {acabar.map(f => {
               const det = f.ha != null ? `há ${f.ha} dias` : acabando1.has(f.chave) ? 'acabando' : '';
@@ -311,31 +340,9 @@ function ListaMercado() {
         </Grupo>
       ) : null}
 
-      {/* 5. Acompanhamento: as últimas compras (o Histórico inteiro e os Preços chegam na segunda parte) */}
-      {dados.idas.length ? (
-        <Grupo rotulo="Últimas compras">
-          {dados.idas.slice(0, 4).map(c => (
-            <Linha
-              key={c.id}
-              icone={Store}
-              titulo={c.store || 'Mercado'}
-              detalhe={`${diaFalado(c.purchased_on)} · ${n(c.item_count, 'item', 'itens')}`}
-              valor={c.priced_count ? brl(Number(c.total)) : undefined}
-              aoTocar={() => router.push({ pathname: '/compras/compra/[id]', params: { id: c.id, de: 'compras' } })}
-            />
-          ))}
-          <Linha icone={ChartLine} titulo="Histórico e preços" aoTocar={() => router.navigate('/historico')} />
-        </Grupo>
-      ) : null}
-
-      {/* 6. O mercado da casa e o que é raro (zona 7): dia, verba, ordem, Em casa, a nota e enviar a lista */}
-      <Grupo rotulo="Mercado da casa">
-        <Linha icone={CalendarDays} titulo="Dia do mercado" valor={dados.mercado.repete ? nomeRepeteMercado(dados.mercado.repete, dados.mercado.val) : (p => (p ? quandoMercado(p, dados.mercado.hora, hojeStr()) : 'Escolher'))(proximaIda(dados.mercado, hojeStr()))} aoTocar={() => setMercado('dia')} />
-        <Linha icone={Wallet} titulo="Verba do mercado" valor={limite ? `${brl(limite).replace(/,00$/, '')} nesta ida` : nomeVerba(dados.mercado)} aoTocar={() => setMercado('verba')} />
-        <Linha icone={ListOrdered} titulo="Ordem das seções" valor={nomeDaOrdem(dados.mercado.ordens, k)} aoTocar={() => setMercado('ordem')} />
-        <Linha icone={House} titulo="Em casa" valor={acabando ? `${acabando} acabando` : undefined} aoTocar={() => setEstoque(true)} />
-        <Linha icone={Receipt} titulo="Registrar pela nota fiscal" aoTocar={() => setNota(true)} />
-        {lista.length ? <Linha icone={Share2} titulo="Enviar a lista" aoTocar={enviar} /> : null}
+      {/* curadoria de espaço (Gus 01/11): as últimas compras e os ajustes do mercado moram em Compras › Mercado da casa */}
+      <Grupo junto>
+        <Linha icone={Settings2} titulo="Mercado da casa" valor={[ida ? quandoMercado(ida, dados.mercado.hora, hojeStr()) : '', acabando ? `${acabando} acabando` : ''].filter(Boolean).join(' · ') || undefined} aoTocar={() => router.push('/compras/mercado-da-casa')} />
       </Grupo>
 
       {/* Editar Compras: "Editar" discreto no fim, como o Editar Hoje */}
