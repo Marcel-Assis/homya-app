@@ -59,13 +59,15 @@ export const DEGRADE: Partial<Record<Cor, [Cor, Cor]>> = {
 /* as cores do gráfico são vizinhas do lilás (lilás, rosa, azul, violeta), com a mesma força no OKLCH, para harmonizar
    (Gus 01/11, "não está harmonizando"). A cor de cada assunto (Suave, Gus 01/11): só no ícone, no círculo e no número, para a tela ter 2 ou 3 cores sem perder o ar
    limpo, como os ícones do Lóvi. Texto continua preto ou cinza; estado (feito, atrasado) continua no verde e no vermelho */
+/* Gus 01/11: nenhuma seção tem cor própria; o ícone e o círculo de todo assunto seguem a cor de destaque que a pessoa escolheu.
+   As outras cores da família ficam para o gráfico, o anel e o cartão do hábito */
 export const COR_DO_ASSUNTO = {
-  tarefa: 'grafico-1',
-  conta: 'grafico-3',
-  mercado: 'grafico-2',
-  compromisso: 'grafico-4',
-  habito: 'grafico-4',
-  casa: 'grafico-2',
+  tarefa: 'destaque',
+  conta: 'destaque',
+  mercado: 'destaque',
+  compromisso: 'destaque',
+  habito: 'destaque',
+  casa: 'destaque',
 } as const satisfies Record<string, Cor>;
 /* as cores que a pessoa escolhe para o cartão do hábito (Gus 01/11): as do gráfico e o verde-água, todas com 3:1 sobre o cartão */
 export const CORES_DO_HABITO: { id: Cor; nome: string }[] = [

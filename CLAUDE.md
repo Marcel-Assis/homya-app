@@ -20,8 +20,8 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
 - **Cores** (Gus 01/11): a cor de destaque a pessoa escolhe em Aparência (`PALETAS`: Índigo `#545CE7`, Verde `#25A18E`, Rosa `#C96480`; no
   claro o verde e o rosa escurecem e no escuro o índigo clareia, para o AA) e vai no que se toca, no círculo de feito e no nome do alto. Gráfico e assuntos
   em quatro vizinhas do lilás com a mesma força no OKLCH (lilás, rosa, azul, violeta, `grafico-1..4`), para harmonizar; laranja e verde de
-  gráfico saíram (o verde fica só para feito, o vermelho para atrasado). Cada assunto tem a sua cor só no ícone, no círculo e no número
-  (`COR_DO_ASSUNTO`: tarefa lilás, conta azul, mercado rosa, compromisso e hábito violeta), via a prop `cor` de `LinhaItem` e `Linha`. Texto
+  gráfico saíram (o verde fica só para feito, o vermelho para atrasado). Nenhuma seção tem cor própria (Gus 01/11): o ícone e o círculo de
+  todo assunto vão na cor de destaque (`COR_DO_ASSUNTO` aponta tudo para `destaque`, via a prop `cor` de `LinhaItem` e `Linha`); a família fica para gráfico, anel e cartão. Texto
   continua preto ou cinza. O cartão do hábito usa a cor que a pessoa escolheu (`cfg.cor`, `CORES_DO_HABITO`) ou a da sequência (`corDoCartao(i)`);
   o + do cartão em tom sobre tom (fundo suave da cor e o + nela). Avatar sem foto: letra `secondary-foreground` sobre `secondary`.
 - **Contraste AA sempre** (Gus 01/11): texto normal 4,5:1 (inclusive o cinza sobre o brilho do alto), texto grande (o nome do alto, o número do
