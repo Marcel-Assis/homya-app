@@ -35,7 +35,7 @@ export function Avatar({ nome, tamanho = 36, borda, parado, foto, emoji }: { nom
           </Texto>
         ) : (
           /* branco sobre o degradê: igual nos dois temas */
-          <Texto className={`font-semi ${letra} text-capa-texto`}>{(nome.trim()[0] ?? '?').toUpperCase()}</Texto>
+          <Texto className={`font-semi ${letra} text-sobre-cor`}>{(nome.trim()[0] ?? '?').toUpperCase()}</Texto>
         )}
       </View>
     </ComBorda>

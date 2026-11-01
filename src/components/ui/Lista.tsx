@@ -30,18 +30,20 @@ export function Grupo({ rotulo, nota, children, className, brilho, acao }: { rot
           </Pressable>
         </View>
       ) : rotulo ? (
-        <Texto estilo="rotulo" tom="suave" className="mb-2 px-4" accessibilityRole="header">
-          {rotulo}
-        </Texto>
+        <Divisoria titulo={rotulo} />
       ) : null}
-      <View className="overflow-hidden rounded-lg border border-border bg-card">
+      {/* Suave (Gus, 01/11): cada linha numa pílula cinza-clara, com 8 px entre elas, no lugar da caixa com fios */}
+      <View className="gap-2">
         {brilho ? <FioDoAlto quente={brilho === 'quente'} /> : null}
-        {filhos.map((f, i) => (
-          <Fragment key={i}>
-            {i > 0 && !ehSecao(f) && !ehSecao(filhos[i - 1]) ? <View className="ml-16 h-px bg-border" /> : null}
-            {f}
-          </Fragment>
-        ))}
+        {filhos.map((f, i) =>
+          ehSecao(f) ? (
+            <Fragment key={i}>{f}</Fragment>
+          ) : (
+            <View key={i} className="overflow-hidden rounded-[20px] bg-card">
+              {f}
+            </View>
+          ),
+        )}
       </View>
       {nota ? (
         <Texto estilo="detalhe" tom="suave" className="mt-2 px-4">
@@ -55,11 +57,18 @@ export function Grupo({ rotulo, nota, children, className, brilho, acao }: { rot
 /* uma seção dentro do grupo (a lista de compras pelos corredores): uma faixa fina com o nome, em vez de um cartão por seção,
    para a lista caber numa tela (curadoria de 26/10: 11 itens viravam 8 cartões) */
 export function SecaoDoGrupo({ titulo }: { titulo: string }) {
+  return <Divisoria titulo={titulo} />;
+}
+
+/* a divisória com o nome no meio, entre dois fios (Suave, Gus 01/11): separa os blocos de uma lista ("Agora", "Da casa") */
+export function Divisoria({ titulo }: { titulo: string }) {
   return (
-    <View accessibilityRole="header" className="bg-muted px-4 py-1.5">
-      <Texto estilo="rotulo" tom="suave">
+    <View accessibilityRole="header" className="mb-1 mt-2 flex-row items-center gap-3">
+      <View className="h-px flex-1 bg-border" />
+      <Texto estilo="detalhe" tom="suave" className="font-media" numberOfLines={1}>
         {titulo}
       </Texto>
+      <View className="h-px flex-1 bg-border" />
     </View>
   );
 }
@@ -147,8 +156,8 @@ export function LinhaChave({ titulo, icone, ligado, aoMudar }: { titulo: string;
         value={ligado}
         onValueChange={aoMudar}
         trackColor={{ true: cores.destaque, false: cores.input }}
-        thumbColor={cores['capa-texto']}
-        {...({ activeThumbColor: cores['capa-texto'] } as object)}
+        thumbColor={cores['sobre-cor']}
+        {...({ activeThumbColor: cores['sobre-cor'] } as object)}
         importantForAccessibility="no"
       />
     </Pressable>

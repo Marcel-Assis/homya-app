@@ -176,8 +176,8 @@ function Circulo({ marcado }: { marcado: boolean }) {
   const estilo = useAnimatedStyle(() => ({ transform: [{ scale: e.value }] }));
   return (
     <Animated.View style={estilo}>
-      <View className={cn('h-[24px] w-[24px] items-center justify-center rounded-full border-2', marcado ? 'border-success bg-success' : 'border-input')}>
-        {marcado ? <Icone icone={Check} tamanho={14} cor="background" /> : null}
+      <View className={cn('h-[24px] w-[24px] items-center justify-center rounded-full border-2', marcado ? 'border-primary bg-primary' : 'border-input')}>
+        {marcado ? <Icone icone={Check} tamanho={14} cor="primary-foreground" /> : null}
       </View>
     </Animated.View>
   );

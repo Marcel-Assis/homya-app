@@ -44,7 +44,7 @@ export function CartaoPerfil({ aoAbrir }: { aoAbrir: () => void }) {
       accessibilityLabel={`${casa.display_name}${jogo ? `, nível ${L.n}, ${tituloDe(ctx, ctx.eu)}` : ''}. Abrir o perfil`}
       onPress={aoAbrir}
       /* num grupo, como o cartão do Apple ID nos Ajustes do iPhone: o avatar dentro da margem e o › de que abre */
-      className="mb-6 flex-row items-center gap-4 rounded-lg border border-border bg-card p-4 active:bg-accent">
+      className="mb-6 flex-row items-center gap-4 rounded-[20px] bg-card p-4 active:bg-accent">
       <Avatar nome={casa.display_name} tamanho={60} borda={jogo ? bordaDe(ctx, ctx.eu) : null} foto={fotoDe(ctx)} emoji={emojiDe(ctx)} />
       <View className="flex-1">
         <Texto estilo="titulo" numberOfLines={1}>
@@ -274,7 +274,7 @@ function Bordas({
     <>
       {/* a surpresa do dia: a barra, ou o que saiu */}
       {ctx.presente ? (
-        <View className="mb-6 overflow-hidden rounded-lg border border-border bg-card p-4">
+        <View className="mb-6 overflow-hidden rounded-[20px] bg-card p-4">
           <FioDoAlto quente />
           {abrindo && abrindo !== 'abrindo' && 'k' in abrindo ? (
             <View className="items-center gap-2" accessibilityLiveRegion="polite">

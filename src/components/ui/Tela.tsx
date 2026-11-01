@@ -16,6 +16,7 @@ import { VoceTopo } from '@/components/VoceTopo';
 import { chavesDo, chegouVoltando, nomeDoVoltar, type Caminho } from '@/lib/caminho';
 
 import { Icone } from './Icone';
+import { LuzDoAlto } from './Sol';
 import { Texto } from './Texto';
 
 /* as abas do menu de baixo (os nomes das rotas) */
@@ -79,6 +80,10 @@ export function Tela({ titulo, contexto, cabecalho, direita, voltar, aba, childr
       scrollEventThrottle={32}
       className="flex-1 bg-background"
       contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 110 + 72, paddingHorizontal: 16 }}>
+      {/* Suave: a luz do alto, atrás do título; rola junto com a tela */}
+      <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
+        <LuzDoAlto altura={insets.top + 300} />
+      </View>
       <View className="min-h-toque flex-row items-center justify-between">
         {voltar ? (
           <Pressable

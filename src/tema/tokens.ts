@@ -15,7 +15,7 @@ export const PALETA_PADRAO: Paleta = 'indigo';
 
 /* a cor de destaque de cada paleta, no claro e no escuro */
 export const PALETAS: { id: Paleta; nome: string; claro: string; escuro: string }[] = [
-  { id: 'indigo', nome: 'Índigo', claro: '#501BE3', escuro: '#9A80FF' },
+  { id: 'indigo', nome: 'Lilás', claro: '#5B63E8', escuro: '#8C93FF' },
   { id: 'magenta', nome: 'Magenta', claro: '#A8248F', escuro: '#D939BD' },
   { id: 'laranja', nome: 'Laranja', claro: '#A85400', escuro: '#FF9129' },
   { id: 'ameixa', nome: 'Ameixa', claro: '#4D0F66', escuro: '#C98BE6' },
@@ -27,6 +27,7 @@ export const CORES = [
   'muted', 'muted-foreground', 'accent', 'accent-foreground', 'border', 'input', 'ring', 'destructive', 'destructive-foreground',
   'warning', 'success', 'pessoa-1', 'pessoa-2', 'pessoa-3', 'pessoa-4', 'pessoa-5', 'pessoa-6',
   'grafico-1', 'grafico-2', 'grafico-3', 'grafico-4', 'grafico-5', 'premio', 'brilho-1', 'brilho-2', 'brilho-3', 'brilho-4', 'vidro', 'vidro-borda', 'capa', 'capa-texto',
+  'nome', 'sobre-cor', 'luz-1', 'luz-2', 'luz-3',
 ] as const;
 export type Cor = (typeof CORES)[number];
 export type Cores = Record<Cor, string>;
@@ -35,7 +36,8 @@ export type Cores = Record<Cor, string>;
    sempre como o sol desfocado do brand book, que some aos poucos, sem borda nenhuma (Sol). brilho-3 é a ameixa da marca,
    o fundo escuro do sol; nunca sozinho na tela */
 /* capa: o cartão preto com o sol (sempre preto, como a capa do brand book); vidro: o fundo translúcido do menu e da caixa do Entrar */
-const BRILHO = { 'brilho-1': '#5D1AFF', 'brilho-2': '#D939BD', 'brilho-3': '#4D0F66', 'brilho-4': '#FF9129' };
+/* Suave (Gus, 01/11): os degradês viram tons do lilás (1 → 2) e do pêssego (2 → 4), sem o magenta da Ticto */
+const BRILHO = { 'brilho-1': '#9AA3F5', 'brilho-2': '#5B63E8', 'brilho-3': '#C4CEFF', 'brilho-4': '#F2A07B' };
 
 /* o degradê de cada cor do gráfico, para o que mostra progresso (barras, anéis, gráfico de barras): só os dois da marca,
    o frio (índigo → magenta) e o quente (magenta → laranja), às vezes ao contrário; a ponta é a cor que fica na memória */
@@ -53,35 +55,38 @@ export const degradeDe = (c: Cores, cor: Cor = 'grafico-1'): [string, string] =>
 /* o botão principal e o + do menu no degradê da marca (Gus 22/10, opção B): a ponta de cada paleta, com o texto que passa no
    contraste; o Grafite fica sem cor, em preto (branco no escuro). O escolhido (segmentado) fica em preto ou branco e as fichas em tom suave */
 export const BRILHO_DO_BOTAO: Record<Paleta, { de: [Cor, Cor]; tinta: 'capa-texto' | 'capa' } | null> = {
-  indigo: { de: ['brilho-1', 'brilho-2'], tinta: 'capa-texto' },
-  magenta: { de: ['brilho-2', 'brilho-1'], tinta: 'capa-texto' },
-  laranja: { de: ['brilho-2', 'brilho-4'], tinta: 'capa' },
-  ameixa: { de: ['brilho-3', 'brilho-1'], tinta: 'capa-texto' },
+  /* Suave (Gus, 01/11): o botão principal e o + ficam lisos, na cor de destaque, em todas as paletas */
+  indigo: null,
+  magenta: null,
+  laranja: null,
+  ameixa: null,
   grafite: null,
 };
 
 const BASE: Record<Modo, Cores> = {
   claro: {
-    background: '#FAFAF8', foreground: '#000000', card: '#FFFFFF', 'card-foreground': '#000000',
-    primary: '#501BE3', 'primary-foreground': '#FFFFFF', destaque: '#501BE3', secondary: '#EDE8FD', 'secondary-foreground': '#3D12B8',
-    muted: '#F0F0EE', 'muted-foreground': '#545454', accent: '#EDE8FD', 'accent-foreground': '#3D12B8',
-    border: '#E4E4E2', input: '#C9C9C7', ring: '#501BE3', destructive: '#C4302B', 'destructive-foreground': '#FFFFFF',
-    warning: '#A85400', success: '#187A50',
-    'pessoa-1': '#501BE3', 'pessoa-2': '#A85400', 'pessoa-3': '#A8248F', 'pessoa-4': '#4D0F66', 'pessoa-5': '#545454', 'pessoa-6': '#000000',
-    'grafico-1': '#501BE3', 'grafico-2': '#FF9129', 'grafico-3': '#D939BD', 'grafico-4': '#4D0F66', 'grafico-5': '#9E9E9E', premio: '#FF9129',
+    background: '#FFFFFF', foreground: '#14141A', card: '#F4F4F7', 'card-foreground': '#14141A',
+    primary: '#5B63E8', 'primary-foreground': '#FFFFFF', destaque: '#5B63E8', secondary: '#E9EAFD', 'secondary-foreground': '#3D44B8',
+    muted: '#EDEDF2', 'muted-foreground': '#696975', accent: '#E9EAFD', 'accent-foreground': '#3D44B8',
+    border: '#E9E9EF', input: '#D5D5DE', ring: '#5B63E8', destructive: '#C9352B', 'destructive-foreground': '#FFFFFF',
+    warning: '#A85600', success: '#1B7A47',
+    'pessoa-1': '#5B63E8', 'pessoa-2': '#E0875C', 'pessoa-3': '#3FA57A', 'pessoa-4': '#9C7BE0', 'pessoa-5': '#5E9FD8', 'pessoa-6': '#696975',
+    'grafico-1': '#5B63E8', 'grafico-2': '#F2A07B', 'grafico-3': '#6CC6A0', 'grafico-4': '#B9A6F0', 'grafico-5': '#B0B0BB', premio: '#F2A07B',
     ...BRILHO,
-    vidro: '#FFFFFFeb', 'vidro-borda': '#00000014', capa: '#000000', 'capa-texto': '#FFFFFF',
+    vidro: '#FFFFFF', 'vidro-borda': '#E9E9EF', capa: '#FFFFFF', 'capa-texto': '#14141A',
+    nome: '#7A84CF', 'sobre-cor': '#FFFFFF', 'luz-1': '#FFE2AA', 'luz-2': '#C9D2FF', 'luz-3': '#FFD0DC',
   },
   escuro: {
-    background: '#000000', foreground: '#FFFFFF', card: '#0E0E0F', 'card-foreground': '#FFFFFF',
-    primary: '#9A80FF', 'primary-foreground': '#000000', destaque: '#9A80FF', secondary: '#1A1433', 'secondary-foreground': '#B9A8FF',
-    muted: '#161617', 'muted-foreground': '#9E9E9E', accent: '#1A1433', 'accent-foreground': '#B9A8FF',
-    border: '#262628', input: '#3A3A3C', ring: '#9A80FF', destructive: '#FF7F76', 'destructive-foreground': '#2A0505',
-    warning: '#FF9129', success: '#4CD39A',
-    'pessoa-1': '#9A80FF', 'pessoa-2': '#FF9129', 'pessoa-3': '#D939BD', 'pessoa-4': '#C98BE6', 'pessoa-5': '#9E9E9E', 'pessoa-6': '#FFFFFF',
-    'grafico-1': '#9A80FF', 'grafico-2': '#FF9129', 'grafico-3': '#D939BD', 'grafico-4': '#C98BE6', 'grafico-5': '#9E9E9E', premio: '#FF9129',
+    background: '#0D0E13', foreground: '#F4F4F8', card: '#181920', 'card-foreground': '#F4F4F8',
+    primary: '#8C93FF', 'primary-foreground': '#0D0E13', destaque: '#8C93FF', secondary: '#23254A', 'secondary-foreground': '#C3C7FF',
+    muted: '#20212A', 'muted-foreground': '#9A9AA8', accent: '#23254A', 'accent-foreground': '#C3C7FF',
+    border: '#24252E', input: '#3A3B47', ring: '#8C93FF', destructive: '#FF7B72', 'destructive-foreground': '#2A0505',
+    warning: '#FFB340', success: '#4FD38A',
+    'pessoa-1': '#8C93FF', 'pessoa-2': '#F2A07B', 'pessoa-3': '#6CC6A0', 'pessoa-4': '#B9A6F0', 'pessoa-5': '#7FB2EC', 'pessoa-6': '#9A9AA8',
+    'grafico-1': '#8C93FF', 'grafico-2': '#F2A07B', 'grafico-3': '#6CC6A0', 'grafico-4': '#B9A6F0', 'grafico-5': '#6E6E7C', premio: '#F2A07B',
     ...BRILHO,
-    vidro: '#0C0C0Ee6', 'vidro-borda': '#FFFFFF29', capa: '#000000', 'capa-texto': '#FFFFFF',
+    vidro: '#121319', 'vidro-borda': '#24252E', capa: '#1B1C24', 'capa-texto': '#F4F4F8',
+    nome: '#8C93D9', 'sobre-cor': '#FFFFFF', 'luz-1': '#4A3712', 'luz-2': '#252C66', 'luz-3': '#4A1E30',
   },
 };
 

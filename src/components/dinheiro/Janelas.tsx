@@ -306,7 +306,7 @@ function FormDaConta({
         nome
       )}
       {repete !== 'p' ? (
-        <View className="mb-4 overflow-hidden rounded-lg border border-border bg-card">
+        <View className="mb-4 overflow-hidden rounded-[20px] bg-card">
           <LinhaChave titulo="O valor muda todo mês" ligado={varia} aoMudar={setVaria} />
         </View>
       ) : null}

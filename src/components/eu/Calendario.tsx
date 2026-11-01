@@ -49,7 +49,7 @@ export function CalendarioHabito({ g, c }: { g: Habito; c: Ctx }) {
 
   return (
     <>
-      <View className="mb-6 overflow-hidden rounded-lg border border-border bg-card p-4">
+      <View className="mb-6 overflow-hidden rounded-[20px] bg-card p-4">
         <FioDoAlto de={degradeDe(cores, 'grafico-1')} />
         <View className="mb-2 flex-row items-center justify-between">
           <Pressable disabled={!temAntes || travado} onPress={() => setK(somarMeses(k, -1))} accessibilityRole="button" accessibilityLabel="Mês anterior" className={cn('h-11 w-11 items-center justify-center', (!temAntes || travado) && 'opacity-30')}>

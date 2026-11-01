@@ -766,7 +766,7 @@ function Ritmo({ m, f }: { m: Habito; f: Fontes }) {
   const { graficos } = useTravas();
   return (
     <>
-      <View className="mb-6 overflow-hidden rounded-lg border border-border bg-card">
+      <View className="mb-6 overflow-hidden rounded-[20px] bg-card">
         <FioDoAlto quente={atras} />
         <View className="p-4">
           <Texto estilo="titulo" tom={atras ? 'atencao' : 'normal'}>

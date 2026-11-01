@@ -127,7 +127,7 @@ function GradeDasHoras({ g, agora, abrir }: { g: NonNullable<ReturnType<typeof g
   const horas = Array.from({ length: g.h1 - g.h0 }, (_, i) => g.h0 + i);
   return (
     <>
-      <View accessibilityLabel="Agenda do dia" className="mb-6 rounded-lg border border-border bg-card" style={{ height: y(g.h1 * 60) + 10 }}>
+      <View accessibilityLabel="Agenda do dia" className="mb-6 rounded-[20px] bg-card" style={{ height: y(g.h1 * 60) + 10 }}>
         {horas.map(h => (
           <View key={h} pointerEvents="none" className="absolute left-0 right-0 flex-row items-start" style={{ top: y(h * 60) }} importantForAccessibility="no-hide-descendants">
             <Texto estilo="rotulo" tom="suave" className="-mt-1.5 pl-2 normal-case tracking-normal" style={{ width: HORAS }}>
@@ -236,7 +236,7 @@ export function VistaMes({ tarefas, dia, aoDia, abrir }: { tarefas: Tarefa[]; di
   return (
     <>
       <Passar titulo={`${nomeMes(mes)} ${mes.slice(0, 4)}`} rotulo={['Mês anterior', 'Próximo mês']} aoPassar={ir} />
-      <View className="mb-6 rounded-lg border border-border bg-card px-1 py-2">
+      <View className="mb-6 rounded-[20px] bg-card px-1 py-2">
         <View className="flex-row">
           {INICIAIS.map((l, i) => (
             <Texto key={i} estilo="rotulo" tom="suave" className="flex-1 text-center" importantForAccessibility="no">

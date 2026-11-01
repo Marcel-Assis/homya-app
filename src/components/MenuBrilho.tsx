@@ -92,12 +92,12 @@ function BotaoMais({ onPress, baixo }: { onPress: () => void; baixo: number }) {
         accessibilityRole="button"
         accessibilityLabel="Criar"
         onPress={onPress}
-        className="h-[56px] w-[56px] items-center justify-center overflow-hidden rounded-full bg-foreground"
+        className="h-[56px] w-[56px] items-center justify-center overflow-hidden rounded-full bg-primary"
         style={
-          de
+          true
             ? {
-                shadowColor: cores['brilho-2'],
-                shadowOpacity: 0.45,
+                shadowColor: cores.primary,
+                shadowOpacity: 0.35,
                 shadowRadius: 14,
                 shadowOffset: { width: 0, height: 6 },
               }
@@ -126,7 +126,7 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
     <>
       <BotaoMais onPress={() => anotar()} baixo={ALTURA_MENU + insets.bottom + 16} />
       <View
-        className="absolute bottom-0 left-0 right-0 flex-row items-start border-t border-vidro-borda bg-vidro px-1.5 pt-2"
+        className="absolute bottom-0 left-0 right-0 flex-row items-start border-t border-border bg-background px-1.5 pt-2"
         style={{ height: ALTURA_MENU + insets.bottom }}>
         {ORDEM.map(nomeRota => {
           if (nomeRota === 'dinheiro' && semDinheiro) return null;
@@ -152,7 +152,7 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
               <Texto className={cn('text-micro', aberta ? 'font-semi text-foreground' : 'font-media text-muted-foreground')} numberOfLines={1}>
                 {nome}
               </Texto>
-              {aberta ? <Linha /> : null}
+              {null}
             </Pressable>
           );
         })}

@@ -6,6 +6,7 @@
    e o Editar (os blocos que a pessoa liga). Só o que é seu. */
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
+import { cn } from '@/lib/cn';
 import { useRouter } from 'expo-router';
 import { Bell, CalendarDays, Check, Film, ListChecks, ShoppingCart, Wallet } from 'lucide-react-native';
 
@@ -45,7 +46,7 @@ import { brl, diaPorExtenso, hojeStr, saudacao } from '@/lib/datas';
 const valorDaConta = (i: Extract<ItemHoje, { tipo: 'conta' }>) => (i.est ? '~' : '') + (i.moeda && MOEDAS[i.moeda] ? brl(i.valor!).replace('R$', MOEDAS[i.moeda]) : brl(i.valor!));
 
 export default function Hoje() {
-  const { casa } = useSessao();
+  const { casa, sessao } = useSessao();
   const { dados, eu, carregando, concluir, desconcluir, pagar, feita } = useDados();
   const aviso = useAviso();
   const acoes = useAcoesDaTarefa();
@@ -68,6 +69,12 @@ export default function Hoje() {
   const [alvo, setAlvo] = useState<AlvoTarefa>(null);
   const [comp, setComp] = useState<AlvoCompromisso>(null);
   const nome = casa?.display_name ?? 'você';
+  const diasComFeito = useMemo(() => {
+    const eu = sessao?.user.id;
+    const ds = new Set<string>();
+    for (const c of dados.conclusoes ?? []) if (c.user_id === eu && c.completed_at) ds.add(diaLocal(new Date(c.completed_at)));
+    return ds;
+  }, [dados.conclusoes, sessao?.user.id]);
   const dia = diaPorExtenso();
   const { definirDia, registrar } = useHabitos();
   const [carroItem, setCarroItem] = useState<ItemCarro | null>(null);
@@ -189,12 +196,13 @@ export default function Hoje() {
       titulo="Hoje"
       contexto={dia[0].toUpperCase() + dia.slice(1)}
       cabecalho={
-        <Texto estilo="chamada" accessibilityRole="header">
-          {saudacao()},{'\n'}
-          <Texto estilo="chamada" className="font-semi">
-            {nome}.
+        <View>
+          {/* Suave (Gus, 01/11): a saudação com o seu nome em lilás e a semana logo abaixo, como no Lóvi */}
+          <Texto estilo="chamada" accessibilityRole="header" numberOfLines={2}>
+            {saudacao()}, <Texto estilo="chamada" className="text-nome">{nome}</Texto>
           </Texto>
-        </Texto>
+          <SemanaDoTopo feitos={diasComFeito} />
+        </View>
       }>
       {/* 1. O resumo do dia (Gus, 25/10): quanto do seu dia já foi feito, num anel, e o que ainda espera você */}
       <Capa className="mb-6" rotulo="Seu dia">
@@ -216,8 +224,8 @@ export default function Hoje() {
             <Pressable
               accessibilityRole="button"
               onPress={() => (TR.botao === 'tarefas' ? router.navigate('/tarefas') : anotar())}
-              className="min-h-toque flex-row items-center gap-2 rounded-full bg-capa-texto px-5 active:opacity-80">
-              <Texto estilo="botao" className="text-capa">
+              className="min-h-toque flex-row items-center gap-2 rounded-full bg-primary px-5 active:opacity-80">
+              <Texto estilo="botao" className="text-primary-foreground">
                 {TR.botao === 'tarefas' ? 'Abrir Tarefas' : 'Anotar'}
               </Texto>
             </Pressable>
@@ -328,5 +336,37 @@ export default function Hoje() {
       <JanelaTarefa alvo={alvo} aoFechar={() => setAlvo(null)} />
       <JanelaCompromisso alvo={comp} aoFechar={() => setComp(null)} />
     </Tela>
+  );
+}
+
+const diaLocal = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const SIGLAS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+
+/* a semana no alto do Hoje (Suave): hoje num quadradinho com sombra, e um ponto embaixo dos dias em que você fez algo */
+function SemanaDoTopo({ feitos }: { feitos: Set<string> }) {
+  const h = new Date();
+  const seg = new Date(h.getFullYear(), h.getMonth(), h.getDate() - ((h.getDay() + 6) % 7));
+  const hoje = diaLocal(h);
+  return (
+    <View className="mt-4 flex-row justify-between" accessibilityLabel="Esta semana">
+      {SIGLAS.map((sigla, i) => {
+        const d = new Date(seg.getFullYear(), seg.getMonth(), seg.getDate() + i);
+        const k = diaLocal(d);
+        const eHoje = k === hoje;
+        const futuro = k > hoje;
+        return (
+          <View
+            key={k}
+            className={cn('h-[58px] w-[44px] items-center justify-center rounded-[16px]', eHoje && 'bg-background')}
+            style={eHoje ? { shadowColor: '#3C3C6E', shadowOpacity: 0.14, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 3 } : undefined}>
+            <Texto estilo="detalhe" className={cn('text-micro', eHoje ? 'text-destaque' : 'text-muted-foreground')}>
+              {sigla}
+            </Texto>
+            <Texto className={cn('font-media', eHoje ? 'text-destaque' : futuro ? 'text-muted-foreground opacity-60' : 'text-foreground')}>{d.getDate()}</Texto>
+            <View className={cn('mt-0.5 h-1 w-1 rounded-full', feitos.has(k) && !eHoje ? 'bg-primary' : 'bg-transparent')} />
+          </View>
+        );
+      })}
+    </View>
   );
 }

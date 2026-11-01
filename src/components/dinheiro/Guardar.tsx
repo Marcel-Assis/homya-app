@@ -134,7 +134,7 @@ function VerObjetivo({ g, aoLancar, aoEditar }: { g: Objetivo; aoLancar: (m: 'in
   const frase = P.pct >= 1 ? (divida ? 'Dívida quitada!' : 'Objetivo batido!') : r ? r.frase : Maiuscula(P.falta) + '.';
   return (
     <View>
-      <View className="mb-5 overflow-hidden rounded-lg border border-border bg-card p-4">
+      <View className="mb-5 overflow-hidden rounded-[20px] bg-card p-4">
         <FioDoAlto />
         <Texto estilo="rotulo" tom="suave">
           {divida ? 'Pago até agora' : 'Juntado até agora'}
@@ -445,7 +445,7 @@ export function FormObjetivo({
 
       {!g && tipo === 'save' ? (
         <>
-          <View className="mb-2 overflow-hidden rounded-lg border border-border bg-card">
+          <View className="mb-2 overflow-hidden rounded-[20px] bg-card">
             <LinhaChave titulo="Guardar todo mês" ligado={criarConta} aoMudar={setCriarConta} />
           </View>
           {criarConta ? (
