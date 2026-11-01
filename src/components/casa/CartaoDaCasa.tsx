@@ -26,7 +26,8 @@ export function CartaoDaCasa({ nome }: { nome: string }) {
     <>
       <AvatarCasa avatar={c.avatar} moldura={c.moldura} tamanho={60} />
       <View className="flex-1">
-        <Texto estilo="titulo" numberOfLines={1}>
+        {/* o nome inteiro, em até 2 linhas (Gus 01/11: com "…" não dava para ler) */}
+        <Texto estilo="titulo" numberOfLines={2}>
           {nome}
         </Texto>
         <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
