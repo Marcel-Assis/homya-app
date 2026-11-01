@@ -102,7 +102,7 @@ export type Stats = {
   /* o fechamento de cada semana (a meta que valeu) */
   weeks?: { ws: string; goal: number }[] | null;
 };
-export type Presente = { from: string | null; carry: number; owned: number[]; today: boolean; day?: string };
+export type Presente = { from: string | null; carry: number; owned: number[]; today: boolean; day?: string; videos?: number; pontos?: boolean };
 export type MembroPerfil = { user_id: string; display_name: string; title?: string | null; border?: number | null; steps_stage?: number | null; photo?: string | null; avatar?: string | null };
 
 /* o que as contas leem */

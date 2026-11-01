@@ -3,6 +3,8 @@
    (my_house_titles); os do pódio e as bordas do pódio vêm de house_unlocks ("title:k", "frame:k"). As bordas da harmonia e das
    ligas o app sabe pela própria casa (harmony, league_best). */
 
+import { MOLDURAS_DO_VIDEO } from './premios';
+
 export const NOME_CASA_MAX = 30;
 /* as 10 etapas da harmonia (STAGES de js/house.js): o nome de cada nível */
 export const ETAPAS = ['Primeiros passos', 'Ritmo', 'Parceria', 'Constância', 'Sintonia', 'Leveza', 'Equilíbrio', 'Aconchego', 'Casa em dia', 'Lar dos sonhos'];
@@ -36,7 +38,7 @@ export const TITULOS: Titulo[] = [
 export const nomeDoTitulo = (k: string | null | undefined) => TITULOS.find(t => t[0] === k)?.[1] ?? '';
 
 /* [chave, nome, como libera, grupo]: hmN harmonia nível N · ttX o mesmo jeito de liberar do título X · lgN chegar à liga N · pódio */
-export type Moldura = [string, string, string, 'harm' | 'casa' | 'lg' | 'pod'];
+export type Moldura = [string, string, string, 'harm' | 'casa' | 'lg' | 'pod' | 'video'];
 export const MOLDURAS: Moldura[] = [
   ...ETAPAS.map((n, i): Moldura => ['hm' + (i + 1), n, i ? `harmonia nível ${i + 1}` : 'já liberada', 'harm']),
   ...(
@@ -57,6 +59,7 @@ export const MOLDURAS: Moldura[] = [
   ['gold', 'Campeã', 'ficar em 1º', 'pod'],
   ['aurora', 'Prisma', '3 pódios', 'pod'],
   ['legend', 'Lendária', '1º lugar 3 semanas seguidas', 'pod'],
+  ...MOLDURAS_DO_VIDEO.map(([k, n]): Moldura => [k, n, 'na surpresa da casa', 'video']),
 ];
 export const nomeDaMoldura = (k: string | null | undefined) => MOLDURAS.find(m => m[0] === k)?.[1] ?? '';
 

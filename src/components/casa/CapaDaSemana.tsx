@@ -9,11 +9,11 @@ import { useLugarNaLiga } from '@/dados/liga';
 import { nomeDaLiga, placar, type CtxCasa } from '@/dados/regras/casa';
 
 /* a capa: o prêmio (ou "Desafio da semana"), quantos pontos de quantos, a barra, quanto falta e a liga; tocar abre a meta */
-export function CapaDaSemana({ ctx, aoTocar }: { ctx: CtxCasa; aoTocar: () => void }) {
+export function CapaDaSemana({ ctx, aoTocar, semLiga }: { ctx: CtxCasa; aoTocar: () => void; semLiga?: boolean }) {
   const P = placar(ctx);
   const lugar = useLugarNaLiga();
   const premio = ctx.info.premio;
-  const liga = ctx.info.liga != null && ctx.info.ligaPublica && ctx.membros.length > 1 ? `Liga ${nomeDaLiga(ctx.info.liga)}${lugar ? `, ${lugar}º lugar` : ''}` : null;
+  const liga = !semLiga && ctx.info.liga != null && ctx.info.ligaPublica && ctx.membros.length > 1 ? `Liga ${nomeDaLiga(ctx.info.liga)}${lugar ? `, ${lugar}º lugar` : ''}` : null;
   const falta = P.batida ? 'Desafio cumprido! A casa mandou bem' : `Faltam ${P.falta} pts · ${P.dias > 0 ? 'até domingo' : 'último dia'}`;
   return (
     <Pressable
