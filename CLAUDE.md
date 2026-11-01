@@ -96,8 +96,10 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
 - Ícones só do Lucide (`Icone`), traço 2. Toque com pelo menos 44 px. Campo com letra de 17 px. Erro de campo embaixo do campo, nunca em aviso.
 - **Teclado** (Gus 01/11): nenhuma tela ou janela abre com o teclado (sem `autoFocus` ao abrir; a pessoa vê as opções e toca no campo).
   `autoFocus` só no campo que aparece por um toque (o "Outro", a "Data final", o comentário). Todo campo tem o "Concluir": o `Campo` já põe;
-  `TextInput` solto é `EntradaDeTexto` (`ui/Teclado.tsx`; no iPhone a barra acima do teclado, no Android a tecla ✓ nos campos de uma linha).
+  `TextInput` solto é `EntradaDeTexto` (`ui/Teclado.tsx`; no iPhone a barra acima do teclado: nas abas o InputAccessoryView, na janela um View comum no pé, `BarraDaJanela`, nunca o InputAccessoryView dentro do Modal; no Android a tecla ✓ nos campos de uma linha).
 - **Aviso** (`useAviso`) no alto da tela, abaixo da barra de status (Gus 01/11): embaixo ele cobria o botão. Arrastar para cima tira o aviso; o gesto é do `react-native-gesture-handler` (`Gesture.Pan`), nunca `PanResponder`, que no iPhone perde o arrasto.
+- **Tocar na aba aberta** volta a tela para o alto (`irAoTopoDaAba` em `ui/rolagem.ts`; a `Tela` à vista rola), como no iPhone (Gus 01/11).
+- **Janela que fecha** fica montada com `aberta={false}` (como `JanelaTarefa`), em vez de sumir com `return null`: no iPhone o X da página do passo não fechava (Gus 01/11).
 - **Atalhos** (`Atalhos`, `ui/Fichas.tsx`): o que se abre de vez em quando numa seção (Análises, Extrato, Plano no Dinheiro) vira uma
   fileira de fichas com ícone logo abaixo do resumo, no lugar de linhas de menu no fim. Ficha dentro de uma pílula do `Grupo`: `Fichas sobreCartao`.
 - Layout ou navegação novos: prints antes, e aplica só com o ok do Marcel ou do Gus. Cada tela passa pelas 10 heurísticas de Nielsen.

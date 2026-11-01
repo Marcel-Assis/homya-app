@@ -11,7 +11,7 @@ import { Botao } from './Botao';
 import { Barra } from './Graficos';
 import { Icone } from './Icone';
 import { Texto } from './Texto';
-import { ComBarraDoTeclado } from './Teclado';
+import { BarraDaJanela, ComBarraDoTeclado } from './Teclado';
 
 type Props = {
   aberta: boolean;
@@ -76,6 +76,7 @@ export function Etapas({ aberta, i, n, pergunta, sub, botao, enviando, aoContinu
           <Botao titulo={botao} onPress={aoContinuar} enviando={enviando} />
           {aoPular ? <Botao titulo="Pular esta etapa" tipo="texto" onPress={aoPular} /> : null}
         </ScrollView>
+        <BarraDaJanela />
       </KeyboardAvoidingView>
       </ComBarraDoTeclado>
     </Modal>

@@ -4,7 +4,7 @@
 import { dobrar } from './anotar';
 
 /* para onde leva: uma tela (rota do Expo Router) ou uma janela que o Anotar abre por cima */
-export type Janela = 'gasto' | 'conta' | 'habito' | 'treino' | 'estudo' | 'dieta' | 'abastecer' | 'pix' | 'renda';
+export type Janela = 'tarefa' | 'compromisso' | 'gasto' | 'conta' | 'habito' | 'treino' | 'estudo' | 'dieta' | 'abastecer' | 'pix' | 'renda';
 export type Destino = { rota: string } | { janela: Janela };
 export type Funcao = { id: string; titulo: string; onde: string; palavras: string; ir: Destino; parte?: 'bills' | 'goals' | 'carro' | 'casa' };
 
@@ -122,8 +122,8 @@ export const GRUPOS_CRIAR: { titulo: string; opcoes: OpcaoCriar[] }[] = [
   {
     titulo: 'Organizar',
     opcoes: [
-      { id: 'tarefa', titulo: 'Tarefa', ir: { rota: '/tarefas?abrir=tarefa' } },
-      { id: 'compromisso', titulo: 'Agenda', ir: { rota: '/tarefas?abrir=compromisso' } },
+      { id: 'tarefa', titulo: 'Tarefa', ir: { janela: 'tarefa' } },
+      { id: 'compromisso', titulo: 'Agenda', ir: { janela: 'compromisso' } },
       { id: 'compra', titulo: 'Compra', ir: { rota: '/compras' } },
       { id: 'notas', titulo: 'Anotação', ir: { rota: '/nota/nova?v=mine' } },
     ],
