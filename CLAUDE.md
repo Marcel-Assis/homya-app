@@ -103,6 +103,7 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
 - **Atalhos** (`Atalhos`, `ui/Fichas.tsx`): o que se abre de vez em quando numa seção (Análises, Extrato, Plano no Dinheiro) vira uma
   fileira de fichas com ícone logo abaixo do resumo, no lugar de linhas de menu no fim. Ficha dentro de uma pílula do `Grupo`: `Fichas sobreCartao`.
 - Layout ou navegação novos: prints antes, e aplica só com o ok do Marcel ou do Gus. Cada tela passa pelas 10 heurísticas de Nielsen.
+- **Pedir avaliação nas lojas** (Gus 01/11): só a janela de estrelas do sistema (`expo-store-review`), num momento bom (depois de marcar uma tarefa feita) e pelas regras de `regras/avaliar.ts`; nunca uma janela própria antes ("Gostou do app?"), nunca em troca de pontos ou prêmios (as lojas proíbem). Momento novo de pedir: chame `tarefaFeita` ou uma função irmã em `dados/avaliar.ts`, que respeita os mesmos limites.
 - **Seu perfil pela foto** (Gus 30/10): o perfil, os ajustes, a aparência, a ajuda e a conta moram em Seu perfil (`/voce`), que abre pela
   sua foto no alto de toda aba; o Eu fica só com o que é seu no dia a dia. Linha nova de ajuste ou de conta entra lá, nunca no Eu.
 - **Página ou janela** (Gus 25/10; o padrão completo no documento "Páginas dedicadas: proposta para o app novo"): o que a pessoa
