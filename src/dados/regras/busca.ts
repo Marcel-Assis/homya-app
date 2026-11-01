@@ -38,7 +38,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'projetos', titulo: 'Projetos', onde: 'Tarefas', palavras: 'projeto etapas reforma mudanca obra quarto bebe planejar', ir: { rota: '/tarefas?abrir=projetos' }, parte: 'goals' },
   { id: 'minhaslistas', titulo: 'Minhas listas', onde: 'Eu', palavras: 'minhas listas lista pessoal so eu meu mercado presentes roupas compras privada', ir: { rota: '/eu/listas' } },
   { id: 'notas', titulo: 'Anotações', onde: 'Eu e Casa', palavras: 'anotacoes notas ideias bloco diario lembrete pasta', ir: { rota: '/notas?v=mine' } },
-  { id: 'pontos', titulo: 'Pontos e prêmios', onde: 'Casa', palavras: 'pontos premio loja saldo liga ranking sequencia missao dupla', ir: { rota: '/casa/pontos' }, parte: 'casa' },
+  { id: 'pontos', titulo: 'Pontos e prêmios', onde: 'Casa', palavras: 'pontos premio combinado combinados loja troca saldo liga ranking sequencia missao dupla', ir: { rota: '/casa/pontos' }, parte: 'casa' },
   { id: 'mural', titulo: 'Mural', onde: 'Casa', palavras: 'mural recado comunicado regras combinados', ir: { rota: '/casa/mural' }, parte: 'casa' },
   { id: 'filmes', titulo: 'Filmes', onde: 'Casa', palavras: 'filme filmes sessao cinema assistir nota estrelas serie', ir: { rota: '/casa/filmes' } },
   { id: 'quemfez', titulo: 'Quem fez o quê', onde: 'Casa', palavras: 'quem fez divisao tarefas harmonia tempo gasto em dia', ir: { rota: '/casa/quem-fez' }, parte: 'casa' },

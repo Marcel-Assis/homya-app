@@ -1,11 +1,12 @@
-/* Casa › Pontos e prêmios, uma página (Gus, 25/10; a página "pontos" do PWA): a capa da semana, Semana · Liga · Loja e, no fim, o
+/* Casa › Pontos e prêmios, uma página (Gus, 25/10; a página "pontos" do PWA): a capa da semana, Semana · Liga · Combinados e, no fim, o
    acompanhamento (as semanas que passaram; no Plus, o gráfico e quem mais somou). Semana: a sua sequência, o saldo, a missão em
-   dupla e o que dá pontos. Liga: a posição da casa. Loja: trocar o saldo. A sequência, combinar a missão, as ligas, outra casa da liga,
+   dupla e o que dá pontos. Liga: a posição da casa. Combinados: trocar o saldo pelo que os moradores combinaram (Gus 01/11: "Loja"
+   parecia uma loja de verdade no app; no código e no banco continua loja e reward). A sequência, combinar a missão, as ligas, outra casa da liga,
    o prêmio e a semana passada abrem numa janela. As contas moram em src/dados/regras (ligas.ts e pontos.ts). */
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { CalendarCheck, ChevronRight, Flame, Gift, Pencil, Plus, Shield, Trophy, Users } from 'lucide-react-native';
+import { CalendarCheck, ChevronRight, Flame, Gift, Handshake, Pencil, Plus, Shield, Trophy, Users } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
@@ -60,13 +61,13 @@ function Rotulo({ children }: { children: string }) {
   );
 }
 
-/* a página (Gus, 25/10): a capa da semana, Semana · Liga · Loja e, no fim, o acompanhamento (as semanas que passaram).
+/* a página (Gus, 25/10): a capa da semana, Semana · Liga · Combinados e, no fim, o acompanhamento (as semanas que passaram).
    aba: a seção que abre ("liga" pelo sino da liga, "loja" pelo saldo) */
 export function PaginaPontos() {
   const q = useLocalSearchParams<{ aba?: string }>();
   const ctx = useCtxCasa();
   const { liga, solo } = useJogo();
-  const secoes: [Secao, string][] = [['semana', 'Semana'], ...(liga ? [['liga', 'Liga'] as [Secao, string]] : []), ...(!solo ? [['loja', 'Loja'] as [Secao, string]] : [])];
+  const secoes: [Secao, string][] = [['semana', 'Semana'], ...(liga ? [['liga', 'Liga'] as [Secao, string]] : []), ...(!solo ? [['loja', 'Combinados'] as [Secao, string]] : [])];
   const [sec, setSec] = useState<Secao>('semana');
   useEffect(() => {
     if (q.aba === 'liga' || q.aba === 'loja' || q.aba === 'semana') setSec(q.aba);
@@ -120,7 +121,7 @@ export function PaginaPontos() {
       <Janela aberta={janela === 'casa'} titulo="Casa" aoFechar={fechar}>
         {janela === 'casa' ? <PaginaCasaDaLiga id={casa} /> : null}
       </Janela>
-      <Janela aberta={janela === 'premio'} titulo={premio ? 'Editar prêmio' : 'Novo prêmio'} aoFechar={fechar}>
+      <Janela aberta={janela === 'premio'} titulo={premio ? 'Editar combinado' : 'Novo combinado'} aoFechar={fechar}>
         {janela === 'premio' ? <PaginaPremio key={premio?.id ?? 'novo'} premio={premio} aoPronto={fechar} /> : null}
       </Janela>
       <Janela aberta={janela === 'semana'} titulo="Semana passada" aoFechar={fechar}>
@@ -150,7 +151,7 @@ function SecaoSemana({ ir, aoLoja }: { ir: (j: JanelaDePontos) => void; aoLoja: 
           detalhe={seq?.livres ? `${seq.livres} ${seq.livres === 1 ? 'dia livre guardado' : 'dias livres guardados'}` : 'seguidos fazendo algo'}
           aoTocar={() => ir('sequencia')}
         />
-        {!solo ? <Bloco className="w-[48.25%]" quente rotulo="Saldo" valor={L ? `${L.balance} pts` : semLoja ? '—' : '…'} detalhe={L || !semLoja ? 'para gastar na loja' : 'aparece com internet'} aoTocar={aoLoja} /> : null}
+        {!solo ? <Bloco className="w-[48.25%]" quente rotulo="Saldo" valor={L ? `${L.balance} pts` : semLoja ? '—' : '…'} detalhe={L || !semLoja ? 'para trocar pelo que a casa combinou' : 'aparece com internet'} aoTocar={aoLoja} /> : null}
       </Blocos>
       {!solo && m ? (
         <CartaoDupla ctx={ctx} m={m} cancelar={cancelar} responder={responder} cs={dados.conclusoes} />
@@ -159,7 +160,7 @@ function SecaoSemana({ ir, aoLoja }: { ir: (j: JanelaDePontos) => void; aoLoja: 
           <Linha icone={Users} titulo="Missão em dupla" valor="Combinar" aoTocar={() => ir('dupla')} />
         </Grupo>
       ) : null}
-      <Grupo rotulo="O que dá pontos" nota="Pontos da semana somam para o desafio da semana. O nível é o que você juntou desde o começo e nunca cai; gastar o saldo na loja não mexe nele.">
+      <Grupo rotulo="O que dá pontos" nota="Pontos da semana somam para o desafio da semana. O nível é o que você juntou desde o começo e nunca cai; trocar o saldo por um combinado não mexe nele.">
         <Linha icone={CalendarCheck} titulo="Tarefa feita" valor="10 pts" />
         <Linha icone={Flame} titulo="Feita no prazo" valor="+5 pts" />
         {!solo ? <Linha icone={Users} titulo="Missão em dupla cumprida" valor={`+${DUO_BONUS} pts cada`} /> : null}
@@ -584,7 +585,7 @@ function PaginaSequencia() {
   );
 }
 
-/* ---------- a loja de prêmios ---------- */
+/* ---------- os combinados: o que os moradores combinaram dar em troca do saldo (no banco, a loja de prêmios) ---------- */
 function PaginaLoja({ aoEditar }: { aoEditar: (p: Premio | null) => void }) {
   const ctx = useCtxCasa();
   const { dep } = usePode();
@@ -594,10 +595,10 @@ function PaginaLoja({ aoEditar }: { aoEditar: (p: Premio | null) => void }) {
   if (!ctx) return null;
   if (erro || !L)
     return erro ? (
-      <Vazio icone={Gift} titulo="A loja não abriu" texto="Confira a internet e tente de novo." botao={{ titulo: 'Tentar de novo', aoTocar: () => void recarregar() }} />
+      <Vazio icone={Gift} titulo="Os combinados não abriram" texto="Confira a internet e tente de novo." botao={{ titulo: 'Tentar de novo', aoTocar: () => void recarregar() }} />
     ) : (
       <Texto tom="suave" className="mt-6 text-center">
-        Abrindo a loja…
+        Abrindo os combinados…
       </Texto>
     );
   const adm = !dep,
@@ -618,14 +619,14 @@ function PaginaLoja({ aoEditar }: { aoEditar: (p: Premio | null) => void }) {
     setEnviando(null);
     if (r.erro) return aviso(r.erro);
     const c = r.data;
-    aviso(c?.status === 'ok' ? `Resgatado: “${p.title}”. Aproveite!` : `Pedido enviado: um responsável aprova “${p.title}”`, {
+    aviso(c?.status === 'ok' ? `Trocado: “${p.title}”. Aproveite!` : `Pedido enviado: um responsável aprova “${p.title}”`, {
       desfazer: c?.id ? () => void decidir(c.id, false).then(x => aviso(x.erro ?? 'Pedido desfeito: os pontos voltaram')) : undefined,
     });
   };
   return (
     <>
       <Blocos>
-        <Bloco className="w-full" quente rotulo="Saldo" valor={`${saldo} pts`} detalhe="para gastar na loja. Gastar não tira o seu nível." />
+        <Bloco className="w-full" quente rotulo="Saldo" valor={`${saldo} pts`} detalhe="para trocar pelo que a casa combinou. Trocar não tira o seu nível." />
       </Blocos>
       {decidir_.length || meus.length ? (
         <Grupo rotulo="Pedidos">
@@ -651,8 +652,8 @@ function PaginaLoja({ aoEditar }: { aoEditar: (p: Premio | null) => void }) {
       ) : null}
       {L.rewards.length ? (
         <Grupo
-          rotulo="Prêmios"
-          nota={adm ? 'O seu pedido vale na hora. O de um dependente espera o seu ok; recusado, os pontos voltam.' : 'Um responsável aprova o pedido. Recusado, os pontos voltam.'}>
+          rotulo="Combinados da casa"
+          nota={`Vocês combinam entre si o que vale pontos; nada se compra no app. ${adm ? 'O seu pedido vale na hora. O de um dependente espera o seu ok; recusado, os pontos voltam.' : 'Um responsável aprova o pedido. Recusado, os pontos voltam.'}`}>
           {L.rewards.map(p => (
             <View key={p.id} className="min-h-toque flex-row items-center gap-2 px-4 py-2">
               <View className="flex-1">
@@ -678,15 +679,15 @@ function PaginaLoja({ aoEditar }: { aoEditar: (p: Premio | null) => void }) {
         </Grupo>
       ) : (
         <Vazio
-          icone={Gift}
-          titulo="Nenhum prêmio ainda"
-          texto={adm ? 'Crie o primeiro: algo que a casa topa dar em troca de pontos.' : 'Um responsável cria os prêmios. Enquanto isso, os seus pontos ficam guardados.'}
-          botao={adm ? { titulo: 'Criar prêmio', aoTocar: () => aoEditar(null) } : undefined}
+          icone={Handshake}
+          titulo="Nenhum combinado ainda"
+          texto={adm ? 'Combinem algo que a casa topa dar em troca de pontos, como escolher o filme de sexta. Nada se compra no app.' : 'Um responsável anota o que a casa combinou. Enquanto isso, os seus pontos ficam guardados.'}
+          botao={adm ? { titulo: 'Anotar combinado', aoTocar: () => aoEditar(null) } : undefined}
         />
       )}
-      {adm && L.rewards.length && L.rewards.length < 20 ? <Botao tipo="texto" icone={Plus} titulo="Novo prêmio" className="mb-6 self-start" onPress={() => aoEditar(null)} /> : null}
+      {adm && L.rewards.length && L.rewards.length < 20 ? <Botao tipo="texto" icone={Plus} titulo="Novo combinado" className="mb-6 self-start" onPress={() => aoEditar(null)} /> : null}
       {ultimos.length ? (
-        <Grupo rotulo="Últimos resgates">
+        <Grupo rotulo="Últimas trocas">
           {ultimos.map(c => (
             <Linha key={c.id} titulo={c.title} detalhe={`${nomeDe(ctx, c.user_id)} · ${c.cost} pts`} />
           ))}
@@ -710,25 +711,25 @@ function PaginaPremio({ premio, aoPronto }: { premio: Premio | null; aoPronto: (
   const [enviando, setEnviando] = useState(false);
   const n = Math.round(Number(custo.replace(/\D/g, '')));
   const ok = async () => {
-    if (!titulo.trim()) return setErro({ k: 't', m: 'Escreva o prêmio, como “Pizza no sábado”.' });
+    if (!titulo.trim()) return setErro({ k: 't', m: 'Escreva o combinado, como “Pizza no sábado”.' });
     if (!(n >= 10 && n <= 5000)) return setErro({ k: 'c', m: 'Escolha um preço de 10 a 5000 pontos.' });
     setEnviando(true);
     const r = await salvar({ id: premio?.id, title: titulo.trim().slice(0, 60), cost: n });
     setEnviando(false);
     if (r.erro) return aviso(r.erro);
-    aviso(premio ? 'Prêmio salvo' : 'Prêmio na loja');
+    aviso(premio ? 'Combinado salvo' : 'Combinado anotado');
     aoPronto();
   };
   const del = async () => {
     if (!premio) return;
     const r = await tirar(premio);
-    aviso(r.erro ?? 'Prêmio tirado da loja');
+    aviso(r.erro ?? 'Combinado excluído');
     if (!r.erro) aoPronto();
   };
   return (
     <>
       <Campo
-        rotulo="Prêmio"
+        rotulo="O que a casa combinou"
         value={titulo}
         onChangeText={t => {
           setTitulo(t);
@@ -763,8 +764,8 @@ function PaginaPremio({ premio, aoPronto }: { premio: Premio | null; aoPronto: (
       <Texto estilo="detalhe" tom="suave" className="mb-6 px-2">
         Uma tarefa vale 10 pontos (15 no prazo). 60 pts ≈ 4 tarefas.
       </Texto>
-      <Botao titulo="Salvar prêmio" enviando={enviando} onPress={ok} />
-      {premio ? <Botao tipo="perigo" titulo="Tirar da loja" className="mt-3" onPress={del} /> : null}
+      <Botao titulo="Salvar combinado" enviando={enviando} onPress={ok} />
+      {premio ? <Botao tipo="perigo" titulo="Excluir combinado" className="mt-3" onPress={del} /> : null}
     </>
   );
 }
@@ -822,7 +823,7 @@ function PaginaSemana() {
   );
 }
 
-/* a linha "Pontos e prêmios" da Casa usa o mesmo valor da Loja (rewardsVal do PWA) */
+/* a linha "Pontos e prêmios" da Casa usa o mesmo valor dos Combinados (rewardsVal do PWA) */
 export function useValorDosPontos() {
   const ctx = useCtxCasa();
   const { solo } = useJogo();
