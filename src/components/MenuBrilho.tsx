@@ -56,6 +56,8 @@ const SEM_MAIS = new Set([
   'eu/perfil/titulo',
   'eu/perfil/bordas',
   'eu/plus',
+  'eu/recompensas',
+  'eu/moedas',
   'eu/ajustes/index',
   'eu/ajustes/avisos',
   'eu/ajustes/agenda',
