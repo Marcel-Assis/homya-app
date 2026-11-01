@@ -88,6 +88,8 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
   do celular da pessoa a página abre. O Leitor pede a página da nota no próprio aparelho (`notaPeloCelular` em
   `dados/regras/paginaDaNota.ts`, o mesmo leitor de `supabase/functions/nfce/ler.mjs` do PWA) e só chama a função `nfce` se não der
   (e na web, onde o navegador não deixa ler outro site). Lida no celular, a nota não entra na base comum de preços (`precos_nota`).
+  O campo da janela aceita o link do QR ou o texto copiado da página da nota, sem esperar o erro (`lerColado`): o texto precisa da
+  chave de acesso (vem na página) e o endereço da página que abriu depois do QR, que não tem a chave, explica como copiar o texto.
 - **Histórico e preços (frente de Compras, 25/10):** o cartão "Mercado em outubro" mostra o que saiu, a comparação com o mês
   anterior até o mesmo dia e as barras dos últimos 4 meses com a média; "Ver mais" abre a rosca "Para onde foi o dinheiro" dos
   últimos 30 dias, por produto ou por seção. Em Preços, a busca acha por palavras em qualquer ordem, pela marca e pelo mercado,
@@ -240,14 +242,11 @@ numa WebView com o endereço do homya.app; na web, no endereço aberto, que prec
 o widget do Homya › Hostnames; para testar, `localhost`). Fora da lista, o teste mostra "não vale neste endereço". Cada tentativa
 gasta o token, e o teste volta novo depois de cada envio.
 
-## Cores do app (Seu perfil › Aparência › Cores)
-- A grade **Cores** fica entre o Tema e o Ícone do app: Homya (o padrão, do brand book), Pôr do sol (laranja, framboesa e dourado,
-  com roxo no fundo; inspirado no Instagram) e Noite calma (azul, azul-céu e lavanda, com marinho no fundo; inspirado no Calm),
-  que trocaram a Brasa e o Oceano em 31/10 (os ids `brasa` e `oceano` ficam, para quem já tinha escolhido). Homya é livre; os outros dois, no Grátis com os
-  planos ligados, levam o selo do Plus e abrem o convite (Gus, 26/10). Quem sai do Plus continua com as cores que já tinha. Fica só no aparelho.
-- Cada tema troca as 4 cores do brilho, o destaque e o fundo suave dele, e as cores do gráfico (`TEMAS_COR` em `src/tema/tokens.ts`);
-  barras, anéis, roscas, o sol das capas, o menu, a foto sem imagem e o botão principal seguem sozinhos. No Pôr do sol o texto do botão
-  principal é preto. `__tests__/tokens.test.ts` confere o contraste AA de cada tema nos dois modos.
+## Cor de destaque (Seu perfil › Aparência)
+- Um tema só (Gus 01/11): a pessoa escolhe a cor de destaque, Índigo (padrão), Verde, Rosa, Azul, Violeta ou Grafite (`PALETAS` em `src/tema/tokens.ts`).
+  Cada uma traz a sua família (`FAMILIAS`): Verde com lavanda, azul e ciano; Rosa com ameixa, azul-lavanda e framboesa; Azul com lavanda, ciano e índigo; Violeta com rosa, azul e índigo; Grafite com rosa, azul e lavanda em tons calmos; a luz do alto
+  muda junto. O fundo (branco #FEFCFB no claro, Prussian Blue #0A1128 no escuro) e as cores de estado (feito, atenção, atrasado) não mudam.
+  Os temas Pôr do sol e Noite calma saíram; quem tinha escolhido volta ao padrão. Fica só no aparelho.
 
 ## Ícone do app (Seu perfil › Aparência)
 - A grade **Ícone do app** fica abaixo do Tema: Preto (o padrão do `app.json`, Gus 01/11), Branco, as 6 cores de destaque no branco quente com o brilho do alto (Índigo claro…), as mesmas lisas e a Noite (lilás, azul e violeta),
@@ -464,3 +463,15 @@ qual é (tipo, nome, quem vê) → km do painel (pode pular) → verba do combus
 - **Textos:** Novidades com os lugares de agora (Seu perfil), "Você" no lugar de "Eu" nas escolhas de quem paga, "Dividir a conta" nas
   duas janelas, Dieta com a hora de exemplo de cada refeição, Água com "Tomei um copo".
 
+## Plano sem divisão, meses passados e outro dia no Hoje (01/11)
+
+- **Sem plano do mês** (Gus, 01/11): Plano do mês › Editar (ou a linha Divisão) tem a chave Dividir a renda. Desligada, grava
+  `money_plan.sem = true` (sem migração; a divisão e as partes ficam guardadas para quando voltar), a página mostra "Sem plano do mês",
+  a linha em Dinheiro diz "Nenhum" e a conta deixa de mostrar Parte no plano. Os limites por tipo continuam (`semPlano`, `comSemPlano`).
+- **Preencher meses passados**: em Dinheiro num mês que passou, a capa leva a "Quanto entrou em X" (a renda daquele mês vem
+  primeiro, já ligada), o Novo gasto começa no último dia do mês (`diaDoGastoNovo`) e a Nova conta vem como Uma vez e "Já paga em X"
+  (grava o pagamento no dia do vencimento, com um Desfazer só). No Grátis, os meses antes de `histDesde` seguem no Plus.
+- **Outro dia no Hoje**: os dias da semana do alto se tocam; deslizar troca de semana (4 para cada lado). O dia que passou mostra
+  o que você fez (tarefas, contas que você pagou, hábitos) e o que ficou para fazer; o que vem mostra tarefas (com a próxima vez das
+  que se repetem), compromissos, filmes e as suas contas que vencem, com Nova tarefa e Novo compromisso naquele dia. Regras em
+  `src/dados/regras/diaEscolhido.ts`, tela em `src/components/hoje/DiaEscolhido.tsx`.

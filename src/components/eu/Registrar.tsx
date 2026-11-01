@@ -4,10 +4,10 @@
 import { PreviaPlus } from './Plus';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
-import { Pressable, TextInput, Vibration, View } from 'react-native';
+import { Pressable, Vibration, View } from 'react-native';
 import { Check, ChevronLeft, ChevronRight, Minus, Pause, PiggyBank, Plus, Play, RotateCcw, ShoppingCart, Timer } from 'lucide-react-native';
 
-import { Anel, Barra, Barras, Botao, Campo, Fichas, FioDoAlto, Grupo, Icone, Linha, LinhaItem, Segmentado, Texto, useAviso, useNoTopo } from '@/components/ui';
+import { Anel, Barra, Barras, Botao, Campo, Fichas, FioDoAlto, Grupo, Icone, Linha, LinhaItem, Segmentado, Texto, useAviso, useNoTopo, EntradaDeTexto } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
 import { ICONE_HUMOR } from './IconeHabito';
@@ -679,7 +679,7 @@ function Treino({ g, c, exFixo, aoSair, aoAbrir }: Props & { exFixo?: string; ao
           );
         })}
         <View className="min-h-toque flex-row items-center gap-2 px-4 py-2">
-          <TextInput
+          <EntradaDeTexto
             value={novoEx}
             onChangeText={setNovoEx}
             onSubmitEditing={porExercicio}
@@ -702,7 +702,7 @@ function Treino({ g, c, exFixo, aoSair, aoAbrir }: Props & { exFixo?: string; ao
 function CampoSerie({ valor, aoMudar, rotulo, decimal, erro, largo }: { valor: string; aoMudar: (v: string) => void; rotulo: string; decimal?: boolean; erro?: boolean; largo?: boolean }) {
   const { cores } = useTema();
   return (
-    <TextInput
+    <EntradaDeTexto
       value={valor}
       onChangeText={aoMudar}
       accessibilityLabel={rotulo}

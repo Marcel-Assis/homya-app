@@ -14,6 +14,7 @@ import { Avatar } from '@/components/Avatar';
 import { IconeComodo } from '@/components/casa/IconeComodo';
 import { JanelaComodo, JanelaFaxina, JanelaMeta, JanelaVoto } from '@/components/casa/Janelas';
 import { CapaDaSemana } from '@/components/casa/CapaDaSemana';
+import { CartaoDaLiga } from '@/components/casa/CartaoDaLiga';
 import { EditarLinhasDaCasa, MaisDaCasa } from '@/components/casa/Mais';
 import { Botao, CaixaDoIcone, Capa, Cartao, Cartoes, corDoCartao, DicaUmaVez, Grupo, Icone, Linha, SetaQueGira, Texto, useAviso, useNovoLugar } from '@/components/ui';
 import { useDicas } from '@/dados/dicas';
@@ -99,7 +100,9 @@ export default function Casa() {
         </View>
       }>
       {/* o placar só depois da primeira tarefa feita na casa (avaliação de iniciantes, 30/10): antes, "0 de 50" não diz nada */}
-      {jogo && jogoComecou(ctx) ? <CapaDaSemana ctx={ctx} aoTocar={() => setMeta(true)} /> : null}
+      {jogo && jogoComecou(ctx) ? <CapaDaSemana ctx={ctx} aoTocar={() => setMeta(true)} semLiga /> : null}
+      {/* (Gus, 01/11) a liga num bloco próprio, logo abaixo da capa */}
+      {jogo && jogoComecou(ctx) ? <CartaoDaLiga /> : null}
       {comecar ? (
         <Capa rotulo="Comece por aqui" className="mb-6">
           <Texto estilo="chamada" className="text-capa-texto">
@@ -137,6 +140,7 @@ export default function Casa() {
         <Linha icone={ListChecks} titulo="Tarefas" valor={abertas ? String(abertas) : 'nenhuma'} aoTocar={() => router.navigate({ pathname: '/tarefas', params: { de: 'casa' } })} />
         <Linha icone={Sparkles} titulo="Dia da faxina" valor={fax ? diaFalado(fax.due_date, ctx.hoje) : 'Marcar'} aoTocar={() => setFaxina(true)} />
       </Grupo>
+      <MaisDaCasa />
 
       <Comodos vazio={nova} ctx={ctx} podeCasa={podeCasa} aoAbrir={id => (id === 'novo' ? setComodo(id) : router.navigate({ pathname: '/comodo/[id]', params: { id } }))} />
 
@@ -148,7 +152,7 @@ export default function Casa() {
         </Grupo>
       ) : null}
 
-      <MaisDaCasa />
+      <MaisDaCasa soEditar />
       <PreviaDaSecao secao="casa" acao={comecar ? () => setMontar(true) : varias || !convite ? undefined : convidar} acaoTitulo={comecar ? 'Montar a casa' : undefined} />
       {montar ? <MontarCasa aberta aoFechar={() => setMontar(false)} /> : null}
 

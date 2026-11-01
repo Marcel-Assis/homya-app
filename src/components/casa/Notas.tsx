@@ -94,12 +94,11 @@ export function PaginaNotas() {
   useEffect(() => {
     if (q.v === 'mine' || q.v === 'house') setVisao(q.v);
   }, [q.v]);
-  const varias = dados.membros.length > 1;
   const o = origemDas(q.de);
   const abrir = (n: Nota | null, extra?: { modelo?: string }, sec?: 'vence') =>
     router.push({
       pathname: '/nota/[id]',
-      params: { id: n?.id ?? 'nova', de: o.de, ...(n ? {} : { v: !varias || visao === 'mine' ? 'mine' : 'house' }), ...(extra?.modelo ? { modelo: extra.modelo } : {}), ...(sec ? { sec } : {}) },
+      params: { id: n?.id ?? 'nova', de: o.de, ...(n ? {} : { v: visao === 'mine' ? 'mine' : 'house' }), ...(extra?.modelo ? { modelo: extra.modelo } : {}), ...(sec ? { sec } : {}) },
     });
   return (
     <Tela titulo="Anotações" voltar={[o.nome, o.rota]} aba={o.aba}>
@@ -121,14 +120,13 @@ export function PaginaDaNota() {
   const daMeta = q.meta ? (metas.find(x => x.id === q.meta) ?? null) : null;
   const { dados, eu } = useDados();
   const aviso = useAviso();
-  const varias = dados.membros.length > 1;
   const nova = q.id === 'nova';
   const n0 = nova ? null : (notas.find(n => n.id === q.id) ?? null);
   const inicio = (): Form => {
     if (!nova) return formDe(n0);
-    if (daMeta) return formDe(null, { pasta: pastaDaMeta(daMeta.title), priv: !varias || !!daMeta.private });
+    if (daMeta) return formDe(null, { pasta: pastaDaMeta(daMeta.title), priv: !!daMeta.private });
     const m = q.modelo ? modelosEm(notas, 'all').find(x => x[0] === q.modelo) : null;
-    return formDe(null, m ? { titulo: m[1], texto: m[2], pasta: PASTA_CASA, priv: varias ? m[3] : true } : { priv: !varias || q.v === 'mine' });
+    return formDe(null, m ? { titulo: m[1], texto: m[2], pasta: PASTA_CASA, priv: m[3] } : { priv: q.v === 'mine' });
   };
   const [f, setF] = useState<Form>(inicio);
   const [sec, setSec] = useState<'rem' | 'vence' | 'pasta' | null>(q.sec === 'vence' ? 'vence' : null);
@@ -169,7 +167,7 @@ export function PaginaDaNota() {
     }
     const due = f.vence.trim() ? lerData(f.vence) : null;
     if (f.vence.trim() && !due) return { erro: { k: 'vence', m: 'Escreva a data como 10/03/2027.' } };
-    return { x: { body, folder: f.pasta || null, items: itens.length ? itens : null, private: varias ? f.priv : true, pinned: f.fixada, remind_at: remind, due_on: due } };
+    return { x: { body, folder: f.pasta || null, items: itens.length ? itens : null, private: f.priv, pinned: f.fixada, remind_at: remind, due_on: due } };
   };
   /* grava e diz o que fez; false: ficou um erro na tela. saindo: a página já fechou, o erro vai no aviso */
   const gravar = (como: 'add' | 'fechar' | 'saindo') => {
@@ -264,7 +262,7 @@ function Lista({ visao, setVisao, abrir }: { visao: Visao; setVisao: (v: Visao) 
   const [q, setQ] = useState('');
   const [arq, setArq] = useState(false);
   const varias = dados.membros.length > 1;
-  const v: Visao = varias ? visao : 'all';
+  const v: Visao = visao;
   const xs = useMemo(() => notasVisiveis(notas, v, q), [notas, v, q]);
   const { grupos, arquivadas } = gruposDaLista(xs, notas);
   const modelos = !q.trim() && notas.length ? modelosEm(notas, v) : [];
@@ -275,19 +273,18 @@ function Lista({ visao, setVisao, abrir }: { visao: Visao; setVisao: (v: Visao) 
   const busca = notas.length >= 5 || q;
   return (
     <>
-      {varias ? (
-        <View className="mb-4">
-          <Segmentado
-            rotulo="Quem vê"
-            opcoes={[
-              ['house', 'A casa'],
-              ['mine', 'Só eu'],
-            ]}
-            valor={visao === 'mine' ? 'mine' : 'house'}
-            aoMudar={setVisao}
-          />
-        </View>
-      ) : null}
+      {/* A casa · Só eu sempre à vista, também morando sozinho (Gus 01/11): a da casa fica para quem entrar depois */}
+      <View className="mb-4">
+        <Segmentado
+          rotulo="Quem vê"
+          opcoes={[
+            ['house', 'A casa'],
+            ['mine', 'Só eu'],
+          ]}
+          valor={visao === 'mine' ? 'mine' : 'house'}
+          aoMudar={setVisao}
+        />
+      </View>
       {busca ? <Campo rotulo="Buscar nas anotações" value={q} onChangeText={setQ} placeholder="Senha, receita, CNH…" autoCorrect={false} /> : null}
       {/* criar em linha com +, num grupo só dela, como o Novo hábito do Eu (antes era um botão grande em degradê) */}
       {xs.length ? (
@@ -321,13 +318,13 @@ function Lista({ visao, setVisao, abrir }: { visao: Visao; setVisao: (v: Visao) 
           <>
             <Vazio
               icone={NotebookPen}
-              titulo={varias ? 'Nada da casa ainda' : 'Nenhuma anotação ainda'}
-              texto="Anote o que todos precisam saber, como a senha do Wi-Fi."
+              titulo="Nada da casa ainda"
+              texto={varias ? 'Anote o que todos precisam saber, como a senha do Wi-Fi.' : 'Anote o que todos vão precisar saber, como a senha do Wi-Fi. Quem entrar na casa também vê.'}
               botao={{ titulo: 'Nova anotação', aoTocar: () => abrir(null) }}
             />
             <Fichas
               rotulo="Modelos"
-              opcoes={modelosEm(notas, varias ? 'house' : 'all')
+              opcoes={modelosEm(notas, 'house')
                 .slice(0, 3)
                 .map(m => [m[0], m[1]] as [string, string])}
               valor={null}
@@ -412,7 +409,6 @@ function Edicao({
   const { itens: gravarItens, arquivar, excluir } = useNotas();
   const aviso = useAviso();
   const [novo, setNovo] = useState('');
-  const varias = dados.membros.length > 1;
   const mudarItens = (lista: ItemNota[]) => {
     setF(x => ({ ...x, itens: lista }));
     if (n0) gravarItens(n0, lista); // na anotação já gravada, marcar grava na hora
@@ -436,7 +432,6 @@ function Edicao({
         }}
         maxLength={120}
         placeholder="Título"
-        autoFocus={!n0}
         erro={erro}
       />
       <Campo
@@ -493,11 +488,9 @@ function Edicao({
       ) : (
         <Botao tipo="texto" icone={ListChecks} titulo="Adicionar lista com caixinhas" className="mb-4 self-start" onPress={() => setF(x => ({ ...x, lista: true }))} />
       )}
-      {varias ? (
-        <Grupo>
-          <QuemVe soEu={f.priv} aoMudar={v => setF(x => ({ ...x, priv: v }))} aberta={lin.aberta === 've'} aoAbrir={() => lin.abrir('ve')} />
-        </Grupo>
-      ) : null}
+      <Grupo>
+        <QuemVe soEu={f.priv} aoMudar={v => setF(x => ({ ...x, priv: v }))} aberta={lin.aberta === 've'} aoAbrir={() => lin.abrir('ve')} />
+      </Grupo>
       <Grupo rotulo="Mais opções">
         <Linha icone={Bell} titulo="Lembrete" valor={lembrete} aoTocar={() => ir('rem')} />
         <Linha icone={CalendarClock} titulo="Vence em" valor={vence ? diaDoVence(vence) : 'Nunca'} aoTocar={() => ir('vence')} />

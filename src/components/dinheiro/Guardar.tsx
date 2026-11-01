@@ -296,7 +296,6 @@ function Lancar({ g, m: m0, aoFim }: { g: Objetivo; m: 'in' | 'out'; aoFim: () =
         onChangeText={v => (setValor(v), setErro(null))}
         keyboardType="decimal-pad"
         placeholder="0,00"
-        autoFocus
         erro={erro}
       />
       <Grupo>
@@ -404,7 +403,6 @@ export function FormObjetivo({
         onChangeText={v => (setTitulo(v), setErros(x => ({ ...x, titulo: undefined })))}
         placeholder={tipo === 'debt' ? 'Cartão, empréstimo' : 'Viagem, reserva, carro novo'}
         maxLength={60}
-        autoFocus={!g}
         erro={erros.titulo}
       />
       {g ? null : (

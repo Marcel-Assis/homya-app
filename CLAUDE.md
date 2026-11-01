@@ -20,8 +20,8 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
 - **Cores** (Gus 01/11): a cor de destaque a pessoa escolhe em Aparência (`PALETAS`: Índigo `#545CE7`, Verde `#25A18E`, Rosa `#C96480`; no
   claro o verde e o rosa escurecem e no escuro o índigo clareia, para o AA) e vai no que se toca, no círculo de feito e no nome do alto. Gráfico e assuntos
   em quatro vizinhas do lilás com a mesma força no OKLCH (lilás, rosa, azul, violeta, `grafico-1..4`), para harmonizar; laranja e verde de
-  gráfico saíram (o verde fica só para feito, o vermelho para atrasado). Cada assunto tem a sua cor só no ícone, no círculo e no número
-  (`COR_DO_ASSUNTO`: tarefa lilás, conta azul, mercado rosa, compromisso e hábito violeta), via a prop `cor` de `LinhaItem` e `Linha`. Texto
+  gráfico saíram (o verde fica só para feito, o vermelho para atrasado). Nenhuma seção tem cor própria (Gus 01/11): o ícone e o círculo de
+  todo assunto vão na cor de destaque (`COR_DO_ASSUNTO` aponta tudo para `destaque`, via a prop `cor` de `LinhaItem` e `Linha`); a família fica para gráfico, anel e cartão. Texto
   continua preto ou cinza. O cartão do hábito usa a cor que a pessoa escolheu (`cfg.cor`, `CORES_DO_HABITO`) ou a da sequência (`corDoCartao(i)`);
   o + do cartão em tom sobre tom (fundo suave da cor e o + nela). Avatar sem foto: letra `secondary-foreground` sobre `secondary`.
 - **Contraste AA sempre** (Gus 01/11): texto normal 4,5:1 (inclusive o cinza sobre o brilho do alto), texto grande (o nome do alto, o número do
@@ -38,8 +38,11 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   dentro de um `Grupo`, com o valor à direita; o toque abre as opções ali mesmo, com o ✓, e `useAberta` deixa uma aberta por vez. Dia e hora juntos:
   `LinhasDiaHora` (`casa/Quando.tsx`). Fichas ficam para escolher várias (dias da semana, a ordem da vez) e para atalhos de um toque.
 - **Aparência** (Gus 01/11): o tema (Automático, Claro ou Escuro), a cor de destaque (`EscolherPaleta`) e as Cores do Plus; o daltonismo segue desligado (`TemaProvider`).
-- **Temas de cor** (Gus 26/10): Seu perfil › Aparência › Cores (Homya, Pôr do sol, Noite calma; os dois no Plus). Cada tema troca as 4 cores
-  de brilho, o destaque e as 4 do gráfico; tema novo = uma linha em `TEMAS_COR` (`tokens.ts`), com o AA conferido no teste; nenhuma tela muda.
+- **Um tema só** (Gus 01/11): Pôr do sol e Noite calma saíram. A pessoa troca só a cor de destaque (`PALETAS`), e `coresDe` refaz o app
+  inteiro na família dela (`FAMILIAS`, a receita do Índigo, que o Gus aprovou): a de destaque no botão, no +, na aba aberta, no nome do alto, nas
+  tarefas e no primeiro cartão; as outras 3 do gráfico vizinhas dela no OKLCH (a conta sempre azul); a luz do alto com o creme no meio.
+  Fundos e cores de estado (`success`, `warning`, `destructive`) são iguais em todas; o teste confere. Paleta nova = uma entrada em `PALETAS`,
+  `TROCAS`, `FAMILIAS`, `NOMES_DO_HABITO` e `BRILHO_DO_BOTAO` (hoje: Índigo, Verde, Rosa, Azul, Violeta e Grafite), com o AA conferido em `__tests__/tokens.test.ts`.
 - **Metas** (Gus, 30/10): a meta é uma linha de `goals` com kind 'meta' e as partes em `cfg.partes` (`src/dados/regras/metas.ts`).
   Uma parte liga o que já existe (hábito, projeto, objetivo de Dinheiro) ou cria o novo na aba dele; o % nunca é gravado, sai na hora
   dos registros. Uma palavra por coisa: **meta** é só a da aba Metas; a dos pontos da casa é o **Desafio da semana**. Item que uma meta usa mostra "Faz parte de" abaixo da capa (`FazParteDe`). A meta é uma trilha de passos (Gus 31/10): `cfg.passos` em ordem e `parte.passo`, lidos por `trilhaDaMeta` (passo feito fora da ordem = "Feito antes da hora", o "Você está aqui" no primeiro que falta); modelo novo = uma linha em `PASSOS_DO_MODELO`. O ritmo fica à vista (Gus 31/10): estado e próximo passo por `estadoDaMeta`, o passo de cada parte por `passoDaParte`, o traço do ideal em `Barra marca`; o peso da parte (`peso`, 2 ou ½) entra na média e a conta abre em "Como chegamos a X%". Modelo novo: uma linha em `CATEGORIAS`. Criar meta é sempre em páginas (`PaginaModelo`: nome → até quando → passos → itens → revisão; Gus 31/10); de quem é a meta (Pessoal · Da casa) vem na primeira página e fica à vista na capa e no cartão (`deQuemE`), e a parte já montada segue a data e o "Quem faz" quando a pessoa volta e muda (`seguirAMeta`; Gus 01/11), e a seção abre com a prévia na primeira vez (`PreviaMetas`).
@@ -48,6 +51,18 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   (`ui/Cartao.tsx`; o `Bloco` já desenha por ele) dentro de `Cartoes`: dois por fileira (o que sobra sozinho fica largo), 132 px no mínimo,
   na ordem ícone e nome → número grande na cor do cartão com a unidade em cinza (o toque do dia no canto) → detalhe e barra no pé. Cores em
   sequência por `corDoCartao(i)`. A `Capa` leva o rótulo em maiúsculas no alto pela prop `rotulo`. Nada de cartão desenhado à mão numa tela.
+- **Ligas** (Gus 01/11): bloco completo na Casa logo abaixo do Desafio (`CartaoDaLiga`: escudo, posição, vizinhança e a casa para passar, `rival`),
+  a posição na linha da casa do Hoje e o resultado da semana uma vez (`useResultadoDaLiga`, guardado no aparelho). Brasão (`Escudo`): o cristal
+  facetado na cor do nome da liga numa coroa de louros que enche a cada liga e fecha na Lenda (`fimDaCoroa`), sem número; `liga-0..9`
+  e `faceta-luz`/`faceta-sombra` nos tokens, iguais em todas as paletas, a exceção à família do lilás.
+- **Anúncios do Grátis** (Gus 01/11): um anúncio nativo de uma linha e altura fixa no alto de toda seção e página, logo abaixo do título
+  (`AnuncioDaTela` na `Tela`); nunca em janela, no Criar, nos ajustes do Seu perfil, no Plus nem no Mercado (`lugarDaRota`). Só no
+  celular, no Grátis, com `flags.anuncios`, para responsável e depois de 7 dias (`mostraAnuncio`). O SDK do AdMob ainda não entrou
+  (`SDK_DE_ANUNCIOS`): até lá nada aparece. Nunca dar pontos por anúncio.
+- **Vídeo premiado** (Gus 01/11): a surpresa do dia (Seu perfil › Bordas) enche com o uso só no Plus; no Grátis, só com vídeos
+  (`VIDEOS_DA_SURPRESA`, uma surpresa por dia). A surpresa da casa (Editar casa › Borda) enche com um vídeo por morador por dia e dá
+  as bordas de `MOLDURAS_DO_VIDEO`, que só saem ali; liga, pódio e harmonia continuam só pelo jogo. No Plus o mesmo toque vale sem
+  vídeo; web e dependente não têm vídeo (`modoDoPremio`, `regras/premios.ts`). Vídeo nunca dá pontos.
 - **Use as peças de `src/components/ui`** antes de criar outra; peça nova entra lá e no `index.ts`.
 - **Um caminho para criar por tela** (curadoria 01/11, Gus): tela com o campo de anotar no alto (Compras, outra lista, Filmes) e o Seu
   perfil com os ajustes ficam sem o + flutuante (`SEM_MAIS` em `MenuBrilho.tsx`); o + abre o Criar com os blocos da seção onde a pessoa
@@ -69,6 +84,12 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
 - **O que vem antes do nome numa linha** (ícone, foto, número; Gus 31/10) vai em `CaixaDoIcone` (`ui/Lista.tsx`; o `IconeTile` já usa): 44 px a partir de 8 px da borda,
   como o círculo da `LinhaItem`, para o ícone e o nome ficarem na mesma coluna em todo cartão; o fio entre as linhas começa no nome (`ml-16`). Nada de `w-6` solto.
 - Ícones só do Lucide (`Icone`), traço 2. Toque com pelo menos 44 px. Campo com letra de 17 px. Erro de campo embaixo do campo, nunca em aviso.
+- **Teclado** (Gus 01/11): nenhuma tela ou janela abre com o teclado (sem `autoFocus` ao abrir; a pessoa vê as opções e toca no campo).
+  `autoFocus` só no campo que aparece por um toque (o "Outro", a "Data final", o comentário). Todo campo tem o "Concluir": o `Campo` já põe;
+  `TextInput` solto é `EntradaDeTexto` (`ui/Teclado.tsx`; no iPhone a barra acima do teclado, no Android a tecla ✓ nos campos de uma linha).
+- **Aviso** (`useAviso`) no alto da tela, abaixo da barra de status (Gus 01/11): embaixo ele cobria o botão.
+- **Atalhos** (`Atalhos`, `ui/Fichas.tsx`): o que se abre de vez em quando numa seção (Análises, Extrato, Plano no Dinheiro) vira uma
+  fileira de fichas com ícone logo abaixo do resumo, no lugar de linhas de menu no fim. Ficha dentro de uma pílula do `Grupo`: `Fichas sobreCartao`.
 - Layout ou navegação novos: prints antes, e aplica só com o ok do Marcel ou do Gus. Cada tela passa pelas 10 heurísticas de Nielsen.
 - **Seu perfil pela foto** (Gus 30/10): o perfil, os ajustes, a aparência, a ajuda e a conta moram em Seu perfil (`/voce`), que abre pela
   sua foto no alto de toda aba; o Eu fica só com o que é seu no dia a dia. Linha nova de ajuste ou de conta entra lá, nunca no Eu.

@@ -2,7 +2,7 @@
    quem → quem vê → cômodo → passos; o botão principal no fim dos campos e Excluir embaixo, com Desfazer. Aberta para mudar, salva
    ao fechar ("Salvar" no lugar do X); com erro, fica aberta. A de outra pessoa abre para ler, concluir e marcar os passos. */
 import { useRef, useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Bell, BellPlus, CalendarX, Check, History, ListTree, Sparkles, Circle, Hourglass, Eye, House, Pause, Play, Plus, Repeat, ShoppingCart, Timer, User, X } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
@@ -25,6 +25,7 @@ import {
   Texto,
   type CampoRef,
   useAviso,
+  EntradaDeTexto,
 } from '@/components/ui';
 import { acabou, continuar, iniciar, minutosDe, parar, pausar, segundosNaTarefa, tempoMedio, textoDoTempo, useCronometro } from '@/dados/cronometro';
 import { useCasa } from '@/dados/casa';
@@ -201,7 +202,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
           />
         ) : null}
         <View className="flex-1">
-          <Campo rotulo="O quê" value={f.titulo} onChangeText={v => mudar({ titulo: v })} placeholder="Lavar a louça" maxLength={80} autoFocus={!t} erro={erros.titulo} />
+          <Campo rotulo="O quê" value={f.titulo} onChangeText={v => mudar({ titulo: v })} placeholder="Lavar a louça" maxLength={80} erro={erros.titulo} />
           {escrita ? (
             <Pressable
               accessibilityRole="button"
@@ -1053,7 +1054,7 @@ function Passos({ passos, tarefa, aoMudar, quemOk }: { passos: Passo[]; tarefa: 
         />
       ))}
       <View className="min-h-toque flex-row items-center pl-4 pr-1">
-        <TextInput
+        <EntradaDeTexto
           ref={campo}
           value={texto}
           onChangeText={setTexto}

@@ -1,6 +1,6 @@
 /* Tokens: a lista do Tailwind é a mesma do app, toda paleta tem todas as cores, e o texto sobre a cor de destaque
    passa no contraste AA (4,5:1) nos dois temas e nas 6 paletas. */
-import { CORES, DALTONISMO, PALETAS, coresDe, degradeDe, type Modo, type Paleta } from '../src/tema/tokens';
+import { CORES, DALTONISMO, PALETAS, coresDe, degradeDe, type Cor, type Modo, type Paleta } from '../src/tema/tokens';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { CORES: LISTA_TAILWIND } = require('../src/tema/cores-lista');
 
@@ -38,6 +38,18 @@ describe.each(MODOS)('tema %s', modo => {
 /* AA no resto do tema (Gus 01/11): texto normal 4,5:1, texto grande (o nome do alto, o número do cartão) 3:1, e o que se toca ou
    desenha informação (borda do campo, círculo de marcar, barra, anel, ícone) 3:1 sobre o fundo, o cartão e a trilha */
 const PARES = MODOS.flatMap(m => PALETAS.map(p => [m, p.id] as [Modo, Paleta]));
+/* os brasões das ligas: o cristal e a coroa 3:1 sobre o fundo e o cartão */
+describe.each(MODOS)('brasões das ligas no tema %s', modo => {
+  it('contraste', () => {
+    const c = coresDe(modo, 'indigo');
+    for (let i = 0; i < 10; i++) {
+      const k = `liga-${i}` as Cor;
+      expect(contraste(c[k], c.background)).toBeGreaterThanOrEqual(3);
+      expect(contraste(c[k], c.card)).toBeGreaterThanOrEqual(3);
+    }
+  });
+});
+
 describe.each(PARES)('AA no tema %s, paleta %s', (modo, paleta) => {
   const c = coresDe(modo, paleta);
   const fundos = [c.background, c.card, c.capa];

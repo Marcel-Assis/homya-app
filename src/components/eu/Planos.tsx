@@ -2,6 +2,7 @@
    Anual, com quanto economiza); um cartão só, o Homya Plus de quem assina, em todas as casas dela (Gus, 25/10); o que o Grátis tem; as perguntas. No celular, a assinatura é pela
    loja (src/dados/loja.ts): o preço vem da loja, o botão compra, e embaixo ficam Restaurar compras, Gerenciar assinatura e a
    frase da renovação, como a Apple e a Play pedem. Sem a loja (site, Expo Go), "Testar 7 dias grátis" só anota o interesse. */
+import { useAnuncios } from '@/dados/anuncios';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { Check, ChevronDown, Sparkles } from 'lucide-react-native';
@@ -14,7 +15,7 @@ import { nivelDaLoja, pacoteDe, precoDaLoja, temTeste, type Periodo } from '@/da
 import { usePerfil } from '@/dados/perfil';
 import { medir } from '@/dados/uso';
 import { portaDoPlus } from '@/dados/uso-regras';
-import { economiaDoAnual, PLAN_FAQ, PLAN_GRATIS, PLAN_MONEY, PLAN_NAME, PLAN_PITCH, PLAN_PLUS, PLAN_TRIAL, type Nivel } from '@/dados/regras/planos';
+import { economiaDoAnual, PLAN_FAQ, PLAN_GRATIS, PLAN_MONEY, PLAN_NAME, PLAN_COM_ANUNCIOS, PLAN_PITCH, PLAN_PLUS, PLAN_SEM_ANUNCIOS, PLAN_TRIAL, type Nivel } from '@/dados/regras/planos';
 import { brl } from '@/lib/datas';
 
 /* a janela, para quem bate numa trava (Ver com o Plus) e volta para onde estava */
@@ -30,6 +31,7 @@ export function JanelaPlanos({ aberta, motivo, aoFechar }: { aberta: boolean; mo
 export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motivo?: string; aoFim: () => void }) {
   const aoFechar = aoFim;
   const { plano } = usePerfil();
+  const { mostra: anuncios } = useAnuncios();
   const aviso = useAviso();
   const [per, setPer] = useState<Periodo>('mes');
   const [faq, setFaq] = useState<number | null>(null);
@@ -119,7 +121,7 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
               <Texto estilo="detalhe" tom="suave" className="mb-3">
                 {per === 'ano' ? `${PLAN_PITCH} · −${economiaDoAnual()}% no ano` : PLAN_PITCH}
               </Texto>
-              {PLAN_PLUS.map(x => (
+              {(anuncios ? [PLAN_SEM_ANUNCIOS, ...PLAN_PLUS] : PLAN_PLUS).map(x => (
                 <View key={x} className="flex-row items-center gap-2 py-1">
                   <Icone icone={Check} tamanho={16} cor="success" />
                   <Texto estilo="detalhe" className="flex-1">
@@ -161,7 +163,7 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
 
       <Grupo rotulo="No Grátis" nota="Nada some: no limite, você só não cria mais.">
         <View className="px-4 py-2">
-          {PLAN_GRATIS.map(x => (
+          {(anuncios ? [...PLAN_GRATIS, PLAN_COM_ANUNCIOS] : PLAN_GRATIS).map(x => (
             <Texto key={x} estilo="detalhe" tom="suave" className="py-1">
               {x}
             </Texto>

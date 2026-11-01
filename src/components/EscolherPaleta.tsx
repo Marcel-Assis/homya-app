@@ -10,7 +10,7 @@ import { Texto } from './ui/Texto';
 export function EscolherPaleta() {
   const { paleta, setPaleta, modo } = useTema();
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel="Cor de destaque" className="flex-row px-2 py-3">
+    <View accessibilityRole="radiogroup" accessibilityLabel="Cor de destaque" className="flex-row flex-wrap px-2 py-3">
       {PALETAS.map(p => {
         const sel = p.id === paleta;
         return (

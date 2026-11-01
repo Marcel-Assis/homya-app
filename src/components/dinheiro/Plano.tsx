@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { Botao, Campo, Fichas, Grupo, Janela, Linha, Segmentado, Texto, useAviso } from '@/components/ui';
+import { Botao, Campo, Fichas, Grupo, Janela, Linha, LinhaChave, Segmentado, Texto, useAviso } from '@/components/ui';
 import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { lerValor } from '@/dados/regras/compras';
@@ -13,6 +13,7 @@ import {
   comDivisao,
   comLimite,
   comParte,
+  comSemPlano,
   configDoPlano,
   DIVISOES,
   divisaoOk,
@@ -20,6 +21,7 @@ import {
   limitesDoPlano,
   PARTES,
   parteDoTipo,
+  semPlano,
   TIPOS_CONTA,
   type Parte,
 } from '@/dados/regras/plano';
@@ -44,10 +46,10 @@ function Nota({ children }: { children: string }) {
 const nomeDaParte = (g: Parte) => PARTES.find(x => x[0] === g)![1];
 export const nomeNoPlano = (c: string) => (c === 'Carro' ? 'Carro' : nomeDoTipo(c));
 
-/* ---------- a divisão da renda ---------- */
+/* ---------- o plano: dividir a renda (ou não) e em quanto ---------- */
 export function JanelaDivisao({ aberta, renda, soVer, aoFechar }: { aberta: boolean; renda: number; soVer: boolean; aoFechar: () => void }) {
   return (
-    <Janela aberta={aberta} titulo="Divisão da renda" aoFechar={aoFechar}>
+    <Janela aberta={aberta} titulo="Plano do mês" aoFechar={aoFechar}>
       {aberta ? <Divisao renda={renda} soVer={soVer} aoFechar={aoFechar} /> : null}
     </Janela>
   );
@@ -58,6 +60,8 @@ function Divisao({ renda, soVer, aoFechar }: { renda: number; soVer: boolean; ao
   const aviso = useAviso();
   const p0 = configDoPlano(dados.planoDinheiro).p,
     i0 = DIVISOES.findIndex(r => r.join() === p0.join());
+  /* Dividir a renda desligado = sem plano (Gus, 01/11): a casa que não quer partes não precisa de nenhuma */
+  const [dividir, setDividir] = useState(!semPlano(dados.planoDinheiro));
   const [r, setR] = useState(i0 < 0 ? 'x' : String(i0));
   const [campos, setCampos] = useState(p0.map(String));
   const [erro, setErro] = useState<string>();
@@ -66,19 +70,47 @@ function Divisao({ renda, soVer, aoFechar }: { renda: number; soVer: boolean; ao
   const opcoes: [string, string][] = [...DIVISOES.map((x, i) => [String(i), divisaoTxt(x)] as [string, string]), ['x', 'Outra']];
 
   const salvar = () => {
+    if (!dividir) {
+      aoFechar();
+      if (semPlano(dados.planoDinheiro)) return;
+      return aviso('Sem plano do mês', {
+        desfazer: gravarPlano(comSemPlano(dados.planoDinheiro)),
+      });
+    }
     const novo = r === 'x' ? campos.map(v => parseInt(v.trim(), 10)) : DIVISOES[+r];
     if (!divisaoOk(novo)) return setErro('As três partes têm que somar 100%.');
     aoFechar();
-    aviso(`Divisão da renda: ${divisaoTxt(novo)}`, { desfazer: gravarPlano(comDivisao(dados.planoDinheiro, novo)) });
+    aviso(`Plano do mês: ${divisaoTxt(novo)}`, {
+      desfazer: gravarPlano(comDivisao(dados.planoDinheiro, novo)),
+    });
   };
+  if (soVer && !dividir)
+    return (
+      <View>
+        <Nota>A casa está sem plano do mês: o Dinheiro mostra o que entra e o que sai, sem dividir a renda. Quem muda é um responsável pela casa.</Nota>
+      </View>
+    );
   return (
     <View>
       {soVer ? null : (
+        <>
+          <Grupo>
+            <LinhaChave titulo="Dividir a renda" ligado={dividir} aoMudar={v => (setDividir(v), setErro(undefined))} />
+          </Grupo>
+          <Nota>
+            {dividir
+              ? 'A renda do mês se divide em essencial, desejos e guardar, e o Homya mostra quanto ainda cabe em cada parte.'
+              : 'Sem plano: o Dinheiro mostra o que entra e o que sai, sem dividir a renda. Os limites por tipo continuam valendo.'}
+          </Nota>
+        </>
+      )}
+      {!dividir ? <Botao titulo="Salvar" onPress={salvar} /> : null}
+      {!dividir ? null : soVer ? null : (
         <View className="mb-5">
           <Segmentado rotulo="Divisão" opcoes={opcoes} valor={r} aoMudar={v => (setR(v), setErro(undefined))} />
         </View>
       )}
-      {r === 'x' && !soVer ? (
+      {dividir && r === 'x' && !soVer ? (
         <>
           <View className="flex-row gap-3">
             {PARTES.map(([g, nome], i) => (
@@ -98,17 +130,21 @@ function Divisao({ renda, soVer, aoFechar }: { renda: number; soVer: boolean; ao
           {!erro ? <Nota>{soma === 100 ? 'Soma 100%.' : `Soma ${soma}%: tem que dar 100%.`}</Nota> : null}
         </>
       ) : null}
-      <Grupo>
-        {PARTES.map(([g, nome, ex], i) => (
-          <Linha key={g} titulo={`${nome} · ${p[i]}%`} detalhe={ex} valor={renda ? brl(centavos((renda * p[i]) / 100)) : undefined} />
-        ))}
-      </Grupo>
-      <Nota>
-        {soVer
-          ? 'Quem muda a divisão é um responsável pela casa.'
-          : '50/30/20 é o ponto de partida mais comum. Com o aluguel alto, 60/30/10 ou 70/20/10 ficam mais perto da realidade; o importante é guardar todo mês.'}
-      </Nota>
-      {soVer ? null : <Botao titulo="Salvar divisão" onPress={salvar} />}
+      {dividir ? (
+        <>
+          <Grupo>
+            {PARTES.map(([g, nome, ex], i) => (
+              <Linha key={g} titulo={`${nome} · ${p[i]}%`} detalhe={ex} valor={renda ? brl(centavos((renda * p[i]) / 100)) : undefined} />
+            ))}
+          </Grupo>
+          <Nota>
+            {soVer
+              ? 'Quem muda a divisão é um responsável pela casa.'
+              : '50/30/20 é o ponto de partida mais comum. Com o aluguel alto, 60/30/10 ou 70/20/10 ficam mais perto da realidade; o importante é guardar todo mês.'}
+          </Nota>
+          {soVer ? null : <Botao titulo="Salvar" onPress={salvar} />}
+        </>
+      ) : null}
     </View>
   );
 }
@@ -131,7 +167,9 @@ export function JanelaParte({ tipo, aoFechar }: { tipo: string | null; aoFechar:
             aoMudar={v => {
               if (v === g) return aoFechar();
               aoFechar();
-              aviso(`${nomeNoPlano(tipo)} agora entra em ${nomeDaParte(v)}`, { desfazer: gravarPlano(comParte(dados.planoDinheiro, tipo, v)) });
+              aviso(`${nomeNoPlano(tipo)} agora entra em ${nomeDaParte(v)}`, {
+                desfazer: gravarPlano(comParte(dados.planoDinheiro, tipo, v)),
+              });
             }}
           />
           <Nota>{`${PARTES.find(x => x[0] === g)![2]}. Vale para todos os meses e para a casa toda.`}</Nota>
@@ -176,7 +214,9 @@ function Limite({ tipo, k, vista, aoFechar }: { tipo: string | null; k: string; 
     setErros(e);
     if (e.c || e.v) return;
     aoFechar();
-    aviso(`Limite de ${nomeNoPlano(c!)}: ${brl(v as number)} por mês`, { desfazer: gravarPlano(comLimite(dados.planoDinheiro, c!, v as number)) });
+    aviso(`Limite de ${nomeNoPlano(c!)}: ${brl(v as number)} por mês`, {
+      desfazer: gravarPlano(comLimite(dados.planoDinheiro, c!, v as number)),
+    });
   };
   return (
     <View>
@@ -198,7 +238,6 @@ function Limite({ tipo, k, vista, aoFechar }: { tipo: string | null; k: string; 
         onChangeText={v => (setValor(v), setErros(x => ({ ...x, v: undefined })))}
         keyboardType="decimal-pad"
         placeholder="0,00"
-        autoFocus={!!tipo}
         erro={erros.v}
         aviso={!erros.v && (lerValor(valor) ?? 99) < 5 && lerValor(valor) !== null ? 'Abaixo de R$ 5: confira a vírgula (180 é R$ 180,00; 1,80 é R$ 1,80).' : undefined}
       />
@@ -211,11 +250,12 @@ function Limite({ tipo, k, vista, aoFechar }: { tipo: string | null; k: string; 
           className="mt-2"
           onPress={() => {
             aoFechar();
-            aviso(`Limite de ${nomeNoPlano(tipo)} tirado`, { desfazer: gravarPlano(comLimite(dados.planoDinheiro, tipo, 0)) });
+            aviso(`Limite de ${nomeNoPlano(tipo)} tirado`, {
+              desfazer: gravarPlano(comLimite(dados.planoDinheiro, tipo, 0)),
+            });
           }}
         />
       ) : null}
     </View>
   );
 }
-
