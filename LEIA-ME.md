@@ -340,6 +340,14 @@ qual é (tipo, nome, quem vê) → km do painel (pode pular) → verba do combus
 (troca de óleo e revisão marcadas, meses e km de costume) → resumo e Cadastrar. Grava no fim (`cadastrar` com a verba, `anotarKm`,
 `novoItem`) com um Desfazer só. Mudar depois continua na janela de um passo (`JanelaCadastro`). Regras em `regras/cadastrarCarro.ts`.
 
+## Moedas do Plus (Seu perfil › Recompensas, 01/11)
+Quem paga o Plus junta moedas por usar o app: dia ativo 5, semana completa 15, Desafio da semana 20, 1.000 pts da casa no mês 50,
+sequência de 30, 100 e 365 dias 100, 300 e 1.000. Teto de 400 por mês, a liberar por 7 dias, validade de 12 meses. Troca por cupons
+de parceiros, doação e vales (estoque por mês, um vale a cada 3 meses). A conta mora no banco (v170): a madrugada conta o dia de
+ontem e a troca confere o saldo; o app só mostra (`dados/moedas.ts`, `regras/moedas.ts`). Os códigos de cupom e de vale entram
+pelo SQL em `private.coin_codes`, e o item aparece quando `coin_catalog.active` liga. A linha no Seu perfil acende com
+`MOEDAS_LIGADAS`, depois da v170 aplicada.
+
 ## Pastas
 
 | Pasta | O que tem |

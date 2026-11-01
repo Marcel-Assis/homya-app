@@ -56,13 +56,14 @@ export function acha(q: string, texto: string) {
 }
 
 /* ---------- "Como faço…": o caminho até lá e o toque que abre ---------- */
-export type Ir = '/' | '/eu' | '/voce' | '/casa' | '/casa?abrir=convite' | '/dinheiro' | '/compras' | '/tarefas' | '/carro' | '/historico' | '/analises' | '/eu/ajustes' | '/eu/ajustes/pausa' | '/eu/ajustes/agenda' | '/eu/aparencia' | '/eu/casas';
+export type Ir = '/' | '/eu' | '/voce' | '/casa' | '/casa?abrir=convite' | '/dinheiro' | '/compras' | '/tarefas' | '/carro' | '/historico' | '/analises' | '/eu/ajustes' | '/eu/ajustes/pausa' | '/eu/ajustes/agenda' | '/eu/aparencia' | '/eu/casas' | '/eu/recompensas';
 export type ComoFaco = { id: string; t: string; onde: string; passos: string; ir?: Ir; kw?: string };
 
 export const COMO_FACO: ComoFaco[] = [
   { id: 'anotar', t: 'Anotar uma compra, conta ou tarefa', onde: 'o + do menu', passos: 'Toque no + do meio do menu e escreva, por exemplo, "leite, luz dia 10, lixo terça". O Homya separa cada parte e mostra o que entendeu antes de gravar.', ir: '/', kw: 'criar novo adicionar' },
   { id: 'mudou', t: 'Achar o que mudou de lugar desde o site', onde: 'Hoje', passos: 'Tarefas ficam no Hoje, em Suas tarefas, e na Casa. Compras ficam na Casa, em Lista de compras. Hábitos ficam no Eu. O Anotar virou o botão +. Perfil, ajustes e ajuda ficam na sua foto, no alto.', ir: '/', kw: 'site antigo homya.app sumiu onde foi parar aba mudou lugar tarefas compras habitos perfil' },
   { id: 'tarefas', t: 'Ver todas as minhas tarefas', onde: 'Hoje › Suas tarefas, ou Casa › Tarefas', passos: 'No Hoje, toque em Suas tarefas. Na Casa, a linha Tarefas mostra as de todos. Lá dá para ver por Lista, Dia, Semana ou Mês.', ir: '/tarefas', kw: 'aba lista afazeres semana mes calendario' },
+  { id: 'moedas', t: 'Ganhar e trocar moedas', onde: 'Seu perfil › Recompensas', passos: 'No Homya Plus, cada dia organizado vale moedas, contadas de madrugada. Toque na sua foto e em Recompensas: veja o saldo, escolha um item como objetivo e troque quando chegar lá. Como ganhar moedas mostra cada regra e o limite do mês.', ir: '/eu/recompensas', kw: 'moedas recompensas premios cupom vale trocar ganhar pontos plus' },
   { id: 'avaliar', t: 'Avaliar o Homya na loja', onde: 'Seu perfil', passos: 'Toque na sua foto, no alto, e em Avaliar o Homya. A loja do seu celular abre para você dar as estrelas e escrever.', ir: '/voce', kw: 'avaliacao estrelas nota review app store play store recomendar' },
   { id: 'concluir', t: 'Marcar uma tarefa como feita', onde: 'Hoje', passos: 'No Hoje, toque no círculo da linha. Errou? Toque em Desfazer no aviso que aparece embaixo.', ir: '/', kw: 'feito concluir terminar' },
   { id: 'pagar', t: 'Pagar uma conta', onde: 'Hoje ou Dinheiro', passos: 'No Hoje, toque no círculo da conta que vence. Em Dinheiro, abra a conta e toque em Pagar.', ir: '/dinheiro', kw: 'paguei boleto' },
@@ -184,6 +185,8 @@ export const FAQ: Assunto[] = [
   {
     t: 'Pontos e ranking',
     qs: [
+      ['Como ganho moedas?', 'As moedas são do Homya Plus e são suas. Cada dia com uma tarefa feita ou um hábito marcado vale 5; a semana com 5 dias ativos, 15; o Desafio da semana da casa, 20; 1.000 pts da casa no mês, 50; e 30, 100 e 365 dias seguidos valem 100, 300 e 1.000. O máximo é 400 por mês. Tudo está em Seu perfil › Recompensas › Como ganhar moedas.'],
+      ['Quando posso usar as moedas?', 'Elas são contadas de madrugada, pelo dia anterior, e ficam a liberar por 7 dias. Depois disso, troque em Seu perfil › Recompensas por cupons, doação ou vales (os vales têm estoque por mês e saem um a cada 3 meses). Cada moeda vale 12 meses; se cancelar o Plus, o saldo fica guardado. Vídeo e anúncio não dão moedas, e elas não passam para outra pessoa.'],
       ['Como funcionam os pontos?', 'Cada tarefa feita vale pontos para você e para o desafio da semana da casa. O nível é o que você juntou desde o começo e nunca cai. Na Casa, Pontos e prêmios mostra a liga, a missão em dupla e a loja de prêmios.'],
       ['Não quero pontos. Dá para desligar?', 'Dá. Em Seu perfil › Ajustes › O que você usa, desligue Pontos e ranking. Some só para você, e o Homya fica uma lista calma.'],
     ],

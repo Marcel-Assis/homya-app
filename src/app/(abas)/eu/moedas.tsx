@@ -1,52 +1,70 @@
 /* Recompensas › Como ganhar moedas (Gus 01/11: "os detalhes de ganho/limite de moedas devem estar claros pro usuário"): o teto do
-   mês na capa; um cartão por regra, com quanto vale, o limite e quanto falta; o que não conta; e as regras gerais (a liberar,
-   validade, cancelar o Plus) com o regulamento no fim. PROTÓTIPO: o andamento vem do EXEMPLO de regras/moedas.ts. */
+   mês na capa; um cartão por regra, com quanto vale e quanto falta; como cada uma conta; o que não conta; e as regras gerais
+   (a liberar, validade, cancelar o Plus). As regras são as mesmas do banco (v170); o andamento vem de coin_state. */
 import { View } from 'react-native';
-import { CalendarCheck, CalendarDays, FileText, Flame, Trophy, UserPlus } from 'lucide-react-native';
+import { CalendarCheck, CalendarDays, Flame, Trophy } from 'lucide-react-native';
 
 import { Barra, Capa, Cartao, Cartoes, Divisoria, Grupo, Linha, Texto } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { corDoCartao } from '@/components/ui/Cartao';
-import { DIAS_A_LIBERAR, EXEMPLO, MESES_DE_VALIDADE, NAO_CONTA, REGRAS_DAS_MOEDAS, TETO_DO_MES } from '@/dados/regras/moedas';
+import { useMoedas } from '@/dados/moedas';
+import { usePerfil } from '@/dados/perfil';
+import {
+  DIAS_A_LIBERAR,
+  MESES_DE_VALIDADE,
+  NAO_CONTA,
+  REGRAS_DAS_MOEDAS,
+  TETO_DO_MES,
+  andamento,
+  estadoDoExemplo,
+  fraseDoTeto,
+  type ChaveDaRegra,
+} from '@/dados/regras/moedas';
 
-const ICONE: Record<string, typeof Flame> = { dia: CalendarCheck, semana: CalendarDays, desafio: Trophy, mes: Trophy, sequencia: Flame, indicacao: UserPlus };
+const ICONE: Record<ChaveDaRegra, typeof Flame> = { dia: CalendarCheck, semana: CalendarDays, desafio: Trophy, mes: Trophy, sequencia: Flame };
 
 export default function ComoGanhar() {
-  const E = EXEMPLO;
-  const falta = TETO_DO_MES - E.noMes;
+  const { plano } = usePerfil();
+  const { estado } = useMoedas();
+  /* no Grátis, as regras aparecem com o exemplo: a página explica o que o Plus dá */
+  const E = plano === 'plus' ? estado : estadoDoExemplo();
+  const noMes = E?.noMes ?? 0;
   return (
     <Tela titulo="Como ganhar moedas" tituloBarra="Como ganhar" voltar={['Recompensas', '/eu/recompensas']}>
       <Capa rotulo="Neste mês" className="mb-6">
         <View className="flex-row items-baseline gap-2">
-          <Texto estilo="tituloGrande">{E.noMes}</Texto>
+          <Texto estilo="tituloGrande">{noMes}</Texto>
           <Texto tom="suave">de {TETO_DO_MES} moedas</Texto>
         </View>
         <View className="my-3">
-          <Barra pct={E.noMes / TETO_DO_MES} rotulo={`${E.noMes} de ${TETO_DO_MES} moedas neste mês`} />
+          <Barra pct={noMes / TETO_DO_MES} rotulo={`${noMes} de ${TETO_DO_MES} moedas neste mês`} />
         </View>
         <Texto estilo="detalhe" tom="suave">
-          {falta > 0 ? `Ainda dá para ganhar ${falta} este mês. O máximo é ${TETO_DO_MES} e volta no dia 1.` : 'Você chegou ao máximo do mês. Volta no dia 1.'}
+          {fraseDoTeto(noMes)}
         </Texto>
       </Capa>
 
       <Divisoria titulo="Como ganhar" />
       <Cartoes className="mb-6">
-        {REGRAS_DAS_MOEDAS.map((r, i) => (
-          <Cartao
-            key={r.k}
-            nome={r.curto}
-            icone={ICONE[r.k]}
-            cor={corDoCartao(i)}
-            numero={`+${r.moedas}`}
-            unidade={r.por}
-            pct={E.pct[r.k]}
-            rotuloBarra={E.progresso[r.k]}
-            detalhe={E.progresso[r.k]}
-          />
-        ))}
+        {REGRAS_DAS_MOEDAS.map((r, i) => {
+          const a = E ? andamento(r.k, E) : null;
+          return (
+            <Cartao
+              key={r.k}
+              nome={r.curto}
+              icone={ICONE[r.k]}
+              cor={corDoCartao(i)}
+              numero={`+${r.moedas}`}
+              unidade={r.por}
+              pct={a?.pct}
+              rotuloBarra={a?.texto}
+              detalhe={a?.texto}
+            />
+          );
+        })}
       </Cartoes>
 
-      <Grupo rotulo="Como cada uma conta" nota="Sequência: 100 aos 30 dias, 300 aos 100 e 1.000 aos 365. Indicação: quando quem você convidou assina, até 10 por ano.">
+      <Grupo rotulo="Como cada uma conta" nota="As moedas são contadas uma vez por dia, de madrugada, pelo que ficou feito no dia anterior.">
         {REGRAS_DAS_MOEDAS.map(r => (
           <Linha key={r.k} titulo={r.nome} detalhe={r.como} />
         ))}
@@ -63,8 +81,8 @@ export default function ComoGanhar() {
       <Grupo junto rotulo="Regras" nota="Toda mudança nas regras ou nos preços é avisada no sino 30 dias antes, e o que você já ganhou fica.">
         <Linha titulo="A liberar" valor={`${DIAS_A_LIBERAR} dias`} />
         <Linha titulo="Validade" valor={`${MESES_DE_VALIDADE} meses`} />
+        <Linha titulo="Teto do mês" valor={`${TETO_DO_MES} moedas`} />
         <Linha titulo="Se cancelar o Plus" valor="o saldo fica guardado" />
-        <Linha icone={FileText} titulo="Regulamento completo" aoTocar={() => {}} />
       </Grupo>
     </Tela>
   );
