@@ -63,6 +63,9 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   (`VIDEOS_DA_SURPRESA`, uma surpresa por dia). A surpresa da casa (Editar casa › Borda) enche com um vídeo por morador por dia e dá
   as bordas de `MOLDURAS_DO_VIDEO`, que só saem ali; liga, pódio e harmonia continuam só pelo jogo. No Plus o mesmo toque vale sem
   vídeo; web e dependente não têm vídeo (`modoDoPremio`, `regras/premios.ts`). Vídeo nunca dá pontos.
+- **Chaves do admin** (`src/dados/chavesDoAdmin.ts`, só para `ADMINS_DE_TESTE`, no grupo "Só para o admin" de Seu perfil): "Ver anúncios neste
+  aparelho" (os blocos de teste do Google) e "Liberar tudo" (Gus 01/11: todas as bordas, títulos e enfeites da casa; `tudo` em `CtxPerfil` e
+  `Liberados`; o banco deixa por `private.enfeites_livres`, v167, separado de `app_admins`). Chave nova do admin: um `chaveDoAdmin` ali.
 - **Use as peças de `src/components/ui`** antes de criar outra; peça nova entra lá e no `index.ts`.
 - **Um caminho para criar por tela** (curadoria 01/11, Gus): tela com o campo de anotar no alto (Compras, outra lista, Filmes) e o Seu
   perfil com os ajustes ficam sem o + flutuante (`SEM_MAIS` em `MenuBrilho.tsx`); o + abre o Criar com os blocos da seção onde a pessoa

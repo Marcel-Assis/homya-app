@@ -2,6 +2,7 @@
    gravação do emoji, do nome, do título, da borda e das ligas (households, pela fila, com Desfazer). */
 import { useCallback, useEffect, useState } from 'react';
 
+import { useLiberarTudo } from './chavesDoAdmin';
 import { useDados } from './dados';
 import { gravarLinha } from './fila';
 import { mudancasDaCasa, type CasaEditada, type Liberados } from './regras/editarCasa';
@@ -9,6 +10,7 @@ import { supabase } from './supabase';
 
 export function useLiberados(aberta: boolean): Liberados {
   const { dados, casaId } = useDados();
+  const tudo = useLiberarTudo().ligado;
   const [x, setX] = useState<{ titulos: string[]; itens: string[] }>({ titulos: ['h0'], itens: [] });
   useEffect(() => {
     if (!aberta || !casaId) return;
@@ -28,7 +30,7 @@ export function useLiberados(aberta: boolean): Liberados {
     };
   }, [aberta, casaId]);
   const c = dados.casa;
-  return { ...x, harmonia: c.harmonia, liga: c.liga, ligaMelhor: c.ligaMelhor, publica: c.ligaPublica };
+  return { ...x, harmonia: c.harmonia, liga: c.liga, ligaMelhor: c.ligaMelhor, publica: c.ligaPublica, tudo };
 }
 
 const COL: Record<string, string> = { avatar: 'avatar', name: 'nome', house_title: 'titulo', frame: 'moldura', rank_public: 'ligaPublica' };

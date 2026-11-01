@@ -119,7 +119,10 @@ export type CtxPerfil = {
   usos: { dia: string; parte: string }[];
   /* as contas pagas (o selo Conta paga: vale o maior entre o banco e o carregado) */
   pagamentos?: { paid_by?: string | null; paid?: boolean | null }[];
+  /* o admin com "Liberar tudo" ligado (Seu perfil): todas as bordas e títulos dele valem */
+  tudo?: boolean;
 };
+const tudoDe = (c: CtxPerfil, uid: string) => !!c.tudo && uid === c.eu;
 
 export function nivelDe(total: number) {
   let i = 0;
@@ -194,12 +197,13 @@ export function selos(c: CtxPerfil, uid: string) {
 export type Titulo = { nome: string; on: boolean; como: string; selo?: boolean };
 export function titulos(c: CtxPerfil, uid: string): Titulo[] {
   const n = nivel(c, uid).n,
-    st = membro(c, uid)?.steps_stage || 0;
+    st = membro(c, uid)?.steps_stage || 0,
+    t = tudoDe(c, uid);
   return [
-    ...LEVELS.map(([, nome], i) => ({ nome, on: i < n, como: `Nível ${i + 1}` })),
-    ...selos(c, uid).map(b => ({ nome: b.nome, on: b.on, como: b.como, selo: true })),
-    { nome: STEP_TITLE, on: st >= 1, como: 'Terminar o Próximo passo', selo: true },
-    { nome: STAGE3_TITLE, on: st >= 3, como: 'Usar o dia a dia: tarefas, compras, contas e mural', selo: true },
+    ...LEVELS.map(([, nome], i) => ({ nome, on: t || i < n, como: `Nível ${i + 1}` })),
+    ...selos(c, uid).map(b => ({ nome: b.nome, on: t || b.on, como: b.como, selo: true })),
+    { nome: STEP_TITLE, on: t || st >= 1, como: 'Terminar o Próximo passo', selo: true },
+    { nome: STAGE3_TITLE, on: t || st >= 3, como: 'Usar o dia a dia: tarefas, compras, contas e mural', selo: true },
   ];
 }
 /* o título em uso: o escolhido (se ainda liberado) ou o do nível */
@@ -212,6 +216,7 @@ export const nomeDaBorda = (k: number) =>
   k === STEP_BORDER ? 'Estreia' : k === STAGE4_BORDER ? 'Aurora boreal' : seqBorderOf(k)?.[1] || giftOf(k)?.[1] || BORDERS[k - 1] || BORDERS[0];
 export function bordaLiberada(c: CtxPerfil, uid: string, k: number) {
   const st = membro(c, uid)?.steps_stage || 0;
+  if (tudoDe(c, uid)) return k === STEP_BORDER || k === STAGE4_BORDER || (k >= 1 && k <= 10) || !!seqBorderOf(k) || !!giftOf(k);
   if (k >= 1 && k <= 10) return k <= nivel(c, uid).n;
   if (k === STEP_BORDER) return st >= 2;
   if (k === STAGE4_BORDER) return st >= 4;
@@ -226,13 +231,13 @@ export function bordaDe(c: CtxPerfil, uid: string) {
 }
 export type ItemBorda = { k: number; nome: string; grupo: 'nivel' | 'passo' | 'seq' | 'presente'; on: boolean; como: string; rar?: string };
 export function catalogo(c: CtxPerfil, uid: string): ItemBorda[] {
-  const n = nivel(c, uid).n;
+  const n = tudoDe(c, uid) ? BORDERS.length : nivel(c, uid).n;
   return [
     ...BORDERS.map((nome, i) => ({ k: i + 1, nome, grupo: 'nivel' as const, on: i + 1 <= n, como: `Nível ${i + 1}` })),
     { k: STEP_BORDER, nome: 'Estreia', grupo: 'passo', on: bordaLiberada(c, uid, STEP_BORDER), como: 'Próximo passo' },
     { k: STAGE4_BORDER, nome: 'Aurora boreal', grupo: 'passo', on: bordaLiberada(c, uid, STAGE4_BORDER), como: 'Hábito, água, humor e respirar' },
     ...SEQ_BORDERS.map(([k, nome, d]) => ({ k, nome, grupo: 'seq' as const, on: bordaLiberada(c, uid, k), como: `${d} dias seguidos` })),
-    ...GIFT_BORDERS.map(([k, nome, rar]) => ({ k, nome, grupo: 'presente' as const, rar, on: !!c.presente?.owned.includes(k), como: 'Na surpresa' })),
+    ...GIFT_BORDERS.map(([k, nome, rar]) => ({ k, nome, grupo: 'presente' as const, rar, on: tudoDe(c, uid) || !!c.presente?.owned.includes(k), como: 'Na surpresa' })),
   ];
 }
 /* as próximas (no máximo 2): a do próximo nível com quanto falta, o Próximo passo, o próximo marco da sequência */
