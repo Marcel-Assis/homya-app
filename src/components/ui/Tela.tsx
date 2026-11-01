@@ -12,6 +12,7 @@ import { useNavigation, useRoute, useRouter, type Href } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AnuncioDaTela } from '@/components/Anuncio';
 import { SeloRede } from '@/components/SeloRede';
 import { Sino } from '@/components/Sino';
 import { VoceTopo } from '@/components/VoceTopo';
@@ -130,6 +131,8 @@ export function Tela({ titulo, contexto, cabecalho, direita, voltar, aba, childr
         </View>
         <SeloRede />
         {children}
+        {/* PROPOSTA (01/11): o anúncio do Grátis no fim de toda seção e página */}
+        <AnuncioDaTela rota={rota.name} />
       </Animated.ScrollView>
     </View>
   );

@@ -2,7 +2,6 @@
    (quanto cada um está em dia e o que pede ação), a lista de compras e o Dia da faxina, o "Na casa" (votações primeiro, depois o que os
    outros fizeram nos últimos 3 dias), as páginas da Casa (MaisDaCasa) e quem mora, com o convite. Pontos, meta, prêmio e liga só com
    "Pontos e ranking" ligado (gameOn do PWA). */
-import { Anuncio } from '@/components/Anuncio';
 import { MontarCasa } from '@/components/casa/MontarCasa';
 import { PreviaDaSecao } from '@/components/previas/Previas';
 import { useEffect, useState } from 'react';
@@ -190,8 +189,6 @@ export default function Casa() {
           />
         ) : null}
       </Grupo>
-      {/* PROPOSTA (01/11): o anúncio do Grátis, no fim da Casa */}
-      <Anuncio lugar="casa" />
       <EditarLinhasDaCasa />
 
       <JanelaMeta aberta={meta} aoFechar={() => setMeta(false)} />

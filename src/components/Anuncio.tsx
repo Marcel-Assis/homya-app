@@ -6,20 +6,27 @@ import { Store } from 'lucide-react-native';
 
 import { useJanelaPlanos } from '@/components/eu/Plus';
 import { Botao, CaixaDoIcone, Icone, Texto } from '@/components/ui';
-import type { LugarDoAnuncio } from '@/dados/regras/anuncios';
+import { lugarDaRota, type LugarDoAnuncio } from '@/dados/regras/anuncios';
 
 const EXEMPLO: Record<LugarDoAnuncio, { titulo: string; texto: string; botao: string }> = {
+  hoje: { titulo: 'Entrega Já', texto: 'Seu almoço em 30 minutos, frete grátis hoje.', botao: 'Pedir' },
   compras: { titulo: 'Mercado do Bairro', texto: 'Frete grátis na primeira compra pelo app.', botao: 'Ver oferta' },
   casa: { titulo: 'Limpa Fácil', texto: 'Diarista avaliada, a partir de R$ 120.', botao: 'Saber mais' },
   dinheiro: { titulo: 'Banco Exemplo', texto: 'Conta sem tarifa e Pix com cashback.', botao: 'Abrir conta' },
   metas: { titulo: 'Curso Exemplo', texto: 'Inglês em 15 minutos por dia.', botao: 'Testar grátis' },
 };
 
+/* o anúncio no fim de toda Tela (Gus, 01/11), pelo nome da rota; nas rotas de ajuste, nada */
+export function AnuncioDaTela({ rota }: { rota: string }) {
+  const lugar = lugarDaRota(rota);
+  return lugar ? <Anuncio lugar={lugar} /> : null;
+}
+
 export function Anuncio({ lugar }: { lugar: LugarDoAnuncio }) {
   const { abrir, janela } = useJanelaPlanos();
   const a = EXEMPLO[lugar];
   return (
-    <View className="mb-6">
+    <View className="mb-6 mt-2">
       <View className="mb-1 flex-row items-center justify-between pl-4 pr-2">
         <View className="rounded-full border border-input px-2 py-0.5">
           <Texto estilo="rotulo" tom="suave">

@@ -4,7 +4,6 @@
    Depois, o que precisa de ação: A pagar (o círculo paga, com Desfazer; o nome abre a conta), o Dia a dia (mercado e gastos),
    as Pagas recolhidas no fim, o que entrou (a renda), Guardar e quitar e, morando junto, os Acertos (quem deve a quem, com o Pix).
    Morando junto, o filtro Seu · Da casa · Tudo (abre no Seu, como o homya.app). As contas são as mesmas do homya.app (js/bills.js). */
-import { Anuncio } from '@/components/Anuncio';
 import { PreviaDaSecao } from '@/components/previas/Previas';
 import { MontarMes } from '@/components/dinheiro/MontarMes';
 import { useEffect, useMemo, useState } from 'react';
@@ -610,8 +609,6 @@ export default function Dinheiro() {
             aoTocar={() => router.navigate({ pathname: '/plano', params: { k, vista } })}
           />
         </Grupo>
-        {/* PROPOSTA (01/11): o anúncio do Grátis, no fim, depois do acompanhamento */}
-        <Anuncio lugar="dinheiro" />
       </Troca>
 
       <JanelaConta
