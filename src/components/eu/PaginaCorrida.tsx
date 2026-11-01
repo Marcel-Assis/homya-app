@@ -68,16 +68,16 @@ export function EvolucaoCorrida({ g, c }: { g: Habito; c: Ctx }) {
     <View>
       <View className="mb-6">
         <Blocos>
-          <Bloco className="w-[48.5%]" rotulo="Na semana" valor={km(sem.km)} detalhe={`${sem.dias} ${sem.dias === 1 ? 'corrida' : 'corridas'}`} />
-          <Bloco className="w-[48.5%]" rotulo="Tempo na semana" valor={sem.min ? tempoComoSeDigita(sem.min) : '—'} detalhe={sem.min ? 'correndo' : 'sem tempo anotado'} />
+          <Bloco className="w-[48.25%]" rotulo="Na semana" valor={km(sem.km)} detalhe={`${sem.dias} ${sem.dias === 1 ? 'corrida' : 'corridas'}`} />
+          <Bloco className="w-[48.25%]" rotulo="Tempo na semana" valor={sem.min ? tempoComoSeDigita(sem.min) : '—'} detalhe={sem.min ? 'correndo' : 'sem tempo anotado'} />
         </Blocos>
       </View>
       {(<PreviaPlus titulo="O mês, a maior corrida, o ritmo e os recordes" motivo="As análises da corrida (o mês, o ritmo e os recordes) são do Homya Plus.">
         <>
           <View className="mb-6">
             <Blocos>
-              <Bloco className="w-[48.5%]" rotulo="No mês" valor={km(mes.reduce((t, e) => t + num(e.amount), 0))} detalhe={`${mes.length} ${mes.length === 1 ? 'corrida' : 'corridas'}`} />
-              <Bloco className="w-[48.5%]" rotulo="Maior corrida" valor={maior ? km(num(maior.amount)) : '—'} detalhe={maior ? curto(maior.on_day) : 'nenhuma ainda'} quente />
+              <Bloco className="w-[48.25%]" rotulo="No mês" valor={km(mes.reduce((t, e) => t + num(e.amount), 0))} detalhe={`${mes.length} ${mes.length === 1 ? 'corrida' : 'corridas'}`} />
+              <Bloco className="w-[48.25%]" rotulo="Maior corrida" valor={maior ? km(num(maior.amount)) : '—'} detalhe={maior ? curto(maior.on_day) : 'nenhuma ainda'} quente />
             </Blocos>
           </View>
           <Grupo rotulo="Ritmo e recordes" nota="O ritmo conta só as corridas com o tempo anotado.">

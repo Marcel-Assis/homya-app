@@ -23,9 +23,9 @@ export function EvolucaoNumero({ g, c }: { g: Habito; c: Ctx }) {
   return (
     <View>
       <Blocos>
-        <Bloco className="w-[48.5%]" rotulo="Na semana" valor={E.naSemana != null ? variacao(E.naSemana, u) : '—'} detalhe={E.naSemana != null ? `agora ${com(E.agora!)}` : 'nada anotado ainda'} />
+        <Bloco className="w-[48.25%]" rotulo="Na semana" valor={E.naSemana != null ? variacao(E.naSemana, u) : '—'} detalhe={E.naSemana != null ? `agora ${com(E.agora!)}` : 'nada anotado ainda'} />
         <Bloco
-          className="w-[48.5%]"
+          className="w-[48.25%]"
           rotulo="Desde o início"
           valor={E.desdeInicio != null ? variacao(E.desdeInicio, u) : '—'}
           detalhe={E.ini != null ? `começou em ${com(E.ini)}` : ''}
@@ -61,8 +61,8 @@ export function EvolucaoJejum({ g, c }: { g: Habito; c: Ctx }) {
   return (
     <View>
       <Blocos>
-        <Bloco className="w-[48.5%]" rotulo="Jejuns na semana" valor={String(E.semana.n)} detalhe={`janela de ${E.janela}h`} />
-        <Bloco className="w-[48.5%]" rotulo="Média na semana" valor={h(E.semana.media)} detalhe="por jejum" quente />
+        <Bloco className="w-[48.25%]" rotulo="Jejuns na semana" valor={String(E.semana.n)} detalhe={`janela de ${E.janela}h`} />
+        <Bloco className="w-[48.25%]" rotulo="Média na semana" valor={h(E.semana.media)} detalhe="por jejum" quente />
       </Blocos>
       {E.ult30.n ? (
         <PreviaPlus titulo="A média e o maior jejum dos últimos 30" motivo="As análises do jejum são do Homya Plus.">

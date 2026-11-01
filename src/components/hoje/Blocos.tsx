@@ -9,7 +9,7 @@ import { useAbrirAnotar } from '@/components/Anotar';
 import { Avatar } from '@/components/Avatar';
 import { AvatarCasa } from '@/components/casa/AvatarCasa';
 import { Escudo } from '@/components/casa/Escudo';
-import { Anel, Barra, Botao, FioDoAlto, Grupo, Icone, Janela, Linha, LinhaChave, LinhaItem, Segmentado, SetaQueGira, Texto, abrindo, useAviso } from '@/components/ui';
+import { Anel, Barra, Botao, Divisoria, FioDoAlto, Grupo, Icone, Linha, LinhaChave, LinhaItem, Segmentado, SetaQueGira, Texto, abrindo, useAviso } from '@/components/ui';
 import { avisosNoAparelho, useAvisos } from '@/dados/avisos';
 import { useCtxCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
@@ -133,12 +133,7 @@ export function PrimeirosPassos({ p }: { p: { xs: PrimeiroPasso[]; dispensar: ()
   const feitos = p.xs.filter(x => x.feito).length;
   return (
     <View className="mb-6">
-      <View className="mb-2 flex-row items-center px-4">
-        <Texto estilo="rotulo" tom="suave" className="flex-1" accessibilityRole="header">
-          {`Primeiros passos · ${feitos} de ${p.xs.length}`}
-        </Texto>
-        <Botao titulo="Dispensar" tipo="texto" pequeno onPress={p.dispensar} />
-      </View>
+      <Divisoria titulo={`Primeiros passos · ${feitos} de ${p.xs.length}`} acao={{ titulo: 'Dispensar', aoTocar: p.dispensar }} />
       <Grupo className="mb-0">
         {p.xs.map(x => (
           <LinhaItem
@@ -401,14 +396,7 @@ export function ProximoPasso() {
     gravar(k, true);
   };
   const cabeca = (titulo: string, aoFechar: () => void, rotuloFechar: string) => (
-    <View className="mb-2 flex-row items-center px-4">
-      <Texto estilo="rotulo" tom="suave" className="flex-1" accessibilityRole="header">
-        {titulo}
-      </Texto>
-      <Pressable accessibilityRole="button" accessibilityLabel={rotuloFechar} onPress={aoFechar} hitSlop={12} className="min-h-toque min-w-toque items-end justify-center">
-        <Icone icone={X} tamanho={16} cor="muted-foreground" />
-      </Pressable>
-    </View>
+    <Divisoria titulo={titulo} acao={{ titulo: 'Fechar', rotulo: rotuloFechar, aoTocar: aoFechar, icone: X }} />
   );
 
   if ((eus.steps_stage || 0) >= 2) {

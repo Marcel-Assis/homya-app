@@ -4,7 +4,7 @@
 import { hojeStr, mesChave, somarDias, somarMeses } from '@/lib/datas';
 import { supabase } from './supabase';
 import type { Perfil, TudoDaCasa } from './dados';
-import type { Compra, Frequente, ItemCompra, ItemLista, Ordens, OutroItem, DiaMercado } from './regras/compras';
+import type { Compra, Frequente, ItemCompra, ItemLista, Ordens, OutroItem, DiaMercado, PrecoVisto } from './regras/compras';
 import type { Abastecimento, Carro, ItemCarro } from './regras/carro';
 import type { Acerto, Aporte, Extra, Gasto, ParteConta, Renda } from './regras/dinheiro';
 import type { Lancamento, Objetivo } from './regras/guardar';
@@ -190,6 +190,11 @@ export const PARTES: Record<string, Parte> = {
   eans: uma<{ ean: string; title: string }[]>(
     () => supabase.from('shop_eans').select('ean,title').limit(2000),
     e => ({ eans: Object.fromEntries(e.map(x => [x.ean, x.title])) }),
+  ),
+  /* o preço visto num mercado sem ter comprado ali (v168, Gus 01/11) */
+  vistos: uma<PrecoVisto[]>(
+    () => supabase.from('store_prices').select('pkey,skey,title,store,price,quantity,seen_on').order('seen_on', { ascending: false }).limit(3000),
+    v => ({ precosVistos: v.map(x => ({ ...x, price: Number(x.price) })) }),
   ),
   gastos: uma<Gasto[]>(
     () =>

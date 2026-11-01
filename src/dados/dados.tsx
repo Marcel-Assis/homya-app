@@ -14,7 +14,7 @@ import { ehRpc } from './fila-regras';
 import { lerContadores, lerPartes, LISTA_DA_TABELA } from './partes';
 import { ehEco, partesDe, partesQueMudaram, TABELA_PARTES, TODAS_AS_PARTES } from './regras/leitura';
 import type { Parte } from './regras/anotar';
-import type { Compra, DiaMercado, Frequente, ItemCompra, ItemLista, Ordens, OutroItem, Verba } from './regras/compras';
+import type { Compra, DiaMercado, Frequente, ItemCompra, ItemLista, Ordens, OutroItem, PrecoVisto, Verba } from './regras/compras';
 import { carroDe, type Abastecimento, type Carro, type ItemCarro } from './regras/carro';
 import { centavos, tipoDoGasto, type Acerto, type Aporte, type Cotacao, type Extra, type Gasto, type ParteConta, type Renda } from './regras/dinheiro';
 import type { Lancamento, Objetivo } from './regras/guardar';
@@ -48,6 +48,8 @@ export type TudoDaCasa = Dados & {
   outros: OutroItem[];
   /* código de barras → nome, o que a casa já leu */
   eans: Record<string, string>;
+  /* o preço visto num mercado sem ter comprado ali (store_prices, v168) */
+  precosVistos: PrecoVisto[];
   /* Dinheiro: gastos do dia a dia, a renda de cada um, as entradas extras e quanto quem tem renda "só eu" põe na casa */
   gastos: Gasto[];
   rendas: Renda[];
@@ -126,6 +128,7 @@ const VAZIO: TudoDaCasa = {
   secoes: {},
   outros: [],
   eans: {},
+  precosVistos: [],
   gastos: [],
   rendas: [],
   extras: [],

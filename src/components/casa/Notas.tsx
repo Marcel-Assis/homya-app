@@ -9,7 +9,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Archive, Bell, Bookmark, CalendarClock, Check, CheckSquare, Folder, ListChecks, Lock, NotebookPen, Plus, Search, Send, ShoppingCart, X } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { Botao, Campo, Fichas, Grupo, Icone, Janela, Linha, LinhaChave, QuemVe, Segmentado, Texto, Vazio, useAberta, useAviso } from '@/components/ui';
+import { Botao, Campo, Fichas, Grupo, Icone, Janela, Linha, LinhaChave, QuemVe, Segmentado, Texto, Vazio, useAberta, useAviso, Divisoria } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
@@ -336,9 +336,7 @@ function Lista({ visao, setVisao, abrir }: { visao: Visao; setVisao: (v: Visao) 
       ) : null}
       {modelos.length ? (
         <>
-          <Texto estilo="rotulo" tom="suave" className="mb-2 px-4">
-            {v === 'mine' ? 'Documentos' : 'Pasta da casa'}
-          </Texto>
+          <Divisoria titulo={v === 'mine' ? 'Documentos' : 'Pasta da casa'} />
           <Fichas rotulo="Modelos" opcoes={modelos.map(m => [m[0], m[1]] as [string, string])} valor={null} aoTocar={modelo} />
           <Texto estilo="detalhe" tom="suave" className="mb-6 mt-2 px-4">
             {v === 'mine'

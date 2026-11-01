@@ -30,7 +30,7 @@ import { carroDe, valorDoItem, type ItemCarro } from '@/dados/regras/carro';
 import { aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, fixoEm, linhaDaConta, MOEDAS, paga, pagaNumToque, pagasDoMes, quemDeve, totalDoMes, type Extra, type Valor, type Vista } from '@/dados/regras/dinheiro';
 import { limiteEstado, limiteTxt, planoDoMes } from '@/dados/regras/plano';
 import { textoVenceu, type Conta, type Pagamento } from '@/dados/regras/hoje';
-import { brl, curto, diasNoMes, hojeStr, mesChave, nomeMes, somarDias, somarMeses } from '@/lib/datas';
+import { brl, diasNoMes, hojeStr, mesChave, nomeMes, somarDias, somarMeses } from '@/lib/datas';
 
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
 const CONTAS_COMECO = ['Aluguel', 'Luz', 'Internet', 'Celular'];
@@ -412,7 +412,6 @@ export default function Dinheiro() {
               {M.carroVenc.filter(x => x.vence < hoje).map(linhaCarro)}
               {aPagar.slice(velhas.length).map(linha)}
               {M.carroVenc.filter(x => x.vence >= hoje).map(linhaCarro)}
-              <Linha titulo="Nova conta" icone={Plus} aoTocar={() => setConta({ c: null })} />
             </Grupo>
           </View>
         ) : !carregando ? (
@@ -477,7 +476,7 @@ export default function Dinheiro() {
           ) : !carro0 && vista !== 'casa' && !dep ? (
             <Linha titulo="Carro ou moto" icone={Car} detalhe="abastecer, troca de óleo" aoTocar={() => router.navigate('/carro')} />
           ) : null}
-          <Linha titulo="Novo gasto" icone={Plus} detalhe={M.gs.length ? undefined : 'padaria, Uber, farmácia…'} aoTocar={() => setNovoGasto(true)} />
+          {M.gs.length ? null : <Linha titulo="Novo gasto" icone={Plus} detalhe="padaria, Uber, farmácia…" aoTocar={() => setNovoGasto(true)} />}
         </Grupo>
 
         {/* 4a. Os limites por tipo do Plano, à vista (como os orçamentos do YNAB e do Mobills): quanto já foi e quanto ainda dá */}
@@ -580,7 +579,7 @@ export default function Dinheiro() {
               />
             );
           })}
-          {dep ? null : <Linha titulo="Adicionar entrada" icone={Plus} detalhe={M.xs.length ? undefined : 'freela, venda, presente…'} aoTocar={() => setEntrada({ x: null })} />}
+          {dep || M.xs.length ? null : <Linha titulo="Adicionar entrada" icone={Plus} detalhe={M.xs.length ? undefined : 'freela, venda, presente…'} aoTocar={() => setEntrada({ x: null })} />}
         </Grupo>
 
         {/* Guardar e quitar: juntar dinheiro e quitar dívida, com quanto já tem e quanto falta */}

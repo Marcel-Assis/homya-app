@@ -65,6 +65,19 @@ const SEM_MAIS = new Set([
   'eu/ajuda',
   'eu/novidades',
   'eu/mensagens',
+  /* curadoria de espaço (proposta): páginas de acompanhar não têm o que criar; o + cobria o valor à direita das linhas */
+  'casa/pontos',
+  'casa/quem-fez',
+  'casa/mural',
+  'casa/moradores',
+  'compras/mercado-da-casa',
+  'casa/atividade',
+  'casa/morador/[id]',
+  'hoje/editar',
+  'dinheiro/gastos',
+  'historico',
+  'analises',
+  'eu/semana',
 ]);
 
 function Linha() {

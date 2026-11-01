@@ -93,7 +93,7 @@ export function ultimosPrecos(itens: ItemCompra[], compras: Compra[]) {
   const quando = new Map(compras.map(c => [c.id, c.purchased_on]));
   const out = new Map<string, { preco: number; dia: string; qtd: string | null }>();
   [...itens]
-    .filter(i => i.price != null && quando.has(i.purchase_id))
+    .filter(i => i.price != null && quando.has(i.purchase_id) && deProduto(i))
     .sort((a, b) => quando.get(b.purchase_id)!.localeCompare(quando.get(a.purchase_id)!))
     .forEach(i => {
       const k = chaveProduto(i.title);
@@ -179,6 +179,7 @@ export type Medida = { qtd: string; unidade: Unidade; embalagens: number };
 const numQ = (s: string) => parseFloat(String(s || '').replace(',', '.')) || 0;
 export const fmtQtd = (v: number) => String(Math.round(v * 1000) / 1000).replace('.', ',');
 const EMBALAGEM = ['g', 'ml', 'L']; // "2 × 700 g" são duas embalagens de 700 g; em un, kg e pct vira uma quantidade só
+export const ehEmbalagem = (u: Unidade) => EMBALAGEM.includes(u);
 
 /* o texto salvo → os campos; o que não é número com unidade ("1 maço") fica como está, sem unidade */
 export function lerMedida(q: string | null | undefined): Medida {
@@ -200,6 +201,23 @@ export function textoDaMedida(m: Medida) {
   const base = m.unidade ? `${n || '1'} ${m.unidade}` : n;
   return m.embalagens > 1 && EMBALAGEM.includes(m.unidade) ? `${m.embalagens} × ${base}` : base;
 }
+/* quantos pacotes iguais: só onde a conta é clara (500 g, 2 L, unidade ou sem medida); kg e texto solto ("1 maço") ficam como estão */
+export function contaPacotes(q: string | null): { base: Medida | null; n: number } | null {
+  if (!q) return { base: null, n: 1 };
+  const m = lerMedida(q);
+  if (ehEmbalagem(m.unidade)) return { base: { ...m, embalagens: 1 }, n: m.embalagens };
+  if (m.unidade === 'un' || m.unidade === 'pct') {
+    const n = Math.round(parseFloat(m.qtd.replace(',', '.')) || 1);
+    return n >= 1 ? { base: { qtd: '1', unidade: m.unidade, embalagens: 1 }, n } : null;
+  }
+  return null;
+}
+export const textoDosPacotes = (base: Medida | null, n: number, original: string | null) => {
+  if (!base) return n > 1 ? `${n} un` : original;
+  if (ehEmbalagem(base.unidade)) return textoDaMedida({ ...base, embalagens: n });
+  return `${fmtQtd(n)} ${base.unidade}`;
+};
+
 /* o − e o + da quantidade: meio kg ou meio litro, 100 g ou ml, uma unidade */
 export const passoDa = (u: Unidade) => (u === 'kg' || u === 'L' ? 0.5 : u === 'g' || u === 'ml' ? 100 : 1);
 export function somarQtd(m: Medida, sinal: 1 | -1): Medida {
@@ -275,7 +293,7 @@ export function previsaoOutra(os: OutroItem[], lista: string, precos: ReturnType
 }
 
 /* ---------- Preços: o que a casa já comprou, e quanto pagou em cada vez ---------- */
-export type Vez = { dia: string; loja: string | null; qtd: string | null; preco: number; marca: string | null };
+export type Vez = { dia: string; loja: string | null; qtd: string | null; preco: number; marca: string | null; visto?: boolean };
 export type Produto = { chave: string; titulo: string; vezes: Vez[]; menor: number; media: number };
 /* os produtos com preço, do comprado por último para o mais antigo; a busca acha pelo começo de qualquer palavra, sem acento */
 export function produtos(itens: ItemCompra[], compras: Compra[], busca = ''): Produto[] {
@@ -283,7 +301,7 @@ export function produtos(itens: ItemCompra[], compras: Compra[], busca = ''): Pr
   const q = chaveProduto(busca);
   const g = new Map<string, { titulo: string; vezes: Vez[] }>();
   itens
-    .filter(i => i.price != null && ida.has(i.purchase_id))
+    .filter(i => i.price != null && ida.has(i.purchase_id) && deProduto(i))
     .sort((a, b) => ida.get(b.purchase_id)!.purchased_on.localeCompare(ida.get(a.purchase_id)!.purchased_on))
     .forEach(i => {
       const k = chaveProduto(i.title);
@@ -500,8 +518,8 @@ export function porMedida(preco: number, qtd: string | null) {
 }
 type Vista = { loja: string; k: string; v: number; marca: string | null; dia: string };
 /* o último de cada mercado; se uma marca foi comprada em dois mercados ou mais, compara essa marca */
-function ultimoPorLoja(rows: Vista[]) {
-  const qualquer = new Map<string, Vista>(), porMarca = new Map<string, Map<string, Vista>>();
+function ultimoPorLoja<T extends Vista>(rows: T[]) {
+  const qualquer = new Map<string, T>(), porMarca = new Map<string, Map<string, T>>();
   rows.forEach(r => {
     if (!qualquer.has(r.k)) qualquer.set(r.k, r);
     if (r.marca) {
@@ -510,11 +528,11 @@ function ultimoPorLoja(rows: Vista[]) {
       if (!porMarca.get(b)!.has(r.k)) porMarca.get(b)!.set(r.k, r);
     }
   });
-  let melhor: Map<string, Vista> | null = null;
+  let melhor: Map<string, T> | null = null;
   porMarca.forEach(m => {
     if (m.size >= 2 && (!melhor || m.size > melhor.size)) melhor = m;
   });
-  if (melhor) (melhor as Map<string, Vista>).forEach((r, k) => qualquer.set(k, r));
+  if (melhor) (melhor as Map<string, T>).forEach((r, k) => qualquer.set(k, r));
   return qualquer;
 }
 export const MIN_PRODUTOS_LOJA = 3;
@@ -529,7 +547,7 @@ export function ondeMaisBarato(compras: Compra[], itens: ItemCompra[], hoje: str
   });
   const grupos = new Map<string, { titulo: string; rows: Vista[] }>();
   [...itens]
-    .filter(i => i.price != null && ida.get(i.purchase_id)?.store && ida.get(i.purchase_id)!.purchased_on >= desde)
+    .filter(i => i.price != null && deProduto(i) && ida.get(i.purchase_id)?.store && ida.get(i.purchase_id)!.purchased_on >= desde)
     .sort((a, b) => ida.get(b.purchase_id)!.purchased_on.localeCompare(ida.get(a.purchase_id)!.purchased_on))
     .forEach(i => {
       const c = ida.get(i.purchase_id)!, pm = porMedida(Number(i.price), i.quantity), g = chaveProduto(i.title) + '|' + pm.ck;
@@ -560,12 +578,109 @@ export function ondeMaisBarato(compras: Compra[], itens: ItemCompra[], hoje: str
 export function precoPorLoja(vezes: Vez[]) {
   const rows = vezes.filter(v => v.loja).map(v => {
     const pm = porMedida(v.preco, v.qtd);
-    return { loja: v.loja!, k: chaveLoja(v.loja) + '', v: pm.v, suf: pm.suf, ck: pm.ck, marca: v.marca, dia: v.dia };
+    return { loja: v.loja!, k: chaveLoja(v.loja) + '', v: pm.v, suf: pm.suf, ck: pm.ck, marca: v.marca, dia: v.dia, visto: !!v.visto };
   });
   const ck = rows[0]?.ck, mesma = rows.filter(r => r.ck === ck);
   const m = ultimoPorLoja(mesma);
   if (m.size < 2) return [];
   return [...m.values()].sort((a, b) => a.v - b.v).map(r => ({ ...r, suf: mesma[0].suf }));
+}
+
+/* ---------- Registrar compra (Gus 01/11): a compra que a pessoa já sabe quanto foi, sem o modo mercado ----------
+   "Só o total" grava uma linha com este nome e o valor; o que saiu da lista entra junto, sem preço. Ela não é um
+   produto: fica fora dos preços, da comparação entre mercados, do ritmo e do "repetir" */
+export const TOTAL_DA_COMPRA = 'Total da compra';
+export const ehTotal = (t: string) => chaveProduto(t) === chaveProduto(TOTAL_DA_COMPRA);
+export const deProduto = <T extends { title: string }>(i: T) => !ehTotal(i.title);
+/* o total de quem marcou item por item: o que tem preço */
+export const somaDoRegistro = (its: { price: number | null }[]) => Math.round(its.reduce((s, i) => s + (i.price ?? 0), 0) * 100) / 100;
+/* pôr preço num item de uma compra registrada pelo total: o total da compra continua o que a pessoa pagou, então a linha
+   do total desconta a diferença (nunca abaixo de zero). Devolve o novo valor da linha do total, ou null quando não há */
+export function totalQueSobra(itens: ItemCompra[], pid: string, itemId: string, preco: number | null) {
+  const t = itens.find(i => i.purchase_id === pid && ehTotal(i.title));
+  if (!t || t.id === itemId) return null;
+  const antes = itens.find(i => i.id === itemId)?.price ?? 0;
+  return Math.max(0, Math.round((Number(t.price ?? 0) - ((preco ?? 0) - Number(antes))) * 100) / 100);
+}
+
+/* ---------- Preço por mercado (Gus 01/11, como o "Store Prices" do AnyList, só com o que a casa já comprou) ---------- */
+export type PrecoNaLoja = { preco: number; dia: string; qtd: string | null; visto?: boolean };
+/* o preço visto num mercado sem ter comprado ali (store_prices, v168): uma linha por produto e mercado (pkey, skey) */
+export type PrecoVisto = { pkey: string; skey: string; title: string; store: string; price: number; quantity: string | null; seen_on: string };
+/* o último preço de cada produto em cada mercado: loja → produto → preço. O visto entra quando é do mesmo dia ou mais novo */
+export function precosPorLoja(itens: ItemCompra[], compras: Compra[], vistos: PrecoVisto[] = []) {
+  const ida = new Map(compras.map(c => [c.id, c]));
+  const out = new Map<string, Map<string, PrecoNaLoja>>();
+  [...itens]
+    .filter(i => i.price != null && ida.get(i.purchase_id)?.store && deProduto(i))
+    .sort((a, b) => ida.get(b.purchase_id)!.purchased_on.localeCompare(ida.get(a.purchase_id)!.purchased_on))
+    .forEach(i => {
+      const c = ida.get(i.purchase_id)!, k = chaveLoja(c.store), p = chaveProduto(i.title);
+      if (!out.has(k)) out.set(k, new Map());
+      if (!out.get(k)!.has(p)) out.get(k)!.set(p, { preco: Number(i.price), dia: c.purchased_on, qtd: i.quantity });
+    });
+  vistos.forEach(v => {
+    if (!out.has(v.skey)) out.set(v.skey, new Map());
+    const ja = out.get(v.skey)!.get(v.pkey);
+    if (!ja || v.seen_on >= ja.dia) out.get(v.skey)!.set(v.pkey, { preco: Number(v.price), dia: v.seen_on, qtd: v.quantity, visto: true });
+  });
+  return out;
+}
+/* o nome de cada mercado: o das compras e o dos preços vistos */
+export function nomesDasLojas(compras: Compra[], vistos: PrecoVisto[] = []) {
+  const m = new Map<string, string>();
+  compras.forEach(c => c.store && !m.has(chaveLoja(c.store)) && m.set(chaveLoja(c.store), c.store.trim()));
+  vistos.forEach(v => !m.has(v.skey) && m.set(v.skey, v.store));
+  return m;
+}
+/* um preço visto: as chaves que o banco guarda (o produto como na lista, o mercado sem acento) */
+export const chavesDoVisto = (titulo: string, loja: string) => ({ pkey: chaveProduto(titulo).slice(0, 80), skey: chaveLoja(loja) });
+/* os mercados que dá para comparar: com preço de 3 produtos ou mais, do mais frequente nos últimos 6 meses (até 4) */
+export function lojasParaComparar(compras: Compra[], porLoja: ReturnType<typeof precosPorLoja>, hoje: string, vistos: PrecoVisto[] = []) {
+  const desde = maisDias(hoje, -180), n = new Map<string, { k: string; nome: string; idas: number; ultima: string }>();
+  const conta = (k: string, nome: string, dia: string, ida: number) => {
+    if (!k || dia < desde || (porLoja.get(k)?.size ?? 0) < MIN_PRODUTOS_LOJA) return;
+    const o = n.get(k) ?? { k, nome, idas: 0, ultima: dia };
+    o.idas += ida;
+    if (dia > o.ultima) o.ultima = dia;
+    n.set(k, o);
+  };
+  compras.forEach(c => c.store && conta(chaveLoja(c.store), c.store.trim(), c.purchased_on, 1));
+  /* o mercado só de preços vistos também entra (depois dos que a casa frequenta) */
+  vistos.forEach(v => conta(v.skey, v.store, v.seen_on, 0));
+  return [...n.values()].sort((a, b) => b.idas - a.idas || b.ultima.localeCompare(a.ultima)).slice(0, 4);
+}
+/* o mesmo produto em dois mercados só se compara na mesma medida (o litro, o kg, a unidade) */
+function comparavel(a: PrecoNaLoja, b: PrecoNaLoja) {
+  const x = porMedida(a.preco, a.qtd), y = porMedida(b.preco, b.qtd);
+  return x.ck === y.ck ? [x.v, y.v] : null;
+}
+/* o item da lista num mercado: o preço de lá e, quando outro mercado (dos que se comparam) é mais barato, qual */
+export function precoDoItemNaLoja(titulo: string, k: string, porLoja: ReturnType<typeof precosPorLoja>, lojas: { k: string; nome: string }[]) {
+  const p = chaveProduto(titulo), aqui = porLoja.get(k)?.get(p) ?? null;
+  let melhor: { nome: string; preco: number } | null = null;
+  if (aqui)
+    lojas.forEach(l => {
+      const o = l.k !== k ? porLoja.get(l.k)?.get(p) : null, c = o && comparavel(o, aqui);
+      if (c && c[0] < c[1] * 0.99 && (!melhor || o!.preco < melhor.preco)) melhor = { nome: l.nome, preco: o!.preco };
+    });
+  return { aqui, melhor: melhor as { nome: string; preco: number } | null };
+}
+/* a previsão num mercado: o preço de lá, e o da última vez em qualquer lugar para o que nunca foi comprado ali;
+   "mais baratos aqui" conta os itens com preço ali e em outro mercado em que ali é o menor */
+export function previsaoNaLoja(lista: ItemLista[], k: string, porLoja: ReturnType<typeof precosPorLoja>, geral: ReturnType<typeof ultimosPrecos>, lojas: { k: string }[]) {
+  let total = 0, conhecidos = 0, aqui = 0, comparados = 0, baratos = 0;
+  lista.forEach(i => {
+    const p = chaveProduto(i.title), l = porLoja.get(k)?.get(p), g = geral.get(p);
+    if (l || g) (total += (l ?? g)!.preco), conhecidos++;
+    if (!l) return;
+    aqui++;
+    const outros = lojas.filter(x => x.k !== k).map(x => porLoja.get(x.k)?.get(p)).map(o => o && comparavel(o, l)).filter(Boolean) as number[][];
+    if (!outros.length) return;
+    comparados++;
+    if (outros.every(([o, a]) => a <= o + 0.005)) baratos++;
+  });
+  return { total: Math.round(total * 100) / 100, conhecidos, de: lista.length, aqui, comparados, baratos };
 }
 
 /* ---------- Em casa (STOCK do PWA): 2 tem, 1 acabando, 0 acabou; a compra depois de marcado volta para "tem" ---------- */
@@ -974,7 +1089,7 @@ export function buscarProdutos(lista: Produto[], q: string) {
    "Leite 1 L" e "Leite 2 L" não; os pares em "nao" (a pessoa disse Não) ficam de fora */
 export function nomesParecidos(itens: ItemCompra[], nao: string[] = []) {
   const g = new Map<string, { chave: string; titulo: string; n: number }>();
-  itens.forEach(i => {
+  itens.filter(deProduto).forEach(i => {
     const k = chaveProduto(i.title);
     if (!g.has(k)) g.set(k, { chave: k, titulo: i.title, n: 0 });
     g.get(k)!.n++;

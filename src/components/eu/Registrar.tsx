@@ -7,7 +7,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, Vibration, View } from 'react-native';
 import { Check, ChevronLeft, ChevronRight, Minus, Pause, PiggyBank, Plus, Play, RotateCcw, ShoppingCart, Timer } from 'lucide-react-native';
 
-import { Anel, Barra, Barras, Botao, Campo, Fichas, FioDoAlto, Grupo, Icone, Linha, LinhaItem, Segmentado, Texto, useAviso, useNoTopo, EntradaDeTexto } from '@/components/ui';
+import { Anel, Barra, Barras, Botao, Campo, Fichas, FioDoAlto, Grupo, Icone, Linha, LinhaItem, Segmentado, Texto, useAviso, useNoTopo, EntradaDeTexto, Divisoria } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
 import { ICONE_HUMOR } from './IconeHabito';
@@ -85,9 +85,7 @@ type Props = { g: Habito; c: Ctx; aoRespirar?: () => void; aoLutar?: () => void 
 
 function Rotulo({ children }: { children: string }) {
   return (
-    <Texto estilo="rotulo" tom="suave" className="mb-2 ml-2">
-      {children}
-    </Texto>
+    <Divisoria titulo={children} />
   );
 }
 function Nota({ children }: { children: string }) {

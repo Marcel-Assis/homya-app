@@ -204,13 +204,13 @@ export default function CarroTela() {
         <>
           <Blocos>
             <Bloco
-              className="w-[48.5%]"
+              className="w-[48.25%]"
               rotulo={`km/${unidade(f)}`}
               valor={kpl ? kpl.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) : '—'}
               detalhe={kpl ? 'média' : `com 2 tanques cheios e o km`}
             />
             <Bloco
-              className="w-[48.5%]"
+              className="w-[48.25%]"
               rotulo={`o ${palavraUnidade(f)}`}
               valor={p ? brl(p) : '—'}
               detalhe={

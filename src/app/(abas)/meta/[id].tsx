@@ -27,7 +27,7 @@ import {
 import { LinhaNota } from '@/components/casa/Notas';
 import { useNotas } from '@/dados/notas';
 
-import { Barra, Botao, CaixaDoIcone, Campo, Capa, Escolha, Grupo, Icone, JanelaExcluir, Linha, QuemVe, Segmentado, Texto, useAberta, useAviso, Vazio } from '@/components/ui';
+import { Barra, Botao, CaixaDoIcone, Campo, Capa, Escolha, Grupo, Icone, JanelaExcluir, Linha, QuemVe, Segmentado, Texto, useAberta, useAviso, Vazio, Divisoria } from '@/components/ui';
 import { novoId } from '@/dados/fila';
 import { Janela } from '@/components/ui/Janela';
 import { DicaUmaVez } from '@/components/ui/Dica';
@@ -53,9 +53,9 @@ import {
   notasDaMeta,
   pastaDaMeta,
   estadoDaMeta,
-  NOME_DO_ESTADO,
+  
   passoDaParte,
-  progressoDaMeta,
+  
   quandoDaMeta,
   ritmoDaMeta,
   type CfgMeta,
@@ -728,9 +728,7 @@ function JanelaEditar({ m, aberta, aoFechar, aoExcluir }: { m: Habito; aberta: b
       </Grupo>
       {passosDe(m).length > 1 ? (
         <>
-          <Texto estilo="rotulo" tom="suave" className="mb-1 px-4" accessibilityRole="header">
-            Ordem dos passos
-          </Texto>
+          <Divisoria titulo="Ordem dos passos" />
           <ListaOrdenar
             itens={passosDe(m).map(x => ({ id: x.id, titulo: x.t }))}
             aoMudar={ids => {

@@ -8,7 +8,7 @@ import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Calendar, ChartColumn, Lightbulb, Plus, ShoppingBag, Trophy, Wind } from 'lucide-react-native';
 
-import { Capa, DicaUmaVez, Fichas, Grupo, Linha, Texto } from '@/components/ui';
+import { Capa, DicaUmaVez, Fichas, Grupo, Linha, Texto, Divisoria } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
@@ -106,7 +106,7 @@ export default function Eu() {
           <CartaoNotas cor="grafico-1" largo />
         </Cartoes>
       ) : null}
-      {A ? (
+      {A && !ativos ? (
         <Grupo>
           <Linha titulo="Novo hábito" icone={Plus} aoTocar={() => novo()} />
         </Grupo>
@@ -115,25 +115,19 @@ export default function Eu() {
       {/* sem hábito: as ideias de um toque */}
       {A && !ativos && sugestoes.length ? (
         <View className="mb-6">
-          <Texto estilo="rotulo" tom="suave" className="mb-2 ml-2">
-            Para começar
-          </Texto>
+          <Divisoria titulo="Para começar" />
           <Fichas rotulo="Ideias para começar" opcoes={sugestoes.map((x, i) => [i, x.t] as [number, string])} valor={null} aoTocar={i => ideia(sugestoes[i])} />
         </View>
       ) : null}
 
       {/* 3. o raro, no fim: acompanhamento, as suas anotações, pausados, ideias e Respirar (em crise, a um toque) */}
-      <Grupo rotulo="Acompanhar">
-        {A ? (
-          <>
-            <Linha titulo="Sua semana" icone={Calendar} valor={nota ? NOTAS_SEMANA[nota.rating]?.[1] : 'Como foi?'} aoTocar={() => router.navigate('/eu/semana')} />
-            <Linha titulo="Seu mês" icone={ChartColumn} valor={mes ? mes.split(' · ')[0] : undefined} aoTocar={() => router.navigate({ pathname: '/eu/semana', params: { periodo: 'mes' } })} />
-          </>
-        ) : null}
+      <Grupo rotulo="Acompanhar" junto>
+        {A ? <Linha titulo="Sua semana" icone={Calendar} valor={nota ? NOTAS_SEMANA[nota.rating]?.[1] : 'Como foi?'} aoTocar={() => router.navigate('/eu/semana')} /> : null}
+        {A ? <Linha titulo="Seu mês" icone={ChartColumn} valor={mes ? mes.split(' · ')[0] : undefined} aoTocar={() => router.navigate({ pathname: '/eu/semana', params: { periodo: 'mes' } })} /> : null}
         <Linha titulo="Minhas listas" icone={ShoppingBag} valor={faltaListas ? `${faltaListas} para comprar` : undefined} aoTocar={() => router.navigate('/eu/listas')} />
         {A && passados ? <Linha titulo="Pausados e conquistados" icone={Trophy} valor={String(passados)} aoTocar={() => setPassado(!passado)} /> : null}
         {A && ativos ? <Linha titulo="Ideias para você" icone={Lightbulb} aoTocar={() => setJanela('ideias')} /> : null}
-        {A ? <Linha titulo="Respirar" icone={Wind} aoTocar={() => respirar(null)} /> : null}
+        {A && !ctx?.habitos.some(g => g.kind === 'calm' && g.status === 'active') ? <Linha titulo="Respirar" icone={Wind} aoTocar={() => respirar(null)} /> : null}
       </Grupo>
       {A && ctx && passado && A.pausados.length ? (
         <Grupo rotulo={`Pausados · ${A.pausados.length}`}>

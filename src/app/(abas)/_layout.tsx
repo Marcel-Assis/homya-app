@@ -52,6 +52,9 @@ export default function Abas() {
             <Tabs.Screen name="casa/nota/[id]" options={{ title: 'Anotação' }} getId={({ params }) => params?.id} />
             <Tabs.Screen name="casa/pontos" options={{ title: 'Pontos e prêmios' }} />
             <Tabs.Screen name="casa/mural" options={{ title: 'Mural' }} />
+            <Tabs.Screen name="compras/mercado-da-casa" options={{ title: 'Mercado da casa' }} />
+            <Tabs.Screen name="casa/moradores" options={{ title: 'Quem mora' }} />
+            <Tabs.Screen name="casa/atividade" options={{ title: 'Na casa' }} />
             <Tabs.Screen name="casa/quem-fez" options={{ title: 'Quem fez o quê' }} />
             <Tabs.Screen name="casa/morador/[id]" options={{ title: 'Morador' }} getId={({ params }) => params?.id} />
             <Tabs.Screen name="casa/filmes" options={{ title: 'Filmes' }} />

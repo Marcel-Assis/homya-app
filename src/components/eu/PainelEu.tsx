@@ -89,7 +89,7 @@ function Aneis({ ativos, c, aoAbrir }: { ativos: Habito[]; c: Ctx; aoAbrir: (id:
   const T = linhas.length > 1 ? 128 : 108,
     w = 11;
   return (
-    <Capa className="mb-2.5">
+    <Capa className="mb-3">
       <View className="flex-row items-center gap-5">
         <View accessible accessibilityRole="image" accessibilityLabel={linhas.map(l => `${l.nome}: ${l.valor}`).join(', ')}>
           <Svg width={T} height={T} viewBox={`0 0 ${T} ${T}`}>

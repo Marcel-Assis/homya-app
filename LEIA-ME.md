@@ -84,6 +84,18 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
   `dados/regras/compras.ts`, `anotarColada` em `dados/compras.ts`). O Buscar no Homya (o campo do +) ganhou o resto do `BUSCA_FN`
   do PWA: Em casa, verba, nota fiscal, dividir a conta, acerto, guardar e quitar, faxina, remédio, Respirar, Sua semana, regras,
   liga, convidar e o resto; o que mora numa janela abre direto nela (`?abrir=` em Compras, Tarefas, Casa e Eu; `?periodo=ano` nas Análises).
+- **Registrar compra (01/11):** atalho em Compras (`components/compras/Registrar.tsx`), uma janela para a compra que a pessoa já
+  sabe quanto foi. Item por item: marca o que comprou na lista (o preço vem do último daquele mercado, `precosPorLoja`) e põe o que
+  veio fora dela. Só o total: uma linha `TOTAL_DA_COMPRA` com o valor e, sem preço, os itens tirados da lista. A linha do total não é
+  produto (`deProduto`: fica fora de preços, comparação, ritmo e repetir); pôr preço num item dessa compra no Histórico desconta da
+  linha do total (`totalQueSobra`). Grava pela `finish_purchase` (`useCompras().registrar`), sem mudar o banco, com Desfazer.
+- **Preço por mercado (01/11):** com 2 mercados ou mais com preço de 3 produtos (`lojasParaComparar`), a capa de Compras troca entre os
+  dois mais frequentes e prevê por cada um (`previsaoNaLoja`), a linha diz o preço ali ou "mais barato no X" (`precoDoItemNaLoja`), a
+  janela do item lista o último em cada mercado na mesma medida (`precoPorLoja`) e o No mercado escolhe o mercado no alto (`?loja=`).
+  A capa mostra "previsto no X ›", que abre todos os mercados com o previsto de cada um, e "Mais barato no Y".
+- **Preço visto (01/11, v168):** na janela do item, "Anotar um preço que você viu" grava em `store_prices` (uma linha por produto e
+  mercado, `chavesDoVisto`; `useCompras().anotarPreco`, com Desfazer). Não é gasto. `precosPorLoja` junta o visto com o pago (o mais
+  novo vale) e `lojasParaComparar` conta o mercado só de preços vistos.
 - **Nota fiscal pelo celular (01/11):** desde 30/10 a Sefaz de SP corta a conexão do servidor e a do RJ bloqueia o endereço dele;
   do celular da pessoa a página abre. O Leitor pede a página da nota no próprio aparelho (`notaPeloCelular` em
   `dados/regras/paginaDaNota.ts`, o mesmo leitor de `supabase/functions/nfce/ler.mjs` do PWA) e só chama a função `nfce` se não der
@@ -242,13 +254,13 @@ numa WebView com o endereço do homya.app; na web, no endereço aberto, que prec
 o widget do Homya › Hostnames; para testar, `localhost`). Fora da lista, o teste mostra "não vale neste endereço". Cada tentativa
 gasta o token, e o teste volta novo depois de cada envio.
 
-## Cor de destaque (Seu perfil › Aparência)
+## Cor de destaque (Seu perfil › Ajustes › Aparência)
 - Um tema só (Gus 01/11): a pessoa escolhe a cor de destaque, Índigo (padrão), Verde, Rosa, Azul, Violeta ou Grafite (`PALETAS` em `src/tema/tokens.ts`).
   Cada uma traz a sua família (`FAMILIAS`): Verde com lavanda, azul e ciano; Rosa com ameixa, azul-lavanda e framboesa; Azul com lavanda, ciano e índigo; Violeta com rosa, azul e índigo; Grafite com rosa, azul e lavanda em tons calmos; a luz do alto
   muda junto. O fundo (branco #FEFCFB no claro, Prussian Blue #0A1128 no escuro) e as cores de estado (feito, atenção, atrasado) não mudam.
   Os temas Pôr do sol e Noite calma saíram; quem tinha escolhido volta ao padrão. Fica só no aparelho.
 
-## Ícone do app (Seu perfil › Aparência)
+## Ícone do app (Seu perfil › Ajustes › Aparência)
 - A grade **Ícone do app** fica abaixo do Tema: Preto (o padrão do `app.json`, Gus 01/11), Branco, as 6 cores de destaque no branco quente com o brilho do alto (Índigo claro…), as mesmas lisas e a Noite (lilás, azul e violeta),
   todos com o H da marca sem nada dentro. Preto e Branco são livres; os coloridos, no Grátis com os planos ligados, levam o selo do
   Plus e abrem o convite (Gus, 26/10). Quem sai do Plus continua com o ícone que já tinha.
@@ -462,6 +474,23 @@ qual é (tipo, nome, quem vê) → km do painel (pode pular) → verba do combus
   seguinte às 10h, um aviso só, marcado no aparelho (só com os avisos já permitidos); Enviar a lista leva no fim o link do convite da casa.
 - **Textos:** Novidades com os lugares de agora (Seu perfil), "Você" no lugar de "Eu" nas escolhas de quem paga, "Dividir a conta" nas
   duas janelas, Dieta com a hora de exemplo de cada refeição, Água com "Tomei um copo".
+
+## Espaço e páginas novas (curadoria de 01/11, à noite)
+- **Régua de espaço:** 4 (dentro da linha) · 8 (entre pílulas, título do bloco → conteúdo) · 12 (cartões e controles empilhados) ·
+  16 (margem e título da tela → primeiro bloco) · 24 (entre blocos) · 32 (antes do que é raro).
+- **Um título de bloco só:** a `Divisoria` (nome no meio), com a ação à direita quando há (Adicionar, Ordenar, Ver tudo, Dispensar).
+- **Menus num cartão:** grupo só de linhas que abrem algo (`Linha`, `LinhaChave`, `Escolha`) vira um cartão com fio entre as linhas;
+  as pílulas soltas ficam para o que se marca (tarefa, item, hábito).
+- **Barra fina ao rolar:** em toda tela, depois que o título grande sai, aparece uma barra de 44 pt com o nome no meio (no Hoje,
+  "Hoje · dom 1"), o voltar ou o sino e a foto; tocar no nome volta ao alto.
+- **Casa:** o Desafio e a Liga, atalhos (Compras, Tarefas, Faxina), os cômodos em cartões pequenos, 3 por fileira, "Na casa" com as
+  2 últimas e "Ver tudo" (página Casa › Na casa) e a linha "Quem mora" (página Casa › Quem mora: moradores, convite, código, Editar casa).
+- **Compras:** a capa junta o previsto e a verba lado a lado, com a barra; atalhos Histórico, Nota fiscal e Enviar; o dia, a verba,
+  Em casa, a ordem das seções e as últimas compras moram em Compras › Mercado da casa.
+- **Seu perfil:** Minhas casas no alto; a Aparência virou a primeira linha de Ajustes.
+- **Tarefas:** depois de Hoje e Amanhã, "Próximos dias" junta os 5 dias seguintes, com o dia no detalhe.
+- **Linhas "Novo X"** só com a lista vazia (Eu, Dinheiro, Guardar, Tarefas): com a lista cheia, o + basta.
+- **Hábito:** a aba do dia se chama "Registrar". **Metas:** o cartão diz o estado ("35% adiantada"), o passo e "Pessoal · até mai/2027".
 
 ## Plano sem divisão, meses passados e outro dia no Hoje (01/11)
 

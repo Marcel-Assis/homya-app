@@ -211,20 +211,20 @@ export default function Analises() {
             <>
               <Blocos>
                 <Bloco
-                  className="w-[48.5%]"
+                  className="w-[48.25%]"
                   rotulo={`Saiu em ${Y}`}
                   valor={brl(ANO.total)}
                   detalhe={`média de ${brl(ANO.media)} por mês${ANO.guardou ? ` · guardou ${brl(ANO.guardou)}` : ''}`}
                 />
                 {ANO.comRenda ? (
                   <Bloco
-                    className="w-[48.5%]"
+                    className="w-[48.25%]"
                     rotulo={ANO.sobrou < 0 ? 'Faltou' : 'Sobrou'}
                     valor={brl(Math.abs(ANO.sobrou))}
                     detalhe={ANO.nSobra < ANO.feitos.length ? `em ${ANO.nSobra} ${ANO.nSobra === 1 ? 'mês' : 'meses'}` : 'no ano'}
                   />
                 ) : (
-                  <Bloco className="w-[48.5%]" rotulo="Meses" valor={String(ANO.feitos.length)} detalhe="com o que saiu anotado" />
+                  <Bloco className="w-[48.25%]" rotulo="Meses" valor={String(ANO.feitos.length)} detalhe="com o que saiu anotado" />
                 )}
               </Blocos>
               <View className="h-6" />

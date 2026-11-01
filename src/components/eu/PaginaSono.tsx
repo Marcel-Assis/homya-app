@@ -43,9 +43,9 @@ export function EvolucaoSono({ g, c }: { g: Habito; c: Ctx }) {
     <View>
       <View className="mb-6">
         <Blocos>
-          <Bloco className="w-[48.5%]" rotulo="Média da semana" valor={sem.length ? duracao(mediaDeSono(sem)) : '—'} detalhe={`alvo: ${duracao(T)}`} />
+          <Bloco className="w-[48.25%]" rotulo="Média da semana" valor={sem.length ? duracao(mediaDeSono(sem)) : '—'} detalhe={`alvo: ${duracao(T)}`} />
           <Bloco
-            className="w-[48.5%]"
+            className="w-[48.25%]"
             rotulo="No horário"
             valor={`${sem.filter(n => noHorario(g, n)).length} de ${sem.length}`}
             detalhe="noites da semana"

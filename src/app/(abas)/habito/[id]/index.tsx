@@ -108,7 +108,7 @@ export default function PaginaHabito() {
         <Segmentado
           rotulo="Seções do hábito"
           opcoes={[
-            ['hoje', g.kind === 'gym' ? 'Treino' : g.kind === 'study' ? 'Agora' : g.kind === 'sleep' ? 'Esta noite' : 'Hoje'],
+            ['hoje', g.kind === 'gym' ? 'Treino' : g.kind === 'study' ? 'Agora' : g.kind === 'sleep' ? 'Esta noite' : 'Registrar'],
             ['meio', meio],
             ['evolucao', 'Evolução'],
           ]}
@@ -175,8 +175,8 @@ function NumerosDaSemana({ g, c }: { g: Habito; c: Ctx }) {
   return (
     <View className="mb-6">
       <Blocos>
-        <Bloco className="w-[48.5%]" rotulo="Dias na semana" valor={String(dias)} detalhe="com registro" />
-        <Bloco className="w-[48.5%]" rotulo="Sequência" valor={String(seq)} detalhe={seq === 1 ? (GPER[per] || GPER.week)[0].toLowerCase() : GPLU[per] || 'semanas'} quente />
+        <Bloco className="w-[48.25%]" rotulo="Dias na semana" valor={String(dias)} detalhe="com registro" />
+        <Bloco className="w-[48.25%]" rotulo="Sequência" valor={String(seq)} detalhe={seq === 1 ? (GPER[per] || GPER.week)[0].toLowerCase() : GPLU[per] || 'semanas'} quente />
       </Blocos>
     </View>
   );
@@ -190,8 +190,8 @@ function NumerosDoTreino({ g, c }: { g: Habito; c: Ctx }) {
   return (
     <View className="mb-6">
       <Blocos>
-        <Bloco className="w-[48.5%]" rotulo="Volume na semana" valor={semana.length ? peso(semana.reduce((t, x) => t + x.vol, 0)) : '—'} detalhe={semana.length ? `${semana.reduce((t, x) => t + x.s.length, 0)} séries` : 'nenhum treino ainda'} />
-        <Bloco className="w-[48.5%]" rotulo="Último treino" valor={ult ? curto(ult) : '—'} detalhe={ult ? `${new Set(T.map(x => x.dia)).size} treinos no total` : 'nenhum ainda'} quente />
+        <Bloco className="w-[48.25%]" rotulo="Volume na semana" valor={semana.length ? peso(semana.reduce((t, x) => t + x.vol, 0)) : '—'} detalhe={semana.length ? `${semana.reduce((t, x) => t + x.s.length, 0)} séries` : 'nenhum treino ainda'} />
+        <Bloco className="w-[48.25%]" rotulo="Último treino" valor={ult ? curto(ult) : '—'} detalhe={ult ? `${new Set(T.map(x => x.dia)).size} treinos no total` : 'nenhum ainda'} quente />
       </Blocos>
     </View>
   );
@@ -230,8 +230,8 @@ function EvolucaoTreino({ g, c, aoEx }: { g: Habito; c: Ctx; aoEx: (ex: string) 
     <View>
       <View className="mb-6">
         <Blocos>
-          <Bloco className="w-[48.5%]" rotulo="Treinos no mês" valor={String(new Set(T.map(x => x.dia)).size)} detalhe={`${T.reduce((t, x) => t + x.s.length, 0)} séries`} />
-          <Bloco className="w-[48.5%]" rotulo="Volume no mês" valor={peso(T.reduce((t, x) => t + x.vol, 0))} detalhe="peso × repetições" quente />
+          <Bloco className="w-[48.25%]" rotulo="Treinos no mês" valor={String(new Set(T.map(x => x.dia)).size)} detalhe={`${T.reduce((t, x) => t + x.s.length, 0)} séries`} />
+          <Bloco className="w-[48.25%]" rotulo="Volume no mês" valor={peso(T.reduce((t, x) => t + x.vol, 0))} detalhe="peso × repetições" quente />
         </Blocos>
       </View>
       <Grupo rotulo="Recordes" nota="O maior peso de cada exercício. Toque para ver as séries e cada vez que foi feito.">
@@ -255,8 +255,8 @@ function EvolucaoDieta({ g, c, desde }: { g: Habito; c: Ctx; desde: string | nul
     <View>
       <View className="mb-6">
         <Blocos>
-          <Bloco className="w-[48.5%]" rotulo="Kcal hoje" valor={nf(kcalDoDia(g, c, c.hoje))} detalhe="das refeições e de fora" />
-          <Bloco className="w-[48.5%]" rotulo="Kcal na semana" valor={nf(daSemana.reduce((t, x) => t + x.k, 0))} detalhe={`${daSemana.length} ${daSemana.length === 1 ? 'dia anotado' : 'dias anotados'}`} quente />
+          <Bloco className="w-[48.25%]" rotulo="Kcal hoje" valor={nf(kcalDoDia(g, c, c.hoje))} detalhe="das refeições e de fora" />
+          <Bloco className="w-[48.25%]" rotulo="Kcal na semana" valor={nf(daSemana.reduce((t, x) => t + x.k, 0))} detalhe={`${daSemana.length} ${daSemana.length === 1 ? 'dia anotado' : 'dias anotados'}`} quente />
         </Blocos>
       </View>
       {D.length ? (
