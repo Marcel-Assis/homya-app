@@ -103,8 +103,7 @@ As linhas da Casa que abrem uma página (`MaisDaCasa`, em `src/components/casa/M
 - **Anotações**: A casa | Só eu, busca, pastas, fixadas, "Vencem logo", modelos de um toque e arquivadas no fim. Na anotação:
   título, texto, lista com caixinhas, Quem vê, lembrete, Vence em, pasta e fixar; transforma em tarefa ou item de compra,
   envia uma cópia, arquiva e exclui com Desfazer. A de outra pessoa abre só para ler (`notes`).
-  A página mora na raiz (`/notas`, `/nota/[id]`): o Hoje (bloco Anotações, com até 3: o que vence logo, o lembrete, as fixadas e as
-  suas mudadas por último, `notasDoHoje`, e a Nova anotação; desliga em Editar), o Eu (o cartão Anotações, o primeiro depois da capa:
+  A página mora na raiz (`/notas`, `/nota/[id]`): o Eu (o cartão Anotações, o primeiro depois da capa:
   quantas são só suas e a mais importante agora, com o + da Nova anotação; `components/eu/CartaoNotas.tsx`) e a Casa abrem, e o voltar
   e a aba acesa seguem de onde a pessoa veio (`de`).
 - **Pontos e prêmios**: a liga entre casas (`house_ranking`), a missão em dupla, a sequência e a loja de prêmios (`reward_shop`).
