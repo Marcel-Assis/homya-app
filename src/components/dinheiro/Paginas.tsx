@@ -24,7 +24,7 @@ export function CapaNumero({ rotulo, numero, frase }: { rotulo: string; numero: 
       <Texto estilo="rotulo" className="text-capa-texto opacity-75">
         {rotulo}
       </Texto>
-      <Texto estilo="tituloGrande" className="mt-2 text-capa-texto" accessibilityLiveRegion="polite" numberOfLines={1}>
+      <Texto estilo="tituloGrande" className="mt-2 text-capa-texto" accessibilityLiveRegion="polite">
         {numero}
       </Texto>
       {frase ? (

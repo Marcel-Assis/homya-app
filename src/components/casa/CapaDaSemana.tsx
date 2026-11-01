@@ -39,7 +39,7 @@ export function CapaDaSemana({
     <>
       <View className="flex-row items-center gap-2">
         <Icone icone={Trophy} tamanho={18} cor="capa-texto" />
-        <Texto className="flex-1 font-semi text-capa-texto" numberOfLines={1}>
+        <Texto className="flex-1 font-semi text-capa-texto">
           {premio || "Pontos da casa"}
         </Texto>
         <Texto estilo="detalhe" className="text-capa-texto opacity-80">
@@ -56,7 +56,6 @@ export function CapaDaSemana({
       <Texto
         estilo="detalhe"
         className="text-capa-texto opacity-80"
-        numberOfLines={2}
       >
         {[
           falta,
@@ -99,7 +98,7 @@ export function CapaDaSemana({
           onPress={aoTocar}
           className="active:opacity-90"
         >
-          <Texto estilo="rotulo" tom="suave" className="mb-2" numberOfLines={1}>
+          <Texto estilo="rotulo" tom="suave" className="mb-2">
             Desafio da semana
           </Texto>
           {desafio}

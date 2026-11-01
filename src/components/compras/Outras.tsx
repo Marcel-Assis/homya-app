@@ -58,7 +58,7 @@ export function ListaOutra({ lista }: { lista: string }) {
         <Texto estilo="titulo" className="mt-2 font-regular text-capa-texto">
           {falta.length ? `${n(falta.length, 'item', 'itens')} para comprar` : 'Tudo comprado'}
         </Texto>
-        <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80" numberOfLines={2}>
+        <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">
           {falta.length && prev.conhecidos
             ? `Deve dar uns ${brl(Math.round(prev.total)).replace(/,00$/, '')}${prev.conhecidos < prev.de ? ` (pelo preço de ${prev.conhecidos})` : ''}`
             : falta.length

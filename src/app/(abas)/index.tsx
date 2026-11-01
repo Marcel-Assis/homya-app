@@ -296,7 +296,7 @@ export default function Hoje() {
       cabecalho={
         <View>
           {/* Suave (Gus, 01/11): a saudação com o seu nome em lilás e a semana logo abaixo, como no Lóvi */}
-          <Texto estilo="chamada" accessibilityRole="header" numberOfLines={2}>
+          <Texto estilo="chamada" accessibilityRole="header">
             {saudacao()},{' '}
             <Texto estilo="chamada" className="text-nome">
               {nome}
@@ -318,11 +318,11 @@ export default function Hoje() {
             <View className="flex-row items-center gap-4">
               {R && R.total ? <Anel pct={R.feitas / R.total} sobreCapa rotulo={`${R.feitas} de ${R.total} feitas hoje`} tamanho={64} /> : null}
               <View className="flex-1">
-                <Texto estilo="titulo" className="font-regular text-capa-texto" numberOfLines={2}>
+                <Texto estilo="titulo" className="font-regular text-capa-texto">
                   {carregando && !R?.total ? 'Abrindo o seu dia…' : TR.titulo}
                 </Texto>
                 {TR.linha ? (
-                  <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80" numberOfLines={2}>
+                  <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">
                     {TR.linha}
                   </Texto>
                 ) : null}

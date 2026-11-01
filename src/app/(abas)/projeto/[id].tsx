@@ -80,7 +80,7 @@ function CapaDoProjeto({ g }: { g: Habito }) {
       <Texto estilo="rotulo" className="text-capa-texto opacity-75">
         {g.status === 'done' ? 'Concluído' : 'Etapas feitas'}
       </Texto>
-      <Texto estilo="tituloGrande" className="mt-2 text-capa-texto" numberOfLines={1}>
+      <Texto estilo="tituloGrande" className="mt-2 text-capa-texto">
         {`${P.feitas} de ${P.total}`}
       </Texto>
       <View className="mt-3">
@@ -191,9 +191,9 @@ function Quadro({ g }: { g: Habito }) {
           return (
             <View key={e.x.id} className="min-h-toque flex-row items-center gap-2 pl-4 pr-2">
               <View className="flex-1 py-2">
-                <Texto numberOfLines={2}>{e.x.t}</Texto>
+                <Texto>{e.x.t}</Texto>
                 {detalhe(e.x).length ? (
-                  <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
+                  <Texto estilo="detalhe" tom="suave">
                     {detalhe(e.x).join(' · ')}
                   </Texto>
                 ) : null}

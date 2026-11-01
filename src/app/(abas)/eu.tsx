@@ -15,6 +15,7 @@ import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
 import { JanelaIdeias, formDe as formDaIdeia } from '@/components/eu/JanelaIdeias';
 import { LinhaHabito } from '@/components/eu/LinhaHabito';
 import { CartaoNotas } from '@/components/eu/CartaoNotas';
+import { CartaoTarefas } from '@/components/eu/CartaoTarefas';
 import { Cartoes } from '@/components/ui';
 import { PainelEu } from '@/components/eu/PainelEu';
 import { Luta } from '@/components/eu/Luta';
@@ -100,10 +101,11 @@ export default function Eu() {
           </Texto>
         </Capa>
       ) : null}
-      {/* sem o painel (sem hábito, ou Hábitos desligado), as suas anotações num cartão largo */}
+      {/* sem o painel (sem hábito, ou Hábitos desligado), as suas anotações e as suas tarefas de hoje lado a lado */}
       {!(A && ctx && A.aneis.length) ? (
         <Cartoes>
-          <CartaoNotas cor="grafico-1" largo />
+          <CartaoNotas cor="grafico-1" />
+          <CartaoTarefas cor="grafico-2" />
         </Cartoes>
       ) : null}
       {A && !ativos ? (

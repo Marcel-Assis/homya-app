@@ -144,7 +144,7 @@ function CapaDaMeta({ m, f }: { m: Habito; f: Fontes }) {
       </Texto>
       {/* o % e, à direita, de quem é a meta (Gus, 01/11: "não mostra qual é qual") */}
       <View className="mt-2 flex-row items-center justify-between gap-3">
-        <Texto estilo="tituloGrande" className="text-capa-texto" numberOfLines={1}>
+        <Texto estilo="tituloGrande" className="text-capa-texto">
           {`${pct}%`}
         </Texto>
         {de ? (
@@ -163,7 +163,7 @@ function CapaDaMeta({ m, f }: { m: Habito; f: Fontes }) {
         {frase}
       </Texto>
       {porque ? (
-        <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80" numberOfLines={2}>
+        <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">
           {`Por quê: ${porque}`}
         </Texto>
       ) : null}
@@ -250,7 +250,7 @@ function LinhaParte({ x, m, f, ideal, aoTocar, compacta }: { x: LeituraParte; m:
       )}
       <View className="flex-1 gap-1">
         <View className="flex-row items-baseline justify-between gap-2">
-          <Texto className="flex-1" numberOfLines={1}>
+          <Texto className="flex-1">
             {x.titulo}
           </Texto>
           {x.pct >= 1 || !sim ? (
@@ -259,7 +259,7 @@ function LinhaParte({ x, m, f, ideal, aoTocar, compacta }: { x: LeituraParte; m:
             </Texto>
           ) : null}
         </View>
-        <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
+        <Texto estilo="detalhe" tom="suave">
           {[x.texto, passo ?? x.onde, peso].filter(Boolean).join(' · ')}
         </Texto>
         {sim ? null : (
@@ -366,7 +366,7 @@ function Trilha({ m, f }: { m: Habito; f: Fontes }) {
                 <View className="flex-1 pb-4">
                   <Pressable accessibilityRole="button" onPress={() => setAberto(x.id)} className="min-h-toque justify-center">
                     <View className="flex-row items-baseline justify-between gap-2">
-                      <Texto numberOfLines={2} tom={ok && x.estado === 'feito' ? 'suave' : 'normal'} className={cn('flex-1', x.estado === 'agora' && 'font-semi')}>
+                      <Texto tom={ok && x.estado === 'feito' ? 'suave' : 'normal'} className={cn('flex-1', x.estado === 'agora' && 'font-semi')}>
                         {x.titulo}
                       </Texto>
                       {!ok && x.pct > 0 && x.estado === 'agora' ? (
@@ -377,8 +377,7 @@ function Trilha({ m, f }: { m: Habito; f: Fontes }) {
                     </View>
                     <Texto
                       estilo="detalhe"
-                      tom={x.estado === 'agora' ? 'destaque' : x.estado === 'adiantado' ? 'feito' : 'suave'}
-                      numberOfLines={1}>
+                      tom={x.estado === 'agora' ? 'destaque' : x.estado === 'adiantado' ? 'feito' : 'suave'}>
                       {comQuem(x)}
                     </Texto>
                   </Pressable>
@@ -862,8 +861,8 @@ function Ritmo({ m, f }: { m: Habito; f: Fontes }) {
               <Icone icone={iconeDa(x, f)} tamanho={20} cor="destaque" />
             </CaixaDoIcone>
             <View className="flex-1">
-              <Texto numberOfLines={1}>{x.titulo}</Texto>
-              <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
+              <Texto>{x.titulo}</Texto>
+              <Texto estilo="detalhe" tom="suave">
                 {x.estado === 'feita' ? x.texto : x.parada ? 'nada novo há 14 dias' : `+${pct(x.ganho)} em 2 semanas`}
               </Texto>
             </View>

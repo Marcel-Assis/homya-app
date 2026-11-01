@@ -34,7 +34,7 @@ export function PaginaProduto({ prod }: { prod: Produto }) {
         <Texto estilo="titulo" className="mt-2 font-regular text-capa-texto">
           {fm(s.ultimo)}
         </Texto>
-        <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80" numberOfLines={1}>
+        <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">
           {[ultimo.loja, diaFalado(ultimo.dia)].filter(Boolean).join(', ')}
         </Texto>
       </Capa>
