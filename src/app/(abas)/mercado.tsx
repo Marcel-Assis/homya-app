@@ -5,7 +5,7 @@
    Ao finalizar, o resumo: o que ficou mais caro ou mais barato, a economia e os pontos da ida. */
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Check, Minus, Plus, Receipt, ShoppingCart, TrendingDown, TrendingUp, Zap } from 'lucide-react-native';
 
@@ -22,7 +22,7 @@ import { useDados } from '@/dados/dados';
 import { chaveProduto } from '@/dados/regras/anotar';
 import { useLimiteIda } from '@/dados/mercado';
 import { useJogo } from '@/dados/pontos';
-import { chaveDoMercado, fraseVerba, lojasDasCompras, passoNoCarrinho, porSecao, resumoDaCompra, sugestoesAoDigitar, type Compra, sequenciaDasSecoes, sobraDaIda, sobraDaVerba, totalCarrinho, ultimosPrecos, type ItemLista } from '@/dados/regras/compras';
+import { chaveDoMercado, chaveLoja, lojasParaComparar, precosPorLoja, fraseVerba, lojasDasCompras, passoNoCarrinho, porSecao, resumoDaCompra, sugestoesAoDigitar, type Compra, sequenciaDasSecoes, sobraDaIda, sobraDaVerba, totalCarrinho, ultimosPrecos, type ItemLista } from '@/dados/regras/compras';
 import { brl, hojeStr, somarDias } from '@/lib/datas';
 
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
@@ -44,6 +44,14 @@ export default function Mercado() {
   const limite = useLimiteIda();
 
   const precos = useMemo(() => ultimosPrecos(dados.itensIdas, dados.idas), [dados.itensIdas, dados.idas]);
+  /* em qual mercado (Gus 01/11): com dois mercados ou mais com preços, a pessoa escolhe no alto (Compras já manda o da capa);
+     os preços da última vez e o total seguem esse mercado, e o Finalizar já vem com ele */
+  const { loja: lojaDaCapa } = useLocalSearchParams<{ loja?: string }>();
+  const porLoja = useMemo(() => precosPorLoja(dados.itensIdas, dados.idas), [dados.itensIdas, dados.idas]);
+  const lojasCmp = useMemo(() => lojasParaComparar(dados.idas, porLoja, hojeStr()), [dados.idas, porLoja]);
+  const [lojaAqui, setLojaAqui] = useState<string | null>(null);
+  const lojaAtual = lojaAqui ?? lojaDaCapa ?? (lojasCmp.length >= 2 ? (lojasCmp.find(l => l.k === chaveLoja(dados.mercado.loja))?.nome ?? lojasCmp[0].nome) : null);
+  const naLoja = (i: ItemLista) => (lojaAtual ? porLoja.get(chaveLoja(lojaAtual))?.get(chaveProduto(i.title)) : undefined);
   const faltam = dados.compras.filter(i => !i.checked);
   const carrinho = dados.compras.filter(i => i.checked).sort((a, b) => String(b.checked_at ?? '').localeCompare(String(a.checked_at ?? '')));
   const seq = useMemo(() => sequenciaDasSecoes(dados.mercado.ordens, chaveDoMercado(dados.mercado.loja, dados.idas)), [dados.mercado.ordens, dados.mercado.loja, dados.idas]);
@@ -51,7 +59,7 @@ export default function Mercado() {
   const total = totalCarrinho(dados.compras);
   const semPreco = carrinho.filter(i => i.price == null).length;
   const verba = limite ? sobraDaIda(limite, total) : sobraDaVerba(dados.mercado, total, dados.idas, hojeStr());
-  const ultimo = (i: ItemLista) => precos.get(chaveProduto(i.title));
+  const ultimo = (i: ItemLista) => naLoja(i) ?? precos.get(chaveProduto(i.title));
   /* o que está no carrinho sem preço entra no total pelo preço da última vez, com "~" (curadoria de 22/10, heurística 1) */
   const estimado = carrinho.reduce((s, i) => s + (i.price == null ? (ultimo(i)?.preco ?? 0) : 0), 0);
   const semNada = carrinho.filter(i => i.price == null && !ultimo(i)).length;
@@ -59,6 +67,15 @@ export default function Mercado() {
   return (
     <View className="flex-1 bg-background">
       <Tela titulo="No mercado" voltar={['Compras', '/compras']} direita={<View />}>
+        {lojasCmp.length >= 2 ? (
+          <Fichas
+            rotulo="Em qual mercado"
+            opcoes={[...lojasCmp.map(l => l.nome), ...(lojaAtual && !lojasCmp.some(l => l.k === chaveLoja(lojaAtual)) ? [lojaAtual] : [])].map(x => [x, x] as [string, string])}
+            valor={lojaAtual}
+            aoTocar={setLojaAqui}
+            className="mb-4"
+          />
+        ) : null}
         {/* quanto falta, à vista no alto (heurística 1): no mercado a pergunta é "falta muito?" */}
         {carrinho.length + faltam.length ? (
           <View className="mb-4 px-2" accessibilityLiveRegion="polite">
@@ -80,7 +97,7 @@ export default function Mercado() {
                   <LinhaItem
                     key={i.id}
                     titulo={i.title}
-                    detalhe={[i.quantity ?? '', u ? `${brl(u.preco)} da última vez` : '']}
+                    detalhe={[i.quantity ?? '', u ? `${brl(u.preco)}${naLoja(i) ? ' aqui' : ''} da última vez` : '']}
                     rotuloConcluir={`Pôr ${i.title} no carrinho`}
                     aoConcluir={() => alternar(i)}
                     aoTocar={() => setAberto(i)}
@@ -186,6 +203,7 @@ export default function Mercado() {
       <Janela aberta={finalizando} titulo="Finalizar compra" aoFechar={() => setFinalizando(false)}>
         {finalizando ? (
           <Finalizar
+            lojaInicial={lojaAtual}
             total={total}
             estimado={estimado}
             itens={carrinho.length}
@@ -213,7 +231,7 @@ export default function Mercado() {
    entra o preço da última vez); o que está sem preço de hoje aparece aqui, para pôr o preço ou usar o da última vez,
    porque a compra salva só soma os preços de hoje (como no PWA: o preço antigo não vira preço novo sem a pessoa pedir) */
 type Falta = { i: ItemLista; ultimo: number | null };
-function Finalizar({ total, estimado, itens, faltam, aoPreco, aoTerminar, aoNota }: { total: number; estimado: number; itens: number; faltam: Falta[]; aoPreco: (i: ItemLista) => void; aoTerminar: (ida: Compra) => void; aoNota: (loja: string) => void }) {
+function Finalizar({ lojaInicial, total, estimado, itens, faltam, aoPreco, aoTerminar, aoNota }: { lojaInicial: string | null; total: number; estimado: number; itens: number; faltam: Falta[]; aoPreco: (i: ItemLista) => void; aoTerminar: (ida: Compra) => void; aoNota: (loja: string) => void }) {
   const { dados } = useDados();
   const { finalizar, precificar } = useCompras();
   const aviso = useAviso();
@@ -222,7 +240,7 @@ function Finalizar({ total, estimado, itens, faltam, aoPreco, aoTerminar, aoNota
     const desfazer = comUltimo.map(f => precificar(f.i, f.ultimo));
     aviso(`${n(comUltimo.length, 'preço', 'preços')} da última vez no carrinho`, { desfazer: () => desfazer.forEach(d => d()) });
   };
-  const [loja, setLoja] = useState(dados.mercado.loja ?? dados.idas[0]?.store ?? '');
+  const [loja, setLoja] = useState(lojaInicial ?? dados.mercado.loja ?? dados.idas[0]?.store ?? '');
   const [quando, setQuando] = useState<'hoje' | 'ontem'>('hoje');
   const lojas = lojasDasCompras(dados.idas).map(l => l.nome).slice(0, 5);
   const terminar = () => {

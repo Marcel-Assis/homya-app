@@ -9,7 +9,7 @@ import { Botao, Campo, CirculoDoItem, Fichas, Grupo, Janela, Linha, Texto, useAv
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { chaveProduto } from '@/dados/regras/anotar';
-import { diasDeCompra, fraseVolta, jaNaLista, lerMedida, nomeRepetirLista, secaoDe, SECOES, sugestaoRepetir, textoDaMedida, ultimosPrecos, type ItemLista, type Medida } from '@/dados/regras/compras';
+import { diasDeCompra, precoPorLoja, produtos, fraseVolta, jaNaLista, lerMedida, nomeRepetirLista, secaoDe, SECOES, sugestaoRepetir, textoDaMedida, ultimosPrecos, type ItemLista, type Medida } from '@/dados/regras/compras';
 import { brl, curto, hojeStr } from '@/lib/datas';
 import { cn } from '@/lib/cn';
 import { Erro, Quantidade, Rotulo } from './pecas';
@@ -50,6 +50,11 @@ function Item({
   const dias = useMemo(() => diasDeCompra(item.title, dados.itensIdas, dados.idas), [item.title, dados.itensIdas, dados.idas]);
   const sug = sugestaoRepetir(dias, item.title, dados.membros.length);
   const ult = useMemo(() => ultimosPrecos(dados.itensIdas, dados.idas).get(chaveProduto(item.title)), [item.title, dados.itensIdas, dados.idas]);
+  /* preço por mercado (Gus 01/11): o último em cada mercado, do mais barato, na mesma medida; com um mercado só, o Último preço */
+  const lojas = useMemo(() => {
+    const p = produtos(dados.itensIdas, dados.idas).find(x => x.chave === chaveProduto(item.title));
+    return p ? precoPorLoja(p.vezes) : [];
+  }, [item.title, dados.itensIdas, dados.idas]);
   const s = SECOES[secaoDe(titulo || item.title, dados.secoes)];
 
   /* grava o que mudou; com erro, devolve false e a frase fica embaixo do campo */
@@ -153,11 +158,25 @@ function Item({
         </View>
       </View>
       <Quantidade m={m} aoMudar={x => (setM(x), setErro({}))} erro={erro.un} />
+      {lojas.length ? (
+        <Grupo rotulo="Preço por mercado" nota={lojas[0].suf ? `O preço ${({ '/kg': 'do kg', '/L': 'do litro', '/un': 'de cada', '/pct': 'do pacote' } as Record<string, string>)[lojas[0].suf] ?? ''}, para comparar embalagens diferentes.` : undefined}>
+          {lojas.map((l, k) => (
+            <Linha
+              key={l.k}
+              icone={Store}
+              titulo={l.loja}
+              detalhe={k === 0 ? `mais barato · ${curto(l.dia)}` : curto(l.dia)}
+              valor={`${brl(l.v)}${l.suf}`}
+              aoTocar={aoPreco ? () => aoPreco(item.title) : undefined}
+            />
+          ))}
+        </Grupo>
+      ) : null}
       <Rotulo>Mais opções</Rotulo>
       <Grupo>
         <Linha icone={Repeat} titulo="Repetir na lista" valor={outro.trim() ? nomeRepetirLista(parseInt(outro, 10) || null) : nomeRepetirLista(rep)} aoTocar={() => setPg('repetir')} />
         <Linha icone={Store} titulo="Seção do mercado" valor={s.nome} aoTocar={() => setPg('secao')} />
-        {ult ? <Linha icone={Receipt} titulo="Último preço" valor={`${brl(ult.preco)} · ${curto(ult.dia)}`} aoTocar={aoPreco ? () => aoPreco(item.title) : undefined} /> : null}
+        {ult && !lojas.length ? <Linha icone={Receipt} titulo="Último preço" valor={`${brl(ult.preco)} · ${curto(ult.dia)}`} aoTocar={aoPreco ? () => aoPreco(item.title) : undefined} /> : null}
       </Grupo>
       <Erro frase={erro.dias} />
       <Botao

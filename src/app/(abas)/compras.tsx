@@ -6,7 +6,7 @@ import { PreviaDaSecao } from '@/components/previas/Previas';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ChartLine, Lightbulb, Lock, Plus, Receipt, Repeat, ScanBarcode, Settings2, Share2, ShoppingCart, Trash2 } from 'lucide-react-native';
+import { ChartLine, ClipboardCheck, Lightbulb, Lock, Plus, Receipt, Repeat, ScanBarcode, Settings2, Share2, ShoppingCart, Trash2 } from 'lucide-react-native';
 
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
 import { JanelaCodigo } from '@/components/compras/CodigoDeBarras';
@@ -15,9 +15,10 @@ import { JanelaItem } from '@/components/compras/Item';
 import { JanelaMercado, type PagMercado } from '@/components/compras/Mercado';
 import { JanelaNota } from '@/components/compras/NotaFiscal';
 import { JanelaNovaLista } from '@/components/compras/Outras';
+import { JanelaRegistrar } from '@/components/compras/Registrar';
 import { useJanelaPlanos } from '@/components/eu/Plus';
 import { usePerfil } from '@/dados/perfil';
-import { Atalhos, Barra, Botao, Capa, Divisoria, Grupo, Icone, Janela, Linha, LinhaChave, LinhaItem, SecaoDoGrupo, Texto, useAviso } from '@/components/ui';
+import { Atalhos, Barra, Botao, Capa, Divisoria, Grupo, Icone, Janela, Linha, LinhaChave, LinhaItem, SecaoDoGrupo, Segmentado, Texto, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { IconeProduto } from '@/components/IconeProduto';
 import { useCompras } from '@/dados/compras';
@@ -26,7 +27,7 @@ import { useLimiteIda } from '@/dados/mercado';
 import { BLOCOS_COMPRAS } from '@/dados/regras/telas';
 import { useTela } from '@/dados/telas';
 import {
-  candidatoRepetir, chaveDoMercado, costumaAcabar, podeAcabar, porSecao, somarQuantidade, sugestoesAoDigitar, emCasa, fraseVerba, listasOutras, posicaoDaSecao, previsao, proximaIda, quandoMercado, secaoDe,
+  candidatoRepetir, chaveDoMercado, chaveLoja, lojasParaComparar, precoDoItemNaLoja, precosPorLoja, previsaoNaLoja, costumaAcabar, podeAcabar, porSecao, somarQuantidade, sugestoesAoDigitar, emCasa, fraseVerba, listasOutras, posicaoDaSecao, previsao, proximaIda, quandoMercado, secaoDe,
   sequenciaDasSecoes, sobraDaIda, sobraDaVerba, textoDaLista, totalCarrinho, ultimosPrecos, type ItemLista,
 } from '@/dados/regras/compras';
 import { brl, hojeStr } from '@/lib/datas';
@@ -106,12 +107,14 @@ function ListaMercado() {
   const [mercado, setMercado] = useState<PagMercado | null>(null);
   const [estoque, setEstoque] = useState(false);
   const [nota, setNota] = useState(false);
+  const [registrando, setRegistrando] = useState(false);
   const [editar, setEditar] = useState(false);
   /* da busca do Anotar: abre a página do mercado da casa que a pessoa procurou */
   const { abrir } = useLocalSearchParams<{ abrir?: string }>();
   useEffect(() => {
     if (abrir === 'emcasa') setEstoque(true);
     else if (abrir === 'nota') setNota(true);
+    else if (abrir === 'registrar') setRegistrando(true);
     else if (abrir === 'verba' || abrir === 'dia' || abrir === 'ordem') setMercado(abrir);
   }, [abrir]);
   const tela = useTela('compras');
@@ -126,7 +129,17 @@ function ListaMercado() {
   }, [dados.compras, dados.secoes, seq]);
   const noCarrinho = dados.compras.filter(i => i.checked).length;
   const precos = useMemo(() => ultimosPrecos(dados.itensIdas, dados.idas), [dados.itensIdas, dados.idas]);
-  const prev = previsao(lista, precos);
+  /* preço por mercado (Gus 01/11): com dois mercados ou mais com preços, a capa troca entre os dois mais frequentes e a
+     previsão usa o preço de cada um; a linha do item diz o preço ali ou onde está mais barato */
+  const porLoja = useMemo(() => precosPorLoja(dados.itensIdas, dados.idas), [dados.itensIdas, dados.idas]);
+  const lojasCmp = useMemo(() => lojasParaComparar(dados.idas, porLoja, hojeStr()).slice(0, 2), [dados.idas, porLoja]);
+  const [lojaEscolhida, setLojaEscolhida] = useState<string | null>(null);
+  const comparar = lojasCmp.length >= 2 && mostra('previsao');
+  const lojaSel = comparar ? (lojasCmp.find(l => l.k === (lojaEscolhida ?? chaveLoja(dados.mercado.loja))) ?? lojasCmp[0]) : null;
+  const outraLoja = lojaSel ? lojasCmp.find(l => l.k !== lojaSel.k)! : null;
+  const prevLoja = lojaSel ? previsaoNaLoja(lista, lojaSel.k, porLoja, precos, lojasCmp) : null;
+  const prevOutra = outraLoja ? previsaoNaLoja(lista, outraLoja.k, porLoja, precos, lojasCmp) : null;
+  const prev = prevLoja ?? previsao(lista, precos);
   const limite = useLimiteIda();
   const carrinho = totalCarrinho(dados.compras);
   const verba = mostra('verba') ? (limite ? sobraDaIda(limite, carrinho) : sobraDaVerba(dados.mercado, carrinho, dados.idas, hojeStr())) : null;
@@ -180,7 +193,7 @@ function ListaMercado() {
       key={i.id}
       titulo={i.title}
       figura={<IconeProduto titulo={i.title} escolhas={dados.secoes} tamanho={20} />}
-      detalhe={i.quantity ? [i.quantity] : []}
+      detalhe={[i.quantity ?? '', lojaSel ? (p => (p.melhor ? `mais barato no ${p.melhor.nome}` : p.aqui ? `${brl(p.aqui.preco)} no ${lojaSel.nome}` : ''))(precoDoItemNaLoja(i.title, lojaSel.k, porLoja, lojasCmp)) : ''].filter(Boolean)}
       rotuloConcluir={`Pôr ${i.title} no carrinho`}
       aoConcluir={() => aviso(`No carrinho: ${i.title}`, { desfazer: alternar(i) })}
       aoTocar={() => setAberto(i)}
@@ -198,12 +211,17 @@ function ListaMercado() {
         <Texto estilo="rotulo" tom="suave">
           {lista.length ? `Para comprar · ${n(lista.length, 'item', 'itens')}` : 'Para comprar'}
         </Texto>
+        {lojaSel && lista.length ? (
+          <View className="mt-3">
+            <Segmentado rotulo="Previsto em qual mercado" opcoes={lojasCmp.map(l => [l.k, l.nome] as [string, string])} valor={lojaSel.k} aoMudar={setLojaEscolhida} />
+          </View>
+        ) : null}
         {lista.length && prev.conhecidos && mostra('previsao') ? (
           <View className="mt-2 flex-row items-end justify-between gap-3">
             <View className="shrink">
               <Texto estilo="numero">{`~${brl(Math.round(prev.total)).replace(/,00$/, '')}`}</Texto>
               <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
-                {prev.conhecidos < prev.de ? `previsto, pelo preço de ${prev.conhecidos}` : 'previsto'}
+                {lojaSel ? `previsto no ${lojaSel.nome}` : prev.conhecidos < prev.de ? `previsto, pelo preço de ${prev.conhecidos}` : 'previsto'}
               </Texto>
             </View>
             {verba ? (
@@ -220,6 +238,16 @@ function ListaMercado() {
             {carregando && !dados.compras.length ? 'Abrindo a lista…' : lista.length ? 'O total aparece quando você puser os preços' : 'Lista em dia'}
           </Texto>
         )}
+        {prevLoja && prevOutra && outraLoja && lista.length && prev.conhecidos ? (
+          <Texto estilo="detalhe" tom={prevLoja.comparados && prevLoja.baratos * 2 > prevLoja.comparados ? 'feito' : 'suave'} className="mt-2" numberOfLines={2}>
+            {[
+              prevLoja.comparados ? `${prevLoja.baratos} de ${prevLoja.comparados} mais baratos aqui` : '',
+              prevOutra.conhecidos ? `~${brl(Math.round(prevOutra.total)).replace(/,00$/, '')} no ${outraLoja.nome}` : '',
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </Texto>
+        ) : null}
         {verba && lista.length && prev.conhecidos ? (
           <View className="mt-3">
             <Barra pct={(verba.usado + prev.total) / verba.verba} marca={verba.usado / verba.verba || null} rotulo="Previsto e já gasto, perto da verba" cor={verba.sobra - prev.total < 0 ? 'destructive' : 'primary'} />
@@ -243,11 +271,11 @@ function ListaMercado() {
           <View className="mt-4 flex-row">
             <Pressable
               accessibilityRole="button"
-              onPress={() => router.navigate('/mercado')}
+              onPress={() => router.navigate(lojaSel ? { pathname: '/mercado', params: { loja: lojaSel.nome } } : '/mercado')}
               className="min-h-toque flex-row items-center gap-2 rounded-full bg-primary px-5 active:opacity-80">
               <Icone icone={ShoppingCart} tamanho={18} cor="primary-foreground" />
               <Texto estilo="botao" className="text-primary-foreground">
-                {noCarrinho ? `Continuar · ${noCarrinho} no carrinho` : 'Ir ao mercado'}
+                {noCarrinho ? `Continuar · ${noCarrinho} no carrinho` : lojaSel ? `Ir ao ${lojaSel.nome}` : 'Ir ao mercado'}
               </Texto>
             </Pressable>
           </View>
@@ -271,6 +299,7 @@ function ListaMercado() {
       <Atalhos
         rotulo="Atalhos do mercado"
         itens={[
+          { icone: ClipboardCheck, titulo: 'Registrar compra', aoTocar: () => setRegistrando(true) },
           { icone: ChartLine, titulo: 'Histórico', aoTocar: () => router.navigate('/historico') },
           { icone: Receipt, titulo: 'Nota fiscal', aoTocar: () => setNota(true) },
           ...(lista.length ? [{ icone: Share2, titulo: 'Enviar', aoTocar: enviar }] : []),
@@ -365,6 +394,7 @@ function ListaMercado() {
       <JanelaMercado inicio={mercado} aoFechar={() => setMercado(null)} />
       <JanelaEmCasa aberta={estoque} aoFechar={() => setEstoque(false)} aoNota={() => (setEstoque(false), setNota(true))} />
       <JanelaNota aberta={nota} aoFechar={() => setNota(false)} />
+      <JanelaRegistrar aberta={registrando} aoFechar={() => setRegistrando(false)} />
       <JanelaCodigo aberta={codigo} aoFechar={() => setCodigo(false)} />
     </>
   );

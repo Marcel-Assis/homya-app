@@ -84,6 +84,15 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
   `dados/regras/compras.ts`, `anotarColada` em `dados/compras.ts`). O Buscar no Homya (o campo do +) ganhou o resto do `BUSCA_FN`
   do PWA: Em casa, verba, nota fiscal, dividir a conta, acerto, guardar e quitar, faxina, remédio, Respirar, Sua semana, regras,
   liga, convidar e o resto; o que mora numa janela abre direto nela (`?abrir=` em Compras, Tarefas, Casa e Eu; `?periodo=ano` nas Análises).
+- **Registrar compra (01/11):** atalho em Compras (`components/compras/Registrar.tsx`), uma janela para a compra que a pessoa já
+  sabe quanto foi. Item por item: marca o que comprou na lista (o preço vem do último daquele mercado, `precosPorLoja`) e põe o que
+  veio fora dela. Só o total: uma linha `TOTAL_DA_COMPRA` com o valor e, sem preço, os itens tirados da lista. A linha do total não é
+  produto (`deProduto`: fica fora de preços, comparação, ritmo e repetir); pôr preço num item dessa compra no Histórico desconta da
+  linha do total (`totalQueSobra`). Grava pela `finish_purchase` (`useCompras().registrar`), sem mudar o banco, com Desfazer.
+- **Preço por mercado (01/11):** com 2 mercados ou mais com preço de 3 produtos (`lojasParaComparar`), a capa de Compras troca entre os
+  dois mais frequentes e prevê por cada um (`previsaoNaLoja`), a linha diz o preço ali ou "mais barato no X" (`precoDoItemNaLoja`), a
+  janela do item lista o último em cada mercado na mesma medida (`precoPorLoja`) e o No mercado escolhe o mercado no alto (`?loja=`).
+  Só com o que a casa comprou; anotar um preço visto sem comprar precisa de tabela nova (proposta b2, em espera).
 - **Nota fiscal pelo celular (01/11):** desde 30/10 a Sefaz de SP corta a conexão do servidor e a do RJ bloqueia o endereço dele;
   do celular da pessoa a página abre. O Leitor pede a página da nota no próprio aparelho (`notaPeloCelular` em
   `dados/regras/paginaDaNota.ts`, o mesmo leitor de `supabase/functions/nfce/ler.mjs` do PWA) e só chama a função `nfce` se não der

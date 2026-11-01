@@ -7,7 +7,7 @@ import { hojeStr } from '@/lib/datas';
 import { useDados, type TudoDaCasa } from './dados';
 import { chamarFuncao, gravarLinha, novoId, tirarDaFila } from './fila';
 import { mudarLimiteIda } from './mercado';
-import { idDaNota, lojaDaNota, nomeConhecido, nomeDaNota, qtdDaNota, type Compra, type ItemCompra, type LidaNota, type Nota } from './regras/compras';
+import { ehTotal, idDaNota, lojaDaNota, nomeConhecido, nomeDaNota, qtdDaNota, type Compra, type ItemCompra, type LidaNota, type Nota, totalQueSobra } from './regras/compras';
 
 /* o total = itens com valor menos o desconto (purchase_recount no banco) */
 const recontar = (d: TudoDaCasa, pid: string): TudoDaCasa => {
@@ -34,6 +34,13 @@ export function useIdas() {
       const novo: ItemCompra = { ...(antes ?? {}), id, purchase_id: ida.id, title: it.title, quantity: it.quantity, price: it.price, brand: it.brand };
       mudar(d => recontar({ ...d, itensIdas: antes ? d.itensIdas.map(i => (i.id === id ? novo : i)) : [novo, ...d.itensIdas] }, ida.id));
       chamarFuncao('save_purchase_item', { p_purchase_id: ida.id, p_item_id: id, p_title: it.title, p_quantity: it.quantity, p_price: it.price, p_brand: it.brand }, casaId);
+      /* a compra registrada pelo total: o preço posto num item sai da linha do total, e o que foi pago continua igual */
+      const resto = totalQueSobra(dados.itensIdas, ida.id, id, it.price);
+      const t = resto != null ? dados.itensIdas.find(i => i.purchase_id === ida.id && ehTotal(i.title)) : null;
+      if (t && resto != null && resto !== Number(t.price)) {
+        mudar(d => recontar({ ...d, itensIdas: d.itensIdas.map(i => (i.id === t.id ? { ...i, price: resto } : i)) }, ida.id));
+        chamarFuncao('save_purchase_item', { p_purchase_id: ida.id, p_item_id: t.id, p_title: t.title, p_quantity: t.quantity, p_price: resto, p_brand: t.brand ?? null }, casaId);
+      }
       return { id, novo: !antes };
     },
     [casaId, dados.itensIdas, mudar],
