@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { CircleHelp, Download, FileText, Gem, House, Inbox, KeyRound, LogOut, MessageCircle, Megaphone, Palette, Settings, Shield, Sparkles, Trash2 } from 'lucide-react-native';
+import { CircleHelp, Download, FileText, Gem, House, Inbox, KeyRound, LogOut, MessageCircle, Megaphone, Settings, Shield, Sparkles, Trash2 } from 'lucide-react-native';
 
 import { Grupo, Linha, LinhaChave, Texto } from '@/components/ui';
 import { useTesteDeAnuncios } from '@/dados/anuncios';
@@ -37,15 +37,18 @@ export default function SeuPerfil() {
     <Tela titulo="Seu perfil" voltar={['Hoje', '/']}>
       {/* você: o perfil, as bordas, o plano e os ajustes */}
       <CartaoPerfil aoAbrir={() => router.push('/eu/perfil')} />
-      <Grupo>
+      {/* Gus 01/11: Minhas casas no alto do perfil, com a casa aberta à vista */}
+      <Grupo junto>
+        <Linha icone={House} titulo="Minhas casas" valor={casas.length > 1 ? String(casas.length) : undefined} aoTocar={() => router.push('/eu/casas')} />
+      </Grupo>
+      <Grupo junto>
         {jogo ? <Linha titulo="Bordas e títulos" icone={Sparkles} valor={ctxP ? nomeDaBorda(bordaDe(ctxP, ctxP.eu)) : undefined} aoTocar={() => router.push('/eu/perfil/bordas')} /> : null}
         {ligados ? <Linha titulo="Homya Plus" icone={Gem} valor={plano === 'plus' ? 'Ativo' : PLAN_NAME.free} aoTocar={() => router.push('/eu/plus')} /> : null}
         <Linha titulo="Ajustes" icone={Settings} aoTocar={() => router.push('/eu/ajustes')} />
-        <Linha titulo="Aparência" icone={Palette} aoTocar={() => router.push('/eu/aparencia')} />
       </Grupo>
 
       {/* a ajuda: as perguntas, o que é novo e a conversa com a equipe */}
-      <Grupo>
+      <Grupo junto>
         <Linha titulo="Ajuda" icone={CircleHelp} aoTocar={() => router.push('/eu/ajuda')} />
         <Linha
           titulo="Novidades"
@@ -71,8 +74,7 @@ export default function SeuPerfil() {
           <LinhaChave titulo="Ver anúncios neste aparelho" icone={Megaphone} ligado={teste.ligado} aoMudar={teste.mudar} />
         </Grupo>
       ) : null}
-      <Grupo rotulo="Sua conta">
-        <Linha icone={House} titulo="Minhas casas" valor={casas.length > 1 ? String(casas.length) : undefined} aoTocar={() => router.push('/eu/casas')} />
+      <Grupo junto rotulo="Sua conta">
         {temSenha(sessao?.user) ? <Linha icone={KeyRound} titulo="Alterar senha" aoTocar={() => setJanela('senha')} /> : null}
         <Linha icone={Download} titulo="Baixar meus dados" aoTocar={() => void baixar()} />
         <Linha icone={Shield} titulo="Privacidade" aoTocar={abrirPrivacidade} />

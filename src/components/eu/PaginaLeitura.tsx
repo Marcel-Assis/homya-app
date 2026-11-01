@@ -136,13 +136,13 @@ export function EvolucaoLeitura({ g, c }: { g: Habito; c: Ctx }) {
       <View className="mb-6">
         <Blocos>
           <Bloco
-            className="w-[48.5%]"
+            className="w-[48.25%]"
             rotulo="Na semana"
             valor={`${fmt(Math.round(naSemana.reduce((a, e) => a + num(e.amount), 0)))} pág.`}
             detalhe={`${new Set(naSemana.map(e => e.on_day)).size} dias de leitura`}
           />
           <Bloco
-            className="w-[48.5%]"
+            className="w-[48.25%]"
             rotulo="Lendo"
             valor={livrosDoAno(naEstante(g, 'lendo').length)}
             detalhe={`${naEstante(g, 'quero').length} em Quero ler`}
@@ -153,9 +153,9 @@ export function EvolucaoLeitura({ g, c }: { g: Habito; c: Ctx }) {
         <>
           <View className="mb-6">
             <Blocos>
-              <Bloco className="w-[48.5%]" rotulo={`Lidos em ${ano}`} valor={livrosDoAno(lidos)} detalhe={meta ? `alvo: ${meta}` : 'terminados'} quente />
+              <Bloco className="w-[48.25%]" rotulo={`Lidos em ${ano}`} valor={livrosDoAno(lidos)} detalhe={meta ? `alvo: ${meta}` : 'terminados'} quente />
               <Bloco
-                className="w-[48.5%]"
+                className="w-[48.25%]"
                 rotulo="No mês"
                 valor={`${fmt(Math.round(pags))} pág.`}
                 detalhe={`${new Set(noMes.map(e => e.on_day)).size} dias de leitura`}

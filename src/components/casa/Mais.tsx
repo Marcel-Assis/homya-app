@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import { Pressable } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
-import { ChartColumn, Clapperboard, Gift, House, MessageSquare, NotebookPen, type LucideIcon } from 'lucide-react-native';
+import { ChartColumn, Clapperboard, Gift, House, MessageSquare, NotebookPen, Users, type LucideIcon } from 'lucide-react-native';
 
 import { Grupo, Janela, Linha, LinhaChave, Texto } from '@/components/ui';
 import { useDados } from '@/dados/dados';
@@ -34,7 +34,7 @@ function linhasDaCasa(telas: Parameters<typeof telaDe>[0], o: { jogo: boolean; m
 }
 /* as linhas logo abaixo de Compras e Tarefas, no alto da Casa (Gus 01/11: Anotações estava lá embaixo); editar: só o Editar casa,
    que é configuração e fica no fim */
-export function MaisDaCasa({ soEditar }: { soEditar?: boolean } = {}) {
+export function MaisDaCasa({ soEditar, moradores }: { soEditar?: boolean; moradores?: { valor: string; aoTocar: () => void } } = {}) {
   const { dados, eu } = useDados();
   const { jogo, mural } = useJogo();
   const M = useMural();
@@ -60,10 +60,11 @@ export function MaisDaCasa({ soEditar }: { soEditar?: boolean } = {}) {
   return (
     <>
       {!soEditar && linhas.length ? (
-        <Grupo>
+        <Grupo junto>
           {linhas.map(l => (
             <Linha key={l.k} icone={l.icone} titulo={l.titulo} valor={l.valor} aoTocar={() => router.push(l.rota)} />
           ))}
+          {moradores ? <Linha icone={Users} titulo="Quem mora" valor={moradores.valor} aoTocar={moradores.aoTocar} /> : null}
         </Grupo>
       ) : null}
       {soEditar && pode('house') ? (

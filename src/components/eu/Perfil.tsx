@@ -8,7 +8,7 @@ import { useRouter } from 'expo-router';
 import { Camera, Check, CircleCheck, Play, CircleUser, Flame, Gift, Image as ImageIcon, Lock, Sparkles, Star, Tag, Trophy, ChevronRight } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { Barra, Botao, Campo, FioDoAlto, Grupo, Icone, Janela, Linha, Texto, useAviso } from '@/components/ui';
+import { Barra, Botao, Campo, FioDoAlto, Grupo, Icone, Janela, Linha, Texto, useAviso, Divisoria } from '@/components/ui';
 import { useSessao } from '@/dados/sessao';
 import { useTrocarFoto } from '@/dados/foto';
 import { usePerfil } from '@/dados/perfil';
@@ -373,9 +373,7 @@ function Bordas({
         </View>
       ) : null}
 
-      <Texto estilo="rotulo" tom="suave" className="mb-2 ml-2">
-        {`Suas bordas · ${seus.length}`}
-      </Texto>
+      <Divisoria titulo={`Suas bordas · ${seus.length}`} />
       <View className="mb-6 flex-row flex-wrap" accessibilityRole="radiogroup" accessibilityLabel="Suas bordas">
         {seus.map(b => (
           <Pressable
@@ -398,9 +396,7 @@ function Bordas({
 
       {prox.length ? (
         <>
-          <Texto estilo="rotulo" tom="suave" className="mb-2 ml-2">
-            {`Para liberar · ${prox.length}`}
-          </Texto>
+          <Divisoria titulo={`Para liberar · ${prox.length}`} />
           <View className="mb-6 flex-row flex-wrap">
             {prox.map(b => (
               <View key={b.k} accessible accessibilityLabel={`Borda para liberar: ${b.como}`} className="w-1/4 items-center gap-1.5 px-1 py-3">

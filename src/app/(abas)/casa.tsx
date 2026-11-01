@@ -7,8 +7,7 @@ import { PreviaDaSecao } from '@/components/previas/Previas';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ChevronRight, Copy, ListChecks, Plus, ShoppingCart, Sparkles, UserPlus, Vote } from 'lucide-react-native';
-import * as Clipboard from 'expo-clipboard';
+import { ListChecks, ShoppingCart, Sparkles } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { IconeComodo } from '@/components/casa/IconeComodo';
@@ -16,7 +15,8 @@ import { JanelaComodo, JanelaFaxina, JanelaMeta, JanelaVoto } from '@/components
 import { CapaDaSemana } from '@/components/casa/CapaDaSemana';
 import { CartaoDaLiga } from '@/components/casa/CartaoDaLiga';
 import { EditarLinhasDaCasa, MaisDaCasa } from '@/components/casa/Mais';
-import { Botao, CaixaDoIcone, Capa, Cartao, Cartoes, corDoCartao, DicaUmaVez, Grupo, Icone, Linha, SetaQueGira, Texto, useAviso, useNovoLugar } from '@/components/ui';
+import { LinhaEvento } from '@/components/casa/NaCasa';
+import { Atalhos, Capa, DicaUmaVez, Divisoria, Grupo, Icone, SetaQueGira, Texto, useNovoLugar } from '@/components/ui';
 import { useDicas } from '@/dados/dicas';
 import { Tela } from '@/components/ui/Tela';
 import { useCasa } from '@/dados/casa';
@@ -26,19 +26,19 @@ import {
   comodosDe,
   ehDependente,
   emDia,
-  haQuanto,
+  
   jogoComecou,
   metaParaGuardar,
   naCasa,
-  PARADO_DIAS,
+  
   proximaFaxina,
   resumoDoComodo,
   type CtxCasa,
-  type Evento,
+  
   type Voto,
 } from '@/dados/regras/casa';
 import { useSessao } from '@/dados/sessao';
-import { brl, diaFalado } from '@/lib/datas';
+import { diaFalado } from '@/lib/datas';
 
 const TOM_ESTADO = { atrasado: 'atrasado', hoje: 'atencao', ok: 'feito', normal: 'suave' } as const;
 
@@ -47,7 +47,6 @@ export default function Casa() {
   const { dados, eu, doBanco } = useDados();
   const { ctx, podeCasa, guardarMetaDaSemana } = useCasa();
   const router = useRouter();
-  const aviso = useAviso();
   const [meta, setMeta] = useState(false);
   const [faxina, setFaxina] = useState(false);
   const [montar, setMontar] = useState(false);
@@ -64,7 +63,6 @@ export default function Casa() {
   const [comodo, setComodo] = useState<string | null>(null);
   const [voto, setVoto] = useState<Voto | null>(null);
   const jogo = !(dados.perfil.ocultos || []).includes('game');
-  const parados = (dados.perfil.parados ?? []).filter(u => u !== eu);
 
   /* a meta desta semana vai para o histórico (house_weeks), como o syncWeekGoal do PWA */
   const guardar = ctx && podeCasa && doBanco ? metaParaGuardar(ctx) : null;
@@ -78,7 +76,9 @@ export default function Casa() {
 
   if (!casa || !ctx || !eu) return null;
   const nome = dados.casa.nome || casa.name;
-  const eventos = naCasa(ctx, { compras: dados.compras, pagamentos: dados.pagamentos, contas: dados.contas, recados: dados.recados }, jogo).slice(0, 6);
+  const eventos = naCasa(ctx, { compras: dados.compras, pagamentos: dados.pagamentos, contas: dados.contas, recados: dados.recados }, jogo);
+  /* na Casa: o que pede o seu voto e os 2 últimos; o resto em Casa › Na casa (curadoria de espaço, 01/11) */
+  const resumo = [...eventos.filter(e => e.tipo === 'voto' && e.minhaVez), ...eventos.filter(e => !(e.tipo === 'voto' && e.minhaVez)).slice(0, 2)];
   const fax = proximaFaxina(ctx);
   const naLista = dados.compras.filter(i => !i.checked).length;
   const abertas = dados.tarefas.filter(t => t.status === 'open').length;
@@ -127,69 +127,30 @@ export default function Casa() {
 
       {/* as listas da casa primeiro: Compras e Tarefas não estão no menu, então ficam no alto da Casa, antes dos cômodos */}
       <DicaUmaVez chave="dicacompras" so="veterano" texto="A lista de compras e as tarefas da casa agora moram aqui, na Casa." />
-      <Grupo
-        nota={
-          jogo && !jogoComecou(ctx) ? 'Cada tarefa feita dá pontos para a casa. Vencer o desafio da semana libera o prêmio que vocês combinarem.' : undefined
-        }>
-        <Linha
-          icone={ShoppingCart}
-          titulo="Lista de compras"
-          valor={naLista ? `${naLista} ${naLista === 1 ? 'item' : 'itens'}` : 'vazia'}
-          aoTocar={() => (novoCompras && marcar('dicacompras'), router.navigate('/compras'))}
-        />
-        <Linha icone={ListChecks} titulo="Tarefas" valor={abertas ? String(abertas) : 'nenhuma'} aoTocar={() => router.navigate({ pathname: '/tarefas', params: { de: 'casa' } })} />
-        <Linha icone={Sparkles} titulo="Dia da faxina" valor={fax ? diaFalado(fax.due_date, ctx.hoje) : 'Marcar'} aoTocar={() => setFaxina(true)} />
-      </Grupo>
-      <MaisDaCasa />
+      <Atalhos
+        rotulo="Listas da casa"
+        itens={[
+          { icone: ShoppingCart, titulo: 'Compras', valor: naLista ? String(naLista) : undefined, aoTocar: () => (novoCompras && marcar('dicacompras'), router.navigate('/compras')) },
+          { icone: ListChecks, titulo: 'Tarefas', valor: abertas ? String(abertas) : undefined, aoTocar: () => router.navigate({ pathname: '/tarefas', params: { de: 'casa' } }) },
+          { icone: Sparkles, titulo: 'Faxina', valor: fax ? diaFalado(fax.due_date, ctx.hoje) : undefined, aoTocar: () => setFaxina(true) },
+        ]}
+      />
 
       <Comodos vazio={nova} ctx={ctx} podeCasa={podeCasa} aoAbrir={id => (id === 'novo' ? setComodo(id) : router.navigate({ pathname: '/comodo/[id]', params: { id } }))} />
 
       {eventos.length ? (
-        <Grupo rotulo="Na casa">
-          {eventos.map(e => (
+        <Grupo rotulo="Na casa" acao={eventos.length > resumo.length ? { titulo: 'Ver tudo', rotulo: `Ver tudo o que aconteceu na casa (${eventos.length})`, aoTocar: () => router.push('/casa/atividade') } : undefined}>
+          {resumo.map(e => (
             <LinhaEvento key={e.id} e={e} ctx={ctx} aoVotar={setVoto} />
           ))}
         </Grupo>
       ) : null}
 
-      <MaisDaCasa soEditar />
+      <MaisDaCasa moradores={{ valor: varias ? `${dados.membros.length} pessoas` : 'Convidar', aoTocar: () => router.push('/casa/moradores') }} />
+
       <PreviaDaSecao secao="casa" acao={comecar ? () => setMontar(true) : varias || !convite ? undefined : convidar} acaoTitulo={comecar ? 'Montar a casa' : undefined} />
       {montar ? <MontarCasa aberta aoFechar={() => setMontar(false)} /> : null}
 
-      <Grupo rotulo="Quem mora" nota={varias ? undefined : 'Convide quem mora com você: as tarefas, a lista e as contas ficam juntas.'}>
-        {dados.membros.map(m => (
-          <Pressable
-            key={m.user_id}
-            accessibilityRole="button"
-            accessibilityLabel={`${m.user_id === eu ? 'Você' : m.display_name}, ${parados.includes(m.user_id) ? `${PARADO_DIAS} dias sem abrir o app` : ehDependente(m) ? 'dependente' : 'responsável'}`}
-            onPress={() => (m.user_id === eu ? router.push('/eu/perfil') : router.push({ pathname: '/casa/morador/[id]', params: { id: m.user_id } }))}
-            className="min-h-toque flex-row items-center gap-3 px-4 py-2 active:bg-accent">
-            <CaixaDoIcone>
-              <Avatar nome={m.display_name} tamanho={32} foto={m.photo} emoji={m.avatar} borda={m.border} />
-            </CaixaDoIcone>
-            <Texto className="flex-1" numberOfLines={1}>
-              {m.user_id === eu ? `${m.display_name} (você)` : m.display_name}
-            </Texto>
-            {/* quem não abre o app há 2 dias: o aviso no lugar do papel (abre a pessoa, com o Chamar de volta) */}
-            <Texto estilo="detalhe" tom={parados.includes(m.user_id) ? 'atencao' : 'suave'}>
-              {parados.includes(m.user_id) ? `${PARADO_DIAS} dias sem abrir` : ehDependente(m) ? 'Dependente' : 'Responsável'}
-            </Texto>
-            <Icone icone={ChevronRight} cor="muted-foreground" tamanho={18} />
-          </Pressable>
-        ))}
-        {convite && !ehDependente(dados.membros.find(m => m.user_id === eu)) ? <Linha icone={UserPlus} titulo="Convidar para a casa" aoTocar={convidar} /> : null}
-        {convite && !ehDependente(dados.membros.find(m => m.user_id === eu)) ? (
-          <Linha
-            icone={Copy}
-            titulo="Código da casa"
-            valor={convite}
-            aoTocar={async () => {
-              await Clipboard.setStringAsync(convite);
-              aviso('Código copiado');
-            }}
-          />
-        ) : null}
-      </Grupo>
       <EditarLinhasDaCasa />
 
       <JanelaMeta aberta={meta} aoFechar={() => setMeta(false)} />
@@ -237,82 +198,37 @@ function Comodos({ ctx, podeCasa, aoAbrir, vazio }: { ctx: CtxCasa; podeCasa: bo
     );
   return (
     <View className="mb-6">
-      <View className="mb-1 flex-row items-center justify-between pl-4">
-        <Texto estilo="rotulo" tom="suave" accessibilityRole="header">
-          Cômodos
-        </Texto>
-        {podeCasa && L.length < 20 ? (
-          <Pressable
-            onPress={() => aoAbrir('novo')}
-            accessibilityRole="button"
-            accessibilityLabel="Adicionar cômodo"
-            hitSlop={6}
-            className="min-h-toque flex-row items-center gap-1 px-2">
-            <Icone icone={Plus} tamanho={16} cor="muted-foreground" />
-            <Texto estilo="detalhe" tom="suave">
-              Adicionar
-            </Texto>
-          </Pressable>
-        ) : null}
-      </View>
-      <Cartoes className="mb-0">
-        {L.map((r, i) => {
-          const cor = corDoCartao(i),
-            F = emDia(ctx, r.id),
+      <Divisoria titulo="Cômodos" acao={podeCasa && L.length < 20 ? { titulo: 'Adicionar', rotulo: 'Adicionar cômodo', aoTocar: () => aoAbrir('novo') } : undefined} />
+      {/* curadoria de espaço (Gus 01/11, "a Casa ainda rola muito"): três por fileira, só o ícone, o nome e quanto está em dia
+         (na cor do estado); o que pede ação abre no cômodo */}
+      <View className="flex-row flex-wrap gap-3">
+        {L.map(r => {
+          const F = emDia(ctx, r.id),
             R = resumoDoComodo(ctx, r.id);
           return (
-            <Cartao
+            <Pressable
               key={r.id}
-              nome={r.n}
-              simbolo={<IconeComodo id={r.id} nome={r.n} icone={r.i} tamanho={16} cor={cor} />}
-              cor={cor}
-              numero={F ? `${Math.round(F.p * 100)}%` : undefined}
-              unidade={F ? 'em dia' : 'Nada para medir'}
-              detalhe={R.texto}
-              tomDetalhe={TOM_ESTADO[R.estado]}
-              pct={F?.p ?? 0}
-              rotuloBarra={F ? `${Math.round(F.p * 100)}% em dia` : 'Nada para medir ainda'}
-              largo={L.length % 2 === 1 && i === L.length - 1}
-              aoTocar={() => aoAbrir(r.id)}
-              aria={`${r.n}: ${F ? `${Math.round(F.p * 100)}% em dia, ` : ''}${R.texto}`}
-            />
+              accessibilityRole="button"
+              accessibilityLabel={`${r.n}: ${F ? `${Math.round(F.p * 100)}% em dia, ` : ''}${R.texto}`}
+              onPress={() => aoAbrir(r.id)}
+              className="w-[31%] grow gap-1 rounded-[20px] bg-card px-3 py-3 active:opacity-80">
+              <View className="flex-row items-start gap-1.5">
+                <IconeComodo id={r.id} nome={r.n} icone={r.i} tamanho={16} cor="destaque" />
+                <Texto estilo="detalhe" className="flex-1 font-semi" numberOfLines={2}>
+                  {r.n}
+                </Texto>
+              </View>
+              <Texto estilo="titulo" tom={R.estado === 'atrasado' ? 'atrasado' : R.estado === 'hoje' ? 'atencao' : 'normal'}>
+                {F ? `${Math.round(F.p * 100)}%` : '–'}
+              </Texto>
+              <Texto estilo="rotulo" tom={TOM_ESTADO[R.estado]} className="normal-case tracking-normal" numberOfLines={1}>
+                {R.estado === 'atrasado' || R.estado === 'hoje' ? R.texto : F ? 'em dia' : 'nada a medir'}
+              </Texto>
+            </Pressable>
           );
         })}
-      </Cartoes>
+      </View>
     </View>
   );
 }
 
-/* uma linha do "Na casa": quem, o quê, há quanto tempo e onde; a votação com o botão Votar */
-function LinhaEvento({ e, ctx, aoVotar }: { e: Evento; ctx: CtxCasa; aoVotar: (v: Voto) => void }) {
-  const m = ctx.membros.find(x => x.user_id === e.quem);
-  const onde = e.tipo === 'feita' ? 'Tarefas' : e.tipo === 'compras' ? 'Compras' : e.tipo === 'pagou' ? brl(e.valor) : e.tipo === 'recado' ? 'Mural' : null;
-  return (
-    <View className="min-h-[60px] flex-row items-center gap-3 px-4 py-2.5">
-      {e.tipo === 'voto' ? (
-        <CaixaDoIcone>
-          <View className="h-8 w-8 items-center justify-center rounded-full bg-secondary">
-            <Icone icone={Vote} tamanho={16} cor="destaque" />
-          </View>
-        </CaixaDoIcone>
-      ) : (
-        <CaixaDoIcone>
-          <Avatar nome={m?.display_name ?? 'Alguém'} tamanho={32} foto={m?.photo} emoji={m?.avatar} />
-        </CaixaDoIcone>
-      )}
-      <View className="flex-1">
-        <Texto numberOfLines={2}>{e.texto}</Texto>
-        <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
-          {e.tipo === 'voto' ? (e.minhaVez ? 'Sua vez de votar' : 'Votação aberta') : [haQuanto(e.quando, ctx.agora), onde].filter(Boolean).join(' · ')}
-        </Texto>
-      </View>
-      {e.tipo === 'voto' ? (
-        <Botao titulo={e.minhaVez ? 'Votar' : 'Ver'} pequeno tipo={e.minhaVez ? 'principal' : 'contorno'} onPress={() => aoVotar(e.v)} />
-      ) : e.tipo === 'feita' && e.pts ? (
-        <Texto estilo="detalhe" tom="feito" className="font-semi">
-          +{e.pts} pts
-        </Texto>
-      ) : null}
-    </View>
-  );
-}

@@ -77,7 +77,7 @@ export function Atalhos({ itens, rotulo }: { itens: { icone: LucideIcon; titulo:
           accessibilityRole="button"
           accessibilityLabel={a.valor ? `${a.titulo}, ${a.valor}` : a.titulo}
           onPress={a.aoTocar}
-          className="min-h-toque flex-row items-center gap-2 rounded-full bg-card px-4 active:bg-accent">
+          className="min-h-toque flex-row items-center gap-1.5 rounded-full bg-card px-3 active:bg-accent">
           <Icone icone={a.icone} tamanho={18} cor="destaque" />
           <Texto estilo="detalhe" className="font-media">
             {a.titulo}

@@ -71,7 +71,7 @@ export default function Mercado() {
           </View>
         ) : null}
         {grupos.length ? (
-          <Grupo rotulo="Falta pegar">
+          <Grupo>
             {grupos.flatMap(g => [
               <SecaoDoGrupo key={'s' + g.secao.id} titulo={g.secao.nome} />,
               ...g.itens.map(i => {

@@ -15,37 +15,39 @@ import { Texto } from './Texto';
 
 /* brilho: a linha de degradê no alto (FioDoAlto), só no grupo que mostra número ou gráfico, nunca numa lista */
 /* acao: um texto que se toca à direita do rótulo ("Ordenar", no título da primeira seção da lista de compras) */
-export function Grupo({ rotulo, nota, children, className, brilho, acao }: { rotulo?: string; nota?: string; children: ReactNode; className?: string; brilho?: boolean | 'quente'; acao?: { titulo: string; aoTocar: () => void; rotulo?: string } }) {
+export function Grupo({ rotulo, nota, children, className, brilho, acao, junto }: { rotulo?: string; nota?: string; children: ReactNode; className?: string; brilho?: boolean | 'quente'; acao?: { titulo: string; aoTocar: () => void; rotulo?: string }; junto?: boolean }) {
   const filhos = Children.toArray(children).filter(Boolean);
+  /* menu num cartão só (curadoria de espaço, Gus 01/11): quando todas as linhas são de menu (Linha, LinhaChave, Escolha), o grupo
+     vira um cartão com o fio entre elas, como nos Ajustes do iPhone; o que se marca (LinhaItem) continua em pílulas soltas */
+  const menu = junto ?? (filhos.length > 1 && filhos.every(f => isValidElement(f) && LINHAS_DE_MENU.has(f.type)));
   return (
     <View className={cn('mb-6', className)}>
-      {rotulo && acao ? (
-        <View className="mb-1 flex-row items-center justify-between pl-4 pr-2">
-          <Texto estilo="rotulo" tom="suave" accessibilityRole="header" className="flex-1">
-            {rotulo}
-          </Texto>
-          <Pressable accessibilityRole="button" accessibilityLabel={acao.rotulo ?? acao.titulo} onPress={acao.aoTocar} className="min-h-toque justify-center px-2">
-            <Texto estilo="detalhe" tom="destaque" className="font-media">
-              {acao.titulo}
-            </Texto>
-          </Pressable>
-        </View>
-      ) : rotulo ? (
-        <Divisoria titulo={rotulo} />
-      ) : null}
-      {/* Suave (Gus, 01/11): cada linha numa pílula cinza-clara, com 8 px entre elas, no lugar da caixa com fios */}
-      <View className="gap-2">
-        {brilho ? <FioDoAlto quente={brilho === 'quente'} /> : null}
-        {filhos.map((f, i) =>
-          ehSecao(f) ? (
-            <Fragment key={i}>{f}</Fragment>
-          ) : (
-            <View key={i} className="overflow-hidden rounded-[20px] bg-card">
+      {rotulo ? <Divisoria titulo={rotulo} acao={acao} /> : null}
+      {/* Suave (Gus, 01/11): cada linha numa pílula cinza-clara, com 8 px entre elas; `junto` (proposta da curadoria de espaço):
+         as linhas de um menu num cartão só, com o fio começando no nome, como nos Ajustes do iPhone */}
+      {menu ? (
+        <View className="overflow-hidden rounded-[20px] bg-card">
+          {filhos.map((f, i) => (
+            <Fragment key={i}>
+              {i ? <View className="ml-16 h-px bg-border" /> : null}
               {f}
-            </View>
-          ),
-        )}
-      </View>
+            </Fragment>
+          ))}
+        </View>
+      ) : (
+        <View className="gap-2">
+          {brilho ? <FioDoAlto quente={brilho === 'quente'} /> : null}
+          {filhos.map((f, i) =>
+            ehSecao(f) ? (
+              <Fragment key={i}>{f}</Fragment>
+            ) : (
+              <View key={i} className="overflow-hidden rounded-[20px] bg-card">
+                {f}
+              </View>
+            ),
+          )}
+        </View>
+      )}
       {nota ? (
         <Texto estilo="detalhe" tom="suave" className="mt-2 px-4">
           {nota}
@@ -58,18 +60,29 @@ export function Grupo({ rotulo, nota, children, className, brilho, acao }: { rot
 /* uma seção dentro do grupo (a lista de compras pelos corredores): uma faixa fina com o nome, em vez de um cartão por seção,
    para a lista caber numa tela (curadoria de 26/10: 11 itens viravam 8 cartões) */
 export function SecaoDoGrupo({ titulo }: { titulo: string }) {
-  return <Divisoria titulo={titulo} />;
+  return <Divisoria titulo={titulo} className="mb-0 mt-1 min-h-0" />;
 }
 
 /* a divisória com o nome no meio, entre dois fios (Suave, Gus 01/11): separa os blocos de uma lista ("Agora", "Da casa") */
-export function Divisoria({ titulo }: { titulo: string }) {
+export function Divisoria({ titulo, acao, className }: { titulo: string; acao?: { titulo: string; aoTocar: () => void; rotulo?: string; icone?: LucideIcon }; className?: string }) {
   return (
-    <View accessibilityRole="header" className="mb-1 mt-2 flex-row items-center gap-3">
+    <View accessibilityRole="header" className={cn('mb-2 min-h-[28px] flex-row items-center gap-3', className)}>
       <View className="h-px flex-1 bg-border" />
       <Texto estilo="detalhe" tom="suave" className="font-media" numberOfLines={1}>
         {titulo}
       </Texto>
       <View className="h-px flex-1 bg-border" />
+      {acao ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={acao.rotulo ?? acao.titulo} onPress={acao.aoTocar} hitSlop={8} className="-my-2 min-h-toque justify-center">
+          {acao.icone ? (
+            <Icone icone={acao.icone} tamanho={16} cor="muted-foreground" />
+          ) : (
+            <Texto estilo="detalhe" tom="destaque" className="font-media">
+              {acao.titulo}
+            </Texto>
+          )}
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -283,3 +296,6 @@ export function QuemVe({
     />
   );
 }
+
+/* as linhas que formam um menu (o Grupo as junta num cartão só) */
+const LINHAS_DE_MENU = new Set<unknown>([Linha, LinhaChave, Escolha]);

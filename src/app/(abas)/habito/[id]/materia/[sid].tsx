@@ -49,8 +49,8 @@ export default function PaginaMateria() {
       </Capa>
       <View className="mb-6">
         <Blocos>
-          <Bloco className="w-[48.5%]" rotulo={travas.histDesde ? 'Este mês' : 'No total'} valor={hm(total)} detalhe={`${new Set(L.map(e => e.on_day)).size} dias`} />
-          <Bloco className="w-[48.5%]" rotulo="Questões" valor={String(q.q)} detalhe={q.q ? `${q.a} certas` : 'nenhuma anotada'} quente />
+          <Bloco className="w-[48.25%]" rotulo={travas.histDesde ? 'Este mês' : 'No total'} valor={hm(total)} detalhe={`${new Set(L.map(e => e.on_day)).size} dias`} />
+          <Bloco className="w-[48.25%]" rotulo="Questões" valor={String(q.q)} detalhe={q.q ? `${q.a} certas` : 'nenhuma anotada'} quente />
         </Blocos>
       </View>
       {ac != null ? (

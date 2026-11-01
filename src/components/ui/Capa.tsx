@@ -13,7 +13,7 @@ export function Capa({ children, rotulo, className }: { children: ReactNode; rot
       className={cn('rounded-[24px] border border-border bg-capa p-5', className)}
       style={{ shadowColor: '#3C3C6E', shadowOpacity: 0.12, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 3 }}>
       {rotulo ? (
-        <Texto estilo="detalhe" tom="suave" className="mb-2" numberOfLines={1}>
+        <Texto estilo="rotulo" tom="suave" className="mb-2" numberOfLines={1}>
           {rotulo}
         </Texto>
       ) : null}

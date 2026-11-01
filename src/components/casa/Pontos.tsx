@@ -144,13 +144,13 @@ function SecaoSemana({ ir, aoLoja }: { ir: (j: JanelaDePontos) => void; aoLoja: 
     <>
       <Blocos>
         <Bloco
-          className="w-[48.5%]"
+          className="w-[48.25%]"
           rotulo="Sua sequência"
           valor={dias(seq?.n ?? 0)}
           detalhe={seq?.livres ? `${seq.livres} ${seq.livres === 1 ? 'dia livre guardado' : 'dias livres guardados'}` : 'seguidos fazendo algo'}
           aoTocar={() => ir('sequencia')}
         />
-        {!solo ? <Bloco className="w-[48.5%]" quente rotulo="Saldo" valor={L ? `${L.balance} pts` : semLoja ? '—' : '…'} detalhe={L || !semLoja ? 'para gastar na loja' : 'aparece com internet'} aoTocar={aoLoja} /> : null}
+        {!solo ? <Bloco className="w-[48.25%]" quente rotulo="Saldo" valor={L ? `${L.balance} pts` : semLoja ? '—' : '…'} detalhe={L || !semLoja ? 'para gastar na loja' : 'aparece com internet'} aoTocar={aoLoja} /> : null}
       </Blocos>
       {!solo && m ? (
         <CartaoDupla ctx={ctx} m={m} cancelar={cancelar} responder={responder} cs={dados.conclusoes} />
@@ -345,8 +345,8 @@ function PaginaCasaDaLiga({ id }: { id: string | null }) {
         ) : null}
       </View>
       <Blocos>
-        <Bloco className="w-[48.5%]" rotulo="Medalhas" valor={`${d.gold} · ${d.silver} · ${d.bronze}`} detalhe="ouro · prata · bronze" />
-        <Bloco className="w-[48.5%]" quente rotulo="Desafio cumprido" valor={`${d.hits} ${d.hits === 1 ? 'semana' : 'semanas'}`} detalhe="a casa cumpriu o desafio" />
+        <Bloco className="w-[48.25%]" rotulo="Medalhas" valor={`${d.gold} · ${d.silver} · ${d.bronze}`} detalhe="ouro · prata · bronze" />
+        <Bloco className="w-[48.25%]" quente rotulo="Desafio cumprido" valor={`${d.hits} ${d.hits === 1 ? 'semana' : 'semanas'}`} detalhe="a casa cumpriu o desafio" />
       </Blocos>
       {d.members?.length ? (
         <Grupo rotulo="Moradores" nota="Só apelido, título e nível. Ninguém vê tarefas, compras ou contas, e não dá para adicionar ninguém.">

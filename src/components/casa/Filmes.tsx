@@ -10,7 +10,7 @@ import { Calendar, Check, Film, Star, Tag, User } from 'lucide-react-native';
 import { Avatar } from '@/components/Avatar';
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
 import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
-import { Barras, Bloco, Blocos, Botao, Escolha, Grupo, Icone, Janela, Linha, LinhaChave, Segmentado, Texto, Vazio, useAberta, useAviso } from '@/components/ui';
+import { Barras, Bloco, Blocos, Botao, Escolha, Grupo, Icone, Janela, Linha, LinhaChave, Segmentado, Texto, Vazio, useAberta, useAviso, Divisoria } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useDados } from '@/dados/dados';
 import { useFilmes } from '@/dados/filmes';
@@ -199,8 +199,8 @@ function Acompanhamento({ solo }: { solo: boolean }) {
   return (
     <PreviaPlus titulo="Filmes por mês, gênero e notas" motivo="Os gráficos dos filmes são do Homya Plus." altura={420}>
       <Blocos>
-        <Bloco className="w-[48.5%]" rotulo="No ano" valor={String(R.noAno)} detalhe={R.noAno === 1 ? 'filme visto' : 'filmes vistos'} />
-        <Bloco className="w-[48.5%]" quente rotulo="Gênero" valor={R.genero ?? '–'} detalhe="o mais visto" />
+        <Bloco className="w-[48.25%]" rotulo="No ano" valor={String(R.noAno)} detalhe={R.noAno === 1 ? 'filme visto' : 'filmes vistos'} />
+        <Bloco className="w-[48.25%]" quente rotulo="Gênero" valor={R.genero ?? '–'} detalhe="o mais visto" />
       </Blocos>
       <Grupo brilho rotulo="Filmes por mês">
         <View className="px-4 py-3">
@@ -360,9 +360,7 @@ function PaginaFilme({ m, ir, aoSair }: { m: Filme; ir: (s: 'quando' | 'quem') =
         </>
       ) : (
         <>
-          <Texto estilo="rotulo" tom="suave" className="mb-1 px-4">
-            Sua nota
-          </Texto>
+          <Divisoria titulo="Sua nota" />
           <View className="mb-6 px-2">
             <Estrelas
               valor={me?.rating ?? 0}

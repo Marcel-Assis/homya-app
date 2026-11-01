@@ -61,7 +61,7 @@ export function GrupoGuardar({ vista, aoAbrir, aoNovo }: { vista: Vista; aoAbrir
           />
         );
       })}
-      {dep ? null : <Linha titulo="Juntar dinheiro" icone={Plus} detalhe={lista.length ? undefined : 'viagem, reserva, quitar o cartão'} aoTocar={aoNovo} />}
+      {dep || lista.length ? null : <Linha titulo="Juntar dinheiro" icone={Plus} detalhe={lista.length ? undefined : 'viagem, reserva, quitar o cartão'} aoTocar={aoNovo} />}
     </Grupo>
   );
 }

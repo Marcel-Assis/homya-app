@@ -9,7 +9,7 @@ import { Check, ChevronRight, HeartHandshake, Timer } from 'lucide-react-native'
 
 import { Avatar } from '@/components/Avatar';
 import { PreviaPlus } from '@/components/eu/Plus';
-import { Anel, Barra, Barras, Bloco, Blocos, CaixaDoIcone, corDaFatia, Grupo, Icone, Janela, Linha, Rosca, Segmentado, Texto, Vazio } from '@/components/ui';
+import { Anel, Barra, Barras, Bloco, Blocos, CaixaDoIcone, corDaFatia, Grupo, Icone, Janela, Linha, Rosca, Segmentado, Texto, Vazio, Divisoria } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCtxCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
@@ -127,15 +127,13 @@ function Inicio({ aoHarmonia, aoTempo }: { aoHarmonia: () => void; aoTempo: () =
       </View>
       {varias ? <SemanaDeCada p={p} /> : null}
 
-      <Texto estilo="rotulo" tom="suave" className="mb-1 mt-2 px-4" accessibilityRole="header">
-        Acompanhamento
-      </Texto>
+      <Divisoria titulo="Acompanhamento" />
       <PreviaPlus titulo="Tarefas por dia, divisão e semanas da casa" motivo="Quem fez o quê e os gráficos da casa são do Homya Plus." altura={460}>
           <Blocos>
-            <Bloco className="w-[48.5%]" rotulo="Tarefas feitas" valor={String(Q.n)} detalhe={`em ${plural(Q.diasComTarefa, 'dia', 'dias')}`} />
-            <Bloco className="w-[48.5%]" rotulo="No prazo" valor={Q.n ? fmtPct(Q.noPrazo) : '–'} detalhe={Q.atrasadas ? plural(Q.atrasadas, 'atrasada agora', 'atrasadas agora') : 'nada atrasado'} />
-            {jogo ? <Bloco className="w-[48.5%]" quente rotulo="Pontos" valor={String(Q.pts)} detalhe="da casa no período" /> : null}
-            <Bloco className="w-[48.5%]" quente={!jogo} rotulo="Por dia" valor={Q.media.toFixed(1).replace('.', ',')} detalhe="tarefas, em média" />
+            <Bloco className="w-[48.25%]" rotulo="Tarefas feitas" valor={String(Q.n)} detalhe={`em ${plural(Q.diasComTarefa, 'dia', 'dias')}`} />
+            <Bloco className="w-[48.25%]" rotulo="No prazo" valor={Q.n ? fmtPct(Q.noPrazo) : '–'} detalhe={Q.atrasadas ? plural(Q.atrasadas, 'atrasada agora', 'atrasadas agora') : 'nada atrasado'} />
+            {jogo ? <Bloco className="w-[48.25%]" quente rotulo="Pontos" valor={String(Q.pts)} detalhe="da casa no período" /> : null}
+            <Bloco className="w-[48.25%]" quente={!jogo} rotulo="Por dia" valor={Q.media.toFixed(1).replace('.', ',')} detalhe="tarefas, em média" />
           </Blocos>
 
           {Q.n ? (
@@ -356,8 +354,8 @@ function PaginaTempo() {
       ) : (
         <>
           <Blocos>
-            <Bloco className="w-[48.5%]" quente rotulo={`Tempo ${T.nome}`} valor={fmtMin(T.total)} detalhe={T.comparado} />
-            {varias ? <Bloco className="w-[48.5%]" rotulo="Você" valor={fmtMin(T.meu)} detalhe={T.total ? `${fmtPct(T.meu / T.total)} do tempo` : ''} /> : null}
+            <Bloco className="w-[48.25%]" quente rotulo={`Tempo ${T.nome}`} valor={fmtMin(T.total)} detalhe={T.comparado} />
+            {varias ? <Bloco className="w-[48.25%]" rotulo="Você" valor={fmtMin(T.meu)} detalhe={T.total ? `${fmtPct(T.meu / T.total)} do tempo` : ''} /> : null}
           </Blocos>
           {r !== 'dia' ? (
             <Grupo brilho rotulo="Por dia" nota="Em minutos.">

@@ -1,13 +1,13 @@
 /* Tarefas: a lista por dia, repetir (dias da semana, dia do mês, a cada N dias) e o formulário. Hoje é quarta, 21/10/2026. */
 import type { Tarefa } from '../src/dados/regras/hoje';
-import { IDEIAS, agendaDoDia, agrupar, comExtras, caiNoDia, colunasDe, comodoDaIdeia, compraDoPasso, detalheDaTarefa, fmtMin, frequenciaDaIdeia, proximoDaVez, tarefaDaIdeia, tarefasDaIdeia, temIdeia, tempoGasto, gradeDoMes, erroDaTarefa, formDe, passosDosComodos, historicoDaTarefa, sugestoesDeTarefa, lerTarefaEscrita, atrasadasDe, previsaoDoDia, porDia, proximaData, proximasVezes, rotuloRepetir, acompanhamentoDeTarefas } from '../src/dados/regras/tarefas';
+import { IDEIAS, diaCurto, agendaDoDia, agrupar, comExtras, caiNoDia, colunasDe, comodoDaIdeia, compraDoPasso, detalheDaTarefa, fmtMin, frequenciaDaIdeia, proximoDaVez, tarefaDaIdeia, tarefasDaIdeia, temIdeia, tempoGasto, gradeDoMes, erroDaTarefa, formDe, passosDosComodos, historicoDaTarefa, sugestoesDeTarefa, lerTarefaEscrita, atrasadasDe, previsaoDoDia, porDia, proximaData, proximasVezes, rotuloRepetir, acompanhamentoDeTarefas } from '../src/dados/regras/tarefas';
 
 const H = '2026-10-21';
 const t = (p: Partial<Tarefa>) => ({ id: p.title ?? 'x', title: 'x', due_date: H, due_time: null, recurrence_days: null, opts: null, status: 'open', ...p }) as Tarefa;
 
-test('a lista por dia: atrasadas, hoje, amanhã, o nome do dia e depois', () => {
+test('a lista por dia: atrasadas, hoje, amanhã, os próximos dias juntos e depois', () => {
   const gs = porDia([t({ title: 'b', due_date: '2026-10-30' }), t({ title: 'a', due_date: '2026-10-19' }), t({ title: 'c' }), t({ title: 'd', due_date: '2026-10-22' }), t({ title: 'e', due_date: '2026-10-24' })], H);
-  expect(gs.map(g => g.rotulo)).toEqual(['Atrasadas', 'Hoje', 'Amanhã', 'Sábado', 'Depois']);
+  expect(gs.map(g => g.rotulo)).toEqual(['Atrasadas', 'Hoje', 'Amanhã', 'Próximos dias', 'Depois']);
   expect(gs[0].atrasado).toBe(true);
 });
 
@@ -196,10 +196,10 @@ test('a lista mostra os compromissos e o mercado no dia deles, e um dia só com 
     { id: 'e2', title: 'Segredo', on_day: H, at_time: null, end_day: null, private: true, created_by: 'b', yearly: false },
   ];
   const gs = comExtras(porDia([t({ title: 'a' }), t({ title: 'z', due_date: '2026-10-30' })], H), es, { dia: '2026-10-24', hora: null, n: 4 }, H, 'a');
-  expect(gs.map(g => g.rotulo)).toEqual(['Hoje', 'Sexta', 'Sábado', 'Depois']);
+  expect(gs.map(g => g.rotulo)).toEqual(['Hoje', 'Próximos dias', 'Depois']);
   expect(gs[0].extras).toEqual([]);
-  expect(gs[1].extras.map(x => x.tipo)).toEqual(['compromisso']);
-  expect(gs[2].extras).toEqual([{ tipo: 'mercado', id: 'mercado', hora: null, n: 4 }]);
+  expect(gs[1].extras.map(x => [x.tipo, x.dia])).toEqual([['compromisso', '2026-10-23'], ['mercado', '2026-10-24']]);
+  expect(diaCurto('2026-10-24')).toBe('sáb');
 });
 
 /* a janela da tarefa com o que o protótipo tem: termina, avisos, até quando, depois de feita, 2 semanas, atenção aos poucos, cômodos */
