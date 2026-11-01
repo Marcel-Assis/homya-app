@@ -20,6 +20,17 @@
       body {
         height: 100%;
       }
+      /* o fundo da página no primeiro instante (o iPhone tira dele a cor da barra de status); o TemaProvider troca pela do tema do app */
+      html,
+      body {
+        background-color: #FEFCFB;
+      }
+      @media (prefers-color-scheme: dark) {
+        html,
+        body {
+          background-color: #0A1128;
+        }
+      }
       body {
         overflow: hidden;
         overscroll-behavior: none;
