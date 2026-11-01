@@ -186,3 +186,20 @@ export function linhasDoResultado(t: ResultadoDaLiga, nomeDe: (id: string) => st
   if (quem) out.push({ titulo: `Destaque da casa: ${quem}`, valor: `+${t.mvp_pts ?? 0} pts` });
   return out;
 }
+
+/* PROPOSTA (01/11): a casa logo acima da sua, para a meta ficar concreta ("Mais 12 pts e vocês passam a Casa Silva"). Na zona de
+   queda, a de cima também é a que tira vocês da queda. Sem casa acima (1º lugar), null */
+export function rival(D: Ranking | null): { casa: CasaNaLiga; falta: number } | null {
+  const me = minhaCasa(D);
+  if (!D || !me || me.pos <= 1) return null;
+  const acima = D.rows.find(r => r.pos === me.pos - 1);
+  return acima ? { casa: acima, falta: Math.max(1, acima.pts - me.pts + 1) } : null;
+}
+
+/* PROPOSTA (01/11): o resultado da semana que fechou, mostrado uma vez na segunda (a "cerimônia"). reached guarda quando cada
+   liga foi conquistada; a liga de antes vem do histórico da casa (anterior). */
+export type Resultado = { tipo: 'subiu' | 'caiu' | 'ficou'; de: number; para: number; pos: number | null };
+export function resultadoDaSemana(anterior: number | null, atual: number, pos: number | null): Resultado | null {
+  if (anterior == null) return null;
+  return { tipo: atual > anterior ? 'subiu' : atual < anterior ? 'caiu' : 'ficou', de: anterior, para: atual, pos };
+}

@@ -30,6 +30,7 @@ export const fraseDoLimite = (k: string) => {
 /* o que o Plus dá (o cartão) e o que o Grátis já tem (a lista embaixo). Só o que já existe no app: a planilha e as
    paletas entram aqui quando chegarem (plus-v1.md, seção 9) */
 export const PLAN_PLUS = [
+  'Sem anúncios', // PROPOSTA (01/11)
   'Todos os gráficos e análises',
   'O histórico completo, dos meses anteriores',
   'Tarefas e gastos sem limite',
@@ -41,6 +42,7 @@ export const PLAN_GRATIS = [
   'Até 30 tarefas por fazer e 60 gastos por mês',
   'O progresso do dia e da semana',
   'Ranking, pontos e ligas da casa',
+  'Um anúncio discreto no fim de algumas telas', // PROPOSTA (01/11)
 ];
 export const PLAN_FAQ: [string, string][] = [
   ['Como funcionam os 7 dias grátis?', 'Você usa tudo do Plus por 7 dias sem pagar. A cobrança só vem no 8º dia, e cancelando antes nada é cobrado. Avisamos 2 dias antes.'],

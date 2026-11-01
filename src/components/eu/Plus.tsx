@@ -102,6 +102,8 @@ export function PreviaPlus({ titulo, motivo, children, altura }: { titulo: strin
           {titulo}
         </Texto>
         <Botao titulo="Ver com o Homya Plus" pequeno onPress={() => setAberta(true)} />
+        {/* PROPOSTA (01/11): o vídeo em troca de 24 h (anúncio premiado do AdMob), só no celular e só se a pessoa quiser */}
+        <Botao titulo="Ver hoje com um vídeo curto" pequeno tipo="texto" onPress={() => {}} />
       </View>
       <JanelaPlanos aberta={aberta} motivo={motivo} aoFechar={() => setAberta(false)} />
     </View>

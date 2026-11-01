@@ -8,6 +8,7 @@ import { BarChart3, CalendarDays, ChevronRight, CircleDashed, Flame, House, Moon
 import { useAbrirAnotar } from '@/components/Anotar';
 import { Avatar } from '@/components/Avatar';
 import { AvatarCasa } from '@/components/casa/AvatarCasa';
+import { Escudo } from '@/components/casa/Escudo';
 import { Anel, Barra, Botao, FioDoAlto, Grupo, Icone, Janela, Linha, LinhaChave, LinhaItem, Segmentado, SetaQueGira, Texto, abrindo, useAviso } from '@/components/ui';
 import { avisosNoAparelho, useAvisos } from '@/dados/avisos';
 import { useCtxCasa } from '@/dados/casa';
@@ -20,7 +21,8 @@ import { permDe } from '@/dados/regras/acesso';
 import { ehHabito } from '@/dados/regras/habitos/base';
 import { primeirosPassos, type Meta, type PrimeiroPasso } from '@/dados/regras/boasvindas';
 import { chaveMetas } from '@/dados/boasvindas';
-import { faltaEmTarefas, haQuanto, inicioDaSemana, jogoComecou, naCasa, placar, tarefasQueFaltam } from '@/dados/regras/casa';
+import { faltaEmTarefas, haQuanto, inicioDaSemana, jogoComecou, naCasa, nomeDaLiga, placar, tarefasQueFaltam } from '@/dados/regras/casa';
+import { useLugarNaLiga } from '@/dados/liga';
 import { semanaPassada } from '@/dados/regras/pontos';
 import { useSequencia } from '@/dados/pontos';
 import { useSino } from '@/components/SinoCtx';
@@ -139,6 +141,7 @@ export function LinhaDaCasa() {
   const { dados } = useDados();
   const ctx = useCtxCasa();
   const router = useRouter();
+  const lugar = useLugarNaLiga();
   if (!ctx) return null;
   const jogo = !(dados.perfil.ocultos || []).includes('game');
   // o placar só depois da primeira tarefa feita na casa; antes, a linha diz o que a Casa é (avaliação de iniciantes, 30/10)
@@ -175,6 +178,13 @@ export function LinhaDaCasa() {
                 {meta}
               </Texto>
               <Barra pct={P!.total / (P!.meta || 1)} rotulo={`${P!.total} de ${P!.meta} pontos`} cor="grafico-2" />
+              {/* PROPOSTA (01/11): a liga na linha da casa, com o escudo pequeno */}
+              {lugar && ctx.info.liga != null ? (
+                <View className="mt-1 flex-row items-center gap-1.5">
+                  <Escudo liga={ctx.info.liga} tamanho={14} />
+                  <Texto estilo="detalhe" tom="suave" numberOfLines={1}>{`${lugar}º na Liga ${nomeDaLiga(ctx.info.liga)}`}</Texto>
+                </View>
+              ) : null}
             </>
           ) : sobre ? (
             <Texto estilo="detalhe" tom="suave" numberOfLines={2}>
@@ -221,13 +231,15 @@ export function NaCasa() {
   const ctx = useCtxCasa();
   const sino = useSino();
   const router = useRouter();
+  const lugar = useLugarNaLiga();
   if (!ctx) return null;
   const jogo = !(dados.perfil.ocultos || []).includes('game');
   const e = naCasa(ctx, { compras: dados.compras, pagamentos: dados.pagamentos, contas: dados.contas, recados: dados.recados }, jogo).find(x => x.tipo !== 'voto');
   return (
     <Grupo rotulo="Na casa">
       {e ? <Linha titulo={e.texto} valor={haQuanto(e.quando, new Date())} aoTocar={sino.abrir} /> : null}
-      <Linha icone={House} titulo={dados.casa.nome || 'Casa'} aoTocar={() => router.navigate('/casa')} />
+      {/* PROPOSTA (01/11): a posição na liga como valor da linha da casa, a um toque */}
+      <Linha icone={House} titulo={dados.casa.nome || 'Casa'} valor={lugar && ctx.info.liga != null ? `${lugar}º na Liga ${nomeDaLiga(ctx.info.liga)}` : undefined} aoTocar={() => router.navigate('/casa')} />
     </Grupo>
   );
 }

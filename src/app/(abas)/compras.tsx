@@ -2,6 +2,7 @@
    + para uma nova); o Mercado abre primeiro. No Mercado: a capa com quanto tem na lista, a previsão pelo último preço pago,
    a verba e o botão que leva ao mercado; logo abaixo, o campo "Anotar item" (com o código de barras); depois a lista em grade,
    na ordem do corredor; o que costuma acabar, num toque; e as últimas compras, com o Histórico e os Preços. */
+import { Anuncio } from '@/components/Anuncio';
 import { PreviaDaSecao } from '@/components/previas/Previas';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, View } from 'react-native';
@@ -82,6 +83,8 @@ export default function Compras() {
       </ScrollView>
 
       <ListaMercado />
+      {/* PROPOSTA (01/11): o anúncio do Grátis, no fim da lista */}
+      <Anuncio lugar="compras" />
 
       <JanelaNovaLista
         aberta={nova}

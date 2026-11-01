@@ -2,6 +2,7 @@
    (quanto cada um está em dia e o que pede ação), a lista de compras e o Dia da faxina, o "Na casa" (votações primeiro, depois o que os
    outros fizeram nos últimos 3 dias), as páginas da Casa (MaisDaCasa) e quem mora, com o convite. Pontos, meta, prêmio e liga só com
    "Pontos e ranking" ligado (gameOn do PWA). */
+import { Anuncio } from '@/components/Anuncio';
 import { MontarCasa } from '@/components/casa/MontarCasa';
 import { PreviaDaSecao } from '@/components/previas/Previas';
 import { useEffect, useState } from 'react';
@@ -14,6 +15,7 @@ import { Avatar } from '@/components/Avatar';
 import { IconeComodo } from '@/components/casa/IconeComodo';
 import { JanelaComodo, JanelaFaxina, JanelaMeta, JanelaVoto } from '@/components/casa/Janelas';
 import { CapaDaSemana } from '@/components/casa/CapaDaSemana';
+import { CartaoDaLiga } from '@/components/casa/CartaoDaLiga';
 import { EditarLinhasDaCasa, MaisDaCasa } from '@/components/casa/Mais';
 import { Botao, CaixaDoIcone, Capa, Cartao, Cartoes, corDoCartao, DicaUmaVez, Grupo, Icone, Linha, SetaQueGira, Texto, useAviso, useNovoLugar } from '@/components/ui';
 import { useDicas } from '@/dados/dicas';
@@ -99,7 +101,9 @@ export default function Casa() {
         </View>
       }>
       {/* o placar só depois da primeira tarefa feita na casa (avaliação de iniciantes, 30/10): antes, "0 de 50" não diz nada */}
-      {jogo && jogoComecou(ctx) ? <CapaDaSemana ctx={ctx} aoTocar={() => setMeta(true)} /> : null}
+      {jogo && jogoComecou(ctx) ? <CapaDaSemana ctx={ctx} aoTocar={() => setMeta(true)} semLiga /> : null}
+      {/* PROPOSTA (01/11): a liga num bloco próprio, logo abaixo da capa */}
+      {jogo && jogoComecou(ctx) ? <CartaoDaLiga /> : null}
       {comecar ? (
         <Capa rotulo="Comece por aqui" className="mb-6">
           <Texto estilo="chamada" className="text-capa-texto">
@@ -186,6 +190,8 @@ export default function Casa() {
           />
         ) : null}
       </Grupo>
+      {/* PROPOSTA (01/11): o anúncio do Grátis, no fim da Casa */}
+      <Anuncio lugar="casa" />
       <EditarLinhasDaCasa />
 
       <JanelaMeta aberta={meta} aoFechar={() => setMeta(false)} />
