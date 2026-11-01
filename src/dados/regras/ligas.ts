@@ -7,6 +7,10 @@ import { LIGAS, nomeDaLiga } from './casa';
 export const LIGA_TOPO = LIGAS.length - 1;
 export { LIGAS, nomeDaLiga };
 
+/* a cor do brasão (Gus, 01/11: "a cor do nome"): Bronze cor de bronze, Ouro dourado, Esmeralda verde… liga-0 a liga-9 nos tokens,
+   iguais em todas as paletas */
+export const corDaLiga = (i: number) => `liga-${Math.max(0, Math.min(LIGAS.length - 1, i))}` as `liga-${0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}`;
+
 /* uma casa no grupo (house_ranking.rows) */
 export type CasaNaLiga = {
   pos: number;
@@ -187,7 +191,7 @@ export function linhasDoResultado(t: ResultadoDaLiga, nomeDe: (id: string) => st
   return out;
 }
 
-/* PROPOSTA (01/11): a casa logo acima da sua, para a meta ficar concreta ("Mais 12 pts e vocês passam a Casa Silva"). Na zona de
+/* (Gus, 01/11) a casa logo acima da sua, para a meta ficar concreta ("Mais 12 pts e vocês passam a Casa Silva"). Na zona de
    queda, a de cima também é a que tira vocês da queda. Sem casa acima (1º lugar), null */
 export function rival(D: Ranking | null): { casa: CasaNaLiga; falta: number } | null {
   const me = minhaCasa(D);
@@ -196,8 +200,8 @@ export function rival(D: Ranking | null): { casa: CasaNaLiga; falta: number } | 
   return acima ? { casa: acima, falta: Math.max(1, acima.pts - me.pts + 1) } : null;
 }
 
-/* PROPOSTA (01/11): o resultado da semana que fechou, mostrado uma vez na segunda (a "cerimônia"). reached guarda quando cada
-   liga foi conquistada; a liga de antes vem do histórico da casa (anterior). */
+/* (Gus, 01/11) o resultado da semana que fechou, mostrado uma vez (a "cerimônia"). A liga de antes vem do aparelho
+   (useResultadoDaLiga em dados/liga.ts). */
 export type Resultado = { tipo: 'subiu' | 'caiu' | 'ficou'; de: number; para: number; pos: number | null };
 export function resultadoDaSemana(anterior: number | null, atual: number, pos: number | null): Resultado | null {
   if (anterior == null) return null;

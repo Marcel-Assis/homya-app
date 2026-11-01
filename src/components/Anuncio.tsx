@@ -1,60 +1,82 @@
-/* PROPOSTA (01/11): o anúncio nativo do Grátis, no fim da tela, no desenho de uma linha do app (pílula cinza, ícone à esquerda),
-   com o selo "Anúncio" (o AdMob exige que fique claro) e o "Tirar anúncios" que abre o Homya Plus. Na versão de verdade, o
-   conteúdo vem do NativeAd do react-native-google-mobile-ads; aqui é um exemplo para o print. */
+/* O anúncio do Grátis (Gus, 01/11): no alto de toda seção e página, logo abaixo do título, para sempre aparecer, numa linha só e
+   numa altura fixa (ALTURA), para o layout nunca pular:
+   - é um anúncio nativo do AdMob, desenhado por nós: o anunciante manda as peças (ícone, título, nome, botão) e o app monta sempre
+     a mesma linha. Anúncio de outro tamanho não muda a tela: título e nome cortam em uma linha, sem ícone vai a letra do nome,
+     a imagem grande e o vídeo não entram (o modelo "pequeno" do Google, só com o ícone);
+   - o lugar fica reservado desde a abertura da tela (um esboço cinza enquanto carrega); sem anúncio para mostrar, a mesma linha
+     mostra o Homya Plus, para nada se mexer;
+   - 16 px até o primeiro bloco da tela, para ninguém tocar no anúncio sem querer (o AdMob também pune toque acidental);
+   - o selo "Anúncio" no lugar do nome do assunto e o X que abre o Homya Plus ("Tirar anúncios").
+   Na versão de verdade, o conteúdo vem do NativeAd do react-native-google-mobile-ads; aqui é um exemplo para o print. */
 import { Pressable, View } from 'react-native';
-import { Store } from 'lucide-react-native';
+import { X } from 'lucide-react-native';
 
 import { useJanelaPlanos } from '@/components/eu/Plus';
-import { Botao, CaixaDoIcone, Icone, Texto } from '@/components/ui';
+import { useAnuncios } from '@/dados/anuncios';
+import { CaixaDoIcone, Icone, Texto } from '@/components/ui';
 import { lugarDaRota, type LugarDoAnuncio } from '@/dados/regras/anuncios';
 
-const EXEMPLO: Record<LugarDoAnuncio, { titulo: string; texto: string; botao: string }> = {
-  hoje: { titulo: 'Entrega Já', texto: 'Seu almoço em 30 minutos, frete grátis hoje.', botao: 'Pedir' },
-  compras: { titulo: 'Mercado do Bairro', texto: 'Frete grátis na primeira compra pelo app.', botao: 'Ver oferta' },
-  casa: { titulo: 'Limpa Fácil', texto: 'Diarista avaliada, a partir de R$ 120.', botao: 'Saber mais' },
-  dinheiro: { titulo: 'Banco Exemplo', texto: 'Conta sem tarifa e Pix com cashback.', botao: 'Abrir conta' },
-  metas: { titulo: 'Curso Exemplo', texto: 'Inglês em 15 minutos por dia.', botao: 'Testar grátis' },
+export const ALTURA_DO_ANUNCIO = 64;
+
+const EXEMPLO: Record<LugarDoAnuncio, { titulo: string; quem: string; botao: string }> = {
+  hoje: { titulo: 'Seu almoço em 30 minutos', quem: 'Entrega Já', botao: 'Pedir' },
+  compras: { titulo: 'Frete grátis na primeira compra', quem: 'Mercado do Bairro', botao: 'Ver' },
+  casa: { titulo: 'Diarista avaliada a partir de R$ 120', quem: 'Limpa Fácil', botao: 'Ver' },
+  dinheiro: { titulo: 'Conta sem tarifa e Pix com cashback', quem: 'Banco Exemplo', botao: 'Abrir' },
+  metas: { titulo: 'Inglês em 15 minutos por dia', quem: 'Curso Exemplo', botao: 'Testar' },
 };
 
-/* o anúncio no fim de toda Tela (Gus, 01/11), pelo nome da rota; nas rotas de ajuste, nada */
+/* o anúncio no alto de toda Tela, pelo nome da rota; nas rotas de ajuste, nada */
 export function AnuncioDaTela({ rota }: { rota: string }) {
+  const { mostra } = useAnuncios();
   const lugar = lugarDaRota(rota);
-  return lugar ? <Anuncio lugar={lugar} /> : null;
+  return mostra && lugar ? <Anuncio lugar={lugar} /> : null;
 }
 
 export function Anuncio({ lugar }: { lugar: LugarDoAnuncio }) {
   const { abrir, janela } = useJanelaPlanos();
   const a = EXEMPLO[lugar];
   return (
-    <View className="mb-6 mt-2">
-      <View className="mb-1 flex-row items-center justify-between pl-4 pr-2">
-        <View className="rounded-full border border-input px-2 py-0.5">
-          <Texto estilo="rotulo" tom="suave">
-            Anúncio
-          </Texto>
-        </View>
-        <Pressable accessibilityRole="button" onPress={() => abrir('No Homya Plus, o app fica sem anúncios.')} className="min-h-toque justify-center px-2">
-          <Texto estilo="detalhe" tom="destaque" className="font-media">
-            Tirar anúncios
-          </Texto>
-        </Pressable>
-      </View>
-      <View className="flex-row items-center gap-3 rounded-[20px] bg-card px-4 py-3" accessible accessibilityLabel={`Anúncio: ${a.titulo}. ${a.texto}`}>
+    <View className="mb-4 flex-row items-center gap-3 rounded-[20px] bg-card pl-2 pr-1" style={{ height: ALTURA_DO_ANUNCIO }}>
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel={`Anúncio de ${a.quem}: ${a.titulo}. ${a.botao}`}
+        onPress={() => {}}
+        className="flex-1 flex-row items-center gap-3 active:opacity-80">
         <CaixaDoIcone>
-          <View className="h-11 w-11 items-center justify-center rounded-[12px] bg-secondary">
-            <Icone icone={Store} tamanho={20} cor="muted-foreground" />
+          <View className="h-10 w-10 items-center justify-center rounded-[12px] bg-secondary">
+            <Texto className="font-semi text-secondary-foreground">{a.quem[0]}</Texto>
           </View>
         </CaixaDoIcone>
         <View className="flex-1">
-          <Texto className="font-semi" numberOfLines={1}>
+          <Texto numberOfLines={1} className="font-media">
             {a.titulo}
           </Texto>
-          <Texto estilo="detalhe" tom="suave" numberOfLines={2}>
-            {a.texto}
+          <View className="flex-row items-center gap-1.5">
+            <View className="rounded-[6px] border border-input px-1">
+              <Texto estilo="detalhe" tom="suave" className="text-micro">
+                Anúncio
+              </Texto>
+            </View>
+            <Texto estilo="detalhe" tom="suave" numberOfLines={1} className="flex-1">
+              {a.quem}
+            </Texto>
+          </View>
+        </View>
+        <View className="rounded-full border border-input px-3 py-1.5">
+          <Texto estilo="detalhe" className="font-semi">
+            {a.botao}
           </Texto>
         </View>
-        <Botao titulo={a.botao} pequeno tipo="contorno" onPress={() => {}} />
-      </View>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Tirar anúncios"
+        onPress={() => abrir('No Homya Plus, o app fica sem anúncios.')}
+        hitSlop={4}
+        className="min-h-toque min-w-toque items-center justify-center">
+        <Icone icone={X} tamanho={16} cor="muted-foreground" />
+      </Pressable>
       {janela}
     </View>
   );

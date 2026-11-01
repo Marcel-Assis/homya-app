@@ -178,7 +178,7 @@ export function LinhaDaCasa() {
                 {meta}
               </Texto>
               <Barra pct={P!.total / (P!.meta || 1)} rotulo={`${P!.total} de ${P!.meta} pontos`} cor="grafico-2" />
-              {/* PROPOSTA (01/11): a liga na linha da casa, com o escudo pequeno */}
+              {/* (Gus, 01/11) a liga na linha da casa, com o escudo pequeno */}
               {lugar && ctx.info.liga != null ? (
                 <View className="mt-1 flex-row items-center gap-1.5">
                   <Escudo liga={ctx.info.liga} tamanho={14} />
@@ -238,7 +238,7 @@ export function NaCasa() {
   return (
     <Grupo rotulo="Na casa">
       {e ? <Linha titulo={e.texto} valor={haQuanto(e.quando, new Date())} aoTocar={sino.abrir} /> : null}
-      {/* PROPOSTA (01/11): a posição na liga como valor da linha da casa, a um toque */}
+      {/* (Gus, 01/11) a posição na liga como valor da linha da casa, a um toque */}
       <Linha icone={House} titulo={dados.casa.nome || 'Casa'} valor={lugar && ctx.info.liga != null ? `${lugar}º na Liga ${nomeDaLiga(ctx.info.liga)}` : undefined} aoTocar={() => router.navigate('/casa')} />
     </Grupo>
   );

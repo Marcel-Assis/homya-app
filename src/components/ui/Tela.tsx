@@ -130,9 +130,9 @@ export function Tela({ titulo, contexto, cabecalho, direita, voltar, aba, childr
           )}
         </View>
         <SeloRede />
-        {children}
-        {/* PROPOSTA (01/11): o anúncio do Grátis no fim de toda seção e página */}
+        {/* o anúncio do Grátis no alto de toda seção e página, logo abaixo do título (Gus, 01/11): sempre à vista, numa altura fixa */}
         <AnuncioDaTela rota={rota.name} />
+        {children}
       </Animated.ScrollView>
     </View>
   );

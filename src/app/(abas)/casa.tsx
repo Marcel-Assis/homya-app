@@ -101,7 +101,7 @@ export default function Casa() {
       }>
       {/* o placar só depois da primeira tarefa feita na casa (avaliação de iniciantes, 30/10): antes, "0 de 50" não diz nada */}
       {jogo && jogoComecou(ctx) ? <CapaDaSemana ctx={ctx} aoTocar={() => setMeta(true)} semLiga /> : null}
-      {/* PROPOSTA (01/11): a liga num bloco próprio, logo abaixo da capa */}
+      {/* (Gus, 01/11) a liga num bloco próprio, logo abaixo da capa */}
       {jogo && jogoComecou(ctx) ? <CartaoDaLiga /> : null}
       {comecar ? (
         <Capa rotulo="Comece por aqui" className="mb-6">

@@ -1,4 +1,4 @@
-/* PROPOSTA (Gus, 01/11: "reforçar e deixar mais presentes as ligas das casas"): a liga na Casa, logo abaixo da capa da semana,
+/* A liga na Casa (Gus, 01/11: "reforçar e deixar mais presentes as ligas das casas"; bloco completo aprovado): a liga na Casa, logo abaixo da capa da semana,
    em vez de uma frase no pé da capa. O escudo, a posição, quanto falta para a liga fechar e a vizinhança (a casa de cima, a sua e
    a de baixo), com a casa que vocês podem passar na nota. Tocar abre Pontos e prêmios › Liga. */
 import { Pressable, View } from 'react-native';
