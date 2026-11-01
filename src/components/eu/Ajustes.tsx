@@ -271,7 +271,7 @@ export function Aparencia() {
           </Pressable>
         ))}
       </Grupo>
-      <Grupo rotulo="Cor de destaque" nota="Vai nos botões, no que se toca e no seu nome no alto. Fica só neste aparelho.">
+      <Grupo rotulo="Cor de destaque" nota="Muda os botões, os ícones, os gráficos e o brilho do alto. Fica só neste aparelho.">
         <EscolherPaleta />
       </Grupo>
       <IconeDoApp />

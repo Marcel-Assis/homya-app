@@ -241,8 +241,8 @@ o widget do Homya › Hostnames; para testar, `localhost`). Fora da lista, o tes
 gasta o token, e o teste volta novo depois de cada envio.
 
 ## Cor de destaque (Seu perfil › Aparência)
-- Um tema só (Gus 01/11): a pessoa escolhe a cor de destaque, Índigo (padrão), Verde ou Rosa (`PALETAS` em `src/tema/tokens.ts`).
-  Cada uma traz a sua família (`FAMILIAS`): Verde com lavanda, azul e ciano; Rosa com ameixa, azul-lavanda e framboesa; a luz do alto
+- Um tema só (Gus 01/11): a pessoa escolhe a cor de destaque, Índigo (padrão), Verde, Rosa, Azul, Violeta ou Grafite (`PALETAS` em `src/tema/tokens.ts`).
+  Cada uma traz a sua família (`FAMILIAS`): Verde com lavanda, azul e ciano; Rosa com ameixa, azul-lavanda e framboesa; Azul com lavanda, ciano e índigo; Violeta com rosa, azul e índigo; Grafite com rosa, azul e lavanda em tons calmos; a luz do alto
   muda junto. O fundo (branco #FEFCFB no claro, Prussian Blue #0A1128 no escuro) e as cores de estado (feito, atenção, atrasado) não mudam.
   Os temas Pôr do sol e Noite calma saíram; quem tinha escolhido volta ao padrão. Fica só no aparelho.
 
