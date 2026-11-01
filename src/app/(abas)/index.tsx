@@ -468,19 +468,20 @@ export default function Hoje() {
 }
 
 const diaLocal = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const SIGLAS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+const SIGLAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
 /* a semana no alto do Hoje (Suave): hoje na cor de destaque, o dia escolhido num quadradinho com sombra e um ponto embaixo dos dias
    em que você fez algo. Cada dia se toca (Gus, 01/11): o que passou mostra como foi, o que vem mostra o que espera você; deslizar
-   para os lados troca de semana (4 para trás e 4 para a frente) */
+   para os lados anda 7 dias (4 vezes para trás e 4 para a frente). Hoje fica sempre no meio, com 3 dias antes e 3 depois (Gus, 01/11) */
 const SEMANAS = 4;
 function SemanaDoTopo({ feitos, escolhido, aoEscolher }: { feitos: Set<string>; escolhido: string; aoEscolher: (d: string) => void }) {
   const h = new Date();
-  const seg = new Date(h.getFullYear(), h.getMonth(), h.getDate() - ((h.getDay() + 6) % 7));
+  /* o primeiro dia da faixa: 3 antes de hoje, para hoje cair no centro */
+  const ini = new Date(h.getFullYear(), h.getMonth(), h.getDate() - 3);
   const hoje = diaLocal(h);
   const [larg, setLarg] = useState(0);
   const rolar = useRef<ComponentRef<typeof ScrollView>>(null);
-  /* abre na semana de hoje (a do meio) */
+  /* abre na faixa de hoje (a do meio) */
   useEffect(() => {
     if (larg) rolar.current?.scrollTo({ x: larg * SEMANAS, animated: false });
   }, [larg]);
@@ -497,8 +498,9 @@ function SemanaDoTopo({ feitos, escolhido, aoEscolher }: { feitos: Set<string>; 
           accessibilityLabel="Dias da semana: toque num dia para ver como foi ou o que vem">
           {Array.from({ length: SEMANAS * 2 + 1 }, (_, w) => (
             <View key={w} style={{ width: larg }} className="flex-row justify-between px-4 py-3">
-              {SIGLAS.map((sigla, i) => {
-                const d = new Date(seg.getFullYear(), seg.getMonth(), seg.getDate() + (w - SEMANAS) * 7 + i);
+              {Array.from({ length: 7 }, (_, i) => {
+                const d = new Date(ini.getFullYear(), ini.getMonth(), ini.getDate() + (w - SEMANAS) * 7 + i);
+                const sigla = SIGLAS[d.getDay()];
                 const k = diaLocal(d);
                 const eHoje = k === hoje,
                   sel = k === escolhido,

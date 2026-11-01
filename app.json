@@ -15,8 +15,14 @@
       },
       "usesAppleSignIn": true,
       "infoPlist": {
-        "CFBundleDevelopmentRegion": "pt-BR"
-      }
+        "CFBundleDevelopmentRegion": "pt-BR",
+        "GADNativeAdValidatorEnabled": false
+      },
+      "appleTeamId": "7TM5LPN2KV",
+      "associatedDomains": [
+        "applinks:homya.app",
+        "webcredentials:homya.app"
+      ]
     },
     "android": {
       "package": "app.homya",

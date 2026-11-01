@@ -1,7 +1,7 @@
 /* Fichas de um toque, em pílula (as sugestões, os dias da semana, o que pesou): uma escolha ou várias. A escolhida fica na cor do
    botão principal e diz "selecionado" ao leitor de tela; mais de 4 opções quebram linha (o segmentado fica para 2 a 4). */
 import { Pressable, ScrollView, View } from 'react-native';
-import type { LucideIcon } from 'lucide-react-native';
+import { SlidersHorizontal, type LucideIcon } from 'lucide-react-native';
 
 import { cn } from '@/lib/cn';
 import { Icone } from './Icone';
@@ -67,8 +67,9 @@ export function FiltroFichas<T extends string>({ opcoes, valor, aoMudar, rotulo 
 }
 
 /* Atalhos de uma linha (Gus 01/11: Análises ficava no fim do Dinheiro e a seção tinha linha demais): o que se abre de vez em
-   quando vira uma ficha com ícone logo abaixo do resumo, em vez de uma linha de menu no fim. Rola para o lado se não couber. */
-export function Atalhos({ itens, rotulo }: { itens: { icone: LucideIcon; titulo: string; valor?: string; aoTocar: () => void }[]; rotulo: string }) {
+   quando vira uma ficha com ícone logo abaixo do resumo, em vez de uma linha de menu no fim. Rola para o lado se não couber.
+   editar: a última ficha, "Editar", em cinza, abre a escolha de quais atalhos aparecem e em que ordem (Casa, Gus 01/11) */
+export function Atalhos({ itens, rotulo, editar }: { itens: { icone: LucideIcon; titulo: string; valor?: string; aoTocar: () => void }[]; rotulo: string; editar?: { aoTocar: () => void; rotulo: string } }) {
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel={rotulo} className="-mx-4 mb-6" contentContainerClassName="gap-2 px-4">
       {itens.map(a => (
@@ -89,6 +90,18 @@ export function Atalhos({ itens, rotulo }: { itens: { icone: LucideIcon; titulo:
           ) : null}
         </Pressable>
       ))}
+      {editar ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={editar.rotulo}
+          onPress={editar.aoTocar}
+          className="min-h-toque flex-row items-center gap-1.5 rounded-full border border-border px-3 active:bg-accent">
+          <Icone icone={SlidersHorizontal} tamanho={18} cor="muted-foreground" />
+          <Texto estilo="detalhe" tom="suave" className="font-media">
+            Editar
+          </Texto>
+        </Pressable>
+      ) : null}
     </ScrollView>
   );
 }

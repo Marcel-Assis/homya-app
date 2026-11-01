@@ -61,7 +61,8 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
 - **Anúncios do Grátis** (Gus 01/11): um anúncio nativo de uma linha e altura fixa no alto de toda seção e página, logo abaixo do título
   (`AnuncioDaTela` na `Tela`); nunca em janela, no Criar, nos ajustes do Seu perfil, no Plus nem no Mercado (`lugarDaRota`). Só no
   celular, no Grátis, com `flags.anuncios`, para responsável e depois de 7 dias (`mostraAnuncio`). O SDK do AdMob ainda não entrou
-  (`SDK_DE_ANUNCIOS`): até lá nada aparece. Nunca dar pontos por anúncio.
+  (`SDK_DE_ANUNCIOS`): até lá nada aparece. O validador de anúncio nativo do Google (a janelinha sobre o anúncio de teste) fica desligado
+  (`GADNativeAdValidatorEnabled: false` no `infoPlist`; Gus 01/11). Nunca dar pontos por anúncio.
 - **Vídeo premiado** (Gus 01/11): a surpresa do dia (Seu perfil › Bordas) enche com o uso só no Plus; no Grátis, só com vídeos
   (`VIDEOS_DA_SURPRESA`, uma surpresa por dia). A surpresa da casa (Editar casa › Borda) enche com um vídeo por morador por dia e dá
   as bordas de `MOLDURAS_DO_VIDEO`, que só saem ali; liga, pódio e harmonia continuam só pelo jogo. No Plus o mesmo toque vale sem
@@ -99,11 +100,14 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
 - Ícones só do Lucide (`Icone`), traço 2. Toque com pelo menos 44 px. Campo com letra de 17 px. Erro de campo embaixo do campo, nunca em aviso.
 - **Teclado** (Gus 01/11): nenhuma tela ou janela abre com o teclado (sem `autoFocus` ao abrir; a pessoa vê as opções e toca no campo).
   `autoFocus` só no campo que aparece por um toque (o "Outro", a "Data final", o comentário). Todo campo tem o "Concluir": o `Campo` já põe;
-  `TextInput` solto é `EntradaDeTexto` (`ui/Teclado.tsx`; no iPhone a barra acima do teclado, no Android a tecla ✓ nos campos de uma linha).
-- **Aviso** (`useAviso`) no alto da tela, abaixo da barra de status (Gus 01/11): embaixo ele cobria o botão.
+  `TextInput` solto é `EntradaDeTexto` (`ui/Teclado.tsx`; no iPhone a barra acima do teclado: nas abas o InputAccessoryView, na janela um View comum no pé, `BarraDaJanela`, nunca o InputAccessoryView dentro do Modal; no Android a tecla ✓ nos campos de uma linha).
+- **Aviso** (`useAviso`) no alto da tela, abaixo da barra de status (Gus 01/11): embaixo ele cobria o botão. Arrastar para cima tira o aviso; o gesto é do `react-native-gesture-handler` (`Gesture.Pan`), nunca `PanResponder`, que no iPhone perde o arrasto.
+- **Tocar na aba aberta** volta a tela para o alto (`irAoTopoDaAba` em `ui/rolagem.ts`; a `Tela` à vista rola), como no iPhone (Gus 01/11).
+- **Janela que fecha** fica montada com `aberta={false}` (como `JanelaTarefa`), em vez de sumir com `return null`: no iPhone o X da página do passo não fechava (Gus 01/11).
 - **Atalhos** (`Atalhos`, `ui/Fichas.tsx`): o que se abre de vez em quando numa seção (Análises, Extrato, Plano no Dinheiro) vira uma
   fileira de fichas com ícone logo abaixo do resumo, no lugar de linhas de menu no fim. Ficha dentro de uma pílula do `Grupo`: `Fichas sobreCartao`.
 - Layout ou navegação novos: prints antes, e aplica só com o ok do Marcel ou do Gus. Cada tela passa pelas 10 heurísticas de Nielsen.
+- **Pedir avaliação nas lojas** (Gus 01/11): só a janela de estrelas do sistema (`expo-store-review`), num momento bom (depois de marcar uma tarefa feita) e pelas regras de `regras/avaliar.ts`; nunca uma janela própria antes ("Gostou do app?"), nunca em troca de pontos ou prêmios (as lojas proíbem). Momento novo de pedir: chame `tarefaFeita` ou uma função irmã em `dados/avaliar.ts`, que respeita os mesmos limites.
 - **Seu perfil pela foto** (Gus 30/10): o perfil, os ajustes, a aparência, a ajuda e a conta moram em Seu perfil (`/voce`), que abre pela
   sua foto no alto de toda aba; o Eu fica só com o que é seu no dia a dia. Linha nova de ajuste ou de conta entra lá, nunca no Eu.
 - **Página ou janela** (Gus 25/10; o padrão completo no documento "Páginas dedicadas: proposta para o app novo"): o que a pessoa

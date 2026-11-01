@@ -153,7 +153,7 @@ function Bordas({ L, avatar, atual, aoEscolher }: { L: Liberados; avatar: string
       accessibilityLabel={`Borda ${nome}`}
       onPress={() => aoEscolher(k)}
       className="w-1/4 items-center gap-1.5 py-3 active:opacity-70">
-      <AvatarCasa avatar={avatar} moldura={k} tamanho={44} parado />
+      <AvatarCasa avatar={avatar} moldura={k} tamanho={44} />
       <View className="flex-row items-center gap-0.5">
         {k === atual ? <Icone icone={Check} tamanho={12} cor="primary" /> : null}
         <Texto estilo="detalhe" className={cn('text-micro', k === atual ? 'font-semi text-primary' : '')} numberOfLines={1}>

@@ -2,8 +2,9 @@
    As que giram (anel, aurora, Estreia…) dão uma volta devagar (8 s ou mais, gosto do Marcel); o halo que respira, o ponto em
    órbita e o enfeite (🍃, ❄️, 👑) aparecem só no avatar grande. Quem pediu menos movimento no aparelho vê tudo parado.
    As cores são arte da borda, iguais nos dois temas (a exceção da regra das cores, como no PWA). */
-import { useEffect, useId, useRef, type ReactNode } from 'react';
-import { Animated, Easing, View } from 'react-native';
+import { useEffect, useId, type ReactNode } from 'react';
+import { View } from 'react-native';
+import Animated, { cancelAnimation, Easing, interpolate, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 
 import { useMenosMovimento } from '@/components/ui/Movimento';
@@ -12,14 +13,18 @@ import { ARTE, type Arte } from './arte';
 
 const GIRAM = new Set(['ring', 'orgulho', 'aurora', 'duo', 'wave', 'shine', 'blob']);
 
-/* uma volta a cada s segundos (ou o vai e vem do halo) */
+/* uma volta a cada s segundos (ou o vai e vem do halo), no Reanimated: o Animated antigo com o driver nativo ficava parado
+   no aparelho (nova arquitetura), e só a web girava. Estilo animado em Animated.View sem classe (regra do NativeWind). */
 function useGiro(ativo: boolean, s: number) {
-  const v = useRef(new Animated.Value(0)).current;
+  const v = useSharedValue(0);
   useEffect(() => {
     if (!ativo) return;
-    const a = Animated.loop(Animated.timing(v, { toValue: 1, duration: s * 1000, easing: Easing.linear, useNativeDriver: true }));
-    a.start();
-    return () => a.stop();
+    v.value = 0;
+    v.value = withRepeat(withTiming(1, { duration: s * 1000, easing: Easing.linear }), -1, false);
+    return () => {
+      cancelAnimation(v);
+      v.value = 0;
+    };
   }, [ativo, s, v]);
   return v;
 }
@@ -45,6 +50,10 @@ export function ComBorda({ k, arte, tamanho, children, parado }: { k?: number | 
   const giro = useGiro(mexe && GIRAM.has(A?.t ?? ''), A?.s || 9);
   const orb = useGiro(mexe && A?.t === 'orbit' && grande, 6);
   const pulso = useGiro(mexe && (A?.t === 'pulse' || A?.t === 'glow' || A?.t === 'aurora') && grande, 3);
+  const gira = !!A && GIRAM.has(A.t) && mexe;
+  const estGiro = useAnimatedStyle(() => ({ transform: [{ rotate: gira ? `${giro.value * 360}deg` : '0deg' }] }));
+  const estOrb = useAnimatedStyle(() => ({ transform: [{ rotate: mexe ? `${orb.value * 360}deg` : '30deg' }] }));
+  const estHalo = useAnimatedStyle(() => ({ opacity: mexe ? interpolate(pulso.value, [0, 0.5, 1], [0.25, 0.6, 0.25]) : 0.35 }));
   if (!A) return <>{children}</>;
   const bw = grande ? 5 : tamanho >= 36 ? 3 : 2,
     vao = 2,
@@ -54,20 +63,17 @@ export function ComBorda({ k, arte, tamanho, children, parado }: { k?: number | 
     r = tamanho / 2 + vao + bw / 2;
   const P = paradas(A.c);
   const halo = A.h || A.c.find(x => x !== 'transparent') || '#ffffff';
-  const rot = giro.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
-  const rotOrb = orb.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
-  const resp = pulso.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0.25, 0.6, 0.25] });
   return (
     <View style={{ width: S, height: S, margin: -(vao + bw + extra) }} className="items-center justify-center">
       {/* o halo atrás (fogueira, pulso, aurora) */}
       {grande && (A.t === 'glow' || A.t === 'pulse' || A.t === 'aurora') ? (
-        <Animated.View style={{ position: 'absolute', width: S, height: S, opacity: mexe ? resp : 0.35 }}>
+        <Animated.View style={[{ position: 'absolute', width: S, height: S }, estHalo]}>
           <Svg width={S} height={S}>
             <Circle cx={c} cy={c} r={r + bw} fill="none" stroke={halo.slice(0, 7)} strokeWidth={extra} strokeOpacity={0.45} />
           </Svg>
         </Animated.View>
       ) : null}
-      <Animated.View style={{ position: 'absolute', width: S, height: S, transform: [{ rotate: GIRAM.has(A.t) && mexe ? rot : '0deg' }] }}>
+      <Animated.View style={[{ position: 'absolute', width: S, height: S }, estGiro]}>
         <Svg width={S} height={S}>
           <Defs>
             <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
@@ -81,7 +87,7 @@ export function ComBorda({ k, arte, tamanho, children, parado }: { k?: number | 
       </Animated.View>
       {/* o ponto em órbita (Elétron, Órbita, Satélite) */}
       {grande && A.t === 'orbit' ? (
-        <Animated.View style={{ position: 'absolute', width: S, height: S, transform: [{ rotate: mexe ? rotOrb : '30deg' }] }}>
+        <Animated.View style={[{ position: 'absolute', width: S, height: S }, estOrb]}>
           <View style={{ position: 'absolute', left: c - 4, top: c - r - bw - 6, width: 8, height: 8, borderRadius: 4, backgroundColor: halo.slice(0, 7) }} />
         </Animated.View>
       ) : null}

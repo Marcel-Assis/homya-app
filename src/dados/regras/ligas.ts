@@ -171,3 +171,15 @@ export function textoDoMes(r: ResultadoDoMes, nomeDoMes: string): [string, strin
   const lugar = r.pos && (r.houses ?? 0) >= 2 ? `Terminou em ${r.pos}º entre ${r.houses} casas da liga, com ${r.pts} pts por morador.` : `Foram ${r.pts} pts por morador.`;
   return [`Em ${nomeDoMes}, a casa chegou à ${nome}`, `${lugar} A temporada recomeçou e todas as casas voltaram para o Bronze: dá para chegar à Lenda de novo até o fim do mês.`];
 }
+
+/* (Gus, 01/11) a linha do cartão da casa, no alto da Casa, como o nível no cartão do perfil: a liga e os pts por morador no mês, com
+   a posição quando há outras casas na liga; sem liga (desligada ou sem o ranking), o título da casa ou quantas pessoas moram */
+export function resumoDaCasa(D: Ranking | null, o: { liga: boolean; titulo: string; pessoas: number }): string {
+  if (o.liga && D) {
+    const me = minhaCasa(D),
+      pts = ptsDoMes(D),
+      pos = D.public && me && pts && (D.rows || []).length >= 2 ? ` · ${me.pos}º` : '';
+    return `Liga ${nomeDaLiga(D.league)}${pos} · ${pts} pts`;
+  }
+  return o.titulo || (o.pessoas === 1 ? '1 pessoa' : `${o.pessoas} pessoas`);
+}

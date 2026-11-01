@@ -4,7 +4,7 @@
 import { dobrar } from './anotar';
 
 /* para onde leva: uma tela (rota do Expo Router) ou uma janela que o Anotar abre por cima */
-export type Janela = 'gasto' | 'conta' | 'habito' | 'treino' | 'estudo' | 'dieta' | 'abastecer' | 'pix' | 'renda';
+export type Janela = 'tarefa' | 'compromisso' | 'gasto' | 'conta' | 'habito' | 'treino' | 'estudo' | 'dieta' | 'abastecer' | 'pix' | 'renda';
 export type Destino = { rota: string } | { janela: Janela };
 export type Funcao = { id: string; titulo: string; onde: string; palavras: string; ir: Destino; parte?: 'bills' | 'goals' | 'carro' | 'casa' };
 
@@ -30,6 +30,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'foradoplano', titulo: 'Comi fora do plano', onde: 'Eu › Dieta', palavras: 'fora do plano lanche barra whey extra comi besteira proteina carboidrato gordura macros', ir: { rota: '/eu' }, parte: 'goals' },
   { id: 'kcal', titulo: 'Kcal e alvo da dieta', onde: 'Eu › Dieta', palavras: 'calorias kcal alvo proteina dieta emagrecer refeicao comer', ir: { rota: '/eu' }, parte: 'goals' },
   { id: 'pausar', titulo: 'Pausar por uns dias', onde: 'Seu perfil › Ajustes', palavras: 'pausar viagem ferias folga doente sequencia', ir: { rota: '/eu/ajustes/pausa' } },
+  { id: 'atalhoscasa', titulo: 'Atalhos da Casa', onde: 'Casa', palavras: 'atalhos atalho editar ordem pilulas acrescentar tirar', ir: { rota: '/casa' } },
   { id: 'editarcompras', titulo: 'Editar Compras', onde: 'Lista de compras', palavras: 'editar compras esconder previsao sugestoes verba', ir: { rota: '/compras' } },
   { id: 'pomodoro', titulo: 'Pomodoro do estudo', onde: 'Eu › Estudo', palavras: 'pomodoro foco pausa estudar cronometro', ir: { rota: '/eu' }, parte: 'goals' },
   { id: 'baixardados', titulo: 'Baixar meus dados', onde: 'Seu perfil › Sua conta', palavras: 'baixar exportar copia backup dados lgpd', ir: { rota: '/voce' } },
@@ -86,6 +87,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'plus', titulo: 'Homya Plus', onde: 'Eu', palavras: 'plus assinatura plano premium pagar limite', ir: { rota: '/eu/plus' } },
   { id: 'ajuda', titulo: 'Ajuda', onde: 'Eu', palavras: 'ajuda duvida como faco perguntas suporte', ir: { rota: '/eu/ajuda' } },
   { id: 'novidades', titulo: 'Novidades', onde: 'Eu', palavras: 'novidades novo versao atualizacao mudou', ir: { rota: '/eu/novidades' } },
+  { id: 'editarcasa', titulo: 'Editar casa', onde: 'Casa', palavras: 'nome da casa mudar nome emoji da casa borda da casa titulo da casa renomear', ir: { rota: '/casa' } },
   { id: 'casas', titulo: 'Minhas casas', onde: 'Seu perfil', palavras: 'trocar de casa outra casa minhas casas sair', ir: { rota: '/eu/casas' } },
   { id: 'aparencia', titulo: 'Aparência', onde: 'Seu perfil › Ajustes', palavras: 'cor cores tema escuro claro paleta', ir: { rota: '/eu/aparencia' } },
   { id: 'cores', titulo: 'Cor de destaque', onde: 'Seu perfil › Ajustes › Aparência', palavras: 'cor cores tema destaque índigo indigo verde rosa azul violeta roxo grafite cinza paleta', ir: { rota: '/eu/aparencia' } },
@@ -122,8 +124,8 @@ export const GRUPOS_CRIAR: { titulo: string; opcoes: OpcaoCriar[] }[] = [
   {
     titulo: 'Organizar',
     opcoes: [
-      { id: 'tarefa', titulo: 'Tarefa', ir: { rota: '/tarefas?abrir=tarefa' } },
-      { id: 'compromisso', titulo: 'Agenda', ir: { rota: '/tarefas?abrir=compromisso' } },
+      { id: 'tarefa', titulo: 'Tarefa', ir: { janela: 'tarefa' } },
+      { id: 'compromisso', titulo: 'Agenda', ir: { janela: 'compromisso' } },
       { id: 'compra', titulo: 'Compra', ir: { rota: '/compras' } },
       { id: 'notas', titulo: 'Anotação', ir: { rota: '/nota/nova?v=mine' } },
     ],

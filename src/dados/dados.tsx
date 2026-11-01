@@ -10,6 +10,7 @@ import { ler, gravar } from '@/lib/guardado';
 import { diaLocal, hojeStr } from '@/lib/datas';
 import { anotarMinutos, chamarFuncao, gravarLinha, novoId, ouvirFila, tirarDaFila, tirarTocadas } from './fila';
 import { useCotacao } from './cotacao';
+import { tarefaFeita } from './avaliar';
 import { ehRpc } from './fila-regras';
 import { lerContadores, lerPartes, LISTA_DA_TABELA } from './partes';
 import { ehEco, partesDe, partesQueMudaram, TABELA_PARTES, TODAS_AS_PARTES } from './regras/leitura';
@@ -27,7 +28,7 @@ import type { NotaSemana } from './regras/habitos/mes';
 import { useSessao } from './sessao';
 import { supabase } from './supabase';
 import type { Presente, Stats } from './regras/perfil';
-import { INFO_VAZIA, type InfoCasa, type Recado, type Voto } from './regras/casa';
+import { ehDependente, INFO_VAZIA, type InfoCasa, type Recado, type Voto } from './regras/casa';
 import type { Estoque, Missao } from './regras/pontos';
 import type { Nota } from './regras/notas';
 import type { Filme, ParteDoFilme } from './regras/filmes';
@@ -401,6 +402,9 @@ export function DadosProvider({ children }: { children: ReactNode }) {
       if (mae) gravarLinha('tasks', { id: mae.id }, { patch: fim }, casaId);
       chamarFuncao('complete_task', { p_task_id: t.id, p_today: hojeStr(), p_done_at: agora, ...(outro ? { p_by: por, p_day: o.dia ?? hojeStr() } : {}) }, casaId, { cid: cs[0].id });
       if (o.minutos) anotarMinutos(cs[0].id, o.minutos, casaId);
+      /* um momento bom para pedir a avaliação nas lojas (regras/avaliar.ts): só a tarefa que a pessoa fez hoje, e só se não desfez */
+      if (por.includes(eu) && (o.dia ?? hojeStr()) === hojeStr())
+        tarefaFeita({ dependente: ehDependente(atual.current.membros.find(m => m.user_id === eu)), aindaVale: () => atual.current.tarefas.find(x => x.id === t.id)?.status === 'done' });
       /* a tarefa que um hábito pôs em Tarefas marca o hábito (kitTaskDone do PWA): o dia do treino, a luta, os minutos da matéria */
       const hoje = hojeStr();
       const marcas: Entrada[] =
