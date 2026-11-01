@@ -64,9 +64,11 @@ export const MOLDURAS: Moldura[] = [
 export const nomeDaMoldura = (k: string | null | undefined) => MOLDURAS.find(m => m[0] === k)?.[1] ?? '';
 
 /* o que a casa já liberou: os títulos do banco (my_house_titles), o que o pódio deu (house_unlocks) e a própria casa */
-export type Liberados = { titulos: string[]; itens: string[]; harmonia: number | null; liga: number | null; ligaMelhor: number | null; publica: boolean };
-export const tituloLiberado = (k: string, L: Liberados) => L.itens.includes('title:' + k) || (L.titulos.length ? L.titulos : ['h0']).includes(k);
+/* tudo: o admin com "Liberar tudo" ligado (Seu perfil), que o banco deixa usar tudo (private.libera_enfeites, v167) */
+export type Liberados = { titulos: string[]; itens: string[]; harmonia: number | null; liga: number | null; ligaMelhor: number | null; publica: boolean; tudo?: boolean };
+export const tituloLiberado = (k: string, L: Liberados) => !!L.tudo || L.itens.includes('title:' + k) || (L.titulos.length ? L.titulos : ['h0']).includes(k);
 export function molduraLiberada(k: string, L: Liberados) {
+  if (L.tudo) return true;
   if (k.startsWith('tt')) return tituloLiberado(k.slice(2), L);
   const m = /^(lg|hm)(\d+)$/.exec(k);
   if (!m) return L.itens.includes('frame:' + k);
