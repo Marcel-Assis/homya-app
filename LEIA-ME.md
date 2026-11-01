@@ -19,6 +19,11 @@ as fases e o passo a passo, está no documento "Homya novo: plano da reconstruç
 
 Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo export --platform web` (compila a web).
 
+**Instalar pela web** (Gus, 01/11): no alto do Hoje, só no navegador do celular, "Instale o Homya" (no Android abre o Instalar app do Chrome num
+toque; no iPhone, os passos do Safari) e, para quem abriu pelo ícone do PWA antigo no iPhone, "Troque pelo ícone novo" com os passos para
+pôr o novo e apagar o antigo. O ícone novo abre em `/?icone=novo` (o `start_url` do `public/manifest.json`); sem a marca, é o antigo.
+O X esconde por 30 dias (7 no do ícone), neste aparelho. Regras em `src/dados/regras/instalar.ts`.
+
 ## O que já tem (fase 0)
 
 - Entrar com o cadastro de hoje: Apple e Google num toque, no alto (a sessão fica salva no aparelho), ou e-mail e senha; criar cadastro e esqueci a senha.
