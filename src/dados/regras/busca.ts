@@ -85,6 +85,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'agcel', titulo: 'Agenda no celular', onde: 'Seu perfil › Ajustes', palavras: 'agenda celular google calendar ical sincronizar calendario', ir: { rota: '/eu/ajustes/agenda' } },
   { id: 'usar', titulo: 'O que você usa', onde: 'Seu perfil › Ajustes', palavras: 'desligar pontos ranking esconder dinheiro habitos usar', ir: { rota: '/eu/ajustes' } },
   { id: 'plus', titulo: 'Homya Plus', onde: 'Eu', palavras: 'plus assinatura plano premium pagar limite', ir: { rota: '/eu/plus' } },
+  { id: 'recompensas', titulo: 'Recompensas', onde: 'Seu perfil', palavras: 'moedas recompensas premios cupom vale trocar ganhar como ganhar moedas', ir: { rota: '/eu/recompensas' } },
   { id: 'ajuda', titulo: 'Ajuda', onde: 'Eu', palavras: 'ajuda duvida como faco perguntas suporte', ir: { rota: '/eu/ajuda' } },
   { id: 'novidades', titulo: 'Novidades', onde: 'Eu', palavras: 'novidades novo versao atualizacao mudou', ir: { rota: '/eu/novidades' } },
   { id: 'editarcasa', titulo: 'Editar casa', onde: 'Casa', palavras: 'nome da casa mudar nome emoji da casa borda da casa titulo da casa renomear', ir: { rota: '/casa' } },

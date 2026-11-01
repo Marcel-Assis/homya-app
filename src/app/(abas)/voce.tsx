@@ -6,11 +6,12 @@
 import { useState } from 'react';
 import { Platform, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { CircleHelp, Download, FileText, Gem, House, Inbox, KeyRound, LogOut, MessageCircle, Megaphone, Settings, Shield, Sparkles, Star, Trash2 } from 'lucide-react-native';
+import { CircleHelp, Coins, Download, FileText, Gem, House, Inbox, KeyRound, LogOut, MessageCircle, Megaphone, Settings, Shield, Sparkles, Star, Trash2 } from 'lucide-react-native';
 
 import { Grupo, Linha, LinhaChave, Texto } from '@/components/ui';
 import { useAviso } from '@/components/ui/Aviso';
 import { abrirAvaliacao } from '@/dados/avaliar';
+import { MOEDAS_LIGADAS } from '@/dados/moedas';
 import { useLiberarTudo, useTesteDeAnuncios } from '@/dados/chavesDoAdmin';
 import { Tela } from '@/components/ui/Tela';
 import { JanelaFale } from '@/components/eu/Ajuda';
@@ -48,6 +49,8 @@ export default function SeuPerfil() {
       <Grupo junto>
         {jogo ? <Linha titulo="Bordas e títulos" icone={Sparkles} valor={ctxP ? nomeDaBorda(bordaDe(ctxP, ctxP.eu)) : undefined} aoTocar={() => router.push('/eu/perfil/bordas')} /> : null}
         {ligados ? <Linha titulo="Homya Plus" icone={Gem} valor={plano === 'plus' ? 'Ativo' : PLAN_NAME.free} aoTocar={() => router.push('/eu/plus')} /> : null}
+        {/* as moedas do Plus (proposta 01/11): no Grátis a página abre com a prévia e o convite */}
+        {ligados && MOEDAS_LIGADAS ? <Linha titulo="Recompensas" icone={Coins} aoTocar={() => router.push('/eu/recompensas')} /> : null}
         <Linha titulo="Ajustes" icone={Settings} aoTocar={() => router.push('/eu/ajustes')} />
       </Grupo>
 
