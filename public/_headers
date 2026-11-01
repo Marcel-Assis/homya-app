@@ -1,8 +1,8 @@
 # Cabeçalhos do site (Cloudflare Workers com arquivos estáticos lê este arquivo, que vai junto no expo export; ele não é publicado).
 # CSP: scripts e estilos só do próprio site (o react-native-web põe estilos inline), conexões só com o Supabase e a cotação;
-# de fora, só o captcha do Cloudflare (Turnstile: script e iframe). Imagens de qualquer https (pôster dos filmes, fotos).
+# de fora, só o captcha do Cloudflare (Turnstile: script e iframe). 'wasm-unsafe-eval': o leitor de QR da nota no iPhone (public/zxing). Imagens de qualquer https (pôster dos filmes, fotos).
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://economia.awesomeapi.com.br; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://economia.awesomeapi.com.br; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests
   Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
