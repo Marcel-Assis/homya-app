@@ -154,6 +154,11 @@ As linhas da Casa que abrem uma página (`MaisDaCasa`, em `src/components/casa/M
   versão do app (`NOVIDADES`). Um ponto acende na linha quando há versão ou aviso novo desde a última visita (guardado no aparelho).
 - **Fale com a gente** e **Mensagens da equipe**: a mensagem vai pela fila para `feedback` (com a versão e o aparelho); as respostas
   aparecem em Mensagens da equipe, com o número das não vistas (`feedback_seen`).
+- **Avaliar o Homya** (Gus 01/11): a linha em Seu perfil abre a loja em escrever a avaliação (`StoreReview.storeUrl()`, que lê
+  `ios.appStoreUrl` e `android.playStoreUrl` do `app.json`; sem eles, a janela de estrelas do sistema). Sozinha, a janela de estrelas
+  (`expo-store-review`) aparece 2 s depois de a pessoa marcar uma tarefa feita hoje, com 3 dias de uso e 5 tarefas feitas neste aparelho,
+  no máximo a cada 120 dias e 3 vezes por ano; nunca na web nem para dependente, e não se a tarefa foi desfeita (`regras/avaliar.ts`,
+  `dados/avaliar.ts`; guardado no aparelho em `homya-avaliar`). No TestFlight e no Expo Go a janela não aparece (regra da Apple).
 - **Minhas casas**: trocar a casa aberta, criar outra ou entrar com código (até 3, `create_household` e `join_household`, a mesma peça
   `NovaCasa` da tela de quem ainda não tem casa) e sair da casa (`leave_household`, com a página que diz o que acontece).
 - **Alterar senha** (só quem entra com e-mail e senha), **Agenda no celular** (Seu perfil › Ajustes: o link `webcal://` da função `agenda`, com
