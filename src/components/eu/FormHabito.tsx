@@ -8,7 +8,7 @@ import { Bell, CalendarRange, Check, Hash, Link2, ListOrdered, Moon, Pill, Plus,
 import { Botao, Campo, Fichas, Grupo, Icone, LinhaChave, QuemVe, Escolha, Texto, useAberta, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import { useTema } from '@/tema/TemaProvider';
-import { CORES_DO_HABITO } from '@/tema/tokens';
+import { CORES_DO_HABITO, NOMES_DO_HABITO } from '@/tema/tokens';
 import { useHabitos } from '@/dados/habitos';
 import { formDe, montarHabito, PADRAO_FORM, type ErroForm, type FormHabito as Form } from '@/dados/regras/habitos/form';
 import { MAX_ATIVOS, type Habito } from '@/dados/regras/habitos';
@@ -62,7 +62,7 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
   const aviso = useAviso();
   const hoje = hojeStr();
   const sozinho = dados.membros.length <= 1;
-  const { cores } = useTema();
+  const { cores, paleta } = useTema();
   const [f, setF] = useState<Form>(() => (g ? formDe(g) : { kind, title: TIPOS[kind]?.pronto ? TIPOS[kind].l : '', priv: false, why: '', ...PADRAO_FORM[kind], ...inicial }));
   const [erro, setErro] = useState<ErroForm | null>(null);
   const [nova, setNova] = useState('');
@@ -697,7 +697,7 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
               key={c.id}
               accessibilityRole="radio"
               accessibilityState={{ checked: sel }}
-              accessibilityLabel={c.nome}
+              accessibilityLabel={NOMES_DO_HABITO[paleta][c.id] ?? c.nome}
               onPress={() => mudar('cor', sel ? '' : c.id)}
               className="h-11 w-11 items-center justify-center">
               <View className={sel ? 'h-9 w-9 items-center justify-center rounded-full border-2' : 'h-9 w-9 items-center justify-center'} style={sel ? { borderColor: cores[c.id] } : undefined}>

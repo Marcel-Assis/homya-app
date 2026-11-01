@@ -10,7 +10,7 @@
    e atrasado (vermelho) são as duas únicas cores de fora do brand book, porque o estado precisa ser reconhecido de cara. */
 
 export type Modo = 'claro' | 'escuro';
-export type Paleta = 'indigo' | 'verde' | 'rosa';
+export type Paleta = 'indigo' | 'verde' | 'rosa' | 'azul' | 'violeta' | 'grafite';
 export const PALETA_PADRAO: Paleta = 'indigo';
 
 /* a cor de destaque de cada paleta, no claro e no escuro */
@@ -20,6 +20,10 @@ export const PALETAS: { id: Paleta; nome: string; claro: string; escuro: string;
   { id: 'indigo', nome: 'Índigo', claro: '#545CE7', escuro: '#8C93FF', marca: '#545CE7' },
   { id: 'verde', nome: 'Verde', claro: '#1B7668', escuro: '#25A18E', marca: '#25A18E' },
   { id: 'rosa', nome: 'Rosa', claro: '#B33F5F', escuro: '#D0778F', marca: '#C96480' },
+  /* mais variações na mesma receita (Gus 01/11, "sem fugir da identidade"): Azul, Violeta e Grafite (o cinza com a família em tons calmos) */
+  { id: 'azul', nome: 'Azul', claro: '#0570A5', escuro: '#19AFFE', marca: '#0570A5' },
+  { id: 'violeta', nome: 'Violeta', claro: '#874FBD', escuro: '#BE85F9', marca: '#874FBD' },
+  { id: 'grafite', nome: 'Grafite', claro: '#656A76', escuro: '#9FA4B2', marca: '#656A76' },
 ];
 
 export const CORES = [
@@ -55,13 +59,15 @@ export const DEGRADE: Partial<Record<Cor, [Cor, Cor]>> = {
 /* as cores do gráfico são vizinhas do lilás (lilás, rosa, azul, violeta), com a mesma força no OKLCH, para harmonizar
    (Gus 01/11, "não está harmonizando"). A cor de cada assunto (Suave, Gus 01/11): só no ícone, no círculo e no número, para a tela ter 2 ou 3 cores sem perder o ar
    limpo, como os ícones do Lóvi. Texto continua preto ou cinza; estado (feito, atrasado) continua no verde e no vermelho */
+/* Gus 01/11: nenhuma seção tem cor própria; o ícone e o círculo de todo assunto seguem a cor de destaque que a pessoa escolheu.
+   As outras cores da família ficam para o gráfico, o anel e o cartão do hábito */
 export const COR_DO_ASSUNTO = {
-  tarefa: 'grafico-1',
-  conta: 'grafico-3',
-  mercado: 'grafico-2',
-  compromisso: 'grafico-4',
-  habito: 'grafico-4',
-  casa: 'grafico-2',
+  tarefa: 'destaque',
+  conta: 'destaque',
+  mercado: 'destaque',
+  compromisso: 'destaque',
+  habito: 'destaque',
+  casa: 'destaque',
 } as const satisfies Record<string, Cor>;
 /* as cores que a pessoa escolhe para o cartão do hábito (Gus 01/11): as do gráfico e o verde-água, todas com 3:1 sobre o cartão */
 export const CORES_DO_HABITO: { id: Cor; nome: string }[] = [
@@ -81,6 +87,9 @@ export const BRILHO_DO_BOTAO: Record<Paleta, { de: [Cor, Cor]; tinta: 'capa-text
   indigo: null,
   verde: null,
   rosa: null,
+  azul: null,
+  violeta: null,
+  grafite: null,
 };
 
 const BASE: Record<Modo, Cores> = {
@@ -114,11 +123,52 @@ const BASE: Record<Modo, Cores> = {
   },
 };
 
+/* a família de cada paleta (Gus 01/11, "o azul está perfeito, muito harmonioso"): o Verde e o Rosa repetem a receita do Índigo.
+   As três cores do gráfico são vizinhas da cor de destaque no OKLCH, com a mesma força entre si (3:1 sobre o fundo, o cartão e a
+   trilha), e a conta continua azul em todas; a luz do alto é o mesmo creme no meio, com a cor de destaque de um lado e a vizinha do outro.
+   Verde: lavanda, azul e ciano. Rosa: ameixa, azul-lavanda e framboesa. Azul: lavanda, ciano e índigo. Violeta: rosa, azul e índigo.
+   Grafite: rosa, azul e lavanda em tons calmos. As cores de estado não entram aqui */
+type Familia = { g: [string, string, string]; luz: [string, string, string] };
+const FAMILIAS: Record<Exclude<Paleta, 'indigo'>, Record<Modo, Familia>> = {
+  verde: {
+    claro: { g: ['#7974C5', '#3786C3', '#0F8C99'], luz: ['#FFEBC4', '#C8F2E9', '#CEEBFE'] },
+    escuro: { g: ['#9D99ED', '#5EACEB', '#19B9CA'], luz: ['#043C36', '#003C4D', '#133155'] },
+  },
+  rosa: {
+    claro: { g: ['#9C63C2', '#6277D9', '#B9579C'], luz: ['#FEE8D7', '#FEDEE4', '#ECE0FC'] },
+    escuro: { g: ['#BC8FDD', '#8A9FF0', '#D686BC'], luz: ['#4E1C32', '#492352', '#312755'] },
+  },
+  azul: {
+    claro: { g: ['#9070C6', '#158B96', '#637BCF'], luz: ['#FFEBC4', '#CFEBFF', '#EBE3FE'] },
+    escuro: { g: ['#AA8DDE', '#20B2C0', '#819AE9'], luz: ['#03344F', '#243163', '#372552'] },
+  },
+  violeta: {
+    claro: { g: ['#B96195', '#2B85C7', '#6B79CE'], luz: ['#FFEBC4', '#ECE0FC', '#FDDEEE'] },
+    escuro: { g: ['#D37FAF', '#58A5E4', '#8998E9'], luz: ['#3A2450', '#292F63', '#4B1D39'] },
+  },
+  grafite: {
+    claro: { g: ['#A76F89', '#5584AC', '#8976AB'], luz: ['#F5EEE0', '#E2E6F1', '#F0E4E9'] },
+    escuro: { g: ['#C58AA5', '#74A4CD', '#A693C9'], luz: ['#2C303B', '#383243', '#382C32'] },
+  },
+};
+/* o nome das cores do cartão do hábito em cada paleta (a mesma posição muda de cor) */
+export const NOMES_DO_HABITO: Record<Paleta, Partial<Record<Cor, string>>> = {
+  indigo: {},
+  verde: { 'grafico-2': 'Lavanda', 'grafico-3': 'Azul', 'grafico-4': 'Ciano' },
+  rosa: { 'grafico-2': 'Ameixa', 'grafico-3': 'Azul', 'grafico-4': 'Framboesa' },
+  azul: { 'grafico-2': 'Lavanda', 'grafico-3': 'Ciano', 'grafico-4': 'Índigo' },
+  violeta: { 'grafico-2': 'Rosa', 'grafico-3': 'Azul', 'grafico-4': 'Índigo' },
+  grafite: { 'grafico-2': 'Rosa', 'grafico-3': 'Azul', 'grafico-4': 'Lavanda' },
+};
+
 /* o que cada paleta troca: a cor de destaque e o fundo suave dela (seleção, etiqueta), com o texto que vai por cima */
 type Troca = { suave: string; sobreSuave: string };
 const TROCAS: Record<Exclude<Paleta, 'indigo'>, Record<Modo, Troca>> = {
   verde: { claro: { suave: '#E2F2EF', sobreSuave: '#145A50' }, escuro: { suave: '#0E2B33', sobreSuave: '#7FD6C7' } },
   rosa: { claro: { suave: '#F8E6EB', sobreSuave: '#8E3049' }, escuro: { suave: '#2B1A33', sobreSuave: '#F0B3C3' } },
+  azul: { claro: { suave: '#D9EFFF', sobreSuave: '#065B87' }, escuro: { suave: '#022A41', sobreSuave: '#80C7F8' } },
+  violeta: { claro: { suave: '#F0E6FF', sobreSuave: '#6C329F' }, escuro: { suave: '#2D1E3E', sobreSuave: '#CDAEF2' } },
+  grafite: { claro: { suave: '#E9EBF1', sobreSuave: '#515561' }, escuro: { suave: '#23262E', sobreSuave: '#B8BDCB' } },
 };
 
 /* daltonismo (data-cvd do PWA): troca só as cores de estado, que são as que se confundem. Com dificuldade no vermelho e no
@@ -153,8 +203,12 @@ export function coresDe(modo: Modo, paleta: Paleta, cvd: Daltonismo = 'off'): Co
   /* a cor de destaque vale em tudo o que era do índigo: botão, + do menu, aba aberta, ícone e círculo das tarefas, o primeiro
      cartão, a primeira cor do gráfico, o anel e a foto sem imagem */
   const d = p[modo];
+  const [g2, g3, g4] = FAMILIAS[paleta][modo].g,
+    [l1, l2, l3] = FAMILIAS[paleta][modo].luz;
   Object.assign(c, {
     primary: d, destaque: d, ring: d, 'pessoa-1': d, nome: d, 'grafico-1': d, 'brilho-1': d, 'brilho-2': d,
+    'grafico-2': g2, 'grafico-3': g3, 'grafico-4': g4, 'pessoa-2': g2, 'pessoa-3': g3, 'pessoa-4': g4, premio: g2, 'brilho-3': g4, 'brilho-4': g2,
+    'luz-1': l1, 'luz-2': l2, 'luz-3': l3,
     secondary: t.suave, accent: t.suave, 'secondary-foreground': t.sobreSuave, 'accent-foreground': t.sobreSuave,
   });
   return c;
