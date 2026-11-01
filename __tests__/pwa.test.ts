@@ -26,6 +26,12 @@ describe('web instalável', () => {
     expect(html).toContain('apple-touch-icon');
     expect(html).toContain('lang="pt-BR"');
   });
+  it('abre na hora: a abertura no index.html e a página da cópia, com o aviso de versão nova', () => {
+    expect(pub('index.html')).toContain('id="abertura"');
+    const sw = pub('sw.js');
+    expect(sw).toContain("tipo: 'nova-versao'");
+    expect(pub('index.html')).toContain("'nova-versao'");
+  });
   it('as páginas que as lojas pedem ficam no site', () => {
     for (const f of ['privacidade.html', 'termos.html', 'excluir-conta.html']) expect(pub(f)).toContain('<title>');
   });
