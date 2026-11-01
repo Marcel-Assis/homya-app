@@ -203,19 +203,22 @@ function Comodos({ ctx, podeCasa, aoAbrir, vazio }: { ctx: CtxCasa; podeCasa: bo
               accessibilityRole="button"
               accessibilityLabel={`${r.n}: ${F ? `${Math.round(F.p * 100)}% em dia, ` : ''}${R.texto}`}
               onPress={() => aoAbrir(r.id)}
-              className="w-[31%] grow gap-1 rounded-[20px] bg-card px-3 py-3 active:opacity-80">
+              className="w-[31%] grow justify-between gap-2 rounded-[20px] bg-card px-3 py-3 active:opacity-80">
               <View className="flex-row items-start gap-1.5">
                 <IconeComodo id={r.id} nome={r.n} icone={r.i} tamanho={16} cor="destaque" />
                 <Texto estilo="detalhe" className="flex-1 font-semi" numberOfLines={2}>
                   {r.n}
                 </Texto>
               </View>
-              <Texto estilo="titulo" tom={R.estado === 'atrasado' ? 'atrasado' : R.estado === 'hoje' ? 'atencao' : 'normal'}>
-                {F ? `${Math.round(F.p * 100)}%` : '–'}
-              </Texto>
-              <Texto estilo="rotulo" tom={TOM_ESTADO[R.estado]} className="normal-case tracking-normal" numberOfLines={1}>
-                {R.estado === 'atrasado' || R.estado === 'hoje' ? R.texto : F ? 'em dia' : 'nada a medir'}
-              </Texto>
+              {/* o número e o estado no pé do cartão: o nome em duas linhas (Área de serviço) não desalinha a fileira (Gus 01/11) */}
+              <View className="gap-1">
+                <Texto estilo="titulo" tom={R.estado === 'atrasado' ? 'atrasado' : R.estado === 'hoje' ? 'atencao' : 'normal'}>
+                  {F ? `${Math.round(F.p * 100)}%` : '–'}
+                </Texto>
+                <Texto estilo="rotulo" tom={TOM_ESTADO[R.estado]} className="normal-case tracking-normal" numberOfLines={1}>
+                  {R.estado === 'atrasado' || R.estado === 'hoje' ? R.texto : F ? 'em dia' : 'nada a medir'}
+                </Texto>
+              </View>
             </Pressable>
           );
         })}
