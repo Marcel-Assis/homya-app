@@ -9,6 +9,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "app.homya",
+      "appStoreUrl": "https://apps.apple.com/app/id6828663701",
       "supportsTablet": false,
       "config": {
         "usesNonExemptEncryption": false
