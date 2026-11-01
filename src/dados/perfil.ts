@@ -3,6 +3,7 @@
 import { useCallback, useMemo } from 'react';
 
 import { hojeStr } from '@/lib/datas';
+import { useLiberarTudo } from './chavesDoAdmin';
 import { useDados } from './dados';
 import { chamarFuncao, gravarLinha } from './fila';
 import { paraComparar } from './regras/medidas';
@@ -14,6 +15,7 @@ import { supabase } from './supabase';
 export function usePerfil() {
   const { dados, eu, casaId, mudar } = useDados();
   const hoje = hojeStr();
+  const tudo = useLiberarTudo().ligado;
   const ctx: CtxPerfil | null = useMemo(() => {
     if (!eu) return null;
     const dia = new Map(dados.idas.map(x => [x.id, x.purchased_on]));
@@ -28,8 +30,9 @@ export function usePerfil() {
       precos: dados.itensIdas.map(i => paraComparar(i, dia.get(i.purchase_id) || hoje)),
       pagamentos: dados.pagamentos,
       usos: usosDe(eu, { conclusoes: dados.conclusoes, entradas: dados.entradas, compras: dados.compras, idas: dados.idas, pagamentos: dados.pagamentos }),
+      tudo,
     };
-  }, [eu, hoje, dados]);
+  }, [eu, hoje, dados, tudo]);
 
   const ligados = planosLigados(dados.perfil.flags);
   const plano: Nivel = eu ? planoDe(eu, dados.perfil.planos) : 'free';

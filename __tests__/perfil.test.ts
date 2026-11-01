@@ -1,5 +1,5 @@
 /* O perfil e os planos: a barra da surpresa (a mesma conta de private.gift_points), as bordas liberadas e os limites. */
-import { barraDaSurpresa, bordaDe, bordaLiberada, catalogo, nivelDe, proximasBordas, type CtxPerfil } from '../src/dados/regras/perfil';
+import { barraDaSurpresa, bordaDe, bordaLiberada, catalogo, nivelDe, proximasBordas, titulos, type CtxPerfil } from '../src/dados/regras/perfil';
 import { limite, planoDe, planosLigados, usado } from '../src/dados/regras/planos';
 
 const EU = 'eu',
@@ -89,4 +89,14 @@ test('planos: desligados, tudo liberado; o Plus vale só para quem assinou', () 
     compromissos: [],
   };
   expect(usado('goals', EU, d, H)).toBe(2);
+});
+
+test('Liberar tudo (admin): todas as bordas e títulos valem só para ele', () => {
+  const c = ctx({ tudo: true, membros: [{ user_id: EU, display_name: 'Gus' }, { user_id: 'outro', display_name: 'Ana' }] });
+  expect(catalogo(c, EU).every(b => b.on)).toBe(true);
+  expect(titulos(c, EU).every(t => t.on)).toBe(true);
+  expect(bordaLiberada(c, EU, 10)).toBe(true);
+  expect(bordaLiberada(c, EU, 999)).toBe(false);
+  expect(bordaLiberada(c, 'outro', 10)).toBe(false);
+  expect(catalogo(ctx(), EU).every(b => b.on)).toBe(false);
 });

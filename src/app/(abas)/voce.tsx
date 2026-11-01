@@ -9,7 +9,7 @@ import { useRouter } from 'expo-router';
 import { CircleHelp, Download, FileText, Gem, House, Inbox, KeyRound, LogOut, MessageCircle, Megaphone, Settings, Shield, Sparkles, Trash2 } from 'lucide-react-native';
 
 import { Grupo, Linha, LinhaChave, Texto } from '@/components/ui';
-import { useTesteDeAnuncios } from '@/dados/anuncios';
+import { useLiberarTudo, useTesteDeAnuncios } from '@/dados/chavesDoAdmin';
 import { Tela } from '@/components/ui/Tela';
 import { JanelaFale } from '@/components/eu/Ajuda';
 import { JanelaExcluir, JanelaSenha, abrirPrivacidade, abrirTermos, useBaixarDados } from '@/components/eu/Conta';
@@ -29,6 +29,7 @@ export default function SeuPerfil() {
   const { equipe } = useSino();
   const baixar = useBaixarDados();
   const teste = useTesteDeAnuncios();
+  const tudo = useLiberarTudo();
   const { ctx: ctxP, jogo, ligados, plano } = usePerfil();
   const [janela, setJanela] = useState<'' | 'excluir' | 'senha' | 'fale'>('');
   if (!casa) return null;
@@ -70,8 +71,9 @@ export default function SeuPerfil() {
       {teste.admin ? (
         <Grupo
           rotulo="Só para o admin"
-          nota="Mostra o anúncio do alto das telas neste aparelho, em qualquer plano, para testar nos builds. No build de desenvolvimento vem o anúncio de exemplo do Google; nos outros, o de verdade: não toque nele.">
+          nota="Os anúncios de teste do Google aparecem neste aparelho, em qualquer plano. Liberar tudo deixa você usar todas as bordas, títulos e enfeites da casa.">
           <LinhaChave titulo="Ver anúncios neste aparelho" icone={Megaphone} ligado={teste.ligado} aoMudar={teste.mudar} />
+          <LinhaChave titulo="Liberar tudo" icone={Sparkles} ligado={tudo.ligado} aoMudar={tudo.mudar} />
         </Grupo>
       ) : null}
       <Grupo junto rotulo="Sua conta">
