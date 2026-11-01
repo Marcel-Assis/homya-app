@@ -1,9 +1,9 @@
 /* Peças das janelas de Compras: o rótulo de um campo, a quantidade com − e + e a unidade em fichas (qtyPickHtml do PWA),
    e o campo de dinheiro com "R$" à esquerda. */
-import { Pressable, TextInput, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Minus, Plus } from 'lucide-react-native';
 
-import { Fichas, Icone, Texto } from '@/components/ui';
+import { Fichas, Icone, Texto, EntradaDeTexto } from '@/components/ui';
 import { somarQtd, UNIDADES, type Medida, type Unidade } from '@/dados/regras/compras';
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
@@ -45,7 +45,7 @@ export function Quantidade({ m, aoMudar, erro, rotulo = 'Quantidade' }: { m: Med
       <Rotulo>{rotulo}</Rotulo>
       <View className="mb-3 flex-row items-center gap-3">
         <Passo sinal={-1} rotulo="Diminuir a quantidade" aoTocar={() => aoMudar(somarQtd(m, -1))} desligado={livre || !m.qtd} />
-        <TextInput
+        <EntradaDeTexto
           accessibilityLabel={rotulo}
           value={m.qtd}
           onChangeText={qtd => aoMudar({ ...m, qtd })}
@@ -96,7 +96,7 @@ export function CampoDinheiro({
         <Texto tom="suave" className="mr-2">
           R$
         </Texto>
-        <TextInput
+        <EntradaDeTexto
           accessibilityLabel={rotulo}
           value={valor}
           onChangeText={aoMudar}

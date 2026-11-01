@@ -1,5 +1,5 @@
 /* Anotar (o + do menu, em qualquer tela): um campo só para "leite, luz dia 10, lixo terça". Enquanto a pessoa escreve,
-   aparece o que o Homya entendeu de cada parte (Nielsen 1, status à vista); tocar no tipo troca (compra, conta, tarefa,
+   aparece o que o Homya entendeu de cada parte (Nielsen 1, status à vista); tocar no tipo abre a lista dos tipos (compra, conta, tarefa,
    compromisso, gasto, abastecer) antes de gravar (Nielsen 3 e 5). Grava pela fila, fecha na hora e o aviso tem Desfazer.
    O mesmo campo busca no Homya ("carro", "pix": "Abrir no Homya") e, vazio, mostra a grade de criar (Gus, 30/10; Criar.tsx).
    Também registra nos seus hábitos (Gus, 25/10): "comi uma coxinha" entra como fora do plano, "corri 5 km" na corrida; vazio,
@@ -7,10 +7,10 @@
    ali mesmo as opções (o hábito, quando há dois do mesmo tipo, o livro, a matéria) e os números (quanto e kcal, km e tempo…). */
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import { CalendarDays, ChevronDown, CircleCheck, ClipboardList, Dumbbell, FileText, Flag, Fuel, GraduationCap, NotebookPen, PiggyBank, Plus, Receipt, Repeat, Salad, ShoppingCart, Sparkles, StickyNote, Wallet, type LucideIcon } from 'lucide-react-native';
+import { CalendarDays, Check, CircleCheck, ClipboardList, Dumbbell, FileText, Flag, Fuel, GraduationCap, NotebookPen, PiggyBank, Plus, Receipt, Repeat, Salad, ShoppingCart, Sparkles, StickyNote, Wallet, type LucideIcon } from 'lucide-react-native';
 
 import { JanelasDoCriar, useIrPara, useMostrar } from '@/components/Criar';
-import { Abre, Apertavel, Botao, Campo, Escolha, Fichas, Grupo, Icone, Janela, Linha, SetaQueGira, Texto, useAberta, useAviso } from '@/components/ui';
+import { Abre, Apertavel, Botao, CaixaDoIcone, Campo, Escolha, Fichas, Grupo, Icone, Janela, Linha, SetaQueGira, Texto, useAberta, useAviso } from '@/components/ui';
 import { buscar, gruposDaSecao, type Destino, type SecaoCriar } from '@/dados/regras/busca';
 import { useDados } from '@/dados/dados';
 import { useAnotarHabitos } from '@/dados/anotarHabitos';
@@ -22,6 +22,7 @@ import { meusAtivos, pedeHoje } from '@/dados/regras/habitos';
 import { MAX_PARTES, LIMITE_DA_PARTE, TIPOS as TIPOS_TODOS, faltaNaParte, foraDoLimite, parte, separar, adivinhar, tiposDe, type Parte, type TipoParte } from '@/dados/regras/anotar';
 import { usePerfil } from '@/dados/perfil';
 import { fraseDoLimite, limite, usado } from '@/dados/regras/planos';
+import { cn } from '@/lib/cn';
 import { hojeStr } from '@/lib/datas';
 import { useJanelaPlanos } from '@/components/eu/Plus';
 import { carroDe, combustivel, preco } from '@/dados/regras/carro';
@@ -82,11 +83,11 @@ function JanelaAnotar({ aoFechar, aoIr, aoPlanos, inicial = '', secao }: { aoFec
   const mostrar = useMostrar();
   const achadas = useMemo(() => buscar(texto, mostrar), [texto, mostrar]);
 
-  const trocar = (i: number) => {
-    const TIPOS = tiposDe(ctx, brutos[i]),
-      at = partes[i].tipo,
-      k = TIPOS.findIndex(t => t[0] === at);
-    setTrocas(t => ({ ...t, [i]: TIPOS[(k + 1) % TIPOS.length][0] }));
+  /* o tipo abre a lista dos tipos ali mesmo, com o ✓ no atual (Gus 01/11: pular para o próximo a cada toque confundia) */
+  const [tipoAberto, setTipoAberto] = useState<number | null>(null);
+  const trocar = (i: number, tipo: TipoParte) => {
+    setTrocas(t => ({ ...t, [i]: tipo }));
+    setTipoAberto(null);
   };
   const gravar = () => {
     if (!partes.length) return setErro('Escreva o que quer anotar, como "leite, luz dia 10, lixo terça".');
@@ -124,9 +125,9 @@ function JanelaAnotar({ aoFechar, aoIr, aoPlanos, inicial = '', secao }: { aoFec
           setTrocas({});
           setAjustes({});
           setAberta(null);
+          setTipoAberto(null);
         }}
         multiline
-        autoFocus
         textAlignVertical="top"
         className="min-h-[96px] rounded-lg"
         erro={erro}
@@ -140,7 +141,7 @@ function JanelaAnotar({ aoFechar, aoIr, aoPlanos, inicial = '', secao }: { aoFec
         </Grupo>
       ) : null}
       {partes.length ? (
-        <Grupo rotulo="O que eu entendi" nota={partes.some(p => p.tipo === 'habito') ? 'Toque no tipo para trocar e na linha do hábito para mudar o que entendi. O que já existe não é anotado de novo.' : 'Toque no tipo para trocar. O que já existe não é anotado de novo.'}>
+        <Grupo rotulo="O que eu entendi" nota={partes.some(p => p.tipo === 'habito') ? 'Toque no tipo para escolher outro e na linha do hábito para mudar o que entendi. O que já existe não é anotado de novo.' : 'Toque no tipo para escolher outro. O que já existe não é anotado de novo.'}>
           {partes.map((p, i) => {
             const muda = p.tipo === 'habito' && !p.ja && (p.h.campos.length > 0 || p.h.escolhas.length > 0),
               abre = muda && aberta === i;
@@ -161,7 +162,7 @@ function JanelaAnotar({ aoFechar, aoIr, aoPlanos, inicial = '', secao }: { aoFec
                       accessibilityRole="button"
                       accessibilityState={{ expanded: abre }}
                       accessibilityLabel={`${p.titulo}, ${p.detalhe}. Tocar para mudar`}
-                      onPress={() => setAberta(abre ? null : i)}
+                      onPress={() => (setAberta(abre ? null : i), setTipoAberto(null))}
                       className="min-h-toque flex-1 flex-row items-center gap-2">
                       {textos}
                       <SetaQueGira aberta={abre} />
@@ -171,18 +172,44 @@ function JanelaAnotar({ aoFechar, aoIr, aoPlanos, inicial = '', secao }: { aoFec
                   )}
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={`${p.titulo}: ${NOME[p.tipo][0]}. Tocar para trocar o tipo`}
-                    onPress={() => trocar(i)}
+                    accessibilityState={{ expanded: tipoAberto === i }}
+                    accessibilityLabel={`${p.titulo}: ${NOME[p.tipo][0]}. Tocar para escolher o tipo`}
+                    onPress={() => (setTipoAberto(tipoAberto === i ? null : i), setAberta(null))}
                     className="min-h-toque justify-center">
-                    {/* o ▾ diz que o tipo é um botão que troca (avaliação de iniciantes, 30/10) */}
-                    <View className="flex-row items-center gap-1 rounded-full border border-input py-1 pl-3 pr-2">
+                    {/* o ▾ diz que o tipo é um botão que abre a lista (avaliação de iniciantes, 30/10) */}
+                    <View className={cn('flex-row items-center gap-1 rounded-full border py-1 pl-3 pr-2', tipoAberto === i ? 'border-primary bg-secondary' : 'border-input')}>
                       <Texto estilo="detalhe" className="font-media">
                         {TIPOS_TODOS.find(t => t[0] === p.tipo)![1]}
                       </Texto>
-                      <Icone icone={ChevronDown} tamanho={14} cor="muted-foreground" />
+                      <SetaQueGira aberta={tipoAberto === i} baixo tamanho={14} />
                     </View>
                   </Pressable>
                 </View>
+                {tipoAberto === i ? (
+                  <Abre>
+                    <View accessibilityRole="radiogroup" accessibilityLabel={`Tipo de ${p.titulo}`}>
+                      {tiposDe(ctx, brutos[i]).map(([v, nome]) => (
+                        <View key={v}>
+                          <View className="ml-16 h-px bg-border" />
+                          <Pressable
+                            accessibilityRole="radio"
+                            accessibilityState={{ selected: v === p.tipo }}
+                            accessibilityLabel={nome}
+                            onPress={() => trocar(i, v)}
+                            className="min-h-toque flex-row items-center gap-3 px-4 active:bg-accent">
+                            <CaixaDoIcone>
+                              <Icone icone={ICONE[v]} tamanho={20} cor={v === p.tipo ? 'destaque' : undefined} />
+                            </CaixaDoIcone>
+                            <Texto className="flex-1" numberOfLines={1}>
+                              {nome}
+                            </Texto>
+                            <View className="w-[22px]">{v === p.tipo ? <Icone icone={Check} cor="destaque" tamanho={22} /> : null}</View>
+                          </Pressable>
+                        </View>
+                      ))}
+                    </View>
+                  </Abre>
+                ) : null}
                 {abre && p.tipo === 'habito' ? (
                   <Abre>
                     <AjusteDaLinha

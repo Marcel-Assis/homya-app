@@ -122,7 +122,7 @@ function ItemDaCompra({ ida, it, pronto }: { ida: Compra; it: ItemCompra | null;
   };
   return (
     <>
-      <Campo rotulo="Nome" value={titulo} onChangeText={x => (setTitulo(x), setErro({}))} maxLength={80} placeholder="sabão em pó" autoFocus={!it} erro={erro.titulo} />
+      <Campo rotulo="Nome" value={titulo} onChangeText={x => (setTitulo(x), setErro({}))} maxLength={80} placeholder="sabão em pó" erro={erro.titulo} />
       {iguais.length ? (
         <>
           <Fichas rotulo="Nomes da casa" opcoes={iguais.map(x => [x, x] as [string, string])} valor={iguais.includes(titulo) ? titulo : null} aoTocar={setTitulo} className="-mt-1 mb-2" />
@@ -214,7 +214,7 @@ function Desconto({ ida, pronto }: { ida: Compra; pronto: () => void }) {
   };
   return (
     <>
-      <CampoDinheiro rotulo="Quanto foi o desconto" valor={valor} aoMudar={x => (setValor(x), setErro(null))} erro={erro} autoFocus aoEnviar={() => salvar(lerValor(valor))} />
+      <CampoDinheiro rotulo="Quanto foi o desconto" valor={valor} aoMudar={x => (setValor(x), setErro(null))} erro={erro} aoEnviar={() => salvar(lerValor(valor))} />
       <Texto estilo="detalhe" tom="suave" className="mb-5 px-2">
         {`Itens: ${brl(soma)}. Cupom, cashback ou desconto no caixa: o total da compra (e a verba) passa a ser o que você pagou; o preço de cada item continua o mesmo.`}
       </Texto>

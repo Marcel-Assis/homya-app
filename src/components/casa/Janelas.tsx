@@ -252,7 +252,7 @@ function UmComodo({ r, aoFechar }: { r: Comodo | null; aoFechar: () => void }) {
   if (!r)
     return (
       <View>
-        <Campo rotulo="Nome" value={nome} onChangeText={v => (setNome(v), setErro(null))} placeholder="Ex.: Quarto da Ana" maxLength={30} autoFocus erro={erro} />
+        <Campo rotulo="Nome" value={nome} onChangeText={v => (setNome(v), setErro(null))} placeholder="Ex.: Quarto da Ana" maxLength={30} erro={erro} />
         {/* sem escolha, o ícone segue o nome (Quarto da Ana → cama) */}
         <EscolhaDoIcone valor={icone ?? chaveDoIcone('', nome)} aoEscolher={setIcone} />
         <Botao titulo="Adicionar cômodo" onPress={salvar} />

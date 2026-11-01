@@ -23,3 +23,4 @@ export * from './Cartao';
 export * from './Previa';
 export * from './Etapas';
 export * from './Excluir';
+export * from './Teclado';

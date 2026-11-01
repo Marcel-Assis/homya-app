@@ -2,12 +2,12 @@
    entre quem), a janela de pagar com a parte de cada um (o círculo marca a parte de quem pagou, "A sua parte" quando ficou em
    branco, "Alguém pagou outro valor" e os acertos da conta) e o Pix ou código de barras com Copiar. */
 import { useState } from 'react';
-import { Pressable, Share, TextInput, View } from 'react-native';
+import { Pressable, Share, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Check, Copy, Plus, Receipt, Send, User, X } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { Barra, Botao, Campo, Escolha, Grupo, Icone, LinhaChave, LinhaItem, Segmentado, Texto, useAberta, useAviso } from '@/components/ui';
+import { Barra, Botao, Campo, Escolha, Grupo, Icone, LinhaChave, LinhaItem, Segmentado, Texto, useAberta, useAviso, EntradaDeTexto } from '@/components/ui';
 import { CONTA_MAX, useDadosDinheiro, useDinheiro, type Divisao } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { lerValor } from '@/dados/regras/compras';
@@ -157,7 +157,7 @@ export function PaginaDividir({ f, aoMudar, valor, erro }: { f: FormDivisao; aoM
                     <Texto tom="suave">{brl(centavos(valor / f.quem.length))}</Texto>
                   ) : on && f.modo !== 'eq' ? (
                     <View className="flex-row items-center gap-1">
-                      <TextInput
+                      <EntradaDeTexto
                         accessibilityLabel={`Parte de ${nome(m.user_id)}`}
                         value={f.valores[m.user_id] ?? ''}
                         onChangeText={v => aoMudar(ajustarDivisao({ ...f, valores: { ...f.valores, [m.user_id]: v }, mexeu: [...new Set([...f.mexeu, m.user_id])] }, valor))}
@@ -454,7 +454,7 @@ export function PaginaDividirGasto({
     f.modo === 'val' ? (
       <View className="flex-row items-center gap-1">
         <Texto tom="suave">R$</Texto>
-        <TextInput
+        <EntradaDeTexto
           accessibilityLabel={`Quanto ${n} consumiu`}
           value={f.valores[k] ?? ''}
           onChangeText={v => por({ ...f, valores: { ...f.valores, [k]: v } })}
@@ -538,7 +538,7 @@ export function PaginaDividirGasto({
             ))}
             {f.fora.length < FORA_MAX ? (
               <View className="min-h-toque flex-row items-center gap-2 px-4 py-2">
-                <TextInput
+                <EntradaDeTexto
                   accessibilityLabel="Pôr um amigo de fora na divisão"
                   value={nomeNovo}
                   onChangeText={setNomeNovo}
