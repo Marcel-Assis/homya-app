@@ -3,7 +3,7 @@
    O nome que a casa já usa vale (o mesmo código de barras, ou o mesmo código no mesmo mercado). A mesma nota lida de novo
    não vira outra compra. O que estava no carrinho sai da lista (a nota é o registro), com Desfazer. */
 import { useRef, useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Linking from 'expo-linking';
 import { Receipt } from 'lucide-react-native';
@@ -13,6 +13,7 @@ import { useDados } from '@/dados/dados';
 import { versaoDoApp } from '@/dados/equipe';
 import { useIdas } from '@/dados/idas';
 import { avisoDaNota, lerNota, lerTextoDaNota, lojaDaNota, nomeConhecido, nomeDaNota, pagoNaNota, qtdDaNota, type LidaNota, type Nota } from '@/dados/regras/compras';
+import { notaPeloCelular } from '@/dados/regras/paginaDaNota';
 import { supabase } from '@/dados/supabase';
 import { brl, curto } from '@/lib/datas';
 
@@ -42,11 +43,19 @@ function Leitor({ aoFechar, loja }: { aoFechar: () => void; loja?: string }) {
   const [erroTexto, setErroTexto] = useState<string | null>(null);
   const ocupado = useRef(false);
 
-  /* os itens pela função nfce do servidor (na região de São Paulo: alguns sites da Sefaz recusam acesso de fora do Brasil) */
+  /* os itens: primeiro pelo próprio celular (a Sefaz de SP e a do RJ recusam o servidor desde 30/10/2026, mas abrem para a pessoa,
+     como no navegador); se não der, pela função nfce do servidor, na região de São Paulo. Na web o navegador não deixa ler outro site. */
   const buscar = async (r: LidaNota) => {
     setFalha(null);
     if (!r.url) return setFalha('Não deu para ler os itens desta nota.');
     setLendo(true);
+    if (Platform.OS !== 'web') {
+      const daqui = await notaPeloCelular(r.url);
+      if (daqui) {
+        setLendo(false);
+        return setNota(daqui);
+      }
+    }
     let motivo: string | null = null, nt: Nota | null = null;
     try {
       const res = await supabase.functions.invoke('nfce', { body: { url: r.url, v: versaoDoApp() }, headers: { 'x-region': 'sa-east-1' } });
