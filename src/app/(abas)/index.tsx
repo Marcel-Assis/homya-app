@@ -22,6 +22,7 @@ import {
   BlocoAmanha,
   EditarHoje,
   LinhaDaCasa,
+  LinhaDaSurpresa,
   NaCasa,
   PassarParaAlguem,
   PrimeirosPassos,
@@ -414,6 +415,8 @@ export default function Hoje() {
               aoTocar={() => (novoTarefas && marcarDica('dicatarefas'), router.navigate('/tarefas'))}
             />
             {P.resto.length ? <Linha icone={Bell} titulo="Para você responder" valor={String(P.n)} aoTocar={sino.abrir} /> : null}
+            {/* a surpresa do dia, para todo mundo saber que existe (Gus, 01/11) */}
+            <LinhaDaSurpresa />
             {/* o que já foi feito, recolhido na última linha dos atalhos */}
             {h?.feitas.length ? (
               <Pressable
