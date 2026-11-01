@@ -18,6 +18,9 @@ export const SDK_DE_ANUNCIOS = true;
 
 /* a chave do teste do admin, guardada no aparelho e lida por todas as telas ao mesmo tempo */
 let teste = false;
+/* com o teste do admin ligado, os blocos são os de teste do Google (admob.ts): a conta nova do AdMob e o app fora da loja
+   ainda não recebem anúncio de verdade, e o admin não pode tocar no próprio anúncio */
+export const testeDoAdminLigado = () => teste;
 let testeLido = false;
 const ouvintes = new Set<() => void>();
 const avisar = () => ouvintes.forEach(f => f());
