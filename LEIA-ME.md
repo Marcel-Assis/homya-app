@@ -154,7 +154,7 @@ As linhas da Casa que abrem uma página (`MaisDaCasa`, em `src/components/casa/M
   versão do app (`NOVIDADES`). Um ponto acende na linha quando há versão ou aviso novo desde a última visita (guardado no aparelho).
 - **Fale com a gente** e **Mensagens da equipe**: a mensagem vai pela fila para `feedback` (com a versão e o aparelho); as respostas
   aparecem em Mensagens da equipe, com o número das não vistas (`feedback_seen`).
-- **Avaliar o Homya** (Gus 01/11): a linha em Seu perfil abre a loja em escrever a avaliação (`StoreReview.storeUrl()`, que lê
+- **Avaliar o Homya** (Gus 01/11): a linha em Seu perfil abre a loja em escrever a avaliação (`StoreReview.storeUrl()`, que lê (ID Apple 6828663701)
   `ios.appStoreUrl` e `android.playStoreUrl` do `app.json`; sem eles, a janela de estrelas do sistema). Sozinha, a janela de estrelas
   (`expo-store-review`) aparece 2 s depois de a pessoa marcar uma tarefa feita hoje, com 3 dias de uso e 5 tarefas feitas neste aparelho,
   no máximo a cada 120 dias e 3 vezes por ano; nunca na web nem para dependente, e não se a tarefa foi desfeita (`regras/avaliar.ts`,
