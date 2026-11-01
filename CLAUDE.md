@@ -5,7 +5,7 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
 
 ## Regras
 - **O banco é o do PWA** (`casa-em-dia`). Este repositório não tem migrações: mudança no banco é migração no `casa-em-dia`,
-  com o "pode aplicar" do Marcel ou do Gus. Regra do banco nunca fica só no app.
+  com o ok do Marcel ou do Gus (um "ok" ao pedido que inclui a migração já basta, Gus 01/11). Regra do banco nunca fica só no app.
 - **Segredos**: só a chave pública do Supabase, e só no `.env` (fora do git). A `service_role` nunca entra aqui.
 - **Toda gravação passa pela fila** (`gravarLinha`, `chamarFuncao` em `src/dados/fila.ts`): a tela muda na hora e funciona sem internet.
   A leitura relê só o que mudou (`src/dados/partes.ts`): função nova do banco na fila = uma linha em `RPC_TABELAS`; tabela nova = uma parte em `PARTES` e as linhas dela em `TABELA_PARTES` (`regras/leitura.ts`).
