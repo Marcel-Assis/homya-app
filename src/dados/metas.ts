@@ -173,7 +173,7 @@ export function useGravarMeta() {
       const nomeParte = r?.habito && !p.junto ? titulo.slice(0, 60) : t;
       return { parte: { k: 'habito', id: g.id, ...base, t: nomeParte }, desfazer: () => (A?.desfazer(), desfazer()), onde: 'Pessoal' };
     },
-    [criar, salvarObjetivo, sozinho, criarTarefa, porNaAgenda],
+    [criar, salvarObjetivo, salvarConta, sozinho, criarTarefa, porNaAgenda],
   );
 
   /* criar: as partes primeiro (para a meta já nascer ligada a elas) e a meta; onde: as abas em que algo novo apareceu */

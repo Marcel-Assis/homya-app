@@ -93,9 +93,10 @@ export function useMedirUso() {
   uid = sessao?.user.id ?? null;
   casa = c?.id ?? null;
   useEffect(abriu, [sessao?.user.id]);
+  const casaId = c?.id;
   useEffect(() => {
-    if (uid && c) medir('tab', { tab: abaDoPainel(rota) });
-  }, [rota, c?.id]);
+    if (uid && casaId) medir('tab', { tab: abaDoPainel(rota) });
+  }, [rota, casaId]);
   useEffect(() => {
     const s = AppState.addEventListener('change', st => {
       if (st === 'active') abriu();

@@ -39,7 +39,7 @@ export function useBolsos() {
     },
     [casaId, mudar],
   );
-  const vazio = (nome: string): BolsoCfg => ({ id: novoId(), user_id: eu ?? '', name: nome, income: null, currency: null, plan: null });
+  const vazio = useCallback((nome: string): BolsoCfg => ({ id: novoId(), user_id: eu ?? '', name: nome, income: null, currency: null, plan: null }), [eu]);
 
   /* o + das fichas: o bolso nasce vazio. Devolve o Desfazer */
   const criar = useCallback(
@@ -49,7 +49,7 @@ export function useBolsos() {
       inserir(b);
       return () => tirar(b);
     },
-    [eu, cfg, inserir, tirar],
+    [eu, cfg, inserir, tirar, vazio],
   );
 
   /* renomear (novo = o nome) ou excluir (novo = ''): a linha do bolso acompanha os itens (mudarBolso). Renomear para um bolso que
@@ -73,7 +73,7 @@ export function useBolsos() {
       inserir(b);
       return () => tirar(b);
     },
-    [eu, cfg, inserir, tirar, mudarLinha],
+    [eu, cfg, inserir, tirar, mudarLinha, vazio],
   );
 
   /* a renda do mês do bolso e o plano: cria a linha quando o bolso só existia nos itens. Devolve o Desfazer */
@@ -90,7 +90,7 @@ export function useBolsos() {
       inserir(b);
       return () => tirar(b);
     },
-    [eu, cfg, inserir, tirar, mudarLinha],
+    [eu, cfg, inserir, tirar, mudarLinha, vazio],
   );
 
   return { lista, cfg, criar, renomear, configurar };

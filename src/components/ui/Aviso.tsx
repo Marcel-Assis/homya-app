@@ -7,7 +7,7 @@
    como "Só esta" ao excluir a tarefa que se repete. */
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { FadeInDown, FadeOutUp, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -57,16 +57,19 @@ export function AvisoProvider({ children }: { children: ReactNode }) {
       return a;
     });
   }, [contar]);
-  const arrasto = Gesture.Pan()
-    .activeOffsetY([-8, 8])
-    .failOffsetX([-24, 24])
-    .onStart(() => {
+  const arrasto = usePanGesture({
+    activeOffsetY: [-8, 8],
+    failOffsetX: [-24, 24],
+    onActivate: () => {
+      'worklet';
       scheduleOnRN(segurar);
-    })
-    .onUpdate(e => {
+    },
+    onUpdate: e => {
+      'worklet';
       y.value = e.translationY < 0 ? e.translationY : e.translationY * 0.15;
-    })
-    .onEnd(e => {
+    },
+    onDeactivate: e => {
+      'worklet';
       if (e.translationY < -24 || e.velocityY < -500) {
         y.value = withTiming(-160, { duration: MOV.rapido });
         scheduleOnRN(tirar);
@@ -74,7 +77,8 @@ export function AvisoProvider({ children }: { children: ReactNode }) {
         y.value = withTiming(0, { duration: MOV.rapido });
         scheduleOnRN(soltar);
       }
-    });
+    },
+  });
   const segue = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
 
   return (

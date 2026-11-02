@@ -3,7 +3,7 @@
    set_photo grava o caminho em todas as suas casas e a antiga é apagada. Sem foto, o avatar mostra a inicial. */
 import { useEffect, useState } from 'react';
 import * as ImagePicker from 'expo-image-picker';
-import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
 import { useDados } from './dados';
 import { supabase } from './supabase';
@@ -50,7 +50,8 @@ export function useTrocarFoto() {
     const opcoes: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.9 };
     const r = camera ? await ImagePicker.launchCameraAsync(opcoes) : await ImagePicker.launchImageLibraryAsync(opcoes);
     if (r.canceled || !r.assets?.[0]) return null;
-    const img = await manipulateAsync(r.assets[0].uri, [{ resize: { width: 512 } }], { compress: 0.8, format: SaveFormat.JPEG, base64: true });
+    const pronta = await ImageManipulator.manipulate(r.assets[0].uri).resize({ width: 512 }).renderAsync();
+    const img = await pronta.saveAsync({ compress: 0.8, format: SaveFormat.JPEG, base64: true });
     if (!img.base64) return { erro: 'Não deu para ler a foto. Tente outra.' };
     const path = `${eu}/${Date.now()}.jpg`;
     const up = await supabase.storage.from('avatars').upload(path, b64(img.base64), { contentType: 'image/jpeg', upsert: false });

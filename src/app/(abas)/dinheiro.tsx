@@ -127,7 +127,8 @@ export default function Dinheiro() {
   const velhas = useMemo(() => (k === agora ? atrasadas(d, hoje, euU, vista) : []), [d, k, agora, hoje, euU, vista]);
   // a ordem que a pessoa escolheu (arrastando em "Ordenar"); sem ordem, a do vencimento
   const abertas0 = useMemo(() => aPagarDoMes(d, M, euU, hoje), [d, M, euU, hoje]);
-  const abertas = useMemo(() => ordem.ordenar(abertas0.map(x => ({ ...x, id: x.c.id }))), [abertas0, ordem.ordenar]);
+  const { ordenar } = ordem;
+  const abertas = useMemo(() => ordenar(abertas0.map(x => ({ ...x, id: x.c.id }))), [abertas0, ordenar]);
   const falta = faltaPagar(abertas, velhas, M.carroPrev);
   // o limite é da casa (households.money_plan): conta tudo o que saiu no tipo, como o aviso do Novo gasto
   // num bolso criado, os limites são os do plano do bolso (pockets.plan, v174)

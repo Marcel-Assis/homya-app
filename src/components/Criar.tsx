@@ -1,7 +1,7 @@
 /* O que o Anotar abre por cima (escolha do Gus, 21/10): a busca de funções no mesmo campo e as fichas de criar embaixo.
    Aqui moram as janelas que a busca e as fichas abrem fora das abas delas (tarefa, compromisso, gasto, conta, hábito, abastecer,
    aparência, Pix e renda; Gus 01/11: a Tarefa do + ia para a página de Tarefas sem abrir a janela); a anotação é página da Casa. O índice e as fichas ficam em src/dados/regras/busca.ts. */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 
@@ -20,7 +20,7 @@ import { hojeStr } from '@/lib/datas';
    (na web o Plus fica escondido), o Plus e as Recompensas */
 export function useMostrar() {
   const { dados, eu } = useDados();
-  const ocultos = dados.perfil.ocultos || [];
+  const ocultos = useMemo(() => dados.perfil.ocultos || [], [dados.perfil.ocultos]);
   const dep = dados.membros.find(m => m.user_id === eu)?.role === 'dependent';
   const carro = carroDe(dados.carros);
   const { ligados } = planoNoAparelho(Platform.OS === 'web', planosLigados(dados.perfil.flags), 'free');

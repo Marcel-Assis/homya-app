@@ -3,7 +3,7 @@
    a verba e o botão que leva ao mercado; logo abaixo, o campo "Anotar item" (com o código de barras); depois a lista em grade,
    na ordem do corredor; o que costuma acabar, num toque; e as últimas compras, com o Histórico e os Preços. */
 import { PreviaDaSecao, useComoFunciona } from '@/components/previas/Previas';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ChartLine, Check, ChevronDown, ClipboardCheck, Lightbulb, Lock, Plus, Receipt, Repeat, ScanBarcode, Settings2, Share2, ShoppingCart, Store, Trash2 } from 'lucide-react-native';
@@ -119,7 +119,7 @@ function ListaMercado() {
     else if (abrir === 'verba' || abrir === 'dia' || abrir === 'ordem') setMercado(abrir);
   }, [abrir]);
   const tela = useTela('compras');
-  const mostra = (k: string) => tela.ligado(k, true);
+  const mostra = useCallback((k: string) => tela.ligado(k, true), [tela]);
 
   /* a lista na ordem das seções do mercado de vocês (a do Dia do mercado, a da casa ou a do app) */
   const k = chaveDoMercado(dados.mercado.loja, dados.idas);
@@ -163,11 +163,11 @@ function ListaMercado() {
       .filter(f => !ja.has(chaveProduto(f.title)))
       .map(f => ({ chave: f.id, titulo: f.title, quantidade: f.quantity, ha: null }));
     return [...ritmo, ...mais].slice(0, 6);
-  }, [dados.frequentes, dados.compras, dados.itensIdas, dados.idas, tela]);
+  }, [dados.frequentes, dados.compras, dados.itensIdas, dados.idas, mostra]);
   const acabando1 = useMemo(() => new Set(dados.frequentes.filter(f => f.stock === 1).map(f => chaveProduto(f.title))), [dados.frequentes]);
   const sugestao = useMemo(
     () => (mostra('sugestao') ? candidatoRepetir(dados.frequentes, dados.compras, dados.itensIdas, dados.idas) : null),
-    [dados.frequentes, dados.compras, dados.itensIdas, dados.idas, tela],
+    [dados.frequentes, dados.compras, dados.itensIdas, dados.idas, mostra],
   );
   /* com 4 itens ou mais, a lista se divide pelas seções do mercado, cada uma com o seu título (como no PWA) */
   const grupos = useMemo(() => (lista.length >= 4 ? porSecao(lista, dados.secoes, seq) : null), [lista, dados.secoes, seq]);

@@ -5,14 +5,14 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { gravar, ler } from '@/lib/guardado';
 import { hojeStr } from '@/lib/datas';
-import { useDados } from './dados';
+import { useDados, type TudoDaCasa } from './dados';
 import { gravarLinha } from './fila';
 import { proximoMercado, SECOES, type DiaMercado, type Ordens } from './regras/compras';
 
 export function useMercado() {
   const { dados, casaId, mudar } = useDados();
   const patchCasa = useCallback(
-    (patch: Record<string, unknown>, local: Partial<typeof dados.mercado>) => {
+    (patch: Record<string, unknown>, local: Partial<TudoDaCasa['mercado']>) => {
       if (!casaId) return;
       mudar(d => ({ ...d, mercado: { ...d.mercado, ...local } }));
       gravarLinha('households', { id: casaId }, { patch }, casaId);
