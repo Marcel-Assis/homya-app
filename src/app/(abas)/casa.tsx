@@ -1,4 +1,5 @@
-/* Casa: como está a casa? No conceito aprovado (Gus 21/10): a capa com o prêmio e a meta da semana (quanto falta e a liga), os cômodos
+/* Casa: como está a casa? A capa é o resumo (Gus 02/11): a casa, quanto ela está em dia e a liga do mês; o desafio da semana mora em
+   Pontos e prêmios. Depois, os atalhos, os cômodos
    (quanto cada um está em dia e o que pede ação), a lista de compras e o Dia da faxina, o "Na casa" (votações primeiro, depois o que os
    outros fizeram nos últimos 3 dias), as páginas da Casa (MaisDaCasa) e quem mora, com o convite. Pontos, meta, prêmio e liga só com
    "Pontos e ranking" ligado (gameOn do PWA). */
@@ -8,13 +9,11 @@ import { PreviaDaSecao, useComoFunciona } from '@/components/previas/Previas';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { History, ListChecks } from 'lucide-react-native';
+import { History, ListChecks, Plus } from 'lucide-react-native';
 
 import { IconeComodo } from '@/components/casa/IconeComodo';
-import { JanelaComodo, JanelaFaxina, JanelaMeta, JanelaVoto } from '@/components/casa/Janelas';
-import { CapaDaSemana } from '@/components/casa/CapaDaSemana';
-import { CartaoDaCasa } from '@/components/casa/CartaoDaCasa';
-import { CartaoDaLiga } from '@/components/casa/CartaoDaLiga';
+import { JanelaComodo, JanelaFaxina, JanelaVoto } from '@/components/casa/Janelas';
+import { ResumoDaCasa } from '@/components/casa/ResumoDaCasa';
 import { EditarLinhasDaCasa, MaisDaCasa } from '@/components/casa/Mais';
 import { LinhaEvento } from '@/components/casa/NaCasa';
 import { Capa, DicaUmaVez, Divisoria, Grupo, Icone, Linha, SetaQueGira, Texto } from '@/components/ui';
@@ -45,7 +44,6 @@ export default function Casa() {
   const { dados, eu, doBanco } = useDados();
   const { ctx, podeCasa, guardarMetaDaSemana } = useCasa();
   const router = useRouter();
-  const [meta, setMeta] = useState(false);
   const [faxina, setFaxina] = useState(false);
   const [montar, setMontar] = useState(false);
   const { abrir } = useLocalSearchParams<{ abrir?: string }>();
@@ -92,12 +90,14 @@ export default function Casa() {
           Casa
         </Texto>
       }>
-      {/* (Gus, 01/11) a casa no alto, como o cartão do perfil: o emoji, o nome e a liga; tocar abre o Editar casa */}
-      {/* o placar só depois da primeira tarefa feita na casa (avaliação de iniciantes, 30/10): antes, "0 de 50" não diz nada.
-          Com o placar, a casa e o desafio numa capa só (Gus 01/11); sem ele, só o cartão da casa */}
-      {jogo && jogoComecou(ctx) ? <CapaDaSemana ctx={ctx} aoTocar={() => setMeta(true)} semLiga topo={<CartaoDaCasa nome={nome} naCapa />} /> : <CartaoDaCasa nome={nome} />}
-      {/* (Gus, 01/11) a liga num bloco próprio, logo abaixo da capa */}
-      {jogo && jogoComecou(ctx) ? <CartaoDaLiga /> : null}
+      {/* a capa é o resumo da Casa (Gus 02/11), como a do Pessoal: a casa no alto e quanto ela está em dia, com a liga ao lado.
+          A liga só depois da primeira tarefa feita na casa (avaliação de iniciantes, 30/10): antes, "0 de 50" não diz nada */}
+      <ResumoDaCasa ctx={ctx} nome={nome} comLiga={jogo && jogoComecou(ctx)} />
+      {/* as listas da casa primeiro: Compras e Tarefas não estão no menu, então ficam no alto da Casa, logo abaixo do
+          primeiro cartão (Gus 02/11), antes da liga e dos cômodos */}
+      <DicaUmaVez chave="dicacompras" so="veterano" texto="A lista de compras e as tarefas da casa agora moram aqui, na Casa." />
+      {/* os atalhos que a pessoa escolhe (Gus 01/11), Compras, Tarefas e Faxina por padrão; "Editar" no fim da fileira */}
+      <AtalhosDaCasa ctx={ctx} aoFaxina={() => setFaxina(true)} />
       {comecar ? (
         <Capa rotulo="Comece por aqui" className="mb-6">
           <Texto estilo="chamada" className="text-capa-texto">
@@ -120,10 +120,6 @@ export default function Casa() {
         </Capa>
       ) : null}
 
-      {/* as listas da casa primeiro: Compras e Tarefas não estão no menu, então ficam no alto da Casa, antes dos cômodos */}
-      <DicaUmaVez chave="dicacompras" so="veterano" texto="A lista de compras e as tarefas da casa agora moram aqui, na Casa." />
-      {/* os atalhos que a pessoa escolhe (Gus 01/11), Compras, Tarefas e Faxina por padrão; "Editar" no fim da fileira */}
-      <AtalhosDaCasa ctx={ctx} aoFaxina={() => setFaxina(true)} />
 
       <Comodos vazio={nova} ctx={ctx} podeCasa={podeCasa} aoAbrir={id => (id === 'novo' ? setComodo(id) : router.navigate({ pathname: '/comodo/[id]', params: { id } }))} />
 
@@ -146,7 +142,6 @@ export default function Casa() {
 
       <EditarLinhasDaCasa />
 
-      <JanelaMeta aberta={meta} aoFechar={() => setMeta(false)} />
       <JanelaFaxina aberta={faxina} aoFechar={() => setFaxina(false)} />
       <JanelaComodo id={comodo} aoFechar={() => setComodo(null)} />
       <JanelaVoto voto={voto} aoFechar={() => setVoto(null)} />
@@ -177,7 +172,8 @@ function Comodos({ ctx, podeCasa, aoAbrir, vazio }: { ctx: CtxCasa; podeCasa: bo
     );
   return (
     <View className="mb-6">
-      <Divisoria titulo="Cômodos" acao={podeCasa && L.length < 20 ? { titulo: 'Adicionar', rotulo: 'Adicionar cômodo', aoTocar: () => aoAbrir('novo') } : undefined} />
+      {/* o Adicionar saiu do título (Gus 02/11: tirava o nome do meio); virou o último cartão da grade */}
+      <Divisoria titulo="Cômodos" />
       {/* curadoria de espaço (Gus 01/11, "a Casa ainda rola muito"): três por fileira, só o ícone, o nome e quanto está em dia
          (na cor do estado); o que pede ação abre no cômodo */}
       <View className="flex-row flex-wrap gap-3">
@@ -209,6 +205,18 @@ function Comodos({ ctx, podeCasa, aoAbrir, vazio }: { ctx: CtxCasa; podeCasa: bo
             </Pressable>
           );
         })}
+        {podeCasa && L.length < 20 ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Adicionar cômodo"
+            onPress={() => aoAbrir('novo')}
+            className="min-h-toque w-[31%] grow flex-row items-center justify-center gap-2 rounded-[20px] border border-dashed border-input px-3 py-3 active:opacity-80">
+            <Icone icone={Plus} tamanho={16} cor="destaque" />
+            <Texto estilo="detalhe" tom="destaque" className="font-media">
+              Adicionar cômodo
+            </Texto>
+          </Pressable>
+        ) : null}
       </View>
     </View>
   );
