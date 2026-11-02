@@ -102,7 +102,7 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   trocar o que a seção mostra (vista, filtro, mês) com `Troca`, linha que abre com `SetaQueGira` e `Abre` (ou `abrindo` para as linhas de um Grupo), sempre com o Reanimated
   (que para sozinho com "reduzir movimento" ligado; fora dele, pergunte a `useMenosMovimento`). Nada de animação em laço fora das bordas.
   Concluir dá retorno (Gus 02/11, `ui/Comemorar.tsx`): o círculo da `LinhaItem` estoura (anel e faíscas, `Estouro`) com uma vibração leve (`vibrar`, `expo-haptics`;
-  na web só o Android vibra), e a linha fica riscada 420 ms antes de chamar `aoConcluir` (`ANTES_DE_SAIR`); o `Anel` pula quando sobe; fechar o dia
+  na web só o Android vibra), e a linha fica riscada 420 ms antes de chamar `aoConcluir` (`ANTES_DE_SAIR`); o `Anel` pula quando sobe (o do Seu dia, no Hoje, tem traço grosso, `largura={10}`, Gus 02/11); fechar o dia
   (a última do "Para hoje") chama `useComemorar()`: confetes lisos e o cartão "Dia fechado", com a vibração de sucesso. Momento novo de comemorar: só o
   que fecha algo grande (o dia, a meta), nunca a cada toque.
   Estilo animado (`useAnimatedStyle`) nunca passa por um componente com `cssInterop`: o NativeWind o junta à classe e, no aparelho,
