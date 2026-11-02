@@ -261,9 +261,9 @@ function PaginaLiga({ ir, aoAbrirCasa }: { ir: () => void; aoAbrirCasa: (id: str
           </View>
         </View>
       </Grupo>
-      {/* (Gus, 01/11) a liga vale desde o começo: a casa sobe pelos próprios pontos; as outras casas da mesma liga aparecem quando houver */}
+      {/* (Gus, 02/11) um ranking só, com todas as casas e a liga de cada uma: aparece sempre, sem depender de outra casa na mesma liga */}
       {!D.public ? (
-        <Grupo nota="Assim a casa aparece para as outras casas da mesma liga. Aparecem só o nome, a foto e os pontos.">
+        <Grupo nota="Assim a casa aparece no ranking de todas as casas. Aparecem só o nome, a foto, a liga e os pontos.">
           {dep ? <Linha icone={Shield} titulo="Fora do ranking entre casas" /> : <Linha icone={Shield} titulo="Participar do ranking entre casas" aoTocar={() => publicar(true)} />}
         </Grupo>
       ) : D.rows.length >= 2 && ptsDoMes(D) > 0 ? (
@@ -275,11 +275,11 @@ function PaginaLiga({ ir, aoAbrirCasa }: { ir: () => void; aoAbrirCasa: (id: str
           </Grupo>
         ))
       ) : (
-        <Nota>Por enquanto, só a sua casa está nesta liga. As outras aparecem aqui quando chegarem.</Nota>
+        <Nota>Por enquanto, só a sua casa pontuou neste mês. As outras aparecem aqui quando concluírem uma tarefa.</Nota>
       )}
       {curta ? (
         <Grupo>
-          <Linha titulo={`Ver todas as ${D.rows.length} casas`} aoTocar={() => setTodas(true)} />
+          <Linha titulo={`Ver todas as ${D.houses || D.rows.length} casas`} aoTocar={() => setTodas(true)} />
         </Grupo>
       ) : null}
       <Grupo nota="A temporada é o mês: no dia 1, todas as casas voltam para o Bronze. Conta a média de pontos de quem pontuou na casa, então casa grande e casa pequena disputam igual.">
@@ -293,6 +293,7 @@ function LinhaDaCasa({ r, aoTocar }: { r: CasaNaLiga; aoTocar?: () => void }) {
   const conteudo = (
     <>
       <Texto estilo="detalhe" tom="suave" className="w-7 text-right">{`${r.pos}º`}</Texto>
+      <Escudo liga={r.lg ?? 0} tamanho={22} />
       <AvatarCasa avatar={r.avatar} moldura={r.frame} tamanho={28} parado />
       <Texto className={r.me ? 'flex-1 font-semi' : 'flex-1'} tom={r.me ? 'destaque' : 'normal'} numberOfLines={1}>
         {r.me ? `${r.name} (sua casa)` : r.name}
@@ -301,7 +302,7 @@ function LinhaDaCasa({ r, aoTocar }: { r: CasaNaLiga; aoTocar?: () => void }) {
       {aoTocar ? <Icone icone={ChevronRight} cor="muted-foreground" tamanho={18} /> : null}
     </>
   );
-  const rotulo = `${r.pos}º, ${r.name}${r.me ? ', a sua casa' : ''}, ${r.pts} pontos`;
+  const rotulo = `${r.pos}º, ${r.name}${r.me ? ', a sua casa' : ''}, Liga ${nomeDaLiga(r.lg ?? 0)}, ${r.pts} pontos`;
   const cls = 'min-h-toque flex-row items-center gap-3 px-4 py-2';
   if (!aoTocar)
     return (
@@ -338,7 +339,7 @@ function PaginaCasaDaLiga({ id }: { id: string | null }) {
         {d.title ? <Texto>{nomeDoTitulo(d.title)}</Texto> : null}
         <Texto estilo="detalhe" tom="suave" className="text-center">{`Harmonia: ${ETAPAS[h]} (nível ${h + 1}) · Liga ${nomeDaLiga(d.league)}`}</Texto>
         {podio ? (
-          <Texto estilo="detalhe" tom="feito" className="font-semi">{`${d.last!.pos}º lugar na Liga ${nomeDaLiga(d.last!.league)} no último mês`}</Texto>
+          <Texto estilo="detalhe" tom="feito" className="font-semi">{`${d.last!.pos}º lugar no último mês, na Liga ${nomeDaLiga(d.last!.league)}`}</Texto>
         ) : null}
       </View>
       <Blocos>
