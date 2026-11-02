@@ -276,11 +276,11 @@ export function maeQueFecha(t: Tarefa, tarefas: Tarefa[], junto: string[] = []) 
   return outras.some(x => x.recurrence_days || (x.status === 'open' && !junto.includes(x.id))) ? null : mae;
 }
 
-/* os passos que o Hoje mostra abaixo da tarefa: os da tarefa comum. O dia da faxina (passos com quem faz, por cômodo) fica no
-   número do detalhe ("2 passos seus") e se marca na janela, como antes */
-export function passosNoHoje(t: Pick<Tarefa, 'subtasks'>): Passo[] {
-  const ps = (t.subtasks ?? []).filter(x => x && typeof x.t === 'string' && x.t.trim());
-  return ps.some(x => x.u || x.r) ? [] : ps;
+/* os passos que o Hoje e Tarefas mostram abaixo da tarefa (Gus, 02/11): os seus e os de ninguém. O passo com quem faz (o dia da
+   faxina, o "Quem faz" do passo numa casa com mais gente) só aparece para quem faz; o cômodo (r) também entra, e o último marcado
+   conclui a tarefa, como na janela */
+export function passosNoHoje(t: Pick<Tarefa, 'subtasks'>, eu?: string | null): Passo[] {
+  return (t.subtasks ?? []).filter(x => x && typeof x.t === 'string' && x.t.trim() && (!x.u || x.u === eu));
 }
 
 export type Hoje = { itens: ItemHoje[]; agora: ItemHoje | null; feitas: Conclusao[]; nAtrasadas: number };
@@ -298,15 +298,10 @@ export function montarHoje(d: Dados, eu: string, hoje: string, agoraMin: number,
   const linhaT = (t: Tarefa): ItemHoje => {
     const late = venceu(t, hoje);
     const det = [late ? textoVenceu(t.due_date, hoje) : t.due_time ? hora(t.due_time.slice(0, 5)) : ''];
-    const ps = passosNoHoje(t);
+    const ps = passosNoHoje(t, eu);
     /* os passos da tarefa (Gus, 02/11): ficam logo abaixo dela no Hoje, cada um com o círculo; no detalhe, quantos já foram */
     if (ps.length) det.push(`${ps.filter(x => x.done).length} de ${ps.length} ${ps.length === 1 ? 'passo' : 'passos'}`);
     else if (t.private) det.push('só eu');
-    else {
-      /* o dia da faxina (passos com quem faz): o que falta de seu, como o aviso promete ("cada um vê os seus passos no Hoje") */
-      const meus = (t.subtasks ?? []).filter(x => x && x.u === eu && !x.done).length;
-      if (meus) det.push(meus === 1 ? '1 passo seu' : `${meus} passos seus`);
-    }
     return { tipo: 'tarefa', id: t.id, titulo: t.title, t, hora: t.due_time ? t.due_time.slice(0, 5) : null, estado: late ? 'atrasado' : 'normal', detalhe: det.filter(Boolean) };
   };
   const contas = contasDoDia(d, eu, hoje);

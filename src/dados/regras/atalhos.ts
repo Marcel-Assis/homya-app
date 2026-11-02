@@ -92,7 +92,7 @@ export function atalhosDoPessoal(o: { habitos: boolean; passados: number; calma:
 }
 
 /* O Resumo do Hoje (Gus, 02/11: "editar que card ver, a ordem"): os cartões das seções, com o prefixo "r_"; todos ligados por padrão.
-   Onde o Resumo fica (no alto, o padrão, ou no fim) é a chave "resumoalto" dos blocos do Hoje */
+   Onde o Resumo fica (no fim, o padrão, ou no alto) é a chave "resumoalto" dos blocos do Hoje */
 export type CartaoDoHoje = 'tarefas' | 'habitos' | 'compras' | 'dinheiro' | 'metas' | 'casa' | 'responder';
 export const CARTOES_DO_HOJE: Secao<CartaoDoHoje> = {
   prefixo: 'r_',
