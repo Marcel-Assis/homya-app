@@ -174,8 +174,7 @@ As linhas da Casa que abrem uma página (`MaisDaCasa`, em `src/components/casa/M
   `dados/avaliar.ts`; guardado no aparelho em `homya-avaliar`). No TestFlight e no Expo Go a janela não aparece (regra da Apple).
 - **Minhas casas**: trocar a casa aberta, criar outra ou entrar com código (até 3, `create_household` e `join_household`, a mesma peça
   `NovaCasa` da tela de quem ainda não tem casa) e sair da casa (`leave_household`, com a página que diz o que acontece).
-- **Alterar senha** (só quem entra com e-mail e senha), **Agenda no celular** (Seu perfil › Ajustes: o link `webcal://` da função `agenda`, com
-  copiar, abrir e trocar) e **Compartilhar os preços das notas** (Seu perfil › Ajustes › Compras, `set_share_prices`).
+- **Alterar senha** (só quem entra com e-mail e senha) e **Compartilhar os preços das notas** (Seu perfil › Ajustes › Compras, `set_share_prices`).
 
 ## Boas-vindas e cores para daltonismo
 

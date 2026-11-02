@@ -72,7 +72,6 @@ export default function Abas() {
             <Tabs.Screen name="eu/beneficios" options={{ title: 'Benefícios' }} />
             <Tabs.Screen name="eu/ajustes/index" options={{ title: 'Ajustes' }} />
             <Tabs.Screen name="eu/ajustes/avisos" options={{ title: 'O que avisar' }} />
-            <Tabs.Screen name="eu/ajustes/agenda" options={{ title: 'Agenda no celular' }} />
             <Tabs.Screen name="eu/ajustes/pausa" options={{ title: 'Pausar por uns dias' }} />
             <Tabs.Screen name="eu/aparencia" options={{ title: 'Aparência' }} />
             <Tabs.Screen name="eu/casas" options={{ title: 'Minhas casas' }} />

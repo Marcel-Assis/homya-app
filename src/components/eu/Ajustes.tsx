@@ -1,18 +1,16 @@
 /* Ajustes (SHEETS.prefs do PWA) e Aparência. "O que você usa": desligar uma parte some com ela só para você, em todos os aparelhos;
    o que já existe continua guardado e volta ao ligar. Notificações: a chave deste aparelho (dados/avisos.ts); na web, o site segue com as dele.
-   Agenda no celular (SHEETS.agendalink): o link para assinar no Calendário do iPhone e no Google Agenda, na página Agenda no celular.
    Compras: compartilhar os preços das notas (set_share_prices), ligado por padrão. O que avisar: as categorias, quantos por dia, o
    silêncio, o resumo da manhã e avisar a casa quando você conclui (pushCatsHtml e morningHtml do PWA), na página O que avisar. Cada uma é uma rota em app/(abas)/eu/ajustes. */
 import { EscolherPaleta } from '@/components/EscolherPaleta';
-import { useEffect, useState } from 'react';
-import { Linking, Platform, Pressable, View } from 'react-native';
-import * as Clipboard from 'expo-clipboard';
+import { useState } from 'react';
+import { Platform, Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Bell, BellRing, Calendar, CalendarPlus, ChartColumn, Check, Copy, Eye, Palette, Pause, Receipt, RefreshCw, Sun, Trash2, Trophy, Wallet } from 'lucide-react-native';
+import { Bell, BellRing, ChartColumn, Check, Eye, Palette, Pause, Receipt, Sun, Trash2, Trophy, Wallet } from 'lucide-react-native';
 
 import { Botao, Grupo, Icone, Linha, LinhaChave, Segmentado, Texto, useAviso, Divisoria } from '@/components/ui';
 import { useAvisos } from '@/dados/avisos';
-import { CATEGORIAS_AVISO, linkAgenda, SILENCIOS, useCompartilharPrecos, usePrefsAvisos } from '@/dados/equipe';
+import { CATEGORIAS_AVISO, SILENCIOS, useCompartilharPrecos, usePrefsAvisos } from '@/dados/equipe';
 import { useDados } from '@/dados/dados';
 import { useHabitos } from '@/dados/habitos';
 import { usePerfil } from '@/dados/perfil';
@@ -54,9 +52,6 @@ export function Ajustes() {
         <Linha titulo="Pausar por uns dias" icone={Pause} valor={agora ? `Até ${curto(agora[1])}` : undefined} aoTocar={() => router.push('/eu/ajustes/pausa')} />
       </Grupo>
       <Notificacoes aoAvisos={() => router.push('/eu/ajustes/avisos')} />
-      <Grupo rotulo="Agenda" nota="Os compromissos da casa no Google Agenda ou no Calendário do iPhone.">
-        <Linha titulo="Agenda no celular" icone={Calendar} aoTocar={() => router.push('/eu/ajustes/agenda')} />
-      </Grupo>
       {/* os widgets da tela inicial (só no app da loja): a tela inicial fica à vista, então o valor de Dinheiro vem escondido */}
       {Platform.OS !== 'web' ? (
         <Grupo rotulo="Widgets" nota="Para pôr um widget, toque e segure a tela inicial do celular e procure o Homya. Desligado, o widget Dinheiro mostra R$ ••• no lugar do valor.">
@@ -127,51 +122,6 @@ function Precos() {
       }>
       <LinhaChave titulo="Compartilhar os preços das notas" icone={Receipt} ligado={on} aoMudar={mudar} />
     </Grupo>
-  );
-}
-
-/* o link é pedido ao abrir a página; Trocar o link desliga o antigo (para quando ele foi parar com alguém de fora) */
-export function Agenda() {
-  const aviso = useAviso();
-  const [url, setUrl] = useState<string | null>(null);
-  const [erro, setErro] = useState<string | null>(null);
-  const [buscando, setBuscando] = useState(false);
-  const pegar = async (novo: boolean) => {
-    setBuscando(true);
-    setErro(null);
-    const r = await linkAgenda(novo);
-    setBuscando(false);
-    if ('erro' in r) return setErro(r.erro);
-    setUrl(r.url);
-    if (novo) aviso('Link trocado: o antigo parou de funcionar');
-  };
-  useEffect(() => {
-    pegar(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const copiar = async () => {
-    if (!url) return;
-    await Clipboard.setStringAsync(url);
-    aviso('Link copiado. Cole no Google Agenda ou abra no Calendário do iPhone.');
-  };
-  return (
-    <>
-      <Texto estilo="detalhe" tom="suave" className="mb-4 px-2">
-        Os compromissos, as tarefas com horário e o dia do mercado (da casa e os seus Só eu) aparecem no Google Agenda ou no Calendário do iPhone, e se atualizam sozinhos.
-      </Texto>
-      <View className="mb-4 rounded-[20px] bg-card px-4 py-3" accessible accessibilityLabel={url ? `Seu link: ${url}` : 'Preparando o seu link'}>
-        <Texto estilo="detalhe" tom={erro ? 'atrasado' : url ? 'normal' : 'suave'} selectable numberOfLines={3}>
-          {erro ?? url ?? (buscando ? 'Preparando o seu link…' : '')}
-        </Texto>
-      </View>
-      <Grupo nota="No Google Agenda (no computador): Outras agendas › + › Do URL, e cole o link. O iPhone relê de hora em hora; o Google pode levar até um dia.">
-        <Linha titulo="Copiar o link" icone={Copy} aoTocar={url ? copiar : undefined} />
-        <Linha titulo="Abrir no Calendário" icone={CalendarPlus} aoTocar={url ? () => Linking.openURL(url).catch(copiar) : undefined} />
-      </Grupo>
-      <Grupo nota="O link é só seu: quem tiver ele vê a agenda da casa. Se ele foi parar com alguém de fora, troque: o antigo para de funcionar.">
-        <Linha titulo="Trocar o link" icone={RefreshCw} perigo aoTocar={url && !buscando ? () => pegar(true) : undefined} />
-      </Grupo>
-    </>
   );
 }
 
