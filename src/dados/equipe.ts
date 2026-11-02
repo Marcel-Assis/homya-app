@@ -1,7 +1,7 @@
 /* Seu perfil › Ajuda: os avisos da equipe (announcements) e as respostas às sugestões (feedback), o que é novo desde a última visita,
-   Fale com a gente, Alterar senha, Agenda no celular e Compartilhar os preços das notas. As mesmas tabelas e funções do PWA
-   (js/settings.js e js/compromissos.js). Mandar a sugestão e as chaves vão pela fila; a senha e o link da agenda precisam da
-   resposta do servidor, então esperam (como no PWA). */
+   Fale com a gente, Alterar senha e Compartilhar os preços das notas. As mesmas tabelas e funções do PWA
+   (js/settings.js). Mandar a sugestão e as chaves vão pela fila; a senha precisa da
+   resposta do servidor, então espera (como no PWA). */
 import { useCallback, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import Constants from 'expo-constants';
@@ -10,7 +10,7 @@ import { ler, gravar } from '@/lib/guardado';
 import { chamarFuncao, gravarLinha, novoId } from './fila';
 import { supabase } from './supabase';
 import { useSessao } from './sessao';
-import { avisosParaMim, linkDaAgenda, naoVistas, temNovidade, versaoMenor, type Aviso, type Resposta, type Tipo } from './regras/ajuda';
+import { avisosParaMim, naoVistas, temNovidade, versaoMenor, type Aviso, type Resposta, type Tipo } from './regras/ajuda';
 import { traduzirErro } from './entrar';
 
 export const versaoDoApp = () => Constants.expoConfig?.version ?? '0.1.0';
@@ -103,19 +103,6 @@ export async function alterarSenha(senha: string): Promise<string | null> {
   if (m.includes('weak') || m.includes('pwned')) return 'Essa senha é fácil de adivinhar. Misture letras, números e uma palavra só sua.';
   if (m.includes('reauthentication') || m.includes('recent')) return 'Por segurança, saia e entre de novo antes de trocar a senha.';
   return traduzirErro(error.message);
-}
-
-/* Agenda no celular: o link é da pessoa (agenda_link); trocar desliga o antigo */
-export async function linkAgenda(novo: boolean): Promise<{ url: string } | { erro: string }> {
-  const r = await supabase.rpc('agenda_link', { p_new: novo }).then(
-    x => x,
-    () => ({ data: null, error: { message: 'network' }, status: 0 }),
-  );
-  if (r.error || !r.data) {
-    if (/fetch|network/i.test(r.error?.message ?? '') || ('status' in r && r.status === 0)) return { erro: 'Sem internet: o link aparece quando a conexão voltar.' };
-    return { erro: `Não deu para ${novo ? 'trocar' : 'pegar'} o link. Tente de novo.` };
-  }
-  return { url: linkDaAgenda(process.env.EXPO_PUBLIC_SUPABASE_URL ?? '', String(r.data)) };
 }
 
 /* Compartilhar os preços das notas (user_state.share_prices, lido em get_prefs; ligado por padrão) */

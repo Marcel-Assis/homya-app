@@ -56,7 +56,7 @@ export function acha(q: string, texto: string) {
 }
 
 /* ---------- "Como faço…": o caminho até lá e o toque que abre ---------- */
-export type Ir = '/' | '/eu' | '/voce' | '/casa' | '/casa?abrir=convite' | '/dinheiro' | '/compras' | '/tarefas' | '/carro' | '/historico' | '/analises' | '/eu/ajustes' | '/eu/ajustes/pausa' | '/eu/ajustes/agenda' | '/eu/aparencia' | '/eu/casas' | '/eu/recompensas';
+export type Ir = '/' | '/eu' | '/voce' | '/casa' | '/casa?abrir=convite' | '/dinheiro' | '/compras' | '/tarefas' | '/carro' | '/historico' | '/analises' | '/eu/ajustes' | '/eu/ajustes/pausa' | '/eu/aparencia' | '/eu/casas' | '/eu/recompensas';
 export type ComoFaco = { id: string; t: string; onde: string; passos: string; ir?: Ir; kw?: string };
 
 /* o que só vale com os planos ligados (as moedas são do Plus): sem eles (na web), a Ajuda não mostra */
@@ -99,7 +99,6 @@ export const COMO_FACO: ComoFaco[] = [
   { id: 'novacasa', t: 'Criar outra casa ou entrar com código', onde: 'Seu perfil › Minhas casas', passos: 'Toque na sua foto, no alto, e em Minhas casas e depois em Criar casa ou Entrar com código. Você pode estar em até 3 casas.', ir: '/eu/casas', kw: 'casa nova codigo trocar' },
   { id: 'pix', t: 'Salvar a chave Pix para os acertos', onde: 'Dinheiro', passos: 'Em Dinheiro, na parte de acertos, toque em Sua chave Pix. Quem te deve vê a chave na hora de acertar.', ir: '/dinheiro', kw: 'pix acerto dividir' },
   { id: 'carro', t: 'Anotar um abastecimento', onde: 'Dinheiro › Carro (nos atalhos)', passos: 'Em Dinheiro, toque em Carro, nos atalhos logo abaixo do resumo, e depois em Abastecer. Também dá pelo +: "gasolina 200".', ir: '/carro', kw: 'gasolina etanol combustivel' },
-  { id: 'agenda', t: 'Ver os compromissos no calendário do celular', onde: 'Seu perfil › Ajustes › Agenda no celular', passos: 'Toque na sua foto, no alto, abra Ajustes e toque em Agenda no celular e copie o link. No iPhone, abra no Calendário; no Google Agenda, cole em Outras agendas › Do URL.', ir: '/eu/ajustes/agenda', kw: 'google iphone ical calendario' },
   { id: 'aparencia', t: 'Usar o tema escuro', onde: 'Seu perfil › Ajustes › Aparência', passos: 'Toque na sua foto, no alto, em Ajustes e em Aparência, e escolha o tema: Automático, Claro ou Escuro.', ir: '/eu/aparencia', kw: 'cor escuro claro' },
   { id: 'cores', t: 'Trocar a cor de destaque', onde: 'Seu perfil › Ajustes › Aparência › Cor de destaque', passos: 'Toque na sua foto, no alto, em Ajustes e em Aparência, e escolha a cor de destaque: Índigo, Verde, Rosa, Azul, Violeta ou Grafite. Os botões, os ícones, os gráficos e o brilho do alto mudam juntos; feito, atenção e atrasado continuam nas cores de sempre.', ir: '/eu/aparencia', kw: 'cor cores tema destaque índigo indigo verde rosa' },
   { id: 'icone', t: 'Trocar o ícone do app', onde: 'Seu perfil › Ajustes › Aparência › Ícone do app', passos: 'Toque na sua foto, no alto, em Ajustes e em Aparência, e escolha o ícone na grade. O celular avisa da troca. Os coloridos ficam no Homya Plus; o Preto e o Branco são de todo mundo.', ir: '/eu/aparencia', kw: 'icone logo tela inicial' },
@@ -266,10 +265,6 @@ export const naoVistas = (xs: Resposta[]) => xs.filter(r => !r.reply_seen_at);
 export const SENHA_DICA = 'Mínimo de 8 caracteres, com letras e números.';
 export const problemaDaSenha = (s: string) =>
   s.length < 8 ? 'A senha precisa ter pelo menos 8 caracteres.' : !/[A-Za-z]/.test(s) || !/\d/.test(s) ? 'A senha precisa ter letras e números.' : null;
-
-/* ---------- Agenda no celular (agFeedUrl do PWA): webcal:// + a função agenda + o código da pessoa ---------- */
-export const linkDaAgenda = (supabaseUrl: string, codigo: string) =>
-  `webcal://${supabaseUrl.replace(/^https?:\/\//, '').replace(/\/+$/, '')}/functions/v1/agenda?t=${encodeURIComponent(codigo)}`;
 
 /* ---------- Minhas casas ---------- */
 export const MAX_CASAS = 3; // o banco barra a 4ª casa (v76)

@@ -1,5 +1,5 @@
-/* Ajuda, Novidades e a conta: a busca (como a do PWA), os avisos que valem neste aparelho, o ponto de Novidades, a senha e o link da agenda. */
-import { acha, avisosParaMim, COMO_FACO, FAQ, linkDaAgenda, naoVistas, problemaDaSenha, temNovidade, versaoMenor, type Aviso } from '../src/dados/regras/ajuda';
+/* Ajuda, Novidades e a conta: a busca (como a do PWA), os avisos que valem neste aparelho, o ponto de Novidades e a senha. */
+import { acha, avisosParaMim, COMO_FACO, FAQ, naoVistas, problemaDaSenha, temNovidade, versaoMenor, type Aviso } from '../src/dados/regras/ajuda';
 
 test('busca: cada palavra, em qualquer ordem, sem acento e sem as de ligação', () => {
   expect(acha('como faço para trocar a senha', 'Trocar a senha em Seu perfil › Sua conta')).toBe(true);
@@ -56,10 +56,6 @@ test('senha: 8 caracteres, com letras e números (a regra do PWA)', () => {
   expect(problemaDaSenha('abcdefgh')).toMatch(/letras e números/);
   expect(problemaDaSenha('12345678')).toMatch(/letras e números/);
   expect(problemaDaSenha('casa2026')).toBeNull();
-});
-
-test('agenda: webcal com o endereço do banco e o código da pessoa', () => {
-  expect(linkDaAgenda('https://abc.supabase.co/', 'x y')).toBe('webcal://abc.supabase.co/functions/v1/agenda?t=x%20y');
 });
 
 test('as moedas do Plus ficam marcadas para sair da Ajuda sem os planos', () => {

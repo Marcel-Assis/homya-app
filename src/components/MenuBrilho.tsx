@@ -62,7 +62,6 @@ const SEM_MAIS = new Set([
   'eu/beneficios',
   'eu/ajustes/index',
   'eu/ajustes/avisos',
-  'eu/ajustes/agenda',
   'eu/ajustes/pausa',
   'eu/aparencia',
   'eu/casas',

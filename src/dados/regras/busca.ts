@@ -85,7 +85,6 @@ export const FUNCOES: Funcao[] = [
   { id: 'bordas', titulo: 'Bordas e títulos', onde: 'Seu perfil', palavras: 'bordas borda titulos moldura avatar foto enfeite', ir: { rota: '/eu/perfil/bordas' }, parte: 'casa' },
   { id: 'avisos', titulo: 'Notificações', onde: 'Seu perfil › Ajustes', palavras: 'notificacoes avisos lembretes resumo da manha silencio push', ir: { rota: '/eu/ajustes/avisos' } },
   { id: 'widget', titulo: 'Widgets na tela inicial', onde: 'Seu perfil › Ajustes', palavras: 'widget tela inicial inicio home bloqueada mostrar valores esconder', ir: { rota: '/eu/ajustes' } },
-  { id: 'agcel', titulo: 'Agenda no celular', onde: 'Seu perfil › Ajustes', palavras: 'agenda celular google calendar ical sincronizar calendario', ir: { rota: '/eu/ajustes/agenda' } },
   { id: 'usar', titulo: 'O que você usa', onde: 'Seu perfil › Ajustes', palavras: 'desligar pontos ranking esconder dinheiro habitos usar', ir: { rota: '/eu/ajustes' } },
   { id: 'plus', titulo: 'Homya Plus', onde: 'Seu perfil', palavras: 'plus assinatura plano premium pagar limite repetir recorrente conta fixa', ir: { rota: '/eu/plus' }, parte: 'plus' },
   { id: 'recompensas', titulo: 'Recompensas', onde: 'Seu perfil', palavras: 'moedas recompensas premios cupom vale trocar ganhar como ganhar moedas', ir: { rota: '/eu/recompensas' }, parte: 'plus' },
