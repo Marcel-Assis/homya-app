@@ -1,4 +1,6 @@
 /* As dicas de uma vez e o "O que mudou": quem vê, quando, e as chaves que o banco aceita (mark_guide_done). */
+import { PASSOS_FORA } from '../src/dados/regras/boasvindas';
+import { PP_FECHADO, PP_FIM } from '../src/dados/regras/passo';
 import { CHAVE_DICA, MUDOU_DE_LUGAR, NOVATO, O_QUE_MUDOU, ehVeterano, juntarVistas, mostraDica } from '../src/dados/regras/dicas';
 
 test('a dica aparece uma vez: some quando a chave está na conta', () => {
@@ -64,4 +66,12 @@ test('o resumo das boas-vindas diz onde mora cada coisa escolhida, e o + por úl
   expect(L[L.length - 1]).toEqual(['mais', 'Criar qualquer coisa', 'no botão +']);
   // morando sozinho(a), "dividir as tarefas" não vale
   expect(ondeFica(['dividir'], true).map(l => l[1])).not.toContain('Tarefas da casa');
+});
+
+test('os Primeiros passos e o Próximo passo fechados ficam na conta com chaves que o banco aceita (Gus, 02/11)', () => {
+  for (const k of [PASSOS_FORA, PP_FECHADO, PP_FIM]) expect(CHAVE_DICA.test(k)).toBe(true);
+  // até a conta ser lida, nada aparece; lida, some de vez quando a chave está lá (de qualquer aparelho)
+  expect(mostraDica(PP_FIM, [], false)).toBe(false);
+  expect(mostraDica(PP_FIM, juntarVistas([PP_FIM], []), true)).toBe(false);
+  expect(mostraDica(PASSOS_FORA, juntarVistas([], [PASSOS_FORA]), true)).toBe(false);
 });
