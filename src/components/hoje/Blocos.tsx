@@ -1,15 +1,13 @@
-/* Os blocos do fim do Hoje (você primeiro, a casa depois): Amanhã (depois das 20h), o Próximo passo, a linha da casa e o
-   Editar Hoje. As regras moram em src/dados/regras/amanha.ts e passo.ts; o que a pessoa liga, em src/dados/telas.ts. */
+/* Os blocos do fim do Hoje: Amanhã (depois das 20h), o Próximo passo, a surpresa do dia, os resumos de uma vez e o Editar Hoje
+   (o Resumo das seções mora em Resumo.tsx). As regras moram em src/dados/regras/amanha.ts e passo.ts; o que a pessoa liga, em src/dados/telas.ts. */
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, Share, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
-import { BarChart3, CalendarDays, ChevronRight, CircleDashed, Flame, Gift, House, Moon, Share2, Trophy, Wallet, X } from 'lucide-react-native';
+import { BarChart3, CalendarDays, CircleDashed, Gift, Moon, Share2, Trophy, Wallet, X } from 'lucide-react-native';
 
 import { useAbrirAnotar } from '@/components/Anotar';
 import { Avatar } from '@/components/Avatar';
-import { AvatarCasa } from '@/components/casa/AvatarCasa';
-import { Escudo } from '@/components/casa/Escudo';
-import { AcaoNoPe, Anel, Barra, Botao, Divisoria, FioDoAlto, Grupo, Icone, Linha, LinhaChave, LinhaItem, Segmentado, SetaQueGira, Texto, abrindo, useAviso } from '@/components/ui';
+import { AcaoNoPe, Anel, Atalhos, Botao, Divisoria, FioDoAlto, Grupo, Icone, LinhaChave, LinhaItem, Segmentado, SetaQueGira, Texto, abrindo, useAviso } from '@/components/ui';
 import { avisosNoAparelho, useAvisos } from '@/dados/avisos';
 import { useCtxCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
@@ -25,13 +23,10 @@ import { permDe } from '@/dados/regras/acesso';
 import { ehHabito } from '@/dados/regras/habitos/base';
 import { PASSOS_FORA, primeirosPassos, type Meta, type PrimeiroPasso } from '@/dados/regras/boasvindas';
 import { chaveMetas } from '@/dados/boasvindas';
-import { faltaEmTarefas, haQuanto, inicioDaSemana, jogoComecou, naCasa, nomeDaLiga, placar, tarefasQueFaltam } from '@/dados/regras/casa';
-import { useLugarNaLiga } from '@/dados/liga';
+import { inicioDaSemana } from '@/dados/regras/casa';
 import { semanaPassada } from '@/dados/regras/pontos';
-import { useSequencia } from '@/dados/pontos';
-import { useSino } from '@/components/SinoCtx';
 import { novaEtapa, paraMarcar, PP_FECHADO, PP_FIM, progressoDaTrilha, ROTA_DO_PASSO, STEP_BORDER, trilha, type AcaoPasso } from '@/dados/regras/passo';
-import { BLOCOS_HOJE, DENTRO_DO_HOJE } from '@/dados/regras/telas';
+import { BLOCOS_HOJE, DENTRO_DO_HOJE, RESUMO_NO_ALTO } from '@/dados/regras/telas';
 import { useTela } from '@/dados/telas';
 import { gravar, ler } from '@/lib/guardado';
 import { diaLocal, hojeStr, nomeMes, somarDias, somarMeses } from '@/lib/datas';
@@ -39,11 +34,10 @@ import { diaLocal, hojeStr, nomeMes, somarDias, somarMeses } from '@/lib/datas';
 /* ---------- A surpresa do dia no Hoje (Gus, 01/11: "deixar a surpresa do dia mais visível, de fácil acesso, pro usuário saber
    que existe"): uma linha nos atalhos, com o estado à direita (quantos vídeos, os pontos, pronta ou amanhã); abre Seu perfil › Bordas.
    Some sem os pontos (a surpresa é do jogo) e quando a pessoa já tem todas as bordas da surpresa ---------- */
-export function LinhaDaSurpresa() {
+export function useSurpresaDoDia() {
   const { dados } = useDados();
   const { ctx } = usePerfil();
   const premio = usePremio();
-  const router = useRouter();
   const jogo = !(dados.perfil.ocultos || []).includes('game');
   const g = ctx?.presente;
   if (!jogo || !ctx || !g || g.owned.length >= GIFT_BORDERS.length) return null;
@@ -51,8 +45,7 @@ export function LinhaDaSurpresa() {
   const doVideo = premio.modo === 'video';
   const pts = doVideo ? 0 : B.pts + (premio.modo === 'plus' ? Math.round((premio.videos * GIFT_GOAL) / VIDEOS_DA_SURPRESA) : 0);
   const pronta = !B.abriuHoje && (doVideo ? premio.videos >= VIDEOS_DA_SURPRESA : pts >= GIFT_GOAL);
-  const valor = B.abriuHoje ? 'amanhã tem outra' : pronta ? 'pronta para abrir' : doVideo ? `${premio.videos} de ${VIDEOS_DA_SURPRESA} vídeos` : `${Math.min(pts, GIFT_GOAL)} de ${GIFT_GOAL}`;
-  return <Linha icone={Gift} titulo="Surpresa do dia" valor={valor} aoTocar={() => router.navigate('/eu/perfil/bordas')} />;
+  return B.abriuHoje ? 'amanhã tem outra' : pronta ? 'pronta para abrir' : doVideo ? `${premio.videos} de ${VIDEOS_DA_SURPRESA} vídeos` : `${Math.min(pts, GIFT_GOAL)} de ${GIFT_GOAL}`;
 }
 
 /* ---------- Amanhã, depois das 20h: a linha abre ali mesmo (o app novo ainda não tem Tarefas › Dia) ---------- */
@@ -161,120 +154,14 @@ export function PrimeirosPassos({ p }: { p: { xs: PrimeiroPasso[]; dispensar: ()
   );
 }
 
-/* ---------- a linha da casa: a porta da Casa, com o prêmio (ou a meta) e a barra da semana ---------- */
-export function LinhaDaCasa() {
-  const { dados } = useDados();
-  const ctx = useCtxCasa();
-  const router = useRouter();
-  const lugar = useLugarNaLiga();
-  if (!ctx) return null;
-  const jogo = !(dados.perfil.ocultos || []).includes('game');
-  // o placar só depois da primeira tarefa feita na casa; antes, a linha diz o que a Casa é (avaliação de iniciantes, 30/10)
-  const P = jogo && jogoComecou(ctx) ? placar(ctx) : null;
-  const nome = dados.casa.nome || 'Casa';
-  const premio = ctx.info.premio;
-  const faltam = P ? faltaEmTarefas(tarefasQueFaltam(ctx, P.falta)) : '';
-  // o que a linha diz (houseLineTxt do PWA): o prêmio e quanto falta, em tarefas; sem prêmio, a meta da semana; sem pontos, o que a Casa tem
-  const meta = !P
-    ? null
-    : !premio
-      ? `Desafio da semana: ${P.total} de ${P.meta} pts${P.falta ? ` · ${faltam}` : ''}`
-      : ctx.info.modoPremio === 'winner'
-        ? `Prêmio: ${premio} · para quem fizer mais pts`
-        : P.falta
-          ? `Prêmio: ${premio} · ${faltam}`
-          : `Prêmio liberado: ${premio}`;
-  const sobre = meta ? null : ctx.membros.length > 1 ? 'Tarefas, compras e cômodos de todos' : 'Lista de compras, cômodos e convidar quem mora com você';
-  return (
-    <Grupo rotulo="Casa">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Abrir a Casa: ${nome}${meta ? `. ${meta}` : ''}`}
-        onPress={() => router.navigate('/casa')}
-        className="min-h-toque flex-row items-center gap-3 px-4 py-3 active:bg-accent">
-        <AvatarCasa avatar={ctx.info.avatar} moldura={ctx.info.moldura} tamanho={36} />
-        <View className="flex-1 gap-1">
-          <Texto className="font-semi" numberOfLines={1}>
-            {nome}
-          </Texto>
-          {meta ? (
-            <>
-              <Texto estilo="detalhe" tom="suave" numberOfLines={2}>
-                {meta}
-              </Texto>
-              <Barra pct={P!.total / (P!.meta || 1)} rotulo={`${P!.total} de ${P!.meta} pontos`} cor="grafico-2" />
-              {/* (Gus, 01/11) a liga na linha da casa, com o escudo pequeno */}
-              {lugar && ctx.info.liga != null ? (
-                <View className="mt-1 flex-row items-center gap-1.5">
-                  <Escudo liga={ctx.info.liga} tamanho={14} />
-                  <Texto estilo="detalhe" tom="suave" numberOfLines={1}>{`${lugar}º na Liga ${nomeDaLiga(ctx.info.liga)}`}</Texto>
-                </View>
-              ) : null}
-            </>
-          ) : sobre ? (
-            <Texto estilo="detalhe" tom="suave" numberOfLines={2}>
-              {sobre}
-            </Texto>
-          ) : null}
-        </View>
-        <Icone icone={ChevronRight} tamanho={18} cor="muted-foreground" />
-      </Pressable>
-    </Grupo>
-  );
-}
-
-/* ---------- Sua semana: no lugar da linha da casa, para quem mora sozinho(a) ou escolheu "O que é meu" (hojeSemanaHtml do PWA) ----------
-   A sequência (com 2 dias ou mais) ou as tarefas feitas na semana; abre Sua semana */
-export function SuaSemana() {
-  const { dados, eu } = useDados();
-  const seq = useSequencia();
-  const router = useRouter();
-  const ws = inicioDaSemana(hojeStr());
-  const n = dados.conclusoes.filter(c => c.user_id === eu && diaLocal(c.completed_at) >= ws).length;
-  const sq = seq?.n ?? 0;
-  const feitas = `${n} ${n === 1 ? 'tarefa feita' : 'tarefas feitas'}`;
-  return (
-    <>
-      <Grupo rotulo="Sua semana">
-        <LinhaItem
-          icone={sq > 1 ? Flame : BarChart3}
-          titulo={sq > 1 ? `Sequência de ${sq} dias` : feitas}
-          detalhe={[sq > 1 ? `${feitas} nesta semana` : 'nesta semana']}
-          seta
-          aoTocar={() => router.navigate('/eu/semana')}
-          rotuloTocar={`Abrir Sua semana: ${sq > 1 ? `sequência de ${sq} dias, ` : ''}${feitas}`}
-        />
-      </Grupo>
-    </>
-  );
-}
-
-/* ---------- Na casa: com "O que é meu", embaixo da Sua semana, a casa a par (naCasaHtml do PWA) ----------
-   O que alguém fez por último (abre o sino) e a Casa; sem meta, prêmio nem Liga aqui: ficam na Casa */
-export function NaCasa() {
-  const { dados } = useDados();
-  const ctx = useCtxCasa();
-  const sino = useSino();
-  const router = useRouter();
-  const lugar = useLugarNaLiga();
-  if (!ctx) return null;
-  const jogo = !(dados.perfil.ocultos || []).includes('game');
-  const e = naCasa(ctx, { compras: dados.compras, pagamentos: dados.pagamentos, contas: dados.contas, recados: dados.recados }, jogo).find(x => x.tipo !== 'voto');
-  return (
-    <Grupo rotulo="Na casa">
-      {e ? <Linha titulo={e.texto} valor={haQuanto(e.quando, new Date())} aoTocar={sino.abrir} /> : null}
-      {/* (Gus, 01/11) a posição na liga como valor da linha da casa, a um toque */}
-      <Linha icone={House} titulo={dados.casa.nome || 'Casa'} valor={lugar && ctx.info.liga != null ? `${lugar}º na Liga ${nomeDaLiga(ctx.info.liga)}` : undefined} aoTocar={() => router.navigate('/casa')} />
-    </Grupo>
-  );
-}
-
-/* ---------- resumos de uma vez, no fim do Hoje (summaryLine e mesHomeLine do PWA): somem no X ----------
-   o da semana passada na segunda, para quem mora junto e vê a casa toda; o do mês nos dias 1 a 5 */
-export function ResumosDeUmaVez({ casaToda }: { casaToda: boolean }) {
+/* ---------- as pílulas do fim do Hoje (Gus, 02/11: "pode virar pílulas, igual fizemos nas outras seções"): a surpresa do dia e os
+   resumos de uma vez (summaryLine e mesHomeLine do PWA), numa fileira que rola para o lado. O da semana passada aparece na segunda,
+   para quem mora junto e vê a casa toda; o do mês, nos dias 1 a 5. Tocar num resumo abre e ele some (já foi visto) ---------- */
+export function PilulasDoHoje({ casaToda }: { casaToda: boolean }) {
   const { dados, eu, casaId } = useDados();
   const ctx = useCtxCasa();
   const router = useRouter();
+  const surpresa = useSurpresaDoDia();
   const hoje = hojeStr();
   const mes = somarMeses(hoje.slice(0, 8) + '01', -1);
   const kS = `homya-resumo-${casaId}-${ctx ? somarDias(inicioDaSemana(hoje), -7) : ''}`,
@@ -283,30 +170,17 @@ export function ResumosDeUmaVez({ casaToda }: { casaToda: boolean }) {
   useEffect(() => {
     Promise.all([ler<boolean>(kS, false), ler<boolean>(kM, false)]).then(([a, b]) => setVistos({ [kS]: a, [kM]: b }));
   }, [kS, kM]);
-  const dispensar = (k: string) => (setVistos(v => ({ ...v, [k]: true })), gravar(k, true));
+  const visto = (k: string) => (setVistos(v => ({ ...v, [k]: true })), gravar(k, true));
   const jogo = !(dados.perfil.ocultos || []).includes('game');
   const sp = casaToda && jogo && ctx && new Date().getDay() === 1 && vistos[kS] === false ? semanaPassada(ctx, dados.idas) : null;
   const nMes = +hoje.slice(8, 10) <= 5 && vistos[kM] === false ? dados.conclusoes.filter(c => c.user_id === eu && diaLocal(c.completed_at).slice(0, 8) === mes.slice(0, 8)).length : 0;
-  if (!sp && !nMes) return null;
-  const linha = (icone: typeof Trophy, titulo: string, detalhe: string, abrir: () => void, k: string) => (
-    <View className="min-h-toque flex-row items-center">
-      <View className="flex-1">
-        <LinhaItem icone={icone} titulo={titulo} detalhe={[detalhe]} aoTocar={abrir} />
-      </View>
-      <Pressable accessibilityRole="button" accessibilityLabel={`Dispensar ${titulo}`} onPress={() => dispensar(k)} hitSlop={8} className="min-h-toque min-w-toque items-center justify-center pr-2">
-        <Icone icone={X} tamanho={16} cor="muted-foreground" />
-      </Pressable>
-    </View>
-  );
-  const nome = nomeMes(mes);
-  return (
-    <>
-      <Grupo>
-        {sp ? linha(Trophy, 'Resumo da semana passada', `${sp.batida ? 'Desafio cumprido' : 'Desafio não cumprido'}: ${sp.total} de ${sp.meta} pts`, () => router.navigate('/casa'), kS) : null}
-        {nMes ? linha(BarChart3, `Seu ${nome}`, `${nMes} ${nMes === 1 ? 'tarefa' : 'tarefas'} e o que mais mudou`, () => router.navigate({ pathname: '/eu/semana', params: { periodo: 'mes' } }), kM) : null}
-      </Grupo>
-    </>
-  );
+  const itens = [
+    ...(surpresa ? [{ icone: Gift, titulo: 'Surpresa do dia', valor: surpresa, aoTocar: () => router.navigate('/eu/perfil/bordas') }] : []),
+    ...(sp ? [{ icone: Trophy, titulo: 'Semana passada', valor: sp.batida ? 'desafio cumprido' : `${sp.total} de ${sp.meta} pts`, aoTocar: () => (visto(kS), router.navigate('/casa')) }] : []),
+    ...(nMes ? [{ icone: BarChart3, titulo: `Seu ${nomeMes(mes)}`, valor: `${nMes} ${nMes === 1 ? 'tarefa' : 'tarefas'}`, aoTocar: () => (visto(kM), router.navigate({ pathname: '/eu/semana', params: { periodo: 'mes' } })) }] : []),
+  ];
+  if (!itens.length) return null;
+  return <Atalhos itens={itens} rotulo="Surpresa e resumos" />;
 }
 
 /* ---------- convite na hora em que faz sentido (passInviteHtml do PWA): sozinho na casa, sem ter dito que mora sozinho(a),
@@ -522,8 +396,8 @@ export function ConteudoEditarHoje() {
           rotulo="O Homya mostra primeiro"
           nota={
             foco
-              ? 'O Hoje termina na Sua semana, com o que acontece na casa numa linha embaixo. A Liga, o prêmio e a Casa inteira continuam a um toque.'
-              : 'O Hoje termina na linha da casa, com o desafio e o prêmio da semana.'
+              ? 'O Hoje mostra só o que é seu. A Liga, o prêmio e a Casa inteira continuam a um toque, no cartão Casa.'
+              : 'Na segunda, o Hoje também mostra o resumo da semana passada da casa.'
           }>
           <View className="p-2">
             <Segmentado
@@ -560,5 +434,5 @@ export function ProximosDias() {
 /* o bloco aparece? (padrão ligado; a escolha da pessoa vale nos dois apps) */
 export function useBlocosDoHoje() {
   const { ligado } = useTela('hoje');
-  return (k: string) => ligado(k, [...BLOCOS_HOJE, ...DENTRO_DO_HOJE].find(b => b[0] === k)?.[2] ?? true);
+  return (k: string) => ligado(k, [...BLOCOS_HOJE, ...DENTRO_DO_HOJE, RESUMO_NO_ALTO].find(b => b[0] === k)?.[2] ?? true);
 }

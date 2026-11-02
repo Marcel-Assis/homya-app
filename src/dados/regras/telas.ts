@@ -4,13 +4,14 @@
 export type Tela = { on: string[]; off: string[]; order: string[]; at: number };
 
 /* os blocos do Hoje do app novo que a pessoa pode ligar: [chave, nome, padrão]. "hoje" (a capa Agora e o Depois) fica sempre */
+/* os cartões do Resumo (Compras, Casa…) se escolhem no Editar do próprio Resumo (CARTOES_DO_HOJE, regras/atalhos.ts) */
 export const BLOCOS_HOJE: [string, string, boolean][] = [
-  ['mercado', 'Linha do mercado', true],
   ['proximos', 'Próximos dias', false],
   ['passo', 'Próximo passo', true],
   ['amanha', 'Amanhã, depois das 20h', true],
-  ['casa', 'Linha da casa', true],
 ];
+/* onde o Resumo fica: no alto, logo abaixo do Seu dia (o padrão, Gus 02/11), ou no fim; muda no Editar do Resumo */
+export const RESUMO_NO_ALTO: [string, string, boolean] = ['resumoalto', 'Resumo no alto', true];
 /* dentro de "Para hoje" (hojeInner do PWA): os hábitos de hoje e as contas que vencem, ligados por padrão */
 export const DENTRO_DO_HOJE: [string, string, boolean][] = [
   ['habitos', 'Hábitos de hoje', true],

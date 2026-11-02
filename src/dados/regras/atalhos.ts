@@ -90,3 +90,19 @@ export function atalhosDoPessoal(o: { habitos: boolean; passados: number; calma:
     .filter(k => (o.habitos ? true : !deHabito.includes(k)))
     .filter(k => (k === 'passados' ? o.passados > 0 : k === 'respirar' ? !o.calma : true));
 }
+
+/* O Resumo do Hoje (Gus, 02/11: "editar que card ver, a ordem"): os cartões das seções, com o prefixo "r_"; todos ligados por padrão.
+   Onde o Resumo fica (no alto, o padrão, ou no fim) é a chave "resumoalto" dos blocos do Hoje */
+export type CartaoDoHoje = 'tarefas' | 'habitos' | 'compras' | 'dinheiro' | 'metas' | 'casa' | 'responder';
+export const CARTOES_DO_HOJE: Secao<CartaoDoHoje> = {
+  prefixo: 'r_',
+  defs: [
+    ['tarefas', 'Tarefas', true],
+    ['habitos', 'Hábitos', true],
+    ['compras', 'Compras', true],
+    ['dinheiro', 'Dinheiro', true],
+    ['metas', 'Metas', true],
+    ['casa', 'Casa', true],
+    ['responder', 'Responder', true],
+  ],
+};
