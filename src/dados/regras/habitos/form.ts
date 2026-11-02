@@ -2,7 +2,7 @@
    O erro volta com o campo, para a frase ficar embaixo dele. A dieta tem o seu (montarDieta, em dieta.ts). */
 import { corDoHabito } from '@/tema/tokens';
 import { hojeStr, somarDias } from '@/lib/datas';
-import { lerNumero, num, type Habito } from './base';
+import { lerNumero, nasceu, num, type Habito } from './base';
 import { CICLO as CFG_CICLO, CONTRACEPTIVOS } from './ciclo';
 import { PRONTOS_LUTA } from './luta';
 import { planoSono } from './sono';
@@ -271,7 +271,8 @@ export function montarHabito(f: FormHabito, g0: Habito | null, sozinho: boolean,
       custo = f.qcost?.trim() ? lerNumero(f.qcost.replace(/r\$\s*/i, '')) : 0;
     if (!(t >= 1 && t <= 3650)) return erro('qdays', 'Escolha de 1 a 3650 dias.');
     if (custo == null || custo < 0 || custo > 10000) return erro('qcost', 'Escreva quanto gastava por dia, como 12,50.');
-    const since = (cfg0.since as string) || (f.qsince && f.qsince <= hoje ? f.qsince : hoje);
+    /* o dia em que parou: o que a pessoa escolheu (também ao editar: registrou dias depois de parar, Gus 02/11) */
+    const since = f.qsince && f.qsince <= hoje ? f.qsince : (cfg0.since as string) || hoje;
     row = { ...base, target: t, unit: 'dias', period: null, private: true, cfg: { ...cfg0, since, cost: custo || undefined } };
   } else if (K === 'fast') {
     const h = Math.round(num(lerNumero(f.jh ?? '16'))),
@@ -332,7 +333,7 @@ export function formDe(g: Habito): FormHabito {
     Object.assign(f, { fpre: pre || '?', frounds: s(c.rounds ?? 3), fmin: s((c.work ?? 180) / 60), frest: s(c.rest ?? 60), fwd: c.wd || [], ft: s(g.target), fwarn: c.warn !== false });
   }
   if (g.kind === 'read') Object.assign(f, { pages: s(g.target) });
-  if (g.kind === 'quit') Object.assign(f, { qdays: s(g.target), qcost: c.cost ? s(c.cost) : '' });
+  if (g.kind === 'quit') Object.assign(f, { qdays: s(g.target), qcost: c.cost ? s(c.cost) : '', qsince: String(c.since || '') || nasceu(g, hojeStr()) });
   if (g.kind === 'fast') Object.assign(f, { jh: s(c.h ?? 16), jd: s(g.target) });
   if (g.kind === 'cycle') Object.assign(f, { clen: s(c.len ?? 28), cdur: s(c.dur ?? 5), bct: c.bc?.t || '', bch: c.bc?.h || '08:00' });
   if (g.kind === 'sleep') {

@@ -16,15 +16,21 @@ export const recaidas = (g: Habito, c: Ctx) =>
     .filter(e => e.user_id === c.eu)
     .sort((a, b) => b.on_day.localeCompare(a.on_day));
 
+/* as recaídas desde o dia em que parou (mudar a data para depois de uma recaída deixa ela de fora da contagem) */
+const recaidasDesde = (g: Habito, c: Ctx) => {
+  const ini = inicioParar(g, c);
+  return recaidas(g, c).filter(e => e.on_day >= ini);
+};
+
 /* dias sem: desde o começo ou desde a última recaída (o dia da recaída não conta) */
 export function diasSem(g: Habito, c: Ctx) {
-  const r = recaidas(g, c)[0];
+  const r = recaidasDesde(g, c)[0];
   const de = r ? somarDias(r.on_day, 1) : inicioParar(g, c);
   return Math.max(0, diasEntre(de, c.hoje));
 }
 /* o maior trecho sem recaída */
 export function recorde(g: Habito, c: Ctx) {
-  const rs = recaidas(g, c)
+  const rs = recaidasDesde(g, c)
     .map(e => e.on_day)
     .reverse();
   let de = inicioParar(g, c),
@@ -39,7 +45,7 @@ export function recorde(g: Habito, c: Ctx) {
 export function economia(g: Habito, c: Ctx) {
   const k = cfgParar(g);
   if (!k.cost) return null;
-  const total = Math.max(0, diasEntre(inicioParar(g, c), c.hoje) - recaidas(g, c).length) * num(k.cost);
+  const total = Math.max(0, diasEntre(inicioParar(g, c), c.hoje) - recaidasDesde(g, c).length) * num(k.cost);
   return { total, livre: Math.max(0, total - num(k.saved)) };
 }
 
