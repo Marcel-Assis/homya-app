@@ -17,12 +17,12 @@ type Props<T extends string | number> = {
   className?: string;
   /* dentro de uma pílula do Grupo (o fundo já é o do cartão): a ficha solta fica no fundo da tela, para se ver */
   sobreCartao?: boolean;
+  /* numa linha só, rolando para o lado (os dias da semana, Gus 02/11): nada cai para a linha de baixo */
+  rolar?: boolean;
 };
-export function Fichas<T extends string | number>({ opcoes, valor, valores, aoTocar, rotulo, className, sobreCartao }: Props<T>) {
+export function Fichas<T extends string | number>({ opcoes, valor, valores, aoTocar, rotulo, className, sobreCartao, rolar }: Props<T>) {
   const varias = !!valores;
-  return (
-    <View accessibilityRole={varias ? undefined : 'radiogroup'} accessibilityLabel={rotulo} className={cn('flex-row flex-wrap gap-2', className)}>
-      {opcoes.map(([v, l]) => {
+  const fichas = opcoes.map(([v, l]) => {
         const sel = varias ? valores!.includes(v) : valor === v;
         return (
           <Pressable
@@ -36,7 +36,20 @@ export function Fichas<T extends string | number>({ opcoes, valor, valores, aoTo
             </Texto>
           </Pressable>
         );
-      })}
+      });
+  return rolar ? (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      accessibilityRole={varias ? undefined : 'radiogroup'}
+      accessibilityLabel={rotulo}
+      className={cn('-mx-4', className)}
+      contentContainerClassName="gap-2 px-4">
+      {fichas}
+    </ScrollView>
+  ) : (
+    <View accessibilityRole={varias ? undefined : 'radiogroup'} accessibilityLabel={rotulo} className={cn('flex-row flex-wrap gap-2', className)}>
+      {fichas}
     </View>
   );
 }
