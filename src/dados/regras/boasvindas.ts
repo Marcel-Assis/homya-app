@@ -158,6 +158,9 @@ export type CtxPassos = {
   habitos: boolean;
   tem: { tarefas: boolean; compras: boolean; contas: boolean; gastos: boolean; agenda: boolean; habito: boolean; juntar: boolean; meta?: boolean };
 };
+/* os Primeiros passos dispensados ou terminados, na conta (user_state.guide_done, pelo useDicas): não voltam em nenhum aparelho */
+export const PASSOS_FORA = 'passosfora';
+
 export function primeirosPassos(metas: Meta[], c: CtxPassos): PrimeiroPasso[] {
   const vale = (k: Meta) =>
     (!['contas', 'gastos', 'juntar'].includes(k) || c.dinheiro) && (k !== 'mercado' || c.compras) && (k !== 'cuidar' || c.habitos) && (k !== 'dividir' || !c.sozinho);

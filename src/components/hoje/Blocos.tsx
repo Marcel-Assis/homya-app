@@ -13,6 +13,7 @@ import { AcaoNoPe, Anel, Barra, Botao, Divisoria, FioDoAlto, Grupo, Icone, Linha
 import { avisosNoAparelho, useAvisos } from '@/dados/avisos';
 import { useCtxCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
+import { useDicas } from '@/dados/dicas';
 import { chamarFuncao, gravarLinha } from '@/dados/fila';
 import { usePerfil } from '@/dados/perfil';
 import { usePremio } from '@/dados/premios';
@@ -22,14 +23,14 @@ import { mostraAmanha, montarAmanha } from '@/dados/regras/amanha';
 import { ehMinha } from '@/dados/regras/hoje';
 import { permDe } from '@/dados/regras/acesso';
 import { ehHabito } from '@/dados/regras/habitos/base';
-import { primeirosPassos, type Meta, type PrimeiroPasso } from '@/dados/regras/boasvindas';
+import { PASSOS_FORA, primeirosPassos, type Meta, type PrimeiroPasso } from '@/dados/regras/boasvindas';
 import { chaveMetas } from '@/dados/boasvindas';
 import { faltaEmTarefas, haQuanto, inicioDaSemana, jogoComecou, naCasa, nomeDaLiga, placar, tarefasQueFaltam } from '@/dados/regras/casa';
 import { useLugarNaLiga } from '@/dados/liga';
 import { semanaPassada } from '@/dados/regras/pontos';
 import { useSequencia } from '@/dados/pontos';
 import { useSino } from '@/components/SinoCtx';
-import { novaEtapa, paraMarcar, progressoDaTrilha, ROTA_DO_PASSO, STEP_BORDER, trilha, type AcaoPasso } from '@/dados/regras/passo';
+import { novaEtapa, paraMarcar, PP_FECHADO, PP_FIM, progressoDaTrilha, ROTA_DO_PASSO, STEP_BORDER, trilha, type AcaoPasso } from '@/dados/regras/passo';
 import { BLOCOS_HOJE, DENTRO_DO_HOJE } from '@/dados/regras/telas';
 import { useTela } from '@/dados/telas';
 import { gravar, ler } from '@/lib/guardado';
@@ -85,13 +86,17 @@ export function BlocoAmanha() {
 
 /* ---------- Primeiros passos (casa nova neste aparelho): até 3, das respostas do começo, logo abaixo do resumo do dia ----------
    Somem ao completar os 3 (uma vez feitos, não voltam) ou no Dispensar, nunca por tempo. Enquanto aparecem, o Próximo passo e a
-   linha da casa esperam (welcomeOn do PWA: não há o que medir ainda) */
+   linha da casa esperam (welcomeOn do PWA: não há o que medir ainda).
+   O Dispensar e o fim ficam também na conta (a chave PASSOS_FORA, pelo useDicas): antes só no aparelho, e o bloco voltava quando o
+   navegador limpava o guardado ou noutro aparelho (Gus, 02/11). Até a conta e o aparelho serem lidos, nada aparece (sem piscar) */
+
 export function usePrimeirosPassos() {
   const { dados, eu, casaId } = useDados();
   const kM = casaId ? chaveMetas(casaId) : '',
     kV = `homya-boasvindas-${casaId}`;
   const [metas, setMetas] = useState<Meta[] | null>(null);
   const [visto, setVisto] = useState(true);
+  const dicas = useDicas();
   useEffect(() => {
     if (!casaId) return;
     ler<Meta[] | null>(kM, null).then(setMetas);
@@ -120,11 +125,13 @@ export function usePrimeirosPassos() {
   }, [metas, eu, dados]);
   const todos = xs.length > 0 && xs.every(x => x.feito);
   /* feito uma vez, não volta: apagar a tarefa depois não reabre os passos */
+  const naConta = !dicas.mostra(PASSOS_FORA);
+  const { marcar } = dicas;
   useEffect(() => {
-    if (todos && !visto) (setVisto(true), gravar(kV, true));
-  }, [todos, visto, kV]);
-  const dispensar = () => (setVisto(true), gravar(kV, true));
-  return visto || !xs.length || todos ? null : { xs, dispensar };
+    if (todos && !visto) (setVisto(true), gravar(kV, true), marcar(PASSOS_FORA));
+  }, [todos, visto, kV, marcar]);
+  const dispensar = () => (setVisto(true), gravar(kV, true), marcar(PASSOS_FORA));
+  return visto || naConta || !xs.length || todos ? null : { xs, dispensar };
 }
 
 export function PrimeirosPassos({ p }: { p: { xs: PrimeiroPasso[]; dispensar: () => void } }) {
@@ -340,11 +347,18 @@ export function ProximoPasso() {
   const abrirAnotar = useAbrirAnotar();
   const router = useRouter();
   const aviso = useAviso();
-  /* esconder (o X) e a comemoração vista ficam no aparelho, como no PWA */
+  /* esconder fica no aparelho e na conta (PP_FECHADO); o fim da trilha também vai para a conta (PP_FIM): o "Próximos passos
+     concluídos" aparece uma vez só, na hora em que o último passo é feito, e nunca mais (Gus, 02/11: voltava de vez em quando,
+     porque o visto morava só no aparelho e piscava enquanto era lido) */
   const kEsc = `homya-pp-${casaId}`,
     kCel = `homya-pp-cel2-${casaId}`;
   const [escondido, setEscondido] = useState<boolean | null>(null);
   const [celVista, setCelVista] = useState(false);
+  const [acabouAgora, setAcabouAgora] = useState(false);
+  const dicas = useDicas();
+  const fechadoNaConta = !dicas.mostra(PP_FECHADO),
+    fimNaConta = !dicas.mostra(PP_FIM),
+    marcarVisto = dicas.marcar;
   useEffect(() => {
     ler<boolean>(kEsc, false).then(setEscondido);
     ler<boolean>(kCel, false).then(setCelVista);
@@ -383,25 +397,34 @@ export function ProximoPasso() {
     if (!etapa || !eu || !casaId) return;
     mudar(d => ({ ...d, membros: d.membros.map(m => (m.user_id === eu ? { ...m, steps_stage: etapa } : m)) }));
     gravarLinha('members', { user_id: eu, household_id: casaId }, { patch: { steps_stage: etapa } }, casaId);
+    if (fimNaConta) return;
+    marcarVisto(PP_FIM);
+    setAcabouAgora(true);
     aviso('Próximos passos concluídos! Borda Estreia liberada.');
-  }, [etapa, eu, casaId, mudar, aviso]);
+  }, [etapa, eu, casaId, mudar, aviso, fimNaConta, marcarVisto]);
+  /* quem já terminou antes desta versão: o fim vai para a conta sem comemorar de novo */
+  const terminou = (eus?.steps_stage || 0) >= 2;
+  useEffect(() => {
+    if (terminou && doBanco && !fimNaConta && !acabouAgora) marcarVisto(PP_FIM);
+  }, [terminou, doBanco, fimNaConta, acabouAgora, marcarVisto]);
 
-  if (escondido !== false || !eus) return null;
+  if (escondido !== false || fechadoNaConta || !eus) return null;
   const marcar = (id: string) => {
     if (guias.includes(id) || !casaId) return;
     mudar(d => ({ ...d, perfil: { ...d.perfil, guias: [...(d.perfil.guias || []), id] } }));
     chamarFuncao('mark_guide_done', { p_id: id }, casaId);
   };
-  const esconder = (k: string, set: (v: boolean) => void) => {
+  const esconder = (k: string, set: (v: boolean) => void, chave: string) => {
     set(true);
     gravar(k, true);
+    marcarVisto(chave);
   };
   const cabeca = (titulo: string) => (
     <Divisoria titulo={titulo} />
   );
 
-  if ((eus.steps_stage || 0) >= 2) {
-    if (celVista) return null;
+  if (terminou) {
+    if (celVista || !acabouAgora) return null;
     const usando = eus.border === STEP_BORDER;
     return (
       <View className="mb-6">
@@ -417,7 +440,7 @@ export function ProximoPasso() {
           </View>
           {usando ? null : <Botao titulo="Usar borda" pequeno tipo="contorno" onPress={() => (usarBorda(STEP_BORDER), aviso('Borda Estreia no seu avatar'))} />}
         </View>
-        <AcaoNoPe titulo="Fechar" aoTocar={() => esconder(kCel, setCelVista)} />
+        <AcaoNoPe titulo="Fechar" aoTocar={() => esconder(kCel, setCelVista, PP_FIM)} />
       </View>
     );
   }
@@ -454,7 +477,7 @@ export function ProximoPasso() {
           <Botao titulo="Me mostre" pequeno tipo="contorno" onPress={() => mostrar(prox.acao)} />
         </View>
       </View>
-      <AcaoNoPe titulo="Esconder o próximo passo" aoTocar={() => esconder(kEsc, setEscondido)} />
+      <AcaoNoPe titulo="Esconder o próximo passo" aoTocar={() => esconder(kEsc, setEscondido, PP_FECHADO)} />
       {/* o passo vale ao fechar a Aparência: marcado ao abrir, o último passo fechava a trilha e a janela sumia junto */}
     </View>
   );

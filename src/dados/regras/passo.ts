@@ -55,6 +55,10 @@ export const ROTA_DO_PASSO: Partial<Record<AcaoPasso, string>> = {
   habito: '/eu',
 };
 
+/* vistos na conta (user_state.guide_done, pelo useDicas): o Próximo passo escondido e o fim da trilha já comemorado */
+export const PP_FECHADO = 'ppfechado';
+export const PP_FIM = 'ppfim';
+
 /* os passos feitos agora que ainda não estão na conta (para marcar uma vez, com mark_guide_done) */
 /* o progresso conta a casa criada como o primeiro passo feito (é um passo de verdade: quem chega aqui já criou ou entrou numa casa) */
 export const progressoDaTrilha = (xs: Passo[]) => ({ feitos: xs.filter(x => x.feito).length + 1, total: xs.length + 1 });
