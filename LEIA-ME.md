@@ -311,7 +311,7 @@ gasta o token, e o teste volta novo depois de cada envio.
 
 Na primeira vez que a pessoa abre **Pessoal, Casa, Dinheiro ou Compras**, abre a janela "Como funciona" por cima da seção (a seção
 aparece escurecida atrás, para ninguém achar que já é a tela; Gus 02/11), com 3 passos que deslizam para os lados (Voltar e
-Próximo à vista, o passo no alto: "Pessoal · 1 de 3", e o X). Cada passo traz o título, uma frase e, embaixo, um quadro tracejado
+Próximo à vista, o passo no alto: "Pessoal · 1 de 3", e o X). Cada passo traz o título, uma frase e, embaixo, um quadro cinza
 "Exemplo" feito das peças de verdade (o cartão padrão, a capa, a linha de item) com dados de mentira; o último leva ao primeiro passo da
 seção ("Criar o primeiro hábito", "Adicionar a primeira conta", "Convidar quem mora com você") ou "Agora não".
 Aparece uma vez só: a chave (`pveu`, `pvcasa`, `pvdin`, `pvcompras`) vai para a conta (`perfil.guias`, a mesma lista das dicas,

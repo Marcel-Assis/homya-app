@@ -5,7 +5,7 @@
    moram em components/previas.
    Para não parecer a tela da seção (Gus 02/11: um usuário leigo achou que já era a seção), ela é uma janela por cima:
    a seção de verdade aparece escurecida atrás, no alto; a folha tem a alça de arrastar, o título "Como funciona" com o X
-   e o passo ("Pessoal · 1 de 3"); a explicação vem antes do exemplo, e o exemplo fica num quadro tracejado com a etiqueta
+   e o passo ("Pessoal · 1 de 3"); a explicação vem antes do exemplo, e o exemplo fica num quadro cinza com a etiqueta
    "Exemplo", como uma miniatura. Voltar e Próximo lado a lado, como num passo a passo. */
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
@@ -158,10 +158,10 @@ export function Previa({ aberta, secao, paginas, acao, aoFechar }: Props) {
   );
 }
 
-/* o quadro do exemplo: uma miniatura de borda tracejada, com a etiqueta "Exemplo" no alto; não se toca */
+/* o quadro do exemplo: uma miniatura no fundo cinza, com a etiqueta "Exemplo" no alto; não se toca */
 function Palco({ children }: { children: ReactNode }) {
   return (
-    <View className="overflow-hidden rounded-xl border-2 border-dashed border-input bg-muted p-3" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View className="overflow-hidden rounded-xl bg-muted p-3" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <View className="mb-3 flex-row items-center gap-1.5 self-start rounded-full bg-background px-2.5 py-1">
         <Icone icone={Eye} tamanho={14} cor="muted-foreground" />
         <Texto estilo="rotulo" tom="suave">
