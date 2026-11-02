@@ -24,7 +24,7 @@ import {
   sequencia,
   type Missao,
 } from './regras/pontos';
-import { supabase } from './supabase';
+import { solto, supabase, type Funcao } from './supabase';
 
 const erroDe = (e: unknown) => (e && typeof e === 'object' && 'message' in e ? String((e as { message: string }).message) : '');
 const SEM_REDE = 'Sem internet: tente de novo quando a conexão voltar.';
@@ -159,8 +159,8 @@ export function useLoja(ligada = true) {
   const L = loja?.casa === casaId ? loja : null;
   /* cada ação espera o banco (o saldo é conferido lá) e lê a loja de novo; devolve o erro em uma frase, ou null */
   const rpc = useCallback(
-    async (fn: string, args: Record<string, unknown>): Promise<{ erro: string | null; data?: unknown }> => {
-      const r = await supabase.rpc(fn, args).then(
+    async (fn: Funcao, args: Record<string, unknown>): Promise<{ erro: string | null; data?: unknown }> => {
+      const r = await solto.rpc(fn, args).then(
         x => x,
         () => ({ data: null, error: { message: SEM_REDE } }),
       );

@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { ler, gravar } from '@/lib/guardado';
 import type { Cotacao } from './regras/dinheiro';
-import { supabase } from './supabase';
+import { solto } from './supabase';
 
 const CHAVE = 'homya-fx', VALIDADE = 6 * 3600e3, DIA = 864e5, API = 'https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL';
 type Guardada = { USD?: number; EUR?: number; at: number };
@@ -37,7 +37,7 @@ export function useCotacao(casa: DaCasa, precisa: boolean) {
         setLoc(novo);
         gravar(CHAVE, novo);
         // guarda na casa (o banco também só aceita a cada 6 horas); se falhar, fica só no aparelho
-        supabase.rpc('set_house_fx', { p_usd: novo.USD ?? null, p_eur: novo.EUR ?? null }).then(() => {}, () => {});
+        solto.rpc('set_house_fx', { p_usd: novo.USD ?? null, p_eur: novo.EUR ?? null }).then(() => {}, () => {});
       } catch {
         // sem internet: fica a última
       }

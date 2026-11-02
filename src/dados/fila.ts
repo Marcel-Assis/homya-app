@@ -4,7 +4,7 @@
 import NetInfo from '@react-native-community/netinfo';
 
 import { ler, gravar } from '@/lib/guardado';
-import { supabase } from './supabase';
+import { solto, type Funcao, type Tabela } from './supabase';
 import { desfecho, ehRpc, enfileirar, esperaDaFila, type Linha, type Op } from './fila-regras';
 import { tabelasDaOp } from './regras/leitura';
 
@@ -56,13 +56,13 @@ export async function carregarFila(id: string | null) {
 }
 
 /* up: a inserção que troca a linha que já existe (as colunas da chave única, como em shop_eans: "household_id,ean") */
-export function gravarLinha(t: string, m: Linha, op: { ins?: Linha; patch?: Linha; del?: true; up?: string }, casa: string | null) {
+export function gravarLinha(t: Tabela, m: Linha, op: { ins?: Linha; patch?: Linha; del?: true; up?: string }, casa: string | null) {
   log = enfileirar(log, { t, m, ...op, casa, em: new Date().toISOString() });
   salvar();
   agendar();
 }
 
-export function chamarFuncao(rpc: string, args: Linha, casa: string | null, extra: { cid?: string } = {}) {
+export function chamarFuncao(rpc: Funcao, args: Linha, casa: string | null, extra: { cid?: string } = {}) {
   log = enfileirar(log, { rpc, args, casa, em: new Date().toISOString(), ...extra });
   salvar();
   agendar();
@@ -104,10 +104,10 @@ function agendar(ms = 600) {
 
 async function mandar(op: Op) {
   if (ehRpc(op)) {
-    const q = supabase.rpc(op.rpc, op.args);
+    const q = solto.rpc(op.rpc, op.args);
     return op.casa ? q.setHeader('x-casa', op.casa) : q;
   }
-  const tab = supabase.from(op.t);
+  const tab = solto.from(op.t);
   let q;
   if (op.ins) q = op.up ? tab.upsert({ ...op.ins, ...op.m }, { onConflict: op.up }) : tab.insert({ ...op.ins, ...op.m });
   else if (op.del) q = tab.delete().match(op.m);

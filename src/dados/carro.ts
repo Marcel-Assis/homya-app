@@ -6,6 +6,7 @@ import { useCallback } from 'react';
 import { hojeStr } from '@/lib/datas';
 import { useDados, type TudoDaCasa } from './dados';
 import { gravarLinha, novoId } from './fila';
+import type { Tabela } from './supabase';
 import { historico, type Abastecimento, type Carro, type ItemCarro, type Vez } from './regras/carro';
 
 const sem = <T extends Record<string, unknown>>(o: T, ...ks: string[]) => Object.fromEntries(Object.entries(o).filter(([k]) => !ks.includes(k)));
@@ -19,7 +20,7 @@ export function useCarro() {
 
   /* mudar uma linha da cópia e do banco, com o Desfazer que volta os campos de antes */
   const mudarLinha = useCallback(
-    <K extends 'carros' | 'abastecimentos' | 'itensCarro'>(lista: K, tabela: string, x: TudoDaCasa[K][number], patch: Record<string, unknown>) => {
+    <K extends 'carros' | 'abastecimentos' | 'itensCarro'>(lista: K, tabela: Tabela, x: TudoDaCasa[K][number], patch: Record<string, unknown>) => {
       if (!casaId) return () => {};
       const antes = Object.fromEntries(
         Object.keys(patch)

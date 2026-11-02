@@ -1,6 +1,6 @@
 /* O painel de Cotações das Análises (fxLoad do PWA): o ouro vem por onça e vira por grama; sem dólar nem euro, nada. */
 jest.mock('@/lib/guardado', () => ({ ler: async () => null, gravar: async () => true }));
-jest.mock('@/dados/supabase', () => ({ supabase: {} }));
+jest.mock('@/dados/supabase', () => ({ supabase: {}, solto: {} }));
 import { lerPainel } from '../src/dados/cotacao';
 
 test('lê a resposta da cotação', () => {

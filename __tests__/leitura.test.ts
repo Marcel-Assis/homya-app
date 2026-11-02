@@ -10,7 +10,7 @@ const join = (...ps: string[]) => ps.join('/');
 
 import { ehEco, mesmoValor, partesDe, partesQueMudaram, RPC_TABELAS, SEM_CONTADOR, TABELA_PARTES, tabelasDaOp, TODAS_AS_PARTES } from '../src/dados/regras/leitura';
 
-jest.mock('../src/dados/supabase', () => ({ supabase: {} }));
+jest.mock('../src/dados/supabase', () => ({ supabase: {}, solto: {} }));
 const { PARTES, LISTA_DA_TABELA } = jest.requireActual('../src/dados/partes') as typeof import('../src/dados/partes');
 
 describe('partes', () => {

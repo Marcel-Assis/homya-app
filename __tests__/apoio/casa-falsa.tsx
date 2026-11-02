@@ -81,17 +81,14 @@ jest.mock('../../src/dados/supabase', () => {
     on: (_: string, o: { table?: string; filter?: string }) => (mockEstado.canais.push(o), canal),
     subscribe: () => canal,
   };
-  return {
-    configurado: true,
-    definirCasaDoAparelho: () => {},
-    supabase: {
+  const supabase = {
       from: consulta,
       rpc: () => Promise.resolve({ data: null, error: null }),
       channel: () => canal,
       removeChannel: () => {},
       auth: { getSession: async () => ({ data: { session: null } }) },
-    },
   };
+  return { configurado: true, definirCasaDoAparelho: () => {}, supabase, solto: supabase };
 });
 
 jest.mock('../../src/dados/sessao', () => ({
