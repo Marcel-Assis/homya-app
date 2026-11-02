@@ -74,8 +74,7 @@ export function LinhasDiaHora({
               value={horas.includes(hora) ? '' : hora}
               onChangeText={aoHora}
               placeholder="Como 20:30"
-              keyboardType="numbers-and-punctuation"
-              maxLength={5}
+              mascara="hora"
               erro={erro}
               autoFocus
             />

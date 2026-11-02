@@ -225,8 +225,7 @@ export function FormDieta({
                     value={m.at}
                     onChangeText={(t) => refeicao(i, { at: t })}
                     placeholder={HORA_SUGERIDA[i] ?? '12:00'}
-                    keyboardType="numbers-and-punctuation"
-                    maxLength={5}
+                    mascara="hora"
                   />
                 </View>
               </View>
@@ -433,8 +432,7 @@ export function FormDieta({
                 rotulo="Peso (kg)"
                 value={f.kg}
                 onChangeText={(t) => mudar("kg", t)}
-                keyboardType="decimal-pad"
-                maxLength={5}
+                mascara="decimal"
                 erro={erro?.campo === "kg" ? erro.frase : null}
               />
             </View>
@@ -501,7 +499,7 @@ export function FormDieta({
             rotulo="Outro valor (R$)"
             value={f.bud}
             onChangeText={(t) => mudar("bud", t)}
-            keyboardType="decimal-pad"
+            mascara="decimal"
             placeholder="0,00"
             erro={erro?.campo === "bud" ? erro.frase : null}
           />

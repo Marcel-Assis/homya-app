@@ -717,8 +717,7 @@ function JanelaEditar({ m, aberta, aoFechar, aoExcluir }: { m: Habito; aberta: b
                 value={f.data}
                 onChangeText={data => (setF(x => ({ ...x, data })), setErroData(undefined))}
                 placeholder="Ex.: 15/07/2027"
-                keyboardType="numbers-and-punctuation"
-                maxLength={10}
+                mascara="data"
                 autoFocus
                 erro={erroData}
               />

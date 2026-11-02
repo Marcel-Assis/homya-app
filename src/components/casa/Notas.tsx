@@ -726,8 +726,7 @@ function Secao({
             limpar();
           }}
           placeholder="10/03/2027"
-          keyboardType="numbers-and-punctuation"
-          maxLength={10}
+          mascara="data"
           autoFocus
           erro={erro?.k === 'vence' ? erro.m : null}
         />

@@ -350,7 +350,7 @@ function FormDaConta({
         rotulo={`${repete === 'p' ? 'Valor de cada parcela' : varia ? 'Valor de costume' : 'Valor'} (${moedaVale && moeda ? MOEDAS[moeda] : 'R$'})${varia && repete !== 'p' ? ', se souber' : ''}`}
         value={valor}
         onChangeText={v => (setValor(v), setErros(x => ({ ...x, valor: undefined })))}
-        keyboardType="decimal-pad"
+        mascara="decimal"
         placeholder="0,00"
         erro={erros.valor}
         aviso={!erros.valor && (lerValor(valor) ?? 99) < 5 && lerValor(valor) !== null ? 'Abaixo de R$ 5: confira a vírgula (180 é R$ 180,00; 1,80 é R$ 1,80).' : undefined}
@@ -634,7 +634,7 @@ function Pagar({ c, k, aoFechar, aoAbrirConta }: { c: Conta; k: string; aoFechar
         rotulo="Valor pago (R$)"
         value={valor}
         onChangeText={v => (setValor(v), setErro(null))}
-        keyboardType="decimal-pad"
+        mascara="decimal"
         placeholder={ant ? escrito(Number(ant.amount)) : '0,00'}
         selectTextOnFocus
         erro={erro}
@@ -1083,7 +1083,7 @@ function FormGasto({
         rotulo="Quanto (R$)"
         value={valor}
         onChangeText={x => (setValor(x), setErros(e => ({ ...e, valor: undefined })))}
-        keyboardType="decimal-pad"
+        mascara="decimal"
         placeholder="0,00"
         erro={erros.valor}
         aviso={erros.valor ? undefined : avisoPouco(valor)}
@@ -1148,8 +1148,7 @@ function FormGasto({
                   if (d) setDia(d);
                 }}
                 placeholder="Como 15/10"
-                keyboardType="numbers-and-punctuation"
-                maxLength={10}
+                mascara="data"
                 erro={erros.dia}
                 autoFocus
               />
@@ -1296,7 +1295,7 @@ function Renda({ mes, aoFechar }: { mes: string; aoFechar: () => void }) {
             rotulo={`Quanto entrou em ${nomeDoMes} (${simbolo(moeda)})`}
             value={doMes}
             onChangeText={v => (setDoMes(v), setErros(x => ({ ...x, doMes: undefined })))}
-            keyboardType="decimal-pad"
+            mascara="decimal"
             placeholder="0,00"
             autoFocus={!outroMes}
             erro={erros.doMes}
@@ -1313,7 +1312,7 @@ function Renda({ mes, aoFechar }: { mes: string; aoFechar: () => void }) {
         rotulo={`Quanto entra por mês (${simbolo(moeda)})`}
         value={valor}
         onChangeText={v => (setValor(v), setErros(x => ({ ...x, valor: undefined })))}
-        keyboardType="decimal-pad"
+        mascara="decimal"
         placeholder="0,00"
         erro={erros.valor}
         aviso={erros.valor ? undefined : avisoPouco(valor, simbolo(moeda))}
@@ -1357,7 +1356,7 @@ function Renda({ mes, aoFechar }: { mes: string; aoFechar: () => void }) {
               rotulo="Quanto você põe na casa (R$)"
               value={naCasa}
               onChangeText={v => (setNaCasa(v), setErros(x => ({ ...x, naCasa: undefined })))}
-              keyboardType="decimal-pad"
+              mascara="decimal"
               placeholder="0,00"
               erro={erros.naCasa}
             />
@@ -1434,7 +1433,7 @@ function Entrada({ x, mes, soEu0, bolso0, aoFechar }: { x: Extra | null; mes: st
         rotulo={`Quanto (${simbolo(moeda)})`}
         value={valor}
         onChangeText={v => (setValor(v), setErros(y => ({ ...y, valor: undefined })))}
-        keyboardType="decimal-pad"
+        mascara="decimal"
         placeholder="0,00"
         erro={erros.valor}
         aviso={!erros.valor && (lerValor(valor) ?? 99) < 5 && lerValor(valor) !== null ? 'Abaixo de 5: confira a vírgula (180 é 180,00; 1,80 é 1,80).' : undefined}
@@ -1572,7 +1571,7 @@ function CarroFeito({ it, aoFechar }: { it: ItemCarro; aoFechar: () => void }) {
         rotulo="Quanto custou (R$)"
         value={valor}
         onChangeText={v => (setValor(v), setErro(null))}
-        keyboardType="decimal-pad"
+        mascara="decimal"
         placeholder={ult ? escrito(ult) : '0,00'}
         erro={erro?.campo === 'valor' ? erro.frase : null}
       />

@@ -7,6 +7,8 @@
 import { createContext, useContext, useEffect, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { InputAccessoryView, Keyboard, Platform, Pressable, TextInput, View, type TextInputProps } from 'react-native';
 
+import { aplicarMascara, tamanhoDaMascara, tecladoDaMascara, type Mascara } from '@/lib/mascaras';
+
 import { Texto } from './Texto';
 
 const RAIZ = 'homya-concluir';
@@ -69,7 +71,27 @@ export function BarraDaJanela() {
 }
 
 /* o TextInput solto (fora do Campo: o campo do valor, o de anotar item, a busca) com o Concluir */
-export function EntradaDeTexto({ ref, ...p }: TextInputProps & { ref?: Ref<ComponentRef<typeof TextInput>> }) {
+export function EntradaDeTexto({ ref, mascara, ...p }: TextInputProps & { ref?: Ref<ComponentRef<typeof TextInput>>; mascara?: Mascara }) {
   const teclado = useTecladoProps(p.multiline);
-  return <TextInput ref={ref} {...teclado} {...p} />;
+  const m = useMascara(mascara, p.value, p.onChangeText);
+  return <TextInput ref={ref} {...teclado} {...p} {...m} />;
+}
+
+/* a máscara de um campo de número (src/lib/mascaras.ts): o teclado de números, o texto já com vírgula, dois-pontos ou barras.
+   Vai depois das props do campo e manda nelas (value, onChangeText, keyboardType, maxLength) */
+export function useMascara(m: Mascara | undefined, value: string | undefined, aoMudar: ((t: string) => void) | undefined): Partial<TextInputProps> {
+  const [livre, setLivre] = useState(false);
+  if (!m) return {};
+  const atual = value ?? '';
+  return {
+    value: atual,
+    keyboardType: tecladoDaMascara(m),
+    inputMode: m === 'decimal' ? 'decimal' : 'numeric',
+    maxLength: tamanhoDaMascara(m),
+    onChangeText: t => {
+      const r = aplicarMascara(m, atual, t, atual ? livre : false);
+      if (r.livre !== livre) setLivre(r.livre);
+      aoMudar?.(r.texto);
+    },
+  };
 }

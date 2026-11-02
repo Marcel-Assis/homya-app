@@ -102,7 +102,7 @@ function Dia({ abrir, pronto }: { abrir: (p: PagMercado) => void; pronto: () => 
         </>
       )}
       <Erro frase={erro.dia} />
-      <Campo rotulo="Hora (opcional)" value={hora} onChangeText={v => (setHora(v), setErro({}))} placeholder="18:30" keyboardType="numbers-and-punctuation" maxLength={5} erro={erro.hora} />
+      <Campo rotulo="Hora (opcional)" value={hora} onChangeText={v => (setHora(v), setErro({}))} placeholder="18:30" mascara="hora" erro={erro.hora} />
       <Texto estilo="detalhe" tom="suave" className="-mt-1 mb-5 px-2">
         {rep
           ? `Fica guardado: depois de cada compra, o app já marca a próxima${prox ? `, a começar por ${quandoMercado(prox, null, hoje).toLowerCase()}` : ''}.`

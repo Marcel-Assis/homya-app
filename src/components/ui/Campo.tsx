@@ -5,9 +5,10 @@ import type { ComponentRef, ReactNode, Ref } from 'react';
 import { TextInput, View, type TextInputProps } from 'react-native';
 
 import { cn } from '@/lib/cn';
+import type { Mascara } from '@/lib/mascaras';
 import { useTema } from '@/tema/TemaProvider';
 import { Texto } from './Texto';
-import { useTecladoProps } from './Teclado';
+import { useMascara, useTecladoProps } from './Teclado';
 
 export type CampoRef = ComponentRef<typeof TextInput>;
 type Props = TextInputProps & {
@@ -17,11 +18,14 @@ type Props = TextInputProps & {
   dica?: string;
   direita?: ReactNode;
   ref?: Ref<CampoRef>;
+  /* número com vírgula, tempo, hora ou data: só algarismos, no teclado de números (src/lib/mascaras.ts) */
+  mascara?: Mascara;
 };
 
-export function Campo({ rotulo, erro, aviso, dica, direita, className, ref, ...p }: Props) {
+export function Campo({ rotulo, erro, aviso, dica, direita, className, ref, mascara, ...p }: Props) {
   const { cores } = useTema();
   const teclado = useTecladoProps(p.multiline);
+  const m = useMascara(mascara, p.value, p.onChangeText);
   return (
     <View className="mb-4">
       <Texto estilo="rotulo" tom="suave" className="mb-2 ml-2 normal-case tracking-normal">
@@ -34,6 +38,7 @@ export function Campo({ rotulo, erro, aviso, dica, direita, className, ref, ...p
           placeholderTextColor={cores.exemplo}
           {...teclado}
           {...p}
+          {...m}
           className={cn(
             'min-h-[52px] rounded-full border bg-card outline-none px-5 py-3 font-regular text-corpo text-foreground',
             erro ? 'border-destructive' : 'border-input focus:border-ring',

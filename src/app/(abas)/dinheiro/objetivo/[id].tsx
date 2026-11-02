@@ -163,7 +163,7 @@ function PaginaObjetivo() {
                       rotulo={divida ? 'Simular: se pagar por mês (R$)' : 'Simular: se guardar por mês (R$)'}
                       value={simula}
                       onChangeText={setSimula}
-                      keyboardType="decimal-pad"
+                      mascara="decimal"
                       placeholder={chega ? chega.porMes.toFixed(2).replace('.', ',') : '200,00'}
                     />
                   </>
