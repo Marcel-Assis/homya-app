@@ -1,6 +1,6 @@
 /* As ligas entre casas, sem tela e sem rede (testado em __tests__/liga-mensal.test.ts). A temporada é o mês (Gus, 01/11): a liga
    da casa sai da média de pontos por morador que pontuou no mês e sobe na hora em que passa da marca; ninguém cai durante o mês e,
-   no dia 1, todas as casas voltam para o Bronze (close_house_month, v169). O banco calcula a média e as posições (house_ranking);
+   no dia 1, todas as casas voltam para o Bronze (close_house_month, v169). O banco calcula a média e as posições num ranking só, com todas as casas (house_ranking, v175);
    aqui ficam só as contas de leitura: quanto falta para a próxima liga, a frase do cartão, a dica e a trilha. */
 import { LIGAS, nomeDaLiga } from './casa';
 
@@ -15,7 +15,7 @@ export const MARCAS = [0, 40, 100, 180, 280, 400, 540, 700, 850, 1000];
    iguais em todas as paletas */
 export const corDaLiga = (i: number) => `liga-${Math.max(0, Math.min(LIGAS.length - 1, i))}` as `liga-${0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}`;
 
-/* uma casa da mesma liga no mês (house_ranking.rows) */
+/* uma casa do ranking do mês (house_ranking.rows), com a liga dela em lg */
 export type CasaNaLiga = {
   pos: number;
   id: string;
@@ -113,16 +113,26 @@ export function dicaDaLiga(D: Ranking) {
   return `A casa tem ${pts} pts por morador neste mês. Mais ${z.falta} e ela chega à ${nomeDaLiga(z.prox)}.`;
 }
 
-/* as casas da mesma liga no mês, numa lista só (sem zonas: subir depende só dos pontos). perto: só a vizinhança (2 acima e 2 abaixo) */
-export type Zona = { k: 'liga'; texto: string; casas: CasaNaLiga[] };
+/* (Gus, 02/11) um ranking só, com todas as casas do mês, cada uma com a liga (o elo) a que chegou pelos pontos: o ranking aparece
+   sempre, sem depender de outra casa estar na mesma liga. perto: com mais de 7 casas e a sua abaixo do 5º lugar, o topo (os 3
+   primeiros) e a vizinhança (2 acima e 2 abaixo), em dois grupos */
+export type Zona = { k: 'topo' | 'perto' | 'todas'; texto: string; casas: CasaNaLiga[] };
 export function zonas(D: Ranking, perto = false): Zona[] {
   const rows = D.rows || [],
-    me = minhaCasa(D);
-  const ve = (r: CasaNaLiga) => !perto || !me || rows.length <= 7 || Math.abs(r.pos - me.pos) <= 2;
-  const casas = rows.filter(ve);
-  return casas.length ? [{ k: 'liga', texto: `Na Liga ${nomeDaLiga(D.league)} neste mês`, casas }] : [];
+    me = minhaCasa(D),
+    n = D.houses || rows.length;
+  if (!rows.length) return [];
+  const titulo = `Ranking do mês · ${n} ${n === 1 ? 'casa' : 'casas'}`;
+  if (!perto || !me || rows.length <= 7 || me.pos <= 5) {
+    const casas = perto && me && me.pos <= 5 ? rows.filter(r => r.pos <= Math.max(7, me.pos + 2)) : rows;
+    return [{ k: 'todas', texto: titulo, casas }];
+  }
+  return [
+    { k: 'topo', texto: titulo, casas: rows.filter(r => r.pos <= 3) },
+    { k: 'perto', texto: 'Perto da sua casa', casas: rows.filter(r => r.pos > 3 && Math.abs(r.pos - me.pos) <= 2) },
+  ];
 }
-/* a lista abre na vizinhança quando a liga tem mais de 7 casas */
+/* a lista abre no topo e na vizinhança quando o ranking tem mais de 7 casas */
 export const listaCurta = (D: Ranking) => !!minhaCasa(D) && (D.rows || []).length > 7;
 
 /* a janela Ligas: cada liga, da Lenda ao Bronze, com a marca e o estado no mês */
@@ -168,7 +178,7 @@ export function rival(D: Ranking | null): { casa: CasaNaLiga; falta: number } | 
 export type ResultadoDoMes = { month: string; league: number; pos: number | null; houses: number | null; pts: number };
 export function textoDoMes(r: ResultadoDoMes, nomeDoMes: string): [string, string] {
   const nome = r.league >= LIGA_TOPO ? 'Lenda' : `Liga ${nomeDaLiga(r.league)}`;
-  const lugar = r.pos && (r.houses ?? 0) >= 2 ? `Terminou em ${r.pos}º entre ${r.houses} casas da liga, com ${r.pts} pts por morador.` : `Foram ${r.pts} pts por morador.`;
+  const lugar = r.pos && (r.houses ?? 0) >= 2 ? `Terminou em ${r.pos}º entre ${r.houses} casas, com ${r.pts} pts por morador.` : `Foram ${r.pts} pts por morador.`;
   return [`Em ${nomeDoMes}, a casa chegou à ${nome}`, `${lugar} A temporada recomeçou e todas as casas voltaram para o Bronze: dá para chegar à Lenda de novo até o fim do mês.`];
 }
 

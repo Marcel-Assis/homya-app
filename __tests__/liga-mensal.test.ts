@@ -57,8 +57,23 @@ test('a dica fala da marca e do reset', () => {
 test('as casas da liga numa lista só, sem zona de queda', () => {
   const z = zonas(R());
   expect(z).toHaveLength(1);
-  expect(z[0].texto).toBe('Na Liga Ouro neste mês');
+  expect(z[0].texto).toBe('Ranking do mês · 3 casas');
   expect(z[0].casas.map(r => r.pos)).toEqual([1, 2, 3]);
+});
+
+test('(Gus, 02/11) um ranking só: casas de ligas diferentes na mesma lista; longo, o topo e a vizinhança', () => {
+  const lg = (p: number) => (p <= 2 ? 5 : p <= 6 ? 3 : 1);
+  const rows = Array.from({ length: 14 }, (_, i) => ({ ...casa(i + 1, 500 - i * 30, i + 1 === 10), lg: lg(i + 1) }));
+  const D = R({ rows, houses: 14 });
+  expect(zonas(D)[0].casas.map(r => r.lg)).toEqual(rows.map(r => r.lg));
+  const z = zonas(D, true);
+  expect(z.map(x => x.k)).toEqual(['topo', 'perto']);
+  expect(z[0].texto).toBe('Ranking do mês · 14 casas');
+  expect(z[0].casas.map(r => r.pos)).toEqual([1, 2, 3]);
+  expect(z[1].casas.map(r => r.pos)).toEqual([8, 9, 10, 11, 12]);
+  // a sua casa no topo: um grupo só, até 2 abaixo dela (no mínimo 7)
+  const alto = R({ rows: rows.map(r => ({ ...r, me: r.pos === 4 })), houses: 14 });
+  expect(zonas(alto, true).map(x => [x.k, x.casas.length])).toEqual([['todas', 7]]);
 });
 
 test('a trilha: as ligas do mês com a marca de cada uma', () => {
@@ -75,6 +90,6 @@ test('a trilha: as ligas do mês com a marca de cada uma', () => {
 test('o fechamento do mês', () => {
   const [t, f] = textoDoMes({ month: '2026-10-01', league: 5, pos: 2, houses: 6, pts: 420 }, 'outubro');
   expect(t).toBe('Em outubro, a casa chegou à Liga Rubi');
-  expect(f).toMatch(/^Terminou em 2º entre 6 casas da liga, com 420 pts por morador\./);
+  expect(f).toMatch(/^Terminou em 2º entre 6 casas, com 420 pts por morador\./);
   expect(textoDoMes({ month: '2026-10-01', league: 9, pos: null, houses: null, pts: 1010 }, 'outubro')[0]).toBe('Em outubro, a casa chegou à Lenda');
 });
