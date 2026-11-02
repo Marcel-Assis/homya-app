@@ -422,7 +422,6 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
         <>
           <Fichas
             rotulo="Dias da semana"
-            rolar
             opcoes={DIAS_FICHAS}
             valores={f.semana}
             aoTocar={d => {
@@ -433,7 +432,6 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
           <View className="h-2" />
           <Fichas<string>
             rotulo="Atalhos"
-            rolar
             opcoes={SEMANA_ATALHOS}
             valor={SEMANA_ATALHOS.find(([k]) => k === ordenado(f.semana))?.[0] ?? null}
             aoTocar={k => mudar({ semana: [...k].map(Number) })}

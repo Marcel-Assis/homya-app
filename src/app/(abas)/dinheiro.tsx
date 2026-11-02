@@ -322,7 +322,6 @@ export default function Dinheiro() {
             opcoes={filtros}
             valor={filtro}
             aoMudar={mudarFiltro}
-            rolar
             mais={dep ? undefined : { rotulo: 'Novo bolso', aoTocar: () => (setNovoBolso(true), setNovoGasto(true)) }}
           />
         </View>

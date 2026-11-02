@@ -1,6 +1,7 @@
 /* Fichas de um toque, em pílula (as sugestões, os dias da semana, o que pesou): uma escolha ou várias. A escolhida fica na cor do
-   botão principal e diz "selecionado" ao leitor de tela; mais de 4 opções quebram linha (o segmentado fica para 2 a 4). */
-import { Pressable, ScrollView, View } from 'react-native';
+   botão principal e diz "selecionado" ao leitor de tela. Sempre numa linha só, rolando para o lado de borda a borda (Gus 02/11:
+   quebrando linha, a pílula que sobrava ficava sozinha embaixo e parecia quebrada); o segmentado fica para 2 a 4 opções fixas. */
+import { Pressable, ScrollView } from 'react-native';
 import { Plus, SlidersHorizontal, type LucideIcon } from 'lucide-react-native';
 
 import { cn } from '@/lib/cn';
@@ -17,10 +18,8 @@ type Props<T extends string | number> = {
   className?: string;
   /* dentro de uma pílula do Grupo (o fundo já é o do cartão): a ficha solta fica no fundo da tela, para se ver */
   sobreCartao?: boolean;
-  /* numa linha só, rolando para o lado (os dias da semana, Gus 02/11): nada cai para a linha de baixo */
-  rolar?: boolean;
 };
-export function Fichas<T extends string | number>({ opcoes, valor, valores, aoTocar, rotulo, className, sobreCartao, rolar }: Props<T>) {
+export function Fichas<T extends string | number>({ opcoes, valor, valores, aoTocar, rotulo, className, sobreCartao }: Props<T>) {
   const varias = !!valores;
   const fichas = opcoes.map(([v, l]) => {
         const sel = varias ? valores!.includes(v) : valor === v;
@@ -30,27 +29,25 @@ export function Fichas<T extends string | number>({ opcoes, valor, valores, aoTo
             accessibilityRole={varias ? 'checkbox' : 'radio'}
             accessibilityState={varias ? { checked: sel } : { selected: sel }}
             onPress={() => aoTocar(v)}
-            className={cn('min-h-toque justify-center rounded-full border px-4', sel ? 'border-primary bg-secondary' : sobreCartao ? 'border-border bg-background active:bg-accent' : 'border-border bg-card active:bg-accent')}>
-            <Texto estilo="detalhe" className={sel ? 'font-semi text-secondary-foreground' : 'font-media'}>
+            className={cn('min-h-toque shrink-0 justify-center rounded-full border px-4', sel ? 'border-primary bg-secondary' : sobreCartao ? 'border-border bg-background active:bg-accent' : 'border-border bg-card active:bg-accent')}>
+            <Texto estilo="detalhe" numberOfLines={1} className={sel ? 'font-semi text-secondary-foreground' : 'font-media'}>
               {l}
             </Texto>
           </Pressable>
         );
       });
-  return rolar ? (
+  /* de borda a borda da tela (a margem de 16 px vai para dentro da rolagem); dentro de uma pílula do Grupo, fica no cartão */
+  return (
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
       accessibilityRole={varias ? undefined : 'radiogroup'}
       accessibilityLabel={rotulo}
-      className={cn('-mx-4', className)}
-      contentContainerClassName="gap-2 px-4">
+      className={cn('grow-0', !sobreCartao && '-mx-4', className)}
+      contentContainerClassName={cn('gap-2', !sobreCartao && 'px-4')}>
       {fichas}
     </ScrollView>
-  ) : (
-    <View accessibilityRole={varias ? undefined : 'radiogroup'} accessibilityLabel={rotulo} className={cn('flex-row flex-wrap gap-2', className)}>
-      {fichas}
-    </View>
   );
 }
 
@@ -61,15 +58,12 @@ export function FiltroFichas<T extends string>({
   valor,
   aoMudar,
   rotulo,
-  rolar,
   mais,
 }: {
   opcoes: [T, string][];
   valor: T;
   aoMudar: (v: T) => void;
   rotulo: string;
-  /* numa linha só, rolando para o lado (os bolsos de Dinheiro: Pessoal · Casa · Empresa… · Tudo) */
-  rolar?: boolean;
   /* um + redondo no fim da fileira, para criar mais uma opção (o bolso novo em Dinheiro); o nome vai no leitor de tela */
   mais?: { rotulo: string; aoTocar: () => void };
 }) {
@@ -82,8 +76,8 @@ export function FiltroFichas<T extends string>({
             accessibilityState={{ selected: sel }}
             hitSlop={{ top: 6, bottom: 6 }}
             onPress={() => aoMudar(v)}
-            className={cn('h-8 justify-center rounded-full border px-3', sel ? 'border-primary bg-secondary' : 'border-border bg-card active:bg-accent')}>
-            <Texto estilo="rotulo" className={cn('normal-case tracking-normal', sel ? 'font-semi text-secondary-foreground' : 'font-media text-foreground')}>
+            className={cn('h-8 shrink-0 justify-center rounded-full border px-3', sel ? 'border-primary bg-secondary' : 'border-border bg-card active:bg-accent')}>
+            <Texto estilo="rotulo" numberOfLines={1} className={cn('normal-case tracking-normal', sel ? 'font-semi text-secondary-foreground' : 'font-media text-foreground')}>
               {l}
             </Texto>
           </Pressable>
@@ -101,14 +95,11 @@ export function FiltroFichas<T extends string>({
         <Icone icone={Plus} tamanho={16} cor="destaque" />
       </Pressable>,
     );
-  return rolar ? (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="radiogroup" accessibilityLabel={rotulo} className="-mx-4" contentContainerClassName="gap-2 px-4 py-1.5">
+  /* sempre numa linha só, rolando para o lado (os bolsos de Dinheiro: Pessoal · Casa · Empresa… · Tudo; Gus 02/11) */
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="radiogroup" accessibilityLabel={rotulo} className="-mx-4 grow-0" contentContainerClassName="gap-2 px-4 py-1.5">
       {fichas}
     </ScrollView>
-  ) : (
-    <View accessibilityRole="radiogroup" accessibilityLabel={rotulo} className="flex-row flex-wrap gap-2">
-      {fichas}
-    </View>
   );
 }
 
