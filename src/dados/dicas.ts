@@ -1,6 +1,6 @@
 /* As dicas de uma vez e as prévias "Como funciona": se a pessoa ainda não viu (perfil.guias) e marcar como vista, na tela na hora,
    no aparelho e na conta pela fila. As regras ficam em src/dados/regras/dicas.ts.
-   A cópia no aparelho (Gus, 01/11: o Como funciona voltava toda vez): o banco guarda no máximo 40 chaves por pessoa e, cheio,
+   A cópia no aparelho (Gus, 01/11: o Como funciona voltava toda vez): o banco guarda no máximo 100 chaves por pessoa e, cheio,
    não grava a nova sem dar erro; a releitura do perfil trazia a lista sem ela e a prévia abria de novo. O que a pessoa fechou
    neste aparelho fica fechado mesmo que a conta não guarde (e sem casa ou sem internet também). */
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';

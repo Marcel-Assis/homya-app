@@ -1,7 +1,7 @@
 /* As dicas de uma vez (DicaUmaVez) e o "O que mudou" de quem vem do site (homya.app), sem tela e sem rede (testado em
    __tests__/dicas.test.ts). O visto fica na conta, na mesma lista dos passos do Próximo passo (user_state.guide_done, pelo
    mark_guide_done), então vale nos dois apps e em todo aparelho. O banco só aceita chave de 1 a 20 letras minúsculas e no máximo
-   40 por pessoa: use chaves curtas, como "dicacompras".
+   100 por pessoa (02/11): use chaves curtas, como "dicacompras".
    Quem fez as boas-vindas no app novo ganha a chave "novato" e nunca vê o que é só de quem já usava o site ("veterano"). */
 export const NOVATO = 'novato';
 export const O_QUE_MUDOU = 'novoapp';
@@ -19,7 +19,7 @@ export function mostraDica(chave: string, guias: string[], doBanco: boolean, so:
   return so === 'todos' || ehVeterano(guias);
 }
 
-/* as vistas da conta e as do aparelho juntas, sem repetir (a conta guarda no máximo 40; o aparelho guarda o resto) */
+/* as vistas da conta e as do aparelho juntas, sem repetir (a conta guarda no máximo 100; o aparelho guarda o resto) */
 export const juntarVistas = (daConta: string[], doAparelho: string[]) => [...new Set([...daConta, ...doAparelho])];
 
 /* o que mudou de lugar do site para o app novo: [o nome no site, onde ficou, a rota que leva até lá] */
