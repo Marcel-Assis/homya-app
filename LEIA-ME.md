@@ -26,7 +26,7 @@ O X esconde por 30 dias (7 no do ícone), neste aparelho. Regras em `src/dados/r
 
 ## O que já tem (fase 0)
 
-- Entrar com o cadastro de hoje: Apple e Google num toque, no alto (a sessão fica salva no aparelho), ou e-mail e senha; criar cadastro e esqueci a senha.
+- Entrar com o cadastro de hoje: Apple e Google num toque, no alto (a sessão fica salva no aparelho), ou e-mail e senha; criar cadastro e esqueci a senha. No alto, Criar cadastro · Já tenho cadastro (abre em Criar para quem nunca entrou no aparelho); o erro do outro caminho oferece o outro com o mesmo e-mail, e o cadastro com confirmação de e-mail mostra Confira o seu e-mail.
 - Escolher a casa quando a pessoa tem mais de uma (a escolha vale só neste aparelho, como no PWA).
 - As cinco abas do conceito novo: Agora, Eu, Compras, Dinheiro e Casa (as telas chegam nas próximas fases).
 - Eu: apelido, tema (Automático, Claro, Escuro) e as 6 cores, casa aberta e Sair.
