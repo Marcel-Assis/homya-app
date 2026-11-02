@@ -51,8 +51,8 @@ export function TemaProvider({ children }: { children: ReactNode }) {
   /* na web (homya.app instalado na tela inicial), a barra de status do celular segue o tema do app, não o do sistema:
      com o Escuro escolhido e o celular no claro, ela ficava branca sobre o app escuro (Gus, 01/11) */
   useEffect(() => {
-    if (Platform.OS === 'web' && typeof document !== 'undefined') corDaBarraDoSistema(cores.background);
-  }, [cores.background]);
+    if (Platform.OS === 'web' && typeof document !== 'undefined') corDaBarraDoSistema(cores.background, modo);
+  }, [cores.background, modo]);
   const valor = useMemo(
     () => ({ cores, modo, prefModo, paleta, cvd: 'off' as Daltonismo, setCvd, setPrefModo, setPaleta, estilo }),
     [cores, modo, prefModo, paleta, estilo],
@@ -65,8 +65,15 @@ export function TemaProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/* um theme-color só, com a cor do fundo do tema à vista (o index.html traz um por esquema, para o primeiro instante) */
-export function corDaBarraDoSistema(cor: string) {
+/* um theme-color só, com a cor do fundo do tema à vista (o index.html traz um por esquema, para o primeiro instante).
+   O iPhone mais novo ignora o theme-color e tira a cor da barra do fundo da própria página (html e body), que ficava
+   branco: por isso só as janelas, que cobrem a tela com o fundo delas, escureciam a barra (Gus, 01/11). Os dois levam
+   a cor do tema, e o color-scheme diz se o texto da barra vai claro ou escuro */
+export function corDaBarraDoSistema(cor: string, modo: Modo) {
+  for (const el of [document.documentElement, document.body]) {
+    el.style.backgroundColor = cor;
+    el.style.colorScheme = modo === 'escuro' ? 'dark' : 'light';
+  }
   const metas = Array.from(document.querySelectorAll('meta[name="theme-color"]'));
   const [meta, ...resto] = metas.length ? metas : [document.head.appendChild(document.createElement('meta'))];
   meta.setAttribute('name', 'theme-color');
