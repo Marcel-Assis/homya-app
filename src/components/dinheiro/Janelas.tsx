@@ -11,7 +11,10 @@ import { BarraDividida, Botao, Campo, CirculoDoItem, Escolha, FiltroFichas, Grup
 import { CONTA_MAX, GASTO_MAX, repeteDe, useDadosDinheiro, useDinheiro, type FormConta, type Repete } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { usePerfil } from '@/dados/perfil';
-import { fraseDoLimite } from '@/dados/regras/planos';
+import { fraseDoLimite, limite } from '@/dados/regras/planos';
+import { chaveProduto } from '@/dados/regras/anotar';
+import { router } from 'expo-router';
+import { useJanelaPlanos, useTravas } from '@/components/eu/Plus';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { lerValor } from '@/dados/regras/compras';
 import { avisoDoKm, kmAgora, carroDe, valorDoItem, type Carro, type ItemCarro } from '@/dados/regras/carro';
@@ -155,12 +158,18 @@ function FormDaConta({
   /* conta nova num mês que já passou (preencher os meses de antes, Gus 01/11): começa como "Uma vez" e já paga, no dia do vencimento */
   const mesPassado = !conta && mes < mesChave();
   const [jaPaga, setJaPaga] = useState(mesPassado);
+  /* no Grátis, até 3 contas se repetem (Gus, 02/11): passada a conta, a nova entra só no mês dela, e tocar em "Todo mês" abre o
+     Plus. A conta que já se repete continua igual */
+  const { cheio } = usePerfil();
+  const { gratis } = useTravas();
+  const planos = useJanelaPlanos();
+  const travada = cheio('bills') && !(conta && repeteDe(conta) !== '0');
   const aviso = useAviso();
   const [titulo, setTitulo] = useState(conta?.title ?? inicial?.titulo ?? '');
   const [valor, setValor] = useState(escrito(conta?.amount ?? inicial?.valor));
   const [varia, setVaria] = useState(!!conta?.variable);
   const [dia, setDia] = useState(conta ? String(conta.due_day) : inicial?.dia ? String(inicial.dia) : '');
-  const [repete, setRepete] = useState<Repete>(conta ? repeteDe(conta) : mes < mesChave() ? '0' : '1');
+  const [repete, setRepete] = useState<Repete>(conta ? repeteDe(conta) : mes < mesChave() || travada ? '0' : '1');
   const [parcelas, setParcelas] = useState(conta?.installments ? String(conta.installments) : '');
   // o bolso (Casa, Pessoal, Empresa…): a conta nova vem da Casa, e só você vê as dos outros bolsos
   const [bolso, setBolso] = useState<string>(conta ? bolsoDe(conta) : inicial?.soEu ? BOLSO_PESSOAL : BOLSO_CASA);
@@ -283,6 +292,12 @@ function FormDaConta({
       aviso(`Conta de ${nomeMes(mes)} anotada como paga`, { desfazer: () => (volta(), r.desfazer()) });
       return true;
     }
+    /* a mesma conta cadastrada de novo à mão, no Grátis: o convite fica no aviso, sem janela pulando (Gus, 02/11) */
+    const deNovo = gratis && f.repete === '0' && dados.contas.some(c => c.recurring === false && c.month !== f.mes && chaveProduto(c.title) === chaveProduto(t));
+    if (deNovo) {
+      aviso(`${t} criada. No Homya Plus, ela se repete sozinha todo mês`, { desfazer: r.desfazer, alt: ['Ver o Plus', () => router.push('/eu/plus')] });
+      return true;
+    }
     aviso(f.mes !== mes ? `Conta criada: a primeira vence em ${curto(`${f.mes.slice(0, 8)}${String(Math.min(d, diasNoMes(f.mes))).padStart(2, '0')}`)}` : 'Conta criada', {
       desfazer: r.desfazer,
     });
@@ -358,7 +373,7 @@ function FormDaConta({
           icone={Repeat}
           opcoes={REPETE}
           valor={repete}
-          aoEscolher={v => (setRepete(v), setSec(null))}
+          aoEscolher={v => (travada && v !== '0' ? planos.abrir(fraseDoLimite('bills')) : setRepete(v), setSec(null))}
           aberta={sec === 'repete'}
           aoAbrir={() => abrir('repete')}
         />
@@ -368,6 +383,10 @@ function FormDaConta({
         ) : null}
       </Grupo>
       {sec === 've' ? <Nota>{notaDoBolso(bolso, !outros, 'conta')}</Nota> : null}
+      {travada && !conta && !mesPassado && repete === '0' ? (
+        <Nota>{`No Grátis, até ${limite('bills', true, 'free')} contas se repetem sozinhas. Esta entra só em ${nomeMes(inicio)}.`}</Nota>
+      ) : null}
+      {planos.janela}
       {usada && repete !== repeteDe(conta!) ? <Nota>{`Os meses já pagos ficam como estavam. A regra nova vale a partir de ${nomeMes(mes)}.`}</Nota> : null}
       {repete === 'p' ? (
         <Campo

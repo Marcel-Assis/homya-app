@@ -45,7 +45,7 @@ const nada = () => {};
 export const PREVIAS: Record<SecaoDaPrevia, { chave: string; nome: string; acao: string; paginas: PaginaDaPrevia[] }> = {
   eu: {
     chave: 'pveu',
-    nome: 'Eu',
+    nome: 'Pessoal',
     acao: 'Criar o primeiro hábito',
     paginas: [
       {
@@ -126,9 +126,9 @@ export const PREVIAS: Record<SecaoDaPrevia, { chave: string; nome: string; acao:
         texto: 'A lista de compras, as tarefas e as contas ficam juntas. Quem fez o quê aparece sozinho, sem ninguém precisar avisar.',
         exemplo: (
           <Grupo rotulo="Na casa" className="mb-0">
-            <LinhaItem titulo="Marcel lavou a louça" detalhe={['há 40 min · +10 pts']} feito />
+            <LinhaItem titulo="Léo lavou a louça" detalhe={['há 40 min · +10 pts']} feito />
             <LinhaItem titulo="Ana pôs 3 itens na lista" detalhe={['Leite, pão, café']} icone={ShoppingCart} />
-            <LinhaItem titulo="Gus pagou a internet" detalhe={['R$ 99,90']} feito />
+            <LinhaItem titulo="Bia pagou a internet" detalhe={['R$ 99,90']} feito />
           </Grupo>
         ),
       },
@@ -158,7 +158,7 @@ export const PREVIAS: Record<SecaoDaPrevia, { chave: string; nome: string; acao:
           <Grupo rotulo="A pagar" className="mb-0">
             <LinhaItem titulo="Internet" detalhe={['vence hoje']} estado="hoje" direita="R$ 99,90" aoConcluir={nada} />
             <LinhaItem titulo="Luz" detalhe={['dia 24 · varia']} direita="R$ 180" aoConcluir={nada} />
-            <LinhaItem titulo="Aluguel" detalhe={['Pago por Marcel']} feito direita="R$ 2.400" />
+            <LinhaItem titulo="Aluguel" detalhe={['Pago por Léo']} feito direita="R$ 2.400" />
           </Grupo>
         ),
       },
@@ -221,9 +221,11 @@ export const PREVIAS: Record<SecaoDaPrevia, { chave: string; nome: string; acao:
   },
 };
 
+/* o controle da prévia da seção (antes de qualquer return da tela): `abrir` vai no ? do alto (Tela ajuda) */
+export const useComoFunciona = (secao: SecaoDaPrevia) => usePrevia(PREVIAS[secao].chave);
+
 /* a prévia da seção: abre sozinha na primeira vez; `acao` é o primeiro passo dela */
-export function PreviaDaSecao({ secao, acao, acaoTitulo }: { secao: SecaoDaPrevia; acao?: () => void; acaoTitulo?: string }) {
+export function PreviaDaSecao({ secao, controle, acao, acaoTitulo }: { secao: SecaoDaPrevia; controle: ReturnType<typeof useComoFunciona>; acao?: () => void; acaoTitulo?: string }) {
   const P = PREVIAS[secao];
-  const { aberta, fechar } = usePrevia(P.chave);
-  return <Previa aberta={aberta} secao={P.nome} paginas={P.paginas} acao={acao ? { titulo: acaoTitulo ?? P.acao, fn: acao } : undefined} aoFechar={fechar} />;
+  return <Previa aberta={controle.aberta} secao={P.nome} paginas={P.paginas} acao={acao ? { titulo: acaoTitulo ?? P.acao, fn: acao } : undefined} aoFechar={controle.fechar} />;
 }

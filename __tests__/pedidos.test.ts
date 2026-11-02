@@ -119,6 +119,16 @@ test('"Como foi sua semana?" só avisa (ord 3), no sino', () => {
   expect(numeroDoSino(ps)).toBe(1);
 });
 
+test('"Como foi sua semana?" sai do número do sino quando você abre o sino, e fica na lista até marcar', () => {
+  const semana = { w: '2026-10-13', desde: hoje, texto: 'Como foi sua semana?', sub: '4 tarefas feitas · marque em um toque' };
+  /* abriu o sino ontem, antes de o pedido aparecer: conta */
+  expect(numeroDoSino(pedidos(entrada({ semana, visto: '2026-10-20T15:00:00' })))).toBe(1);
+  /* abriu hoje, com o pedido à vista: o número some, o pedido continua */
+  const depois = pedidos(entrada({ semana, visto: new Date(2026, 9, 21, 8).toISOString() }));
+  expect(numeroDoSino(depois)).toBe(0);
+  expect(depois.map(p => p.k)).toEqual(['semana']);
+});
+
 test('os pontos do dependente esperando o ok: só para o responsável, com quem fez e quantos pts, travando (ord 1)', () => {
   const ms = [...membros, { user_id: 'k', display_name: 'Lia', avatar: null, role: 'dependent' }];
   const cs = [{ id: 'c1', task_id: 't', title: 'Arrumar a cama', user_id: 'k', completed_at: hoje + 'T09:00:00Z', points: 0, held: 10 }];

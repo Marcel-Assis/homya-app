@@ -1,15 +1,17 @@
 /* Eu: como eu estou? (viewGoals do PWA). No alto, o painel (components/eu/PainelEu): os três anéis (Hábitos, Mover, Dormir),
-   um cartão por hábito com o toque do dia e a Constância. No fim, o raro: Sua semana, Seu mês, Minhas listas, os pausados e
-   conquistados, as ideias e Respirar. As suas anotações são o primeiro cartão, logo depois da capa; as suas listas, em Minhas listas. Hábitos desligado em Ajustes some com a parte dos hábitos.
+   um cartão por hábito com o toque do dia e a Constância. Logo abaixo dos anéis, a fileira de atalhos editável (Sua semana, Seu mês, Minhas
+   listas, Ideias, Respirar, os pausados e conquistados; Gus 02/11, como a da Casa). As suas anotações são o primeiro cartão, logo depois da capa; as suas listas, em Minhas listas. Hábitos desligado em Ajustes some com a parte dos hábitos.
    O perfil, os ajustes, a ajuda e a conta não moram aqui: abrem pela sua foto, no alto de toda aba (app/(abas)/voce.tsx, Gus 30/10). */
-import { PreviaDaSecao } from '@/components/previas/Previas';
+import { PreviaDaSecao, useComoFunciona } from '@/components/previas/Previas';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Calendar, ChartColumn, Lightbulb, Plus, ShoppingBag, Trophy, Wind } from 'lucide-react-native';
+import { Calendar, ChartColumn, Lightbulb, ListChecks, NotebookPen, Plus, ShoppingBag, Target, Trophy, Wind, type LucideIcon } from 'lucide-react-native';
 
 import { Capa, DicaUmaVez, Fichas, Grupo, Linha, Texto, Divisoria } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
+import { AtalhosEditaveis } from '@/components/comum/AtalhosEditaveis';
+import { ATALHOS_DO_PESSOAL, atalhosDoPessoal, type AtalhoDoPessoal } from '@/dados/regras/atalhos';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
 import { JanelaIdeias, formDe as formDaIdeia } from '@/components/eu/JanelaIdeias';
@@ -31,6 +33,20 @@ import { useSessao } from '@/dados/sessao';
 import { usePerfil } from '@/dados/perfil';
 import { PLAN_NAME } from '@/dados/regras/planos';
 import { minhasListas } from '@/dados/regras/compras';
+
+/* os ícones das fichas do alto (Seus atalhos) */
+const ICONES_DO_PESSOAL: Record<AtalhoDoPessoal, LucideIcon> = {
+  semana: Calendar,
+  mes: ChartColumn,
+  listas: ShoppingBag,
+  ideias: Lightbulb,
+  respirar: Wind,
+  passados: Trophy,
+  notas: NotebookPen,
+  tarefas: ListChecks,
+  metas: Target,
+  novohabito: Plus,
+};
 
 export default function Eu() {
   const router = useRouter();
@@ -54,6 +70,7 @@ export default function Eu() {
   const [calma, setCalma] = useState<Habito | null>(null);
   const [luta, setLuta] = useState<Habito | null>(null);
   const [passado, setPassado] = useState(false);
+  const comoFunciona = useComoFunciona('eu'); // o ? do alto reabre o Como funciona
   if (!casa) return null;
 
   const A = ctx && !ocultos.includes('goals') ? aba(ctx) : null;
@@ -82,12 +99,58 @@ export default function Eu() {
   const mes = ctx ? resumoDoMes(ctx) : null;
   const passados = A ? A.pausados.length + A.conquistados.length : 0;
 
+  const atalhos = (
+    <>
+        {/* 2. os atalhos (Gus 02/11, o padrão da Casa): o que era o grupo Acompanhar do fim (Sua semana, Seu mês, Minhas listas, Ideias,
+            Respirar, Pausados) virou uma fileira de fichas editável, logo abaixo do primeiro cartão (Gus 02/11); Respirar segue a um toque, em crise.
+            Os pausados e conquistados abrem logo abaixo da fileira, onde a pessoa tocou */}
+        <AtalhosEditaveis
+          titulo="Seus atalhos"
+          secao={ATALHOS_DO_PESSOAL}
+          existem={atalhosDoPessoal({ habitos: !!A, passados, calma: !!ctx?.habitos.some(g => g.kind === 'calm' && g.status === 'active') })}
+          icones={ICONES_DO_PESSOAL}
+          valores={{
+            semana: nota ? NOTAS_SEMANA[nota.rating]?.[1] : undefined,
+            mes: mes ? mes.split(' · ')[0] : undefined,
+            listas: faltaListas ? String(faltaListas) : undefined,
+            passados: passados ? String(passados) : undefined,
+          }}
+          aoTocar={k => {
+            if (k === 'semana') router.navigate('/eu/semana');
+            else if (k === 'mes') router.navigate({ pathname: '/eu/semana', params: { periodo: 'mes' } });
+            else if (k === 'listas') router.navigate('/eu/listas');
+            else if (k === 'ideias') setJanela('ideias');
+            else if (k === 'respirar') respirar(null);
+            else if (k === 'passados') setPassado(!passado);
+            else if (k === 'notas') router.navigate('/notas');
+            else if (k === 'tarefas') router.navigate('/tarefas');
+            else if (k === 'metas') router.navigate('/metas');
+            else if (k === 'novohabito') novo();
+          }}
+        />
+        {A && ctx && passado && A.pausados.length ? (
+          <Grupo rotulo={`Pausados · ${A.pausados.length}`}>
+            {A.pausados.map(g => (
+              <LinhaHabito key={g.id} g={g} c={ctx} aoAbrir={() => abrir(g.id)} />
+            ))}
+          </Grupo>
+        ) : null}
+        {A && ctx && passado && A.conquistados.length ? (
+          <Grupo rotulo={`Conquistados · ${A.conquistados.length}`}>
+            {A.conquistados.map(g => (
+              <LinhaHabito key={g.id} g={g} c={ctx} aoAbrir={() => abrir(g.id)} />
+            ))}
+          </Grupo>
+        ) : null}
+    </>
+  );
+
   return (
-    <Tela titulo="Eu" contexto={casa.display_name}>
-      <DicaUmaVez chave="dicahabitos" so="veterano" texto="Seus hábitos agora ficam aqui, no Eu. Perfil e ajustes estão na sua foto, no alto." />
+    <Tela titulo="Pessoal" contexto={casa.display_name} ajuda={comoFunciona.abrir}>
+      <DicaUmaVez chave="dicahabitos" so="veterano" texto="Seus hábitos agora ficam aqui, em Pessoal. Perfil e ajustes estão na sua foto, no alto." />
       {/* 1. o painel: os três anéis, um cartão por hábito (com o toque do dia) e a constância */}
       {A && ctx && A.aneis.length ? (
-        <PainelEu ativos={A.aneis} c={ctx} aoAbrir={abrir} aoRespirar={respirar} aoLutar={setLuta} />
+        <PainelEu ativos={A.aneis} c={ctx} aoAbrir={abrir} aoRespirar={respirar} aoLutar={setLuta} abaixoDaCapa={atalhos} />
       ) : A ? (
         <Capa className="mb-6">
           <Texto estilo="rotulo" className="text-capa-texto opacity-75">
@@ -101,6 +164,7 @@ export default function Eu() {
           </Texto>
         </Capa>
       ) : null}
+      {A && ctx && A.aneis.length ? null : atalhos}
       {/* sem o painel (sem hábito, ou Hábitos desligado), as suas anotações e as suas tarefas de hoje lado a lado */}
       {!(A && ctx && A.aneis.length) ? (
         <Cartoes>
@@ -122,31 +186,7 @@ export default function Eu() {
         </View>
       ) : null}
 
-      {/* 3. o raro, no fim: acompanhamento, as suas anotações, pausados, ideias e Respirar (em crise, a um toque) */}
-      <Grupo rotulo="Acompanhar" junto>
-        {A ? <Linha titulo="Sua semana" icone={Calendar} valor={nota ? NOTAS_SEMANA[nota.rating]?.[1] : 'Como foi?'} aoTocar={() => router.navigate('/eu/semana')} /> : null}
-        {A ? <Linha titulo="Seu mês" icone={ChartColumn} valor={mes ? mes.split(' · ')[0] : undefined} aoTocar={() => router.navigate({ pathname: '/eu/semana', params: { periodo: 'mes' } })} /> : null}
-        <Linha titulo="Minhas listas" icone={ShoppingBag} valor={faltaListas ? `${faltaListas} para comprar` : undefined} aoTocar={() => router.navigate('/eu/listas')} />
-        {A && passados ? <Linha titulo="Pausados e conquistados" icone={Trophy} valor={String(passados)} aoTocar={() => setPassado(!passado)} /> : null}
-        {A && ativos ? <Linha titulo="Ideias para você" icone={Lightbulb} aoTocar={() => setJanela('ideias')} /> : null}
-        {A && !ctx?.habitos.some(g => g.kind === 'calm' && g.status === 'active') ? <Linha titulo="Respirar" icone={Wind} aoTocar={() => respirar(null)} /> : null}
-      </Grupo>
-      {A && ctx && passado && A.pausados.length ? (
-        <Grupo rotulo={`Pausados · ${A.pausados.length}`}>
-          {A.pausados.map(g => (
-            <LinhaHabito key={g.id} g={g} c={ctx} aoAbrir={() => abrir(g.id)} />
-          ))}
-        </Grupo>
-      ) : null}
-      {A && ctx && passado && A.conquistados.length ? (
-        <Grupo rotulo={`Conquistados · ${A.conquistados.length}`}>
-          {A.conquistados.map(g => (
-            <LinhaHabito key={g.id} g={g} c={ctx} aoAbrir={() => abrir(g.id)} />
-          ))}
-        </Grupo>
-      ) : null}
-
-      <PreviaDaSecao secao="eu" acao={() => novo()} />
+      <PreviaDaSecao secao="eu" controle={comoFunciona} acao={() => novo()} />
       <JanelaHabito alvo={habito} aoFechar={() => setHabito(null)} aoCriado={abrir} aoRespirar={g => (setHabito(null), respirar(g))} aoLutar={g => (setHabito(null), setLuta(g))} />
       <JanelaIdeias aberta={janela === 'ideias'} aoFechar={() => setJanela('')} aoEscolher={ideia} />
       <Respirar aberta={janela === 'respirar'} g={calma} aoFechar={() => (setJanela(''), setCalma(null))} />

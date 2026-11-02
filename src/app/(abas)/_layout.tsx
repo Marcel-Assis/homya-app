@@ -28,7 +28,7 @@ export default function Abas() {
         <SinoProvider>
           <Tabs backBehavior="history" tabBar={p => <MenuBrilho {...p} />} screenOptions={{ headerShown: false, animation: menos ? 'none' : 'fade', sceneStyle: { backgroundColor: cores.background } }}>
             <Tabs.Screen name="index" options={{ title: 'Hoje' }} />
-            <Tabs.Screen name="eu" options={{ title: 'Eu' }} />
+            <Tabs.Screen name="eu" options={{ title: 'Pessoal' }} />
             <Tabs.Screen name="metas" options={{ title: 'Metas' }} />
             <Tabs.Screen name="casa" options={{ title: 'Casa' }} />
             <Tabs.Screen name="dinheiro" options={{ title: 'Dinheiro' }} />

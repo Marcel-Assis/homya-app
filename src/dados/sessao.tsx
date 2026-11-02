@@ -9,6 +9,7 @@ import { carregarFila, gravarLinha, liberarFila } from './fila';
 import { esquecerAparelho } from './avisos';
 import { sairDoGoogle } from './entrar';
 import { lojaEntrar } from './loja';
+import { JA_ENTROU } from './entrar';
 
 /* uma linha de my_households() no banco (migração v99) */
 export type Casa = {
@@ -51,10 +52,12 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
     if (!configurado) return;
     supabase.auth.getSession().then(({ data }) => {
       setSessao(data.session);
+      if (data.session) gravar(JA_ENTROU, 1);
       if (!data.session) setCarregando(false);
     });
     const { data } = supabase.auth.onAuthStateChange((evento, s) => {
       setSessao(s);
+      if (s) gravar(JA_ENTROU, 1);
       if (evento === 'SIGNED_IN' || evento === 'TOKEN_REFRESHED') liberarFila();
     });
     return () => data.subscription.unsubscribe();

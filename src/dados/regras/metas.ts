@@ -924,7 +924,7 @@ export function conferirMeta(titulo: string, partes: ParteNova[], passos = 0): {
    Fica (sai = false, com o porquê): o que outra meta também usa e o que outra pessoa criou (só quem criou muda).
    Marco e as partes de Dinheiro (o que saiu no mês, a verba) não são itens: somem com a meta. */
 export type ItemLigado = { k: TipoParte; id: string; titulo: string; onde: string; sai: boolean; porque?: string };
-const ONDE: Partial<Record<TipoParte, string>> = { habito: 'Eu', projeto: 'Tarefas', objetivo: 'Dinheiro', tarefa: 'Tarefas', conta: 'Dinheiro' };
+const ONDE: Partial<Record<TipoParte, string>> = { habito: 'Pessoal', projeto: 'Tarefas', objetivo: 'Dinheiro', tarefa: 'Tarefas', conta: 'Dinheiro' };
 export function itensDaMeta(m: Habito, metas: Habito[], f: Fontes, eu: string): ItemLigado[] {
   const outras = metas.filter(x => x.id !== m.id);
   const vistos = new Set<string>();

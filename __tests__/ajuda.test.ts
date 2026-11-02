@@ -2,7 +2,7 @@
 import { acha, avisosParaMim, COMO_FACO, FAQ, linkDaAgenda, naoVistas, problemaDaSenha, temNovidade, versaoMenor, type Aviso } from '../src/dados/regras/ajuda';
 
 test('busca: cada palavra, em qualquer ordem, sem acento e sem as de ligação', () => {
-  expect(acha('como faço para trocar a senha', 'Trocar a senha em Eu › Sua conta')).toBe(true);
+  expect(acha('como faço para trocar a senha', 'Trocar a senha em Seu perfil › Sua conta')).toBe(true);
   expect(acha('senha trocar', 'Trocar a senha')).toBe(true);
   expect(acha('pix', 'Salvar a chave Pix para os acertos')).toBe(true);
   expect(acha('pix senha', 'Salvar a chave Pix')).toBe(false);

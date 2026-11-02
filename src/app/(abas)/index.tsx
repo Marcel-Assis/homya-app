@@ -42,7 +42,7 @@ import { LinhaAtrasadas } from '@/components/tarefas/LinhaAtrasadas';
 import { useAcoesDaTarefa } from '@/components/tarefas/acoes';
 import { useTarefas } from '@/dados/tarefas';
 import { LinhaBloco, concluirBloco } from '@/components/tarefas/LinhaBloco';
-import { Abre, Anel, CaixaDoIcone, Capa, EtiquetaNovoLugar, Grupo, Icone, Linha, LinhaItem, SetaQueGira, Texto, useAviso, useNovoLugar } from '@/components/ui';
+import { Abre, Anel, CaixaDoIcone, Capa, EtiquetaNovoLugar, Grupo, Icone, Linha, LinhaItem, SetaQueGira, Texto, useAviso, useComemorar, useNovoLugar } from '@/components/ui';
 import { OQueMudou } from '@/components/hoje/OQueMudou';
 import { AvisoInstalar } from '@/components/hoje/Instalar';
 import { useDicas } from '@/dados/dicas';
@@ -70,6 +70,7 @@ export default function Hoje() {
   const { casa, sessao } = useSessao();
   const { dados, eu, carregando, concluir, desconcluir, pagar, feita } = useDados();
   const aviso = useAviso();
+  const comemorar = useComemorar();
   const acoes = useAcoesDaTarefa();
   const { moverAtrasadas } = useTarefas();
   const anotar = useAbrirAnotar();
@@ -116,9 +117,9 @@ export default function Hoje() {
     if (i.tipo === 'tarefa') {
       const desfazer = concluir(i.t);
       const faltam = (h?.itens.filter(x => x.tipo !== 'compromisso' && x.tipo !== 'filme' && !(x.tipo === 'bloco' && !x.dentro.length)).length ?? 1) - 1;
-      aviso(faltam ? feita(i.t) : 'Dia fechado! Tudo feito por hoje', {
-        desfazer,
-      });
+      /* a última do dia: a comemoração inteira (confetes e o cartão "Dia fechado"); o aviso fica com o Desfazer */
+      aviso(feita(i.t), { desfazer });
+      if (!faltam) comemorar();
     } else if (i.tipo === 'bloco' && i.dentro.length) {
       concluirBloco(i, concluir, aviso);
     } else if (i.tipo === 'conta') {
@@ -319,7 +320,7 @@ export default function Hoje() {
           {/* 1. O resumo do dia (Gus, 25/10): quanto do seu dia já foi feito, num anel, e o que ainda espera você */}
           <Capa className="mb-6" rotulo="Seu dia">
             <View className="flex-row items-center gap-4">
-              {R && R.total ? <Anel pct={R.feitas / R.total} sobreCapa rotulo={`${R.feitas} de ${R.total} feitas hoje`} tamanho={64} /> : null}
+              {R && R.total ? <Anel pct={R.feitas / R.total} sobreCapa rotulo={`${R.feitas} de ${R.total} feitas hoje`} tamanho={64} largura={10} /> : null}
               <View className="flex-1">
                 <Texto estilo="titulo" className="font-regular text-capa-texto">
                   {carregando && !R?.total ? 'Abrindo o seu dia…' : TR.titulo}
@@ -544,3 +545,4 @@ function SemanaDoTopo({ feitos, escolhido, aoEscolher }: { feitos: Set<string>; 
     </View>
   );
 }
+

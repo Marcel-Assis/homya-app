@@ -11,6 +11,7 @@ import { Check, ChevronRight, type LucideIcon } from 'lucide-react-native';
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
 import type { Cor } from '@/tema/tokens';
+import { Estouro, vibrar } from './Comemorar';
 import { Icone } from './Icone';
 import { MOV } from './Movimento';
 import { Texto } from './Texto';
@@ -61,6 +62,8 @@ export function LinhaItem(p: Props) {
 /* enquanto a linha desliza, soltar o dedo não abre o item (na web o toque chegaria ao nome) */
 const Arrastando = createContext<{ current: boolean } | null>(null);
 const LARGURA_DA_ACAO = 76;
+/* quanto a linha concluída espera antes de sair: o tempo do estouro do círculo */
+const ANTES_DE_SAIR = 420;
 /* o dedo anda 1,6 vez o que a linha anda, como no Lembretes */
 const ATRITO = 1.6;
 
@@ -171,7 +174,11 @@ function Corpo({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConc
           disabled={marcado ? !aoDesmarcar : !aoConcluir}
           onPress={() => {
             if (!(abreAntes && !marcado)) setMarcado(!marcado);
-            (marcado ? aoDesmarcar : aoConcluir)?.();
+            if (marcado) return aoDesmarcar?.();
+            if (abreAntes) return aoConcluir?.();
+            /* a linha fica à vista, riscada, enquanto o círculo estoura, e só então sai da lista (como no Lembretes) */
+            vibrar();
+            setTimeout(() => aoConcluir?.(), ANTES_DE_SAIR);
           }}
           className="h-11 w-11 items-center justify-center">
           <Circulo marcado={marcado} cor={cor} />
@@ -213,24 +220,32 @@ function Corpo({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConc
   );
 }
 
-/* o círculo de feito: ao marcar, encolhe e volta com um quique pequeno (só na troca; ao abrir a tela, fica parado) */
+/* o círculo de feito: ao marcar, encolhe, volta com um quique pequeno e estoura (o anel e as faíscas, Comemorar); só na troca,
+   ao abrir a tela fica parado */
 function Circulo({ marcado, cor }: { marcado: boolean; cor?: Cor }) {
   const { cores } = useTema();
   const e = useSharedValue(1);
   const antes = useRef(marcado);
+  const [vez, setVez] = useState(0);
   useEffect(() => {
-    if (marcado && !antes.current) e.value = withSequence(withTiming(0.72, { duration: 90 }), withSpring(1, MOV.pulo));
+    if (marcado && !antes.current) {
+      e.value = withSequence(withTiming(0.72, { duration: 90 }), withSpring(1, MOV.pulo));
+      setVez(v => v + 1);
+    }
     antes.current = marcado;
   }, [marcado, e]);
   const estilo = useAnimatedStyle(() => ({ transform: [{ scale: e.value }] }));
   return (
-    <Animated.View style={estilo}>
-      <View
-        className={cn('h-[24px] w-[24px] items-center justify-center rounded-full border-2', marcado ? 'border-primary bg-primary' : 'border-input')}
-        style={cor ? (marcado ? { borderColor: cores[cor], backgroundColor: cores[cor] } : { borderColor: cores[cor] }) : undefined}>
-        {marcado ? <Icone icone={Check} tamanho={14} cor="primary-foreground" /> : null}
-      </View>
-    </Animated.View>
+    <>
+      <Estouro vez={vez} cor={cor} />
+      <Animated.View style={estilo}>
+        <View
+          className={cn('h-[24px] w-[24px] items-center justify-center rounded-full border-2', marcado ? 'border-primary bg-primary' : 'border-input')}
+          style={cor ? (marcado ? { borderColor: cores[cor], backgroundColor: cores[cor] } : { borderColor: cores[cor] }) : undefined}>
+          {marcado ? <Icone icone={Check} tamanho={14} cor="primary-foreground" /> : null}
+        </View>
+      </Animated.View>
+    </>
   );
 }
 

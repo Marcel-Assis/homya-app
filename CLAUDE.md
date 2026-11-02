@@ -29,7 +29,7 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   brilho sobre o cartão e a trilha; a bolinha da chave é `primary-foreground`. Letra pequena nunca na cor do gráfico (use a bolinha da cor ao lado).
   `__tests__/tokens.test.ts` confere cada par; cor nova entra lá.
   Rótulo dentro da rosca: só o número grande; o nome vai na legenda. Menu de baixo (`MenuBrilho`, branco, com a borda fina em cima):
-  Metas · Eu · Hoje · Casa · Dinheiro (Gus, 30/10: o Hoje no meio e sempre a página inicial), com Compras dentro da Casa; o + flutua à direita, acima do menu,
+  Metas · Pessoal · Hoje · Casa · Dinheiro (Gus, 30/10: o Hoje no meio e sempre a página inicial; a aba Eu virou Pessoal em 02/11, com a rota `/eu` e as chaves `eu` mantidas), com Compras dentro da Casa; o + flutua à direita, acima do menu,
   abre o Criar (o campo de escrever e a grade com todas as opções, `GRUPOS_CRIAR`) e some ao rolar para baixo (`ui/rolagem.ts`), e ícones próprios no desenho do H (`IconeHomya`; o Hoje é o símbolo). Símbolo: o H com o corte sob a barra (`SIMBOLO_H` em `src/components/Logo.tsx`).
 - A opção escolhida do segmentado em lilás (`bg-primary`, sobre o trilho `bg-muted`); fichas escolhidas em tom suave (`bg-secondary`, borda `primary`); o filtro
   Pessoal · Casa · os bolsos criados · Tudo em fichas pequenas (`FiltroFichas`). A chave ligada, o ícone da linha, a aba aberta e o foco seguem na cor da paleta.
@@ -101,11 +101,15 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   as tarefas que o hábito pôs em Tarefas, a meta que usa o item), pergunta antes com `JanelaExcluir` (numa página) ou `EscolhaExcluir`
   (no lugar do botão, dentro de uma janela já aberta): o que está ligado, onde mora, o que fica e por quê; o Desfazer continua no aviso.
   Item de meta excluído diz no aviso de que meta saiu (`saiuDasMetas`).
-- **Prévia da seção** (Gus, 31/10): a primeira vez numa seção abre "Como funciona" (`Previa`, `ui/Previa.tsx`): 3 páginas com o exemplo feito das peças de verdade, título, uma frase e, na última, o primeiro passo. Seção nova: uma entrada em `PREVIAS` (`components/previas/Previas.tsx`), com chave curta (conta para o limite de 100 de `perfil.guias`). Configuração em etapas (`Etapas`, `ui/Etapas.tsx`; a primeira é Montar o seu mês, em Dinheiro) só quando há 4 ou mais decisões feitas uma vez: grava tudo no fim, com um Desfazer só; o que se cria todo dia fica numa janela de um passo.
+- **Prévia da seção** (Gus, 31/10): a primeira vez numa seção abre "Como funciona" (`Previa`, `ui/Previa.tsx`): 3 passos com título, uma frase, o exemplo feito das peças de verdade num quadro cinza e, no último, o primeiro passo. É uma janela por cima da seção escurecida, com o passo no alto ("Pessoal · 1 de 3"), X, Voltar e Próximo (Gus 02/11: o leigo achou que já era a seção); fica vista assim que abre, e o ? no alto da seção reabre (`useComoFunciona` + `ajuda` da `Tela`). Seção nova: uma entrada em `PREVIAS` (`components/previas/Previas.tsx`), com chave curta (conta para o limite de 100 de `perfil.guias`), e o `ajuda` na `Tela`. Configuração em etapas (`Etapas`, `ui/Etapas.tsx`; a primeira é Montar o seu mês, em Dinheiro) só quando há 4 ou mais decisões feitas uma vez: grava tudo no fim, com um Desfazer só; o que se cria todo dia fica numa janela de um passo.
 - **Movimento** (Gus 22/10): sutil, de 150 a 320 ms, e só quando diz algo (deu certo, abriu, mudou de valor); nunca segura o toque.
   Durações e molas em `MOV` (`ui/Movimento.tsx`); toque que aperta com `Apertavel`, valor que enche com `useAte` ou `ArcoQueEnche`,
   trocar o que a seção mostra (vista, filtro, mês) com `Troca`, linha que abre com `SetaQueGira` e `Abre` (ou `abrindo` para as linhas de um Grupo), sempre com o Reanimated
   (que para sozinho com "reduzir movimento" ligado; fora dele, pergunte a `useMenosMovimento`). Nada de animação em laço fora das bordas.
+  Concluir dá retorno (Gus 02/11, `ui/Comemorar.tsx`): o círculo da `LinhaItem` estoura (anel e faíscas, `Estouro`) com uma vibração leve (`vibrar`, `expo-haptics`;
+  na web só o Android vibra), e a linha fica riscada 420 ms antes de chamar `aoConcluir` (`ANTES_DE_SAIR`); o `Anel` pula quando sobe (o do Seu dia, no Hoje, tem traço grosso, `largura={10}`, Gus 02/11); fechar o dia
+  (a última do "Para hoje") chama `useComemorar()`: confetes lisos e o cartão "Dia fechado", com a vibração de sucesso. Momento novo de comemorar: só o
+  que fecha algo grande (o dia, a meta), nunca a cada toque.
   Estilo animado (`useAnimatedStyle`) nunca passa por um componente com `cssInterop`: o NativeWind o junta à classe e, no aparelho,
   o Reanimated descarta o objeto inteiro (o botão perde cantos e margem; na web não aparece). `Apertavel` resolve a classe antes da escala.
 - **O que vem antes do nome numa linha** (ícone, foto, número; Gus 31/10) vai em `CaixaDoIcone` (`ui/Lista.tsx`; o `IconeTile` já usa): 44 px a partir de 8 px da borda,
@@ -121,6 +125,9 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
 - **Dias da semana numa linha** (Gus 02/11): as fichas dos dias e os atalhos (Dias úteis…) rolam para o lado (`Fichas rolar`), nada cai para a linha de baixo.
 - **Atalhos** (`Atalhos`, `ui/Fichas.tsx`): o que se abre de vez em quando numa seção (Análises, Extrato, Plano no Dinheiro) vira uma
   fileira de fichas com ícone logo abaixo do resumo, no lugar de linhas de menu no fim. Ficha dentro de uma pílula do `Grupo`: `Fichas sobreCartao`.
+  A fileira é editável (Gus 02/11, como a da Casa): `AtalhosEditaveis` (`components/comum`) com a ficha "Editar" no fim, quais aparecem e a ordem
+  por pessoa; seção nova = uma `Secao` em `regras/atalhos.ts` (prefixo próprio na tela "hoje" de `set_tela`, que só aceita hoje, casa e compras).
+  Linha que só leva a outra página vira ficha, não linha da seção.
 - Layout ou navegação novos: prints antes, e aplica só com o ok do Marcel ou do Gus. Cada tela passa pelas 10 heurísticas de Nielsen.
 - **Pedir avaliação nas lojas** (Gus 01/11): só a janela de estrelas do sistema (`expo-store-review`), num momento bom (depois de marcar uma tarefa feita) e pelas regras de `regras/avaliar.ts`; nunca uma janela própria antes ("Gostou do app?"), nunca em troca de pontos ou prêmios (as lojas proíbem). Momento novo de pedir: chame `tarefaFeita` ou uma função irmã em `dados/avaliar.ts`, que respeita os mesmos limites.
 - **Seu perfil pela foto** (Gus 30/10): o perfil, os ajustes, a aparência, a ajuda e a conta moram em Seu perfil (`/voce`), que abre pela
@@ -132,7 +139,7 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   passo. Rotas com o nome da coisa, no singular, dentro da aba quando só ela abre (`/eu/ajustes`), na raiz quando várias abrem (`/habito/[id]`).
   Página nova = uma linha `Tabs.Screen` em `src/app/(abas)/_layout.tsx` (sem ela, o endereço aberto na web cai no Hoje); com item (`/habito/[id]`), `getId: ({ params }) => params?.id`, para o estado não passar de um item para outro.
 - **Acompanhamento e Plus** (Gus 25/10): tudo o que se faz é livre. Gráfico, média,
-  evolução, comparação e o histórico mais antigo ficam atrás de `useTravas().graficos`, no lugar, nunca escondidos: o gráfico ou a seção de verdade dentro de `PreviaPlus`, borrada com o convite por cima (Gus 25/10); `LinhaPlus` só para os meses de antes (`histDesde`, `FRASE_HISTORICO`). No Grátis, o progresso do dia e da semana é livre, o histórico é o mês atual e há limite de 30 tarefas por fazer e 60 gastos por mês (`cheio`, `fraseDoLimite`).
+  evolução, comparação e o histórico mais antigo ficam atrás de `useTravas().graficos`, no lugar, nunca escondidos: o gráfico ou a seção de verdade dentro de `PreviaPlus`, borrada com o convite por cima (Gus 25/10); `LinhaPlus` só para os meses de antes (`histDesde`, `FRASE_HISTORICO`). No Grátis, o progresso do dia e da semana é livre, o histórico é o mês atual e há limite de 30 tarefas por fazer e 60 gastos por mês (`cheio`, `fraseDoLimite`). O que se repete é o empurrão para o Plus (Gus 02/11): no Grátis, até 3 contas e 3 tarefas se repetem, 3 hábitos e 1 lista além da do mercado (`PLAN_LIMITS`); passado o limite, a conta e a tarefa nova entram de uma vez (nunca ficam de fora: `deUmaVez` no Anotar), tocar em repetir abre o Plus, e o que já se repete continua.
 - **Widgets da tela inicial** (Gus 31/10): o que o widget mostra sai das mesmas regras da aba (uma foto em `src/widgets/fotos.ts`, com
   as cores dos tokens); o desenho fica em `src/widgets/ios.tsx` e `android.tsx`, só com as peças do Expo UI que o widget tem, e o toque
   abre o app no lugar (`homya://`). Valor de dinheiro vai escondido por padrão. Mudou o `app.json` dos widgets: build novo das lojas.

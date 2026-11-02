@@ -27,7 +27,7 @@ export const MAX_PARTES = 12;
 export type Parte =
   | { tipo: 'tarefa'; bruto: string; titulo: string; dia: string; hora: string | null; repete: number | null; detalhe: string }
   | { tipo: 'compra'; bruto: string; titulo: string; qtd: string; detalhe: string; ja: boolean }
-  | { tipo: 'conta'; bruto: string; titulo: string; valor: number | null; diaVence: number; inicio: string; detalhe: string; ja: boolean }
+  | { tipo: 'conta'; bruto: string; titulo: string; valor: number | null; diaVence: number; inicio: string; detalhe: string; ja: boolean; umaVez?: boolean }
   | { tipo: 'compromisso'; bruto: string; titulo: string; dia: string; hora: string | null; detalhe: string }
   | { tipo: 'gasto'; bruto: string; titulo: string; valor: number | null; dia: string; detalhe: string }
   /* combustivel: g gasolina · e etanol · d diesel; preco: o do litro (dos litros escritos ou do último abastecimento) */
@@ -350,3 +350,20 @@ export function foraDoLimite(ps: Parte[], folga: (k: string) => number) {
   });
   return fora;
 }
+
+/* o que se repete no Grátis (Gus, 02/11: até 3 contas e 3 tarefas que se repetem): a conta e a tarefa com repetição que passam do
+   limite entram assim mesmo, só que de uma vez (a conta no mês dela, a tarefa no dia). Devolve as posições dessas partes */
+export function deUmaVez(ps: Parte[], folga: (k: string) => number) {
+  const resta = new Map<string, number>(),
+    uma = new Set<number>();
+  ps.forEach((p, i) => {
+    const k = p.tipo === 'conta' && !p.ja ? 'bills' : p.tipo === 'tarefa' && p.repete ? 'rotinas' : null;
+    if (!k) return;
+    const r = resta.get(k) ?? folga(k);
+    if (r <= 0) uma.add(i);
+    else resta.set(k, r - 1);
+  });
+  return uma;
+}
+/* a parte como entra: a de uma vez perde a repetição */
+export const semRepetir = (p: Parte): Parte => (p.tipo === 'conta' ? { ...p, umaVez: true } : p.tipo === 'tarefa' ? { ...p, repete: null } : p);

@@ -41,6 +41,7 @@ import {
 } from "@/lib/caminho";
 
 import { Icone } from "./Icone";
+import { BotaoComoFunciona } from "./Previa";
 import { LuzDoAlto } from "./Sol";
 import { useTema } from "@/tema/TemaProvider";
 import { Texto } from "./Texto";
@@ -55,6 +56,8 @@ type Props = {
   contexto?: string;
   cabecalho?: ReactNode;
   direita?: ReactNode;
+  /* o ? no alto, que reabre o Como funciona da seção (Gus 02/11) */
+  ajuda?: () => void;
   voltar?: [string, Href];
   /* a aba onde a página mora (fica acesa no menu); sem ela, vale a lista DENTRO do MenuBrilho */
   aba?: AbaDoMenu;
@@ -75,6 +78,7 @@ export function Tela({
   contexto,
   cabecalho,
   direita,
+  ajuda,
   voltar,
   aba,
   children,
@@ -197,8 +201,11 @@ export function Tela({
           )}
           {/* na página dedicada, à direita uma ação só (Editar) ou nada; o sino e você ficam nas abas */}
           {direita ??
-            (voltar ? null : (
+            (voltar ? (
+              ajuda ? <BotaoComoFunciona onPress={ajuda} /> : null
+            ) : (
               <View className="flex-row items-center gap-2">
+                {ajuda ? <BotaoComoFunciona onPress={ajuda} /> : null}
                 <Sino />
                 <VoceTopo />
               </View>
@@ -273,8 +280,11 @@ export function Tela({
             </Pressable>
             <View className="flex-1 flex-row items-center justify-end">
               {direita ??
-                (voltar ? null : (
+                (voltar ? (
+                  ajuda ? <BotaoComoFunciona onPress={ajuda} /> : null
+                ) : (
                   <View className="flex-row items-center gap-1">
+                    {ajuda ? <BotaoComoFunciona onPress={ajuda} /> : null}
                     <Sino />
                     <VoceTopo />
                   </View>

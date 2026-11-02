@@ -58,7 +58,7 @@ import {
 } from '@/dados/regras/tarefas';
 import { useTarefas } from '@/dados/tarefas';
 import { JanelaPlanos } from '@/components/eu/Planos';
-import { useTravas } from '@/components/eu/Plus';
+import { useJanelaPlanos, useTravas } from '@/components/eu/Plus';
 import { usePerfil } from '@/dados/perfil';
 import { fraseDoLimite } from '@/dados/regras/planos';
 import { FazParteDe } from '@/components/metas/FazParteDe';
@@ -137,6 +137,11 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
   const abrir = (k: string) => setAberta(x => (x === k ? null : k));
   const junto = dados.membros.length > 1;
   const pode = !t || !eu || podeMudar(t, eu, dados.membros);
+  /* no Grátis, até 3 tarefas se repetem (Gus, 02/11): passado o limite, tocar em repetir abre o Plus e a nova entra uma vez.
+     A que já se repete continua igual */
+  const { cheio } = usePerfil();
+  const planos = useJanelaPlanos();
+  const travaRepete = cheio('rotinas') && !t?.recurrence_days;
   const mudar = (p: Partial<FormTarefa>) => {
     setF(x => ({ ...x, ...p }));
     setErros({});
@@ -149,7 +154,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
     titulo: w.titulo || x.titulo,
     ...(w.dia ? { dia: w.dia, semana: [new Date(`${w.dia}T12:00:00`).getDay()], diaMes: Number(w.dia.slice(8, 10)) } : {}),
     ...(w.hora ? { hora: w.hora } : {}),
-    ...(w.repete === 1 ? { repete: 'd' as const, cada: 1 } : w.repete === 7 ? { repete: 'w' as const } : {}),
+    ...(travaRepete ? {} : w.repete === 1 ? { repete: 'd' as const, cada: 1 } : w.repete === 7 ? { repete: 'w' as const } : {}),
     ...(w.quem ? { quem: w.quem, soEu: false } : {}),
   });
   const gravar = () => {
@@ -227,7 +232,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
                 valor={null}
                 aoTocar={id => {
                   const m = dados.modelosTarefa.find(x => x.id === id);
-                  if (m) mudar({ titulo: m.title, ...(m.recurrence_days && !f.repete ? { repete: 'd' as const, cada: m.recurrence_days } : {}) });
+                  if (m) mudar({ titulo: m.title, ...(m.recurrence_days && !f.repete && !travaRepete ? { repete: 'd' as const, cada: m.recurrence_days } : {}) });
                 }}
               />
             </View>
@@ -334,11 +339,12 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
             ['m', 'Todo mês'],
           ]}
           valor={f.repete}
-          aoEscolher={v => (mudar({ repete: v, ...(v ? {} : { ate: '', freq: false }) }), setAberta(null))}
+          aoEscolher={v => (v && travaRepete ? planos.abrir(fraseDoLimite('rotinas')) : mudar({ repete: v, ...(v ? {} : { ate: '', freq: false }) }), setAberta(null))}
           aberta={aberta === 'repete'}
           aoAbrir={() => abrir('repete')}
         />
       </Grupo>
+      {planos.janela}
       {f.repete === 'd' ? (
         <>
           <Fichas

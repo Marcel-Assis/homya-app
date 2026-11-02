@@ -329,7 +329,7 @@ function Trilha({ m, f }: { m: Habito; f: Fontes }) {
   const ate = T.findIndex(x => x.pct < 1);
   return (
     <>
-      <DicaUmaVez chave="dicatrilha" texto="Cada passo junta o que leva até ele. O que você registra em Eu, Dinheiro e Tarefas soma sozinho; o marco você marca tocando nele." />
+      <DicaUmaVez chave="dicatrilha" texto="Cada passo junta o que leva até ele. O que você registra em Pessoal, Dinheiro e Tarefas soma sozinho; o marco você marca tocando nele." />
       <Grupo rotulo={`${feitos} de ${T.length} passos`}>
         <View className="px-4 pt-3">
           {/* de baixo para cima (Gus, 01/11): a chegada no alto e o primeiro passo embaixo; o fio sobe verde até o primeiro que falta */}

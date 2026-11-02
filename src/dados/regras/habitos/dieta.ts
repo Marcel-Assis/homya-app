@@ -837,7 +837,7 @@ export const PASSOS_DIETA: [string, string][] = [
   ['Em que dias?', 'E quantas pessoas comem: a compra da dieta multiplica por elas.'],
   ['Quer um alvo de calorias?', 'Com o peso, a altura e a idade, o Homya calcula. Se não quiser agora, pule.'],
   ['Quanto vai para a compra?', 'O período da compra e a verba, se quiser um limite.'],
-  ['O que o anel mostra?', 'O número que você vê no Eu e no Hoje. Depois é só começar.'],
+  ['O que o anel mostra?', 'O número que você vê em Pessoal e no Hoje. Depois é só começar.'],
 ];
 
 /* em que etapa mora o erro (para voltar a ela): refeições e alimentos, dias, corpo e alvo, verba */
