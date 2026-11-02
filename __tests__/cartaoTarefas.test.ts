@@ -15,6 +15,16 @@ describe('tarefasDeHoje (cartão Tarefas do Eu)', () => {
     );
     expect(R).toEqual({ feitas: 1, total: 3, atrasadas: 1, proxima: 'Lixo' });
   });
+  test('atrasada pela regra de Tarefas: a limpeza por frequência e a mãe de tarefas dentro não contam', () => {
+    const R = tarefasDeHoje(
+      [t('Lixo', '2026-10-30'), t('Limpar a geladeira', '2026-10-28', { recurrence_days: 7, opts: { f: 1 } }), t('Rotina', '2026-10-29', { opts: { b: true } })],
+      [],
+      'eu',
+      () => true,
+      hoje,
+    );
+    expect(R.atrasadas).toBe(1);
+  });
   test('sem nada', () => {
     expect(tarefasDeHoje([], [], 'eu', () => true, hoje)).toEqual({ feitas: 0, total: 0, atrasadas: 0, proxima: null });
   });

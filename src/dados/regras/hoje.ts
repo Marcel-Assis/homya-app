@@ -410,7 +410,7 @@ export function textoDoResumo(r: Resumo, v: Vazio = { outrosDias: false, podeCri
   };
 }
 
-type TarefaDoCartao = { status: string; due_date: string; title: string; due_time?: string | null };
+type TarefaDoCartao = { status: string; due_date: string; title: string; due_time?: string | null; recurrence_days?: number | null; opts?: Record<string, unknown> | null };
 
 /* o cartão Tarefas do Eu: as abertas que são suas até hoje (as atrasadas primeiro, depois as com hora) e as que você concluiu hoje */
 export function tarefasDeHoje<X extends TarefaDoCartao>(tarefas: X[], conclusoes: Conclusao[], eu: string, minha: (t: X) => boolean, hoje = ymd(new Date())) {
@@ -418,6 +418,8 @@ export function tarefasDeHoje<X extends TarefaDoCartao>(tarefas: X[], conclusoes
     .filter(t => t.status === 'open' && t.due_date <= hoje && minha(t))
     .sort((a, b) => a.due_date.localeCompare(b.due_date) || (a.due_time ?? '99').localeCompare(b.due_time ?? '99'));
   const feitas = conclusoes.filter(k => k.user_id === eu && k.task_id && diaLocal(k.completed_at) === hoje).length;
-  const atrasadas = abertas.filter(t => t.due_date < hoje).length;
+  /* atrasada pela mesma regra de Tarefas (venceu): a limpeza por frequência não atrasa e a mãe de tarefas dentro não conta
+     sozinha (as de dentro contam), para o número do cartão bater com o grupo Atrasadas que o toque abre (Gus 02/11) */
+  const atrasadas = abertas.filter(t => venceu({ ...t, recurrence_days: t.recurrence_days ?? null }, hoje) && !t.opts?.b).length;
   return { feitas, total: feitas + abertas.length, atrasadas, proxima: abertas[0]?.title ?? null };
 }

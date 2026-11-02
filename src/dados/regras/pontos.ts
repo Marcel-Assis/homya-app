@@ -3,7 +3,7 @@
    (summaryHtml e weekHighlights em js/house.js), a Harmonia e o Casa em dia (harmonyOf e emDiaOf em js/house.js) e as análises
    de Quem fez o quê (viewStats em js/stats.js). Os pontos de cada semana vêm de semana() e pontosValidos() (regras/casa.ts),
    para os dois apps fecharem igual. */
-import { deYmd, diaLocal, mesChave, somarDias, somarMeses } from '@/lib/datas';
+import { curto, deYmd, diaLocal, diasNoMes, mesChave, nomeMes, somarDias, somarMeses } from '@/lib/datas';
 import { chaveProduto } from './anotar';
 import { inicioDaSemana, metaDa, pontosValidos, semana, type CtxCasa, type Feita, type TarefaCasa } from './casa';
 import { contaNoMes, vencimento, type Conta, type Membro, type Pagamento } from './hoje';
@@ -316,11 +316,29 @@ export function casaEmDia(
 }
 
 /* ---------- Quem fez o quê (7, 15 ou 30 dias) ---------- */
-export function quemFez(c: CtxCasa, dias: number, jogo: boolean) {
-  const t0 = c.hoje,
+/* o período de Quem fez o quê (Gus 02/11: dava para ver só o mês de agora): k = 0 é a semana (de segunda) ou o mês de agora, até
+   hoje; -1 o anterior, inteiro, e assim por diante. As conclusões são lidas dos últimos 120 dias (partes.ts), então volta até o
+   primeiro período que começa dentro deles (minK), para não mostrar um mês pela metade */
+export const DIAS_LIDOS = 120;
+export function periodoDeQuemFez(hoje: string, p: 'semana' | 'mes', k: number) {
+  const de = p === 'semana' ? somarDias(inicioDaSemana(hoje), 7 * k) : somarMeses(hoje.slice(0, 8) + '01', k);
+  const fim = p === 'semana' ? somarDias(de, 6) : somarDias(de, diasNoMes(de) - 1);
+  const ate = k === 0 ? hoje : fim;
+  const dias = Math.round((deYmd(ate).getTime() - deYmd(de).getTime()) / 864e5) + 1;
+  const ano = de.slice(0, 4) === hoje.slice(0, 4) ? '' : ` de ${de.slice(0, 4)}`;
+  const nome =
+    p === 'semana' ? (k === 0 ? 'Esta semana' : k === -1 ? 'Semana passada' : `${curto(de)} a ${curto(fim)}`) : k === 0 ? 'Este mês' : (m => m[0].toUpperCase() + m.slice(1))(nomeMes(de)) + ano;
+  const limite = somarDias(hoje, -DIAS_LIDOS);
+  let minK = 0;
+  while ((p === 'semana' ? somarDias(inicioDaSemana(hoje), 7 * (minK - 1)) : somarMeses(hoje.slice(0, 8) + '01', minK - 1)) >= limite) minK--;
+  return { de, ate, dias, nome, minK };
+}
+
+export function quemFez(c: CtxCasa, dias: number, jogo: boolean, ate = c.hoje) {
+  const t0 = ate,
     de = somarDias(t0, -(dias - 1));
   const lista = Array.from({ length: dias }, (_, i) => somarDias(t0, i - dias + 1));
-  const noPeriodo = daCasa(c).filter(x => diaLocal(x.completed_at) >= de);
+  const noPeriodo = daCasa(c).filter(x => diaLocal(x.completed_at) >= de && diaLocal(x.completed_at) <= t0);
   const porDia = lista.map(d => {
     const xs = noPeriodo.filter(x => diaLocal(x.completed_at) === d);
     return { dia: d, n: xs.length, por: c.membros.map(m => xs.filter(x => x.user_id === m.user_id).length) };
@@ -328,7 +346,7 @@ export function quemFez(c: CtxCasa, dias: number, jogo: boolean) {
   const media = porDia.reduce((s, a) => s + a.n, 0) / dias;
   const noPrazo = noPeriodo.length ? (noPeriodo.filter(x => x.on_time).length / noPeriodo.length) * 100 : 0;
   const pts = noPeriodo.reduce((s, x) => s + (x.points || 0), 0);
-  const atrasadas = c.tarefas.filter(t => atrasada(t, c.tarefas, t0)).length;
+  const atrasadas = c.tarefas.filter(t => atrasada(t, c.tarefas, c.hoje)).length;
   const diasComTarefa = new Set(noPeriodo.map(x => diaLocal(x.completed_at))).size;
   const por = c.membros.map(m => {
     const meu = noPeriodo.filter(x => x.user_id === m.user_id),
@@ -343,9 +361,10 @@ export function quemFez(c: CtxCasa, dias: number, jogo: boolean) {
 }
 
 /* a semana (de segunda) ou o mês de agora, por pessoa: quantas tarefas, quantos pontos e a mais feita (o livre de Quem fez o quê) */
-export function quemFezAgora(c: CtxCasa, periodo: 'semana' | 'mes') {
-  const de = periodo === 'semana' ? inicioDaSemana(c.hoje) : c.hoje.slice(0, 8) + '01';
-  const noPeriodo = daCasa(c).filter(x => diaLocal(x.completed_at) >= de && diaLocal(x.completed_at) <= c.hoje);
+export function quemFezAgora(c: CtxCasa, periodo: 'semana' | 'mes', faixa?: { de: string; ate: string }) {
+  const de = faixa?.de ?? (periodo === 'semana' ? inicioDaSemana(c.hoje) : c.hoje.slice(0, 8) + '01'),
+    ate = faixa?.ate ?? c.hoje;
+  const noPeriodo = daCasa(c).filter(x => diaLocal(x.completed_at) >= de && diaLocal(x.completed_at) <= ate);
   return c.membros
     .map(m => {
       const meu = noPeriodo.filter(x => x.user_id === m.user_id),

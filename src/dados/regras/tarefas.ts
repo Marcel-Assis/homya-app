@@ -18,8 +18,8 @@ export function filtrar(ts: Tarefa[], filtro: Filtro, eu: string, membros: Membr
 
 /* por dia: o que venceu primeiro, hoje, amanhã, os próximos 5 dias juntos em "Próximos dias" (o dia vai no detalhe da linha;
    curadoria de espaço, Gus 01/11: um título por dia com uma tarefa só alongava a lista) e o resto em "Depois"; dentro do dia, o
-   que tem hora em ordem e o que não tem depois, pelo nome */
-export function porDia(ts: Tarefa[], hoje: string): GrupoTarefas[] {
+   que tem hora em ordem e o que não tem depois, pelo nome. dentro (de agrupar): as de dentro de cada mãe */
+export function porDia(ts: Tarefa[], hoje: string, dentro?: Map<string, Tarefa[]>): GrupoTarefas[] {
   const ord = (a: Tarefa, b: Tarefa) =>
     a.due_date.localeCompare(b.due_date) || (a.due_time ?? '99').localeCompare(b.due_time ?? '99') || a.title.localeCompare(b.title, 'pt-BR');
   const gs = new Map<string, GrupoTarefas>();
@@ -29,7 +29,9 @@ export function porDia(ts: Tarefa[], hoje: string): GrupoTarefas[] {
   };
   [...ts].sort(ord).forEach(t => {
     const n = diasEntre(hoje, t.due_date);
-    if (venceu(t, hoje) && !regraDe(t).b) pôr('atrasadas', 'Atrasadas', t, true);
+    /* a mãe vai para Atrasadas quando uma de dentro venceu (agrupar já põe nela o prazo da mais antiga): antes ficava em Hoje e
+       o cartão Tarefas do Pessoal contava atrasadas que a lista não mostrava (Gus 02/11) */
+    if (venceu(t, hoje) && (!regraDe(t).b || !!dentro?.get(t.id)?.some(k => venceu(k, hoje)))) pôr('atrasadas', 'Atrasadas', t, true);
     else if (n <= 0) pôr(hoje, 'Hoje', t); // a limpeza por frequência que passou do dia fica em Hoje, pedindo atenção
     else if (n === 1) pôr(t.due_date, 'Amanhã', t);
     else if (n <= 6) pôr('proximos', 'Próximos dias', t);
