@@ -1,14 +1,14 @@
 /* O painel de Eu (o desenho aprovado do app novo, com a identidade Ticto): a capa preta com três anéis, um dentro do outro
    (Hábitos: quantos dos seus já estão feitos; Mover: corrida e treino; Dormir: a última noite), depois um cartão por hábito, dois
    por fileira, com o número grande e o toque do dia (+ copo, a carinha do humor, ▶ para estudar, respirar e lutar, ✓ no do seu
-   jeito), e a Constância: os últimos 21 dias com algum registro e a sequência. Anel ou cartão sem hábito não aparece.
+   jeito), e a Constância numa linha da capa (Constancia.tsx). Anel ou cartão sem hábito não aparece.
    Os anéis enchem ao abrir, como no app Fitness do iPhone (ArcoQueEnche). */
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import Svg, { Circle, Defs, G, LinearGradient, Stop } from 'react-native-svg';
-import { CalendarCheck, Check, Play, Plus } from 'lucide-react-native';
+import { Check, Play, Plus } from 'lucide-react-native';
 
-import { ArcoQueEnche, Barra, Capa, Cartao, CartaoNovo, Cartoes, CORES_DO_CARTAO, FundoBrilho, Icone, Texto, useAviso, type AcaoDoCartao } from '@/components/ui';
+import { ArcoQueEnche, Barra, Capa, Cartao, CartaoNovo, Cartoes, CORES_DO_CARTAO, Icone, Texto, useAviso, type AcaoDoCartao } from '@/components/ui';
 import { useHabitos } from '@/dados/habitos';
 import { cfgDe, doDia, num, podeMarcar, type Ctx, type Habito } from '@/dados/regras/habitos';
 import { AGUA, aguaDoDia, ml } from '@/dados/regras/habitos/agua';
@@ -21,8 +21,8 @@ import { ICONE_HUMOR, IconeHabito } from './IconeHabito';
 import { CartaoNotas } from './CartaoNotas';
 import { CartaoTarefas } from './CartaoTarefas';
 import { CartaoMetas } from './CartaoMetas';
-import { ConstanciaProva } from './Constancia';
-import { brl, curto, deYmd, somarDias } from '@/lib/datas';
+import { ConstanciaNaCapa } from './Constancia';
+import { brl, somarDias } from '@/lib/datas';
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
 import { corDoHabito, degradeDe, type Cor } from '@/tema/tokens';
@@ -65,7 +65,6 @@ export function PainelEu({ ativos, c, aoAbrir, aoRespirar, aoLutar, abaixoDaCapa
             cartão ele esticava até a altura dele e virava uma caixa vazia */}
         {aoNovo ? <CartaoNovo titulo="Adicionar hábito" aoTocar={aoNovo} largo /> : null}
       </Cartoes>
-      {ativos.length ? <ConstanciaProva ativos={ativos} c={c} atual={<Constancia ativos={ativos} c={c} />} /> : null}
     </>
   );
 }
@@ -165,6 +164,7 @@ function Aneis({ ativos, c, aoAbrir }: { ativos: Habito[]; c: Ctx; aoAbrir: (id:
           ))}
         </View>
       </View>
+      <ConstanciaNaCapa ativos={ativos} c={c} />
     </Capa>
   );
 }
@@ -261,63 +261,3 @@ function CartaoHabito({ g, c, cor, largo, aoAbrir, aoRespirar, aoLutar }: { g: H
   );
 }
 
-/* a Constância: as 3 últimas semanas, uma por linha, de segunda a domingo, com a data da segunda à esquerda
-   (como em Tarefas › Mês); um ponto por dia, cheio quando você registrou algum hábito, e a sequência */
-function Constancia({ ativos, c }: { ativos: Habito[]; c: Ctx }) {
-  const { cores } = useTema();
-  const ids = new Set(c.habitos.filter(g => g.kind !== 'quit').map(g => g.id));
-  const dias = new Set(c.entradas.filter(e => e.user_id === c.eu && ids.has(e.goal_id)).map(e => e.on_day));
-  if (!ativos.length) return null; // sem registro ainda, fica à vista com "Comece hoje" (Gus 02/11)
-  const seg = somarDias(c.hoje, -((deYmd(c.hoje).getDay() + 6) % 7));
-  const semanas = [-14, -7, 0].map(o => somarDias(seg, o));
-  let seq = 0;
-  for (let d = dias.has(c.hoje) ? c.hoje : somarDias(c.hoje, -1); dias.has(d); d = somarDias(d, -1)) seq++;
-  const n = semanas.flatMap(s0 => Array.from({ length: 7 }, (_, i) => somarDias(s0, i))).filter(d => d <= c.hoje && dias.has(d)).length;
-  return (
-    <Cartoes>
-      <Cartao
-        largo
-        nome="Constância"
-        icone={CalendarCheck}
-        numero={seq ? String(seq) : undefined}
-        unidade={seq ? (seq === 1 ? 'dia seguido' : 'dias seguidos') : 'Comece hoje'}
-        aria={`Constância: ${n} dias com registro nas últimas 3 semanas. Sequência de ${seq} dias.`}
-        baixo={
-      <View className="gap-2">
-        {/* as iniciais de segunda a domingo; a coluna de hoje em destaque */}
-        <View className="flex-row" importantForAccessibility="no-hide-descendants">
-          <View className="w-12" />
-          {'STQQSSD'.split('').map((l, i) => (
-            <Texto key={i} estilo="rotulo" tom={somarDias(seg, i) === c.hoje ? 'normal' : 'suave'} className={cn('flex-1 text-center', somarDias(seg, i) === c.hoje && 'font-semi')}>
-              {l}
-            </Texto>
-          ))}
-        </View>
-        {/* um ponto por dia: cheio no degradê da marca quando teve registro; hoje ganha o anel na cor de destaque; os dias que ainda não chegaram ficam só no contorno */}
-        {semanas.map(s0 => (
-          <View key={s0} className="flex-row items-center">
-            <Texto estilo="rotulo" tom="suave" className="w-12">
-              {curto(s0)}
-            </Texto>
-            {Array.from({ length: 7 }, (_, i) => somarDias(s0, i)).map(d => (
-              <View key={d} className="flex-1 items-center">
-                <View className={cn('h-8 w-8 items-center justify-center rounded-full', d === c.hoje && 'border-2 border-primary')}>
-                  <View
-                    className={cn(
-                      'overflow-hidden rounded-full',
-                      d === c.hoje ? 'h-5 w-5' : 'h-6 w-6',
-                      d > c.hoje ? 'border border-border' : !dias.has(d) && 'bg-muted',
-                    )}>
-                    {dias.has(d) ? <FundoBrilho de={degradeDe(cores, 'grafico-1')} /> : null}
-                  </View>
-                </View>
-              </View>
-            ))}
-          </View>
-        ))}
-      </View>
-        }
-      />
-    </Cartoes>
-  );
-}
