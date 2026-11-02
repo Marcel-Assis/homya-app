@@ -362,6 +362,12 @@ Seu perfil › Só para o admin › Benefícios (`/eu/beneficios`, v171): cria o
 por vez, o repetido não entra) e liga "Aparece em Recompensas". A linha no Seu perfil acende com
 `MOEDAS_LIGADAS`, depois da v170 aplicada.
 
+## Concluir com retorno (02/11)
+Marcar algo feito agora dá retorno na hora, para dar vontade de concluir mais: o círculo estoura (um anel e faíscas na cor da paleta),
+o celular vibra de leve e a linha fica riscada por meio segundo antes de sair, como no Lembretes. O anel do Seu dia, no alto do Hoje,
+dá um pulinho quando enche. A última tarefa do dia fecha o dia: caem confetes e aparece o cartão "Dia fechado", com uma vibração de sucesso;
+o Desfazer continua no aviso. Com "reduzir movimento" ligado no aparelho, nada se mexe. A vibração usa o `expo-haptics` (entra num build novo das lojas).
+
 ## Pastas
 
 | Pasta | O que tem |

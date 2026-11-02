@@ -1,15 +1,15 @@
 /* Gráficos de Dinheiro, como no PWA (js/charts.js): a rosca com o total no centro e as barras com a média.
    Cores só por token (grafico-1…5; o "Outros" em cinza). Tocar numa barra mostra o valor dela em cima, sem caixa flutuante. */
-import { Fragment, useId, useState } from 'react';
+import { Fragment, useEffect, useId, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import Animated, { useAnimatedProps, useAnimatedStyle } from 'react-native-reanimated';
+import Animated, { useAnimatedProps, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
 import { cn } from '@/lib/cn';
 import { semEmojis } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
 import { degradeDe, type Cor } from '@/tema/tokens';
-import { useAte } from './Movimento';
+import { MOV, useAte } from './Movimento';
 import { Texto } from './Texto';
 
 const CirculoAnimado = Animated.createAnimatedComponent(Circle);
@@ -347,28 +347,38 @@ export function ArcoQueEnche({ c, r, pct, stroke, largura }: { c: number; r: num
 
 /* o anel de um hábito (goalRingsHtml do PWA): o trilho fino e o que já foi feito; completo, no verde de feito. No meio, o emoji
    do hábito; embaixo, o valor curto ("1,3 de 2 L"). O traço enche até o ponto ao abrir e quando muda. sobreCapa: as cores da capa preta (o texto e o trilho em branco) */
-export function Anel({ pct, meio, rotulo, sobreCapa, tamanho = 64 }: { pct: number; meio?: string; rotulo: string; sobreCapa?: boolean; tamanho?: number }) {
+export function Anel({ pct, meio, rotulo, sobreCapa, tamanho = 64, largura = 5 }: { pct: number; meio?: string; rotulo: string; sobreCapa?: boolean; tamanho?: number; largura?: number }) {
   const { cores } = useTema();
   const p = Math.max(0, Math.min(1, pct || 0)),
-    R = 26,
+    R = 32 - Math.max(5, largura) / 2 - 3.5,
     trilho = sobreCapa ? cores['capa-texto'] : cores.foreground,
     id = 'a' + useId().replace(/:/g, ''),
     cheio = p >= 1 ? cores.success : `url(#${id})`;
+  /* o anel que sobe (marcou uma do dia) dá um pulinho junto com o arco que enche */
+  const pulo = useSharedValue(1);
+  const antes = useRef(p);
+  useEffect(() => {
+    if (p > antes.current) pulo.value = withSequence(withTiming(1.1, { duration: MOV.rapido }), withSpring(1, MOV.pulo));
+    antes.current = p;
+  }, [p, pulo]);
+  const estiloPulo = useAnimatedStyle(() => ({ transform: [{ scale: pulo.value }] }));
   return (
-    <View
-      accessible
-      accessibilityRole="progressbar"
-      accessibilityLabel={rotulo}
-      accessibilityValue={{ min: 0, max: 100, now: Math.round(p * 100) }}
-      style={{ width: tamanho, height: tamanho }}
-      className="items-center justify-center">
-      <Svg width={tamanho} height={tamanho} viewBox="0 0 64 64" style={{ position: 'absolute' }}>
-        <Degrade id={id} cores={degradeDe(cores)} />
-        <Circle cx={32} cy={32} r={R} fill="none" stroke={trilho} strokeOpacity={0.18} strokeWidth={5} />
-        {p > 0 ? <ArcoQueEnche c={32} r={R} pct={p} stroke={cheio} largura={5} /> : null}
-      </Svg>
-      {meio ? <Texto className="text-titulo">{meio}</Texto> : null}
-    </View>
+    <Animated.View style={estiloPulo}>
+      <View
+        accessible
+        accessibilityRole="progressbar"
+        accessibilityLabel={rotulo}
+        accessibilityValue={{ min: 0, max: 100, now: Math.round(p * 100) }}
+        style={{ width: tamanho, height: tamanho }}
+        className="items-center justify-center">
+        <Svg width={tamanho} height={tamanho} viewBox="0 0 64 64" style={{ position: 'absolute' }}>
+          <Degrade id={id} cores={degradeDe(cores)} />
+          <Circle cx={32} cy={32} r={R} fill="none" stroke={trilho} strokeOpacity={0.18} strokeWidth={largura} />
+          {p > 0 ? <ArcoQueEnche c={32} r={R} pct={p} stroke={cheio} largura={largura} /> : null}
+        </Svg>
+        {meio ? <Texto className={cn('font-forte', sobreCapa && 'text-capa-texto')}>{meio}</Texto> : null}
+      </View>
+    </Animated.View>
   );
 }
 
