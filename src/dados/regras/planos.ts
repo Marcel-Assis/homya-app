@@ -17,13 +17,25 @@ export const PLAN_HIST_MESES = 0;
 /* a frase da linha que leva ao Plus no lugar dos meses de antes */
 export const FRASE_HISTORICO = 'Os meses anteriores ficam no Homya Plus. Nada é apagado.';
 /* [chave, nome no plural, singular, Grátis, Plus] */
-/* [chave, o quê, unidade, grátis, plus]: só tarefas e gastos (Gus, 25/10); o resto é livre. O Plus não tem limite */
+/* [chave, o quê, unidade, grátis, plus]: tarefas e gastos (Gus, 25/10); o que se repete, hábitos e outras listas (Gus, 02/11:
+   "menos contas e tarefas que se repetem, 2 ou 3"): no Grátis a pessoa cadastra à mão o que volta todo mês, e no Plus o Homya
+   repete por ela. O resto é livre. O Plus não tem limite */
 export const PLAN_LIMITS: [string, string, string, number, number][] = [
   ['tasks', 'tarefas por fazer', 'tarefa', 30, Infinity],
   ['gastos', 'gastos por mês', 'gasto', 60, Infinity],
+  ['bills', 'contas que se repetem', 'conta', 3, Infinity],
+  ['rotinas', 'tarefas que se repetem', 'tarefa', 3, Infinity],
+  ['goals', 'hábitos ativos', 'hábito', 3, Infinity],
+  ['others', 'listas além da do mercado', 'lista', 1, Infinity],
 ];
+/* a conta e a tarefa que passam do limite entram assim mesmo, só que de uma vez (nada se perde); a frase diz isso */
+const FRASE_ESPECIAL: Record<string, string> = {
+  bills: 'No Grátis, até 3 contas se repetem sozinhas. As outras entram só no mês em que você cadastra; no Homya Plus, todas se repetem.',
+  rotinas: 'No Grátis, até 3 tarefas se repetem sozinhas. As outras entram uma vez; no Homya Plus, todas se repetem.',
+};
 /* a frase da janela do Plus quando o limite chega (ao criar) */
 export const fraseDoLimite = (k: string) => {
+  if (FRASE_ESPECIAL[k]) return FRASE_ESPECIAL[k];
   const L = PLAN_LIMITS.find(x => x[0] === k);
   return L ? `No Grátis, cada pessoa tem até ${L[3]} ${L[1]}. O que você já tem continua igual; no Homya Plus não há limite.` : '';
 };
@@ -32,13 +44,15 @@ export const fraseDoLimite = (k: string) => {
 export const PLAN_PLUS = [
   'Todos os gráficos e análises',
   'O histórico completo, dos meses anteriores',
-  'Tarefas e gastos sem limite',
+  'Contas e tarefas que se repetem sozinhas, sem limite',
+  'Tarefas, gastos, hábitos e listas sem limite',
   'O desempenho de cada hábito',
   'Quem fez o quê na casa',
 ];
 export const PLAN_GRATIS = [
-  'Compras, contas, hábitos e compromissos sem limite',
-  'Até 30 tarefas por fazer e 60 gastos por mês',
+  'A lista do mercado e os compromissos sem limite',
+  'Até 3 contas e 3 tarefas que se repetem sozinhas',
+  'Até 30 tarefas por fazer, 60 gastos por mês, 3 hábitos e uma lista além da do mercado',
   'O progresso do dia e da semana',
   'Ranking, pontos e ligas da casa',
 ];
@@ -48,7 +62,8 @@ export const PLAN_COM_ANUNCIOS = 'Um anúncio de uma linha no alto das telas';
 export const PLAN_FAQ: [string, string][] = [
   ['Como funcionam os 7 dias grátis?', 'Você usa tudo do Plus por 7 dias sem pagar. A cobrança só vem no 8º dia, e cancelando antes nada é cobrado. Avisamos 2 dias antes.'],
   ['Quem usa o Plus?', 'Só quem assinou, em todas as casas onde mora (até 3). Quem mora com você continua no Grátis; para ver as análises, cada pessoa assina o seu. Trocar ou sair de casa não muda o seu plano.'],
-  ['O que acontece com o que eu já tenho?', 'Nada some. No Grátis, você continua criando, marcando e pagando tudo; só as análises, os gráficos e os meses anteriores ficam no Plus. No limite de tarefas ou gastos, o que já existe continua; só não dá para criar mais.'],
+  ['O que acontece com o que eu já tenho?', 'Nada some. No Grátis, você continua criando, marcando e pagando tudo; só as análises, os gráficos e os meses anteriores ficam no Plus. No limite, o que já existe continua: as contas e tarefas que já se repetem seguem se repetindo, e as novas entram de uma vez.'],
+  ['Por que só 3 contas se repetem no Grátis?', 'No Grátis, até 3 contas e 3 tarefas se repetem sozinhas, como aluguel, condomínio e luz. As outras você cadastra no mês em que vencem. No Homya Plus, todas se repetem, e o Homya lembra por você.'],
   ['Como cancelo?', 'Onde você assinou: na loja, pela loja; no site, em Homya Plus no seu perfil. O plano vale até o fim do período pago.'],
   ['Vale no celular e no site?', 'Sim. O plano fica no cadastro de quem assinou: entre no site, no Android ou no iPhone e ele vem junto, pelo mesmo preço.'],
 ];
@@ -71,7 +86,7 @@ export function usado(
   k: string,
   eu: string,
   d: {
-    tarefas: { created_by?: string | null; status: string }[];
+    tarefas: { created_by?: string | null; status: string; recurrence_days?: number | null }[];
     contas: { created_by?: string | null; active: boolean; recurring: boolean }[];
     habitos: { created_by: string | null; status: string; kind?: string }[];
     objetivos: { created_by: string | null; status: string }[];
@@ -83,6 +98,8 @@ export function usado(
 ) {
   const mk = mesChave().slice(0, 7);
   if (k === 'tasks') return d.tarefas.filter(t => t.created_by === eu && t.status !== 'done').length;
+  // a que se repete fica com uma linha por fazer (a próxima vez nasce ao concluir), então conta uma vez só
+  if (k === 'rotinas') return d.tarefas.filter(t => t.created_by === eu && t.status !== 'done' && !!t.recurrence_days).length;
   if (k === 'bills') return d.contas.filter(b => b.created_by === eu && b.active !== false && b.recurring !== false).length;
   // a meta não conta no limite de hábitos: ela só junta o que já existe (e cada parte nova já conta)
   if (k === 'goals') return [...d.habitos.filter(g => g.kind !== 'meta'), ...d.objetivos].filter(g => g.created_by === eu && g.status === 'active').length;

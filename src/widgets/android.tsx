@@ -68,7 +68,7 @@ const HabitoW = (p: FotoHabito, env: WidgetEnvironment) => {
             </Column>
           ))
         ) : (
-          <Text color={c.suave} maxLines={1} style={{ fontSize: 13 }}>Crie um hábito no Eu</Text>
+          <Text color={c.suave} maxLines={1} style={{ fontSize: 13 }}>Crie um hábito em Pessoal</Text>
         )}
       </Column>
     </Button>

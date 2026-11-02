@@ -3,6 +3,7 @@
    por fileira, com o número grande e o toque do dia (+ copo, a carinha do humor, ▶ para estudar, respirar e lutar, ✓ no do seu
    jeito), e a Constância: os últimos 21 dias com algum registro e a sequência. Anel ou cartão sem hábito não aparece.
    Os anéis enchem ao abrir, como no app Fitness do iPhone (ArcoQueEnche). */
+import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import Svg, { Circle, Defs, G, LinearGradient, Stop } from 'react-native-svg';
 import { CalendarCheck, Check, Play, Plus } from 'lucide-react-native';
@@ -30,14 +31,16 @@ const MOVER = ['run', 'gym'];
 const doAnel = (ativos: Habito[]) => new Set([ativos.find(g => MOVER.includes(g.kind))?.id, ativos.find(g => g.kind === 'sleep')?.id]);
 const horas = (h: number) => `${Math.floor(h)}h${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
 
-type Props = { ativos: Habito[]; c: Ctx; aoAbrir: (id: string) => void; aoRespirar: (g: Habito) => void; aoLutar: (g: Habito) => void };
+type Props = { ativos: Habito[]; c: Ctx; aoAbrir: (id: string) => void; aoRespirar: (g: Habito) => void; aoLutar: (g: Habito) => void; abaixoDaCapa?: ReactNode };
 
-export function PainelEu({ ativos, c, aoAbrir, aoRespirar, aoLutar }: Props) {
+export function PainelEu({ ativos, c, aoAbrir, aoRespirar, aoLutar, abaixoDaCapa }: Props) {
   const anel = doAnel(ativos),
     nosAneis = (g: Habito) => anel.has(g.id);
   return (
     <>
       <Aneis ativos={ativos} c={c} aoAbrir={aoAbrir} />
+      {/* os atalhos da seção, logo abaixo do primeiro cartão (Gus 02/11) */}
+      {abaixoDaCapa ? <View className="mt-3">{abaixoDaCapa}</View> : null}
       {/* os primeiros cartões são o das suas anotações (Gus 31/10) e o das suas tarefas de hoje (Gus 01/11: tarefa em cartão,
           não em anel); os hábitos vêm depois, nas cores seguintes */}
       <Cartoes>

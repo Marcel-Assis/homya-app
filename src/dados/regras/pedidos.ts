@@ -3,7 +3,7 @@
    ord: 1 trava alguém (votar, topar a dupla), 2 vence (anotação, carro), 3 só avisa (surpresa, filme). lista: já é uma linha
    de "Para hoje" e não conta de novo no Hoje (a sessão de filme de hoje, filmesNoHoje em hoje-mais.ts). A tarefa que alguém passou para você fica só no sino,
    e conta no número até você abrir o sino. */
-import { curto, diaLocal, diasEntre } from '@/lib/datas';
+import { curto, deYmd, diaLocal, diasEntre } from '@/lib/datas';
 import { ehResponsavel } from './acesso';
 import { carroDe, detalheDoItem, itensDo, proximaVez, veiculo, type Abastecimento, type Carro, type ItemCarro } from './carro';
 import { pedidoParado, pedidosDaCasa, type CtxCasa, type Voto } from './casa';
@@ -56,7 +56,7 @@ export type Entrada = {
   /* Dinheiro: os pedidos para ver um gasto ou uma conta */
   revs?: PedidoRev[];
   /* "Como foi sua semana?" no dia de marcar e no seguinte, até marcar (pedidoDaSemana em habitos/mes.ts) */
-  semana?: { w: string; texto: string; sub: string } | null;
+  semana?: { w: string; desde?: string; texto: string; sub: string } | null;
   /* quando você abriu o sino pela última vez (ISO) */
   visto: string;
   /* quem da casa não abre o app há 2 dias (house_parados) e se você já respondeu ao pedido (Editar Hoje: focovisto, o mesmo do PWA) */
@@ -180,7 +180,11 @@ export function pedidos(e: Entrada): Pedido[] {
   }
 
   /* a nota da semana: só avisa (semPedido do PWA) */
-  if (e.semana) out.push({ id: 'sem' + e.semana.w, k: 'semana', texto: e.semana.texto, sub: e.semana.sub, hoje: false, ord: 3 });
+  /* conta no número do sino só até você abrir o sino depois que ele apareceu (Gus, 02/11); continua na lista até marcar */
+  if (e.semana) {
+    const { desde } = e.semana;
+    out.push({ id: 'sem' + e.semana.w, k: 'semana', texto: e.semana.texto, sub: e.semana.sub, hoje: false, ord: 3, novo: !e.visto || !desde || new Date(e.visto).getTime() < deYmd(desde).getTime() });
+  }
 
   /* a tarefa que alguém da casa passou para você nos últimos 7 dias (só no sino) */
   const desde = agora - DIAS_DO_SINO * 864e5;
@@ -205,8 +209,8 @@ export function pedidos(e: Entrada): Pedido[] {
   return out.sort((a, b) => a.ord - b.ord);
 }
 
-/* o número do sino: os pedidos e as tarefas passadas que você ainda não viu */
-export const numeroDoSino = (ps: Pedido[]) => ps.filter(p => p.k !== 'tarefa' || p.novo).length;
+/* o número do sino: os pedidos, e as tarefas passadas e a nota da semana que você ainda não viu */
+export const numeroDoSino = (ps: Pedido[]) => ps.filter(p => (p.k !== 'tarefa' && p.k !== 'semana') || p.novo).length;
 /* o Hoje: o que vence hoje vai inteiro no alto (um só); a linha "Para você responder" aparece quando há outro fora da vista */
 export function pedidosDoHoje(ps: Pedido[]) {
   const xs = ps.filter(p => p.k !== 'tarefa' && !p.soSino),

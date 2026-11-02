@@ -23,7 +23,7 @@ export default function PaginaSemana() {
     sel = k && k.per === per && k.k <= atual ? k.k : atual;
   const abrir = (id: string) => router.navigate({ pathname: '/habito/[id]', params: { id, de: 'semana' } });
   return (
-    <Tela titulo={per === 'w' ? 'Sua semana' : 'Seu mês'} voltar={['Eu', '/eu']} aba="eu">
+    <Tela titulo={per === 'w' ? 'Sua semana' : 'Seu mês'} voltar={['Pessoal', '/eu']} aba="eu">
       <View className="mb-5">
         <Segmentado
           rotulo="Período"

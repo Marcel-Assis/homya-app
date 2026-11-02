@@ -1,5 +1,5 @@
 /* O Anotar: separa, adivinha o tipo e tira do texto o que entendeu. Hoje é terça, 21/10/2026. */
-import { adivinhar, faltaNaParte, foraDoLimite, lerQtd, lerQuando, lerTexto, parte, separar, tiposDe } from '../src/dados/regras/anotar';
+import { adivinhar, faltaNaParte, deUmaVez, foraDoLimite, semRepetir, lerQtd, lerQuando, lerTexto, parte, separar, tiposDe } from '../src/dados/regras/anotar';
 
 const H = '2026-10-21';
 const ctx = { lista: ['Leite'], frequentes: ['Ração do Thor'] };
@@ -86,6 +86,15 @@ test('no Grátis, a tarefa e o gasto que passam do limite ficam de fora; compra,
   expect([...foraDoLimite(ps, () => 0)]).toEqual([0, 1, 2, 5]);
   /* sem limite (Plus ou planos desligados) */
   expect(foraDoLimite(ps, () => Infinity).size).toBe(0);
+});
+
+test('no Grátis, a conta e a tarefa que se repetem e passam do limite entram de uma vez (Gus, 02/11)', () => {
+  const ps = ['luz dia 10 120', 'aluguel dia 5 1500', 'lixo toda semana', 'regar plantas', 'leite'].map((b, i) => parte(b, (['conta', 'conta', 'tarefa', 'tarefa', 'compra'] as const)[i], ctx, H));
+  /* cabe mais 1 conta que se repete e nenhuma tarefa que se repete: a 2ª conta e o lixo entram de uma vez; a tarefa sem repetir e a compra, não mudam */
+  expect([...deUmaVez(ps, k => (k === 'bills' ? 1 : 0))]).toEqual([1, 2]);
+  expect(deUmaVez(ps, () => Infinity).size).toBe(0);
+  expect(semRepetir(ps[1])).toMatchObject({ tipo: 'conta', umaVez: true });
+  expect(semRepetir(ps[2])).toMatchObject({ tipo: 'tarefa', repete: null });
 });
 
 test('"ideia:" guarda uma anotação só sua: com o prefixo no começo, o texto inteiro; no meio, só aquela parte', () => {

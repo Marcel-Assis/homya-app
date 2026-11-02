@@ -18,7 +18,7 @@ export default function Pagina() {
           </Texto>
         </Pressable>
       }>
-      <PaginaPerfil />
+      <PaginaPerfil aoEditar={() => setEditar(true)} />
       {editar ? <JanelaEditarPerfil aberta aoFechar={() => setEditar(false)} /> : null}
     </Tela>
   );

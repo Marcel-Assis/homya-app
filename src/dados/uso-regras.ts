@@ -31,6 +31,10 @@ export function portaDoPlus(motivo?: string) {
   if (/anteriores|de antes/i.test(motivo)) return 'hist';
   if (/tarefas por fazer/i.test(motivo)) return 'tasks';
   if (/gastos por m/i.test(motivo)) return 'gastos';
+  if (/contas se repetem/i.test(motivo)) return 'contas';
+  if (/tarefas se repetem/i.test(motivo)) return 'rotinas';
+  if (/hábitos/i.test(motivo)) return 'habitos';
+  if (/listas/i.test(motivo)) return 'listas';
   return 'charts';
 }
 

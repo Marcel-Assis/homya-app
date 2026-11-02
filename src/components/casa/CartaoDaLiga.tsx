@@ -1,7 +1,7 @@
 /* A liga na Casa (Gus, 01/11: "reforçar e deixar mais presentes as ligas das casas"; bloco completo aprovado): a liga na Casa, logo abaixo da capa da semana,
    em vez de uma frase no pé da capa. O escudo, quanto falta para a próxima liga, quanto falta para a temporada fechar e, com outras
    casas na mesma liga, a vizinhança (a de cima, a sua e a de baixo) e a casa que vocês podem passar. Desde o primeiro dia, mesmo sem
-   outras casas (Gus, 01/11). Tocar abre Pontos e prêmios › Liga. */
+   outras casas (Gus, 01/11). Tocar no cartão abre Pontos e prêmios › Liga (sem "Ver liga" no título, Gus 02/11: o cartão já abre). */
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
@@ -25,7 +25,7 @@ export function CartaoDaLiga() {
   const nota = R ? `Mais ${R.falta} pts e vocês passam a ${R.casa.name}.` : z && ptsDoMes(D) ? `Com ${z.marca} pts por morador neste mês, a casa chega à ${nomeDaLiga(z.prox)}.` : undefined;
   const abrir = () => router.navigate({ pathname: '/casa/pontos', params: { aba: 'liga' } });
   return (
-    <Grupo rotulo="Liga do mês" acao={{ titulo: 'Ver liga', aoTocar: abrir }} nota={nota}>
+    <Grupo rotulo="Liga do mês" nota={nota}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Liga ${F.nome}: ${F.texto}. Termina em ${contagem(D.ends_at)}. Tocar para ver a liga`}

@@ -1,12 +1,12 @@
 /* Seu perfil (o SHEETS.settings do PWA): abre pela sua foto, no alto de toda aba (VoceTopo), e não mora no Eu, que fica só com o
    que é seu no dia a dia (Gus, 30/10). Como os Ajustes do iPhone: o cartão do perfil no alto; você (bordas, Homya Plus, Ajustes,
    Aparência), a ajuda (Ajuda, Novidades, Fale com a gente e Mensagens da equipe) e a conta (Minhas casas, alterar a senha,
-   privacidade, termos, sair e excluir o cadastro, como as lojas pedem). As linhas abrem as páginas de app/(abas)/eu; o que é um
+   privacidade, termos e sair; excluir o cadastro mora no fim dos Ajustes, Gus 02/11). As linhas abrem as páginas de app/(abas)/eu; o que é um
    passo só (Fale com a gente, alterar a senha, excluir) continua janela. */
 import { useState } from 'react';
 import { Platform, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { CircleHelp, Coins, Download, FileText, Gem, Gift, House, Inbox, KeyRound, LogOut, MessageCircle, Megaphone, Settings, Shield, Sparkles, Star, Trash2 } from 'lucide-react-native';
+import { CircleHelp, Coins, Download, FileText, Gem, Gift, House, Inbox, KeyRound, LogOut, MessageCircle, Megaphone, Settings, Shield, Sparkles, Star } from 'lucide-react-native';
 
 import { Grupo, Linha, LinhaChave, Texto } from '@/components/ui';
 import { useAviso } from '@/components/ui/Aviso';
@@ -16,7 +16,7 @@ import { useAdminDoApp } from '@/dados/beneficios';
 import { useLiberarTudo, useTesteDeAnuncios } from '@/dados/chavesDoAdmin';
 import { Tela } from '@/components/ui/Tela';
 import { JanelaFale } from '@/components/eu/Ajuda';
-import { JanelaExcluir, JanelaSenha, abrirPrivacidade, abrirTermos, useBaixarDados } from '@/components/eu/Conta';
+import { JanelaSenha, abrirPrivacidade, abrirTermos, useBaixarDados } from '@/components/eu/Conta';
 import { CartaoPerfil } from '@/components/eu/Perfil';
 import { useSino } from '@/components/SinoCtx';
 import { temSenha, versaoDoApp } from '@/dados/equipe';
@@ -38,7 +38,7 @@ export default function SeuPerfil() {
   /* admin do app (app_admins): os benefícios das moedas */
   const adminDoApp = useAdminDoApp();
   const { ctx: ctxP, jogo, ligados, plano } = usePerfil();
-  const [janela, setJanela] = useState<'' | 'excluir' | 'senha' | 'fale'>('');
+  const [janela, setJanela] = useState<'' | 'senha' | 'fale'>('');
   if (!casa) return null;
 
   return (
@@ -102,9 +102,6 @@ export default function SeuPerfil() {
         <Linha icone={FileText} titulo="Termos de uso" aoTocar={abrirTermos} />
         <Linha icone={LogOut} titulo="Sair" perigo aoTocar={sair} />
       </Grupo>
-      <Grupo>
-        <Linha icone={Trash2} titulo="Excluir cadastro" perigo aoTocar={() => setJanela('excluir')} />
-      </Grupo>
       {/* com que cadastro entrou e qual versão está usando (o que o suporte pergunta primeiro) */}
       <View className="mb-6 items-center gap-1">
         {sessao?.user?.email ? (
@@ -115,7 +112,6 @@ export default function SeuPerfil() {
         <Texto estilo="detalhe" tom="suave">{`Homya · versão ${versaoDoApp()}`}</Texto>
       </View>
 
-      <JanelaExcluir aberta={janela === 'excluir'} aoFechar={() => setJanela('')} />
       <JanelaSenha aberta={janela === 'senha'} aoFechar={() => setJanela('')} />
       <JanelaFale aberta={janela === 'fale'} aoFechar={() => setJanela('')} />
     </Tela>

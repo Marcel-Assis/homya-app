@@ -84,7 +84,7 @@ function formDe(n: Nota | null, f: Partial<Form> = {}): Form {
 /* de onde a pessoa abriu: o nome do voltar, o endereço e a aba que fica acesa (sem "de", a Casa, como antes) */
 type Origem = { de: 'hoje' | 'eu' | 'casa'; nome: string; rota: '/' | '/eu' | '/casa'; aba: 'index' | 'eu' | 'casa' };
 export const origemDas = (de?: string): Origem =>
-  de === 'hoje' ? { de, nome: 'Hoje', rota: '/', aba: 'index' } : de === 'eu' ? { de, nome: 'Eu', rota: '/eu', aba: 'eu' } : { de: 'casa', nome: 'Casa', rota: '/casa', aba: 'casa' };
+  de === 'hoje' ? { de, nome: 'Hoje', rota: '/', aba: 'index' } : de === 'eu' ? { de, nome: 'Pessoal', rota: '/eu', aba: 'eu' } : { de: 'casa', nome: 'Casa', rota: '/casa', aba: 'casa' };
 
 export function PaginaNotas() {
   const q = useLocalSearchParams<{ v?: string; de?: string }>();

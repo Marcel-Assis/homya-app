@@ -35,7 +35,7 @@ describe('itensDaMeta', () => {
   test('lista os itens que ainda existem, sem marco, Dinheiro nem a tarefa já feita', () => {
     const r = itensDaMeta(m, [m, outra], f, 'eu');
     expect(r.map(x => x.id)).toEqual(['h1', 'h2', 'o1', 't1', 'c1']);
-    expect(r.map(x => x.onde)).toEqual(['Eu', 'Eu', 'Dinheiro', 'Tarefas', 'Dinheiro']);
+    expect(r.map(x => x.onde)).toEqual(['Pessoal', 'Pessoal', 'Dinheiro', 'Tarefas', 'Dinheiro']);
   });
   test('o que outra pessoa criou e o que outra meta usa ficam, dizendo por quê', () => {
     const r = itensDaMeta(m, [m, outra], f, 'eu');
