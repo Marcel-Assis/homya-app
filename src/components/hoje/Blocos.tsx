@@ -26,7 +26,7 @@ import { chaveMetas } from '@/dados/boasvindas';
 import { inicioDaSemana } from '@/dados/regras/casa';
 import { semanaPassada } from '@/dados/regras/pontos';
 import { novaEtapa, paraMarcar, PP_FECHADO, PP_FIM, progressoDaTrilha, ROTA_DO_PASSO, STEP_BORDER, trilha, type AcaoPasso } from '@/dados/regras/passo';
-import { BLOCOS_HOJE, DENTRO_DO_HOJE } from '@/dados/regras/telas';
+import { BLOCOS_HOJE, DENTRO_DO_HOJE, RESUMO_NO_ALTO } from '@/dados/regras/telas';
 import { useTela } from '@/dados/telas';
 import { gravar, ler } from '@/lib/guardado';
 import { diaLocal, hojeStr, nomeMes, somarDias, somarMeses } from '@/lib/datas';
@@ -434,5 +434,5 @@ export function ProximosDias() {
 /* o bloco aparece? (padrão ligado; a escolha da pessoa vale nos dois apps) */
 export function useBlocosDoHoje() {
   const { ligado } = useTela('hoje');
-  return (k: string) => ligado(k, [...BLOCOS_HOJE, ...DENTRO_DO_HOJE].find(b => b[0] === k)?.[2] ?? true);
+  return (k: string) => ligado(k, [...BLOCOS_HOJE, ...DENTRO_DO_HOJE, RESUMO_NO_ALTO].find(b => b[0] === k)?.[2] ?? true);
 }

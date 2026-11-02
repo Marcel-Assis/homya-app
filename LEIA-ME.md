@@ -40,9 +40,9 @@ O X esconde por 30 dias (7 no do ícone), neste aparelho. Regras em `src/dados/r
   "Ver mais", com o gasto do carro vencido ou de hoje (o círculo abre "feita", com o valor) e os hábitos que pedem algo hoje, com o toque do dia na linha (+ copo, Fiz hoje; o hábito cuja tarefa já está no Hoje não repete). Só o que é seu: a tarefa e a conta de outra pessoa ficam fora. O círculo conclui a tarefa (`complete_task`,
   o banco dá os pontos e cria a próxima) ou paga a conta (a que varia, em outra moeda ou dividida abre antes a janela de pagar); o aviso tem
   Desfazer. A tarefa com passos mostra os passos logo abaixo dela, cada um com o círculo (marca na hora, com Desfazer).
-  Depois: "N feitas hoje", recolhido, e o **Resumo** (Gus, 02/11), um cartão por seção com o que espera você ali hoje
-  (Tarefas, Hábitos, Compras, Dinheiro, Metas, Casa e o que pede resposta; o atrasado em vermelho) e, em pílulas, a surpresa do
-  dia e os resumos de uma vez (`src/dados/regras/resumo-hoje.ts`, `__tests__/resumo-hoje.test.ts`).
+  Logo abaixo do Seu dia (ou no fim, no "Editar resumo", que também escolhe os cartões e a ordem), o **Resumo** (Gus, 02/11), um cartão por seção com o que espera você ali hoje
+  (Tarefas, Hábitos, Compras, Dinheiro, Metas, Casa e o que pede resposta; o atrasado em vermelho). No fim, "N feitas hoje", recolhido,
+  e, em pílulas, a surpresa do dia e os resumos de uma vez (`src/dados/regras/resumo-hoje.ts`, `__tests__/resumo-hoje.test.ts`).
   As regras ficam em `src/dados/regras/hoje.ts` (testadas em `__tests__/hoje.test.ts`).
 - **Anotar** (o + do menu): "leite, luz dia 10, lixo terça" vira compra, conta, compromisso e tarefa; "padaria 12,50" vira
   gasto do dia a dia em Dinheiro e, com carro cadastrado, "gasolina 200" vira abastecimento (o preço do litro vem dos litros
