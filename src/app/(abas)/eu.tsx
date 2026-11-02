@@ -2,7 +2,7 @@
    um cartão por hábito com o toque do dia e a Constância. Logo abaixo dos anéis, a fileira de atalhos editável (Sua semana, Seu mês, Minhas
    listas, Ideias, Respirar, os pausados e conquistados; Gus 02/11, como a da Casa). As suas anotações são o primeiro cartão, logo depois da capa; as suas listas, em Minhas listas. Hábitos desligado em Ajustes some com a parte dos hábitos.
    O perfil, os ajustes, a ajuda e a conta não moram aqui: abrem pela sua foto, no alto de toda aba (app/(abas)/voce.tsx, Gus 30/10). */
-import { PreviaDaSecao } from '@/components/previas/Previas';
+import { PreviaDaSecao, useComoFunciona } from '@/components/previas/Previas';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -70,6 +70,7 @@ export default function Eu() {
   const [calma, setCalma] = useState<Habito | null>(null);
   const [luta, setLuta] = useState<Habito | null>(null);
   const [passado, setPassado] = useState(false);
+  const comoFunciona = useComoFunciona('eu'); // o ? do alto reabre o Como funciona
   if (!casa) return null;
 
   const A = ctx && !ocultos.includes('goals') ? aba(ctx) : null;
@@ -145,7 +146,7 @@ export default function Eu() {
   );
 
   return (
-    <Tela titulo="Pessoal" contexto={casa.display_name}>
+    <Tela titulo="Pessoal" contexto={casa.display_name} ajuda={comoFunciona.abrir}>
       <DicaUmaVez chave="dicahabitos" so="veterano" texto="Seus hábitos agora ficam aqui, em Pessoal. Perfil e ajustes estão na sua foto, no alto." />
       {/* 1. o painel: os três anéis, um cartão por hábito (com o toque do dia) e a constância */}
       {A && ctx && A.aneis.length ? (
@@ -185,7 +186,7 @@ export default function Eu() {
         </View>
       ) : null}
 
-      <PreviaDaSecao secao="eu" acao={() => novo()} />
+      <PreviaDaSecao secao="eu" controle={comoFunciona} acao={() => novo()} />
       <JanelaHabito alvo={habito} aoFechar={() => setHabito(null)} aoCriado={abrir} aoRespirar={g => (setHabito(null), respirar(g))} aoLutar={g => (setHabito(null), setLuta(g))} />
       <JanelaIdeias aberta={janela === 'ideias'} aoFechar={() => setJanela('')} aoEscolher={ideia} />
       <Respirar aberta={janela === 'respirar'} g={calma} aoFechar={() => (setJanela(''), setCalma(null))} />

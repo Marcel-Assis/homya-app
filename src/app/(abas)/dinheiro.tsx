@@ -4,7 +4,7 @@
    Plano · Mercado · Gastos · Carro, com Editar no fim; Gus 02/11). Depois, o que precisa de ação: A pagar (o círculo paga, com Desfazer; o nome abre a conta),
    as Pagas recolhidas no fim, o que entrou (a renda), Guardar e quitar e, morando junto, os Acertos (quem deve a quem, com o Pix).
    Morando junto, o filtro Seu · Da casa · Tudo (abre no Seu, como o homya.app). As contas são as mesmas do homya.app (js/bills.js). */
-import { PreviaDaSecao } from '@/components/previas/Previas';
+import { PreviaDaSecao, useComoFunciona } from '@/components/previas/Previas';
 import { MontarMes } from '@/components/dinheiro/MontarMes';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -88,6 +88,7 @@ export default function Dinheiro() {
   /* os gastos do mês (e o extrato) são uma página: abre no mês e na visão de agora */
   const abrirGastos = (v?: 'entrou') => router.push({ pathname: '/dinheiro/gastos', params: { mes: k, vista, ...(v ? { v } : {}) } });
   const [renda, setRenda] = useState(false);
+  const comoFunciona = useComoFunciona('dinheiro'); // o ? do alto reabre o Como funciona
   const [montar, setMontar] = useState(false);
   const [sobra, setSobra] = useState(false);
   const [verPagas, setVerPagas] = useState(false);
@@ -283,8 +284,8 @@ export default function Dinheiro() {
   })();
 
   return (
-    <Tela titulo="Dinheiro" contexto={dados.casa.nome || undefined}>
-      <PreviaDaSecao secao="dinheiro" acao={() => setMontar(true)} />
+    <Tela titulo="Dinheiro" contexto={dados.casa.nome || undefined} ajuda={comoFunciona.abrir}>
+      <PreviaDaSecao secao="dinheiro" controle={comoFunciona} acao={() => setMontar(true)} />
       {/* o mês: anterior e próximo; as setas encostam na margem, alinhadas ao título e às fichas (Gus 01/11) */}
       <View className="-mx-3 mb-3 flex-row items-center justify-between">
         <SetaMesAnterior trancado={!!histDesde && k === histDesde} pode={k !== histDesde} aoTocar={() => setK(somarMeses(k, -1))} />
