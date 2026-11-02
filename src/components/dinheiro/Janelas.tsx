@@ -740,13 +740,15 @@ function GastoOuConta({ valor, aoMudar }: { valor: 'g' | 'c'; aoMudar: (v: 'g' |
 
 /* so: os gastos que a linha de Dinheiro somou (a visão aberta: Seu, Da casa ou Tudo), para a lista bater com o número da linha;
    nota: uma frase sobre o que ficou de fora (em Seu, os da casa já estão na sua parte) */
-type Recorte = { vista?: Vista; inicio?: VistaExtrato; nota?: string; aoEntrada?: (x: Extra | null) => void };
+/* novoBolso: o + das fichas dos bolsos em Dinheiro abre o Novo gasto com a linha Bolso já no nome do bolso novo (o bolso nasce
+   com o primeiro gasto, porque mora no próprio item, v172) */
+type Recorte = { vista?: Vista; inicio?: VistaExtrato; nota?: string; aoEntrada?: (x: Extra | null) => void; novoBolso?: boolean };
 export function JanelaGastos({ aberta, mes, novo, aoFechar, ...r }: { aberta: boolean; mes: string; novo?: boolean; aoFechar: () => void } & Recorte) {
   return aberta ? <Gastos mes={mes} novo={!!novo} aoFechar={aoFechar} {...r} /> : null;
 }
 
 /* a janela monta aberta: começa na lista do mês ou direto no Novo gasto */
-function Gastos({ mes, novo, aoFechar, vista = 'tudo', inicio = 'saiu', nota, aoEntrada }: { mes: string; novo: boolean; aoFechar: () => void } & Recorte) {
+function Gastos({ mes, novo, aoFechar, vista = 'tudo', inicio = 'saiu', nota, aoEntrada, novoBolso }: { mes: string; novo: boolean; aoFechar: () => void } & Recorte) {
   const { dados, eu } = useDados();
   const { cheio } = usePerfil();
   /* no limite de gastos do Grátis (60 por mês), o Novo gasto abre o Homya Plus no lugar; vale para toda porta (Dinheiro, o + e a Busca).
@@ -801,6 +803,7 @@ function Gastos({ mes, novo, aoFechar, vista = 'tudo', inicio = 'saiu', nota, ao
           mes={mes}
           carro={carro}
           aoAbastecer={x => setPg({ tipo: 'abastecer', ...x })}
+          novoBolso={novo && pg.tipo === 'novo' && !pg.r ? novoBolso : undefined}
         />
       ) : null}
     </Janela>
@@ -974,6 +977,7 @@ function FormGasto({
   carro,
   aoAbastecer,
   mes,
+  novoBolso,
 }: {
   g: Gasto | null;
   aoFim: () => void;
@@ -983,8 +987,10 @@ function FormGasto({
   mes?: string;
   carro?: Carro | null;
   aoAbastecer?: (x: { valor: number | null; dia: string; titulo: string }) => void;
+  /* aberto pelo + dos bolsos: a linha Bolso já vem aberta no nome do bolso novo */
+  novoBolso?: boolean;
 }) {
-  const lin = useAberta();
+  const lin = useAberta(novoBolso ? 've' : null);
   const { dados, eu } = useDados();
   const { anotarGasto, mudarGasto, excluirGasto } = useDinheiro();
   const aviso = useAviso();
@@ -1169,7 +1175,7 @@ function FormGasto({
             aoAbrir={() => lin.abrir('cartao')}
           />
         ) : null}
-        <EscolhaBolso valor={bolso} bolsos={meusBolsos} aoMudar={setBolso} aberta={lin.aberta === 've'} aoAbrir={() => lin.abrir('ve')} aoFechar={lin.fechar} />
+        <EscolhaBolso valor={bolso} bolsos={meusBolsos} aoMudar={setBolso} aberta={lin.aberta === 've'} aoAbrir={() => lin.abrir('ve')} aoFechar={lin.fechar} novoInicial={novoBolso} />
         <Escolha
           titulo="Dividir a conta"
           icone={Users}

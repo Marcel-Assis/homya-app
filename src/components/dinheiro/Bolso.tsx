@@ -18,6 +18,7 @@ export function EscolhaBolso({
   aberta,
   aoAbrir,
   aoFechar,
+  novoInicial,
 }: {
   valor: string;
   /* os bolsos criados pela pessoa (bolsosDe) */
@@ -26,8 +27,10 @@ export function EscolhaBolso({
   aberta: boolean;
   aoAbrir: () => void;
   aoFechar: () => void;
+  /* já começa no nome do bolso novo (o + das fichas dos bolsos); sem teclado ao abrir: a pessoa toca no campo */
+  novoInicial?: boolean;
 }) {
-  const [novo, setNovo] = useState(false);
+  const [novo, setNovo] = useState(!!novoInicial);
   const [nome, setNome] = useState('');
   const todos = [...new Set([...bolsos, ...(valor && valor !== BOLSO_CASA ? [valor] : [])])].sort((a, b) => a.localeCompare(b));
   const criar = () => {
@@ -53,7 +56,7 @@ export function EscolhaBolso({
       extra={
         novo ? (
           <View className="pb-1">
-            <Campo rotulo="Nome do bolso" value={nome} onChangeText={setNome} placeholder="Empresa, Viagem, Freela" maxLength={30} autoFocus onSubmitEditing={criar} />
+            <Campo rotulo="Nome do bolso" value={nome} onChangeText={setNome} placeholder="Empresa, Viagem, Freela" maxLength={30} autoFocus={!novoInicial} onSubmitEditing={criar} />
             <Botao titulo="Criar bolso" tipo="contorno" pequeno onPress={criar} />
           </View>
         ) : null

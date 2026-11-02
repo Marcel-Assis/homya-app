@@ -271,8 +271,8 @@ export function Escolha<T extends string | number>({
 }
 
 /* qual Escolha está aberta numa janela: uma por vez; tocar na aberta fecha */
-export function useAberta() {
-  const [aberta, setAberta] = useState<string | null>(null);
+export function useAberta(inicial: string | null = null) {
+  const [aberta, setAberta] = useState<string | null>(inicial);
   return { aberta, abrir: (k: string) => setAberta(x => (x === k ? null : k)), fechar: () => setAberta(null), setAberta };
 }
 
