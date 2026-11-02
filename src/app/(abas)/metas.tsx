@@ -30,8 +30,14 @@ export default function Metas() {
   /* a prévia (Gus, 31/10): na primeira vez que abre a seção, um exemplo de como fica; volta pela linha "Como funciona uma meta" */
   const { mostra, marcar } = useDicas();
   const [previa, setPrevia] = useState(false);
+  /* abre uma vez só: já fica marcada como vista ao abrir (Gus 02/11); o ? do alto e a linha reabrem */
   const primeiraVez = mostra('previametas');
-  const fecharPrevia = () => (setPrevia(false), primeiraVez && marcar('previametas'));
+  useEffect(() => {
+    if (!primeiraVez) return;
+    setPrevia(true);
+    marcar('previametas');
+  }, [primeiraVez, marcar]);
+  const fecharPrevia = () => setPrevia(false);
   /* o que a pessoa já usa: os tipos dos hábitos ativos dela e os objetivos de Dinheiro */
   const kinds = useMemo(
     () => [
@@ -47,7 +53,7 @@ export default function Metas() {
   const junto = dados.membros.length > 1;
   const vistas = metas.filter(m => naVistaDaMeta(m, junto ? vista : 'todas'));
   return (
-    <Tela titulo="Metas">
+    <Tela titulo="Metas" ajuda={() => setPrevia(true)}>
       {metas.length && junto ? (
         <View className="mb-4">
           <FiltroFichas<VistaDasMetas>
@@ -93,7 +99,7 @@ export default function Metas() {
       </Grupo>
       <JanelaModelos aberta={!!modelo} inicial={modelo?.id} meus={meus} sug={sug} aoFechar={() => setModelo(null)} />
       <PreviaMetas
-        aberta={(previa || primeiraVez) && !modelo}
+        aberta={previa && !modelo}
         primeira={!metas.length}
         aoFechar={fecharPrevia}
         aoCriar={() => (fecharPrevia(), setModelo({ id: MODELO_LIVRE.id }))}

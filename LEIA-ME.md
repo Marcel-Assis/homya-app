@@ -26,7 +26,7 @@ O X esconde por 30 dias (7 no do ícone), neste aparelho. Regras em `src/dados/r
 
 ## O que já tem (fase 0)
 
-- Entrar com o cadastro de hoje: Apple e Google num toque, no alto (a sessão fica salva no aparelho), ou e-mail e senha; criar cadastro e esqueci a senha.
+- Entrar com o cadastro de hoje: Apple e Google num toque, no alto (a sessão fica salva no aparelho), ou e-mail e senha; criar cadastro e esqueci a senha. No alto, Criar cadastro · Já tenho cadastro (abre em Criar para quem nunca entrou no aparelho); o erro do outro caminho oferece o outro com o mesmo e-mail, e o cadastro com confirmação de e-mail mostra Confira o seu e-mail.
 - Escolher a casa quando a pessoa tem mais de uma (a escolha vale só neste aparelho, como no PWA).
 - As cinco abas do conceito novo: Agora, Eu, Compras, Dinheiro e Casa (as telas chegam nas próximas fases).
 - Eu: apelido, tema (Automático, Claro, Escuro) e as 6 cores, casa aberta e Sair.
@@ -310,12 +310,14 @@ gasta o token, e o teste volta novo depois de cada envio.
 
 ## Como funciona: a prévia de cada seção (31/10)
 
-Na primeira vez que a pessoa abre **Pessoal, Casa, Dinheiro ou Compras**, abre uma página inteira "Como funciona" com 3 páginas
-que deslizam para os lados (Continuar e Pular à vista). Cada página mostra um quadro "Exemplo" feito das peças de verdade
-(o cartão padrão, a capa, a linha de item) com dados de mentira, um título e uma frase; a última leva ao primeiro passo da
+Na primeira vez que a pessoa abre **Pessoal, Casa, Dinheiro ou Compras**, abre a janela "Como funciona" por cima da seção (a seção
+aparece escurecida atrás, para ninguém achar que já é a tela; Gus 02/11), com 3 passos que deslizam para os lados (Voltar e
+Próximo à vista, o passo no alto: "Pessoal · 1 de 3", e o X). Cada passo traz o título, uma frase e, embaixo, um quadro cinza
+"Exemplo" feito das peças de verdade (o cartão padrão, a capa, a linha de item) com dados de mentira; o último leva ao primeiro passo da
 seção ("Criar o primeiro hábito", "Adicionar a primeira conta", "Convidar quem mora com você") ou "Agora não".
 Aparece uma vez só: a chave (`pveu`, `pvcasa`, `pvdin`, `pvcompras`) vai para a conta (`perfil.guias`, a mesma lista das dicas,
-que o banco limita a 40 por pessoa) e vale em todo aparelho. Rever: Seu perfil › Ajuda › Como funciona cada seção.
+que o banco limita a 100 por pessoa, e fica também no aparelho) e é marcada assim que a janela abre, não só ao fechar.
+Rever: o ? no alto da seção (`ajuda` da `Tela`, `useComoFunciona`) ou Seu perfil › Ajuda › Como funciona cada seção. Metas segue igual, com o ? também.
 A peça é `Previa`/`usePrevia` (`src/components/ui/Previa.tsx`); as páginas moram em `src/components/previas/Previas.tsx`
 (seção nova: uma entrada em `PREVIAS`). O Hoje fica de fora (as boas-vindas já cobrem). Testes: `__tests__/previas.test.tsx`.
 

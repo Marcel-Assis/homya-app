@@ -4,7 +4,7 @@
    "Pontos e ranking" ligado (gameOn do PWA). */
 import { AtalhosDaCasa } from '@/components/casa/AtalhosDaCasa';
 import { MontarCasa } from '@/components/casa/MontarCasa';
-import { PreviaDaSecao } from '@/components/previas/Previas';
+import { PreviaDaSecao, useComoFunciona } from '@/components/previas/Previas';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -70,6 +70,7 @@ export default function Casa() {
 
   const { codigo: convite, mandar: convidar } = useConvite();
 
+  const comoFunciona = useComoFunciona('casa'); // o ? do alto reabre o Como funciona
   if (!casa || !ctx || !eu) return null;
   const nome = dados.casa.nome || casa.name;
   const eventos = naCasa(ctx, { compras: dados.compras, pagamentos: dados.pagamentos, contas: dados.contas, recados: dados.recados }, jogo);
@@ -85,6 +86,7 @@ export default function Casa() {
     <Tela
       titulo="Casa"
       contexto={nome}
+      ajuda={comoFunciona.abrir}
       cabecalho={
         <Texto estilo="tituloGrande" accessibilityRole="header">
           Casa
@@ -139,7 +141,7 @@ export default function Casa() {
 
       <MaisDaCasa moradores={{ valor: varias ? `${dados.membros.length} pessoas` : 'Convidar', aoTocar: () => router.push('/casa/moradores') }} />
 
-      <PreviaDaSecao secao="casa" acao={comecar ? () => setMontar(true) : varias || !convite ? undefined : convidar} acaoTitulo={comecar ? 'Montar a casa' : undefined} />
+      <PreviaDaSecao secao="casa" controle={comoFunciona} acao={comecar ? () => setMontar(true) : varias || !convite ? undefined : convidar} acaoTitulo={comecar ? 'Montar a casa' : undefined} />
       {montar ? <MontarCasa aberta aoFechar={() => setMontar(false)} /> : null}
 
       <EditarLinhasDaCasa />

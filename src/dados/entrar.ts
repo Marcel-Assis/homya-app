@@ -8,11 +8,18 @@ import { supabase } from './supabase';
 
 WebBrowser.maybeCompleteAuthSession();
 
+/* quem já entrou neste aparelho volta a ver Entrar; quem nunca entrou abre em Criar cadastro (quem nunca usou achava
+   que "Entrar" era o cadastro e era barrado, Gus 02/11). A sessão grava a marca (dados/sessao.tsx). */
+export const JA_ENTROU = 'homya-ja-entrou';
+
+/* erros que trocam de caminho: a tela oferece o outro (Criar cadastro com este e-mail, Entrar com este e-mail) */
+export type Desvio = 'criar' | 'entrar';
+
 export function traduzirErro(msg: string): string {
   const m = msg.toLowerCase();
-  if (m.includes('invalid login')) return 'E-mail ou senha não conferem. Confira e tente de novo.';
+  if (m.includes('invalid login')) return 'Não achamos este e-mail com esta senha. Confira a senha ou crie o seu cadastro.';
   if (m.includes('email not confirmed')) return 'Falta confirmar o e-mail: abra o link que enviamos e tente de novo.';
-  if (m.includes('already registered')) return 'Este e-mail já tem cadastro. Toque em Entrar.';
+  if (m.includes('already registered')) return 'Este e-mail já tem cadastro. Entre com a sua senha.';
   if (m.includes('captcha')) return 'Confirme que você não é um robô e tente de novo.';
   if (m.includes('password')) return 'A senha precisa ter pelo menos 6 caracteres.';
   if (m.includes('network') || m.includes('fetch')) return 'Sem internet. Conecte e tente de novo.';
@@ -23,8 +30,15 @@ export function traduzirErro(msg: string): string {
 export async function entrarComSenha(modo: 'entrar' | 'criar', email: string, senha: string, captchaToken?: string) {
   const op = { email, password: senha, options: captchaToken ? { captchaToken } : undefined };
   const r = modo === 'entrar' ? await supabase.auth.signInWithPassword(op) : await supabase.auth.signUp(op);
-  if (r.error) return { erro: traduzirErro(r.error.message) };
-  if (modo === 'criar' && !r.data.session) return { aviso: 'Enviamos um link para o seu e-mail. Abra e volte para entrar.' };
+  if (r.error) {
+    const m = r.error.message.toLowerCase();
+    const desvio: Desvio | undefined = m.includes('invalid login') ? 'criar' : m.includes('already registered') ? 'entrar' : undefined;
+    return { erro: traduzirErro(r.error.message), desvio };
+  }
+  /* com a confirmação de e-mail ligada, o Supabase não diz que o e-mail já existe: devolve um cadastro sem identidades */
+  if (modo === 'criar' && r.data.user && !r.data.user.identities?.length)
+    return { erro: traduzirErro('already registered'), desvio: 'entrar' as Desvio };
+  if (modo === 'criar' && !r.data.session) return { confirmar: true };
   return {};
 }
 
