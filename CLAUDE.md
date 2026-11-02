@@ -130,4 +130,9 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   as cores dos tokens); o desenho fica em `src/widgets/ios.tsx` e `android.tsx`, só com as peças do Expo UI que o widget tem, e o toque
   abre o app no lugar (`homya://`). Valor de dinheiro vai escondido por padrão. Mudou o `app.json` dos widgets: build novo das lojas.
 - PR em rascunho primeiro; ao marcar como pronto, o CI (`Testes`) roda uma vez. Merge pelo método "merge".
+- **Telas da web no CI** (`testes-web/telas.js`): depois da compilação web, abre todas as rotas de `src/app` com os dados de exemplo
+  (`testes-web/dados.js`) e sem internet, no claro (375 px) e no escuro (344 px), e falha com erro na página, tela de erro ou página
+  mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
+- **Plus na web**: escondido e liberado (`planoNoAparelho`). As páginas do Plus ficam dentro de `SoComPlanos` (sem os planos, voltam para o
+  Seu perfil); na busca, `parte: 'plus'`; na Ajuda, o que fala das moedas sai (`doPlus`).
 - Antes de enviar: `npm run tipos` e `npm test`.

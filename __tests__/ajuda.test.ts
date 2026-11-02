@@ -61,3 +61,11 @@ test('senha: 8 caracteres, com letras e números (a regra do PWA)', () => {
 test('agenda: webcal com o endereço do banco e o código da pessoa', () => {
   expect(linkDaAgenda('https://abc.supabase.co/', 'x y')).toBe('webcal://abc.supabase.co/functions/v1/agenda?t=x%20y');
 });
+
+test('as moedas do Plus ficam marcadas para sair da Ajuda sem os planos', () => {
+  const { COMO_FACO, FAQ, doPlus } = require('../src/dados/regras/ajuda');
+  expect(COMO_FACO.filter((c: { t: string }) => doPlus(c.t)).map((c: { id: string }) => c.id)).toEqual(['moedas']);
+  const qs = FAQ.flatMap((a: { qs: [string, string][] }) => a.qs).filter(([p]: [string, string]) => doPlus(p));
+  expect(qs.length).toBe(2);
+  expect(doPlus('Como funcionam os pontos?')).toBe(false);
+});

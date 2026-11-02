@@ -11,7 +11,8 @@ import { Botao, Campo, Grupo, Icone, Janela, Linha, Previa, Segmentado, Texto, V
 import { JanelaSuporte } from '@/components/eu/Suporte';
 import { PREVIAS, type SecaoDaPrevia } from '@/components/previas/Previas';
 import { mandarSugestao, versaoDoApp } from '@/dados/equipe';
-import { acha, COMO_FACO, FAQ, NOVIDADES, perguntaDo, TIPOS, type Aviso, type ComoFaco, type Resposta, type Tipo } from '@/dados/regras/ajuda';
+import { usePerfil } from '@/dados/perfil';
+import { acha, COMO_FACO, doPlus, FAQ, NOVIDADES, perguntaDo, TIPOS, type Aviso, type ComoFaco, type Resposta, type Tipo } from '@/dados/regras/ajuda';
 import { useSessao } from '@/dados/sessao';
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
@@ -48,13 +49,15 @@ export function Ajuda() {
   const [todas, setTodas] = useState<string[]>([]);
   const [janela, setJanela] = useState<'' | 'fale' | 'suporte'>('');
   const [previa, setPrevia] = useState<SecaoDaPrevia | null>(null);
+  const { ligados } = usePerfil();
   const busca = q.trim();
   const fechar = () => (setQ(''), setAberto(null));
   const tocar = (k: string) => setAberto(a => (a === k ? null : k));
 
-  /* sem busca, os 4 primeiros "Como faço…"; buscando, tudo o que acha, nos dois */
-  const como = busca ? COMO_FACO.filter(c => acha(busca, `${c.t} ${c.onde} ${c.passos} ${c.kw ?? ''}`)) : COMO_FACO.slice(0, 4);
-  const assuntos = FAQ.map(a => ({ ...a, qs: busca ? a.qs.filter(([p, r]) => acha(busca, `${p} ${r}`)) : a.qs })).filter(a => a.qs.length);
+  /* sem busca, os 4 primeiros "Como faço…"; buscando, tudo o que acha, nos dois. Sem os planos (na web), sem as moedas do Plus */
+  const COMO = ligados ? COMO_FACO : COMO_FACO.filter(c => !doPlus(c.t));
+  const como = busca ? COMO.filter(c => acha(busca, `${c.t} ${c.onde} ${c.passos} ${c.kw ?? ''}`)) : COMO.slice(0, 4);
+  const assuntos = FAQ.map(a => ({ ...a, qs: a.qs.filter(([p, r]) => (ligados || !doPlus(p)) && (!busca || acha(busca, `${p} ${r}`))) })).filter(a => a.qs.length);
   const ir = (c: ComoFaco) => {
     if (!c.ir) return;
     fechar();

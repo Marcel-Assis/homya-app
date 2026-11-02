@@ -86,7 +86,7 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
           O seu Plus, em todas as suas casas
         </Texto>
         <Texto tom="suave" className="text-center">
-          {motivo || `Você está no ${PLAN_NAME[plano]}. Teste ${PLAN_TRIAL} dias grátis e cancele quando quiser.`}
+          {motivo || (plano === 'free' ? `Você está no ${PLAN_NAME.free}. Teste ${PLAN_TRIAL} dias grátis e cancele quando quiser.` : `Você está no ${PLAN_NAME[plano]}.`)}
         </Texto>
       </View>
 
@@ -131,7 +131,7 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
               ))}
               {atual ? (
                 <Texto estilo="detalhe" tom="feito" className="mt-3 text-center">
-                  Sua casa já tem o Plus
+                  Você já tem o Plus
                 </Texto>
               ) : (
                 <Botao

@@ -6,6 +6,7 @@ import { CalendarCheck, CalendarDays, Flame, Trophy } from 'lucide-react-native'
 
 import { Barra, Capa, Cartao, Cartoes, Divisoria, Grupo, Linha, Texto } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
+import { SoComPlanos } from '@/components/eu/Plus';
 import { corDoCartao } from '@/components/ui/Cartao';
 import { useMoedas } from '@/dados/moedas';
 import { usePerfil } from '@/dados/perfil';
@@ -23,7 +24,15 @@ import {
 
 const ICONE: Record<ChaveDaRegra, typeof Flame> = { dia: CalendarCheck, semana: CalendarDays, desafio: Trophy, mes: Trophy, sequencia: Flame };
 
-export default function ComoGanhar() {
+export default function Pagina() {
+  return (
+    <SoComPlanos>
+      <ComoGanhar />
+    </SoComPlanos>
+  );
+}
+
+function ComoGanhar() {
   const { plano } = usePerfil();
   const { estado } = useMoedas();
   /* no Grátis, as regras aparecem com o exemplo: a página explica o que o Plus dá */

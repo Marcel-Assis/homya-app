@@ -6,7 +6,7 @@ import { dobrar } from './anotar';
 /* para onde leva: uma tela (rota do Expo Router) ou uma janela que o Anotar abre por cima */
 export type Janela = 'tarefa' | 'compromisso' | 'gasto' | 'conta' | 'habito' | 'treino' | 'estudo' | 'dieta' | 'abastecer' | 'pix' | 'renda';
 export type Destino = { rota: string } | { janela: Janela };
-export type Funcao = { id: string; titulo: string; onde: string; palavras: string; ir: Destino; parte?: 'bills' | 'goals' | 'carro' | 'casa' };
+export type Funcao = { id: string; titulo: string; onde: string; palavras: string; ir: Destino; parte?: 'bills' | 'goals' | 'carro' | 'casa' | 'plus' };
 
 export const FUNCOES: Funcao[] = [
   { id: 'compras', titulo: 'Lista de compras', onde: 'Casa', palavras: 'mercado lista comprar supermercado feira', ir: { rota: '/compras' } },
@@ -84,8 +84,8 @@ export const FUNCOES: Funcao[] = [
   { id: 'widget', titulo: 'Widgets na tela inicial', onde: 'Seu perfil › Ajustes', palavras: 'widget tela inicial inicio home bloqueada mostrar valores esconder', ir: { rota: '/eu/ajustes' } },
   { id: 'agcel', titulo: 'Agenda no celular', onde: 'Seu perfil › Ajustes', palavras: 'agenda celular google calendar ical sincronizar calendario', ir: { rota: '/eu/ajustes/agenda' } },
   { id: 'usar', titulo: 'O que você usa', onde: 'Seu perfil › Ajustes', palavras: 'desligar pontos ranking esconder dinheiro habitos usar', ir: { rota: '/eu/ajustes' } },
-  { id: 'plus', titulo: 'Homya Plus', onde: 'Eu', palavras: 'plus assinatura plano premium pagar limite', ir: { rota: '/eu/plus' } },
-  { id: 'recompensas', titulo: 'Recompensas', onde: 'Seu perfil', palavras: 'moedas recompensas premios cupom vale trocar ganhar como ganhar moedas', ir: { rota: '/eu/recompensas' } },
+  { id: 'plus', titulo: 'Homya Plus', onde: 'Eu', palavras: 'plus assinatura plano premium pagar limite', ir: { rota: '/eu/plus' }, parte: 'plus' },
+  { id: 'recompensas', titulo: 'Recompensas', onde: 'Seu perfil', palavras: 'moedas recompensas premios cupom vale trocar ganhar como ganhar moedas', ir: { rota: '/eu/recompensas' }, parte: 'plus' },
   { id: 'ajuda', titulo: 'Ajuda', onde: 'Eu', palavras: 'ajuda duvida como faco perguntas suporte', ir: { rota: '/eu/ajuda' } },
   { id: 'novidades', titulo: 'Novidades', onde: 'Eu', palavras: 'novidades novo versao atualizacao mudou', ir: { rota: '/eu/novidades' } },
   { id: 'editarcasa', titulo: 'Editar casa', onde: 'Casa', palavras: 'nome da casa mudar nome emoji da casa borda da casa titulo da casa renomear', ir: { rota: '/casa' } },

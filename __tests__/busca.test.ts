@@ -42,3 +42,10 @@ test('Minhas listas aparece ao buscar lista só minha', () => {
   expect(ids('lista pessoal')).toContain('minhaslistas');
   expect(buscar('meu mercado').find(x => x.id === 'minhaslistas')?.ir).toEqual({ rota: '/eu/listas' });
 });
+
+test('sem os planos (na web), o Plus e as Recompensas não aparecem na busca', () => {
+  const semPlus = (f: { parte?: string }) => f.parte !== 'plus';
+  expect(buscar('plus').map(f => f.id)).toContain('plus');
+  expect(buscar('plus', semPlus).map(f => f.id)).not.toContain('plus');
+  expect(buscar('moedas', semPlus).map(f => f.id)).not.toContain('recompensas');
+});

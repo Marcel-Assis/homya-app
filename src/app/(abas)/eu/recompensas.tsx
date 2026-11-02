@@ -8,7 +8,7 @@ import { CircleHelp, Coins } from 'lucide-react-native';
 
 import { Barra, Capa, Cartao, Cartoes, Divisoria, Grupo, Linha, Texto, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
-import { PreviaPlus, useTravas } from '@/components/eu/Plus';
+import { PreviaPlus, SoComPlanos, useTravas } from '@/components/eu/Plus';
 import { ICONE_DO_ITEM, JanelaDoItem } from '@/components/eu/Moedas';
 import { useMoedas } from '@/dados/moedas';
 import { usePerfil } from '@/dados/perfil';
@@ -106,7 +106,15 @@ function Conteudo({ E, aoAbrir }: { E: EstadoDasMoedas; aoAbrir: (id: string) =>
   );
 }
 
-export default function Recompensas() {
+export default function Pagina() {
+  return (
+    <SoComPlanos>
+      <Recompensas />
+    </SoComPlanos>
+  );
+}
+
+function Recompensas() {
   const { plano } = usePerfil();
   const { graficos: trancado } = useTravas();
   const { estado, falhou, reler, trocar, escolher } = useMoedas();
