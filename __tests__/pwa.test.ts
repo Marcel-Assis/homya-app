@@ -32,6 +32,10 @@ describe('web instalável', () => {
     const sw = pub('sw.js');
     expect(sw).toContain("tipo: 'nova-versao'");
     expect(pub('index.html')).toContain("'nova-versao'");
+    // a cópia velha que pede um arquivo apagado não prende a abertura: recarrega no erro do arquivo e depois de 15 s
+    expect(pub('index.html')).toContain("t.tagName === 'SCRIPT'");
+    expect(pub('index.html')).toContain('15000');
+    expect(sw).toContain("includes('text/html')"); // o arquivo que sumiu vira 404 e não fica guardado
   });
   it('as páginas que as lojas pedem ficam no site', () => {
     for (const f of ['privacidade.html', 'termos.html', 'excluir-conta.html']) expect(pub(f)).toContain('<title>');

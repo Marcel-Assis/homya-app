@@ -6,7 +6,7 @@
    - Os dados nunca vêm daqui: o Supabase (outra origem) passa direto, e o app guarda o que precisa no aparelho.
    - Avisos: a inscrição do Web Push do PWA continua neste service worker, então quem recebia avisos no navegador continua
      recebendo (a função push do banco manda o mesmo aviso, com o endereço do PWA "./?aba=compras&casa=…"). */
-const CACHE = 'homya-web-1';
+const CACHE = 'homya-web-2'; // 2: a cópia de antes pode ter guardado a página no lugar de um arquivo do app
 const PAGINA = '/';
 
 self.addEventListener('install', e => {
@@ -72,7 +72,10 @@ self.addEventListener('fetch', e => {
 
   /* com o hash no nome: da cópia (e guarda na primeira vez) */
   if (url.pathname.startsWith('/_expo/static/') || url.pathname.startsWith('/assets/')) {
-    e.respondWith(caches.match(req).then(c => c || fetch(req).then(r => guardar(req, r))));
+    /* um arquivo que saiu do site (versão velha pedindo um pedaço que a nova apagou) volta como a página (o site responde
+       qualquer endereço com ela): vira 404, nunca fica guardado, e a abertura recarrega na versão nova (public/index.html) */
+    const sumiu = r => ((r.headers.get('content-type') || '').includes('text/html') ? new Response('', { status: 404 }) : r);
+    e.respondWith(caches.match(req).then(c => c || fetch(req).then(r => guardar(req, sumiu(r)))));
     return;
   }
 
