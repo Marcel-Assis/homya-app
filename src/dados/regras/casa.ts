@@ -560,3 +560,17 @@ export function naCasa(c: CtxCasa, f: FontesNaCasa, jogo = true): Evento[] {
   out.sort((a, b) => b.quando.localeCompare(a.quando));
   return [...votos.sort((a, b) => Number(b.minhaVez) - Number(a.minhaVez)), ...out] as Evento[];
 }
+
+/* os números da capa da Casa (Gus 02/11: "o primeiro card sendo um resumo da seção, que nem as outras fazem"): quanto a casa está
+   em dia (a média dos cômodos que já têm o que medir), as tarefas da casa de hoje (feitas de quantas, com as atrasadas) e, com o
+   placar, o desafio. O que é pessoal não entra. */
+export function numerosDaCasa(c: CtxCasa) {
+  const ps = comodosDe(c.info)
+    .map(r => emDia(c, r.id))
+    .filter((x): x is NonNullable<ReturnType<typeof emDia>> => !!x);
+  const emDiaPct = ps.length ? ps.reduce((s, x) => s + x.p, 0) / ps.length : null;
+  const abertas = c.tarefas.filter(t => !t.private && t.status === 'open' && t.due_date <= c.hoje && !ehBloco(t, c.tarefas));
+  const atrasadas = abertas.filter(t => t.due_date < c.hoje).length;
+  const feitas = c.conclusoes.filter(x => !x.private && diaLocal(x.completed_at) === c.hoje).length;
+  return { emDia: emDiaPct, feitas, total: feitas + abertas.length, atrasadas };
+}

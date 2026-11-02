@@ -59,8 +59,8 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
 - **Ligas** (Gus 01/11): a temporada é o mês. A liga sai da média de pontos por morador que pontuou no mês e sobe na hora ao passar da marca
   (`MARCAS` em `regras/ligas.ts` = `league_marks` no banco, v169; Lenda com 1000); ninguém cai no mês e, no dia 1, todas voltam para o Bronze
   (`close_house_month`, guardado em `house_seasons`). Vale desde o primeiro dia, sem outras casas e para quem mora sozinho(a) (`ligaLigada`).
-  Bloco completo na Casa logo abaixo do Desafio (`CartaoDaLiga`: escudo, quanto falta e, com outras casas na liga, a vizinhança e a casa
-  para passar, `rival`), a posição na linha da casa do Hoje e o fechamento do mês uma vez, nos 7 primeiros dias (`useResultadoDaLiga`). Brasão (`Escudo`): o cristal
+  Na Casa, a liga fica na capa do resumo, ao lado do "Em dia" (`ResumoDaCasa`, Gus 02/11: escudo, nome e lugar; tocar abre Pontos e prêmios ›
+  Liga, com a vizinhança e a casa para passar, `rival`), a posição na linha da casa do Hoje e o fechamento do mês uma vez, nos 7 primeiros dias (`useResultadoDaLiga`). Brasão (`Escudo`): o cristal
   facetado na cor do nome da liga numa coroa de louros que enche a cada liga e fecha na Lenda (`fimDaCoroa`), sem número; `liga-0..9`
   e `faceta-luz`/`faceta-sombra` nos tokens, iguais em todas as paletas, a exceção à família do lilás.
 - **Anúncios do Grátis** (Gus 01/11): um anúncio nativo de uma linha e altura fixa no alto de toda seção e página, logo abaixo do título

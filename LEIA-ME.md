@@ -528,7 +528,8 @@ o Desfazer continua no aviso. Com "reduzir movimento" ligado no aparelho, nada s
   as pílulas soltas ficam para o que se marca (tarefa, item, hábito).
 - **Barra fina ao rolar:** em toda tela, depois que o título grande sai, aparece uma barra de 44 pt com o nome no meio (no Hoje,
   "Hoje · dom 1"), o voltar ou o sino e a foto; tocar no nome volta ao alto.
-- **Casa:** o Desafio e a Liga, atalhos (Compras, Tarefas, Faxina), os cômodos em cartões pequenos, 3 por fileira, "Na casa" com as
+- **Casa:** a capa é o resumo (`ResumoDaCasa`, Gus 02/11): a casa com quem mora, "Em dia" (a média dos cômodos, `numerosDaCasa`) e a
+  liga do mês ao lado (sem o placar, "Hoje"); o desafio da semana fica em Pontos e prêmios. Depois os atalhos (Compras, Tarefas, Faxina), os cômodos em cartões pequenos, 3 por fileira, "Na casa" com as
   2 últimas e "Ver tudo" (página Casa › Na casa) e a linha "Quem mora" (página Casa › Quem mora: moradores, convite, código, Editar casa).
 - **Compras:** a capa junta o previsto e a verba lado a lado, com a barra; atalhos Histórico, Nota fiscal e Enviar; o dia, a verba,
   Em casa, a ordem das seções e as últimas compras moram em Compras › Mercado da casa.

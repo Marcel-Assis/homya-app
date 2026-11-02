@@ -15,14 +15,14 @@ import { Texto } from './Texto';
 
 /* brilho: a linha de degradê no alto (FioDoAlto), só no grupo que mostra número ou gráfico, nunca numa lista */
 /* acao: um texto que se toca à direita do rótulo ("Ordenar", no título da primeira seção da lista de compras) */
-export function Grupo({ rotulo, nota, children, className, brilho, acao, junto }: { rotulo?: string; nota?: string; children: ReactNode; className?: string; brilho?: boolean | 'quente'; acao?: { titulo: string; aoTocar: () => void; rotulo?: string }; junto?: boolean }) {
+export function Grupo({ rotulo, nota, children, className, brilho, acao, junto }: { rotulo?: string; nota?: string; children: ReactNode; className?: string; brilho?: boolean | 'quente'; acao?: { titulo: string; aoTocar: () => void; rotulo?: string; icone?: LucideIcon }; junto?: boolean }) {
   const filhos = Children.toArray(children).filter(Boolean);
   /* menu num cartão só (curadoria de espaço, Gus 01/11): quando todas as linhas são de menu (Linha, LinhaChave, Escolha), o grupo
      vira um cartão com o fio entre elas, como nos Ajustes do iPhone; o que se marca (LinhaItem) continua em pílulas soltas */
   const menu = junto ?? (filhos.length > 1 && filhos.every(f => isValidElement(f) && LINHAS_DE_MENU.has(f.type)));
   return (
     <View className={cn('mb-6', className)}>
-      {rotulo ? <Divisoria titulo={rotulo} acao={acao} /> : null}
+      {rotulo ? <Divisoria titulo={rotulo} /> : null}
       {/* Suave (Gus, 01/11): cada linha numa pílula cinza-clara, com 8 px entre elas; `junto` (proposta da curadoria de espaço):
          as linhas de um menu num cartão só, com o fio começando no nome, como nos Ajustes do iPhone */}
       {menu ? (
@@ -48,6 +48,7 @@ export function Grupo({ rotulo, nota, children, className, brilho, acao, junto }
           )}
         </View>
       )}
+      {acao ? <AcaoNoPe {...acao} /> : null}
       {nota ? (
         <Texto estilo="detalhe" tom="suave" className="mt-2 px-4">
           {nota}
@@ -84,6 +85,17 @@ export function Divisoria({ titulo, acao, className }: { titulo: string; acao?: 
         </Pressable>
       ) : null}
     </View>
+  );
+}
+/* a ação de um bloco no pé dele (Gus 02/11: ao lado do título, ela tirava o nome do meio): um texto na cor de destaque, no centro */
+export function AcaoNoPe({ titulo, aoTocar, rotulo, icone }: { titulo: string; aoTocar: () => void; rotulo?: string; icone?: LucideIcon }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={rotulo ?? titulo} onPress={aoTocar} className="mt-1 min-h-toque flex-row items-center justify-center gap-1.5 active:opacity-70">
+      {icone ? <Icone icone={icone} tamanho={16} cor="destaque" /> : null}
+      <Texto estilo="detalhe" tom="destaque" className="font-media">
+        {titulo}
+      </Texto>
+    </Pressable>
   );
 }
 function ehSecao(f: ReactNode) {

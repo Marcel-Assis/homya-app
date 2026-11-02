@@ -48,7 +48,8 @@ function Conteudo({ E, aoAbrir }: { E: EstadoDasMoedas; aoAbrir: (id: string) =>
 
       {alvo ? (
         <>
-          <Divisoria titulo="Seu objetivo" acao={{ titulo: 'Trocar', aoTocar: () => aoAbrir(alvo.id) }} />
+          {/* sem o Trocar ao lado (Gus 02/11): o cartão abre o item, onde se troca */}
+          <Divisoria titulo="Seu objetivo" />
           <Cartoes className="mb-6">
             <Cartao
               largo

@@ -1,5 +1,5 @@
 /* A Casa no app novo: o Dia da faxina (o horário de cada passo), a linha curta de cada cômodo e o "Na casa" */
-import { horariosDaFaxina, naCasa, pedidosDaCasa, podeProporTirar, resumoDoComodo, tarefasDoParado, tarefaDaFaxina, votoDaTarefa, INFO_VAZIA, type CtxCasa, type Voto } from '../src/dados/regras/casa';
+import { horariosDaFaxina, naCasa, numerosDaCasa, pedidosDaCasa, podeProporTirar, resumoDoComodo, tarefasDoParado, tarefaDaFaxina, votoDaTarefa, INFO_VAZIA, type CtxCasa, type Voto } from '../src/dados/regras/casa';
 
 const hoje = '2026-10-21';
 const membros = [
@@ -142,4 +142,20 @@ test('as tarefas de hoje com quem parou de abrir o app: abertas, da casa, até h
   expect(tarefasDoParado(c, ['ma']).map(x => x.id)).toEqual(['a', 'b']);
   expect(tarefasDoParado(c, ['ma'], ['a']).map(x => x.id)).toEqual(['b']);
   expect(tarefasDoParado(c, [])).toEqual([]);
+});
+
+/* a capa da Casa (Gus 02/11): quanto a casa está em dia (a média dos cômodos que têm o que medir) e as tarefas da casa de hoje */
+test('o resumo da Casa: em dia pela média dos cômodos, hoje sem o que é pessoal', () => {
+  const C = ctx({
+    tarefas: [t('Fogão', '2026-10-19'), t('Louça', hoje), t('Pia', '2026-10-25'), t('Minha', hoje, { private: true })] as CtxCasa['tarefas'],
+    conclusoes: [
+      { id: '1', task_id: null, title: 'Louça', user_id: 'ma', completed_at: hoje + 'T11:00:00', points: 10, on_time: true },
+      { id: '2', task_id: null, title: 'Remédio', user_id: 'eu', completed_at: hoje + 'T09:00:00', points: 10, private: true },
+    ] as CtxCasa['conclusoes'],
+  });
+  const N = numerosDaCasa(C);
+  /* a cozinha: 1 feita no prazo e 1 atrasada; os outros cômodos não têm o que medir */
+  expect(N.emDia).toBeCloseTo(0.5);
+  expect(N).toMatchObject({ feitas: 1, total: 3, atrasadas: 1 });
+  expect(numerosDaCasa(ctx()).emDia).toBeNull();
 });
