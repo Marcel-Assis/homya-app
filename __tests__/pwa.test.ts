@@ -28,6 +28,7 @@ describe('web instalável', () => {
   });
   it('abre na hora: a abertura no index.html e a página da cópia, com o aviso de versão nova', () => {
     expect(pub('index.html')).toContain('id="abertura"');
+    expect(pub('index.html')).toContain('class="gira"'); // o carregando, se a abertura demorar
     const sw = pub('sw.js');
     expect(sw).toContain("tipo: 'nova-versao'");
     expect(pub('index.html')).toContain("'nova-versao'");

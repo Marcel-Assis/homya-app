@@ -20,10 +20,12 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AvisoProvider, BarraDoTeclado } from '@/components/ui';
 import { useConviteDoLink } from '@/dados/conviteLink';
 import { SessaoProvider, useSessao } from '@/dados/sessao';
+import { marcar } from '@/dados/abertura';
 import { registrarPwa, tirarAbertura } from '@/dados/pwa';
 import { useMedirUso } from '@/dados/uso';
 import { TemaProvider, useTema } from '@/tema/TemaProvider';
 
+marcar('js'); // o JavaScript do app começou a rodar
 SplashScreen.preventAutoHideAsync();
 registrarPwa(); // na web: instalar na tela inicial e abrir sem internet
 
@@ -36,8 +38,12 @@ function Portao() {
      Na web não espera por ela: o Safari do iPhone segurava a abertura por segundos; a letra troca sozinha quando chega */
   const [fontes, erroFontes] = useFonts({ HankenGrotesk_300Light, HankenGrotesk_400Regular, HankenGrotesk_500Medium, HankenGrotesk_600SemiBold, HankenGrotesk_700Bold });
   const pronto = !carregando && (fontes || !!erroFontes || Platform.OS === 'web');
+  if (!carregando) marcar('sessao');
+  if (fontes) marcar('fontes');
+  if (erroFontes) marcar('fontesErro');
   useEffect(() => {
     if (!pronto) return;
+    marcar('pronto');
     SplashScreen.hideAsync();
     tirarAbertura();
   }, [pronto]);

@@ -43,15 +43,48 @@
         background: #fefcfb;
         transition: opacity 0.2s;
       }
+      #abertura {
+        flex-direction: column;
+        gap: 28px;
+      }
       #abertura img {
         width: 88px;
         height: 88px;
         border-radius: 22px;
       }
+      /* carregando: um anel que gira, só se a abertura passar de meio segundo (abrir rápido não pisca nada) */
+      #abertura .gira {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        border: 3px solid rgba(84, 92, 231, 0.18);
+        border-top-color: #545ce7;
+        opacity: 0;
+        animation: gira 0.9s linear infinite, surge 0.2s ease-out 0.5s forwards;
+      }
+      @keyframes gira {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes surge {
+        to {
+          opacity: 1;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #abertura .gira {
+          animation: surge 0.2s ease-out 0.5s forwards;
+        }
+      }
       @media (prefers-color-scheme: dark) {
         body,
         #abertura {
           background: #0a1128;
+        }
+        #abertura .gira {
+          border-color: rgba(140, 147, 255, 0.22);
+          border-top-color: #8c93ff;
         }
       }
     </style>
@@ -60,7 +93,7 @@
   <body>
     <noscript>O Homya precisa do JavaScript ligado no navegador.</noscript>
     <div id="root"></div>
-    <div id="abertura" aria-hidden="true"><img src="/icons/icon-192.png" alt="" /></div>
+    <div id="abertura" role="progressbar" aria-label="Carregando o Homya"><img src="/icons/icon-192.png" alt="" /><div class="gira"></div></div>
     <script>
       /* o service worker (sw.js) abre a cópia guardada na hora e avisa quando há versão nova publicada: se a página ainda está
          abrindo, recarrega já na nova (uma vez por abertura); com a pessoa já usando, a nova entra na próxima vez. Fica aqui,
