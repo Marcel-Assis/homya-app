@@ -138,7 +138,9 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
   const sair = useCallback(async () => {
     await esquecerAparelho();
     sairDoGoogle();
-    await supabase.auth.signOut();
+    /* só este aparelho: o padrão do Supabase ('global') apaga o login de todos os aparelhos da pessoa, e quem saía no
+       computador para testar uma versão nova encontrava o celular pedindo para entrar de novo */
+    await supabase.auth.signOut({ scope: 'local' });
   }, []);
 
   const valor = useMemo(

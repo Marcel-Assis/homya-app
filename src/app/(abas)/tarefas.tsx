@@ -35,7 +35,7 @@ function comDia(grupo: string, t: Tarefa, partes: string[]) {
 }
 
 export default function Tarefas() {
-  const { de, abrir: abrirPagina } = useLocalSearchParams<{ de?: string; abrir?: string }>();
+  const { de, abrir: abrirPagina, ver } = useLocalSearchParams<{ de?: string; abrir?: string; ver?: string }>();
   const { dados, eu, concluir, feita, desconcluir } = useDados();
   const { moverAtrasadas } = useTarefas();
   const aviso = useAviso();
@@ -51,6 +51,13 @@ export default function Tarefas() {
   useEffect(() => {
     if (de === 'casa') setFiltro('tudo'); // a linha Tarefas da Casa conta as de todos
   }, [de]);
+  /* o cartão Tarefas do Pessoal abre a Lista com as suas, onde o grupo Atrasadas vem no alto (Gus 02/11: a aba guardava o Dia ou
+     o Mês e as atrasadas não apareciam); ver muda a cada toque, para valer de novo com a aba já aberta */
+  useEffect(() => {
+    if (!ver) return;
+    setVista('lista');
+    setFiltro('seu');
+  }, [ver]);
   useEffect(() => {
     if (abrirPagina === 'projetos') setProjetos(true); // da busca do Anotar
     else if (abrirPagina === 'ideias') setIdeias(true);
@@ -69,7 +76,7 @@ export default function Tarefas() {
   const nLista = dados.compras.filter(c => !c.checked).length;
   const ida = proximaIda(dados.mercado, hoje);
   const grupos = useMemo(
-    () => comExtras(porDia(juntas.soltas, hoje), filtro === 'casa' ? dados.compromissos.filter(e => !e.private) : dados.compromissos, { dia: ida, hora: dados.mercado.hora, n: nLista }, hoje, eu ?? ''),
+    () => comExtras(porDia(juntas.soltas, hoje, juntas.dentro), filtro === 'casa' ? dados.compromissos.filter(e => !e.private) : dados.compromissos, { dia: ida, hora: dados.mercado.hora, n: nLista }, hoje, eu ?? ''),
     [juntas, hoje, dados.compromissos, ida, dados.mercado.hora, nLista, eu, filtro],
   );
   const abrir = { tarefa: (t: Tarefa | null, d?: string) => setAlvo({ t, dia: d }), compromisso: (e: Compromisso | null, d?: string) => setComp({ e, dia: d }), filme: (id: string) => router.navigate({ pathname: '/casa/filme/[id]', params: { id } }), habito: (id: string) => router.navigate({ pathname: '/habito/[id]', params: { id } }) };
@@ -79,7 +86,7 @@ export default function Tarefas() {
   const nome = (u: string) => (u === eu ? 'você' : (dados.membros.find(m => m.user_id === u)?.display_name.split(' ')[0] ?? 'alguém'));
 
   return (
-    <Tela titulo="Tarefas" voltar={de === 'casa' ? ['Casa', '/casa'] : de === 'aba' ? undefined : ['Hoje', '/']} contexto={de === 'aba' ? 'O que tem para fazer' : undefined}>
+    <Tela titulo="Tarefas" voltar={de === 'casa' ? ['Casa', '/casa'] : de === 'eu' ? ['Pessoal', '/eu'] : de === 'aba' ? undefined : ['Hoje', '/']} contexto={de === 'aba' ? 'O que tem para fazer' : undefined}>
       <View className="mb-6 gap-3">
         <Segmentado
           rotulo="Como ver"

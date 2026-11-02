@@ -8,13 +8,13 @@ import { useRouter } from 'expo-router';
 import { Check, ChevronRight, HeartHandshake, Timer } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { PreviaPlus } from '@/components/eu/Plus';
+import { PreviaPlus, SetaMesAnterior, useTravas } from '@/components/eu/Plus';
 import { Anel, Barra, Barras, Bloco, Blocos, CaixaDoIcone, corDaFatia, Grupo, Icone, Janela, Linha, Rosca, Segmentado, Texto, Vazio, Divisoria } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCtxCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
 import { useHarmonia, useJogo, usePode, useSemanas } from '@/dados/pontos';
-import { ESTAGIOS, GANHO, casaEmDia, fmtPct, historicoDeSemanas, pcts, quemFez, quemFezAgora } from '@/dados/regras/pontos';
+import { ESTAGIOS, GANHO, casaEmDia, fmtPct, historicoDeSemanas, pcts, periodoDeQuemFez, quemFez, quemFezAgora } from '@/dados/regras/pontos';
 import { fmtMin, tempoGasto, type PeriodoTempo } from '@/dados/regras/tarefas';
 import { curto, deYmd, DIAS_SEMANA, hojeStr } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
@@ -66,12 +66,17 @@ function Inicio({ aoHarmonia, aoTempo }: { aoHarmonia: () => void; aoTempo: () =
   /* um período só na página (Gus, 26/10): a semana (de segunda) ou o mês de agora valem para Quem fez e para o Acompanhamento,
      para os números baterem (antes eram "Esta semana" em cima e "1 semana" corrida embaixo) */
   const [p, setP] = useState<'semana' | 'mes'>('semana');
-  const dias = !ctx ? 7 : p === 'semana' ? ((deYmd(ctx.hoje).getDay() + 6) % 7) + 1 : Number(ctx.hoje.slice(8, 10));
-  const Q = useMemo(() => (ctx ? quemFez(ctx, dias, jogo) : null), [ctx, dias, jogo]);
-  if (!ctx || !Q) return null;
+  /* as setas passam para a semana ou o mês anterior (Gus 02/11: só dava para ver o de agora); trocar Semana · Mês volta ao de agora */
+  const [k, setK] = useState(0);
+  const travas = useTravas();
+  const P = useMemo(() => (ctx ? periodoDeQuemFez(ctx.hoje, p, k) : null), [ctx, p, k]);
+  const Q = useMemo(() => (ctx && P ? quemFez(ctx, P.dias, jogo, P.ate) : null), [ctx, P, jogo]);
+  if (!ctx || !Q || !P) return null;
+  const antes = periodoDeQuemFez(ctx.hoje, p, k - 1);
+  const trancado = !!travas.histDesde && antes.de < travas.histDesde;
   const varias = ctx.membros.length > 1;
   const nome = (u: string) => (u === ctx.eu ? 'Você' : (ctx.membros.find(m => m.user_id === u)?.display_name ?? 'Alguém'));
-  const n = dias;
+  const n = P.dias;
   const barras = Q.porDia.map((d, i) => ({
     rotulo: p === 'semana' ? DIAS_SEMANA[deYmd(d.dia).getDay()].slice(0, 1).toUpperCase() : i % 5 === (n - 1) % 5 ? String(deYmd(d.dia).getDate()) : '',
     v: d.n,
@@ -118,14 +123,28 @@ function Inicio({ aoHarmonia, aoTempo }: { aoHarmonia: () => void; aoTempo: () =
         <Segmentado
           rotulo="Período"
           opcoes={[
-            ['semana', 'Esta semana'],
-            ['mes', 'Este mês'],
+            ['semana', 'Semana'],
+            ['mes', 'Mês'],
           ]}
           valor={p}
-          aoMudar={setP}
+          aoMudar={v => (setP(v), setK(0))}
         />
+        <View className="mt-2 flex-row items-center">
+          <SetaMesAnterior trancado={trancado} pode={k > P.minK} aoTocar={() => setK(k - 1)} rotulo={p === 'semana' ? 'Semana anterior' : 'Mês anterior'} />
+          <Texto estilo="botao" className="flex-1 text-center" accessibilityLiveRegion="polite">
+            {P.nome}
+          </Texto>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={p === 'semana' ? 'Próxima semana' : 'Próximo mês'}
+            disabled={k >= 0}
+            onPress={() => setK(k + 1)}
+            className={`min-h-toque min-w-toque items-center justify-center ${k < 0 ? '' : 'opacity-0'}`}>
+            <Icone icone={ChevronRight} tamanho={22} />
+          </Pressable>
+        </View>
       </View>
-      {varias ? <SemanaDeCada p={p} /> : null}
+      {varias ? <SemanaDeCada p={p} faixa={P} /> : null}
 
       <Divisoria titulo="Acompanhamento" />
       <PreviaPlus titulo="Tarefas por dia, divisão e semanas da casa" motivo="Quem fez o quê e os gráficos da casa são do Homya Plus." altura={460}>
@@ -139,7 +158,7 @@ function Inicio({ aoHarmonia, aoTempo }: { aoHarmonia: () => void; aoTempo: () =
           {Q.n ? (
             <Grupo brilho rotulo="Tarefas por dia">
               <View className="px-4 py-3">
-                <Barras itens={barras} media={Q.media} rotulo={`Tarefas por dia ${p === 'semana' ? 'nesta semana' : 'neste mês'}`} />
+                <Barras itens={barras} media={Q.media} rotulo={`Tarefas por dia: ${P.nome.toLowerCase()}`} />
                 {varias ? (
                   <View className="mt-3 flex-row flex-wrap gap-x-4 gap-y-1">
                     {ctx.membros.map((m, j) => (
@@ -219,12 +238,12 @@ function Inicio({ aoHarmonia, aoTempo }: { aoHarmonia: () => void; aoTempo: () =
     </>
   );
 }
-/* livre: a semana ou o mês de agora de cada um; tocar abre a página da pessoa */
-function SemanaDeCada({ p }: { p: 'semana' | 'mes' }) {
+/* livre: a semana ou o mês escolhido de cada um; tocar abre a página da pessoa */
+function SemanaDeCada({ p, faixa }: { p: 'semana' | 'mes'; faixa: { de: string; ate: string } }) {
   const ctx = useCtxCasa();
   const router = useRouter();
   const { jogo } = useJogo();
-  const L = useMemo(() => (ctx ? quemFezAgora(ctx, p) : []), [ctx, p]);
+  const L = useMemo(() => (ctx ? quemFezAgora(ctx, p, faixa) : []), [ctx, p, faixa]);
   if (!ctx) return null;
   return (
     <>

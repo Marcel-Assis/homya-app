@@ -122,3 +122,11 @@ test('as anotações do Hoje: vence logo, lembrete, fixadas e as suas por últim
   expect(notasDoHoje([...ns, lembrete], 'eu', H, agora).notas.map(n => n.id)).toEqual(['cnh', 'lem', 'wifi']);
   expect(notasDoHoje([], 'eu', H, agora)).toEqual({ notas: [], total: 0 });
 });
+
+test('sem título, o texto não vira o título ao abrir de novo (Gus 02/11)', () => {
+  const b = juntarNota('  ', 'comprar presente\nda Ana');
+  expect(b).toBe('\ncomprar presente\nda Ana');
+  expect(separarNota(b)).toEqual({ titulo: '', texto: 'comprar presente\nda Ana' });
+  expect(tituloDa({ body: b })).toBe('comprar presente');
+  expect(juntarNota('', '  ')).toBe('');
+});

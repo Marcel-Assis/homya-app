@@ -22,12 +22,13 @@ import { pagamentosQueContam } from '@/dados/regras/guardar';
 import { textoVenceu, vencimento } from '@/dados/regras/hoje';
 import { anoDaConta, historicoDaConta } from '@/dados/regras/paginasDinheiro';
 import { brl, curto, hojeStr, mesChave, nomeMes, somarDias, somarMeses } from '@/lib/datas';
+import { porItem } from '@/lib/porItem';
 
 type Secao = 'mes' | 'historico';
 const REPETE = (c: { recurring: boolean; yearly?: boolean | null; installments: number | null }) =>
   !c.recurring ? 'Só uma vez' : c.installments ? `${c.installments} parcelas` : c.yearly ? 'Todo ano' : 'Todo mês';
 
-export default function PaginaConta() {
+function PaginaConta() {
   /* mes: o mês que a página abre (a atrasada do mês passado, vinda do Hoje ou de Dinheiro); sem ele, o de agora */
   const { id, mes, de } = useLocalSearchParams<{ id: string; mes?: string; de?: string }>();
   /* aberta pelo Hoje: o voltar diz Hoje e a aba Hoje fica acesa, como na página do hábito */
@@ -226,3 +227,5 @@ export default function PaginaConta() {
     </Tela>
   );
 }
+
+export default porItem(PaginaConta, 'id');

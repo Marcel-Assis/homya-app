@@ -12,8 +12,9 @@ import { fmt } from '@/dados/regras/habitos';
 import { nomeDoExercicio, recordeDe, series, todosDoTreino } from '@/dados/regras/habitos/treino';
 import { curto } from '@/lib/datas';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
+import { porItem } from '@/lib/porItem';
 
-export default function PaginaExercicio() {
+function PaginaExercicio() {
   const { id, ex } = useLocalSearchParams<{ id: string; ex: string }>();
   const router = useRouter();
   const { ctx } = useHabitos();
@@ -49,3 +50,5 @@ export default function PaginaExercicio() {
     </Tela>
   );
 }
+
+export default porItem(PaginaExercicio, 'id', 'ex');

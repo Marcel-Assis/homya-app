@@ -75,10 +75,11 @@ import { useTema } from '@/tema/TemaProvider';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop, Text as SvgText } from 'react-native-svg';
 import { cn } from '@/lib/cn';
 import { curto, hojeStr } from '@/lib/datas';
+import { porItem } from '@/lib/porItem';
 
 type Secao = 'trilha' | 'ritmo' | 'notas';
 
-export default function PaginaMeta() {
+function PaginaMeta() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { metas, fontes } = useMetas();
   const [sec, setSec] = useState<Secao>('trilha');
@@ -941,3 +942,5 @@ function GraficoRitmo({ pontos }: { pontos: { dia: string; v: number; ideal: num
     </View>
   );
 }
+
+export default porItem(PaginaMeta, 'id');

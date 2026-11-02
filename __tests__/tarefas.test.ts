@@ -21,6 +21,15 @@ test('venceu igual em todo lugar: "venceu ontem" ou a data; a limpeza por frequ�
   expect(detalheDaTarefa(f.tarefas[0], 'a', [], H)[0]).toBe('pede atenção');
 });
 
+test('a mãe com uma de dentro vencida vai para Atrasadas; sem nenhuma vencida, fica no dia dela', () => {
+  const mae = t({ id: 'm', title: 'Rotina', due_date: '2026-10-21', opts: { b: true } });
+  const k = t({ id: 'k', title: 'Regar', due_date: '2026-10-19', opts: { in: 'm' } });
+  const J = agrupar([mae, k]);
+  expect(porDia(J.soltas, H, J.dentro).map(g => g.rotulo)).toEqual(['Atrasadas']);
+  const J2 = agrupar([mae, { ...k, due_date: H }]);
+  expect(porDia(J2.soltas, H, J2.dentro).map(g => g.rotulo)).toEqual(['Hoje']);
+});
+
 test('a hora vem antes do que não tem hora, no mesmo dia', () => {
   const [g] = porDia([t({ title: 'sem hora' }), t({ title: 'às 8', due_time: '08:00' })], H);
   expect(g.tarefas.map(x => x.title)).toEqual(['às 8', 'sem hora']);
