@@ -240,7 +240,7 @@ export default function Hoje() {
       />
     );
 
-  const resto = h?.itens ?? [];
+  const resto = useMemo(() => h?.itens ?? [], [h?.itens]);
   /* a previsão do que falta hoje, pela média de cada tarefa, menos o cronômetro que já rodou; só quando todas têm média */
   useCronometro(); // redesenha quando o cronômetro liga, pausa ou para
   const prev = previsaoDoDia(
