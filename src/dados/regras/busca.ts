@@ -29,7 +29,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'treino', titulo: 'Treino', onde: 'Pessoal', palavras: 'treino academia musculacao serie series peso repeticoes descanso recorde evolucao carga', ir: { rota: '/eu' }, parte: 'goals' },
   { id: 'jejum', titulo: 'Jejum intermitente', onde: 'Pessoal', palavras: 'jejum intermitente 16:8 janela fome fasting relogio', ir: { janela: 'habito' }, parte: 'goals' },
   { id: 'foradoplano', titulo: 'Comi fora do plano', onde: 'Pessoal › Dieta', palavras: 'fora do plano lanche barra whey extra comi besteira proteina carboidrato gordura macros', ir: { rota: '/eu' }, parte: 'goals' },
-  { id: 'kcal', titulo: 'Kcal e alvo da dieta', onde: 'Pessoal › Dieta', palavras: 'calorias kcal alvo proteina dieta emagrecer refeicao comer', ir: { rota: '/eu' }, parte: 'goals' },
+  { id: 'kcal', titulo: 'Kcal e alvo da dieta', onde: 'Pessoal › Dieta', palavras: 'calorias kcal alvo proteina dieta emagrecer refeicao comer gastei queimei gasto treino corrida luta balanco media', ir: { rota: '/eu' }, parte: 'goals' },
   { id: 'pausar', titulo: 'Pausar por uns dias', onde: 'Seu perfil › Ajustes', palavras: 'pausar viagem ferias folga doente sequencia', ir: { rota: '/eu/ajustes/pausa' } },
   { id: 'atalhoscasa', titulo: 'Atalhos da Casa', onde: 'Casa', palavras: 'atalhos atalho editar ordem pilulas acrescentar tirar', ir: { rota: '/casa' } },
   { id: 'atalhosdinheiro', titulo: 'Atalhos do Dinheiro', onde: 'Dinheiro', palavras: 'atalhos atalho editar ordem pilulas acrescentar tirar mercado gastos carro', ir: { rota: '/dinheiro' }, parte: 'bills' },

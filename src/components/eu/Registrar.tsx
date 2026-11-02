@@ -4,7 +4,7 @@
 import { PreviaPlus } from './Plus';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
-import { Pressable, Vibration, View } from 'react-native';
+import { Pressable, ScrollView, Vibration, View } from 'react-native';
 import { Check, ChevronLeft, ChevronRight, Minus, Pause, PiggyBank, Plus, Play, RotateCcw, ShoppingCart, Timer } from 'lucide-react-native';
 
 import { Anel, Barra, Barras, Botao, Campo, Fichas, FioDoAlto, Grupo, Icone, Linha, LinhaItem, Segmentado, Texto, useAviso, useNoTopo, EntradaDeTexto, Divisoria } from '@/components/ui';
@@ -56,7 +56,6 @@ import {
   feitas,
   grupoTexto,
   infoDoDia,
-  kcalExtras,
   infoDoAlimento,
   alimentosTexto,
   OPCOES_PERIODO_DIETA,
@@ -65,12 +64,11 @@ import {
   planoVazio,
   quantoTexto,
   somaDaDieta,
-  somaKcal,
   trocas,
   type Extra,
   type PeriodoDieta,
 } from '@/dados/regras/habitos/dieta';
-import { alvoKcal, alvoMacros, corpoDe, gastoDoDia, macrosDasRefeicoes, type Macros } from '@/dados/regras/habitos/energia';
+import { alvoMacros, balancoDoDia, corpoDe, KCAL_GASTA_MAX, kcalEscrita, macrosDasRefeicoes, type Macros } from '@/dados/regras/habitos/energia';
 import { daBase, nutrientes, type ItemBase } from '@/dados/regras/habitos/alimentos';
 import { macrosTexto, SugestoesAlimento } from './Alimentos';
 import { cfgDe } from '@/dados/regras/habitos';
@@ -411,6 +409,7 @@ function Corrida({ g, c }: Props) {
   const aviso = useAviso();
   const [k, setK] = useState('');
   const [t, setT] = useState('');
+  const [kc, setKc] = useState('');
   /* o dia esquecido (Strava): as setas levam até 6 dias antes */
   const [dia, setDia] = useState(c.hoje);
   const [erro, setErro] = useState<{ campo: string; frase: string } | null>(null);
@@ -431,12 +430,19 @@ function Corrida({ g, c }: Props) {
         campo: 'min',
         frase: 'Escreva o tempo como 32 ou 32:30.',
       });
+    /* as kcal do relógio (Gus, 02/11): opcionais; somam com as de outra corrida do mesmo dia e descontam nas calorias da dieta */
+    const kn = kc.trim() ? Math.round(num(lerNumero(kc))) : 0;
+    if (kc.trim() && !(kn > 0 && kn <= KCAL_GASTA_MAX)) return setErro({ campo: 'kc', frase: 'Escreva as kcal do relógio, como 350 (até 5.000).' });
     const o = c.entradas.find(e => e.goal_id === g.id && e.user_id === c.eu && e.on_day === dia);
     const r = o
-      ? { desfazer: definirDia(g, Math.round((num(o.amount) + d) * 100) / 100, dia, String(Math.round((num(o.note) + min) * 100) / 100 || '') || null), n: 0 }
-      : registrar(g, d, { note: min ? String(min) : null, dia });
+      ? {
+          desfazer: definirDia(g, Math.round((num(o.amount) + d) * 100) / 100, dia, String(Math.round((num(o.note) + min) * 100) / 100 || '') || null, kn ? { ...(o.info || {}), kc: kcalEscrita(o) + kn } : undefined),
+          n: 0,
+        }
+      : registrar(g, d, { note: min ? String(min) : null, dia, ...(kn ? { info: { kc: kn } } : {}) });
     setK('');
     setT('');
+    setKc('');
     aviso(`${km(d)} anotados${dia === c.hoje ? '' : ` em ${curto(dia)}`}${min ? ` · ${ritmo(min, d).replace(' por km', '/km')}` : ''}${textoDasTarefas(r.n)}`, { desfazer: r.desfazer });
   };
   return (
@@ -468,7 +474,65 @@ function Corrida({ g, c }: Props) {
           {`Ritmo: ${rv}`}
         </Texto>
       ) : null}
+      <Campo
+        rotulo="Kcal gastas (opcional)"
+        placeholder="Do relógio, como 350"
+        value={kc}
+        onChangeText={x => (setKc(x), setErro(null))}
+        keyboardType="number-pad"
+        maxLength={5}
+        erro={erro?.campo === 'kc' ? erro.frase : null}
+      />
       <Botao titulo={dia === c.hoje ? 'Anotar corrida' : `Anotar em ${curto(dia)}`} onPress={salvar} />
+      <Texto estilo="detalhe" tom="suave" className="mt-2 px-2">
+        As kcal descontam nas calorias de hoje da dieta. Sem elas, o Homya estima pela distância e pelo seu peso.
+      </Texto>
+    </View>
+  );
+}
+
+/* as kcal que o relógio ou o aparelho mostrou (Gus, 02/11): opcionais, no dia que já tem o treino, a corrida ou a luta; ficam no
+   registro do dia (info.kc) e descontam nas calorias de hoje da dieta. Vazio, a dieta estima pelo peso. No treino, vão no registro
+   "@treino" do dia (o mesmo do "Já treinei"), que não muda a contagem dos dias */
+function KcalGastas({ g, c, dia, plano }: Props & { dia: string; plano?: string }) {
+  const { registrar, mudarRegistro } = useHabitos();
+  const aviso = useAviso();
+  const E = c.entradas.filter(e => e.goal_id === g.id && e.user_id === c.eu && e.on_day === dia),
+    atual = E.reduce((s, e) => s + kcalEscrita(e), 0);
+  const [v, setV] = useState('');
+  const [erro, setErro] = useState<string | null>(null);
+  if (!E.length) return null;
+  const salvar = () => {
+    const n = Math.round(num(lerNumero(v)));
+    if (!v.trim() || n < 0 || n > KCAL_GASTA_MAX) return setErro('Escreva as kcal que o relógio mostrou, como 350 (de 0 a 5.000).');
+    const alvo = E.find(e => kcalEscrita(e) > 0) ?? (g.kind === 'gym' ? E.find(e => String(e.note || '').startsWith('@')) : E[0]);
+    let desfazer: () => void;
+    if (alvo) {
+      const antes = alvo.info ?? null;
+      mudarRegistro(alvo, { info: { ...(antes || {}), kc: n } });
+      desfazer = () => mudarRegistro(alvo, { info: antes });
+    } else desfazer = registrar(g, 0, { dia, note: `@${plano || ''}`, info: { kc: n } }).desfazer;
+    setV('');
+    setErro(null);
+    aviso(n ? `${n.toLocaleString('pt-BR')} kcal gastas${dia === c.hoje ? ' hoje' : ` em ${curto(dia)}`}` : 'Kcal gastas tiradas', { desfazer });
+  };
+  return (
+    <View className="mt-6">
+      <View className="flex-row items-start gap-3">
+        <View className="flex-1">
+          <Campo
+            rotulo={`Kcal gastas${dia === c.hoje ? ' hoje' : ` em ${curto(dia)}`} (opcional)`}
+            placeholder={atual ? `${atual.toLocaleString('pt-BR')} anotadas` : 'Como 350'}
+            value={v}
+            onChangeText={x => (setV(x), setErro(null))}
+            keyboardType="number-pad"
+            maxLength={5}
+            erro={erro}
+          />
+        </View>
+        <Botao titulo="Salvar" tipo="contorno" className="mt-7" onPress={salvar} />
+      </View>
+      <Nota>O número do relógio ou do aparelho desconta nas calorias de hoje da dieta. Sem ele, o Homya estima pelo seu peso.</Nota>
     </View>
   );
 }
@@ -692,6 +756,7 @@ function Treino({ g, c, exFixo, aoSair, aoAbrir, treino }: Props & { exFixo?: st
         </View>
       </Grupo>
       {jaMarcou ? null : <Botao titulo="Já treinei, marcar o dia" tipo="contorno" icone={Check} className="mb-6" onPress={marcarDia} />}
+      <KcalGastas g={g} c={c} dia={c.hoje} plano={plano && plano.id !== 'all' ? plano.id : ''} />
     </>
   );
 }
@@ -947,6 +1012,7 @@ function Luta({ g, c, aoLutar }: Props & { aoLutar?: () => void }) {
       <Nota>{`${lutaTexto(x)}, ${x.rest} s de descanso`}</Nota>
       {aoLutar && dia === c.hoje ? <Botao titulo="Começar o treino" icone={Play} onPress={aoLutar} /> : null}
       <Botao titulo="Já treinei, marcar" tipo="contorno" icone={Check} onPress={() => aviso('Treino anotado', { desfazer: definirDia(g, n + 1, dia) })} />
+      <KcalGastas g={g} c={c} dia={dia} />
     </View>
   );
 }
@@ -1175,26 +1241,28 @@ function Dieta({ g, c, parte }: Props & { parte?: 'hoje' | 'plano' }) {
     </View>
   );
 }
-/* as kcal de hoje contra o alvo (MyFitnessPal, Yazio): o que já comeu das refeições marcadas, o alvo com o treino e a corrida do
-   dia somados, e a proteína; sem alvo, a referência é o total que a dieta planeja para o dia */
+/* as calorias de hoje (Gus, 02/11: "igual no MyFitnessPal"): o que resta = a meta − o que comeu + o que o treino, a corrida e a luta
+   gastaram (escrito no registro ou estimado pelo peso). O anel enche com o que comeu e diz no meio o que resta; embaixo, Meta, Comeu e
+   Gastou em pílulas numa linha só; depois, a proteína, o carboidrato e a gordura. Sem meta, só o convite para ela */
 function KcalDeHoje({ g, c }: Props) {
-  const cf = cfgDieta(g),
+  const ex = extras(g, c),
     d = feitas(g, c),
-    ex = extras(g, c),
-    feitasHoje = cf.meals.filter(m => d.includes(m.id)),
-    comeu = Math.round(somaKcal(feitasHoje).k + kcalExtras(ex)),
+    feitasHoje = cfgDieta(g).meals.filter(m => d.includes(m.id)),
     m0 = macrosDasRefeicoes(feitasHoje),
     mac: Macros = { p: m0.p + ex.reduce((s, x) => s + num(x.p), 0), c: m0.c + ex.reduce((s, x) => s + num(x.c), 0), g: m0.g + ex.reduce((s, x) => s + num(x.g), 0) },
-    alvo0 = alvoKcal(g.cfg),
-    corpo = corpoDe(g.cfg),
-    gasto = corpo ? gastoDoDia(c, corpo.kg) : { treino: 0, corrida: 0, total: 0 },
-    alvo = (alvo0 || 0) + gasto.total;
-  /* sem alvo, as kcal do plano já estão na linha do alto: só o convite para o alvo */
-  if (!alvo0) return <Nota>Ponha o seu peso, altura e idade em Editar para ter o alvo de kcal do dia, com o treino e a corrida somando.</Nota>;
+    { meta, comeu, gasto } = balancoDoDia(g, c),
+    corpo = corpoDe(g.cfg);
+  if (!meta) return <Nota>Ponha o seu peso, altura e idade em Editar para ter a meta de kcal do dia, com o treino, a corrida e a luta descontando.</Nota>;
   const nf = (v: number) => Math.round(v).toLocaleString('pt-BR'),
-    falta = alvo - comeu,
+    alvo = meta + gasto.total,
+    resta = alvo - comeu,
     A = alvoMacros(alvo, corpo?.kg ?? null, corpo?.obj);
-  const partes = [gasto.treino ? `treino +${nf(gasto.treino)}` : '', gasto.corrida ? `corrida +${nf(gasto.corrida)}` : ''].filter(Boolean);
+  const partes = [gasto.treino ? `treino ${nf(gasto.treino)}` : '', gasto.corrida ? `corrida ${nf(gasto.corrida)}` : '', gasto.luta ? `luta ${nf(gasto.luta)}` : ''].filter(Boolean);
+  const pilulas: [string, string][] = [
+    ['Meta', nf(meta)],
+    ['Comeu', nf(comeu)],
+    ['Gastou', nf(gasto.total)],
+  ];
   /* proteína, carboidrato e gordura do dia contra o alvo de cada um (Gus, 25/10), no degradê do gráfico */
   const MAC: [keyof Macros, string, 'grafico-1' | 'grafico-2' | 'grafico-3'][] = [
     ['p', 'Proteína', 'grafico-1'],
@@ -1204,16 +1272,36 @@ function KcalDeHoje({ g, c }: Props) {
   return (
     <View className="mb-6 overflow-hidden rounded-[20px] bg-card p-4">
       <FioDoAlto />
-      <View accessible accessibilityLabel={`${nf(comeu)} de ${nf(alvo)} kcal hoje`}>
-        <Texto estilo="detalhe" tom="suave">
-          Kcal de hoje
-        </Texto>
-        <Texto estilo="numero" className="mb-2">{`${nf(comeu)} de ${nf(alvo)}`}</Texto>
-        <Barra pct={comeu / alvo} rotulo="Kcal de hoje" />
-        <Texto estilo="detalhe" tom="suave" className="mt-2">
-          {(falta > 0 ? `Faltam ${nf(falta)} kcal` : falta < -50 ? `${nf(-falta)} kcal acima` : 'Dia completo') + (partes.length ? ` · ${partes.join(' · ')}` : '')}
-        </Texto>
+      <Texto estilo="rotulo" tom="suave">
+        Calorias de hoje
+      </Texto>
+      <View className="mt-3 items-center">
+        <Anel
+          pct={alvo > 0 ? comeu / alvo : 0}
+          rotulo={`Meta ${nf(meta)} kcal, comeu ${nf(comeu)}, gastou ${nf(gasto.total)}: ${resta >= 0 ? `restam ${nf(resta)}` : `${nf(-resta)} acima`}`}
+          tamanho={148}
+          largura={6}>
+          <Texto estilo="numero" tom={resta < -50 ? 'atrasado' : 'normal'}>
+            {nf(Math.abs(resta))}
+          </Texto>
+          <Texto estilo="detalhe" tom="suave">
+            {resta >= 0 ? 'restam' : 'acima'}
+          </Texto>
+        </Anel>
       </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-4 mt-4" contentContainerClassName="grow justify-center gap-2 px-4">
+        {pilulas.map(([nome, v]) => (
+          <View key={nome} className="min-w-[88px] items-center rounded-full bg-muted px-4 py-2" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+            <Texto estilo="detalhe" tom="suave">
+              {nome}
+            </Texto>
+            <Texto estilo="botao">{v}</Texto>
+          </View>
+        ))}
+      </ScrollView>
+      <Texto estilo="detalhe" tom="suave" className="mt-3 text-center">
+        {partes.length ? `${partes.join(', ').replace(/^./, l => l.toUpperCase())} kcal${gasto.escrito ? '' : ', estimado pelo seu peso'}` : 'O treino, a corrida e a luta de hoje descontam aqui.'}
+      </Texto>
       {MAC.map(([k, nome, cor]) => (
         <View key={k} className="mt-4" accessible accessibilityLabel={`${nome}: ${nf(mac[k])} de ${nf(A[k])} gramas`}>
           <View className="mb-1 flex-row justify-between">

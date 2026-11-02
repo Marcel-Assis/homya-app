@@ -9,7 +9,7 @@ import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { CalendarDays, Target, Trophy } from 'lucide-react-native';
 
-import { Bloco, Blocos, Capa, Grupo, Linha, Segmentado, Texto, Vazio } from '@/components/ui';
+import { Barras, Bloco, Blocos, Capa, Grupo, Linha, Segmentado, Texto, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { FazParteDe } from '@/components/metas/FazParteDe';
 import { JanelaHabito, VerHabito } from '@/components/eu/JanelaHabito';
@@ -24,10 +24,10 @@ import { EvolucaoJejum, EvolucaoNumero } from '@/components/eu/PaginaNumero';
 import { Ciclos, DiarioDeHumor, EvolucaoAgua, EvolucaoCiclo, EvolucaoHumor, EvolucaoParar } from '@/components/eu/PaginaOutros';
 import { useHabitos } from '@/dados/habitos';
 import { fmt, GPLU, GPER, inicio, sequencia, type Ctx, type Habito } from '@/dados/regras/habitos';
-import { diarioDaDieta, kcalDoDia } from '@/dados/regras/habitos/dieta';
+import { balancoDoDia, diarioDoBalanco, mediasDoBalanco } from '@/dados/regras/habitos/energia';
 import { progresso } from '@/dados/regras/habitos/progresso';
 import { exercicios, recordeDe, series, todosDoTreino, nomeDoExercicio, type Anotado } from '@/dados/regras/habitos/treino';
-import { curto } from '@/lib/datas';
+import { curto, somarDias } from '@/lib/datas';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
 import { porItem } from '@/lib/porItem';
 
@@ -246,28 +246,70 @@ function EvolucaoTreino({ g, c, aoEx }: { g: Habito; c: Ctx; aoEx: (ex: string) 
   );
 }
 
-/* a evolução da dieta: as kcal de hoje e da semana e o diário do mês atual (livres); o gráfico de kcal e macros é do Plus */
+/* a evolução da dieta (Gus, 02/11: "o histórico de calorias do dia, a média de ingestão e gasto"): o que comeu e gastou hoje (livre),
+   as médias e o gráfico de 7 ou 30 dias contra a meta (Plus, na prévia borrada) e o diário do mês atual com o que gastou (livre) */
 function EvolucaoDieta({ g, c, desde }: { g: Habito; c: Ctx; desde: string | null }) {
-  const sem = inicio('week', c.hoje);
-  const D = diarioDaDieta(g, c, desde);
-  const daSemana = D.filter(x => x.dia >= sem);
-  const antigos = desde ? diarioDaDieta(g, c, null).length - D.length : 0;
+  const [per, setPer] = useState<'7' | '30'>('7');
+  const hoje = balancoDoDia(g, c);
+  const D = diarioDoBalanco(g, c, desde);
+  const antigos = desde ? diarioDoBalanco(g, c, null).length - D.length : 0;
+  const n = Number(per),
+    dias = Array.from({ length: n }, (_, i) => somarDias(c.hoje, i - n + 1)),
+    B = dias.map(dia => ({ dia, ...balancoDoDia(g, c, dia) })),
+    M = mediasDoBalanco(B),
+    comMeta = B.filter(x => x.meta && x.comeu > 0),
+    saldo = comMeta.length ? Math.round(comMeta.reduce((t, x) => t + (x.resta || 0), 0) / comMeta.length) : null;
   return (
     <View>
       <View className="mb-6">
         <Blocos>
-          <Bloco className="w-[48.25%]" rotulo="Kcal hoje" valor={nf(kcalDoDia(g, c, c.hoje))} detalhe="das refeições e de fora" />
-          <Bloco className="w-[48.25%]" rotulo="Kcal na semana" valor={nf(daSemana.reduce((t, x) => t + x.k, 0))} detalhe={`${daSemana.length} ${daSemana.length === 1 ? 'dia anotado' : 'dias anotados'}`} quente />
+          <Bloco className="w-[48.25%]" rotulo="Comeu hoje" valor={`${nf(hoje.comeu)} kcal`} detalhe="das refeições e de fora" />
+          <Bloco className="w-[48.25%]" rotulo="Gastou hoje" valor={`${nf(hoje.gasto.total)} kcal`} detalhe={hoje.gasto.escrito ? 'do que você anotou' : hoje.gasto.total ? 'estimado pelo peso' : 'treino, corrida e luta'} quente />
         </Blocos>
       </View>
+      <View className="mb-4">
+        <Segmentado
+          rotulo="Período"
+          opcoes={[
+            ['7', '7 dias'],
+            ['30', '30 dias'],
+          ]}
+          valor={per}
+          aoMudar={setPer}
+        />
+      </View>
+      <PreviaPlus titulo="As médias e o gráfico das calorias" motivo="As médias de comer e gastar e o gráfico dos dias são do Homya Plus.">
+        <View className="mb-6">
+          <Blocos>
+            <Bloco className="w-[48.25%]" rotulo="Comeu por dia" valor={`${nf(M.comeu)} kcal`} detalhe={`média de ${M.dias} ${M.dias === 1 ? 'dia anotado' : 'dias anotados'}`} />
+            <Bloco className="w-[48.25%]" rotulo="Gastou por treino" valor={`${nf(M.gastou)} kcal`} detalhe={`média de ${M.treinos} ${M.treinos === 1 ? 'dia de treino' : 'dias de treino'}`} quente />
+            {saldo != null ? (
+              <Bloco className="w-full" rotulo="Saldo médio" valor={saldo >= 0 ? `${nf(saldo)} kcal abaixo` : `${nf(-saldo)} kcal acima`} detalhe="da meta, já com o que gastou" />
+            ) : null}
+          </Blocos>
+        </View>
+        <View className="mb-6 rounded-[20px] bg-card p-4">
+          <Barras
+            rotulo={`Calorias por dia, ${n} dias`}
+            itens={B.map(x => ({
+              rotulo: n === 7 ? DIA[new Date(x.dia + 'T12:00:00').getDay()].charAt(0) : x.dia === c.hoje || new Date(x.dia + 'T12:00:00').getDate() % 5 === 0 ? String(new Date(x.dia + 'T12:00:00').getDate()) : '',
+              v: x.comeu,
+              dica: `${diaDe(x.dia)}: comeu ${nf(x.comeu)} kcal${x.gasto.total ? `, gastou ${nf(x.gasto.total)}` : ''}${x.resta != null && x.comeu ? `, ${x.resta >= 0 ? `restaram ${nf(x.resta)}` : `passou ${nf(-x.resta)}`}` : ''}`,
+            }))}
+            media={M.comeu || undefined}
+            alvo={hoje.meta || undefined}
+            aviso={hoje.meta ? 'A linha cheia é a meta; a tracejada, a sua média. Toque num dia.' : 'A tracejada é a sua média. Toque num dia.'}
+          />
+        </View>
+      </PreviaPlus>
       {D.length ? (
         <Grupo rotulo={desde ? 'Diário deste mês' : 'Diário'}>
           {D.map(x => (
             <Linha
               key={x.dia}
               titulo={diaDe(x.dia)}
-              detalhe={[`${x.ref} ${x.ref === 1 ? 'refeição' : 'refeições'}`, x.fora ? `${x.fora} fora do plano` : ''].filter(Boolean).join(' · ')}
-              valor={`${nf(x.k)} kcal`}
+              detalhe={[`${x.ref} ${x.ref === 1 ? 'refeição' : 'refeições'}`, x.gasto.total ? `gastou ${nf(x.gasto.total)}` : ''].filter(Boolean).join(' · ')}
+              valor={`${nf(x.comeu)} kcal`}
             />
           ))}
         </Grupo>

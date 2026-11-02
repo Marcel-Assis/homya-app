@@ -24,7 +24,7 @@ const EXEMPLOS = {
   '/conta/[id]': '/conta/bi',
   '/dinheiro/categoria/[k]': '/dinheiro/categoria/Transporte',
   '/dinheiro/objetivo/[id]': '/dinheiro/objetivo/o1',
-  '/habito/[id]': ['/habito/hw', '/habito/hr', '/habito/hc', '/habito/hg', '/habito/hs', '/habito/hm', '/habito/hh', '/habito/hk'],
+  '/habito/[id]': ['/habito/hw', '/habito/hr', '/habito/hc', '/habito/hg', '/habito/hs', '/habito/hm', '/habito/hh', '/habito/hk', '/habito/hd', '/habito/hl'],
   '/habito/[id]/[ex]': '/habito/hg/e1',
   '/habito/[id]/corrida/[dia]': null,
   '/habito/[id]/livro/[livro]': '/habito/hr/livro/b1',

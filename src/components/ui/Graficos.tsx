@@ -1,6 +1,6 @@
 /* Gráficos de Dinheiro, como no PWA (js/charts.js): a rosca com o total no centro e as barras com a média.
    Cores só por token (grafico-1…5; o "Outros" em cinza). Tocar numa barra mostra o valor dela em cima, sem caixa flutuante. */
-import { Fragment, useEffect, useId, useRef, useState } from 'react';
+import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, { useAnimatedProps, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
@@ -347,7 +347,8 @@ export function ArcoQueEnche({ c, r, pct, stroke, largura }: { c: number; r: num
 
 /* o anel de um hábito (goalRingsHtml do PWA): o trilho fino e o que já foi feito; completo, no verde de feito. No meio, o emoji
    do hábito; embaixo, o valor curto ("1,3 de 2 L"). O traço enche até o ponto ao abrir e quando muda. sobreCapa: as cores da capa preta (o texto e o trilho em branco) */
-export function Anel({ pct, meio, rotulo, sobreCapa, tamanho = 64, largura = 5 }: { pct: number; meio?: string; rotulo: string; sobreCapa?: boolean; tamanho?: number; largura?: number }) {
+/* children: o que vai no meio quando não é um texto só (o que resta e a palavra, nas calorias de hoje) */
+export function Anel({ pct, meio, rotulo, sobreCapa, tamanho = 64, largura = 5, children }: { pct: number; meio?: string; rotulo: string; sobreCapa?: boolean; tamanho?: number; largura?: number; children?: ReactNode }) {
   const { cores } = useTema();
   const p = Math.max(0, Math.min(1, pct || 0)),
     R = 32 - Math.max(5, largura) / 2 - 3.5,
@@ -377,6 +378,7 @@ export function Anel({ pct, meio, rotulo, sobreCapa, tamanho = 64, largura = 5 }
           {p > 0 ? <ArcoQueEnche c={32} r={R} pct={p} stroke={cheio} largura={largura} /> : null}
         </Svg>
         {meio ? <Texto className={cn('font-forte', sobreCapa && 'text-capa-texto')}>{meio}</Texto> : null}
+        {children}
       </View>
     </Animated.View>
   );
