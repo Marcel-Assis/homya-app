@@ -3,7 +3,7 @@
    Novo grava e abre o hábito; editar salva só o que mudou, com Desfazer. A dieta tem o dela (FormDieta). */
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Bell, CalendarRange, Check, Hash, Link2, ListOrdered, Moon, Pill, Plus, Repeat, Ruler, Target, Timer, Trash2, Wind } from 'lucide-react-native';
+import { Bell, CalendarDays, CalendarRange, Check, Hash, Link2, ListOrdered, Moon, Pill, Plus, Repeat, Ruler, Target, Timer, Trash2, Wind } from 'lucide-react-native';
 
 import { Botao, Campo, Fichas, Grupo, Icone, LinhaChave, QuemVe, Escolha, Texto, useAberta, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
@@ -21,7 +21,7 @@ import { useAgendaDoHabito } from '@/dados/agendaHabito';
 import { HORAS_ESTUDO } from '@/dados/regras/habitos/estudo';
 import { CONTRACEPTIVOS } from '@/dados/regras/habitos/ciclo';
 import { lerData } from '@/dados/regras/carro';
-import { curto, hojeStr, ymd } from '@/lib/datas';
+import { curto, hojeStr, somarDias, ymd } from '@/lib/datas';
 import { FormDieta } from './FormDieta';
 import { alternar, DIAS_FICHAS, Erro, Rotulo } from './campos';
 
@@ -67,7 +67,16 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
   const [erro, setErro] = useState<ErroForm | null>(null);
   const [nova, setNova] = useState('');
   const [prova, setProva] = useState(() => (f.exam ? curto(f.exam) : ''));
-  const [ultima, setUltima] = useState('');
+  const [ultima, setUltima] = useState(() => (kind === 'quit' && f.qsince && ![0, 1, 7].some(n => somarDias(hoje, -n) === f.qsince) ? curto(f.qsince) : ''));
+  /* Parar de: o dia em que parou (Hoje, Ontem, Há 7 dias ou outro dia) */
+  const parouEm = f.qsince || hoje;
+  const opParou: [string, string][] = [
+    [hoje, 'Hoje'],
+    [somarDias(hoje, -1), 'Ontem'],
+    [somarDias(hoje, -7), 'Há 7 dias'],
+    ['outro', 'Outro dia'],
+  ];
+  const [parouOutro, setParouOutro] = useState(() => kind === 'quit' && !!ultima);
   const lin = useAberta();
   /* a agenda em Tarefas (treino, corrida, luta e estudo com dias): nova, liga; na edição, como está em Tarefas */
   const comAgenda = ['gym', 'run', 'fight', 'study'].includes(kind);
@@ -95,9 +104,12 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
       if (prova.trim() && !ex) return setErro({ campo: 'exam', frase: 'Escreva a data como 20/11.' });
       F = { ...F, exam: ex || '', subj: nova.trim() ? [...(F.subj || []), { n: nova.trim() }] : F.subj };
     }
-    if (kind === 'quit' && !g && ultima.trim()) {
-      const d = lerData(ultima, hoje);
-      if (!d || d > hoje) return setErro({ campo: 'qsince', frase: 'Escreva um dia que já passou, como 15/10.' });
+    if (kind === 'quit' && parouOutro) {
+      /* "15/10" ou "5" (há 5 dias) */
+      const t = ultima.trim(),
+        n = /^\d{1,4}$/.test(t) ? +t : null;
+      const d = n != null ? (n <= 3650 ? somarDias(hoje, -n) : null) : lerData(t, hoje);
+      if (!d || d > hoje) return setErro({ campo: 'qsince', frase: 'Escreva o dia em que parou, como 15/10, ou há quantos dias, como 5.' });
       F = { ...F, qsince: d };
     }
     if (kind === 'cycle' && !g && ultima.trim()) {
@@ -601,17 +613,33 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
             aoTocar={v => mudar('qdays', v)}
           />
           <Erro frase={e('qdays')} />
-          {g ? null : (
-            <Campo
-              rotulo="Parou em (vazio = hoje)"
-              value={ultima}
-              onChangeText={t => (setUltima(t), erro?.campo === 'qsince' && setErro(null))}
-              placeholder="15/10"
-              keyboardType="numbers-and-punctuation"
-              maxLength={10}
-              erro={e('qsince')}
+          {/* o dia em que parou, também depois de criado (parou faz uns dias e só registrou hoje, Gus 02/11) */}
+          <Grupo>
+            <Escolha
+              titulo="Parou em"
+              icone={CalendarDays}
+              opcoes={opParou}
+              valor={parouOutro ? 'outro' : parouEm}
+              mostra={parouOutro ? (/^\d{1,4}$/.test(ultima.trim()) ? `Há ${ultima.trim()} ${ultima.trim() === '1' ? 'dia' : 'dias'}` : ultima.trim() || 'Outro dia') : undefined}
+              aoEscolher={v => (v === 'outro' ? setParouOutro(true) : (setParouOutro(false), mudar('qsince', v), lin.fechar()), erro?.campo === 'qsince' && setErro(null))}
+              aberta={lin.aberta === 'parou'}
+              aoAbrir={() => lin.abrir('parou')}
+              extra={
+                parouOutro ? (
+                  <Campo
+                    rotulo="Dia em que parou, ou há quantos dias"
+                    value={ultima}
+                    onChangeText={t => (setUltima(t), erro?.campo === 'qsince' && setErro(null))}
+                    placeholder="15/10 ou 5"
+                    keyboardType="numbers-and-punctuation"
+                    maxLength={10}
+                    autoFocus
+                  />
+                ) : null
+              }
             />
-          )}
+          </Grupo>
+          <Erro frase={e('qsince')} />
           {num('qcost', 'Quanto gastava por dia com isso (opcional)', { placeholder: 'R$ 12,00' })}
           <Nota>Só você vê. O que deixar de gastar pode ir para um objetivo de juntar dinheiro, em Dinheiro.</Nota>
         </>
