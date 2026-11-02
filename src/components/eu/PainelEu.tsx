@@ -20,7 +20,7 @@ import { noAlvo, progresso, rotuloDoAnel } from '@/dados/regras/habitos/progress
 import { ICONE_HUMOR, IconeHabito } from './IconeHabito';
 import { CartaoNotas } from './CartaoNotas';
 import { CartaoTarefas } from './CartaoTarefas';
-import { CartaoDinheiro } from './CartaoDinheiro';
+import { CartaoMetas } from './CartaoMetas';
 import { brl, curto, deYmd, somarDias } from '@/lib/datas';
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
@@ -32,9 +32,9 @@ const MOVER = ['run', 'gym'];
 const doAnel = (ativos: Habito[]) => new Set([ativos.find(g => MOVER.includes(g.kind))?.id, ativos.find(g => g.kind === 'sleep')?.id]);
 const horas = (h: number) => `${Math.floor(h)}h${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
 
-type Props = { ativos: Habito[]; c: Ctx; aoAbrir: (id: string) => void; aoRespirar: (g: Habito) => void; aoLutar: (g: Habito) => void; abaixoDaCapa?: ReactNode; aoNovo?: () => void; dinheiro?: boolean };
+type Props = { ativos: Habito[]; c: Ctx; aoAbrir: (id: string) => void; aoRespirar: (g: Habito) => void; aoLutar: (g: Habito) => void; abaixoDaCapa?: ReactNode; aoNovo?: () => void };
 
-export function PainelEu({ ativos, c, aoAbrir, aoRespirar, aoLutar, abaixoDaCapa, aoNovo, dinheiro }: Props) {
+export function PainelEu({ ativos, c, aoAbrir, aoRespirar, aoLutar, abaixoDaCapa, aoNovo }: Props) {
   const anel = doAnel(ativos),
     nosAneis = (g: Habito) => anel.has(g.id);
   return (
@@ -47,17 +47,17 @@ export function PainelEu({ ativos, c, aoAbrir, aoRespirar, aoLutar, abaixoDaCapa
       <Cartoes>
         <CartaoNotas cor={COR_CARTAO[0]} />
         <CartaoTarefas cor={COR_CARTAO[1]} />
-        {/* o seu dinheiro (Gus 02/11): quanto falta pagar e a próxima conta; com Dinheiro desligado, não aparece */}
-        {dinheiro ? <CartaoDinheiro cor={COR_CARTAO[2]} largo={!ativos.some(g => !nosAneis(g))} /> : null}
+        {/* a sua meta mais perto do prazo (Gus 02/11) */}
+        <CartaoMetas cor={COR_CARTAO[2]} largo={!ativos.some(g => !nosAneis(g))} />
           {ativos
             .filter(g => !nosAneis(g))
             .map((g, i, xs) => (
               <CartaoHabito
                 key={g.id}
-                largo={(xs.length + (dinheiro ? 1 : 0)) % 2 === 1 && i === xs.length - 1}
+                largo={(xs.length + 1) % 2 === 1 && i === xs.length - 1}
                 g={g}
                 c={c}
-                cor={corDoHabito(g.cfg?.cor) ?? COR_CARTAO[(i + (dinheiro ? 3 : 2)) % COR_CARTAO.length]}
+                cor={corDoHabito(g.cfg?.cor) ?? COR_CARTAO[(i + 3) % COR_CARTAO.length]}
                 aoAbrir={() => aoAbrir(g.id)} aoRespirar={() => aoRespirar(g)} aoLutar={() => aoLutar(g)} />
             ))}
         {/* no fim dos cartões, o Adicionar hábito (Gus 02/11, como o Adicionar cômodo da Casa), na fileira toda: ao lado de um
