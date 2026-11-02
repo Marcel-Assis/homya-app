@@ -19,11 +19,12 @@ import { centavos } from '@/dados/regras/partes';
 import { podeLancar, ritmo } from '@/dados/regras/guardar';
 import { MESES_LIVRES, quandoChega, saldoPorMes } from '@/dados/regras/paginasDinheiro';
 import { brl, diasEntre, hojeStr, mesChave, nomeMes, somarMeses } from '@/lib/datas';
+import { porItem } from '@/lib/porItem';
 
 type Secao = 'guardar' | 'historico';
 const mesEAno = (k: string, hoje: string) => `${nomeMes(k)}${k.slice(0, 4) !== hoje.slice(0, 4) ? ` de ${k.slice(0, 4)}` : ''}`;
 
-export default function PaginaObjetivo() {
+function PaginaObjetivo() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { dados, eu } = useDados();
   const { prog } = useGuardar('tudo');
@@ -178,3 +179,5 @@ export default function PaginaObjetivo() {
     </Tela>
   );
 }
+
+export default porItem(PaginaObjetivo, 'id');

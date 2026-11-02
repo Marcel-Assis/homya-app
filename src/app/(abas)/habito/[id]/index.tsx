@@ -29,6 +29,7 @@ import { progresso } from '@/dados/regras/habitos/progresso';
 import { exercicios, recordeDe, series, todosDoTreino, nomeDoExercicio, type Anotado } from '@/dados/regras/habitos/treino';
 import { curto } from '@/lib/datas';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
+import { porItem } from '@/lib/porItem';
 
 
 const DIA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -38,7 +39,7 @@ const nf = (v: number) => Math.round(v).toLocaleString('pt-BR');
 
 type Secao = 'hoje' | 'meio' | 'evolucao';
 
-export default function PaginaHabito() {
+function PaginaHabito() {
   const { id, de } = useLocalSearchParams<{ id: string; de?: string }>();
   const router = useRouter();
   const { ctx } = useHabitos();
@@ -287,3 +288,5 @@ function partesDaCapa(kind: string, val: string, de: string) {
   const resto = m[2] && val.includes(m[2].split(' ')[0]) ? m[2].split(' ').slice(1).join(' ') : m[2];
   return { de: m[1], resto };
 }
+
+export default porItem(PaginaHabito, 'id');

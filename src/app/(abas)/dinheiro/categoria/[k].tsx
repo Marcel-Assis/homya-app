@@ -15,10 +15,11 @@ import type { Gasto, Vista } from '@/dados/regras/dinheiro';
 import { linhasDaCategoria, saiuDoMes } from '@/dados/regras/paginasDinheiro';
 import { limiteDoTipo, limiteTxt } from '@/dados/regras/plano';
 import { brl, curto, hojeStr, mesChave, nomeMes, semEmoji, somarDias } from '@/lib/datas';
+import { porItem } from '@/lib/porItem';
 
 type Secao = 'lista' | 'evolucao';
 
-export default function PaginaCategoria() {
+function PaginaCategoria() {
   const q = useLocalSearchParams<{ k: string; mes?: string; vista?: Vista }>();
   const { dados, eu } = useDados();
   const d = useDadosDinheiro();
@@ -116,3 +117,5 @@ export default function PaginaCategoria() {
     </Tela>
   );
 }
+
+export default porItem(PaginaCategoria, 'k');
