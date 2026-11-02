@@ -737,7 +737,7 @@ const nomeDoForm = (liga: string) => {
   if (d.k === 'objetivo') return d.kind === 'debt' ? 'Quitar dívida · fica em Dinheiro' : 'Juntar dinheiro · fica em Dinheiro';
   if (d.k === 'tarefa') return 'Tarefa · fica em Tarefas';
   if (d.k === 'projeto') return 'Etapas do projeto · fica em Tarefas';
-  return `${TIPOS[d.kind ?? '']?.l ?? 'Hábito'} · fica em Eu`;
+  return `${TIPOS[d.kind ?? '']?.l ?? 'Hábito'} · fica em Pessoal`;
 };
 
 /* a página da parte (curadoria 31/10, Gus: "se a parte for uma tarefa, aparecem as opções de tarefa"): no alto, o que é só da meta

@@ -59,7 +59,7 @@ export const ONDE_FICA: Record<Meta, [string, string]> = {
   contas: ['Contas do mês', 'em Dinheiro'],
   gastos: ['Gastos do dia a dia', 'em Dinheiro'],
   juntar: ['Juntar dinheiro', 'em Dinheiro'],
-  cuidar: ['Hábitos', 'no Eu'],
+  cuidar: ['Hábitos', 'em Pessoal'],
   agenda: ['Compromissos', 'no Hoje'],
   grande: ['Metas', 'em Metas'],
 };

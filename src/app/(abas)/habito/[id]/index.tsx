@@ -49,7 +49,7 @@ export default function PaginaHabito() {
   const [luta, setLuta] = useState<Habito | null>(null);
   const g = ctx?.habitos.find(x => x.id === id);
   const deHoje = de === 'hoje';
-  const voltar: [string, '/' | '/eu' | '/eu/semana'] = deHoje ? ['Hoje', '/'] : de === 'semana' ? ['Sua semana', '/eu/semana'] : ['Eu', '/eu'];
+  const voltar: [string, '/' | '/eu' | '/eu/semana'] = deHoje ? ['Hoje', '/'] : de === 'semana' ? ['Sua semana', '/eu/semana'] : ['Pessoal', '/eu'];
   if (!ctx) return null;
   if (!g)
     return (

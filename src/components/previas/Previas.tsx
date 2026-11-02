@@ -45,7 +45,7 @@ const nada = () => {};
 export const PREVIAS: Record<SecaoDaPrevia, { chave: string; nome: string; acao: string; paginas: PaginaDaPrevia[] }> = {
   eu: {
     chave: 'pveu',
-    nome: 'Eu',
+    nome: 'Pessoal',
     acao: 'Criar o primeiro hábito',
     paginas: [
       {
@@ -126,9 +126,9 @@ export const PREVIAS: Record<SecaoDaPrevia, { chave: string; nome: string; acao:
         texto: 'A lista de compras, as tarefas e as contas ficam juntas. Quem fez o quê aparece sozinho, sem ninguém precisar avisar.',
         exemplo: (
           <Grupo rotulo="Na casa" className="mb-0">
-            <LinhaItem titulo="Marcel lavou a louça" detalhe={['há 40 min · +10 pts']} feito />
+            <LinhaItem titulo="Léo lavou a louça" detalhe={['há 40 min · +10 pts']} feito />
             <LinhaItem titulo="Ana pôs 3 itens na lista" detalhe={['Leite, pão, café']} icone={ShoppingCart} />
-            <LinhaItem titulo="Gus pagou a internet" detalhe={['R$ 99,90']} feito />
+            <LinhaItem titulo="Bia pagou a internet" detalhe={['R$ 99,90']} feito />
           </Grupo>
         ),
       },
@@ -158,7 +158,7 @@ export const PREVIAS: Record<SecaoDaPrevia, { chave: string; nome: string; acao:
           <Grupo rotulo="A pagar" className="mb-0">
             <LinhaItem titulo="Internet" detalhe={['vence hoje']} estado="hoje" direita="R$ 99,90" aoConcluir={nada} />
             <LinhaItem titulo="Luz" detalhe={['dia 24 · varia']} direita="R$ 180" aoConcluir={nada} />
-            <LinhaItem titulo="Aluguel" detalhe={['Pago por Marcel']} feito direita="R$ 2.400" />
+            <LinhaItem titulo="Aluguel" detalhe={['Pago por Léo']} feito direita="R$ 2.400" />
           </Grupo>
         ),
       },

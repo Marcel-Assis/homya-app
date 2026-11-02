@@ -111,7 +111,7 @@ const HabitoW = (p: FotoHabito, env: WidgetEnvironment) => {
   const f = env.widgetFamily ?? 'systemSmall';
   const h = p.principal;
   const deg = { type: 'linearGradient' as const, colors: [c.b1, c.b2], startPoint: { x: 0, y: 0 }, endPoint: { x: 1, y: 1 } };
-  const vazio = 'Crie um hábito no Eu';
+  const vazio = 'Crie um hábito em Pessoal';
 
   if (f === 'accessoryInline') return <Text modifiers={[widgetURL(p.url)]}>{h ? `${h.nome}: ${h.texto}` : vazio}</Text>;
   if (f === 'accessoryCircular')
