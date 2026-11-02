@@ -31,7 +31,9 @@ async function detector(formatos: BarcodeFormat[]): Promise<Detector> {
   return new Ponyfill({ formats: formatos }) as unknown as Detector;
 }
 
-const HD = { width: { ideal: 1920 }, height: { ideal: 1080 } };
+/* 4:3, a forma do sensor do celular. Pedir 16:9 (1920×1080) fazia o Android recortar o sensor e a imagem parecia com zoom
+   (Gus 02/11: "continua com zoom"). 1920×1440 ainda dá nitidez para o QR da nota. */
+const HD = { width: { ideal: 1920 }, height: { ideal: 1440 }, aspectRatio: { ideal: 4 / 3 } };
 
 type Capacidades = MediaTrackCapabilities & { focusMode?: string[]; zoom?: { min: number; max: number } };
 const capacidades = (f: MediaStream) => (f.getVideoTracks()[0]?.getCapabilities?.() ?? {}) as Capacidades;
@@ -126,7 +128,8 @@ export function CameraLeitora({ tipos, aoLer }: { tipos: TipoDeCodigo[]; aoLer: 
         muted: true,
         autoPlay: true,
         'aria-label': 'Câmera',
-        style: { width: '100%', height: '100%', objectFit: 'cover' },
+        // contain: mostra o quadro inteiro da câmera, sem cortar as bordas (o cover cortava e parecia zoom).
+        style: { width: '100%', height: '100%', objectFit: 'contain' },
       })}
     </View>
   );
