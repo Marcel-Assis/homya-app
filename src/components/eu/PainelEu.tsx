@@ -21,6 +21,7 @@ import { ICONE_HUMOR, IconeHabito } from './IconeHabito';
 import { CartaoNotas } from './CartaoNotas';
 import { CartaoTarefas } from './CartaoTarefas';
 import { CartaoMetas } from './CartaoMetas';
+import { ConstanciaProva } from './Constancia';
 import { brl, curto, deYmd, somarDias } from '@/lib/datas';
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
@@ -64,7 +65,7 @@ export function PainelEu({ ativos, c, aoAbrir, aoRespirar, aoLutar, abaixoDaCapa
             cartão ele esticava até a altura dele e virava uma caixa vazia */}
         {aoNovo ? <CartaoNovo titulo="Adicionar hábito" aoTocar={aoNovo} largo /> : null}
       </Cartoes>
-      <Constancia ativos={ativos} c={c} />
+      {ativos.length ? <ConstanciaProva ativos={ativos} c={c} atual={<Constancia ativos={ativos} c={c} />} /> : null}
     </>
   );
 }
