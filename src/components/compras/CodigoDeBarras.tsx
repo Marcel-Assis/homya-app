@@ -3,17 +3,15 @@
    a pessoa escreve uma vez e a casa toda passa a achar. A câmera continua lendo o próximo; "Na lista agora" mostra o que entrou. */
 import { useRef, useState } from 'react';
 import { View } from 'react-native';
-import { CameraView, useCameraPermissions } from 'expo-camera';
+import { useCameraPermissions } from 'expo-camera';
 import { Check, ScanBarcode } from 'lucide-react-native';
 
 import { Botao, Campo, Grupo, Icone, Janela, Linha, Texto, Vazio, useAviso } from '@/components/ui';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { eanNorm, nomeDoEan } from '@/dados/regras/compras';
-import { prepararLeitorDeCodigos } from '@/lib/leitorDeCodigos';
 
-/* na web, o leitor do QR e do código de barras vem do próprio site (sem ele a câmera não reconhecia nada no iPhone) */
-prepararLeitorDeCodigos();
+import { CameraLeitora } from './CameraLeitora';
 
 export function JanelaCodigo({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
   return (
@@ -96,12 +94,7 @@ function Leitor({ aoFechar }: { aoFechar: () => void }) {
     <>
       {permissao?.granted ? (
         <View className="mb-3 aspect-[4/3] overflow-hidden rounded-lg border border-border bg-capa">
-          <CameraView
-            style={{ flex: 1 }}
-            facing="back"
-            barcodeScannerSettings={{ barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e'] }}
-            onBarcodeScanned={r => void leu(r.data)}
-          />
+          <CameraLeitora tipos={['ean13', 'ean8', 'upc_a', 'upc_e']} aoLer={t => void leu(t)} />
         </View>
       ) : (
         <Grupo>

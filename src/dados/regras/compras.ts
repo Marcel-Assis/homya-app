@@ -744,7 +744,7 @@ const MOTIVO_DA_NOTA: Record<string, string> = {
 export function avisoDaNota(motivo: string | null) {
   if (motivo === 'rede') return 'Sem internet: leia a nota de novo quando a internet voltar.';
   if (motivo && !MOTIVO_DA_NOTA[motivo]) return `A Sefaz respondeu: ${String(motivo).replace(/[.\s]*$/, '.')}`;
-  return `${MOTIVO_DA_NOTA[motivo ?? ''] ?? 'Não deu para ler os itens desta nota agora.'} Abra a nota e cole o texto dela abaixo, ou tente de novo daqui a pouco.`;
+  return `${MOTIVO_DA_NOTA[motivo ?? ''] ?? 'Não deu para ler os itens desta nota agora.'} Digite o total para registrar a compra, ou tente de novo daqui a pouco.`;
 }
 /* plano B (nfceTexto do PWA): a pessoa abre a nota no navegador, copia o texto da página e cola. Leiaute comum (SP):
    "BANANA PRATA KG (Código: 2051 ) Qtde.:1,035 UN: KG Vl. Unit.: 5,99 Vl. Total 6,20"; Minas:
@@ -1196,7 +1196,7 @@ export function lerColado(txt: string): Colado {
   let site = '';
   try { site = new URL(s).hostname; } catch { /* não é link */ }
   if (/(^|\.)gov\.br$/i.test(site))
-    return { erro: 'Esse é o endereço da página da nota, sem a chave. Nessa página, toque e segure, Selecionar tudo, Copiar, e cole o texto aqui.' };
+    return { erro: 'Esse é o endereço da página da nota, sem a chave. Leia o QR no pé da nota, ou cole o link que o QR abre.' };
   if (/C[óo]digo/i.test(s)) return { erro: 'Não achei os itens nesse texto. Na página da nota, use Selecionar tudo antes de Copiar e cole tudo aqui.' };
-  return { erro: 'Esse link não é de uma nota fiscal do consumidor (NFC-e). Use o QR no pé da nota do mercado, ou cole o texto da página dela.' };
+  return { erro: 'Esse link não é de uma nota fiscal do consumidor (NFC-e). Use o QR no pé da nota do mercado.' };
 }

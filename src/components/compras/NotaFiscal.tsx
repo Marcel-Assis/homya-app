@@ -4,22 +4,20 @@
    não vira outra compra. O que estava no carrinho sai da lista (a nota é o registro), com Desfazer. */
 import { useRef, useState } from 'react';
 import { Platform, View } from 'react-native';
-import { CameraView, useCameraPermissions } from 'expo-camera';
-import * as Linking from 'expo-linking';
+import { useCameraPermissions } from 'expo-camera';
 import { Receipt } from 'lucide-react-native';
 
 import { Botao, Campo, Grupo, Janela, Linha, Texto, Vazio, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import { versaoDoApp } from '@/dados/equipe';
 import { useIdas } from '@/dados/idas';
-import { avisoDaNota, lerColado, lerTextoDaNota, lojaDaNota, nomeConhecido, nomeDaNota, pagoNaNota, qtdDaNota, type LidaNota, type Nota } from '@/dados/regras/compras';
+import { avisoDaNota, lerColado, lerValor, lojaDaNota, nomeConhecido, nomeDaNota, pagoNaNota, qtdDaNota, TOTAL_DA_COMPRA, type LidaNota, type Nota } from '@/dados/regras/compras';
 import { notaPeloCelular } from '@/dados/regras/paginaDaNota';
 import { supabase } from '@/dados/supabase';
 import { brl, curto } from '@/lib/datas';
-import { prepararLeitorDeCodigos } from '@/lib/leitorDeCodigos';
 
-/* na web, o leitor do QR e do código de barras vem do próprio site (sem ele a câmera não reconhecia nada no iPhone) */
-prepararLeitorDeCodigos();
+import { CameraLeitora } from './CameraLeitora';
+import { CampoDinheiro } from './pecas';
 
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
 const p2 = (x: number) => String(x).padStart(2, '0');
@@ -43,8 +41,8 @@ function Leitor({ aoFechar, loja }: { aoFechar: () => void; loja?: string }) {
   const [nota, setNota] = useState<Nota | null>(null);
   const [falha, setFalha] = useState<string | null>(null);
   const [lendo, setLendo] = useState(false);
-  const [texto, setTexto] = useState('');
-  const [erroTexto, setErroTexto] = useState<string | null>(null);
+  const [total, setTotal] = useState('');
+  const [erroTotal, setErroTotal] = useState<string | null>(null);
   const ocupado = useRef(false);
 
   /* os itens: primeiro pelo próprio celular (a Sefaz de SP e a do RJ recusam o servidor desde 30/10/2026, mas abrem para a pessoa,
@@ -88,6 +86,7 @@ function Leitor({ aoFechar, loja }: { aoFechar: () => void; loja?: string }) {
     ocupado.current = true;
     setErro(null);
     setLida(c.lida);
+    setTotal(c.lida.total ? c.lida.total.toFixed(2).replace('.', ',') : ''); // o QR em contingência já traz o total
     if (c.nota) return setNota(c.nota); // o texto da página já trouxe os itens
     void buscar(c.lida);
   };
@@ -97,15 +96,26 @@ function Leitor({ aoFechar, loja }: { aoFechar: () => void; loja?: string }) {
     setNota(null);
     setFalha(null);
     setLink('');
-    setTexto('');
-    setErroTexto(null);
+    setTotal('');
+    setErroTotal(null);
   };
-  /* plano B: o texto copiado da página da nota vira os itens */
-  const lerTexto = () => {
-    const nt = lerTextoDaNota(texto);
-    if (!nt) return setErroTexto(texto.trim() ? 'Não achei os itens nesse texto. Na página da nota, use Selecionar tudo antes de Copiar e cole tudo aqui.' : 'Cole aqui o texto da página da nota.');
-    setErroTexto(null);
-    setNota(nt);
+  const registrar = (nt: Nota, ld: LidaNota) => {
+    const r = registrarNota(nt, ld, loja);
+    if (!r) return;
+    aoFechar();
+    if (r.repetida) return aviso('Essa nota já está no Histórico');
+    aviso(r.carrinho ? `Compra salva: ${brl(r.ida.total)}. ${r.carrinho === 1 ? 'O item do carrinho saiu' : `Os ${r.carrinho} itens do carrinho saíram`} da lista` : `Compra salva: ${brl(r.ida.total)}, no Histórico`, { desfazer: r.desfazer });
+  };
+  /* sem os itens (a Sefaz do RJ e a de SP recusam o servidor, e na web o navegador não deixa ler o site dela): a compra entra com o
+     total que a pessoa digita, com o mercado e o dia do QR, num toque (sem a página dos itens). Os itens vêm pelo app no celular, que abre a página da Sefaz do aparelho. */
+  const soTotal = () => {
+    if (!lida) return;
+    const v = lerValor(total);
+    if (!v) return setErroTotal('Digite o total da nota, como está no pé dela.');
+    setErroTotal(null);
+    const dia = lida.dia ? `${lida.ano}-${p2(lida.mes)}-${p2(lida.dia)}` : null;
+    const doCnpj = dados.idas.find(c => c.cnpj === lida.cnpj.replace(/\D/g, '') && c.store)?.store;
+    registrar({ store: doCnpj ?? null, date: dia, items: [{ name: TOTAL_DA_COMPRA, code: null, ean: null, qty: 1, unit: 'un', total: v, unit_price: null }], discount: 0, paid: v }, lida);
   };
 
   if (nota && lida) {
@@ -135,13 +145,7 @@ function Leitor({ aoFechar, loja }: { aoFechar: () => void; loja?: string }) {
         </Grupo>
         <Botao
           titulo="Registrar compra"
-          onPress={() => {
-            const r = registrarNota(nota, lida, loja);
-            if (!r) return;
-            aoFechar();
-            if (r.repetida) return aviso('Essa nota já está no Histórico');
-            aviso(r.carrinho ? `Compra salva: ${brl(r.ida.total)}. ${r.carrinho === 1 ? 'O item do carrinho saiu' : `Os ${r.carrinho} itens do carrinho saíram`} da lista` : `Compra salva: ${brl(r.ida.total)}, no Histórico`, { desfazer: r.desfazer });
-          }}
+          onPress={() => registrar(nota, lida)}
         />
       </>
     );
@@ -159,24 +163,16 @@ function Leitor({ aoFechar, loja }: { aoFechar: () => void; loja?: string }) {
         <Texto tom="suave" className="mb-5 px-2" accessibilityLiveRegion="polite">
           {lendo ? 'Lendo os itens da nota…' : (falha ?? '')}
         </Texto>
-        {!lendo && lida.url ? (
+        {!lendo && falha ? (
           <>
-            <Grupo rotulo="Ler pelo site da Sefaz">
-              <Linha titulo="Abrir a nota" icone={Receipt} aoTocar={() => void Linking.openURL(lida.url!)} />
-            </Grupo>
-            <Campo
-              rotulo="Cole aqui o texto da nota"
-              value={texto}
-              onChangeText={v => (setTexto(v), setErroTexto(null))}
-              placeholder="Na página da nota: toque e segure, Selecionar tudo, Copiar"
-              multiline
-              maxLength={60000}
-              className="min-h-[120px] rounded-lg"
-              textAlignVertical="top"
-              erro={erroTexto}
-            />
-            <Botao titulo="Ler o texto" onPress={lerTexto} />
-            <Botao titulo="Tentar de novo" tipo="contorno" className="mt-2" onPress={() => void buscar(lida)} />
+            <CampoDinheiro rotulo="Total da nota" valor={total} aoMudar={v => (setTotal(v), setErroTotal(null))} erro={erroTotal} aoEnviar={soTotal} />
+            {Platform.OS === 'web' ? (
+              <Texto estilo="detalhe" tom="suave" className="mb-3 px-2">
+                Para a compra entrar com cada item, leia esta nota pelo app do Homya no celular.
+              </Texto>
+            ) : null}
+            <Botao titulo={lerValor(total) ? `Registrar ${brl(lerValor(total)!)}` : 'Registrar compra'} onPress={soTotal} />
+            {lida.url ? <Botao titulo="Tentar de novo" tipo="contorno" className="mt-2" onPress={() => void buscar(lida)} /> : null}
           </>
         ) : null}
         {!lendo ? <Botao titulo="Ler outra" tipo="texto" className="mt-2" onPress={outra} /> : null}
@@ -188,10 +184,10 @@ function Leitor({ aoFechar, loja }: { aoFechar: () => void; loja?: string }) {
       {permissao?.granted ? (
         <>
           <View className="mb-3 aspect-square overflow-hidden rounded-lg border border-border bg-capa">
-            <CameraView style={{ flex: 1 }} facing="back" barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={r => ler(r.data)} />
+            <CameraLeitora tipos={['qr']} aoLer={ler} />
           </View>
           <Texto estilo="detalhe" tom="suave" className="mb-5 px-2">
-            Aponte para o QR no pé da nota. Não pegou? Afaste um pouco o celular, com luz, ou cole o link abaixo.
+            Aponte para o QR no pé da nota. Não pegou? Afaste um pouco o celular, com luz.
           </Texto>
         </>
       ) : (
@@ -205,10 +201,10 @@ function Leitor({ aoFechar, loja }: { aoFechar: () => void; loja?: string }) {
         </Grupo>
       )}
       <Campo
-        rotulo="Ou cole o link do QR ou o texto da nota"
+        rotulo="Ou cole o link do QR"
         value={link}
         onChangeText={v => (setLink(v), setErro(null))}
-        placeholder="https://… ou o texto da página da nota"
+        placeholder="https://…"
         autoCapitalize="none"
         multiline
         maxLength={60000}
@@ -216,9 +212,6 @@ function Leitor({ aoFechar, loja }: { aoFechar: () => void; loja?: string }) {
         textAlignVertical="top"
         erro={erro}
       />
-      <Texto estilo="detalhe" tom="suave" className="mb-3 px-2">
-        Os itens não vieram? Abra a nota, toque e segure na página, Selecionar tudo, Copiar, e cole aqui.
-      </Texto>
       <Botao titulo="Ler" onPress={() => ler(link)} disabled={!link.trim()} />
     </>
   );
