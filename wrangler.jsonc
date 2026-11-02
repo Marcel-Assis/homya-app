@@ -1,5 +1,6 @@
 // Publicação da web do app novo no Cloudflare (Workers com arquivos estáticos), no lugar do PWA em homya.app.
-// No Workers Builds: comando de build `npx expo export --platform web` e as variáveis EXPO_PUBLIC_* do .env (as públicas);
+// No Workers Builds: comando de build `npm run build:web` (o expo export e os source maps para o Sentry, scripts/sourcemaps-sentry.js),
+// as variáveis EXPO_PUBLIC_* do .env (as públicas) e o segredo SENTRY_AUTH_TOKEN;
 // o deploy publica a pasta dist. Qualquer endereço que não é arquivo abre o index.html (o roteador do app decide a tela).
 // O bloco "previews" deixa cada PR ganhar um endereço de prévia (npx wrangler preview).
 {

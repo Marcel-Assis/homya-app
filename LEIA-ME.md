@@ -568,7 +568,7 @@ Até sair nas lojas, quem usa o PWA passa a usar o app novo pelo navegador, no m
 - O registro do service worker fica em `src/dados/pwa.ts` (só no site publicado, nunca no `expo start`).
 
 Publicar: `wrangler.jsonc` (Workers com arquivos estáticos, a pasta `dist`, endereço que não é arquivo abre o `index.html`).
-No Cloudflare (Workers Builds ligado a este repositório): build `npx expo export --platform web`, deploy `npx wrangler deploy`,
+No Cloudflare (Workers Builds ligado a este repositório): build `npm run build:web` (o `expo export` com os source maps, que vão ao Sentry com o segredo `SENTRY_AUTH_TOKEN` e saem da `dist`), deploy `npx wrangler deploy`,
 e as variáveis `EXPO_PUBLIC_*` do `.env` (só as públicas). O domínio homya.app sai do Worker `casa-em-dia` e entra neste.
 
 No navegador funciona igual: telas, animações (Reanimated) e gestos. Não tem: avisos novos, widgets, câmera do código de barras,
