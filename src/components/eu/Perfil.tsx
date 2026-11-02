@@ -310,6 +310,7 @@ export function PaginaTitulo() {
 }
 
 export function PaginaBordas() {
+  const router = useRouter();
   const { casa } = useSessao();
   const { ctx, salvarTituloBorda, abrirSurpresa } = usePerfil();
   const aviso = useAviso();
@@ -337,18 +338,24 @@ export function PaginaBordas() {
     const r = await premio.verVideo();
     setAbrindo('erro' in r ? r : null);
   };
+  /* "Bordas e títulos" (Seu perfil) abre aqui: o título fica a um toque, no alto, com o que está em uso */
   return (
-    <Bordas
-      ctx={ctx}
-      nome={casa.display_name}
-      atual={atual}
-      abrindo={abrindo}
-      aoAbrir={abrir}
-      aoUsar={usar}
-      aoFecharSurpresa={() => setAbrindo(null)}
-      video={premio.modo === 'video' ? { feitos: premio.videos, abriuHoje: premio.abriuHoje, aoVer: verVideo, aoAbrir: abrirDoVideo } : null}
-      plusVideo={premio.modo === 'plus' && premio.temVideo ? { feitos: premio.videos, aoVer: verVideo, aoAbrir: abrirDoVideo } : null}
-    />
+    <>
+      <Grupo className="mb-6">
+        <Linha titulo="Título" icone={Tag} valor={tituloDe(ctx, ctx.eu)} aoTocar={() => router.push('/eu/perfil/titulo')} />
+      </Grupo>
+      <Bordas
+        ctx={ctx}
+        nome={casa.display_name}
+        atual={atual}
+        abrindo={abrindo}
+        aoAbrir={abrir}
+        aoUsar={usar}
+        aoFecharSurpresa={() => setAbrindo(null)}
+        video={premio.modo === 'video' ? { feitos: premio.videos, abriuHoje: premio.abriuHoje, aoVer: verVideo, aoAbrir: abrirDoVideo } : null}
+        plusVideo={premio.modo === 'plus' && premio.temVideo ? { feitos: premio.videos, aoVer: verVideo, aoAbrir: abrirDoVideo } : null}
+      />
+    </>
   );
 }
 
