@@ -4,7 +4,7 @@
    (totalDoMes), e o Guardar fica fora do que saiu. */
 import { deYmd, diasNoMes, mesChave, somarMeses } from '@/lib/datas';
 import { carroDe, itensDo } from './carro';
-import { centavos, contasDoMes, ehDividida, gastoNoCartao, pagamentoDe, paga, totalDoMes, type DadosDinheiro, type Vista } from './dinheiro';
+import { centavos, contasDoMes, ehDividida, gastoNoCartao, idasDaVista, pagamentoDe, paga, totalDoMes, type DadosDinheiro, type Vista } from './dinheiro';
 import { vencimento } from './hoje';
 
 /* porcentagens que somam exatamente 100, com dec casas (pcts) */
@@ -59,7 +59,7 @@ export function saiuAte(d: DadosDinheiro, k: string, ate: string, eu: string, vi
   d.gastos
     .filter(x => x.day.slice(0, 7) === k.slice(0, 7) && (!x.private || x.user_id === eu) && (vista === 'casa' ? !x.private : vista === 'eu' ? x.user_id === eu : true))
     .forEach(x => !gastoNoCartao(x, d.contas) && dentro(x.day) && (v += Number(x.amount)));
-  if (vista !== 'eu') d.idas.forEach(p => p.purchased_on >= k && p.purchased_on < fim && dentro(p.purchased_on) && (v += Number(p.total || 0)));
+  idasDaVista(d, vista, eu).forEach(p => p.purchased_on >= k && p.purchased_on < fim && dentro(p.purchased_on) && (v += Number(p.total || 0)));
   const c = carroDe(d.carros);
   if (c && (vista === 'tudo' || (vista === 'eu') === !!c.private)) {
     d.abastecimentos.forEach(l => l.car_id === c.id && l.on_day >= k && l.on_day < fim && dentro(l.on_day) && (v += Number(l.amount)));

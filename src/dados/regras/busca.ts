@@ -21,6 +21,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'conta', titulo: 'Nova conta', onde: 'Dinheiro', palavras: 'conta boleto luz agua internet aluguel fatura vencimento', ir: { janela: 'conta' }, parte: 'bills' },
   { id: 'renda', titulo: 'Renda', onde: 'Dinheiro', palavras: 'salario ganho entrada quanto sobra', ir: { janela: 'renda' }, parte: 'bills' },
   { id: 'pix', titulo: 'Sua chave Pix', onde: 'Dinheiro', palavras: 'pix chave receber acerto', ir: { janela: 'pix' }, parte: 'bills' },
+  { id: 'bolsos', titulo: 'Bolsos', onde: 'Dinheiro', palavras: 'bolso separar casa pessoal empresa trabalho viagem categoria centro de custo renomear', ir: { rota: '/dinheiro/bolsos' }, parte: 'bills' },
   { id: 'analises', titulo: 'Análises do dinheiro', onde: 'Dinheiro', palavras: 'analises graficos categorias gastei ano anual acerto quem deve', ir: { rota: '/analises' }, parte: 'bills' },
   { id: 'carro', titulo: 'Carro', onde: 'Dinheiro', palavras: 'carro moto gasolina combustivel etanol alcool posto km litro oleo veiculo', ir: { rota: '/carro' }, parte: 'bills' },
   { id: 'abastecer', titulo: 'Abastecer o carro', onde: 'Dinheiro › Carro', palavras: 'abastecer abasteci gasolina etanol posto recarga', ir: { janela: 'abastecer' }, parte: 'carro' },

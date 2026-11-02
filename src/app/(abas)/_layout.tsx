@@ -46,6 +46,7 @@ export default function Abas() {
             {/* as páginas de Dinheiro (as dinâmicas, uma por conta, categoria ou objetivo, para o estado não passar de uma para outra) */}
             <Tabs.Screen name="conta/[id]" options={{ title: 'Conta' }} getId={({ params }) => (params as { id?: string } | undefined)?.id} />
             <Tabs.Screen name="dinheiro/gastos" options={{ title: 'Gastos' }} />
+            <Tabs.Screen name="dinheiro/bolsos" options={{ title: 'Bolsos' }} />
             <Tabs.Screen name="dinheiro/categoria/[k]" options={{ title: 'Categoria' }} getId={({ params }) => (params as { k?: string } | undefined)?.k} />
             <Tabs.Screen name="dinheiro/objetivo/[id]" options={{ title: 'Objetivo' }} getId={({ params }) => (params as { id?: string } | undefined)?.id} />
             <Tabs.Screen name="notas" options={{ title: 'Anotações' }} />

@@ -2,6 +2,8 @@
    "Item por item" marca o que comprou na lista (o preço vem do último daquele mercado, e o toque muda) e põe o que veio
    fora dela; "Só o total" grava quanto foi e, se quiser, tira itens da lista. Onde e quando como no Finalizar.
    Grava pela finish_purchase (useCompras().registrar) e avisa com Desfazer. */
+import { GrupoBolso } from '@/components/dinheiro/Bolso';
+import { BOLSO_CASA } from '@/dados/regras/dinheiro';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
@@ -37,6 +39,8 @@ export function JanelaRegistrar({ aberta, aoFechar }: { aberta: boolean; aoFecha
 
 function Registrar({ preco, setPreco, aoFechar }: { preco: Marcado | null; setPreco: (m: Marcado | null) => void; aoFechar: () => void }) {
   const { dados } = useDados();
+  // o bolso da compra (v172): Casa, ou o Pessoal quando a pessoa está numa lista só dela
+  const [bolso, setBolso] = useState<string>(BOLSO_CASA);
   const { registrar } = useCompras();
   const aviso = useAviso();
   const [modo, setModo] = useState<Modo>('itens');
@@ -97,7 +101,7 @@ function Registrar({ preco, setPreco, aoFechar }: { preco: Marcado | null; setPr
       const saem = dados.compras.filter(i => tirar.includes(i.id));
       its = [{ title: TOTAL_DA_COMPRA, quantity: null, price: v }, ...saem.map(i => ({ sid: i.id, title: i.title, quantity: i.quantity, price: null }))];
     }
-    const r = registrar(loja, dia, its);
+    const r = registrar(loja, dia, its, bolso);
     if (!r) return;
     aoFechar();
     aviso(`Compra registrada: ${brl(Number(r.ida.total))}${r.ida.store ? ` · ${r.ida.store}` : ''}`, { desfazer: r.desfazer });
@@ -121,6 +125,7 @@ function Registrar({ preco, setPreco, aoFechar }: { preco: Marcado | null; setPr
           aoMudar={setQuando}
         />
       </View>
+      <GrupoBolso valor={bolso} aoMudar={setBolso} className="-mt-2 mb-6" />
     </>
   );
 

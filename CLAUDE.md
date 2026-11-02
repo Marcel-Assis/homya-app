@@ -32,7 +32,7 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   Metas · Pessoal · Hoje · Casa · Dinheiro (Gus, 30/10: o Hoje no meio e sempre a página inicial; a aba Eu virou Pessoal em 02/11, com a rota `/eu` e as chaves `eu` mantidas), com Compras dentro da Casa; o + flutua à direita, acima do menu,
   abre o Criar (o campo de escrever e a grade com todas as opções, `GRUPOS_CRIAR`) e some ao rolar para baixo (`ui/rolagem.ts`), e ícones próprios no desenho do H (`IconeHomya`; o Hoje é o símbolo). Símbolo: o H com o corte sob a barra (`SIMBOLO_H` em `src/components/Logo.tsx`).
 - A opção escolhida do segmentado em lilás (`bg-primary`, sobre o trilho `bg-muted`); fichas escolhidas em tom suave (`bg-secondary`, borda `primary`); o filtro
-  Seu · Da casa · Tudo em fichas pequenas (`FiltroFichas`). A chave ligada, o ícone da linha, a aba aberta e o foco seguem na cor da paleta.
+  Pessoal · Casa · os bolsos criados · Tudo em fichas pequenas (`FiltroFichas`). A chave ligada, o ícone da linha, a aba aberta e o foco seguem na cor da paleta.
   Topo com a linha de contexto e o sino, título, uma capa (`Capa`) no alto para o que decide algo, blocos (`Bloco`) e listas abaixo.
 - **Escolhas de uma janela em linhas** (Gus 22/10), como nos Ajustes do iPhone: Dia, Hora, Repete, Quem vê, Quem faz… são `Escolha` (`ui/Lista.tsx`)
   dentro de um `Grupo`, com o valor à direita; o toque abre as opções ali mesmo, com o ✓, e `useAberta` deixa uma aberta por vez. Dia e hora juntos:
@@ -51,6 +51,11 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   (`ui/Cartao.tsx`; o `Bloco` já desenha por ele) dentro de `Cartoes`: dois por fileira (o que sobra sozinho fica largo), 132 px no mínimo,
   na ordem ícone e nome → número grande na cor do cartão com a unidade em cinza (o toque do dia no canto) → detalhe e barra no pé. Cores em
   sequência por `corDoCartao(i)`. A `Capa` leva o rótulo em maiúsculas no alto pela prop `rotulo`. Nada de cartão desenhado à mão numa tela.
+- **Bolsos** (Gus 02/11): gasto, conta, entrada e compra dizem de qual bolso são (`EscolhaBolso`, no lugar do "Quem vê" em Dinheiro):
+  Casa (`private` falso), Pessoal (`private` sem `pocket`) e os que a pessoa cria (`private` com `pocket`, v172). Não há tabela de bolsos:
+  a lista sai dos itens (`bolsosDe`), e renomear ou excluir (volta para o Pessoal) muda item por item (`mudarBolso`, Dinheiro › Bolsos).
+  Dinheiro e Análises filtram com `useFiltroDeBolso` (Pessoal · Casa · criados · Tudo, também morando sozinho(a)); a soma dos bolsos dá o Tudo
+  (`__tests__/bolsos.test.ts`). Lugar novo que soma dinheiro: respeite o bolso (`dadosDoBolso`, `idasDaVista`).
 - **Ligas** (Gus 01/11): a temporada é o mês. A liga sai da média de pontos por morador que pontuou no mês e sobe na hora ao passar da marca
   (`MARCAS` em `regras/ligas.ts` = `league_marks` no banco, v169; Lenda com 1000); ninguém cai no mês e, no dia 1, todas voltam para o Bronze
   (`close_house_month`, guardado em `house_seasons`). Vale desde o primeiro dia, sem outras casas e para quem mora sozinho(a) (`ligaLigada`).

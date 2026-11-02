@@ -13,7 +13,8 @@ import { PreviaPlus } from '@/components/eu/Plus';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { analiseDoMes, anoDinheiro, porPessoa, type Fatia } from '@/dados/regras/analises';
-import type { Vista } from '@/dados/regras/dinheiro';
+import { porBolso, type Vista } from '@/dados/regras/dinheiro';
+import { useFiltroDeBolso } from '@/components/dinheiro/Bolso';
 import { brl, curto, hojeStr, mesChave, nomeMes, semEmojis, somarMeses } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
 import { degradeDe, type Cor } from '@/tema/tokens';
@@ -21,11 +22,6 @@ import { degradeDe, type Cor } from '@/tema/tokens';
 const pct = (v: number) => `${v.toFixed(1).replace('.', ',')}%`;
 const Maiuscula = (s: string) => s[0].toUpperCase() + s.slice(1);
 const curtoMes = (k: string) => Maiuscula(nomeMes(k).slice(0, 3));
-const VISTAS: [Vista, string][] = [
-  ['eu', 'Seu'],
-  ['casa', 'Da casa'],
-  ['tudo', 'Tudo'],
-];
 /* o nome do tipo na tela: os do app como estão; os criados pela pessoa já vêm com o emoji dela */
 const nomeTipo = (t: string, previsto = false) => (t === 'Mercado' && previsto ? 'Mercado (previsto)' : t);
 const variacao = (v: number, antes: number) => {
@@ -36,10 +32,10 @@ const variacao = (v: number, antes: number) => {
 
 export default function Analises() {
   const { dados, eu } = useDados();
-  const d = useDadosDinheiro();
+  const d0 = useDadosDinheiro();
   const { cores } = useTema();
   const router = useRouter();
-  const q = useLocalSearchParams<{ k?: string; vista?: Vista; periodo?: string }>();
+  const q = useLocalSearchParams<{ k?: string; vista?: Vista; periodo?: string; bolso?: string }>();
   const hoje = hojeStr(),
     agora = mesChave(),
     euU = eu ?? '';
@@ -47,8 +43,10 @@ export default function Analises() {
   const [k, setK] = useState(q.k && /^\d{4}-\d{2}-01$/.test(q.k) ? q.k : agora);
   const [Y, setY] = useState(+agora.slice(0, 4));
   const varios = dados.membros.length > 1;
-  const [vistaSel, setVista] = useState<Vista>(q.vista ?? 'eu');
-  const vista: Vista = varios ? vistaSel : 'tudo';
+  // o mesmo filtro de Dinheiro: Pessoal · Casa · os bolsos criados · Tudo (abre no que estava aberto lá)
+  const { d, vista, bolso, filtros, filtro, mudar: mudarFiltro } = useFiltroDeBolso(d0, euU, varios, periodo === 'mes' ? k : null, hoje, q.vista ?? (varios ? 'eu' : 'tudo'), q.bolso ?? null);
+  // em Tudo, quanto saiu em cada bolso (cada um e todos; o toque abre o bolso)
+  const PB = useMemo(() => (periodo === 'mes' && vista === 'tudo' && bolso == null && filtros.length > 2 ? porBolso(d0, k, euU, hoje) : []), [periodo, vista, bolso, filtros.length, d0, k, euU, hoje]);
   const nome = (u: string) => (u === eu ? 'Você' : (dados.membros.find(m => m.user_id === u)?.display_name ?? 'Alguém'));
 
   const A = useMemo(() => (periodo === 'mes' ? analiseDoMes(d, k, euU, hoje, vista) : null), [periodo, d, k, euU, hoje, vista]);
@@ -113,14 +111,14 @@ export default function Analises() {
             Y > primeiroAno,
             Y < +agora.slice(0, 4),
           )}
-      {varios ? (
-        <View className="mb-5">
-          <FiltroFichas rotulo="O que mostrar" opcoes={VISTAS} valor={vista} aoMudar={setVista} />
+      {filtros.length > 2 ? (
+        <View className="mb-4">
+          <FiltroFichas rotulo="O que mostrar" opcoes={filtros} valor={filtro} aoMudar={mudarFiltro} rolar />
         </View>
       ) : null}
 
       {/* trocar o período, o mês ou de quem: o que vem abaixo entra num fade curto */}
-      <Troca chave={`${periodo}-${k}-${Y}-${vista}`}>
+      <Troca chave={`${periodo}-${k}-${Y}-${filtro}`}>
         {A ? (
           A.total > 0 ? (
             <>
@@ -183,6 +181,17 @@ export default function Analises() {
                   />
                 </View>
               </Grupo>
+
+              {PB.length > 1 ? (
+                <Grupo rotulo={`Por bolso · saiu ${brl(PB.reduce((t, x) => t + x.v, 0))}`} nota="Toque num bolso para ver só ele.">
+                  <View className="px-4 py-3">
+                    <BarraDividida rotulo="Quanto saiu em cada bolso" partes={PB.map(x => ({ nome: x.nome, v: x.v, valor: pct((x.v / PB.reduce((t, y) => t + y.v, 0)) * 100) }))} />
+                  </View>
+                  {PB.map(x => (
+                    <Linha key={x.b || 'pessoal'} titulo={x.nome} valor={brl(x.v)} aoTocar={() => mudarFiltro(x.b === 'casa' ? 'casa' : varios && !x.b ? 'eu' : `b:${x.b}`)} />
+                  ))}
+                </Grupo>
+              ) : null}
 
               {P.some(x => x.v > 0 || x.falta) ? (
                 <Grupo rotulo={`Por pessoa · pago ${brl(P.reduce((s, x) => s + x.v, 0))}`}>

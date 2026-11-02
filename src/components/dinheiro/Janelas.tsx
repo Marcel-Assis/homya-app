@@ -19,8 +19,16 @@ import { JanelaPlanos } from '@/components/eu/Planos';
 import { lerValor } from '@/dados/regras/compras';
 import { avisoDoKm, kmAgora, carroDe, valorDoItem, type Carro, type ItemCarro } from '@/dados/regras/carro';
 import { Abastecer } from './Carro';
+import { EscolhaBolso, notaDoBolso } from './Bolso';
 import { iconeDaLinha, iconeDoTipo } from './iconesDosTipos';
 import {
+  bolsoDe,
+  marcaDoBolso,
+  bolsoParaGravar,
+  bolsosDe,
+  bolsoSugerido,
+  BOLSO_CASA,
+  BOLSO_PESSOAL,
   cartoesDaFatura,
   ehDividida,
   extratoDoMes,
@@ -163,7 +171,11 @@ function FormDaConta({
   const [dia, setDia] = useState(conta ? String(conta.due_day) : inicial?.dia ? String(inicial.dia) : '');
   const [repete, setRepete] = useState<Repete>(conta ? repeteDe(conta) : mes < mesChave() || travada ? '0' : '1');
   const [parcelas, setParcelas] = useState(conta?.installments ? String(conta.installments) : '');
-  const [soEu, setSoEu] = useState(conta ? !!conta.private : !!inicial?.soEu);
+  // o bolso (Casa, Pessoal, Empresa…): a conta nova vem da Casa, e só você vê as dos outros bolsos
+  const [bolso, setBolso] = useState<string>(conta ? bolsoDe(conta) : inicial?.soEu ? BOLSO_PESSOAL : BOLSO_CASA);
+  const soEu = bolso !== BOLSO_CASA;
+  const ddc = useDadosDinheiro();
+  const meusBolsos = useMemo(() => bolsosDe(ddc, eu ?? ''), [ddc, eu]);
   const [quem, setQuem] = useState(conta?.assigned_to ?? '');
   const [tipo, setTipo] = useState<string | null>(conta ? (conta.category ?? null) : null); // na nova, sem escolha, vem do nome
   const [tocouTipo, setTocouTipo] = useState(!!conta);
@@ -233,6 +245,7 @@ function FormDaConta({
       parcelas: repete === 'p' ? np : null,
       mes: inicio,
       soEu,
+      bolso,
       quemPaga: quem || null,
       tipo: tipoVale || null,
       parte: parte || null,
@@ -258,7 +271,7 @@ function FormDaConta({
         f.dia === conta.due_day &&
         f.repete === repeteDe(conta) &&
         (f.parcelas ?? null) === (conta.installments ?? null) &&
-        f.soEu === !!conta.private &&
+        bolso === bolsoDe(conta) &&
         (f.soEu ? null : f.quemPaga) === (conta.assigned_to ?? null) &&
         (f.tipo ?? null) === (conta.category ?? null) &&
         (f.parte ?? null) === (conta.plan_group ?? null) &&
@@ -365,21 +378,11 @@ function FormDaConta({
           aoAbrir={() => abrir('repete')}
         />
         {mesPassado ? <LinhaChave titulo={`Já paga em ${nomeMes(mes)}`} ligado={jaPaga} aoMudar={v => (setJaPaga(v), setErros(x => ({ ...x, valor: undefined })))} /> : null}
-        {outros && (!conta || conta.created_by === eu || !conta.created_by) ? (
-          <Escolha
-            titulo="Quem vê"
-            icone={Eye}
-            opcoes={[
-              ['casa', 'A casa'],
-              ['eu', 'Só eu'],
-            ]}
-            valor={soEu ? 'eu' : 'casa'}
-            aoEscolher={v => (setSoEu(v === 'eu'), setSec(null))}
-            aberta={sec === 've'}
-            aoAbrir={() => abrir('ve')}
-          />
+        {!conta || conta.created_by === eu || !conta.created_by ? (
+          <EscolhaBolso valor={bolso} bolsos={meusBolsos} aoMudar={b => (setBolso(b), setSec(null))} aberta={sec === 've'} aoAbrir={() => abrir('ve')} aoFechar={() => setSec(null)} />
         ) : null}
       </Grupo>
+      {sec === 've' ? <Nota>{notaDoBolso(bolso, !outros, 'conta')}</Nota> : null}
       {travada && !conta && !mesPassado && repete === '0' ? (
         <Nota>{`No Grátis, até ${limite('bills', true, 'free')} contas se repetem sozinhas. Esta entra só em ${nomeMes(inicio)}.`}</Nota>
       ) : null}
@@ -859,7 +862,7 @@ export function Extrato({
         icone={icone}
         titulo={x.t}
         detalhe={[
-          (dono && !meu && dados.membros.length > 1 ? nome(dono) : g ? semEmoji(x.c ?? 'Outros') : (x.sub ?? '')) + ((g ?? x.x)?.private ? ' · só eu' : ''),
+          (dono && !meu && dados.membros.length > 1 ? nome(dono) : g ? semEmoji(x.c ?? 'Outros') : (x.sub ?? '')) + ((g ?? x.x)?.private ? ` · ${marcaDoBolso((g ?? x.x)!, dados.membros.length < 2)}` : ''),
           cartao ? cartao.title : '',
         ].filter(Boolean)}
         direita={`${x.entrou ? '+' : '−'} ${brl(x.v)}`}
@@ -996,7 +999,6 @@ function FormGasto({
   const [valor, setValor] = useState(g ? escrito(g.amount) : (inicial?.valor ?? ''));
   const [titulo, setTitulo] = useState(g?.title ?? inicial?.titulo ?? '');
   const [dia, setDia] = useState(g?.day ?? diaDoGastoNovo(mes, hoje));
-  const [soEu, setSoEu] = useState(g ? !!g.private : !!inicial?.soEu);
   const [tipo, setTipo] = useState<string | null>(g ? (g.category ?? null) : null); // no novo, sem escolha, vem do nome
   const [cartao, setCartao] = useState<string>(() => (g ? (g.bill_id ?? '') : ultimoCartao()));
   const [div, setDiv] = useState<FormDivGasto>(() => divGastoDoForm(g, eu ?? '', responsaveis));
@@ -1007,11 +1009,17 @@ function FormGasto({
   const [outroTxt, setOutroTxt] = useState(dias.includes(dia) ? '' : `${dia.slice(8, 10)}/${dia.slice(5, 7)}${dia.slice(0, 4) !== hoje.slice(0, 4) ? `/${dia.slice(0, 4)}` : ''}`);
   const [erros, setErros] = useState<Partial<Record<'valor' | 'titulo' | 'dia', string>>>({});
   const meu = !g || g.user_id === eu;
+  // o bolso (Casa, Pessoal, Empresa…): sem escolha, morando sozinho(a) vem do tipo (Mercado e Casa na Casa, o resto Pessoal)
+  const sozinho = dados.membros.length < 2;
+  const [bolsoSel, setBolso] = useState<string | null>(g ? bolsoDe(g) : inicial?.soEu ? BOLSO_PESSOAL : null);
   // o limite do tipo (Dinheiro › Plano), à vista ao anotar: quanto ainda dá no mês (gastoLimTxt)
   const dd = useDadosDinheiro();
   const tipoVale = tipo ?? tipoDoGasto(titulo),
     kDia = `${dia.slice(0, 8)}01`;
   const tipos = [...new Set([...GASTO_TIPOS.map(t => t[0]), tipoVale, 'Outros'])];
+  const bolso = bolsoSel ?? (sozinho ? bolsoSugerido(tipoVale) : BOLSO_CASA),
+    soEu = bolso !== BOLSO_CASA;
+  const meusBolsos = useMemo(() => bolsosDe(dd, eu ?? ''), [dd, eu]);
   const lim = !g ? limiteDoTipo(dd, dados.planoDinheiro, tipoVale, kDia, eu ?? '', hoje, 'tudo') : null;
   const doCartao = cartoes.find(c => c.id === cartao);
   const v0 = valorDe(valor);
@@ -1043,7 +1051,7 @@ function FormGasto({
       if (tipoVale !== (g.category ?? null)) patch.category = tipoVale;
       if (v !== Number(g.amount)) patch.amount = v as number;
       if (dia !== g.day) patch.day = dia;
-      if (soEu !== !!g.private) patch.private = soEu;
+      if (bolso !== bolsoDe(g)) Object.assign(patch, bolsoParaGravar(bolso));
       if (bill_id !== (g.bill_id ?? null)) patch.bill_id = bill_id;
       if (dividiu && JSON.stringify(dv.split_parts) !== JSON.stringify(g.split_parts ?? null)) Object.assign(patch, { split: dv.split, split_parts: dv.split_parts });
       if (Object.keys(patch).length) aviso('Gasto salvo', { desfazer: mudarGasto(g, patch) });
@@ -1054,7 +1062,7 @@ function FormGasto({
       amount: v as number,
       category: tipoVale,
       day: dia,
-      private: soEu,
+      ...bolsoParaGravar(bolso),
       bill_id,
       ...(div.modo ? { split: dv.split, split_parts: dv.split_parts } : {}),
     });
@@ -1161,20 +1169,7 @@ function FormGasto({
             aoAbrir={() => lin.abrir('cartao')}
           />
         ) : null}
-        {dados.membros.length > 1 ? (
-          <Escolha
-            titulo="Quem vê"
-            icone={Eye}
-            opcoes={[
-              ['casa', 'A casa'],
-              ['eu', 'Só eu'],
-            ]}
-            valor={soEu ? 'eu' : 'casa'}
-            aoEscolher={x => (setSoEu(x === 'eu'), lin.fechar())}
-            aberta={lin.aberta === 've'}
-            aoAbrir={() => lin.abrir('ve')}
-          />
-        ) : null}
+        <EscolhaBolso valor={bolso} bolsos={meusBolsos} aoMudar={setBolso} aberta={lin.aberta === 've'} aoAbrir={() => lin.abrir('ve')} aoFechar={lin.fechar} />
         <Escolha
           titulo="Dividir a conta"
           icone={Users}
@@ -1210,7 +1205,9 @@ function FormGasto({
         </View>
       ) : (
         <Nota>
-          {doCartao
+          {lin.aberta === 've'
+            ? notaDoBolso(bolso, sozinho)
+            : doCartao
             ? `Entra na fatura de ${nomeMes(faturaDe(doCartao, dia))} do ${doCartao.title}, não no dia.`
             : div.modo
               ? soEu || dados.membros.length < 2
@@ -1386,23 +1383,27 @@ function Renda({ mes, aoFechar }: { mes: string; aoFechar: () => void }) {
 }
 
 /* ---------- a entrada extra (freela, venda, presente…): só neste mês ou todo mês, além da renda ---------- */
-export function JanelaEntrada({ alvo, mes, vista, aoFechar }: { alvo: { x: Extra | null } | null; mes: string; vista: Vista; aoFechar: () => void }) {
+export function JanelaEntrada({ alvo, mes, vista, bolso, aoFechar }: { alvo: { x: Extra | null } | null; mes: string; vista: Vista; bolso?: string | null; aoFechar: () => void }) {
   return (
     <Janela aberta={!!alvo} titulo={alvo?.x ? alvo.x.title : 'Nova entrada'} aoFechar={aoFechar}>
-      {alvo ? <Entrada key={alvo.x?.id ?? 'nova'} x={alvo.x} mes={mes} soEu0={vista === 'eu'} aoFechar={aoFechar} /> : null}
+      {alvo ? <Entrada key={alvo.x?.id ?? 'nova'} x={alvo.x} mes={mes} soEu0={vista === 'eu'} bolso0={bolso} aoFechar={aoFechar} /> : null}
     </Janela>
   );
 }
-function Entrada({ x, mes, soEu0, aoFechar }: { x: Extra | null; mes: string; soEu0: boolean; aoFechar: () => void }) {
+function Entrada({ x, mes, soEu0, bolso0, aoFechar }: { x: Extra | null; mes: string; soEu0: boolean; bolso0?: string | null; aoFechar: () => void }) {
   const lin = useAberta();
-  const { dados } = useDados();
+  const { dados, eu } = useDados();
   const { salvarExtra, excluirExtra } = useDinheiro();
   const aviso = useAviso();
   const [titulo, setTitulo] = useState(x?.title ?? '');
   const [valor, setValor] = useState(escrito(x?.amount));
   const [moeda, setMoeda] = useState(x?.currency && MOEDAS[x.currency] ? x.currency : '');
   const [todoMes, setTodoMes] = useState(!!x?.recurring);
-  const [soEu, setSoEu] = useState(x ? !!x.private : soEu0);
+  // o bolso da entrada: a ajuda da família ou o pró-labore da empresa entram no bolso deles; aberto num bolso, vem nele
+  const [bolso, setBolso] = useState<string>(x ? bolsoDe(x) : bolso0 != null ? bolso0 : soEu0 ? BOLSO_PESSOAL : BOLSO_CASA);
+  const soEu = bolso !== BOLSO_CASA;
+  const dde = useDadosDinheiro();
+  const meusBolsos = useMemo(() => bolsosDe(dde, eu ?? ''), [dde, eu]);
   const [erros, setErros] = useState<Partial<Record<'titulo' | 'valor', string>>>({});
 
   const salvar = () => {
@@ -1414,8 +1415,8 @@ function Entrada({ x, mes, soEu0, aoFechar }: { x: Extra | null; mes: string; so
     else if (v >= CONTA_MAX) e.valor = 'O valor passa do limite. Confira os centavos.';
     setErros(e);
     if (Object.keys(e).length) return;
-    const row = { title: t, amount: v as number, currency: moeda || null, recurring: todoMes, private: soEu };
-    if (x && row.title === x.title && row.amount === Number(x.amount) && row.currency === (x.currency ?? null) && row.recurring === !!x.recurring && row.private === !!x.private)
+    const row = { title: t, amount: v as number, currency: moeda || null, recurring: todoMes, ...bolsoParaGravar(bolso) };
+    if (x && row.title === x.title && row.amount === Number(x.amount) && row.currency === (x.currency ?? null) && row.recurring === !!x.recurring && bolso === bolsoDe(x))
       return aoFechar();
     const desfazer = salvarExtra(row, mes, x);
     aoFechar();
@@ -1462,28 +1463,9 @@ function Entrada({ x, mes, soEu0, aoFechar }: { x: Extra | null; mes: string; so
           aberta={lin.aberta === 'repete'}
           aoAbrir={() => lin.abrir('repete')}
         />
-        {dados.membros.length > 1 ? (
-          <Escolha
-            titulo="Quem vê"
-            icone={Eye}
-            opcoes={[
-              ['casa', 'A casa'],
-              ['eu', 'Só eu'],
-            ]}
-            valor={soEu ? 'eu' : 'casa'}
-            aoEscolher={v => (setSoEu(v === 'eu'), lin.fechar())}
-            aberta={lin.aberta === 've'}
-            aoAbrir={() => lin.abrir('ve')}
-          />
-        ) : null}
+        <EscolhaBolso valor={bolso} bolsos={meusBolsos} aoMudar={setBolso} aberta={lin.aberta === 've'} aoAbrir={() => lin.abrir('ve')} aoFechar={lin.fechar} />
       </Grupo>
-      {dados.membros.length > 1 ? (
-        <>
-          <Nota>{soEu ? 'Só você vê. Entra no que sobra só na sua visão.' : 'A casa vê e a entrada soma na renda da casa do mês.'}</Nota>
-        </>
-      ) : (
-        <View className="h-1" />
-      )}
+      <Nota>{notaDoBolso(bolso, dados.membros.length < 2, 'entrada')}</Nota>
       <Botao titulo={x ? 'Salvar' : 'Adicionar entrada'} onPress={salvar} />
       {x ? (
         <Botao

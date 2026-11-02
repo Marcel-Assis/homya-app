@@ -52,6 +52,8 @@ export type FormConta = {
   /* o mês da primeira (ou da única) */
   mes: string;
   soEu: boolean;
+  /* o bolso criado (Empresa…), só no "só eu"; sem o campo, fica como estava (v172) */
+  bolso?: string | null;
   quemPaga: string | null;
   /* o tipo (Energia, Cartão…; na nova, sem escolha, vem do nome) e a parte do Plano só desta conta (sem ela, a do tipo) */
   tipo?: string | null;
@@ -152,6 +154,7 @@ export function useDinheiro() {
       const row = {
         title: f.titulo,
         private: f.soEu,
+        ...(f.bolso !== undefined ? { pocket: f.soEu && f.bolso ? f.bolso : null } : {}),
         amount: f.varia && f.repete !== 'p' ? null : f.valor,
         variable: f.repete === 'p' ? false : f.varia,
         due_day: f.dia,
@@ -205,6 +208,7 @@ export function useDinheiro() {
       const row = {
         title: f.titulo,
         private: f.soEu,
+        ...(f.bolso !== undefined ? { pocket: f.soEu && f.bolso ? f.bolso : null } : {}),
         amount: f.varia && f.repete !== 'p' ? null : f.valor,
         variable: f.repete === 'p' ? false : f.varia,
         due_day: f.dia,
@@ -272,7 +276,7 @@ export function useDinheiro() {
   /* gasto do dia a dia: quem anota é quem pagou */
   const anotarGasto = useCallback(
     /* bill_id: pago com o cartão (soma na fatura); split_parts: a conta dividida (bar, pizza) */
-    (g: Pick<Gasto, 'title' | 'amount' | 'category' | 'day' | 'private'> & Partial<Pick<Gasto, 'bill_id' | 'split' | 'split_parts'>>) => {
+    (g: Pick<Gasto, 'title' | 'amount' | 'category' | 'day' | 'private'> & Partial<Pick<Gasto, 'pocket' | 'bill_id' | 'split' | 'split_parts'>>) => {
       if (!eu || !casaId) return () => {};
       const x: Gasto = { bill_id: null, ...g, id: novoId(), user_id: eu, created_at: new Date().toISOString() };
       mudar(d => ({ ...d, gastos: [x, ...d.gastos] }));
@@ -288,6 +292,7 @@ export function useDinheiro() {
             category: x.category,
             day: x.day,
             private: x.private,
+            ...(x.pocket ? { pocket: x.pocket } : {}),
             bill_id: x.bill_id ?? null,
             ...(x.split_parts ? { split: !!x.split, split_parts: x.split_parts } : {}),
           },
@@ -302,7 +307,7 @@ export function useDinheiro() {
     [eu, casaId, mudar],
   );
   const mudarGasto = useCallback(
-    (g: Gasto, patch: Partial<Pick<Gasto, 'title' | 'amount' | 'category' | 'day' | 'private' | 'bill_id' | 'split' | 'split_parts'>>) => {
+    (g: Gasto, patch: Partial<Pick<Gasto, 'title' | 'amount' | 'category' | 'day' | 'private' | 'pocket' | 'bill_id' | 'split' | 'split_parts'>>) => {
       if (!casaId) return () => {};
       mudar(d => ({ ...d, gastos: d.gastos.map(e => (e.id === g.id ? { ...e, ...patch } : e)) }));
       gravarLinha('expenses', { id: g.id }, { patch }, casaId);
@@ -371,15 +376,15 @@ export function useDinheiro() {
 
   /* a entrada extra (freela, venda, presente): só neste mês ou todo mês, além da renda (xsave e xdel do PWA). A nova entra no mês aberto */
   const salvarExtra = useCallback(
-    (x: Pick<Extra, 'title' | 'amount' | 'currency' | 'recurring' | 'private'>, k: string, antiga?: Extra | null) => {
+    (x: Pick<Extra, 'title' | 'amount' | 'currency' | 'recurring' | 'private'> & Partial<Pick<Extra, 'pocket'>>, k: string, antiga?: Extra | null) => {
       if (!eu || !casaId) return () => {};
       if (antiga) {
         mudar(d => ({ ...d, extras: d.extras.map(e => (e.id === antiga.id ? { ...e, ...x } : e)) }));
         gravarLinha('income_extras', { id: antiga.id }, { patch: x }, casaId);
-        const { title, amount, currency, recurring, private: priv } = antiga;
+        const { title, amount, currency, recurring, private: priv, pocket } = antiga;
         return () => {
           mudar(d => ({ ...d, extras: d.extras.map(e => (e.id === antiga.id ? antiga : e)) }));
-          gravarLinha('income_extras', { id: antiga.id }, { patch: { title, amount, currency, recurring, private: priv } }, casaId);
+          gravarLinha('income_extras', { id: antiga.id }, { patch: { title, amount, currency, recurring, private: priv, ...('pocket' in x ? { pocket: pocket ?? null } : {}) } }, casaId);
         };
       }
       const nova: Extra = { ...x, id: novoId(), user_id: eu, month: k, created_at: new Date().toISOString() };
@@ -790,7 +795,44 @@ export function useDinheiro() {
     [eu, casaId, mudar, dados.contas, dados.pagamentos, dados.pagamentosGuardar, dados.lancamentos],
   );
 
+  /* renomear um bolso (novo = o nome) ou excluí-lo (novo = '': tudo dele volta para o Pessoal). O bolso mora em cada item,
+     então muda item por item, pela fila: os gastos e as entradas da pessoa e as contas que ela criou. O Desfazer devolve cada um */
+  const mudarBolso = useCallback(
+    (velho: string, novo: string) => {
+      if (!eu || !casaId) return () => {};
+      const pocket = novo ? novo.trim().slice(0, 30) : null;
+      const doBolso = (x: { private?: boolean | null; pocket?: string | null }) => !!x.private && (x.pocket || '') === velho;
+      const gs = dados.gastos.filter(x => x.user_id === eu && doBolso(x)),
+        cs = dados.contas.filter(c => (!c.created_by || c.created_by === eu) && doBolso(c)),
+        xs = dados.extras.filter(x => x.user_id === eu && doBolso(x)),
+        ps = dados.idas.filter(x => x.created_by === eu && doBolso(x));
+      const ids = { g: new Set(gs.map(x => x.id)), c: new Set(cs.map(x => x.id)), x: new Set(xs.map(x => x.id)), p: new Set(ps.map(x => x.id)) };
+      const por = (p: string | null) =>
+        mudar(d => ({
+          ...d,
+          gastos: d.gastos.map(x => (ids.g.has(x.id) ? { ...x, pocket: p } : x)),
+          contas: d.contas.map(x => (ids.c.has(x.id) ? { ...x, pocket: p } : x)),
+          extras: d.extras.map(x => (ids.x.has(x.id) ? { ...x, pocket: p } : x)),
+          idas: d.idas.map(x => (ids.p.has(x.id) ? { ...x, pocket: p } : x)),
+        }));
+      const gravar = (p: string | null) => {
+        gs.forEach(x => gravarLinha('expenses', { id: x.id }, { patch: { pocket: p } }, casaId));
+        cs.forEach(x => gravarLinha('bills', { id: x.id }, { patch: { pocket: p } }, casaId));
+        xs.forEach(x => gravarLinha('income_extras', { id: x.id }, { patch: { pocket: p } }, casaId));
+        ps.forEach(x => gravarLinha('purchases', { id: x.id }, { patch: { pocket: p } }, casaId));
+      };
+      por(pocket);
+      gravar(pocket);
+      return () => {
+        por(velho);
+        gravar(velho);
+      };
+    },
+    [eu, casaId, mudar, dados.gastos, dados.contas, dados.extras, dados.idas],
+  );
+
   return {
+    mudarBolso,
     pagarMes,
     despagar,
     salvarConta,

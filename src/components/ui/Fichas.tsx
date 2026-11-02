@@ -56,10 +56,21 @@ export function Fichas<T extends string | number>({ opcoes, valor, valores, aoTo
 
 /* Filtro de quem (Seu · Da casa · Tudo): fichas pequenas abaixo das abas da seção, para não parecer outra aba (curadoria
    de 22/10, heurística 4). O toque continua com 44 px pela folga em volta. */
-export function FiltroFichas<T extends string>({ opcoes, valor, aoMudar, rotulo }: { opcoes: [T, string][]; valor: T; aoMudar: (v: T) => void; rotulo: string }) {
-  return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={rotulo} className="flex-row flex-wrap gap-2">
-      {opcoes.map(([v, l]) => {
+export function FiltroFichas<T extends string>({
+  opcoes,
+  valor,
+  aoMudar,
+  rotulo,
+  rolar,
+}: {
+  opcoes: [T, string][];
+  valor: T;
+  aoMudar: (v: T) => void;
+  rotulo: string;
+  /* numa linha só, rolando para o lado (os bolsos de Dinheiro: Pessoal · Casa · Empresa… · Tudo) */
+  rolar?: boolean;
+}) {
+  const fichas = opcoes.map(([v, l]) => {
         const sel = v === valor;
         return (
           <Pressable
@@ -74,7 +85,14 @@ export function FiltroFichas<T extends string>({ opcoes, valor, aoMudar, rotulo 
             </Texto>
           </Pressable>
         );
-      })}
+      });
+  return rolar ? (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="radiogroup" accessibilityLabel={rotulo} className="-mx-4" contentContainerClassName="gap-2 px-4 py-1.5">
+      {fichas}
+    </ScrollView>
+  ) : (
+    <View accessibilityRole="radiogroup" accessibilityLabel={rotulo} className="flex-row flex-wrap gap-2">
+      {fichas}
     </View>
   );
 }
