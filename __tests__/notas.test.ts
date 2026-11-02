@@ -1,5 +1,6 @@
 /* As Anotações da Casa: título, pasta, "Vence em", grupos da lista e o que vira tarefa. Hoje é terça, 21/10/2026. */
 import {
+  blocosDoTexto,
   diaDaTarefa,
   gruposDaLista,
   juntarNota,
@@ -129,4 +130,23 @@ test('sem título, o texto não vira o título ao abrir de novo (Gus 02/11)', ()
   expect(separarNota(b)).toEqual({ titulo: '', texto: 'comprar presente\nda Ana' });
   expect(tituloDa({ body: b })).toBe('comprar presente');
   expect(juntarNota('', '  ')).toBe('');
+});
+
+describe('a leitura da anotação', () => {
+  it('separa parágrafos, tópicos e lista numerada, com um vão só entre blocos', () => {
+    expect(blocosDoTexto('Levar:\n- passaporte\n• carregador\n\n\n1. check-in\n2) mala\nFim  ')).toEqual([
+      { tipo: 'paragrafo', t: 'Levar:' },
+      { tipo: 'topico', t: 'passaporte' },
+      { tipo: 'topico', t: 'carregador' },
+      { tipo: 'vao' },
+      { tipo: 'numero', n: '1', t: 'check-in' },
+      { tipo: 'numero', n: '2', t: 'mala' },
+      { tipo: 'paragrafo', t: 'Fim' },
+    ]);
+  });
+  it('texto vazio não desenha nada, e o vão no começo some', () => {
+    expect(blocosDoTexto('')).toEqual([]);
+    expect(blocosDoTexto('\n\nOi')).toEqual([{ tipo: 'paragrafo', t: 'Oi' }]);
+    expect(blocosDoTexto('-sem espaço')).toEqual([{ tipo: 'paragrafo', t: '-sem espaço' }]);
+  });
 });

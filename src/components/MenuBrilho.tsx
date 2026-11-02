@@ -51,6 +51,9 @@ const SEM_MAIS = new Set([
   'dinheiro/bolsos',
   'compras/lista/[k]',
   'casa/filmes',
+  /* a anotação (Gus 02/11): o + cobria o + do item da lista e o Salvar do fim */
+  'nota/[id]',
+  'casa/nota/[id]',
   'voce',
   'eu/perfil/index',
   'eu/perfil/titulo',
