@@ -1,5 +1,5 @@
 /* Eu: como eu estou? (viewGoals do PWA). No alto, o painel (components/eu/PainelEu): os três anéis (Hábitos, Mover, Dormir),
-   um cartão por hábito com o toque do dia e a Constância. Logo abaixo, a fileira de atalhos editável (Sua semana, Seu mês, Minhas
+   um cartão por hábito com o toque do dia e a Constância. Logo abaixo dos anéis, a fileira de atalhos editável (Sua semana, Seu mês, Minhas
    listas, Ideias, Respirar, os pausados e conquistados; Gus 02/11, como a da Casa). As suas anotações são o primeiro cartão, logo depois da capa; as suas listas, em Minhas listas. Hábitos desligado em Ajustes some com a parte dos hábitos.
    O perfil, os ajustes, a ajuda e a conta não moram aqui: abrem pela sua foto, no alto de toda aba (app/(abas)/voce.tsx, Gus 30/10). */
 import { PreviaDaSecao } from '@/components/previas/Previas';
@@ -98,12 +98,58 @@ export default function Eu() {
   const mes = ctx ? resumoDoMes(ctx) : null;
   const passados = A ? A.pausados.length + A.conquistados.length : 0;
 
+  const atalhos = (
+    <>
+        {/* 2. os atalhos (Gus 02/11, o padrão da Casa): o que era o grupo Acompanhar do fim (Sua semana, Seu mês, Minhas listas, Ideias,
+            Respirar, Pausados) virou uma fileira de fichas editável, logo abaixo do primeiro cartão (Gus 02/11); Respirar segue a um toque, em crise.
+            Os pausados e conquistados abrem logo abaixo da fileira, onde a pessoa tocou */}
+        <AtalhosEditaveis
+          titulo="Seus atalhos"
+          secao={ATALHOS_DO_PESSOAL}
+          existem={atalhosDoPessoal({ habitos: !!A, passados, calma: !!ctx?.habitos.some(g => g.kind === 'calm' && g.status === 'active') })}
+          icones={ICONES_DO_PESSOAL}
+          valores={{
+            semana: nota ? NOTAS_SEMANA[nota.rating]?.[1] : undefined,
+            mes: mes ? mes.split(' · ')[0] : undefined,
+            listas: faltaListas ? String(faltaListas) : undefined,
+            passados: passados ? String(passados) : undefined,
+          }}
+          aoTocar={k => {
+            if (k === 'semana') router.navigate('/eu/semana');
+            else if (k === 'mes') router.navigate({ pathname: '/eu/semana', params: { periodo: 'mes' } });
+            else if (k === 'listas') router.navigate('/eu/listas');
+            else if (k === 'ideias') setJanela('ideias');
+            else if (k === 'respirar') respirar(null);
+            else if (k === 'passados') setPassado(!passado);
+            else if (k === 'notas') router.navigate('/notas');
+            else if (k === 'tarefas') router.navigate('/tarefas');
+            else if (k === 'metas') router.navigate('/metas');
+            else if (k === 'novohabito') novo();
+          }}
+        />
+        {A && ctx && passado && A.pausados.length ? (
+          <Grupo rotulo={`Pausados · ${A.pausados.length}`}>
+            {A.pausados.map(g => (
+              <LinhaHabito key={g.id} g={g} c={ctx} aoAbrir={() => abrir(g.id)} />
+            ))}
+          </Grupo>
+        ) : null}
+        {A && ctx && passado && A.conquistados.length ? (
+          <Grupo rotulo={`Conquistados · ${A.conquistados.length}`}>
+            {A.conquistados.map(g => (
+              <LinhaHabito key={g.id} g={g} c={ctx} aoAbrir={() => abrir(g.id)} />
+            ))}
+          </Grupo>
+        ) : null}
+    </>
+  );
+
   return (
     <Tela titulo="Pessoal" contexto={casa.display_name}>
       <DicaUmaVez chave="dicahabitos" so="veterano" texto="Seus hábitos agora ficam aqui, em Pessoal. Perfil e ajustes estão na sua foto, no alto." />
       {/* 1. o painel: os três anéis, um cartão por hábito (com o toque do dia) e a constância */}
       {A && ctx && A.aneis.length ? (
-        <PainelEu ativos={A.aneis} c={ctx} aoAbrir={abrir} aoRespirar={respirar} aoLutar={setLuta} />
+        <PainelEu ativos={A.aneis} c={ctx} aoAbrir={abrir} aoRespirar={respirar} aoLutar={setLuta} abaixoDaCapa={atalhos} />
       ) : A ? (
         <Capa className="mb-6">
           <Texto estilo="rotulo" className="text-capa-texto opacity-75">
@@ -117,6 +163,7 @@ export default function Eu() {
           </Texto>
         </Capa>
       ) : null}
+      {A && ctx && A.aneis.length ? null : atalhos}
       {/* sem o painel (sem hábito, ou Hábitos desligado), as suas anotações e as suas tarefas de hoje lado a lado */}
       {!(A && ctx && A.aneis.length) ? (
         <Cartoes>
@@ -124,32 +171,6 @@ export default function Eu() {
           <CartaoTarefas cor="grafico-2" />
         </Cartoes>
       ) : null}
-      {/* 2. os atalhos (Gus 02/11, o padrão da Casa): o que era o grupo Acompanhar do fim (Sua semana, Seu mês, Minhas listas, Ideias,
-          Respirar, Pausados) virou uma fileira de fichas editável, logo abaixo do painel; Respirar segue a um toque, em crise */}
-      <AtalhosEditaveis
-        titulo="Seus atalhos"
-        secao={ATALHOS_DO_PESSOAL}
-        existem={atalhosDoPessoal({ habitos: !!A, passados, calma: !!ctx?.habitos.some(g => g.kind === 'calm' && g.status === 'active') })}
-        icones={ICONES_DO_PESSOAL}
-        valores={{
-          semana: nota ? NOTAS_SEMANA[nota.rating]?.[1] : undefined,
-          mes: mes ? mes.split(' · ')[0] : undefined,
-          listas: faltaListas ? String(faltaListas) : undefined,
-          passados: passados ? String(passados) : undefined,
-        }}
-        aoTocar={k => {
-          if (k === 'semana') router.navigate('/eu/semana');
-          else if (k === 'mes') router.navigate({ pathname: '/eu/semana', params: { periodo: 'mes' } });
-          else if (k === 'listas') router.navigate('/eu/listas');
-          else if (k === 'ideias') setJanela('ideias');
-          else if (k === 'respirar') respirar(null);
-          else if (k === 'passados') setPassado(!passado);
-          else if (k === 'notas') router.navigate('/notas');
-          else if (k === 'tarefas') router.navigate('/tarefas');
-          else if (k === 'metas') router.navigate('/metas');
-          else if (k === 'novohabito') novo();
-        }}
-      />
       {A && !ativos ? (
         <Grupo>
           <Linha titulo="Novo hábito" icone={Plus} aoTocar={() => novo()} />
@@ -162,21 +183,6 @@ export default function Eu() {
           <Divisoria titulo="Para começar" />
           <Fichas rotulo="Ideias para começar" opcoes={sugestoes.map((x, i) => [i, x.t] as [number, string])} valor={null} aoTocar={i => ideia(sugestoes[i])} />
         </View>
-      ) : null}
-
-      {A && ctx && passado && A.pausados.length ? (
-        <Grupo rotulo={`Pausados · ${A.pausados.length}`}>
-          {A.pausados.map(g => (
-            <LinhaHabito key={g.id} g={g} c={ctx} aoAbrir={() => abrir(g.id)} />
-          ))}
-        </Grupo>
-      ) : null}
-      {A && ctx && passado && A.conquistados.length ? (
-        <Grupo rotulo={`Conquistados · ${A.conquistados.length}`}>
-          {A.conquistados.map(g => (
-            <LinhaHabito key={g.id} g={g} c={ctx} aoAbrir={() => abrir(g.id)} />
-          ))}
-        </Grupo>
       ) : null}
 
       <PreviaDaSecao secao="eu" acao={() => novo()} />
