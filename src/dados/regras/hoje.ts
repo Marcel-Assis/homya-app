@@ -56,6 +56,8 @@ export type Conta = {
   active: boolean;
   variable: boolean | null;
   private: boolean | null;
+  /* o bolso criado pela pessoa (Empresa, Ajuda da família…), só no "só eu" (v172) */
+  pocket?: string | null;
   installments: number | null;
   start_month: string | null;
   assigned_to: string | null;

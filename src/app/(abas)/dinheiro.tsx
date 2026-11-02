@@ -3,7 +3,7 @@
    blocos: a sobra prevista (o saldo previsto do mês; sem renda, as contas do mês) e o que saiu, e os atalhos Análises · Extrato · Plano.
    Depois, o que precisa de ação: A pagar (o círculo paga, com Desfazer; o nome abre a conta), o Dia a dia (mercado e gastos),
    as Pagas recolhidas no fim, o que entrou (a renda), Guardar e quitar e, morando junto, os Acertos (quem deve a quem, com o Pix).
-   Morando junto, o filtro Seu · Da casa · Tudo (abre no Seu, como o homya.app). As contas são as mesmas do homya.app (js/bills.js). */
+   Os bolsos: Pessoal · Casa · os que a pessoa cria · Tudo (morando junto, abre no Pessoal; sozinho(a), no Tudo). As contas são as mesmas do homya.app (js/bills.js). */
 import { PreviaDaSecao } from '@/components/previas/Previas';
 import { MontarMes } from '@/components/dinheiro/MontarMes';
 import { useEffect, useMemo, useState } from 'react';
@@ -27,7 +27,7 @@ import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { useOrdem } from '@/dados/ordem';
 import { carroDe, valorDoItem, type ItemCarro } from '@/dados/regras/carro';
-import { aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, fixoEm, linhaDaConta, MOEDAS, paga, pagaNumToque, pagasDoMes, quemDeve, totalDoMes, type Extra, type Valor, type Vista } from '@/dados/regras/dinheiro';
+import { aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, fixoEm, linhaDaConta, MOEDAS, paga, pagaNumToque, pagasDoMes, quemDeve, totalDoMes, bolsosDe, dadosDoBolso, marcaDoBolso, semBolsosCriados, BOLSO_PESSOAL, type Extra, type Valor, type Vista } from '@/dados/regras/dinheiro';
 import { limiteEstado, limiteTxt, planoDoMes } from '@/dados/regras/plano';
 import { textoVenceu, type Conta, type Pagamento } from '@/dados/regras/hoje';
 import { brl, diasNoMes, hojeStr, mesChave, nomeMes, somarDias, somarMeses } from '@/lib/datas';
@@ -36,15 +36,16 @@ const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : vari
 const CONTAS_COMECO = ['Aluguel', 'Luz', 'Internet', 'Celular'];
 const Maiuscula = (s: string) => s[0].toUpperCase() + s.slice(1);
 type Linha = { c: Conta; k: string; a: Valor; p?: Pagamento; falta?: number };
-const VISTAS: [Vista, string][] = [
-  ['eu', 'Seu'],
-  ['casa', 'Da casa'],
-  ['tudo', 'Tudo'],
-];
+
+/* "contas, gastos e mercado": as partes que entraram, com o "e" antes da última */
+const juntar = (xs: string[]) => {
+  const l = xs.filter(Boolean);
+  return l.length < 2 ? (l[0] ?? '') : `${l.slice(0, -1).join(', ')} e ${l[l.length - 1]}`;
+};
 
 export default function Dinheiro() {
   const { dados, eu, carregando, casaId } = useDados();
-  const d = useDadosDinheiro();
+  const d0 = useDadosDinheiro();
   const { pagarMes, despagar, acertar, dividirMercado, tirarConta } = useDinheiro();
   const aviso = useAviso();
   const router = useRouter();
@@ -79,13 +80,36 @@ export default function Dinheiro() {
   const [objetivo, setObjetivo] = useState<{ id: string } | { novo: true } | null>(null);
   const [acerto, setAcerto] = useState<{ id: string; copiou: boolean } | null>(null);
   const [vistaSel, setVista] = useState<Vista>('eu');
+  // o bolso aberto (Pessoal = '', ou um criado, como Empresa); null = a vista de sempre
+  const [bolsoSel, setBolso] = useState<string | null>(null);
   const [entrada, setEntrada] = useState<{ x: Extra | null } | null>(null);
   const [ordenando, setOrdenando] = useState(false);
   const ordem = useOrdem('bills');
-  const varios = dados.membros.length > 1,
-    vista: Vista = varios ? vistaSel : 'tudo';
-  const euU = eu ?? '',
-    eus = dados.membros.find(m => m.user_id === eu),
+  const varios = dados.membros.length > 1;
+  const euU = eu ?? '';
+  // os bolsos: morando sozinho(a), Casa e Pessoal; com outra pessoa, o Seu e o Da casa já separam, e os bolsos criados vêm depois
+  const bolsos = useMemo(() => bolsosDe(d0, euU), [d0, euU]);
+  const temPessoal = !varios && (d0.gastos.some(x => x.private) || d0.contas.some(c => !!c.private) || d0.extras.some(x => x.private));
+  const bolso = bolsoSel != null && (bolsoSel === BOLSO_PESSOAL ? !varios : bolsos.includes(bolsoSel)) ? bolsoSel : null;
+  const vista: Vista = bolso != null ? 'tudo' : varios || vistaSel !== 'eu' ? vistaSel : 'tudo';
+  // em Pessoal (morando junto), os bolsos criados ficam de fora: cada um tem a sua ficha
+  // a renda do Pessoal (sozinho/a): a que sobra depois da Casa no mês aberto
+  const livre = useMemo(() => (bolso === BOLSO_PESSOAL ? totalDoMes(d0, k, euU, hoje, 'casa').sobra : undefined), [bolso, d0, k, euU, hoje]);
+  const d = useMemo(() => (bolso != null ? dadosDoBolso(d0, bolso, euU, livre) : vista === 'eu' && bolsos.length ? semBolsosCriados(d0) : d0), [d0, bolso, euU, livre, vista, bolsos.length]);
+  // Pessoal · Casa · os bolsos criados · Tudo (morando sozinho(a), Pessoal só aparece depois do primeiro item pessoal)
+  const filtros: [string, string][] = [
+    ...(varios ? [['eu', 'Pessoal'] as [string, string]] : temPessoal || bolsos.length ? [['b:', 'Pessoal'] as [string, string]] : []),
+    ['casa', 'Casa'],
+    ...bolsos.map((b): [string, string] => [`b:${b}`, b]),
+    ['tudo', 'Tudo'],
+  ];
+  const filtro = bolso != null ? `b:${bolso}` : vista;
+  const mudarFiltro = (v: string) => {
+    if (v.startsWith('b:')) setBolso(v.slice(2));
+    else (setBolso(null), setVista(v as Vista));
+    setAcerto(null);
+  };
+  const eus = dados.membros.find(m => m.user_id === eu),
     dep = eus?.role === 'dependent';
 
   const T = useMemo(() => totalDoMes(d, k, euU, hoje, vista), [d, k, euU, hoje, vista]);
@@ -268,15 +292,16 @@ export default function Dinheiro() {
   return (
     <Tela titulo="Dinheiro" contexto={dados.casa.nome || undefined}>
       <PreviaDaSecao secao="dinheiro" acao={() => setMontar(true)} />
-      {/* o mês: anterior e próximo; as setas encostam na margem, alinhadas ao título e às fichas (Gus 01/11) */}
-      <View className="-mx-3 mb-3 flex-row items-center justify-between">
+      {/* o mês: as setas junto do nome, no centro (Gus 02/11: as setas nas pontas não alinhavam com as fichas); depois os bolsos
+         numa linha só, que rola para o lado, e a capa: 8 entre o mês e as fichas, 16 até a capa (a régua de espaço) */}
+      <View className="mb-1 flex-row items-center justify-center">
         <SetaMesAnterior trancado={!!histDesde && k === histDesde} pode={k !== histDesde} aoTocar={() => setK(somarMeses(k, -1))} />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Voltar ao mês de hoje"
           disabled={k === agora}
           onPress={() => setK(agora)}
-          className="min-h-toque justify-center px-3">
+          className="min-h-toque min-w-[150px] items-center justify-center px-2">
           <Texto className="font-semi">{`${Maiuscula(mes)} ${k.slice(0, 4)}`}</Texto>
         </Pressable>
         <Pressable
@@ -289,15 +314,15 @@ export default function Dinheiro() {
         </Pressable>
       </View>
 
-      {/* morando junto: Seu · Da casa · Tudo */}
-      {varios ? (
-        <View className="mb-4">
-          <FiltroFichas rotulo="O que mostrar" opcoes={VISTAS} valor={vista} aoMudar={v => (setVista(v), setAcerto(null))} />
+      {/* Pessoal · Casa · os bolsos criados (Empresa…) · Tudo */}
+      {filtros.length > 2 ? (
+        <View className="mb-2.5">
+          <FiltroFichas rotulo="O que mostrar" opcoes={filtros} valor={filtro} aoMudar={mudarFiltro} rolar />
         </View>
       ) : null}
 
       {/* trocar a vista ou o mês: o que vem abaixo entra num fade curto */}
-      <Troca chave={`${k}-${vista}`}>
+      <Troca chave={`${k}-${filtro}`}>
         {/* 1. O número que decide */}
         <Capa className="mb-2.5" rotulo={capa.rotulo}>
           {capa.numero ? (
@@ -366,11 +391,7 @@ export default function Dinheiro() {
                   ? M.parteCasa
                     ? 'sua parte da casa e seus gastos'
                     : 'contas e gastos'
-                  : M.carro
-                    ? 'contas, mercado e carro'
-                    : M.gastos
-                      ? 'contas, gastos e mercado'
-                      : 'contas e mercado'
+                  : juntar(['contas', M.gastos ? 'gastos' : '', M.mercado || T.mercadoPrevisto ? 'mercado' : '', M.carro ? 'carro' : ''])
               }
             />
           </Cartoes>
@@ -573,7 +594,7 @@ export default function Dinheiro() {
                 key={x.id}
                 titulo={x.title}
                 icone={Coins}
-                detalhe={[x.recurring ? 'todo mês' : 'só este mês', x.private ? 'só eu' : x.user_id !== eu ? nome(x.user_id) : ''].filter(Boolean).join(' · ')}
+                detalhe={[x.recurring ? 'todo mês' : 'só este mês', x.private ? marcaDoBolso(x, !varios) : x.user_id !== eu ? nome(x.user_id) : ''].filter(Boolean).join(' · ')}
                 valor={v == null ? `${MOEDAS[x.currency ?? ''] ?? ''} ${Number(x.amount).toFixed(2).replace('.', ',')}` : `+ ${brl(v)}`}
                 aoTocar={x.user_id === eu && !dep ? () => setEntrada({ x }) : undefined}
               />
@@ -633,7 +654,7 @@ export default function Dinheiro() {
         aoFechar={() => setSobra(false)}
         aoExtrato={() => (setSobra(false), abrirGastos())}
       />
-      <JanelaEntrada alvo={entrada} mes={k} vista={vista} aoFechar={() => setEntrada(null)} />
+      <JanelaEntrada alvo={entrada} mes={k} vista={vista} bolso={bolso} aoFechar={() => setEntrada(null)} />
       <JanelaPix aberta={pix} aoFechar={() => setPix(false)} />
       <JanelaCarroFeito item={carroItem} aoFechar={() => setCarroItem(null)} />
       <JanelaObjetivo alvo={objetivo} vista={vista} aoFechar={() => setObjetivo(null)} />

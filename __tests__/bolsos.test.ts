@@ -1,0 +1,72 @@
+/* Bolsos (v172): Casa, Pessoal e os que a pessoa cria (Empresa, Ajuda da família). Cada item mora num bolso só,
+   e a soma dos bolsos dá o Tudo, com quantos bolsos houver. Hoje é quarta, 21/10/2026. */
+import { bolsoDe, bolsoParaGravar, bolsosDe, bolsoSugerido, dadosDoBolso, mesDinheiro, semBolsosCriados, totalDoMes, type DadosDinheiro } from '../src/dados/regras/dinheiro';
+import type { Conta } from '../src/dados/regras/hoje';
+
+const H = '2026-10-21', OUT = '2026-10-01', EU = 'eu', ELA = 'ela';
+const conta = (id: string, amount: number, o: Partial<Conta> = {}): Conta => ({
+  id, title: id, amount, due_day: 10, recurring: true, month: null, active: true, variable: false, private: false, installments: null, start_month: '2026-07-01',
+  assigned_to: null, currency: null, split: null, yearly: false, created_at: '2026-07-01T12:00:00Z', created_by: EU, ...o,
+});
+const gasto = (id: string, amount: number, o = {}) => ({ id, user_id: EU, title: id, amount, category: null, day: '2026-10-15', private: false, bill_id: null, ...o });
+const extra = (id: string, amount: number, o = {}) => ({ id, user_id: EU, title: id, amount, currency: null, month: OUT, recurring: false, private: false, ...o });
+const eu = { user_id: EU, display_name: 'Gus', avatar: null } as DadosDinheiro['membros'][number];
+const base = (o: Partial<DadosDinheiro> = {}): DadosDinheiro => ({
+  contas: [], pagamentos: [], idas: [], gastos: [], rendas: [], extras: [], aportes: [], partes: [], acertos: [], carros: [], abastecimentos: [], itensCarro: [], cotacao: null, dividirMercado: false, membros: [eu], ...o,
+});
+const B = (n: string) => ({ private: true, pocket: n });
+
+const d = base({
+  contas: [conta('aluguel', 2000), conta('academia', 120, { private: true }), conta('contador', 350, B('Empresa')), conta('escola', 400, B('Ajuda da família'))],
+  gastos: [gasto('padaria', 20), gasto('farmacia', 48, { private: true }), gasto('papelaria', 90, B('Empresa')), gasto('uber', 30, B('Empresa')), gasto('remedio', 60, B('Ajuda da família'))],
+  extras: [extra('pro-labore', 2000, B('Empresa')), extra('mesada', 600, B('Ajuda da família'))],
+  rendas: [{ user_id: EU, amount: 5000, shared: true, currency: null, months: {} }],
+});
+
+test('cada item mora num bolso só: Casa, Pessoal ou o criado', () => {
+  expect(bolsoDe({ private: false, pocket: 'Empresa' })).toBe('casa'); // o da casa nunca tem bolso criado
+  expect(bolsoDe({ private: true, pocket: null })).toBe('');
+  expect(bolsoDe(B('Empresa'))).toBe('Empresa');
+  expect(bolsoParaGravar('casa')).toEqual({ private: false, pocket: null });
+  expect(bolsoParaGravar('')).toEqual({ private: true, pocket: null });
+  expect(bolsoParaGravar('Empresa')).toEqual({ private: true, pocket: 'Empresa' });
+  expect(bolsosDe(d, EU)).toEqual(['Ajuda da família', 'Empresa']);
+  expect(bolsoSugerido('Mercado')).toBe('casa');
+  expect(bolsoSugerido('🍽️ Comer fora')).toBe('');
+});
+
+test('morando sozinho(a): a soma do que saiu em cada bolso dá o Tudo, com 2 ou mais bolsos criados', () => {
+  const saiu = (x: DadosDinheiro, vista: 'casa' | 'tudo' = 'tudo') => mesDinheiro(x, OUT, EU, H, false, vista).saiu;
+  const casa = saiu(d, 'casa'), pessoal = saiu(dadosDoBolso(d, '', EU)), empresa = saiu(dadosDoBolso(d, 'Empresa', EU)), familia = saiu(dadosDoBolso(d, 'Ajuda da família', EU));
+  expect(casa).toBe(2020);
+  expect(pessoal).toBe(168);
+  expect(empresa).toBe(470);
+  expect(familia).toBe(460);
+  expect(casa + pessoal + empresa + familia).toBe(saiu(d));
+  // um bolso a mais não muda os outros
+  const d2 = { ...d, gastos: [...d.gastos, gasto('curso', 200, B('Estudo'))] };
+  expect(saiu(dadosDoBolso(d2, 'Empresa', EU))).toBe(470);
+  expect(saiu(d2)).toBe(saiu(d) + 200);
+});
+
+test('num bolso criado, entra só o que entrou nele, e a sobra é a dele', () => {
+  const T = totalDoMes(dadosDoBolso(d, 'Empresa', EU), OUT, EU, H);
+  expect(T.M.renda).toBe(2000);
+  expect(T.sobra).toBe(2000 - 470);
+  expect(totalDoMes(dadosDoBolso(d, 'Ajuda da família', EU), OUT, EU, H).sobra).toBe(600 - 460);
+});
+
+test('no Pessoal, a renda é a que sobra depois da Casa: o dinheiro da casa não conta duas vezes', () => {
+  const livre = totalDoMes(d, OUT, EU, H, 'casa').sobra;
+  expect(livre).toBe(5000 - 2020);
+  const T = totalDoMes(dadosDoBolso(d, '', EU, livre), OUT, EU, H);
+  expect(T.sobra).toBe(5000 - 2020 - 168);
+});
+
+test('morando junto: o Pessoal deixa de fora os bolsos criados, e o "só eu" da outra pessoa não entra em nenhum', () => {
+  const dj = { ...d, membros: [eu, { ...eu, user_id: ELA, display_name: 'Ana' }], gastos: [...d.gastos, gasto('dela', 70, { user_id: ELA, ...B('Empresa') })] };
+  const p = semBolsosCriados(dj);
+  expect(p.contas.map(c => c.id)).toEqual(['aluguel', 'academia']);
+  expect(p.gastos.map(g => g.id)).toEqual(['padaria', 'farmacia']);
+  expect(dadosDoBolso(dj, 'Empresa', EU).gastos.map(g => g.id)).toEqual(['papelaria', 'uber']);
+});
