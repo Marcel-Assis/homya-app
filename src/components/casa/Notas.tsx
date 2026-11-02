@@ -1,12 +1,14 @@
 /* Anotações, como js/notas.js do PWA, numa página (Gus, 25/10), na raiz (/notas): o Hoje, o Eu e a Casa abrem, e o voltar e a aba
    acesa seguem de onde a pessoa veio (de: hoje, eu ou casa). A casa · Só eu (as mesmas palavras do "Quem vê"), a busca a
    partir de 5, o que vence logo no alto, as fixadas, cada pasta e, recolhidas no fim, as arquivadas. A anotação é uma página inteira
-   (/nota/[id]): título e texto, a lista com caixinhas, quem vê e as opções raras em linhas (lembrete, vence em e pasta abrem numa
-   janela; fixar). Nova: "Adicionar anotação" no fim; já gravada: "Salvar" no alto, e sair também grava. A de outra pessoa só se lê. */
+   (/nota/[id]) que abre para ler (Gus 02/11, como o Notas do iPhone e o Bear): o título grande, de quem é e quando mudou, o lembrete
+   em fichas, o texto com respiro (tópicos e listas numeradas) e as caixinhas, que se marcam ali mesmo; "Editar" no alto abre os
+   campos. Editando (e na nova), "Salvar" numa pílula cheia no alto e no fim dos campos (Gus 02/11: quase tocou no voltar); sair
+   também grava. A de outra pessoa só se lê. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, Share, View } from 'react-native';
+import { Pressable, ScrollView, Share, View } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { Archive, Bell, Bookmark, CalendarClock, Check, CheckSquare, Folder, ListChecks, Lock, NotebookPen, Plus, Search, Send, ShoppingCart, X } from 'lucide-react-native';
+import { Archive, Bell, Bookmark, CalendarClock, Check, CheckSquare, Folder, ListChecks, Lock, NotebookPen, Plus, Search, Send, ShoppingCart, Users, X, type LucideIcon } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { Botao, Campo, Fichas, Grupo, Icone, Janela, Linha, LinhaChave, QuemVe, Segmentado, Texto, Vazio, useAberta, useAviso, Divisoria } from '@/components/ui';
@@ -19,6 +21,7 @@ import { useGravarMeta, useMetas } from '@/dados/metas';
 import { pastaDaMeta } from '@/dados/regras/metas';
 import { usePode } from '@/dados/pontos';
 import {
+  blocosDoTexto,
   detalheDaNota,
   diaDoVence,
   erroDoLembrete,
@@ -129,6 +132,8 @@ export function PaginaDaNota() {
   };
   const [f, setF] = useState<Form>(inicio);
   const [sec, setSec] = useState<'rem' | 'vence' | 'pasta' | null>(q.sec === 'vence' ? 'vence' : null);
+  /* a já gravada abre para ler; a nova e a que vem para mudar a data abrem editando */
+  const [editando, setEditando] = useState(nova || q.sec === 'vence');
   const [erro, setErro] = useState<{ k: 'titulo' | 'rem' | 'vence'; m: string } | null>(null);
   /* depois de excluir, arquivar ou adicionar, sair não grava de novo */
   const pronto = useRef(false);
@@ -139,6 +144,7 @@ export function PaginaDaNota() {
     setF(inicio());
     setErro(null);
     setSec(q.sec === 'vence' ? 'vence' : null);
+    setEditando(q.id === 'nova' || q.sec === 'vence');
     pronto.current = false;
   };
   useEffect(zerar, [q.id, q.modelo, q.v]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -170,7 +176,8 @@ export function PaginaDaNota() {
   };
   /* grava e diz o que fez; false: ficou um erro na tela. saindo: a página já fechou, o erro vai no aviso */
   const gravar = (como: 'add' | 'fechar' | 'saindo') => {
-    if (!minha || pronto.current) return true;
+    /* lendo, nada mudou nos campos (as caixinhas marcadas na leitura já gravaram) */
+    if (!minha || pronto.current || !editando) return true;
     const r = ler();
     if (!r) {
       if (como === 'add') {
@@ -206,25 +213,40 @@ export function PaginaDaNota() {
   ultimo.current = gravar;
   useFocusEffect(useCallback(() => () => void ultimo.current('saindo'), []));
   const sair = () => (router.canGoBack() ? router.back() : router.navigate({ pathname: '/notas', params: { de: o.de } }));
-  const titulo = n0 ? 'Anotação' : 'Nova anotação';
+  /* editando a já gravada, "Salvar" grava e volta para a leitura; na nova, grava e sai */
+  const salvarAqui = () => {
+    if (!n0) return void (gravar('add') && sair());
+    if (gravar('fechar')) setEditando(false);
+  };
+  const editar = () => {
+    if (!n0) return;
+    setF(formDe(n0));
+    setErro(null);
+    setVez(v => v + 1);
+    setEditando(true);
+  };
+  const lendo = !!n0 && (!editando || !minha);
+  const titulo = lendo ? separarNota(n0.body).titulo || 'Anotação' : n0 ? 'Editar anotação' : 'Nova anotação';
   return (
     <Tela
       titulo={titulo}
       voltar={daMeta ? [daMeta.title, { pathname: '/meta/[id]', params: { id: daMeta.id } }] : ['Anotações', { pathname: '/notas', params: { de: o.de } }]}
       aba={daMeta ? 'metas' : o.aba}
       direita={
-        n0 && minha ? (
-          <Pressable accessibilityRole="button" onPress={() => gravar('fechar') && sair()} className="min-h-toque justify-center px-2">
+        !minha || (!nova && !n0) ? undefined : lendo ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={`Editar ${titulo}`} onPress={editar} className="min-h-toque justify-center px-2">
             <Texto estilo="botao" tom="destaque">
-              Salvar
+              Editar
             </Texto>
           </Pressable>
-        ) : undefined
+        ) : (
+          <Botao pequeno titulo="Salvar" accessibilityLabel={n0 ? 'Salvar as alterações' : 'Salvar a anotação'} onPress={salvarAqui} />
+        )
       }>
       {!nova && !n0 ? (
         <Vazio icone={NotebookPen} titulo="Anotação não encontrada" texto="Ela foi excluída ou você não vê mais. Volte para as anotações." />
-      ) : !minha && n0 ? (
-        <Leitura n={n0} aoPronto={sair} />
+      ) : lendo && n0 ? (
+        <Leitura n={n0} minha={minha} />
       ) : (
         <Edicao
           key={vez}
@@ -234,7 +256,7 @@ export function PaginaDaNota() {
           erro={erro?.k === 'titulo' ? erro.m : null}
           limpar={() => setErro(null)}
           ir={setSec}
-          aoAdicionar={() => gravar('add') && sair()}
+          aoSalvar={salvarAqui}
           aoSair={() => {
             pronto.current = true;
             sair();
@@ -387,7 +409,7 @@ function Edicao({
   erro,
   limpar,
   ir,
-  aoAdicionar,
+  aoSalvar,
   aoSair,
   antes,
 }: {
@@ -397,7 +419,7 @@ function Edicao({
   erro: string | null;
   limpar: () => void;
   ir: (s: 'rem' | 'vence' | 'pasta') => void;
-  aoAdicionar: () => void;
+  aoSalvar: () => void;
   aoSair: () => void;
   antes: () => boolean;
 }) {
@@ -493,11 +515,10 @@ function Edicao({
         <Linha icone={Folder} titulo="Pasta" valor={f.pasta || 'Nenhuma'} aoTocar={() => ir('pasta')} />
         <LinhaChave icone={Bookmark} titulo="Fixar no topo" ligado={f.fixada} aoMudar={v => setF(x => ({ ...x, fixada: v }))} />
       </Grupo>
+      <Botao titulo={n0 ? 'Salvar' : 'Salvar anotação'} className="mb-6" onPress={aoSalvar} />
       {n0 ? (
         <>
-          <Transformar n={n0} antes={antes} />
           <Grupo nota={n0.archived ? undefined : 'Arquivada, ela sai da lista e fica guardada no fim, em “Arquivadas”.'}>
-            <Linha icone={Send} titulo="Enviar cópia" aoTocar={() => enviar(n0)} />
             <Linha
               icone={Archive}
               titulo={n0.archived ? 'Tirar do arquivo' : 'Arquivar'}
@@ -519,9 +540,7 @@ function Edicao({
             }}
           />
         </>
-      ) : (
-        <Botao titulo="Adicionar anotação" onPress={aoAdicionar} />
-      )}
+      ) : null}
     </>
   );
 }
@@ -558,29 +577,92 @@ function Transformar({ n, antes }: { n: Nota; antes?: () => boolean }) {
   );
 }
 
-/* ---------- a de outra pessoa: só leitura ---------- */
-function Leitura({ n }: { n: Nota; aoPronto: () => void }) {
+/* ---------- a leitura (a sua e a de outra pessoa) ---------- */
+/* uma ficha de informação no alto da leitura (lembrete, vence em, fixada) */
+const Ficha = ({ icone, texto, tom = 'suave' }: { icone: LucideIcon; texto: string; tom?: 'suave' | 'atencao' | 'atrasado' }) => (
+  <View className="flex-row items-center gap-1.5 rounded-full bg-muted px-3 py-1.5">
+    <Icone icone={icone} tamanho={14} cor={tom === 'suave' ? 'muted-foreground' : tom === 'atencao' ? 'warning' : 'destructive'} />
+    <Texto estilo="detalhe" tom={tom}>
+      {texto}
+    </Texto>
+  </View>
+);
+
+function Leitura({ n, minha }: { n: Nota; minha: boolean }) {
   const { dados } = useDados();
+  const { itens: gravarItens } = useNotas();
   const s = separarNota(n.body),
-    autor = dados.membros.find(m => m.user_id === n.created_by);
+    autor = dados.membros.find(m => m.user_id === n.created_by),
+    its = itensDa(n),
+    blocos = blocosDoTexto(s.texto);
+  const vence = n.due_on && !n.archived ? detalheDaNota({ ...n, remind_at: null }, true) : null;
+  const fichas = [
+    lembreteAberto(n) ? <Ficha key="rem" icone={Bell} texto={`Lembrete ${textoDoLembrete(n.remind_at as string)}`} /> : null,
+    vence ? <Ficha key="vence" icone={CalendarClock} texto={vence.texto} tom={vence.estado === 'normal' ? 'suave' : vence.estado} /> : null,
+    n.pinned && minha ? <Ficha key="fixa" icone={Bookmark} texto="Fixada" /> : null,
+  ].filter(Boolean);
+  const linha = 'leading-[26px]';
   return (
     <>
-      <Texto estilo="titulo">{s.titulo || 'Sem título'}</Texto>
-      <View className="mb-4 mt-1 flex-row items-center gap-2">
-        {autor ? <Avatar nome={autor.display_name} tamanho={22} foto={autor.photo} emoji={autor.avatar} /> : null}
-        <Texto estilo="detalhe" tom="suave">{`${autor?.display_name ?? 'Alguém'} · ${haQuanto(n.updated_at || n.created_at)}`}</Texto>
-      </View>
-      {s.texto.trim() ? (
-        <Texto selectable className="mb-6">
-          {s.texto}
+      {/* de quem é, quem vê, a pasta e quando mudou: uma linha cinza logo abaixo do título */}
+      <View className="-mt-2 mb-4 flex-row items-center gap-2">
+        {!minha && autor ? <Avatar nome={autor.display_name} tamanho={22} foto={autor.photo} emoji={autor.avatar} /> : <Icone icone={n.private ? Lock : Users} tamanho={14} cor="muted-foreground" />}
+        <Texto estilo="detalhe" tom="suave" className="flex-1" numberOfLines={2}>
+          {[!minha ? (autor?.display_name ?? 'Alguém') : n.private ? 'Só eu' : 'A casa', n.folder, `mudou ${haQuanto(n.updated_at || n.created_at)}`].filter(Boolean).join(' · ')}
         </Texto>
+      </View>
+      {fichas.length ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-4 mb-4" contentContainerClassName="gap-2 px-4">
+          {fichas}
+        </ScrollView>
       ) : null}
-      {itensDa(n).length ? (
-        <Grupo rotulo="Lista">
-          {itensDa(n).map(x => (
-            <Linha key={x.id} icone={x.done ? Check : undefined} titulo={x.t} />
+      {blocos.length ? (
+        <View className="mb-6 rounded-[20px] bg-card px-5 py-5">
+          {blocos.map((b, i) =>
+            b.tipo === 'vao' ? (
+              <View key={i} className="h-3.5" />
+            ) : b.tipo === 'paragrafo' ? (
+              <Texto key={i} selectable className={linha}>
+                {b.t}
+              </Texto>
+            ) : (
+              <View key={i} className="flex-row">
+                <Texto className={`${linha} ${b.tipo === 'numero' ? 'min-w-[26px]' : 'w-5'}`} tom={b.tipo === 'numero' ? 'suave' : 'destaque'}>
+                  {b.tipo === 'numero' ? `${b.n}.` : '•'}
+                </Texto>
+                <Texto selectable className={`flex-1 ${linha}`}>
+                  {b.t}
+                </Texto>
+              </View>
+            ),
+          )}
+        </View>
+      ) : null}
+      {its.length ? (
+        <Grupo rotulo={`Lista · ${its.filter(x => x.done).length} de ${its.length}`}>
+          {its.map((x, i) => (
+            <Pressable
+              key={x.id}
+              disabled={!minha}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: x.done, disabled: !minha }}
+              accessibilityLabel={x.t}
+              onPress={() => gravarItens(n, its.map((y, j) => (j === i ? { ...y, done: !y.done } : y)))}
+              className="min-h-toque flex-row items-center gap-3 px-4 py-2.5">
+              <View className={x.done ? 'h-6 w-6 items-center justify-center rounded-full bg-success' : 'h-6 w-6 rounded-full border-2 border-input'}>
+                {x.done ? <Icone icone={Check} tamanho={14} cor="capa-texto" /> : null}
+              </View>
+              <Texto className={`flex-1 ${x.done ? 'line-through' : ''}`} tom={x.done ? 'suave' : 'normal'}>
+                {x.t}
+              </Texto>
+            </Pressable>
           ))}
         </Grupo>
+      ) : null}
+      {!blocos.length && !its.length ? (
+        <Texto tom="suave" className="mb-6">
+          {minha ? 'Só o título por enquanto. Toque em Editar para escrever mais.' : 'Só o título.'}
+        </Texto>
       ) : null}
       <Transformar n={n} />
       <Grupo>

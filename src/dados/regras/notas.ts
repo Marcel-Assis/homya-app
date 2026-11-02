@@ -233,3 +233,21 @@ export function lerData(t: string) {
   return d.getDate() === Number(m[1]) && d.getMonth() === Number(m[2]) - 1 ? `${a}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : null;
 }
 export const mostrarData = (ymd: string) => `${ymd.slice(8, 10)}/${ymd.slice(5, 7)}/${ymd.slice(0, 4)}`;
+
+/* a leitura da anotação (Gus 02/11, como o Notas do iPhone e o Bear): o texto em blocos, para a tela desenhar parágrafos com
+   respiro, "- item" ou "• item" como tópico e "1. item" como lista numerada; linhas em branco seguidas viram um vão só */
+export type BlocoDoTexto = { tipo: 'paragrafo'; t: string } | { tipo: 'topico'; t: string } | { tipo: 'numero'; n: string; t: string } | { tipo: 'vao' };
+export function blocosDoTexto(texto: string): BlocoDoTexto[] {
+  const out: BlocoDoTexto[] = [];
+  for (const l of String(texto || '').replace(/\s+$/, '').split('\n')) {
+    const s = l.trim();
+    const top = s.match(/^[-*•]\s+(.+)$/),
+      num = s.match(/^(\d{1,3})[.)]\s+(.+)$/);
+    if (!s) {
+      if (out.length && out[out.length - 1].tipo !== 'vao') out.push({ tipo: 'vao' });
+    } else if (top) out.push({ tipo: 'topico', t: top[1] });
+    else if (num) out.push({ tipo: 'numero', n: num[1], t: num[2] });
+    else out.push({ tipo: 'paragrafo', t: l.replace(/\s+$/, '') });
+  }
+  return out;
+}
