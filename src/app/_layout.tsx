@@ -1,11 +1,11 @@
 /* A raiz: tema, sessão e avisos; e o portão: sem login, Entrar; sem casa escolhida, Suas casas; com casa, as abas. */
-import "@/global.css";
+import '@/global.css';
 
-import { useEffect } from "react";
-import { Platform } from "react-native";
-import { Stack } from "expo-router";
-import { StatusBar } from "expo-status-bar";
-import * as SplashScreen from "expo-splash-screen";
+import { useEffect } from 'react';
+import { Platform } from 'react-native';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import * as SplashScreen from 'expo-splash-screen';
 import {
   useFonts,
   HankenGrotesk_300Light,
@@ -13,23 +13,19 @@ import {
   HankenGrotesk_500Medium,
   HankenGrotesk_600SemiBold,
   HankenGrotesk_700Bold,
-} from "@expo-google-fonts/hanken-grotesk";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { SafeAreaProvider } from "react-native-safe-area-context";
+} from '@expo-google-fonts/hanken-grotesk';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import {
-  AvisoProvider,
-  BarraDoTeclado,
-  ComemorarProvider,
-} from "@/components/ui";
-import { useConviteDoLink } from "@/dados/conviteLink";
-import { SessaoProvider, useSessao } from "@/dados/sessao";
-import { marcar } from "@/dados/abertura";
-import { registrarPwa, tirarAbertura } from "@/dados/pwa";
-import { useMedirUso } from "@/dados/uso";
-import { TemaProvider, useTema } from "@/tema/TemaProvider";
+import { AvisoProvider, BarraDoTeclado, ComemorarProvider } from '@/components/ui';
+import { useConviteDoLink } from '@/dados/conviteLink';
+import { SessaoProvider, useSessao } from '@/dados/sessao';
+import { marcar } from '@/dados/abertura';
+import { registrarPwa, tirarAbertura } from '@/dados/pwa';
+import { useMedirUso } from '@/dados/uso';
+import { TemaProvider, useTema } from '@/tema/TemaProvider';
 
-marcar("js"); // o JavaScript do app começou a rodar
+marcar('js'); // o JavaScript do app começou a rodar
 SplashScreen.preventAutoHideAsync();
 registrarPwa(); // na web: instalar na tela inicial e abrir sem internet
 
@@ -40,34 +36,22 @@ function Portao() {
   useConviteDoLink(); // o link de convite que abriu o app fica guardado até as boas-vindas
   /* a fonte da marca vem junto com o app (sem internet também); se falhar, segue com a do sistema.
      Na web não espera por ela: o Safari do iPhone segurava a abertura por segundos; a letra troca sozinha quando chega */
-  const [fontes, erroFontes] = useFonts({
-    HankenGrotesk_300Light,
-    HankenGrotesk_400Regular,
-    HankenGrotesk_500Medium,
-    HankenGrotesk_600SemiBold,
-    HankenGrotesk_700Bold,
-  });
-  const pronto =
-    !carregando && (fontes || !!erroFontes || Platform.OS === "web");
-  if (!carregando) marcar("sessao");
-  if (fontes) marcar("fontes");
-  if (erroFontes) marcar("fontesErro");
+  const [fontes, erroFontes] = useFonts({ HankenGrotesk_300Light, HankenGrotesk_400Regular, HankenGrotesk_500Medium, HankenGrotesk_600SemiBold, HankenGrotesk_700Bold });
+  const pronto = !carregando && (fontes || !!erroFontes || Platform.OS === 'web');
+  if (!carregando) marcar('sessao');
+  if (fontes) marcar('fontes');
+  if (erroFontes) marcar('fontesErro');
   useEffect(() => {
     if (!pronto) return;
-    marcar("pronto");
+    marcar('pronto');
     SplashScreen.hideAsync();
     tirarAbertura();
   }, [pronto]);
   if (!pronto) return null;
   return (
     <>
-      <StatusBar style={modo === "escuro" ? "light" : "dark"} />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: cores.background },
-        }}
-      >
+      <StatusBar style={modo === 'escuro' ? 'light' : 'dark'} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cores.background } }}>
         <Stack.Protected guard={!sessao}>
           <Stack.Screen name="entrar" />
         </Stack.Protected>
