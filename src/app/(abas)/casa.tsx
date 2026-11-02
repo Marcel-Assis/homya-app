@@ -9,14 +9,14 @@ import { PreviaDaSecao, useComoFunciona } from '@/components/previas/Previas';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { History, ListChecks, Plus } from 'lucide-react-native';
+import { History, ListChecks } from 'lucide-react-native';
 
 import { IconeComodo } from '@/components/casa/IconeComodo';
 import { JanelaComodo, JanelaFaxina, JanelaVoto } from '@/components/casa/Janelas';
 import { ResumoDaCasa } from '@/components/casa/ResumoDaCasa';
 import { EditarLinhasDaCasa, MaisDaCasa } from '@/components/casa/Mais';
 import { LinhaEvento } from '@/components/casa/NaCasa';
-import { Capa, DicaUmaVez, Divisoria, Grupo, Icone, Linha, SetaQueGira, Texto } from '@/components/ui';
+import { Capa, CartaoNovo, DicaUmaVez, Divisoria, Grupo, Icone, Linha, SetaQueGira, Texto } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCasa } from '@/dados/casa';
 import { abrirConvite, useConvite } from '@/dados/convite';
@@ -206,16 +206,7 @@ function Comodos({ ctx, podeCasa, aoAbrir, vazio }: { ctx: CtxCasa; podeCasa: bo
           );
         })}
         {podeCasa && L.length < 20 ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Adicionar cômodo"
-            onPress={() => aoAbrir('novo')}
-            className="min-h-toque w-[31%] grow flex-row items-center justify-center gap-2 rounded-[20px] border border-dashed border-input px-3 py-3 active:opacity-80">
-            <Icone icone={Plus} tamanho={16} cor="destaque" />
-            <Texto estilo="detalhe" tom="destaque" className="font-media">
-              Adicionar cômodo
-            </Texto>
-          </Pressable>
+<CartaoNovo titulo="Adicionar cômodo" aoTocar={() => aoAbrir('novo')} className="w-[31%] grow" />
         ) : null}
       </View>
     </View>

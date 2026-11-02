@@ -7,7 +7,7 @@
    (`corDoCartao(i)`): a mesma peça, o mesmo tamanho e a mesma ordem em todas as abas. O que sobra sozinho na fileira fica largo. */
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import type { LucideIcon } from 'lucide-react-native';
+import { Plus, type LucideIcon } from 'lucide-react-native';
 
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
@@ -127,6 +127,27 @@ export function Cartao({
           {barra}
         </View>
       ) : null}
+    </Pressable>
+  );
+}
+
+/* o cartão de criar no fim de uma grade (Adicionar cômodo na Casa, Adicionar hábito no Pessoal; Gus 02/11): borda tracejada,
+   o + e o nome na cor de destaque, sem fundo; ocupa a metade que sobra na fileira, ou a largura toda quando começa uma fileira */
+export function CartaoNovo({ titulo, aoTocar, largo, className }: { titulo: string; aoTocar: () => void; largo?: boolean; className?: string }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={titulo}
+      onPress={aoTocar}
+      className={cn(
+        'min-h-toque flex-row items-center justify-center gap-2 rounded-[20px] border border-dashed border-input px-3 py-3 active:opacity-80',
+        largo ? 'w-full' : 'w-[48.25%]',
+        className,
+      )}>
+      <Icone icone={Plus} tamanho={16} cor="destaque" />
+      <Texto estilo="detalhe" tom="destaque" className="font-media">
+        {titulo}
+      </Texto>
     </Pressable>
   );
 }
