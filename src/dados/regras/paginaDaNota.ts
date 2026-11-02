@@ -102,12 +102,16 @@ export function proximoEndereco(pagina: string): string | null {
   return u && !/^(?:javascript|about|data):/i.test(u) ? u : null;
 }
 
+/* os sites da Sefaz que o app pede em http (o mesmo domínio do NSExceptionDomains do app.json) */
+export const HTTP_LIBERADO = /(^|\.)fazenda\.rj\.gov\.br$/i;
 const doGoverno = (u: string, base?: string) => {
   try {
     const x = new URL(u, base);
-    // o QR do RJ vem em http:, e o iPhone e o Android barram http no app (só https): pede o mesmo endereço em https, como a função do servidor
-    if (x.protocol === 'http:') x.protocol = 'https:';
-    return x.protocol === 'https:' && /(^|\.)gov\.br$/i.test(x.hostname) && !x.port ? x.href : null;
+    // o QR do RJ vem em http:, e o site dele em https usa o certificado do governo (ICP-Brasil), que o iPhone e o Android não aceitam
+    // (Gus 02/11: no TestFlight a nota lia e os itens não vinham). Então a Sefaz do RJ vai em http, liberado só para ela no app.json
+    // (NSAppTransportSecurity) e no Android (plugins/http-da-sefaz.js); os outros estados sobem para https.
+    if (x.protocol === 'http:' && !HTTP_LIBERADO.test(x.hostname)) x.protocol = 'https:';
+    return /^https?:$/.test(x.protocol) && /(^|\.)gov\.br$/i.test(x.hostname) && !x.port ? x.href : null;
   } catch {
     return null;
   }
@@ -126,7 +130,12 @@ export async function notaPeloCelular(url: string, pedir: typeof fetch = fetch):
       if (!r.ok) return null;
       html = await r.text();
     } catch {
-      return null;
+      // a página seguinte do RJ pode vir em https (o certificado ICP-Brasil que o celular recusa): tenta o mesmo endereço em http
+      const emHttp = at.startsWith('https:') && HTTP_LIBERADO.test(new URL(at).hostname) ? 'http:' + at.slice(6) : null;
+      if (!emHttp) return null;
+      at = emHttp;
+      passo--;
+      continue;
     } finally {
       clearTimeout(relogio);
     }
