@@ -2,7 +2,7 @@
    do combustível, o km de hoje e o gasto que se repete (novo, ou aberto: quando vence, quanto custou cada vez, Marcar como feita).
    Campos na ordem o quê → quando → quem → como; o botão principal no fim dos campos; Excluir embaixo, com Desfazer. */
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { Calendar, Repeat, Undo2, User } from 'lucide-react-native';
 
 import { Botao, Campo, Escolha, Grupo, Icone, Janela, LinhaChave, QuemVe, Segmentado, Texto, useAberta, useAviso } from '@/components/ui';
@@ -64,7 +64,7 @@ function Nota({ children }: { children: string }) {
 /* fichas de um toque (as sugestões) */
 function Fichas({ opcoes, valor, aoEscolher }: { opcoes: [string, string][]; valor: string; aoEscolher: (v: string) => void }) {
   return (
-    <View className="mb-5 flex-row flex-wrap gap-2">
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-4 mb-5 grow-0" contentContainerClassName="gap-2 px-4">
       {opcoes.map(([v, l]) => (
         <Pressable
           key={v}
@@ -77,7 +77,7 @@ function Fichas({ opcoes, valor, aoEscolher }: { opcoes: [string, string][]; val
           </Texto>
         </Pressable>
       ))}
-    </View>
+    </ScrollView>
   );
 }
 const dias = (hoje: string): [string, string][] => [

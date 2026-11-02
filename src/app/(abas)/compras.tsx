@@ -325,7 +325,7 @@ function ListaMercado() {
       {acabar.length ? (
         <View className="mb-6">
           <Divisoria titulo="Pode estar acabando" />
-          <View className="flex-row flex-wrap gap-2">
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-4 grow-0" contentContainerClassName="gap-2 px-4">
             {acabar.map(f => {
               const det = f.ha != null ? `há ${f.ha} dias` : acabando1.has(f.chave) ? 'acabando' : '';
               return (
@@ -345,7 +345,7 @@ function ListaMercado() {
                 </Pressable>
               );
             })}
-          </View>
+          </ScrollView>
         </View>
       ) : null}
 
