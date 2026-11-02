@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import { Linking, Platform, Pressable, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { useRouter } from 'expo-router';
-import { Bell, BellRing, Calendar, CalendarPlus, ChartColumn, Check, Copy, Eye, Palette, Pause, Receipt, RefreshCw, Sun, Trophy, Wallet } from 'lucide-react-native';
+import { Bell, BellRing, Calendar, CalendarPlus, ChartColumn, Check, Copy, Eye, Palette, Pause, Receipt, RefreshCw, Sun, Trash2, Trophy, Wallet } from 'lucide-react-native';
 
 import { Botao, Grupo, Icone, Linha, LinhaChave, Segmentado, Texto, useAviso, Divisoria } from '@/components/ui';
 import { useAvisos } from '@/dados/avisos';
@@ -22,6 +22,7 @@ import { useTema, type PrefModo } from '@/tema/TemaProvider';
 import { PALETAS } from '@/tema/tokens';
 import { useValoresNoWidget } from '@/widgets/preferencia';
 import { IconeDoApp } from './IconeDoApp';
+import { JanelaExcluir } from './Conta';
 
 const MODOS: [PrefModo, string][] = [
   ['auto', 'Automático'],
@@ -34,6 +35,7 @@ export function Ajustes() {
   const { ocultos, ocultar, pausas } = usePerfil();
   const agora = pausaDeAgora(pausas, hojeStr());
   const on = (k: string) => !ocultos.includes(k);
+  const [excluir, setExcluir] = useState(false);
   const [valores, setValores] = useValoresNoWidget();
   const { prefModo, paleta } = useTema();
   const nomeDaAparencia = `${PALETAS.find(x => x.id === paleta)?.nome ?? ''} · ${prefModo === 'auto' ? 'Automático' : prefModo === 'claro' ? 'Claro' : 'Escuro'}`;
@@ -62,6 +64,11 @@ export function Ajustes() {
         </Grupo>
       ) : null}
       <Precos />
+      {/* excluir o cadastro: no fim dos Ajustes, longe do menu do perfil (Gus 02/11); as lojas pedem que exista dentro do app */}
+      <Grupo>
+        <Linha icone={Trash2} titulo="Excluir cadastro" perigo aoTocar={() => setExcluir(true)} />
+      </Grupo>
+      <JanelaExcluir aberta={excluir} aoFechar={() => setExcluir(false)} />
     </>
   );
 }

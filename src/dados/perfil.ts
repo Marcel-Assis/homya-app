@@ -42,7 +42,7 @@ export function usePerfil() {
   const jogo = !(dados.perfil.ocultos || []).includes('game');
 
   const trocarMembro = useCallback(
-    (patch: { display_name?: string; title?: string | null; border?: number | null }) => {
+    (patch: { display_name?: string; avatar?: string | null; title?: string | null; border?: number | null }) => {
       if (!eu || !casaId) return () => {};
       const antes = dados.membros.find(m => m.user_id === eu);
       const volta = antes ? Object.fromEntries(Object.keys(patch).map(k => [k, (antes as Record<string, unknown>)[k] ?? null])) : null;
