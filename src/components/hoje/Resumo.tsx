@@ -1,4 +1,4 @@
-/* O Resumo do Hoje (Gus, 02/11; no alto por padrão, ou no fim): no lugar da linha do mercado, de "Suas tarefas" e do cartão da casa, um cartão por seção
+/* O Resumo do Hoje (Gus, 02/11; no fim por padrão, ou no alto): no lugar da linha do mercado, de "Suas tarefas" e do cartão da casa, um cartão por seção
    com o que espera você ali hoje (o texto em src/dados/regras/resumo-hoje.ts) e o do que pede resposta (abre o sino). Cada cartão
    abre a seção. O "Editar resumo" no pé escolhe quais cartões, a ordem e onde o Resumo fica (por pessoa, regras/atalhos.ts). */
 import { useMemo, useState } from 'react';

@@ -102,10 +102,11 @@ test('as contas atrasadas de meses anteriores viram uma linha só, que abre Dinh
   expect(h.nAtrasadas).toBe(5);
 });
 
-test('o dia da faxina mostra quantos passos são seus e ainda faltam', () => {
+test('o dia da faxina conta só os seus passos', () => {
   const fax = t({ title: 'Dia da faxina', due_time: '09:00', subtasks: [{ id: 'a', t: 'Banheiro', done: false, u: EU }, { id: 'b', t: 'Cozinha', done: false, u: 'ma' }, { id: 'c', t: 'Pó', done: true, u: EU }, { id: 'd', t: 'Lixo', done: false, u: EU }] });
   const L = montarHoje(base({ tarefas: [fax] }), EU, H, 8 * 60).itens.find(i => i.id === fax.id)!;
-  expect(L.detalhe).toEqual(['9h', '2 passos seus']);
+  /* os seus passos aparecem abaixo da tarefa (Gus, 02/11); o de outra pessoa fica com ela */
+  expect(L.detalhe).toEqual(['9h', '1 de 3 passos']);
 });
 
 test('resumo do dia: o que já foi feito, o que venceu e a próxima com hora; o compromisso não conta como coisa a fazer', () => {

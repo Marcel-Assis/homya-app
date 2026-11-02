@@ -14,6 +14,7 @@ import { JanelaProjetos } from '@/components/tarefas/Projetos';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
 import { LinhaAtrasadas } from '@/components/tarefas/LinhaAtrasadas';
+import { PassosDaTarefa } from '@/components/tarefas/LinhaBloco';
 import { useAcoesDaTarefa } from '@/components/tarefas/acoes';
 import { useTarefas } from '@/dados/tarefas';
 import { Barras, FiltroFichas, Grupo, Linha, LinhaItem, Segmentado, Vazio, Troca, useAviso } from '@/components/ui';
@@ -180,17 +181,20 @@ export default function Tarefas() {
               {g.tarefas.map(t => {
                 const ks = juntas.dentro.get(t.id);
                 if (!ks) {
+                  /* os passos logo abaixo, cada um marcável (Gus, 02/11), como no Hoje */
                   return (
-                    <LinhaItem
-                      key={t.id}
-                      titulo={t.title}
-                      detalhe={eu ? comDia(g.chave, t, detalheDaTarefa(t, eu, dados.membros, hoje)) : []}
-                      estado={g.atrasado ? 'atrasado' : 'normal'}
-                      rotuloConcluir={`Concluir ${t.title}`}
-                      aoConcluir={() => concluirTarefa(t)}
-                      aoTocar={() => setAlvo({ t })}
-                      acoes={acoes(t)}
-                    />
+                    <View key={t.id}>
+                      <LinhaItem
+                        titulo={t.title}
+                        detalhe={eu ? comDia(g.chave, t, detalheDaTarefa(t, eu, dados.membros, hoje)) : []}
+                        estado={g.atrasado ? 'atrasado' : 'normal'}
+                        rotuloConcluir={`Concluir ${t.title}`}
+                        aoConcluir={() => concluirTarefa(t)}
+                        aoTocar={() => setAlvo({ t })}
+                        acoes={acoes(t)}
+                      />
+                      <PassosDaTarefa t={t} />
+                    </View>
                   );
                 }
                 /* a mãe: o círculo conclui as de dentro que caem até este dia; elas aparecem logo abaixo, recuadas */

@@ -1,5 +1,5 @@
 /* Regras da fila de gravação: o que se junta, o que se anula e o que fazer com cada resposta do servidor. */
-import { desfecho, enfileirar, type Op } from '../src/dados/fila-regras';
+import { desfecho, enfileirar, fraseDaRecusa, type Op } from '../src/dados/fila-regras';
 
 const em = '2026-10-21T10:00:00Z';
 const linha = (o: Partial<Op> & Record<string, unknown>) => ({ t: 'members', m: { user_id: 'u', household_id: 'c' }, casa: 'c', em, ...o }) as Op;
@@ -52,5 +52,16 @@ describe('desfecho', () => {
     [400, true, 'recusada'],
   ] as const)('status %i (erro %s) = %s', (status, erro, esperado) => {
     expect(desfecho(status, erro)).toBe(esperado);
+  });
+});
+
+describe('fraseDaRecusa', () => {
+  it('a regra do banco, em português, vai como está', () => {
+    expect(fraseDaRecusa('borda ainda não conquistada')).toBe('Não foi salvo: borda ainda não conquistada.');
+    expect(fraseDaRecusa('Só um responsável pode mudar as configurações da casa')).toBe('Não foi salvo: só um responsável pode mudar as configurações da casa.');
+  });
+  it('o erro técnico vira uma frase sem termos internos', () => {
+    expect(fraseDaRecusa('new row violates row-level security policy for table "households"')).toBe('Não deu para salvar uma mudança. Ela voltou ao que estava.');
+    expect(fraseDaRecusa('')).toBe('Não deu para salvar uma mudança. Ela voltou ao que estava.');
   });
 });

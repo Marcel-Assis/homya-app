@@ -134,7 +134,7 @@ export default function Hoje() {
   const linha = (i: ItemHoje) =>
     i.tipo === 'bloco' ? (
       <LinhaBloco key={i.id} i={i} aoAbrir={t => setAlvo({ t })} />
-    ) : i.tipo === 'tarefa' && passosNoHoje(i.t).length ? (
+    ) : i.tipo === 'tarefa' && passosNoHoje(i.t, eu).length ? (
       <LinhaComPassos key={i.id} i={i} aoAbrir={t => setAlvo({ t })} aoConcluir={() => resolver(i)} />
     ) : i.tipo === 'habito' && ctxH ? (
       <LinhaHabito
@@ -345,7 +345,7 @@ export default function Hoje() {
           da dobra (curadoria 01/11, aprovado pelo Gus); com o dia cheio, ele volta para o fim */}
           {bloco('passo') && !passos && passoNoAlto ? <ProximoPasso /> : null}
 
-          {/* o Resumo no alto, o padrão (Gus, 02/11); no Editar do Resumo, a pessoa o leva para o fim */}
+          {/* o Resumo no alto, quando a pessoa escolhe no Editar do Resumo; o padrão é o fim (Gus, 02/11) */}
           {bloco('resumoalto') ? <ResumoDoHoje pedidos={P.resto.length ? P.n : 0} abrirSino={sino.abrir} mercado={mercado} /> : null}
 
           {/* quem já usava o site: o que mudou de lugar, até o "Entendi" */}

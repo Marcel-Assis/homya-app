@@ -11,7 +11,7 @@ export const BLOCOS_HOJE: [string, string, boolean][] = [
   ['amanha', 'Amanhã, depois das 20h', true],
 ];
 /* onde o Resumo fica: no alto, logo abaixo do Seu dia (o padrão, Gus 02/11), ou no fim; muda no Editar do Resumo */
-export const RESUMO_NO_ALTO: [string, string, boolean] = ['resumoalto', 'Resumo no alto', true];
+export const RESUMO_NO_ALTO: [string, string, boolean] = ['resumoalto', 'Resumo no alto', false];
 /* dentro de "Para hoje" (hojeInner do PWA): os hábitos de hoje e as contas que vencem, ligados por padrão */
 export const DENTRO_DO_HOJE: [string, string, boolean][] = [
   ['habitos', 'Hábitos de hoje', true],

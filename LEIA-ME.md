@@ -39,8 +39,8 @@ O X esconde por 30 dias (7 no do ícone), neste aparelho. Regras em `src/dados/r
   Feito ou Pagar; embaixo, "Depois", o resto do dia numa lista (o que venceu, o que tem hora, o resto), até 8 linhas e
   "Ver mais", com o gasto do carro vencido ou de hoje (o círculo abre "feita", com o valor) e os hábitos que pedem algo hoje, com o toque do dia na linha (+ copo, Fiz hoje; o hábito cuja tarefa já está no Hoje não repete). Só o que é seu: a tarefa e a conta de outra pessoa ficam fora. O círculo conclui a tarefa (`complete_task`,
   o banco dá os pontos e cria a próxima) ou paga a conta (a que varia, em outra moeda ou dividida abre antes a janela de pagar); o aviso tem
-  Desfazer. A tarefa com passos mostra os passos logo abaixo dela, cada um com o círculo (marca na hora, com Desfazer).
-  Logo abaixo do Seu dia (ou no fim, no "Editar resumo", que também escolhe os cartões e a ordem), o **Resumo** (Gus, 02/11), um cartão por seção com o que espera você ali hoje
+  Desfazer. A tarefa com passos mostra os passos logo abaixo dela, aqui e na lista de Tarefas, cada um com o círculo (marca na hora, com Desfazer); só os seus e os de ninguém (o passo com "Quem faz" de outra pessoa fica com ela).
+  No fim do Hoje (ou logo abaixo do Seu dia, no "Editar resumo", que também escolhe os cartões e a ordem), o **Resumo** (Gus, 02/11), um cartão por seção com o que espera você ali hoje
   (Tarefas, Hábitos, Compras, Dinheiro, Metas, Casa e o que pede resposta; o atrasado em vermelho). No fim, "N feitas hoje", recolhido,
   e, em pílulas, a surpresa do dia e os resumos de uma vez (`src/dados/regras/resumo-hoje.ts`, `__tests__/resumo-hoje.test.ts`).
   As regras ficam em `src/dados/regras/hoje.ts` (testadas em `__tests__/hoje.test.ts`).

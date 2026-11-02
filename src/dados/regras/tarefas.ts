@@ -2,7 +2,7 @@
    O filtro é o mesmo de Dinheiro: Seu (forMe: com você, sem ninguém ou com quem já saiu), Da casa (o que não é só seu) e Tudo. */
 import { dobrar, lerQuando } from './anotar';
 import { diaLocal as diaLocalDe, diasEntre, hora, somarDias } from '@/lib/datas';
-import { compromissoHoje, ehFreq, ehMinha, textoVenceu, venceu, type Compromisso, type Membro, type Passo, type Tarefa } from './hoje';
+import { compromissoHoje, ehFreq, ehMinha, passosNoHoje, textoVenceu, venceu, type Compromisso, type Membro, type Passo, type Tarefa } from './hoje';
 
 export type Filtro = 'seu' | 'casa' | 'tudo';
 export type GrupoTarefas = { chave: string; rotulo: string; tarefas: Tarefa[]; atrasado?: boolean };
@@ -77,7 +77,8 @@ export function detalheDaTarefa(t: Tarefa, eu: string, membros: Membro[], hoje: 
   /* rodízio à vista (rotMetaHtml do PWA): "sua vez" quando é você; senão quem vem depois */
   const nx = t.private ? null : proximoDaVez(t, membros);
   const vez = !nx ? '' : t.assigned_to === eu ? 'sua vez' : `depois: ${nx === eu ? 'você' : (membros.find(m => m.user_id === nx)?.display_name ?? '')}`;
-  const ps = (t.subtasks ?? []).filter(x => x && typeof x.t === 'string');
+  /* os passos que a lista mostra abaixo da tarefa: os seus e os de ninguém, como no Hoje */
+  const ps = passosNoHoje(t, eu);
   const passos = ps.length ? `${ps.filter(x => x.done).length} de ${ps.length} passos` : '';
   /* a só sua leva a marca, como no Hoje (a exceção ganha marca; "da casa" é o normal) */
   return [quando, vez || quem || passos || (t.private ? 'só eu' : '') || rep].filter(Boolean);

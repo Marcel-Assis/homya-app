@@ -59,3 +59,13 @@ export function esperaDaFila(falhas: number, status: number, sorte = Math.random
   const ms = Math.min(300000, base * 2 ** Math.max(0, falhas - 1));
   return Math.round(ms * (0.8 + 0.4 * sorte));
 }
+
+/* a frase do aviso quando o banco recusa uma gravação (heurística 1: a tela volta ao que o banco tem, e a pessoa precisa saber
+   por quê). As regras do banco falam em português ("borda ainda não conquistada"): essas vão como estão, depois de
+   "Não foi salvo:". O resto (erro técnico, em inglês) vira uma frase só, sem termos internos. */
+const DO_BANCO = /[ãõçáéíóúâêô]|\b(ainda|não|só|escolha|limite|precisa)\b/i;
+export function fraseDaRecusa(msg: string): string {
+  const m = msg.trim().replace(/\.$/, '');
+  if (m && m.length <= 120 && DO_BANCO.test(m) && !/violates|duplicate|syntax|column|relation/i.test(m)) return `Não foi salvo: ${m.charAt(0).toLowerCase()}${m.slice(1)}.`;
+  return 'Não deu para salvar uma mudança. Ela voltou ao que estava.';
+}

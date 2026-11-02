@@ -79,21 +79,44 @@ export function useConcluirTarefa() {
   };
 }
 
-/* A tarefa com passos no Hoje (Gus, 02/11: "o hoje não aparece as sub tarefas do dia dentro da tarefa mãe, pra selecionar cada uma"):
-   a tarefa como sempre e, logo abaixo, recuados como as tarefas de dentro, os passos, cada um com o seu círculo. Marcar grava na
-   hora, com Desfazer; o feito fica riscado e se desmarca no mesmo círculo */
-export function LinhaComPassos({ i, aoAbrir, aoConcluir }: { i: Extract<ItemHoje, { tipo: 'tarefa' }>; aoAbrir: (t: Tarefa) => void; aoConcluir: () => void }) {
-  const { dados } = useDados();
+/* Os passos da tarefa, logo abaixo dela no Hoje e em Tarefas (Gus, 02/11: "o hoje não aparece as sub tarefas do dia dentro da
+   tarefa mãe, pra selecionar cada uma"; depois, "nem nas Tarefas"): recuados como as tarefas de dentro, cada um com o seu círculo.
+   Marcar grava na hora, com Desfazer; o feito fica riscado e se desmarca no mesmo círculo. Só os seus e os de ninguém (passosNoHoje) */
+export function PassosDaTarefa({ t: t0 }: { t: Tarefa }) {
+  const { dados, eu } = useDados();
   const { marcarPasso } = useTarefas();
   const aviso = useAviso();
-  const acoes = useAcoesDaTarefa();
-  /* o passo marcado agora: a tarefa como está nos dados (a linha do Hoje pode ser de antes do último toque) */
-  const t = dados.tarefas.find(x => x.id === i.t.id) ?? i.t;
-  const ps = passosNoHoje(t);
+  /* o passo marcado agora: a tarefa como está nos dados (a linha pode ser de antes do último toque) */
+  const t = dados.tarefas.find(x => x.id === t0.id) ?? t0;
+  const ps = passosNoHoje(t, eu);
+  if (!ps.length) return null;
   const marcar = (id: string, nome: string, feito: boolean) => {
     const desfazer = marcarPasso(t, id);
     aviso(feito ? `${nome}: volta a faltar` : `Passo feito: ${nome}`, { desfazer });
   };
+  return (
+    <View className="pl-8">
+      {ps.map(p => (
+        <LinhaItem
+          key={p.id}
+          titulo={p.t}
+          feito={p.done}
+          riscado={p.done}
+          cor={COR_DO_ASSUNTO.tarefa}
+          rotuloConcluir={p.done ? `Desmarcar o passo ${p.t}` : `Marcar o passo ${p.t}`}
+          aoConcluir={p.done ? undefined : () => marcar(p.id, p.t, false)}
+          aoDesmarcar={p.done ? () => marcar(p.id, p.t, true) : undefined}
+        />
+      ))}
+    </View>
+  );
+}
+
+/* A tarefa com passos no Hoje: a tarefa como sempre e, logo abaixo, os passos */
+export function LinhaComPassos({ i, aoAbrir, aoConcluir }: { i: Extract<ItemHoje, { tipo: 'tarefa' }>; aoAbrir: (t: Tarefa) => void; aoConcluir: () => void }) {
+  const { dados } = useDados();
+  const acoes = useAcoesDaTarefa();
+  const t = dados.tarefas.find(x => x.id === i.t.id) ?? i.t;
   return (
     <View>
       <LinhaItem
@@ -106,20 +129,7 @@ export function LinhaComPassos({ i, aoAbrir, aoConcluir }: { i: Extract<ItemHoje
         aoTocar={() => aoAbrir(t)}
         acoes={acoes(t)}
       />
-      <View className="pl-8">
-        {ps.map(p => (
-          <LinhaItem
-            key={p.id}
-            titulo={p.t}
-            feito={p.done}
-            riscado={p.done}
-            cor={COR_DO_ASSUNTO.tarefa}
-            rotuloConcluir={p.done ? `Desmarcar o passo ${p.t}` : `Marcar o passo ${p.t}`}
-            aoConcluir={p.done ? undefined : () => marcar(p.id, p.t, false)}
-            aoDesmarcar={p.done ? () => marcar(p.id, p.t, true) : undefined}
-          />
-        ))}
-      </View>
+      <PassosDaTarefa t={t} />
     </View>
   );
 }
