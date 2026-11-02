@@ -21,11 +21,13 @@ import { AvisoProvider, BarraDoTeclado, ComemorarProvider } from '@/components/u
 import { useConviteDoLink } from '@/dados/conviteLink';
 import { SessaoProvider, useSessao } from '@/dados/sessao';
 import { marcar } from '@/dados/abertura';
+import { ligarErros } from '@/dados/erros';
 import { registrarPwa, tirarAbertura } from '@/dados/pwa';
 import { useMedirUso } from '@/dados/uso';
 import { TemaProvider, useTema } from '@/tema/TemaProvider';
 
 marcar('js'); // o JavaScript do app começou a rodar
+ligarErros(); // os erros no Sentry (só no app de verdade, sem dados da pessoa)
 SplashScreen.preventAutoHideAsync();
 registrarPwa(); // na web: instalar na tela inicial e abrir sem internet
 
