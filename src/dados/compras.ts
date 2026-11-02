@@ -1,5 +1,6 @@
 /* As gravações de Compras, como no PWA (addShop, toggleShop, savePrice, deleteShop e finalizePurchase em js/shop.js):
    a tela muda na hora e a gravação vai pela fila. Cada uma devolve o Desfazer. */
+import { BOLSO_CASA, bolsoParaGravar } from './regras/dinheiro';
 import { useCallback } from 'react';
 
 import { hojeStr } from '@/lib/datas';
@@ -129,7 +130,7 @@ export function useCompras() {
   /* finalizar: a mesma função do banco que o PWA usa (finish_purchase), com o carrinho daquela hora e o código da compra;
      sem internet, a compra aparece no Histórico na hora e o banco registra quando der */
   const finalizar = useCallback(
-    (loja: string, dia = hojeStr()) => {
+    (loja: string, dia = hojeStr(), bolso: string = BOLSO_CASA) => {
       if (!eu || !casaId) return null;
       const carrinho = dados.compras.filter(i => i.checked);
       if (!carrinho.length) return null;
@@ -138,7 +139,7 @@ export function useCompras() {
       const comPreco = itens.filter(i => i.price != null);
       const ida: Compra = {
         id: pid, purchased_on: dia, store, total: Math.round(comPreco.reduce((s, i) => s + Number(i.price), 0) * 100) / 100,
-        item_count: itens.length, priced_count: comPreco.length, created_by: eu, created_at: new Date().toISOString(),
+        item_count: itens.length, priced_count: comPreco.length, created_by: eu, created_at: new Date().toISOString(), ...bolsoParaGravar(bolso),
       };
       const fora = new Set(carrinho.map(i => i.id));
       mudar(d => ({ ...d, compras: d.compras.filter(i => !fora.has(i.id)), idas: [ida, ...d.idas], itensIdas: [...itens, ...d.itensIdas] }));
@@ -150,6 +151,8 @@ export function useCompras() {
         },
         casaId,
       );
+      // o bolso (v172): a compra de outro bolso que não a Casa sai do mercado da casa; vai depois da compra, na mesma fila
+      if (bolso !== BOLSO_CASA) gravarLinha('purchases', { id: pid }, { patch: bolsoParaGravar(bolso) }, casaId);
       mudarLimiteIda(null); // o limite só desta ida acaba com a compra
       return ida;
     },
@@ -160,14 +163,14 @@ export function useCompras() {
      (o que veio da lista leva o sid e sai dela) ou só o total (a linha "Total da compra" leva o valor). A mesma
      finish_purchase do Finalizar, que aceita item fora da lista. O Desfazer exclui a compra e devolve a lista */
   const registrar = useCallback(
-    (loja: string, dia: string, its: { sid?: string; title: string; quantity: string | null; price: number | null }[]) => {
+    (loja: string, dia: string, its: { sid?: string; title: string; quantity: string | null; price: number | null }[], bolso: string = BOLSO_CASA) => {
       if (!eu || !casaId || !its.length) return null;
       const pid = novoId(), store = loja.trim() || null;
       const itens: ItemCompra[] = its.map(i => ({ id: novoId(), purchase_id: pid, title: i.title.slice(0, 80), quantity: i.quantity, price: i.price, brand: null }));
       const comPreco = itens.filter(i => i.price != null);
       const ida: Compra = {
         id: pid, purchased_on: dia, store, total: Math.round(comPreco.reduce((s, i) => s + Number(i.price), 0) * 100) / 100,
-        item_count: itens.length, priced_count: comPreco.length, created_by: eu, created_at: new Date().toISOString(),
+        item_count: itens.length, priced_count: comPreco.length, created_by: eu, created_at: new Date().toISOString(), ...bolsoParaGravar(bolso),
       };
       const sids = new Set(its.map(i => i.sid).filter(Boolean) as string[]);
       const saiu = dados.compras.filter(i => sids.has(i.id));
@@ -180,6 +183,7 @@ export function useCompras() {
         { p_date: dia, p_store: store, p_id: pid, p_items: its.map((i, k) => ({ sid: i.sid ?? null, pid: itens[k].id, title: itens[k].title, quantity: i.quantity, price: i.price, brand: null, added_by: eu })) },
         casaId,
       );
+      if (bolso !== BOLSO_CASA) gravarLinha('purchases', { id: pid }, { patch: bolsoParaGravar(bolso) }, casaId);
       return {
         ida,
         desfazer: () => {

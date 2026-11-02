@@ -58,16 +58,19 @@ export const bolsoDe = (x: ComBolso) => (!x.private ? BOLSO_CASA : (x.pocket || 
 export const nomeDoBolso = (b: string) => (b === BOLSO_CASA ? 'Casa' : b || 'Pessoal');
 export const bolsoParaGravar = (b: string) => ({ private: b !== BOLSO_CASA, pocket: b === BOLSO_CASA || !b ? null : b.trim().slice(0, 30) });
 /* os bolsos criados pela pessoa, na ordem do nome (os seus itens; o "só eu" dos outros o banco não entrega) */
-export function bolsosDe(d: Pick<DadosDinheiro, 'gastos' | 'contas' | 'extras'>, eu: string): string[] {
-  const xs = [...d.gastos.filter(x => x.user_id === eu), ...d.contas.filter(c => !c.created_by || c.created_by === eu), ...d.extras.filter(x => x.user_id === eu)];
+export function bolsosDe(d: Pick<DadosDinheiro, 'gastos' | 'contas' | 'extras'> & Partial<Pick<DadosDinheiro, 'idas'>>, eu: string): string[] {
+  const xs = [...d.gastos.filter(x => x.user_id === eu), ...d.contas.filter(c => !c.created_by || c.created_by === eu), ...d.extras.filter(x => x.user_id === eu), ...(d.idas ?? []).filter(p => p.created_by === eu)];
   return [...new Set(xs.map(bolsoDe).filter(b => b && b !== BOLSO_CASA))].sort((a, b) => a.localeCompare(b));
 }
 /* a marca na linha do que não é da casa: o nome do bolso criado; sem ele, "só eu" (morando sozinho(a), "pessoal") */
 export const marcaDoBolso = (x: ComBolso, sozinho: boolean) => (bolsoDe(x) === BOLSO_CASA ? '' : bolsoDe(x) || (sozinho ? 'pessoal' : 'só eu'));
+/* as compras do mercado na vista: Casa e Tudo, as da casa (e, em Tudo, as suas de outro bolso); Pessoal, só as suas de outro bolso */
+export const idasDaVista = (d: Pick<DadosDinheiro, 'idas'>, vista: Vista, eu: string) =>
+  d.idas.filter(p => (vista === 'casa' ? !p.private : vista === 'eu' ? !!p.private && p.created_by === eu : !p.private || p.created_by === eu));
 /* Pessoal sem os bolsos criados (Empresa…), que têm a ficha deles */
 export function semBolsosCriados(d: DadosDinheiro): DadosDinheiro {
   const fora = (x: ComBolso) => !!x.private && !!bolsoDe(x);
-  return { ...d, contas: d.contas.filter(c => !fora(c)), gastos: d.gastos.filter(x => !fora(x)), extras: d.extras.filter(x => !fora(x)) };
+  return { ...d, contas: d.contas.filter(c => !fora(c)), gastos: d.gastos.filter(x => !fora(x)), extras: d.extras.filter(x => !fora(x)), idas: d.idas.filter(p => !fora(p)) };
 }
 /* quem mora sozinho(a): o novo gasto vem da Casa quando o tipo é da casa, senão Pessoal; a pessoa troca na linha */
 const TIPOS_DA_CASA = ['Mercado', '🏠 Casa', '🐶 Pet', 'Moradia', 'Energia', 'Água', 'Internet'];
@@ -84,7 +87,7 @@ export function dadosDoBolso(d: DadosDinheiro, b: string, eu: string, livre?: nu
     extras: d.extras.filter(x => x.user_id === eu && no(x)),
     rendas: b === BOLSO_PESSOAL && livre != null ? [{ user_id: eu, amount: centavos(Math.max(0, livre)), shared: true, currency: null, months: null }] : [],
     aportes: [],
-    idas: [],
+    idas: d.idas.filter(p => p.created_by === eu && no(p)),
     carros: b === BOLSO_PESSOAL ? d.carros.filter(c => !!c.private) : [],
     membros: d.membros.filter(m => m.user_id === eu),
   };
@@ -212,7 +215,7 @@ export function mesDinheiro(d: DadosDinheiro, k: string, eu: string, hoje: strin
   const lista = contasDoMes(d.contas, k, d.pagamentos, vista);
   const pgs = lista.map(c => pagamentoDe(c, k, d.pagamentos));
   const vals = lista.map((c, i): Valor => (real && !pgs[i] ? { v: 0, est: false, nada: true } : valorDoMes(c, k, d.pagamentos, d.gastos, hoje, q)));
-  const idas = vista === 'eu' ? [] : comprasDoMes(d.idas, k); // o mercado é da casa
+  const idas = comprasDoMes(idasDaVista(d, vista, eu), k); // o mercado é da casa; a compra de outro bolso, de quem comprou
   const car = carroNoMes(d.carros, d.abastecimentos, d.itensCarro, k, carroVale(vista));
   const carroVenc = real ? [] : carroVence(d.carros, d.abastecimentos, d.itensCarro, k, hoje, carroVale(vista));
   const carroPrev = centavos(carroVenc.reduce((s, x) => s + valorDoItem(x.it), 0)), carro = centavos(car.v + carroPrev);
@@ -284,7 +287,9 @@ export type Mes = ReturnType<typeof mesDinheiro>;
 export function totalDoMes(d: DadosDinheiro, k: string, eu: string, hoje: string, vista: Vista = 'tudo') {
   const agora = mesChave(deYmd(hoje)), passou = k < agora;
   const M = mesDinheiro(d, k, eu, hoje, passou, vista); // no mês que passou, a conta sem lançamento não conta
-  const mk = passou || vista === 'eu' ? M.mercado : Math.max(M.mercado, somaIdas(comprasDoMes(d.idas, agora)), somaIdas(comprasDoMes(d.idas, somarMeses(agora, -1))));
+  // o previsto do mercado: só o mercado da casa (a compra de outro bolso não se repete todo mês)
+  const casaIdas = d.idas.filter(p => !p.private);
+  const mk = passou || vista === 'eu' ? M.mercado : Math.max(M.mercado, somaIdas(comprasDoMes(casaIdas, agora)), somaIdas(comprasDoMes(casaIdas, somarMeses(agora, -1))));
   const dif = centavos(mk - M.mercado);
   // para onde foi (gcats): os tipos com o mercado previsto e sem o Guardar, que não é gasto
   const tipos = { ...M.tipos };
@@ -358,7 +363,7 @@ export function quemDeve(d: DadosDinheiro, k: string, hoje: string) {
   }
   if (d.dividirMercado && resp.length > 1)
     for (const p of d.idas) {
-      if (p.purchased_on < ini || p.purchased_on >= fim || !(Number(p.total) > 0)) continue;
+      if (p.private || p.purchased_on < ini || p.purchased_on >= fim || !(Number(p.total) > 0)) continue;
       const parte = centavos(Number(p.total) / resp.length);
       resp.forEach(m => m.user_id !== p.created_by && (add(m.user_id, -parte), add(p.created_by, parte)));
     }

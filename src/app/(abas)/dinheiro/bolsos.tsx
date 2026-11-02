@@ -28,6 +28,7 @@ export default function PaginaBolsos() {
     d.gastos.filter(x => x.user_id === euU).forEach(add);
     d.contas.filter(c => !c.created_by || c.created_by === euU).forEach(add);
     d.extras.filter(x => x.user_id === euU).forEach(add);
+    d.idas.filter(x => x.created_by === euU && x.private).forEach(add); // a compra da casa é de todos: conta só a de outro bolso
     return t;
   }, [d, euU]);
   const [aberto, setAberto] = useState<string | null>(null);

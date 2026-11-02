@@ -3,6 +3,8 @@
    que grava a compra pela mesma função do banco que o PWA usa (finish_purchase): ela aparece no Histórico dos dois.
    No fim da lista, "Pegou algo fora da lista?" põe direto no carrinho; no carrinho, − e + mudam a quantidade (e o total).
    Ao finalizar, o resumo: o que ficou mais caro ou mais barato, a economia e os pontos da ida. */
+import { GrupoBolso } from '@/components/dinheiro/Bolso';
+import { BOLSO_CASA } from '@/dados/regras/dinheiro';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -242,9 +244,10 @@ function Finalizar({ lojaInicial, total, estimado, itens, faltam, aoPreco, aoTer
   };
   const [loja, setLoja] = useState(lojaInicial ?? dados.mercado.loja ?? dados.idas[0]?.store ?? '');
   const [quando, setQuando] = useState<'hoje' | 'ontem'>('hoje');
+  const [bolso, setBolso] = useState<string>(BOLSO_CASA);
   const lojas = lojasDasCompras(dados.idas).map(l => l.nome).slice(0, 5);
   const terminar = () => {
-    const ida = finalizar(loja, quando === 'hoje' ? hojeStr() : somarDias(hojeStr(), -1));
+    const ida = finalizar(loja, quando === 'hoje' ? hojeStr() : somarDias(hojeStr(), -1), bolso);
     if (!ida) return;
     aoTerminar(ida);
   };
@@ -277,6 +280,7 @@ function Finalizar({ lojaInicial, total, estimado, itens, faltam, aoPreco, aoTer
           aoMudar={setQuando}
         />
       </View>
+      <GrupoBolso valor={bolso} aoMudar={setBolso} className="-mt-2 mb-6" />
       <Botao titulo="Finalizar compra" onPress={terminar} />
       <Botao titulo="Tem a nota fiscal? Ler o QR" tipo="texto" icone={Receipt} className="mt-2" onPress={() => aoNota(loja)} />
       <Texto estilo="detalhe" tom="suave" className="mt-2 px-2 text-center">

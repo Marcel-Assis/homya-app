@@ -76,3 +76,15 @@ test('Análises › Por bolso: cada bolso com o que saiu, e a soma dá o Tudo', 
   expect(P.map(x => x.nome)).toEqual(['Casa', 'Empresa', 'Viagem', 'Pessoal']);
   expect(P.reduce((s, x) => s + x.v, 0)).toBeCloseTo(totalDoMes(d, OUT, EU, H).saiu, 2);
 });
+
+test('compras: a do mercado da casa fica na Casa; a de outro bolso sai dela e entra no bolso, sem entrar no previsto do mercado', () => {
+  const ida = (id: string, total: number, o = {}) => ({ id, purchased_on: '2026-10-12', store: null, total, item_count: 1, priced_count: 1, created_by: EU, ...o });
+  const dc = { ...d, idas: [ida('casa', 300), ida('emp', 80, B('Empresa')), ida('minha', 40, { private: true, pocket: null })] };
+  expect(mesDinheiro(dc, OUT, EU, H, false, 'casa').mercado).toBe(300);
+  expect(mesDinheiro(dadosDoBolso(dc, 'Empresa', EU), OUT, EU, H).mercado).toBe(80);
+  expect(mesDinheiro(dadosDoBolso(dc, '', EU), OUT, EU, H).mercado).toBe(40);
+  expect(mesDinheiro(dc, OUT, EU, H).mercado).toBe(420);
+  expect(bolsosDe(dc, EU)).toEqual(['Empresa', 'Viagem']);
+  const P = porBolso(dc, OUT, EU, H);
+  expect(P.reduce((s, x) => s + x.v, 0)).toBeCloseTo(totalDoMes(dc, OUT, EU, H).saiu, 2);
+});

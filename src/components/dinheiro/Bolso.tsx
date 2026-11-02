@@ -4,7 +4,9 @@
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { Wallet } from 'lucide-react-native';
-import { Botao, Campo, Escolha } from '@/components/ui';
+import { Botao, Campo, Escolha, Grupo } from '@/components/ui';
+import { useDadosDinheiro } from '@/dados/dinheiro';
+import { useDados } from '@/dados/dados';
 import { BOLSO_CASA, BOLSO_PESSOAL, bolsosDe, dadosDoBolso, nomeDoBolso, semBolsosCriados, totalDoMes, type DadosDinheiro, type Vista } from '@/dados/regras/dinheiro';
 
 const NOVO = '+novo';
@@ -94,4 +96,23 @@ export function useFiltroDeBolso(d0: DadosDinheiro, eu: string, varios: boolean,
   const filtro = bolso != null ? `b:${bolso}` : vista;
   const mudar = (v: string) => (v.startsWith('b:') ? setBolso(v.slice(2)) : (setBolso(null), setVista(v as Vista)));
   return { d, vista, bolso, bolsos, filtros, filtro, mudar, setVista };
+}
+
+/* a linha Bolso sozinha num grupo, para as compras (Registrar compra e Finalizar do Mercado): vem em Casa; a frase abre com ela */
+export function GrupoBolso({ valor, aoMudar, className }: { valor: string; aoMudar: (b: string) => void; className?: string }) {
+  const { dados, eu } = useDados();
+  const dd = useDadosDinheiro();
+  const bolsos = useMemo(() => bolsosDe(dd, eu ?? ''), [dd, eu]);
+  const [aberta, setAberta] = useState(false);
+  const sozinho = dados.membros.length < 2;
+  const nota = !aberta
+    ? undefined
+    : valor === BOLSO_CASA
+      ? sozinho ? 'Entra no mercado da casa, em Dinheiro.' : 'Entra no mercado da casa. Todos da casa veem.'
+      : `Entra no bolso ${nomeDoBolso(valor)}, fora do mercado da casa.${sozinho ? '' : ' Só você vê a compra no Histórico.'}`;
+  return (
+    <Grupo nota={nota} className={className}>
+      <EscolhaBolso valor={valor} bolsos={bolsos} aoMudar={aoMudar} aberta={aberta} aoAbrir={() => setAberta(x => !x)} aoFechar={() => setAberta(false)} />
+    </Grupo>
+  );
 }
