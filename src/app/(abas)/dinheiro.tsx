@@ -3,7 +3,7 @@
    blocos: a sobra prevista (o saldo previsto do mês; sem renda, as contas do mês) e o que saiu, e os atalhos editáveis (Análises · Extrato ·
    Plano · Mercado · Gastos · Carro, com Editar no fim; Gus 02/11). Depois, o que precisa de ação: A pagar (o círculo paga, com Desfazer; o nome abre a conta),
    as Pagas recolhidas no fim, o que entrou (a renda), Guardar e quitar e, morando junto, os Acertos (quem deve a quem, com o Pix).
-   Morando junto, o filtro Seu · Da casa · Tudo (abre no Seu, como o homya.app). As contas são as mesmas do homya.app (js/bills.js). */
+   Os bolsos: Pessoal · Casa · os que a pessoa cria · Tudo (morando junto, abre no Pessoal; sozinho(a), no Tudo). As contas são as mesmas do homya.app (js/bills.js). */
 import { PreviaDaSecao, useComoFunciona } from '@/components/previas/Previas';
 import { MontarMes } from '@/components/dinheiro/MontarMes';
 import { useEffect, useMemo, useState } from 'react';
@@ -11,7 +11,7 @@ import { Pressable, View } from 'react-native';
 import { COR_DO_ASSUNTO } from '@/tema/tokens';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
-import { ArrowUpRight, Car, ListChecks, ChartColumn, Check, ChevronRight, Coins, FileText, House, PieChart, PiggyBank, Plus, Receipt, Repeat, ShoppingBag, ShoppingCart, Target, Trash2, Wallet, X, FilePlus, type LucideIcon } from 'lucide-react-native';
+import { ArrowUpRight, Car, Layers, ListChecks, ChartColumn, Check, ChevronRight, Coins, FileText, House, PieChart, PiggyBank, Plus, Receipt, Repeat, ShoppingBag, ShoppingCart, Target, Trash2, Wallet, X, FilePlus, type LucideIcon } from 'lucide-react-native';
 
 import { GrupoGuardar, JanelaObjetivo } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
@@ -20,6 +20,7 @@ import { Tela } from '@/components/ui/Tela';
 import { AtalhosEditaveis } from '@/components/comum/AtalhosEditaveis';
 import { ATALHOS_DO_DINHEIRO, atalhosDoDinheiro, type AtalhoDoDinheiro } from '@/dados/regras/atalhos';
 import { JanelaSobra } from '@/components/dinheiro/Sobra';
+import { useFiltroDeBolso } from '@/components/dinheiro/Bolso';
 import { assinaturasNosGastos } from '@/dados/regras/assinaturas';
 import { nomeNoPlano } from '@/components/dinheiro/Plano';
 import { iconeDoTipo } from '@/components/dinheiro/tipos';
@@ -29,7 +30,7 @@ import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { useOrdem } from '@/dados/ordem';
 import { carroDe, valorDoItem, type ItemCarro } from '@/dados/regras/carro';
-import { aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, fixoEm, linhaDaConta, MOEDAS, paga, pagaNumToque, pagasDoMes, quemDeve, totalDoMes, type Extra, type Valor, type Vista } from '@/dados/regras/dinheiro';
+import { aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, fixoEm, linhaDaConta, MOEDAS, paga, pagaNumToque, pagasDoMes, quemDeve, totalDoMes, marcaDoBolso, type Extra, type Valor, type Vista } from '@/dados/regras/dinheiro';
 import { limiteEstado, limiteTxt, planoDoMes } from '@/dados/regras/plano';
 import { textoVenceu, type Conta, type Pagamento } from '@/dados/regras/hoje';
 import { brl, diasNoMes, hojeStr, mesChave, nomeMes, somarDias, somarMeses } from '@/lib/datas';
@@ -38,17 +39,19 @@ const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : vari
 const CONTAS_COMECO = ['Aluguel', 'Luz', 'Internet', 'Celular'];
 const Maiuscula = (s: string) => s[0].toUpperCase() + s.slice(1);
 type Linha = { c: Conta; k: string; a: Valor; p?: Pagamento; falta?: number };
-const VISTAS: [Vista, string][] = [
-  ['eu', 'Seu'],
-  ['casa', 'Da casa'],
-  ['tudo', 'Tudo'],
-];
+
+/* "contas, gastos e mercado": as partes que entraram, com o "e" antes da última */
+const juntar = (xs: string[]) => {
+  const l = xs.filter(Boolean);
+  return l.length < 2 ? (l[0] ?? '') : `${l.slice(0, -1).join(', ')} e ${l[l.length - 1]}`;
+};
 
 /* os ícones das fichas do alto (Atalhos do Dinheiro) */
 const ICONES_DO_DINHEIRO: Record<AtalhoDoDinheiro, LucideIcon> = {
   analises: ChartColumn,
   extrato: FileText,
   plano: PieChart,
+  bolsos: Layers,
   mercado: ShoppingCart,
   gastos: Receipt,
   carro: Car,
@@ -61,7 +64,7 @@ const ICONES_DO_DINHEIRO: Record<AtalhoDoDinheiro, LucideIcon> = {
 
 export default function Dinheiro() {
   const { dados, eu, carregando, casaId } = useDados();
-  const d = useDadosDinheiro();
+  const d0 = useDadosDinheiro();
   const { pagarMes, despagar, acertar, dividirMercado, tirarConta } = useDinheiro();
   const aviso = useAviso();
   const router = useRouter();
@@ -96,14 +99,15 @@ export default function Dinheiro() {
   const [carroItem, setCarroItem] = useState<ItemCarro | null>(null);
   const [objetivo, setObjetivo] = useState<{ id: string } | { novo: true } | null>(null);
   const [acerto, setAcerto] = useState<{ id: string; copiou: boolean } | null>(null);
-  const [vistaSel, setVista] = useState<Vista>('eu');
   const [entrada, setEntrada] = useState<{ x: Extra | null } | null>(null);
   const [ordenando, setOrdenando] = useState(false);
   const ordem = useOrdem('bills');
-  const varios = dados.membros.length > 1,
-    vista: Vista = varios ? vistaSel : 'tudo';
-  const euU = eu ?? '',
-    eus = dados.membros.find(m => m.user_id === eu),
+  const varios = dados.membros.length > 1;
+  const euU = eu ?? '';
+  // o filtro dos bolsos (Pessoal · Casa · os criados · Tudo), o mesmo das Análises
+  const { d, vista, bolso, bolsos, filtros, filtro, mudar: mudarBolsoAberto } = useFiltroDeBolso(d0, euU, varios, k, hoje, 'eu');
+  const mudarFiltro = (v: string) => (mudarBolsoAberto(v), setAcerto(null));
+  const eus = dados.membros.find(m => m.user_id === eu),
     dep = eus?.role === 'dependent';
 
   const T = useMemo(() => totalDoMes(d, k, euU, hoje, vista), [d, k, euU, hoje, vista]);
@@ -286,15 +290,16 @@ export default function Dinheiro() {
   return (
     <Tela titulo="Dinheiro" contexto={dados.casa.nome || undefined} ajuda={comoFunciona.abrir}>
       <PreviaDaSecao secao="dinheiro" controle={comoFunciona} acao={() => setMontar(true)} />
-      {/* o mês: anterior e próximo; as setas encostam na margem, alinhadas ao título e às fichas (Gus 01/11) */}
-      <View className="-mx-3 mb-3 flex-row items-center justify-between">
+      {/* o mês: as setas junto do nome, no centro (Gus 02/11: as setas nas pontas não alinhavam com as fichas); depois os bolsos
+         numa linha só, que rola para o lado, e a capa: 8 entre o mês e as fichas, 16 até a capa (a régua de espaço) */}
+      <View className="mb-1 flex-row items-center justify-center">
         <SetaMesAnterior trancado={!!histDesde && k === histDesde} pode={k !== histDesde} aoTocar={() => setK(somarMeses(k, -1))} />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Voltar ao mês de hoje"
           disabled={k === agora}
           onPress={() => setK(agora)}
-          className="min-h-toque justify-center px-3">
+          className="min-h-toque min-w-[150px] items-center justify-center px-2">
           <Texto className="font-semi">{`${Maiuscula(mes)} ${k.slice(0, 4)}`}</Texto>
         </Pressable>
         <Pressable
@@ -307,15 +312,15 @@ export default function Dinheiro() {
         </Pressable>
       </View>
 
-      {/* morando junto: Seu · Da casa · Tudo */}
-      {varios ? (
-        <View className="mb-4">
-          <FiltroFichas rotulo="O que mostrar" opcoes={VISTAS} valor={vista} aoMudar={v => (setVista(v), setAcerto(null))} />
+      {/* Pessoal · Casa · os bolsos criados (Empresa…) · Tudo */}
+      {filtros.length > 2 ? (
+        <View className="mb-2.5">
+          <FiltroFichas rotulo="O que mostrar" opcoes={filtros} valor={filtro} aoMudar={mudarFiltro} rolar />
         </View>
       ) : null}
 
       {/* trocar a vista ou o mês: o que vem abaixo entra num fade curto */}
-      <Troca chave={`${k}-${vista}`}>
+      <Troca chave={`${k}-${filtro}`}>
         {/* 1. O número que decide */}
         <Capa className="mb-2.5" rotulo={capa.rotulo}>
           {capa.numero ? (
@@ -384,11 +389,7 @@ export default function Dinheiro() {
                   ? M.parteCasa
                     ? 'sua parte da casa e seus gastos'
                     : 'contas e gastos'
-                  : M.carro
-                    ? 'contas, mercado e carro'
-                    : M.gastos
-                      ? 'contas, gastos e mercado'
-                      : 'contas e mercado'
+                  : juntar(['contas', M.gastos ? 'gastos' : '', M.mercado || T.mercadoPrevisto ? 'mercado' : '', M.carro ? 'carro' : ''])
               }
             />
           </Cartoes>
@@ -399,7 +400,7 @@ export default function Dinheiro() {
         <AtalhosEditaveis
           titulo="Atalhos do Dinheiro"
           secao={ATALHOS_DO_DINHEIRO}
-          existem={atalhosDoDinheiro({ vista, carro: !!carro, dep: !!dep })}
+          existem={atalhosDoDinheiro({ vista, carro: !!carro, dep: !!dep, bolsos: bolsos.length > 0 })}
           icones={ICONES_DO_DINHEIRO}
           valores={{
             mercado: M.mercado ? brl(M.mercado) : undefined,
@@ -408,9 +409,10 @@ export default function Dinheiro() {
             renda: M.renda - M.extra ? brl(Math.round((M.renda - M.extra) * 100) / 100) : undefined,
           }}
           aoTocar={x => {
-            if (x === 'analises') router.navigate({ pathname: '/analises', params: { k, vista } });
+            if (x === 'analises') router.navigate({ pathname: '/analises', params: { k, vista, ...(bolso != null ? { bolso } : {}) } });
             else if (x === 'extrato') abrirGastos(M.renda > 0 ? 'entrou' : undefined);
             else if (x === 'plano') router.navigate({ pathname: '/plano', params: { k, vista } });
+            else if (x === 'bolsos') router.navigate('/dinheiro/bolsos');
             else if (x === 'mercado') router.navigate('/historico');
             else if (x === 'gastos') abrirGastos();
             else if (x === 'carro') router.navigate('/carro');
@@ -483,7 +485,7 @@ export default function Dinheiro() {
               icone={House}
               detalhe={M.parteCasa.poe ? 'o que você põe na casa' : 'o que você pagou'}
               valor={brl(M.parteCasa.v)}
-              aoTocar={() => setVista('tudo')}
+              aoTocar={() => mudarBolsoAberto('tudo')}
               rotuloAcessivel={`Sua parte da casa: ${brl(M.parteCasa.v)}, ver as contas da casa`}
             />
           </Grupo>
@@ -583,7 +585,7 @@ export default function Dinheiro() {
                 key={x.id}
                 titulo={x.title}
                 icone={Coins}
-                detalhe={[x.recurring ? 'todo mês' : 'só este mês', x.private ? 'só eu' : x.user_id !== eu ? nome(x.user_id) : ''].filter(Boolean).join(' · ')}
+                detalhe={[x.recurring ? 'todo mês' : 'só este mês', x.private ? marcaDoBolso(x, !varios) : x.user_id !== eu ? nome(x.user_id) : ''].filter(Boolean).join(' · ')}
                 valor={v == null ? `${MOEDAS[x.currency ?? ''] ?? ''} ${Number(x.amount).toFixed(2).replace('.', ',')}` : `+ ${brl(v)}`}
                 aoTocar={x.user_id === eu && !dep ? () => setEntrada({ x }) : undefined}
               />
@@ -643,7 +645,7 @@ export default function Dinheiro() {
         aoFechar={() => setSobra(false)}
         aoExtrato={() => (setSobra(false), abrirGastos())}
       />
-      <JanelaEntrada alvo={entrada} mes={k} vista={vista} aoFechar={() => setEntrada(null)} />
+      <JanelaEntrada alvo={entrada} mes={k} vista={vista} bolso={bolso} aoFechar={() => setEntrada(null)} />
       <JanelaPix aberta={pix} aoFechar={() => setPix(false)} />
       <JanelaCarroFeito item={carroItem} aoFechar={() => setCarroItem(null)} />
       <JanelaObjetivo alvo={objetivo} vista={vista} aoFechar={() => setObjetivo(null)} />

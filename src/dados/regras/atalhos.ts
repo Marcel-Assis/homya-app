@@ -34,13 +34,14 @@ export function comOrdemNaSecao<K extends string>(c: Tela, s: Secao<K>, ks: K[],
 }
 
 /* Dinheiro: Análises, Extrato e Plano (os de antes) e o Dia a dia (Mercado, Gastos, Carro), que deixou de ser um grupo de linhas */
-export type AtalhoDoDinheiro = 'analises' | 'extrato' | 'plano' | 'mercado' | 'gastos' | 'carro' | 'renda' | 'novogasto' | 'novaconta' | 'compras' | 'metas';
+export type AtalhoDoDinheiro = 'analises' | 'extrato' | 'plano' | 'bolsos' | 'mercado' | 'gastos' | 'carro' | 'renda' | 'novogasto' | 'novaconta' | 'compras' | 'metas';
 export const ATALHOS_DO_DINHEIRO: Secao<AtalhoDoDinheiro> = {
   prefixo: 'd_',
   defs: [
     ['analises', 'Análises', true],
     ['extrato', 'Extrato', true],
     ['plano', 'Plano', true],
+    ['bolsos', 'Bolsos', true],
     ['mercado', 'Mercado', true],
     ['gastos', 'Gastos', true],
     ['carro', 'Carro', true],
@@ -54,8 +55,9 @@ export const ATALHOS_DO_DINHEIRO: Secao<AtalhoDoDinheiro> = {
 
 /* os que fazem sentido agora: o Mercado é da casa (fora do Seu), o Carro some na visão Da casa sem carro e para dependente,
    e o dependente não cria conta nem gasto */
-export function atalhosDoDinheiro(o: { vista: 'eu' | 'casa' | 'tudo'; carro: boolean; dep: boolean }): AtalhoDoDinheiro[] {
+export function atalhosDoDinheiro(o: { vista: 'eu' | 'casa' | 'tudo'; carro: boolean; dep: boolean; bolsos?: boolean }): AtalhoDoDinheiro[] {
   const fora = new Set<AtalhoDoDinheiro>();
+  if (!o.bolsos) fora.add('bolsos'); // Bolsos só aparece depois do primeiro bolso criado (Empresa…); antes, nasce ao anotar
   if (o.vista === 'eu') fora.add('mercado');
   if (!o.carro && (o.vista === 'casa' || o.dep)) fora.add('carro');
   if (o.dep) (fora.add('novogasto'), fora.add('novaconta'), fora.add('renda'));

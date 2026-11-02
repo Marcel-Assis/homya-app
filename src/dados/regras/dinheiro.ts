@@ -12,9 +12,9 @@ import { centavos, ehDividida, emReal, MOEDAS, partesDaConta, partesPagas } from
 export { centavos, ehDividida, emReal, MOEDAS, partesDaConta, partesPagas, type ParteDe } from './partes';
 
 export type Renda = { user_id: string; amount: number; shared: boolean; currency: string | null; months: Record<string, number> | null };
-export type Extra = { id: string; user_id: string; title: string; amount: number; currency: string | null; month: string; recurring: boolean; private: boolean; created_at?: string };
+export type Extra = { id: string; user_id: string; title: string; amount: number; currency: string | null; month: string; recurring: boolean; private: boolean; pocket?: string | null; created_at?: string };
 export type Gasto = {
-  id: string; user_id: string; title: string; amount: number; category: string | null; day: string; private: boolean; bill_id: string | null; created_at?: string;
+  id: string; user_id: string; title: string; amount: number; category: string | null; day: string; private: boolean; pocket?: string | null; bill_id: string | null; created_at?: string;
   split?: boolean | null; split_parts?: { m?: string; t?: number; p?: { u?: string | null; n?: string; v: number }[] } | null;
   review?: Revisao | null;
 };
@@ -47,6 +47,51 @@ export type DadosDinheiro = {
   /* o mercado entra no acerto (households.money_plan.mk) */
   dividirMercado: boolean;
 };
+
+/* ---------- bolsos: de qual bolso é o gasto, a conta ou a entrada ----------
+   Casa (private falso: a casa vê), Pessoal (private, sem pocket) e os que a pessoa cria, como Empresa ou Viagem
+   (private com pocket: só ela vê). O bolso fica no próprio item (pocket, v172); a lista dos bolsos é a dos que a pessoa usa. */
+export const BOLSO_CASA = 'casa';
+export const BOLSO_PESSOAL = '';
+type ComBolso = { private?: boolean | null; pocket?: string | null };
+export const bolsoDe = (x: ComBolso) => (!x.private ? BOLSO_CASA : (x.pocket || '').trim());
+export const nomeDoBolso = (b: string) => (b === BOLSO_CASA ? 'Casa' : b || 'Pessoal');
+export const bolsoParaGravar = (b: string) => ({ private: b !== BOLSO_CASA, pocket: b === BOLSO_CASA || !b ? null : b.trim().slice(0, 30) });
+/* os bolsos criados pela pessoa, na ordem do nome (os seus itens; o "só eu" dos outros o banco não entrega) */
+export function bolsosDe(d: Pick<DadosDinheiro, 'gastos' | 'contas' | 'extras'> & Partial<Pick<DadosDinheiro, 'idas'>>, eu: string): string[] {
+  const xs = [...d.gastos.filter(x => x.user_id === eu), ...d.contas.filter(c => !c.created_by || c.created_by === eu), ...d.extras.filter(x => x.user_id === eu), ...(d.idas ?? []).filter(p => p.created_by === eu)];
+  return [...new Set(xs.map(bolsoDe).filter(b => b && b !== BOLSO_CASA))].sort((a, b) => a.localeCompare(b));
+}
+/* a marca na linha do que não é da casa: o nome do bolso criado; sem ele, "só eu" (morando sozinho(a), "pessoal") */
+export const marcaDoBolso = (x: ComBolso, sozinho: boolean) => (bolsoDe(x) === BOLSO_CASA ? '' : bolsoDe(x) || (sozinho ? 'pessoal' : 'só eu'));
+/* as compras do mercado na vista: Casa e Tudo, as da casa (e, em Tudo, as suas de outro bolso); Pessoal, só as suas de outro bolso */
+export const idasDaVista = (d: Pick<DadosDinheiro, 'idas'>, vista: Vista, eu: string) =>
+  d.idas.filter(p => (vista === 'casa' ? !p.private : vista === 'eu' ? !!p.private && p.created_by === eu : !p.private || p.created_by === eu));
+/* Pessoal sem os bolsos criados (Empresa…), que têm a ficha deles */
+export function semBolsosCriados(d: DadosDinheiro): DadosDinheiro {
+  const fora = (x: ComBolso) => !!x.private && !!bolsoDe(x);
+  return { ...d, contas: d.contas.filter(c => !fora(c)), gastos: d.gastos.filter(x => !fora(x)), extras: d.extras.filter(x => !fora(x)), idas: d.idas.filter(p => !fora(p)) };
+}
+/* quem mora sozinho(a): o novo gasto vem da Casa quando o tipo é da casa, senão Pessoal; a pessoa troca na linha */
+const TIPOS_DA_CASA = ['Mercado', '🏠 Casa', '🐶 Pet', 'Moradia', 'Energia', 'Água', 'Internet'];
+export const bolsoSugerido = (tipo: string | null | undefined) => (TIPOS_DA_CASA.includes(tipo ?? '') ? BOLSO_CASA : BOLSO_PESSOAL);
+/* o recorte de um bolso só seu (Pessoal ou um criado): as contas, os gastos e as entradas dele, sem mercado, carro nem renda da casa.
+   Num bolso criado, a renda é só o que entrou nele. Em Pessoal, a renda é a que sobra depois da Casa (livre, que a tela
+   calcula com a vista Casa do mês): assim a sobra do Pessoal não conta duas vezes o dinheiro que pagou a casa */
+export function dadosDoBolso(d: DadosDinheiro, b: string, eu: string, livre?: number): DadosDinheiro {
+  const no = (x: ComBolso) => !!x.private && bolsoDe(x) === b;
+  return {
+    ...d,
+    contas: d.contas.filter(no),
+    gastos: d.gastos.filter(x => x.user_id === eu && no(x)),
+    extras: d.extras.filter(x => x.user_id === eu && no(x)),
+    rendas: b === BOLSO_PESSOAL && livre != null ? [{ user_id: eu, amount: centavos(Math.max(0, livre)), shared: true, currency: null, months: null }] : [],
+    aportes: [],
+    idas: d.idas.filter(p => p.created_by === eu && no(p)),
+    carros: b === BOLSO_PESSOAL ? d.carros.filter(c => !!c.private) : [],
+    membros: d.membros.filter(m => m.user_id === eu),
+  };
+}
 
 export const paga = (p?: Pagamento) => !!p && p.paid !== false;
 export const pagamentoDe = (c: Conta, k: string, ps: Pagamento[]) => ps.find(p => p.bill_id === c.id && String(p.month).slice(0, 10) === k);
@@ -170,7 +215,7 @@ export function mesDinheiro(d: DadosDinheiro, k: string, eu: string, hoje: strin
   const lista = contasDoMes(d.contas, k, d.pagamentos, vista);
   const pgs = lista.map(c => pagamentoDe(c, k, d.pagamentos));
   const vals = lista.map((c, i): Valor => (real && !pgs[i] ? { v: 0, est: false, nada: true } : valorDoMes(c, k, d.pagamentos, d.gastos, hoje, q)));
-  const idas = vista === 'eu' ? [] : comprasDoMes(d.idas, k); // o mercado é da casa
+  const idas = comprasDoMes(idasDaVista(d, vista, eu), k); // o mercado é da casa; a compra de outro bolso, de quem comprou
   const car = carroNoMes(d.carros, d.abastecimentos, d.itensCarro, k, carroVale(vista));
   const carroVenc = real ? [] : carroVence(d.carros, d.abastecimentos, d.itensCarro, k, hoje, carroVale(vista));
   const carroPrev = centavos(carroVenc.reduce((s, x) => s + valorDoItem(x.it), 0)), carro = centavos(car.v + carroPrev);
@@ -242,7 +287,9 @@ export type Mes = ReturnType<typeof mesDinheiro>;
 export function totalDoMes(d: DadosDinheiro, k: string, eu: string, hoje: string, vista: Vista = 'tudo') {
   const agora = mesChave(deYmd(hoje)), passou = k < agora;
   const M = mesDinheiro(d, k, eu, hoje, passou, vista); // no mês que passou, a conta sem lançamento não conta
-  const mk = passou || vista === 'eu' ? M.mercado : Math.max(M.mercado, somaIdas(comprasDoMes(d.idas, agora)), somaIdas(comprasDoMes(d.idas, somarMeses(agora, -1))));
+  // o previsto do mercado: só o mercado da casa (a compra de outro bolso não se repete todo mês)
+  const casaIdas = d.idas.filter(p => !p.private);
+  const mk = passou || vista === 'eu' ? M.mercado : Math.max(M.mercado, somaIdas(comprasDoMes(casaIdas, agora)), somaIdas(comprasDoMes(casaIdas, somarMeses(agora, -1))));
   const dif = centavos(mk - M.mercado);
   // para onde foi (gcats): os tipos com o mercado previsto e sem o Guardar, que não é gasto
   const tipos = { ...M.tipos };
@@ -316,7 +363,7 @@ export function quemDeve(d: DadosDinheiro, k: string, hoje: string) {
   }
   if (d.dividirMercado && resp.length > 1)
     for (const p of d.idas) {
-      if (p.purchased_on < ini || p.purchased_on >= fim || !(Number(p.total) > 0)) continue;
+      if (p.private || p.purchased_on < ini || p.purchased_on >= fim || !(Number(p.total) > 0)) continue;
       const parte = centavos(Number(p.total) / resp.length);
       resp.forEach(m => m.user_id !== p.created_by && (add(m.user_id, -parte), add(p.created_by, parte)));
     }
@@ -353,7 +400,7 @@ export function linhaDaConta(c: ContaDin, k: string, a: Valor, p: Pagamento | un
       : venc === hoje ? 'vence hoje' : venc === somarDias(hoje, 1) ? 'vence amanhã' : `vence dia ${dia}`;
   const quem = !paga(p) && c.assigned_to && !c.private && membros.some(m => m.user_id === c.assigned_to) ? (c.assigned_to === eu ? 'para você' : `${nome(c.assigned_to)} paga`) : '';
   const mais = paga(p) ? '' : ehDividida(c) ? 'dividida' : quem || (c.installments ? `parcela ${parcelaNo(c, k)}/${c.installments}` : !c.recurring ? 'só este mês' : c.yearly ? 'todo ano' : a.nada && c.variable ? 'valor quando chegar' : a.fatura ? `${a.fatura} ${a.fatura === 1 ? 'gasto' : 'gastos'} na fatura` : '');
-  return { detalhe: [quando, c.private ? 'só eu' : mais].filter(Boolean), estado };
+  return { detalhe: [quando, c.private ? marcaDoBolso(c, membros.length < 2) : mais].filter(Boolean), estado };
 }
 
 /* pagar num toque só quando o valor é certo (fixo, em reais, sem divisão); o resto abre a janela de pagar */
@@ -522,4 +569,12 @@ export function sobraAberta(d: DadosDinheiro, T: ReturnType<typeof totalDoMes>, 
     soma(null, 'sai', T.mercado + M.gastos + M.carro);
   }
   return { partes, contasGastos, poe, soVoce, previsao: T.est, usadas, porMoeda };
+}
+
+/* Análises › Por bolso (Tudo): quanto saiu em cada bolso no mês. Casa pela vista Casa; Pessoal e os criados pelo recorte
+   deles; a soma dá o que saiu no Tudo (o "só eu" dos outros moradores o banco não entrega) */
+export function porBolso(d: DadosDinheiro, k: string, eu: string, hoje: string) {
+  const casa = totalDoMes(d, k, eu, hoje, 'casa').saiu;
+  const out = [{ b: BOLSO_CASA, nome: 'Casa', v: casa }, ...[BOLSO_PESSOAL, ...bolsosDe(d, eu)].map(b => ({ b, nome: nomeDoBolso(b), v: totalDoMes(dadosDoBolso(d, b, eu), k, eu, hoje).saiu }))];
+  return out.filter(x => x.v > 0.004).sort((a, b) => b.v - a.v);
 }

@@ -49,6 +49,7 @@ const SEM_MENU = new Set(['mercado']);
    botões, como o "Testar 7 dias grátis") */
 const SEM_MAIS = new Set([
   'compras',
+  'dinheiro/bolsos',
   'compras/lista/[k]',
   'casa/filmes',
   'voce',
