@@ -19,7 +19,7 @@ import {
   MIN_PRODUTOS_LOJA, buscarProdutos, direcaoDoPreco, mercadoDoMes, nomesParecidos, ondeMaisBarato, paraOndeFoi, porMedida, produtos, serieDe,
   type Compra,
 } from '@/dados/regras/compras';
-import { brl, curto, diaFalado, hojeStr, nomeMes } from '@/lib/datas';
+import { brl, diaFalado, hojeStr, nomeMes } from '@/lib/datas';
 import { gravar, ler } from '@/lib/guardado';
 import { useTema } from '@/tema/TemaProvider';
 import { degradeDe, type Cor } from '@/tema/tokens';

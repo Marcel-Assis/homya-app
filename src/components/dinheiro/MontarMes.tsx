@@ -101,7 +101,7 @@ export function MontarMes({ aberta, mes, aoFechar, aoSalvo }: { aberta: boolean;
     const soNoMes = Math.max(0, forms.length - Math.max(0, folga));
     for (const f of forms) volta.push(salvarConta(f).desfazer);
     if (vVerba) volta.push(mudarVerba(vVerba, periodo));
-    aviso(soNoMes ? `Seu mês está montado. No Grátis, ${soNoMes === 1 ? '1 conta entrou' : `${soNoMes} contas entraram`} só neste mês; no Homya Plus, todas se repetem` : 'Seu mês está montado', { desfazer: () => volta.reverse().forEach(f => f()) });
+    aviso(soNoMes ? `Seu mês está montado. No Grátis, ${soNoMes === 1 ? '1 conta entrou' : `${soNoMes} contas entraram`} só neste mês; no Homya Plus, todas se repetem` : 'Seu mês está montado', { desfazer: () => [...volta].reverse().forEach(f => f()) });
     fechar();
     if (forms.length) aoSalvo?.(forms.map(f => f.mes).sort()[0]);
   };

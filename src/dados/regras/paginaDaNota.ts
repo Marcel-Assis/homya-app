@@ -37,7 +37,7 @@ const r2 = (v: number) => Math.round(v * 100) / 100;
 const gtin = (c: string) => {
   if (!/^(\d{8}|\d{12,14})$/.test(c || '')) return null;
   const d = [...c].map(Number), ck = d.pop();
-  const sum = d.reverse().reduce((s, x, i) => s + x * (i % 2 ? 1 : 3), 0);
+  const sum = [...d].reverse().reduce((s, x, i) => s + x * (i % 2 ? 1 : 3), 0);
   return (10 - (sum % 10)) % 10 === ck ? c : null;
 };
 const dataDe = (t: string) => {

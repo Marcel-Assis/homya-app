@@ -68,7 +68,7 @@ export function useHabitos() {
       if (!eu || dia !== hojeStr()) return { n: 0, desfazer: () => {} };
       const ts = tarefasParaConcluir(tarefasDoRegistro(g, { note }, dia), dados.tarefas, eu, dia);
       const voltas = ts.map(t => concluir(t));
-      return { n: ts.length, desfazer: () => voltas.reverse().forEach(f => f()) };
+      return { n: ts.length, desfazer: () => [...voltas].reverse().forEach(f => f()) };
     },
     [eu, dados.tarefas, concluir],
   );

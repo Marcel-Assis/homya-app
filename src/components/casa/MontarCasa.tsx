@@ -115,7 +115,7 @@ export function MontarCasa({ aberta, aoFechar }: { aberta: boolean; aoFechar: ()
     }
     fechar();
     aviso(`${cols.length ? `${cols.length} ${cols.length === 1 ? 'tarefa' : 'tarefas'} na casa.` : 'Casa montada.'}${msgPremio}`, {
-      desfazer: volta.length ? () => volta.reverse().forEach(f => f()) : undefined,
+      desfazer: volta.length ? () => [...volta].reverse().forEach(f => f()) : undefined,
     });
   };
 

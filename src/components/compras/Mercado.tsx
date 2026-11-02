@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { ArrowDown, ArrowUp, ListOrdered, Repeat, Wallet } from 'lucide-react-native';
 
-import { Botao, Campo, Escolha, Fichas, Grupo, Icone, Janela, Linha, Segmentado, Texto, useAviso } from '@/components/ui';
+import { Botao, Campo, Escolha, Fichas, Grupo, Icone, Janela, Linha, Texto, useAviso } from '@/components/ui';
 import { lerHora } from '@/components/casa/Quando';
 import { useDados } from '@/dados/dados';
 import { mudarLimiteIda, useLimiteIda, useMercado } from '@/dados/mercado';

@@ -4,10 +4,9 @@
    Ao abrir uma aba, o ícone dá um pulinho e a linha de degradê cresce do meio; o + encolhe um pouco ao toque (Movimento).
    O + é um círculo no degradê da marca com o + claro e um brilho embaixo (Gus, 26/10); desde 30/10 flutua à direita, acima do
    menu, como o + do Todoist e do Gmail, e abre o Criar (o campo e todas as opções em grade). Compras mora dentro da Casa: com ela aberta, a Casa fica marcada. */
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import Animated, { ZoomIn, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 
@@ -82,24 +81,6 @@ const SEM_MAIS = new Set([
   'analises',
   'eu/semana',
 ]);
-
-function Linha() {
-  const { cores } = useTema();
-  const id = useId().replace(/:/g, '');
-  return (
-    <Animated.View entering={ZoomIn.duration(MOV.normal)} style={{ marginTop: 6 }}>
-      <Svg width={22} height={3}>
-        <Defs>
-          <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0">
-            <Stop offset="0" stopColor={cores.primary} />
-            <Stop offset="1" stopColor={cores.primary} />
-          </LinearGradient>
-        </Defs>
-        <Rect width={22} height={3} rx={1.5} fill={`url(#${id})`} />
-      </Svg>
-    </Animated.View>
-  );
-}
 
 /* o pulinho do ícone quando a aba abre (só na troca; ao abrir o app, fica parado) */
 function Pulo({ aberta, children }: { aberta: boolean; children: ReactNode }) {

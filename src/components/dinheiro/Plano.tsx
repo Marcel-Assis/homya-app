@@ -70,7 +70,6 @@ export function JanelaDivisao({ aberta, renda, soVer, aoFechar }: { aberta: bool
   );
 }
 function Divisao({ renda, soVer, aoFechar }: { renda: number; soVer: boolean; aoFechar: () => void }) {
-  const { dados } = useDados();
   const { plano: planoAtivo, gravar: gravarPlano } = usePlanoAtivo();
   const aviso = useAviso();
   const p0 = configDoPlano(planoAtivo).p,
@@ -166,7 +165,6 @@ function Divisao({ renda, soVer, aoFechar }: { renda: number; soVer: boolean; ao
 
 /* ---------- a parte de um tipo ---------- */
 export function JanelaParte({ tipo, aoFechar }: { tipo: string | null; aoFechar: () => void }) {
-  const { dados } = useDados();
   const { plano: planoAtivo, gravar: gravarPlano } = usePlanoAtivo();
   const aviso = useAviso();
   const g = tipo ? parteDoTipo(planoAtivo, tipo) : 'n';
@@ -203,7 +201,7 @@ export function JanelaLimite({ alvo, k, vista, aoFechar }: { alvo: { tipo: strin
   );
 }
 function Limite({ tipo, k, vista, aoFechar }: { tipo: string | null; k: string; vista: Vista; aoFechar: () => void }) {
-  const { dados, eu } = useDados();
+  const { eu } = useDados();
   const d = useDadosDinheiro();
   const { plano: planoAtivo, gravar: gravarPlano } = usePlanoAtivo();
   const aviso = useAviso();

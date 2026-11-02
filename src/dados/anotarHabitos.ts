@@ -63,7 +63,7 @@ export function useAnotarHabitos() {
           if (r.desfazer) voltas.push(r.desfazer);
         }
       }
-      return { desfazer: () => voltas.reverse().forEach(v => v()), n };
+      return { desfazer: () => [...voltas].reverse().forEach(v => v()), n };
     },
     [ctx, registrar, definirDia, apagarRegistro, marcar, mudarCfg],
   );

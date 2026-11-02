@@ -325,7 +325,7 @@ export function eanNorm(c: string | null | undefined) {
   if (s.length === 12) s = '0' + s;
   if (!/^(\d{8}|\d{13}|\d{14})$/.test(s)) return null;
   const d = [...s].map(Number), chk = d.pop()!;
-  const soma = d.reverse().reduce((t, x, i) => t + x * (i % 2 ? 1 : 3), 0);
+  const soma = [...d].reverse().reduce((t, x, i) => t + x * (i % 2 ? 1 : 3), 0);
   return (10 - (soma % 10)) % 10 === chk ? s : null;
 }
 /* o nome que a casa já deu ao código (lido antes, ou que veio numa nota) */
@@ -754,7 +754,7 @@ const numNota = (t: string) => { t = String(t || '').replace(/[.,]$/, ''); retur
 const gtinNota = (c: string | null) => {
   if (!c || !/^(\d{8}|\d{12,14})$/.test(c)) return null;
   const d = [...c].map(Number), ck = d.pop();
-  return (10 - (d.reverse().reduce((t, x, i) => t + x * (i % 2 ? 1 : 3), 0) % 10)) % 10 === ck ? c : null;
+  return (10 - ([...d].reverse().reduce((t, x, i) => t + x * (i % 2 ? 1 : 3), 0) % 10)) % 10 === ck ? c : null;
 };
 export function lerTextoDaNota(txt: string): (Nota & { items: ItemNota[] }) | null {
   const s = String(txt || '').replace(/\r/g, '').replace(/[ \t\u00a0]+/g, ' ').slice(0, 60000);
@@ -886,7 +886,7 @@ export function podeAcabar(fs: Frequente[], lista: ItemLista[], itens: ItemCompr
   const baixo = fs
     .filter(f => f.stock === 1 && !naLista.has(chaveProduto(f.title)) && !vistos.has(chaveProduto(f.title)))
     .map(f => ({ chave: chaveProduto(f.title), titulo: f.title, quantidade: f.quantity, ha: null }));
-  return [...baixo, ...ritmo.sort((a, b) => b.r - a.r).map(({ r: _, ...x }) => x)].slice(0, n);
+  return [...baixo, ...[...ritmo].sort((a, b) => b.r - a.r).map(({ r: _, ...x }) => x)].slice(0, n);
 }
 
 /* ---------- Sugestão de repetir (repeatCandidate do PWA) ---------- */
@@ -916,7 +916,7 @@ export function candidatoRepetir(fs: Frequente[], lista: ItemLista[], itens: Ite
     if (media < 3 || media > 120 || dp / media > 0.4) return;
     out.push({ chave: k, titulo: f?.title ?? v.titulo, dias: Math.round(media), n: ds.length, reg: dp / media });
   });
-  return out.sort((a, b) => b.n - a.n || a.reg - b.reg)[0] ?? null;
+  return [...out].sort((a, b) => b.n - a.n || a.reg - b.reg)[0] ?? null;
 }
 
 /* ---------- Resumo da compra (a janela da compra logo depois de finalizar, como no PWA) ---------- */

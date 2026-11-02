@@ -237,7 +237,7 @@ export function equilibrio(por: { m: Membro; p: number }[], total: number, rotul
   const e = 100 / por.length,
     partes = por.map(r => ({ ...r, pct: (r.p / total) * 100 }));
   if (partes.every(r => Math.abs(r.pct - e) <= 10)) return { ok: true, texto: `Equilibrado: cada um fez a sua parte ${rotulo}.`, quem: null as string | null, pct: 0 };
-  const top = partes.sort((a, b) => b.pct - a.pct)[0];
+  const top = [...partes].sort((a, b) => b.pct - a.pct)[0];
   return { ok: false, texto: `${top.m.display_name} segurou ${fmtPct(top.pct)} ${rotulo}. Que tal dividir melhor?`, quem: top.m.user_id, pct: top.pct };
 }
 /* uma casa sempre (26,4% · 13,0%), como o fmtPct do PWA */
@@ -558,7 +558,7 @@ export function naCasa(c: CtxCasa, f: FontesNaCasa, jogo = true): Evento[] {
   }
   for (const r of f.recados) if (recente(r.created_at)) out.push({ tipo: 'recado', id: 'r' + r.id, quando: r.created_at, quem: r.user_id, texto: `${nome(r.user_id)}: ${r.body}` });
   out.sort((a, b) => b.quando.localeCompare(a.quando));
-  return [...votos.sort((a, b) => Number(b.minhaVez) - Number(a.minhaVez)), ...out] as Evento[];
+  return [...[...votos].sort((a, b) => Number(b.minhaVez) - Number(a.minhaVez)), ...out] as Evento[];
 }
 
 /* os números da capa da Casa (Gus 02/11: "o primeiro card sendo um resumo da seção, que nem as outras fazem"): quanto a casa está

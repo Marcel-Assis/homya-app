@@ -2,7 +2,7 @@
    tela até criar a casa ou entrar com o código de convite (components/eu/BoasVindas.tsx). */
 import { House, LogOut } from 'lucide-react-native';
 
-import { Grupo, Linha, Texto } from '@/components/ui';
+import { Grupo, Linha } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { BoasVindas } from '@/components/eu/BoasVindas';
 import { useSessao } from '@/dados/sessao';

@@ -2,7 +2,7 @@
    e os gastos que vencem no mês (troca de óleo, revisão: carDueItems), pela data ou pelo km, com a média de km por dia.
    A página do carro: a verba do combustível (em litros, que viram reais pelo preço do último abastecimento, ou em reais), o km
    por litro (de um tanque cheio ao outro), o etanol × gasolina e quando cada gasto que se repete vence. */
-import { brl, curto, deYmd, diasEntre, mesChave, nomeMes, somarDias, somarMeses, ymd } from '@/lib/datas';
+import { curto, deYmd, diasEntre, mesChave, nomeMes, somarDias, somarMeses, ymd } from '@/lib/datas';
 import { periodo } from './compras';
 
 export type Carro = {

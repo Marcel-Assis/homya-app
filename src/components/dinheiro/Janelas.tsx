@@ -5,9 +5,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useTema } from '@/tema/TemaProvider';
-import { Bell, CalendarDays, Coins, CreditCard, Eye, FileText, Fuel, PieChart, Plus, QrCode, Receipt, Repeat, ShoppingCart, Tag, Trash2, User, Users, Wallet } from 'lucide-react-native';
+import { Bell, CalendarDays, Coins, CreditCard, Eye, FileText, Fuel, PieChart, Plus, QrCode, Receipt, Repeat, ShoppingCart, Trash2, User, Users, Wallet } from 'lucide-react-native';
 
-import { BarraDividida, Botao, Campo, CirculoDoItem, Escolha, FiltroFichas, Grupo, Janela, Linha, LinhaChave, LinhaItem, Segmentado, Texto, Vazio, useAberta, useAviso, EntradaDeTexto } from '@/components/ui';
+import { BarraDividida, Botao, Campo, CirculoDoItem, Escolha, FiltroFichas, Grupo, Janela, LinhaChave, LinhaItem, Segmentado, Texto, Vazio, useAberta, useAviso, EntradaDeTexto } from '@/components/ui';
 import { CONTA_MAX, GASTO_MAX, repeteDe, useDadosDinheiro, useDinheiro, type FormConta, type Repete } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { usePerfil } from '@/dados/perfil';
@@ -37,12 +37,10 @@ import {
   GASTO_TIPOS,
   diaDoGastoNovo,
   lerDia,
-  gastoNoCartao,
   MOEDAS,
   mesAntes,
   pagamentoDe,
   paga,
-  partesDaConta,
   tipoDoGasto,
   valorDoMes,
   type Extra,
@@ -1402,7 +1400,6 @@ function Entrada({ x, mes, soEu0, bolso0, aoFechar }: { x: Extra | null; mes: st
   const [todoMes, setTodoMes] = useState(!!x?.recurring);
   // o bolso da entrada: a ajuda da família ou o pró-labore da empresa entram no bolso deles; aberto num bolso, vem nele
   const [bolso, setBolso] = useState<string>(x ? bolsoDe(x) : bolso0 != null ? bolso0 : soEu0 ? BOLSO_PESSOAL : BOLSO_CASA);
-  const soEu = bolso !== BOLSO_CASA;
   const dde = useDadosDinheiro();
   const meusBolsos = useMeusBolsos(dde, eu ?? '');
   const [erros, setErros] = useState<Partial<Record<'titulo' | 'valor', string>>>({});

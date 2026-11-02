@@ -70,7 +70,7 @@ export default function PaginaBolsos() {
       frase = junta ? `${aberto} entrou em ${novo}` : `Bolso renomeado: ${novo}`;
     }
     fechar();
-    if (voltas.length) aviso(frase, { desfazer: () => voltas.reverse().forEach(f => f()) });
+    if (voltas.length) aviso(frase, { desfazer: () => [...voltas].reverse().forEach(f => f()) });
   };
   const excluir = () => {
     if (!aberto) return;

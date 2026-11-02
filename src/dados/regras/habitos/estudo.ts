@@ -54,7 +54,7 @@ export function daVez(g: Habito, c: Ctx, x = cfgDe(g, ESTUDO)) {
   doEstudo(g, c).forEach(e => {
     if (e.on_day >= de && num(e.amount) > 0) n[e.note!] = (n[e.note!] || 0) + 1;
   });
-  return x.subj.reduce((b, m) => ((n[m.id] || 0) / peso(m) < (n[b.id] || 0) / peso(b) ? m : b));
+  return x.subj.reduce((b, m) => ((n[m.id] || 0) / peso(m) < (n[b.id] || 0) / peso(b) ? m : b), x.subj[0]);
 }
 export const revisarTitulo = (t: string) => `Revisar: ${t}`;
 /* o pomodoro guardado no aparelho: { gid, sid, t0, f, p, done, paused } */

@@ -167,7 +167,7 @@ export function lerQuando(texto: string, hoje = hojeStr()): Quando {
   });
   // o título é o texto original sem os pedaços entendidos (e sem preposição solta no fim)
   let t = texto;
-  for (const [a, b] of cortes.sort((x, y) => y[0] - x[0])) t = t.slice(0, a) + ' ' + t.slice(b);
+  for (const [a, b] of [...cortes].sort((x, y) => y[0] - x[0])) t = t.slice(0, a) + ' ' + t.slice(b);
   t = t.replace(/\s{2,}/g, ' ').replace(/\s+(?:na|no|em|as|às|para|pra|de)\s*$/i, '').trim();
   if (dia) partes.push(maiuscula(diaFalado(dia, hoje)));
   if (hr) partes.push(hora(hr));
