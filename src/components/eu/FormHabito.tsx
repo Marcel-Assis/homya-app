@@ -193,8 +193,7 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
                     value={f.newTime ?? ''}
                     onChangeText={t => mudar('newTime', t)}
                     placeholder="07:30"
-                    keyboardType="numbers-and-punctuation"
-                    maxLength={5}
+                    mascara="hora"
                   />
                 </>
               ) : null}
@@ -314,8 +313,8 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
           </Grupo>
           {f.every && f.every !== '0' ? (
             <View className="flex-row gap-3">
-              <View className="flex-1">{num('from', 'Das', { keyboardType: 'numbers-and-punctuation', maxLength: 5 })}</View>
-              <View className="flex-1">{num('to', 'Até', { keyboardType: 'numbers-and-punctuation', maxLength: 5 })}</View>
+              <View className="flex-1">{num('from', 'Das', { mascara: 'hora' })}</View>
+              <View className="flex-1">{num('to', 'Até', { mascara: 'hora' })}</View>
             </View>
           ) : null}
         </>
@@ -434,8 +433,7 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
             value={prova}
             onChangeText={t => (setProva(t), erro?.campo === 'exam' && setErro(null))}
             placeholder="20/11"
-            keyboardType="numbers-and-punctuation"
-            maxLength={10}
+            mascara="data"
             erro={e('exam')}
           />
         </>
@@ -631,8 +629,7 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
                     value={ultima}
                     onChangeText={t => (setUltima(t), erro?.campo === 'qsince' && setErro(null))}
                     placeholder="15/10 ou 5"
-                    keyboardType="numbers-and-punctuation"
-                    maxLength={10}
+                    mascara="data"
                     autoFocus
                   />
                 ) : null
@@ -640,7 +637,7 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
             />
           </Grupo>
           <Erro frase={e('qsince')} />
-          {num('qcost', 'Quanto gastava por dia com isso (opcional)', { placeholder: 'R$ 12,00' })}
+          {num('qcost', 'Quanto gastava por dia com isso (opcional)', { placeholder: '12,00', mascara: 'decimal' })}
           <Nota>Só você vê. O que deixar de gastar pode ir para um objetivo de juntar dinheiro, em Dinheiro.</Nota>
         </>
       ) : null}
@@ -657,8 +654,7 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
               value={ultima}
               onChangeText={t => (setUltima(t), erro?.campo === 'clast' && setErro(null))}
               placeholder="02/10"
-              keyboardType="numbers-and-punctuation"
-              maxLength={10}
+              mascara="data"
               erro={e('clast')}
             />
           )}
@@ -673,7 +669,7 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
               aoAbrir={() => lin.abrir('bct')}
             />
           </Grupo>
-          {f.bct === 'pill' ? num('bch', 'Horário da pílula', { keyboardType: 'numbers-and-punctuation', maxLength: 5 }) : null}
+          {f.bct === 'pill' ? num('bch', 'Horário da pílula', { mascara: 'hora' }) : null}
           <Nota>Só você vê. A previsão é uma estimativa e não é método para evitar gravidez.</Nota>
         </>
       ) : null}
@@ -696,13 +692,13 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
           </Grupo>
           {f.smodeSono === 'times' ? (
             <View className="flex-row gap-3">
-              <View className="flex-1">{num('bed', 'Deitar', { keyboardType: 'numbers-and-punctuation', maxLength: 5 })}</View>
-              <View className="flex-1">{num('wake', 'Acordar', { keyboardType: 'numbers-and-punctuation', maxLength: 5 })}</View>
+              <View className="flex-1">{num('bed', 'Deitar', { mascara: 'hora' })}</View>
+              <View className="flex-1">{num('wake', 'Acordar', { mascara: 'hora' })}</View>
             </View>
           ) : (
             <>
               {num('hours', 'Horas por noite', { placeholder: '8' })}
-              {num('wake', 'Acordar às', { keyboardType: 'numbers-and-punctuation', maxLength: 5 })}
+              {num('wake', 'Acordar às', { mascara: 'hora' })}
             </>
           )}
           <Rotulo>Em que noites</Rotulo>

@@ -162,6 +162,7 @@ export function PaginaDividir({ f, aoMudar, valor, erro }: { f: FormDivisao; aoM
                         value={f.valores[m.user_id] ?? ''}
                         onChangeText={v => aoMudar(ajustarDivisao({ ...f, valores: { ...f.valores, [m.user_id]: v }, mexeu: [...new Set([...f.mexeu, m.user_id])] }, valor))}
                         keyboardType="decimal-pad"
+                        mascara={f.modo === 'pct' ? undefined : 'decimal'}
                         placeholder="depois"
                         placeholderTextColor={cores.exemplo}
                         className="min-h-[44px] w-24 rounded-full border border-input bg-card px-3 text-right font-regular text-corpo text-foreground outline-none focus:border-ring"
@@ -241,7 +242,7 @@ export function PagarDividida({ c, k, total, aoFechar, aoAbrirConta }: { c: Cont
             rotulo="Valor da conta (R$)"
             value={valorConta}
             onChangeText={v => (setValorConta(v), setErros(x => ({ ...x, conta: undefined })))}
-            keyboardType="decimal-pad"
+            mascara="decimal"
             placeholder="0,00"
             erro={erros.conta}
             aviso={erros.conta ? undefined : avisoPouco(valorConta)}
@@ -328,6 +329,7 @@ export function PagarDividida({ c, k, total, aoFechar, aoAbrirConta }: { c: Cont
             value={parte}
             onChangeText={v => (setParte(v), setErros(x => ({ ...x, parte: undefined })))}
             keyboardType="decimal-pad"
+            mascara={sp?.mode === 'pct' ? undefined : 'decimal'}
             placeholder={sp?.mode === 'pct' ? '40' : '0,00'}
             erro={erros.parte}
           />
@@ -364,7 +366,7 @@ export function PagarDividida({ c, k, total, aoFechar, aoAbrirConta }: { c: Cont
             rotulo={`Quanto (${moeda ? MOEDAS[moeda] : 'R$'})`}
             value={quanto}
             onChangeText={v => (setQuanto(v), setErros(x => ({ ...x, quanto: undefined })))}
-            keyboardType="decimal-pad"
+            mascara="decimal"
             placeholder="0,00"
             erro={erros.quanto}
             aviso={!erros.quanto && (lerValor(quanto) ?? 99) < 5 && lerValor(quanto) !== null ? 'Abaixo de R$ 5: confira a vírgula (180 é R$ 180,00; 1,80 é R$ 1,80).' : undefined}
@@ -458,7 +460,7 @@ export function PaginaDividirGasto({
           accessibilityLabel={`Quanto ${n} consumiu`}
           value={f.valores[k] ?? ''}
           onChangeText={v => por({ ...f, valores: { ...f.valores, [k]: v } })}
-          keyboardType="decimal-pad"
+          mascara="decimal"
           placeholder="0,00"
           placeholderTextColor={cores.exemplo}
           className="min-h-[44px] w-24 rounded-full border border-input bg-card px-3 text-right font-regular text-corpo text-foreground outline-none focus:border-ring"

@@ -556,8 +556,7 @@ function PaginaModelo({
             value={dataTxt}
             onChangeText={t => (setDataTxt(t), setErro(null))}
             placeholder="Ex.: 15/07/2027"
-            keyboardType="numbers-and-punctuation"
-            maxLength={10}
+            mascara="data"
             erro={erro?.campo === 'data' ? erro.frase : undefined}
           />
         ) : null}

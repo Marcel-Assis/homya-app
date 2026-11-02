@@ -294,7 +294,7 @@ function Lancar({ g, m: m0, aoFim }: { g: Objetivo; m: 'in' | 'out'; aoFim: () =
         rotulo={divida ? 'Quanto pagou (R$)' : m === 'out' ? 'Quanto tirou (R$)' : 'Quanto guardou (R$)'}
         value={valor}
         onChangeText={v => (setValor(v), setErro(null))}
-        keyboardType="decimal-pad"
+        mascara="decimal"
         placeholder="0,00"
         erro={erro}
       />
@@ -425,7 +425,7 @@ export function FormObjetivo({
         rotulo={tipo === 'debt' ? 'Valor total da dívida (R$)' : 'Quanto quer juntar (R$)'}
         value={alvo}
         onChangeText={v => (setAlvo(v), setErros(x => ({ ...x, alvo: undefined })))}
-        keyboardType="decimal-pad"
+        mascara="decimal"
         placeholder="0,00"
         erro={erros.alvo}
         aviso={!erros.alvo && A != null && !Number.isNaN(A) && A > 0 && A < 5 ? 'Abaixo de R$ 5: confira a vírgula (180 é R$ 180,00; 1,80 é R$ 1,80).' : undefined}
@@ -454,7 +454,7 @@ export function FormObjetivo({
                 rotulo="Quanto por mês (R$)"
                 value={porMes}
                 onChangeText={v => (setPorMes(v), setErros(x => ({ ...x, porMes: undefined })))}
-                keyboardType="decimal-pad"
+                mascara="decimal"
                 placeholder={sugestao ? escrito(sugestao.v) : '0,00'}
                 erro={erros.porMes}
               />

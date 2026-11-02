@@ -100,7 +100,7 @@ export function CampoDinheiro({
           accessibilityLabel={rotulo}
           value={valor}
           onChangeText={aoMudar}
-          keyboardType="decimal-pad"
+          mascara="decimal"
           placeholder={placeholder}
           placeholderTextColor={cores.exemplo}
           autoFocus={autoFocus}

@@ -259,7 +259,7 @@ function Numero({ g }: Props) {
         rotulo={`Quanto está ${dia === hojeStr() ? 'hoje' : 'nesse dia'}${g.unit ? ` (${g.unit})` : ''}`}
         value={v}
         onChangeText={t => (setV(t), setErro(null))}
-        keyboardType="decimal-pad"
+        mascara="decimal"
         returnKeyType="done"
         onSubmitEditing={salvar}
         erro={erro}
@@ -384,8 +384,7 @@ function Sono({ g, c }: Props) {
             rotulo="Deitou"
             value={bed}
             onChangeText={t => (setBed(t), setErro(null))}
-            keyboardType="numbers-and-punctuation"
-            maxLength={5}
+            mascara="hora"
             erro={erro?.campo === 'bed' ? erro.frase : null}
           />
         </View>
@@ -394,8 +393,7 @@ function Sono({ g, c }: Props) {
             rotulo="Acordou"
             value={wake}
             onChangeText={t => (setWake(t), setErro(null))}
-            keyboardType="numbers-and-punctuation"
-            maxLength={5}
+            mascara="hora"
             erro={erro?.campo === 'wake' ? erro.frase : null}
           />
         </View>
@@ -450,7 +448,7 @@ function Corrida({ g, c }: Props) {
             rotulo="Distância (km)"
             value={k}
             onChangeText={x => (setK(x), setErro(null))}
-            keyboardType="decimal-pad"
+            mascara="decimal"
             erro={erro?.campo === 'km' ? erro.frase : null}
           />
         </View>
@@ -460,7 +458,7 @@ function Corrida({ g, c }: Props) {
             placeholder="32:30"
             value={t}
             onChangeText={x => (setT(x), setErro(null))}
-            keyboardType="numbers-and-punctuation"
+            mascara="tempo"
             erro={erro?.campo === 'min' ? erro.frase : null}
           />
         </View>

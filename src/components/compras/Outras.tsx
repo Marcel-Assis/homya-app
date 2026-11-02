@@ -228,7 +228,7 @@ function ItemOutro({ item, aoFechar }: { item: OutroItem; aoFechar: () => void }
           setPreco(v);
           setErro(Number.isNaN(lerValor(v)) ? 'Escreva só o número, como 45,90.' : null);
         }}
-        keyboardType="decimal-pad"
+        mascara="decimal"
         placeholder="0,00"
         erro={erro}
       />

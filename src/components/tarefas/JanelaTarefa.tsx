@@ -292,8 +292,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
                   value={DURACOES.some(([m]) => somarMin(f.hora, m) === f.fim) ? '' : f.fim}
                   onChangeText={v => mudar({ fim: lerHora(v) ?? v })}
                   placeholder="Como 19:30"
-                  keyboardType="numbers-and-punctuation"
-                  maxLength={5}
+                  mascara="hora"
                   erro={erros.fim}
                 />
               }
@@ -388,8 +387,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
                             horarios: f.horarios.map((x, j) => (j === i ? (lerHora(v) ?? v) : x)),
                           })
                         }
-                        keyboardType="numbers-and-punctuation"
-                        maxLength={5}
+                        mascara="hora"
                         placeholder="Como 20:00"
                       />
                     </View>

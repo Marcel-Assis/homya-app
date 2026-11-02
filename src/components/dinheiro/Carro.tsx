@@ -240,7 +240,7 @@ export function Abastecer({ l, c, aoFechar, inicial }: { l: Abastecimento | null
             rotulo="Quanto deu (R$)"
             value={valor}
             onChangeText={x => (setValor(x), setErro(null))}
-            keyboardType="decimal-pad"
+            mascara="decimal"
             placeholder="0,00"
             erro={erro?.campo === 'valor' ? erro.frase : null}
             aviso={erro?.campo === 'valor' ? undefined : avisoPouco(valor)}
@@ -251,7 +251,7 @@ export function Abastecer({ l, c, aoFechar, inicial }: { l: Abastecimento | null
             rotulo={eletrico ? 'kWh' : 'Litros'}
             value={litros}
             onChangeText={x => (setLitros(x), setErro(null))}
-            keyboardType="decimal-pad"
+            mascara="decimal"
             placeholder="40"
             maxLength={6}
             erro={erro?.campo === 'litros' ? erro.frase : null}
@@ -391,7 +391,7 @@ function Verba({ c, aoFechar }: { c: Carro; aoFechar: () => void }) {
         rotulo={litros ? `Outro (${f === 'k' ? 'kWh' : 'litros'})` : 'Outro (R$)'}
         value={v}
         onChangeText={x => (setV(x), setErro(null))}
-        keyboardType="decimal-pad"
+        mascara="decimal"
         placeholder={litros ? '0' : '0,00'}
         erro={erro}
         aviso={erro || litros ? undefined : avisoPouco(v)}
@@ -573,7 +573,7 @@ function Item({ it, c, aoFechar, aoFeita }: { it: ItemCarro | null; c: Carro; ao
                 value={ultData}
                 onChangeText={x => (setUltData(x), setErros(y => ({ ...y, data: undefined })))}
                 placeholder="10/03"
-                keyboardType="numbers-and-punctuation"
+                mascara="data"
                 erro={erros.data}
               />
             </View>
@@ -582,7 +582,7 @@ function Item({ it, c, aoFechar, aoFeita }: { it: ItemCarro | null; c: Carro; ao
                 rotulo="Quanto custou (R$)"
                 value={ultValor}
                 onChangeText={x => (setUltValor(x), setErros(y => ({ ...y, valor: undefined })))}
-                keyboardType="decimal-pad"
+                mascara="decimal"
                 placeholder="0,00"
                 erro={erros.valor}
                 aviso={erros.valor ? undefined : avisoPouco(ultValor)}
