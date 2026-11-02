@@ -1,7 +1,7 @@
 /* Fichas de um toque, em pílula (as sugestões, os dias da semana, o que pesou): uma escolha ou várias. A escolhida fica na cor do
    botão principal e diz "selecionado" ao leitor de tela; mais de 4 opções quebram linha (o segmentado fica para 2 a 4). */
 import { Pressable, ScrollView, View } from 'react-native';
-import { SlidersHorizontal, type LucideIcon } from 'lucide-react-native';
+import { Plus, SlidersHorizontal, type LucideIcon } from 'lucide-react-native';
 
 import { cn } from '@/lib/cn';
 import { Icone } from './Icone';
@@ -62,6 +62,7 @@ export function FiltroFichas<T extends string>({
   aoMudar,
   rotulo,
   rolar,
+  mais,
 }: {
   opcoes: [T, string][];
   valor: T;
@@ -69,6 +70,8 @@ export function FiltroFichas<T extends string>({
   rotulo: string;
   /* numa linha só, rolando para o lado (os bolsos de Dinheiro: Pessoal · Casa · Empresa… · Tudo) */
   rolar?: boolean;
+  /* um + redondo no fim da fileira, para criar mais uma opção (o bolso novo em Dinheiro); o nome vai no leitor de tela */
+  mais?: { rotulo: string; aoTocar: () => void };
 }) {
   const fichas = opcoes.map(([v, l]) => {
         const sel = v === valor;
@@ -86,6 +89,18 @@ export function FiltroFichas<T extends string>({
           </Pressable>
         );
       });
+  if (mais)
+    fichas.push(
+      <Pressable
+        key="+mais"
+        accessibilityRole="button"
+        accessibilityLabel={mais.rotulo}
+        hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+        onPress={mais.aoTocar}
+        className="h-8 w-8 items-center justify-center rounded-full border border-border bg-card active:bg-accent">
+        <Icone icone={Plus} tamanho={16} cor="destaque" />
+      </Pressable>,
+    );
   return rolar ? (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="radiogroup" accessibilityLabel={rotulo} className="-mx-4" contentContainerClassName="gap-2 px-4 py-1.5">
       {fichas}
