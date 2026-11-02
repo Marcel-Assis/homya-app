@@ -109,6 +109,7 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
 - **Teclado** (Gus 01/11): nenhuma tela ou janela abre com o teclado (sem `autoFocus` ao abrir; a pessoa vê as opções e toca no campo).
   `autoFocus` só no campo que aparece por um toque (o "Outro", a "Data final", o comentário). Todo campo tem o "Concluir": o `Campo` já põe;
   `TextInput` solto é `EntradaDeTexto` (`ui/Teclado.tsx`; no iPhone a barra acima do teclado: nas abas o InputAccessoryView, na janela um View comum no pé, `BarraDaJanela`, nunca o InputAccessoryView dentro do Modal; no Android a tecla ✓ nos campos de uma linha).
+- **A rolagem vem antes do arrastar** (Gus 02/11): gesto para o lado numa lista só começa com 16 px para o lado e desiste se o dedo subir ou descer 10 px antes (`activeOffsetX`, `failOffsetY`), e leva `touchAction: 'pan-y'` no próprio gesto, para a web rolar a partir dele (no `GestureDetector` ele se perde; foi por isso que o `ReanimatedSwipeable` saiu da `LinhaItem`).
 - **Aviso** (`useAviso`) no alto da tela, abaixo da barra de status (Gus 01/11): embaixo ele cobria o botão. Arrastar para cima tira o aviso; o gesto é do `react-native-gesture-handler` (`Gesture.Pan`), nunca `PanResponder`, que no iPhone perde o arrasto.
 - **Tocar na aba aberta** volta a tela para o alto (`irAoTopoDaAba` em `ui/rolagem.ts`; a `Tela` à vista rola), como no iPhone (Gus 01/11).
 - **Janela que fecha** fica montada com `aberta={false}` (como `JanelaTarefa`), em vez de sumir com `return null`: no iPhone o X da página do passo não fechava (Gus 01/11).
@@ -133,7 +134,7 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
 - PR em rascunho primeiro; ao marcar como pronto, o CI (`Testes`) roda uma vez. Merge pelo método "merge".
 - **Telas da web no CI** (`testes-web/telas.js`): depois da compilação web, abre todas as rotas de `src/app` com os dados de exemplo
   (`testes-web/dados.js`) e sem internet, no claro (375 px) e no escuro (344 px), e falha com erro na página, tela de erro ou página
-  mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
+  mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 - **Plus na web**: escondido e liberado (`planoNoAparelho`). As páginas do Plus ficam dentro de `SoComPlanos` (sem os planos, voltam para o
   Seu perfil); na busca, `parte: 'plus'`; na Ajuda, o que fala das moedas sai (`doPlus`).
 - Antes de enviar: `npm run tipos` e `npm test`.
