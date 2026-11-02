@@ -10,6 +10,7 @@ import { MenuBrilho } from '@/components/MenuBrilho';
 import { useMenosMovimento } from '@/components/ui';
 import { SinoProvider } from '@/components/Sino';
 import { useOuvirAvisos } from '@/dados/avisos';
+import { marcar } from '@/dados/abertura';
 import { DadosProvider } from '@/dados/dados';
 import { useSessao } from '@/dados/sessao';
 import { useTema } from '@/tema/TemaProvider';
@@ -19,6 +20,7 @@ export default function Abas() {
   const { cores } = useTema();
   const { escolherCasa } = useSessao();
   const menos = useMenosMovimento();
+  marcar('abas');
   useOuvirAvisos(escolherCasa); // avisos no celular: renova o código e abre a aba do aviso tocado
   return (
     <DadosProvider>

@@ -12,6 +12,7 @@ import { anotarMinutos, chamarFuncao, gravarLinha, novoId, ouvirFila, tirarDaFil
 import { useCotacao } from './cotacao';
 import { tarefaFeita } from './avaliar';
 import { ehRpc } from './fila-regras';
+import { enviarAbertura, marcar } from './abertura';
 import { lerContadores, lerPartes, LISTA_DA_TABELA } from './partes';
 import { ehEco, partesDe, partesQueMudaram, TABELA_PARTES, TODAS_AS_PARTES } from './regras/leitura';
 import type { Parte } from './regras/anotar';
@@ -248,6 +249,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
       }
       setCarregando(false);
       setDoBanco(true);
+      enviarAbertura();
       if (revs && (tudo || base.current?.casa === casaId)) {
         base.current = { casa: casaId, revs, tudoEm: tudo ? Date.now() : (base.current?.tudoEm ?? 0) };
         gravar(chaveRevs(casaId), base.current);
@@ -260,6 +262,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
      são relidas. Sem base (primeira vez, outra casa, banco sem contadores) ou com a última leitura inteira há mais de 12 h: tudo. */
   const atualizar = useCallback(async () => {
     if (!casaId) return;
+    marcar('revs');
     const revs = await lerContadores();
     const b = base.current?.casa === casaId ? base.current : null;
     const ps = b && Date.now() - b.tudoEm < 12 * 3600e3 ? partesQueMudaram(revs, b.revs) : null;
@@ -275,6 +278,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
     setDoBanco(false);
     Promise.all([ler<TudoDaCasa | null>(chave(casaId), null), ler<typeof base.current>(chaveRevs(casaId), null)]).then(([c, b]) => {
       if (!vivo) return;
+      marcar('copia');
       atual.current = c ? { ...VAZIO, ...c } : VAZIO; // a cópia de uma versão anterior pode não ter as partes novas
       base.current = c && b?.casa === casaId ? b : null;
       setDados(atual.current);
