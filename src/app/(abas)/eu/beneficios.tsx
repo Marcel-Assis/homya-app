@@ -3,7 +3,7 @@
    "Novo" cria. O banco confere de novo que a pessoa é admin (v171). */
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Gift } from 'lucide-react-native';
+import { Gift, Plus } from 'lucide-react-native';
 
 import { Capa, Divisoria, Grupo, Linha, Texto, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
@@ -49,9 +49,11 @@ export default function Beneficios() {
             </Texto>
           </Capa>
 
-          <Divisoria titulo="Ligados" acao={{ titulo: 'Novo', aoTocar: () => setAberto('novo'), rotulo: 'Novo benefício' }} />
+          <Divisoria titulo="Ligados" />
           {ligados.length ? (
-            <Grupo nota="O que está ligado aparece em Recompensas para quem tem o Plus.">{ligados.map(linha)}</Grupo>
+            <Grupo nota="O que está ligado aparece em Recompensas para quem tem o Plus." acao={{ titulo: 'Novo benefício', aoTocar: () => setAberto('novo'), icone: Plus }}>
+              {ligados.map(linha)}
+            </Grupo>
           ) : (
             <Vazio icone={Gift} titulo="Nada em Recompensas" texto="Crie um benefício, cole os códigos do parceiro e ligue." botao={{ titulo: 'Novo benefício', aoTocar: () => setAberto('novo') }} />
           )}

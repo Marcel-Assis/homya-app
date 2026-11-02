@@ -9,7 +9,7 @@ import { useAbrirAnotar } from '@/components/Anotar';
 import { Avatar } from '@/components/Avatar';
 import { AvatarCasa } from '@/components/casa/AvatarCasa';
 import { Escudo } from '@/components/casa/Escudo';
-import { Anel, Barra, Botao, Divisoria, FioDoAlto, Grupo, Icone, Linha, LinhaChave, LinhaItem, Segmentado, SetaQueGira, Texto, abrindo, useAviso } from '@/components/ui';
+import { AcaoNoPe, Anel, Barra, Botao, Divisoria, FioDoAlto, Grupo, Icone, Linha, LinhaChave, LinhaItem, Segmentado, SetaQueGira, Texto, abrindo, useAviso } from '@/components/ui';
 import { avisosNoAparelho, useAvisos } from '@/dados/avisos';
 import { useCtxCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
@@ -133,7 +133,7 @@ export function PrimeirosPassos({ p }: { p: { xs: PrimeiroPasso[]; dispensar: ()
   const feitos = p.xs.filter(x => x.feito).length;
   return (
     <View className="mb-6">
-      <Divisoria titulo={`Primeiros passos · ${feitos} de ${p.xs.length}`} acao={{ titulo: 'Dispensar', aoTocar: p.dispensar }} />
+      <Divisoria titulo={`Primeiros passos · ${feitos} de ${p.xs.length}`} />
       <Grupo className="mb-0">
         {p.xs.map(x => (
           <LinhaItem
@@ -149,6 +149,7 @@ export function PrimeirosPassos({ p }: { p: { xs: PrimeiroPasso[]; dispensar: ()
           />
         ))}
       </Grupo>
+      <AcaoNoPe titulo="Dispensar os primeiros passos" aoTocar={p.dispensar} />
     </View>
   );
 }
@@ -395,8 +396,8 @@ export function ProximoPasso() {
     set(true);
     gravar(k, true);
   };
-  const cabeca = (titulo: string, aoFechar: () => void, rotuloFechar: string) => (
-    <Divisoria titulo={titulo} acao={{ titulo: 'Fechar', rotulo: rotuloFechar, aoTocar: aoFechar, icone: X }} />
+  const cabeca = (titulo: string) => (
+    <Divisoria titulo={titulo} />
   );
 
   if ((eus.steps_stage || 0) >= 2) {
@@ -404,7 +405,7 @@ export function ProximoPasso() {
     const usando = eus.border === STEP_BORDER;
     return (
       <View className="mb-6">
-        {cabeca('Próximo passo', () => esconder(kCel, setCelVista), 'Fechar')}
+        {cabeca('Próximo passo')}
         <View className="flex-row items-center gap-3 overflow-hidden rounded-[20px] bg-card px-4 py-3">
           <FioDoAlto />
           <Avatar nome={eus.display_name} foto={eus.photo} emoji={eus.avatar} borda={STEP_BORDER} tamanho={40} />
@@ -416,6 +417,7 @@ export function ProximoPasso() {
           </View>
           {usando ? null : <Botao titulo="Usar borda" pequeno tipo="contorno" onPress={() => (usarBorda(STEP_BORDER), aviso('Borda Estreia no seu avatar'))} />}
         </View>
+        <AcaoNoPe titulo="Fechar" aoTocar={() => esconder(kCel, setCelVista)} />
       </View>
     );
   }
@@ -434,7 +436,7 @@ export function ProximoPasso() {
   };
   return (
     <View className="mb-6">
-      {cabeca('Próximo passo', () => esconder(kEsc, setEscondido), 'Esconder o próximo passo')}
+      {cabeca('Próximo passo')}
       <View className="overflow-hidden rounded-[20px] bg-card px-4 py-3">
         <FioDoAlto />
         <View className="flex-row items-center gap-3">
@@ -452,6 +454,7 @@ export function ProximoPasso() {
           <Botao titulo="Me mostre" pequeno tipo="contorno" onPress={() => mostrar(prox.acao)} />
         </View>
       </View>
+      <AcaoNoPe titulo="Esconder o próximo passo" aoTocar={() => esconder(kEsc, setEscondido)} />
       {/* o passo vale ao fechar a Aparência: marcado ao abrir, o último passo fechava a trilha e a janela sumia junto */}
     </View>
   );
