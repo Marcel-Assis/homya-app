@@ -20,7 +20,7 @@ export const detalheDaCorrida = (e: { amount: number; note: string | null }) =>
 export function recordeDeDistancia(g: Habito, c: Ctx, d: number) {
   const L = corridas(g, c).filter(e => num(e.amount) >= d && num(e.note) > 0);
   if (!L.length) return null;
-  const b = L.reduce((a, e) => (ritmoSeg(num(e.note), num(e.amount)) < ritmoSeg(num(a.note), num(a.amount)) ? e : a));
+  const b = L.reduce((a, e) => (ritmoSeg(num(e.note), num(e.amount)) < ritmoSeg(num(a.note), num(a.amount)) ? e : a), L[0]);
   return { dia: b.on_day, seg: ritmoSeg(num(b.note), num(b.amount)) };
 }
 

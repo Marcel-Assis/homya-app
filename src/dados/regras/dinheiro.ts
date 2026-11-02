@@ -473,7 +473,7 @@ export const tipoDoGasto = (t: string) => GASTO_TIPOS.find(([, re]) => re.test(t
    Saiu = gastos, contas pagas, carro e mercado; Entrou = renda e entradas extras. Renda, entrada que se repete e a sua parte da
    casa (em "Seu") não têm dia: ficam em "No mês" (d = ''). */
 export type LinhaExtrato = { d: string; t: string; v: number; c?: string; sub?: string; at?: string; g?: Gasto; x?: Extra; entrou?: boolean };
-export function extratoDoMes(d: DadosDinheiro, M: Mes, eu: string) {
+export function extratoDoMes(d: DadosDinheiro, M: Mes, _eu: string) {
   const saiu: LinhaExtrato[] = [],
     entrou: LinhaExtrato[] = [],
     k = M.k,

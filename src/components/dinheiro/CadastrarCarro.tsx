@@ -80,7 +80,7 @@ export function CadastrarCarro({ aberta, aoFechar }: { aberta: boolean; aoFechar
     if (K) volta.push(anotarKm(c, K));
     for (const g of gastos) volta.push(novoItem(c, itemDoGasto(g, tipo), null));
     fechar();
-    aviso(`${V.nome} cadastrad${tipo === 'moto' ? 'a' : 'o'}`, { desfazer: () => volta.reverse().forEach(f => f()) });
+    aviso(`${V.nome} cadastrad${tipo === 'moto' ? 'a' : 'o'}`, { desfazer: () => [...volta].reverse().forEach(f => f()) });
   };
   const pular = () => {
     if (etapa === 'km') setKm('');

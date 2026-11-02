@@ -39,5 +39,5 @@ export function assinaturasNosGastos(gastos: Gasto[], contas: Conta[], eu: strin
     const ult = [...gs].sort((a, b) => b.day.localeCompare(a.day))[0];
     xs.push({ chave: ch, titulo: ult.title, valor: ult.amount, dia: Number(ult.day.slice(8, 10)), meses });
   }
-  return xs.sort((a, b) => b.valor - a.valor).slice(0, 3);
+  return [...xs].sort((a, b) => b.valor - a.valor).slice(0, 3);
 }

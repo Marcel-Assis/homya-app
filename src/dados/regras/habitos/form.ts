@@ -132,7 +132,7 @@ export function montarHabito(f: FormHabito, g0: Habito | null, sozinho: boolean,
     steps: null,
   };
   const cfg0 = g0?.cfg || {};
-  let row: Linha = base,
+  let row: Linha,
     tarefa: { nome: string; hora?: string | null } | undefined;
   const erro = (campo: string, frase: string) => ({ erro: { campo, frase } });
 

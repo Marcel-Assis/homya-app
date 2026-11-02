@@ -89,7 +89,6 @@ export const origemDas = (de?: string): Origem =>
 export function PaginaNotas() {
   const q = useLocalSearchParams<{ v?: string; de?: string }>();
   const router = useRouter();
-  const { dados } = useDados();
   const [visao, setVisao] = useState<Visao>(q.v === 'mine' ? 'mine' : 'house');
   useEffect(() => {
     if (q.v === 'mine' || q.v === 'house') setVisao(q.v);
@@ -118,7 +117,7 @@ export function PaginaDaNota() {
   const { metas } = useMetas();
   const { ligarNota } = useGravarMeta();
   const daMeta = q.meta ? (metas.find(x => x.id === q.meta) ?? null) : null;
-  const { dados, eu } = useDados();
+  const { eu } = useDados();
   const aviso = useAviso();
   const nova = q.id === 'nova';
   const n0 = nova ? null : (notas.find(n => n.id === q.id) ?? null);
@@ -403,7 +402,6 @@ function Edicao({
   antes: () => boolean;
 }) {
   const lin = useAberta();
-  const { dados } = useDados();
   const { itens: gravarItens, arquivar, excluir } = useNotas();
   const aviso = useAviso();
   const [novo, setNovo] = useState('');

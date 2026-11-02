@@ -6,7 +6,7 @@ import { BookCheck, BookOpen, Play, Star, Trash2 } from 'lucide-react-native';
 
 import { Barra, Bloco, Blocos, Capa, Grupo, Icone, Linha, Texto, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
-import { PreviaPlus, useTravas } from '@/components/eu/Plus';
+import { PreviaPlus } from '@/components/eu/Plus';
 import { NOME_ESTANTE } from '@/components/eu/PaginaLeitura';
 import { useHabitos } from '@/dados/habitos';
 import { fmt } from '@/dados/regras/habitos';
@@ -31,7 +31,6 @@ function PaginaLivro() {
   const { id, livro } = useLocalSearchParams<{ id: string; livro: string }>();
   const router = useRouter();
   const { ctx, mudarCfg } = useHabitos();
-  const travas = useTravas();
   const aviso = useAviso();
   const g = ctx?.habitos.find(x => x.id === id);
   if (!ctx || !g) return null;

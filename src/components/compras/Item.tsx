@@ -2,8 +2,8 @@
    Mais opções, Repetir na lista (o ritmo da casa sugere o prazo), a Seção do mercado (vale para a casa toda) e o último preço.
    Salva ao fechar ("Salvar" no alto, arrastar); Excluir embaixo, com Desfazer. */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
-import { Check, Plus, Receipt, Repeat, Store } from 'lucide-react-native';
+import { View } from 'react-native';
+import { Plus, Receipt, Repeat, Store } from 'lucide-react-native';
 
 import { Botao, Campo, CirculoDoItem, Fichas, Grupo, Janela, Linha, Texto, useAviso } from '@/components/ui';
 import { useCompras } from '@/dados/compras';
@@ -11,7 +11,6 @@ import { useDados } from '@/dados/dados';
 import { chaveProduto } from '@/dados/regras/anotar';
 import { diasDeCompra, ehEmbalagem, lerValor, nomesDasLojas, precoPorLoja, produtos, type Vez, fraseVolta, jaNaLista, lerMedida, nomeRepetirLista, secaoDe, SECOES, sugestaoRepetir, textoDaMedida, ultimosPrecos, type ItemLista, type Medida } from '@/dados/regras/compras';
 import { brl, curto, hojeStr } from '@/lib/datas';
-import { cn } from '@/lib/cn';
 import { CampoDinheiro, Erro, Pacotes, Quantidade, Rotulo } from './pecas';
 
 type Pag = 'inicio' | 'repetir' | 'secao' | 'preco';

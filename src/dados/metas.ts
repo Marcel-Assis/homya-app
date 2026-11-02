@@ -292,7 +292,7 @@ export function useGravarMeta() {
           if (c) voltas.push(tirarConta(c).desfazer);
         }
       }
-      return () => voltas.reverse().forEach(v => v());
+      return () => [...voltas].reverse().forEach(v => v());
     },
     [excluir, excluirObjetivo, excluirTarefa, tirarConta, dados.habitos, dados.objetivos, dados.tarefas, dados.contas],
   );
