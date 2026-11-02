@@ -118,6 +118,14 @@ export function proximaData(due: string, base: string, dias: number, o: Regra = 
   if (o.fix) return somarDias(due, (Math.floor(diasEntre(due, base) / dias) + 1) * dias);
   return somarDias(base, dias);
 }
+/* quando a que se repete volta depois de feita hoje, para o aviso de feita em Tarefas (Gus 02/11: a próxima aparecia na lista e
+   parecia que a feita não tinha ido). Como complete_task: depois de feita conta de hoje; a atrasada que também cai hoje volta hoje (v173) */
+export function quandoVolta(t: Pick<Tarefa, 'due_date' | 'recurrence_days' | 'opts' | 'repeat_until'>, hoje: string): string | null {
+  if (!t.recurrence_days) return null;
+  const o = regraDe(t);
+  const d = t.due_date < hoje && !o.ad && !o.f && caiNoDia(t, hoje) ? hoje : proximaData(t.due_date, o.ad || t.due_date < hoje ? hoje : t.due_date, t.recurrence_days, o);
+  return t.repeat_until && d > t.repeat_until ? null : d;
+}
 /* a tarefa cai neste dia? (o Mês mostra as próximas vezes) */
 export function caiNoDia(t: { due_date: string; recurrence_days: number | null; opts?: Record<string, unknown> | null }, d: string) {
   if (d === t.due_date) return true;

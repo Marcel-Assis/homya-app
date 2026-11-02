@@ -2,9 +2,9 @@
    junto, Seu · Da casa · Tudo (abre no Seu, como Dinheiro). A lista por dia: o que venceu, hoje, amanhã, os próximos dias pelo
    nome e o resto em "Depois", com os compromissos e a ida ao mercado no alto do dia; o círculo conclui com Desfazer e o nome abre a tarefa. As feitas hoje ficam recolhidas no fim. */
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { CalendarDays, Check, ClipboardList, Lightbulb, ListChecks, ShoppingCart, Timer } from 'lucide-react-native';
+import { CalendarDays, ClipboardList, Lightbulb, ListChecks, ShoppingCart, Timer } from 'lucide-react-native';
 
 import { useAbrirAnotar } from '@/components/Anotar';
 import { TarefasDoParado } from '@/components/casa/Parado';
@@ -16,16 +16,16 @@ import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa
 import { LinhaAtrasadas } from '@/components/tarefas/LinhaAtrasadas';
 import { useAcoesDaTarefa } from '@/components/tarefas/acoes';
 import { useTarefas } from '@/dados/tarefas';
-import { Barras, FiltroFichas, Grupo, Icone, Linha, LinhaItem, Segmentado, SetaQueGira, Texto, Vazio, Troca, abrindo, useAviso } from '@/components/ui';
+import { Barras, FiltroFichas, Grupo, Linha, LinhaItem, Segmentado, Vazio, Troca, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { textoDoTempo, useCronometro } from '@/dados/cronometro';
 import { useDados } from '@/dados/dados';
-import { acompanhamentoDeTarefas, agrupar, atrasadasDe, comExtras, detalheDaTarefa, diaCurto, filtrar, porDia, type Filtro } from '@/dados/regras/tarefas';
+import { acompanhamentoDeTarefas, agrupar, atrasadasDe, comExtras, detalheDaTarefa, diaCurto, filtrar, porDia, quandoVolta, type Filtro, type GrupoComExtras } from '@/dados/regras/tarefas';
 import { proximaIda } from '@/dados/regras/compras';
 import { projetosDe } from '@/dados/regras/projetos';
 import { blocosDoHoje, venceu, type Compromisso, type Tarefa } from '@/dados/regras/hoje';
 import { PreviaPlus } from '@/components/eu/Plus';
-import { diaLocal, hojeStr, hora } from '@/lib/datas';
+import { diaFalado, diaLocal, hojeStr, hora } from '@/lib/datas';
 
 /* em "Próximos dias", o dia vai no detalhe, junto da hora ("sáb 15h"); fica no máximo duas coisas na linha */
 function comDia(grupo: string, t: Tarefa, partes: string[]) {
@@ -43,7 +43,8 @@ export default function Tarefas() {
   const acoes = useAcoesDaTarefa();
   const [vista, setVista] = useState<'lista' | 'dia' | 'semana' | 'mes'>('lista');
   const [filtro, setFiltro] = useState<Filtro>('seu');
-  const [verFeitas, setVerFeitas] = useState(false);
+  /* Quando: Hoje mostra só o que venceu e o de hoje, com as feitas de hoje riscadas (Gus 02/11) */
+  const [quando, setQuando] = useState<'hoje' | 'tudo'>('tudo');
   const [alvo, setAlvo] = useState<AlvoTarefa>(null);
   const [comp, setComp] = useState<AlvoCompromisso>(null);
   const [ideias, setIdeias] = useState(false);
@@ -80,9 +81,24 @@ export default function Tarefas() {
     [juntas, hoje, dados.compromissos, ida, dados.mercado.hora, nLista, eu, filtro],
   );
   const abrir = { tarefa: (t: Tarefa | null, d?: string) => setAlvo({ t, dia: d }), compromisso: (e: Compromisso | null, d?: string) => setComp({ e, dia: d }), filme: (id: string) => router.navigate({ pathname: '/casa/filme/[id]', params: { id } }), habito: (id: string) => router.navigate({ pathname: '/habito/[id]', params: { id } }) };
-  const feitas = dados.conclusoes.filter(c => c.user_id === eu && diaLocal(c.completed_at) === hoje);
   /* as de dentro já feitas hoje por qualquer pessoa da casa, riscadas dentro da mãe, como no Hoje */
   const feitasDentro = useMemo(() => new Map(eu ? blocosDoHoje(dados, eu, hoje).blocos.map(b => [b.mae.id, b.feitas]) : []), [dados, eu, hoje]);
+  /* as suas feitas hoje ficam riscadas no fim do grupo Hoje, em vez de recolhidas no fim da aba (Gus 02/11: ao concluir a que se
+     repete, a próxima aparecia em Amanhã e parecia que a de hoje não tinha ido); as de dentro de uma mãe à vista ficam nela */
+  const naMae = new Set(grupos.flatMap(g => g.tarefas.filter(t => t.due_date === hoje).flatMap(t => (feitasDentro.get(t.id) ?? []).map(c => c.id))));
+  const feitas = dados.conclusoes.filter(c => c.user_id === eu && diaLocal(c.completed_at) === hoje && !naMae.has(c.id));
+  const vistos = useMemo(() => {
+    const gs = quando === 'hoje' ? grupos.filter(g => g.atrasado || g.chave === hoje) : grupos;
+    if (!feitas.length || gs.some(g => g.chave === hoje)) return gs;
+    const i = gs.findIndex(g => !g.atrasado);
+    const vazio: GrupoComExtras = { chave: hoje, rotulo: 'Hoje', tarefas: [], extras: [] };
+    return i < 0 ? [...gs, vazio] : [...gs.slice(0, i), vazio, ...gs.slice(i)];
+  }, [grupos, quando, hoje, feitas.length]);
+  /* o aviso da que se repete diz quando ela volta, para a próxima na lista não parecer a mesma */
+  const concluirTarefa = (t: Tarefa) => {
+    const v = quandoVolta(t, hoje);
+    aviso(v ? `${feita(t)}. Próxima: ${diaFalado(v, hoje)}` : feita(t), { desfazer: concluir(t) });
+  };
   const nome = (u: string) => (u === eu ? 'você' : (dados.membros.find(m => m.user_id === u)?.display_name.split(' ')[0] ?? 'alguém'));
 
   return (
@@ -99,6 +115,17 @@ export default function Tarefas() {
           valor={vista}
           aoMudar={setVista}
         />
+        {vista === 'lista' ? (
+          <FiltroFichas
+            rotulo="Quando"
+            opcoes={[
+              ['tudo', 'Todas'],
+              ['hoje', 'Hoje'],
+            ]}
+            valor={quando}
+            aoMudar={setQuando}
+          />
+        ) : null}
         {junto ? (
           <FiltroFichas
             rotulo="De quem"
@@ -123,14 +150,14 @@ export default function Tarefas() {
       ) : null}
 
       {/* trocar Lista · Dia · Mês ou de quem: o que vem abaixo entra num fade curto */}
-      <Troca chave={`${vista}-${filtro}`}>
+      <Troca chave={`${vista}-${filtro}-${quando}`}>
         {vista === 'dia' ? <VistaDia tarefas={minhas} dia={dia} aoDia={setDia} abrir={abrir} aoLista={() => setVista('lista')} /> : vista === 'semana' ? (
           <VistaSemana tarefas={minhas} dia={dia} aoDia={setDia} abrir={abrir} aoAbrirDia={d => (setDia(d), setVista('dia'))} />
         ) : vista === 'mes' ? <VistaMes tarefas={minhas} dia={dia} aoDia={setDia} abrir={abrir} /> : null}
 
-        {vista !== 'lista' ? null : grupos.length ? (
-          grupos.map(g => (
-            <Grupo key={g.chave} rotulo={`${g.rotulo} · ${g.tarefas.length + g.extras.length}`}>
+        {vista !== 'lista' ? null : vistos.length ? (
+          vistos.map(g => (
+            <Grupo key={g.chave} rotulo={g.tarefas.length + g.extras.length ? `${g.rotulo} · ${g.tarefas.length + g.extras.length}` : g.rotulo}>
               {/* no alto do dia: os compromissos (não se concluem) e a ida ao mercado, pela hora */}
               {g.extras.map(x =>
                 x.tipo === 'compromisso' ? (
@@ -160,7 +187,7 @@ export default function Tarefas() {
                       detalhe={eu ? comDia(g.chave, t, detalheDaTarefa(t, eu, dados.membros, hoje)) : []}
                       estado={g.atrasado ? 'atrasado' : 'normal'}
                       rotuloConcluir={`Concluir ${t.title}`}
-                      aoConcluir={() => aviso(feita(t), { desfazer: concluir(t) })}
+                      aoConcluir={() => concluirTarefa(t)}
                       aoTocar={() => setAlvo({ t })}
                       acoes={acoes(t)}
                     />
@@ -200,7 +227,7 @@ export default function Tarefas() {
                           detalhe={eu ? detalheDaTarefa(k, eu, dados.membros, hoje) : []}
                           estado={k.due_date < hoje ? 'atrasado' : 'normal'}
                           rotuloConcluir={`Concluir ${k.title}`}
-                          aoConcluir={() => aviso(feita(k), { desfazer: concluir(k) })}
+                          aoConcluir={() => concluirTarefa(k)}
                           aoTocar={() => setAlvo({ t: k })}
                           acoes={acoes(k)}
                         />
@@ -209,8 +236,26 @@ export default function Tarefas() {
                   </View>
                 );
               })}
+              {g.chave === hoje
+                ? feitas.map(c => (
+                    <LinhaItem
+                      key={c.id}
+                      titulo={c.title}
+                      detalhe={c.held ? ['esperando o ok'] : []}
+                      estado={c.held ? 'hoje' : 'normal'}
+                      feito
+                      riscado
+                      rotuloConcluir={`Desmarcar ${c.title}`}
+                      aoDesmarcar={() => (desconcluir(c), aviso(`${c.title}: volta para a lista`))}
+                    />
+                  ))
+                : null}
             </Grupo>
           ))
+        ) : quando === 'hoje' ? (
+          <Grupo>
+            <Vazio icone={ListChecks} titulo="Nada para hoje" texto="O que vence nos próximos dias fica em Todas." botao={{ titulo: 'Ver todas', aoTocar: () => setQuando('tudo') }} />
+          </Grupo>
         ) : (
           <Grupo>
             <Vazio icone={ListChecks} titulo="Nada para fazer" texto="Anote uma tarefa com o dia, como “lixo terça”." botao={{ titulo: 'Anotar', aoTocar: anotar }} />
@@ -220,30 +265,6 @@ export default function Tarefas() {
         {/* criar fica no fim da lista, para o que venceu subir para o alto (curadoria de 22/10); com a lista vazia, o botão do
             vazio já cria (um caminho por tela, curadoria 01/11) */}
 
-        {vista === 'lista' && feitas.length ? (
-          <Grupo>
-            <Pressable accessibilityRole="button" accessibilityState={{ expanded: verFeitas }} onPress={() => setVerFeitas(v => !v)} className="min-h-toque flex-row items-center gap-3 px-4 py-3">
-              <Icone icone={Check} tamanho={20} cor="success" />
-              <Texto className="flex-1">
-                {feitas.length} {feitas.length === 1 ? 'feita' : 'feitas'} hoje
-              </Texto>
-              <SetaQueGira aberta={verFeitas} />
-            </Pressable>
-            {verFeitas
-              ? abrindo(feitas.map(c => (
-                  <LinhaItem
-                    key={c.id}
-                    titulo={c.title}
-                    detalhe={c.held ? ['esperando o ok'] : []}
-                    estado={c.held ? 'hoje' : 'normal'}
-                    feito
-                    rotuloConcluir={`Desmarcar ${c.title}`}
-                    aoDesmarcar={() => (desconcluir(c), aviso(`${c.title}: volta para a lista`))}
-                  />
-                )))
-              : null}
-          </Grupo>
-        ) : null}
         {/* zona 6: o acompanhamento; depois o raro, no fim */}
         {vista === 'lista' && eu ? <Acompanhamento /> : null}
         {vista === 'lista' ? (
