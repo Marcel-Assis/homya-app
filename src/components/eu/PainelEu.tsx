@@ -20,6 +20,7 @@ import { noAlvo, progresso, rotuloDoAnel } from '@/dados/regras/habitos/progress
 import { ICONE_HUMOR, IconeHabito } from './IconeHabito';
 import { CartaoNotas } from './CartaoNotas';
 import { CartaoTarefas } from './CartaoTarefas';
+import { CartaoDinheiro } from './CartaoDinheiro';
 import { brl, curto, deYmd, somarDias } from '@/lib/datas';
 import { cn } from '@/lib/cn';
 import { useTema } from '@/tema/TemaProvider';
@@ -31,9 +32,9 @@ const MOVER = ['run', 'gym'];
 const doAnel = (ativos: Habito[]) => new Set([ativos.find(g => MOVER.includes(g.kind))?.id, ativos.find(g => g.kind === 'sleep')?.id]);
 const horas = (h: number) => `${Math.floor(h)}h${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
 
-type Props = { ativos: Habito[]; c: Ctx; aoAbrir: (id: string) => void; aoRespirar: (g: Habito) => void; aoLutar: (g: Habito) => void; abaixoDaCapa?: ReactNode; aoNovo?: () => void };
+type Props = { ativos: Habito[]; c: Ctx; aoAbrir: (id: string) => void; aoRespirar: (g: Habito) => void; aoLutar: (g: Habito) => void; abaixoDaCapa?: ReactNode; aoNovo?: () => void; dinheiro?: boolean };
 
-export function PainelEu({ ativos, c, aoAbrir, aoRespirar, aoLutar, abaixoDaCapa, aoNovo }: Props) {
+export function PainelEu({ ativos, c, aoAbrir, aoRespirar, aoLutar, abaixoDaCapa, aoNovo, dinheiro }: Props) {
   const anel = doAnel(ativos),
     nosAneis = (g: Habito) => anel.has(g.id);
   return (
@@ -46,20 +47,22 @@ export function PainelEu({ ativos, c, aoAbrir, aoRespirar, aoLutar, abaixoDaCapa
       <Cartoes>
         <CartaoNotas cor={COR_CARTAO[0]} />
         <CartaoTarefas cor={COR_CARTAO[1]} />
+        {/* o seu dinheiro (Gus 02/11): quanto falta pagar e a próxima conta; com Dinheiro desligado, não aparece */}
+        {dinheiro ? <CartaoDinheiro cor={COR_CARTAO[2]} largo={!ativos.some(g => !nosAneis(g))} /> : null}
           {ativos
             .filter(g => !nosAneis(g))
             .map((g, i, xs) => (
               <CartaoHabito
                 key={g.id}
-                largo={!aoNovo && xs.length % 2 === 1 && i === xs.length - 1}
+                largo={(xs.length + (dinheiro ? 1 : 0)) % 2 === 1 && i === xs.length - 1}
                 g={g}
                 c={c}
-                cor={corDoHabito(g.cfg?.cor) ?? COR_CARTAO[(i + 2) % COR_CARTAO.length]}
+                cor={corDoHabito(g.cfg?.cor) ?? COR_CARTAO[(i + (dinheiro ? 3 : 2)) % COR_CARTAO.length]}
                 aoAbrir={() => aoAbrir(g.id)} aoRespirar={() => aoRespirar(g)} aoLutar={() => aoLutar(g)} />
             ))}
-        {/* no fim dos cartões, o Adicionar hábito (Gus 02/11, como o Adicionar cômodo da Casa): ao lado do último hábito quando
-            sobra a metade, ou a fileira toda */}
-        {aoNovo ? <CartaoNovo titulo="Adicionar hábito" aoTocar={aoNovo} largo={ativos.filter(g => !nosAneis(g)).length % 2 === 0} /> : null}
+        {/* no fim dos cartões, o Adicionar hábito (Gus 02/11, como o Adicionar cômodo da Casa), na fileira toda: ao lado de um
+            cartão ele esticava até a altura dele e virava uma caixa vazia */}
+        {aoNovo ? <CartaoNovo titulo="Adicionar hábito" aoTocar={aoNovo} largo /> : null}
       </Cartoes>
       <Constancia ativos={ativos} c={c} />
     </>
@@ -263,7 +266,7 @@ function Constancia({ ativos, c }: { ativos: Habito[]; c: Ctx }) {
   const { cores } = useTema();
   const ids = new Set(c.habitos.filter(g => g.kind !== 'quit').map(g => g.id));
   const dias = new Set(c.entradas.filter(e => e.user_id === c.eu && ids.has(e.goal_id)).map(e => e.on_day));
-  if (!ativos.length || !dias.size) return null;
+  if (!ativos.length) return null; // sem registro ainda, fica à vista com "Comece hoje" (Gus 02/11)
   const seg = somarDias(c.hoje, -((deYmd(c.hoje).getDay() + 6) % 7));
   const semanas = [-14, -7, 0].map(o => somarDias(seg, o));
   let seq = 0;

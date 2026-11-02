@@ -18,6 +18,7 @@ import { JanelaIdeias, formDe as formDaIdeia } from '@/components/eu/JanelaIdeia
 import { LinhaHabito } from '@/components/eu/LinhaHabito';
 import { CartaoNotas } from '@/components/eu/CartaoNotas';
 import { CartaoTarefas } from '@/components/eu/CartaoTarefas';
+import { CartaoDinheiro } from '@/components/eu/CartaoDinheiro';
 import { CartaoNovo, Cartoes } from '@/components/ui';
 import { PainelEu } from '@/components/eu/PainelEu';
 import { Luta } from '@/components/eu/Luta';
@@ -150,7 +151,7 @@ export default function Eu() {
       <DicaUmaVez chave="dicahabitos" so="veterano" texto="Seus hábitos agora ficam aqui, em Pessoal. Perfil e ajustes estão na sua foto, no alto." />
       {/* 1. o painel: os três anéis, um cartão por hábito (com o toque do dia) e a constância */}
       {A && ctx && A.aneis.length ? (
-        <PainelEu ativos={A.aneis} c={ctx} aoAbrir={abrir} aoRespirar={respirar} aoLutar={setLuta} abaixoDaCapa={atalhos} aoNovo={() => novo()} />
+        <PainelEu ativos={A.aneis} c={ctx} aoAbrir={abrir} aoRespirar={respirar} aoLutar={setLuta} abaixoDaCapa={atalhos} aoNovo={() => novo()} dinheiro={!ocultos.includes('bills')} />
       ) : A ? (
         <Capa className="mb-6">
           <Texto estilo="rotulo" className="text-capa-texto opacity-75">
@@ -170,6 +171,7 @@ export default function Eu() {
         <Cartoes>
           <CartaoNotas cor="grafico-1" />
           <CartaoTarefas cor="grafico-2" />
+          {!ocultos.includes('bills') ? <CartaoDinheiro cor="grafico-3" largo /> : null}
           {A ? <CartaoNovo titulo="Adicionar hábito" aoTocar={() => novo()} largo /> : null}
         </Cartoes>
       ) : null}
