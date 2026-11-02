@@ -53,8 +53,8 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   na ordem ícone e nome → número grande na cor do cartão com a unidade em cinza (o toque do dia no canto) → detalhe e barra no pé. Cores em
   sequência por `corDoCartao(i)`. A `Capa` leva o rótulo em maiúsculas no alto pela prop `rotulo`. Nada de cartão desenhado à mão numa tela.
 - **Bolsos** (Gus 02/11): gasto, conta, entrada e compra dizem de qual bolso são (`EscolhaBolso`, no lugar do "Quem vê" em Dinheiro):
-  Casa (`private` falso), Pessoal (`private` sem `pocket`) e os que a pessoa cria (`private` com `pocket`, v172). Não há tabela de bolsos:
-  a lista sai dos itens (`bolsosDe`), e renomear ou excluir (volta para o Pessoal) muda item por item (`mudarBolso`, Dinheiro › Bolsos).
+  Casa (`private` falso), Pessoal (`private` sem `pocket`) e os que a pessoa cria (`private` com `pocket`, v172). A tabela `pockets` (v174, `useBolsos` em `dados/bolsos.ts`) guarda o bolso criado, mesmo vazio, com a renda do mês (`income`) e o plano dele (`plan`, aberto pelo `PlanoDoBolso`); o item diz o bolso pelo nome:
+  a lista sai dos itens (`bolsosDe`; nas telas, `useMeusBolsos`, que junta os de `pockets`, v174), e renomear ou excluir (volta para o Pessoal) muda item por item (`mudarBolso`, Dinheiro › Bolsos).
   Dinheiro e Análises filtram com `useFiltroDeBolso` (Pessoal · Casa · criados · Tudo, também morando sozinho(a)); a soma dos bolsos dá o Tudo
   (`__tests__/bolsos.test.ts`). Lugar novo que soma dinheiro: respeite o bolso (`dadosDoBolso`, `idasDaVista`).
 - **Ligas** (Gus 01/11): a temporada é o mês. A liga sai da média de pontos por morador que pontuou no mês e sobe na hora ao passar da marca

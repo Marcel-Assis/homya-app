@@ -27,10 +27,13 @@ export const PLAN_LIMITS: [string, string, string, number, number][] = [
   ['rotinas', 'tarefas que se repetem', 'tarefa', 3, Infinity],
   ['goals', 'hábitos ativos', 'hábito', 3, Infinity],
   ['others', 'listas além da do mercado', 'lista', 1, Infinity],
+  /* bolsos além de Pessoal e Casa (Empresa, Viagem…), Gus 02/11: no Grátis, só os dois principais */
+  ['bolsos', 'bolsos além de Pessoal e Casa', 'bolso', 0, Infinity],
 ];
 /* a conta e a tarefa que passam do limite entram assim mesmo, só que de uma vez (nada se perde); a frase diz isso */
 const FRASE_ESPECIAL: Record<string, string> = {
   bills: 'No Grátis, até 3 contas se repetem sozinhas. As outras entram só no mês em que você cadastra; no Homya Plus, todas se repetem.',
+  bolsos: 'No Grátis, os bolsos são Pessoal e Casa. No Homya Plus, você cria outros, como Empresa ou Viagem, cada um com a renda e o plano dele. Os que você já tem continuam.',
   rotinas: 'No Grátis, até 3 tarefas se repetem sozinhas. As outras entram uma vez; no Homya Plus, todas se repetem.',
 };
 /* a frase da janela do Plus quando o limite chega (ao criar) */
@@ -46,6 +49,7 @@ export const PLAN_PLUS = [
   'O histórico completo, dos meses anteriores',
   'Contas e tarefas que se repetem sozinhas, sem limite',
   'Tarefas, gastos, hábitos e listas sem limite',
+  'Bolsos além de Pessoal e Casa, com renda e plano próprios',
   'O desempenho de cada hábito',
   'Quem fez o quê na casa',
 ];
@@ -93,6 +97,7 @@ export function usado(
     outros: { created_by: string | null; done: boolean; list: string }[];
     gastos: { user_id: string; day: string }[];
     compromissos: { created_by?: string | null; on_day: string; end_day?: string | null; yearly?: boolean | null }[];
+    bolsos?: { user_id: string }[];
   },
   hoje: string,
 ) {
@@ -105,6 +110,7 @@ export function usado(
   if (k === 'goals') return [...d.habitos.filter(g => g.kind !== 'meta'), ...d.objetivos].filter(g => g.created_by === eu && g.status === 'active').length;
   if (k === 'others') return new Set(d.outros.filter(o => o.created_by === eu && !o.done).map(o => o.list)).size;
   if (k === 'gastos') return d.gastos.filter(x => x.user_id === eu && String(x.day).slice(0, 7) === mk).length;
+  if (k === 'bolsos') return (d.bolsos ?? []).filter(b => b.user_id === eu).length;
   if (k === 'events') return d.compromissos.filter(e => e.created_by === eu && (e.yearly || (e.end_day || e.on_day) >= hoje)).length;
   return 0;
 }

@@ -1,7 +1,8 @@
 /* As janelas do Plano do mês (js/plano.js do PWA): a divisão da renda (50/30/20, 60/30/10, 70/20/10 ou outra), a parte de um tipo
    (Essencial, Desejos ou Guardar: tocar escolhe e fecha, com Desfazer) e o limite por tipo ("até quanto por mês", como a verba do
-   mercado). Tudo vale para a casa toda e todos os meses; quem muda é um responsável pela casa. */
-import { useState } from 'react';
+   mercado). Tudo vale para a casa toda e todos os meses; quem muda é um responsável pela casa. Aberto num bolso criado (Empresa…),
+   o plano é o do bolso (pockets.plan, v174), pelo PlanoDoBolso: as mesmas janelas leem e gravam o plano que está à vista. */
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { Botao, Campo, Fichas, Grupo, Janela, Linha, LinhaChave, Segmentado, Texto, useAviso } from '@/components/ui';
@@ -24,9 +25,23 @@ import {
   semPlano,
   TIPOS_CONTA,
   type Parte,
+  type PlanoDinheiro,
 } from '@/dados/regras/plano';
 import { brl, hojeStr, nomeMes } from '@/lib/datas';
 import { nomeDoTipo } from './tipos';
+
+/* o plano à vista: o da casa (households.money_plan) ou, dentro do PlanoDoBolso, o do bolso */
+type PlanoAtivo = { plano: PlanoDinheiro | null; gravar: (p: PlanoDinheiro | null) => () => void };
+const PlanoCtx = createContext<PlanoAtivo | null>(null);
+export function usePlanoAtivo(): PlanoAtivo {
+  const c = useContext(PlanoCtx);
+  const { dados } = useDados();
+  const { gravarPlano } = useDinheiro();
+  return c ?? { plano: dados.planoDinheiro, gravar: gravarPlano };
+}
+export function PlanoDoBolso({ valor, children }: { valor: PlanoAtivo | null; children: ReactNode }) {
+  return valor ? <PlanoCtx.Provider value={valor}>{children}</PlanoCtx.Provider> : <>{children}</>;
+}
 
 const escrito = (v: number | null | undefined) => (v == null ? '' : v.toFixed(2).replace('.', ','));
 function Rotulo({ children }: { children: string }) {
@@ -56,12 +71,12 @@ export function JanelaDivisao({ aberta, renda, soVer, aoFechar }: { aberta: bool
 }
 function Divisao({ renda, soVer, aoFechar }: { renda: number; soVer: boolean; aoFechar: () => void }) {
   const { dados } = useDados();
-  const { gravarPlano } = useDinheiro();
+  const { plano: planoAtivo, gravar: gravarPlano } = usePlanoAtivo();
   const aviso = useAviso();
-  const p0 = configDoPlano(dados.planoDinheiro).p,
+  const p0 = configDoPlano(planoAtivo).p,
     i0 = DIVISOES.findIndex(r => r.join() === p0.join());
   /* Dividir a renda desligado = sem plano (Gus, 01/11): a casa que não quer partes não precisa de nenhuma */
-  const [dividir, setDividir] = useState(!semPlano(dados.planoDinheiro));
+  const [dividir, setDividir] = useState(!semPlano(planoAtivo));
   const [r, setR] = useState(i0 < 0 ? 'x' : String(i0));
   const [campos, setCampos] = useState(p0.map(String));
   const [erro, setErro] = useState<string>();
@@ -72,16 +87,16 @@ function Divisao({ renda, soVer, aoFechar }: { renda: number; soVer: boolean; ao
   const salvar = () => {
     if (!dividir) {
       aoFechar();
-      if (semPlano(dados.planoDinheiro)) return;
+      if (semPlano(planoAtivo)) return;
       return aviso('Sem plano do mês', {
-        desfazer: gravarPlano(comSemPlano(dados.planoDinheiro)),
+        desfazer: gravarPlano(comSemPlano(planoAtivo)),
       });
     }
     const novo = r === 'x' ? campos.map(v => parseInt(v.trim(), 10)) : DIVISOES[+r];
     if (!divisaoOk(novo)) return setErro('As três partes têm que somar 100%.');
     aoFechar();
     aviso(`Plano do mês: ${divisaoTxt(novo)}`, {
-      desfazer: gravarPlano(comDivisao(dados.planoDinheiro, novo)),
+      desfazer: gravarPlano(comDivisao(planoAtivo, novo)),
     });
   };
   if (soVer && !dividir)
@@ -152,9 +167,9 @@ function Divisao({ renda, soVer, aoFechar }: { renda: number; soVer: boolean; ao
 /* ---------- a parte de um tipo ---------- */
 export function JanelaParte({ tipo, aoFechar }: { tipo: string | null; aoFechar: () => void }) {
   const { dados } = useDados();
-  const { gravarPlano } = useDinheiro();
+  const { plano: planoAtivo, gravar: gravarPlano } = usePlanoAtivo();
   const aviso = useAviso();
-  const g = tipo ? parteDoTipo(dados.planoDinheiro, tipo) : 'n';
+  const g = tipo ? parteDoTipo(planoAtivo, tipo) : 'n';
   return (
     <Janela aberta={!!tipo} titulo={tipo ? nomeNoPlano(tipo) : ''} aoFechar={aoFechar}>
       {tipo ? (
@@ -168,7 +183,7 @@ export function JanelaParte({ tipo, aoFechar }: { tipo: string | null; aoFechar:
               if (v === g) return aoFechar();
               aoFechar();
               aviso(`${nomeNoPlano(tipo)} agora entra em ${nomeDaParte(v)}`, {
-                desfazer: gravarPlano(comParte(dados.planoDinheiro, tipo, v)),
+                desfazer: gravarPlano(comParte(planoAtivo, tipo, v)),
               });
             }}
           />
@@ -190,9 +205,9 @@ export function JanelaLimite({ alvo, k, vista, aoFechar }: { alvo: { tipo: strin
 function Limite({ tipo, k, vista, aoFechar }: { tipo: string | null; k: string; vista: Vista; aoFechar: () => void }) {
   const { dados, eu } = useDados();
   const d = useDadosDinheiro();
-  const { gravarPlano } = useDinheiro();
+  const { plano: planoAtivo, gravar: gravarPlano } = usePlanoAtivo();
   const aviso = useAviso();
-  const lims = limitesDoPlano(dados.planoDinheiro);
+  const lims = limitesDoPlano(planoAtivo);
   const [c, setC] = useState<string | null>(tipo);
   const [valor, setValor] = useState(tipo && lims[tipo] ? escrito(Number(lims[tipo])) : '');
   const [erros, setErros] = useState<{ c?: string; v?: string }>({});
@@ -215,7 +230,7 @@ function Limite({ tipo, k, vista, aoFechar }: { tipo: string | null; k: string; 
     if (e.c || e.v) return;
     aoFechar();
     aviso(`Limite de ${nomeNoPlano(c!)}: ${brl(v as number)} por mês`, {
-      desfazer: gravarPlano(comLimite(dados.planoDinheiro, c!, v as number)),
+      desfazer: gravarPlano(comLimite(planoAtivo, c!, v as number)),
     });
   };
   return (
@@ -251,7 +266,7 @@ function Limite({ tipo, k, vista, aoFechar }: { tipo: string | null; k: string; 
           onPress={() => {
             aoFechar();
             aviso(`Limite de ${nomeNoPlano(tipo)} tirado`, {
-              desfazer: gravarPlano(comLimite(dados.planoDinheiro, tipo, 0)),
+              desfazer: gravarPlano(comLimite(planoAtivo, tipo, 0)),
             });
           }}
         />

@@ -1,6 +1,6 @@
 /* Bolsos (v172): Casa, Pessoal e os que a pessoa cria (Empresa, Viagem). Cada item mora num bolso só,
    e a soma dos bolsos dá o Tudo, com quantos bolsos houver. Hoje é quarta, 21/10/2026. */
-import { porBolso, bolsoDe, bolsoParaGravar, bolsosDe, bolsoSugerido, dadosDoBolso, mesDinheiro, semBolsosCriados, totalDoMes, type DadosDinheiro } from '../src/dados/regras/dinheiro';
+import { nomeDoBolsoNovo, porBolso, bolsoDe, bolsoParaGravar, bolsosDe, bolsoSugerido, dadosDoBolso, mesDinheiro, semBolsosCriados, totalDoMes, type DadosDinheiro } from '../src/dados/regras/dinheiro';
 import type { Conta } from '../src/dados/regras/hoje';
 
 const H = '2026-10-21', OUT = '2026-10-01', EU = 'eu', ELA = 'ela';
@@ -87,4 +87,19 @@ test('compras: a do mercado da casa fica na Casa; a de outro bolso sai dela e en
   expect(bolsosDe(dc, EU)).toEqual(['Empresa', 'Viagem']);
   const P = porBolso(dc, OUT, EU, H);
   expect(P.reduce((s, x) => s + x.v, 0)).toBeCloseTo(totalDoMes(dc, OUT, EU, H).saiu, 2);
+});
+
+test('o + das fichas cria o bolso pelo nome: arruma a maiúscula e não deixa repetir Casa, Pessoal ou Tudo', () => {
+  expect(nomeDoBolsoNovo('  empresa  do  Gus ')).toEqual({ nome: 'Empresa do Gus' });
+  expect(nomeDoBolsoNovo('')).toEqual({ erro: 'Escreva o nome do bolso, como Empresa.' });
+  expect(nomeDoBolsoNovo('pessoal')).toEqual({ erro: 'Pessoal já existe. Escolha outro nome.' });
+  expect('nome' in nomeDoBolsoNovo('x'.repeat(40)) && (nomeDoBolsoNovo('x'.repeat(40)) as { nome: string }).nome.length).toBe(30);
+});
+
+test('a renda do mês do bolso (v174) entra como a renda dele, e as entradas somam a ela', () => {
+  const T = totalDoMes(dadosDoBolso(d, 'Empresa', EU, undefined, { income: 3000, currency: null }), OUT, EU, H);
+  expect(T.M.renda).toBe(3000 + 2000);
+  expect(T.sobra).toBe(5000 - 470);
+  // sem renda configurada, fica como antes
+  expect(totalDoMes(dadosDoBolso(d, 'Empresa', EU, undefined, null), OUT, EU, H).M.renda).toBe(2000);
 });

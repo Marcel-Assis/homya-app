@@ -6,7 +6,7 @@ import { supabase } from './supabase';
 import type { Perfil, TudoDaCasa } from './dados';
 import type { Compra, Frequente, ItemCompra, ItemLista, Ordens, OutroItem, DiaMercado, PrecoVisto } from './regras/compras';
 import type { Abastecimento, Carro, ItemCarro } from './regras/carro';
-import type { Acerto, Aporte, Extra, Gasto, ParteConta, Renda } from './regras/dinheiro';
+import type { Acerto, Aporte, BolsoCfg, Extra, Gasto, ParteConta, Renda } from './regras/dinheiro';
 import type { Lancamento, Objetivo } from './regras/guardar';
 import type { PlanoDinheiro } from './regras/plano';
 import type { Conclusao, Conta, Dados, Pagamento, Tarefa } from './regras/hoje';
@@ -145,7 +145,7 @@ export const PARTES: Record<string, Parte> = {
     () =>
       supabase
         .from('purchases')
-        .select('id,purchased_on,store,total,item_count,priced_count,created_by,created_at,discount,cnpj,purchase_items(id,purchase_id,title,quantity,price,brand,ean,code)')
+        .select('id,purchased_on,store,total,item_count,priced_count,created_by,created_at,discount,cnpj,private,pocket,purchase_items(id,purchase_id,title,quantity,price,brand,ean,code)')
         .order('purchased_on', { ascending: false })
         .limit(80),
     brutas => ({
@@ -200,7 +200,7 @@ export const PARTES: Record<string, Parte> = {
     () =>
       supabase
         .from('expenses')
-        .select('id,user_id,title,amount,category,day,private,bill_id,created_at,split,split_parts,review')
+        .select('id,user_id,title,amount,category,day,private,pocket,bill_id,created_at,split,split_parts,review')
         .gte('day', somarMeses(mesChave(), -4))
         .order('day', { ascending: false })
         .limit(3000),
@@ -210,8 +210,17 @@ export const PARTES: Record<string, Parte> = {
     () => supabase.from('incomes').select('user_id,amount,shared,currency,months'),
     r => ({ rendas: r.map(x => ({ ...x, amount: Number(x.amount) })) }),
   ),
+  /* sem a tabela (antes da v174) ou com erro, a lista fica vazia: os bolsos continuam saindo dos itens */
+  bolsos: async () => {
+    const r = await Promise.resolve(supabase.from('pockets').select('id,user_id,name,income,currency,plan').order('name')).then(
+      x => x,
+      () => null,
+    );
+    const rows = (r && !r.error ? r.data : []) as BolsoCfg[];
+    return { bolsos: rows.map(x => ({ ...x, income: x.income == null ? null : Number(x.income) })) };
+  },
   extras: uma<Extra[]>(
-    () => supabase.from('income_extras').select('id,user_id,title,amount,currency,month,recurring,private,created_at').order('created_at', { ascending: false }).limit(2000),
+    () => supabase.from('income_extras').select('id,user_id,title,amount,currency,month,recurring,private,pocket,created_at').order('created_at', { ascending: false }).limit(2000),
     e => ({ extras: e.map(x => ({ ...x, amount: Number(x.amount), month: dia(x.month) })) }),
   ),
   aportes: uma<Aporte[]>(
@@ -354,6 +363,7 @@ export const LISTA_DA_TABELA: Record<string, (d: TudoDaCasa) => readonly object[
   shop_others: d => d.outros,
   expenses: d => d.gastos,
   income_extras: d => d.extras,
+  pockets: d => d.bolsos,
   bill_shares: d => d.partes,
   settlements: d => d.acertos,
   cars: d => d.carros,

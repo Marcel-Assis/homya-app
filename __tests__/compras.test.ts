@@ -47,6 +47,9 @@ test('o mesmo item não entra duas vezes, e o que já está na lista sai de "cos
 test('lê o valor escrito', () => {
   expect(lerValor('R$ 12,50')).toBe(12.5);
   expect(lerValor('1.234,5')).toBe(1234.5);
+  expect(lerValor('4.000')).toBe(4000); // o ponto de milhar, como no placeholder da renda
+  expect(lerValor('1.250.000')).toBe(1250000);
+  expect(lerValor('2.5')).toBe(2.5);
   expect(lerValor('')).toBeNull();
   expect(lerValor('abc')).toBeNaN();
 });

@@ -162,11 +162,12 @@ export const soResposta = (f: Frequente) => !f.uses && f.repeat_ask === false;
 export const costumaAcabar = (fs: Frequente[], lista: ItemLista[], n = 6) =>
   fs.filter(f => !soResposta(f) && !lista.some(i => chaveProduto(i.title) === chaveProduto(f.title))).sort((a, b) => b.uses - a.uses).slice(0, n);
 
-/* "R$ 12,50" ou "12,5" escrito pela pessoa: null quando não é número */
+/* "R$ 12,50" ou "12,5" escrito pela pessoa: null quando não é número. "4.000" e "1.250.000" são milhares (o ponto do jeito
+   brasileiro), não 4 reais; "2.5" continua 2,5 */
 export function lerValor(s: string) {
   const t = String(s).replace(/r\$\s*/i, '').trim();
   if (!t) return null;
-  const v = Number(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t);
+  const v = Number(t.includes(',') || /^\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g, '').replace(',', '.') : t);
   return Number.isFinite(v) && v >= 0 ? Math.round(v * 100) / 100 : NaN;
 }
 

@@ -10,13 +10,15 @@ import { ChartPie, ChevronLeft, ChevronRight, Gauge, Plus, ShoppingCart, Wallet 
 
 import { JanelaObjetivo } from '@/components/dinheiro/Guardar';
 import { JanelaRenda } from '@/components/dinheiro/Janelas';
-import { JanelaDivisao, JanelaLimite, JanelaParte, nomeNoPlano } from '@/components/dinheiro/Plano';
+import { JanelaDivisao, JanelaLimite, JanelaParte, nomeNoPlano, PlanoDoBolso } from '@/components/dinheiro/Plano';
+import { JanelaRendaDoBolso } from '@/components/dinheiro/Bolso';
+import { useBolsos } from '@/dados/bolsos';
 import { iconeDoTipo } from '@/components/dinheiro/tipos';
 import { Abre, Barra, Botao, Capa, FiltroFichas, Grupo, Icone, Linha, LinhaItem, SetaQueGira, Texto, Vazio, Troca, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
-import type { Vista } from '@/dados/regras/dinheiro';
+import { dadosDoBolso, type Vista } from '@/dados/regras/dinheiro';
 import { configDoPlano, divisaoTxt, fraseDoPlano, limiteEstado, limiteTxt, planoDoMes, semPlano, type GrupoPlano } from '@/dados/regras/plano';
 import { brl, hojeStr, mesChave, nomeMes, somarMeses } from '@/lib/datas';
 import type { Cor } from '@/tema/tokens';
@@ -62,17 +64,28 @@ function ParteNaCapa({ x }: { x: GrupoPlano }) {
 
 export default function Plano() {
   const { dados, eu } = useDados();
-  const d = useDadosDinheiro();
+  const d0 = useDadosDinheiro();
   const { usarComoVerba } = useDinheiro();
   const aviso = useAviso();
-  const q = useLocalSearchParams<{ k?: string; vista?: Vista }>();
+  const q = useLocalSearchParams<{ k?: string; vista?: Vista; bolso?: string }>();
+  /* aberto num bolso criado (Dinheiro › Bolsos › Plano do bolso): o plano, a renda e os números são os do bolso (pockets, v174) */
+  const B = useBolsos();
+  const bolso = q.bolso && q.bolso !== 'casa' ? q.bolso : null;
+  const cfgBolso = B.cfg(bolso);
+  const planoAt = bolso ? (cfgBolso?.plan ?? null) : dados.planoDinheiro;
+  const ctxBolso = useMemo(
+    () => (bolso ? { plano: cfgBolso?.plan ?? null, gravar: (p: typeof planoAt) => B.configurar(bolso, { plan: p }) } : null),
+    [bolso, cfgBolso, B],
+  );
+  const [rendaBolso, setRendaBolso] = useState(false);
   const hoje = hojeStr(),
     agora = mesChave(),
     euU = eu ?? '';
   const [k, setK] = useState(q.k && /^\d{4}-\d{2}-01$/.test(q.k) ? q.k : agora);
   const varios = dados.membros.length > 1;
   const [vistaSel, setVista] = useState<Vista>(q.vista ?? 'eu');
-  const vista: Vista = varios ? vistaSel : 'tudo';
+  const vista: Vista = varios && !bolso ? vistaSel : 'tudo';
+  const d = useMemo(() => (bolso ? dadosDoBolso(d0, bolso, eu ?? '', undefined, cfgBolso) : d0), [d0, bolso, eu, cfgBolso]);
   const dep = dados.membros.find(m => m.user_id === eu)?.role === 'dependent',
     pode = !dep;
   const [divisao, setDivisao] = useState(false);
@@ -87,16 +100,16 @@ export default function Plano() {
   } | null>(null);
   const [como, setComo] = useState(false);
 
-  const X = useMemo(() => planoDoMes(d, dados.planoDinheiro, k, euU, hoje, vista), [d, dados.planoDinheiro, k, euU, hoje, vista]);
-  const cfg = configDoPlano(dados.planoDinheiro),
+  const X = useMemo(() => planoDoMes(d, planoAt, k, euU, hoje, vista), [d, planoAt, k, euU, hoje, vista]);
+  const cfg = configDoPlano(planoAt),
     mes = nomeMes(k);
   const [n, , s] = X.gs;
   /* a casa escolheu ficar sem plano (Gus, 01/11): a página diz isso e oferece voltar; os limites por tipo continuam */
-  const sem = semPlano(dados.planoDinheiro);
+  const sem = semPlano(planoAt);
   const temLimite = X.lims.length > 0;
   const verbaMes = dados.mercado.periodo === 'month' ? dados.mercado.valor : null;
-  const mostraVerba = vista !== 'eu' && !X.passou && X.verba >= 50 && pode && Math.abs((verbaMes || 0) - X.verba) >= 10;
-  const mostraGuardar = !X.passou && X.falta >= 10 && !dep;
+  const mostraVerba = !bolso && vista !== 'eu' && !X.passou && X.verba >= 50 && pode && Math.abs((verbaMes || 0) - X.verba) >= 10;
+  const mostraGuardar = !bolso && !X.passou && X.falta >= 10 && !dep;
   const casaGuarda = vista !== 'eu' && varios;
 
   /* os limites por tipo: "ainda dá", como a verba do mercado (valem com ou sem plano) */
@@ -162,9 +175,10 @@ export default function Plano() {
   );
 
   return (
+    <PlanoDoBolso valor={ctxBolso}>
     <Tela
-      titulo="Plano do mês"
-      voltar={['Dinheiro', '/dinheiro']}
+      titulo={bolso ? `Plano de ${bolso}` : 'Plano do mês'}
+      voltar={bolso ? ['Bolsos', '/dinheiro/bolsos'] : ['Dinheiro', '/dinheiro']}
       aba="dinheiro"
       direita={
         pode ? (
@@ -203,7 +217,7 @@ export default function Plano() {
           </Pressable>
         </View>
       )}
-      {varios && !sem ? (
+      {varios && !sem && !bolso ? (
         <View className="mb-4">
           <FiltroFichas rotulo="O que mostrar" opcoes={VISTAS} valor={vista} aoMudar={setVista} />
         </View>
@@ -245,7 +259,7 @@ export default function Plano() {
                   ? undefined
                   : {
                       titulo: 'Informar a renda',
-                      aoTocar: () => setRenda(true),
+                      aoTocar: () => (bolso ? setRendaBolso(true) : setRenda(true)),
                     }
               }
             />
@@ -256,7 +270,7 @@ export default function Plano() {
             {/* 1. A capa: a renda e as três partes, e uma frase do que fazer */}
             <Capa className="mb-4">
               <Texto estilo="rotulo" className="text-capa-texto opacity-75">
-                {`${vista === 'eu' ? 'Sua renda' : 'Renda'} de ${mes}`}
+                {bolso ? `Renda de ${bolso} em ${mes}` : `${vista === 'eu' ? 'Sua renda' : 'Renda'} de ${mes}`}
               </Texto>
               <Texto estilo="numero" className="mt-1 text-capa-texto" accessibilityLiveRegion="polite">
                 {brl(X.renda)}
@@ -328,7 +342,9 @@ export default function Plano() {
       <JanelaParte tipo={parte} aoFechar={() => setParte(null)} />
       <JanelaLimite alvo={limite} k={k} vista={vista} aoFechar={() => setLimite(null)} />
       <JanelaRenda aberta={renda} mes={k} aoFechar={() => setRenda(false)} />
+      <JanelaRendaDoBolso bolso={bolso} aberta={rendaBolso} aoFechar={() => setRendaBolso(false)} />
       <JanelaObjetivo alvo={objetivo} vista={vista} aoFechar={() => setObjetivo(null)} />
     </Tela>
+    </PlanoDoBolso>
   );
 }

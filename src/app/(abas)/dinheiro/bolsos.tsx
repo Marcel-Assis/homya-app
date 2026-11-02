@@ -1,15 +1,21 @@
 /* Bolsos (Dinheiro › Bolsos, Gus 02/11): Pessoal e Casa ficam fixos; os que a pessoa criou (Empresa…) mudam de nome ou saem.
-   Excluir não apaga nada: o que estava no bolso volta para o Pessoal, com Desfazer. O bolso nasce ao anotar um gasto, uma conta
-   ou uma entrada (a linha Bolso › Novo bolso…), porque mora no próprio item (pocket, v172). */
+   Excluir não apaga nada: o que estava no bolso volta para o Pessoal, com Desfazer. Cada bolso criado tem a renda do mês e o
+   plano dele (pockets, v174), na janela do bolso. O bolso nasce no + das fichas de Dinheiro
+   (vazio, guardado no aparelho) ou ao anotar um gasto, uma conta ou uma entrada (a linha Bolso › Novo bolso…), e mora no próprio item (pocket, v172). */
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { House, User, Wallet } from 'lucide-react-native';
+import { House, PieChart, User, Wallet } from 'lucide-react-native';
 
 import { Botao, Campo, Grupo, Janela, Linha, Texto, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
-import { bolsoDe, bolsosDe, BOLSO_CASA } from '@/dados/regras/dinheiro';
+import { bolsoDe, BOLSO_CASA } from '@/dados/regras/dinheiro';
+import { nomeDoBolsoNovo, useMeusBolsos } from '@/components/dinheiro/Bolso';
+import { useBolsos } from '@/dados/bolsos';
+import { lerValor } from '@/dados/regras/compras';
+import { brl } from '@/lib/datas';
+import { useRouter } from 'expo-router';
 
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
 
@@ -17,10 +23,12 @@ export default function PaginaBolsos() {
   const { dados, eu } = useDados();
   const d = useDadosDinheiro();
   const { mudarBolso } = useDinheiro();
+  const B = useBolsos();
   const aviso = useAviso();
+  const router = useRouter();
   const euU = eu ?? '';
   const sozinho = dados.membros.length < 2;
-  const bolsos = useMemo(() => bolsosDe(d, euU), [d, euU]);
+  const bolsos = useMeusBolsos(d, euU);
   // quantos itens moram em cada bolso: os gastos, as contas e as entradas da pessoa
   const conta = useMemo(() => {
     const t: Record<string, number> = {};
@@ -33,29 +41,51 @@ export default function PaginaBolsos() {
   }, [d, euU]);
   const [aberto, setAberto] = useState<string | null>(null);
   const [nome, setNome] = useState('');
-  const [erro, setErro] = useState<string | null>(null);
-  const abrir = (b: string) => (setAberto(b), setNome(b), setErro(null));
+  const [renda, setRenda] = useState('');
+  const [erro, setErro] = useState<{ nome?: string; renda?: string }>({});
+  const rendaDe = (b: string) => B.cfg(b)?.income ?? null;
+  const abrir = (b: string) => {
+    const r = rendaDe(b);
+    setAberto(b);
+    setNome(b);
+    setRenda(r ? r.toFixed(2).replace('.', ',') : '');
+    setErro({});
+  };
   const fechar = () => setAberto(null);
 
   const salvar = () => {
     if (!aberto) return;
-    const t = nome.replace(/\s+/g, ' ').trim();
-    if (!t) return setErro('Escreva o nome do bolso, como Empresa.');
-    const novo = `${t[0].toUpperCase()}${t.slice(1)}`.slice(0, 30);
-    if (/^(casa|pessoal|tudo)$/i.test(novo)) return setErro(`${novo} já existe. Escolha outro nome.`);
-    if (novo === aberto) return fechar();
-    // o nome de outro bolso junta os dois (como mover tudo para ele): o aviso diz
-    const junta = bolsos.includes(novo);
-    const desfazer = mudarBolso(aberto, novo);
+    const r = nomeDoBolsoNovo(nome);
+    if ('erro' in r) return setErro({ nome: r.erro });
+    const v = renda.trim() ? lerValor(renda) : null;
+    if (renda.trim() && (v == null || Number.isNaN(v) || v < 0)) return setErro({ renda: 'Escreva só o valor, como 3.000 ou 2.500,50.' });
+    const novo = r.nome;
+    const voltas: (() => void)[] = [];
+    if ((v ?? null) !== (rendaDe(aberto) ?? null)) voltas.push(B.configurar(aberto, { income: v }));
+    let frase = 'Bolso salvo';
+    if (novo !== aberto) {
+      // o nome de outro bolso junta os dois (como mover tudo para ele): o aviso diz
+      const junta = bolsos.includes(novo);
+      voltas.push(mudarBolso(aberto, novo), B.renomear(aberto, novo));
+      frase = junta ? `${aberto} entrou em ${novo}` : `Bolso renomeado: ${novo}`;
+    }
     fechar();
-    aviso(junta ? `${aberto} entrou em ${novo}` : `Bolso renomeado: ${novo}`, { desfazer });
+    if (voltas.length) aviso(frase, { desfazer: () => voltas.reverse().forEach(f => f()) });
   };
   const excluir = () => {
     if (!aberto) return;
-    const desfazer = mudarBolso(aberto, '');
-    const q = conta[aberto] || 0;
+    const velho = aberto;
+    const volta = mudarBolso(velho, '');
+    const voltaCfg = B.renomear(velho, '');
+    const q = conta[velho] || 0;
     fechar();
-    aviso(`${aberto} excluído${q ? `: ${n(q, 'item voltou', 'itens voltaram')} para o Pessoal` : ''}`, { desfazer });
+    aviso(`${velho} excluído${q ? `: ${n(q, 'item voltou', 'itens voltaram')} para o Pessoal` : ''}`, { desfazer: () => (voltaCfg(), volta()) });
+  };
+  const plano = () => {
+    if (!aberto) return;
+    const b = aberto;
+    fechar();
+    router.push({ pathname: '/plano', params: { bolso: b } });
   };
 
   return (
@@ -66,14 +96,15 @@ export default function PaginaBolsos() {
       </Grupo>
       <View className="h-6" />
       {bolsos.length ? (
-        <Grupo rotulo="Seus bolsos" nota="Toque para mudar o nome ou excluir. Só você vê o que está neles.">
-          {bolsos.map(b => (
-            <Linha key={b} titulo={b} icone={Wallet} valor={n(conta[b] || 0, 'item', 'itens')} aoTocar={() => abrir(b)} />
-          ))}
+        <Grupo rotulo="Seus bolsos" nota="Toque para mudar o nome, a renda do mês ou o plano. Só você vê o que está neles.">
+          {bolsos.map(b => {
+            const r = rendaDe(b);
+            return <Linha key={b} titulo={b} icone={Wallet} valor={r ? `${brl(r)} por mês` : n(conta[b] || 0, 'item', 'itens')} aoTocar={() => abrir(b)} />;
+          })}
         </Grupo>
       ) : (
         <Texto estilo="detalhe" tom="suave" className="px-4">
-          Para criar um bolso, como Empresa, anote um gasto e escolha Bolso › Novo bolso.
+          Para criar um bolso, como Empresa, toque no + ao lado das fichas, no alto de Dinheiro.
         </Texto>
       )}
 
@@ -81,18 +112,33 @@ export default function PaginaBolsos() {
         <Campo
           rotulo="Nome do bolso"
           value={nome}
-          onChangeText={v => (setNome(v), setErro(null))}
+          onChangeText={v => (setNome(v), setErro({}))}
           placeholder="Empresa"
           maxLength={30}
           returnKeyType="done"
+          erro={erro.nome}
+        />
+        <Campo
+          rotulo="Renda do mês do bolso (R$)"
+          value={renda}
+          onChangeText={v => (setRenda(v), setErro({}))}
+          placeholder="Ex.: 3.000"
+          keyboardType="decimal-pad"
+          returnKeyType="done"
           onSubmitEditing={salvar}
-          erro={erro ?? undefined}
+          erro={erro.renda}
         />
         <Texto estilo="detalhe" tom="suave" className="mb-4 px-2">
-          {`Muda o nome em ${n(conta[aberto ?? ''] || 0, 'item', 'itens')}. Excluir não apaga nada: tudo volta para o Pessoal.`}
+          O que entra todo mês nesse bolso, como o pró-labore da Empresa. As entradas do mês somam a ela.
         </Texto>
+        <Grupo className="mb-4">
+          <Linha titulo="Plano do bolso" icone={PieChart} aoTocar={plano} />
+        </Grupo>
         <Botao titulo="Salvar" onPress={salvar} />
         <Botao titulo="Excluir" tipo="perigo" className="mt-2" onPress={excluir} />
+        <Texto estilo="detalhe" tom="suave" className="mt-3 px-2">
+          {`Excluir não apaga nada: ${n(conta[aberto ?? ''] || 0, 'item volta', 'itens voltam')} para o Pessoal.`}
+        </Texto>
       </Janela>
     </Tela>
   );
