@@ -113,7 +113,7 @@ export default function Analises() {
           )}
       {filtros.length > 2 ? (
         <View className="mb-4">
-          <FiltroFichas rotulo="O que mostrar" opcoes={filtros} valor={filtro} aoMudar={mudarFiltro} rolar />
+          <FiltroFichas rotulo="O que mostrar" opcoes={filtros} valor={filtro} aoMudar={mudarFiltro} />
         </View>
       ) : null}
 

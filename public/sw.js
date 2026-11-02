@@ -111,7 +111,7 @@ self.addEventListener('push', e => {
       tag: d.tag,
       renotify: !!d.renotify,
       icon: '/icons/icon-192.png',
-      badge: '/icons/icon-192.png',
+      badge: '/icons/selo-96.png', // o Android pinta o selo de uma cor só: o H em branco sobre o transparente (lojas/icones_web.py)
       data: { url: destino(d.url) },
     }),
   );

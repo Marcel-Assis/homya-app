@@ -11,8 +11,9 @@ import { diaCurto } from '@/components/eu/PaginaCorrida';
 import { useHabitos } from '@/dados/habitos';
 import { num } from '@/dados/regras/habitos';
 import { corridas, km, ritmoDoMes, ritmoSeg, segParaRitmo, tempoComoSeDigita } from '@/dados/regras/habitos/corrida';
+import { porItem } from '@/lib/porItem';
 
-export default function PaginaCorrida() {
+function PaginaCorrida() {
   const { id, dia } = useLocalSearchParams<{ id: string; dia: string }>();
   const router = useRouter();
   const { ctx, apagarRegistro } = useHabitos();
@@ -76,3 +77,5 @@ export default function PaginaCorrida() {
     </Tela>
   );
 }
+
+export default porItem(PaginaCorrida, 'id', 'dia');

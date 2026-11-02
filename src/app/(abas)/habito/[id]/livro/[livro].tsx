@@ -25,8 +25,9 @@ import {
   tirarLivro,
 } from '@/dados/regras/habitos/leitura';
 import { curto } from '@/lib/datas';
+import { porItem } from '@/lib/porItem';
 
-export default function PaginaLivro() {
+function PaginaLivro() {
   const { id, livro } = useLocalSearchParams<{ id: string; livro: string }>();
   const router = useRouter();
   const { ctx, mudarCfg } = useHabitos();
@@ -132,3 +133,5 @@ export default function PaginaLivro() {
     </Tela>
   );
 }
+
+export default porItem(PaginaLivro, 'id', 'livro');

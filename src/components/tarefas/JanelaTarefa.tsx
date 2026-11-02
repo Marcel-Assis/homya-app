@@ -422,7 +422,6 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
         <>
           <Fichas
             rotulo="Dias da semana"
-            rolar
             opcoes={DIAS_FICHAS}
             valores={f.semana}
             aoTocar={d => {
@@ -433,18 +432,17 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
           <View className="h-2" />
           <Fichas<string>
             rotulo="Atalhos"
-            rolar
             opcoes={SEMANA_ATALHOS}
             valor={SEMANA_ATALHOS.find(([k]) => k === ordenado(f.semana))?.[0] ?? null}
             aoTocar={k => mudar({ semana: [...k].map(Number) })}
           />
           <View className="h-3" />
-          <Rotulo>A cada</Rotulo>
+          {/* de quanto em quanto tempo volta, em palavras do dia a dia (Gus 02/11: "A cada 1 semana | 2 semanas" confundia) */}
           <Segmentado<string>
-            rotulo="A cada quantas semanas"
+            rotulo="Toda semana ou a cada 2 semanas"
             opcoes={[
-              ['1', '1 semana'],
-              ['2', '2 semanas'],
+              ['1', 'Toda semana'],
+              ['2', 'A cada 2 semanas'],
             ]}
             valor={String(f.semanas || 1)}
             aoMudar={v => mudar({ semanas: Number(v) })}

@@ -7,8 +7,9 @@ import { Grupo, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useDados } from '@/dados/dados';
 import { Receipt } from 'lucide-react-native';
+import { porItem } from '@/lib/porItem';
 
-export default function Compra() {
+function Compra() {
   const { id, de } = useLocalSearchParams<{ id: string; de?: string }>();
   const { dados } = useDados();
   const router = useRouter();
@@ -26,3 +27,5 @@ export default function Compra() {
     </Tela>
   );
 }
+
+export default porItem(Compra, 'id');

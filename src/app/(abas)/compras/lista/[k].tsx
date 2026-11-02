@@ -7,8 +7,9 @@ import { Grupo, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useDados } from '@/dados/dados';
 import { listasOutras } from '@/dados/regras/compras';
+import { porItem } from '@/lib/porItem';
 
-export default function Lista() {
+function Lista() {
   const { k, de } = useLocalSearchParams<{ k: string; de?: string }>();
   const { dados } = useDados();
   const lista = listasOutras(dados.outros).find(l => l === k) ?? null;
@@ -24,3 +25,5 @@ export default function Lista() {
     </Tela>
   );
 }
+
+export default porItem(Lista, 'k');

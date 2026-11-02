@@ -61,17 +61,21 @@ export const restoDa = (n: Pick<Nota, 'body'>) => {
 export const itensDa = (n: Pick<Nota, 'items'> | null | undefined) => (Array.isArray(n?.items) ? n.items : []);
 export const quandoMudou = (n: Nota) => n.updated_at || n.created_at;
 
-/* título e texto: o banco guarda um texto só (a primeira linha é o título); a janela mostra os dois separados */
+/* título e texto: o banco guarda um texto só (a primeira linha é o título); a janela mostra os dois separados.
+   Sem título, o texto começa com uma linha vazia, para não virar o título ao abrir de novo (Gus 02/11). Na lista, a linha
+   continua mostrando a primeira linha do texto (tituloDa). */
 export function separarNota(body: string) {
-  const ls = String(body || '').split('\n'),
-    i = ls.findIndex(l => l.trim());
+  const ls = String(body || '').split('\n');
+  if (ls.length > 1 && ls[0] === '' && ls.slice(1).some(l => l.trim())) return { titulo: '', texto: ls.slice(1).join('\n') };
+  const i = ls.findIndex(l => l.trim());
   return i < 0 ? { titulo: '', texto: '' } : { titulo: ls[i].trim(), texto: ls.slice(i + 1).join('\n').replace(/^\s*\n/, '') };
 }
-export const juntarNota = (titulo: string, texto: string) =>
-  [String(titulo || '').trim(), String(texto || '').replace(/\s+$/, '')]
-    .filter(Boolean)
-    .join('\n')
-    .slice(0, NOTA_MAX);
+export const juntarNota = (titulo: string, texto: string) => {
+  const t = String(titulo || '').trim(),
+    x = String(texto || '').replace(/\s+$/, '');
+  if (!t) return x.trim() ? `\n${x.replace(/^\s*\n/, '')}`.slice(0, NOTA_MAX) : '';
+  return [t, x].filter(Boolean).join('\n').slice(0, NOTA_MAX);
+};
 
 /* ordena a pasta pelo nome, sem o emoji */
 const chavePasta = (f: string) => String(f).replace(/^[^\p{L}\p{N}]+/u, '').toLocaleLowerCase('pt-BR');

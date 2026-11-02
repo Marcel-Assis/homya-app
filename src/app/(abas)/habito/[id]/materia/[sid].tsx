@@ -11,8 +11,9 @@ import { useHabitos } from '@/dados/habitos';
 import { cfgDe, inicio, num, proximo } from '@/dados/regras/habitos';
 import { acerto, assuntosDe, daVez, diasTexto, ehCiclo, ESTUDO, hm, minutos, questoesDe, sessoesDaMateria } from '@/dados/regras/habitos/estudo';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
+import { porItem } from '@/lib/porItem';
 
-export default function PaginaMateria() {
+function PaginaMateria() {
   const { id, sid } = useLocalSearchParams<{ id: string; sid: string }>();
   const { ctx } = useHabitos();
   const travas = useTravas();
@@ -80,3 +81,5 @@ export default function PaginaMateria() {
     </Tela>
   );
 }
+
+export default porItem(PaginaMateria, 'id', 'sid');

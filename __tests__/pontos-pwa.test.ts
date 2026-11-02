@@ -11,9 +11,11 @@ import {
   harmonia,
   historicoDeSemanas,
   pcts,
+  periodoDeQuemFez,
   pontosPorSemana,
   progressoDaMissao,
   quemFez,
+  quemFezAgora,
   semanaPassada,
   semanasBatidas,
   semanasDasContas,
@@ -111,6 +113,21 @@ describe('Quem fez o quê: as contas de cada período, iguais às do PWA', () =>
       const rot = R === '7' ? 'nesta semana' : `nos últimos ${R} dias`;
       expect(equilibrio(q.por.map(x => ({ m: x.m, p: x.p })), q.pts, rot)?.texto ?? null).toBe(s.bal);
     });
+});
+
+test('Quem fez o quê de outra semana ou mês: o período, o nome e até onde volta (Gus 02/11)', () => {
+  const h = '2026-11-02'; // segunda
+  expect(periodoDeQuemFez(h, 'mes', 0)).toMatchObject({ de: '2026-11-01', ate: h, dias: 2, nome: 'Este mês', minK: -3 });
+  expect(periodoDeQuemFez(h, 'mes', -1)).toMatchObject({ de: '2026-10-01', ate: '2026-10-31', dias: 31, nome: 'Outubro' });
+  expect(periodoDeQuemFez(h, 'mes', -11).nome).toBe('Dezembro de 2025');
+  expect(periodoDeQuemFez(h, 'semana', -1)).toMatchObject({ de: '2026-10-26', ate: '2026-11-01', dias: 7, nome: 'Semana passada' });
+  expect(periodoDeQuemFez(h, 'semana', -2).nome).toBe('19/10 a 25/10');
+  /* o mês passado inteiro, só com o que foi feito nele */
+  const P = periodoDeQuemFez(c.hoje, 'mes', -1);
+  const q = quemFez(c, P.dias, true, P.ate);
+  expect(q.porDia).toHaveLength(P.dias);
+  expect(q.porDia.reduce((s, d) => s + d.n, 0)).toBe(q.n);
+  expect(quemFezAgora(c, 'mes', P).reduce((s, x) => s + x.n, 0)).toBe(q.n);
 });
 
 test('porcentagem com uma casa, como no PWA', () => {

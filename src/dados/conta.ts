@@ -9,6 +9,6 @@ export async function excluirCadastro(): Promise<{ ok: true } | { ok: false; err
     const msg = String(data?.error || error?.message || '');
     return { ok: false, erro: /fetch|network|internet/i.test(msg) ? 'Sem internet. Conecte e tente de novo.' : 'Não deu para excluir agora. Tente de novo em alguns minutos.' };
   }
-  await supabase.auth.signOut().catch(() => {});
+  await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
   return { ok: true };
 }

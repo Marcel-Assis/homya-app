@@ -36,3 +36,16 @@ test('o formulário: só seu, com o alvo e o valor por dia', () => {
   const e = montarHabito({ kind: 'quit', title: 'X', qdays: '0' }, null, false, '2026-10-22');
   expect('erro' in e && e.erro.campo).toBe('qdays');
 });
+
+test('o dia em que parou muda depois de criado; a recaída antes dele fica fora da contagem', () => {
+  /* registrou hoje, mas parou faz uns dias (Gus 02/11) */
+  const r = montarHabito({ kind: 'quit', title: 'Parar de fumar', qdays: '30', qsince: '2026-10-15' }, g, false, '2026-10-22');
+  expect('row' in r && r.row).toMatchObject({ cfg: { since: '2026-10-15' } });
+  const sem = montarHabito({ kind: 'quit', title: 'Parar de fumar', qdays: '30' }, g, false, '2026-10-22');
+  expect('row' in sem && sem.row).toMatchObject({ cfg: { since: '2026-09-12' } });
+  const depois = { ...g, cfg: { since: '2026-10-10', cost: 15 } } as unknown as Habito;
+  const c = ctx([ent('a', '2026-10-01')], depois);
+  expect(diasSem(depois, c)).toBe(12);
+  expect(recorde(depois, c)).toBe(12);
+  expect(economia(depois, c)?.total).toBe(12 * 15);
+});
