@@ -5,11 +5,13 @@ export type Tela = { on: string[]; off: string[]; order: string[]; at: number };
 
 /* os blocos do Hoje do app novo que a pessoa pode ligar: [chave, nome, padrão]. "hoje" (a capa Agora e o Depois) fica sempre */
 export const BLOCOS_HOJE: [string, string, boolean][] = [
-  ['mercado', 'Linha do mercado', true],
+  ['mercado', 'Cartão de Compras no Resumo', true],
   ['proximos', 'Próximos dias', false],
   ['passo', 'Próximo passo', true],
   ['amanha', 'Amanhã, depois das 20h', true],
-  ['casa', 'Linha da casa', true],
+  ['casa', 'Cartão da casa no Resumo', true],
+  /* o Resumo (os cartões das seções) logo abaixo do Seu dia, em vez do fim (Gus, 02/11) */
+  ['resumoalto', 'Resumo no alto', false],
 ];
 /* dentro de "Para hoje" (hojeInner do PWA): os hábitos de hoje e as contas que vencem, ligados por padrão */
 export const DENTRO_DO_HOJE: [string, string, boolean][] = [

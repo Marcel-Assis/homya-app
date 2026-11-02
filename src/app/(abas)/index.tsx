@@ -1,9 +1,8 @@
-/* Hoje: o que eu faço hoje? O bom-dia grande e fino, com o nome em negrito; logo abaixo, a capa Agora (o cartão preto
-   com o sol) com a próxima coisa e o botão que resolve; depois, o resto do dia numa lista só (o que venceu, o que tem hora,
-   o resto), até 8 linhas e "Ver mais", com o gasto do carro que venceu e os hábitos de hoje (o toque do dia na linha, como
-   "+ copo"); o pedido que vence hoje, inteiro, acima da lista; a linha do mercado e a "Para você responder (N)",
-   que abre o sino; o que você já fez hoje, recolhido; as anotações (até 3 e a Nova); depois das 20h, o Amanhã; o Próximo passo; e, no fim, a linha da casa
-   e o Editar (os blocos que a pessoa liga). Só o que é seu. */
+/* Hoje: o que eu faço hoje? O bom-dia com o nome e a semana; a capa Seu dia (o anel e o que ainda espera você); o pedido que vence
+   hoje, inteiro; "Para hoje" numa lista só (o que venceu, o que tem hora, o resto), até 8 linhas e "Ver mais", com as tarefas de
+   dentro e os passos de cada tarefa abaixo dela, cada um com o círculo; o que você já fez hoje, recolhido; o Resumo (um cartão por
+   seção, no fim ou, no Editar, no alto) e as pílulas (a surpresa e os resumos de uma vez); depois das 20h, o Amanhã; o Próximo
+   passo; e o Editar. Só o que é seu. */
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { useMetas } from '@/dados/metas';
 import { metaNoHoje } from '@/dados/regras/metas';
@@ -346,6 +345,9 @@ export default function Hoje() {
           da dobra (curadoria 01/11, aprovado pelo Gus); com o dia cheio, ele volta para o fim */}
           {bloco('passo') && !passos && passoNoAlto ? <ProximoPasso /> : null}
 
+          {/* o Resumo no alto, para quem escolheu no Editar Hoje (Gus, 02/11) */}
+          {bloco('resumoalto') ? <ResumoDoHoje pedidos={P.resto.length ? P.n : 0} abrirSino={sino.abrir} mercado={mercado} /> : null}
+
           {/* quem já usava o site: o que mudou de lugar, até o "Entendi" */}
           <OQueMudou />
 
@@ -418,7 +420,7 @@ export default function Hoje() {
 
           {/* 5. O Resumo (Gus, 02/11): um cartão por seção com o que espera você ali hoje e o que pede resposta; logo abaixo, em
               pílulas, a surpresa do dia e os resumos de uma vez */}
-          <ResumoDoHoje pedidos={P.resto.length ? P.n : 0} abrirSino={sino.abrir} mercado={mercado} />
+          {!bloco('resumoalto') ? <ResumoDoHoje pedidos={P.resto.length ? P.n : 0} abrirSino={sino.abrir} mercado={mercado} /> : null}
           <PilulasDoHoje casaToda={!dados.casa.sozinho && !focoEu} />
 
           {/* 6. Planejar amanhã à noite e o Próximo passo; a Casa já está no Resumo */}

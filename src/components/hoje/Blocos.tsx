@@ -396,8 +396,8 @@ export function ConteudoEditarHoje() {
           rotulo="O Homya mostra primeiro"
           nota={
             foco
-              ? 'O Hoje termina na Sua semana, com o que acontece na casa numa linha embaixo. A Liga, o prêmio e a Casa inteira continuam a um toque.'
-              : 'O Hoje termina na linha da casa, com o desafio e o prêmio da semana.'
+              ? 'O Hoje mostra só o que é seu. A Liga, o prêmio e a Casa inteira continuam a um toque, no cartão Casa.'
+              : 'Na segunda, o Hoje também mostra o resumo da semana passada da casa.'
           }>
           <View className="p-2">
             <Segmentado
