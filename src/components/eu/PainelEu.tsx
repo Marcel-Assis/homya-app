@@ -8,7 +8,7 @@ import { Pressable, View } from 'react-native';
 import Svg, { Circle, Defs, G, LinearGradient, Stop } from 'react-native-svg';
 import { CalendarCheck, Check, Play, Plus } from 'lucide-react-native';
 
-import { ArcoQueEnche, Barra, Capa, Cartao, Cartoes, CORES_DO_CARTAO, FundoBrilho, Icone, Texto, useAviso, type AcaoDoCartao } from '@/components/ui';
+import { ArcoQueEnche, Barra, Capa, Cartao, CartaoNovo, Cartoes, CORES_DO_CARTAO, FundoBrilho, Icone, Texto, useAviso, type AcaoDoCartao } from '@/components/ui';
 import { useHabitos } from '@/dados/habitos';
 import { cfgDe, doDia, num, podeMarcar, type Ctx, type Habito } from '@/dados/regras/habitos';
 import { AGUA, aguaDoDia, ml } from '@/dados/regras/habitos/agua';
@@ -31,9 +31,9 @@ const MOVER = ['run', 'gym'];
 const doAnel = (ativos: Habito[]) => new Set([ativos.find(g => MOVER.includes(g.kind))?.id, ativos.find(g => g.kind === 'sleep')?.id]);
 const horas = (h: number) => `${Math.floor(h)}h${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
 
-type Props = { ativos: Habito[]; c: Ctx; aoAbrir: (id: string) => void; aoRespirar: (g: Habito) => void; aoLutar: (g: Habito) => void; abaixoDaCapa?: ReactNode };
+type Props = { ativos: Habito[]; c: Ctx; aoAbrir: (id: string) => void; aoRespirar: (g: Habito) => void; aoLutar: (g: Habito) => void; abaixoDaCapa?: ReactNode; aoNovo?: () => void };
 
-export function PainelEu({ ativos, c, aoAbrir, aoRespirar, aoLutar, abaixoDaCapa }: Props) {
+export function PainelEu({ ativos, c, aoAbrir, aoRespirar, aoLutar, abaixoDaCapa, aoNovo }: Props) {
   const anel = doAnel(ativos),
     nosAneis = (g: Habito) => anel.has(g.id);
   return (
@@ -51,12 +51,15 @@ export function PainelEu({ ativos, c, aoAbrir, aoRespirar, aoLutar, abaixoDaCapa
             .map((g, i, xs) => (
               <CartaoHabito
                 key={g.id}
-                largo={xs.length % 2 === 1 && i === xs.length - 1}
+                largo={!aoNovo && xs.length % 2 === 1 && i === xs.length - 1}
                 g={g}
                 c={c}
                 cor={corDoHabito(g.cfg?.cor) ?? COR_CARTAO[(i + 2) % COR_CARTAO.length]}
                 aoAbrir={() => aoAbrir(g.id)} aoRespirar={() => aoRespirar(g)} aoLutar={() => aoLutar(g)} />
             ))}
+        {/* no fim dos cartões, o Adicionar hábito (Gus 02/11, como o Adicionar cômodo da Casa): ao lado do último hábito quando
+            sobra a metade, ou a fileira toda */}
+        {aoNovo ? <CartaoNovo titulo="Adicionar hábito" aoTocar={aoNovo} largo={ativos.filter(g => !nosAneis(g)).length % 2 === 0} /> : null}
       </Cartoes>
       <Constancia ativos={ativos} c={c} />
     </>

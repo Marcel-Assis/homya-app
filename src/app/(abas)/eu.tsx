@@ -8,7 +8,7 @@ import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Calendar, ChartColumn, Lightbulb, ListChecks, NotebookPen, Plus, ShoppingBag, Target, Trophy, Wind, type LucideIcon } from 'lucide-react-native';
 
-import { Capa, DicaUmaVez, Fichas, Grupo, Linha, Texto, Divisoria } from '@/components/ui';
+import { Capa, DicaUmaVez, Fichas, Grupo, Texto, Divisoria } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { AtalhosEditaveis } from '@/components/comum/AtalhosEditaveis';
 import { ATALHOS_DO_PESSOAL, atalhosDoPessoal, type AtalhoDoPessoal } from '@/dados/regras/atalhos';
@@ -18,7 +18,7 @@ import { JanelaIdeias, formDe as formDaIdeia } from '@/components/eu/JanelaIdeia
 import { LinhaHabito } from '@/components/eu/LinhaHabito';
 import { CartaoNotas } from '@/components/eu/CartaoNotas';
 import { CartaoTarefas } from '@/components/eu/CartaoTarefas';
-import { Cartoes } from '@/components/ui';
+import { CartaoNovo, Cartoes } from '@/components/ui';
 import { PainelEu } from '@/components/eu/PainelEu';
 import { Luta } from '@/components/eu/Luta';
 import { Respirar } from '@/components/eu/Respirar';
@@ -150,7 +150,7 @@ export default function Eu() {
       <DicaUmaVez chave="dicahabitos" so="veterano" texto="Seus hábitos agora ficam aqui, em Pessoal. Perfil e ajustes estão na sua foto, no alto." />
       {/* 1. o painel: os três anéis, um cartão por hábito (com o toque do dia) e a constância */}
       {A && ctx && A.aneis.length ? (
-        <PainelEu ativos={A.aneis} c={ctx} aoAbrir={abrir} aoRespirar={respirar} aoLutar={setLuta} abaixoDaCapa={atalhos} />
+        <PainelEu ativos={A.aneis} c={ctx} aoAbrir={abrir} aoRespirar={respirar} aoLutar={setLuta} abaixoDaCapa={atalhos} aoNovo={() => novo()} />
       ) : A ? (
         <Capa className="mb-6">
           <Texto estilo="rotulo" className="text-capa-texto opacity-75">
@@ -170,12 +170,8 @@ export default function Eu() {
         <Cartoes>
           <CartaoNotas cor="grafico-1" />
           <CartaoTarefas cor="grafico-2" />
+          {A ? <CartaoNovo titulo="Adicionar hábito" aoTocar={() => novo()} largo /> : null}
         </Cartoes>
-      ) : null}
-      {A && !ativos ? (
-        <Grupo>
-          <Linha titulo="Novo hábito" icone={Plus} aoTocar={() => novo()} />
-        </Grupo>
       ) : null}
 
       {/* sem hábito: as ideias de um toque */}
