@@ -1,13 +1,13 @@
-/* O Resumo no fim do Hoje (Gus, 02/11): no lugar da linha do mercado, de "Suas tarefas" e do cartão da casa, uma linha por seção
-   com o que espera você ali hoje (o texto em src/dados/regras/resumo-hoje.ts). O que pede resposta (o sino) e a surpresa do dia
-   continuam no mesmo grupo, no fim. Cada linha abre a seção. */
+/* O Resumo no fim do Hoje (Gus, 02/11): no lugar da linha do mercado, de "Suas tarefas" e do cartão da casa, um cartão por seção
+   com o que espera você ali hoje (o texto em src/dados/regras/resumo-hoje.ts) e o do que pede resposta (abre o sino). Cada cartão
+   abre a seção. */
 import { useMemo } from 'react';
 import { useRouter, type Href } from 'expo-router';
 import { Bell, Flag, House, ListChecks, Repeat, ShoppingCart, Wallet, type LucideIcon } from 'lucide-react-native';
 
-import { LinhaDaSurpresa, useBlocosDoHoje } from '@/components/hoje/Blocos';
+import { useBlocosDoHoje } from '@/components/hoje/Blocos';
 import { useHojeDoDia } from '@/components/hoje/useHojeDoDia';
-import { EtiquetaNovoLugar, Grupo, Linha, useNovoLugar } from '@/components/ui';
+import { Cartao, Cartoes, corDoCartao, Divisoria, useNovoLugar } from '@/components/ui';
 import { useDicas } from '@/dados/dicas';
 import { useCtxCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
@@ -21,9 +21,8 @@ import { meusAtivos, pedeHoje } from '@/dados/regras/habitos/progresso';
 import { ehMinha, vencimento } from '@/dados/regras/hoje';
 import { estadoDaMeta } from '@/dados/regras/metas';
 import type { linhaDoMercado } from '@/dados/regras/hoje-mais';
-import { linhasDoResumo, type SecaoDoResumo } from '@/dados/regras/resumo-hoje';
+import { cartoesDoResumo, type EntradaDoResumo, type SecaoDoResumo } from '@/dados/regras/resumo-hoje';
 import { atrasadasDe } from '@/dados/regras/tarefas';
-import { COR_DO_ASSUNTO } from '@/tema/tokens';
 import { diaLocal, hojeStr, mesChave } from '@/lib/datas';
 
 const ICONE: Record<SecaoDoResumo, LucideIcon> = { tarefas: ListChecks, habitos: Repeat, compras: ShoppingCart, dinheiro: Wallet, metas: Flag, casa: House };
@@ -61,30 +60,31 @@ export function ResumoDoHoje({ pedidos, abrirSino, mercado }: { pedidos: number;
       dinheiro = { falta: F.v, contas: F.n, hoje: venc.filter(v => v === hoje).length, atrasadas: velhas.length + venc.filter(v => v < hoje).length };
     }
     /* a Casa: o prêmio ou o desafio (com os pontos), senão a liga; morando sozinho(a), a Sua semana */
-    let casa = null;
+    let casa: EntradaDoResumo['casa'] = null;
     if (bloco('casa')) {
       if (sozinho) {
         const ws = inicioDaSemana(hoje);
         const n = dados.conclusoes.filter(c => c.user_id === eu && diaLocal(c.completed_at) >= ws).length;
-        casa = { titulo: 'Sua semana', valor: `${n} ${n === 1 ? 'feita' : 'feitas'}` };
+        casa = { titulo: 'Sua semana', numero: String(n), unidade: n === 1 ? 'feita' : 'feitas', detalhe: 'nesta semana' };
       } else if (ctx) {
         const jogo = !ocultos.includes('game');
         const P = jogo && jogoComecou(ctx) ? placar(ctx) : null;
         const premio = ctx.info.premio;
-        const valor = P
-          ? premio && ctx.info.modoPremio !== 'winner'
-            ? P.falta
-              ? faltaEmTarefas(tarefasQueFaltam(ctx, P.falta))
-              : 'prêmio liberado'
-            : `${P.total} de ${P.meta} pts`
+        casa = P
+          ? {
+              titulo: 'Casa',
+              numero: String(P.total),
+              unidade: `de ${P.meta} pts`,
+              pct: P.total / (P.meta || 1),
+              detalhe: premio && ctx.info.modoPremio !== 'winner' ? (P.falta ? faltaEmTarefas(tarefasQueFaltam(ctx, P.falta)) : 'prêmio liberado') : 'desafio da semana',
+            }
           : lugar && ctx.info.liga != null
-            ? `${lugar}º na Liga ${nomeDaLiga(ctx.info.liga)}`
-            : '';
-        casa = { titulo: 'Casa', valor };
+            ? { titulo: 'Casa', numero: `${lugar}º`, unidade: `na Liga ${nomeDaLiga(ctx.info.liga)}` }
+            : { titulo: 'Casa', unidade: dados.casa.nome || 'Ver a casa' };
       }
     }
     const ms = metas.filter(m => m.created_by === eu || !m.private).map(m => estadoDaMeta(m, fontes, hoje).estado);
-    return linhasDoResumo({
+    return cartoesDoResumo({
       tarefas: { abertas: minhas.length, atrasadas: atrasadasDe(minhas, hoje, eu, dados.membros).length },
       habitos: hs ? { de: hs.length, feitos: hs.filter(g => !pedeHoje(g, ctxH!)).length } : null,
       compras: bloco('mercado')
@@ -104,25 +104,40 @@ export function ResumoDoHoje({ pedidos, abrirSino, mercado }: { pedidos: number;
     metas: '/metas',
     casa: sozinho ? '/eu/semana' : '/casa',
   };
-  const COR = { tarefas: COR_DO_ASSUNTO.tarefa, habitos: COR_DO_ASSUNTO.habito, compras: COR_DO_ASSUNTO.mercado, dinheiro: COR_DO_ASSUNTO.conta, metas: COR_DO_ASSUNTO.tarefa, casa: COR_DO_ASSUNTO.casa };
   if (!linhas.length && !pedidos) return null;
+  const n = linhas.length + (pedidos ? 1 : 0);
   return (
-    <Grupo rotulo="Resumo">
-      {linhas.map(l => (
-        <Linha
-          key={l.k}
-          icone={ICONE[l.k]}
-          cor={COR[l.k]}
-          titulo={l.titulo}
-          valor={l.valor || undefined}
-          alerta={l.alerta}
-          direita={l.k === 'tarefas' && novoTarefas ? <EtiquetaNovoLugar /> : null}
-          aoTocar={() => (l.k === 'tarefas' && novoTarefas && marcarDica('dicatarefas'), router.navigate(ROTA[l.k]))}
-        />
-      ))}
-      {pedidos ? <Linha icone={Bell} titulo="Para você responder" valor={String(pedidos)} aoTocar={abrirSino} /> : null}
-      {/* a surpresa do dia, para todo mundo saber que existe (Gus, 01/11) */}
-      <LinhaDaSurpresa />
-    </Grupo>
+    <>
+      <Divisoria titulo="Resumo" />
+      <Cartoes>
+        {linhas.map((l, i) => (
+          <Cartao
+            key={l.k}
+            nome={l.titulo}
+            icone={ICONE[l.k]}
+            cor={corDoCartao(i)}
+            numero={l.numero}
+            unidade={l.unidade}
+            detalhe={l.detalhe}
+            tomDetalhe={l.alerta ? 'atrasado' : 'suave'}
+            pct={l.pct}
+            largo={i === n - 1 && n % 2 === 1}
+            aoTocar={() => (l.k === 'tarefas' && novoTarefas && marcarDica('dicatarefas'), router.navigate(ROTA[l.k]))}
+          />
+        ))}
+        {pedidos ? (
+          <Cartao
+            nome="Responder"
+            icone={Bell}
+            cor={corDoCartao(linhas.length)}
+            numero={String(pedidos)}
+            unidade={pedidos === 1 ? 'pedido' : 'pedidos'}
+            detalhe="esperam você"
+            largo={n % 2 === 1}
+            aoTocar={abrirSino}
+          />
+        ) : null}
+      </Cartoes>
+    </>
   );
 }

@@ -129,11 +129,9 @@ type LinhaProps = {
   rotuloAcessivel?: string;
   /* a cor do assunto no ícone (COR_DO_ASSUNTO) */
   cor?: Cor;
-  /* o valor pede atenção (venceu, atrasada): em vermelho, só no texto */
-  alerta?: boolean;
 };
 
-export function Linha({ titulo, icone, valor, detalhe, aoTocar, perigo, direita, rotuloAcessivel, cor, alerta }: LinhaProps) {
+export function Linha({ titulo, icone, valor, detalhe, aoTocar, perigo, direita, rotuloAcessivel, cor }: LinhaProps) {
   const conteudo = (
     <>
       {icone ? <IconeTile icone={icone} cor={cor} /> : null}
@@ -148,7 +146,7 @@ export function Linha({ titulo, icone, valor, detalhe, aoTocar, perigo, direita,
         ) : null}
       </View>
       {valor ? (
-        <Texto estilo="detalhe" tom={alerta ? 'atrasado' : 'suave'} numberOfLines={1} className="max-w-[50%] shrink-0 text-right">
+        <Texto estilo="detalhe" tom="suave" numberOfLines={1} className="max-w-[50%] shrink-0 text-right">
           {valor}
         </Texto>
       ) : null}

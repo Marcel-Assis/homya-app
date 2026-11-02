@@ -25,7 +25,7 @@ import {
   PrimeirosPassos,
   ProximoPasso,
   ProximosDias,
-  ResumosDeUmaVez,
+  PilulasDoHoje,
   useBlocosDoHoje,
   usePrimeirosPassos,
 } from '@/components/hoje/Blocos';
@@ -416,14 +416,15 @@ export default function Hoje() {
             </Grupo>
           ) : null}
 
-          {/* 5. O Resumo (Gus, 02/11): uma linha por seção com o que espera você ali hoje, o que pede resposta e a surpresa */}
+          {/* 5. O Resumo (Gus, 02/11): um cartão por seção com o que espera você ali hoje e o que pede resposta; logo abaixo, em
+              pílulas, a surpresa do dia e os resumos de uma vez */}
           <ResumoDoHoje pedidos={P.resto.length ? P.n : 0} abrirSino={sino.abrir} mercado={mercado} />
+          <PilulasDoHoje casaToda={!dados.casa.sozinho && !focoEu} />
 
           {/* 6. Planejar amanhã à noite e o Próximo passo; a Casa já está no Resumo */}
           {bloco('proximos') ? <ProximosDias /> : null}
           {bloco('amanha') ? <BlocoAmanha /> : null}
           {bloco('passo') && !passos && !passoNoAlto ? <ProximoPasso /> : null}
-          <ResumosDeUmaVez casaToda={!dados.casa.sozinho && !focoEu} />
           <EditarHoje />
         </>
       )}
