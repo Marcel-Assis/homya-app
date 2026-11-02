@@ -3,6 +3,7 @@
    limite. Nada abre sozinho: a oferta fica no lugar do que a pessoa tocou. A análise trancada aparece borrada (PreviaPlus, Gus 25/10),
    para a pessoa ver o que ganha. */
 import { useState, type ReactNode } from 'react';
+import { Redirect } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { ChartColumn, ChevronLeft, Gem, Lock } from 'lucide-react-native';
@@ -17,6 +18,13 @@ import { JanelaPlanos } from './Planos';
 
 /* criar além do limite de hábitos (que conta também os projetos e o juntar dinheiro), em qualquer porta: o Eu, o + e a Busca */
 export const FRASE_HABITOS = 'Você chegou ao limite de hábitos do Grátis. O que já existe continua igual.';
+
+/* as páginas do Plus (planos, Recompensas, Como ganhar moedas) só existem com os planos ligados: na web o Plus fica escondido e
+   liberado para todos (planoNoAparelho), e o endereço aberto direto ou pela busca volta para o Seu perfil */
+export function SoComPlanos({ children }: { children: ReactNode }) {
+  const { ligados } = usePerfil();
+  return ligados ? <>{children}</> : <Redirect href="/voce" />;
+}
 
 /* gratis: no Grátis com os planos ligados (mais de uma casa, bordas); graficos: os gráficos e as análises estão trancados;
    histDesde: o primeiro mês que o Grátis vê ("AAAA-MM-01"), ou null */

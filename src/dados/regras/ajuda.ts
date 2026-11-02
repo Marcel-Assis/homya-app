@@ -59,6 +59,9 @@ export function acha(q: string, texto: string) {
 export type Ir = '/' | '/eu' | '/voce' | '/casa' | '/casa?abrir=convite' | '/dinheiro' | '/compras' | '/tarefas' | '/carro' | '/historico' | '/analises' | '/eu/ajustes' | '/eu/ajustes/pausa' | '/eu/ajustes/agenda' | '/eu/aparencia' | '/eu/casas' | '/eu/recompensas';
 export type ComoFaco = { id: string; t: string; onde: string; passos: string; ir?: Ir; kw?: string };
 
+/* o que só vale com os planos ligados (as moedas são do Plus): sem eles (na web), a Ajuda não mostra */
+export const doPlus = (texto: string) => /\bmoedas?\b/i.test(texto);
+
 export const COMO_FACO: ComoFaco[] = [
   { id: 'anotar', t: 'Anotar uma compra, conta ou tarefa', onde: 'o + do menu', passos: 'Toque no + do meio do menu e escreva, por exemplo, "leite, luz dia 10, lixo terça". O Homya separa cada parte e mostra o que entendeu antes de gravar.', ir: '/', kw: 'criar novo adicionar' },
   { id: 'mudou', t: 'Achar o que mudou de lugar desde o site', onde: 'Hoje', passos: 'Tarefas ficam no Hoje, em Suas tarefas, e na Casa. Compras ficam na Casa, em Lista de compras. Hábitos ficam no Eu. O Anotar virou o botão +. Perfil, ajustes e ajuda ficam na sua foto, no alto.', ir: '/', kw: 'site antigo homya.app sumiu onde foi parar aba mudou lugar tarefas compras habitos perfil' },

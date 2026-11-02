@@ -23,3 +23,8 @@ jobs:
         env:
           EXPO_PUBLIC_SUPABASE_URL: https://exemplo.supabase.co
           EXPO_PUBLIC_SUPABASE_ANON_KEY: chave-de-teste
+      - name: Telas da web (abre todas no claro e no escuro, sem internet)
+        run: |
+          npm i --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          node testes-web/telas.js

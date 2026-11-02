@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 
 import { Tela } from '@/components/ui/Tela';
 import { Planos } from '@/components/eu/Planos';
+import { SoComPlanos } from '@/components/eu/Plus';
 import { TemaEscuro, useTema } from '@/tema/TemaProvider';
 
 function NoEscuro() {
@@ -20,8 +21,10 @@ function NoEscuro() {
 
 export default function Pagina() {
   return (
-    <TemaEscuro>
-      <NoEscuro />
-    </TemaEscuro>
+    <SoComPlanos>
+      <TemaEscuro>
+        <NoEscuro />
+      </TemaEscuro>
+    </SoComPlanos>
   );
 }
