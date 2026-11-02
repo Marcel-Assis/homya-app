@@ -239,8 +239,8 @@ export function ProximoPasso() {
   }, [kEsc, kCel]);
 
   const eus = dados.membros.find(m => m.user_id === eu);
-  const ocultos = dados.perfil.ocultos || [];
-  const guias = dados.perfil.guias || [];
+  const ocultos = useMemo(() => dados.perfil.ocultos || [], [dados.perfil.ocultos]);
+  const guias = useMemo(() => dados.perfil.guias || [], [dados.perfil.guias]);
   const xs = useMemo(
     () =>
       trilha({
