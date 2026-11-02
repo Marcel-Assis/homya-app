@@ -7,7 +7,7 @@ import Constants from 'expo-constants';
 import * as Linking from 'expo-linking';
 import { usePathname } from 'expo-router';
 
-import { supabase } from './supabase';
+import { solto, supabase } from './supabase';
 import { useSessao } from './sessao';
 import { abaDoPainel, agenteDoApp, deveEnviarErro, origemDoLink, plataformaDoApp, versaoDoApp } from './uso-regras';
 
@@ -36,7 +36,7 @@ function enviarOrigem() {
   if (!uid || origemFeita === uid) return;
   origemFeita = uid;
   Linking.getInitialURL()
-    .then(url => supabase.rpc('set_origin', origemDoLink(url, Platform.OS)))
+    .then(url => solto.rpc('set_origin', origemDoLink(url, Platform.OS)))
     .then(() => {}, () => {});
 }
 
@@ -54,7 +54,7 @@ export async function enviarUso() {
   if (!q.length) return;
   let r: { error: unknown; status: number };
   try {
-    r = await supabase.from('usage_events').insert(q);
+    r = await solto.from('usage_events').insert(q);
   } catch (e) {
     r = { error: e, status: 0 };
   }

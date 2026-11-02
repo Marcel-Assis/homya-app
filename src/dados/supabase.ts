@@ -1,7 +1,8 @@
 /* O cliente do Supabase: o mesmo banco do PWA (homya.app). A chave pública pode ficar no app porque quem protege os
    dados são as regras RLS por casa. O endereço e a chave vêm do .env (nunca do repositório): veja .env.example. */
 import 'react-native-url-polyfill/auto';
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { Database } from './banco.tipos';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
@@ -24,7 +25,7 @@ const comCasa: typeof fetch = (entrada, opcoes) => {
   return fetch(entrada, { ...opcoes, headers: h });
 };
 
-export const supabase = createClient(url || 'https://configure-o-env.supabase.co', chave || 'sem-chave', {
+export const supabase = createClient<Database>(url || 'https://configure-o-env.supabase.co', chave || 'sem-chave', {
   auth: {
     storage: AsyncStorage,
     autoRefreshToken: true,
@@ -34,3 +35,10 @@ export const supabase = createClient(url || 'https://configure-o-env.supabase.co
   },
   global: { fetch: comCasa },
 });
+
+/* nomes que existem no banco: a fila só aceita estes, e o npm run tipos barra o nome errado */
+export type Funcao = keyof Database['public']['Functions'];
+export type Tabela = keyof Database['public']['Tables'];
+/* o mesmo cliente sem os tipos, só para quem monta a chamada com nome e argumentos já conferidos (a fila, os wrappers
+   de rpc com nome em Funcao): os tipos gerados dizem que argumento com padrão nunca é null, e o app manda null de propósito */
+export const solto = supabase as unknown as SupabaseClient;

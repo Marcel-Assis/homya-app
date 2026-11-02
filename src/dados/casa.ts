@@ -20,7 +20,7 @@ import {
   type Voto,
 } from './regras/casa';
 import type { Tarefa } from './regras/hoje';
-import { supabase } from './supabase';
+import { solto, supabase } from './supabase';
 
 export function ctxCasaDe(d: TudoDaCasa, eu: string, hoje = hojeStr(), agora = new Date()): CtxCasa {
   return {
@@ -88,7 +88,7 @@ export function useCasa() {
         const cur: Record<string, unknown> = { goal_mode: ctx.info.modoMeta, week_prize: ctx.info.premio, prize_mode: ctx.info.modoPremio, week_goal: ctx.info.metaFixa };
         const change = Object.fromEntries(Object.entries(patch).filter(([k, v]) => (v ?? null) !== (cur[k] ?? null)));
         if (!Object.keys(change).length) return { ok: true, msg: '' };
-        const r = await supabase.rpc('start_vote', { p_kind: 'goal', p_task_id: null, p_change: change });
+        const r = await solto.rpc('start_vote', { p_kind: 'goal', p_task_id: null, p_change: change }); // null de propósito (solto: os tipos gerados não aceitam)
         if (r.error) return { ok: false, msg: erroDe(r.error) || 'Precisa de internet para abrir uma votação: a casa vota junto.' };
         const v = r.data as Voto | null;
         if (v && v.status !== 'ok') {

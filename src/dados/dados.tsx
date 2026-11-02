@@ -27,7 +27,7 @@ import type { Entrada, Habito } from './regras/habitos/base';
 import { marcaDoTreinoDeHoje, marcasDaTarefa } from './regras/habitos/tarefas';
 import type { NotaSemana } from './regras/habitos/mes';
 import { useSessao } from './sessao';
-import { supabase } from './supabase';
+import { supabase, type Tabela } from './supabase';
 import type { Presente, Stats } from './regras/perfil';
 import { ehDependente, INFO_VAZIA, type InfoCasa, type Recado, type Voto } from './regras/casa';
 import type { Estoque, Missao } from './regras/pontos';
@@ -495,7 +495,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
   const anotar = useCallback(
     (ps: Parte[]) => {
       if (!eu || !casaId) return { n: 0, desfazer: () => {} };
-      const feitos: [string, string][] = [];
+      const feitos: [Tabela, string][] = [];
       const agora = new Date().toISOString();
       for (const p of ps) {
         const id = novoId();

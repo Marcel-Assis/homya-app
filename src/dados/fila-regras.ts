@@ -2,11 +2,13 @@
    Como no PWA (queueRow em js/core.js): a tela muda na hora, a gravação entra na fila e sai quando houver internet.
    Duas mudanças na mesma linha, sem uma função do banco no meio, viram uma só. */
 
+import type { Funcao, Tabela } from './supabase';
+
 export type Linha = Record<string, unknown>;
 type Base = { casa: string | null; em: string };
-export type OpLinha = Base & { t: string; m: Linha; ins?: Linha; patch?: Linha; del?: true; up?: string };
+export type OpLinha = Base & { t: Tabela; m: Linha; ins?: Linha; patch?: Linha; del?: true; up?: string };
 /* cid: o id da conclusão criada no aparelho (o banco devolve outro); min: o tempo anotado antes de ela chegar */
-export type OpRpc = Base & { rpc: string; args: Linha; cid?: string; min?: number };
+export type OpRpc = Base & { rpc: Funcao; args: Linha; cid?: string; min?: number };
 export type Op = OpLinha | OpRpc;
 
 export const ehRpc = (o: Op): o is OpRpc => 'rpc' in o;

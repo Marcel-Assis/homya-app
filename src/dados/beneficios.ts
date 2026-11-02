@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { beneficiosDoExemplo, type Beneficio, type FormBeneficio } from './regras/beneficios';
 import { useSessao } from './sessao';
-import { supabase } from './supabase';
+import { solto, type Funcao } from './supabase';
 import { ler } from '@/lib/guardado';
 
 type Erro = { erro: string };
@@ -13,8 +13,8 @@ const msg = (e: unknown) => {
   const m = String((e as { message?: string } | null)?.message || '');
   return /internet|fetch|network/i.test(m) || !m ? 'Precisa de internet para salvar os benefícios.' : m;
 };
-const rpc = (fn: string, args?: Record<string, unknown>) =>
-  Promise.resolve(supabase.rpc(fn, args)).then(
+const rpc = (fn: Funcao, args?: Record<string, unknown>) =>
+  Promise.resolve(solto.rpc(fn, args)).then(
     r => r,
     e => ({ data: null, error: e }),
   );
