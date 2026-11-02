@@ -14,11 +14,12 @@ const cartao = (e: Partial<EntradaDoResumo>, k: string) => cartoesDoResumo({ ...
 
 describe('passos no Hoje', () => {
   const t = (subtasks: Tarefa['subtasks']) => ({ subtasks });
-  test('a tarefa comum mostra os passos; vazio e o dia da faxina não', () => {
-    expect(passosNoHoje(t([{ id: 'a', t: 'Supino', done: true }, { id: 'b', t: 'Remada', done: false }]))).toHaveLength(2);
-    expect(passosNoHoje(t(null))).toEqual([]);
-    expect(passosNoHoje(t([{ id: 'a', t: 'Cozinha', done: false, u: 'eu' }]))).toEqual([]);
-    expect(passosNoHoje(t([{ id: 'a', t: 'Sala', done: false, r: true }]))).toEqual([]);
+  test('mostra os seus passos e os de ninguém, com os cômodos; o de outra pessoa e o vazio não', () => {
+    expect(passosNoHoje(t([{ id: 'a', t: 'Supino', done: true }, { id: 'b', t: 'Remada', done: false }]), 'eu')).toHaveLength(2);
+    expect(passosNoHoje(t(null), 'eu')).toEqual([]);
+    expect(passosNoHoje(t([{ id: 'a', t: 'Cozinha', done: false, u: 'eu' }]), 'eu')).toHaveLength(1);
+    expect(passosNoHoje(t([{ id: 'a', t: 'Cozinha', done: false, u: 'outra' }, { id: 'b', t: 'Sala', done: false }]), 'eu').map(p => p.id)).toEqual(['b']);
+    expect(passosNoHoje(t([{ id: 'a', t: 'Sala', done: false, r: true }]), 'eu')).toHaveLength(1);
     expect(passosNoHoje(t([{ id: 'a', t: '  ', done: false }]))).toEqual([]);
   });
   test('o detalhe da linha diz quantos passos já foram', () => {
