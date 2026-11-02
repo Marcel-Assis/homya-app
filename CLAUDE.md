@@ -131,6 +131,8 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   Linha que só leva a outra página vira ficha, não linha da seção.
 - Layout ou navegação novos: prints antes, e aplica só com o ok do Marcel ou do Gus. Cada tela passa pelas 10 heurísticas de Nielsen.
 - **Pedir avaliação nas lojas** (Gus 01/11): só a janela de estrelas do sistema (`expo-store-review`), num momento bom (depois de marcar uma tarefa feita) e pelas regras de `regras/avaliar.ts`; nunca uma janela própria antes ("Gostou do app?"), nunca em troca de pontos ou prêmios (as lojas proíbem). Momento novo de pedir: chame `tarefaFeita` ou uma função irmã em `dados/avaliar.ts`, que respeita os mesmos limites.
+- **O fim do Hoje é o Resumo** (Gus 02/11): uma linha por seção (`ResumoDoHoje`, texto em `regras/resumo-hoje.ts`), na ordem fixa, com o que espera
+  a pessoa ali hoje à direita (o que pede atenção em vermelho, `Linha alerta`). Seção nova que espera algo no dia: uma linha ali, nunca um bloco novo no fim do Hoje.
 - **Seu perfil pela foto** (Gus 30/10): o perfil, os ajustes, a aparência, a ajuda e a conta moram em Seu perfil (`/voce`), que abre pela
   sua foto no alto de toda aba; o Eu fica só com o que é seu no dia a dia. Linha nova de ajuste ou de conta entra lá, nunca no Eu.
 - **Página ou janela** (Gus 25/10; o padrão completo no documento "Páginas dedicadas: proposta para o app novo"): o que a pessoa

@@ -1,11 +1,13 @@
-/* A tarefa com tarefas dentro no Hoje (blockRowHtml do PWA, js/dentro.js): a mãe com o horário e "1 de 3 tarefas"; logo abaixo,
+/* A tarefa com tarefas dentro no Hoje (e, no fim, a tarefa com passos) (blockRowHtml do PWA, js/dentro.js): a mãe com o horário e "1 de 3 tarefas"; logo abaixo,
    recuadas, as de dentro já feitas hoje (por você ou por alguém da casa), riscadas e com quem fez, e as que faltam, cada uma com
    o seu círculo. O círculo da mãe conclui as que faltam de uma vez; sem nenhuma faltando, fica marcado. */
 import { View } from 'react-native';
 
 import { LinhaItem, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
-import type { ItemHoje, Tarefa } from '@/dados/regras/hoje';
+import { passosNoHoje, type ItemHoje, type Tarefa } from '@/dados/regras/hoje';
+import { useTarefas } from '@/dados/tarefas';
+import { COR_DO_ASSUNTO } from '@/tema/tokens';
 import { regraDe } from '@/dados/regras/tarefas';
 import { hojeStr, hora } from '@/lib/datas';
 import { useAcoesDaTarefa } from './acoes';
@@ -75,4 +77,49 @@ export function useConcluirTarefa() {
     const ds = ks.map((k, i) => concluir(k, { ...o, ...(i === ks.length - 1 ? { junto: ks.slice(0, -1).map(x => x.id) } : {}) }));
     return { desfazer: () => ds.forEach(d => d()), n: ks.length };
   };
+}
+
+/* A tarefa com passos no Hoje (Gus, 02/11: "o hoje não aparece as sub tarefas do dia dentro da tarefa mãe, pra selecionar cada uma"):
+   a tarefa como sempre e, logo abaixo, recuados como as tarefas de dentro, os passos, cada um com o seu círculo. Marcar grava na
+   hora, com Desfazer; o feito fica riscado e se desmarca no mesmo círculo */
+export function LinhaComPassos({ i, aoAbrir, aoConcluir }: { i: Extract<ItemHoje, { tipo: 'tarefa' }>; aoAbrir: (t: Tarefa) => void; aoConcluir: () => void }) {
+  const { dados } = useDados();
+  const { marcarPasso } = useTarefas();
+  const aviso = useAviso();
+  const acoes = useAcoesDaTarefa();
+  /* o passo marcado agora: a tarefa como está nos dados (a linha do Hoje pode ser de antes do último toque) */
+  const t = dados.tarefas.find(x => x.id === i.t.id) ?? i.t;
+  const ps = passosNoHoje(t);
+  const marcar = (id: string, nome: string, feito: boolean) => {
+    const desfazer = marcarPasso(t, id);
+    aviso(feito ? `${nome}: volta a faltar` : `Passo feito: ${nome}`, { desfazer });
+  };
+  return (
+    <View>
+      <LinhaItem
+        titulo={i.titulo}
+        detalhe={i.detalhe}
+        estado={i.estado}
+        cor={COR_DO_ASSUNTO.tarefa}
+        rotuloConcluir={`Concluir ${i.titulo}`}
+        aoConcluir={aoConcluir}
+        aoTocar={() => aoAbrir(t)}
+        acoes={acoes(t)}
+      />
+      <View className="pl-8">
+        {ps.map(p => (
+          <LinhaItem
+            key={p.id}
+            titulo={p.t}
+            feito={p.done}
+            riscado={p.done}
+            cor={COR_DO_ASSUNTO.tarefa}
+            rotuloConcluir={p.done ? `Desmarcar o passo ${p.t}` : `Marcar o passo ${p.t}`}
+            aoConcluir={p.done ? undefined : () => marcar(p.id, p.t, false)}
+            aoDesmarcar={p.done ? () => marcar(p.id, p.t, true) : undefined}
+          />
+        ))}
+      </View>
+    </View>
+  );
 }

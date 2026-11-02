@@ -11,7 +11,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { cn } from '@/lib/cn';
 import { COR_DO_ASSUNTO } from '@/tema/tokens';
 import { useRouter } from 'expo-router';
-import { Bell, CalendarDays, Check, Film, Flag, ListChecks, ShoppingCart, Wallet } from 'lucide-react-native';
+import { CalendarDays, Check, Film, Flag, Wallet } from 'lucide-react-native';
 
 import { useAbrirAnotar } from '@/components/Anotar';
 import { LinhaPedido } from '@/components/casa/Pedido';
@@ -21,15 +21,11 @@ import { useResultadoDaLiga } from '@/dados/liga';
 import {
   BlocoAmanha,
   EditarHoje,
-  LinhaDaCasa,
-  LinhaDaSurpresa,
-  NaCasa,
   PassarParaAlguem,
   PrimeirosPassos,
   ProximoPasso,
   ProximosDias,
   ResumosDeUmaVez,
-  SuaSemana,
   useBlocosDoHoje,
   usePrimeirosPassos,
 } from '@/components/hoje/Blocos';
@@ -41,19 +37,19 @@ import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa
 import { LinhaAtrasadas } from '@/components/tarefas/LinhaAtrasadas';
 import { useAcoesDaTarefa } from '@/components/tarefas/acoes';
 import { useTarefas } from '@/dados/tarefas';
-import { LinhaBloco, concluirBloco } from '@/components/tarefas/LinhaBloco';
-import { Abre, Anel, CaixaDoIcone, Capa, EtiquetaNovoLugar, Grupo, Icone, Linha, LinhaItem, SetaQueGira, Texto, useAviso, useComemorar, useNovoLugar } from '@/components/ui';
+import { LinhaBloco, LinhaComPassos, concluirBloco } from '@/components/tarefas/LinhaBloco';
+import { ResumoDoHoje } from '@/components/hoje/Resumo';
+import { Abre, Anel, CaixaDoIcone, Capa, Grupo, Icone, LinhaItem, SetaQueGira, Texto, useAviso, useComemorar } from '@/components/ui';
 import { OQueMudou } from '@/components/hoje/OQueMudou';
 import { AvisoInstalar } from '@/components/hoje/Instalar';
-import { useDicas } from '@/dados/dicas';
 import { Tela } from '@/components/ui/Tela';
 import { pedidosDoHoje } from '@/dados/regras/pedidos';
 import { MOEDAS } from '@/dados/regras/dinheiro';
 import { useDados } from '@/dados/dados';
 import { useHabitos } from '@/dados/habitos';
 import { feitas } from '@/dados/regras/habitos/dieta';
-import { cortar, ehMinha, type Conta, type ItemHoje } from '@/dados/regras/hoje';
-import { atrasadasDe, filtrar, fmtMin, previsaoDoDia } from '@/dados/regras/tarefas';
+import { cortar, ehMinha, passosNoHoje, type Conta, type ItemHoje } from '@/dados/regras/hoje';
+import { atrasadasDe, fmtMin, previsaoDoDia } from '@/dados/regras/tarefas';
 import { segundosNaTarefa, useCronometro } from '@/dados/cronometro';
 import { linhaDoMercado } from '@/dados/regras/hoje-mais';
 import type { ItemCarro } from '@/dados/regras/carro';
@@ -139,6 +135,8 @@ export default function Hoje() {
   const linha = (i: ItemHoje) =>
     i.tipo === 'bloco' ? (
       <LinhaBloco key={i.id} i={i} aoAbrir={t => setAlvo({ t })} />
+    ) : i.tipo === 'tarefa' && passosNoHoje(i.t).length ? (
+      <LinhaComPassos key={i.id} i={i} aoAbrir={t => setAlvo({ t })} aoConcluir={() => resolver(i)} />
     ) : i.tipo === 'habito' && ctxH ? (
       <LinhaHabito
         key={i.id}
@@ -285,8 +283,6 @@ export default function Hoje() {
   const telaCompras = useTela('compras');
   const precos = useMemo(() => ultimosPrecos(dados.itensIdas, dados.idas), [dados.itensIdas, dados.idas]);
   const verba = telaCompras.ligado('verba', true) ? sobraDaVerba(dados.mercado, totalCarrinho(dados.compras), dados.idas, hojeStr()) : null;
-  const novoTarefas = useNovoLugar('dicatarefas');
-  const { marcar: marcarDica } = useDicas();
   const mercado = linhaDoMercado(dados.mercado, dados.compras, precos, verba?.sobra ?? null, hojeStr());
 
   return (
@@ -394,36 +390,9 @@ export default function Hoje() {
 
           <PassarParaAlguem />
 
-          {/* 4. O mercado, todas as tarefas e o que espera a sua resposta, a um toque */}
-          <Grupo>
-            {mercado && bloco('mercado') ? (
-              <LinhaItem
-                titulo={mercado.titulo}
-                detalhe={mercado.detalhe}
-                estado={mercado.estado}
-                icone={ShoppingCart}
-                cor={COR_DO_ASSUNTO.mercado}
-                seta
-                aoTocar={() => router.navigate('/compras')}
-                rotuloTocar={`${mercado.titulo}: ${mercado.detalhe.join(', ')}. Abrir Compras`}
-              />
-            ) : bloco('mercado') ? (
-              /* a lista vazia continua à vista: é o caminho mais curto para Compras, que mora na Casa (avaliação de iniciantes, 30/10) */
-              <Linha icone={ShoppingCart} cor={COR_DO_ASSUNTO.mercado} titulo="Lista de compras" valor="vazia" aoTocar={() => router.navigate('/compras')} />
-            ) : null}
-            <Linha
-              icone={ListChecks}
-              cor={COR_DO_ASSUNTO.tarefa}
-              titulo="Suas tarefas"
-              valor={String(filtrar(dados.tarefas, 'seu', eu ?? '', dados.membros).length)}
-              direita={novoTarefas ? <EtiquetaNovoLugar /> : null}
-              aoTocar={() => (novoTarefas && marcarDica('dicatarefas'), router.navigate('/tarefas'))}
-            />
-            {P.resto.length ? <Linha icone={Bell} titulo="Para você responder" valor={String(P.n)} aoTocar={sino.abrir} /> : null}
-            {/* a surpresa do dia, para todo mundo saber que existe (Gus, 01/11) */}
-            <LinhaDaSurpresa />
-            {/* o que já foi feito, recolhido na última linha dos atalhos */}
-            {h?.feitas.length ? (
+          {/* 4. O que você já fez hoje, recolhido */}
+          {h?.feitas.length ? (
+            <Grupo>
               <Pressable
                 accessibilityRole="button"
                 accessibilityState={{ expanded: verFeitas }}
@@ -437,26 +406,23 @@ export default function Hoje() {
                 </Texto>
                 <SetaQueGira aberta={verFeitas} />
               </Pressable>
-            ) : null}
-            {verFeitas && h
-              ? h.feitas.map(c => (
-                  <Abre key={c.id}>
-                    <LinhaItem titulo={c.title} feito rotuloConcluir={`Desmarcar ${c.title}`} aoDesmarcar={() => (desconcluir(c), aviso(`${c.title}: volta para a lista`))} />
-                  </Abre>
-                ))
-              : null}
-          </Grupo>
+              {verFeitas
+                ? h.feitas.map(c => (
+                    <Abre key={c.id}>
+                      <LinhaItem titulo={c.title} feito rotuloConcluir={`Desmarcar ${c.title}`} aoDesmarcar={() => (desconcluir(c), aviso(`${c.title}: volta para a lista`))} />
+                    </Abre>
+                  ))
+                : null}
+            </Grupo>
+          ) : null}
 
-          {/* 5. As anotações, a um toque (Gus, 26/10) */}
+          {/* 5. O Resumo (Gus, 02/11): uma linha por seção com o que espera você ali hoje, o que pede resposta e a surpresa */}
+          <ResumoDoHoje pedidos={P.resto.length ? P.n : 0} abrirSino={sino.abrir} mercado={mercado} />
 
-          {/* 6. Planejar amanhã à noite, o Próximo passo e, no fim, a porta da Casa */}
+          {/* 6. Planejar amanhã à noite e o Próximo passo; a Casa já está no Resumo */}
           {bloco('proximos') ? <ProximosDias /> : null}
           {bloco('amanha') ? <BlocoAmanha /> : null}
           {bloco('passo') && !passos && !passoNoAlto ? <ProximoPasso /> : null}
-          {/* a porta da casa: morando sozinho(a), a Sua semana; com "O que é meu", a Sua semana e a casa a par; senão, a linha da casa */}
-          {bloco('casa') && !passos && (dados.casa.sozinho || focoEu) ? <SuaSemana /> : null}
-          {bloco('casa') && !passos && !dados.casa.sozinho && focoEu ? <NaCasa /> : null}
-          {bloco('casa') && !passos && !dados.casa.sozinho && !focoEu ? <LinhaDaCasa /> : null}
           <ResumosDeUmaVez casaToda={!dados.casa.sozinho && !focoEu} />
           <EditarHoje />
         </>

@@ -1,15 +1,13 @@
-/* Os blocos do fim do Hoje (você primeiro, a casa depois): Amanhã (depois das 20h), o Próximo passo, a linha da casa e o
-   Editar Hoje. As regras moram em src/dados/regras/amanha.ts e passo.ts; o que a pessoa liga, em src/dados/telas.ts. */
+/* Os blocos do fim do Hoje: Amanhã (depois das 20h), o Próximo passo, a surpresa do dia, os resumos de uma vez e o Editar Hoje
+   (o Resumo das seções mora em Resumo.tsx). As regras moram em src/dados/regras/amanha.ts e passo.ts; o que a pessoa liga, em src/dados/telas.ts. */
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, Share, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
-import { BarChart3, CalendarDays, ChevronRight, CircleDashed, Flame, Gift, House, Moon, Share2, Trophy, Wallet, X } from 'lucide-react-native';
+import { BarChart3, CalendarDays, CircleDashed, Gift, Moon, Share2, Trophy, Wallet, X } from 'lucide-react-native';
 
 import { useAbrirAnotar } from '@/components/Anotar';
 import { Avatar } from '@/components/Avatar';
-import { AvatarCasa } from '@/components/casa/AvatarCasa';
-import { Escudo } from '@/components/casa/Escudo';
-import { AcaoNoPe, Anel, Barra, Botao, Divisoria, FioDoAlto, Grupo, Icone, Linha, LinhaChave, LinhaItem, Segmentado, SetaQueGira, Texto, abrindo, useAviso } from '@/components/ui';
+import { AcaoNoPe, Anel, Botao, Divisoria, FioDoAlto, Grupo, Icone, Linha, LinhaChave, LinhaItem, Segmentado, SetaQueGira, Texto, abrindo, useAviso } from '@/components/ui';
 import { avisosNoAparelho, useAvisos } from '@/dados/avisos';
 import { useCtxCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
@@ -25,11 +23,8 @@ import { permDe } from '@/dados/regras/acesso';
 import { ehHabito } from '@/dados/regras/habitos/base';
 import { PASSOS_FORA, primeirosPassos, type Meta, type PrimeiroPasso } from '@/dados/regras/boasvindas';
 import { chaveMetas } from '@/dados/boasvindas';
-import { faltaEmTarefas, haQuanto, inicioDaSemana, jogoComecou, naCasa, nomeDaLiga, placar, tarefasQueFaltam } from '@/dados/regras/casa';
-import { useLugarNaLiga } from '@/dados/liga';
+import { inicioDaSemana } from '@/dados/regras/casa';
 import { semanaPassada } from '@/dados/regras/pontos';
-import { useSequencia } from '@/dados/pontos';
-import { useSino } from '@/components/SinoCtx';
 import { novaEtapa, paraMarcar, PP_FECHADO, PP_FIM, progressoDaTrilha, ROTA_DO_PASSO, STEP_BORDER, trilha, type AcaoPasso } from '@/dados/regras/passo';
 import { BLOCOS_HOJE, DENTRO_DO_HOJE } from '@/dados/regras/telas';
 import { useTela } from '@/dados/telas';
@@ -158,114 +153,6 @@ export function PrimeirosPassos({ p }: { p: { xs: PrimeiroPasso[]; dispensar: ()
       </Grupo>
       <AcaoNoPe titulo="Dispensar os primeiros passos" aoTocar={p.dispensar} />
     </View>
-  );
-}
-
-/* ---------- a linha da casa: a porta da Casa, com o prêmio (ou a meta) e a barra da semana ---------- */
-export function LinhaDaCasa() {
-  const { dados } = useDados();
-  const ctx = useCtxCasa();
-  const router = useRouter();
-  const lugar = useLugarNaLiga();
-  if (!ctx) return null;
-  const jogo = !(dados.perfil.ocultos || []).includes('game');
-  // o placar só depois da primeira tarefa feita na casa; antes, a linha diz o que a Casa é (avaliação de iniciantes, 30/10)
-  const P = jogo && jogoComecou(ctx) ? placar(ctx) : null;
-  const nome = dados.casa.nome || 'Casa';
-  const premio = ctx.info.premio;
-  const faltam = P ? faltaEmTarefas(tarefasQueFaltam(ctx, P.falta)) : '';
-  // o que a linha diz (houseLineTxt do PWA): o prêmio e quanto falta, em tarefas; sem prêmio, a meta da semana; sem pontos, o que a Casa tem
-  const meta = !P
-    ? null
-    : !premio
-      ? `Desafio da semana: ${P.total} de ${P.meta} pts${P.falta ? ` · ${faltam}` : ''}`
-      : ctx.info.modoPremio === 'winner'
-        ? `Prêmio: ${premio} · para quem fizer mais pts`
-        : P.falta
-          ? `Prêmio: ${premio} · ${faltam}`
-          : `Prêmio liberado: ${premio}`;
-  const sobre = meta ? null : ctx.membros.length > 1 ? 'Tarefas, compras e cômodos de todos' : 'Lista de compras, cômodos e convidar quem mora com você';
-  return (
-    <Grupo rotulo="Casa">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Abrir a Casa: ${nome}${meta ? `. ${meta}` : ''}`}
-        onPress={() => router.navigate('/casa')}
-        className="min-h-toque flex-row items-center gap-3 px-4 py-3 active:bg-accent">
-        <AvatarCasa avatar={ctx.info.avatar} moldura={ctx.info.moldura} tamanho={36} />
-        <View className="flex-1 gap-1">
-          <Texto className="font-semi" numberOfLines={1}>
-            {nome}
-          </Texto>
-          {meta ? (
-            <>
-              <Texto estilo="detalhe" tom="suave" numberOfLines={2}>
-                {meta}
-              </Texto>
-              <Barra pct={P!.total / (P!.meta || 1)} rotulo={`${P!.total} de ${P!.meta} pontos`} cor="grafico-2" />
-              {/* (Gus, 01/11) a liga na linha da casa, com o escudo pequeno */}
-              {lugar && ctx.info.liga != null ? (
-                <View className="mt-1 flex-row items-center gap-1.5">
-                  <Escudo liga={ctx.info.liga} tamanho={14} />
-                  <Texto estilo="detalhe" tom="suave" numberOfLines={1}>{`${lugar}º na Liga ${nomeDaLiga(ctx.info.liga)}`}</Texto>
-                </View>
-              ) : null}
-            </>
-          ) : sobre ? (
-            <Texto estilo="detalhe" tom="suave" numberOfLines={2}>
-              {sobre}
-            </Texto>
-          ) : null}
-        </View>
-        <Icone icone={ChevronRight} tamanho={18} cor="muted-foreground" />
-      </Pressable>
-    </Grupo>
-  );
-}
-
-/* ---------- Sua semana: no lugar da linha da casa, para quem mora sozinho(a) ou escolheu "O que é meu" (hojeSemanaHtml do PWA) ----------
-   A sequência (com 2 dias ou mais) ou as tarefas feitas na semana; abre Sua semana */
-export function SuaSemana() {
-  const { dados, eu } = useDados();
-  const seq = useSequencia();
-  const router = useRouter();
-  const ws = inicioDaSemana(hojeStr());
-  const n = dados.conclusoes.filter(c => c.user_id === eu && diaLocal(c.completed_at) >= ws).length;
-  const sq = seq?.n ?? 0;
-  const feitas = `${n} ${n === 1 ? 'tarefa feita' : 'tarefas feitas'}`;
-  return (
-    <>
-      <Grupo rotulo="Sua semana">
-        <LinhaItem
-          icone={sq > 1 ? Flame : BarChart3}
-          titulo={sq > 1 ? `Sequência de ${sq} dias` : feitas}
-          detalhe={[sq > 1 ? `${feitas} nesta semana` : 'nesta semana']}
-          seta
-          aoTocar={() => router.navigate('/eu/semana')}
-          rotuloTocar={`Abrir Sua semana: ${sq > 1 ? `sequência de ${sq} dias, ` : ''}${feitas}`}
-        />
-      </Grupo>
-    </>
-  );
-}
-
-/* ---------- Na casa: com "O que é meu", embaixo da Sua semana, a casa a par (naCasaHtml do PWA) ----------
-   O que alguém fez por último (abre o sino) e a Casa; sem meta, prêmio nem Liga aqui: ficam na Casa */
-export function NaCasa() {
-  const { dados } = useDados();
-  const ctx = useCtxCasa();
-  const sino = useSino();
-  const router = useRouter();
-  const lugar = useLugarNaLiga();
-  if (!ctx) return null;
-  const jogo = !(dados.perfil.ocultos || []).includes('game');
-  const e = naCasa(ctx, { compras: dados.compras, pagamentos: dados.pagamentos, contas: dados.contas, recados: dados.recados }, jogo).find(x => x.tipo !== 'voto');
-  return (
-    <Grupo rotulo="Na casa">
-      {e ? <Linha titulo={e.texto} valor={haQuanto(e.quando, new Date())} aoTocar={sino.abrir} /> : null}
-      {/* (Gus, 01/11) a posição na liga como valor da linha da casa, a um toque */}
-      <Linha icone={House} titulo={dados.casa.nome || 'Casa'} valor={lugar && ctx.info.liga != null ? `${lugar}º na Liga ${nomeDaLiga(ctx.info.liga)}` : undefined} aoTocar={() => router.navigate('/casa')} />
-    </Grupo>
   );
 }
 
