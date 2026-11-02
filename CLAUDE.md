@@ -120,6 +120,9 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
 - **Dias da semana numa linha** (Gus 02/11): as fichas dos dias e os atalhos (Dias úteis…) rolam para o lado (`Fichas rolar`), nada cai para a linha de baixo.
 - **Atalhos** (`Atalhos`, `ui/Fichas.tsx`): o que se abre de vez em quando numa seção (Análises, Extrato, Plano no Dinheiro) vira uma
   fileira de fichas com ícone logo abaixo do resumo, no lugar de linhas de menu no fim. Ficha dentro de uma pílula do `Grupo`: `Fichas sobreCartao`.
+  A fileira é editável (Gus 02/11, como a da Casa): `AtalhosEditaveis` (`components/comum`) com a ficha "Editar" no fim, quais aparecem e a ordem
+  por pessoa; seção nova = uma `Secao` em `regras/atalhos.ts` (prefixo próprio na tela "hoje" de `set_tela`, que só aceita hoje, casa e compras).
+  Linha que só leva a outra página vira ficha, não linha da seção.
 - Layout ou navegação novos: prints antes, e aplica só com o ok do Marcel ou do Gus. Cada tela passa pelas 10 heurísticas de Nielsen.
 - **Pedir avaliação nas lojas** (Gus 01/11): só a janela de estrelas do sistema (`expo-store-review`), num momento bom (depois de marcar uma tarefa feita) e pelas regras de `regras/avaliar.ts`; nunca uma janela própria antes ("Gostou do app?"), nunca em troca de pontos ou prêmios (as lojas proíbem). Momento novo de pedir: chame `tarefaFeita` ou uma função irmã em `dados/avaliar.ts`, que respeita os mesmos limites.
 - **Seu perfil pela foto** (Gus 30/10): o perfil, os ajustes, a aparência, a ajuda e a conta moram em Seu perfil (`/voce`), que abre pela

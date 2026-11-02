@@ -1,7 +1,7 @@
 /* Dinheiro: quanto falta pagar? No alto, o mês (‹ outubro ›). A capa com o número que decide: quanto falta pagar até o fim do mês
    (Gus, 25/10; como o "a pagar" do Mobills e do Organizze), com quantas contas e atrasadas. Logo abaixo, dois
-   blocos: a sobra prevista (o saldo previsto do mês; sem renda, as contas do mês) e o que saiu, e os atalhos Análises · Extrato · Plano.
-   Depois, o que precisa de ação: A pagar (o círculo paga, com Desfazer; o nome abre a conta), o Dia a dia (mercado e gastos),
+   blocos: a sobra prevista (o saldo previsto do mês; sem renda, as contas do mês) e o que saiu, e os atalhos editáveis (Análises · Extrato ·
+   Plano · Mercado · Gastos · Carro, com Editar no fim; Gus 02/11). Depois, o que precisa de ação: A pagar (o círculo paga, com Desfazer; o nome abre a conta),
    as Pagas recolhidas no fim, o que entrou (a renda), Guardar e quitar e, morando junto, os Acertos (quem deve a quem, com o Pix).
    Morando junto, o filtro Seu · Da casa · Tudo (abre no Seu, como o homya.app). As contas são as mesmas do homya.app (js/bills.js). */
 import { PreviaDaSecao } from '@/components/previas/Previas';
@@ -11,12 +11,14 @@ import { Pressable, View } from 'react-native';
 import { COR_DO_ASSUNTO } from '@/tema/tokens';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
-import { ArrowUpRight, Car, ListChecks, ChartColumn, Check, ChevronRight, Coins, FileText, House, PieChart, PiggyBank, Plus, Receipt, Repeat, ShoppingCart, Trash2, Wallet, X } from 'lucide-react-native';
+import { ArrowUpRight, Car, ListChecks, ChartColumn, Check, ChevronRight, Coins, FileText, House, PieChart, PiggyBank, Plus, Receipt, Repeat, ShoppingBag, ShoppingCart, Target, Trash2, Wallet, X, FilePlus, type LucideIcon } from 'lucide-react-native';
 
 import { GrupoGuardar, JanelaObjetivo } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
 import { abrindo, Atalhos, Barra, Botao, Cartao, Cartoes, BotaoOrdenar, CaixaDoIcone, Capa, Fichas, FiltroFichas, Grupo, Icone, IconeTile, Linha, LinhaChave, LinhaItem, ListaOrdenar, SetaQueGira, Texto, TituloComAcao, Troca, useAviso, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
+import { AtalhosEditaveis } from '@/components/comum/AtalhosEditaveis';
+import { ATALHOS_DO_DINHEIRO, atalhosDoDinheiro, type AtalhoDoDinheiro } from '@/dados/regras/atalhos';
 import { JanelaSobra } from '@/components/dinheiro/Sobra';
 import { assinaturasNosGastos } from '@/dados/regras/assinaturas';
 import { nomeNoPlano } from '@/components/dinheiro/Plano';
@@ -41,6 +43,21 @@ const VISTAS: [Vista, string][] = [
   ['casa', 'Da casa'],
   ['tudo', 'Tudo'],
 ];
+
+/* os ícones das fichas do alto (Atalhos do Dinheiro) */
+const ICONES_DO_DINHEIRO: Record<AtalhoDoDinheiro, LucideIcon> = {
+  analises: ChartColumn,
+  extrato: FileText,
+  plano: PieChart,
+  mercado: ShoppingCart,
+  gastos: Receipt,
+  carro: Car,
+  renda: Wallet,
+  novogasto: Plus,
+  novaconta: FilePlus,
+  compras: ShoppingBag,
+  metas: Target,
+};
 
 export default function Dinheiro() {
   const { dados, eu, carregando, casaId } = useDados();
@@ -376,14 +393,32 @@ export default function Dinheiro() {
           </Cartoes>
         ) : null}
 
-        {/* o que se abre de vez em quando, numa linha de atalhos logo abaixo do resumo (Gus 01/11: Análises ficava no fim) */}
-        <Atalhos
-          rotulo="Ver mais do mês"
-          itens={[
-            { icone: ChartColumn, titulo: 'Análises', aoTocar: () => router.navigate({ pathname: '/analises', params: { k, vista } }) },
-            { icone: FileText, titulo: 'Extrato', aoTocar: () => abrirGastos(M.renda > 0 ? 'entrou' : undefined) },
-            { icone: PieChart, titulo: 'Plano', aoTocar: () => router.navigate({ pathname: '/plano', params: { k, vista } }) },
-          ]}
+        {/* o que se abre de vez em quando, numa fileira de atalhos logo abaixo do resumo (Gus 01/11: Análises ficava no fim). Desde 02/11
+            a fileira é editável, como a da Casa, e o Dia a dia (Mercado, Gastos, Carro) virou ficha com o valor do mês ao lado */}
+        <AtalhosEditaveis
+          titulo="Atalhos do Dinheiro"
+          secao={ATALHOS_DO_DINHEIRO}
+          existem={atalhosDoDinheiro({ vista, carro: !!carro, dep: !!dep })}
+          icones={ICONES_DO_DINHEIRO}
+          valores={{
+            mercado: M.mercado ? brl(M.mercado) : undefined,
+            gastos: M.gs.length ? brl(M.gastos) : undefined,
+            carro: carroGasto > 0 ? brl(carroGasto) : undefined,
+            renda: M.renda - M.extra ? brl(Math.round((M.renda - M.extra) * 100) / 100) : undefined,
+          }}
+          aoTocar={x => {
+            if (x === 'analises') router.navigate({ pathname: '/analises', params: { k, vista } });
+            else if (x === 'extrato') abrirGastos(M.renda > 0 ? 'entrou' : undefined);
+            else if (x === 'plano') router.navigate({ pathname: '/plano', params: { k, vista } });
+            else if (x === 'mercado') router.navigate('/historico');
+            else if (x === 'gastos') abrirGastos();
+            else if (x === 'carro') router.navigate('/carro');
+            else if (x === 'renda') setRenda(true);
+            else if (x === 'novogasto') setNovoGasto(true);
+            else if (x === 'novaconta') setConta({ c: null });
+            else if (x === 'compras') router.navigate('/compras');
+            else if (x === 'metas') router.navigate('/metas');
+          }}
         />
 
         {/* 3. A pagar: o que venceu primeiro, depois pelo vencimento (ou na ordem que a pessoa escolheu em "Ordenar") */}
@@ -452,32 +487,6 @@ export default function Dinheiro() {
             />
           </Grupo>
         ) : null}
-
-        {/* 4. Dia a dia: o mercado (do Histórico de Compras) e os gastos */}
-        <Grupo rotulo="Dia a dia">
-          {vista === 'eu' ? null : (
-            <Linha
-              titulo="Mercado"
-              icone={ShoppingCart}
-              detalhe={M.idas.length ? n(M.idas.length, 'compra', 'compras') : T.mercadoPrevisto ? `previsto ${brl(T.mercado)}` : 'nenhuma compra no mês'}
-              valor={brl(M.mercado)}
-              aoTocar={() => router.navigate('/historico')}
-            />
-          )}
-          {M.gs.length ? <Linha titulo="Gastos" icone={Receipt} detalhe={n(M.gs.length, 'gasto', 'gastos')} valor={brl(M.gastos)} aoTocar={() => abrirGastos()} /> : null}
-          {carro ? (
-            <Linha
-              titulo={carro.name || 'Carro'}
-              icone={Car}
-              detalhe={carroAbast ? n(carroAbast, 'abastecimento', 'abastecimentos') : 'abastecer, manutenção'}
-              valor={carroGasto ? brl(carroGasto) : undefined}
-              aoTocar={() => router.navigate('/carro')}
-            />
-          ) : !carro0 && vista !== 'casa' && !dep ? (
-            <Linha titulo="Carro ou moto" icone={Car} detalhe="abastecer, troca de óleo" aoTocar={() => router.navigate('/carro')} />
-          ) : null}
-          {M.gs.length ? null : <Linha titulo="Novo gasto" icone={Plus} detalhe="padaria, Uber, farmácia…" aoTocar={() => setNovoGasto(true)} />}
-        </Grupo>
 
         {/* 4a. Os limites por tipo do Plano, à vista (como os orçamentos do YNAB e do Mobills): quanto já foi e quanto ainda dá */}
         {lims.length ? (
