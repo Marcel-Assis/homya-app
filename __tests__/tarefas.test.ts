@@ -1,6 +1,6 @@
 /* Tarefas: a lista por dia, repetir (dias da semana, dia do mês, a cada N dias) e o formulário. Hoje é quarta, 21/10/2026. */
 import type { Tarefa } from '../src/dados/regras/hoje';
-import { IDEIAS, diaCurto, agendaDoDia, agrupar, comExtras, caiNoDia, colunasDe, comodoDaIdeia, compraDoPasso, detalheDaTarefa, fmtMin, frequenciaDaIdeia, proximoDaVez, tarefaDaIdeia, tarefasDaIdeia, temIdeia, tempoGasto, gradeDoMes, erroDaTarefa, formDe, passosDosComodos, historicoDaTarefa, sugestoesDeTarefa, lerTarefaEscrita, atrasadasDe, previsaoDoDia, porDia, proximaData, proximasVezes, rotuloRepetir, acompanhamentoDeTarefas } from '../src/dados/regras/tarefas';
+import { IDEIAS, diaCurto, agendaDoDia, agrupar, comExtras, caiNoDia, colunasDe, comodoDaIdeia, compraDoPasso, detalheDaTarefa, fmtMin, frequenciaDaIdeia, proximoDaVez, tarefaDaIdeia, tarefasDaIdeia, temIdeia, tempoGasto, gradeDoMes, erroDaTarefa, formDe, passosDosComodos, historicoDaTarefa, sugestoesDeTarefa, lerTarefaEscrita, atrasadasDe, previsaoDoDia, porDia, proximaData, proximasVezes, quandoVolta, rotuloRepetir, acompanhamentoDeTarefas } from '../src/dados/regras/tarefas';
 
 const H = '2026-10-21';
 const t = (p: Partial<Tarefa>) => ({ id: p.title ?? 'x', title: 'x', due_date: H, due_time: null, recurrence_days: null, opts: null, status: 'open', ...p }) as Tarefa;
@@ -298,4 +298,14 @@ test('o acompanhamento: as suas da semana, a sua parte na casa (sem o pessoal) e
   expect([A.minhas, A.parte]).toEqual([2, 1 / 3]);
   expect(A.barras.map(b => [b.rotulo, b.v])).toEqual([['05/10', 0], ['12/10', 3], ['19/10', 2]]);
   expect(A.media).toBe(1.5);
+});
+
+/* o aviso de feita em Tarefas diz quando a que se repete volta (Gus 02/11), como complete_task */
+describe('quandoVolta', () => {
+  const r = (o: Partial<Tarefa>) => ({ due_date: H, recurrence_days: 1, opts: null, repeat_until: null, ...o });
+  it('todo dia, feita hoje: amanhã', () => expect(quandoVolta(r({}), H)).toBe('2026-10-22'));
+  it('não se repete: nada', () => expect(quandoVolta(r({ recurrence_days: null }), H)).toBeNull());
+  it('atrasada que também cai hoje volta hoje (v173)', () => expect(quandoVolta(r({ due_date: '2026-10-19' }), H)).toBe(H));
+  it('toda semana, só às quartas: a próxima quarta', () => expect(quandoVolta(r({ recurrence_days: 7, opts: { w: [3] } }), H)).toBe('2026-10-28'));
+  it('passou do repetir até: nada', () => expect(quandoVolta(r({ repeat_until: H }), H)).toBeNull());
 });
