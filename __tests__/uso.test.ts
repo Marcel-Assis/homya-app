@@ -37,6 +37,10 @@ describe('medição de uso', () => {
     expect(portaDoPlus(FRASE_HISTORICO)).toBe('hist');
     expect(portaDoPlus(fraseDoLimite('tasks'))).toBe('tasks');
     expect(portaDoPlus(fraseDoLimite('gastos'))).toBe('gastos');
+    expect(portaDoPlus(fraseDoLimite('bills'))).toBe('contas');
+    expect(portaDoPlus(fraseDoLimite('rotinas'))).toBe('rotinas');
+    expect(portaDoPlus(fraseDoLimite('goals'))).toBe('habitos');
+    expect(portaDoPlus(fraseDoLimite('others'))).toBe('listas');
     expect(portaDoPlus('Os gráficos dos filmes são do Homya Plus.')).toBe('charts');
   });
 

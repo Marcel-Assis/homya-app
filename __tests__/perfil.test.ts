@@ -1,6 +1,6 @@
 /* O perfil e os planos: a barra da surpresa (a mesma conta de private.gift_points), as bordas liberadas e os limites. */
 import { barraDaSurpresa, bordaDe, bordaLiberada, catalogo, nivelDe, proximasBordas, titulos, type CtxPerfil } from '../src/dados/regras/perfil';
-import { limite, planoDe, planosLigados, usado } from '../src/dados/regras/planos';
+import { fraseDoLimite, limite, planoDe, planosLigados, usado } from '../src/dados/regras/planos';
 
 const EU = 'eu',
   H = '2026-10-21';
@@ -59,13 +59,15 @@ test('bordas: a do nível, a da sequência e a da surpresa; a escolhida só vale
 test('planos: desligados, tudo liberado; o Plus vale só para quem assinou', () => {
   expect(planosLigados({})).toBe(false);
   expect(limite('goals', false, 'free')).toBe(Infinity);
-  /* criar é livre no Grátis (Gus, 25/10): o Plus é o acompanhamento */
-  expect(limite('goals', true, 'free')).toBe(Infinity);
+  /* o que se repete, hábitos e outras listas têm limite pequeno no Grátis (Gus, 02/11); no Plus, não */
+  expect(limite('goals', true, 'free')).toBe(3);
   expect(limite('goals', true, 'plus')).toBe(Infinity);
-  expect(limite('others', true, 'free')).toBe(Infinity);
-  /* o essencial não tem limite no Grátis */
-  for (const k of ['bills', 'events', 'notes']) expect(limite(k, true, 'free')).toBe(Infinity);
-  /* só tarefas e gastos têm limite no Grátis (Gus, 25/10); no Plus e com a chave desligada, não */
+  expect(limite('others', true, 'free')).toBe(1);
+  expect(limite('bills', true, 'free')).toBe(3);
+  expect(limite('rotinas', true, 'free')).toBe(3);
+  expect(limite('bills', true, 'plus')).toBe(Infinity);
+  /* compromissos e anotações seguem livres */
+  for (const k of ['events', 'notes']) expect(limite(k, true, 'free')).toBe(Infinity);
   expect(limite('tasks', true, 'free')).toBe(30);
   expect(limite('gastos', true, 'free')).toBe(60);
   expect(limite('tasks', true, 'plus')).toBe(Infinity);
@@ -89,6 +91,28 @@ test('planos: desligados, tudo liberado; o Plus vale só para quem assinou', () 
     compromissos: [],
   };
   expect(usado('goals', EU, d, H)).toBe(2);
+  /* só conta o que se repete, está ativo e foi criado por você; a conta de um mês e a tarefa feita não contam */
+  const r = {
+    ...d,
+    tarefas: [
+      { created_by: EU, status: 'open', recurrence_days: 7 },
+      { created_by: EU, status: 'done', recurrence_days: 7 },
+      { created_by: EU, status: 'open', recurrence_days: null },
+      { created_by: 'ma', status: 'open', recurrence_days: 1 },
+    ],
+    contas: [
+      { created_by: EU, active: true, recurring: true },
+      { created_by: EU, active: true, recurring: false },
+      { created_by: EU, active: false, recurring: true },
+      { created_by: 'ma', active: true, recurring: true },
+    ],
+  };
+  expect(usado('rotinas', EU, r, H)).toBe(1);
+  expect(usado('bills', EU, r, H)).toBe(1);
+  expect(usado('tasks', EU, r, H)).toBe(2);
+  /* a frase diz que a nova entra assim mesmo, de uma vez */
+  expect(fraseDoLimite('bills')).toMatch(/até 3 contas se repetem/);
+  expect(fraseDoLimite('rotinas')).toMatch(/até 3 tarefas se repetem/);
 });
 
 test('Liberar tudo (admin): todas as bordas e títulos valem só para ele', () => {

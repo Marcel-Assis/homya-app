@@ -49,6 +49,7 @@ O X esconde por 30 dias (7 no do ícone), neste aparelho. Regras em `src/dados/r
   No Grátis (com os planos ligados), a tarefa e o gasto que passam do limite (30 tarefas por fazer, 60 gastos no mês) aparecem com
   "Fica de fora: limite do Grátis" e não são gravados; se nada cabe, abre o Homya Plus com a frase do limite (`foraDoLimite`).
   As regras ficam em `src/dados/regras/anotar.ts` (testadas em `__tests__/anotar.test.ts`).
+  O que se repete (Gus, 02/11): no Grátis, até 3 contas e 3 tarefas se repetem sozinhas, 3 hábitos ativos e 1 lista além da do mercado. Passado o limite, a conta nova entra só no mês dela e a tarefa, uma vez (no Anotar a linha já diz "Só este mês (Grátis)"); tocar em repetir abre o Homya Plus. Quem cadastra de novo uma conta do mês passado vê "No Homya Plus, ela se repete sozinha" no aviso, com Ver o Plus. O que já se repete continua.
 - **Sino**: "Para você responder" (votações e convites chegam com a Casa) e "Na casa hoje", o que as outras pessoas fizeram;
   um ponto acende quando há novidade que você não viu.
 - **Dados** (`src/dados/dados.tsx`): abre com a cópia do aparelho, relê do banco ao abrir, ao voltar para o app, quando

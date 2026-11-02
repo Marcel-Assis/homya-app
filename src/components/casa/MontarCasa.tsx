@@ -85,6 +85,11 @@ export function MontarCasa({ aberta, aoFechar }: { aberta: boolean; aoFechar: ()
     if (etapa === 'tarefas') {
       if (marcadasAgora.length > cabem)
         return setErro(`No Grátis, cabem mais ${cabem} ${cabem === 1 ? 'tarefa' : 'tarefas'} por fazer. Desmarque algumas ou veja o Homya Plus.`);
+      /* e até 3 que se repetem (Gus, 02/11) */
+      const repetem = tarefasDaCasa(marcadasAgora, escolhidos, hoje, 'v', [eu ?? ''], eu ?? '').filter(c => c.recurrence_days).length;
+      const cabemRotinas = eu ? cabemTarefas(limite('rotinas', ligados, plano), usado('rotinas', eu, dados, hoje)) : 0;
+      if (repetem > cabemRotinas)
+        return setErro(`No Grátis, cabem mais ${cabemRotinas} ${cabemRotinas === 1 ? 'tarefa que se repete' : 'tarefas que se repetem'}. Desmarque algumas ou veja o Homya Plus.`);
       return seguir();
     }
     if (etapa === 'quem' || etapa === 'premio') return seguir();

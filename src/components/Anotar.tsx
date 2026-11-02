@@ -19,7 +19,7 @@ import { useCtxHabitos } from '@/dados/habitos';
 import { lerHabito, type Ajuste, type LeituraHabito } from '@/dados/regras/habitos/anotar';
 import { fmt, lerNumero } from '@/dados/regras/habitos/base';
 import { meusAtivos, pedeHoje } from '@/dados/regras/habitos';
-import { MAX_PARTES, LIMITE_DA_PARTE, TIPOS as TIPOS_TODOS, faltaNaParte, foraDoLimite, parte, separar, adivinhar, tiposDe, type Parte, type TipoParte } from '@/dados/regras/anotar';
+import { MAX_PARTES, LIMITE_DA_PARTE, TIPOS as TIPOS_TODOS, deUmaVez, faltaNaParte, foraDoLimite, semRepetir, parte, separar, adivinhar, tiposDe, type Parte, type TipoParte } from '@/dados/regras/anotar';
 import { usePerfil } from '@/dados/perfil';
 import { fraseDoLimite, limite, usado } from '@/dados/regras/planos';
 import { cn } from '@/lib/cn';
@@ -77,7 +77,12 @@ function JanelaAnotar({ aoFechar, aoIr, aoPlanos, inicial = '', secao }: { aoFec
     () => foraDoLimite(partes, k => (eu ? limite(k, ligados, plano) - usado(k, eu, dados, hojeStr()) : Infinity)),
     [partes, eu, ligados, plano, dados],
   );
-  const dentro = partes.filter((_, i) => !fora.has(i));
+  /* a conta e a tarefa que se repetem, passado o limite do Grátis, entram de uma vez, e a linha já diz isso */
+  const umaVez = useMemo(
+    () => deUmaVez(partes, k => (eu ? limite(k, ligados, plano) - usado(k, eu, dados, hojeStr()) : Infinity)),
+    [partes, eu, ligados, plano, dados],
+  );
+  const dentro = partes.map((p, i) => (umaVez.has(i) ? semRepetir(p) : p)).filter((_, i) => !fora.has(i));
   const novas = dentro.filter(p => !('ja' in p && p.ja));
   const frase = fora.size ? fraseDoLimite(LIMITE_DA_PARTE[partes[[...fora][0]].tipo]!) : '';
   const mostrar = useMostrar();
@@ -148,8 +153,8 @@ function JanelaAnotar({ aoFechar, aoIr, aoPlanos, inicial = '', secao }: { aoFec
             const textos = (
               <View className="flex-1">
                 <Texto numberOfLines={1}>{p.titulo}</Texto>
-                <Texto estilo="detalhe" tom={fora.has(i) || ('ja' in p && p.ja) ? 'atencao' : 'suave'} numberOfLines={1}>
-                  {fora.has(i) ? 'Fica de fora: limite do Grátis' : p.detalhe}
+                <Texto estilo="detalhe" tom={fora.has(i) || umaVez.has(i) || ('ja' in p && p.ja) ? 'atencao' : 'suave'} numberOfLines={1}>
+                  {fora.has(i) ? 'Fica de fora: limite do Grátis' : umaVez.has(i) ? (p.tipo === 'conta' ? 'Só este mês (Grátis)' : 'Uma vez (Grátis)') : p.detalhe}
                 </Texto>
               </View>
             );
