@@ -23,14 +23,17 @@ import {
   verbaNoMes,
   type ContaDoMes,
 } from '@/dados/regras/montarMes';
-import { brl } from '@/lib/datas';
+import { brl, hojeStr } from '@/lib/datas';
+import { usePerfil } from '@/dados/perfil';
+import { limite, usado } from '@/dados/regras/planos';
 
 const reais = (v: number) => brl(v).replace(/,00$/, '');
 
 /* aoSalvo: o mês em que a primeira conta começa (no fim do mês, todas podem começar no próximo: a tela vai até lá) */
 export function MontarMes({ aberta, mes, aoFechar, aoSalvo }: { aberta: boolean; mes: string; aoFechar: () => void; aoSalvo?: (k: string) => void }) {
-  const { dados } = useDados();
+  const { dados, eu } = useDados();
   const { salvarConta, salvarRenda } = useDinheiro();
+  const { ligados, plano } = usePerfil();
   const { mudarVerba } = useMercado();
   const aviso = useAviso();
   const varias = dados.membros.length > 1;
@@ -92,10 +95,13 @@ export function MontarMes({ aberta, mes, aoFechar, aoSalvo }: { aberta: boolean;
     /* pronto: grava tudo de uma vez, com um Desfazer só */
     const volta: (() => void)[] = [];
     if (vRenda) volta.push(salvarRenda(vRenda, !varias || casaVe === 'casa', null));
-    const forms = contas.map(c => formDaConta(c, mes, new Date().getDate()));
+    /* no Grátis, até 3 contas se repetem (Gus, 02/11): as que passam entram só neste mês, e o aviso diz isso */
+    const folga = eu ? limite('bills', ligados, plano) - usado('bills', eu, dados, hojeStr()) : Infinity;
+    const forms = contas.map(c => formDaConta(c, mes, new Date().getDate())).map((f, k) => (k < folga ? f : { ...f, repete: '0' as const }));
+    const soNoMes = Math.max(0, forms.length - Math.max(0, folga));
     for (const f of forms) volta.push(salvarConta(f).desfazer);
     if (vVerba) volta.push(mudarVerba(vVerba, periodo));
-    aviso('Seu mês está montado', { desfazer: () => volta.reverse().forEach(f => f()) });
+    aviso(soNoMes ? `Seu mês está montado. No Grátis, ${soNoMes === 1 ? '1 conta entrou' : `${soNoMes} contas entraram`} só neste mês; no Homya Plus, todas se repetem` : 'Seu mês está montado', { desfazer: () => volta.reverse().forEach(f => f()) });
     fechar();
     if (forms.length) aoSalvo?.(forms.map(f => f.mes).sort()[0]);
   };
