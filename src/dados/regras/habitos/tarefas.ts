@@ -61,7 +61,10 @@ export function tarefasDoRegistro(g: Habito, o: { note?: string | null; ex?: str
     const dia = new Date(`${hoje}T12:00:00`).getDay();
     const ps = planos(g).filter(p => (p.wd || []).length);
     const ex = o.ex ?? (o.note?.includes('|') ? o.note.split('|')[0] : undefined); // o exercício anotado: note = "ex|séries|repetições"
-    const p = o.note?.startsWith('@') ? ps.find(x => `@${x.id}` === o.note) : ex ? ps.find(x => (x.wd || []).includes(dia) && (x.ex || []).includes(ex)) : undefined;
+    /* o exercício anotado: o treino de hoje que o tem, senão o outro treino que o tem (anotar o supino na segunda, dia do karatê,
+       é o treino de superiores, não conclui o karatê) */
+    const comEx = (x: (typeof ps)[number]) => !!ex && (x.ex || []).includes(ex);
+    const p = o.note?.startsWith('@') ? ps.find(x => `@${x.id}` === o.note) : ex ? (ps.find(x => (x.wd || []).includes(dia) && comEx(x)) ?? ps.find(comEx)) : undefined;
     /* sem um treino certo, as tarefas de cada treino de hoje */
     return (p ? [p] : ps.filter(x => (x.wd || []).includes(dia))).map(x => tarefaDoTreino(x.n));
   }

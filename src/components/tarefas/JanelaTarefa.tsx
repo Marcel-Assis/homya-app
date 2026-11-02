@@ -63,6 +63,7 @@ import { usePerfil } from '@/dados/perfil';
 import { fraseDoLimite } from '@/dados/regras/planos';
 import { FazParteDe } from '@/components/metas/FazParteDe';
 import { DoHabito } from './DoHabito';
+import { irmasNaAgenda } from '@/dados/regras/habitos/agenda';
 import { AbrirOProjeto } from './Etapa';
 import { useConcluirTarefa } from './LinhaBloco';
 import { curto, diaFalado, diaLocal, hojeStr, hora, somarDias } from '@/lib/datas';
@@ -172,8 +173,10 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
     if (Object.keys(e).length) return false;
     if (rascunho && !t) return (rascunho.aoPronto(f), false);
     if (t) {
-      const desfazer = salvar(dados.tarefas.find(x => x.id === t.id) ?? t, f); // a de agora: pôr dentro mexe em opts com a janela aberta
-      if (desfazer) aviso('Tarefa salva', { desfazer });
+      const agora = dados.tarefas.find(x => x.id === t.id) ?? t; // a de agora: pôr dentro mexe em opts com a janela aberta
+      /* a tarefa da agenda de um hábito tem uma por dia da semana: Quem vê, Quem faz e a hora valem em todas */
+      const desfazer = salvar(agora, f, eu ? irmasNaAgenda(agora, dados.tarefas, dados.habitos, eu) : []);
+      if (desfazer) aviso(desfazer.n ? `Tarefa salva · também nos outros ${desfazer.n === 1 ? 'dia' : `${desfazer.n} dias`} da semana` : 'Tarefa salva', { desfazer });
       return true;
     }
     const r = criar(f);

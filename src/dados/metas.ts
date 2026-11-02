@@ -276,11 +276,16 @@ export function useGravarMeta() {
   const excluirMeta = useCallback(
     (m: Habito, junto: string[] = []) => {
       const voltas = [excluir(m).desfazer];
+      let tarefas = 0; // as tarefas que os hábitos da meta tinham posto em Tarefas, que saem junto (o aviso diz quantas)
       for (const p of partesDe(m)) {
         if (!junto.includes(p.id)) continue;
         if (p.k === 'habito' || p.k === 'projeto') {
           const g = dados.habitos.find(x => x.id === p.id);
-          if (g) voltas.push(excluir(g).desfazer);
+          if (g) {
+            const r = excluir(g);
+            tarefas += r.n;
+            voltas.push(r.desfazer);
+          }
         } else if (p.k === 'objetivo') {
           const o = dados.objetivos.find(x => x.id === p.id);
           if (o) voltas.push(excluirObjetivo(o).desfazer);
@@ -292,7 +297,7 @@ export function useGravarMeta() {
           if (c) voltas.push(tirarConta(c).desfazer);
         }
       }
-      return () => [...voltas].reverse().forEach(v => v());
+      return Object.assign(() => [...voltas].reverse().forEach(v => v()), { tarefas });
     },
     [excluir, excluirObjetivo, excluirTarefa, tirarConta, dados.habitos, dados.objetivos, dados.tarefas, dados.contas],
   );

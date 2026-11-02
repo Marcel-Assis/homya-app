@@ -186,7 +186,8 @@ export function formDe(t: Tarefa | null, hoje: string): FormTarefa {
     titulo: t?.title ?? '',
     dia: d,
     hora: t?.due_time ? t.due_time.slice(0, 5) : '',
-    repete: !rec ? '' : o.w?.length ? 'w' : o.m ? 'm' : 'd',
+    /* 7 dias sem regra (a agenda dos hábitos) é "Toda semana" no dia dela, não "A cada 7 dias" */
+    repete: !rec ? '' : o.w?.length || (rec === 7 && !o.m && !o.ad && !o.fix) ? 'w' : o.m ? 'm' : 'd',
     cada: o.w || o.m ? 1 : rec || 1,
     semana: o.w?.length ? [...o.w] : [dow(d)],
     diaMes: o.m || Number(d.slice(8, 10)),
@@ -216,6 +217,9 @@ export function colunasDe(f: FormTarefa, antes: Record<string, unknown> | null =
     o.w = (f.semana.length ? [...new Set(f.semana)] : [dow(f.dia)]).sort();
     if ((f.semanas || 1) > 1) o.n = f.semanas;
     rec = 7 * (o.n || 1);
+    /* toda semana só no dia da data, numa que não tinha a regra (a agenda dos hábitos): é a mesma coisa sem opts.w, e assim abrir
+       e fechar não grava nada */
+    if (!A.w && rec === 7 && o.w.length === 1 && o.w[0] === dow(f.dia)) delete o.w;
   } else if (f.repete === 'm') {
     o.m = f.diaMes === -1 ? -1 : Math.max(1, Math.min(31, f.diaMes || Number(f.dia.slice(8, 10))));
     rec = 30;

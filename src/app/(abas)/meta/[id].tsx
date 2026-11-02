@@ -67,7 +67,8 @@ import {
   type LeituraPasso,
   type Parte,
 } from '@/dados/regras/metas';
-import { lerNumero } from '@/dados/regras/habitos/base';
+import { lerNumero, tarefasDoHabito } from '@/dados/regras/habitos/base';
+import { useCtxHabitos } from '@/dados/habitos';
 import { PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { FioDoAlto } from '@/components/ui/Brilho';
 import { degradeDe } from '@/tema/tokens';
@@ -780,13 +781,23 @@ function ExcluirMeta({ m, aberta, aoFechar }: { m: Habito; aberta: boolean; aoFe
   const { excluirMeta } = useGravarMeta();
   const itens = itensDaMeta(m, metas, fontes, eu ?? '');
   const saem = itens.filter(x => x.sai);
+  /* as tarefas que os hábitos da meta puseram em Tarefas (o treino, a corrida): saem junto com eles e deixam o Hoje */
+  const ctx = useCtxHabitos();
+  const nTarefas = ctx
+    ? saem.reduce((s, x) => {
+        const g = x.k === 'habito' ? ctx.habitos.find(y => y.id === x.id) : undefined;
+        return s + (g ? tarefasDoHabito(g, ctx).length : 0);
+      }, 0)
+    : 0;
   const feito = (junto: string[]) => {
     const volta = excluirMeta(m, junto);
     aoFechar();
     router.replace('/metas');
     const n = junto.length;
     aviso(
-      n ? `Meta excluída com ${n} ${n === 1 ? 'item' : 'itens'}: ${m.title}` : `Meta excluída: ${m.title} · os itens continuam nas abas deles`,
+      n
+        ? `Meta excluída com ${n} ${n === 1 ? 'item' : 'itens'}: ${m.title}${volta.tarefas ? ` · ${volta.tarefas === 1 ? 'uma tarefa saiu' : `${volta.tarefas} tarefas saíram`} de Tarefas` : ''}`
+        : `Meta excluída: ${m.title} · os itens continuam nas abas deles`,
       { desfazer: volta },
     );
   };
@@ -803,7 +814,7 @@ function ExcluirMeta({ m, aberta, aoFechar }: { m: Habito; aberta: boolean; aoFe
       titulo="Excluir meta"
       frase={`Os itens de ${m.title} moram nas abas deles. Quer que saiam junto com a meta?`}
       rotulo="Itens da meta"
-      nota="O que tem registro some com ele. Depois, o Desfazer traz tudo de volta."
+      nota={`${nTarefas ? `Os hábitos levam ${nTarefas === 1 ? 'a tarefa que puseram' : `as ${nTarefas} tarefas que puseram`} em Tarefas, e o Hoje fica sem ${nTarefas === 1 ? 'ela' : 'elas'}. ` : ''}O que tem registro some com ele. Depois, o Desfazer traz tudo de volta.`}
       ligados={itens.map(x => ({ id: x.id, titulo: x.titulo, onde: x.onde, icone: ICONE_DO_ITEM[x.k], fica: x.sai ? undefined : x.porque }))}
       aoFechar={aoFechar}
       opcoes={[

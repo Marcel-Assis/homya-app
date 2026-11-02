@@ -27,7 +27,8 @@ import { FormHabito } from './FormHabito';
 import { Registrar } from './Registrar';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
 
-export type AlvoHabito = { id: string } | { novo: true; kind?: string; inicial?: Partial<Form> } | null;
+/* treino: o id do treino que abre já escolhido (o "Registrar treino" da tarefa "Treino de superiores", em qualquer dia) */
+export type AlvoHabito = { id: string; treino?: string } | { novo: true; kind?: string; inicial?: Partial<Form> } | null;
 type Pagina = { p: 'ver' } | { p: 'editar' } | { p: 'pausar' } | { p: 'tipo' } | { p: 'form'; kind: string };
 
 const SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -112,6 +113,7 @@ export function JanelaHabito({
             aoFechar={fechar}
             aoRespirar={aoRespirar ? () => aoRespirar(g) : undefined}
             aoLutar={aoLutar ? () => aoLutar(g) : undefined}
+            treino={alvo && 'treino' in alvo ? alvo.treino : undefined}
           />
         )
       ) : alvo ? (
@@ -164,9 +166,12 @@ export function VerHabito({
   so,
   desde,
   parte,
+  treino,
 }: {
   g: Habito;
   c: Ctx;
+  /* o treino que abre escolhido (o da tarefa) */
+  treino?: string;
   aoExercicio?: (ex: string) => void;
   /* na página do hábito, cada seção mostra só as suas partes */
   so?: ParteHabito[];
@@ -244,7 +249,7 @@ export function VerHabito({
       </View>
       ) : null}
 
-      {ver('registrar') && vivo && pode ? <Registrar g={g} c={c} aoRespirar={aoRespirar} aoLutar={aoLutar} aoExercicio={aoExercicio} parte={parte} /> : null}
+      {ver('registrar') && vivo && pode ? <Registrar g={g} c={c} aoRespirar={aoRespirar} aoLutar={aoLutar} aoExercicio={aoExercicio} parte={parte} treino={treino} /> : null}
 
       {/* o mês em grade, como no Loop e no Streaks (o de marcar deixa marcar um dia que passou) */}
       {ver('calendario') && g.kind !== 'number' && g.kind !== 'quit' ? <CalendarioHabito g={g} c={c} /> : null}

@@ -28,16 +28,11 @@ import { useTema } from '@/tema/TemaProvider';
 import { corDoHabito, degradeDe, type Cor } from '@/tema/tokens';
 
 const MOVER = ['run', 'gym'];
-/* os que o anel abre (o primeiro de Mover e o sono) não ganham cartão; o segundo de Mover (o treino de quem também corre) ganha,
-   senão ficaria sem lugar para abrir */
-const doAnel = (ativos: Habito[]) => new Set([ativos.find(g => MOVER.includes(g.kind))?.id, ativos.find(g => g.kind === 'sleep')?.id]);
 const horas = (h: number) => `${Math.floor(h)}h${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
 
 type Props = { ativos: Habito[]; c: Ctx; aoAbrir: (id: string) => void; aoRespirar: (g: Habito) => void; aoLutar: (g: Habito) => void; abaixoDaCapa?: ReactNode; aoNovo?: () => void };
 
 export function PainelEu({ ativos, c, aoAbrir, aoRespirar, aoLutar, abaixoDaCapa, aoNovo }: Props) {
-  const anel = doAnel(ativos),
-    nosAneis = (g: Habito) => anel.has(g.id);
   return (
     <>
       <Aneis ativos={ativos} c={c} aoAbrir={aoAbrir} />
@@ -49,10 +44,10 @@ export function PainelEu({ ativos, c, aoAbrir, aoRespirar, aoLutar, abaixoDaCapa
         <CartaoNotas cor={COR_CARTAO[0]} />
         <CartaoTarefas cor={COR_CARTAO[1]} />
         {/* a sua meta mais perto do prazo (Gus 02/11) */}
-        <CartaoMetas cor={COR_CARTAO[2]} largo={!ativos.some(g => !nosAneis(g))} />
-          {ativos
-            .filter(g => !nosAneis(g))
-            .map((g, i, xs) => (
+        <CartaoMetas cor={COR_CARTAO[2]} largo={!ativos.length} />
+          {/* todo hábito tem o seu cartão (Gus 02/11: a corrida só aparecia no anel de Mover e parecia que não tinha sido criada);
+              o anel continua abrindo o primeiro de Mover e o sono */}
+          {ativos.map((g, i, xs) => (
               <CartaoHabito
                 key={g.id}
                 largo={(xs.length + 1) % 2 === 1 && i === xs.length - 1}
