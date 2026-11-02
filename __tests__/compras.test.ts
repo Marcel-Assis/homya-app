@@ -416,8 +416,8 @@ test('a lista colada do WhatsApp vira um item por linha', () => {
 
 /* nota fiscal, 29/10: quando a função não lê a Sefaz, o aviso diz o que houve e o texto copiado da página vira os itens */
 test('nota fiscal: aviso por motivo e plano B pelo texto colado', () => {
-  expect(avisoDaNota('formato')).toMatch(/^O site da Sefaz mudou.*A equipe já foi avisada\. Abra a nota e cole o texto/);
-  expect(avisoDaNota(null)).toMatch(/^Não deu para ler os itens desta nota agora\. Abra a nota/);
+  expect(avisoDaNota('formato')).toMatch(/^O site da Sefaz mudou.*A equipe já foi avisada\. Digite o total/);
+  expect(avisoDaNota(null)).toMatch(/^Não deu para ler os itens desta nota agora\. Digite o total/);
   expect(avisoDaNota('rede')).toMatch(/^Sem internet/);
   expect(avisoDaNota('NFC-e não encontrada')).toBe('A Sefaz respondeu: NFC-e não encontrada.');
   const sp = lerTextoDaNota(`SENDAS DISTRIBUIDORA S/A
