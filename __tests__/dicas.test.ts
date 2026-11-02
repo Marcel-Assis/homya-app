@@ -1,9 +1,17 @@
 /* As dicas de uma vez e o "O que mudou": quem vê, quando, e as chaves que o banco aceita (mark_guide_done). */
-import { CHAVE_DICA, MUDOU_DE_LUGAR, NOVATO, O_QUE_MUDOU, ehVeterano, mostraDica } from '../src/dados/regras/dicas';
+import { CHAVE_DICA, MUDOU_DE_LUGAR, NOVATO, O_QUE_MUDOU, ehVeterano, juntarVistas, mostraDica } from '../src/dados/regras/dicas';
 
 test('a dica aparece uma vez: some quando a chave está na conta', () => {
   expect(mostraDica('dicacompras', [], true)).toBe(true);
   expect(mostraDica('dicacompras', ['dicacompras'], true)).toBe(false);
+});
+
+test('o Como funciona fechado não volta quando a conta está cheia (40 chaves) e o banco não guardou (Gus, 01/11)', () => {
+  const cheia = Array.from({ length: 40 }, (_, i) => 'k' + 'abcdefghijklmnopqrstuvwxyz'[i % 26] + 'abcdefghijklmnopqrstuvwxyz'[Math.floor(i / 26)]);
+  // a releitura do perfil traz a conta sem 'pvdin' (o banco não grava a 41ª), mas o aparelho lembra
+  expect(mostraDica('pvdin', juntarVistas(cheia, []), true)).toBe(true);
+  expect(mostraDica('pvdin', juntarVistas(cheia, ['pvdin']), true)).toBe(false);
+  expect(juntarVistas(['pvdin', 'pveu'], ['pvdin'])).toEqual(['pvdin', 'pveu']);
 });
 
 test('antes de ler a conta do banco, nada aparece (o novato não vê a dica de quem vem do site por um instante)', () => {
