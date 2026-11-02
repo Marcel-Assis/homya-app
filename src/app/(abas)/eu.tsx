@@ -1,5 +1,5 @@
 /* Eu: como eu estou? (viewGoals do PWA). No alto, o painel (components/eu/PainelEu): os três anéis (Hábitos, Mover, Dormir),
-   um cartão por hábito com o toque do dia e a Constância. Logo abaixo dos anéis, a fileira de atalhos editável (Sua semana, Seu mês, Minhas
+   um cartão por hábito com o toque do dia; a Constância numa linha da capa. Logo abaixo dos anéis, a fileira de atalhos editável (Sua semana, Seu mês, Minhas
    listas, Ideias, Respirar, os pausados e conquistados; Gus 02/11, como a da Casa). As suas anotações são o primeiro cartão, logo depois da capa; as suas listas, em Minhas listas. Hábitos desligado em Ajustes some com a parte dos hábitos.
    O perfil, os ajustes, a ajuda e a conta não moram aqui: abrem pela sua foto, no alto de toda aba (app/(abas)/voce.tsx, Gus 30/10). */
 import { PreviaDaSecao, useComoFunciona } from '@/components/previas/Previas';
@@ -149,7 +149,7 @@ export default function Eu() {
   return (
     <Tela titulo="Pessoal" contexto={casa.display_name} ajuda={comoFunciona.abrir}>
       <DicaUmaVez chave="dicahabitos" so="veterano" texto="Seus hábitos agora ficam aqui, em Pessoal. Perfil e ajustes estão na sua foto, no alto." />
-      {/* 1. o painel: os três anéis, um cartão por hábito (com o toque do dia) e a constância */}
+      {/* 1. o painel: os três anéis, um cartão por hábito (com o toque do dia) (a constância numa linha da capa) */}
       {A && ctx && A.aneis.length ? (
         <PainelEu ativos={A.aneis} c={ctx} aoAbrir={abrir} aoRespirar={respirar} aoLutar={setLuta} abaixoDaCapa={atalhos} aoNovo={() => novo()} />
       ) : A ? (
