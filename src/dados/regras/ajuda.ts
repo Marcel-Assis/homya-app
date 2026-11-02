@@ -161,7 +161,9 @@ export const FAQ: Assunto[] = [
       ['Como vejo quanto ainda dá para gastar em cada tipo?', 'Com o Plano do mês feito, Dinheiro mostra os Limites do mês: quanto ainda dá em Essencial, Desejos e Guardar. Ao anotar um gasto, o aviso também diz quanto ainda dá naquele tipo.'],
       ['Dá para ficar sem plano do mês?', 'Sim. Em Dinheiro › Plano do mês, toque em Editar e desligue Dividir a renda: o Dinheiro mostra o que entra e o que sai, sem as partes. Os limites por tipo continuam valendo, e a divisão volta igual quando você ligar de novo.'],
       ['Como anoto o que entrou e saiu em meses passados?', 'Em Dinheiro, volte o mês com a seta ‹. O que você anotar ali fica naquele mês: a renda (Quanto entrou), o Novo gasto, que já começa no último dia do mês, e a Nova conta, que já vem como Uma vez e paga. Depois, compare os meses nas Análises.'],
-      ['Quem vê os meus gastos?', 'O que você marca como Só eu, ninguém da casa vê. O que é da casa aparece para quem mora com você, em Dinheiro › Da casa.'],
+      ['Quem vê os meus gastos?', 'Depende do bolso. O que está em Casa aparece para quem mora com você, em Dinheiro › Casa. Pessoal e os bolsos que você cria, como Empresa, ninguém da casa vê.'],
+      ['O que são os bolsos?', 'Cada gasto, conta, entrada ou compra diz de qual bolso é: Pessoal, Casa ou um que você cria, como Empresa ou Viagem (na linha Bolso › Novo bolso…). Em Dinheiro e nas Análises, as fichas mostram um bolso por vez ou Tudo, e a soma dos bolsos dá o Tudo. Vale também para quem mora sozinho(a).'],
+      ['Como mudo o nome de um bolso ou excluo?', 'Em Dinheiro › Bolsos, toque no bolso. Mudar o nome muda em tudo o que está nele. Excluir não apaga nada: tudo volta para o Pessoal, e dá para desfazer.'],
     ],
   },
   {
