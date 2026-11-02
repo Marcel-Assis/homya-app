@@ -5,9 +5,15 @@
    No Android, a tecla de ação do próprio teclado vira "concluir" (o ✓) nos campos de uma linha; no de várias linhas, o Enter continua pulando linha e o voltar
    do sistema guarda o teclado, como em todo app Android. */
 import { createContext, useContext, useEffect, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
+// eslint-disable-next-line sonarjs/deprecation -- o React Native ainda não tem outra barra acima do teclado do iPhone
 import { InputAccessoryView, Keyboard, Platform, Pressable, TextInput, View, type TextInputProps } from 'react-native';
 
 import { Texto } from './Texto';
+
+/* o InputAccessoryView está marcado como obsoleto, mas o React Native não tem substituto: sem ele o iPhone perde o "Concluir"
+   acima do teclado nas abas */
+// eslint-disable-next-line sonarjs/deprecation -- ver acima
+const BarraNativa = InputAccessoryView;
 
 const RAIZ = 'homya-concluir';
 /* null: o campo está numa janela, sem InputAccessoryView */
@@ -24,7 +30,7 @@ export function useTecladoProps(multiline?: boolean | null): Partial<TextInputPr
 function Barra({ id }: { id: string }) {
   if (Platform.OS !== 'ios') return null;
   return (
-    <InputAccessoryView nativeID={id}>
+    <BarraNativa nativeID={id}>
       <View className="flex-row items-center justify-end border-t border-border bg-muted px-2">
         <Pressable accessibilityRole="button" accessibilityLabel="Guardar o teclado" onPress={() => Keyboard.dismiss()} className="min-h-toque justify-center px-3">
           <Texto estilo="botao" tom="destaque">
@@ -32,7 +38,7 @@ function Barra({ id }: { id: string }) {
           </Texto>
         </Pressable>
       </View>
-    </InputAccessoryView>
+    </BarraNativa>
   );
 }
 
