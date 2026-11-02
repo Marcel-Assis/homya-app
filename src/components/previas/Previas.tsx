@@ -221,9 +221,11 @@ export const PREVIAS: Record<SecaoDaPrevia, { chave: string; nome: string; acao:
   },
 };
 
+/* o controle da prévia da seção (antes de qualquer return da tela): `abrir` vai no ? do alto (Tela ajuda) */
+export const useComoFunciona = (secao: SecaoDaPrevia) => usePrevia(PREVIAS[secao].chave);
+
 /* a prévia da seção: abre sozinha na primeira vez; `acao` é o primeiro passo dela */
-export function PreviaDaSecao({ secao, acao, acaoTitulo }: { secao: SecaoDaPrevia; acao?: () => void; acaoTitulo?: string }) {
+export function PreviaDaSecao({ secao, controle, acao, acaoTitulo }: { secao: SecaoDaPrevia; controle: ReturnType<typeof useComoFunciona>; acao?: () => void; acaoTitulo?: string }) {
   const P = PREVIAS[secao];
-  const { aberta, fechar } = usePrevia(P.chave);
-  return <Previa aberta={aberta} secao={P.nome} paginas={P.paginas} acao={acao ? { titulo: acaoTitulo ?? P.acao, fn: acao } : undefined} aoFechar={fechar} />;
+  return <Previa aberta={controle.aberta} secao={P.nome} paginas={P.paginas} acao={acao ? { titulo: acaoTitulo ?? P.acao, fn: acao } : undefined} aoFechar={controle.fechar} />;
 }
