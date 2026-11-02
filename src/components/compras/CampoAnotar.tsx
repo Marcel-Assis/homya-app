@@ -5,7 +5,7 @@
    chama separa as linhas (linhasColadas em dados/regras/compras.ts). No celular, o campo aceita as linhas; no navegador, que
    juntaria as linhas numa só, o colar com mais de uma linha vai direto para a lista. */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Platform, Pressable, View } from 'react-native';
+import { Platform, Pressable, ScrollView, View } from 'react-native';
 import { Plus } from 'lucide-react-native';
 
 import { IconeHomya } from '@/components/IconesHomya';
@@ -85,7 +85,7 @@ export function CampoAnotar({
         </Pressable>
       </View>
       {sug.length ? (
-        <View className="mt-3 flex-row flex-wrap gap-2" accessibilityLabel="Sugestões">
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" accessibilityLabel="Sugestões" className="-mx-4 mt-3 grow-0" contentContainerClassName="gap-2 px-4">
           {sug.map(x => (
             <Pressable
               key={x.id}
@@ -106,7 +106,7 @@ export function CampoAnotar({
               ) : null}
             </Pressable>
           ))}
-        </View>
+        </ScrollView>
       ) : null}
     </View>
   );

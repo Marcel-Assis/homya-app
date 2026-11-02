@@ -14,6 +14,18 @@ import { useCtxHabitos } from './habitos';
 import { diaDeMarcar, pedidoDaSemana } from './regras/habitos/mes';
 import { ligadoNa, telaDe } from './regras/telas';
 
+type DadosDaSemana = ReturnType<typeof useDados>['dados'];
+const semanaDoPedido = (ch: NonNullable<ReturnType<typeof useCtxHabitos>>, dados: DadosDaSemana) =>
+  pedidoDaSemana(ch, dados.notasSemana, diaDeMarcar(telaDe(dados.perfil.telas, 'hoje')), [(dados.perfil.stats as { created_at?: string } | null)?.created_at]);
+
+/* a semana que o pedido "Como foi sua semana?" pergunta (a que acabou, não a que começou): a página Sua semana abre nela,
+   para a nota cair na semana certa e o pedido sair do sino e do Hoje. null = nenhum pedido aberto */
+export function useSemanaParaMarcar(): string | null {
+  const { dados } = useDados();
+  const ch = useCtxHabitos();
+  return useMemo(() => (ch ? (semanaDoPedido(ch, dados)?.w ?? null) : null), [ch, dados]);
+}
+
 export function usePedidos(visto: string): Pedido[] {
   const { dados } = useDados();
   const ctx = useCtxCasa();
@@ -42,7 +54,7 @@ export function usePedidos(visto: string): Pedido[] {
       filmes: dados.filmes,
       pessoasFilmes: dados.pessoasFilmes,
       revs: pedidosRev(dados.contas, dados.gastos, ctx.eu, id => dados.membros.find(m => m.user_id === id)?.display_name ?? 'Alguém'),
-      semana: ch ? pedidoDaSemana(ch, dados.notasSemana, diaDeMarcar(telaDe(dados.perfil.telas, 'hoje')), [(dados.perfil.stats as { created_at?: string } | null)?.created_at]) : null,
+      semana: ch ? semanaDoPedido(ch, dados) : null,
       visto,
       parados: dados.perfil.parados ?? [],
       ranking: liga && fimDoMes ? ranking : null,
