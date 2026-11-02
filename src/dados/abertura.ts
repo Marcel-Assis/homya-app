@@ -27,9 +27,10 @@ export function enviarAbertura() {
   if (!web || enviada) return;
   enviada = true;
   marcar('dados');
+  /* recarregou sozinho há pouco (a cópia velha da página, ver public/index.html) */
   let recarregou = false;
   try {
-    recarregou = !!sessionStorage.getItem('homya-recarregou');
+    recarregou = Date.now() - (Number(localStorage.getItem('homya-recarregou')) || 0) < 60000;
   } catch {}
   medir('abertura', { ...marcas, v: versao(), sw: !!navigator.serviceWorker?.controller, recarregou });
 }

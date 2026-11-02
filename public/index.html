@@ -106,20 +106,46 @@
     <div id="root"></div>
     <div id="abertura" role="progressbar" aria-label="Carregando o Homya"><img src="/icons/icon-192.png" alt="" /><div class="gira"></div></div>
     <script>
-      /* o service worker (sw.js) abre a cópia guardada na hora e avisa quando há versão nova publicada: se a página ainda está
-         abrindo, recarrega já na nova (uma vez por abertura); com a pessoa já usando, a nova entra na próxima vez. Fica aqui,
-         e não no app, para ouvir o aviso desde o começo. */
-      if ('serviceWorker' in navigator)
-        navigator.serviceWorker.addEventListener('message', function (e) {
-          if (!e.data || e.data.tipo !== 'nova-versao' || performance.now() > 15000) return;
+      /* Versão nova publicada: a cópia guardada da página pode pedir um pedaço do app que o site já apagou, e a tela ficaria
+         presa no carregando. Então, enquanto a abertura está à vista, recarrega na versão nova (no máximo uma vez por minuto):
+         - quando o service worker (sw.js) avisa que publicaram uma versão nova;
+         - quando um arquivo do app não carrega;
+         - se a abertura passar de 15 s.
+         Com a pessoa já usando, a nova entra na próxima vez. Fica aqui, e não no app, para valer desde o começo. */
+      (function () {
+        function abrindo() {
+          return !!document.getElementById('abertura');
+        }
+        function recarregar() {
           try {
-            if (sessionStorage.getItem('homya-recarregou')) return;
-            sessionStorage.setItem('homya-recarregou', '1');
+            var antes = +localStorage.getItem('homya-recarregou') || 0;
+            if (Date.now() - antes < 60000) return;
+            localStorage.setItem('homya-recarregou', String(Date.now()));
           } catch (_) {
             return;
           }
           location.reload();
+        }
+        if ('serviceWorker' in navigator)
+          navigator.serviceWorker.addEventListener('message', function (e) {
+            if (e.data && e.data.tipo === 'nova-versao' && abrindo()) recarregar();
+          });
+        /* um arquivo do app que não veio (erro no <script>) ou veio errado (erro ao rodar), ou um pedaço pedido depois que falhou */
+        window.addEventListener(
+          'error',
+          function (e) {
+            var t = e.target;
+            if (abrindo() && ((t && t.tagName === 'SCRIPT') || e.error || e.message)) recarregar();
+          },
+          true,
+        );
+        window.addEventListener('unhandledrejection', function () {
+          if (abrindo()) recarregar();
         });
+        setTimeout(function () {
+          if (abrindo()) recarregar();
+        }, 15000);
+      })();
     </script>
   </body>
 </html>
