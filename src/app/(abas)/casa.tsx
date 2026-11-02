@@ -10,7 +10,6 @@ import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { History, ListChecks } from 'lucide-react-native';
 
-import { Avatar } from '@/components/Avatar';
 import { IconeComodo } from '@/components/casa/IconeComodo';
 import { JanelaComodo, JanelaFaxina, JanelaMeta, JanelaVoto } from '@/components/casa/Janelas';
 import { CapaDaSemana } from '@/components/casa/CapaDaSemana';
@@ -87,12 +86,9 @@ export default function Casa() {
       titulo="Casa"
       contexto={nome}
       cabecalho={
-        <View className="flex-row items-end justify-between">
-          <Texto estilo="tituloGrande" accessibilityRole="header">
-            Casa
-          </Texto>
-          {varias ? <Pilha ctx={ctx} /> : null}
-        </View>
+        <Texto estilo="tituloGrande" accessibilityRole="header">
+          Casa
+        </Texto>
       }>
       {/* (Gus, 01/11) a casa no alto, como o cartão do perfil: o emoji, o nome e a liga; tocar abre o Editar casa */}
       {/* o placar só depois da primeira tarefa feita na casa (avaliação de iniciantes, 30/10): antes, "0 de 50" não diz nada.
@@ -153,20 +149,6 @@ export default function Casa() {
       <JanelaComodo id={comodo} aoFechar={() => setComodo(null)} />
       <JanelaVoto voto={voto} aoFechar={() => setVoto(null)} />
     </Tela>
-  );
-}
-
-/* os avatares de quem mora, um por cima do outro (até 4) */
-function Pilha({ ctx }: { ctx: CtxCasa }) {
-  const ms = ctx.membros.slice(0, 4);
-  return (
-    <View className="mb-2 flex-row" accessible accessibilityLabel={`${ctx.membros.length} pessoas na casa`}>
-      {ms.map((m, i) => (
-        <View key={m.user_id} className={i ? '-ml-2.5' : ''}>
-          <Avatar nome={m.display_name} tamanho={30} foto={m.photo} emoji={m.avatar} />
-        </View>
-      ))}
-    </View>
   );
 }
 

@@ -5,11 +5,13 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { ChevronRight } from 'lucide-react-native';
 
+import { Avatar } from '@/components/Avatar';
 import { AvatarCasa } from '@/components/casa/AvatarCasa';
 import { JanelaEditarCasa } from '@/components/casa/EditarCasa';
 import { Icone, Texto } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import { useJogo, usePode, useRanking } from '@/dados/pontos';
+import type { Membro } from '@/dados/regras/hoje';
 import { nomeDoTitulo } from '@/dados/regras/editarCasa';
 import { resumoDaCasa } from '@/dados/regras/ligas';
 
@@ -23,6 +25,8 @@ export function CartaoDaCasa({ nome, naCapa }: { nome: string; naCapa?: boolean 
   const c = dados.casa;
   const detalhe = resumoDaCasa(D, { liga: liga && !naCapa, titulo: nomeDoTitulo(c.titulo), pessoas: dados.membros.length || 1 });
   const podeEditar = pode('house');
+  /* com mais gente, quem mora vai no cartão, com os nomes (Gus 02/11) */
+  const mostraQuem = dados.membros.length > 1;
   const conteudo = (
     <>
       <AvatarCasa avatar={c.avatar} moldura={c.moldura} tamanho={naCapa ? 52 : 60} />
@@ -31,9 +35,13 @@ export function CartaoDaCasa({ nome, naCapa }: { nome: string; naCapa?: boolean 
         <Texto estilo="titulo" numberOfLines={2} className={naCapa ? 'text-capa-texto' : undefined}>
           {nome}
         </Texto>
-        <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
-          {detalhe}
-        </Texto>
+        {/* com os nomes de quem mora logo abaixo, o "3 pessoas" repetia a mesma coisa */}
+        {mostraQuem && /pessoas?$/.test(detalhe) ? null : (
+          <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
+            {detalhe}
+          </Texto>
+        )}
+        {mostraQuem ? <QuemMora membros={dados.membros} naCapa={naCapa} /> : null}
       </View>
       {podeEditar ? <Icone icone={ChevronRight} tamanho={18} cor="muted-foreground" /> : null}
     </>
@@ -48,5 +56,27 @@ export function CartaoDaCasa({ nome, naCapa }: { nome: string; naCapa?: boolean 
       </Pressable>
       <JanelaEditarCasa aberta={editar} aoFechar={() => setEditar(false)} />
     </>
+  );
+}
+
+/* quem mora, no cartão da casa (Gus 02/11: os avatares soltos no alto, sob a sua foto, pareciam outras contas): os rostos, um por
+   cima do outro (até 4), com os nomes ao lado, para dizer o que são */
+function QuemMora({ membros, naCapa }: { membros: Membro[]; naCapa?: boolean }) {
+  const ms = membros.slice(0, 4);
+  const nomes = membros.map(m => m.display_name);
+  const texto = nomes.length <= 3 ? `${nomes.slice(0, -1).join(', ')} e ${nomes[nomes.length - 1]}` : `${nomes.slice(0, 2).join(', ')} e mais ${nomes.length - 2}`;
+  return (
+    <View className="mt-1 flex-row items-center gap-2">
+      <View className="flex-row">
+        {ms.map((m, i) => (
+          <View key={m.user_id} className={i ? '-ml-2' : ''}>
+            <Avatar nome={m.display_name} tamanho={22} foto={m.photo} emoji={m.avatar} />
+          </View>
+        ))}
+      </View>
+      <Texto estilo="detalhe" tom="suave" numberOfLines={1} className={`flex-1 ${naCapa ? 'text-capa-texto opacity-80' : ''}`}>
+        {texto}
+      </Texto>
+    </View>
   );
 }
