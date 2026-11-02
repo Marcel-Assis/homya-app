@@ -18,6 +18,7 @@ import { JanelaIdeias, formDe as formDaIdeia } from '@/components/eu/JanelaIdeia
 import { LinhaHabito } from '@/components/eu/LinhaHabito';
 import { CartaoNotas } from '@/components/eu/CartaoNotas';
 import { CartaoTarefas } from '@/components/eu/CartaoTarefas';
+import { CartaoMetas } from '@/components/eu/CartaoMetas';
 import { CartaoNovo, Cartoes } from '@/components/ui';
 import { PainelEu } from '@/components/eu/PainelEu';
 import { Luta } from '@/components/eu/Luta';
@@ -170,6 +171,7 @@ export default function Eu() {
         <Cartoes>
           <CartaoNotas cor="grafico-1" />
           <CartaoTarefas cor="grafico-2" />
+          <CartaoMetas cor="grafico-3" largo />
           {A ? <CartaoNovo titulo="Adicionar hábito" aoTocar={() => novo()} largo /> : null}
         </Cartoes>
       ) : null}

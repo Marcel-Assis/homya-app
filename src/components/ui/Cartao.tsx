@@ -132,7 +132,7 @@ export function Cartao({
 }
 
 /* o cartão de criar no fim de uma grade (Adicionar cômodo na Casa, Adicionar hábito no Pessoal; Gus 02/11): borda tracejada,
-   o + e o nome na cor de destaque, sem fundo; ocupa a metade que sobra na fileira, ou a largura toda quando começa uma fileira */
+   o + e o nome na cor de destaque, sem fundo; no Pessoal, a fileira toda (largo) */
 export function CartaoNovo({ titulo, aoTocar, largo, className }: { titulo: string; aoTocar: () => void; largo?: boolean; className?: string }) {
   return (
     <Pressable
