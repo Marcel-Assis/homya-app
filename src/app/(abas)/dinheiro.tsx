@@ -20,7 +20,7 @@ import { Tela } from '@/components/ui/Tela';
 import { AtalhosEditaveis } from '@/components/comum/AtalhosEditaveis';
 import { ATALHOS_DO_DINHEIRO, atalhosDoDinheiro, type AtalhoDoDinheiro } from '@/dados/regras/atalhos';
 import { JanelaSobra } from '@/components/dinheiro/Sobra';
-import { useFiltroDeBolso } from '@/components/dinheiro/Bolso';
+import { JanelaNovoBolso, useFiltroDeBolso } from '@/components/dinheiro/Bolso';
 import { assinaturasNosGastos } from '@/dados/regras/assinaturas';
 import { nomeNoPlano } from '@/components/dinheiro/Plano';
 import { iconeDoTipo } from '@/components/dinheiro/tipos';
@@ -88,7 +88,7 @@ export default function Dinheiro() {
   }, [chaveFora]);
   const [pagar, setPagar] = useState<{ c: Conta; k: string } | null>(null);
   const [novoGasto, setNovoGasto] = useState(false);
-  // o + das fichas dos bolsos: o Novo gasto já no nome do bolso novo
+  // o + das fichas dos bolsos: cria um bolso (só o nome), que abre na hora
   const [novoBolso, setNovoBolso] = useState(false);
   /* os gastos do mês (e o extrato) são uma página: abre no mês e na visão de agora */
   const abrirGastos = (v?: 'entrou') => router.push({ pathname: '/dinheiro/gastos', params: { mes: k, vista, ...(v ? { v } : {}) } });
@@ -323,7 +323,7 @@ export default function Dinheiro() {
             valor={filtro}
             aoMudar={mudarFiltro}
             rolar
-            mais={dep ? undefined : { rotulo: 'Novo bolso', aoTocar: () => (setNovoBolso(true), setNovoGasto(true)) }}
+            mais={dep ? undefined : { rotulo: 'Novo bolso', aoTocar: () => setNovoBolso(true) }}
           />
         </View>
       ) : null}
@@ -638,13 +638,14 @@ export default function Dinheiro() {
       <JanelaConta
         aberta={!!conta}
         conta={conta?.c ?? null}
-        inicial={conta?.inicial}
+        inicial={conta && !conta.c && bolso != null ? { titulo: '', valor: null, ...conta.inicial, bolso } : conta?.inicial}
         mes={k}
         aoFechar={() => setConta(null)}
         aoPagar={contaAPagar && !paga(contaAPagar.p) ? () => tocarCirculo(contaAPagar) : undefined}
       />
       <JanelaPagar alvo={pagar} aoFechar={() => setPagar(null)} aoAbrirConta={c => router.push({ pathname: '/conta/[id]', params: { id: c.id } })} />
-      <JanelaGastos aberta={novoGasto} mes={k} novo novoBolso={novoBolso} aoFechar={() => (setNovoGasto(false), setNovoBolso(false))} />
+      <JanelaGastos aberta={novoGasto} mes={k} novo bolso={bolso} aoFechar={() => setNovoGasto(false)} />
+      <JanelaNovoBolso aberta={novoBolso} bolsos={bolsos} aoFechar={() => setNovoBolso(false)} aoCriar={b => (setNovoBolso(false), mudarFiltro(`b:${b}`), aviso(`Bolso ${b} criado`))} />
       <JanelaRenda aberta={renda} mes={k} aoFechar={() => setRenda(false)} />
       <MontarMes aberta={montar} mes={agora} aoFechar={() => setMontar(false)} aoSalvo={setK} />
       <JanelaSobra

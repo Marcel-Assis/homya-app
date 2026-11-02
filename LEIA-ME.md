@@ -321,7 +321,7 @@ A peça é `Previa`/`usePrevia` (`src/components/ui/Previa.tsx`); as páginas mo
 (seção nova: uma entrada em `PREVIAS`). O Hoje fica de fora (as boas-vindas já cobrem). Testes: `__tests__/previas.test.tsx`.
 
 ## Dinheiro: Bolsos (02/11)
-- Cada gasto, conta, entrada e compra (Registrar compra e Finalizar do Mercado) tem a linha **Bolso**: Pessoal, Casa ou um bolso criado (Empresa, Viagem…), que nasce em "Novo bolso…".
+- Cada gasto, conta, entrada e compra (Registrar compra e Finalizar do Mercado) tem a linha **Bolso**: Pessoal, Casa ou um bolso criado (Empresa, Viagem…), que nasce no + ao lado das fichas do alto de Dinheiro (só o nome; vazio, fica guardado no aparelho até o primeiro item entrar nele) ou em "Novo bolso…". Com um bolso aberto nas fichas, o Novo gasto, a Nova conta e a entrada já vêm nele.
 - Casa é o que a casa vê; Pessoal e os bolsos criados só a pessoa vê (a compra de outro bolso também some do Histórico dos outros). Morando sozinho(a), o gasto novo vem em Casa quando o tipo é da casa (Mercado, Casa, Pet), senão em Pessoal; a conta nova vem em Casa.
 - Dinheiro e Análises: fichas Pessoal · Casa · bolsos criados · Tudo. Num bolso criado, a renda é o que entrou nele; no Pessoal de quem mora sozinho(a), é a que sobra depois da Casa. Em Tudo, as Análises mostram "Por bolso".
 - Dinheiro › Bolsos: renomear e excluir (tudo volta para o Pessoal, com Desfazer).

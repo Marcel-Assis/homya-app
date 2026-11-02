@@ -19,13 +19,12 @@ import { JanelaPlanos } from '@/components/eu/Planos';
 import { lerValor } from '@/dados/regras/compras';
 import { avisoDoKm, kmAgora, carroDe, valorDoItem, type Carro, type ItemCarro } from '@/dados/regras/carro';
 import { Abastecer } from './Carro';
-import { EscolhaBolso, notaDoBolso } from './Bolso';
+import { EscolhaBolso, notaDoBolso, useMeusBolsos } from './Bolso';
 import { iconeDaLinha, iconeDoTipo } from './iconesDosTipos';
 import {
   bolsoDe,
   marcaDoBolso,
   bolsoParaGravar,
-  bolsosDe,
   bolsoSugerido,
   BOLSO_CASA,
   BOLSO_PESSOAL,
@@ -100,7 +99,8 @@ const REPETE: [Repete, string][] = [
 ];
 
 /* inicial: a nova já preenchida (a assinatura achada nos gastos vira conta com o nome, o valor e o dia) */
-type Inicial = { titulo: string; valor: number | null; dia?: number; soEu?: boolean };
+/* bolso: aberta com um bolso à vista em Dinheiro, a conta nova já vem nele */
+type Inicial = { titulo: string; valor: number | null; dia?: number; soEu?: boolean; bolso?: string };
 /* a conta aberta para mudar segue o item de compra (Gus, 15/10): "Salvar" no alto no lugar do X, salva ao fechar (com erro, fica
    aberta) e, quando ela está a pagar, o círculo de pagar ao lado do nome (aoPagar). A nova tem o botão no fim. */
 export function JanelaConta({ aberta, conta, mes, aoFechar, aoPagar, inicial }: { aberta: boolean; conta: Conta | null; mes: string; aoFechar: () => void; aoPagar?: () => void; inicial?: Inicial }) {
@@ -126,7 +126,7 @@ export function JanelaConta({ aberta, conta, mes, aoFechar, aoPagar, inicial }: 
           mes={mes}
           aoFechar={aoFechar}
           aoPagar={aoPagar}
-          inicial={deGasto ? { titulo: deGasto.titulo, valor: valorDe(deGasto.valor), soEu: deGasto.soEu } : inicial}
+          inicial={deGasto ? { titulo: deGasto.titulo, valor: valorDe(deGasto.valor), soEu: deGasto.soEu, bolso: deGasto.bolso } : inicial}
           salvarAoFechar={salvar}
           aoTrocar={troca ? setGasto : undefined}
         />
@@ -172,10 +172,10 @@ function FormDaConta({
   const [repete, setRepete] = useState<Repete>(conta ? repeteDe(conta) : mes < mesChave() || travada ? '0' : '1');
   const [parcelas, setParcelas] = useState(conta?.installments ? String(conta.installments) : '');
   // o bolso (Casa, Pessoal, Empresa…): a conta nova vem da Casa, e só você vê as dos outros bolsos
-  const [bolso, setBolso] = useState<string>(conta ? bolsoDe(conta) : inicial?.soEu ? BOLSO_PESSOAL : BOLSO_CASA);
+  const [bolso, setBolso] = useState<string>(conta ? bolsoDe(conta) : (inicial?.bolso ?? (inicial?.soEu ? BOLSO_PESSOAL : BOLSO_CASA)));
   const soEu = bolso !== BOLSO_CASA;
   const ddc = useDadosDinheiro();
-  const meusBolsos = useMemo(() => bolsosDe(ddc, eu ?? ''), [ddc, eu]);
+  const meusBolsos = useMeusBolsos(ddc, eu ?? '');
   const [quem, setQuem] = useState(conta?.assigned_to ?? '');
   const [tipo, setTipo] = useState<string | null>(conta ? (conta.category ?? null) : null); // na nova, sem escolha, vem do nome
   const [tocouTipo, setTocouTipo] = useState(!!conta);
@@ -326,7 +326,7 @@ function FormDaConta({
   );
   return (
     <View>
-      {!conta && aoTrocar ? <GastoOuConta valor="c" aoMudar={x => x === 'g' && aoTrocar({ titulo, valor, soEu })} /> : null}
+      {!conta && aoTrocar ? <GastoOuConta valor="c" aoMudar={x => x === 'g' && aoTrocar({ titulo, valor, soEu, bolso })} /> : null}
       {conta && aoPagar ? (
         <View className="flex-row items-center gap-3">
           <CirculoDoItem
@@ -712,7 +712,7 @@ function Pagar({ c, k, aoFechar, aoAbrirConta }: { c: Conta; k: string; aoFechar
 
 /* ---------- gastos do dia a dia ---------- */
 /* o que já foi escrito passa de uma janela para a outra ao trocar Gasto | Conta mensal */
-type Rascunho = { titulo: string; valor: string; soEu: boolean };
+type Rascunho = { titulo: string; valor: string; soEu: boolean; bolso?: string };
 type Pagina =
   | { tipo: 'lista' }
   | { tipo: 'novo'; r?: Rascunho }
@@ -740,15 +740,14 @@ function GastoOuConta({ valor, aoMudar }: { valor: 'g' | 'c'; aoMudar: (v: 'g' |
 
 /* so: os gastos que a linha de Dinheiro somou (a visão aberta: Seu, Da casa ou Tudo), para a lista bater com o número da linha;
    nota: uma frase sobre o que ficou de fora (em Seu, os da casa já estão na sua parte) */
-/* novoBolso: o + das fichas dos bolsos em Dinheiro abre o Novo gasto com a linha Bolso já no nome do bolso novo (o bolso nasce
-   com o primeiro gasto, porque mora no próprio item, v172) */
-type Recorte = { vista?: Vista; inicio?: VistaExtrato; nota?: string; aoEntrada?: (x: Extra | null) => void; novoBolso?: boolean };
+/* bolso: o Novo gasto aberto com um bolso à vista em Dinheiro (Empresa…) já vem nele */
+type Recorte = { vista?: Vista; inicio?: VistaExtrato; nota?: string; aoEntrada?: (x: Extra | null) => void; bolso?: string | null };
 export function JanelaGastos({ aberta, mes, novo, aoFechar, ...r }: { aberta: boolean; mes: string; novo?: boolean; aoFechar: () => void } & Recorte) {
   return aberta ? <Gastos mes={mes} novo={!!novo} aoFechar={aoFechar} {...r} /> : null;
 }
 
 /* a janela monta aberta: começa na lista do mês ou direto no Novo gasto */
-function Gastos({ mes, novo, aoFechar, vista = 'tudo', inicio = 'saiu', nota, aoEntrada, novoBolso }: { mes: string; novo: boolean; aoFechar: () => void } & Recorte) {
+function Gastos({ mes, novo, aoFechar, vista = 'tudo', inicio = 'saiu', nota, aoEntrada, bolso }: { mes: string; novo: boolean; aoFechar: () => void } & Recorte) {
   const { dados, eu } = useDados();
   const { cheio } = usePerfil();
   /* no limite de gastos do Grátis (60 por mês), o Novo gasto abre o Homya Plus no lugar; vale para toda porta (Dinheiro, o + e a Busca).
@@ -788,7 +787,7 @@ function Gastos({ mes, novo, aoFechar, vista = 'tudo', inicio = 'saiu', nota, ao
           mes={mes}
           aoFechar={aoFechar}
           salvarAoFechar={salvarConta}
-          inicial={{ titulo: pg.r.titulo, valor: valorDe(pg.r.valor), soEu: pg.r.soEu }}
+          inicial={{ titulo: pg.r.titulo, valor: valorDe(pg.r.valor), soEu: pg.r.soEu, bolso: pg.r.bolso }}
           aoTrocar={r => setPg({ tipo: 'novo', r })}
         />
       ) : pg.tipo === 'abastecer' && carro ? (
@@ -797,13 +796,12 @@ function Gastos({ mes, novo, aoFechar, vista = 'tudo', inicio = 'saiu', nota, ao
         <FormGasto
           key={pg.tipo === 'um' ? pg.g.id : 'novo'}
           g={pg.tipo === 'um' ? pg.g : null}
-          inicial={pg.tipo === 'novo' ? pg.r : undefined}
+          inicial={pg.tipo === 'novo' ? (pg.r ?? (bolso != null ? { titulo: '', valor: '', soEu: bolso !== BOLSO_CASA, bolso } : undefined)) : undefined}
           aoFim={lista}
           aoTrocar={pg.tipo === 'novo' && !dep ? r => setPg({ tipo: 'conta', r }) : undefined}
           mes={mes}
           carro={carro}
           aoAbastecer={x => setPg({ tipo: 'abastecer', ...x })}
-          novoBolso={novo && pg.tipo === 'novo' && !pg.r ? novoBolso : undefined}
         />
       ) : null}
     </Janela>
@@ -977,7 +975,6 @@ function FormGasto({
   carro,
   aoAbastecer,
   mes,
-  novoBolso,
 }: {
   g: Gasto | null;
   aoFim: () => void;
@@ -987,10 +984,8 @@ function FormGasto({
   mes?: string;
   carro?: Carro | null;
   aoAbastecer?: (x: { valor: number | null; dia: string; titulo: string }) => void;
-  /* aberto pelo + dos bolsos: a linha Bolso já vem aberta no nome do bolso novo */
-  novoBolso?: boolean;
 }) {
-  const lin = useAberta(novoBolso ? 've' : null);
+  const lin = useAberta();
   const { dados, eu } = useDados();
   const { anotarGasto, mudarGasto, excluirGasto } = useDinheiro();
   const aviso = useAviso();
@@ -1017,7 +1012,7 @@ function FormGasto({
   const meu = !g || g.user_id === eu;
   // o bolso (Casa, Pessoal, Empresa…): sem escolha, morando sozinho(a) vem do tipo (Mercado e Casa na Casa, o resto Pessoal)
   const sozinho = dados.membros.length < 2;
-  const [bolsoSel, setBolso] = useState<string | null>(g ? bolsoDe(g) : inicial?.soEu ? BOLSO_PESSOAL : null);
+  const [bolsoSel, setBolso] = useState<string | null>(g ? bolsoDe(g) : (inicial?.bolso ?? (inicial?.soEu ? BOLSO_PESSOAL : null)));
   // o limite do tipo (Dinheiro › Plano), à vista ao anotar: quanto ainda dá no mês (gastoLimTxt)
   const dd = useDadosDinheiro();
   const tipoVale = tipo ?? tipoDoGasto(titulo),
@@ -1025,12 +1020,12 @@ function FormGasto({
   const tipos = [...new Set([...GASTO_TIPOS.map(t => t[0]), tipoVale, 'Outros'])];
   const bolso = bolsoSel ?? (sozinho ? bolsoSugerido(tipoVale) : BOLSO_CASA),
     soEu = bolso !== BOLSO_CASA;
-  const meusBolsos = useMemo(() => bolsosDe(dd, eu ?? ''), [dd, eu]);
+  const meusBolsos = useMeusBolsos(dd, eu ?? '');
   const lim = !g ? limiteDoTipo(dd, dados.planoDinheiro, tipoVale, kDia, eu ?? '', hoje, 'tudo') : null;
   const doCartao = cartoes.find(c => c.id === cartao);
   const v0 = valorDe(valor);
   const ehCarro = !g && !!carro && !!aoAbastecer && GASTO_CARRO.test(titulo);
-  const rasc = (): Rascunho => ({ titulo, valor, soEu });
+  const rasc = (): Rascunho => ({ titulo, valor, soEu, bolso });
 
   const salvar = () => {
     const t = titulo.replace(/\s+/g, ' ').trim().slice(0, 80);
@@ -1175,7 +1170,7 @@ function FormGasto({
             aoAbrir={() => lin.abrir('cartao')}
           />
         ) : null}
-        <EscolhaBolso valor={bolso} bolsos={meusBolsos} aoMudar={setBolso} aberta={lin.aberta === 've'} aoAbrir={() => lin.abrir('ve')} aoFechar={lin.fechar} novoInicial={novoBolso} />
+        <EscolhaBolso valor={bolso} bolsos={meusBolsos} aoMudar={setBolso} aberta={lin.aberta === 've'} aoAbrir={() => lin.abrir('ve')} aoFechar={lin.fechar} />
         <Escolha
           titulo="Dividir a conta"
           icone={Users}
@@ -1409,7 +1404,7 @@ function Entrada({ x, mes, soEu0, bolso0, aoFechar }: { x: Extra | null; mes: st
   const [bolso, setBolso] = useState<string>(x ? bolsoDe(x) : bolso0 != null ? bolso0 : soEu0 ? BOLSO_PESSOAL : BOLSO_CASA);
   const soEu = bolso !== BOLSO_CASA;
   const dde = useDadosDinheiro();
-  const meusBolsos = useMemo(() => bolsosDe(dde, eu ?? ''), [dde, eu]);
+  const meusBolsos = useMeusBolsos(dde, eu ?? '');
   const [erros, setErros] = useState<Partial<Record<'titulo' | 'valor', string>>>({});
 
   const salvar = () => {

@@ -62,6 +62,14 @@ export function bolsosDe(d: Pick<DadosDinheiro, 'gastos' | 'contas' | 'extras'> 
   const xs = [...d.gastos.filter(x => x.user_id === eu), ...d.contas.filter(c => !c.created_by || c.created_by === eu), ...d.extras.filter(x => x.user_id === eu), ...(d.idas ?? []).filter(p => p.created_by === eu)];
   return [...new Set(xs.map(bolsoDe).filter(b => b && b !== BOLSO_CASA))].sort((a, b) => a.localeCompare(b));
 }
+/* o nome do bolso novo, já arrumado, ou a frase do erro */
+export function nomeDoBolsoNovo(t: string): { nome: string } | { erro: string } {
+  const n = t.replace(/\s+/g, ' ').trim();
+  if (!n) return { erro: 'Escreva o nome do bolso, como Empresa.' };
+  const nome = `${n[0].toUpperCase()}${n.slice(1)}`.slice(0, 30);
+  if (/^(casa|pessoal|tudo)$/i.test(nome)) return { erro: `${nome} já existe. Escolha outro nome.` };
+  return { nome };
+}
 /* a marca na linha do que não é da casa: o nome do bolso criado; sem ele, "só eu" (morando sozinho(a), "pessoal") */
 export const marcaDoBolso = (x: ComBolso, sozinho: boolean) => (bolsoDe(x) === BOLSO_CASA ? '' : bolsoDe(x) || (sozinho ? 'pessoal' : 'só eu'));
 /* as compras do mercado na vista: Casa e Tudo, as da casa (e, em Tudo, as suas de outro bolso); Pessoal, só as suas de outro bolso */

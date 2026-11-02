@@ -1,6 +1,6 @@
 /* Bolsos (Dinheiro › Bolsos, Gus 02/11): Pessoal e Casa ficam fixos; os que a pessoa criou (Empresa…) mudam de nome ou saem.
-   Excluir não apaga nada: o que estava no bolso volta para o Pessoal, com Desfazer. O bolso nasce ao anotar um gasto, uma conta
-   ou uma entrada (a linha Bolso › Novo bolso…), porque mora no próprio item (pocket, v172). */
+   Excluir não apaga nada: o que estava no bolso volta para o Pessoal, com Desfazer. O bolso nasce no + das fichas de Dinheiro
+   (vazio, guardado no aparelho) ou ao anotar um gasto, uma conta ou uma entrada (a linha Bolso › Novo bolso…), e mora no próprio item (pocket, v172). */
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { House, User, Wallet } from 'lucide-react-native';
@@ -9,7 +9,8 @@ import { Botao, Campo, Grupo, Janela, Linha, Texto, useAviso } from '@/component
 import { Tela } from '@/components/ui/Tela';
 import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
-import { bolsoDe, bolsosDe, BOLSO_CASA } from '@/dados/regras/dinheiro';
+import { bolsoDe, BOLSO_CASA } from '@/dados/regras/dinheiro';
+import { nomeDoBolsoNovo, useBolsosNovos, useMeusBolsos } from '@/components/dinheiro/Bolso';
 
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
 
@@ -20,7 +21,8 @@ export default function PaginaBolsos() {
   const aviso = useAviso();
   const euU = eu ?? '';
   const sozinho = dados.membros.length < 2;
-  const bolsos = useMemo(() => bolsosDe(d, euU), [d, euU]);
+  const bolsos = useMeusBolsos(d, euU);
+  const { lista: novos, renomear, criar } = useBolsosNovos();
   // quantos itens moram em cada bolso: os gastos, as contas e as entradas da pessoa
   const conta = useMemo(() => {
     const t: Record<string, number> = {};
@@ -39,20 +41,27 @@ export default function PaginaBolsos() {
 
   const salvar = () => {
     if (!aberto) return;
-    const t = nome.replace(/\s+/g, ' ').trim();
-    if (!t) return setErro('Escreva o nome do bolso, como Empresa.');
-    const novo = `${t[0].toUpperCase()}${t.slice(1)}`.slice(0, 30);
-    if (/^(casa|pessoal|tudo)$/i.test(novo)) return setErro(`${novo} já existe. Escolha outro nome.`);
+    const r = nomeDoBolsoNovo(nome);
+    if ('erro' in r) return setErro(r.erro);
+    const novo = r.nome;
     if (novo === aberto) return fechar();
     // o nome de outro bolso junta os dois (como mover tudo para ele): o aviso diz
     const junta = bolsos.includes(novo);
-    const desfazer = mudarBolso(aberto, novo);
+    const velho = aberto;
+    const volta = mudarBolso(velho, novo);
+    renomear(velho, novo); // o bolso ainda vazio (criado pelo + das fichas) muda de nome também
+    const desfazer = () => (volta(), renomear(novo, velho));
     fechar();
     aviso(junta ? `${aberto} entrou em ${novo}` : `Bolso renomeado: ${novo}`, { desfazer });
   };
   const excluir = () => {
     if (!aberto) return;
-    const desfazer = mudarBolso(aberto, '');
+    const velho = aberto;
+    const volta = mudarBolso(velho, '');
+    // o guardado no aparelho (criado pelo + das fichas) sai também, senão a ficha ficaria
+    const guardado = novos.includes(velho);
+    if (guardado) renomear(velho, '');
+    const desfazer = () => (volta(), guardado && criar(velho));
     const q = conta[aberto] || 0;
     fechar();
     aviso(`${aberto} excluído${q ? `: ${n(q, 'item voltou', 'itens voltaram')} para o Pessoal` : ''}`, { desfazer });
@@ -73,7 +82,7 @@ export default function PaginaBolsos() {
         </Grupo>
       ) : (
         <Texto estilo="detalhe" tom="suave" className="px-4">
-          Para criar um bolso, como Empresa, anote um gasto e escolha Bolso › Novo bolso.
+          Para criar um bolso, como Empresa, toque no + ao lado das fichas, no alto de Dinheiro.
         </Texto>
       )}
 
