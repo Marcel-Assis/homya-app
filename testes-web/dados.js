@@ -75,6 +75,12 @@ module.exports = function montar({ paleta, fake, casa, carrinho, dinheiro, habit
           h('hh', 'Meditar', 'habit', 5, { emoji: '🧘' }),
           h('hk', 'Respirar', 'calm', 1, { unit: 'vezes', period: 'day', cfg: { mode: 'breathe', min: 5 } }),
           h('hp', 'Inglês', 'habit', 3, { emoji: '🇬🇧', status: 'paused', cfg: { pauses: [[dd(2), null]] } }),
+          h('hd', 'Dieta', 'diet', 1, { period: 'day', cfg: { body: { kg: 78, cm: 178, age: 34, sex: 'm', obj: 'perder' }, meals: [
+            { id: 'm1', n: 'Café da manhã', at: '07:30', foods: [{ id: 'a1', n: 'Pão francês', q: 2, u: 'un' }, { id: 'a2', n: 'Ovo', q: 2, u: 'un' }, { id: 'a3', n: 'Leite', q: 200, u: 'ml' }] },
+            { id: 'm2', n: 'Almoço', at: '12:30', foods: [{ id: 'a4', n: 'Arroz', q: 150, u: 'g', cz: true }, { id: 'a5', n: 'Feijão', q: 100, u: 'g', cz: true }, { id: 'a6', n: 'Peito de frango', q: 150, u: 'g', cz: true }] },
+            { id: 'm3', n: 'Lanche', at: '', foods: [{ id: 'a7', n: 'Banana', q: 1, u: 'un' }, { id: 'a8', n: 'Iogurte natural', q: 170, u: 'g' }] },
+            { id: 'm4', n: 'Jantar', at: '20:00', foods: [{ id: 'a9', n: 'Batata-doce', q: 200, u: 'g', cz: true }, { id: 'a10', n: 'Carne moída', q: 150, u: 'g', cz: true }] }] } }),
+          h('hl', 'Muay thai', 'fight', 3, { unit: 'dias', cfg: { rounds: 5, work: 180, rest: 60, warn: true, wd: [] } }),
         ];
         const e = (id, goal_id, amount, n, o = {}) => ({ id, goal_id, user_id: uid, amount, note: null, on_day: dd(n), created_at: dd(n) + 'T10:00:00Z', ...o });
         dados.entradas = [e('w0', 'hw', 1250, 0)];
@@ -82,6 +88,10 @@ module.exports = function montar({ paleta, fake, casa, carrinho, dinheiro, habit
         for (let i = 1; i < 30; i += 1) if (i % 4) dados.entradas.push(e('r' + i, 'hr', 12 + (i * 7) % 20, i, { note: 'b1' }));
         [1, 3, 6, 8, 10, 13, 15, 17, 20, 22].forEach((n, i) => dados.entradas.push(e('c' + n, 'hc', 4 + (i % 3) * 1.5, n, { note: String(26 + i % 4 * 3) })));
         [1, 3, 8, 10].forEach(n => dados.entradas.push(e('g' + n, 'hg', 60 + n, n, { note: 'e1|3|10', info: { s: [[60, 10], [60, 10], [62, 8]] } })));
+        // a dieta: as refeições marcadas de cada dia (hoje, café e almoço); a corrida de hoje com as kcal do relógio; a luta em dias soltos
+        for (let i = 0; i < 16; i++) if (i % 5 !== 4) { const m = i === 0 ? ['m1', 'm2'] : ['m1', 'm2', 'm3', 'm4'].filter((_, k) => (i + k) % 6); dados.entradas.push(e('d' + i, 'hd', m.length, i, { info: { m } })); }
+        dados.entradas.push(e('c0', 'hc', 5, 0, { note: '29', info: { kc: 410 } }));
+        [0, 2, 4, 7, 9, 11].forEach(n => dados.entradas.push(e('l' + n, 'hl', 1, n, n === 4 ? { info: { kc: 620 } } : {})));
         for (let i = 1; i < 21; i++) dados.entradas.push(e('s' + i, 'hs', 6.5 + (i % 5) * 0.4, i, { note: '23:10|07:00' }));
         for (let i = 0; i < 20; i++) dados.entradas.push(e('m' + i, 'hm', 2 + (i % 4), i, { note: i % 3 ? 'Trabalho' : 'Sono, Família' }));
         [0, 2, 3, 5, 9, 11].forEach(n => dados.entradas.push(e('h' + n, 'hh', 1, n)));

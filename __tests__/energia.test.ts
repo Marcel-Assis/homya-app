@@ -2,7 +2,7 @@
    a proteína vem só dos alimentos de proteína e o treino e a corrida do dia somam pelo peso. */
 import '../src/dados/regras/habitos';
 import type { Ctx, Habito } from '../src/dados/regras/habitos';
-import { alvoCalculado, alvoKcal, corpoDe, gastoDoDia, proteina, somaProteina } from '../src/dados/regras/habitos/energia';
+import { alvoCalculado, alvoKcal, corpoDe, gastoDoDia, mediasDoBalanco, proteina, somaProteina } from '../src/dados/regras/habitos/energia';
 import { montarDieta } from '../src/dados/regras/habitos/dieta';
 import { refeicoesNoHoje } from '../src/dados/regras/hoje-mais';
 
@@ -31,7 +31,29 @@ test('o treino e a corrida do dia somam pelo peso', () => {
   const run = { id: 'r', kind: 'run', created_by: 'eu', status: 'active', cfg: {} } as unknown as Habito;
   const e = (id: string, goal_id: string, amount: number, note: string) => ({ id, goal_id, user_id: 'eu', amount, note, on_day: '2026-10-22', created_at: '' });
   const c = { eu: 'eu', hoje: '2026-10-22', habitos: [gym, run], entradas: [e('1', 't', 40, 'sup|3|10'), e('2', 't', 60, 'agach|3|10'), e('3', 'r', 5, '30')] } as unknown as Ctx;
-  expect(gastoDoDia(c, 70)).toEqual({ treino: 93, corrida: 350, total: 443 });
+  expect(gastoDoDia(c, 70)).toEqual({ treino: 93, corrida: 350, luta: 0, total: 443, escrito: false });
+  // sem o peso, só o escrito conta
+  expect(gastoDoDia(c, null).total).toBe(0);
+});
+
+test('as kcal escritas no registro valem no lugar da estimativa, e a luta estima pelos rounds', () => {
+  const run = { id: 'r', kind: 'run', created_by: 'eu' },
+    luta = { id: 'l', kind: 'fight', created_by: 'eu', cfg: { rounds: 5, work: 180, rest: 60 } };
+  const e = (id: string, goal_id: string, amount: number, info: Record<string, unknown> | null = null) => ({ id, goal_id, user_id: 'eu', amount, note: null, on_day: '2026-10-22', created_at: '', info });
+  const c = { eu: 'eu', hoje: '2026-10-22', habitos: [run, luta], entradas: [e('1', 'r', 5, { kc: 410 }), e('2', 'l', 1)] } as unknown as Ctx;
+  // corrida escrita (410); luta: 10 MET × 70 kg × 15 min / 60 = 175
+  expect(gastoDoDia(c, 70)).toEqual({ treino: 0, corrida: 410, luta: 175, total: 585, escrito: true });
+  // sem peso, a luta sem número não conta; a corrida escrita conta
+  expect(gastoDoDia(c, null)).toEqual({ treino: 0, corrida: 410, luta: 0, total: 410, escrito: true });
+});
+
+test('as médias do balanço contam só os dias com comida e os dias com treino', () => {
+  const L = [
+    { comeu: 2000, gasto: { total: 0 } },
+    { comeu: 1000, gasto: { total: 300 } },
+    { comeu: 0, gasto: { total: 500 } },
+  ];
+  expect(mediasDoBalanco(L)).toEqual({ comeu: 1500, gastou: 400, dias: 2, treinos: 2 });
 });
 
 test('a dieta guarda o alvo e o corpo, e confere os campos', () => {
