@@ -7,6 +7,7 @@ import { useDados } from './dados';
 import { gravarLinha, novoId } from './fila';
 import type { Tarefa } from './regras/hoje';
 import { segundosNaTarefa } from './cronometro';
+import { CAMPOS_DA_AGENDA } from './regras/habitos/agenda';
 import { colunasDe, marcarComTempo, proximaData, regraDe, type FormTarefa, type tarefaDaIdeia } from './regras/tarefas';
 
 const CAMPOS = ['title', 'due_date', 'due_time', 'recurrence_days', 'opts', 'private', 'assigned_to', 'subtasks', 'repeat_until'] as const;
@@ -61,14 +62,32 @@ export function useTarefas() {
   );
 
   /* mudada: grava só o que mudou; null quando nada mudou */
+  /* irmas: as outras vezes da mesma tarefa da agenda de um hábito (irmasNaAgenda): o "Quem vê", o "Quem faz" e a hora valem nelas
+     também; o Desfazer volta todas. n = quantas outras mudaram */
   const salvar = useCallback(
-    (t: Tarefa, f: FormTarefa) => {
+    (t: Tarefa, f: FormTarefa, irmas: Tarefa[] = []) => {
       const novo = colunasDe(f, t.opts ?? null) as Partial<Tarefa>;
       const mudou = Object.fromEntries(CAMPOS.filter(k => !igual(novo[k], t[k])).map(k => [k, novo[k] ?? null])) as Partial<Tarefa>;
       if (!Object.keys(mudou).length) return null;
       const antes = Object.fromEntries(Object.keys(mudou).map(k => [k, copia(t)[k as keyof Tarefa] ?? null])) as Partial<Tarefa>;
       patch(t.id, mudou);
-      return () => patch(t.id, antes);
+      const junto = Object.fromEntries(CAMPOS_DA_AGENDA.filter(k => k in mudou).map(k => [k, mudou[k] ?? null])) as Partial<Tarefa>;
+      const outras = Object.keys(junto).length
+        ? irmas
+            .map(o => {
+              const p = Object.fromEntries(Object.entries(junto).filter(([k, v]) => !igual(v, o[k as keyof Tarefa]))) as Partial<Tarefa>;
+              return [o, p, Object.fromEntries(Object.keys(p).map(k => [k, o[k as keyof Tarefa] ?? null])) as Partial<Tarefa>] as const;
+            })
+            .filter(([, p]) => Object.keys(p).length)
+        : [];
+      outras.forEach(([o, p]) => patch(o.id, p));
+      return Object.assign(
+        () => {
+          patch(t.id, antes);
+          outras.forEach(([o, , a]) => patch(o.id, a));
+        },
+        { n: outras.length },
+      );
     },
     [patch],
   );

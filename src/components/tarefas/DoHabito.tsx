@@ -16,7 +16,8 @@ export function DoHabito({ t }: { t: Tarefa }) {
   const [alvo, setAlvo] = useState<AlvoHabito>(null);
   const h = ctx ? habitoDaTarefa(t.title, ctx) : null;
   if (!h) return null;
-  const abrir = () => setAlvo({ id: h.g.id });
+  /* o treino abre no treino desta tarefa, com os exercícios para anotar, mesmo fora do dia dele (a usuária, 02/11: abria no de hoje) */
+  const abrir = () => setAlvo(h.k === 'treino' ? { id: h.g.id, treino: h.p.id } : { id: h.g.id });
   return (
     <View className="mb-1 mt-5">
       {h.k === 'treino' && h.exs.length ? (

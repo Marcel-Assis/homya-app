@@ -63,7 +63,7 @@ export const tarefaDoTreino = (n: string) => (/^treino/i.test(n) ? n : `Treino d
 export const treinoDoDia = (g: Habito, dia: string) => planos(g).find(p => (p.wd || []).includes(deYmd(dia).getDay()));
 /* esse treino já conta no dia (marcado ou com exercício anotado) */
 export const treinou = (g: Habito, c: Ctx, p: Plano | undefined, dia: string) =>
-  todosDoTreino(g, c).some(x => x.dia === dia && (x.ex === `@${p?.id || ''}` || (p?.ex || []).includes(x.ex)));
+  todosDoTreino(g, c).some(x => x.dia === dia && (x.ex === `@${p && p.id !== 'all' ? p.id : ''}` || (p?.ex || []).includes(x.ex)));
 export const DESCANSOS: [number, string][] = [
   [60, '60 s'],
   [90, '90 s'],

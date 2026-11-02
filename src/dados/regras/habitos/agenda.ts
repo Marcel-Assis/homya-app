@@ -56,3 +56,14 @@ export function planoDaAgenda(novos: ItemAgenda[], antigos: ItemAgenda[], tarefa
   );
   return { entra, sai, muda };
 }
+
+/* as outras vezes da mesma tarefa da agenda (a usuária, 02/11): o hábito põe uma tarefa por dia da semana ("Treino de karatê" na
+   segunda e na quarta), e mudar o "Quem vê", o "Quem faz" ou a hora numa delas tem de valer nas outras; senão parece que não pegou.
+   Só as suas, abertas e semanais, de um hábito seu que tem esse nome na agenda */
+export const CAMPOS_DA_AGENDA = ['private', 'assigned_to', 'due_time'] as const;
+export function irmasNaAgenda(t: Tarefa, tarefas: Tarefa[], habitos: (H & Pick<Habito, 'status' | 'created_by'>)[], eu: string): Tarefa[] {
+  if (t.created_by !== eu || t.recurrence_days !== 7) return [];
+  const daAgenda = habitos.some(g => g.status === 'active' && g.created_by === eu && itensDaAgenda(g).some(x => mesmaTarefa(x.t, t.title)));
+  if (!daAgenda) return [];
+  return tarefas.filter(o => o.id !== t.id && o.status === 'open' && o.created_by === eu && o.recurrence_days === 7 && mesmaTarefa(o.title, t.title));
+}

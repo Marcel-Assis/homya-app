@@ -126,7 +126,7 @@ function TrocarDia({ dia, aoMudar }: { dia: string; aoMudar: (d: string) => void
 }
 
 /* na página do hábito, cada seção mostra a sua parte: aoExercicio abre a página do exercício; parte separa o Hoje e o Plano da dieta */
-export function Registrar({ g, c, aoRespirar, aoLutar, aoExercicio, parte }: Props & { aoExercicio?: (ex: string) => void; parte?: 'hoje' | 'plano' }) {
+export function Registrar({ g, c, aoRespirar, aoLutar, aoExercicio, parte, treino }: Props & { aoExercicio?: (ex: string) => void; parte?: 'hoje' | 'plano'; treino?: string }) {
   const pode = g.status === 'active';
   if (!pode) return null;
   switch (g.kind) {
@@ -139,7 +139,7 @@ export function Registrar({ g, c, aoRespirar, aoLutar, aoExercicio, parte }: Pro
     case 'run':
       return <Corrida g={g} c={c} />;
     case 'gym':
-      return <Treino g={g} c={c} aoAbrir={aoExercicio} />;
+      return <Treino g={g} c={c} aoAbrir={aoExercicio} treino={treino} />;
     case 'fast':
       return <Jejum g={g} c={c} />;
     case 'study':
@@ -481,14 +481,15 @@ export function SeriesDoExercicio({ g, c, ex, aoSair }: { g: Habito; c: Ctx; ex:
   return <Treino g={g} c={c} exFixo={ex} aoSair={aoSair} />;
 }
 
-function Treino({ g, c, exFixo, aoSair, aoAbrir }: Props & { exFixo?: string; aoSair?: () => void; aoAbrir?: (ex: string) => void }) {
+function Treino({ g, c, exFixo, aoSair, aoAbrir, treino }: Props & { exFixo?: string; aoSair?: () => void; aoAbrir?: (ex: string) => void; treino?: string }) {
   const { anotarExercicio, mudarCfg, registrar } = useHabitos();
   const aviso = useAviso();
   const { cores } = useTema();
-  /* o treino de hoje: o planejado para o dia, ou outro que a pessoa escolhe (treinou o B na terça) */
+  /* o treino de hoje: o da tarefa aberta (Registrar treino em "Treino de superiores"), o planejado para o dia, ou outro que a pessoa
+     escolhe (treinou o B na terça) */
   const P = planos(g),
     doDia = treinoDoDia(g, c.hoje);
-  const [pid, setPid] = useState<string | null>(null);
+  const [pid, setPid] = useState<string | null>(treino && P.some(p => p.id === treino) ? treino : null);
   const plano = P.find(p => p.id === pid) ?? doDia,
     todos = exercicios(g),
     lista = plano && plano.id !== 'all' ? plano.ex.map(id => todos.find(x => x.id === id)).filter((x): x is { id: string; n: string } => !!x) : todos;
@@ -510,7 +511,7 @@ function Treino({ g, c, exFixo, aoSair, aoAbrir }: Props & { exFixo?: string; ao
     const { desfazer, n } = registrar(g, 0, { note: `@${plano && plano.id !== 'all' ? plano.id : ''}` });
     aviso(`Treino de hoje marcado${textoDasTarefas(n)}`, { desfazer });
   };
-  const jaMarcou = treinou(g, c, plano && plano.id !== 'all' ? plano : undefined, c.hoje);
+  const jaMarcou = treinou(g, c, plano, c.hoje);
   const [ex, setEx0] = useState<string | null>(exFixo ?? null);
   const setEx = (x: string | null) => (x === null && aoSair ? aoSair() : setEx0(x));
   useNoTopo(ex); // o exercício aberto, e a lista de volta, começam no alto
