@@ -240,7 +240,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
       {t ? <AbrirOProjeto titulo={t.title} aoSair={fechar} /> : null}
 
       {/* quando, quem e onde em linhas, como nos Ajustes do iPhone (Gus 22/10): o valor à direita, as opções abrem ali mesmo */}
-      <Grupo>
+      <Grupo junto>
         <LinhasDiaHora
           dia={f.dia}
           hora={f.hora}
@@ -416,6 +416,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
         <>
           <Fichas
             rotulo="Dias da semana"
+            rolar
             opcoes={DIAS_FICHAS}
             valores={f.semana}
             aoTocar={d => {
@@ -426,6 +427,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
           <View className="h-2" />
           <Fichas<string>
             rotulo="Atalhos"
+            rolar
             opcoes={SEMANA_ATALHOS}
             valor={SEMANA_ATALHOS.find(([k]) => k === ordenado(f.semana))?.[0] ?? null}
             aoTocar={k => mudar({ semana: [...k].map(Number) })}
@@ -496,7 +498,6 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
         </>
       ) : null}
 
-      <View className="h-3" />
       <Grupo
         nota={
           f.soEu
