@@ -19,10 +19,11 @@ import { divisaoDoComodo, feitasDoComodo, maisEsquecido, ultimaDaTarefa } from '
 import type { Tarefa } from '@/dados/regras/hoje';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
 import { curto, diaFalado, diaLocal } from '@/lib/datas';
+import { porItem } from '@/lib/porItem';
 
 const MAX_FEITO = 5;
 
-export default function PaginaComodo() {
+function PaginaComodo() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { ctx, podeCasa } = useCasa();
   const [editar, setEditar] = useState(false);
@@ -222,3 +223,5 @@ function Editar({ r, aoFechar }: { r: Comodo; aoFechar: () => void }) {
     </>
   );
 }
+
+export default porItem(PaginaComodo, 'id');

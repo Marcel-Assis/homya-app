@@ -15,6 +15,10 @@ import { DadosProvider } from '@/dados/dados';
 import { useSessao } from '@/dados/sessao';
 import { useTema } from '@/tema/TemaProvider';
 import { Widgets } from '@/widgets/Widgets';
+import { ErroDaTela } from '@/components/comum/ErroDaTela';
+
+/* uma tela que quebra (ou o pedaço de uma versão que já saiu do site) mostra a saída no lugar do branco sem menu */
+export const ErrorBoundary = ErroDaTela;
 
 export default function Abas() {
   const { cores } = useTema();
@@ -40,28 +44,28 @@ export default function Abas() {
             <Tabs.Screen name="plano" options={{ title: 'Plano do mês' }} />
             <Tabs.Screen name="carro" options={{ title: 'Carro' }} />
             <Tabs.Screen name="hoje/editar" options={{ title: 'Editar Hoje' }} />
-            <Tabs.Screen name="meta/[id]" options={{ title: 'Meta' }} getId={({ params }) => (params as { id?: string } | undefined)?.id} />
-            <Tabs.Screen name="projeto/[id]" options={{ title: 'Projeto' }} getId={({ params }) => (params as { id?: string } | undefined)?.id} />
-            <Tabs.Screen name="comodo/[id]" options={{ title: 'Cômodo' }} getId={({ params }) => (params as { id?: string } | undefined)?.id} />
-            {/* as páginas de Dinheiro (as dinâmicas, uma por conta, categoria ou objetivo, para o estado não passar de uma para outra) */}
-            <Tabs.Screen name="conta/[id]" options={{ title: 'Conta' }} getId={({ params }) => (params as { id?: string } | undefined)?.id} />
+            <Tabs.Screen name="meta/[id]" options={{ title: 'Meta' }} />
+            <Tabs.Screen name="projeto/[id]" options={{ title: 'Projeto' }} />
+            <Tabs.Screen name="comodo/[id]" options={{ title: 'Cômodo' }} />
+            {/* as páginas de Dinheiro (as de um item trocam de item pelo endereço: porItem, em src/lib/porItem.tsx, monta de novo; nada de getId) */}
+            <Tabs.Screen name="conta/[id]" options={{ title: 'Conta' }} />
             <Tabs.Screen name="dinheiro/gastos" options={{ title: 'Gastos' }} />
             <Tabs.Screen name="dinheiro/bolsos" options={{ title: 'Bolsos' }} />
-            <Tabs.Screen name="dinheiro/categoria/[k]" options={{ title: 'Categoria' }} getId={({ params }) => (params as { k?: string } | undefined)?.k} />
-            <Tabs.Screen name="dinheiro/objetivo/[id]" options={{ title: 'Objetivo' }} getId={({ params }) => (params as { id?: string } | undefined)?.id} />
+            <Tabs.Screen name="dinheiro/categoria/[k]" options={{ title: 'Categoria' }} />
+            <Tabs.Screen name="dinheiro/objetivo/[id]" options={{ title: 'Objetivo' }} />
             <Tabs.Screen name="notas" options={{ title: 'Anotações' }} />
-            <Tabs.Screen name="nota/[id]" options={{ title: 'Anotação' }} getId={({ params }) => params?.id} />
+            <Tabs.Screen name="nota/[id]" options={{ title: 'Anotação' }} />
             <Tabs.Screen name="casa/notas" options={{ title: 'Anotações' }} />
-            <Tabs.Screen name="casa/nota/[id]" options={{ title: 'Anotação' }} getId={({ params }) => params?.id} />
+            <Tabs.Screen name="casa/nota/[id]" options={{ title: 'Anotação' }} />
             <Tabs.Screen name="casa/pontos" options={{ title: 'Pontos e prêmios' }} />
             <Tabs.Screen name="casa/mural" options={{ title: 'Mural' }} />
             <Tabs.Screen name="compras/mercado-da-casa" options={{ title: 'Mercado da casa' }} />
             <Tabs.Screen name="casa/moradores" options={{ title: 'Quem mora' }} />
             <Tabs.Screen name="casa/atividade" options={{ title: 'Na casa' }} />
             <Tabs.Screen name="casa/quem-fez" options={{ title: 'Quem fez o quê' }} />
-            <Tabs.Screen name="casa/morador/[id]" options={{ title: 'Morador' }} getId={({ params }) => params?.id} />
+            <Tabs.Screen name="casa/morador/[id]" options={{ title: 'Morador' }} />
             <Tabs.Screen name="casa/filmes" options={{ title: 'Filmes' }} />
-            <Tabs.Screen name="casa/filme/[id]" options={{ title: 'Filme' }} getId={({ params }) => params?.id} />
+            <Tabs.Screen name="casa/filme/[id]" options={{ title: 'Filme' }} />
             {/* Seu perfil (a sua foto, no alto) e as páginas dele e do Eu (cada uma precisa estar aqui: sem a linha, o endereço cai no Hoje) */}
             <Tabs.Screen name="voce" options={{ title: 'Seu perfil' }} />
             <Tabs.Screen name="eu/perfil/index" options={{ title: 'Perfil' }} />
@@ -79,16 +83,16 @@ export default function Abas() {
             <Tabs.Screen name="eu/ajuda" options={{ title: 'Ajuda' }} />
             <Tabs.Screen name="eu/novidades" options={{ title: 'Novidades' }} />
             <Tabs.Screen name="eu/mensagens" options={{ title: 'Mensagens da equipe' }} />
-            <Tabs.Screen name="compras/lista/[k]" getId={({ params }) => (params as { k?: string } | undefined)?.k} options={{ title: 'Lista' }} />
-            <Tabs.Screen name="compras/compra/[id]" getId={({ params }) => (params as { id?: string } | undefined)?.id} options={{ title: 'Compra' }} />
-            <Tabs.Screen name="compras/produto/[k]" getId={({ params }) => (params as { k?: string } | undefined)?.k} options={{ title: 'Produto' }} />
+            <Tabs.Screen name="compras/lista/[k]" options={{ title: 'Lista' }} />
+            <Tabs.Screen name="compras/compra/[id]" options={{ title: 'Compra' }} />
+            <Tabs.Screen name="compras/produto/[k]" options={{ title: 'Produto' }} />
             <Tabs.Screen name="eu/semana" options={{ title: 'Sua semana' }} />
             <Tabs.Screen name="eu/listas" options={{ title: 'Minhas listas' }} />
-            <Tabs.Screen name="habito/[id]/index" options={{ title: 'Hábito' }} getId={({ params }) => (params as { id?: string } | undefined)?.id} />
-            <Tabs.Screen name="habito/[id]/[ex]" options={{ title: 'Exercício' }} getId={({ params }) => (p => (p ? `${p.id}/${p.ex}` : undefined))(params as { id?: string; ex?: string } | undefined)} />
-            <Tabs.Screen name="habito/[id]/corrida/[dia]" options={{ title: 'Corrida' }} getId={({ params }) => (p => (p ? `${p.id}/${p.dia}` : undefined))(params as { id?: string; dia?: string } | undefined)} />
-            <Tabs.Screen name="habito/[id]/livro/[livro]" options={{ title: 'Livro' }} getId={({ params }) => (p => (p ? `${p.id}/${p.livro}` : undefined))(params as { id?: string; livro?: string } | undefined)} />
-            <Tabs.Screen name="habito/[id]/materia/[sid]" options={{ title: 'Matéria' }} getId={({ params }) => (p => (p ? `${p.id}/${p.sid}` : undefined))(params as { id?: string; sid?: string } | undefined)} />
+            <Tabs.Screen name="habito/[id]/index" options={{ title: 'Hábito' }} />
+            <Tabs.Screen name="habito/[id]/[ex]" options={{ title: 'Exercício' }} />
+            <Tabs.Screen name="habito/[id]/corrida/[dia]" options={{ title: 'Corrida' }} />
+            <Tabs.Screen name="habito/[id]/livro/[livro]" options={{ title: 'Livro' }} />
+            <Tabs.Screen name="habito/[id]/materia/[sid]" options={{ title: 'Matéria' }} />
           </Tabs>
           <JanelaConvidarAgora />
           <Widgets />

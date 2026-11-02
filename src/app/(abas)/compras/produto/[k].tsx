@@ -8,8 +8,9 @@ import { Grupo, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useDados } from '@/dados/dados';
 import { produtos } from '@/dados/regras/compras';
+import { porItem } from '@/lib/porItem';
 
-export default function ProdutoPagina() {
+function ProdutoPagina() {
   const { k } = useLocalSearchParams<{ k: string }>();
   const { dados } = useDados();
   const prod = useMemo(() => produtos(dados.itensIdas, dados.idas).find(p => p.chave === k) ?? null, [dados.itensIdas, dados.idas, k]);
@@ -25,3 +26,5 @@ export default function ProdutoPagina() {
     </Tela>
   );
 }
+
+export default porItem(ProdutoPagina, 'k');

@@ -20,10 +20,11 @@ import { atividadeDoProjeto, diaDoPrazo, PRAZOS, progressoDoProjeto, quadroDoPro
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
 import { saiuDasMetas } from '@/dados/regras/metas';
 import { curto, hojeStr } from '@/lib/datas';
+import { porItem } from '@/lib/porItem';
 
 type Secao = 'etapas' | 'quadro' | 'notas' | 'atividade';
 
-export default function PaginaProjeto() {
+function PaginaProjeto() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { dados } = useDados();
   const [sec, setSec] = useState<Secao>('etapas');
@@ -345,3 +346,4 @@ function Editar({ g, aoFechar }: { g: Habito; aoFechar: () => void }) {
   );
 }
 
+export default porItem(PaginaProjeto, 'id');
