@@ -201,6 +201,7 @@ export const FAQ: Assunto[] = [
     t: 'Cadastro e privacidade',
     qs: [
       ['Onde ficam os ajustes, a ajuda e o meu cadastro?', 'Na sua foto, no alto de toda aba. Ela abre Seu perfil: Minhas casas no alto, o perfil e as bordas, Ajustes (com a Aparência), Ajuda e Sua conta. A aba Pessoal fica só com os seus hábitos, a sua semana e as suas anotações.'],
+      ['Tentei entrar e não consegui. Preciso criar um cadastro?', 'Se é a primeira vez, sim. Na tela de entrar, toque em Criar cadastro, no alto, ou entre com a Apple ou o Google, que criam o cadastro sozinhos. Se você tentar entrar com um e-mail sem cadastro, o Homya oferece Criar cadastro com este e-mail. Ao criar com e-mail, abra o link que chega na sua caixa de entrada.'],
       ['Como troco a senha?', 'Em Seu perfil › Sua conta › Alterar senha. Quem entra pelo Google não tem senha no Homya: troca a do Google.'],
       ['O que é compartilhar os preços das notas?', 'Ao ler uma nota fiscal, o preço de cada item fica guardado para aquele mercado, sem o seu nome nem o da casa, para quem compra na mesma cidade comparar. Desligue em Seu perfil › Ajustes › Compras, e os preços ficam só com a casa.'],
       ['Como excluo meu cadastro?', 'Em Seu perfil › Ajustes, no fim da página: Excluir cadastro. Antes de confirmar, a janela diz tudo o que some. Não tem volta.'],
