@@ -52,6 +52,9 @@ export type DadosDinheiro = {
    Casa (private falso: a casa vê), Pessoal (private, sem pocket) e os que a pessoa cria, como Empresa ou Viagem
    (private com pocket: só ela vê). O bolso fica no próprio item (pocket, v172); a lista dos bolsos é a dos que a pessoa usa. */
 export const BOLSO_CASA = 'casa';
+/* o bolso criado e a configuração dele (pockets, v174): só a pessoa vê. Renda do mês do bolso e o plano dele (o formato do
+   households.money_plan); o bolso continua morando nos itens pelo nome (pocket) */
+export type BolsoCfg = { id: string; user_id: string; name: string; income: number | null; currency: string | null; plan: import('./plano').PlanoDinheiro | null };
 export const BOLSO_PESSOAL = '';
 type ComBolso = { private?: boolean | null; pocket?: string | null };
 export const bolsoDe = (x: ComBolso) => (!x.private ? BOLSO_CASA : (x.pocket || '').trim());
@@ -85,15 +88,21 @@ const TIPOS_DA_CASA = ['Mercado', '🏠 Casa', '🐶 Pet', 'Moradia', 'Energia',
 export const bolsoSugerido = (tipo: string | null | undefined) => (TIPOS_DA_CASA.includes(tipo ?? '') ? BOLSO_CASA : BOLSO_PESSOAL);
 /* o recorte de um bolso só seu (Pessoal ou um criado): as contas, os gastos e as entradas dele, sem mercado, carro nem renda da casa.
    Num bolso criado, a renda é só o que entrou nele. Em Pessoal, a renda é a que sobra depois da Casa (livre, que a tela
-   calcula com a vista Casa do mês): assim a sobra do Pessoal não conta duas vezes o dinheiro que pagou a casa */
-export function dadosDoBolso(d: DadosDinheiro, b: string, eu: string, livre?: number): DadosDinheiro {
+   calcula com a vista Casa do mês): assim a sobra do Pessoal não conta duas vezes o dinheiro que pagou a casa. Num bolso criado com
+   renda do mês (pockets.income, v174), ela entra como a renda do bolso, e as entradas somam a ela */
+export function dadosDoBolso(d: DadosDinheiro, b: string, eu: string, livre?: number, cfg?: Pick<BolsoCfg, 'income' | 'currency'> | null): DadosDinheiro {
   const no = (x: ComBolso) => !!x.private && bolsoDe(x) === b;
   return {
     ...d,
     contas: d.contas.filter(no),
     gastos: d.gastos.filter(x => x.user_id === eu && no(x)),
     extras: d.extras.filter(x => x.user_id === eu && no(x)),
-    rendas: b === BOLSO_PESSOAL && livre != null ? [{ user_id: eu, amount: centavos(Math.max(0, livre)), shared: true, currency: null, months: null }] : [],
+    rendas:
+      b === BOLSO_PESSOAL && livre != null
+        ? [{ user_id: eu, amount: centavos(Math.max(0, livre)), shared: true, currency: null, months: null }]
+        : b !== BOLSO_PESSOAL && cfg?.income
+          ? [{ user_id: eu, amount: cfg.income, shared: true, currency: cfg.currency ?? null, months: null }] // a renda do mês do bolso (v174)
+          : [],
     aportes: [],
     idas: d.idas.filter(p => p.created_by === eu && no(p)),
     carros: b === BOLSO_PESSOAL ? d.carros.filter(c => !!c.private) : [],

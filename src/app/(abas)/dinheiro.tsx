@@ -20,17 +20,20 @@ import { Tela } from '@/components/ui/Tela';
 import { AtalhosEditaveis } from '@/components/comum/AtalhosEditaveis';
 import { ATALHOS_DO_DINHEIRO, atalhosDoDinheiro, type AtalhoDoDinheiro } from '@/dados/regras/atalhos';
 import { JanelaSobra } from '@/components/dinheiro/Sobra';
-import { JanelaNovoBolso, useFiltroDeBolso } from '@/components/dinheiro/Bolso';
+import { JanelaNovoBolso, JanelaRendaDoBolso, useFiltroDeBolso } from '@/components/dinheiro/Bolso';
 import { assinaturasNosGastos } from '@/dados/regras/assinaturas';
 import { nomeNoPlano } from '@/components/dinheiro/Plano';
 import { iconeDoTipo } from '@/components/dinheiro/tipos';
 import { gravar, ler } from '@/lib/guardado';
-import { SetaMesAnterior, useTravas } from '@/components/eu/Plus';
+import { SetaMesAnterior, useJanelaPlanos, useTravas } from '@/components/eu/Plus';
+import { usePerfil } from '@/dados/perfil';
+import { useBolsos } from '@/dados/bolsos';
+import { fraseDoLimite } from '@/dados/regras/planos';
 import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { useOrdem } from '@/dados/ordem';
 import { carroDe, valorDoItem, type ItemCarro } from '@/dados/regras/carro';
-import { aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, fixoEm, linhaDaConta, MOEDAS, paga, pagaNumToque, pagasDoMes, quemDeve, totalDoMes, marcaDoBolso, type Extra, type Valor, type Vista } from '@/dados/regras/dinheiro';
+import { BOLSO_PESSOAL, aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, fixoEm, linhaDaConta, MOEDAS, paga, pagaNumToque, pagasDoMes, quemDeve, totalDoMes, marcaDoBolso, type Extra, type Valor, type Vista } from '@/dados/regras/dinheiro';
 import { limiteEstado, limiteTxt, planoDoMes } from '@/dados/regras/plano';
 import { textoVenceu, type Conta, type Pagamento } from '@/dados/regras/hoje';
 import { brl, diasNoMes, hojeStr, mesChave, nomeMes, somarDias, somarMeses } from '@/lib/datas';
@@ -109,6 +112,13 @@ export default function Dinheiro() {
   // o filtro dos bolsos (Pessoal · Casa · os criados · Tudo), o mesmo das Análises
   const { d, vista, bolso, bolsos, filtros, filtro, mudar: mudarBolsoAberto } = useFiltroDeBolso(d0, euU, varios, k, hoje, 'eu');
   const mudarFiltro = (v: string) => (mudarBolsoAberto(v), setAcerto(null));
+  // num bolso criado (Empresa…), a renda é a do bolso (pockets.income, v174), não a sua
+  const doBolso = bolso != null && bolso !== BOLSO_PESSOAL;
+  const [rendaBolso, setRendaBolso] = useState(false);
+  const abrirRenda = () => (doBolso ? setRendaBolso(true) : setRenda(true));
+  // no Grátis, só Pessoal e Casa: o + abre o Plus (Gus 02/11)
+  const { cheio } = usePerfil();
+  const planos = useJanelaPlanos();
   const eus = dados.membros.find(m => m.user_id === eu),
     dep = eus?.role === 'dependent';
 
@@ -120,7 +130,10 @@ export default function Dinheiro() {
   const abertas = useMemo(() => ordem.ordenar(abertas0.map(x => ({ ...x, id: x.c.id }))), [abertas0, ordem.ordenar]);
   const falta = faltaPagar(abertas, velhas, M.carroPrev);
   // o limite é da casa (households.money_plan): conta tudo o que saiu no tipo, como o aviso do Novo gasto
-  const lims = useMemo(() => (k === agora ? planoDoMes(d, dados.planoDinheiro, k, euU, hoje, 'tudo').lims : []), [d, dados.planoDinheiro, k, agora, euU, hoje, vista]);
+  // num bolso criado, os limites são os do plano do bolso (pockets.plan, v174)
+  const { cfg: cfgBolso } = useBolsos();
+  const planoAt = doBolso ? (cfgBolso(bolso)?.plan ?? null) : dados.planoDinheiro;
+  const lims = useMemo(() => (k === agora ? planoDoMes(d, planoAt, k, euU, hoje, 'tudo').lims : []), [d, planoAt, k, agora, euU, hoje]);
   const assin = useMemo(() => (k === agora && vista !== 'casa' && !dep ? assinaturasNosGastos(d.gastos, d.contas, euU, k, fora) : []), [d.gastos, d.contas, euU, k, agora, vista, dep, fora]);
   /* casa nova (nenhuma conta e sem renda): a capa leva a Montar o seu mês, em etapas, no lugar de Informar a renda */
   const comecar = !dep && k === agora && !dados.contas.length && !M.renda;
@@ -323,7 +336,7 @@ export default function Dinheiro() {
             valor={filtro}
             aoMudar={mudarFiltro}
             rolar
-            mais={dep ? undefined : { rotulo: 'Novo bolso', aoTocar: () => setNovoBolso(true) }}
+            mais={dep ? undefined : { rotulo: 'Novo bolso', aoTocar: () => (cheio('bolsos') ? planos.abrir(fraseDoLimite('bolsos')) : setNovoBolso(true)) }}
           />
         </View>
       ) : null}
@@ -344,11 +357,11 @@ export default function Dinheiro() {
             <View className="mt-4 flex-row">
               <Pressable
                 accessibilityRole="button"
-                onPress={() => (comecar ? setMontar(true) : setRenda(true))}
+                onPress={() => (comecar ? setMontar(true) : abrirRenda())}
                 className="min-h-toque flex-row items-center gap-2 rounded-full bg-primary px-5 active:opacity-80">
                 <Icone icone={comecar ? ListChecks : Wallet} tamanho={18} cor="primary-foreground" />
                 <Texto estilo="botao" className="text-primary-foreground">
-                  {comecar ? 'Montar o seu mês' : passou ? `Quanto entrou em ${mes}` : 'Informar a renda'}
+                  {comecar ? 'Montar o seu mês' : passou ? `Quanto entrou em ${mes}` : doBolso ? 'Informar a renda do bolso' : 'Informar a renda'}
                 </Texto>
               </Pressable>
             </View>
@@ -420,12 +433,12 @@ export default function Dinheiro() {
           aoTocar={x => {
             if (x === 'analises') router.navigate({ pathname: '/analises', params: { k, vista, ...(bolso != null ? { bolso } : {}) } });
             else if (x === 'extrato') abrirGastos(M.renda > 0 ? 'entrou' : undefined);
-            else if (x === 'plano') router.navigate({ pathname: '/plano', params: { k, vista } });
+            else if (x === 'plano') router.navigate({ pathname: '/plano', params: { k, vista, ...(doBolso ? { bolso: bolso! } : {}) } });
             else if (x === 'bolsos') router.navigate('/dinheiro/bolsos');
             else if (x === 'mercado') router.navigate('/historico');
             else if (x === 'gastos') abrirGastos();
             else if (x === 'carro') router.navigate('/carro');
-            else if (x === 'renda') setRenda(true);
+            else if (x === 'renda') abrirRenda();
             else if (x === 'novogasto') setNovoGasto(true);
             else if (x === 'novaconta') setConta({ c: null });
             else if (x === 'compras') router.navigate('/compras');
@@ -506,7 +519,7 @@ export default function Dinheiro() {
             {lims.map(x => (
               <Pressable
                 key={x.c}
-                onPress={() => router.navigate({ pathname: '/plano', params: { k, vista } })}
+                onPress={() => router.navigate({ pathname: '/plano', params: { k, vista, ...(doBolso ? { bolso: bolso! } : {}) } })}
                 accessibilityRole="button"
                 accessibilityLabel={`${nomeNoPlano(x.c)}: ${brl(x.v)} de ${brl(x.L)}, ${limiteTxt(x, brl)}`}
                 className="min-h-toque gap-2 px-4 py-3 active:opacity-70">
@@ -573,10 +586,14 @@ export default function Dinheiro() {
         {/* 6. O que entrou: a renda e as entradas extras (freela, venda, presente…) */}
         <Grupo rotulo="Entrou">
           <Linha
-            titulo={dados.membros.length > 1 ? 'Renda da casa' : 'Sua renda'}
+            titulo={doBolso ? `Renda de ${bolso}` : dados.membros.length > 1 ? 'Renda da casa' : 'Sua renda'}
             icone={Wallet}
             detalhe={
-              minhaRenda && soMinhaRenda
+              doBolso
+                ? M.renda - M.extra
+                  ? 'todo mês'
+                  : 'toque para informar'
+                : minhaRenda && soMinhaRenda
                 ? minhaRenda.shared
                   ? undefined
                   : 'só você vê'
@@ -585,7 +602,7 @@ export default function Dinheiro() {
                 : 'toque para informar'
             }
             valor={M.renda - M.extra ? brl(Math.round((M.renda - M.extra) * 100) / 100) : undefined}
-            aoTocar={() => setRenda(true)}
+            aoTocar={abrirRenda}
           />
           {M.xs.map(x => {
             const v = emReal(x.amount, x.currency, d.cotacao);
@@ -647,6 +664,8 @@ export default function Dinheiro() {
       <JanelaGastos aberta={novoGasto} mes={k} novo bolso={bolso} aoFechar={() => setNovoGasto(false)} />
       <JanelaNovoBolso aberta={novoBolso} bolsos={bolsos} aoFechar={() => setNovoBolso(false)} aoCriar={b => (setNovoBolso(false), mudarFiltro(`b:${b}`), aviso(`Bolso ${b} criado`))} />
       <JanelaRenda aberta={renda} mes={k} aoFechar={() => setRenda(false)} />
+      <JanelaRendaDoBolso bolso={doBolso ? bolso : null} aberta={rendaBolso} aoFechar={() => setRendaBolso(false)} />
+      {planos.janela}
       <MontarMes aberta={montar} mes={agora} aoFechar={() => setMontar(false)} aoSalvo={setK} />
       <JanelaSobra
         aberta={sobra}

@@ -95,3 +95,11 @@ test('o + das fichas cria o bolso pelo nome: arruma a maiúscula e não deixa re
   expect(nomeDoBolsoNovo('pessoal')).toEqual({ erro: 'Pessoal já existe. Escolha outro nome.' });
   expect('nome' in nomeDoBolsoNovo('x'.repeat(40)) && (nomeDoBolsoNovo('x'.repeat(40)) as { nome: string }).nome.length).toBe(30);
 });
+
+test('a renda do mês do bolso (v174) entra como a renda dele, e as entradas somam a ela', () => {
+  const T = totalDoMes(dadosDoBolso(d, 'Empresa', EU, undefined, { income: 3000, currency: null }), OUT, EU, H);
+  expect(T.M.renda).toBe(3000 + 2000);
+  expect(T.sobra).toBe(5000 - 470);
+  // sem renda configurada, fica como antes
+  expect(totalDoMes(dadosDoBolso(d, 'Empresa', EU, undefined, null), OUT, EU, H).M.renda).toBe(2000);
+});

@@ -1,52 +1,25 @@
 /* De qual bolso é o gasto, a conta ou a entrada (v172): Casa (a casa vê), Pessoal (só você) e os bolsos que a pessoa cria,
    como Empresa (só você). Uma linha só no lugar do "Quem vê": o toque abre as opções ali mesmo, e
    "Novo bolso…" abre o nome na própria linha, como o "Novo tipo…". */
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { Wallet } from 'lucide-react-native';
-import { Botao, Campo, Escolha, Grupo, Janela, Texto } from '@/components/ui';
+import { Botao, Campo, Escolha, Grupo, Janela, Texto, useAviso } from '@/components/ui';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
-import { gravar, ler } from '@/lib/guardado';
+import { useBolsos } from '@/dados/bolsos';
+import { usePerfil } from '@/dados/perfil';
+import { fraseDoLimite } from '@/dados/regras/planos';
+import { lerValor } from '@/dados/regras/compras';
+import { useJanelaPlanos } from '@/components/eu/Plus';
 import { BOLSO_CASA, BOLSO_PESSOAL, bolsosDe, nomeDoBolsoNovo, dadosDoBolso, nomeDoBolso, semBolsosCriados, totalDoMes, type DadosDinheiro, type Vista } from '@/dados/regras/dinheiro';
 
 const NOVO = '+novo';
 
-/* ---------- o bolso criado pelo + das fichas, ainda sem nada dentro ----------
-   O bolso mora em cada item (pocket, v172), então um bolso vazio não tem onde ficar no banco: ele fica guardado no aparelho,
-   por casa e por pessoa, até o primeiro gasto, conta ou entrada entrar nele (aí ele passa a sair dos itens, bolsosDe). */
-const chaveNovos = (casa: string, eu: string) => `homya-bolsos-novos-${casa}-${eu}`;
-const novos: Record<string, string[]> = {};
-const ouvintes = new Set<() => void>();
-const avisar = () => ouvintes.forEach(f => f());
-function mudarNovos(chave: string, f: (xs: string[]) => string[]) {
-  novos[chave] = f(novos[chave] ?? []);
-  avisar();
-  gravar(chave, novos[chave].length ? novos[chave] : null);
-}
-const vazio: string[] = [];
-/* os bolsos vazios guardados no aparelho, e como criar, renomear ou tirar um deles */
-export function useBolsosNovos() {
-  const { casaId, eu } = useDados();
-  const chave = casaId && eu ? chaveNovos(casaId, eu) : '';
-  useEffect(() => {
-    if (chave && !(chave in novos)) ler<string[]>(chave, []).then(xs => !(chave in novos) && ((novos[chave] = Array.isArray(xs) ? xs : []), avisar()));
-  }, [chave]);
-  const lista = useSyncExternalStore(
-    f => (ouvintes.add(f), () => ouvintes.delete(f)),
-    () => (chave ? (novos[chave] ?? vazio) : vazio),
-    () => vazio,
-  );
-  return {
-    lista,
-    criar: (b: string) => chave && mudarNovos(chave, xs => [...xs.filter(x => x !== b), b]),
-    renomear: (velho: string, novo: string) => chave && mudarNovos(chave, xs => (xs.includes(velho) ? [...xs.filter(x => x !== velho && x !== novo), ...(novo ? [novo] : [])] : xs)),
-  };
-}
-/* os bolsos criados pela pessoa: os que estão nos itens e os vazios que ela acabou de criar */
+/* os bolsos criados pela pessoa: os que estão nos itens e os guardados em pockets (v174), mesmo vazios */
 export { nomeDoBolsoNovo };
 export function useMeusBolsos(d: Parameters<typeof bolsosDe>[0], eu: string) {
-  const { lista } = useBolsosNovos();
+  const { lista } = useBolsos();
   return useMemo(() => [...new Set([...bolsosDe(d, eu), ...lista])].sort((a, b) => a.localeCompare(b)), [d, eu, lista]);
 }
 
@@ -68,25 +41,31 @@ export function EscolhaBolso({
 }) {
   const [novo, setNovo] = useState(false);
   const [nome, setNome] = useState('');
+  // no Grátis, só Pessoal e Casa: Novo bolso… abre o Plus (Gus 02/11)
+  const { cheio } = usePerfil();
+  const planos = useJanelaPlanos();
+  const { criar: guardar } = useBolsos();
   const todos = [...new Set([...bolsos, ...(valor && valor !== BOLSO_CASA ? [valor] : [])])].sort((a, b) => a.localeCompare(b));
   const criar = () => {
     const n = nome.replace(/\s+/g, ' ').trim();
     if (!n) return;
     const b = `${n[0].toUpperCase()}${n.slice(1)}`.slice(0, 30);
     // "Casa" e "Pessoal" já existem: escrever um deles escolhe o que já existe
+    if (!/^(casa|pessoal)$/i.test(b) && !todos.includes(b)) guardar(b); // o bolso novo entra em pockets (v174) junto com o item
     aoMudar(/^casa$/i.test(b) ? BOLSO_CASA : /^pessoal$/i.test(b) ? '' : b);
     setNovo(false);
     setNome('');
     aoFechar();
   };
   return (
-    <Escolha
-      titulo="Bolso"
+    <>
+      <Escolha
+        titulo="Bolso"
       icone={Wallet}
       opcoes={[['', 'Pessoal'], [BOLSO_CASA, 'Casa'], ...todos.map(b => [b, b] as [string, string]), [NOVO, 'Novo bolso…']]}
       valor={novo ? NOVO : valor}
       mostra={nomeDoBolso(valor)}
-      aoEscolher={b => (b === NOVO ? setNovo(true) : (setNovo(false), aoMudar(b), aoFechar()))}
+      aoEscolher={b => (b === NOVO ? (cheio('bolsos') ? planos.abrir(fraseDoLimite('bolsos')) : setNovo(true)) : (setNovo(false), aoMudar(b), aoFechar()))}
       aberta={aberta}
       aoAbrir={aoAbrir}
       extra={
@@ -97,7 +76,9 @@ export function EscolhaBolso({
           </View>
         ) : null
       }
-    />
+      />
+      {planos.janela}
+    </>
   );
 }
 
@@ -118,13 +99,14 @@ export function useFiltroDeBolso(d0: DadosDinheiro, eu: string, varios: boolean,
   const [vistaSel, setVista] = useState<Vista>(inicio);
   const [bolsoSel, setBolso] = useState<string | null>(bolsoInicial ?? null);
   const bolsos = useMeusBolsos(d0, eu);
+  const { cfg: cfgDe } = useBolsos();
   const temPessoal = !varios && (d0.gastos.some(x => x.private) || d0.contas.some(c => !!c.private) || d0.extras.some(x => x.private));
   const bolso = bolsoSel != null && (bolsoSel === BOLSO_PESSOAL ? !varios : bolsos.includes(bolsoSel)) ? bolsoSel : null;
   const vista: Vista = bolso != null ? 'tudo' : varios || vistaSel !== 'eu' ? vistaSel : 'tudo';
   const livre = useMemo(() => (bolso === BOLSO_PESSOAL && k ? totalDoMes(d0, k, eu, hoje, 'casa').sobra : undefined), [bolso, d0, k, eu, hoje]);
   const d = useMemo(
-    () => (bolso != null ? dadosDoBolso(d0, bolso, eu, livre) : vista === 'eu' && bolsos.length ? semBolsosCriados(d0) : d0),
-    [d0, bolso, eu, livre, vista, bolsos.length],
+    () => (bolso != null ? dadosDoBolso(d0, bolso, eu, livre, cfgDe(bolso)) : vista === 'eu' && bolsos.length ? semBolsosCriados(d0) : d0),
+    [d0, bolso, eu, livre, vista, bolsos.length, cfgDe],
   );
   const filtros: [string, string][] = [
     ...(varios ? [['eu', 'Pessoal'] as [string, string]] : temPessoal || bolsos.length ? [['b:', 'Pessoal'] as [string, string]] : []),
@@ -157,9 +139,9 @@ export function GrupoBolso({ valor, aoMudar, className }: { valor: string; aoMud
 }
 
 /* o + das fichas dos bolsos em Dinheiro (Gus 02/11: o + cria um bolso, não um gasto): só o nome. O bolso entra nas fichas na
-   hora, já aberto, e fica guardado no aparelho até o primeiro gasto, conta ou entrada entrar nele */
+   hora, já aberto, e fica guardado em pockets (v174), mesmo vazio */
 export function JanelaNovoBolso({ aberta, bolsos, aoFechar, aoCriar }: { aberta: boolean; bolsos: string[]; aoFechar: () => void; aoCriar: (b: string) => void }) {
-  const { criar } = useBolsosNovos();
+  const { criar } = useBolsos();
   const [nome, setNome] = useState('');
   const [erro, setErro] = useState<string | null>(null);
   useEffect(() => {
@@ -189,6 +171,46 @@ export function JanelaNovoBolso({ aberta, bolsos, aoFechar, aoCriar }: { aberta:
         Gastos, contas e entradas desse bolso ficam fora das contas da casa. Só você vê.
       </Texto>
       <Botao titulo="Criar bolso" onPress={salvar} />
+    </Janela>
+  );
+}
+
+/* a renda do mês de um bolso criado (Empresa…): o que entra todo mês nele, como o pró-labore. Só o valor; a sobra do bolso sai
+   dela mais as entradas do mês. Vazio tira a renda */
+export function JanelaRendaDoBolso({ bolso, aberta, aoFechar }: { bolso: string | null; aberta: boolean; aoFechar: () => void }) {
+  const { cfg, configurar } = useBolsos();
+  const aviso = useAviso();
+  const atual = bolso ? (cfg(bolso)?.income ?? null) : null;
+  const [valor, setValor] = useState('');
+  const [erro, setErro] = useState<string | null>(null);
+  useEffect(() => {
+    if (aberta) (setValor(atual ? atual.toFixed(2).replace('.', ',') : ''), setErro(null));
+  }, [aberta, atual]);
+  const salvar = () => {
+    if (!bolso) return;
+    const v = valor.trim() ? lerValor(valor) : null;
+    if (valor.trim() && (v == null || Number.isNaN(v) || v < 0)) return setErro('Escreva só o valor, como 3.000 ou 2.500,50.');
+    if ((v ?? null) === (atual ?? null)) return aoFechar();
+    const desfazer = configurar(bolso, { income: v });
+    aoFechar();
+    aviso(v ? `Renda de ${bolso} salva` : `Renda de ${bolso} tirada`, { desfazer });
+  };
+  return (
+    <Janela aberta={aberta} titulo={bolso ? `Renda de ${bolso}` : 'Renda do bolso'} aoFechar={aoFechar}>
+      <Campo
+        rotulo="Quanto entra por mês (R$)"
+        value={valor}
+        onChangeText={v => (setValor(v), setErro(null))}
+        placeholder="Ex.: 3.000"
+        keyboardType="decimal-pad"
+        returnKeyType="done"
+        onSubmitEditing={salvar}
+        erro={erro ?? undefined}
+      />
+      <Texto estilo="detalhe" tom="suave" className="mb-4 px-2">
+        O que entra todo mês nesse bolso, como o pró-labore da Empresa. A sobra do bolso sai dela, mais as entradas do mês. Só você vê.
+      </Texto>
+      <Botao titulo="Salvar" onPress={salvar} />
     </Janela>
   );
 }

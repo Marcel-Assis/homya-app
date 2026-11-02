@@ -18,7 +18,7 @@ import { ehEco, partesDe, partesQueMudaram, TABELA_PARTES, TODAS_AS_PARTES } fro
 import type { Parte } from './regras/anotar';
 import type { Compra, DiaMercado, Frequente, ItemCompra, ItemLista, Ordens, OutroItem, PrecoVisto, Verba } from './regras/compras';
 import { carroDe, type Abastecimento, type Carro, type ItemCarro } from './regras/carro';
-import { centavos, tipoDoGasto, type Acerto, type Aporte, type Cotacao, type Extra, type Gasto, type ParteConta, type Renda } from './regras/dinheiro';
+import { centavos, tipoDoGasto, type Acerto, type Aporte, type BolsoCfg, type Cotacao, type Extra, type Gasto, type ParteConta, type Renda } from './regras/dinheiro';
 import type { Lancamento, Objetivo } from './regras/guardar';
 import { tipoDaConta, type PlanoDinheiro } from './regras/plano';
 import { pontosDeCada, pontosEsperam, textoDeFeita } from './regras/acesso';
@@ -56,6 +56,8 @@ export type TudoDaCasa = Dados & {
   gastos: Gasto[];
   rendas: Renda[];
   extras: Extra[];
+  /* os bolsos que a pessoa criou, com a renda e o plano de cada um (pockets, v174) */
+  bolsos: BolsoCfg[];
   aportes: Aporte[];
   /* as partes pagas das contas divididas, os acertos entre moradores, o carro (abastecimentos e gastos que se repetem) */
   partes: ParteConta[];
@@ -133,6 +135,7 @@ const VAZIO: TudoDaCasa = {
   precosVistos: [],
   gastos: [],
   rendas: [],
+  bolsos: [],
   extras: [],
   aportes: [],
   partes: [],
