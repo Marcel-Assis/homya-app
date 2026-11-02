@@ -83,8 +83,8 @@ export default function Eu() {
   const passados = A ? A.pausados.length + A.conquistados.length : 0;
 
   return (
-    <Tela titulo="Eu" contexto={casa.display_name}>
-      <DicaUmaVez chave="dicahabitos" so="veterano" texto="Seus hábitos agora ficam aqui, no Eu. Perfil e ajustes estão na sua foto, no alto." />
+    <Tela titulo="Pessoal" contexto={casa.display_name}>
+      <DicaUmaVez chave="dicahabitos" so="veterano" texto="Seus hábitos agora ficam aqui, em Pessoal. Perfil e ajustes estão na sua foto, no alto." />
       {/* 1. o painel: os três anéis, um cartão por hábito (com o toque do dia) e a constância */}
       {A && ctx && A.aneis.length ? (
         <PainelEu ativos={A.aneis} c={ctx} aoAbrir={abrir} aoRespirar={respirar} aoLutar={setLuta} />

@@ -186,12 +186,14 @@ export function suaSemana(w: string, c: Ctx, notas: NotaSemana[]) {
 }
 /* no Hoje (e no sino): no dia de marcar e no seguinte, "Como foi sua semana?", até a pessoa marcar. Quem entrou no meio da semana começa na próxima */
 export function pedidoDaSemana(c: Ctx, notas: NotaSemana[], dia: number, desde: (string | null | undefined)[]) {
-  if (dia < 0 || (deYmd(c.hoje).getDay() - dia + 7) % 7 > 1) return null;
+  const atras = dia < 0 ? 9 : (deYmd(c.hoje).getDay() - dia + 7) % 7;
+  if (atras > 1) return null;
   const w = semanaDeMarcar(dia, c.hoje);
   if (notaDa(notas, c.eu, w)) return null;
   if (desde.some(d => String(d || '').slice(0, 10) > w)) return null;
   const n = feitasEntre(c, w, somarDias(w, 7)).length;
-  return { w, texto: 'Como foi sua semana?', sub: `${n} tarefa${n === 1 ? '' : 's'} feita${n === 1 ? '' : 's'} · marque em um toque` };
+  /* desde: o dia em que o pedido apareceu (o dia de marcar); o sino conta só até a pessoa abrir o sino depois dele */
+  return { w, desde: somarDias(c.hoje, -atras), texto: 'Como foi sua semana?', sub: `${n} tarefa${n === 1 ? '' : 's'} feita${n === 1 ? '' : 's'} · marque em um toque` };
 }
 /* a nota nova: Produtiva limpa o que atrapalhou; trocar uma etiqueta liga ou desliga (até 6) */
 export const comNota = (cur: NotaSemana | null, eu: string, w: string, v: number): NotaSemana => ({ user_id: eu, week: w, rating: v, tags: v === 1 ? [] : cur?.tags || [] });
