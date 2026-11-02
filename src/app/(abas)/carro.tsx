@@ -1,4 +1,4 @@
-/* O carro (ou a moto), aberto pela linha dele em Dinheiro › Dia a dia (a janela do carro em js/carro.js do PWA). No alto, a capa com
+/* O carro (ou a moto), aberto pelo atalho Carro do Dinheiro (a janela do carro em js/carro.js do PWA). No alto, a capa com
    a verba do combustível (quanto ainda dá no período) ou, sem verba, quanto saiu no mês; logo abaixo, Abastecer. Depois, o que
    precisa de ação: os gastos que se repetem (troca de óleo, revisão), pela data ou pelo km. Depois o acompanhamento: os
    abastecimentos, o km por litro, o preço do litro e o gasto por semana. No fim, os ajustes: verba, km de hoje e o carro.

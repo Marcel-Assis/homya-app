@@ -31,6 +31,8 @@ export const FUNCOES: Funcao[] = [
   { id: 'kcal', titulo: 'Kcal e alvo da dieta', onde: 'Pessoal › Dieta', palavras: 'calorias kcal alvo proteina dieta emagrecer refeicao comer', ir: { rota: '/eu' }, parte: 'goals' },
   { id: 'pausar', titulo: 'Pausar por uns dias', onde: 'Seu perfil › Ajustes', palavras: 'pausar viagem ferias folga doente sequencia', ir: { rota: '/eu/ajustes/pausa' } },
   { id: 'atalhoscasa', titulo: 'Atalhos da Casa', onde: 'Casa', palavras: 'atalhos atalho editar ordem pilulas acrescentar tirar', ir: { rota: '/casa' } },
+  { id: 'atalhosdinheiro', titulo: 'Atalhos do Dinheiro', onde: 'Dinheiro', palavras: 'atalhos atalho editar ordem pilulas acrescentar tirar mercado gastos carro', ir: { rota: '/dinheiro' }, parte: 'bills' },
+  { id: 'atalhospessoal', titulo: 'Seus atalhos', onde: 'Pessoal', palavras: 'atalhos atalho editar ordem pilulas acrescentar tirar semana listas', ir: { rota: '/eu' } },
   { id: 'editarcompras', titulo: 'Editar Compras', onde: 'Lista de compras', palavras: 'editar compras esconder previsao sugestoes verba', ir: { rota: '/compras' } },
   { id: 'pomodoro', titulo: 'Pomodoro do estudo', onde: 'Pessoal › Estudo', palavras: 'pomodoro foco pausa estudar cronometro', ir: { rota: '/eu' }, parte: 'goals' },
   { id: 'baixardados', titulo: 'Baixar meus dados', onde: 'Seu perfil › Sua conta', palavras: 'baixar exportar copia backup dados lgpd', ir: { rota: '/voce' } },
