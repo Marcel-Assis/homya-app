@@ -17,7 +17,15 @@
       "usesAppleSignIn": true,
       "infoPlist": {
         "CFBundleDevelopmentRegion": "pt-BR",
-        "GADNativeAdValidatorEnabled": false
+        "GADNativeAdValidatorEnabled": false,
+        "NSAppTransportSecurity": {
+          "NSExceptionDomains": {
+            "fazenda.rj.gov.br": {
+              "NSIncludesSubdomains": true,
+              "NSExceptionAllowsInsecureHTTPLoads": true
+            }
+          }
+        }
       },
       "appleTeamId": "7TM5LPN2KV",
       "associatedDomains": [
@@ -41,6 +49,7 @@
     },
     "plugins": [
       "expo-router",
+      "./plugins/http-da-sefaz.js",
       [
         "expo-splash-screen",
         {

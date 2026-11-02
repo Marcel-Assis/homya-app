@@ -22,8 +22,16 @@ test('no celular: segue a página curta só no gov.br e devolve os itens', async
   const pedir = ((u: string) => { pedidos.push(u); return resp(pedidos.length === 1 ? '<meta http-equiv="refresh" content="0; url=/nota?p=1">' : sp); }) as unknown as typeof fetch;
   const n = await notaPeloCelular('http://www4.fazenda.rj.gov.br/consultaNFCe/QRCode?p=1', pedir);
   expect(n?.items.length).toBe(3);
-  // o QR do RJ vem em http: o app pede em https (o celular barra http)
-  expect(pedidos).toEqual(['https://www4.fazenda.rj.gov.br/consultaNFCe/QRCode?p=1', 'https://www4.fazenda.rj.gov.br/nota?p=1']);
+  // o QR do RJ vem em http e fica em http (o https dele usa o certificado ICP-Brasil, que o celular não aceita)
+  expect(pedidos).toEqual(['http://www4.fazenda.rj.gov.br/consultaNFCe/QRCode?p=1', 'http://www4.fazenda.rj.gov.br/nota?p=1']);
+  const sph: string[] = [];
+  await notaPeloCelular('http://www.nfce.fazenda.sp.gov.br/q?p=1', ((u: string) => (sph.push(u), Promise.reject(new Error('x')))) as unknown as typeof fetch);
+  expect(sph).toEqual(['https://www.nfce.fazenda.sp.gov.br/q?p=1']); // os outros estados sobem para https
+  // a página seguinte do RJ em https, que o celular recusa: tenta em http
+  const rj: string[] = [];
+  const rjPedir = ((u: string) => (rj.push(u), u.startsWith('https:') ? Promise.reject(new Error('certificado')) : resp(u.includes('QRCode') ? '<frame src="https://consultadfe.fazenda.rj.gov.br/r?p=1">' : sp))) as unknown as typeof fetch;
+  expect((await notaPeloCelular('http://www4.fazenda.rj.gov.br/consultaNFCe/QRCode?p=1', rjPedir))?.items.length).toBeGreaterThan(0);
+  expect(rj).toEqual(['http://www4.fazenda.rj.gov.br/consultaNFCe/QRCode?p=1', 'https://consultadfe.fazenda.rj.gov.br/r?p=1', 'http://consultadfe.fazenda.rj.gov.br/r?p=1']);
   const fora = ((u: string) => resp(u.includes('gov.br') ? '<frame src="https://exemplo.com/x">' : sp)) as unknown as typeof fetch;
   expect(await notaPeloCelular('https://www.nfce.fazenda.sp.gov.br/q?p=1', fora)).toBeNull();
   expect(await notaPeloCelular('https://www.nfce.fazenda.sp.gov.br/q?p=1', (() => Promise.reject(new Error('rede'))) as unknown as typeof fetch)).toBeNull();

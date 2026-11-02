@@ -1,7 +1,7 @@
 /* A câmera que lê o QR da nota e o código de barras, na web (como o leitor do PWA, que lia bem no iPhone).
    O CameraView do expo-camera na web abre a câmera sem pedir resolução: o iPhone dá 640×480, e o QR da nota, pequeno e denso,
    fica com 2 ou 3 pontos por quadradinho e não lê ("fica desfocado"). Aqui:
-   - a câmera de trás é pedida em 1920×1080 (se o aparelho não der, a que ele der);
+   - a câmera de trás é pedida em 1920×1080 (se o aparelho não der, a que ele der), na lente que foca sozinha, com o foco contínuo;
    - lê só o quadrado do meio (o que a pessoa vê), sem reduzir até 960 px, e um quadro sim, outro não, o meio mais de perto (60%);
    - o leitor é o do navegador (BarcodeDetector) quando ele lê o formato; senão o zxing (barcode-detector), com o arquivo do próprio
      site (leitorDeCodigos.web.ts). */
@@ -31,7 +31,42 @@ async function detector(formatos: BarcodeFormat[]): Promise<Detector> {
   return new Ponyfill({ formats: formatos }) as unknown as Detector;
 }
 
-const HD = { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } };
+const HD = { width: { ideal: 1920 }, height: { ideal: 1080 } };
+
+type Capacidades = MediaTrackCapabilities & { focusMode?: string[]; zoom?: { min: number; max: number } };
+const capacidades = (f: MediaStream) => (f.getVideoTracks()[0]?.getCapabilities?.() ?? {}) as Capacidades;
+const focaSozinha = (f: MediaStream) => !!capacidades(f).focusMode?.includes('continuous');
+
+/* A câmera de trás. No Android com várias lentes, o "environment" pode cair na grande-angular ou na de zoom, que não focam de perto
+   (Gus 02/11: "abre com zoom e não foca"): se a primeira não tem foco automático, procura entre as de trás uma que tenha.
+   Depois liga o foco contínuo e tira o zoom digital, quando o navegador deixa. */
+async function abrirCamera(md: MediaDevices): Promise<MediaStream> {
+  let fluxo = await md
+    .getUserMedia({ video: { facingMode: 'environment', ...HD } })
+    .catch(() => md.getUserMedia({ video: { facingMode: 'environment' } }));
+  if (!focaSozinha(fluxo) && md.enumerateDevices) {
+    const atual = fluxo.getVideoTracks()[0]?.getSettings?.().deviceId;
+    const deTras = (await md.enumerateDevices().catch(() => [] as MediaDeviceInfo[])).filter(
+      d => d.kind === 'videoinput' && d.deviceId !== atual && /back|rear|tras|environment/i.test(d.label),
+    );
+    for (const d of deTras.slice(0, 4)) {
+      const outro = await md.getUserMedia({ video: { deviceId: { exact: d.deviceId }, ...HD } }).catch(() => null);
+      if (!outro) continue;
+      if (focaSozinha(outro)) {
+        fluxo.getTracks().forEach(t => t.stop());
+        fluxo = outro;
+        break;
+      }
+      outro.getTracks().forEach(t => t.stop());
+    }
+  }
+  const trilha = fluxo.getVideoTracks()[0], cap = capacidades(fluxo);
+  const ajuste: Record<string, unknown> = {};
+  if (cap.focusMode?.includes('continuous')) ajuste.focusMode = 'continuous';
+  if (cap.zoom) ajuste.zoom = Math.max(cap.zoom.min, Math.min(1, cap.zoom.max));
+  if (trilha && Object.keys(ajuste).length) await trilha.applyConstraints({ advanced: [ajuste as MediaTrackConstraintSet] }).catch(() => {});
+  return fluxo;
+}
 
 export function CameraLeitora({ tipos, aoLer }: { tipos: TipoDeCodigo[]; aoLer: (texto: string) => void }) {
   const video = useRef<HTMLVideoElement | null>(null);
@@ -48,7 +83,7 @@ export function CameraLeitora({ tipos, aoLer }: { tipos: TipoDeCodigo[]; aoLer: 
       const md = navigator.mediaDevices;
       if (!md?.getUserMedia || !cx) return;
       try {
-        fluxo = await md.getUserMedia({ video: HD }).catch(() => md.getUserMedia({ video: { facingMode: 'environment' } }));
+        fluxo = await abrirCamera(md);
       } catch {
         return;
       }
