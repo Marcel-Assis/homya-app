@@ -145,7 +145,7 @@ export const PARTES: Record<string, Parte> = {
     () =>
       supabase
         .from('purchases')
-        .select('id,purchased_on,store,total,item_count,priced_count,created_by,created_at,discount,cnpj,purchase_items(id,purchase_id,title,quantity,price,brand,ean,code)')
+        .select('id,purchased_on,store,total,item_count,priced_count,created_by,created_at,discount,cnpj,private,pocket,purchase_items(id,purchase_id,title,quantity,price,brand,ean,code)')
         .order('purchased_on', { ascending: false })
         .limit(80),
     brutas => ({
@@ -200,7 +200,7 @@ export const PARTES: Record<string, Parte> = {
     () =>
       supabase
         .from('expenses')
-        .select('id,user_id,title,amount,category,day,private,bill_id,created_at,split,split_parts,review')
+        .select('id,user_id,title,amount,category,day,private,pocket,bill_id,created_at,split,split_parts,review')
         .gte('day', somarMeses(mesChave(), -4))
         .order('day', { ascending: false })
         .limit(3000),
@@ -211,7 +211,7 @@ export const PARTES: Record<string, Parte> = {
     r => ({ rendas: r.map(x => ({ ...x, amount: Number(x.amount) })) }),
   ),
   extras: uma<Extra[]>(
-    () => supabase.from('income_extras').select('id,user_id,title,amount,currency,month,recurring,private,created_at').order('created_at', { ascending: false }).limit(2000),
+    () => supabase.from('income_extras').select('id,user_id,title,amount,currency,month,recurring,private,pocket,created_at').order('created_at', { ascending: false }).limit(2000),
     e => ({ extras: e.map(x => ({ ...x, amount: Number(x.amount), month: dia(x.month) })) }),
   ),
   aportes: uma<Aporte[]>(
