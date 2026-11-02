@@ -3,8 +3,9 @@
    O círculo tem área de toque de 44 px e, ao tocar, enche na hora com um pulinho (o item sai da lista logo depois). */
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import Animated, { type SharedValue, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
-import ReanimatedSwipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
+import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import { scheduleOnRN } from 'react-native-worklets';
 import { Check, ChevronRight, type LucideIcon } from 'lucide-react-native';
 
 import { cn } from '@/lib/cn';
@@ -59,30 +60,75 @@ export function LinhaItem(p: Props) {
 
 /* enquanto a linha desliza, soltar o dedo não abre o item (na web o toque chegaria ao nome) */
 const Arrastando = createContext<{ current: boolean } | null>(null);
-/* a linha que desliza: as ações aparecem à direita, cada uma com 76 px; tocar numa fecha a linha e faz a ação */
+const LARGURA_DA_ACAO = 76;
+/* o dedo anda 1,6 vez o que a linha anda, como no Lembretes */
+const ATRITO = 1.6;
+
+/* A linha que desliza: as ações aparecem à direita, cada uma com 76 px; tocar numa fecha a linha e faz a ação.
+   A rolagem da tela vem antes do arrastar para o lado (Gus 02/11: no celular, tocar numa tarefa e subir não rolava):
+   - o arrastar só começa depois de 16 px para o lado, e desiste se o dedo andar 10 px para cima ou para baixo antes;
+   - na web, o navegador continua rolando a partir da linha (touch-action: pan-y no próprio gesto; o ReanimatedSwipeable
+     da biblioteca perdia o pan-y na primeira atualização e a linha ficava com touch-action: none, sem rolar). */
 function Deslizar({ acoes, titulo, children }: { acoes: AcaoDaLinha[]; titulo: string; children: ReactNode }) {
-  const ref = useRef<SwipeableMethods>(null);
+  const largura = acoes.length * LARGURA_DA_ACAO;
+  const x = useSharedValue(0);
+  const inicio = useSharedValue(0);
+  const [aberta, setAberta] = useState(false);
   const arrastando = useRef(false);
-  const soltou = () => setTimeout(() => (arrastando.current = false), 250);
+  const comecou = () => (arrastando.current = true);
+  const soltou = (abriu: boolean) => {
+    setAberta(abriu);
+    setTimeout(() => (arrastando.current = false), 250);
+  };
+  const ir = (destino: number) => {
+    'worklet';
+    x.value = withTiming(destino, { duration: MOV.normal, easing: MOV.saida });
+  };
+  const fechar = () => {
+    ir(0);
+    setAberta(false);
+  };
+
+  const arrasto = usePanGesture({
+    activeOffsetX: [-16, 16],
+    failOffsetY: [-10, 10],
+    // @ts-expect-error a biblioteca aceita o touch-action no gesto, mas não o põe no tipo público (no GestureDetector ele se perdia)
+    touchAction: 'pan-y',
+    onActivate: () => {
+      'worklet';
+      inicio.value = x.value;
+      scheduleOnRN(comecou);
+    },
+    onUpdate: e => {
+      'worklet';
+      x.value = Math.min(0, Math.max(-largura, inicio.value + e.translationX / ATRITO));
+    },
+    onDeactivate: e => {
+      'worklet';
+      const estavaAberta = inicio.value < 0;
+      let abrir = estavaAberta ? x.value < -largura + 40 : x.value < -40;
+      if (e.velocityX < -500) abrir = true;
+      else if (e.velocityX > 500) abrir = false;
+      ir(abrir ? -largura : 0);
+      scheduleOnRN(soltou, abrir);
+    },
+  });
+
+  const segue = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+  /* as ações ficam escondidas até a linha começar a deslizar: paradas atrás da linha, o vermelho vazava no canto arredondado */
+  const mostra = useAnimatedStyle(() => ({ opacity: x.value < -0.5 ? 1 : 0 }));
+
   return (
     <Arrastando.Provider value={arrastando}>
-      <ReanimatedSwipeable
-        ref={ref}
-        onSwipeableOpenStartDrag={() => (arrastando.current = true)}
-        onSwipeableCloseStartDrag={() => (arrastando.current = true)}
-        onSwipeableWillOpen={soltou}
-        onSwipeableWillClose={soltou}
-        friction={1.6}
-        overshootRight={false}
-        rightThreshold={40}
-        renderRightActions={progresso => (
-          <Acoes progresso={progresso}>
+      <GestureDetector gesture={arrasto}>
+        <View className="overflow-hidden">
+          <Animated.View style={[{ position: 'absolute', top: 0, bottom: 0, right: 0, flexDirection: 'row' }, mostra]}>
             {acoes.map(a => (
               <Pressable
                 key={a.titulo}
                 accessibilityRole="button"
                 accessibilityLabel={`${a.titulo}: ${titulo}`}
-                onPress={() => (ref.current?.close(), a.aoTocar())}
+                onPress={() => (fechar(), a.aoTocar())}
                 className={cn('w-[76px] items-center justify-center gap-1', a.perigo ? 'bg-destructive' : 'bg-primary')}>
                 <Icone icone={a.icone} tamanho={20} cor={a.perigo ? 'destructive-foreground' : 'primary-foreground'} />
                 <Texto estilo="detalhe" className={a.perigo ? 'text-rotulo font-media text-destructive-foreground' : 'text-rotulo font-media text-primary-foreground'}>
@@ -90,18 +136,16 @@ function Deslizar({ acoes, titulo, children }: { acoes: AcaoDaLinha[]; titulo: s
                 </Texto>
               </Pressable>
             ))}
-          </Acoes>
-        )}>
-        <View className="bg-card">{children}</View>
-      </ReanimatedSwipeable>
+          </Animated.View>
+          <Animated.View style={segue}>
+            <View className="bg-card">{children}</View>
+            {/* aberta, tocar na linha só fecha (como no Lembretes), sem concluir nem abrir o item */}
+            {aberta ? <Pressable accessibilityLabel={`Fechar as ações: ${titulo}`} onPress={fechar} className="absolute inset-0" /> : null}
+          </Animated.View>
+        </View>
+      </GestureDetector>
     </Arrastando.Provider>
   );
-}
-
-/* as ações ficam escondidas até a linha começar a deslizar: paradas atrás da linha, o vermelho vazava no canto arredondado */
-function Acoes({ progresso, children }: { progresso: SharedValue<number>; children: ReactNode }) {
-  const estilo = useAnimatedStyle(() => ({ opacity: progresso.value > 0.01 ? 1 : 0 }));
-  return <Animated.View style={estilo} className="flex-row">{children}</Animated.View>;
 }
 
 function Corpo({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConcluir, rotuloConcluir, feito, riscado, aoDesmarcar, aoTocar, rotuloTocar, abreAntes, marca, seta, figura, controle, cor }: Props) {
