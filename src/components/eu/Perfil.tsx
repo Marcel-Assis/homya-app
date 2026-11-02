@@ -3,12 +3,12 @@
    abrir), as suas (tocar usa, com Desfazer), as próximas com "?" e só como liberar, e quantas ainda vêm na surpresa. Sem
    "Pontos e ranking", só a foto e o apelido. */
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Camera, Check, CircleCheck, Play, CircleUser, Flame, Gift, Image as ImageIcon, Lock, Sparkles, Star, Tag, Trophy, ChevronRight } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { Barra, Botao, Campo, FioDoAlto, Grupo, Icone, Janela, Linha, Texto, useAviso, Divisoria } from '@/components/ui';
+import { Barra, Botao, Campo, Escolha, FioDoAlto, Grupo, Icone, Janela, Linha, Texto, useAberta, useAviso, Divisoria } from '@/components/ui';
 import { useSessao } from '@/dados/sessao';
 import { useTrocarFoto } from '@/dados/foto';
 import { usePerfil } from '@/dados/perfil';
@@ -81,7 +81,7 @@ type Abrindo = null | 'abrindo' | { k: number; rar: string } | { erro: string };
 
 /* a página do perfil (app/(abas)/eu/perfil): você no alto, o que já fez na casa e, com pontos, o título e as bordas, cada um na
    sua página. Mudar a foto e o apelido é a janela do Editar, no alto. */
-export function PaginaPerfil() {
+export function PaginaPerfil({ aoEditar }: { aoEditar?: () => void } = {}) {
   const router = useRouter();
   const { casa } = useSessao();
   const { ctx, jogo } = usePerfil();
@@ -95,7 +95,10 @@ export function PaginaPerfil() {
   return (
     <>
       <View className="mb-6 items-center gap-2">
-        <Avatar nome={casa.display_name} tamanho={96} borda={jogo ? bordaDe(ctx, ctx.eu) : null} foto={fotoDe(ctx)} emoji={emojiDe(ctx)} />
+        {/* tocar na foto abre o Editar, como no contato do iPhone */}
+        <Pressable accessibilityRole="button" accessibilityLabel="Editar perfil: foto, emoji, borda e título" onPress={aoEditar} disabled={!aoEditar} className="active:opacity-80">
+          <Avatar nome={casa.display_name} tamanho={96} borda={jogo ? bordaDe(ctx, ctx.eu) : null} foto={fotoDe(ctx)} emoji={emojiDe(ctx)} />
+        </Pressable>
         <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
           {jogo ? `Nível ${L.n} · ${tituloDe(ctx, ctx.eu)}` : casa.name}
         </Texto>
@@ -126,12 +129,20 @@ export function PaginaPerfil() {
   );
 }
 
-/* Editar perfil: a foto e o apelido, numa janela (mudar uma coisa e sair); salva ao fechar, com Desfazer */
+/* Editar perfil (Gus 02/11: "não aparece nada pra personalizar além do nome"): tudo o que é seu numa janela só, com a prévia no
+   alto mudando junto: o apelido, a foto (escolher, tirar ou voltar à inicial), o emoji de quando não há foto (members.avatar, o
+   mesmo do PWA) e, com pontos, a borda (as suas, numa fileira que rola) e o título. Salva ao fechar, tudo com um Desfazer só;
+   a foto continua indo na hora (precisa de internet). */
 export function JanelaEditarPerfil({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
+  const router = useRouter();
   const { casa, mudarApelido } = useSessao();
-  const { ctx } = usePerfil();
+  const { ctx, jogo, salvarTituloBorda, trocarMembro } = usePerfil();
   const aviso = useAviso();
+  const { aberta: escolha, abrir } = useAberta();
   const [nome, setNome] = useState(casa?.display_name ?? '');
+  const [emoji, setEmoji] = useState<string | null>(ctx ? emojiDe(ctx) : null);
+  const [borda, setBorda] = useState<number | null>(ctx ? bordaDe(ctx, ctx.eu) : null);
+  const [titulo, setTitulo] = useState<string | null>(ctx ? tituloDe(ctx, ctx.eu) : null);
   const [erro, setErro] = useState<string | null>(null);
   const foto = useTrocarFoto();
   const [enviando, setEnviando] = useState(false);
@@ -149,37 +160,135 @@ export function JanelaEditarPerfil({ aberta, aoFechar }: { aberta: boolean; aoFe
     setFotoErro(null);
     const r = await foto.tirar();
     if ('erro' in r) setFotoErro(r.erro);
-    else aviso('Agora aparece a sua inicial');
+    else aviso(emoji ? 'Agora aparece o seu emoji' : 'Agora aparece a sua inicial');
   };
-  const antes = casa.display_name;
-  const fechar = () => {
+  const antes = { nome: casa.display_name, emoji: emojiDe(ctx), borda: bordaDe(ctx, ctx.eu), titulo: tituloDe(ctx, ctx.eu) };
+  /* a borda em uso vem primeiro, para ficar à vista sem rolar */
+  const seus = catalogo(ctx, ctx.eu)
+    .filter(b => b.on)
+    .sort((a, b) => Number(b.k === antes.borda) - Number(a.k === antes.borda));
+  const T = titulos(ctx, ctx.eu).filter(t => t.on);
+  /* fechar salva o que mudou, com um Desfazer só; ir às Bordas também salva antes */
+  const salvar = () => {
     const n = nome.trim();
-    if (!n) return setErro('Escreva como a casa te chama, com até 20 letras.');
-    if (n.length > 20) return setErro('Use até 20 letras: o apelido aparece no ranking e nas tarefas.');
+    if (!n) return setErro('Escreva como a casa te chama, com até 20 letras.'), false;
+    if (n.length > 20) return setErro('Use até 20 letras: o apelido aparece no ranking e nas tarefas.'), false;
     aoFechar();
-    if (n === antes) return;
-    mudarApelido(n);
-    aviso('Perfil salvo', { desfazer: () => mudarApelido(antes) });
+    const voltas: (() => void)[] = [];
+    if (n !== antes.nome) {
+      mudarApelido(n);
+      voltas.push(() => mudarApelido(antes.nome));
+    }
+    if (emoji !== antes.emoji) voltas.push(trocarMembro({ avatar: emoji }));
+    if (jogo && (borda !== antes.borda || titulo !== antes.titulo)) voltas.push(salvarTituloBorda(titulo ?? antes.titulo, borda ?? antes.borda));
+    if (voltas.length) aviso('Perfil salvo', { desfazer: () => voltas.forEach(v => v()) });
+    return true;
   };
   return (
-    <Janela aberta={aberta} titulo="Editar perfil" aoFechar={fechar} aoSalvar={fechar}>
-      <View className="mb-6 items-center">
-        <Avatar nome={nome || casa.display_name} tamanho={88} foto={foto.atual} emoji={emojiDe(ctx)} />
+    <Janela aberta={aberta} titulo="Editar perfil" aoFechar={salvar} aoSalvar={salvar}>
+      {/* a prévia: como a casa te vê (no ranking, nas tarefas e na Casa) */}
+      <View className="mb-6 items-center gap-1" accessibilityLiveRegion="polite">
+        <View className="mb-2">
+          <Avatar nome={nome || casa.display_name} tamanho={96} borda={jogo ? borda : null} foto={foto.atual} emoji={emoji} />
+        </View>
+        <Texto estilo="titulo" numberOfLines={1}>
+          {nome.trim() || casa.display_name}
+        </Texto>
+        {jogo && titulo ? (
+          <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
+            {titulo}
+          </Texto>
+        ) : null}
       </View>
-      {/* a foto: escolher, tirar com a câmera ou voltar à inicial (precisa de internet) */}
-      <Grupo nota={fotoErro ?? `Quem mora com você vê a sua foto. Sem foto, aparece ${emojiDe(ctx) ? 'o seu emoji' : 'a sua inicial'}.`}>
+      <Campo rotulo="Apelido" value={nome} onChangeText={t => (setNome(t), setErro(null))} maxLength={24} returnKeyType="done" erro={erro} />
+
+      {/* a foto: escolher, tirar com a câmera ou voltar ao emoji ou à inicial (precisa de internet) */}
+      <Grupo rotulo="Foto" nota={fotoErro ?? 'Quem mora com você vê a sua foto.'}>
         <Linha
           titulo={enviando ? 'Enviando a foto…' : foto.atual ? 'Trocar a foto' : 'Escolher uma foto'}
           icone={ImageIcon}
           aoTocar={enviando ? undefined : () => trocarFoto(false)}
         />
         <Linha titulo="Tirar uma foto" icone={Camera} aoTocar={enviando ? undefined : () => trocarFoto(true)} />
-        {foto.atual ? <Linha titulo={emojiDe(ctx) ? 'Usar o emoji' : 'Usar a inicial'} icone={CircleUser} aoTocar={enviando ? undefined : tirarFoto} /> : null}
+        {foto.atual ? <Linha titulo={emoji ? 'Usar o emoji' : 'Usar a inicial'} icone={CircleUser} aoTocar={enviando ? undefined : tirarFoto} /> : null}
       </Grupo>
-      <Campo rotulo="Apelido" value={nome} onChangeText={t => (setNome(t), setErro(null))} maxLength={24} returnKeyType="done" erro={erro} />
+
+      {/* sem foto: a inicial ou um emoji (John 🦊 e Jane 🌻 não viram dois "J") */}
+      <Grupo rotulo="Sem foto, aparece" nota={foto.atual ? 'Com foto, o emoji fica guardado para quando você tirar a foto.' : undefined}>
+        <View accessibilityRole="radiogroup" accessibilityLabel="Sem foto, aparece" className="flex-row flex-wrap px-2 py-2">
+          {[null, ...EMOJIS_DO_PERFIL].map(e => {
+            const on = e === emoji;
+            return (
+              <Pressable
+                key={e ?? 'inicial'}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: on }}
+                accessibilityLabel={e ?? 'A sua inicial'}
+                onPress={() => setEmoji(e)}
+                className="w-1/6 items-center py-1 active:opacity-70">
+                <View className={cn('h-12 w-12 items-center justify-center rounded-full border-2', on ? 'border-primary bg-secondary' : 'border-transparent')}>
+                  {e ? (
+                    <Texto className="text-[26px] leading-[34px]">{e}</Texto>
+                  ) : (
+                    <Texto estilo="botao" className={on ? 'text-secondary-foreground' : undefined}>
+                      {(nome.trim()[0] ?? casa.display_name[0] ?? '?').toUpperCase()}
+                    </Texto>
+                  )}
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
+      </Grupo>
+
+      {jogo ? (
+        <>
+          {/* a borda: as suas, numa fileira que rola; as que faltam e a surpresa ficam na página das Bordas */}
+          <Grupo
+            rotulo={`Borda · ${seus.length}`}
+            acao={{ titulo: 'Ver todas', rotulo: 'Ver todas as bordas e a surpresa do dia', aoTocar: () => salvar() && router.push('/eu/perfil/bordas') }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-1 px-2 py-2" accessibilityRole="radiogroup" accessibilityLabel="Borda">
+              {seus.map(b => {
+                const on = b.k === borda;
+                return (
+                  <Pressable
+                    key={b.k}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: on }}
+                    accessibilityLabel={b.nome}
+                    onPress={() => setBorda(b.k)}
+                    className="w-[76px] items-center gap-1.5 py-1 active:opacity-70">
+                    <Avatar nome={nome || casa.display_name} tamanho={48} borda={b.k} parado foto={foto.atual} emoji={emoji} />
+                    <View className="flex-row items-center gap-0.5">
+                      {on ? <Icone icone={Check} tamanho={12} cor="primary" /> : null}
+                      <Texto estilo="detalhe" className={cn('text-micro', on ? 'font-semi text-primary' : '')} numberOfLines={1}>
+                        {b.nome}
+                      </Texto>
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </Grupo>
+          <Grupo nota="O título aparece embaixo do seu nome, no ranking e na Casa.">
+            <Escolha
+              titulo="Título"
+              icone={Tag}
+              opcoes={T.map(t => [t.nome, t.nome] as [string, string])}
+              valor={titulo}
+              aoEscolher={t => (setTitulo(t), abrir('titulo'))}
+              aberta={escolha === 'titulo'}
+              aoAbrir={() => abrir('titulo')}
+            />
+          </Grupo>
+        </>
+      ) : null}
     </Janela>
   );
 }
+
+/* os emojis do perfil: bichos, plantas e coisas do dia a dia, sem rosto de gente (não diz gênero nem cor de pele) */
+export const EMOJIS_DO_PERFIL = ['🦊', '🐱', '🐶', '🐼', '🦁', '🐸', '🐙', '🦋', '🌻', '🌵', '🍀', '🍓', '⭐', '🔥', '🌈', '🎧', '⚽'];
 
 /* Título e Bordas, cada um na sua página: tocar já usa, com Desfazer */
 export function PaginaTitulo() {
