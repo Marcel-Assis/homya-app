@@ -7,6 +7,7 @@ import Constants from 'expo-constants';
 import * as Linking from 'expo-linking';
 import { usePathname } from 'expo-router';
 
+import { erroDeQuem } from './erros';
 import { solto, supabase } from './supabase';
 import { useSessao } from './sessao';
 import { abaDoPainel, agenteDoApp, deveEnviarErro, origemDoLink, plataformaDoApp, versaoDoApp } from './uso-regras';
@@ -93,6 +94,7 @@ export function useMedirUso() {
   uid = sessao?.user.id ?? null;
   casa = c?.id ?? null;
   useEffect(abriu, [sessao?.user.id]);
+  useEffect(() => erroDeQuem(sessao?.user.id ?? null), [sessao?.user.id]);
   const casaId = c?.id;
   useEffect(() => {
     if (uid && casaId) medir('tab', { tab: abaDoPainel(rota) });

@@ -1,6 +1,6 @@
 /* Quando uma tela quebra (o ErrorBoundary das abas, src/app/(abas)/_layout.tsx), no lugar da tela inteira em branco, sem menu
    e sem voltar (Gus 02/11): o pedaço que não veio por causa de uma versão nova recarrega sozinho, já na nova (dados/versaoNova);
-   qualquer outro erro mostra o que houve e duas saídas, tentar de novo e ir para o Hoje. O erro vai para o painel (client_errors). */
+   qualquer outro erro mostra o que houve e duas saídas, tentar de novo e ir para o Hoje. O erro vai para o painel (client_errors) e para o Sentry. */
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,6 +8,7 @@ import { router } from 'expo-router';
 import { RefreshCw, TriangleAlert } from 'lucide-react-native';
 
 import { Botao, Vazio } from '@/components/ui';
+import { mandarErro } from '@/dados/erros';
 import { registrarErro } from '@/dados/uso';
 import { enderecoAgora, faltouPedaco, recarregarNaVersaoNova } from '@/dados/versaoNova';
 
@@ -19,6 +20,7 @@ export function ErroDaTela({ error, retry }: { error: Error; retry: () => Promis
   const [alvo] = useState(enderecoAgora); // antes de o roteador trocar o endereço
   useEffect(() => {
     registrarErro(error?.message ?? error, `tela ${String(error?.stack || '').split('\n').slice(0, 2).join(' < ')}`);
+    if (!versao) mandarErro(error); // o pedaço da versão nova não é erro: recarrega sozinho
     if (versao) recarregarNaVersaoNova(alvo).then(foi => foi || setRecarregando(false));
   }, [error, versao, alvo]);
   const irParaHoje = () => {
