@@ -36,7 +36,7 @@ export function CartaoTarefas({ cor, largo }: { cor: Cor; largo?: boolean }) {
       tomDetalhe={R.atrasadas ? 'atrasado' : R.total && R.feitas === R.total ? 'feito' : 'suave'}
       pct={R.total ? R.feitas / R.total : 0}
       rotuloBarra={`${R.feitas} de ${R.total} tarefas feitas hoje`}
-      aoTocar={() => router.push('/tarefas')}
+      aoTocar={() => router.push({ pathname: '/tarefas', params: { de: 'eu', ver: String(Date.now()) } })}
       aria={`Suas tarefas de hoje: ${R.feitas} de ${R.total} feitas. ${detalhe}`}
     />
   );

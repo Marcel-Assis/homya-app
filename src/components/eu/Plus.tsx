@@ -49,13 +49,13 @@ export function useJanelaPlanos() {
 
 /* a seta do mês anterior (curadoria 01/11, aprovado pelo Gus): no Grátis, no primeiro mês que ele vê, a seta ganha o cadeado e
    abre os planos no toque, no lugar da linha "Meses anteriores no Homya Plus" que vinha antes do número que decide */
-export function SetaMesAnterior({ trancado, pode, aoTocar }: { trancado: boolean; pode: boolean; aoTocar: () => void }) {
+export function SetaMesAnterior({ trancado, pode, aoTocar, rotulo = 'Mês anterior' }: { trancado: boolean; pode: boolean; aoTocar: () => void; rotulo?: string }) {
   const [aberta, setAberta] = useState(false);
   return (
     <>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={trancado ? 'Meses anteriores no Homya Plus' : 'Mês anterior'}
+        accessibilityLabel={trancado ? 'Meses anteriores no Homya Plus' : rotulo}
         disabled={!trancado && !pode}
         onPress={() => (trancado ? setAberta(true) : aoTocar())}
         className="min-h-toque min-w-toque flex-row items-center justify-center">
