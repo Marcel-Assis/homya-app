@@ -4,7 +4,7 @@ import { Tela } from '@/components/ui/Tela';
 
 export default function Pagina() {
   return (
-    <Tela titulo="Bordas" voltar={['Perfil', '/eu/perfil']}>
+    <Tela titulo="Bordas e títulos" voltar={['Perfil', '/eu/perfil']}>
       <PaginaBordas />
     </Tela>
   );

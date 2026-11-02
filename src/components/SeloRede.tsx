@@ -4,7 +4,9 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { CloudOff, LogIn } from 'lucide-react-native';
 
-import { ouvirFila } from '@/dados/fila';
+import { ouvirFila, quandoRecusar } from '@/dados/fila';
+import { fraseDaRecusa } from '@/dados/fila-regras';
+import { useAviso } from './ui/Aviso';
 import { Icone } from './ui/Icone';
 import { Texto } from './ui/Texto';
 
@@ -23,4 +25,15 @@ export function SeloRede() {
       </Texto>
     </View>
   );
+}
+
+/* o banco recusou uma gravação (uma regra dele, como a borda que a casa ainda não ganhou): a tela volta ao que o banco tem
+   (a leitura relê a tabela) e o aviso diz por quê, em vez de a mudança sumir calada. Uma vez, na raiz (app/_layout.tsx). */
+export function AvisoDaRecusa() {
+  const aviso = useAviso();
+  useEffect(() => {
+    quandoRecusar((_op, msg) => aviso(fraseDaRecusa(msg)));
+    return () => quandoRecusar(() => {});
+  }, [aviso]);
+  return null;
 }
