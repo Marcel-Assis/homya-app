@@ -687,7 +687,7 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
         <Campo rotulo="Por que isso importa (opcional)" value={f.why ?? ''} onChangeText={t => mudar('why', t)} maxLength={140} placeholder="Para ter mais energia" />
       )}
 
-      {/* a cor do cartão no Eu (Gus 01/11), como as cores das listas no Lembretes: tocar de novo volta para a automática */}
+      {/* a cor do cartão em Pessoal (Gus 01/11), como as cores das listas no Lembretes: tocar de novo volta para a automática */}
       <Rotulo>Cor do cartão</Rotulo>
       <View className="mb-6 flex-row gap-1" accessibilityRole="radiogroup">
         {CORES_DO_HABITO.map(c => {

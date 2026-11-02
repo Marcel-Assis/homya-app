@@ -76,7 +76,7 @@ O que o Homya guarda está em `privacidade.html` (casa-em-dia). Para os question
 
 - Apple: nada é usado para rastrear (sem "App Tracking Transparency"); sem SDK de propaganda.
 - Google (Segurança dos dados): dados criptografados em trânsito: **sim**; a pessoa pode pedir para apagar: **sim**, no app
-  (Eu › Excluir cadastro) e pelo link acima; nada é compartilhado com terceiros (os serviços que processam em nosso nome não
+  (Seu perfil › Sua conta › Excluir cadastro) e pelo link acima; nada é compartilhado com terceiros (os serviços que processam em nosso nome não
   contam como compartilhamento: Supabase, Cloudflare, Expo).
 - Câmera: só para o código de barras, o QR da nota e, se a pessoa quiser, a foto de perfil (os textos de permissão estão no `app.json`).
 
@@ -85,14 +85,14 @@ O que o Homya guarda está em `privacidade.html` (casa-em-dia). Para os question
 - **Conta de teste** (as duas lojas pedem para entrar): crie no banco de produção um cadastro só para a revisão, com uma casa de
   exemplo (tarefas, lista, uma conta e um hábito), e ponha o e-mail e a senha só no campo da loja, nunca neste repositório.
 - **Nota para a revisão** (App Review Information › Notes):
-  `O Homya organiza tarefas, compras, contas e hábitos de uma pessoa e da casa onde ela mora. Use a conta de teste para ver uma casa com dados. Excluir o cadastro: aba Eu › Excluir cadastro. O app não tem compras dentro dele.`
+  `O Homya organiza tarefas, compras, contas e hábitos de uma pessoa e da casa onde ela mora. Use a conta de teste para ver uma casa com dados. Excluir o cadastro: aba Seu perfil › Sua conta › Excluir cadastro. O app não tem compras dentro dele.`
 - **Homya Plus**: enquanto `flags.planos` estiver desligado, não aparecem. A venda no app é pela compra dentro do app
   (RevenueCat sobre o StoreKit e o Play Billing; passos no `LEIA-ME.md`, "Assinatura pelas lojas"). Ao ligar, a nota para a
-  revisão troca a última frase por: `O Homya Plus é uma assinatura pela compra dentro do app (mensal ou anual), com 7 dias grátis; é de cada pessoa e vale em todas as casas dela (até 3); aba Eu › Homya Plus.`
+  revisão troca a última frase por: `O Homya Plus é uma assinatura pela compra dentro do app (mensal ou anual), com 7 dias grátis; é de cada pessoa e vale em todas as casas dela (até 3); Seu perfil › Homya Plus.`
   e na Apple as duas assinaturas sobem com um print da tela dos planos.
 
 ## Imagens
 
 - **Ícone**: 1024 × 1024 sem transparência (`assets/images/icon.png`); Google: 512 × 512 e a arte de destaque 1024 × 500.
 - **Prints**: iPhone 6,9" (1320 × 2868) e Android (1080 × 1920 ou maior), de 3 a 8 cada, claro, na ordem: Hoje com o Anotar,
-  Compras, Dinheiro, Eu (hábitos), a Casa. Tirar quando as telas das fases 3 a 5 forem aprovadas.
+  Compras, Dinheiro, Pessoal (hábitos), a Casa. Tirar quando as telas das fases 3 a 5 forem aprovadas.

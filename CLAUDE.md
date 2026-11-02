@@ -29,7 +29,7 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   brilho sobre o cartão e a trilha; a bolinha da chave é `primary-foreground`. Letra pequena nunca na cor do gráfico (use a bolinha da cor ao lado).
   `__tests__/tokens.test.ts` confere cada par; cor nova entra lá.
   Rótulo dentro da rosca: só o número grande; o nome vai na legenda. Menu de baixo (`MenuBrilho`, branco, com a borda fina em cima):
-  Metas · Eu · Hoje · Casa · Dinheiro (Gus, 30/10: o Hoje no meio e sempre a página inicial), com Compras dentro da Casa; o + flutua à direita, acima do menu,
+  Metas · Pessoal · Hoje · Casa · Dinheiro (Gus, 30/10: o Hoje no meio e sempre a página inicial; a aba Eu virou Pessoal em 02/11, com a rota `/eu` e as chaves `eu` mantidas), com Compras dentro da Casa; o + flutua à direita, acima do menu,
   abre o Criar (o campo de escrever e a grade com todas as opções, `GRUPOS_CRIAR`) e some ao rolar para baixo (`ui/rolagem.ts`), e ícones próprios no desenho do H (`IconeHomya`; o Hoje é o símbolo). Símbolo: o H com o corte sob a barra (`SIMBOLO_H` em `src/components/Logo.tsx`).
 - A opção escolhida do segmentado em lilás (`bg-primary`, sobre o trilho `bg-muted`); fichas escolhidas em tom suave (`bg-secondary`, borda `primary`); o filtro
   Seu · Da casa · Tudo em fichas pequenas (`FiltroFichas`). A chave ligada, o ícone da linha, a aba aberta e o foco seguem na cor da paleta.

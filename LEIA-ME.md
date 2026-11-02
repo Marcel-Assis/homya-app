@@ -71,7 +71,7 @@ O X esconde por 30 dias (7 no do ícone), neste aparelho. Regras em `src/dados/r
 - **Outras listas** (as fichas no alto de Compras: Mercado, Farmácia, Pet… e + para uma nova): sem carrinho nem verba; o
   círculo marca como comprado (com Desfazer), o item tem preço e link opcionais, o repetir (semanal ou mensal: o banco põe de
   volta na lista sozinho) e "Quem vê" (A casa | Só eu), que vale para a lista toda. Os comprados ficam recolhidos no fim.
-  As listas Só eu moram também no Eu, em **Minhas listas** (`/eu/listas`, `minhasListas`; Gus 31/10): a lista nova de lá já vem em
+  As listas Só eu moram também em Pessoal, em **Minhas listas** (`/eu/listas`, `minhasListas`; Gus 31/10): a lista nova de lá já vem em
   Só eu, e a página da lista volta para Minhas listas (`?de=eu`). Nome igual ao de uma lista com outro "Quem vê" pede outro nome,
   para o seu não se misturar com o da casa. O Mercado continua da casa (carrinho, verba e histórico de todos).
 - **Histórico e preços** (Compras › Últimas compras › Histórico e preços): as compras por mês, com o que saiu, e os Preços,
@@ -88,7 +88,7 @@ O X esconde por 30 dias (7 no do ícone), neste aparelho. Regras em `src/dados/r
   envia) põe um item por linha, com a quantidade; o que já está na lista e o que veio riscado ficam de fora (`linhasColadas` em
   `dados/regras/compras.ts`, `anotarColada` em `dados/compras.ts`). O Buscar no Homya (o campo do +) ganhou o resto do `BUSCA_FN`
   do PWA: Em casa, verba, nota fiscal, dividir a conta, acerto, guardar e quitar, faxina, remédio, Respirar, Sua semana, regras,
-  liga, convidar e o resto; o que mora numa janela abre direto nela (`?abrir=` em Compras, Tarefas, Casa e Eu; `?periodo=ano` nas Análises).
+  liga, convidar e o resto; o que mora numa janela abre direto nela (`?abrir=` em Compras, Tarefas, Casa e Pessoal; `?periodo=ano` nas Análises).
 - **Registrar compra (01/11):** atalho em Compras (`components/compras/Registrar.tsx`), uma janela para a compra que a pessoa já
   sabe quanto foi. Item por item: marca o que comprou na lista (o preço vem do último daquele mercado, `precosPorLoja`) e põe o que
   veio fora dela. Só o total: uma linha `TOTAL_DA_COMPRA` com o valor e, sem preço, os itens tirados da lista. A linha do total não é
@@ -126,7 +126,7 @@ As linhas da Casa que abrem uma página (`MaisDaCasa`, em `src/components/casa/M
 - **Anotações**: A casa | Só eu, busca, pastas, fixadas, "Vencem logo", modelos de um toque e arquivadas no fim. Na anotação:
   título, texto, lista com caixinhas, Quem vê, lembrete, Vence em, pasta e fixar; transforma em tarefa ou item de compra,
   envia uma cópia, arquiva e exclui com Desfazer. A de outra pessoa abre só para ler (`notes`).
-  A página mora na raiz (`/notas`, `/nota/[id]`): o Eu (o cartão Anotações, o primeiro depois da capa:
+  A página mora na raiz (`/notas`, `/nota/[id]`): a aba Pessoal (o cartão Anotações, o primeiro depois da capa:
   quantas são só suas e a mais importante agora, com o + da Nova anotação; `components/eu/CartaoNotas.tsx`) e a Casa abrem, e o voltar
   e a aba acesa seguem de onde a pessoa veio (`de`).
 - **Pontos e prêmios**: a liga do mês (`house_ranking`), a missão em dupla, a sequência e a loja de prêmios (`reward_shop`).
@@ -157,7 +157,7 @@ As linhas da Casa que abrem uma página (`MaisDaCasa`, em `src/components/casa/M
 
 - **Seu perfil** (`app/(abas)/voce.tsx`, Gus 30/10): abre pela sua foto, no alto de toda aba (`VoceTopo`), como o "Seu perfil" do PWA.
   Tem o cartão do perfil, Bordas, Homya Plus, Ajustes, Aparência, a ajuda e Sua conta. As páginas continuam em `/eu/...` e voltam para
-  ele; nenhuma acende a aba Eu, que fica só com o que é seu no dia a dia (hábitos, as suas anotações, Sua semana, Seu mês, Minhas listas, Respirar).
+  ele; nenhuma acende a aba Pessoal, que fica só com o que é seu no dia a dia (hábitos, as suas anotações, Sua semana, Seu mês, Minhas listas, Respirar).
 
 - **Ajuda** (Seu perfil › Ajuda): uma busca só, "Como faço…" (o caminho até lá e o Abrir) e as perguntas por assunto, que abrem na própria
   linha. Os textos são do app novo (os do PWA apontam para abas que aqui não existem) e moram em `src/dados/regras/ajuda.ts`; a busca
@@ -309,7 +309,7 @@ gasta o token, e o teste volta novo depois de cada envio.
 
 ## Como funciona: a prévia de cada seção (31/10)
 
-Na primeira vez que a pessoa abre **Eu, Casa, Dinheiro ou Compras**, abre uma página inteira "Como funciona" com 3 páginas
+Na primeira vez que a pessoa abre **Pessoal, Casa, Dinheiro ou Compras**, abre uma página inteira "Como funciona" com 3 páginas
 que deslizam para os lados (Continuar e Pular à vista). Cada página mostra um quadro "Exemplo" feito das peças de verdade
 (o cartão padrão, a capa, a linha de item) com dados de mentira, um título e uma frase; a última leva ao primeiro passo da
 seção ("Criar o primeiro hábito", "Adicionar a primeira conta", "Convidar quem mora com você") ou "Agora não".
@@ -331,7 +331,7 @@ mês que vem (não nasce atrasada) e a tela vai até o mês da primeira. Regras 
 
 ## Dieta nova em etapas (31/10)
 
-A dieta nova (Eu › Novo hábito › Dieta) vai em 5 passos dentro da própria janela (`CabecaDoPasso` e `PeDoPasso`, em `ui/Etapas.tsx`):
+A dieta nova (Pessoal › Novo hábito › Dieta) vai em 5 passos dentro da própria janela (`CabecaDoPasso` e `PeDoPasso`, em `ui/Etapas.tsx`):
 as refeições → os dias e quantas pessoas comem → o alvo de kcal (pode pular) → a compra e a verba (pode pular) → o que o anel mostra,
 e Começar. Continuar confere só até o passo de agora; o erro de um passo que já passou volta para ele (`passoDoErro`, `PASSOS_DIETA`
 em `regras/habitos/dieta.ts`). Editar continua numa página só. O Treino fica numa página: o modelo (AB, ABC…) já monta os treinos.
@@ -400,7 +400,7 @@ por vez, o repetido não entra) e liga "Aparece em Recompensas". A linha no Seu 
 - **Treino série a série** (Hevy, Strong): na janela do treino (`eu/Registrar.tsx`, regras em `regras/habitos/treino.ts`), cada série
   com peso e repetições e a última vez ao lado; o círculo marca a série e começa o descanso (60 s, 90 s ou 2 min, `cfg.rest`), que vibra
   no fim. Cada exercício é um registro do dia (`anotarExercicio`, pela nota `exercício|…`). A evolução mostra o maior peso de cada treino
-  e o recorde. Em Eu, o segundo hábito de Mover (o treino, quando há corrida) ganha cartão.
+  e o recorde. Em Pessoal, o segundo hábito de Mover (o treino, quando há corrida) ganha cartão.
 - **Hábitos e Tarefas se marcam** (kitTaskDone e goalTasksDone do PWA, `regras/habitos/tarefas.ts`): concluir "Treino de pernas"
   marca o dia do treino (registro `@id do treino` com 0), a tarefa de luta marca o treino do dia e o tempo do cronômetro de
   "Estudar Inglês" (ou do "Ciclo de estudos", na matéria da vez) vai para a matéria; desfazer tira. E o contrário: anotar hoje o
@@ -425,7 +425,7 @@ por vez, o repetido não entra) e liga "Aparece em Recompensas". A linha no Seu 
   a janela em horas e quando começou; o relógio no hábito conta e diz a que horas termina, e Encerrar grava as horas no dia
   (`jejumEncerrado`, `info = { s, e }`). O alvo é de dias na semana que bateram a janela (`diasBatidos`). Sempre Só eu.
 - **Pedido "Como foi sua semana?"**: no dia de marcar, o sino pede a nota da semana (`k: 'semana'` em `regras/pedidos.ts`) e abre a
-  janela da semana em Eu.
+  janela da semana em Pessoal.
 - **Pausar por uns dias** (SHEETS.away do PWA, v140): Seu perfil › Ajustes. Grava `set_away` (a sequência lê `perfil.pausas`) e pausa os seus
   hábitos ativos até a data (`PausarDias` em `eu/Ajustes.tsx`, regras `novaPausa`/`pausaDeAgora` em `regras/pontos.ts`).
 - **Editar Compras** (listaedit do PWA, as mesmas chaves em `telas.compras`): no fim do Mercado, esconde o dia do mercado, a verba na
@@ -495,9 +495,9 @@ por vez, o repetido não entra) e liga "Aparece em Recompensas". A linha no Seu 
   objetivo cria aparece pelo nome do objetivo, com "guardar" no detalhe; "Mover para [Hoje] [Amanhã]" logo abaixo da última atrasada, já com uma (Gus 01/11); a meta
   mais atrás do ritmo entra no fim de "Para hoje" com a próxima ação (`metaNoHoje`, uma só, fora da conta do Seu dia); com o dia leve
   (até 3 linhas), o Próximo passo fica logo abaixo do Seu dia.
-- **Telas:** o anel Hábitos do Eu mostra o número; em Dinheiro, o Plus mora no cadeado da seta do mês anterior (`SetaMesAnterior`) e o
+- **Telas:** o anel Hábitos de Pessoal mostra o número; em Dinheiro, o Plus mora no cadeado da seta do mês anterior (`SetaMesAnterior`) e o
   cartão do mês aberto diz "Previsto no mês" (o que já saiu fica em Gastos); sem o + flutuante em Compras, listas, Filmes e no Seu
-  perfil; o + abre o Criar com os blocos da seção primeiro (em Metas, metas e projetos; no Eu, hábitos, anotações e tarefas; na Casa,
+  perfil; o + abre o Criar com os blocos da seção primeiro (em Metas, metas e projetos; em Pessoal, hábitos, anotações e tarefas; na Casa,
   tarefas e compras; em Dinheiro, gastos e contas; no Hoje, tarefa, anotação e gasto); Metas sem a linha "Nova meta" quando já há metas; Tarefas e Compras vazias sem repetir a capa; a tarefa diz de que meta faz
   parte; na trilha da meta, tarefa, conta e marco sem "0%"; o erro do teste de robô só depois do primeiro toque em Entrar.
 - **Primeiros dias:** quem quer gastar menos no mercado começa com 5 itens comuns na lista (chave no resumo das boas-vindas); no dia
@@ -519,7 +519,7 @@ por vez, o repetido não entra) e liga "Aparece em Recompensas". A linha no Seu 
   Em casa, a ordem das seções e as últimas compras moram em Compras › Mercado da casa.
 - **Seu perfil:** Minhas casas no alto; a Aparência virou a primeira linha de Ajustes.
 - **Tarefas:** depois de Hoje e Amanhã, "Próximos dias" junta os 5 dias seguintes, com o dia no detalhe.
-- **Linhas "Novo X"** só com a lista vazia (Eu, Dinheiro, Guardar, Tarefas): com a lista cheia, o + basta.
+- **Linhas "Novo X"** só com a lista vazia (Pessoal, Dinheiro, Guardar, Tarefas): com a lista cheia, o + basta.
 - **Hábito:** a aba do dia se chama "Registrar". **Metas:** o cartão diz o estado ("35% adiantada"), o passo e "Pessoal · até mai/2027".
 
 ## Plano sem divisão, meses passados e outro dia no Hoje (01/11)

@@ -1,6 +1,6 @@
 /* Metas: as fontes que cada parte lê (hábitos, projetos, tarefas e os objetivos de Dinheiro), as metas que esta pessoa vê e as
    gravações. Criar pelo modelo grava a meta e cria cada parte nova na aba dela (o objetivo em Dinheiro, o projeto em Tarefas,
-   o hábito em Eu), tudo pela fila e com um Desfazer só; o que já existe só fica ligado. */
+   o hábito em Pessoal), tudo pela fila e com um Desfazer só; o que já existe só fica ligado. */
 import { useCallback, useMemo } from 'react';
 
 import { diasEntre, hojeStr, somarDias } from '@/lib/datas';
@@ -150,7 +150,7 @@ export function useGravarMeta() {
       const kind = d.kind!;
       if (kind === 'diet' && !r?.habito) {
         const { g, desfazer } = criar(r?.dieta ? ({ ...r.dieta, title: t } as Parameters<typeof criar>[0]) : dietaDaMeta(t), null);
-        return g ? { parte: { k: 'habito', id: g.id, ...base }, desfazer, onde: 'Eu' } : null;
+        return g ? { parte: { k: 'habito', id: g.id, ...base }, desfazer, onde: 'Pessoal' } : null;
       }
       const titulo = r?.habito?.title?.trim() || t;
       let m = r?.habito
@@ -171,7 +171,7 @@ export function useGravarMeta() {
           : null;
       /* o nome da parte acompanha o do hábito que a pessoa escreveu ("Parar de fumar"); a parte que lê outra medida fica com o dela */
       const nomeParte = r?.habito && !p.junto ? titulo.slice(0, 60) : t;
-      return { parte: { k: 'habito', id: g.id, ...base, t: nomeParte }, desfazer: () => (A?.desfazer(), desfazer()), onde: 'Eu' };
+      return { parte: { k: 'habito', id: g.id, ...base, t: nomeParte }, desfazer: () => (A?.desfazer(), desfazer()), onde: 'Pessoal' };
     },
     [criar, salvarObjetivo, sozinho, criarTarefa, porNaAgenda],
   );

@@ -165,7 +165,7 @@ test('o que se cria para cada parte nova e o que se confere antes', () => {
 test('a meta continua depois de reler o banco', () => {
   const lidos = ['meta', 'steps', 'habit', 'number', 'save', 'debt'].map(kind => ({ kind }));
   expect(lidos.filter(vaiEmHabitos).map(g => g.kind)).toEqual(['meta', 'steps', 'habit', 'number']);
-  expect(ehHabito({ kind: 'meta' })).toBe(false); // e não aparece como hábito no Eu
+  expect(ehHabito({ kind: 'meta' })).toBe(false); // e não aparece como hábito em Pessoal
 });
 
 /* ---------- curadoria 31/10: cada parte com a medida do assunto ---------- */

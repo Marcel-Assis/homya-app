@@ -19,7 +19,7 @@ export default function MinhasListas() {
   const abrir = (l: string) => router.navigate({ pathname: '/compras/lista/[k]', params: { k: l, de: 'eu' } });
   const sozinho = dados.membros.length < 2;
   return (
-    <Tela titulo="Minhas listas" voltar={['Eu', '/eu']} aba="eu">
+    <Tela titulo="Minhas listas" voltar={['Pessoal', '/eu']} aba="eu">
       {listas.length ? (
         <Grupo
           rotulo="Só você vê"
