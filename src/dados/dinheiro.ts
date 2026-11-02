@@ -795,7 +795,41 @@ export function useDinheiro() {
     [eu, casaId, mudar, dados.contas, dados.pagamentos, dados.pagamentosGuardar, dados.lancamentos],
   );
 
+  /* renomear um bolso (novo = o nome) ou excluí-lo (novo = '': tudo dele volta para o Pessoal). O bolso mora em cada item,
+     então muda item por item, pela fila: os gastos e as entradas da pessoa e as contas que ela criou. O Desfazer devolve cada um */
+  const mudarBolso = useCallback(
+    (velho: string, novo: string) => {
+      if (!eu || !casaId) return () => {};
+      const pocket = novo ? novo.trim().slice(0, 30) : null;
+      const doBolso = (x: { private?: boolean | null; pocket?: string | null }) => !!x.private && (x.pocket || '') === velho;
+      const gs = dados.gastos.filter(x => x.user_id === eu && doBolso(x)),
+        cs = dados.contas.filter(c => (!c.created_by || c.created_by === eu) && doBolso(c)),
+        xs = dados.extras.filter(x => x.user_id === eu && doBolso(x));
+      const ids = { g: new Set(gs.map(x => x.id)), c: new Set(cs.map(x => x.id)), x: new Set(xs.map(x => x.id)) };
+      const por = (p: string | null) =>
+        mudar(d => ({
+          ...d,
+          gastos: d.gastos.map(x => (ids.g.has(x.id) ? { ...x, pocket: p } : x)),
+          contas: d.contas.map(x => (ids.c.has(x.id) ? { ...x, pocket: p } : x)),
+          extras: d.extras.map(x => (ids.x.has(x.id) ? { ...x, pocket: p } : x)),
+        }));
+      const gravar = (p: string | null) => {
+        gs.forEach(x => gravarLinha('expenses', { id: x.id }, { patch: { pocket: p } }, casaId));
+        cs.forEach(x => gravarLinha('bills', { id: x.id }, { patch: { pocket: p } }, casaId));
+        xs.forEach(x => gravarLinha('income_extras', { id: x.id }, { patch: { pocket: p } }, casaId));
+      };
+      por(pocket);
+      gravar(pocket);
+      return () => {
+        por(velho);
+        gravar(velho);
+      };
+    },
+    [eu, casaId, mudar, dados.gastos, dados.contas, dados.extras],
+  );
+
   return {
+    mudarBolso,
     pagarMes,
     despagar,
     salvarConta,

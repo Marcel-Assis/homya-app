@@ -49,7 +49,7 @@ export type DadosDinheiro = {
 };
 
 /* ---------- bolsos: de qual bolso é o gasto, a conta ou a entrada ----------
-   Casa (private falso: a casa vê), Pessoal (private, sem pocket) e os que a pessoa cria, como Empresa ou Ajuda da família
+   Casa (private falso: a casa vê), Pessoal (private, sem pocket) e os que a pessoa cria, como Empresa ou Viagem
    (private com pocket: só ela vê). O bolso fica no próprio item (pocket, v172); a lista dos bolsos é a dos que a pessoa usa. */
 export const BOLSO_CASA = 'casa';
 export const BOLSO_PESSOAL = '';
@@ -564,4 +564,12 @@ export function sobraAberta(d: DadosDinheiro, T: ReturnType<typeof totalDoMes>, 
     soma(null, 'sai', T.mercado + M.gastos + M.carro);
   }
   return { partes, contasGastos, poe, soVoce, previsao: T.est, usadas, porMoeda };
+}
+
+/* Análises › Por bolso (Tudo): quanto saiu em cada bolso no mês. Casa pela vista Casa; Pessoal e os criados pelo recorte
+   deles; a soma dá o que saiu no Tudo (o "só eu" dos outros moradores o banco não entrega) */
+export function porBolso(d: DadosDinheiro, k: string, eu: string, hoje: string) {
+  const casa = totalDoMes(d, k, eu, hoje, 'casa').saiu;
+  const out = [{ b: BOLSO_CASA, nome: 'Casa', v: casa }, ...[BOLSO_PESSOAL, ...bolsosDe(d, eu)].map(b => ({ b, nome: nomeDoBolso(b), v: totalDoMes(dadosDoBolso(d, b, eu), k, eu, hoje).saiu }))];
+  return out.filter(x => x.v > 0.004).sort((a, b) => b.v - a.v);
 }

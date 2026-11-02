@@ -18,6 +18,7 @@ import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar
 import { abrindo, Atalhos, Barra, Botao, Cartao, Cartoes, BotaoOrdenar, CaixaDoIcone, Capa, Fichas, FiltroFichas, Grupo, Icone, IconeTile, Linha, LinhaChave, LinhaItem, ListaOrdenar, SetaQueGira, Texto, TituloComAcao, Troca, useAviso, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { JanelaSobra } from '@/components/dinheiro/Sobra';
+import { useFiltroDeBolso } from '@/components/dinheiro/Bolso';
 import { assinaturasNosGastos } from '@/dados/regras/assinaturas';
 import { nomeNoPlano } from '@/components/dinheiro/Plano';
 import { iconeDoTipo } from '@/components/dinheiro/tipos';
@@ -27,7 +28,7 @@ import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { useOrdem } from '@/dados/ordem';
 import { carroDe, valorDoItem, type ItemCarro } from '@/dados/regras/carro';
-import { aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, fixoEm, linhaDaConta, MOEDAS, paga, pagaNumToque, pagasDoMes, quemDeve, totalDoMes, bolsosDe, dadosDoBolso, marcaDoBolso, semBolsosCriados, BOLSO_PESSOAL, type Extra, type Valor, type Vista } from '@/dados/regras/dinheiro';
+import { aPagarDoMes, atrasadas, ehDividida, emReal, faltaPagar, fixoEm, linhaDaConta, MOEDAS, paga, pagaNumToque, pagasDoMes, quemDeve, totalDoMes, marcaDoBolso, type Extra, type Valor, type Vista } from '@/dados/regras/dinheiro';
 import { limiteEstado, limiteTxt, planoDoMes } from '@/dados/regras/plano';
 import { textoVenceu, type Conta, type Pagamento } from '@/dados/regras/hoje';
 import { brl, diasNoMes, hojeStr, mesChave, nomeMes, somarDias, somarMeses } from '@/lib/datas';
@@ -79,36 +80,14 @@ export default function Dinheiro() {
   const [carroItem, setCarroItem] = useState<ItemCarro | null>(null);
   const [objetivo, setObjetivo] = useState<{ id: string } | { novo: true } | null>(null);
   const [acerto, setAcerto] = useState<{ id: string; copiou: boolean } | null>(null);
-  const [vistaSel, setVista] = useState<Vista>('eu');
-  // o bolso aberto (Pessoal = '', ou um criado, como Empresa); null = a vista de sempre
-  const [bolsoSel, setBolso] = useState<string | null>(null);
   const [entrada, setEntrada] = useState<{ x: Extra | null } | null>(null);
   const [ordenando, setOrdenando] = useState(false);
   const ordem = useOrdem('bills');
   const varios = dados.membros.length > 1;
   const euU = eu ?? '';
-  // os bolsos: morando sozinho(a), Casa e Pessoal; com outra pessoa, o Seu e o Da casa já separam, e os bolsos criados vêm depois
-  const bolsos = useMemo(() => bolsosDe(d0, euU), [d0, euU]);
-  const temPessoal = !varios && (d0.gastos.some(x => x.private) || d0.contas.some(c => !!c.private) || d0.extras.some(x => x.private));
-  const bolso = bolsoSel != null && (bolsoSel === BOLSO_PESSOAL ? !varios : bolsos.includes(bolsoSel)) ? bolsoSel : null;
-  const vista: Vista = bolso != null ? 'tudo' : varios || vistaSel !== 'eu' ? vistaSel : 'tudo';
-  // em Pessoal (morando junto), os bolsos criados ficam de fora: cada um tem a sua ficha
-  // a renda do Pessoal (sozinho/a): a que sobra depois da Casa no mês aberto
-  const livre = useMemo(() => (bolso === BOLSO_PESSOAL ? totalDoMes(d0, k, euU, hoje, 'casa').sobra : undefined), [bolso, d0, k, euU, hoje]);
-  const d = useMemo(() => (bolso != null ? dadosDoBolso(d0, bolso, euU, livre) : vista === 'eu' && bolsos.length ? semBolsosCriados(d0) : d0), [d0, bolso, euU, livre, vista, bolsos.length]);
-  // Pessoal · Casa · os bolsos criados · Tudo (morando sozinho(a), Pessoal só aparece depois do primeiro item pessoal)
-  const filtros: [string, string][] = [
-    ...(varios ? [['eu', 'Pessoal'] as [string, string]] : temPessoal || bolsos.length ? [['b:', 'Pessoal'] as [string, string]] : []),
-    ['casa', 'Casa'],
-    ...bolsos.map((b): [string, string] => [`b:${b}`, b]),
-    ['tudo', 'Tudo'],
-  ];
-  const filtro = bolso != null ? `b:${bolso}` : vista;
-  const mudarFiltro = (v: string) => {
-    if (v.startsWith('b:')) setBolso(v.slice(2));
-    else (setBolso(null), setVista(v as Vista));
-    setAcerto(null);
-  };
+  // o filtro dos bolsos (Pessoal · Casa · os criados · Tudo), o mesmo das Análises
+  const { d, vista, bolso, filtros, filtro, mudar: mudarBolsoAberto } = useFiltroDeBolso(d0, euU, varios, k, hoje, 'eu');
+  const mudarFiltro = (v: string) => (mudarBolsoAberto(v), setAcerto(null));
   const eus = dados.membros.find(m => m.user_id === eu),
     dep = eus?.role === 'dependent';
 
@@ -401,9 +380,10 @@ export default function Dinheiro() {
         <Atalhos
           rotulo="Ver mais do mês"
           itens={[
-            { icone: ChartColumn, titulo: 'Análises', aoTocar: () => router.navigate({ pathname: '/analises', params: { k, vista } }) },
+            { icone: ChartColumn, titulo: 'Análises', aoTocar: () => router.navigate({ pathname: '/analises', params: { k, vista, ...(bolso != null ? { bolso } : {}) } }) },
             { icone: FileText, titulo: 'Extrato', aoTocar: () => abrirGastos(M.renda > 0 ? 'entrou' : undefined) },
             { icone: PieChart, titulo: 'Plano', aoTocar: () => router.navigate({ pathname: '/plano', params: { k, vista } }) },
+            { icone: Wallet, titulo: 'Bolsos', aoTocar: () => router.navigate('/dinheiro/bolsos') },
           ]}
         />
 
@@ -468,7 +448,7 @@ export default function Dinheiro() {
               icone={House}
               detalhe={M.parteCasa.poe ? 'o que você põe na casa' : 'o que você pagou'}
               valor={brl(M.parteCasa.v)}
-              aoTocar={() => setVista('tudo')}
+              aoTocar={() => mudarBolsoAberto('tudo')}
               rotuloAcessivel={`Sua parte da casa: ${brl(M.parteCasa.v)}, ver as contas da casa`}
             />
           </Grupo>
