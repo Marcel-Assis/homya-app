@@ -49,6 +49,7 @@ O X esconde por 30 dias (7 no do ícone), neste aparelho. Regras em `src/dados/r
   No Grátis (com os planos ligados), a tarefa e o gasto que passam do limite (30 tarefas por fazer, 60 gastos no mês) aparecem com
   "Fica de fora: limite do Grátis" e não são gravados; se nada cabe, abre o Homya Plus com a frase do limite (`foraDoLimite`).
   As regras ficam em `src/dados/regras/anotar.ts` (testadas em `__tests__/anotar.test.ts`).
+  O que se repete (Gus, 02/11): no Grátis, até 3 contas e 3 tarefas se repetem sozinhas, 3 hábitos ativos e 1 lista além da do mercado. Passado o limite, a conta nova entra só no mês dela e a tarefa, uma vez (no Anotar a linha já diz "Só este mês (Grátis)"); tocar em repetir abre o Homya Plus. Quem cadastra de novo uma conta do mês passado vê "No Homya Plus, ela se repete sozinha" no aviso, com Ver o Plus. O que já se repete continua.
 - **Sino**: "Para você responder" (votações e convites chegam com a Casa) e "Na casa hoje", o que as outras pessoas fizeram;
   um ponto acende quando há novidade que você não viu.
 - **Dados** (`src/dados/dados.tsx`): abre com a cópia do aparelho, relê do banco ao abrir, ao voltar para o app, quando
@@ -362,6 +363,12 @@ ontem e a troca confere o saldo; o app só mostra (`dados/moedas.ts`, `regras/mo
 Seu perfil › Só para o admin › Benefícios (`/eu/beneficios`, v171): cria o item, cola os códigos do parceiro (um por linha, até 500
 por vez, o repetido não entra) e liga "Aparece em Recompensas". A linha no Seu perfil acende com
 `MOEDAS_LIGADAS`, depois da v170 aplicada.
+
+## Concluir com retorno (02/11)
+Marcar algo feito agora dá retorno na hora, para dar vontade de concluir mais: o círculo estoura (um anel e faíscas na cor da paleta),
+o celular vibra de leve e a linha fica riscada por meio segundo antes de sair, como no Lembretes. O anel do Seu dia, no alto do Hoje,
+dá um pulinho quando enche. A última tarefa do dia fecha o dia: caem confetes e aparece o cartão "Dia fechado", com uma vibração de sucesso;
+o Desfazer continua no aviso. Com "reduzir movimento" ligado no aparelho, nada se mexe. A vibração usa o `expo-haptics` (entra num build novo das lojas).
 
 ## Pastas
 

@@ -8,7 +8,8 @@ import { Check, ChevronRight, Circle, Users } from 'lucide-react-native';
 
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { usePerfil } from '@/dados/perfil';
-import { fraseDoLimite } from '@/dados/regras/planos';
+import { fraseDoLimite, limite, usado } from '@/dados/regras/planos';
+import { useJanelaPlanos } from '@/components/eu/Plus';
 import { IconeComodo } from '@/components/casa/IconeComodo';
 import { Botao, Escolha, Grupo, Icone, Janela, LinhaChave, Texto, useAberta, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
@@ -56,9 +57,15 @@ function PaginaDaIdeia({ x, aoFechar }: { x: Ideia; aoFechar: () => void }) {
   const [quem, setQuem] = useState<'r' | 'q' | 'v'>(varios ? 'r' : 'v');
   const n = Object.keys(on).length;
   const marcar = (id: string, d: number | null) => setOn(o => (d == null || d < 0 ? Object.fromEntries(Object.entries(o).filter(([k]) => k !== id)) : { ...o, [id]: d }));
+  /* no Grátis, até 3 tarefas que se repetem (Gus, 02/11): as ideias que se repetem e passam disso abrem o Plus */
+  const { ligados, plano } = usePerfil();
+  const planos = useJanelaPlanos();
   const adicionar = () => {
     if (!eu || !n) return;
-    const desfazer = criarLinhas(tarefasDaIdeia(x, on, hoje, quem, dados.membros.map(m => m.user_id), eu));
+    const linhas = tarefasDaIdeia(x, on, hoje, quem, dados.membros.map(m => m.user_id), eu);
+    const repetem = linhas.filter(l => l.recurrence_days).length;
+    if (repetem && repetem > limite('rotinas', ligados, plano) - usado('rotinas', eu, dados, hoje)) return planos.abrir(fraseDoLimite('rotinas'));
+    const desfazer = criarLinhas(linhas);
     if (!desfazer) return;
     aoFechar();
     aviso(n > 1 ? `${n} tarefas adicionadas` : 'Tarefa adicionada', { desfazer });
@@ -103,12 +110,15 @@ function PaginaDaIdeia({ x, aoFechar }: { x: Ideia; aoFechar: () => void }) {
         </Grupo>
       ) : null}
       <Botao titulo={n > 1 ? `Adicionar ${n} tarefas` : 'Adicionar tarefa'} disabled={!n} onPress={adicionar} />
+      {planos.janela}
     </>
   );
 }
 
 function Lista({ aoFechar, aoAbrir }: { aoFechar: () => void; aoAbrir: (x: Ideia) => void }) {
-  const { dados } = useDados();
+  const { dados, eu } = useDados();
+  const { ligados, plano } = usePerfil();
+  const planos = useJanelaPlanos();
   const { criarLinhas } = useTarefas();
   const aviso = useAviso();
   const [sel, setSel] = useState<string[]>([]);
@@ -116,6 +126,8 @@ function Lista({ aoFechar, aoAbrir }: { aoFechar: () => void; aoAbrir: (x: Ideia
   const grupos = COMODOS_PADRAO.map(c => ({ c, casa: comodoDaIdeia(c.id, comodos), xs: IDEIAS.filter(x => x.comodo === c.id) })).filter(g => g.xs.length);
   const adicionar = () => {
     const cols = IDEIAS.filter(x => sel.includes(x.id)).map(x => tarefaDaIdeia(x, comodoDaIdeia(x.comodo, comodos)?.id ?? null, hojeStr()));
+    const repetem = cols.filter(c => c.recurrence_days).length;
+    if (eu && repetem && repetem > limite('rotinas', ligados, plano) - usado('rotinas', eu, dados, hojeStr())) return planos.abrir(fraseDoLimite('rotinas'));
     const desfazer = criarLinhas(cols);
     if (!desfazer) return;
     aoFechar();
@@ -161,6 +173,7 @@ function Lista({ aoFechar, aoAbrir }: { aoFechar: () => void; aoAbrir: (x: Ideia
         </Grupo>
       ))}
       <Botao titulo={sel.length ? `Adicionar ${sel.length === 1 ? '1 tarefa' : `${sel.length} tarefas`}` : 'Escolha as tarefas'} disabled={!sel.length} onPress={adicionar} />
+      {planos.janela}
     </>
   );
 }

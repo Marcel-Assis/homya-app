@@ -17,7 +17,7 @@ import {
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { AvisoProvider, BarraDoTeclado } from '@/components/ui';
+import { AvisoProvider, BarraDoTeclado, ComemorarProvider } from '@/components/ui';
 import { useConviteDoLink } from '@/dados/conviteLink';
 import { SessaoProvider, useSessao } from '@/dados/sessao';
 import { marcar } from '@/dados/abertura';
@@ -75,7 +75,9 @@ export default function Raiz() {
         <TemaProvider>
           <SessaoProvider>
             <AvisoProvider>
-              <Portao />
+              <ComemorarProvider>
+                <Portao />
+              </ComemorarProvider>
             </AvisoProvider>
           </SessaoProvider>
         </TemaProvider>
