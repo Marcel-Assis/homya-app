@@ -42,7 +42,7 @@ export function ResumoDaCasa({ ctx, nome, comLiga }: { ctx: CtxCasa; nome: strin
             valor={nomeDaLiga(D!.league)}
             palavra
             detalhe={lugar}
-            simbolo={<Escudo liga={D!.league} tamanho={20} />}
+            simbolo={<Escudo liga={D!.league} tamanho={24} />}
             aoTocar={() => router.navigate({ pathname: '/casa/pontos', params: { aba: 'liga' } })}
             aria={`Liga ${nomeDaLiga(D!.league)}, ${lugar}. Tocar para ver a liga`}
           />
@@ -62,7 +62,7 @@ export function ResumoDaCasa({ ctx, nome, comLiga }: { ctx: CtxCasa; nome: strin
 
 /* uma metade do resumo: o rótulo em maiúsculas, o número e uma linha de detalhe (com o escudo antes, na liga).
    O nome da liga é uma palavra, não um número: vai no tamanho de título, para Esmeralda, Ametista e Obsidiana caberem inteiros
-   até no Fold dobrado (344 px; Gus 04/11: "o nome do ranking está cortado no card"); o escudo desce para a linha do lugar. */
+   até no Fold dobrado (344 px; Gus 04/11: "o nome do ranking está cortado no card"); o escudo desce para a linha do lugar, com 24 px para manter a coroa de louros (Gus 04/11). */
 function Metade({ rotulo, valor, detalhe, atrasado, simbolo, palavra, aoTocar, aria }: { rotulo: string; valor: string; detalhe: string; atrasado?: boolean; simbolo?: ReactNode; palavra?: boolean; aoTocar?: () => void; aria?: string }) {
   const corpo = (
     <>
