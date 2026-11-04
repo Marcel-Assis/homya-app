@@ -2,8 +2,8 @@
 // No Workers Builds: comando de build `npm run build:web` (o expo export e os source maps para o Sentry, scripts/sourcemaps-sentry.js),
 // as variáveis EXPO_PUBLIC_* do .env (as públicas) e o segredo SENTRY_AUTH_TOKEN;
 // o deploy publica a pasta dist. Qualquer endereço que não é arquivo abre o index.html (o roteador do app decide a tela).
-// O Node do build fica no 22 pelo .node-version, o mesmo do CI: no 24 (o padrão novo do Cloudflare, 04/11) o expo export
-// quebrava com "EMFILE: too many open files" ao ler os ícones do lucide.
+// O Node do build fica no 22 pelo .node-version, o mesmo do CI. O "EMFILE: too many open files" do build (04/11) é o limite
+// de arquivos abertos do Cloudflare: o metro.config.js lê no máximo 256 arquivos por vez.
 // O bloco "previews" deixa cada PR ganhar um endereço de prévia (npx wrangler preview).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
