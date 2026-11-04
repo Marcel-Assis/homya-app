@@ -110,7 +110,7 @@ export function diaEscolhido(d: DadosDoDia, eu: string, dia: string, hoje: strin
       c,
       mes: k,
       titulo: c.title,
-      valor: c.amount != null && !c.variable ? Number(c.amount) : null,
+      valor: c.amount != null ? Number(c.amount) : null, // na que varia, o valor de costume
     }));
   return { passou, feitos: [], itens, contas };
 }

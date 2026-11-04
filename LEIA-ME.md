@@ -575,3 +575,14 @@ No navegador funciona igual: telas, animações (Reanimated) e gestos. Não tem:
 anúncios, avaliar na loja e trocar o ícone (essas linhas nem aparecem).
 O Plus no navegador fica escondido e liberado para todos (Gus, 01/11): sem compra pelo site, o homya.app serve de teste do Plus
 (`planoNoAparelho` em `src/dados/regras/planos.ts`).
+
+## Dinheiro: contas atrasadas e a que varia (04/11, como Mobills, Organizze, Monarch e Copilot)
+- **A atrasada acompanha até ser paga:** a conta que venceu sem pagar aparece em "De outubro" (ou "De meses anteriores"), no alto
+  de Dinheiro, em todo mês do atual em diante, e no Hoje, até 12 meses para trás (`atrasadas` com o mês aberto, `MESES_ATRASADA`).
+  Antes, só no mês atual e até 3 meses. Continua valendo só nos meses em que a casa já marcava contas e depois do cadastro da conta.
+- **Deixar no mês dela:** "Deixar em outubro sem pagar" na janela de pagar, ou deslizar a linha da atrasada ("Deixar em out"):
+  o lançamento do mês fica com `left_unpaid` (v176) e a conta para de seguir; no mês dela continua sem pagar. "Voltar a lembrar desta
+  conta" desfaz. Pagar depois também vale.
+- **O valor de costume fica:** a conta que varia guarda o valor escrito ao cadastrar (`bills.amount`) e o usa como estimativa ("~")
+  até anotar o valor do mês ou pagar; sem ele, o do mês anterior. A página da conta mostra "cerca de R$ X".
+- Pagar pelo Hoje um mês que já tinha o valor anotado agora muda esse lançamento, em vez de gravar outro (`bill_id` e `month` são únicos).
