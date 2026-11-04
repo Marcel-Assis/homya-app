@@ -145,7 +145,7 @@ export const gastoNoCartao = (x: Gasto, contas: Conta[]) => !!x.bill_id && conta
 
 export type Valor = { v: number; est: boolean; nada?: boolean; fatura?: number; moeda?: boolean };
 /* o valor do mês (billAmt): o anotado ou pago; a fatura do cartão; o fixo (em dólar ou euro, pela cotação); nas que variam,
-   o do mês anterior como estimativa */
+   o valor de costume que a pessoa escreveu, senão o do mês anterior, como estimativa (Gus 04/11: o valor escrito fica) */
 export function valorDoMes(c: ContaDin, k: string, ps: Pagamento[], gs: Gasto[], hoje: string, q: Cotacao | null = null): Valor {
   const e = pagamentoDe(c, k, ps);
   if (e) return { v: Number(e.amount), est: false };
@@ -159,6 +159,7 @@ export function valorDoMes(c: ContaDin, k: string, ps: Pagamento[], gs: Gasto[],
     const x = emReal(fixoEm(c, k), c.currency, q);
     return { v: x ?? 0, est: x != null, nada: x == null, moeda: true };
   }
+  if (c.amount != null) return { v: Number(c.amount), est: true };
   const ant = pagamentoDe(c, mesAntes(c, k), ps);
   return ant ? { v: Number(ant.amount), est: true } : { v: 0, est: true, nada: true };
 }

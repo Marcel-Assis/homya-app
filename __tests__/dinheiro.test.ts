@@ -22,6 +22,11 @@ test('o valor do mês: o pago, o fixo, e na que varia o do mês anterior como es
   expect(valorDoMes(luz, OUT, [pg('luz', OUT, 190)], [], H)).toEqual({ v: 190, est: false });
   expect(valorDoMes(luz, OUT, [], [], H).nada).toBe(true);
   expect(valorDoMes(conta('usd', { currency: 'USD' }), OUT, [], [], H).nada).toBe(true);
+  // a que varia com o valor de costume escrito: ele fica como estimativa até a pessoa anotar ou pagar (Gus 04/11)
+  const agua = conta('agua', { variable: true, amount: 80 });
+  expect(valorDoMes(agua, OUT, [], [], H)).toEqual({ v: 80, est: true });
+  expect(valorDoMes(agua, OUT, [pg('agua', SET, 95)], [], H)).toEqual({ v: 80, est: true });
+  expect(valorDoMes(agua, OUT, [pg('agua', OUT, 92)], [], H)).toEqual({ v: 92, est: false });
 });
 
 test('mudar o valor fixo guarda o antigo nos meses sem pagamento', () => {

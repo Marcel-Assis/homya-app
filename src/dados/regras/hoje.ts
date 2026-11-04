@@ -175,9 +175,9 @@ function contasDoDia(d: Dados, eu: string, hoje: string) {
       if (k !== agora && c.created_at && venc < diaLocal(c.created_at)) continue; // venceu antes de existir no Homya
       if (c.assigned_to && c.assigned_to !== eu && !c.private && d.membros.some(m => m.user_id === c.assigned_to)) continue; // outra pessoa paga
       const atrasada = venc < hoje;
-      /* a que varia (luz, água): o valor do mês anterior como estimativa, como em Dinheiro (o "~" na frente) */
+      /* a que varia (luz, água): o valor de costume, senão o do mês anterior, como estimativa, como em Dinheiro (o "~" na frente) */
       const ant = !pg && c.variable ? pagamentoDe(c, somarMeses(k, c.yearly ? -12 : -1), d.pagamentos) : null;
-      const total = pg ? Number(pg.amount) : c.amount != null && !c.variable ? Number(c.amount) : ant ? Number(ant.amount) : null;
+      const total = pg ? Number(pg.amount) : c.amount != null ? Number(c.amount) : ant ? Number(ant.amount) : null;
       /* a dividida mostra a sua parte (o que falta dela); a sua parte já paga sai do seu Hoje (hojeBills do PWA) */
       const sr = ehDividida(c) && d.membros.length > 1 && total != null && !c.currency ? partesDaConta(c, k, total, { partes: d.partes ?? [], membros: d.membros, cotacao: null }) : null;
       const minha = sr?.linhas.find(r => r.u === eu);

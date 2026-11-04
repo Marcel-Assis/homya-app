@@ -155,7 +155,7 @@ export function useDinheiro() {
         title: f.titulo,
         private: f.soEu,
         ...(f.bolso !== undefined ? { pocket: f.soEu && f.bolso ? f.bolso : null } : {}),
-        amount: f.varia && f.repete !== 'p' ? null : f.valor,
+        amount: f.valor, // na que varia, o valor de costume (se a pessoa escreveu) fica como estimativa
         variable: f.repete === 'p' ? false : f.varia,
         due_day: f.dia,
         recurring: f.repete !== '0',
@@ -209,7 +209,7 @@ export function useDinheiro() {
         title: f.titulo,
         private: f.soEu,
         ...(f.bolso !== undefined ? { pocket: f.soEu && f.bolso ? f.bolso : null } : {}),
-        amount: f.varia && f.repete !== 'p' ? null : f.valor,
+        amount: f.valor, // na que varia, o valor de costume (se a pessoa escreveu) fica como estimativa
         variable: f.repete === 'p' ? false : f.varia,
         due_day: f.dia,
         recurring: f.repete !== '0',

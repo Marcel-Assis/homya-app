@@ -264,7 +264,7 @@ function FormDaConta({
     if (conta) {
       const igual =
         f.titulo === conta.title &&
-        (f.varia ? null : f.valor) === (conta.variable ? null : conta.amount) &&
+        (f.valor ?? null) === (conta.amount ?? null) &&
         f.varia === !!conta.variable &&
         f.dia === conta.due_day &&
         f.repete === repeteDe(conta) &&
@@ -597,8 +597,8 @@ function Pagar({ c, k, aoFechar, aoAbrirConta }: { c: Conta; k: string; aoFechar
   const p = pagamentoDe(c, k, d.pagamentos),
     ant = pagamentoDe(c, mesAntes(c, k), d.pagamentos);
   const a = valorDoMes(c, k, d.pagamentos, d.gastos, hojeStr(), d.cotacao);
-  // o pago; o fixo (em dólar ou euro, já em reais pela cotação do dia); na que varia, nada (o do mês anterior fica embaixo, com "Usar")
-  const inicial = p ? Number(p.amount) : !a.nada && !c.variable && c.amount != null ? a.v : null;
+  // o pago; o fixo (em dólar ou euro, já em reais pela cotação do dia); na que varia, o valor de costume, se houver (o do mês anterior fica embaixo, com "Usar")
+  const inicial = p ? Number(p.amount) : !a.nada && c.amount != null ? a.v : null;
   const [valor, setValor] = useState(escrito(inicial));
   const [erro, setErro] = useState<string | null>(null);
   const { eu } = useDados();
