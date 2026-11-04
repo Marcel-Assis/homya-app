@@ -475,6 +475,17 @@ export function DadosProvider({ children }: { children: ReactNode }) {
   const pagar = useCallback(
     (i: Extract<ItemHoje, { tipo: 'conta' }>) => {
       if (!eu || !casaId || i.valor == null) return () => {};
+      /* o mês já tem um lançamento sem pagar (o valor anotado, ou deixado no mês): ele vira o pago (bill_id e month são únicos) */
+      const antes = dados.pagamentos.find(x => x.bill_id === i.c.id && String(x.month).slice(0, 10) === i.mes);
+      if (antes) {
+        const row = { amount: i.valor, paid: true, paid_by: eu, paid_on: hojeStr() };
+        mudar(d => ({ ...d, pagamentos: d.pagamentos.map(x => (x.id === antes.id ? { ...x, ...row } : x)) }));
+        gravarLinha('bill_payments', { id: antes.id }, { patch: row }, casaId);
+        return () => {
+          mudar(d => ({ ...d, pagamentos: d.pagamentos.map(x => (x.id === antes.id ? antes : x)) }));
+          gravarLinha('bill_payments', { id: antes.id }, { patch: { amount: antes.amount, paid: antes.paid, paid_by: antes.paid_by, paid_on: antes.paid_on } }, casaId);
+        };
+      }
       const p: Pagamento = { id: novoId(), bill_id: i.c.id, month: i.mes, amount: i.valor, paid: true, paid_by: eu, paid_on: hojeStr() };
       mudar(d => ({ ...d, pagamentos: [...d.pagamentos, p] }));
       gravarLinha(
@@ -488,7 +499,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
         gravarLinha('bill_payments', { id: p.id }, { del: true }, casaId);
       };
     },
-    [eu, casaId, mudar],
+    [eu, casaId, mudar, dados.pagamentos],
   );
 
   /* o que o Anotar entendeu, cada parte na tabela dela; o que já existe não é gravado de novo */

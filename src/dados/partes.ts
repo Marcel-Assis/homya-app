@@ -110,12 +110,12 @@ export const PARTES: Record<string, Parte> = {
     () => supabase.from('bills').select('*').order('due_day'),
     b => ({ contas: b.map(x => ({ ...x, amount: num(x.amount) })) }),
   ),
-  /* uma consulta só para os dois: Dinheiro usa os 4 últimos meses; a Harmonia, 12 meses com a data em que foram marcados */
+  /* uma consulta só para os dois: Dinheiro usa os mesmos 12 meses (as atrasadas); a Harmonia, 12 meses com a data em que foram marcados */
   pagamentos: uma<(Pagamento & { created_at: string | null })[]>(
-    () => supabase.from('bill_payments').select('id,bill_id,month,amount,paid,paid_by,paid_on,created_at').gte('month', somarMeses(mesChave(), -12)).limit(5000),
+    () => supabase.from('bill_payments').select('id,bill_id,month,amount,paid,paid_by,paid_on,left_unpaid,created_at').gte('month', somarMeses(mesChave(), -12)).limit(5000),
     p => {
       const todos = p.map(x => ({ ...x, amount: Number(x.amount), month: dia(x.month) }));
-      const mes0 = somarMeses(mesChave(), -4);
+      const mes0 = somarMeses(mesChave(), -12); // as atrasadas acompanham até 12 meses
       return { pagamentosHarmonia: todos, pagamentos: todos.filter(x => x.month >= mes0).map(({ created_at: _, ...x }) => x as Pagamento) };
     },
   ),

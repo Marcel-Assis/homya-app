@@ -60,7 +60,7 @@ import {
   PaginaDividirGasto,
   type FormDivisao,
 } from './Dividir';
-import type { Conta } from '@/dados/regras/hoje';
+import { deixada, type Conta } from '@/dados/regras/hoje';
 import { limiteDoTipo, limiteTxt, PARTES, parteDoTipo, semPlano, TIPOS_CONTA, tipoDaConta, type Parte } from '@/dados/regras/plano';
 import { brl, curto, deYmd, diasNoMes, hojeStr, mesChave, nomeMes, somarDias, semEmoji, somarMeses } from '@/lib/datas';
 
@@ -592,7 +592,7 @@ export function JanelaPagar({ alvo, aoFechar, aoAbrirConta }: { alvo: { c: Conta
 
 function Pagar({ c, k, aoFechar, aoAbrirConta }: { c: Conta; k: string; aoFechar: () => void; aoAbrirConta: (c: Conta) => void }) {
   const d = useDadosDinheiro();
-  const { pagarMes, despagar } = useDinheiro();
+  const { pagarMes, despagar, deixarMes } = useDinheiro();
   const aviso = useAviso();
   const p = pagamentoDe(c, k, d.pagamentos),
     ant = pagamentoDe(c, mesAntes(c, k), d.pagamentos);
@@ -611,6 +611,7 @@ function Pagar({ c, k, aoFechar, aoAbrirConta }: { c: Conta; k: string; aoFechar
   const dias = [...new Set([hoje, somarDias(hoje, -1), somarDias(hoje, -2), ...(venc < hoje ? [venc] : []), ...(p?.paid_on ? [p.paid_on] : [])])].sort().reverse();
   const nomeDia = (x: string) => (x === hoje ? 'Hoje' : x === somarDias(hoje, -1) ? 'Ontem' : x === somarDias(hoje, -2) ? 'Anteontem' : `${curto(x)}${x === venc ? ' (vencimento)' : ''}`);
   const varios = d.membros.length > 1 && !c.private;
+  const nomeDoMes = `${nomeMes(k)}${k.slice(0, 4) !== hoje.slice(0, 4) ? ` de ${k.slice(0, 4)}` : ''}`;
   const nomeAnt = `${nomeMes(mesAntes(c, k))}${c.yearly ? ` de ${mesAntes(c, k).slice(0, 4)}` : ''}`;
 
   if (ehDividida(c) && d.membros.length > 1) return <PagarDividida c={c} k={k} total={a.v} aoFechar={aoFechar} aoAbrirConta={aoAbrirConta} />;
@@ -691,6 +692,31 @@ function Pagar({ c, k, aoFechar, aoAbrirConta }: { c: Conta; k: string; aoFechar
       ) : null}
       <Botao titulo={paga(p) ? 'Salvar' : 'Pagar'} onPress={() => gravar(true)} />
       {!paga(p) && c.variable ? <Botao titulo="Só anotar o valor (ainda não paguei)" tipo="texto" className="mt-2" onPress={() => gravar(false)} /> : null}
+      {/* a atrasada acompanha nos meses seguintes até ser paga; "Deixar em outubro" a deixa no mês dela, sem pagar (Gus 04/11) */}
+      {!paga(p) && venc < hoje && !deixada(p) ? (
+        <Botao
+          titulo={`Deixar em ${nomeDoMes} sem pagar`}
+          tipo="texto"
+          className="mt-2"
+          onPress={() => {
+            const desfazer = deixarMes(c, k, a.nada ? 0 : a.v);
+            aoFechar();
+            aviso(`${c.title} fica em ${nomeDoMes}, sem pagar, e não aparece mais como atrasada`, { desfazer });
+          }}
+        />
+      ) : null}
+      {deixada(p) ? (
+        <Botao
+          titulo="Voltar a lembrar desta conta"
+          tipo="texto"
+          className="mt-2"
+          onPress={() => {
+            const desfazer = deixarMes(c, k, 0, false);
+            aoFechar();
+            aviso(`${c.title} de ${nomeDoMes} volta a aparecer como atrasada`, { desfazer });
+          }}
+        />
+      ) : null}
       {p ? (
         <Botao
           titulo={paga(p) ? 'Desfazer o pagamento' : 'Apagar o valor anotado'}
