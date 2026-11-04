@@ -47,6 +47,8 @@ export type Progresso = {
   falta: string;
   log: Vez[];
   periodo?: boolean;
+  /* o período do alvo quando ele é da semana ou do mês (o ritmo do "em dia" no anel do Pessoal) */
+  per?: 'week' | 'month';
   /* o anel próprio de um pronto (a dieta mostra as refeições de hoje) */
   anel?: { pct: number; rotulo: string; aria: string };
 };

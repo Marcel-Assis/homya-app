@@ -54,6 +54,7 @@ export function progresso(g: Habito, c: Ctx): Progresso {
       de: `${fmt(A)} ${GPER[per][1]}`,
       log,
       periodo: true,
+      per: per === 'week' || per === 'month' ? per : undefined,
       falta:
         resta <= 0
           ? 'feito!'
@@ -106,6 +107,19 @@ export const pedeHoje = (g: Habito, c: Ctx) => g.status === 'active' && podeMarc
 export function noAlvo(g: Habito, c: Ctx) {
   const P = progresso(g, c);
   return P.pct >= 1 || (!(P.alvo > 0) && !pedeHoje(g, c));
+}
+
+/* em dia (o anel Hábitos do Pessoal, Gus 04/11): no alvo, ou no ritmo para bater o alvo da semana ou do mês até o fim dele.
+   O ritmo conta os dias que já passaram, sem hoje (hoje ainda dá tempo): na segunda tudo começa em dia, e na quarta a corrida de
+   10 km na semana está em dia com 2,9 km. Antes contava só o que já tinha batido, e quem estava adiantado via "0 de 1". */
+export function emDia(g: Habito, c: Ctx) {
+  if (noAlvo(g, c)) return true;
+  const P = progresso(g, c);
+  if (!P.per || !(P.alvo > 0)) return false;
+  const de = inicio(P.per, c.hoje),
+    total = diasEntre(de, proximo(P.per, de)),
+    passados = diasEntre(de, c.hoje);
+  return P.cur >= (P.alvo * passados) / total;
 }
 
 /* ordem: o que falta no período, o mais perto de bater, o prazo mais próximo (goalsForHome) */
