@@ -132,6 +132,34 @@ export function useDinheiro() {
     [eu, casaId, mudar, dados.pagamentos],
   );
 
+  /* deixar o mês sem pagar ("Deixar em outubro", Gus 04/11): a conta fica no mês dela como não paga e para de seguir como
+     atrasada nos meses seguintes; deixar = false volta a lembrar. valor: o que o mês já mostrava (o lançamento precisa de um) */
+  const deixarMes = useCallback(
+    (c: Conta, k: string, valor: number, deixar = true) => {
+      if (!eu || !casaId) return () => {};
+      const antes = pagamentoDe(c, k, dados.pagamentos);
+      if (antes) {
+        if (antes.paid !== false) return () => {};
+        mudar(d => ({ ...d, pagamentos: d.pagamentos.map(p => (p.id === antes.id ? { ...p, left_unpaid: deixar } : p)) }));
+        gravarLinha('bill_payments', { id: antes.id }, { patch: { left_unpaid: deixar } }, casaId);
+        return () => {
+          mudar(d => ({ ...d, pagamentos: d.pagamentos.map(p => (p.id === antes.id ? antes : p)) }));
+          gravarLinha('bill_payments', { id: antes.id }, { patch: { left_unpaid: !!antes.left_unpaid } }, casaId);
+        };
+      }
+      if (!deixar) return () => {};
+      const row = { bill_id: c.id, month: k, amount: Math.max(0, centavos(valor)), paid: false, paid_by: null, paid_on: null, left_unpaid: true };
+      const p: Pagamento = { id: novoId(), ...row };
+      mudar(d => ({ ...d, pagamentos: [...d.pagamentos, p] }));
+      gravarLinha('bill_payments', { id: p.id }, { ins: { household_id: casaId, ...row } }, casaId);
+      return () => {
+        mudar(d => ({ ...d, pagamentos: d.pagamentos.filter(x => x.id !== p.id) }));
+        gravarLinha('bill_payments', { id: p.id }, { del: true }, casaId);
+      };
+    },
+    [eu, casaId, mudar, dados.pagamentos],
+  );
+
   /* desfazer o pagamento de um mês (o círculo da conta paga) */
   const despagar = useCallback(
     (p: Pagamento) => {
@@ -155,7 +183,7 @@ export function useDinheiro() {
         title: f.titulo,
         private: f.soEu,
         ...(f.bolso !== undefined ? { pocket: f.soEu && f.bolso ? f.bolso : null } : {}),
-        amount: f.varia && f.repete !== 'p' ? null : f.valor,
+        amount: f.valor, // na que varia, o valor de costume (se a pessoa escreveu) fica como estimativa
         variable: f.repete === 'p' ? false : f.varia,
         due_day: f.dia,
         recurring: f.repete !== '0',
@@ -209,7 +237,7 @@ export function useDinheiro() {
         title: f.titulo,
         private: f.soEu,
         ...(f.bolso !== undefined ? { pocket: f.soEu && f.bolso ? f.bolso : null } : {}),
-        amount: f.varia && f.repete !== 'p' ? null : f.valor,
+        amount: f.valor, // na que varia, o valor de costume (se a pessoa escreveu) fica como estimativa
         variable: f.repete === 'p' ? false : f.varia,
         due_day: f.dia,
         recurring: f.repete !== '0',
@@ -834,6 +862,7 @@ export function useDinheiro() {
   return {
     mudarBolso,
     pagarMes,
+    deixarMes,
     despagar,
     salvarConta,
     tirarConta,

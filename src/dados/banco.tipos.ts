@@ -178,6 +178,7 @@ export type Database = {
           created_by: string | null
           household_id: string
           id: string
+          left_unpaid: boolean
           month: string
           paid: boolean
           paid_by: string | null
@@ -191,6 +192,7 @@ export type Database = {
           created_by?: string | null
           household_id: string
           id?: string
+          left_unpaid?: boolean
           month: string
           paid?: boolean
           paid_by?: string | null
@@ -204,6 +206,7 @@ export type Database = {
           created_by?: string | null
           household_id?: string
           id?: string
+          left_unpaid?: boolean
           month?: string
           paid?: boolean
           paid_by?: string | null

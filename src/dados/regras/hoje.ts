@@ -77,7 +77,8 @@ export type Conta = {
   pay_code?: string | null;
   remind_also?: string[] | null;
 };
-export type Pagamento = { id: string; bill_id: string; month: string; amount: number; paid: boolean | null; paid_by: string | null; paid_on: string | null };
+/* left_unpaid (v176): a pessoa deixou o mês sem pagar ("Deixar em outubro"): a conta fica no mês dela, sem seguir como atrasada */
+export type Pagamento = { id: string; bill_id: string; month: string; amount: number; paid: boolean | null; paid_by: string | null; paid_on: string | null; left_unpaid?: boolean | null };
 export type Compromisso = {
   id: string;
   title: string;
@@ -137,6 +138,10 @@ export const ehMinha = (t: { assigned_to: string | null }, eu: string, membros: 
   !t.assigned_to || t.assigned_to === eu || !membros.some(m => m.user_id === t.assigned_to);
 
 const paga = (p?: Pagamento) => !!p && p.paid !== false;
+/* o mês que a pessoa deixou sem pagar: não segue como atrasada (Dinheiro, Hoje, widgets) */
+export const deixada = (p?: Pagamento) => !!p && p.paid === false && !!p.left_unpaid;
+/* até quantos meses para trás a atrasada acompanha (Gus 04/11: até ser paga ou deixada no mês dela) */
+export const MESES_ATRASADA = 12;
 const pagamentoDe = (c: Conta, k: string, ps: Pagamento[]) => ps.find(p => p.bill_id === c.id && String(p.month).slice(0, 10) === k);
 export const vencimento = (c: Conta, k: string) => `${k.slice(0, 8)}${String(Math.min(c.due_day, diasNoMes(k))).padStart(2, '0')}`;
 const parcela = (c: Conta, k: string) => {
@@ -160,10 +165,11 @@ export function contaNoMes(c: Conta, k: string, ps: Pagamento[]) {
 /* pagar num toque só quando o valor é certo (fixo, em reais, sem divisão); o resto abre a janela de pagar (fase do Dinheiro) */
 const ehSimples = (c: Conta) => !c.variable && c.amount != null && !c.currency && !(c.split && Array.isArray(c.split.parts) && c.split.parts.length > 1);
 
-/* as contas que vencem até hoje e não foram pagas: as deste mês e as dos 3 meses antes (só nos meses em que a casa já marcava contas) */
+/* as contas que vencem até hoje e não foram pagas: as deste mês e as dos 12 meses antes (só nos meses em que a casa já marcava contas),
+   menos as que a pessoa deixou no mês dela */
 function contasDoDia(d: Dados, eu: string, hoje: string) {
   const agora = mesChave(deYmd(hoje));
-  const meses = [3, 2, 1].map(i => somarMeses(agora, -i)).filter(k => d.pagamentos.some(p => String(p.month).slice(0, 10) === k));
+  const meses = Array.from({ length: MESES_ATRASADA }, (_, i) => somarMeses(agora, i - MESES_ATRASADA)).filter(k => d.pagamentos.some(p => String(p.month).slice(0, 10) === k));
   const out: Extract<ItemHoje, { tipo: 'conta' }>[] = [];
   for (const k of [...meses, agora])
     for (const c of d.contas) {
@@ -171,13 +177,13 @@ function contasDoDia(d: Dados, eu: string, hoje: string) {
       if (!contaNoMes(c, k, d.pagamentos)) continue;
       const pg = pagamentoDe(c, k, d.pagamentos),
         venc = vencimento(c, k);
-      if (paga(pg) || venc > hoje) continue;
+      if (paga(pg) || deixada(pg) || venc > hoje) continue;
       if (k !== agora && c.created_at && venc < diaLocal(c.created_at)) continue; // venceu antes de existir no Homya
       if (c.assigned_to && c.assigned_to !== eu && !c.private && d.membros.some(m => m.user_id === c.assigned_to)) continue; // outra pessoa paga
       const atrasada = venc < hoje;
-      /* a que varia (luz, água): o valor do mês anterior como estimativa, como em Dinheiro (o "~" na frente) */
+      /* a que varia (luz, água): o valor de costume, senão o do mês anterior, como estimativa, como em Dinheiro (o "~" na frente) */
       const ant = !pg && c.variable ? pagamentoDe(c, somarMeses(k, c.yearly ? -12 : -1), d.pagamentos) : null;
-      const total = pg ? Number(pg.amount) : c.amount != null && !c.variable ? Number(c.amount) : ant ? Number(ant.amount) : null;
+      const total = pg ? Number(pg.amount) : c.amount != null ? Number(c.amount) : ant ? Number(ant.amount) : null;
       /* a dividida mostra a sua parte (o que falta dela); a sua parte já paga sai do seu Hoje (hojeBills do PWA) */
       const sr = ehDividida(c) && d.membros.length > 1 && total != null && !c.currency ? partesDaConta(c, k, total, { partes: d.partes ?? [], membros: d.membros, cotacao: null }) : null;
       const minha = sr?.linhas.find(r => r.u === eu);

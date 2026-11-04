@@ -11,7 +11,7 @@ import { Pressable, View } from 'react-native';
 import { COR_DO_ASSUNTO } from '@/tema/tokens';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
-import { ArrowUpRight, Car, Layers, ListChecks, ChartColumn, Check, ChevronRight, Coins, FileText, House, PieChart, PiggyBank, Plus, Receipt, Repeat, ShoppingBag, ShoppingCart, Target, Trash2, Wallet, X, FilePlus, type LucideIcon } from 'lucide-react-native';
+import { ArrowUpRight, Car, Layers, ListChecks, ChartColumn, Check, ChevronRight, Coins, FileText, House, PieChart, PiggyBank, Plus, Receipt, Repeat, ShoppingBag, ShoppingCart, Target, Trash2, Wallet, CalendarX, X, FilePlus, type LucideIcon } from 'lucide-react-native';
 
 import { GrupoGuardar, JanelaObjetivo } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
@@ -68,7 +68,7 @@ const ICONES_DO_DINHEIRO: Record<AtalhoDoDinheiro, LucideIcon> = {
 export default function Dinheiro() {
   const { dados, eu, carregando, casaId } = useDados();
   const d0 = useDadosDinheiro();
-  const { pagarMes, despagar, acertar, dividirMercado, tirarConta } = useDinheiro();
+  const { pagarMes, despagar, acertar, dividirMercado, tirarConta, deixarMes } = useDinheiro();
   const aviso = useAviso();
   const router = useRouter();
   const hoje = hojeStr(),
@@ -124,7 +124,8 @@ export default function Dinheiro() {
 
   const T = useMemo(() => totalDoMes(d, k, euU, hoje, vista), [d, k, euU, hoje, vista]);
   const M = T.M;
-  const velhas = useMemo(() => (k === agora ? atrasadas(d, hoje, euU, vista) : []), [d, k, agora, hoje, euU, vista]);
+  // as atrasadas de meses antes do aberto seguem em todo mês do atual em diante, até serem pagas ou deixadas (Gus 04/11)
+  const velhas = useMemo(() => (k >= agora ? atrasadas(d, hoje, euU, vista, k) : []), [d, k, agora, hoje, euU, vista]);
   // a ordem que a pessoa escolheu (arrastando em "Ordenar"); sem ordem, a do vencimento
   const abertas0 = useMemo(() => aPagarDoMes(d, M, euU, hoje), [d, M, euU, hoje]);
   const { ordenar } = ordem;
@@ -193,6 +194,19 @@ export default function Dinheiro() {
           dep || x.c.category === 'Guardar'
             ? undefined
             : [
+                /* a atrasada de outro mês: deixar no mês dela, sem pagar, para de seguir (Gus 04/11) */
+                ...(x.k !== k && !x.p
+                  ? [
+                      {
+                        titulo: `Deixar em ${nomeMes(x.k).slice(0, 3)}`,
+                        icone: CalendarX,
+                        aoTocar: () => {
+                          const desfazer = deixarMes(x.c, x.k, x.a.nada ? 0 : x.a.v);
+                          aviso(`${x.c.title} fica em ${nomeMes(x.k)}, sem pagar, e não aparece mais como atrasada`, { desfazer });
+                        },
+                      },
+                    ]
+                  : []),
                 {
                   titulo: 'Excluir',
                   icone: Trash2,

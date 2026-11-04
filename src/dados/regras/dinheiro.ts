@@ -6,7 +6,7 @@
 import { deYmd, diaLocal, diasNoMes, mesChave, somarDias, somarMeses } from '@/lib/datas';
 import { carroNoMes, carroVence, valorDoItem, type Abastecimento, type Carro, type ItemCarro } from './carro';
 import { lerValor, type Compra } from './compras';
-import { contaNoMes, textoVenceu, vencimento, type Conta, type Membro, type Pagamento } from './hoje';
+import { contaNoMes, deixada, MESES_ATRASADA, textoVenceu, vencimento, type Conta, type Membro, type Pagamento } from './hoje';
 import { centavos, ehDividida, emReal, MOEDAS, partesDaConta, partesPagas } from './partes';
 
 export { centavos, ehDividida, emReal, MOEDAS, partesDaConta, partesPagas, type ParteDe } from './partes';
@@ -145,7 +145,7 @@ export const gastoNoCartao = (x: Gasto, contas: Conta[]) => !!x.bill_id && conta
 
 export type Valor = { v: number; est: boolean; nada?: boolean; fatura?: number; moeda?: boolean };
 /* o valor do mês (billAmt): o anotado ou pago; a fatura do cartão; o fixo (em dólar ou euro, pela cotação); nas que variam,
-   o do mês anterior como estimativa */
+   o valor de costume que a pessoa escreveu, senão o do mês anterior, como estimativa (Gus 04/11: o valor escrito fica) */
 export function valorDoMes(c: ContaDin, k: string, ps: Pagamento[], gs: Gasto[], hoje: string, q: Cotacao | null = null): Valor {
   const e = pagamentoDe(c, k, ps);
   if (e) return { v: Number(e.amount), est: false };
@@ -159,6 +159,7 @@ export function valorDoMes(c: ContaDin, k: string, ps: Pagamento[], gs: Gasto[],
     const x = emReal(fixoEm(c, k), c.currency, q);
     return { v: x ?? 0, est: x != null, nada: x == null, moeda: true };
   }
+  if (c.amount != null) return { v: Number(c.amount), est: true };
   const ant = pagamentoDe(c, mesAntes(c, k), ps);
   return ant ? { v: Number(ant.amount), est: true } : { v: 0, est: true, nada: true };
 }
@@ -194,20 +195,22 @@ export const quemPaga = (c: Conta, membros: Membro[]) => (c.assigned_to && !c.pr
 /* em "Seu", além das contas só suas, as da casa que são suas de pagar: sem ninguém escolhido, para você, ou a sua parte da dividida */
 const daCasaMinha = (c: Conta, eu: string, membros: Membro[]) => !c.private && (ehDividida(c) || !quemPaga(c, membros) || quemPaga(c, membros) === eu);
 
-/* as atrasadas de meses anteriores (billsAtrasadas): até 3 meses para trás, só nos meses em que a casa já marcava contas
-   no Homya, e só o que venceu depois de a conta ser cadastrada. falta: o que falta, já sem as partes pagas da dividida */
+/* as atrasadas de meses anteriores ao mês aberto (billsAtrasadas): acompanham a pessoa em todo mês, do atual em diante, até
+   serem pagas ou deixadas no mês delas (Gus 04/11, como Mobills e Monarch). Até 12 meses para trás, só nos meses em que a casa
+   já marcava contas no Homya (o mês atual sempre), e só o que já venceu, depois de a conta ser cadastrada.
+   aberto: o mês aberto em Dinheiro (sem ele, o atual). falta: o que falta, já sem as partes pagas da dividida */
 export type Atrasada = { c: ContaDin; k: string; a: Valor; venc: string; falta: number };
-export function atrasadas(d: DadosDinheiro, hoje: string, eu = '', vista: Vista = 'tudo'): Atrasada[] {
+export function atrasadas(d: DadosDinheiro, hoje: string, eu = '', vista: Vista = 'tudo', aberto?: string): Atrasada[] {
   const agora = mesChave(deYmd(hoje)), out: Atrasada[] = [];
+  const ate = aberto && aberto > agora ? somarMeses(aberto, -1) : somarMeses(agora, -1);
   const add = (c: ContaDin, k: string, falta: (a: Valor) => number) => {
-    const venc = vencimento(c, k);
-    if (paga(pagamentoDe(c, k, d.pagamentos)) || venc < diaLocal(c.created_at ?? new Date().toISOString()) || out.some(x => x.c.id === c.id && x.k === k)) return;
+    const venc = vencimento(c, k), pg = pagamentoDe(c, k, d.pagamentos);
+    if (paga(pg) || deixada(pg) || venc >= hoje || venc < diaLocal(c.created_at ?? new Date().toISOString()) || out.some(x => x.c.id === c.id && x.k === k)) return;
     const a = valorDoMes(c, k, d.pagamentos, d.gastos, hoje, d.cotacao), f = a.nada ? 0 : centavos(Math.max(0, falta(a)));
     out.push({ c, k, a, venc, falta: f });
   };
-  for (let i = 3; i >= 1; i--) {
-    const k = somarMeses(agora, -i);
-    if (!d.pagamentos.some(p => String(p.month).slice(0, 10) === k)) continue;
+  for (let k = somarMeses(agora, -MESES_ATRASADA); k <= ate; k = somarMeses(k, 1)) {
+    if (k < agora && !d.pagamentos.some(p => String(p.month).slice(0, 10) === k)) continue;
     for (const c of contasDoMes(d.contas, k, d.pagamentos, vista)) add(c, k, a => a.v - (ehDividida(c) ? partesPagas(c, k, d.partes).soma : 0));
     if (vista === 'eu' && d.membros.length > 1)
       for (const c of contasDoMes(d.contas, k, d.pagamentos, 'casa').filter(c => daCasaMinha(c, eu, d.membros)))

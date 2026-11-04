@@ -157,6 +157,8 @@ export const FAQ: Assunto[] = [
     t: 'Dinheiro',
     qs: [
       ['O que é o "falta pagar" e a "sobra prevista"?', 'No alto de Dinheiro, o quanto ainda falta pagar até o fim do mês: as contas abertas, as atrasadas e o carro previsto. Com a renda informada, a sobra prevista é a renda menos as contas, os gastos e o mercado previsto.'],
+      ['A conta atrasada some no mês seguinte?', 'Não. A conta que venceu e não foi paga aparece no alto de Dinheiro em todo mês, do atual em diante, até você pagar (até 12 meses para trás). Se não vai pagar, abra a conta e toque em "Deixar em outubro sem pagar", ou deslize a linha para a esquerda: ela fica no mês dela como não paga e para de aparecer. "Voltar a lembrar desta conta", no mesmo lugar, desfaz.'],
+      ['A conta que muda todo mês guarda o valor que escrevi?', 'Guarda. O valor de costume que você escreve ao cadastrar fica como estimativa (com "~") até você anotar o valor do mês ou pagar. Sem ele, o Homya usa o do mês anterior.'],
       ['Quem deve a quem?', 'Morando junto, os Acertos de Dinheiro mostram quem deve a quem pelo que cada um pagou da casa. Quem recebe salva a chave Pix, e quem deve vê a chave na hora de acertar.'],
       ['O que é "Todo mês nos seus gastos"?', 'Quando o mesmo gasto aparece por pelo menos dois meses seguidos com um valor parecido (uma assinatura, a academia), o Homya sugere virar conta, para lembrar do vencimento. Toque para criar a conta já preenchida; se não for, deslize e toque em Não é.'],
       ['Como vejo quanto ainda dá para gastar em cada tipo?', 'Com o Plano do mês feito, Dinheiro mostra os Limites do mês: quanto ainda dá em Essencial, Desejos e Guardar. Ao anotar um gasto, o aviso também diz quanto ainda dá naquele tipo.'],
