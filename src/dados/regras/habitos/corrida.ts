@@ -85,6 +85,7 @@ KIT.run = {
       de: dias ? `${T} dias na semana` : `${km(T)} na semana`,
       log: corridas(g, c).map(e => ({ id: e.id, uid: e.user_id, v: num(e.amount), dia: e.on_day, em: e.created_at, entrada: true })),
       periodo: true,
+      per: 'week',
       falta: resta <= 0 ? 'semana batida!' : dias ? `falta${resta === 1 ? '' : 'm'} ${resta} dia${resta === 1 ? '' : 's'}` : `faltam ${km(resta)}`,
     };
   },

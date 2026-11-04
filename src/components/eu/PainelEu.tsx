@@ -16,7 +16,7 @@ import { HUMORES } from '@/dados/regras/habitos/humor';
 import { noite } from '@/dados/regras/habitos/sono';
 import { economia } from '@/dados/regras/habitos/parar';
 import { cfgJejum } from '@/dados/regras/habitos/jejum';
-import { noAlvo, progresso, rotuloDoAnel } from '@/dados/regras/habitos/progresso';
+import { emDia, progresso, rotuloDoAnel } from '@/dados/regras/habitos/progresso';
 import { ICONE_HUMOR, IconeHabito } from './IconeHabito';
 import { CartaoNotas } from './CartaoNotas';
 import { CartaoTarefas } from './CartaoTarefas';
@@ -67,12 +67,13 @@ export function PainelEu({ ativos, c, aoAbrir, aoRespirar, aoLutar, abaixoDaCapa
 /* os três anéis, na capa: as cores do gráfico do tema aberto (a capa é clara no claro e escura no escuro desde o Suave) */
 function Aneis({ ativos, c, aoAbrir }: { ativos: Habito[]; c: Ctx; aoAbrir: (id: string) => void }) {
   const { cores: k } = useTema();
-  /* no alvo: o que bateu o alvo do período (o estudo em 0 de 2h não conta como feito) */
-  const feitos = ativos.filter(g => noAlvo(g, c)).length;
+  /* em dia: o que bateu o alvo ou está no ritmo para bater até o fim da semana ou do mês (Gus 04/11: a corrida com 5,8 de 10 km
+     na quarta dava "0 de 1 no alvo"); o estudo em 0 de 2h continua fora */
+  const feitos = ativos.filter(g => emDia(g, c)).length;
   const mov = ativos.filter(g => MOVER.includes(g.kind));
   const dorme = ativos.find(g => g.kind === 'sleep');
   const linhas: { id?: string; nome: string; valor: string; per?: string; pct: number; cor: string; deg: Cor }[] = [
-    { nome: 'Hábitos', valor: `${feitos} de ${ativos.length}`, per: 'no alvo', pct: ativos.length ? feitos / ativos.length : 0, cor: k['grafico-3'], deg: 'grafico-1' },
+    { nome: 'Hábitos', valor: `${feitos} de ${ativos.length}`, per: 'em dia', pct: ativos.length ? feitos / ativos.length : 0, cor: k['grafico-3'], deg: 'grafico-1' },
   ];
   if (mov.length) {
     const P = mov.map(g => progresso(g, c)),
