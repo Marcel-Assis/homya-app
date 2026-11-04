@@ -39,9 +39,10 @@ export function ResumoDaCasa({ ctx, nome, comLiga }: { ctx: CtxCasa; nome: strin
         {comALiga ? (
           <Metade
             rotulo="Liga do mês"
-            simbolo={<Escudo liga={D!.league} tamanho={30} />}
             valor={nomeDaLiga(D!.league)}
+            palavra
             detalhe={lugar}
+            simbolo={<Escudo liga={D!.league} tamanho={24} />}
             aoTocar={() => router.navigate({ pathname: '/casa/pontos', params: { aba: 'liga' } })}
             aria={`Liga ${nomeDaLiga(D!.league)}, ${lugar}. Tocar para ver a liga`}
           />
@@ -59,8 +60,10 @@ export function ResumoDaCasa({ ctx, nome, comLiga }: { ctx: CtxCasa; nome: strin
   );
 }
 
-/* uma metade do resumo: o rótulo em maiúsculas, o número (com o escudo antes, na liga) e uma linha de detalhe */
-function Metade({ rotulo, valor, detalhe, atrasado, simbolo, aoTocar, aria }: { rotulo: string; valor: string; detalhe: string; atrasado?: boolean; simbolo?: ReactNode; aoTocar?: () => void; aria?: string }) {
+/* uma metade do resumo: o rótulo em maiúsculas, o número e uma linha de detalhe (com o escudo antes, na liga).
+   O nome da liga é uma palavra, não um número: vai no tamanho de título, para Esmeralda, Ametista e Obsidiana caberem inteiros
+   até no Fold dobrado (344 px; Gus 04/11: "o nome do ranking está cortado no card"); o escudo desce para a linha do lugar, com 24 px para manter a coroa de louros (Gus 04/11). */
+function Metade({ rotulo, valor, detalhe, atrasado, simbolo, palavra, aoTocar, aria }: { rotulo: string; valor: string; detalhe: string; atrasado?: boolean; simbolo?: ReactNode; palavra?: boolean; aoTocar?: () => void; aria?: string }) {
   const corpo = (
     <>
       {/* o que se toca leva a setinha ao lado do rótulo (Gus 02/11), como as linhas que abrem algo */}
@@ -70,15 +73,17 @@ function Metade({ rotulo, valor, detalhe, atrasado, simbolo, aoTocar, aria }: { 
         </Texto>
         {aoTocar ? <Icone icone={ChevronRight} tamanho={14} cor="muted-foreground" /> : null}
       </View>
-      <View className="h-10 flex-row items-center gap-2">
-        {simbolo}
-        <Texto estilo="numero" className="shrink text-capa-texto" numberOfLines={1}>
+      <View className="h-10 flex-row items-center">
+        <Texto estilo={palavra ? 'titulo' : 'numero'} className="shrink text-capa-texto" numberOfLines={1}>
           {valor}
         </Texto>
       </View>
-      <Texto estilo="detalhe" tom={atrasado ? 'atrasado' : 'suave'} numberOfLines={1}>
-        {detalhe}
-      </Texto>
+      <View className="flex-row items-center gap-1">
+        {simbolo}
+        <Texto estilo="detalhe" tom={atrasado ? 'atrasado' : 'suave'} numberOfLines={1} className="shrink">
+          {detalhe}
+        </Texto>
+      </View>
     </>
   );
   if (!aoTocar) return <View className="flex-1">{corpo}</View>;
