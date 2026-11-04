@@ -22,6 +22,11 @@ test('o valor do mês: o pago, o fixo, e na que varia o do mês anterior como es
   expect(valorDoMes(luz, OUT, [pg('luz', OUT, 190)], [], H)).toEqual({ v: 190, est: false });
   expect(valorDoMes(luz, OUT, [], [], H).nada).toBe(true);
   expect(valorDoMes(conta('usd', { currency: 'USD' }), OUT, [], [], H).nada).toBe(true);
+  // a que varia com o valor de costume escrito: ele fica como estimativa até a pessoa anotar ou pagar (Gus 04/11)
+  const agua = conta('agua', { variable: true, amount: 80 });
+  expect(valorDoMes(agua, OUT, [], [], H)).toEqual({ v: 80, est: true });
+  expect(valorDoMes(agua, OUT, [pg('agua', SET, 95)], [], H)).toEqual({ v: 80, est: true });
+  expect(valorDoMes(agua, OUT, [pg('agua', OUT, 92)], [], H)).toEqual({ v: 92, est: false });
 });
 
 test('mudar o valor fixo guarda o antigo nos meses sem pagamento', () => {
@@ -45,6 +50,27 @@ test('atrasadas: só nos meses em que a casa já marcava contas, e depois do cad
   expect(atrasadas(d, H)).toEqual([]); // em setembro ninguém marcou conta
   d.pagamentos.push(pg('outra', SET, 1));
   expect(atrasadas(d, H).map(x => `${x.c.id} ${x.k}`)).toEqual(['net 2026-09-01']); // a "nova" venceu 10/09, antes de existir
+});
+
+test('a atrasada acompanha nos meses seguintes até ser paga ou deixada no mês dela (Gus 04/11)', () => {
+  const NOV = '2026-11-01', DEZ = '2026-12-01';
+  const d = base({ contas: [conta('net'), conta('luz', { due_day: 25 })], pagamentos: [pg('outra', SET, 1)] });
+  const ids = (k?: string) => atrasadas(d, H, '', 'tudo', k).map(x => `${x.c.id} ${x.k}`);
+  // em outubro, as de setembro; a luz de outubro ainda não venceu (dia 25), a net de outubro está na lista do mês
+  expect(ids(OUT)).toEqual(['net 2026-09-01', 'luz 2026-09-01']);
+  // abrindo novembro (ou dezembro), as de setembro continuam e entra a net de outubro, que já venceu; a luz de outubro não
+  expect(ids(NOV)).toEqual(['net 2026-09-01', 'luz 2026-09-01', 'net 2026-10-01']);
+  expect(ids(DEZ)).toEqual(ids(NOV));
+  // deixada no mês dela (left_unpaid), sai de todos os meses; o mês dela continua sem pagar
+  d.pagamentos.push(pg('net', SET, 100, { paid: false, paid_by: null, paid_on: null, left_unpaid: true }));
+  expect(ids(NOV)).toEqual(['luz 2026-09-01', 'net 2026-10-01']);
+  // só o valor anotado (sem deixar) continua atrasada
+  d.pagamentos.push(pg('luz', SET, 80, { paid: false, paid_by: null, paid_on: null }));
+  expect(ids(OUT)).toEqual(['luz 2026-09-01']);
+  // até 12 meses para trás
+  d.pagamentos.push(pg('outra', '2025-10-01', 1), pg('outra', '2025-11-01', 1));
+  d.contas.push(conta('velha', { start_month: '2025-01-01', created_at: '2025-01-01T12:00:00Z' }));
+  expect(atrasadas(d, H).filter(x => x.c.id === 'velha').map(x => x.k)).toEqual(['2025-10-01', '2025-11-01', '2026-09-01']);
 });
 
 test('a sobra e o livre para gastar batem com o homya.app', () => {

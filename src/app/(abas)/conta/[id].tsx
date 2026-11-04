@@ -154,7 +154,7 @@ function PaginaConta() {
               <Linha
                 titulo="Valor"
                 icone={FileText}
-                valor={c.variable ? 'muda todo mês' : c.amount != null ? (c.currency ? `${MOEDAS[c.currency] ?? c.currency} ${Number(c.amount).toFixed(2).replace('.', ',')}` : brl(Number(c.amount))) : '—'}
+                valor={c.variable ? (c.amount != null ? `cerca de ${brl(Number(c.amount))}` : 'muda todo mês') : c.amount != null ? (c.currency ? `${MOEDAS[c.currency] ?? c.currency} ${Number(c.amount).toFixed(2).replace('.', ',')}` : brl(Number(c.amount))) : '—'}
                 aoTocar={dep ? undefined : () => setEditar(true)}
               />
               <Linha titulo="Vence" icone={CalendarDays} valor={`dia ${c.due_day}`} aoTocar={dep ? undefined : () => setEditar(true)} />
