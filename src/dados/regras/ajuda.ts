@@ -198,8 +198,8 @@ export const FAQ: Assunto[] = [
     qs: [
       ['Como ganho moedas?', 'As moedas são do Homya Plus e são suas. Cada dia com uma tarefa feita ou um hábito marcado vale 5; a semana com 5 dias ativos, 15; o Desafio da semana da casa, 20; 1.000 pts da casa no mês, 50; e 30, 100 e 365 dias seguidos valem 100, 300 e 1.000. O máximo é 400 por mês. Tudo está em Seu perfil › Recompensas › Como ganhar moedas.'],
       ['Quando posso usar as moedas?', 'Elas são contadas de madrugada, pelo dia anterior, e ficam a liberar por 7 dias. Depois disso, troque em Seu perfil › Recompensas por cupons, doação ou vales (os vales têm estoque por mês e saem um a cada 3 meses). Cada moeda vale 12 meses; se cancelar o Plus, o saldo fica guardado. Vídeo e anúncio não dão moedas, e elas não passam para outra pessoa.'],
-      ['Como funcionam os pontos?', 'Cada tarefa feita vale pontos para você e para o desafio da semana da casa. O nível é o que você juntou desde o começo e nunca cai. Na Casa, Pontos e prêmios mostra a liga, a missão em dupla e os combinados: o que a casa topa dar em troca do saldo de pontos. Nada se compra no app.'],
-      ['Como funciona a liga?', 'A temporada é o mês. A liga sai da média de pontos de quem pontuou na casa no mês: passou da marca (Prata com 40 pts, Ouro com 100… Lenda com 1000), a casa sobe na hora, e ninguém cai durante o mês. Todas as casas disputam um ranking só, pela mesma média, e cada uma aparece com a liga a que chegou: a sua vê o ranking inteiro, mesmo sem outra casa na mesma liga. No dia 1, todas voltam para o Bronze, e a moldura de cada liga conquistada fica. Está em Casa › Pontos e prêmios › Liga.'],
+      ['Como funcionam os pontos?', 'Cada tarefa feita vale pontos para você e para o desafio da semana da casa. O nível é o que você juntou desde o começo e nunca cai. Na Casa, Pontos e prêmios mostra a sua sequência, a missão em dupla e os combinados; a liga tem a página dela, Casa › Liga: o que a casa topa dar em troca do saldo de pontos. Nada se compra no app.'],
+      ['Como funciona a liga?', 'A temporada é o mês. A liga sai da média de pontos de quem pontuou na casa no mês: passou da marca (Prata com 40 pts, Ouro com 100… Lenda com 1000), a casa sobe na hora, e ninguém cai durante o mês. Todas as casas disputam um ranking só, pela mesma média, e cada uma aparece com a liga a que chegou: a sua vê o ranking inteiro, mesmo sem outra casa na mesma liga. No dia 1, todas voltam para o Bronze, e a moldura de cada liga conquistada fica. Está em Casa › Liga (toque em Liga do mês, no alto da Casa).'],
       ['Não quero pontos. Dá para desligar?', 'Dá. Em Seu perfil › Ajustes › O que você usa, desligue Pontos e ranking. Some só para você, e o Homya fica uma lista calma.'],
     ],
   },
@@ -231,7 +231,7 @@ export const NOVIDADES: Versao[] = [
       'Novo: cor de destaque Índigo, Verde ou Rosa, em Seu perfil › Aparência.',
       'Novo: Agenda no celular e Compartilhar os preços das notas, em Seu perfil › Ajustes.',
       'Novo: ao excluir uma meta ou um hábito, o Homya mostra o que está ligado e deixa escolher o que sai junto.',
-      'Novo: liga do mês. A casa sobe pelos próprios pontos e dá para chegar à Lenda até o fim do mês; no dia 1, todas recomeçam no Bronze. Em Casa › Pontos e prêmios › Liga.',
+      'Novo: liga do mês. A casa sobe pelos próprios pontos e dá para chegar à Lenda até o fim do mês; no dia 1, todas recomeçam no Bronze. Em Casa › Liga.',
     ],
   },
 ];

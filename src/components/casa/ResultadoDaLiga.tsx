@@ -21,7 +21,7 @@ export function ResultadoDaLiga({ r, aoFechar }: { r: MesDaLiga | null; aoFechar
           {r.frase}
         </Texto>
         <View className="mt-4 w-full gap-2">
-          <Botao titulo="Ver a liga deste mês" onPress={() => (aoFechar(), router.navigate({ pathname: '/casa/pontos', params: { aba: 'liga' } }))} />
+          <Botao titulo="Ver a liga deste mês" onPress={() => (aoFechar(), router.navigate('/casa/liga'))} />
           {r.league > 0 ? <Botao titulo="Usar a moldura da liga" tipo="texto" onPress={() => (aoFechar(), router.navigate('/casa'))} /> : null}
         </View>
       </View>

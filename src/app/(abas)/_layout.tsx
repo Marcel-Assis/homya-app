@@ -58,6 +58,7 @@ export default function Abas() {
             <Tabs.Screen name="casa/notas" options={{ title: 'Anotações' }} />
             <Tabs.Screen name="casa/nota/[id]" options={{ title: 'Anotação' }} />
             <Tabs.Screen name="casa/pontos" options={{ title: 'Pontos e prêmios' }} />
+            <Tabs.Screen name="casa/liga" options={{ title: 'Liga' }} />
             <Tabs.Screen name="casa/mural" options={{ title: 'Mural' }} />
             <Tabs.Screen name="compras/mercado-da-casa" options={{ title: 'Mercado da casa' }} />
             <Tabs.Screen name="casa/moradores" options={{ title: 'Quem mora' }} />

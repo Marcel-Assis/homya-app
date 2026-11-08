@@ -13,6 +13,7 @@ export type ChaveDoAtalho =
   | 'mural'
   | 'filmes'
   | 'pontos'
+  | 'liga'
   | 'quemfez'
   | 'atividade'
   | 'moradores'
@@ -30,6 +31,7 @@ export const ATALHOS_DA_CASA: [ChaveDoAtalho, string, boolean][] = [
   ['mural', 'Mural', false],
   ['filmes', 'Filmes', false],
   ['pontos', 'Pontos e prêmios', false],
+  ['liga', 'Liga', false],
   ['quemfez', 'Quem fez o quê', false],
   ['atividade', 'Na casa', false],
   ['moradores', 'Quem mora', false],
@@ -44,8 +46,8 @@ export const chaveNaTela = (k: ChaveDoAtalho) => `${PREFIXO_ATALHO}${k}`;
 const padraoDe = (k: ChaveDoAtalho) => ATALHOS_DA_CASA.find(a => a[0] === k)?.[2] ?? false;
 
 /* os que fazem sentido agora: Pontos só com o placar, Mural só com quem mora junto (as mesmas regras das linhas da Casa) */
-export function atalhosQueExistem(o: { jogo: boolean; mural: boolean }): ChaveDoAtalho[] {
-  const fora = new Set<ChaveDoAtalho>([...(o.jogo ? [] : (['pontos'] as const)), ...(o.mural ? [] : (['mural'] as const))]);
+export function atalhosQueExistem(o: { jogo: boolean; mural: boolean; liga?: boolean }): ChaveDoAtalho[] {
+  const fora = new Set<ChaveDoAtalho>([...(o.jogo ? [] : (['pontos'] as const)), ...(o.liga ? [] : (['liga'] as const)), ...(o.mural ? [] : (['mural'] as const))]);
   return ATALHOS_DA_CASA.map(a => a[0]).filter(k => !fora.has(k));
 }
 

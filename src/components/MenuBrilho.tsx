@@ -72,6 +72,7 @@ const SEM_MAIS = new Set([
   'eu/mensagens',
   /* curadoria de espaço (proposta): páginas de acompanhar não têm o que criar; o + cobria o valor à direita das linhas */
   'casa/pontos',
+  'casa/liga',
   'casa/quem-fez',
   'casa/mural',
   'casa/moradores',

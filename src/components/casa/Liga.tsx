@@ -1,0 +1,221 @@
+/* Casa › Liga, uma página só da liga (Gus 08/11: "Pontos e prêmios não deveriam aparecer junto com a liga"): a capa com a liga do mês
+   e o que falta para subir, o ranking de todas as casas (Gus 02/11) e Todas as ligas. Abre pela metade "Liga do mês" do resumo da Casa,
+   pelo sino, pelo resultado do mês e pela busca. Outra casa do ranking e as ligas abrem numa janela. As contas moram em
+   src/dados/regras/ligas.ts. */
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { ChevronRight, Shield } from 'lucide-react-native';
+
+import { Avatar } from '@/components/Avatar';
+import { Bloco, Blocos, Capa, Grupo, Icone, Janela, Linha, Texto, Vazio } from '@/components/ui';
+import { Tela } from '@/components/ui/Tela';
+import { useCtxCasa } from '@/dados/casa';
+import { useCasaDaLiga } from '@/dados/ligaCasa';
+import { useJogo, usePode, usePublicarNaLiga, useRanking } from '@/dados/pontos';
+import { ETAPAS, nomeDoTitulo } from '@/dados/regras/editarCasa';
+import { contagem, dicaDaLiga, fraseDaLiga, listaCurta, nomeDaLiga, ptsDoMes, trilha, zonas, type CasaNaLiga, type Ranking } from '@/dados/regras/ligas';
+import { bordaDeFora, nivelDe } from '@/dados/regras/perfil';
+import { curto } from '@/lib/datas';
+import { AvatarCasa } from './AvatarCasa';
+import { Escudo } from './Escudo';
+
+function Nota({ children }: { children: string }) {
+  return (
+    <Texto estilo="detalhe" tom="suave" className="mb-6 mt-2 px-4">
+      {children}
+    </Texto>
+  );
+}
+
+export function PaginaDaLiga() {
+  const ctx = useCtxCasa();
+  const { liga } = useJogo();
+  const [janela, setJanela] = useState<'ligas' | 'casa' | null>(null);
+  const [casa, setCasa] = useState<string | null>(null);
+  const fechar = () => setJanela(null);
+  if (!ctx) return null;
+  return (
+    <Tela titulo="Liga" voltar={['Casa', '/casa']} aba="casa">
+      {liga ? (
+        <SecaoLiga
+          ir={() => setJanela('ligas')}
+          aoAbrirCasa={id => {
+            setCasa(id);
+            setJanela('casa');
+          }}
+        />
+      ) : (
+        <Vazio icone={Shield} titulo="A liga está desligada" texto="A liga entra com os pontos. Ligue Pontos e ranking em Seu perfil › Ajustes › O que você usa." />
+      )}
+      <Janela aberta={janela === 'ligas'} titulo="Ligas" aoFechar={fechar}>
+        {janela === 'ligas' ? <PaginaLigas /> : null}
+      </Janela>
+      <Janela aberta={janela === 'casa'} titulo="Casa" aoFechar={fechar}>
+        {janela === 'casa' ? <PaginaCasaDaLiga id={casa} /> : null}
+      </Janela>
+    </Tela>
+  );
+}
+
+/* ---------- a liga: a capa, o ranking de todas as casas e as ligas ---------- */
+function SecaoLiga({ ir, aoAbrirCasa }: { ir: () => void; aoAbrirCasa: (id: string) => void }) {
+  const ctx = useCtxCasa();
+  const { D, recarregar } = useRanking(true);
+  const { dep } = usePode();
+  const publicar = usePublicarNaLiga();
+  const [todas, setTodas] = useState(false);
+  if (!ctx) return null;
+  if (!D)
+    return (
+      <Vazio icone={Shield} titulo="A liga não abriu" texto="A liga entre casas precisa de internet. Confira a conexão e tente de novo." botao={{ titulo: 'Tentar de novo', aoTocar: () => void recarregar() }} />
+    );
+  const F = fraseDaLiga(D, ctx.info.liga ?? 0);
+  const curta = listaCurta(D) && !todas;
+  return (
+    <>
+      {/* a capa da página: a liga do mês, o que falta para subir e quando termina */}
+      <Capa rotulo="Liga do mês" className="mb-6">
+        <View className="flex-row items-center gap-4">
+          <Escudo liga={D.league} tamanho={48} />
+          <View className="flex-1">
+            <Texto estilo="titulo" className="text-capa-texto" numberOfLines={1}>{F.nome}</Texto>
+            <Texto estilo="detalhe" tom="suave" numberOfLines={2}>
+              {F.termina ? `${F.texto} · termina em ${contagem(D.ends_at)}` : F.texto}
+            </Texto>
+          </View>
+        </View>
+        <Texto estilo="detalhe" tom="suave" className="mt-3">
+          {dicaDaLiga(D)}
+        </Texto>
+      </Capa>
+      {/* (Gus, 02/11) um ranking só, com todas as casas e a liga de cada uma: aparece sempre, sem depender de outra casa na mesma liga */}
+      {!D.public ? (
+        <Grupo nota="Assim a casa aparece no ranking de todas as casas. Aparecem só o nome, a foto, a liga e os pontos.">
+          {dep ? <Linha icone={Shield} titulo="Fora do ranking entre casas" /> : <Linha icone={Shield} titulo="Participar do ranking entre casas" aoTocar={() => publicar(true)} />}
+        </Grupo>
+      ) : D.rows.length >= 2 && ptsDoMes(D) > 0 ? (
+        zonas(D, curta).map(z => (
+          <Grupo key={z.k} rotulo={z.texto || undefined}>
+            {z.casas.map(r => (
+              <LinhaDaCasa key={r.id} r={r} aoTocar={r.me ? undefined : () => aoAbrirCasa(r.id)} />
+            ))}
+          </Grupo>
+        ))
+      ) : (
+        <Nota>Por enquanto, só a sua casa pontuou neste mês. As outras aparecem aqui quando concluírem uma tarefa.</Nota>
+      )}
+      {curta ? (
+        <Grupo>
+          <Linha titulo={`Ver todas as ${D.houses || D.rows.length} casas`} aoTocar={() => setTodas(true)} />
+        </Grupo>
+      ) : null}
+      <Grupo nota="A temporada é o mês: no dia 1, todas as casas voltam para o Bronze. Conta a média de pontos de quem pontuou na casa, então casa grande e casa pequena disputam igual.">
+        <Linha icone={Shield} titulo="Todas as ligas" valor={`${D.league + 1} de 10`} aoTocar={ir} />
+      </Grupo>
+    </>
+  );
+}
+/* a casa no grupo; a de fora abre o detalhe (só o que ela mostra no ranking) */
+function LinhaDaCasa({ r, aoTocar }: { r: CasaNaLiga; aoTocar?: () => void }) {
+  const conteudo = (
+    <>
+      <Texto estilo="detalhe" tom="suave" className="w-7 text-right">{`${r.pos}º`}</Texto>
+      <Escudo liga={r.lg ?? 0} tamanho={22} />
+      <AvatarCasa avatar={r.avatar} moldura={r.frame} tamanho={28} parado />
+      <Texto className={r.me ? 'flex-1 font-semi' : 'flex-1'} tom={r.me ? 'destaque' : 'normal'} numberOfLines={1}>
+        {r.me ? `${r.name} (sua casa)` : r.name}
+      </Texto>
+      <Texto estilo="detalhe" tom="suave">{`${r.pts} pts`}</Texto>
+      {aoTocar ? <Icone icone={ChevronRight} cor="muted-foreground" tamanho={18} /> : null}
+    </>
+  );
+  const rotulo = `${r.pos}º, ${r.name}${r.me ? ', a sua casa' : ''}, Liga ${nomeDaLiga(r.lg ?? 0)}, ${r.pts} pontos`;
+  const cls = 'min-h-toque flex-row items-center gap-3 px-4 py-2';
+  if (!aoTocar)
+    return (
+      <View className={cls} accessible accessibilityLabel={rotulo}>
+        {conteudo}
+      </View>
+    );
+  return (
+    <Pressable className={`${cls} active:bg-accent`} accessibilityRole="button" accessibilityLabel={rotulo} onPress={aoTocar}>
+      {conteudo}
+    </Pressable>
+  );
+}
+
+/* outra casa da liga, como houseSheetHtml do PWA: a casa, a estante de medalhas e os moradores (apelido, título e nível) */
+function PaginaCasaDaLiga({ id }: { id: string | null }) {
+  const d = useCasaDaLiga(id);
+  if (d === undefined)
+    return (
+      <Texto tom="suave" className="mt-10 text-center">
+        Carregando a casa…
+      </Texto>
+    );
+  if (!d) return <Vazio icone={Shield} titulo="Esta casa não está mais no ranking" texto="Ela saiu das ligas ou a internet caiu. Volte para a liga e tente de novo." />;
+  const h = Math.min(d.harmony || 0, ETAPAS.length - 1);
+  const podio = d.last && d.last.pos <= 3 && d.last.houses >= 3;
+  return (
+    <>
+      <View className="mb-6 items-center gap-1" accessible accessibilityLabel={`${d.name}, Liga ${nomeDaLiga(d.league)}`}>
+        <AvatarCasa avatar={d.avatar} moldura={d.frame} tamanho={88} />
+        <Texto estilo="titulo" className="mt-2 text-center" numberOfLines={2}>
+          {d.name}
+        </Texto>
+        {d.title ? <Texto>{nomeDoTitulo(d.title)}</Texto> : null}
+        <Texto estilo="detalhe" tom="suave" className="text-center">{`Harmonia: ${ETAPAS[h]} (nível ${h + 1}) · Liga ${nomeDaLiga(d.league)}`}</Texto>
+        {podio ? (
+          <Texto estilo="detalhe" tom="feito" className="font-semi">{`${d.last!.pos}º lugar no último mês, na Liga ${nomeDaLiga(d.last!.league)}`}</Texto>
+        ) : null}
+      </View>
+      <Blocos>
+        <Bloco className="w-[48.25%]" rotulo="Medalhas" valor={`${d.gold} · ${d.silver} · ${d.bronze}`} detalhe="ouro · prata · bronze" />
+        <Bloco className="w-[48.25%]" quente rotulo="Desafio cumprido" valor={`${d.hits} ${d.hits === 1 ? 'semana' : 'semanas'}`} detalhe="a casa cumpriu o desafio" />
+      </Blocos>
+      {d.members?.length ? (
+        <Grupo rotulo="Moradores" nota="Só apelido, título e nível. Ninguém vê tarefas, compras ou contas, e não dá para adicionar ninguém.">
+          {d.members.map((m, i) => {
+            const L = nivelDe(m.total || 0);
+            return (
+              <View key={i} className="min-h-toque flex-row items-center gap-3 px-4 py-2" accessible accessibilityLabel={`${m.name}, nível ${L.n}`}>
+                <Avatar nome={m.name} tamanho={32} borda={bordaDeFora(m.border, L.n)} parado />
+                <View className="flex-1">
+                  <Texto numberOfLines={1}>{m.name}</Texto>
+                  <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
+                    {m.title || L.nome}
+                  </Texto>
+                </View>
+                <Texto estilo="detalhe" tom="suave">{`Nível ${L.n}`}</Texto>
+              </View>
+            );
+          })}
+        </Grupo>
+      ) : null}
+    </>
+  );
+}
+function PaginaLigas() {
+  const { D } = useRanking(true);
+  const ctx = useCtxCasa();
+  const base: Pick<Ranking, 'league' | 'best' | 'reached' | 'since' | 'marks'> = D ?? { league: ctx?.info.liga ?? 0, best: ctx?.info.liga ?? 0, reached: null };
+  return (
+    <>
+      <Grupo nota="Passou da marca de pontos por morador no mês, a casa sobe na hora, e ninguém cai durante o mês. No dia 1, todas voltam para o Bronze; a moldura de cada liga conquistada fica.">
+        {trilha(base, curto).map(l => (
+          <View key={l.i} className="min-h-toque flex-row items-center gap-3 px-4 py-2" accessible accessibilityLabel={`${l.nome}: ${l.sub}`}>
+            <Escudo liga={l.i} estado={l.estado} tamanho={30} />
+            <View className="flex-1">
+              <Texto className={l.aqui ? 'font-semi' : undefined} tom={l.estado === 'bloqueada' ? 'suave' : l.aqui ? 'destaque' : 'normal'}>
+                {l.nome}
+              </Texto>
+              <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
+                {l.sub}
+              </Texto>
+            </View>
+          </View>
+        ))}
+      </Grupo>
+    </>
+  );
+}
