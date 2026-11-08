@@ -212,6 +212,8 @@ export default function Tarefas() {
                       }}
                       aoTocar={() => setAlvo({ t: dados.tarefas.find(x => x.id === t.id) ?? t })}
                     />
+                    {/* os passos da mãe, antes das de dentro (Gus, 08/11) */}
+                    <PassosDaTarefa t={t} />
                     <View className="pl-8">
                       {(t.due_date === hoje ? (feitasDentro.get(t.id) ?? []) : []).map(c => (
                         <LinhaItem
@@ -225,16 +227,18 @@ export default function Tarefas() {
                         />
                       ))}
                       {ks.map(k => (
-                        <LinhaItem
-                          key={k.id}
-                          titulo={k.title}
-                          detalhe={eu ? detalheDaTarefa(k, eu, dados.membros, hoje) : []}
-                          estado={k.due_date < hoje ? 'atrasado' : 'normal'}
-                          rotuloConcluir={`Concluir ${k.title}`}
-                          aoConcluir={() => concluirTarefa(k)}
-                          aoTocar={() => setAlvo({ t: k })}
-                          acoes={acoes(k)}
-                        />
+                        <View key={k.id}>
+                          <LinhaItem
+                            titulo={k.title}
+                            detalhe={eu ? detalheDaTarefa(k, eu, dados.membros, hoje) : []}
+                            estado={k.due_date < hoje ? 'atrasado' : 'normal'}
+                            rotuloConcluir={`Concluir ${k.title}`}
+                            aoConcluir={() => concluirTarefa(k)}
+                            aoTocar={() => setAlvo({ t: k })}
+                            acoes={acoes(k)}
+                          />
+                          <PassosDaTarefa t={k} />
+                        </View>
                       ))}
                     </View>
                   </View>
