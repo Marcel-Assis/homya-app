@@ -1,4 +1,4 @@
-/* A tarefa com tarefas dentro no Hoje (e, no fim, a tarefa com passos) (blockRowHtml do PWA, js/dentro.js): a mãe com o horário e "1 de 3 tarefas"; logo abaixo,
+/* A tarefa com tarefas dentro no Hoje (e, no fim, a tarefa com passos) (blockRowHtml do PWA, js/dentro.js): a mãe com o horário e "1 de 3 tarefas"; logo abaixo, os passos dela e,
    recuadas, as de dentro já feitas hoje (por você ou por alguém da casa), riscadas e com quem fez, e as que faltam, cada uma com
    o seu círculo. O círculo da mãe conclui as que faltam de uma vez; sem nenhuma faltando, fica marcado. */
 import { View } from 'react-native';
@@ -30,6 +30,8 @@ export function LinhaBloco({ i, aoAbrir }: { i: Bloco; aoAbrir: (t: Tarefa) => v
         aoConcluir={faltam.length ? () => concluirBloco(i, concluir, aviso) : undefined}
         aoTocar={() => aoAbrir(i.t)}
       />
+      {/* os passos da mãe, logo abaixo dela e antes das de dentro (Gus, 08/11: com tarefas dentro, os passos sumiam) */}
+      <PassosDaTarefa t={i.t} />
       <View className="pl-8">
         {i.feitas.map(c => (
           <LinhaItem
@@ -43,15 +45,17 @@ export function LinhaBloco({ i, aoAbrir }: { i: Bloco; aoAbrir: (t: Tarefa) => v
           />
         ))}
         {faltam.map(k => (
-          <LinhaItem
-            key={k.id}
-            titulo={k.title}
-            detalhe={k.due_time ? [hora(k.due_time.slice(0, 5))] : []}
-            rotuloConcluir={`Concluir ${k.title}`}
-            aoConcluir={() => aviso(feita(k), { desfazer: concluir(k) })}
-            aoTocar={() => aoAbrir(k)}
-            acoes={acoes(k)}
-          />
+          <View key={k.id}>
+            <LinhaItem
+              titulo={k.title}
+              detalhe={k.due_time ? [hora(k.due_time.slice(0, 5))] : []}
+              rotuloConcluir={`Concluir ${k.title}`}
+              aoConcluir={() => aviso(feita(k), { desfazer: concluir(k) })}
+              aoTocar={() => aoAbrir(k)}
+              acoes={acoes(k)}
+            />
+            <PassosDaTarefa t={k} />
+          </View>
         ))}
       </View>
     </View>
