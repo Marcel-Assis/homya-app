@@ -1,5 +1,5 @@
 /* Ajustes (SHEETS.prefs do PWA) e Aparência. "O que você usa": desligar uma parte some com ela só para você, em todos os aparelhos;
-   o que já existe continua guardado e volta ao ligar. Notificações: a chave deste aparelho (dados/avisos.ts); na web, o site segue com as dele.
+   o que já existe continua guardado e volta ao ligar. Notificações: a chave deste aparelho (dados/avisos.ts), no app das lojas e na web.
    Compras: compartilhar os preços das notas (set_share_prices), ligado por padrão. O que avisar: as categorias, quantos por dia, o
    silêncio, o resumo da manhã e avisar a casa quando você conclui (pushCatsHtml e morningHtml do PWA), na página O que avisar. Cada uma é uma rota em app/(abas)/eu/ajustes. */
 import { EscolherPaleta } from '@/components/EscolherPaleta';
@@ -126,22 +126,39 @@ function Precos() {
 }
 
 /* a mesma regra do site: o que chega, o limite do dia e o silêncio da noite valem para todos os aparelhos */
-const NOTA_AVISOS = 'Lembretes, contas que vencem e o que a casa fez. O que chega e o silêncio da noite são os mesmos do site. Desligar vale só para este celular.';
+const NOTA_AVISOS = 'Lembretes, contas que vencem e o que a casa fez. O que chega e o silêncio da noite valem para todos os seus aparelhos. Desligar vale só para este.';
 
 function Notificacoes({ aoAvisos }: { aoAvisos: () => void }) {
-  const { estado, mudar, abrirAjustesDoCelular } = useAvisos();
-  /* o que avisar vale para a conta (o site e os celulares), então fica à vista mesmo com este aparelho pelo site */
+  const { estado, mudar, naWeb, abrirAjustesDoCelular } = useAvisos();
+  /* o que avisar vale para a conta (o site e os celulares), então fica à vista mesmo sem os avisos neste aparelho */
   const oQue = <Linha titulo="O que avisar" icone={BellRing} aoTocar={aoAvisos} />;
   if (estado === 'carregando') return null;
+  if (estado === 'instalar')
+    return (
+      <Grupo nota="No iPhone, o aviso chega com o Homya na Tela de Início: no Safari, toque em Compartilhar › Adicionar à Tela de Início e abra o Homya por lá.">
+        <Linha titulo="Notificações" icone={Bell} valor="Na Tela de Início" />
+        {oQue}
+      </Grupo>
+    );
   if (estado === 'indisponivel')
     return (
-      <Grupo nota="Neste aparelho os avisos chegam pelo site, no homya.app. No app instalado da loja, eles chegam aqui.">
-        <Linha titulo="Notificações" icone={Bell} valor="Pelo site" />
+      <Grupo
+        nota={
+          naWeb
+            ? 'Este navegador não recebe avisos. No celular, abra o homya.app no Chrome (Android) ou pela Tela de Início (iPhone).'
+            : 'Este aparelho não recebe avisos (simulador ou app sem o serviço de avisos).'
+        }>
+        <Linha titulo="Notificações" icone={Bell} valor="Indisponível" />
         {oQue}
       </Grupo>
     );
   if (estado === 'bloqueado')
-    return (
+    return naWeb ? (
+      <Grupo nota="As notificações do Homya estão bloqueadas neste navegador. Libere nos ajustes do site (o cadeado ao lado do endereço) ou nos ajustes do celular.">
+        <Linha titulo="Notificações" icone={Bell} valor="Bloqueadas" />
+        {oQue}
+      </Grupo>
+    ) : (
       <Grupo nota="As notificações do Homya estão desligadas nos ajustes do celular. Toque para abrir e ligar.">
         <Linha titulo="Notificações" icone={Bell} valor="Desligadas no celular" aoTocar={abrirAjustesDoCelular} />
         {oQue}

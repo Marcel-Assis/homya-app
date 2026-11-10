@@ -2,7 +2,7 @@
    __tests__/passo.test.ts): uma trilha de até 8 passos, um por vez, no fim do Hoje, com "Me mostre". Recompensa única ao terminar:
    a borda Estreia (members.steps_stage = 2, que também dá o título Morador oficial). Os mesmos ids do PWA (guide_done), então o passo
    feito num app vale no outro. Passo feito uma vez fica feito: apagar o hábito ou trocar de aparelho não desfaz.
-   No app instalado não há "Instalar na tela de início"; sem avisos no aparelho (web, simulador), o passo das notificações sai. */
+   No app instalado não há "Instalar na tela de início"; sem avisos no aparelho (simulador, navegador sem Web Push, iPhone fora da Tela de Início), o passo das notificações sai. */
 export type AcaoPasso = 'anotar' | 'tarefas' | 'compras' | 'convidar' | 'dinheiro' | 'habito' | 'avisos' | 'aparencia';
 export type Passo = { id: string; titulo: string; feito: boolean; acao: AcaoPasso };
 
