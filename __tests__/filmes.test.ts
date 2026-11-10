@@ -1,5 +1,5 @@
 /* Os Filmes da casa: a lista, a média, a sessão e o "já assistimos". Hoje é terça, 21/10/2026. */
-import { historico, instanteDaSessao, jaTem, lerFilme, listaDeFilmes, marcarVisto, media, quando, quemViu, textoDaMedia, valorDosFilmes, type Filme, type ParteDoFilme } from '../src/dados/regras/filmes';
+import { historico, nomeDoTipo, instanteDaSessao, jaTem, lerFilme, listaDeFilmes, marcarVisto, media, quando, quemViu, textoDaMedia, valorDosFilmes, type Filme, type ParteDoFilme } from '../src/dados/regras/filmes';
 
 const H = '2026-10-21';
 const AGORA = new Date('2026-10-21T15:00:00').getTime();
@@ -99,4 +99,13 @@ test('o histórico: do mais recente para o mais antigo, um grupo por mês, com o
     ['Agosto', [c]],
     ['Dezembro de 2025', [d]],
   ]);
+});
+
+test('o tipo: série, anime e teatro aparecem pelo nome; filme e sem tipo não levam nome', () => {
+  expect(nomeDoTipo({ kind: 'serie' })).toBe('Série');
+  expect(nomeDoTipo({ kind: 'anime' })).toBe('Anime');
+  expect(nomeDoTipo({ kind: 'teatro' })).toBe('Teatro');
+  expect(nomeDoTipo({ kind: 'filme' })).toBe('');
+  expect(nomeDoTipo({ kind: null })).toBe('');
+  expect(nomeDoTipo({})).toBe('');
 });

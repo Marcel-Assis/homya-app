@@ -5,7 +5,7 @@ import { useCallback } from 'react';
 import { hojeStr } from '@/lib/datas';
 import { useDados } from './dados';
 import { gravarLinha, novoId } from './fila';
-import { jaTem, lerFilme, marcarVisto, minhaParte, type Filme, type ParteDoFilme } from './regras/filmes';
+import { jaTem, lerFilme, marcarVisto, minhaParte, type Filme, type ParteDoFilme, type TipoDoFilme } from './regras/filmes';
 
 export function useFilmes() {
   const { dados, eu, casaId, mudar } = useDados();
@@ -105,6 +105,7 @@ export function useFilmes() {
     [patch],
   );
   const genero = useCallback((m: Filme, g: string) => patch(m, { genres: [g] }), [patch]);
+  const tipo = useCallback((m: Filme, k: TipoDoFilme) => patch(m, { kind: k }), [patch]);
   const excluir = useCallback(
     (m: Filme) => {
       mudar(d => ({ ...d, filmes: d.filmes.filter(x => x.id !== m.id) }));
@@ -116,5 +117,5 @@ export function useFilmes() {
     },
     [casaId, mudar],
   );
-  return { filmes: dados.filmes, pessoas: dados.pessoasFilmes, eu, adicionar, minha, nota, visto, naoVisto, sessao, semSessao, quemViu, genero, excluir };
+  return { filmes: dados.filmes, pessoas: dados.pessoasFilmes, eu, adicionar, minha, nota, visto, naoVisto, sessao, semSessao, quemViu, genero, tipo, excluir };
 }

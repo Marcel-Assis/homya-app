@@ -1895,6 +1895,7 @@ export type Database = {
           genres: string[]
           household_id: string
           id: string
+          kind: string | null
           overview: string | null
           poster: string | null
           runtime: number | null
@@ -1911,6 +1912,7 @@ export type Database = {
           genres?: string[]
           household_id: string
           id?: string
+          kind?: string | null
           overview?: string | null
           poster?: string | null
           runtime?: number | null
@@ -1927,6 +1929,7 @@ export type Database = {
           genres?: string[]
           household_id?: string
           id?: string
+          kind?: string | null
           overview?: string | null
           poster?: string | null
           runtime?: number | null

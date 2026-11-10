@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Calendar, Check, Film, Star, Tag, User } from 'lucide-react-native';
+import { Calendar, Check, Clapperboard, Film, Star, Tag, User } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { CampoAnotar } from '@/components/compras/CampoAnotar';
@@ -18,6 +18,9 @@ import { useFilmes } from '@/dados/filmes';
 import {
   DEPOIS_DA_SESSAO,
   GENEROS,
+  TIPOS,
+  nomeDoTipo,
+  type TipoDoFilme,
   listaDeFilmes,
   media,
   minhaParte,
@@ -243,7 +246,7 @@ function Pedido({ icone, texto, sub, sim, nao }: { icone: typeof Film; texto: st
     </View>
   );
 }
-/* círculo (assistimos / voltar para a fila) · nome · um detalhe (no Histórico, a média da casa e a sua nota; em Na fila, o ano e o gênero) */
+/* círculo (assistimos / voltar para a fila) · nome · um detalhe (no Histórico, a média da casa e a sua nota; em Na fila, dois de: o tipo (se não é filme), o ano e o gênero) */
 function LinhaFilme({ m, solo, aoAbrir }: { m: Filme; solo: boolean; aoAbrir: () => void }) {
   const { pessoas, eu, visto, naoVisto } = useFilmes();
   const aviso = useAviso();
@@ -254,7 +257,7 @@ function LinhaFilme({ m, solo, aoAbrir }: { m: Filme; solo: boolean; aoAbrir: ()
     ? [med && !solo ? `★ ${textoDaMedia(med)} da casa` : '', me?.rating ? (solo ? `★ ${me.rating}` : `sua nota ${me.rating}`) : eu && quemViu(m, pessoas).includes(eu) ? 'sem sua nota' : '']
     : m.session_at
       ? [quando(m.session_at), solo ? '' : (n => (n ? `${n} ${n === 1 ? 'vai' : 'vão'}` : 'ninguém confirmou'))(quemVai(m, pessoas).length)]
-      : [m.year ? String(m.year) : '', m.genres[0] || ''];
+      : [nomeDoTipo(m), m.year ? String(m.year) : '', m.genres[0] || ''].filter(Boolean).slice(0, 2);
   const tocar = () => (visto_ ? aviso(`${m.title} de volta na fila`, { desfazer: naoVisto(m) }) : aviso(`${m.title} no histórico`, { desfazer: visto(m) }));
   return (
     <View className="min-h-toque flex-row items-center gap-1 py-2 pl-2 pr-4">
@@ -303,7 +306,7 @@ function Estrelas({ valor, aoTocar }: { valor: number; aoTocar: (v: number) => v
   );
 }
 function PaginaFilme({ m, ir, aoSair }: { m: Filme; ir: (s: 'quando' | 'quem') => void; aoSair: () => void }) {
-  const { pessoas, eu, minha, nota, visto, naoVisto, excluir, genero } = useFilmes();
+  const { pessoas, eu, minha, nota, visto, naoVisto, excluir, genero, tipo } = useFilmes();
   const lin = useAberta();
   const { dados } = useDados();
   const aviso = useAviso();
@@ -314,7 +317,7 @@ function PaginaFilme({ m, ir, aoSair }: { m: Filme; ir: (s: 'quando' | 'quem') =
     med = media(m, pessoas),
     vao = quemVai(m, pessoas);
   const nome = (u: string) => (u === eu ? 'Você' : (dados.membros.find(x => x.user_id === u)?.display_name ?? 'Alguém'));
-  const info = [m.year, m.genres[0], m.watched_on ? `assistido em ${curto(String(m.watched_on).slice(0, 10))}` : ''].filter(Boolean).join(' · ');
+  const info = [nomeDoTipo(m), m.year, m.genres[0], m.watched_on ? `assistido em ${curto(String(m.watched_on).slice(0, 10))}` : ''].filter(Boolean).join(' · ');
   const atrasada = !!m.session_at && Date.parse(m.session_at) <= Date.now() - DEPOIS_DA_SESSAO;
   const outros = quemViu(m, pessoas).filter(u => u !== eu);
   return (
@@ -331,6 +334,7 @@ function PaginaFilme({ m, ir, aoSair }: { m: Filme; ir: (s: 'quando' | 'quem') =
         <>
           <Grupo rotulo="Sessão">
             <Linha icone={Calendar} titulo="Quando" valor={m.session_at ? quando(m.session_at) : 'Marcar'} aoTocar={() => ir('quando')} />
+            <LinhaTipo m={m} tipo={tipo} lin={lin} />
             <LinhaGenero m={m} genero={genero} lin={lin} />
           </Grupo>
           {atrasada ? (
@@ -390,6 +394,7 @@ function PaginaFilme({ m, ir, aoSair }: { m: Filme; ir: (s: 'quando' | 'quem') =
           ) : null}
           <Grupo>
             {!solo ? <Linha icone={User} titulo="Quem assistiu" valor={String((m.watched_by || []).length || 1)} aoTocar={() => ir('quem')} /> : null}
+            <LinhaTipo m={m} tipo={tipo} lin={lin} />
             <LinhaGenero m={m} genero={genero} lin={lin} />
           </Grupo>
           <Botao tipo="contorno" titulo="Voltar para a fila" className="mb-3" onPress={() => aviso(`${m.title} de volta na fila`, { desfazer: naoVisto(m) })} />
@@ -463,6 +468,23 @@ function QuemAssistiu({ m }: { m: Filme }) {
         <LinhaChave key={u.user_id} titulo={u.user_id === eu ? 'Você' : u.display_name} ligado={(m.watched_by || []).includes(u.user_id)} aoMudar={() => trocar(m, u.user_id)} />
       ))}
     </Grupo>
+  );
+}
+/* o tipo (Filme, Série, Anime, Teatro) em linha, como o gênero; sem tipo, mostra Filme */
+function LinhaTipo({ m, tipo, lin }: { m: Filme; tipo: (m: Filme, k: TipoDoFilme) => void; lin: ReturnType<typeof useAberta> }) {
+  return (
+    <Escolha
+      titulo="Tipo"
+      icone={Clapperboard}
+      opcoes={TIPOS}
+      valor={m.kind ?? 'filme'}
+      aoEscolher={k => {
+        tipo(m, k as TipoDoFilme);
+        lin.fechar();
+      }}
+      aberta={lin.aberta === 'tipo'}
+      aoAbrir={() => lin.abrir('tipo')}
+    />
   );
 }
 /* o gênero em linha, como nos Ajustes do iPhone: o toque abre as opções ali mesmo, com o ✓ */

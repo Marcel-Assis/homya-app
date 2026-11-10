@@ -5,9 +5,20 @@
    filmes antigos, mas o app não mostra mais. */
 import { curto, deYmd, diaLocal, diasEntre, DIAS_SEMANA, hojeStr, nomeMes, ymd } from '@/lib/datas';
 
-export const GENEROS = ['Ação', 'Animação', 'Anime', 'Aventura', 'Comédia', 'Documentário', 'Drama', 'Família', 'Fantasia', 'Ficção científica', 'Musical', 'Romance', 'Série', 'Suspense', 'Teatro', 'Terror'];
+export const GENEROS = ['Ação', 'Animação', 'Aventura', 'Comédia', 'Documentário', 'Drama', 'Família', 'Fantasia', 'Ficção científica', 'Musical', 'Romance', 'Suspense', 'Terror'];
 /* a sessão continua "marcada" até 3 h depois do horário; depois pergunta se assistiram */
 export const DEPOIS_DA_SESSAO = 3 * 36e5;
+
+/* o tipo do que se assiste (Gus 10/11, v177: movies.kind); sem tipo (null) conta como filme */
+export type TipoDoFilme = 'filme' | 'serie' | 'anime' | 'teatro';
+export const TIPOS: [TipoDoFilme, string][] = [
+  ['filme', 'Filme'],
+  ['serie', 'Série'],
+  ['anime', 'Anime'],
+  ['teatro', 'Teatro'],
+];
+/* o nome do tipo para a linha e a página: o filme (ou sem tipo) não leva nome, para não repetir em toda linha */
+export const nomeDoTipo = (m: { kind?: TipoDoFilme | null }) => (m.kind && m.kind !== 'filme' ? (TIPOS.find(t => t[0] === m.kind)?.[1] ?? '') : '');
 
 export type Filme = {
   id: string;
@@ -16,6 +27,7 @@ export type Filme = {
   year: number | null;
   poster: string | null;
   genres: string[];
+  kind?: TipoDoFilme | null;
   overview: string | null;
   runtime: number | null;
   session_at: string | null;
