@@ -605,3 +605,6 @@ O painel do PWA veio para o app novo em `public/admin.html` (com `public/vendor`
 Entra com o login do app (a mesma sessão do site) e só abre para quem está em `app_admins` (`is_app_admin`); as funções `admin_*`
 são as do banco copiado do PWA. O endereço e a chave pública vêm de `/config.js`, gravado no build da web por
 `scripts/config-do-painel.js` (das `EXPO_PUBLIC_SUPABASE_*`), para a chave não ficar no git. A página Notas das versões não veio.
+- **Conferir com o banco** (Dinheiro › Gastos, no mês atual, logo abaixo da capa): a pessoa escreve o saldo do banco agora (e o do dia 1º,
+  se tinha); a janela (`components/dinheiro/Banco.tsx`) mostra Entrou, Já saiu (o Extrato do mês) e "Deveria ter", e a diferença
+  (`conferirBanco`) se lança num toque como gasto ou entrada "Diferença com o banco", no bolso da vista (Casa ou Pessoal), com Desfazer.
