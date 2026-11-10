@@ -142,8 +142,8 @@ As linhas da Casa que abrem uma página (`MaisDaCasa`, em `src/components/casa/M
   (Esmeralda), a moldura Lenda e o título Dinastia (Lenda 3 meses seguidos), e volta todas as casas para o Bronze. O app mostra o
   fechamento uma vez nos 7 primeiros dias do mês.
 - **Mural**: regras da casa e comunicados.
-- **Para assistir** (era Filmes até 10/11; serve para filme, série, anime, teatro; a rota e as chaves continuam `filmes`): o campo "Anotar: nome e ano"
-  (o ano no fim é opcional: "Duna 2021"; sem busca de fora, o TMDB saiu em 25/10), Na fila | Histórico. Na fila: a sessão com quem vai e o resto. Histórico: os assistidos por mês, com a média da casa e a sua
+- **Para assistir** (era Filmes até 10/11; serve para filme, série, anime, teatro; a rota e as chaves continuam `filmes`): o campo "Anotar o que quer assistir"
+  (o nome, e o ano no fim se quiser: "Duna 2021"; o Gênero inclui Série, Anime e Teatro; sem busca de fora, o TMDB saiu em 25/10), Na fila | Histórico. Na fila: a sessão com quem vai e o resto. Histórico: os assistidos por mês, com a média da casa e a sua
   nota (1 a 5 estrelas); anotar ali entra como visto hoje e abre para a nota (`movies`, `movie_people`).
 - **Quem fez o quê**: Casa em dia, Harmonia, quem fez cada tarefa e as semanas da casa.
 - **Quem não abre o app há 2 dias** (`house_parados`): na casa que só você usa, um pedido de uma vez no Hoje (Chamar ou Agora não);

@@ -5,7 +5,7 @@
    filmes antigos, mas o app não mostra mais. */
 import { curto, deYmd, diaLocal, diasEntre, DIAS_SEMANA, hojeStr, nomeMes, ymd } from '@/lib/datas';
 
-export const GENEROS = ['Ação', 'Animação', 'Aventura', 'Comédia', 'Documentário', 'Drama', 'Família', 'Fantasia', 'Ficção científica', 'Musical', 'Romance', 'Suspense', 'Terror'];
+export const GENEROS = ['Ação', 'Animação', 'Anime', 'Aventura', 'Comédia', 'Documentário', 'Drama', 'Família', 'Fantasia', 'Ficção científica', 'Musical', 'Romance', 'Série', 'Suspense', 'Teatro', 'Terror'];
 /* a sessão continua "marcada" até 3 h depois do horário; depois pergunta se assistiram */
 export const DEPOIS_DA_SESSAO = 3 * 36e5;
 

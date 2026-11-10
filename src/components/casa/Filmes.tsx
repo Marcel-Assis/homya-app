@@ -101,7 +101,7 @@ function Lista({ abrir }: { abrir: (id: string, sec?: 'quando') => void }) {
   return (
     <>
       <CampoAnotar
-        placeholder={ver === 'seen' ? (solo ? 'Anotar o que você assistiu' : 'Anotar o que vocês assistiram') : 'Anotar: nome e ano'}
+        placeholder={ver === 'seen' ? (solo ? 'Anotar o que você assistiu' : 'Anotar o que vocês assistiram') : 'Anotar o que quer assistir'}
         rotulo={ver === 'seen' ? 'Anotar o que já assistiu' : 'Anotar para assistir'}
         aoAnotar={anotar}
       />
