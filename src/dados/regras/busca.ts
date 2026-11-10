@@ -63,6 +63,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'guardar', titulo: 'Guardar e quitar', onde: 'Dinheiro › Plano', palavras: 'guardar juntar dinheiro economizar reserva divida quitar caixinha objetivo', ir: { rota: '/plano' }, parte: 'bills' },
   { id: 'plano', titulo: 'Plano 50/30/20', onde: 'Dinheiro', palavras: 'plano divisao renda essencial desejos limite tipo', ir: { rota: '/plano' }, parte: 'bills' },
   { id: 'ano', titulo: 'O que saiu no ano', onde: 'Dinheiro › Análises', palavras: 'ano anual total meses comparar', ir: { rota: '/analises?periodo=ano' }, parte: 'bills' },
+  { id: 'banco', titulo: 'Conferir com o banco', onde: 'Dinheiro › Gastos', palavras: 'banco saldo conta corrente extrato bater igualar diferenca conferir pix', ir: { rota: '/dinheiro/gastos' }, parte: 'bills' },
   { id: 'cotacoes', titulo: 'Dólar e euro', onde: 'Dinheiro › Análises', palavras: 'dolar euro cotacao moeda cambio', ir: { rota: '/analises' }, parte: 'bills' },
   { id: 'tudocasa', titulo: 'Tarefas de todos da casa', onde: 'Tarefas', palavras: 'tarefas todos casa outras pessoas tudo filtro', ir: { rota: '/tarefas' } },
   { id: 'agenda', titulo: 'Agenda do dia e mês das tarefas', onde: 'Tarefas', palavras: 'agenda dia semana mes calendario horario grade', ir: { rota: '/tarefas' } },

@@ -616,3 +616,12 @@ export function porBolso(d: DadosDinheiro, k: string, eu: string, hoje: string) 
   const out = [{ b: BOLSO_CASA, nome: 'Casa', v: casa }, ...[BOLSO_PESSOAL, ...bolsosDe(d, eu)].map(b => ({ b, nome: nomeDoBolso(b), v: totalDoMes(dadosDoBolso(d, b, eu), k, eu, hoje).saiu }))];
   return out.filter(x => x.v > 0.004).sort((a, b) => b.v - a.v);
 }
+
+/* Conferir com o banco (Gus 10/11: "igualar o que tá no banco com o app"): o Homya espera ter, hoje, o que havia no começo do mês
+   mais o que entrou menos o que já saiu (o Extrato do mês, sem o que ainda vai vencer). A pessoa diz o saldo do banco e a diferença
+   vira um gasto (o banco tem menos: saiu algo que não está no Homya) ou uma entrada (o banco tem mais). igual: menos de 1 centavo */
+export function conferirBanco(E: { totalEntrou: number; totalSaiu: number }, banco: number, inicio = 0) {
+  const app = centavos(inicio + E.totalEntrou - E.totalSaiu),
+    dif = centavos(banco - app);
+  return { app, v: Math.abs(dif), tipo: Math.abs(dif) < 0.01 ? ('igual' as const) : dif < 0 ? ('gasto' as const) : ('entrada' as const) };
+}

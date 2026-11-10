@@ -1,6 +1,6 @@
 /* Ajustes do Dinheiro pedidos pelo Gus em 10/11: a previsão do mercado que a casa desliga e a conta nova que repetiria outra.
    Hoje é quarta, 21/10/2026. */
-import { contaRepetida, totalDoMes, type DadosDinheiro } from '../src/dados/regras/dinheiro';
+import { conferirBanco, contaRepetida, totalDoMes, type DadosDinheiro } from '../src/dados/regras/dinheiro';
 import type { Conta, Pagamento } from '../src/dados/regras/hoje';
 
 const H = '2026-10-21', OUT = '2026-10-01', NOV = '2026-11-01', EU = 'eu';
@@ -35,4 +35,12 @@ test('a conta nova com o nome de outra que já vale no mês avisa antes de dupli
   expect(contaRepetida([uma], 'Gas', NOV, ps, 'casa')).toBeNull(); // a de uma vez ficou em outubro
   expect(contaRepetida([uma], 'gás', OUT, ps, 'casa')?.id).toBe('gas');
   expect(contaRepetida([conta('x', { title: 'Luz', active: false })], 'Luz', NOV, ps, 'casa')).toBeNull(); // encerrada
+});
+
+test('conferir com o banco: a diferença vira gasto ou entrada', () => {
+  // o caso do Gus (10/11): entrou 1.342,54, saíram 460,80 no Homya e o banco tem 668,66
+  const E = { totalEntrou: 1342.54, totalSaiu: 460.8 };
+  expect(conferirBanco(E, 668.66)).toEqual({ app: 881.74, v: 213.08, tipo: 'gasto' });
+  expect(conferirBanco(E, 900, 10)).toEqual({ app: 891.74, v: 8.26, tipo: 'entrada' });
+  expect(conferirBanco(E, 881.74)).toEqual({ app: 881.74, v: 0, tipo: 'igual' });
 });
