@@ -1,4 +1,4 @@
-import { destinoDoAviso, tokenValido } from '@/dados/regras/avisos';
+import { bytesDaChave, CHAVE_DO_PUSH_WEB, destinoDoAviso, tokenValido, webPushDoAparelho } from '@/dados/regras/avisos';
 
 const CASA = '0f8fad5b-d9cb-469f-a165-70867728950e';
 
@@ -30,5 +30,19 @@ describe('código do aparelho', () => {
     expect(tokenValido('https://fcm.googleapis.com/x')).toBe(false);
     expect(tokenValido('ExponentPushToken[]')).toBe(false);
     expect(tokenValido(null)).toBe(false);
+  });
+});
+
+describe('avisos na web', () => {
+  it('a chave do push vira os 65 bytes da chave pública', () => {
+    const b = bytesDaChave(CHAVE_DO_PUSH_WEB);
+    expect(b.length).toBe(65);
+    expect(b[0]).toBe(4); // ponto não comprimido da curva P-256
+  });
+  it('no iPhone pelo Safari pede a Tela de Início; com o Web Push, liga', () => {
+    expect(webPushDoAparelho({ temPush: false, iphone: true, instalado: false })).toBe('instalar');
+    expect(webPushDoAparelho({ temPush: true, iphone: true, instalado: true })).toBe('pode');
+    expect(webPushDoAparelho({ temPush: true, iphone: false, instalado: false })).toBe('pode');
+    expect(webPushDoAparelho({ temPush: false, iphone: false, instalado: false })).toBe('nao');
   });
 });

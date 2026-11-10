@@ -259,7 +259,7 @@ export function ProximoPasso() {
         sozinho: dados.casa.sozinho,
         contasDaCasa: eus?.role === 'dependent' || ocultos.includes('bills') ? null : dados.contas.length > 0,
         habitos: ocultos.includes('goals') ? null : dados.habitos.filter(g => g.created_by === eu && ehHabito(g)).length,
-        avisos: !avisosNoAparelho || avisos.estado === 'indisponivel' || avisos.estado === 'carregando' ? null : avisos.estado === 'ligado',
+        avisos: !avisosNoAparelho || avisos.estado === 'indisponivel' || avisos.estado === 'instalar' || avisos.estado === 'carregando' ? null : avisos.estado === 'ligado',
         guias,
         aparencia: false,
       }),
