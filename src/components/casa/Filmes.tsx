@@ -470,7 +470,7 @@ function QuemAssistiu({ m }: { m: Filme }) {
     </Grupo>
   );
 }
-/* o tipo (Filme, Série, Anime, Teatro) em linha, como o gênero; sem tipo, mostra Filme */
+/* o tipo (Filme, Série, Novela, Anime, Desenho, Teatro, Show, Outro) em linha, como o gênero; sem tipo, mostra Filme */
 function LinhaTipo({ m, tipo, lin }: { m: Filme; tipo: (m: Filme, k: TipoDoFilme) => void; lin: ReturnType<typeof useAberta> }) {
   return (
     <Escolha

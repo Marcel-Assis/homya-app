@@ -101,11 +101,13 @@ test('o histórico: do mais recente para o mais antigo, um grupo por mês, com o
   ]);
 });
 
-test('o tipo: série, anime e teatro aparecem pelo nome; filme e sem tipo não levam nome', () => {
+test('o tipo: série, novela, anime… aparecem pelo nome; filme, outro e sem tipo não levam nome', () => {
   expect(nomeDoTipo({ kind: 'serie' })).toBe('Série');
   expect(nomeDoTipo({ kind: 'anime' })).toBe('Anime');
   expect(nomeDoTipo({ kind: 'teatro' })).toBe('Teatro');
+  expect(nomeDoTipo({ kind: 'novela' })).toBe('Novela');
   expect(nomeDoTipo({ kind: 'filme' })).toBe('');
+  expect(nomeDoTipo({ kind: 'outro' })).toBe('');
   expect(nomeDoTipo({ kind: null })).toBe('');
   expect(nomeDoTipo({})).toBe('');
 });

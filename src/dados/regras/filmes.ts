@@ -10,15 +10,19 @@ export const GENEROS = ['Ação', 'Animação', 'Aventura', 'Comédia', 'Documen
 export const DEPOIS_DA_SESSAO = 3 * 36e5;
 
 /* o tipo do que se assiste (Gus 10/11, v177: movies.kind); sem tipo (null) conta como filme */
-export type TipoDoFilme = 'filme' | 'serie' | 'anime' | 'teatro';
+export type TipoDoFilme = 'filme' | 'serie' | 'novela' | 'anime' | 'desenho' | 'teatro' | 'show' | 'outro';
 export const TIPOS: [TipoDoFilme, string][] = [
   ['filme', 'Filme'],
   ['serie', 'Série'],
+  ['novela', 'Novela'],
   ['anime', 'Anime'],
+  ['desenho', 'Desenho'],
   ['teatro', 'Teatro'],
+  ['show', 'Show'],
+  ['outro', 'Outro'],
 ];
-/* o nome do tipo para a linha e a página: o filme (ou sem tipo) não leva nome, para não repetir em toda linha */
-export const nomeDoTipo = (m: { kind?: TipoDoFilme | null }) => (m.kind && m.kind !== 'filme' ? (TIPOS.find(t => t[0] === m.kind)?.[1] ?? '') : '');
+/* o nome do tipo para a linha e a página: filme (ou sem tipo) e outro não levam nome, para não repetir em toda linha nem dizer "Outro" */
+export const nomeDoTipo = (m: { kind?: TipoDoFilme | null }) => (m.kind && m.kind !== 'filme' && m.kind !== 'outro' ? (TIPOS.find(t => t[0] === m.kind)?.[1] ?? '') : '');
 
 export type Filme = {
   id: string;

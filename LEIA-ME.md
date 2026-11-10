@@ -143,7 +143,7 @@ As linhas da Casa que abrem uma página (`MaisDaCasa`, em `src/components/casa/M
   fechamento uma vez nos 7 primeiros dias do mês.
 - **Mural**: regras da casa e comunicados.
 - **Para assistir** (era Filmes até 10/11; serve para filme, série, anime, teatro; a rota e as chaves continuam `filmes`): o campo "Anotar o que quer assistir"
-  (o nome, e o ano no fim se quiser: "Duna 2021"; o Tipo (Filme, Série, Anime, Teatro; `movies.kind`, v177, sem tipo = filme) e o Gênero na página do item; sem busca de fora, o TMDB saiu em 25/10), Na fila | Histórico. Na fila: a sessão com quem vai e o resto. Histórico: os assistidos por mês, com a média da casa e a sua
+  (o nome, e o ano no fim se quiser: "Duna 2021"; o Tipo (Filme, Série, Novela, Anime, Desenho, Teatro, Show, Outro; `movies.kind`, v177, sem tipo = filme) e o Gênero na página do item; sem busca de fora, o TMDB saiu em 25/10), Na fila | Histórico. Na fila: a sessão com quem vai e o resto. Histórico: os assistidos por mês, com a média da casa e a sua
   nota (1 a 5 estrelas); anotar ali entra como visto hoje e abre para a nota (`movies`, `movie_people`).
 - **Quem fez o quê**: Casa em dia, Harmonia, quem fez cada tarefa e as semanas da casa.
 - **Quem não abre o app há 2 dias** (`house_parados`): na casa que só você usa, um pedido de uma vez no Hoje (Chamar ou Agora não);
