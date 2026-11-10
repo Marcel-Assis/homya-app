@@ -201,8 +201,9 @@ export function JanelaRendaDoBolso({ bolso, aberta, aoFechar }: { bolso: string 
         rotulo="Quanto entra por mês (R$)"
         value={valor}
         onChangeText={v => (setValor(v), setErro(null))}
-        placeholder="Ex.: 3.000"
+        placeholder="0,00"
         keyboardType="decimal-pad"
+        mascara="decimal"
         returnKeyType="done"
         onSubmitEditing={salvar}
         erro={erro ?? undefined}

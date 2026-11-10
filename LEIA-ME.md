@@ -589,8 +589,22 @@ O Plus no navegador fica escondido e liberado para todos (Gus, 01/11): sem compr
   até anotar o valor do mês ou pagar; sem ele, o do mês anterior. A página da conta mostra "cerca de R$ X".
 - Pagar pelo Hoje um mês que já tinha o valor anotado agora muda esse lançamento, em vez de gravar outro (`bill_id` e `month` são únicos).
 
+## Dinheiro: renda, contas pagas e previsão do mercado (10/11)
+- **Sua renda × Entra na casa:** no Pessoal, a linha da renda é "Sua renda"; na Casa e no Tudo, morando junto, é "Entra na casa"
+  (a renda que a casa vê e, na renda só sua, o que você põe, com "você põe R$ X" no detalhe). A Sobra do mês usa os mesmos nomes.
+- **Contas pagas:** o grupo recolhido do fim chama "Contas pagas" (só contas; os gastos ficam em Gastos).
+- **Prever o mercado do mês:** a chave na Sobra (tocar em "Previsto no mês"), no mês atual e na Casa ou no Tudo. Ligada (o padrão),
+  o mercado conta pelo menos o do mês passado; desligada, só o já comprado. Vale para a casa toda (`households.money_plan.sp`,
+  sem migração: o `money_plan` aceita qualquer chave), `useDinheiro().preverMercado` e `previsaoMercado` em `totalDoMes`.
+- **Conta repetida:** ao criar uma conta com o nome de outra do mesmo bolso que já vale no mês em que a nova começa, o campo Nome
+  avisa (`contaRepetida`), para não ficar com duas Luz no mesmo mês.
+- Os campos de renda (Montar o seu mês, renda do bolso), valores das contas e verbas (mercado, carro) põem a vírgula sozinhos (`mascara="decimal"`).
+
 ## Painel do admin (homya.app/admin.html, 10/11)
 O painel do PWA veio para o app novo em `public/admin.html` (com `public/vendor`: o supabase-js e a fonte), ligado ao banco novo.
 Entra com o login do app (a mesma sessão do site) e só abre para quem está em `app_admins` (`is_app_admin`); as funções `admin_*`
 são as do banco copiado do PWA. O endereço e a chave pública vêm de `/config.js`, gravado no build da web por
 `scripts/config-do-painel.js` (das `EXPO_PUBLIC_SUPABASE_*`), para a chave não ficar no git. A página Notas das versões não veio.
+- **Conferir com o banco** (Dinheiro › Gastos, no mês atual, logo abaixo da capa): a pessoa escreve o saldo do banco agora (e o do dia 1º,
+  se tinha); a janela (`components/dinheiro/Banco.tsx`) mostra Entrou, Já saiu (o Extrato do mês) e "Deveria ter", e a diferença
+  (`conferirBanco`) se lança num toque como gasto ou entrada "Diferença com o banco", no bolso da vista (Casa ou Pessoal), com Desfazer.

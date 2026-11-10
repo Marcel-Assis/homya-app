@@ -29,7 +29,7 @@ import type { Conta, Pagamento } from './regras/hoje';
 import { tipoDaConta, type Parte, type PlanoDinheiro } from './regras/plano';
 
 /* os dados da casa com a cotação do dia, do jeito que as regras de Dinheiro leem */
-export const paraDinheiro = (d: TudoDaCasa, cotacao: DadosDinheiro['cotacao']): DadosDinheiro => ({ ...d, cotacao, dividirMercado: !!d.planoDinheiro?.mk });
+export const paraDinheiro = (d: TudoDaCasa, cotacao: DadosDinheiro['cotacao']): DadosDinheiro => ({ ...d, cotacao, dividirMercado: !!d.planoDinheiro?.mk, previsaoMercado: !d.planoDinheiro?.sp });
 export function useDadosDinheiro() {
   const { dados, cotacao } = useDados();
   return useMemo(() => paraDinheiro(dados, cotacao), [dados, cotacao]);
@@ -646,6 +646,22 @@ export function useDinheiro() {
     [casaId, mudar, dados.planoDinheiro],
   );
 
+  /* a previsão do mercado no mês atual, para a casa toda (money_plan.sp = sem previsão; Gus 10/11) */
+  const preverMercado = useCallback(
+    (on: boolean) => {
+      if (!casaId) return () => {};
+      const antes = dados.planoDinheiro;
+      const por = (v: TudoDaCasa['planoDinheiro']) => {
+        mudar(d => ({ ...d, planoDinheiro: v }));
+        gravarLinha('households', { id: casaId }, { patch: { money_plan: v } }, casaId);
+      };
+      const { sp: _, ...resto } = antes ?? {};
+      por(on ? (Object.keys(resto).length ? resto : null) : { ...resto, sp: true });
+      return () => por(antes);
+    },
+    [casaId, mudar, dados.planoDinheiro],
+  );
+
   /* o gasto do carro feito (carfsave): entra no histórico do item, com o valor, o dia e o km do painel */
   const carroFeito = useCallback(
     /* onde: a oficina (opcional), que a próxima vez já sugere */
@@ -881,6 +897,7 @@ export function useDinheiro() {
     acertar,
     salvarPix,
     dividirMercado,
+    preverMercado,
     carroFeito,
     lancar,
     apagarLancamento,

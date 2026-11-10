@@ -46,6 +46,8 @@ export type DadosDinheiro = {
   cotacao: Cotacao | null;
   /* o mercado entra no acerto (households.money_plan.mk) */
   dividirMercado: boolean;
+  /* o mês atual prevê o mercado até o fim (households.money_plan.sp desligado; Gus 10/11: a pessoa liga e desliga na Sobra) */
+  previsaoMercado?: boolean;
 };
 
 /* ---------- bolsos: de qual bolso é o gasto, a conta ou a entrada ----------
@@ -190,6 +192,21 @@ export const contasDoMes = (contas: ContaDin[], k: string, ps: Pagamento[], vist
     .filter(c => contaNoMes(c, k, ps))
     .sort((a, b) => a.due_day - b.due_day || a.title.localeCompare(b.title));
 
+/* a conta nova que repete outra (Gus 10/11: anotou a Luz de outubro "todo mês" e, em novembro, uma Luz nova; as duas ficaram em
+   novembro): a conta do mesmo nome e do mesmo bolso que já vale no mês em que a nova começa. null = não repete nenhuma */
+const nomeSimples = (t: string) =>
+  String(t ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+export function contaRepetida(contas: Conta[], titulo: string, mes: string, ps: Pagamento[], bolso: string): Conta | null {
+  const t = nomeSimples(titulo);
+  if (!t) return null;
+  return contas.find(c => nomeSimples(c.title) === t && bolsoDe(c) === bolso && contaNoMes(c, mes, ps)) ?? null;
+}
+
 /* quem paga a conta da casa (payerOf) */
 export const quemPaga = (c: Conta, membros: Membro[]) => (c.assigned_to && !c.private && membros.some(m => m.user_id === c.assigned_to) ? c.assigned_to : null);
 /* em "Seu", além das contas só suas, as da casa que são suas de pagar: sem ninguém escolhido, para você, ou a sua parte da dividida */
@@ -303,13 +320,14 @@ export function mesDinheiro(d: DadosDinheiro, k: string, eu: string, hoje: strin
 }
 export type Mes = ReturnType<typeof mesDinheiro>;
 
-/* o total do mês (monthTot): no mês que passou, só o anotado; no atual, o mercado ao menos igual ao deste mês até agora e ao do mês passado */
+/* o total do mês (monthTot): no mês que passou, só o anotado; no atual, o mercado ao menos igual ao deste mês até agora e ao do mês passado
+   (a previsão, que a casa pode desligar: previsaoMercado) */
 export function totalDoMes(d: DadosDinheiro, k: string, eu: string, hoje: string, vista: Vista = 'tudo') {
   const agora = mesChave(deYmd(hoje)), passou = k < agora;
   const M = mesDinheiro(d, k, eu, hoje, passou, vista); // no mês que passou, a conta sem lançamento não conta
   // o previsto do mercado: só o mercado da casa (a compra de outro bolso não se repete todo mês)
   const casaIdas = d.idas.filter(p => !p.private);
-  const mk = passou || vista === 'eu' ? M.mercado : Math.max(M.mercado, somaIdas(comprasDoMes(casaIdas, agora)), somaIdas(comprasDoMes(casaIdas, somarMeses(agora, -1))));
+  const mk = passou || vista === 'eu' || d.previsaoMercado === false ? M.mercado : Math.max(M.mercado, somaIdas(comprasDoMes(casaIdas, agora)), somaIdas(comprasDoMes(casaIdas, somarMeses(agora, -1))));
   const dif = centavos(mk - M.mercado);
   // para onde foi (gcats): os tipos com o mercado previsto e sem o Guardar, que não é gasto
   const tipos = { ...M.tipos };
@@ -501,7 +519,7 @@ export function extratoDoMes(d: DadosDinheiro, M: Mes, _eu: string) {
     entrou.push({ x, d: !x.recurring && dia >= k && dia < fim ? dia : '', t: x.title, v: emReal(x.amount, x.currency, d.cotacao) || 0, sub: x.recurring ? 'Todo mês' : 'Entrada', entrou: true });
   });
   const base = centavos(M.renda - M.extra);
-  if (base > 0) entrou.push({ d: '', t: M.vista === 'eu' || d.membros.length < 2 ? 'Sua renda' : 'Renda da casa', v: base, sub: 'Todo mês', entrou: true });
+  if (base > 0) entrou.push({ d: '', t: M.vista === 'eu' || d.membros.length < 2 ? 'Sua renda' : 'Entra na casa', v: base, sub: 'Todo mês', entrou: true });
   /* a barra por tipo: até 5 partes; do 5º tipo em diante, tudo junto em Outros */
   const por: Record<string, number> = {};
   saiu.forEach(x => (por[x.c || 'Outros'] = centavos((por[x.c || 'Outros'] || 0) + x.v)));
@@ -597,4 +615,13 @@ export function porBolso(d: DadosDinheiro, k: string, eu: string, hoje: string) 
   const casa = totalDoMes(d, k, eu, hoje, 'casa').saiu;
   const out = [{ b: BOLSO_CASA, nome: 'Casa', v: casa }, ...[BOLSO_PESSOAL, ...bolsosDe(d, eu)].map(b => ({ b, nome: nomeDoBolso(b), v: totalDoMes(dadosDoBolso(d, b, eu), k, eu, hoje).saiu }))];
   return out.filter(x => x.v > 0.004).sort((a, b) => b.v - a.v);
+}
+
+/* Conferir com o banco (Gus 10/11: "igualar o que tá no banco com o app"): o Homya espera ter, hoje, o que havia no começo do mês
+   mais o que entrou menos o que já saiu (o Extrato do mês, sem o que ainda vai vencer). A pessoa diz o saldo do banco e a diferença
+   vira um gasto (o banco tem menos: saiu algo que não está no Homya) ou uma entrada (o banco tem mais). igual: menos de 1 centavo */
+export function conferirBanco(E: { totalEntrou: number; totalSaiu: number }, banco: number, inicio = 0) {
+  const app = centavos(inicio + E.totalEntrou - E.totalSaiu),
+    dif = centavos(banco - app);
+  return { app, v: Math.abs(dif), tipo: Math.abs(dif) < 0.01 ? ('igual' as const) : dif < 0 ? ('gasto' as const) : ('entrada' as const) };
 }

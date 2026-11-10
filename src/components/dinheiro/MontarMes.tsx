@@ -125,7 +125,8 @@ export function MontarMes({ aberta, mes, aoFechar, aoSalvo }: { aberta: boolean;
           value={renda}
           onChangeText={v => (setRenda(v), setErros({}))}
           keyboardType="decimal-pad"
-          placeholder="4.500"
+          mascara="decimal"
+          placeholder="0,00"
           erro={erros.renda}
         />
         {varias ? (
@@ -173,6 +174,7 @@ export function MontarMes({ aberta, mes, aoFechar, aoSalvo }: { aberta: boolean;
               value={c.valor}
               onChangeText={v => mudarConta(k, { valor: v })}
               keyboardType="decimal-pad"
+              mascara="decimal"
               placeholder={c.varia ? 'varia' : '0,00'}
               erro={erros[`v${k}`] || null}
             />
@@ -201,7 +203,8 @@ export function MontarMes({ aberta, mes, aoFechar, aoSalvo }: { aberta: boolean;
           value={verba}
           onChangeText={v => (setVerba(v), setErros({}))}
           keyboardType="decimal-pad"
-          placeholder="800"
+          mascara="decimal"
+          placeholder="0,00"
           erro={erros.verba}
         />
         <View className="mb-6">

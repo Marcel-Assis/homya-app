@@ -159,7 +159,8 @@ export function CadastrarCarro({ aberta, aoFechar }: { aberta: boolean; aoFechar
           value={verba}
           onChangeText={v => (setVerba(v), setErro(null))}
           keyboardType="decimal-pad"
-          placeholder={un === 'l' ? '0' : '0,00'}
+          mascara="decimal"
+          placeholder="0,00"
         />
       </>
     );

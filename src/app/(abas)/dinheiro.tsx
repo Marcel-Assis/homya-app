@@ -150,6 +150,8 @@ export default function Dinheiro() {
   const pagas: Linha[] = ordem.ordenar(pagasDoMes(d, M, euU, hoje).map(x => ({ ...x, id: x.c.id })));
   const paraOrdenar = ordem.ordenar(M.lista).map(c => ({ id: c.id, titulo: c.title }));
   const minhaRenda = dados.rendas.find(r => r.user_id === eu);
+  // o que você disse que põe na casa (com a renda "só eu"): na Casa, a sua linha da renda diz isso, não a renda inteira
+  const meuAporte = Number(d0.aportes.find(a => a.user_id === eu)?.amount) || 0;
   // só você tem renda: a linha já é a sua, sem repetir "a sua" no detalhe
   const soMinhaRenda = !!minhaRenda && Math.abs(M.renda - M.extra - (emReal(minhaRenda.amount, minhaRenda.currency, d.cotacao) ?? -1)) < 0.01;
   const mesesVelhas = [...new Set(velhas.map(x => nomeMes(x.k)))];
@@ -572,21 +574,21 @@ export default function Dinheiro() {
           </Grupo>
         ) : null}
 
-        {/* 5. As pagas, recolhidas no fim */}
+        {/* 5. As contas pagas, recolhidas no fim (Gus 10/11: "Pagas" parecia ter os gastos também; eles moram em Gastos) */}
         {pagas.length ? (
           /* uma linha com › que abre as pagas ali mesmo, no mesmo grupo (como a Ajuda) */
           <Grupo>
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ expanded: verPagas || !aPagar.length }}
-              accessibilityLabel={`${aPagar.length ? 'Pagas' : 'Todas pagas'}: ${pagas.length}`}
+              accessibilityLabel={`${aPagar.length ? 'Contas pagas' : 'Todas as contas pagas'}: ${pagas.length}`}
               disabled={!aPagar.length}
               onPress={() => setVerPagas(!verPagas)}
               className="min-h-toque flex-row items-center gap-3 px-4 py-3 active:bg-accent">
               <CaixaDoIcone>
                 <Icone icone={Check} tamanho={20} cor="destaque" />
               </CaixaDoIcone>
-              <Texto className="flex-1">{aPagar.length ? 'Pagas' : 'Todas pagas'}</Texto>
+              <Texto className="flex-1">{aPagar.length ? 'Contas pagas' : 'Todas as contas pagas'}</Texto>
               <Texto estilo="detalhe" tom="suave">
                 {String(pagas.length)}
               </Texto>
@@ -599,7 +601,8 @@ export default function Dinheiro() {
         {/* 6. O que entrou: a renda e as entradas extras (freela, venda, presente…) */}
         <Grupo rotulo="Entrou">
           <Linha
-            titulo={doBolso ? `Renda de ${bolso}` : dados.membros.length > 1 ? 'Renda da casa' : 'Sua renda'}
+            /* no Pessoal, a renda é a sua; "Entra na casa" só na Casa e no Tudo, morando junto (Gus 10/11: no Pessoal parecia a da casa) */
+            titulo={doBolso ? `Renda de ${bolso}` : varios && vista !== 'eu' ? 'Entra na casa' : 'Sua renda'}
             icone={Wallet}
             detalhe={
               doBolso
@@ -610,6 +613,8 @@ export default function Dinheiro() {
                 ? minhaRenda.shared
                   ? undefined
                   : 'só você vê'
+                : minhaRenda && !minhaRenda.shared && vista === 'casa' && meuAporte
+                ? `você põe ${brl(meuAporte)}`
                 : minhaRenda
                 ? `a sua: ${minhaRenda.currency && MOEDAS[minhaRenda.currency] ? `${MOEDAS[minhaRenda.currency]} ${Number(minhaRenda.amount).toFixed(2).replace('.', ',')}` : brl(Number(minhaRenda.amount))}${minhaRenda.shared ? '' : ' · só você vê'}`
                 : 'toque para informar'
