@@ -7,7 +7,7 @@ import { BarChart3, CalendarDays, CircleDashed, Gift, Moon, Share2, Trophy, Wall
 
 import { useAbrirAnotar } from '@/components/Anotar';
 import { Avatar } from '@/components/Avatar';
-import { AcaoNoPe, Anel, Atalhos, Botao, Divisoria, FioDoAlto, Grupo, Icone, LinhaChave, LinhaItem, Segmentado, SetaQueGira, Texto, abrindo, useAviso } from '@/components/ui';
+import { AcaoNoPe, Anel, Botao, Divisoria, FioDoAlto, Grupo, Icone, LinhaChave, LinhaItem, Segmentado, SetaQueGira, Texto, abrindo, useAviso } from '@/components/ui';
 import { avisosNoAparelho, useAvisos } from '@/dados/avisos';
 import { useCtxCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
@@ -45,7 +45,7 @@ export function useSurpresaDoDia() {
   const doVideo = premio.modo === 'video';
   const pts = doVideo ? 0 : B.pts + (premio.modo === 'plus' ? Math.round((premio.videos * GIFT_GOAL) / VIDEOS_DA_SURPRESA) : 0);
   const pronta = !B.abriuHoje && (doVideo ? premio.videos >= VIDEOS_DA_SURPRESA : pts >= GIFT_GOAL);
-  return B.abriuHoje ? 'amanhã tem outra' : pronta ? 'pronta para abrir' : doVideo ? `${premio.videos} de ${VIDEOS_DA_SURPRESA} vídeos` : `${Math.min(pts, GIFT_GOAL)} de ${GIFT_GOAL}`;
+  return B.abriuHoje ? 'amanhã tem outra' : pronta ? 'pronta para abrir' : doVideo ? `${premio.videos} de ${VIDEOS_DA_SURPRESA} vídeos` : `${Math.min(pts, GIFT_GOAL)} de ${GIFT_GOAL} pts`;
 }
 
 /* ---------- Amanhã, depois das 20h: a linha abre ali mesmo (o app novo ainda não tem Tarefas › Dia) ---------- */
@@ -155,7 +155,7 @@ export function PrimeirosPassos({ p }: { p: { xs: PrimeiroPasso[]; dispensar: ()
 }
 
 /* ---------- as pílulas do fim do Hoje (Gus, 02/11: "pode virar pílulas, igual fizemos nas outras seções"): a surpresa do dia e os
-   resumos de uma vez (summaryLine e mesHomeLine do PWA), numa fileira que rola para o lado. O da semana passada aparece na segunda,
+   resumos de uma vez (summaryLine e mesHomeLine do PWA), em linhas do Grupo, como as outras pílulas do Hoje. O da semana passada aparece na segunda,
    para quem mora junto e vê a casa toda; o do mês, nos dias 1 a 5. Tocar num resumo abre e ele some (já foi visto) ---------- */
 export function PilulasDoHoje({ casaToda }: { casaToda: boolean }) {
   const { dados, eu, casaId } = useDados();
@@ -180,7 +180,15 @@ export function PilulasDoHoje({ casaToda }: { casaToda: boolean }) {
     ...(nMes ? [{ icone: BarChart3, titulo: `Seu ${nomeMes(mes)}`, valor: `${nMes} ${nMes === 1 ? 'tarefa' : 'tarefas'}`, aoTocar: () => (visto(kM), router.navigate({ pathname: '/eu/semana', params: { periodo: 'mes' } })) }] : []),
   ];
   if (!itens.length) return null;
-  return <Atalhos itens={itens} rotulo="Surpresa e resumos" />;
+  /* Gus, 10/11: a ficha curta, sozinha entre as pílulas largas do Hoje, parecia fora do padrão. Cada uma vira a mesma pílula
+     de linha do Hoje (a do "Próximos dias"): ícone, nome, o estado no detalhe e a seta */
+  return (
+    <Grupo>
+      {itens.map(a => (
+        <LinhaItem key={a.titulo} icone={a.icone} titulo={a.titulo} detalhe={[a.valor]} seta aoTocar={a.aoTocar} />
+      ))}
+    </Grupo>
+  );
 }
 
 /* ---------- convite na hora em que faz sentido (passInviteHtml do PWA): sozinho na casa, sem ter dito que mora sozinho(a),
@@ -251,7 +259,7 @@ export function ProximoPasso() {
         sozinho: dados.casa.sozinho,
         contasDaCasa: eus?.role === 'dependent' || ocultos.includes('bills') ? null : dados.contas.length > 0,
         habitos: ocultos.includes('goals') ? null : dados.habitos.filter(g => g.created_by === eu && ehHabito(g)).length,
-        avisos: !avisosNoAparelho || avisos.estado === 'indisponivel' || avisos.estado === 'carregando' ? null : avisos.estado === 'ligado',
+        avisos: !avisosNoAparelho || avisos.estado === 'indisponivel' || avisos.estado === 'instalar' || avisos.estado === 'carregando' ? null : avisos.estado === 'ligado',
         guias,
         aparencia: false,
       }),

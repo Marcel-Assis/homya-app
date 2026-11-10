@@ -35,3 +35,24 @@ export function destinoDoAviso(url: unknown): Destino {
 
 /* o código do aparelho que o serviço de avisos da Expo dá (o banco confere o mesmo formato em save_app_push) */
 export const tokenValido = (t: unknown): t is string => typeof t === 'string' && t.length <= 200 && /^Expo(nent)?PushToken\[[^\]]+\]$/.test(t);
+
+/* Na web (homya.app): a chave pública do Web Push, a mesma do PWA antigo e do cofre do banco (push_config), para quem já
+   recebia continuar recebendo sem pedir de novo. É pública: vai para o navegador de todo mundo. */
+export const CHAVE_DO_PUSH_WEB = 'BCBiIoWICFPci2NbvAFCtHUBJNcy0iN-iCI4zOwOZMeUFPsH11ph4ALTHYDAFZV_ITvpLGgNpvTrDeyItB1KUbY';
+
+/* a chave em base64 de endereço, em bytes, como o pushManager.subscribe pede */
+export function bytesDaChave(b64: string): Uint8Array {
+  const s = (b64 + '='.repeat((4 - (b64.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(s);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+/* o que a web deste aparelho deixa: 'pode' (Chrome, Android, computador, iPhone com o Homya na Tela de Início), 'instalar'
+   (iPhone no Safari: o iOS só manda aviso ao site aberto pela Tela de Início) ou 'nao' (navegador sem Web Push) */
+export type WebPush = 'pode' | 'instalar' | 'nao';
+export function webPushDoAparelho(a: { temPush: boolean; iphone: boolean; instalado: boolean }): WebPush {
+  if (a.temPush) return 'pode';
+  return a.iphone && !a.instalado ? 'instalar' : 'nao';
+}

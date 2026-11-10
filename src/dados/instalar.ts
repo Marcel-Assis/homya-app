@@ -46,7 +46,7 @@ export function marcarAbertura() {
   });
 }
 
-function lerAparelho(): { plataforma: Plataforma; instalado: boolean; iconeNovo: boolean } {
+export function lerAparelho(): { plataforma: Plataforma; instalado: boolean; iconeNovo: boolean } {
   if (Platform.OS !== 'web' || typeof window === 'undefined') return { plataforma: 'outro', instalado: false, iconeNovo: false };
   const nav = navigator as Navigator & { standalone?: boolean };
   return {

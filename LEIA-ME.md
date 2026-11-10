@@ -200,7 +200,9 @@ O que já está pronto, sem as contas da Apple e do Google:
 - **Notificações**: Seu perfil › Ajustes › Notificações liga os avisos neste celular (`src/dados/avisos.ts`). O aparelho grava o código da
   Expo pela fila (`save_app_push`, migração v156 do `casa-em-dia`) e a função `push` do banco manda a ele os mesmos avisos do site,
   com as mesmas regras. Tocar no aviso abre a aba e a casa dele (`src/dados/regras/avisos.ts`). Ao sair, o aparelho para de receber.
-  Na web e no simulador, a linha diz "Pelo site".
+  Na web (homya.app), a mesma chave inscreve o navegador no Web Push pelo `sw.js` (`save_push_subscription`, a chave pública
+  `CHAVE_DO_PUSH_WEB`, a mesma do PWA e do cofre do banco); no iPhone, só com o Homya aberto pela Tela de Início (fora dela, a linha
+  diz "Na Tela de Início" e explica como pôr). No simulador, "Indisponível".
 - **Privacidade e excluir o cadastro**: Seu perfil › Sua conta tem Privacidade, Termos de uso e Excluir cadastro (a mesma função `account`
   do PWA; precisa de internet). O Google também pede o link https://homya.app/excluir-conta.html.
 - **Ficha das lojas**: os textos, o questionário de privacidade e a nota para a revisão em `lojas/ficha.md`.
@@ -208,7 +210,7 @@ O que já está pronto, sem as contas da Apple e do Google:
 Quando as contas existirem, nesta ordem:
 
 1. Feito (25/10): o projeto `homya` da Expo existe e o `extra.eas.projectId` está no `app.json`
-   (sem ele, as notificações ficam em "Pelo site").
+   (sem ele, as notificações ficam em "Indisponível").
 2. Android: criar o projeto no Firebase com o pacote `app.homya`, baixar o `google-services.json` (pôr em `android.googleServicesFile`)
    e subir a chave de conta de serviço do FCM v1 em `npx eas-cli credentials`. iPhone: o EAS cria a chave de avisos (APNs) sozinho
    no primeiro build, com o login da conta da Apple.
@@ -563,7 +565,7 @@ Até sair nas lojas, quem usa o PWA passa a usar o app novo pelo navegador, no m
 - `sw.js` no mesmo endereço do service worker do PWA: o navegador troca um pelo outro sozinho, e o novo apaga as cópias do PWA.
   Abre sem internet (a página da rede primeiro, com no máximo 3 s de espera; os arquivos com hash da cópia) e mostra os avisos do
   Web Push de quem já recebia no navegador, abrindo a aba certa (a lista `ABAS` repete a de `src/dados/regras/avisos.ts`, e
-  `__tests__/pwa.test.ts` confere). Ligar os avisos do navegador pela primeira vez no app novo ainda não existe.
+  `__tests__/pwa.test.ts` confere). Ligar os avisos do navegador: Seu perfil › Ajustes › Notificações (`src/dados/avisos.ts`).
 - `_headers` (segurança e cache) e as páginas que as lojas pedem: `privacidade.html`, `termos.html`, `excluir-conta.html`.
 - O registro do service worker fica em `src/dados/pwa.ts` (só no site publicado, nunca no `expo start`).
 
@@ -571,7 +573,7 @@ Publicar: `wrangler.jsonc` (Workers com arquivos estáticos, a pasta `dist`, end
 No Cloudflare (Workers Builds ligado a este repositório): build `npm run build:web` (o `expo export` com os source maps, que vão ao Sentry com o segredo `SENTRY_AUTH_TOKEN` e saem da `dist`), deploy `npx wrangler deploy`,
 e as variáveis `EXPO_PUBLIC_*` do `.env` (só as públicas). O domínio homya.app sai do Worker `casa-em-dia` e entra neste.
 
-No navegador funciona igual: telas, animações (Reanimated) e gestos. Não tem: avisos novos, widgets, câmera do código de barras,
+No navegador funciona igual: telas, animações (Reanimated) e gestos. Não tem: widgets, câmera do código de barras,
 anúncios, avaliar na loja e trocar o ícone (essas linhas nem aparecem).
 O Plus no navegador fica escondido e liberado para todos (Gus, 01/11): sem compra pelo site, o homya.app serve de teste do Plus
 (`planoNoAparelho` em `src/dados/regras/planos.ts`).
@@ -597,3 +599,9 @@ O Plus no navegador fica escondido e liberado para todos (Gus, 01/11): sem compr
 - **Conta repetida:** ao criar uma conta com o nome de outra do mesmo bolso que já vale no mês em que a nova começa, o campo Nome
   avisa (`contaRepetida`), para não ficar com duas Luz no mesmo mês.
 - Os campos de renda (Montar o seu mês, renda do bolso), valores das contas e verbas (mercado, carro) põem a vírgula sozinhos (`mascara="decimal"`).
+
+## Painel do admin (homya.app/admin.html, 10/11)
+O painel do PWA veio para o app novo em `public/admin.html` (com `public/vendor`: o supabase-js e a fonte), ligado ao banco novo.
+Entra com o login do app (a mesma sessão do site) e só abre para quem está em `app_admins` (`is_app_admin`); as funções `admin_*`
+são as do banco copiado do PWA. O endereço e a chave pública vêm de `/config.js`, gravado no build da web por
+`scripts/config-do-painel.js` (das `EXPO_PUBLIC_SUPABASE_*`), para a chave não ficar no git. A página Notas das versões não veio.
