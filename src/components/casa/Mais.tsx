@@ -1,6 +1,6 @@
-/* As linhas da Casa que abrem uma página dedicada (Pontos e prêmios, Mural e regras, Anotações, Filmes, Quem fez o quê), como as 5 linhas
+/* As linhas da Casa que abrem uma página dedicada (Pontos e prêmios, Mural e regras, Anotações, Para assistir, Quem fez o quê), como as 5 linhas
    da Casa do PWA (CASA_LINHAS em js/ui.js). A tela da Casa (src/app/(abas)/casa.tsx) mostra este bloco logo abaixo de Compras e Tarefas, antes
-   dos cômodos; cada página nova entra aqui como uma Linha, sem mexer na tela. Anotações e Filmes ficam sempre (sem dado, abrem no vazio que ensina); as outras só aparecem com dado (G18). Cada pessoa
+   dos cômodos; cada página nova entra aqui como uma Linha, sem mexer na tela. Anotações e Para assistir ficam sempre (sem dado, abrem no vazio que ensina); as outras só aparecem com dado (G18). Cada pessoa
    desliga as que não usa em "Editar atalhos e linhas", no fim da Casa (regras/linhasDaCasa.ts). */
 import { useState } from 'react';
 import { Pressable } from 'react-native';
@@ -26,7 +26,7 @@ const LINHAS: Record<ChaveDaCasa, { icone: LucideIcon; titulo: string; rota: Hre
   notas: { icone: NotebookPen, titulo: 'Anotações', rota: '/notas' },
   pontos: { icone: Gift, titulo: 'Pontos e prêmios', rota: '/casa/pontos' },
   mural: { icone: MessageSquare, titulo: 'Mural', rota: '/casa/mural' },
-  filmes: { icone: Clapperboard, titulo: 'Filmes', rota: '/casa/filmes' },
+  filmes: { icone: Clapperboard, titulo: 'Para assistir', rota: '/casa/filmes' },
   analises: { icone: ChartColumn, titulo: 'Quem fez o quê', rota: '/casa/quem-fez' },
 };
 /* as linhas que existem agora, na ordem da pessoa */

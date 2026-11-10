@@ -29,7 +29,7 @@ export const ATALHOS_DA_CASA: [ChaveDoAtalho, string, boolean][] = [
   ['faxina', 'Faxina', true],
   ['notas', 'Anotações', false],
   ['mural', 'Mural', false],
-  ['filmes', 'Filmes', false],
+  ['filmes', 'Para assistir', false],
   ['pontos', 'Pontos e prêmios', false],
   ['liga', 'Liga', false],
   ['quemfez', 'Quem fez o quê', false],

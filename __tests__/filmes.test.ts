@@ -1,5 +1,5 @@
 /* Os Filmes da casa: a lista, a média, a sessão e o "já assistimos". Hoje é terça, 21/10/2026. */
-import { historico, instanteDaSessao, jaTem, lerFilme, listaDeFilmes, marcarVisto, media, quando, quemViu, textoDaMedia, valorDosFilmes, type Filme, type ParteDoFilme } from '../src/dados/regras/filmes';
+import { historico, nomeDoTipo, instanteDaSessao, jaTem, lerFilme, listaDeFilmes, marcarVisto, media, quando, quemViu, textoDaMedia, valorDosFilmes, type Filme, type ParteDoFilme } from '../src/dados/regras/filmes';
 
 const H = '2026-10-21';
 const AGORA = new Date('2026-10-21T15:00:00').getTime();
@@ -53,7 +53,7 @@ test('a lista: a sessão sem resposta pergunta, a que passou pergunta se assisti
 test('a linha da Casa: a próxima sessão, senão quantos para ver', () => {
   const s = filme({ session_at: new Date('2026-10-21T20:00:00').toISOString() });
   expect(valorDosFilmes([s, filme({})], [], 'eu', H, AGORA)).toBe('hoje 20:00');
-  expect(valorDosFilmes([filme({}), filme({})], [], 'eu', H, AGORA)).toBe('2 para ver');
+  expect(valorDosFilmes([filme({}), filme({})], [], 'eu', H, AGORA)).toBe('2 na fila');
   expect(valorDosFilmes([], [], 'eu', H, AGORA)).toBe('');
   expect(quando(new Date('2026-10-22T21:30:00').toISOString(), H)).toBe('amanhã 21:30');
 });
@@ -99,4 +99,15 @@ test('o histórico: do mais recente para o mais antigo, um grupo por mês, com o
     ['Agosto', [c]],
     ['Dezembro de 2025', [d]],
   ]);
+});
+
+test('o tipo: série, novela, anime… aparecem pelo nome; filme, outro e sem tipo não levam nome', () => {
+  expect(nomeDoTipo({ kind: 'serie' })).toBe('Série');
+  expect(nomeDoTipo({ kind: 'anime' })).toBe('Anime');
+  expect(nomeDoTipo({ kind: 'teatro' })).toBe('Teatro');
+  expect(nomeDoTipo({ kind: 'novela' })).toBe('Novela');
+  expect(nomeDoTipo({ kind: 'filme' })).toBe('');
+  expect(nomeDoTipo({ kind: 'outro' })).toBe('');
+  expect(nomeDoTipo({ kind: null })).toBe('');
+  expect(nomeDoTipo({})).toBe('');
 });

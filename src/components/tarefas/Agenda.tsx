@@ -44,7 +44,7 @@ function ListaDoDia({ itens, dia, abrir, rotulo, vazio = true }: { itens: ItemAg
             i.tipo === 'compromisso' ? (
               <LinhaItem key={i.id} titulo={i.titulo} detalhe={[i.hora ? hora(i.hora) : 'o dia todo', 'compromisso']} icone={CalendarDays} aoTocar={() => abrir.compromisso(i.e)} />
             ) : i.tipo === 'filme' ? (
-              <LinhaItem key={i.id} titulo={i.titulo} detalhe={[i.fim ? `${i.hora}–${i.fim}` : (i.hora ?? ''), 'filme']} icone={Film} aoTocar={() => abrir.filme(i.id)} rotuloTocar={`Filme ${i.titulo}`} />
+              <LinhaItem key={i.id} titulo={i.titulo} detalhe={[i.fim ? `${i.hora}–${i.fim}` : (i.hora ?? ''), 'sessão']} icone={Film} aoTocar={() => abrir.filme(i.id)} rotuloTocar={`Sessão de ${i.titulo}`} />
             ) : i.previsto ? (
               <LinhaItem key={i.id} titulo={i.titulo} detalhe={[i.hora ? hora(i.hora) : '', `próxima vez`].filter(Boolean)} icone={Repeat} aoTocar={() => abrir.tarefa(i.t)} />
             ) : (

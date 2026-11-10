@@ -56,7 +56,7 @@ export function DiaEscolhido({ dia, aoHoje, aoTarefa, aoCompromisso }: Props) {
       <LinhaItem
         key={i.id}
         titulo={i.titulo}
-        detalhe={[i.fim ? `${hora(i.hora ?? '')}–${hora(i.fim)}` : i.hora ? hora(i.hora) : '', 'filme']}
+        detalhe={[i.fim ? `${hora(i.hora ?? '')}–${hora(i.fim)}` : i.hora ? hora(i.hora) : '', 'sessão']}
         icone={Film}
         cor={COR_DO_ASSUNTO.casa}
         aoTocar={() =>

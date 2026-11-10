@@ -43,9 +43,9 @@ export const FUNCOES: Funcao[] = [
   { id: 'notas', titulo: 'Anotações', onde: 'Pessoal e Casa', palavras: 'anotacoes notas ideias bloco diario lembrete pasta', ir: { rota: '/notas?v=mine' } },
   { id: 'pontos', titulo: 'Pontos e prêmios', onde: 'Casa', palavras: 'pontos premio combinado combinados loja troca saldo sequencia missao dupla', ir: { rota: '/casa/pontos' }, parte: 'casa' },
   { id: 'mural', titulo: 'Mural', onde: 'Casa', palavras: 'mural recado comunicado regras combinados', ir: { rota: '/casa/mural' }, parte: 'casa' },
-  { id: 'filmes', titulo: 'Filmes', onde: 'Casa', palavras: 'filme filmes sessao cinema assistir nota estrelas serie', ir: { rota: '/casa/filmes' } },
+  { id: 'filmes', titulo: 'Para assistir', onde: 'Casa', palavras: 'filme filmes sessao cinema assistir nota estrelas serie series anime animes teatro peca novela documentario streaming', ir: { rota: '/casa/filmes' } },
   { id: 'quemfez', titulo: 'Quem fez o quê', onde: 'Casa', palavras: 'quem fez divisao tarefas harmonia tempo gasto em dia', ir: { rota: '/casa/quem-fez' }, parte: 'casa' },
-  { id: 'casa', titulo: 'Casa', onde: 'Menu', palavras: 'desafio meta da semana premio semana pontos liga ranking mural regras filmes comodos faxina convidar convite', ir: { rota: '/casa' }, parte: 'casa' },
+  { id: 'casa', titulo: 'Casa', onde: 'Menu', palavras: 'desafio meta da semana premio semana pontos liga ranking mural regras filmes assistir comodos faxina convidar convite', ir: { rota: '/casa' }, parte: 'casa' },
   /* o resto do BUSCA_FN do PWA, agora que o app novo já tem (Gus, 26/10) */
   { id: 'colar', titulo: 'Colar uma lista do WhatsApp', onde: 'Compras › Anotar item', palavras: 'colar lista whatsapp receber mandaram compartilhar receita', ir: { rota: '/compras' } },
   { id: 'enviar', titulo: 'Enviar a lista', onde: 'Compras', palavras: 'enviar mandar compartilhar lista whatsapp mercado', ir: { rota: '/compras' } },

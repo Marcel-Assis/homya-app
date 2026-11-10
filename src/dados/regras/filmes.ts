@@ -9,6 +9,21 @@ export const GENEROS = ['Ação', 'Animação', 'Aventura', 'Comédia', 'Documen
 /* a sessão continua "marcada" até 3 h depois do horário; depois pergunta se assistiram */
 export const DEPOIS_DA_SESSAO = 3 * 36e5;
 
+/* o tipo do que se assiste (Gus 10/11, v177: movies.kind); sem tipo (null) conta como filme */
+export type TipoDoFilme = 'filme' | 'serie' | 'novela' | 'anime' | 'desenho' | 'teatro' | 'show' | 'outro';
+export const TIPOS: [TipoDoFilme, string][] = [
+  ['filme', 'Filme'],
+  ['serie', 'Série'],
+  ['novela', 'Novela'],
+  ['anime', 'Anime'],
+  ['desenho', 'Desenho'],
+  ['teatro', 'Teatro'],
+  ['show', 'Show'],
+  ['outro', 'Outro'],
+];
+/* o nome do tipo para a linha e a página: filme (ou sem tipo) e outro não levam nome, para não repetir em toda linha nem dizer "Outro" */
+export const nomeDoTipo = (m: { kind?: TipoDoFilme | null }) => (m.kind && m.kind !== 'filme' && m.kind !== 'outro' ? (TIPOS.find(t => t[0] === m.kind)?.[1] ?? '') : '');
+
 export type Filme = {
   id: string;
   tmdb_id: number | null;
@@ -16,6 +31,7 @@ export type Filme = {
   year: number | null;
   poster: string | null;
   genres: string[];
+  kind?: TipoDoFilme | null;
   overview: string | null;
   runtime: number | null;
   session_at: string | null;
@@ -113,12 +129,12 @@ export function resumoDosFilmes(ms_: Filme[], ps: ParteDoFilme[], hoje = hojeStr
     .sort((a, b) => b.media - a.media || b.n - a.n);
   return { porMes, genero, porPessoa, noAno: vistos.filter(m => String(m.watched_on).slice(0, 4) === hoje.slice(0, 4)).length };
 }
-/* a linha "Filmes" da Casa: a próxima sessão, o que falta nota ou quantos para ver */
+/* a linha "Para assistir" da Casa: a próxima sessão, o que falta nota ou quantos estão na fila */
 export function valorDosFilmes(ms_: Filme[], ps: ParteDoFilme[], eu: string, hoje = hojeStr(), agora = Date.now()) {
   const p = proximas(ms_, agora)[0],
     sem = semMinhaNota(ms_, ps, eu, hoje).length,
     q = ms_.filter(m => !m.watched_on).length;
-  return p ? quando(p.session_at as string, hoje) : sem ? `${sem} sem sua nota` : q ? `${q} para ver` : '';
+  return p ? quando(p.session_at as string, hoje) : sem ? `${sem} sem sua nota` : q ? `${q} na fila` : '';
 }
 
 /* o filme já está na lista: o mesmo nome (sem diferença de maiúsculas e acentos) e o mesmo ano, quando os dois têm ano */
