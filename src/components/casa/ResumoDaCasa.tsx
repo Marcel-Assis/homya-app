@@ -1,6 +1,6 @@
 /* O resumo da Casa no alto (Gus 02/11: "o primeiro card sendo um resumo da seção, que nem as outras fazem"), no jeito da capa do
    Dinheiro: a casa (o emoji, o nome e quem mora; tocar abre o Editar casa) e, embaixo, quanto a casa está em dia, com a liga do mês
-   ao lado (Gus 02/11: "pro usuário poder clicar"; tocar abre Pontos e prêmios › Liga). O desafio da semana fica em Pontos e prêmios. */
+   ao lado (Gus 02/11: "pro usuário poder clicar"; tocar abre Casa › Liga). O desafio da semana fica em Pontos e prêmios. */
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -43,7 +43,7 @@ export function ResumoDaCasa({ ctx, nome, comLiga }: { ctx: CtxCasa; nome: strin
             palavra
             detalhe={lugar}
             simbolo={<Escudo liga={D!.league} tamanho={24} />}
-            aoTocar={() => router.navigate({ pathname: '/casa/pontos', params: { aba: 'liga' } })}
+            aoTocar={() => router.navigate('/casa/liga')}
             aria={`Liga ${nomeDaLiga(D!.league)}, ${lugar}. Tocar para ver a liga`}
           />
         ) : (

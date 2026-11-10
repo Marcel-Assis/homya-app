@@ -12,6 +12,7 @@ import {
   MessageSquare,
   NotebookPen,
   Receipt,
+  Shield,
   ShoppingCart,
   Sparkles,
   Store,
@@ -39,6 +40,7 @@ const ICONES: Record<ChaveDoAtalho, LucideIcon> = {
   mural: MessageSquare,
   filmes: Clapperboard,
   pontos: Gift,
+  liga: Shield,
   quemfez: ChartColumn,
   atividade: History,
   moradores: Users,
@@ -55,6 +57,7 @@ const ROTAS: Partial<Record<ChaveDoAtalho, Href>> = {
   mural: '/casa/mural',
   filmes: '/casa/filmes',
   pontos: '/casa/pontos',
+  liga: '/casa/liga',
   quemfez: '/casa/quem-fez',
   atividade: '/casa/atividade',
   moradores: '/casa/moradores',
@@ -67,7 +70,7 @@ const NOMES = Object.fromEntries(ATALHOS_DA_CASA.map(([k, n]) => [k, n])) as Rec
 
 export function AtalhosDaCasa({ ctx, aoFaxina }: { ctx: CtxCasa; aoFaxina: () => void }) {
   const { dados } = useDados();
-  const { jogo, mural } = useJogo();
+  const { jogo, mural, liga } = useJogo();
   const M = useMural();
   const tela = useTela('casa');
   const router = useRouter();
@@ -75,7 +78,7 @@ export function AtalhosDaCasa({ ctx, aoFaxina }: { ctx: CtxCasa; aoFaxina: () =>
   const { marcar } = useDicas();
   const [editar, setEditar] = useState(false);
 
-  const existem = atalhosQueExistem({ jogo, mural });
+  const existem = atalhosQueExistem({ jogo, mural, liga });
   const aVista = atalhosAVista(tela.cfg, existem);
   const fax = proximaFaxina(ctx);
   const naLista = dados.compras.filter(i => !i.checked).length;
@@ -110,9 +113,9 @@ export function AtalhosDaCasa({ ctx, aoFaxina }: { ctx: CtxCasa; aoFaxina: () =>
 
 /* a ordem (arrastando) e quais aparecem (uma chave por atalho): na ficha Editar da fileira e em "Editar atalhos e linhas", no fim da Casa */
 export function EscolherAtalhos() {
-  const { jogo, mural } = useJogo();
+  const { jogo, mural, liga } = useJogo();
   const tela = useTela('casa');
-  const existem = atalhosQueExistem({ jogo, mural });
+  const existem = atalhosQueExistem({ jogo, mural, liga });
   const aVista = atalhosAVista(tela.cfg, existem);
   return (
     <>
