@@ -76,7 +76,7 @@
     "test": "jest",
     "tipos": "tsc --noEmit",
     "lint": "eslint src __tests__",
-    "build:web": "expo export --platform web --source-maps && node scripts/sourcemaps-sentry.js"
+    "build:web": "expo export --platform web --source-maps && node scripts/sourcemaps-sentry.js && node scripts/config-do-painel.js"
   },
   "private": true,
   "jest": {

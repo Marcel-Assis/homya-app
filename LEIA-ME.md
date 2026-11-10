@@ -586,3 +586,9 @@ O Plus no navegador fica escondido e liberado para todos (Gus, 01/11): sem compr
 - **O valor de costume fica:** a conta que varia guarda o valor escrito ao cadastrar (`bills.amount`) e o usa como estimativa ("~")
   até anotar o valor do mês ou pagar; sem ele, o do mês anterior. A página da conta mostra "cerca de R$ X".
 - Pagar pelo Hoje um mês que já tinha o valor anotado agora muda esse lançamento, em vez de gravar outro (`bill_id` e `month` são únicos).
+
+## Painel do admin (homya.app/admin.html, 10/11)
+O painel do PWA veio para o app novo em `public/admin.html` (com `public/vendor`: o supabase-js e a fonte), ligado ao banco novo.
+Entra com o login do app (a mesma sessão do site) e só abre para quem está em `app_admins` (`is_app_admin`); as funções `admin_*`
+são as do banco copiado do PWA. O endereço e a chave pública vêm de `/config.js`, gravado no build da web por
+`scripts/config-do-painel.js` (das `EXPO_PUBLIC_SUPABASE_*`), para a chave não ficar no git. A página Notas das versões não veio.
