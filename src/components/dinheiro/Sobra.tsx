@@ -5,11 +5,11 @@ import { View } from 'react-native';
 import { FileText } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { BarraDividida, Botao, Grupo, Janela, Segmentado, Texto } from '@/components/ui';
-import { useDadosDinheiro } from '@/dados/dinheiro';
+import { BarraDividida, Botao, Grupo, Janela, LinhaChave, Segmentado, Texto, useAviso } from '@/components/ui';
+import { useDadosDinheiro, useDinheiro } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { MOEDAS, sobraAberta, totalDoMes, type Cotacao, type Vista } from '@/dados/regras/dinheiro';
-import { brl, hojeStr, nomeMes } from '@/lib/datas';
+import { brl, hojeStr, mesChave, nomeMes } from '@/lib/datas';
 
 const NOME_MOEDA: Record<string, string> = { BRL: 'Real', USD: 'Dólar', EUR: 'Euro' };
 const naMoeda = (c: string, v: number) => (c === 'BRL' ? brl(v) : brl(v).replace('R$', MOEDAS[c] ?? c));
@@ -49,6 +49,11 @@ function Sobra({ mes, vista, aoExtrato }: { mes: string; vista: Vista; aoExtrato
   const q: Cotacao | null = d.cotacao;
   const nome = (u: string) => (u === eu ? 'Você' : (dados.membros.find(m => m.user_id === u)?.display_name ?? 'Alguém'));
   const moedas = S.usadas.filter(c => q?.[c as keyof Cotacao]);
+  const { preverMercado } = useDinheiro();
+  const aviso = useAviso();
+  // a chave da previsão do mercado: só no mês atual e na visão da casa (no Pessoal o mercado já é só o comprado)
+  const chaveMercado = vista !== 'eu' && mes === mesChave() && (T.mercadoPrevisto || d.previsaoMercado === false);
+  const casa = vista !== 'eu' && dados.membros.length > 1;
   return (
     <View>
       {M.renda > 0 ? (
@@ -59,13 +64,29 @@ function Sobra({ mes, vista, aoExtrato }: { mes: string; vista: Vista; aoExtrato
         </Grupo>
       ) : null}
       <Grupo>
-        <Valor titulo={vista === 'eu' || dados.membros.length < 2 ? 'Sua renda' : 'Renda da casa'} detalhe={M.extra ? `com ${brl(M.extra)} de entradas extras` : undefined} valor={`+ ${brl(M.renda)}`} />
+        {/* morando junto, na Casa e no Tudo, é o que entra na casa: a renda que a casa vê e, na renda só sua, o que você põe (Gus 10/11:
+            "Renda da casa" com os R$ 400 que ele põe parecia a renda dele) */}
+        <Valor
+          titulo={casa ? 'Entra na casa' : 'Sua renda'}
+          detalhe={M.extra ? `com ${brl(M.extra)} de entradas extras` : casa && S.poe.length ? 'o que cada um põe, abaixo' : undefined}
+          valor={`+ ${brl(M.renda)}`}
+        />
         <Valor titulo="Contas e gastos" detalhe={M.parteCasa ? 'com a sua parte da casa' : undefined} valor={`− ${brl(S.contasGastos)}`} />
         {T.mercado ? <Valor titulo="Mercado" detalhe={T.mercadoPrevisto ? 'com o previsto até o fim do mês' : undefined} valor={`− ${brl(T.mercado)}`} /> : null}
         {M.carro ? <Valor titulo="Carro" valor={`− ${brl(M.carro)}`} /> : null}
         {M.guardado ? <Valor titulo="Guardou" detalhe="nos objetivos de juntar dinheiro" valor={`− ${brl(M.guardado)}`} /> : null}
         <Valor titulo={T.sobra >= 0 ? 'Sobra' : 'Falta'} valor={brl(Math.abs(T.sobra))} forte />
       </Grupo>
+
+      {chaveMercado ? (
+        <Grupo nota={`Ligada, o mercado de ${nomeMes(mes)} conta pelo menos o que a casa gastou no mês passado. Desligada, só o que já foi comprado. Vale para a casa toda.`}>
+          <LinhaChave
+            titulo="Prever o mercado do mês"
+            ligado={d.previsaoMercado !== false}
+            aoMudar={on => aviso(on ? 'O mercado previsto voltou para a sobra' : 'A sobra agora conta só o mercado já comprado', { desfazer: preverMercado(on) })}
+          />
+        </Grupo>
+      ) : null}
 
       {S.poe.length ? (
         <Grupo rotulo="Quem põe quanto na casa" nota="A renda que a casa vê ou, na renda que é só sua, o que você disse que põe na casa (em Sua renda).">

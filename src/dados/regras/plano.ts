@@ -4,12 +4,13 @@
    { p: [essencial, desejos, guardar] em %, g: { tipo: "n" | "w" | "s" }, l: { tipo: valor por mês }, mk }: vale para a casa toda;
    sem nada gravado, 50/30/20 com as partes de PLANO_PAD. Os números são os do Mês (totalDoMes), como no PWA.
    sem: true = a casa escolheu ficar sem plano (Gus, 01/11): o Dinheiro não divide a renda em partes; a divisão e as partes
-   escolhidas ficam guardadas para quando voltar, e os limites por tipo continuam valendo (não dependem da divisão). */
+   escolhidas ficam guardadas para quando voltar, e os limites por tipo continuam valendo (não dependem da divisão).
+   sp: true = sem a previsão do mercado (Gus, 10/11): o mês atual conta só o mercado que já foi comprado. */
 import { centavos, mesDinheiro, totalDoMes, type DadosDinheiro, type Vista } from './dinheiro';
 import { deYmd, mesChave } from '@/lib/datas';
 
 export type Parte = 'n' | 'w' | 's';
-export type PlanoDinheiro = { p?: number[]; g?: Record<string, string>; l?: Record<string, number>; mk?: boolean; sem?: boolean };
+export type PlanoDinheiro = { p?: number[]; g?: Record<string, string>; l?: Record<string, number>; mk?: boolean; sem?: boolean; sp?: boolean };
 /* a casa escolheu ficar sem plano (Plano do mês › Dividir a renda desligado) */
 export const semPlano = (m: PlanoDinheiro | null | undefined) => !!m?.sem;
 

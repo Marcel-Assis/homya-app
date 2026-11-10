@@ -122,8 +122,9 @@ export default function PaginaBolsos() {
           rotulo="Renda do mês do bolso (R$)"
           value={renda}
           onChangeText={v => (setRenda(v), setErro({}))}
-          placeholder="Ex.: 3.000"
+          placeholder="0,00"
           keyboardType="decimal-pad"
+          mascara="decimal"
           returnKeyType="done"
           onSubmitEditing={salvar}
           erro={erro.renda}

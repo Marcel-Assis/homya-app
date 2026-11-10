@@ -29,6 +29,7 @@ import {
   BOLSO_CASA,
   BOLSO_PESSOAL,
   cartoesDaFatura,
+  contaRepetida,
   ehDividida,
   extratoDoMes,
   faturaDe,
@@ -211,6 +212,8 @@ function FormDaConta({
     ? [...new Set([...Array.from({ length: 14 }, (_, i) => somarMeses(mes, 1 - i)), inicio])].sort().reverse()
     : [somarMeses(mes, -1), mes, somarMeses(mes, 1)];
   const moedaVale = repete === 'p' || !varia; // a conta que varia é sempre em reais
+  // a conta nova com o nome de outra que já vale no mês em que ela começa: avisa antes de duplicar (Gus 10/11)
+  const repetida = useMemo(() => (conta ? null : contaRepetida(dados.contas, titulo, inicio, dados.pagamentos, bolso)), [conta, dados.contas, titulo, inicio, dados.pagamentos, bolso]);
   const comQuem = outros && !soEu;
 
   const salvar = () => {
@@ -320,6 +323,7 @@ function FormDaConta({
       placeholder="Luz, aluguel, internet"
       maxLength={80}
       erro={erros.titulo}
+      aviso={!erros.titulo && repetida ? `${repetida.title} já está em ${nomeMes(inicio)}${repetida.recurring ? ', porque se repete todo mês' : ''}. Para mudar o valor deste mês, toque nela em A pagar.` : undefined}
     />
   );
   return (
