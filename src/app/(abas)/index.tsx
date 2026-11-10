@@ -205,7 +205,7 @@ export default function Hoje() {
             params: { id: i.ref },
           })
         }
-        rotuloTocar={`Filme ${i.titulo}`}
+        rotuloTocar={`Sessão de ${i.titulo}`}
       />
     ) : i.tipo === 'atrasadas' ? (
       /* a carteira e o › no lugar do círculo: a linha abre Dinheiro, não paga as contas de uma vez */

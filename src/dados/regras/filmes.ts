@@ -113,12 +113,12 @@ export function resumoDosFilmes(ms_: Filme[], ps: ParteDoFilme[], hoje = hojeStr
     .sort((a, b) => b.media - a.media || b.n - a.n);
   return { porMes, genero, porPessoa, noAno: vistos.filter(m => String(m.watched_on).slice(0, 4) === hoje.slice(0, 4)).length };
 }
-/* a linha "Filmes" da Casa: a próxima sessão, o que falta nota ou quantos para ver */
+/* a linha "Para assistir" da Casa: a próxima sessão, o que falta nota ou quantos estão na fila */
 export function valorDosFilmes(ms_: Filme[], ps: ParteDoFilme[], eu: string, hoje = hojeStr(), agora = Date.now()) {
   const p = proximas(ms_, agora)[0],
     sem = semMinhaNota(ms_, ps, eu, hoje).length,
     q = ms_.filter(m => !m.watched_on).length;
-  return p ? quando(p.session_at as string, hoje) : sem ? `${sem} sem sua nota` : q ? `${q} para ver` : '';
+  return p ? quando(p.session_at as string, hoje) : sem ? `${sem} sem sua nota` : q ? `${q} na fila` : '';
 }
 
 /* o filme já está na lista: o mesmo nome (sem diferença de maiúsculas e acentos) e o mesmo ano, quando os dois têm ano */

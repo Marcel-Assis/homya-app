@@ -167,7 +167,7 @@ export function pedidos(e: Entrada): Pedido[] {
     out.push({
       id: 'f' + sessao.id,
       k: 'filme',
-      texto: `Filme ${quando(sessao.session_at as string, hoje)}: ${sessao.title}`,
+      texto: `Sessão ${quando(sessao.session_at as string, hoje)}: ${sessao.title}`,
       sub: 'Você vai?',
       ref: sessao.id,
       hoje: false,

@@ -1,5 +1,6 @@
-/* Casa › Filmes, uma página (Gus, 25/10): o campo "Anotar filme" no topo (o nome, e o ano opcional no fim), Para ver | Histórico.
-   Para ver: os pedidos que esperam a sua resposta (vou / não vou, assistiram?), as sessões marcadas e o resto. Histórico: os
+/* Casa › Para assistir (era Filmes; Gus 10/11: serve para filme, série, anime, teatro), uma página (Gus, 25/10): o campo "Anotar" no topo
+   (o nome, e o ano opcional no fim), Na fila | Histórico. As chaves e a rota continuam "filmes".
+   Na fila: os pedidos que esperam a sua resposta (vou / não vou, assistiram?), as sessões marcadas e o resto. Histórico: os
    assistidos por mês, com a média da casa e a sua nota (1 a 5 estrelas), e no fim o acompanhamento (filmes por mês, gênero e notas,
    do Plus; no Grátis, o mês atual). O filme é uma página dele (/casa/filme/[id]): a sessão e quem assistiu abrem numa janela. */
 import { useEffect, useMemo, useState } from 'react';
@@ -34,11 +35,11 @@ import { curto, hojeStr, nomeMes, ymd } from '@/lib/datas';
 import { useTema } from '@/tema/TemaProvider';
 import { LinhasDiaHora } from './Quando';
 
-/* Casa › Filmes, a página (Gus, 25/10): o campo de anotar, Para ver | Histórico e, no fim do Histórico, o acompanhamento */
+/* Casa › Para assistir, a página (Gus, 25/10): o campo de anotar, Na fila | Histórico e, no fim do Histórico, o acompanhamento */
 export function PaginaFilmes() {
   const router = useRouter();
   return (
-    <Tela titulo="Filmes" voltar={['Casa', '/casa']} aba="casa">
+    <Tela titulo="Para assistir" voltar={['Casa', '/casa']} aba="casa">
       <Lista abrir={(id, sec) => router.push({ pathname: '/casa/filme/[id]', params: sec ? { id, sec } : { id } })} />
     </Tela>
   );
@@ -56,9 +57,9 @@ export function PaginaDoFilme() {
   const m = filmes.find(x => x.id === id);
   const sair = () => (router.canGoBack() ? router.back() : router.navigate('/casa/filmes'));
   return (
-    <Tela titulo={m?.title ?? 'Filme'} voltar={['Filmes', '/casa/filmes']} aba="casa">
+    <Tela titulo={m?.title ?? 'Para assistir'} voltar={['Para assistir', '/casa/filmes']} aba="casa">
       {!m ? (
-        <Vazio icone={Film} titulo="Filme tirado da lista" texto="Volte para os filmes: este saiu dos filmes da casa." />
+        <Vazio icone={Film} titulo="Tirado da lista" texto="Volte para o Para assistir: este saiu da lista da casa." />
       ) : (
         <>
           <PaginaFilme m={m} ir={setJanela} aoSair={sair} />
@@ -86,29 +87,29 @@ function Lista({ abrir }: { abrir: (id: string, sec?: 'quando') => void }) {
   const nome = (u: string) => (u === eu ? 'Você' : (dados.membros.find(x => x.user_id === u)?.display_name ?? 'Alguém'));
   if (!L || !eu) return null;
   const ver = tipo;
-  /* em Para ver, o filme entra para ver; no Histórico, entra assistido hoje e abre para a sua nota */
+  /* em Na fila, entra para assistir; no Histórico, entra assistido hoje e abre para a sua nota */
   const anotar = (t: string) => {
     const r = adicionar(t, { visto: ver === 'seen' });
     if (r.ja) {
-      aviso(`${r.ja.title} já está nos ${solo ? 'seus filmes' : 'filmes da casa'}`);
+      aviso(`${r.ja.title} já está na ${solo ? 'sua lista' : 'lista da casa'}`);
       abrir(r.ja.id);
     } else if (r.m && ver === 'seen') {
       aviso(`${r.m.title} no histórico`, { desfazer: r.desfazer });
       abrir(r.m.id);
-    } else if (r.m) aviso(`${r.m.title} em Para ver`, { desfazer: r.desfazer });
+    } else if (r.m) aviso(`${r.m.title} na fila`, { desfazer: r.desfazer });
   };
   return (
     <>
       <CampoAnotar
-        placeholder={ver === 'seen' ? (solo ? 'Anotar filme que você viu' : 'Anotar filme que vocês viram') : 'Anotar filme: nome e ano'}
-        rotulo={ver === 'seen' ? 'Anotar filme assistido' : 'Anotar filme para ver'}
+        placeholder={ver === 'seen' ? (solo ? 'Anotar o que você assistiu' : 'Anotar o que vocês assistiram') : 'Anotar: nome e ano'}
+        rotulo={ver === 'seen' ? 'Anotar o que já assistiu' : 'Anotar para assistir'}
         aoAnotar={anotar}
       />
       <View className="mb-5">
         <Segmentado
-          rotulo="Filmes"
+          rotulo="Para assistir"
           opcoes={[
-            ['want', 'Para ver'],
+            ['want', 'Na fila'],
             ['seen', 'Histórico'],
           ]}
           valor={ver}
@@ -119,8 +120,8 @@ function Lista({ abrir }: { abrir: (id: string, sec?: 'quando') => void }) {
         !L.nVistos ? (
           <Vazio
             icone={Star}
-            titulo="Nenhum filme no histórico"
-            texto={solo ? 'Anote o filme que você viu e dê a sua nota.' : 'Anote o filme que vocês viram: cada um dá a sua nota, de 1 a 5 estrelas.'}
+            titulo="Nada no histórico"
+            texto={solo ? 'Anote o que você assistiu e dê a sua nota.' : 'Anote o que vocês assistiram: cada um dá a sua nota, de 1 a 5 estrelas.'}
           />
         ) : (
           <>
@@ -132,15 +133,15 @@ function Lista({ abrir }: { abrir: (id: string, sec?: 'quando') => void }) {
               </Grupo>
             ))}
             {/* no Grátis, o mês atual; o que veio antes fica no Plus, no lugar */}
-            {L.antigos ? <LinhaPlus titulo={`${L.antigos} ${L.antigos === 1 ? 'filme' : 'filmes'} de antes`} motivo={FRASE_HISTORICO} /> : null}
+            {L.antigos ? <LinhaPlus titulo={`${L.antigos} ${L.antigos === 1 ? 'assistido' : 'assistidos'} antes`} motivo={FRASE_HISTORICO} /> : null}
             <Acompanhamento solo={solo} />
           </>
         )
       ) : !L.nQuerem && !L.assistiram.length ? (
         <Vazio
           icone={L.nVistos ? Check : Film}
-          titulo={L.nVistos ? 'Tudo assistido' : 'Nenhum filme ainda'}
-          texto={solo ? 'Anote o próximo filme que você quer ver.' : 'Anote o que a casa quer ver. Quem mora com você vê na hora.'}
+          titulo={L.nVistos ? 'Tudo assistido' : 'Nada na fila ainda'}
+          texto={solo ? 'Anote o próximo filme, série, anime ou peça que você quer ver.' : 'Anote o filme, a série, o anime ou a peça que a casa quer ver. Quem mora com você vê na hora.'}
         />
       ) : (
         <>
@@ -178,7 +179,7 @@ function Lista({ abrir }: { abrir: (id: string, sec?: 'quando') => void }) {
             </Grupo>
           ) : null}
           {L.resto.length ? (
-            <Grupo rotulo="Para ver">
+            <Grupo rotulo="Sem sessão marcada">
               {L.resto.map(m => (
                 <LinhaFilme key={m.id} m={m} solo={solo} aoAbrir={() => abrir(m.id)} />
               ))}
@@ -189,7 +190,7 @@ function Lista({ abrir }: { abrir: (id: string, sec?: 'quando') => void }) {
     </>
   );
 }
-/* o fim do Histórico (do Plus): filmes por mês, o gênero mais visto e a nota que cada um costuma dar */
+/* o fim do Histórico (do Plus): assistidos por mês, o gênero mais visto e a nota que cada um costuma dar */
 function Acompanhamento({ solo }: { solo: boolean }) {
   const { filmes, pessoas, eu } = useFilmes();
   const { dados } = useDados();
@@ -197,17 +198,17 @@ function Acompanhamento({ solo }: { solo: boolean }) {
   const nome = (u: string) => (u === eu ? 'Você' : (dados.membros.find(x => x.user_id === u)?.display_name ?? 'Alguém'));
   const mes = (k: string) => (n => n[0].toUpperCase() + n.slice(1, 3))(nomeMes(k));
   return (
-    <PreviaPlus titulo="Filmes por mês, gênero e notas" motivo="Os gráficos dos filmes são do Homya Plus." altura={420}>
+    <PreviaPlus titulo="Assistidos por mês, gênero e notas" motivo="Os gráficos do Para assistir são do Homya Plus." altura={420}>
       <Blocos>
-        <Bloco className="w-[48.25%]" rotulo="No ano" valor={String(R.noAno)} detalhe={R.noAno === 1 ? 'filme visto' : 'filmes vistos'} />
+        <Bloco className="w-[48.25%]" rotulo="No ano" valor={String(R.noAno)} detalhe={R.noAno === 1 ? 'assistido' : 'assistidos'} />
         <Bloco className="w-[48.25%]" quente rotulo="Gênero" valor={R.genero ?? '–'} detalhe="o mais visto" />
       </Blocos>
-      <Grupo brilho rotulo="Filmes por mês">
+      <Grupo brilho rotulo="Assistidos por mês">
         <View className="px-4 py-3">
           <Barras
-            itens={R.porMes.map(x => ({ rotulo: mes(x.mes), v: x.n, dica: `${mes(x.mes)} de ${x.mes.slice(0, 4)}: ${x.n} ${x.n === 1 ? 'filme' : 'filmes'}` }))}
+            itens={R.porMes.map(x => ({ rotulo: mes(x.mes), v: x.n, dica: `${mes(x.mes)} de ${x.mes.slice(0, 4)}: ${x.n} ${x.n === 1 ? 'assistido' : 'assistidos'}` }))}
             media={R.porMes.reduce((a, x) => a + x.n, 0) / R.porMes.length}
-            rotulo="Filmes vistos por mês nos últimos 6 meses"
+            rotulo="Assistidos por mês nos últimos 6 meses"
           />
         </View>
       </Grupo>
@@ -242,7 +243,7 @@ function Pedido({ icone, texto, sub, sim, nao }: { icone: typeof Film; texto: st
     </View>
   );
 }
-/* círculo (assistimos / voltar para Para ver) · nome · um detalhe (no Histórico, a média da casa e a sua nota; em Para ver, o ano e o gênero) */
+/* círculo (assistimos / voltar para a fila) · nome · um detalhe (no Histórico, a média da casa e a sua nota; em Na fila, o ano e o gênero) */
 function LinhaFilme({ m, solo, aoAbrir }: { m: Filme; solo: boolean; aoAbrir: () => void }) {
   const { pessoas, eu, visto, naoVisto } = useFilmes();
   const aviso = useAviso();
@@ -254,12 +255,12 @@ function LinhaFilme({ m, solo, aoAbrir }: { m: Filme; solo: boolean; aoAbrir: ()
     : m.session_at
       ? [quando(m.session_at), solo ? '' : (n => (n ? `${n} ${n === 1 ? 'vai' : 'vão'}` : 'ninguém confirmou'))(quemVai(m, pessoas).length)]
       : [m.year ? String(m.year) : '', m.genres[0] || ''];
-  const tocar = () => (visto_ ? aviso(`${m.title} de volta em Para ver`, { desfazer: naoVisto(m) }) : aviso(`${m.title} no histórico`, { desfazer: visto(m) }));
+  const tocar = () => (visto_ ? aviso(`${m.title} de volta na fila`, { desfazer: naoVisto(m) }) : aviso(`${m.title} no histórico`, { desfazer: visto(m) }));
   return (
     <View className="min-h-toque flex-row items-center gap-1 py-2 pl-2 pr-4">
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={visto_ ? `Voltar ${m.title} para Para ver` : `${solo ? 'Já assisti' : 'Já assistimos'} ${m.title}`}
+        accessibilityLabel={visto_ ? `Voltar ${m.title} para a fila` : `${solo ? 'Já assisti' : 'Já assistimos'} ${m.title}`}
         onPress={tocar}
         className="h-11 w-11 items-center justify-center">
         <View className={visto_ ? 'h-6 w-6 items-center justify-center rounded-full bg-success' : 'h-6 w-6 rounded-full border-2 border-input'}>
@@ -391,13 +392,13 @@ function PaginaFilme({ m, ir, aoSair }: { m: Filme; ir: (s: 'quando' | 'quem') =
             {!solo ? <Linha icone={User} titulo="Quem assistiu" valor={String((m.watched_by || []).length || 1)} aoTocar={() => ir('quem')} /> : null}
             <LinhaGenero m={m} genero={genero} lin={lin} />
           </Grupo>
-          <Botao tipo="contorno" titulo="Voltar para Para ver" className="mb-3" onPress={() => aviso(`${m.title} de volta em Para ver`, { desfazer: naoVisto(m) })} />
+          <Botao tipo="contorno" titulo="Voltar para a fila" className="mb-3" onPress={() => aviso(`${m.title} de volta na fila`, { desfazer: naoVisto(m) })} />
         </>
       )}
       {m.created_by === eu ? (
         <Botao
           tipo="perigo"
-          titulo="Excluir filme"
+          titulo="Excluir da lista"
           onPress={() => {
             aviso(`${m.title} excluído`, { desfazer: excluir(m) });
             aoSair();

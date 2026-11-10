@@ -106,7 +106,7 @@ test('a tarefa passada para você fica só no sino e conta até você abrir o si
 test('filmes: a sessão de hoje pede a sua resposta; já respondeu, some', () => {
   const f = { id: 'f', tmdb_id: null, title: 'Duna', year: null, poster: null, genres: [], overview: null, runtime: null, session_at: hoje + 'T20:00:00', watched_on: null, watched_by: [], created_by: 'ma', created_at: hoje };
   const ps = pedidos(entrada({ filmes: [f] }));
-  expect(ps.map(p => [p.texto, p.sub])).toEqual([['Filme hoje 20:00: Duna', 'Você vai?']]);
+  expect(ps.map(p => [p.texto, p.sub])).toEqual([['Sessão hoje 20:00: Duna', 'Você vai?']]);
   /* já é uma linha de Para hoje (filmesNoHoje): fica no sino e não conta de novo no Hoje */
   expect(pedidosDoHoje(ps).resto).toHaveLength(0);
   /* já respondeu: nada */

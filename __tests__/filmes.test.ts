@@ -53,7 +53,7 @@ test('a lista: a sessão sem resposta pergunta, a que passou pergunta se assisti
 test('a linha da Casa: a próxima sessão, senão quantos para ver', () => {
   const s = filme({ session_at: new Date('2026-10-21T20:00:00').toISOString() });
   expect(valorDosFilmes([s, filme({})], [], 'eu', H, AGORA)).toBe('hoje 20:00');
-  expect(valorDosFilmes([filme({}), filme({})], [], 'eu', H, AGORA)).toBe('2 para ver');
+  expect(valorDosFilmes([filme({}), filme({})], [], 'eu', H, AGORA)).toBe('2 na fila');
   expect(valorDosFilmes([], [], 'eu', H, AGORA)).toBe('');
   expect(quando(new Date('2026-10-22T21:30:00').toISOString(), H)).toBe('amanhã 21:30');
 });

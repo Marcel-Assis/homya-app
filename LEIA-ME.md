@@ -142,8 +142,8 @@ As linhas da Casa que abrem uma página (`MaisDaCasa`, em `src/components/casa/M
   (Esmeralda), a moldura Lenda e o título Dinastia (Lenda 3 meses seguidos), e volta todas as casas para o Bronze. O app mostra o
   fechamento uma vez nos 7 primeiros dias do mês.
 - **Mural**: regras da casa e comunicados.
-- **Filmes**: o campo "Anotar filme" (o nome e, se quiser, o ano no fim: "Duna 2021"; sem busca de fora, o TMDB saiu em 25/10),
-  Para ver | Histórico. Para ver: a sessão com quem vai e o resto. Histórico: os assistidos por mês, com a média da casa e a sua
+- **Para assistir** (era Filmes até 10/11; serve para filme, série, anime, teatro; a rota e as chaves continuam `filmes`): o campo "Anotar: nome e ano"
+  (o ano no fim é opcional: "Duna 2021"; sem busca de fora, o TMDB saiu em 25/10), Na fila | Histórico. Na fila: a sessão com quem vai e o resto. Histórico: os assistidos por mês, com a média da casa e a sua
   nota (1 a 5 estrelas); anotar ali entra como visto hoje e abre para a nota (`movies`, `movie_people`).
 - **Quem fez o quê**: Casa em dia, Harmonia, quem fez cada tarefa e as semanas da casa.
 - **Quem não abre o app há 2 dias** (`house_parados`): na casa que só você usa, um pedido de uma vez no Hoje (Chamar ou Agora não);
@@ -514,7 +514,7 @@ o Desfazer continua no aviso. Com "reduzir movimento" ligado no aparelho, nada s
   mais atrás do ritmo entra no fim de "Para hoje" com a próxima ação (`metaNoHoje`, uma só, fora da conta do Seu dia); com o dia leve
   (até 3 linhas), o Próximo passo fica logo abaixo do Seu dia.
 - **Telas:** o anel Hábitos de Pessoal mostra o número; em Dinheiro, o Plus mora no cadeado da seta do mês anterior (`SetaMesAnterior`) e o
-  cartão do mês aberto diz "Previsto no mês" (o que já saiu fica em Gastos); sem o + flutuante em Compras, listas, Filmes e no Seu
+  cartão do mês aberto diz "Previsto no mês" (o que já saiu fica em Gastos); sem o + flutuante em Compras, listas, Para assistir e no Seu
   perfil; o + abre o Criar com os blocos da seção primeiro (em Metas, metas e projetos; em Pessoal, hábitos, anotações e tarefas; na Casa,
   tarefas e compras; em Dinheiro, gastos e contas; no Hoje, tarefa, anotação e gasto); Metas sem a linha "Nova meta" quando já há metas; Tarefas e Compras vazias sem repetir a capa; a tarefa diz de que meta faz
   parte; na trilha da meta, tarefa, conta e marco sem "0%"; o erro do teste de robô só depois do primeiro toque em Entrar.
@@ -551,7 +551,7 @@ o Desfazer continua no aviso. Com "reduzir movimento" ligado no aparelho, nada s
   (grava o pagamento no dia do vencimento, com um Desfazer só). No Grátis, os meses antes de `histDesde` seguem no Plus.
 - **Outro dia no Hoje**: os dias da semana do alto se tocam; deslizar troca de semana (4 para cada lado). O dia que passou mostra
   o que você fez (tarefas, contas que você pagou, hábitos) e o que ficou para fazer; o que vem mostra tarefas (com a próxima vez das
-  que se repetem), compromissos, filmes e as suas contas que vencem, com Nova tarefa e Novo compromisso naquele dia. Regras em
+  que se repetem), compromissos, sessões do Para assistir e as suas contas que vencem, com Nova tarefa e Novo compromisso naquele dia. Regras em
   `src/dados/regras/diaEscolhido.ts`, tela em `src/components/hoje/DiaEscolhido.tsx`.
 
 ## A web no lugar do PWA em homya.app (01/11)

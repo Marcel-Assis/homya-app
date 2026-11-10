@@ -49,7 +49,7 @@ export function filmesNoHoje(fs: Filme[], ps: ParteDoFilme[], eu: string, hoje: 
       const d = new Date(m.session_at as string);
       const h = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
       const vai = minhaParte(m, ps, eu)?.going;
-      return { tipo: 'filme', id: `filme:${m.id}`, titulo: m.title, detalhe: [hora(h), vai ? 'filme' : 'você vai?'], estado: vai ? 'normal' : 'hoje', hora: h, ref: m.id };
+      return { tipo: 'filme', id: `filme:${m.id}`, titulo: m.title, detalhe: [hora(h), vai ? 'sessão' : 'você vai?'], estado: vai ? 'normal' : 'hoje', hora: h, ref: m.id };
     });
 }
 
