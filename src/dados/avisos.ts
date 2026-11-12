@@ -4,7 +4,7 @@
    Homya aberto pela Tela de Início. A função push do banco manda o mesmo aviso a cada aparelho, com as mesmas regras (o que a
    pessoa escolheu, o limite do dia e o silêncio das 22h às 7h). Desligar aqui vale só para este aparelho. */
 import { useCallback, useEffect, useState } from 'react';
-import { Linking, Platform } from 'react-native';
+import { AppState, Linking, Platform } from 'react-native';
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
@@ -13,7 +13,7 @@ import { router } from 'expo-router';
 import { gravar, ler } from '@/lib/guardado';
 import { chamarFuncao } from './fila';
 import { lerAparelho } from './instalar';
-import { bytesDaChave, CHAVE_DO_PUSH_WEB, destinoDoAviso, tokenValido, webPushDoAparelho, type WebPush } from './regras/avisos';
+import { bytesDaChave, CHAVE_DO_PUSH_WEB, destinoDoAviso, tokenValido, webPushDoAparelho, type EstadoAvisos, type WebPush } from './regras/avisos';
 import { supabase } from './supabase';
 
 const naWeb = Platform.OS === 'web';
@@ -110,28 +110,45 @@ export async function esquecerAparelho() {
   tokenAtual = null;
 }
 
-export type EstadoAvisos = 'carregando' | 'ligado' | 'desligado' | 'bloqueado' | 'instalar' | 'indisponivel';
+export type { EstadoAvisos } from './regras/avisos';
 
-/* a chave de Ajustes › Notificações */
+/* as telas que mostram o estado (a chave dos Ajustes, o aviso do Hoje e o do Seu perfil) se atualizam juntas */
+const ouvintes = new Set<() => void>();
+const avisarTodos = () => ouvintes.forEach(f => f());
+
+/* a chave de Ajustes › Notificações e o aviso para ligar (Hoje, Seu perfil) */
 export function useAvisos() {
   const [estado, setEstado] = useState<EstadoAvisos>('carregando');
+  /* desligou na chave, neste aparelho: o aviso para ligar respeita (regras/avisos.ts, pedidoDeAvisos) */
+  const [escolheuDesligar, setEscolheu] = useState(false);
   const atualizar = useCallback(async () => {
+    const off = await ler<boolean>(kDesligado, false);
+    setEscolheu(off);
     if (naWeb) {
       const w = webPush();
       if (w !== 'pode') return setEstado(w === 'instalar' ? 'instalar' : 'indisponivel');
       if (Notification.permission === 'denied') return setEstado('bloqueado');
-      const [s, off] = await Promise.all([Notification.permission === 'granted' ? inscricaoAtual() : null, ler<boolean>(kDesligado, false)]);
+      const s = Notification.permission === 'granted' ? await inscricaoAtual() : null;
       return setEstado(s && !off ? 'ligado' : 'desligado');
     }
     if (!appPode()) return setEstado('indisponivel');
-    const [p, off] = await Promise.all([Notifications.getPermissionsAsync(), ler<boolean>(kDesligado, false)]);
+    const p = await Notifications.getPermissionsAsync();
     setEstado(p.granted ? (off ? 'desligado' : 'ligado') : p.canAskAgain ? 'desligado' : 'bloqueado');
   }, []);
   useEffect(() => {
     atualizar();
+    ouvintes.add(atualizar);
+    /* quem liberou nos ajustes do celular ou do site e voltou: o estado novo aparece na hora */
+    const s = AppState.addEventListener('change', a => void (a === 'active' && atualizar()));
+    return () => {
+      ouvintes.delete(atualizar);
+      s.remove();
+    };
   }, [atualizar]);
 
-  const mudar = useCallback(async (ligar: boolean) => {
+  /* devolve o estado em que ficou, para quem tocou dizer o que aconteceu */
+  const mudar = useCallback(async (ligar: boolean): Promise<EstadoAvisos> => {
+    const fim = (e: EstadoAvisos) => (setEstado(e), avisarTodos(), e);
     if (!ligar) {
       setEstado('desligado');
       await gravar(kDesligado, true);
@@ -139,28 +156,28 @@ export function useAvisos() {
         const s = await inscricaoAtual();
         await s?.unsubscribe().catch(() => false);
       } else if (tokenAtual) chamarFuncao('remove_app_push', { p_token: tokenAtual }, null);
-      return;
+      return fim('desligado');
     }
     if (naWeb) {
-      if (webPush() !== 'pode') return;
+      if (webPush() !== 'pode') return estado;
       const p = await Notification.requestPermission().catch(() => 'default' as NotificationPermission);
-      if (p !== 'granted') return setEstado(p === 'denied' ? 'bloqueado' : 'desligado');
+      if (p !== 'granted') return fim(p === 'denied' ? 'bloqueado' : 'desligado');
       await gravar(kDesligado, false);
-      return setEstado((await inscrever()) ? 'ligado' : 'indisponivel');
+      return fim((await inscrever()) ? 'ligado' : 'indisponivel');
     }
     const p = await Notifications.requestPermissionsAsync();
     if (!p.granted) {
       /* recusou antes: só nos ajustes do celular dá para liberar */
       if (!p.canAskAgain) Linking.openSettings();
-      return setEstado(p.canAskAgain ? 'desligado' : 'bloqueado');
+      return fim(p.canAskAgain ? 'desligado' : 'bloqueado');
     }
     await gravar(kDesligado, false);
     const t = await codigo();
-    if (!t) return setEstado('indisponivel');
+    if (!t) return fim('indisponivel');
     registrar(t);
-    setEstado('ligado');
-  }, []);
-  return { estado, mudar, naWeb, abrirAjustesDoCelular: () => Linking.openSettings() };
+    return fim('ligado');
+  }, [estado]);
+  return { estado, escolheuDesligar, mudar, naWeb, abrirAjustesDoCelular: () => Linking.openSettings() };
 }
 
 /* nas abas: renova o código ao abrir (o celular pode trocar; na web, grava de novo a inscrição, que pode ter mudado de dono

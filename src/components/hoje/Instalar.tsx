@@ -10,6 +10,7 @@ import { ChevronRight, Download, RefreshCw, X } from 'lucide-react-native';
 
 import { useInstalar } from '@/dados/instalar';
 import type { Plataforma } from '@/dados/regras/instalar';
+import { AvisoLigarNotificacoes, usePedidoDeAvisos } from './LigarAvisos';
 import { Botao, CaixaDoIcone, Grupo, Icone, IconeTile, Janela, Texto, useAviso } from '@/components/ui';
 
 type Passo = { t: string; d?: string };
@@ -33,11 +34,15 @@ const PASSOS_TROCAR: Passo[] = [
 
 export function AvisoInstalar() {
   const { caso, plataforma, podeNoToque, instalarNoToque, agoraNao } = useInstalar();
+  /* um aviso por vez no alto do Hoje: ligar as notificações vem antes de instalar (Gus, 12/11) */
+  const avisos = usePedidoDeAvisos('hoje');
   const [aberta, setAberta] = useState(false);
+  if (avisos.pedido) return <AvisoLigarNotificacoes lugar="hoje" p={avisos} />;
   if (!caso) return null;
   const antigo = caso === 'icone-antigo';
   const titulo = antigo ? 'Troque pelo ícone novo' : plataforma === 'iphone' ? 'Instale o Homya no iPhone' : 'Instale o Homya no celular';
-  const detalhe = antigo ? 'Você abriu pelo ícone antigo' : 'Abre direto da tela inicial';
+  /* no iPhone, o Safari não avisa: instalar é o jeito de receber as notificações */
+  const detalhe = antigo ? 'Você abriu pelo ícone antigo' : plataforma === 'iphone' ? 'Para receber as notificações' : 'Abre direto da tela inicial';
   const tocar = async () => {
     if (!antigo && podeNoToque && (await instalarNoToque())) return;
     setAberta(true);
@@ -64,7 +69,7 @@ export function AvisoInstalar() {
   );
 }
 
-function JanelaInstalar({ aberta, aoFechar, antigo, plataforma }: { aberta: boolean; aoFechar: () => void; antigo: boolean; plataforma: Plataforma }) {
+export function JanelaInstalar({ aberta, aoFechar, antigo, plataforma }: { aberta: boolean; aoFechar: () => void; antigo: boolean; plataforma: Plataforma }) {
   const aviso = useAviso();
   const passos = antigo ? PASSOS_TROCAR : plataforma === 'iphone' ? PASSOS_IPHONE : PASSOS_ANDROID;
   return (

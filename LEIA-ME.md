@@ -202,6 +202,9 @@ O que já está pronto, sem as contas da Apple e do Google:
 - **Notificações**: Seu perfil › Ajustes › Notificações liga os avisos neste celular (`src/dados/avisos.ts`). O aparelho grava o código da
   Expo pela fila (`save_app_push`, migração v156 do `casa-em-dia`) e a função `push` do banco manda a ele os mesmos avisos do site,
   com as mesmas regras. Tocar no aviso abre a aba e a casa dele (`src/dados/regras/avisos.ts`). Ao sair, o aparelho para de receber.
+  Desligadas sem a pessoa ter escolhido (Gus, 12/11): um aviso no alto do Hoje (o X esconde 14 dias) e do Seu perfil liga num toque
+  ("Ligar"); bloqueadas, mostra onde liberar; no iPhone pelo Safari, o aviso de instalar diz que é para receber as notificações
+  (`pedidoDeAvisos`, `src/components/hoje/LigarAvisos.tsx`). Quem desligou na chave não vê.
   Na web (homya.app), a mesma chave inscreve o navegador no Web Push pelo `sw.js` (`save_push_subscription`, a chave pública
   `CHAVE_DO_PUSH_WEB`, a mesma do PWA e do cofre do banco); no iPhone, só com o Homya aberto pela Tela de Início (fora dela, a linha
   diz "Na Tela de Início" e explica como pôr). No simulador, "Indisponível".
