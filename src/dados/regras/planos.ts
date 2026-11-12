@@ -107,7 +107,7 @@ export function usado(
   if (k === 'rotinas') return d.tarefas.filter(t => t.created_by === eu && t.status !== 'done' && !!t.recurrence_days).length;
   if (k === 'bills') return d.contas.filter(b => b.created_by === eu && b.active !== false && b.recurring !== false).length;
   // a meta não conta no limite de hábitos: ela só junta o que já existe (e cada parte nova já conta)
-  if (k === 'goals') return [...d.habitos.filter(g => g.kind !== 'meta'), ...d.objetivos].filter(g => g.created_by === eu && g.status === 'active').length;
+  if (k === 'goals') return [...d.habitos.filter(g => g.kind !== 'meta' && g.kind !== 'rotina'), ...d.objetivos].filter(g => g.created_by === eu && g.status === 'active').length;
   if (k === 'others') return new Set(d.outros.filter(o => o.created_by === eu && !o.done).map(o => o.list)).size;
   if (k === 'gastos') return d.gastos.filter(x => x.user_id === eu && String(x.day).slice(0, 7) === mk).length;
   if (k === 'bolsos') return (d.bolsos ?? []).filter(b => b.user_id === eu).length;

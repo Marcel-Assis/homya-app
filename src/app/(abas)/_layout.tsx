@@ -73,6 +73,8 @@ export default function Abas() {
             <Tabs.Screen name="eu/perfil/titulo" options={{ title: 'Título' }} />
             <Tabs.Screen name="eu/perfil/bordas" options={{ title: 'Bordas' }} />
             <Tabs.Screen name="eu/plus" options={{ title: 'Homya Plus' }} />
+            <Tabs.Screen name="eu/rotina/index" options={{ title: 'Rotina' }} />
+            <Tabs.Screen name="eu/rotina/[tipo]" options={{ title: 'Tipo de dia' }} />
             <Tabs.Screen name="eu/recompensas" options={{ title: 'Recompensas' }} />
             <Tabs.Screen name="eu/moedas" options={{ title: 'Como ganhar moedas' }} />
             <Tabs.Screen name="eu/beneficios" options={{ title: 'Benefícios' }} />

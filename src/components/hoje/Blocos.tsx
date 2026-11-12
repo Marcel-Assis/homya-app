@@ -110,7 +110,7 @@ export function usePrimeirosPassos() {
         contas: dados.contas.length > 0,
         gastos: dados.gastos.length > 0,
         agenda: dados.compromissos.length > 0,
-        habito: dados.habitos.some(g => g.created_by === eu && g.kind !== 'meta'),
+        habito: dados.habitos.some(g => g.created_by === eu && g.kind !== 'meta' && g.kind !== 'rotina'),
         juntar: dados.objetivos.some(g => g.created_by === eu && g.kind === 'save'),
         meta: dados.habitos.some(g => g.created_by === eu && g.kind === 'meta'),
       },
