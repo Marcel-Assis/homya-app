@@ -13,6 +13,8 @@ import { hojeStr } from '@/lib/datas';
 import { problemaDaSenha, SENHA_DICA } from '@/dados/regras/ajuda';
 import { useSessao } from '@/dados/sessao';
 
+/* o painel do admin (public/admin.html): ele mesmo confere app_admins e pede o login */
+export const abrirPainel = () => WebBrowser.openBrowserAsync('https://homya.app/admin.html');
 export const abrirPrivacidade = () => WebBrowser.openBrowserAsync('https://homya.app/privacidade.html');
 /* Baixar meus dados: no site, o arquivo .json baixa; no celular, abre o Compartilhar para guardar em Arquivos ou mandar por e-mail */
 export function useBaixarDados() {
