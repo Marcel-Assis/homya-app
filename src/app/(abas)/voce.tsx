@@ -18,6 +18,7 @@ import { Tela } from '@/components/ui/Tela';
 import { JanelaFale } from '@/components/eu/Ajuda';
 import { JanelaSenha, abrirPainel, abrirPrivacidade, abrirTermos, useBaixarDados } from '@/components/eu/Conta';
 import { CartaoPerfil } from '@/components/eu/Perfil';
+import { AvisoLigarNotificacoes } from '@/components/hoje/LigarAvisos';
 import { useSino } from '@/components/SinoCtx';
 import { temSenha, versaoDoApp } from '@/dados/equipe';
 import { naoVistas } from '@/dados/regras/ajuda';
@@ -45,6 +46,8 @@ export default function SeuPerfil() {
     <Tela titulo="Seu perfil" voltar={['Hoje', '/']}>
       {/* você: o perfil, as bordas, o plano e os ajustes */}
       <CartaoPerfil aoAbrir={() => router.push('/eu/perfil')} />
+      {/* notificações desligadas neste aparelho: ligar num toque, logo abaixo do cartão (Gus, 12/11) */}
+      <AvisoLigarNotificacoes lugar="perfil" />
       {/* Gus 01/11: Minhas casas no alto do perfil, com a casa aberta à vista */}
       <Grupo junto>
         <Linha icone={House} titulo="Minhas casas" valor={casas.length > 1 ? String(casas.length) : undefined} aoTocar={() => router.push('/eu/casas')} />
