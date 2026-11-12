@@ -3,16 +3,17 @@
    "Quando der" recebe as tarefas sem hora do dia. Acordar e Dormir não se excluem: são o começo e o fim do dia. */
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Clock, Hourglass, Link2, ListOrdered, Plus, X } from 'lucide-react-native';
+import { BellRing, Clock, Hourglass, Link2, ListOrdered, Plus, X } from 'lucide-react-native';
 
-import { Botao, Campo, Escolha, Grupo, Icone, Janela, LinhaChave, Texto, useAberta } from '@/components/ui';
+import { Botao, Campo, Escolha, Fichas, Grupo, Icone, Janela, LinhaChave, SetaQueGira, Texto, useAberta } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import { useMetas } from '@/dados/metas';
 import { ehHabito } from '@/dados/regras/habitos/base';
 import { planos } from '@/dados/regras/habitos/treino';
 import { TIPOS } from '@/dados/regras/habitos/tipos';
 import { OPCOES_DO_PLANO } from '@/dados/regras/rotinaLigas';
-import { duracaoTexto, horaDoCampo, minDe, novoIdLocal, type Bloco, type Liga } from '@/dados/regras/rotina';
+import { duracaoTexto, horaDoCampo, minDe, novoIdLocal, type Bloco, type Coisa, type Liga } from '@/dados/regras/rotina';
+import { AVISOS, MINUTOS_DO_PASSO, minutosDoBloco } from '@/dados/regras/rotinaFoco';
 
 const DURACOES = [0, 15, 30, 45, 60, 90, 120, 180, 240, 360, 480, 600, 720, 1440];
 const ANTES = [15, 30, 45, 60, 90, 120];
@@ -32,7 +33,14 @@ export function JanelaBloco({ bloco, aoFechar, aoSalvar, aoExcluir }: { bloco: B
   const [h, setH] = useState('');
   const [dur, setDur] = useState(0);
   const [antes, setAntes] = useState(45);
-  const [itens, setItens] = useState<{ id: string; t: string }[]>([]);
+  const [itens, setItens] = useState<Coisa[]>([]);
+  /* foco (TDAH): a deixa, a versão mínima, o aviso antes e a recompensa */
+  const [deixa, setDeixa] = useState('');
+  const [minimo, setMinimo] = useState('');
+  const [avisa, setAvisa] = useState(0);
+  const [premio, setPremio] = useState('');
+  const [minDoItem, setMinDoItem] = useState<string | null>(null);
+  const [mais, setMais] = useState(false);
   const [nova, setNova] = useState('');
   const [liga, setLiga] = useState('');
   const [plano, setPlano] = useState<NonNullable<Liga['plano']>>('seq');
@@ -51,6 +59,12 @@ export function JanelaBloco({ bloco, aoFechar, aoSalvar, aoExcluir }: { bloco: B
     setPlano(b0?.liga?.plano ?? 'seq');
     setPid(b0?.liga?.pid ?? '');
     setQd(!!b0?.qd);
+    setDeixa(b0?.deixa ?? '');
+    setMinimo(b0?.minimo ?? '');
+    setAvisa(b0?.avisa ?? 0);
+    setPremio(b0?.premio ?? '');
+    setMinDoItem(null);
+    setMais(false);
     setErros({});
     lin.fechar();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -69,6 +83,9 @@ export function JanelaBloco({ bloco, aoFechar, aoSalvar, aoExcluir }: { bloco: B
   const nomeDaLiga = opcoesLiga.find(o => o[0] === liga)?.[1] ?? 'Nada';
   const gLigado = liga.startsWith('h:') ? meusHabitos.find(g => g.id === liga.slice(2)) : null;
   const ps = gLigado?.kind === 'gym' ? planos(gLigado) : [];
+
+  /* o que "Mais opções" já tem, em palavras: "Aviso, recompensa" ou "Nenhuma" */
+  const resumoMais = [deixa.trim() && 'Começo', avisa && 'Aviso', minimo.trim() && 'Mínimo', premio.trim() && 'Recompensa'].filter(Boolean).join(', ') || 'Nenhuma';
 
   const addItem = () => {
     const x = nova.trim().slice(0, 60);
@@ -99,6 +116,10 @@ export function JanelaBloco({ bloco, aoFechar, aoSalvar, aoExcluir }: { bloco: B
       itens: [...itens, ...extra],
       liga: l,
       qd: !papel && qd ? true : undefined,
+      deixa: deixa.trim().slice(0, 60) || undefined,
+      minimo: minimo.trim().slice(0, 60) || undefined,
+      avisa: avisa || undefined,
+      premio: premio.trim().slice(0, 60) || undefined,
     };
     aoSalvar(b);
     aoFechar();
@@ -186,13 +207,38 @@ export function JanelaBloco({ bloco, aoFechar, aoSalvar, aoExcluir }: { bloco: B
                     <Texto className="flex-1" numberOfLines={2}>
                       {x.t}
                     </Texto>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Quanto tempo leva ${x.t}: ${x.min ? duracaoTexto(x.min) : 'sem tempo'}`}
+                      onPress={() => setMinDoItem(m => (m === x.id ? null : x.id))}
+                      className="min-h-toque justify-center px-2">
+                      <Texto estilo="detalhe" tom={minDoItem === x.id ? 'destaque' : 'suave'}>
+                        {x.min ? duracaoTexto(x.min) : 'tempo'}
+                      </Texto>
+                    </Pressable>
                     <Pressable accessibilityRole="button" accessibilityLabel={`Tirar ${x.t}`} onPress={() => setItens(L => L.filter(y => y.id !== x.id))} className="h-11 w-11 items-center justify-center">
                       <Icone icone={X} cor="muted-foreground" tamanho={18} />
                     </Pressable>
                   </View>
+                  {minDoItem === x.id ? (
+                    <View className="pb-3">
+                      <Fichas
+                        rotulo={`Quanto tempo leva ${x.t}`}
+                        opcoes={MINUTOS_DO_PASSO}
+                        valor={x.min ?? 0}
+                        sobreCartao
+                        aoTocar={v => (setItens(L => L.map(y => (y.id === x.id ? { ...y, min: v || undefined } : y))), setMinDoItem(null))}
+                      />
+                    </View>
+                  ) : null}
                 </View>
               ))}
             </View>
+          ) : null}
+          {itens.length >= 2 ? (
+            <Texto estilo="detalhe" tom="suave" className="-mt-1 mb-3 px-1">
+              {minutosDoBloco({ id: '', t: '', itens }) ? `Ao todo, uns ${duracaoTexto(minutosDoBloco({ id: '', t: '', itens }))}. ` : ''}No Hoje, o bloco se faz um passo por vez.
+            </Texto>
           ) : null}
           <View className="flex-row items-start gap-2">
             <View className="flex-1">
@@ -202,6 +248,44 @@ export function JanelaBloco({ bloco, aoFechar, aoSalvar, aoExcluir }: { bloco: B
               <Icone icone={Plus} cor="secondary-foreground" tamanho={20} />
             </Pressable>
           </View>
+        </>
+      ) : null}
+
+ {papel !== 'acordar' && papel !== 'dormir' ? (
+        /* o que nem todo mundo usa (a deixa, o aviso, o mínimo e a recompensa) fica recolhido numa linha, com o que já está escolhido à direita */
+        <>
+          <Grupo className="mt-2">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: mais }}
+              accessibilityLabel={`Mais opções, ${resumoMais}`}
+              onPress={() => setMais(m => !m)}
+              className="min-h-toque flex-row items-center gap-3 px-4 py-3 active:bg-accent">
+              <Texto className="flex-1">Mais opções</Texto>
+              <Texto estilo="detalhe" tom="suave" numberOfLines={1} className="max-w-[55%] shrink text-right">
+                {resumoMais}
+              </Texto>
+              <SetaQueGira aberta={mais} baixo />
+            </Pressable>
+          </Grupo>
+          {mais ? (
+            <>
+              <Campo rotulo="Começa depois de" value={deixa} onChangeText={setDeixa} placeholder="Depois de chegar do plantão" maxLength={60} />
+              <Grupo>
+                <Escolha
+                  titulo="Avisar antes"
+                  icone={BellRing}
+                  opcoes={AVISOS}
+                  valor={avisa}
+                  aoEscolher={v => (setAvisa(v), lin.fechar())}
+                  aberta={lin.aberta === 'avisa'}
+                  aoAbrir={() => lin.abrir('avisa')}
+                />
+              </Grupo>
+              <Campo rotulo="No dia difícil, só" value={minimo} onChangeText={setMinimo} placeholder="Tomar o remédio" maxLength={60} />
+              <Campo rotulo="Recompensa no fim" value={premio} onChangeText={setPremio} placeholder="20 min de jogo" maxLength={60} />
+            </>
+          ) : null}
         </>
       ) : null}
 

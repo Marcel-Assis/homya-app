@@ -12,7 +12,7 @@ import { useDados } from '@/dados/dados';
 import { useTarefas } from '@/dados/tarefas';
 import { useGravarRotina, useRotina } from '@/dados/rotina';
 import { ehMinha } from '@/dados/regras/hoje';
-import { atrasar, idDoTipo, LIVRE, mudarODia, tipoDaEscala, tipoDoDia, tiposAtivos, trocarDias } from '@/dados/regras/rotina';
+import { atrasar, DIFICIL, idDoTipo, LIVRE, mudarODia, tipoDaEscala, tipoDoDia, tiposAtivos, trocarDias } from '@/dados/regras/rotina';
 import { useAgora } from './NoHoje';
 
 const ATRASOS: ['0' | '15' | '30' | '60', string][] = [
@@ -49,8 +49,8 @@ export function JanelaMudarDia({ aberta, aoFechar, dia }: { aberta: boolean; aoF
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [aberta]);
   if (!cfg) return null;
-  const nomeDe = (id: string | null) => (id === LIVRE ? 'Dia livre' : tiposAtivos(cfg).concat(cfg.tipos).find(t => t.id === id)?.nome ?? 'Sem rotina');
-  const opcoesTipo: [string, string][] = [...tiposAtivos(cfg).map(t => [t.id, t.nome] as [string, string]), [LIVRE, 'Dia livre']];
+  const nomeDe = (id: string | null) => (id === LIVRE ? 'Dia livre' : id === DIFICIL ? 'Dia difícil' : tiposAtivos(cfg).concat(cfg.tipos).find(t => t.id === id)?.nome ?? 'Sem rotina');
+  const opcoesTipo: [string, string][] = [...tiposAtivos(cfg).map(t => [t.id, t.nome] as [string, string]), [DIFICIL, 'Dia difícil'], [LIVRE, 'Dia livre']];
   /* os próximos 14 dias com outro tipo, para trocar */
   const hojeTipo = idDoTipo(cfg, hoje);
   const dias = Array.from({ length: 21 }, (_, i) => somarDias(hojeStr(), i)).filter(d => d !== hoje && idDoTipo(cfg, d) !== hojeTipo);
@@ -109,7 +109,9 @@ export function JanelaMudarDia({ aberta, aoFechar, dia }: { aberta: boolean; aoF
         ) : null}
       </Grupo>
       <Texto estilo="detalhe" tom="suave" className="-mt-4 mb-6 px-4">
-        Só muda {ehHoje ? 'hoje' : 'este dia'}{troca ? ` e ${curto(troca)}` : ''}. A escala segue igual depois.
+        {!troca && tipo === DIFICIL
+          ? 'O dia fica só com o mínimo de cada bloco, e ele conta como feito. A escala segue igual depois.'
+          : `Só muda ${ehHoje ? 'hoje' : 'este dia'}${troca ? ` e ${curto(troca)}` : ''}. A escala segue igual depois.`}
       </Texto>
 
       {ehHoje ? (
