@@ -3,7 +3,7 @@
    ao fechar ("Salvar" no lugar do X); com erro, fica aberta. A de outra pessoa abre para ler, concluir e marcar os passos. */
 import { useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Bell, BellPlus, CalendarX, Check, History, ListTree, Sparkles, Circle, Hourglass, Eye, House, Pause, Play, Plus, Repeat, ShoppingCart, Timer, User, X } from 'lucide-react-native';
+import { Bell, BellPlus, CalendarX, Check, History, ListTree, Sparkles, Circle, Hourglass, Eye, House, Pause, Play, Plus, Repeat, ShoppingCart, Timer, User, X, SlidersHorizontal } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { LinhasDiaHora, lerHora } from '@/components/casa/Quando';
@@ -135,6 +135,8 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
   const [revezando, setRevezando] = useState(f.revezar.length >= 2);
   /* a linha aberta (Dia, Hora, Repete, Quem vê, Quem faz, Cômodo): uma por vez */
   const [aberta, setAberta] = useState<string | null>(null);
+  /* proposta de UX: na nova, o que nem todo mundo usa fica em Mais opções, com o resumo à direita */
+  const [mais, setMais] = useState(!!t);
   const abrir = (k: string) => setAberta(x => (x === k ? null : k));
   const junto = dados.membros.length > 1;
   const pode = !t || !eu || podeMudar(t, eu, dados.membros);
@@ -503,6 +505,18 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
         </>
       ) : null}
 
+      {!mais ? (
+        <Grupo>
+          <Linha
+            titulo="Mais opções"
+            icone={SlidersHorizontal}
+            valor={junto ? (f.soEu ? 'Só eu' : 'A casa') : undefined}
+            detalhe={junto ? 'Quem vê, quem faz, cômodo e passos' : 'Cômodo e passos'}
+            aoTocar={() => setMais(true)}
+          />
+        </Grupo>
+      ) : null}
+      {mais ? (<>
       <Grupo
         nota={
           f.soEu
@@ -603,6 +617,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
       <View className="h-5" />
       <Rotulo>Passos</Rotulo>
       <Passos passos={f.passos} tarefa={t?.id ?? null} aoMudar={passos => mudar({ passos })} quemOk={junto && !f.soEu} />
+      </>) : null}
       {t ? <Dentro t={t} /> : null}
 
       <View className="h-6" />
