@@ -8,8 +8,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, View } from 'react-native';
 import { Plus } from 'lucide-react-native';
 
-import { IconeHomya } from '@/components/IconesHomya';
-import { Icone, Texto, useDegradeDoMais, type CampoRef, EntradaDeTexto } from '@/components/ui';
+import { Icone, Texto, type CampoRef, EntradaDeTexto } from '@/components/ui';
 import { useTema } from '@/tema/TemaProvider';
 
 const NATIVO = Platform.OS !== 'web';
@@ -31,7 +30,6 @@ export function CampoAnotar({
   colar?: boolean;
 }) {
   const { cores } = useTema();
-  const mais = useDegradeDoMais();
   const campo = useRef<CampoRef>(null);
   const [texto, setTexto] = useState('');
   const enviar = () => {
@@ -81,7 +79,7 @@ export function CampoAnotar({
           disabled={!texto.trim()}
           onPress={enviar}
           className="h-11 w-11 items-center justify-center rounded-full bg-primary active:opacity-80 disabled:opacity-40">
-          <IconeHomya nome="mais" cor={cores['primary-foreground']} de={mais} tamanho={22} />
+          <Icone icone={Plus} cor="primary-foreground" tamanho={22} />
         </Pressable>
       </View>
       {sug.length ? (

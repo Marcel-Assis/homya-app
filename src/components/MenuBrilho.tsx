@@ -10,8 +10,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, w
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 
-import { IconeHomya } from '@/components/IconesHomya';
-import { CalendarDays, House, Target, User, Wallet, type LucideIcon } from 'lucide-react-native';
+import { CalendarDays, House, Plus, Target, User, Wallet, type LucideIcon } from 'lucide-react-native';
 import { Icone } from '@/components/ui/Icone';
 import { useAbrirAnotar } from '@/components/Anotar';
 import { secaoDaAba } from '@/dados/regras/busca';
@@ -132,7 +131,7 @@ function BotaoMais({ onPress, baixo, rotulo = 'Criar' }: { onPress: () => void; 
         }>
         {de ? <FundoBrilho de={de} /> : null}
         <View className="z-10">
-          <IconeHomya nome="mais" cor={cores[tinta]} tamanho={26} />
+          <Icone icone={Plus} cor={tinta} tamanho={26} />
         </View>
       </Apertavel>
     </Animated.View>
