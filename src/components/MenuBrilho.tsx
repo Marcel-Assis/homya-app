@@ -10,7 +10,8 @@ import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, w
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 
-import { IconeHomya, type NomeIcone } from '@/components/IconesHomya';
+import { CalendarDays, House, Plus, Target, User, Wallet, type LucideIcon } from 'lucide-react-native';
+import { Icone } from '@/components/ui/Icone';
 import { useAbrirAnotar } from '@/components/Anotar';
 import { secaoDaAba } from '@/dados/regras/busca';
 import { Apertavel, FundoBrilho, MOV, Texto, useBrilho } from '@/components/ui';
@@ -24,12 +25,13 @@ import { irAoTopoDaAba, useMaisEscondido } from '@/components/ui/rolagem';
 export const ALTURA_MENU = 70;
 
 const ORDEM = ['metas', 'eu', 'index', 'casa', 'dinheiro'];
-const ICONE: Record<string, NomeIcone> = {
-  index: 'hoje',
-  eu: 'eu',
-  metas: 'metas',
-  casa: 'casa',
-  dinheiro: 'dinheiro',
+/* ícones de traço do Lucide (Gus, 12/11: o visual da Rotina flexível no app todo, no lugar dos cheios do H): a aba aberta na cor de destaque */
+const ICONE: Record<string, LucideIcon> = {
+  index: CalendarDays,
+  eu: User,
+  metas: Target,
+  casa: House,
+  dinheiro: Wallet,
 };
 /* telas que moram dentro de uma seção do menu */
 const DENTRO: Record<string, string> = {
@@ -129,7 +131,7 @@ function BotaoMais({ onPress, baixo, rotulo = 'Criar' }: { onPress: () => void; 
         }>
         {de ? <FundoBrilho de={de} /> : null}
         <View className="z-10">
-          <IconeHomya nome="mais" cor={cores[tinta]} tamanho={26} />
+          <Icone icone={Plus} cor={tinta} tamanho={26} />
         </View>
       </Apertavel>
     </Animated.View>
@@ -172,10 +174,10 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
               onPress={() => (state.index !== i ? navigateToTab(rota.key) : irAoTopoDaAba())}
               className="min-h-toque flex-1 items-center gap-1">
               <Pulo aberta={aberta}>
-                <IconeHomya nome={ICONE[nomeRota]} aberta={aberta} tamanho={24} />
+                <Icone icone={ICONE[nomeRota]} cor={aberta ? 'destaque' : 'muted-foreground'} tamanho={24} />
                 {nova ? <View className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-background bg-primary" /> : null}
               </Pulo>
-              <Texto className={cn('text-micro', aberta ? 'font-semi text-foreground' : 'font-media text-muted-foreground')} numberOfLines={1}>
+              <Texto className={cn('text-micro', aberta ? 'font-semi text-destaque' : 'font-media text-muted-foreground')} numberOfLines={1}>
                 {nome}
               </Texto>
               {null}

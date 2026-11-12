@@ -64,12 +64,12 @@ export function SecaoDoGrupo({ titulo }: { titulo: string }) {
   return <Divisoria titulo={titulo} className="mb-0 mt-1 min-h-0" />;
 }
 
-/* a divisória com o nome no meio, entre dois fios (Suave, Gus 01/11): separa os blocos de uma lista ("Agora", "Da casa") */
+/* a divisória com o nome no meio, entre dois fios (Suave, Gus 01/11), em maiúsculas como na Rotina flexível (Gus 12/11): separa os blocos de uma lista ("Agora", "Da casa") */
 export function Divisoria({ titulo, acao, className }: { titulo: string; acao?: { titulo: string; aoTocar: () => void; rotulo?: string; icone?: LucideIcon }; className?: string }) {
   return (
     <View accessibilityRole="header" className={cn('mb-2 min-h-[28px] flex-row items-center gap-3', className)}>
       <View className="h-px flex-1 bg-border" />
-      <Texto estilo="detalhe" tom="suave" className="font-media" numberOfLines={1}>
+      <Texto estilo="rotulo" tom="suave" numberOfLines={1}>
         {titulo}
       </Texto>
       <View className="h-px flex-1 bg-border" />

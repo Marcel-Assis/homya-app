@@ -241,7 +241,8 @@ function Circulo({ marcado, cor }: { marcado: boolean; cor?: Cor }) {
       <Animated.View style={estilo}>
         <View
           className={cn('h-[24px] w-[24px] items-center justify-center rounded-full border-2', marcado ? 'border-primary bg-primary' : 'border-input')}
-          style={cor ? (marcado ? { borderColor: cores[cor], backgroundColor: cores[cor] } : { borderColor: cores[cor] }) : undefined}>
+          /* por fazer, o aro cinza (input, 3:1); feito, cheio na cor (visual da Rotina flexível, Gus 12/11) */
+          style={cor && marcado ? { borderColor: cores[cor], backgroundColor: cores[cor] } : undefined}>
           {marcado ? <Icone icone={Check} tamanho={14} cor="primary-foreground" /> : null}
         </View>
       </Animated.View>
