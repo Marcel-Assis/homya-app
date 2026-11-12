@@ -64,7 +64,7 @@ export function useMeus() {
   return useMemo(
     () => [
       ...dados.habitos
-        .filter(g => g.status === 'active' && g.created_by === eu && g.kind !== 'meta')
+        .filter(g => g.status === 'active' && g.created_by === eu && g.kind !== 'meta' && g.kind !== 'rotina')
         .map(g =>
           g.kind === 'steps'
             ? { id: g.id, k: 'projeto' as const, kind: g.kind, titulo: g.title, onde: 'projeto' }

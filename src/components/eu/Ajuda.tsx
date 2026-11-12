@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ChevronRight, House, KeyRound, MessageCircle, Search, ShoppingCart, Sparkles, User, Wallet, type LucideIcon } from 'lucide-react-native';
+import { CalendarClock, ChevronRight, House, KeyRound, MessageCircle, Search, ShoppingCart, Sparkles, User, Wallet, type LucideIcon } from 'lucide-react-native';
 
 import { Botao, Campo, Grupo, Icone, Janela, Linha, Previa, Segmentado, Texto, Vazio, useAviso, EntradaDeTexto } from '@/components/ui';
 import { JanelaSuporte } from '@/components/eu/Suporte';
@@ -39,7 +39,7 @@ function Abre({ titulo, children, aberta, aoTocar }: { titulo: string; children:
   );
 }
 
-const IC_PREVIA: Record<SecaoDaPrevia, LucideIcon> = { eu: User, casa: House, dinheiro: Wallet, compras: ShoppingCart };
+const IC_PREVIA: Record<SecaoDaPrevia, LucideIcon> = { eu: User, casa: House, dinheiro: Wallet, compras: ShoppingCart, rotina: CalendarClock };
 
 export function Ajuda() {
   const router = useRouter();

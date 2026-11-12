@@ -57,6 +57,10 @@ import { useFocoEu, useTela } from '@/dados/telas';
 import { sobraDaVerba, totalCarrinho, ultimosPrecos } from '@/dados/regras/compras';
 import { brl, DIAS_SEMANA, diaPorExtenso, hojeStr, saudacao } from '@/lib/datas';
 import { DiaEscolhido } from '@/components/hoje/DiaEscolhido';
+import { CapaDaRotina, ParaHojeNaRotina } from '@/components/rotina/NoHoje';
+import { JanelaMudarDia } from '@/components/rotina/JanelaMudarDia';
+import { useRotina } from '@/dados/rotina';
+import { tipoDoDia } from '@/dados/regras/rotina';
 
 /* o valor da conta na linha e no Agora: em real, ou em dólar e euro quando a conta é nessa moeda */
 const valorDaConta = (i: Extract<ItemHoje, { tipo: 'conta' }>) => (i.est ? '~' : '') + (i.moeda && MOEDAS[i.moeda] ? brl(i.valor!).replace('R$', MOEDAS[i.moeda]) : brl(i.valor!));
@@ -106,6 +110,10 @@ export default function Hoje() {
   const [carroItem, setCarroItem] = useState<ItemCarro | null>(null);
   /* o seu dia (o mesmo do widget Hoje): a lista, o resumo e o texto da capa */
   const { h, R, TR, ctxH } = useHojeDoDia();
+  /* a Rotina (Gus, 12/11): com ela, a capa mostra o dia do acordar ao dormir e "Para hoje" se divide nos momentos do dia */
+  const { cfg: rotina } = useRotina();
+  const tipoHoje = rotina ? tipoDoDia(rotina, hojeStr()) : null;
+  const [mudarDia, setMudarDia] = useState(false);
 
   /* o círculo: conclui a tarefa ou paga a conta, com Desfazer no aviso */
   const resolver = (i: ItemHoje) => {
@@ -313,7 +321,21 @@ export default function Hoje() {
           {/* na web do celular: instalar na tela inicial, ou trocar o ícone do Homya antigo (some no X, por um tempo) */}
           <AvisoInstalar />
           {/* 1. O resumo do dia (Gus, 25/10): quanto do seu dia já foi feito, num anel, e o que ainda espera você */}
-          <Capa className="mb-6" rotulo="Seu dia">
+{rotina && tipoHoje ? (
+            <CapaDaRotina
+              c={rotina}
+              tipo={tipoHoje}
+              aoMudar={() => setMudarDia(true)}
+              rodape={
+                R && R.total ? (
+                  <Texto estilo="detalhe" tom="suave" className="mt-3">
+                    {R.feitas} de {R.total} feitas hoje
+                  </Texto>
+                ) : null
+              }
+            />
+          ) : (
+                    <Capa className="mb-6" rotulo="Seu dia">
             <View className="flex-row items-center gap-4">
               {R && R.total ? <Anel pct={R.feitas / R.total} sobreCapa rotulo={`${R.feitas} de ${R.total} feitas hoje`} tamanho={64} largura={10} /> : null}
               <View className="flex-1">
@@ -340,6 +362,7 @@ export default function Hoje() {
               </View>
             ) : null}
           </Capa>
+          )}
 
           {/* casa nova ou dia com pouca coisa (até 3 linhas): o Próximo passo logo abaixo do Seu dia, sem ficar atrás do + e abaixo
           da dobra (curadoria 01/11, aprovado pelo Gus); com o dia cheio, ele volta para o fim */}
@@ -361,8 +384,27 @@ export default function Hoje() {
             </Grupo>
           ) : null}
 
-          {/* 3. O resto do dia */}
-          {resto.length ? (
+          {/* 3. O resto do dia: com a rotina, nos momentos do dia */}
+          {rotina && tipoHoje && tipoHoje.id !== 'livre' ? (
+            <ParaHojeNaRotina
+              c={rotina}
+              tipo={tipoHoje}
+              itens={resto}
+              linha={linha}
+              fim={
+                atrasadas.length || linhaDaMeta ? (
+                  <View className="mt-2 gap-2">
+                    {atrasadas.length ? (
+                      <View className="overflow-hidden rounded-[20px] bg-card">
+                        <LinhaAtrasadas ts={atrasadas} mover={moverAtrasadas} />
+                      </View>
+                    ) : null}
+                    {linhaDaMeta ? <View className="overflow-hidden rounded-[20px] bg-card">{linhaDaMeta}</View> : null}
+                  </View>
+                ) : null
+              }
+            />
+          ) : resto.length ? (
             <View>
               <Grupo rotulo={`Para hoje · ${resto.length}`} nota={prev && prev.known === prev.n ? `Previsão: ~${fmtMin(prev.min)} para o que falta hoje` : undefined}>
                 {/* com uma atrasada já aparece: mover para amanhã num toque tira o peso do vermelho (aversão à perda, curadoria 01/11).
@@ -436,6 +478,7 @@ export default function Hoje() {
       <JanelaTarefa alvo={alvo} aoFechar={() => setAlvo(null)} />
       <JanelaCompromisso alvo={comp} aoFechar={() => setComp(null)} />
       <ResultadoDaLiga r={resultado} aoFechar={fecharResultado} />
+      <JanelaMudarDia aberta={mudarDia} aoFechar={() => setMudarDia(false)} />
     </Tela>
   );
 }

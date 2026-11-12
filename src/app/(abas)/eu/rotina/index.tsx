@@ -1,0 +1,209 @@
+/* Pessoal › Rotina (Gus, 12/11): a escala dos próximos dias (cada dia se toca para mudar só ele), um cartão por tipo de dia
+   (abre o modelo do dia), trocar a escala sem perder o passado, o aviso antes de dormir e as rotinas antigas. Sem rotina, a
+   página explica em três linhas e abre o Montar em etapas. */
+import { useState } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Bell, Repeat } from 'lucide-react-native';
+
+import { Botao, Capa, Cartao, CartaoNovo, Cartoes, Divisoria, Escolha, Grupo, Linha, Texto, useAberta, useAviso } from '@/components/ui';
+import { Tela } from '@/components/ui/Tela';
+import { cn } from '@/lib/cn';
+import { curto, DIAS_SEMANA, deYmd, hojeStr } from '@/lib/datas';
+import { useGravarRotina, useRotina } from '@/dados/rotina';
+import {
+  coisasDoTipo,
+  diasDaEscala,
+  escalaDoDia,
+  horaCurta,
+  limitesDoTipo,
+  LIVRE,
+  minDe,
+  novoIdLocal,
+  tipoDoDia,
+  tiposAntigos,
+  tiposAtivos,
+  type TipoDia,
+} from '@/dados/regras/rotina';
+import { iconeDoDia } from '@/components/rotina/icones';
+import { MontarRotina } from '@/components/rotina/MontarRotina';
+import { JanelaMudarDia } from '@/components/rotina/JanelaMudarDia';
+import { useComoFunciona, PreviaDaSecao } from '@/components/previas/Previas';
+
+const AVISOS: [string, string][] = [
+  ['15', '15 min antes'],
+  ['30', '30 min antes'],
+  ['45', '45 min antes'],
+  ['60', '1 hora antes'],
+  ['90', '1h30 antes'],
+];
+const SIGLA = (k: string) => (k === LIVRE ? 'LIVRE' : '');
+
+export default function PaginaRotina() {
+  const router = useRouter();
+  const { cfg } = useRotina();
+  const { gravar, apagar } = useGravarRotina();
+  const aviso = useAviso();
+  const lin = useAberta();
+  const [montar, setMontar] = useState<'nova' | 'escala' | null>(null);
+  const [dia, setDia] = useState<string | null>(null);
+  const comoFunciona = useComoFunciona('rotina');
+  const hoje = hojeStr();
+  const voltar: [string, '/eu'] = ['Pessoal', '/eu'];
+
+  const abrirTipo = (id: string) => router.navigate({ pathname: '/eu/rotina/[tipo]', params: { tipo: id } });
+
+  if (!cfg)
+    return (
+      <Tela titulo="Rotina" voltar={voltar} aba="eu" ajuda={comoFunciona.abrir}>
+        <Capa rotulo="Sua rotina" className="mb-6">
+          <Texto estilo="titulo" className="font-regular">
+            Monte o seu dia, do acordar ao dormir
+          </Texto>
+          <Texto estilo="detalhe" tom="suave" className="mt-2">
+            Diga a sua escala (12x36, 6x1, 5x2 ou a sua) e o que fazer em cada tipo de dia. O Hoje mostra o que vem agora, o que vem depois e a hora de dormir.
+          </Texto>
+          <Botao titulo="Montar a rotina" className="mt-4" onPress={() => setMontar('nova')} />
+        </Capa>
+        <Grupo rotulo="Imprevistos">
+          <Linha titulo="Mude só um dia, sem mexer na escala" detalhe="Folga trocada, plantão extra, um dia livre" />
+          <Linha titulo="Atrasou? O resto do dia anda junto" detalhe="E a hora de dormir fica" />
+        </Grupo>
+        <MontarRotina aberta={montar != null} modo="nova" aoFechar={() => setMontar(null)} />
+        <PreviaDaSecao secao="rotina" controle={comoFunciona} acao={() => setMontar('nova')} />
+      </Tela>
+    );
+
+  const tipoHoje = tipoDoDia(cfg, hoje);
+  const escala = escalaDoDia(cfg, hoje) ?? [...cfg.escalas].sort((a, b) => a.desde.localeCompare(b.desde))[0] ?? null;
+  const dias = diasDaEscala(cfg, hoje, 14);
+  const mudados = dias.filter(d => d.mudou);
+  const ativos = tiposAtivos(cfg);
+  const antigos = tiposAntigos(cfg);
+  const futura = cfg.escalas.find(e => e.desde > hoje);
+
+  const novoTipo = () => {
+    const t: TipoDia = {
+      id: novoIdLocal(),
+      nome: 'Novo dia',
+      icone: 'casa',
+      blocos: [
+        { id: novoIdLocal(), t: 'Acordar', papel: 'acordar', h: '08:00' },
+        { id: novoIdLocal(), t: 'Antes de dormir', papel: 'antes', antes: 45, itens: [] },
+        { id: novoIdLocal(), t: 'Dormir', papel: 'dormir', h: '23:00' },
+      ],
+    };
+    const volta = gravar({ ...cfg, tipos: [...cfg.tipos, t] });
+    aviso('Novo tipo de dia criado. Ele entra na escala quando você trocar a escala ou mudar um dia.', { desfazer: volta });
+    abrirTipo(t.id);
+  };
+
+  const detalheDoTipo = (t: TipoDia) => {
+    const n = coisasDoTipo(t),
+      { dormir } = limitesDoTipo(t);
+    return `${n} ${n === 1 ? 'coisa' : 'coisas'} · dormir ${horaCurta(dormir)}`;
+  };
+  const numeroDoTipo = (t: TipoDia) => {
+    const turno = t.blocos.find(b => b.papel === 'turno');
+    const ini = minDe(turno?.h);
+    if (turno && ini != null) return { numero: horaCurta(ini), unidade: ` às ${horaCurta(ini + (turno.dur || 0))}` };
+    return { numero: horaCurta(limitesDoTipo(t).acordar), unidade: ' acordar' };
+  };
+
+  return (
+    <Tela titulo="Rotina" voltar={voltar} aba="eu" ajuda={comoFunciona.abrir}>
+      <Capa rotulo="Sua escala" className="mb-6">
+        <View className="flex-row items-baseline justify-between gap-3">
+          <Texto estilo="numero" numberOfLines={1} className="shrink">
+            {tipoHoje ? `${tipoHoje.nome} hoje` : 'Sem escala hoje'}
+          </Texto>
+          {escala ? (
+            <Texto estilo="detalhe" tom="suave">
+              {escala.nome}
+            </Texto>
+          ) : null}
+        </View>
+        {/* os próximos 14 dias, numa linha que rola; tocar num dia muda só ele */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-5 mt-3" contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}>
+          {dias.map(d => {
+            const t = d.tipo;
+            const trab = !!t && t.blocos.some(b => b.papel === 'turno');
+            return (
+              <Pressable
+                key={d.dia}
+                accessibilityRole="button"
+                accessibilityLabel={`${d.dia === hoje ? 'Hoje, ' : ''}${DIAS_SEMANA[deYmd(d.dia).getDay()]} ${curto(d.dia)}: ${t?.nome ?? 'sem tipo'}${d.mudou ? ', mudado' : ''}. Mudar este dia`}
+                onPress={() => setDia(d.dia)}
+                className={cn(
+                  'h-[72px] w-[56px] items-center justify-center rounded-[18px] active:opacity-70',
+                  d.mudou ? 'border-[1.5px] border-dashed border-input' : trab ? 'bg-secondary' : 'bg-muted',
+                  d.dia === hoje && 'border-2 border-primary',
+                )}>
+                <Texto estilo="detalhe" tom="suave" className="text-micro">
+                  {DIAS_SEMANA[deYmd(d.dia).getDay()].slice(0, 3)}
+                </Texto>
+                <Texto className="font-semi">{deYmd(d.dia).getDate()}</Texto>
+                <Texto estilo="detalhe" numberOfLines={1} className={cn('text-micro font-semi uppercase', trab ? 'text-secondary-foreground' : 'text-muted-foreground')}>
+                  {t ? SIGLA(t.id) || t.nome.slice(0, 5) : '—'}
+                </Texto>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+        <Texto estilo="detalhe" tom="suave" className="mt-3">
+          {mudados.length
+            ? `${mudados.length === 1 ? `${curto(mudados[0].dia)} mudou` : `${mudados.length} dias mudaram`} só uma vez. A escala segue igual depois.`
+            : futura
+              ? `A escala ${futura.nome} começa em ${curto(futura.desde)}.`
+              : 'Toque num dia para mudar só ele.'}
+        </Texto>
+      </Capa>
+
+      <Divisoria titulo="Seus dias" />
+      <Cartoes>
+        {ativos.map(t => (
+          <Cartao key={t.id} nome={t.nome} icone={iconeDoDia(t.icone)} {...numeroDoTipo(t)} detalhe={detalheDoTipo(t)} aoTocar={() => abrirTipo(t.id)} aria={`${t.nome}: abrir o dia`} />
+        ))}
+        <CartaoNovo titulo="Novo tipo de dia" aoTocar={novoTipo} largo={ativos.length % 2 === 0} />
+      </Cartoes>
+
+      <Grupo rotulo="Escala">
+        <Linha titulo="Trocar a escala" icone={Repeat} valor={escala?.nome} aoTocar={() => setMontar('escala')} />
+        <Escolha
+          titulo="Avisar antes de dormir"
+          icone={Bell}
+          opcoes={AVISOS}
+          valor={String(cfg.aviso ?? 45)}
+          aoEscolher={v => (gravar({ ...cfg, aviso: +v }), lin.fechar())}
+          aberta={lin.aberta === 'aviso'}
+          aoAbrir={() => lin.abrir('aviso')}
+        />
+      </Grupo>
+      <Texto estilo="detalhe" tom="suave" className="-mt-4 mb-6 px-4">
+        Trocar a escala não muda os dias que já passaram: cada dia guarda o tipo que tinha.
+      </Texto>
+
+      {antigos.length ? (
+        <Grupo rotulo="Rotinas antigas" nota="Fora da escala de agora. Escolha uma delas ao trocar a escala para usar de novo.">
+          {antigos.map(t => (
+            <Linha key={t.id} titulo={t.nome} icone={iconeDoDia(t.icone)} detalhe={detalheDoTipo(t)} aoTocar={() => abrirTipo(t.id)} />
+          ))}
+        </Grupo>
+      ) : null}
+
+      <Botao
+        titulo="Apagar a rotina"
+        tipo="perigo"
+        onPress={() => {
+          const volta = apagar();
+          aviso('Rotina apagada. O que você fez nas tarefas e hábitos continua.', { desfazer: volta });
+          router.navigate('/eu');
+        }}
+      />
+
+      <MontarRotina aberta={montar != null} modo={montar ?? 'nova'} aoFechar={() => setMontar(null)} />
+      <JanelaMudarDia aberta={dia != null} dia={dia} aoFechar={() => setDia(null)} />
+      <PreviaDaSecao secao="rotina" controle={comoFunciona} acao={() => setMontar('nova')} />
+    </Tela>
+  );
+}

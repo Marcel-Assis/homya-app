@@ -65,10 +65,11 @@ export function atalhosDoDinheiro(o: { vista: 'eu' | 'casa' | 'tudo'; carro: boo
 }
 
 /* Pessoal: o que era o grupo Acompanhar do fim (Sua semana, Seu mês, Minhas listas, Ideias, Respirar, Pausados) */
-export type AtalhoDoPessoal = 'semana' | 'mes' | 'listas' | 'ideias' | 'respirar' | 'passados' | 'notas' | 'tarefas' | 'metas' | 'novohabito';
+export type AtalhoDoPessoal = 'rotina' | 'semana' | 'mes' | 'listas' | 'ideias' | 'respirar' | 'passados' | 'notas' | 'tarefas' | 'metas' | 'novohabito';
 export const ATALHOS_DO_PESSOAL: Secao<AtalhoDoPessoal> = {
   prefixo: 'p_',
   defs: [
+    ['rotina', 'Rotina', true],
     ['semana', 'Sua semana', true],
     ['mes', 'Seu mês', true],
     ['listas', 'Minhas listas', true],

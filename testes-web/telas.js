@@ -32,6 +32,7 @@ const EXEMPLOS = {
   '/meta/[id]': null,
   '/nota/[id]': null,
   '/projeto/[id]': null,
+  '/eu/rotina/[tipo]': null, // os dados de exemplo não têm rotina
 };
 
 /* as rotas a partir dos arquivos de src/app: (abas) sai do caminho, index vira a pasta, _layout não é tela */

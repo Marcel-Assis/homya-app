@@ -4,7 +4,10 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import {
+  ArrowLeftRight,
   Bath,
+  Briefcase,
+  Sun,
   BookOpen,
   Car,
   ChefHat,
@@ -23,7 +26,7 @@ import {
 
 import { Anel, Barra, Capa, Cartao, Cartoes, corDoCartao, Grupo, Linha, LinhaItem, Previa, Texto, usePrevia, type PaginaDaPrevia } from '@/components/ui';
 
-export type SecaoDaPrevia = 'eu' | 'casa' | 'dinheiro' | 'compras';
+export type SecaoDaPrevia = 'eu' | 'casa' | 'dinheiro' | 'compras' | 'rotina';
 
 /* a capa de exemplo: o rótulo, o número grande e a frase, como nas telas */
 function CapaExemplo({ rotulo, numero, frase, children }: { rotulo: string; numero: string; frase: string; children?: ReactNode }) {
@@ -215,6 +218,45 @@ export const PREVIAS: Record<SecaoDaPrevia, { chave: string; nome: string; acao:
               <Barra pct={0.66} rotulo="8 de 12 itens" sobreCapa />
             </View>
           </Capa>
+        ),
+      },
+    ],
+  },
+
+  rotina: {
+    chave: 'pvrotina',
+    nome: 'Rotina',
+    acao: 'Montar a rotina',
+    paginas: [
+      {
+        titulo: 'Um modelo para cada tipo de dia',
+        texto: 'Trabalho, folga ou o que você criar, cada um com os horários e o que fazer. A escala diz qual é cada dia.',
+        exemplo: (
+          <Cartoes className="mb-0">
+            <Cartao nome="Trabalho" icone={Briefcase} cor={corDoCartao(0)} numero="7h" unidade=" às 19h" detalhe="5 coisas · dormir 22h30" />
+            <Cartao nome="Folga" icone={Sun} cor={corDoCartao(0)} numero="8h" unidade=" acordar" detalhe="4 coisas · dormir 0h" />
+          </Cartoes>
+        ),
+      },
+      {
+        titulo: 'O Hoje mostra o dia inteiro',
+        texto: 'O que é agora, o que vem depois e, à noite, a hora de dormir com o que fazer antes.',
+        exemplo: (
+          <Grupo rotulo="No trabalho · 7h às 19h" className="mb-0">
+            <LinhaItem titulo="Conferir a escala da equipe" direita="7h30" aoConcluir={nada} />
+            <LinhaItem titulo="Relatório do turno" direita="18h30" aoConcluir={nada} />
+            <Linha titulo="Dormir" icone={Moon} valor="22h30" />
+          </Grupo>
+        ),
+      },
+      {
+        titulo: 'Imprevisto muda só o dia',
+        texto: 'Trocou o plantão, atrasou, virou dia livre: toque no tipo do dia no Hoje. A escala segue igual depois.',
+        exemplo: (
+          <Grupo className="mb-0">
+            <Linha titulo="Hoje é" icone={Briefcase} valor="Folga" />
+            <Linha titulo="Trocar com outro dia" icone={ArrowLeftRight} valor="sex 14/11" />
+          </Grupo>
         ),
       },
     ],

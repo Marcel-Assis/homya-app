@@ -608,3 +608,12 @@ são as do banco copiado do PWA. O endereço e a chave pública vêm de `/config
 - **Conferir com o banco** (Dinheiro › Gastos, no mês atual, logo abaixo da capa): a pessoa escreve o saldo do banco agora (e o do dia 1º,
   se tinha); a janela (`components/dinheiro/Banco.tsx`) mostra Entrou, Já saiu (o Extrato do mês) e "Deveria ter", e a diferença
   (`conferirBanco`) se lança num toque como gasto ou entrada "Diferença com o banco", no bolso da vista (Casa ou Pessoal), com Desfazer.
+
+## Rotina: a escala e o dia do acordar ao dormir (12/11)
+Em Pessoal › Rotina (o atalho Rotina, a busca e o Criar levam até lá). A rotina é um `goals` de kind `rotina` (Só eu, v178) com tudo em `cfg` (`src/dados/regras/rotina.ts`); as coisas marcadas no dia são `goal_entries` (nota = a coisa, `info.b` = o bloco).
+- **Montar a rotina** (`MontarRotina`, em etapas): a escala (12x36, 24x48, 6x1, dias da semana, todo dia igual ou a sua), quando começa e os horários do trabalho e da folga.
+- **Tipos de dia** (`/eu/rotina/[tipo]`): a linha do tempo com os blocos (Acordar, o turno, Antes de dormir, Dormir e os que a pessoa põe). Cada bloco tem hora, quanto dura, coisas para marcar e pode mostrar algo do app (`rotinaLigas.ts`: o treino com os exercícios do dia, o estudo com a matéria, uma tarefa com os passos, o próximo passo de uma meta, a lista do mercado). "Quando der" recebe as tarefas sem hora.
+- **No Hoje**: com rotina, a capa mostra o agora e o depois e, à noite, a hora de dormir, o Antes de dormir e o amanhã (`CapaDaRotina`); o Para hoje fica por momento do dia (`ParaHojeNaRotina`).
+- **Imprevistos** (`JanelaMudarDia`, na etiqueta do dia no Hoje e em cada dia da escala): outro tipo ou Dia livre só naquele dia (`trocas`), trocar com outro dia, Atrasei (`atrasos`: o resto anda, a hora de dormir fica) e passar as tarefas para amanhã; um Desfazer só.
+- **Sem perder o passado**: trocar a escala grava uma escala nova com `desde`; os dias de antes seguem a antiga, e os tipos que saem vão para Rotinas antigas (`arq`), com tudo dentro.
+- Reservados para a fase de foco (sem tela ainda): `Coisa.min`, `Bloco.deixa`, `minimo`, `avisa` e `premio`.
