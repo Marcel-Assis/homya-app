@@ -1,5 +1,5 @@
 /* A página da nota lida no celular: as mesmas notas salvas do PWA (casa-em-dia/tests/notas), a página curta do RJ e o bloqueio. */
-import { lerPaginaDaNota, notaPeloCelular, proximoEndereco } from '../src/dados/regras/paginaDaNota';
+import { lerPaginaDaNota, notaPeloCelular, paginaBloqueada, passoDaPagina, proximoEndereco } from '../src/dados/regras/paginaDaNota';
 import { NOTAS } from './apoio/notas';
 
 test.each(NOTAS.map(x => [x.nome, x] as const))('nota salva %s: itens, mercado, data e totais', (_, { html, e }) => {
@@ -36,4 +36,17 @@ test('no celular: segue a página curta só no gov.br e devolve os itens', async
   expect(await notaPeloCelular('https://www.nfce.fazenda.sp.gov.br/q?p=1', fora)).toBeNull();
   expect(await notaPeloCelular('https://www.nfce.fazenda.sp.gov.br/q?p=1', (() => Promise.reject(new Error('rede'))) as unknown as typeof fetch)).toBeNull();
   expect(await notaPeloCelular('https://exemplo.com/q?p=1', pedir)).toBeNull();
+});
+
+test('página aberta no app: bloqueio, página curta e itens', () => {
+  const rj = '<meta charset="UTF-8"/><br><body>SECRETARIA DE ESTADO DE FAZENDA DO RIO DE JANEIRO<br/> As operadoras ... estão listados em catálogos internacionais ... nosso serviço de segurança da informação bloqueia acessos provenientes desses endereços IP</body>';
+  const sp = "<html><head><title>Request Rejected</title></head><body>The requested URL was rejected. Please consult with your administrator.</body></html>";
+  expect([paginaBloqueada(rj), paginaBloqueada(sp), paginaBloqueada(NOTAS[0].html)]).toEqual([true, true, false]);
+  expect(passoDaPagina(rj, 'http://www4.fazenda.rj.gov.br/q')).toEqual({ motivo: 'bloqueado' });
+  expect(passoDaPagina(sp, 'https://www.nfce.fazenda.sp.gov.br/q')).toEqual({ motivo: 'bloqueado' });
+  const n = passoDaPagina(NOTAS[0].html, 'https://www.nfce.fazenda.sp.gov.br/q');
+  expect(n && 'nota' in n ? n.nota.items.length : 0).toBe(3);
+  expect(passoDaPagina('<frame src="/r?p=1">', 'http://www4.fazenda.rj.gov.br/q')).toEqual({ prox: 'http://www4.fazenda.rj.gov.br/r?p=1' });
+  expect(passoDaPagina('<frame src="https://exemplo.com/x">', 'http://www4.fazenda.rj.gov.br/q')).toBeNull(); // fora do gov.br, não segue
+  expect(passoDaPagina('<p>carregando</p>', 'http://www4.fazenda.rj.gov.br/q')).toBeNull();
 });

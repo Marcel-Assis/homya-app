@@ -422,6 +422,7 @@ test('nota fiscal: aviso por motivo e plano B pelo texto colado', () => {
   expect(avisoDaNota('formato')).toMatch(/^O site da Sefaz mudou.*A equipe já foi avisada\. Digite o total/);
   expect(avisoDaNota(null)).toMatch(/^Não deu para ler os itens desta nota agora\. Digite o total/);
   expect(avisoDaNota('rede')).toMatch(/^Sem internet/);
+  expect(avisoDaNota('bloqueado')).toMatch(/^A Sefaz bloqueou a conexão desta rede\. Tente de novo em outra rede/);
   expect(avisoDaNota('NFC-e não encontrada')).toBe('A Sefaz respondeu: NFC-e não encontrada.');
   const sp = lerTextoDaNota(`SENDAS DISTRIBUIDORA S/A
 CNPJ: 06.057.223/0001-71
