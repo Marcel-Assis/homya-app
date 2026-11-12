@@ -102,7 +102,7 @@ function PaginaTipo() {
                   </Texto>
                   {b.papel === 'turno' || b.dur ? (
                     <Texto estilo="detalhe" className={b.papel === 'turno' ? 'text-secondary-foreground' : 'text-muted-foreground'}>
-                      {horaCurta(b.s)} às {horaCurta(b.e)}
+                      {b.papel === 'turno' ? `${horaCurta(b.s)} às ${horaCurta(b.e)}` : duracaoTexto(b.e - b.s)}
                     </Texto>
                   ) : (
                     <Icone icone={iconeDoBloco(b, t.icone)} cor="muted-foreground" tamanho={16} />

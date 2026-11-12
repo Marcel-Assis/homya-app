@@ -31,13 +31,14 @@ import { JanelaMudarDia } from '@/components/rotina/JanelaMudarDia';
 import { useComoFunciona, PreviaDaSecao } from '@/components/previas/Previas';
 
 const AVISOS: [string, string][] = [
-  ['15', '15 min antes'],
-  ['30', '30 min antes'],
-  ['45', '45 min antes'],
-  ['60', '1 hora antes'],
-  ['90', '1h30 antes'],
+  ['15', '15 min'],
+  ['30', '30 min'],
+  ['45', '45 min'],
+  ['60', '1 hora'],
+  ['90', '1h30'],
 ];
-const SIGLA = (k: string) => (k === LIVRE ? 'LIVRE' : '');
+/* o nome do tipo na ficha do dia: inteiro até 6 letras (Folga, Plantão), senão as 4 primeiras e um ponto (Trab.) */
+const SIGLA = (t: { id: string; nome: string }) => (t.id === LIVRE ? 'Livre' : t.nome.length <= 6 ? t.nome : `${t.nome.slice(0, 4)}.`);
 
 export default function PaginaRotina() {
   const router = useRouter();
@@ -144,7 +145,7 @@ export default function PaginaRotina() {
                 </Texto>
                 <Texto className="font-semi">{deYmd(d.dia).getDate()}</Texto>
                 <Texto estilo="detalhe" numberOfLines={1} className={cn('text-micro font-semi uppercase', trab ? 'text-secondary-foreground' : 'text-muted-foreground')}>
-                  {t ? SIGLA(t.id) || t.nome.slice(0, 5) : '—'}
+                  {t ? SIGLA(t) : '—'}
                 </Texto>
               </Pressable>
             );

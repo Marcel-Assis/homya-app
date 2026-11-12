@@ -61,7 +61,7 @@ export function JanelaBloco({ bloco, aoFechar, aoSalvar, aoExcluir }: { bloco: B
   const minhasTarefas = eu ? dados.tarefas.filter(x => x.status === 'open' && (!x.assigned_to || x.assigned_to === eu)).slice(0, 40) : [];
   const opcoesLiga: [string, string][] = [
     ['', 'Nada'],
-    ...meusHabitos.map(g => [`h:${g.id}`, `${TIPOS[g.kind]?.l ?? 'Hábito'}: ${g.title}`] as [string, string]),
+    ...meusHabitos.map(g => [`h:${g.id}`, (TIPOS[g.kind]?.l ?? 'Hábito') === g.title ? g.title : `${TIPOS[g.kind]?.l ?? 'Hábito'}: ${g.title}`] as [string, string]),
     ...metas.filter(m => m.created_by === eu || !m.private).map(m => [`m:${m.id}`, `Meta: ${m.title}`] as [string, string]),
     ['mercado', 'Lista do mercado'],
     ...minhasTarefas.map(x => [`t:${x.id}`, `Tarefa: ${x.title}`] as [string, string]),
