@@ -176,6 +176,17 @@ export const FAQ: Assunto[] = [
     ],
   },
   {
+    t: 'Rotina',
+    qs: [
+      ['Como monto a minha rotina?', 'Em Pessoal, toque em Rotina e em Montar a rotina. Diga a sua escala (12x36, 24x48, 6x1, dias da semana ou a sua), o dia em que ela começa e a hora de acordar, do trabalho e de dormir. Depois, abra cada tipo de dia para pôr ou tirar o que quiser, com a hora e as coisas para marcar.'],
+      ['Como o Hoje usa a rotina?', 'O alto do Hoje mostra o que vem agora e depois, e o Para hoje fica separado pelos momentos do dia. À noite, ele mostra a hora de dormir, o que fazer antes e quanto falta.'],
+      ['Um imprevisto mudou o meu dia. E agora?', 'No alto do Hoje, toque na etiqueta do dia (como Trabalho ou Folga), ou num dia da escala em Pessoal › Rotina. Dá para dizer que hoje é outro tipo de dia (ou Dia livre), trocar com outro dia, avisar que atrasou (o resto do dia anda junto e a hora de dormir fica) e passar as tarefas de hoje para amanhã. Só aquele dia muda, e tudo tem Desfazer.'],
+      ['Se eu trocar a escala, perco o que fiz?', 'Não. Cada dia guarda o tipo que tinha e o que foi marcado. Os tipos que saem da escala vão para Rotinas antigas, com tudo dentro, e dá para usá-los de novo ao trocar a escala.'],
+      ['Um bloco da rotina pode mostrar o meu treino ou a lista do mercado?', 'Sim. Ao abrir um bloco, escolha em Mostrar do app um hábito (o treino com os exercícios do dia, o estudo com a matéria), uma meta (o próximo passo), uma tarefa (com os passos) ou a lista do mercado. Ligue Quando der para o bloco receber as tarefas sem hora.'],
+      ['Quem vê a minha rotina?', 'Só você. A rotina não entra no desafio da semana nem no ranking da casa.'],
+    ],
+  },
+  {
     t: 'Hábitos',
     qs: [
       ['Onde ficam os meus hábitos?', 'Em Pessoal. No alto, os anéis e um cartão por hábito, com o toque do dia (como "+ copo"). Logo abaixo dos anéis, os atalhos: Sua semana, Seu mês, Minhas listas, Ideias, Respirar e Pausados e conquistados.'],

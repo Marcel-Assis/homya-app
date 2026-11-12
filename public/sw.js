@@ -8,6 +8,9 @@
      recebendo (a função push do banco manda o mesmo aviso, com o endereço do PWA "./?aba=compras&casa=…"). */
 const CACHE = 'homya-web-2'; // 2: a cópia de antes pode ter guardado a página no lugar de um arquivo do app
 const PAGINA = '/';
+/* as páginas soltas de public/ (não são o app). O site responde /admin.html com um redirecionamento para /admin, e o navegador
+   pede /admin de novo por aqui: sem o endereço sem o .html nesta lista, ele abria o app (o Hoje) no lugar do painel (12/11). */
+const PAGINA_SOLTA = /^\/(admin|privacidade|termos|excluir-conta)(\.html)?\/?$/;
 
 self.addEventListener('install', e => {
   e.waitUntil(
@@ -48,7 +51,7 @@ self.addEventListener('fetch', e => {
   /* a página: qualquer endereço do app abre o mesmo index.html (o roteador decide a tela). Abre na hora pela cópia guardada
      e busca a nova por trás; se a nova mudou (versão publicada), avisa a página, que recarrega se ainda está abrindo. */
   if (req.mode === 'navigate') {
-    if (/\.html$/.test(url.pathname) && url.pathname !== '/index.html') return; // privacidade, termos, excluir-conta: direto
+    if (PAGINA_SOLTA.test(url.pathname)) return; // painel do admin, privacidade, termos, excluir-conta: direto
     const rede = fetch(PAGINA, { cache: 'no-store' });
     const copia = caches.match(PAGINA);
     e.respondWith(

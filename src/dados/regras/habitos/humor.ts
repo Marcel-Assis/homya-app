@@ -26,7 +26,7 @@ export function leituraHumor(g: Habito, c: Ctx) {
   if (es.length < 5) return `Anote por ${5 - es.length} dia${5 - es.length === 1 ? '' : 's'} e o app começa a mostrar o que muda o seu humor.`;
   const media = (xs: typeof es) => xs.reduce((a, e) => a + num(e.amount), 0) / xs.length,
     f1 = (n: number) => fmt(Math.round(n * 10) / 10);
-  const meus = c.habitos.filter(x => x.created_by === c.eu && x.status !== 'done');
+  const meus = c.habitos.filter(x => x.created_by === c.eu && x.status !== 'done' && x.kind !== 'rotina');
   const sl = meus.find(x => x.kind === 'sleep');
   if (sl) {
     const ok = new Set(

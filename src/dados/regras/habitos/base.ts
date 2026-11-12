@@ -53,7 +53,7 @@ export type Progresso = {
   anel?: { pct: number; rotulo: string; aria: string };
 };
 
-export const FORA = ['save', 'debt', 'steps', 'meta'];
+export const FORA = ['save', 'debt', 'steps', 'meta', 'rotina'];
 export const ehHabito = (g: { kind: string }) => !FORA.includes(g.kind);
 /* o que a leitura do banco põe em `dados.habitos`: tudo de `goals` menos os objetivos de Dinheiro (que vão para `objetivos`); os
    projetos (steps) e as metas vêm junto, e cada tela tira o que não é dela. Sem a meta aqui, ela sumia na primeira releitura. */

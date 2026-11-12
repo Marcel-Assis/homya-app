@@ -6,7 +6,7 @@ import { PreviaDaSecao, useComoFunciona } from '@/components/previas/Previas';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Calendar, ChartColumn, Lightbulb, ListChecks, NotebookPen, Plus, ShoppingBag, Target, Trophy, Wind, type LucideIcon } from 'lucide-react-native';
+import { Calendar, CalendarClock, ChartColumn, Lightbulb, ListChecks, NotebookPen, Plus, ShoppingBag, Target, Trophy, Wind, type LucideIcon } from 'lucide-react-native';
 
 import { Capa, DicaUmaVez, Fichas, Grupo, Texto, Divisoria } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
@@ -34,9 +34,13 @@ import { useSessao } from '@/dados/sessao';
 import { usePerfil } from '@/dados/perfil';
 import { PLAN_NAME } from '@/dados/regras/planos';
 import { minhasListas } from '@/dados/regras/compras';
+import { useRotina } from '@/dados/rotina';
+import { tipoDoDia } from '@/dados/regras/rotina';
+import { hojeStr } from '@/lib/datas';
 
 /* os ícones das fichas do alto (Seus atalhos) */
 const ICONES_DO_PESSOAL: Record<AtalhoDoPessoal, LucideIcon> = {
+  rotina: CalendarClock,
   semana: Calendar,
   mes: ChartColumn,
   listas: ShoppingBag,
@@ -55,6 +59,8 @@ export default function Eu() {
   const { dados, eu } = useDados();
   const { ctx } = useHabitos();
   const { plano, cheio, ocultos } = usePerfil();
+  const { cfg: rotina } = useRotina();
+  const tipoHoje = rotina ? tipoDoDia(rotina, hojeStr()) : null;
   const [janela, setJanela] = useState<'' | 'ideias' | 'respirar'>('');
   const [planos, setPlanos] = useState<string | null>(null);
   const [habito, setHabito] = useState<AlvoHabito>(null);
@@ -111,13 +117,15 @@ export default function Eu() {
           existem={atalhosDoPessoal({ habitos: !!A, passados, calma: !!ctx?.habitos.some(g => g.kind === 'calm' && g.status === 'active') })}
           icones={ICONES_DO_PESSOAL}
           valores={{
+            rotina: rotina ? (tipoHoje?.nome ?? undefined) : 'Montar',
             semana: nota ? NOTAS_SEMANA[nota.rating]?.[1] : undefined,
             mes: mes ? mes.split(' · ')[0] : undefined,
             listas: faltaListas ? String(faltaListas) : undefined,
             passados: passados ? String(passados) : undefined,
           }}
           aoTocar={k => {
-            if (k === 'semana') router.navigate('/eu/semana');
+            if (k === 'rotina') router.navigate('/eu/rotina');
+            else if (k === 'semana') router.navigate('/eu/semana');
             else if (k === 'mes') router.navigate({ pathname: '/eu/semana', params: { periodo: 'mes' } });
             else if (k === 'listas') router.navigate('/eu/listas');
             else if (k === 'ideias') setJanela('ideias');

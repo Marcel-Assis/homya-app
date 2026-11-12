@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { Platform, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { CircleHelp, Coins, Download, FileText, Gem, Gift, House, Inbox, KeyRound, LogOut, MessageCircle, Megaphone, Settings, Shield, Sparkles, Star } from 'lucide-react-native';
+import { CircleHelp, Coins, Download, FileText, Gem, Gift, House, Inbox, KeyRound, LayoutDashboard, LogOut, MessageCircle, Megaphone, Settings, Shield, Sparkles, Star } from 'lucide-react-native';
 
 import { Grupo, Linha, LinhaChave, Texto } from '@/components/ui';
 import { useAviso } from '@/components/ui/Aviso';
@@ -16,7 +16,7 @@ import { useAdminDoApp } from '@/dados/beneficios';
 import { useLiberarTudo, useTesteDeAnuncios } from '@/dados/chavesDoAdmin';
 import { Tela } from '@/components/ui/Tela';
 import { JanelaFale } from '@/components/eu/Ajuda';
-import { JanelaSenha, abrirPrivacidade, abrirTermos, useBaixarDados } from '@/components/eu/Conta';
+import { JanelaSenha, abrirPainel, abrirPrivacidade, abrirTermos, useBaixarDados } from '@/components/eu/Conta';
 import { CartaoPerfil } from '@/components/eu/Perfil';
 import { useSino } from '@/components/SinoCtx';
 import { temSenha, versaoDoApp } from '@/dados/equipe';
@@ -90,6 +90,7 @@ export default function SeuPerfil() {
           junto
           rotulo="Só para o admin"
           nota={teste.admin ? 'Os anúncios de teste do Google aparecem neste aparelho, em qualquer plano. Liberar tudo deixa você usar todas as bordas, títulos e enfeites da casa.' : undefined}>
+          {adminDoApp ? <Linha titulo="Painel do admin" icone={LayoutDashboard} aoTocar={() => void abrirPainel()} /> : null}
           {adminDoApp ? <Linha titulo="Benefícios" icone={Gift} aoTocar={() => router.push('/eu/beneficios')} /> : null}
           {teste.admin ? <LinhaChave titulo="Ver anúncios neste aparelho" icone={Megaphone} ligado={teste.ligado} aoMudar={teste.mudar} /> : null}
           {teste.admin ? <LinhaChave titulo="Liberar tudo" icone={Sparkles} ligado={tudo.ligado} aoMudar={tudo.mudar} /> : null}
