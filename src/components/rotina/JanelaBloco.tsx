@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { BellRing, Clock, Hourglass, Link2, ListOrdered, Plus, X } from 'lucide-react-native';
 
-import { Botao, Campo, Divisoria, Escolha, Fichas, Grupo, Icone, Janela, LinhaChave, Texto, useAberta } from '@/components/ui';
+import { Botao, Campo, Escolha, Fichas, Grupo, Icone, Janela, LinhaChave, SetaQueGira, Texto, useAberta } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import { useMetas } from '@/dados/metas';
 import { ehHabito } from '@/dados/regras/habitos/base';
@@ -40,6 +40,7 @@ export function JanelaBloco({ bloco, aoFechar, aoSalvar, aoExcluir }: { bloco: B
   const [avisa, setAvisa] = useState(0);
   const [premio, setPremio] = useState('');
   const [minDoItem, setMinDoItem] = useState<string | null>(null);
+  const [mais, setMais] = useState(false);
   const [nova, setNova] = useState('');
   const [liga, setLiga] = useState('');
   const [plano, setPlano] = useState<NonNullable<Liga['plano']>>('seq');
@@ -63,6 +64,7 @@ export function JanelaBloco({ bloco, aoFechar, aoSalvar, aoExcluir }: { bloco: B
     setAvisa(b0?.avisa ?? 0);
     setPremio(b0?.premio ?? '');
     setMinDoItem(null);
+    setMais(false);
     setErros({});
     lin.fechar();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -81,6 +83,9 @@ export function JanelaBloco({ bloco, aoFechar, aoSalvar, aoExcluir }: { bloco: B
   const nomeDaLiga = opcoesLiga.find(o => o[0] === liga)?.[1] ?? 'Nada';
   const gLigado = liga.startsWith('h:') ? meusHabitos.find(g => g.id === liga.slice(2)) : null;
   const ps = gLigado?.kind === 'gym' ? planos(gLigado) : [];
+
+  /* o que "Mais opções" já tem, em palavras: "Aviso, recompensa" ou "Nenhuma" */
+  const resumoMais = [deixa.trim() && 'Começo', avisa && 'Aviso', minimo.trim() && 'Mínimo', premio.trim() && 'Recompensa'].filter(Boolean).join(', ') || 'Nenhuma';
 
   const addItem = () => {
     const x = nova.trim().slice(0, 60);
@@ -208,7 +213,7 @@ export function JanelaBloco({ bloco, aoFechar, aoSalvar, aoExcluir }: { bloco: B
                       onPress={() => setMinDoItem(m => (m === x.id ? null : x.id))}
                       className="min-h-toque justify-center px-2">
                       <Texto estilo="detalhe" tom={minDoItem === x.id ? 'destaque' : 'suave'}>
-                        {x.min ? duracaoTexto(x.min) : '+ tempo'}
+                        {x.min ? duracaoTexto(x.min) : 'tempo'}
                       </Texto>
                     </Pressable>
                     <Pressable accessibilityRole="button" accessibilityLabel={`Tirar ${x.t}`} onPress={() => setItens(L => L.filter(y => y.id !== x.id))} className="h-11 w-11 items-center justify-center">
@@ -247,22 +252,40 @@ export function JanelaBloco({ bloco, aoFechar, aoSalvar, aoExcluir }: { bloco: B
       ) : null}
 
  {papel !== 'acordar' && papel !== 'dormir' ? (
+        /* o que nem todo mundo usa (a deixa, o aviso, o mínimo e a recompensa) fica recolhido numa linha, com o que já está escolhido à direita */
         <>
-          <Divisoria titulo="Para não esquecer" className="mt-4" />
-          <Campo rotulo="Depois de… (a deixa)" value={deixa} onChangeText={setDeixa} placeholder="Depois de chegar do plantão" maxLength={60} />
-          <Grupo>
-            <Escolha
-              titulo="Avisar antes"
-              icone={BellRing}
-              opcoes={AVISOS}
-              valor={avisa}
-              aoEscolher={v => (setAvisa(v), lin.fechar())}
-              aberta={lin.aberta === 'avisa'}
-              aoAbrir={() => lin.abrir('avisa')}
-            />
+          <Grupo className="mt-2">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: mais }}
+              accessibilityLabel={`Mais opções, ${resumoMais}`}
+              onPress={() => setMais(m => !m)}
+              className="min-h-toque flex-row items-center gap-3 px-4 py-3 active:bg-accent">
+              <Texto className="flex-1">Mais opções</Texto>
+              <Texto estilo="detalhe" tom="suave" numberOfLines={1} className="max-w-[55%] shrink text-right">
+                {resumoMais}
+              </Texto>
+              <SetaQueGira aberta={mais} baixo />
+            </Pressable>
           </Grupo>
-          <Campo rotulo="Versão mínima, para o dia difícil" value={minimo} onChangeText={setMinimo} placeholder="Só tomar o remédio" maxLength={60} />
-          <Campo rotulo="Recompensa no fim" value={premio} onChangeText={setPremio} placeholder="20 min de jogo" maxLength={60} />
+          {mais ? (
+            <>
+              <Campo rotulo="Começa depois de" value={deixa} onChangeText={setDeixa} placeholder="Depois de chegar do plantão" maxLength={60} />
+              <Grupo>
+                <Escolha
+                  titulo="Avisar antes"
+                  icone={BellRing}
+                  opcoes={AVISOS}
+                  valor={avisa}
+                  aoEscolher={v => (setAvisa(v), lin.fechar())}
+                  aberta={lin.aberta === 'avisa'}
+                  aoAbrir={() => lin.abrir('avisa')}
+                />
+              </Grupo>
+              <Campo rotulo="No dia difícil, só" value={minimo} onChangeText={setMinimo} placeholder="Tomar o remédio" maxLength={60} />
+              <Campo rotulo="Recompensa no fim" value={premio} onChangeText={setPremio} placeholder="20 min de jogo" maxLength={60} />
+            </>
+          ) : null}
         </>
       ) : null}
 
