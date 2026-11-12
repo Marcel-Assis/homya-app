@@ -12,11 +12,12 @@ import { useDados } from '@/dados/dados';
 import { versaoDoApp } from '@/dados/equipe';
 import { useIdas } from '@/dados/idas';
 import { avisoDaNota, lerColado, lerValor, lojaDaNota, nomeConhecido, nomeDaNota, pagoNaNota, qtdDaNota, TOTAL_DA_COMPRA, type LidaNota, type Nota } from '@/dados/regras/compras';
-import { notaPeloCelular } from '@/dados/regras/paginaDaNota';
+import { notaPeloCelular, type ResultadoDaPagina } from '@/dados/regras/paginaDaNota';
 import { supabase } from '@/dados/supabase';
 import { brl, curto } from '@/lib/datas';
 
 import { CameraLeitora } from './CameraLeitora';
+import { NotaNaPagina } from './NotaNaPagina';
 import { CampoDinheiro } from './pecas';
 
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
@@ -44,18 +45,43 @@ function Leitor({ aoFechar, loja }: { aoFechar: () => void; loja?: string }) {
   const [total, setTotal] = useState('');
   const [erroTotal, setErroTotal] = useState<string | null>(null);
   const ocupado = useRef(false);
+  const [pagina, setPagina] = useState<string | null>(null);
+  const fimDaPagina = useRef<((r: ResultadoDaPagina) => void) | null>(null);
+  // abre a página da nota escondida (NotaNaPagina) e espera a leitura dela
+  const pelaPagina = (url: string) =>
+    new Promise<ResultadoDaPagina>(res => {
+      fimDaPagina.current = res;
+      setPagina(url);
+    });
+  const paginaLida = (r: ResultadoDaPagina) => {
+    setPagina(null);
+    const f = fimDaPagina.current;
+    fimDaPagina.current = null;
+    f?.(r);
+  };
 
   /* os itens: primeiro pelo próprio celular (a Sefaz de SP e a do RJ recusam o servidor desde 30/10/2026, mas abrem para a pessoa,
-     como no navegador); se não der, pela função nfce do servidor, na região de São Paulo. Na web o navegador não deixa ler outro site. */
+     como no navegador): a página aberta no app, escondida, como no Safari (NotaNaPagina); depois o pedido simples; por fim a função
+     nfce do servidor, na região de São Paulo (vale para os estados que não bloqueiam). Na web o navegador não deixa ler outro site.
+     Se a Sefaz mostrou a página de bloqueio, o aviso diz isso (o servidor também é bloqueado, então não adianta tentar). */
   const buscar = async (r: LidaNota) => {
     setFalha(null);
     if (!r.url) return setFalha('Não deu para ler os itens desta nota.');
     setLendo(true);
     if (Platform.OS !== 'web') {
+      const pg = await pelaPagina(r.url);
+      if (pg && 'nota' in pg) {
+        setLendo(false);
+        return setNota(pg.nota);
+      }
       const daqui = await notaPeloCelular(r.url);
       if (daqui) {
         setLendo(false);
         return setNota(daqui);
+      }
+      if (pg && 'motivo' in pg) {
+        setLendo(false);
+        return setFalha(avisoDaNota(pg.motivo));
       }
     }
     let motivo: string | null = null, nt: Nota | null = null;
@@ -163,6 +189,7 @@ function Leitor({ aoFechar, loja }: { aoFechar: () => void; loja?: string }) {
         <Texto tom="suave" className="mb-5 px-2" accessibilityLiveRegion="polite">
           {lendo ? 'Lendo os itens da nota…' : (falha ?? '')}
         </Texto>
+        {pagina ? <NotaNaPagina key={pagina} url={pagina} aoTerminar={paginaLida} /> : null}
         {!lendo && falha ? (
           <>
             <CampoDinheiro rotulo="Total da nota" valor={total} aoMudar={v => (setTotal(v), setErroTotal(null))} erro={erroTotal} aoEnviar={soTotal} />

@@ -108,7 +108,9 @@ O X esconde por 30 dias (7 no do ícone), neste aparelho. Regras em `src/dados/r
 - **Nota fiscal pelo celular (01/11):** desde 30/10 a Sefaz de SP corta a conexão do servidor e a do RJ bloqueia o endereço dele;
   do celular da pessoa a página abre. O Leitor pede a página da nota no próprio aparelho (`notaPeloCelular` em
   `dados/regras/paginaDaNota.ts`, o mesmo leitor de `supabase/functions/nfce/ler.mjs` do PWA) e só chama a função `nfce` se não der
-  (e na web, onde o navegador não deixa ler outro site). Lida no celular, a nota não entra na base comum de preços (`precos_nota`).
+  (e na web, onde o navegador não deixa ler outro site). Desde 12/11 o primeiro caminho é a página aberta no app, escondida, como no
+  Safari (`NotaNaPagina`, uma WebView: o pedido simples não trazia os itens do RJ no TestFlight, e o Safari do mesmo celular abria);
+  a página de bloqueio da Sefaz (RJ: IP "listado em catálogos"; SP: "Request Rejected") vira o aviso "A Sefaz bloqueou a conexão desta rede". Lida no celular, a nota não entra na base comum de preços (`precos_nota`).
   O campo da janela aceita o link do QR ou o texto copiado da página da nota, sem esperar o erro (`lerColado`): o texto precisa da
   chave de acesso (vem na página) e o endereço da página que abriu depois do QR, que não tem a chave, explica como copiar o texto.
 - **Histórico e preços (frente de Compras, 25/10):** o cartão "Mercado em outubro" mostra o que saiu, a comparação com o mês

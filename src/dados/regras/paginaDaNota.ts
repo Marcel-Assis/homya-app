@@ -104,7 +104,7 @@ export function proximoEndereco(pagina: string): string | null {
 
 /* os sites da Sefaz que o app pede em http (o mesmo domínio do NSExceptionDomains do app.json) */
 export const HTTP_LIBERADO = /(^|\.)fazenda\.rj\.gov\.br$/i;
-const doGoverno = (u: string, base?: string) => {
+export const doGoverno = (u: string, base?: string) => {
   try {
     const x = new URL(u, base);
     // o QR do RJ vem em http:, e o site dele em https usa o certificado do governo (ICP-Brasil), que o iPhone e o Android não aceitam
@@ -146,4 +146,22 @@ export async function notaPeloCelular(url: string, pedir: typeof fetch = fetch):
     at = next;
   }
   return null;
+}
+
+/* a página de bloqueio da Sefaz (vem com 200, como uma página normal): a do RJ ("IP listado em catálogos", às vezes até o da
+   internet de casa) e o filtro de robôs de SP ("Request Rejected"). Com ela, o aviso diz o que houve em vez de "não deu". */
+export function paginaBloqueada(pagina: string): boolean {
+  const t = txt(String(pagina || '').slice(0, 20000));
+  return /bloqueia acessos provenientes|listados em cat[áa]logos/i.test(t) || /^Request Rejected\b|requested URL was rejected/i.test(t);
+}
+
+/* um passo da leitura pela página aberta no app (NotaNaPagina): a nota, o bloqueio, a página seguinte (só no gov.br) ou nada ainda */
+export type ResultadoDaPagina = { nota: Nota & { items: ItemNota[] } } | { motivo: 'bloqueado' } | null;
+export type PassoDaPagina = ResultadoDaPagina | { prox: string };
+export function passoDaPagina(pagina: string, endereco: string): PassoDaPagina {
+  const nota = lerPaginaDaNota(pagina);
+  if (nota.items.length) return { nota };
+  if (paginaBloqueada(pagina)) return { motivo: 'bloqueado' };
+  const prox = proximoEndereco(pagina), next = prox ? doGoverno(prox, endereco) : null;
+  return next && next !== endereco ? { prox: next } : null;
 }

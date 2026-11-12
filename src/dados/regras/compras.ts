@@ -744,6 +744,7 @@ const MOTIVO_DA_NOTA: Record<string, string> = {
 };
 export function avisoDaNota(motivo: string | null) {
   if (motivo === 'rede') return 'Sem internet: leia a nota de novo quando a internet voltar.';
+  if (motivo === 'bloqueado') return 'A Sefaz bloqueou a conexão desta rede. Tente de novo em outra rede (4G ou outro Wi-Fi), ou digite o total para registrar a compra.';
   if (motivo && !MOTIVO_DA_NOTA[motivo]) return `A Sefaz respondeu: ${String(motivo).replace(/[.\s]*$/, '.')}`;
   return `${MOTIVO_DA_NOTA[motivo ?? ''] ?? 'Não deu para ler os itens desta nota agora.'} Digite o total para registrar a compra, ou tente de novo daqui a pouco.`;
 }
