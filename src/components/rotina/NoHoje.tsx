@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ChevronRight, Moon } from 'lucide-react-native';
+import { ChevronRight, Moon, Play } from 'lucide-react-native';
 
 import { CaixaDoIcone, Divisoria, Icone, LinhaItem, Texto, useAviso } from '@/components/ui';
 import { cn } from '@/lib/cn';
@@ -34,6 +34,8 @@ import {
   type TipoDia,
 } from '@/dados/regras/rotina';
 import { conteudoDaLiga } from '@/dados/regras/rotinaLigas';
+import { fazPassoAPasso, minutosDoBloco } from '@/dados/regras/rotinaFoco';
+import { FazerBloco } from './FazerBloco';
 import { iconeDoBloco, iconeDoDia } from './icones';
 
 /* os minutos de agora, que andam a cada minuto */
@@ -95,6 +97,23 @@ export function FaixaDoDia({ linha, agora }: { linha: NaLinha[]; agora: number }
   );
 }
 
+/* "Começar": abre o bloco um passo por vez (TDAH, Gus 12/11), com quantos passos faltam e quanto leva */
+function BotaoComecar({ b, feitas, aoTocar }: { b: NaLinha; feitas: Set<string>; aoTocar: () => void }) {
+  const faltam = (b.itens ?? []).filter(x => !feitas.has(x.id)).length;
+  if (!faltam) return null;
+  const min = minutosDoBloco(b);
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={`Começar ${b.t}, um passo por vez`} onPress={aoTocar} className="min-h-toque self-start justify-center active:opacity-70">
+      <View className="flex-row items-center gap-1.5 rounded-full bg-primary px-4 py-2">
+        <Icone icone={Play} tamanho={14} cor="primary-foreground" />
+        <Texto estilo="detalhe" className="font-media text-primary-foreground">
+          Começar · {faltam} {faltam === 1 ? 'passo' : 'passos'}{min ? ` · ${duracaoTexto(min)}` : ''}
+        </Texto>
+      </View>
+    </Pressable>
+  );
+}
+
 const textoDoBloco = (b: NaLinha | null) => (b ? (b.papel === 'turno' || b.dur ? `${horaCurta(b.s)} às ${horaCurta(b.e)}` : b.papel === 'dormir' ? `às ${horaCurta(b.s)}` : `${horaCurta(b.s)}`) : '');
 
 /* a capa do Hoje com a rotina: o dia (faixa, agora e depois) ou, à noite, a hora de dormir */
@@ -109,6 +128,8 @@ export function CapaDaRotina({ c, tipo, aoMudar, rodape }: { c: CfgRotina; tipo:
   const etiqueta = `${tipo.nome}${escala && !mudouNoDia(c, hoje) && tipo.id !== LIVRE ? ` · ${escala.nome}` : mudouNoDia(c, hoje) ? ' · só hoje' : ''}`;
   const pill = <Etiqueta texto={etiqueta} icone={iconeDoDia(tipo.icone)} aoTocar={aoMudar} rotulo={`Hoje é ${tipo.nome}. Mudar o dia de hoje`} />;
   const feitas = feitasNoDia(hoje);
+  const [fazendo, setFazendo] = useState<NaLinha | null>(null);
+  const fazer = <FazerBloco bloco={fazendo} aoFechar={() => setFazendo(null)} />;
 
   if (N?.noite) {
     const itens = N.antes?.itens ?? [];
@@ -131,6 +152,7 @@ export function CapaDaRotina({ c, tipo, aoMudar, rodape }: { c: CfgRotina; tipo:
         {itens.length ? (
           <>
             <Divisoria titulo="Antes de dormir" className="mt-4" />
+            {N.antes && fazPassoAPasso(N.antes) ? <BotaoComecar b={N.antes as NaLinha} feitas={feitas} aoTocar={() => setFazendo(N.antes as NaLinha)} /> : null}
             <View className="gap-2">
               {itens.map(x => (
                 <LinhaItem
@@ -151,6 +173,7 @@ export function CapaDaRotina({ c, tipo, aoMudar, rodape }: { c: CfgRotina; tipo:
             {N.acordarAmanha != null ? `, acordar às ${horaCurta(N.acordarAmanha)}` : ''}
           </Texto>
         ) : null}
+        {fazer}
       </View>
     );
   }
@@ -204,9 +227,26 @@ export function CapaDaRotina({ c, tipo, aoMudar, rodape }: { c: CfgRotina; tipo:
               </View>
             ) : null}
           </View>
+          {A && fazPassoAPasso(A) ? (
+            <View className="mt-3">
+              <BotaoComecar b={A} feitas={feitas} aoTocar={() => setFazendo(A)} />
+            </View>
+          ) : A && A.itens?.length === 1 ? (
+            /* uma coisa só (no Dia difícil, o mínimo do bloco): marca ali mesmo */
+            <View className="mt-3 overflow-hidden rounded-[20px] bg-card">
+              <LinhaItem
+                titulo={A.itens[0].t}
+                feito={feitas.has(A.itens[0].id)}
+                rotuloConcluir={feitas.has(A.itens[0].id) ? `Desmarcar ${A.itens[0].t}` : `Marcar ${A.itens[0].t}`}
+                aoConcluir={() => aviso(`${A.itens![0].t}: feito`, { desfazer: marcar(A.itens![0].id, A.id) })}
+                aoDesmarcar={() => marcar(A.itens![0].id, A.id)}
+              />
+            </View>
+          ) : null}
         </>
       )}
       {rodape}
+      {fazer}
     </View>
   );
 }

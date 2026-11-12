@@ -104,8 +104,22 @@ export function tipoDaEscala(c: CfgRotina, dia: string): string | null {
 export const idDoTipo = (c: CfgRotina, dia: string): string | null => c.trocas?.[dia] ?? tipoDaEscala(c, dia);
 export const tipoDoDia = (c: CfgRotina, dia: string): TipoDia | null => {
   const id = idDoTipo(c, dia);
-  return id === LIVRE ? diaLivre() : tipoPorId(c, id);
+  return id === LIVRE ? diaLivre() : id === DIFICIL ? tipoDificil(tipoPorId(c, tipoDaEscala(c, dia))) : tipoPorId(c, id);
 };
+/* o Dia difícil (TDAH, Gus 12/11): um id especial em trocas, como o Dia livre. O dia segue o tipo da escala, só com os mínimos:
+   cada bloco com a versão mínima (minimo) vira uma coisa só; os outros ficam sem coisas para marcar. Acordar, turno e dormir ficam */
+export const DIFICIL = 'dificil';
+export function tipoDificil(t: TipoDia | null): TipoDia | null {
+  if (!t) return null;
+  return {
+    ...t,
+    id: DIFICIL,
+    nome: 'Dia difícil',
+    blocos: t.blocos
+      .filter(b => b.papel || b.minimo)
+      .map(b => (b.minimo ? { ...b, itens: [{ id: `${b.id}-min`, t: b.minimo }] } : { ...b, itens: [] })),
+  };
+}
 export const diaLivre = (): TipoDia => ({ id: LIVRE, nome: 'Dia livre', icone: 'livre', blocos: [] });
 export const mudouNoDia = (c: CfgRotina, dia: string) => dia in (c.trocas ?? {}) && c.trocas![dia] !== tipoDaEscala(c, dia);
 
