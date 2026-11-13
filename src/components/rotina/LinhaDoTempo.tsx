@@ -58,7 +58,7 @@ export function LinhaDoTempo({
               accessibilityRole="button"
               accessibilityLabel={`${b.t}, ${horaCurta(b.s)}. Mudar`}
               onPress={() => aoTocar(b)}
-              className={cn('mb-2 flex-1 rounded-[18px] px-4 py-3 active:opacity-80', b.papel === 'turno' ? 'bg-secondary' : 'bg-card')}>
+              className={cn('mb-2 flex-1 rounded-[20px] px-4 py-3 active:opacity-80', b.papel === 'turno' ? 'bg-secondary' : 'bg-card')}>
               <View className="flex-row items-center gap-2">
                 <Texto className={cn('flex-1 font-media', b.papel === 'turno' && 'text-secondary-foreground')} numberOfLines={1}>
                   {b.t}

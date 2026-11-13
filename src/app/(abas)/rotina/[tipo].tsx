@@ -4,14 +4,15 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { CalendarClock, Plus } from 'lucide-react-native';
+import { CalendarClock } from 'lucide-react-native';
 
-import { Botao, Campo, Fichas, Grupo, Icone, Janela, Texto, Vazio, useAviso } from '@/components/ui';
+import { Botao, Campo, CartaoNovo, Fichas, Grupo, Janela, Texto, Vazio, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { porItem } from '@/lib/porItem';
 import { useDados } from '@/dados/dados';
 import { useGravarRotina, useRotina } from '@/dados/rotina';
-import { duracaoTexto, ICONES_DO_DIA, limitesDoTipo, linhaDoDia, type Bloco, type TipoDia } from '@/dados/regras/rotina';
+import { alternaOsDias, duracaoTexto, ICONES_DO_DIA, limitesDoTipo, linhaDoDia, type Bloco, type TipoDia } from '@/dados/regras/rotina';
+import { hojeStr } from '@/lib/datas';
 import { JanelaBloco } from '@/components/rotina/JanelaBloco';
 import { LinhaDoTempo } from '@/components/rotina/LinhaDoTempo';
 import { NOME_DO_ICONE } from '@/components/rotina/icones';
@@ -73,21 +74,12 @@ function PaginaTipo() {
         </Pressable>
       }>
       <Texto estilo="detalhe" tom="suave" className="-mt-2 mb-4">
-        {t.arq ? 'Rotina antiga: fora da escala de agora.' : `Vale em todo dia de ${t.nome} da escala. ${duracaoTexto(dormir - acordar)} acordado.`}
+        {t.arq ? 'Rotina antiga: fora dos dias de agora.' : `${alternaOsDias(cfg, hojeStr()) ? `Vale em todo dia de ${t.nome}.` : 'Vale para todos os seus dias.'} ${duracaoTexto(dormir - acordar)} acordado. O que tem círculo você marca no Hoje.`}
       </Texto>
 
       <LinhaDoTempo linha={linha} iconeDoTipo={t.icone} acordar={acordar} nomeDoLigado={nomeDoLigado} aoTocar={setBloco} />
 
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => setBloco('novo')}
-        className="mb-2 min-h-[56px] flex-row items-center justify-center gap-2 rounded-[20px] border-[1.5px] border-dashed border-input active:opacity-70">
-        <Icone icone={Plus} cor="destaque" tamanho={20} />
-        <Texto className="font-media text-destaque">Adicionar ao dia</Texto>
-      </Pressable>
-      <Texto estilo="detalhe" tom="suave" className="mb-6 px-4">
-        O que tem círculo você marca no Hoje, só nos dias de {t.nome}. Mudou aqui, vale para os próximos; os dias que passaram ficam como foram.
-      </Texto>
+      <CartaoNovo titulo="Adicionar ao dia" aoTocar={() => setBloco('novo')} largo className="mb-6" />
 
       <JanelaBloco bloco={bloco} aoFechar={() => setBloco(null)} aoSalvar={salvarBloco} aoExcluir={excluirBloco} />
       <Janela
@@ -107,7 +99,7 @@ function PaginaTipo() {
         <View className="mt-8">
           {usado ? (
             <Texto estilo="detalhe" tom="suave" className="mb-2 px-1">
-              Este dia está na escala. Para tirá-lo, troque a escala em Rotina: ele vai para Rotinas antigas, com tudo dentro.
+              Este dia está nos Dias da rotina. Para tirá-lo, mude em Rotina › Personalizar esta tela › Dias da rotina: ele vai para Rotinas antigas, com tudo dentro.
             </Texto>
           ) : (
             <Botao

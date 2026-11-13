@@ -77,6 +77,8 @@ const SEM_MAIS = new Set([
   'eu/mensagens',
   /* curadoria de espaço (proposta): páginas de acompanhar não têm o que criar; o + cobria o valor à direita das linhas */
   'casa/pontos',
+  /* o modelo de um tipo de dia (Gus 13/11): o + cobria a duração à direita dos blocos; o que se cria ali é o "Adicionar ao dia" */
+  'rotina/[tipo]',
   'casa/liga',
   'casa/quem-fez',
   'casa/mural',

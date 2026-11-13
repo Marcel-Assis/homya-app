@@ -1,25 +1,24 @@
 /* A aba Rotina (Gus 13/11: no lugar de Metas, que saiu do app; também abre pela capa Seu dia do Hoje): no alto os próximos 14 dias (tocar escolhe o
    dia); logo abaixo, o dia escolhido inteiro, do acordar ao dormir, com os blocos e o que o app já põe nele sozinho (a tarefa, o
    compromisso e a conta com hora caem no bloco da hora deles); "Mudar este dia" muda só ele. Depois, um cartão por tipo de dia
-   (abre o modelo), trocar a escala sem perder o passado, o aviso antes de dormir e as rotinas antigas. Sem rotina, a página
+   (abre o modelo) e, no fim, "Personalizar esta tela" (os dias da rotina, o aviso antes de dormir, as rotinas antigas). Sem rotina, a página
    explica em três linhas e abre o Montar em etapas. O Hoje continua com o agora e o depois. */
 import { useState } from 'react';
 import { Pressable, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Bell, Repeat } from 'lucide-react-native';
 
-import { Botao, Capa, Cartao, CartaoNovo, Cartoes, Divisoria, Escolha, Grupo, Linha, Texto, useAberta, useAviso } from '@/components/ui';
+import { Botao, Capa, Cartao, CartaoNovo, Cartoes, Divisoria, Grupo, Linha, Texto, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { cn } from '@/lib/cn';
 import { curto, DIAS_SEMANA, deYmd, hojeStr } from '@/lib/datas';
 import { useGravarRotina, useRotina } from '@/dados/rotina';
 import { useDados } from '@/dados/dados';
 import { LinhaDoTempo, type DoApp } from '@/components/rotina/LinhaDoTempo';
+import { PersonalizarTela } from '@/components/comum/Personalizar';
+import { detalheDoTipo } from '@/components/rotina/PersonalizarRotina';
 import {
-  coisasDoTipo,
   diasDaEscala,
   alternaOsDias,
-  escalaDoDia,
   horaCurta,
   limitesDoTipo,
   linhaDoDia,
@@ -28,7 +27,6 @@ import {
   minDe,
   novoIdLocal,
   tipoDoDia,
-  tiposAntigos,
   tiposAtivos,
   type TipoDia,
 } from '@/dados/regras/rotina';
@@ -37,22 +35,14 @@ import { MontarRotina } from '@/components/rotina/MontarRotina';
 import { JanelaMudarDia } from '@/components/rotina/JanelaMudarDia';
 import { useComoFunciona, PreviaDaSecao } from '@/components/previas/Previas';
 
-const AVISOS: [string, string][] = [
-  ['15', '15 min'],
-  ['30', '30 min'],
-  ['45', '45 min'],
-  ['60', '1 hora'],
-  ['90', '1h30'],
-];
 /* o nome do tipo na ficha do dia: inteiro até 7 letras (Folga, Meu dia), senão as 4 primeiras e um ponto (Trab.) */
 const SIGLA = (t: { id: string; nome: string }) => (t.id === LIVRE ? 'Livre' : t.nome.length <= 7 ? t.nome : `${t.nome.slice(0, 4).trim()}.`);
 
 export default function PaginaRotina() {
   const router = useRouter();
   const { cfg } = useRotina();
-  const { gravar, apagar } = useGravarRotina();
+  const { gravar } = useGravarRotina();
   const aviso = useAviso();
-  const lin = useAberta();
   const [montar, setMontar] = useState<'nova' | 'escala' | null>(null);
   const [dia, setDia] = useState<string | null>(null);
   const comoFunciona = useComoFunciona('rotina');
@@ -84,11 +74,9 @@ export default function PaginaRotina() {
     );
 
   const alterna = alternaOsDias(cfg, hoje);
-  const escala = escalaDoDia(cfg, hoje) ?? [...cfg.escalas].sort((a, b) => a.desde.localeCompare(b.desde))[0] ?? null;
   const dias = diasDaEscala(cfg, hoje, 14);
   const mudados = dias.filter(d => d.mudou);
   const ativos = tiposAtivos(cfg);
-  const antigos = tiposAntigos(cfg);
   const futura = cfg.escalas.find(e => e.desde > hoje);
 
   const tipoSel = tipoDoDia(cfg, sel);
@@ -119,15 +107,10 @@ export default function PaginaRotina() {
       ],
     };
     const volta = gravar({ ...cfg, tipos: [...cfg.tipos, t] });
-    aviso('Novo tipo de dia criado. Ele entra nos dias em Dias da rotina, ou ao mudar um dia.', { desfazer: volta });
+    aviso('Novo tipo de dia criado. Ele entra nos dias em Personalizar esta tela › Dias da rotina, ou ao mudar um dia.', { desfazer: volta });
     abrirTipo(t.id);
   };
 
-  const detalheDoTipo = (t: TipoDia) => {
-    const n = coisasDoTipo(t),
-      { dormir } = limitesDoTipo(t);
-    return `${n} ${n === 1 ? 'coisa' : 'coisas'} · dormir ${horaCurta(dormir)}`;
-  };
   const numeroDoTipo = (t: TipoDia) => {
     const turno = t.blocos.find(b => b.papel === 'turno');
     const ini = minDe(turno?.h);
@@ -137,7 +120,7 @@ export default function PaginaRotina() {
 
   return (
     <Tela titulo="Rotina" ajuda={comoFunciona.abrir}>
-      {/* a capa só com os dias (Gus 13/11: a rotina não pressupõe trabalho; o nome da escala mora em Ajustes › Dias da rotina) */}
+      {/* a capa só com os dias (Gus 13/11: a rotina não pressupõe trabalho; o nome da escala mora em Personalizar › Rotina › Dias da rotina) */}
       <Capa rotulo="Seus próximos dias" className="mb-6">
         {/* os próximos 14 dias, numa linha que rola; tocar num dia mostra ele inteiro logo abaixo */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-5 mt-1" contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}>
@@ -152,7 +135,7 @@ export default function PaginaRotina() {
                 accessibilityState={{ selected: d.dia === sel }}
                 onPress={() => setSel(d.dia)}
                 className={cn(
-                  'h-[72px] w-[56px] items-center justify-center rounded-[18px] active:opacity-70',
+                  'h-[72px] w-[56px] items-center justify-center rounded-[20px] active:opacity-70',
                   d.mudou ? 'border-[1.5px] border-dashed border-input' : trab ? 'bg-secondary' : 'bg-muted',
                   d.dia === sel && 'border-2 border-primary',
                 )}>
@@ -177,24 +160,25 @@ export default function PaginaRotina() {
       </Capa>
 
       {/* o dia escolhido, inteiro */}
-      <Divisoria titulo={sel === hoje ? 'Hoje' : `${DIAS_SEMANA[deYmd(sel).getDay()]} ${curto(sel)}`} acao={{ titulo: 'Mudar este dia', aoTocar: () => setDia(sel) }} />
-      {tipoSel ? (
-        <>
-          <Texto estilo="detalhe" tom="suave" className="mb-3 px-1">
-            {tipoSel.id === LIVRE ? 'Dia livre: sem rotina neste dia.' : `${alterna ? `${tipoSel.nome}. ` : ''}O que tem hora no app entra sozinho no bloco da hora.`}
-          </Texto>
-          {tipoSel.id !== LIVRE ? (
-            <LinhaDoTempo
-              linha={linhaDoDia(tipoSel, cfg.atrasos?.[sel])}
-              iconeDoTipo={tipoSel.icone}
-              acordar={limitesDoTipo(tipoSel).acordar}
-              nomeDoLigado={nomeDoLigado}
-              doApp={doApp}
-              aoTocar={() => abrirTipo(tipoSel.id)}
-            />
-          ) : null}
-        </>
-      ) : null}
+      {/* o nome do tipo vai no título só para quem alterna os dias (Gus 13/11: a rotina não pressupõe trabalho) */}
+      <Divisoria
+        titulo={`${sel === hoje ? 'Hoje' : `${DIAS_SEMANA[deYmd(sel).getDay()]} ${curto(sel)}`}${tipoSel && (alterna || tipoSel.id === LIVRE) ? ` · ${tipoSel.id === LIVRE ? 'Livre' : tipoSel.nome}` : ''}`}
+        acao={{ titulo: 'Mudar este dia', aoTocar: () => setDia(sel) }}
+      />
+      {tipoSel && tipoSel.id !== LIVRE ? (
+        <LinhaDoTempo
+          linha={linhaDoDia(tipoSel, cfg.atrasos?.[sel])}
+          iconeDoTipo={tipoSel.icone}
+          acordar={limitesDoTipo(tipoSel).acordar}
+          nomeDoLigado={nomeDoLigado}
+          doApp={doApp}
+          aoTocar={() => abrirTipo(tipoSel.id)}
+        />
+      ) : (
+        <Texto estilo="detalhe" tom="suave" className="mb-6 px-4">
+          {tipoSel ? 'Dia livre: sem rotina neste dia.' : 'Este dia ainda não tem rotina. Toque em Mudar este dia para escolher um.'}
+        </Texto>
+      )}
 
       <Divisoria titulo="Seus dias" />
       <Cartoes>
@@ -204,39 +188,7 @@ export default function PaginaRotina() {
         <CartaoNovo titulo="Novo tipo de dia" aoTocar={novoTipo} largo={ativos.length % 2 === 0} />
       </Cartoes>
 
-      <Grupo rotulo="Ajustes">
-        <Linha titulo="Dias da rotina" icone={Repeat} valor={escala?.nome} aoTocar={() => setMontar('escala')} />
-        <Escolha
-          titulo="Avisar antes de dormir"
-          icone={Bell}
-          opcoes={AVISOS}
-          valor={String(cfg.aviso ?? 45)}
-          aoEscolher={v => (gravar({ ...cfg, aviso: +v }), lin.fechar())}
-          aberta={lin.aberta === 'aviso'}
-          aoAbrir={() => lin.abrir('aviso')}
-        />
-      </Grupo>
-      <Texto estilo="detalhe" tom="suave" className="-mt-4 mb-6 px-4">
-        Mudar isso não muda os dias que já passaram: cada um guarda o que tinha.
-      </Texto>
-
-      {antigos.length ? (
-        <Grupo rotulo="Rotinas antigas" nota="Fora da rotina de agora. Escolha uma delas em Dias da rotina para usar de novo.">
-          {antigos.map(t => (
-            <Linha key={t.id} titulo={t.nome} icone={iconeDoDia(t.icone)} detalhe={detalheDoTipo(t)} aoTocar={() => abrirTipo(t.id)} />
-          ))}
-        </Grupo>
-      ) : null}
-
-      <Botao
-        titulo="Apagar a rotina"
-        tipo="perigo"
-        onPress={() => {
-          const volta = apagar();
-          aviso('Rotina apagada. O que você fez nas tarefas e hábitos continua.', { desfazer: volta });
-          router.navigate('/');
-        }}
-      />
+      <PersonalizarTela secao="rotina" />
 
       <MontarRotina aberta={montar != null} modo={montar ?? 'nova'} aoFechar={() => setMontar(null)} />
       <JanelaMudarDia aberta={dia != null} dia={dia} aoFechar={() => setDia(null)} />
