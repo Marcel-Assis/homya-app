@@ -4,7 +4,7 @@
    (abre o modelo), trocar a escala sem perder o passado, o aviso antes de dormir e as rotinas antigas. Sem rotina, a página
    explica em três linhas e abre o Montar em etapas. O Hoje continua com o agora e o depois. */
 import { useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Bell, Repeat } from 'lucide-react-native';
 
@@ -83,7 +83,6 @@ export default function PaginaRotina() {
       </Tela>
     );
 
-  const tipoHoje = tipoDoDia(cfg, hoje);
   const alterna = alternaOsDias(cfg, hoje);
   const escala = escalaDoDia(cfg, hoje) ?? [...cfg.escalas].sort((a, b) => a.desde.localeCompare(b.desde))[0] ?? null;
   const dias = diasDaEscala(cfg, hoje, 14);
@@ -138,19 +137,10 @@ export default function PaginaRotina() {
 
   return (
     <Tela titulo="Rotina" ajuda={comoFunciona.abrir}>
-      <Capa rotulo="Sua rotina" className="mb-6">
-        <View className="flex-row items-baseline justify-between gap-3">
-          <Texto estilo="numero" numberOfLines={1} className="shrink">
-            {alterna ? (tipoHoje ? `${tipoHoje.nome} hoje` : 'Sem rotina hoje') : 'Todo dia igual'}
-          </Texto>
-          {escala && alterna ? (
-            <Texto estilo="detalhe" tom="suave">
-              {escala.nome}
-            </Texto>
-          ) : null}
-        </View>
-        {/* os próximos 14 dias, numa linha que rola; tocar num dia muda só ele */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-5 mt-3" contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}>
+      {/* a capa só com os dias (Gus 13/11: a rotina não pressupõe trabalho; o nome da escala mora em Ajustes › Dias da rotina) */}
+      <Capa rotulo="Seus próximos dias" className="mb-6">
+        {/* os próximos 14 dias, numa linha que rola; tocar num dia mostra ele inteiro logo abaixo */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-5 mt-1" contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}>
           {dias.map(d => {
             const t = d.tipo;
             const trab = !!t && t.blocos.some(b => b.papel === 'turno');
@@ -191,7 +181,7 @@ export default function PaginaRotina() {
       {tipoSel ? (
         <>
           <Texto estilo="detalhe" tom="suave" className="mb-3 px-1">
-            {tipoSel.id === LIVRE ? 'Dia livre: sem rotina neste dia.' : `${tipoSel.nome}. O que tem hora no app entra sozinho no bloco da hora.`}
+            {tipoSel.id === LIVRE ? 'Dia livre: sem rotina neste dia.' : `${alterna ? `${tipoSel.nome}. ` : ''}O que tem hora no app entra sozinho no bloco da hora.`}
           </Texto>
           {tipoSel.id !== LIVRE ? (
             <LinhaDoTempo
