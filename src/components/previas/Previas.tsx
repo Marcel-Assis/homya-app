@@ -229,12 +229,12 @@ export const PREVIAS: Record<SecaoDaPrevia, { chave: string; nome: string; acao:
     acao: 'Montar a rotina',
     paginas: [
       {
-        titulo: 'Um modelo para cada tipo de dia',
-        texto: 'Trabalho, folga ou o que você criar, cada um com os horários e o que fazer. A escala diz qual é cada dia.',
+        titulo: 'O seu dia, do acordar ao dormir',
+        texto: 'Diga os horários e o que fazer. Se os seus dias mudam (academia, estudo, plantão), crie um modelo para cada um.',
         exemplo: (
           <Cartoes className="mb-0">
-            <Cartao nome="Trabalho" icone={Briefcase} cor={corDoCartao(0)} numero="7h" unidade=" às 19h" detalhe="5 coisas · dormir 22h30" />
-            <Cartao nome="Folga" icone={Sun} cor={corDoCartao(0)} numero="8h" unidade=" acordar" detalhe="4 coisas · dormir 0h" />
+            <Cartao nome="Meu dia" icone={Sun} cor={corDoCartao(0)} numero="7h" unidade=" acordar" detalhe="5 coisas · dormir 23h" />
+            <Cartao nome="Fim de semana" icone={Briefcase} cor={corDoCartao(0)} numero="9h" unidade=" acordar" detalhe="3 coisas · dormir 0h" />
           </Cartoes>
         ),
       },
@@ -242,19 +242,19 @@ export const PREVIAS: Record<SecaoDaPrevia, { chave: string; nome: string; acao:
         titulo: 'O Hoje mostra o dia inteiro',
         texto: 'O que é agora, o que vem depois e, à noite, a hora de dormir com o que fazer antes.',
         exemplo: (
-          <Grupo rotulo="No trabalho · 7h às 19h" className="mb-0">
-            <LinhaItem titulo="Conferir a escala da equipe" direita="7h30" aoConcluir={nada} />
-            <LinhaItem titulo="Relatório do turno" direita="18h30" aoConcluir={nada} />
+          <Grupo rotulo="Manhã" className="mb-0">
+            <LinhaItem titulo="Tomar o remédio" direita="7h30" aoConcluir={nada} />
+            <LinhaItem titulo="Caminhada" direita="8h" aoConcluir={nada} />
             <Linha titulo="Dormir" icone={Moon} valor="22h30" />
           </Grupo>
         ),
       },
       {
         titulo: 'Imprevisto muda só o dia',
-        texto: 'Trocou o plantão, atrasou, virou dia livre: toque no tipo do dia no Hoje. A escala segue igual depois.',
+        texto: 'Atrasou, mudou o plano, virou dia livre: toque em Mudar no Hoje. Os outros dias seguem iguais.',
         exemplo: (
           <Grupo className="mb-0">
-            <Linha titulo="Hoje é" icone={Briefcase} valor="Folga" />
+            <Linha titulo="Hoje é" icone={Sun} valor="Dia livre" />
             <Linha titulo="Trocar com outro dia" icone={ArrowLeftRight} valor="sex 14/11" />
           </Grupo>
         ),

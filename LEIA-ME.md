@@ -616,7 +616,7 @@ são as do banco copiado do PWA. O endereço e a chave pública vêm de `/config
 
 ## Rotina: a escala e o dia do acordar ao dormir (12/11)
 Em Pessoal › Rotina (o atalho Rotina, a busca e o Criar levam até lá). A rotina é um `goals` de kind `rotina` (Só eu, v178) com tudo em `cfg` (`src/dados/regras/rotina.ts`); as coisas marcadas no dia são `goal_entries` (nota = a coisa, `info.b` = o bloco).
-- **Montar a rotina** (`MontarRotina`, em etapas): a escala (12x36, 24x48, 6x1, dias da semana, todo dia igual ou a sua), quando começa e os horários do trabalho e da folga.
+- **Montar a rotina** (`MontarRotina`, em etapas): primeiro "Um dia normal" (um tipo só, "Meu dia", do acordar ao dormir, sem trabalho); para quem alterna dias, as escalas (12x36, 24x48, 6x1, 5x2 ou a sua), quando começa e os horários de cada tipo. No Hoje não há selo de tipo nem de escala: só o "Mudar".
 - **Tipos de dia** (`/eu/rotina/[tipo]`): a linha do tempo com os blocos (Acordar, o turno, Antes de dormir, Dormir e os que a pessoa põe). Cada bloco tem hora, quanto dura, coisas para marcar e pode mostrar algo do app (`rotinaLigas.ts`: o treino com os exercícios do dia, o estudo com a matéria, uma tarefa com os passos, o próximo passo de uma meta, a lista do mercado). "Quando der" recebe as tarefas sem hora.
 - **No Hoje**: com rotina, a capa mostra o agora e o depois e, à noite, a hora de dormir, o Antes de dormir e o amanhã (`CapaDaRotina`); o Para hoje fica por momento do dia (`ParaHojeNaRotina`).
 - **Imprevistos** (`JanelaMudarDia`, na etiqueta do dia no Hoje e em cada dia da escala): outro tipo ou Dia livre só naquele dia (`trocas`), trocar com outro dia, Atrasei (`atrasos`: o resto anda, a hora de dormir fica) e passar as tarefas para amanhã; um Desfazer só.
