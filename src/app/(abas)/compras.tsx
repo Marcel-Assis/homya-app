@@ -18,13 +18,13 @@ import { JanelaNovaLista } from '@/components/compras/Outras';
 import { JanelaRegistrar } from '@/components/compras/Registrar';
 import { useJanelaPlanos } from '@/components/eu/Plus';
 import { usePerfil } from '@/dados/perfil';
-import { Atalhos, Barra, Botao, Capa, Divisoria, Grupo, Icone, Janela, Linha, LinhaChave, LinhaItem, SecaoDoGrupo, Texto, useAviso } from '@/components/ui';
+import { Atalhos, Barra, Botao, Capa, Divisoria, Grupo, Icone, Janela, Linha, LinhaItem, SecaoDoGrupo, Texto, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { IconeProduto } from '@/components/IconeProduto';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
 import { useLimiteIda } from '@/dados/mercado';
-import { BLOCOS_COMPRAS } from '@/dados/regras/telas';
+import { PersonalizarTela } from '@/components/comum/Personalizar';
 import { useTela } from '@/dados/telas';
 import {
   candidatoRepetir, chaveDoMercado, chaveLoja, lojasParaComparar, precoDoItemNaLoja, precosPorLoja, previsaoNaLoja, costumaAcabar, podeAcabar, porSecao, somarQuantidade, sugestoesAoDigitar, emCasa, fraseVerba, listasOutras, posicaoDaSecao, previsao, proximaIda, quandoMercado, secaoDe,
@@ -109,7 +109,6 @@ function ListaMercado() {
   const [estoque, setEstoque] = useState(false);
   const [nota, setNota] = useState(false);
   const [registrando, setRegistrando] = useState(false);
-  const [editar, setEditar] = useState(false);
   /* da busca do Anotar: abre a página do mercado da casa que a pessoa procurou */
   const { abrir } = useLocalSearchParams<{ abrir?: string }>();
   useEffect(() => {
@@ -379,21 +378,7 @@ function ListaMercado() {
         <Linha icone={Settings2} titulo="Mercado da casa" valor={[ida ? quandoMercado(ida, dados.mercado.hora, hojeStr()) : '', acabando ? `${acabando} acabando` : ''].filter(Boolean).join(' · ') || undefined} aoTocar={() => router.push('/compras/mercado-da-casa')} />
       </Grupo>
 
-      {/* Editar Compras: "Editar" discreto no fim, como o Editar Hoje */}
-      <View className="mb-6 items-center">
-        <Botao titulo="Editar" tipo="texto" pequeno onPress={() => setEditar(true)} accessibilityLabel="Editar Compras" />
-      </View>
-      <Janela aberta={editar} titulo="Editar Compras" aoFechar={() => setEditar(false)}>
-        <Texto tom="suave" className="mb-4 px-1">
-          Escolha o que aparece no seu Mercado.
-        </Texto>
-        <Grupo rotulo="No Mercado" nota="Só muda para você, em todos os seus aparelhos. A verba continua valendo no carrinho.">
-          {BLOCOS_COMPRAS.filter(([k]) => k !== 'verba' || mostra('mercado')).map(([k, nome, padrao]) => (
-            <LinhaChave key={k} titulo={nome} ligado={tela.ligado(k, padrao)} aoMudar={v => tela.trocar(k, v, padrao)} />
-          ))}
-        </Grupo>
-        <Botao titulo="Pronto" onPress={() => setEditar(false)} />
-      </Janela>
+      <PersonalizarTela secao="compras" />
 
       <JanelaItem item={aberto} aoFechar={() => setAberto(null)} />
       <JanelaMercado inicio={mercado} aoFechar={() => setMercado(null)} />

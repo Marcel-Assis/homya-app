@@ -11,14 +11,16 @@ import { Pressable, View } from 'react-native';
 import { COR_DO_ASSUNTO } from '@/tema/tokens';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
-import { ArrowUpRight, Car, Layers, ListChecks, ChartColumn, Check, ChevronRight, Coins, FileText, House, PieChart, PiggyBank, Plus, Receipt, Repeat, ShoppingBag, ShoppingCart, Target, Trash2, Wallet, CalendarX, X, FilePlus, type LucideIcon } from 'lucide-react-native';
+import { ArrowUpRight, ListChecks, Check, ChevronRight, Coins, House, PiggyBank, Plus, Receipt, Repeat, ShoppingCart, Trash2, Wallet, CalendarX, X } from 'lucide-react-native';
 
 import { GrupoGuardar, JanelaObjetivo } from '@/components/dinheiro/Guardar';
 import { JanelaCarroFeito, JanelaConta, JanelaEntrada, JanelaGastos, JanelaPagar, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
 import { abrindo, Barra, Botao, Cartao, Cartoes, BotaoOrdenar, CaixaDoIcone, Capa, Fichas, FiltroFichas, Grupo, Icone, IconeTile, Linha, LinhaChave, LinhaItem, ListaOrdenar, SetaQueGira, Texto, TituloComAcao, Troca, useAviso, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { AtalhosEditaveis } from '@/components/comum/AtalhosEditaveis';
-import { ATALHOS_DO_DINHEIRO, atalhosDoDinheiro, type AtalhoDoDinheiro } from '@/dados/regras/atalhos';
+import { ICONES_DO_DINHEIRO } from '@/components/comum/iconesDosAtalhos';
+import { PersonalizarTela } from '@/components/comum/Personalizar';
+import { ATALHOS_DO_DINHEIRO, atalhosDoDinheiro } from '@/dados/regras/atalhos';
 import { JanelaSobra } from '@/components/dinheiro/Sobra';
 import { JanelaNovoBolso, JanelaRendaDoBolso, useFiltroDeBolso } from '@/components/dinheiro/Bolso';
 import { assinaturasNosGastos } from '@/dados/regras/assinaturas';
@@ -49,21 +51,6 @@ const juntar = (xs: string[]) => {
   return l.length < 2 ? (l[0] ?? '') : `${l.slice(0, -1).join(', ')} e ${l[l.length - 1]}`;
 };
 
-/* os ícones das fichas do alto (Atalhos do Dinheiro) */
-const ICONES_DO_DINHEIRO: Record<AtalhoDoDinheiro, LucideIcon> = {
-  analises: ChartColumn,
-  extrato: FileText,
-  plano: PieChart,
-  bolsos: Layers,
-  mercado: ShoppingCart,
-  gastos: Receipt,
-  carro: Car,
-  renda: Wallet,
-  novogasto: Plus,
-  novaconta: FilePlus,
-  compras: ShoppingBag,
-  metas: Target,
-};
 
 export default function Dinheiro() {
   const { dados, eu, carregando, casaId } = useDados();
@@ -439,6 +426,7 @@ export default function Dinheiro() {
           secao={ATALHOS_DO_DINHEIRO}
           existem={atalhosDoDinheiro({ vista, carro: !!carro, dep: !!dep, bolsos: bolsos.length > 0 })}
           icones={ICONES_DO_DINHEIRO}
+          personalizar="/eu/personalizar/dinheiro"
           valores={{
             mercado: M.mercado ? brl(M.mercado) : undefined,
             gastos: M.gs.length ? brl(M.gastos) : undefined,
@@ -669,6 +657,7 @@ export default function Dinheiro() {
         ) : null}
 
       </Troca>
+      <PersonalizarTela secao="dinheiro" />
 
       <JanelaConta
         aberta={!!conta}

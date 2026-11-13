@@ -1,5 +1,6 @@
 /* Os blocos do fim do Hoje: Amanhã (depois das 20h), o Próximo passo, a surpresa do dia, os resumos de uma vez e o Editar Hoje
    (o Resumo das seções mora em Resumo.tsx). As regras moram em src/dados/regras/amanha.ts e passo.ts; o que a pessoa liga, em src/dados/telas.ts. */
+import { PersonalizarTela } from '@/components/comum/Personalizar';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, Share, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
@@ -365,17 +366,12 @@ export function ProximoPasso() {
   );
 }
 
-/* ---------- Editar Hoje: "Editar" discreto no fim, como o Editar Resumo do Saúde; abre a página Editar Hoje ---------- */
+/* ---------- o fim do Hoje: "Personalizar esta tela" (projeto de UX, Gus 12/11), que abre Personalizar › Hoje ---------- */
 export function EditarHoje() {
-  const router = useRouter();
-  return (
-    <View className="mb-6 items-center">
-      <Botao titulo="Editar" tipo="texto" pequeno onPress={() => router.push('/hoje/editar')} accessibilityLabel="Editar Hoje" />
-    </View>
-  );
+  return <PersonalizarTela secao="hoje" />;
 }
 
-/* a página Editar Hoje (rota /hoje/editar): o que aparece no seu Hoje, como nos Ajustes do iPhone; cada chave grava na hora */
+/* Personalizar › Hoje (rota /eu/personalizar/hoje): o que aparece no seu Hoje, como nos Ajustes do iPhone; cada chave grava na hora */
 export function ConteudoEditarHoje() {
   const { dados, eu } = useDados();
   const { ligado, trocar } = useTela('hoje');

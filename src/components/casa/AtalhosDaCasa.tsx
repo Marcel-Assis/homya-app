@@ -1,7 +1,6 @@
 /* Os atalhos do alto da Casa (Compras, Tarefas, Faxina; Gus 01/11): cada pessoa escolhe quais aparecem, acrescenta outros (Anotações,
    Mural, Filmes, Quem mora…) e muda a ordem, na ficha "Editar" do fim da fileira. Só muda para a pessoa, em todos os aparelhos dela
    (a tela "casa" de set_tela; as regras em regras/atalhosDaCasa.ts). */
-import { useState } from 'react';
 import { useRouter, type Href } from 'expo-router';
 import {
   ChartColumn,
@@ -22,7 +21,7 @@ import {
   type LucideIcon,
 } from 'lucide-react-native';
 
-import { Atalhos, Grupo, Janela, LinhaChave, ListaOrdenar, useNovoLugar } from '@/components/ui';
+import { Atalhos, Grupo, LinhaChave, ListaOrdenar, useNovoLugar } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import { useDicas } from '@/dados/dicas';
 import { useJogo, useMural } from '@/dados/pontos';
@@ -76,7 +75,6 @@ export function AtalhosDaCasa({ ctx, aoFaxina }: { ctx: CtxCasa; aoFaxina: () =>
   const router = useRouter();
   const novoCompras = useNovoLugar('dicacompras');
   const { marcar } = useDicas();
-  const [editar, setEditar] = useState(false);
 
   const existem = atalhosQueExistem({ jogo, mural, liga });
   const aVista = atalhosAVista(tela.cfg, existem);
@@ -102,16 +100,13 @@ export function AtalhosDaCasa({ ctx, aoFaxina }: { ctx: CtxCasa; aoFaxina: () =>
       <Atalhos
         rotulo="Atalhos da casa"
         itens={aVista.map(k => ({ icone: ICONES[k], titulo: NOMES[k], valor: valores[k], aoTocar: () => abrir(k) }))}
-        editar={{ rotulo: 'Editar atalhos da casa', aoTocar: () => setEditar(true) }}
+        editar={{ rotulo: 'Editar atalhos da casa', aoTocar: () => router.push('/eu/personalizar/casa') }}
       />
-      <Janela aberta={editar} titulo="Atalhos da Casa" aoFechar={() => setEditar(false)}>
-        <EscolherAtalhos />
-      </Janela>
     </>
   );
 }
 
-/* a ordem (arrastando) e quais aparecem (uma chave por atalho): na ficha Editar da fileira e em "Editar atalhos e linhas", no fim da Casa */
+/* a ordem (arrastando) e quais aparecem (uma chave por atalho): na página Personalizar › Casa (a ficha Editar da fileira e o fim da Casa levam até lá) */
 export function EscolherAtalhos() {
   const { jogo, mural, liga } = useJogo();
   const tela = useTela('casa');

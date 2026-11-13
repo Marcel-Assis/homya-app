@@ -7,7 +7,7 @@ import { Pressable, View } from 'react-native';
 import { useTema } from '@/tema/TemaProvider';
 import { Bell, CalendarDays, Coins, CreditCard, Eye, FileText, Fuel, PieChart, Plus, QrCode, Receipt, Repeat, ShoppingCart, Trash2, User, Users, Wallet } from 'lucide-react-native';
 
-import { BarraDividida, Botao, Campo, CirculoDoItem, Escolha, FiltroFichas, Grupo, Janela, LinhaChave, LinhaItem, Segmentado, Texto, Vazio, useAberta, useAviso, EntradaDeTexto } from '@/components/ui';
+import { BarraDividida, Botao, Campo, CirculoDoItem, Escolha, FiltroFichas, Grupo, Janela, LinhaChave, LinhaItem, MaisOpcoes, Segmentado, Texto, Vazio, useAberta, useAviso, EntradaDeTexto } from '@/components/ui';
 import { CONTA_MAX, GASTO_MAX, repeteDe, useDadosDinheiro, useDinheiro, type FormConta, type Repete } from '@/dados/dinheiro';
 import { useDados } from '@/dados/dados';
 import { usePerfil } from '@/dados/perfil';
@@ -73,14 +73,6 @@ const valorDe = (t: string) => {
 };
 const Maiuscula = (s: string) => s[0].toUpperCase() + s.slice(1);
 
-/* o rótulo de um grupo de opções, acima do segmentado */
-function Rotulo({ children }: { children: string }) {
-  return (
-    <Texto estilo="rotulo" tom="suave" className="mb-2 ml-2 normal-case tracking-normal">
-      {children}
-    </Texto>
-  );
-}
 function Nota({ children }: { children: string }) {
   return (
     <Texto estilo="detalhe" tom="suave" className="mb-5 mt-2 px-2">
@@ -401,7 +393,7 @@ function FormDaConta({
         />
       ) : null}
 
-      <Rotulo>Mais opções</Rotulo>
+      <MaisOpcoes resumo="Começo, quem paga, dividir, Pix e tipo" valor={tipoVale && tipoVale !== 'Outros' ? semEmoji(tipoVale) : undefined} aberta={!!conta}>
       <Grupo>
         <Escolha
           titulo={repete === '0' ? 'Mês da conta' : repete === 'p' ? 'Primeira parcela' : conta ? 'Desde quando' : 'Começa em'}
@@ -539,6 +531,7 @@ function FormDaConta({
         />
         )}
       </Grupo>
+      </MaisOpcoes>
       {sec === 'dividir' && comQuem ? (
         <PaginaDividir f={div} aoMudar={x => (setDiv(x), setErroDiv(null))} valor={moedaVale && !moeda ? lerValor(valor) : null} erro={erroDiv} />
       ) : null}
@@ -1140,17 +1133,6 @@ function FormGasto({
       ) : null}
       {/* quando, como pagou e quem vê em linhas (Gus 22/10) */}
       <Grupo>
-        {/* o tipo vem do nome; a lista abre na linha, como nos Ajustes do iPhone (Gus 25/10: mais tipos sem poluir a janela) */}
-        <Escolha
-          titulo="Tipo"
-          icone={iconeDaLinha(tipoVale)}
-          icones={iconeDoTipo}
-          opcoes={tipos.map(x => [x, semEmoji(x)] as [string, string])}
-          valor={tipoVale}
-          aoEscolher={x => (setTipo(x), lin.fechar())}
-          aberta={lin.aberta === 'tipo'}
-          aoAbrir={() => lin.abrir('tipo')}
-        />
         <Escolha
           titulo="Quando"
           icone={CalendarDays}
@@ -1185,6 +1167,21 @@ function FormGasto({
             ) : null
           }
         />
+      </Grupo>
+      {/* projeto de UX (Gus 12/11): tipo, cartão, bolso e dividir em Mais opções */}
+      <MaisOpcoes resumo="Tipo, cartão, bolso e dividir" valor={tipoVale && tipoVale !== 'Outros' ? semEmoji(tipoVale) : undefined} aberta={!!g || verDiv}>
+      <Grupo>
+        {/* o tipo vem do nome; a lista abre na linha, como nos Ajustes do iPhone (Gus 25/10: mais tipos sem poluir a janela) */}
+        <Escolha
+          titulo="Tipo"
+          icone={iconeDaLinha(tipoVale)}
+          icones={iconeDoTipo}
+          opcoes={tipos.map(x => [x, semEmoji(x)] as [string, string])}
+          valor={tipoVale}
+          aoEscolher={x => (setTipo(x), lin.fechar())}
+          aberta={lin.aberta === 'tipo'}
+          aoAbrir={() => lin.abrir('tipo')}
+        />
         {cartoes.length ? (
           <Escolha
             titulo="Pago com"
@@ -1209,6 +1206,7 @@ function FormGasto({
           aoAbrir={() => (lin.fechar(), setVerDiv(x => !x))}
         />
       </Grupo>
+      </MaisOpcoes>
       {erros.dia && !outro ? (
         <Texto estilo="detalhe" tom="atrasado" className="mt-2 px-4">
           {erros.dia}

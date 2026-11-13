@@ -6,7 +6,7 @@ import { EscolherPaleta } from '@/components/EscolherPaleta';
 import { useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Bell, BellRing, ChartColumn, Check, Eye, Palette, Pause, Receipt, Sun, Trash2, Trophy, Wallet } from 'lucide-react-native';
+import { Bell, BellRing, Check, Eye, Pause, Receipt, SlidersHorizontal, Sun, Trash2 } from 'lucide-react-native';
 
 import { Botao, Grupo, Icone, Linha, LinhaChave, Segmentado, Texto, useAviso, Divisoria } from '@/components/ui';
 import { useAvisos } from '@/dados/avisos';
@@ -17,7 +17,6 @@ import { usePerfil } from '@/dados/perfil';
 import { pausaDeAgora, PAUSA_MAX } from '@/dados/regras/pontos';
 import { curto, hojeStr, somarDias } from '@/lib/datas';
 import { useTema, type PrefModo } from '@/tema/TemaProvider';
-import { PALETAS } from '@/tema/tokens';
 import { useValoresNoWidget } from '@/widgets/preferencia';
 import { IconeDoApp } from './IconeDoApp';
 import { JanelaExcluir } from './Conta';
@@ -30,23 +29,15 @@ const MODOS: [PrefModo, string][] = [
 
 export function Ajustes() {
   const router = useRouter();
-  const { ocultos, ocultar, pausas } = usePerfil();
+  const { pausas } = usePerfil();
   const agora = pausaDeAgora(pausas, hojeStr());
-  const on = (k: string) => !ocultos.includes(k);
   const [excluir, setExcluir] = useState(false);
   const [valores, setValores] = useValoresNoWidget();
-  const { prefModo, paleta } = useTema();
-  const nomeDaAparencia = `${PALETAS.find(x => x.id === paleta)?.nome ?? ''} · ${prefModo === 'auto' ? 'Automático' : prefModo === 'claro' ? 'Claro' : 'Escuro'}`;
   return (
     <>
-      {/* Gus 01/11: a Aparência mora nos Ajustes (antes era uma linha do Seu perfil) */}
+      {/* projeto de UX (Gus 12/11): a Aparência, o que você usa e o que aparece em cada tela moram em Personalizar */}
       <Grupo junto>
-        <Linha titulo="Aparência" icone={Palette} valor={nomeDaAparencia} aoTocar={() => router.push('/eu/aparencia')} />
-      </Grupo>
-      <Grupo junto rotulo="O que você usa" nota="Desligado, some só para você, em todos os aparelhos. O que já existe fica guardado e volta ao ligar.">
-        <LinhaChave titulo="Dinheiro" icone={Wallet} ligado={on('bills')} aoMudar={v => ocultar('bills', v)} />
-        <LinhaChave titulo="Hábitos" icone={ChartColumn} ligado={on('goals')} aoMudar={v => ocultar('goals', v)} />
-        <LinhaChave titulo="Pontos e ranking" icone={Trophy} ligado={on('game')} aoMudar={v => ocultar('game', v)} />
+        <Linha titulo="Personalizar" icone={SlidersHorizontal} aoTocar={() => router.push('/eu/personalizar')} />
       </Grupo>
       <Grupo nota="Viagem, doença ou uns dias de folga: a sua sequência não quebra e os seus hábitos saem do Hoje até a volta.">
         <Linha titulo="Pausar por uns dias" icone={Pause} valor={agora ? `Até ${curto(agora[1])}` : undefined} aoTocar={() => router.push('/eu/ajustes/pausa')} />

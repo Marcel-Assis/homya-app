@@ -6,12 +6,13 @@ import { PreviaDaSecao, useComoFunciona } from '@/components/previas/Previas';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Calendar, CalendarClock, ChartColumn, Lightbulb, ListChecks, NotebookPen, Plus, ShoppingBag, Target, Trophy, Wind, type LucideIcon } from 'lucide-react-native';
+
 
 import { Capa, DicaUmaVez, Fichas, Grupo, Texto, Divisoria } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { AtalhosEditaveis } from '@/components/comum/AtalhosEditaveis';
-import { ATALHOS_DO_PESSOAL, atalhosDoPessoal, type AtalhoDoPessoal } from '@/dados/regras/atalhos';
+import { ICONES_DO_PESSOAL } from '@/components/comum/iconesDosAtalhos';
+import { ATALHOS_DO_PESSOAL, atalhosDoPessoal } from '@/dados/regras/atalhos';
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
 import { JanelaIdeias, formDe as formDaIdeia } from '@/components/eu/JanelaIdeias';
@@ -37,21 +38,8 @@ import { minhasListas } from '@/dados/regras/compras';
 import { useRotina } from '@/dados/rotina';
 import { tipoDoDia } from '@/dados/regras/rotina';
 import { hojeStr } from '@/lib/datas';
+import { PersonalizarTela } from '@/components/comum/Personalizar';
 
-/* os ícones das fichas do alto (Seus atalhos) */
-const ICONES_DO_PESSOAL: Record<AtalhoDoPessoal, LucideIcon> = {
-  rotina: CalendarClock,
-  semana: Calendar,
-  mes: ChartColumn,
-  listas: ShoppingBag,
-  ideias: Lightbulb,
-  respirar: Wind,
-  passados: Trophy,
-  notas: NotebookPen,
-  tarefas: ListChecks,
-  metas: Target,
-  novohabito: Plus,
-};
 
 export default function Eu() {
   const router = useRouter();
@@ -116,6 +104,7 @@ export default function Eu() {
           secao={ATALHOS_DO_PESSOAL}
           existem={atalhosDoPessoal({ habitos: !!A, passados, calma: !!ctx?.habitos.some(g => g.kind === 'calm' && g.status === 'active') })}
           icones={ICONES_DO_PESSOAL}
+          personalizar="/eu/personalizar/eu"
           valores={{
             rotina: rotina ? (tipoHoje?.nome ?? undefined) : 'Montar',
             semana: nota ? NOTAS_SEMANA[nota.rating]?.[1] : undefined,
@@ -192,6 +181,7 @@ export default function Eu() {
         </View>
       ) : null}
 
+      <PersonalizarTela secao="eu" />
       <PreviaDaSecao secao="eu" controle={comoFunciona} acao={() => novo()} />
       <JanelaHabito alvo={habito} aoFechar={() => setHabito(null)} aoCriado={abrir} aoRespirar={g => (setHabito(null), respirar(g))} aoLutar={g => (setHabito(null), setLuta(g))} />
       <JanelaIdeias aberta={janela === 'ideias'} aoFechar={() => setJanela('')} aoEscolher={ideia} />

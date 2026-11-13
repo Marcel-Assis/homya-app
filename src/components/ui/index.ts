@@ -25,3 +25,4 @@ export * from './Previa';
 export * from './Etapas';
 export * from './Excluir';
 export * from './Teclado';
+export * from './MaisOpcoes';

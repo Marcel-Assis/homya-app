@@ -23,7 +23,7 @@ export const PALAVRAS_DO_LUGAR: Record<LugarDoAnuncio, string[]> = {
 };
 
 /* as rotas sem anúncio (a página é de ajuste, de compra ou de uso rápido) e o assunto de cada rota, pelo nome da rota da Tela */
-const SEM_ANUNCIO = [/^voce$/, /^eu\/(ajustes|perfil|plus|aparencia|novidades|mensagens|ajuda|casas)/, /^hoje\/editar$/, /^mercado$/];
+const SEM_ANUNCIO = [/^voce$/, /^eu\/(ajustes|perfil|plus|aparencia|personalizar|novidades|mensagens|ajuda|casas)/, /^hoje\/editar$/, /^mercado$/];
 export function lugarDaRota(nome: string): LugarDoAnuncio | null {
   if (SEM_ANUNCIO.some(r => r.test(nome))) return null;
   if (nome === 'index') return 'hoje';

@@ -19,20 +19,28 @@ export function Grupo({ rotulo, nota, children, className, brilho, acao, junto }
   const filhos = Children.toArray(children).filter(Boolean);
   /* menu num cartão só (curadoria de espaço, Gus 01/11): quando todas as linhas são de menu (Linha, LinhaChave, Escolha), o grupo
      vira um cartão com o fio entre elas, como nos Ajustes do iPhone; o que se marca (LinhaItem) continua em pílulas soltas */
-  const menu = junto ?? (filhos.length > 1 && filhos.every(f => isValidElement(f) && LINHAS_DE_MENU.has(f.type)));
+  const menu = junto ?? filhos.length > 1;
   return (
     <View className={cn('mb-6', className)}>
       {rotulo ? <Divisoria titulo={rotulo} /> : null}
       {/* Suave (Gus, 01/11): cada linha numa pílula cinza-clara, com 8 px entre elas; `junto` (proposta da curadoria de espaço):
          as linhas de um menu num cartão só, com o fio começando no nome, como nos Ajustes do iPhone */}
       {menu ? (
-        <View className="overflow-hidden rounded-[20px] bg-card">
-          {filhos.map((f, i) => (
-            <Fragment key={i}>
-              {i ? <View className="ml-16 h-px bg-border" /> : null}
-              {f}
-            </Fragment>
-          ))}
+        <View className="gap-2">
+          {pedacos(filhos).map((p, k) =>
+            p.secao ? (
+              <Fragment key={k}>{p.secao}</Fragment>
+            ) : (
+              <View key={k} className="overflow-hidden rounded-[20px] bg-card">
+                {p.linhas.map((f, i) => (
+                  <Fragment key={i}>
+                    {i ? <View className="ml-16 h-px bg-border" /> : null}
+                    {f}
+                  </Fragment>
+                ))}
+              </View>
+            ),
+          )}
         </View>
       ) : (
         <View className="gap-2">
@@ -98,6 +106,17 @@ export function AcaoNoPe({ titulo, aoTocar, rotulo, icone }: { titulo: string; a
     </Pressable>
   );
 }
+/* as linhas do grupo em cartões, um entre cada seção (a lista de compras pelos corredores) */
+function pedacos(filhos: ReactNode[]) {
+  const out: { secao?: ReactNode; linhas: ReactNode[] }[] = [];
+  for (const f of filhos) {
+    if (ehSecao(f)) out.push({ secao: f, linhas: [] });
+    else if (out.length && !out[out.length - 1].secao) out[out.length - 1].linhas.push(f);
+    else out.push({ linhas: [f] });
+  }
+  return out;
+}
+
 function ehSecao(f: ReactNode) {
   return isValidElement(f) && f.type === SecaoDoGrupo;
 }
@@ -309,5 +328,3 @@ export function QuemVe({
   );
 }
 
-/* as linhas que formam um menu (o Grupo as junta num cartão só) */
-const LINHAS_DE_MENU = new Set<unknown>([Linha, LinhaChave, Escolha]);

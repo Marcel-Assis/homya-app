@@ -1,13 +1,13 @@
 /* O Resumo do Hoje (Gus, 02/11; no fim por padrão, ou no alto): no lugar da linha do mercado, de "Suas tarefas" e do cartão da casa, um cartão por seção
    com o que espera você ali hoje (o texto em src/dados/regras/resumo-hoje.ts) e o do que pede resposta (abre o sino). Cada cartão
    abre a seção. O "Editar resumo" no pé escolhe quais cartões, a ordem e onde o Resumo fica (por pessoa, regras/atalhos.ts). */
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
-import { Bell, Flag, House, ListChecks, Repeat, ShoppingCart, SlidersHorizontal, Wallet, type LucideIcon } from 'lucide-react-native';
+import { Bell, Flag, House, ListChecks, Repeat, ShoppingCart, Wallet, type LucideIcon } from 'lucide-react-native';
 
 import { useHojeDoDia } from '@/components/hoje/useHojeDoDia';
-import { AcaoNoPe, Cartao, Cartoes, corDoCartao, Divisoria, Grupo, Janela, LinhaChave, ListaOrdenar, Segmentado, useNovoLugar } from '@/components/ui';
+import { Cartao, Cartoes, corDoCartao, Divisoria, Grupo, LinhaChave, ListaOrdenar, Segmentado, useNovoLugar } from '@/components/ui';
 import { aVistaNaSecao, CARTOES_DO_HOJE, chaveDoAtalho, comOrdemNaSecao, ligadoNaSecao, naOrdemDaSecao, nomeDoAtalho, type CartaoDoHoje } from '@/dados/regras/atalhos';
 import { RESUMO_NO_ALTO } from '@/dados/regras/telas';
 import { useTela } from '@/dados/telas';
@@ -38,7 +38,6 @@ export function ResumoDoHoje({ pedidos, abrirSino, mercado }: { pedidos: number;
   const lugar = useLugarNaLiga();
   const { metas, fontes } = useMetas();
   const tela = useTela('hoje');
-  const [editar, setEditar] = useState(false);
   const router = useRouter();
   /* "Suas tarefas" mudou de lugar (Tarefas saiu do menu): a etiqueta até o primeiro toque */
   const novoTarefas = useNovoLugar('dicatarefas');
@@ -109,9 +108,7 @@ export function ResumoDoHoje({ pedidos, abrirSino, mercado }: { pedidos: number;
   /* os cartões que existem agora, na ordem e com as escolhas da pessoa (Editar do Resumo) */
   const existem: CartaoDoHoje[] = [...linhas.map(l => l.k), ...(pedidos ? (['responder'] as const) : [])];
   const aVista = aVistaNaSecao(tela.cfg, CARTOES_DO_HOJE, existem);
-  const todos = CARTOES_DO_HOJE.defs.map(a => a[0]);
   const n = aVista.length;
-  const alto = tela.ligado(RESUMO_NO_ALTO[0], RESUMO_NO_ALTO[2]);
   return (
     <>
       <Divisoria titulo="Resumo" />
@@ -152,46 +149,52 @@ export function ResumoDoHoje({ pedidos, abrirSino, mercado }: { pedidos: number;
           })}
         </Cartoes>
       ) : null}
-      {/* a ação no pé do bloco (nunca ao lado do título): quais cartões, a ordem e onde o Resumo fica */}
-      <View className="mb-6">
-        <AcaoNoPe titulo="Editar resumo" icone={SlidersHorizontal} aoTocar={() => setEditar(true)} />
+    </>
+  );
+}
+
+/* quais cartões, a ordem e onde o Resumo fica: na página Personalizar › Hoje (projeto de UX, Gus 12/11; antes "Editar resumo" no pé) */
+export function EscolherResumo() {
+  const tela = useTela('hoje');
+  const todos = CARTOES_DO_HOJE.defs.map(a => a[0]);
+  const aVista = aVistaNaSecao(tela.cfg, CARTOES_DO_HOJE, todos);
+  const alto = tela.ligado(RESUMO_NO_ALTO[0], RESUMO_NO_ALTO[2]);
+  return (
+    <>
+    <Grupo rotulo="Onde fica o Resumo">
+      <View className="p-2">
+        <Segmentado
+          rotulo="Onde fica o Resumo"
+          opcoes={[
+            ['alto', 'No alto'],
+            ['fim', 'No fim'],
+          ]}
+          valor={alto ? 'alto' : 'fim'}
+          aoMudar={v => tela.trocar(RESUMO_NO_ALTO[0], v === 'alto', RESUMO_NO_ALTO[2])}
+        />
       </View>
-      <Janela aberta={editar} titulo="Resumo" aoFechar={() => setEditar(false)}>
-        <Grupo rotulo="Onde fica">
-          <View className="p-2">
-            <Segmentado
-              rotulo="Onde fica o Resumo"
-              opcoes={[
-                ['alto', 'No alto'],
-                ['fim', 'No fim'],
-              ]}
-              valor={alto ? 'alto' : 'fim'}
-              aoMudar={v => tela.trocar(RESUMO_NO_ALTO[0], v === 'alto', RESUMO_NO_ALTO[2])}
-            />
-          </View>
-        </Grupo>
-        {aVista.length > 1 ? (
-          <Grupo rotulo="Ordem" nota="Arraste pela alça para mudar a ordem.">
-            <ListaOrdenar
-              itens={aVista.map(k => ({ id: k, titulo: nomeDoAtalho(CARTOES_DO_HOJE, k) }))}
-              aoMudar={ids =>
-                tela.gravar(comOrdemNaSecao(tela.cfg, CARTOES_DO_HOJE, [...(ids as CartaoDoHoje[]), ...naOrdemDaSecao(tela.cfg, CARTOES_DO_HOJE, todos).filter(k => !ids.includes(k))]))
-              }
-            />
-          </Grupo>
-        ) : null}
-        <Grupo rotulo="Cartões" nota="Só muda para você, em todos os seus aparelhos.">
-          {naOrdemDaSecao(tela.cfg, CARTOES_DO_HOJE, todos).map(k => (
-            <LinhaChave
-              key={k}
-              icone={k === 'responder' ? Bell : ICONE[k]}
-              titulo={nomeDoAtalho(CARTOES_DO_HOJE, k)}
-              ligado={ligadoNaSecao(tela.cfg, CARTOES_DO_HOJE, k)}
-              aoMudar={v => tela.trocar(chaveDoAtalho(CARTOES_DO_HOJE, k), v, true)}
-            />
-          ))}
-        </Grupo>
-      </Janela>
+    </Grupo>
+    {aVista.length > 1 ? (
+      <Grupo rotulo="Ordem do Resumo" nota="Arraste pela alça para mudar a ordem.">
+        <ListaOrdenar
+          itens={aVista.map(k => ({ id: k, titulo: nomeDoAtalho(CARTOES_DO_HOJE, k) }))}
+          aoMudar={ids =>
+            tela.gravar(comOrdemNaSecao(tela.cfg, CARTOES_DO_HOJE, [...(ids as CartaoDoHoje[]), ...naOrdemDaSecao(tela.cfg, CARTOES_DO_HOJE, todos).filter(k => !ids.includes(k))]))
+          }
+        />
+      </Grupo>
+    ) : null}
+    <Grupo rotulo="Cartões do Resumo" nota="Só muda para você, em todos os seus aparelhos.">
+      {naOrdemDaSecao(tela.cfg, CARTOES_DO_HOJE, todos).map(k => (
+        <LinhaChave
+          key={k}
+          icone={k === 'responder' ? Bell : ICONE[k]}
+          titulo={nomeDoAtalho(CARTOES_DO_HOJE, k)}
+          ligado={ligadoNaSecao(tela.cfg, CARTOES_DO_HOJE, k)}
+          aoMudar={v => tela.trocar(chaveDoAtalho(CARTOES_DO_HOJE, k), v, true)}
+        />
+      ))}
+    </Grupo>
     </>
   );
 }

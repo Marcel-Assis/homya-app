@@ -20,6 +20,7 @@ import {
   Janela,
   Linha,
   LinhaChave,
+  MaisOpcoes,
   Segmentado,
   SetaQueGira,
   Texto,
@@ -503,6 +504,11 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
         </>
       ) : null}
 
+      <MaisOpcoes
+        resumo={junto && !f.soEu ? 'Quem vê, quem faz, cômodo e passos' : junto ? 'Quem vê e passos' : f.soEu ? 'Passos' : 'Cômodo e passos'}
+        valor={[f.soEu && junto ? 'Só eu' : '', f.passos.length ? `${f.passos.length} passos` : ''].filter(Boolean).join(' · ') || undefined}
+        aberta={!!t}>
+        <>
       <Grupo
         nota={
           f.soEu
@@ -603,6 +609,8 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
       <View className="h-5" />
       <Rotulo>Passos</Rotulo>
       <Passos passos={f.passos} tarefa={t?.id ?? null} aoMudar={passos => mudar({ passos })} quemOk={junto && !f.soEu} />
+        </>
+      </MaisOpcoes>
       {t ? <Dentro t={t} /> : null}
 
       <View className="h-6" />

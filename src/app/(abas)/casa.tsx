@@ -14,7 +14,8 @@ import { History, ListChecks } from 'lucide-react-native';
 import { IconeComodo } from '@/components/casa/IconeComodo';
 import { JanelaComodo, JanelaFaxina, JanelaVoto } from '@/components/casa/Janelas';
 import { ResumoDaCasa } from '@/components/casa/ResumoDaCasa';
-import { EditarLinhasDaCasa, MaisDaCasa } from '@/components/casa/Mais';
+import { MaisDaCasa } from '@/components/casa/Mais';
+import { PersonalizarTela } from '@/components/comum/Personalizar';
 import { LinhaEvento } from '@/components/casa/NaCasa';
 import { Capa, CartaoNovo, DicaUmaVez, Divisoria, Grupo, Icone, Linha, SetaQueGira, Texto } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
@@ -140,7 +141,7 @@ export default function Casa() {
       <PreviaDaSecao secao="casa" controle={comoFunciona} acao={comecar ? () => setMontar(true) : varias || !convite ? undefined : convidar} acaoTitulo={comecar ? 'Montar a casa' : undefined} />
       {montar ? <MontarCasa aberta aoFechar={() => setMontar(false)} /> : null}
 
-      <EditarLinhasDaCasa />
+      <PersonalizarTela secao="casa" />
 
       <JanelaFaxina aberta={faxina} aoFechar={() => setFaxina(false)} />
       <JanelaComodo id={comodo} aoFechar={() => setComodo(null)} />

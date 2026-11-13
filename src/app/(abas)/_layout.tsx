@@ -82,6 +82,8 @@ export default function Abas() {
             <Tabs.Screen name="eu/ajustes/avisos" options={{ title: 'O que avisar' }} />
             <Tabs.Screen name="eu/ajustes/pausa" options={{ title: 'Pausar por uns dias' }} />
             <Tabs.Screen name="eu/aparencia" options={{ title: 'Aparência' }} />
+            <Tabs.Screen name="eu/personalizar/index" options={{ title: 'Personalizar' }} />
+            <Tabs.Screen name="eu/personalizar/[secao]" options={{ title: 'Personalizar' }} />
             <Tabs.Screen name="eu/casas" options={{ title: 'Minhas casas' }} />
             <Tabs.Screen name="eu/ajuda" options={{ title: 'Ajuda' }} />
             <Tabs.Screen name="eu/novidades" options={{ title: 'Novidades' }} />

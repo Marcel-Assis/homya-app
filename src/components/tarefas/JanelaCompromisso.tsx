@@ -6,7 +6,7 @@ import { View } from 'react-native';
 import { CalendarRange, Eye } from 'lucide-react-native';
 
 import { LinhasDiaHora, lerHora } from '@/components/casa/Quando';
-import { Botao, Campo, Escolha, Grupo, Janela, LinhaChave, Texto, useAviso } from '@/components/ui';
+import { Botao, Campo, Escolha, Grupo, Janela, LinhaChave, MaisOpcoes, Texto, useAviso } from '@/components/ui';
 import { colunasDoCompromisso, formDoCompromisso, useCompromissos, type FormCompromisso } from '@/dados/compromissos';
 import { useDados } from '@/dados/dados';
 import type { Compromisso } from '@/dados/regras/hoje';
@@ -79,6 +79,13 @@ function Form({ e, dia, aoFechar }: { e: Compromisso | null; dia: string; aoFech
           aberta={aberta}
           aoAbrir={setAberta}
         />
+      </Grupo>
+      {/* projeto de UX (Gus 12/11): o que nem todo compromisso usa fica em Mais opções */}
+      <MaisOpcoes
+        resumo={junto ? 'Vários dias, todo ano e quem vê' : 'Vários dias e todo ano'}
+        valor={[f.ate ? `Até ${curto(f.ate)}` : '', f.todoAno ? 'Todo ano' : '', junto && f.soEu ? 'Só eu' : ''].filter(Boolean).join(' · ') || undefined}
+        aberta={!!e}>
+      <Grupo>
         {!f.todoAno ? (
           <Escolha
             titulo="Até quando"
@@ -110,6 +117,7 @@ function Form({ e, dia, aoFechar }: { e: Compromisso | null; dia: string; aoFech
           />
         ) : null}
       </Grupo>
+      </MaisOpcoes>
       <View className="h-6" />
       <Botao titulo={e ? 'Salvar' : 'Adicionar compromisso'} onPress={() => gravar() && aoFechar()} />
       {e ? (

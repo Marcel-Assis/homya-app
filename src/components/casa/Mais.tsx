@@ -3,11 +3,10 @@
    dos cômodos; cada página nova entra aqui como uma Linha, sem mexer na tela. Anotações e Para assistir ficam sempre (sem dado, abrem no vazio que ensina); as outras só aparecem com dado (G18). Cada pessoa
    desliga as que não usa em "Editar atalhos e linhas", no fim da Casa (regras/linhasDaCasa.ts). */
 import { useState } from 'react';
-import { Pressable } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { ChartColumn, Clapperboard, Gift, House, MessageSquare, NotebookPen, Users, type LucideIcon } from 'lucide-react-native';
 
-import { Grupo, Janela, Linha, LinhaChave, Texto } from '@/components/ui';
+import { Grupo, Linha, LinhaChave } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import { useJogo, useMural, usePode } from '@/dados/pontos';
 import { chavesDaCasa, ordemNa, type ChaveDaCasa } from '@/dados/regras/linhasDaCasa';
@@ -78,29 +77,21 @@ export function MaisDaCasa({ soEditar, moradores }: { soEditar?: boolean; morado
   );
 }
 
-/* "Editar atalhos e linhas" no fim da Casa (o Editar Casa do PWA, G23): os atalhos do alto (a mesma escolha da ficha Editar da
-   fileira) e uma chave por linha, só para você, em todos os seus aparelhos */
-export function EditarLinhasDaCasa() {
+/* Personalizar › Casa (projeto de UX, Gus 12/11; antes "Editar atalhos e linhas" no fim da Casa): os atalhos do alto e uma chave por
+   linha, só para você, em todos os seus aparelhos */
+export function EscolherCasa() {
   const { dados } = useDados();
   const { jogo, mural } = useJogo();
   const tela = useTela('casa');
-  const [aberta, setAberta] = useState(false);
   const todas = linhasDaCasa(dados.perfil.telas, { jogo, mural, quem: dados.conclusoes.length > 0 });
   return (
     <>
-      <Pressable accessibilityRole="button" onPress={() => setAberta(true)} className="mb-6 min-h-toque items-center justify-center self-center px-4">
-        <Texto estilo="detalhe" tom="suave">
-          Editar atalhos e linhas
-        </Texto>
-      </Pressable>
-      <Janela aberta={aberta} titulo="Atalhos e linhas" aoFechar={() => setAberta(false)}>
-        <EscolherAtalhos />
-        <Grupo rotulo="Linhas" nota="Só muda para você, em todos os seus aparelhos. A semana, os cômodos e quem mora ficam sempre.">
-          {todas.map(l => (
-            <LinhaChave key={l.k} icone={l.icone} titulo={l.titulo} ligado={tela.ligado(l.k, true)} aoMudar={v => tela.trocar(l.k, v, true)} />
-          ))}
-        </Grupo>
-      </Janela>
+      <EscolherAtalhos />
+      <Grupo rotulo="Linhas" nota="Só muda para você, em todos os seus aparelhos. A semana, os cômodos e quem mora ficam sempre.">
+        {todas.map(l => (
+          <LinhaChave key={l.k} icone={l.icone} titulo={l.titulo} ligado={tela.ligado(l.k, true)} aoMudar={v => tela.trocar(l.k, v, true)} />
+        ))}
+      </Grupo>
     </>
   );
 }
