@@ -23,12 +23,14 @@ import {
   limitesDoTipo,
   linhaDoDia,
   LIVRE,
+  marcasDaFaixa,
   minDe,
   momentoDe,
   momentosDe,
   mudouNoDia,
   noiteDe,
   type CfgRotina,
+  type MarcaDaFaixa,
   type NaLinha,
   type TipoDia,
 } from '@/dados/regras/rotina';
@@ -66,7 +68,11 @@ function Etiqueta({ texto, icone, aoTocar, rotulo }: { texto: string; icone: Par
 }
 
 /* a faixa do dia: do acordar ao dormir, o turno na cor de destaque, o Antes de dormir na cor do gráfico e o agora */
-export function FaixaDoDia({ linha, agora }: { linha: NaLinha[]; agora: number }) {
+export function FaixaDoDia({ linha, agora, marcas = [] }: { linha: NaLinha[]; agora: number; marcas?: MarcaDaFaixa[] }) {
+  /* as bolinhas (Gus 12/11): o que tem hora no dia; tocar mostra o que é, logo abaixo da faixa, e tocar de novo fecha */
+  const grupos = useMemo(() => marcasDaFaixa(linha, marcas), [linha, marcas]);
+  const [sel, setSel] = useState<number | null>(null);
+  const aberto = sel != null ? grupos[sel] : null;
   const ini = linha[0]?.s ?? 0,
     fim = linha[linha.length - 1]?.s ?? 1440;
   const total = Math.max(60, fim - ini);
@@ -80,8 +86,21 @@ export function FaixaDoDia({ linha, agora }: { linha: NaLinha[]; agora: number }
         <View className="h-3 rounded-full bg-muted" />
         {turno ? <View className="absolute h-3 rounded-full bg-primary" style={{ left: pct(turno.s), width: `${(Math.min(turno.e, fim) - turno.s) / total * 100}%` }} /> : null}
         {antes ? <View className="absolute h-3 rounded-full bg-grafico-4 opacity-60" style={{ left: pct(antes.s), right: 0 }} /> : null}
+        {grupos.map((g, k) => (
+          <Pressable
+            key={`${g.s}-${k}`}
+            accessibilityRole="button"
+            accessibilityLabel={`${horaCurta(g.s)}: ${g.itens.map(x => x.t).join(', ')}`}
+            accessibilityState={{ expanded: sel === k }}
+            onPress={() => setSel(x => (x === k ? null : k))}
+            hitSlop={4}
+            className="absolute h-11 w-11 items-center justify-center"
+            style={{ left: pct(g.s), marginLeft: -22 }}>
+            <View className={cn('h-3.5 w-3.5 rounded-full border-2 border-primary', sel === k ? 'bg-primary' : 'bg-card')} />
+          </Pressable>
+        ))}
         {agora >= ini && agora <= fim ? (
-          <View className="absolute items-center" style={{ left: pct(agora), marginLeft: -5 }}>
+          <View pointerEvents="none" className="absolute items-center" style={{ left: pct(agora), marginLeft: -5 }}>
             <View className="h-2.5 w-2.5 rounded-full bg-foreground" />
             <View className="h-6 w-[3px] rounded-full bg-foreground" />
           </View>
@@ -92,6 +111,20 @@ export function FaixaDoDia({ linha, agora }: { linha: NaLinha[]; agora: number }
         <Texto estilo="detalhe" tom="suave">{horaCurta(meio)}</Texto>
         <Texto estilo="detalhe" tom="suave">{horaCurta(fim)}</Texto>
       </View>
+      {aberto ? (
+        <Pressable accessibilityRole="button" accessibilityLabel="Fechar" onPress={() => setSel(null)} className="mt-3 gap-1 rounded-[16px] bg-muted px-4 py-3 active:opacity-80">
+          {aberto.itens.map((x, k) => (
+            <View key={k} className="flex-row gap-3">
+              <Texto estilo="detalhe" tom="suave" className="w-12">
+                {horaCurta(x.s)}
+              </Texto>
+              <Texto estilo="detalhe" className="flex-1" numberOfLines={2}>
+                {x.t}
+              </Texto>
+            </View>
+          ))}
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -116,7 +149,7 @@ function BotaoComecar({ b, feitas, aoTocar }: { b: NaLinha; feitas: Set<string>;
 const textoDoBloco = (b: NaLinha | null) => (b ? (b.papel === 'turno' || b.dur ? `${horaCurta(b.s)} às ${horaCurta(b.e)}` : b.papel === 'dormir' ? `às ${horaCurta(b.s)}` : `${horaCurta(b.s)}`) : '');
 
 /* a capa do Hoje com a rotina: o dia (faixa, agora e depois) ou, à noite, a hora de dormir */
-export function CapaDaRotina({ c, tipo, aoMudar, rodape }: { c: CfgRotina; tipo: TipoDia; aoMudar: () => void; rodape?: ReactNode }) {
+export function CapaDaRotina({ c, tipo, aoMudar, rodape, marcas }: { c: CfgRotina; tipo: TipoDia; aoMudar: () => void; rodape?: ReactNode; marcas?: MarcaDaFaixa[] }) {
   const agora = useAgora();
   const hoje = hojeStr();
   const { marcar, feitasNoDia } = useGravarRotina();
@@ -202,7 +235,7 @@ export function CapaDaRotina({ c, tipo, aoMudar, rodape }: { c: CfgRotina; tipo:
         </>
       ) : (
         <>
-          <FaixaDoDia linha={linha} agora={agora} />
+          <FaixaDoDia linha={linha} agora={agora} marcas={marcas} />
           <View className="mt-4 flex-row gap-4">
             <View className="flex-1">
               <Texto estilo="rotulo" tom="suave">
@@ -256,7 +289,7 @@ export function CapaDaRotina({ c, tipo, aoMudar, rodape }: { c: CfgRotina; tipo:
 }
 
 /* "Para hoje" nos momentos do dia: os blocos da rotina (com as coisas para marcar e o que o bloco ligado mostra) e os itens do
-   dia, cada um no momento da hora dele; o que venceu e o que não tem hora ficam no momento de agora (ou no bloco "Quando der") */
+   dia, cada um no momento da hora dele; o que venceu e o que não tem hora ficam no momento de agora (ou no bloco com Tarefas sem hora) */
 export function ParaHojeNaRotina({ c, tipo, itens, linha: linhaDoItem, fim }: { c: CfgRotina; tipo: TipoDia; itens: ItemHoje[]; linha: (i: ItemHoje) => ReactNode; fim?: ReactNode }) {
   const agora = useAgora();
   const hoje = hojeStr();
@@ -356,7 +389,7 @@ export function ParaHojeNaRotina({ c, tipo, itens, linha: linhaDoItem, fim }: { 
         const bs = visiveis.filter(b => momentoDe(ms, b.s, agora) === mo.id);
         const is = itens.filter(i => !ligadas.has(i.id) && ondeVai(i) === mo.id);
         if (!bs.length && !is.length) return null;
-        /* os blocos e os itens com hora na ordem do relógio; o que não tem hora vem logo depois do "Quando der" (ou no começo de agora) */
+        /* os blocos e os itens com hora na ordem do relógio; o que não tem hora vem logo depois do bloco com Tarefas sem hora (ou no começo de agora) */
         const comHora = [
           ...bs.map(b => ({ s: b.s, el: blocoHtml(b), qd: !!b.qd })),
           ...is.filter(i => i.hora && i.estado !== 'atrasado').map(i => ({ s: minDe(i.hora)!, el: <View key={i.id} className="overflow-hidden rounded-[20px] bg-card">{linhaDoItem(i)}</View>, qd: false })),

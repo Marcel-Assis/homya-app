@@ -60,7 +60,7 @@ import { DiaEscolhido } from '@/components/hoje/DiaEscolhido';
 import { CapaDaRotina, ParaHojeNaRotina } from '@/components/rotina/NoHoje';
 import { JanelaMudarDia } from '@/components/rotina/JanelaMudarDia';
 import { useRotina } from '@/dados/rotina';
-import { tipoDoDia } from '@/dados/regras/rotina';
+import { minDe, tipoDoDia } from '@/dados/regras/rotina';
 
 /* o valor da conta na linha e no Agora: em real, ou em dólar e euro quando a conta é nessa moeda */
 const valorDaConta = (i: Extract<ItemHoje, { tipo: 'conta' }>) => (i.est ? '~' : '') + (i.moeda && MOEDAS[i.moeda] ? brl(i.valor!).replace('R$', MOEDAS[i.moeda]) : brl(i.valor!));
@@ -249,6 +249,8 @@ export default function Hoje() {
     );
 
   const resto = useMemo(() => h?.itens ?? [], [h?.itens]);
+  /* o que tem hora hoje vira bolinha na faixa do Seu dia */
+  const marcasDoDia = useMemo(() => resto.flatMap(i => { const m = minDe(i.hora); return m == null ? [] : [{ s: m, t: i.titulo }]; }), [resto]);
   /* a previsão do que falta hoje, pela média de cada tarefa, menos o cronômetro que já rodou; só quando todas têm média */
   useCronometro(); // redesenha quando o cronômetro liga, pausa ou para
   const prev = previsaoDoDia(
@@ -326,6 +328,7 @@ export default function Hoje() {
               c={rotina}
               tipo={tipoHoje}
               aoMudar={() => setMudarDia(true)}
+              marcas={marcasDoDia}
               rodape={
                 R && R.total ? (
                   <Texto estilo="detalhe" tom="suave" className="mt-3">

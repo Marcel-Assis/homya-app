@@ -89,7 +89,7 @@ module.exports = function montar({ paleta, fake, casa, carrinho, dinheiro, habit
             B('tt', 'Plantão', { papel: 'turno', h: '07:00', dur: 720 }), B('tv', 'Voltar para casa', { h: '19:00', dur: 50 }), B('tj', 'Jantar', { h: '20:00', dur: 45 }),
             B('tb', 'Antes de dormir', { papel: 'antes', antes: 45, itens: [B('i2', 'Separar o uniforme'), B('i3', 'Tomar o remédio')] }), B('td', 'Dormir', { papel: 'dormir', h: '22:30' })] },
           { id: 'folga', nome: 'Folga', icone: 'folga', blocos: [B('fa', 'Acordar', { papel: 'acordar', h: '08:00' }), B('fr', 'Treino', { h: '09:00', dur: 60, liga: { k: 'habito', id: 'hg', plano: 'semana' } }),
-            B('fq', 'Quando der', { h: '14:00', qd: true }), B('fm', 'Mercado', { h: '17:00', dur: 60, liga: { k: 'mercado' } }),
+            B('fq', 'Tarefas da casa', { h: '14:00', qd: true }), B('fm', 'Mercado', { h: '17:00', dur: 60, liga: { k: 'mercado' } }),
             B('fb', 'Antes de dormir', { papel: 'antes', antes: 45, itens: [B('i4', 'Ler 20 páginas')] }), B('fd', 'Dormir', { papel: 'dormir', h: '23:00' })] }] } }));
         const e = (id, goal_id, amount, n, o = {}) => ({ id, goal_id, user_id: uid, amount, note: null, on_day: dd(n), created_at: dd(n) + 'T10:00:00Z', ...o });
         dados.entradas = [e('w0', 'hw', 1250, 0)];

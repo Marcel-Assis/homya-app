@@ -1,6 +1,7 @@
 /* Rotina (Gus, 12/11): escala 12x36, tipos de dia, a linha do dia, a noite e os imprevistos. Hoje é quinta, 13/11/2026, dia de
    trabalho do Gus. */
 import {
+  marcasDaFaixa,
   montarRotina,
   HORARIOS_PADRAO,
   TODO_DIA,
@@ -167,4 +168,17 @@ test('um dia normal: um tipo só, "Meu dia", sem turno, e o Hoje não fala de es
   expect(alternaOsDias(c, '2026-11-12')).toBe(false);
   const e = montarRotina(ESCALAS[0], '2026-11-01', HORARIOS_PADRAO);
   expect(alternaOsDias(e, '2026-11-12')).toBe(true);
+});
+
+test('bolinhas da faixa: blocos e itens com hora, os perto viram uma só', () => {
+  const t = montarRotina(TODO_DIA, '2026-11-01', HORARIOS_PADRAO).tipos[0];
+  const linha = linhaDoDia(t);
+  const g = marcasDaFaixa(linha, [{ s: 10 * 60 + 10, t: 'Dentista' }, { s: 10 * 60 + 30, t: 'Mercado' }, { s: 19 * 60, t: 'Passear' }, { s: 3 * 60, t: 'Fora do dia' }]);
+  const tudo = g.flatMap(x => x.itens.map(i => i.t));
+  expect(tudo).toContain('Dentista');
+  expect(tudo).toContain('Passear');
+  expect(tudo).not.toContain('Fora do dia');
+  expect(tudo).not.toContain('Acordar');
+  /* o Dentista às 10h10 e o Mercado às 10h30 ficam na mesma bolinha */
+  expect(g.find(x => x.itens.some(i => i.t === 'Dentista'))!.itens.map(i => i.t)).toContain('Mercado');
 });

@@ -27,7 +27,7 @@ export type Bloco = {
   /* as coisas para marcar dentro do bloco (Tomar o remédio, Separar o uniforme) */
   itens?: Coisa[];
   liga?: Liga | null;
-  /* recebe as tarefas sem hora do dia ("Quando der") */
+  /* recebe as tarefas sem hora do dia (a chave "Tarefas sem hora" do bloco) */
   qd?: boolean;
   /* reservados para os recursos de foco (ainda sem tela; a janela do bloco os guarda como vieram): a deixa ("Depois de escovar
      os dentes"), a versão mínima do bloco, o aviso antes da troca (minutos) e a recompensa no fim */
@@ -295,7 +295,7 @@ export function tipoPronto(k: 't' | 'f', id = novoIdLocal()): TipoDia {
     id,
     nome: 'Folga',
     icone: 'folga',
-    blocos: [b('Acordar', { papel: 'acordar', h: '08:00' }), b('Quando der', { h: '10:00', qd: true }), b('Antes de dormir', { papel: 'antes', antes: 45, itens: [] }), b('Dormir', { papel: 'dormir', h: '00:00' })],
+    blocos: [b('Acordar', { papel: 'acordar', h: '08:00' }), b('Antes de dormir', { papel: 'antes', antes: 45, itens: [] }), b('Dormir', { papel: 'dormir', h: '00:00' })],
   };
 }
 /* a rotina nova de uma escala pronta: um tipo para cada letra e a escala a partir do dia de trabalho que a pessoa disse */
@@ -348,8 +348,8 @@ export function montarRotina(e: EscalaPronta, desde: string, h: Horarios, ciclo?
   let fim = minDe(h.sai) ?? 19 * 60;
   if (fim <= ini) fim += 1440;
   const [t, f] = base.tipos;
-  /* o dia normal não tem turno: é o "Meu dia", do acordar ao dormir, com o Quando der para as tarefas sem hora */
-  const normal = (x: TipoDia): TipoDia => ({ ...x, nome: 'Meu dia', icone: 'casa', blocos: [...x.blocos.filter(b => b.papel !== 'turno'), { id: novoIdLocal(), t: 'Quando der', h: '10:00', qd: true }] });
+  /* o dia normal não tem turno: é o "Meu dia", do acordar ao dormir (Gus 12/11: sem o bloco das tarefas sem hora, que confundia) */
+  const normal = (x: TipoDia): TipoDia => ({ ...x, nome: 'Meu dia', icone: 'casa', blocos: x.blocos.filter(b => b.papel !== 'turno') });
   const tipos = e.id === 'todo' ? [normal(com(t, { acordar: h.acordar, dormir: h.dormir }))] : [com(t, { acordar: h.acordar, turno: h.entra, dormir: h.dormir }, fim - ini), com(f, { acordar: h.fAcordar, dormir: h.fDormir })];
   const usados = new Set([...(base.escalas[0].ciclo ?? []), ...(base.escalas[0].semana ?? [])]);
   return { ...base, tipos: tipos.filter(x => usados.has(x.id)) };
@@ -358,4 +358,29 @@ export function montarRotina(e: EscalaPronta, desde: string, h: Horarios, ciclo?
 export function escalaComTipos(e: EscalaPronta, desde: string, t: string, f: string, ciclo?: ('t' | 'f')[]): Escala {
   const id = (k: 't' | 'f') => (k === 't' ? t : f);
   return e.semana ? { desde, nome: e.nome, semana: e.semana.map(id) } : { desde, nome: e.nome, ciclo: (ciclo ?? e.ciclo ?? []).map(id) };
+}
+
+/* ---------- as bolinhas da faixa do dia (Gus 12/11: "apontar quando há coisas pra fazer nos horários") ---------- */
+export type MarcaDaFaixa = { s: number; t: string };
+/* o que tem hora no dia, entre o acordar e o dormir: os blocos (menos acordar, dormir e o turno, que já é a barra) e os itens do Hoje
+   com hora; o que fica perto demais para o dedo (menos de `perto` do dia) vira uma bolinha só, com tudo dentro */
+export function marcasDaFaixa(linha: NaLinha[], extras: MarcaDaFaixa[], perto = 0.1): { s: number; itens: MarcaDaFaixa[] }[] {
+  if (!linha.length) return [];
+  const ini = linha[0].s,
+    fim = linha[linha.length - 1].s,
+    total = Math.max(60, fim - ini);
+  const todas = [
+    ...linha.filter(b => b.papel !== 'acordar' && b.papel !== 'dormir' && b.papel !== 'turno').map(b => ({ s: b.s, t: b.t })),
+    ...extras,
+  ]
+    /* a mesma coisa na mesma hora (o bloco Jantar e a refeição Jantar da dieta) aparece uma vez só */
+    .filter((m, k, L) => m.s >= ini && m.s <= fim && L.findIndex(x => x.s === m.s && x.t === m.t) === k)
+    .sort((a, b) => a.s - b.s);
+  const grupos: { s: number; itens: MarcaDaFaixa[] }[] = [];
+  for (const m of todas) {
+    const g = grupos[grupos.length - 1];
+    if (g && (m.s - g.itens[0].s) / total < perto) g.itens.push(m);
+    else grupos.push({ s: m.s, itens: [m] });
+  }
+  return grupos;
 }
