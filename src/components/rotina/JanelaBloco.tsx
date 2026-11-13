@@ -1,6 +1,6 @@
 /* Um bloco do dia (Gus, 12/11): o nome, a hora, quanto dura, as coisas para marcar e, se quiser, o que ele mostra do app (o treino
    com os exercícios, o estudo com as matérias, uma tarefa com os passos, o próximo passo de uma meta, a lista do mercado).
-   "Quando der" recebe as tarefas sem hora do dia. Acordar e Dormir não se excluem: são o começo e o fim do dia. */
+   A chave "Tarefas sem hora" faz o bloco receber as tarefas sem hora do dia. Acordar e Dormir não se excluem: são o começo e o fim do dia. */
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { BellRing, Clock, Hourglass, Link2, ListOrdered, Plus, X } from 'lucide-react-native';
@@ -185,7 +185,7 @@ export function JanelaBloco({ bloco, aoFechar, aoSalvar, aoExcluir }: { bloco: B
             aoAbrir={() => lin.abrir('pid')}
           />
         ) : null}
-        {!papel ? <LinhaChave titulo="Quando der: recebe as tarefas sem hora" ligado={qd} aoMudar={setQd} /> : null}
+        {!papel ? <LinhaChave titulo="Tarefas sem hora vêm para cá" ligado={qd} aoMudar={setQd} /> : null}
       </Grupo>
       {ps.length && plano === 'seq' ? (
         <Texto estilo="detalhe" tom="suave" className="-mt-2 mb-4 px-1">
