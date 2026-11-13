@@ -40,7 +40,7 @@ O X esconde por 30 dias (7 no do ícone), neste aparelho. Regras em `src/dados/r
   "Ver mais", com o gasto do carro vencido ou de hoje (o círculo abre "feita", com o valor) e os hábitos que pedem algo hoje, com o toque do dia na linha (+ copo, Fiz hoje; o hábito cuja tarefa já está no Hoje não repete). Só o que é seu: a tarefa e a conta de outra pessoa ficam fora. O círculo conclui a tarefa (`complete_task`,
   o banco dá os pontos e cria a próxima) ou paga a conta (a que varia, em outra moeda ou dividida abre antes a janela de pagar); o aviso tem
   Desfazer. A tarefa com passos mostra os passos logo abaixo dela, aqui e na lista de Tarefas, cada um com o círculo (marca na hora, com Desfazer); só os seus e os de ninguém (o passo com "Quem faz" de outra pessoa fica com ela).
-  No fim do Hoje (ou logo abaixo do Seu dia, no "Editar resumo", que também escolhe os cartões e a ordem), o **Resumo** (Gus, 02/11), um cartão por seção com o que espera você ali hoje
+  No fim do Hoje (ou logo abaixo do Seu dia, em Personalizar › Hoje, que também escolhe os cartões e a ordem), o **Resumo** (Gus, 02/11), um cartão por seção com o que espera você ali hoje
   (Tarefas, Hábitos, Compras, Dinheiro, Metas, Casa e o que pede resposta; o atrasado em vermelho). No fim, "N feitas hoje", recolhido,
   e, em pílulas, a surpresa do dia e os resumos de uma vez (`src/dados/regras/resumo-hoje.ts`, `__tests__/resumo-hoje.test.ts`).
   As regras ficam em `src/dados/regras/hoje.ts` (testadas em `__tests__/hoje.test.ts`).
@@ -450,7 +450,7 @@ o Desfazer continua no aviso. Com "reduzir movimento" ligado no aparelho, nada s
   janela da semana em Pessoal.
 - **Pausar por uns dias** (SHEETS.away do PWA, v140): Seu perfil › Ajustes. Grava `set_away` (a sequência lê `perfil.pausas`) e pausa os seus
   hábitos ativos até a data (`PausarDias` em `eu/Ajustes.tsx`, regras `novaPausa`/`pausaDeAgora` em `regras/pontos.ts`).
-- **Editar Compras** (listaedit do PWA, as mesmas chaves em `telas.compras`): no fim do Mercado, esconde o dia do mercado, a verba na
+- **Personalizar Compras** (listaedit do PWA, as mesmas chaves em `telas.compras`): em Personalizar › Compras (o "Personalizar esta tela" no fim do Mercado), esconde o dia do mercado, a verba na
   linha, a previsão e as sugestões (`BLOCOS_COMPRAS`).
 - **Código de suporte** (`eu/Suporte.tsx`): Seu perfil › Ajuda › Código de suporte (`create_support_code`, vale 24 horas).
 - **Outras listas**: repetir também a cada 15 dias.
@@ -619,3 +619,8 @@ Em Pessoal › Rotina (o atalho Rotina, a busca e o Criar levam até lá). A rot
 - **Imprevistos** (`JanelaMudarDia`, na etiqueta do dia no Hoje e em cada dia da escala): outro tipo ou Dia livre só naquele dia (`trocas`), trocar com outro dia, Atrasei (`atrasos`: o resto anda, a hora de dormir fica) e passar as tarefas para amanhã; um Desfazer só.
 - **Sem perder o passado**: trocar a escala grava uma escala nova com `desde`; os dias de antes seguem a antiga, e os tipos que saem vão para Rotinas antigas (`arq`), com tudo dentro.
 - Reservados para a fase de foco (sem tela ainda): `Coisa.min`, `Bloco.deixa`, `minimo`, `avisa` e `premio`.
+
+## Personalizar (projeto de UX, 12/11)
+- Toda seção (Hoje, Pessoal, Casa, Compras, Dinheiro) termina com "Personalizar esta tela", que abre a página da seção: blocos, atalhos, linhas e o Resumo do Hoje. A ficha Editar dos atalhos leva à mesma página.
+- Seu perfil › Ajustes › Personalizar junta a Aparência, a página de cada tela e O que você usa.
+- Nas janelas de criar (tarefa, conta, gasto, compromisso), o que nem todo mundo usa fica em "Mais opções", com o resumo do que dá para mudar e o que já foi escolhido à direita.

@@ -14,7 +14,7 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   quando a cor vai em JavaScript. Nada de cor fixa. Regra 60-30-10: a cor de destaque só no que se toca.
 - **Identidade "Suave"** (Gus 01/11, inspirada no Lóvi; substitui o estilo Ticto): fundo branco quente `#FEFCFB` (Prussian Blue `#0A1128` no escuro, Gus 01/11), itens em pílulas
   cinza-claras (`Grupo` desenha cada linha numa pílula de 20 px; `Divisoria` com o nome no meio, em maiúsculas, no lugar do título de bloco; o `Cartao` com o mesmo contorno fino da `Capa`; o círculo por fazer em cinza (`input`) e o feito cheio na cor, Gus 12/11), capa (`Capa`) num
-  cartão branco com sombra (escuro no escuro), um brilho pastel no alto de toda tela (`LuzDoAlto`, tokens `luz-1..3`), título em semi, saudação
+  cartão branco com contorno fino e sem sombra (Gus 12/11), um brilho pastel no alto de toda tela (`LuzDoAlto`, tokens `luz-1..3`), título em semi, saudação
   com o nome na cor de destaque (`text-nome`) e a semana logo abaixo no Hoje. Fonte Hanken Grotesk (peso pela família: `font-leve`…`font-forte`,
   nunca `font-bold`), botão em pílula. Sem degradê: botão, + do menu, anel, barra, fatia e ícone da aba aberta em cor lisa (`degradeDe` devolve
   a mesma cor duas vezes; `FioDoAlto` não desenha nada). Gus 01/11: "esse degradê tá muito feio".
@@ -38,6 +38,9 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
 - **Escolhas de uma janela em linhas** (Gus 22/10), como nos Ajustes do iPhone: Dia, Hora, Repete, Quem vê, Quem faz… são `Escolha` (`ui/Lista.tsx`)
   dentro de um `Grupo`, com o valor à direita; o toque abre as opções ali mesmo, com o ✓, e `useAberta` deixa uma aberta por vez. Dia e hora juntos:
   `LinhasDiaHora` (`casa/Quando.tsx`). Fichas ficam para escolher várias (dias da semana, a ordem da vez) e para atalhos de um toque.
+- **Janela em dois níveis** (projeto de UX, Gus 12/11): à vista só o essencial (o quê, quanto, quando); o resto mora em `MaisOpcoes` (`ui/MaisOpcoes.tsx`),
+  uma linha com o resumo do que dá para mudar e, à direita, o que já foi escolhido fora do padrão; abre ali mesmo e começa aberta ao mudar um item.
+  Hoje: Nova tarefa, Nova conta, Novo gasto e Novo compromisso. Opção nova que nem todo mundo usa entra dentro dela, nunca à vista.
 - **Aparência** (Gus 01/11): o tema (Automático, Claro ou Escuro), a cor de destaque (`EscolherPaleta`) e as Cores do Plus; o daltonismo segue desligado (`TemaProvider`).
 - **Um tema só** (Gus 01/11): Pôr do sol e Noite calma saíram. A pessoa troca só a cor de destaque (`PALETAS`), e `coresDe` refaz o app
   inteiro na família dela (`FAMILIAS`, a receita do Índigo, que o Gus aprovou): a de destaque no botão, no +, na aba aberta, no nome do alto, nas
@@ -83,8 +86,8 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   vídeo; web e dependente não têm vídeo (`modoDoPremio`, `regras/premios.ts`). Vídeo nunca dá pontos.
 - **Espaço** (curadoria 01/11, Gus): régua 4 · 8 · 12 · 16 · 24 · 32 (dentro da linha · entre pílulas e título→conteúdo · cartões e
   controles empilhados · margem e título da tela→1º bloco · entre blocos · antes do raro). Título de bloco é sempre a `Divisoria`, com a ação
-  à direita (`acao`: texto, ou `icone`); a `Capa` leva o `rotulo` em maiúsculas. `Grupo` só de `Linha`/`LinhaChave`/`Escolha` vira um cartão
-  com fio (`junto`, automático); pílulas soltas só para o que se marca. Toda tela tem a barra fina de 44 pt ao rolar (`Tela`, nome em
+  à direita (`acao`: texto, ou `icone`); a `Capa` leva o `rotulo` em maiúsculas. `Grupo` com mais de uma linha vira um cartão
+  com fio (Gus 12/11; `junto` força com uma linha só); pílulas soltas só para o que se marca. Toda tela tem a barra fina de 44 pt ao rolar (`Tela`, nome em
   `tituloBarra` quando difere do título), translúcida com desfoque e fio fino, como a do iPhone; na web, a barra de status do celular segue o tema do app (`corDaBarraDoSistema`). Linha "Novo X" só com a lista vazia. Página de acompanhar entra em `SEM_MAIS` (o + cobria o valor
   à direita). Tela que passa de duas rolagens ganha página: Casa › Na casa (`/casa/atividade`), Casa › Quem mora (`/casa/moradores`),
   Compras › Mercado da casa (`/compras/mercado-da-casa`); a Aparência mora em Ajustes e Minhas casas no alto do Seu perfil.
@@ -93,6 +96,9 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   aparelho" (os blocos de teste do Google) e "Liberar tudo" (Gus 01/11: todas as bordas, títulos e enfeites da casa; `tudo` em `CtxPerfil` e
   `Liberados`; o banco deixa por `private.enfeites_livres`, v167, separado de `app_admins`). Chave nova do admin: um `chaveDoAdmin` ali.
 - **Rotina** (Gus 12/11): a escala e os tipos de dia moram num `goals` de kind `rotina` (Só eu, `cfg` até 16 KB, v178) e ficam fora das listas de hábitos (`FORA` em `habitos/base.ts`; lista nova de `goals`: tire o kind `rotina`). Trocar a escala nunca reescreve o passado (escala nova com `desde`, tipo que sai vai para `arq`); imprevisto muda só um dia (`trocas`, `atrasos`). Bloco que mostra algo do app: um caso em `conteudoDaLiga` (`regras/rotinaLigas.ts`).
+- **Uma porta só para personalizar** (projeto de UX, Gus 12/11): toda seção termina com "Personalizar esta tela" (`PersonalizarTela`, `comum/Personalizar.tsx`),
+  que abre `/eu/personalizar/[secao]`; Seu perfil › Ajustes › Personalizar junta a Aparência, cada tela e O que você usa. Nada de "Editar" solto numa
+  tela nem janela de editar: seção nova que a pessoa ajusta = uma entrada em `SECOES_PERSONALIZAR` e o conteúdo em `[secao].tsx`.
 - **Use as peças de `src/components/ui`** antes de criar outra; peça nova entra lá e no `index.ts`.
 - **Um caminho para criar por tela** (curadoria 01/11, Gus): tela com o campo de anotar no alto (Compras, outra lista, Para assistir) e o Seu
   perfil com os ajustes ficam sem o + flutuante (`SEM_MAIS` em `MenuBrilho.tsx`); o + abre o Criar com os blocos da seção onde a pessoa
@@ -131,13 +137,13 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
 - **Fichas numa linha só** (Gus 02/11): toda fileira de fichas (`Fichas`, `FiltroFichas`, `Atalhos`) rola para o lado, de borda a borda, e nada cai para a linha de baixo (a pílula que sobrava sozinha embaixo parecia quebrada). Não há mais o `rolar`: é sempre assim.
 - **Atalhos** (`Atalhos`, `ui/Fichas.tsx`): o que se abre de vez em quando numa seção (Análises, Extrato, Plano no Dinheiro) vira uma
   fileira de fichas com ícone logo abaixo do resumo, no lugar de linhas de menu no fim. Ficha dentro de uma pílula do `Grupo`: `Fichas sobreCartao`.
-  A fileira é editável (Gus 02/11, como a da Casa): `AtalhosEditaveis` (`components/comum`) com a ficha "Editar" no fim, quais aparecem e a ordem
-  por pessoa; seção nova = uma `Secao` em `regras/atalhos.ts` (prefixo próprio na tela "hoje" de `set_tela`, que só aceita hoje, casa e compras).
+  A fileira é editável (Gus 02/11, como a da Casa): `AtalhosEditaveis` (`components/comum`) com a ficha "Editar" no fim, que abre Personalizar da seção; quais aparecem e a ordem
+  por pessoa (`EscolherAtalhosDaSecao`); ficha só com contorno, sem fundo (Gus 12/11); seção nova = uma `Secao` em `regras/atalhos.ts` (prefixo próprio na tela "hoje" de `set_tela`, que só aceita hoje, casa e compras).
   Linha que só leva a outra página vira ficha, não linha da seção.
 - Layout ou navegação novos: prints antes, e aplica só com o ok do Marcel ou do Gus. Cada tela passa pelas 10 heurísticas de Nielsen.
 - **Pedir avaliação nas lojas** (Gus 01/11): só a janela de estrelas do sistema (`expo-store-review`), num momento bom (depois de marcar uma tarefa feita) e pelas regras de `regras/avaliar.ts`; nunca uma janela própria antes ("Gostou do app?"), nunca em troca de pontos ou prêmios (as lojas proíbem). Momento novo de pedir: chame `tarefaFeita` ou uma função irmã em `dados/avaliar.ts`, que respeita os mesmos limites.
 - **O Resumo do Hoje** (Gus 02/11): um `Cartao` por seção (`ResumoDoHoje`, texto em `regras/resumo-hoje.ts`) com o que espera a pessoa ali hoje
-  (o que pede atenção no detalhe, em vermelho), no fim do Hoje por padrão (Gus 02/11; no alto, pelo Editar); "Editar resumo" no pé escolhe quais cartões, a ordem
+  (o que pede atenção no detalhe, em vermelho), no fim do Hoje por padrão (Gus 02/11); Personalizar › Hoje (`EscolherResumo`) escolhe quais cartões, a ordem
   (`CARTOES_DO_HOJE`, prefixo `r_` na tela "hoje") e no alto ou no fim (`resumoalto`). No fim do Hoje, as pílulas (`PilulasDoHoje`: a surpresa e
   os resumos de uma vez). Seção nova que espera algo no dia: um cartão ali; aviso de uma vez: uma pílula. Nunca um bloco novo no Hoje.
 - **Seu perfil pela foto** (Gus 30/10): o perfil, os ajustes, a aparência, a ajuda e a conta moram em Seu perfil (`/voce`), que abre pela

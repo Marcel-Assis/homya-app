@@ -328,5 +328,3 @@ export function QuemVe({
   );
 }
 
-/* as linhas que formam um menu (o Grupo as junta num cartão só) */
-const LINHAS_DE_MENU = new Set<unknown>([Linha, LinhaChave, Escolha]);
