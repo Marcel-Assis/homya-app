@@ -20,7 +20,6 @@ import { emDia, progresso, rotuloDoAnel } from '@/dados/regras/habitos/progresso
 import { ICONE_HUMOR, IconeHabito } from './IconeHabito';
 import { CartaoNotas } from './CartaoNotas';
 import { CartaoTarefas } from './CartaoTarefas';
-import { CartaoMetas } from './CartaoMetas';
 import { ConstanciaNaCapa } from './Constancia';
 import { brl, somarDias } from '@/lib/datas';
 import { cn } from '@/lib/cn';
@@ -43,8 +42,6 @@ export function PainelEu({ ativos, c, aoAbrir, aoRespirar, aoLutar, abaixoDaCapa
       <Cartoes>
         <CartaoNotas cor={COR_CARTAO[0]} />
         <CartaoTarefas cor={COR_CARTAO[1]} />
-        {/* a sua meta mais perto do prazo (Gus 02/11) */}
-        <CartaoMetas cor={COR_CARTAO[2]} largo={!ativos.length} />
           {/* todo hábito tem o seu cartão (Gus 02/11: a corrida só aparecia no anel de Mover e parecia que não tinha sido criada);
               o anel continua abrindo o primeiro de Mover e o sono */}
           {ativos.map((g, i, xs) => (

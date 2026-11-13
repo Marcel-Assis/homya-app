@@ -1,4 +1,4 @@
-/* O menu de baixo (MenuBrilho): Metas, Eu, Hoje no meio (a página inicial), Casa e Dinheiro, com os ícones próprios, e o + flutuante à direita. Compras abre pela Casa.
+/* O menu de baixo (MenuBrilho): Rotina, Pessoal, Hoje no meio (a página inicial), Casa e Dinheiro, com os ícones próprios, e o + flutuante à direita. Compras abre pela Casa.
    As outras rotas são páginas dedicadas: o menu guarda o histórico, e o voltar delas recua pelo caminho que a pessoa fez.
    Trocar de aba é um fade curto (sem nada, com "reduzir movimento" ligado).
    Os dados da casa aberta, o Anotar (o +), a janela do sino, os avisos tocados e os widgets da tela inicial valem para todas as abas. */
@@ -33,7 +33,10 @@ export default function Abas() {
           <Tabs backBehavior="history" tabBar={p => <MenuBrilho {...p} />} screenOptions={{ headerShown: false, animation: menos ? 'none' : 'fade', sceneStyle: { backgroundColor: cores.background } }}>
             <Tabs.Screen name="index" options={{ title: 'Hoje' }} />
             <Tabs.Screen name="eu" options={{ title: 'Pessoal' }} />
-            <Tabs.Screen name="metas" options={{ title: 'Metas' }} />
+            <Tabs.Screen name="rotina" options={{ title: 'Rotina' }} />
+            <Tabs.Screen name="metas" options={{ title: 'Rotina' }} />
+            <Tabs.Screen name="rotina" options={{ title: 'Rotina' }} />
+            <Tabs.Screen name="metas" options={{ title: 'Rotina' }} />
             <Tabs.Screen name="casa" options={{ title: 'Casa' }} />
             <Tabs.Screen name="dinheiro" options={{ title: 'Dinheiro' }} />
             <Tabs.Screen name="compras" options={{ title: 'Compras' }} />
@@ -44,7 +47,6 @@ export default function Abas() {
             <Tabs.Screen name="plano" options={{ title: 'Plano do mês' }} />
             <Tabs.Screen name="carro" options={{ title: 'Carro' }} />
             <Tabs.Screen name="hoje/editar" options={{ title: 'Editar Hoje' }} />
-            <Tabs.Screen name="meta/[id]" options={{ title: 'Meta' }} />
             <Tabs.Screen name="projeto/[id]" options={{ title: 'Projeto' }} />
             <Tabs.Screen name="comodo/[id]" options={{ title: 'Cômodo' }} />
             {/* as páginas de Dinheiro (as de um item trocam de item pelo endereço: porItem, em src/lib/porItem.tsx, monta de novo; nada de getId) */}
@@ -74,7 +76,7 @@ export default function Abas() {
             <Tabs.Screen name="eu/perfil/bordas" options={{ title: 'Bordas' }} />
             <Tabs.Screen name="eu/plus" options={{ title: 'Homya Plus' }} />
             <Tabs.Screen name="eu/rotina/index" options={{ title: 'Rotina' }} />
-            <Tabs.Screen name="eu/rotina/[tipo]" options={{ title: 'Tipo de dia' }} />
+            <Tabs.Screen name="rotina/[tipo]" options={{ title: 'Tipo de dia' }} />
             <Tabs.Screen name="eu/recompensas" options={{ title: 'Recompensas' }} />
             <Tabs.Screen name="eu/moedas" options={{ title: 'Como ganhar moedas' }} />
             <Tabs.Screen name="eu/beneficios" options={{ title: 'Benefícios' }} />

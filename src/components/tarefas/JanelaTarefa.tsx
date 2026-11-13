@@ -32,7 +32,6 @@ import { acabou, continuar, iniciar, minutosDe, parar, pausar, segundosNaTarefa,
 import { useCasa } from '@/dados/casa';
 import { useCompras } from '@/dados/compras';
 import { useDados } from '@/dados/dados';
-import { saiuDasMetas } from '@/dados/regras/metas';
 import { novoId } from '@/dados/fila';
 import { comodosDe, podeProporTirar, votoDaTarefa } from '@/dados/regras/casa';
 import { textoVenceu, venceu, type Passo, type Tarefa } from '@/dados/regras/hoje';
@@ -62,7 +61,6 @@ import { JanelaPlanos } from '@/components/eu/Planos';
 import { useJanelaPlanos, useTravas } from '@/components/eu/Plus';
 import { usePerfil } from '@/dados/perfil';
 import { fraseDoLimite } from '@/dados/regras/planos';
-import { FazParteDe } from '@/components/metas/FazParteDe';
 import { DoHabito } from './DoHabito';
 import { irmasNaAgenda } from '@/dados/regras/habitos/agenda';
 import { AbrirOProjeto } from './Etapa';
@@ -244,8 +242,6 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
         </View>
       </View>
       {t ? <DoHabito t={t} /> : null}
-      {/* a tarefa que uma meta usa diz de qual, como o hábito, o projeto, o objetivo e a conta (curadoria 01/11) */}
-      {t ? <FazParteDe id={t.id} aoSair={fechar} /> : null}
       {t ? <AbrirOProjeto titulo={t.title} aoSair={fechar} /> : null}
 
       {/* quando, quem e onde em linhas, como nos Ajustes do iPhone (Gus 22/10): o valor à direita, as opções abrem ali mesmo */}
@@ -641,7 +637,7 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
             className="mt-2"
             onPress={() => {
               aoFechar();
-              aviso(`${t.title} excluída${saiuDasMetas(t.id, dados.habitos)}`, { desfazer: excluir(t) });
+              aviso(`${t.title} excluída`, { desfazer: excluir(t) });
             }}
           />
         </>

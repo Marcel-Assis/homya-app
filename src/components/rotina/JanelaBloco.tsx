@@ -1,5 +1,5 @@
 /* Um bloco do dia (Gus, 12/11): o nome, a hora, quanto dura, as coisas para marcar e, se quiser, o que ele mostra do app (o treino
-   com os exercícios, o estudo com as matérias, uma tarefa com os passos, o próximo passo de uma meta, a lista do mercado).
+   com os exercícios, o estudo com as matérias, uma tarefa com os passos, a lista do mercado).
    A chave "Tarefas sem hora" faz o bloco receber as tarefas sem hora do dia. Acordar e Dormir não se excluem: são o começo e o fim do dia. */
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -7,7 +7,6 @@ import { BellRing, Clock, Hourglass, Link2, ListOrdered, Plus, X } from 'lucide-
 
 import { Botao, Campo, Escolha, Fichas, Grupo, Icone, Janela, LinhaChave, SetaQueGira, Texto, useAberta } from '@/components/ui';
 import { useDados } from '@/dados/dados';
-import { useMetas } from '@/dados/metas';
 import { ehHabito } from '@/dados/regras/habitos/base';
 import { planos } from '@/dados/regras/habitos/treino';
 import { TIPOS } from '@/dados/regras/habitos/tipos';
@@ -25,7 +24,6 @@ const chaveDaLiga = (l?: Liga | null) => (!l ? '' : l.k === 'mercado' ? 'mercado
 
 export function JanelaBloco({ bloco, aoFechar, aoSalvar, aoExcluir }: { bloco: Bloco | 'novo' | null; aoFechar: () => void; aoSalvar: (b: Bloco) => void; aoExcluir: (b: Bloco) => void }) {
   const { dados, eu } = useDados();
-  const { metas } = useMetas();
   const lin = useAberta();
   const novo = bloco === 'novo';
   const b0: Bloco | null = bloco === 'novo' ? null : bloco;
@@ -76,7 +74,6 @@ export function JanelaBloco({ bloco, aoFechar, aoSalvar, aoExcluir }: { bloco: B
   const opcoesLiga: [string, string][] = [
     ['', 'Nada'],
     ...meusHabitos.map(g => [`h:${g.id}`, (TIPOS[g.kind]?.l ?? 'Hábito') === g.title ? g.title : `${TIPOS[g.kind]?.l ?? 'Hábito'}: ${g.title}`] as [string, string]),
-    ...metas.filter(m => m.created_by === eu || !m.private).map(m => [`m:${m.id}`, `Meta: ${m.title}`] as [string, string]),
     ['mercado', 'Lista do mercado'],
     ...minhasTarefas.map(x => [`t:${x.id}`, `Tarefa: ${x.title}`] as [string, string]),
   ];
@@ -106,7 +103,7 @@ export function JanelaBloco({ bloco, aoFechar, aoSalvar, aoExcluir }: { bloco: B
       ? null
       : liga === 'mercado'
         ? { k: 'mercado' }
-        : { k: liga[0] === 'h' ? 'habito' : liga[0] === 'm' ? 'meta' : 'tarefa', id: liga.slice(2), ...(ps.length ? { plano, ...(plano === 'fixo' ? { pid: pid || ps[0].id } : {}) } : {}) };
+        : { k: liga[0] === 'h' ? 'habito' : 'tarefa', id: liga.slice(2), ...(ps.length ? { plano, ...(plano === 'fixo' ? { pid: pid || ps[0].id } : {}) } : {}) };
     const extra = nova.trim() ? [{ id: novoIdLocal(), t: nova.trim().slice(0, 60) }] : [];
     const b: Bloco = {
       ...(b0 ?? { id: novoIdLocal() }),

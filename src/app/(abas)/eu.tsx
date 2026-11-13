@@ -19,7 +19,6 @@ import { JanelaIdeias, formDe as formDaIdeia } from '@/components/eu/JanelaIdeia
 import { LinhaHabito } from '@/components/eu/LinhaHabito';
 import { CartaoNotas } from '@/components/eu/CartaoNotas';
 import { CartaoTarefas } from '@/components/eu/CartaoTarefas';
-import { CartaoMetas } from '@/components/eu/CartaoMetas';
 import { CartaoNovo, Cartoes } from '@/components/ui';
 import { PainelEu } from '@/components/eu/PainelEu';
 import { Luta } from '@/components/eu/Luta';
@@ -35,9 +34,6 @@ import { useSessao } from '@/dados/sessao';
 import { usePerfil } from '@/dados/perfil';
 import { PLAN_NAME } from '@/dados/regras/planos';
 import { minhasListas } from '@/dados/regras/compras';
-import { useRotina } from '@/dados/rotina';
-import { tipoDoDia } from '@/dados/regras/rotina';
-import { hojeStr } from '@/lib/datas';
 import { PersonalizarTela } from '@/components/comum/Personalizar';
 
 
@@ -47,8 +43,6 @@ export default function Eu() {
   const { dados, eu } = useDados();
   const { ctx } = useHabitos();
   const { plano, cheio, ocultos } = usePerfil();
-  const { cfg: rotina } = useRotina();
-  const tipoHoje = rotina ? tipoDoDia(rotina, hojeStr()) : null;
   const [janela, setJanela] = useState<'' | 'ideias' | 'respirar'>('');
   const [planos, setPlanos] = useState<string | null>(null);
   const [habito, setHabito] = useState<AlvoHabito>(null);
@@ -106,15 +100,13 @@ export default function Eu() {
           icones={ICONES_DO_PESSOAL}
           personalizar="/eu/personalizar/eu"
           valores={{
-            rotina: rotina ? (tipoHoje?.nome ?? undefined) : 'Montar',
             semana: nota ? NOTAS_SEMANA[nota.rating]?.[1] : undefined,
             mes: mes ? mes.split(' · ')[0] : undefined,
             listas: faltaListas ? String(faltaListas) : undefined,
             passados: passados ? String(passados) : undefined,
           }}
           aoTocar={k => {
-            if (k === 'rotina') router.navigate('/eu/rotina');
-            else if (k === 'semana') router.navigate('/eu/semana');
+            if (k === 'semana') router.navigate('/eu/semana');
             else if (k === 'mes') router.navigate({ pathname: '/eu/semana', params: { periodo: 'mes' } });
             else if (k === 'listas') router.navigate('/eu/listas');
             else if (k === 'ideias') setJanela('ideias');
@@ -122,7 +114,6 @@ export default function Eu() {
             else if (k === 'passados') setPassado(!passado);
             else if (k === 'notas') router.navigate('/notas');
             else if (k === 'tarefas') router.navigate('/tarefas');
-            else if (k === 'metas') router.navigate('/metas');
             else if (k === 'novohabito') novo();
           }}
         />
@@ -168,7 +159,6 @@ export default function Eu() {
         <Cartoes>
           <CartaoNotas cor="grafico-1" />
           <CartaoTarefas cor="grafico-2" />
-          <CartaoMetas cor="grafico-3" largo />
           {A ? <CartaoNovo titulo="Adicionar hábito" aoTocar={() => novo()} largo /> : null}
         </Cartoes>
       ) : null}

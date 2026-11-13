@@ -41,7 +41,7 @@ O X esconde por 30 dias (7 no do ícone), neste aparelho. Regras em `src/dados/r
   o banco dá os pontos e cria a próxima) ou paga a conta (a que varia, em outra moeda ou dividida abre antes a janela de pagar); o aviso tem
   Desfazer. A tarefa com passos mostra os passos logo abaixo dela, aqui e na lista de Tarefas, cada um com o círculo (marca na hora, com Desfazer); só os seus e os de ninguém (o passo com "Quem faz" de outra pessoa fica com ela).
   No fim do Hoje (ou logo abaixo do Seu dia, em Personalizar › Hoje, que também escolhe os cartões e a ordem), o **Resumo** (Gus, 02/11), um cartão por seção com o que espera você ali hoje
-  (Tarefas, Hábitos, Compras, Dinheiro, Metas, Casa e o que pede resposta; o atrasado em vermelho). No fim, "N feitas hoje", recolhido,
+  (Tarefas, Hábitos, Compras, Dinheiro, Casa e o que pede resposta; o atrasado em vermelho). No fim, "N feitas hoje", recolhido,
   e, em pílulas, a surpresa do dia e os resumos de uma vez (`src/dados/regras/resumo-hoje.ts`, `__tests__/resumo-hoje.test.ts`).
   As regras ficam em `src/dados/regras/hoje.ts` (testadas em `__tests__/hoje.test.ts`).
 - **Anotar** (o + do menu): "leite, luz dia 10, lixo terça" vira compra, conta, compromisso e tarefa; "padaria 12,50" vira
@@ -326,7 +326,7 @@ Próximo à vista, o passo no alto: "Pessoal · 1 de 3", e o X). Cada passo traz
 seção ("Criar o primeiro hábito", "Adicionar a primeira conta", "Convidar quem mora com você") ou "Agora não".
 Aparece uma vez só: a chave (`pveu`, `pvcasa`, `pvdin`, `pvcompras`) vai para a conta (`perfil.guias`, a mesma lista das dicas,
 que o banco limita a 100 por pessoa, e fica também no aparelho) e é marcada assim que a janela abre, não só ao fechar.
-Rever: o ? no alto da seção (`ajuda` da `Tela`, `useComoFunciona`) ou Seu perfil › Ajuda › Como funciona cada seção. Metas segue igual, com o ? também.
+Rever: o ? no alto da seção (`ajuda` da `Tela`, `useComoFunciona`) ou Seu perfil › Ajuda › Como funciona cada seção.
 A peça é `Previa`/`usePrevia` (`src/components/ui/Previa.tsx`); as páginas moram em `src/components/previas/Previas.tsx`
 (seção nova: uma entrada em `PREVIAS`). O Hoje fica de fora (as boas-vindas já cobrem). Testes: `__tests__/previas.test.tsx`.
 
@@ -468,37 +468,10 @@ o Desfazer continua no aviso. Com "reduzir movimento" ligado no aparelho, nada s
   vira sugestão de conta (`regras/assinaturas.ts`); "Não é" esconde neste aparelho.
 - **Limites do mês** (YNAB): com o Plano feito, Dinheiro mostra quanto ainda dá em cada tipo, e o Novo gasto diz "ainda dá R$ X".
 
-## Metas (30/10)
-- **Metas**, à esquerda no menu de baixo (o Hoje ficou no meio e continua sendo a página inicial): uma meta grande ("Morar fora",
-  "Chegar ao peso ideal") feita de partes. Cada parte usa algo que você já tem no Homya (um hábito, um projeto, um objetivo de
-  juntar dinheiro) ou cria o novo na aba dele; um marco ("Passaporte") mora só na meta. O que você registra em qualquer aba soma na meta.
-- **Modelos** por área da vida (Saúde, Mente, Finanças, Carreira, Aprendizado, Relações, Casa, Lazer), com 3 sugeridos pelo que você
-  já usa. No modelo dá para ligar ou desligar cada parte e adicionar parte (primeiro o tipo: dinheiro, tarefa, projeto, marco, um
-  hábito pronto ou do seu jeito). "Do meu jeito" começa sem partes.
-- **A página da parte** (curadoria 31/10): no alto, "Na meta" (o que ela usa, como conta, com as medidas do assunto, e o alvo com a
-  unidade já escrita, como "Chegar a correr (km)"); embaixo, o formulário completo do tipo, o mesmo da aba dele (o Parar de… com os
-  dias e o quanto gastava, o objetivo com o "Guardar todo mês", a tarefa com dia, hora, repete e passos, as etapas do projeto). Tudo
-  é criado junto ao tocar em "Criar meta", com um Desfazer só. Duas partes do mesmo hábito pronto (Dias sem e O que sobrou no bolso,
-  Treino e Carga máxima) usam um hábito só. O bolso é o quanto gastava por dia vezes os dias sem.
-- **A trilha** (Gus, 31/10): a meta é um passo a passo. Cada passo (`cfg.passos`, em ordem) junta o que leva até ele: tarefas,
-  contas a pagar, hábitos, objetivos de Dinheiro, projetos e marcos (cada parte diz o passo dela em `passo`). O passo é a média dos
-  itens dele (sem itens, a pessoa marca); a meta é a média dos passos. "Você está aqui" fica no primeiro passo que falta, com os
-  itens dele à vista; o passo feito antes de um que vem antes fica com o ✓ e "Feito antes da hora", e o caminho só fica verde até
-  o primeiro que falta. Tocar num passo abre a página dele (adicionar item, marcar, tirar o passo); em Editar, a ordem dos passos se
-  arrasta e cada item escolhe o passo. Os modelos já vêm em passos (`PASSOS_DO_MODELO`); a meta antiga, sem passos, mostra cada
-  parte como um passo.
-- **Página da meta** (31/10, ideias do Strides, do YNAB e do Griply): a capa com o %, a barra com o traço de onde deveria estar hoje
-  (o ideal é uma reta do dia em que a meta nasceu até a data), o estado em palavras (Adiantada, No ritmo, Atrás do ritmo em amarelo,
-  Concluída) e "Como chegamos a X%", que abre a conta parte por parte. Trilha e Ritmo (por parte; o gráfico semana a semana, a
-  comparação com o ideal e a previsão de chegada são do Plus). Cada item mostra o passo até a data ("3 dias por semana", "R$ 420
-  por mês") e o traço do ritmo na barra, e tem "Vale na meta": Mais importante (2×), Normal ou Menos importante (½).
-- **Prévia e criação em páginas** (Gus, 31/10): na primeira vez que a pessoa abre Metas, a janela "Como funciona" mostra uma meta de
-  exemplo (chave de dica `previametas`); ela volta pela linha "Como funciona uma meta". Criar é sempre em 5 páginas, como as
-  boas-vindas: o nome (com 3 modelos sugeridos e Todos os modelos; o modelo preenche as próximas), até quando (3, 6, 12, 24 meses,
-  sem data ou "Escolher a data", escrita como 15/07/2027, `lerDataFinal`), os passos em ordem, o que leva a cada passo e a revisão
-  com a trilha desenhada (`TrilhaDesenho`). Com passos, a meta pode nascer sem itens.
-- **Lista de metas**: cada cartão com o anel, a data, o estado e o passo de agora ("Passo 2 de 5: Pegar o ritmo"). "Nova meta" abre a criação em páginas. Editar muda o
-  nome, a data, quem vê, o porquê e as partes; tirar uma parte ou excluir a meta não apaga o que ela usa.
+## Metas (30/10, saiu em 13/11)
+- **Metas saiu do app** (Gus, 13/11): em duas semanas ninguém tinha criado uma meta. A Rotina ficou no lugar dela, à esquerda no menu de baixo.
+  O que era meta mora no assunto: algo grande em etapas é um projeto (Tarefas › Mais › Projetos), dinheiro é um objetivo (Dinheiro › Plano),
+  o que se repete é um hábito (Pessoal). Na Ajuda, "Onde foram parar as Metas?" diz isso. As linhas `goals` de kind 'meta' ficam no banco, fora das telas.
 - **O + flutuante** abre o Criar: o campo de escrever e todas as opções num toque (Organizar, Você, Dinheiro, Planejar). Some ao rolar
   para baixo e volta ao subir.
 - Banco: o tipo 'meta' em `goals` vem da migração v162 do `casa-em-dia`.
@@ -615,9 +588,9 @@ são as do banco copiado do PWA. O endereço e a chave pública vêm de `/config
   (`conferirBanco`) se lança num toque como gasto ou entrada "Diferença com o banco", no bolso da vista (Casa ou Pessoal), com Desfazer.
 
 ## Rotina: a escala e o dia do acordar ao dormir (12/11)
-Em Pessoal › Rotina (o atalho Rotina, a busca e o Criar levam até lá). A rotina é um `goals` de kind `rotina` (Só eu, v178) com tudo em `cfg` (`src/dados/regras/rotina.ts`); as coisas marcadas no dia são `goal_entries` (nota = a coisa, `info.b` = o bloco).
+Na aba Rotina, no menu de baixo (desde 13/11, no lugar de Metas; a busca, o Criar e a capa Seu dia do Hoje também levam até lá). No alto, os próximos 14 dias: tocar num dia mostra logo abaixo esse dia inteiro, do acordar ao dormir, com o que o app já pôs nele (compromisso e tarefa com hora no bloco da hora) e "Mudar este dia". A rotina é um `goals` de kind `rotina` (Só eu, v178) com tudo em `cfg` (`src/dados/regras/rotina.ts`); as coisas marcadas no dia são `goal_entries` (nota = a coisa, `info.b` = o bloco).
 - **Montar a rotina** (`MontarRotina`, em etapas): primeiro "Um dia normal" (um tipo só, "Meu dia", do acordar ao dormir, sem trabalho); para quem alterna dias, as escalas (12x36, 24x48, 6x1, 5x2 ou a sua), quando começa e os horários de cada tipo. No Hoje não há selo de tipo nem de escala: só o "Mudar".
-- **Tipos de dia** (`/eu/rotina/[tipo]`): a linha do tempo com os blocos (Acordar, o turno, Antes de dormir, Dormir e os que a pessoa põe). Cada bloco tem hora, quanto dura, coisas para marcar e pode mostrar algo do app (`rotinaLigas.ts`: o treino com os exercícios do dia, o estudo com a matéria, uma tarefa com os passos, o próximo passo de uma meta, a lista do mercado). A chave "Tarefas sem hora vêm para cá" junta nesse bloco as tarefas sem horário; sem ela, ficam no momento de agora.
+- **Tipos de dia** (`/rotina/[tipo]`): a linha do tempo com os blocos (Acordar, o turno, Antes de dormir, Dormir e os que a pessoa põe). Cada bloco tem hora, quanto dura, coisas para marcar e pode mostrar algo do app (`rotinaLigas.ts`: o treino com os exercícios do dia, o estudo com a matéria, uma tarefa com os passos, o próximo passo de uma meta, a lista do mercado). A chave "Tarefas sem hora vêm para cá" junta nesse bloco as tarefas sem horário; sem ela, ficam no momento de agora.
 - **No Hoje**: com rotina, a capa mostra o agora e o depois e, à noite, a hora de dormir, o Antes de dormir e o amanhã (`CapaDaRotina`); o Para hoje fica por momento do dia (`ParaHojeNaRotina`).
 - **Imprevistos** (`JanelaMudarDia`, na etiqueta do dia no Hoje e em cada dia da escala): outro tipo ou Dia livre só naquele dia (`trocas`), trocar com outro dia, Atrasei (`atrasos`: o resto anda, a hora de dormir fica) e passar as tarefas para amanhã; um Desfazer só.
 - **Com foco (TDAH, Gus 12/11)**: cada coisa do bloco pode ter minutos (`Coisa.min`); o bloco de agora ganha "Começar" no Hoje e abre um passo por vez, com o tempo esvaziando (`FazerBloco`, regras em `regras/rotinaFoco.ts`). Em Mais opções do bloco: começa depois de (a deixa), avisar antes, o mínimo para o Dia difícil e a recompensa no fim. O Dia difícil é o id `dificil` em `trocas`: o dia segue o tipo da escala só com os mínimos (`tipoDificil`). O aviso antes ainda não toca.

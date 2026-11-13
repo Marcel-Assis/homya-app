@@ -4,13 +4,11 @@
    seção, no fim ou, no Editar, no alto) e as pílulas (a surpresa e os resumos de uma vez); depois das 20h, o Amanhã; o Próximo
    passo; e o Editar. Só o que é seu. */
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { useMetas } from '@/dados/metas';
-import { metaNoHoje } from '@/dados/regras/metas';
 import { Pressable, ScrollView, View } from 'react-native';
 import { cn } from '@/lib/cn';
 import { COR_DO_ASSUNTO } from '@/tema/tokens';
 import { useRouter } from 'expo-router';
-import { CalendarDays, Check, Film, Flag, Wallet } from 'lucide-react-native';
+import { CalendarDays, Check, Film, Wallet } from 'lucide-react-native';
 
 import { useAbrirAnotar } from '@/components/Anotar';
 import { LinhaPedido } from '@/components/casa/Pedido';
@@ -271,23 +269,6 @@ export default function Hoje() {
   /* a última atrasada que aparece na lista: a linha de mover vem logo abaixo dela */
   const ultimaAtrasada = [...(verMais ? resto : vis)].reverse().find(i => i.tipo === 'tarefa' && atrasadas.some(t => t.id === i.id))?.id;
   const passoNoAlto = resto.length <= 3;
-  /* a meta mais atrás do ritmo, com a próxima ação, no fim de "Para hoje" (fora quando a ação já está na lista) */
-  const { metas, fontes } = useMetas();
-  const naMeta = useMemo(
-    () => (eu ? metaNoHoje(metas, fontes, new Set(resto.flatMap(i => [i.id, ...(i.tipo === 'habito' ? [i.g.id] : []), ...(i.tipo === 'tarefa' ? [i.t.id] : [])])), eu) : null),
-    [metas, fontes, resto, eu],
-  );
-  const linhaDaMeta = naMeta ? (
-    <LinhaItem
-      key={naMeta.id}
-      titulo={naMeta.titulo}
-      detalhe={naMeta.detalhe}
-      icone={Flag}
-      seta
-      aoTocar={() => router.navigate({ pathname: '/meta/[id]', params: { id: naMeta.m.id } })}
-      rotuloTocar={`${naMeta.titulo}, próximo passo da meta ${naMeta.m.title}. Abrir a meta`}
-    />
-  ) : null;
   /* a verba e o dia do mercado seguem o Editar de Compras (as mesmas chaves do PWA) */
   const telaCompras = useTela('compras');
   const precos = useMemo(() => ultimosPrecos(dados.itensIdas, dados.idas), [dados.itensIdas, dados.idas]);
@@ -395,14 +376,9 @@ export default function Hoje() {
               itens={resto}
               linha={linha}
               fim={
-                atrasadas.length || linhaDaMeta ? (
-                  <View className="mt-2 gap-2">
-                    {atrasadas.length ? (
-                      <View className="overflow-hidden rounded-[20px] bg-card">
-                        <LinhaAtrasadas ts={atrasadas} mover={moverAtrasadas} />
-                      </View>
-                    ) : null}
-                    {linhaDaMeta ? <View className="overflow-hidden rounded-[20px] bg-card">{linhaDaMeta}</View> : null}
+                atrasadas.length ? (
+                  <View className="mt-2 overflow-hidden rounded-[20px] bg-card">
+                    <LinhaAtrasadas ts={atrasadas} mover={moverAtrasadas} />
                   </View>
                 ) : null
               }
@@ -417,8 +393,6 @@ export default function Hoje() {
                   return i.tipo === 'tarefa' && i.id === ultimaAtrasada ? [l, <LinhaAtrasadas key="mover-atrasadas" ts={atrasadas} mover={moverAtrasadas} />] : [l];
                 })}
                 {atrasadas.length && !ultimaAtrasada ? <LinhaAtrasadas ts={atrasadas} mover={moverAtrasadas} /> : null}
-                {/* a meta fica sempre à vista, antes do Ver mais */}
-                {linhaDaMeta}
                 {nMais ? (
                   <Pressable
                     accessibilityRole="button"
@@ -431,8 +405,6 @@ export default function Hoje() {
                 ) : null}
               </Grupo>
             </View>
-          ) : linhaDaMeta ? (
-            <Grupo rotulo="Para hoje">{linhaDaMeta}</Grupo>
           ) : null}
 
           <PassarParaAlguem />

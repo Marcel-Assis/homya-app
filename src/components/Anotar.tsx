@@ -7,7 +7,7 @@
    ali mesmo as opções (o hábito, quando há dois do mesmo tipo, o livro, a matéria) e os números (quanto e kcal, km e tempo…). */
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import { CalendarClock, CalendarDays, Check, CircleCheck, ClipboardList, Dumbbell, FileText, Flag, Fuel, GraduationCap, NotebookPen, PiggyBank, Plus, Receipt, Repeat, Salad, ShoppingCart, Sparkles, StickyNote, Wallet, type LucideIcon } from 'lucide-react-native';
+import { CalendarClock, CalendarDays, Check, CircleCheck, ClipboardList, Dumbbell, FileText, Fuel, GraduationCap, NotebookPen, PiggyBank, Plus, Receipt, Repeat, Salad, ShoppingCart, Sparkles, StickyNote, Wallet, type LucideIcon } from 'lucide-react-native';
 
 import { JanelasDoCriar, useIrPara, useMostrar } from '@/components/Criar';
 import { Abre, Apertavel, Botao, CaixaDoIcone, Campo, Escolha, Fichas, Grupo, Icone, Janela, Linha, SetaQueGira, Texto, useAberta, useAviso } from '@/components/ui';
@@ -321,7 +321,6 @@ const ICONES_CRIAR: Record<string, LucideIcon> = {
   conta: FileText,
   juntar: PiggyBank,
   abastecer: Fuel,
-  meta: Flag,
   rotina: CalendarClock,
 };
 function GradeCriar({ aoIr, secao }: { aoIr: (d: Destino) => void; secao?: SecaoCriar }) {

@@ -27,7 +27,7 @@ export const METAS: [Meta, string, boolean?][] = [
   ['juntar', 'Juntar dinheiro ou sair das dívidas'],
   ['cuidar', 'Cuidar de mim: água, sono, treino, estudo'],
   ['agenda', 'Não perder compromissos'],
-  /* só do app novo (Metas, 30/10): o PWA ignora a chave que não conhece */
+  /* só do app novo: o PWA ignora a chave que não conhece. Desde 13/11 (Metas saiu, Gus), o objetivo grande vira um projeto */
   ['grande', 'Chegar a um objetivo grande, como morar fora'],
 ];
 export const metasDe = (sozinho: boolean) => METAS.filter(m => !(m[2] && sozinho));
@@ -47,7 +47,7 @@ export const PRIMEIRO_PASSO: Record<Meta, [string, string]> = {
   juntar: ['Juntar dinheiro para algo', ''],
   cuidar: ['Criar um hábito para você', ''],
   agenda: ['Marcar um compromisso', 'reunião quinta 19h'],
-  grande: ['Criar a sua meta, em Metas', ''],
+  grande: ['Dividir um objetivo grande em etapas', ''],
 };
 
 /* onde mora cada coisa que a pessoa escolheu (avaliação de iniciantes, 30/10): o resumo mostra o lugar no menu, para ela não
@@ -61,7 +61,7 @@ export const ONDE_FICA: Record<Meta, [string, string]> = {
   juntar: ['Juntar dinheiro', 'em Dinheiro'],
   cuidar: ['Hábitos', 'em Pessoal'],
   agenda: ['Compromissos', 'no Hoje'],
-  grande: ['Metas', 'em Metas'],
+  grande: ['Projetos', 'em Tarefas'],
 };
 export const ondeFica = (metas: Meta[], sozinho: boolean): [Meta | 'mais', string, string][] => {
   const vistos = new Set<string>();
@@ -156,7 +156,7 @@ export type CtxPassos = {
   dinheiro: boolean;
   compras: boolean;
   habitos: boolean;
-  tem: { tarefas: boolean; compras: boolean; contas: boolean; gastos: boolean; agenda: boolean; habito: boolean; juntar: boolean; meta?: boolean };
+  tem: { tarefas: boolean; compras: boolean; contas: boolean; gastos: boolean; agenda: boolean; habito: boolean; juntar: boolean; projeto?: boolean };
 };
 /* os Primeiros passos dispensados ou terminados, na conta (user_state.guide_done, pelo useDicas): não voltam em nenhum aparelho */
 export const PASSOS_FORA = 'passosfora';
@@ -173,7 +173,7 @@ export function primeirosPassos(metas: Meta[], c: CtxPassos): PrimeiroPasso[] {
     agenda: c.tem.agenda,
     cuidar: c.tem.habito,
     juntar: c.tem.juntar,
-    grande: !!c.tem.meta,
+    grande: !!c.tem.projeto,
   };
   return [...new Set<Meta>([...metas, 'lembrar', 'mercado', 'contas'])]
     .filter(vale)

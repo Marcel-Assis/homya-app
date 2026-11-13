@@ -11,7 +11,6 @@ import { CalendarDays, Target, Trophy } from 'lucide-react-native';
 
 import { Barras, Bloco, Blocos, Capa, Grupo, Linha, Segmentado, Texto, Vazio } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
-import { FazParteDe } from '@/components/metas/FazParteDe';
 import { JanelaHabito, VerHabito } from '@/components/eu/JanelaHabito';
 import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { Luta } from '@/components/eu/Luta';
@@ -104,7 +103,6 @@ function PaginaHabito() {
             .join(' · ')}
         </Texto>
       </Capa>
-      <FazParteDe id={g.id} />
       <View className="mb-5">
         <Segmentado
           rotulo="Seções do hábito"

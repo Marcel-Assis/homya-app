@@ -113,7 +113,7 @@ export function usePrimeirosPassos() {
         agenda: dados.compromissos.length > 0,
         habito: dados.habitos.some(g => g.created_by === eu && g.kind !== 'meta' && g.kind !== 'rotina'),
         juntar: dados.objetivos.some(g => g.created_by === eu && g.kind === 'save'),
-        meta: dados.habitos.some(g => g.created_by === eu && g.kind === 'meta'),
+        projeto: dados.habitos.some(g => g.created_by === eu && g.kind === 'steps'),
       },
     });
   }, [metas, eu, dados]);
@@ -145,7 +145,7 @@ export function PrimeirosPassos({ p }: { p: { xs: PrimeiroPasso[]; dispensar: ()
             seta={!x.feito}
             rotuloConcluir={x.titulo}
             /* o passo com exemplo abre o Anotar com o exemplo, pronto para trocar; sem exemplo, o lugar certo */
-            aoTocar={x.feito ? undefined : () => (x.ex ? anotar(x.ex) : router.navigate(x.k === 'juntar' ? '/plano' : x.k === 'grande' ? '/metas?nova=1' : '/eu'))}
+            aoTocar={x.feito ? undefined : () => (x.ex ? anotar(x.ex) : router.navigate(x.k === 'juntar' ? '/plano' : x.k === 'grande' ? '/tarefas?abrir=projetos' : '/eu'))}
             rotuloTocar={x.ex ? `${x.titulo}: abrir o Anotar com "${x.ex}"` : x.titulo}
           />
         ))}

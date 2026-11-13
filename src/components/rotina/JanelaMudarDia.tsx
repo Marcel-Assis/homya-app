@@ -138,7 +138,7 @@ export function JanelaMudarDia({ aberta, aoFechar, dia }: { aberta: boolean; aoF
             tipo="texto"
             onPress={() => {
               aoFechar();
-              router.navigate('/eu/rotina');
+              router.navigate('/rotina');
             }}
           />
         ) : null}

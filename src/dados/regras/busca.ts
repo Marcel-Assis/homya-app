@@ -82,7 +82,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'mercadodacasa', titulo: 'Mercado da casa', onde: 'Compras', palavras: 'ajustes do mercado ultimas compras dia verba ordem em casa', ir: { rota: '/compras/mercado-da-casa' } },
   { id: 'chamar', titulo: 'Chamar de volta quem não usa o Homya', onde: 'Casa › Quem mora', palavras: 'chamar de volta parado nao usa sumiu lembrar', ir: { rota: '/casa/moradores' }, parte: 'casa' },
   { id: 'respirar', titulo: 'Respirar agora', onde: 'Pessoal', palavras: 'respirar respiracao calma ansiedade relaxar acalmar', ir: { rota: '/eu?abrir=respirar' } },
-  { id: 'rotina', titulo: 'Rotina', onde: 'Pessoal', palavras: 'rotina cronograma escala plantao turno 12x36 6x1 horario dia folga trabalho dormir acordar sono imprevisto atrasei', ir: { rota: '/eu/rotina' } },
+  { id: 'rotina', titulo: 'Rotina', onde: 'Menu', palavras: 'rotina cronograma escala plantao turno 12x36 6x1 horario dia folga trabalho dormir acordar sono imprevisto atrasei', ir: { rota: '/rotina' } },
   { id: 'semana', titulo: 'Sua semana', onde: 'Pessoal', palavras: 'semana resumo como foi nota da semana', ir: { rota: '/eu/semana' } },
   { id: 'mes', titulo: 'Seu mês', onde: 'Pessoal', palavras: 'mes resumo do mes como foi', ir: { rota: '/eu/semana?periodo=mes' } },
   { id: 'bordas', titulo: 'Bordas e títulos', onde: 'Seu perfil', palavras: 'bordas borda titulos moldura avatar foto enfeite', ir: { rota: '/eu/perfil/bordas' }, parte: 'casa' },
@@ -157,21 +157,20 @@ export const GRUPOS_CRIAR: { titulo: string; opcoes: OpcaoCriar[] }[] = [
   {
     titulo: 'Planejar',
     opcoes: [
-      { id: 'meta', titulo: 'Meta', ir: { rota: '/metas?nova=1' } },
       { id: 'projeto', titulo: 'Projeto', ir: { rota: '/tarefas?abrir=projetos' }, parte: 'goals' },
-      { id: 'rotina', titulo: 'Rotina', ir: { rota: '/eu/rotina' } },
+      { id: 'rotina', titulo: 'Rotina', ir: { rota: '/rotina' } },
     ],
   },
 ];
 
-/* a grade do Criar pela seção onde a pessoa está (Gus, 01/11): o primeiro bloco é o que compõe a seção (em Metas, metas e
-   projetos; em Pessoal, hábitos, anotações e tarefas; na Casa, tarefas e compras; em Dinheiro, gastos e contas); no Hoje, o de acesso
+/* a grade do Criar pela seção onde a pessoa está (Gus, 01/11): o primeiro bloco é o que compõe a seção (na Rotina, o que entra
+   no dia; em Pessoal, hábitos, anotações e tarefas; na Casa, tarefas e compras; em Dinheiro, gastos e contas); no Hoje, o de acesso
    rápido (tarefa, anotação, gasto). Depois, os outros grupos na ordem de sempre, sem repetir o que já subiu */
-export type SecaoCriar = 'hoje' | 'eu' | 'metas' | 'casa' | 'dinheiro';
+export type SecaoCriar = 'hoje' | 'eu' | 'rotina' | 'casa' | 'dinheiro';
 export const PRIMEIRO_DA_SECAO: Record<SecaoCriar, { titulo: string; ids: string[] }> = {
   hoje: { titulo: 'Rápido', ids: ['tarefa', 'notas', 'gasto', 'compra'] },
   eu: { titulo: 'Em Pessoal', ids: ['habito', 'notas', 'tarefa', 'treino', 'dieta', 'estudo'] },
-  metas: { titulo: 'Metas', ids: ['meta', 'projeto', 'habito', 'juntar'] },
+  rotina: { titulo: 'Na Rotina', ids: ['tarefa', 'compromisso', 'habito', 'notas'] },
   casa: { titulo: 'Na Casa', ids: ['tarefa', 'compra', 'compromisso', 'notas'] },
   dinheiro: { titulo: 'Dinheiro', ids: ['gasto', 'conta', 'juntar', 'abastecer'] },
 };
@@ -183,7 +182,7 @@ export function gruposDaSecao(secao: SecaoCriar = 'hoje') {
   return [primeiro, ...resto];
 }
 /* a aba do menu (a rota) → a seção do Criar */
-export const secaoDaAba = (aba?: string | null): SecaoCriar => (aba === 'eu' || aba === 'metas' || aba === 'casa' || aba === 'dinheiro' ? aba : 'hoje');
+export const secaoDaAba = (aba?: string | null): SecaoCriar => (aba === 'eu' || aba === 'rotina' || aba === 'casa' || aba === 'dinheiro' ? aba : 'hoje');
 
 /* as fichas de criar, embaixo do campo vazio (os 3 grupos do Criar do PWA, sem o que o Anotar já cria escrevendo) */
 export const ATALHOS: { id: string; titulo: string; ir: Destino; parte?: Funcao['parte'] }[] = [

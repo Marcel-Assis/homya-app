@@ -12,9 +12,7 @@ import { cn } from '@/lib/cn';
 import { hojeStr } from '@/lib/datas';
 import { useDados } from '@/dados/dados';
 import { useHabitos } from '@/dados/habitos';
-import { useMetas } from '@/dados/metas';
 import { useGravarRotina } from '@/dados/rotina';
-import { estadoDaMeta } from '@/dados/regras/metas';
 import type { ItemHoje } from '@/dados/regras/hoje';
 import {
   agoraEDepois,
@@ -297,7 +295,6 @@ export function ParaHojeNaRotina({ c, tipo, itens, linha: linhaDoItem, fim }: { 
   const aviso = useAviso();
   const { dados } = useDados();
   const { ctx } = useHabitos();
-  const { metas, fontes } = useMetas();
   const { marcar, feitasNoDia } = useGravarRotina();
   const feitas = feitasNoDia(hoje);
   const linha = useMemo(() => linhaDoDia(tipo, c.atrasos?.[hoje]), [tipo, c.atrasos, hoje]);
@@ -312,22 +309,19 @@ export function ParaHojeNaRotina({ c, tipo, itens, linha: linhaDoItem, fim }: { 
 
   const blocoHtml = (b: NaLinha) => {
     const g = b.liga?.k === 'habito' ? dados.habitos.find(x => x.id === b.liga!.id) ?? null : null;
-    const m = b.liga?.k === 'meta' ? metas.find(x => x.id === b.liga!.id) ?? null : null;
     const t = b.liga?.k === 'tarefa' ? dados.tarefas.find(x => x.id === b.liga!.id) ?? null : null;
     const C = conteudoDaLiga(b.liga, {
       habito: g,
       ctx,
       c,
       dia: hoje,
-      proxDaMeta: m ? estadoDaMeta(m, fontes).prox?.titulo ?? null : null,
       itensDoMercado: dados.compras.filter(x => !x.checked).length,
     });
     const abrir =
       g ? () => router.navigate({ pathname: '/habito/[id]', params: { id: g.id, de: 'hoje' } })
-      : m ? () => router.navigate({ pathname: '/meta/[id]', params: { id: m.id } })
       : b.liga?.k === 'mercado' ? () => router.navigate('/compras')
       : t ? () => router.navigate('/tarefas')
-      : () => router.navigate({ pathname: '/eu/rotina/[tipo]', params: { tipo: tipo.id } });
+      : () => router.navigate({ pathname: '/rotina/[tipo]', params: { tipo: tipo.id } });
     const detalhe =
       b.papel === 'dormir'
         ? antes?.itens?.length

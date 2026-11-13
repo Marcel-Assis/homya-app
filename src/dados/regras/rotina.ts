@@ -10,9 +10,8 @@ import { deYmd, diasEntre, somarDias } from '@/lib/datas';
    dormir", que começa `antes` minutos antes do dormir. Sem papel, é um bloco comum (Jantar, Estudo) */
 export type Papel = 'acordar' | 'turno' | 'antes' | 'dormir';
 /* liga: o bloco mostra algo do app naquele dia. habito: o treino com os exercícios, o estudo com as matérias (plano: 'semana'
-   = o do dia da semana, 'fixo' = sempre o pid, 'seq' = o próximo da sequência); tarefa: com os passos; meta: o próximo passo;
-   mercado: a lista */
-export type Liga = { k: 'habito' | 'tarefa' | 'meta' | 'mercado'; id?: string; plano?: 'semana' | 'fixo' | 'seq'; pid?: string };
+   = o do dia da semana, 'fixo' = sempre o pid, 'seq' = o próximo da sequência); tarefa: com os passos; mercado: a lista */
+export type Liga = { k: 'habito' | 'tarefa' | 'mercado'; id?: string; plano?: 'semana' | 'fixo' | 'seq'; pid?: string };
 /* min: quantos minutos leva (passo com tempo, para quem quer ver o bloco em passos; ainda sem tela) */
 export type Coisa = { id: string; t: string; min?: number };
 export type Bloco = {

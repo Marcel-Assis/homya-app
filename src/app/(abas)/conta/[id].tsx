@@ -8,8 +8,6 @@ import { CalendarDays, Check, Circle, CircleCheck, Eye, FileText, Repeat, Tag, T
 
 import { Barras, Bloco, Blocos, Botao, Grupo, Linha, LinhaItem, Segmentado, Texto, Troca, Vazio, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
-import { FazParteDe } from '@/components/metas/FazParteDe';
-import { saiuDasMetas } from '@/dados/regras/metas';
 import { LinhaPlus, PreviaPlus, useTravas } from '@/components/eu/Plus';
 import { FRASE_HISTORICO } from '@/dados/regras/planos';
 import { CapaNumero, Maiuscula, mesCurto } from '@/components/dinheiro/Paginas';
@@ -86,7 +84,7 @@ function PaginaConta() {
   const excluir = () => {
     const r = tirarConta(c);
     router.back();
-    aviso(r.encerrou ? `${c.title} encerrada: some dos próximos meses${saiuDasMetas(c.id, dados.habitos)}` : `${c.title} excluída${saiuDasMetas(c.id, dados.habitos)}`, { desfazer: r.desfazer });
+    aviso(r.encerrou ? `${c.title} encerrada: some dos próximos meses` : `${c.title} excluída`, { desfazer: r.desfazer });
   };
 
   /* o histórico: só o mês atual no Grátis; no Plus, o ano */
@@ -107,7 +105,6 @@ function PaginaConta() {
         )
       }>
       <CapaNumero {...capa} />
-      <FazParteDe id={c.id} />
       {vale && !dep ? (
         <Botao
           titulo={pagou ? 'Desfazer o pagamento' : sr ? 'Pagar a minha parte' : 'Pagar'}

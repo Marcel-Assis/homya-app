@@ -11,7 +11,6 @@ import { CONTA_MAX, type FormObjetivo as FormObjetivoT, useDinheiro } from '@/da
 import { JanelaPlanos } from '@/components/eu/Planos';
 import { FRASE_HABITOS } from '@/components/eu/Plus';
 import { useDados } from '@/dados/dados';
-import { saiuDasMetas } from '@/dados/regras/metas';
 import { usePerfil } from '@/dados/perfil';
 import { lerValor } from '@/dados/regras/compras';
 import type { Vista } from '@/dados/regras/dinheiro';
@@ -498,8 +497,7 @@ export function FormObjetivo({
           onPress={() => {
             aoFim(null);
             const r = excluirObjetivo(g);
-            const metas = saiuDasMetas(g.id, dados.habitos);
-            aviso(r.encerrou ? `Objetivo excluído. A conta de guardar foi encerrada em Dinheiro${metas}.` : `Objetivo excluído${metas}`, { desfazer: r.desfazer });
+            aviso(r.encerrou ? 'Objetivo excluído. A conta de guardar foi encerrada em Dinheiro.' : 'Objetivo excluído', { desfazer: r.desfazer });
           }}
         />
       ) : null}

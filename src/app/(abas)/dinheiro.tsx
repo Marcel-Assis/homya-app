@@ -445,7 +445,6 @@ export default function Dinheiro() {
             else if (x === 'novogasto') setNovoGasto(true);
             else if (x === 'novaconta') setConta({ c: null });
             else if (x === 'compras') router.navigate('/compras');
-            else if (x === 'metas') router.navigate('/metas');
           }}
         />
 

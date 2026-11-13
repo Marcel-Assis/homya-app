@@ -32,7 +32,7 @@ export const OPCOES_DO_PLANO: [NonNullable<Liga['plano']>, string][] = [
 ];
 
 /* as linhas que o bloco mostra embaixo do nome; vazio quando não há nada naquele dia */
-export function conteudoDaLiga(l: Liga | null | undefined, x: { habito?: Habito | null; ctx?: Ctx | null; c: CfgRotina; dia: string; proxDaMeta?: string | null; itensDoMercado?: number }) {
+export function conteudoDaLiga(l: Liga | null | undefined, x: { habito?: Habito | null; ctx?: Ctx | null; c: CfgRotina; dia: string; itensDoMercado?: number }) {
   if (!l) return null;
   if (l.k === 'habito' && x.habito) {
     const g = x.habito;
@@ -47,7 +47,6 @@ export function conteudoDaLiga(l: Liga | null | undefined, x: { habito?: Habito 
     }
     return { titulo: g.title, linhas: [] };
   }
-  if (l.k === 'meta') return x.proxDaMeta ? { titulo: 'Próximo passo', linhas: [x.proxDaMeta] } : null;
   if (l.k === 'mercado') return { titulo: x.itensDoMercado ? `${x.itensDoMercado} ${x.itensDoMercado === 1 ? 'item' : 'itens'} na lista` : 'Lista vazia', linhas: [] };
   return null;
 }

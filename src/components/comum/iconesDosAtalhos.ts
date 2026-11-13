@@ -1,11 +1,10 @@
 /* os ícones das fichas dos atalhos editáveis (Pessoal e Dinheiro): ficam aqui para a tela e a página Personalizar usarem os mesmos */
-import { Calendar, CalendarClock, Car, ChartColumn, FilePlus, FileText, Layers, Lightbulb, ListChecks, NotebookPen, PieChart, Plus, Receipt, ShoppingBag, ShoppingCart, Target, Trophy, Wallet, Wind, type LucideIcon } from 'lucide-react-native';
+import { Calendar, Car, ChartColumn, FilePlus, FileText, Layers, Lightbulb, ListChecks, NotebookPen, PieChart, Plus, Receipt, ShoppingBag, ShoppingCart, Trophy, Wallet, Wind, type LucideIcon } from 'lucide-react-native';
 
 import type { AtalhoDoDinheiro, AtalhoDoPessoal } from '@/dados/regras/atalhos';
 
 /* os ícones das fichas do alto (Seus atalhos) */
 export const ICONES_DO_PESSOAL: Record<AtalhoDoPessoal, LucideIcon> = {
-  rotina: CalendarClock,
   semana: Calendar,
   mes: ChartColumn,
   listas: ShoppingBag,
@@ -14,7 +13,6 @@ export const ICONES_DO_PESSOAL: Record<AtalhoDoPessoal, LucideIcon> = {
   passados: Trophy,
   notas: NotebookPen,
   tarefas: ListChecks,
-  metas: Target,
   novohabito: Plus,
 };
 
@@ -31,5 +29,4 @@ export const ICONES_DO_DINHEIRO: Record<AtalhoDoDinheiro, LucideIcon> = {
   novogasto: Plus,
   novaconta: FilePlus,
   compras: ShoppingBag,
-  metas: Target,
 };
