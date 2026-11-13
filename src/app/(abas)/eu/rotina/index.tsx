@@ -14,6 +14,7 @@ import { useGravarRotina, useRotina } from '@/dados/rotina';
 import {
   coisasDoTipo,
   diasDaEscala,
+  alternaOsDias,
   escalaDoDia,
   horaCurta,
   limitesDoTipo,
@@ -37,8 +38,8 @@ const AVISOS: [string, string][] = [
   ['60', '1 hora'],
   ['90', '1h30'],
 ];
-/* o nome do tipo na ficha do dia: inteiro até 6 letras (Folga, Plantão), senão as 4 primeiras e um ponto (Trab.) */
-const SIGLA = (t: { id: string; nome: string }) => (t.id === LIVRE ? 'Livre' : t.nome.length <= 6 ? t.nome : `${t.nome.slice(0, 4)}.`);
+/* o nome do tipo na ficha do dia: inteiro até 7 letras (Folga, Meu dia), senão as 4 primeiras e um ponto (Trab.) */
+const SIGLA = (t: { id: string; nome: string }) => (t.id === LIVRE ? 'Livre' : t.nome.length <= 7 ? t.nome : `${t.nome.slice(0, 4).trim()}.`);
 
 export default function PaginaRotina() {
   const router = useRouter();
@@ -62,12 +63,12 @@ export default function PaginaRotina() {
             Monte o seu dia, do acordar ao dormir
           </Texto>
           <Texto estilo="detalhe" tom="suave" className="mt-2">
-            Diga a sua escala (12x36, 6x1, 5x2 ou a sua) e o que fazer em cada tipo de dia. O Hoje mostra o que vem agora, o que vem depois e a hora de dormir.
+            Diga a hora de acordar, a de dormir e o que fazer no dia. O Hoje mostra o que vem agora, o que vem depois e a hora de dormir. Se os seus dias se alternam, dá para ter um modelo para cada um.
           </Texto>
           <Botao titulo="Montar a rotina" className="mt-4" onPress={() => setMontar('nova')} />
         </Capa>
         <Grupo rotulo="Imprevistos">
-          <Linha titulo="Mude só um dia, sem mexer na escala" detalhe="Folga trocada, plantão extra, um dia livre" />
+          <Linha titulo="Mude só um dia, sem mexer no resto" detalhe="Um dia diferente, um atraso, um dia livre" />
           <Linha titulo="Atrasou? O resto do dia anda junto" detalhe="E a hora de dormir fica" />
         </Grupo>
         <MontarRotina aberta={montar != null} modo="nova" aoFechar={() => setMontar(null)} />
@@ -76,6 +77,7 @@ export default function PaginaRotina() {
     );
 
   const tipoHoje = tipoDoDia(cfg, hoje);
+  const alterna = alternaOsDias(cfg, hoje);
   const escala = escalaDoDia(cfg, hoje) ?? [...cfg.escalas].sort((a, b) => a.desde.localeCompare(b.desde))[0] ?? null;
   const dias = diasDaEscala(cfg, hoje, 14);
   const mudados = dias.filter(d => d.mudou);
@@ -95,7 +97,7 @@ export default function PaginaRotina() {
       ],
     };
     const volta = gravar({ ...cfg, tipos: [...cfg.tipos, t] });
-    aviso('Novo tipo de dia criado. Ele entra na escala quando você trocar a escala ou mudar um dia.', { desfazer: volta });
+    aviso('Novo tipo de dia criado. Ele entra nos dias em Dias da rotina, ou ao mudar um dia.', { desfazer: volta });
     abrirTipo(t.id);
   };
 
@@ -113,12 +115,12 @@ export default function PaginaRotina() {
 
   return (
     <Tela titulo="Rotina" voltar={voltar} aba="eu" ajuda={comoFunciona.abrir}>
-      <Capa rotulo="Sua escala" className="mb-6">
+      <Capa rotulo="Sua rotina" className="mb-6">
         <View className="flex-row items-baseline justify-between gap-3">
           <Texto estilo="numero" numberOfLines={1} className="shrink">
-            {tipoHoje ? `${tipoHoje.nome} hoje` : 'Sem escala hoje'}
+            {alterna ? (tipoHoje ? `${tipoHoje.nome} hoje` : 'Sem rotina hoje') : 'Todo dia igual'}
           </Texto>
-          {escala ? (
+          {escala && alterna ? (
             <Texto estilo="detalhe" tom="suave">
               {escala.nome}
             </Texto>
@@ -145,7 +147,7 @@ export default function PaginaRotina() {
                 </Texto>
                 <Texto className="font-semi">{deYmd(d.dia).getDate()}</Texto>
                 <Texto estilo="detalhe" numberOfLines={1} className={cn('text-micro font-semi uppercase', trab ? 'text-secondary-foreground' : 'text-muted-foreground')}>
-                  {t ? SIGLA(t) : '—'}
+                  {t ? (alterna || d.mudou ? SIGLA(t) : '') : '—'}
                 </Texto>
               </Pressable>
             );
@@ -153,9 +155,9 @@ export default function PaginaRotina() {
         </ScrollView>
         <Texto estilo="detalhe" tom="suave" className="mt-3">
           {mudados.length
-            ? `${mudados.length === 1 ? `${curto(mudados[0].dia)} mudou` : `${mudados.length} dias mudaram`} só uma vez. A escala segue igual depois.`
+            ? `${mudados.length === 1 ? `${curto(mudados[0].dia)} mudou` : `${mudados.length} dias mudaram`} só uma vez. Os outros dias seguem iguais.`
             : futura
-              ? `A escala ${futura.nome} começa em ${curto(futura.desde)}.`
+              ? `A rotina nova começa em ${curto(futura.desde)}.`
               : 'Toque num dia para mudar só ele.'}
         </Texto>
       </Capa>
@@ -168,8 +170,8 @@ export default function PaginaRotina() {
         <CartaoNovo titulo="Novo tipo de dia" aoTocar={novoTipo} largo={ativos.length % 2 === 0} />
       </Cartoes>
 
-      <Grupo rotulo="Escala">
-        <Linha titulo="Trocar a escala" icone={Repeat} valor={escala?.nome} aoTocar={() => setMontar('escala')} />
+      <Grupo rotulo="Ajustes">
+        <Linha titulo="Dias da rotina" icone={Repeat} valor={escala?.nome} aoTocar={() => setMontar('escala')} />
         <Escolha
           titulo="Avisar antes de dormir"
           icone={Bell}
@@ -181,11 +183,11 @@ export default function PaginaRotina() {
         />
       </Grupo>
       <Texto estilo="detalhe" tom="suave" className="-mt-4 mb-6 px-4">
-        Trocar a escala não muda os dias que já passaram: cada dia guarda o tipo que tinha.
+        Mudar isso não muda os dias que já passaram: cada um guarda o que tinha.
       </Texto>
 
       {antigos.length ? (
-        <Grupo rotulo="Rotinas antigas" nota="Fora da escala de agora. Escolha uma delas ao trocar a escala para usar de novo.">
+        <Grupo rotulo="Rotinas antigas" nota="Fora da rotina de agora. Escolha uma delas em Dias da rotina para usar de novo.">
           {antigos.map(t => (
             <Linha key={t.id} titulo={t.nome} icone={iconeDoDia(t.icone)} detalhe={detalheDoTipo(t)} aoTocar={() => abrirTipo(t.id)} />
           ))}

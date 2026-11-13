@@ -274,7 +274,7 @@ export const ESCALAS: EscalaPronta[] = [
   { id: '24x48', nome: '24x48', frase: 'Um dia de trabalho, dois de folga', ciclo: ['t', 'f', 'f'] },
   { id: '6x1', nome: '6x1', frase: 'Seis dias de trabalho, um de folga', ciclo: ['t', 't', 't', 't', 't', 't', 'f'] },
   { id: '5x2', nome: '5x2', frase: 'Segunda a sexta, folga no fim de semana', semana: ['f', 't', 't', 't', 't', 't', 'f'] },
-  { id: 'livre', nome: 'Minha escala', frase: 'Monte o ciclo do seu jeito', ciclo: ['t', 'f'] },
+  { id: 'livre', nome: 'Minha escala', frase: 'Monte o ciclo dos seus dias', ciclo: ['t', 'f'] },
 ];
 export const novoIdLocal = () => Math.random().toString(36).slice(2, 10);
 export function tipoPronto(k: 't' | 'f', id = novoIdLocal()): TipoDia {
@@ -330,7 +330,13 @@ export function dataDoCampo(v: string, hoje: string) {
 export type Horarios = { acordar: string; entra: string; sai: string; dormir: string; fAcordar: string; fDormir: string };
 export const HORARIOS_PADRAO: Horarios = { acordar: '06:00', entra: '07:00', sai: '19:00', dormir: '22:30', fAcordar: '08:00', fDormir: '00:00' };
 /* "Todo dia igual": uma escala de um tipo só */
-export const TODO_DIA: EscalaPronta = { id: 'todo', nome: 'Todo dia', frase: 'Todos os dias com os mesmos horários', ciclo: ['t'] };
+/* o dia normal (Gus 12/11: "a pessoa pode fazer a rotina dela sem estar baseada no trabalho ou folga"): um tipo só, "Meu dia", sem turno */
+export const TODO_DIA: EscalaPronta = { id: 'todo', nome: 'Todo dia', frase: 'Os mesmos horários todo dia, sem escala', ciclo: ['t'] };
+/* a escala deste dia alterna tipos (12x36, 6x1…)? Com um tipo só, o Hoje não fala de escala nem de tipo de dia */
+export function alternaOsDias(c: CfgRotina, dia: string) {
+  const e = escalaDoDia(c, dia);
+  return !!e && new Set([...(e.ciclo ?? []), ...(e.semana ?? [])]).size > 1;
+}
 /* a rotina nova com os horários que a pessoa disse; ciclo: o de "Minha escala" */
 export function montarRotina(e: EscalaPronta, desde: string, h: Horarios, ciclo?: ('t' | 'f')[]): CfgRotina {
   const base = rotinaPronta(ciclo ? { ...e, ciclo } : e, desde);
@@ -342,7 +348,9 @@ export function montarRotina(e: EscalaPronta, desde: string, h: Horarios, ciclo?
   let fim = minDe(h.sai) ?? 19 * 60;
   if (fim <= ini) fim += 1440;
   const [t, f] = base.tipos;
-  const tipos = [com(t, { acordar: h.acordar, turno: h.entra, dormir: h.dormir }, fim - ini), com(f, { acordar: h.fAcordar, dormir: h.fDormir })];
+  /* o dia normal não tem turno: é o "Meu dia", do acordar ao dormir, com o Quando der para as tarefas sem hora */
+  const normal = (x: TipoDia): TipoDia => ({ ...x, nome: 'Meu dia', icone: 'casa', blocos: [...x.blocos.filter(b => b.papel !== 'turno'), { id: novoIdLocal(), t: 'Quando der', h: '10:00', qd: true }] });
+  const tipos = e.id === 'todo' ? [normal(com(t, { acordar: h.acordar, dormir: h.dormir }))] : [com(t, { acordar: h.acordar, turno: h.entra, dormir: h.dormir }, fim - ini), com(f, { acordar: h.fAcordar, dormir: h.fDormir })];
   const usados = new Set([...(base.escalas[0].ciclo ?? []), ...(base.escalas[0].semana ?? [])]);
   return { ...base, tipos: tipos.filter(x => usados.has(x.id)) };
 }
