@@ -1,4 +1,4 @@
-import { bytesDaChave, CHAVE_DO_PUSH_WEB, destinoDoAviso, tokenValido, webPushDoAparelho } from '@/dados/regras/avisos';
+import { bytesDaChave, CHAVE_DO_PUSH_WEB, DIAS_SEM_PEDIR_AVISOS, destinoDoAviso, pedidoDeAvisos, tokenValido, webPushDoAparelho } from '@/dados/regras/avisos';
 
 const CASA = '0f8fad5b-d9cb-469f-a165-70867728950e';
 
@@ -44,5 +44,34 @@ describe('avisos na web', () => {
     expect(webPushDoAparelho({ temPush: true, iphone: true, instalado: true })).toBe('pode');
     expect(webPushDoAparelho({ temPush: true, iphone: false, instalado: false })).toBe('pode');
     expect(webPushDoAparelho({ temPush: false, iphone: false, instalado: false })).toBe('nao');
+  });
+});
+
+describe('pedir para ligar as notificações', () => {
+  const agora = Date.UTC(2026, 10, 12, 12);
+  const base = { escolheuDesligar: false, agora };
+  it('desligado sem ter escolhido: pede para ligar no Hoje e no Seu perfil', () => {
+    expect(pedidoDeAvisos({ ...base, estado: 'desligado', lugar: 'hoje' })).toBe('ligar');
+    expect(pedidoDeAvisos({ ...base, estado: 'desligado', lugar: 'perfil' })).toBe('ligar');
+  });
+  it('quem desligou na chave não vê o pedido', () => {
+    expect(pedidoDeAvisos({ ...base, escolheuDesligar: true, estado: 'desligado', lugar: 'hoje' })).toBeNull();
+    expect(pedidoDeAvisos({ ...base, escolheuDesligar: true, estado: 'desligado', lugar: 'perfil' })).toBeNull();
+  });
+  it('bloqueado mostra onde liberar', () => {
+    expect(pedidoDeAvisos({ ...base, estado: 'bloqueado', lugar: 'hoje' })).toBe('liberar');
+  });
+  it('iPhone no Safari: só no Seu perfil (no Hoje fica o aviso de instalar)', () => {
+    expect(pedidoDeAvisos({ ...base, estado: 'instalar', lugar: 'hoje' })).toBeNull();
+    expect(pedidoDeAvisos({ ...base, estado: 'instalar', lugar: 'perfil' })).toBe('instalar');
+  });
+  it('ligado, carregando ou sem avisos no aparelho: nada', () => {
+    for (const estado of ['ligado', 'carregando', 'indisponivel'] as const) expect(pedidoDeAvisos({ ...base, estado, lugar: 'hoje' })).toBeNull();
+  });
+  it('o X do Hoje esconde por 14 dias; o Seu perfil continua mostrando', () => {
+    const ontem = agora - 864e5;
+    expect(pedidoDeAvisos({ ...base, estado: 'desligado', lugar: 'hoje', dispensado: ontem })).toBeNull();
+    expect(pedidoDeAvisos({ ...base, estado: 'desligado', lugar: 'perfil', dispensado: ontem })).toBe('ligar');
+    expect(pedidoDeAvisos({ ...base, estado: 'desligado', lugar: 'hoje', dispensado: agora - (DIAS_SEM_PEDIR_AVISOS + 1) * 864e5 })).toBe('ligar');
   });
 });

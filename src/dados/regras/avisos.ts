@@ -56,3 +56,33 @@ export function webPushDoAparelho(a: { temPush: boolean; iphone: boolean; instal
   if (a.temPush) return 'pode';
   return a.iphone && !a.instalado ? 'instalar' : 'nao';
 }
+
+/* O estado das notificações neste aparelho (useAvisos): 'bloqueado' = a pessoa (ou o navegador) negou e só os ajustes liberam;
+   'instalar' = iPhone no Safari, que só avisa com o Homya na Tela de Início; 'indisponivel' = navegador ou aparelho sem avisos. */
+export type EstadoAvisos = 'carregando' | 'ligado' | 'desligado' | 'bloqueado' | 'instalar' | 'indisponivel';
+
+/* Ligar as notificações à vista (Gus, 12/11): antes da correção dos avisos e da chave no PWA, muita gente ficou com eles desligados
+   sem saber que dá para ligar. Um aviso no alto do Hoje e do Seu perfil, num toque:
+   - 'ligar': ainda não deu a permissão (ou deu e o aparelho não está inscrito): o toque pede a permissão e liga;
+   - 'liberar': negou antes: só os ajustes do celular ou do site liberam (o toque mostra onde);
+   - 'instalar': iPhone no Safari: só no Seu perfil (no Hoje o aviso de instalar já aparece e diz o mesmo).
+   Quem desligou de propósito na chave dos Ajustes não vê nada (a escolha é dela). No Hoje, o X esconde por DIAS_SEM_PEDIR_AVISOS;
+   no Seu perfil o aviso fica até ligar, porque ali a pessoa foi procurar os ajustes. */
+export const DIAS_SEM_PEDIR_AVISOS = 14;
+export type PedidoDeAvisos = 'ligar' | 'liberar' | 'instalar' | null;
+
+export function pedidoDeAvisos(p: {
+  estado: EstadoAvisos;
+  /* desligou na chave de Ajustes › Notificações, neste aparelho */
+  escolheuDesligar: boolean;
+  lugar: 'hoje' | 'perfil';
+  /* quando tocou no X do Hoje, em ms */
+  dispensado?: number | null;
+  agora: number;
+}): PedidoDeAvisos {
+  if (p.lugar === 'hoje' && p.dispensado && p.agora - p.dispensado < DIAS_SEM_PEDIR_AVISOS * 864e5) return null;
+  if (p.estado === 'bloqueado') return 'liberar';
+  if (p.estado === 'instalar') return p.lugar === 'perfil' ? 'instalar' : null;
+  if (p.estado === 'desligado') return p.escolheuDesligar ? null : 'ligar';
+  return null;
+}

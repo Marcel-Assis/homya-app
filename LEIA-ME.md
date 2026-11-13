@@ -202,6 +202,9 @@ O que já está pronto, sem as contas da Apple e do Google:
 - **Notificações**: Seu perfil › Ajustes › Notificações liga os avisos neste celular (`src/dados/avisos.ts`). O aparelho grava o código da
   Expo pela fila (`save_app_push`, migração v156 do `casa-em-dia`) e a função `push` do banco manda a ele os mesmos avisos do site,
   com as mesmas regras. Tocar no aviso abre a aba e a casa dele (`src/dados/regras/avisos.ts`). Ao sair, o aparelho para de receber.
+  Desligadas sem a pessoa ter escolhido (Gus, 12/11): um aviso no alto do Hoje (o X esconde 14 dias) e do Seu perfil liga num toque
+  ("Ligar"); bloqueadas, mostra onde liberar; no iPhone pelo Safari, o aviso de instalar diz que é para receber as notificações
+  (`pedidoDeAvisos`, `src/components/hoje/LigarAvisos.tsx`). Quem desligou na chave não vê.
   Na web (homya.app), a mesma chave inscreve o navegador no Web Push pelo `sw.js` (`save_push_subscription`, a chave pública
   `CHAVE_DO_PUSH_WEB`, a mesma do PWA e do cofre do banco); no iPhone, só com o Homya aberto pela Tela de Início (fora dela, a linha
   diz "Na Tela de Início" e explica como pôr). No simulador, "Indisponível".
@@ -617,8 +620,8 @@ Em Pessoal › Rotina (o atalho Rotina, a busca e o Criar levam até lá). A rot
 - **Tipos de dia** (`/eu/rotina/[tipo]`): a linha do tempo com os blocos (Acordar, o turno, Antes de dormir, Dormir e os que a pessoa põe). Cada bloco tem hora, quanto dura, coisas para marcar e pode mostrar algo do app (`rotinaLigas.ts`: o treino com os exercícios do dia, o estudo com a matéria, uma tarefa com os passos, o próximo passo de uma meta, a lista do mercado). "Quando der" recebe as tarefas sem hora.
 - **No Hoje**: com rotina, a capa mostra o agora e o depois e, à noite, a hora de dormir, o Antes de dormir e o amanhã (`CapaDaRotina`); o Para hoje fica por momento do dia (`ParaHojeNaRotina`).
 - **Imprevistos** (`JanelaMudarDia`, na etiqueta do dia no Hoje e em cada dia da escala): outro tipo ou Dia livre só naquele dia (`trocas`), trocar com outro dia, Atrasei (`atrasos`: o resto anda, a hora de dormir fica) e passar as tarefas para amanhã; um Desfazer só.
+- **Com foco (TDAH, Gus 12/11)**: cada coisa do bloco pode ter minutos (`Coisa.min`); o bloco de agora ganha "Começar" no Hoje e abre um passo por vez, com o tempo esvaziando (`FazerBloco`, regras em `regras/rotinaFoco.ts`). Em Mais opções do bloco: começa depois de (a deixa), avisar antes, o mínimo para o Dia difícil e a recompensa no fim. O Dia difícil é o id `dificil` em `trocas`: o dia segue o tipo da escala só com os mínimos (`tipoDificil`). O aviso antes ainda não toca.
 - **Sem perder o passado**: trocar a escala grava uma escala nova com `desde`; os dias de antes seguem a antiga, e os tipos que saem vão para Rotinas antigas (`arq`), com tudo dentro.
-- Reservados para a fase de foco (sem tela ainda): `Coisa.min`, `Bloco.deixa`, `minimo`, `avisa` e `premio`.
 
 ## Personalizar (projeto de UX, 12/11)
 - Toda seção (Hoje, Pessoal, Casa, Compras, Dinheiro) termina com "Personalizar esta tela", que abre a página da seção: blocos, atalhos, linhas e o Resumo do Hoje. A ficha Editar dos atalhos leva à mesma página.
