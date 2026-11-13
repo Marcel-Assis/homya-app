@@ -1,4 +1,4 @@
-/* O menu de baixo, versão "Brilho" (escolha do Gus, 21/10): Metas, Eu, Hoje no meio (Gus, 30/10; continua a página inicial), Casa e Dinheiro, de ponta a ponta,
+/* O menu de baixo, versão "Brilho" (escolha do Gus, 21/10): Rotina (no lugar de Metas, Gus 13/11), Pessoal, Hoje no meio (Gus, 30/10; continua a página inicial), Casa e Dinheiro, de ponta a ponta,
    com fundo de vidro e linha fina em cima. Toda aba tem ícone e nome (Nielsen: reconhecer, não lembrar); a aberta ganha
    o ícone cheio com o degradê, o nome em branco e uma linha de degradê embaixo, então não depende só da cor.
    Ao abrir uma aba, o ícone dá um pulinho e a linha de degradê cresce do meio; o + encolhe um pouco ao toque (Movimento).
@@ -10,7 +10,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, w
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 
-import { CalendarDays, House, Plus, Target, User, Wallet, type LucideIcon } from 'lucide-react-native';
+import { CalendarDays, Clock, House, Plus, User, Wallet, type LucideIcon } from 'lucide-react-native';
 import { Icone } from '@/components/ui/Icone';
 import { useAbrirAnotar } from '@/components/Anotar';
 import { secaoDaAba } from '@/dados/regras/busca';
@@ -24,12 +24,13 @@ import { irAoTopoDaAba, useMaisEscondido } from '@/components/ui/rolagem';
 
 export const ALTURA_MENU = 70;
 
-const ORDEM = ['metas', 'eu', 'index', 'casa', 'dinheiro'];
+/* Gus 13/11: Metas saiu do app e a Rotina ficou no lugar dela */
+const ORDEM = ['rotina', 'eu', 'index', 'casa', 'dinheiro'];
 /* ícones de traço do Lucide (Gus, 12/11: o visual da Rotina flexível no app todo, no lugar dos cheios do H): a aba aberta na cor de destaque */
 const ICONE: Record<string, LucideIcon> = {
   index: CalendarDays,
   eu: User,
-  metas: Target,
+  rotina: Clock,
   casa: House,
   dinheiro: Wallet,
 };

@@ -4,7 +4,7 @@
 import { useMemo } from 'react';
 import { View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
-import { Bell, Flag, House, ListChecks, Repeat, ShoppingCart, Wallet, type LucideIcon } from 'lucide-react-native';
+import { Bell, House, ListChecks, Repeat, ShoppingCart, Wallet, type LucideIcon } from 'lucide-react-native';
 
 import { useHojeDoDia } from '@/components/hoje/useHojeDoDia';
 import { Cartao, Cartoes, corDoCartao, Divisoria, Grupo, LinhaChave, ListaOrdenar, Segmentado, useNovoLugar } from '@/components/ui';
@@ -16,19 +16,17 @@ import { useCtxCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { useLugarNaLiga } from '@/dados/liga';
-import { useMetas } from '@/dados/metas';
 import { faltaEmTarefas, inicioDaSemana, jogoComecou, nomeDaLiga, placar, tarefasQueFaltam } from '@/dados/regras/casa';
 import { aPagarDoMes, atrasadas as contasAtrasadas, faltaPagar, totalDoMes } from '@/dados/regras/dinheiro';
 import { doDia } from '@/dados/regras/habitos';
 import { meusAtivos, pedeHoje } from '@/dados/regras/habitos/progresso';
 import { ehMinha, vencimento } from '@/dados/regras/hoje';
-import { estadoDaMeta } from '@/dados/regras/metas';
 import type { linhaDoMercado } from '@/dados/regras/hoje-mais';
 import { cartoesDoResumo, type EntradaDoResumo, type SecaoDoResumo } from '@/dados/regras/resumo-hoje';
 import { atrasadasDe } from '@/dados/regras/tarefas';
 import { diaLocal, hojeStr, mesChave } from '@/lib/datas';
 
-const ICONE: Record<SecaoDoResumo, LucideIcon> = { tarefas: ListChecks, habitos: Repeat, compras: ShoppingCart, dinheiro: Wallet, metas: Flag, casa: House };
+const ICONE: Record<SecaoDoResumo, LucideIcon> = { tarefas: ListChecks, habitos: Repeat, compras: ShoppingCart, dinheiro: Wallet, casa: House };
 
 export function ResumoDoHoje({ pedidos, abrirSino, mercado }: { pedidos: number; abrirSino: () => void; mercado: ReturnType<typeof linhaDoMercado> }) {
   const { dados, eu } = useDados();
@@ -36,7 +34,6 @@ export function ResumoDoHoje({ pedidos, abrirSino, mercado }: { pedidos: number;
   const d = useDadosDinheiro();
   const ctx = useCtxCasa();
   const lugar = useLugarNaLiga();
-  const { metas, fontes } = useMetas();
   const tela = useTela('hoje');
   const router = useRouter();
   /* "Suas tarefas" mudou de lugar (Tarefas saiu do menu): a etiqueta até o primeiro toque */
@@ -86,23 +83,20 @@ export function ResumoDoHoje({ pedidos, abrirSino, mercado }: { pedidos: number;
             : { titulo: 'Casa', unidade: dados.casa.nome || 'Ver a casa' };
       }
     }
-    const ms = metas.filter(m => m.created_by === eu || !m.private).map(m => estadoDaMeta(m, fontes, hoje).estado);
     return cartoesDoResumo({
       tarefas: { abertas: minhas.length, atrasadas: atrasadasDe(minhas, hoje, eu, dados.membros).length },
       habitos: hs ? { de: hs.length, feitos: hs.filter(g => !pedeHoje(g, ctxH!)).length } : null,
       compras: { itens: dados.compras.filter(i => !i.checked).length, hoje: mercado?.titulo === 'Mercado hoje', alerta: mercado?.estado === 'atrasado' ? mercado.detalhe[0] : '' },
       dinheiro,
-      metas: { ativas: ms.filter(e => e !== 'feita').length, atras: ms.filter(e => e === 'atrás').length },
       casa,
     });
-  }, [dados, eu, ctxH, d, ctx, lugar, metas, fontes, sozinho, ocultos.join(), mercado]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [dados, eu, ctxH, d, ctx, lugar, sozinho, ocultos.join(), mercado]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ROTA: Record<SecaoDoResumo, Href> = {
     tarefas: '/tarefas',
     habitos: '/eu',
     compras: '/compras',
     dinheiro: '/dinheiro',
-    metas: '/metas',
     casa: sozinho ? '/eu/semana' : '/casa',
   };
   /* os cartões que existem agora, na ordem e com as escolhas da pessoa (Editar do Resumo) */

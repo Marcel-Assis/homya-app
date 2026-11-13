@@ -7,7 +7,6 @@ const base: EntradaDoResumo = {
   habitos: null,
   compras: null,
   dinheiro: null,
-  metas: { atras: 0, ativas: 0 },
   casa: null,
 };
 const cartao = (e: Partial<EntradaDoResumo>, k: string) => cartoesDoResumo({ ...base, ...e }).find(l => l.k === k);
@@ -37,7 +36,6 @@ describe('Resumo do Hoje', () => {
       habitos: { feitos: 1, de: 4 },
       compras: { itens: 5, hoje: false, alerta: '' },
       dinheiro: { falta: 300, contas: 2, hoje: 0, atrasadas: 0 },
-      metas: { atras: 0, ativas: 2 },
       casa: { titulo: 'Casa', numero: '80', unidade: 'de 150 pts', detalhe: 'faltam 3 tarefas' },
     });
     expect(L.map(l => [l.titulo, l.numero, l.unidade, l.detalhe])).toEqual([
@@ -45,7 +43,6 @@ describe('Resumo do Hoje', () => {
       ['Hábitos', '1', 'de 4 hoje', undefined],
       ['Compras', '5', 'itens', 'na lista'],
       ['Dinheiro', 'R$ 300', 'a pagar', '2 contas no mês'],
-      ['Metas', '2', 'ativas', undefined],
       ['Casa', '80', 'de 150 pts', 'faltam 3 tarefas'],
     ]);
     expect(L[1].pct).toBe(0.25);
@@ -55,7 +52,6 @@ describe('Resumo do Hoje', () => {
     expect(cartao({ tarefas: { abertas: 5, atrasadas: 2 } }, 'tarefas')).toMatchObject({ numero: '5', detalhe: '2 atrasadas', alerta: true });
     expect(cartao({ dinheiro: { falta: 90, contas: 3, hoje: 1, atrasadas: 1 } }, 'dinheiro')).toMatchObject({ detalhe: '1 conta atrasada', alerta: true });
     expect(cartao({ dinheiro: { falta: 90, contas: 3, hoje: 2, atrasadas: 0 } }, 'dinheiro')).toMatchObject({ detalhe: '2 vencem hoje', alerta: false });
-    expect(cartao({ metas: { atras: 1, ativas: 3 } }, 'metas')).toMatchObject({ detalhe: '1 atrás do ritmo', alerta: true });
     expect(cartao({ compras: { itens: 8, hoje: false, alerta: 'R$ 40 acima da verba' } }, 'compras')).toMatchObject({ detalhe: 'R$ 40 acima da verba', alerta: true });
   });
   test('os dias calmos também dizem algo', () => {

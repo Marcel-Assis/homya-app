@@ -1,10 +1,10 @@
 /* O Resumo no fim do Hoje (Gus, 02/11: "deixar o hoje mais enxuto embaixo, pra ser mesmo um resumo do que espera o usuário no dia,
    de todas as seções resumidas no hoje"; depois, "pode virar cards"): um cartão por seção, na ordem fixa (Tarefas, Hábitos, Compras,
-   Dinheiro, Metas, Casa), com o número do que espera você ali e, no pé, o detalhe (o que pede atenção em vermelho). Seção desligada
+   Dinheiro, Casa), com o número do que espera você ali e, no pé, o detalhe (o que pede atenção em vermelho). Seção desligada
    ou sem nada não entra. O texto mora aqui (sem tela) para o teste conferir cada caso. */
 import { brl } from '@/lib/datas';
 
-export type SecaoDoResumo = 'tarefas' | 'habitos' | 'compras' | 'dinheiro' | 'metas' | 'casa';
+export type SecaoDoResumo = 'tarefas' | 'habitos' | 'compras' | 'dinheiro' | 'casa';
 export type CartaoDoResumo = { k: SecaoDoResumo; titulo: string; numero?: string; unidade: string; detalhe?: string; alerta?: boolean; pct?: number };
 
 export type EntradaDoResumo = {
@@ -17,8 +17,6 @@ export type EntradaDoResumo = {
   compras: { itens: number; hoje: boolean; alerta: string } | null;
   /* o que falta pagar no mês (o seu), a que vence hoje e as atrasadas; null = Dinheiro desligado */
   dinheiro: { falta: number; contas: number; hoje: number; atrasadas: number } | null;
-  /* as metas ativas que você vê, pelo estado do ritmo */
-  metas: { atras: number; ativas: number };
   /* a Casa, já no formato do cartão (prêmio, desafio, liga ou Sua semana); null = linha da casa desligada */
   casa: Omit<CartaoDoResumo, 'k'> | null;
 };
@@ -64,16 +62,6 @@ export function cartoesDoResumo(e: EntradaDoResumo): CartaoDoResumo[] {
           }
         : { k: 'dinheiro', titulo: 'Dinheiro', numero: 'R$ 0', unidade: 'a pagar', detalhe: 'tudo pago no mês' },
     );
-  const m = e.metas;
-  if (m.ativas)
-    L.push({
-      k: 'metas',
-      titulo: 'Metas',
-      numero: String(m.ativas),
-      unidade: n(m.ativas, 'ativa', 'ativas'),
-      detalhe: m.atras ? `${m.atras} atrás do ritmo` : undefined,
-      alerta: m.atras > 0,
-    });
   if (e.casa) L.push({ k: 'casa', ...e.casa });
   return L;
 }

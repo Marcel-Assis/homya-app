@@ -15,7 +15,6 @@ import {
   ShoppingCart,
   Sparkles,
   Store,
-  Target,
   Users,
   Wallet,
   type LucideIcon,
@@ -46,7 +45,6 @@ const ICONES: Record<ChaveDoAtalho, LucideIcon> = {
   mercado: Store,
   historico: Receipt,
   gastos: Wallet,
-  metas: Target,
 };
 /* para onde cada um leva (a Faxina abre a janela dela, na própria Casa) */
 const ROTAS: Partial<Record<ChaveDoAtalho, Href>> = {
@@ -63,7 +61,6 @@ const ROTAS: Partial<Record<ChaveDoAtalho, Href>> = {
   mercado: '/compras/mercado-da-casa',
   historico: '/historico',
   gastos: '/dinheiro/gastos',
-  metas: '/metas',
 };
 const NOMES = Object.fromEntries(ATALHOS_DA_CASA.map(([k, n]) => [k, n])) as Record<ChaveDoAtalho, string>;
 

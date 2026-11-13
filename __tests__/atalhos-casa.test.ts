@@ -40,5 +40,5 @@ test('reordenar guarda a ordem dos atalhos e mantém a das linhas da Casa', () =
 
 test('nunca passa de 30 chaves (o limite do banco)', () => {
   const c = { ...VAZIA, order: Array.from({ length: 25 }, (_, i) => `l${i}`) };
-  expect(comOrdemDosAtalhos(c, ['compras', 'tarefas', 'faxina', 'notas', 'mural', 'filmes', 'metas']).order).toHaveLength(30);
+  expect(comOrdemDosAtalhos(c, ['compras', 'tarefas', 'faxina', 'notas', 'mural', 'filmes', 'gastos']).order).toHaveLength(30);
 });

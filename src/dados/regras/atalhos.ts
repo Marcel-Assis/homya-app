@@ -34,7 +34,7 @@ export function comOrdemNaSecao<K extends string>(c: Tela, s: Secao<K>, ks: K[],
 }
 
 /* Dinheiro: Análises, Extrato e Plano (os de antes) e o Dia a dia (Mercado, Gastos, Carro), que deixou de ser um grupo de linhas */
-export type AtalhoDoDinheiro = 'analises' | 'extrato' | 'plano' | 'bolsos' | 'mercado' | 'gastos' | 'carro' | 'renda' | 'novogasto' | 'novaconta' | 'compras' | 'metas';
+export type AtalhoDoDinheiro = 'analises' | 'extrato' | 'plano' | 'bolsos' | 'mercado' | 'gastos' | 'carro' | 'renda' | 'novogasto' | 'novaconta' | 'compras';
 export const ATALHOS_DO_DINHEIRO: Secao<AtalhoDoDinheiro> = {
   prefixo: 'd_',
   defs: [
@@ -49,7 +49,6 @@ export const ATALHOS_DO_DINHEIRO: Secao<AtalhoDoDinheiro> = {
     ['novogasto', 'Novo gasto', false],
     ['novaconta', 'Nova conta', false],
     ['compras', 'Compras', false],
-    ['metas', 'Metas', false],
   ],
 };
 
@@ -65,11 +64,10 @@ export function atalhosDoDinheiro(o: { vista: 'eu' | 'casa' | 'tudo'; carro: boo
 }
 
 /* Pessoal: o que era o grupo Acompanhar do fim (Sua semana, Seu mês, Minhas listas, Ideias, Respirar, Pausados) */
-export type AtalhoDoPessoal = 'rotina' | 'semana' | 'mes' | 'listas' | 'ideias' | 'respirar' | 'passados' | 'notas' | 'tarefas' | 'metas' | 'novohabito';
+export type AtalhoDoPessoal = 'semana' | 'mes' | 'listas' | 'ideias' | 'respirar' | 'passados' | 'notas' | 'tarefas' | 'novohabito';
 export const ATALHOS_DO_PESSOAL: Secao<AtalhoDoPessoal> = {
   prefixo: 'p_',
   defs: [
-    ['rotina', 'Rotina', true],
     ['semana', 'Sua semana', true],
     ['mes', 'Seu mês', true],
     ['listas', 'Minhas listas', true],
@@ -78,7 +76,6 @@ export const ATALHOS_DO_PESSOAL: Secao<AtalhoDoPessoal> = {
     ['passados', 'Pausados e conquistados', true],
     ['notas', 'Anotações', false],
     ['tarefas', 'Tarefas', false],
-    ['metas', 'Metas', false],
     ['novohabito', 'Novo hábito', false],
   ],
 };
@@ -94,7 +91,7 @@ export function atalhosDoPessoal(o: { habitos: boolean; passados: number; calma:
 
 /* O Resumo do Hoje (Gus, 02/11: "editar que card ver, a ordem"): os cartões das seções, com o prefixo "r_"; todos ligados por padrão.
    Onde o Resumo fica (no fim, o padrão, ou no alto) é a chave "resumoalto" dos blocos do Hoje */
-export type CartaoDoHoje = 'tarefas' | 'habitos' | 'compras' | 'dinheiro' | 'metas' | 'casa' | 'responder';
+export type CartaoDoHoje = 'tarefas' | 'habitos' | 'compras' | 'dinheiro' | 'casa' | 'responder';
 export const CARTOES_DO_HOJE: Secao<CartaoDoHoje> = {
   prefixo: 'r_',
   defs: [
@@ -102,7 +99,6 @@ export const CARTOES_DO_HOJE: Secao<CartaoDoHoje> = {
     ['habitos', 'Hábitos', true],
     ['compras', 'Compras', true],
     ['dinheiro', 'Dinheiro', true],
-    ['metas', 'Metas', true],
     ['casa', 'Casa', true],
     ['responder', 'Responder', true],
   ],

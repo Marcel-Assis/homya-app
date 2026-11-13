@@ -39,8 +39,8 @@ test('primeiros passos: o que não vale fica fora (dependente sem Dinheiro, divi
   expect(primeirosPassos([], ctxP({ tem: { ...nada, compras: true } })).map(p => p.feito)).toEqual([false, true, false]);
 });
 
-test('"Chegar a um objetivo grande" vira o primeiro passo de criar a meta, feito quando ela existe', () => {
+test('"Chegar a um objetivo grande" vira o primeiro passo de criar um projeto, feito quando ele existe', () => {
   const c = { sozinho: true, dinheiro: true, compras: true, habitos: true, tem: { tarefas: false, compras: false, contas: false, gastos: false, agenda: false, habito: false, juntar: false } };
   expect(primeirosPassos(['grande'], c)[0]).toMatchObject({ k: 'grande', feito: false });
-  expect(primeirosPassos(['grande'], { ...c, tem: { ...c.tem, meta: true } })[0].feito).toBe(true);
+  expect(primeirosPassos(['grande'], { ...c, tem: { ...c.tem, projeto: true } })[0].feito).toBe(true);
 });

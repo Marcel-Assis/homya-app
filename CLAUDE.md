@@ -30,7 +30,7 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   brilho sobre o cartão e a trilha; a bolinha da chave é `primary-foreground`. Letra pequena nunca na cor do gráfico (use a bolinha da cor ao lado).
   `__tests__/tokens.test.ts` confere cada par; cor nova entra lá.
   Rótulo dentro da rosca: só o número grande; o nome vai na legenda. Menu de baixo (`MenuBrilho`, branco, com a borda fina em cima):
-  Metas · Pessoal · Hoje · Casa · Dinheiro (Gus, 30/10: o Hoje no meio e sempre a página inicial; a aba Eu virou Pessoal em 02/11, com a rota `/eu` e as chaves `eu` mantidas), com Compras dentro da Casa; o + flutua à direita, acima do menu,
+  Rotina · Pessoal · Hoje · Casa · Dinheiro (Gus, 30/10: o Hoje no meio e sempre a página inicial; a Rotina no lugar de Metas em 13/11; a aba Eu virou Pessoal em 02/11, com a rota `/eu` e as chaves `eu` mantidas), com Compras dentro da Casa; o + flutua à direita, acima do menu,
   abre o Criar (o campo de escrever e a grade com todas as opções, `GRUPOS_CRIAR`) e some ao rolar para baixo (`ui/rolagem.ts`), e ícones de traço do Lucide, a aba aberta (ícone e nome) na cor de destaque (Gus 12/11, o visual da Rotina flexível). Todo ícone do app é do Lucide, pelo `Icone` (o + também); nada de ícone desenhado à mão. Símbolo: o H com o corte sob a barra (`SIMBOLO_H` em `src/components/Logo.tsx`).
 - A opção escolhida do segmentado em lilás (`bg-primary`, sobre o trilho `bg-muted`); fichas escolhidas em tom suave (`bg-secondary`, borda `primary`); o filtro
   Pessoal · Casa · os bolsos criados · Tudo em fichas pequenas (`FiltroFichas`). A chave ligada, o ícone da linha, a aba aberta e o foco seguem na cor da paleta.
@@ -47,10 +47,9 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   tarefas e no primeiro cartão; as outras 3 do gráfico vizinhas dela no OKLCH (a conta sempre azul); a luz do alto com o creme no meio.
   Fundos e cores de estado (`success`, `warning`, `destructive`) são iguais em todas; o teste confere. Paleta nova = uma entrada em `PALETAS`,
   `TROCAS`, `FAMILIAS`, `NOMES_DO_HABITO` e `BRILHO_DO_BOTAO` (hoje: Índigo, Verde, Rosa, Azul, Violeta e Grafite), com o AA conferido em `__tests__/tokens.test.ts`.
-- **Metas** (Gus, 30/10): a meta é uma linha de `goals` com kind 'meta' e as partes em `cfg.partes` (`src/dados/regras/metas.ts`).
-  Uma parte liga o que já existe (hábito, projeto, objetivo de Dinheiro) ou cria o novo na aba dele; o % nunca é gravado, sai na hora
-  dos registros. Uma palavra por coisa: **meta** é só a da aba Metas; a dos pontos da casa é o **Desafio da semana**. Item que uma meta usa mostra "Faz parte de" abaixo da capa (`FazParteDe`). A meta é uma trilha de passos (Gus 31/10): `cfg.passos` em ordem e `parte.passo`, lidos por `trilhaDaMeta` (passo feito fora da ordem = "Feito antes da hora", o "Você está aqui" no primeiro que falta); modelo novo = uma linha em `PASSOS_DO_MODELO`. O ritmo fica à vista (Gus 31/10): estado e próximo passo por `estadoDaMeta`, o passo de cada parte por `passoDaParte`, o traço do ideal em `Barra marca`; o peso da parte (`peso`, 2 ou ½) entra na média e a conta abre em "Como chegamos a X%". Modelo novo: uma linha em `CATEGORIAS`. Criar meta é sempre em páginas (`PaginaModelo`: nome → até quando → passos → itens → revisão; Gus 31/10); de quem é a meta (Pessoal · Da casa) vem na primeira página e fica à vista na capa e no cartão (`deQuemE`), e a parte já montada segue a data e o "Quem faz" quando a pessoa volta e muda (`seguirAMeta`; Gus 01/11), e a seção abre com a prévia na primeira vez (`PreviaMetas`).
-  Cada parte conta por uma medida do tipo dela (`MEDIDAS`: nome, unidade fixa e se o alvo mora no item ou na parte); nada de alvo e unidade soltos. A página da parte abre o formulário completo do tipo em rascunho (`rascunho` em `FormHabito`, `FormObjetivo`, `FormTarefaDaMeta`), e a meta cria tudo junto (curadoria 31/10).
+- **Sem Metas** (Gus 13/11): a seção Metas saiu do app (ninguém tinha criado uma meta) e a Rotina ficou no lugar dela no menu.
+  O que era meta mora no lugar do assunto: algo grande em etapas é **projeto** (Tarefas › Mais), dinheiro é **objetivo** (Dinheiro › Plano),
+  o que se repete é **hábito** (Pessoal). Linhas `goals` de kind 'meta' antigas ficam no banco e fora das telas (`FORA`).
 - **Cartão de número, um só para toda seção** (Gus 31/10): hábito, cômodo, meta, os números de Dinheiro e os blocos das páginas usam `Cartao`
   (`ui/Cartao.tsx`; o `Bloco` já desenha por ele) dentro de `Cartoes`: dois por fileira (o que sobra sozinho fica largo), 132 px no mínimo,
   na ordem ícone e nome → número grande na cor do cartão com a unidade em cinza (o toque do dia no canto) → detalhe e barra no pé. Cores em
@@ -106,10 +105,9 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   aparece com a lista vazia, e o vazio não repete o que a capa já diz.
 - **Datas e horas num formato** (curadoria 01/11): o que venceu é "venceu ontem" ou "venceu 18/10" (`textoVenceu`), a hora é "19h" ou
   "15h30" (`hora` de `lib/datas`); "Excluir" para tirar algo, "Apagar" só para o registro de um dia.
-- **Excluir o que tem coisas ligadas** (Gus, 31/10): sem nada ligado, exclui direto, com Desfazer. Com algo ligado (os itens da meta,
-  as tarefas que o hábito pôs em Tarefas, a meta que usa o item), pergunta antes com `JanelaExcluir` (numa página) ou `EscolhaExcluir`
+- **Excluir o que tem coisas ligadas** (Gus, 31/10): sem nada ligado, exclui direto, com Desfazer. Com algo ligado (as tarefas que o hábito
+  pôs em Tarefas), pergunta antes com `JanelaExcluir` (numa página) ou `EscolhaExcluir`
   (no lugar do botão, dentro de uma janela já aberta): o que está ligado, onde mora, o que fica e por quê; o Desfazer continua no aviso.
-  Item de meta excluído diz no aviso de que meta saiu (`saiuDasMetas`).
 - **Prévia da seção** (Gus, 31/10): a primeira vez numa seção abre "Como funciona" (`Previa`, `ui/Previa.tsx`): 3 passos com título, uma frase, o exemplo feito das peças de verdade num quadro cinza e, no último, o primeiro passo. É uma janela por cima da seção escurecida, com o passo no alto ("Pessoal · 1 de 3"), X, Voltar e Próximo (Gus 02/11: o leigo achou que já era a seção); fica vista assim que abre, e o ? no alto da seção reabre (`useComoFunciona` + `ajuda` da `Tela`). Seção nova: uma entrada em `PREVIAS` (`components/previas/Previas.tsx`), com chave curta (conta para o limite de 100 de `perfil.guias`), e o `ajuda` na `Tela`. Configuração em etapas (`Etapas`, `ui/Etapas.tsx`; a primeira é Montar o seu mês, em Dinheiro) só quando há 4 ou mais decisões feitas uma vez: grava tudo no fim, com um Desfazer só; o que se cria todo dia fica numa janela de um passo.
 - **Movimento** (Gus 22/10): sutil, de 150 a 320 ms, e só quando diz algo (deu certo, abriu, mudou de valor); nunca segura o toque.
   Durações e molas em `MOV` (`ui/Movimento.tsx`); toque que aperta com `Apertavel`, valor que enche com `useAte` ou `ArcoQueEnche`,

@@ -1,4 +1,4 @@
-/* A página da Rotina (Gus 13/11: uma página completa, aberta pelo Pessoal e pela capa Seu dia do Hoje): no alto os próximos 14 dias (tocar escolhe o
+/* A aba Rotina (Gus 13/11: no lugar de Metas, que saiu do app; também abre pela capa Seu dia do Hoje): no alto os próximos 14 dias (tocar escolhe o
    dia); logo abaixo, o dia escolhido inteiro, do acordar ao dormir, com os blocos e o que o app já põe nele sozinho (a tarefa, o
    compromisso e a conta com hora caem no bloco da hora deles); "Mudar este dia" muda só ele. Depois, um cartão por tipo de dia
    (abre o modelo), trocar a escala sem perder o passado, o aviso antes de dormir e as rotinas antigas. Sem rotina, a página
@@ -64,7 +64,7 @@ export default function PaginaRotina() {
 
   if (!cfg)
     return (
-      <Tela titulo="Rotina" voltar={['Pessoal', '/eu']} aba="eu" ajuda={comoFunciona.abrir}>
+      <Tela titulo="Rotina" ajuda={comoFunciona.abrir}>
         <Capa rotulo="Sua rotina" className="mb-6">
           <Texto estilo="titulo" className="font-regular">
             Monte o seu dia, do acordar ao dormir
@@ -104,7 +104,7 @@ export default function PaginaRotina() {
     const l = b.liga;
     if (!l) return null;
     if (l.k === 'mercado') return 'Lista do mercado';
-    if (l.k === 'habito' || l.k === 'meta') return dados.habitos.find(g => g.id === l.id)?.title ?? null;
+    if (l.k === 'habito') return dados.habitos.find(g => g.id === l.id)?.title ?? null;
     return dados.tarefas.find(x => x.id === l.id)?.title ?? null;
   };
 
@@ -137,7 +137,7 @@ export default function PaginaRotina() {
   };
 
   return (
-    <Tela titulo="Rotina" voltar={['Pessoal', '/eu']} aba="eu" ajuda={comoFunciona.abrir}>
+    <Tela titulo="Rotina" ajuda={comoFunciona.abrir}>
       <Capa rotulo="Sua rotina" className="mb-6">
         <View className="flex-row items-baseline justify-between gap-3">
           <Texto estilo="numero" numberOfLines={1} className="shrink">
@@ -244,7 +244,7 @@ export default function PaginaRotina() {
         onPress={() => {
           const volta = apagar();
           aviso('Rotina apagada. O que você fez nas tarefas e hábitos continua.', { desfazer: volta });
-          router.navigate('/eu');
+          router.navigate('/');
         }}
       />
 

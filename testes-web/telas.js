@@ -30,7 +30,6 @@ const EXEMPLOS = {
   '/habito/[id]/corrida/[dia]': null,
   '/habito/[id]/livro/[livro]': '/habito/hr/livro/b1',
   '/habito/[id]/materia/[sid]': null,
-  '/meta/[id]': null,
   '/nota/[id]': null,
   '/projeto/[id]': null,
   '/rotina/[tipo]': ['/rotina/trab', '/rotina/folga'],

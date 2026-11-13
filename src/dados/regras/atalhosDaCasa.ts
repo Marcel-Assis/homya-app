@@ -19,8 +19,7 @@ export type ChaveDoAtalho =
   | 'moradores'
   | 'mercado'
   | 'historico'
-  | 'gastos'
-  | 'metas';
+  | 'gastos';
 
 /* [chave, nome, ligado por padrão], na ordem padrão. Os três primeiros são os que o Gus aprovou; o resto a pessoa acrescenta */
 export const ATALHOS_DA_CASA: [ChaveDoAtalho, string, boolean][] = [
@@ -38,7 +37,6 @@ export const ATALHOS_DA_CASA: [ChaveDoAtalho, string, boolean][] = [
   ['mercado', 'Mercado da casa', false],
   ['historico', 'Histórico de compras', false],
   ['gastos', 'Gastos', false],
-  ['metas', 'Metas', false],
 ];
 
 export const PREFIXO_ATALHO = 'a_';

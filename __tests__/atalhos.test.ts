@@ -37,11 +37,11 @@ test('a ordem de uma seção não apaga a da outra', () => {
   expect(c.order).toEqual(['d_carro', 'd_analises', 'p_respirar', 'p_semana']);
   expect(aVistaNaSecao(c, D, atalhosDoDinheiro({ vista: 'tudo', carro: true, dep: false })).slice(0, 3)).toEqual(['carro', 'analises', 'extrato']);
   const ex = atalhosDoPessoal({ habitos: true, passados: 0, calma: false });
-  expect(aVistaNaSecao(c, P, ex)).toEqual(['respirar', 'semana', 'rotina', 'mes', 'listas', 'ideias']);
+  expect(aVistaNaSecao(c, P, ex)).toEqual(['respirar', 'semana', 'mes', 'listas', 'ideias']);
 });
 
 test('Pessoal: sem Hábitos ficam só os que não são de hábito; Pausados só com algum; Respirar sai quando já é hábito', () => {
-  expect(atalhosDoPessoal({ habitos: false, passados: 3, calma: false })).toEqual(['rotina', 'listas', 'respirar', 'notas', 'tarefas', 'metas']);
+  expect(atalhosDoPessoal({ habitos: false, passados: 3, calma: false })).toEqual(['listas', 'respirar', 'notas', 'tarefas']);
   expect(atalhosDoPessoal({ habitos: true, passados: 2, calma: true })).toContain('passados');
   expect(atalhosDoPessoal({ habitos: true, passados: 2, calma: true })).not.toContain('respirar');
 });

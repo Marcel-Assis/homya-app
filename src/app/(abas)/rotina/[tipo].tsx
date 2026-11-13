@@ -31,7 +31,7 @@ function PaginaTipo() {
   const t = cfg?.tipos.find(x => x.id === id) ?? null;
   if (!cfg || !t)
     return (
-      <Tela titulo="Tipo de dia" voltar={voltar} aba="eu">
+      <Tela titulo="Tipo de dia" voltar={voltar} aba="rotina">
         <Grupo>
           <Vazio icone={CalendarClock} titulo="Não existe mais" texto="Este tipo de dia foi excluído." />
         </Grupo>
@@ -57,7 +57,6 @@ function PaginaTipo() {
     if (!l) return null;
     if (l.k === 'mercado') return 'Lista do mercado';
     if (l.k === 'habito') return dados.habitos.find(g => g.id === l.id)?.title ?? null;
-    if (l.k === 'meta') return dados.habitos.find(g => g.id === l.id)?.title ?? null;
     return dados.tarefas.find(x => x.id === l.id)?.title ?? null;
   };
 
@@ -65,7 +64,7 @@ function PaginaTipo() {
     <Tela
       titulo={t.nome}
       voltar={voltar}
-      aba="eu"
+      aba="rotina"
       direita={
         <Pressable accessibilityRole="button" onPress={() => (setNome(t.nome), setIcone(t.icone), setEditar(true))} className="min-h-toque justify-center px-2">
           <Texto estilo="botao" tom="destaque">
