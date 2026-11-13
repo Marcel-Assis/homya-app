@@ -1,6 +1,10 @@
 /* Rotina (Gus, 12/11): escala 12x36, tipos de dia, a linha do dia, a noite e os imprevistos. Hoje é quinta, 13/11/2026, dia de
    trabalho do Gus. */
 import {
+  montarRotina,
+  HORARIOS_PADRAO,
+  TODO_DIA,
+  alternaOsDias,
   agoraEDepois,
   atrasar,
   diasDaEscala,
@@ -153,4 +157,14 @@ describe('montar', () => {
     expect(turno.dur).toBe(12 * 60);
     expect(montarRotina(TODO_DIA, H, HORARIOS_PADRAO).tipos.length).toBe(1);
   });
+});
+
+test('um dia normal: um tipo só, "Meu dia", sem turno, e o Hoje não fala de escala', () => {
+  const c = montarRotina(TODO_DIA, '2026-11-01', HORARIOS_PADRAO);
+  expect(c.tipos).toHaveLength(1);
+  expect(c.tipos[0].nome).toBe('Meu dia');
+  expect(c.tipos[0].blocos.some(b => b.papel === 'turno')).toBe(false);
+  expect(alternaOsDias(c, '2026-11-12')).toBe(false);
+  const e = montarRotina(ESCALAS[0], '2026-11-01', HORARIOS_PADRAO);
+  expect(alternaOsDias(e, '2026-11-12')).toBe(true);
 });

@@ -24,7 +24,8 @@ import {
   type Horarios,
 } from '@/dados/regras/rotina';
 
-const TODAS: EscalaPronta[] = [...ESCALAS.filter(e => e.id !== 'livre'), TODO_DIA, ESCALAS.find(e => e.id === 'livre')!];
+/* o dia normal primeiro (Gus 12/11: a rotina não precisa ser de trabalho e folga); depois as escalas */
+const TODAS: EscalaPronta[] = [TODO_DIA, ...ESCALAS.filter(e => e.id !== 'livre'), ESCALAS.find(e => e.id === 'livre')!];
 type Quando = 'hoje' | 'amanha' | 'ontem' | 'outro';
 const QUANDO: [Quando, string][] = [
   ['hoje', 'Hoje'],
@@ -177,18 +178,18 @@ export function MontarRotina({ aberta, modo, aoFechar, aoPronto }: { aberta: boo
   );
 
   const PERGUNTA = {
-    escala: modo === 'nova' ? 'Como é a sua rotina?' : 'Como fica a escala nova?',
+    escala: modo === 'nova' ? 'Como é a sua rotina?' : 'Como os dias se repetem agora?',
     quando: modo === 'nova' ? (e?.id === 'todo' ? 'Desde quando?' : 'Quando é um dia de trabalho?') : 'A partir de quando?',
     trabalho: e?.id === 'todo' ? 'Os horários do seu dia' : 'Os horários do dia de trabalho',
     folga: 'Os horários da folga',
-    tipos: 'Quem é quem na escala nova?',
+    tipos: 'Qual modelo vai em cada dia?',
   };
   const SUB = {
-    escala: modo === 'nova' ? 'Dá para mudar tudo depois.' : 'Os dias de antes continuam com a escala de antes.',
-    quando: modo === 'nova' ? 'Hoje, amanhã ou um que já passou: a escala conta a partir dele.' : 'A escala nova começa neste dia.',
+    escala: modo === 'nova' ? 'Dá para mudar tudo depois.' : 'Os dias que já passaram ficam como foram.',
+    quando: modo === 'nova' ? (e?.id === 'todo' ? 'A rotina começa neste dia.' : 'Hoje, amanhã ou um que já passou: a escala conta a partir dele.') : 'O jeito novo começa neste dia.',
     trabalho: 'A hora de dormir é a que você quer ir para a cama.',
     folga: 'Acordar e dormir no dia de folga.',
-    tipos: 'Os dias que você já montou passam para a escala nova, com tudo dentro.',
+    tipos: 'Os dias que você já montou continuam, com tudo dentro.',
   };
   const ativos = cfg ? [...tiposAtivos(cfg), ...cfg.tipos.filter(t => t.arq)] : [];
 
@@ -199,14 +200,14 @@ export function MontarRotina({ aberta, modo, aoFechar, aoPronto }: { aberta: boo
       n={n}
       pergunta={PERGUNTA[passo]}
       sub={SUB[passo]}
-      botao={i >= n - 1 ? (modo === 'nova' ? 'Montar a rotina' : 'Trocar a escala') : 'Continuar'}
+      botao={i >= n - 1 ? (modo === 'nova' ? 'Montar a rotina' : 'Salvar') : 'Continuar'}
       aoContinuar={continuar}
       aoVoltar={() => (setErro(null), setI(x => Math.max(0, x - 1)))}
       aoFechar={aoFechar}
       erro={erro}>
       {passo === 'escala' ? (
         <>
-          <Opcoes opcoes={TODAS.map(x => ({ v: x.id, t: x.nome, d: x.frase }))} valor={esc} aoEscolher={v => (setEsc(v), setErro(null))} />
+          <Opcoes opcoes={TODAS.map(x => ({ v: x.id, t: x.id === 'todo' ? 'Um dia normal' : x.id === 'livre' ? 'Do meu jeito' : `Escala ${x.nome}`, d: x.frase }))} valor={esc} aoEscolher={v => (setEsc(v), setErro(null))} />
           {esc === 'livre' ? (
             <View className="-mt-2 mb-6">
               <Texto estilo="detalhe" tom="suave" className="mb-2 px-1">

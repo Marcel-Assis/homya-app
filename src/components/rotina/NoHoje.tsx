@@ -19,7 +19,6 @@ import type { ItemHoje } from '@/dados/regras/hoje';
 import {
   agoraEDepois,
   duracaoTexto,
-  escalaDoDia,
   horaCurta,
   limitesDoTipo,
   linhaDoDia,
@@ -36,7 +35,7 @@ import {
 import { conteudoDaLiga } from '@/dados/regras/rotinaLigas';
 import { fazPassoAPasso, minutosDoBloco } from '@/dados/regras/rotinaFoco';
 import { FazerBloco } from './FazerBloco';
-import { iconeDoBloco, iconeDoDia } from './icones';
+import { iconeDoBloco } from './icones';
 
 /* os minutos de agora, que andam a cada minuto */
 export function useAgora() {
@@ -124,9 +123,14 @@ export function CapaDaRotina({ c, tipo, aoMudar, rodape }: { c: CfgRotina; tipo:
   const aviso = useAviso();
   const linha = useMemo(() => linhaDoDia(tipo, c.atrasos?.[hoje]), [tipo, c.atrasos, hoje]);
   const N = noiteDe(c, hoje, agora);
-  const escala = escalaDoDia(c, hoje);
-  const etiqueta = `${tipo.nome}${escala && !mudouNoDia(c, hoje) && tipo.id !== LIVRE ? ` · ${escala.nome}` : mudouNoDia(c, hoje) ? ' · só hoje' : ''}`;
-  const pill = <Etiqueta texto={etiqueta} icone={iconeDoDia(tipo.icone)} aoTocar={aoMudar} rotulo={`Hoje é ${tipo.nome}. Mudar o dia de hoje`} />;
+  /* sem selo de trabalho ou de escala (Gus 12/11: "a rotina não é pra ser baseada no trabalho"): só o "Mudar", em texto, que abre o Mudar o dia */
+  const pill = (
+    <Pressable accessibilityRole="button" accessibilityLabel="Mudar o dia de hoje" onPress={aoMudar} className="min-h-toque justify-center px-1 active:opacity-70">
+      <Texto estilo="botao" tom="destaque">
+        {mudouNoDia(c, hoje) ? 'Mudado hoje' : 'Mudar'}
+      </Texto>
+    </Pressable>
+  );
   const feitas = feitasNoDia(hoje);
   const [fazendo, setFazendo] = useState<NaLinha | null>(null);
   const fazer = <FazerBloco bloco={fazendo} aoFechar={() => setFazendo(null)} />;
@@ -193,7 +197,7 @@ export function CapaDaRotina({ c, tipo, aoMudar, rodape }: { c: CfgRotina; tipo:
             {tipo.id === LIVRE ? 'Dia livre' : 'Nada marcado para hoje'}
           </Texto>
           <Texto estilo="detalhe" tom="suave" className="mt-1">
-            {tipo.id === LIVRE ? 'Sem rotina hoje. A escala volta amanhã.' : 'Toque no tipo do dia para montar ou mudar.'}
+            {tipo.id === LIVRE ? 'Sem rotina hoje. Amanhã ela volta.' : 'Toque em Mudar para escolher outro dia.'}
           </Texto>
         </>
       ) : (
