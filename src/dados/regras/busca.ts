@@ -82,7 +82,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'mercadodacasa', titulo: 'Mercado da casa', onde: 'Compras', palavras: 'ajustes do mercado ultimas compras dia verba ordem em casa', ir: { rota: '/compras/mercado-da-casa' } },
   { id: 'chamar', titulo: 'Chamar de volta quem não usa o Homya', onde: 'Casa › Quem mora', palavras: 'chamar de volta parado nao usa sumiu lembrar', ir: { rota: '/casa/moradores' }, parte: 'casa' },
   { id: 'respirar', titulo: 'Respirar agora', onde: 'Pessoal', palavras: 'respirar respiracao calma ansiedade relaxar acalmar', ir: { rota: '/eu?abrir=respirar' } },
-  { id: 'rotina', titulo: 'Rotina', onde: 'Pessoal', palavras: 'rotina cronograma escala plantao turno 12x36 6x1 horario dia folga trabalho dormir acordar sono imprevisto atrasei', ir: { rota: '/eu/rotina' } },
+  { id: 'rotina', titulo: 'Rotina', onde: 'Pessoal', palavras: 'rotina cronograma escala plantao turno 12x36 6x1 horario dia folga trabalho dormir acordar sono imprevisto atrasei', ir: { rota: '/rotina' } },
   { id: 'semana', titulo: 'Sua semana', onde: 'Pessoal', palavras: 'semana resumo como foi nota da semana', ir: { rota: '/eu/semana' } },
   { id: 'mes', titulo: 'Seu mês', onde: 'Pessoal', palavras: 'mes resumo do mes como foi', ir: { rota: '/eu/semana?periodo=mes' } },
   { id: 'bordas', titulo: 'Bordas e títulos', onde: 'Seu perfil', palavras: 'bordas borda titulos moldura avatar foto enfeite', ir: { rota: '/eu/perfil/bordas' }, parte: 'casa' },
@@ -159,7 +159,7 @@ export const GRUPOS_CRIAR: { titulo: string; opcoes: OpcaoCriar[] }[] = [
     opcoes: [
       { id: 'meta', titulo: 'Meta', ir: { rota: '/metas?nova=1' } },
       { id: 'projeto', titulo: 'Projeto', ir: { rota: '/tarefas?abrir=projetos' }, parte: 'goals' },
-      { id: 'rotina', titulo: 'Rotina', ir: { rota: '/eu/rotina' } },
+      { id: 'rotina', titulo: 'Rotina', ir: { rota: '/rotina' } },
     ],
   },
 ];

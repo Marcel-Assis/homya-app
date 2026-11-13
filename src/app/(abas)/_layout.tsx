@@ -33,6 +33,7 @@ export default function Abas() {
           <Tabs backBehavior="history" tabBar={p => <MenuBrilho {...p} />} screenOptions={{ headerShown: false, animation: menos ? 'none' : 'fade', sceneStyle: { backgroundColor: cores.background } }}>
             <Tabs.Screen name="index" options={{ title: 'Hoje' }} />
             <Tabs.Screen name="eu" options={{ title: 'Pessoal' }} />
+            <Tabs.Screen name="rotina" options={{ title: 'Rotina' }} />
             <Tabs.Screen name="metas" options={{ title: 'Metas' }} />
             <Tabs.Screen name="casa" options={{ title: 'Casa' }} />
             <Tabs.Screen name="dinheiro" options={{ title: 'Dinheiro' }} />
@@ -74,7 +75,7 @@ export default function Abas() {
             <Tabs.Screen name="eu/perfil/bordas" options={{ title: 'Bordas' }} />
             <Tabs.Screen name="eu/plus" options={{ title: 'Homya Plus' }} />
             <Tabs.Screen name="eu/rotina/index" options={{ title: 'Rotina' }} />
-            <Tabs.Screen name="eu/rotina/[tipo]" options={{ title: 'Tipo de dia' }} />
+            <Tabs.Screen name="rotina/[tipo]" options={{ title: 'Tipo de dia' }} />
             <Tabs.Screen name="eu/recompensas" options={{ title: 'Recompensas' }} />
             <Tabs.Screen name="eu/moedas" options={{ title: 'Como ganhar moedas' }} />
             <Tabs.Screen name="eu/beneficios" options={{ title: 'Benefícios' }} />

@@ -113,7 +113,7 @@ export default function Eu() {
             passados: passados ? String(passados) : undefined,
           }}
           aoTocar={k => {
-            if (k === 'rotina') router.navigate('/eu/rotina');
+            if (k === 'rotina') router.navigate('/rotina');
             else if (k === 'semana') router.navigate('/eu/semana');
             else if (k === 'mes') router.navigate({ pathname: '/eu/semana', params: { periodo: 'mes' } });
             else if (k === 'listas') router.navigate('/eu/listas');

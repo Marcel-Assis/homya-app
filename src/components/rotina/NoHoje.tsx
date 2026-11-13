@@ -327,7 +327,7 @@ export function ParaHojeNaRotina({ c, tipo, itens, linha: linhaDoItem, fim }: { 
       : m ? () => router.navigate({ pathname: '/meta/[id]', params: { id: m.id } })
       : b.liga?.k === 'mercado' ? () => router.navigate('/compras')
       : t ? () => router.navigate('/tarefas')
-      : () => router.navigate({ pathname: '/eu/rotina/[tipo]', params: { tipo: tipo.id } });
+      : () => router.navigate({ pathname: '/rotina/[tipo]', params: { tipo: tipo.id } });
     const detalhe =
       b.papel === 'dormir'
         ? antes?.itens?.length

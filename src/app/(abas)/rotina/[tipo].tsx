@@ -8,13 +8,13 @@ import { CalendarClock, Plus } from 'lucide-react-native';
 
 import { Botao, Campo, Fichas, Grupo, Icone, Janela, Texto, Vazio, useAviso } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
-import { cn } from '@/lib/cn';
 import { porItem } from '@/lib/porItem';
 import { useDados } from '@/dados/dados';
 import { useGravarRotina, useRotina } from '@/dados/rotina';
-import { duracaoTexto, horaCurta, ICONES_DO_DIA, limitesDoTipo, linhaDoDia, type Bloco, type TipoDia } from '@/dados/regras/rotina';
+import { duracaoTexto, ICONES_DO_DIA, limitesDoTipo, linhaDoDia, type Bloco, type TipoDia } from '@/dados/regras/rotina';
 import { JanelaBloco } from '@/components/rotina/JanelaBloco';
-import { iconeDoBloco, NOME_DO_ICONE } from '@/components/rotina/icones';
+import { LinhaDoTempo } from '@/components/rotina/LinhaDoTempo';
+import { NOME_DO_ICONE } from '@/components/rotina/icones';
 
 function PaginaTipo() {
   const { tipo: id } = useLocalSearchParams<{ tipo: string }>();
@@ -27,7 +27,7 @@ function PaginaTipo() {
   const [editar, setEditar] = useState(false);
   const [nome, setNome] = useState('');
   const [icone, setIcone] = useState('casa');
-  const voltar: [string, '/eu/rotina'] = ['Rotina', '/eu/rotina'];
+  const voltar: [string, '/rotina'] = ['Rotina', '/rotina'];
   const t = cfg?.tipos.find(x => x.id === id) ?? null;
   if (!cfg || !t)
     return (
@@ -77,69 +77,7 @@ function PaginaTipo() {
         {t.arq ? 'Rotina antiga: fora da escala de agora.' : `Vale em todo dia de ${t.nome} da escala. ${duracaoTexto(dormir - acordar)} acordado.`}
       </Texto>
 
-      {/* a linha do tempo: a hora, o ponto e o bloco */}
-      <View className="mb-4">
-        {linha.map((b, k) => {
-          const forte = b.papel === 'acordar' || b.papel === 'dormir' || b.papel === 'turno';
-          const lig = nomeDoLigado(b);
-          return (
-            <View key={b.id} className="flex-row gap-3">
-              <Texto estilo="detalhe" tom="suave" className="w-[52px] pt-4 text-right">
-                {horaCurta(b.s)}
-              </Texto>
-              <View className="w-3.5 items-center">
-                <View className={cn('mt-5 h-3 w-3 rounded-full', forte ? 'bg-primary' : 'border-2 border-input bg-background')} />
-                {k < linha.length - 1 ? <View className="w-0.5 flex-1 bg-border" /> : null}
-              </View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`${b.t}, ${horaCurta(b.s)}. Mudar`}
-                onPress={() => setBloco(b)}
-                className={cn('mb-2 flex-1 rounded-[18px] px-4 py-3 active:opacity-80', b.papel === 'turno' ? 'bg-secondary' : 'bg-card')}>
-                <View className="flex-row items-center gap-2">
-                  <Texto className={cn('flex-1 font-media', b.papel === 'turno' && 'text-secondary-foreground')} numberOfLines={1}>
-                    {b.t}
-                  </Texto>
-                  {b.papel === 'turno' || b.dur ? (
-                    <Texto estilo="detalhe" className={b.papel === 'turno' ? 'text-secondary-foreground' : 'text-muted-foreground'}>
-                      {b.papel === 'turno' ? `${horaCurta(b.s)} às ${horaCurta(b.e)}` : duracaoTexto(b.e - b.s)}
-                    </Texto>
-                  ) : (
-                    <Icone icone={iconeDoBloco(b, t.icone)} cor="muted-foreground" tamanho={16} />
-                  )}
-                </View>
-                {b.papel === 'dormir' ? (
-                  <Texto estilo="detalhe" tom="suave">
-                    {duracaoTexto(Math.max(0, acordar + 1440 - b.s))} de sono até as {horaCurta(acordar)}
-                  </Texto>
-                ) : null}
-                {lig ? (
-                  <Texto estilo="detalhe" tom="destaque" numberOfLines={1}>
-                    Mostra: {lig}
-                  </Texto>
-                ) : null}
-                {b.qd ? (
-                  <Texto estilo="detalhe" tom="suave">
-                    Recebe as tarefas sem hora
-                  </Texto>
-                ) : null}
-                {b.itens?.length ? (
-                  <View className="mt-2 gap-1.5">
-                    {b.itens.map(x => (
-                      <View key={x.id} className="flex-row items-center gap-2">
-                        <View className="h-4 w-4 rounded-full border-2 border-input" />
-                        <Texto estilo="detalhe" className="flex-1" numberOfLines={1}>
-                          {x.t}
-                        </Texto>
-                      </View>
-                    ))}
-                  </View>
-                ) : null}
-              </Pressable>
-            </View>
-          );
-        })}
-      </View>
+      <LinhaDoTempo linha={linha} iconeDoTipo={t.icone} acordar={acordar} nomeDoLigado={nomeDoLigado} aoTocar={setBloco} />
 
       <Pressable
         accessibilityRole="button"
@@ -179,7 +117,7 @@ function PaginaTipo() {
               onPress={() => {
                 const volta = gravar({ ...cfg, tipos: cfg.tipos.filter(x => x.id !== t.id) });
                 setEditar(false);
-                router.navigate('/eu/rotina');
+                router.navigate('/rotina');
                 aviso(`${t.nome}: excluído`, { desfazer: volta });
               }}
             />
