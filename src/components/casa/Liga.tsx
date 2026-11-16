@@ -123,8 +123,8 @@ function LinhaDaCasa({ r, aoTocar, parado }: { r: CasaNaLiga; aoTocar?: () => vo
       <Texto estilo="detalhe" tom="suave" className="w-7 text-right">{`${r.pos}º`}</Texto>
       {/* a casa na coroa de louros da liga dela, no lugar do escudo ao lado (Gus 16/11); a borda gira como no Editar casa
           (Gus 16/11: "na liga não mexe as bordas"); na lista inteira, só a da sua casa */}
-      <NaCoroa liga={r.lg ?? 0} tamanho={54}>
-        <AvatarCasa avatar={r.avatar} moldura={r.frame} tamanho={28} parado={parado && !r.me} />
+      <NaCoroa liga={r.lg ?? 0} tamanho={56}>
+        <AvatarCasa avatar={r.avatar} moldura={r.frame} tamanho={34} parado={parado && !r.me} />
       </NaCoroa>
       {/* o título da casa embaixo do nome (Gus 16/11: "nem aparece os títulos") */}
       <View className="flex-1">
