@@ -4,7 +4,7 @@
 import { useRouter, type Href } from 'expo-router';
 import { CircleUserRound, ListChecks, NotebookPen, ShoppingCart, Sparkles, type LucideIcon } from 'lucide-react-native';
 
-import { useAbrirAnotar } from '@/components/Anotar';
+import { useAbrirCriar } from '@/components/CriarJanela';
 import { Grupo, Linha } from '@/components/ui';
 import { useDicas } from '@/dados/dicas';
 import { MUDOU_DE_LUGAR, O_QUE_MUDOU } from '@/dados/regras/dicas';
@@ -14,7 +14,7 @@ const ICONES: LucideIcon[] = [ListChecks, ShoppingCart, Sparkles, NotebookPen, C
 export function OQueMudou() {
   const { mostra, marcar } = useDicas();
   const router = useRouter();
-  const anotar = useAbrirAnotar();
+  const criar = useAbrirCriar();
   if (!mostra(O_QUE_MUDOU, 'veterano')) return null;
   return (
     <Grupo
@@ -22,7 +22,7 @@ export function OQueMudou() {
       acao={{ titulo: 'Entendi', aoTocar: () => marcar(O_QUE_MUDOU), rotulo: 'Entendi, esconder o que mudou' }}
       nota="Tudo o que você tinha continua aqui. Toque numa linha para ir até lá.">
       {MUDOU_DE_LUGAR.map(([o, onde, rota], i) => (
-        <Linha key={o} icone={ICONES[i]} titulo={o} detalhe={onde} aoTocar={() => (rota ? router.navigate(rota as Href) : anotar())} rotuloAcessivel={`${o}: ${onde}`} />
+        <Linha key={o} icone={ICONES[i]} titulo={o} detalhe={onde} aoTocar={() => (rota ? router.navigate(rota as Href) : criar())} rotuloAcessivel={`${o}: ${onde}`} />
       ))}
     </Grupo>
   );

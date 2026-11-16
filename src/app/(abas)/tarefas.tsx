@@ -6,7 +6,7 @@ import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { CalendarDays, ClipboardList, Lightbulb, ListChecks, ShoppingCart, Timer } from 'lucide-react-native';
 
-import { useAbrirAnotar } from '@/components/Anotar';
+import { useCriarDireto } from '@/components/CriarJanela';
 import { TarefasDoParado } from '@/components/casa/Parado';
 import { VistaDia, VistaMes, VistaSemana } from '@/components/tarefas/Agenda';
 import { JanelaIdeias } from '@/components/tarefas/Ideias';
@@ -40,7 +40,7 @@ export default function Tarefas() {
   const { dados, eu, concluir, feita, desconcluir } = useDados();
   const { moverAtrasadas } = useTarefas();
   const aviso = useAviso();
-  const anotar = useAbrirAnotar();
+  const criar = useCriarDireto();
   const acoes = useAcoesDaTarefa();
   const [vista, setVista] = useState<'lista' | 'dia' | 'semana' | 'mes'>('lista');
   const [filtro, setFiltro] = useState<Filtro>('seu');
@@ -61,7 +61,7 @@ export default function Tarefas() {
     setFiltro('seu');
   }, [ver]);
   useEffect(() => {
-    if (abrirPagina === 'projetos') setProjetos(true); // da busca do Anotar
+    if (abrirPagina === 'projetos') setProjetos(true); // do atalho que leva aos projetos
     else if (abrirPagina === 'ideias') setIdeias(true);
     else if (abrirPagina === 'tarefa') setAlvo({ t: null }); // da grade do Criar
     else if (abrirPagina === 'compromisso') setComp({ e: null });
@@ -266,7 +266,7 @@ export default function Tarefas() {
           </Grupo>
         ) : (
           <Grupo>
-            <Vazio icone={ListChecks} titulo="Nada para fazer" texto="Anote uma tarefa com o dia, como “lixo terça”." botao={{ titulo: 'Anotar', aoTocar: anotar }} />
+            <Vazio icone={ListChecks} titulo="Nada para fazer" texto="Crie uma tarefa com o dia e, se quiser, a hora." botao={{ titulo: 'Nova tarefa', aoTocar: () => criar('tarefa') }} />
           </Grupo>
         )}
 

@@ -411,7 +411,7 @@ export function textoDoResumo(r: Resumo, v: Vazio = { outrosDias: false, podeCri
     const titulo = r.proxima ? 'Nenhuma tarefa hoje' : 'Seu dia está livre';
     if (v.outrosDias) return { titulo, linha: espera || 'O que vem nos próximos dias está em Tarefas.', botao: 'tarefas' as const };
     if (!v.podeCriar) return { titulo, linha: espera || 'Quando combinarem uma tarefa com você, ela aparece aqui.', botao: null };
-    return { titulo, linha: espera || 'Anote o que precisa fazer, comprar ou pagar.', botao: 'anotar' as const };
+    return { titulo, linha: espera || 'Crie o que precisa fazer, comprar ou pagar.', botao: 'anotar' as const };
   }
   if (r.feitas >= r.total) return { titulo: 'Tudo feito por hoje', linha: r.proxima ? espera : `Você fez ${r.feitas} hoje. Bom trabalho.`, botao: null };
   return {

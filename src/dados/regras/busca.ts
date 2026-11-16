@@ -164,13 +164,13 @@ export const GRUPOS_CRIAR: { titulo: string; opcoes: OpcaoCriar[] }[] = [
   },
 ];
 
-/* a grade do Criar pela seção onde a pessoa está (Gus, 01/11): o primeiro bloco é o que compõe a seção (na Rotina, o que entra
-   no dia; em Pessoal, hábitos, anotações e tarefas; na Casa, tarefas e compras; em Dinheiro, gastos e contas); no Hoje, o de acesso
-   rápido (tarefa, anotação, gasto). Depois, os outros grupos na ordem de sempre, sem repetir o que já subiu */
+/* as 4 à vista no Criar, pela seção onde a pessoa está (Gus 16/11: menos decisão; as que mais servem na criação rápida). O resto
+   fica em Mais opções, na ordem dos grupos. No Hoje, o do dia a dia (tarefa, compra, gasto, anotação); em Pessoal, hábito, tarefa e remédio;
+   na Rotina, o que entra no dia; na Casa, tarefas e compras; em Dinheiro, gastos e contas */
 export type SecaoCriar = 'hoje' | 'eu' | 'rotina' | 'casa' | 'dinheiro';
 export const PRIMEIRO_DA_SECAO: Record<SecaoCriar, { titulo: string; ids: string[] }> = {
-  hoje: { titulo: 'Rápido', ids: ['tarefa', 'notas', 'gasto', 'compra'] },
-  eu: { titulo: 'Em Pessoal', ids: ['habito', 'remedio', 'notas', 'tarefa', 'treino', 'dieta', 'estudo'] },
+  hoje: { titulo: 'Rápido', ids: ['tarefa', 'compra', 'gasto', 'notas'] },
+  eu: { titulo: 'Em Pessoal', ids: ['habito', 'tarefa', 'remedio', 'notas'] },
   rotina: { titulo: 'Na Rotina', ids: ['tarefa', 'compromisso', 'habito', 'notas'] },
   casa: { titulo: 'Na Casa', ids: ['tarefa', 'compra', 'compromisso', 'notas'] },
   dinheiro: { titulo: 'Dinheiro', ids: ['gasto', 'conta', 'juntar', 'abastecer'] },

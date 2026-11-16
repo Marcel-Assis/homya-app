@@ -44,7 +44,7 @@ O X esconde por 30 dias (7 no do ícone), neste aparelho. Regras em `src/dados/r
   (Tarefas, Hábitos, Compras, Dinheiro, Casa e o que pede resposta; o atrasado em vermelho). No fim, "N feitas hoje", recolhido,
   e, em pílulas, a surpresa do dia e os resumos de uma vez (`src/dados/regras/resumo-hoje.ts`, `__tests__/resumo-hoje.test.ts`).
   As regras ficam em `src/dados/regras/hoje.ts` (testadas em `__tests__/hoje.test.ts`).
-- **Anotar** (o + do menu): "leite, luz dia 10, lixo terça" vira compra, conta, compromisso e tarefa; "padaria 12,50" vira
+- **Anotar** (até 16/11 no + do menu; o Gus tirou o campo de escrever do Criar, e as regras abaixo seguem no código, sem tela): "leite, luz dia 10, lixo terça" vira compra, conta, compromisso e tarefa; "padaria 12,50" vira
   gasto do dia a dia em Dinheiro e, com carro cadastrado, "gasolina 200" vira abastecimento (o preço do litro vem dos litros
   escritos ou do último abastecimento); a pessoa vê o que foi entendido e toca no tipo para trocar. O que já está na lista ou em Dinheiro não é anotado de novo.
   "ideia: festa surpresa" (ou "nota:", "anotação:") vira anotação só sua; com o prefixo no começo, o texto inteiro é uma anotação só,
@@ -472,7 +472,7 @@ o Desfazer continua no aviso. Com "reduzir movimento" ligado no aparelho, nada s
 - **Metas saiu do app** (Gus, 13/11): em duas semanas ninguém tinha criado uma meta. A Rotina ficou no lugar dela, à esquerda no menu de baixo.
   O que era meta mora no assunto: algo grande em etapas é um projeto (Tarefas › Mais › Projetos), dinheiro é um objetivo (Dinheiro › Plano),
   o que se repete é um hábito (Pessoal). Na Ajuda, "Onde foram parar as Metas?" diz isso. As linhas `goals` de kind 'meta' ficam no banco, fora das telas.
-- **O + flutuante** abre o Criar: o campo de escrever e todas as opções num toque (Organizar, Você, Dinheiro, Planejar). Some ao rolar
+- **O + flutuante** abre o Criar (Gus 16/11): uma folha curta, sem campo de escrever, com as 4 opções que mais servem na seção (no Hoje: Tarefa, Compra, Gasto, Anotação) e o resto em Mais opções; cada uma abre a janela ou a página dela. Some ao rolar
   para baixo e volta ao subir.
 - Banco: o tipo 'meta' em `goals` vem da migração v162 do `casa-em-dia`.
 
