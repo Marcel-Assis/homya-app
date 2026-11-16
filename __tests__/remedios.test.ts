@@ -10,6 +10,7 @@ import {
   formDoRemedio,
   horariosAPartir,
   horariosDoRemedio,
+  intervaloDe,
   linhasDoRemedio,
   proximoHorario,
   remedioDe,
@@ -58,8 +59,8 @@ test('o formulário volta dos horários gravados e junta pelo id do remédio', (
   expect(hs.map(t => t.due_time)).toEqual(['00:00', '08:00', '16:00']);
   const fo = formDoRemedio(hs, H);
   expect(fo).toMatchObject({ nome: 'Amoxicilina', dose: '1 comprimido', modo: 'd', inicio: H, ate: '2026-11-22', aviso: 0, soEu: true });
-  /* o novo começa na próxima hora cheia */
-  expect(formDoRemedio([], H, AGORA)).toMatchObject({ horarios: [{ h: '11:00', d: '' }], modo: 'd', ate: '', aviso: 0, soEu: true });
+  /* o novo começa com o horário vazio, para escrever */
+  expect(formDoRemedio([], H)).toMatchObject({ horarios: [{ h: '', d: '' }], modo: 'd', ate: '', aviso: 0, soEu: true });
 });
 
 test('erros embaixo do campo: sem nome, hora que não existe, horário repetido', () => {
@@ -114,4 +115,13 @@ test('o próximo horário fica no meio da maior folga', () => {
   expect(proximoHorario(['08:00'])).toBe('20:00');
   expect(proximoHorario(['08:00', '20:00'])).toBe('14:00');
   expect(proximoHorario([])).toBe('08:00');
+});
+
+test('a ficha do atalho acende quando os horários seguem o intervalo', () => {
+  expect(intervaloDe(['22:00', '06:00', '14:00'])).toBe(3);
+  expect(intervaloDe(['8:00', '20:00'])).toBe(2);
+  expect(intervaloDe(['08:00'])).toBe(1);
+  expect(intervaloDe(['08:00', '21:00'])).toBeNull();
+  expect(intervaloDe([''])).toBeNull();
+  expect(errosDoRemedio(f({ horarios: hr('') })).horarios).toMatch(/08:00/);
 });

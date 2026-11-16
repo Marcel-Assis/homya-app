@@ -22,6 +22,7 @@ import {
   fimDoPrazo,
   formDoRemedio,
   horariosAPartir,
+  intervaloDe,
   lerHorario,
   proximoHorario,
   remedioDe,
@@ -72,7 +73,7 @@ function Form({ hs, aoFechar }: { hs: Tarefa[]; aoFechar: () => void }) {
     setErros({});
   };
   /* um atalho de intervalo refaz os horários a partir do primeiro; cada horário muda à parte depois */
-  const intervalo = (n: number) => mudar({ horarios: horariosAPartir(f.horarios[0]?.h || '08:00', n).map(h => ({ h, d: '' })) });
+  const intervalo = (n: number) => mudar({ horarios: horariosAPartir(lerHorario(f.horarios[0]?.h ?? '') ?? '08:00', n).map((h, i) => ({ h, d: f.horarios[i]?.d ?? '' })) });
   const mudarHorario = (i: number, p: Partial<FormRemedio['horarios'][number]>) => mudar({ horarios: f.horarios.map((x, j) => (j === i ? { ...x, ...p } : x)) });
 
   /* o prazo: em dias (as opções) ou a data que já estava */
@@ -154,7 +155,7 @@ function Form({ hs, aoFechar }: { hs: Tarefa[]; aoFechar: () => void }) {
 
       <View className="h-5" />
       <Rotulo>Horários</Rotulo>
-      <Fichas rotulo="Atalhos de horário" opcoes={INTERVALOS} valor={null} aoTocar={intervalo} />
+      <Fichas rotulo="Atalhos de horário" opcoes={INTERVALOS} valor={intervaloDe(f.horarios.map(x => x.h))} aoTocar={intervalo} />
       <View className="h-3" />
       <Grupo nota={f.horarios.length > 1 ? 'Dose diferente num horário? Escreva só nele; vazio é a dose de sempre.' : undefined} junto>
         {f.horarios.map((x, i) => (
@@ -163,9 +164,9 @@ function Form({ hs, aoFechar }: { hs: Tarefa[]; aoFechar: () => void }) {
               <Campo
                 rotulo={`${i + 1}º horário`}
                 value={x.h}
-                onChangeText={v => mudarHorario(i, { h: lerHorario(v) && /^\d{1,2}:\d{2}$/.test(v) ? lerHorario(v)! : v })}
+                onChangeText={v => mudarHorario(i, { h: v })}
                 mascara="hora"
-                placeholder="08:00"
+                placeholder="--:--"
               />
             </View>
             <View className="flex-1">

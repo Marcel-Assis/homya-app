@@ -32,6 +32,7 @@ import {
   naCasa,
   
   resumoDoComodo,
+  tarefasDoComodo,
   type CtxCasa,
   
   type Voto,
@@ -178,7 +179,8 @@ function Comodos({ ctx, podeCasa, aoAbrir, vazio }: { ctx: CtxCasa; podeCasa: bo
       <View className="flex-row flex-wrap gap-3">
         {L.map(r => {
           const F = emDia(ctx, r.id),
-            R = resumoDoComodo(ctx, r.id);
+            R = resumoDoComodo(ctx, r.id),
+            pede = R.estado === 'atrasado' || R.estado === 'hoje';
           return (
             <Pressable
               key={r.id}
@@ -197,8 +199,10 @@ function Comodos({ ctx, podeCasa, aoAbrir, vazio }: { ctx: CtxCasa; podeCasa: bo
                 <Texto estilo="titulo" tom={R.estado === 'atrasado' ? 'atrasado' : R.estado === 'hoje' ? 'atencao' : 'normal'}>
                   {F ? `${Math.round(F.p * 100)}%` : '–'}
                 </Texto>
-                <Texto estilo="rotulo" tom={TOM_ESTADO[R.estado]} className="normal-case tracking-normal" numberOfLines={1}>
-                  {R.estado === 'atrasado' || R.estado === 'hoje' ? R.texto : F ? 'em dia' : 'nada a medir'}
+                {/* a cor só no que pede ação (atrasada, hoje); "em dia", "sem tarefas" e "nada a medir" ficam cinza em todos os
+                   cômodos (Gus 16/11: a Cozinha sem tarefa ficava verde e as outras não) */}
+                <Texto estilo="rotulo" tom={pede ? TOM_ESTADO[R.estado] : 'suave'} className="normal-case tracking-normal" numberOfLines={1}>
+                  {pede ? R.texto : F ? 'em dia' : tarefasDoComodo(ctx, r.id).length ? 'nada a medir' : 'sem tarefas'}
                 </Texto>
               </View>
             </Pressable>
