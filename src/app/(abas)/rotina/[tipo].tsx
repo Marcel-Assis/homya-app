@@ -32,7 +32,7 @@ function PaginaTipo() {
   const t = cfg?.tipos.find(x => x.id === id) ?? null;
   if (!cfg || !t)
     return (
-      <Tela titulo="Tipo de dia" voltar={voltar} aba="rotina">
+      <Tela titulo="Tipo de dia" voltar={voltar} aba="index">
         <Grupo>
           <Vazio icone={CalendarClock} titulo="Não existe mais" texto="Este tipo de dia foi excluído." />
         </Grupo>
@@ -65,7 +65,7 @@ function PaginaTipo() {
     <Tela
       titulo={t.nome}
       voltar={voltar}
-      aba="rotina"
+      aba="index"
       direita={
         <Pressable accessibilityRole="button" onPress={() => (setNome(t.nome), setIcone(t.icone), setEditar(true))} className="min-h-toque justify-center px-2">
           <Texto estilo="botao" tom="destaque">

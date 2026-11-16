@@ -16,6 +16,8 @@ export const RESUMO_NO_ALTO: [string, string, boolean] = ['resumoalto', 'Resumo 
 export const DENTRO_DO_HOJE: [string, string, boolean][] = [
   ['habitos', 'Hábitos de hoje', true],
   ['contas', 'Contas que vencem', true],
+  /* a sua rotina na linha do tempo (Gus 16/11): os blocos dela entre as tarefas, e à noite a capa da Hora de dormir */
+  ['rotina', 'Sua rotina na linha do tempo', true],
 ];
 
 /* Editar Compras (SHEET listaedit do PWA, as mesmas chaves): o que a pessoa esconde no Mercado. Tudo começa ligado */

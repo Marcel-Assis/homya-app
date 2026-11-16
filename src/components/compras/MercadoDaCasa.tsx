@@ -26,7 +26,7 @@ export function PaginaMercadoDaCasa() {
   const k = chaveDoMercado(dados.mercado.loja, dados.idas);
   const acabando = useMemo(() => emCasa(dados.frequentes, dados.compras, dados.itensIdas, dados.idas).filter(x => x.nivel < 2 && !x.naLista).length, [dados.frequentes, dados.compras, dados.itensIdas, dados.idas]);
   return (
-    <Tela titulo="Mercado da casa" voltar={['Compras', '/compras']} aba="casa">
+    <Tela titulo="Mercado da casa" voltar={['Compras', '/compras']} aba="compras">
       <Grupo junto>
         <Linha icone={CalendarDays} titulo="Dia do mercado" valor={dados.mercado.repete ? nomeRepeteMercado(dados.mercado.repete, dados.mercado.val) : (p => (p ? quandoMercado(p, dados.mercado.hora, hojeStr()) : 'Escolher'))(proximaIda(dados.mercado, hojeStr()))} aoTocar={() => setMercado('dia')} />
         <Linha icone={Wallet} titulo="Verba do mercado" valor={limite ? `${brl(limite).replace(/,00$/, '')} nesta ida` : nomeVerba(dados.mercado)} aoTocar={() => setMercado('verba')} />
