@@ -4,9 +4,7 @@
 
 /* ---------- a busca ---------- */
 const LIGA = new Set(
-  'a o as os e de do da dos das um uma uns umas no na nos nas em para pra por com que como faco fazer onde fica ficam qual quais eu meu minha meus minhas posso dar da se ao'.split(
-    ' ',
-  ),
+  'a o as os e de do da dos das um uma uns umas no na nos nas em para pra por com que como faco fazer onde fica ficam qual quais eu meu minha meus minhas posso dar da se ao'.split(' '),
 );
 /* o que a pessoa escreve × a palavra do Homya */
 const SINONIMOS: Record<string, string> = {
@@ -58,391 +56,56 @@ export function acha(q: string, texto: string) {
 }
 
 /* ---------- "Como faço…": o caminho até lá e o toque que abre ---------- */
-export type Ir =
-  | '/'
-  | '/eu'
-  | '/casa'
-  | '/casa?abrir=convite'
-  | '/dinheiro'
-  | '/compras'
-  | '/tarefas'
-  | '/carro'
-  | '/historico'
-  | '/analises'
-  | '/eu/ajustes'
-  | '/eu/personalizar'
-  | '/eu/ajustes/pausa'
-  | '/eu/aparencia'
-  | '/eu/casas'
-  | '/eu/recompensas';
+export type Ir = '/' | '/eu' | '/casa' | '/casa?abrir=convite' | '/dinheiro' | '/compras' | '/tarefas' | '/carro' | '/historico' | '/analises' | '/eu/ajustes' | '/eu/personalizar' | '/eu/ajustes/pausa' | '/eu/aparencia' | '/eu/casas' | '/eu/recompensas';
 export type ComoFaco = { id: string; t: string; onde: string; passos: string; ir?: Ir; kw?: string };
 
 /* o que só vale com os planos ligados (as moedas são do Plus): sem eles (na web), a Ajuda não mostra */
 export const doPlus = (texto: string) => /\bmoedas?\b/i.test(texto);
 
 export const COMO_FACO: ComoFaco[] = [
-  {
-    id: 'anotar',
-    t: 'Criar uma tarefa, compra, gasto ou anotação',
-    onde: 'o + do menu',
-    passos: 'Toque no + e escolha o que criar: a janela dele abre com os campos. À vista ficam as 4 que mais servem na tela onde você está; o resto está em Mais opções.',
-    ir: '/',
-    kw: 'criar novo adicionar',
-  },
-  {
-    id: 'mudou',
-    t: 'Achar o que mudou de lugar desde o site',
-    onde: 'Hoje',
-    passos:
-      'Tarefas ficam no Hoje, em Suas tarefas, e na Casa. Compras têm aba própria no menu. Hábitos ficam na aba Você. O Criar é o botão +. Perfil, ajustes e ajuda ficam na aba Você, a última do menu.',
-    ir: '/',
-    kw: 'site antigo homya.app sumiu onde foi parar aba mudou lugar tarefas compras habitos perfil',
-  },
-  {
-    id: 'tarefas',
-    t: 'Ver todas as minhas tarefas',
-    onde: 'Hoje › Tarefas, ou Casa › Tarefas',
-    passos:
-      'No Hoje, toque na ficha Tarefas, logo abaixo da capa. Na Casa, a linha Tarefas mostra as de todos. Lá dá para ver por Lista, Semana ou Mês; a ficha Agenda do Hoje abre direto no Mês.',
-    ir: '/tarefas',
-    kw: 'aba lista afazeres semana mes calendario',
-  },
-  {
-    id: 'moedas',
-    t: 'Ganhar e trocar moedas',
-    onde: 'Você › Recompensas',
-    passos:
-      'No Homya Plus, cada dia organizado vale moedas, contadas de madrugada. Abra a aba Você e toque em Recompensas: veja o saldo, escolha um item como objetivo e troque quando chegar lá. Como ganhar moedas mostra cada regra e o limite do mês.',
-    ir: '/eu/recompensas',
-    kw: 'moedas recompensas premios cupom vale trocar ganhar pontos plus',
-  },
-  {
-    id: 'avaliar',
-    t: 'Avaliar o Homya na loja',
-    onde: 'Você',
-    passos: 'Abra a aba Você e toque em Avaliar o Homya. A loja do seu celular abre para você dar as estrelas e escrever.',
-    ir: '/eu',
-    kw: 'avaliacao estrelas nota review app store play store recomendar',
-  },
-  {
-    id: 'concluir',
-    t: 'Marcar uma tarefa como feita',
-    onde: 'Hoje',
-    passos: 'No Hoje, toque no círculo da linha. Errou? Toque em Desfazer no aviso que aparece embaixo.',
-    ir: '/',
-    kw: 'feito concluir terminar',
-  },
-  {
-    id: 'pagar',
-    t: 'Pagar uma conta',
-    onde: 'Hoje ou Dinheiro',
-    passos: 'No Hoje, toque no círculo da conta que vence. Em Dinheiro, abra a conta e toque em Pagar.',
-    ir: '/dinheiro',
-    kw: 'paguei boleto',
-  },
-  {
-    id: 'montarcasa',
-    t: 'Montar a casa de uma vez',
-    onde: 'Casa',
-    passos:
-      'Com a Casa sem tarefas, toque em Montar a casa, na capa. Escolha os cômodos, as tarefas de cada um, quem faz e o prêmio da semana. Nada fica salvo até Salvar a casa, e o aviso tem Desfazer.',
-    ir: '/casa',
-    kw: 'configurar comecar organizar comodos tarefas faxina limpeza primeira vez rodizio',
-  },
-  {
-    id: 'cadastrarcarro',
-    t: 'Cadastrar o carro ou a moto',
-    onde: 'Dinheiro › Carro (nos atalhos)',
-    passos:
-      'Toque em Cadastrar carro ou moto. Em 5 passos: qual é, o km do painel, a verba do combustível, os lembretes (troca de óleo, revisão) e o resumo. Nada fica salvo até Cadastrar, e o aviso tem Desfazer.',
-    ir: '/carro',
-    kw: 'carro moto veiculo cadastrar abastecer combustivel gasolina verba oleo revisao km',
-  },
-  {
-    id: 'montarmes',
-    t: 'Montar o meu mês de uma vez',
-    onde: 'Dinheiro',
-    passos:
-      'Com o Dinheiro vazio, toque em Montar o seu mês, na capa. Em 5 passos: renda, as contas que chegam todo mês, o valor e o dia de cada uma, a verba do mercado e quanto deve sobrar. Nada fica salvo até Salvar o meu mês, e o aviso tem Desfazer.',
-    ir: '/dinheiro',
-    kw: 'configurar comecar organizar contas fixas renda verba primeira vez',
-  },
-  {
-    id: 'novaconta',
-    t: 'Cadastrar uma conta do mês',
-    onde: 'Dinheiro',
-    passos: 'Em Dinheiro, toque em Nova conta: nome, valor, dia do vencimento e se repete todo mês.',
-    ir: '/dinheiro',
-    kw: 'boleto aluguel luz',
-  },
-  {
-    id: 'gasto',
-    t: 'Anotar um gasto do dia a dia',
-    onde: 'Dinheiro',
-    passos: 'Em Dinheiro, toque em Novo gasto. Também dá pelo +, em Gasto.',
-    ir: '/dinheiro',
-    kw: 'despesa padaria uber',
-  },
-  {
-    id: 'lista',
-    t: 'Ver a lista de compras',
-    onde: 'Casa › Lista de compras',
-    passos: 'Na Casa, toque em Lista de compras. No alto fica o campo Anotar item; no mercado, toque em Ir ao mercado.',
-    ir: '/compras',
-    kw: 'mercado comprar',
-  },
-  {
-    id: 'mercado',
-    t: 'Fazer a compra no mercado',
-    onde: 'Casa › Lista de compras',
-    passos: 'Na lista, toque em Ir ao mercado. O círculo põe no carrinho e o nome abre o preço. No fim, toque em Finalizar.',
-    ir: '/compras',
-    kw: 'carrinho finalizar preco',
-  },
-  {
-    id: 'precos',
-    t: 'Ver quanto paguei num produto',
-    onde: 'Compras › Histórico e preços',
-    passos: 'Na lista de compras, desça até Histórico e preços e busque o produto: cada vez que a casa comprou, o menor preço e a média.',
-    ir: '/historico',
-    kw: 'preco historico paguei',
-  },
-  {
-    id: 'habito',
-    t: 'Criar um hábito',
-    onde: 'Você',
-    passos: 'Na aba Você, toque em Novo hábito. Água, sono, corrida, treino e outros já vêm prontos.',
-    ir: '/eu',
-    kw: 'objetivo agua treino sono',
-  },
-  {
-    id: 'remedio',
-    t: 'Cadastrar um remédio com horário e prazo',
-    onde: 'Botão + › Remédio',
-    passos:
-      'Toque no + e em Remédio. Escreva o nome e a dose. Em Quando toma, escolha Todo dia, Na semana (os dias) ou A cada X dias. Nos horários, use um atalho (12 em 12 h, 8 em 8 h…) ou Outro horário; cada horário pode ter a dose dele. Em Até quando, escolha os dias do tratamento, outro número de dias, uma data ou Uso contínuo. Em Mais opções: como tomar (em jejum, junto com a comida…), o começo e o aviso. Cada horário aparece no Hoje e avisa na hora.',
-    ir: '/',
-    kw: 'remedio remedios medicamento medicacao comprimido antibiotico horario dose prazo tratamento',
-  },
-  {
-    id: 'adiar',
-    t: 'Deixar uma tarefa para amanhã ou pular',
-    onde: 'Hoje ou Tarefas',
-    passos: 'Deslize a linha da tarefa para a esquerda: Amanhã passa para o dia seguinte, Pular pula só esta vez da que se repete e Excluir apaga. Errou? Toque em Desfazer.',
-    ir: '/',
-    kw: 'adiar amanha pular deslizar excluir depois',
-  },
-  {
-    id: 'treino',
-    t: 'Anotar o treino série a série',
-    onde: 'Você › Treino',
-    passos:
-      'Na aba Você, abra o treino e escolha o exercício: cada série tem peso e repetições, com a última vez ao lado. Toque no círculo da série feita para começar o descanso, que vibra no fim. Embaixo, a evolução mostra o maior peso de cada treino e o recorde.',
-    ir: '/eu',
-    kw: 'treino academia musculacao serie series peso repeticoes descanso recorde evolucao carga',
-  },
-  {
-    id: 'jejum',
-    t: 'Fazer jejum intermitente',
-    onde: 'Você › Novo hábito › Jejum intermitente',
-    passos:
-      'Crie o hábito Jejum intermitente e escolha a janela (16:8 é ficar 16 horas sem comer e comer em 8) e quantos dias na semana. No hábito, toque em Começar o jejum na hora em que parou de comer (ou Há 1 h, Há 2 h). O relógio conta as horas e diz a que horas termina; quando comer, toque em Encerrar o jejum.',
-  },
-  {
-    id: 'foradoplano',
-    t: 'Anotar o que comeu fora do plano',
-    onde: 'Você › Dieta',
-    passos:
-      'Abra a dieta e, em Fora do plano, escreva o que comeu (barra de proteína, whey): o Homya sugere da base de alimentos, com as kcal pela quantidade. Toque em Adicionar no dia: soma nas kcal de hoje e nas barras de proteína, carboidrato e gordura.',
-  },
-  {
-    id: 'kcal',
-    t: 'Ver as calorias de hoje contra o meu alvo',
-    onde: 'Você › Dieta › Editar',
-    passos:
-      'Abra a dieta e toque em Editar, no fim. Em Alvo de kcal, escolha o objetivo e escreva peso, altura e idade (ou escreva o alvo). A dieta mostra as kcal e a proteína de hoje contra o alvo, e o treino e a corrida do dia somam a ele.',
-    ir: '/eu',
-    kw: 'calorias kcal alvo proteina dieta emagrecer perder ganhar peso comer refeicao',
-  },
-  {
-    id: 'widget',
-    t: 'Pôr o Homya na tela inicial do celular',
-    onde: 'Tela inicial do celular',
-    passos:
-      'Toque e segure um espaço vazio da tela inicial, toque em Editar e Adicionar widget (iPhone) ou em Widgets (Android) e procure o Homya: Hoje, Hábitos, Compras e Dinheiro. No iPhone, também na tela bloqueada. Tocar no widget abre o Homya no lugar. O valor de Dinheiro vem escondido; para mostrar, ligue Mostrar valores no widget em Você › Ajustes.',
-    ir: '/eu/ajustes',
-    kw: 'widget tela inicial tela de inicio home bloqueada atalho',
-  },
-  {
-    id: 'pausar',
-    t: 'Viajar sem perder a sequência',
-    onde: 'Você › Ajustes › Pausar por uns dias',
-    passos:
-      'Na aba Você, toque na engrenagem, no alto, e em Pausar por uns dias. Escolha por quanto tempo (até 30 dias): a sequência fica guardada e os seus hábitos saem do Hoje até a volta. Voltar agora encerra antes.',
-    ir: '/eu/ajustes/pausa',
-    kw: 'pausar viagem ferias doente folga sequencia dias seguidos',
-  },
-  {
-    id: 'atalhoscasa',
-    t: 'Escolher os atalhos do alto da Casa',
-    onde: 'Casa › Editar (no fim dos atalhos)',
-    passos:
-      'Na Casa, deslize os atalhos (Compras, Tarefas, Faxina) até o fim e toque em Editar. Ligue os que quer ver, como Anotações, Mural ou Quem mora, desligue os que não usa e arraste pela alça para mudar a ordem. Só muda para você.',
-    ir: '/casa',
-    kw: 'atalhos atalho casa pilulas editar ordem anotacoes mural filmes quem mora acrescentar tirar',
-  },
-  {
-    id: 'assistir',
-    t: 'Anotar um filme, série, anime ou peça para ver',
-    onde: 'Casa › Para assistir',
-    passos:
-      'Na Casa, toque em Para assistir e escreva o nome no campo do alto (o ano no fim, se quiser: "Duna 2021"). Fica Na fila. Abra o item para escolher o Tipo (Filme, Série, Novela, Anime, Teatro…), marque a sessão com quem vai e, depois de assistir, toque em Já assistimos e dê a sua nota.',
-    ir: '/casa',
-    kw: 'filme filmes serie series anime teatro peca assistir sessao nota',
-  },
-  {
-    id: 'atalhosdinheiro',
-    t: 'Escolher os atalhos do Dinheiro',
-    onde: 'Dinheiro › Editar (no fim dos atalhos)',
-    passos:
-      'Em Dinheiro, deslize os atalhos (Análises, Extrato, Plano, Mercado, Gastos, Carro) até o fim e toque em Editar. Ligue os que quer ver, como Renda, Novo gasto ou Nova conta, desligue os que não usa e arraste pela alça para mudar a ordem. Só muda para você.',
-    ir: '/dinheiro',
-    kw: 'atalhos atalho dinheiro pilulas editar ordem mercado gastos carro renda acrescentar tirar',
-  },
-  {
-    id: 'atalhospessoal',
-    t: 'Escolher os seus atalhos',
-    onde: 'Você › Editar (no fim dos atalhos)',
-    passos:
-      'Na aba Você, deslize os atalhos (Sua semana, Seu mês, Minhas listas, Ideias, Respirar) até o fim e toque em Editar. Ligue os que quer ver, como Anotações, Tarefas ou Metas, desligue os que não usa e arraste pela alça para mudar a ordem. Só muda para você.',
-    ir: '/eu',
-    kw: 'atalhos atalho eu pessoal pilulas editar ordem semana mes listas respirar acrescentar tirar',
-  },
-  {
-    id: 'editarcompras',
-    t: 'Esconder a previsão ou as sugestões das Compras',
-    onde: 'Casa › Lista de compras › Editar',
-    passos: 'No fim do Mercado, toque em Editar e desligue o que não quer ver: o dia do mercado, a verba, a previsão de gasto ou as sugestões. Só muda para você.',
-    ir: '/compras',
-    kw: 'editar compras esconder previsao sugestoes verba dia do mercado',
-  },
-  {
-    id: 'pomodoro',
-    t: 'Estudar com pomodoro',
-    onde: 'Você › Estudo',
-    passos:
-      'Abra o hábito de estudo, escolha a matéria e toque em Começar pomodoro. O Homya conta o foco e a pausa (pode fechar o app); Parar e salvar soma o tempo e pergunta como foi: o assunto e as questões.',
-    ir: '/eu',
-    kw: 'pomodoro estudar foco pausa cronometro materia questoes concurso',
-  },
-  {
-    id: 'pedirver',
-    t: 'Pedir para alguém conferir um gasto ou uma conta',
-    onde: 'Dinheiro › o gasto ou a conta',
-    passos: 'Abra o gasto ou a conta e toque em Pedir para … ver. A pessoa responde no sino: Está certo ou um comentário.',
-    ir: '/dinheiro',
-    kw: 'conferir ver revisar gasto conta perguntar comentar',
-  },
-  {
-    id: 'baixardados',
-    t: 'Baixar uma cópia dos meus dados',
-    onde: 'Você › Sua conta › Baixar meus dados',
-    passos: 'Abra a aba Você e, em Sua conta, toque em Baixar meus dados. Sai um arquivo com as tarefas, compras, contas, gastos e hábitos.',
-    ir: '/eu',
-    kw: 'baixar exportar copia backup dados lgpd arquivo',
-  },
-  {
-    id: 'parar',
-    t: 'Acompanhar quantos dias estou sem fumar (ou beber, ou outro vício)',
-    onde: 'Você › Novo hábito › Parar de…',
-    passos:
-      'Em Pessoal, toque em Novo hábito e escolha Parar de…: o que você quer parar, quando parou e quanto gastava por dia. O cartão mostra os dias sem e o que sobrou no bolso; abra o hábito para guardar esse dinheiro num objetivo ou registrar uma recaída.',
-    ir: '/eu',
-    kw: 'parar fumar cigarro beber alcool vicio largar dias sem economia recaida',
-  },
-  {
-    id: 'convidar',
-    t: 'Convidar alguém para a casa',
-    onde: 'Casa',
-    passos: 'Na Casa, toque em Convidar para a casa. O celular abre o compartilhar com o link; a pessoa abre e entra direto.',
-    ir: '/casa?abrir=convite',
-    kw: 'chamar morar junto codigo',
-  },
-  {
-    id: 'editarcasa',
-    t: 'Mudar o nome ou o emoji da casa',
-    onde: 'Casa',
-    passos:
-      'Na Casa, toque no cartão da casa, no alto (ou, no Seu perfil, em Minhas casas e na casa aberta, a do ✓). Abre o Editar casa: nome, emoji, título e borda. Salva ao fechar, com Desfazer.',
-    ir: '/eu/casas',
-    kw: 'nome casa emoji renomear editar',
-  },
-  {
-    id: 'novacasa',
-    t: 'Criar outra casa ou entrar com código',
-    onde: 'Você › Minhas casas',
-    passos: 'Abra a aba Você e toque em Minhas casas e depois em Criar casa ou Entrar com código. Você pode estar em até 3 casas.',
-    ir: '/eu/casas',
-    kw: 'casa nova codigo trocar',
-  },
-  {
-    id: 'pix',
-    t: 'Salvar a chave Pix para os acertos',
-    onde: 'Dinheiro',
-    passos: 'Em Dinheiro, na parte de acertos, toque em Sua chave Pix. Quem te deve vê a chave na hora de acertar.',
-    ir: '/dinheiro',
-    kw: 'pix acerto dividir',
-  },
-  {
-    id: 'carro',
-    t: 'Anotar um abastecimento',
-    onde: 'Dinheiro › Carro (nos atalhos)',
-    passos: 'Em Dinheiro, toque em Carro, nos atalhos logo abaixo do resumo, e depois em Abastecer. Também dá pelo +, em Mais opções › Abastecer.',
-    ir: '/carro',
-    kw: 'gasolina etanol combustivel',
-  },
-  {
-    id: 'aparencia',
-    t: 'Usar o tema escuro',
-    onde: 'Você › Ajustes › Personalizar › Aparência',
-    passos: 'Na aba Você, toque na engrenagem, no alto, em Personalizar e em Aparência, e escolha o tema: Automático, Claro ou Escuro.',
-    ir: '/eu/aparencia',
-    kw: 'cor escuro claro',
-  },
-  {
-    id: 'cores',
-    t: 'Trocar a cor de destaque',
-    onde: 'Você › Ajustes › Personalizar › Aparência › Cor de destaque',
-    passos:
-      'Na aba Você, toque na engrenagem, no alto, em Personalizar e em Aparência, e escolha a cor de destaque: Índigo, Verde, Rosa, Azul, Violeta ou Grafite. Os botões, os ícones, os gráficos e o brilho do alto mudam juntos; feito, atenção e atrasado continuam nas cores de sempre.',
-    ir: '/eu/aparencia',
-    kw: 'cor cores tema destaque índigo indigo verde rosa',
-  },
-  {
-    id: 'icone',
-    t: 'Trocar o ícone do app',
-    onde: 'Você › Ajustes › Personalizar › Aparência › Ícone do app',
-    passos:
-      'Na aba Você, toque na engrenagem, no alto, em Personalizar e em Aparência, e escolha o ícone na grade. O celular avisa da troca. Os coloridos ficam no Homya Plus; o Preto e o Branco são de todo mundo.',
-    ir: '/eu/aparencia',
-    kw: 'icone logo tela inicial',
-  },
-  {
-    id: 'esconder',
-    t: 'Esconder Dinheiro, Hábitos ou os pontos',
-    onde: 'Você › Ajustes › Personalizar',
-    passos: 'Na aba Você, toque na engrenagem, no alto, e em Personalizar, e desligue a parte que você não usa. Some só para você; nada é apagado.',
-    ir: '/eu/personalizar',
-    kw: 'desligar esconder pontos ranking',
-  },
-  {
-    id: 'senha',
-    t: 'Trocar a senha',
-    onde: 'Você › Sua conta › Alterar senha',
-    passos: 'Abra a aba Você e, em Sua conta, toque em Alterar senha. Quem entra pelo Google troca a senha no Google.',
-    ir: '/eu',
-    kw: 'senha trocar mudar',
-  },
+  { id: 'anotar', t: 'Criar uma tarefa, compra, gasto ou anotação', onde: 'o + do menu', passos: 'Toque no + e escolha o que criar: a janela dele abre com os campos. À vista ficam as 4 que mais servem na tela onde você está; o resto está em Mais opções.', ir: '/', kw: 'criar novo adicionar' },
+  { id: 'mudou', t: 'Achar o que mudou de lugar desde o site', onde: 'Hoje', passos: 'Tarefas ficam no Hoje, em Suas tarefas, e na Casa. Compras têm aba própria no menu. Hábitos ficam na aba Você. O Criar é o botão +. Perfil, ajustes e ajuda ficam na aba Você, a última do menu.', ir: '/', kw: 'site antigo homya.app sumiu onde foi parar aba mudou lugar tarefas compras habitos perfil' },
+  { id: 'tarefas', t: 'Ver todas as minhas tarefas', onde: 'Hoje › Tarefas, ou Casa › Tarefas', passos: 'No Hoje, toque na ficha Tarefas, logo abaixo da capa. Na Casa, a linha Tarefas mostra as de todos. Lá dá para ver por Lista, Semana ou Mês; a ficha Agenda do Hoje abre direto no Mês.', ir: '/tarefas', kw: 'aba lista afazeres semana mes calendario' },
+  { id: 'moedas', t: 'Ganhar e trocar moedas', onde: 'Você › Recompensas', passos: 'No Homya Plus, cada dia organizado vale moedas, contadas de madrugada. Abra a aba Você e toque em Recompensas: veja o saldo, escolha um item como objetivo e troque quando chegar lá. Como ganhar moedas mostra cada regra e o limite do mês.', ir: '/eu/recompensas', kw: 'moedas recompensas premios cupom vale trocar ganhar pontos plus' },
+  { id: 'avaliar', t: 'Avaliar o Homya na loja', onde: 'Você', passos: 'Abra a aba Você e toque em Avaliar o Homya. A loja do seu celular abre para você dar as estrelas e escrever.', ir: '/eu', kw: 'avaliacao estrelas nota review app store play store recomendar' },
+  { id: 'concluir', t: 'Marcar uma tarefa como feita', onde: 'Hoje', passos: 'No Hoje, toque no círculo da linha. Errou? Toque em Desfazer no aviso que aparece embaixo.', ir: '/', kw: 'feito concluir terminar' },
+  { id: 'pagar', t: 'Pagar uma conta', onde: 'Hoje ou Dinheiro', passos: 'No Hoje, toque no círculo da conta que vence. Em Dinheiro, abra a conta e toque em Pagar.', ir: '/dinheiro', kw: 'paguei boleto' },
+  { id: 'montarcasa', t: 'Montar a casa de uma vez', onde: 'Casa', passos: 'Com a Casa sem tarefas, toque em Montar a casa, na capa. Escolha os cômodos, as tarefas de cada um, quem faz e o prêmio da semana. Nada fica salvo até Salvar a casa, e o aviso tem Desfazer.', ir: '/casa', kw: 'configurar comecar organizar comodos tarefas faxina limpeza primeira vez rodizio' },
+  { id: 'cadastrarcarro', t: 'Cadastrar o carro ou a moto', onde: 'Dinheiro › Carro (nos atalhos)', passos: 'Toque em Cadastrar carro ou moto. Em 5 passos: qual é, o km do painel, a verba do combustível, os lembretes (troca de óleo, revisão) e o resumo. Nada fica salvo até Cadastrar, e o aviso tem Desfazer.', ir: '/carro', kw: 'carro moto veiculo cadastrar abastecer combustivel gasolina verba oleo revisao km' },
+  { id: 'montarmes', t: 'Montar o meu mês de uma vez', onde: 'Dinheiro', passos: 'Com o Dinheiro vazio, toque em Montar o seu mês, na capa. Em 5 passos: renda, as contas que chegam todo mês, o valor e o dia de cada uma, a verba do mercado e quanto deve sobrar. Nada fica salvo até Salvar o meu mês, e o aviso tem Desfazer.', ir: '/dinheiro', kw: 'configurar comecar organizar contas fixas renda verba primeira vez' },
+  { id: 'novaconta', t: 'Cadastrar uma conta do mês', onde: 'Dinheiro', passos: 'Em Dinheiro, toque em Nova conta: nome, valor, dia do vencimento e se repete todo mês.', ir: '/dinheiro', kw: 'boleto aluguel luz' },
+  { id: 'gasto', t: 'Anotar um gasto do dia a dia', onde: 'Dinheiro', passos: 'Em Dinheiro, toque em Novo gasto. Também dá pelo +, em Gasto.', ir: '/dinheiro', kw: 'despesa padaria uber' },
+  { id: 'lista', t: 'Ver a lista de compras', onde: 'Casa › Lista de compras', passos: 'Na Casa, toque em Lista de compras. No alto fica o campo Anotar item; no mercado, toque em Ir ao mercado.', ir: '/compras', kw: 'mercado comprar' },
+  { id: 'mercado', t: 'Fazer a compra no mercado', onde: 'Casa › Lista de compras', passos: 'Na lista, toque em Ir ao mercado. O círculo põe no carrinho e o nome abre o preço. No fim, toque em Finalizar.', ir: '/compras', kw: 'carrinho finalizar preco' },
+  { id: 'precos', t: 'Ver quanto paguei num produto', onde: 'Compras › Histórico e preços', passos: 'Na lista de compras, desça até Histórico e preços e busque o produto: cada vez que a casa comprou, o menor preço e a média.', ir: '/historico', kw: 'preco historico paguei' },
+  { id: 'habito', t: 'Criar um hábito', onde: 'Você', passos: 'Na aba Você, toque em Novo hábito. Água, sono, corrida, treino e outros já vêm prontos.', ir: '/eu', kw: 'objetivo agua treino sono' },
+  { id: 'remedio', t: 'Cadastrar um remédio com horário e prazo', onde: 'Botão + › Remédio', passos: 'Toque no + e em Remédio. Escreva o nome e a dose. Em Quando toma, escolha Todo dia, Na semana (os dias) ou A cada X dias. Nos horários, use um atalho (12 em 12 h, 8 em 8 h…) ou Outro horário; cada horário pode ter a dose dele. Em Até quando, escolha os dias do tratamento, outro número de dias, uma data ou Uso contínuo. Em Mais opções: como tomar (em jejum, junto com a comida…), o começo e o aviso. Cada horário aparece no Hoje e avisa na hora.', ir: '/', kw: 'remedio remedios medicamento medicacao comprimido antibiotico horario dose prazo tratamento' },
+  { id: 'adiar', t: 'Deixar uma tarefa para amanhã ou pular', onde: 'Hoje ou Tarefas', passos: 'Deslize a linha da tarefa para a esquerda: Amanhã passa para o dia seguinte, Pular pula só esta vez da que se repete e Excluir apaga. Errou? Toque em Desfazer.', ir: '/', kw: 'adiar amanha pular deslizar excluir depois' },
+  { id: 'treino', t: 'Anotar o treino série a série', onde: 'Você › Treino', passos: 'Na aba Você, abra o treino e escolha o exercício: cada série tem peso e repetições, com a última vez ao lado. Toque no círculo da série feita para começar o descanso, que vibra no fim. Embaixo, a evolução mostra o maior peso de cada treino e o recorde.', ir: '/eu', kw: 'treino academia musculacao serie series peso repeticoes descanso recorde evolucao carga' },
+  { id: 'jejum', t: 'Fazer jejum intermitente', onde: 'Você › Novo hábito › Jejum intermitente', passos: 'Crie o hábito Jejum intermitente e escolha a janela (16:8 é ficar 16 horas sem comer e comer em 8) e quantos dias na semana. No hábito, toque em Começar o jejum na hora em que parou de comer (ou Há 1 h, Há 2 h). O relógio conta as horas e diz a que horas termina; quando comer, toque em Encerrar o jejum.' },
+  { id: 'foradoplano', t: 'Anotar o que comeu fora do plano', onde: 'Você › Dieta', passos: 'Abra a dieta e, em Fora do plano, escreva o que comeu (barra de proteína, whey): o Homya sugere da base de alimentos, com as kcal pela quantidade. Toque em Adicionar no dia: soma nas kcal de hoje e nas barras de proteína, carboidrato e gordura.' },
+  { id: 'kcal', t: 'Ver as calorias de hoje contra o meu alvo', onde: 'Você › Dieta › Editar', passos: 'Abra a dieta e toque em Editar, no fim. Em Alvo de kcal, escolha o objetivo e escreva peso, altura e idade (ou escreva o alvo). A dieta mostra as kcal e a proteína de hoje contra o alvo, e o treino e a corrida do dia somam a ele.', ir: '/eu', kw: 'calorias kcal alvo proteina dieta emagrecer perder ganhar peso comer refeicao' },
+  { id: 'widget', t: 'Pôr o Homya na tela inicial do celular', onde: 'Tela inicial do celular', passos: 'Toque e segure um espaço vazio da tela inicial, toque em Editar e Adicionar widget (iPhone) ou em Widgets (Android) e procure o Homya: Hoje, Hábitos, Compras e Dinheiro. No iPhone, também na tela bloqueada. Tocar no widget abre o Homya no lugar. O valor de Dinheiro vem escondido; para mostrar, ligue Mostrar valores no widget em Você › Ajustes.', ir: '/eu/ajustes', kw: 'widget tela inicial tela de inicio home bloqueada atalho' },
+  { id: 'pausar', t: 'Viajar sem perder a sequência', onde: 'Você › Ajustes › Pausar por uns dias', passos: 'Na aba Você, toque na engrenagem, no alto, e em Pausar por uns dias. Escolha por quanto tempo (até 30 dias): a sequência fica guardada e os seus hábitos saem do Hoje até a volta. Voltar agora encerra antes.', ir: '/eu/ajustes/pausa', kw: 'pausar viagem ferias doente folga sequencia dias seguidos' },
+  { id: 'atalhoscasa', t: 'Escolher os atalhos do alto da Casa', onde: 'Casa › Editar (no fim dos atalhos)', passos: 'Na Casa, deslize os atalhos (Compras, Tarefas, Faxina) até o fim e toque em Editar. Ligue os que quer ver, como Anotações, Mural ou Quem mora, desligue os que não usa e arraste pela alça para mudar a ordem. Só muda para você.', ir: '/casa', kw: 'atalhos atalho casa pilulas editar ordem anotacoes mural filmes quem mora acrescentar tirar' },
+  { id: 'assistir', t: 'Anotar um filme, série, anime ou peça para ver', onde: 'Casa › Para assistir', passos: 'Na Casa, toque em Para assistir e escreva o nome no campo do alto (o ano no fim, se quiser: "Duna 2021"). Fica Na fila. Abra o item para escolher o Tipo (Filme, Série, Novela, Anime, Teatro…), marque a sessão com quem vai e, depois de assistir, toque em Já assistimos e dê a sua nota.', ir: '/casa', kw: 'filme filmes serie series anime teatro peca assistir sessao nota' },
+  { id: 'atalhosdinheiro', t: 'Escolher os atalhos do Dinheiro', onde: 'Dinheiro › Editar (no fim dos atalhos)', passos: 'Em Dinheiro, deslize os atalhos (Análises, Extrato, Plano, Mercado, Gastos, Carro) até o fim e toque em Editar. Ligue os que quer ver, como Renda, Novo gasto ou Nova conta, desligue os que não usa e arraste pela alça para mudar a ordem. Só muda para você.', ir: '/dinheiro', kw: 'atalhos atalho dinheiro pilulas editar ordem mercado gastos carro renda acrescentar tirar' },
+  { id: 'atalhospessoal', t: 'Escolher os seus atalhos', onde: 'Você › Editar (no fim dos atalhos)', passos: 'Na aba Você, deslize os atalhos (Sua semana, Seu mês, Minhas listas, Ideias, Respirar) até o fim e toque em Editar. Ligue os que quer ver, como Anotações, Tarefas ou Metas, desligue os que não usa e arraste pela alça para mudar a ordem. Só muda para você.', ir: '/eu', kw: 'atalhos atalho eu pessoal pilulas editar ordem semana mes listas respirar acrescentar tirar' },
+  { id: 'editarcompras', t: 'Esconder a previsão ou as sugestões das Compras', onde: 'Casa › Lista de compras › Editar', passos: 'No fim do Mercado, toque em Editar e desligue o que não quer ver: o dia do mercado, a verba, a previsão de gasto ou as sugestões. Só muda para você.', ir: '/compras', kw: 'editar compras esconder previsao sugestoes verba dia do mercado' },
+  { id: 'pomodoro', t: 'Estudar com pomodoro', onde: 'Você › Estudo', passos: 'Abra o hábito de estudo, escolha a matéria e toque em Começar pomodoro. O Homya conta o foco e a pausa (pode fechar o app); Parar e salvar soma o tempo e pergunta como foi: o assunto e as questões.', ir: '/eu', kw: 'pomodoro estudar foco pausa cronometro materia questoes concurso' },
+  { id: 'pedirver', t: 'Pedir para alguém conferir um gasto ou uma conta', onde: 'Dinheiro › o gasto ou a conta', passos: 'Abra o gasto ou a conta e toque em Pedir para … ver. A pessoa responde no sino: Está certo ou um comentário.', ir: '/dinheiro', kw: 'conferir ver revisar gasto conta perguntar comentar' },
+  { id: 'baixardados', t: 'Baixar uma cópia dos meus dados', onde: 'Você › Sua conta › Baixar meus dados', passos: 'Abra a aba Você e, em Sua conta, toque em Baixar meus dados. Sai um arquivo com as tarefas, compras, contas, gastos e hábitos.', ir: '/eu', kw: 'baixar exportar copia backup dados lgpd arquivo' },
+  { id: 'parar', t: 'Acompanhar quantos dias estou sem fumar (ou beber, ou outro vício)', onde: 'Você › Novo hábito › Parar de…', passos: 'Em Pessoal, toque em Novo hábito e escolha Parar de…: o que você quer parar, quando parou e quanto gastava por dia. O cartão mostra os dias sem e o que sobrou no bolso; abra o hábito para guardar esse dinheiro num objetivo ou registrar uma recaída.', ir: '/eu', kw: 'parar fumar cigarro beber alcool vicio largar dias sem economia recaida' },
+  { id: 'convidar', t: 'Convidar alguém para a casa', onde: 'Casa', passos: 'Na Casa, toque em Convidar para a casa. O celular abre o compartilhar com o link; a pessoa abre e entra direto.', ir: '/casa?abrir=convite', kw: 'chamar morar junto codigo' },
+  { id: 'editarcasa', t: 'Mudar o nome ou o emoji da casa', onde: 'Casa', passos: 'Na Casa, toque no cartão da casa, no alto (ou, no Seu perfil, em Minhas casas e na casa aberta, a do ✓). Abre o Editar casa: nome, emoji, título e borda. Salva ao fechar, com Desfazer.', ir: '/eu/casas', kw: 'nome casa emoji renomear editar' },
+  { id: 'novacasa', t: 'Criar outra casa ou entrar com código', onde: 'Você › Minhas casas', passos: 'Abra a aba Você e toque em Minhas casas e depois em Criar casa ou Entrar com código. Você pode estar em até 3 casas.', ir: '/eu/casas', kw: 'casa nova codigo trocar' },
+  { id: 'pix', t: 'Salvar a chave Pix para os acertos', onde: 'Dinheiro', passos: 'Em Dinheiro, na parte de acertos, toque em Sua chave Pix. Quem te deve vê a chave na hora de acertar.', ir: '/dinheiro', kw: 'pix acerto dividir' },
+  { id: 'carro', t: 'Anotar um abastecimento', onde: 'Dinheiro › Carro (nos atalhos)', passos: 'Em Dinheiro, toque em Carro, nos atalhos logo abaixo do resumo, e depois em Abastecer. Também dá pelo +, em Mais opções › Abastecer.', ir: '/carro', kw: 'gasolina etanol combustivel' },
+  { id: 'aparencia', t: 'Usar o tema escuro', onde: 'Você › Ajustes › Personalizar › Aparência', passos: 'Na aba Você, toque na engrenagem, no alto, em Personalizar e em Aparência, e escolha o tema: Automático, Claro ou Escuro.', ir: '/eu/aparencia', kw: 'cor escuro claro' },
+  { id: 'cores', t: 'Trocar a cor de destaque', onde: 'Você › Ajustes › Personalizar › Aparência › Cor de destaque', passos: 'Na aba Você, toque na engrenagem, no alto, em Personalizar e em Aparência, e escolha a cor de destaque: Índigo, Verde, Rosa, Azul, Violeta ou Grafite. Os botões, os ícones, os gráficos e o brilho do alto mudam juntos; feito, atenção e atrasado continuam nas cores de sempre.', ir: '/eu/aparencia', kw: 'cor cores tema destaque índigo indigo verde rosa' },
+  { id: 'icone', t: 'Trocar o ícone do app', onde: 'Você › Ajustes › Personalizar › Aparência › Ícone do app', passos: 'Na aba Você, toque na engrenagem, no alto, em Personalizar e em Aparência, e escolha o ícone na grade. O celular avisa da troca. Os coloridos ficam no Homya Plus; o Preto e o Branco são de todo mundo.', ir: '/eu/aparencia', kw: 'icone logo tela inicial' },
+  { id: 'esconder', t: 'Esconder Dinheiro, Hábitos ou os pontos', onde: 'Você › Ajustes › Personalizar', passos: 'Na aba Você, toque na engrenagem, no alto, e em Personalizar, e desligue a parte que você não usa. Some só para você; nada é apagado.', ir: '/eu/personalizar', kw: 'desligar esconder pontos ranking' },
+  { id: 'senha', t: 'Trocar a senha', onde: 'Você › Sua conta › Alterar senha', passos: 'Abra a aba Você e, em Sua conta, toque em Alterar senha. Quem entra pelo Google troca a senha no Google.', ir: '/eu', kw: 'senha trocar mudar' },
 ];
 
 /* ---------- perguntas frequentes, por assunto ---------- */
@@ -453,359 +116,122 @@ export const FAQ: Assunto[] = [
   {
     t: 'Primeiros passos',
     qs: [
-      [
-        'Como vejo outro dia no Hoje?',
-        'Toque num dia da semana no alto do Hoje: o que passou mostra o que você fez e o que ficou para fazer; o que vem mostra suas tarefas, compromissos e contas do dia. Deslize a semana para os lados para ir mais longe, e toque em Voltar para hoje.',
-      ],
-      [
-        'O que aparece no Hoje?',
-        'No alto, a capa Agora mostra uma coisa só: o que venceu, senão o próximo com hora, senão o primeiro do dia. Embaixo, em Depois, o resto do seu dia numa lista. O Hoje mostra só o que é seu: a tarefa e a conta de outra pessoa ficam na Casa e em Dinheiro.',
-      ],
-      [
-        'Como crio alguma coisa?',
-        'Toque no + e escolha o que criar (tarefa, compra, gasto, anotação…): a janela dele abre com os campos. À vista ficam as 4 que mais servem na tela onde você está; o resto está em Mais opções. Na lista de compras, o campo Anotar item fica no alto.',
-      ],
-      [
-        'Abriu uma página "Como funciona". Dá para ver de novo?',
-        'Na primeira vez que você abre Você, Casa, Dinheiro ou Compras, o Homya mostra como a seção fica, com exemplos (os números são de mentira). Ela aparece uma vez só, numa janela por cima da seção. Para ver de novo, toque no ? no alto da seção (ou em Você › Ajuda › Como funciona cada seção).',
-      ],
-      [
-        'O que é Montar o seu mês?',
-        'É o jeito rápido de começar o Dinheiro: em 5 passos você diz a renda, as contas que chegam todo mês (luz e água podem variar), o valor e o dia de cada uma e a verba do mercado, e o Homya mostra quanto deve sobrar. A conta cujo dia já passou neste mês começa no mês que vem, para não aparecer atrasada. Aparece na capa do Dinheiro enquanto não há conta nem renda.',
-      ],
-      [
-        'O que quer dizer "em dia" no anel Hábitos da aba Você?',
-        'O anel conta os hábitos em dia: os que já bateram o alvo e os que estão no ritmo para bater até o fim da semana ou do mês. Exemplo: a corrida de 10 km na semana, com 5,8 km na quarta, está em dia. O ritmo conta os dias que já passaram, sem hoje, porque hoje ainda dá tempo.',
-      ],
-      [
-        'Como monto a dieta?',
-        'Em Você › Novo hábito › Dieta, a janela vai em 5 passos: as refeições (com hora e alimentos), os dias e quantas pessoas comem, o alvo de kcal, a compra e a verba, e o que o anel mostra. O alvo e a verba podem ser pulados. Para mudar depois, abra a dieta e toque em Editar: aí fica tudo numa página só.',
-      ],
-      [
-        'O que é Montar a casa?',
-        'É o jeito rápido de começar a Casa: em até 5 passos você escolhe os cômodos, as tarefas de cada um (as comuns já vêm marcadas), quem faz (revezar, qualquer um ou você) e o prêmio da semana. As tarefas de toda semana se espalham pelos dias, a partir de hoje. Nada fica salvo até Salvar a casa, e o aviso tem Desfazer. Aparece na capa da Casa enquanto ela não tem nenhuma tarefa.',
-      ],
-      [
-        'Como cadastro o carro ou a moto?',
-        'Em Dinheiro, toque em Carro, nos atalhos logo abaixo do resumo, e em Cadastrar carro ou moto: em 5 passos você diz qual é, o km do painel, a verba do combustível (em litros ou em reais) e os lembretes, como troca de óleo e revisão. O km e a verba podem ser pulados. Nada fica salvo até Cadastrar, e o aviso tem Desfazer. Para mudar depois, abra o carro e toque no nome.',
-      ],
-      [
-        'Excluí algo sem querer. Dá para voltar?',
-        'Sim. Ao excluir ou concluir, aparece embaixo um aviso com Desfazer por alguns segundos: toque nele e tudo volta como estava. Só o que não tem volta, como sair da casa ou excluir o cadastro, pede confirmação.',
-      ],
-      [
-        'Dá para mudar o ícone do Homya no celular?',
-        'Dá. Em Você › Ajustes › Personalizar › Aparência, escolha o ícone na grade: Preto, Branco ou um dos coloridos do Homya Plus. O celular avisa da troca (no Android, o app fecha e abre de novo). Vale só neste celular; quem sai do Plus continua com o ícone que já tinha.',
-      ],
-      [
-        'Dá para trocar as cores do app?',
-        'Dá. Em Você › Ajustes › Personalizar › Aparência › Cor de destaque, escolha Índigo, Verde, Rosa, Azul, Violeta ou Grafite. Os botões, os ícones, os gráficos e o brilho do alto mudam juntos; o fundo e as cores de estado (feito em verde, atenção em laranja, atrasado em vermelho) ficam iguais. Vale só neste celular.',
-      ],
-      [
-        'Funciona sem internet?',
-        'Sim. O que você faz aparece na hora e fica guardado no celular; no alto aparece "Sem internet" com quantas mudanças estão esperando. Quando a conexão volta, tudo vai sozinho para a casa.',
-      ],
-      [
-        'Mudou tudo de lugar. Onde ficou cada coisa?',
-        'Tarefas: no Hoje, em Suas tarefas, e na Casa. Compras: na aba Compras, no menu (o Hoje também tem a linha). Hábitos: na aba Você. Criar: o botão +. Perfil, ajustes e ajuda: na aba Você, a última do menu. Tudo o que você tinha no site continua aqui.',
-      ],
+      ['Como vejo outro dia no Hoje?', 'Toque num dia da semana no alto do Hoje: o que passou mostra o que você fez e o que ficou para fazer; o que vem mostra suas tarefas, compromissos e contas do dia. Deslize a semana para os lados para ir mais longe, e toque em Voltar para hoje.'],
+      ['O que aparece no Hoje?', 'No alto, a capa Agora mostra uma coisa só: o que venceu, senão o próximo com hora, senão o primeiro do dia. Embaixo, em Depois, o resto do seu dia numa lista. O Hoje mostra só o que é seu: a tarefa e a conta de outra pessoa ficam na Casa e em Dinheiro.'],
+      ['Como crio alguma coisa?', 'Toque no + e escolha o que criar (tarefa, compra, gasto, anotação…): a janela dele abre com os campos. À vista ficam as 4 que mais servem na tela onde você está; o resto está em Mais opções. Na lista de compras, o campo Anotar item fica no alto.'],
+      ['Abriu uma página "Como funciona". Dá para ver de novo?', 'Na primeira vez que você abre Você, Casa, Dinheiro ou Compras, o Homya mostra como a seção fica, com exemplos (os números são de mentira). Ela aparece uma vez só, numa janela por cima da seção. Para ver de novo, toque no ? no alto da seção (ou em Você › Ajuda › Como funciona cada seção).'],
+      ['O que é Montar o seu mês?', 'É o jeito rápido de começar o Dinheiro: em 5 passos você diz a renda, as contas que chegam todo mês (luz e água podem variar), o valor e o dia de cada uma e a verba do mercado, e o Homya mostra quanto deve sobrar. A conta cujo dia já passou neste mês começa no mês que vem, para não aparecer atrasada. Aparece na capa do Dinheiro enquanto não há conta nem renda.'],
+      ['O que quer dizer "em dia" no anel Hábitos da aba Você?', 'O anel conta os hábitos em dia: os que já bateram o alvo e os que estão no ritmo para bater até o fim da semana ou do mês. Exemplo: a corrida de 10 km na semana, com 5,8 km na quarta, está em dia. O ritmo conta os dias que já passaram, sem hoje, porque hoje ainda dá tempo.'],
+      ['Como monto a dieta?', 'Em Você › Novo hábito › Dieta, a janela vai em 5 passos: as refeições (com hora e alimentos), os dias e quantas pessoas comem, o alvo de kcal, a compra e a verba, e o que o anel mostra. O alvo e a verba podem ser pulados. Para mudar depois, abra a dieta e toque em Editar: aí fica tudo numa página só.'],
+      ['O que é Montar a casa?', 'É o jeito rápido de começar a Casa: em até 5 passos você escolhe os cômodos, as tarefas de cada um (as comuns já vêm marcadas), quem faz (revezar, qualquer um ou você) e o prêmio da semana. As tarefas de toda semana se espalham pelos dias, a partir de hoje. Nada fica salvo até Salvar a casa, e o aviso tem Desfazer. Aparece na capa da Casa enquanto ela não tem nenhuma tarefa.'],
+      ['Como cadastro o carro ou a moto?', 'Em Dinheiro, toque em Carro, nos atalhos logo abaixo do resumo, e em Cadastrar carro ou moto: em 5 passos você diz qual é, o km do painel, a verba do combustível (em litros ou em reais) e os lembretes, como troca de óleo e revisão. O km e a verba podem ser pulados. Nada fica salvo até Cadastrar, e o aviso tem Desfazer. Para mudar depois, abra o carro e toque no nome.'],
+      ['Excluí algo sem querer. Dá para voltar?', 'Sim. Ao excluir ou concluir, aparece embaixo um aviso com Desfazer por alguns segundos: toque nele e tudo volta como estava. Só o que não tem volta, como sair da casa ou excluir o cadastro, pede confirmação.'],
+      ['Dá para mudar o ícone do Homya no celular?', 'Dá. Em Você › Ajustes › Personalizar › Aparência, escolha o ícone na grade: Preto, Branco ou um dos coloridos do Homya Plus. O celular avisa da troca (no Android, o app fecha e abre de novo). Vale só neste celular; quem sai do Plus continua com o ícone que já tinha.'],
+      ['Dá para trocar as cores do app?', 'Dá. Em Você › Ajustes › Personalizar › Aparência › Cor de destaque, escolha Índigo, Verde, Rosa, Azul, Violeta ou Grafite. Os botões, os ícones, os gráficos e o brilho do alto mudam juntos; o fundo e as cores de estado (feito em verde, atenção em laranja, atrasado em vermelho) ficam iguais. Vale só neste celular.'],
+      ['Funciona sem internet?', 'Sim. O que você faz aparece na hora e fica guardado no celular; no alto aparece "Sem internet" com quantas mudanças estão esperando. Quando a conexão volta, tudo vai sozinho para a casa.'],
+      ['Mudou tudo de lugar. Onde ficou cada coisa?', 'Tarefas: no Hoje, em Suas tarefas, e na Casa. Compras: na aba Compras, no menu (o Hoje também tem a linha). Hábitos: na aba Você. Criar: o botão +. Perfil, ajustes e ajuda: na aba Você, a última do menu. Tudo o que você tinha no site continua aqui.'],
       ['Onde estão as Compras?', 'Dentro da Casa, na linha Lista de compras, logo no alto. O Hoje também tem a linha da lista, mesmo vazia.'],
-      [
-        'Anotei um item que já estava na lista. E agora?',
-        'O app não repete o item: o aviso mostra a quantidade que já está na lista e oferece Somar (2 kg + 1 kg vira 3 kg). Unidades diferentes, como kg e g, não somam.',
-      ],
-      [
-        'Já comprei e sei quanto foi. Preciso passar pelo Ir ao mercado?',
-        'Não. Em Compras, toque em Registrar compra, logo abaixo do campo Anotar item. Em Item por item, marque o que comprou na lista (o preço vem do último daquele mercado; toque no nome para mudar) e escreva o que veio fora dela. Em Só o total, escreva quanto foi e, se quiser, tire os itens da lista. O aviso tem Desfazer.',
-      ],
-      [
-        'Compro em dois mercados. Dá para saber onde cada item sai mais barato?',
-        'Dá, pelo que vocês já compraram. Com dois mercados ou mais com preços, a capa de Compras troca entre eles e mostra o previsto em cada um; a linha do item diz o preço naquele mercado ou onde está mais barato; a janela do item mostra o último preço em cada mercado. No Ir ao mercado, escolha o mercado no alto: os preços seguem ele. A comparação é pela mesma medida (o litro, o kg).',
-      ],
-      [
-        'Peguei no mercado algo que não estava na lista',
-        'No Ir ao mercado, escreva no campo "Pegou algo fora da lista?" no fim da lista: o item entra direto no carrinho e abre o preço.',
-      ],
-      [
-        'Dá para separar uma lista por cômodo?',
-        'Sim, nas outras listas (Decoração, Farmácia…). Escreva "espelho pro banheiro" no campo, ou abra o item e escolha o Cômodo. Com algum item num cômodo, a lista se separa pelos cômodos da casa.',
-      ],
-      [
-        'Onde ficam as minhas anotações?',
-        'Na aba Você, no cartão Anotações, logo abaixo dos anéis: ele mostra quantas são só suas e a mais importante agora, e o + cria uma nova. As anotações da casa ficam em Casa › Anotações. O Hoje não mostra anotações.',
-      ],
-      [
-        'Dá para ter uma lista de compras só minha?',
-        'Dá. Na aba Você, toque em Minhas listas e em Nova lista: ela já vem em Só eu, e ninguém da casa vê. A mesma lista aparece em Casa › Compras com o cadeado. O Mercado continua sendo da casa, porque o carrinho, a verba e o histórico são de todos; para o seu mercado, crie uma lista como "Meu mercado".',
-      ],
-      [
-        'Comprei algo da farmácia. Entra em Dinheiro?',
-        'Entra, se o item tem preço: ao marcar como comprado numa outra lista, ele vira um gasto do dia a dia em Dinheiro, com o tipo pelo nome (Farmácia vira Saúde) e o mesmo "Quem vê" da lista. Desmarcar tira o gasto.',
-      ],
-      [
-        'Onde vejo se um produto ficou mais caro?',
-        'Em Compras › Histórico › Preços, toque no produto: o gráfico mostra o preço em cada compra, com o menor, o maior e a média, e quanto mudou desde a primeira compra. Com medidas diferentes (1 kg e 5 kg), escolha a medida no alto.',
-      ],
-      [
-        'Como mando uma lista do WhatsApp para o Homya?',
-        'Copie a lista no WhatsApp e cole no campo "Anotar item", no alto da lista de compras. Cada linha vira um item, com a quantidade ("2 kg de batata", "Arroz (5 kg)"). O que já está na lista e o que veio riscado ficam de fora, e o aviso tem Desfazer.',
-      ],
-      [
-        'Como mando a lista de compras para alguém?',
-        'Na lista de compras, toque em Enviar, logo abaixo do campo Anotar item, e escolha o WhatsApp ou outro app. Vai por seção do mercado e, no fim, com o link que abre o convite da sua casa: quem receber pode entrar e marcar o que comprou. Morando sozinho(a), vai o link do Homya.',
-      ],
-      [
-        'O mesmo produto aparece com dois nomes',
-        'Em Compras › Histórico › Preços, "Parece o mesmo produto?" sugere os nomes parecidos. Juntar troca o nome menos usado pelo outro no histórico, na lista e nos frequentes, para toda a casa; "Não" para de sugerir aquele par.',
-      ],
-      [
-        'A nota fiscal não abriu os itens. E agora?',
-        'Alguns sites da Sefaz (como o do RJ e o de SP) não deixam o Homya ler os itens pelo navegador. Aí você digita o total da nota e a compra entra no Histórico com o mercado e o dia. Para a compra entrar com cada item, com o peso e o valor, leia a nota pelo app do Homya no celular, que abre o site da Sefaz direto do aparelho.',
-      ],
-      [
-        'Como o app sabe o que pode estar acabando?',
-        'Pelo ritmo das compras: com duas compras ou mais de um produto, ele calcula de quanto em quanto tempo a casa compra e sugere quando o prazo chega ("há 16 dias"). O que você marca como Acabando em Em casa aparece primeiro.',
-      ],
+      ['Anotei um item que já estava na lista. E agora?', 'O app não repete o item: o aviso mostra a quantidade que já está na lista e oferece Somar (2 kg + 1 kg vira 3 kg). Unidades diferentes, como kg e g, não somam.'],
+      ['Já comprei e sei quanto foi. Preciso passar pelo Ir ao mercado?', 'Não. Em Compras, toque em Registrar compra, logo abaixo do campo Anotar item. Em Item por item, marque o que comprou na lista (o preço vem do último daquele mercado; toque no nome para mudar) e escreva o que veio fora dela. Em Só o total, escreva quanto foi e, se quiser, tire os itens da lista. O aviso tem Desfazer.'],
+      ['Compro em dois mercados. Dá para saber onde cada item sai mais barato?', 'Dá, pelo que vocês já compraram. Com dois mercados ou mais com preços, a capa de Compras troca entre eles e mostra o previsto em cada um; a linha do item diz o preço naquele mercado ou onde está mais barato; a janela do item mostra o último preço em cada mercado. No Ir ao mercado, escolha o mercado no alto: os preços seguem ele. A comparação é pela mesma medida (o litro, o kg).'],
+      ['Peguei no mercado algo que não estava na lista', 'No Ir ao mercado, escreva no campo "Pegou algo fora da lista?" no fim da lista: o item entra direto no carrinho e abre o preço.'],
+      ['Dá para separar uma lista por cômodo?', 'Sim, nas outras listas (Decoração, Farmácia…). Escreva "espelho pro banheiro" no campo, ou abra o item e escolha o Cômodo. Com algum item num cômodo, a lista se separa pelos cômodos da casa.'],
+      ['Onde ficam as minhas anotações?', 'Na aba Você, no cartão Anotações, logo abaixo dos anéis: ele mostra quantas são só suas e a mais importante agora, e o + cria uma nova. As anotações da casa ficam em Casa › Anotações. O Hoje não mostra anotações.'],
+      ['Dá para ter uma lista de compras só minha?', 'Dá. Na aba Você, toque em Minhas listas e em Nova lista: ela já vem em Só eu, e ninguém da casa vê. A mesma lista aparece em Casa › Compras com o cadeado. O Mercado continua sendo da casa, porque o carrinho, a verba e o histórico são de todos; para o seu mercado, crie uma lista como "Meu mercado".'],
+      ['Comprei algo da farmácia. Entra em Dinheiro?', 'Entra, se o item tem preço: ao marcar como comprado numa outra lista, ele vira um gasto do dia a dia em Dinheiro, com o tipo pelo nome (Farmácia vira Saúde) e o mesmo "Quem vê" da lista. Desmarcar tira o gasto.'],
+      ['Onde vejo se um produto ficou mais caro?', 'Em Compras › Histórico › Preços, toque no produto: o gráfico mostra o preço em cada compra, com o menor, o maior e a média, e quanto mudou desde a primeira compra. Com medidas diferentes (1 kg e 5 kg), escolha a medida no alto.'],
+      ['Como mando uma lista do WhatsApp para o Homya?', 'Copie a lista no WhatsApp e cole no campo "Anotar item", no alto da lista de compras. Cada linha vira um item, com a quantidade ("2 kg de batata", "Arroz (5 kg)"). O que já está na lista e o que veio riscado ficam de fora, e o aviso tem Desfazer.'],
+      ['Como mando a lista de compras para alguém?', 'Na lista de compras, toque em Enviar, logo abaixo do campo Anotar item, e escolha o WhatsApp ou outro app. Vai por seção do mercado e, no fim, com o link que abre o convite da sua casa: quem receber pode entrar e marcar o que comprou. Morando sozinho(a), vai o link do Homya.'],
+      ['O mesmo produto aparece com dois nomes', 'Em Compras › Histórico › Preços, "Parece o mesmo produto?" sugere os nomes parecidos. Juntar troca o nome menos usado pelo outro no histórico, na lista e nos frequentes, para toda a casa; "Não" para de sugerir aquele par.'],
+      ['A nota fiscal não abriu os itens. E agora?', 'Alguns sites da Sefaz (como o do RJ e o de SP) não deixam o Homya ler os itens pelo navegador. Aí você digita o total da nota e a compra entra no Histórico com o mercado e o dia. Para a compra entrar com cada item, com o peso e o valor, leia a nota pelo app do Homya no celular, que abre o site da Sefaz direto do aparelho.'],
+      ['Como o app sabe o que pode estar acabando?', 'Pelo ritmo das compras: com duas compras ou mais de um produto, ele calcula de quanto em quanto tempo a casa compra e sugere quando o prazo chega ("há 16 dias"). O que você marca como Acabando em Em casa aparece primeiro.'],
     ],
   },
   {
     t: 'Casa e pessoas',
     qs: [
-      [
-        'Como convido alguém para a minha casa?',
-        'Na Casa, toque em Convidar para a casa. O celular abre o compartilhar com um link: a pessoa abre, faz o cadastro e entra direto. Também dá para mandar o Código da casa, que ela usa em Entrar com código.',
-      ],
-      [
-        'Posso estar em mais de uma casa?',
-        'Pode, em até 3, com o mesmo cadastro. Em Você › Minhas casas você troca a casa aberta, cria outra ou entra com um código. A casa aberta vale só neste aparelho.',
-      ],
-      [
-        'O que acontece se eu sair da casa?',
-        'Você deixa de ver as tarefas, compras e contas dela; para voltar, precisa de um novo convite. Se você é a única pessoa da casa, ela é apagada com tudo dentro.',
-      ],
+      ['Como convido alguém para a minha casa?', 'Na Casa, toque em Convidar para a casa. O celular abre o compartilhar com um link: a pessoa abre, faz o cadastro e entra direto. Também dá para mandar o Código da casa, que ela usa em Entrar com código.'],
+      ['Posso estar em mais de uma casa?', 'Pode, em até 3, com o mesmo cadastro. Em Você › Minhas casas você troca a casa aberta, cria outra ou entra com um código. A casa aberta vale só neste aparelho.'],
+      ['O que acontece se eu sair da casa?', 'Você deixa de ver as tarefas, compras e contas dela; para voltar, precisa de um novo convite. Se você é a única pessoa da casa, ela é apagada com tudo dentro.'],
       ['O que é o cadeado?', 'Mostra o que é só seu: ninguém da casa vê. O que é da casa é o normal e não leva marca.'],
     ],
   },
   {
     t: 'Dinheiro',
     qs: [
-      [
-        'O que é o "falta pagar" e a "sobra prevista"?',
-        'No alto de Dinheiro, o quanto ainda falta pagar até o fim do mês: as contas abertas, as atrasadas e o carro previsto. Com a renda informada, a sobra prevista é a renda menos as contas, os gastos e o mercado previsto.',
-      ],
-      [
-        'O Homya não bate com o meu banco. Como acerto?',
-        'Em Dinheiro › Gastos, toque em "Conferir com o banco" e escreva o saldo de agora (e, se tinha, o do dia 1º). O Homya mostra quanto esperava ter e a diferença. Procure no extrato do banco o que falta anotar (Pix, débito, saque) ou toque em "Lançar" para lançar a diferença de uma vez, como gasto ou entrada, com Desfazer.',
-      ],
-      [
-        'Por que o mercado aparece maior do que o que eu comprei?',
-        'No mês atual, o Homya prevê o mercado até o fim do mês: conta pelo menos o que a casa gastou no mês passado. Para contar só o que já foi comprado, toque em "Previsto no mês" e desligue "Prever o mercado do mês". Vale para a casa toda.',
-      ],
-      [
-        'Por que a conta que anotei em outubro aparece em novembro?',
-        'Porque ela foi criada para repetir todo mês. Para mudar, toque na conta e escolha em Repete "Uma vez". Se ficou atrasada, ela também segue nos meses seguintes até você pagar ou tocar em "Deixar em outubro sem pagar" (com o mês dela). Ao criar uma conta com o nome de outra que já está no mês, o Homya avisa antes de duplicar.',
-      ],
-      [
-        'A conta atrasada some no mês seguinte?',
-        'Não. A conta que venceu e não foi paga aparece no alto de Dinheiro em todo mês, do atual em diante, até você pagar (até 12 meses para trás). Se não vai pagar, abra a conta e toque em "Deixar em outubro sem pagar", ou deslize a linha para a esquerda: ela fica no mês dela como não paga e para de aparecer. "Voltar a lembrar desta conta", no mesmo lugar, desfaz.',
-      ],
-      [
-        'A conta que muda todo mês guarda o valor que escrevi?',
-        'Guarda. O valor de costume que você escreve ao cadastrar fica como estimativa (com "~") até você anotar o valor do mês ou pagar. Sem ele, o Homya usa o do mês anterior.',
-      ],
-      [
-        'Quem deve a quem?',
-        'Morando junto, os Acertos de Dinheiro mostram quem deve a quem pelo que cada um pagou da casa. Quem recebe salva a chave Pix, e quem deve vê a chave na hora de acertar.',
-      ],
-      [
-        'O que é "Todo mês nos seus gastos"?',
-        'Quando o mesmo gasto aparece por pelo menos dois meses seguidos com um valor parecido (uma assinatura, a academia), o Homya sugere virar conta, para lembrar do vencimento. Toque para criar a conta já preenchida; se não for, deslize e toque em Não é.',
-      ],
-      [
-        'Como vejo quanto ainda dá para gastar em cada tipo?',
-        'Com o Plano do mês feito, Dinheiro mostra os Limites do mês: quanto ainda dá em Essencial, Desejos e Guardar. Ao anotar um gasto, o aviso também diz quanto ainda dá naquele tipo.',
-      ],
-      [
-        'Dá para ficar sem plano do mês?',
-        'Sim. Em Dinheiro › Plano do mês, toque em Editar e desligue Dividir a renda: o Dinheiro mostra o que entra e o que sai, sem as partes. Os limites por tipo continuam valendo, e a divisão volta igual quando você ligar de novo.',
-      ],
-      [
-        'Como anoto o que entrou e saiu em meses passados?',
-        'Em Dinheiro, volte o mês com a seta ‹. O que você anotar ali fica naquele mês: a renda (Quanto entrou), o Novo gasto, que já começa no último dia do mês, e a Nova conta, que já vem como Uma vez e paga. Depois, compare os meses nas Análises.',
-      ],
-      [
-        'Quem vê os meus gastos?',
-        'Depende do bolso. O que está em Casa aparece para quem mora com você, em Dinheiro › Casa. Pessoal e os bolsos que você cria, como Empresa, ninguém da casa vê.',
-      ],
-      [
-        'O que são os bolsos?',
-        'Cada gasto, conta, entrada ou compra diz de qual bolso é: Pessoal, Casa ou um que você cria, como Empresa ou Viagem (no + ao lado das fichas, no alto de Dinheiro, ou na linha Bolso › Novo bolso…). Em Dinheiro e nas Análises, as fichas mostram um bolso por vez ou Tudo, e a soma dos bolsos dá o Tudo. Vale também para quem mora sozinho(a). No Grátis, os bolsos são Pessoal e Casa; criar outros é do Homya Plus.',
-      ],
-      [
-        'Como dou renda e plano a um bolso?',
-        'Em Dinheiro, abra o bolso nas fichas e toque em Informar a renda do bolso, ou vá em Dinheiro › Bolsos e toque nele: ali ficam o nome, a renda do mês e o Plano do bolso, com a divisão e os limites só dele. A sobra do bolso sai da renda dele mais as entradas do mês. Só você vê.',
-      ],
-      [
-        'Como mudo o nome de um bolso ou excluo?',
-        'Em Dinheiro › Bolsos, toque no bolso. Mudar o nome muda em tudo o que está nele. Excluir não apaga nada: tudo volta para o Pessoal, e dá para desfazer.',
-      ],
+      ['O que é o "falta pagar" e a "sobra prevista"?', 'No alto de Dinheiro, o quanto ainda falta pagar até o fim do mês: as contas abertas, as atrasadas e o carro previsto. Com a renda informada, a sobra prevista é a renda menos as contas, os gastos e o mercado previsto.'],
+      ['O Homya não bate com o meu banco. Como acerto?', 'Em Dinheiro › Gastos, toque em "Conferir com o banco" e escreva o saldo de agora (e, se tinha, o do dia 1º). O Homya mostra quanto esperava ter e a diferença. Procure no extrato do banco o que falta anotar (Pix, débito, saque) ou toque em "Lançar" para lançar a diferença de uma vez, como gasto ou entrada, com Desfazer.'],
+      ['Por que o mercado aparece maior do que o que eu comprei?', 'No mês atual, o Homya prevê o mercado até o fim do mês: conta pelo menos o que a casa gastou no mês passado. Para contar só o que já foi comprado, toque em "Previsto no mês" e desligue "Prever o mercado do mês". Vale para a casa toda.'],
+      ['Por que a conta que anotei em outubro aparece em novembro?', 'Porque ela foi criada para repetir todo mês. Para mudar, toque na conta e escolha em Repete "Uma vez". Se ficou atrasada, ela também segue nos meses seguintes até você pagar ou tocar em "Deixar em outubro sem pagar" (com o mês dela). Ao criar uma conta com o nome de outra que já está no mês, o Homya avisa antes de duplicar.'],
+      ['A conta atrasada some no mês seguinte?', 'Não. A conta que venceu e não foi paga aparece no alto de Dinheiro em todo mês, do atual em diante, até você pagar (até 12 meses para trás). Se não vai pagar, abra a conta e toque em "Deixar em outubro sem pagar", ou deslize a linha para a esquerda: ela fica no mês dela como não paga e para de aparecer. "Voltar a lembrar desta conta", no mesmo lugar, desfaz.'],
+      ['A conta que muda todo mês guarda o valor que escrevi?', 'Guarda. O valor de costume que você escreve ao cadastrar fica como estimativa (com "~") até você anotar o valor do mês ou pagar. Sem ele, o Homya usa o do mês anterior.'],
+      ['Quem deve a quem?', 'Morando junto, os Acertos de Dinheiro mostram quem deve a quem pelo que cada um pagou da casa. Quem recebe salva a chave Pix, e quem deve vê a chave na hora de acertar.'],
+      ['O que é "Todo mês nos seus gastos"?', 'Quando o mesmo gasto aparece por pelo menos dois meses seguidos com um valor parecido (uma assinatura, a academia), o Homya sugere virar conta, para lembrar do vencimento. Toque para criar a conta já preenchida; se não for, deslize e toque em Não é.'],
+      ['Como vejo quanto ainda dá para gastar em cada tipo?', 'Com o Plano do mês feito, Dinheiro mostra os Limites do mês: quanto ainda dá em Essencial, Desejos e Guardar. Ao anotar um gasto, o aviso também diz quanto ainda dá naquele tipo.'],
+      ['Dá para ficar sem plano do mês?', 'Sim. Em Dinheiro › Plano do mês, toque em Editar e desligue Dividir a renda: o Dinheiro mostra o que entra e o que sai, sem as partes. Os limites por tipo continuam valendo, e a divisão volta igual quando você ligar de novo.'],
+      ['Como anoto o que entrou e saiu em meses passados?', 'Em Dinheiro, volte o mês com a seta ‹. O que você anotar ali fica naquele mês: a renda (Quanto entrou), o Novo gasto, que já começa no último dia do mês, e a Nova conta, que já vem como Uma vez e paga. Depois, compare os meses nas Análises.'],
+      ['Quem vê os meus gastos?', 'Depende do bolso. O que está em Casa aparece para quem mora com você, em Dinheiro › Casa. Pessoal e os bolsos que você cria, como Empresa, ninguém da casa vê.'],
+      ['O que são os bolsos?', 'Cada gasto, conta, entrada ou compra diz de qual bolso é: Pessoal, Casa ou um que você cria, como Empresa ou Viagem (no + ao lado das fichas, no alto de Dinheiro, ou na linha Bolso › Novo bolso…). Em Dinheiro e nas Análises, as fichas mostram um bolso por vez ou Tudo, e a soma dos bolsos dá o Tudo. Vale também para quem mora sozinho(a). No Grátis, os bolsos são Pessoal e Casa; criar outros é do Homya Plus.'],
+      ['Como dou renda e plano a um bolso?', 'Em Dinheiro, abra o bolso nas fichas e toque em Informar a renda do bolso, ou vá em Dinheiro › Bolsos e toque nele: ali ficam o nome, a renda do mês e o Plano do bolso, com a divisão e os limites só dele. A sobra do bolso sai da renda dele mais as entradas do mês. Só você vê.'],
+      ['Como mudo o nome de um bolso ou excluo?', 'Em Dinheiro › Bolsos, toque no bolso. Mudar o nome muda em tudo o que está nele. Excluir não apaga nada: tudo volta para o Pessoal, e dá para desfazer.'],
     ],
   },
   {
     t: 'Rotina',
     qs: [
-      [
-        'Como monto a minha rotina?',
-        'No Hoje, toque em Montar rotina, ao lado da Linha do tempo. Escolha Um dia normal e diga a hora de acordar e de dormir. Se os seus dias se alternam (como plantão 12x36 ou 6x1), escolha a escala e o Homya monta um modelo para cada tipo de dia. Depois, abra o seu dia para pôr ou tirar o que quiser, com a hora e as coisas para marcar.',
-      ],
-      [
-        'Como o Hoje usa a rotina?',
-        'O alto do Hoje mostra o que vem agora e depois, e o Para hoje fica separado pelos momentos do dia. À noite, ele mostra a hora de dormir, o que fazer antes e quanto falta.',
-      ],
-      [
-        'Um imprevisto mudou o meu dia. E agora?',
-        'No alto do Hoje, toque em Mudar, ou em Rotina, ao lado da Linha do tempo, e num dos próximos dias. Dá para dizer que hoje é outro tipo de dia (ou Dia livre), trocar com outro dia, avisar que atrasou (o resto do dia anda junto e a hora de dormir fica) e passar as tarefas de hoje para amanhã. Só aquele dia muda, e tudo tem Desfazer.',
-      ],
-      [
-        'Se eu mudar a rotina, perco o que fiz?',
-        'Não. Cada dia guarda o tipo que tinha e o que foi marcado. Os tipos que saem da escala vão para Rotinas antigas, com tudo dentro, e dá para usá-los de novo ao trocar a escala.',
-      ],
-      [
-        'Um bloco da rotina pode mostrar o meu treino ou a lista do mercado?',
-        'Sim. Ao abrir um bloco, escolha em Mostrar do app um hábito (o treino com os exercícios do dia, o estudo com a matéria), uma tarefa (com os passos) ou a lista do mercado. Ligue Tarefas sem hora vêm para cá para juntar nesse bloco as tarefas sem horário; sem isso, elas aparecem no momento do dia em que você está.',
-      ],
-      [
-        'Como faço um bloco da rotina um passo por vez?',
-        'Abra o bloco na Rotina (no Hoje, ao lado da Linha do tempo), ponha as coisas para marcar e toque no tempo de cada uma. No Hoje, quando for a hora do bloco, toque em Começar: aparece um passo por vez, com o tempo dele esvaziando na barra.',
-      ],
-      [
-        'O que é o Dia difícil?',
-        'Em Mudar o dia de hoje, escolha Dia difícil: o dia fica só com o mínimo de cada bloco (o que você escreveu em Mais opções › No dia difícil, só). Muda só aquele dia; a escala segue igual depois.',
-      ],
-      [
-        'Onde foram parar as Metas?',
-        'Saíram do app em novembro. Para algo grande em etapas (uma mudança, uma reforma), use Projetos, em Tarefas › Mais. Para juntar dinheiro ou sair de uma dívida, use Dinheiro › Plano. O que se repete no dia a dia fica em Hábitos, no Pessoal.',
-      ],
+      ['Como monto a minha rotina?', 'No Hoje, toque em Montar rotina, ao lado da Linha do tempo. Escolha Um dia normal e diga a hora de acordar e de dormir. Se os seus dias se alternam (como plantão 12x36 ou 6x1), escolha a escala e o Homya monta um modelo para cada tipo de dia. Depois, abra o seu dia para pôr ou tirar o que quiser, com a hora e as coisas para marcar.'],
+      ['Como o Hoje usa a rotina?', 'O alto do Hoje mostra o que vem agora e depois, e o Para hoje fica separado pelos momentos do dia. À noite, ele mostra a hora de dormir, o que fazer antes e quanto falta.'],
+      ['Um imprevisto mudou o meu dia. E agora?', 'No alto do Hoje, toque em Mudar, ou em Rotina, ao lado da Linha do tempo, e num dos próximos dias. Dá para dizer que hoje é outro tipo de dia (ou Dia livre), trocar com outro dia, avisar que atrasou (o resto do dia anda junto e a hora de dormir fica) e passar as tarefas de hoje para amanhã. Só aquele dia muda, e tudo tem Desfazer.'],
+      ['Se eu mudar a rotina, perco o que fiz?', 'Não. Cada dia guarda o tipo que tinha e o que foi marcado. Os tipos que saem da escala vão para Rotinas antigas, com tudo dentro, e dá para usá-los de novo ao trocar a escala.'],
+      ['Um bloco da rotina pode mostrar o meu treino ou a lista do mercado?', 'Sim. Ao abrir um bloco, escolha em Mostrar do app um hábito (o treino com os exercícios do dia, o estudo com a matéria), uma tarefa (com os passos) ou a lista do mercado. Ligue Tarefas sem hora vêm para cá para juntar nesse bloco as tarefas sem horário; sem isso, elas aparecem no momento do dia em que você está.'],
+      ['Como faço um bloco da rotina um passo por vez?', 'Abra o bloco na Rotina (no Hoje, ao lado da Linha do tempo), ponha as coisas para marcar e toque no tempo de cada uma. No Hoje, quando for a hora do bloco, toque em Começar: aparece um passo por vez, com o tempo dele esvaziando na barra.'],
+      ['O que é o Dia difícil?', 'Em Mudar o dia de hoje, escolha Dia difícil: o dia fica só com o mínimo de cada bloco (o que você escreveu em Mais opções › No dia difícil, só). Muda só aquele dia; a escala segue igual depois.'],
+      ['Onde foram parar as Metas?', 'Saíram do app em novembro. Para algo grande em etapas (uma mudança, uma reforma), use Projetos, em Tarefas › Mais. Para juntar dinheiro ou sair de uma dívida, use Dinheiro › Plano. O que se repete no dia a dia fica em Hábitos, no Pessoal.'],
       ['Quem vê a minha rotina?', 'Só você. A rotina não entra no desafio da semana nem no ranking da casa.'],
     ],
   },
   {
     t: 'Hábitos',
     qs: [
-      [
-        'Onde ficam os meus hábitos?',
-        'Na aba Você. No alto, os anéis e um cartão por hábito, com o toque do dia (como "+ copo"). Logo abaixo dos anéis, os atalhos: Sua semana, Seu mês, Minhas listas, Ideias, Respirar e Pausados e conquistados.',
-      ],
-      [
-        'Como marco um dia que esqueci?',
-        'Abra o hábito: o calendário do mês mostra os dias feitos. No hábito de marcar, toque num dia que já passou para marcar ou desmarcar, com Desfazer.',
-      ],
+      ['Onde ficam os meus hábitos?', 'Na aba Você. No alto, os anéis e um cartão por hábito, com o toque do dia (como "+ copo"). Logo abaixo dos anéis, os atalhos: Sua semana, Seu mês, Minhas listas, Ideias, Respirar e Pausados e conquistados.'],
+      ['Como marco um dia que esqueci?', 'Abra o hábito: o calendário do mês mostra os dias feitos. No hábito de marcar, toque num dia que já passou para marcar ou desmarcar, com Desfazer.'],
       ['Quem vê o meu hábito Parar de…?', 'Só você: ele nasce Só eu e não entra no desafio nem no ranking da casa. Uma recaída não apaga o recorde, que fica guardado no hábito.'],
-      [
-        'Como o Homya calcula o meu alvo de kcal?',
-        'Pelo peso, altura, idade e sexo (a fórmula de Mifflin-St Jeor, com pouca atividade), menos 500 para perder peso ou mais 300 para ganhar. O treino e a corrida do dia somam uma estimativa pelo seu peso. Se preferir, escreva o alvo em Editar.',
-      ],
-      [
-        'Como entram as kcal que gastei no treino, na corrida ou na luta?',
-        'Em Calorias de hoje, na dieta, o que resta é a meta menos o que comeu mais o que gastou. Ao anotar a corrida, escreva as kcal do relógio (opcional); no treino e na luta, o campo Kcal gastas aparece depois de marcar o dia. Sem o número, o Homya estima pelo seu peso. Em Dieta › Evolução ficam a média do que comeu e do que gastou e o gráfico dos dias.',
-      ],
-      [
-        'De onde vêm as kcal e os macros dos alimentos?',
-        'De uma base com uns 270 alimentos do dia a dia, pesados como se come (arroz cozido, frango grelhado). Ao digitar, o Homya sugere e calcula pela quantidade. Se o seu é diferente, toque em Mudar kcal e escreva o do rótulo.',
-      ],
-      [
-        'Como o Homya calcula o alvo de proteína, carboidrato e gordura?',
-        'A proteína vai de 1,6 a 2 g por kg do seu peso (mais quando o objetivo é ganhar), a gordura fica em 25% das kcal e o carboidrato completa o resto.',
-      ],
-      [
-        'O que são as etapas do jejum?',
-        'Durante o jejum, o relógio mostra o que costuma acontecer no corpo a cada hora: digestão, açúcar normal (4 h), queima de gordura (12 h), cetose (16 h), autofagia (24 h) e cetose profunda (48 h). São estimativas comuns e mudam de pessoa para pessoa.',
-      ],
-      [
-        'O jejum conta a semana como?',
-        'Cada jejum encerrado fica no dia em que acabou, com as horas. O dia conta para o alvo da semana quando bate as horas da sua janela. O jejum é sempre Só eu. Se tem diabetes, está grávida ou toma remédio, fale com seu médico antes.',
-      ],
-      [
-        'Como marco que tomei o remédio?',
-        'No Hoje, toque no círculo da linha do remédio na hora dele: ele volta amanhã no mesmo horário, até o fim do prazo. Tocar no nome abre o remédio para mudar a dose, os horários ou até quando; Excluir tira todos os horários, com Desfazer. O remédio é Só eu e não gasta o limite de tarefas que se repetem.',
-      ],
-      [
-        'O treino vai para Tarefas?',
-        'Se quiser. Ao salvar o treino (ou a corrida, a luta e o estudo), deixe ligado Pôr em Tarefas: cada dia da semana vira uma tarefa só sua, como "Treino de A". Mudar os dias muda as tarefas.',
-      ],
+      ['Como o Homya calcula o meu alvo de kcal?', 'Pelo peso, altura, idade e sexo (a fórmula de Mifflin-St Jeor, com pouca atividade), menos 500 para perder peso ou mais 300 para ganhar. O treino e a corrida do dia somam uma estimativa pelo seu peso. Se preferir, escreva o alvo em Editar.'],
+      ['Como entram as kcal que gastei no treino, na corrida ou na luta?', 'Em Calorias de hoje, na dieta, o que resta é a meta menos o que comeu mais o que gastou. Ao anotar a corrida, escreva as kcal do relógio (opcional); no treino e na luta, o campo Kcal gastas aparece depois de marcar o dia. Sem o número, o Homya estima pelo seu peso. Em Dieta › Evolução ficam a média do que comeu e do que gastou e o gráfico dos dias.'],
+      ['De onde vêm as kcal e os macros dos alimentos?', 'De uma base com uns 270 alimentos do dia a dia, pesados como se come (arroz cozido, frango grelhado). Ao digitar, o Homya sugere e calcula pela quantidade. Se o seu é diferente, toque em Mudar kcal e escreva o do rótulo.'],
+      ['Como o Homya calcula o alvo de proteína, carboidrato e gordura?', 'A proteína vai de 1,6 a 2 g por kg do seu peso (mais quando o objetivo é ganhar), a gordura fica em 25% das kcal e o carboidrato completa o resto.'],
+      ['O que são as etapas do jejum?', 'Durante o jejum, o relógio mostra o que costuma acontecer no corpo a cada hora: digestão, açúcar normal (4 h), queima de gordura (12 h), cetose (16 h), autofagia (24 h) e cetose profunda (48 h). São estimativas comuns e mudam de pessoa para pessoa.'],
+      ['O jejum conta a semana como?', 'Cada jejum encerrado fica no dia em que acabou, com as horas. O dia conta para o alvo da semana quando bate as horas da sua janela. O jejum é sempre Só eu. Se tem diabetes, está grávida ou toma remédio, fale com seu médico antes.'],
+      ['Como marco que tomei o remédio?', 'No Hoje, toque no círculo da linha do remédio na hora dele: ele volta amanhã no mesmo horário, até o fim do prazo. Tocar no nome abre o remédio para mudar a dose, os horários ou até quando; Excluir tira todos os horários, com Desfazer. O remédio é Só eu e não gasta o limite de tarefas que se repetem.'],
+      ['O treino vai para Tarefas?', 'Se quiser. Ao salvar o treino (ou a corrida, a luta e o estudo), deixe ligado Pôr em Tarefas: cada dia da semana vira uma tarefa só sua, como "Treino de A". Mudar os dias muda as tarefas.'],
       ['O descanso do treino toca com o celular bloqueado?', 'Ele vibra no fim enquanto o app está aberto. Escolha 60 s, 90 s ou 2 min no próprio treino; Pular encerra antes.'],
-      [
-        'Posso dizer “2 conchas de feijão” na dieta?',
-        'Sim. No alimento, escolha medida e diga quantas: colher, xícara, copo, concha, escumadeira, fatia, pedaço ou scoop. O Homya guarda o peso (a concha de feijão tem uns 90 g) para a compra e as kcal.',
-      ],
-      [
-        'Quanto tempo leva cada passo da tarefa?',
-        'Com o cronômetro da tarefa ligado, cada passo que você marca guarda quanto levou desde o anterior, e o tempo aparece embaixo do passo.',
-      ],
-      [
-        'Excluir um hábito apaga o que eu registrei?',
-        'Sim, junto com os registros. Se quiser só parar por um tempo, abra o hábito e pause: ele vai para Pausados e conquistados e volta quando você quiser.',
-      ],
-      [
-        'Excluir um hábito tira as tarefas dele de Tarefas?',
-        'O Homya pergunta. Se o hábito pôs tarefas em Tarefas (como “Treino de A”), a janela mostra quais são e você escolhe: Excluir o hábito e as tarefas, ou só o hábito. Depois, o Desfazer traz tudo de volta.',
-      ],
+      ['Posso dizer “2 conchas de feijão” na dieta?', 'Sim. No alimento, escolha medida e diga quantas: colher, xícara, copo, concha, escumadeira, fatia, pedaço ou scoop. O Homya guarda o peso (a concha de feijão tem uns 90 g) para a compra e as kcal.'],
+      ['Quanto tempo leva cada passo da tarefa?', 'Com o cronômetro da tarefa ligado, cada passo que você marca guarda quanto levou desde o anterior, e o tempo aparece embaixo do passo.'],
+      ['Excluir um hábito apaga o que eu registrei?', 'Sim, junto com os registros. Se quiser só parar por um tempo, abra o hábito e pause: ele vai para Pausados e conquistados e volta quando você quiser.'],
+      ['Excluir um hábito tira as tarefas dele de Tarefas?', 'O Homya pergunta. Se o hábito pôs tarefas em Tarefas (como “Treino de A”), a janela mostra quais são e você escolhe: Excluir o hábito e as tarefas, ou só o hábito. Depois, o Desfazer traz tudo de volta.'],
     ],
   },
   {
     t: 'Pontos e ranking',
     qs: [
-      [
-        'Como ganho moedas?',
-        'As moedas são do Homya Plus e são suas. Cada dia com uma tarefa feita ou um hábito marcado vale 5; a semana com 5 dias ativos, 15; o Desafio da semana da casa, 20; 1.000 pts da casa no mês, 50; e 30, 100 e 365 dias seguidos valem 100, 300 e 1.000. O máximo é 400 por mês. Tudo está em Você › Recompensas › Como ganhar moedas.',
-      ],
-      [
-        'Quando posso usar as moedas?',
-        'Elas são contadas de madrugada, pelo dia anterior, e ficam a liberar por 7 dias. Depois disso, troque em Você › Recompensas por cupons, doação ou vales (os vales têm estoque por mês e saem um a cada 3 meses). Cada moeda vale 12 meses; se cancelar o Plus, o saldo fica guardado. Vídeo e anúncio não dão moedas, e elas não passam para outra pessoa.',
-      ],
-      [
-        'Como funcionam os pontos?',
-        'Cada tarefa feita vale pontos para você e para o desafio da semana da casa. O nível é o que você juntou desde o começo e nunca cai. Na Casa, Pontos e prêmios mostra a sua sequência, a missão em dupla e os combinados; a liga tem a página dela, Casa › Liga: o que a casa topa dar em troca do saldo de pontos. Nada se compra no app.',
-      ],
-      [
-        'Como funciona a liga?',
-        'A temporada é o mês. A liga sai da média de pontos de quem pontuou na casa no mês: passou da marca (Prata com 40 pts, Ouro com 100… Lenda com 1000), a casa sobe na hora, e ninguém cai durante o mês. Todas as casas disputam um ranking só, pela mesma média, e cada uma aparece com a liga a que chegou: a sua vê o ranking inteiro, mesmo sem outra casa na mesma liga. No dia 1, todas voltam para o Bronze, e a moldura de cada liga conquistada fica. Está em Casa › Liga (toque em Liga do mês, no alto da Casa).',
-      ],
-      [
-        'Não quero pontos. Dá para desligar?',
-        'Dá. Em Você › Ajustes › Personalizar, em O que você usa, desligue Pontos e ranking. Some só para você, e o Homya fica uma lista calma.',
-      ],
+      ['Como ganho moedas?', 'As moedas são do Homya Plus e são suas. Cada dia com uma tarefa feita ou um hábito marcado vale 5; a semana com 5 dias ativos, 15; o Desafio da semana da casa, 20; 1.000 pts da casa no mês, 50; e 30, 100 e 365 dias seguidos valem 100, 300 e 1.000. O máximo é 400 por mês. Tudo está em Você › Recompensas › Como ganhar moedas.'],
+      ['Quando posso usar as moedas?', 'Elas são contadas de madrugada, pelo dia anterior, e ficam a liberar por 7 dias. Depois disso, troque em Você › Recompensas por cupons, doação ou vales (os vales têm estoque por mês e saem um a cada 3 meses). Cada moeda vale 12 meses; se cancelar o Plus, o saldo fica guardado. Vídeo e anúncio não dão moedas, e elas não passam para outra pessoa.'],
+      ['Como funcionam os pontos?', 'Cada tarefa feita vale pontos para você e para o desafio da semana da casa. O nível é o que você juntou desde o começo e nunca cai. Na Casa, Pontos e prêmios mostra a sua sequência, a missão em dupla e os combinados; a liga tem a página dela, Casa › Liga: o que a casa topa dar em troca do saldo de pontos. Nada se compra no app.'],
+      ['Como funciona a liga?', 'A temporada é o mês. A liga sai da média de pontos de quem pontuou na casa no mês: passou da marca (Prata com 40 pts, Ouro com 100… Lenda com 1000), a casa sobe na hora, e ninguém cai durante o mês. Todas as casas disputam um ranking só, pela mesma média, e cada uma aparece com a liga a que chegou: a sua vê o ranking inteiro, mesmo sem outra casa na mesma liga. No dia 1, todas voltam para o Bronze, e a moldura de cada liga conquistada fica. Está em Casa › Liga (toque em Liga do mês, no alto da Casa).'],
+      ['Não quero pontos. Dá para desligar?', 'Dá. Em Você › Ajustes › Personalizar, em O que você usa, desligue Pontos e ranking. Some só para você, e o Homya fica uma lista calma.'],
     ],
   },
   {
     t: 'Cadastro e privacidade',
     qs: [
-      [
-        'Onde ficam os ajustes, a ajuda e o meu cadastro?',
-        'Na aba Você, a última do menu, com a sua foto. No alto fica o seu perfil e, ao lado do sino, a engrenagem dos Ajustes (com a Aparência). Depois vêm os seus hábitos, a sua semana e as suas anotações e, no fim, Sua conta: Minhas casas, bordas, Homya Plus, Ajuda e o cadastro.',
-      ],
-      [
-        'Tentei entrar e não consegui. Preciso criar um cadastro?',
-        'Se é a primeira vez, sim. Na tela de entrar, toque em Criar cadastro, no alto, ou entre com a Apple ou o Google, que criam o cadastro sozinhos. Se você tentar entrar com um e-mail sem cadastro, o Homya oferece Criar cadastro com este e-mail. Ao criar com e-mail, abra o link que chega na sua caixa de entrada.',
-      ],
+      ['Onde ficam os ajustes, a ajuda e o meu cadastro?', 'Na aba Você, a última do menu, com a sua foto. No alto fica o seu perfil e, ao lado do sino, a engrenagem dos Ajustes (com a Aparência). Depois vêm os seus hábitos, a sua semana e as suas anotações e, no fim, Sua conta: Minhas casas, bordas, Homya Plus, Ajuda e o cadastro.'],
+      ['Tentei entrar e não consegui. Preciso criar um cadastro?', 'Se é a primeira vez, sim. Na tela de entrar, toque em Criar cadastro, no alto, ou entre com a Apple ou o Google, que criam o cadastro sozinhos. Se você tentar entrar com um e-mail sem cadastro, o Homya oferece Criar cadastro com este e-mail. Ao criar com e-mail, abra o link que chega na sua caixa de entrada.'],
       ['Como troco a senha?', 'Em Você › Sua conta › Alterar senha. Quem entra pelo Google não tem senha no Homya: troca a do Google.'],
-      [
-        'O que é compartilhar os preços das notas?',
-        'Ao ler uma nota fiscal, o preço de cada item fica guardado para aquele mercado, sem o seu nome nem o da casa, para quem compra na mesma cidade comparar. Desligue em Você › Ajustes › Compras, e os preços ficam só com a casa.',
-      ],
+      ['O que é compartilhar os preços das notas?', 'Ao ler uma nota fiscal, o preço de cada item fica guardado para aquele mercado, sem o seu nome nem o da casa, para quem compra na mesma cidade comparar. Desligue em Você › Ajustes › Compras, e os preços ficam só com a casa.'],
       ['Como excluo meu cadastro?', 'Em Você › Ajustes, no fim da página: Excluir cadastro. Antes de confirmar, a janela diz tudo o que some. Não tem volta.'],
-      [
-        'A equipe pediu um código de suporte. Onde gero?',
-        'Em Você › Ajuda, no fim, toque em Código de suporte e em Gerar código. Ele vale 24 horas e deixa a equipe ver só dados técnicos da casa (versão, erros e quantidades), nunca nomes, itens ou valores.',
-      ],
-      [
-        'Como avalio o Homya na loja?',
-        'Na aba Você, toque em Avaliar o Homya: abre a loja do seu celular para dar as estrelas e escrever. Depois de alguns dias de uso, o Homya também pode pedir uma vez, logo depois de você marcar uma tarefa como feita, com a janela de estrelas do próprio celular. É rápido, ninguém da casa vê, e o pedido não volta antes de 4 meses.',
-      ],
-      [
-        'Encontrei um problema. Como aviso?',
-        'Em Você › Fale com a gente, escolha Problema e conte o que aconteceu e em qual tela. A resposta, se houver, chega em Você › Mensagens da equipe.',
-      ],
+      ['A equipe pediu um código de suporte. Onde gero?', 'Em Você › Ajuda, no fim, toque em Código de suporte e em Gerar código. Ele vale 24 horas e deixa a equipe ver só dados técnicos da casa (versão, erros e quantidades), nunca nomes, itens ou valores.'],
+      ['Como avalio o Homya na loja?', 'Na aba Você, toque em Avaliar o Homya: abre a loja do seu celular para dar as estrelas e escrever. Depois de alguns dias de uso, o Homya também pode pedir uma vez, logo depois de você marcar uma tarefa como feita, com a janela de estrelas do próprio celular. É rápido, ninguém da casa vê, e o pedido não volta antes de 4 meses.'],
+      ['Encontrei um problema. Como aviso?', 'Em Você › Fale com a gente, escolha Problema e conte o que aconteceu e em qual tela. A resposta, se houver, chega em Você › Mensagens da equipe.'],
     ],
   },
 ];
@@ -838,16 +264,7 @@ export function temNovidade(vista: { v: string | null; aviso: string | null }, a
 }
 
 /* ---------- avisos da equipe (announcements) ---------- */
-export type Aviso = {
-  id: string;
-  title: string;
-  body: string;
-  created_at: string;
-  audience: string;
-  send_at: string | null;
-  platform: string | null;
-  below_version: string | null;
-};
+export type Aviso = { id: string; title: string; body: string; created_at: string; audience: string; send_at: string | null; platform: string | null; below_version: string | null };
 /* os que valem aqui: para todos, já na hora e do aparelho escolhido (ou de nenhum). Os limitados por versão falam da versão do site,
    que conta diferente do app: ficam fora */
 export const avisosParaMim = (xs: Aviso[], plataforma: string, agora: Date) =>

@@ -12,12 +12,7 @@ import { agendaDoDia, caiNoDia, gradeDoMes, type ItemAgenda } from '@/dados/regr
 import { cn } from '@/lib/cn';
 import { DIAS_SEMANA, curto, diaFalado, hojeStr, hora, nomeMes, somarDias, somarMeses } from '@/lib/datas';
 
-type Abrir = {
-  tarefa: (t: Tarefa | null, dia?: string) => void;
-  compromisso: (e: Compromisso | null, dia?: string) => void;
-  filme: (id: string) => void;
-  habito?: (id: string) => void;
-};
+type Abrir = { tarefa: (t: Tarefa | null, dia?: string) => void; compromisso: (e: Compromisso | null, dia?: string) => void; filme: (id: string) => void; habito?: (id: string) => void };
 
 /* anterior · nome · próximo, com os botões sempre à vista */
 function Passar({ titulo, rotulo, aoPassar }: { titulo: string; rotulo: [string, string]; aoPassar: (n: -1 | 1) => void }) {
@@ -48,14 +43,7 @@ function ListaDoDia({ itens, dia, abrir, rotulo, vazio = true }: { itens: ItemAg
             i.tipo === 'compromisso' ? (
               <LinhaItem key={i.id} titulo={i.titulo} detalhe={[i.hora ? hora(i.hora) : 'o dia todo', 'compromisso']} icone={CalendarDays} aoTocar={() => abrir.compromisso(i.e)} />
             ) : i.tipo === 'filme' ? (
-              <LinhaItem
-                key={i.id}
-                titulo={i.titulo}
-                detalhe={[i.fim ? `${i.hora}–${i.fim}` : (i.hora ?? ''), 'sessão']}
-                icone={Film}
-                aoTocar={() => abrir.filme(i.id)}
-                rotuloTocar={`Sessão de ${i.titulo}`}
-              />
+              <LinhaItem key={i.id} titulo={i.titulo} detalhe={[i.fim ? `${i.hora}–${i.fim}` : (i.hora ?? ''), 'sessão']} icone={Film} aoTocar={() => abrir.filme(i.id)} rotuloTocar={`Sessão de ${i.titulo}`} />
             ) : i.previsto ? (
               <LinhaItem key={i.id} titulo={i.titulo} detalhe={[i.hora ? hora(i.hora) : '', `próxima vez`].filter(Boolean)} icone={Repeat} aoTocar={() => abrir.tarefa(i.t)} />
             ) : (
@@ -77,9 +65,7 @@ function ListaDoDia({ itens, dia, abrir, rotulo, vazio = true }: { itens: ItemAg
         ) : null}
         {/* criar no dia: as linhas com + no fim do grupo, como em todo o app (antes eram dois botões soltos) */}
         {vazio ? <Linha titulo="Nova tarefa" icone={Plus} aoTocar={() => abrir.tarefa(null, dia < hoje ? hoje : dia)} rotuloAcessivel="Nova tarefa neste dia" /> : null}
-        {vazio ? (
-          <Linha titulo="Novo compromisso" icone={Plus} aoTocar={() => abrir.compromisso(null, dia < hoje ? hoje : dia)} rotuloAcessivel="Novo compromisso neste dia" />
-        ) : null}
+        {vazio ? <Linha titulo="Novo compromisso" icone={Plus} aoTocar={() => abrir.compromisso(null, dia < hoje ? hoje : dia)} rotuloAcessivel="Novo compromisso neste dia" /> : null}
       </Grupo>
     </>
   );
@@ -95,11 +81,7 @@ export function VistaMes({ tarefas, dia, aoDia, abrir }: { tarefas: Tarefa[]; di
   const tem = useMemo(() => {
     const abertas = tarefas.filter(t => t.status === 'open');
     return new Set(
-      grade.filter(
-        (d): d is string =>
-          (!!d && (d < hoje ? abertas.some(t => t.due_date === d) : abertas.some(t => (d === hoje ? t.due_date <= d : caiNoDia(t, d))))) ||
-          (!!d && !!eu && agendaDoDia([], dados.compromissos, d, hoje, eu, dados.filmes).length > 0),
-      ),
+      grade.filter((d): d is string => !!d && (d < hoje ? abertas.some(t => t.due_date === d) : abertas.some(t => (d === hoje ? t.due_date <= d : caiNoDia(t, d)))) || (!!d && !!eu && agendaDoDia([], dados.compromissos, d, hoje, eu, dados.filmes).length > 0)),
     );
   }, [grade, tarefas, dados.compromissos, dados.filmes, hoje, eu]);
   const itens = useMemo(() => (eu ? agendaDoDia(tarefas, dados.compromissos, dia, hoje, eu, dados.filmes) : []), [tarefas, dados.compromissos, dados.filmes, dia, hoje, eu]);
@@ -130,9 +112,7 @@ export function VistaMes({ tarefas, dia, aoDia, abrir }: { tarefas: Tarefa[]; di
                   onPress={() => aoDia(d)}
                   className="min-h-toque flex-1 items-center justify-center py-1">
                   <View className={cn('h-9 w-9 items-center justify-center rounded-full', d === dia && 'bg-primary')}>
-                    <Texto className={cn(d === dia ? 'font-forte text-primary-foreground' : d === hoje ? 'font-forte' : d < hoje ? 'text-muted-foreground' : '')}>
-                      {String(Number(d.slice(8)))}
-                    </Texto>
+                    <Texto className={cn(d === dia ? 'font-forte text-primary-foreground' : d === hoje ? 'font-forte' : d < hoje ? 'text-muted-foreground' : '')}>{String(Number(d.slice(8)))}</Texto>
                   </View>
                   <View className={cn('mt-0.5 h-1.5 w-1.5 rounded-full', tem.has(d) ? 'bg-primary' : 'bg-transparent')} />
                 </Pressable>
@@ -151,19 +131,7 @@ export function VistaMes({ tarefas, dia, aoDia, abrir }: { tarefas: Tarefa[]; di
 /* a Semana (Gus 25/10, "Páginas dedicadas": a agenda com a semana e o mês), como a lista do Calendário do iPhone: os 7 dias a
    partir do dia escolhido (hoje, ao abrir), cada um com o que tem; o que venceu fica só em Hoje; os dias seguidos sem nada viram
    uma linha só, que abre o Dia para marcar algo */
-export function VistaSemana({
-  tarefas,
-  dia,
-  aoDia,
-  abrir,
-  aoAbrirDia,
-}: {
-  tarefas: Tarefa[];
-  dia: string;
-  aoDia: (d: string) => void;
-  abrir: Abrir;
-  aoAbrirDia: (d: string) => void;
-}) {
+export function VistaSemana({ tarefas, dia, aoDia, abrir, aoAbrirDia }: { tarefas: Tarefa[]; dia: string; aoDia: (d: string) => void; abrir: Abrir; aoAbrirDia: (d: string) => void }) {
   const { dados, eu } = useDados();
   const hoje = hojeStr();
   const dias = useMemo(() => Array.from({ length: 7 }, (_, i) => somarDias(dia, i)), [dia]);
