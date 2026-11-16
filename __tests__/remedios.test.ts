@@ -18,10 +18,10 @@ import {
   type FormRemedio,
 } from '../src/dados/regras/remedios';
 
-const H = '2026-11-16', AGORA = new Date(2026, 10, 16, 10, 0);
+const H = '2026-11-16';
 const hr = (...hs: string[]) => hs.map(h => ({ h, d: '' }));
 const f = (o: Partial<FormRemedio> = {}): FormRemedio => ({ nome: 'Amoxicilina', dose: '1 comprimido', modo: 'd', semana: [1], cada: 2, horarios: hr('08:00', '16:00', '00:00'), inicio: H, ate: fimDoPrazo(H, 7), como: '', aviso: 0, soEu: true, ...o });
-const tarefas = (fo: FormRemedio, g = 'g1') => linhasDoRemedio(fo, g, H, AGORA).map((r, i) => ({ ...r, id: `${g}-${i}`, household_id: 'c', status: 'open', created_by: 'eu' }) as Tarefa);
+const tarefas = (fo: FormRemedio, g = 'g1') => linhasDoRemedio(fo, g).map((r, i) => ({ ...r, id: `${g}-${i}`, household_id: 'c', status: 'open', created_by: 'eu' }) as Tarefa);
 
 test('os horários seguem o intervalo a partir do primeiro, virando o dia', () => {
   expect(horariosAPartir('08:00', 3)).toEqual(['08:00', '16:00', '00:00']);
@@ -46,9 +46,9 @@ test('uma tarefa por horário, todo dia, só eu, com o fim e a marca do remédio
   expect(ts[0].opts).toMatchObject({ a: 0 });
 });
 
-test('começando hoje, o horário que já passou fica para amanhã (não nasce atrasado)', () => {
+test('começando hoje, o horário que já passou fica hoje (quem cadastra no meio do tratamento marca a que já tomou)', () => {
   const ts = tarefas(f());
-  expect(Object.fromEntries(ts.map(t => [t.due_time, t.due_date]))).toEqual({ '00:00': '2026-11-17', '08:00': '2026-11-17', '16:00': H });
+  expect(Object.fromEntries(ts.map(t => [t.due_time, t.due_date]))).toEqual({ '00:00': H, '08:00': H, '16:00': H });
   /* começando amanhã, todos amanhã */
   expect(tarefas(f({ inicio: '2026-11-17', ate: '' })).every(t => t.due_date === '2026-11-17' && t.repeat_until === null)).toBe(true);
 });
@@ -70,12 +70,12 @@ test('erros embaixo do campo: sem nome, hora que não existe, horário repetido'
   expect(errosDoRemedio(f())).toEqual({});
 });
 
-test('no Hoje, o horário de hoje aparece com a hora; o detalhe traz a dose', () => {
+test('no Hoje, os horários de hoje aparecem com a hora, também os que já passaram; o detalhe traz a dose', () => {
   const ts = tarefas(f());
   const h = montarHoje({ tarefas: ts, conclusoes: [], contas: [], pagamentos: [], compromissos: [], membros: [{ user_id: 'eu', display_name: 'Gus', avatar: null }] }, 'eu', H, 600);
   const it = h.itens.filter(i => i.tipo === 'tarefa');
-  expect(it.map(i => i.titulo)).toEqual(['Amoxicilina']);
-  expect(it[0].hora).toBe('16:00');
+  expect(it.map(i => i.titulo)).toEqual(['Amoxicilina', 'Amoxicilina', 'Amoxicilina']);
+  expect(it.map(i => i.hora).sort()).toEqual(['00:00', '08:00', '16:00']);
   expect(detalheDoRemedio(ts[2], H)).toBe('1 comprimido');
   expect(detalheDoRemedio(tarefas(f({ dose: '' }))[0], H)).toBe('até 22/11');
 });
@@ -86,9 +86,10 @@ test('o remédio não gasta o limite de tarefas que se repetem do Grátis', () =
 });
 
 test('dias da semana: opts.w e a primeira vez no próximo dia escolhido', () => {
-  /* segunda 16/11, 10h: seg e qui às 8h → a de segunda já passou, a primeira é quinta 19/11 */
+  /* segunda 16/11, 10h: seg e qui às 8h → as duas começam hoje (a das 8h também); terça e sexta → a primeira é sexta 20/11 */
   const ts = tarefas(f({ modo: 'w', semana: [1, 4], horarios: hr('08:00', '20:00'), ate: '' }));
-  expect(ts.map(t => [t.due_time, t.due_date, t.recurrence_days])).toEqual([['08:00', '2026-11-19', 7], ['20:00', H, 7]]);
+  expect(ts.map(t => [t.due_time, t.due_date, t.recurrence_days])).toEqual([['08:00', H, 7], ['20:00', H, 7]]);
+  expect(tarefas(f({ modo: 'w', semana: [2, 5], horarios: hr('08:00'), ate: '' }))[0].due_date).toBe('2026-11-17');
   expect(ts[0].opts).toMatchObject({ w: [1, 4] });
   expect(formDoRemedio(ts, H)).toMatchObject({ modo: 'w', semana: [1, 4] });
   expect(errosDoRemedio(f({ modo: 'w', semana: [] })).semana).toMatch(/dias/);
