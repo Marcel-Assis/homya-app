@@ -126,11 +126,13 @@ function LinhaDaCasa({ r, aoTocar, parado }: { r: CasaNaLiga; aoTocar?: () => vo
       <AvatarCasa avatar={r.avatar} moldura={r.frame} tamanho={28} parado={parado && !r.me} />
       {/* o título da casa embaixo do nome (Gus 16/11: "nem aparece os títulos") */}
       <View className="flex-1">
+        {/* a sua casa já se marca pela cor e pelo leitor de tela; o "(sua casa)" cortava o nome */}
         <Texto className={r.me ? 'font-semi' : undefined} tom={r.me ? 'destaque' : 'normal'} numberOfLines={1}>
-          {r.me ? `${r.name} (sua casa)` : r.name}
+          {r.name}
         </Texto>
+        {/* o título inteiro, em até duas linhas (Gus 16/11: "os títulos estão ficando incompletos com reticências") */}
         {titulo ? (
-          <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
+          <Texto estilo="detalhe" tom="suave" numberOfLines={2}>
             {titulo}
           </Texto>
         ) : null}
@@ -140,7 +142,7 @@ function LinhaDaCasa({ r, aoTocar, parado }: { r: CasaNaLiga; aoTocar?: () => vo
     </>
   );
   const rotulo = `${r.pos}º, ${r.name}${r.me ? ', a sua casa' : ''}${titulo ? `, ${titulo}` : ''}, Liga ${nomeDaLiga(r.lg ?? 0)}, ${r.pts} pontos`;
-  const cls = 'min-h-toque flex-row items-center gap-3 px-4 py-2';
+  const cls = 'min-h-toque flex-row items-center gap-2 px-4 py-2';
   if (!aoTocar)
     return (
       <View className={cls} accessible accessibilityLabel={rotulo}>
