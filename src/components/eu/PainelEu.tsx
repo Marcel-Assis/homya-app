@@ -29,6 +29,10 @@ import { corDoHabito, degradeDe, type Cor } from '@/tema/tokens';
 const MOVER = ['run', 'gym'];
 const horas = (h: number) => `${Math.floor(h)}h${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
 
+/* os cartões que vêm antes dos hábitos (anotações e tarefas): contam para saber se o último hábito sobra sozinho na fileira
+   (Gus 16/11: com um número par de hábitos, o último ficava largo e deixava o de antes sozinho, com a metade vazia) */
+const FIXOS = 2;
+
 type Props = { ativos: Habito[]; c: Ctx; aoAbrir: (id: string) => void; aoRespirar: (g: Habito) => void; aoLutar: (g: Habito) => void; abaixoDaCapa?: ReactNode; aoNovo?: () => void };
 
 export function PainelEu({ ativos, c, aoAbrir, aoRespirar, aoLutar, abaixoDaCapa, aoNovo }: Props) {
@@ -47,7 +51,7 @@ export function PainelEu({ ativos, c, aoAbrir, aoRespirar, aoLutar, abaixoDaCapa
           {ativos.map((g, i, xs) => (
               <CartaoHabito
                 key={g.id}
-                largo={(xs.length + 1) % 2 === 1 && i === xs.length - 1}
+                largo={(xs.length + FIXOS) % 2 === 1 && i === xs.length - 1}
                 g={g}
                 c={c}
                 cor={corDoHabito(g.cfg?.cor) ?? COR_CARTAO[(i + 3) % COR_CARTAO.length]}
