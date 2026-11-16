@@ -301,8 +301,7 @@ export default function Hoje() {
     semHora.length ? (
       <Grupo
         rotulo={rotulo ? `A qualquer hora · ${semHora.length}` : undefined}
-        nota={prev && prev.known === prev.n ? `Previsão: ~${fmtMin(prev.min)} para o que falta hoje` : undefined}
-      >
+        nota={prev && prev.known === prev.n ? `Previsão: ~${fmtMin(prev.min)} para o que falta hoje` : undefined}>
         {(verMais ? semHora : vis).flatMap(i => {
           const l = vis.includes(i) ? linha(i) : <Abre key={i.id}>{linha(i)}</Abre>;
           return i.tipo === 'tarefa' && i.id === ultimaAtrasada ? [l, <LinhaAtrasadas key="mover-atrasadas" ts={atrasadas} mover={moverAtrasadas} />] : [l];
@@ -313,8 +312,7 @@ export default function Hoje() {
             accessibilityRole="button"
             accessibilityState={{ expanded: verMais }}
             onPress={() => setVerMais(v => !v)}
-            className="min-h-toque flex-row items-center px-4 py-3"
-          >
+            className="min-h-toque flex-row items-center px-4 py-3">
             <Texto className="flex-1 font-media">{verMais ? 'Ver menos' : `Ver mais ${nMais}`}</Texto>
             <SetaQueGira aberta={verMais} />
           </Pressable>
@@ -343,8 +341,7 @@ export default function Hoje() {
             aoEscolher={d => (setDiaSel(d === hojeStr() ? null : d), rolagem.current?.scrollTo?.({ y: 0, animated: true }))}
           />
         </View>
-      }
-    >
+      }>
       {outroDia ? (
         <DiaEscolhido dia={outroDia} aoHoje={() => setDiaSel(null)} aoTarefa={(t, d) => setAlvo({ t, dia: d })} aoCompromisso={(e, d) => setComp({ e, dia: d })} />
       ) : (
@@ -379,8 +376,7 @@ export default function Hoje() {
                       <Pressable
                         accessibilityRole="button"
                         onPress={() => (TR.botao === 'tarefas' ? router.navigate('/tarefas') : anotar())}
-                        className="min-h-toque flex-row items-center gap-2 rounded-full bg-primary px-5 active:opacity-80"
-                      >
+                        className="min-h-toque flex-row items-center gap-2 rounded-full bg-primary px-5 active:opacity-80">
                         <Texto estilo="botao" className="text-primary-foreground">
                           {TR.botao === 'tarefas' ? 'Abrir Tarefas' : 'Anotar'}
                         </Texto>
@@ -428,6 +424,7 @@ export default function Hoje() {
                 L={L}
                 linha={linha}
                 aoBloco={() => router.navigate('/rotina')}
+                agora={agora}
                 noAgora={qualquerHora(false)}
                 doAgora={semHora.length ? `${semHora.length} sem hora` : undefined}
               />
@@ -445,8 +442,7 @@ export default function Hoje() {
                 accessibilityRole="button"
                 accessibilityState={{ expanded: verFeitas }}
                 onPress={() => setVerFeitas(v => !v)}
-                className="min-h-toque flex-row items-center gap-3 px-4 py-3"
-              >
+                className="min-h-toque flex-row items-center gap-3 px-4 py-3">
                 <CaixaDoIcone>
                   <Icone icone={Check} tamanho={20} cor="success" />
                 </CaixaDoIcone>
@@ -516,8 +512,7 @@ function SemanaDoTopo({ feitos, escolhido, aoEscolher }: { feitos: Set<string>; 
           pagingEnabled
           showsHorizontalScrollIndicator={false}
           contentOffset={{ x: larg * SEMANAS, y: 0 }}
-          accessibilityLabel="Dias da semana: toque num dia para ver como foi ou o que vem"
-        >
+          accessibilityLabel="Dias da semana: toque num dia para ver como foi ou o que vem">
           {Array.from({ length: SEMANAS * 2 + 1 }, (_, w) => (
             <View key={w} style={{ width: larg }} className="flex-row justify-between px-4 py-3">
               {Array.from({ length: 7 }, (_, i) => {
@@ -545,8 +540,7 @@ function SemanaDoTopo({ feitos, escolhido, aoEscolher }: { feitos: Set<string>; 
                             elevation: 3,
                           }
                         : undefined
-                    }
-                  >
+                    }>
                     <Texto estilo="detalhe" className={cn('text-micro', eHoje ? 'text-destaque' : 'text-muted-foreground')}>
                       {sigla}
                     </Texto>
