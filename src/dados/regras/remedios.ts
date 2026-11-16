@@ -182,21 +182,17 @@ export function repeticao(f: Pick<FormRemedio, 'modo' | 'semana' | 'cada'>): { r
   return { rec: 1, o: {} };
 }
 
-/* o dia da primeira vez de cada horário: o primeiro dia da regra a partir do começo; começando hoje, o horário que já passou fica
-   para a próxima vez (não nasce atrasado) */
-export function primeiroDia(f: Pick<FormRemedio, 'modo' | 'semana' | 'cada' | 'inicio'>, h: string, hoje: string, agoraMin: number) {
-  const passou = (d: string) => d === hoje && minDe(h) < agoraMin;
+/* o dia da primeira vez de cada horário: o primeiro dia da regra a partir do começo. Começando hoje, o horário que já passou
+   fica hoje mesmo (Gus 16/11: quem cadastra no meio do tratamento quer ver as doses de hoje e marcar a que já tomou) */
+export function primeiroDia(f: Pick<FormRemedio, 'modo' | 'semana' | 'cada' | 'inicio'>) {
   if (f.modo === 'w') {
-    for (let i = 0, d = f.inicio; i < 15; i++, d = somarDias(d, 1)) if (f.semana.includes(dow(d)) && !passou(d)) return d;
-    return f.inicio;
+    for (let i = 0, d = f.inicio; i < 7; i++, d = somarDias(d, 1)) if (f.semana.includes(dow(d))) return d;
   }
-  if (f.modo === 'n') return passou(f.inicio) ? somarDias(f.inicio, Math.max(2, f.cada)) : f.inicio;
-  return passou(f.inicio) ? somarDias(f.inicio, 1) : f.inicio;
+  return f.inicio;
 }
 
 /* as colunas de cada horário (o id e a casa ficam com quem grava) */
-export function linhasDoRemedio(f: FormRemedio, g: string, hoje = hojeStr(), agora = new Date()) {
-  const am = agora.getHours() * 60 + agora.getMinutes();
+export function linhasDoRemedio(f: FormRemedio, g: string) {
   const limpa = (s: string, n: number) => s.replace(/\s+/g, ' ').trim().slice(0, n);
   const vistos = new Set<string>();
   const hs: { h: string; d: string }[] = [];
@@ -215,7 +211,7 @@ export function linhasDoRemedio(f: FormRemedio, g: string, hoje = hojeStr(), ago
     if (f.como) rem.i = f.como;
     const opts: Record<string, unknown> = { ...regra, rem };
     if (f.aviso != null) opts.a = f.aviso;
-    const dia = primeiroDia(f, h, hoje, am);
+    const dia = primeiroDia(f);
     return {
       title: limpa(f.nome, 80),
       due_date: f.ate && dia > f.ate ? f.ate : dia,
