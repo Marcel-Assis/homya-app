@@ -97,7 +97,7 @@ function SecaoLiga({ ir, aoAbrirCasa }: { ir: () => void; aoAbrirCasa: (id: stri
         zonas(D, curta).map(z => (
           <Grupo key={z.k} rotulo={z.texto || undefined}>
             {z.casas.map(r => (
-              <LinhaDaCasa key={r.id} r={r} aoTocar={r.me ? undefined : () => aoAbrirCasa(r.id)} />
+              <LinhaDaCasa key={r.id} r={r} parado={!curta && D.rows.length > 7} aoTocar={r.me ? undefined : () => aoAbrirCasa(r.id)} />
             ))}
           </Grupo>
         ))
@@ -116,20 +116,30 @@ function SecaoLiga({ ir, aoAbrirCasa }: { ir: () => void; aoAbrirCasa: (id: stri
   );
 }
 /* a casa no grupo; a de fora abre o detalhe (só o que ela mostra no ranking) */
-function LinhaDaCasa({ r, aoTocar }: { r: CasaNaLiga; aoTocar?: () => void }) {
+function LinhaDaCasa({ r, aoTocar, parado }: { r: CasaNaLiga; aoTocar?: () => void; parado?: boolean }) {
+  const titulo = nomeDoTitulo(r.title);
   const conteudo = (
     <>
       <Texto estilo="detalhe" tom="suave" className="w-7 text-right">{`${r.pos}º`}</Texto>
       <Escudo liga={r.lg ?? 0} tamanho={22} />
-      <AvatarCasa avatar={r.avatar} moldura={r.frame} tamanho={28} parado />
-      <Texto className={r.me ? 'flex-1 font-semi' : 'flex-1'} tom={r.me ? 'destaque' : 'normal'} numberOfLines={1}>
-        {r.me ? `${r.name} (sua casa)` : r.name}
-      </Texto>
+      {/* a borda gira como no Editar casa (Gus 16/11: "na liga não mexe as bordas"); na lista inteira, só a da sua casa */}
+      <AvatarCasa avatar={r.avatar} moldura={r.frame} tamanho={28} parado={parado && !r.me} />
+      {/* o título da casa embaixo do nome (Gus 16/11: "nem aparece os títulos") */}
+      <View className="flex-1">
+        <Texto className={r.me ? 'font-semi' : undefined} tom={r.me ? 'destaque' : 'normal'} numberOfLines={1}>
+          {r.me ? `${r.name} (sua casa)` : r.name}
+        </Texto>
+        {titulo ? (
+          <Texto estilo="detalhe" tom="suave" numberOfLines={1}>
+            {titulo}
+          </Texto>
+        ) : null}
+      </View>
       <Texto estilo="detalhe" tom="suave">{`${r.pts} pts`}</Texto>
       {aoTocar ? <Icone icone={ChevronRight} cor="muted-foreground" tamanho={18} /> : null}
     </>
   );
-  const rotulo = `${r.pos}º, ${r.name}${r.me ? ', a sua casa' : ''}, Liga ${nomeDaLiga(r.lg ?? 0)}, ${r.pts} pontos`;
+  const rotulo = `${r.pos}º, ${r.name}${r.me ? ', a sua casa' : ''}${titulo ? `, ${titulo}` : ''}, Liga ${nomeDaLiga(r.lg ?? 0)}, ${r.pts} pontos`;
   const cls = 'min-h-toque flex-row items-center gap-3 px-4 py-2';
   if (!aoTocar)
     return (

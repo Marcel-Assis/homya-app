@@ -11,7 +11,7 @@ import { chamarFuncao, gravarLinha, novoId } from './fila';
 import { usePerfil } from './perfil';
 import { PADRAO } from './regras/acesso';
 import { inicioDaSemana, type Recado } from './regras/casa';
-import { ligaLigada, type Ranking } from './regras/ligas';
+import { comMinhaCasa, ligaLigada, type Ranking } from './regras/ligas';
 import {
   DUO_BONUS,
   DUO_TITULO,
@@ -102,7 +102,7 @@ async function lerRanking(casa: string, forca = false) {
   ouvintes.forEach(f => f());
 }
 export function useRanking(ligada = true) {
-  const { casaId } = useDados();
+  const { casaId, dados } = useDados();
   const [, setN] = useState(0);
   useEffect(() => {
     const f = () => setN(n => n + 1);
@@ -110,7 +110,9 @@ export function useRanking(ligada = true) {
     if (casaId && ligada) lerRanking(casaId);
     return () => void ouvintes.delete(f);
   }, [casaId, ligada]);
-  const D = ultima?.casa === casaId ? ultima.D : null;
+  const lido = ultima?.casa === casaId ? ultima.D : null;
+  const { nome, avatar, moldura, titulo } = dados.casa;
+  const D = useMemo(() => comMinhaCasa(lido, { nome, avatar, moldura, titulo }), [lido, nome, avatar, moldura, titulo]);
   return { D, recarregar: () => casaId && lerRanking(casaId, true) };
 }
 /* para a capa da Casa: o lugar da casa na liga do mês (null sem ranking, sem outra casa na liga ou antes de pontuar) */

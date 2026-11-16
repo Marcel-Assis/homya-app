@@ -1,6 +1,6 @@
 /* A liga mensal (Gus, 01/11): a liga sai da média de pontos por morador no mês, vale desde o primeiro dia e sem outras casas,
    e recomeça no Bronze no dia 1 (house_ranking e close_house_month, v169) */
-import { dicaDaLiga, fraseDaLiga, ligaLigada, MARCAS, paraSubir, textoDoMes, trilha, zonas, type CasaNaLiga, type Ranking } from '../src/dados/regras/ligas';
+import { comMinhaCasa, dicaDaLiga, fraseDaLiga, ligaLigada, MARCAS, paraSubir, textoDoMes, trilha, zonas, type CasaNaLiga, type Ranking } from '../src/dados/regras/ligas';
 
 const casa = (pos: number, pts: number, me = false): CasaNaLiga => ({ pos, id: 'c' + pos, name: `Casa ${pos}`, avatar: null, frame: null, title: null, harmony: null, lg: 2, pts, active: 2, members: 2, me });
 const R = (o: Partial<Ranking> = {}): Ranking => ({
@@ -92,4 +92,24 @@ test('o fechamento do mês', () => {
   expect(t).toBe('Em outubro, a casa chegou à Liga Rubi');
   expect(f).toMatch(/^Terminou em 2º entre 6 casas, com 420 pts por morador\./);
   expect(textoDoMes({ month: '2026-10-01', league: 9, pos: null, houses: null, pts: 1010 }, 'outubro')[0]).toBe('Em outubro, a casa chegou à Lenda');
+});
+
+describe('a sua casa no ranking com o que está no aparelho (comMinhaCasa)', () => {
+  const base = {
+    ws: '2026-11-01', ends_at: '2026-12-01T03:00:00Z', league: 1, pts: 50, marks: null, public: true, up: 0, down: 0, mix: null, houses: 2,
+    rows: [
+      { pos: 1, id: 'a', name: 'Outra', avatar: '🏡', frame: 'hm2', title: 'h1', harmony: 1, lg: 1, pts: 60, active: 2, members: 2, me: false },
+      { pos: 2, id: 'b', name: 'Nome velho', avatar: '🏠', frame: null, title: null, harmony: 1, lg: 1, pts: 50, active: 1, members: 1, me: true },
+    ],
+  } as unknown as Ranking;
+  it('troca nome, emoji, borda e título só da sua casa', () => {
+    const D = comMinhaCasa(base, { nome: 'Casa da Vila', avatar: '🌻', moldura: 'hm3', titulo: 'h2' })!;
+    expect(D.rows[1]).toMatchObject({ name: 'Casa da Vila', avatar: '🌻', frame: 'hm3', title: 'h2', pos: 2, pts: 50 });
+    expect(D.rows[0]).toBe(base.rows[0]);
+  });
+  it('tirar a borda e o título também vale; sem ranking, nada muda', () => {
+    const D = comMinhaCasa(base, { nome: '', avatar: null, moldura: null, titulo: null })!;
+    expect(D.rows[1]).toMatchObject({ name: 'Nome velho', avatar: '🏠', frame: null, title: null });
+    expect(comMinhaCasa(null, { nome: 'x', avatar: null, moldura: null, titulo: null })).toBeNull();
+  });
 });

@@ -54,6 +54,12 @@ export type Ranking = {
 export const ligaLigada = (o: { jogo: boolean; flagRanking: boolean }) => o.flagRanking && o.jogo;
 
 export const minhaCasa = (D: Ranking | null) => D?.rows.find(r => r.me) ?? null;
+/* a sua casa no ranking com o que está no aparelho agora (Gus 16/11: "mudei o nome da casa e não atualizou na liga"): o ranking lido
+   fica guardado até 1 minuto e no aparelho, então o nome, o emoji, a borda e o título vêm de Editar casa na hora, mesmo sem internet */
+export function comMinhaCasa(D: Ranking | null, c: { nome: string; avatar: string | null; moldura: string | null; titulo: string | null }): Ranking | null {
+  if (!D?.rows?.some(r => r.me)) return D;
+  return { ...D, rows: D.rows.map(r => (r.me ? { ...r, name: c.nome || r.name, avatar: c.avatar ?? r.avatar, frame: c.moldura, title: c.titulo } : r)) };
+}
 const marcasDe = (D: Pick<Ranking, 'marks'> | null) => (D?.marks?.length === LIGAS.length ? D.marks : MARCAS);
 /* a média da casa no mês */
 export const ptsDoMes = (D: Ranking | null) => D?.pts ?? minhaCasa(D)?.pts ?? 0;
