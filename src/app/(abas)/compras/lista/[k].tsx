@@ -14,7 +14,7 @@ function Lista() {
   const { dados } = useDados();
   const lista = listasOutras(dados.outros).find(l => l === k) ?? null;
   return (
-    <Tela titulo={lista ?? k ?? 'Lista'} voltar={de === 'eu' ? ['Minhas listas', '/eu/listas'] : ['Compras', '/compras']} aba={de === 'eu' ? 'eu' : 'casa'}>
+    <Tela titulo={lista ?? k ?? 'Lista'} voltar={de === 'eu' ? ['Minhas listas', '/eu/listas'] : ['Compras', '/compras']} aba={de === 'eu' ? 'eu' : 'compras'}>
       {lista ? (
         <ListaOutra key={lista} lista={lista} />
       ) : (

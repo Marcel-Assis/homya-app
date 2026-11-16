@@ -1,4 +1,4 @@
-/* A aba Rotina (Gus 13/11: no lugar de Metas, que saiu do app; também abre pela capa Seu dia do Hoje): no alto os próximos 14 dias (tocar escolhe o
+/* A página Rotina (Gus 16/11: saiu do menu e abre pela Linha do tempo do Hoje): no alto os próximos 14 dias (tocar escolhe o
    dia); logo abaixo, o dia escolhido inteiro, do acordar ao dormir, com os blocos e o que o app já põe nele sozinho (a tarefa, o
    compromisso e a conta com hora caem no bloco da hora deles); "Mudar este dia" muda só ele. Depois, um cartão por tipo de dia
    (abre o modelo) e, no fim, "Personalizar esta tela" (os dias da rotina, o aviso antes de dormir, as rotinas antigas). Sem rotina, a página
@@ -54,7 +54,7 @@ export default function PaginaRotina() {
 
   if (!cfg)
     return (
-      <Tela titulo="Rotina" ajuda={comoFunciona.abrir}>
+      <Tela titulo="Rotina" ajuda={comoFunciona.abrir} voltar={['Hoje', '/']} aba="index">
         <Capa rotulo="Sua rotina" className="mb-6">
           <Texto estilo="titulo" className="font-regular">
             Monte o seu dia, do acordar ao dormir
@@ -119,7 +119,7 @@ export default function PaginaRotina() {
   };
 
   return (
-    <Tela titulo="Rotina" ajuda={comoFunciona.abrir}>
+    <Tela titulo="Rotina" ajuda={comoFunciona.abrir} voltar={['Hoje', '/']} aba="index">
       {/* a capa só com os dias (Gus 13/11: a rotina não pressupõe trabalho; o nome da escala mora em Personalizar › Rotina › Dias da rotina) */}
       <Capa rotulo="Seus próximos dias" className="mb-6">
         {/* os próximos 14 dias, numa linha que rola; tocar num dia mostra ele inteiro logo abaixo */}

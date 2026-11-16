@@ -1,4 +1,4 @@
-/* O menu de baixo (MenuBrilho): Rotina, Pessoal, Hoje no meio (a página inicial), Casa e Dinheiro, com os ícones próprios, e o + flutuante à direita. Compras abre pela Casa.
+/* O menu de baixo (MenuBrilho): Compras, Pessoal, Hoje no meio (a página inicial), Casa e Dinheiro (Gus 16/11), e o + flutuante à direita. A Rotina abre pelo Hoje.
    As outras rotas são páginas dedicadas: o menu guarda o histórico, e o voltar delas recua pelo caminho que a pessoa fez.
    Trocar de aba é um fade curto (sem nada, com "reduzir movimento" ligado).
    Os dados da casa aberta, o Criar (o +), a janela do sino, os avisos tocados e os widgets da tela inicial valem para todas as abas. */

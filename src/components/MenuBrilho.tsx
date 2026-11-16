@@ -1,16 +1,16 @@
-/* O menu de baixo, versão "Brilho" (escolha do Gus, 21/10): Rotina (no lugar de Metas, Gus 13/11), Pessoal, Hoje no meio (Gus, 30/10; continua a página inicial), Casa e Dinheiro, de ponta a ponta,
+/* O menu de baixo, versão "Brilho" (escolha do Gus, 21/10): Compras (no lugar da Rotina, que virou opção do Hoje, Gus 16/11), Pessoal, Hoje no meio (Gus, 30/10; continua a página inicial), Casa e Dinheiro, de ponta a ponta,
    com fundo de vidro e linha fina em cima. Toda aba tem ícone e nome (Nielsen: reconhecer, não lembrar); a aberta ganha
    o ícone cheio com o degradê, o nome em branco e uma linha de degradê embaixo, então não depende só da cor.
    Ao abrir uma aba, o ícone dá um pulinho e a linha de degradê cresce do meio; o + encolhe um pouco ao toque (Movimento).
    O + é um círculo no degradê da marca com o + claro e um brilho embaixo (Gus, 26/10); desde 30/10 flutua à direita, acima do
-   menu, como o + do Todoist e do Gmail, e abre o Criar (o campo e todas as opções em grade). Compras mora dentro da Casa: com ela aberta, a Casa fica marcada. */
+   menu, como o + do Todoist e do Gmail, e abre o Criar (o campo e todas as opções em grade). Compras tem a aba dela desde 16/11 (antes morava dentro da Casa). */
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 
-import { CalendarDays, Clock, House, Plus, User, Wallet, type LucideIcon } from 'lucide-react-native';
+import { CalendarDays, House, ShoppingCart, Plus, User, Wallet, type LucideIcon } from 'lucide-react-native';
 import { Icone } from '@/components/ui/Icone';
 import { useAbrirCriar } from '@/components/CriarJanela';
 import { secaoDaAba } from '@/dados/regras/busca';
@@ -24,22 +24,21 @@ import { irAoTopoDaAba, useMaisEscondido } from '@/components/ui/rolagem';
 
 export const ALTURA_MENU = 70;
 
-/* Gus 13/11: Metas saiu do app e a Rotina ficou no lugar dela */
-const ORDEM = ['rotina', 'eu', 'index', 'casa', 'dinheiro'];
+/* Gus 13/11: Metas saiu do app e a Rotina ficou no lugar dela; 16/11: a Rotina vira opção do Hoje e Compras ganha a aba dela (a lista que se abre com pressa, no mercado) */
+const ORDEM = ['compras', 'eu', 'index', 'casa', 'dinheiro'];
 /* ícones de traço do Lucide (Gus, 12/11: o visual da Rotina flexível no app todo, no lugar dos cheios do H): a aba aberta na cor de destaque */
 const ICONE: Record<string, LucideIcon> = {
   index: CalendarDays,
   eu: User,
-  rotina: Clock,
+  compras: ShoppingCart,
   casa: House,
   dinheiro: Wallet,
 };
 /* telas que moram dentro de uma seção do menu */
 const DENTRO: Record<string, string> = {
+  rotina: 'index',
   tarefas: 'index',
-  compras: 'casa',
-  mercado: 'casa',
-  historico: 'casa',
+  historico: 'compras',
   analises: 'dinheiro',
   plano: 'dinheiro',
   carro: 'dinheiro',

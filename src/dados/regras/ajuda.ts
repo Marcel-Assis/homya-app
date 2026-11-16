@@ -179,14 +179,14 @@ export const FAQ: Assunto[] = [
   {
     t: 'Rotina',
     qs: [
-      ['Como monto a minha rotina?', 'No menu, toque em Rotina e em Montar a rotina. Escolha Um dia normal e diga a hora de acordar e de dormir. Se os seus dias se alternam (como plantão 12x36 ou 6x1), escolha a escala e o Homya monta um modelo para cada tipo de dia. Depois, abra o seu dia para pôr ou tirar o que quiser, com a hora e as coisas para marcar.'],
+      ['Como monto a minha rotina?', 'No Hoje, toque em Montar rotina, ao lado da Linha do tempo. Escolha Um dia normal e diga a hora de acordar e de dormir. Se os seus dias se alternam (como plantão 12x36 ou 6x1), escolha a escala e o Homya monta um modelo para cada tipo de dia. Depois, abra o seu dia para pôr ou tirar o que quiser, com a hora e as coisas para marcar.'],
       ['Como o Hoje usa a rotina?', 'O alto do Hoje mostra o que vem agora e depois, e o Para hoje fica separado pelos momentos do dia. À noite, ele mostra a hora de dormir, o que fazer antes e quanto falta.'],
-      ['Um imprevisto mudou o meu dia. E agora?', 'No alto do Hoje, toque em Mudar, ou num dos próximos dias na aba Rotina. Dá para dizer que hoje é outro tipo de dia (ou Dia livre), trocar com outro dia, avisar que atrasou (o resto do dia anda junto e a hora de dormir fica) e passar as tarefas de hoje para amanhã. Só aquele dia muda, e tudo tem Desfazer.'],
+      ['Um imprevisto mudou o meu dia. E agora?', 'No alto do Hoje, toque em Mudar, ou em Rotina, ao lado da Linha do tempo, e num dos próximos dias. Dá para dizer que hoje é outro tipo de dia (ou Dia livre), trocar com outro dia, avisar que atrasou (o resto do dia anda junto e a hora de dormir fica) e passar as tarefas de hoje para amanhã. Só aquele dia muda, e tudo tem Desfazer.'],
       ['Se eu mudar a rotina, perco o que fiz?', 'Não. Cada dia guarda o tipo que tinha e o que foi marcado. Os tipos que saem da escala vão para Rotinas antigas, com tudo dentro, e dá para usá-los de novo ao trocar a escala.'],
       ['Um bloco da rotina pode mostrar o meu treino ou a lista do mercado?', 'Sim. Ao abrir um bloco, escolha em Mostrar do app um hábito (o treino com os exercícios do dia, o estudo com a matéria), uma tarefa (com os passos) ou a lista do mercado. Ligue Tarefas sem hora vêm para cá para juntar nesse bloco as tarefas sem horário; sem isso, elas aparecem no momento do dia em que você está.'],
-      ['Como faço um bloco da rotina um passo por vez?', 'Abra o bloco na aba Rotina, ponha as coisas para marcar e toque no tempo de cada uma. No Hoje, quando for a hora do bloco, toque em Começar: aparece um passo por vez, com o tempo dele esvaziando na barra.'],
+      ['Como faço um bloco da rotina um passo por vez?', 'Abra o bloco na Rotina (no Hoje, ao lado da Linha do tempo), ponha as coisas para marcar e toque no tempo de cada uma. No Hoje, quando for a hora do bloco, toque em Começar: aparece um passo por vez, com o tempo dele esvaziando na barra.'],
       ['O que é o Dia difícil?', 'Em Mudar o dia de hoje, escolha Dia difícil: o dia fica só com o mínimo de cada bloco (o que você escreveu em Mais opções › No dia difícil, só). Muda só aquele dia; a escala segue igual depois.'],
-      ['Onde foram parar as Metas?', 'Saíram do app em novembro, e a Rotina ficou no lugar delas no menu. Para algo grande em etapas (uma mudança, uma reforma), use Projetos, em Tarefas › Mais. Para juntar dinheiro ou sair de uma dívida, use Dinheiro › Plano. O que se repete no dia a dia fica em Hábitos, no Pessoal.'],
+      ['Onde foram parar as Metas?', 'Saíram do app em novembro. Para algo grande em etapas (uma mudança, uma reforma), use Projetos, em Tarefas › Mais. Para juntar dinheiro ou sair de uma dívida, use Dinheiro › Plano. O que se repete no dia a dia fica em Hábitos, no Pessoal.'],
       ['Quem vê a minha rotina?', 'Só você. A rotina não entra no desafio da semana nem no ranking da casa.'],
     ],
   },
@@ -243,7 +243,7 @@ export const NOVIDADES: Versao[] = [
     v: '0.1',
     dia: '2026-10-21',
     itens: [
-      'O Homya novo, feito para o iPhone e o Android: Rotina, Pessoal, Hoje, Casa e Dinheiro no menu, e o + para criar qualquer coisa.',
+      'O Homya novo, feito para o iPhone e o Android: Compras, Pessoal, Hoje, Casa e Dinheiro no menu, e o + para criar qualquer coisa.',
       'Novo: Ajuda, Novidades, Fale com a gente e Minhas casas, no Seu perfil (toque na sua foto).',
       'Novo: cor de destaque Índigo, Verde ou Rosa, em Seu perfil › Aparência.',
       'Novo: Agenda no celular e Compartilhar os preços das notas, em Seu perfil › Ajustes.',
