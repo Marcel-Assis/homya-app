@@ -201,7 +201,7 @@ export function MontarCasa({ aberta, aoFechar }: { aberta: boolean; aoFechar: ()
     corpo = (
       <>
         <Capa rotulo="Na casa" className="mb-6">
-          <Texto estilo="tituloGrande" className="-mt-1 text-capa-texto">
+          <Texto estilo="numero" className="-mt-1 text-capa-texto">
             {n ? `${n} ${n === 1 ? 'tarefa' : 'tarefas'}` : 'Sem tarefas'}
           </Texto>
           <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">

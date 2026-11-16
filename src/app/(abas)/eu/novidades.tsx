@@ -12,7 +12,7 @@ export default function Pagina() {
     ver();
   }, [ver]);
   return (
-    <Tela titulo="Novidades" voltar={['Você', '/eu']}>
+    <Tela titulo="Novidades" voltar={['Seu perfil', '/voce']}>
       <Novidades avisos={equipe.avisos} />
     </Tela>
   );

@@ -1,8 +1,7 @@
 /* Eu: como eu estou? (viewGoals do PWA). No alto, o painel (components/eu/PainelEu): os três anéis (Hábitos, Mover, Dormir),
    um cartão por hábito com o toque do dia; a Constância numa linha da capa. Logo abaixo dos anéis, a fileira de atalhos editável (Sua semana, Seu mês, Minhas
    listas, Ideias, Respirar, os pausados e conquistados; Gus 02/11, como a da Casa). As suas anotações são o primeiro cartão, logo depois da capa; as suas listas, em Minhas listas. Hábitos desligado em Ajustes some com a parte dos hábitos.
-   Desde 16/11 (Gus) é a aba Você, a última do menu, com a sua foto: o cartão do perfil no alto, a engrenagem dos Ajustes ao lado do sino
-   e, no fim, o que era a página Seu perfil (GruposDoPerfil: Minhas casas, bordas, Plus, ajuda e a conta). */
+   O perfil, os ajustes, a ajuda e a conta não moram aqui: abrem pela sua foto, no alto de toda aba (app/(abas)/voce.tsx, Gus 30/10). */
 import { PreviaDaSecao, useComoFunciona } from '@/components/previas/Previas';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
@@ -36,9 +35,6 @@ import { usePerfil } from '@/dados/perfil';
 import { PLAN_NAME } from '@/dados/regras/planos';
 import { minhasListas } from '@/dados/regras/compras';
 import { PersonalizarTela } from '@/components/comum/Personalizar';
-import { CartaoPerfil } from '@/components/eu/Perfil';
-import { GruposDoPerfil } from '@/components/eu/GruposDoPerfil';
-import { AvisoLigarNotificacoes } from '@/components/hoje/LigarAvisos';
 
 
 export default function Eu() {
@@ -139,12 +135,8 @@ export default function Eu() {
   );
 
   return (
-    <Tela titulo="Você" contexto={casa.name} ajuda={comoFunciona.abrir} ajustes>
-      <DicaUmaVez chave="dicavoce" so="veterano" texto="Pessoal e Seu perfil viraram a aba Você. Os ajustes ficam na engrenagem, no alto." />
-      {/* 0. você: a foto, o nome e o nível; abre o perfil (bordas e títulos) */}
-      <CartaoPerfil aoAbrir={() => router.push('/eu/perfil')} />
-      {/* notificações desligadas neste aparelho: ligar num toque, logo abaixo do cartão (Gus, 12/11) */}
-      <AvisoLigarNotificacoes lugar="perfil" />
+    <Tela titulo="Pessoal" contexto={casa.display_name} ajuda={comoFunciona.abrir}>
+      <DicaUmaVez chave="dicaperfilfoto" so="veterano" texto="Seus hábitos, anotações e listas ficam aqui, em Pessoal. O seu perfil e os ajustes estão na sua foto, no alto." />
       {/* 1. o painel: os três anéis, um cartão por hábito (com o toque do dia) (a constância numa linha da capa) */}
       {A && ctx && A.aneis.length ? (
         <PainelEu ativos={A.aneis} c={ctx} aoAbrir={abrir} aoRespirar={respirar} aoLutar={setLuta} abaixoDaCapa={atalhos} aoNovo={() => novo()} />
@@ -180,8 +172,6 @@ export default function Eu() {
       ) : null}
 
       <PersonalizarTela secao="eu" />
-      {/* o fim da aba: o que era a página Seu perfil (zona 7, configuração e coisas raras) */}
-      <GruposDoPerfil />
       <PreviaDaSecao secao="eu" controle={comoFunciona} acao={() => novo()} />
       <JanelaHabito alvo={habito} aoFechar={() => setHabito(null)} aoCriado={abrir} aoRespirar={g => (setHabito(null), respirar(g))} aoLutar={g => (setHabito(null), setLuta(g))} />
       <JanelaIdeias aberta={janela === 'ideias'} aoFechar={() => setJanela('')} aoEscolher={ideia} />

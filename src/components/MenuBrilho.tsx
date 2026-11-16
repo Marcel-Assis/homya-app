@@ -1,5 +1,5 @@
-/* O menu de baixo, versão "Brilho" (escolha do Gus, 21/10). Desde 16/11 (Gus, opção A da proposta de menus): Hoje · Compras · Dinheiro · Casa · Você,
-   como no iFood, no Instagram e no YouTube: o começo na primeira aba e você na última, com a sua foto (lei de Jakob e efeito de posição serial). Dinheiro, de ponta a ponta,
+/* O menu de baixo, versão "Brilho" (escolha do Gus, 21/10). Desde 16/11 (Gus): Hoje · Pessoal · Casa · Compras · Dinheiro,
+   como no iFood e no YouTube: o começo na primeira aba (lei de Jakob e efeito de posição serial); a sua foto mora no alto, ao lado do sino (Gus 16/11: as 5 abas com ícone, coesas). Dinheiro, de ponta a ponta,
    com fundo de vidro e linha fina em cima. Toda aba tem ícone e nome (Nielsen: reconhecer, não lembrar); a aberta ganha
    o ícone cheio com o degradê, o nome em branco e uma linha de degradê embaixo, então não depende só da cor.
    Ao abrir uma aba, o ícone dá um pulinho e a linha de degradê cresce do meio; o + encolhe um pouco ao toque (Movimento).
@@ -14,9 +14,6 @@ import type { BottomTabBarProps } from 'expo-router/tabs';
 import { CalendarDays, House, ShoppingCart, Plus, User, Wallet, type LucideIcon } from 'lucide-react-native';
 import { Icone } from '@/components/ui/Icone';
 import { useAbrirCriar } from '@/components/CriarJanela';
-import { Avatar } from '@/components/Avatar';
-import { usePerfil } from '@/dados/perfil';
-import { useSessao } from '@/dados/sessao';
 import { secaoDaAba } from '@/dados/regras/busca';
 import { Apertavel, FundoBrilho, MOV, Texto, useBrilho } from '@/components/ui';
 import { cn } from '@/lib/cn';
@@ -29,8 +26,9 @@ import { irAoTopoDaAba, useMaisEscondido } from '@/components/ui/rolagem';
 export const ALTURA_MENU = 70;
 
 /* Gus 13/11: Metas saiu do app e a Rotina ficou no lugar dela; 16/11: a Rotina vira opção do Hoje e Compras ganha a aba dela (a lista que se abre com pressa, no mercado);
-   16/11 (proposta de menus, opção A): o Hoje na primeira aba, Compras e Dinheiro perto do polegar e Você (Pessoal e Seu perfil juntos) na última */
-const ORDEM = ['index', 'compras', 'dinheiro', 'casa', 'eu'];
+   16/11 (Gus): Hoje · Pessoal · Casa · Compras · Dinheiro, na ordem do uso (Hoje, Pessoal e Casa são as mais abertas) e do seu para o da casa;
+   o Seu perfil abre pela foto do alto */
+const ORDEM = ['index', 'eu', 'casa', 'compras', 'dinheiro'];
 /* ícones de traço do Lucide (Gus, 12/11: o visual da Rotina flexível no app todo, no lugar dos cheios do H): a aba aberta na cor de destaque */
 const ICONE: Record<string, LucideIcon> = {
   index: CalendarDays,
@@ -43,7 +41,6 @@ const ICONE: Record<string, LucideIcon> = {
 const DENTRO: Record<string, string> = {
   rotina: 'index',
   tarefas: 'index',
-  voce: 'eu',
   historico: 'compras',
   analises: 'dinheiro',
   plano: 'dinheiro',
@@ -56,6 +53,7 @@ const SEM_MENU = new Set(['mercado']);
    botões, como o "Testar 7 dias grátis") */
 const SEM_MAIS = new Set([
   'compras',
+  'voce',
   'dinheiro/bolsos',
   'compras/lista/[k]',
   'casa/filmes',
@@ -147,18 +145,6 @@ function BotaoMais({ onPress, baixo, rotulo = 'Criar' }: { onPress: () => void; 
   );
 }
 
-/* a aba Você é a sua foto (Gus 16/11), como no Instagram e no YouTube: aberta, ganha o anel na cor de destaque; sem foto, a letra ou o emoji */
-function FotoDoMenu({ aberta }: { aberta: boolean }) {
-  const { casa } = useSessao();
-  const { ctx } = usePerfil();
-  const eu = ctx?.membros.find(m => m.user_id === ctx.eu);
-  return (
-    <View className={cn('h-[26px] w-[26px] items-center justify-center rounded-full border-2', aberta ? 'border-destaque' : 'border-transparent')}>
-      <Avatar nome={casa?.display_name ?? 'Você'} tamanho={20} foto={eu?.photo} emoji={eu?.avatar} />
-    </View>
-  );
-}
-
 export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const criar = useAbrirCriar();
@@ -166,7 +152,7 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   const semDinheiro = (useDados().dados.perfil.ocultos || []).includes('bills');
   const atual = state.routes[state.index]?.name;
   /* a página dedicada diz a aba dela (a prop aba da Tela); as de antes, a lista DENTRO */
-  const dona = (descriptors[state.routes[state.index]?.key]?.options as { aba?: string } | undefined)?.aba ?? DENTRO[atual] ?? (atual?.startsWith('eu/') ? 'eu' : undefined);
+  const dona = (descriptors[state.routes[state.index]?.key]?.options as { aba?: string } | undefined)?.aba ?? DENTRO[atual];
   const novas = useBolinhas(atual);
   /* o + abre o Criar com os blocos da seção onde a pessoa está primeiro (Gus, 01/11) */
   const mais = { rotulo: 'Criar', fn: () => criar(secaoDaAba(dona ?? (atual === 'index' ? 'index' : atual))) };
@@ -195,7 +181,7 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
               onPress={() => (state.index !== i ? navigateToTab(rota.key) : irAoTopoDaAba())}
               className="min-h-toque flex-1 items-center gap-1">
               <Pulo aberta={aberta}>
-                {nomeRota === 'eu' ? <FotoDoMenu aberta={aberta} /> : <Icone icone={ICONE[nomeRota]} cor={aberta ? 'destaque' : 'muted-foreground'} tamanho={24} />}
+                <Icone icone={ICONE[nomeRota]} cor={aberta ? 'destaque' : 'muted-foreground'} tamanho={24} />
                 {nova ? <View className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-background bg-primary" /> : null}
               </Pulo>
               <Texto className={cn('text-micro', aberta ? 'font-semi text-destaque' : 'font-media text-muted-foreground')} numberOfLines={1}>

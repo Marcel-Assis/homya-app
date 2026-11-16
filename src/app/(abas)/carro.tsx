@@ -136,7 +136,7 @@ export default function CarroTela() {
         <Texto estilo="rotulo" className="text-capa-texto opacity-75">
           {capa.rotulo}
         </Texto>
-        <Texto estilo="tituloGrande" className="mt-2 text-capa-texto" accessibilityLiveRegion="polite">
+        <Texto estilo="numero" className="mt-2 text-capa-texto" accessibilityLiveRegion="polite">
           {capa.numero}
         </Texto>
         <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">

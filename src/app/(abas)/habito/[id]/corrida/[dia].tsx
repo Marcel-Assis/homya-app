@@ -44,7 +44,7 @@ function PaginaCorrida() {
         <Texto estilo="rotulo" className="text-capa-texto opacity-75">
           Distância
         </Texto>
-        <Texto estilo="tituloGrande" className="mt-2 text-capa-texto">
+        <Texto estilo="numero" className="mt-2 text-capa-texto">
           {km(k)}
         </Texto>
         <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">

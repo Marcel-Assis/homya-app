@@ -41,7 +41,7 @@ function PaginaMateria() {
         <Texto estilo="rotulo" className="text-capa-texto opacity-75">
           Esta semana
         </Texto>
-        <Texto estilo="tituloGrande" className="mt-2 text-capa-texto">
+        <Texto estilo="numero" className="mt-2 text-capa-texto">
           {hm(semana)}
         </Texto>
         <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">

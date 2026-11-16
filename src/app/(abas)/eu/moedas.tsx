@@ -42,7 +42,7 @@ function ComoGanhar() {
     <Tela titulo="Como ganhar moedas" tituloBarra="Como ganhar" voltar={['Recompensas', '/eu/recompensas']}>
       <Capa rotulo="Neste mês" className="mb-6">
         <View className="flex-row items-baseline gap-2">
-          <Texto estilo="tituloGrande">{noMes}</Texto>
+          <Texto estilo="numero">{noMes}</Texto>
           <Texto tom="suave">de {TETO_DO_MES} moedas</Texto>
         </View>
         <View className="my-3">

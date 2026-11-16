@@ -12,8 +12,8 @@ function NoEscuro() {
   const { estilo } = useTema();
   return (
     <View style={estilo} className="flex-1 bg-background">
-      <Tela titulo="Homya Plus" voltar={['Você', '/eu']}>
-        <Planos aoFim={() => (router.canGoBack() ? router.back() : router.navigate('/eu'))} />
+      <Tela titulo="Homya Plus" voltar={['Seu perfil', '/voce']}>
+        <Planos aoFim={() => (router.canGoBack() ? router.back() : router.navigate('/voce'))} />
       </Tela>
     </View>
   );

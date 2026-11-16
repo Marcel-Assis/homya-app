@@ -198,7 +198,7 @@ export function CadastrarCarro({ aberta, aoFechar }: { aberta: boolean; aoFechar
     corpo = (
       <>
         <Capa rotulo={V.nome} className="mb-6">
-          <Texto estilo="tituloGrande" className="-mt-1 text-capa-texto">
+          <Texto estilo="numero" className="-mt-1 text-capa-texto">
             {nomeDoCarro(nome, V.ex)[0] ?? V.nome}
           </Texto>
           <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">

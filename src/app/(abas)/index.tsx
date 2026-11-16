@@ -333,9 +333,10 @@ export default function Hoje() {
       cabecalho={
         <View>
           {/* Suave (Gus, 01/11): a saudação com o seu nome em lilás e a semana logo abaixo, como no Lóvi */}
-          <Texto estilo="chamada" accessibilityRole="header">
+          {/* o mesmo tamanho do título de todas as abas (Gus 16/11: "algumas páginas estão com a fonte maior que outras") */}
+          <Texto estilo="tituloGrande" accessibilityRole="header">
             {saudacao()},{' '}
-            <Texto estilo="chamada" className="text-nome">
+            <Texto estilo="tituloGrande" className="text-nome">
               {nome}
             </Texto>
           </Texto>
