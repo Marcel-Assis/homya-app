@@ -398,7 +398,7 @@ export default function Hoje() {
             itens={[
               { icone: ListChecks, titulo: 'Tarefas', aoTocar: () => router.navigate({ pathname: '/tarefas', params: { ver: String(Date.now()) } }) },
               { icone: Repeat, titulo: comRotina ? 'Rotina' : 'Montar rotina', aoTocar: () => router.navigate('/rotina') },
-              { icone: CalendarRange, titulo: 'Agenda', aoTocar: () => router.navigate({ pathname: '/tarefas', params: { como: 'semana', t: String(Date.now()) } }) },
+              { icone: CalendarRange, titulo: 'Agenda', aoTocar: () => router.navigate({ pathname: '/tarefas', params: { como: 'mes', t: String(Date.now()) } }) },
             ]}
           />
 
