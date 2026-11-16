@@ -74,6 +74,14 @@ export const horariosAPartir = (primeiro: string, vezes: number) => {
   const h = lerHorario(primeiro) ?? '08:00';
   return Array.from({ length: vezes }, (_, i) => deMin(minDe(h) + (i * 1440) / vezes));
 };
+/* o atalho que os horários seguem (8 em 8 h a partir do primeiro…), para a ficha ficar acesa; null quando a pessoa mudou algum */
+export function intervaloDe(hs: string[]) {
+  const n = hs.length;
+  if (!INTERVALOS.some(([v]) => v === n)) return null;
+  const lidos = hs.map(lerHorario);
+  if (lidos.some(h => !h)) return null;
+  return horariosAPartir(lidos[0]!, n).join() === lidos.join() ? n : null;
+}
 /* o próximo horário que a pessoa acrescenta: o meio da maior folga do dia, na meia hora */
 export function proximoHorario(hs: string[]) {
   const ms = [...new Set(hs.map(lerHorario).filter((h): h is string => !!h).map(minDe))].sort((a, b) => a - b);
@@ -126,11 +134,10 @@ export type FormRemedio = {
 
 const dow = (d: string) => new Date(`${d}T12:00:00`).getDay();
 
-export function formDoRemedio(hs: Tarefa[], hoje = hojeStr(), agora = new Date()): FormRemedio {
+export function formDoRemedio(hs: Tarefa[], hoje = hojeStr()): FormRemedio {
   if (!hs.length) {
-    /* o novo: a próxima hora cheia, para o primeiro horário não nascer atrasado */
-    const prox = `${p2((agora.getHours() + 1) % 24)}:00`;
-    return { nome: '', dose: '', modo: 'd', semana: [dow(hoje)], cada: 2, horarios: [{ h: prox, d: '' }], inicio: hoje, ate: '', como: '', aviso: 0, soEu: true };
+    /* o novo: o horário vazio, para a pessoa escrever (Gus 16/11: vinha 00:00 e não dava para editar) */
+    return { nome: '', dose: '', modo: 'd', semana: [dow(hoje)], cada: 2, horarios: [{ h: '', d: '' }], inicio: hoje, ate: '', como: '', aviso: 0, soEu: true };
   }
   const t = hs[0];
   const o = (t.opts ?? {}) as { a?: unknown; w?: unknown };
