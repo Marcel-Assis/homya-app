@@ -31,6 +31,8 @@ import { useHojeDoDia } from '@/components/hoje/useHojeDoDia';
 import { useSino } from '@/components/Sino';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
+import { LinhaRemedio } from '@/components/tarefas/LinhaRemedio';
+import { ehRemedio } from '@/dados/regras/remedios';
 import { LinhaAtrasadas } from '@/components/tarefas/LinhaAtrasadas';
 import { useAcoesDaTarefa } from '@/components/tarefas/acoes';
 import { useTarefas } from '@/dados/tarefas';
@@ -140,6 +142,8 @@ export default function Hoje() {
   const linha = (i: ItemHoje) =>
     i.tipo === 'bloco' ? (
       <LinhaBloco key={i.id} i={i} aoAbrir={t => setAlvo({ t })} />
+    ) : i.tipo === 'tarefa' && ehRemedio(i.t) ? (
+      <LinhaRemedio key={i.id} i={i} aoConcluir={() => resolver(i)} aoAbrir={() => setAlvo({ t: i.t })} acoes={acoes(i.t)} />
     ) : i.tipo === 'tarefa' && passosNoHoje(i.t, eu).length ? (
       <LinhaComPassos key={i.id} i={i} aoAbrir={t => setAlvo({ t })} aoConcluir={() => resolver(i)} />
     ) : i.tipo === 'habito' && ctxH ? (

@@ -9,6 +9,7 @@ import { JanelaAbastecer } from '@/components/dinheiro/Carro';
 import { JanelaConta, JanelaGastos, JanelaPix, JanelaRenda } from '@/components/dinheiro/Janelas';
 import { JanelaHabito } from '@/components/eu/JanelaHabito';
 import { JanelaCompromisso } from '@/components/tarefas/JanelaCompromisso';
+import { JanelaRemedio } from '@/components/tarefas/JanelaRemedio';
 import { JanelaTarefa } from '@/components/tarefas/JanelaTarefa';
 import { useDados } from '@/dados/dados';
 import { carroDe } from '@/dados/regras/carro';
@@ -63,6 +64,7 @@ export function JanelasDoCriar({ janela, aoFechar }: { janela: Janela | null; ao
   return (
     <>
       <JanelaTarefa alvo={janela === 'tarefa' ? { t: null } : null} aoFechar={aoFechar} />
+      <JanelaRemedio alvo={janela === 'remedio' ? { hs: [] } : null} aoFechar={aoFechar} />
       <JanelaCompromisso alvo={janela === 'compromisso' ? { e: null } : null} aoFechar={aoFechar} />
       <JanelaGastos aberta={janela === 'gasto'} mes={mes} novo aoFechar={aoFechar} />
       <JanelaConta aberta={janela === 'conta'} conta={null} mes={mes} aoFechar={aoFechar} />
