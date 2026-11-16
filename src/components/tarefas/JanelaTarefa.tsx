@@ -6,6 +6,8 @@ import { Pressable, View } from 'react-native';
 import { Bell, BellPlus, CalendarX, Check, History, ListTree, Sparkles, Circle, Hourglass, Eye, House, Pause, Play, Plus, Repeat, ShoppingCart, Timer, User, X } from 'lucide-react-native';
 
 import { Avatar } from '@/components/Avatar';
+import { JanelaRemedio } from '@/components/tarefas/JanelaRemedio';
+import { horariosDoRemedio, remedioDe } from '@/dados/regras/remedios';
 import { LinhasDiaHora, lerHora } from '@/components/casa/Quando';
 import { DIAS_FICHAS, Erro, Rotulo, alternar } from '@/components/eu/campos';
 import {
@@ -73,7 +75,14 @@ export type AlvoTarefa = { t: Tarefa | null; dia?: string } | null;
 
 export function JanelaTarefa({ alvo, aoFechar }: { alvo: AlvoTarefa; aoFechar: () => void }) {
   const { cheio } = usePerfil();
+  const { dados } = useDados();
   if (!alvo) return <Janela aberta={false} titulo="" aoFechar={aoFechar} children={null} />;
+  /* o remédio (opts.rem) abre a janela dele, com todos os horários juntos */
+  const rem = alvo.t ? remedioDe(alvo.t) : null;
+  if (rem) {
+    const hs = horariosDoRemedio(dados.tarefas, rem.g);
+    return <JanelaRemedio alvo={{ hs: hs.length ? hs : [alvo.t!] }} aoFechar={aoFechar} />;
+  }
   /* no Grátis, até 30 tarefas por fazer: a nova abre o Plus; as que já existem abrem como sempre */
   if (!alvo.t && cheio('tasks')) return <JanelaPlanos aberta motivo={fraseDoLimite('tasks')} aoFechar={aoFechar} />;
   return <Form key={alvo.t?.id ?? `nova-${alvo.dia ?? ''}`} t={alvo.t} dia={alvo.dia} aoFechar={aoFechar} />;

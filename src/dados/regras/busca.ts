@@ -4,7 +4,7 @@
 import { dobrar } from './anotar';
 
 /* para onde leva: uma tela (rota do Expo Router) ou uma janela que o Anotar abre por cima */
-export type Janela = 'tarefa' | 'compromisso' | 'gasto' | 'conta' | 'habito' | 'treino' | 'estudo' | 'dieta' | 'abastecer' | 'pix' | 'renda';
+export type Janela = 'tarefa' | 'compromisso' | 'gasto' | 'conta' | 'habito' | 'treino' | 'estudo' | 'dieta' | 'abastecer' | 'pix' | 'renda' | 'remedio';
 export type Destino = { rota: string } | { janela: Janela };
 export type Funcao = { id: string; titulo: string; onde: string; palavras: string; ir: Destino; parte?: 'bills' | 'goals' | 'carro' | 'casa' | 'plus' };
 
@@ -69,7 +69,7 @@ export const FUNCOES: Funcao[] = [
   { id: 'tudocasa', titulo: 'Tarefas de todos da casa', onde: 'Tarefas', palavras: 'tarefas todos casa outras pessoas tudo filtro', ir: { rota: '/tarefas' } },
   { id: 'agenda', titulo: 'Agenda do dia e mês das tarefas', onde: 'Tarefas', palavras: 'agenda dia semana mes calendario horario grade', ir: { rota: '/tarefas' } },
   { id: 'ideias', titulo: 'Ideias para a casa', onde: 'Tarefas', palavras: 'ideias sugestoes tarefas prontas casa organizar', ir: { rota: '/tarefas?abrir=ideias' } },
-  { id: 'remedio', titulo: 'Remédio na hora', onde: 'Nova tarefa', palavras: 'remedio medicamento comprimido tomar horario vezes por dia', ir: { rota: '/tarefas' } },
+  { id: 'remedio', titulo: 'Remédio na hora', onde: 'Criar › Remédio', palavras: 'remedio remedios medicamento medicacao comprimido antibiotico tomar horario vezes por dia prazo dose', ir: { janela: 'remedio' } },
   { id: 'adiar', titulo: 'Adiar ou pular uma tarefa', onde: 'Tarefas › deslizar', palavras: 'adiar amanha pular depois deslizar', ir: { rota: '/tarefas' } },
   { id: 'cronometro', titulo: 'Cronômetro da tarefa', onde: 'Tarefas › a tarefa', palavras: 'cronometro tempo quanto tempo levou timer', ir: { rota: '/tarefas' } },
   { id: 'faxina', titulo: 'Dia da faxina', onde: 'Casa', palavras: 'faxina limpeza geral mutirao dividir comodos', ir: { rota: '/casa?abrir=faxina' }, parte: 'casa' },
@@ -143,6 +143,7 @@ export const GRUPOS_CRIAR: { titulo: string; opcoes: OpcaoCriar[] }[] = [
       { id: 'treino', titulo: 'Treino', ir: { janela: 'treino' }, parte: 'goals' },
       { id: 'estudo', titulo: 'Estudo', ir: { janela: 'estudo' }, parte: 'goals' },
       { id: 'dieta', titulo: 'Dieta', ir: { janela: 'dieta' }, parte: 'goals' },
+      { id: 'remedio', titulo: 'Remédio', ir: { janela: 'remedio' } },
     ],
   },
   {
@@ -169,7 +170,7 @@ export const GRUPOS_CRIAR: { titulo: string; opcoes: OpcaoCriar[] }[] = [
 export type SecaoCriar = 'hoje' | 'eu' | 'rotina' | 'casa' | 'dinheiro';
 export const PRIMEIRO_DA_SECAO: Record<SecaoCriar, { titulo: string; ids: string[] }> = {
   hoje: { titulo: 'Rápido', ids: ['tarefa', 'notas', 'gasto', 'compra'] },
-  eu: { titulo: 'Em Pessoal', ids: ['habito', 'notas', 'tarefa', 'treino', 'dieta', 'estudo'] },
+  eu: { titulo: 'Em Pessoal', ids: ['habito', 'remedio', 'notas', 'tarefa', 'treino', 'dieta', 'estudo'] },
   rotina: { titulo: 'Na Rotina', ids: ['tarefa', 'compromisso', 'habito', 'notas'] },
   casa: { titulo: 'Na Casa', ids: ['tarefa', 'compra', 'compromisso', 'notas'] },
   dinheiro: { titulo: 'Dinheiro', ids: ['gasto', 'conta', 'juntar', 'abastecer'] },
