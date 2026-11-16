@@ -1,5 +1,5 @@
 /* A linha do tempo do Hoje (Gus 16/11): a ordem, o agora no meio, a próxima coisa do dia e o rótulo de quanto falta */
-import { linhaDoHoje, proximaDoDia, quandoFalta, semAHora, temHora } from '@/dados/regras/linhaDoTempo';
+import { feitosDoHoje, linhaDoHoje, proximaDoDia, quandoFalta, semAHora, temHora } from '@/dados/regras/linhaDoTempo';
 import type { ItemHoje } from '@/dados/regras/hoje';
 import type { NaLinha } from '@/dados/regras/rotina';
 
@@ -53,5 +53,26 @@ describe('linha do tempo do Hoje', () => {
 
   it('a linha do item não repete a hora no detalhe', () => {
     expect(semAHora(tarefa('a', '09:00', { detalhe: ['9h', 'só eu'] })).detalhe).toEqual(['só eu']);
+  });
+
+  it('o que você fez hoje fica riscado: com hora na linha do tempo, sem hora no fim; a de dentro de outra tarefa não repete', () => {
+    const feitas = [
+      { id: 'c1', task_id: 'rem', title: 'Floratil', user_id: 'eu', completed_at: new Date(2026, 10, 16, 8, 10).toISOString() },
+      { id: 'c2', task_id: 'lixo', title: 'Lixo', user_id: 'eu', completed_at: new Date(2026, 10, 16, 9, 0).toISOString() },
+      { id: 'c3', task_id: 'dentro', title: 'Pia', user_id: 'eu', completed_at: new Date(2026, 10, 16, 9, 30).toISOString() },
+    ] as never;
+    const tarefas = [
+      { id: 'rem', due_time: '08:00:00', opts: { rem: { g: 'g' } } },
+      { id: 'lixo', due_time: null, opts: null },
+      { id: 'dentro', due_time: null, opts: { in: 'mae' } },
+    ];
+    const F = feitosDoHoje(feitas, tarefas, [{ id: 'agua', title: 'Água' }]);
+    expect(F.map(i => [i.titulo, i.hora, i.detalhe[0]])).toEqual([
+      ['Floratil', '08:00', 'tomado às 8h10'],
+      ['Lixo', null, 'feita às 9h'],
+      ['Água', null, 'feito hoje'],
+    ]);
+    const L = linhaDoHoje([tarefa('b', '15:00'), ...F], [], 10 * 60);
+    expect(L.map(x => (x.k === 'item' ? x.i.titulo : x.k))).toEqual(['Floratil', 'agora', 'b']);
   });
 });

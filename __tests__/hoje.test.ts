@@ -197,9 +197,9 @@ test('o resumo do dia não conta duas vezes o hábito marcado pela tarefa, nem a
   const lido = { id: 'l', kind: 'read', title: 'Ler', created_by: 'eu', status: 'active', created_at: '2026-10-02', cfg: {} } as unknown as Habito;
   const e = (goal_id: string) => ({ id: goal_id + '1', goal_id, user_id: 'eu', amount: 1, note: '', on_day: H, created_at: '' });
   const c = { eu: 'eu', hoje: H, habitos: [run, lido], entradas: [e('r'), e('l')], membros: [{ user_id: 'eu', role: 'adult' }], tarefas: [], conclusoes: [] } as unknown as HCtx;
-  expect(habitosFeitosHoje(c, [])).toBe(2);
+  expect(habitosFeitosHoje(c, [])).toHaveLength(2);
   const correu = [{ id: 'c', task_id: 't', title: 'Correr', user_id: 'eu', completed_at: H + 'T07:00:00Z', points: 5 }] as unknown as Parameters<typeof habitosFeitosHoje>[2];
-  expect(habitosFeitosHoje(c, [], correu)).toBe(1);
+  expect(habitosFeitosHoje(c, [], correu)).toHaveLength(1);
 
   const luz = { id: 'b', due_day: 20 } as unknown as Parameters<typeof contasPagasHoje>[0][number];
   const pg = (month: string, paid_by = 'eu') => ({ id: month, bill_id: 'b', month, amount: 100, paid: true, paid_by, paid_on: H + 'T10:00:00Z' });

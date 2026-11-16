@@ -46,11 +46,13 @@ export function useHojeDoDia() {
     });
   }, [dados, eu, ctxH, comHabitos, comContas, diaDeHoje]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  /* os hábitos que você marcou hoje e saíram da lista: contam na capa e ficam riscados no Hoje */
+  const habitosFeitos = useMemo(() => (h && ctxH ? habitosFeitosHoje(ctxH, h.itens, h.feitas) : []), [h, ctxH]);
   /* o que saiu da lista hoje sem virar conclusão: as contas que você pagou hoje e os hábitos que você marcou */
   const R = h
     ? resumoDoDia(
         h,
-        contasPagasHoje(dados.contas, dados.pagamentos, eu, hojeStr()) + (eu ? etapasFeitasHoje(dados.habitos, eu, hojeStr(), dados.entradas, dados.conclusoes) : 0) + (ctxH ? habitosFeitosHoje(ctxH, h.itens, h.feitas) : 0),
+        contasPagasHoje(dados.contas, dados.pagamentos, eu, hojeStr()) + (eu ? etapasFeitasHoje(dados.habitos, eu, hojeStr(), dados.entradas, dados.conclusoes) : 0) + habitosFeitos.length,
         minAgora(),
       )
     : null;
@@ -61,5 +63,5 @@ export function useHojeDoDia() {
         podeCriar: permDe(dados.membros.find(m => m.user_id === eu), 'own_tasks'),
       })
     : { titulo: '', linha: '', botao: null };
-  return { h, R, TR, ctxH };
+  return { h, R, TR, ctxH, habitosFeitos };
 }

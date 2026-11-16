@@ -3,7 +3,8 @@
    O que não tem hora e o que venceu ficam fora da linha, num grupo "A qualquer hora", logo acima. A próxima coisa do dia vai na
    capa do alto. Regras sem tela, para o teste. */
 import { hora as horaTexto } from '@/lib/datas';
-import type { ItemHoje } from './hoje';
+import type { Habito } from './habitos/base';
+import type { Conclusao, ItemHoje, Tarefa } from './hoje';
 import { minDe, type NaLinha } from './rotina';
 
 export type NaLinhaDoHoje = { k: 'item'; s: number; i: ItemHoje } | { k: 'bloco'; s: number; b: NaLinha } | { k: 'agora'; s: number };
@@ -64,3 +65,19 @@ export function quandoFalta(s: number, agora: number) {
 
 /* a linha do item na linha do tempo não repete a hora no detalhe (a hora já está à esquerda) */
 export const semAHora = (i: ItemHoje): ItemHoje => (i.hora ? { ...i, detalhe: i.detalhe.filter(d => d !== horaTexto(i.hora!)) } : i);
+
+/* o que você já fez hoje, riscado (Gus 16/11): a tarefa e o remédio na hora marcada deles (a repetição guarda a hora na próxima
+   vez), senão no fim de "A qualquer hora"; o hábito marcado hoje também no fim. A de dentro de outra tarefa fica riscada no bloco
+   da mãe, então não entra de novo. O detalhe diz quando foi feito ("feita às 8h10"; o remédio, "tomado às 8h10") */
+export function feitosDoHoje(feitas: Conclusao[], tarefas: Pick<Tarefa, 'id' | 'due_time' | 'opts'>[], habitos: Pick<Habito, 'id' | 'title'>[] = []): ItemHoje[] {
+  const porId = new Map(tarefas.map(t => [t.id, t]));
+  const daTarefa = feitas.flatMap((c): ItemHoje[] => {
+    const t = c.task_id ? porId.get(c.task_id) : undefined;
+    if ((t?.opts as { in?: unknown } | null)?.in) return [];
+    const d = new Date(c.completed_at);
+    const quando = horaTexto(`${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`);
+    return [{ tipo: 'feito', id: `feito:${c.id}`, titulo: c.title, detalhe: [`${(t?.opts as { rem?: unknown } | null)?.rem ? 'tomado' : 'feita'} às ${quando}`], estado: 'normal', hora: t?.due_time ? t.due_time.slice(0, 5) : null, c }];
+  });
+  const dosHabitos: ItemHoje[] = habitos.map(g => ({ tipo: 'feito', id: `feito:habito:${g.id}`, titulo: g.title, detalhe: ['feito hoje'], estado: 'normal', hora: null, g: g as Habito }));
+  return [...daTarefa, ...dosHabitos];
+}

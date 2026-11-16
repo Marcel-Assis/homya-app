@@ -3,12 +3,12 @@
    dentro e os passos de cada tarefa abaixo dela, cada um com o círculo; o que você já fez hoje, recolhido; o Resumo (um cartão por
    seção, no fim ou, no Editar, no alto) e as pílulas (a surpresa e os resumos de uma vez); depois das 20h, o Amanhã; o Próximo
    passo; e o Editar. Só o que é seu. */
-import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { cn } from '@/lib/cn';
 import { COR_DO_ASSUNTO } from '@/tema/tokens';
-import { useRouter } from 'expo-router';
-import { CalendarDays, CalendarRange, Check, Film, ListChecks, Repeat, Wallet } from 'lucide-react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { CalendarDays, CalendarRange, Film, ListChecks, Repeat, Wallet } from 'lucide-react-native';
 
 import { useCriarDireto } from '@/components/CriarJanela';
 import { LinhaPedido } from '@/components/casa/Pedido';
@@ -38,7 +38,7 @@ import { useAcoesDaTarefa } from '@/components/tarefas/acoes';
 import { useTarefas } from '@/dados/tarefas';
 import { LinhaBloco, LinhaComPassos, concluirBloco } from '@/components/tarefas/LinhaBloco';
 import { ResumoDoHoje } from '@/components/hoje/Resumo';
-import { Abre, Atalhos, CaixaDoIcone, Divisoria, Grupo, Icone, LinhaItem, SetaQueGira, Texto, useAviso, useComemorar } from '@/components/ui';
+import { Abre, Atalhos, Divisoria, Grupo, LinhaItem, SetaQueGira, Texto, useAviso, useComemorar } from '@/components/ui';
 import { OQueMudou } from '@/components/hoje/OQueMudou';
 import { AvisoInstalar } from '@/components/hoje/Instalar';
 import { Tela } from '@/components/ui/Tela';
@@ -59,7 +59,7 @@ import { brl, DIAS_SEMANA, diaPorExtenso, hojeStr, saudacao } from '@/lib/datas'
 import { DiaEscolhido } from '@/components/hoje/DiaEscolhido';
 import { CapaDaRotina, useAgora } from '@/components/rotina/NoHoje';
 import { CapaProxima, LinhaDoTempoDoHoje } from '@/components/hoje/LinhaDoTempo';
-import { linhaDoHoje, proximaDoDia, temHora } from '@/dados/regras/linhaDoTempo';
+import { feitosDoHoje, linhaDoHoje, proximaDoDia, temHora } from '@/dados/regras/linhaDoTempo';
 import { useAvisos } from '@/dados/avisos';
 import { JanelaMudarDia } from '@/components/rotina/JanelaMudarDia';
 import { useRotina } from '@/dados/rotina';
@@ -88,7 +88,6 @@ export default function Hoje() {
   const P = pedidosDoHoje(sino.pedidos);
   const [verMais, setVerMais] = useState(false);
   const rolagem = useRef<ComponentRef<typeof ScrollView>>(null);
-  const [verFeitas, setVerFeitas] = useState(false);
   /* a conta que varia, dividida ou em outra moeda abre a mesma janela de pagar de Dinheiro */
   const [pagarConta, setPagarConta] = useState<{ c: Conta; k: string } | null>(null);
   const bloco = useBlocosDoHoje();
@@ -112,7 +111,7 @@ export default function Hoje() {
   const { definirDia, registrar } = useHabitos();
   const [carroItem, setCarroItem] = useState<ItemCarro | null>(null);
   /* o seu dia (o mesmo do widget Hoje): a lista, o resumo e o texto da capa */
-  const { h, R, TR, ctxH } = useHojeDoDia();
+  const { h, R, TR, ctxH, habitosFeitos } = useHojeDoDia();
   /* a Rotina (Gus, 12/11): com ela, a capa mostra o dia do acordar ao dormir e "Para hoje" se divide nos momentos do dia */
   const { cfg: rotina } = useRotina();
   const tipoHoje = rotina ? tipoDoDia(rotina, hojeStr()) : null;
@@ -143,7 +142,21 @@ export default function Hoje() {
     }
   };
   const linha = (i: ItemHoje) =>
-    i.tipo === 'bloco' ? (
+    i.tipo === 'feito' ? (
+      /* o que você já fez hoje, riscado (Gus 16/11): a tarefa desmarca no círculo; o hábito abre a página dele */
+      <LinhaItem
+        key={i.id}
+        titulo={i.titulo}
+        detalhe={i.detalhe}
+        feito
+        riscado
+        cor={i.g ? COR_DO_ASSUNTO.habito : COR_DO_ASSUNTO.tarefa}
+        rotuloConcluir={i.c ? `Desmarcar ${i.titulo}` : `${i.titulo}: feito hoje`}
+        aoDesmarcar={i.c ? () => (desconcluir(i.c!), aviso(`${i.titulo}: volta para a lista`)) : undefined}
+        aoTocar={i.g ? () => router.navigate({ pathname: '/habito/[id]', params: { id: i.g!.id, de: 'hoje' } }) : undefined}
+        rotuloTocar={i.g ? `Abrir o hábito ${i.titulo}` : undefined}
+      />
+    ) : i.tipo === 'bloco' ? (
       <LinhaBloco key={i.id} i={i} aoAbrir={t => setAlvo({ t })} />
     ) : i.tipo === 'tarefa' && ehRemedio(i.t) ? (
       <LinhaRemedio key={i.id} i={i} aoConcluir={() => resolver(i)} aoAbrir={() => setAlvo({ t: i.t })} acoes={acoes(i.t)} />
@@ -270,7 +283,6 @@ export default function Hoje() {
     dados.conclusoes,
     id => segundosNaTarefa(id) ?? 0,
   );
-  const minHoje = (h?.feitas ?? []).reduce((s, c) => s + (c.minutes ?? 0), 0);
   const atrasadas = eu
     ? atrasadasDe(
         dados.tarefas.filter(t => ehMinha(t, eu, dados.membros)),
@@ -284,8 +296,34 @@ export default function Hoje() {
   const comRotina = !!rotina && !!tipoHoje && tipoHoje.id !== LIVRE && bloco('rotina');
   const blocos = useMemo(() => (comRotina && rotina && tipoHoje ? linhaDoDia(tipoHoje, rotina.atrasos?.[hojeStr()]) : []), [comRotina, rotina, tipoHoje]);
   const noite = comRotina && !!rotina && !!noiteDe(rotina, hojeStr(), agora)?.noite;
+  /* o Hoje abre rolado até o agora (Gus 16/11: "pro usuário não precisar descer toda vez"): ao abrir o app e ao voltar ao Hoje depois
+     de 5 min fora; uma ida rápida (abrir uma tarefa, outra aba) guarda onde a pessoa estava. O agora fica a um terço da tela, com o
+     que veio antes à vista; tocar na aba Hoje aberta sobe até a capa */
+  const { height: alturaTela } = useWindowDimensions();
+  const ondeAgora = useRef({ linha: -1, agora: -1 });
+  const rolarAoAgora = useRef(true);
+  const saiuEm = useRef(0);
+  const tentarRolar = useCallback(() => {
+    const { linha: yl, agora: ya } = ondeAgora.current;
+    if (!rolarAoAgora.current || yl < 0 || ya < 0) return;
+    rolarAoAgora.current = false;
+    const y = yl + ya - Math.round(alturaTela / 3);
+    if (y > 0) rolagem.current?.scrollTo({ y, animated: false });
+  }, [alturaTela]);
+  useFocusEffect(
+    useCallback(() => {
+      if (saiuEm.current && Date.now() - saiuEm.current >= 5 * 60e3) rolarAoAgora.current = true;
+      tentarRolar();
+      return () => {
+        saiuEm.current = Date.now();
+      };
+    }, [tentarRolar]),
+  );
   const semHora = resto.filter(i => !temHora(i));
-  const L = linhaDoHoje(resto, blocos, agora);
+  /* o que você já fez hoje fica riscado no Hoje (Gus 16/11): com hora, na linha do tempo; sem hora, no fim de "A qualquer hora" */
+  const feitos = useMemo(() => feitosDoHoje(h?.feitas ?? [], dados.tarefas, habitosFeitos), [h?.feitas, dados.tarefas, habitosFeitos]);
+  const feitosSemHora = feitos.filter(i => !temHora(i));
+  const L = linhaDoHoje([...resto, ...feitos], blocos, agora);
   const proxima = proximaDoDia(resto, blocos, agora);
   const avisos = useAvisos();
   const abrirItem = (i: ItemHoje) =>
@@ -302,15 +340,16 @@ export default function Hoje() {
 
   /* na linha do tempo, o nome do grupo vai ao lado do Agora (Gus 16/11: duas divisórias seguidas pareciam quebradas) */
   const qualquerHora = (rotulo: boolean) =>
-    semHora.length ? (
+    semHora.length || feitosSemHora.length ? (
       <Grupo
-        rotulo={rotulo ? `A qualquer hora · ${semHora.length}` : undefined}
+        rotulo={rotulo ? (semHora.length ? `A qualquer hora · ${semHora.length}` : 'Feito hoje') : undefined}
         nota={prev && prev.known === prev.n ? `Previsão: ~${fmtMin(prev.min)} para o que falta hoje` : undefined}>
         {(verMais ? semHora : vis).flatMap(i => {
           const l = vis.includes(i) ? linha(i) : <Abre key={i.id}>{linha(i)}</Abre>;
           return i.tipo === 'tarefa' && i.id === ultimaAtrasada ? [l, <LinhaAtrasadas key="mover-atrasadas" ts={atrasadas} mover={moverAtrasadas} />] : [l];
         })}
         {atrasadas.length && !ultimaAtrasada ? <LinhaAtrasadas ts={atrasadas} mover={moverAtrasadas} /> : null}
+        {feitosSemHora.map(linha)}
         {nMais ? (
           <Pressable
             accessibilityRole="button"
@@ -430,46 +469,30 @@ export default function Hoje() {
             <>
               {/* a Rotina abre pela ficha do alto (Gus 16/11: nada repetido na tela) e pelos blocos dela na linha */}
               <Divisoria titulo="Linha do tempo" />
-              <LinhaDoTempoDoHoje
-                L={L}
-                linha={linha}
-                aoBloco={() => router.navigate('/rotina')}
-                agora={agora}
-                noAgora={qualquerHora(false)}
-                doAgora={semHora.length ? `${semHora.length} sem hora` : undefined}
-              />
+              <View
+                onLayout={e => {
+                  ondeAgora.current.linha = e.nativeEvent.layout.y;
+                  tentarRolar();
+                }}>
+                <LinhaDoTempoDoHoje
+                  aoMedirAgora={y => {
+                    ondeAgora.current.agora = y;
+                    tentarRolar();
+                  }}
+                  L={L}
+                  linha={linha}
+                  aoBloco={() => router.navigate('/rotina')}
+                  agora={agora}
+                  noAgora={qualquerHora(false)}
+                  doAgora={semHora.length ? `${semHora.length} sem hora` : undefined}
+                />
+              </View>
             </>
           ) : (
             qualquerHora(true)
           )}
 
           <PassarParaAlguem />
-
-          {/* 4. O que você já fez hoje, recolhido */}
-          {h?.feitas.length ? (
-            <Grupo>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ expanded: verFeitas }}
-                onPress={() => setVerFeitas(v => !v)}
-                className="min-h-toque flex-row items-center gap-3 px-4 py-3">
-                <CaixaDoIcone>
-                  <Icone icone={Check} tamanho={20} cor="success" />
-                </CaixaDoIcone>
-                <Texto className="flex-1">
-                  {h.feitas.length} {h.feitas.length === 1 ? 'feita' : 'feitas'} hoje{minHoje ? ` · ${fmtMin(minHoje)}` : ''}
-                </Texto>
-                <SetaQueGira aberta={verFeitas} />
-              </Pressable>
-              {verFeitas
-                ? h.feitas.map(c => (
-                    <Abre key={c.id}>
-                      <LinhaItem titulo={c.title} feito rotuloConcluir={`Desmarcar ${c.title}`} aoDesmarcar={() => (desconcluir(c), aviso(`${c.title}: volta para a lista`))} />
-                    </Abre>
-                  ))
-                : null}
-            </Grupo>
-          ) : null}
 
           {/* 5. O Resumo (Gus, 02/11): um cartão por seção com o que espera você ali hoje e o que pede resposta; logo abaixo, em
               pílulas, a surpresa do dia e os resumos de uma vez */}

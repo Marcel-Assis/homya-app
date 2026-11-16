@@ -65,12 +65,13 @@ export function refeicoesNoHoje(c: Ctx): ItemHoje[] {
     });
 }
 
-/* os hábitos com registro seu hoje que já saíram do Hoje (o "Fiz hoje", o alvo do dia batido): contam como feitos no resumo da capa */
+/* os hábitos com registro seu hoje que já saíram do Hoje (o "Fiz hoje", o alvo do dia batido): contam como feitos no resumo da capa
+   e ficam riscados no fim de "A qualquer hora" */
 export function habitosFeitosHoje(c: Ctx, pendentes: ItemHoje[], feitasHoje: Conclusao[] = []) {
   const ainda = new Set(pendentes.map(i => (i.tipo === 'habito' || i.tipo === 'refeicao' ? i.g.id : '')));
   /* o hábito marcado por uma tarefa concluída hoje (Treino de pernas, Correr) já conta na conclusão: não conta duas vezes */
   const pelaConclusao = (g: Parameters<typeof nomesDasTarefas>[0]) => nomesDasTarefas(g).some(([n]) => feitasHoje.some(f => mesmaTarefa(f.title, n)));
-  return meusAtivos(c).filter(g => !!doDia(g, c) && !ainda.has(g.id) && !pelaConclusao(g)).length;
+  return meusAtivos(c).filter(g => !!doDia(g, c) && !ainda.has(g.id) && !pelaConclusao(g));
 }
 
 /* as contas que você pagou hoje e que estavam em "Para hoje" (venciam até hoje); a adiantada do mês que vem não conta */
