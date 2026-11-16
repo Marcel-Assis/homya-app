@@ -15,7 +15,7 @@ function ProdutoPagina() {
   const { dados } = useDados();
   const prod = useMemo(() => produtos(dados.itensIdas, dados.idas).find(p => p.chave === k) ?? null, [dados.itensIdas, dados.idas, k]);
   return (
-    <Tela titulo={prod?.titulo ?? 'Produto'} voltar={['Preços', '/historico']} aba="casa">
+    <Tela titulo={prod?.titulo ?? 'Produto'} voltar={['Preços', '/historico']} aba="compras">
       {prod ? (
         <PaginaProduto key={prod.chave} prod={prod} />
       ) : (

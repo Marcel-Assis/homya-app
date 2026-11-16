@@ -1,4 +1,4 @@
-/* A aba Rotina (Gus 13/11: no lugar de Metas, que saiu do app; também abre pela capa Seu dia do Hoje): no alto os próximos 14 dias (tocar escolhe o
+/* A página Rotina (Gus 16/11: saiu do menu e abre pela Linha do tempo do Hoje): no alto os próximos 14 dias (tocar escolhe o
    dia); logo abaixo, o dia escolhido inteiro, do acordar ao dormir, com os blocos e o que o app já põe nele sozinho (a tarefa, o
    compromisso e a conta com hora caem no bloco da hora deles); "Mudar este dia" muda só ele. Depois, um cartão por tipo de dia
    (abre o modelo) e, no fim, "Personalizar esta tela" (os dias da rotina, o aviso antes de dormir, as rotinas antigas). Sem rotina, a página

@@ -1,30 +1,21 @@
 /* A Rotina no Hoje (Gus, 12/11: "bater o olho e saber o que me aguarda"): a capa Seu dia com o tipo de hoje (que abre o Mudar o dia
    de hoje), a faixa do dia do acordar ao dormir com o agora, e o que é agora e o que vem depois; à noite, a capa vira a Hora de
-   dormir com o Antes de dormir para marcar e o amanhã. "Para hoje" se divide nos momentos do dia (antes do trabalho, no trabalho,
-   depois), com os blocos da rotina e as tarefas e contas do dia, cada uma no momento da hora dela. */
+   dormir com o Antes de dormir para marcar e o amanhã. (16/11: os blocos do dia entram na linha do tempo do Hoje, components/hoje/LinhaDoTempo.tsx) */
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import { useRouter } from 'expo-router';
-import { ChevronRight, Moon, Play } from 'lucide-react-native';
+import { Moon, Play } from 'lucide-react-native';
 
-import { CaixaDoIcone, Divisoria, Icone, LinhaItem, Texto, useAviso } from '@/components/ui';
+import { Divisoria, Icone, LinhaItem, Texto, useAviso } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { hojeStr } from '@/lib/datas';
-import { useDados } from '@/dados/dados';
-import { useHabitos } from '@/dados/habitos';
 import { useGravarRotina } from '@/dados/rotina';
-import type { ItemHoje } from '@/dados/regras/hoje';
 import {
   agoraEDepois,
   duracaoTexto,
   horaCurta,
-  limitesDoTipo,
   linhaDoDia,
   LIVRE,
   marcasDaFaixa,
-  minDe,
-  momentoDe,
-  momentosDe,
   mudouNoDia,
   noiteDe,
   type CfgRotina,
@@ -32,10 +23,8 @@ import {
   type NaLinha,
   type TipoDia,
 } from '@/dados/regras/rotina';
-import { conteudoDaLiga } from '@/dados/regras/rotinaLigas';
 import { fazPassoAPasso, minutosDoBloco } from '@/dados/regras/rotinaFoco';
 import { FazerBloco } from './FazerBloco';
-import { iconeDoBloco } from './icones';
 
 /* os minutos de agora, que andam a cada minuto */
 export function useAgora() {
@@ -282,127 +271,6 @@ export function CapaDaRotina({ c, tipo, aoMudar, rodape, marcas }: { c: CfgRotin
       )}
       {rodape}
       {fazer}
-    </View>
-  );
-}
-
-/* "Para hoje" nos momentos do dia: os blocos da rotina (com as coisas para marcar e o que o bloco ligado mostra) e os itens do
-   dia, cada um no momento da hora dele; o que venceu e o que não tem hora ficam no momento de agora (ou no bloco com Tarefas sem hora) */
-export function ParaHojeNaRotina({ c, tipo, itens, linha: linhaDoItem, fim }: { c: CfgRotina; tipo: TipoDia; itens: ItemHoje[]; linha: (i: ItemHoje) => ReactNode; fim?: ReactNode }) {
-  const agora = useAgora();
-  const hoje = hojeStr();
-  const router = useRouter();
-  const aviso = useAviso();
-  const { dados } = useDados();
-  const { ctx } = useHabitos();
-  const { marcar, feitasNoDia } = useGravarRotina();
-  const feitas = feitasNoDia(hoje);
-  const linha = useMemo(() => linhaDoDia(tipo, c.atrasos?.[hoje]), [tipo, c.atrasos, hoje]);
-  const ms = momentosDe(tipo);
-  const deAgora = momentoDe(ms, null, agora);
-  const qd = linha.find(b => b.qd);
-  /* as tarefas que um bloco já mostra não se repetem na lista */
-  const ligadas = new Set(linha.flatMap(b => (b.liga?.k === 'tarefa' && b.liga.id ? [b.liga.id] : [])));
-  const ondeVai = (i: ItemHoje) => (i.estado === 'atrasado' ? deAgora : i.hora ? momentoDe(ms, minDe(i.hora), agora) : qd ? momentoDe(ms, qd.s, agora) : deAgora);
-  const visiveis = linha.filter(b => b.papel !== 'acordar' && b.papel !== 'antes' && !(b.papel === 'turno' && !b.itens?.length && !b.liga));
-  const antes = linha.find(b => b.papel === 'antes');
-
-  const blocoHtml = (b: NaLinha) => {
-    const g = b.liga?.k === 'habito' ? dados.habitos.find(x => x.id === b.liga!.id) ?? null : null;
-    const t = b.liga?.k === 'tarefa' ? dados.tarefas.find(x => x.id === b.liga!.id) ?? null : null;
-    const C = conteudoDaLiga(b.liga, {
-      habito: g,
-      ctx,
-      c,
-      dia: hoje,
-      itensDoMercado: dados.compras.filter(x => !x.checked).length,
-    });
-    const abrir =
-      g ? () => router.navigate({ pathname: '/habito/[id]', params: { id: g.id, de: 'hoje' } })
-      : b.liga?.k === 'mercado' ? () => router.navigate('/compras')
-      : t ? () => router.navigate('/tarefas')
-      : () => router.navigate({ pathname: '/rotina/[tipo]', params: { tipo: tipo.id } });
-    const detalhe =
-      b.papel === 'dormir'
-        ? antes?.itens?.length
-          ? `antes: ${antes.itens.length} ${antes.itens.length === 1 ? 'coisa' : 'coisas'} a partir das ${horaCurta(antes.s)}`
-          : `${duracaoTexto(Math.max(0, limitesDoTipo(tipo).dormir - limitesDoTipo(tipo).acordar))} acordado hoje`
-        : [C?.titulo, t ? (t.status === 'done' ? 'feita' : t.title) : null].filter(Boolean).join(' · ');
-    return (
-      <View key={b.id} className="gap-2">
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${b.t}, ${textoDoBloco(b)}. Abrir`}
-          onPress={abrir}
-          className="min-h-[56px] flex-row items-center gap-3 rounded-[20px] bg-card py-2 pl-2 pr-4 active:opacity-80">
-          <CaixaDoIcone>
-            <Icone icone={iconeDoBloco(b, tipo.icone)} cor="destaque" tamanho={22} />
-          </CaixaDoIcone>
-          <View className="flex-1">
-            <Texto className="font-media" numberOfLines={1}>
-              {b.t}
-            </Texto>
-            {detalhe ? (
-              <Texto estilo="detalhe" tom="suave" numberOfLines={2}>
-                {detalhe}
-              </Texto>
-            ) : null}
-          </View>
-          <Texto estilo="detalhe" tom="suave">
-            {b.papel === 'dormir' ? horaCurta(b.s) : b.dur && b.papel !== 'turno' ? `${horaCurta(b.s)} · ${duracaoTexto(b.dur)}` : horaCurta(b.s)}
-          </Texto>
-          <Icone icone={ChevronRight} cor="muted-foreground" tamanho={18} />
-        </Pressable>
-        {C?.linhas.length ? (
-          <View className="ml-14 gap-1 pb-1">
-            {C.linhas.slice(0, 8).map((l, k) => (
-              <Texto key={k} estilo="detalhe" tom="suave" numberOfLines={1}>
-                {l}
-              </Texto>
-            ))}
-          </View>
-        ) : null}
-        {(b.itens ?? []).map(x => (
-          <View key={x.id} className="overflow-hidden rounded-[20px] bg-card">
-            <LinhaItem
-              titulo={x.t}
-              feito={feitas.has(x.id)}
-              rotuloConcluir={feitas.has(x.id) ? `Desmarcar ${x.t}` : `Marcar ${x.t}`}
-              aoConcluir={() => aviso(`${x.t}: feito`, { desfazer: marcar(x.id, b.id) })}
-              aoDesmarcar={() => marcar(x.id, b.id)}
-            />
-          </View>
-        ))}
-      </View>
-    );
-  };
-
-  return (
-    <View className="mb-6">
-      {ms.map(mo => {
-        const bs = visiveis.filter(b => momentoDe(ms, b.s, agora) === mo.id);
-        const is = itens.filter(i => !ligadas.has(i.id) && ondeVai(i) === mo.id);
-        if (!bs.length && !is.length) return null;
-        /* os blocos e os itens com hora na ordem do relógio; o que não tem hora vem logo depois do bloco com Tarefas sem hora (ou no começo de agora) */
-        const comHora = [
-          ...bs.map(b => ({ s: b.s, el: blocoHtml(b), qd: !!b.qd })),
-          ...is.filter(i => i.hora && i.estado !== 'atrasado').map(i => ({ s: minDe(i.hora)!, el: <View key={i.id} className="overflow-hidden rounded-[20px] bg-card">{linhaDoItem(i)}</View>, qd: false })),
-        ].sort((a, b) => a.s - b.s);
-        const semHora = is.filter(i => !i.hora || i.estado === 'atrasado').map(i => (
-          <View key={i.id} className="overflow-hidden rounded-[20px] bg-card">
-            {linhaDoItem(i)}
-          </View>
-        ));
-        const iQd = comHora.findIndex(x => x.qd);
-        const els = iQd >= 0 ? [...comHora.slice(0, iQd + 1).map(x => x.el), ...semHora, ...comHora.slice(iQd + 1).map(x => x.el)] : [...semHora, ...comHora.map(x => x.el)];
-        return (
-          <View key={mo.id} className={cn(mo.e <= agora && mo.id !== deAgora && 'opacity-90')}>
-            <Divisoria titulo={mo.nome} />
-            <View className="gap-2">{els}</View>
-          </View>
-        );
-      })}
-      {fim}
     </View>
   );
 }

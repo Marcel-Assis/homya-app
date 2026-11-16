@@ -103,7 +103,7 @@ export default function Tarefas() {
   const nome = (u: string) => (u === eu ? 'você' : (dados.membros.find(m => m.user_id === u)?.display_name.split(' ')[0] ?? 'alguém'));
 
   return (
-    <Tela titulo="Tarefas" voltar={de === 'casa' ? ['Casa', '/casa'] : de === 'eu' ? ['Pessoal', '/eu'] : de === 'hoje' ? ['Hoje', '/'] : undefined} contexto={!de ? 'O que tem para fazer' : undefined}>
+    <Tela titulo="Tarefas" voltar={de === 'casa' ? ['Casa', '/casa'] : de === 'eu' ? ['Pessoal', '/eu'] : de === 'aba' ? undefined : ['Hoje', '/']} contexto={de === 'aba' ? 'O que tem para fazer' : undefined}>
       <View className="mb-6 gap-3">
         <Segmentado
           rotulo="Como ver"

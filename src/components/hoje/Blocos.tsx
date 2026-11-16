@@ -388,7 +388,7 @@ export function ConteudoEditarHoje() {
         ))}
       </Grupo>
       {dentro.length ? (
-        <Grupo rotulo="Dentro de “Para hoje”" nota="Só muda para você, em todos os seus aparelhos. Nada é apagado.">
+        <Grupo rotulo="No seu dia" nota="Só muda para você, em todos os seus aparelhos. Nada é apagado.">
           {dentro.map(([k, nome, padrao]) => (
             <LinhaChave key={k} titulo={nome} ligado={ligado(k, padrao)} aoMudar={v => trocar(k, v, padrao)} />
           ))}

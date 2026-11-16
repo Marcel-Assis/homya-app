@@ -16,7 +16,7 @@ function Compra() {
   const ida = dados.idas.find(c => c.id === id) ?? null;
   const voltar: [string, '/historico' | '/compras'] = de === 'compras' ? ['Compras', '/compras'] : ['Histórico', '/historico'];
   return (
-    <Tela titulo={ida?.store || 'Mercado'} voltar={voltar} aba="casa">
+    <Tela titulo={ida?.store || 'Mercado'} voltar={voltar} aba="compras">
       {ida ? (
         <PaginaCompra ida={ida} aoSair={() => (router.canGoBack() ? router.back() : router.navigate(voltar[1]))} />
       ) : (

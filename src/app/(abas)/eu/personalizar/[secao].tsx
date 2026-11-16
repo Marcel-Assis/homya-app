@@ -15,11 +15,11 @@ import { ATALHOS_DO_DINHEIRO, ATALHOS_DO_PESSOAL } from '@/dados/regras/atalhos'
 import { porItem } from '@/lib/porItem';
 
 const ONDE: Record<SecaoPersonalizar, [AbaDoMenu, string]> = {
-  rotina: ['rotina', '/rotina'],
+  rotina: ['index', '/rotina'],
   hoje: ['index', '/'],
   eu: ['eu', '/eu'],
   casa: ['casa', '/casa'],
-  compras: ['casa', '/compras'],
+  compras: ['compras', '/compras'],
   dinheiro: ['dinheiro', '/dinheiro'],
 };
 
