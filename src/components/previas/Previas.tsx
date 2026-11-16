@@ -48,7 +48,7 @@ const nada = () => {};
 export const PREVIAS: Record<SecaoDaPrevia, { chave: string; nome: string; acao: string; paginas: PaginaDaPrevia[] }> = {
   eu: {
     chave: 'pveu',
-    nome: 'Pessoal',
+    nome: 'Você',
     acao: 'Criar o primeiro hábito',
     paginas: [
       {

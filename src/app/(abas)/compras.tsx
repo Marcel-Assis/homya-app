@@ -66,7 +66,7 @@ export default function Compras() {
 
   const comoFunciona = useComoFunciona('compras'); // o ? do alto reabre o Como funciona
   return (
-    <Tela titulo="Compras" voltar={['Casa', '/casa']} ajuda={comoFunciona.abrir}>
+    <Tela titulo="Compras" ajuda={comoFunciona.abrir}>
       <PreviaDaSecao secao="compras" controle={comoFunciona} />
       {/* as listas: Mercado, cada outra lista e + para uma nova (filtro da zona 3, botões pequenos) */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-4 mb-4" contentContainerClassName="gap-2 px-4" accessibilityRole="tablist">

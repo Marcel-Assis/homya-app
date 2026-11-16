@@ -36,7 +36,7 @@ export function EscolherRotina() {
   if (!cfg)
     return (
       <Texto tom="suave" className="px-1">
-        Monte a rotina na aba Rotina para ajustar aqui.
+        Monte a rotina pelo Hoje (Montar rotina, ao lado da Linha do tempo) para ajustar aqui.
       </Texto>
     );
   const hoje = hojeStr();

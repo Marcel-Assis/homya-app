@@ -1,0 +1,57 @@
+/* A linha do tempo do Hoje (Gus 16/11): a ordem, o agora no meio, a próxima coisa do dia e o rótulo de quanto falta */
+import { linhaDoHoje, proximaDoDia, quandoFalta, semAHora, temHora } from '@/dados/regras/linhaDoTempo';
+import type { ItemHoje } from '@/dados/regras/hoje';
+import type { NaLinha } from '@/dados/regras/rotina';
+
+const tarefa = (id: string, hora: string | null, o: Partial<ItemHoje> = {}) =>
+  ({ tipo: 'tarefa', id, titulo: id, detalhe: hora ? [`${Number(hora.slice(0, 2))}h`] : [], estado: 'normal', hora, t: { id } as never, ...o }) as ItemHoje;
+const comp = (id: string, hora: string) => ({ tipo: 'compromisso', id, titulo: id, detalhe: [], estado: 'normal', hora, e: { id } as never }) as ItemHoje;
+const bloco = (id: string, s: number, papel?: string) => ({ id, t: id, s, e: s + 60, papel }) as NaLinha;
+
+describe('linha do tempo do Hoje', () => {
+  it('põe o que tem hora em ordem e o agora antes do que ainda não começou', () => {
+    const L = linhaDoHoje([tarefa('b', '15:00'), tarefa('a', '09:00'), tarefa('sem', null)], [], 10 * 60);
+    expect(L.map(x => (x.k === 'item' ? x.i.id : x.k))).toEqual(['a', 'agora', 'b']);
+  });
+
+  it('deixa fora o que venceu e o que não tem hora', () => {
+    expect(temHora(tarefa('x', '08:00', { estado: 'atrasado' }))).toBe(false);
+    expect(temHora(tarefa('y', null))).toBe(false);
+    expect(temHora(tarefa('z', '08:00'))).toBe(true);
+  });
+
+  it('mistura os blocos da rotina, com o bloco antes do item na mesma hora, e deixa o antes de dormir na capa da noite', () => {
+    const L = linhaDoHoje([tarefa('t', '08:00')], [bloco('trab', 8 * 60, 'turno'), bloco('antes', 21 * 60, 'antes'), bloco('dormir', 22 * 60, 'dormir')], 7 * 60);
+    expect(L.map(x => (x.k === 'item' ? x.i.id : x.k === 'bloco' ? x.b.id : 'agora'))).toEqual(['agora', 'trab', 't', 'dormir']);
+  });
+
+  it('com tudo no passado, o agora fica no fim; sem nada com hora, não há linha', () => {
+    expect(linhaDoHoje([tarefa('a', '08:00')], [], 20 * 60).map(x => x.k)).toEqual(['item', 'agora']);
+    expect(linhaDoHoje([tarefa('a', null)], [], 20 * 60)).toEqual([]);
+  });
+
+  it('a próxima é a próxima com hora (até 30 min depois de começar), com o que vem depois', () => {
+    const p = proximaDoDia([tarefa('a', '09:00'), tarefa('b', '11:00'), comp('dentista', '10:00')], [], 9 * 60 + 20);
+    expect(p?.i.id).toBe('a');
+    expect(p?.depois).toEqual({ t: 'dentista', s: 600 });
+    expect(proximaDoDia([tarefa('a', '09:00'), tarefa('b', '11:00')], [], 9 * 60 + 40)?.i.id).toBe('b');
+  });
+
+  it('sem nada com hora pela frente: primeiro o que venceu, depois o primeiro sem hora', () => {
+    const itens = [tarefa('sem', null), tarefa('velha', '07:00', { estado: 'atrasado' })];
+    expect(proximaDoDia(itens, [], 12 * 60)?.i.id).toBe('velha');
+    expect(proximaDoDia([tarefa('sem', null)], [], 12 * 60)?.s).toBeNull();
+    expect(proximaDoDia([comp('so-lembra', '13:00')], [], 12 * 60)).toBeNull();
+  });
+
+  it('diz quanto falta em palavras do dia a dia', () => {
+    expect(quandoFalta(660, 640)).toBe('em 20 min');
+    expect(quandoFalta(930, 640)).toBe('em 4h50');
+    expect(quandoFalta(642, 640)).toBe('agora');
+    expect(quandoFalta(600, 640)).toBe('há 40 min');
+  });
+
+  it('a linha do item não repete a hora no detalhe', () => {
+    expect(semAHora(tarefa('a', '09:00', { detalhe: ['9h', 'só eu'] })).detalhe).toEqual(['só eu']);
+  });
+});

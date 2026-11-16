@@ -47,7 +47,7 @@ import { useTema } from "@/tema/TemaProvider";
 import { Texto } from "./Texto";
 
 /* as abas do menu de baixo (os nomes das rotas) */
-export type AbaDoMenu = "index" | "eu" | "rotina" | "casa" | "dinheiro";
+export type AbaDoMenu = "index" | "eu" | "compras" | "casa" | "dinheiro";
 
 type Props = {
   titulo: string;

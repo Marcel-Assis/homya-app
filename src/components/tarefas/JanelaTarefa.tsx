@@ -307,16 +307,11 @@ function Form({ t, dia, aoFechar, rascunho }: { t: Tarefa | null; dia?: string; 
             <Escolha<string>
               titulo="Avisar"
               icone={Bell}
-              opcoes={[['', 'Nenhum'], ...AVISOS.map(([m, r]) => [String(m), r] as [string, string])]}
-              valor={f.aviso == null ? '' : String(f.aviso)}
-              mostra={textoDoAviso(f.aviso)}
-              aoEscolher={v => (
-                mudar({
-                  aviso: v === '' ? null : Number(v),
-                  ...(v === '' ? { aviso2: null } : {}),
-                }),
-                setAberta(null)
-              )}
+              /* sem escolha, o aviso sai na hora (a função push avisa toda tarefa com hora); por isso não há "Nenhum" aqui (Gus 16/11) */
+              opcoes={AVISOS.map(([m, r]) => [String(m), r] as [string, string])}
+              valor={String(f.aviso ?? 0)}
+              mostra={textoDoAviso(f.aviso ?? 0)}
+              aoEscolher={v => (mudar({ aviso: Number(v) }), setAberta(null))}
               aberta={aberta === 'aviso'}
               aoAbrir={() => abrir('aviso')}
             />
