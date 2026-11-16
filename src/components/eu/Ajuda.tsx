@@ -205,7 +205,7 @@ export function JanelaFale({ aberta, aoFechar }: { aberta: boolean; aoFechar: ()
         className="min-h-[140px] rounded-lg"
       />
       <Texto estilo="detalhe" tom="suave" className="mb-6 px-2">
-        {`Junto vão o seu apelido e e-mail${sessao?.user.email ? ` (${sessao.user.email})` : ''}, para a gente poder responder, e a versão do app (${versaoDoApp()}). A resposta chega em Seu perfil › Mensagens da equipe.`}
+        {`Junto vão o seu apelido e e-mail${sessao?.user.email ? ` (${sessao.user.email})` : ''}, para a gente poder responder, e a versão do app (${versaoDoApp()}). A resposta chega em Você › Mensagens da equipe.`}
       </Texto>
       <Botao titulo="Enviar" onPress={enviar} />
     </Janela>

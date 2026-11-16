@@ -6,7 +6,7 @@ const base = (o: Partial<EntradaTrilha> = {}): EntradaTrilha => ({ conclusoes: 0
 test('a trilha em ordem, um passo por vez, com os ids do PWA', () => {
   const xs = trilha(base());
   expect(xs.map(x => x.id)).toEqual(['ppnote', 'pptask', 'ppshop', 'ppinvite', 'ppbill', 'goal', 'pppush', 'pplook']);
-  expect(xs.find(x => !x.feito)?.titulo).toBe('Anotar a sua primeira tarefa');
+  expect(xs.find(x => !x.feito)?.titulo).toBe('Criar a sua primeira tarefa');
   expect(trilha(base({ tarefas: 1 })).find(x => !x.feito)?.titulo).toBe('Concluir uma tarefa');
 });
 

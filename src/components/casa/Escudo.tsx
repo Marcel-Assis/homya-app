@@ -44,8 +44,8 @@ const R = 18.5,
   ATE = 175,
   PASSO = 16;
 /* os ramos (o caule) e as folhas, dos dois lados, de DE até fim (em graus, a partir de baixo) */
-function Louros({ cor, fim, opacidade }: { cor: string; fim: number; opacidade: number }) {
-  const ponto = (a: number): P => [Math.sin((a * Math.PI) / 180) * R, Math.cos((a * Math.PI) / 180) * R];
+function Louros({ cor, fim, opacidade, raio = R }: { cor: string; fim: number; opacidade: number; raio?: number }) {
+  const ponto = (a: number): P => [Math.sin((a * Math.PI) / 180) * raio, Math.cos((a * Math.PI) / 180) * raio];
   const lados = [-1, 1];
   return (
     <G opacity={opacidade}>
@@ -102,6 +102,26 @@ export function Escudo({ liga, estado = 'atual', tamanho = 34 }: { liga: number;
           <Icone icone={Check} cor="capa-texto" tamanho={10} />
         </View>
       ) : null}
+    </View>
+  );
+}
+
+/* a casa dentro da coroa de louros da liga dela (Gus 16/11, no ranking): a coroa inteira em tom claro e as folhas na cor da liga
+   até onde ela chegou, como no brasão; no lugar do cristal, o avatar da casa (com a borda dela) */
+const RAIO_DA_CASA = 21;
+export function NaCoroa({ liga, tamanho, children }: { liga: number; tamanho: number; children: ReactElement }) {
+  const { cores } = useTema();
+  const cor = cores[corDaLiga(liga)];
+  return (
+    <View style={{ width: tamanho, height: tamanho }} className="items-center justify-center">
+      <View className="absolute inset-0" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        <Svg width={tamanho} height={tamanho} viewBox="0 0 48 48">
+          {/* a coroa mais aberta que a do brasão, para a borda da casa caber inteira com um respiro antes das folhas */}
+          <Louros cor={cor} fim={ATE} opacidade={0.28} raio={RAIO_DA_CASA} />
+          <Louros cor={cor} fim={fimDaCoroa(liga)} opacidade={1} raio={RAIO_DA_CASA} />
+        </Svg>
+      </View>
+      {children}
     </View>
   );
 }

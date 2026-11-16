@@ -13,7 +13,7 @@ import type { BottomTabBarProps } from 'expo-router/tabs';
 
 import { CalendarDays, House, ShoppingCart, Plus, User, Wallet, type LucideIcon } from 'lucide-react-native';
 import { Icone } from '@/components/ui/Icone';
-import { useAbrirAnotar } from '@/components/Anotar';
+import { useAbrirCriar } from '@/components/CriarJanela';
 import { Avatar } from '@/components/Avatar';
 import { usePerfil } from '@/dados/perfil';
 import { useSessao } from '@/dados/sessao';
@@ -161,7 +161,7 @@ function FotoDoMenu({ aberta }: { aberta: boolean }) {
 
 export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
-  const anotar = useAbrirAnotar();
+  const criar = useAbrirCriar();
   /* Dinheiro desligado em Ajustes: a aba some */
   const semDinheiro = (useDados().dados.perfil.ocultos || []).includes('bills');
   const atual = state.routes[state.index]?.name;
@@ -169,7 +169,7 @@ export function MenuBrilho({ state, descriptors, navigateToTab }: BottomTabBarPr
   const dona = (descriptors[state.routes[state.index]?.key]?.options as { aba?: string } | undefined)?.aba ?? DENTRO[atual] ?? (atual?.startsWith('eu/') ? 'eu' : undefined);
   const novas = useBolinhas(atual);
   /* o + abre o Criar com os blocos da seção onde a pessoa está primeiro (Gus, 01/11) */
-  const mais = { rotulo: 'Criar', fn: () => anotar(undefined, secaoDaAba(dona ?? (atual === 'index' ? 'index' : atual))) };
+  const mais = { rotulo: 'Criar', fn: () => criar(secaoDaAba(dona ?? (atual === 'index' ? 'index' : atual))) };
   if (SEM_MENU.has(atual)) return null;
   return (
     <>

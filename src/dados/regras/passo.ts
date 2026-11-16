@@ -33,7 +33,7 @@ export function trilha(e: EntradaTrilha): Passo[] {
   const teve = (id: string, agora: boolean) => agora || e.guias.includes(id);
   const xs: (Passo | null)[] = [
     /* anotar vem antes de concluir: o primeiro passo não pede para concluir o que ainda não existe (avaliação de iniciantes, 30/10) */
-    { id: 'ppnote', titulo: 'Anotar a sua primeira tarefa', feito: teve('ppnote', (e.tarefas ?? 0) > 0 || e.conclusoes > 0), acao: 'anotar' },
+    { id: 'ppnote', titulo: 'Criar a sua primeira tarefa', feito: teve('ppnote', (e.tarefas ?? 0) > 0 || e.conclusoes > 0), acao: 'anotar' },
     { id: 'pptask', titulo: 'Concluir uma tarefa', feito: teve('pptask', e.conclusoes > 0), acao: 'tarefas' },
     { id: 'ppshop', titulo: 'Pôr um item na lista', feito: teve('ppshop', e.compras > 0), acao: 'compras' },
     { id: 'ppinvite', titulo: e.sozinho ? 'Contar que você mora sozinho' : 'Convidar quem mora com você', feito: teve('ppinvite', e.membros >= 2 || e.sozinho), acao: 'convidar' },

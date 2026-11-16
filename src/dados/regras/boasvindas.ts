@@ -39,7 +39,7 @@ export const metasLigadas = (escolhidas: Meta[], sozinho: boolean) =>
 
 /* o primeiro passo de cada necessidade (WELCOME_STEP do Hoje do PWA): o que fazer primeiro, com um exemplo */
 export const PRIMEIRO_PASSO: Record<Meta, [string, string]> = {
-  lembrar: ['Anotar o que você precisa fazer', 'dentista quinta 15h'],
+  lembrar: ['Criar o que você precisa fazer', 'dentista quinta 15h'],
   dividir: ['Combinar as tarefas da casa', 'lixo terça e sexta'],
   mercado: ['Pôr o que falta comprar', 'leite, pão, café'],
   contas: ['Cadastrar as contas do mês', 'luz dia 10'],
@@ -148,7 +148,7 @@ export function aplicarDe(r: Respostas) {
 }
 
 /* Primeiros passos do Hoje (welcomeSteps do PWA): saem do que a pessoa respondeu no começo, na ordem das respostas, até 3; sem
-   respostas (quem entrou por convite), tarefas, compras e contas. Cada um ensina o Anotar com um exemplo ou abre o lugar certo.
+   respostas (quem entrou por convite), tarefas, compras e contas. Cada um abre a janela de criar o que pede (CRIAR_DO_PASSO, Blocos.tsx).
    O que cada um precisa para valer: contas e gastos, quem vê Dinheiro; compras, quem usa a lista; hábitos, a aba ligada; dividir, casa com mais gente */
 export type PrimeiroPasso = { k: Meta; titulo: string; ex: string; feito: boolean };
 export type CtxPassos = {

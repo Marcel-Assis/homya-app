@@ -10,7 +10,7 @@ import { COR_DO_ASSUNTO } from '@/tema/tokens';
 import { useRouter } from 'expo-router';
 import { CalendarDays, CalendarRange, Check, Film, ListChecks, Repeat, Wallet } from 'lucide-react-native';
 
-import { useAbrirAnotar } from '@/components/Anotar';
+import { useCriarDireto } from '@/components/CriarJanela';
 import { LinhaPedido } from '@/components/casa/Pedido';
 import { JanelaCarroFeito, JanelaPagar } from '@/components/dinheiro/Janelas';
 import { ResultadoDaLiga } from '@/components/casa/ResultadoDaLiga';
@@ -75,7 +75,7 @@ export default function Hoje() {
   const comemorar = useComemorar();
   const acoes = useAcoesDaTarefa();
   const { moverAtrasadas } = useTarefas();
-  const anotar = useAbrirAnotar();
+  const criar = useCriarDireto();
   const router = useRouter();
   /* a página da conta (Dinheiro), no mês da linha; o voltar diz Hoje */
   const abrirConta = (c: Conta, mes?: string) =>
@@ -379,10 +379,10 @@ export default function Hoje() {
                     <View className="mt-4 flex-row">
                       <Pressable
                         accessibilityRole="button"
-                        onPress={() => (TR.botao === 'tarefas' ? router.navigate('/tarefas') : anotar())}
+                        onPress={() => (TR.botao === 'tarefas' ? router.navigate('/tarefas') : criar('tarefa'))}
                         className="min-h-toque flex-row items-center gap-2 rounded-full bg-primary px-5 active:opacity-80">
                         <Texto estilo="botao" className="text-primary-foreground">
-                          {TR.botao === 'tarefas' ? 'Abrir Tarefas' : 'Anotar'}
+                          {TR.botao === 'tarefas' ? 'Abrir Tarefas' : 'Nova tarefa'}
                         </Texto>
                       </Pressable>
                     </View>

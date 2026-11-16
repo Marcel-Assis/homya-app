@@ -15,7 +15,7 @@ describe('gruposDaSecao', () => {
   it('A Rotina começa pela tarefa; Dinheiro pelo gasto; o Hoje pelo rápido (tarefa, anotação, gasto)', () => {
     expect(gruposDaSecao('rotina')[0].opcoes[0].id).toBe('tarefa');
     expect(gruposDaSecao('dinheiro')[0].opcoes[0].id).toBe('gasto');
-    expect(gruposDaSecao().slice(0, 1).flatMap(g => g.opcoes.map(o => o.id))).toEqual(expect.arrayContaining(['tarefa', 'notas', 'gasto']));
+    expect(gruposDaSecao().slice(0, 1).flatMap(g => g.opcoes.map(o => o.id))).toEqual(expect.arrayContaining(['tarefa', 'compra', 'gasto']));
   });
   it('todo id do primeiro bloco existe no Criar', () => {
     for (const s of Object.values(PRIMEIRO_DA_SECAO)) for (const id of s.ids) expect(todos).toContain(id);
@@ -30,5 +30,11 @@ describe('secaoDaAba', () => {
     expect(secaoDaAba('dinheiro')).toBe('dinheiro');
     expect(secaoDaAba('index')).toBe('hoje');
     expect(secaoDaAba(null)).toBe('hoje');
+  });
+});
+
+describe('Criar com pouca decisão (Gus 16/11)', () => {
+  it.each(Object.keys(PRIMEIRO_DA_SECAO) as SecaoCriar[])('%s: no máximo 4 à vista', s => {
+    expect(PRIMEIRO_DA_SECAO[s].ids.length).toBeLessThanOrEqual(4);
   });
 });

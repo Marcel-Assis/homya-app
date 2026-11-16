@@ -27,6 +27,6 @@ export const MUDOU_DE_LUGAR: [string, string, string][] = [
   ['Tarefas', 'No Hoje e na Casa', '/tarefas'],
   ['Compras', 'Na Casa, em Lista de compras', '/compras'],
   ['Hábitos', 'Na aba Você', '/eu'],
-  ['O campo Anotar', 'No botão +, em toda tela', ''],
+  ['O campo Anotar', 'Virou o botão +, em toda tela', ''],
   ['Perfil, ajustes e ajuda', 'Na aba Você, a última do menu', '/eu'],
 ];
