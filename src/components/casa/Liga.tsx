@@ -129,12 +129,12 @@ function LinhaDaCasa({ r, aoTocar, parado }: { r: CasaNaLiga; aoTocar?: () => vo
       {/* o título da casa embaixo do nome (Gus 16/11: "nem aparece os títulos") */}
       <View className="flex-1">
         {/* a sua casa já se marca pela cor e pelo leitor de tela; o "(sua casa)" cortava o nome */}
-        <Texto className={r.me ? 'font-semi' : undefined} tom={r.me ? 'destaque' : 'normal'} numberOfLines={1}>
+        <Texto className={r.me ? 'font-semi' : undefined} tom={r.me ? 'destaque' : 'normal'}>
           {r.name}
         </Texto>
-        {/* o título inteiro, em até duas linhas (Gus 16/11: "os títulos estão ficando incompletos com reticências") */}
+        {/* o nome (até 30 letras) e o título sempre inteiros, quebrando a linha (Gus 16/11: "os nomes estão entrando com reticências"; "os títulos estão ficando incompletos com reticências") */}
         {titulo ? (
-          <Texto estilo="detalhe" tom="suave" numberOfLines={2}>
+          <Texto estilo="detalhe" tom="suave">
             {titulo}
           </Texto>
         ) : null}
