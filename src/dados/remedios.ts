@@ -9,6 +9,11 @@ import { linhasDoRemedio, type FormRemedio } from './regras/remedios';
 
 const CAMPOS = ['title', 'due_date', 'due_time', 'recurrence_days', 'opts', 'private', 'assigned_to', 'subtasks', 'repeat_until'] as const;
 const igual = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+/* a regra da repetição (dias da semana, a cada N dias): mudou, o dia da próxima vez muda junto */
+const regra = (o: unknown) => {
+  const x = (o ?? {}) as { w?: unknown; fix?: unknown };
+  return [x.w ?? null, x.fix ?? null];
+};
 
 export function useRemedios() {
   const { eu, casaId, mudar } = useDados();
@@ -67,8 +72,8 @@ export function useRemedios() {
       const mudancas = fica
         .map((t, i) => {
           const p = Object.fromEntries(CAMPOS.filter(k => !igual(vem[i][k], t[k])).map(k => [k, vem[i][k] ?? null])) as Partial<Tarefa>;
-          /* o dia só muda quando o começo mudou: o que já foi tomado hoje não volta para hoje */
-          if ('due_date' in p && f.inicio === antes.map(x => x.due_date).sort()[0]) delete p.due_date;
+          /* o dia só muda quando o começo ou a repetição mudou: o que já foi tomado hoje não volta para hoje */
+          if ('due_date' in p && f.inicio === antes.map(x => x.due_date).sort()[0] && !('recurrence_days' in p) && igual(regra(vem[i].opts), regra(t.opts))) delete p.due_date;
           return [t, p, Object.fromEntries(Object.keys(p).map(k => [k, t[k as keyof Tarefa] ?? null])) as Partial<Tarefa>] as const;
         })
         .filter(([, p]) => Object.keys(p).length);

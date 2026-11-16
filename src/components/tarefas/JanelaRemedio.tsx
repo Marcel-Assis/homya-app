@@ -1,30 +1,38 @@
-/* A janela do remédio (Gus, 15/11: "jeito de cadastrar medicação rapidamente com recorrência de horário e prazo final"):
-   o quê → quantas vezes → os horários → por quanto tempo; começo, aviso e quem vê em Mais opções. Grava uma tarefa por horário
-   (regras/remedios.ts). Aberta para mudar, salva ao fechar ("Salvar" no lugar do X); Excluir tira todos os horários, com Desfazer. */
+/* A janela do remédio (Gus, 15/11: "jeito de cadastrar medicação rapidamente com recorrência de horário e prazo final"; 16/11: "mais
+   personalizável", como Medisafe, MyTherapy e o Saúde do iPhone): o quê e a dose → quando toma (todo dia, dias da semana, a cada X
+   dias) → os horários, cada um com a sua dose → até quando; como tomar, começo, aviso e quem vê em Mais opções. Grava uma tarefa por
+   horário (regras/remedios.ts). Aberta para mudar, salva ao fechar ("Salvar" no lugar do X); Excluir tira todos os horários. */
 import { useState } from 'react';
-import { View } from 'react-native';
-import { Bell, CalendarClock, CalendarRange, Eye } from 'lucide-react-native';
+import { Pressable, View } from 'react-native';
+import { Bell, CalendarClock, CalendarRange, Eye, Plus, Utensils, X } from 'lucide-react-native';
 
-import { Erro, Rotulo } from '@/components/eu/campos';
-import { Botao, Campo, Escolha, Fichas, Grupo, Janela, MaisOpcoes, Texto, useAviso } from '@/components/ui';
+import { DIAS_FICHAS, Erro, Rotulo, alternar } from '@/components/eu/campos';
+import { Botao, Campo, Escolha, Fichas, Grupo, Icone, Janela, Linha, MaisOpcoes, Segmentado, Texto, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import type { Tarefa } from '@/dados/regras/hoje';
 import {
+  CADA,
+  COMO_TOMAR,
+  INTERVALOS,
+  MAX_HORARIOS,
+  MODOS,
   PRAZOS,
-  VEZES,
+  diasDoPrazo,
   errosDoRemedio,
   fimDoPrazo,
   formDoRemedio,
   horariosAPartir,
   lerHorario,
+  proximoHorario,
   remedioDe,
-  textoDasVezes,
+  textoComoTomar,
   textoDoPrazo,
   type FormRemedio,
+  type Modo,
 } from '@/dados/regras/remedios';
 import { AVISOS, textoDoAviso } from '@/dados/regras/tarefas';
 import { useRemedios } from '@/dados/remedios';
-import { curto, diaFalado, hojeStr, hora, somarDias } from '@/lib/datas';
+import { curto, diaFalado, hojeStr, somarDias } from '@/lib/datas';
 
 /* hs: os horários de um remédio que já existe (horariosDoRemedio); vazio = novo */
 export type AlvoRemedio = { hs: Tarefa[] } | null;
@@ -35,6 +43,15 @@ export function JanelaRemedio({ alvo, aoFechar }: { alvo: AlvoRemedio; aoFechar:
 }
 
 const AVISOS_DO_REMEDIO = AVISOS.filter(([m]) => m <= 30);
+/* "15/03" ou "15/03/2027" → a data; sem o ano, a próxima vez que esse dia chega a partir do começo */
+export const lerData = (t: string, desde: string) => {
+  const m = t.match(/^(\d{2})\/(\d{2})(?:\/(\d{4}))?$/);
+  if (!m || +m[1] < 1 || +m[1] > 31 || +m[2] < 1 || +m[2] > 12) return null;
+  let a = m[3] ? +m[3] : +desde.slice(0, 4);
+  const d = (y: number) => `${y}-${m[2]}-${m[1]}`;
+  if (!m[3] && d(a) < desde) a += 1;
+  return d(a);
+};
 
 function Form({ hs, aoFechar }: { hs: Tarefa[]; aoFechar: () => void }) {
   const { dados } = useDados();
@@ -44,6 +61,9 @@ function Form({ hs, aoFechar }: { hs: Tarefa[]; aoFechar: () => void }) {
   const [f, setF] = useState<FormRemedio>(() => formDoRemedio(hs, hoje));
   const [erros, setErros] = useState<ReturnType<typeof errosDoRemedio>>({});
   const [aberta, setAberta] = useState<string | null>(null);
+  /* o prazo escrito: 'dias' (outro número) ou 'data' (até uma data), com o texto do campo */
+  const [prazoLivre, setPrazoLivre] = useState<{ tipo: 'dias' | 'data'; texto: string } | null>(null);
+  const [cadaLivre, setCadaLivre] = useState(() => !CADA.some(c => c[0] === f.cada));
   const abrir = (k: string) => setAberta(x => (x === k ? null : k));
   const junto = dados.membros.length > 1;
   const g = hs[0] ? remedioDe(hs[0])?.g : null;
@@ -51,21 +71,42 @@ function Form({ hs, aoFechar }: { hs: Tarefa[]; aoFechar: () => void }) {
     setF(x => ({ ...x, ...p }));
     setErros({});
   };
-  /* as vezes por dia refazem os horários a partir do primeiro; o primeiro puxa os outros; os outros mudam sozinhos */
-  const vezes = (n: number) => mudar({ vezes: n, horarios: horariosAPartir(f.horarios[0] || '08:00', n) });
-  const horario = (i: number, v: string) => {
-    const ok = /^\d{1,2}:\d{2}$/.test(v) && !!lerHorario(v);
-    mudar({ horarios: i === 0 && ok ? horariosAPartir(v, f.vezes) : f.horarios.map((x, j) => (j === i ? v : x)) });
-  };
-  /* o prazo em dias (as fichas) ou a data que já estava */
-  const diasDoPrazo = PRAZOS.find(([d]) => fimDoPrazo(f.inicio, d) === f.ate)?.[0];
+  /* um atalho de intervalo refaz os horários a partir do primeiro; cada horário muda à parte depois */
+  const intervalo = (n: number) => mudar({ horarios: horariosAPartir(f.horarios[0]?.h || '08:00', n).map(h => ({ h, d: '' })) });
+  const mudarHorario = (i: number, p: Partial<FormRemedio['horarios'][number]>) => mudar({ horarios: f.horarios.map((x, j) => (j === i ? { ...x, ...p } : x)) });
+
+  /* o prazo: em dias (as opções) ou a data que já estava */
+  const dias = diasDoPrazo(f.inicio, f.ate);
+  const naLista = PRAZOS.some(([d]) => d === dias);
   const opcoesDoPrazo: [string, string][] = [
     ...PRAZOS.map(([d, l]) => [String(d), l] as [string, string]),
-    ...(diasDoPrazo == null ? [['x', textoDoPrazo(f.ate, hoje)] as [string, string]] : []),
+    ['dias', 'Outro número de dias'],
+    ['data', 'Até uma data'],
   ];
+  const valorDoPrazo = prazoLivre?.tipo ?? (naLista ? String(dias) : 'data');
+  const escolherPrazo = (v: string) => {
+    setAberta(null);
+    if (v === 'dias') return setPrazoLivre({ tipo: 'dias', texto: dias && !naLista ? String(dias) : '' });
+    if (v === 'data') return setPrazoLivre({ tipo: 'data', texto: f.ate ? curto(f.ate) : '' });
+    setPrazoLivre(null);
+    mudar({ ate: fimDoPrazo(f.inicio, Number(v)) });
+  };
+  const escreverPrazo = (texto: string) => {
+    if (!prazoLivre) return;
+    setPrazoLivre({ ...prazoLivre, texto });
+    if (prazoLivre.tipo === 'dias') {
+      const n = parseInt(texto, 10);
+      if (n >= 1 && n <= 365) mudar({ ate: fimDoPrazo(f.inicio, n) });
+    } else {
+      const d = lerData(texto, f.inicio);
+      if (d) mudar({ ate: d });
+    }
+  };
 
   const gravar = () => {
     const e = errosDoRemedio(f);
+    if (prazoLivre?.tipo === 'dias' && !(parseInt(prazoLivre.texto, 10) >= 1 && parseInt(prazoLivre.texto, 10) <= 365)) e.ate = 'Escreva de 1 a 365 dias.';
+    if (prazoLivre?.tipo === 'data' && !lerData(prazoLivre.texto, f.inicio)) e.ate = 'Escreva a data assim: 25/12.';
     setErros(e);
     if (Object.keys(e).length) return false;
     if (hs.length && g) {
@@ -75,64 +116,136 @@ function Form({ hs, aoFechar }: { hs: Tarefa[]; aoFechar: () => void }) {
     }
     const r = criar(f);
     if (!r) return false;
-    aviso(`${f.nome.trim()}: ${textoDasVezes(r.n).toLowerCase()}, ${textoDoPrazo(f.ate, hoje).toLowerCase()}`, { desfazer: r.desfazer });
+    aviso(`${f.nome.trim()}: ${r.n === 1 ? '1 horário' : `${r.n} horários`}, ${textoDoPrazo(f.ate, hoje).toLowerCase()}`, { desfazer: r.desfazer });
     return true;
   };
   const fechar = () => (hs.length ? gravar() && aoFechar() : aoFechar());
+  const comoTexto = textoComoTomar(f.como);
 
   return (
     <Janela aberta titulo={hs.length ? hs[0].title : 'Novo remédio'} aoFechar={fechar} aoSalvar={hs.length ? fechar : undefined}>
-      <Campo rotulo="Remédio" value={f.nome} onChangeText={v => mudar({ nome: v })} placeholder="Amoxicilina" maxLength={80} erro={erros.nome} />
-      <Campo rotulo="Dose (opcional)" value={f.dose} onChangeText={v => mudar({ dose: v })} placeholder="1 comprimido" maxLength={40} />
-      <Rotulo>Quantas vezes por dia</Rotulo>
-      <Fichas rotulo="Quantas vezes por dia" opcoes={VEZES} valor={f.vezes} aoTocar={vezes} />
-      <View className="h-4" />
-      <Rotulo>{f.vezes === 1 ? 'Horário' : 'Horários'}</Rotulo>
-      <View className="flex-row flex-wrap gap-2">
-        {f.horarios.map((h, i) => (
-          <View key={i} className="min-w-[30%] flex-1">
-            <Campo
-              rotulo={f.vezes === 1 ? 'Às' : `${i + 1}ª vez`}
-              value={h}
-              onChangeText={v => horario(i, v)}
-              mascara="hora"
-              placeholder="08:00"
-              accessibilityLabel={`${i + 1}º horário`}
-            />
+      <Campo rotulo="Remédio" value={f.nome} onChangeText={v => mudar({ nome: v })} placeholder="Amoxicilina 500 mg" maxLength={80} erro={erros.nome} />
+      <Campo rotulo="Dose" value={f.dose} onChangeText={v => mudar({ dose: v })} placeholder="1 comprimido, 10 gotas, 5 ml" maxLength={40} />
+
+      <Rotulo>Quando toma</Rotulo>
+      <Segmentado<Modo> rotulo="Quando toma" opcoes={MODOS} valor={f.modo} aoMudar={v => mudar({ modo: v })} />
+      {f.modo === 'w' ? (
+        <>
+          <View className="h-3" />
+          <Fichas rotulo="Dias da semana" opcoes={DIAS_FICHAS} valores={f.semana} aoTocar={d => mudar({ semana: alternar(f.semana, d) })} />
+          <Erro frase={erros.semana} />
+        </>
+      ) : f.modo === 'n' ? (
+        <>
+          <View className="h-3" />
+          <Fichas<number | 'x'>
+            rotulo="A cada quantos dias"
+            opcoes={[...CADA, ['x', 'Outro']]}
+            valor={cadaLivre ? 'x' : f.cada}
+            aoTocar={v => (v === 'x' ? setCadaLivre(true) : (setCadaLivre(false), mudar({ cada: v })))}
+          />
+          {cadaLivre ? (
+            <View className="mt-3">
+              <Campo rotulo="A cada quantos dias" value={f.cada ? String(f.cada) : ''} onChangeText={v => mudar({ cada: parseInt(v, 10) || 0 })} keyboardType="number-pad" placeholder="21" maxLength={2} autoFocus erro={erros.cada} />
+            </View>
+          ) : null}
+        </>
+      ) : null}
+
+      <View className="h-5" />
+      <Rotulo>Horários</Rotulo>
+      <Fichas rotulo="Atalhos de horário" opcoes={INTERVALOS} valor={null} aoTocar={intervalo} />
+      <View className="h-3" />
+      <Grupo nota={f.horarios.length > 1 ? 'Dose diferente num horário? Escreva só nele; vazio é a dose de sempre.' : undefined} junto>
+        {f.horarios.map((x, i) => (
+          <View key={i} className="flex-row items-center gap-2 py-1 pl-4 pr-1">
+            <View className="w-28">
+              <Campo
+                rotulo={`${i + 1}º horário`}
+                value={x.h}
+                onChangeText={v => mudarHorario(i, { h: lerHorario(v) && /^\d{1,2}:\d{2}$/.test(v) ? lerHorario(v)! : v })}
+                mascara="hora"
+                placeholder="08:00"
+              />
+            </View>
+            <View className="flex-1">
+              <Campo rotulo="Dose" value={x.d} onChangeText={v => mudarHorario(i, { d: v })} placeholder={f.dose.trim() || 'A de sempre'} maxLength={40} />
+            </View>
+            {f.horarios.length > 1 ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Tirar o horário ${x.h}`}
+                onPress={() => mudar({ horarios: f.horarios.filter((_, j) => j !== i) })}
+                className="min-h-toque min-w-toque items-center justify-center">
+                <Icone icone={X} tamanho={18} cor="muted-foreground" />
+              </Pressable>
+            ) : null}
           </View>
         ))}
-      </View>
-      {erros.horarios ? (
-        <Erro frase={erros.horarios} />
-      ) : f.vezes > 1 ? (
-        <Texto estilo="detalhe" tom="suave" className="-mt-1 mb-4 ml-2">
-          Mudou o primeiro? Os outros acompanham.
-        </Texto>
-      ) : null}
+        {f.horarios.length < MAX_HORARIOS ? (
+          <Linha icone={Plus} titulo="Outro horário" aoTocar={() => mudar({ horarios: [...f.horarios, { h: proximoHorario(f.horarios.map(y => y.h)), d: '' }] })} />
+        ) : null}
+      </Grupo>
+      <Erro frase={erros.horarios} />
+
       <Grupo>
         <Escolha
           titulo="Até quando"
           icone={CalendarRange}
           opcoes={opcoesDoPrazo}
-          valor={diasDoPrazo == null ? 'x' : String(diasDoPrazo)}
-          aoEscolher={v => (v !== 'x' && mudar({ ate: fimDoPrazo(f.inicio, Number(v)) }), setAberta(null))}
+          mostra={prazoLivre ? (prazoLivre.tipo === 'dias' ? 'Outro número de dias' : 'Até uma data') : naLista ? undefined : textoDoPrazo(f.ate, hoje)}
+          valor={valorDoPrazo}
+          aoEscolher={escolherPrazo}
           aberta={aberta === 'prazo'}
           aoAbrir={() => abrir('prazo')}
         />
       </Grupo>
-      {f.ate ? <Erro frase={erros.ate ?? null} /> : null}
+      {prazoLivre ? (
+        <View className="mt-3">
+          <Campo
+            rotulo={prazoLivre.tipo === 'dias' ? 'Quantos dias de tratamento' : 'Último dia'}
+            value={prazoLivre.texto}
+            onChangeText={escreverPrazo}
+            keyboardType="number-pad"
+            mascara={prazoLivre.tipo === 'data' ? 'data' : undefined}
+            placeholder={prazoLivre.tipo === 'dias' ? '21' : '25/12'}
+            maxLength={prazoLivre.tipo === 'dias' ? 3 : undefined}
+            autoFocus
+            dica={f.ate && !erros.ate ? `Último dia: ${diaFalado(f.ate, hoje)}, ${curto(f.ate)}` : undefined}
+            erro={erros.ate}
+          />
+        </View>
+      ) : (
+        <Erro frase={erros.ate} />
+      )}
+
       {/* o que nem todo remédio usa (projeto de UX, Gus 12/11) */}
+      <View className="h-3" />
       <MaisOpcoes
-        resumo={junto ? 'Começo, aviso e quem vê' : 'Começo e aviso'}
-        valor={[f.inicio !== hoje ? `Começa ${diaFalado(f.inicio, hoje)}` : '', f.aviso !== 0 ? `Aviso: ${textoDoAviso(f.aviso).toLowerCase()}` : '', junto && !f.soEu ? 'A casa vê' : ''].filter(Boolean).join(' · ') || undefined}>
+        resumo={junto ? 'Como tomar, começo, aviso e quem vê' : 'Como tomar, começo e aviso'}
+        valor={
+          [comoTexto, f.inicio !== hoje ? `Começa ${diaFalado(f.inicio, hoje)}` : '', f.aviso !== 0 ? `Aviso: ${textoDoAviso(f.aviso).toLowerCase()}` : '', junto && !f.soEu ? 'A casa vê' : '']
+            .filter(Boolean)
+            .join(' · ') || undefined
+        }
+        aberta={!!f.como}>
         <Grupo>
+          <Escolha
+            titulo="Como tomar"
+            icone={Utensils}
+            opcoes={COMO_TOMAR}
+            valor={f.como}
+            aoEscolher={v => (mudar({ como: v }), setAberta(null))}
+            aberta={aberta === 'como'}
+            aoAbrir={() => abrir('como')}
+          />
           <Escolha
             titulo="Começa"
             icone={CalendarClock}
             opcoes={[0, 1, 2].map(n => [somarDias(hoje, n), n ? `${diaFalado(somarDias(hoje, n), hoje)}, ${curto(somarDias(hoje, n))}` : 'Hoje'] as [string, string])}
             mostra={f.inicio === hoje ? 'Hoje' : `${diaFalado(f.inicio, hoje)}, ${curto(f.inicio)}`}
             valor={f.inicio}
-            aoEscolher={v => (mudar({ inicio: v, ate: diasDoPrazo ? fimDoPrazo(v, diasDoPrazo) : f.ate }), setAberta(null))}
+            aoEscolher={v => (mudar({ inicio: v, ate: f.ate ? fimDoPrazo(v, dias) : '' }), setAberta(null))}
             aberta={aberta === 'inicio'}
             aoAbrir={() => abrir('inicio')}
           />
@@ -173,15 +286,11 @@ function Form({ hs, aoFechar }: { hs: Tarefa[]; aoFechar: () => void }) {
             aviso(`${hs[0].title} excluído`, { desfazer: excluir(hs) });
           }}
         />
-      ) : null}
+      ) : (
+        <Texto estilo="detalhe" tom="suave" className="mt-3 px-2 text-center">
+          Cada horário aparece no Hoje e avisa na hora.
+        </Texto>
+      )}
     </Janela>
   );
 }
-
-/* o resumo do remédio numa frase (a nota da janela, o Ajuda): "8h, 16h e 0h, até 20/11" */
-export const resumoDoRemedio = (hs: Tarefa[], hoje = hojeStr()) => {
-  const hrs = hs.map(t => hora((t.due_time ?? '08:00').slice(0, 5)));
-  const lista = hrs.length > 1 ? `${hrs.slice(0, -1).join(', ')} e ${hrs.at(-1)}` : hrs[0];
-  const fim = hs[0]?.repeat_until ? String(hs[0].repeat_until).slice(0, 10) : '';
-  return `${lista}, ${textoDoPrazo(fim, hoje).toLowerCase()}`;
-};
