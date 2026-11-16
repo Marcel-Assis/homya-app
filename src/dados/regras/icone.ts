@@ -1,4 +1,4 @@
-/* Os ícones do app (Seu perfil › Aparência › Ícone do app). O Preto é o ícone padrão (app.json, id null); os outros são os do plugin
+/* Os ícones do app (Você › Aparência › Ícone do app). O Preto é o ícone padrão (app.json, id null); os outros são os do plugin
    expo-alternate-app-icons no app.json, desenhados por lojas/icones.py com o H da marca (nada dentro do H). O id é o nome nativo
    do ícone e tem que ser igual ao "name" do app.json. plus: no Grátis, com os planos ligados, abre o convite do Plus. */
 export type IconeApp = { id: string | null; nome: string; plus: boolean };

@@ -20,9 +20,8 @@ import {
   type LucideIcon,
 } from 'lucide-react-native';
 
-import { Atalhos, Grupo, LinhaChave, ListaOrdenar, useNovoLugar } from '@/components/ui';
+import { Atalhos, Grupo, LinhaChave, ListaOrdenar } from '@/components/ui';
 import { useDados } from '@/dados/dados';
-import { useDicas } from '@/dados/dicas';
 import { useJogo, useMural } from '@/dados/pontos';
 import { ATALHOS_DA_CASA, atalhoLigado, atalhosAVista, atalhosNaOrdem, atalhosQueExistem, chaveNaTela, comOrdemDosAtalhos, type ChaveDoAtalho } from '@/dados/regras/atalhosDaCasa';
 import { proximaFaxina, type CtxCasa } from '@/dados/regras/casa';
@@ -70,8 +69,6 @@ export function AtalhosDaCasa({ ctx, aoFaxina }: { ctx: CtxCasa; aoFaxina: () =>
   const M = useMural();
   const tela = useTela('casa');
   const router = useRouter();
-  const novoCompras = useNovoLugar('dicacompras');
-  const { marcar } = useDicas();
 
   const existem = atalhosQueExistem({ jogo, mural, liga });
   const aVista = atalhosAVista(tela.cfg, existem);
@@ -88,7 +85,6 @@ export function AtalhosDaCasa({ ctx, aoFaxina }: { ctx: CtxCasa; aoFaxina: () =>
   };
   const abrir = (k: ChaveDoAtalho) => {
     if (k === 'faxina') return aoFaxina();
-    if (k === 'compras' && novoCompras) marcar('dicacompras');
     router.navigate(ROTAS[k]!);
   };
 
@@ -96,6 +92,7 @@ export function AtalhosDaCasa({ ctx, aoFaxina }: { ctx: CtxCasa; aoFaxina: () =>
     <>
       <Atalhos
         rotulo="Atalhos da casa"
+        aVista={4}
         itens={aVista.map(k => ({ icone: ICONES[k], titulo: NOMES[k], valor: valores[k], aoTocar: () => abrir(k) }))}
         editar={{ rotulo: 'Editar atalhos da casa', aoTocar: () => router.push('/eu/personalizar/casa') }}
       />

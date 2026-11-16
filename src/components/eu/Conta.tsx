@@ -1,4 +1,4 @@
-/* Seu perfil › Sua conta: alterar a senha, a política de privacidade, os termos e excluir o cadastro (SHEETS.delacc do PWA). Excluir não tem volta, então
+/* Você › Sua conta: alterar a senha, a política de privacidade, os termos e excluir o cadastro (SHEETS.delacc do PWA). Excluir não tem volta, então
    pede para escrever EXCLUIR (o erro fica embaixo do campo) e diz antes o que some; a casa onde só tem você some junto. */
 import { useCallback, useState } from 'react';
 import { Platform, Share, View } from 'react-native';
@@ -62,7 +62,7 @@ export function JanelaExcluir({ aberta, aoFechar }: { aberta: boolean; aoFechar:
   ];
   return (
     <Janela aberta={aberta} titulo="Excluir cadastro" aoFechar={fechar}>
-      <Grupo rotulo="Isso não pode ser desfeito" nota="Se quiser guardar uma cópia, use antes “Baixar meus dados”, em Seu perfil › Sua conta.">
+      <Grupo rotulo="Isso não pode ser desfeito" nota="Se quiser guardar uma cópia, use antes “Baixar meus dados”, em Você › Sua conta.">
         <View className="gap-2 px-4 py-3">
           {itens.map(t => (
             <Texto key={t} estilo="detalhe">
@@ -84,7 +84,7 @@ export function JanelaExcluir({ aberta, aoFechar }: { aberta: boolean; aoFechar:
   );
 }
 
-/* Seu perfil › Sua conta › Alterar senha (SHEETS.changepw do PWA): só para quem entra com e-mail e senha. Precisa de internet:
+/* Você › Sua conta › Alterar senha (SHEETS.changepw do PWA): só para quem entra com e-mail e senha. Precisa de internet:
    a pessoa precisa ver que deu certo antes de esquecer a senha antiga */
 export function JanelaSenha({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
   const aviso = useAviso();

@@ -124,7 +124,7 @@ function Recompensas() {
   const E = gratis ? estadoDoExemplo() : estado;
   const item = (E?.catalogo ?? []).find(i => i.id === aberto) ?? null;
   return (
-    <Tela titulo="Recompensas" voltar={['Seu perfil', '/voce']}>
+    <Tela titulo="Recompensas" voltar={['Você', '/eu']}>
       {gratis && !trancado ? (
         <Vazio icone={Coins} titulo="As moedas são do Homya Plus" texto="No Plus, cada dia organizado vale moedas, que viram cupons e vales." />
       ) : gratis ? (

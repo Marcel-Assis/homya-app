@@ -1,8 +1,9 @@
 /* Fichas de um toque, em pílula (as sugestões, os dias da semana, o que pesou): uma escolha ou várias. A escolhida fica na cor do
    botão principal e diz "selecionado" ao leitor de tela. Sempre numa linha só, rolando para o lado de borda a borda (Gus 02/11:
    quebrando linha, a pílula que sobrava ficava sozinha embaixo e parecia quebrada); o segmentado fica para 2 a 4 opções fixas. */
+import { useState } from 'react';
 import { Pressable, ScrollView } from 'react-native';
-import { Plus, SlidersHorizontal, type LucideIcon } from 'lucide-react-native';
+import { Ellipsis, Plus, SlidersHorizontal, type LucideIcon } from 'lucide-react-native';
 
 import { cn } from '@/lib/cn';
 import { Icone } from './Icone';
@@ -106,10 +107,13 @@ export function FiltroFichas<T extends string>({
 /* Atalhos de uma linha (Gus 01/11: Análises ficava no fim do Dinheiro e a seção tinha linha demais): o que se abre de vez em
    quando vira uma ficha com ícone logo abaixo do resumo, em vez de uma linha de menu no fim. Rola para o lado se não couber.
    editar: a última ficha, "Editar", em cinza, abre a escolha de quais atalhos aparecem e em que ordem (Casa, Gus 01/11) */
-export function Atalhos({ itens, rotulo, editar }: { itens: { icone: LucideIcon; titulo: string; valor?: string; aoTocar: () => void }[]; rotulo: string; editar?: { aoTocar: () => void; rotulo: string } }) {
+export function Atalhos({ itens, rotulo, editar, aVista }: { itens: { icone: LucideIcon; titulo: string; valor?: string; aoTocar: () => void }[]; rotulo: string; aVista?: number; editar?: { aoTocar: () => void; rotulo: string } }) {
+  /* até aVista à vista e o resto atrás de "Mais" (Gus 16/11, lei de Hick: 4 atalhos e um Mais), que abre ali mesmo */
+  const [todos, setTodos] = useState(false);
+  const corta = aVista != null && !todos && itens.length > aVista + 1;
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel={rotulo} className="-mx-4 mb-6" contentContainerClassName="gap-2 px-4">
-      {itens.map(a => (
+      {(corta ? itens.slice(0, aVista) : itens).map(a => (
         <Pressable
           key={a.titulo}
           accessibilityRole="button"
@@ -127,7 +131,19 @@ export function Atalhos({ itens, rotulo, editar }: { itens: { icone: LucideIcon;
           ) : null}
         </Pressable>
       ))}
-      {editar ? (
+      {corta ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Mais ${itens.length - aVista!} atalhos`}
+          onPress={() => setTodos(true)}
+          className="min-h-toque flex-row items-center gap-1.5 rounded-full border border-border px-3 active:bg-accent">
+          <Icone icone={Ellipsis} tamanho={18} cor="destaque" />
+          <Texto estilo="detalhe" className="font-media">
+            Mais
+          </Texto>
+        </Pressable>
+      ) : null}
+      {editar && !corta ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={editar.rotulo}

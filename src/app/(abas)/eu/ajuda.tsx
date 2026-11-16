@@ -4,7 +4,7 @@ import { Tela } from '@/components/ui/Tela';
 
 export default function Pagina() {
   return (
-    <Tela titulo="Ajuda" voltar={['Seu perfil', '/voce']}>
+    <Tela titulo="Ajuda" voltar={['Você', '/eu']}>
       <Ajuda />
     </Tela>
   );

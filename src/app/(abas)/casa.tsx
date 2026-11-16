@@ -17,7 +17,7 @@ import { ResumoDaCasa } from '@/components/casa/ResumoDaCasa';
 import { MaisDaCasa } from '@/components/casa/Mais';
 import { PersonalizarTela } from '@/components/comum/Personalizar';
 import { LinhaEvento } from '@/components/casa/NaCasa';
-import { Capa, CartaoNovo, DicaUmaVez, Divisoria, Grupo, Icone, Linha, SetaQueGira, Texto } from '@/components/ui';
+import { Capa, CartaoNovo, Divisoria, Grupo, Icone, Linha, SetaQueGira, Texto } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
 import { useCasa } from '@/dados/casa';
 import { abrirConvite, useConvite } from '@/dados/convite';
@@ -94,10 +94,8 @@ export default function Casa() {
       {/* a capa é o resumo da Casa (Gus 02/11), como a do Pessoal: a casa no alto e quanto ela está em dia, com a liga ao lado.
           A liga só depois da primeira tarefa feita na casa (avaliação de iniciantes, 30/10): antes, "0 de 50" não diz nada */}
       <ResumoDaCasa ctx={ctx} nome={nome} comLiga={jogo && jogoComecou(ctx)} />
-      {/* as listas da casa primeiro: Compras e Tarefas não estão no menu, então ficam no alto da Casa, logo abaixo do
-          primeiro cartão (Gus 02/11), antes da liga e dos cômodos */}
-      <DicaUmaVez chave="dicacompras" so="veterano" texto="A lista de compras e as tarefas da casa agora moram aqui, na Casa." />
-      {/* os atalhos que a pessoa escolhe (Gus 01/11), Compras, Tarefas e Faxina por padrão; "Editar" no fim da fileira */}
+      {/* os atalhos que a pessoa escolhe (Gus 01/11), logo abaixo do primeiro cartão: Tarefas, Faxina e Quem mora por padrão (Gus 16/11:
+          Compras virou aba do menu); "Editar" no fim da fileira */}
       <AtalhosDaCasa ctx={ctx} aoFaxina={() => setFaxina(true)} />
       {comecar ? (
         <Capa rotulo="Comece por aqui" className="mb-6">

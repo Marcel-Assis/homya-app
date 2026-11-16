@@ -28,6 +28,7 @@ export function AtalhosEditaveis<K extends string>({ secao, existem, icones, val
   return (
     <Atalhos
       rotulo={titulo}
+      aVista={4}
       itens={aVista.map(k => ({ icone: icones[k], titulo: nomeDoAtalho(secao, k), valor: valores?.[k], aoTocar: () => aoTocar(k) }))}
       editar={{ rotulo: `Editar ${titulo.toLowerCase()}`, aoTocar: () => router.push(personalizar) }}
     />

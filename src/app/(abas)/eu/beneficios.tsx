@@ -32,7 +32,7 @@ export default function Beneficios() {
     />
   );
   return (
-    <Tela titulo="Benefícios" voltar={['Seu perfil', '/voce']}>
+    <Tela titulo="Benefícios" voltar={['Você', '/eu']}>
       {!admin ? (
         <Vazio icone={Gift} titulo="Só para o admin" texto="Esta página cadastra os benefícios das moedas do Plus." />
       ) : falhou ? (

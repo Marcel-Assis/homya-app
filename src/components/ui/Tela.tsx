@@ -1,5 +1,5 @@
 /* Tela de seção: no alto, uma linha pequena (data ou contexto) ou o voltar, o título grande e fino, como no brand book,
-   e o conteúdo com margem de 16 px. À direita da linha de cima, o sino e você, com a sua borda (ou o que a tela pede). Embaixo, espaço para o menu.
+   e o conteúdo com margem de 16 px. À direita da linha de cima, o sino (e, na aba Você, a engrenagem dos Ajustes) ou o que a tela pede. Embaixo, espaço para o menu.
    Também é a página dedicada (Gus, 25/10): com `voltar`, o toque recua uma página pelo caminho que a pessoa fez (o menu guarda o
    histórico) e só vai ao endereço de `voltar` quando a página abriu direto (um link, o aviso no celular); `aba` diz qual aba do
    menu fica acesa enquanto ela está aberta. */
@@ -32,7 +32,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AnuncioDaTela } from "@/components/Anuncio";
 import { SeloRede } from "@/components/SeloRede";
 import { Sino } from "@/components/Sino";
-import { VoceTopo } from "@/components/VoceTopo";
+import { AjustesTopo } from "@/components/AjustesTopo";
 import {
   chavesDo,
   chegouVoltando,
@@ -58,6 +58,8 @@ type Props = {
   direita?: ReactNode;
   /* o ? no alto, que reabre o Como funciona da seção (Gus 02/11) */
   ajuda?: () => void;
+  /* a engrenagem dos Ajustes ao lado do sino (só a aba Você, Gus 16/11) */
+  ajustes?: boolean;
   voltar?: [string, Href];
   /* a aba onde a página mora (fica acesa no menu); sem ela, vale a lista DENTRO do MenuBrilho */
   aba?: AbaDoMenu;
@@ -79,6 +81,7 @@ export function Tela({
   cabecalho,
   direita,
   ajuda,
+  ajustes,
   voltar,
   aba,
   children,
@@ -106,7 +109,7 @@ export function Tela({
     transform: [{ translateY: -Math.max(0, y.value) }],
   }));
   /* a barra fina do alto (curadoria de espaço, Gus 01/11), como no iPhone: o título grande sobe com a tela e, no lugar dele, uma
-     barra de 44 pt com o nome no centro (o toque volta ao alto); nas abas, o sino e você à direita; nas páginas, o voltar */
+     barra de 44 pt com o nome no centro (o toque volta ao alto); nas abas, o sino à direita; nas páginas, o voltar */
   const [barra, setBarra] = useState(false);
   const barraVisivel = useAnimatedStyle(() => ({
     opacity: interpolate(y.value, [56, 84], [0, 1], Extrapolation.CLAMP),
@@ -199,7 +202,7 @@ export function Tela({
               {contexto ?? ""}
             </Texto>
           )}
-          {/* na página dedicada, à direita uma ação só (Editar) ou nada; o sino e você ficam nas abas */}
+          {/* na página dedicada, à direita uma ação só (Editar) ou nada; o sino fica nas abas */}
           {direita ??
             (voltar ? (
               ajuda ? <BotaoComoFunciona onPress={ajuda} /> : null
@@ -207,7 +210,7 @@ export function Tela({
               <View className="flex-row items-center gap-2">
                 {ajuda ? <BotaoComoFunciona onPress={ajuda} /> : null}
                 <Sino />
-                <VoceTopo />
+                {ajustes ? <AjustesTopo /> : null}
               </View>
             ))}
         </View>
@@ -286,7 +289,7 @@ export function Tela({
                   <View className="flex-row items-center gap-1">
                     {ajuda ? <BotaoComoFunciona onPress={ajuda} /> : null}
                     <Sino />
-                    <VoceTopo />
+                    {ajustes ? <AjustesTopo /> : null}
                   </View>
                 ))}
             </View>

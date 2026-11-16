@@ -1,7 +1,7 @@
 /* O vídeo premiado (Gus, 01/11: "coloca como premiação assistir vídeos de anúncio, pro usuário ganhar personalização de perfil e
    de casa"; "a premiação dos presentes por pontos ficaria só no Plus e pro usuário conseguir encher a barrinha do presente só
    assistindo vídeo"). A pessoa escolhe assistir; nunca abre sozinho e nunca dá pontos (os pontos são da casa e da liga):
-   - Seu perfil › Bordas, a surpresa do dia: no Plus, a barra enche com o uso do app, como antes (os pontos da surpresa); no
+   - Você › Bordas, a surpresa do dia: no Plus, a barra enche com o uso do app, como antes (os pontos da surpresa); no
      Grátis, só com vídeos (VIDEOS_DA_SURPRESA por dia abrem a surpresa; uma por dia, como no Plus);
    - Editar casa › Borda: a surpresa da casa, que enche com os vídeos dos moradores (um por pessoa por dia) e dá uma borda da
      casa que só sai ali (MOLDURAS_DO_VIDEO). As bordas da liga, do pódio e da harmonia continuam só pelo jogo.

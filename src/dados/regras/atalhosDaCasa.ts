@@ -21,11 +21,13 @@ export type ChaveDoAtalho =
   | 'historico'
   | 'gastos';
 
-/* [chave, nome, ligado por padrão], na ordem padrão. Os três primeiros são os que o Gus aprovou; o resto a pessoa acrescenta */
+/* [chave, nome, ligado por padrão], na ordem padrão. Tarefas, Faxina e Quem mora à vista (Gus 16/11: Compras virou aba do menu e
+   saiu do padrão daqui); o resto a pessoa acrescenta */
 export const ATALHOS_DA_CASA: [ChaveDoAtalho, string, boolean][] = [
-  ['compras', 'Compras', true],
   ['tarefas', 'Tarefas', true],
   ['faxina', 'Faxina', true],
+  ['moradores', 'Quem mora', true],
+  ['compras', 'Compras', false],
   ['notas', 'Anotações', false],
   ['mural', 'Mural', false],
   ['filmes', 'Para assistir', false],
@@ -33,7 +35,6 @@ export const ATALHOS_DA_CASA: [ChaveDoAtalho, string, boolean][] = [
   ['liga', 'Liga', false],
   ['quemfez', 'Quem fez o quê', false],
   ['atividade', 'Na casa', false],
-  ['moradores', 'Quem mora', false],
   ['mercado', 'Mercado da casa', false],
   ['historico', 'Histórico de compras', false],
   ['gastos', 'Gastos', false],
