@@ -118,33 +118,30 @@ function SecaoLiga({ ir, aoAbrirCasa }: { ir: () => void; aoAbrirCasa: (id: stri
 /* a casa no grupo; a de fora abre o detalhe (só o que ela mostra no ranking) */
 function LinhaDaCasa({ r, aoTocar, parado }: { r: CasaNaLiga; aoTocar?: () => void; parado?: boolean }) {
   const titulo = nomeDoTitulo(r.title);
+  /* (Gus 16/11: "aproveitar melhor o espaço") a posição vira um selo embaixo da coroa e os pontos vão para a linha de baixo,
+     antes do título: o nome fica com a largura da linha e cabe inteiro, quebrando a linha quando for longo (até 30 letras) */
   const conteudo = (
     <>
-      <Texto estilo="detalhe" tom="suave" className="w-7 text-right">{`${r.pos}º`}</Texto>
-      {/* a casa na coroa de louros da liga dela, no lugar do escudo ao lado (Gus 16/11); a borda gira como no Editar casa
-          (Gus 16/11: "na liga não mexe as bordas"); na lista inteira, só a da sua casa */}
-      <NaCoroa liga={r.lg ?? 0} tamanho={64}>
+      {/* a casa na coroa de louros da liga dela (Gus 16/11); a borda gira como no Editar casa (Gus 16/11: "na liga não mexe
+          as bordas"); na lista inteira, só a da sua casa */}
+      <NaCoroa liga={r.lg ?? 0} tamanho={64} selo={`${r.pos}º`}>
         <AvatarCasa avatar={r.avatar} moldura={r.frame} tamanho={34} parado={parado && !r.me} />
       </NaCoroa>
-      {/* o título da casa embaixo do nome (Gus 16/11: "nem aparece os títulos") */}
-      <View className="flex-1">
-        {/* a sua casa já se marca pela cor e pelo leitor de tela; o "(sua casa)" cortava o nome */}
+      <View className="flex-1 gap-0.5">
+        {/* a sua casa se marca pela cor e pelo leitor de tela */}
         <Texto className={r.me ? 'font-semi' : undefined} tom={r.me ? 'destaque' : 'normal'}>
           {r.name}
         </Texto>
-        {/* o nome (até 30 letras) e o título sempre inteiros, quebrando a linha (Gus 16/11: "os nomes estão entrando com reticências"; "os títulos estão ficando incompletos com reticências") */}
-        {titulo ? (
-          <Texto estilo="detalhe" tom="suave">
-            {titulo}
-          </Texto>
-        ) : null}
+        {/* os pontos e o título da casa (Gus 16/11: "nem aparece os títulos"), inteiros */}
+        <Texto estilo="detalhe" tom="suave">
+          {titulo ? `${r.pts} pts · ${titulo}` : `${r.pts} pts`}
+        </Texto>
       </View>
-      <Texto estilo="detalhe" tom="suave">{`${r.pts} pts`}</Texto>
       {aoTocar ? <Icone icone={ChevronRight} cor="muted-foreground" tamanho={18} /> : null}
     </>
   );
   const rotulo = `${r.pos}º, ${r.name}${r.me ? ', a sua casa' : ''}${titulo ? `, ${titulo}` : ''}, Liga ${nomeDaLiga(r.lg ?? 0)}, ${r.pts} pontos`;
-  const cls = 'min-h-toque flex-row items-center gap-2 px-4 py-2';
+  const cls = 'min-h-toque flex-row items-center gap-3 px-4 py-2';
   if (!aoTocar)
     return (
       <View className={cls} accessible accessibilityLabel={rotulo}>

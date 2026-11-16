@@ -7,7 +7,7 @@ import { View } from 'react-native';
 import Svg, { G, Path, Polygon } from 'react-native-svg';
 import { Check, Lock } from 'lucide-react-native';
 
-import { Icone } from '@/components/ui';
+import { Icone, Texto } from '@/components/ui';
 import { corDaLiga, LIGA_TOPO } from '@/dados/regras/ligas';
 import { useTema } from '@/tema/TemaProvider';
 
@@ -109,7 +109,7 @@ export function Escudo({ liga, estado = 'atual', tamanho = 34 }: { liga: number;
 /* a casa dentro da coroa de louros da liga dela (Gus 16/11, no ranking): a coroa inteira em tom claro e as folhas na cor da liga
    até onde ela chegou, como no brasão; no lugar do cristal, o avatar da casa (com a borda dela) */
 const RAIO_DA_CASA = 21;
-export function NaCoroa({ liga, tamanho, children }: { liga: number; tamanho: number; children: ReactElement }) {
+export function NaCoroa({ liga, tamanho, selo, children }: { liga: number; tamanho: number; selo?: string; children: ReactElement }) {
   const { cores } = useTema();
   const cor = cores[corDaLiga(liga)];
   return (
@@ -122,6 +122,14 @@ export function NaCoroa({ liga, tamanho, children }: { liga: number; tamanho: nu
         </Svg>
       </View>
       {children}
+      {/* o selo embaixo, onde os ramos se encontram, como a fita de uma medalha (a posição no ranking) */}
+      {selo ? (
+        <View className="absolute -bottom-1 self-center rounded-full border border-border bg-card px-1.5" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+          <Texto estilo="detalhe" className="font-semi">
+            {selo}
+          </Texto>
+        </View>
+      ) : null}
     </View>
   );
 }
