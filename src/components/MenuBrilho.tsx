@@ -1,4 +1,4 @@
-/* O menu de baixo, versão "Brilho" (escolha do Gus, 21/10). Desde 16/11 (Gus, opção A da proposta de menus): Hoje · Compras · Dinheiro · Casa · Você,
+/* O menu de baixo, versão "Brilho" (escolha do Gus, 21/10). Desde 16/11 (Gus): Hoje · Pessoal · Casa · Compras · Dinheiro,
    como no iFood e no YouTube: o começo na primeira aba (lei de Jakob e efeito de posição serial); a sua foto mora no alto, ao lado do sino (Gus 16/11: as 5 abas com ícone, coesas). Dinheiro, de ponta a ponta,
    com fundo de vidro e linha fina em cima. Toda aba tem ícone e nome (Nielsen: reconhecer, não lembrar); a aberta ganha
    o ícone cheio com o degradê, o nome em branco e uma linha de degradê embaixo, então não depende só da cor.
@@ -26,8 +26,9 @@ import { irAoTopoDaAba, useMaisEscondido } from '@/components/ui/rolagem';
 export const ALTURA_MENU = 70;
 
 /* Gus 13/11: Metas saiu do app e a Rotina ficou no lugar dela; 16/11: a Rotina vira opção do Hoje e Compras ganha a aba dela (a lista que se abre com pressa, no mercado);
-   16/11 (proposta de menus, opção A): o Hoje na primeira aba, Compras e Dinheiro perto do polegar e Pessoal na última; o Seu perfil abre pela foto do alto */
-const ORDEM = ['index', 'compras', 'dinheiro', 'casa', 'eu'];
+   16/11 (Gus): Hoje · Pessoal · Casa · Compras · Dinheiro, na ordem do uso (Hoje, Pessoal e Casa são as mais abertas) e do seu para o da casa;
+   o Seu perfil abre pela foto do alto */
+const ORDEM = ['index', 'eu', 'casa', 'compras', 'dinheiro'];
 /* ícones de traço do Lucide (Gus, 12/11: o visual da Rotina flexível no app todo, no lugar dos cheios do H): a aba aberta na cor de destaque */
 const ICONE: Record<string, LucideIcon> = {
   index: CalendarDays,
