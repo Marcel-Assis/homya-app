@@ -2,7 +2,7 @@
    http://localhost:8099), com conclusões a mais para cada regra dos pontos válidos (o mesmo nome 3 vezes no dia, rápidas demais,
    mais de 60 pts num dia, "só eu", tarefa apagada, ida ao mercado): para cada uma das últimas 8 semanas, o weekStats, o goalOf,
    o autoGoalFor e o balanceOf do próprio PWA (js/house.js); para cada cômodo, o roomFill e o roomLast (js/agenda.js). */
-import { emDia, equilibrio, infoDe, metaAutomatica, metaDa, placar, semana, ultimaVez, type CtxCasa } from '../src/dados/regras/casa';
+import { comodosDaTarefa, emDia, equilibrio, infoDe, metaAutomatica, metaDa, placar, semana, ultimaVez, type CtxCasa } from '../src/dados/regras/casa';
 import { somarDias } from '../src/lib/datas';
 import pwa from './dados/casa-pwa.json';
 
@@ -56,8 +56,17 @@ describe('cada cômodo: quanto está em dia e quando foi cuidado, igual ao PWA',
       const c = ctx(),
         f = emDia(c, r.id),
         u = ultimaVez(c, r.id);
-      expect(f && { p: f.p, ok: f.ok, bad: f.ruim }).toEqual(r.fill);
+      /* o app novo não mede o cômodo sem tarefas abertas (Gus 16/11: a Cozinha sem tarefa aparecia "100% em dia"); o PWA media */
+      const temTarefa = c.tarefas.some(t => t.status === 'open' && comodosDaTarefa(t).includes(r.id));
+      expect(f && { p: f.p, ok: f.ok, bad: f.ruim }).toEqual(temTarefa ? r.fill : null);
       expect(u && { n: u.n, late: u.atrasado, txt: u.texto }).toEqual(r.last);
     });
   }
+});
+
+test('o cômodo sem tarefas abertas não aparece "em dia", mesmo com o feito no mês', () => {
+  const c = ctx();
+  expect(emDia(c, 'cozinha')).toBeNull();
+  const comTarefa = { ...c, tarefas: [...c.tarefas, { ...c.tarefas[5], id: 'nova', opts: { c: 'cozinha' } }] } as CtxCasa;
+  expect(emDia(comTarefa, 'cozinha')?.p).toBeCloseTo(pwa.comodos[0].fill!.p);
 });

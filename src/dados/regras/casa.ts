@@ -270,8 +270,10 @@ export function comodosDaFeita(c: CtxCasa, f: Feita) {
   return t ? comodosDaTarefa(t) : [];
 }
 /* quanto o cômodo está em dia (v128): enche com as tarefas dele feitas no prazo (últimos 30 dias) e esvazia com as feitas com
-   atraso e as atrasadas agora. O que é pessoal não entra. null: ainda nada para medir */
+   atraso e as atrasadas agora. O que é pessoal não entra. null: ainda nada para medir, ou o cômodo sem tarefas abertas
+   (Gus 16/11: a Cozinha sem tarefa nenhuma aparecia "100% em dia" só porque uma tarefa de uma vez dela foi feita no mês) */
 export function emDia(c: CtxCasa, id: string) {
+  if (!c.tarefas.some(t => !t.private && t.status === 'open' && comodosDaTarefa(t).includes(id))) return null;
   const de = somarDias(c.hoje, -30);
   const cs = c.conclusoes.filter(x => !x.private && diaLocal(x.completed_at) >= de && comodosDaFeita(c, x).includes(id));
   const atrasadas = c.tarefas.filter(t => !t.private && t.status === 'open' && comodosDaTarefa(t).includes(id) && t.due_date < c.hoje && !ehBloco(t, c.tarefas)).length;
