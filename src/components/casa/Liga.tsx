@@ -17,7 +17,7 @@ import { contagem, dicaDaLiga, fraseDaLiga, listaCurta, nomeDaLiga, ptsDoMes, tr
 import { bordaDeFora, nivelDe } from '@/dados/regras/perfil';
 import { curto } from '@/lib/datas';
 import { AvatarCasa } from './AvatarCasa';
-import { Escudo } from './Escudo';
+import { Escudo, NaCoroa } from './Escudo';
 
 function Nota({ children }: { children: string }) {
   return (
@@ -121,9 +121,11 @@ function LinhaDaCasa({ r, aoTocar, parado }: { r: CasaNaLiga; aoTocar?: () => vo
   const conteudo = (
     <>
       <Texto estilo="detalhe" tom="suave" className="w-7 text-right">{`${r.pos}º`}</Texto>
-      <Escudo liga={r.lg ?? 0} tamanho={22} />
-      {/* a borda gira como no Editar casa (Gus 16/11: "na liga não mexe as bordas"); na lista inteira, só a da sua casa */}
-      <AvatarCasa avatar={r.avatar} moldura={r.frame} tamanho={28} parado={parado && !r.me} />
+      {/* a casa na coroa de louros da liga dela, no lugar do escudo ao lado (Gus 16/11); a borda gira como no Editar casa
+          (Gus 16/11: "na liga não mexe as bordas"); na lista inteira, só a da sua casa */}
+      <NaCoroa liga={r.lg ?? 0} tamanho={54}>
+        <AvatarCasa avatar={r.avatar} moldura={r.frame} tamanho={28} parado={parado && !r.me} />
+      </NaCoroa>
       {/* o título da casa embaixo do nome (Gus 16/11: "nem aparece os títulos") */}
       <View className="flex-1">
         {/* a sua casa já se marca pela cor e pelo leitor de tela; o "(sua casa)" cortava o nome */}

@@ -105,3 +105,21 @@ export function Escudo({ liga, estado = 'atual', tamanho = 34 }: { liga: number;
     </View>
   );
 }
+
+/* a casa dentro da coroa de louros da liga dela (Gus 16/11, no ranking): a coroa inteira em tom claro e as folhas na cor da liga
+   até onde ela chegou, como no brasão; no lugar do cristal, o avatar da casa (com a borda dela) */
+export function NaCoroa({ liga, tamanho, children }: { liga: number; tamanho: number; children: ReactElement }) {
+  const { cores } = useTema();
+  const cor = cores[corDaLiga(liga)];
+  return (
+    <View style={{ width: tamanho, height: tamanho }} className="items-center justify-center">
+      <View className="absolute inset-0" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        <Svg width={tamanho} height={tamanho} viewBox="0 0 48 48">
+          <Louros cor={cor} fim={ATE} opacidade={0.28} />
+          <Louros cor={cor} fim={fimDaCoroa(liga)} opacidade={1} />
+        </Svg>
+      </View>
+      {children}
+    </View>
+  );
+}
