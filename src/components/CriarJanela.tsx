@@ -1,16 +1,17 @@
 /* Criar (o + do menu, em qualquer tela). Gus 16/11: sem o campo de escrever; só as opções prontas, e cada uma abre a janela ou a
    página dela, com as opções de criar ali. Para não ser muita decisão, ficam à vista só as 4 que mais servem na criação rápida da
    seção onde a pessoa está (PRIMEIRO_DA_SECAO); o resto mora em Mais opções, recolhido, como nas janelas (MaisOpcoes). */
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, View } from 'react-native';
 import Animated, { SlideInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CalendarClock, CalendarDays, CircleCheck, ClipboardList, Dumbbell, FileText, Fuel, GraduationCap, Pill, PiggyBank, Plus, Receipt, Repeat, Salad, ShoppingCart, StickyNote, X, type LucideIcon } from 'lucide-react-native';
 
 import { JanelasDoCriar, useIrPara, useMostrar } from '@/components/Criar';
-import { Apertavel, Icone, MaisOpcoes, MOV, Texto } from '@/components/ui';
-import { GRUPOS_CRIAR, gruposDaSecao, type Destino, type OpcaoCriar, type SecaoCriar } from '@/dados/regras/busca';
+import { Apertavel, Divisoria, Icone, MaisOpcoes, MOV, Texto } from '@/components/ui';
+import { GRUPOS_CRIAR, gruposDaSecao, sugeridas, type Destino, type OpcaoCriar, type SecaoCriar } from '@/dados/regras/busca';
 import { cn } from '@/lib/cn';
+import { gravar, ler } from '@/lib/guardado';
 import { useTema } from '@/tema/TemaProvider';
 
 /* abrir(secao?): a seção escolhe as 4 à vista (Gus, 01/11); criar(id): abre direto a janela ou a página de uma opção
@@ -62,19 +63,38 @@ function Fileiras({ os, aoIr, grande }: { os: OpcaoCriar[]; aoIr: (d: Destino) =
   );
 }
 
+/* quantas vezes cada opção foi aberta pelo + neste aparelho: é o que põe as sugeridas na ordem */
+const USOS = 'homya-criar-usos';
 function JanelaCriar({ aoIr, secao }: { aoIr: (d: Destino) => void; secao?: SecaoCriar }) {
   const mostrar = useMostrar();
-  const [primeiro, ...resto] = gruposDaSecao(secao).map(g => ({ ...g, opcoes: g.opcoes.filter(mostrar) }));
-  const mais = resto.flatMap(g => g.opcoes);
+  const [usos, setUsos] = useState<Record<string, number>>({});
+  useEffect(() => {
+    void ler<Record<string, number>>(USOS, {}).then(setUsos);
+  }, []);
+  const [primeiro] = gruposDaSecao(secao).map(g => ({ ...g, opcoes: g.opcoes.filter(mostrar) }));
+  const sug = sugeridas(secao, usos, mostrar);
+  const vistas = new Set([...primeiro.opcoes, ...sug].map(o => o.id));
+  const mais = GRUPOS_CRIAR.flatMap(g => g.opcoes).filter(o => mostrar(o) && !vistas.has(o.id));
+  const abrir = (d: Destino) => {
+    const o = GRUPOS_CRIAR.flatMap(g => g.opcoes).find(x => x.ir === d);
+    if (o) void gravar(USOS, { ...usos, [o.id]: (usos[o.id] ?? 0) + 1 });
+    aoIr(d);
+  };
   return (
     <>
       <View className="mb-6">
-        <Fileiras os={primeiro.opcoes} aoIr={aoIr} grande />
+        <Fileiras os={primeiro.opcoes} aoIr={abrir} grande />
       </View>
+      {sug.length ? (
+        <View className="mb-6">
+          <Divisoria titulo="Sugeridas para você" />
+          <Fileiras os={sug} aoIr={abrir} />
+        </View>
+      ) : null}
       {mais.length ? (
-        <MaisOpcoes resumo={mais.map(o => o.titulo).slice(0, 4).join(', ') + '…'}>
+        <MaisOpcoes resumo={mais.map(o => o.titulo).slice(0, 4).join(', ') + (mais.length > 4 ? '…' : '')}>
           <View className="mb-4">
-            <Fileiras os={mais} aoIr={aoIr} />
+            <Fileiras os={mais} aoIr={abrir} />
           </View>
         </MaisOpcoes>
       ) : null}

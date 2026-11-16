@@ -182,6 +182,18 @@ export function gruposDaSecao(secao: SecaoCriar = 'hoje') {
   const resto = GRUPOS_CRIAR.map(g => ({ ...g, opcoes: g.opcoes.filter(o => !P.ids.includes(o.id)) })).filter(g => g.opcoes.length);
   return [primeiro, ...resto];
 }
+/* as sugeridas do Criar (Gus 16/11: "mais opções rápidas recomendadas além das 4"): até 4 que não estão entre as da seção, primeiro
+   as que a pessoa mais abre pelo + neste aparelho (usos), depois uma ordem fixa do que mais serve a quem está começando */
+export const ORDEM_SUGERIDAS = ['compromisso', 'habito', 'conta', 'remedio', 'gasto', 'compra', 'tarefa', 'notas', 'abastecer', 'treino', 'projeto', 'juntar', 'dieta', 'estudo', 'rotina'];
+export function sugeridas(secao: SecaoCriar = 'hoje', usos: Record<string, number> = {}, mostrar: (o: OpcaoCriar) => boolean = () => true, n = 4): OpcaoCriar[] {
+  const fora = new Set(PRIMEIRO_DA_SECAO[secao].ids);
+  const todas = GRUPOS_CRIAR.flatMap(g => g.opcoes).filter(o => !fora.has(o.id) && mostrar(o));
+  const pos = (id: string) => {
+    const i = ORDEM_SUGERIDAS.indexOf(id);
+    return i < 0 ? 99 : i;
+  };
+  return [...todas].sort((a, b) => (usos[b.id] ?? 0) - (usos[a.id] ?? 0) || pos(a.id) - pos(b.id)).slice(0, n);
+}
 /* a aba do menu (a rota) → a seção do Criar */
 export const secaoDaAba = (aba?: string | null): SecaoCriar => (aba === 'eu' || aba === 'rotina' || aba === 'casa' || aba === 'dinheiro' ? aba : 'hoje');
 
