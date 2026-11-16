@@ -23,7 +23,7 @@ export const FRASE_HABITOS = 'Você chegou ao limite de hábitos do Grátis. O q
    liberado para todos (planoNoAparelho), e o endereço aberto direto ou pela busca volta para o Seu perfil */
 export function SoComPlanos({ children }: { children: ReactNode }) {
   const { ligados } = usePerfil();
-  return ligados ? <>{children}</> : <Redirect href="/eu" />;
+  return ligados ? <>{children}</> : <Redirect href="/voce" />;
 }
 
 /* gratis: no Grátis com os planos ligados (mais de uma casa, bordas); graficos: os gráficos e as análises estão trancados;

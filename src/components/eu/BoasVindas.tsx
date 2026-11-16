@@ -229,7 +229,7 @@ export function BoasVindas() {
     );
   } else if (passo === 'apelido') {
     pergunta = 'Como quer ser chamado(a)?';
-    sub = caminho === 'entrar' ? 'É assim que a casa vai ver você.' : 'Dá para trocar o nome e a foto depois, na aba Você.';
+    sub = caminho === 'entrar' ? 'É assim que a casa vai ver você.' : 'Dá para trocar o nome e a foto depois, na sua foto, no alto.';
     corpo = (
       <Campo
         rotulo="Seu apelido"
@@ -330,7 +330,7 @@ export function BoasVindas() {
               key={h}
               rotulo={h}
               nota={
-                [L.some(l => l[0] === 'game') ? NOTA_PONTOS : '', j === todos.length - 1 ? 'Nada fica escondido: tudo continua no menu, e Você › Ajustes muda depois.' : '']
+                [L.some(l => l[0] === 'game') ? NOTA_PONTOS : '', j === todos.length - 1 ? 'Nada fica escondido: tudo continua no menu, e Seu perfil › Ajustes muda depois.' : '']
                   .filter(Boolean)
                   .join(' ') || undefined
               }>

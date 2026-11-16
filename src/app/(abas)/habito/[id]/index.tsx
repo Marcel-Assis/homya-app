@@ -94,7 +94,7 @@ function PaginaHabito() {
         <Texto estilo="rotulo" className="text-capa-texto opacity-75">
           {(P.anel && g.kind === 'fast') || g.kind === 'cycle' || g.kind === 'number' ? 'Agora' : g.kind === 'quit' ? 'Até agora' : per === 'day' ? 'Hoje' : per === 'month' ? 'Este mês' : 'Esta semana'}
         </Texto>
-        <Texto estilo="tituloGrande" className="mt-2 text-capa-texto">
+        <Texto estilo="numero" className="mt-2 text-capa-texto">
           {capa.de ? `${P.val} de ${capa.de}` : String(P.val)}
         </Texto>
         <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">

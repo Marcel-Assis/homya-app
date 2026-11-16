@@ -220,7 +220,7 @@ export function MontarMes({ aberta, mes, aoFechar, aoSalvo }: { aberta: boolean;
       <>
         {R.sobra != null ? (
           <Capa rotulo="Deve sobrar por mês" className="mb-6">
-            <Texto estilo="tituloGrande" className="-mt-1 text-capa-texto">
+            <Texto estilo="numero" className="-mt-1 text-capa-texto">
               {reais(R.sobra)}
             </Texto>
             <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">

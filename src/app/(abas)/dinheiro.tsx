@@ -348,7 +348,7 @@ export default function Dinheiro() {
         {/* 1. O número que decide */}
         <Capa className="mb-2.5" rotulo={capa.rotulo}>
           {capa.numero ? (
-            <Texto estilo="tituloGrande" className="-mt-1 text-capa-texto" accessibilityLiveRegion="polite">
+            <Texto estilo="numero" className="-mt-1 text-capa-texto" accessibilityLiveRegion="polite">
               {capa.numero}
             </Texto>
           ) : null}

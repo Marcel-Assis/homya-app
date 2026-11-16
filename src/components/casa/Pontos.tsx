@@ -369,7 +369,7 @@ function PaginaSequencia() {
       <Capa className="mb-6">
         <View className="flex-row items-center gap-3">
           <Icone icone={Flame} cor="capa-texto" tamanho={28} />
-          <Texto estilo="tituloGrande" className="text-capa-texto">
+          <Texto estilo="numero" className="text-capa-texto">
             {String(seq.n)}
           </Texto>
         </View>
@@ -598,7 +598,7 @@ function PaginaSemana() {
     <>
       <Capa className="mb-6">
         <Texto estilo="rotulo" className="text-capa-texto opacity-80">{`Semana de ${curto(s.ls)}`}</Texto>
-        <Texto estilo="tituloGrande" className="mt-1 text-capa-texto">{`${s.total} pts`}</Texto>
+        <Texto estilo="numero" className="mt-1 text-capa-texto">{`${s.total} pts`}</Texto>
         <Texto estilo="detalhe" className="mb-3 text-capa-texto opacity-80">
           {s.batida ? `Desafio de ${s.meta} cumprido!` : `de ${s.meta} do desafio · ${s.n} ${s.n === 1 ? 'tarefa' : 'tarefas'}`}
         </Texto>

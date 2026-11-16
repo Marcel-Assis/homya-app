@@ -1,4 +1,4 @@
-/* Você › Benefícios (só admin, Gus 01/11: "conseguimos cadastrar esses benefícios facilmente?"): o catálogo das moedas
+/* Seu perfil › Benefícios (só admin, Gus 01/11: "conseguimos cadastrar esses benefícios facilmente?"): o catálogo das moedas
    do Plus visto pelo admin. Cada item tem nome, tipo, preço em moedas, estoque do mês (opcional) e, para cupom e vale, os
    códigos que o parceiro mandou, colados um por linha. O banco (v171: coin_admin_list, coin_admin_save, coin_admin_codes)
    confere tudo de novo e só deixa quem está em app_admins. */

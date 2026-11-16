@@ -1,6 +1,6 @@
 /* Minhas listas (Gus 31/10): as listas de compras só suas (Quem vê: Só eu), no Eu, como as Minhas anotações. São as mesmas
    outras listas de Compras (shop_others com private), que continuam lá com o cadeado; a lista nova daqui já vem em Só eu.
-   O mercado da casa fica em Casa › Compras: o carrinho, a verba e o histórico são de todos. */
+   O mercado da casa fica em Compras: o carrinho, a verba e o histórico são de todos. */
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { Plus, ShoppingBag } from 'lucide-react-native';
@@ -23,7 +23,7 @@ export default function MinhasListas() {
       {listas.length ? (
         <Grupo
           rotulo="Só você vê"
-          nota={sozinho ? 'Se alguém entrar na sua casa, estas listas continuam só suas.' : 'Ninguém da casa vê estas listas. Elas também aparecem em Casa › Compras, com o cadeado.'}>
+          nota={sozinho ? 'Se alguém entrar na sua casa, estas listas continuam só suas.' : 'Ninguém da casa vê estas listas. Elas também aparecem em Compras, com o cadeado.'}>
           {listas.map(l => (
             <Linha key={l.lista} titulo={l.lista} icone={ShoppingBag} valor={l.falta ? `${l.falta} para comprar` : 'Tudo comprado'} aoTocar={() => abrir(l.lista)} />
           ))}

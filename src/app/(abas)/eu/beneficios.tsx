@@ -32,7 +32,7 @@ export default function Beneficios() {
     />
   );
   return (
-    <Tela titulo="Benefícios" voltar={['Você', '/eu']}>
+    <Tela titulo="Benefícios" voltar={['Seu perfil', '/voce']}>
       {!admin ? (
         <Vazio icone={Gift} titulo="Só para o admin" texto="Esta página cadastra os benefícios das moedas do Plus." />
       ) : falhou ? (
@@ -41,7 +41,7 @@ export default function Beneficios() {
         <>
           <Capa rotulo="Em Recompensas" className="mb-6">
             <View className="flex-row items-baseline gap-2">
-              <Texto estilo="tituloGrande">{ligados.length}</Texto>
+              <Texto estilo="numero">{ligados.length}</Texto>
               <Texto tom="suave">{ligados.length === 1 ? 'benefício' : 'benefícios'}</Texto>
             </View>
             <Texto estilo="detalhe" tom="suave" className="mt-1">

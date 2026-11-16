@@ -33,7 +33,7 @@ function Conteudo({ E, aoAbrir }: { E: EstadoDasMoedas; aoAbrir: (id: string) =>
     <>
       <Capa rotulo="Suas moedas" className="mb-6">
         <View className="flex-row items-baseline gap-2">
-          <Texto estilo="tituloGrande">{milhar(E.saldo)}</Texto>
+          <Texto estilo="numero">{milhar(E.saldo)}</Texto>
           <Texto tom="suave">moedas</Texto>
         </View>
         <Texto estilo="detalhe" tom="suave" className="mb-4 mt-1">
@@ -124,7 +124,7 @@ function Recompensas() {
   const E = gratis ? estadoDoExemplo() : estado;
   const item = (E?.catalogo ?? []).find(i => i.id === aberto) ?? null;
   return (
-    <Tela titulo="Recompensas" voltar={['Você', '/eu']}>
+    <Tela titulo="Recompensas" voltar={['Seu perfil', '/voce']}>
       {gratis && !trancado ? (
         <Vazio icone={Coins} titulo="As moedas são do Homya Plus" texto="No Plus, cada dia organizado vale moedas, que viram cupons e vales." />
       ) : gratis ? (

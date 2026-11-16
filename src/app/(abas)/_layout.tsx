@@ -1,4 +1,4 @@
-/* O menu de baixo (MenuBrilho): Compras, Pessoal, Hoje no meio (a página inicial), Casa e Dinheiro (Gus 16/11), e o + flutuante à direita. A Rotina abre pelo Hoje.
+/* O menu de baixo (MenuBrilho): Hoje (a página inicial), Compras, Dinheiro, Casa e Pessoal (Gus 16/11), o seu perfil na foto do alto, e o + flutuante à direita. A Rotina abre pelo Hoje.
    As outras rotas são páginas dedicadas: o menu guarda o histórico, e o voltar delas recua pelo caminho que a pessoa fez.
    Trocar de aba é um fade curto (sem nada, com "reduzir movimento" ligado).
    Os dados da casa aberta, o Criar (o +), a janela do sino, os avisos tocados e os widgets da tela inicial valem para todas as abas. */
@@ -32,7 +32,7 @@ export default function Abas() {
         <SinoProvider>
           <Tabs backBehavior="history" tabBar={p => <MenuBrilho {...p} />} screenOptions={{ headerShown: false, animation: menos ? 'none' : 'fade', sceneStyle: { backgroundColor: cores.background } }}>
             <Tabs.Screen name="index" options={{ title: 'Hoje' }} />
-            <Tabs.Screen name="eu" options={{ title: 'Você' }} />
+            <Tabs.Screen name="eu" options={{ title: 'Pessoal' }} />
             <Tabs.Screen name="rotina" options={{ title: 'Rotina' }} />
             <Tabs.Screen name="metas" options={{ title: 'Rotina' }} />
             <Tabs.Screen name="rotina" options={{ title: 'Rotina' }} />
@@ -69,8 +69,8 @@ export default function Abas() {
             <Tabs.Screen name="casa/morador/[id]" options={{ title: 'Morador' }} />
             <Tabs.Screen name="casa/filmes" options={{ title: 'Para assistir' }} />
             <Tabs.Screen name="casa/filme/[id]" options={{ title: 'Para assistir' }} />
-            {/* o endereço antigo do Seu perfil (leva à aba Você) e as páginas da aba Você (cada uma precisa estar aqui: sem a linha, o endereço cai no Hoje) */}
-            <Tabs.Screen name="voce" options={{ title: 'Você' }} />
+            {/* Seu perfil (a sua foto, no alto) e as páginas dele e do Eu (cada uma precisa estar aqui: sem a linha, o endereço cai no Hoje) */}
+            <Tabs.Screen name="voce" options={{ title: 'Seu perfil' }} />
             <Tabs.Screen name="eu/perfil/index" options={{ title: 'Perfil' }} />
             <Tabs.Screen name="eu/perfil/titulo" options={{ title: 'Título' }} />
             <Tabs.Screen name="eu/perfil/bordas" options={{ title: 'Bordas' }} />

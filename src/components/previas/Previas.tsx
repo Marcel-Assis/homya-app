@@ -32,7 +32,7 @@ export type SecaoDaPrevia = 'eu' | 'casa' | 'dinheiro' | 'compras' | 'rotina';
 function CapaExemplo({ rotulo, numero, frase, children }: { rotulo: string; numero: string; frase: string; children?: ReactNode }) {
   return (
     <Capa rotulo={rotulo} className="mb-2.5">
-      <Texto estilo="tituloGrande" className="-mt-1 text-capa-texto">
+      <Texto estilo="numero" className="-mt-1 text-capa-texto">
         {numero}
       </Texto>
       <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">
@@ -48,7 +48,7 @@ const nada = () => {};
 export const PREVIAS: Record<SecaoDaPrevia, { chave: string; nome: string; acao: string; paginas: PaginaDaPrevia[] }> = {
   eu: {
     chave: 'pveu',
-    nome: 'Você',
+    nome: 'Pessoal',
     acao: 'Criar o primeiro hábito',
     paginas: [
       {
@@ -208,7 +208,7 @@ export const PREVIAS: Record<SecaoDaPrevia, { chave: string; nome: string; acao:
         texto: 'O círculo põe no carrinho e o total acompanha. Ao finalizar, o Homya guarda os preços para a próxima.',
         exemplo: (
           <Capa rotulo="No carrinho">
-            <Texto estilo="tituloGrande" className="-mt-1 text-capa-texto">
+            <Texto estilo="numero" className="-mt-1 text-capa-texto">
               R$ 112,79
             </Texto>
             <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">
