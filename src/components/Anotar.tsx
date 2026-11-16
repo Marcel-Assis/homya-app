@@ -10,8 +10,8 @@ import { Pressable, View } from 'react-native';
 import { CalendarClock, CalendarDays, Check, CircleCheck, ClipboardList, Dumbbell, FileText, Fuel, GraduationCap, Pill, NotebookPen, PiggyBank, Plus, Receipt, Repeat, Salad, ShoppingCart, Sparkles, StickyNote, Wallet, type LucideIcon } from 'lucide-react-native';
 
 import { JanelasDoCriar, useIrPara, useMostrar } from '@/components/Criar';
-import { Abre, Apertavel, Botao, CaixaDoIcone, Campo, Escolha, Fichas, Grupo, Icone, Janela, Linha, SetaQueGira, Texto, useAberta, useAviso } from '@/components/ui';
-import { buscar, gruposDaSecao, type Destino, type SecaoCriar } from '@/dados/regras/busca';
+import { Abre, Apertavel, Botao, CaixaDoIcone, Campo, Divisoria, Escolha, Fichas, Grupo, Icone, Janela, Linha, SetaQueGira, Texto, useAberta, useAviso } from '@/components/ui';
+import { buscar, gruposDaSecao, type Destino, type OpcaoCriar, type SecaoCriar } from '@/dados/regras/busca';
 import { useDados } from '@/dados/dados';
 import { useAnotarHabitos } from '@/dados/anotarHabitos';
 import { textoDasTarefas } from '@/dados/regras/habitos/tarefas';
@@ -233,15 +233,13 @@ function JanelaAnotar({ aoFechar, aoIr, aoPlanos, inicial = '', secao }: { aoFec
         </Grupo>
       ) : (
         <>
-          <Texto estilo="detalhe" tom="suave" className="mb-6 px-2">
+          <Texto estilo="detalhe" tom="suave" className="mb-4 px-2">
             Escreva separando com vírgula, ou toque no que quer criar.
           </Texto>
           <GradeCriar aoIr={aoIr} secao={secao} />
           {habitos.length ? (
             <View className="mb-6">
-              <Texto estilo="rotulo" tom="suave" className="mb-2 px-4" accessibilityRole="header">
-                Registrar
-              </Texto>
+              <Divisoria titulo="Registrar" />
               <Fichas
                 rotulo="Registrar"
                 opcoes={habitos.slice(0, 6).map(g => [g.id, g.title] as [string, string])}
@@ -305,8 +303,8 @@ function AjusteDaLinha({ h, aj, aoMudar }: { h: LeituraHabito; aj: Ajuste; aoMud
   );
 }
 
-/* a grade do Criar (Gus, 30/10): tudo o que dá para criar, 4 por linha, com o ícone no círculo em tom suave e o nome embaixo,
-   como a grade de atalhos do iPhone. O campo continua no alto para quem prefere escrever */
+/* o Criar em linhas (Gus 16/11: os círculos 4 por fileira gastavam espaço e deixavam fileiras com um só): cada opção numa pílula
+   com o ícone e o nome ao lado, duas por fileira, nos blocos com a Divisoria. O campo continua no alto para quem prefere escrever */
 const ICONES_CRIAR: Record<string, LucideIcon> = {
   tarefa: CircleCheck,
   compromisso: CalendarDays,
@@ -324,25 +322,29 @@ const ICONES_CRIAR: Record<string, LucideIcon> = {
   abastecer: Fuel,
   rotina: CalendarClock,
 };
+/* dois blocos só: o da seção no alto e "Mais" com o resto na ordem dos grupos (Organizar, Você, Dinheiro, Planejar), para nenhuma
+   fileira ficar com uma pílula sozinha só porque o grupo é pequeno */
+function blocosDoCriar(gs: { titulo: string; opcoes: OpcaoCriar[] }[]) {
+  const [primeiro, ...resto] = gs;
+  return [primeiro, { titulo: 'Mais', opcoes: resto.flatMap(g => g.opcoes) }];
+}
 function GradeCriar({ aoIr, secao }: { aoIr: (d: Destino) => void; secao?: SecaoCriar }) {
   const mostrar = useMostrar();
   return (
     <>
-      {gruposDaSecao(secao).map(g => {
-        const os = g.opcoes.filter(mostrar);
+      {blocosDoCriar(gruposDaSecao(secao).map(g => ({ ...g, opcoes: g.opcoes.filter(mostrar) }))).map(g => {
+        const os = g.opcoes;
         if (!os.length) return null;
         return (
-          <View key={g.titulo} className="mb-5">
-            <Texto estilo="rotulo" tom="suave" className="mb-2 px-4" accessibilityRole="header">
-              {g.titulo}
-            </Texto>
-            <View className="flex-row flex-wrap">
+          <View key={g.titulo} className="mb-4">
+            <Divisoria titulo={g.titulo} />
+            <View className="flex-row flex-wrap justify-between gap-y-2">
               {os.map(o => (
-                <Apertavel key={o.id} quanto={0.94} accessibilityRole="button" accessibilityLabel={`Criar: ${o.titulo}`} onPress={() => aoIr(o.ir)} className="w-1/4 items-center gap-1.5 py-1">
-                  <View className="h-[52px] w-[52px] items-center justify-center rounded-full bg-secondary">
-                    <Icone icone={ICONES_CRIAR[o.id] ?? Plus} tamanho={22} cor="destaque" />
+                <Apertavel key={o.id} quanto={0.97} accessibilityRole="button" accessibilityLabel={`Criar: ${o.titulo}`} onPress={() => aoIr(o.ir)} className="min-h-[48px] w-[48.8%] flex-row items-center gap-3 rounded-[20px] bg-card pl-2 pr-3">
+                  <View className="h-8 w-8 items-center justify-center rounded-full bg-secondary">
+                    <Icone icone={ICONES_CRIAR[o.id] ?? Plus} tamanho={17} cor="destaque" />
                   </View>
-                  <Texto estilo="detalhe" className="text-center" numberOfLines={1}>
+                  <Texto className="flex-1" numberOfLines={1}>
                     {o.titulo}
                   </Texto>
                 </Apertavel>
