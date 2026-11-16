@@ -118,13 +118,14 @@ function SecaoLiga({ ir, aoAbrirCasa }: { ir: () => void; aoAbrirCasa: (id: stri
 /* a casa no grupo; a de fora abre o detalhe (só o que ela mostra no ranking) */
 function LinhaDaCasa({ r, aoTocar, parado }: { r: CasaNaLiga; aoTocar?: () => void; parado?: boolean }) {
   const titulo = nomeDoTitulo(r.title);
-  /* (Gus 16/11: "aproveitar melhor o espaço") a posição vira um selo embaixo da coroa e os pontos vão para a linha de baixo,
-     antes do título: o nome fica com a largura da linha e cabe inteiro, quebrando a linha quando for longo (até 30 letras) */
+  /* (Gus 16/11: "aproveitar melhor o espaço") a posição numa coluna estreita e os pontos na linha de baixo, antes do título: o nome fica com a largura da linha e cabe inteiro, quebrando a linha quando for longo (até 30 letras) */
   const conteudo = (
     <>
       {/* a casa na coroa de louros da liga dela (Gus 16/11); a borda gira como no Editar casa (Gus 16/11: "na liga não mexe
           as bordas"); na lista inteira, só a da sua casa */}
-      <NaCoroa liga={r.lg ?? 0} tamanho={64} selo={`${r.pos}º`}>
+      {/* a posição numa coluna estreita à esquerda (Gus 16/11: o selo sobre os louros não ficou bom) */}
+      <Texto estilo="detalhe" tom="suave" className="w-6 text-center font-semi">{`${r.pos}º`}</Texto>
+      <NaCoroa liga={r.lg ?? 0} tamanho={64}>
         <AvatarCasa avatar={r.avatar} moldura={r.frame} tamanho={34} parado={parado && !r.me} />
       </NaCoroa>
       <View className="flex-1 gap-0.5">
@@ -141,7 +142,7 @@ function LinhaDaCasa({ r, aoTocar, parado }: { r: CasaNaLiga; aoTocar?: () => vo
     </>
   );
   const rotulo = `${r.pos}º, ${r.name}${r.me ? ', a sua casa' : ''}${titulo ? `, ${titulo}` : ''}, Liga ${nomeDaLiga(r.lg ?? 0)}, ${r.pts} pontos`;
-  const cls = 'min-h-toque flex-row items-center gap-3 px-4 py-2';
+  const cls = 'min-h-toque flex-row items-center gap-2 py-2 pl-2 pr-4';
   if (!aoTocar)
     return (
       <View className={cls} accessible accessibilityLabel={rotulo}>
