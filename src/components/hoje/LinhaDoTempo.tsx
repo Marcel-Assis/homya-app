@@ -102,7 +102,19 @@ const duracaoDoBloco = (b: NaLinha) => (b.papel === 'turno' ? `até ${horaCurta(
 /* a linha do tempo do dia: a hora, o ponto e o fio; o item na linha de sempre (com o círculo), o bloco da rotina numa faixa mais
    leve, e o agora como uma marca na cor de destaque */
 /* noAgora: o que não tem hora e o que venceu, logo abaixo do agora (dá para fazer já), no fio da linha */
-export function LinhaDoTempoDoHoje({ L, linha, aoBloco, noAgora }: { L: NaLinhaDoHoje[]; linha: (i: ItemHoje) => ReactNode; aoBloco: (b: NaLinha) => void; noAgora?: ReactNode }) {
+export function LinhaDoTempoDoHoje({
+  L,
+  linha,
+  aoBloco,
+  noAgora,
+  doAgora,
+}: {
+  L: NaLinhaDoHoje[];
+  linha: (i: ItemHoje) => ReactNode;
+  aoBloco: (b: NaLinha) => void;
+  noAgora?: ReactNode;
+  doAgora?: string;
+}) {
   return (
     <View className="mb-6">
       {L.map((x, k) => {
@@ -110,23 +122,35 @@ export function LinhaDoTempoDoHoje({ L, linha, aoBloco, noAgora }: { L: NaLinhaD
         if (x.k === 'agora')
           return (
             <View key="agora">
-              <View className="flex-row items-center gap-3" accessibilityLabel={`Agora, ${horaCurta(x.s)}`}>
+              {/* o agora (Gus 16/11: sem a régua de ponta a ponta, que brigava com a divisória): o ponto cheio com um halo no fio e
+                  uma pílula "Agora", sem traço atravessando a tela */}
+              <View className="min-h-toque flex-row items-center gap-3" accessibilityLabel={`Agora, ${horaCurta(x.s)}`}>
                 <Texto estilo="detalhe" tom="destaque" className="w-[44px] text-right font-semi">
                   {horaCurta(x.s)}
                 </Texto>
-                <View className="w-3.5 items-center">
-                  <View className="h-3 w-3 rounded-full bg-primary" />
+                <View className="w-3.5 items-center self-stretch">
+                  <View className={cn('w-0.5 flex-1', k === 0 ? 'bg-transparent' : 'bg-border')} />
+                  <View className="h-[18px] w-[18px] items-center justify-center rounded-full bg-secondary">
+                    <View className="h-2.5 w-2.5 rounded-full bg-primary" />
+                  </View>
+                  <View className={cn('w-0.5 flex-1', ultimo && !noAgora ? 'bg-transparent' : 'bg-border')} />
                 </View>
-                <View className="h-0.5 flex-1 rounded-full bg-primary" />
-                <Texto estilo="detalhe" tom="destaque" className="font-semi">
-                  Agora
-                </Texto>
+                <View className="rounded-full bg-secondary px-3 py-1">
+                  <Texto estilo="detalhe" className="font-semi text-secondary-foreground">
+                    Agora
+                  </Texto>
+                </View>
+                {doAgora ? (
+                  <Texto estilo="detalhe" tom="suave" className="flex-1" numberOfLines={1}>
+                    {doAgora}
+                  </Texto>
+                ) : null}
               </View>
               {noAgora ? (
                 <View className="flex-row gap-3">
                   <View className="w-[44px]" />
                   <View className="w-3.5 items-center">{!ultimo ? <View className="w-0.5 flex-1 bg-border" /> : null}</View>
-                  <View className="mb-2 mt-2 flex-1">{noAgora}</View>
+                  <View className="mb-2 mt-1 flex-1">{noAgora}</View>
                 </View>
               ) : null}
             </View>

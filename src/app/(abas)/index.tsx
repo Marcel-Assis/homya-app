@@ -296,26 +296,31 @@ export default function Hoje() {
   const verba = telaCompras.ligado('verba', true) ? sobraDaVerba(dados.mercado, totalCarrinho(dados.compras), dados.idas, hojeStr()) : null;
   const mercado = linhaDoMercado(dados.mercado, dados.compras, precos, verba?.sobra ?? null, hojeStr());
 
-  const qualquerHora = semHora.length ? (
-    <Grupo rotulo={`A qualquer hora · ${semHora.length}`} nota={prev && prev.known === prev.n ? `Previsão: ~${fmtMin(prev.min)} para o que falta hoje` : undefined}>
-      {(verMais ? semHora : vis).flatMap(i => {
-        const l = vis.includes(i) ? linha(i) : <Abre key={i.id}>{linha(i)}</Abre>;
-        return i.tipo === 'tarefa' && i.id === ultimaAtrasada ? [l, <LinhaAtrasadas key="mover-atrasadas" ts={atrasadas} mover={moverAtrasadas} />] : [l];
-      })}
-      {atrasadas.length && !ultimaAtrasada ? <LinhaAtrasadas ts={atrasadas} mover={moverAtrasadas} /> : null}
-      {nMais ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ expanded: verMais }}
-          onPress={() => setVerMais(v => !v)}
-          className="min-h-toque flex-row items-center px-4 py-3"
-        >
-          <Texto className="flex-1 font-media">{verMais ? 'Ver menos' : `Ver mais ${nMais}`}</Texto>
-          <SetaQueGira aberta={verMais} />
-        </Pressable>
-      ) : null}
-    </Grupo>
-  ) : null;
+  /* na linha do tempo, o nome do grupo vai ao lado do Agora (Gus 16/11: duas divisórias seguidas pareciam quebradas) */
+  const qualquerHora = (rotulo: boolean) =>
+    semHora.length ? (
+      <Grupo
+        rotulo={rotulo ? `A qualquer hora · ${semHora.length}` : undefined}
+        nota={prev && prev.known === prev.n ? `Previsão: ~${fmtMin(prev.min)} para o que falta hoje` : undefined}
+      >
+        {(verMais ? semHora : vis).flatMap(i => {
+          const l = vis.includes(i) ? linha(i) : <Abre key={i.id}>{linha(i)}</Abre>;
+          return i.tipo === 'tarefa' && i.id === ultimaAtrasada ? [l, <LinhaAtrasadas key="mover-atrasadas" ts={atrasadas} mover={moverAtrasadas} />] : [l];
+        })}
+        {atrasadas.length && !ultimaAtrasada ? <LinhaAtrasadas ts={atrasadas} mover={moverAtrasadas} /> : null}
+        {nMais ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: verMais }}
+            onPress={() => setVerMais(v => !v)}
+            className="min-h-toque flex-row items-center px-4 py-3"
+          >
+            <Texto className="flex-1 font-media">{verMais ? 'Ver menos' : `Ver mais ${nMais}`}</Texto>
+            <SetaQueGira aberta={verMais} />
+          </Pressable>
+        ) : null}
+      </Grupo>
+    ) : null;
 
   return (
     <Tela
@@ -419,10 +424,16 @@ export default function Hoje() {
                   aoTocar: () => router.navigate('/rotina'),
                 }}
               />
-              <LinhaDoTempoDoHoje L={L} linha={linha} aoBloco={() => router.navigate('/rotina')} noAgora={qualquerHora} />
+              <LinhaDoTempoDoHoje
+                L={L}
+                linha={linha}
+                aoBloco={() => router.navigate('/rotina')}
+                noAgora={qualquerHora(false)}
+                doAgora={semHora.length ? `${semHora.length} sem hora` : undefined}
+              />
             </>
           ) : (
-            qualquerHora
+            qualquerHora(true)
           )}
 
           <PassarParaAlguem />
