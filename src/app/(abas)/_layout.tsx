@@ -1,10 +1,10 @@
 /* O menu de baixo (MenuBrilho): Rotina, Pessoal, Hoje no meio (a página inicial), Casa e Dinheiro, com os ícones próprios, e o + flutuante à direita. Compras abre pela Casa.
    As outras rotas são páginas dedicadas: o menu guarda o histórico, e o voltar delas recua pelo caminho que a pessoa fez.
    Trocar de aba é um fade curto (sem nada, com "reduzir movimento" ligado).
-   Os dados da casa aberta, o Anotar (o +), a janela do sino, os avisos tocados e os widgets da tela inicial valem para todas as abas. */
+   Os dados da casa aberta, o Criar (o +), a janela do sino, os avisos tocados e os widgets da tela inicial valem para todas as abas. */
 import { Tabs } from 'expo-router';
 
-import { AnotarProvider } from '@/components/Anotar';
+import { CriarProvider } from '@/components/CriarJanela';
 import { JanelaConvidarAgora } from '@/components/casa/ConvidarAgora';
 import { MenuBrilho } from '@/components/MenuBrilho';
 import { useMenosMovimento } from '@/components/ui';
@@ -28,7 +28,7 @@ export default function Abas() {
   useOuvirAvisos(escolherCasa); // avisos no celular: renova o código e abre a aba do aviso tocado
   return (
     <DadosProvider>
-      <AnotarProvider>
+      <CriarProvider>
         <SinoProvider>
           <Tabs backBehavior="history" tabBar={p => <MenuBrilho {...p} />} screenOptions={{ headerShown: false, animation: menos ? 'none' : 'fade', sceneStyle: { backgroundColor: cores.background } }}>
             <Tabs.Screen name="index" options={{ title: 'Hoje' }} />
@@ -104,7 +104,7 @@ export default function Abas() {
           <JanelaConvidarAgora />
           <Widgets />
         </SinoProvider>
-      </AnotarProvider>
+      </CriarProvider>
     </DadosProvider>
   );
 }

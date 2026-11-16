@@ -6,7 +6,7 @@ import { Pressable, Share, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { BarChart3, CalendarDays, CircleDashed, Gift, Moon, Share2, Trophy, Wallet, X } from 'lucide-react-native';
 
-import { useAbrirAnotar } from '@/components/Anotar';
+import { useAbrirCriar, useCriarDireto } from '@/components/CriarJanela';
 import { Avatar } from '@/components/Avatar';
 import { AcaoNoPe, Anel, Botao, Divisoria, FioDoAlto, Grupo, Icone, LinhaChave, LinhaItem, Segmentado, SetaQueGira, Texto, abrindo, useAviso } from '@/components/ui';
 import { avisosNoAparelho, useAvisos } from '@/dados/avisos';
@@ -128,9 +128,11 @@ export function usePrimeirosPassos() {
   return visto || naConta || !xs.length || todos ? null : { xs, dispensar };
 }
 
+/* o que cada primeiro passo abre: uma opção do Criar (GRUPOS_CRIAR) */
+const CRIAR_DO_PASSO: Record<PrimeiroPasso['k'], string> = { lembrar: 'tarefa', dividir: 'tarefa', mercado: 'compra', contas: 'conta', gastos: 'gasto', juntar: 'juntar', cuidar: 'habito', agenda: 'compromisso', grande: 'projeto' };
+
 export function PrimeirosPassos({ p }: { p: { xs: PrimeiroPasso[]; dispensar: () => void } }) {
-  const anotar = useAbrirAnotar();
-  const router = useRouter();
+  const criar = useCriarDireto();
   const feitos = p.xs.filter(x => x.feito).length;
   return (
     <View className="mb-6">
@@ -144,9 +146,9 @@ export function PrimeirosPassos({ p }: { p: { xs: PrimeiroPasso[]; dispensar: ()
             detalhe={[x.feito ? 'feito' : x.ex ? `ex.: ${x.ex}` : '']}
             seta={!x.feito}
             rotuloConcluir={x.titulo}
-            /* o passo com exemplo abre o Anotar com o exemplo, pronto para trocar; sem exemplo, o lugar certo */
-            aoTocar={x.feito ? undefined : () => (x.ex ? anotar(x.ex) : router.navigate(x.k === 'juntar' ? '/plano' : x.k === 'grande' ? '/tarefas?abrir=projetos' : '/eu'))}
-            rotuloTocar={x.ex ? `${x.titulo}: abrir o Anotar com "${x.ex}"` : x.titulo}
+            /* cada passo abre a janela ou a página de criar o que ele pede (Gus 16/11: o Criar não tem mais o campo de escrever) */
+            aoTocar={x.feito ? undefined : () => criar(CRIAR_DO_PASSO[x.k])}
+            rotuloTocar={x.titulo}
           />
         ))}
       </Grupo>
@@ -227,7 +229,7 @@ export function ProximoPasso() {
   const { dados, eu, casaId, doBanco, mudar } = useDados();
   const { usarBorda } = usePerfil();
   const avisos = useAvisos();
-  const abrirAnotar = useAbrirAnotar();
+  const abrirCriar = useAbrirCriar();
   const router = useRouter();
   const aviso = useAviso();
   /* esconder fica no aparelho e na conta (PP_FECHADO); o fim da trilha também vai para a conta (PP_FIM): o "Próximos passos
@@ -332,7 +334,7 @@ export function ProximoPasso() {
     prox = xs.find(x => !x.feito);
   if (!prox) return null;
   const mostrar = (a: AcaoPasso) => {
-    if (a === 'anotar') return abrirAnotar();
+    if (a === 'anotar') return abrirCriar();
     const rota = ROTA_DO_PASSO[a];
     if (rota) return router.navigate(rota as Href);
     if (a === 'avisos') return avisos.mudar(true);
