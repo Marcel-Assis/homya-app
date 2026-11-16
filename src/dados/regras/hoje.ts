@@ -121,6 +121,10 @@ export type ItemHoje =
   | { tipo: 'refeicao'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: string; g: Habito; m: string }
   /* a sessão de filme da casa marcada para hoje (no PWA, uma linha de Para hoje): abre o filme, onde se diz se vai */
   | { tipo: 'filme'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: string; ref: string }
+  /* o que você já fez hoje (Gus 16/11: "o usuário não consegue ver o que foi feito durante o dia?"): riscado, na hora dele na
+     linha do tempo (a tarefa e o remédio com hora) ou no fim de "A qualquer hora" (sem hora, o hábito marcado); montado em
+     feitosDoHoje (linhaDoTempo.ts). c = a conclusão (desmarcar); g = o hábito (abre a página dele) */
+  | { tipo: 'feito'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: string | null; c?: Conclusao; g?: Habito }
   /* as contas atrasadas de meses anteriores numa linha só (hojeOldBillsRow do PWA): abre Dinheiro, onde cada uma tem o círculo */
   | { tipo: 'atrasadas'; id: string; titulo: string; detalhe: string[]; estado: Estado; hora: null; valor: number; est: boolean; n: number };
 export type Estado = 'atrasado' | 'hoje' | 'normal';
