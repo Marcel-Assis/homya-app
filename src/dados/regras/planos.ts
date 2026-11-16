@@ -6,6 +6,7 @@
    (app_config.flags.planos): desligada, tudo segue liberado. O que a pessoa já criou nunca some; no limite, só não cria mais. */
 import type { Plano } from '../dados';
 import { mesChave } from '@/lib/datas';
+import { ehRemedio } from './remedios';
 
 export type Nivel = 'free' | 'plus';
 export const PLAN_NAME: Record<Nivel, string> = { free: 'Grátis', plus: 'Homya Plus' };
@@ -90,7 +91,7 @@ export function usado(
   k: string,
   eu: string,
   d: {
-    tarefas: { created_by?: string | null; status: string; recurrence_days?: number | null }[];
+    tarefas: { created_by?: string | null; status: string; recurrence_days?: number | null; opts?: unknown }[];
     contas: { created_by?: string | null; active: boolean; recurring: boolean }[];
     habitos: { created_by: string | null; status: string; kind?: string }[];
     objetivos: { created_by: string | null; status: string }[];
@@ -104,7 +105,8 @@ export function usado(
   const mk = mesChave().slice(0, 7);
   if (k === 'tasks') return d.tarefas.filter(t => t.created_by === eu && t.status !== 'done').length;
   // a que se repete fica com uma linha por fazer (a próxima vez nasce ao concluir), então conta uma vez só
-  if (k === 'rotinas') return d.tarefas.filter(t => t.created_by === eu && t.status !== 'done' && !!t.recurrence_days).length;
+  /* o remédio (opts.rem) não conta: tomar na hora não é luxo (Gus decide; 16/11) */
+  if (k === 'rotinas') return d.tarefas.filter(t => t.created_by === eu && t.status !== 'done' && !!t.recurrence_days && !ehRemedio(t)).length;
   if (k === 'bills') return d.contas.filter(b => b.created_by === eu && b.active !== false && b.recurring !== false).length;
   // a meta não conta no limite de hábitos: ela só junta o que já existe (e cada parte nova já conta)
   if (k === 'goals') return [...d.habitos.filter(g => g.kind !== 'meta' && g.kind !== 'rotina'), ...d.objetivos].filter(g => g.created_by === eu && g.status === 'active').length;
