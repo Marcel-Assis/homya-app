@@ -30,7 +30,8 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   brilho sobre o cartão e a trilha; a bolinha da chave é `primary-foreground`. Letra pequena nunca na cor do gráfico (use a bolinha da cor ao lado).
   `__tests__/tokens.test.ts` confere cada par; cor nova entra lá.
   Rótulo dentro da rosca: só o número grande; o nome vai na legenda. Menu de baixo (`MenuBrilho`, branco, com a borda fina em cima):
-  Compras · Pessoal · Hoje · Casa · Dinheiro (Gus, 30/10: o Hoje no meio e sempre a página inicial; a aba Eu virou Pessoal em 02/11, com a rota `/eu` e as chaves `eu` mantidas; 16/11: Compras no lugar da Rotina, que virou opção do Hoje); o + flutua à direita, acima do menu,
+  Hoje · Compras · Dinheiro · Casa · Você (Gus 16/11, proposta de menus: o começo na primeira aba e você na última, com a sua foto, como no iFood, no Instagram e no YouTube;
+  o Hoje é sempre a página inicial; a rota `/eu` e as chaves `eu` ficam, com o nome Você; a Rotina, as Tarefas e a Agenda moram no Hoje, em fichas logo abaixo da capa); o + flutua à direita, acima do menu,
   abre o Criar (`CriarJanela.tsx`, Gus 16/11: sem campo de escrever; uma folha curta que sobe de baixo com as 4 opções da seção, `PRIMEIRO_DA_SECAO`, em pílulas duas por fileira, e o resto em Mais opções; cada opção abre a janela ou a página dela, `GRUPOS_CRIAR`; opção nova entra em Mais opções, e só sobe para as 4 com o ok do Gus) e some ao rolar para baixo (`ui/rolagem.ts`), e ícones de traço do Lucide, a aba aberta (ícone e nome) na cor de destaque (Gus 12/11, o visual da Rotina flexível). Todo ícone do app é do Lucide, pelo `Icone` (o + também); nada de ícone desenhado à mão. Símbolo: o H com o corte sob a barra (`SIMBOLO_H` em `src/components/Logo.tsx`).
 - A opção escolhida do segmentado em lilás (`bg-primary`, sobre o trilho `bg-muted`); fichas escolhidas em tom suave (`bg-secondary`, borda `primary`); o filtro
   Pessoal · Casa · os bolsos criados · Tudo em fichas pequenas (`FiltroFichas`). A chave ligada, o ícone da linha, a aba aberta e o foco seguem na cor da paleta.
@@ -89,7 +90,7 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   com fio (Gus 12/11; `junto` força com uma linha só); pílulas soltas só para o que se marca. Toda tela tem a barra fina de 44 pt ao rolar (`Tela`, nome em
   `tituloBarra` quando difere do título), translúcida com desfoque e fio fino, como a do iPhone; na web, a barra de status do celular segue o tema do app (`corDaBarraDoSistema`). Linha "Novo X" só com a lista vazia. Página de acompanhar entra em `SEM_MAIS` (o + cobria o valor
   à direita). Tela que passa de duas rolagens ganha página: Casa › Na casa (`/casa/atividade`), Casa › Quem mora (`/casa/moradores`),
-  Compras › Mercado da casa (`/compras/mercado-da-casa`); a Aparência mora em Ajustes e Minhas casas no alto do Seu perfil.
+  Compras › Mercado da casa (`/compras/mercado-da-casa`); a Aparência mora em Ajustes e Minhas casas abre Sua conta, no fim da aba Você.
 - **Painel do admin** (`public/admin.html`, 10/11): o do PWA, no banco novo; só para quem está em `app_admins`. O `config.js` dele é gravado no build da web (`scripts/config-do-painel.js`).
 - **Chaves do admin** (`src/dados/chavesDoAdmin.ts`, só para `ADMINS_DE_TESTE`, no grupo "Só para o admin" de Seu perfil): "Ver anúncios neste
   aparelho" (os blocos de teste do Google) e "Liberar tudo" (Gus 01/11: todas as bordas, títulos e enfeites da casa; `tudo` em `CtxPerfil` e
@@ -151,8 +152,12 @@ As regras do Expo para IAs estão em `AGENTS.md` (o Expo muda a cada versão: co
   (o que pede atenção no detalhe, em vermelho), no fim do Hoje por padrão (Gus 02/11); Personalizar › Hoje (`EscolherResumo`) escolhe quais cartões, a ordem
   (`CARTOES_DO_HOJE`, prefixo `r_` na tela "hoje") e no alto ou no fim (`resumoalto`). No fim do Hoje, as pílulas (`PilulasDoHoje`: a surpresa e
   os resumos de uma vez). Seção nova que espera algo no dia: um cartão ali; aviso de uma vez: uma pílula. Nunca um bloco novo no Hoje.
-- **Seu perfil pela foto** (Gus 30/10): o perfil, os ajustes, a aparência, a ajuda e a conta moram em Seu perfil (`/voce`), que abre pela
-  sua foto no alto de toda aba; o Eu fica só com o que é seu no dia a dia. Linha nova de ajuste ou de conta entra lá, nunca no Eu.
+- **A aba Você** (Gus 16/11, substitui o Seu perfil pela foto no alto): a última aba do menu é a sua foto (`FotoDoMenu`) e abre `/eu`, que junta o
+  Pessoal e o Seu perfil: o cartão do perfil no alto, os hábitos e os atalhos e, no fim, Sua conta (`GruposDoPerfil`: Minhas casas, bordas, Plus,
+  ajuda e o cadastro). Os Ajustes abrem pela engrenagem ao lado do sino (`ajustes` na `Tela`, só nessa aba); o alto das outras abas fica só com
+  o sino. `/voce` leva para `/eu`. Linha nova de ajuste entra nos Ajustes; de conta, em `GruposDoPerfil`.
+- **Atalhos: até 4 à vista** (Gus 16/11, lei de Hick): `Atalhos` com `aVista={4}` mostra 4 e um "Mais", que abre o resto ali mesmo (o "Editar"
+  aparece depois). Uma coisa num lugar só: o que já é aba do menu não é atalho padrão de outra seção (Compras na Casa, Mercado no Dinheiro).
 - **Página ou janela** (Gus 25/10; o padrão completo no documento "Páginas dedicadas: proposta para o app novo"): o que a pessoa
   acompanha e a que volta (um hábito, um projeto, uma conta, Pontos, Para assistir) é uma página, rota própria em `src/app/(abas)` com a
   `Tela` (`voltar` com o nome de onde a pessoa veio, que recua pelo histórico; `aba` acende a aba onde a página mora; `direita` com

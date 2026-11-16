@@ -26,7 +26,7 @@ export const juntarVistas = (daConta: string[], doAparelho: string[]) => [...new
 export const MUDOU_DE_LUGAR: [string, string, string][] = [
   ['Tarefas', 'No Hoje e na Casa', '/tarefas'],
   ['Compras', 'Na Casa, em Lista de compras', '/compras'],
-  ['Hábitos', 'Em Pessoal', '/eu'],
+  ['Hábitos', 'Na aba Você', '/eu'],
   ['O campo Anotar', 'Virou o botão +, em toda tela', ''],
-  ['Perfil, ajustes e ajuda', 'Na sua foto, no alto', '/voce'],
+  ['Perfil, ajustes e ajuda', 'Na aba Você, a última do menu', '/eu'],
 ];

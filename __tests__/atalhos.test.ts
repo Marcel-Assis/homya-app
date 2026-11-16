@@ -6,9 +6,10 @@ const VAZIA = { on: [], off: [], order: [], at: 0 };
 const D = ATALHOS_DO_DINHEIRO;
 const P = ATALHOS_DO_PESSOAL;
 
-test('quem nunca mexeu vê Análises, Extrato, Plano, Mercado, Gastos e Carro no Dinheiro', () => {
+test('quem nunca mexeu vê Gastos, Análises, Plano, Extrato e Carro no Dinheiro; o Mercado não (Compras é aba, Gus 16/11)', () => {
   const ex = atalhosDoDinheiro({ vista: 'tudo', carro: true, dep: false });
-  expect(aVistaNaSecao(VAZIA, D, ex)).toEqual(['analises', 'extrato', 'plano', 'mercado', 'gastos', 'carro']);
+  expect(aVistaNaSecao(VAZIA, D, ex)).toEqual(['gastos', 'analises', 'plano', 'extrato', 'carro']);
+  expect(aVistaNaSecao(VAZIA, D, atalhosDoDinheiro({ vista: 'tudo', carro: true, dep: false, bolsos: true })).slice(0, 4)).toEqual(['gastos', 'analises', 'plano', 'bolsos']);
 });
 
 test('o Mercado sai no Seu; o Carro sai na Da casa sem carro; o dependente não cria conta nem gasto', () => {
@@ -27,15 +28,15 @@ test('ligar Renda e tirar o Plano grava com o prefixo, sem mexer nos blocos do H
   c = mudarNa(c, 'mercado', false, true, 3); // o bloco Linha do mercado do Hoje
   expect(c.on).toEqual(['d_renda']);
   expect(c.off).toEqual(['d_plano', 'mercado']);
-  expect(ligadoNaSecao(c, D, 'mercado')).toBe(true);
-  expect(aVistaNaSecao(c, D, atalhosDoDinheiro({ vista: 'tudo', carro: true, dep: false }))).toEqual(['analises', 'extrato', 'mercado', 'gastos', 'carro', 'renda']);
+  expect(ligadoNaSecao(c, D, 'mercado')).toBe(false);
+  expect(aVistaNaSecao(c, D, atalhosDoDinheiro({ vista: 'tudo', carro: true, dep: false }))).toEqual(['gastos', 'analises', 'extrato', 'carro', 'renda']);
 });
 
 test('a ordem de uma seção não apaga a da outra', () => {
   let c = comOrdemNaSecao(VAZIA, D, ['carro', 'analises'], 1);
   c = comOrdemNaSecao(c, P, ['respirar', 'semana'], 2);
   expect(c.order).toEqual(['d_carro', 'd_analises', 'p_respirar', 'p_semana']);
-  expect(aVistaNaSecao(c, D, atalhosDoDinheiro({ vista: 'tudo', carro: true, dep: false })).slice(0, 3)).toEqual(['carro', 'analises', 'extrato']);
+  expect(aVistaNaSecao(c, D, atalhosDoDinheiro({ vista: 'tudo', carro: true, dep: false })).slice(0, 3)).toEqual(['carro', 'analises', 'gastos']);
   const ex = atalhosDoPessoal({ habitos: true, passados: 0, calma: false });
   expect(aVistaNaSecao(c, P, ex)).toEqual(['respirar', 'semana', 'mes', 'listas', 'ideias']);
 });

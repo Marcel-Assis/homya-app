@@ -11,7 +11,7 @@ export default function Pagina() {
   const { casa } = useSessao();
   const [editar, setEditar] = useState(false);
   return (
-    <Tela titulo={casa?.display_name ?? 'Perfil'} voltar={['Seu perfil', '/voce']} direita={
+    <Tela titulo={casa?.display_name ?? 'Perfil'} voltar={['Você', '/eu']} direita={
         <Pressable accessibilityRole="button" onPress={() => setEditar(true)} className="min-h-toque justify-center px-2 active:opacity-70">
           <Texto tom="destaque" className="font-media">
             Editar

@@ -8,7 +8,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { cn } from '@/lib/cn';
 import { COR_DO_ASSUNTO } from '@/tema/tokens';
 import { useRouter } from 'expo-router';
-import { CalendarDays, Check, Film, Wallet } from 'lucide-react-native';
+import { CalendarDays, CalendarRange, Check, Film, ListChecks, Repeat, Wallet } from 'lucide-react-native';
 
 import { useCriarDireto } from '@/components/CriarJanela';
 import { LinhaPedido } from '@/components/casa/Pedido';
@@ -38,7 +38,7 @@ import { useAcoesDaTarefa } from '@/components/tarefas/acoes';
 import { useTarefas } from '@/dados/tarefas';
 import { LinhaBloco, LinhaComPassos, concluirBloco } from '@/components/tarefas/LinhaBloco';
 import { ResumoDoHoje } from '@/components/hoje/Resumo';
-import { Abre, CaixaDoIcone, Divisoria, Grupo, Icone, LinhaItem, SetaQueGira, Texto, useAviso, useComemorar } from '@/components/ui';
+import { Abre, Atalhos, CaixaDoIcone, Divisoria, Grupo, Icone, LinhaItem, SetaQueGira, Texto, useAviso, useComemorar } from '@/components/ui';
 import { OQueMudou } from '@/components/hoje/OQueMudou';
 import { AvisoInstalar } from '@/components/hoje/Instalar';
 import { Tela } from '@/components/ui/Tela';
@@ -392,6 +392,16 @@ export default function Hoje() {
             />
           )}
 
+          {/* 2. Os atalhos do dia (Gus 16/11, proposta de menus): Tarefas, Rotina e Agenda moram no Hoje, a um toque, logo abaixo da capa */}
+          <Atalhos
+            rotulo="Atalhos do Hoje"
+            itens={[
+              { icone: ListChecks, titulo: 'Tarefas', aoTocar: () => router.navigate({ pathname: '/tarefas', params: { ver: String(Date.now()) } }) },
+              { icone: Repeat, titulo: comRotina ? 'Rotina' : 'Montar rotina', aoTocar: () => router.navigate('/rotina') },
+              { icone: CalendarRange, titulo: 'Agenda', aoTocar: () => router.navigate({ pathname: '/tarefas', params: { como: 'semana', t: String(Date.now()) } }) },
+            ]}
+          />
+
           {/* casa nova ou dia com pouca coisa (até 3 linhas): o Próximo passo logo abaixo do Seu dia, sem ficar atrás do + e abaixo
           da dobra (curadoria 01/11, aprovado pelo Gus); com o dia cheio, ele volta para o fim */}
           {bloco('passo') && !passos && passoNoAlto ? <ProximoPasso /> : null}
@@ -417,13 +427,8 @@ export default function Hoje() {
               "Ver mais"; sem nada com hora, ficam sozinhos. A Rotina (montar, mudar um dia, os tipos de dia) abre pela divisória */}
           {L.length ? (
             <>
-              <Divisoria
-                titulo="Linha do tempo"
-                acao={{
-                  titulo: comRotina ? 'Rotina' : 'Montar rotina',
-                  aoTocar: () => router.navigate('/rotina'),
-                }}
-              />
+              {/* a Rotina abre pela ficha do alto (Gus 16/11: nada repetido na tela) e pelos blocos dela na linha */}
+              <Divisoria titulo="Linha do tempo" />
               <LinhaDoTempoDoHoje
                 L={L}
                 linha={linha}

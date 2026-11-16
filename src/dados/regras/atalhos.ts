@@ -38,13 +38,14 @@ export type AtalhoDoDinheiro = 'analises' | 'extrato' | 'plano' | 'bolsos' | 'me
 export const ATALHOS_DO_DINHEIRO: Secao<AtalhoDoDinheiro> = {
   prefixo: 'd_',
   defs: [
+    /* Gus 16/11: os 4 mais usados à vista e o resto no Mais; o Mercado sai do padrão, porque Compras virou aba do menu */
+    ['gastos', 'Gastos', true],
     ['analises', 'Análises', true],
-    ['extrato', 'Extrato', true],
     ['plano', 'Plano', true],
     ['bolsos', 'Bolsos', true],
-    ['mercado', 'Mercado', true],
-    ['gastos', 'Gastos', true],
+    ['extrato', 'Extrato', true],
     ['carro', 'Carro', true],
+    ['mercado', 'Mercado', false],
     ['renda', 'Renda', false],
     ['novogasto', 'Novo gasto', false],
     ['novaconta', 'Nova conta', false],

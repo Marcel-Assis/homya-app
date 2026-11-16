@@ -36,7 +36,7 @@ function comDia(grupo: string, t: Tarefa, partes: string[]) {
 }
 
 export default function Tarefas() {
-  const { de, abrir: abrirPagina, ver } = useLocalSearchParams<{ de?: string; abrir?: string; ver?: string }>();
+  const { de, abrir: abrirPagina, ver, como, t: toque } = useLocalSearchParams<{ de?: string; abrir?: string; ver?: string; como?: string; t?: string }>();
   const { dados, eu, concluir, feita, desconcluir } = useDados();
   const { moverAtrasadas } = useTarefas();
   const aviso = useAviso();
@@ -60,6 +60,10 @@ export default function Tarefas() {
     setVista('lista');
     setFiltro('seu');
   }, [ver]);
+  /* a ficha Agenda do Hoje (Gus 16/11) abre a Semana; t muda a cada toque, para valer de novo com a aba já aberta */
+  useEffect(() => {
+    if (como === 'semana' || como === 'dia' || como === 'mes') setVista(como);
+  }, [como, toque]);
   useEffect(() => {
     if (abrirPagina === 'projetos') setProjetos(true); // do atalho que leva aos projetos
     else if (abrirPagina === 'ideias') setIdeias(true);
