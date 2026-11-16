@@ -10,7 +10,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, w
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 
-import { CalendarDays, Clock, House, Plus, User, Wallet, type LucideIcon } from 'lucide-react-native';
+import { CalendarDays, House, ListChecks, Plus, User, Wallet, type LucideIcon } from 'lucide-react-native';
 import { Icone } from '@/components/ui/Icone';
 import { useAbrirAnotar } from '@/components/Anotar';
 import { secaoDaAba } from '@/dados/regras/busca';
@@ -24,19 +24,19 @@ import { irAoTopoDaAba, useMaisEscondido } from '@/components/ui/rolagem';
 
 export const ALTURA_MENU = 70;
 
-/* Gus 13/11: Metas saiu do app e a Rotina ficou no lugar dela */
-const ORDEM = ['rotina', 'eu', 'index', 'casa', 'dinheiro'];
+/* Gus 13/11: Metas saiu do app e a Rotina ficou no lugar dela; 16/11 (proposta): a Rotina vira opção do Hoje e Tarefas volta ao menu */
+const ORDEM = ['tarefas', 'eu', 'index', 'casa', 'dinheiro'];
 /* ícones de traço do Lucide (Gus, 12/11: o visual da Rotina flexível no app todo, no lugar dos cheios do H): a aba aberta na cor de destaque */
 const ICONE: Record<string, LucideIcon> = {
   index: CalendarDays,
   eu: User,
-  rotina: Clock,
+  tarefas: ListChecks,
   casa: House,
   dinheiro: Wallet,
 };
 /* telas que moram dentro de uma seção do menu */
 const DENTRO: Record<string, string> = {
-  tarefas: 'index',
+  rotina: 'index',
   compras: 'casa',
   mercado: 'casa',
   historico: 'casa',

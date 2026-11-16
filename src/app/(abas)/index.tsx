@@ -36,7 +36,7 @@ import { useAcoesDaTarefa } from '@/components/tarefas/acoes';
 import { useTarefas } from '@/dados/tarefas';
 import { LinhaBloco, LinhaComPassos, concluirBloco } from '@/components/tarefas/LinhaBloco';
 import { ResumoDoHoje } from '@/components/hoje/Resumo';
-import { Abre, Anel, CaixaDoIcone, Capa, Grupo, Icone, LinhaItem, SetaQueGira, Texto, useAviso, useComemorar } from '@/components/ui';
+import { Abre, CaixaDoIcone, Divisoria, Grupo, Icone, LinhaItem, SetaQueGira, Texto, useAviso, useComemorar } from '@/components/ui';
 import { OQueMudou } from '@/components/hoje/OQueMudou';
 import { AvisoInstalar } from '@/components/hoje/Instalar';
 import { Tela } from '@/components/ui/Tela';
@@ -55,10 +55,13 @@ import { useFocoEu, useTela } from '@/dados/telas';
 import { sobraDaVerba, totalCarrinho, ultimosPrecos } from '@/dados/regras/compras';
 import { brl, DIAS_SEMANA, diaPorExtenso, hojeStr, saudacao } from '@/lib/datas';
 import { DiaEscolhido } from '@/components/hoje/DiaEscolhido';
-import { CapaDaRotina, ParaHojeNaRotina } from '@/components/rotina/NoHoje';
+import { CapaDaRotina, useAgora } from '@/components/rotina/NoHoje';
+import { CapaProxima, LinhaDoTempoDoHoje } from '@/components/hoje/LinhaDoTempo';
+import { linhaDoHoje, proximaDoDia, temHora } from '@/dados/regras/linhaDoTempo';
+import { useAvisos } from '@/dados/avisos';
 import { JanelaMudarDia } from '@/components/rotina/JanelaMudarDia';
 import { useRotina } from '@/dados/rotina';
-import { minDe, tipoDoDia } from '@/dados/regras/rotina';
+import { linhaDoDia, LIVRE, minDe, noiteDe, tipoDoDia } from '@/dados/regras/rotina';
 
 /* o valor da conta na linha e no Agora: em real, ou em dólar e euro quando a conta é nessa moeda */
 const valorDaConta = (i: Extract<ItemHoje, { tipo: 'conta' }>) => (i.est ? '~' : '') + (i.moeda && MOEDAS[i.moeda] ? brl(i.valor!).replace('R$', MOEDAS[i.moeda]) : brl(i.valor!));
@@ -248,7 +251,14 @@ export default function Hoje() {
 
   const resto = useMemo(() => h?.itens ?? [], [h?.itens]);
   /* o que tem hora hoje vira bolinha na faixa do Seu dia */
-  const marcasDoDia = useMemo(() => resto.flatMap(i => { const m = minDe(i.hora); return m == null ? [] : [{ s: m, t: i.titulo }]; }), [resto]);
+  const marcasDoDia = useMemo(
+    () =>
+      resto.flatMap(i => {
+        const m = minDe(i.hora);
+        return m == null ? [] : [{ s: m, t: i.titulo }];
+      }),
+    [resto],
+  );
   /* a previsão do que falta hoje, pela média de cada tarefa, menos o cronômetro que já rodou; só quando todas têm média */
   useCronometro(); // redesenha quando o cronômetro liga, pausa ou para
   const prev = previsaoDoDia(
@@ -265,15 +275,47 @@ export default function Hoje() {
         dados.membros,
       )
     : [];
-  const { vis, resto: nMais } = cortar(resto);
+  /* a linha do tempo (Gus 16/11): o que tem hora vai para ela; o resto fica em "A qualquer hora" */
+  const agora = useAgora();
+  const comRotina = !!rotina && !!tipoHoje && tipoHoje.id !== LIVRE && bloco('rotina');
+  const blocos = useMemo(() => (comRotina && rotina && tipoHoje ? linhaDoDia(tipoHoje, rotina.atrasos?.[hojeStr()]) : []), [comRotina, rotina, tipoHoje]);
+  const noite = comRotina && !!rotina && !!noiteDe(rotina, hojeStr(), agora)?.noite;
+  const semHora = resto.filter(i => !temHora(i));
+  const L = linhaDoHoje(resto, blocos, agora);
+  const proxima = proximaDoDia(resto, blocos, agora);
+  const avisos = useAvisos();
+  const abrirItem = (i: ItemHoje) =>
+    i.tipo === 'tarefa' || i.tipo === 'bloco' ? setAlvo({ t: i.t }) : i.tipo === 'conta' ? abrirConta(i.c, i.mes) : i.tipo === 'compromisso' ? setComp({ e: i.e }) : undefined;
+  const { vis, resto: nMais } = cortar(semHora);
   /* a última atrasada que aparece na lista: a linha de mover vem logo abaixo dela */
-  const ultimaAtrasada = [...(verMais ? resto : vis)].reverse().find(i => i.tipo === 'tarefa' && atrasadas.some(t => t.id === i.id))?.id;
+  const ultimaAtrasada = [...(verMais ? semHora : vis)].reverse().find(i => i.tipo === 'tarefa' && atrasadas.some(t => t.id === i.id))?.id;
   const passoNoAlto = resto.length <= 3;
   /* a verba e o dia do mercado seguem o Editar de Compras (as mesmas chaves do PWA) */
   const telaCompras = useTela('compras');
   const precos = useMemo(() => ultimosPrecos(dados.itensIdas, dados.idas), [dados.itensIdas, dados.idas]);
   const verba = telaCompras.ligado('verba', true) ? sobraDaVerba(dados.mercado, totalCarrinho(dados.compras), dados.idas, hojeStr()) : null;
   const mercado = linhaDoMercado(dados.mercado, dados.compras, precos, verba?.sobra ?? null, hojeStr());
+
+  const qualquerHora = semHora.length ? (
+    <Grupo rotulo={`A qualquer hora · ${semHora.length}`} nota={prev && prev.known === prev.n ? `Previsão: ~${fmtMin(prev.min)} para o que falta hoje` : undefined}>
+      {(verMais ? semHora : vis).flatMap(i => {
+        const l = vis.includes(i) ? linha(i) : <Abre key={i.id}>{linha(i)}</Abre>;
+        return i.tipo === 'tarefa' && i.id === ultimaAtrasada ? [l, <LinhaAtrasadas key="mover-atrasadas" ts={atrasadas} mover={moverAtrasadas} />] : [l];
+      })}
+      {atrasadas.length && !ultimaAtrasada ? <LinhaAtrasadas ts={atrasadas} mover={moverAtrasadas} /> : null}
+      {nMais ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: verMais }}
+          onPress={() => setVerMais(v => !v)}
+          className="min-h-toque flex-row items-center px-4 py-3"
+        >
+          <Texto className="flex-1 font-media">{verMais ? 'Ver menos' : `Ver mais ${nMais}`}</Texto>
+          <SetaQueGira aberta={verMais} />
+        </Pressable>
+      ) : null}
+    </Grupo>
+  ) : null;
 
   return (
     <Tela
@@ -296,56 +338,53 @@ export default function Hoje() {
             aoEscolher={d => (setDiaSel(d === hojeStr() ? null : d), rolagem.current?.scrollTo?.({ y: 0, animated: true }))}
           />
         </View>
-      }>
+      }
+    >
       {outroDia ? (
         <DiaEscolhido dia={outroDia} aoHoje={() => setDiaSel(null)} aoTarefa={(t, d) => setAlvo({ t, dia: d })} aoCompromisso={(e, d) => setComp({ e, dia: d })} />
       ) : (
         <>
           {/* na web do celular: instalar na tela inicial, ou trocar o ícone do Homya antigo (some no X, por um tempo) */}
           <AvisoInstalar />
-          {/* 1. O resumo do dia (Gus, 25/10): quanto do seu dia já foi feito, num anel, e o que ainda espera você */}
-{rotina && tipoHoje ? (
-            <CapaDaRotina
-              c={rotina}
-              tipo={tipoHoje}
-              aoMudar={() => setMudarDia(true)}
-              marcas={marcasDoDia}
-              rodape={
-                R && R.total ? (
-                  <Texto estilo="detalhe" tom="suave" className="mt-3">
-                    {R.feitas} de {R.total} feitas hoje
+          {/* 1. A capa (Gus 16/11): a próxima coisa do dia, quanto falta para ela, o Feito ali mesmo e o que vem depois; com a rotina,
+              à noite ela vira a Hora de dormir */}
+          {noite && rotina && tipoHoje ? (
+            <CapaDaRotina c={rotina} tipo={tipoHoje} aoMudar={() => setMudarDia(true)} marcas={marcasDoDia} />
+          ) : (
+            <CapaProxima
+              p={proxima}
+              agora={agora}
+              feitas={R?.feitas ?? 0}
+              total={R?.total ?? 0}
+              aoFeito={resolver}
+              aoAbrir={abrirItem}
+              avisoNaHora={avisos.estado === 'ligado'}
+              vazio={
+                <>
+                  <Texto estilo="titulo" className="mt-2 font-regular">
+                    {carregando && !R?.total ? 'Abrindo o seu dia…' : TR.titulo}
                   </Texto>
-                ) : null
+                  {TR.linha ? (
+                    <Texto estilo="detalhe" tom="suave" className="mt-1">
+                      {TR.linha}
+                    </Texto>
+                  ) : null}
+                  {TR.botao && !carregando ? (
+                    <View className="mt-4 flex-row">
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={() => (TR.botao === 'tarefas' ? router.navigate('/tarefas') : anotar())}
+                        className="min-h-toque flex-row items-center gap-2 rounded-full bg-primary px-5 active:opacity-80"
+                      >
+                        <Texto estilo="botao" className="text-primary-foreground">
+                          {TR.botao === 'tarefas' ? 'Abrir Tarefas' : 'Anotar'}
+                        </Texto>
+                      </Pressable>
+                    </View>
+                  ) : null}
+                </>
               }
             />
-          ) : (
-                    <Capa className="mb-6" rotulo="Seu dia">
-            <View className="flex-row items-center gap-4">
-              {R && R.total ? <Anel pct={R.feitas / R.total} sobreCapa rotulo={`${R.feitas} de ${R.total} feitas hoje`} tamanho={64} largura={10} /> : null}
-              <View className="flex-1">
-                <Texto estilo="titulo" className="font-regular text-capa-texto">
-                  {carregando && !R?.total ? 'Abrindo o seu dia…' : TR.titulo}
-                </Texto>
-                {TR.linha ? (
-                  <Texto estilo="detalhe" className="mt-1 text-capa-texto opacity-80">
-                    {TR.linha}
-                  </Texto>
-                ) : null}
-              </View>
-            </View>
-            {TR.botao && !carregando ? (
-              <View className="mt-4 flex-row">
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => (TR.botao === 'tarefas' ? router.navigate('/tarefas') : anotar())}
-                  className="min-h-toque flex-row items-center gap-2 rounded-full bg-primary px-5 active:opacity-80">
-                  <Texto estilo="botao" className="text-primary-foreground">
-                    {TR.botao === 'tarefas' ? 'Abrir Tarefas' : 'Anotar'}
-                  </Texto>
-                </Pressable>
-              </View>
-            ) : null}
-          </Capa>
           )}
 
           {/* casa nova ou dia com pouca coisa (até 3 linhas): o Próximo passo logo abaixo do Seu dia, sem ficar atrás do + e abaixo
@@ -368,44 +407,23 @@ export default function Hoje() {
             </Grupo>
           ) : null}
 
-          {/* 3. O resto do dia: com a rotina, nos momentos do dia */}
-          {rotina && tipoHoje && tipoHoje.id !== 'livre' ? (
-            <ParaHojeNaRotina
-              c={rotina}
-              tipo={tipoHoje}
-              itens={resto}
-              linha={linha}
-              fim={
-                atrasadas.length ? (
-                  <View className="mt-2 overflow-hidden rounded-[20px] bg-card">
-                    <LinhaAtrasadas ts={atrasadas} mover={moverAtrasadas} />
-                  </View>
-                ) : null
-              }
-            />
-          ) : resto.length ? (
-            <View>
-              <Grupo rotulo={`Para hoje · ${resto.length}`} nota={prev && prev.known === prev.n ? `Previsão: ~${fmtMin(prev.min)} para o que falta hoje` : undefined}>
-                {/* com uma atrasada já aparece: mover para amanhã num toque tira o peso do vermelho (aversão à perda, curadoria 01/11).
-                    Logo abaixo da última atrasada, para a pessoa ver o que vai mudar de data (Gus 01/11: no alto da lista confundia) */}
-                {(verMais ? resto : vis).flatMap(i => {
-                  const l = vis.includes(i) ? linha(i) : <Abre key={i.id}>{linha(i)}</Abre>;
-                  return i.tipo === 'tarefa' && i.id === ultimaAtrasada ? [l, <LinhaAtrasadas key="mover-atrasadas" ts={atrasadas} mover={moverAtrasadas} />] : [l];
-                })}
-                {atrasadas.length && !ultimaAtrasada ? <LinhaAtrasadas ts={atrasadas} mover={moverAtrasadas} /> : null}
-                {nMais ? (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityState={{ expanded: verMais }}
-                    onPress={() => setVerMais(v => !v)}
-                    className="min-h-toque flex-row items-center px-4 py-3">
-                    <Texto className="flex-1 font-media">{verMais ? 'Ver menos' : `Ver mais ${nMais}`}</Texto>
-                    <SetaQueGira aberta={verMais} />
-                  </Pressable>
-                ) : null}
-              </Grupo>
-            </View>
-          ) : null}
+          {/* 3. A linha do tempo do dia (Gus 16/11): o que tem hora, em ordem, com o agora no meio e, com a rotina ligada, os blocos
+              dela. O que não tem hora e o que venceu ficam logo abaixo do agora ("A qualquer hora": dá para fazer já), até 8 linhas e
+              "Ver mais"; sem nada com hora, ficam sozinhos. A Rotina (montar, mudar um dia, os tipos de dia) abre pela divisória */}
+          {L.length ? (
+            <>
+              <Divisoria
+                titulo="Linha do tempo"
+                acao={{
+                  titulo: comRotina ? 'Rotina' : 'Montar rotina',
+                  aoTocar: () => router.navigate('/rotina'),
+                }}
+              />
+              <LinhaDoTempoDoHoje L={L} linha={linha} aoBloco={() => router.navigate('/rotina')} noAgora={qualquerHora} />
+            </>
+          ) : (
+            qualquerHora
+          )}
 
           <PassarParaAlguem />
 
@@ -416,7 +434,8 @@ export default function Hoje() {
                 accessibilityRole="button"
                 accessibilityState={{ expanded: verFeitas }}
                 onPress={() => setVerFeitas(v => !v)}
-                className="min-h-toque flex-row items-center gap-3 px-4 py-3">
+                className="min-h-toque flex-row items-center gap-3 px-4 py-3"
+              >
                 <CaixaDoIcone>
                   <Icone icone={Check} tamanho={20} cor="success" />
                 </CaixaDoIcone>
@@ -486,7 +505,8 @@ function SemanaDoTopo({ feitos, escolhido, aoEscolher }: { feitos: Set<string>; 
           pagingEnabled
           showsHorizontalScrollIndicator={false}
           contentOffset={{ x: larg * SEMANAS, y: 0 }}
-          accessibilityLabel="Dias da semana: toque num dia para ver como foi ou o que vem">
+          accessibilityLabel="Dias da semana: toque num dia para ver como foi ou o que vem"
+        >
           {Array.from({ length: SEMANAS * 2 + 1 }, (_, w) => (
             <View key={w} style={{ width: larg }} className="flex-row justify-between px-4 py-3">
               {Array.from({ length: 7 }, (_, i) => {
@@ -514,7 +534,8 @@ function SemanaDoTopo({ feitos, escolhido, aoEscolher }: { feitos: Set<string>; 
                             elevation: 3,
                           }
                         : undefined
-                    }>
+                    }
+                  >
                     <Texto estilo="detalhe" className={cn('text-micro', eHoje ? 'text-destaque' : 'text-muted-foreground')}>
                       {sigla}
                     </Texto>
@@ -532,4 +553,3 @@ function SemanaDoTopo({ feitos, escolhido, aoEscolher }: { feitos: Set<string>; 
     </View>
   );
 }
-

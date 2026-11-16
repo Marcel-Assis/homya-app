@@ -54,7 +54,7 @@ export default function PaginaRotina() {
 
   if (!cfg)
     return (
-      <Tela titulo="Rotina" ajuda={comoFunciona.abrir}>
+      <Tela titulo="Rotina" ajuda={comoFunciona.abrir} voltar={['Hoje', '/']} aba="index">
         <Capa rotulo="Sua rotina" className="mb-6">
           <Texto estilo="titulo" className="font-regular">
             Monte o seu dia, do acordar ao dormir
@@ -119,7 +119,7 @@ export default function PaginaRotina() {
   };
 
   return (
-    <Tela titulo="Rotina" ajuda={comoFunciona.abrir}>
+    <Tela titulo="Rotina" ajuda={comoFunciona.abrir} voltar={['Hoje', '/']} aba="index">
       {/* a capa só com os dias (Gus 13/11: a rotina não pressupõe trabalho; o nome da escala mora em Personalizar › Rotina › Dias da rotina) */}
       <Capa rotulo="Seus próximos dias" className="mb-6">
         {/* os próximos 14 dias, numa linha que rola; tocar num dia mostra ele inteiro logo abaixo */}
