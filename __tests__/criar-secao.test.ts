@@ -1,5 +1,5 @@
 /* o + abre o Criar com os blocos da seção onde a pessoa está primeiro (Gus, 01/11) */
-import { GRUPOS_CRIAR, gruposDaSecao, PRIMEIRO_DA_SECAO, secaoDaAba, type SecaoCriar } from '@/dados/regras/busca';
+import { GRUPOS_CRIAR, gruposDaSecao, PRIMEIRO_DA_SECAO, secaoDaAba, sugeridas, type SecaoCriar } from '@/dados/regras/busca';
 
 const ids = (gs: { opcoes: { id: string }[] }[]) => gs.flatMap(g => g.opcoes.map(o => o.id));
 const todos = ids(GRUPOS_CRIAR).sort();
@@ -36,5 +36,21 @@ describe('secaoDaAba', () => {
 describe('Criar com pouca decisão (Gus 16/11)', () => {
   it.each(Object.keys(PRIMEIRO_DA_SECAO) as SecaoCriar[])('%s: no máximo 4 à vista', s => {
     expect(PRIMEIRO_DA_SECAO[s].ids.length).toBeLessThanOrEqual(4);
+  });
+});
+
+describe('sugeridas (Gus 16/11)', () => {
+  it.each(Object.keys(PRIMEIRO_DA_SECAO) as SecaoCriar[])('%s: até 4, nenhuma repete as da seção', s => {
+    const sg = sugeridas(s).map(o => o.id);
+    expect(sg.length).toBeLessThanOrEqual(4);
+    for (const id of sg) expect(PRIMEIRO_DA_SECAO[s].ids).not.toContain(id);
+  });
+  it('o que a pessoa mais abre pelo + vem primeiro', () => {
+    expect(sugeridas('hoje', { treino: 5, dieta: 2 })[0].id).toBe('treino');
+    expect(sugeridas('hoje', { treino: 5, dieta: 2 })[1].id).toBe('dieta');
+  });
+  it('sem uso, a ordem fixa; o que não aparece para a pessoa fica de fora', () => {
+    expect(sugeridas('hoje').map(o => o.id)).toEqual(['compromisso', 'habito', 'conta', 'remedio']);
+    expect(sugeridas('hoje', {}, o => o.id !== 'conta').map(o => o.id)).toEqual(['compromisso', 'habito', 'remedio', 'abastecer']);
   });
 });
