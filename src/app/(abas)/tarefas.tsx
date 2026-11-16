@@ -1,4 +1,4 @@
-/* Tarefas: o que tem para fazer, de hoje em diante (a aba tasks do PWA, js/tasks.js). No alto, Lista · Dia · Mês e, morando
+/* Tarefas: o que tem para fazer, de hoje em diante (a aba tasks do PWA, js/tasks.js). No alto, Lista · Semana · Mês e, morando
    junto, Seu · Da casa · Tudo (abre no Seu, como Dinheiro). A lista por dia: o que venceu, hoje, amanhã, os próximos dias pelo
    nome e o resto em "Depois", com os compromissos e a ida ao mercado no alto do dia; o círculo conclui com Desfazer e o nome abre a tarefa. As feitas hoje ficam recolhidas no fim. */
 import { useEffect, useMemo, useState } from 'react';
@@ -8,7 +8,7 @@ import { CalendarDays, ClipboardList, Lightbulb, ListChecks, ShoppingCart, Timer
 
 import { useCriarDireto } from '@/components/CriarJanela';
 import { TarefasDoParado } from '@/components/casa/Parado';
-import { VistaDia, VistaMes, VistaSemana } from '@/components/tarefas/Agenda';
+import { VistaMes, VistaSemana } from '@/components/tarefas/Agenda';
 import { JanelaIdeias } from '@/components/tarefas/Ideias';
 import { JanelaProjetos } from '@/components/tarefas/Projetos';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
@@ -42,7 +42,7 @@ export default function Tarefas() {
   const aviso = useAviso();
   const criar = useCriarDireto();
   const acoes = useAcoesDaTarefa();
-  const [vista, setVista] = useState<'lista' | 'dia' | 'semana' | 'mes'>('lista');
+  const [vista, setVista] = useState<'lista' | 'semana' | 'mes'>('lista');
   const [filtro, setFiltro] = useState<Filtro>('seu');
   /* Quando: Hoje mostra só o que venceu e o de hoje, com as feitas de hoje riscadas (Gus 02/11) */
   const [quando, setQuando] = useState<'hoje' | 'tudo'>('tudo');
@@ -60,9 +60,11 @@ export default function Tarefas() {
     setVista('lista');
     setFiltro('seu');
   }, [ver]);
-  /* a ficha Agenda do Hoje (Gus 16/11) abre a Semana; t muda a cada toque, para valer de novo com a aba já aberta */
+  /* a ficha Agenda do Hoje abre o Mês (Gus 16/11); t muda a cada toque, para valer de novo com a aba já aberta. O Dia saiu (Gus 16/11):
+     o dia em linha do tempo é o Hoje, e outro dia se vê tocando nele no Mês */
   useEffect(() => {
-    if (como === 'semana' || como === 'dia' || como === 'mes') setVista(como);
+    if (como === 'semana') setVista('semana');
+    else if (como === 'mes' || como === 'dia') setVista('mes');
   }, [como, toque]);
   useEffect(() => {
     if (abrirPagina === 'projetos') setProjetos(true); // do atalho que leva aos projetos
@@ -113,7 +115,6 @@ export default function Tarefas() {
           rotulo="Como ver"
           opcoes={[
             ['lista', 'Lista'],
-            ['dia', 'Dia'],
             ['semana', 'Semana'],
             ['mes', 'Mês'],
           ]}
@@ -154,10 +155,10 @@ export default function Tarefas() {
         </Grupo>
       ) : null}
 
-      {/* trocar Lista · Dia · Mês ou de quem: o que vem abaixo entra num fade curto */}
+      {/* trocar Lista · Semana · Mês ou de quem: o que vem abaixo entra num fade curto */}
       <Troca chave={`${vista}-${filtro}-${quando}`}>
-        {vista === 'dia' ? <VistaDia tarefas={minhas} dia={dia} aoDia={setDia} abrir={abrir} aoLista={() => setVista('lista')} /> : vista === 'semana' ? (
-          <VistaSemana tarefas={minhas} dia={dia} aoDia={setDia} abrir={abrir} aoAbrirDia={d => (setDia(d), setVista('dia'))} />
+        {vista === 'semana' ? (
+          <VistaSemana tarefas={minhas} dia={dia} aoDia={setDia} abrir={abrir} aoAbrirDia={d => (setDia(d), setVista('mes'))} />
         ) : vista === 'mes' ? <VistaMes tarefas={minhas} dia={dia} aoDia={setDia} abrir={abrir} /> : null}
 
         {vista !== 'lista' ? null : vistos.length ? (
