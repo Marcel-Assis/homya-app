@@ -56,7 +56,7 @@ export const lerData = (t: string, desde: string) => {
 
 function Form({ hs, aoFechar }: { hs: Tarefa[]; aoFechar: () => void }) {
   const { dados } = useDados();
-  const { criar, salvar, excluir } = useRemedios();
+  const { criar, salvar, excluir, parar } = useRemedios();
   const aviso = useAviso();
   const hoje = hojeStr();
   const [f, setF] = useState<FormRemedio>(() => formDoRemedio(hs, hoje));
@@ -277,6 +277,17 @@ function Form({ hs, aoFechar }: { hs: Tarefa[]; aoFechar: () => void }) {
       </MaisOpcoes>
       <View className="h-6" />
       <Botao titulo={hs.length ? 'Salvar' : 'Adicionar remédio'} onPress={() => gravar() && aoFechar()} />
+      {hs.some(t => t.status === 'open') ? (
+        <Botao
+          titulo="Parar tratamento"
+          tipo="contorno"
+          className="mt-2"
+          onPress={() => {
+            aoFechar();
+            aviso(`Tratamento de ${hs[0].title} parado. As doses tomadas ficam salvas.`, { desfazer: parar(hs) });
+          }}
+        />
+      ) : null}
       {hs.length ? (
         <Botao
           titulo="Excluir"

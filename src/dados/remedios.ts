@@ -5,6 +5,7 @@ import { useCallback } from 'react';
 import { useDados } from './dados';
 import { gravarLinha, novoId } from './fila';
 import type { Tarefa } from './regras/hoje';
+import { hojeStr } from '@/lib/datas';
 import { linhasDoRemedio, type FormRemedio } from './regras/remedios';
 
 const CAMPOS = ['title', 'due_date', 'due_time', 'recurrence_days', 'opts', 'private', 'assigned_to', 'subtasks', 'repeat_until'] as const;
@@ -101,5 +102,18 @@ export function useRemedios() {
     [tirar, pôr],
   );
 
-  return { criar, salvar, excluir };
+  /* parar o tratamento: os horários saem do Hoje a partir de agora e o fim vira hoje; nada se apaga, então as doses tomadas
+     (completions, ligadas pelo task_id) continuam ligadas a ele; com o Desfazer */
+  const parar = useCallback(
+    (hs: Tarefa[]) => {
+      const hoje = hojeStr();
+      const agora = new Date().toISOString();
+      const abertos = hs.filter(t => t.status === 'open');
+      abertos.forEach(t => patch(t.id, { status: 'done', completed_at: agora, repeat_until: hoje } as Partial<Tarefa>));
+      return () => abertos.forEach(t => patch(t.id, { status: 'open', completed_at: t.completed_at ?? null, repeat_until: t.repeat_until ?? null } as Partial<Tarefa>));
+    },
+    [patch],
+  );
+
+  return { criar, salvar, excluir, parar };
 }
