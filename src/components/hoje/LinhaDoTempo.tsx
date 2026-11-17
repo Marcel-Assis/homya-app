@@ -109,7 +109,6 @@ export function LinhaDoTempoDoHoje({
   agora,
   noAgora,
   doAgora,
-  aoMedirAgora,
 }: {
   L: NaLinhaDoHoje[];
   linha: (i: ItemHoje) => ReactNode;
@@ -117,8 +116,6 @@ export function LinhaDoTempoDoHoje({
   agora: number;
   noAgora?: ReactNode;
   doAgora?: string;
-  /* onde o agora fica na linha (y dentro dela), para o Hoje abrir rolado até ele (Gus 16/11) */
-  aoMedirAgora?: (y: number) => void;
 }) {
   return (
     <View className="mb-6">
@@ -134,7 +131,7 @@ export function LinhaDoTempoDoHoje({
         );
         if (x.k === 'agora')
           return (
-            <View key="agora" onLayout={aoMedirAgora ? e => aoMedirAgora(e.nativeEvent.layout.y) : undefined}>
+            <View key="agora">
               <View className="flex-row gap-3" accessibilityLabel={`Agora, ${horaCurta(x.s)}`}>
                 {fio(
                   <View className="h-[18px] w-[18px] items-center justify-center rounded-full bg-secondary">

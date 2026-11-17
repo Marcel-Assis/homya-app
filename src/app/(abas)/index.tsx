@@ -3,11 +3,11 @@
    dentro e os passos de cada tarefa abaixo dela, cada um com o círculo; o que você já fez hoje, recolhido; o Resumo (um cartão por
    seção, no fim ou, no Editar, no alto) e as pílulas (a surpresa e os resumos de uma vez); depois das 20h, o Amanhã; o Próximo
    passo; e o Editar. Só o que é seu. */
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
 import { cn } from '@/lib/cn';
 import { COR_DO_ASSUNTO } from '@/tema/tokens';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { CalendarDays, CalendarRange, Film, ListChecks, Repeat, Wallet } from 'lucide-react-native';
 
 import { useCriarDireto } from '@/components/CriarJanela';
@@ -296,29 +296,6 @@ export default function Hoje() {
   const comRotina = !!rotina && !!tipoHoje && tipoHoje.id !== LIVRE && bloco('rotina');
   const blocos = useMemo(() => (comRotina && rotina && tipoHoje ? linhaDoDia(tipoHoje, rotina.atrasos?.[hojeStr()]) : []), [comRotina, rotina, tipoHoje]);
   const noite = comRotina && !!rotina && !!noiteDe(rotina, hojeStr(), agora)?.noite;
-  /* o Hoje abre rolado até o agora (Gus 16/11: "pro usuário não precisar descer toda vez"): ao abrir o app e ao voltar ao Hoje depois
-     de 5 min fora; uma ida rápida (abrir uma tarefa, outra aba) guarda onde a pessoa estava. O agora fica a um terço da tela, com o
-     que veio antes à vista; tocar na aba Hoje aberta sobe até a capa */
-  const { height: alturaTela } = useWindowDimensions();
-  const ondeAgora = useRef({ linha: -1, agora: -1 });
-  const rolarAoAgora = useRef(true);
-  const saiuEm = useRef(0);
-  const tentarRolar = useCallback(() => {
-    const { linha: yl, agora: ya } = ondeAgora.current;
-    if (!rolarAoAgora.current || yl < 0 || ya < 0) return;
-    rolarAoAgora.current = false;
-    const y = yl + ya - Math.round(alturaTela / 3);
-    if (y > 0) rolagem.current?.scrollTo({ y, animated: false });
-  }, [alturaTela]);
-  useFocusEffect(
-    useCallback(() => {
-      if (saiuEm.current && Date.now() - saiuEm.current >= 5 * 60e3) rolarAoAgora.current = true;
-      tentarRolar();
-      return () => {
-        saiuEm.current = Date.now();
-      };
-    }, [tentarRolar]),
-  );
   const semHora = resto.filter(i => !temHora(i));
   /* o que você já fez hoje fica riscado no Hoje (Gus 16/11): com hora, na linha do tempo; sem hora, no fim de "A qualquer hora" */
   const feitos = useMemo(() => feitosDoHoje(h?.feitas ?? [], dados.tarefas, habitosFeitos), [h?.feitas, dados.tarefas, habitosFeitos]);
@@ -469,24 +446,14 @@ export default function Hoje() {
             <>
               {/* a Rotina abre pela ficha do alto (Gus 16/11: nada repetido na tela) e pelos blocos dela na linha */}
               <Divisoria titulo="Linha do tempo" />
-              <View
-                onLayout={e => {
-                  ondeAgora.current.linha = e.nativeEvent.layout.y;
-                  tentarRolar();
-                }}>
-                <LinhaDoTempoDoHoje
-                  aoMedirAgora={y => {
-                    ondeAgora.current.agora = y;
-                    tentarRolar();
-                  }}
-                  L={L}
-                  linha={linha}
-                  aoBloco={() => router.navigate('/rotina')}
-                  agora={agora}
-                  noAgora={qualquerHora(false)}
-                  doAgora={semHora.length ? `${semHora.length} sem hora` : undefined}
-                />
-              </View>
+              <LinhaDoTempoDoHoje
+                L={L}
+                linha={linha}
+                aoBloco={() => router.navigate('/rotina')}
+                agora={agora}
+                noAgora={qualquerHora(false)}
+                doAgora={semHora.length ? `${semHora.length} sem hora` : undefined}
+              />
             </>
           ) : (
             qualquerHora(true)
