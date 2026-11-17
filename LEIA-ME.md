@@ -44,7 +44,7 @@ O X esconde por 30 dias (7 no do ícone), neste aparelho. Regras em `src/dados/r
   (Tarefas, Hábitos, Compras, Dinheiro, Casa e o que pede resposta; o atrasado em vermelho)
   e, em pílulas, a surpresa do dia e os resumos de uma vez (`src/dados/regras/resumo-hoje.ts`, `__tests__/resumo-hoje.test.ts`).
   O que você já fez hoje fica riscado (Gus 16/11, `feitosDoHoje`): com hora, no horário dele na linha do tempo; sem hora (e o hábito marcado), no fim de
-  "A qualquer hora". O Hoje abre rolado até o Agora, ao abrir o app e ao voltar depois de 5 min fora; tocar na aba Hoje aberta sobe até a capa.
+  "A qualquer hora". O Hoje abre sempre no alto, sem rolar sozinho (Gus 17/11); tocar na aba Hoje aberta sobe até a capa.
   As regras ficam em `src/dados/regras/hoje.ts` (testadas em `__tests__/hoje.test.ts`).
 - **Anotar** (até 16/11 no + do menu; o Gus tirou o campo de escrever do Criar, e as regras abaixo seguem no código, sem tela): "leite, luz dia 10, lixo terça" vira compra, conta, compromisso e tarefa; "padaria 12,50" vira
   gasto do dia a dia em Dinheiro e, com carro cadastrado, "gasolina 200" vira abastecimento (o preço do litro vem dos litros
