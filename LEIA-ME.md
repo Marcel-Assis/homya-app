@@ -575,12 +575,14 @@ O Plus no navegador fica escondido e liberado para todos (Gus, 01/11): sem compr
   (`totalDoMes(…, soReal)`, `anoDinheiro(…, soReal)`, `porBolso(…, soReal)`). A previsão continua na Sobra de Dinheiro.
 - No mês aberto, o número da rosca é "Saiu até hoje", comparado com o mesmo dia do mês passado. No Pessoal morando junto,
   a fatia "Sua parte da casa" abre a ficha Casa, com os tipos dela. Testes: `__tests__/analises-real.test.ts`.
+- No alto de Dinheiro, o segundo cartão do mês aberto é "Saiu até hoje" (o mesmo número das Análises), com "previsto R$ X no mês"
+  no detalhe; o toque abre as Análises. A Sobra abre pelo cartão da sobra (ou "Contas do mês", sem renda).
 
 ## Dinheiro: renda, contas pagas e previsão do mercado (10/11)
 - **Sua renda × Entra na casa:** no Pessoal, a linha da renda é "Sua renda"; na Casa e no Tudo, morando junto, é "Entra na casa"
   (a renda que a casa vê e, na renda só sua, o que você põe, com "você põe R$ X" no detalhe). A Sobra do mês usa os mesmos nomes.
 - **Contas pagas:** o grupo recolhido do fim chama "Contas pagas" (só contas; os gastos ficam em Gastos).
-- **Prever o mercado do mês:** a chave na Sobra (tocar em "Previsto no mês"), no mês atual e na Casa ou no Tudo. Ligada (o padrão),
+- **Prever o mercado do mês:** a chave na Sobra (tocar em "Sobra prevista" ou "Contas do mês"), no mês atual e na Casa ou no Tudo. Ligada (o padrão),
   o mercado conta pelo menos o do mês passado; desligada, só o já comprado. Vale para a casa toda (`households.money_plan.sp`,
   sem migração: o `money_plan` aceita qualquer chave), `useDinheiro().preverMercado` e `previsaoMercado` em `totalDoMes`.
 - **Conta repetida:** ao criar uma conta com o nome de outra do mesmo bolso que já vale no mês em que a nova começa, o campo Nome

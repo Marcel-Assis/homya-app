@@ -110,6 +110,8 @@ export default function Dinheiro() {
     dep = eus?.role === 'dependent';
 
   const T = useMemo(() => totalDoMes(d, k, euU, hoje, vista), [d, k, euU, hoje, vista]);
+  // o que já saiu de verdade (o mesmo das Análises, Gus 22/11: o alto de Dinheiro não dizia quanto saiu, só o previsto)
+  const saiuReal = useMemo(() => totalDoMes(d, k, euU, hoje, vista, true).saiu, [d, k, euU, hoje, vista]);
   const M = T.M;
   // as atrasadas de meses antes do aberto seguem em todo mês do atual em diante, até serem pagas ou deixadas (Gus 04/11)
   const velhas = useMemo(() => (k >= agora ? atrasadas(d, hoje, euU, vista, k) : []), [d, k, agora, hoje, euU, vista]);
@@ -395,25 +397,28 @@ export default function Dinheiro() {
                 detalhe={passou ? `entrou ${brl(M.renda)}` : `de ${brl(M.renda)} de renda`}
                 tomDetalhe={T.sobra < 0 ? 'atrasado' : 'suave'}
                 pct={Math.max(0, T.sobra) / M.renda}
+                aoTocar={() => setSobra(true)}
               />
             ) : (
-              <Cartao icone={Receipt} nome="Contas do mês" numero={brl(M.contas)} detalhe={`${brl(M.pago)} pago`} pct={M.contas ? M.pago / M.contas : 0} />
+              <Cartao icone={Receipt} nome="Contas do mês" numero={brl(M.contas)} detalhe={`${brl(M.pago)} pago`} pct={M.contas ? M.pago / M.contas : 0} aoTocar={() => setSobra(true)} />
             )}
             <Cartao
               icone={ArrowUpRight}
               cor="grafico-2"
-              /* no mês aberto, a conta que ainda não foi paga já entra: é o previsto (como em Análises), não o que saiu até hoje, que é o
-                 número de Gastos (curadoria 01/11: "Saiu" com dois valores em duas telas) */
-              nome={passou ? `Saiu em ${mes}` : 'Previsto no mês'}
-              numero={brl(T.saiu)}
-              aoTocar={() => setSobra(true)}
-              pct={M.renda ? T.saiu / M.renda : undefined}
+              /* no mês aberto, o que já saiu de verdade, com o previsto do mês no detalhe (Gus 22/11); o toque abre as Análises,
+                 para onde foi; a Sobra abre pelo cartão ao lado */
+              nome={passou ? `Saiu em ${mes}` : 'Saiu até hoje'}
+              numero={brl(passou ? T.saiu : saiuReal)}
+              aoTocar={() => router.navigate({ pathname: '/analises', params: { k, vista, ...(bolso != null ? { bolso } : {}) } })}
+              pct={M.renda ? (passou ? T.saiu : saiuReal) / M.renda : undefined}
               detalhe={
-                vista === 'eu'
-                  ? M.parteCasa
-                    ? 'sua parte da casa e seus gastos'
-                    : 'contas e gastos'
-                  : juntar(['contas', M.gastos ? 'gastos' : '', M.mercado || T.mercadoPrevisto ? 'mercado' : '', M.carro ? 'carro' : ''])
+                !passou && T.saiu - saiuReal > 0.004
+                  ? `previsto ${brl(T.saiu)} no mês`
+                  : vista === 'eu'
+                    ? M.parteCasa
+                      ? 'sua parte da casa e seus gastos'
+                      : 'contas e gastos'
+                    : juntar(['contas', M.gastos ? 'gastos' : '', M.mercado || T.mercadoPrevisto ? 'mercado' : '', M.carro ? 'carro' : ''])
               }
             />
           </Cartoes>
