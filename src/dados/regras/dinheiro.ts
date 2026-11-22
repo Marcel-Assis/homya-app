@@ -251,7 +251,11 @@ export function mesDinheiro(d: DadosDinheiro, k: string, eu: string, hoje: strin
   const q = d.cotacao, varios = d.membros.length > 1;
   const lista = contasDoMes(d.contas, k, d.pagamentos, vista);
   const pgs = lista.map(c => pagamentoDe(c, k, d.pagamentos));
-  const vals = lista.map((c, i): Valor => (real && !pgs[i] ? { v: 0, est: false, nada: true } : valorDoMes(c, k, d.pagamentos, d.gastos, hoje, q)));
+  // só o que saiu (real): a conta sem pagamento não conta; a dividida sem o pagamento inteiro conta as partes já pagas
+  const pagoEmPartes = (c: Conta) => (ehDividida(c) ? partesPagas(c, k, d.partes).soma : 0);
+  const vals = lista.map((c, i): Valor =>
+    real && !pgs[i] ? (pagoEmPartes(c) > 0 ? { v: pagoEmPartes(c), est: false } : { v: 0, est: false, nada: true }) : valorDoMes(c, k, d.pagamentos, d.gastos, hoje, q),
+  );
   const idas = comprasDoMes(idasDaVista(d, vista, eu), k); // o mercado é da casa; a compra de outro bolso, de quem comprou
   const car = carroNoMes(d.carros, d.abastecimentos, d.itensCarro, k, carroVale(vista));
   const carroVenc = real ? [] : carroVence(d.carros, d.abastecimentos, d.itensCarro, k, hoje, carroVale(vista));
@@ -321,13 +325,14 @@ export function mesDinheiro(d: DadosDinheiro, k: string, eu: string, hoje: strin
 export type Mes = ReturnType<typeof mesDinheiro>;
 
 /* o total do mês (monthTot): no mês que passou, só o anotado; no atual, o mercado ao menos igual ao deste mês até agora e ao do mês passado
-   (a previsão, que a casa pode desligar: previsaoMercado) */
-export function totalDoMes(d: DadosDinheiro, k: string, eu: string, hoje: string, vista: Vista = 'tudo') {
+   (a previsão, que a casa pode desligar: previsaoMercado). soReal (as Análises, Gus 22/11: "com esse previsto não tenho certeza do
+   quanto gastei"): também no mês atual, só o que já saiu, sem a conta a pagar, sem o mercado previsto e sem o carro que vai vencer */
+export function totalDoMes(d: DadosDinheiro, k: string, eu: string, hoje: string, vista: Vista = 'tudo', soReal = false) {
   const agora = mesChave(deYmd(hoje)), passou = k < agora;
-  const M = mesDinheiro(d, k, eu, hoje, passou, vista); // no mês que passou, a conta sem lançamento não conta
+  const M = mesDinheiro(d, k, eu, hoje, passou || soReal, vista); // no mês que passou, a conta sem lançamento não conta
   // o previsto do mercado: só o mercado da casa (a compra de outro bolso não se repete todo mês)
   const casaIdas = d.idas.filter(p => !p.private);
-  const mk = passou || vista === 'eu' || d.previsaoMercado === false ? M.mercado : Math.max(M.mercado, somaIdas(comprasDoMes(casaIdas, agora)), somaIdas(comprasDoMes(casaIdas, somarMeses(agora, -1))));
+  const mk = passou || soReal || vista === 'eu' || d.previsaoMercado === false ? M.mercado : Math.max(M.mercado, somaIdas(comprasDoMes(casaIdas, agora)), somaIdas(comprasDoMes(casaIdas, somarMeses(agora, -1))));
   const dif = centavos(mk - M.mercado);
   // para onde foi (gcats): os tipos com o mercado previsto e sem o Guardar, que não é gasto
   const tipos = { ...M.tipos };
@@ -611,9 +616,9 @@ export function sobraAberta(d: DadosDinheiro, T: ReturnType<typeof totalDoMes>, 
 
 /* Análises › Por bolso (Tudo): quanto saiu em cada bolso no mês. Casa pela vista Casa; Pessoal e os criados pelo recorte
    deles; a soma dá o que saiu no Tudo (o "só eu" dos outros moradores o banco não entrega) */
-export function porBolso(d: DadosDinheiro, k: string, eu: string, hoje: string) {
-  const casa = totalDoMes(d, k, eu, hoje, 'casa').saiu;
-  const out = [{ b: BOLSO_CASA, nome: 'Casa', v: casa }, ...[BOLSO_PESSOAL, ...bolsosDe(d, eu)].map(b => ({ b, nome: nomeDoBolso(b), v: totalDoMes(dadosDoBolso(d, b, eu), k, eu, hoje).saiu }))];
+export function porBolso(d: DadosDinheiro, k: string, eu: string, hoje: string, soReal = false) {
+  const casa = totalDoMes(d, k, eu, hoje, 'casa', soReal).saiu;
+  const out = [{ b: BOLSO_CASA, nome: 'Casa', v: casa }, ...[BOLSO_PESSOAL, ...bolsosDe(d, eu)].map(b => ({ b, nome: nomeDoBolso(b), v: totalDoMes(dadosDoBolso(d, b, eu), k, eu, hoje, 'tudo', soReal).saiu }))];
   return out.filter(x => x.v > 0.004).sort((a, b) => b.v - a.v);
 }
 

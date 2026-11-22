@@ -569,6 +569,13 @@ O Plus no navegador fica escondido e liberado para todos (Gus, 01/11): sem compr
   até anotar o valor do mês ou pagar; sem ele, o do mês anterior. A página da conta mostra "cerca de R$ X".
 - Pagar pelo Hoje um mês que já tinha o valor anotado agora muda esse lançamento, em vez de gravar outro (`bill_id` e `month` são únicos).
 
+## Dinheiro: Análises só com o que saiu (22/11)
+- Pedido de uma usuária (Ester): "com esse previsto não tenho certeza do quanto gastei". As Análises (Mês e Ano) contam só o que já
+  saiu: contas pagas, gastos, compras e carro, sem a conta a pagar, sem o mercado previsto e sem o carro que vai vencer
+  (`totalDoMes(…, soReal)`, `anoDinheiro(…, soReal)`, `porBolso(…, soReal)`). A previsão continua na Sobra de Dinheiro.
+- No mês aberto, o número da rosca é "Saiu até hoje", comparado com o mesmo dia do mês passado. No Pessoal morando junto,
+  a fatia "Sua parte da casa" abre a ficha Casa, com os tipos dela. Testes: `__tests__/analises-real.test.ts`.
+
 ## Dinheiro: renda, contas pagas e previsão do mercado (10/11)
 - **Sua renda × Entra na casa:** no Pessoal, a linha da renda é "Sua renda"; na Casa e no Tudo, morando junto, é "Entra na casa"
   (a renda que a casa vê e, na renda só sua, o que você põe, com "você põe R$ X" no detalhe). A Sobra do mês usa os mesmos nomes.

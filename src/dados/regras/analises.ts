@@ -1,7 +1,7 @@
 /* Análises de Dinheiro, sem tela (js/bills.js do PWA: as Análises do mês e o período Ano). Mês: para onde foi o dinheiro
    (por tipo, os 5 maiores e Outros), o que já saiu até hoje contra o mesmo dia do mês passado, os últimos 6 meses e quem
    pagou quanto. Ano: o que saiu em cada mês, a média, o que sobrou e para onde foi no ano. Os números são os do Mês
-   (totalDoMes), e o Guardar fica fora do que saiu. */
+   (totalDoMes) só com o que já saiu (soReal: sem a conta a pagar nem o mercado previsto, Gus 22/11), e o Guardar fica fora. */
 import { deYmd, diasNoMes, mesChave, somarMeses } from '@/lib/datas';
 import { carroDe, itensDo } from './carro';
 import { centavos, contasDoMes, ehDividida, gastoNoCartao, idasDaVista, pagamentoDe, paga, totalDoMes, type DadosDinheiro, type Vista } from './dinheiro';
@@ -22,13 +22,15 @@ export function porcentagens(vals: number[], dec = 1) {
   return base.map(v => v / f);
 }
 
-/* os 5 tipos que mais levaram e o resto em Outros, com a porcentagem de cada */
+/* os 5 tipos que mais levaram e o resto em Outros, com a porcentagem de cada. O que não tem tipo já é "Outros": entra no mesmo
+   Outros do fim, para o nome não aparecer duas vezes (Gus 22/11) */
 export type Fatia = { tipo: string; v: number; pct: number; antes?: number };
 export function fatias(tipos: Record<string, number>, antes?: Record<string, number>): Fatia[] {
   const l = Object.entries(tipos)
-    .filter(([, v]) => v > 0)
+    .filter(([c, v]) => v > 0 && c !== 'Outros')
     .sort((a, b) => b[1] - a[1]);
   const top = l.slice(0, 5), resto = l.slice(5);
+  if ((tipos.Outros || 0) > 0) resto.push(['Outros', tipos.Outros]);
   const out: Fatia[] = top.map(([tipo, v]) => ({ tipo, v: centavos(v), pct: 0, antes: antes ? antes[tipo] || 0 : undefined }));
   if (resto.length)
     out.push({ tipo: 'Outros', v: centavos(resto.reduce((s, [, v]) => s + v, 0)), pct: 0, antes: antes ? resto.reduce((s, [c]) => s + (antes[c] || 0), 0) : undefined });
@@ -68,15 +70,16 @@ export function saiuAte(d: DadosDinheiro, k: string, ate: string, eu: string, vi
   return centavos(v);
 }
 
-/* o mês nas Análises: o que saiu por tipo (com o mês anterior, nos meses que passaram), a comparação e os últimos 6 meses */
+/* o mês nas Análises: o que já saiu por tipo (com o mês anterior, nos meses que passaram), a comparação e os últimos 6 meses.
+   Nada de previsão aqui (Gus 22/11): a previsão mora na Sobra de Dinheiro */
 export function analiseDoMes(d: DadosDinheiro, k: string, eu: string, hoje: string, vista: Vista) {
-  const T = totalDoMes(d, k, eu, hoje, vista), agora = mesChave(deYmd(hoje)), atual = k === agora;
-  const A = totalDoMes(d, somarMeses(k, -1), eu, hoje, vista);
-  const partes = fatias(T.tipos, atual ? undefined : A.tipos); // no mês atual, a previsão contra o que foi pago não diz nada
+  const T = totalDoMes(d, k, eu, hoje, vista, true), agora = mesChave(deYmd(hoje)), atual = k === agora;
+  const A = totalDoMes(d, somarMeses(k, -1), eu, hoje, vista, true);
+  const partes = fatias(T.tipos, atual ? undefined : A.tipos); // no mês atual, o mês inteiro de antes contra o começo deste não diz nada
   const total = centavos(partes.reduce((s, x) => s + x.v, 0));
   const ate = atual ? { agora: saiuAte(d, k, hoje, eu, vista), antes: saiuAte(d, somarMeses(k, -1), mesmoDiaAntes(k, hoje), eu, vista), dia: mesmoDiaAntes(k, hoje) } : null;
   const seis = Array.from({ length: 6 }, (_, i) => somarMeses(k, i - 5)).map(x => {
-    const t = x === k ? T : totalDoMes(d, x, eu, hoje, vista);
+    const t = x === k ? T : totalDoMes(d, x, eu, hoje, vista, true);
     return { k: x, saiu: t.saiu, est: t.est, contas: centavos(t.M.contas - t.M.guardado), gastos: t.M.gastos, mercado: t.mercado, carro: t.M.carro, parteCasa: t.M.parteCasa?.v ?? 0 };
   });
   // da renda: o que saiu da casa (sem o guardado) sobre a renda
@@ -101,12 +104,12 @@ export function porPessoa(d: DadosDinheiro, k: string, eu: string, hoje: string,
 }
 
 /* o ano (billYearHtml): cada mês até agora com o que saiu e, nos meses com conta paga ou renda do mês, o que sobrou */
-export function anoDinheiro(d: DadosDinheiro, Y: number, eu: string, hoje: string, vista: Vista) {
+export function anoDinheiro(d: DadosDinheiro, Y: number, eu: string, hoje: string, vista: Vista, soReal = false) {
   const agora = mesChave(deYmd(hoje));
   const minha = d.rendas.find(r => r.user_id === eu);
   const linhas = Array.from({ length: 12 }, (_, i) => `${Y}-${String(i + 1).padStart(2, '0')}-01`).map(k => {
     if (k > agora) return { k, T: null, tem: false, sobra: null as number | null };
-    const T = totalDoMes(d, k, eu, hoje, vista), M = T.M;
+    const T = totalDoMes(d, k, eu, hoje, vista, soReal), M = T.M;
     const tem = T.saiu > 0 || M.guardado > 0 || M.xs.length > 0 || minha?.months?.[k] != null;
     const rendaOk = k === agora || M.pgs.some(Boolean) || minha?.months?.[k] != null; // só uma compra não diz quanto entrou
     return { k, T, tem, sobra: rendaOk ? centavos(M.renda - T.saiuCasa) : null };

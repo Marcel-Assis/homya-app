@@ -1,5 +1,5 @@
-/* Análises (Dinheiro › Análises): para onde foi o dinheiro. Mês: a rosca por tipo (os 5 maiores e Outros), o que já saiu
-   até hoje contra o mesmo dia do mês passado, os últimos 6 meses e, morando junto, quem pagou quanto. Ano: o que saiu,
+/* Análises (Dinheiro › Análises): para onde foi o dinheiro, só com o que já saiu (Gus 22/11: sem previsão, que confundia; ela
+   mora na Sobra de Dinheiro). Mês: a rosca por tipo (os 5 maiores e Outros), o que saiu até hoje contra o mesmo dia do mês passado, os últimos 6 meses e, morando junto, quem pagou quanto. Ano: o que saiu,
    a média, o que sobrou, o mês a mês e para onde foi no ano. Os números são os mesmos do homya.app (src/dados/regras/analises.ts). */
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -22,8 +22,6 @@ import { degradeDe, type Cor } from '@/tema/tokens';
 const pct = (v: number) => `${v.toFixed(1).replace('.', ',')}%`;
 const Maiuscula = (s: string) => s[0].toUpperCase() + s.slice(1);
 const curtoMes = (k: string) => Maiuscula(nomeMes(k).slice(0, 3));
-/* o nome do tipo na tela: os do app como estão; os criados pela pessoa já vêm com o emoji dela */
-const nomeTipo = (t: string, previsto = false) => (t === 'Mercado' && previsto ? 'Mercado (previsto)' : t);
 const variacao = (v: number, antes: number) => {
   if (!antes) return null;
   const d = v - antes;
@@ -46,24 +44,28 @@ export default function Analises() {
   // o mesmo filtro de Dinheiro: Pessoal · Casa · os bolsos criados · Tudo (abre no que estava aberto lá)
   const { d, vista, bolso, filtros, filtro, mudar: mudarFiltro } = useFiltroDeBolso(d0, euU, varios, periodo === 'mes' ? k : null, hoje, q.vista ?? (varios ? 'eu' : 'tudo'), q.bolso ?? null);
   // em Tudo, quanto saiu em cada bolso (cada um e todos; o toque abre o bolso)
-  const PB = useMemo(() => (periodo === 'mes' && vista === 'tudo' && bolso == null && filtros.length > 2 ? porBolso(d0, k, euU, hoje) : []), [periodo, vista, bolso, filtros.length, d0, k, euU, hoje]);
+  const PB = useMemo(() => (periodo === 'mes' && vista === 'tudo' && bolso == null && filtros.length > 2 ? porBolso(d0, k, euU, hoje, true) : []), [periodo, vista, bolso, filtros.length, d0, k, euU, hoje]);
   const nome = (u: string) => (u === eu ? 'Você' : (dados.membros.find(m => m.user_id === u)?.display_name ?? 'Alguém'));
 
   const A = useMemo(() => (periodo === 'mes' ? analiseDoMes(d, k, euU, hoje, vista) : null), [periodo, d, k, euU, hoje, vista]);
-  const P = useMemo(() => (A && varios && vista !== 'eu' ? porPessoa(d, k, euU, hoje, vista, A.T.M) : []), [A, varios, vista, d, k, euU, hoje]);
-  const ANO = useMemo(() => (periodo === 'ano' ? anoDinheiro(d, Y, euU, hoje, vista) : null), [periodo, d, Y, euU, hoje, vista]);
+  const P = useMemo(() => (A && varios && vista !== 'eu' ? porPessoa(d, k, euU, hoje, vista) : []), [A, varios, vista, d, k, euU, hoje]);
+  const ANO = useMemo(() => (periodo === 'ano' ? anoDinheiro(d, Y, euU, hoje, vista, true) : null), [periodo, d, Y, euU, hoje, vista]);
   const primeiroAno = useMemo(
     () => dados.contas.reduce((m, c) => Math.min(m, +String(c.start_month || c.month || c.created_at || agora).slice(0, 4)), +agora.slice(0, 4)),
     [dados.contas, agora],
   );
 
-  const legenda = (l: Fatia[], previsto: boolean, mesAntes?: string) =>
+  /* em Pessoal morando junto, a sua parte da casa é uma fatia só: o toque abre a Casa, com os tipos dela (Ester, 22/11) */
+  const legenda = (l: Fatia[], mesAntes?: string) =>
     l.map((x, i) => (
       <LinhaItem
         key={x.tipo}
-        titulo={semEmojis(nomeTipo(x.tipo, previsto))}
+        titulo={semEmojis(x.tipo)}
+        aoTocar={x.tipo === 'Sua parte da casa' && filtros.some(f => f[0] === 'casa') ? () => mudarFiltro('casa') : undefined}
+        rotuloTocar="Ver os tipos da casa"
+        seta={x.tipo === 'Sua parte da casa' && filtros.some(f => f[0] === 'casa') ? true : undefined}
         detalhe={[pct(x.pct), x.antes != null && mesAntes && variacao(x.v, x.antes) ? `${variacao(x.v, x.antes)} vs ${mesAntes}` : ''].filter(Boolean)}
-        marca={corDaFatia(cores, i, x.tipo === 'Outros' && i === 5)}
+        marca={corDaFatia(cores, i, x.tipo === 'Outros')}
         direita={brl(x.v)}
       />
     ));
@@ -122,11 +124,19 @@ export default function Analises() {
         {A ? (
           A.total > 0 ? (
             <>
-              <Grupo brilho rotulo="Para onde foi o dinheiro" nota={A.T.M.guardado ? `${brl(A.T.M.guardado)} guardados ficam fora do que saiu.` : undefined}>
+              <Grupo
+                brilho
+                rotulo="Para onde foi o dinheiro"
+                nota={[
+                  k === agora ? 'Só o que já saiu: contas pagas, gastos, compras e carro. O que falta pagar fica no Dinheiro.' : '',
+                  A.T.M.guardado ? `${brl(A.T.M.guardado)} guardados ficam fora do que saiu.` : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ') || undefined}>
                 <View className="flex-row items-center gap-4 px-4 py-4">
                   <Rosca
                     fatias={A.partes.map((x, i) => {
-                      const outros = x.tipo === 'Outros' && i === 5;
+                      const outros = x.tipo === 'Outros';
                       return { v: x.v, cor: corDaFatia(cores, i, outros), deg: outros || i > 3 ? undefined : degradeDe(cores, `grafico-${i + 1}` as Cor) };
                     })}
                     centro={brl(Math.round(A.total)).replace(/,00$/, '')}
@@ -134,12 +144,15 @@ export default function Analises() {
                   />
                   <View className="flex-1">
                     {/* o total mora no furo da rosca; aqui, o nome dele e o que ajuda a ler (até hoje, vs o mês antes, da renda) */}
-                    <Texto className="font-semi">{k === agora && A.T.est ? 'Previsto no mês' : `Saiu em ${nomeMes(k)}`}</Texto>
-                    {/* em "Seu" com mais gente na casa, o total conta a sua parte da casa e o "até hoje" não: os dois não fechariam */}
-                    {A.ate && !A.T.M.parteCasa ? (
-                      <Texto estilo="detalhe" tom="suave" className="mt-1">
-                        {`saiu até hoje ${brl(A.ate.agora)}${A.ate.antes > 0 ? ` · ${brl(A.ate.antes)} até ${curto(A.ate.dia)}` : ''}`}
-                      </Texto>
+                    <Texto className="font-semi">{k === agora ? 'Saiu até hoje' : `Saiu em ${nomeMes(k)}`}</Texto>
+                    {/* no mês aberto, contra o mesmo dia do mês passado; em "Seu" com mais gente na casa, o total conta a sua parte da casa
+                        e o "até" de antes não: os dois não fechariam */}
+                    {A.ate ? (
+                      A.ate.antes > 0 && !A.T.M.parteCasa ? (
+                        <Texto estilo="detalhe" tom="suave" className="mt-1">
+                          {`${variacao(A.total, A.ate.antes) ?? 'igual'} vs ${curto(A.ate.dia)}`}
+                        </Texto>
+                      ) : null
                     ) : A.antes ? (
                       <Texto estilo="detalhe" tom="suave" className="mt-1">
                         {`${variacao(A.total, A.antes) ?? 'igual'} vs ${nomeMes(somarMeses(k, -1))}`}
@@ -152,7 +165,7 @@ export default function Analises() {
                     ) : null}
                   </View>
                 </View>
-                {legenda(A.partes, A.T.mercadoPrevisto, k === agora ? undefined : nomeMes(somarMeses(k, -1)))}
+                {legenda(A.partes, k === agora ? undefined : nomeMes(somarMeses(k, -1)))}
               </Grupo>
 
               <Grupo brilho rotulo="Saiu mês a mês" nota="Contas, gastos, mercado e carro. O que foi guardado não entra.">
@@ -163,7 +176,7 @@ export default function Analises() {
                     itens={A.seis.slice(Math.max(0, Math.min(A.seis.length - 2, A.seis.findIndex(x => x.saiu > 0)))).map(x => ({
                       rotulo: curtoMes(x.k),
                       v: x.saiu,
-                      dica: `${Maiuscula(nomeMes(x.k))}: ${x.est ? 'cerca de ' : ''}${brl(x.saiu)}${
+                      dica: `${Maiuscula(nomeMes(x.k))}: ${brl(x.saiu)}${
                         x.saiu
                           ? ` (${[
                               ['contas', x.contas],
@@ -271,14 +284,14 @@ export default function Analises() {
                     <Linha
                       key={r.k}
                       titulo={Maiuscula(nomeMes(r.k))}
-                      detalhe={`saiu ${r.T.est ? 'cerca de ' : ''}${brl(r.T.saiu)}`}
+                      detalhe={`saiu ${brl(r.T.saiu)}`}
                       valor={ANO.comRenda && r.sobra != null ? `${r.sobra < 0 ? '−' : '+'}${brl(Math.abs(r.sobra))}` : undefined}
                       aoTocar={() => router.navigate({ pathname: '/dinheiro', params: { k: r.k } })}
                       rotuloAcessivel={`Ver ${nomeMes(r.k)}`}
                     />
                   ))}
               </Grupo>
-              <Grupo rotulo="Para onde foi no ano">{legenda(ANO.partes, false)}</Grupo>
+              <Grupo rotulo="Para onde foi no ano">{legenda(ANO.partes)}</Grupo>
             </>
           ) : (
             <Vazio icone={ChartPie} titulo={`Nada em ${Y}`} texto="Marque as contas como pagas no mês: cada mês entra aqui." />
