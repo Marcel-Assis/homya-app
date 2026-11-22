@@ -21,7 +21,7 @@ Comandos: `npm test` (testes), `npm run tipos` (confere os tipos), `npx expo exp
 
 **Instalar pela web** (Gus, 01/11): no alto do Hoje, só no navegador do celular, "Instale o Homya" (no Android abre o Instalar app do Chrome num
 toque; no iPhone, os passos do Safari) e, para quem abriu pelo ícone do PWA antigo no iPhone, "Troque pelo ícone novo" com os passos para
-pôr o novo e apagar o antigo. O ícone novo abre em `/?icone=novo` (o `start_url` do `public/manifest.json`); sem a marca, é o antigo.
+pôr o novo e apagar o antigo. O ícone novo abre em `/?icone=novo` (o `start_url` do `public/manifest.json`); sem a marca, é o antigo. A marca fica guardada no aparelho (no iPhone, cada ícone tem o próprio guardado), então abrir pela notificação não conta como ícone antigo.
 O X esconde por 30 dias (7 no do ícone), neste aparelho. Regras em `src/dados/regras/instalar.ts`.
 
 ## O que já tem (fase 0)
