@@ -42,8 +42,9 @@ Tempo do `context`: 1,4 a 1,8 s por consulta (monta o índice na hora).
 
 ## Experimento proposto (não feito)
 Para medir tempo e qualidade: as mesmas 6 tarefas reais (correção pequena com teste) feitas por duas sessões novas de IA, uma com só o AGENTS.md antigo e outra com o protocolo novo;
-medir arquivos abertos, caracteres lidos (do registro da sessão), tempo até o primeiro teste verde e se a correção passou na revisão. Precisa do ok do Gus (custa execução).
+medir com `python3 scripts/contexto/medir-sessao.py` (chamadas ao modelo, tokens do cache e da saída, contexto por chamada, saída por ferramenta; só agregados), arquivos abertos, tempo até o primeiro teste verde e se a correção passou na revisão. Precisa do ok do Gus (custa execução).
 
 ## Scripts de medição
+- `python3 scripts/contexto/medir-sessao.py <sessao.jsonl> [--json]`: tokens reais de uma sessão do Claude Code ([economia-de-tokens.md](economia-de-tokens.md)).
 - `node scripts/contexto/medir-contexto.js [--json]`: esta tabela.
 - `node scripts/contexto/diagnostico.js [--mortos] [--duplicados]`: os números do [diagnóstico](arquitetura/diagnostico.md).

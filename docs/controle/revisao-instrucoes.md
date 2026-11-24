@@ -4,8 +4,8 @@
 | Arquivo | Antes (main 35ebd24) | Depois | Carregado sempre? |
 |---|---|---|---|
 | CLAUDE.md | 31.651 bytes (181 linhas, 59 regras) | 359 bytes (só `@AGENTS.md`) | sim (Claude Code) |
-| AGENTS.md | 2.598 bytes (só o template do Expo) | 7.3 mil bytes (regras globais + Expo) | sim (Codex e outras; o Claude pelo import) |
-| **Total que o Claude carrega em toda sessão** | **34.249 bytes** (CLAUDE + AGENTS, que o CLAUDE mandava ler) | **~7,7 mil bytes** | — |
+| AGENTS.md | 2.598 bytes (só o template do Expo) | 5,7 mil bytes (regras globais + economia de tokens; o Expo foi para `padroes/expo.md`, sob demanda) | sim (Codex e outras; o Claude pelo import) |
+| **Total que o Claude carrega em toda sessão** | **34.249 bytes** (CLAUDE + AGENTS, que o CLAUDE mandava ler) | **~6,1 mil bytes** | — |
 | LEIA-ME.md | 66.739 bytes | 67.232 bytes (só a introdução corrigida e uma nota) | não (sob demanda) |
 
 O que saiu do contexto global foi para lugares **lidos quando a tarefa pede**: [padroes/interface.md](../product/padroes/interface.md) (29 regras, 18 KB, antes de mexer em tela)

@@ -13,7 +13,7 @@ Branch `docs/product-knowledge-architecture`, base `main` 35ebd24. **Sem merge, 
 | 6 | Inventário recursivo | [inventario.md](../product/inventario.md), [COVERAGE.json](COVERAGE.json) | pronto (rotas, janelas, arquivos, tabelas, funções) |
 | 7 | Documentos técnicos e de negócio | os 21 temas em docs/product | pronto |
 | 8 | Mapas navegáveis | [mapa-modulos.md](../product/mapa-modulos.md), páginas dos 38 módulos | pronto (gerados) |
-| 9 | Ferramentas de contexto | `npm run context` (com modo compacto para arquivo:linha), `impact`, `docs:check`, `docs:gerar`, `index` | pronto, com 25 testes (negativos, determinismo e às cegas incluídos) |
+| 9 | Ferramentas de contexto | `npm run context` (com modo compacto para arquivo:linha), `impact`, `docs:check`, `docs:gerar`, `index`, `verificar`, `medir-sessao.py` | pronto, com 25 testes (negativos, determinismo e às cegas incluídos) |
 | 10 | Scripts | `scripts/contexto/` (+ `diagnostico.js`, `medir-contexto.js`, importador das auditorias não destrutivo com 17 testes) | pronto |
 | 11 | AGENTS.md / CLAUDE.md revisados | [revisao-instrucoes.md](revisao-instrucoes.md) | pronto: 34,2 KB → 7,7 KB carregados sempre |
 | 12 | Protocolo de investigação | [protocolo-ia.md](../product/protocolo-ia.md) | pronto |
@@ -31,13 +31,18 @@ A revisão pediu mudanças em quatro pontos; cada pedido virou uma linha `RV` em
 [revisao-adversarial.md](revisao-adversarial.md#revisão-independente-do-pr-228). Em uma frase: a importação ficou não destrutiva com IDs estáveis; o docs:check trava
 o que é novo e errado e roda a cada envio; as ferramentas acham a linha exata e dizem quando custam mais; as regras e integrações têm estado explícito e evidência.
 
+## Economia de tokens das IAs (24/11)
+Medido nesta sessão: 553 chamadas, 143,7 mi de tokens lidos do cache; 46% é a parte fixa (instruções e ferramentas) relida em toda chamada.
+Entraram `npm run verificar` (4 verificações numa chamada, ~311 caracteres), AGENTS.md menor (Expo sob demanda), regras de fluxo e
+`medir-sessao.py`. Detalhe, estimativas e limites: [economia-de-tokens.md](../product/economia-de-tokens.md). Decisão do Gus: tirar o casa-em-dia do projeto (~12 mil tokens por chamada).
+
 ## Números verificados
 - Código: 422 arquivos em `src/` (68.471 linhas), 4.139 símbolos (mais os membros dos hooks), 67 rotas, 112 janelas, 114 arquivos de teste.
 - Catálogos: 154 funcionalidades, 43 integrações, 28 personalizações, 150 problemas (147 sem evidência de correção na main, 2 corrigidos só numa branch, 1 refutado), 78 decisões + 4 ADRs, 525 oportunidades (523 importadas, 2 manuais).
 - Cobertura estrutural (ligado · justificado · só pelo módulo): rotas 67 · 0 · 0; janelas 93 · 19 · 0; tabelas 33 · 32 · 10; funções do banco 38 · 103 · 22; arquivos 341 · 133 · 82; **0 sem classificação**. "Só pelo módulo" é cobertura fraca, contada à parte (antes era somada às justificadas).
 - Cobertura semântica: regras de 45 funcionalidades lidas no código, 11 parciais, 86 não verificadas, 12 agrupadoras; `verificacao` explícita em todas as integrações existentes ([cobertura-semantica.md](cobertura-semantica.md)).
 - Banco de produção (metadados, 24/11): 75 tabelas com RLS, 226 funções, 230 gatilhos, 153 índices, 16 cron, 7 Edge Functions; as 8 tabelas e 13 funções do R0/R1 existem.
-- Requisitos: **134**: 126 concluídos, 8 parciais, 0 bloqueados, 0 N/A; pedidos da revisão independente: 20, 17 concluídos e 3 parciais ([REQUIREMENTS.md](REQUIREMENTS.md)).
+- Requisitos: **140**: 131 concluídos, 9 parciais, 0 bloqueados, 0 N/A; pedidos da revisão independente: 20, 17 concluídos e 3 parciais ([REQUIREMENTS.md](REQUIREMENTS.md)).
 
 ## Testes e verificações
 - `npm run tipos`, `npm run lint`: sem erro. `npx jest __tests__/contexto.test.ts`: 25/25. `python3 -m unittest discover -s scripts/contexto/importacao`: 17/17. `npm run docs:check`: 0 erros (avisos: a dívida aceita contada e o ciclo `Instalar` ↔ `LigarAvisos`, real). `docs:gerar --conferir`: nada muda.

@@ -169,8 +169,18 @@ Pedidos da revisão (comentário de revisão no PR #228, assumido pelo Gus como 
 | RV4.5 | 4 | Revisar trechos sem proposta e propostas cortadas contra as fontes, preservando alternativas e aceitação | parcial | 59 trechos com marcador revisados; 14 campos cortados completados (alternativas incluídas); 1.060 sem marcador seguem lexicais | GAPS D5 |
 | RV4.6 | 4 | Lacunas reais registradas, sem evidência inventada | concluído | GAPS G8, D1, D2, D5, D11; regra sem leitura do código fica sem evidência e diz de onde veio | — |
 
+## Economia de tokens das IAs (esclarecimento do Gus, 24/11)
+| ID | Requisito | Estado | Evidência | Pendência |
+|---|---|---|---|---|
+| TK1 | Medir o consumo real (chamadas, tokens, contexto, saída por ferramenta) | concluído | `scripts/contexto/medir-sessao.py`; números em [economia-de-tokens.md](../product/economia-de-tokens.md) | — |
+| TK2 | Menos chamadas e saída curta para verificar | concluído | `npm run verificar` (4 passos, 1 chamada, 311 caracteres medidos) | — |
+| TK3 | Instrução fixa menor | concluído | AGENTS.md 7,3 → 5,7 mil bytes; Expo em `padroes/expo.md` | tirar o casa-em-dia do projeto e desligar conectores: decisão do Gus |
+| TK4 | Fluxo econômico (chamadas juntas, releituras, saídas, tentativas, subagentes, threads) | concluído | AGENTS.md "Economia de tokens"; protocolo-ia.md | — |
+| TK5 | Medido separado de estimado, com limitações | concluído | economia-de-tokens.md, tabelas "Tipo" e "Limitações" | — |
+| TK6 | Comparar tarefas equivalentes antes e depois | parcial | só uma sessão medida | GAPS D7 |
+
 ## Revisão final (24/11/2026, refeita depois da revisão independente)
 Conferida linha a linha contra os arquivos citados na coluna de evidência, depois do `docs:check` sem erros e dos testes das ferramentas e da importação.
-Totais do pedido: **134 requisitos**: 126 concluídos, 8 parciais (R05.1, R05.3, R07.3, R15.3, R16.3, R26.2, R26.4, R26.9), 0 bloqueados, 0 N/A.
+Totais do pedido: **140 requisitos**: 131 concluídos, 9 parciais (R05.1, R05.3, R07.3, R15.3, R16.3, R26.2, R26.4, R26.9, TK6), 0 bloqueados, 0 N/A.
 Antes da revisão independente eram 128 e 6: R26.2 e R26.4 voltaram a parciais (a revisão mostrou classificação lexical e campos sem fonte).
 Pedidos da revisão independente: **20**: 17 concluídos, 3 parciais (RV3.5, RV4.2, RV4.5). Os parciais e o motivo estão em [GAPS.md](GAPS.md).

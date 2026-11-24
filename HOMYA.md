@@ -38,7 +38,7 @@ apps separados e planilhas. "Casa" é o lar onde a pessoa mora, sozinha ou com a
 | padrões de interface | [padroes/interface.md](docs/product/padroes/interface.md) (os de um módulo, na página dele) |
 | como usar o app (para pessoas) | [LEIA-ME.md](LEIA-ME.md) |
 | auditorias (históricas, não editar) | [docs/audit/](docs/audit/README.md) e as branches `audit/*`, `docs/independent-audit` |
-| como investigar e manter | [protocolo-ia.md](docs/product/protocolo-ia.md) · [manutencao.md](docs/product/manutencao.md) |
+| como investigar e manter | [protocolo-ia.md](docs/product/protocolo-ia.md) · [manutencao.md](docs/product/manutencao.md) · [economia-de-tokens.md](docs/product/economia-de-tokens.md) |
 
 ## Papéis
 Claude implementa. ChatGPT faz estratégia e revisão independente. O GitHub é a fonte compartilhada: o que não está aqui não existe para a próxima IA.

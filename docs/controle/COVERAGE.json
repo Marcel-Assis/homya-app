@@ -2852,6 +2852,10 @@
    "modulo": "ferramentas",
    "justificativa": "Ferramenta do repositório"
   },
+  "scripts/contexto/verificar.js": {
+   "modulo": "ferramentas",
+   "justificativa": "Ferramenta do repositório"
+  },
   "scripts/sourcemaps-sentry.js": {
    "modulo": "ferramentas",
    "justificativa": "Ferramenta do repositório"
@@ -5439,9 +5443,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 556,
+   "total": 557,
    "ligados": 341,
-   "justificados": 133,
+   "justificados": 134,
    "soPeloModulo": 82,
    "semClassificacao": 0
   }

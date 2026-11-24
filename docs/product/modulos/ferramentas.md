@@ -10,7 +10,7 @@ Palavras que levam aqui: script, ferramenta, índice, contexto, build. Consulta 
 _Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das regras, o que costuma dar errado, o que a pessoa espera._
 <!-- /manual -->
 
-## Código (15 arquivos, 2275 linhas)
+## Código (16 arquivos, 2382 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -24,6 +24,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `scripts/contexto/lib/consulta.js` | 227 | O motor das consultas (npm run context e npm run impact): |  |
 | `scripts/contexto/impacto.js` | 191 |  |  |
 | `scripts/contexto/medir-contexto.js` | 110 | Medição de contexto (docs/product/medicao-contexto.md): |  |
+| `scripts/contexto/verificar.js` | 107 |  |  |
 | `scripts/contexto/lib/base.js` | 101 | Peças comuns das ferramentas de contexto: |  |
 | `scripts/contexto/diagnostico.js` | 73 | Os números do diagnóstico da arquitetura (docs/product/arquitetura/diagnostico.md): |  |
 | `plugins/widgets-abrem-o-app.js` | 47 | O toque no widget do Android abre o Homya no lugar certo (no iPhone, o widgetURL já faz isso). |  |

@@ -30,7 +30,7 @@ Comece por [HOMYA.md](../../HOMYA.md). Para achar algo, use `npm run context -- 
 | Glossário | [glossario.md](glossario.md) |
 | Protocolo para IAs | [protocolo-ia.md](protocolo-ia.md) |
 | Manutenção | [manutencao.md](manutencao.md) |
-| Medição de contexto e testes de reconhecimento | [medicao-contexto.md](medicao-contexto.md) · [testes-reconhecimento.md](testes-reconhecimento.md) |
+| Medição de contexto, economia de tokens das IAs e testes de reconhecimento | [medicao-contexto.md](medicao-contexto.md) · [economia-de-tokens.md](economia-de-tokens.md) · [testes-reconhecimento.md](testes-reconhecimento.md) |
 
 **Separação:** `docs/product` = o estado atual; `docs/audit` e as branches de auditoria = resultados históricos (não se editam);
 `docs/evolution` = o futuro (propostas com estado); `docs/controle` = o controle deste trabalho.
