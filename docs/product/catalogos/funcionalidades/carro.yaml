@@ -39,6 +39,6 @@ funcionalidades:
   - id: carro.gastos
     nome: Gastos que se repetem (revisão, IPVA, seguro, troca de óleo)
     descricao: Cada gasto com período por data ou por km; o vencido aparece no Hoje e em Dinheiro.
-    simbolos: [src/components/dinheiro/Carro.tsx#JanelaItem, src/dados/carro.ts#useCarro.novoItem, src/dados/regras/carro.ts#proximaVez, src/dados/regras/carro.ts#carroVence, src/dados/regras/cadastrarCarro.ts#gastosSugeridos]
+    simbolos: [src/components/dinheiro/Janelas.tsx#JanelaCarroFeito, src/components/dinheiro/Carro.tsx#JanelaItem, src/dados/carro.ts#useCarro.novoItem, src/dados/regras/carro.ts#proximaVez, src/dados/regras/carro.ts#carroVence, src/dados/regras/cadastrarCarro.ts#gastosSugeridos]
     integracoes: [I17, I18]
     estado: implementada

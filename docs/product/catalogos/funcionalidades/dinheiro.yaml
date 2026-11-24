@@ -97,7 +97,7 @@ funcionalidades:
     descricao: Objetivo de juntar ou quitar, com lançamentos, ritmo e prazo; contas ligadas contam no progresso.
     onde: Dinheiro › Plano › Guardar e quitar; /dinheiro/objetivo/[id]
     arquivos: ["src/app/(abas)/dinheiro/objetivo/[id].tsx"]
-    simbolos: [src/components/dinheiro/Guardar.tsx#GrupoGuardar, src/components/dinheiro/Guardar.tsx#JanelaObjetivo, src/components/dinheiro/Guardar.tsx#JanelaLancar, src/components/dinheiro/Guardar.tsx#FormObjetivo, src/dados/dinheiro.ts#useDinheiro.salvarObjetivo, src/dados/dinheiro.ts#useDinheiro.lancar, src/dados/regras/guardar.ts#progresso, src/dados/regras/guardar.ts#ritmo]
+    simbolos: [src/components/dinheiro/Guardar.tsx#JanelaEditarObjetivo, src/components/dinheiro/Guardar.tsx#GrupoGuardar, src/components/dinheiro/Guardar.tsx#JanelaObjetivo, src/components/dinheiro/Guardar.tsx#JanelaLancar, src/components/dinheiro/Guardar.tsx#FormObjetivo, src/dados/dinheiro.ts#useDinheiro.salvarObjetivo, src/dados/dinheiro.ts#useDinheiro.lancar, src/dados/regras/guardar.ts#progresso, src/dados/regras/guardar.ts#ritmo]
     integracoes: [I22]
     estado: implementada
   - id: dinheiro.analises

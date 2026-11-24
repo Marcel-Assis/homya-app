@@ -1,0 +1,35 @@
+# Scripts e ferramentas (`ferramentas`)
+
+> Gerado por `npm run docs:gerar` a partir de [modulos.yaml](../catalogos/modulos.yaml), dos catálogos e do índice do código (main conferida: 35ebd24). Só o trecho "Notas" é escrito à mão.
+
+Palavras que levam aqui: script, ferramenta, índice, contexto, build. Consulta rápida: `npm run context -- ferramentas`.
+
+## Notas (escritas à mão)
+
+<!-- manual -->
+_Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das regras, o que costuma dar errado, o que a pessoa espera._
+<!-- /manual -->
+
+## Código (13 arquivos, 1721 linhas)
+
+Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
+
+| Arquivo | Linhas | Resumo | Símbolos exportados |
+|---|---|---|---|
+| `scripts/contexto/lib/analisar.js` | 249 | Lê um arquivo TypeScript/JavaScript pelo AST do compilador e devolve o que o índice guarda: |  |
+| `scripts/contexto/lib/indice.js` | 247 | Monta os índices do código a partir do AST (sem executar o app) e dos catálogos semânticos: |  |
+| `scripts/contexto/gerar-docs.js` | 231 |  |  |
+| `scripts/contexto/contexto.js` | 202 |  |  |
+| `scripts/contexto/lib/consulta.js` | 191 | O motor das consultas (npm run context e npm run impact): |  |
+| `scripts/contexto/checar-docs.js` | 175 |  |  |
+| `scripts/contexto/impacto.js` | 161 |  |  |
+| `scripts/contexto/lib/base.js` | 94 | Peças comuns das ferramentas de contexto: |  |
+| `plugins/widgets-abrem-o-app.js` | 47 | O toque no widget do Android abre o Homya no lugar certo (no iPhone, o widgetURL já faz isso). |  |
+| `scripts/sourcemaps-sentry.js` | 37 | Depois do expo export da web (npm run build:web, o comando do Workers Builds): |  |
+| `plugins/http-da-sefaz.js` | 35 | O Android só deixa o app pedir páginas em https. |  |
+| `scripts/contexto/indexar.js` | 30 |  |  |
+| `scripts/config-do-painel.js` | 22 | O painel do admin (public/admin.html, a página que veio do PWA) lê o endereço e a chave pública do Supabase d… |  |
+
+## Testes
+
+Nenhum teste importa os arquivos deste módulo (lacuna).

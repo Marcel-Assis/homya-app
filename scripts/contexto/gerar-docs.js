@@ -1,0 +1,230 @@
+#!/usr/bin/env node
+/* npm run docs:gerar — escreve docs/product/modulos/<modulo>.md a partir dos catálogos e do índice.
+   Cada documento tem um trecho escrito à mão entre <!-- manual --> e <!-- /manual --> que este script preserva;
+   o resto é gerado (não edite: mude o catálogo e rode de novo). --conferir só compara (sai com 1 se algum mudaria). */
+const fs = require('fs');
+const path = require('path');
+const B = require('./lib/base');
+const { base } = require('./lib/consulta');
+
+const conferir = process.argv.includes('--conferir');
+const b = base();
+const ix = b.ix;
+const PASTA = path.join(B.RAIZ, 'docs', 'product', 'modulos');
+fs.mkdirSync(PASTA, { recursive: true });
+
+const um = s => String(s ?? '').replace(/\s+/g, ' ').replace(/\|/g, '\\|').trim();
+const curto = (s, n) => (s && s.length > n ? `${s.slice(0, n - 1)}…` : s || '');
+const link = (de, para) => path.relative(path.dirname(de), path.join(B.RAIZ, para)).split(path.sep).join('/');
+
+const mudaram = [];
+for (const m of b.mods) {
+  const arq = path.join(B.RAIZ, m.doc);
+  const antes = fs.existsSync(arq) ? fs.readFileSync(arq, 'utf8') : '';
+  const manual = (antes.match(/<!-- manual -->\n?([\s\S]*?)<!-- \/manual -->/) || [])[1] ?? '_Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das regras, o que costuma dar errado, o que a pessoa espera._\n';
+  const funcs = b.funcs.filter(f => f.modulo === m.id).sort((x, y) => x.id.localeCompare(y.id));
+  const arquivos = Object.entries(ix.codeMap).filter(([, c]) => c.modulo === m.id).sort((x, y) => y[1].linhas - x[1].linhas);
+  const idsF = new Set(funcs.map(f => f.id));
+  const L = [];
+  L.push(`# ${m.nome} (\`${m.id}\`)`, '');
+  L.push(`> Gerado por \`npm run docs:gerar\` a partir de [modulos.yaml](${link(arq, 'docs/product/catalogos/modulos.yaml')}), dos catálogos e do índice do código (main conferida: 35ebd24). Só o trecho "Notas" é escrito à mão.`, '');
+  L.push(`Palavras que levam aqui: ${(m.termos || []).join(', ') || '—'}. Consulta rápida: \`npm run context -- ${m.id}\`.`, '');
+  L.push('## Notas (escritas à mão)', '', '<!-- manual -->', manual.trimEnd(), '<!-- /manual -->', '');
+
+  if (funcs.length) {
+    L.push(`## Funcionalidades (${funcs.length})`, '');
+    L.push(`Catálogo: ${[...new Set(funcs.map(f => `[${path.basename(f.__arquivo)}](${link(arq, f.__arquivo)})`))].join(', ')}. Estado = o que existe no código; validação = o que comprova.`, '');
+    L.push('| ID | Nome | Onde | Estado | Plano / plataforma |', '|---|---|---|---|---|');
+    for (const f of funcs) {
+      const nivel = f.id.split('.').length - (m.id.split('.').length);
+      L.push(`| ${'· '.repeat(Math.max(0, nivel))}\`${f.id}\` | ${um(f.nome)} | ${um(f.onde) || '—'} | ${um(f.estado) || '?'}${f.validacao ? ` (${um(curto(f.validacao, 90))})` : ''} | ${um([f.plano, f.plataforma].filter(Boolean).join(' · ')) || 'todos'} |`);
+    }
+    L.push('');
+    const comDesc = funcs.filter(f => f.descricao);
+    if (comDesc.length) {
+      L.push('### O que cada uma faz', '');
+      for (const f of comDesc) L.push(`- **${f.nome}** (\`${f.id}\`): ${um(f.descricao)}${(f.aliases || []).length ? ` _Também: ${f.aliases.join(', ')}._` : ''}`);
+      L.push('');
+    }
+    const regras = funcs.flatMap(f => (f.regras || []).map(r => `- ${um(r)} (\`${f.id}\`)`));
+    if (regras.length) L.push('### Regras', '', ...regras, '');
+  }
+
+  const pers = b.pers.filter(p => p.modulo === m.id || (p.funcionalidades || []).some(f => idsF.has(f)));
+  if (pers.length) {
+    L.push(`## Personalizações (${pers.length})`, '', '| ID | Nome | Padrão | Guardado | Escopo | Entre aparelhos |', '|---|---|---|---|---|---|');
+    for (const p of pers) L.push(`| \`${p.id}\` | ${um(p.nome)} | ${um(p.padrao) || '—'} | ${um(p.guardado) || '—'} | ${um(p.escopo) || '—'} | ${um(p.entre_aparelhos) || '—'} |`);
+    L.push('');
+  }
+
+  const integ = b.integ.filter(i => [i.origem, i.destino].includes(m.id) || funcs.some(f => (f.integracoes || []).includes(i.id)));
+  if (integ.length) {
+    L.push(`## Integrações (${integ.length})`, '', '| ID | De → para | Estado | Como |', '|---|---|---|---|');
+    for (const i of integ) L.push(`| \`${i.id}\` | ${i.origem} → ${i.destino} | ${i.estado} | ${um(curto(i.como || i.invariante, 200))} |`);
+    L.push('');
+  }
+
+  if (arquivos.length) {
+    const linhas = arquivos.reduce((s, [, c]) => s + c.linhas, 0);
+    L.push(`## Código (${arquivos.length} arquivos, ${linhas} linhas)`, '', 'Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).', '');
+    L.push('| Arquivo | Linhas | Resumo | Símbolos exportados |', '|---|---|---|---|');
+    for (const [p, c] of arquivos.slice(0, 40)) {
+      const exp = c.simbolos.filter(s => s.exp && s.tipo !== 'tipo').map(s => s.nome);
+      L.push(`| \`${p}\` | ${c.linhas} | ${um(curto(c.resumo, 110))} | ${um(curto(exp.join(', '), 160))} |`);
+    }
+    if (arquivos.length > 40) L.push(`| … | | +${arquivos.length - 40} arquivos | |`);
+    L.push('');
+    const tab = {};
+    const fns = new Set();
+    for (const [, c] of arquivos)
+      for (const s of c.simbolos) {
+        for (const [t, ops] of Object.entries(s.tabelas || {})) tab[t] = [...new Set([...(tab[t] || []), ...ops])];
+        (s.rpcs || []).forEach(r => fns.add(r));
+      }
+    if (Object.keys(tab).length || fns.size) {
+      L.push('## Banco (o que o código deste módulo lê e grava)', '');
+      if (Object.keys(tab).length) L.push(`Tabelas: ${Object.entries(tab).sort().map(([t, o]) => `\`${t}\` (${o.sort().join(', ')})`).join(', ')}.`, '');
+      if (fns.size) L.push(`Funções do banco: ${[...fns].sort().map(f => `\`${f}\``).join(', ')}.`, '');
+      L.push(`Regras de linha (RLS), gatilhos e agendamentos: [banco.md](${link(arq, 'docs/product/banco.md')}).`, '');
+    }
+    const testes = [...new Set(arquivos.flatMap(([p]) => ix.testMap.porArquivo[p] || []))].sort();
+    L.push('## Testes', '', testes.length ? `${testes.map(t => `\`${t}\``).join(', ')}. Rodar: \`npx jest ${testes.join(' ')}\`.` : 'Nenhum teste importa os arquivos deste módulo (lacuna).', '');
+  }
+
+  const probs = b.probs.filter(p => (p.modulos || [])[0] === m.id && p.estado_na_main !== 'refutado');
+  if (probs.length) {
+    L.push(`## Problemas conhecidos (${probs.length}, das auditorias de 24/11)`, '', 'Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-RESULTS). Nada aqui foi corrigido por esta documentação.', '');
+    L.push('| ID | Prioridade | Estado | Validação | Resumo |', '|---|---|---|---|---|');
+    for (const p of probs.sort((x, y) => String(x.prioridade_original).localeCompare(String(y.prioridade_original)) || x.id.localeCompare(y.id)))
+      L.push(`| \`${p.id}\` | ${um(p.prioridade_original)} | ${um(p.estado_na_main)} | ${um(curto(p.validacao_codex, 60))} | ${um(curto(p.resumo, 160))} |`);
+    L.push('');
+  }
+
+  const evo = b.evo.filter(o => (o.modulos || [])[0] === m.id);
+  if (evo.length) {
+    const porEstado = evo.reduce((a, o) => ((a[o.estado] = (a[o.estado] || 0) + 1), a), {});
+    L.push(`## Oportunidades de evolução (${evo.length})`, '', `Estados: ${Object.entries(porEstado).map(([k, v]) => `${k} ${v}`).join(', ')}. Nada aqui está aprovado só por estar listado. Arquivo: [${m.id}.yaml](${link(arq, `docs/evolution/oportunidades/${m.id}.yaml`)}).`, '');
+    for (const o of evo.slice(0, 12)) L.push(`- \`${o.id}\` [${o.estado}${o.prioridade_sugerida ? `; ${o.prioridade_sugerida}` : ''}] ${um(curto(o.titulo, 150))}`);
+    if (evo.length > 12) L.push(`- … +${evo.length - 12} (veja o arquivo)`);
+    L.push('');
+  }
+
+  const decs = b.decs.filter(d => (d.modulos || [])[0] === m.id);
+  if (decs.length) {
+    L.push(`## Decisões do proprietário (${decs.length})`, '', 'Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).', '');
+    for (const d of decs) L.push(`- \`${d.id}\` ${d.quem}, ${(d.datas || []).join(', ')}: ${um(curto(d.texto, 240))} (${d.fonte})`);
+    L.push('');
+  }
+
+  const txt = `${L.join('\n').replace(/\n{3,}/g, '\n\n').trimEnd()}\n`;
+  if (txt !== antes) {
+    mudaram.push(m.doc);
+    if (!conferir) fs.writeFileSync(arq, txt);
+  }
+}
+if (conferir && mudaram.length) {
+  console.log(`Documentos dos módulos desatualizados (${mudaram.length}): rode npm run docs:gerar\n${mudaram.join('\n')}`);
+  process.exit(1);
+}
+console.log(`${b.mods.length} documentos de módulo${mudaram.length ? `; ${conferir ? 'mudariam' : 'escritos'}: ${mudaram.length}` : ', todos em dia'}.`);
+
+/* ---------- mapa dos módulos (Mermaid) e inventário das telas e janelas ---------- */
+function escreve(rel, txt) {
+  const p = path.join(B.RAIZ, rel);
+  const antes = fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '';
+  if (antes === txt) return;
+  if (conferir) {
+    console.log(`Desatualizado: ${rel} (rode npm run docs:gerar)`);
+    process.exitCode = 1;
+  } else fs.writeFileSync(p, txt);
+}
+{
+  const M = [];
+  M.push('# Mapa dos módulos', '', '> Gerado por `npm run docs:gerar`. Duas visões: as integrações de produto (catálogo, documentadas) e os imports entre módulos (índice, estáticos).', '');
+  M.push('## Integrações de produto', '', 'Linha cheia: existe no código. Pontilhada: proposta. O rótulo é o ID em [integracoes.yaml](catalogos/integracoes.yaml).', '', '```mermaid', 'flowchart LR');
+  const nid = id => id.replace(/[.-]/g, '_');
+  const usados = new Set(b.integ.flatMap(i => [i.origem, i.destino]));
+  for (const m of b.mods.filter(x => usados.has(x.id))) M.push(`  ${nid(m.id)}["${m.nome.replace(/"/g, "'")}"]`);
+  for (const i of b.integ) if (i.origem !== i.destino) M.push(`  ${nid(i.origem)} ${i.estado === 'proposta' ? '-.->' : '-->'}|${i.id}| ${nid(i.destino)}`);
+  M.push('```', '');
+  M.push('## Imports entre módulos (estático)', '', 'Quantos imports de arquivos de um módulo (linha) apontam para arquivos de outro (coluna). Só os 12 módulos com mais ligações; o resto em `docs/index/DEPENDENCIES.json` (chave `modulos`).', '');
+  const g = ix.dep.modulos;
+  const peso = m => Object.values(g[m] || {}).reduce((s, n) => s + n, 0) + Object.values(g).reduce((s, d) => s + (d[m] || 0), 0);
+  const top = Object.keys(g).filter(m => m !== '?').sort((x, y) => peso(y) - peso(x)).slice(0, 12);
+  M.push(`| de \\ para | ${top.join(' | ')} |`, `|---|${top.map(() => '---').join('|')}|`);
+  for (const a of top) M.push(`| **${a}** | ${top.map(c => (a === c ? '·' : g[a]?.[c] || '')).join(' | ')} |`);
+  M.push('');
+  const cic = ix.dep.ciclos;
+  M.push('## Ciclos', '', `Entre arquivos (imports de valor, sem tipos): ${cic.arquivos.length ? cic.arquivos.map(c => c.map(x => `\`${x}\``).join(' → ')).join('; ') : 'nenhum'}.`, '');
+  M.push(`Entre módulos: ${cic.modulos.length} ciclo(s); o maior junta ${cic.modulos[0]?.length || 0} módulos (${(cic.modulos[0] || []).join(', ')}). Motivo principal: \`src/dados/dados.tsx\` (o provedor de dados de todas as telas) importa regras de quase todos os módulos e quase todos importam ele. Veja [arquitetura/diagnostico.md](arquitetura/diagnostico.md).`, '');
+  escreve('docs/product/mapa-modulos.md', `${M.join('\n')}\n`);
+}
+{
+  /* inventário: rotas e janelas (Janela*, Pagina*, Form*, Escolher*, Montar*, Etapas) com a funcionalidade que as cita */
+  const citadoPor = new Map();
+  /* as personalizações também catalogam símbolos (as janelas de escolher); entram com o id P-… */
+  for (const f of [...b.funcs, ...b.pers]) for (const ref of [...(f.simbolos || []), ...(f.arquivos || [])]) {
+    const [arqRef, nomeRef] = ref.split('#');
+    for (const k of nomeRef ? [`${arqRef}#${nomeRef}`, `${arqRef}#${nomeRef.split('.')[0]}`] : []) {
+      if (!citadoPor.has(k)) citadoPor.set(k, new Set());
+      citadoPor.get(k).add(f.id);
+    }
+    const a = ref.split('#')[0];
+    if (!citadoPor.has(a)) citadoPor.set(a, new Set());
+    citadoPor.get(a).add(f.id);
+  }
+  const I = [];
+  I.push('# Inventário das telas, páginas e janelas', '', '> Gerado por `npm run docs:gerar` a partir do código (rotas do Expo Router e componentes Janela*, Pagina*, Form*, Escolher*, Montar*). Cada linha diz a funcionalidade do catálogo que a cita; "—" é lacuna de catalogação. O inventário com a árvore de navegação e as condições de exibição, feito à mão na auditoria, está em [docs/audit/INVENTORY.md](../audit/INVENTORY.md).', '');
+  const rotas = Object.entries(ix.rotas).filter(([, r]) => !r.layout).sort((x, y) => x[1].rota.localeCompare(y[1].rota));
+  I.push(`## Rotas (${rotas.length})`, '', '| Rota | Arquivo | Módulo | Funcionalidades |', '|---|---|---|---|');
+  const cov = { geradoEm: '35ebd24', rotas: {}, janelas: {}, tabelas: {}, funcoesDoBanco: {}, arquivos: {} };
+  for (const [p, r] of rotas) {
+    const fs_ = [...(citadoPor.get(p) || [])].sort();
+    I.push(`| \`${r.rota}\` | \`${p}\` | ${r.modulo || '—'} | ${fs_.map(x => `\`${x}\``).join(', ') || '—'} |`);
+    cov.rotas[r.rota] = fs_.length ? { funcionalidades: fs_ } : { semClassificacao: true };
+  }
+  const janelas = [];
+  for (const [p, c] of Object.entries(ix.codeMap))
+    for (const s of c.simbolos) if (s.exp && s.tipo !== 'tipo' && /^(Janela|Pagina|Form|Escolher|Montar|Etapas$)/.test(s.nome) && p.startsWith('src/')) janelas.push([p, s]);
+  janelas.sort((x, y) => x[1].nome.localeCompare(y[1].nome) || x[0].localeCompare(y[0]));
+  I.push('', `## Janelas, páginas montadas e formulários (${janelas.length})`, '', '| Componente | Onde | Funcionalidades |', '|---|---|---|');
+  for (const [p, s] of janelas) {
+    const fs_ = [...(citadoPor.get(`${p}#${s.nome}`) || [])].sort();
+    const extra = !fs_.length && ix.rotas[p] && citadoPor.get(p) ? `corpo da rota (${[...citadoPor.get(p)].sort().join(', ')})` : !fs_.length && !(ix.chamadores[`${p}#${s.nome}`] || []).length ? 'sem uso (possível código morto)' : !fs_.length && p.startsWith('src/components/ui/') ? 'peça do design system' : '—';
+    I.push(`| \`${s.nome}\` | \`${p}:${s.de}\` | ${fs_.map(x => `\`${x}\``).join(', ') || extra} |`);
+    const rotaCitada = ix.rotas[p] && citadoPor.get(p);
+    cov.janelas[`${p}#${s.nome}`] = fs_.length
+      ? { funcionalidades: fs_ }
+      : rotaCitada
+        ? { justificativa: 'Corpo da rota; a rota está no catálogo', funcionalidadesDaRota: [...rotaCitada].sort() }
+        : !(ix.chamadores[`${p}#${s.nome}`] || []).length
+          ? { justificativa: 'Ninguém importa este componente: possível código morto (docs/product/arquitetura/diagnostico.md)' }
+          : p.startsWith('src/components/ui/')
+          ? { justificativa: 'Peça genérica do design system (docs/product/design-system.md)' }
+          : { semClassificacao: true, mesmoArquivo: [...(citadoPor.get(p) || [])].sort() };
+  }
+  escreve('docs/product/inventario.md', `${I.join('\n')}\n`);
+  /* COVERAGE.json: todo elemento do inventário automático com a referência no catálogo ou a justificativa */
+  const JUST = {
+    tabela: 'Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md',
+    arquivo: 'Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice',
+  };
+  for (const [t, v] of Object.entries(ix.dbMap.tabelas)) {
+    const usos = (v.usadoPor || []).map(u => u.split(' ')[0]);
+    const fs_ = [...new Set(usos.flatMap(u => [...(citadoPor.get(u) || []), ...(citadoPor.get(`${u.split('#')[0]}#${(u.split('#')[1] || '').split('.')[0]}`) || [])]))].sort();
+    cov.tabelas[t] = fs_.length ? { funcionalidades: fs_ } : usos.length ? { usadoPor: usos.slice(0, 5), justificativa: 'Usada pelo app em código que nenhuma funcionalidade cita pelo símbolo; o módulo do arquivo cobre' } : { justificativa: JUST.tabela };
+  }
+  for (const [f, v] of Object.entries(ix.dbMap.funcoes)) {
+    const usos = v.usadoPor || [];
+    const fs_ = [...new Set(usos.flatMap(u => [...(citadoPor.get(u) || []), ...(citadoPor.get(`${u.split('#')[0]}#${(u.split('#')[1] || '').split('.')[0]}`) || [])]))].sort();
+    cov.funcoesDoBanco[f] = fs_.length ? { funcionalidades: fs_ } : usos.length ? { usadoPor: usos.slice(0, 5), justificativa: 'Chamada em código coberto pelo documento do módulo' } : { justificativa: 'Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md' };
+  }
+  for (const [p, c] of Object.entries(ix.codeMap)) {
+    const fs_ = [...(citadoPor.get(p) || [])].sort();
+    cov.arquivos[p] = fs_.length ? { modulo: c.modulo, funcionalidades: fs_ } : { modulo: c.modulo, justificativa: c.modulo ? JUST.arquivo : 'SEM MÓDULO' };
+  }
+  const conta = o => Object.values(o).reduce((a, v) => ((v.funcionalidades ? a.ligados++ : v.semClassificacao ? a.semClassificacao++ : a.justificados++), a), { ligados: 0, justificados: 0, semClassificacao: 0 });
+  cov.totais = Object.fromEntries(['rotas', 'janelas', 'tabelas', 'funcoesDoBanco', 'arquivos'].map(k => [k, { total: Object.keys(cov[k]).length, ...conta(cov[k]) }]));
+  escreve('docs/controle/COVERAGE.json', `${JSON.stringify(cov, null, 1)}\n`);
+  if (!conferir) console.log(`Cobertura: ${Object.entries(cov.totais).map(([k, v]) => `${k} ${v.ligados}/${v.total} ligados, ${v.justificados} justificados, ${v.semClassificacao} sem classificação`).join('; ')}.`);
+}

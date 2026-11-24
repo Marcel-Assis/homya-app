@@ -81,7 +81,8 @@
     "index": "node scripts/contexto/indexar.js",
     "context": "node scripts/contexto/contexto.js",
     "impact": "node scripts/contexto/impacto.js",
-    "docs:check": "node scripts/contexto/checar-docs.js"
+    "docs:check": "node scripts/contexto/checar-docs.js",
+    "docs:gerar": "node scripts/contexto/gerar-docs.js"
   },
   "private": true,
   "jest": {

@@ -1,0 +1,112 @@
+# Design system (peças, tema, tokens) (`design-system`)
+
+> Gerado por `npm run docs:gerar` a partir de [modulos.yaml](../catalogos/modulos.yaml), dos catálogos e do índice do código (main conferida: 35ebd24). Só o trecho "Notas" é escrito à mão.
+
+Palavras que levam aqui: peça, componente, botão, janela, cartão, capa, lista, linha, grupo, fichas, segmentado, aviso, toast, cores, tokens, tema, fonte, ícone, gráfico, rosca, barras, anel, máscara. Consulta rápida: `npm run context -- design-system`.
+
+## Notas (escritas à mão)
+
+<!-- manual -->
+_Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das regras, o que costuma dar errado, o que a pessoa espera._
+<!-- /manual -->
+
+## Código (36 arquivos, 3972 linhas)
+
+Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
+
+| Arquivo | Linhas | Resumo | Símbolos exportados |
+|---|---|---|---|
+| `src/components/ui/Graficos.tsx` | 426 | Gráficos de Dinheiro, como no PWA (js/charts.js): | corDaFatia, Rosca, Barras, PrecoNoTempo, Barra, ArcoQueEnche, Anel, BarraDividida |
+| `src/components/ui/Lista.tsx` | 331 | Lista agrupada, como nos Ajustes do iPhone: | Grupo, SecaoDoGrupo, Divisoria, AcaoNoPe, CaixaDoIcone, IconeTile, Linha, LinhaChave, Escolha, useAberta, QuemVe |
+| `src/components/ui/Tela.tsx` | 299 | Tela de seção: | Tela |
+| `src/components/ui/LinhaItem.tsx` | 264 | A linha de um item (itemRowHtml do PWA): | LinhaItem, CirculoDoItem |
+| `src/tema/tokens.ts` | 246 | Tokens do design system do Homya: | PALETA_PADRAO, PALETAS, CORES, DEGRADE, COR_DO_ASSUNTO, CORES_DO_HABITO, corDoHabito, degradeDe, BRILHO_DO_BOTAO, NOMES_DO_HABITO, DALTONISMO, coresDe, FONTE, … |
+| `src/components/ui/Comemorar.tsx` | 206 | O retorno de concluir (Gus 02/11: | vibrar, Estouro, ComemorarProvider, useComemorar |
+| `src/components/ui/Previa.tsx` | 202 | A prévia da seção (Gus, 31/10): | Previa, usePrevia, BotaoComoFunciona |
+| `src/components/ui/Fichas.tsx` | 161 | Fichas de um toque, em pílula (as sugestões, os dias da semana, o que pesou): | Fichas, FiltroFichas, Atalhos |
+| `src/components/ui/Cartao.tsx` | 159 | O cartão de número: | CORES_DO_CARTAO, corDoCartao, Cartao, CartaoNovo, Cartoes |
+| `src/components/ui/Aviso.tsx` | 143 | Aviso curto no alto da tela, logo abaixo da barra de status, como os avisos do iPhone: | AvisoProvider, useAviso |
+| `src/components/ui/Ordenar.tsx` | 123 | Ordenar do jeito da pessoa, como no Lembretes do iPhone: | BotaoOrdenar, TituloComAcao, ListaOrdenar |
+| `src/components/ui/Movimento.tsx` | 122 | O movimento do app: | MOV, useMenosMovimento, useAte, useAperto, Apertavel, Troca, Abre, abrindo, SetaQueGira |
+| `src/components/ui/Etapas.tsx` | 118 | A configuração em etapas (Gus, 31/10), como as boas-vindas: | Etapas, CabecaDoPasso, PeDoPasso |
+| `src/components/ui/Teclado.tsx` | 104 | "Concluir" no teclado, para guardar o teclado e continuar vendo o resto da tela (Gus 01/11). | useTecladoProps, BarraDoTeclado, ComBarraDoTeclado, BarraDaJanela, EntradaDeTexto, useMascara |
+| `src/tema/TemaProvider.tsx` | 101 | Tema e paleta do app: | TemaProvider, corDaBarraDoSistema, estiloDe, TemaEscuro, useTema |
+| `src/components/ui/Janela.tsx` | 100 | Janela, como no iPhone: | Janela, useNoTopo |
+| `src/components/ui/Botao.tsx` | 72 | Botão em pílula, como na Ticto: | Botao |
+| `src/components/ui/Sol.tsx` | 72 | O sol da marca, como na capa do brand book da Ticto: | Sol, LuzDoAlto |
+| `src/lib/mascaras.ts` | 69 | Máscaras dos campos de número (Gus 02/11): | decimalDosDigitos, noFormatoDecimal, tempoDosDigitos, horaDosDigitos, dataDosDigitos, aplicarMascara, tecladoDaMascara, tamanhoDaMascara |
+| `src/lib/datas.ts` | 65 | datas em português, do jeito que a pessoa fala: | diaPorExtenso, saudacao, ymd, deYmd, hojeStr, somarDias, diasEntre, diaLocal, mesChave, somarMeses, diasNoMes, nomeMes, curto, hora, minutosDe, diaFalado, DIAS… |
+| `src/components/ui/Campo.tsx` | 63 | Campo de texto: | Campo |
+| `src/components/ui/Brilho.tsx` | 62 | O fundo de degradê do botão principal e do + do menu (opção B do Gus, 22/10): | useBrilho, FundoBrilho, FioDoAlto, useDegradeDoMais |
+| `src/components/ui/Segmentado.tsx` | 59 | Escolher entre 2 e 4 opções, lado a lado (o controle segmentado do iPhone, em pílula; a escolhida na cor do b… | Segmentado |
+| `src/components/ui/Dica.tsx` | 58 | A dica de uma vez (o tipHtml do PWA): | DicaUmaVez, useNovoLugar, EtiquetaNovoLugar |
+| `src/components/ui/Excluir.tsx` | 56 | Excluir o que tem coisas ligadas (Gus, 31/10): | EscolhaExcluir, JanelaExcluir |
+| `src/components/ui/rolagem.ts` | 46 | O + flutuante some ao rolar para baixo e volta ao rolar para cima (como no Gmail e no Lembretes), para não co… | aoRolar, mostrarMais, useMaisEscondido, irAoTopoDaAba, aoPedirTopo |
+| `src/components/ui/MaisOpcoes.tsx` | 41 | Mais opções (projeto de UX, Gus 12/11): | MaisOpcoes |
+| `src/components/ui/Marcas.tsx` | 29 | As marcas dos botões de entrar: | MarcaApple, MarcaGoogle |
+| `src/components/ui/Texto.tsx` | 29 | Texto nos 8 estilos do design system, em Hanken Grotesk (o peso vem da família: | Texto |
+| `src/components/ui/Vazio.tsx` | 29 | Lista vazia que ensina: | Vazio |
+| `src/components/ui/index.ts` | 29 | As peças de tela. |  |
+| `src/components/ui/Bloco.tsx` | 26 | Bloco de um número nas páginas (Casa, Dinheiro, hábitos): | Bloco, Blocos |
+| `src/components/ui/Capa.tsx` | 24 | A capa, como a do brand book: | Capa |
+| `src/lib/cn.ts` | 17 |  | cn |
+| `src/components/ui/Icone.tsx` | 11 | Um padrão de ícone só: | Icone |
+| `src/tema/cores-lista.js` | 10 | lista dos nomes de cor, lida pelo tailwind.config.js (Node, sem TypeScript); tem que ser igual a CORES em tok… |  |
+
+## Testes
+
+`__tests__/apertavel.test.tsx`, `__tests__/casa-pwa.test.ts`, `__tests__/concluir.test.tsx`, `__tests__/cor-do-habito.test.ts`, `__tests__/dinheiro-pwa.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/mascaras.test.ts`, `__tests__/tokens.test.ts`, `__tests__/widgets.test.ts`. Rodar: `npx jest __tests__/apertavel.test.tsx __tests__/casa-pwa.test.ts __tests__/concluir.test.tsx __tests__/cor-do-habito.test.ts __tests__/dinheiro-pwa.test.ts __tests__/ligacoes.test.tsx __tests__/mascaras.test.ts __tests__/tokens.test.ts __tests__/widgets.test.ts`.
+
+## Problemas conhecidos (11, das auditorias de 24/11)
+
+Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-RESULTS). Nada aqui foi corrigido por esta documentação.
+
+| ID | Prioridade | Estado | Validação | Resumo |
+|---|---|---|---|---|
+| `IA-090` | P1 | aberto | Pendente | IA-090 — P1 — Aviso.tsx 28–37 usa estado único, nova mensagem substitui a anterior e timeout 6s com ação/3,5s sem; gesto pausa temporizador, não há no trecho f… |
+| `IA-093` | P1 | aberto | Pendente | IA-093 — P1 — Lista.tsx 153–183 exibe detalhe, mas label padrão do Pressable é título+valor, omite detalhe (pode conter prazo/status); rótulo customizado pode … |
+| `IA-094` | P1 | aberto | Pendente | IA-094 — P1 validar — Janela.tsx 65–84 lados w-24 e título uma linha; Ordenar.tsx 12,109–111 altura 56 e título uma linha; MenuBrilho 164–187 altura 70 e micro… |
+| `F-024` | P2 | aberto | Risco condicional | Anúncio acima do cartão principal do Hoje |
+| `IA-088` | P2 | aberto | Pendente | IA-088 — P2 — tokens.ts 98,111,118,127 e Campo.tsx 38,43: exemplo claro #86869A sobre card #F5F2F0 = 3,20:1; escuro #7A7F98 sobre #141C38 = 4,24:1. Texto corpo… |
+| `IA-091` | P2 | aberto | Pendente | IA-091 — P2 — Ordenar.tsx 89–115 oferece ações subir/descer para leitor de tela (positivo), mas usuário de toque comum só alça PanResponder; não há botões visí… |
+| `IA-092` | P2 | aberto | Pendente | IA-092 — P2 — Graficos.tsx 263–273 sobrepõe Pressables w-11 centrados em cada ponto; distâncias menores que 44 unidades geram sobreposição; Barras 164 distribu… |
+| `IA-095` | P2 | aberto | Pendente | IA-095 — P2 — Previa.tsx 178–191 marca vista ao abrir, independentemente de conclusão; palco 162–172 oculto de acessibilidade (pode ser correto se decorativo, … |
+| `IA-096` | P2 | aberto | Pendente | IA-096 — P2 — Botao.tsx 41–43 disabled semântico só !!disabled, funcional disabled — — enviando; Segmentado.tsx 46–49 radio usa selected em vez de checked e mi… |
+| `F-035` | P3 | aberto | Pendente | Prévia "Como funciona" não apareceu no primeiro acesso sem internet |
+| `F-042` | P3 | aberto | Pendente | Margem de 20 px fora da régua de espaço (107 lugares) |
+
+## Oportunidades de evolução (19)
+
+Estados: em análise 19. Nada aqui está aprovado só por estar listado. Arquivo: [design-system.yaml](../../evolution/oportunidades/design-system.yaml).
+
+- `EVO-04AVEICULO-007` [em análise] - Veículo→manutenção→agenda/tarefa→registro realizado→dinheiro: um evento com ID estável, separado da…
+- `EVO-05BUXDESIG-001` [em análise] Inspecionados trechos de app/_layout, app/(abas)/_layout, MenuBrilho, CriarJanela, regras/busca, tema/tokens…
+- `EVO-05BUXDESIG-002` [em análise] Fórmula WCAG: (Lclara+0,05)/(Lescura+0,05), canais sRGB linearizados. Tokens base índigo: #14141A/#FEFCFB…
+- `EVO-05BUXDESIG-006` [em análise] Preservar índigo e identidade atual como base; distinguir ação principal, conteúdo informativo e estado.…
+- `EVO-05BUXDESIG-007` [em análise] Tela: safe area, título/retorno, posição/escopo, foco, scroll restore, deep link. Janela: título flexível,…
+- `EVO-CDESIGNSYST-001` [em análise] 2.3.3 Movimento
+- `EVO-CINVENTORY-002` [em análise] Aviso, Bloco, Botao, Brilho (LuzDoAlto), Campo, Capa, Cartao/Cartoes, Comemorar (Estouro, confete), Dica,…
+- `EVO-CODEXHANDO-008` [em análise] COVERAGE-RESULTS.md: ID, caminho real, estado, método, versão, evidência, resultado e lacuna.…
+- `EVO-F-024` [em análise; P2] Resolver F-024: Anúncio acima do cartão principal do Hoje
+- `EVO-F-035` [em análise; P3] Resolver F-035: Prévia "Como funciona" não apareceu no primeiro acesso sem internet
+- `EVO-F-042` [em análise; P3] Resolver F-042: Margem de 20 px fora da régua de espaço (107 lugares)
+- `EVO-IA-088` [em análise; P2] Resolver IA-088: tokens.ts 98,111,118,127 e Campo.tsx 38,43: exemplo claro #86869A sobre card #F5F2F0 = 3,20:1; escuro #7A7F98 sobre…
+- … +7 (veja o arquivo)
+
+## Decisões do proprietário (13)
+
+Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
+
+- `DEC-003` Gus, 12/11/2026: cartão branco com contorno fino e sem sombra (Gus 12/11), um brilho pastel no alto de toda tela (`LuzDoAlto`, tokens `luz-1..3`), título em semi, saudação (main:CLAUDE.md#L17)
+- `DEC-008` Gus, 12/11/2026: até 4 pelo que a pessoa mais abre pelo + no aparelho, depois `ORDEM_SUGERIDAS`, em `sugeridas`) e some ao rolar para baixo (`ui/rolagem.ts`), e ícones de traço do Lucide, a aba aberta (ícone e nome) na cor de destaque (Gus 12/11, o visual … (main:CLAUDE.md#L35)
+- `DEC-009` Gus, 22/10/2026: Escolhas de uma janela em linhas (Gus 22/10), como nos Ajustes do iPhone: Dia, Hora, Repete, Quem vê, Quem faz… são `Escolha` (`ui/Lista.tsx`) (main:CLAUDE.md#L39)
+- `DEC-010` Gus, 12/11/2026: Janela em dois níveis (projeto de UX, Gus 12/11): à vista só o essencial (o quê, quanto, quando); o resto mora em `MaisOpcoes` (`ui/MaisOpcoes.tsx`), (main:CLAUDE.md#L42)
+- `DEC-022` Gus, 12/11/2026: com fio (Gus 12/11; `junto` força com uma linha só); pílulas soltas só para o que se marca. (main:CLAUDE.md#L90)
+- `DEC-031` Gus, 31/10/2026: Prévia da seção (Gus, 31/10): a primeira vez numa seção abre "Como funciona" (`Previa`, `ui/Previa.tsx`): 3 passos com título, uma frase, o exemplo feito das peças de verdade num quadro cinza e, no último, o primeiro passo. (main:CLAUDE.md#L115)
+- `DEC-034` Gus, 02/11/2026: Concluir dá retorno (Gus 02/11, `ui/Comemorar.tsx`): o círculo da `LinhaItem` estoura (anel e faíscas, `Estouro`) com uma vibração leve (`vibrar`, `expo-haptics`; (main:CLAUDE.md#L120)
+- `DEC-036` Gus, 31/10/2026: O que vem antes do nome numa linha (ícone, foto, número; Gus 31/10) vai em `CaixaDoIcone` (`ui/Lista.tsx`; o `IconeTile` já usa): 44 px a partir de 8 px da borda, (main:CLAUDE.md#L126)
+- `DEC-038` Gus, 01/11/2026: Teclado (Gus 01/11): nenhuma tela ou janela abre com o teclado (sem `autoFocus` ao abrir; a pessoa vê as opções e toca no campo). (main:CLAUDE.md#L132)
+- `DEC-040` Gus, 01/11/2026: Aviso (`useAviso`) no alto da tela, abaixo da barra de status (Gus 01/11): embaixo ele cobria o botão. (main:CLAUDE.md#L136)
+- `DEC-041` Gus, 01/11/2026: Tocar na aba aberta volta a tela para o alto (`irAoTopoDaAba` em `ui/rolagem.ts`; a `Tela` à vista rola), como no iPhone (Gus 01/11). (main:CLAUDE.md#L137)
+- `DEC-043` Gus, 02/11/2026: Fichas numa linha só (Gus 02/11): toda fileira de fichas (`Fichas`, `FiltroFichas`, `Atalhos`) rola para o lado, de borda a borda, e nada cai para a linha de baixo (a pílula que sobrava sozinha embaixo parecia quebrada). (main:CLAUDE.md#L139)
+- `DEC-068` Gus, 01/11/2026: Um tema só (Gus 01/11): a pessoa escolhe a cor de destaque, Índigo (padrão), Verde, Rosa, Azul, Violeta ou Grafite (`PALETAS` em `src/tema/tokens.ts`). (main:LEIA-ME.md#L291)

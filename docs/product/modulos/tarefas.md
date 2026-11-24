@@ -1,0 +1,111 @@
+# Tarefas (`tarefas`)
+
+> Gerado por `npm run docs:gerar` a partir de [modulos.yaml](../catalogos/modulos.yaml), dos catálogos e do índice do código (main conferida: 35ebd24). Só o trecho "Notas" é escrito à mão.
+
+Palavras que levam aqui: tarefa, tarefas, afazer, fazer, repetir, recorrente, recorrência, atrasada, quem faz, passos, subtarefa, revezamento, vez, ideias, tasks. Consulta rápida: `npm run context -- tarefas`.
+
+## Notas (escritas à mão)
+
+<!-- manual -->
+_Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das regras, o que costuma dar errado, o que a pessoa espera._
+<!-- /manual -->
+
+## Funcionalidades (10)
+
+Catálogo: [tarefas.yaml](../catalogos/funcionalidades/tarefas.yaml). Estado = o que existe no código; validação = o que comprova.
+
+| ID | Nome | Onde | Estado | Plano / plataforma |
+|---|---|---|---|---|
+| `tarefas` | Tarefas | Hoje › Tarefas (/tarefas) | implementada | Grátis: 30 tarefas por fazer e 3 que se repetem |
+| · `tarefas.acompanhamento` | Acompanhamento das tarefas | — | implementada | todos |
+| · `tarefas.adiar` | Pular, adiar e mover atrasadas | — | implementada | todos |
+| · `tarefas.amanha` | Amanhã (depois das 20h) | — | implementada | todos |
+| · `tarefas.concluir` | Concluir tarefa | — | implementada | todos |
+| · `tarefas.criar` | Nova tarefa | + › Tarefa | implementada | todos |
+| · `tarefas.ideias` | Ideias de tarefas para a casa | — | implementada | todos |
+| · `tarefas.passos` | Passos e tarefas dentro de tarefas | — | implementada | todos |
+| · `tarefas.repetir` | Tarefa que se repete | — | implementada | todos |
+| · `tarefas.tempo` | Tempo gasto e cronômetro | — | implementada | todos |
+
+### O que cada uma faz
+
+- **Tarefas** (`tarefas`): As tarefas da pessoa e da casa em Lista, Semana e Mês; filtros Todas · Hoje e Seu · Da casa · Tudo. Abre pela ficha Tarefas do Hoje. _Também: afazeres, to-do, todo, lista de tarefas._
+- **Concluir tarefa** (`tarefas.concluir`): O círculo conclui com retorno (estouro e vibração), dá pontos e pode registrar o hábito ligado; Desfazer volta. _Também: marcar feito, feito._
+- **Nova tarefa** (`tarefas.criar`): O quê, dia e hora, quem faz (a vez entre moradores), repetição, aviso, cômodo, passos e pontos; dois níveis (Mais opções).
+- **Passos e tarefas dentro de tarefas** (`tarefas.passos`): Subtarefas marcáveis; a tarefa mãe com horário e as de dentro nos dias delas.
+- **Tarefa que se repete** (`tarefas.repetir`): Diária, semanal (dias), a cada N dias, mensal; a vez gira entre moradores; o próximo dia sai da regra.
+
+## Integrações (9)
+
+| ID | De → para | Estado | Como |
+|---|---|---|---|
+| `I06` | habitos → tarefas | existente | A agenda do hábito cria tarefas (agendaEmTarefas, tarefasDoHabito); concluir a tarefa registra o hábito (concluirDoRegistro, habitoDaTarefa). |
+| `I07` | tarefas → projetos | existente | A etapa do projeto vive em goals (kind projeto) e a tarefa liga pelo título; projetoDaTarefa e etapasDeHoje levam ao Hoje. |
+| `I11` | tarefas → gamificacao | existente | complete_task (banco) grava a conclusão e os pontos; a meta da semana, o ranking e a liga somam no banco (league_of_pts, close_house_month). |
+| `I12` | remedios → tarefas | existente | Cada horário do remédio é uma tarefa com opts.rem; a linha no Hoje é LinhaRemedio. |
+| `I18` | carro → tarefas | existente | proximaVez e carroVence calculam o próximo gasto por data ou km estimado; o Hoje mostra o que venceu (carroNoHoje). Não cria tarefa sozinho. |
+| `I20` | notas → tarefas | existente | paraTarefa cria a tarefa (com passos dos itens) e liga a nota a ela. |
+| `I25` | casa → tarefas | proposta | conversão confirmada; escopo e destinatários |
+| `I36` | casa → tarefas | existente | A tarefa diz o cômodo (comodosDaTarefa); a página do cômodo mostra o que está em dia e o mais esquecido; o Dia da faxina cria os passos por cômodo. |
+| `I43` | tarefas → perfil | existente | tarefaFeita conta as conclusões e, pelas regras de avaliar.ts, pede a janela de estrelas do sistema. |
+
+## Código (8 arquivos, 2555 linhas)
+
+Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
+
+| Arquivo | Linhas | Resumo | Símbolos exportados |
+|---|---|---|---|
+| `src/components/tarefas/JanelaTarefa.tsx` | 1095 | A janela da tarefa (SHEETS.task do PWA, js/tasks.js): | JanelaTarefa, FormTarefaDaMeta |
+| `src/dados/regras/tarefas.ts` | 581 | Tarefas (a aba tasks do PWA, js/tasks.js): | filtrar, porDia, diaCurto, comExtras, detalheDaTarefa, proximoDaVez, ateDomingo, regraDe, proximaData, quandoVolta, caiNoDia, rotuloRepetir, formDe, colunasDe,… |
+| `src/app/(abas)/tarefas.tsx` | 325 | Tarefas: | Tarefas |
+| `src/dados/tarefas.ts` | 206 | As gravações de Tarefas, como saveTask, taskEditSave, deleteTask e o "pular esta vez" do PWA (js/tasks.js): | useTarefas |
+| `src/components/tarefas/Ideias.tsx` | 180 | Ideias para a casa (SHEETS.ideias do PWA, js/agenda.js): | JanelaIdeias |
+| `src/dados/regras/amanha.ts` | 75 | Amanhã, depois das 20h (hojeAmanhaHtml e amanhaOf em js/home.js do PWA), sem tela e sem rede (testado em __te… | AMANHA_H, caiNoDia, montarAmanha, mostraAmanha |
+| `src/components/tarefas/acoes.ts` | 59 | As ações de deslizar uma tarefa (Hoje e Tarefas), como no Todoist, no Things e no Lembretes: | useAcoesDaTarefa |
+| `src/components/tarefas/LinhaAtrasadas.tsx` | 34 | "Mover para Hoje · Amanhã": | LinhaAtrasadas |
+
+## Banco (o que o código deste módulo lê e grava)
+
+Tabelas: `tasks` (altera, exclui, insere), `templates` (altera).
+
+Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
+
+## Testes
+
+`__tests__/amanha.test.ts`, `__tests__/montar-casa.test.ts`, `__tests__/passo-tempo.test.ts`, `__tests__/tarefas.test.ts`, `__tests__/treino-tarefas.test.ts`. Rodar: `npx jest __tests__/amanha.test.ts __tests__/montar-casa.test.ts __tests__/passo-tempo.test.ts __tests__/tarefas.test.ts __tests__/treino-tarefas.test.ts`.
+
+## Problemas conhecidos (3, das auditorias de 24/11)
+
+Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-RESULTS). Nada aqui foi corrigido por esta documentação.
+
+| ID | Prioridade | Estado | Validação | Resumo |
+|---|---|---|---|---|
+| `IA-024` | P1 | aberto | Pendente | **IA-024 P1 (integridade de recorrência, confiança alta na projeção cliente)**: dados/tarefas.ts 124–143 altera due_date ao adiar; regras/tarefas.ts 103–146 us… |
+| `F-018` | P2 | aberto | Pendente | Tarefas com três camadas de filtro |
+| `IA-030` | P2 | aberto | Pendente | **IA-030 P2 (semântica de previsão)**: regras/tarefas.ts 103–146 calcula próxima data a partir da conclusão quando ad, mas caiNoDia projeta dias futuros pelo i… |
+
+## Oportunidades de evolução (14)
+
+Estados: em análise 14. Nada aqui está aprovado só por estar listado. Arquivo: [tarefas.yaml](../../evolution/oportunidades/tarefas.yaml).
+
+- `EVO-02ATAREFAS-009` [em análise] Tarefas, subtarefas, atribuição, recorrência flexível, rodízio, pular, desfazer, edição em lote de atrasadas
+- `EVO-02ATAREFAS-018` [em análise] Criar tarefa doméstica
+- `EVO-02ATAREFAS-020` [em análise] - Conservadora: manter navegação atual e unificar filtros, captura, data planejada/prazo, estados e…
+- `EVO-02ATAREFAS-023` [em análise] - Free: tarefas e colaboração essenciais, recorrência básica suficiente para rotina real, agenda e correções…
+- `EVO-02ATAREFAS-024` [em análise] - Retenção: primeira tarefa concluída, primeira rotina útil, primeiro convite aceito, primeira integração…
+- `EVO-05AINTEGRA-011` [em análise] Não executar em produção. Cada teste com ID, arquivo/rota, seed, passos, expectativa, resultado, captura/log…
+- `EVO-CBENCHMARK-006` [em análise] - **Desvantagens**: punição por tarefa não feita (OurHome) gera culpa; evitar.
+- `EVO-CBENCHMARK-007` [em análise] - **Como adaptar**: os limites do Grátis (30 tarefas por fazer, 3 que se repetem) seguem essa lógica; Tarefas…
+- `EVO-CFINDINGS-003` [em análise] M-002
+- `EVO-F-018` [em análise; P2] Resolver F-018: Tarefas com três camadas de filtro
+- `EVO-IA-024` [em análise; P1] Resolver IA-024: **IA-024 P1 (integridade de recorrência, confiança alta na projeção cliente)**: dados/tarefas.ts 124–143 altera…
+- `EVO-IA-030` [em análise; P2] Resolver IA-030: **IA-030 P2 (semântica de previsão)**: regras/tarefas.ts 103–146 calcula próxima data a partir da conclusão quando ad,…
+- … +2 (veja o arquivo)
+
+## Decisões do proprietário (3)
+
+Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
+
+- `DEC-042` Gus, 01/11/2026: Janela que fecha fica montada com `aberta={false}` (como `JanelaTarefa`), em vez de sumir com `return null`: no iPhone o X da página do passo não fechava (Gus 01/11). (main:CLAUDE.md#L138)
+- `DEC-057` Gus, 02/11/2026: O que se repete é o empurrão para o Plus (Gus 02/11): no Grátis, até 3 contas e 3 tarefas se repetem, 3 hábitos e 1 lista além da do mercado (`PLAN_LIMITS`); passado o limite, a conta e a tarefa nova entram de uma vez (nunca ficam de fora:… (main:CLAUDE.md#L171)
+- `DEC-073` Gus, 16/11/2026: O + flutuante abre o Criar (Gus 16/11): uma folha curta, sem campo de escrever, com as 4 opções que mais servem na seção (no Hoje: Tarefa, Compra, Gasto, Anotação) e o resto em Mais opções; cada uma abre a janela ou a página dela. (main:LEIA-ME.md#L477)
