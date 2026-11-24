@@ -77,3 +77,8 @@ Auditoria anterior reportou 67 rotas, 93 janelas, 53 rotas completas web, 37 jan
 ## Checkpoint — lote 5B (2026-11-24)
 - Publicado [05B — UX, Design System e Acessibilidade](ux-ui/05B-ux-design-system-acessibilidade.md): IA-087 a IA-097, 11 registros, total 97 IDs (inclui extensões, riscos e hipóteses). Inspeção estática de componentes compartilhados, cinco cálculos WCAG de contraste de tokens, matriz Nielsen, 3 alternativas de navegação, contrato de componentes e plano visual/nativo. Sem execução ou inspeção visual independente; nenhuma alteração funcional.
 - Próximo 5C: posicionamento, ativação, retenção, psicologia comportamental, monetização e Plus. Depois lote 6 adversarial e consolidação. Inventário e cobertura/testes continuam pendentes.
+
+
+## Checkpoint — lote 5C (2026-11-24)
+- Publicado [05C — Posicionamento, Retenção e Monetização](monetization/05C-posicionamento-retencao-monetizacao.md): IA-098 a IA-106, 9 registros adicionais, total 106 IDs (não bugs distintos). IA-098 P0 condicional assinatura/trial, preço/CTA/entitlement, onboarding e analytics; benchmark de preços Brasil e RevenueCat 2026, plano Free/Plus, hipóteses Casa, 8 experimentos, instrumentação, unit economics ilustrativo e plano 90 dias. Sem métricas reais/ASC/RC dashboard ou execução; nenhuma alteração funcional.
+- Próximo lote 6: consolidação e adversarial, cruzar auditoria Claude, dedupe, roadmap, critérios iOS, matriz de cobertura e plano de validação executável. Não declarar auditoria integral concluída sem evidência de execução, inventário e estados.
