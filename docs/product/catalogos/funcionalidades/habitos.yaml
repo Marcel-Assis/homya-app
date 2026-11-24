@@ -68,7 +68,7 @@ funcionalidades:
   - id: habitos.dieta
     modulo: habitos.dieta
     nome: Dieta
-    aliases: [refeições, cardápio, calorias, alimentação, custo mensal da dieta]
+    aliases: [refeições, cardápio, calorias, alimentação]
     descricao: Refeições e alimentos por dia em medidas caseiras, kcal e macros, quantidade e preço do período (das compras), verba, pôr na lista, troca mais barata.
     onde: + › Dieta; /habito/[id] de kind diet
     simbolos: [src/components/eu/FormDieta.tsx#FormDieta, src/dados/regras/habitos/dieta.ts#cfgDieta, src/dados/regras/habitos/dieta.ts#kcal, src/dados/regras/habitos/dieta.ts#somaDaDieta, "src/app/(abas)/habito/[id]/index.tsx#EvolucaoDieta"]

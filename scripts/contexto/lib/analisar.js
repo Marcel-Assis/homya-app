@@ -164,7 +164,7 @@ function analisarArquivo(arquivo, texto) {
   /* funções internas de componentes e hooks grandes (const x = () => … no corpo), para achar o pedaço certo */
   const internas = [];
   for (const s of simbolos) {
-    if (!s.corpo || !['componente', 'hook', 'funcao'].includes(s.tipo) || s.ate - s.de < 40) continue;
+    if (!s.corpo || !['componente', 'hook', 'funcao'].includes(s.tipo) || (s.ate - s.de < 40 && s.tipo !== 'hook')) continue; // hook: sempre (os membros são as gravações)
     let fn = s.corpo;
     if (ts.isVariableDeclaration?.(fn)) fn = fn.initializer;
     while (fn && ts.isCallExpression(fn) && fn.arguments[0]) fn = fn.arguments[0];
@@ -174,6 +174,12 @@ function analisarArquivo(arquivo, texto) {
       if (ts.isVariableStatement(st))
         for (const d of st.declarationList.declarations) {
           if (!ts.isIdentifier(d.name) || !d.initializer) continue;
+          /* const x = useCallback(() => …): o membro do hook (as gravações de useCompras, useDinheiro…) */
+          const ini = d.initializer;
+          if (ts.isCallExpression(ini) && ts.isIdentifier(ini.expression) && ini.expression.text === 'useCallback' && ini.arguments[0]) {
+            internas.push({ nome: `${s.nome}.${d.name.text}`, tipo: 'interna', de: linha(st.getStart(sf)), ate: linha(st.getEnd()), exp: false, corpo: ini.arguments[0] });
+            continue;
+          }
           const t = tipoDe(d.name.text, d.initializer, arquivo);
           if (t === 'funcao' || t === 'componente' || t === 'hook') internas.push({ nome: `${s.nome}.${d.name.text}`, tipo: 'interna', de: linha(st.getStart(sf)), ate: linha(st.getEnd()), exp: false, corpo: d.initializer });
         }

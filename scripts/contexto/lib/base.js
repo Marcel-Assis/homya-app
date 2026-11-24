@@ -55,7 +55,8 @@ const casaGlob = (p, g) => globParaRegex(g).test(p);
 
 let yaml = null;
 function lerYaml(p) {
-  if (!yaml) yaml = require('yaml');
+  /* pelo caminho do arquivo: o Jest (jest-expo) escolheria a versão de navegador do pacote, que não roda no Node */
+  if (!yaml) yaml = require(path.join(RAIZ, 'node_modules', 'yaml', 'dist', 'index.js'));
   return yaml.parse(lerTexto(p), { prettyErrors: true });
 }
 
