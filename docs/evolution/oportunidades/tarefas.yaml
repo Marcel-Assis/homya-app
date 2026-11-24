@@ -1,0 +1,402 @@
+# Oportunidades de evolução — módulo principal: tarefas. GERADO por scripts/contexto/importacao/auditorias.py a partir das auditorias.
+# Nada aqui está aprovado nem implementado só por estar listado. Curadoria (estado, aprovação, prioridade) em docs/evolution/curadoria.yaml.
+oportunidades:
+- id: EVO-02ATAREFAS-009
+  titulo: Tarefas, subtarefas, atribuição, recorrência flexível, rodízio, pular, desfazer, edição em lote de atrasadas
+  modulos:
+  - tarefas
+  - habitos.treino
+  - agenda
+  temas:
+  - correcao
+  - concorrentes
+  - integracao
+  - planos-limites
+  - operacao
+  descricao: '| Tarefas, subtarefas, atribuição, recorrência flexível, rodízio, pular, desfazer, edição em lote de atrasadas | C/P | Todoist/Things; corrigir séries e exceções |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md#L25 (Lote 2A — Tarefas, Projetos, Agenda, Rotina e Casa › Matriz competitiva e oportunidades (C observado;
+    P parcial/limite; NV não verificado, não equivale a ausente))
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  concorrentes:
+  - things
+  - todoist
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-02ATAREFAS-018
+  titulo: Criar tarefa doméstica
+  modulos:
+  - tarefas
+  - casa
+  - agenda
+  temas:
+  - nova-funcionalidade
+  - integracao
+  - operacao
+  descricao: '| Criar tarefa doméstica | estimar duração e esforço opcional, responsável ou voluntário; visibilidade explícita |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md#L55 (Lote 2A — Tarefas, Projetos, Agenda, Rotina e Casa › Proposta integrada)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-02ATAREFAS-020
+  titulo: '- Conservadora: manter navegação atual e unificar filtros, captura, data planejada/prazo, estados e…'
+  modulos:
+  - tarefas
+  - agenda
+  - projetos
+  temas:
+  - integracao
+  - navegacao
+  - retencao
+  - monetizacao
+  - operacao
+  descricao: '- Conservadora: manter navegação atual e unificar filtros, captura, data planejada/prazo, estados e recorrência.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md#L59 (Lote 2A — Tarefas, Projetos, Agenda, Rotina e Casa › UX, retenção e monetização)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-02ATAREFAS-023
+  titulo: '- Free: tarefas e colaboração essenciais, recorrência básica suficiente para rotina real, agenda e correções…'
+  modulos:
+  - tarefas
+  - plus
+  - agenda
+  temas:
+  - correcao
+  - aprimorar
+  - integracao
+  - interface
+  - retencao
+  - monetizacao
+  - planos-limites
+  - importacao-exportacao
+  - seguranca-privacidade
+  - operacao
+  descricao: '- Free: tarefas e colaboração essenciais, recorrência básica suficiente para rotina real, agenda e correções de dados, visibilidade/privacidade, integração básica. Avaliar elevar 3 recorrentes
+    e 30 tarefas abertas (limites reportados no inventário anterior, verificar configuração atual). Plus: escalas avançadas, automações opt-in, modelos, visão timeline/Gantt avançada, relatórios de capacidade
+    e cooperação; não cobrar para corrigir conflitos, exportar dados pessoais ou ajustar privacidade. Plano casa opcional a validar, não decisão.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md#L62 (Lote 2A — Tarefas, Projetos, Agenda, Rotina e Casa › UX, retenção e monetização)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-02ATAREFAS-024
+  titulo: '- Retenção: primeira tarefa concluída, primeira rotina útil, primeiro convite aceito, primeira integração…'
+  modulos:
+  - tarefas
+  - casa
+  - habitos.treino
+  temas:
+  - concorrentes
+  - integracao
+  - gamificacao
+  - ativacao-onboarding
+  - retencao
+  - monetizacao
+  - conversao
+  - aquisicao
+  - seguranca-privacidade
+  - operacao
+  descricao: '- Retenção: primeira tarefa concluída, primeira rotina útil, primeiro convite aceito, primeira integração usada; revisão diária/semana com progresso e próximos passos; notificações no horário
+    escolhido, resumo consolidado, sem vergonha, ranking opcional, não aumentar carga mental. Medir D1/D7/D30 por ações significativas, tempo de criação, % conflitos resolvidos, % tarefas redistribuídas
+    com consentimento, uso da integração, conversão e cancelamento. Dados analíticos sem títulos privados.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md#L63 (Lote 2A — Tarefas, Projetos, Agenda, Rotina e Casa › UX, retenção e monetização)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-05AINTEGRA-011
+  titulo: Não executar em produção. Cada teste com ID, arquivo/rota, seed, passos, expectativa, resultado, captura/log…
+  modulos:
+  - tarefas
+  - dinheiro
+  - plus
+  temas:
+  - integracao
+  - navegacao
+  - arquitetura
+  - seguranca-privacidade
+  descricao: Não executar em produção. Cada teste com ID, arquivo/rota, seed, passos, expectativa, resultado, captura/log redigido, dispositivo e data. Classificação não testado/confirmado/refutado/limitado/bloqueado.
+    Não usar teste de regra isolada para declarar jornada concluída.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L79 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 5. Plano de validação executável)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CBENCHMARK-006
+  titulo: '- **Desvantagens**: punição por tarefa não feita (OurHome) gera culpa; evitar.'
+  modulos:
+  - tarefas
+  - dinheiro
+  temas:
+  - concorrentes
+  - integracao
+  - psicologia
+  descricao: '- Desvantagens: punição por tarefa não feita (OurHome) gera culpa; evitar.'
+  fontes:
+  - 'main:docs/audit/BENCHMARK.md#L38 (Benchmarking › Por categoria › Organização doméstica e da família: Cozi (S4), OurHome (S15), Sweepy (S6))'
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  concorrentes:
+  - ourhome
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CBENCHMARK-007
+  titulo: '- **Como adaptar**: os limites do Grátis (30 tarefas por fazer, 3 que se repetem) seguem essa lógica; Tarefas…'
+  modulos:
+  - tarefas
+  - dinheiro
+  - plus
+  temas:
+  - concorrentes
+  - integracao
+  - planos-limites
+  - operacao
+  descricao: '- Como adaptar: os limites do Grátis (30 tarefas por fazer, 3 que se repetem) seguem essa lógica; Tarefas precisa de menos camadas de filtro (F-018).'
+  fontes:
+  - 'main:docs/audit/BENCHMARK.md#L45 (Benchmarking › Por categoria › Tarefas e produtividade: Todoist (S3))'
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  relacionadas:
+  - EVO-F-018
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CFINDINGS-003
+  titulo: M-002
+  modulos:
+  - tarefas
+  - busca
+  temas:
+  - integracao
+  - interface
+  - ativacao-onboarding
+  - operacao
+  descricao: '| M-002 | Vazios que ensinam no primeiro acesso | Todas as telas do roteiro "novo" dizem o que fazer e oferecem o toque | E01-021, E01-022, PDF 07 |'
+  fontes:
+  - 'main:docs/audit/FINDINGS.md#L585 (Achados da auditoria de lançamento › MANTER: o que funciona e deve ficar)'
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  relacionadas:
+  - E01
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-F-018
+  titulo: 'Resolver F-018: Tarefas com três camadas de filtro'
+  modulos:
+  - tarefas
+  temas:
+  - concorrentes
+  - integracao
+  - navegacao
+  - interface
+  - leis-de-ux
+  - gamificacao
+  - operacao
+  problema: F-018
+  descricao: três camadas antes da primeira tarefa, duas delas com a mesma peça de fichas; em 320 px a primeira tarefa desce
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L581 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINDINGS.md#L38 (Achados da auditoria de lançamento › Resumo)
+  - 'main:docs/audit/FINDINGS.md#L344 (Achados da auditoria de lançamento › P2: primeiras semanas depois do lançamento › F-018 · P2 · SIMPLIFICAR · Comprovado)'
+  origem: Claude (auditoria de lançamento)
+  proposta: juntar filtro de quem e de quando numa fileira só; o resto em "Mais"
+  justificativa: Tarefas é das telas mais abertas
+  riscos: 'layout: precisa do ok do Gus'
+  aceitacao: no iPhone SE, a primeira tarefa aparece sem rolar com a vista padrão
+  concorrencia: Todoist usa uma vista por vez com filtros salvos fora da lista
+  fundamento: Hick, carga cognitiva, revelação progressiva; zonas do `CLAUDE.md` (até 1 linha de período ou filtro)
+  impacto: médio
+  esforco: médio
+  prioridade_sugerida: P2
+  frente: T11
+  estado: em análise
+  arquivos:
+  - CLAUDE.md
+  - src/app/(abas)/tarefas.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-IA-024
+  titulo: 'Resolver IA-024: **IA-024 P1 (integridade de recorrência, confiança alta na projeção cliente)**: dados/tarefas.ts 124–143 altera…'
+  modulos:
+  - tarefas
+  temas:
+  - integracao
+  - operacao
+  problema: IA-024
+  descricao: '**IA-024 P1 (integridade de recorrência, confiança alta na projeção cliente)**: dados/tarefas.ts 124–143 altera due_date ao adiar; regras/tarefas.ts 103–146 usa due_date como âncora de intervalos
+    fixos e semanas alternadas. Atrasar terça a quarta pode deslocar intervalo de 2 dias; confirmar semântica desejada e RPC. Separar âncora da série, ocorrência e exceção, escolher esta/esta e futuras/todas,
+    opção explícita de recalcular após conclusão. Aceitação: intervalo fixo, semanas alternadas, último dia mês, fim de série, pausa, rodízio, undo. Esforço alto.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L145 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-024)
+  origem: ChatGPT (auditoria independente)
+  aceitacao: 'Aceitação: intervalo fixo, semanas alternadas, último dia mês, fim de série, pausa, rodízio, undo.'
+  prioridade_sugerida: P1
+  frente: T07
+  estado: em análise
+  arquivos:
+  - src/dados/regras/tarefas.ts
+  - src/dados/tarefas.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - dependencias
+- id: EVO-IA-030
+  titulo: 'Resolver IA-030: **IA-030 P2 (semântica de previsão)**: regras/tarefas.ts 103–146 calcula próxima data a partir da conclusão quando ad,…'
+  modulos:
+  - tarefas
+  temas:
+  - integracao
+  - operacao
+  problema: IA-030
+  descricao: '**IA-030 P2 (semântica de previsão)**: regras/tarefas.ts 103–146 calcula próxima data a partir da conclusão quando ad, mas caiNoDia projeta dias futuros pelo intervalo da data atual sem distinguir
+    ad. Ocorrência futura é condicional, não compromisso confirmado. Distinguir estimativas de datas fixas na agenda e não contar como indisponibilidade definitiva. Aceitação: limpeza após 7 dias da execução,
+    adiar conclusão em 2 dias, projeção muda e aparece como estimativa. Consolidar com IA-024 no roadmap.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L175 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-030)
+  origem: ChatGPT (auditoria independente)
+  aceitacao: 'Aceitação: limpeza após 7 dias da execução, adiar conclusão em 2 dias, projeção muda e aparece como estimativa. Consolidar com IA-024 no roadmap.'
+  prioridade_sugerida: P2
+  frente: T07
+  estado: em análise
+  arquivos:
+  - src/dados/regras/tarefas.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - dependencias
+- id: EVO-INT-I20
+  titulo: 'Integração I20: Nota → tarefa'
+  modulos:
+  - tarefas
+  - notas
+  temas:
+  - integracao
+  descricao: 'Nota → tarefa — status P IA-061/062/067. Invariante: privacidade herdada, cópia/vínculo explícitos'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L45 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 3. Matriz transversal de integrações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  integracao: I20
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-VRELEASEGAT-004
+  titulo: R2, após R1
+  modulos:
+  - tarefas
+  - dinheiro
+  - personalizacao
+  temas:
+  - correcao
+  - integracao
+  - arquitetura
+  - operacao
+  descricao: '| R2, após R1 | Fila e persistência por operação/conta | IA-078–081 reproduzidos. Fazer V01–V04 passarem, depois testar perda de resposta, recuperação, reentrada, conflito e idempotência.
+    |'
+  fontes:
+  - audit/independent-validation:docs/independent-audit/RELEASE-GATES.md#L26 (Gates de liberação iOS › PRs sugeridos, na ordem das dependências)
+  origem: Codex (validação executável)
+  estado: em análise
+  relacionadas:
+  - EVO-IA-078
+  - R1
+  - R2
+  - V01
+  - V04
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida

@@ -1,0 +1,371 @@
+# Oportunidades de evolução — módulo principal: perfil. GERADO por scripts/contexto/importacao/auditorias.py a partir das auditorias.
+# Nada aqui está aprovado nem implementado só por estar listado. Curadoria (estado, aprovação, prioridade) em docs/evolution/curadoria.yaml.
+oportunidades:
+- id: EVO-04AVEICULO-011
+  titulo: 'Testes pendentes: combustível misto/EV, custo de veículo vendido, 201 manutenções,…'
+  modulos:
+  - perfil
+  - carro
+  - filmes
+  temas:
+  - integracao
+  - personalizacao
+  - acessibilidade
+  - gamificacao
+  - monetizacao
+  - conversao
+  - aquisicao
+  - operacao
+  descricao: 'Testes pendentes: combustível misto/EV, custo de veículo vendido, 201 manutenções, rewatch/presença/avaliação, nota privada antes/depois convite, erro em autosave, conversão repetida, meta
+    com conta vinculada, pausa de projeto/rotina e avisos essenciais. Revisar perfil, troca de casa, ajuda e mensagens, gamificação, personalização, acessibilidade e monetização no lote 4B/5; manter todos
+    os lotes parciais e inventário/execução pendentes.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md#L51 (Lote 4A — Veículos, filmes/séries, notas, objetivos e ajustes › Próximos passos)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-04BGAMIFIC-004
+  titulo: Manter MOEDAS_LIGADAS=false até validação de ledger, expiração, idempotência, reversão, elegibilidade,…
+  modulos:
+  - perfil
+  - gamificacao
+  - dinheiro
+  temas:
+  - integracao
+  - personalizacao
+  - gamificacao
+  - monetizacao
+  - arquitetura
+  - experimento
+  - operacao
+  descricao: 'Manter MOEDAS_LIGADAS=false até validação de ledger, expiração, idempotência, reversão, elegibilidade, catálogo real e suporte. Custo esperado por assinante = moedas elegíveis liberadas ×
+    fração resgatada × custo médio por moeda + operação/antifraude/tributos, descontar subsídios contratuais apenas se garantidos. Simulação (hipótese, não dados): 400 moedas/mês × R$0,02 × 50% = R$4/mês,
+    antes de taxas e operação; a 100% R$8. Não comparar a receita bruta sem deduzir comissão, impostos, custos e reembolsos. Simular estoque, breakage, saldo vencendo, passivo, utilização extrema e cancelamento;
+    validar proposta de valor sem depender de cashback. Recompensas cosméticas e domésticas sem custo financeiro podem ser testadas antes. Não prometer cupons futuros sem contrato.'
+  fontes:
+  - 'audit/operacao-ci-cd:docs/independent-audit/modules/04B-gamificacao-personalizacao-conta.md#L30 (Lote 4B — Gamificação, Personalização, Perfil e Conta › Economia de moedas: decisão recomendada)'
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-05BUXDESIG-008
+  titulo: 'Cada rota/janela do inventário anterior (67/93 provisórios): estado inicial, vazio com CTA, loading,…'
+  modulos:
+  - perfil
+  - shell
+  - plataforma
+  temas:
+  - concorrentes
+  - integracao
+  - navegacao
+  - interface
+  - design-system
+  - acessibilidade
+  - planos-limites
+  - importacao-exportacao
+  - arquitetura
+  - seguranca-privacidade
+  - operacao
+  descricao: 'Cada rota/janela do inventário anterior (67/93 provisórios): estado inicial, vazio com CTA, loading, erro/retry, offline, cache desatualizado, dados extremos, edição/cancelar, salvar, permissões,
+    Free/Plus, troca de conta/casa, tema, Dynamic Type, leitor de tela e teclado. N/A justificado por item; registrar evidência, viewport, plataforma, duração/ações e status. Priorizar jornadas: instalar→primeira
+    ação; recuperar senha; convidar e revogar; compra→despesa; dieta→compras; treino→rotina; pagar conta→undo; nota privada→tarefa; registrar medicamento; cancelar/restore Plus; exportar/excluir conta.
+    Capturar topo e fim de cada página, abrir cada formulário e estado, não apenas screenshot acima da dobra. Testar iOS real/simulador com VoiceOver, Dynamic Type máximo, Bold Text, Reduce Motion, Increase
+    Contrast, Voice Control, teclado e safe areas; web teclado, zoom/reflow, foco não encoberto,…'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L42 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Matriz de validação a executar)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CBENCHMARK-003
+  titulo: S8
+  modulos:
+  - perfil
+  - auth
+  - dinheiro
+  temas:
+  - integracao
+  - monetizacao
+  descricao: '| S8 | developer.apple.com/app-store/review/guidelines | 3.1.2(a) assinatura com valor contínuo; 3.1.2(c) dizer o que se recebe antes de pedir a assinatura; 5.1.1(v) excluir conta no app;
+    4.8 entrar com e-mail privado |'
+  fontes:
+  - main:docs/audit/BENCHMARK.md#L18 (Benchmarking › Fontes)
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-F-003
+  titulo: 'Resolver F-003: Ficha das lojas e respostas de privacidade contradizem o app (anúncios e compras no app)'
+  modulos:
+  - perfil
+  - plus
+  temas:
+  - correcao
+  - nova-funcionalidade
+  - concorrentes
+  - integracao
+  - interface
+  - gamificacao
+  - monetizacao
+  - planos-limites
+  - seguranca-privacidade
+  - operacao
+  problema: F-003
+  descricao: o app leva o SDK do AdMob e as compras do Plus. A Apple pede que as respostas de privacidade e a ficha batam com o app; o AdMob declara identificador do aparelho, dados de publicidade, diagnóstico
+    e localização aproximada (página do Google atualizada em 23/11/2026)
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L566 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINAL-REPORT.md#L85 (Parecer final da auditoria de lançamento › Revisão adversarial (passada 8))
+  - main:docs/audit/FINDINGS.md#L23 (Achados da auditoria de lançamento › Resumo)
+  - 'main:docs/audit/FINDINGS.md#L103 (Achados da auditoria de lançamento › P0: impedem o lançamento › F-003 · P0 · MELHORAR · Comprovado)'
+  origem: Claude (auditoria de lançamento)
+  proposta: reescrever a ficha com Plus, anúncios no Grátis e compras no app; refazer as respostas de privacidade das duas lojas com o que o AdMob, o RevenueCat e o Sentry coletam; atualizar o promocional
+    para o fluxo atual (linha do tempo do Hoje e o +); corrigir o caminho de excluir o cadastro
+  justificativa: é texto, sem código
+  riscos: se o Gus decidir lançar sem anúncios, o caminho é tirar o SDK do build, não só o texto
+  aceitacao: cada frase da ficha confere com uma tela do app; questionário de privacidade das duas lojas lista os dados de AdMob, RevenueCat e Sentry
+  concorrencia: Cozi declara anúncios no Free e vende o Gold sem anúncios (cozi.com compare plans)
+  fundamento: App Store Review Guidelines 2.3.1 (metadados precisos), 3.1.2(c) (dizer o que a assinatura dá antes de pedir), 5.1.1; Google Play Data safety
+  impacto: alto
+  esforco: baixo
+  prioridade_sugerida: P0
+  frente: T04
+  relacionadas:
+  - EVO-IA-003
+  estado: em análise
+  arquivos:
+  - lojas/ficha.md
+  - src/components/eu/Ajustes.tsx
+  - src/dados/anuncios.ts
+  - src/dados/loja.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-F-016
+  titulo: 'Resolver F-016: Ajuda aponta caminhos antigos; Novidades paradas na versão 0.1 de 21/10'
+  modulos:
+  - perfil
+  temas:
+  - correcao
+  - concorrentes
+  - integracao
+  - navegacao
+  - nielsen
+  - gamificacao
+  - operacao
+  problema: F-016
+  descricao: a Ajuda manda a pessoa a lugares que não existem; Novidades dá impressão de app parado
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L579 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINDINGS.md#L36 (Achados da auditoria de lançamento › Resumo)
+  - 'main:docs/audit/FINDINGS.md#L312 (Achados da auditoria de lançamento › P2: primeiras semanas depois do lançamento › F-016 · P2 · MELHORAR · Comprovado)'
+  origem: Claude (auditoria de lançamento)
+  proposta: revisar cada `onde`; um teste que confere se o `ir` e o `onde` batem com as abas atuais; nota de versão do lançamento
+  justificativa: texto, sem risco
+  riscos: nenhum
+  aceitacao: nenhum `onde` cita Casa › Lista de compras ou Metas; Novidades com a versão de lançamento
+  concorrencia: Todoist mantém a central de ajuda por versão
+  fundamento: Nielsen 10; regra do `CLAUDE.md` "Algo mudou de lugar"
+  impacto: médio
+  esforco: baixo
+  prioridade_sugerida: P2
+  frente: T11
+  estado: em análise
+  arquivos:
+  - CLAUDE.md
+  - src/dados/regras/ajuda.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-F-022
+  titulo: 'Resolver F-022: Compartilhar preços das notas vem ligado'
+  modulos:
+  - perfil
+  temas:
+  - integracao
+  - psicologia
+  - gamificacao
+  - precos
+  - seguranca-privacidade
+  - operacao
+  problema: F-022
+  descricao: compartilhar dado de compra por padrão (mesmo anônimo) pede opção clara; padrão é o viés mais forte
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L585 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINDINGS.md#L42 (Achados da auditoria de lançamento › Resumo)
+  - 'main:docs/audit/FINDINGS.md#L408 (Achados da auditoria de lançamento › P2: primeiras semanas depois do lançamento › F-022 · P2 · INVESTIGAR · Comprovado)'
+  origem: Claude (auditoria de lançamento)
+  proposta: perguntar na primeira nota lida, com a frase do que é compartilhado
+  justificativa: privacidade
+  riscos: menos preços na comparação
+  aceitacao: escolha explícita registrada
+  concorrencia: Google Maps pede permissão para contribuir
+  fundamento: viés do padrão; LGPD art. 6
+  impacto: baixo
+  esforco: baixo
+  prioridade_sugerida: P2
+  frente: T02
+  estado: em análise
+  arquivos:
+  - src/components/eu/Ajustes.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-IA-068
+  titulo: 'Resolver IA-068: Conta.tsx 20–38 usa dados locais da casa aberta; regras/exportar.ts 8–24,27–47 lista campos limitados. Não inclui…'
+  modulos:
+  - perfil
+  temas:
+  - planilhas
+  - integracao
+  - importacao-exportacao
+  - seguranca-privacidade
+  - operacao
+  problema: IA-068
+  descricao: 'IA-068 — P1 — Conta.tsx 20–38 usa dados locais da casa aberta; regras/exportar.ts 8–24,27–47 lista campos limitados. Não inclui notas, filmes, carro, configurações completas e info de entradas
+    (séries etc.), pagamentos e demais casas em detalhe. Corrige classificação anterior NV: export JSON já existe, parcial. Separar export da casa com consentimento e export dos próprios dados em todas
+    casas, servidor paginado e snapshot, schema versionado, IDs/relações, JSON e CSV úteis. Não prometer restaurabilidade até testar. Teste conta em 2 casas, registro antigo não carregado, notas/treino/veículo
+    e nenhum dado privado alheio; relatório do que foi exportado. Esforço alto.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04B-gamificacao-personalizacao-conta.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L365 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-068)
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04B-gamificacao-personalizacao-conta.md#L11 (Lote 4B — Gamificação, Personalização, Perfil e Conta › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P1
+  frente: T09
+  estado: em análise
+  arquivos:
+  - src/components/eu/Conta.tsx
+  - src/dados/regras/exportar.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-073
+  titulo: 'Resolver IA-073: regras/perfil.ts 260–293 barra usa 15 por tipo/dia, teto 90, mas usosDe produz apenas tasks/goals/shop/bills (máximo…'
+  modulos:
+  - perfil
+  temas:
+  - correcao
+  - integracao
+  - operacao
+  problema: IA-073
+  descricao: IA-073 — P2 — regras/perfil.ts 260–293 barra usa 15 por tipo/dia, teto 90, mas usosDe produz apenas tasks/goals/shop/bills (máximo 60/dia a partir da função); banco pode usar outros eventos,
+    divergência não validada. Confirmar contrato private.gift_points, não obrigar abrir áreas desnecessárias; progresso consistente offline/online, informar origem e regra. Testar só ações significativas,
+    4 tipos, servidor e perda de resposta.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04B-gamificacao-personalizacao-conta.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L390 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-073)
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04B-gamificacao-personalizacao-conta.md#L16 (Lote 4B — Gamificação, Personalização, Perfil e Conta › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P2
+  frente: T12
+  estado: em análise
+  arquivos:
+  - src/dados/regras/perfil.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-075
+  titulo: 'Resolver IA-075: dados/telas.ts 13–20 envia configuração completa da seção, dados/perfil.ts 109–117 envia array completo ocultos. Risco…'
+  modulos:
+  - perfil
+  - personalizacao
+  temas:
+  - aprofundar
+  - integracao
+  - interface
+  - operacao
+  problema: IA-075
+  descricao: IA-075 — P2 — dados/telas.ts 13–20 envia configuração completa da seção, dados/perfil.ts 109–117 envia array completo ocultos. Risco last-write-wins com aparelhos concorrentes; RPC merge não
+    verificada. Atualização por operação/campo ou versão + merge determinístico; undo/reset e compatibilidade PWA. Testar A oculta contas, B altera rotina, ambas preservadas; alternância rápida e offline.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04B-gamificacao-personalizacao-conta.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L400 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-075)
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04B-gamificacao-personalizacao-conta.md#L18 (Lote 4B — Gamificação, Personalização, Perfil e Conta › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P2
+  frente: T03
+  estado: em análise
+  arquivos:
+  - src/dados/perfil.ts
+  - src/dados/telas.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-ROAD-R8
+  titulo: 'Pacote R8 (gate de release): T15; suite real, revisão da versão, privacidade, documentação, testes iOS e backend, conta review,…'
+  modulos:
+  - perfil
+  - operacao
+  - dinheiro
+  temas:
+  - integracao
+  - seguranca-privacidade
+  - operacao
+  descricao: gate de release · T15; suite real, revisão da versão, privacidade, documentação, testes iOS e backend, conta review, suporte, rollback · R1–R7 · G · PRE-LAUNCH aprovado com evidência, zero
+    bloqueio não resolvido
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ROADMAP.md#L15 (ROADMAP — execução consolidada e dependências › Ordem e critérios)
+  origem: ChatGPT (auditoria independente)
+  estado: planejada
+  motivo_estado: Pacote do roadmap de estabilização proposto pelas auditorias; execução depende de autorização do proprietário.
+  pacote: R8
+  aceitacao: PRE-LAUNCH aprovado com evidência, zero bloqueio não resolvido
+  dependencias: R1–R7
+  esforco: G
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - riscos
+  - prioridade_sugerida

@@ -1,0 +1,190 @@
+# Oportunidades de evolução — módulo principal: carro. GERADO por scripts/contexto/importacao/auditorias.py a partir das auditorias.
+# Nada aqui está aprovado nem implementado só por estar listado. Curadoria (estado, aprovação, prioridade) em docs/evolution/curadoria.yaml.
+oportunidades:
+- id: EVO-04AVEICULO-003
+  titulo: 'Veículos: carro/moto, abastecimento, recarga, preço, tanque cheio, km, manutenção por prazo/km, previsão,…'
+  modulos:
+  - carro
+  - compras
+  - filmes
+  temas:
+  - correcao
+  - integracao
+  - navegacao
+  - precos
+  - operacao
+  descricao: '| Veículos: carro/moto, abastecimento, recarga, preço, tanque cheio, km, manutenção por prazo/km, previsão, verba | C/P | corrigir precisão e histórico; preservar ponto forte de previsão financeira
+    |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md#L25 (Lote 4A — Veículos, filmes/séries, notas, objetivos e ajustes › Matriz competitiva (C observado; P
+    parcial; NV não verificado))
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-FINALREPOR-011
+  titulo: '1. Falsos positivos: IA-058 não pode ser corrigido apenas adicionando combustível final ao conjunto; tanque…'
+  modulos:
+  - carro
+  - filmes
+  - notas
+  temas:
+  - correcao
+  - integracao
+  - seguranca-privacidade
+  - experimento
+  - operacao
+  descricao: '1. Falsos positivos: IA-058 não pode ser corrigido apenas adicionando combustível final ao conjunto; tanque residual exige validar definição. IA-065 depende de ctx; IA-069/077 depende de invalidação
+    de sessão e RLS; IA-085/086 dependem do backend; IA-022 usa nota sintética não parser real. IA-087 configuração duplicada não comprova crash. Tratar como teste/hipótese, não patch às cegas.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/FINAL-REPORT.md#L24 (FINAL-REPORT — parecer documental e revisão adversarial › Contestação das próprias recomendações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  relacionadas:
+  - EVO-IA-022
+  - EVO-IA-058
+  - EVO-IA-065
+  - EVO-IA-069
+  - EVO-IA-085
+  - EVO-IA-087
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-IA-058
+  titulo: 'Resolver IA-058: regras/carro.ts 214–233: kmPorLitro adiciona quantidade do abastecimento final, mas não seu combustível ao conjunto…'
+  modulos:
+  - carro
+  temas:
+  - correcao
+  - aprofundar
+  - integracao
+  - personalizacao
+  - navegacao
+  - gamificacao
+  - precos
+  - aquisicao
+  - operacao
+  problema: IA-058
+  descricao: 'IA-058 — P1 investigação, alta no trecho — regras/carro.ts 214–233: kmPorLitro adiciona quantidade do abastecimento final, mas não seu combustível ao conjunto tipos antes de validar. A semântica
+    tanque-cheio depende da mistura residual e de qual combustível foi consumido, não simplesmente do tipo do abastecimento final; não corrigir só com inclusão mecânica. Validar sequência gasolina→etanol,
+    parcial, cheio, troca de combustível, híbrido/kWh, tanque incompleto, preço ausente; excluir trechos ambíguos ou identificar como mistos, separar km/L e km/kWh; mostrar amostra. Esforço médio.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L315 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-058)
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md#L12 (Lote 4A — Veículos, filmes/séries, notas, objetivos e ajustes › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P1
+  frente: T10
+  estado: em análise
+  arquivos:
+  - src/dados/regras/carro.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-059
+  titulo: 'Resolver IA-059: dados/dinheiro.ts 669–684 carroFeito slice(-200) remove gastos antigos; dados/carro.ts 58–77 excluirCarro remove todos…'
+  modulos:
+  - carro
+  - dinheiro
+  temas:
+  - correcao
+  - integracao
+  - ativacao-onboarding
+  - arquitetura
+  - operacao
+  problema: IA-059
+  descricao: IA-059 — P1, alta — dados/dinheiro.ts 669–684 carroFeito slice(-200) remove gastos antigos; dados/carro.ts 58–77 excluirCarro remove todos fuel_logs/car_items no cliente; regras/carro.ts 112–129
+    calcula mês apenas pelo primeiro veículo ativo e itens ativos. Exclusão explicitamente anunciada na UI, não bug silencioso nesse caminho, mas sem arquivo histórico pode alterar relatórios. Separar eventos
+    financeiros imutáveis das configurações de manutenção; arquivar vendido, manter histórico e opção de exclusão real com confirmação; transações idempotentes. Testar 201 registros, venda, exclusão/undo,
+    mês antigo e dois veículos. Esforço alto.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L320 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-059)
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md#L13 (Lote 4A — Veículos, filmes/séries, notas, objetivos e ajustes › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P1
+  frente: T09
+  estado: em análise
+  arquivos:
+  - src/dados/carro.ts
+  - src/dados/dinheiro.ts
+  - src/dados/regras/carro.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-066
+  titulo: 'Resolver IA-066: regras/carro.ts 46,101–129 e 199–209 usa primeiro veículo ativo e converte orçamento em litros pelo último preço;…'
+  modulos:
+  - carro
+  temas:
+  - integracao
+  - personalizacao
+  - ativacao-onboarding
+  - precos
+  problema: IA-066
+  descricao: IA-066 — P2, alta — regras/carro.ts 46,101–129 e 199–209 usa primeiro veículo ativo e converte orçamento em litros pelo último preço; orçamento variável em reais não é teto fixo. Reavaliar
+    suporte multiveículo e filtros; mostrar volume previsto x real e teto monetário separado; guardar histórico do orçamento e distinguir L/kWh. Testar dois veículos, alteração de preço, privado/compartilhado.
+    Esforço médio/alto.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L355 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-066)
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md#L20 (Lote 4A — Veículos, filmes/séries, notas, objetivos e ajustes › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P2
+  frente: T10
+  estado: em análise
+  arquivos:
+  - src/dados/regras/carro.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-INT-I17
+  titulo: 'Integração I17: Carro → dinheiro/previsão'
+  modulos:
+  - carro
+  - dinheiro
+  temas:
+  - integracao
+  descricao: 'Carro → dinheiro/previsão — status P IA-058/059/066. Invariante: manutenção e combustível reais, histórico arquivado'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L42 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 3. Matriz transversal de integrações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  integracao: I17
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida

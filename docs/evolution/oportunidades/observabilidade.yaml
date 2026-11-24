@@ -1,0 +1,138 @@
+# Oportunidades de evolução — módulo principal: observabilidade. GERADO por scripts/contexto/importacao/auditorias.py a partir das auditorias.
+# Nada aqui está aprovado nem implementado só por estar listado. Curadoria (estado, aprovação, prioridade) em docs/evolution/curadoria.yaml.
+oportunidades:
+- id: EVO-F-012
+  titulo: 'Resolver F-012: Erros da web não chegam ao Sentry (só um erro de teste lá; o erro F-001 está só no banco)'
+  modulos:
+  - observabilidade
+  - personalizacao
+  temas:
+  - correcao
+  - nova-funcionalidade
+  - integracao
+  - interface
+  - gamificacao
+  - operacao
+  problema: F-012
+  descricao: o canal principal de erros parece não receber os da web
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L575 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINAL-REPORT.md#L88 (Parecer final da auditoria de lançamento › Revisão adversarial (passada 8))
+  - main:docs/audit/FINDINGS.md#L32 (Achados da auditoria de lançamento › Resumo)
+  - 'main:docs/audit/FINDINGS.md#L249 (Achados da auditoria de lançamento › P1: resolver antes de lançar › F-012 · P1 · INVESTIGAR · Comprovado)'
+  origem: Claude (auditoria de lançamento)
+  proposta: conferir o DSN no build web, o `sentryLigado` com o domínio real e o envio do `mandarErro` no `ErrorBoundary`; criar um alerta de "erro novo" para o Gus
+  justificativa: sem isso, o resto da auditoria envelhece sem aviso
+  riscos: nenhum
+  aceitacao: um erro forçado em homya.app aparece no Sentry em minutos e gera alerta
+  concorrencia: não se aplica
+  fundamento: operação (observabilidade)
+  impacto: alto
+  esforco: baixo
+  prioridade_sugerida: P1
+  frente: T15
+  estado: em análise
+  arquivos:
+  - src/components/comum/ErroDaTela.tsx
+  - src/dados/erros.ts
+  - src/dados/regras/erros.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-IA-104
+  titulo: 'Resolver IA-104: Planos.tsx 46–47,59–69 mede planos/plan_want inclusive sem pacote ou loja; não registra resultados detalhados nesse…'
+  modulos:
+  - observabilidade
+  - plus
+  temas:
+  - correcao
+  - integracao
+  - monetizacao
+  - conversao
+  - aquisicao
+  - arquitetura
+  - operacao
+  problema: IA-104
+  descricao: IA-104 — P1 produto/medição — Planos.tsx 46–47,59–69 mede planos/plan_want inclusive sem pacote ou loja; não registra resultados detalhados nesse trecho. uso.ts mede open/tab, busca identificou
+    avaliar/abertura e paywall; não comprova inexistência de eventos backend. Não confundir clique/interesse com trial ou venda. Funil com event_id e paywall_id, aquisição/eligibilidade/checkout/resultado;
+    RevenueCat webhook fonte de verdade de transações, dedupe e renovação/estorno. Teste evento de compra cancelada, trial pago, restore, webhook duplicado.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L545 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-104)
+  - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md#L12 (Lote 5C — Posicionamento, ativação, retenção e monetização › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P1
+  frente: T13
+  estado: em análise
+  arquivos:
+  - src/components/eu/Planos.tsx
+  - src/dados/uso.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-105
+  titulo: 'Resolver IA-105: uso.ts 20–62,91–105 mantém fila e ultimaAbertura globais, fila volátil, reenvio só erro sem status, corta 200; troca…'
+  modulos:
+  - observabilidade
+  temas:
+  - correcao
+  - integracao
+  - arquitetura
+  - seguranca-privacidade
+  problema: IA-105
+  descricao: IA-105 — P2, extensão IA-078/081 — uso.ts 20–62,91–105 mantém fila e ultimaAbertura globais, fila volátil, reenvio só erro sem status, corta 200; troca uid não limpa/isola eventos antigos no
+    trecho e throttle 30s não é por uid. RLS pode recusar lote misto. Métrica incompleta, não contabilidade financeira. Fila analítica segregada, event IDs, retry limitado, sem conteúdo sensível, exclusão
+    e consentimento conforme finalidade; origem de campanha sanitizada, revisar mensagens de erro livres. Teste troca conta, app morto, 429/5xx, eventos duplicados.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L550 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-105)
+  - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md#L13 (Lote 5C — Posicionamento, ativação, retenção e monetização › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P2
+  frente: T13
+  estado: em análise
+  arquivos:
+  - src/dados/uso.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-ROAD-R11
+  titulo: 'Pacote R11 (ativação e receita): T13: métricas mínimas antes de lançar (IA-104), depois E01–E08, limites/free, revisão semanal,…'
+  modulos:
+  - observabilidade
+  temas:
+  - integracao
+  - ativacao-onboarding
+  - monetizacao
+  - planos-limites
+  - aquisicao
+  - operacao
+  descricao: 'ativação e receita · T13: métricas mínimas antes de lançar (IA-104), depois E01–E08, limites/free, revisão semanal, aquisição ASO · R1/R2/R6 · M/G · eventos verificados, coortes, benefício
+    antes de oferta; sem saúde em analytics'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ROADMAP.md#L18 (ROADMAP — execução consolidada e dependências › Ordem e critérios)
+  origem: ChatGPT (auditoria independente)
+  estado: planejada
+  motivo_estado: Pacote do roadmap de estabilização proposto pelas auditorias; execução depende de autorização do proprietário.
+  pacote: R11
+  aceitacao: eventos verificados, coortes, benefício antes de oferta; sem saúde em analytics
+  dependencias: R1/R2/R6
+  esforco: M/G
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - riscos
+  - prioridade_sugerida

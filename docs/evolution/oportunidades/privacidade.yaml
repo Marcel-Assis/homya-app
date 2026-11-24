@@ -1,0 +1,106 @@
+# Oportunidades de evolução — módulo principal: privacidade. GERADO por scripts/contexto/importacao/auditorias.py a partir das auditorias.
+# Nada aqui está aprovado nem implementado só por estar listado. Curadoria (estado, aprovação, prioridade) em docs/evolution/curadoria.yaml.
+oportunidades:
+- id: EVO-FINALREPOR-017
+  titulo: '7. Jurídico: LGPD dados sensíveis exige base legal adequada, não necessariamente consentimento único em todos…'
+  modulos:
+  - privacidade
+  - plus
+  - auth
+  temas:
+  - integracao
+  - personalizacao
+  - design-system
+  - monetizacao
+  - aquisicao
+  - seguranca-privacidade
+  - operacao
+  descricao: '7. Jurídico: LGPD dados sensíveis exige base legal adequada, não necessariamente consentimento único em todos casos. Revisar finalidade e minimização, profissional jurídico/clínico quando
+    aplicável. Privacidade SDK não garantida por anúncios não personalizados. Apple token revoke e exclusão devem ser verificados na implementação real; seguir TN3194 para contingência.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/FINAL-REPORT.md#L30 (FINAL-REPORT — parecer documental e revisão adversarial › Contestação das próprias recomendações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-FINDINGS-001
+  titulo: '- F-001=IA-001; F-002=IA-002; F-003≈IA-003; F-007≈IA-004/098/099; F-006≈IA-015; F-009≈IA-036; F-010≈IA-094;…'
+  modulos:
+  - privacidade
+  - compras
+  - habitos.leitura
+  temas:
+  - correcao
+  - integracao
+  - gamificacao
+  - ativacao-onboarding
+  - planos-limites
+  - precos
+  - aquisicao
+  - importacao-exportacao
+  - arquitetura
+  - seguranca-privacidade
+  - operacao
+  descricao: '- F-001=IA-001; F-002=IA-002; F-003≈IA-003; F-007≈IA-004/098/099; F-006≈IA-015; F-009≈IA-036; F-010≈IA-094; F-011≈IA-020/050 (base legal não necessariamente consentimento, revisão LGPD); F-015≈IA-077–081;
+    F-027≈IA-075/079/085; F-034≈IA-087; F-041≈IA-009 e propostas de fluxo inverso; F-021≈IA-106; F-025≈IA-071/072/076; F-026≈IA-104. IA-014/018 um núcleo quantidade/preço; IA-023/043/067/084 identidade
+    e transações (casos distintos); IA-020/050/061/069/077/086 autorização e escopo, com gates separados; IA-068/082 histórico e exportação; IA-070/085 idempotência (moedas gate posterior); IA-048/055 jejum;
+    IA-024/025/030 recorrências; IA-039/040 leitura (armazenamento vs atualização); IA-047/103/106 limites e ativação; IA-004/098/099/101 venda. Não somar esforço de itens sobrepostos sem decompor.'
+  fontes:
+  - 'audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L24 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Duplicações e extensões: tratar juntas, sem perder casos de teste)'
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  relacionadas:
+  - EVO-F-001
+  - EVO-F-002
+  - EVO-F-003
+  - EVO-F-006
+  - EVO-F-007
+  - EVO-F-009
+  - EVO-F-010
+  - EVO-F-011
+  - EVO-F-015
+  - EVO-F-021
+  - EVO-F-025
+  - EVO-F-026
+  - EVO-F-027
+  - EVO-F-034
+  - EVO-F-041
+  - EVO-IA-001
+  - EVO-IA-002
+  - EVO-IA-003
+  - EVO-IA-004
+  - EVO-IA-009
+  - EVO-IA-014
+  - EVO-IA-015
+  - EVO-IA-020
+  - EVO-IA-023
+  - EVO-IA-024
+  - EVO-IA-036
+  - EVO-IA-039
+  - EVO-IA-047
+  - EVO-IA-048
+  - EVO-IA-068
+  - EVO-IA-070
+  - EVO-IA-071
+  - EVO-IA-075
+  - EVO-IA-077
+  - EVO-IA-087
+  - EVO-IA-094
+  - EVO-IA-104
+  - EVO-IA-106
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida

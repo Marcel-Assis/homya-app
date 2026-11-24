@@ -1,0 +1,318 @@
+# Oportunidades de evolução — módulo principal: filmes. GERADO por scripts/contexto/importacao/auditorias.py a partir das auditorias.
+# Nada aqui está aprovado nem implementado só por estar listado. Curadoria (estado, aprovação, prioridade) em docs/evolution/curadoria.yaml.
+oportunidades:
+- id: EVO-04AVEICULO-001
+  titulo: '- R006/R007, J081/J082: Filmes.tsx (trechos), dados/filmes.ts e regras/filmes.ts (trechos), fila, sessão,…'
+  modulos:
+  - filmes
+  - habitos.treino
+  - compras
+  temas:
+  - nova-funcionalidade
+  - integracao
+  - arquitetura
+  - operacao
+  descricao: '- R006/R007, J081/J082: Filmes.tsx (trechos), dados/filmes.ts e regras/filmes.ts (trechos), fila, sessão, confirmação, avaliação e histórico. Busca TMDB mencionada no inventário anterior,
+    mas adicionar manual deixa tmdb_id/poster/runtime nulos; não declarar integração ausente sem rastrear outros fluxos. Pendentes busca, séries/episódios, imagens, servidor, disponibilidade e estados visuais.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md#L5 (Lote 4A — Veículos, filmes/séries, notas, objetivos e ajustes › Cobertura parcial e pendências)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  arquivos:
+  - src/components/casa/Filmes.tsx
+  - src/dados/filmes.ts
+  - src/dados/regras/filmes.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-04AVEICULO-004
+  titulo: 'Filmes: fila, tipo/gênero, sessão, confirmação, avaliações individuais, histórico'
+  modulos:
+  - filmes
+  - habitos.treino
+  - habitos
+  temas:
+  - concorrentes
+  - integracao
+  - arquitetura
+  - operacao
+  descricao: '| Filmes: fila, tipo/gênero, sessão, confirmação, avaliações individuais, histórico | C/P | Letterboxd separa título visto e sessão datada; Trakt episódios/temporadas; distinguir pessoal/casa,
+    avaliações privadas opcionais |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md#L27 (Lote 4A — Veículos, filmes/séries, notas, objetivos e ajustes › Matriz competitiva (C observado; P
+    parcial; NV não verificado))
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  concorrentes:
+  - letterboxd
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-04AVEICULO-006
+  titulo: '- Trakt https://roadmap.trakt.tv/changelog/rocket-trakt-product-update-november-2026 e…'
+  modulos:
+  - filmes
+  - habitos.treino
+  - agenda
+  temas:
+  - simplificar
+  - concorrentes
+  - integracao
+  - importacao-exportacao
+  - operacao
+  descricao: '- Trakt https://roadmap.trakt.tv/changelog/rocket-trakt-product-update-november-2026 e https://forums.trakt.tv/t/trakt-calendar/19099 : progresso por temporada/episódio e calendário. TV Time
+    anunciado encerramento em 15/07/2026, fonte https://techcrunch.com/2026/07/02/popular-tv-tracking-app-tv-time-is-shutting-down-as-company-focuses-on-ai/ ; substituir referência ativa por Trakt, considerar
+    importação de arquivos já exportados, não prometer recuperar dados de serviço fechado.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md#L37 (Lote 4A — Veículos, filmes/séries, notas, objetivos e ajustes › Benchmark verificado (24/11/2026))
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  concorrentes:
+  - tv time
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-04AVEICULO-008
+  titulo: '- Nota→tarefa/projeto/livro/matéria/compra: referência estável, prévia, copiar vs vincular, privacidade…'
+  modulos:
+  - filmes
+  - privacidade
+  - habitos.treino
+  temas:
+  - integracao
+  - automacao
+  - planos-limites
+  - importacao-exportacao
+  - seguranca-privacidade
+  - operacao
+  descricao: '- Nota→tarefa/projeto/livro/matéria/compra: referência estável, prévia, copiar vs vincular, privacidade herdada e consentimento explícito na mudança de escopo. Captura rápida universal com
+    confirmação (não classificar dado sensível automaticamente). Anexos com limites transparentes, controle de acesso, exportação, lixeira e versões.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md#L46 (Lote 4A — Veículos, filmes/séries, notas, objetivos e ajustes › Integrações propostas)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-04AVEICULO-010
+  titulo: 'Free: registro básico de veículo, notas e filmes, histórico próprio suficiente e exportação básica,…'
+  modulos:
+  - filmes
+  - carro
+  - notas
+  temas:
+  - correcao
+  - nova-funcionalidade
+  - integracao
+  - navegacao
+  - ativacao-onboarding
+  - retencao
+  - monetizacao
+  - planos-limites
+  - conversao
+  - importacao-exportacao
+  - seguranca-privacidade
+  - operacao
+  descricao: 'Free: registro básico de veículo, notas e filmes, histórico próprio suficiente e exportação básica, privacidade, arquivo e correções. Plus: multiveículo avançado e relatórios de custo total,
+    cenários de manutenção, templates e automações, análises de sessões de lazer, painéis de metas, anexos adicionais conforme custo. Não cobrar para impedir perda de histórico. Testar paywall depois de
+    primeira manutenção/nota vinculada/meta ou sessão; medir ação significativa por módulo (não esperar uso diário de veículo/filmes), retorno 30/90 dias, primeiro vínculo, importação, adoção cross-module
+    e conversão. Evitar criar uma rede social de filmes ou frota profissional sem validação.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md#L49 (Lote 4A — Veículos, filmes/séries, notas, objetivos e ajustes › Retenção e monetização)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-F-028
+  titulo: 'Resolver F-028: Página de item que não existe diz "foi excluído"'
+  modulos:
+  - filmes
+  temas:
+  - integracao
+  - navegacao
+  - nielsen
+  - gamificacao
+  - operacao
+  problema: F-028
+  descricao: um link antigo ou de outra casa diz que algo foi excluído quando só não está nesta casa
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L591 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINDINGS.md#L48 (Achados da auditoria de lançamento › Resumo)
+  - 'main:docs/audit/FINDINGS.md#L501 (Achados da auditoria de lançamento › P2: primeiras semanas depois do lançamento › F-028 · P2 · MELHORAR · Comprovado)'
+  origem: Claude (auditoria de lançamento)
+  proposta: '"Não encontramos isto nesta casa" com o botão de voltar; "foi excluído" só quando houver registro de exclusão'
+  justificativa: texto
+  riscos: nenhum
+  aceitacao: id inexistente mostra a frase neutra
+  concorrencia: 'não se aplica. **Justificativa**: texto'
+  fundamento: Nielsen 9
+  impacto: baixo
+  esforco: baixo
+  prioridade_sugerida: P2
+  frente: T09
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-F-044
+  titulo: 'Resolver F-044: Estrela como caractere nas notas de filmes, não ícone'
+  modulos:
+  - filmes
+  temas:
+  - integracao
+  - interface
+  - acessibilidade
+  - gamificacao
+  - operacao
+  problema: F-044
+  descricao: 'o padrão é ícone do Lucide; o leitor de tela lê "estrela preta". **Evidência**: código. **Consequência**: pequena inconsistência e leitura estranha. **Fundamento**: padrão de ícones; WCAG
+    1.1.1. **Referência competitiva**: não se aplica. **Solução**: `Icone` `Star` com rótulo "nota". **Justificativa**: padrão. **Impacto**: baixo. **Esforço**: baixo. **Confiança**: alta. **Riscos**: nenhum.
+    **Prioridade**: P4. **Critério de aceitação**: nenhuma "★" em texto'
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L607 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINDINGS.md#L64 (Achados da auditoria de lançamento › Resumo)
+  - main:docs/audit/FINDINGS.md#L577 (Achados da auditoria de lançamento › P3 e P4 › F-044 · P4 · MELHORAR · Comprovado)
+  origem: Claude (auditoria de lançamento)
+  proposta: '`Icone` `Star` com rótulo "nota". **Justificativa**: padrão. **Impacto**: baixo. **Esforço**: baixo. **Confiança**: alta. **Riscos**: nenhum. **Prioridade**: P4. **Critério de aceitação**:
+    nenhuma "★" em texto'
+  justificativa: 'padrão. **Impacto**: baixo. **Esforço**: baixo. **Confiança**: alta. **Riscos**: nenhum. **Prioridade**: P4. **Critério de aceitação**: nenhuma "★" em texto'
+  riscos: 'nenhum. **Prioridade**: P4. **Critério de aceitação**: nenhuma "★" em texto'
+  aceitacao: nenhuma "★" em texto
+  concorrencia: 'não se aplica. **Solução**: `Icone` `Star` com rótulo "nota". **Justificativa**: padrão. **Impacto**: baixo. **Esforço**: baixo. **Confiança**: alta. **Riscos**: nenhum. **Prioridade**:
+    P4. **Critério de aceitação**: nenhuma "★" em texto'
+  fundamento: 'padrão de ícones; WCAG 1.1.1. **Referência competitiva**: não se aplica. **Solução**: `Icone` `Star` com rótulo "nota". **Justificativa**: padrão. **Impacto**: baixo. **Esforço**: baixo.
+    **Confiança**: alta. **Riscos**: nenhum. **Prioridade**: P4. **Critério de aceitação**: nenhuma "★" em texto'
+  impacto: baixo
+  esforco: baixo
+  prioridade_sugerida: P4
+  frente: T11
+  estado: em análise
+  arquivos:
+  - src/components/casa/Filmes.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-IA-060
+  titulo: 'Resolver IA-060: regras/filmes.ts 154–160 marcarVisto presume que quem confirmou going assistiu; dados/filmes.ts 83–98. Confirmar…'
+  modulos:
+  - filmes
+  temas:
+  - integracao
+  problema: IA-060
+  descricao: IA-060 — P2, alta — regras/filmes.ts 154–160 marcarVisto presume que quem confirmou going assistiu; dados/filmes.ts 83–98. Confirmar presentes efetivos e horário real, distinguir intenção/visto/sessão;
+    não registrar por terceiros sem confirmação. Testar 3 confirmados, 1 ausente e 1 não confirmado presente. Esforço baixo/médio.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L325 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-060)
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md#L14 (Lote 4A — Veículos, filmes/séries, notas, objetivos e ajustes › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P2
+  frente: T10
+  estado: em análise
+  arquivos:
+  - src/dados/filmes.ts
+  - src/dados/regras/filmes.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-063
+  titulo: 'Resolver IA-063: dados/filmes.ts 83–98 naoVisto limpa watched_by/on/session_at, mas mantém rating em movie_people; regras/filmes.ts 48…'
+  modulos:
+  - filmes
+  temas:
+  - integracao
+  - arquitetura
+  problema: IA-063
+  descricao: IA-063 — P2, alta — dados/filmes.ts 83–98 naoVisto limpa watched_by/on/session_at, mas mantém rating em movie_people; regras/filmes.ts 48 quemViu inclui qualquer pessoa com avaliação. Estado
+    contraditório após voltar para fila. Separar watchlist, histórico por sessão/usuário e avaliação; esclarecer se voltar fila significa rever ou desfazer; não apagar avaliações de terceiros. Testar avaliação
+    + voltar fila, rewatch, undo e duas pessoas. Esforço médio.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L340 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-063)
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md#L17 (Lote 4A — Veículos, filmes/séries, notas, objetivos e ajustes › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P2
+  frente: T10
+  estado: em análise
+  arquivos:
+  - src/dados/filmes.ts
+  - src/dados/regras/filmes.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-VRELEASEGAT-003
+  titulo: R1, após R0
+  modulos:
+  - filmes
+  - casa
+  - personalizacao
+  temas:
+  - integracao
+  - arquitetura
+  - seguranca-privacidade
+  - experimento
+  - operacao
+  descricao: '| R1, após R0 | Identidade de sessão/cache e papéis | IA-020/050/061/069/077/086 e F-023 seguem condicionais. Validar matriz A/B/C, dependente e revogado antes de concluir impacto. |'
+  fontes:
+  - audit/independent-validation:docs/independent-audit/RELEASE-GATES.md#L25 (Gates de liberação iOS › PRs sugeridos, na ordem das dependências)
+  origem: Codex (validação executável)
+  estado: em análise
+  relacionadas:
+  - EVO-F-023
+  - EVO-IA-020
+  - R0
+  - R1
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida

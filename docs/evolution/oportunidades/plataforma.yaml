@@ -1,0 +1,446 @@
+# Oportunidades de evolução — módulo principal: plataforma. GERADO por scripts/contexto/importacao/auditorias.py a partir das auditorias.
+# Nada aqui está aprovado nem implementado só por estar listado. Curadoria (estado, aprovação, prioridade) em docs/evolution/curadoria.yaml.
+oportunidades:
+- id: EVO-CCOVERAGE-003
+  titulo: Compra e cancelamento reais do Plus (RevenueCat, App Store, Google Play)
+  modulos:
+  - plataforma
+  - plus
+  - compras
+  temas:
+  - integracao
+  - planos-limites
+  - operacao
+  descricao: '| Compra e cancelamento reais do Plus (RevenueCat, App Store, Google Play) | precisa de aparelho e conta de teste das lojas | testar no TestFlight e na faixa interna do Play com conta sandbox
+    |'
+  fontes:
+  - main:docs/audit/COVERAGE.md#L37 (Matriz de cobertura › Limitações que valem para todas as linhas (BLOQUEADO))
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CINVENTORY-003
+  titulo: Widgets iOS e Android
+  modulos:
+  - plataforma
+  - busca
+  - widgets
+  temas:
+  - nova-funcionalidade
+  - integracao
+  - operacao
+  descricao: '| Widgets iOS e Android | `src/widgets/*` | não se aplica | precisa de build novo para testar |'
+  fontes:
+  - main:docs/audit/INVENTORY.md#L256 (Inventário estrutural do Homya (app novo) › 8. Integrações)
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CODEXHANDO-007
+  titulo: Seguir PRE-LAUNCH G0–G9, ROADMAP R0–R8 e os 15 grupos FINDINGS. Para cada ID,…
+  modulos:
+  - plataforma
+  - dinheiro
+  - notificacoes
+  temas:
+  - correcao
+  - planilhas
+  - integracao
+  - acessibilidade
+  - seguranca-privacidade
+  - operacao
+  descricao: 'Seguir PRE-LAUNCH G0–G9, ROADMAP R0–R8 e os 15 grupos FINDINGS. Para cada ID, reproduzir/refutar/limitar/bloquear; se não houver risco ativo, justificar flag com prova de cliente/servidor
+    e deep link. RLS testar SELECT/INSERT/UPDATE/DELETE/RPC/Realtime/Storage com usuários fictícios. iOS: simulator/TestFlight de teste e StoreKit sandbox, VoiceOver, Dynamic Type, safe area/teclado, push/recuperação,
+    troca de conta, sem cobrança. Se indisponível, manter gate bloqueado. Benchmark de uso prático dos concorrentes e planilhas continua separado; não fingir disponibilidade.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/CODEX-HANDOFF.md#L31 (CODEX-HANDOFF — validação independente em ambiente executável › Passo C — demais gates e cobertura)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  relacionadas:
+  - G0
+  - G9
+  - R0
+  - R8
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-COVERAGE-003
+  titulo: '3. Evidência por método e estado: inspeção de código (arquivo/linhas), visual web (captura topo/fim),…'
+  modulos:
+  - plataforma
+  - tarefas
+  - dinheiro
+  temas:
+  - correcao
+  - nova-funcionalidade
+  - integracao
+  - interface
+  - gamificacao
+  - operacao
+  descricao: '3. Evidência por método e estado: inspeção de código (arquivo/linhas), visual web (captura topo/fim), interação web (passos/resultados), iOS (build, dispositivo, OS e captura), banco isolado
+    (seed e assert). Estados: não iniciado, parcial, passou, falhou, bloqueado, N/A. Cada falha liga a IA/F ou novo registro. Manter cobertura secundária separada.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/COVERAGE.md#L183 (COVERAGE — matriz de reconciliação provisória › Como transformar em cobertura real)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-COVERAGE-004
+  titulo: Registrar revisão de base e build; executar suíte e scripts reais do package.json; executar testes de…
+  modulos:
+  - plataforma
+  - operacao
+  - habitos
+  temas:
+  - correcao
+  - integracao
+  - seguranca-privacidade
+  - experimento
+  - operacao
+  descricao: Registrar revisão de base e build; executar suíte e scripts reais do package.json; executar testes de regressão T01–T15; simular falha de conexão e backend, contas A/B/C e dependente; validar
+    iOS via TestFlight/simulador quando disponível, StoreKit/RevenueCat sandbox e RLS em staging descartável, sem dados reais. Produzir COVERAGE-RESULTS.md + evidências redigidas. Não executar alteração
+    em produção nem gerar compra real.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/COVERAGE.md#L187 (COVERAGE — matriz de reconciliação provisória › Checklist para executor)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  relacionadas:
+  - T01
+  - T15
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CPRELAUNCH-005
+  titulo: '6. VoiceOver e TalkBack: concluir uma tarefa e adicionar um item.'
+  modulos:
+  - plataforma
+  - habitos
+  - tarefas
+  temas:
+  - nova-funcionalidade
+  - integracao
+  - acessibilidade
+  - operacao
+  descricao: '6. VoiceOver e TalkBack: concluir uma tarefa e adicionar um item.'
+  fontes:
+  - 'main:docs/audit/PRE-LAUNCH.md#L34 (Pré-lançamento: o que precisa estar pronto › Roteiro de teste no aparelho (BLOQUEADO aqui, 15 a 30 minutos no TestFlight e no Play interno))'
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CPRELAUNCH-006
+  titulo: '11. Modo avião: criar, editar, excluir e desfazer; voltar a internet e conferir no outro aparelho.'
+  modulos:
+  - plataforma
+  - habitos
+  - dinheiro
+  temas:
+  - integracao
+  - operacao
+  descricao: '11. Modo avião: criar, editar, excluir e desfazer; voltar a internet e conferir no outro aparelho.'
+  fontes:
+  - 'main:docs/audit/PRE-LAUNCH.md#L39 (Pré-lançamento: o que precisa estar pronto › Roteiro de teste no aparelho (BLOQUEADO aqui, 15 a 30 minutos no TestFlight e no Play interno))'
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-F-010
+  titulo: 'Resolver F-010: Letra ampliada do sistema (Dynamic Type) não foi conferida e há alturas fixas'
+  modulos:
+  - plataforma
+  temas:
+  - correcao
+  - integracao
+  - navegacao
+  - interface
+  - acessibilidade
+  - gamificacao
+  - monetizacao
+  - operacao
+  problema: F-010
+  descricao: com letra ampliada (iOS Dynamic Type, Android fonte grande), textos podem cortar em cartões e linhas de altura fixa
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L573 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINDINGS.md#L30 (Achados da auditoria de lançamento › Resumo)
+  - 'main:docs/audit/FINDINGS.md#L217 (Achados da auditoria de lançamento › P1: resolver antes de lançar › F-010 · P1 · INVESTIGAR · Hipótese)'
+  origem: Claude (auditoria de lançamento)
+  proposta: testar no simulador com o maior tamanho de acessibilidade; limitar com `maxFontSizeMultiplier` só onde quebra (números grandes) e trocar alturas fixas por mínimas
+  justificativa: risco de acessibilidade alto e barato de conferir
+  riscos: nenhum
+  aceitacao: prints das 5 abas com a maior letra do sistema sem texto cortado
+  concorrencia: Lembretes e Saúde da Apple reorganizam as linhas com letra grande
+  fundamento: WCAG 1.4.4 (redimensionar texto até 200%); Apple HIG (Dynamic Type)
+  impacto: médio
+  esforco: médio
+  prioridade_sugerida: P1
+  frente: T11
+  relacionadas:
+  - EVO-IA-094
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-FINALREPOR-016
+  titulo: '6. Visual: não atribuir notas 1–5 sem rubrica/testes; cinco contrastes de tokens não provam conformidade nem…'
+  modulos:
+  - plataforma
+  - notas
+  - design-system
+  temas:
+  - integracao
+  - interface
+  - design-system
+  - acessibilidade
+  - seguranca-privacidade
+  - operacao
+  descricao: '6. Visual: não atribuir notas 1–5 sem rubrica/testes; cinco contrastes de tokens não provam conformidade nem beleza. Protótipos não screenshots. WCAG como referência web e HIG para iOS; 44pt
+    recomendado, não garantia App Review.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/FINAL-REPORT.md#L29 (FINAL-REPORT — parecer documental e revisão adversarial › Contestação das próprias recomendações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-FINALREPOR-018
+  titulo: 67 rotas/93 janelas de fonte secundária, 53/67 e 37/93 com status web completo segundo Claude, 14+53…
+  modulos:
+  - plataforma
+  - operacao
+  - dinheiro
+  temas:
+  - aprofundar
+  - planilhas
+  - integracao
+  - navegacao
+  - design-system
+  - planos-limites
+  - operacao
+  descricao: 67 rotas/93 janelas de fonte secundária, 53/67 e 37/93 com status web completo segundo Claude, 14+53 parciais, 3 bloqueadas; 306 capturas web parciais de viewport, 19/20 scripts. Nenhum teste
+    independente de app/web/iOS/banco; seis simulações de lógica isoladas em lotes 1B/5A, cinco pares de contraste. Não há manifesto recursivo independente na ferramenta atual, não há acesso verificado
+    ao TestFlight, ASC, RevenueCat, deploy Supabase, dados reais ou testes instalados dos concorrentes. Benchmark comprova oferta pública, não prevalência de uso nem equivalência real de fluxo. Planilhas
+    vistas por descrição, não inspecionadas como arquivos. Nem todo módulo teve 3–5 competidores. Não declarar método concluído por relatório. Para cobertura, executar COVERAGE.md e testar estados reais
+    em ambiente separado.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/FINAL-REPORT.md#L33 (FINAL-REPORT — parecer documental e revisão adversarial › Cobertura e limites)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-FINDINGS-002
+  titulo: '- F-012/F-023/F-039 não foram refutados: elevar verificação antes de liberar. F-004 Android posterior,…'
+  modulos:
+  - plataforma
+  temas:
+  - correcao
+  - integracao
+  - aquisicao
+  - operacao
+  descricao: '- F-012/F-023/F-039 não foram refutados: elevar verificação antes de liberar. F-004 Android posterior, somente risco compartilhado se afetar iOS. F-042/043/044 cosmético, não gate sem impacto
+    comprovado.'
+  fontes:
+  - 'audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L26 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Duplicações e extensões: tratar juntas, sem perder casos de teste)'
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  relacionadas:
+  - EVO-F-004
+  - EVO-F-012
+  - EVO-F-023
+  - EVO-F-039
+  - EVO-F-042
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-MASTERSPEC-002
+  titulo: 2. Por elemento, registrar caminho, arquivo/commit, estado, método (código / visual web / interação web / iOS…
+  modulos:
+  - plataforma
+  - habitos
+  - hoje
+  temas:
+  - aprofundar
+  - integracao
+  - interface
+  - acessibilidade
+  - operacao
+  descricao: 2. Por elemento, registrar caminho, arquivo/commit, estado, método (código / visual web / interação web / iOS / banco isolado), evidência, achado e status separado por método. Não declarar
+    completo sem estados aplicáveis; registrar N/A com justificativa, bloqueio e próxima ação. Validar abaixo da dobra, teclado, temas, acessibilidade e erros. Denominadores por método, não misturar roteiros
+    com funcionalidade total.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/MASTER-SPEC.md#L7 (Homya — especificação da auditoria independente › Método e entregáveis)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-PROGRESS-007
+  titulo: '- Validar release candidate iOS em TestFlight, não só Expo web. Conta teste autorizada; autenticação…'
+  modulos:
+  - plataforma
+  - auth
+  - sync
+  temas:
+  - integracao
+  - acessibilidade
+  - aquisicao
+  - arquitetura
+  - operacao
+  descricao: '- Validar release candidate iOS em TestFlight, não só Expo web. Conta teste autorizada; autenticação Apple/Google/email, reset, reentrada, convite multiusuário, exclusão inclusive Sign in
+    with Apple, isolamento de casas, troca de conta, offline e fila, teclado/VoiceOver/Dynamic Type.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md#L24 (Lote 0 — diagnóstico inicial e gates iOS › Gate pré-submissão)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-ROADMAP-002
+  titulo: R0–R8 são pacotes de triagem e validação, não exigência de reescrever módulos inteiros pré-release.…
+  modulos:
+  - plataforma
+  - dinheiro
+  - personalizacao
+  temas:
+  - integracao
+  - interface
+  - operacao
+  descricao: R0–R8 são pacotes de triagem e validação, não exigência de reescrever módulos inteiros pré-release. R9/R10/R11 podem avançar paralelamente em branches separadas após dependências, não misturar
+    features experimentais com hotfix. R12/R13 somente após definir capacidade e evidência. F-004 Android separado até conta Play aprovada.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ROADMAP.md#L22 (ROADMAP — execução consolidada e dependências › Ordem e critérios)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  relacionadas:
+  - EVO-F-004
+  - R0
+  - R10
+  - R11
+  - R12
+  - R13
+  - R8
+  - R9
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-VRELEASEGAT-007
+  titulo: R7, após os casos relevantes de R0–R6
+  modulos:
+  - plataforma
+  - personalizacao
+  - shell
+  temas:
+  - correcao
+  - integracao
+  - navegacao
+  - acessibilidade
+  - psicologia
+  - aquisicao
+  - operacao
+  descricao: '| R7, após os casos relevantes de R0–R6 | Acessibilidade, estados e navegação | Duplicação IA-087/F-034 confirmada, crash web não reproduzido. Priorizar comportamento medido e evidência iOS.
+    Não incluir IA-065 como correção confirmada. |'
+  fontes:
+  - audit/independent-validation:docs/independent-audit/RELEASE-GATES.md#L31 (Gates de liberação iOS › PRs sugeridos, na ordem das dependências)
+  origem: Codex (validação executável)
+  estado: em análise
+  relacionadas:
+  - EVO-F-034
+  - EVO-IA-065
+  - EVO-IA-087
+  - R0
+  - R6
+  - R7
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida

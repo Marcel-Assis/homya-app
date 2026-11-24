@@ -1,0 +1,313 @@
+# Oportunidades de evolução — módulo principal: personalizacao. GERADO por scripts/contexto/importacao/auditorias.py a partir das auditorias.
+# Nada aqui está aprovado nem implementado só por estar listado. Curadoria (estado, aprovação, prioridade) em docs/evolution/curadoria.yaml.
+oportunidades:
+- id: EVO-04BGAMIFIC-001
+  titulo: '- R045/R046: wrappers personalizar, components/comum/Personalizar.tsx, dados/telas.ts, regras/telas.ts;…'
+  modulos:
+  - personalizacao
+  - dinheiro
+  - perfil
+  temas:
+  - integracao
+  - personalizacao
+  - interface
+  - design-system
+  - acessibilidade
+  - gamificacao
+  - importacao-exportacao
+  - operacao
+  descricao: '- R045/R046: wrappers personalizar, components/comum/Personalizar.tsx, dados/telas.ts, regras/telas.ts; configurações de Hoje/Casa/Compras, Pessoal/Dinheiro/Rotina (encaminhamento). Não considerar
+    componentes importados auditados. Personalização de atalhos, rotina, tema, acessibilidade e prévia pendentes.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04B-gamificacao-personalizacao-conta.md#L6 (Lote 4B — Gamificação, Personalização, Perfil e Conta › Cobertura parcial)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  arquivos:
+  - src/components/comum/Personalizar.tsx
+  - src/dados/regras/telas.ts
+  - src/dados/telas.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-04BGAMIFIC-005
+  titulo: 'Separar quatro níveis: módulos ativos, composição/ordem da navegação, painéis e filtros,…'
+  modulos:
+  - personalizacao
+  - hoje
+  - perfil
+  temas:
+  - integracao
+  - personalizacao
+  - navegacao
+  - acessibilidade
+  - gamificacao
+  - retencao
+  - seguranca-privacidade
+  - experimento
+  - operacao
+  descricao: 'Separar quatro níveis: módulos ativos, composição/ordem da navegação, painéis e filtros, aparência/acessibilidade. Perfis iniciais editáveis (individual, casal/família, estudante, finanças,
+    treino, turnos), não silo obrigatório. Presets selecionam sugestões sem coletar dados sensíveis; usuário controla cada módulo e pode reativar. Modo simples/avançado por seção, busca global e catálogo
+    de módulos, favoritos e até 4 atalhos configuráveis + Mais, manter Hoje como referência inicial (hipótese, não implementar). Preview com dados fictícios e reset por seção, padrões explícitos, sem alterar
+    dados ao esconder. Rastrear todos os efeitos de ocultar (IA-019/033) para separar domínio de apresentação.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04B-gamificacao-personalizacao-conta.md#L32 (Lote 4B — Gamificação, Personalização, Perfil e Conta › Personalização proposta)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  relacionadas:
+  - EVO-IA-019
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-05BUXDESIG-004
+  titulo: 'Hick: agrupar e priorizar escolhas sem esconder recursos; Fitts: alvos confortáveis e sem sobreposição;…'
+  modulos:
+  - personalizacao
+  - shell
+  temas:
+  - integracao
+  - personalizacao
+  - navegacao
+  - design-system
+  - acessibilidade
+  - nielsen
+  - leis-de-ux
+  - gestalt
+  descricao: 'Hick: agrupar e priorizar escolhas sem esconder recursos; Fitts: alvos confortáveis e sem sobreposição; Jakob: convenções de plataforma e retorno previsível; Tesler: regras de domínio ficam
+    no sistema e não no usuário; Gestalt: proximidade/semelhança para agrupamento, sem depender apenas de cor; progress disclosure para dados avançados. Não alegar efeitos quantitativos sem teste.'
+  fontes:
+  - 'audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L34 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Heurísticas de Nielsen: aplicação, não pontuação)'
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CBENCHMARK-010
+  titulo: '- **O que aprender**: o que é de organização pessoal não deve mexer na vista do outro (o Homya já faz isso…'
+  modulos:
+  - personalizacao
+  - habitos
+  - dinheiro
+  temas:
+  - concorrentes
+  - integracao
+  descricao: '- O que aprender: o que é de organização pessoal não deve mexer na vista do outro (o Homya já faz isso com ordem e atalhos por pessoa).'
+  fontes:
+  - 'main:docs/audit/BENCHMARK.md#L75 (Benchmarking › Por categoria › Anotações e colaboração: Google Keep (S16))'
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CROADMAP-001
+  titulo: Ordem por impacto e esforço. Itens com mudança de layout precisam do print e do ok do Gus antes de ir para a…
+  modulos:
+  - personalizacao
+  - shell
+  temas:
+  - integracao
+  - interface
+  - operacao
+  descricao: Ordem por impacto e esforço. Itens com mudança de layout precisam do print e do ok do Gus antes de ir para a `main`.
+  fontes:
+  - main:docs/audit/ROADMAP.md#L3 (Roteiro sugerido)
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-F-031
+  titulo: 'Resolver F-031: Personalizar repete a lista (ordem e chaves)'
+  modulos:
+  - personalizacao
+  temas:
+  - correcao
+  - integracao
+  - personalizacao
+  - navegacao
+  - interface
+  - nielsen
+  - gamificacao
+  - operacao
+  problema: F-031
+  descricao: 'duplicação. **Consequência**: tela longa. **Fundamento**: Nielsen 8; padrão do Lembretes (Editar: chave e alça na mesma linha)'
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L594 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINDINGS.md#L51 (Achados da auditoria de lançamento › Resumo)
+  - main:docs/audit/FINDINGS.md#L529 (Achados da auditoria de lançamento › P3 e P4 › F-031 · P3 · SIMPLIFICAR · Comprovado)
+  origem: Claude (auditoria de lançamento)
+  proposta: 'uma lista com chave e alça. **Justificativa**: menos rolagem. **Impacto**: baixo. **Esforço**: médio. **Confiança**: alta. **Riscos**: layout, ok do Gus. **Prioridade**: P3. **Critério de aceitação**:
+    cada item aparece uma vez'
+  justificativa: 'menos rolagem. **Impacto**: baixo. **Esforço**: médio. **Confiança**: alta. **Riscos**: layout, ok do Gus. **Prioridade**: P3. **Critério de aceitação**: cada item aparece uma vez'
+  riscos: 'layout, ok do Gus. **Prioridade**: P3. **Critério de aceitação**: cada item aparece uma vez'
+  aceitacao: cada item aparece uma vez
+  concorrencia: 'Saúde da Apple, "Editar Resumo". **Solução**: uma lista com chave e alça. **Justificativa**: menos rolagem. **Impacto**: baixo. **Esforço**: médio. **Confiança**: alta. **Riscos**: layout,
+    ok do Gus. **Prioridade**: P3. **Critério de aceitação**: cada item aparece uma vez'
+  fundamento: 'Nielsen 8; padrão do Lembretes (Editar: chave e alça na mesma linha)'
+  impacto: baixo
+  esforco: médio
+  prioridade_sugerida: P3
+  frente: T11
+  estado: em análise
+  arquivos:
+  - src/app/(abas)/eu/personalizar/[secao].tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-F-033
+  titulo: 'Resolver F-033: "O Homya mostra primeiro" começa em "A casa toda", contra o "você primeiro"'
+  modulos:
+  - personalizacao
+  temas:
+  - integracao
+  - personalizacao
+  - interface
+  - acessibilidade
+  - psicologia
+  - gamificacao
+  - ativacao-onboarding
+  - operacao
+  problema: F-033
+  descricao: contraria "primeiro a pessoa, depois a casa"
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L596 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINDINGS.md#L53 (Achados da auditoria de lançamento › Resumo)
+  - main:docs/audit/FINDINGS.md#L541 (Achados da auditoria de lançamento › P3 e P4 › F-033 · P3 · MELHORAR · Comprovado)
+  origem: Claude (auditoria de lançamento)
+  proposta: 'decidir o padrão e trocar o rótulo por "Nas listas, mostrar primeiro: O que é meu | Tudo". **Impacto**: baixo. **Esforço**: baixo. **Confiança**: média. **Riscos**: contraria o padrão atual;
+    a recomendação é "O que é meu" por padrão, coerente com "primeiro a pessoa" (ou o contrário, se P-01 for adotado). **Prioridade**: P3. **Critério de aceitação**: padrão documentado. **Consequência**:
+    listas cheias para quem mora com muitos. **Referência competitiva**: não se aplica. **Justificativa**: coerência'
+  justificativa: coerência
+  riscos: 'contraria o padrão atual; a recomendação é "O que é meu" por padrão, coerente com "primeiro a pessoa" (ou o contrário, se P-01 for adotado). **Prioridade**: P3. **Critério de aceitação**: padrão
+    documentado. **Consequência**: listas cheias para quem mora com muitos. **Referência competitiva**: não se aplica. **Justificativa**: coerência'
+  aceitacao: 'padrão documentado. **Consequência**: listas cheias para quem mora com muitos. **Referência competitiva**: não se aplica. **Justificativa**: coerência'
+  concorrencia: 'não se aplica. **Justificativa**: coerência'
+  fundamento: 'viés do padrão; decisão do Gus (18/10). **Solução**: decidir o padrão e trocar o rótulo por "Nas listas, mostrar primeiro: O que é meu | Tudo". **Impacto**: baixo. **Esforço**: baixo. **Confiança**:
+    média. **Riscos**: contraria o padrão atual; a recomendação é "O que é meu" por padrão, coerente com "primeiro a pessoa" (ou o contrário, se P-01 for adotado). **Prioridade**: P3. **Critério de aceitação**:
+    padrão documentado. **Consequência**: listas cheias para quem mora com muitos. **Referência competitiva**: não se aplica. **Justificativa**: coerência'
+  impacto: baixo
+  esforco: baixo
+  prioridade_sugerida: P3
+  frente: T07
+  estado: em análise
+  arquivos:
+  - src/dados/telas.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-OPERACAOCI-022
+  titulo: Antes de exigir CI
+  modulos:
+  - personalizacao
+  - operacao
+  temas:
+  - concorrentes
+  - integracao
+  - operacao
+  descricao: '| Antes de exigir CI | Confirmar ruleset e responsáveis pela revisão. Conceder privilégio de edição de workflow apenas onde necessário. | Validar nova execução por commit no PR, tornar o check
+    estável e documentar evidências. |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L99 (Operação técnica e publicação do Homya › Ordem proposta e dependências do titular)
+  origem: Codex (validação executável)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-OPERACAOCI-024
+  titulo: Antes de certificar backend
+  modulos:
+  - personalizacao
+  - operacao
+  temas:
+  - integracao
+  - operacao
+  descricao: '| Antes de certificar backend | Fornecer fontes pós-v165, catálogo sanitizado e proveniência das funções. | Reconciliar migrations e validar versões e políticas no stack descartável. |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L101 (Operação técnica e publicação do Homya › Ordem proposta e dependências do titular)
+  origem: Codex (validação executável)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-P-08
+  titulo: P-08 Personalização
+  modulos:
+  - personalizacao
+  - hoje
+  - design-system
+  temas:
+  - integracao
+  - automacao
+  - personalizacao
+  - interface
+  - aquisicao
+  - operacao
+  descricao: 'personalização é a resposta comum quando não se decidiu o padrão (Tesler: a complexidade vai para alguém). Com 15 pessoas, quase ninguém personaliza; cada opção é código, teste e texto de
+    Ajuda'
+  fontes:
+  - main:docs/audit/PROPOSTAS.md#L119 (Propostas de consultor independente (seção 15 do pedido) › P-08 · Personalização)
+  origem: Claude (propostas de consultor, PROPOSTAS.md)
+  alternativas:
+    conservadora: manter, com F-031 (lista única)
+    evolutiva: decidir um padrão bom por persona (mora sozinho, casal, família) na criação da casa e deixar só "O que você usa" e Aparência
+    disruptiva: zero personalização de layout; o app se adapta pelo uso (o que a pessoa nunca abre recolhe sozinho, com aviso)
+  recomendacao: evolutiva
+  contraria: Personalizar por seção (Gus, 12/11); "nunca reordenar a tela sozinha" (padrão antigo do PWA) no caso da disruptiva
+  beneficio: menos telas, menos manutenção
+  riscos: quem personalizou perde (migrar a escolha atual)
+  diretriz_atual: '"Uma porta só para personalizar" em toda seção; atalhos editáveis, blocos do Hoje, Resumo, O que você usa, ordem por pessoa'
+  estado: em análise
+  nota_estado: 'Recomendação de IA: não é decisão. A revisão independente (FINAL-REPORT do ChatGPT) concorda, discorda ou pede teste; ver parecer_independente.'
+  parecer_independente: Simplificar acesso, preservar profundidade — catálogo, presets editáveis, ocultar não muda dados
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - impacto
+  - esforco
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida

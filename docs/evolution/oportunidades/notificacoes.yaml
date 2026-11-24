@@ -1,0 +1,137 @@
+# Oportunidades de evolução — módulo principal: notificacoes. GERADO por scripts/contexto/importacao/auditorias.py a partir das auditorias.
+# Nada aqui está aprovado nem implementado só por estar listado. Curadoria (estado, aprovação, prioridade) em docs/evolution/curadoria.yaml.
+oportunidades:
+- id: EVO-02BHOJEROT-001
+  titulo: '- Structured: https://help.structured.app/en/articles/4511874 e https://structured.app/blog/replan — revisão…'
+  modulos:
+  - notificacoes
+  - rotina
+  - hoje
+  temas:
+  - concorrentes
+  - integracao
+  - automacao
+  - operacao
+  descricao: '- Structured: https://help.structured.app/en/articles/4511874 e https://structured.app/blog/replan — revisão de pendências com reagendamento e lembrete opcional. Aplicação: manter prazos reais,
+    sugerir nova janela e oferecer delegar/pular; nunca mover tudo automaticamente.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02B-hoje-rotina-casa.md#L24 (Lote 2B — Hoje, Rotina, Notificações e Administração da Casa › Benchmark de jornadas e referências (24/11/2026))
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  concorrentes:
+  - structured
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-05CPOSICIO-006
+  titulo: D0 ação significativa, D1 lembrete só se compromisso/ação acordada, D7 resumo e revisão opcional, D30 visão…
+  modulos:
+  - notificacoes
+  - agenda
+  - hoje
+  temas:
+  - simplificar
+  - integracao
+  - interface
+  - nielsen
+  - psicologia
+  - ativacao-onboarding
+  - retencao
+  - monetizacao
+  - importacao-exportacao
+  - seguranca-privacidade
+  - operacao
+  descricao: 'D0 ação significativa, D1 lembrete só se compromisso/ação acordada, D7 resumo e revisão opcional, D30 visão de histórico e metas; periodicidade natural de cada módulo (veículos/filmes podem
+    ser mensal). Evitar notificação indiscriminada às 10h e em turnos (revisar diaDois); nenhuma promessa de aviso garantido. Gatilhos internos: reduzir esquecimento, saber saldo, planejar dia; ação curta;
+    feedback concreto; investimento via dados reutilizados e integrações, com saída/exportação. SDT: autonomia (módulos/opt-in), competência (progresso real), vínculo (cooperação opcional). Fogg como heurística
+    de reduzir esforço e lembrete no contexto; sem alegar resultado causal. Streak flexível, sem penalidade em saúde, sem urgência falsa. Notificação de resumo sem títulos sensíveis na tela bloqueada.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md#L29 (Lote 5C — Posicionamento, ativação, retenção e monetização › Retenção baseada em utilidade)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CCOVERAGE-004
+  titulo: Push no celular
+  modulos:
+  - notificacoes
+  temas:
+  - integracao
+  - operacao
+  descricao: '| Push no celular | precisa de aparelho | build de teste |'
+  fontes:
+  - main:docs/audit/COVERAGE.md#L39 (Matriz de cobertura › Limitações que valem para todas as linhas (BLOQUEADO))
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-INT-I30
+  titulo: 'Integração I30: Notificações → todos módulos'
+  modulos:
+  - notificacoes
+  temas:
+  - integracao
+  descricao: 'Notificações → todos módulos — status P IA-034/048–056. Invariante: evento único, cancelamento, horário, conteúdo privado'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L55 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 3. Matriz transversal de integrações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  integracao: I30
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-VVALIDATION-005
+  titulo: V04 · IA-081
+  modulos:
+  - notificacoes
+  - sync
+  - design-system
+  temas:
+  - correcao
+  - integracao
+  - interface
+  - aquisicao
+  descricao: '| V04 · IA-081 | Armazenamento recusado deve ter estado distinto de uma escrita guardada. `gravar` devolveu false, sem registro persistido, sem aviso e com o mesmo estado do controle. | Falhou
+    · P1. Falha da interface de armazenamento simulada, sem alegação sobre taxa de falha do dispositivo. |'
+  fontes:
+  - audit/independent-validation:docs/independent-audit/VALIDATION-RUN.md#L45 (Execução da validação independente › Casos V01–V12)
+  origem: Codex (validação executável)
+  estado: em análise
+  prioridade_sugerida: P1
+  relacionadas:
+  - EVO-IA-081
+  - V04
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias

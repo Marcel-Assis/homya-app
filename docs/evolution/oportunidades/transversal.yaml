@@ -1,0 +1,295 @@
+# Oportunidades de evolução — módulo principal: transversal. GERADO por scripts/contexto/importacao/auditorias.py a partir das auditorias.
+# Nada aqui está aprovado nem implementado só por estar listado. Curadoria (estado, aprovação, prioridade) em docs/evolution/curadoria.yaml.
+oportunidades:
+- id: EVO-CDESIGNSYST-004
+  titulo: 2. Trocar `mb-5` e parentes por `mb-4` ou `mb-6` conforme a régua, com uma regra do lint que avise `-5`,…
+  modulos:
+  - transversal
+  temas:
+  - integracao
+  - interface
+  - design-system
+  - acessibilidade
+  - operacao
+  descricao: 2. Trocar `mb-5` e parentes por `mb-4` ou `mb-6` conforme a régua, com uma regra do lint que avise `-5`, `-7`, `-10` em margens (F-042).
+  fontes:
+  - main:docs/audit/DESIGN-SYSTEM.md#L53 (Consistência visual, design system e acessibilidade (passada 6) › Recomendações para o design system)
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  relacionadas:
+  - EVO-F-042
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CODEXHANDO-001
+  titulo: Validar, refutar e completar lacunas da auditoria, sem recomeçar pesquisa ou alterar código de produção. Use…
+  modulos:
+  - transversal
+  temas:
+  - correcao
+  - integracao
+  - operacao
+  descricao: Validar, refutar e completar lacunas da auditoria, sem recomeçar pesquisa ou alterar código de produção. Use os arquivos MASTER-SPEC.md, FINDINGS.md, COVERAGE.md, ROADMAP.md, PRE-LAUNCH.md,
+    FINAL-REPORT.md e VALIDATION-RESULTS.md. A documentação contém 150 referências em 15 frentes, não 150 bugs. As simulações não são testes nativos.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/CODEX-HANDOFF.md#L4 (CODEX-HANDOFF — validação independente em ambiente executável › Missão)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CREADME-002
+  titulo: '`FINDINGS.md`'
+  modulos:
+  - transversal
+  temas:
+  - integracao
+  descricao: '| `FINDINGS.md` | 44 achados com 16 campos cada, e 10 para manter |'
+  fontes:
+  - main:docs/audit/README.md#L9 (Auditoria de lançamento (24/11/2026))
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CREADME-003
+  titulo: '`PROPOSTAS.md`'
+  modulos:
+  - transversal
+  temas:
+  - integracao
+  - gamificacao
+  descricao: '| `PROPOSTAS.md` | 12 propostas de consultor independente com abordagens conservadora, evolutiva e disruptiva |'
+  fontes:
+  - main:docs/audit/README.md#L10 (Auditoria de lançamento (24/11/2026))
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-FINALREPOR-009
+  titulo: P-08 personalização
+  modulos:
+  - transversal
+  temas:
+  - aprofundar
+  - simplificar
+  - integracao
+  - personalizacao
+  descricao: '| P-08 personalização | Simplificar acesso, preservar profundidade | catálogo, presets editáveis, ocultar não muda dados |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/FINAL-REPORT.md#L17 (FINAL-REPORT — parecer documental e revisão adversarial › Revisão adversarial das 12 propostas Claude)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  relacionadas:
+  - EVO-P-08
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-INT-I23
+  titulo: 'Integração I23: Abandono → meta financeira'
+  modulos:
+  - transversal
+  temas:
+  - integracao
+  descricao: 'Abandono → meta financeira — status PR IA-057. Invariante: economia potencial ≠ depósito real'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L48 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 3. Matriz transversal de integrações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  integracao: I23
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-INT-I24
+  titulo: 'Integração I24: Metas → módulos diversos'
+  modulos:
+  - transversal
+  temas:
+  - integracao
+  descricao: 'Metas → módulos diversos — status PR 04A. Invariante: métricas separadas, sem percentual arbitrário'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L49 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 3. Matriz transversal de integrações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  integracao: I24
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-INT-I26
+  titulo: 'Integração I26: Personalização → projeções'
+  modulos:
+  - transversal
+  temas:
+  - integracao
+  descricao: 'Personalização → projeções — status P IA-019/033/075. Invariante: ocultar não altera dado nem conclusão'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L51 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 3. Matriz transversal de integrações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  integracao: I26
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-INT-I27
+  titulo: 'Integração I27: Permissões → todos módulos'
+  modulos:
+  - transversal
+  temas:
+  - integracao
+  descricao: 'Permissões → todos módulos — status P IA-020/036/050/061/077/086. Invariante: servidor autoriza por titular, papel, casa e finalidade'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L52 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 3. Matriz transversal de integrações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  integracao: I27
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-INT-I31
+  titulo: 'Integração I31: Exportação/importação → módulos'
+  modulos:
+  - transversal
+  temas:
+  - integracao
+  descricao: 'Exportação/importação → módulos — status P IA-068/082. Invariante: todos dados autorizados, schema/IDs, prévia e dedupe'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L56 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 3. Matriz transversal de integrações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  integracao: I31
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-OPERACAOCI-013
+  titulo: O workflow `.github/workflows/testes.yml` roda só em `ready_for_review` e `workflow_dispatch`. O primeiro PR…
+  modulos:
+  - transversal
+  temas:
+  - concorrentes
+  - integracao
+  - ativacao-onboarding
+  descricao: 'O workflow `.github/workflows/testes.yml` roda só em `ready_for_review` e `workflow_dispatch`. O primeiro PR de infraestrutura deve manter um check de nome estável, como `Testes / testes`,
+    e usar:'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L59 (Operação técnica e publicação do Homya › 4. GitHub Actions a cada atualização)
+  origem: Codex (validação executável)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-ROAD-R12
+  titulo: 'Pacote R12 (evolução): paridade de especialistas e integrações com maior demanda; tabela de capacidades nos lotes'
+  modulos:
+  - transversal
+  temas:
+  - aprofundar
+  - integracao
+  - interface
+  - operacao
+  descricao: evolução · paridade de especialistas e integrações com maior demanda; tabela de capacidades nos lotes · R9/R10/R11 · G · substituição de fluxo completo, testes ponta a ponta e benefício mensurável
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ROADMAP.md#L19 (ROADMAP — execução consolidada e dependências › Ordem e critérios)
+  origem: ChatGPT (auditoria independente)
+  estado: planejada
+  motivo_estado: Pacote do roadmap de estabilização proposto pelas auditorias; execução depende de autorização do proprietário.
+  pacote: R12
+  aceitacao: substituição de fluxo completo, testes ponta a ponta e benefício mensurável
+  dependencias: R9/R10/R11
+  esforco: G
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - riscos
+  - prioridade_sugerida
+- id: EVO-ROADMAP-003
+  titulo: A matriz competitiva está nos módulos. Não marcar NV como ausente; antes de construir, localizar feature no…
+  modulos:
+  - transversal
+  temas:
+  - aprofundar
+  - integracao
+  - interface
+  - operacao
+  descricao: A matriz competitiva está nos módulos. Não marcar NV como ausente; antes de construir, localizar feature no código, testar concorrente em fluxo equivalente, revisar demanda/custo/licença. Dados
+    de utilização por feature ainda não comprovados. Não copiar interface ou assets.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ROADMAP.md#L35 (ROADMAP — execução consolidada e dependências › Roadmap funcional competitivo (não paridade indiscriminada))
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida

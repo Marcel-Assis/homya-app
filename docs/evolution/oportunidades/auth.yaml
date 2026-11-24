@@ -1,0 +1,382 @@
+# Oportunidades de evolução — módulo principal: auth. GERADO por scripts/contexto/importacao/auditorias.py a partir das auditorias.
+# Nada aqui está aprovado nem implementado só por estar listado. Curadoria (estado, aprovação, prioridade) em docs/evolution/curadoria.yaml.
+oportunidades:
+- id: EVO-05BUXDESIG-009
+  titulo: '- https://developer.apple.com/design/human-interface-guidelines/accessibility'
+  modulos:
+  - auth
+  - shell
+  temas:
+  - integracao
+  - navegacao
+  - interface
+  - design-system
+  - acessibilidade
+  - operacao
+  descricao: '- https://developer.apple.com/design/human-interface-guidelines/accessibility'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L45 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Referências verificadas)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-05BUXDESIG-010
+  titulo: '- https://developer.apple.com/design/tips/'
+  modulos:
+  - auth
+  - shell
+  temas:
+  - integracao
+  - navegacao
+  - design-system
+  - acessibilidade
+  - operacao
+  descricao: '- https://developer.apple.com/design/tips/'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L46 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Referências verificadas)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-05BUXDESIG-011
+  titulo: '- https://developer.apple.com/design/human-interface-guidelines/typography'
+  modulos:
+  - auth
+  - shell
+  temas:
+  - integracao
+  - navegacao
+  - interface
+  - design-system
+  - acessibilidade
+  - operacao
+  descricao: '- https://developer.apple.com/design/human-interface-guidelines/typography'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L47 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Referências verificadas)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-05BUXDESIG-013
+  titulo: '- https://developer.apple.com/design/human-interface-guidelines/tab-bars'
+  modulos:
+  - auth
+  - shell
+  temas:
+  - integracao
+  - navegacao
+  - interface
+  - design-system
+  - acessibilidade
+  - operacao
+  descricao: '- https://developer.apple.com/design/human-interface-guidelines/tab-bars'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L49 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Referências verificadas)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-05BUXDESIG-014
+  titulo: '- https://developer.apple.com/design/human-interface-guidelines/gestures/'
+  modulos:
+  - auth
+  - shell
+  temas:
+  - integracao
+  - navegacao
+  - interface
+  - design-system
+  - acessibilidade
+  - operacao
+  descricao: '- https://developer.apple.com/design/human-interface-guidelines/gestures/'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L50 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Referências verificadas)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CCOVERAGE-005
+  titulo: Entrar com Google e Apple, captcha, e-mail de recuperação
+  modulos:
+  - auth
+  - dinheiro
+  - perfil
+  temas:
+  - nova-funcionalidade
+  - integracao
+  descricao: '| Entrar com Google e Apple, captcha, e-mail de recuperação | produção; não criar contas de teste | conta de teste dedicada (F-002) |'
+  fontes:
+  - main:docs/audit/COVERAGE.md#L42 (Matriz de cobertura › Limitações que valem para todas as linhas (BLOQUEADO))
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  relacionadas:
+  - EVO-F-002
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CPRELAUNCH-003
+  titulo: 1. Instalar, entrar com Apple, com Google e com e-mail; pedir nova senha e definir.
+  modulos:
+  - auth
+  - plataforma
+  - habitos
+  temas:
+  - integracao
+  - operacao
+  descricao: 1. Instalar, entrar com Apple, com Google e com e-mail; pedir nova senha e definir.
+  fontes:
+  - 'main:docs/audit/PRE-LAUNCH.md#L29 (Pré-lançamento: o que precisa estar pronto › Roteiro de teste no aparelho (BLOQUEADO aqui, 15 a 30 minutos no TestFlight e no Play interno))'
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CUSERJOURNE-001
+  titulo: J1
+  modulos:
+  - auth
+  - busca
+  - habitos.treino
+  temas:
+  - nova-funcionalidade
+  - integracao
+  - operacao
+  descricao: '| J1 | Instalar e começar | loja → Entrar (Apple, Google ou e-mail) → criar casa (`MontarCasa`) → Hoje vazio que ensina → primeira tarefa pelo + | ficha da loja promete o Anotar, que não existe
+    mais; Prévia não abriu sem internet | F-003, F-035 |'
+  fontes:
+  - main:docs/audit/USER-JOURNEYS.md#L11 (Jornadas, integração entre módulos e personas (passadas 4, 5 e 7) › 1. Jornadas principais)
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  relacionadas:
+  - EVO-F-003
+  - EVO-F-035
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-F-002
+  titulo: 'Resolver F-002: "Esqueci a senha" não leva a lugar nenhum: não há tela de nova senha'
+  modulos:
+  - auth
+  temas:
+  - concorrentes
+  - integracao
+  - interface
+  - nielsen
+  - gamificacao
+  - aquisicao
+  - operacao
+  problema: F-002
+  descricao: a pessoa que esqueceu a senha não consegue definir uma nova pelo caminho que o app oferece. Ela entra uma vez pelo link e, na próxima, continua sem senha
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L565 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINAL-REPORT.md#L84 (Parecer final da auditoria de lançamento › Revisão adversarial (passada 8))
+  - main:docs/audit/FINDINGS.md#L22 (Achados da auditoria de lançamento › Resumo)
+  - 'main:docs/audit/FINDINGS.md#L87 (Achados da auditoria de lançamento › P0: impedem o lançamento › F-002 · P0 · REDESENHAR · Comprovado)'
+  origem: Claude (auditoria de lançamento)
+  proposta: '`redirectTo` para `https://homya.app/nova-senha`; tratar o evento `PASSWORD_RECOVERY` em `sessao.tsx` abrindo a janela de nova senha (já existe `JanelaSenha`, J064); incluir o caminho no `apple-app-site-association`
+    e nos intent filters do Android'
+  justificativa: reaproveita a janela de senha que já existe
+  riscos: mexe na entrada; testar no TestFlight antes
+  aceitacao: pedir recuperação, tocar no link no celular e no computador, definir senha nova e entrar com ela depois de sair
+  concorrencia: Todoist e Cozi levam o link a uma página de nova senha e depois ao app
+  fundamento: 'Nielsen 3 e 9; Apple HIG (contas): recuperar acesso sem atrito'
+  impacto: alto
+  esforco: baixo a médio
+  prioridade_sugerida: P0
+  frente: T01
+  relacionadas:
+  - EVO-IA-002
+  estado: em análise
+  arquivos:
+  - src/dados/entrar.ts
+  - src/dados/sessao.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-F-015
+  titulo: 'Resolver F-015: Sair é um toque só, sem avisar do que ainda não subiu, e deixa a cópia no aparelho'
+  modulos:
+  - auth
+  - perfil
+  temas:
+  - correcao
+  - concorrentes
+  - integracao
+  - navegacao
+  - nielsen
+  - gamificacao
+  - arquitetura
+  - seguranca-privacidade
+  - operacao
+  problema: F-015
+  descricao: quem sai sem internet perde o que não subiu (a fila só volta se a mesma pessoa entrar); num aparelho emprestado, os dados ficam
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L578 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINDINGS.md#L35 (Achados da auditoria de lançamento › Resumo)
+  - 'main:docs/audit/FINDINGS.md#L296 (Achados da auditoria de lançamento › P2: primeiras semanas depois do lançamento › F-015 · P2 · MELHORAR · Comprovado)'
+  origem: Claude (auditoria de lançamento)
+  proposta: se `pendentes > 0`, perguntar antes ("3 mudanças ainda não foram enviadas"); ao sair, apagar as cópias locais daquela pessoa
+  justificativa: protege dados com custo baixo
+  riscos: nenhum
+  aceitacao: sair com fila cheia avisa; depois de sair, nada da pessoa fica no armazenamento
+  concorrencia: Todoist avisa "Há mudanças não sincronizadas" ao sair
+  fundamento: Nielsen 1, 3 e 5
+  impacto: médio
+  esforco: baixo
+  prioridade_sugerida: P2
+  frente: T03
+  relacionadas:
+  - EVO-IA-078
+  estado: em análise
+  arquivos:
+  - src/app/(abas)/voce.tsx
+  - src/dados/sessao.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-IA-002
+  titulo: 'Resolver IA-002: src/dados/entrar.ts: resetPasswordForEmail aponta à raiz; src/dados/sessao.tsx não distingue PASSWORD_RECOVERY;…'
+  modulos:
+  - auth
+  temas:
+  - nova-funcionalidade
+  - integracao
+  - aquisicao
+  - operacao
+  problema: IA-002
+  descricao: 'IA-002 — P0 — Confirmada lacuna estática; F-002 — src/dados/entrar.ts: resetPasswordForEmail aponta à raiz; src/dados/sessao.tsx não distingue PASSWORD_RECOVERY; public/.well-known/apple-app-site-association
+    só convite. Teste e-mail, link expirado/reusado, abertura em iOS/web, senha nova, novo login; não assumir que link funcionou sem teste.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L35 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-002)
+  - audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md#L7 (Lote 0 — diagnóstico inicial e gates iOS › Evidências e achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P0
+  frente: T01
+  estado: em análise
+  arquivos:
+  - src/dados/entrar.ts
+  - src/dados/sessao.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-005
+  titulo: 'Resolver IA-005: src/dados/entrar.ts usa identityToken; src/dados/conta.ts invoca account; implementação localizada em…'
+  modulos:
+  - auth
+  - perfil
+  temas:
+  - integracao
+  - navegacao
+  - design-system
+  - seguranca-privacidade
+  - operacao
+  problema: IA-005
+  descricao: 'IA-005 — P0 se ausência confirmada — Novo: risco de revogação Sign in with Apple — src/dados/entrar.ts usa identityToken; src/dados/conta.ts invoca account; implementação localizada em casa-em-dia/supabase/functions/account/index.ts
+    exclui Supabase Auth sem chamada Apple /auth/revoke no arquivo. Não prova ausência no backend implantado; verificar versão e fluxo server-side, revogar tokens de acordo com Apple TN3194; teste de exclusão/reentrada
+    com Apple em conta dedicada.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L50 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-005)
+  - audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md#L10 (Lote 0 — diagnóstico inicial e gates iOS › Evidências e achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P0
+  frente: T01
+  estado: em análise
+  arquivos:
+  - src/dados/conta.ts
+  - src/dados/entrar.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-ROAD-R3
+  titulo: 'Pacote R3 (gate): login, recuperação, exclusão e Apple revoke; T01 IA-002/005/006'
+  modulos:
+  - auth
+  temas:
+  - integracao
+  - arquitetura
+  - operacao
+  descricao: gate · login, recuperação, exclusão e Apple revoke; T01 IA-002/005/006 · R0,R1 · M/G · e-mail/link expirado, Apple e demais login oferecidos, exclusão idempotente e verificada
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ROADMAP.md#L10 (ROADMAP — execução consolidada e dependências › Ordem e critérios)
+  origem: ChatGPT (auditoria independente)
+  estado: planejada
+  motivo_estado: Pacote do roadmap de estabilização proposto pelas auditorias; execução depende de autorização do proprietário.
+  pacote: R3
+  aceitacao: e-mail/link expirado, Apple e demais login oferecidos, exclusão idempotente e verificada
+  dependencias: R0,R1
+  esforco: M/G
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - riscos
+  - prioridade_sugerida

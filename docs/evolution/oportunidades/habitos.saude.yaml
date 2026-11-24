@@ -1,0 +1,621 @@
+# Oportunidades de evolução — módulo principal: habitos.saude. GERADO por scripts/contexto/importacao/auditorias.py a partir das auditorias.
+# Nada aqui está aprovado nem implementado só por estar listado. Curadoria (estado, aprovação, prioridade) em docs/evolution/curadoria.yaml.
+oportunidades:
+- id: EVO-03AHABITOS-005
+  titulo: Saúde
+  modulos:
+  - habitos.saude
+  - habitos.treino
+  - habitos.corrida
+  temas:
+  - aprofundar
+  - simplificar
+  - concorrentes
+  - integracao
+  - seguranca-privacidade
+  - operacao
+  descricao: '| Saúde | sono, ciclo, lembretes remédios, água/peso/humor/jejum/luta | C parcial | Medisafe/Apple Health, aprofundar 3B; privacidade, não substituir cuidado médico |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/03A-habitos-treino-corrida-estudos-leitura.md#L32 (Lote 3A — Hábitos, Treino, Corrida, Estudos e Leitura › Matriz competitiva (C observado; P parcial;
+    NV não verificado))
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  concorrentes:
+  - apple health
+  - medisafe
+  tipo: paridade-competitiva
+  situacao_no_homya: sono, ciclo, lembretes remédios, água/peso/humor/jejum/luta
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-03AHABITOS-010
+  titulo: 'Testes sintéticos: biblioteca >60, dois livros/dia, duas corridas com tempo parcial, duas sessões mesmo…'
+  modulos:
+  - habitos.saude
+  - habitos.treino
+  - habitos.leitura
+  temas:
+  - aprofundar
+  - integracao
+  - acessibilidade
+  - seguranca-privacidade
+  - experimento
+  - operacao
+  descricao: 'Testes sintéticos: biblioteca >60, dois livros/dia, duas corridas com tempo parcial, duas sessões mesmo exercício, mesma tarefa em dois módulos, entrada inválida, kcal parcial, histórico de
+    sono e turnos, 12 hábitos ativos. Testes nativos: pausa/background, offline, HealthKit opt-in, VoiceOver e Dynamic Type, gráficos com dados extensos. Nenhum teste executado nesta passagem. Lote 3B:
+    saúde e sono, água, peso, ciclo, humor, jejum, respiração, luta, parar de e remédios, privacidade e alertas; aprofundar estados/estudo/leitura, manter anteriores pendentes.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/03A-habitos-treino-corrida-estudos-leitura.md#L49 (Lote 3A — Hábitos, Treino, Corrida, Estudos e Leitura › Próximos testes e checkpoint)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-03BSAUDESO-001
+  titulo: Medicamentos
+  modulos:
+  - habitos.saude
+  - remedios
+  - notificacoes
+  temas:
+  - integracao
+  - seguranca-privacidade
+  - operacao
+  descricao: '| Medicamentos | C nome/dose por horário, recorrência, prazo, aviso, parar tratamento, privacidade inicial; P identidade e datas | registro tomado/pulado/não registrado distinto, horário real,
+    histórico imutável, estoque e reposição, lembrete secundário configurável, cuidador opt-in; validar agenda e backend antes de prometer confiabilidade |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/03B-saude-sono-medicamentos.md#L22 (Lote 3B — Saúde, Sono, Água, Ciclo, Humor, Jejum, Respiração, Luta e Medicamentos › Matriz funcional)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-03BSAUDESO-002
+  titulo: Respiração
+  modulos:
+  - habitos.saude
+  - habitos.treino
+  temas:
+  - simplificar
+  - integracao
+  - operacao
+  descricao: '| Respiração | C ciclo fixo, aterramento, meditação, duração, contador; NV background | ritmo confortável configurável, haptics/áudio opcionais, parar a qualquer momento, não substituir atendimento
+    |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/03B-saude-sono-medicamentos.md#L28 (Lote 3B — Saúde, Sono, Água, Ciclo, Humor, Jejum, Respiração, Luta e Medicamentos › Matriz funcional)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-03BSAUDESO-003
+  titulo: Jejum
+  modulos:
+  - habitos.saude
+  - habitos.treino
+  - compras
+  temas:
+  - correcao
+  - integracao
+  - gamificacao
+  - operacao
+  descricao: '| Jejum | C cronômetro, janela, histórico e metas; P alegações e data | registro neutro, corrigir data e histórico, não gamificar privação ou recomendar extensão |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/03B-saude-sono-medicamentos.md#L30 (Lote 3B — Saúde, Sono, Água, Ciclo, Humor, Jejum, Respiração, Luta e Medicamentos › Matriz funcional)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-03BSAUDESO-004
+  titulo: '- Segurança: https://my.clevelandclinic.org/health/articles/24058-autophagy ;…'
+  modulos:
+  - habitos.saude
+  - habitos.treino
+  - auth
+  temas:
+  - aprofundar
+  - planilhas
+  - integracao
+  - interface
+  - seguranca-privacidade
+  - operacao
+  descricao: '- Segurança: https://my.clevelandclinic.org/health/articles/24058-autophagy ; https://developer.apple.com/app-store/review/guidelines/br/ (1.4.1, privacidade saúde/fitness e publicidade).
+    Não é parecer médico ou garantia de aprovação. Não foram comprovadas as funcionalidades mais utilizadas nem paridade visual. Planilhas de peso/sono/treino referenciadas em 3A; arquivos não examinados.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/03B-saude-sono-medicamentos.md#L42 (Lote 3B — Saúde, Sono, Água, Ciclo, Humor, Jejum, Respiração, Luta e Medicamentos › Benchmark público (24/11/2026))
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-03BSAUDESO-005
+  titulo: Rotina → horários relativos ao despertar → sono/água/atividade; nunca alterar horários de medicamento…
+  modulos:
+  - habitos.saude
+  - dinheiro
+  - habitos.treino
+  temas:
+  - correcao
+  - integracao
+  - automacao
+  - arquitetura
+  - operacao
+  descricao: Rotina → horários relativos ao despertar → sono/água/atividade; nunca alterar horários de medicamento automaticamente por mudança de turno. Medicamento → reposição opcional → lista privada
+    ou compartilhada sem nome por padrão → despesa na categoria escolhida (registrar apenas compra efetiva; não gerar gasto por lembrete). Sono/água/humor → resumo privado com dados pareados, não causalidade.
+    Luta/treino → sessão com tempo e fonte → rotina e dieta sem dupla contagem. Abandono → economia potencial → meta financeira via confirmação, nunca registrar renda fictícia. HealthKit opcional, autorização
+    por tipo, dados segregados e deduplicados, origem e status de sincronização, sem enviar saúde para publicidade ou analytics. Verificar SDK e backend antes de liberar.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/03B-saude-sono-medicamentos.md#L45 (Lote 3B — Saúde, Sono, Água, Ciclo, Humor, Jejum, Respiração, Luta e Medicamentos › Integrações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-03BSAUDESO-006
+  titulo: 'Free: segurança, lembrete essencial, dados históricos próprios/exportação básica, privacidade, correção,…'
+  modulos:
+  - habitos.saude
+  - remedios
+  - notificacoes
+  temas:
+  - correcao
+  - concorrentes
+  - integracao
+  - personalizacao
+  - psicologia
+  - gamificacao
+  - retencao
+  - planos-limites
+  - importacao-exportacao
+  - seguranca-privacidade
+  - operacao
+  descricao: 'Free: segurança, lembrete essencial, dados históricos próprios/exportação básica, privacidade, correção, stop/pausa, registros essenciais. Plus: relatórios avançados, templates e análises
+    não clínicas, personalização de painéis e integrações convenientes permitidas; não cobrar para receber alerta básico de remédio, sair de compartilhamento, corrigir dose ou preservar registros. Sem rankings
+    de saúde/jejum/peso/medicação, sem culpa por recaída; lembretes neutros e opt-in, sem prometer que usuário tomou só porque abriu app. Medir confiabilidade de eventos sem conteúdo sensível, tempo de
+    registro, uso dos controles, retorno por valor e cancelamentos.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/03B-saude-sono-medicamentos.md#L47 (Lote 3B — Saúde, Sono, Água, Ciclo, Humor, Jejum, Respiração, Luta e Medicamentos › Retenção/Plus)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-03BSAUDESO-007
+  titulo: P1 IA-048/049/051/052/053/056, P0 condicional IA-050. Testar tratamento sem ocorrência, alteração de horário…
+  modulos:
+  - habitos.saude
+  - habitos.treino
+  - filmes
+  temas:
+  - integracao
+  - personalizacao
+  - gamificacao
+  - monetizacao
+  - arquitetura
+  - seguranca-privacidade
+  - operacao
+  descricao: 'P1 IA-048/049/051/052/053/056, P0 condicional IA-050. Testar tratamento sem ocorrência, alteração de horário sem reescrever história, tomado/pulado/não registrado e fuso, permissão iOS negada,
+    logout, fila e concorrência, privacidade direta API com duas casas, notificação bloqueada, água durante turno, sono diurno/ausente, previsão ciclo irregular, jejum encerrado e datas, recaídas e custo.
+    Revisão clínica de textos por profissional habilitado antes de claims; Apple App Privacy/SDK e escopo de anúncios. Não alterar produção. Próximo lote 4A: demais funcionalidades (carro, filmes/séries,
+    notas, metas, configurações); gamificação e personalização em lote separado. Todos os lotes seguem parciais; retomar inspeção de estados profundos, denominador de cobertura, testes e adversarial.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/03B-saude-sono-medicamentos.md#L49 (Lote 3B — Saúde, Sono, Água, Ciclo, Humor, Jejum, Respiração, Luta e Medicamentos › Pré-lançamento e testes)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  prioridade_sugerida: P0
+  relacionadas:
+  - EVO-IA-048
+  - EVO-IA-050
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-CFINDINGS-001
+  titulo: '**Prioridades**: P0 impede o lançamento · P1 resolver antes de lançar · P2 logo depois (primeiras semanas) ·…'
+  modulos:
+  - habitos.saude
+  - notas
+  - casa
+  temas:
+  - aprimorar
+  - nova-funcionalidade
+  - simplificar
+  - integracao
+  - navegacao
+  - monetizacao
+  - experimento
+  - operacao
+  descricao: 'Prioridades: P0 impede o lançamento · P1 resolver antes de lançar · P2 logo depois (primeiras semanas) · P3 próximo ciclo · P4 ideia para depois. Classificações: MANTER, MELHORAR, REDESENHAR,
+    REMOVER, SIMPLIFICAR, ACRESCENTAR, INTEGRAR, INVESTIGAR. Quando um achado toca algo que o Gus já decidiu (está no `CLAUDE.md`), isso está dito no campo Riscos. Pela seção 15 do pedido, essas decisões
+    foram tratadas como hipóteses: onde a evidência pede, a recomendação contraria a decisão e diz por quê. As propostas maiores (escopo, navegação, jogo, monetização) estão em `PROPOSTAS.md`.'
+  fontes:
+  - main:docs/audit/FINDINGS.md#L12 (Achados da auditoria de lançamento)
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  prioridade_sugerida: P0
+  arquivos:
+  - CLAUDE.md
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-046
+  titulo: 'Resolver IA-046: IA-046 P2 (qualidade da informação): sono.ts 8/17–29 assume latência fixa de 15 min ao calcular sono de horários.…'
+  modulos:
+  - habitos.saude
+  temas:
+  - integracao
+  - interface
+  - operacao
+  problema: IA-046
+  descricao: 'IA-046 P2 (qualidade da informação): sono.ts 8/17–29 assume latência fixa de 15 min ao calcular sono de horários. Estimativa válida como default, mas não equivale a sono medido; conferir rotulagem
+    de cada tela e registro de sono real. Permitir informar latência/despertares, tempo na cama, sono estimado/medido, múltiplos episódios e trabalho noturno. Aceitação: mesma duração na cama com latências
+    diferentes; não apresentar estágios ou precisão clínica sem fonte. Esforço médio.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/03A-habitos-treino-corrida-estudos-leitura.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L255 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-046)
+  origem: ChatGPT (auditoria independente)
+  aceitacao: 'Aceitação: mesma duração na cama com latências diferentes; não apresentar estágios ou precisão clínica sem fonte.'
+  prioridade_sugerida: P2
+  frente: T08
+  estado: em análise
+  arquivos:
+  - src/dados/regras/habitos/sono.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - dependencias
+- id: EVO-IA-052
+  titulo: 'Resolver IA-052: humor.ts 24–49 agrupa ausência de sono anotado como fora do horário; água ausente vira 0 via agua.ts 9. Comparação com…'
+  modulos:
+  - habitos.saude
+  temas:
+  - correcao
+  - integracao
+  - operacao
+  problema: IA-052
+  descricao: 'IA-052 — P1, alta — humor.ts 24–49 agrupa ausência de sono anotado como fora do horário; água ausente vira 0 via agua.ts 9. Comparação com só 2 observações por grupo e texto introdutório sobre
+    o que muda humor; filtro de entradas do sono não exige user_id. Exigir observações pareadas do titular, desconhecido separado, n de cada grupo, metodologia, linguagem associativa não causal e opt-in.
+    Aceitação: 5 dias de humor, sono em 2 dias, resto sem dado: não comparar como falha; nenhum dado de outro morador; sem diagnóstico.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/03B-saude-sono-medicamentos.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L285 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-052)
+  - audit/operacao-ci-cd:docs/independent-audit/modules/03B-saude-sono-medicamentos.md#L12 (Lote 3B — Saúde, Sono, Água, Ciclo, Humor, Jejum, Respiração, Luta e Medicamentos › Achados)
+  origem: ChatGPT (auditoria independente)
+  aceitacao: 'Aceitação: 5 dias de humor, sono em 2 dias, resto sem dado: não comparar como falha; nenhum dado de outro morador; sem diagnóstico.'
+  prioridade_sugerida: P1
+  frente: T08
+  estado: em análise
+  arquivos:
+  - src/dados/regras/habitos/agua.ts
+  - src/dados/regras/habitos/humor.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - dependencias
+- id: EVO-IA-053
+  titulo: 'Resolver IA-053: sono.ts 41–55 limita pedido de registro no Hoje a 04h–14h independente do horário planejado; usa entradasDe sem filtro…'
+  modulos:
+  - habitos.saude
+  temas:
+  - integracao
+  - operacao
+  problema: IA-053
+  descricao: 'IA-053 — P1, alta — sono.ts 41–55 limita pedido de registro no Hoje a 04h–14h independente do horário planejado; usa entradasDe sem filtro de usuário e noHorario com plano atual. Impacto em
+    turnos diurnos/noturnos e histórico. Configurar janela relativa ao despertar, múltiplos episódios com data/hora e fuso, titular/versão de meta, ausência não equivale a zero. Aceitação: acordar 16h,
+    12x36 alternado, cochilo e alteração da meta sem reclassificar histórico; evitar dupla contagem de episódios sobrepostos.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/03B-saude-sono-medicamentos.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L290 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-053)
+  - audit/operacao-ci-cd:docs/independent-audit/modules/03B-saude-sono-medicamentos.md#L13 (Lote 3B — Saúde, Sono, Água, Ciclo, Humor, Jejum, Respiração, Luta e Medicamentos › Achados)
+  origem: ChatGPT (auditoria independente)
+  aceitacao: 'Aceitação: acordar 16h, 12x36 alternado, cochilo e alteração da meta sem reclassificar histórico; evitar dupla contagem de episódios sobrepostos.'
+  prioridade_sugerida: P1
+  frente: T07
+  estado: em análise
+  arquivos:
+  - src/dados/regras/habitos/sono.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - dependencias
+- id: EVO-IA-055
+  titulo: 'Resolver IA-055: jejum.ts 33–39 rotula todo término fora de hoje como amanhã; janelas >24h ou já vencidas tornam mensagem imprecisa;…'
+  modulos:
+  - habitos.saude
+  temas:
+  - integracao
+  - personalizacao
+  - operacao
+  problema: IA-055
+  descricao: IA-055 — P2, alta — jejum.ts 33–39 rotula todo término fora de hoje como amanhã; janelas >24h ou já vencidas tornam mensagem imprecisa; diasBatidos 49–54 usa janela atual para históricos. Mostrar
+    data correta/vencido, guardar meta na sessão, não recompensar maior duração. Aceitação prazo em dois dias, fim ontem, mudar janela depois; vincular com IA-048, não promover jejuns prolongados.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/03B-saude-sono-medicamentos.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L300 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-055)
+  - audit/operacao-ci-cd:docs/independent-audit/modules/03B-saude-sono-medicamentos.md#L15 (Lote 3B — Saúde, Sono, Água, Ciclo, Humor, Jejum, Respiração, Luta e Medicamentos › Achados)
+  origem: ChatGPT (auditoria independente)
+  aceitacao: Aceitação prazo em dois dias, fim ontem, mudar janela depois; vincular com IA-048, não promover jejuns prolongados.
+  prioridade_sugerida: P2
+  frente: T08
+  estado: em análise
+  arquivos:
+  - src/dados/regras/habitos/jejum.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - dependencias
+- id: EVO-IA-056
+  titulo: 'Resolver IA-056: ciclo.ts 110–158 estima ovulação 14 dias antes da próxima previsão e janela fixa, calcula com poucos ciclos e exclui…'
+  modulos:
+  - habitos.saude
+  temas:
+  - integracao
+  - personalizacao
+  - seguranca-privacidade
+  - operacao
+  problema: IA-056
+  descricao: IA-056 — P1, risco de produto — ciclo.ts 110–158 estima ovulação 14 dias antes da próxima previsão e janela fixa, calcula com poucos ciclos e exclui gaps fora de 18–50; AVISO_CICLO linha 60
+    já explicita não ser contracepção (ponto positivo). Sem validação clínica, não inferir segurança/infertilidade. Mostrar faixa e quantidade de observações, permitir excluir ciclo atípico com justificativa
+    e sem apagar registros, ocultar previsão fértil por opção, reforçar aviso em cada contexto. Aceitação ciclos irregulares, lacuna, contraceptivo, dado insuficiente; nenhuma afirmação de ovulação confirmada.
+    Revisão clínica e privacidade antes de submissão.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/03B-saude-sono-medicamentos.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L305 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-056)
+  - audit/operacao-ci-cd:docs/independent-audit/modules/03B-saude-sono-medicamentos.md#L16 (Lote 3B — Saúde, Sono, Água, Ciclo, Humor, Jejum, Respiração, Luta e Medicamentos › Achados)
+  origem: ChatGPT (auditoria independente)
+  aceitacao: Aceitação ciclos irregulares, lacuna, contraceptivo, dado insuficiente; nenhuma afirmação de ovulação confirmada. Revisão clínica e privacidade antes de submissão.
+  prioridade_sugerida: P1
+  frente: T08
+  estado: em análise
+  arquivos:
+  - src/dados/regras/habitos/ciclo.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - dependencias
+- id: EVO-IA-057
+  titulo: 'Resolver IA-057: parar.ts 45–49 calcula dias sem x custo atual menos saved, não é saldo financeiro real, mudanças no custo recalculam…'
+  modulos:
+  - habitos.saude
+  temas:
+  - correcao
+  - simplificar
+  - integracao
+  - gamificacao
+  - experimento
+  - operacao
+  problema: IA-057
+  descricao: IA-057 — P2, média — parar.ts 45–49 calcula dias sem x custo atual menos saved, não é saldo financeiro real, mudanças no custo recalculam passado e várias recaídas no mesmo dia podem reduzir
+    mais de um dia. Regra de dedupe do formulário não verificada. Nomear economia potencial, confirmar transferência real, ID único ligado à meta/bolso, versionar custo e contar dias únicos; não punir recaídas.
+    Aceitação 2 recaídas mesmo dia, alterar custo, transferir/reverter sem duplicidade.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/03B-saude-sono-medicamentos.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L310 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-057)
+  - audit/operacao-ci-cd:docs/independent-audit/modules/03B-saude-sono-medicamentos.md#L17 (Lote 3B — Saúde, Sono, Água, Ciclo, Humor, Jejum, Respiração, Luta e Medicamentos › Achados)
+  origem: ChatGPT (auditoria independente)
+  aceitacao: Aceitação 2 recaídas mesmo dia, alterar custo, transferir/reverter sem duplicidade.
+  prioridade_sugerida: P2
+  frente: T08
+  estado: em análise
+  arquivos:
+  - src/dados/regras/habitos/parar.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - dependencias
+- id: EVO-INT-I15
+  titulo: 'Integração I15: Sono/água → humor'
+  modulos:
+  - habitos.saude
+  temas:
+  - integracao
+  descricao: 'Sono/água → humor — status P IA-052/053. Invariante: pares do titular, ausência de dado ≠ falha, não causal'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L40 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 3. Matriz transversal de integrações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  integracao: I15
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-MASTERSPEC-003
+  titulo: '3. Por módulo: inventário de capacidades, comparativos de 3–5 especialistas quando possível, modelos de…'
+  modulos:
+  - habitos.saude
+  - notas
+  - habitos.dieta
+  temas:
+  - concorrentes
+  - planilhas
+  - integracao
+  - interface
+  - operacao
+  descricao: '3. Por módulo: inventário de capacidades, comparativos de 3–5 especialistas quando possível, modelos de planilhas, fontes e datas, tarefas do usuário, qualidade do fluxo, disponibilidade gratuita/paga
+    e evidência de demanda (uso publicado, reviews, entrevistas; popularidade do app não prova uso de recurso). Classificar equivalência, ausência, incompletude, diferencial, não aplicável e não verificado.
+    Priorizar necessidade e frequência, não copiar listas de features. Referências iniciais: finanças (Organizze, Mobills, YNAB, Wallet, Splitwise); tarefas (Todoist, TickTick, Things); treino (Hevy, Strong);
+    dieta (FatSecret, MyFitnessPal, Cronometer, Yazio); hábitos (Streaks, Habitify, Finch); corrida (Strava, NRC); compras (Bring!, AnyList, Listonic); casa (Sweepy, Tody, Cozi, FamilyWall); rotina (Structured,
+    Tiimo); notas (Apple Notes, Keep, Notion); estudos (Anki, Forest); saúde (Apple…'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/MASTER-SPEC.md#L8 (Homya — especificação da auditoria independente › Método e entregáveis)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  concorrentes:
+  - anki
+  - anylist
+  - apple health
+  - bring
+  - clue
+  - cozi
+  - cronometer
+  - drivvo
+  - familywall
+  - fatsecret
+  - finch
+  - forest
+  - fuelio
+  - habitify
+  - hevy
+  - keep
+  - letterboxd
+  - listonic
+  - medisafe
+  - mobills
+  - myfitnesspal
+  - notion
+  - nrc
+  - organizze
+  - sleep cycle
+  - splitwise
+  - strava
+  - streaks
+  - strong
+  - structured
+  - sweepy
+  - things
+  - ticktick
+  - tiimo
+  - todoist
+  - tody
+  - tv time
+  - wallet
+  - yazio
+  - ynab
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-P-01
+  titulo: P-01 Proposta de valor e escopo
+  modulos:
+  - habitos.saude
+  - habitos
+  - rotina
+  temas:
+  - aprofundar
+  - simplificar
+  - concorrentes
+  - integracao
+  - automacao
+  - personalizacao
+  - acessibilidade
+  - gamificacao
+  - ativacao-onboarding
+  - planos-limites
+  - experimento
+  - operacao
+  descricao: construindo do zero hoje, com 15 pessoas ativas, faríamos um app que concorre ao mesmo tempo com Todoist, Organizze, Bring!, Duolingo, Flo e Letterboxd? O dado diz que a casa usa tarefas, contas
+    e compras; quase ninguém usa o resto
+  fontes:
+  - main:docs/audit/PROPOSTAS.md#L34 (Propostas de consultor independente (seção 15 do pedido) › P-01 · Proposta de valor e escopo)
+  origem: Claude (propostas de consultor, PROPOSTAS.md)
+  alternativas:
+    conservadora: manter tudo, mas esconder por padrão o que tem menos de 10% de uso (carro, filmes, luta, jejum, rotina com escala) em "O que você usa", desligado no começo
+    evolutiva: 'reposicionar como **"o app da casa que divide o trabalho"**: tarefas, compras e contas, com a vida pessoal como camada (hábitos simples e remédios). Os módulos de nicho viram "extras" que
+      a pessoa liga'
+    disruptiva: '**Homya = a casa**. Um produto só para quem mora junto (casal, família, república): quem faz o quê, o que comprar, quanto cada um deve. A parte pessoal (hábitos, dieta, luta, sono) sai
+      do app ou vira um segundo app. Um problema claro, um público claro, uma mensagem de loja de uma linha'
+  recomendacao: '**evolutiva agora, disruptiva como hipótese a testar** (página de loja A/B com as duas mensagens)'
+  contraria: '"primeiro a pessoa, depois a casa" (Gus, 18/10) e a promessa "sua vida e a da casa"'
+  beneficio: mensagem simples, onboarding curto, menos manutenção, venda do Plus da casa
+  riscos: quem mora sozinho perde razão de usar (hoje 18 de 28 casas têm uma pessoa); mitigar com a camada pessoal enxuta
+  justificativa: o diferencial que nenhum concorrente cobre bem é a casa dividida (Splitwise só divide dinheiro, Cozi não tem placar justo, Sweepy não tem contas). A parte pessoal é onde há especialistas
+    melhores e onde o app menos é usado
+  diretriz_atual: '"PWA para a sua vida e a da casa"; foco "primeiro a pessoa, depois a casa" (Gus, 18/10); cada pilar ganhou profundidade (17 hábitos, rotina, remédios, carro, filmes)'
+  estado: em análise
+  nota_estado: 'Recomendação de IA: não é decisão. A revisão independente (FINAL-REPORT do ChatGPT) concorda, discorda ou pede teste; ver parecer_independente.'
+  parecer_independente: Discordar do recorte doméstico como decisão — 15 usuários ativos/mês, 4 semanais, 40 cadastros, 28 casas (18 solo), Pessoal 492 aberturas, parte legado; amostra pequena e aberturas
+    não são ações. Validar entradas por objetivo, não eliminar módulos.
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - impacto
+  - esforco
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida

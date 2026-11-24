@@ -1,0 +1,64 @@
+# Oportunidades de evolução — módulo principal: habitos.corrida. GERADO por scripts/contexto/importacao/auditorias.py a partir das auditorias.
+# Nada aqui está aprovado nem implementado só por estar listado. Curadoria (estado, aprovação, prioridade) em docs/evolution/curadoria.yaml.
+oportunidades:
+- id: EVO-IA-041
+  titulo: 'Resolver IA-041: IA-041 P1 (precisão): Registrar.tsx 419–442 soma distância e tempo de corridas no mesmo dia, tempo opcional vira zero;…'
+  modulos:
+  - habitos.corrida
+  temas:
+  - correcao
+  - integracao
+  - importacao-exportacao
+  - operacao
+  problema: IA-041
+  descricao: 'IA-041 P1 (precisão): Registrar.tsx 419–442 soma distância e tempo de corridas no mesmo dia, tempo opcional vira zero; corrida.ts 32–38 calcula pace ponderado sobre distância agregada. 5 km/30
+    min + 5 km sem tempo gera 3:00/km em vez de 6:00/km da parte cronometrada. Guardar sessões distintas e tempo desconhecido null; pace sobre pares válidos, indicar cobertura. Testar importação, duplicatas,
+    esteira, edição, dois treinos. Esforço médio.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/03A-habitos-treino-corrida-estudos-leitura.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L230 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-041)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P1
+  frente: T08
+  estado: em análise
+  arquivos:
+  - src/dados/regras/habitos/corrida.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-OPERACAOCI-014
+  titulo: Rodar `npm ci` no Node versionado, `npm run tipos`, lint e Jest, seguido de export web e Playwright/Chromium…
+  modulos:
+  - habitos.corrida
+  - sync
+  - observabilidade
+  temas:
+  - correcao
+  - aprimorar
+  - concorrentes
+  - integracao
+  - importacao-exportacao
+  - operacao
+  descricao: Rodar `npm ci` no Node versionado, `npm run tipos`, lint e Jest, seguido de export web e Playwright/Chromium com fixtures e bloqueio de chamadas externas. Fixar Playwright e Wrangler pelo lockfile
+    em PR próprio. Separar testes executados e TODOs no relatório e preservar logs/screenshots de falha como artefatos sem dados privados. Sem `pull_request_target` para executar código do PR com privilégios.
+    Impedir que builds de PR leiam o ambiente de produção. Medir tempo real da compilação para ajustar timeout. Provar disparo abrindo um PR de teste e enviando um segundo commit, antes de tornar o check
+    obrigatório. Se usar merge queue, incluir `merge_group` e validar o check para esse SHA. Para o job de release, usar concorrência própria e não herdar o cancelamento de CI acima. [Workflow atual](https://github.com/Marcel-Assis/homya-app/blob/35ebd24/.github/workflows/testes.yml)
+    · [Eventos do…
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L76 (Operação técnica e publicação do Homya › 4. GitHub Actions a cada atualização)
+  origem: Codex (validação executável)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida

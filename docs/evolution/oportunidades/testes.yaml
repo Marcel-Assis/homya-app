@@ -1,0 +1,46 @@
+# Oportunidades de evolução — módulo principal: testes. GERADO por scripts/contexto/importacao/auditorias.py a partir das auditorias.
+# Nada aqui está aprovado nem implementado só por estar listado. Curadoria (estado, aprovação, prioridade) em docs/evolution/curadoria.yaml.
+oportunidades:
+- id: EVO-F-039
+  titulo: 'Resolver F-039: CI de telas não tem dados para corrida, matéria, projeto, nota e filme'
+  modulos:
+  - testes
+  temas:
+  - correcao
+  - integracao
+  - interface
+  - gamificacao
+  - aquisicao
+  - operacao
+  problema: F-039
+  descricao: 'o CI confirma que não quebra, mas não o caso cheio. **Solução**: dados de exemplo para cada página com item e um teste de toque para as janelas principais (os 20 fluxos usados nesta auditoria
+    podem virar teste). **Impacto**: médio. **Esforço**: médio. **Confiança**: alta. **Riscos**: tempo de CI. **Prioridade**: P3. **Critério de aceitação**: toda página com `[id]` aberta com um item real
+    da fixture. **Consequência**: quebras como F-001 passam no CI. **Fundamento**: qualidade. **Referência competitiva**: não se aplica. **Justificativa**: F-001 teria sido pego'
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L602 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINDINGS.md#L59 (Achados da auditoria de lançamento › Resumo)
+  - main:docs/audit/FINDINGS.md#L561 (Achados da auditoria de lançamento › P3 e P4 › F-039 · P3 · ACRESCENTAR · Comprovado)
+  origem: Claude (auditoria de lançamento)
+  proposta: 'dados de exemplo para cada página com item e um teste de toque para as janelas principais (os 20 fluxos usados nesta auditoria podem virar teste). **Impacto**: médio. **Esforço**: médio. **Confiança**:
+    alta. **Riscos**: tempo de CI. **Prioridade**: P3. **Critério de aceitação**: toda página com `[id]` aberta com um item real da fixture. **Consequência**: quebras como F-001 passam no CI. **Fundamento**:
+    qualidade. **Referência competitiva**: não se aplica. **Justificativa**: F-001 teria sido pego'
+  justificativa: F-001 teria sido pego
+  riscos: 'tempo de CI. **Prioridade**: P3. **Critério de aceitação**: toda página com `[id]` aberta com um item real da fixture. **Consequência**: quebras como F-001 passam no CI. **Fundamento**: qualidade.
+    **Referência competitiva**: não se aplica. **Justificativa**: F-001 teria sido pego'
+  aceitacao: 'toda página com `[id]` aberta com um item real da fixture. **Consequência**: quebras como F-001 passam no CI. **Fundamento**: qualidade. **Referência competitiva**: não se aplica. **Justificativa**:
+    F-001 teria sido pego'
+  concorrencia: 'não se aplica. **Justificativa**: F-001 teria sido pego'
+  fundamento: 'qualidade. **Referência competitiva**: não se aplica. **Justificativa**: F-001 teria sido pego'
+  impacto: médio
+  esforco: médio
+  prioridade_sugerida: P3
+  frente: T15
+  estado: em análise
+  arquivos:
+  - testes-web/dados.js
+  - testes-web/telas.js
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias

@@ -1,0 +1,818 @@
+# Oportunidades de evolução — módulo principal: plus. GERADO por scripts/contexto/importacao/auditorias.py a partir das auditorias.
+# Nada aqui está aprovado nem implementado só por estar listado. Curadoria (estado, aprovação, prioridade) em docs/evolution/curadoria.yaml.
+oportunidades:
+- id: EVO-04BGAMIFIC-002
+  titulo: '- Apple https://developer.apple.com/app-store/review/guidelines/ : 3.1.1 odds de itens virtuais aleatórios…'
+  modulos:
+  - plus
+  - dinheiro
+  - perfil
+  temas:
+  - integracao
+  - personalizacao
+  - interface
+  - gamificacao
+  - monetizacao
+  - planos-limites
+  - operacao
+  descricao: '- Apple https://developer.apple.com/app-store/review/guidelines/ : 3.1.1 odds de itens virtuais aleatórios para compra, regras IAP e cupons digitais; 5.3 concursos/sorteios conforme enquadramento.
+    Surpresa grátis por ações não implica loot box comprada; revisar se anúncios, assinatura ou dinheiro condicionam obtenção e se regras de promoção/consumo/tributação no Brasil se aplicam. Não é parecer
+    jurídico nem afirmar rejeição. Sem uso de concorrentes instalados, frequência por feature, eficácia comprovada no Homya ou benchmark visual.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04B-gamificacao-personalizacao-conta.md#L25 (Lote 4B — Gamificação, Personalização, Perfil e Conta › Benchmark verificado em 24/11/2026)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-05BUXDESIG-015
+  titulo: 'Lote 5C: retenção, onboarding, posicionamento, comportamento, métricas e monetização (Plus, paywalls, preço,…'
+  modulos:
+  - plus
+  - compras
+  - dinheiro
+  temas:
+  - integracao
+  - navegacao
+  - design-system
+  - acessibilidade
+  - psicologia
+  - gamificacao
+  - ativacao-onboarding
+  - retencao
+  - monetizacao
+  - planos-limites
+  - precos
+  - conversao
+  - operacao
+  descricao: 'Lote 5C: retenção, onboarding, posicionamento, comportamento, métricas e monetização (Plus, paywalls, preço, trial, ads, moedas); depois lote 6 adversarial, consolidação de achados, critérios
+    de lançamento e plano de execução/validação. Inventário independente e testes continuam pendentes.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L54 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Próximo)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-05CPOSICIO-011
+  titulo: 'Recomendação: ads desligados no lançamento; moedas flag false conforme 4B. Ads atuais aparecem após 7 dias,…'
+  modulos:
+  - plus
+  - privacidade
+  - compras
+  temas:
+  - correcao
+  - integracao
+  - personalizacao
+  - gamificacao
+  - ativacao-onboarding
+  - retencao
+  - monetizacao
+  - planos-limites
+  - conversao
+  - arquitetura
+  - seguranca-privacidade
+  - operacao
+  descricao: 'Recomendação: ads desligados no lançamento; moedas flag false conforme 4B. Ads atuais aparecem após 7 dias, Free e não dependente, mas saúde/finanças e privacidade exigem revisão; não assumir
+    que anúncios não personalizados eliminam riscos. Medir receita incremental vs perda de retenção, conversão e reputação, somente após base e consentimento; testar em área não sensível e frequência limitada,
+    nenhuma interrupção em registro, pagamento ou compra. Vídeo premiado opcional só quando implementado e valor realmente entregue, sem saúde nem dados próprios bloqueados. Custo de moedas 4B: ledger,
+    contratos, passivo e margem antes de ativar. Não prometer cupons.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md#L65 (Lote 5C — Posicionamento, ativação, retenção e monetização › Ads e moedas)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CBENCHMARK-002
+  titulo: S7
+  modulos:
+  - plus
+  - auth
+  - plataforma
+  temas:
+  - integracao
+  - monetizacao
+  - operacao
+  descricao: '| S7 | developers.google.com/admob/ios/privacy/data-disclosure (atualizada 23/11/2026) | o SDK do AdMob coleta identificador do aparelho, dados de publicidade, interações, diagnóstico e localização
+    aproximada pelo IP; o app precisa declarar |'
+  fontes:
+  - main:docs/audit/BENCHMARK.md#L17 (Benchmarking › Fontes)
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CDESIGNSYST-003
+  titulo: 1. Acrescentar a `Barra` um `sentido` (meta ou limite) e um teste de cor (F-005).
+  modulos:
+  - plus
+  - personalizacao
+  temas:
+  - nova-funcionalidade
+  - integracao
+  - interface
+  - design-system
+  - acessibilidade
+  - planos-limites
+  - operacao
+  descricao: 1. Acrescentar a `Barra` um `sentido` (meta ou limite) e um teste de cor (F-005).
+  fontes:
+  - main:docs/audit/DESIGN-SYSTEM.md#L52 (Consistência visual, design system e acessibilidade (passada 6) › Recomendações para o design system)
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  relacionadas:
+  - EVO-F-005
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CFINALREPOR-002
+  titulo: 4. Mostrar no Grátis o valor do mês antes de pedir o Plus (Análises do mês abertas).
+  modulos:
+  - plus
+  - dinheiro
+  - personalizacao
+  temas:
+  - integracao
+  - personalizacao
+  - planos-limites
+  descricao: 4. Mostrar no Grátis o valor do mês antes de pedir o Plus (Análises do mês abertas).
+  fontes:
+  - main:docs/audit/FINAL-REPORT.md#L57 (Parecer final da auditoria de lançamento › Oportunidades)
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CUSERJOURNE-005
+  titulo: Grátis
+  modulos:
+  - plus
+  - dinheiro
+  - casa
+  temas:
+  - integracao
+  - personalizacao
+  - interface
+  - monetizacao
+  - planos-limites
+  - aquisicao
+  - operacao
+  descricao: '| Grátis | Grátis | limites claros, convite borrado no lugar | Análises do mês travadas; anúncio acima da capa | mostrar valor antes de pedir | F-021, F-024, F-025 |'
+  fontes:
+  - main:docs/audit/USER-JOURNEYS.md#L62 (Jornadas, integração entre módulos e personas (passadas 4, 5 e 7) › 3. Personas)
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  relacionadas:
+  - EVO-F-021
+  - EVO-F-024
+  - EVO-F-025
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-F-004
+  titulo: 'Resolver F-004: Android com o ID de exemplo do AdMob na configuração'
+  modulos:
+  - plus
+  temas:
+  - nova-funcionalidade
+  - integracao
+  - gamificacao
+  - monetizacao
+  - planos-limites
+  - operacao
+  problema: F-004
+  descricao: build de produção do Android com ID de exemplo não gera receita e pode ser marcado pelo AdMob
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L567 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINDINGS.md#L24 (Achados da auditoria de lançamento › Resumo)
+  - 'main:docs/audit/FINDINGS.md#L121 (Achados da auditoria de lançamento › P1: resolver antes de lançar › F-004 · P1 · MELHORAR · Comprovado)'
+  origem: Claude (auditoria de lançamento)
+  proposta: criar o app Android no AdMob, trocar o ID e os blocos; ou deixar `mostraAnuncio` falso no Android até lá
+  justificativa: evita lançar com configuração de teste
+  riscos: nenhum
+  aceitacao: '`app.json` sem IDs `3940256099942544`; blocos Android em `BLOCO`'
+  concorrencia: não se aplica
+  fundamento: política do AdMob (IDs de teste só em desenvolvimento)
+  impacto: médio
+  esforco: baixo (depende do Gus ou do Marcel no AdMob)
+  prioridade_sugerida: P1
+  frente: T14
+  estado: em análise
+  arquivos:
+  - src/dados/regras/anuncios.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-F-007
+  titulo: 'Resolver F-007: Textos do Plus prometem o que o app não faz (aviso 2 dias antes; cancelar no site)'
+  modulos:
+  - plus
+  temas:
+  - integracao
+  - nielsen
+  - gamificacao
+  - planos-limites
+  - conversao
+  - operacao
+  problema: F-007
+  descricao: promessa que não se cumpre; caminho de cancelar que não existe
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L570 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINDINGS.md#L27 (Achados da auditoria de lançamento › Resumo)
+  - 'main:docs/audit/FINDINGS.md#L169 (Achados da auditoria de lançamento › P1: resolver antes de lançar › F-007 · P1 · MELHORAR · Comprovado)'
+  origem: Claude (auditoria de lançamento)
+  proposta: ou implementar o aviso (push e e-mail 2 dias antes, pelo `trial_end` do RevenueCat) ou trocar o texto por "A loja avisa antes da cobrança" e "Cancele nos ajustes da App Store ou do Google Play"
+  justificativa: o texto pode mudar hoje; o aviso pode vir depois
+  riscos: nenhum
+  aceitacao: cada resposta do `PLAN_FAQ` corresponde a algo que acontece de fato
+  concorrencia: 'RevenueCat 2026: 55,4% dos cancelamentos de teste de 3 dias acontecem no dia 0; avisar antes reduz reclamação, não conversão'
+  fundamento: Nielsen 2 e 9; padrão escuro "surpresa na cobrança" a evitar
+  impacto: médio
+  esforco: baixo (texto) ou médio (aviso)
+  prioridade_sugerida: P1
+  frente: T04
+  relacionadas:
+  - EVO-IA-004
+  estado: em análise
+  arquivos:
+  - src/dados/regras/planos.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-F-008
+  titulo: 'Resolver F-008: Na web todo mundo é Plus de graça; precisa de decisão para o lançamento'
+  modulos:
+  - plus
+  temas:
+  - concorrentes
+  - integracao
+  - gamificacao
+  - monetizacao
+  - planos-limites
+  - conversao
+  - operacao
+  problema: F-008
+  descricao: no lançamento das lojas, quem usar pelo navegador tem tudo do Plus sem pagar; quem paga no celular pode se sentir lesado
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L571 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINAL-REPORT.md#L87 (Parecer final da auditoria de lançamento › Revisão adversarial (passada 8))
+  - main:docs/audit/FINDINGS.md#L28 (Achados da auditoria de lançamento › Resumo)
+  - 'main:docs/audit/FINDINGS.md#L185 (Achados da auditoria de lançamento › P1: resolver antes de lançar › F-008 · P1 · INVESTIGAR · Comprovado)'
+  origem: Claude (auditoria de lançamento)
+  proposta: 'decidir antes do lançamento: (a) na web, o plano do cadastro (o mesmo do RevenueCat), sem venda; ou (b) manter liberado por um prazo anunciado'
+  justificativa: é decisão de produto do Gus; a auditoria só aponta a data
+  riscos: 'contraria a decisão de 01/11. A recomendação independente é (a): o mesmo plano em todo aparelho a partir do lançamento; liberar na web tira o motivo de assinar e não traz dado de conversão (ver
+    P-04 em `PROPOSTAS.md`)'
+  aceitacao: decisão escrita no `CLAUDE.md`; a web mostra o mesmo plano que o celular, ou o prazo está à vista
+  concorrencia: Todoist e Cozi valem o mesmo plano na web e no app (todoist pricing; cozi compare plans)
+  fundamento: monetização e justiça percebida (equidade)
+  impacto: alto
+  esforco: baixo a médio
+  prioridade_sugerida: P1
+  frente: T04
+  estado: em análise
+  arquivos:
+  - CLAUDE.md
+  - src/dados/regras/planos.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-F-038
+  titulo: 'Resolver F-038: Comentário de `anuncios.ts` diz que o SDK não entrou (entrou)'
+  modulos:
+  - plus
+  temas:
+  - correcao
+  - integracao
+  - gamificacao
+  - monetizacao
+  - operacao
+  problema: F-038
+  descricao: 'documentação errada leva a decisões erradas (F-003 nasceu disso). **Solução**: corrigir os dois textos. **Impacto**: baixo. **Esforço**: muito baixo. **Confiança**: alta. **Riscos**: nenhum.
+    **Prioridade**: P3. **Critério de aceitação**: textos batem com o código. **Situação atual**, **Evidência**: arquivos. **Consequência**: ficha da loja errada. **Fundamento**: manutenção. **Referência
+    competitiva**: não se aplica. **Justificativa**: barato'
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L601 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINDINGS.md#L58 (Achados da auditoria de lançamento › Resumo)
+  - main:docs/audit/FINDINGS.md#L558 (Achados da auditoria de lançamento › P3 e P4 › F-038 · P3 · MELHORAR · Comprovado)
+  origem: Claude (auditoria de lançamento)
+  proposta: 'corrigir os dois textos. **Impacto**: baixo. **Esforço**: muito baixo. **Confiança**: alta. **Riscos**: nenhum. **Prioridade**: P3. **Critério de aceitação**: textos batem com o código. **Situação
+    atual**, **Evidência**: arquivos. **Consequência**: ficha da loja errada. **Fundamento**: manutenção. **Referência competitiva**: não se aplica. **Justificativa**: barato'
+  justificativa: barato
+  riscos: 'nenhum. **Prioridade**: P3. **Critério de aceitação**: textos batem com o código. **Situação atual**, **Evidência**: arquivos. **Consequência**: ficha da loja errada. **Fundamento**: manutenção.
+    **Referência competitiva**: não se aplica. **Justificativa**: barato'
+  aceitacao: 'textos batem com o código. **Situação atual**, **Evidência**: arquivos. **Consequência**: ficha da loja errada. **Fundamento**: manutenção. **Referência competitiva**: não se aplica. **Justificativa**:
+    barato'
+  concorrencia: 'não se aplica. **Justificativa**: barato'
+  fundamento: 'manutenção. **Referência competitiva**: não se aplica. **Justificativa**: barato'
+  impacto: baixo
+  esforco: muito baixo
+  prioridade_sugerida: P3
+  frente: T14
+  estado: em análise
+  arquivos:
+  - CLAUDE.md
+  - src/dados/anuncios.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-IA-003
+  titulo: 'Resolver IA-003: lojas/ficha.md anuncia ausência de SDK e Anotar, embora app.json e src/dados/anuncios.ts incluam AdMob e…'
+  modulos:
+  - plus
+  temas:
+  - integracao
+  - monetizacao
+  - operacao
+  problema: IA-003
+  descricao: IA-003 — P0 condicional — Confirmada inconsistência documental; F-003 — lojas/ficha.md anuncia ausência de SDK e Anotar, embora app.json e src/dados/anuncios.ts incluam AdMob e SDK_DE_ANUNCIOS=true.
+    Ficha real/flags não verificados. Comparar build exato com metadados, política, IAP, screenshots e App Privacy.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L40 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-003)
+  - audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md#L8 (Lote 0 — diagnóstico inicial e gates iOS › Evidências e achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P0
+  frente: T04
+  estado: em análise
+  arquivos:
+  - lojas/ficha.md
+  - src/dados/anuncios.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-004
+  titulo: 'Resolver IA-004: src/dados/regras/planos.ts promete aviso 2 dias antes, cancelamento web, trial universal; validar elegibilidade real de…'
+  modulos:
+  - plus
+  temas:
+  - integracao
+  - precos
+  - conversao
+  problema: IA-004
+  descricao: IA-004 — P1 — Confirmado texto; F-007 — src/dados/regras/planos.ts promete aviso 2 dias antes, cancelamento web, trial universal; validar elegibilidade real de intro offer e preço da StoreKit,
+    retirar promessas sem prova. Testar usuário elegível e não elegível.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L45 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-004)
+  - audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md#L9 (Lote 0 — diagnóstico inicial e gates iOS › Evidências e achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P1
+  frente: T04
+  estado: em análise
+  arquivos:
+  - src/dados/regras/planos.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-007
+  titulo: 'Resolver IA-007: src/components/AnuncioNativo.tsx usa requestNonPersonalizedAdsOnly e keywords; regras/anuncios.ts inclui…'
+  modulos:
+  - plus
+  temas:
+  - integracao
+  - personalizacao
+  - navegacao
+  - interface
+  - monetizacao
+  - aquisicao
+  - seguranca-privacidade
+  - operacao
+  problema: IA-007
+  descricao: 'IA-007 — P1 (P0 se não conforme) — Novo: privacidade dos SDKs / publicidade — src/components/AnuncioNativo.tsx usa requestNonPersonalizedAdsOnly e keywords; regras/anuncios.ts inclui saúde/bem-estar
+    e finanças conforme rota, não conteúdo individual. Não é prova de tracking ou infração. Conferir tráfego/configuração e política; excluir anúncios de telas sensíveis como precaução, validar ATT se houver
+    tracking, privacy manifests e required reason APIs no arquivo final.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L60 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-007)
+  - audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md#L12 (Lote 0 — diagnóstico inicial e gates iOS › Evidências e achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P1
+  frente: T02
+  estado: em análise
+  arquivos:
+  - src/components/AnuncioNativo.tsx
+  - src/dados/regras/anuncios.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-008
+  titulo: 'Resolver IA-008: src/dados/loja.ts captura erro não cancelado com ''Nada foi cobrado''; falha de rede após autorização ou compra pendente…'
+  modulos:
+  - plus
+  temas:
+  - correcao
+  - integracao
+  - planos-limites
+  - operacao
+  problema: IA-008
+  descricao: 'IA-008 — P1 — Novo: mensagem de compra pode ser falsa em erro ambíguo — src/dados/loja.ts captura erro não cancelado com ''Nada foi cobrado''; falha de rede após autorização ou compra pendente
+    não garante isso. Validar estados pending, erro, restauração, reconciliação de entitlement e troca de conta. Não prometer ausência de cobrança sem confirmação.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L65 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-008)
+  - audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md#L13 (Lote 0 — diagnóstico inicial e gates iOS › Evidências e achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P1
+  frente: T04
+  estado: em análise
+  arquivos:
+  - src/dados/loja.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-098
+  titulo: 'Resolver IA-098: regras/loja.ts 25–26 verifica existência de oferta introdutória, não elegibilidade do usuário nem duração; Planos.tsx…'
+  modulos:
+  - plus
+  temas:
+  - integracao
+  - monetizacao
+  - precos
+  - conversao
+  - operacao
+  problema: IA-098
+  descricao: IA-098 — P0 se assinatura ativa; extensão IA-004 — regras/loja.ts 25–26 verifica existência de oferta introdutória, não elegibilidade do usuário nem duração; Planos.tsx 89,109,139,153 usa 7
+    dias fixos, inclusive sem pacote e na renovação de oferta não elegível. Receita potencialmente cobrada sem expectativa correta. RevenueCat documenta checkTrialOrIntroductoryPriceEligibility no iOS;
+    confirmar versão SDK, status elegível/ineligível/desconhecido, duração real do produto, preço e renovação. CTA só de trial confirmado; oferta indisponível/carregando sem prometer trial. Teste conta
+    nova, já usou, elegibilidade desconhecida, oferta sem trial e restauração. Gate antes da venda.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L515 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-098)
+  - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md#L6 (Lote 5C — Posicionamento, ativação, retenção e monetização › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P0
+  frente: T04
+  estado: em análise
+  arquivos:
+  - src/components/eu/Planos.tsx
+  - src/dados/regras/loja.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-099
+  titulo: 'Resolver IA-099: Planos.tsx 97,114–122 usa priceString da loja no total mas PLAN_MONEY fixo no equivalente anual e desconto; pode…'
+  modulos:
+  - plus
+  temas:
+  - integracao
+  - personalizacao
+  - precos
+  problema: IA-099
+  descricao: IA-099 — P1 — Planos.tsx 97,114–122 usa priceString da loja no total mas PLAN_MONEY fixo no equivalente anual e desconto; pode misturar preços e moeda. Calcular ambos dos produtos reais na
+    mesma moeda, total anual em destaque e equivalente subordinado; não mostrar economia se comparável indisponível. Teste outro storefront, preço alterado, pacote ausente.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L520 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-099)
+  - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md#L7 (Lote 5C — Posicionamento, ativação, retenção e monetização › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P1
+  frente: T04
+  estado: em análise
+  arquivos:
+  - src/components/eu/Planos.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-100
+  titulo: 'Resolver IA-100: Plus.tsx 116 onPress={() => {}} no CTA de vídeo; existe hook useVideoPremiado em admob.ts, não conectado nesse…'
+  modulos:
+  - plus
+  temas:
+  - integracao
+  - personalizacao
+  - design-system
+  - monetizacao
+  - planos-limites
+  - operacao
+  problema: IA-100
+  descricao: IA-100 — P1 se recurso ativo — Plus.tsx 116 onPress={() => {}} no CTA de vídeo; existe hook useVideoPremiado em admob.ts, não conectado nesse componente. Ocultar CTA até integrar, testar ganhou/saiu/erro/sem
+    estoque e concessão 24h com persistência. Não cobrar, não prometer benefício inexistente. Ads desativados recomendado inicialmente.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L525 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-100)
+  - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md#L8 (Lote 5C — Posicionamento, ativação, retenção e monetização › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P1
+  frente: T14
+  estado: em análise
+  arquivos:
+  - src/components/eu/Plus.tsx
+  - src/dados/admob.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-101
+  titulo: 'Resolver IA-101: Planos.tsx 50–57 e 68–79 reconsulta perfil imediatamente e 4s depois, fecha e diz Plus ativo baseado no entitlement…'
+  modulos:
+  - plus
+  temas:
+  - integracao
+  - planos-limites
+  - aquisicao
+  - operacao
+  problema: IA-101
+  descricao: IA-101 — P1 investigação — Planos.tsx 50–57 e 68–79 reconsulta perfil imediatamente e 4s depois, fecha e diz Plus ativo baseado no entitlement SDK, enquanto plano da UI lê user_plans (perfil.ts
+    38). Se webhook tardar, benefícios podem continuar bloqueados; não afirmar atraso real. Implementar estado confirmação/pendente, reconsulta com backoff e reconciliação segura pelo servidor, restore,
+    sem liberar pela declaração cliente. Testar webhook atrasado 60s, rede, compra pendente, troca conta, expiração, reembolso e restore.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L530 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-101)
+  - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md#L9 (Lote 5C — Posicionamento, ativação, retenção e monetização › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P1
+  frente: T04
+  estado: em análise
+  arquivos:
+  - src/components/eu/Planos.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-106
+  titulo: 'Resolver IA-106: planos.ts 16–19,24–32,48–63 trava meses anteriores e limita 3 hábitos, 3 recorrências, 60 gastos. planoNoAparelho…'
+  modulos:
+  - plus
+  temas:
+  - integracao
+  - automacao
+  - retencao
+  - monetizacao
+  - planos-limites
+  - experimento
+  - operacao
+  problema: IA-106
+  descricao: IA-106 — P2 hipótese comercial — planos.ts 16–19,24–32,48–63 trava meses anteriores e limita 3 hábitos, 3 recorrências, 60 gastos. planoNoAparelho 122–124 web tudo Plus intencional temporário
+    (IA-008). Plano promete ilimitado mas MAX_ATIVOS 10 (IA-047) e limites técnicos de leitura/dados (IA-039/059/082). Testar retenção e receita por coorte, liberar leitura básica de histórico próprio e
+    integrações essenciais; premium em análises/automação, limites transparentes. Rever comunicação ilimitado com limites reais.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L555 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-106)
+  - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md#L14 (Lote 5C — Posicionamento, ativação, retenção e monetização › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P2
+  frente: T13
+  estado: em análise
+  arquivos:
+  - src/dados/regras/planos.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-P-04
+  titulo: P-04 Monetização
+  modulos:
+  - plus
+  - dinheiro
+  - gamificacao
+  temas:
+  - correcao
+  - concorrentes
+  - integracao
+  - gamificacao
+  - retencao
+  - monetizacao
+  - planos-limites
+  - precos
+  - conversao
+  - operacao
+  descricao: 'anúncio nativo para 15 pessoas rende centavos e piora a primeira impressão no momento em que o app precisa de retenção. O Plus por pessoa cobra duas vezes o casal. O teste de 7 dias fica abaixo
+    da faixa que mais converte (RevenueCat 2026: 17 a 32 dias convertem 42,5%)'
+  fontes:
+  - main:docs/audit/PROPOSTAS.md#L71 (Propostas de consultor independente (seção 15 do pedido) › P-04 · Monetização)
+  origem: Claude (propostas de consultor, PROPOSTAS.md)
+  alternativas:
+    conservadora: manter, corrigir os textos (F-007) e tirar o anúncio do alto do Hoje
+    evolutiva: '**Plus da casa** (um paga, todos usam; Cozi Gold e AnyList por casa), anual em destaque, teste de 14 dias, **sem anúncios no lançamento**; anúncios voltam só se a base passar de alguns milhares
+      de ativos e com medição de retenção ao lado'
+    disruptiva: '**grátis para a casa até 2 pessoas; pago a partir da 3ª pessoa ou de recursos de família** (dependentes, dividir contas entre muitos). Monetiza exatamente onde o app entrega mais valor
+      (repúblicas e famílias) e deixa o casal entrar sem barreira'
+  recomendacao: evolutiva
+  contraria: Plus por pessoa (decisão de monetização), "Anúncios do Grátis" (Gus, 01/11), teste de 7 dias (`PLAN_TRIAL`), web liberada (F-008)
+  beneficio: preço justo percebido, uma venda cobre a casa, primeira impressão sem anúncio
+  riscos: receita menor por casa; compensar com o anual. A disruptiva pode deixar casais sem nunca pagar
+  diretriz_atual: Plus por pessoa (R$ 14,90/mês, R$ 119,90/ano, 7 dias grátis), anúncios no alto de cada seção para o Grátis, web liberada, moedas e benefícios só no Plus
+  estado: em análise
+  nota_estado: 'Recomendação de IA: não é decisão. A revisão independente (FINAL-REPORT do ChatGPT) concorda, discorda ou pede teste; ver parecer_independente.'
+  parecer_independente: Concordar em reduzir fricção e adiar ads; discordar de Casa como único plano inicial — testar individual e demanda Casa, elegibilidade real, preço atual hipótese
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - impacto
+  - esforco
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-P-11
+  titulo: P-11 Plataforma
+  modulos:
+  - plus
+  - plataforma
+  - dinheiro
+  temas:
+  - correcao
+  - integracao
+  - monetizacao
+  - planos-limites
+  - operacao
+  descricao: está certo; o risco é a web ser tratada como "a mesma coisa" e diferenças (Plus liberado, sem anúncios, sem push nativo) confundirem. Merge na `main` publicando direto em produção, sem ambiente
+    de teste, deixou F-001 três semanas no ar
+  fontes:
+  - main:docs/audit/PROPOSTAS.md#L151 (Propostas de consultor independente (seção 15 do pedido) › P-11 · Plataforma)
+  origem: Claude (propostas de consultor, PROPOSTAS.md)
+  alternativas:
+    evolutiva: ambiente de prévia (Cloudflare preview por PR) e publicação na produção por etiqueta, não por merge; o plano igual em todos os aparelhos
+  contraria: '"Merge na main publica direto" (01/11)'
+  beneficio: 'menos quebra em produção. **Riscos**: um passo a mais para publicar'
+  riscos: um passo a mais para publicar
+  diretriz_atual: um código Expo para web, iPhone e Android; web publicada direto da `main`
+  estado: em análise
+  nota_estado: 'Recomendação de IA: não é decisão. A revisão independente (FINAL-REPORT do ChatGPT) concorda, discorda ou pede teste; ver parecer_independente.'
+  parecer_independente: Concordar — staging isolado, CI, gates, observabilidade, rollback; iOS primeiro
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - impacto
+  - esforco
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-PRELAUNCH-002
+  titulo: '- Adiar anúncios e moedas, verificar que rota/flag/servidor realmente impedem ativação e ajustar ficha; SDK…'
+  modulos:
+  - plus
+  - habitos.treino
+  - gamificacao
+  temas:
+  - aprimorar
+  - integracao
+  - navegacao
+  - gamificacao
+  - ativacao-onboarding
+  - monetizacao
+  - planos-limites
+  - operacao
+  descricao: '- Adiar anúncios e moedas, verificar que rota/flag/servidor realmente impedem ativação e ajustar ficha; SDK presente continua exigindo declarações corretas. Plus pode ficar indisponível temporariamente
+    somente se não houver venda enganosa, se entitlements existentes forem preservados e se todas as regras Apple aplicáveis forem cumpridas. Não assumir que desligar flag remove SDK ou resolve privacy.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/PRE-LAUNCH.md#L18 (PRE-LAUNCH — gate de liberação iOS › Decisão e mitigação)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-PRELAUNCH-004
+  titulo: Apple Review Guidelines https://developer.apple.com/app-store/review/guidelines/ ; exclusão…
+  modulos:
+  - plus
+  - auth
+  - plataforma
+  temas:
+  - integracao
+  - design-system
+  - seguranca-privacidade
+  - operacao
+  descricao: Apple Review Guidelines https://developer.apple.com/app-store/review/guidelines/ ; exclusão https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion ; TN3194 https://developer.apple.com/documentation/technotes/tn3194-handling-account-deletions-and-revoking-tokens-for-sign-in-with-apple
+    ; review https://developer.apple.com/help/app-review/before-submitting-for-review/complete-review/ ; RevenueCat https://www.revenuecat.com/docs/subscription-guidance/subscription-offers/ios-subscription-offers
+    e https://www.revenuecat.com/docs/guides/testing-guide/use-cases . Não são parecer jurídico nem garantia de aprovação.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/PRE-LAUNCH.md#L22 (PRE-LAUNCH — gate de liberação iOS › Fontes oficiais rechecadas)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-ROAD-R14
+  titulo: 'Pacote R14 (gate futuro): anúncios/rewarded/coins (T12/T14), parceria, plano Casa se demanda'
+  modulos:
+  - plus
+  - dinheiro
+  - casa
+  temas:
+  - integracao
+  - monetizacao
+  - planos-limites
+  - arquitetura
+  - seguranca-privacidade
+  - operacao
+  descricao: gate futuro · anúncios/rewarded/coins (T12/T14), parceria, plano Casa se demanda · R6/R11 e jurídico/economia · G · sem ativar até custo, consentimento, contratos, ledger/expiração/idempotência
+    e oferta comprovados
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ROADMAP.md#L21 (ROADMAP — execução consolidada e dependências › Ordem e critérios)
+  origem: ChatGPT (auditoria independente)
+  estado: planejada
+  motivo_estado: Pacote do roadmap de estabilização proposto pelas auditorias; execução depende de autorização do proprietário.
+  pacote: R14
+  aceitacao: sem ativar até custo, consentimento, contratos, ledger/expiração/idempotência e oferta comprovados
+  dependencias: R6/R11 e jurídico/economia
+  esforco: G
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - riscos
+  - prioridade_sugerida

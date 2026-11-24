@@ -1,0 +1,680 @@
+# Oportunidades de evolução — módulo principal: operacao. GERADO por scripts/contexto/importacao/auditorias.py a partir das auditorias.
+# Nada aqui está aprovado nem implementado só por estar listado. Curadoria (estado, aprovação, prioridade) em docs/evolution/curadoria.yaml.
+oportunidades:
+- id: EVO-BACKENDR0R-002
+  titulo: O snapshot histórico contém `account`, `agenda`, `backup`, `filmes`, `nfce`, `push` e `revenuecat`. A…
+  modulos:
+  - operacao
+  - agenda
+  - compras
+  temas:
+  - aprofundar
+  - integracao
+  - navegacao
+  - retencao
+  - importacao-exportacao
+  - seguranca-privacidade
+  - operacao
+  descricao: O snapshot histórico contém `account`, `agenda`, `backup`, `filmes`, `nfce`, `push` e `revenuecat`. A presença das funções comprova fonte disponível, não paridade da versão implantada das funções,
+    seus imports, configuração JWT, segredos, jobs ou destinos externos. As fontes históricas devem ser tratadas como referência durante a reconciliação. [Funções históricas](https://github.com/Marcel-Assis/casa-em-dia/tree/38d717dfe17a6a865cf18729d5e0c4bf1069fb91/supabase/functions)
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/BACKEND-R0-R1.md#L24 (Homya — referência de backend e ambiente descartável › Onde o histórico diverge do contrato do app)
+  origem: Codex (validação executável)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-BACKENDR0R-003
+  titulo: 1. **Recuperar a fonte autoritativa.** Solicitar os SQL posteriores à migração e um catálogo somente de…
+  modulos:
+  - operacao
+  - design-system
+  temas:
+  - integracao
+  - seguranca-privacidade
+  - operacao
+  descricao: 1. Recuperar a fonte autoritativa. Solicitar os SQL posteriores à migração e um catálogo somente de schema aprovado pelo titular, sem linhas, segredos ou URLs operacionais sensíveis. Obter
+    as versões de edge functions e metadados de releases/deploys por via autorizada. Preservar SHA de origem e correspondência das versões no inventário.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/BACKEND-R0-R1.md#L28 (Homya — referência de backend e ambiente descartável › Estratégia proposta para homya-app)
+  origem: Codex (validação executável)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-BACKENDR0R-004
+  titulo: 2. **Versionar num PR próprio.** Consolidar `supabase/migrations/`, `functions/`, `tests/`, configuração…
+  modulos:
+  - operacao
+  - dinheiro
+  - projetos
+  temas:
+  - integracao
+  - automacao
+  - navegacao
+  - arquitetura
+  - operacao
+  descricao: 2. Versionar num PR próprio. Consolidar `supabase/migrations/`, `functions/`, `tests/`, configuração local e um seed estritamente sintético no `homya-app`. Preferir histórico mais deltas originais
+    recuperados. Se houver lacunas irrecuperáveis, propor baseline reconciliado para instalações novas, com proveniência e verificação do diff. Adoção por projetos existentes requer decisão separada sobre
+    seu ledger de migrações. Gerar tipos automaticamente do banco descartável e conferir a diferença com os tipos atuais.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/BACKEND-R0-R1.md#L29 (Homya — referência de backend e ambiente descartável › Estratégia proposta para homya-app)
+  origem: Codex (validação executável)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-BACKENDR0R-005
+  titulo: 3. **Manter duas camadas de teste.** Fixar versão de PostgreSQL/Supabase e imagens em CI. A camada rápida…
+  modulos:
+  - operacao
+  - dinheiro
+  - projetos
+  temas:
+  - integracao
+  - navegacao
+  - importacao-exportacao
+  - seguranca-privacidade
+  - operacao
+  descricao: 3. Manter duas camadas de teste. Fixar versão de PostgreSQL/Supabase e imagens em CI. A camada rápida repete o replay SQL. A camada de integração sobe Supabase local isolado com projeto de
+    nome novo, Auth por contas fictícias, capturador local de e-mail, seeds e Storage locais e dublês para push, backup, NFC-e e RevenueCat. Desabilitar jobs externos e manter a saída de rede bloqueada
+    durante os testes. Guardar apenas os nomes de segredos requeridos.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/BACKEND-R0-R1.md#L30 (Homya — referência de backend e ambiente descartável › Estratégia proposta para homya-app)
+  origem: Codex (validação executável)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CODEXHANDO-002
+  titulo: '- Sem segredos de produção, login real, chamadas de escrita a serviços reais, deploy, envio Sentry de…'
+  modulos:
+  - operacao
+  - plus
+  - auth
+  temas:
+  - integracao
+  - monetizacao
+  - seguranca-privacidade
+  - operacao
+  descricao: '- Sem segredos de produção, login real, chamadas de escrita a serviços reais, deploy, envio Sentry de sourcemaps, assinatura real ou mudança de flags de produção. Identifique env/config antes
+    de executar. Backend local descartável ou staging dedicado apenas se acesso confirmado; se faltar migração/versão, marque bloqueado. Não usar credenciais da produção para "ver se funciona".'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/CODEX-HANDOFF.md#L7 (CODEX-HANDOFF — validação independente em ambiente executável › Ambiente e segurança)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CODEXREVIE-001
+  titulo: Verificado que repositório Marcel-Assis/casa-em-dia possui supabase/functions/account/index.ts (blob…
+  modulos:
+  - operacao
+  - design-system
+  - sync
+  temas:
+  - integracao
+  - navegacao
+  - planos-limites
+  - aquisicao
+  - arquitetura
+  - experimento
+  - operacao
+  descricao: Verificado que repositório Marcel-Assis/casa-em-dia possui supabase/functions/account/index.ts (blob c0f07880e385bf464e8e3a23da8f85a5b5918bde), supabase/migrations/20261004000000_base.sql,
+    20261012000200_v97_casa_do_aparelho_e_fila.sql, 20261015140000_v117_nota_codigo.sql, 20261101000000_v165_limites_de_abuso.sql e supabase/tests/regras.sql, por leitura/busca do conector. Candidato a
+    backend compartilhado, NÃO confirmação de que corresponde ao deploy ou versão da aplicação. Executor deve fixar SHA, comparar schema e funções com tipos do app, verificar migrações completas e executar
+    em instância local descartável sem produção, caso acesso e runtime permitam. Se divergência ou indisponibilidade, manter bloqueado.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/CODEX-REVIEW.md#L6 (CODEX-REVIEW — revisão da validação e próxima execução › Desbloqueio de backend)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-FINALREPOR-013
+  titulo: '3. Integração: regra de registro único não exige event bus ou microserviços. FKs por domínio, transações…'
+  modulos:
+  - operacao
+  temas:
+  - integracao
+  - automacao
+  - arquitetura
+  descricao: '3. Integração: regra de registro único não exige event bus ou microserviços. FKs por domínio, transações Postgres, snapshots apenas onde necessários, migração gradual com backfill verificável.
+    Evitar transformar 32 relações em 32 automatizações obrigatórias.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/FINAL-REPORT.md#L26 (FINAL-REPORT — parecer documental e revisão adversarial › Contestação das próprias recomendações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-OPERACAOCI-001
+  titulo: 24/11/2026. Revisão do aplicativo `35ebd247863ca21dfb2acd26e37479aede6a43ea`. O trabalho desta etapa é…
+  modulos:
+  - operacao
+  - projetos
+  - sync
+  temas:
+  - integracao
+  - navegacao
+  - arquitetura
+  - operacao
+  descricao: 24/11/2026. Revisão do aplicativo `35ebd247863ca21dfb2acd26e37479aede6a43ea`. O trabalho desta etapa é documental. A configuração ativa do Cloudflare, o ledger do Supabase e as regras do GitHub
+    ainda precisam ser confirmados por seus titulares. Nenhuma publicação de aplicativo, migração de produção, alteração de integração ou merge foi executado.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L3 (Operação técnica e publicação do Homya)
+  origem: Codex (validação executável)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-OPERACAOCI-006
+  titulo: Configure **Settings → Rules → Rulesets** ou **Branches → Branch protection rules**, conforme o plano do…
+  modulos:
+  - operacao
+  - habitos
+  - dinheiro
+  temas:
+  - concorrentes
+  - integracao
+  - automacao
+  - interface
+  - design-system
+  - precos
+  - arquitetura
+  - seguranca-privacidade
+  - operacao
+  descricao: Configure Settings → Rules → Rulesets ou Branches → Branch protection rules, conforme o plano do repositório. Alvo `main`, exigir PR, uma aprovação independente, status obrigatório da CI com
+    nome estável, revisão de mudanças novas, bloquear force push e exclusão e manter o agente fora de bypass. Proteja workflows, configurações de deploy e migrações com revisão de responsáveis, conforme
+    recursos do plano. Mantenha merge manual/autorizado até aprovar uma política específica de automerge ou fila. Depois, permita que GitHub conclua automaticamente um PR já autorizado quando todos os gates
+    passarem. Para o hotfix existente, há também um caminho de revisão pela interface. [Comparação IA-001/F-001](https://github.com/Marcel-Assis/homya-app/compare/main...fix/ia-001-compras-sem-preco?expand=1)
+    · [Permissões de…
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L25 (Operação técnica e publicação do Homya › 1. GitHub e diagnóstico do 403 › Ações do titular no Codex e GitHub)
+  origem: Codex (validação executável)
+  estado: em análise
+  relacionadas:
+  - EVO-F-001
+  - EVO-IA-001
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-OPERACAOCI-007
+  titulo: '**Confirmação inicial do titular.** Entre em **Cloudflare → Workers & Pages → homya-app → Settings →…'
+  modulos:
+  - operacao
+  - habitos.leitura
+  - tarefas
+  temas:
+  - integracao
+  - automacao
+  - seguranca-privacidade
+  - operacao
+  descricao: Confirmação inicial do titular. Entre em Cloudflare → Workers & Pages → homya-app → Settings → Builds, veja repositório, conta, diretório raiz, production branch, comandos de build/deploy/preview,
+    filtros de branches e último build. Em Deployments registre versão e SHA do último deploy em cada ambiente. Em Settings → Domains & Routes, confira qual Worker atende `homya.app`. Em Variables and secrets
+    e no ambiente de build, registre apenas nomes e onde estão configurados. Confirme também GitHub → Settings → Applications → Installed GitHub Apps → Cloudflare → Configure, com acesso só ao repositório.
+    Compartilhe uma captura redigida ou esses valores não sensíveis. Se conceder leitura em vez da captura, restrinja ao recurso e à conta necessários para consultar configuração e builds. Os arquivos versionados
+    não provam que a conexão ou o deploy automático estejam ativos. [Configuração do…
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L31 (Operação técnica e publicação do Homya › 2. Cloudflare, integração e escolha do publicador)
+  origem: Codex (validação executável)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-OPERACAOCI-008
+  titulo: É possível de duas formas. Workers Builds nativo pode aceitar `main` como branch de produção e promover…
+  modulos:
+  - operacao
+  - notificacoes
+  - privacidade
+  temas:
+  - integracao
+  - automacao
+  - operacao
+  descricao: É possível de duas formas. Workers Builds nativo pode aceitar `main` como branch de produção e promover automaticamente com `wrangler deploy`. O modo `wrangler versions upload` gera uma versão
+    e URL sem promover tráfego. A proposta para o Homya é usar GitHub Actions como único publicador de produção, encadeando testes e deploy para o mesmo SHA. Um push em `main` executa CI, gera o artefato
+    de produção com configuração protegida e só pode promover após os gates e a política de autorização. Separe o build que lê o código do job com a credencial de deploy. O segundo consome apenas o artefato
+    dessa execução e aciona a configuração Wrangler revisada. Registre SHA, hash do artefato, versão Cloudflare, destino e execução GitHub. Serialize deploys por ambiente, revalide o SHA da `main` antes
+    da promoção e evite cancelar um rollout iniciado.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L35 (Operação técnica e publicação do Homya › 2. Cloudflare, integração e escolha do publicador › Publicação após merge)
+  origem: Codex (validação executável)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-OPERACAOCI-009
+  titulo: 3. Depois de ensaiar smoke, atualização PWA e rollback em staging, o titular pode autorizar uma política…
+  modulos:
+  - operacao
+  - tarefas
+  - privacidade
+  temas:
+  - correcao
+  - integracao
+  - automacao
+  - operacao
+  descricao: 3. Depois de ensaiar smoke, atualização PWA e rollback em staging, o titular pode autorizar uma política recorrente na qual merge elegível em `main` autoriza deploy automático. Antes dessa
+    autorização, cada release depende de aprovação explícita. Falhas de teste, verificação de destino ou smoke interrompem a promoção ou acionam o procedimento de recuperação autorizado. [Builds, versões
+    e promoção](https://developers.cloudflare.com/workers/ci-cd/builds/)
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L39 (Operação técnica e publicação do Homya › 2. Cloudflare, integração e escolha do publicador › Publicação após merge)
+  origem: Codex (validação executável)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-OPERACAOCI-011
+  titulo: No Cloudflare, o titular cria/seleciona o Worker de staging e configura o hostname, a integração e as…
+  modulos:
+  - operacao
+  - observabilidade
+  - projetos
+  temas:
+  - integracao
+  - navegacao
+  - operacao
+  descricao: No Cloudflare, o titular cria/seleciona o Worker de staging e configura o hostname, a integração e as permissões. Em Settings → Builds desse Worker, define raiz, branch e comandos e configura
+    as variáveis de build de preview/staging. Para previews nativos, configura Previews Base e os valores de build separadamente. `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_ANON_KEY` ficam embutidas
+    no bundle e no painel. Use somente chaves públicas do projeto de teste e valide o destino do bundle antes da publicação. Ajuste redirects do Supabase Auth, Turnstile e OAuth apenas para os domínios
+    de teste pretendidos, além de e-mail, push, Sentry e webhooks de teste. Evite que regras genéricas de redirect ou serviço atinjam produção. [Workers Environments](https://developers.cloudflare.com/workers/ci-cd/builds/advanced-setups/)
+    ·…
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L49 (Operação técnica e publicação do Homya › 3. Preview e staging)
+  origem: Codex (validação executável)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-OPERACAOCI-012
+  titulo: '- **Supabase.** CI local usa credenciais descartáveis geradas pelo stack local. Para staging remoto, o…'
+  modulos:
+  - operacao
+  - projetos
+  - dinheiro
+  temas:
+  - integracao
+  - navegacao
+  - design-system
+  - seguranca-privacidade
+  - operacao
+  descricao: '- Supabase. CI local usa credenciais descartáveis geradas pelo stack local. Para staging remoto, o titular cria projeto separado e configura Auth, providers e integrações de teste. Use credencial
+    de migração restrita a esse destino e armazenada em secret do job autorizado, com rotação. O agente não precisa de token de administração da organização nem de conexão ao banco de produção para o trabalho
+    atual. [Tokens do Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/#api-token)'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L55 (Operação técnica e publicação do Homya › 3. Preview e staging › Credenciais de publicação)
+  origem: Codex (validação executável)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-OPERACAOCI-015
+  titulo: 2. Criar PR do backend com `supabase/migrations`, `supabase/functions`, testes SQL, seeds fictícias,…
+  modulos:
+  - operacao
+  - projetos
+  - dinheiro
+  temas:
+  - nova-funcionalidade
+  - integracao
+  - navegacao
+  - arquitetura
+  - operacao
+  descricao: 2. Criar PR do backend com `supabase/migrations`, `supabase/functions`, testes SQL, seeds fictícias, configuração local e documentação de proveniência. Preferir recuperar deltas originais e
+    seus IDs. Se estiverem irrecuperáveis, propor baseline reconciliado só para instalações novas, com manifesto de equivalência e plano separado para ledger de projetos existentes. Não preencher a lacuna
+    com SQL inferido só dos tipos.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L83 (Operação técnica e publicação do Homya › 5. Backend versionado e reconciliação)
+  origem: Codex (validação executável)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-OPERACAOCI-016
+  titulo: 4. Executar as regras históricas e testes de contrato no stack Supabase efêmero com contas fictícias de mesma…
+  modulos:
+  - operacao
+  - sync
+  - casa
+  temas:
+  - integracao
+  - navegacao
+  - importacao-exportacao
+  - seguranca-privacidade
+  - operacao
+  descricao: 4. Executar as regras históricas e testes de contrato no stack Supabase efêmero com contas fictícias de mesma casa, casa distinta, dependente e revogado. Cobrir leitura/escrita, RPC, Realtime
+    e Storage com respostas esperadas. Simular serviços externos. Exigir esses checks para mudanças de backend. Publicação de migrações é pipeline separado, com autorização, backups e estratégia compatível
+    com rollback do app.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L85 (Operação técnica e publicação do Homya › 5. Backend versionado e reconciliação)
+  origem: Codex (validação executável)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-OPERACAOCI-017
+  titulo: '- **Antes da promoção**, registrar versão ativa conhecida como boa e manter artefato testado. Verificar host,…'
+  modulos:
+  - operacao
+  - habitos
+  - sync
+  temas:
+  - integracao
+  - navegacao
+  - operacao
+  descricao: '- Antes da promoção, registrar versão ativa conhecida como boa e manter artefato testado. Verificar host, SHA, destino Supabase, ausência de source maps e artefato íntegro. Preparar `version.json`
+    com SHA para diagnóstico e validar sua resposta JSON, pois o fallback SPA pode retornar HTML com HTTP 200.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L89 (Operação técnica e publicação do Homya › 6. Pós-deploy, rollback e autorização)
+  origem: Codex (validação executável)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-OPERACAOCI-020
+  titulo: '- **Caches e dados.** `public/sw.js` mantém HTML anterior durante revalidação, e chunks com hash podem faltar…'
+  modulos:
+  - operacao
+  - dinheiro
+  - busca
+  temas:
+  - nova-funcionalidade
+  - integracao
+  - navegacao
+  - psicologia
+  - retencao
+  - arquitetura
+  - operacao
+  descricao: '- Caches e dados. `public/sw.js` mantém HTML anterior durante revalidação, e chunks com hash podem faltar em abas abertas após deploy/rollback. Ensaiar bundle anterior/novo e retenção de assets
+    em staging, verificando comportamento de clientes existentes. Rollback do Worker não restaura Supabase ou recursos externos. Mudanças de banco devem ser compatíveis com a versão anterior durante a janela
+    de rollback, com expansão/contração em releases separados. Snapshot/recuperação de dados e reversão de banco exigem autorização própria. [Rollback do Worker](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/)
+    · [Versões de assets](https://developers.cloudflare.com/workers/versions-and-deployments/version-skew/)'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L92 (Operação técnica e publicação do Homya › 6. Pós-deploy, rollback e autorização)
+  origem: Codex (validação executável)
+  estado: em análise
+  arquivos:
+  - public/sw.js
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-OPERACAOCI-023
+  titulo: Antes de publicar staging
+  modulos:
+  - operacao
+  - personalizacao
+  - busca
+  temas:
+  - integracao
+  - navegacao
+  - design-system
+  - ativacao-onboarding
+  - seguranca-privacidade
+  - operacao
+  descricao: '| Antes de publicar staging | Criar/dedicar Worker e Supabase de teste, configurar destinos e tokens separados e autorizar o primeiro deploy de teste. | Configurar previews, testar integração
+    e ensaiar release/rollback sem dados reais. |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L100 (Operação técnica e publicação do Homya › Ordem proposta e dependências do titular)
+  origem: Codex (validação executável)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-OPERACAOCI-025
+  titulo: Antes de ativar produção
+  modulos:
+  - operacao
+  - personalizacao
+  - privacidade
+  temas:
+  - integracao
+  - automacao
+  - operacao
+  descricao: '| Antes de ativar produção | Autorizar troca de publicador, ambientes, política de merge/deploy e critérios de rollback. | Usar um único pipeline auditável, automatizar verificações e promover
+    apenas conforme a autorização. |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L102 (Operação técnica e publicação do Homya › Ordem proposta e dependências do titular)
+  origem: Codex (validação executável)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-PROGRESS-015
+  titulo: '- [CODEX-REVIEW](CODEX-REVIEW.md): conferida branch audit/independent-validation (main idêntica, alterações…'
+  modulos:
+  - operacao
+  - hoje
+  - compras
+  temas:
+  - integracao
+  - navegacao
+  - ativacao-onboarding
+  - operacao
+  descricao: '- [CODEX-REVIEW](CODEX-REVIEW.md): conferida branch audit/independent-validation (main idêntica, alterações documentais/testes isolados); 936 baseline, 10 regressões, IA-065 refutado, 67 rotas/93
+    janelas reconciliadas, NO-GO. Backend candidato localizado em casa-em-dia, equivalência não verificada. Recomendar primeiro hotfix IA-001/F-001 em PR pequeno após autorização, sem merge/deploy; R0/R1
+    backend em paralelo, depois R2. Nenhuma alteração funcional nesta revisão.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md#L97 (Lote 0 — diagnóstico inicial e gates iOS › Checkpoint — revisão da validação Codex (2026-11-24))
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  relacionadas:
+  - EVO-F-001
+  - EVO-IA-001
+  - EVO-IA-065
+  - R0
+  - R1
+  - R2
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-ROAD-R0
+  titulo: 'Pacote R0 (preparação): checkout base, inventário, fixtures, CI, ambiente backend descartável, logs/sanitização (T15,…'
+  modulos:
+  - operacao
+  temas:
+  - integracao
+  - conversao
+  - operacao
+  descricao: preparação · checkout base, inventário, fixtures, CI, ambiente backend descartável, logs/sanitização (T15, F-012/039) · — · M · manifesto, baseline real dos testes, dados fictícios e versão
+    do backend documentados
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ROADMAP.md#L7 (ROADMAP — execução consolidada e dependências › Ordem e critérios)
+  origem: ChatGPT (auditoria independente)
+  estado: planejada
+  motivo_estado: Pacote do roadmap de estabilização proposto pelas auditorias; execução depende de autorização do proprietário.
+  pacote: R0
+  aceitacao: manifesto, baseline real dos testes, dados fictícios e versão do backend documentados
+  dependencias: —
+  esforco: M
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - riscos
+  - prioridade_sugerida
+- id: EVO-VRELEASEGAT-002
+  titulo: R0
+  modulos:
+  - operacao
+  - dinheiro
+  - personalizacao
+  temas:
+  - nova-funcionalidade
+  - integracao
+  - operacao
+  descricao: '| R0 | Fixtures, build identificado, backend descartável e CI | Lacunas F-039, F-012 e G0. Acrescentar cenários sem rede, versão de banco e logs sanitizados. |'
+  fontes:
+  - audit/independent-validation:docs/independent-audit/RELEASE-GATES.md#L24 (Gates de liberação iOS › PRs sugeridos, na ordem das dependências)
+  origem: Codex (validação executável)
+  estado: em análise
+  relacionadas:
+  - EVO-F-012
+  - EVO-F-039
+  - G0
+  - R0
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-VVALIDATION-001
+  titulo: Linux x86_64, Node 22.23.5, npm 11.19.1, Expo 58.0.17, RN 0.88.0, Jest 29.7.0, Playwright 1.63.0 e Chromium…
+  modulos:
+  - operacao
+  - compras
+  - onboarding
+  temas:
+  - integracao
+  - navegacao
+  - ativacao-onboarding
+  - conversao
+  - importacao-exportacao
+  - operacao
+  descricao: Linux x86_64, Node 22.23.5, npm 11.19.1, Expo 58.0.17, RN 0.88.0, Jest 29.7.0, Playwright 1.63.0 e Chromium de sistema 156.0.8078.79. As dependências vieram do `npm ci` do onboarding deste
+    checkout, com o mesmo lockfile. Esta rodada reutilizou a instalação e registrou o SHA-256 do lockfile. O checkout só tinha `.env.example`. As variáveis de Supabase e Sentry estavam ausentes. A exportação
+    injetou a fixture fictícia da CI como valores de build, desabilitou dotenv e usou saída temporária. Os testes de navegador permitiram apenas HTTP local, bloquearam WebSockets e service workers. Sem
+    login real, upload de mapas, deploy ou compra.
+  fontes:
+  - audit/independent-validation:docs/independent-audit/VALIDATION-RUN.md#L5 (Execução da validação independente)
+  origem: Codex (validação executável)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida

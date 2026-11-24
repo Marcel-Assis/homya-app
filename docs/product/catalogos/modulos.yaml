@@ -174,3 +174,24 @@ modulos:
     doc: docs/product/manutencao.md
     termos: [script, ferramenta, índice, contexto, build]
     padroes: [scripts/**, plugins/**]
+  # Áreas transversais: não são donas de pastas (sem padrões), mas recebem problemas e oportunidades das auditorias.
+  - id: operacao
+    nome: Operação (CI, deploy, lojas, backend)
+    doc: docs/product/infraestrutura.md
+    termos: [ci, deploy, cloudflare, workers, eas, testflight, play, loja, lojas, release, migração, supabase, backup, rollback]
+    padroes: [.github/**, app.json, eas.json, wrangler.jsonc, package.json]
+  - id: privacidade
+    nome: Privacidade, segurança e conta
+    doc: docs/product/permissoes-privacidade.md
+    termos: [privacidade, lgpd, dados pessoais, excluir conta, exportar dados, segurança, rls, permissão, quem vê]
+    padroes: []
+  - id: plataforma
+    nome: Plataformas (iOS, Android, web)
+    doc: docs/product/plataformas.md
+    termos: [ios, android, web, pwa, iphone, aparelho, celular, navegador]
+    padroes: []
+  - id: transversal
+    nome: Transversal (vários módulos)
+    doc: docs/product/arquitetura.md
+    termos: [arquitetura, integração, sync, dados, acoplamento, monólito]
+    padroes: []

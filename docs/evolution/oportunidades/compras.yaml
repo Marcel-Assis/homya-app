@@ -1,0 +1,1560 @@
+# Oportunidades de evolução — módulo principal: compras. GERADO por scripts/contexto/importacao/auditorias.py a partir das auditorias.
+# Nada aqui está aprovado nem implementado só por estar listado. Curadoria (estado, aprovação, prioridade) em docs/evolution/curadoria.yaml.
+oportunidades:
+- id: EVO-01BCOBERTU-002
+  titulo: '- IA-018: mapa com Frango {preco:20,qtd:''1 kg''}, lista 3 kg; previsao retorna total 20, esperado proporcional…'
+  modulos:
+  - compras
+  - habitos.leitura
+  - design-system
+  temas:
+  - correcao
+  - integracao
+  - precos
+  - operacao
+  descricao: '- IA-018: mapa com Frango {preco:20,qtd:''1 kg''}, lista 3 kg; previsao retorna total 20, esperado proporcional 60.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01B-cobertura-integridade.md#L27 (Lote 1B — páginas profundas, integridade e benchmark de fluxos › Evidência sintética (executada em JS isolado, reproduz
+    lógica de trechos, não suíte))
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  relacionadas:
+  - EVO-IA-018
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-01BCOBERTU-005
+  titulo: Importar ou começar vazio → escolher módulos (sem cadastro repetido) → registrar comida sem planejamento…
+  modulos:
+  - compras
+  - dinheiro
+  - perfil
+  temas:
+  - correcao
+  - aprofundar
+  - planilhas
+  - integracao
+  - personalizacao
+  - retencao
+  - monetizacao
+  - planos-limites
+  - precos
+  - importacao-exportacao
+  - seguranca-privacidade
+  - operacao
+  descricao: 'Importar ou começar vazio → escolher módulos (sem cadastro repetido) → registrar comida sem planejamento obrigatório → reutilizar receitas com porções → gerar lista com quantidades ajustadas,
+    estoque opcional → planejar compra com preço datado → efetuar compra por item/total/nota → vincular conta e bolso sem duplicação → reconciliar fatura/transferência → resumo previsto x realizado, histórico
+    nutricional preservado. Mostrar dados particulares apenas a titular; permitir exportação e controle de compartilhamento. Prioridades: antes da loja corrigir integridade e privacidade (IA-009/012/015/016–020/022
+    conforme validação), não atrasar por paridade total; primeiras versões: diário livre, receitas/favoritos e cópia, revisão de lista, importação/exportação, contas e conciliação; posterior: estoque avançado,
+    cenários, Open Finance. Plus: análises e automações avançadas após primeira…'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01B-cobertura-integridade.md#L37 (Lote 1B — páginas profundas, integridade e benchmark de fluxos › Jornada integrada de substituição de planilhas)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  relacionadas:
+  - EVO-IA-009
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-01COMPRASD-001
+  titulo: Lista rápida, colagem, quantidades, seções, compartilhamento
+  modulos:
+  - compras
+  - dinheiro
+  - habitos.dieta
+  temas:
+  - aprofundar
+  - concorrentes
+  - integracao
+  - interface
+  - operacao
+  descricao: '| Lista rápida, colagem, quantidades, seções, compartilhamento | C compras.ts/ compras.tsx | Bring!, AnyList, Listonic; preservar baixa fricção e revisar compartilhamento sem conta | P2 |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01-compras-dieta-dinheiro.md#L13 (Lote 1A — Compras, Dieta e Dinheiro (primeira passagem estática e competitiva) › 2. Matriz de capacidades e paridade)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  concorrentes:
+  - anylist
+  - bring
+  - listonic
+  prioridade_sugerida: P2
+  arquivos:
+  - src/app/(abas)/compras.tsx
+  tipo: paridade-competitiva
+  situacao_no_homya: C compras.ts/ compras.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-01COMPRASD-002
+  titulo: Sugestões frequentes, repetição, estoque qualitativo
+  modulos:
+  - compras
+  - habitos.dieta
+  - dinheiro
+  temas:
+  - aprofundar
+  - concorrentes
+  - integracao
+  - interface
+  - operacao
+  descricao: '| Sugestões frequentes, repetição, estoque qualitativo | C compras.ts 385–503 | Listonic e AnyList; estoque quantitativo opcional, validade e reposição | P2 |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01-compras-dieta-dinheiro.md#L14 (Lote 1A — Compras, Dieta e Dinheiro (primeira passagem estática e competitiva) › 2. Matriz de capacidades e paridade)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  concorrentes:
+  - anylist
+  - listonic
+  prioridade_sugerida: P2
+  tipo: paridade-competitiva
+  situacao_no_homya: C compras.ts 385–503
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-01COMPRASD-003
+  titulo: Modo mercado e carrinho, verba
+  modulos:
+  - compras
+  - dinheiro
+  - habitos.dieta
+  temas:
+  - aprofundar
+  - concorrentes
+  - integracao
+  - interface
+  - precos
+  - operacao
+  descricao: '| Modo mercado e carrinho, verba | C/P mercado.tsx | AnyList preço/total; distinguir estimativa e valor confirmado | P1 IA-010 |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01-compras-dieta-dinheiro.md#L15 (Lote 1A — Compras, Dieta e Dinheiro (primeira passagem estática e competitiva) › 2. Matriz de capacidades e paridade)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  concorrentes:
+  - anylist
+  prioridade_sugerida: P1
+  relacionadas:
+  - EVO-IA-010
+  arquivos:
+  - src/app/(abas)/mercado.tsx
+  tipo: paridade-competitiva
+  situacao_no_homya: C/P mercado.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-01COMPRASD-004
+  titulo: Código de barras e nota fiscal
+  modulos:
+  - compras
+  - habitos.dieta
+  - dinheiro
+  temas:
+  - aprofundar
+  - integracao
+  - navegacao
+  - interface
+  - importacao-exportacao
+  - operacao
+  descricao: '| Código de barras e nota fiscal | C em importações e rotas; execução NV | não confundir scanner de produto com base nutricional; testar QR iOS | P1 teste |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01-compras-dieta-dinheiro.md#L17 (Lote 1A — Compras, Dieta e Dinheiro (primeira passagem estática e competitiva) › 2. Matriz de capacidades e paridade)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  prioridade_sugerida: P1
+  tipo: paridade-competitiva
+  situacao_no_homya: C em importações e rotas; execução NV
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-01COMPRASD-005
+  titulo: Corrigir compra, desconto, repetir, excluir
+  modulos:
+  - compras
+  - habitos.dieta
+  - tarefas
+  temas:
+  - correcao
+  - aprofundar
+  - integracao
+  - interface
+  - operacao
+  descricao: '| Corrigir compra, desconto, repetir, excluir | C UmaCompra.tsx | revisar efeitos financeiros e estoque após correção | P1 teste |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01-compras-dieta-dinheiro.md#L18 (Lote 1A — Compras, Dieta e Dinheiro (primeira passagem estática e competitiva) › 2. Matriz de capacidades e paridade)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  prioridade_sugerida: P1
+  arquivos:
+  - src/components/compras/UmaCompra.tsx
+  tipo: paridade-competitiva
+  situacao_no_homya: C UmaCompra.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-01COMPRASD-010
+  titulo: Alterar/excluir plano
+  modulos:
+  - compras
+  - dinheiro
+  - habitos.dieta
+  temas:
+  - integracao
+  descricao: '| Alterar/excluir plano | revisar diferença, não excluir itens manuais; preservar histórico |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01-compras-dieta-dinheiro.md#L47 (Lote 1A — Compras, Dieta e Dinheiro (primeira passagem estática e competitiva) › 4. Integração proposta — contrato
+    de dados e UX)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-01COMPRASD-011
+  titulo: Corrigir, desconto, excluir, desfazer
+  modulos:
+  - compras
+  - habitos.dieta
+  - dinheiro
+  temas:
+  - correcao
+  - integracao
+  - operacao
+  descricao: '| Corrigir, desconto, excluir, desfazer | total financeiro, histórico e estoque reconciliados; não recalcular consumo passado sem ação explícita |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01-compras-dieta-dinheiro.md#L50 (Lote 1A — Compras, Dieta e Dinheiro (primeira passagem estática e competitiva) › 4. Integração proposta — contrato
+    de dados e UX)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-01COMPRASD-012
+  titulo: Importar nota fiscal
+  modulos:
+  - compras
+  - habitos.dieta
+  - dinheiro
+  temas:
+  - correcao
+  - integracao
+  - importacao-exportacao
+  - operacao
+  descricao: '| Importar nota fiscal | detectar duplicata de chave/recibo, reconciliar com compra existente; testar Sefaz iOS |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01-compras-dieta-dinheiro.md#L51 (Lote 1A — Compras, Dieta e Dinheiro (primeira passagem estática e competitiva) › 4. Integração proposta — contrato
+    de dados e UX)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-01COMPRASD-013
+  titulo: '- Free: lista compartilhada, registro básico nutricional/financeiro, resumo do mês e uma demonstração útil da…'
+  modulos:
+  - compras
+  - dinheiro
+  - habitos.dieta
+  temas:
+  - integracao
+  - personalizacao
+  - retencao
+  - monetizacao
+  - planos-limites
+  - importacao-exportacao
+  - operacao
+  descricao: '- Free: lista compartilhada, registro básico nutricional/financeiro, resumo do mês e uma demonstração útil da integração; não punir erro, não esconder informação necessária para conciliar
+    gastos, dados/exportação básica. Avaliar relaxar limite de 3 hábitos, que pode impedir experimentar dieta+treino+água e integração.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01-compras-dieta-dinheiro.md#L54 (Lote 1A — Compras, Dieta e Dinheiro (primeira passagem estática e competitiva) › 5. Retenção, monetização e experiência)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-01COMPRASD-014
+  titulo: '- Ativação: oferecer importar planilha/lista, primeira compra conciliada, primeiro plano→lista, primeiro…'
+  modulos:
+  - compras
+  - habitos.dieta
+  - dinheiro
+  temas:
+  - planilhas
+  - integracao
+  - psicologia
+  - ativacao-onboarding
+  - retencao
+  - monetizacao
+  - conversao
+  - importacao-exportacao
+  - seguranca-privacidade
+  - experimento
+  - operacao
+  descricao: '- Ativação: oferecer importar planilha/lista, primeira compra conciliada, primeiro plano→lista, primeiro orçamento. Retenção: resumo semanal de planejado x real, valor poupado com comparação
+    verificável, próximo item que falta, próximos vencimentos, sem culpa. A/B testar paywall após valor, não no primeiro registro. Instrumentar eventos sem nomes de alimentos, valores financeiros ou outros
+    dados sensíveis desnecessários; por módulo, D1/D7/D30 de ação significativa, ativação da integração, conversão após uso e cancelamento.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01-compras-dieta-dinheiro.md#L56 (Lote 1A — Compras, Dieta e Dinheiro (primeira passagem estática e competitiva) › 5. Retenção, monetização e experiência)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-05CPOSICIO-003
+  titulo: Compras
+  modulos:
+  - compras
+  - dinheiro
+  - onboarding
+  temas:
+  - nova-funcionalidade
+  - integracao
+  - ativacao-onboarding
+  - retencao
+  - monetizacao
+  - operacao
+  descricao: '| Compras | criar lista real e concluir compra | despesa e histórico atualizam sem recadastro |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md#L22 (Lote 5C — Posicionamento, ativação, retenção e monetização › Ativação e onboarding)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-05CPOSICIO-008
+  titulo: 'App Store Brasil: TickTick mensal R$14,90, anual R$137,90…'
+  modulos:
+  - compras
+  - plus
+  - hoje
+  temas:
+  - concorrentes
+  - integracao
+  - ativacao-onboarding
+  - retencao
+  - monetizacao
+  - planos-limites
+  - precos
+  - conversao
+  - aquisicao
+  - operacao
+  descricao: 'App Store Brasil: TickTick mensal R$14,90, anual R$137,90 https://apps.apple.com/br/app/ticktick-to-do-list-calend%C3%A1rio/id966085870?mt=12&platform=iphone e https://apps.apple.com/br/app/ticktick-to-do-list-calend%C3%A1rio/id626144601
+    ; FamilyWall mensal R$19,90 e anual R$129,90 https://apps.apple.com/br/app/familywall-organizador-familia/id496889629 ; Hevy mensal R$12,90 https://apps.apple.com/br/app/hevy-gym-treino-de-academia/id1458862350
+    ; Todoist Pro Legacy mensal R$24,90 (SKU legado, não preço de entrada atual) https://apps.apple.com/br/app/todoist-to-do-list-calend%C3%A1rio/id585829637?mt=12 . Valores listados, não compra verificada;
+    bundles, promoções e tiers podem divergir. Não usar soma de assinaturas como economia garantida. RevenueCat State of Subscription Apps 2026 https://www.revenuecat.com/state-of-subscription-apps : medianas
+    D35 download→pagante 2,1% freemium e 10,7%…'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md#L34 (Lote 5C — Posicionamento, ativação, retenção e monetização › Benchmarks públicos verificados
+    24/11/2026)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  concorrentes:
+  - familywall
+  - hevy
+  - ticktick
+  - todoist
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-BACKENDR0R-007
+  titulo: '**Decisão R0/R1.** O laboratório SQL histórico é viável e o replay passou. A equivalência com o backend atual…'
+  modulos:
+  - compras
+  - privacidade
+  - operacao
+  temas:
+  - aprofundar
+  - integracao
+  - operacao
+  descricao: Decisão R0/R1. O laboratório SQL histórico é viável e o replay passou. A equivalência com o backend atual e o gate de autorização seguem bloqueados pelo conjunto pós-v165 e pela ausência de
+    uma integração descartável reconciliada. O próximo PR de infraestrutura deve recuperar essas fontes e estabelecer a paridade antes de certificar autorização. IA-065 permanece refutado no fluxo atual.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/BACKEND-R0-R1.md#L33 (Homya — referência de backend e ambiente descartável › Estratégia proposta para homya-app)
+  origem: Codex (validação executável)
+  estado: em análise
+  relacionadas:
+  - EVO-IA-065
+  - R0
+  - R1
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CBENCHMARK-004
+  titulo: S13
+  modulos:
+  - compras
+  - plus
+  - habitos.dieta
+  temas:
+  - nova-funcionalidade
+  - concorrentes
+  - integracao
+  - planos-limites
+  - precos
+  descricao: '| S13 | anylist.com/premium e /features | Complete US$ 9,99/ano individual ou 14,99/ano por casa; grátis: criar e compartilhar listas; Complete: preços com total, lojas e filtros, calendário
+    de refeições, lembrete por local; categorias ajustáveis ao mercado |'
+  fontes:
+  - main:docs/audit/BENCHMARK.md#L23 (Benchmarking › Fontes)
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  concorrentes:
+  - anylist
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CBENCHMARK-016
+  titulo: O Homya é o único da lista que junta a vida pessoal (hábitos, remédios, rotina) com a casa (tarefas, compras,…
+  modulos:
+  - compras
+  - dinheiro
+  - habitos
+  temas:
+  - aprofundar
+  - concorrentes
+  - integracao
+  - gamificacao
+  - precos
+  - operacao
+  descricao: 'O Homya é o único da lista que junta a vida pessoal (hábitos, remédios, rotina) com a casa (tarefas, compras, contas, placar). A força é a integração: a compra do mercado vira gasto e preço;
+    a tarefa da casa conta pontos; a rotina organiza o Hoje. A fragilidade é a profundidade: em cada área há um especialista mais completo (Organizze no dinheiro, Bring! nas compras, Duolingo na sequência).
+    A mensagem de lançamento deve vender a integração ("tudo da sua vida e da casa num lugar só"), não cada função isolada.'
+  fontes:
+  - main:docs/audit/BENCHMARK.md#L95 (Benchmarking › Posicionamento)
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  concorrentes:
+  - bring
+  - duolingo
+  - organizze
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CCOVERAGE-002
+  titulo: '- **Bloqueado**: precisa de algo fora do alcance (compra real, câmera, aparelho físico, e-mail, dado de…'
+  modulos:
+  - compras
+  temas:
+  - integracao
+  - operacao
+  descricao: '- Bloqueado: precisa de algo fora do alcance (compra real, câmera, aparelho físico, e-mail, dado de produção).'
+  fontes:
+  - main:docs/audit/COVERAGE.md#L22 (Matriz de cobertura › Status)
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CODEXREVIE-002
+  titulo: Não esperar por iOS/backend para hotfix isolado IA-001/F-001, que já tem regressão e baixo acoplamento.…
+  modulos:
+  - compras
+  - sync
+  - operacao
+  temas:
+  - correcao
+  - aprofundar
+  - integracao
+  - automacao
+  - ativacao-onboarding
+  - precos
+  - importacao-exportacao
+  - arquitetura
+  - operacao
+  descricao: Não esperar por iOS/backend para hotfix isolado IA-001/F-001, que já tem regressão e baixo acoplamento. Primeiro PR pequeno, a partir da main verificada, contendo exclusivamente correção do
+    crash e regressão durável derivada de item.case.tsx; preservar opção de anotar preço, estados sem histórico/com histórico/com loja, executar tipos/lint/Jest e reprodução Chromium offline. Não importar
+    indiscriminadamente todos os arquivos da branch de validação (contém regressões intencionalmente falhas). PR para revisão, sem merge/deploy. Em paralelo apenas investigação R0/R1 do backend e fixtures;
+    depois R2 fila, conforme ROADMAP. Não corrigir IA-065. Não reescrever arquitetura nem iniciar expansão funcional nesta fase. Depois de revisão do primeiro PR, autorizar pacotes pequenos por dependência;
+    nenhum gate completo aprovado automaticamente.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/CODEX-REVIEW.md#L8 (CODEX-REVIEW — revisão da validação e próxima execução › Próxima recomendação (depende de autorização de implementação))
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  relacionadas:
+  - EVO-F-001
+  - EVO-IA-001
+  - EVO-IA-065
+  - R0
+  - R1
+  - R2
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CPRELAUNCH-001
+  titulo: '1'
+  modulos:
+  - compras
+  - habitos
+  - design-system
+  temas:
+  - correcao
+  - integracao
+  - precos
+  - operacao
+  descricao: '| 1 | Corrigir a quebra ao abrir um item das Compras sem preço por mercado, com teste | F-001 | uma linha + teste | thread |'
+  fontes:
+  - 'main:docs/audit/PRE-LAUNCH.md#L9 (Pré-lançamento: o que precisa estar pronto › Indispensável antes de enviar às lojas (P0))'
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  relacionadas:
+  - EVO-F-001
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-F-001
+  titulo: 'Resolver F-001: Abrir um item das Compras sem preço por mercado quebra a tela (em produção desde 02/11)'
+  modulos:
+  - compras
+  temas:
+  - correcao
+  - nova-funcionalidade
+  - concorrentes
+  - integracao
+  - interface
+  - nielsen
+  - gamificacao
+  - precos
+  - aquisicao
+  - operacao
+  problema: F-001
+  descricao: se a casa já fez alguma compra (`idas` tem algo) e o item não tem preço em nenhum mercado (`lojas` vazio), `lojas[0]` é `undefined` e a tela quebra com "Cannot read properties of undefined
+    (reading 'suf')"
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L564 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINAL-REPORT.md#L83 (Parecer final da auditoria de lançamento › Revisão adversarial (passada 8))
+  - main:docs/audit/FINDINGS.md#L21 (Achados da auditoria de lançamento › Resumo)
+  - 'main:docs/audit/FINDINGS.md#L71 (Achados da auditoria de lançamento › P0: impedem o lançamento › F-001 · P0 · MELHORAR · Comprovado)'
+  - main:docs/audit/PROGRESS.md#L53 (Progresso da auditoria › Próximo passo)
+  origem: Claude (auditoria de lançamento)
+  proposta: 'trocar a condição por `lojas.length ? … : null` para a nota, ou ler `lojas[0]?.suf`; acrescentar teste com item sem preço numa casa com idas'
+  justificativa: uma linha corrige; o caso é o comum
+  riscos: nenhum
+  aceitacao: abrir qualquer item da lista, com e sem preço por mercado, com e sem histórico, sem tela de erro; teste novo em `__tests__` ou em `testes-web`
+  concorrencia: Bring! e AnyList abrem o item sempre, com o preço como campo opcional (anylist.com/features)
+  fundamento: Nielsen 9 (erro que explica) e 3 (saída fácil); confiabilidade básica
+  impacto: alto
+  esforco: muito baixo
+  prioridade_sugerida: P0
+  frente: T05
+  relacionadas:
+  - EVO-IA-001
+  estado: em implementação
+  motivo_estado: Correção pronta na branch fix/ia-001-compras-sem-preco, sem PR e sem merge.
+  arquivos:
+  - src/components/compras/Item.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-F-005
+  titulo: 'Resolver F-005: Barra que passa de 100% fica verde (verba estourada parece "tudo certo")'
+  modulos:
+  - compras
+  - design-system
+  - dinheiro
+  - habitos
+  - rotina
+  temas:
+  - correcao
+  - concorrentes
+  - integracao
+  - interface
+  - design-system
+  - nielsen
+  - gestalt
+  - psicologia
+  - gamificacao
+  - planos-limites
+  - operacao
+  problema: F-005
+  descricao: para verba e limite, passar de 100% é ruim. O cartão das Compras mostra "Passa R$ 44,12 da verba" com a barra verde
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L568 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINDINGS.md#L25 (Achados da auditoria de lançamento › Resumo)
+  - 'main:docs/audit/FINDINGS.md#L137 (Achados da auditoria de lançamento › P1: resolver antes de lançar › F-005 · P1 · MELHORAR · Comprovado)'
+  origem: Claude (auditoria de lançamento)
+  proposta: 'prop `sentido="limite"` na `Barra`: acima de 100% usa `destructive`; o verde fica para metas de juntar e hábitos'
+  justificativa: uma prop, quatro usos
+  riscos: mudança visual pequena; é correção de algo quebrado, pode ir direto pelo `CLAUDE.md`
+  aceitacao: verba e limite acima de 100% em vermelho, nos dois temas, com o AA conferido
+  concorrencia: 'Mobills e Organizze mostram limite por categoria em vermelho ao passar (organizze: limites por categoria)'
+  fundamento: Nielsen 1 e 4; Gestalt (cor como significado); viés de reforço errado
+  impacto: médio
+  esforco: baixo
+  prioridade_sugerida: P1
+  frente: T05
+  estado: em análise
+  arquivos:
+  - CLAUDE.md
+  - src/app/(abas)/compras.tsx
+  - src/app/(abas)/dinheiro.tsx
+  - src/components/eu/Registrar.tsx
+  - src/components/rotina/FazerBloco.tsx
+  - src/components/ui/Graficos.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-F-030
+  titulo: 'Resolver F-030: Rodapé translúcido do Mercado sobre a lista'
+  modulos:
+  - compras
+  temas:
+  - concorrentes
+  - integracao
+  - navegacao
+  - design-system
+  - acessibilidade
+  - leis-de-ux
+  - gamificacao
+  - operacao
+  problema: F-030
+  descricao: o nome do último item fica sob o rodapé e com contraste baixo
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L593 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINDINGS.md#L50 (Achados da auditoria de lançamento › Resumo)
+  - main:docs/audit/FINDINGS.md#L523 (Achados da auditoria de lançamento › P3 e P4 › F-030 · P3 · MELHORAR · Comprovado)
+  origem: Claude (auditoria de lançamento)
+  proposta: 'fundo sólido e espaço no fim da lista. **Justificativa**: uso em pé, com uma mão. **Impacto**: baixo. **Esforço**: baixo. **Confiança**: alta. **Riscos**: nenhum. **Prioridade**: P3. **Critério
+    de aceitação**: último item legível acima do rodapé'
+  justificativa: 'uso em pé, com uma mão. **Impacto**: baixo. **Esforço**: baixo. **Confiança**: alta. **Riscos**: nenhum. **Prioridade**: P3. **Critério de aceitação**: último item legível acima do rodapé'
+  riscos: 'nenhum. **Prioridade**: P3. **Critério de aceitação**: último item legível acima do rodapé'
+  aceitacao: último item legível acima do rodapé
+  concorrencia: 'Bring! fixa a barra com fundo sólido. **Solução**: fundo sólido e espaço no fim da lista. **Justificativa**: uso em pé, com uma mão. **Impacto**: baixo. **Esforço**: baixo. **Confiança**:
+    alta. **Riscos**: nenhum. **Prioridade**: P3. **Critério de aceitação**: último item legível acima do rodapé'
+  fundamento: WCAG 1.4.3; Fitts
+  impacto: baixo
+  esforco: baixo
+  prioridade_sugerida: P3
+  frente: T11
+  estado: em análise
+  arquivos:
+  - src/app/(abas)/mercado.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-FINALREPOR-002
+  titulo: Manter mandato de organização integrada da vida e casa. Não prometer substituir integralmente cada app…
+  modulos:
+  - compras
+  - habitos
+  - rotina
+  temas:
+  - correcao
+  - aprofundar
+  - simplificar
+  - concorrentes
+  - integracao
+  - personalizacao
+  - aquisicao
+  - operacao
+  descricao: 'Manter mandato de organização integrada da vida e casa. Não prometer substituir integralmente cada app especialista sem evidência. Começar por casos de uso claros (finanças/compras, rotina/tarefas,
+    colaboração), permitir expansão por escolha. Preservar Pessoal e módulos de nicho, usar divulgação progressiva e personalização. Diferencial a validar: integração confiável, registro único e profundidade
+    suficiente para fluxos reais, não exclusividade de categoria. FamilyWall e TickTick mostram sobreposição de posicionamento. Corrigir riscos antes de ampliar.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/FINAL-REPORT.md#L6 (FINAL-REPORT — parecer documental e revisão adversarial › Parecer de produto)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  concorrentes:
+  - familywall
+  - ticktick
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-FINALREPOR-012
+  titulo: '2. Limites e histórico: distinguir limite de consulta (IA-082) de descarte em configuração (IA-039/059). Não…'
+  modulos:
+  - compras
+  - dinheiro
+  - plus
+  temas:
+  - integracao
+  - planos-limites
+  - importacao-exportacao
+  - operacao
+  descricao: '2. Limites e histórico: distinguir limite de consulta (IA-082) de descarte em configuração (IA-039/059). Não afirmar exclusão definitiva no banco. IA-068 confirma export JSON parcial; corrige
+    NV em lotes anteriores. Não prometer restaurabilidade.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/FINAL-REPORT.md#L25 (FINAL-REPORT — parecer documental e revisão adversarial › Contestação das próprias recomendações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  relacionadas:
+  - EVO-IA-039
+  - EVO-IA-068
+  - EVO-IA-082
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-FINDINGS-003
+  titulo: Os detalhes completos e critérios de aceitação estão nos respectivos arquivos; as linhas abaixo preservam o…
+  modulos:
+  - compras
+  - design-system
+  temas:
+  - correcao
+  - aprofundar
+  - integracao
+  descricao: Os detalhes completos e critérios de aceitação estão nos respectivos arquivos; as linhas abaixo preservam o texto de origem (inclusive barras de tabelas). Cada item permanece aberto/pendente
+    de execução, não uma nova confirmação.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L29 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-IA-001
+  titulo: 'Resolver IA-001: src/components/compras/Item.tsx: grupo renderiza quando lojas.length OU dados.idas.length e acessa lojas[0].suf. Testar…'
+  modulos:
+  - compras
+  temas:
+  - integracao
+  - personalizacao
+  - precos
+  - experimento
+  problema: IA-001
+  descricao: 'IA-001 — P0 — Confirmado no código; F-001 — src/components/compras/Item.tsx: grupo renderiza quando lojas.length OU dados.idas.length e acessa lojas[0].suf. Testar com/sem histórico e sem/com
+    preço; manter possibilidade de anotar preço e fallback, não apenas ocultar grupo.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L30 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-001)
+  - audit/operacao-ci-cd:docs/independent-audit/IA-001-F-001.md#L1 (IA-001 / F-001)
+  - audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md#L6 (Lote 0 — diagnóstico inicial e gates iOS › Evidências e achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P0
+  frente: T05
+  estado: em implementação
+  motivo_estado: Correção pronta na branch fix/ia-001-compras-sem-preco, sem PR e sem merge.
+  arquivos:
+  - src/components/compras/Item.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-010
+  titulo: 'Resolver IA-010: IA-010 P1, risco de produto comprovado no desenho: mercado.tsx 232–290 avisa preço ausente fora do total e permite…'
+  modulos:
+  - compras
+  temas:
+  - correcao
+  - nova-funcionalidade
+  - integracao
+  - precos
+  - operacao
+  problema: IA-010
+  descricao: 'IA-010 P1, risco de produto comprovado no desenho: mercado.tsx 232–290 avisa preço ausente fora do total e permite finalizar; compras.ts 130–161 persiste soma apenas de precificados. Não é
+    bug oculto, mas pode subestimar despesas. Oferecer total real do cupom/caixa e indicador de parcial, conciliar sem criar outro gasto; preço antigo explicitamente estimado. Aceitação: total pago 100,
+    itens somados 70, diferença 30 identificada, fechamento e relatório mostram 100 ou pendência explícita; edição não duplica. Esforço médio, impacto alto, confiança alta no código; integração final do
+    banco pendente.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01-compras-dieta-dinheiro.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L75 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-010)
+  origem: ChatGPT (auditoria independente)
+  aceitacao: 'Aceitação: total pago 100, itens somados 70, diferença 30 identificada, fechamento e relatório mostram 100 ou pendência explícita; edição não duplica.'
+  prioridade_sugerida: P1
+  frente: T05
+  estado: em análise
+  arquivos:
+  - src/app/(abas)/mercado.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - dependencias
+- id: EVO-IA-014
+  titulo: 'Resolver IA-014: IA-014 P1 hipótese de precisão: regras/compras.ts 672–683 compara totais com fallback de preço geral e sem usar…'
+  modulos:
+  - compras
+  temas:
+  - concorrentes
+  - integracao
+  - gamificacao
+  - precos
+  - experimento
+  - operacao
+  problema: IA-014
+  descricao: 'IA-014 P1 hipótese de precisão: regras/compras.ts 672–683 compara totais com fallback de preço geral e sem usar quantidade nessa função; compras.tsx 140–142 elege menor total. Investigar normalização
+    da quantidade/preço histórico e cobertura igual, preço antigo e unidades; não afirmar mercado mais barato quando baixa cobertura. Aceitação: 1 vs 3 kg, preços ausentes, pacotes diferentes; ranking só
+    com cesta comparável e data/nível de confiança. Impacto alto; esforço médio; confiança alta no trecho, cadeia completa pendente.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01-compras-dieta-dinheiro.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L95 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-014)
+  origem: ChatGPT (auditoria independente)
+  aceitacao: 'Aceitação: 1 vs 3 kg, preços ausentes, pacotes diferentes; ranking só com cesta comparável e data/nível de confiança. Impacto alto; esforço médio; confiança alta no trecho, cadeia completa
+    pendente.'
+  prioridade_sugerida: P1
+  frente: T05
+  estado: em análise
+  arquivos:
+  - src/app/(abas)/compras.tsx
+  - src/dados/regras/compras.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - dependencias
+- id: EVO-IA-016
+  titulo: 'Resolver IA-016: Selecionar correspondências por EAN/nome/unidade/quantidade e confirmar; itens não correspondentes permanecem; undo com…'
+  modulos:
+  - compras
+  temas:
+  - integracao
+  - psicologia
+  - operacao
+  problema: IA-016
+  descricao: 'IA-016 — P1 — idas.ts 136–148: registrarNota retira todos checked, mesmo não correspondendo a nota; UI avisa e undo devolve apenas carrinho. Comportamento intencional, risco de apagar pendências.
+    — Selecionar correspondências por EAN/nome/unidade/quantidade e confirmar; itens não correspondentes permanecem; undo com escopo explícito.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01B-cobertura-integridade.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L105 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-016)
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01B-cobertura-integridade.md#L19 (Lote 1B — páginas profundas, integridade e benchmark de fluxos › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P1
+  frente: T05
+  estado: em análise
+  arquivos:
+  - src/dados/idas.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-017
+  titulo: 'Resolver IA-017: Todos os caminhos oferecem mesmo bolso; uma compra manual, QR ou modo mercado tem mesmo resultado financeiro.'
+  modulos:
+  - compras
+  temas:
+  - integracao
+  problema: IA-017
+  descricao: IA-017 — P1 — idas.ts 117–146 não recebe bolso; compra manual compras.ts 132–186 aceita. NotaFiscal.tsx 128–144 só encaminha nota, lida e loja. Risco de classificação inconsistente; default
+    do servidor não verificado. — Todos os caminhos oferecem mesmo bolso; uma compra manual, QR ou modo mercado tem mesmo resultado financeiro.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01B-cobertura-integridade.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L110 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-017)
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01B-cobertura-integridade.md#L20 (Lote 1B — páginas profundas, integridade e benchmark de fluxos › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P1
+  frente: T05
+  estado: em análise
+  arquivos:
+  - src/components/compras/NotaFiscal.tsx
+  - src/dados/idas.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-018
+  titulo: 'Resolver IA-018: 1 kg R$20 → 3 kg R$60; pacotes, unidade, preço faltante, marca; mostrar estimativa separada do confirmado, evitar…'
+  modulos:
+  - compras
+  temas:
+  - aprimorar
+  - integracao
+  - automacao
+  - personalizacao
+  - precos
+  problema: IA-018
+  descricao: 'IA-018 — P1 — regras/compras.ts 92–116: último preço contém qtd mas previsao soma preco sem ajustar. Registrar.tsx 55–81 preenche preço histórico sem ajustar quantidade e pode confirmar como
+    preço da compra. Complementa IA-014, consolidar no roadmap, não contar como defeitos independentes para estimar esforço. — 1 kg R$20 → 3 kg R$60; pacotes, unidade, preço faltante, marca; mostrar estimativa
+    separada do confirmado, evitar promoção automática a preço efetivo.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01B-cobertura-integridade.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L115 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-018)
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01B-cobertura-integridade.md#L21 (Lote 1B — páginas profundas, integridade e benchmark de fluxos › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P1
+  frente: T05
+  estado: em análise
+  arquivos:
+  - src/dados/regras/compras.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-019
+  titulo: 'Resolver IA-019: ID estável de origem e ligação explícita; rollback do gasto certo, edição e exclusão com escolha de manter histórico;…'
+  modulos:
+  - compras
+  temas:
+  - integracao
+  - personalizacao
+  - gamificacao
+  - ativacao-onboarding
+  - precos
+  - arquitetura
+  - seguranca-privacidade
+  - operacao
+  problema: IA-019
+  descricao: 'IA-019 — P1 — compras.ts 270–328/331–343 e regras/compras.ts 1140–1151: outra lista cria expense sem referência ao item; ao desmarcar procura primeiro gasto com usuário, nome, valor, data
+    iguais. Pode excluir lançamento manual idêntico, não encontrar se preço/nome alterado ou se outro morador desmarcar. Ocultar módulo também altera a criação/remoção (usaDinheiro). — ID estável de origem
+    e ligação explícita; rollback do gasto certo, edição e exclusão com escolha de manter histórico; modo oculto não muda integridade; idempotência e RLS.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01B-cobertura-integridade.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L120 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-019)
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01B-cobertura-integridade.md#L22 (Lote 1B — páginas profundas, integridade e benchmark de fluxos › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P1
+  frente: T05
+  estado: em análise
+  arquivos:
+  - src/dados/regras/compras.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-022
+  titulo: 'Resolver IA-022: Reconciliar valor pago, descontos/acréscimos/arredondamentos, indicar diferença, atualizar registro total-only sem…'
+  modulos:
+  - compras
+  temas:
+  - correcao
+  - integracao
+  - ativacao-onboarding
+  - importacao-exportacao
+  - operacao
+  problema: IA-022
+  descricao: IA-022 — P1 investigação — NotaFiscal.tsx 153 usa pagoNaNota (regras/compras.ts 736 prioriza paid); idas.ts 130–134 persiste soma itens menos desconto. Se valores divergem, UI mostra um e grava
+    outro; se QR primeiro importado total-only, nova importação retorna repetida, sem upgrade dos detalhes pelo mesmo caminho. Não comprovado com NFC-e real. — Reconciliar valor pago, descontos/acréscimos/arredondamentos,
+    indicar diferença, atualizar registro total-only sem duplicar, mesma chave em dois aparelhos, retry.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01B-cobertura-integridade.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L135 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-022)
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01B-cobertura-integridade.md#L25 (Lote 1B — páginas profundas, integridade e benchmark de fluxos › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P1
+  frente: T05
+  estado: em análise
+  arquivos:
+  - src/components/compras/NotaFiscal.tsx
+  - src/dados/idas.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-083
+  titulo: 'Resolver IA-083: compras.ts 130–158 e 166–186 finish_purchase seguido de patch bolso em operação separada; idas.ts 119–148…'
+  modulos:
+  - compras
+  temas:
+  - correcao
+  - integracao
+  - arquitetura
+  - seguranca-privacidade
+  - operacao
+  problema: IA-083
+  descricao: IA-083 — P1 — compras.ts 130–158 e 166–186 finish_purchase seguido de patch bolso em operação separada; idas.ts 119–148 nota+desconto+remoção carrinho em operações separadas. Se etapa posterior
+    falhar, classificação/total/carrinho podem divergir; RPC real não validada. Comando transacional com compra, itens, bolso, desconto, escopo e efeitos consistentes; retry por chave, retorno canônico,
+    compensação explícita. Testar falha em cada etapa, retry, offline, privacidade e 2 moradores.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L440 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-083)
+  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L12 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 1. Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P1
+  frente: T05
+  estado: em análise
+  arquivos:
+  - src/dados/idas.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-INT-I02
+  titulo: 'Integração I02: Compras → Dinheiro'
+  modulos:
+  - compras
+  - dinheiro
+  temas:
+  - integracao
+  descricao: 'Compras → Dinheiro — status P IA-010/017/022/083. Invariante: um gasto real por compra, preço parcial explícito'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L27 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 3. Matriz transversal de integrações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  integracao: I02
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-INT-I03
+  titulo: 'Integração I03: Compras → preços/estoque'
+  modulos:
+  - compras
+  temas:
+  - integracao
+  descricao: 'Compras → preços/estoque — status P IA-014/016/018. Invariante: preço com unidade/data; conciliar nota e lista'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L28 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 3. Matriz transversal de integrações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  integracao: I03
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-INT-I05
+  titulo: 'Integração I05: Outras listas → dinheiro'
+  modulos:
+  - compras
+  - dinheiro
+  temas:
+  - integracao
+  descricao: 'Outras listas → dinheiro — status P IA-019. Invariante: id de origem, undo correto'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L30 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 3. Matriz transversal de integrações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  integracao: I05
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-MASTERSPEC-004
+  titulo: '4. Matriz de integrações: origem, destino, gatilho, dados, consentimento/visibilidade, deduplicação,…'
+  modulos:
+  - compras
+  - dinheiro
+  - habitos.dieta
+  temas:
+  - correcao
+  - integracao
+  - planos-limites
+  - precos
+  - seguranca-privacidade
+  - operacao
+  descricao: '4. Matriz de integrações: origem, destino, gatilho, dados, consentimento/visibilidade, deduplicação, edição/exclusão/undo, offline, conflitos, limites free/Plus, benefício mensurável. Começar
+    dieta → compras → dinheiro; compras → histórico/preço → gasto; treino → rotina; casa → responsabilidades. Propostas não são funcionalidades confirmadas.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/MASTER-SPEC.md#L9 (Homya — especificação da auditoria independente › Método e entregáveis)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-OPERACAOCI-003
+  titulo: 1. Nas configurações do ambiente Codex, abra o acesso à internet, mantenha o modo restrito e acrescente…
+  modulos:
+  - compras
+  - filmes
+  - auth
+  temas:
+  - nova-funcionalidade
+  - integracao
+  - interface
+  descricao: '1. Nas configurações do ambiente Codex, abra o acesso à internet, mantenha o modo restrito e acrescente apenas `api.github.com` às regras existentes. Salve e aplique à sessão ou reabra com
+    a configuração publicada, conforme as opções da interface. A lista efetiva deve manter o acesso Git e aos registries já configurados. Teste `curl -sS -o /dev/null -w ''%{http_connect} %{http_code}\n''
+    https://api.github.com/`: um HTTP retornado após o túnel permite investigar a API. Um novo 403 no túnel indica que a política ainda não foi aplicada.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L11 (Operação técnica e publicação do Homya › 1. GitHub e diagnóstico do 403 › Ações do titular no Codex e GitHub)
+  origem: Codex (validação executável)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-ROAD-R4
+  titulo: 'Pacote R4 (gate): crash Compras, preço/quantidade/bolso e transações mais críticas T05/T06…'
+  modulos:
+  - compras
+  - dinheiro
+  - notas
+  temas:
+  - correcao
+  - integracao
+  - precos
+  - arquitetura
+  - operacao
+  descricao: gate · crash Compras, preço/quantidade/bolso e transações mais críticas T05/T06 IA-001/009/010/014/015/016/017/018/019/022/083/084/023/043 · R1,R2 · G · preço ausente, quantidade real, compra/nota
+    e despesa reconciliadas, undo e nenhuma conclusão indevida
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ROADMAP.md#L11 (ROADMAP — execução consolidada e dependências › Ordem e critérios)
+  origem: ChatGPT (auditoria independente)
+  estado: planejada
+  motivo_estado: Pacote do roadmap de estabilização proposto pelas auditorias; execução depende de autorização do proprietário.
+  pacote: R4
+  aceitacao: preço ausente, quantidade real, compra/nota e despesa reconciliadas, undo e nenhuma conclusão indevida
+  dependencias: R1,R2
+  esforco: G
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - riscos
+  - prioridade_sugerida
+- id: EVO-ROAD-R6
+  titulo: 'Pacote R6 (gate): assinatura e ficha: T04 IA-003/004/008/098/099/101, F-003/007/008'
+  modulos:
+  - compras
+  - habitos.treino
+  - plus
+  temas:
+  - integracao
+  - monetizacao
+  - precos
+  - operacao
+  descricao: 'gate · assinatura e ficha: T04 IA-003/004/008/098/099/101, F-003/007/008 · R0,R1,R2 · M/G · preço/termos/eligibilidade reais, restore e cancelamento, webhook, downgrade, compra pendente, ficha
+    real/build consistente'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ROADMAP.md#L13 (ROADMAP — execução consolidada e dependências › Ordem e critérios)
+  origem: ChatGPT (auditoria independente)
+  estado: planejada
+  motivo_estado: Pacote do roadmap de estabilização proposto pelas auditorias; execução depende de autorização do proprietário.
+  pacote: R6
+  aceitacao: preço/termos/eligibilidade reais, restore e cancelamento, webhook, downgrade, compra pendente, ficha real/build consistente
+  dependencias: R0,R1,R2
+  esforco: M/G
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - riscos
+  - prioridade_sugerida
+- id: EVO-ROAD-R9
+  titulo: 'Pacote R9 (primeira versão pós-release): histórico/export/paginação e identidades especializadas (T09/T06/T08), T05 restante:…'
+  modulos:
+  - compras
+  temas:
+  - integracao
+  - importacao-exportacao
+  - operacao
+  descricao: 'primeira versão pós-release · histórico/export/paginação e identidades especializadas (T09/T06/T08), T05 restante: IA-011/013/021/064 · R1/R2/R4/R5 · G · dados duráveis e auditáveis; relatórios
+    e export sem truncamento silencioso'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ROADMAP.md#L16 (ROADMAP — execução consolidada e dependências › Ordem e critérios)
+  origem: ChatGPT (auditoria independente)
+  estado: planejada
+  motivo_estado: Pacote do roadmap de estabilização proposto pelas auditorias; execução depende de autorização do proprietário.
+  pacote: R9
+  aceitacao: dados duráveis e auditáveis; relatórios e export sem truncamento silencioso
+  dependencias: R1/R2/R4/R5
+  esforco: G
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - riscos
+  - prioridade_sugerida
+- id: EVO-ROADMAP-004
+  titulo: '0–30: validar uso inicial de finanças/compras, rotina e casa; acompanhar ações significativas, entrevistar…'
+  modulos:
+  - compras
+  - casa
+  - habitos.estudo
+  temas:
+  - aprofundar
+  - integracao
+  - gamificacao
+  - monetizacao
+  - planos-limites
+  - precos
+  - conversao
+  - aquisicao
+  - experimento
+  - operacao
+  descricao: '0–30: validar uso inicial de finanças/compras, rotina e casa; acompanhar ações significativas, entrevistar públicos solo/compartilhado; ads/moedas desativadas recomendadas, preço inicial R$14,90/119,90
+    como hipótese, sem ofertar funcionalidade futura. 31–60: histórico básico e limites Free em coorte, paywall contextual após valor, integração prioritária. 61–90: paridade de fluxos de maior demanda,
+    aquisição ASO/convite e estudar plano Casa. Usar resultados, não datas rígidas; sem mídia paga antes de margem/funil verificados.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ROADMAP.md#L39 (ROADMAP — execução consolidada e dependências › Produto, 90 dias após liberação)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-VCOVERAGERE-002
+  titulo: JX007
+  modulos:
+  - compras
+  - design-system
+  - tarefas
+  temas:
+  - integracao
+  - interface
+  - operacao
+  descricao: '| JX007 | J042 → Repetir na lista | [Fonte](../../src/components/compras/Item.tsx#L103); tela condicional. Testar prazo livre, retorno, salvar e desfazer. |'
+  fontes:
+  - audit/independent-validation:docs/independent-audit/COVERAGE-RESULTS.md#L213 (Cobertura da validação independente › Superfícies complementares › Filhos, permissões e estados localizados)
+  origem: Codex (validação executável)
+  estado: em análise
+  relacionadas:
+  - JX007
+  arquivos:
+  - src/components/compras/Item.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-VCOVERAGERE-003
+  titulo: JX008
+  modulos:
+  - compras
+  - dinheiro
+  - design-system
+  temas:
+  - integracao
+  - operacao
+  descricao: '| JX008 | J042 → Seção do mercado | [Fonte](../../src/components/compras/Item.tsx#L137); mutação compartilhada. Testar segundo membro e autorização no banco de teste. |'
+  fontes:
+  - audit/independent-validation:docs/independent-audit/COVERAGE-RESULTS.md#L214 (Cobertura da validação independente › Superfícies complementares › Filhos, permissões e estados localizados)
+  origem: Codex (validação executável)
+  estado: em análise
+  relacionadas:
+  - JX008
+  arquivos:
+  - src/components/compras/Item.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-VCOVERAGERE-004
+  titulo: JX009
+  modulos:
+  - compras
+  - dinheiro
+  - gamificacao
+  temas:
+  - integracao
+  - gamificacao
+  - precos
+  - operacao
+  descricao: '| JX009 | J042 → Anotar preço | [Fonte](../../src/components/compras/Item.tsx#L136); depende do item e histórico. V07 interrompe um dos pontos de entrada. Testar salvar preço, campo inválido
+    e voltar. |'
+  fontes:
+  - audit/independent-validation:docs/independent-audit/COVERAGE-RESULTS.md#L215 (Cobertura da validação independente › Superfícies complementares › Filhos, permissões e estados localizados)
+  origem: Codex (validação executável)
+  estado: em análise
+  relacionadas:
+  - JX009
+  - V07
+  arquivos:
+  - src/components/compras/Item.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-VRELEASEGAT-005
+  titulo: R5, após R1/R2
+  modulos:
+  - compras
+  - casa
+  - personalizacao
+  temas:
+  - correcao
+  - integracao
+  - seguranca-privacidade
+  - operacao
+  descricao: '| R5, após R1/R2 | Histórico e segurança de saúde | IA-039/049/051 reproduzidos. Separar migração histórica, identidade do horário e validade da regra. Revisar IA-048 com responsável clínico.
+    |'
+  fontes:
+  - audit/independent-validation:docs/independent-audit/RELEASE-GATES.md#L29 (Gates de liberação iOS › PRs sugeridos, na ordem das dependências)
+  origem: Codex (validação executável)
+  estado: em análise
+  relacionadas:
+  - EVO-IA-039
+  - EVO-IA-048
+  - R1
+  - R2
+  - R5
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-VVALIDATION-008
+  titulo: V09 · IA-022
+  modulos:
+  - compras
+  - notas
+  temas:
+  - integracao
+  - aquisicao
+  - operacao
+  descricao: '| V09 · IA-022 | O total exibido e o gravado devem ser conciliados. Nota sintética mostrou 11, retorno do hook local foi 10. | Falhou · P1 de investigação. Frequência com NFC-e/parser real,
+    persistência, repetição e arredondamentos continuam abertos. |'
+  fontes:
+  - audit/independent-validation:docs/independent-audit/VALIDATION-RUN.md#L52 (Execução da validação independente › Casos V01–V12)
+  origem: Codex (validação executável)
+  estado: em análise
+  prioridade_sugerida: P1
+  relacionadas:
+  - EVO-IA-022
+  - V09
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-VVALIDATION-009
+  titulo: V09 · IA-083
+  modulos:
+  - compras
+  - dinheiro
+  - sync
+  temas:
+  - correcao
+  - integracao
+  - aquisicao
+  - arquitetura
+  - operacao
+  descricao: '| V09 · IA-083 | Compra e bolso devem permanecer coerentes. Hook emitiu duas operações. Com ACK da RPC e 503 no patch, só o patch ficou pendente. A recusa sintética subsequente foi notificada
+    e retirou o patch da fila, sem reenviar a RPC. | Caracterização passou, P1 risco de falha parcial. Estado persistente e idempotência após resposta perdida no servidor continuam pendentes. |'
+  fontes:
+  - audit/independent-validation:docs/independent-audit/VALIDATION-RUN.md#L53 (Execução da validação independente › Casos V01–V12)
+  origem: Codex (validação executável)
+  estado: em análise
+  prioridade_sugerida: P1
+  relacionadas:
+  - EVO-IA-083
+  - V09
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-VVALIDATION-010
+  titulo: V11 · IA-049
+  modulos:
+  - compras
+  - casa
+  temas:
+  - integracao
+  - aquisicao
+  descricao: '| V11 · IA-049 | Horário antigo deve manter ID. Ao inserir 14h, o ID de 20h passou a apontar a 14h. | Falhou · P1. Hook original e casa em memória. Histórico persistido e lembretes reais pendentes.
+    |'
+  fontes:
+  - audit/independent-validation:docs/independent-audit/VALIDATION-RUN.md#L55 (Execução da validação independente › Casos V01–V12)
+  origem: Codex (validação executável)
+  estado: em análise
+  prioridade_sugerida: P1
+  relacionadas:
+  - EVO-IA-049
+  - V11
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
