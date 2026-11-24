@@ -1,0 +1,8 @@
+{"route":"/tarefas","theme":"light","width":375,"fixtureText":"Trocar a roupa de cama","scrollPx":1017}
+{"route":"/compras","theme":"dark","width":344,"fixtureText":"Registrar compra","scrollPx":1419}
+{"alias":"/metas","target":"/rotina"}
+{"alias":"/eu/rotina","target":"/rotina"}
+{"case":"V07 IA-001 F-001","route":"/compras","syntheticItem":"Detergente","dialogOpen":false,"exception":true}
+{"case":"IA-072","deepLink":"/eu/recompensas","target":"/voce","platform":"web"}
+
+exit=0

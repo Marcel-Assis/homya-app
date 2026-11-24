@@ -1,0 +1,22 @@
+date_utc=2026-11-24T16:07:46Z
+base=35ebd247863ca21dfb2acd26e37479aede6a43ea
+documentation=48d143d43f059b10e12d3ce9137a95fc015868e8
+48d143d43f059b10e12d3ce9137a95fc015868e8	refs/heads/docs/independent-audit
+35ebd247863ca21dfb2acd26e37479aede6a43ea	refs/heads/main
+versioned_app_diff_exit=0
+Linux 6.18.57 x86_64
+v22.23.5
+11.19.1
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
+Expo 58.0.17, React Native 0.88.0, Jest 29.7.0
+Playwright 1.63.0
+060db6336d4b1ed37be1404d78cf7c829f540b1662cf6ee52b3da3b2d46ee89f  package-lock.json
+AGENTS.md
+dotenv files present:
+.env.example
+EXPO_PUBLIC_SUPABASE_URL=unset
+EXPO_PUBLIC_SUPABASE_ANON_KEY=unset
+SENTRY_AUTH_TOKEN=unset
+xcrun=absent
+psql=absent
+supabase=absent

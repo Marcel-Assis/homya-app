@@ -1,0 +1,213 @@
+arquivo	linha	tag	estado	propriedades_na_linha
+src/app/(abas)/_layout.tsx	104	JanelaConvidarAgora	histórica	/>
+src/app/(abas)/carro.tsx	266	JanelaCadastro	histórica	aberta={cadastro} carro={c} aoFechar={() => setCadastro(false)} />
+src/app/(abas)/carro.tsx	267	JanelaAbastecer	histórica	alvo={abast} carro={c} aoFechar={() => setAbast(null)} />
+src/app/(abas)/carro.tsx	268	JanelaVerba	histórica	aberta={verba} carro={c} aoFechar={() => setVerba(false)} />
+src/app/(abas)/carro.tsx	269	JanelaKm	histórica	aberta={km} carro={c} aoFechar={() => setKm(false)} />
+src/app/(abas)/carro.tsx	270	JanelaItem	histórica	alvo={item} carro={c} aoFechar={() => setItem(null)} aoFeita={it => setFeita(it)} />
+src/app/(abas)/carro.tsx	271	JanelaCarroFeito	histórica	item={feita} aoFechar={() => setFeita(null)} />
+src/app/(abas)/casa.tsx	145	JanelaFaxina	histórica	aberta={faxina} aoFechar={() => setFaxina(false)} />
+src/app/(abas)/casa.tsx	146	JanelaComodo	histórica	id={comodo} aoFechar={() => setComodo(null)} />
+src/app/(abas)/casa.tsx	147	JanelaVoto	histórica	voto={voto} aoFechar={() => setVoto(null)} />
+src/app/(abas)/comodo/[id].tsx	63	JanelaFaxina	histórica	aberta={faxina} aoFechar={() => setFaxina(false)} />
+src/app/(abas)/comodo/[id].tsx	64	JanelaTarefa	histórica	alvo={alvo} aoFechar={() => setAlvo(null)} />
+src/app/(abas)/comodo/[id].tsx	65	JanelaEditar	candidata sem ID histórico	r={r} aberta={editar} aoFechar={() => setEditar(false)} />
+src/app/(abas)/comodo/[id].tsx	182	Janela	primitiva	aberta={aberta} titulo="Editar cômodo" aoFechar={aoFechar}>
+src/app/(abas)/compras.tsx	88	JanelaNovaLista	histórica	—
+src/app/(abas)/compras.tsx	383	JanelaItem	histórica	item={aberto} aoFechar={() => setAberto(null)} />
+src/app/(abas)/compras.tsx	384	JanelaMercado	histórica	inicio={mercado} aoFechar={() => setMercado(null)} />
+src/app/(abas)/compras.tsx	385	JanelaEmCasa	histórica	aberta={estoque} aoFechar={() => setEstoque(false)} aoNota={() => (setEstoque(false), setNota(true))} />
+src/app/(abas)/compras.tsx	386	JanelaNota	histórica	aberta={nota} aoFechar={() => setNota(false)} />
+src/app/(abas)/compras.tsx	387	JanelaRegistrar	histórica	aberta={registrando} aoFechar={() => setRegistrando(false)} />
+src/app/(abas)/compras.tsx	388	Janela	primitiva	aberta={escolherLoja} titulo="Mercados" aoFechar={() => setEscolherLoja(false)}>
+src/app/(abas)/compras.tsx	403	JanelaCodigo	histórica	aberta={codigo} aoFechar={() => setCodigo(false)} />
+src/app/(abas)/conta/[id].tsx	222	JanelaConta	histórica	aberta={editar} conta={c} mes={k} aoFechar={() => setEditar(false)} />
+src/app/(abas)/conta/[id].tsx	223	JanelaPagar	histórica	alvo={pagar ? { c, k } : null} aoFechar={() => setPagar(false)} aoAbrirConta={() => setEditar(true)} />
+src/app/(abas)/dinheiro.tsx	666	JanelaConta	histórica	—
+src/app/(abas)/dinheiro.tsx	674	JanelaPagar	histórica	alvo={pagar} aoFechar={() => setPagar(null)} aoAbrirConta={c => router.push({ pathname: '/conta/[id]', params: { id: c.id } })} />
+src/app/(abas)/dinheiro.tsx	675	JanelaGastos	histórica	aberta={novoGasto} mes={k} novo bolso={bolso} aoFechar={() => setNovoGasto(false)} />
+src/app/(abas)/dinheiro.tsx	676	JanelaNovoBolso	histórica	aberta={novoBolso} bolsos={bolsos} aoFechar={() => setNovoBolso(false)} aoCriar={b => (setNovoBolso(false), mudarFiltro(`b:${b}`), aviso(`Bolso ${b} criado`))} />
+src/app/(abas)/dinheiro.tsx	677	JanelaRenda	histórica	aberta={renda} mes={k} aoFechar={() => setRenda(false)} />
+src/app/(abas)/dinheiro.tsx	678	JanelaRendaDoBolso	histórica	bolso={doBolso ? bolso : null} aberta={rendaBolso} aoFechar={() => setRendaBolso(false)} />
+src/app/(abas)/dinheiro.tsx	681	JanelaSobra	histórica	—
+src/app/(abas)/dinheiro.tsx	688	JanelaEntrada	histórica	alvo={entrada} mes={k} vista={vista} bolso={bolso} aoFechar={() => setEntrada(null)} />
+src/app/(abas)/dinheiro.tsx	689	JanelaPix	histórica	aberta={pix} aoFechar={() => setPix(false)} />
+src/app/(abas)/dinheiro.tsx	690	JanelaCarroFeito	histórica	item={carroItem} aoFechar={() => setCarroItem(null)} />
+src/app/(abas)/dinheiro.tsx	691	JanelaObjetivo	histórica	alvo={objetivo} vista={vista} aoFechar={() => setObjetivo(null)} />
+src/app/(abas)/dinheiro/bolsos.tsx	111	Janela	primitiva	aberta={!!aberto} titulo={aberto ?? 'Bolso'} aoFechar={fechar}>
+src/app/(abas)/dinheiro/categoria/[k].tsx	115	JanelaGasto	histórica	g={aberto} aoFechar={() => setAberto(null)} />
+src/app/(abas)/dinheiro/categoria/[k].tsx	116	JanelaGastos	histórica	aberta={novo} mes={k} novo aoFechar={() => setNovo(false)} />
+src/app/(abas)/dinheiro/gastos.tsx	139	JanelaGasto	histórica	g={aberto} aoFechar={() => setAberto(null)} />
+src/app/(abas)/dinheiro/gastos.tsx	140	JanelaGastos	histórica	aberta={novo} mes={k} novo aoFechar={() => setNovo(false)} />
+src/app/(abas)/dinheiro/gastos.tsx	141	JanelaEntrada	histórica	alvo={entrada} mes={k} vista={vista} aoFechar={() => setEntrada(null)} />
+src/app/(abas)/dinheiro/gastos.tsx	142	JanelaBanco	histórica	aberta={banco} mes={k} vista={vista} aoFechar={() => setBanco(false)} />
+src/app/(abas)/dinheiro/objetivo/[id].tsx	175	JanelaLancar	histórica	g={g} m={lancar} aoFechar={() => setLancar(null)} />
+src/app/(abas)/dinheiro/objetivo/[id].tsx	176	JanelaEditarObjetivo	histórica	g={g} aberta={editar} aoFechar={() => setEditar(false)} aoExcluir={() => router.back()} />
+src/app/(abas)/eu.tsx	176	JanelaHabito	histórica	alvo={habito} aoFechar={() => setHabito(null)} aoCriado={abrir} aoRespirar={g => (setHabito(null), respirar(g))} aoLutar={g => (setHabito(null), setLuta(g))} />
+src/app/(abas)/eu.tsx	177	JanelaIdeias	histórica	aberta={janela === 'ideias'} aoFechar={() => setJanela('')} aoEscolher={ideia} />
+src/app/(abas)/eu.tsx	180	JanelaPlanos	histórica	aberta={planos != null} motivo={planos || undefined} aoFechar={() => setPlanos(null)} />
+src/app/(abas)/eu/beneficios.tsx	63	JanelaBeneficio	histórica	—
+src/app/(abas)/eu/listas.tsx	42	JanelaNovaLista	histórica	—
+src/app/(abas)/eu/perfil/index.tsx	22	JanelaEditarPerfil	histórica	aberta aoFechar={() => setEditar(false)} /> : null}
+src/app/(abas)/eu/recompensas.tsx	147	JanelaDoItem	histórica	item={item} saldo={E.saldo} objetivo={E.objetivo === item?.id} aoFechar={() => setAberto(null)} aoTrocar={trocar} aoEscolher={escolher} />
+src/app/(abas)/habito/[id]/index.tsx	153	JanelaHabito	histórica	alvo={{ id: g.id }} inicio={editar} aoFechar={() => setEditar(null)} /> : null}
+src/app/(abas)/historico.tsx	254	Janela	primitiva	aberta={!!juntar} titulo="Juntar os nomes?" aoFechar={() => setJuntar(null)}>
+src/app/(abas)/index.tsx	477	JanelaPagar	histórica	alvo={pagarConta} aoFechar={() => setPagarConta(null)} aoAbrirConta={c => (setPagarConta(null), abrirConta(c, pagarConta?.k))} />
+src/app/(abas)/index.tsx	478	JanelaCarroFeito	histórica	item={carroItem} aoFechar={() => setCarroItem(null)} />
+src/app/(abas)/index.tsx	479	JanelaTarefa	histórica	alvo={alvo} aoFechar={() => setAlvo(null)} />
+src/app/(abas)/index.tsx	480	JanelaCompromisso	histórica	alvo={comp} aoFechar={() => setComp(null)} />
+src/app/(abas)/index.tsx	482	JanelaMudarDia	histórica	aberta={mudarDia} aoFechar={() => setMudarDia(false)} />
+src/app/(abas)/mercado.tsx	172	JanelaPreco	histórica	item={aberto ? (dados.compras.find(i => i.id === aberto.id) ?? null) : null} aoFechar={() => setAberto(null)} />
+src/app/(abas)/mercado.tsx	173	JanelaMercado	histórica	inicio={pag} aoFechar={() => setPag(null)} />
+src/app/(abas)/mercado.tsx	174	JanelaNota	histórica	—
+src/app/(abas)/mercado.tsx	182	Janela	primitiva	—
+src/app/(abas)/mercado.tsx	205	Janela	primitiva	aberta={finalizando} titulo="Finalizar compra" aoFechar={() => setFinalizando(false)}>
+src/app/(abas)/plano.tsx	341	JanelaDivisao	histórica	aberta={divisao} renda={X.renda} soVer={!pode} aoFechar={() => setDivisao(false)} />
+src/app/(abas)/plano.tsx	342	JanelaParte	histórica	tipo={parte} aoFechar={() => setParte(null)} />
+src/app/(abas)/plano.tsx	343	JanelaLimite	histórica	alvo={limite} k={k} vista={vista} aoFechar={() => setLimite(null)} />
+src/app/(abas)/plano.tsx	344	JanelaRenda	histórica	aberta={renda} mes={k} aoFechar={() => setRenda(false)} />
+src/app/(abas)/plano.tsx	345	JanelaRendaDoBolso	histórica	bolso={bolso} aberta={rendaBolso} aoFechar={() => setRendaBolso(false)} />
+src/app/(abas)/plano.tsx	346	JanelaObjetivo	histórica	alvo={objetivo} vista={vista} aoFechar={() => setObjetivo(null)} />
+src/app/(abas)/projeto/[id].tsx	67	JanelaEditar	candidata sem ID histórico	g={g} aberta={editar} aoFechar={() => setEditar(false)} />
+src/app/(abas)/projeto/[id].tsx	169	JanelaEtapa	histórica	g={g} x={etapa} aoFechar={() => setEtapa(null)} />
+src/app/(abas)/projeto/[id].tsx	281	Janela	primitiva	aberta={aberta} titulo="Editar projeto" aoFechar={aoFechar}>
+src/app/(abas)/rotina.tsx	194	JanelaMudarDia	histórica	aberta={dia != null} dia={dia} aoFechar={() => setDia(null)} />
+src/app/(abas)/rotina/[tipo].tsx	84	JanelaBloco	histórica	bloco={bloco} aoFechar={() => setBloco(null)} aoSalvar={salvarBloco} aoExcluir={excluirBloco} />
+src/app/(abas)/rotina/[tipo].tsx	85	Janela	primitiva	—
+src/app/(abas)/tarefas.tsx	291	JanelaIdeias	histórica	aberta={ideias} aoFechar={() => setIdeias(false)} />
+src/app/(abas)/tarefas.tsx	292	JanelaProjetos	histórica	aberta={projetos} aoFechar={() => setProjetos(false)} />
+src/app/(abas)/tarefas.tsx	293	JanelaTarefa	histórica	alvo={alvo} aoFechar={() => setAlvo(null)} />
+src/app/(abas)/tarefas.tsx	294	JanelaCompromisso	histórica	alvo={comp} aoFechar={() => setComp(null)} />
+src/app/(abas)/voce.tsx	119	JanelaSenha	histórica	aberta={janela === 'senha'} aoFechar={() => setJanela('')} />
+src/app/(abas)/voce.tsx	120	JanelaFale	histórica	aberta={janela === 'fale'} aoFechar={() => setJanela('')} />
+src/components/Criar.tsx	46	Janela	primitiva	| null>(null);
+src/components/Criar.tsx	66	JanelaTarefa	histórica	alvo={janela === 'tarefa' ? { t: null } : null} aoFechar={aoFechar} />
+src/components/Criar.tsx	67	JanelaRemedio	histórica	alvo={janela === 'remedio' ? { hs: [] } : null} aoFechar={aoFechar} />
+src/components/Criar.tsx	68	JanelaCompromisso	histórica	alvo={janela === 'compromisso' ? { e: null } : null} aoFechar={aoFechar} />
+src/components/Criar.tsx	69	JanelaGastos	histórica	aberta={janela === 'gasto'} mes={mes} novo aoFechar={aoFechar} />
+src/components/Criar.tsx	70	JanelaConta	histórica	aberta={janela === 'conta'} conta={null} mes={mes} aoFechar={aoFechar} />
+src/components/Criar.tsx	71	JanelaHabito	histórica	alvo={janela === 'habito' ? { novo: true } : janela === 'treino' ? { novo: true, kind: 'gym' } : janela === 'estudo' ? { novo: true, kind: 'study' } : janela === 'dieta' ? { novo: true, kind: 'diet' } : null} aoFechar={a
+src/components/Criar.tsx	72	JanelaAbastecer	histórica	alvo={janela === 'abastecer' ? { l: null } : null} carro={carro} aoFechar={aoFechar} /> : null}
+src/components/Criar.tsx	73	JanelaPix	histórica	aberta={janela === 'pix'} aoFechar={aoFechar} />
+src/components/Criar.tsx	74	JanelaRenda	histórica	aberta={janela === 'renda'} mes={mes} aoFechar={aoFechar} />
+src/components/CriarJanela.tsx	111	Modal	primitiva	visible={aberta} transparent animationType="fade" statusBarTranslucent onRequestClose={aoFechar}>
+src/components/CriarJanela.tsx	167	JanelaCriar	candidata sem ID histórico	aoIr={ir} secao={secao} /> : null}
+src/components/CriarJanela.tsx	169	JanelasDoCriar	histórica	janela={janela} aoFechar={fecharJanela} />
+src/components/Sino.tsx	68	Janela	primitiva	aberta={aberta} titulo="Avisos" aoFechar={() => setAberta(false)}>
+src/components/casa/CartaoDaCasa.tsx	57	JanelaEditarCasa	histórica	aberta={editar} aoFechar={() => setEditar(false)} />
+src/components/casa/ConvidarAgora.tsx	14	Janela	primitiva	aberta={aberta && !!codigo} titulo={criada ? 'Casa criada!' : 'Convidar para a casa'} aoFechar={fechar}>
+src/components/casa/EditarCasa.tsx	52	Janela	primitiva	aberta={aberta} titulo={nomes[pag]} aoVoltar={pag !== 'editar' ? () => setPag('editar') : undefined} aoFechar={fechar} aoSalvar={pag === 'editar' ? fechar : undefined}>
+src/components/casa/Filmes.tsx	69	Janela	primitiva	aberta={janela === 'quando'} titulo="Sessão" aoFechar={() => setJanela(null)}>
+src/components/casa/Filmes.tsx	72	Janela	primitiva	aberta={janela === 'quem'} titulo="Quem assistiu" aoFechar={() => setJanela(null)}>
+src/components/casa/Janelas.tsx	52	Janela	primitiva	aberta={aberta} titulo="Desafio da semana" aoFechar={aoFechar}>
+src/components/casa/Janelas.tsx	146	Janela	primitiva	aberta={!!voto} titulo="Votação da casa" aoFechar={aoFechar}>
+src/components/casa/Janelas.tsx	218	Janela	primitiva	aberta={!!id} titulo={r ? r.n : 'Novo cômodo'} aoFechar={aoFechar}>
+src/components/casa/Janelas.tsx	315	Janela	primitiva	aberta={aberta} titulo="Dia da faxina" aoFechar={aoFechar}>
+src/components/casa/Liga.tsx	50	Janela	primitiva	aberta={janela === 'ligas'} titulo="Ligas" aoFechar={fechar}>
+src/components/casa/Liga.tsx	53	Janela	primitiva	aberta={janela === 'casa'} titulo="Casa" aoFechar={fechar}>
+src/components/casa/Mais.tsx	75	JanelaEditarCasa	histórica	aberta={editar} aoFechar={() => setEditar(false)} />
+src/components/casa/Mural.tsx	58	Janela	primitiva	aberta={janela === 'regras'} titulo="Regras da casa" aoFechar={fechar}>
+src/components/casa/Mural.tsx	61	Janela	primitiva	aberta={janela === 'escrever'} titulo="Comunicado da casa" aoFechar={fechar}>
+src/components/casa/NaCasa.tsx	40	JanelaVoto	histórica	voto={voto} aoFechar={() => setVoto(null)} />
+src/components/casa/Notas.tsx	257	Janela	primitiva	aberta={!!sec} titulo={sec === 'rem' ? 'Lembrete' : sec === 'vence' ? 'Vence em' : 'Pasta'} aoFechar={() => setSec(null)}>
+src/components/casa/Pontos.tsx	65	JanelaDePontos	candidata sem ID histórico	| null>(null);
+src/components/casa/Pontos.tsx	92	JanelaMeta	histórica	aberta={janela === 'meta'} aoFechar={fechar} />
+src/components/casa/Pontos.tsx	93	Janela	primitiva	aberta={janela === 'sequencia'} titulo="Sua sequência" aoFechar={fechar}>
+src/components/casa/Pontos.tsx	96	Janela	primitiva	aberta={janela === 'dupla'} titulo="Missão em dupla" aoFechar={fechar}>
+src/components/casa/Pontos.tsx	99	Janela	primitiva	aberta={janela === 'premio'} titulo={premio ? 'Editar combinado' : 'Novo combinado'} aoFechar={fechar}>
+src/components/casa/Pontos.tsx	102	Janela	primitiva	aberta={janela === 'semana'} titulo="Semana passada" aoFechar={fechar}>
+src/components/casa/QuemFez.tsx	48	Janela	primitiva	aberta={janela === 'harmonia'} titulo="Harmonia" aoFechar={fechar}>
+src/components/casa/QuemFez.tsx	51	Janela	primitiva	aberta={janela === 'tempo'} titulo="Tempo gasto" aoFechar={fechar}>
+src/components/casa/ResultadoDaLiga.tsx	14	Janela	primitiva	aberta titulo="Liga do mês" aoFechar={aoFechar}>
+src/components/compras/CodigoDeBarras.tsx	18	Janela	primitiva	aberta={aberta} titulo="Código de barras" aoFechar={aoFechar}>
+src/components/compras/EmCasa.tsx	21	Janela	primitiva	aberta={aberta} titulo={f ? f.title : 'Em casa'} aoFechar={fechar} aoVoltar={f ? () => setAberto(null) : undefined}>
+src/components/compras/Item.tsx	28	Janela	primitiva	aberta={!!item} titulo={NOMES[pg]} aoFechar={fechar} aoSalvar={pg === 'inicio' ? fechar : undefined} aoVoltar={pg === 'inicio' ? undefined : () => setPg('inicio')}>
+src/components/compras/Mercado.tsx	30	Janela	primitiva	aberta={!!inicio} titulo={pg ? NOMES[pg] : ''} aoFechar={fechar} aoVoltar={pilha.length ? voltar : undefined}>
+src/components/compras/MercadoDaCasa.tsx	51	JanelaMercado	histórica	inicio={mercado} aoFechar={() => setMercado(null)} />
+src/components/compras/MercadoDaCasa.tsx	52	JanelaEmCasa	histórica	aberta={estoque} aoFechar={() => setEstoque(false)} aoNota={() => (setEstoque(false), setNota(true))} />
+src/components/compras/MercadoDaCasa.tsx	53	JanelaNota	histórica	aberta={nota} aoFechar={() => setNota(false)} />
+src/components/compras/NotaFiscal.tsx	28	Janela	primitiva	aberta={aberta} titulo="Nota fiscal" aoFechar={aoFechar}>
+src/components/compras/Outras.tsx	165	Janela	primitiva	aberta={!!aberto} titulo={aberto?.title ?? ''} aoFechar={() => setAberto(null)} aoSalvar={() => setAberto(null)}>
+src/components/compras/Outras.tsx	275	Janela	primitiva	aberta={aberta} titulo="Nova lista" aoFechar={aoFechar}>
+src/components/compras/Preco.tsx	33	Janela	primitiva	aberta={!!item} titulo={titulo} aoFechar={fechar} aoSalvar={item?.checked && pg === 'inicio' ? fechar : undefined} aoVoltar={pg === 'inicio' ? undefined : () => setPg('inicio')}>
+src/components/compras/Registrar.tsx	34	Janela	primitiva	aberta={aberta} titulo={preco ? preco.title : 'Registrar compra'} aoFechar={fechar} aoVoltar={preco ? () => setPreco(null) : undefined}>
+src/components/compras/UmaCompra.tsx	28	Janela	primitiva	aberta={pg.p !== 'inicio'} titulo={titulo} aoFechar={voltar}>
+src/components/dinheiro/Banco.tsx	17	Janela	primitiva	aberta={aberta} titulo="Conferir com o banco" aoFechar={aoFechar}>
+src/components/dinheiro/Bolso.tsx	159	Janela	primitiva	aberta={aberta} titulo="Novo bolso" aoFechar={aoFechar}>
+src/components/dinheiro/Bolso.tsx	199	Janela	primitiva	aberta={aberta} titulo={bolso ? `Renda de ${bolso}` : 'Renda do bolso'} aoFechar={aoFechar}>
+src/components/dinheiro/Carro.tsx	92	Janela	primitiva	aberta={aberta} titulo={carro ? veiculo(carro).nome : 'Carro ou moto'} aoFechar={aoFechar}>
+src/components/dinheiro/Carro.tsx	165	Janela	primitiva	aberta={!!alvo} titulo={alvo?.l ? (el ? 'Recarga' : 'Abastecimento') : 'Abastecer'} aoFechar={aoFechar}>
+src/components/dinheiro/Carro.tsx	327	Janela	primitiva	aberta={aberta} titulo="Verba do combustível" aoFechar={aoFechar}>
+src/components/dinheiro/Carro.tsx	421	Janela	primitiva	aberta={aberta} titulo="Km de hoje" aoFechar={aoFechar}>
+src/components/dinheiro/Carro.tsx	470	Janela	primitiva	aberta={!!alvo} titulo={alvo?.it ? alvo.it.title : `Novo gasto ${veiculo(carro).d}`} aoFechar={aoFechar}>
+src/components/dinheiro/Guardar.tsx	95	JanelaPlanos	histórica	aberta motivo={FRASE_HABITOS} aoFechar={fechar} />;
+src/components/dinheiro/Guardar.tsx	97	Janela	primitiva	aberta={!!alvo} titulo={titulo} aoFechar={fechar} aoVoltar={!novo && pag.p !== 'ver' ? () => setPag({ p: 'ver' }) : undefined}>
+src/components/dinheiro/Guardar.tsx	244	Janela	primitiva	aberta={!!m} titulo={g.kind === 'debt' ? 'Quanto pagou' : m === 'out' ? 'Quanto tirou' : 'Quanto guardou'} aoFechar={aoFechar}>
+src/components/dinheiro/Guardar.tsx	252	Janela	primitiva	aberta={aberta} titulo="Editar" aoFechar={aoFechar}>
+src/components/dinheiro/Janelas.tsx	110	Janela	primitiva	aberta={aberta} titulo={conta ? 'Conta' : gasto ? 'Novo gasto' : 'Nova conta'} aoFechar={conta ? fechar : aoFechar} aoSalvar={conta ? fechar : undefined}>
+src/components/dinheiro/Janelas.tsx	584	Janela	primitiva	aberta={!!alvo} titulo={alvo ? `${alvo.c.title} · ${nomeMes(alvo.k)}` : ''} aoFechar={aoFechar}>
+src/components/dinheiro/Janelas.tsx	792	JanelaPlanos	histórica	aberta motivo={fraseDoLimite('gastos')} aoFechar={novo ? aoFechar : () => setLimite(false)} />;
+src/components/dinheiro/Janelas.tsx	794	Janela	primitiva	aberta titulo={titulo} aoFechar={aoFechar} aoVoltar={pg.tipo !== 'lista' && !novo ? lista : undefined}>
+src/components/dinheiro/Janelas.tsx	983	Janela	primitiva	aberta={!!g} titulo={g?.title ?? ''} aoFechar={aoFechar}>
+src/components/dinheiro/Janelas.tsx	1273	Janela	primitiva	aberta={aberta} titulo="Sua renda" aoFechar={aoFechar}>
+src/components/dinheiro/Janelas.tsx	1414	Janela	primitiva	aberta={!!alvo} titulo={alvo?.x ? alvo.x.title : 'Nova entrada'} aoFechar={aoFechar}>
+src/components/dinheiro/Janelas.tsx	1513	Janela	primitiva	aberta={aberta} titulo="Sua chave Pix" aoFechar={aoFechar}>
+src/components/dinheiro/Janelas.tsx	1564	Janela	primitiva	aberta={!!item} titulo={item?.title ?? ''} aoFechar={aoFechar}>
+src/components/dinheiro/Plano.tsx	67	Janela	primitiva	aberta={aberta} titulo="Plano do mês" aoFechar={aoFechar}>
+src/components/dinheiro/Plano.tsx	172	Janela	primitiva	aberta={!!tipo} titulo={tipo ? nomeNoPlano(tipo) : ''} aoFechar={aoFechar}>
+src/components/dinheiro/Plano.tsx	198	Janela	primitiva	aberta={!!alvo} titulo={alvo?.tipo ? nomeNoPlano(alvo.tipo) : 'Novo limite'} aoFechar={aoFechar}>
+src/components/dinheiro/Sobra.tsx	35	Janela	primitiva	aberta={aberta} titulo={`Sobra em ${nomeMes(mes)}`} aoFechar={aoFechar}>
+src/components/eu/Ajuda.tsx	134	JanelaFale	histórica	aberta={janela === 'fale'} aoFechar={() => setJanela('')} />
+src/components/eu/Ajuda.tsx	135	JanelaSuporte	histórica	aberta={janela === 'suporte'} aoFechar={() => setJanela('')} />
+src/components/eu/Ajuda.tsx	189	Janela	primitiva	aberta={aberta} titulo="Fale com a gente" aoFechar={fechar}>
+src/components/eu/Ajustes.tsx	57	JanelaExcluir	histórica	aberta={excluir} aoFechar={() => setExcluir(false)} />
+src/components/eu/Beneficios.tsx	79	Janela	primitiva	aberta={aberta} titulo={item ? 'Benefício' : 'Novo benefício'} aoFechar={aoFechar}>
+src/components/eu/Casas.tsx	113	JanelaEditarCasa	histórica	aberta={editar} aoFechar={() => setEditar(false)} />
+src/components/eu/Casas.tsx	114	Janela	primitiva	aberta={pag !== "lista"} titulo={TITULO[pag]} aoFechar={fechar}>
+src/components/eu/Conta.tsx	64	Janela	primitiva	aberta={aberta} titulo="Excluir cadastro" aoFechar={fechar}>
+src/components/eu/Conta.tsx	107	Janela	primitiva	aberta={aberta} titulo="Alterar senha" aoFechar={fechar}>
+src/components/eu/JanelaHabito.tsx	86	JanelaPlanos	histórica	aberta motivo={FRASE_HABITOS} aoFechar={fechar} />;
+src/components/eu/JanelaHabito.tsx	88	Janela	primitiva	aberta={!!alvo} titulo={titulo} aoFechar={fechar} aoVoltar={voltar}>
+src/components/eu/JanelaIdeias.tsx	34	Janela	primitiva	aberta={aberta} titulo="Ideias para você" aoFechar={aoFechar}>
+src/components/eu/Luta.tsx	14	Janela	primitiva	aberta={!!g} titulo={g ? g.title : ''} aoFechar={aoFechar}>
+src/components/eu/Moedas.tsx	54	Janela	primitiva	aberta titulo={feito ? 'Trocado' : 'Trocar moedas'} aoFechar={fechar}>
+src/components/eu/Perfil.tsx	188	Janela	primitiva	aberta={aberta} titulo="Editar perfil" aoFechar={salvar} aoSalvar={salvar}>
+src/components/eu/Planos.tsx	24	Janela	primitiva	aberta={aberta} titulo="Homya Plus" aoFechar={aoFechar} escuro>
+src/components/eu/Plus.tsx	46	JanelaPlanos	histórica	aberta={motivo != null} motivo={motivo || undefined} aoFechar={() => setMotivo(null)} />,
+src/components/eu/Plus.tsx	65	JanelaPlanos	histórica	aberta={aberta} motivo={FRASE_HISTORICO} aoFechar={() => setAberta(false)} /> : null}
+src/components/eu/Plus.tsx	78	JanelaPlanos	histórica	aberta={aberta} motivo={motivo} aoFechar={() => setAberta(false)} />
+src/components/eu/Plus.tsx	89	JanelaPlanos	histórica	aberta={aberta} motivo={motivo} aoFechar={() => setAberta(false)} />
+src/components/eu/Plus.tsx	118	JanelaPlanos	histórica	aberta={aberta} motivo={motivo} aoFechar={() => setAberta(false)} />
+src/components/eu/Respirar.tsx	19	Janela	primitiva	aberta={aberta} titulo={g && cfgCalma(g).mode === 'meditate' ? 'Meditar' : 'Respirar agora'} aoFechar={aoFechar}>
+src/components/eu/Suporte.tsx	34	Janela	primitiva	aberta={aberta} titulo="Código de suporte" aoFechar={aoFechar}>
+src/components/hoje/Instalar.tsx	67	JanelaInstalar	histórica	aberta={aberta} aoFechar={() => setAberta(false)} antigo={antigo} plataforma={plataforma} />
+src/components/hoje/Instalar.tsx	76	Janela	primitiva	aberta={aberta} titulo={antigo ? 'Trocar o ícone' : 'Instalar o Homya'} aoFechar={aoFechar}>
+src/components/hoje/LigarAvisos.tsx	91	JanelasDosAvisos	candidata sem ID histórico	janela={janela} aoFechar={() => setJanela('')} />
+src/components/hoje/LigarAvisos.tsx	100	JanelaInstalar	histórica	aberta={janela === 'instalar'} aoFechar={aoFechar} antigo={false} plataforma="iphone" />
+src/components/hoje/LigarAvisos.tsx	101	JanelaLiberar	candidata sem ID histórico	aberta={janela === 'liberar'} aoFechar={aoFechar} plataforma={ap.plataforma} instalado={ap.instalado} />
+src/components/hoje/LigarAvisos.tsx	132	Janela	primitiva	aberta={aberta} titulo="Liberar as notificações" aoFechar={aoFechar}>
+src/components/rotina/FazerBloco.tsx	42	Janela	primitiva	aberta={false} titulo="" aoFechar={aoFechar}>{null}</Janela>;
+src/components/rotina/FazerBloco.tsx	51	Janela	primitiva	aberta={!!bloco} titulo={bloco.t} aoFechar={aoFechar}>
+src/components/rotina/JanelaBloco.tsx	126	Janela	primitiva	aberta={!!bloco} titulo={novo ? 'Novo no dia' : (b0?.t ?? '')} aoFechar={aoFechar} aoSalvar={novo ? undefined : salvar}>
+src/components/rotina/JanelaMudarDia.tsx	86	Janela	primitiva	aberta={aberta} titulo={ehHoje ? 'Mudar o dia de hoje' : `Mudar ${DIAS_SEMANA[deYmd(hoje).getDay()].slice(0, 3)} ${curto(hoje)}`} aoFechar={aoFechar}>
+src/components/tarefas/DoHabito.tsx	45	JanelaHabito	histórica	alvo={alvo} aoFechar={() => setAlvo(null)} />
+src/components/tarefas/Etapa.tsx	17	Janela	primitiva	aberta={!!x} titulo="Etapa" aoFechar={aoFechar}>
+src/components/tarefas/Ideias.tsx	26	JanelaPlanos	histórica	aberta motivo={fraseDoLimite('tasks')} aoFechar={fechar} />;
+src/components/tarefas/Ideias.tsx	28	Janela	primitiva	aberta={aberta} titulo={ideia?.titulo ?? 'Ideias para a casa'} aoFechar={fechar} aoVoltar={ideia ? () => setIdeia(null) : undefined}>
+src/components/tarefas/JanelaCompromisso.tsx	19	Janela	primitiva	aberta={false} titulo="" aoFechar={aoFechar} children={null} />;
+src/components/tarefas/JanelaCompromisso.tsx	56	Janela	primitiva	aberta titulo={e.title} aoFechar={aoFechar}>
+src/components/tarefas/JanelaCompromisso.tsx	67	Janela	primitiva	aberta titulo={e ? e.title : 'Novo compromisso'} aoFechar={fechar} aoSalvar={e ? fechar : undefined}>
+src/components/tarefas/JanelaRemedio.tsx	42	Janela	primitiva	aberta={false} titulo="" aoFechar={aoFechar} children={null} />;
+src/components/tarefas/JanelaRemedio.tsx	127	Janela	primitiva	aberta titulo={hs.length ? hs[0].title : 'Novo remédio'} aoFechar={fechar} aoSalvar={hs.length ? fechar : undefined}>
+src/components/tarefas/JanelaTarefa.tsx	79	Janela	primitiva	aberta={false} titulo="" aoFechar={aoFechar} children={null} />;
+src/components/tarefas/JanelaTarefa.tsx	84	JanelaRemedio	histórica	alvo={{ hs: hs.length ? hs : [alvo.t!] }} aoFechar={aoFechar} />;
+src/components/tarefas/JanelaTarefa.tsx	87	JanelaPlanos	histórica	aberta motivo={fraseDoLimite('tasks')} aoFechar={aoFechar} />;
+src/components/tarefas/JanelaTarefa.tsx	652	Janela	primitiva	aberta titulo={t ? 'Tarefa' : 'Nova tarefa'} aoFechar={fechar} aoSalvar={t ? fechar : undefined}>
+src/components/tarefas/JanelaTarefa.tsx	662	Janela	primitiva	aberta titulo="Tarefa" aoFechar={aoFechar}>
+src/components/tarefas/Projetos.tsx	25	Janela	primitiva	aberta={aberta} titulo={pag.k === 'novo' ? 'Novo projeto' : 'Projetos'} aoFechar={fechar} aoVoltar={pag.k !== 'lista' ? () => setPag({ k: 'lista' }) : undefined}>
+src/components/ui/Etapas.tsx	39	Modal	primitiva	visible={aberta} animationType="slide" presentationStyle="fullScreen" onRequestClose={i ? aoVoltar : aoFechar}>
+src/components/ui/Etapas.tsx	79	BarraDaJanela	candidata sem ID histórico	/>
+src/components/ui/Excluir.tsx	51	Janela	primitiva	aberta={aberta} titulo={titulo} aoFechar={aoFechar}>
+src/components/ui/Janela.tsx	62	Modal	primitiva	visible={aberta} animationType="slide" presentationStyle="pageSheet" onRequestClose={aoFechar}>
+src/components/ui/Janela.tsx	91	BarraDaJanela	candidata sem ID histórico	/>
+src/components/ui/Previa.tsx	58	Modal	primitiva	visible={aberta} transparent animationType="fade" statusBarTranslucent onRequestClose={fechar}>

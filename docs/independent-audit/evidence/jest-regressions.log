@@ -1,0 +1,353 @@
+
+> homya-app@1.0.0 test
+> jest --runInBand --testMatch **/regressions/*.case.ts?(x)
+
+FAIL docs/independent-audit/regressions/integracoes.case.tsx
+  ● Console
+
+    console.info
+      V09 IA-019 { selected: 'manual' }
+
+      at Object.info (docs/independent-audit/regressions/integracoes.case.tsx:22:11)
+
+    console.info
+      V09 IA-022 { shown: 11, local: 10 }
+
+      at Object.info (docs/independent-audit/regressions/integracoes.case.tsx:34:13)
+
+    console.info
+      V11 IA-049 {
+        time: '14:00',
+        queue: [
+          {
+            t: 'tasks',
+            m: [Object],
+            patch: [Object],
+            casa: 'casa-1',
+            em: '2026-11-24T16:13:46.976Z'
+          },
+          {
+            t: 'tasks',
+            m: [Object],
+            ins: [Object],
+            casa: 'casa-1',
+            em: '2026-11-24T16:13:46.976Z'
+          }
+        ]
+      }
+
+      at Object.info (docs/independent-audit/regressions/integracoes.case.tsx:68:13)
+
+    console.info
+      V11 IA-051 { first: '2026-11-27', errors: {}, due: '2026-11-25' }
+
+      at Object.info (docs/independent-audit/regressions/integracoes.case.tsx:81:11)
+
+  ● V09 IA-019: um gasto manual idêntico não é a origem da compra
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "ligado"
+    Received: "manual"
+
+      21 |   const selected = gastoDaCompraFeita(item, [manual, linked], 'eu', day);
+      22 |   console.info('V09 IA-019', { selected: selected?.id });
+    > 23 |   expect(selected?.id).toBe('ligado');
+         |                        ^
+      24 | });
+      25 |
+      26 | test('V09 IA-022: o total mostrado e o valor registrado precisam ser conciliados', async () => {
+
+      at Object.toBe (docs/independent-audit/regressions/integracoes.case.tsx:23:24)
+
+  ● V09 IA-022: o total mostrado e o valor registrado precisam ser conciliados
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 11
+    Received: 10
+
+      33 |     expect(result?.repetida).toBe(false);
+      34 |     console.info('V09 IA-022', { shown: pagoNaNota(note), local: result?.ida.total });
+    > 35 |     expect(result?.ida.total).toBe(pagoNaNota(note));
+         |                               ^
+      36 |   } finally {
+      37 |     await home.fechar();
+      38 |   }
+
+      at Object.toBe (docs/independent-audit/regressions/integracoes.case.tsx:35:31)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● V11 IA-049: inserir horário intermediário preserva o ID do horário de 20h
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "20:00"
+    Received: "14:00"
+
+      67 |     const time = home.d.tarefas.find(task => task.id === 'tarde')?.due_time;
+      68 |     console.info('V11 IA-049', { time, queue: home.fila });
+    > 69 |     expect(time).toBe('20:00');
+         |                  ^
+      70 |   } finally {
+      71 |     await home.fechar();
+      72 |   }
+
+      at Object.toBe (docs/independent-audit/regressions/integracoes.case.tsx:69:18)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● V11 IA-051: vigência termina antes do primeiro dia semanal selecionado
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      80 |   const rows = linhasDoRemedio(treatment, 'grupo');
+      81 |   console.info('V11 IA-051', { first, errors, due: rows[0]?.due_date });
+    > 82 |   expect(Object.keys(errors).length > 0 || rows.length === 0).toBe(true);
+         |                                                               ^
+      83 | });
+      84 |
+      85 | test('V11 IA-048: a regra atribui etapa pelo relógio sem sinais fisiológicos', () => {
+
+      at Object.toBe (docs/independent-audit/regressions/integracoes.case.tsx:82:63)
+
+FAIL docs/independent-audit/regressions/dominio.case.ts
+  ● Console
+
+    console.info
+      V05 { count: 37, first: 'b33', bytes: 1687 }
+
+      at Object.info (docs/independent-audit/regressions/dominio.case.ts:15:13)
+
+  ● V05 IA-039: conservar os metadados da biblioteca ao guardar configuração
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 33
+    + Received  +  0
+
+    @@ -1,39 +1,6 @@
+      Array [
+    -   "b0",
+    -   "b1",
+    -   "b2",
+    -   "b3",
+    -   "b4",
+    -   "b5",
+    -   "b6",
+    -   "b7",
+    -   "b8",
+    -   "b9",
+    -   "b10",
+    -   "b11",
+    -   "b12",
+    -   "b13",
+    -   "b14",
+    -   "b15",
+    -   "b16",
+    -   "b17",
+    -   "b18",
+    -   "b19",
+    -   "b20",
+    -   "b21",
+    -   "b22",
+    -   "b23",
+    -   "b24",
+    -   "b25",
+    -   "b26",
+    -   "b27",
+    -   "b28",
+    -   "b29",
+    -   "b30",
+    -   "b31",
+    -   "b32",
+        "b33",
+        "b34",
+        "b35",
+        "b36",
+        "b37",
+
+      14 |     const config = cfgDosLivros(habit, books, null);
+      15 |     console.info('V05', { count: config.books.length, first: config.books[0]?.id, bytes: new TextEncoder().encode(JSON.stringify(config)).length });
+    > 16 |     expect(config.books.map(book => book.id)).toEqual(books.map(book => book.id));
+         |                                               ^
+      17 |   } finally {
+      18 |     if (descriptor) Object.defineProperty(globalThis, 'TextEncoder', descriptor);
+      19 |     else Reflect.deleteProperty(globalThis, 'TextEncoder');
+
+      at Object.toEqual (docs/independent-audit/regressions/dominio.case.ts:16:47)
+
+FAIL docs/independent-audit/regressions/item.case.tsx
+  ● V07 IA-001 F-001: abrir item sem preço com histórico de outra compra
+
+    TypeError: Cannot read properties of undefined (reading 'suf')
+
+      164 |       {ehEmbalagem(m.unidade) ? <Pacotes n={m.embalagens} aoMudar={n => setM({ ...m, embalagens: n })} /> : null}
+      165 |       {lojas.length || dados.idas.length ? (
+    > 166 |         <Grupo rotulo="Preço por mercado" nota={lojas[0].suf ? `O preço ${({ '/kg': 'do kg', '/L': 'do litro', '/un': 'de cada', '/pct': 'do pacote' } as Record<string, string>)[lojas[0].suf] ?? ''}, para comparar embalagens diferentes.` : undefined}>
+          |                                                          ^
+      167 |           {lojas.map((l, k) => (
+      168 |             <Linha
+      169 |               key={l.k}
+
+      at suf (src/components/compras/Item.tsx:166:58)
+      at Object.react_stack_bottom_frame (node_modules/react-reconciler/cjs/react-reconciler.development.js:19204:20)
+      at renderWithHooks (node_modules/react-reconciler/cjs/react-reconciler.development.js:5549:22)
+      at updateFunctionComponent (node_modules/react-reconciler/cjs/react-reconciler.development.js:7969:19)
+      at beginWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:9591:18)
+      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
+      at performUnitOfWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
+      at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
+      at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
+      at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15620:35)
+      at performWorkOnRootViaSchedulerTask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3520:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at node_modules/react/cjs/react.development.js:923:21
+
+FAIL docs/independent-audit/regressions/fila.case.ts
+  ● Console
+
+    console.info
+      V01 {
+        titlesSent: [ '2' ],
+        retained: [],
+        state: { pendentes: 0, semRede: false, semLogin: false }
+      }
+
+      at Object.info (docs/independent-audit/regressions/fila.case.ts:77:11)
+
+    console.info
+      V02 {
+        storedA: [
+          {
+            t: 'tasks',
+            m: [Object],
+            patch: [Object],
+            casa: 'a',
+            em: '2026-11-24T12:00:00.000Z'
+          }
+        ],
+        storedB: undefined,
+        sent: [ { table: 'tasks', patch: [Object], where: [Object], house: 'a' } ],
+        state: { pendentes: 0, semRede: false, semLogin: false }
+      }
+
+      at Object.info (docs/independent-audit/regressions/fila.case.ts:97:11)
+
+    console.info
+      V03 {
+        refusals: 0,
+        state: { pendentes: 0, semRede: false, semLogin: false }
+      }
+
+      at Object.info (docs/independent-audit/regressions/fila.case.ts:114:11)
+
+    console.info
+      V04 {
+        failed: { pendentes: 1, semRede: false, semLogin: false },
+        persisted: false,
+        refusals: 0
+      }
+
+      at Object.info (docs/independent-audit/regressions/fila.case.ts:135:11)
+
+  ● V01 IA-079: patch posterior ao envio precisa chegar ou continuar pendente
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      76 |   const retained = mockRecords.get(key('a')) ?? [];
+      77 |   console.info('V01', { titlesSent, retained, state: pending(q) });
+    > 78 |   expect(titlesSent.at(-1) === '3' || retained.some(op => 'patch' in op && op.patch?.title === '3')).toBe(true);
+         |                                                                                                      ^
+      79 | });
+      80 |
+      81 | test('V02 IA-078: resposta de A não pode consumir a operação de B', async () => {
+
+      at Object.toBe (docs/independent-audit/regressions/fila.case.ts:78:102)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● V02 IA-078: resposta de A não pode consumir a operação de B
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "keptB": true,
+    -   "releasedA": true,
+    +   "keptB": false,
+    +   "releasedA": false,
+      }
+
+      100 |     releasedA: storedA === undefined,
+      101 |     keptB: operationSent || !!storedB?.some(op => 'patch' in op && op.patch?.title === 'B'),
+    > 102 |   }).toEqual({ releasedA: true, keptB: true });
+          |      ^
+      103 | });
+      104 |
+      105 | test('V03 IA-080: FK 23503 em 409 não é confirmação da inserção', async () => {
+
+      at Object.toEqual (docs/independent-audit/regressions/fila.case.ts:102:6)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● V03 IA-080: FK 23503 em 409 não é confirmação da inserção
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      113 |   expect(mockSend).toHaveBeenCalledTimes(1);
+      114 |   console.info('V03', { refusals: refusal.mock.calls.length, state: pending(q) });
+    > 115 |   expect(refusal.mock.calls.length > 0 || !!mockRecords.get(key('a'))?.length).toBe(true);
+          |                                                                                ^
+      116 | });
+      117 |
+      118 | test('V04 IA-081: gravação local malsucedida precisa ser distinguida de alteração guardada', async () => {
+
+      at Object.toBe (docs/independent-audit/regressions/fila.case.ts:115:80)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● V04 IA-081: gravação local malsucedida precisa ser distinguida de alteração guardada
+
+    expect(received).not.toEqual(expected) // deep equality
+
+    Expected: not {"pendentes": 1, "semLogin": false, "semRede": false}
+
+      134 |   const refusals = refusal.mock.calls.length;
+      135 |   console.info('V04', { failed, persisted, refusals });
+    > 136 |   if (!persisted && refusals === 0) expect(failed).not.toEqual(saved);
+          |                                                        ^
+      137 | });
+      138 |
+      139 | test('V09 IA-083: após ACK de finish_purchase, só o patch de bolso é refeito', async () => {
+
+      at Object.toEqual (docs/independent-audit/regressions/fila.case.ts:136:56)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+PASS docs/independent-audit/regressions/acesso.case.ts
+
+Test Suites: 4 failed, 1 passed, 5 total
+Tests:       10 failed, 9 passed, 19 total
+Snapshots:   0 total
+Time:        4.227 s
+Ran all test suites.
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+exit=1
