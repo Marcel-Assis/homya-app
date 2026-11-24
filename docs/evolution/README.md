@@ -23,4 +23,8 @@ Propostas divergentes ficam todas, cada uma com a sua fonte; a escolha é do Gus
 
 ## Usar
 `npm run context -- dieta` mostra, depois das funcionalidades, os blocos 6 a 10: lacunas competitivas, melhorias das auditorias, novas integrações, decisões e roadmap do módulo.
-Refazer a importação (quando uma auditoria nova chegar): `python3 scripts/contexto/importacao/auditorias.py` (lê as branches do remoto; não edita as fontes).
+Importação das auditorias (não destrutiva, `scripts/contexto/importacao/auditorias.py`): os catálogos são dados vivos e a importação **só acrescenta**.
+- Fontes fixas por commit em [importacao/fontes.lock.yaml](importacao/fontes.lock.yaml); trocar só com `--atualizar-fontes` (decisão explícita).
+- IDs por ordem (`EVO-<SIGLA>-nnn`, `DEC-nnn`) vêm do registro [importacao/ids.yaml](importacao/ids.yaml), pela impressão digital do trecho: trecho novo não troca IDs; órfão é relatado e o número não volta.
+- Sem opção, só confere e relata (novos, diferentes na fonte, órfãos); `--aplicar` acrescenta os novos. Colisão ou ID fora dos espaços para tudo, sem gravar.
+- Registro feito à mão usa o espaço manual: `PRB-nnn` (problema), `EVO-M-nnn` (oportunidade), `DEC-M-nnn` (decisão). Testes: `python3 -m unittest discover -s scripts/contexto/importacao`.

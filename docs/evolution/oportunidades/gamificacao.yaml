@@ -1,5 +1,5 @@
-# Oportunidades de evolução — módulo principal: gamificacao. GERADO por scripts/contexto/importacao/auditorias.py a partir das auditorias.
-# Nada aqui está aprovado nem implementado só por estar listado. Curadoria (estado, aprovação, prioridade) em docs/evolution/curadoria.yaml.
+# Oportunidades de evolução — módulo principal: gamificacao. Catálogo vivo: edite aqui (estado, aprovação, prioridade).
+# A importação das auditorias só acrescenta registros novos; oportunidade nova à mão: EVO-M-nnn. Nada aqui está aprovado só por estar listado.
 oportunidades:
 - id: EVO-02ATAREFAS-005
   titulo: '- **IA-027 P2 (modelo de justiça doméstica)**: QuemFez.tsx 276–281 define equilíbrio por distância de divisão…'

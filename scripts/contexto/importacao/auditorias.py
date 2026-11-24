@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Importação (uso único, reexecutável) das auditorias para a base de conhecimento.
+"""Importação NÃO DESTRUTIVA das auditorias para a base de conhecimento.
 
 Lê as fontes direto do git (branches de auditoria do ChatGPT/Codex e docs/audit do Claude na main),
 quebra cada documento em trechos (linha de tabela, item de lista, parágrafo ou bloco de achado) e:
@@ -8,24 +8,68 @@ quebra cada documento em trechos (linha de tabela, item de lista, parágrafo ou 
   - gera docs/evolution/rastreabilidade/*.md (cada trecho de cada fonte → oportunidade ou motivo de não ser proposta);
   - gera docs/product/catalogos/decisoes.yaml (decisões datadas do proprietário no CLAUDE.md e no LEIA-ME.md).
 
-Reexecutar substitui esses arquivos gerados. O que for curado à mão depois (estado, aprovação, prioridade decidida)
-deve ir para docs/evolution/curadoria.yaml, que este script preserva e aplica por cima.
-Uso: python3 scripts/contexto/importacao/auditorias.py   (precisa das branches de auditoria no remoto: git fetch origin)
+Os catálogos são dados vivos (editados à mão: estado, aprovação, prioridade, registros novos). Por isso (revisão do Marcel, 24/11):
+  - as fontes ficam fixas por SHA em docs/evolution/importacao/fontes.lock.yaml (branch que andou não muda a importação);
+  - os IDs por ordem (EVO-<SIGLA>-nnn, DEC-nnn) vêm do registro docs/evolution/importacao/ids.yaml, pela impressão digital do
+    trecho: um trecho novo antes de um antigo não troca IDs, e número de órfão nunca volta;
+  - a importação só ACRESCENTA o que é novo; nunca apaga nem altera um registro que já está no catálogo; colisão para tudo.
+Regras puras e testes: mesclar.py e test_mesclar.py.
+
+Uso:
+  python3 scripts/contexto/importacao/auditorias.py               só confere: relata novos, diferentes na fonte, órfãos (não grava nada)
+  python3 scripts/contexto/importacao/auditorias.py --aplicar     acrescenta os novos aos catálogos e atualiza registro e rastreabilidade
+  python3 scripts/contexto/importacao/auditorias.py --atualizar-fontes   troca os SHAs fixos pelos atuais do remoto (decisão explícita)
+Precisa dos commits das fontes no clone: git fetch origin <branches de fontes.lock.yaml>.
 """
-import json, os, re, subprocess, sys, unicodedata, collections
+import argparse, json, os, re, subprocess, sys, unicodedata, collections, tempfile
 import yaml
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from mesclar import acrescentar, Colisao, Registro, chave, mesclar, fora_do_espaco, ESPACO_IMPORTACAO
+
+ARGS = argparse.ArgumentParser()
+ARGS.add_argument('--aplicar', action='store_true')
+ARGS.add_argument('--atualizar-fontes', action='store_true')
+ARGS.add_argument('--criar-registro', action='store_true', help='só na primeira vez: numera como a importação original (por ordem)')
+ARGS = ARGS.parse_args()
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 os.chdir(RAIZ)
 
-def git(*a):
+def git_cru(*a):
     return subprocess.run(['git', *a], capture_output=True, text=True, check=True).stdout
+
+LOCK = 'docs/evolution/importacao/fontes.lock.yaml'
+REG = 'docs/evolution/importacao/ids.yaml'
+SHA = {}
+
+def git(*a):
+    """git com as fontes fixas: origin/<branch> vira o SHA do fontes.lock.yaml."""
+    def fixa(x):
+        if not x.startswith('origin/'): return x
+        r, sep, resto = x.partition(':')
+        b = r[len('origin/'):]
+        if b not in SHA: raise SystemExit(f'fonte {b} fora de {LOCK}')
+        return SHA[b] + sep + resto
+    try:
+        return git_cru(*[fixa(x) for x in a])
+    except subprocess.CalledProcessError as e:
+        raise SystemExit(f'git {" ".join(a)} falhou ({e.stderr.strip()}). Busque os commits fixos: git fetch origin <branch>.')
 
 # ---------- fontes ----------
 REF_IND = 'origin/audit/operacao-ci-cd'          # superconjunto de docs/independent-audit (ChatGPT + Codex)
 REF_VAL = 'origin/audit/independent-validation'  # resultados da validação executável do Codex
 REF_MAIN = 'origin/main'                         # docs/audit (auditoria anterior do Claude, PR #227)
 BRANCHES_LIDAS = ['docs/independent-audit', 'audit/independent-validation', 'fix/ia-001-compras-sem-preco', 'audit/operacao-ci-cd', 'audit/backend-r0-r1', 'claude/project-thread-jxnte6', 'main']
+
+BRANCHES_FONTE = sorted(set(BRANCHES_LIDAS) | {'audit/operacao-ci-cd', 'audit/independent-validation', 'main'})
+if os.path.exists(LOCK) and not ARGS.atualizar_fontes:
+    SHA.update((yaml.safe_load(open(LOCK)) or {}).get('fontes') or {})
+else:
+    for b in BRANCHES_FONTE:
+        SHA[b] = git_cru('rev-parse', f'origin/{b}').strip()
+    os.makedirs(os.path.dirname(LOCK), exist_ok=True)
+    open(LOCK, 'w').write('# Fontes da importação das auditorias, fixas por commit. Trocar só com --atualizar-fontes (decisão explícita).\n'
+                          + yaml.safe_dump({'fontes': SHA}, sort_keys=True))
 
 def ls(ref, pasta):
     return [p for p in git('ls-tree', '-r', '--name-only', ref, pasta).split('\n') if p.endswith('.md')]
@@ -51,7 +95,7 @@ def branches_com(p):
     out = []
     for b in BRANCHES_LIDAS:
         try:
-            git('cat-file', '-e', f'origin/{b}:{p}')
+            git_cru('cat-file', '-e', f'{SHA[b]}:{p}')
             out.append(b)
         except subprocess.CalledProcessError:
             pass
@@ -315,9 +359,30 @@ for p in problemas:
 
 os.makedirs('docs/product/catalogos', exist_ok=True)
 cab = ('# Problemas conhecidos: os 106 registros IA (auditoria independente) e os 44 F (auditoria do Claude), com o resultado da\n'
-       '# validação do Codex e o estado na main. GERADO por scripts/contexto/importacao/auditorias.py; não edite à mão:\n'
-       '# mudança de estado (corrigido, aceito, refutado) vai em docs/evolution/curadoria.yaml e o script reaplica.\n'
+       '# validação do Codex e o estado na main. Catálogo vivo: mude o estado (corrigido, aceito, refutado) aqui mesmo.\n'
+       '# A importação (scripts/contexto/importacao/auditorias.py) só acrescenta registros novos; problema novo à mão: PRB-nnn.\n'
        f'# Main conferida: {MAIN}. "aberto" = nada na main mudou o trecho citado desde a auditoria (base 35ebd24 = main).\n')
+
+# ---------- catálogo vivo e registro de IDs ----------
+def carregar(caminho, chave_lista):
+    return ((yaml.safe_load(open(caminho)) or {}).get(chave_lista) or []) if os.path.exists(caminho) else []
+PASTA_OP = 'docs/evolution/oportunidades'
+vivos_prob = carregar('docs/product/catalogos/problemas.yaml', 'problemas')
+vivos_op = {}  # id → (arquivo, registro)
+if os.path.isdir(PASTA_OP):
+    for f in sorted(os.listdir(PASTA_OP)):
+        if f.endswith('.yaml'):
+            for o in carregar(os.path.join(PASTA_OP, f), 'oportunidades'):
+                if o['id'] in vivos_op: raise SystemExit(f"{o['id']} aparece em {vivos_op[o['id']][0]} e em {f}")
+                vivos_op[o['id']] = (f, o)
+vivos_dec = carregar('docs/product/catalogos/decisoes.yaml', 'decisoes')
+if ARGS.criar_registro:
+    if os.path.exists(REG): raise SystemExit(f'{REG} já existe: --criar-registro é só para a primeira vez')
+    registro = Registro()  # numera por ordem, como a importação original; os IDs batem com o catálogo atual (conferido no fim)
+elif not os.path.exists(REG):
+    raise SystemExit(f'falta {REG}: sem ele os IDs seriam por ordem. Na primeira vez: --criar-registro')
+else:
+    registro = Registro(yaml.safe_load(open(REG)), ocupados=[*vivos_op, *(d['id'] for d in vivos_dec)])
 
 # ---------- oportunidades ----------
 oport = {}
@@ -376,6 +441,8 @@ for rot, refname, p in fontes:
     if rot == 'claude': sigla = 'C' + sigla
     elif rot == 'val': sigla = 'V' + sigla
     contagem = collections.Counter()
+    if sigla == 'M': sigla = 'MX'  # EVO-M- é o espaço dos registros manuais
+    ocorr = collections.Counter()
     n_prop = 0
     for t in ts:
         r = ref(rot, refname, p, t)
@@ -422,7 +489,9 @@ for rot, refname, p in fontes:
             destino = 'EVO-ROAD-' + rid
         elif eh_proposta(tx) and len(tx) > 25 and not re.match(r'^(Data|Base|Fonte)[:\s]', tx):
             n_prop += 1
-            oid = f'EVO-{sigla}-{n_prop:03d}'
+            base = chave(p, tx)
+            ocorr[base] += 1
+            oid = registro.id_para(f'EVO-{sigla}', chave(p, tx, str(ocorr[base])), f'EVO-{sigla}-{{:03d}}')
             cel = [c.strip() for c in tx.strip('|').split('|')] if t['tipo'] == 'tabela' else None
             titulo = resumo(cel[0] if cel else tx, 110)
             o = nova(oid, titulo=titulo, modulos=modulo_de(tx + ' ' + t['secao']), temas=temas_de(tx + ' ' + t['secao']), descricao=resumo(tx.replace('**', ''), 900), fontes=[r], origem=autor(rot, p), estado='em análise')
@@ -459,16 +528,6 @@ for l in fr_ind.split('\n'):
     if m and ('EVO-' + m.group(1)) in oport:
         oport['EVO-' + m.group(1)]['parecer_independente'] = f"{m.group(2).strip()} — {m.group(3).strip()}"
 
-# 4) curadoria manual por cima
-cur_p = 'docs/evolution/curadoria.yaml'
-if os.path.exists(cur_p):
-    cur = yaml.safe_load(open(cur_p)) or {}
-    for oid, mud in (cur.get('oportunidades') or {}).items():
-        if oid in oport: oport[oid].update(mud)
-    for pid, mud in (cur.get('problemas') or {}).items():
-        for p in problemas:
-            if p['id'] == pid: p.update(mud)
-
 # campos que faltam: explícitos, para não parecer completo
 CAMPOS = ['beneficio', 'impacto', 'esforco', 'riscos', 'aceitacao', 'dependencias', 'prioridade_sugerida']
 for o in oport.values():
@@ -477,72 +536,110 @@ for o in oport.values():
     falta = [c for c in CAMPOS if c not in o]
     if falta: o['a_definir'] = falta
 
-# ---------- escrita ----------
-class D(yaml.SafeDumper): pass
-D.add_representer(str, lambda d, s: d.represent_scalar('tag:yaml.org,2002:str', s, style='|' if '\n' in s else None))
-def dump(obj): return yaml.dump(obj, Dumper=D, allow_unicode=True, sort_keys=False, width=200)
-
-open('docs/product/catalogos/problemas.yaml', 'w').write(cab + dump({'problemas': problemas}))
-
-os.makedirs('docs/evolution/oportunidades', exist_ok=True)
-for f in os.listdir('docs/evolution/oportunidades'):
-    if f.endswith('.yaml'): os.remove(os.path.join('docs/evolution/oportunidades', f))
-por_mod = collections.defaultdict(list)
-for o in oport.values():
-    por_mod[o['modulos'][0] if o.get('modulos') else 'transversal'].append(o)
-for m, its in sorted(por_mod.items()):
-    its.sort(key=lambda o: o['id'])
-    open(f'docs/evolution/oportunidades/{m}.yaml', 'w').write(
-        f'# Oportunidades de evolução — módulo principal: {m}. GERADO por scripts/contexto/importacao/auditorias.py a partir das auditorias.\n'
-        '# Nada aqui está aprovado nem implementado só por estar listado. Curadoria (estado, aprovação, prioridade) em docs/evolution/curadoria.yaml.\n'
-        + dump({'oportunidades': its}))
-
-os.makedirs('docs/evolution/rastreabilidade', exist_ok=True)
-idx = ['# Rastreabilidade: cada trecho de cada fonte → oportunidade (ou o motivo de não ser proposta)', '',
-       'Gerado por `scripts/contexto/importacao/auditorias.py`. Um trecho = linha de tabela, item de lista, parágrafo ou bloco de achado.',
-       '"sem proposta" diz por quê. Confira um arquivo de fonte inteiro abrindo o .md correspondente nesta pasta.', '',
-       '| Autor | Fonte (branch:arquivo) | Trechos | → oportunidade | sem proposta | Rastro |', '|---|---|---|---|---|---|']
-for rot, refname, p, n, np_, ns in contagem_fontes:
-    slug = p.replace('/', '__').replace('.md', '')
-    idx.append(f"| {autor(rot, p)} | `{refname.replace('origin/', '')}:{p}` | {n} | {np_} | {ns} | [{slug}.md]({slug}.md) |")
-    linhas = [f'# Rastro de `{refname.replace("origin/", "")}:{p}`', '', f'Autor: {autor(rot, p)}. Branches que têm o arquivo: {", ".join(branches_com(p))}.', '',
-              '| Linha | Tipo | Trecho | Destino |', '|---|---|---|---|']
-    for (ln, tp, tr, de) in rastro[p]:
-        linhas.append(f'| {ln} | {tp} | {tr} | {de} |')
-    open(f'docs/evolution/rastreabilidade/{slug}.md', 'w').write('\n'.join(linhas) + '\n')
-tot = sum(x[3] for x in contagem_fontes)
-idx += ['', f'Total: {len(contagem_fontes)} fontes, {tot} trechos, {sum(x[4] for x in contagem_fontes)} ligados a oportunidades, {sum(x[5] for x in contagem_fontes)} sem proposta (com motivo).',
-        f'Oportunidades únicas: {len(oport)}.']
-open('docs/evolution/rastreabilidade/README.md', 'w').write('\n'.join(idx) + '\n')
-
-# ---------- decisões do proprietário (CLAUDE.md e LEIA-ME.md) ----------
+# ---------- decisões do proprietário (CLAUDE.md e LEIA-ME.md da main fixa) ----------
 decs = []
 vistos = {}
-# lê as versões da main conferida (o CLAUDE.md desta branch é reescrito na Etapa E; as decisões citam a fonte original)
+ocorr_dec = collections.Counter()
 for arq in ['CLAUDE.md', 'LEIA-ME.md']:
-    texto = subprocess.run(['git', 'show', f'{MAIN}:{arq}'], capture_output=True, text=True, check=True).stdout
+    texto = git('show', f'{MAIN}:{arq}')
     for ln, l in enumerate(texto.split('\n'), 1):
         for m in re.finditer(r'\((?:[^()]*?)(Gus|Marcel)[^()]*?(\d{1,2}/\d{1,2})[^()]*\)', l):
             # a frase que contém a marca (não a linha inteira): do último ponto antes dela até o próximo
             ini = max(l.rfind('. ', 0, m.start()), l.rfind(': ', 0, m.start()) if l.rfind('**', 0, m.start()) < 0 else -1)
             fim = l.find('. ', m.end())
             frase = l[ini + 2 if ini >= 0 else 0: fim + 1 if fim >= 0 else len(l)].strip().lstrip('-* ').replace('**', '')
-            chave = (arq, ln, frase)
-            if chave in vistos:
-                d = vistos[chave]
+            chv = (arq, ln, frase)
+            if chv in vistos:
+                d = vistos[chv]
                 data = m.group(2) + '/2026'
                 if data not in d['datas']:
                     d['datas'].append(data)
                 continue
-            d = {'id': f'DEC-{len(decs) + 1:03d}', 'quem': m.group(1), 'datas': [m.group(2) + '/2026'], 'fonte': f'main:{arq}#L{ln}', 'texto': resumo(frase, 500),
+            base = chave(arq, frase)
+            ocorr_dec[base] += 1
+            did = registro.id_para('DEC', chave(arq, frase, str(ocorr_dec[base])), 'DEC-{:03d}')
+            d = {'id': did, 'quem': m.group(1), 'datas': [m.group(2) + '/2026'], 'fonte': f'main:{arq}#L{ln}', 'texto': resumo(frase, 500),
                  'modulos': modulo_de(frase)[:2], 'estado': 'aprovada pelo proprietário',
                  'revisar_quando': 'Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.'}
-            vistos[chave] = d
+            vistos[chv] = d
             decs.append(d)
-open('docs/product/catalogos/decisoes.yaml', 'w').write(
-    '# Decisões de produto, design e arquitetura com dono e data, extraídas das frases "(Gus, dd/mm)" do CLAUDE.md e do LEIA-ME.md\n'
-    '# (GERADO por scripts/contexto/importacao/auditorias.py). Decisão é decisão, não lei: cada uma pode ser revista com evidência,\n'
-    '# pelo proprietário. Uma frase pode conter mais de uma decisão; o texto é o da fonte. ADRs com contexto e alternativas: docs/product/decisoes/.\n'
-    + dump({'decisoes': decs}))
 
-print(f'problemas: {len(problemas)}  oportunidades: {len(oport)}  fontes: {len(contagem_fontes)}  trechos: {tot}  decisões: {len(decs)}')
+# ---------- juntar ao catálogo vivo (só acrescenta) ----------
+class D(yaml.SafeDumper): pass
+D.add_representer(str, lambda d, s: d.represent_scalar('tag:yaml.org,2002:str', s, style='|' if '\n' in s else None))
+def dump(obj): return yaml.dump(obj, Dumper=D, allow_unicode=True, sort_keys=False, width=200)
+
+erros = []
+try:
+    fim_prob, rel_prob = mesclar(vivos_prob, problemas)
+    fim_op, rel_op = mesclar([o for _, o in vivos_op.values()], list(oport.values()), comparar=('descricao',))
+    fim_dec, rel_dec = mesclar(vivos_dec, decs, comparar=('texto',))
+except Colisao as e:
+    raise SystemExit(f'COLISÃO: {e}. Nada foi gravado.')
+for tipo, ids in [('problemas', [x['id'] for x in fim_prob]), ('oportunidades', [x['id'] for x in fim_op]), ('decisoes', [x['id'] for x in fim_dec])]:
+    for i in fora_do_espaco(tipo, ids): erros.append(f'{tipo}: {i} não segue nem o espaço da importação nem o manual')
+# ID no espaço da importação que a importação não conhece e o registro não guarda: inventado à mão no espaço errado
+conhecidos = set(registro.ids.values())
+for tipo, rel, imp in [('oportunidades', rel_op, oport), ('decisoes', rel_dec, {d['id']: d for d in decs})]:
+    for i in rel['so_no_catalogo']:
+        if ESPACO_IMPORTACAO[tipo].match(i) and re.search(r'-\d{3}$', i) and i not in conhecidos and not re.match(r'^EVO-(IA|F|P|INT|ROAD)-', i):
+            erros.append(f'{tipo}: {i} está no espaço da importação sem estar no registro (use o prefixo manual)')
+orfaos = registro.orfaos()
+
+print('Importação das auditorias (fontes fixas em ' + LOCK + ')')
+for nome, rel in [('problemas', rel_prob), ('oportunidades', rel_op), ('decisões', rel_dec)]:
+    print(f"  {nome}: {len(rel['novos'])} novos, {len(rel['iguais'])} iguais, {len(rel['diferentes_na_fonte'])} diferentes na fonte (o catálogo fica), "
+          f"{len(rel['so_no_catalogo'])} só no catálogo (manuais ou órfãos, ficam)")
+    for k in ('novos', 'diferentes_na_fonte'):
+        if rel[k]: print(f'    {k}: ' + ', '.join(rel[k][:20]) + (' …' if len(rel[k]) > 20 else ''))
+print(f'  órfãos do registro (trecho saiu da fonte; o ID não volta a ser usado): {len(orfaos)}' + (': ' + ', '.join(orfaos[:20]) if orfaos else ''))
+if erros:
+    print('ERROS:\n  ' + '\n  '.join(erros))
+    raise SystemExit(1)
+
+if ARGS.criar_registro:
+    # conferência: numerando por ordem, os IDs têm de bater com os do catálogo atual (senão o registro estaria errado)
+    if any(r['novos'] or r['diferentes_na_fonte'] for r in (rel_prob, rel_op, rel_dec)):
+        raise SystemExit(f"--criar-registro: os IDs por ordem não batem com o catálogo ({(rel_op['novos'] + rel_dec['novos'])[:5]}); nada gravado")
+
+def acrescenta(caminho, chave_lista, itens, cabecalho):
+    acrescentar(caminho, chave_lista, itens, cabecalho, dump)
+
+if ARGS.aplicar or ARGS.criar_registro:
+    novos = lambda rel, lista: [x for x in lista if x['id'] in set(rel['novos'])]
+    acrescenta('docs/product/catalogos/problemas.yaml', 'problemas', novos(rel_prob, problemas), cab)
+    por_mod = collections.defaultdict(list)
+    for o in novos(rel_op, list(oport.values())):
+        por_mod[o['modulos'][0] if o.get('modulos') else 'transversal'].append(o)
+    for m, its in sorted(por_mod.items()):
+        acrescenta(f'{PASTA_OP}/{m}.yaml', 'oportunidades', sorted(its, key=lambda o: o['id']),
+                   f'# Oportunidades de evolução — módulo principal: {m}. Catálogo vivo: edite aqui (estado, aprovação, prioridade).\n'
+                   '# A importação das auditorias só acrescenta registros novos. Nada aqui está aprovado nem implementado só por estar listado.\n')
+    acrescenta('docs/product/catalogos/decisoes.yaml', 'decisoes', novos(rel_dec, decs), '')
+    os.makedirs(os.path.dirname(REG), exist_ok=True)
+    open(REG, 'w').write('# Registro de IDs estáveis da importação das auditorias: impressão digital do trecho → ID. Gerado; não edite.\n'
+                         '# Um ID daqui nunca é reatribuído a outro trecho, nem quando o trecho sai da fonte (órfão).\n' + yaml.safe_dump(registro.dados(), sort_keys=False))
+
+    # rastreabilidade: histórico derivado das fontes fixas (não é catálogo vivo); regravada só se mudou
+    def grava(caminho, texto):
+        if not os.path.exists(caminho) or open(caminho).read() != texto: open(caminho, 'w').write(texto)
+    os.makedirs('docs/evolution/rastreabilidade', exist_ok=True)
+    idx = ['# Rastreabilidade: cada trecho de cada fonte → oportunidade (ou o motivo de não ser proposta)', '',
+           'Gerado por `scripts/contexto/importacao/auditorias.py`. Um trecho = linha de tabela, item de lista, parágrafo ou bloco de achado.',
+           '"sem proposta" diz por quê. Confira um arquivo de fonte inteiro abrindo o .md correspondente nesta pasta.', '',
+           '| Autor | Fonte (branch:arquivo) | Trechos | → oportunidade | sem proposta | Rastro |', '|---|---|---|---|---|---|']
+    for rot, refname, p, n, np_, ns in contagem_fontes:
+        slug = p.replace('/', '__').replace('.md', '')
+        idx.append(f"| {autor(rot, p)} | `{refname.replace('origin/', '')}:{p}` | {n} | {np_} | {ns} | [{slug}.md]({slug}.md) |")
+        linhas = [f'# Rastro de `{refname.replace("origin/", "")}:{p}`', '', f'Autor: {autor(rot, p)}. Branches que têm o arquivo: {", ".join(branches_com(p))}.', '',
+                  '| Linha | Tipo | Trecho | Destino |', '|---|---|---|---|']
+        for (ln, tp, tr, de) in rastro[p]:
+            linhas.append(f'| {ln} | {tp} | {tr} | {de} |')
+        grava(f'docs/evolution/rastreabilidade/{slug}.md', '\n'.join(linhas) + '\n')
+    tot = sum(x[3] for x in contagem_fontes)
+    idx += ['', f'Total: {len(contagem_fontes)} fontes, {tot} trechos, {sum(x[4] for x in contagem_fontes)} ligados a oportunidades, {sum(x[5] for x in contagem_fontes)} sem proposta (com motivo).',
+            f'Oportunidades únicas: {len(oport)}.']
+    grava('docs/evolution/rastreabilidade/README.md', '\n'.join(idx) + '\n')
+    print('aplicado: só acréscimos; nada do catálogo vivo foi alterado')
+else:
+    print('só conferência (nada gravado). Para acrescentar os novos: --aplicar')

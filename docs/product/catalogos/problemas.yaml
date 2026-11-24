@@ -1,6 +1,6 @@
 # Problemas conhecidos: os 106 registros IA (auditoria independente) e os 44 F (auditoria do Claude), com o resultado da
-# validação do Codex e o estado na main. GERADO por scripts/contexto/importacao/auditorias.py; não edite à mão:
-# mudança de estado (corrigido, aceito, refutado) vai em docs/evolution/curadoria.yaml e o script reaplica.
+# validação do Codex e o estado na main. Catálogo vivo: mude o estado (corrigido, aceito, refutado) aqui mesmo.
+# A importação (scripts/contexto/importacao/auditorias.py) só acrescenta registros novos; problema novo à mão: PRB-nnn.
 # Main conferida: 35ebd247863ca21dfb2acd26e37479aede6a43ea. "aberto" = nada na main mudou o trecho citado desde a auditoria (base 35ebd24 = main).
 problemas:
 - id: F-001

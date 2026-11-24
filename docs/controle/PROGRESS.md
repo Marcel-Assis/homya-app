@@ -21,4 +21,4 @@
 
 ## Para retomar
 - Tudo está na branch `docs/product-knowledge-architecture` e no PR dela. O que falta está em [GAPS.md](GAPS.md) (G1–G7 dependem do Gus ou de outra thread; D1–D10 são da documentação).
-- Refazer os gerados: `npm run docs:gerar && npm run docs:check`. Refazer a importação das auditorias: `python3 scripts/contexto/importacao/auditorias.py`.
+- Refazer os gerados: `npm run docs:gerar && npm run docs:check`. Conferir a importação das auditorias (só relata; `--aplicar` acrescenta): `python3 scripts/contexto/importacao/auditorias.py`.

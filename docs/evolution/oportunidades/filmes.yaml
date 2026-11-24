@@ -1,5 +1,5 @@
-# Oportunidades de evolução — módulo principal: filmes. GERADO por scripts/contexto/importacao/auditorias.py a partir das auditorias.
-# Nada aqui está aprovado nem implementado só por estar listado. Curadoria (estado, aprovação, prioridade) em docs/evolution/curadoria.yaml.
+# Oportunidades de evolução — módulo principal: filmes. Catálogo vivo: edite aqui (estado, aprovação, prioridade).
+# A importação das auditorias só acrescenta registros novos; oportunidade nova à mão: EVO-M-nnn. Nada aqui está aprovado só por estar listado.
 oportunidades:
 - id: EVO-04AVEICULO-001
   titulo: '- R006/R007, J081/J082: Filmes.tsx (trechos), dados/filmes.ts e regras/filmes.ts (trechos), fila, sessão,…'

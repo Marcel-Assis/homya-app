@@ -1,5 +1,5 @@
-# Oportunidades de evolução — módulo principal: dinheiro. GERADO por scripts/contexto/importacao/auditorias.py a partir das auditorias.
-# Nada aqui está aprovado nem implementado só por estar listado. Curadoria (estado, aprovação, prioridade) em docs/evolution/curadoria.yaml.
+# Oportunidades de evolução — módulo principal: dinheiro. Catálogo vivo: edite aqui (estado, aprovação, prioridade).
+# A importação das auditorias só acrescenta registros novos; oportunidade nova à mão: EVO-M-nnn. Nada aqui está aprovado só por estar listado.
 oportunidades:
 - id: EVO-01BCOBERTU-004
   titulo: '- YNAB: arquivo bancário pode casar lançamentos manuais, transferências e pagamentos de cartão são tratados…'

@@ -1,0 +1,9 @@
+# Fontes da importação das auditorias, fixas por commit. Trocar só com --atualizar-fontes (decisão explícita).
+fontes:
+  audit/backend-r0-r1: 6239d6c14016b762b0d098f5487f98c76d6c6c21
+  audit/independent-validation: 425a20c7606e83ff2235d26714c5142ab71efa9a
+  audit/operacao-ci-cd: 135bc3612dd025d5e81767c78720e9490f6dd94c
+  claude/project-thread-jxnte6: 9666a0b8b82d48815b66c5eed49c8852fe59d4bc
+  docs/independent-audit: 77231258a597c5cf102011a9226c34a0f6d95dc3
+  fix/ia-001-compras-sem-preco: b62ad8afd8a1c9cc697e2e831e8bd34dcc26de4c
+  main: 35ebd247863ca21dfb2acd26e37479aede6a43ea

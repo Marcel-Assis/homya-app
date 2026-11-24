@@ -1,5 +1,5 @@
 # Decisões de produto, design e arquitetura com dono e data, extraídas das frases "(Gus, dd/mm)" do CLAUDE.md e do LEIA-ME.md
-# (GERADO por scripts/contexto/importacao/auditorias.py). Decisão é decisão, não lei: cada uma pode ser revista com evidência,
+# (a importação só acrescenta; decisão nova à mão: DEC-M-nnn, mesma forma). Decisão é decisão, não lei: cada uma pode ser revista com evidência,
 # pelo proprietário. Uma frase pode conter mais de uma decisão; o texto é o da fonte. ADRs com contexto e alternativas: docs/product/decisoes/.
 decisoes:
 - id: DEC-001

@@ -1,5 +1,5 @@
-# Oportunidades de evolução — módulo principal: habitos. GERADO por scripts/contexto/importacao/auditorias.py a partir das auditorias.
-# Nada aqui está aprovado nem implementado só por estar listado. Curadoria (estado, aprovação, prioridade) em docs/evolution/curadoria.yaml.
+# Oportunidades de evolução — módulo principal: habitos. Catálogo vivo: edite aqui (estado, aprovação, prioridade).
+# A importação das auditorias só acrescenta registros novos; oportunidade nova à mão: EVO-M-nnn. Nada aqui está aprovado só por estar listado.
 oportunidades:
 - id: EVO-02ATAREFAS-002
   titulo: '- **IA-024 P1 (integridade de recorrência, confiança alta na projeção cliente)**: dados/tarefas.ts 124–143…'
