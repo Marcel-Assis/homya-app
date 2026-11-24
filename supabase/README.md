@@ -74,5 +74,5 @@ O script recusa agendamento com texto que pareça segredo; os segredos do push, 
 ## v182: compartilhar preços vira pergunta (24/11)
 
 `user_state.share_prices` nulo = a pessoa ainda não respondeu (o app pergunta na confirmação da próxima nota). A função `nfce` só
-compartilha com `true`, e com `compartilhar: true` no corpo grava o sim e compartilha a nota da pergunta. Teste: `tests/40_precos_perguntar`.
+compartilha com `true`, e com `compartilhar: true` no corpo compartilha a nota da pergunta (o sim vai pela fila do app; a função só lê, e um "não" posterior ganha). Teste: `tests/40_precos_perguntar`.
 Decisão DEC-M-002 do Gus; aplicação aprovada por ele.

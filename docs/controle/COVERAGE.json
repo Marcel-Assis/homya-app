@@ -87,30 +87,19 @@
    ]
   },
   "/compras": {
-   "funcionalidades": [
-    "compras",
-    "compras.lista"
-   ]
+   "semClassificacao": true
   },
   "/compras/compra/[id]": {
-   "funcionalidades": [
-    "compras.historico"
-   ]
+   "semClassificacao": true
   },
   "/compras/lista/[k]": {
-   "funcionalidades": [
-    "compras.outras"
-   ]
+   "semClassificacao": true
   },
   "/compras/mercado-da-casa": {
-   "funcionalidades": [
-    "compras.precos"
-   ]
+   "semClassificacao": true
   },
   "/compras/produto/[k]": {
-   "funcionalidades": [
-    "compras.precos"
-   ]
+   "semClassificacao": true
   },
   "/conta/[id]": {
    "funcionalidades": [
@@ -188,9 +177,7 @@
    ]
   },
   "/eu/listas": {
-   "funcionalidades": [
-    "compras.outras"
-   ]
+   "semClassificacao": true
   },
   "/eu/mensagens": {
    "funcionalidades": [
@@ -279,9 +266,7 @@
    ]
   },
   "/historico": {
-   "funcionalidades": [
-    "compras.historico"
-   ]
+   "semClassificacao": true
   },
   "/hoje/editar": {
    "funcionalidades": [
@@ -289,10 +274,7 @@
    ]
   },
   "/mercado": {
-   "funcionalidades": [
-    "compras.finalizar",
-    "compras.mercado"
-   ]
+   "semClassificacao": true
   },
   "/metas": {
    "funcionalidades": [
@@ -437,9 +419,8 @@
    ]
   },
   "src/components/compras/CodigoDeBarras.tsx#JanelaCodigo": {
-   "funcionalidades": [
-    "compras.codigodebarras"
-   ]
+   "semClassificacao": true,
+   "mesmoArquivo": []
   },
   "src/components/casa/Janelas.tsx#JanelaComodo": {
    "funcionalidades": [
@@ -488,9 +469,8 @@
    ]
   },
   "src/components/compras/EmCasa.tsx#JanelaEmCasa": {
-   "funcionalidades": [
-    "compras.lista.emcasa"
-   ]
+   "semClassificacao": true,
+   "mesmoArquivo": []
   },
   "src/components/dinheiro/Janelas.tsx#JanelaEntrada": {
    "funcionalidades": [
@@ -551,9 +531,8 @@
    ]
   },
   "src/components/compras/Item.tsx#JanelaItem": {
-   "funcionalidades": [
-    "compras.lista.item"
-   ]
+   "semClassificacao": true,
+   "mesmoArquivo": []
   },
   "src/components/dinheiro/Carro.tsx#JanelaItem": {
    "funcionalidades": [
@@ -576,9 +555,8 @@
    ]
   },
   "src/components/compras/Mercado.tsx#JanelaMercado": {
-   "funcionalidades": [
-    "compras.mercado.escolher"
-   ]
+   "semClassificacao": true,
+   "mesmoArquivo": []
   },
   "src/components/casa/Janelas.tsx#JanelaMeta": {
    "funcionalidades": [
@@ -592,15 +570,12 @@
    ]
   },
   "src/components/compras/NotaFiscal.tsx#JanelaNota": {
-   "funcionalidades": [
-    "compras.notafiscal",
-    "compras.precos.compartilhar"
-   ]
+   "semClassificacao": true,
+   "mesmoArquivo": []
   },
   "src/components/compras/Outras.tsx#JanelaNovaLista": {
-   "funcionalidades": [
-    "compras.outras"
-   ]
+   "semClassificacao": true,
+   "mesmoArquivo": []
   },
   "src/components/dinheiro/Bolso.tsx#JanelaNovoBolso": {
    "funcionalidades": [
@@ -633,9 +608,8 @@
    ]
   },
   "src/components/compras/Preco.tsx#JanelaPreco": {
-   "funcionalidades": [
-    "compras.mercado.preco"
-   ]
+   "semClassificacao": true,
+   "mesmoArquivo": []
   },
   "src/components/tarefas/Projetos.tsx#JanelaProjetos": {
    "funcionalidades": [
@@ -643,9 +617,8 @@
    ]
   },
   "src/components/compras/Registrar.tsx#JanelaRegistrar": {
-   "funcionalidades": [
-    "compras.registrar"
-   ]
+   "semClassificacao": true,
+   "mesmoArquivo": []
   },
   "src/components/tarefas/JanelaRemedio.tsx#JanelaRemedio": {
    "funcionalidades": [
@@ -813,9 +786,8 @@
    ]
   },
   "src/components/compras/UmaCompra.tsx#PaginaCompra": {
-   "funcionalidades": [
-    "compras.historico"
-   ]
+   "semClassificacao": true,
+   "mesmoArquivo": []
   },
   "src/components/casa/Liga.tsx#PaginaDaLiga": {
    "funcionalidades": [
@@ -853,9 +825,7 @@
    ]
   },
   "src/components/compras/MercadoDaCasa.tsx#PaginaMercadoDaCasa": {
-   "funcionalidades": [
-    "compras.precos"
-   ]
+   "justificativa": "Ninguém importa este componente: possível código morto (docs/product/arquitetura/diagnostico.md)"
   },
   "src/components/casa/Morador.tsx#PaginaMorador": {
    "funcionalidades": [
@@ -893,9 +863,8 @@
    ]
   },
   "src/components/compras/Produto.tsx#PaginaProduto": {
-   "funcionalidades": [
-    "compras.precos"
-   ]
+   "semClassificacao": true,
+   "mesmoArquivo": []
   },
   "src/components/casa/QuemFez.tsx#PaginaQuemFez": {
    "funcionalidades": [
@@ -1062,19 +1031,6 @@
   },
   "expenses": {
    "funcionalidades": [
-    "compras.codigodebarras",
-    "compras.finalizar",
-    "compras.lista.anotar",
-    "compras.lista.emcasa",
-    "compras.lista.frequentes",
-    "compras.lista.item",
-    "compras.lista.juntar",
-    "compras.lista.repetir",
-    "compras.mercado",
-    "compras.mercado.preco",
-    "compras.outras",
-    "compras.precos",
-    "compras.registrar",
     "dinheiro",
     "dinheiro.bolsos",
     "dinheiro.contas",
@@ -1136,19 +1092,6 @@
   },
   "goals": {
    "funcionalidades": [
-    "compras.codigodebarras",
-    "compras.finalizar",
-    "compras.lista.anotar",
-    "compras.lista.emcasa",
-    "compras.lista.frequentes",
-    "compras.lista.item",
-    "compras.lista.juntar",
-    "compras.lista.repetir",
-    "compras.mercado",
-    "compras.mercado.preco",
-    "compras.outras",
-    "compras.precos",
-    "compras.registrar",
     "dinheiro",
     "dinheiro.bolsos",
     "dinheiro.contas",
@@ -1356,19 +1299,6 @@
   },
   "purchases": {
    "funcionalidades": [
-    "compras.codigodebarras",
-    "compras.finalizar",
-    "compras.lista.anotar",
-    "compras.lista.emcasa",
-    "compras.lista.frequentes",
-    "compras.lista.item",
-    "compras.lista.juntar",
-    "compras.lista.repetir",
-    "compras.mercado",
-    "compras.mercado.preco",
-    "compras.outras",
-    "compras.precos",
-    "compras.registrar",
     "dinheiro",
     "dinheiro.bolsos",
     "dinheiro.contas",
@@ -1412,111 +1342,58 @@
    ]
   },
   "shop_aisles": {
-   "funcionalidades": [
-    "compras.codigodebarras",
-    "compras.finalizar",
-    "compras.lista.anotar",
-    "compras.lista.emcasa",
-    "compras.lista.frequentes",
-    "compras.lista.item",
-    "compras.lista.juntar",
-    "compras.lista.repetir",
-    "compras.mercado",
-    "compras.mercado.preco",
-    "compras.outras",
-    "compras.precos",
-    "compras.registrar"
-   ]
+   "usadoPor": [
+    "src/dados/compras.ts#useCompras",
+    "src/dados/compras.ts#useCompras.escolherSecao",
+    "src/dados/partes.ts#PARTES"
+   ],
+   "soPeloModulo": true
   },
   "shop_eans": {
-   "funcionalidades": [
-    "compras.codigodebarras",
-    "compras.finalizar",
-    "compras.lista.anotar",
-    "compras.lista.emcasa",
-    "compras.lista.frequentes",
-    "compras.lista.item",
-    "compras.lista.juntar",
-    "compras.lista.repetir",
-    "compras.mercado",
-    "compras.mercado.preco",
-    "compras.outras",
-    "compras.precos",
-    "compras.registrar"
-   ]
+   "usadoPor": [
+    "src/dados/compras.ts#useCompras",
+    "src/dados/compras.ts#useCompras.juntarNomes",
+    "src/dados/compras.ts#useCompras.lembrarEan",
+    "src/dados/partes.ts#PARTES"
+   ],
+   "soPeloModulo": true
   },
   "shop_others": {
-   "funcionalidades": [
-    "compras.codigodebarras",
-    "compras.finalizar",
-    "compras.lista.anotar",
-    "compras.lista.emcasa",
-    "compras.lista.frequentes",
-    "compras.lista.item",
-    "compras.lista.juntar",
-    "compras.lista.repetir",
-    "compras.mercado",
-    "compras.mercado.preco",
-    "compras.outras",
-    "compras.precos",
-    "compras.registrar"
-   ]
+   "usadoPor": [
+    "src/dados/compras.ts#useCompras",
+    "src/dados/compras.ts#useCompras.anotarOutro",
+    "src/dados/compras.ts#useCompras.comprarOutro",
+    "src/dados/compras.ts#useCompras.excluirOutro",
+    "src/dados/compras.ts#useCompras.mudarOutro"
+   ],
+   "soPeloModulo": true
   },
   "shopping_items": {
    "funcionalidades": [
-    "compras.codigodebarras",
-    "compras.finalizar",
-    "compras.lista.anotar",
-    "compras.lista.emcasa",
-    "compras.lista.frequentes",
-    "compras.lista.item",
-    "compras.lista.juntar",
-    "compras.lista.repetir",
-    "compras.mercado",
-    "compras.mercado.preco",
-    "compras.outras",
-    "compras.precos",
-    "compras.registrar",
     "sync",
     "tarefas.concluir"
    ]
   },
   "shopping_templates": {
-   "funcionalidades": [
-    "compras.codigodebarras",
-    "compras.finalizar",
-    "compras.lista.anotar",
-    "compras.lista.emcasa",
-    "compras.lista.frequentes",
-    "compras.lista.item",
-    "compras.lista.juntar",
-    "compras.lista.repetir",
-    "compras.mercado",
-    "compras.mercado.preco",
-    "compras.outras",
-    "compras.precos",
-    "compras.registrar"
-   ]
+   "usadoPor": [
+    "src/dados/compras.ts#useCompras",
+    "src/dados/compras.ts#useCompras.anotarItem",
+    "src/dados/compras.ts#useCompras.marcarEstoque",
+    "src/dados/compras.ts#useCompras.naoSugerirRepetir",
+    "src/dados/compras.ts#useCompras.repetirNaLista"
+   ],
+   "soPeloModulo": true
   },
   "store_events": {
    "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
   },
   "store_prices": {
-   "funcionalidades": [
-    "compras.codigodebarras",
-    "compras.finalizar",
-    "compras.lista.anotar",
-    "compras.lista.emcasa",
-    "compras.lista.frequentes",
-    "compras.lista.item",
-    "compras.lista.juntar",
-    "compras.lista.repetir",
-    "compras.mercado",
-    "compras.mercado.preco",
-    "compras.outras",
-    "compras.precos",
-    "compras.registrar"
-   ]
+   "usadoPor": [
+    "src/dados/compras.ts#useCompras",
+    "src/dados/compras.ts#useCompras.anotarPreco",
+    "src/dados/partes.ts#PARTES"
+   ],
+   "soPeloModulo": true
   },
   "support_codes": {
    "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
@@ -1815,21 +1692,11 @@
    "soPeloModulo": true
   },
   "ean_nome": {
-   "funcionalidades": [
-    "compras.codigodebarras",
-    "compras.finalizar",
-    "compras.lista.anotar",
-    "compras.lista.emcasa",
-    "compras.lista.frequentes",
-    "compras.lista.item",
-    "compras.lista.juntar",
-    "compras.lista.repetir",
-    "compras.mercado",
-    "compras.mercado.preco",
-    "compras.outras",
-    "compras.precos",
-    "compras.registrar"
-   ]
+   "usadoPor": [
+    "src/dados/compras.ts#useCompras",
+    "src/dados/compras.ts#useCompras.buscarEan"
+   ],
+   "soPeloModulo": true
   },
   "edit_purchase_item": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
@@ -1848,21 +1715,14 @@
    "soPeloModulo": true
   },
   "finish_purchase": {
-   "funcionalidades": [
-    "compras.codigodebarras",
-    "compras.finalizar",
-    "compras.lista.anotar",
-    "compras.lista.emcasa",
-    "compras.lista.frequentes",
-    "compras.lista.item",
-    "compras.lista.juntar",
-    "compras.lista.repetir",
-    "compras.mercado",
-    "compras.mercado.preco",
-    "compras.outras",
-    "compras.precos",
-    "compras.registrar"
-   ]
+   "usadoPor": [
+    "src/dados/compras.ts#useCompras",
+    "src/dados/compras.ts#useCompras.finalizar",
+    "src/dados/compras.ts#useCompras.registrar",
+    "src/dados/idas.ts#useIdas",
+    "src/dados/idas.ts#useIdas.excluirCompra"
+   ],
+   "soPeloModulo": true
   },
   "get_nudges": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
@@ -1880,7 +1740,6 @@
     "P-AVISOS-CATEGORIAS",
     "P-AVISOS-EXTRAS",
     "P-COMPARTILHAR-PRECOS",
-    "compras.precos.compartilhar",
     "notificacoes"
    ]
   },
@@ -2016,21 +1875,11 @@
    ]
   },
   "merge_item_titles": {
-   "funcionalidades": [
-    "compras.codigodebarras",
-    "compras.finalizar",
-    "compras.lista.anotar",
-    "compras.lista.emcasa",
-    "compras.lista.frequentes",
-    "compras.lista.item",
-    "compras.lista.juntar",
-    "compras.lista.repetir",
-    "compras.mercado",
-    "compras.mercado.preco",
-    "compras.outras",
-    "compras.precos",
-    "compras.registrar"
-   ]
+   "usadoPor": [
+    "src/dados/compras.ts#useCompras",
+    "src/dados/compras.ts#useCompras.juntarNomes"
+   ],
+   "soPeloModulo": true
   },
   "money_review": {
    "funcionalidades": [
@@ -2276,8 +2125,7 @@
   },
   "set_share_prices": {
    "funcionalidades": [
-    "P-COMPARTILHAR-PRECOS",
-    "compras.precos.compartilhar"
+    "P-COMPARTILHAR-PRECOS"
    ]
   },
   "set_shopping": {
@@ -2979,34 +2827,23 @@
   },
   "src/app/(abas)/compras.tsx": {
    "modulo": "compras",
-   "funcionalidades": [
-    "compras",
-    "compras.lista"
-   ]
+   "soPeloModulo": true
   },
   "src/app/(abas)/compras/compra/[id].tsx": {
    "modulo": "compras",
-   "funcionalidades": [
-    "compras.historico"
-   ]
+   "soPeloModulo": true
   },
   "src/app/(abas)/compras/lista/[k].tsx": {
    "modulo": "compras",
-   "funcionalidades": [
-    "compras.outras"
-   ]
+   "soPeloModulo": true
   },
   "src/app/(abas)/compras/mercado-da-casa.tsx": {
    "modulo": "compras",
-   "funcionalidades": [
-    "compras.precos"
-   ]
+   "soPeloModulo": true
   },
   "src/app/(abas)/compras/produto/[k].tsx": {
    "modulo": "compras",
-   "funcionalidades": [
-    "compras.precos"
-   ]
+   "soPeloModulo": true
   },
   "src/app/(abas)/conta/[id].tsx": {
    "modulo": "dinheiro",
@@ -3094,9 +2931,7 @@
   },
   "src/app/(abas)/eu/listas.tsx": {
    "modulo": "habitos",
-   "funcionalidades": [
-    "compras.outras"
-   ]
+   "soPeloModulo": true
   },
   "src/app/(abas)/eu/mensagens.tsx": {
    "modulo": "notificacoes",
@@ -3203,9 +3038,7 @@
   },
   "src/app/(abas)/historico.tsx": {
    "modulo": "compras",
-   "funcionalidades": [
-    "compras.historico"
-   ]
+   "soPeloModulo": true
   },
   "src/app/(abas)/hoje/editar.tsx": {
    "modulo": "hoje",
@@ -3221,10 +3054,7 @@
   },
   "src/app/(abas)/mercado.tsx": {
    "modulo": "compras",
-   "funcionalidades": [
-    "compras.finalizar",
-    "compras.mercado"
-   ]
+   "soPeloModulo": true
   },
   "src/app/(abas)/metas.tsx": {
    "modulo": "habitos",
@@ -3547,9 +3377,7 @@
   },
   "src/components/compras/CameraLeitora.tsx": {
    "modulo": "compras",
-   "funcionalidades": [
-    "compras.codigodebarras"
-   ]
+   "soPeloModulo": true
   },
   "src/components/compras/CameraLeitora.web.tsx": {
    "modulo": "compras",
@@ -3557,52 +3385,35 @@
   },
   "src/components/compras/CampoAnotar.tsx": {
    "modulo": "compras",
-   "funcionalidades": [
-    "compras.lista.anotar"
-   ]
+   "soPeloModulo": true
   },
   "src/components/compras/CodigoDeBarras.tsx": {
    "modulo": "compras",
-   "funcionalidades": [
-    "compras.codigodebarras"
-   ]
+   "soPeloModulo": true
   },
   "src/components/compras/EmCasa.tsx": {
    "modulo": "compras",
-   "funcionalidades": [
-    "compras.lista.emcasa"
-   ]
+   "soPeloModulo": true
   },
   "src/components/compras/Item.tsx": {
    "modulo": "compras",
-   "funcionalidades": [
-    "compras.lista.item"
-   ]
+   "soPeloModulo": true
   },
   "src/components/compras/Mercado.tsx": {
    "modulo": "compras",
-   "funcionalidades": [
-    "compras.mercado.escolher"
-   ]
+   "soPeloModulo": true
   },
   "src/components/compras/MercadoDaCasa.tsx": {
    "modulo": "compras",
-   "funcionalidades": [
-    "compras.precos"
-   ]
+   "soPeloModulo": true
   },
   "src/components/compras/NotaFiscal.tsx": {
    "modulo": "compras",
-   "funcionalidades": [
-    "compras.notafiscal",
-    "compras.precos.compartilhar"
-   ]
+   "soPeloModulo": true
   },
   "src/components/compras/NotaNaPagina.tsx": {
    "modulo": "compras",
-   "funcionalidades": [
-    "compras.notafiscal"
-   ]
+   "soPeloModulo": true
   },
   "src/components/compras/NotaNaPagina.web.tsx": {
    "modulo": "compras",
@@ -3610,33 +3421,23 @@
   },
   "src/components/compras/Outras.tsx": {
    "modulo": "compras",
-   "funcionalidades": [
-    "compras.outras"
-   ]
+   "soPeloModulo": true
   },
   "src/components/compras/Preco.tsx": {
    "modulo": "compras",
-   "funcionalidades": [
-    "compras.mercado.preco"
-   ]
+   "soPeloModulo": true
   },
   "src/components/compras/Produto.tsx": {
    "modulo": "compras",
-   "funcionalidades": [
-    "compras.precos"
-   ]
+   "soPeloModulo": true
   },
   "src/components/compras/Registrar.tsx": {
    "modulo": "compras",
-   "funcionalidades": [
-    "compras.registrar"
-   ]
+   "soPeloModulo": true
   },
   "src/components/compras/UmaCompra.tsx": {
    "modulo": "compras",
-   "funcionalidades": [
-    "compras.historico"
-   ]
+   "soPeloModulo": true
   },
   "src/components/compras/pecas.tsx": {
    "modulo": "compras",
@@ -4398,21 +4199,7 @@
   },
   "src/dados/compras.ts": {
    "modulo": "compras",
-   "funcionalidades": [
-    "compras.codigodebarras",
-    "compras.finalizar",
-    "compras.lista.anotar",
-    "compras.lista.emcasa",
-    "compras.lista.frequentes",
-    "compras.lista.item",
-    "compras.lista.juntar",
-    "compras.lista.repetir",
-    "compras.mercado",
-    "compras.mercado.preco",
-    "compras.outras",
-    "compras.precos",
-    "compras.registrar"
-   ]
+   "soPeloModulo": true
   },
   "src/dados/compromissos.ts": {
    "modulo": "agenda",
@@ -4504,7 +4291,6 @@
     "P-AVISOS-SILENCIO",
     "P-COMPARTILHAR-PRECOS",
     "casa.trocar",
-    "compras.precos.compartilhar",
     "notificacoes"
    ]
   },
@@ -4583,9 +4369,7 @@
   },
   "src/dados/mercado.ts": {
    "modulo": "compras",
-   "funcionalidades": [
-    "compras.mercado"
-   ]
+   "soPeloModulo": true
   },
   "src/dados/moedas.ts": {
    "modulo": "gamificacao",
@@ -4793,19 +4577,7 @@
   },
   "src/dados/regras/compras.ts": {
    "modulo": "compras",
-   "funcionalidades": [
-    "compras.finalizar",
-    "compras.lista",
-    "compras.lista.anotar",
-    "compras.lista.frequentes",
-    "compras.lista.previsao",
-    "compras.lista.repetir",
-    "compras.mercado",
-    "compras.mercado.preco",
-    "compras.outras",
-    "compras.precos",
-    "compras.precos.compartilhar"
-   ]
+   "soPeloModulo": true
   },
   "src/dados/regras/diaEscolhido.ts": {
    "modulo": "hoje",
@@ -5111,9 +4883,7 @@
   },
   "src/dados/regras/medidas.ts": {
    "modulo": "compras",
-   "funcionalidades": [
-    "compras.lista.anotar"
-   ]
+   "soPeloModulo": true
   },
   "src/dados/regras/moedas.ts": {
    "modulo": "gamificacao",
@@ -5146,9 +4916,7 @@
   },
   "src/dados/regras/paginaDaNota.ts": {
    "modulo": "notas",
-   "funcionalidades": [
-    "compras.notafiscal"
-   ]
+   "soPeloModulo": true
   },
   "src/dados/regras/paginasDinheiro.ts": {
    "modulo": "dinheiro",
@@ -5357,9 +5125,7 @@
   },
   "src/lib/leitorDeCodigos.ts": {
    "modulo": "compras",
-   "funcionalidades": [
-    "compras.codigodebarras"
-   ]
+   "soPeloModulo": true
   },
   "src/lib/leitorDeCodigos.web.ts": {
    "modulo": "compras",
@@ -5439,37 +5205,37 @@
  "totais": {
   "rotas": {
    "total": 67,
-   "ligados": 67,
+   "ligados": 59,
    "justificados": 0,
    "soPeloModulo": 0,
-   "semClassificacao": 0
+   "semClassificacao": 8
   },
   "janelas": {
    "total": 112,
-   "ligados": 93,
-   "justificados": 19,
+   "ligados": 82,
+   "justificados": 20,
    "soPeloModulo": 0,
-   "semClassificacao": 0
+   "semClassificacao": 10
   },
   "tabelas": {
    "total": 75,
-   "ligados": 33,
+   "ligados": 28,
    "justificados": 32,
-   "soPeloModulo": 10,
+   "soPeloModulo": 15,
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
    "total": 163,
-   "ligados": 38,
+   "ligados": 35,
    "justificados": 103,
-   "soPeloModulo": 22,
+   "soPeloModulo": 25,
    "semClassificacao": 0
   },
   "arquivos": {
    "total": 562,
-   "ligados": 341,
+   "ligados": 313,
    "justificados": 139,
-   "soPeloModulo": 82,
+   "soPeloModulo": 110,
    "semClassificacao": 0
   }
  }

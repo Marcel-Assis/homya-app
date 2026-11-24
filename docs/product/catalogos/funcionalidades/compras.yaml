@@ -272,7 +272,7 @@ funcionalidades:
     regras:
     - regra: Sem resposta (share_prices nulo), nada é compartilhado e a confirmação da próxima nota pergunta, com "Compartilhar e registrar" e "Registrar sem compartilhar"; a resposta grava pela fila (set_share_prices).
       evidencia: src/dados/equipe.ts#useCompartilharPrecos
-    - regra: O "sim" também compartilha os preços da nota da pergunta (a função nfce de novo, com compartilhar = true); a função só compartilha com share_prices verdadeiro.
+    - regra: O "sim" também compartilha os preços da nota da pergunta (a função nfce de novo, com compartilhar = true, que só lê a preferência: vale com o sim ou enquanto ele não chegou pela fila; um não gravado depois ganha).
       evidencia: src/components/compras/NotaFiscal.tsx#JanelaNota
     - regra: O que get_prefs devolve vira sim, não ou ainda sem resposta.
       evidencia: src/dados/regras/compras.ts#estadoDosPrecos

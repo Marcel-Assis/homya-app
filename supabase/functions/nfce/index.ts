@@ -1,6 +1,6 @@
 // Homya — itens da nota fiscal (NFC-e) pelo QR. O app manda o link do QR; aqui a página da Sefaz é lida no servidor
 // (o navegador não deixa o app ler o site de outro domínio) e volta só o que a compra usa: mercado, data, itens e totais.
-// Corpo: { url: "https://www.nfce.fazenda.sp.gov.br/...?p=3526...|2|1|1|...", v: versão do app, compartilhar?: true (o "sim" da pergunta, v182) }
+// Corpo: { url: "https://www.nfce.fazenda.sp.gov.br/...?p=3526...|2|1|1|...", v: versão do app, compartilhar?: true (o "sim" da pergunta para esta nota, v182) }
 //     → { nota: { store, date, items: [{ name, qty, unit, total, unit_price }], total, discount, paid } }
 //     ou { error, motivo }: "barrado" (o site recusou o servidor), "formato" (a página veio sem os itens no formato conhecido),
 //        "fora" (o site não respondeu) ou o aviso da própria Sefaz ("QR Code inválido", "nota não encontrada")
@@ -122,17 +122,16 @@ async function resumo(s: string) {
 const qrP = (u: URL) => u.searchParams.get("p") || (u.searchParams.get("chNFe") ? `${u.searchParams.get("chNFe")}|2|${u.searchParams.get("tpAmb") || ""}` : "");
 
 // v182 (F-022, DEC-M-002): só compartilha com o "sim" da pessoa (share_prices = true). Ainda sem resposta (null), o app pergunta na
-// confirmação da nota; o "Compartilhar e registrar" chama esta função de novo com compartilhar: true, que grava o sim e compartilha esta nota.
+// confirmação da nota; o "Compartilhar e registrar" grava o sim pela fila e chama esta função de novo com compartilhar: true, para esta nota.
 async function compartilhar(sb: ReturnType<typeof createClient>, uid: string, url: URL, nota: ReturnType<typeof lerNota>, html: string, sim: boolean) {
   const p = qrP(url), key = (p.match(/\d{44}/) || [])[0]; if (!key) return;
   const hoje = new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10); // dia em Brasília
   const r = precosDaNota(nota, p, cidadeDe(html, ufDaChave(key)), hoje); if (!r) return;
   const adm = createClient(URL_, SERVICE, { auth: { persistSession: false } });
-  if (sim) await sb.rpc("set_share_prices", { p_on: true }); // como a própria pessoa (RLS e regra do banco valem)
-  else {
-    const { data: st } = await adm.from("user_state").select("share_prices").eq("user_id", uid).maybeSingle();
-    if (st?.share_prices !== true) return;
-  }
+  // a preferência só se grava pela fila do app (set_share_prices); aqui só se lê. Com o "sim" desta nota, vale também enquanto o sim
+  // ainda não chegou (nulo); um "não" gravado depois (Ajustes) sempre ganha, e uma leitura atrasada não religa nada.
+  const { data: st } = await adm.from("user_state").select("share_prices").eq("user_id", uid).maybeSingle();
+  if (!(st?.share_prices === true || (sim && st?.share_prices == null))) return;
   const { data: casa } = await sb.rpc("my_household"); if (!casa) return;
   const casa_hash = await resumo(`casa|${casa}`), nota_hash = await resumo(`nota|${r.key}`);
   const { count } = await adm.from("precos_nota").select("nota_hash", { count: "exact", head: true })
