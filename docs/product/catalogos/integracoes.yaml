@@ -1,0 +1,359 @@
+# Integrações entre módulos (e com serviços de fora). I01 a I32 vêm da matriz da auditoria independente (05A, base 35ebd24),
+# com o estado dela: existente (o fluxo existe no código, com a lacuna citada), proposta (não existe; é sugestão) ou nao-verificada.
+# I33 em diante: relações achadas no código nesta documentação (24/11), que a matriz não listava.
+# Campos: origem e destino (ids de modulos.yaml), como (o mecanismo no código), gatilho (o que dispara), direcao,
+# invariante (o que nunca pode quebrar, da auditoria), simbolos (onde ler), problemas (IDs em problemas.yaml), oportunidade (docs/evolution).
+# Tabelas e testes de cada símbolo: `npm run context -- <id>` tira do índice. "existente" não quer dizer testado ponta a ponta.
+verificado_em: 35ebd24
+integracoes:
+  - id: I01
+    nome: Dieta põe ingredientes na lista de Compras
+    origem: habitos.dieta
+    destino: compras
+    estado: existente
+    como: A lista do período da dieta (listaDaDieta) soma cada alimento por dia × dias × pessoas e o botão põe na lista do mercado pelo anotarItem.
+    gatilho: a pessoa toca em pôr na lista, na página da dieta
+    simbolos: [src/dados/regras/habitos/dieta.ts#listaDaDieta, src/components/eu/Registrar.tsx#Registrar, src/dados/compras.ts#useCompras.anotarItem]
+    invariante: ingredientes por porção e estoque, com origem e revisão, sem duplicar
+    problemas: [IA-009, IA-011]
+  - id: I02
+    nome: Compra finalizada vira saída em Dinheiro
+    origem: compras
+    destino: dinheiro
+    estado: existente
+    como: finish_purchase grava a ida (purchases); Dinheiro lê as idas do mês no bolso delas (idasDaVista) como o que saiu no mercado.
+    gatilho: Finalizar compra ou Registrar compra
+    simbolos: [src/dados/compras.ts#useCompras.finalizar, src/dados/compras.ts#useCompras.registrar, src/dados/regras/dinheiro.ts#idasDaVista, src/dados/idas.ts#useIdas]
+    invariante: um gasto real por compra; preço parcial explícito
+    problemas: [IA-010, IA-017, IA-022, IA-083]
+  - id: I03
+    nome: Compras alimentam preços e estoque
+    origem: compras
+    destino: compras
+    estado: existente
+    como: Cada item comprado guarda o preço por mercado (store_prices) e a última vez; Em casa marca estoque.
+    simbolos: [src/dados/compras.ts#useCompras.anotarPreco, src/dados/regras/compras.ts#ultimosPrecos, src/dados/compras.ts#useCompras.marcarEstoque]
+    invariante: preço com unidade e data; conciliar nota e lista
+    problemas: [IA-014, IA-016, IA-018]
+  - id: I04
+    nome: Compras e estoque informam o custo da dieta
+    origem: compras
+    destino: habitos.dieta
+    estado: existente
+    como: O preço de cada alimento sai da última compra do mesmo produto (precoDoAlimento) e o gasto real só conta a parte que a dieta come (gastoReal).
+    simbolos: [src/dados/regras/habitos/dieta.ts#precoDoAlimento, src/dados/regras/habitos/dieta.ts#comprasDoAlimento, src/dados/regras/habitos/dieta.ts#gastoReal]
+    invariante: consumo e aquisição distintos; estoque opcional
+    problemas: [IA-011, IA-013]
+  - id: I05
+    nome: Outras listas viram saída em Dinheiro
+    origem: compras
+    destino: dinheiro
+    estado: existente
+    como: Comprar numa outra lista grava o valor como gasto (comprarOutro).
+    simbolos: [src/dados/compras.ts#useCompras.comprarOutro]
+    invariante: id de origem; desfazer correto
+    problemas: [IA-019]
+  - id: I06
+    nome: Hábitos põem tarefas em Tarefas (e as tarefas marcam o hábito)
+    origem: habitos
+    destino: tarefas
+    direcao: as duas
+    estado: existente
+    como: A agenda do hábito cria tarefas (agendaEmTarefas, tarefasDoHabito); concluir a tarefa registra o hábito (concluirDoRegistro, habitoDaTarefa).
+    simbolos: [src/dados/regras/habitos/agenda.ts#agendaEmTarefas, src/dados/regras/habitos/base.ts#tarefasDoHabito, src/dados/regras/tarefaHabito.ts#habitoDaTarefa, src/dados/habitos.ts#useHabitos.concluirDoRegistro, src/components/tarefas/DoHabito.tsx#DoHabito]
+    invariante: vínculo explícito por id e ocorrência; execução parcial distinta
+    problemas: [IA-043, IA-084]
+  - id: I07
+    nome: Tarefas e projetos
+    origem: tarefas
+    destino: projetos
+    direcao: as duas
+    estado: existente
+    como: A etapa do projeto vive em goals (kind projeto) e a tarefa liga pelo título; projetoDaTarefa e etapasDeHoje levam ao Hoje.
+    simbolos: [src/dados/regras/projetos.ts#projetoDaTarefa, src/dados/regras/projetos.ts#etapasDeHoje, src/components/tarefas/Etapa.tsx#JanelaEtapa]
+    invariante: task_id/step_id, sem título como chave
+    problemas: [IA-023]
+  - id: I08
+    nome: Projetos com orçamento em Compras e Dinheiro
+    origem: projetos
+    destino: dinheiro
+    estado: proposta
+    invariante: orçamento e gasto vinculados, sem contar duas vezes
+  - id: I09
+    nome: Rotina projeta o dia no Hoje e na agenda
+    origem: rotina
+    destino: hoje
+    estado: existente
+    como: O tipo do dia e os blocos (escalaDoDia, linhaDoDia) entram na linha do tempo do Hoje quando a rotina está ligada em DENTRO_DO_HOJE.
+    simbolos: [src/dados/regras/rotina.ts#linhaDoDia, src/dados/regras/rotina.ts#tipoDoDia, src/components/rotina/NoHoje.tsx#CapaDaRotina, src/dados/regras/linhaDoTempo.ts#linhaDoHoje, src/dados/regras/telas.ts#DENTRO_DO_HOJE]
+    invariante: projeção no tempo; compromissos fixos preservados
+    problemas: [IA-026, IA-031, IA-032, IA-033]
+  - id: I10
+    nome: Escala informa disponibilidade, faxina e estudo
+    origem: rotina
+    destino: casa
+    estado: proposta
+    invariante: sugerir, confirmar e compartilhar só as janelas autorizadas
+  - id: I11
+    nome: Tarefas dão pontos, meta da casa e liga
+    origem: tarefas
+    destino: gamificacao
+    estado: existente
+    como: complete_task (banco) grava a conclusão e os pontos; a meta da semana, o ranking e a liga somam no banco (league_of_pts, close_house_month).
+    simbolos: [src/dados/dados.tsx#DadosProvider, src/dados/regras/casa.ts#placar, src/dados/regras/ligas.ts#ptsDoMes, src/dados/pontos.ts#useRanking]
+    invariante: pontos por evento elegível, privacidade, sem ganho duplo
+    problemas: [IA-027, IA-029, IA-035, IA-074]
+  - id: I12
+    nome: Remédio vira tarefas no Hoje
+    origem: remedios
+    destino: tarefas
+    estado: existente
+    como: Cada horário do remédio é uma tarefa com opts.rem; a linha no Hoje é LinhaRemedio.
+    simbolos: [src/dados/remedios.ts#useRemedios, src/dados/regras/remedios.ts#linhasDoRemedio, src/components/tarefas/LinhaRemedio.tsx#LinhaRemedio]
+    invariante: ocorrência da dose estável e estado tomado, pulado ou não registrado
+    problemas: [IA-049, IA-051]
+  - id: I13
+    nome: Remédio repõe estoque em Compras e Dinheiro
+    origem: remedios
+    destino: compras
+    estado: proposta
+    invariante: reposição só se a pessoa quiser; despesa só com compra real; nome privado
+  - id: I14
+    nome: Treino, corrida e luta entram no balanço de energia da dieta
+    origem: habitos.treino
+    destino: habitos.dieta
+    estado: existente
+    como: gastoDoDia soma as kcal gastas nos registros de treino, corrida e luta; balancoDoDia tira das kcal comidas.
+    simbolos: [src/dados/regras/habitos/energia.ts#gastoDoDia, src/dados/regras/habitos/energia.ts#balancoDoDia, src/dados/regras/habitos/energia.ts#KCAL_GASTA_MAX]
+    invariante: sessão e fonte; tempo desconhecido; sem contar duas vezes
+    problemas: [IA-041, IA-042, IA-045]
+  - id: I15
+    nome: Sono e água ao lado do humor
+    origem: habitos.saude
+    destino: habitos.saude
+    estado: existente
+    como: O diário de humor mostra o que pesou no dia (pesouEm, oQuePesa), com sono e água da própria pessoa.
+    simbolos: [src/dados/regras/habitos/humor.ts#pesouEm, src/dados/regras/habitos/humor.ts#oQuePesa, src/components/eu/PaginaOutros.tsx#DiarioDeHumor]
+    invariante: pares do titular; falta de dado não é falha; não é causa
+    problemas: [IA-052, IA-053]
+  - id: I16
+    nome: Saúde externa (Apple Saúde, Health Connect) alimenta hábitos
+    origem: plataforma
+    destino: habitos
+    estado: proposta
+    invariante: autorização por tipo, origem, sem duplicar, revogável
+  - id: I17
+    nome: Carro entra no mês de Dinheiro
+    origem: carro
+    destino: dinheiro
+    estado: existente
+    como: Abastecimentos e gastos do carro entram no mês (carroNoMes); o gasto vencido aparece no Hoje e "feito" grava pelo carroFeito.
+    simbolos: [src/dados/regras/carro.ts#carroNoMes, src/dados/regras/carro.ts#verbaDoCarro, src/dados/dinheiro.ts#useDinheiro.carroFeito, src/components/dinheiro/Janelas.tsx#JanelaCarroFeito]
+    invariante: manutenção e combustível reais; histórico arquivado
+    problemas: [IA-058, IA-059, IA-066]
+  - id: I18
+    nome: Carro avisa prazo e km na agenda
+    origem: carro
+    destino: tarefas
+    estado: existente
+    como: proximaVez e carroVence calculam o próximo gasto por data ou km estimado; o Hoje mostra o que venceu (carroNoHoje). Não cria tarefa sozinho.
+    simbolos: [src/dados/regras/carro.ts#proximaVez, src/dados/regras/carro.ts#carroVence, src/dados/regras/hoje-mais.ts#carroNoHoje]
+    invariante: aviso de prazo ou km estimado; a pessoa confirma
+  - id: I19
+    nome: Filmes têm sessões na agenda e no Hoje
+    origem: filmes
+    destino: hoje
+    estado: existente
+    como: A sessão marcada (quando, quem vai) aparece no Hoje (filmesNoHoje).
+    simbolos: [src/dados/regras/filmes.ts#proximas, src/dados/regras/hoje-mais.ts#filmesNoHoje, src/dados/filmes.ts#useFilmes.sessao]
+    invariante: confirmar presença não é ter ido; sessão individual
+    problemas: [IA-060, IA-063]
+  - id: I20
+    nome: Anotação vira tarefa
+    origem: notas
+    destino: tarefas
+    estado: existente
+    como: paraTarefa cria a tarefa (com passos dos itens) e liga a nota a ela.
+    simbolos: [src/dados/notas.ts#useNotas.paraTarefa, src/dados/regras/notas.ts#diaDaTarefa, src/dados/regras/notas.ts#passosDaTarefa]
+    invariante: privacidade herdada; cópia ou vínculo explícito
+    problemas: [IA-061, IA-062, IA-067]
+  - id: I21
+    nome: Nota ligada a estudo, livro ou projeto
+    origem: notas
+    destino: habitos.estudo
+    estado: proposta
+    invariante: referência estável; exportação; sem duplicar sessões
+  - id: I22
+    nome: Conta paga conta para o objetivo de dinheiro (quitar dívida, juntar)
+    origem: dinheiro
+    destino: dinheiro
+    estado: existente
+    como: Os pagamentos da conta ligada contam no progresso do objetivo (pagamentosQueContam).
+    simbolos: [src/dados/regras/guardar.ts#pagamentosQueContam, src/dados/regras/guardar.ts#progresso, src/components/dinheiro/Guardar.tsx#GrupoGuardar]
+    invariante: depósito, transferência, principal e juros distintos
+    problemas: [IA-064]
+  - id: I23
+    nome: Parar de… mostra a economia
+    origem: habitos.saude
+    destino: dinheiro
+    estado: existente
+    como: O hábito "Parar de…" calcula a economia potencial (economia) só na tela do hábito; não lança nada em Dinheiro.
+    simbolos: [src/dados/regras/habitos/parar.ts#economia]
+    invariante: economia potencial não é depósito real
+    problemas: [IA-057]
+  - id: I24
+    nome: Metas ligadas a vários módulos
+    origem: habitos
+    destino: transversal
+    estado: proposta
+    nota: A seção Metas saiu em 13/11 (DEC do Gus); o que era meta mora em projeto, objetivo ou hábito.
+    invariante: métricas separadas, sem porcentagem arbitrária
+  - id: I25
+    nome: Recado do mural vira tarefa ou compromisso
+    origem: casa
+    destino: tarefas
+    estado: proposta
+    invariante: conversão confirmada; escopo e destinatários
+  - id: I26
+    nome: Personalizar muda o que as telas mostram
+    origem: personalizacao
+    destino: transversal
+    estado: existente
+    como: Blocos e atalhos ligados por pessoa (set_tela, telaDe, ligadoNa) e as partes desligadas em O que você usa (perfil.ocultos).
+    simbolos: [src/dados/regras/telas.ts#telaDe, src/dados/regras/telas.ts#ligadoNa, src/dados/telas.ts#useTela, src/dados/perfil.ts#usePerfil.ocultar]
+    invariante: esconder não altera dado nem conclusão
+    problemas: [IA-019, IA-033, IA-075]
+  - id: I27
+    nome: Permissões valem para todos os módulos
+    origem: casa
+    destino: transversal
+    estado: existente
+    como: PERMISSOES por morador (dependente) no app e my_perm nas regras de linha (RLS) do banco.
+    simbolos: [src/dados/regras/acesso.ts#PERMISSOES, src/dados/regras/acesso.ts#permDe, src/dados/pontos.ts#usePode]
+    invariante: o servidor autoriza por titular, papel, casa e finalidade
+    problemas: [IA-020, IA-036, IA-050, IA-061, IA-077, IA-086]
+  - id: I28
+    nome: Plano (Grátis, Plus) limita os módulos
+    origem: plus
+    destino: transversal
+    estado: existente
+    como: PLAN_LIMITS e useTravas no app; a assinatura vem do RevenueCat (user_plans).
+    simbolos: [src/dados/regras/planos.ts#PLAN_LIMITS, src/dados/regras/planos.ts#limite, src/components/eu/Plus.tsx#useTravas, src/dados/loja.ts#lojaComprar]
+    invariante: rebaixar conserva os dados; limites coerentes e no servidor
+    problemas: [IA-003, IA-004, IA-071, IA-076]
+  - id: I29
+    nome: Fila de gravações sustenta todas as gravações e o Desfazer
+    origem: sync
+    destino: transversal
+    estado: existente
+    como: gravarLinha e chamarFuncao (fila.ts) mudam a tela na hora, guardam no aparelho e enviam em ordem; RPC_TABELAS diz o que reler.
+    simbolos: [src/dados/fila.ts#gravarLinha, src/dados/fila.ts#chamarFuncao, src/dados/fila.ts#enviar, src/dados/fila-regras.ts#juntar, src/dados/regras/leitura.ts#RPC_TABELAS]
+    invariante: persistência durável, idempotência, transação e estado visível
+    problemas: [IA-078, IA-079, IA-080, IA-081, IA-082, IA-083, IA-084, IA-085]
+  - id: I30
+    nome: Notificações de todos os módulos
+    origem: notificacoes
+    destino: transversal
+    estado: existente
+    como: Os avisos saem do banco (crons casa-lembretes-5min, homya-avisos-1min e os resumos) pela função push; o app registra o aparelho (avisosNoAparelho) e as preferências (usePrefsAvisos).
+    simbolos: [src/dados/avisos.ts#avisosNoAparelho, src/dados/avisos.ts#useAvisos, src/dados/equipe.ts#usePrefsAvisos, src/dados/regras/avisos.ts#destinoDoAviso]
+    invariante: evento único, cancelamento, horário, conteúdo privado
+    problemas: [IA-034, IA-048, IA-056]
+  - id: I31
+    nome: Exportar e importar dados de todos os módulos
+    origem: perfil
+    destino: transversal
+    estado: existente
+    como: Baixar meus dados (meusDados) no Seu perfil; a importação do PWA foi pela função importar-pwa.
+    simbolos: [src/dados/regras/exportar.ts#meusDados, src/components/eu/Conta.tsx#useBaixarDados]
+    invariante: todos os dados autorizados, esquema e IDs, prévia e sem duplicar
+    problemas: [IA-068, IA-082]
+  - id: I32
+    nome: Jogo da casa e moedas do Plus
+    origem: gamificacao
+    destino: plus
+    estado: existente
+    como: As moedas são contadas de madrugada no banco (coin_award, cron homya-moedas) e trocadas por coin_redeem; desligadas por MOEDAS_LIGADAS até a decisão de lançar.
+    simbolos: [src/dados/moedas.ts#MOEDAS_LIGADAS, src/dados/moedas.ts#useMoedas, src/dados/regras/moedas.ts#REGRAS_DAS_MOEDAS]
+    invariante: registro próprio (ledger), custo e consentimento, não premiar saúde
+    problemas: [IA-070, IA-071, IA-072, IA-073, IA-074, IA-075, IA-076]
+
+  # ----- achadas no código (24/11), fora da matriz da auditoria -----
+  - id: I33
+    nome: Anotar do Hoje separa e grava em vários módulos
+    origem: busca
+    destino: transversal
+    estado: existente
+    como: O texto é separado e classificado (adivinhar) em compra, conta, gasto, compromisso, abastecimento, tarefa ou anotação, e cada parte grava no módulo dela, com Desfazer.
+    simbolos: [src/dados/regras/anotar.ts#separar, src/dados/regras/anotar.ts#adivinhar, src/dados/regras/anotar.ts#deUmaVez, src/dados/regras/anotar.ts#semRepetir]
+  - id: I34
+    nome: Hoje junta o dia de todos os módulos
+    origem: hoje
+    destino: transversal
+    estado: existente
+    como: montarHoje e linhaDoHoje juntam tarefas, contas, hábitos, refeições, remédios, compromissos, carro, filmes, etapas de projeto e a rotina numa linha do tempo; só o que é seu (forMe).
+    simbolos: [src/dados/regras/hoje.ts#montarHoje, src/dados/regras/linhaDoTempo.ts#linhaDoHoje, src/dados/regras/hoje-mais.ts#habitosNoHoje, src/dados/regras/hoje-mais.ts#refeicoesNoHoje, src/dados/regras/resumo-hoje.ts#cartoesDoResumo]
+  - id: I35
+    nome: Bolsos separam Dinheiro e Compras por dono
+    origem: dinheiro
+    destino: compras
+    estado: existente
+    como: Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo.
+    simbolos: [src/dados/regras/dinheiro.ts#bolsoDe, src/dados/regras/dinheiro.ts#dadosDoBolso, src/components/dinheiro/Bolso.tsx#useFiltroDeBolso, src/dados/bolsos.ts#useBolsos]
+  - id: I36
+    nome: Cômodos da casa ligam tarefas e faxina
+    origem: casa
+    destino: tarefas
+    estado: existente
+    como: A tarefa diz o cômodo (comodosDaTarefa); a página do cômodo mostra o que está em dia e o mais esquecido; o Dia da faxina cria os passos por cômodo.
+    simbolos: [src/dados/regras/casa.ts#comodosDaTarefa, src/dados/regras/comodo.ts#maisEsquecido, src/dados/regras/tarefas.ts#passosDosComodos, src/components/casa/Janelas.tsx#JanelaFaxina]
+  - id: I37
+    nome: Rotina mostra conteúdo de outros módulos nos blocos
+    origem: rotina
+    destino: transversal
+    estado: existente
+    como: Um bloco da rotina pode mostrar tarefas, hábito, refeições ou estudo (conteudoDaLiga).
+    simbolos: [src/dados/regras/rotinaLigas.ts#conteudoDaLiga, src/dados/regras/rotinaLigas.ts#planoDoBloco]
+  - id: I38
+    nome: Widgets leem Hoje, hábito, Compras e Dinheiro
+    origem: widgets
+    destino: transversal
+    estado: existente
+    como: Uma foto pelas mesmas regras da aba (fotoHoje, fotoCompras, fotoDinheiro) vai para o widget; valores de dinheiro escondidos por padrão.
+    simbolos: [src/widgets/fotos.ts#fotoHoje, src/widgets/fotos.ts#fotoCompras, src/widgets/fotos.ts#fotoDinheiro, src/widgets/preferencia.ts#useValoresNoWidget]
+    validacao: precisa de build novo das lojas para testar no aparelho
+  - id: I39
+    nome: Dieta lança o gasto real dos alimentos
+    origem: habitos.dieta
+    destino: dinheiro
+    estado: existente
+    como: gastoReal calcula só a parte das compras que a dieta usa no período; mostrado na dieta, não lançado de novo em Dinheiro.
+    simbolos: [src/dados/regras/habitos/dieta.ts#gastoReal, src/dados/regras/habitos/dieta.ts#verbaNoPeriodo]
+  - id: I40
+    nome: Filmes buscam no TMDB
+    origem: filmes
+    destino: operacao
+    estado: existente
+    como: A busca de filmes e séries chama a função filmes no banco (Edge Function), que fala com o TMDB.
+    simbolos: [src/dados/filmes.ts#useFilmes]
+  - id: I41
+    nome: Nota fiscal busca a Sefaz
+    origem: compras
+    destino: operacao
+    estado: existente
+    como: No celular, a página da nota é lida direto (notaPeloCelular); a função nfce do banco é o apoio. Na web, só o total.
+    simbolos: [src/dados/regras/paginaDaNota.ts#notaPeloCelular, src/dados/regras/paginaDaNota.ts#paginaBloqueada, src/components/compras/NotaFiscal.tsx#JanelaNota]
+  - id: I42
+    nome: Agenda da casa no calendário do celular (.ics)
+    origem: agenda
+    destino: plataforma
+    estado: existente
+    como: A função agenda do banco serve um link .ics com os compromissos da casa; a pessoa assina no calendário.
+    simbolos: [src/dados/compromissos.ts#useCompromissos]
+  - id: I43
+    nome: Concluir tarefa pede avaliação na loja
+    origem: tarefas
+    destino: perfil
+    estado: existente
+    como: tarefaFeita conta as conclusões e, pelas regras de avaliar.ts, pede a janela de estrelas do sistema.
+    simbolos: [src/dados/avaliar.ts#tarefaFeita, src/dados/regras/avaliar.ts#podePedirAvaliacao]

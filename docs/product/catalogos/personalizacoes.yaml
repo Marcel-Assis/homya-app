@@ -1,0 +1,300 @@
+# Personalizações: tudo o que a pessoa (ou a casa) ajusta e muda o que o Homya mostra ou faz.
+# Campos: id, nome, onde (caminho na tela), opcoes, padrao, guardado (onde fica), escopo (pessoa | casa | aparelho),
+# efeito (o que muda), depende (de outra opção), plano, plataforma, voltar (como volta ao padrão), entre_aparelhos (sim/não),
+# funcionalidades (ids), simbolos (onde ler). "guardado: aparelho" = só neste celular ou navegador (lib/guardado.ts).
+# Regra do produto (Gus 12/11): uma porta só, "Personalizar esta tela" no fim de cada seção e Seu perfil › Ajustes › Personalizar.
+verificado_em: 35ebd24
+personalizacoes:
+  # ---------- Aparência ----------
+  - id: P-APARENCIA-TEMA
+    modulo: personalizacao
+    nome: Tema (Automático, Claro, Escuro)
+    onde: Seu perfil › Ajustes › Aparência
+    opcoes: [auto, claro, escuro]
+    padrao: auto (segue o sistema)
+    guardado: aparelho, chave homya-aparencia
+    escopo: aparelho
+    efeito: Troca todas as cores pelo tema; na web, a barra de status segue o tema do app.
+    plano: todos
+    plataforma: todas
+    voltar: escolher Automático
+    entre_aparelhos: não
+    funcionalidades: [personalizacao.aparencia]
+    simbolos: [src/tema/TemaProvider.tsx#TemaProvider]
+  - id: P-APARENCIA-COR
+    modulo: personalizacao
+    nome: Cor de destaque
+    onde: Seu perfil › Ajustes › Aparência
+    opcoes: [Índigo, Verde, Rosa, Azul, Violeta, Grafite]
+    padrao: Índigo
+    guardado: aparelho, chave homya-aparencia
+    escopo: aparelho
+    efeito: A família inteira de cores (botão, +, aba aberta, nome do alto, gráficos vizinhos no OKLCH) é refeita por coresDe; contraste AA conferido em __tests__/tokens.test.ts.
+    plano: todos (as "Cores do Plus" ficam na mesma tela)
+    voltar: escolher Índigo
+    entre_aparelhos: não
+    funcionalidades: [personalizacao.aparencia]
+    simbolos: [src/components/EscolherPaleta.tsx#EscolherPaleta, src/tema/tokens.ts#PALETAS]
+  - id: P-APARENCIA-DALTONISMO
+    modulo: personalizacao
+    nome: Cores para daltonismo
+    opcoes: ["off (as outras existem no código e não aparecem)"]
+    padrao: off
+    guardado: aparelho, chave homya-aparencia
+    escopo: aparelho
+    efeito: Nenhum hoje; o seletor está desligado no TemaProvider (decisão do Gus, 01/11).
+    estado: desligada
+    simbolos: [src/tema/TemaProvider.tsx#TemaProvider]
+  - id: P-APARENCIA-ICONE
+    modulo: personalizacao
+    nome: Ícone do app
+    onde: Seu perfil › Ajustes › Aparência
+    opcoes: [Preto, Branco, "cores claras (Plus)", "cores (Plus)", "Noite (Plus)", "Noite azul (Plus)"]
+    padrao: Preto
+    guardado: sistema do celular (ícone alternativo)
+    escopo: aparelho
+    plano: "Preto e Branco no Grátis; os outros no Plus (podeUsarIcone)"
+    plataforma: celular (na web não aparece)
+    voltar: escolher Preto
+    entre_aparelhos: não
+    funcionalidades: [personalizacao.aparencia]
+    simbolos: [src/components/eu/IconeDoApp.tsx#IconeDoApp, src/dados/regras/icone.ts#ICONES_APP, src/dados/regras/icone.ts#podeUsarIcone]
+
+  # ---------- Telas (set_tela: por pessoa, na conta; cópia no aparelho) ----------
+  - id: P-HOJE-BLOCOS
+    modulo: hoje
+    nome: Blocos do Hoje (Próximos dias, Próximo passo, Amanhã depois das 20h)
+    onde: Hoje › Personalizar esta tela
+    opcoes: [ligado, desligado]
+    padrao: "Próximos dias desligado; Próximo passo e Amanhã ligados (BLOCOS_HOJE)"
+    guardado: banco, função set_tela (tela "hoje"; lida por get_orders)
+    escopo: pessoa
+    entre_aparelhos: sim
+    voltar: ligar de novo
+    funcionalidades: [hoje, personalizacao.blocos]
+    simbolos: [src/dados/regras/telas.ts#BLOCOS_HOJE, src/dados/telas.ts#useTela]
+  - id: P-HOJE-DENTRO
+    modulo: hoje
+    nome: O que entra na linha do tempo (hábitos de hoje, contas que vencem, a sua rotina)
+    onde: Hoje › Personalizar esta tela
+    padrao: todos ligados (DENTRO_DO_HOJE)
+    guardado: banco, set_tela (tela "hoje")
+    escopo: pessoa
+    efeito: Esconde do Hoje sem apagar nem concluir (I26).
+    entre_aparelhos: sim
+    funcionalidades: [hoje.linhadotempo, rotina.nohoje]
+    simbolos: [src/dados/regras/telas.ts#DENTRO_DO_HOJE]
+  - id: P-HOJE-RESUMO
+    modulo: hoje
+    nome: Resumo do Hoje (quais cartões, a ordem, no alto ou no fim)
+    onde: Hoje › Personalizar › Resumo
+    padrao: no fim (resumoalto desligado); cartões de CARTOES_DO_HOJE
+    guardado: banco, set_tela (tela "hoje", prefixo r_)
+    escopo: pessoa
+    entre_aparelhos: sim
+    funcionalidades: [hoje.resumo]
+    simbolos: [src/components/hoje/Resumo.tsx#EscolherResumo, src/dados/regras/telas.ts#RESUMO_NO_ALTO, src/dados/regras/atalhos.ts#CARTOES_DO_HOJE]
+  - id: P-FOCO-EU
+    modulo: personalizacao
+    nome: O Homya mostra primeiro (O que é meu)
+    onde: Personalizar › O que você usa
+    padrao: desligado
+    guardado: banco, set_tela (tela "hoje", chave foco)
+    escopo: pessoa
+    depende: só com mais de um morador na casa
+    efeito: Casa e Dinheiro abrem no que é da pessoa.
+    entre_aparelhos: sim
+    funcionalidades: [personalizacao.partes]
+    simbolos: [src/dados/telas.ts#useFocoEu]
+  - id: P-COMPRAS-BLOCOS
+    modulo: compras
+    nome: O que aparece no Mercado (dia do mercado, verba, previsão, sugestões de repetir)
+    onde: Compras › Personalizar esta tela
+    padrao: todos ligados (BLOCOS_COMPRAS)
+    guardado: banco, set_tela (tela "compras")
+    escopo: pessoa
+    entre_aparelhos: sim
+    funcionalidades: [compras.lista, personalizacao.blocos]
+    simbolos: [src/dados/regras/telas.ts#BLOCOS_COMPRAS, src/components/comum/Personalizar.tsx#EscolherCompras]
+  - id: P-ATALHOS-PESSOAL
+    modulo: habitos
+    nome: Atalhos do alto do Pessoal
+    onde: Pessoal › ficha Editar
+    guardado: banco, set_tela (tela "hoje", com prefixo da seção; set_tela só aceita hoje, casa e compras)
+    escopo: pessoa
+    efeito: Quais fichas aparecem e a ordem; até 4 à vista e o resto em Mais.
+    entre_aparelhos: sim
+    funcionalidades: [personalizacao.atalhos, habitos]
+    simbolos: [src/dados/regras/atalhos.ts#ATALHOS_DO_PESSOAL, src/components/comum/AtalhosEditaveis.tsx#EscolherAtalhosDaSecao]
+  - id: P-ATALHOS-DINHEIRO
+    modulo: dinheiro
+    nome: Atalhos do alto do Dinheiro (Análises, Gastos, Plano…)
+    onde: Dinheiro › ficha Editar
+    guardado: banco, set_tela (tela "hoje", com prefixo)
+    escopo: pessoa
+    depende: parte Dinheiro ligada
+    entre_aparelhos: sim
+    funcionalidades: [personalizacao.atalhos, dinheiro]
+    simbolos: [src/dados/regras/atalhos.ts#ATALHOS_DO_DINHEIRO]
+  - id: P-ATALHOS-CASA
+    modulo: casa
+    nome: Atalhos do alto e linhas da Casa
+    onde: Casa › Personalizar esta tela
+    guardado: banco, set_tela (tela "casa")
+    escopo: pessoa
+    entre_aparelhos: sim
+    funcionalidades: [personalizacao.atalhos, casa]
+    simbolos: [src/dados/regras/atalhosDaCasa.ts#ATALHOS_DA_CASA, src/components/casa/AtalhosDaCasa.tsx#EscolherAtalhos, src/components/casa/Mais.tsx#EscolherCasa, src/dados/regras/linhasDaCasa.ts#CHAVES_DA_CASA]
+  - id: P-ORDEM
+    modulo: personalizacao
+    nome: Ordem que a pessoa escolhe (arrastar)
+    onde: listas com Ordenar (hábitos, contas, Em casa, outras listas)
+    guardado: banco, função set_order (por pessoa)
+    escopo: pessoa
+    voltar: arrastar de volta (não há "restaurar ordem")
+    entre_aparelhos: sim
+    funcionalidades: [personalizacao.ordem]
+    simbolos: [src/dados/ordem.ts#useOrdem, src/dados/regras/ordem.ts#CHAVES_ORDEM]
+
+  # ---------- O que você usa ----------
+  - id: P-PARTES
+    modulo: personalizacao
+    nome: O que você usa (Dinheiro, Hábitos, jogo da casa)
+    onde: Personalizar › O que você usa
+    opcoes: [bills, goals, game]
+    padrao: tudo ligado
+    guardado: banco, função set_hide (lida por get_prefs como hide)
+    escopo: pessoa
+    efeito: Some a aba e as opções do Criar daquela parte; nada é apagado.
+    entre_aparelhos: sim
+    funcionalidades: [personalizacao.partes]
+    simbolos: [src/dados/perfil.ts#usePerfil.ocultar]
+
+  # ---------- Avisos ----------
+  - id: P-AVISOS-CATEGORIAS
+    modulo: notificacoes
+    nome: O que avisar (Tarefas, Compras, Contas, Desafio da semana, Lembretes)
+    onde: Seu perfil › Ajustes › O que avisar
+    padrao: todas ligadas
+    guardado: banco, função set_push_cat
+    escopo: pessoa
+    entre_aparelhos: sim
+    funcionalidades: [notificacoes]
+    simbolos: [src/dados/equipe.ts#CATEGORIAS_AVISO, src/dados/equipe.ts#usePrefsAvisos]
+  - id: P-AVISOS-SILENCIO
+    modulo: notificacoes
+    nome: Silêncio e limite diário de avisos
+    opcoes: ["22h–7h", "21h–8h", "20h–9h"]
+    padrao: 22h–7h
+    guardado: banco, função set_push_prefs (cap, de, até)
+    escopo: pessoa
+    entre_aparelhos: sim
+    funcionalidades: [notificacoes]
+    simbolos: [src/dados/equipe.ts#SILENCIOS]
+  - id: P-AVISOS-EXTRAS
+    modulo: notificacoes
+    nome: Incentivos, resumo da manhã e aviso do que a casa concluiu
+    guardado: banco, funções set_nudges, set_morning, set_notify_done
+    escopo: pessoa
+    entre_aparelhos: sim
+    funcionalidades: [notificacoes]
+    simbolos: [src/dados/equipe.ts#usePrefsAvisos]
+  - id: P-PAUSA
+    modulo: perfil
+    nome: Pausar por uns dias
+    onde: Seu perfil › Ajustes › Pausar por uns dias
+    guardado: banco, função set_away (até a data)
+    escopo: pessoa
+    efeito: Sai do revezamento e da sequência sem perder; avisos param.
+    entre_aparelhos: sim
+    funcionalidades: [perfil.pausa]
+    simbolos: [src/dados/perfil.ts#usePerfil.pausarDias]
+
+  # ---------- Por item ou por módulo ----------
+  - id: P-ROTINA
+    modulo: rotina
+    nome: Rotina (dias da rotina, aviso antes de dormir, rotinas antigas, apagar)
+    onde: Personalizar › Rotina
+    padrao: aviso 45 min antes de dormir (AVISO_PADRAO)
+    guardado: banco, goals kind rotina (cfg até 16 KB)
+    escopo: pessoa
+    entre_aparelhos: sim
+    funcionalidades: [rotina.personalizar]
+    simbolos: [src/components/rotina/PersonalizarRotina.tsx#EscolherRotina, src/dados/regras/rotina.ts#AVISO_PADRAO]
+  - id: P-DIETA-MOSTRAR
+    modulo: habitos.dieta
+    nome: O que a dieta mostra no anel (refeições de hoje, kcal, semana, gasto)
+    guardado: banco, goals.cfg da dieta
+    escopo: pessoa (o hábito)
+    entre_aparelhos: sim
+    funcionalidades: [habitos.dieta]
+    simbolos: [src/dados/regras/habitos/dieta.ts#MOSTRAR_DIETA]
+  - id: P-HABITO-COR
+    modulo: habitos
+    nome: Cor do cartão do hábito
+    guardado: banco, goals.cfg.cor
+    escopo: pessoa (o hábito)
+    entre_aparelhos: sim
+    funcionalidades: [habitos.criar]
+    simbolos: [src/components/eu/FormHabito.tsx#FormHabito]
+  - id: P-WIDGET-VALORES
+    modulo: widgets
+    nome: Mostrar valores de dinheiro no widget
+    padrao: escondido (R$ •••)
+    guardado: aparelho, chave homya-widget-valores
+    escopo: aparelho
+    plataforma: celular
+    entre_aparelhos: não
+    funcionalidades: [widgets]
+    simbolos: [src/widgets/preferencia.ts#useValoresNoWidget, src/widgets/fotos.ts#ESCONDIDO]
+  - id: P-COMPARTILHAR-PRECOS
+    modulo: compras
+    nome: Compartilhar preços com outras casas
+    guardado: banco, função set_share_prices
+    escopo: casa
+    entre_aparelhos: sim
+    funcionalidades: [compras.precos.compartilhar]
+    simbolos: [src/dados/equipe.ts#useCompartilharPrecos]
+  - id: P-PERFIL-VISUAL
+    modulo: gamificacao
+    nome: Borda, título e emoji do perfil
+    onde: Seu perfil › Perfil › Bordas e Título
+    guardado: banco, members (título e borda) pela fila
+    escopo: pessoa (na casa)
+    entre_aparelhos: sim
+    funcionalidades: [gamificacao.bordas]
+    simbolos: [src/dados/perfil.ts#usePerfil.salvarTituloBorda, src/dados/perfil.ts#usePerfil.usarBorda]
+  - id: P-CASA-VISUAL
+    modulo: casa
+    nome: Nome, emoji, título e moldura da casa
+    onde: Casa › Editar casa
+    guardado: banco, households
+    escopo: casa
+    entre_aparelhos: sim
+    funcionalidades: [casa.editar]
+    simbolos: [src/components/casa/EditarCasa.tsx#JanelaEditarCasa]
+  - id: P-CASA-COMODOS
+    modulo: casa
+    nome: Cômodos da casa
+    guardado: banco, households.rooms
+    escopo: casa
+    entre_aparelhos: sim
+    funcionalidades: [casa.comodos]
+    simbolos: [src/dados/casa.ts#useCasa.salvarComodos]
+  - id: P-CASA-META
+    modulo: gamificacao
+    nome: Meta e prêmio da semana (automática ou escolhida, com votação)
+    guardado: banco, households.info pela função da meta
+    escopo: casa
+    depende: jogo ligado (parte game)
+    entre_aparelhos: sim
+    funcionalidades: [gamificacao]
+    simbolos: [src/components/casa/Janelas.tsx#JanelaMeta, src/dados/regras/casa.ts#metaAutomatica]
+  - id: P-ADMIN-CHAVES
+    modulo: perfil
+    nome: Chaves do admin (Ver anúncios neste aparelho, Liberar tudo)
+    guardado: aparelho (anúncios) e banco private.enfeites_livres (Liberar tudo)
+    escopo: aparelho / pessoa
+    depende: ADMINS_DE_TESTE
+    funcionalidades: [perfil.admin]
+    simbolos: [src/dados/chavesDoAdmin.ts#useTesteDeAnuncios, src/dados/chavesDoAdmin.ts#useLiberarTudo]

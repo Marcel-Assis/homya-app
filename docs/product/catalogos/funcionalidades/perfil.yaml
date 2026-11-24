@@ -1,0 +1,201 @@
+# Funcionalidades de Seu perfil, Plus, Personalizar, Boas-vindas, Avisos, Entrar, Busca/Criar, Sincronização e plataforma.
+# Formato: veja compras.yaml.
+verificado_em: 35ebd24
+modulo: perfil
+funcionalidades:
+  - id: perfil
+    nome: Seu perfil
+    descricao: Abre pela foto no alto de toda aba; perfil, ajustes, aparência, ajuda, casas e conta.
+    onde: foto no alto (/voce)
+    arquivos: ["src/app/(abas)/voce.tsx", "src/app/(abas)/eu/perfil/index.tsx"]
+    simbolos: ["src/app/(abas)/voce.tsx#SeuPerfil", src/components/VoceTopo.tsx#VoceTopo, src/components/eu/Perfil.tsx#PaginaPerfil, src/components/eu/Perfil.tsx#JanelaEditarPerfil, src/dados/foto.ts#useTrocarFoto]
+    estado: implementada
+  - id: perfil.ajustes
+    nome: Ajustes
+    arquivos: ["src/app/(abas)/eu/ajustes/index.tsx"]
+    simbolos: [src/components/eu/Ajustes.tsx#Ajustes]
+    estado: implementada
+  - id: perfil.pausa
+    nome: Pausar por uns dias (férias)
+    arquivos: ["src/app/(abas)/eu/ajustes/pausa.tsx"]
+    simbolos: [src/components/eu/Ajustes.tsx#PausarDias, src/dados/perfil.ts#usePerfil.pausarDias, src/dados/regras/pontos.ts#novaPausa]
+    estado: implementada
+  - id: perfil.ajuda
+    nome: Ajuda, Novidades e Fale com a gente
+    arquivos: ["src/app/(abas)/eu/ajuda.tsx", "src/app/(abas)/eu/novidades.tsx", "src/app/(abas)/eu/mensagens.tsx"]
+    simbolos: [src/components/eu/Ajuda.tsx#Ajuda, src/components/eu/Ajuda.tsx#Novidades, src/components/eu/Ajuda.tsx#Mensagens, src/components/eu/Ajuda.tsx#JanelaFale, src/components/eu/Suporte.tsx#JanelaSuporte, src/dados/regras/ajuda.ts#FAQ, src/dados/regras/ajuda.ts#NOVIDADES]
+    estado: implementada
+  - id: perfil.conta
+    modulo: privacidade
+    nome: Conta (senha, baixar dados, excluir cadastro, termos)
+    aliases: [lgpd, exportar dados, excluir conta, apagar conta]
+    simbolos: [src/components/eu/Conta.tsx#JanelaSenha, src/components/eu/Conta.tsx#JanelaExcluir, src/components/eu/Conta.tsx#useBaixarDados, src/dados/conta.ts#excluirCadastro, src/dados/regras/exportar.ts#meusDados, src/components/eu/Conta.tsx#abrirPrivacidade]
+    integracoes: [I31]
+    estado: implementada
+  - id: perfil.avaliar
+    nome: Pedir avaliação nas lojas
+    simbolos: [src/dados/avaliar.ts#tarefaFeita, src/dados/regras/avaliar.ts#podePedirAvaliacao]
+    plataforma: celular
+    integracoes: [I43]
+    estado: implementada
+  - id: perfil.admin
+    nome: Só para o admin (chaves de teste e painel)
+    simbolos: [src/dados/chavesDoAdmin.ts#useLiberarTudo, src/dados/chavesDoAdmin.ts#useTesteDeAnuncios, src/dados/beneficios.ts#useAdminDoApp, src/components/eu/Conta.tsx#abrirPainel]
+    arquivos: [public/admin.html]
+    estado: implementada
+
+  - id: plus
+    modulo: plus
+    nome: Homya Plus (assinatura)
+    aliases: [assinatura, premium, plano pago, revenuecat]
+    descricao: Planos Grátis e Plus pelas lojas (RevenueCat); na web escondido e liberado para todos.
+    onde: Seu perfil › Homya Plus (/eu/plus)
+    arquivos: ["src/app/(abas)/eu/plus.tsx"]
+    simbolos: [src/components/eu/Planos.tsx#Planos, src/components/eu/Planos.tsx#JanelaPlanos, src/dados/loja.ts#lojaComprar, src/dados/loja.ts#lojaRestaurar, src/dados/regras/planos.ts#planoNoAparelho, src/dados/regras/loja.ts#PACOTE_RC]
+    plataforma: "celular com flags.planos; web: Plus para todos"
+    integracoes: [I28]
+    estado: escondida
+  - id: plus.limites
+    modulo: plus
+    nome: Limites do Grátis e travas do Plus
+    descricao: 30 tarefas por fazer, 60 gastos por mês, 3 contas e 3 tarefas que se repetem, 3 hábitos, 1 lista extra; gráficos borrados com convite.
+    simbolos: [src/dados/regras/planos.ts#PLAN_LIMITS, src/dados/regras/planos.ts#fraseDoLimite, src/components/eu/Plus.tsx#useTravas, src/components/eu/Plus.tsx#PreviaPlus, src/components/eu/Plus.tsx#LinhaPlus, src/dados/perfil.ts#usePerfil.cheio]
+    estado: implementada
+  - id: plus.anuncios
+    modulo: plus
+    nome: Anúncios do Grátis
+    descricao: Um anúncio nativo no alto de seção e página; só no celular, no Grátis, com flags.anuncios, para responsável e depois de 7 dias; SDK ainda não entrou.
+    simbolos: [src/components/Anuncio.tsx#AnuncioDaTela, src/components/AnuncioNativo.tsx#AnuncioNativo, src/dados/regras/anuncios.ts#mostraAnuncio, src/dados/regras/anuncios.ts#lugarDaRota, src/dados/anuncios.ts#SDK_DE_ANUNCIOS]
+    plataforma: celular
+    estado: desligada
+  - id: plus.video
+    modulo: plus
+    nome: Vídeo premiado (surpresa)
+    simbolos: [src/dados/admob.ts#useVideoPremiado, src/dados/regras/premios.ts#VIDEOS_DA_SURPRESA]
+    plataforma: celular
+    estado: desligada
+
+  - id: personalizacao
+    modulo: personalizacao
+    nome: Personalizar (uma porta só)
+    descricao: Toda seção termina com "Personalizar esta tela"; Seu perfil › Ajustes › Personalizar junta Aparência, cada tela e O que você usa.
+    arquivos: ["src/app/(abas)/eu/personalizar/index.tsx", "src/app/(abas)/eu/personalizar/[secao].tsx"]
+    simbolos: [src/components/comum/Personalizar.tsx#SECOES_PERSONALIZAR, src/components/comum/Personalizar.tsx#PersonalizarTela, "src/app/(abas)/eu/personalizar/[secao].tsx#Conteudo"]
+    estado: implementada
+  - id: personalizacao.aparencia
+    modulo: personalizacao
+    nome: Aparência (tema, cor de destaque, ícone do app)
+    arquivos: ["src/app/(abas)/eu/aparencia.tsx"]
+    simbolos: [src/components/eu/Ajustes.tsx#Aparencia, src/components/EscolherPaleta.tsx#EscolherPaleta, src/components/eu/IconeDoApp.tsx#IconeDoApp, src/dados/icone.ts#trocarIcone]
+    estado: implementada
+  - id: personalizacao.atalhos
+    modulo: personalizacao
+    nome: Atalhos editáveis das seções
+    simbolos: [src/components/comum/AtalhosEditaveis.tsx#AtalhosEditaveis, src/components/comum/AtalhosEditaveis.tsx#EscolherAtalhosDaSecao, src/dados/regras/atalhos.ts#ATALHOS_DO_PESSOAL, src/dados/regras/atalhos.ts#ATALHOS_DO_DINHEIRO, src/dados/regras/atalhosDaCasa.ts#ATALHOS_DA_CASA]
+    estado: implementada
+  - id: personalizacao.blocos
+    modulo: personalizacao
+    nome: Blocos de cada tela (Hoje, Compras)
+    simbolos: [src/dados/regras/telas.ts#BLOCOS_HOJE, src/dados/regras/telas.ts#BLOCOS_COMPRAS, src/dados/telas.ts#useTela, src/components/comum/Personalizar.tsx#EscolherCompras]
+    estado: implementada
+  - id: personalizacao.partes
+    modulo: personalizacao
+    nome: O que você usa (partes ligadas) e o que o Homya mostra primeiro
+    simbolos: [src/dados/perfil.ts#usePerfil.ocultar, src/dados/telas.ts#useFocoEu]
+    integracoes: [I26]
+    estado: implementada
+  - id: personalizacao.ordem
+    modulo: personalizacao
+    nome: Ordenar (arrastar)
+    simbolos: [src/dados/ordem.ts#useOrdem, src/dados/regras/ordem.ts#ordenar]
+    estado: implementada
+
+  - id: onboarding
+    modulo: onboarding
+    nome: Boas-vindas e nova casa
+    simbolos: [src/components/eu/BoasVindas.tsx#BoasVindas, src/components/eu/NovaCasa.tsx#NovaCasa, src/dados/regras/boasvindas.ts#METAS, src/dados/boasvindas.ts#comecarCasa]
+    estado: implementada
+  - id: onboarding.previas
+    modulo: onboarding
+    nome: Como funciona (prévia de cada seção)
+    simbolos: [src/components/previas/Previas.tsx#PREVIAS, src/components/previas/Previas.tsx#useComoFunciona, src/components/previas/Previas.tsx#PreviaDaSecao]
+    estado: implementada
+  - id: onboarding.dicas
+    modulo: onboarding
+    nome: Dicas de uma vez
+    simbolos: [src/dados/dicas.ts#useDicas, src/dados/regras/dicas.ts#mostraDica]
+    estado: implementada
+
+  - id: notificacoes
+    modulo: notificacoes
+    nome: Sino e avisos (push)
+    aliases: [notificação, push, lembrete, sino]
+    descricao: O sino (Para você, Novo no Homya), as bolinhas das abas, o que avisar e o silêncio; push pelo Expo no celular e web push.
+    arquivos: ["src/app/(abas)/eu/ajustes/avisos.tsx"]
+    simbolos: [src/components/Sino.tsx#Sino, src/components/Sino.tsx#SinoProvider, src/components/eu/Ajustes.tsx#OQueAvisar, src/dados/avisos.ts#useAvisos, src/dados/bolinhas.ts#useBolinhas, src/dados/equipe.ts#usePrefsAvisos]
+    integracoes: [I30]
+    estado: implementada
+
+  - id: auth
+    modulo: auth
+    nome: Entrar (e-mail e senha, Google, Apple, captcha)
+    aliases: [login, cadastro, esqueci a senha, sign in]
+    arquivos: ["src/app/entrar.tsx"]
+    simbolos: ["src/app/entrar.tsx#Entrar", src/dados/entrar.ts#entrarComSenha, src/dados/entrar.ts#entrarComGoogle, src/dados/entrar.ts#entrarComApple, src/dados/entrar.ts#esqueciSenha, src/components/Captcha.tsx#Captcha, src/dados/sessao.tsx#SessaoProvider]
+    problemas: [F-002, IA-002]
+    estado: parcial
+    validacao: '"Esqueci a senha" não tem tela de nova senha (F-002, confirmado em parte pelo Codex). Google no TestFlight pendente.'
+
+  - id: busca
+    modulo: busca
+    nome: Criar (o +) e Anotar
+    aliases: [criar, botão mais, anotar, busca]
+    descricao: O + abre o Criar com as 4 opções da seção, Sugeridas para você e Mais opções; o Anotar separa texto em itens de vários módulos.
+    simbolos: [src/components/CriarJanela.tsx#CriarProvider, src/components/Criar.tsx#JanelasDoCriar, src/dados/regras/busca.ts#GRUPOS_CRIAR, src/dados/regras/busca.ts#PRIMEIRO_DA_SECAO, src/dados/regras/busca.ts#sugeridas, src/dados/regras/anotar.ts#separar]
+    integracoes: [I33]
+    estado: implementada
+  - id: busca.funcoes
+    modulo: busca
+    nome: Buscar funções (Ajuda)
+    simbolos: [src/dados/regras/busca.ts#FUNCOES, src/dados/regras/busca.ts#buscar]
+    estado: implementada
+
+  - id: sync
+    modulo: sync
+    nome: Funciona sem internet (fila e leitura por partes)
+    aliases: [offline, sincronização, fila, sem internet]
+    descricao: Toda gravação passa pela fila (a tela muda na hora); a leitura relê só as partes que mudaram; o selo avisa sem internet ou sessão vencida.
+    simbolos: [src/dados/fila.ts#gravarLinha, src/dados/fila.ts#chamarFuncao, src/dados/partes.ts#lerPartes, src/dados/dados.tsx#DadosProvider, src/components/SeloRede.tsx#SeloRede, src/dados/regras/leitura.ts#partesQueMudaram]
+    integracoes: [I29]
+    problemas: [IA-077, IA-078, IA-079, IA-080, IA-081, IA-082, IA-083, IA-085, IA-086]
+    estado: implementada
+  - id: sync.versao
+    modulo: sync
+    nome: Versão nova na web
+    simbolos: [src/dados/versaoNova.ts#recarregarNaVersaoNova, src/dados/pwa.ts#registrarPwa]
+    plataforma: web
+    estado: implementada
+
+  - id: observabilidade
+    modulo: observabilidade
+    nome: Erros (Sentry) e medição de uso
+    simbolos: [src/dados/erros.ts#ligarErros, src/dados/erros.ts#mandarErro, src/dados/regras/erros.ts#semDadosPessoais, src/dados/uso.ts#medir, src/dados/uso.ts#useMedirUso]
+    problemas: [F-012]
+    estado: implementada
+
+  - id: widgets
+    modulo: widgets
+    nome: Widgets da tela inicial
+    simbolos: [src/widgets/Widgets.tsx#Widgets, src/widgets/ios.tsx#Hoje, src/widgets/android.tsx#Hoje, src/widgets/fotos.ts#fotoHoje]
+    plataforma: celular (build novo das lojas)
+    integracoes: [I38]
+    estado: implementada
+    validacao: não testado no aparelho (memória do projeto)
+
+  - id: shell
+    modulo: shell
+    nome: Navegação (menu de baixo, voltar, abas)
+    descricao: Hoje · Pessoal · Casa · Compras · Dinheiro, o + flutuante, tocar na aba aberta volta ao alto, voltar com o nome de onde veio, erro da tela com Tentar de novo.
+    arquivos: ["src/app/_layout.tsx", "src/app/(abas)/_layout.tsx"]
+    simbolos: [src/components/MenuBrilho.tsx#MenuBrilho, "src/app/(abas)/_layout.tsx#Abas", "src/app/(abas)/_layout.tsx#ErrorBoundary", src/lib/caminho.ts#nomeDoVoltar, src/lib/porItem.tsx#porItem, src/components/comum/ErroDaTela.tsx#ErroDaTela]
+    estado: implementada

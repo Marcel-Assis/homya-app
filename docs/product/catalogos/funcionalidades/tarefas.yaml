@@ -1,0 +1,94 @@
+# Funcionalidades de Tarefas, Agenda (compromissos), Projetos e Remédio. Formato: veja compras.yaml.
+verificado_em: 35ebd24
+modulo: tarefas
+funcionalidades:
+  - id: tarefas
+    nome: Tarefas
+    aliases: [afazeres, to-do, todo, lista de tarefas]
+    descricao: As tarefas da pessoa e da casa em Lista, Semana e Mês; filtros Todas · Hoje e Seu · Da casa · Tudo. Abre pela ficha Tarefas do Hoje.
+    onde: Hoje › Tarefas (/tarefas)
+    arquivos: ["src/app/(abas)/tarefas.tsx"]
+    simbolos: ["src/app/(abas)/tarefas.tsx#Tarefas", src/dados/tarefas.ts#useTarefas, src/dados/regras/tarefas.ts#filtrar, src/dados/regras/tarefas.ts#agrupar]
+    plano: "Grátis: 30 tarefas por fazer e 3 que se repetem"
+    estado: implementada
+  - id: tarefas.criar
+    nome: Nova tarefa
+    descricao: O quê, dia e hora, quem faz (a vez entre moradores), repetição, aviso, cômodo, passos e pontos; dois níveis (Mais opções).
+    onde: + › Tarefa
+    simbolos: [src/components/tarefas/JanelaTarefa.tsx#JanelaTarefa, src/dados/tarefas.ts#useTarefas.criar, src/dados/tarefas.ts#useTarefas.salvar, src/dados/regras/tarefas.ts#formDe, src/dados/regras/tarefas.ts#erroDaTarefa]
+    estado: implementada
+  - id: tarefas.concluir
+    nome: Concluir tarefa
+    aliases: [marcar feito, feito]
+    descricao: O círculo conclui com retorno (estouro e vibração), dá pontos e pode registrar o hábito ligado; Desfazer volta.
+    simbolos: [src/components/tarefas/acoes.ts#useAcoesDaTarefa, src/components/tarefas/LinhaBloco.tsx#useConcluirTarefa, src/dados/dados.tsx#DadosProvider, src/dados/avaliar.ts#tarefaFeita]
+    integracoes: [I06, I11, I43]
+    problemas: [IA-084, IA-085]
+    estado: implementada
+  - id: tarefas.repetir
+    nome: Tarefa que se repete
+    descricao: Diária, semanal (dias), a cada N dias, mensal; a vez gira entre moradores; o próximo dia sai da regra.
+    simbolos: [src/dados/regras/tarefas.ts#regraDe, src/dados/regras/tarefas.ts#proximaData, src/dados/regras/tarefas.ts#proximoDaVez, src/dados/regras/tarefas.ts#rotuloRepetir, src/dados/regras/tarefas.ts#proximasVezes]
+    estado: implementada
+  - id: tarefas.adiar
+    nome: Pular, adiar e mover atrasadas
+    simbolos: [src/dados/tarefas.ts#useTarefas.pular, src/dados/tarefas.ts#useTarefas.adiar, src/dados/tarefas.ts#useTarefas.moverAtrasadas, src/components/tarefas/LinhaAtrasadas.tsx#LinhaAtrasadas, src/dados/regras/tarefas.ts#atrasadasDe]
+    estado: implementada
+  - id: tarefas.passos
+    nome: Passos e tarefas dentro de tarefas
+    descricao: Subtarefas marcáveis; a tarefa mãe com horário e as de dentro nos dias delas.
+    simbolos: [src/dados/tarefas.ts#useTarefas.marcarPasso, src/dados/tarefas.ts#useTarefas.porDentro, src/dados/tarefas.ts#useTarefas.tirarDeDentro, src/components/tarefas/LinhaBloco.tsx#PassosDaTarefa, src/dados/regras/hoje.ts#maesComDentro]
+    estado: implementada
+  - id: tarefas.tempo
+    nome: Tempo gasto e cronômetro
+    simbolos: [src/dados/cronometro.ts#useCronometro, src/dados/regras/tarefas.ts#tempoGasto, src/dados/regras/tarefas.ts#marcarComTempo]
+    estado: implementada
+  - id: tarefas.ideias
+    nome: Ideias de tarefas para a casa
+    simbolos: [src/components/tarefas/Ideias.tsx#JanelaIdeias, src/dados/regras/tarefas.ts#IDEIAS, src/dados/regras/tarefas.ts#tarefasDaIdeia]
+    estado: implementada
+  - id: tarefas.amanha
+    nome: Amanhã (depois das 20h)
+    simbolos: [src/dados/regras/amanha.ts#montarAmanha, src/dados/regras/amanha.ts#mostraAmanha, src/components/hoje/Blocos.tsx#BlocoAmanha]
+    estado: implementada
+  - id: tarefas.acompanhamento
+    nome: Acompanhamento das tarefas
+    simbolos: [src/dados/regras/tarefas.ts#acompanhamentoDeTarefas, src/dados/regras/tarefas.ts#historicoDaTarefa]
+    estado: implementada
+
+  - id: agenda
+    modulo: agenda
+    nome: Agenda (compromissos)
+    aliases: [compromisso, evento, calendário, consulta]
+    descricao: Compromissos da família (não se concluem nem dão pontos) no Hoje, na Semana e no Mês; o calendário do celular assina o .ics da casa.
+    onde: + › Agenda; Hoje › Agenda; Tarefas › Semana e Mês
+    simbolos: [src/components/tarefas/JanelaCompromisso.tsx#JanelaCompromisso, src/dados/compromissos.ts#useCompromissos, src/components/tarefas/Agenda.tsx#VistaSemana, src/components/tarefas/Agenda.tsx#VistaMes, src/dados/regras/hoje.ts#compromissoHoje]
+    integracoes: [I42]
+    estado: implementada
+
+  - id: projetos
+    modulo: projetos
+    nome: Projetos com etapas
+    aliases: [projeto, etapas, quadro, kanban, meta grande]
+    descricao: Algo grande em etapas (quadro, prazos, atividade, notas); as etapas de hoje vão para o Hoje.
+    onde: Tarefas › Mais › Projetos; /projeto/[id]
+    arquivos: ["src/app/(abas)/projeto/[id].tsx"]
+    simbolos: ["src/app/(abas)/projeto/[id].tsx#PaginaProjeto", src/components/tarefas/Projetos.tsx#JanelaProjetos, src/components/tarefas/Etapa.tsx#JanelaEtapa, src/dados/regras/projetos.ts#progressoDoProjeto, src/dados/regras/projetos.ts#quadroDoProjeto, src/dados/regras/projetos.ts#etapasDeHoje]
+    integracoes: [I07]
+    estado: implementada
+
+  - id: remedios
+    modulo: remedios
+    nome: Remédio
+    aliases: [medicamento, dose, remédios, tratamento]
+    descricao: Uma tarefa por horário (todo dia, dias da semana ou a cada N dias) até o fim do tratamento; parar fecha os horários sem apagar as doses tomadas.
+    onde: + › Remédio; Hoje › linha do remédio
+    simbolos: [src/components/tarefas/JanelaRemedio.tsx#JanelaRemedio, src/components/tarefas/LinhaRemedio.tsx#LinhaRemedio, src/dados/remedios.ts#useRemedios, src/dados/regras/remedios.ts#horariosDoRemedio, src/dados/regras/remedios.ts#errosDoRemedio]
+    regras: [Não gasta o limite de tarefas que se repetem., "v179: chave rem em tasks_opts_ok (aplicada 16/11)."]
+    integracoes: [I12]
+    estado: implementada
+  - id: remedios.parar
+    modulo: remedios
+    nome: Parar tratamento
+    simbolos: [src/dados/remedios.ts#useRemedios.parar]
+    estado: implementada

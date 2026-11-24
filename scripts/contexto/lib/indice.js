@@ -87,7 +87,10 @@ function lerCatalogo(pasta, chave) {
       itens.push({ __erro: `${f}: ${e.message.split('\n')[0]}` });
       continue;
     }
-    for (const it of (doc && doc[chave]) || []) itens.push({ ...it, __arquivo: f });
+    /* campos do topo do arquivo (modulo, verificado_em) valem para cada item que não os repete */
+    const topo = {};
+    for (const k of ['modulo', 'verificado_em']) if (doc && doc[k] !== undefined) topo[k] = doc[k];
+    for (const it of (doc && doc[chave]) || []) itens.push({ ...topo, ...it, __arquivo: f });
   }
   return itens;
 }
@@ -189,10 +192,14 @@ function montar() {
     if (f.__erro || !f.id) continue;
     const arquivos = [...new Set([...(f.arquivos || []), ...(f.simbolos || []).map(s => s.split('#')[0])])].sort();
     const tst = [...new Set([...(f.testes || []), ...arquivos.flatMap(a => porArquivo[a] || [])])].sort();
-    featureMap[f.id] = { nome: f.nome, modulo: f.modulo, catalogo: f.__arquivo, arquivos, simbolos: (f.simbolos || []).slice().sort(), testes: tst, integracoes: [], problemas: f.problemas || [] };
+    featureMap[f.id] = { nome: f.nome, modulo: f.modulo, catalogo: f.__arquivo, arquivos, simbolos: (f.simbolos || []).slice().sort(), testes: tst, integracoes: [...(f.integracoes || [])], problemas: f.problemas || [] };
   }
-  for (const it of lerCatalogo(B.PASTA_CATALOGOS, 'integracoes'))
-    for (const k of [it.origem, it.destino].flat().filter(Boolean)) if (featureMap[k]) featureMap[k].integracoes.push(it.id);
+  /* integração ↔ funcionalidade: a lista explícita da funcionalidade, ou um símbolo em comum */
+  for (const it of lerCatalogo(B.PASTA_CATALOGOS, 'integracoes')) {
+    const seus = new Set(it.simbolos || []);
+    for (const fm of Object.values(featureMap)) if (!fm.integracoes.includes(it.id) && fm.simbolos.some(s => seus.has(s))) fm.integracoes.push(it.id);
+  }
+  for (const fm of Object.values(featureMap)) fm.integracoes.sort();
 
   const textos = {};
   for (const [p, a] of Object.entries(analise)) if (a.textos && a.textos.length) textos[p] = a.textos;
