@@ -91,3 +91,7 @@ Auditoria anterior reportou 67 rotas, 93 janelas, 53 rotas completas web, 37 jan
 ## Checkpoint — validação isolada (2026-11-24)
 - [VALIDATION-RESULTS.md](VALIDATION-RESULTS.md): código original extraído e executado em JS com anotações TS/imports/exports retirados e dependências simuladas. IA-078/079/080/081 e IA-039 reproduzidos, controle positivo passou; IA-098 confirmou apenas predicado de oferta, compra/elegibilidade real pendentes. Primeiro ensaio bloqueado por TextEncoder; repetido com fixture ASCII e encoder equivalente restrito. Não é Jest/RN/backend real; nenhum gate integral certificado.
 - [CODEX-HANDOFF.md](CODEX-HANDOFF.md): roteiro de validação com comandos reais do package.json, precaução com build:web e envio Sentry, 12 casos V01–V12, inventário, gates e saídas exigidas. Aguardando execução em ambiente com checkout, dependências e testes; nenhuma sessão Codex iniciada por ChatGPT e nenhuma alteração funcional. Main preservada.
+
+
+## Checkpoint — revisão da validação Codex (2026-11-24)
+- [CODEX-REVIEW](CODEX-REVIEW.md): conferida branch audit/independent-validation (main idêntica, alterações documentais/testes isolados); 936 baseline, 10 regressões, IA-065 refutado, 67 rotas/93 janelas reconciliadas, NO-GO. Backend candidato localizado em casa-em-dia, equivalência não verificada. Recomendar primeiro hotfix IA-001/F-001 em PR pequeno após autorização, sem merge/deploy; R0/R1 backend em paralelo, depois R2. Nenhuma alteração funcional nesta revisão.
