@@ -65,6 +65,9 @@ function resolver(consulta) {
   const porId = { integracao: b.integ, personalizacao: b.pers, problema: b.probs, decisao: b.decs, oportunidade: b.evo };
   for (const [tipo, l] of Object.entries(porId)) for (const it of l) if (it.id.toLowerCase() === q.toLowerCase()) ac(tipo, it, 100, 'id');
   if (B.existe(q.split('#')[0]) && b.ix.codeMap[q.split('#')[0]]) ac('arquivo', { id: q }, 100, 'caminho');
+  /* arquivo:linha (problema já localizado): modo compacto */
+  const ml = q.match(/^(.+?\.(?:tsx?|jsx?)):(\d+)(?:-(\d+))?$/);
+  if (ml && b.ix.codeMap[ml[1]]) ac('linha', { id: q, arquivo: ml[1], de: Number(ml[2]), ate: Number(ml[3] || ml[2]) }, 100, 'arquivo:linha');
   for (const [p, r] of Object.entries(b.ix.rotas)) if (r.rota === q) ac('rota', { id: p, rota: r.rota }, 100, 'rota');
   if (b.ix.dbMap.tabelas[q]) ac('tabela', { id: q }, 100, 'tabela');
   if (b.ix.dbMap.funcoes[q]) ac('funcao-banco', { id: q }, 100, 'função do banco');
@@ -75,6 +78,23 @@ function resolver(consulta) {
       if (!p.startsWith('src/')) continue;
       for (const s of c.simbolos) if (s.nome === q || s.nome.endsWith(`.${q}`)) ac('simbolo', { id: `${p}#${s.nome}`, arquivo: p, s }, pareceCodigo ? 90 : 30, 'nome do símbolo');
     }
+  }
+  /* texto exato da tela (UI-TEXT) e trecho literal no código (mensagem de erro, chave em string): vêm antes do catálogo,
+     porque uma frase que casa por palavras com um catálogo não pode esconder a linha exata */
+  const nq = n.replace(/^["'“]+|["'”]+$/g, '').trim();
+  if (nq.length >= 6 && !achados.some(a => a.pontos >= 100)) {
+    for (const [p, ts] of Object.entries(b.ix.textos || {}))
+      for (const [ln, t] of ts) {
+        const nt = B.normal(t);
+        if (nt === nq) ac('texto-da-tela', { id: `${p}:${ln}`, arquivo: p, de: ln, ate: ln, texto: t }, 95, 'texto exato da tela');
+        else if (nq.length >= 10 && nt.includes(nq)) ac('texto-da-tela', { id: `${p}:${ln}`, arquivo: p, de: ln, ate: ln, texto: t }, 88, 'parte do texto da tela');
+      }
+    if (nq.length >= 10 && /\s/.test(nq))
+      for (const c of citacoesNoCodigo(nq, 12, true))
+        if (!achados.some(a => a.item.id === c)) {
+          const [arq, ln] = c.split(':');
+          ac('trecho-no-codigo', { id: c, arquivo: arq, de: Number(ln), ate: Number(ln) }, 86, 'texto literal no código');
+        }
   }
   if (achados.some(a => a.pontos >= 90)) return ordenar(achados);
 
@@ -126,7 +146,7 @@ function foco(achados) {
       funcs.set(a.item.id, Math.max(funcs.get(a.item.id) || 0, a.pontos));
       somaMod(a.item.modulo, a.pontos);
     } else if (a.tipo === 'modulo') somaMod(a.item.id, a.pontos);
-    else if (a.tipo === 'arquivo' || a.tipo === 'rota' || a.tipo === 'simbolo') {
+    else if (['arquivo', 'rota', 'simbolo', 'linha', 'texto-da-tela', 'trecho-no-codigo'].includes(a.tipo)) {
       const arq = a.item.arquivo || a.item.id.split('#')[0];
       somaMod(b.ix.codeMap[arq]?.modulo, a.pontos);
       for (const f of b.funcs) if ((f.simbolos || []).some(s => s.split('#')[0] === arq) || (f.arquivos || []).includes(arq)) funcs.set(f.id, Math.max(funcs.get(f.id) || 0, a.pontos * 0.5));
@@ -180,17 +200,27 @@ function codigoDasFuncs(funcs) {
 }
 
 /* ---------- busca por texto no código (dinâmico: rotas e nomes em string) ---------- */
-function citacoesNoCodigo(texto, max = 20) {
+function citacoesNoCodigo(texto, max = 20, normalizado = false) {
   const b = base();
   const out = [];
   for (const p of Object.keys(b.ix.codeMap)) {
     if (!p.startsWith('src/')) continue;
     const linhas = B.lerTexto(p).split('\n');
     linhas.forEach((l, i) => {
-      if (out.length < max && l.includes(texto)) out.push(`${p}:${i + 1}`);
+      if (out.length < max && (normalizado ? B.normal(l).includes(texto) : l.includes(texto))) out.push(`${p}:${i + 1}`);
     });
   }
   return out;
 }
 
-module.exports = { base, resolver, foco, codigoDasFuncs, simboloDe, citacoesNoCodigo, termos };
+/* outras leituras da consulta: o que pontuou perto do primeiro e é outra coisa (símbolos homônimos, módulo × funcionalidade) */
+function alternativas(achados, fator = 0.8) {
+  const topo = achados[0]?.pontos || 0;
+  const vistos = new Set([achados[0]?.item.id]);
+  return achados.slice(1).filter(a => a.pontos >= topo * fator && !vistos.has(a.item.id) && vistos.add(a.item.id));
+}
+
+/* limites que valem para toda resposta: a ausência de uma ligação não prova que ela não existe */
+const LIMITES = 'Não verificado pelo índice: uso por JSX conta como import (não como chamada), rotas e nomes em string só "por texto" (--profundidade 2), código gerado ou dinâmico. Ausência aqui não prova que não há uso: confirme com rg -n "<nome>" src.';
+
+module.exports = { base, resolver, foco, codigoDasFuncs, simboloDe, citacoesNoCodigo, termos, alternativas, LIMITES };

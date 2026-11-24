@@ -9,10 +9,12 @@
      --limite N            itens por bloco (padrão 8; o resto vira "+N")
      --codigo              imprime o código dos símbolos principais (só os trechos, pelas linhas do índice)
      --json                saída para máquina
-     --salvo               usa o índice salvo em docs/index em vez de montar na hora */
+     --salvo               usa o índice salvo em docs/index em vez de montar na hora
+     --compacto            só o essencial para um ponto já localizado (também automático para "arquivo.tsx:123")
+   Frase da tela ou mensagem de erro: as linhas exatas (texto da interface e texto literal no código) vêm primeiro. */
 const path = require('path');
 const B = require('./lib/base');
-const { base, resolver, foco, codigoDasFuncs, citacoesNoCodigo } = require('./lib/consulta');
+const { base, resolver, foco, codigoDasFuncs, citacoesNoCodigo, alternativas, LIMITES } = require('./lib/consulta');
 
 const args = process.argv.slice(2);
 const opt = (n, d) => {
@@ -38,8 +40,40 @@ if (!achados.length) {
   process.exit(1);
 }
 
-const { modulos, funcs } = foco(achados);
 const principal = achados[0];
+const EXATOS = ['linha', 'texto-da-tela', 'trecho-no-codigo'];
+/* outras leituras: símbolos homônimos, frase que aparece em mais de um lugar, módulo × funcionalidade */
+out.alternativas = alternativas(achados).filter(a => !(EXATOS.includes(principal.tipo) && EXATOS.includes(a.tipo))).slice(0, LIM).map(a => ({ tipo: a.tipo, id: a.item.id, por: a.por }));
+if (out.alternativas.length && principal.tipo === 'simbolo' && out.alternativas.some(a => a.tipo === 'simbolo'))
+  out.avisos.push(`Símbolo homônimo: "${consulta}" existe em ${out.alternativas.filter(a => a.tipo === 'simbolo').length + 1} arquivos. Mostrando ${principal.item.id}; para outro, consulte por arquivo#Nome.`);
+
+/* modo compacto: o ponto já está localizado; só o símbolo que o contém, quem o cataloga, os problemas e os testes */
+if (tem('compacto') || principal.tipo === 'linha') {
+  const arq = principal.item.arquivo || principal.item.id.split('#')[0];
+  const cm = b.ix.codeMap[arq];
+  const de = principal.item.de || principal.item.s?.de || 1;
+  const ate = principal.item.ate || principal.item.s?.ate || de;
+  const dono = principal.item.s || (cm?.simbolos || []).filter(x => x.de <= de && x.ate >= ate).sort((x, y) => x.ate - x.de - (y.ate - y.de))[0];
+  const nomeDono = dono ? `${arq}#${dono.nome}` : arq;
+  const cat = [...b.funcs, ...b.pers].filter(f => [...(f.simbolos || []), ...(f.arquivos || [])].some(r => r === arq || r.split('#')[0] === arq));
+  const L = [`# ${consulta} (compacto)`];
+  L.push(`Leia: ${arq}:${dono ? `${dono.de}-${dono.ate} (${dono.nome}${dono.doc ? ` — ${dono.doc.slice(0, 90)}` : ''})` : de}${cm ? ` · arquivo com ${cm.linhas} linhas, módulo ${cm.modulo || '?'}` : ''}`);
+  L.push(`Catalogado em: ${cat.map(f => f.id + ([...(f.simbolos || [])].includes(nomeDono) ? ' (este símbolo)' : '')).join(', ') || 'nenhuma funcionalidade cita este arquivo'}`);
+  const probs = b.probs.filter(pr => pr.estado_na_main !== 'refutado' && (pr.arquivos || []).includes(arq));
+  L.push(`Problemas que citam o arquivo: ${probs.map(pr => `${pr.id} [${pr.prioridade_original}]`).join(', ') || 'nenhum'}`);
+  const chs = dono ? (b.ix.chamadores[`${arq}#${dono.nome.split('.')[0]}`] || []) : [];
+  L.push(`Chamadores estáticos de ${dono ? dono.nome : 'arquivo'}: ${chs.slice(0, LIM).join(', ') || 'nenhum pelo índice'}${chs.length > LIM ? ` … +${chs.length - LIM}` : ''}`);
+  const ts = b.ix.testMap.porArquivo[arq] || [];
+  L.push(`Testes que importam o arquivo: ${ts.join(', ') || 'nenhum'}${ts.length ? `  →  npx jest ${ts.join(' ')}` : ''}`);
+  if (out.alternativas.length) L.push(`Outras leituras: ${out.alternativas.map(a => a.id).join(' · ')}`);
+  L.push(`Antes de mudar: npm run impact -- ${nomeDono}`);
+  L.push(`> ${LIMITES}`);
+  if (tem('json')) console.log(JSON.stringify({ consulta, compacto: L }, null, 1));
+  else console.log(L.join('\n'));
+  process.exit(0);
+}
+
+const { modulos, funcs } = foco(achados);
 if (modulos.length > 1 && achados.filter(a => a.tipo === 'modulo').length > 1) {
   const [m1, m2] = modulos;
   out.avisos.push(`Consulta ambígua: casa com mais de um módulo (${modulos.slice(0, 4).join(', ')}). Mostrando ${m1}; para outro, consulte pelo id (ex.: npm run context -- ${m2}).`);
@@ -113,6 +147,19 @@ if (out.item) {
     cod.unshift(e);
   }
 }
+/* frase da tela ou texto literal do código: as linhas exatas vêm primeiro */
+if (EXATOS.includes(principal.tipo)) {
+  const exatos = achados.filter(a => EXATOS.includes(a.tipo));
+  out.exatos = corta(exatos, a => ({ onde: a.item.id, por: a.por, texto: a.item.texto }));
+  for (const a of exatos.slice(0, LIM).reverse()) {
+    const arq = a.item.arquivo;
+    const i = cod.findIndex(c => c.arq === arq);
+    const e = i >= 0 ? cod.splice(i, 1)[0] : { arq, simbolos: new Map(), funcs: new Set() };
+    e.trechos = [...(e.trechos || []), { de: a.item.de, ate: a.item.ate }];
+    e.citado = true;
+    cod.unshift(e);
+  }
+}
 /* problema: os trechos que o texto dele cita ("Registrar.tsx 1158–1161", "[Item.tsx L166]") vêm primeiro, com as linhas;
    do resto, só 3 arquivos (o problema é pontual; a funcionalidade inteira fica para --limite maior) */
 if (principal.tipo === 'problema' && out.item) {
@@ -142,7 +189,9 @@ if (principal.tipo === 'problema' && out.item) {
 }
 const tabelas = new Set();
 const rpcs = new Set();
-out.codigo = cod.slice(0, PROF === 0 ? LIM : LIM * 2).map(c => {
+const maxCod = PROF === 0 ? LIM : LIM * 2;
+if (cod.length > maxCod) out.avisos.push(`Código cortado: ${maxCod} de ${cod.length} arquivos (use --limite ${Math.ceil(cod.length / (PROF === 0 ? 1 : 2))} para todos).`);
+out.codigo = cod.slice(0, maxCod).map(c => {
   const cm = b.ix.codeMap[c.arq];
   const lista = c.simbolos.size ? [...c.simbolos.values()] : (cm?.simbolos || []).filter(x => x.exp && x.tipo !== 'tipo').map(x => ({ ...x, de: x.de, ate: x.ate }));
   const ss = lista.map(s => {
@@ -201,6 +250,12 @@ function imprimir(o) {
     for (const [k, v] of Object.entries(o.item)) if (!['tipo', 'id', 'catalogo'].includes(k)) L.push(`- ${k}: ${typeof v === 'object' ? JSON.stringify(v) : v}`);
   }
   if (o.achados.length) L.push(`Achados: ${o.achados.slice(0, 5).map(a => `${a.tipo} ${a.id} (${a.por})`).join(' · ')}`);
+  if (o.alternativas && o.alternativas.length) L.push(`Outras leituras (consulte pelo id para escolher): ${o.alternativas.map(a => `${a.tipo} ${a.id}`).join(' · ')}`);
+  if (o.exatos && o.exatos.total) {
+    h(`Linhas exatas (${o.exatos.total})`);
+    o.exatos.itens.forEach(x => L.push(`- ${x.onde} (${x.por})${x.texto ? `: "${String(x.texto).slice(0, 100)}"` : ''}`));
+    if (o.exatos.total > o.exatos.itens.length) L.push(`- … +${o.exatos.total - o.exatos.itens.length} (use --limite ${o.exatos.total})`);
+  }
   if (PROF >= 1 && o.funcionalidades) {
     bloco('1. Funcionalidades', o.funcionalidades, f => `${f.id} — ${f.nome} [${f.estado || '?'}]${f.onde ? ` · ${f.onde}` : ''}${f.plano ? ` · plano: ${f.plano}` : ''}${f.plataforma ? ` · ${f.plataforma}` : ''}`);
     bloco('2. Regras de negócio', o.regras, x => x);
@@ -217,7 +272,7 @@ function imprimir(o) {
     h(`Onde ler o código (${o.codigo.length} arquivos; leia só as linhas)`);
     for (const c of o.codigo) {
       L.push(`- ${c.arquivo} (${c.linhas} linhas)${c.resumo ? ` — ${c.resumo.slice(0, 120)}` : ''}`);
-      for (const t of c.trechos || []) L.push(`    trecho citado pelo problema :${t.linhas}${t.dentro ? ` (dentro de ${t.dentro})` : ''}`);
+      for (const t of c.trechos || []) L.push(`    trecho exato :${t.linhas}${t.dentro ? ` (dentro de ${t.dentro})` : ''}`);
       for (const s of c.simbolos.slice(0, 6)) L.push(`    ${s.nome} :${s.linhas}${s.doc ? ` — ${s.doc.slice(0, 100)}` : ''}`);
       if (c.simbolos.length > 6) L.push(`    … +${c.simbolos.length - 6} símbolos`);
     }
@@ -235,5 +290,6 @@ function imprimir(o) {
     o.porTexto.forEach(x => L.push(`- ${x}`));
   }
   if (o.trechos) for (const t of o.trechos) L.push(`\n--- ${t.onde}\n${t.texto}`);
+  L.push(`\n> ${LIMITES}`);
   console.log(L.join('\n'));
 }

@@ -13,7 +13,7 @@
 | # | Passo | Como |
 |---|---|---|
 | 1 | Identificar a funcionalidade ou o problema | palavras da pessoa, ID (`compras.finalizar`, `IA-079`), rota (`/mercado`), tabela, mensagem de erro |
-| 2 | Consultar o catálogo | `npm run context -- "<termo>"` (profundidade 1: metadados, sem código). Se ambíguo, a saída diz; consulte pelo ID |
+| 2 | Consultar o catálogo | `npm run context -- "<termo>"` (profundidade 1: metadados, sem código). Se ambíguo, a saída lista "Outras leituras"; consulte pelo ID. Frase da tela ou mensagem de erro: as "Linhas exatas" vêm primeiro. Ponto já localizado: `npm run context -- arquivo.tsx:123` (compacto). Ausência de ligação não é prova: confirme com `rg -n` |
 | 3 | Localizar arquivos e símbolos | bloco "Onde ler o código" (arquivo, símbolo e linhas); `npm run context -- <id> --codigo` imprime só os intervalos |
 | 4 | Ler as regras do módulo | bloco "Regras" e a página `docs/product/modulos/<módulo>.md`; decisões no bloco 9 |
 | 5 | Integrações e dependências | `npm run impact -- <id ou arquivo#Simbolo>` (estática, documentada e por texto, rotuladas); `--profundidade 2` para mais |

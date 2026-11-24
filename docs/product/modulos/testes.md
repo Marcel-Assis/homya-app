@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (119 arquivos, 8993 linhas)
+## Código (119 arquivos, 9067 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -24,13 +24,13 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/ligacoes.test.tsx` | 456 | As ligações entre as áreas (o plano da reconstrução, "Mapa de telas e funções"): |  |
 | `__tests__/tarefas.test.ts` | 312 | Tarefas: |  |
 | `__tests__/hoje.test.ts` | 241 | O Hoje: |  |
+| `__tests__/contexto.test.ts` | 230 | As ferramentas de contexto (scripts/contexto): |  |
 | `__tests__/apoio/casa-falsa.tsx` | 202 | Uma casa de mentira para os testes das ligações: | mockEstado, abrirCasa, tabelasDa |
 | `__tests__/rotina.test.ts` | 185 | Rotina (Gus, 12/11): |  |
 | `__tests__/dia-escolhido.test.ts` | 170 | Outro dia no Hoje (Gus, 01/11), o Plano sem divisão e o gasto novo num mês que passou: |  |
 | `__tests__/widgets.test.ts` | 166 | Os widgets da tela inicial: |  |
 | `__tests__/pedidos.test.ts` | 163 | Para você responder: |  |
 | `__tests__/casa.test.ts` | 162 | A Casa no app novo: |  |
-| `__tests__/contexto.test.ts` | 156 | As ferramentas de contexto (scripts/contexto): |  |
 | `__tests__/notas.test.ts` | 153 | As Anotações da Casa: |  |
 | `__tests__/dinheiro.test.ts` | 151 | Dinheiro: |  |
 | `testes-web/dados.js` | 150 | Os dados de exemplo das telas (os mesmos dos prints das propostas): |  |

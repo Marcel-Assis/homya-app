@@ -5,7 +5,7 @@
    Diz de onde vem cada ligação: estática (import e chamada, pelo AST), documentada (catálogos) ou por texto (string no código).
    --profundidade: quantos passos subir pelos importadores (padrão 2; 0 = só os arquivos do alvo). */
 const B = require('./lib/base');
-const { base, resolver, foco, citacoesNoCodigo } = require('./lib/consulta');
+const { base, resolver, foco, citacoesNoCodigo, alternativas, LIMITES } = require('./lib/consulta');
 
 const args = process.argv.slice(2);
 const opt = (n, d) => {
@@ -27,6 +27,8 @@ if (!achados.length) {
   process.exit(1);
 }
 const p = achados[0];
+/* mais de uma leitura com nota parecida (símbolo homônimo, frase em vários lugares): diz qual foi usada e quais são as outras */
+const alts = alternativas(achados, 0.9);
 
 /* 1. as sementes: arquivos e símbolos do alvo */
 const sementes = new Map(); // arquivo → Set(símbolos) (vazio = o arquivo inteiro)
@@ -42,6 +44,13 @@ let origem = '';
 if (p.tipo === 'arquivo') add(p.item.id.split('#')[0], p.item.id.split('#')[1]), (origem = 'arquivo');
 else if (p.tipo === 'simbolo') add(p.item.arquivo, p.item.s.nome), (origem = 'símbolo');
 else if (p.tipo === 'rota') add(p.item.id), (origem = 'rota');
+else if (['linha', 'texto-da-tela', 'trecho-no-codigo'].includes(p.tipo)) {
+  /* a linha exata: parte do menor símbolo que a contém */
+  const cm = ix.codeMap[p.item.arquivo];
+  const dono = (cm?.simbolos || []).filter(x => x.de <= p.item.de && x.ate >= p.item.ate).sort((x, y) => x.ate - x.de - (y.ate - y.de))[0];
+  add(p.item.arquivo, dono && dono.nome);
+  origem = `${p.tipo}${dono ? `, dentro de ${dono.nome}` : ''}`;
+}
 else if (p.tipo === 'tabela' || p.tipo === 'funcao-banco') {
   const t = (p.tipo === 'tabela' ? ix.dbMap.tabelas : ix.dbMap.funcoes)[p.item.id];
   for (const u of t.usadoPor || []) add(u.split('#')[0], u.split('#')[1].split(' ')[0]);
@@ -66,6 +75,19 @@ for (let d = 1; d <= PROF; d++) {
     /* no primeiro nível, se o alvo é um símbolo, só sobe quem chama aquele símbolo (mais preciso que o import do arquivo) */
     const sims = sementes.get(a);
     let viaSimbolo = d === 1 && sims && sims.size ? [...chamadores.entries()].filter(([, de]) => de.startsWith(`${a}#`)).map(([c]) => c.split('#')[0]) : null;
+    /* o índice não conta uso por JSX (<Grupo>) como chamada: quem importa o arquivo e cita o nome do símbolo no texto também entra */
+    if (viaSimbolo) {
+      const nomes = [...sims].map(x => x.split('.')[0]);
+      const citaNome = q => {
+        try {
+          const t = B.lerTexto(q);
+          return nomes.some(nm => new RegExp(`\\b${nm.replace(/[$]/g, '\\$')}\\b`).test(t));
+        } catch {
+          return false;
+        }
+      };
+      viaSimbolo = [...new Set([...viaSimbolo, ...(ix.dep.arquivos[a]?.importadoPor || []).filter(citaNome)])];
+    }
     /* símbolo usado só dentro do próprio arquivo (ou só em teste): quem importa o arquivo pode chegar nele por outra função dele */
     if (viaSimbolo && !viaSimbolo.some(q => q !== a && q.startsWith('src/'))) viaSimbolo = null;
     /* o barril que reexporta o arquivo (src/components/ui/index.ts) também leva ao símbolo: segue por ele no nível seguinte */
@@ -117,6 +139,7 @@ for (const t of [...tabelas.keys()].slice(0, 3)) porTexto.push(...citacoesNoCodi
 const out = {
   alvo,
   resolvido: { tipo: p.tipo, id: p.item.id, origem },
+  alternativas: alts.map(a => ({ tipo: a.tipo, id: a.item.id, por: a.por })),
   sementes: [...sementes.entries()].map(([a, s]) => ({ arquivo: a, simbolos: [...s] })),
   banco: { tabelas: Object.fromEntries(tabelas), funcoes: [...rpcs].sort() },
   chamadoresDiretos: [...chamadores.keys()].sort(),
@@ -144,6 +167,8 @@ const lista = (titulo, l, fmt) => {
   if (l.length > LIM) L.push(`- … +${l.length - LIM} (use --limite ${l.length})`);
 };
 L.push(`# Impacto: "${alvo}" → ${out.resolvido.tipo} ${out.resolvido.id} (${origem})`);
+if (out.alternativas.length)
+  L.push(`> Ambíguo: usei ${out.resolvido.id}. Outras leituras com nota parecida (rode de novo com o id certo): ${out.alternativas.slice(0, LIM).map(a => a.id).join(' · ')}`);
 L.push(`Ponto de partida: ${out.sementes.map(s => `${s.arquivo}${s.simbolos.length ? `#${s.simbolos.join(',')}` : ''}`).join(' · ')}`);
 if (Object.keys(out.banco.tabelas).length || out.banco.funcoes.length)
   L.push(`Banco tocado (estático): ${Object.entries(out.banco.tabelas).map(([t, o]) => `${t} (${o.join(',')})`).join(', ') || '—'}; funções ${out.banco.funcoes.join(', ') || '—'}. Mudou regra no banco? Migração e ok do Gus.`);
@@ -161,4 +186,5 @@ L.push('- telas da web no CI: testes-web/telas.js abre todas as rotas (roda no P
 lista('Citações por texto fora do grafo (sem garantia)', out.porTexto, x => x);
 lista('Documentos a revisar no mesmo PR', out.docsAAtualizar, x => x);
 L.push('\nLimites: o grafo vê import e chamada pelo nome; não vê navegação por string (router.push), regras do banco (gatilhos, RLS, cron) nem efeitos no servidor. Veja docs/product/banco.md.');
+L.push(`> ${LIMITES}`);
 console.log(L.join('\n'));

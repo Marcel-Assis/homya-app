@@ -153,3 +153,77 @@ describe('docs:gerar é determinístico', () => {
     expect(() => execFileSync(process.execPath, ['scripts/contexto/gerar-docs.js', '--conferir'], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })).not.toThrow();
   });
 });
+
+describe('reconhecimento cego (textos sorteados, não escolhidos à mão; semente fixa para repetir)', () => {
+  /* eslint-disable @typescript-eslint/no-require-imports */
+  const fs = require('fs');
+  const B = require('../scripts/contexto/lib/base');
+  const { base, alternativas } = require('../scripts/contexto/lib/consulta');
+  const sorteio = (semente: number) => () => {
+    semente = (semente + 0x6d2b79f5) | 0;
+    let t = Math.imul(semente ^ (semente >>> 15), 1 | semente);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const amostra = <T,>(l: T[], n: number, semente: number) => {
+    const r = sorteio(semente);
+    const c = [...l];
+    const out: T[] = [];
+    while (out.length < n && c.length) out.push(c.splice(Math.floor(r() * c.length), 1)[0]);
+    return out;
+  };
+  const achaALinha = (texto: string, arq: string, linha: number) =>
+    resolver(texto).some((a: { tipo: string; item: { arquivo?: string; de?: number } }) => ['texto-da-tela', 'trecho-no-codigo'].includes(a.tipo) && a.item.arquivo === arq && Math.abs((a.item.de || 0) - linha) <= 1);
+
+  test('20 textos da tela sorteados: a linha exata aparece, mesmo quando a frase casa com um catálogo', () => {
+    const ix = base().ix;
+    const todos: [string, number, string][] = [];
+    const conta = new Map<string, number>();
+    for (const [p, ts] of Object.entries(ix.textos as Record<string, [number, string][]>)) for (const [ln, t] of ts) {
+      if (t.length < 12 || /[{}$]/.test(t)) continue;
+      todos.push([p, ln, t]);
+      conta.set(B.normal(t), (conta.get(B.normal(t)) || 0) + 1);
+    }
+    const unicos = todos.filter(([, , t]) => conta.get(B.normal(t)) === 1);
+    const falhas = amostra(unicos, 20, 2411).filter(([p, ln, t]) => !achaALinha(t, p, ln));
+    expect(falhas).toEqual([]);
+  });
+
+  test('10 mensagens de erro sorteadas (setErro no código): a linha exata aparece', () => {
+    const msgs: [string, number, string][] = [];
+    for (const p of Object.keys(base().ix.codeMap).filter((x: string) => x.startsWith('src/')))
+      fs.readFileSync(p, 'utf8').split('\n').forEach((l: string, i: number) => {
+        const m = l.match(/setErro\('([^'{}$]{12,})'/);
+        if (m) msgs.push([p, i + 1, m[1]]);
+      });
+    const vezes = new Map<string, number>();
+    for (const [, , t] of msgs) vezes.set(t, (vezes.get(t) || 0) + 1);
+    const falhas = amostra(msgs.filter(([, , t]) => vezes.get(t) === 1), 10, 1124).filter(([p, ln, t]) => !achaALinha(t, p, ln));
+    expect(falhas).toEqual([]);
+  });
+
+  test('símbolo homônimo: context e impact dizem que há outra leitura', () => {
+    const r = resolver('JanelaItem');
+    const alts = alternativas(r).map((a: { item: { id: string } }) => a.item.id);
+    expect(r[0].item.id).toMatch(/#JanelaItem$/);
+    expect(alts.some((id: string) => id !== r[0].item.id && id.endsWith('#JanelaItem'))).toBe(true);
+    const run = (s: string) => execFileSync(process.execPath, [`scripts/contexto/${s}.js`, 'JanelaItem'], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }).toString();
+    expect(run('contexto')).toMatch(/Símbolo homônimo/);
+    expect(run('impacto')).toMatch(/Ambíguo: usei/);
+  });
+
+  test('dependência por JSX: o componente usado só como <SeloRede/> leva à tela que o mostra', () => {
+    const saida = execFileSync(process.execPath, ['scripts/contexto/impacto.js', 'src/components/SeloRede.tsx#SeloRede', '--json'], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }).toString();
+    const o = JSON.parse(saida);
+    const usam = o.arquivosAfetados.filter((x: { nivel: number }) => x.nivel === 1).map((x: { arquivo: string }) => x.arquivo);
+    expect(usam.length).toBeGreaterThan(0);
+    for (const u of usam) expect(fs.readFileSync(u, 'utf8')).toMatch(/<SeloRede\b|SeloRede/);
+  });
+
+  test('modo compacto para um ponto já localizado (arquivo:linha)', () => {
+    const saida = execFileSync(process.execPath, ['scripts/contexto/contexto.js', 'src/dados/fila.ts:140'], { encoding: 'utf8' }).toString();
+    expect(saida).toMatch(/\(compacto\)/);
+    expect(saida).toMatch(/Leia: src\/dados\/fila\.ts:\d+-\d+ \(enviar/);
+    expect(saida.length).toBeLessThan(2500);
+  });
+});
