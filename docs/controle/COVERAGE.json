@@ -958,6 +958,7 @@
     "dinheiro.plano",
     "dinheiro.renda",
     "sync",
+    "sync.copia-por-pessoa",
     "tarefas.concluir"
    ]
   },
@@ -992,6 +993,7 @@
     "dinheiro.plano",
     "dinheiro.renda",
     "sync",
+    "sync.copia-por-pessoa",
     "tarefas.concluir"
    ]
   },
@@ -1056,6 +1058,7 @@
    "funcionalidades": [
     "agenda",
     "sync",
+    "sync.copia-por-pessoa",
     "tarefas.concluir"
    ]
   },
@@ -1087,6 +1090,7 @@
     "dinheiro.plano",
     "dinheiro.renda",
     "sync",
+    "sync.copia-por-pessoa",
     "tarefas.concluir"
    ]
   },
@@ -1106,6 +1110,7 @@
     "carro.gastos",
     "carro.km",
     "sync",
+    "sync.copia-por-pessoa",
     "tarefas.concluir"
    ]
   },
@@ -1130,6 +1135,7 @@
     "habitos.semana",
     "habitos.treino",
     "sync",
+    "sync.copia-por-pessoa",
     "tarefas.concluir"
    ]
   },
@@ -1330,6 +1336,7 @@
    "funcionalidades": [
     "notas",
     "sync",
+    "sync.copia-por-pessoa",
     "tarefas.concluir"
    ]
   },
@@ -1477,6 +1484,7 @@
     "compras.precos",
     "compras.registrar",
     "sync",
+    "sync.copia-por-pessoa",
     "tarefas.concluir"
    ]
   },
@@ -1541,6 +1549,7 @@
     "remedios",
     "remedios.parar",
     "sync",
+    "sync.copia-por-pessoa",
     "tarefas",
     "tarefas.adiar",
     "tarefas.concluir",
@@ -1765,6 +1774,7 @@
   "complete_task": {
    "funcionalidades": [
     "sync",
+    "sync.copia-por-pessoa",
     "tarefas.concluir"
    ]
   },
@@ -2318,6 +2328,7 @@
   "undo_complete": {
    "funcionalidades": [
     "sync",
+    "sync.copia-por-pessoa",
     "tarefas.concluir"
    ]
   },
@@ -2733,6 +2744,10 @@
    "justificativa": "Teste"
   },
   "__tests__/pwa.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/r1-privacidade.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -4432,6 +4447,12 @@
     "casa.convidar"
    ]
   },
+  "src/dados/copiaLocal.ts": {
+   "modulo": "sync",
+   "funcionalidades": [
+    "sync.copia-por-pessoa"
+   ]
+  },
   "src/dados/cotacao.ts": {
    "modulo": "dinheiro",
    "funcionalidades": [
@@ -4448,6 +4469,7 @@
    "modulo": "sync",
    "funcionalidades": [
     "sync",
+    "sync.copia-por-pessoa",
     "tarefas.concluir"
    ]
   },
@@ -4643,7 +4665,8 @@
    "modulo": "gamificacao",
    "funcionalidades": [
     "casa.mural",
-    "gamificacao"
+    "gamificacao",
+    "sync.copia-por-pessoa"
    ]
   },
   "src/dados/premios.ts": {
@@ -5459,9 +5482,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 561,
-   "ligados": 341,
-   "justificados": 138,
+   "total": 563,
+   "ligados": 342,
+   "justificados": 139,
    "soPeloModulo": 82,
    "semClassificacao": 0
   }

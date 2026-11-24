@@ -62,7 +62,7 @@ Estado das regras das 5 funcionalidades: 1 nos-filhos, 4 nao-verificado (critér
 | `I11` | tarefas → gamificacao | existente | complete_task (banco) grava a conclusão e os pontos; a meta da semana, o ranking e a liga somam no banco (league_of_pts, close_house_month). |
 | `I32` | gamificacao → plus | existente | As moedas são contadas de madrugada no banco (coin_award, cron homya-moedas) e trocadas por coin_redeem; desligadas por MOEDAS_LIGADAS até a decisão de lançar. |
 
-## Código (27 arquivos, 3570 linhas)
+## Código (27 arquivos, 3574 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -70,7 +70,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 |---|---|---|---|
 | `src/components/casa/Pontos.tsx` | 650 | Casa › Pontos e prêmios, uma página (Gus, 25/10; a página "pontos" do PWA): | PaginaPontos, useValorDosPontos |
 | `src/dados/regras/pontos.ts` | 398 | Pontos e prêmios e Quem fez o quê, sem tela e sem rede (testado em __tests__/pontos-pwa.test.ts, conferido co… | DUO_TITULO, DUO_BONUS, LIVRES_MAX, DIAS_DA_SEQUENCIA, ehBonusDupla, fmtPct, pontosPorSemana, semanasBatidas, historicoDeSemanas, PAUSA_MAX, pausaDeAgora, novaP… |
-| `src/dados/pontos.ts` | 316 | Pontos e prêmios, Mural e Quem fez o quê: | usePode, useJogo, useSemanas, useSequencia, useHarmonia, useRanking, lugarNaLiga, usePublicarNaLiga, useLoja, valorDaLoja, useResponderMissao, useDupla, regras… |
+| `src/dados/pontos.ts` | 320 | Pontos e prêmios, Mural e Quem fez o quê: | usePode, useJogo, useSemanas, useSequencia, useHarmonia, useRanking, lugarNaLiga, usePublicarNaLiga, useLoja, valorDaLoja, useResponderMissao, useDupla, regras… |
 | `src/components/casa/Liga.tsx` | 234 | Casa › Liga, uma página só da liga (Gus 08/11: | PaginaDaLiga |
 | `src/dados/regras/ligas.ts` | 202 | As ligas entre casas, sem tela e sem rede (testado em __tests__/liga-mensal.test.ts). | LIGA_TOPO, MARCAS, corDaLiga, ligaLigada, minhaCasa, comMinhaCasa, ptsDoMes, paraSubir, diasAteFechar, pedidoDaLiga, contagem, fraseDaLiga, dicaDaLiga, zonas, … |
 | `src/dados/regras/moedas.ts` | 159 | Moedas do Plus (Gus, 01/11: | TETO_DO_MES, DIAS_A_LIBERAR, MESES_DE_VALIDADE, DESAFIO_DO_MES, MARCOS_DA_SEQUENCIA, REGRAS_DAS_MOEDAS, NAO_CONTA, milhar, diaMes, ritmoAte, fraseDoTeto, andam… |
@@ -114,8 +114,8 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 
 | ID | Prioridade | Estado | Validação | Resumo |
 |---|---|---|---|---|
-| `IA-035` | P0 | aberto | Bloqueado no backend | IA-035 P0 condicional, transparência/privacidade liga — Liga.tsx 92–95 diz só nome/foto/liga/pontos; 160–207 renderiza título, harmonia, medalhas, semanas, ape… |
-| `IA-069` | P1 | aberto | Bloqueado no backend | IA-069 — P1 investigação — dados/pontos.ts 143–161 cache da loja global por casa, saldo potencialmente individual; não usa uid, hook depende de casaId/ligada. … |
+| `IA-035` | P0 | corrigido | Bloqueado no backend | IA-035 P0 condicional, transparência/privacidade liga — Liga.tsx 92–95 diz só nome/foto/liga/pontos; 160–207 renderiza título, harmonia, medalhas, semanas, ape… |
+| `IA-069` | P1 | corrigido | Bloqueado no backend | IA-069 — P1 investigação — dados/pontos.ts 143–161 cache da loja global por casa, saldo potencialmente individual; não usa uid, hook depende de casaId/ligada. … |
 | `IA-070` | P1 | aberto | Risco/hipótese de ativação | IA-070 — P1 gate ativação moedas — dados/moedas.ts 67–85 novoId() por chamada de coin_redeem; retry após resposta perdida terá nova chave. RPC pode ter outra p… |
 | `IA-071` | P1 | aberto | Risco/hipótese de ativação | IA-071 — P1 gate ativação — eu/moedas.tsx 94 diz saldo guardado após cancelamento; eu/recompensas.tsx 118–148 substitui estado real por exemplo quando Free e i… |
 | `IA-072` | P1 | aberto | Limitado no cliente · P1 ativação | IA-072 — P1 gate ativação — dados/moedas.ts 14 flag false só oculta linha no perfil (voce.tsx 59); comentário diz página abre via endereço; 37–46 usa chave loc… |

@@ -19,7 +19,6 @@ import {
   Texto,
   useAviso,
 } from "@/components/ui";
-import { useDados } from "@/dados/dados";
 import { useHabitos } from "@/dados/habitos";
 import { lerNumero, MAX_ATIVOS, type Habito } from "@/dados/regras/habitos";
 import {
@@ -73,7 +72,6 @@ export function FormDieta({
   aoFim: (id: string | null) => void;
   rascunho?: (row: Record<string, unknown>) => void;
 }) {
-  const { dados } = useDados();
   const { ctx, criar, salvar } = useHabitos();
   const aviso = useAviso();
   const [f, setF] = useState<Form>(() => {
@@ -154,20 +152,17 @@ export function FormDieta({
         kind: "diet",
         title: "Dieta",
         emoji: null,
-        private: true,
         ...r.row,
       });
     if (g) {
-      const desfazer = salvar(g, r.row);
+      const desfazer = salvar(g, r.row); // r.row leva private: true (IA-020)
       aoFim(g.id);
       return aviso("Dieta salva", { desfazer });
     }
-    const priv = dados.membros.length <= 1;
     const { g: novo, desfazer } = criar({
       kind: "diet",
       title: "Dieta",
       emoji: null,
-      private: priv,
       ...r.row,
     });
     aoFim(novo?.id ?? null);

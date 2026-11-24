@@ -59,7 +59,7 @@ Estado das regras das 11 funcionalidades: 1 nos-filhos, 10 nao-verificado (crit�
 | `I16` | plataforma → habitos | proposta | autorização por tipo, origem, sem duplicar, revogável |
 | `I24` | habitos → transversal | proposta | métricas separadas, sem porcentagem arbitrária |
 
-## Código (38 arquivos, 7271 linhas)
+## Código (38 arquivos, 7277 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -70,7 +70,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/JanelaHabito.tsx` | 372 | A janela do hábito (objDetailHtml e o objSheet do PWA). | JanelaHabito, VerHabito |
 | `src/dados/regras/habitos/anotar.ts` | 366 | O Anotar também registra nos hábitos (Gus, 25/10: | lerMinutos, lerHabito, juntarLeituras |
 | `src/dados/habitos.ts` | 360 | As gravações dos Hábitos, como no PWA (addGoalEntry, kitSetDay, saveGoal_, goalPauseSet e objAct em js/goals.… | ctxDe, useCtxHabitos, useHabitos |
-| `src/dados/regras/habitos/form.ts` | 345 | O formulário do hábito (saveGoal_ e o save de cada pronto no PWA), sem tela: | PADRAO_FORM, montarHabito, formDe |
+| `src/dados/regras/habitos/form.ts` | 351 | O formulário do hábito (saveGoal_ e o save de cada pronto no PWA), sem tela: | PADRAO_FORM, SO_EU_SEMPRE, SO_EU_PADRAO, soEuPadrao, montarHabito, formDe |
 | `src/app/(abas)/habito/[id]/index.tsx` | 333 | A página do hábito (no lugar da janela longa, Gus 25/10; o padrão no documento "Páginas dedicadas"): |  |
 | `src/dados/regras/habitos/progresso.ts` | 284 | O progresso de cada hábito (goalProgress) e o bloco Desempenho (perfHtml): | KIT, ehKit, progresso, pedeHoje, noAlvo, emDia, ordemDeHoje, FAIXAS, desempenho, perfDe, perfComum, vistos, meusAtivos, aba, rotuloDoAnel |
 | `src/dados/regras/habitos/base.ts` | 275 | Hábitos, sem tela e sem rede (js/goals.js do PWA): | FORA, ehHabito, vaiEmHabitos, GPER, GPLU, MERCADO, MAX_ATIVOS, fmt, lerNumero, num, chaveTarefa, mesmaTarefa, inicio, proximo, anterior, quemPode, podeMarcar, … |
@@ -114,7 +114,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/agenda-habito.test.ts`, `__tests__/anotar-habitos.test.ts`, `__tests__/constancia.test.ts`, `__tests__/cor-do-habito.test.ts`, `__tests__/dieta-compra.test.ts`, `__tests__/dieta-medida.test.ts`, `__tests__/em-dia.test.ts`, `__tests__/energia.test.ts`, `__tests__/estante.test.ts`, `__tests__/estudo-pagina.test.ts`, `__tests__/habitos-pwa.test.ts`, `__tests__/hoje.test.ts`, `__tests__/humor-pagina.test.ts`, `__tests__/jejum.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/mascaras.test.ts`, `__tests__/metricas-do-assunto.test.ts`, `__tests__/parar.test.ts`, `__tests__/projetos.test.ts`, `__tests__/semana-pedido.test.ts`, `__tests__/sono-pagina.test.ts`, `__tests__/tarefaHabito.test.ts`, `__tests__/treino-tarefas.test.ts`, `__tests__/treino.test.ts`. Rodar: `npx jest __tests__/agenda-habito.test.ts __tests__/anotar-habitos.test.ts __tests__/constancia.test.ts __tests__/cor-do-habito.test.ts __tests__/dieta-compra.test.ts __tests__/dieta-medida.test.ts __tests__/em-dia.test.ts __tests__/energia.test.ts __tests__/estante.test.ts __tests__/estudo-pagina.test.ts __tests__/habitos-pwa.test.ts __tests__/hoje.test.ts __tests__/humor-pagina.test.ts __tests__/jejum.test.ts __tests__/ligacoes.test.tsx __tests__/mascaras.test.ts __tests__/metricas-do-assunto.test.ts __tests__/parar.test.ts __tests__/projetos.test.ts __tests__/semana-pedido.test.ts __tests__/sono-pagina.test.ts __tests__/tarefaHabito.test.ts __tests__/treino-tarefas.test.ts __tests__/treino.test.ts`.
+`__tests__/agenda-habito.test.ts`, `__tests__/anotar-habitos.test.ts`, `__tests__/constancia.test.ts`, `__tests__/cor-do-habito.test.ts`, `__tests__/dieta-compra.test.ts`, `__tests__/dieta-medida.test.ts`, `__tests__/em-dia.test.ts`, `__tests__/energia.test.ts`, `__tests__/estante.test.ts`, `__tests__/estudo-pagina.test.ts`, `__tests__/habitos-pwa.test.ts`, `__tests__/hoje.test.ts`, `__tests__/humor-pagina.test.ts`, `__tests__/jejum.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/mascaras.test.ts`, `__tests__/metricas-do-assunto.test.ts`, `__tests__/parar.test.ts`, `__tests__/projetos.test.ts`, `__tests__/r1-privacidade.test.ts`, `__tests__/semana-pedido.test.ts`, `__tests__/sono-pagina.test.ts`, `__tests__/tarefaHabito.test.ts`, `__tests__/treino-tarefas.test.ts`, `__tests__/treino.test.ts`. Rodar: `npx jest __tests__/agenda-habito.test.ts __tests__/anotar-habitos.test.ts __tests__/constancia.test.ts __tests__/cor-do-habito.test.ts __tests__/dieta-compra.test.ts __tests__/dieta-medida.test.ts __tests__/em-dia.test.ts __tests__/energia.test.ts __tests__/estante.test.ts __tests__/estudo-pagina.test.ts __tests__/habitos-pwa.test.ts __tests__/hoje.test.ts __tests__/humor-pagina.test.ts __tests__/jejum.test.ts __tests__/ligacoes.test.tsx __tests__/mascaras.test.ts __tests__/metricas-do-assunto.test.ts __tests__/parar.test.ts __tests__/projetos.test.ts __tests__/r1-privacidade.test.ts __tests__/semana-pedido.test.ts __tests__/sono-pagina.test.ts __tests__/tarefaHabito.test.ts __tests__/treino-tarefas.test.ts __tests__/treino.test.ts`.
 
 ## Problemas conhecidos (12, das auditorias de 24/11)
 
@@ -122,7 +122,7 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 
 | ID | Prioridade | Estado | Validação | Resumo |
 |---|---|---|---|---|
-| `IA-050` | P0 | aberto | Bloqueado no backend | IA-050 — P0 condicional, alta na configuração, RLS pendente — form.ts 112–135 força private para mood/cycle/quit/fast, mas base permite outros tipos compartilh… |
+| `IA-050` | P0 | corrigido | Bloqueado no backend | IA-050 — P0 condicional, alta na configuração, RLS pendente — form.ts 112–135 força private para mood/cycle/quit/fast, mas base permite outros tipos compartilh… |
 | `F-011` | P1 | aberto | Bloqueado no backend | Dados sensíveis (ciclo, humor, remédios) sem consentimento próprio (LGPD art. 11) |
 | `IA-040` | P1 | aberto | Pendente | IA-040 P1 (integridade): Registrar.tsx 1033–1043 busca por livro+dia mas chama definirDia; habitos.ts 97–105 busca primeiro registro por goal/user/dia sem note… |
 | `IA-043` | P1 | aberto | Pendente | IA-043 P1 (extensão IA-023): habitos/tarefas.ts 75–84 filtra todas as tarefas abertas com título correspondente; habitos.ts 66–73 conclui todas. Pode marcar at… |

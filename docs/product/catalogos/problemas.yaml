@@ -214,6 +214,7 @@ problemas:
   validacao_codex: Bloqueado no backend
   validacao_evidencia: V10. Tipos/cliente e V02 não provam políticas efetivas, exposição ou uso indevido de dados. Precisa de ambiente autorizado, usuários fictícios e versão fixada.
   estado_na_main: aberto
+  nota: "R1 (24/11): a parte técnica (dieta e hábitos de saúde nascendo \"Só eu\") foi corrigida com IA-020 e IA-050. O consentimento próprio para dado sensível (LGPD art. 11) é decisão de produto e jurídica: continua aberto."
   verificado_em: 35ebd24
   oportunidade: EVO-F-011
   equivale_a: IA-020
@@ -414,6 +415,7 @@ problemas:
   validacao_codex: Bloqueado no backend
   validacao_evidencia: V10. Tipos/cliente e V02 não provam políticas efetivas, exposição ou uso indevido de dados. Precisa de ambiente autorizado, usuários fictícios e versão fixada.
   estado_na_main: aberto
+  nota: "R1 (24/11): confirmado no banco (user_state.share_prices nasce true; precos_regiao só mostra mediana com 2 casas ou mais, sem identificar a casa). Mudar o padrão para desligado é decisão de produto (LGPD, privacidade por padrão): levado ao Gus, não mudado aqui."
   verificado_em: 35ebd24
   oportunidade: EVO-F-022
 - id: F-023
@@ -428,7 +430,8 @@ problemas:
   - operacao
   validacao_codex: Bloqueado no backend
   validacao_evidencia: V10. Tipos/cliente e V02 não provam políticas efetivas, exposição ou uso indevido de dados. Precisa de ambiente autorizado, usuários fictícios e versão fixada.
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  nota: "R1 (24/11): os avisos do Supabase de produção são 4 tipos. search_path mutável (league_marks e private.videos_de_hoje) corrigido na v181, que também tira TRUNCATE, TRIGGER, REFERENCES e MAINTAIN de anon e authenticated. As 19 tabelas com RLS e sem política são de propósito (só funções do servidor as leem; conferido em 00_estrutura). As 117 funções SECURITY DEFINER executáveis são a API do app; as que recebem id de fora foram conferidas (30_r1_isolamento, seção 5). Falta ligar a proteção contra senha vazada no painel do Supabase (Auth, Passwords), que é configuração do Gus. A v181 só vale em produção depois de aplicada com o ok dele."
   verificado_em: 35ebd24
   oportunidade: EVO-F-023
 - id: F-024
@@ -1122,7 +1125,8 @@ problemas:
   - habitos.dieta
   validacao_codex: Bloqueado no backend
   validacao_evidencia: V10. Tipos/cliente e V02 não provam políticas efetivas, exposição ou uso indevido de dados. Precisa de ambiente autorizado, usuários fictícios e versão fixada.
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  nota: "Confirmado no banco local (supabase/tests/30_r1_isolamento.test.sql, seção 3): a política de goals mostra a quem mora junto a dieta que não é \"Só eu\", e o app gravava private=false numa casa com mais gente, levando peso, altura, idade e sexo. Corrigido no R1 (branch claude/project-thread-85lqim, 24/11): montarDieta devolve private: true ao criar e ao salvar. Dietas antigas já gravadas como da casa continuam assim até alguém salvar: ajustar em produção exige migração de dados com o ok do Gus."
   verificado_em: 35ebd24
   oportunidade: EVO-IA-020
 - id: IA-021
@@ -1376,7 +1380,8 @@ problemas:
   - gamificacao
   validacao_codex: Bloqueado no backend
   validacao_evidencia: V10. Tipos/cliente e V02 não provam políticas efetivas, exposição ou uso indevido de dados. Precisa de ambiente autorizado, usuários fictícios e versão fixada.
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  nota: "Confirmado no banco local (30_r1_isolamento, seção 6): house_detail e house_ranking listavam o apelido, a foto e os pontos de quem se tirou do ranking (user_state.rank_public = false), e o texto da Liga dizia \"só o nome, a foto, a liga e os pontos\". Corrigido na v181 (só outras casas; na própria casa nada muda) e no texto de Liga.tsx, que agora diz o que aparece. Falta no app novo um jeito de a pessoa se tirar do ranking (só existe a função set_rank_public): proposta, precisa de layout aprovado."
   verificado_em: 35ebd24
   oportunidade: EVO-IA-035
 - id: IA-036
@@ -1626,7 +1631,8 @@ problemas:
   - habitos
   validacao_codex: Bloqueado no backend
   validacao_evidencia: V10. Tipos/cliente e V02 não provam políticas efetivas, exposição ou uso indevido de dados. Precisa de ambiente autorizado, usuários fictícios e versão fixada.
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  nota: "Confirmado no código: só humor, ciclo, parar de e jejum eram forçados a \"Só eu\"; peso e medidas e sono começavam \"a casa vê\". Corrigido no R1 (branch claude/project-thread-85lqim, 24/11): SO_EU_SEMPRE (inclui a dieta) e SO_EU_PADRAO (peso e medidas, sono começam \"Só eu\", a pessoa pode mostrar). RLS de goals conferida no banco local."
   verificado_em: 35ebd24
   oportunidade: EVO-IA-050
 - id: IA-051
@@ -1809,7 +1815,8 @@ problemas:
   - notas
   validacao_codex: Bloqueado no backend
   validacao_evidencia: V10. Tipos/cliente e V02 não provam políticas efetivas, exposição ou uso indevido de dados. Precisa de ambiente autorizado, usuários fictícios e versão fixada.
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  nota: "Confirmado no código: quem morava só transformava anotação \"Só eu\" em tarefa aberta, visível a quem entrasse depois (o RLS de tasks só esconde private=true). Corrigido no R1 (branch claude/project-thread-85lqim, 24/11): tarefaDaNota (regras/notas.ts) mantém private da anotação. Regressão em __tests__/r1-privacidade.test.ts."
   verificado_em: 35ebd24
   oportunidade: EVO-IA-061
 - id: IA-062
@@ -1943,7 +1950,8 @@ problemas:
   - gamificacao
   validacao_codex: Bloqueado no backend
   validacao_evidencia: V10. Tipos/cliente e V02 não provam políticas efetivas, exposição ou uso indevido de dados. Precisa de ambiente autorizado, usuários fictícios e versão fixada.
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  nota: "Confirmado no código: a cópia em memória da loja de prêmios (saldo e pedidos, que são da pessoa) era por casa; quem entrasse na mesma casa no mesmo aparelho em até 10 s via o saldo de quem saiu. Corrigido no R1 (branch claude/project-thread-85lqim, 24/11): chave pessoa:casa em useLoja."
   verificado_em: 35ebd24
   oportunidade: EVO-IA-069
 - id: IA-070
@@ -2075,7 +2083,8 @@ problemas:
   - sync
   validacao_codex: Bloqueado no backend
   validacao_evidencia: V10. Tipos/cliente e V02 não provam políticas efetivas, exposição ou uso indevido de dados. Precisa de ambiente autorizado, usuários fictícios e versão fixada.
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  nota: "Confirmado no código: a cópia do aparelho (homya-dados-<casa>) e os contadores eram por casa; outra pessoa da mesma casa no mesmo aparelho abria a cópia de quem saiu (com \"Só eu\" e perfil) e, com os contadores iguais, a leitura parcial não a trocava. Sair não apagava nada. Corrigido no R1 (branch claude/project-thread-85lqim, 24/11): src/dados/copiaLocal.ts (chave pessoa+casa, apagar ao sair e ao excluir o cadastro) e DadosProvider (esvazia na troca e descarta leitura de quem saiu). A fila de quem saiu é do R2 (IA-078 a 081)."
   verificado_em: 35ebd24
   oportunidade: EVO-IA-077
 - id: IA-078
@@ -2219,7 +2228,8 @@ problemas:
   - sync
   validacao_codex: Bloqueado no backend
   validacao_evidencia: V10. Tipos/cliente e V02 não provam políticas efetivas, exposição ou uso indevido de dados. Precisa de ambiente autorizado, usuários fictícios e versão fixada.
-  estado_na_main: aberto
+  estado_na_main: refutado
+  nota: "Conferido no PR #230 (supabase/tests/10_rls_casas.test.sql): o x-casa de outra casa é ignorado por my_household; o R1 não refez."
   verificado_em: 35ebd24
   oportunidade: EVO-IA-086
 - id: IA-087

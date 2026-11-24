@@ -9,6 +9,7 @@ import { useCtxCasa } from './casa';
 import { useDados } from './dados';
 import { chamarFuncao, gravarLinha, novoId } from './fila';
 import { usePerfil } from './perfil';
+import { useSessao } from './sessao';
 import { PADRAO } from './regras/acesso';
 import { inicioDaSemana, type Recado } from './regras/casa';
 import { comMinhaCasa, ligaLigada, type Ranking } from './regras/ligas';
@@ -150,7 +151,10 @@ async function lerLoja(casa: string, forca = false) {
   ouvLoja.forEach(f => f());
 }
 export function useLoja(ligada = true) {
-  const { casaId } = useDados();
+  const { casaId: casa } = useDados();
+  const eu = useSessao().sessao?.user.id ?? null;
+  /* o saldo e os pedidos são da pessoa: a cópia em memória é por pessoa e casa (R1, IA-069), e quem entra depois não vê a de antes */
+  const casaId = casa && eu ? `${eu}:${casa}` : null;
   const [, setN] = useState(0);
   useEffect(() => {
     const f = () => setN(n => n + 1);

@@ -10,7 +10,7 @@ import { useDados } from '@/dados/dados';
 import { useTema } from '@/tema/TemaProvider';
 import { CORES_DO_HABITO, NOMES_DO_HABITO } from '@/tema/tokens';
 import { useHabitos } from '@/dados/habitos';
-import { formDe, montarHabito, PADRAO_FORM, type ErroForm, type FormHabito as Form } from '@/dados/regras/habitos/form';
+import { formDe, montarHabito, PADRAO_FORM, soEuPadrao, type ErroForm, type FormHabito as Form } from '@/dados/regras/habitos/form';
 import { MAX_ATIVOS, type Habito } from '@/dados/regras/habitos';
 import { meusAtivos } from '@/dados/regras/habitos/progresso';
 import { TIPOS } from '@/dados/regras/habitos/tipos';
@@ -63,7 +63,7 @@ function FormComum({ g, kind, inicial, aoFim, rascunho }: Props) {
   const hoje = hojeStr();
   const sozinho = dados.membros.length <= 1;
   const { cores, paleta } = useTema();
-  const [f, setF] = useState<Form>(() => (g ? formDe(g) : { kind, title: TIPOS[kind]?.pronto ? TIPOS[kind].l : '', priv: false, why: '', ...PADRAO_FORM[kind], ...inicial }));
+  const [f, setF] = useState<Form>(() => (g ? formDe(g) : { kind, title: TIPOS[kind]?.pronto ? TIPOS[kind].l : '', priv: soEuPadrao(kind), why: '', ...PADRAO_FORM[kind], ...inicial }));
   const [erro, setErro] = useState<ErroForm | null>(null);
   const [nova, setNova] = useState('');
   const [prova, setProva] = useState(() => (f.exam ? curto(f.exam) : ''));

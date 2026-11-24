@@ -23,7 +23,7 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 
 | ID | Prioridade | Estado | Validação | Resumo |
 |---|---|---|---|---|
-| `F-023` | P2 | aberto | Bloqueado no backend | Avisos de segurança do banco (senha vazada, search_path, tabelas sem regra) |
+| `F-023` | P2 | corrigido | Bloqueado no backend | Avisos de segurança do banco (senha vazada, search_path, tabelas sem regra) |
 
 ## Oportunidades de evolução (39)
 

@@ -7,25 +7,33 @@ Palavras que levam aqui: fila, offline, sem internet, sincronização, sync, tem
 ## Notas (escritas à mão)
 
 <!-- manual -->
-_Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das regras, o que costuma dar errado, o que a pessoa espera._
+- **A cópia do aparelho é de uma pessoa** (R1, 24/11, IA-077): leva o "Só eu", o perfil e o saldo. Chave `homya-dados-<pessoa>-<casa>`
+  (`src/dados/copiaLocal.ts`); nunca guarde dado de pessoa numa chave só da casa. Sair e excluir o cadastro apagam as cópias de quem saiu.
+- Leitura que volta depois de trocar de casa **ou de pessoa** é descartada (`DadosProvider`).
+- Cópia em memória de algo da pessoa (saldo, pedidos) também leva a pessoa na chave (`useLoja`, IA-069).
+- A fila de gravações de quem saiu é assunto do R2 (IA-078 a 081): o R1 não mexeu nela.
+- Tempo real: o `postgres_changes` respeita o RLS de quem assina para inserção e mudança; o Realtime fica desligado no banco local, então
+  isso não tem teste automático (risco residual anotado no R1).
 <!-- /manual -->
 
-## Funcionalidades (2)
+## Funcionalidades (3)
 
 Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o que existe no código; validação = o que comprova.
 
 | ID | Nome | Onde | Estado | Plano / plataforma |
 |---|---|---|---|---|
 | `sync` | Funciona sem internet (fila e leitura por partes) | — | implementada | todos |
+| · `sync.copia-por-pessoa` | Cópia do aparelho por pessoa (R1) | — | implementada | todos |
 | · `sync.versao` | Versão nova na web | — | implementada | web |
 
 ### O que cada uma faz
 
 - **Funciona sem internet (fila e leitura por partes)** (`sync`): Toda gravação passa pela fila (a tela muda na hora); a leitura relê só as partes que mudaram; o selo avisa sem internet ou sessão vencida. _Também: offline, sincronização, fila, sem internet._
+- **Cópia do aparelho por pessoa (R1)** (`sync.copia-por-pessoa`): A cópia da casa guardada no aparelho tem a pessoa e a casa na chave; trocar de conta no mesmo aparelho nunca mostra o que é de quem saiu, e sair apaga as cópias de quem saiu. _Também: cache, troca de conta, aparelho compartilhado._
 
 ### Regras
 
-Estado das regras das 2 funcionalidades: 2 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+Estado das regras das 3 funcionalidades: 3 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
 - Toda gravação entra numa fila guardada no aparelho por conta e é enviada em ordem; toques seguidos se juntam num envio (600 ms). (`sync`; evidência: `src/dados/fila.ts#gravarLinha`)
 - Sem rede, a fila espera mais a cada falha e tenta de novo sozinha; a volta da internet também envia. (`sync`; evidência: `src/dados/fila.ts#enviar`)
@@ -33,6 +41,10 @@ Estado das regras das 2 funcionalidades: 2 lido-no-codigo (critérios em [cobert
 - Login vencido para a fila até a pessoa entrar de novo; gravação recusada sai da fila e a pessoa é avisada. (`sync`; evidência: `src/dados/fila.ts#enviar`)
 - Desfazer antes de enviar tira a operação da fila (o banco nunca soube); depois, quem desfaz manda o contrário. (`sync`; evidência: `src/dados/fila.ts#tirarDaFila`)
 - Na volta ao app, a leitura relê só as partes cujos contadores mudaram, mais o perfil e as tabelas sem contador; sem base para comparar, relê tudo. (`sync`; evidência: `src/dados/regras/leitura.ts#partesQueMudaram`)
+- A cópia e os contadores da última leitura ficam em homya-dados-<pessoa>-<casa> e homya-revs-<pessoa>-<casa>; as chaves antigas (só com a casa) são apagadas ao abrir. (`sync.copia-por-pessoa`; evidência: `src/dados/copiaLocal.ts#chaveDados`)
+- Ao trocar de pessoa ou de casa, a tela esvazia antes de ler a cópia, e uma leitura do banco que termina depois da troca é descartada. (`sync.copia-por-pessoa`; evidência: `src/dados/dados.tsx#DadosProvider`)
+- Sair deste aparelho e excluir o cadastro apagam as cópias de quem saiu e as antigas sem dono; as de outras pessoas ficam. (`sync.copia-por-pessoa`; evidência: `src/dados/copiaLocal.ts#chavesParaApagar`)
+- O saldo e os pedidos da loja de prêmios ficam em memória por pessoa e casa. (`sync.copia-por-pessoa`; evidência: `src/dados/pontos.ts#useLoja`)
 - Só na web, recarrega na versão nova no endereço da tela aberta; sozinho, respeita um intervalo mínimo; o toque em "Atualizar" recarrega sempre. (`sync.versao`; evidência: `src/dados/versaoNova.ts#recarregarNaVersaoNova`)
 
 ## Integrações (1)
@@ -41,14 +53,14 @@ Estado das regras das 2 funcionalidades: 2 lido-no-codigo (critérios em [cobert
 |---|---|---|---|
 | `I29` | sync → transversal | existente | gravarLinha e chamarFuncao (fila.ts) mudam a tela na hora, guardam no aparelho e enviam em ordem; RPC_TABELAS diz o que reler. |
 
-## Código (15 arquivos, 6281 linhas)
+## Código (16 arquivos, 6324 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/dados/banco.tipos.ts` | 4459 | Tipos do banco (Supabase homya-app), gerados. | Constants |
-| `src/dados/dados.tsx` | 625 | Os dados da casa aberta: | DadosProvider, useTemDados, useDados, daCasaHoje |
+| `src/dados/dados.tsx` | 634 | Os dados da casa aberta: | DadosProvider, useTemDados, useDados, daCasaHoje |
 | `src/dados/partes.ts` | 380 | A leitura da casa em partes (como PARTS em js/core.js do PWA): | PARTES, lerPerfil, lerPartes, lerContadores, LISTA_DA_TABELA |
 | `src/dados/fila.ts` | 174 | A fila de gravação: | ouvirFila, quandoRecusar, carregarFila, gravarLinha, chamarFuncao, tirarDaFila, anotarMinutos, novoId, enviar, tirarTocadas, liberarFila |
 | `src/dados/regras/leitura.ts` | 141 | Ler só o que mudou (como o PWA: | TABELA_PARTES, TODAS_AS_PARTES, RPC_TABELAS, tabelasDaOp, partesDe, SEM_CONTADOR, partesQueMudaram, mesmoValor, ehEco |
@@ -60,8 +72,9 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/instalar.ts` | 42 | Instalar o Homya na tela inicial, pela web (Gus, 01/11): | MARCA_DO_ICONE, START_DO_ICONE, DIAS_SEM_AVISO, plataformaDe, casoDeInstalar |
 | `src/components/SeloRede.tsx` | 40 | Selo de uma linha enquanto falta internet ou o login venceu: | SeloRede, AvisoDaRecusa |
 | `src/dados/abertura.ts` | 37 | Quanto a abertura leva na web, por etapa (ms desde que a página começou a abrir): | marcar, enviarAbertura |
+| `src/lib/guardado.ts` | 32 | guardar no aparelho (preferências, fila de gravação, cópia da última tela): | ler, gravar, chaves |
+| `src/dados/copiaLocal.ts` | 25 | A cópia da casa guardada no aparelho (para abrir na hora e funcionar sem internet) é de UMA pessoa: | chaveDados, chaveRevs, chavesAntigas, chavesParaApagar, apagarCopias |
 | `src/dados/pwa.ts` | 23 | Na web, o Homya se instala na tela inicial e abre sem internet pelo service worker (public/sw.js), como o PWA… | registrarPwa, tirarAbertura |
-| `src/lib/guardado.ts` | 23 | guardar no aparelho (preferências, fila de gravação, cópia da última tela): | ler, gravar |
 
 ## Banco (o que o código deste módulo lê e grava)
 
@@ -73,15 +86,15 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/entrar.test.ts`, `__tests__/excluir-ligado.test.ts`, `__tests__/fila.test.ts`, `__tests__/instalar.test.ts`, `__tests__/leitura.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/voltar-e-versao.test.ts`. Rodar: `npx jest __tests__/entrar.test.ts __tests__/excluir-ligado.test.ts __tests__/fila.test.ts __tests__/instalar.test.ts __tests__/leitura.test.ts __tests__/ligacoes.test.tsx __tests__/voltar-e-versao.test.ts`.
+`__tests__/entrar.test.ts`, `__tests__/excluir-ligado.test.ts`, `__tests__/fila.test.ts`, `__tests__/instalar.test.ts`, `__tests__/leitura.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/r1-privacidade.test.ts`, `__tests__/voltar-e-versao.test.ts`. Rodar: `npx jest __tests__/entrar.test.ts __tests__/excluir-ligado.test.ts __tests__/fila.test.ts __tests__/instalar.test.ts __tests__/leitura.test.ts __tests__/ligacoes.test.tsx __tests__/r1-privacidade.test.ts __tests__/voltar-e-versao.test.ts`.
 
-## Problemas conhecidos (10, das auditorias de 24/11)
+## Problemas conhecidos (9, das auditorias de 24/11)
 
 Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-RESULTS). Nada aqui foi corrigido por esta documentação.
 
 | ID | Prioridade | Estado | Validação | Resumo |
 |---|---|---|---|---|
-| `IA-077` | P0 | aberto | Bloqueado no backend | IA-077 — P0 condicional — dados.tsx 190–212,219–234,278–294: cache/revs por casa, leitura e descarte de resposta por casa, sem uid/sessão no escopo. Perfil e d… |
+| `IA-077` | P0 | corrigido | Bloqueado no backend | IA-077 — P0 condicional — dados.tsx 190–212,219–234,278–294: cache/revs por casa, leitura e descarte de resposta por casa, sem uid/sessão no escopo. Perfil e d… |
 | `IA-078` | P1 | aberto | Reproduzido na fila · P1 | IA-078 — P1 (P0 se efeito entre contas confirmado) — fila.ts 48–57 muda uid e log enquanto enviar 118–153 aguarda mandar; depois usa log global, slice(1), salv… |
 | `IA-079` | P1 | aberto | Reproduzido na fila · P1 | IA-079 — P1 — fila.ts 59–69 enfileira mesmo enquanto enviando; fila-regras.ts 27–41 pode juntar na posição zero, sem distinguir in-flight; fila.ts 140 remove p… |
 | `IA-080` | P1 | aberto | Reproduzido na fila · P1 | IA-080 — P1 — fila.ts 130–131 trata todo 409 de insert como ok. PostgREST mapeia 23503 (foreign key) e 23505 (unique) para 409; mesmo 23505 pode ser outra cons… |
@@ -89,7 +102,6 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 | `IA-082` | P1 | aberto | Confirmado no seletor · P1 | IA-082 — P1 — partes.ts 29–37 todas limita 20 mil sem indicar truncamento e metas ordenadas ascendente; 95–115 tarefas feitas 90d, conclusões 120d, pagamentos … |
 | `IA-084` | P1 | aberto | Pendente | IA-084 — P1 — dados.tsx 409–424: fecha tarefa mãe antes de complete_task e insere registros de hábitos depois, em comandos distintos; 425–436 undo combina excl… |
 | `IA-085` | P1 | aberto | Pendente | IA-085 — P1 investigação — fila.ts 118–147 repete RPC em rede/5xx e não exige identificador de operação universal. Alguns já têm p_op/p_id (goal_day_add, finis… |
-| `IA-086` | P1 | aberto | Bloqueado no backend | IA-086 — P1 investigação segurança — supabase.ts 13–25 usa x-casa global; comentário indica fallback para casa padrão quando não membro; partes.ts várias consu… |
 | `F-027` | P2 | aberto | Confirmado em parte | Conflito entre moradores: a última gravação vence sem aviso |
 
 ## Oportunidades de evolução (15)

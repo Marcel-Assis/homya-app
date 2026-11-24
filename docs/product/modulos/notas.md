@@ -33,16 +33,16 @@ Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobert
 | `I20` | notas → tarefas | existente | paraTarefa cria a tarefa (com passos dos itens) e liga a nota a ela. |
 | `I21` | notas → habitos.estudo | proposta | referência estável; exportação; sem duplicar sessões |
 
-## Código (8 arquivos, 1335 linhas)
+## Código (8 arquivos, 1341 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/components/casa/Notas.tsx` | 770 | Anotações, como js/notas.js do PWA, numa página (Gus, 25/10), na raiz (/notas): | origemDas, PaginaNotas, PaginaDaNota, LinhaNota |
-| `src/dados/regras/notas.ts` | 254 | As anotações da casa, sem tela e sem rede (testado em __tests__/notas.test.ts), como js/notas.js do PWA. | NOTA_MAX, PASTA_MAX, ITENS_MAX, PASTA_CASA, VENCE_LOGO, VENCE_HOJE, tituloDa, restoDa, itensDa, quandoMudou, separarNota, juntarNota, pastasDe, pastaNova, text… |
+| `src/dados/regras/notas.ts` | 272 | As anotações da casa, sem tela e sem rede (testado em __tests__/notas.test.ts), como js/notas.js do PWA. | NOTA_MAX, PASTA_MAX, ITENS_MAX, PASTA_CASA, VENCE_LOGO, VENCE_HOJE, tituloDa, restoDa, itensDa, quandoMudou, separarNota, juntarNota, pastasDe, pastaNova, text… |
 | `src/dados/regras/paginaDaNota.ts` | 168 | A página da NFC-e (consulta pública da Sefaz) lida no próprio celular. | lerPaginaDaNota, proximoEndereco, HTTP_LIBERADO, doGoverno, notaPeloCelular, paginaBloqueada, passoDaPagina |
-| `src/dados/notas.ts` | 113 | As gravações das Anotações, como noteCommit, notearch, notedel e noteto do PWA (js/notas.js): | useNotas |
+| `src/dados/notas.ts` | 101 | As gravações das Anotações, como noteCommit, notearch, notedel e noteto do PWA (js/notas.js): | useNotas |
 | `src/app/(abas)/casa/nota/[id].tsx` | 11 | o endereço antigo da anotação (antes de ir para a raiz, 26/10): |  |
 | `src/app/(abas)/casa/notas.tsx` | 8 | o endereço antigo das Anotações (antes de irem para a raiz, 26/10): | NotasAntigas |
 | `src/app/(abas)/nota/[id].tsx` | 6 | a anotação (a página está em src/components/casa/Notas.tsx) |  |
@@ -56,7 +56,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/ligacoes.test.tsx`, `__tests__/notas.test.ts`, `__tests__/paginaDaNota.test.ts`. Rodar: `npx jest __tests__/ligacoes.test.tsx __tests__/notas.test.ts __tests__/paginaDaNota.test.ts`.
+`__tests__/ligacoes.test.tsx`, `__tests__/notas.test.ts`, `__tests__/paginaDaNota.test.ts`, `__tests__/r1-privacidade.test.ts`. Rodar: `npx jest __tests__/ligacoes.test.tsx __tests__/notas.test.ts __tests__/paginaDaNota.test.ts __tests__/r1-privacidade.test.ts`.
 
 ## Problemas conhecidos (3, das auditorias de 24/11)
 
@@ -64,7 +64,7 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 
 | ID | Prioridade | Estado | Validação | Resumo |
 |---|---|---|---|---|
-| `IA-061` | P0 | aberto | Bloqueado no backend | IA-061 — P0 condicional, alta estática — dados/notas.ts 85–103 paraTarefa private=!!n.private && dados.membros.length>1. Nota privada de pessoa sozinha gera ta… |
+| `IA-061` | P0 | corrigido | Bloqueado no backend | IA-061 — P0 condicional, alta estática — dados/notas.ts 85–103 paraTarefa private=!!n.private && dados.membros.length>1. Nota privada de pessoa sozinha gera ta… |
 | `IA-062` | P1 | aberto | Pendente | IA-062 — P1, risco de integridade — Notas.tsx 171–204: ao sair com erro em lembrete/vencimento, avisa que não salvou e permite sair; não há persistência explíc… |
 | `IA-067` | P2 | aberto | Pendente | IA-067 — P2, alta — dados/notas.ts 85–103 paraTarefa gera novo ID e opts:null, não grava vínculo de origem; repetir ação pode criar duplicatas e mudanças no ch… |
 

@@ -86,7 +86,7 @@
 | `EscolherResumo` | `src/components/hoje/Resumo.tsx:151` | `P-HOJE-RESUMO`, `hoje.resumo` |
 | `EscolherRotina` | `src/components/rotina/PersonalizarRotina.tsx:29` | `P-ROTINA`, `rotina.personalizar` |
 | `Etapas` | `src/components/ui/Etapas.tsx:35` | sem uso (possível código morto) |
-| `FormDieta` | `src/components/eu/FormDieta.tsx:67` | `habitos.dieta` |
+| `FormDieta` | `src/components/eu/FormDieta.tsx:66` | `habitos.dieta` |
 | `FormHabito` | `src/components/eu/FormHabito.tsx:54` | `P-HABITO-COR`, `habitos.criar` |
 | `FormObjetivo` | `src/components/dinheiro/Guardar.tsx:324` | `dinheiro.guardar` |
 | `FormTarefaDaMeta` | `src/components/tarefas/JanelaTarefa.tsx:125` | sem uso (possível código morto) |

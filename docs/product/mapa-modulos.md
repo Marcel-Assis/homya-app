@@ -91,7 +91,7 @@ Quantos imports de arquivos de um módulo (linha) apontam para arquivos de outro
 | **dinheiro** | 61 |  | 34 |  | · | 10 | 12 | 7 |  | 17 |  |  |
 | **hoje** | 23 | 11 | 12 | 8 | 5 | · | 2 | 3 | 6 |  | 8 |  |
 | **compras** | 52 |  | 26 | 4 | 5 |  | · | 1 | 1 | 8 |  |  |
-| **perfil** | 26 | 2 | 11 | 6 | 1 | 2 | 3 | · | 8 | 3 |  |  |
+| **perfil** | 26 | 2 | 12 | 6 | 1 | 2 | 3 | · | 8 | 3 |  |  |
 | **gamificacao** | 27 |  | 18 | 13 |  | 1 |  | 10 | · | 6 |  |  |
 | **plus** | 11 |  | 5 | 1 | 1 | 1 |  | 5 |  | · |  |  |
 | **tarefas** | 16 | 4 | 7 | 6 |  | 7 | 2 | 3 |  | 7 | · |  |

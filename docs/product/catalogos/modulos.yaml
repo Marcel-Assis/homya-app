@@ -143,7 +143,7 @@ modulos:
     nome: Dados, fila offline e sincronização
     doc: docs/product/modulos/sync.md
     termos: [fila, offline, sem internet, sincronização, sync, tempo real, realtime, cache, leitura, partes, gravar, gravação, house_revs, revs, supabase]
-    padroes: [src/dados/dados.tsx, src/dados/fila.ts, src/dados/fila-regras.ts, src/dados/partes.ts, src/dados/regras/partes.ts, src/dados/regras/leitura.ts, src/dados/supabase.ts, src/dados/banco.tipos.ts, src/lib/guardado.ts, src/components/SeloRede.tsx, src/dados/abertura.ts, src/dados/versaoNova.ts, src/dados/pwa.ts, src/dados/instalar.ts, src/dados/regras/instalar.ts, src/components/hoje/Instalar.tsx]
+    padroes: [src/dados/dados.tsx, src/dados/copiaLocal.ts, src/dados/fila.ts, src/dados/fila-regras.ts, src/dados/partes.ts, src/dados/regras/partes.ts, src/dados/regras/leitura.ts, src/dados/supabase.ts, src/dados/banco.tipos.ts, src/lib/guardado.ts, src/components/SeloRede.tsx, src/dados/abertura.ts, src/dados/versaoNova.ts, src/dados/pwa.ts, src/dados/instalar.ts, src/dados/regras/instalar.ts, src/components/hoje/Instalar.tsx]
   - id: observabilidade
     nome: Erros e medição de uso
     doc: docs/product/modulos/observabilidade.md
