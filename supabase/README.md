@@ -79,6 +79,7 @@ O script recusa agendamento com texto que pareça segredo; os segredos do push, 
   `12 c:` (depois das permissões da tabela, porque o `revoke` da tabela apaga as das colunas) e a linha de base ganhou as 3 linhas,
   lidas de produção (só metadados). Os níveis (`role`, `perms`), o plano e o código de convite continuam fora: só por RPC.
 - **v181** (`migrations/20261124210000_v181_r1_privacidade.sql`, **não aplicada em produção**: precisa do ok do Gus ou do Marcel):
-  ranking entre casas sem quem se tirou dele (IA-035), `search_path` fixo nas 2 funções do aviso do Supabase (F-023) e
+  ranking entre casas sem quem se tirou dele (IA-035), dieta, humor, ciclo, parar de e jejum sempre "Só eu" ao gravar (gatilho em
+  `goals`, IA-020/IA-050, para versões antigas do app), `search_path` fixo nas 2 funções do aviso do Supabase (F-023) e
   `anon`/`authenticated` sem `TRUNCATE`, `TRIGGER`, `REFERENCES` e `MAINTAIN` nas tabelas (o `TRUNCATE` passa por cima do RLS; a API não usa nenhum).
 - Fica para o painel (Gus): ligar a proteção contra senha vazada (Auth). Fica sem teste automático: o Realtime (desligado no local).

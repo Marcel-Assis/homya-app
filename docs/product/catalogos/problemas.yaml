@@ -1126,7 +1126,7 @@ problemas:
   validacao_codex: Bloqueado no backend
   validacao_evidencia: V10. Tipos/cliente e V02 não provam políticas efetivas, exposição ou uso indevido de dados. Precisa de ambiente autorizado, usuários fictícios e versão fixada.
   estado_na_main: corrigido
-  nota: "Confirmado no banco local (supabase/tests/30_r1_isolamento.test.sql, seção 3): a política de goals mostra a quem mora junto a dieta que não é \"Só eu\", e o app gravava private=false numa casa com mais gente, levando peso, altura, idade e sexo. Corrigido no R1 (branch claude/project-thread-85lqim, 24/11): montarDieta devolve private: true ao criar e ao salvar. Dietas antigas já gravadas como da casa continuam assim até alguém salvar: ajustar em produção exige migração de dados com o ok do Gus."
+  nota: "Confirmado no banco local (supabase/tests/30_r1_isolamento.test.sql, seção 3): a política de goals mostra a quem mora junto a dieta que não é \"Só eu\", e o app gravava private=false numa casa com mais gente, levando peso, altura, idade e sexo. Corrigido no R1 (branch claude/project-thread-85lqim, 24/11): montarDieta devolve private: true ao criar e ao salvar, e a v181 põe a regra no banco (gatilho goals_saude_so_eu, revisão do Codex), valendo também para versões antigas do app. Dietas antigas já gravadas como da casa continuam assim até alguém salvar: ajustar em produção exige migração de dados com o ok do Gus."
   verificado_em: 35ebd24
   oportunidade: EVO-IA-020
 - id: IA-021

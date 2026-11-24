@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(40);
+select plan(42);
 
 insert into auth.users (id, instance_id, aud, role, email) values
   ('00000000-0000-4000-a000-00000000000a', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'ana@teste.invalid'),
@@ -76,10 +76,14 @@ select is((select display_name from members where user_id = '00000000-0000-4000-
 -- 3. Dados particulares: a dieta "Só eu" (IA-020) e a tarefa particular não aparecem para quem mora junto
 select pg_temp.entrar('00000000-0000-4000-a000-00000000000c');
 select is((select count(*)::int from goals where title = 'Dieta'), 0, 'Caio não vê a dieta particular da Ana');
-select is((select count(*)::int from goals where title = 'Dieta antiga'), 1,
-  'a dieta marcada como da casa aparece: por isso o app grava a dieta sempre como "Só eu" (IA-020)');
+select is((select count(*)::int from goals where title = 'Dieta antiga'), 0,
+  'a dieta gravada com private = false (versão antiga do app) vira "Só eu" no banco (IA-020, v181)');
 select is((select count(*)::int from tasks where title = 'consulta'), 0, 'Caio não vê a tarefa particular da Ana');
 select is((select count(*)::int from goal_entries g join goals x on x.id = g.goal_id where x.title = 'Dieta'), 0, 'nem os registros dela');
+select pg_temp.sair();
+select pg_temp.entrar('00000000-0000-4000-a000-00000000000a');
+select lives_ok($$ update goals set private = false where title = 'Dieta' $$, 'a Ana tenta mostrar a dieta à casa');
+select ok((select private from goals where title = 'Dieta'), '...e o banco mantém "Só eu"');
 select pg_temp.sair();
 
 -- 4. Storage: a foto da Ana só para quem mora com ela; ninguém grava na pasta dos outros

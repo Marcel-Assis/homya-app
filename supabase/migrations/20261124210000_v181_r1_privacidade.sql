@@ -4,6 +4,9 @@
 -- 1. IA-035: no ranking entre casas, quem se tirou do ranking (user_state.rank_public = false) não aparece mais na lista de
 --    moradores nem nas fotos de outra casa (house_detail e house_ranking). Na própria casa, nada muda.
 -- 2. F-023: as duas funções sem search_path fixo (aviso do Supabase) ganham search_path.
+-- 4. IA-020/IA-050 também no banco (revisão do Codex no PR #231; AGENTS.md: regra do banco nunca fica só no app): dieta, humor,
+--    ciclo, parar de e jejum são sempre "Só eu" ao gravar, mesmo vindo de uma versão antiga do app que mande private = false.
+--    O gatilho corrige em vez de recusar, para a versão antiga não perder a gravação. Linhas antigas só mudam quando alguém as grava.
 -- 3. Endurecimento: anon e authenticated perdem TRUNCATE (passa por cima do RLS), TRIGGER, REFERENCES e MAINTAIN nas tabelas do
 --    app. Nenhum deles é usado pela API (o PostgREST só faz select, insert, update e delete); o service_role continua igual.
 
@@ -87,3 +90,19 @@ begin
     execute format('revoke truncate, trigger, references, maintain on table public.%I from anon, authenticated', t.relname);
   end loop;
 end $$;
+
+-- 4 -------------------------------------------------------------------------------------------------------------------------
+create or replace function private.saude_so_eu()
+ returns trigger
+ language plpgsql
+ set search_path to 'public'
+as $function$
+begin
+  -- os mesmos tipos de SO_EU_SEMPRE (src/dados/regras/habitos/form.ts)
+  if new.kind in ('diet', 'mood', 'cycle', 'quit', 'fast') then new.private := true; end if;
+  return new;
+end $function$;
+revoke all on function private.saude_so_eu() from public, anon, authenticated;
+drop trigger if exists goals_saude_so_eu on public.goals;
+create trigger goals_saude_so_eu before insert or update of kind, private on public.goals
+  for each row execute function private.saude_so_eu();
