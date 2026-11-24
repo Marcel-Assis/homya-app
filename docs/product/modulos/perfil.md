@@ -7,7 +7,16 @@ Palavras que levam aqui: perfil, seu perfil, ajustes, conta, cadastro, apelido, 
 ## Notas (escritas à mão)
 
 <!-- manual -->
-_Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das regras, o que costuma dar errado, o que a pessoa espera._
+**Regras e decisões vigentes** (vieram do CLAUDE.md em 24/11/2026, sem mudança de conteúdo; valem como antes):
+
+- **Painel do admin** (`public/admin.html`, 10/11): o do PWA, no banco novo; só para quem está em `app_admins`. O `config.js` dele é gravado no build da web (`scripts/config-do-painel.js`).
+- **Chaves do admin** (`src/dados/chavesDoAdmin.ts`, só para `ADMINS_DE_TESTE`, no grupo "Só para o admin" de Seu perfil): "Ver anúncios neste
+  aparelho" (os blocos de teste do Google) e "Liberar tudo" (Gus 01/11: todas as bordas, títulos e enfeites da casa; `tudo` em `CtxPerfil` e
+  `Liberados`; o banco deixa por `private.enfeites_livres`, v167, separado de `app_admins`). Chave nova do admin: um `chaveDoAdmin` ali.
+- **Pedir avaliação nas lojas** (Gus 01/11): só a janela de estrelas do sistema (`expo-store-review`), num momento bom (depois de marcar uma tarefa feita) e pelas regras de `regras/avaliar.ts`; nunca uma janela própria antes ("Gostou do app?"), nunca em troca de pontos ou prêmios (as lojas proíbem). Momento novo de pedir: chame `tarefaFeita` ou uma função irmã em `dados/avaliar.ts`, que respeita os mesmos limites.
+- **Seu perfil pela foto** (Gus 30/10; de novo em 16/11, depois de um dia como aba Você, que ficou extensa): o perfil, os ajustes, a aparência, a ajuda e a conta
+  moram em Seu perfil (`/voce`), que abre pela sua foto no alto de toda aba (`VoceTopo`, 36 px, com a borda), ao lado do sino; o Pessoal fica só com o que é seu
+  no dia a dia. Linha nova de ajuste ou de conta entra lá, nunca no Pessoal. Nenhuma aba do menu é foto: todas têm ícone.
 <!-- /manual -->
 
 ## Funcionalidades (6)

@@ -72,7 +72,7 @@ Conclusão: a lacuna do R0/R1 é **de versionamento**, não de produção. O SQL
 
 1. **Registro de migrações ≠ esquema.** `supabase_migrations` registra até a v178, mas faltam v166, v169, v172, v174, v176 e v177 (e v179/v180, aplicadas pelo SQL Editor em 16/11). Quem olha só o registro conclui errado.
 2. **Migrações fora do repositório.** O `casa-em-dia` (PWA) não recebe mais mudanças (regra do Gus, 01/11) e o `homya-app` não tem pasta de migrações. Cópias de alguns arquivos ficaram na pasta do projeto (fora do git).
-3. **Tipos em dia.** As 75 tabelas e as 163 funções chamáveis de `banco.tipos.ts` batem com produção. Depois de cada migração, gere de novo (CLAUDE.md).
+3. **Tipos em dia.** As 75 tabelas e as 163 funções chamáveis de `banco.tipos.ts` batem com produção. Depois de cada migração, gere de novo (AGENTS.md).
 4. **Webhook do RevenueCat ausente** (acima).
 5. **`docs/product/banco/esquema-producao.json` é uma foto.** Ele não se atualiza sozinho; a data está no topo.
 

@@ -95,7 +95,7 @@ O índice liga cada arquivo aos testes que o importam (`docs/index/TEST-MAP.json
 Conferido por nome em `src/`, `__tests__/` e `testes-web/` (a busca por nome não vê uso dinâmico). "Só testes" = usado apenas em teste.
 Exemplos: `JanelaTarefa.tsx#FormTarefaDaMeta` (sobra das Metas), `eu/Plus.tsx#VazioPlus`, `ui/Brilho.tsx#useDegradeDoMais` (o degradê saiu em 01/11),
 `dados/anotarHabitos.ts#useAnotarHabitos`, `regras/habitos/agua.ts#sugestaoAgua` e `#lembreteAgua`, `regras/habitos/dieta.ts#diarioDaDieta`,
-`regras/rotinaLigas.ts#conteudoDaLiga` (citado no CLAUDE.md como ponto de extensão; conferir), `tema/tokens.ts#TIPO`, `#ESPACO`, `#RAIO`.
+`regras/rotinaLigas.ts#conteudoDaLiga` (citado nas regras da Rotina como ponto de extensão; conferir), `tema/tokens.ts#TIPO`, `#ESPACO`, `#RAIO`.
 Só em testes: `regras/anotar.ts#deUmaVez`, `#semRepetir`, `regras/ligas.ts#rival`, `regras/rotina.ts#momentosDe`. Lista inteira: `node scripts/contexto/diagnostico.js --mortos`.
 Nenhum foi removido (fora do escopo desta etapa).
 

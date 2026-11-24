@@ -7,7 +7,18 @@ Palavras que levam aqui: hoje, início, inicial, linha do tempo, próxima, agora
 ## Notas (escritas à mão)
 
 <!-- manual -->
-_Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das regras, o que costuma dar errado, o que a pessoa espera._
+**Regras e decisões vigentes** (vieram do CLAUDE.md em 24/11/2026, sem mudança de conteúdo; valem como antes):
+
+- **O Hoje é uma linha do tempo** (Gus 16/11, `components/hoje/LinhaDoTempo.tsx`, regras em `regras/linhaDoTempo.ts`): no alto a capa Próxima
+  (a próxima coisa do dia, a hora e quanto falta, o Feito ali mesmo, o que vem depois e a barra do dia; à noite, com a rotina, a Hora de dormir).
+  Abaixo, o dia em ordem: fio fino com os pontos à esquerda e a hora como rótulo acima de cada coisa ("11h · em 20 min"), nunca numa coluna
+  à esquerda (espremia os cartões); os nomes todos na mesma coluna. O Agora é um ponto com halo e a pílula "Agora · 10h40"; o que não tem
+  hora e o que venceu vêm logo abaixo dele. A rotina é opção (`rotina` em `DENTRO_DO_HOJE`): os blocos dela entram na mesma linha.
+  Coisa nova com hora no dia: um `ItemHoje` com `hora`, desenhado pela mesma `linha(i)` do Hoje.
+- **O Resumo do Hoje** (Gus 02/11): um `Cartao` por seção (`ResumoDoHoje`, texto em `regras/resumo-hoje.ts`) com o que espera a pessoa ali hoje
+  (o que pede atenção no detalhe, em vermelho), no fim do Hoje por padrão (Gus 02/11); Personalizar › Hoje (`EscolherResumo`) escolhe quais cartões, a ordem
+  (`CARTOES_DO_HOJE`, prefixo `r_` na tela "hoje") e no alto ou no fim (`resumoalto`). No fim do Hoje, as pílulas (`PilulasDoHoje`: a surpresa e
+  os resumos de uma vez). Seção nova que espera algo no dia: um cartão ali; aviso de uma vez: uma pílula. Nunca um bloco novo no Hoje.
 <!-- /manual -->
 
 ## Funcionalidades (8)

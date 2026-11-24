@@ -7,7 +7,9 @@ Palavras que levam aqui: remédio, remédios, medicamento, dose, tratamento, tom
 ## Notas (escritas à mão)
 
 <!-- manual -->
-_Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das regras, o que costuma dar errado, o que a pessoa espera._
+**Regras e decisões vigentes** (vieram do CLAUDE.md em 24/11/2026, sem mudança de conteúdo; valem como antes):
+
+- **Remédio** (Gus 16/11): Criar › Remédio (`JanelaRemedio`) grava uma tarefa por horário (todo dia, dias da semana com `opts.w` ou a cada N dias com `opts.fix`), com o fim em `repeat_until` e a marca `opts.rem = { g, s, d, i }` (o remédio, a dose de sempre, a deste horário, como tomar) (`regras/remedios.ts`); sem tabela. Tudo que abre uma tarefa com `opts.rem` abre a janela do remédio (os horários juntos); no Hoje, a linha é `LinhaRemedio` (hora e dose). Parar tratamento fecha os horários (`status` done, `repeat_until` hoje) sem apagar, para as doses tomadas (`completions`) continuarem ligadas. Não gasta o limite de tarefas que se repetem.
 <!-- /manual -->
 
 ## Funcionalidades (2)

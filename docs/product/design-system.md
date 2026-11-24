@@ -1,6 +1,6 @@
 # Design system
 
-> As regras vivas estão no CLAUDE.md (identidade "Suave", cores, contraste, espaço, letras, movimento). Esta página só aponta onde estão no código.
+> As regras vivas estão em [padroes/interface.md](padroes/interface.md) (identidade "Suave", cores, contraste, espaço, letras, movimento), vindas do CLAUDE.md em 24/11. Esta página só aponta onde estão no código.
 
 | Assunto | Onde |
 |---|---|

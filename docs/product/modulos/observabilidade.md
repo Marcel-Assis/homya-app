@@ -7,7 +7,9 @@ Palavras que levam aqui: erro, erros, sentry, métrica, uso, eventos, track, pai
 ## Notas (escritas à mão)
 
 <!-- manual -->
-_Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das regras, o que costuma dar errado, o que a pessoa espera._
+**Regras e decisões vigentes** (vieram do CLAUDE.md em 24/11/2026, sem mudança de conteúdo; valem como antes):
+
+- **Erros no Sentry** (Gus 02/11, `dados/erros.ts`): liga só no celular fora do desenvolvimento e na web em homya.app (`sentryLigado`); sai só o id da conta, sem e-mail, IP, cabeçalhos, console nem o "?" dos endereços (`semDadosPessoais`, `migalhaSemDados`, `__tests__/erros.test.ts`); só erros, sem medir velocidade. Erro que uma tela pega e não sobe sozinho: `mandarErro`. O build da web (`npm run build:web`) manda os source maps ao Sentry e tira os `.map` do site (`scripts/sourcemaps-sentry.js`). O `client_errors` do painel continua.
 <!-- /manual -->
 
 ## Funcionalidades (1)

@@ -7,7 +7,11 @@ Palavras que levam aqui: hábito, hábitos, pessoal, eu, objetivo do dia, alvo, 
 ## Notas (escritas à mão)
 
 <!-- manual -->
-_Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das regras, o que costuma dar errado, o que a pessoa espera._
+**Regras e decisões vigentes** (vieram do CLAUDE.md em 24/11/2026, sem mudança de conteúdo; valem como antes):
+
+- **Sem Metas** (Gus 13/11): a seção Metas saiu do app (ninguém tinha criado uma meta) e a Rotina ficou no lugar dela no menu.
+  O que era meta mora no lugar do assunto: algo grande em etapas é **projeto** (Tarefas › Mais), dinheiro é **objetivo** (Dinheiro › Plano),
+  o que se repete é **hábito** (Pessoal). Linhas `goals` de kind 'meta' antigas ficam no banco e fora das telas (`FORA`).
 <!-- /manual -->
 
 ## Funcionalidades (11)

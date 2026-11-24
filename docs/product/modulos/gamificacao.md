@@ -7,7 +7,23 @@ Palavras que levam aqui: pontos, pts, ranking, liga, ligas, brasão, escudo, pr�
 ## Notas (escritas à mão)
 
 <!-- manual -->
-_Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das regras, o que costuma dar errado, o que a pessoa espera._
+**Regras e decisões vigentes** (vieram do CLAUDE.md em 24/11/2026, sem mudança de conteúdo; valem como antes):
+
+- **Ligas** (Gus 01/11): a temporada é o mês. A liga sai da média de pontos por morador que pontuou no mês e sobe na hora ao passar da marca
+  (`MARCAS` em `regras/ligas.ts` = `league_marks` no banco, v169; Lenda com 1000); ninguém cai no mês e, no dia 1, todas voltam para o Bronze
+  (`close_house_month`, guardado em `house_seasons`). Vale desde o primeiro dia, sem outras casas e para quem mora sozinho(a) (`ligaLigada`).
+  Na Casa, a liga fica na capa do resumo, ao lado do "Em dia" (`ResumoDaCasa`, Gus 02/11: escudo, nome e lugar; tocar abre Pontos e prêmios ›
+  Liga, com a vizinhança e a casa para passar, `rival`), a posição na linha da casa do Hoje e o fechamento do mês uma vez, nos 7 primeiros dias (`useResultadoDaLiga`). Brasão (`Escudo`): o cristal
+  facetado na cor do nome da liga numa coroa de louros que enche a cada liga e fecha na Lenda (`fimDaCoroa`), sem número; `liga-0..9`
+  e `faceta-luz`/`faceta-sombra` nos tokens, iguais em todas as paletas, a exceção à família do lilás.
+- **Moedas do Plus** (Gus 01/11): pessoais, só de quem paga o Plus, em Seu perfil › Recompensas (`/eu/recompensas`, `/eu/moedas`).
+  O app nunca dá moedas: quem dá é a contagem de madrugada no banco (v170, `private.coin_award`) e quem gasta é `coin_redeem`;
+  a tela lê `coin_state` (`dados/moedas.ts`). Regra de ganho nova = o banco e `REGRAS_DAS_MOEDAS` juntos, com o limite à vista
+  em Como ganhar moedas. Sem Pix, sem mês de Plus grátis, sem sorteio nem prêmio por posição (promoção comercial); a liga não dá moedas.
+- **Benefícios** (Gus 01/11): o catálogo das moedas é cadastrado pelo admin do app (`app_admins`, `useAdminDoApp`) em Seu perfil › Só para o admin ›
+  Benefícios (`/eu/beneficios`): nome, tipo, preço, limite do mês, a chave "Aparece em Recompensas" e os códigos do parceiro colados um por linha
+  (`separarCodigos`, até 500 por vez). O banco confere de novo (v171: `coin_admin_list`, `coin_admin_save`, `coin_admin_codes`) e grava em `admin_log`;
+  os códigos nunca saem pela API. Salvar espera o banco, como a troca, para o admin ver quantos códigos entraram.
 <!-- /manual -->
 
 ## Funcionalidades (5)

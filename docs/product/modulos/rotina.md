@@ -7,7 +7,9 @@ Palavras que levam aqui: rotina, escala, plantão, turno, 12x36, tipo de dia, bl
 ## Notas (escritas à mão)
 
 <!-- manual -->
-_Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das regras, o que costuma dar errado, o que a pessoa espera._
+**Regras e decisões vigentes** (vieram do CLAUDE.md em 24/11/2026, sem mudança de conteúdo; valem como antes):
+
+- **Rotina** (Gus 12/11): a escala e os tipos de dia moram num `goals` de kind `rotina` (Só eu, `cfg` até 16 KB, v178) e ficam fora das listas de hábitos (`FORA` em `habitos/base.ts`; lista nova de `goals`: tire o kind `rotina`). Trocar a escala nunca reescreve o passado (escala nova com `desde`, tipo que sai vai para `arq`); imprevisto muda só um dia (`trocas`, `atrasos`). Bloco que mostra algo do app: um caso em `conteudoDaLiga` (`regras/rotinaLigas.ts`). A rotina não pressupõe trabalho (Gus 12/11): o primeiro caminho é "Um dia normal" (um tipo só, "Meu dia", sem turno), e o Hoje não mostra selo de tipo nem de escala, só o "Mudar"; texto da Rotina fala de rotina e de dia, e escala só para quem alterna dias (`alternaOsDias`). A página Rotina (abre pela Linha do tempo do Hoje, Gus 16/11; acende a aba Hoje) mostra os próximos dias, o dia escolhido e os tipos de dia; os ajustes (Dias da rotina, aviso antes de dormir, rotinas antigas, apagar) moram em Personalizar › Rotina (`EscolherRotina`).
 <!-- /manual -->
 
 ## Funcionalidades (6)

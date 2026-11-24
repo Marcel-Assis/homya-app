@@ -1,6 +1,6 @@
 # Monetização
 
-> Decisões do Gus registradas no CLAUDE.md ("Acompanhamento e Plus", "Moedas do Plus", "Anúncios do Grátis", "Vídeo premiado"). Detalhe: [modulos/plus.md](modulos/plus.md), [modulos/gamificacao.md](modulos/gamificacao.md).
+> Decisões do Gus ("Acompanhamento e Plus", "Moedas do Plus", "Anúncios do Grátis", "Vídeo premiado"), que moravam no CLAUDE.md e hoje estão nas notas dos módulos. Detalhe: [modulos/plus.md](modulos/plus.md), [modulos/gamificacao.md](modulos/gamificacao.md).
 
 | Peça | Como é hoje | Onde |
 |---|---|---|

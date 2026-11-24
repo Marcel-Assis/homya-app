@@ -1,0 +1,124 @@
+# Padrões de interface do app
+
+> Vieram do CLAUDE.md em 24/11/2026, **sem mudança de conteúdo** (cada item é o texto original, com quem decidiu e quando).
+> Leia antes de mexer em qualquer tela, janela ou peça. As regras globais (tokens, contraste, ok do Gus para layout) estão no [AGENTS.md](../../../AGENTS.md);
+> as de um módulo, na página dele ([modulos/](../modulos/)). Mudou um padrão? Atualize aqui no mesmo PR e registre a decisão em [decisoes.yaml](../catalogos/decisoes.yaml).
+
+Peças: `src/components/ui/` (lista em `ui/index.ts`). Tokens: `src/tema/tokens.ts`. Resumo de onde está cada coisa: [design-system.md](../design-system.md).
+
+## Identidade, cores e tema
+
+- **Identidade "Suave"** (Gus 01/11, inspirada no Lóvi; substitui o estilo Ticto): fundo branco quente `#FEFCFB` (Prussian Blue `#0A1128` no escuro, Gus 01/11), itens em pílulas
+  cinza-claras (`Grupo` desenha cada linha numa pílula de 20 px; `Divisoria` com o nome no meio, em maiúsculas, no lugar do título de bloco; o `Cartao` com o mesmo contorno fino da `Capa`; o círculo por fazer em cinza (`input`) e o feito cheio na cor, Gus 12/11), capa (`Capa`) num
+  cartão branco com contorno fino e sem sombra (Gus 12/11), um brilho pastel no alto de toda tela (`LuzDoAlto`, tokens `luz-1..3`), título em semi, saudação
+  com o nome na cor de destaque (`text-nome`) e a semana logo abaixo no Hoje. Fonte Hanken Grotesk (peso pela família: `font-leve`…`font-forte`,
+  nunca `font-bold`), botão em pílula. Sem degradê: botão, + do menu, anel, barra, fatia e ícone da aba aberta em cor lisa (`degradeDe` devolve
+  a mesma cor duas vezes; `FioDoAlto` não desenha nada). Gus 01/11: "esse degradê tá muito feio".
+- **Cores** (Gus 01/11): a cor de destaque a pessoa escolhe em Aparência (`PALETAS`: Índigo `#545CE7`, Verde `#25A18E`, Rosa `#C96480`; no
+  claro o verde e o rosa escurecem e no escuro o índigo clareia, para o AA) e vai no que se toca, no círculo de feito e no nome do alto. Gráfico e assuntos
+  em quatro vizinhas do lilás com a mesma força no OKLCH (lilás, rosa, azul, violeta, `grafico-1..4`), para harmonizar; laranja e verde de
+  gráfico saíram (o verde fica só para feito, o vermelho para atrasado). Nenhuma seção tem cor própria (Gus 01/11): o ícone e o círculo de
+  todo assunto vão na cor de destaque (`COR_DO_ASSUNTO` aponta tudo para `destaque`, via a prop `cor` de `LinhaItem` e `Linha`); a família fica para gráfico, anel e cartão. Texto
+  continua preto ou cinza. O cartão do hábito usa a cor que a pessoa escolheu (`cfg.cor`, `CORES_DO_HABITO`) ou a da sequência (`corDoCartao(i)`);
+  o + do cartão em tom sobre tom (fundo suave da cor e o + nela). Avatar sem foto: letra `secondary-foreground` sobre `secondary`.
+- **Contraste AA sempre** (Gus 01/11): texto normal 4,5:1 (inclusive o cinza sobre o brilho do alto), texto grande (o nome do alto, o número do
+  cartão) 3:1, e o que se toca ou desenha informação 3:1: `input` é a borda do campo, do círculo de marcar e da chave desligada; gráfico, pessoa e
+  brilho sobre o cartão e a trilha; a bolinha da chave é `primary-foreground`. Letra pequena nunca na cor do gráfico (use a bolinha da cor ao lado).
+  `__tests__/tokens.test.ts` confere cada par; cor nova entra lá.
+  Rótulo dentro da rosca: só o número grande; o nome vai na legenda. Menu de baixo (`MenuBrilho`, branco, com a borda fina em cima):
+  Hoje · Pessoal · Casa · Compras · Dinheiro (Gus 16/11: na ordem do uso e do seu para o da casa; o começo na primeira aba, como no iFood e no YouTube; as 5 abas com ícone e nome de área,
+  coesas; a sua foto fica no alto, não no menu; o Hoje é sempre a página inicial; a rota `/eu` e as chaves `eu` são a aba Pessoal; a Rotina, as Tarefas e a Agenda moram no Hoje, em fichas logo abaixo da capa); o + flutua à direita, acima do menu,
+  abre o Criar (`CriarJanela.tsx`, Gus 16/11: sem campo de escrever; uma folha curta que sobe de baixo com as 4 opções da seção, `PRIMEIRO_DA_SECAO`, em pílulas duas por fileira, e o resto em Mais opções; cada opção abre a janela ou a página dela, `GRUPOS_CRIAR`; opção nova entra em Mais opções, e só sobe para as 4 com o ok do Gus; abaixo das 4, "Sugeridas para você": até 4 pelo que a pessoa mais abre pelo + no aparelho, depois `ORDEM_SUGERIDAS`, em `sugeridas`) e some ao rolar para baixo (`ui/rolagem.ts`), e ícones de traço do Lucide, a aba aberta (ícone e nome) na cor de destaque (Gus 12/11, o visual da Rotina flexível). Todo ícone do app é do Lucide, pelo `Icone` (o + também); nada de ícone desenhado à mão. Símbolo: o H com o corte sob a barra (`SIMBOLO_H` em `src/components/Logo.tsx`).
+- A opção escolhida do segmentado em lilás (`bg-primary`, sobre o trilho `bg-muted`); fichas escolhidas em tom suave (`bg-secondary`, borda `primary`); o filtro
+  Pessoal · Casa · os bolsos criados · Tudo em fichas pequenas (`FiltroFichas`). A chave ligada, o ícone da linha, a aba aberta e o foco seguem na cor da paleta.
+  Topo com a linha de contexto e o sino, título, uma capa (`Capa`) no alto para o que decide algo, blocos (`Bloco`) e listas abaixo.
+- **Aparência** (Gus 01/11): o tema (Automático, Claro ou Escuro), a cor de destaque (`EscolherPaleta`) e as Cores do Plus; o daltonismo segue desligado (`TemaProvider`).
+- **Um tema só** (Gus 01/11): Pôr do sol e Noite calma saíram. A pessoa troca só a cor de destaque (`PALETAS`), e `coresDe` refaz o app
+  inteiro na família dela (`FAMILIAS`, a receita do Índigo, que o Gus aprovou): a de destaque no botão, no +, na aba aberta, no nome do alto, nas
+  tarefas e no primeiro cartão; as outras 3 do gráfico vizinhas dela no OKLCH (a conta sempre azul); a luz do alto com o creme no meio.
+  Fundos e cores de estado (`success`, `warning`, `destructive`) são iguais em todas; o teste confere. Paleta nova = uma entrada em `PALETAS`,
+  `TROCAS`, `FAMILIAS`, `NOMES_DO_HABITO` e `BRILHO_DO_BOTAO` (hoje: Índigo, Verde, Rosa, Azul, Violeta e Grafite), com o AA conferido em `__tests__/tokens.test.ts`.
+
+## Janelas, escolhas e páginas
+
+- **Escolhas de uma janela em linhas** (Gus 22/10), como nos Ajustes do iPhone: Dia, Hora, Repete, Quem vê, Quem faz… são `Escolha` (`ui/Lista.tsx`)
+  dentro de um `Grupo`, com o valor à direita; o toque abre as opções ali mesmo, com o ✓, e `useAberta` deixa uma aberta por vez. Dia e hora juntos:
+  `LinhasDiaHora` (`casa/Quando.tsx`). Fichas ficam para escolher várias (dias da semana, a ordem da vez) e para atalhos de um toque.
+- **Janela em dois níveis** (projeto de UX, Gus 12/11): à vista só o essencial (o quê, quanto, quando); o resto mora em `MaisOpcoes` (`ui/MaisOpcoes.tsx`),
+  uma linha com o resumo do que dá para mudar e, à direita, o que já foi escolhido fora do padrão; abre ali mesmo e começa aberta ao mudar um item.
+  Hoje: Nova tarefa, Nova conta, Novo gasto e Novo compromisso. Opção nova que nem todo mundo usa entra dentro dela, nunca à vista.
+- **Página ou janela** (Gus 25/10; o padrão completo no documento "Páginas dedicadas: proposta para o app novo"): o que a pessoa
+  acompanha e a que volta (um hábito, um projeto, uma conta, Pontos, Para assistir) é uma página, rota própria em `src/app/(abas)` com a
+  `Tela` (`voltar` com o nome de onde a pessoa veio, que recua pelo histórico; `aba` acende a aba onde a página mora; `direita` com
+  "Editar"), a capa, até 4 seções no `Segmentado` e, no fim, o Acompanhamento. Janela fica para criar, mudar, pagar ou confirmar num
+  passo. Rotas com o nome da coisa, no singular, dentro da aba quando só ela abre (`/eu/ajustes`), na raiz quando várias abrem (`/habito/[id]`).
+  Página nova = uma linha `Tabs.Screen` em `src/app/(abas)/_layout.tsx` (sem ela, o endereço aberto na web cai no Hoje); com item (`/habito/[id]`), `export default porItem(Pagina, 'id')` (`src/lib/porItem.tsx`), para o estado não passar de um item para outro; nunca `getId` nas abas (a chave nova deixava a velha no caminho e o voltar do Android saía de tudo, Gus 02/11).
+- **Janela que fecha** fica montada com `aberta={false}` (como `JanelaTarefa`), em vez de sumir com `return null`: no iPhone o X da página do passo não fechava (Gus 01/11).
+- **Excluir o que tem coisas ligadas** (Gus, 31/10): sem nada ligado, exclui direto, com Desfazer. Com algo ligado (as tarefas que o hábito
+  pôs em Tarefas), pergunta antes com `JanelaExcluir` (numa página) ou `EscolhaExcluir`
+  (no lugar do botão, dentro de uma janela já aberta): o que está ligado, onde mora, o que fica e por quê; o Desfazer continua no aviso.
+- **Uma porta só para personalizar** (projeto de UX, Gus 12/11): toda seção termina com "Personalizar esta tela" (`PersonalizarTela`, `comum/Personalizar.tsx`),
+  que abre `/eu/personalizar/[secao]`; Seu perfil › Ajustes › Personalizar junta a Aparência, cada tela e O que você usa. Nada de "Editar" solto numa
+  tela nem janela de editar: seção nova que a pessoa ajusta = uma entrada em `SECOES_PERSONALIZAR` e o conteúdo em `[secao].tsx`.
+
+## Cartões, espaço e letras
+
+- **Cartão de número, um só para toda seção** (Gus 31/10): hábito, cômodo, meta, os números de Dinheiro e os blocos das páginas usam `Cartao`
+  (`ui/Cartao.tsx`; o `Bloco` já desenha por ele) dentro de `Cartoes`: dois por fileira (o que sobra sozinho fica largo), 132 px no mínimo,
+  na ordem ícone e nome → número grande na cor do cartão com a unidade em cinza (o toque do dia no canto) → detalhe e barra no pé. Cores em
+  sequência por `corDoCartao(i)`. A `Capa` leva o rótulo em maiúsculas no alto pela prop `rotulo`. Nada de cartão desenhado à mão numa tela.
+- **Espaço** (curadoria 01/11, Gus): régua 4 · 8 · 12 · 16 · 24 · 32 (dentro da linha · entre pílulas e título→conteúdo · cartões e
+  controles empilhados · margem e título da tela→1º bloco · entre blocos · antes do raro). Título de bloco é sempre a `Divisoria`, com a ação
+  à direita (`acao`: texto, ou `icone`); a `Capa` leva o `rotulo` em maiúsculas. `Grupo` com mais de uma linha vira um cartão
+  com fio (Gus 12/11; `junto` força com uma linha só); pílulas soltas só para o que se marca. Toda tela tem a barra fina de 44 pt ao rolar (`Tela`, nome em
+  `tituloBarra` quando difere do título), translúcida com desfoque e fio fino, como a do iPhone; na web, a barra de status do celular segue o tema do app (`corDaBarraDoSistema`). Linha "Novo X" só com a lista vazia. Página de acompanhar entra em `SEM_MAIS` (o + cobria o valor
+  à direita). Tela que passa de duas rolagens ganha página: Casa › Na casa (`/casa/atividade`), Casa › Quem mora (`/casa/moradores`),
+  Compras › Mercado da casa (`/compras/mercado-da-casa`); a Aparência mora em Ajustes e Minhas casas no alto do Seu perfil.
+- **Tamanhos de letra, um por papel** (Gus 16/11: "algumas páginas estão com a fonte maior que outras"): o título de toda aba e página é `tituloGrande` (34; a saudação do Hoje também);
+  o número grande de toda `Capa` é `numero` (28), em todas as seções e páginas; o do `Cartao` também (diminui sozinho só quando é longo). `tituloGrande` nunca dentro de capa ou cartão.
+- **O que vem antes do nome numa linha** (ícone, foto, número; Gus 31/10) vai em `CaixaDoIcone` (`ui/Lista.tsx`; o `IconeTile` já usa): 44 px a partir de 8 px da borda,
+  como o círculo da `LinhaItem`, para o ícone e o nome ficarem na mesma coluna em todo cartão; o fio entre as linhas começa no nome (`ml-16`). Nada de `w-6` solto.
+
+## Criar, atalhos e fichas
+
+- **Um caminho para criar por tela** (curadoria 01/11, Gus): tela com o campo de anotar no alto (Compras, outra lista, Para assistir) e o Seu
+  perfil com os ajustes ficam sem o + flutuante (`SEM_MAIS` em `MenuBrilho.tsx`); o + abre o Criar com os blocos da seção onde a pessoa
+  está primeiro (`gruposDaSecao`, Gus 01/11; no Hoje, o de acesso rápido). A linha "Novo X" só
+  aparece com a lista vazia, e o vazio não repete o que a capa já diz.
+- **Atalhos** (`Atalhos`, `ui/Fichas.tsx`): o que se abre de vez em quando numa seção (Análises, Extrato, Plano no Dinheiro) vira uma
+  fileira de fichas com ícone logo abaixo do resumo, no lugar de linhas de menu no fim. Ficha dentro de uma pílula do `Grupo`: `Fichas sobreCartao`.
+  A fileira é editável (Gus 02/11, como a da Casa): `AtalhosEditaveis` (`components/comum`) com a ficha "Editar" no fim, que abre Personalizar da seção; quais aparecem e a ordem
+  por pessoa (`EscolherAtalhosDaSecao`); ficha só com contorno, sem fundo (Gus 12/11); seção nova = uma `Secao` em `regras/atalhos.ts` (prefixo próprio na tela "hoje" de `set_tela`, que só aceita hoje, casa e compras).
+  Linha que só leva a outra página vira ficha, não linha da seção.
+- **Atalhos: até 4 à vista** (Gus 16/11, lei de Hick): `Atalhos` com `aVista={4}` mostra 4 e um "Mais", que abre o resto ali mesmo (o "Editar"
+  aparece depois). Uma coisa num lugar só: o que já é aba do menu não é atalho padrão de outra seção (Compras na Casa, Mercado no Dinheiro).
+- **Fichas numa linha só** (Gus 02/11): toda fileira de fichas (`Fichas`, `FiltroFichas`, `Atalhos`) rola para o lado, de borda a borda, e nada cai para a linha de baixo (a pílula que sobrava sozinha embaixo parecia quebrada). Não há mais o `rolar`: é sempre assim.
+
+## Textos, datas e campos
+
+- **Datas e horas num formato** (curadoria 01/11): o que venceu é "venceu ontem" ou "venceu 18/10" (`textoVenceu`), a hora é "19h" ou
+  "15h30" (`hora` de `lib/datas`); "Excluir" para tirar algo, "Apagar" só para o registro de um dia.
+- **Campos de número** (Gus 02/11): ninguém digita vírgula, dois-pontos nem barra. `Campo` e `EntradaDeTexto` levam `mascara` (`src/lib/mascaras.ts`), que abre o teclado de números:
+  `decimal` (dinheiro e medida: km, kg, litros) enche da direita para a esquerda com duas casas (5 2 0 → 5,20) e, se a pessoa toca a vírgula, fica livre (5,2);
+  `tempo` (32 = minutos, 3230 → 32:30, 10500 → 1:05:00), `hora` (730 → 7:30) e `data` (1503 → 15/03, com o ano se vier). Contagem (páginas, rounds, dias, %, quantidade) fica sem máscara, no `number-pad` ou no `decimal-pad`.
+- **Teclado** (Gus 01/11): nenhuma tela ou janela abre com o teclado (sem `autoFocus` ao abrir; a pessoa vê as opções e toca no campo).
+  `autoFocus` só no campo que aparece por um toque (o "Outro", a "Data final", o comentário). Todo campo tem o "Concluir": o `Campo` já põe;
+  `TextInput` solto é `EntradaDeTexto` (`ui/Teclado.tsx`; no iPhone a barra acima do teclado: nas abas o InputAccessoryView, na janela um View comum no pé, `BarraDaJanela`, nunca o InputAccessoryView dentro do Modal; no Android a tecla ✓ nos campos de uma linha).
+
+## Movimento, gestos e avisos
+
+- **Movimento** (Gus 22/10): sutil, de 150 a 320 ms, e só quando diz algo (deu certo, abriu, mudou de valor); nunca segura o toque.
+  Durações e molas em `MOV` (`ui/Movimento.tsx`); toque que aperta com `Apertavel`, valor que enche com `useAte` ou `ArcoQueEnche`,
+  trocar o que a seção mostra (vista, filtro, mês) com `Troca`, linha que abre com `SetaQueGira` e `Abre` (ou `abrindo` para as linhas de um Grupo), sempre com o Reanimated
+  (que para sozinho com "reduzir movimento" ligado; fora dele, pergunte a `useMenosMovimento`). Nada de animação em laço fora das bordas.
+  Concluir dá retorno (Gus 02/11, `ui/Comemorar.tsx`): o círculo da `LinhaItem` estoura (anel e faíscas, `Estouro`) com uma vibração leve (`vibrar`, `expo-haptics`;
+  na web só o Android vibra), e a linha fica riscada 420 ms antes de chamar `aoConcluir` (`ANTES_DE_SAIR`); o `Anel` pula quando sobe (o do Seu dia, no Hoje, tem traço grosso, `largura={10}`, Gus 02/11); fechar o dia
+  (a última do "Para hoje") chama `useComemorar()`: confetes lisos e o cartão "Dia fechado", com a vibração de sucesso. Momento novo de comemorar: só o
+  que fecha algo grande (o dia, a meta), nunca a cada toque.
+  Estilo animado (`useAnimatedStyle`) nunca passa por um componente com `cssInterop`: o NativeWind o junta à classe e, no aparelho,
+  o Reanimated descarta o objeto inteiro (o botão perde cantos e margem; na web não aparece). `Apertavel` resolve a classe antes da escala.
+- **A rolagem vem antes do arrastar** (Gus 02/11): gesto para o lado numa lista só começa com 16 px para o lado e desiste se o dedo subir ou descer 10 px antes (`activeOffsetX`, `failOffsetY`), e leva `touchAction: 'pan-y'` no próprio gesto, para a web rolar a partir dele (no `GestureDetector` ele se perde; foi por isso que o `ReanimatedSwipeable` saiu da `LinhaItem`).
+- **Aviso** (`useAviso`) no alto da tela, abaixo da barra de status (Gus 01/11): embaixo ele cobria o botão. Arrastar para cima tira o aviso; o gesto é do `react-native-gesture-handler` (`Gesture.Pan`), nunca `PanResponder`, que no iPhone perde o arrasto.
+- **Tocar na aba aberta** volta a tela para o alto (`irAoTopoDaAba` em `ui/rolagem.ts`; a `Tela` à vista rola), como no iPhone (Gus 01/11).
+- **Prévia da seção** (Gus, 31/10): a primeira vez numa seção abre "Como funciona" (`Previa`, `ui/Previa.tsx`): 3 passos com título, uma frase, o exemplo feito das peças de verdade num quadro cinza e, no último, o primeiro passo. É uma janela por cima da seção escurecida, com o passo no alto ("Pessoal · 1 de 3"), X, Voltar e Próximo (Gus 02/11: o leigo achou que já era a seção); fica vista assim que abre, e o ? no alto da seção reabre (`useComoFunciona` + `ajuda` da `Tela`). Seção nova: uma entrada em `PREVIAS` (`components/previas/Previas.tsx`), com chave curta (conta para o limite de 100 de `perfil.guias`), e o `ajuda` na `Tela`. Configuração em etapas (`Etapas`, `ui/Etapas.tsx`; a primeira é Montar o seu mês, em Dinheiro) só quando há 4 ou mais decisões feitas uma vez: grava tudo no fim, com um Desfazer só; o que se cria todo dia fica numa janela de um passo.
+- **Tela que quebra** não deixa o branco sem menu: o `ErrorBoundary` das abas (`ErroDaTela`) mostra Tentar de novo e Ir para o Hoje; na web, o pedaço de uma página que saiu do site com a versão nova recarrega sozinho, já na nova (`dados/versaoNova.ts`, tira a cópia da página do service worker antes).

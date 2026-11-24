@@ -1,6 +1,6 @@
 # Navegação
 
-> Regras vigentes no CLAUDE.md (seções "Menu de baixo", "Página ou janela", "Seu perfil pela foto"); rotas e janelas no [inventario.md](inventario.md) (gerado).
+> Regras vigentes em [padroes/interface.md](padroes/interface.md) (menu de baixo, página ou janela) e em [modulos/perfil.md](modulos/perfil.md) (Seu perfil pela foto); rotas e janelas no [inventario.md](inventario.md) (gerado).
 
 ## Estrutura
 - **Menu de baixo** (`src/components/MenuBrilho.tsx`): Hoje · Pessoal · Casa · Compras · Dinheiro (Gus 16/11). O Hoje é sempre a página inicial; a rota `/eu` é a aba Pessoal.
