@@ -2740,6 +2740,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/revenuecat.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/revisao.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -2803,6 +2807,10 @@
   "plugins/widgets-abrem-o-app.js": {
    "modulo": "ferramentas",
    "soPeloModulo": true
+  },
+  "scripts/banco/tipos.js": {
+   "modulo": "ferramentas",
+   "justificativa": "Ferramenta do repositório"
   },
   "scripts/config-do-painel.js": {
    "modulo": "ferramentas",
@@ -5447,9 +5455,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 558,
+   "total": 560,
    "ligados": 341,
-   "justificados": 135,
+   "justificados": 137,
    "soPeloModulo": 82,
    "semClassificacao": 0
   }

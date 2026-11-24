@@ -1,0 +1,38 @@
+# Banco descartável: sobe um Postgres do Supabase vazio a partir de supabase/migrations, roda os testes pgTAP
+# (estrutura, RLS entre casas, funções) e confere que src/dados/banco.tipos.ts bate com o banco. Nada toca a produção.
+# Roda só quando o PR mexe no banco (migração, teste, função, tipos), como o Testes: ao sair do rascunho e a cada envio depois.
+name: Banco
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'supabase/**'
+      - 'scripts/banco/**'
+      - 'src/dados/banco.tipos.ts'
+      - '.github/workflows/banco.yml'
+  workflow_dispatch:
+concurrency:
+  group: banco-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  banco:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.58.5
+      - name: Sobe o banco local e aplica as migrações (linha de base + novas)
+        run: supabase db start
+      - name: Testes do banco (pgTAP)
+        run: supabase test db
+      - name: Tipos do app batem com o banco
+        run: node scripts/banco/tipos.js
+        env:
+          SUPABASE_CLI: supabase
+      - name: Ferramentas do banco (montar a linha de base, comparar fotos)
+        run: python3 -m unittest discover -s scripts/banco -p 'teste_*.py' -v

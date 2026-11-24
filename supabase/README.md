@@ -1,0 +1,70 @@
+# Banco do Homya versionado (ADR 0003)
+
+O esquema do banco de produção (projeto Supabase `homya-app`) agora mora aqui, com um banco local descartável para testar.
+Decisão: [ADR 0003](../docs/product/decisoes/0003-backend-versionado.md), aprovada pelo Gus em 24/11/2026.
+
+| Pasta | O quê |
+|---|---|
+| `migrations/20261124000000_linha_de_base.sql` | o esquema inteiro de produção em 24/11 (75 tabelas, 226 funções, 230 gatilhos, 173 políticas, permissões, tempo real, buckets, 16 agendamentos). **Só esquema**: nenhuma linha de dados, nenhum segredo |
+| `migrations/` (as próximas) | toda mudança no banco daqui em diante, um arquivo por migração, revisado no PR |
+| `tests/` | testes pgTAP: estrutura, RLS entre casas (inclui o `x-casa` forjado, IA-086), concluir tarefa |
+| `functions/` | as 7 Edge Functions de produção (cópia fiel, versões em `functions/funcoes.json`) e a `revenuecat`, que **não existe** em produção |
+| `schema/extrair.sql` | a consulta só de metadados que tira a foto do esquema |
+| `historico/` | o SQL das 8 versões que faltam no registro de produção (v166, 169, 172, 174, 176, 177, 179, 180), só para consulta: já estão dentro da linha de base |
+| `config.toml` | o Supabase local (`supabase init`); Realtime desligado no local; `verify_jwt` das funções que se protegem sozinhas |
+
+## Usar (precisa de Docker)
+
+```bash
+npm run banco:subir     # sobe o Postgres local e aplica as migrações (1ª vez baixa a imagem, ~1 min)
+npm run banco:testar    # testes pgTAP
+npm run banco:tipos     # confere src/dados/banco.tipos.ts contra o banco local (-- --gravar para regravar)
+npm run banco:zerar     # apaga o banco local e aplica as migrações de novo
+npm run banco:parar     # desliga e apaga o banco local
+```
+
+O banco local fica em `postgresql://postgres:postgres@127.0.0.1:54322/postgres`. O CI faz o mesmo no workflow **Banco**
+(`.github/workflows/banco.yml`) quando um PR mexe em `supabase/`, `scripts/banco/` ou nos tipos.
+
+## Mudar o banco
+
+1. Crie `supabase/migrations/AAAAMMDDHHMMSS_vNNN_assunto.sql` (o número da versão é maior que o da linha de base).
+2. `npm run banco:zerar && npm run banco:testar`; acrescente um teste em `supabase/tests/` para a regra nova.
+3. `npm run banco:tipos -- --gravar` e `npm run index`; se cria CHECK ou muda formato, `npm run impact -- <tabela>` (lição da v179).
+4. PR com o SQL; **aplicar em produção continua exigindo o ok do Gus ou do Marcel** (AGENTS.md). Aplica-se como hoje (SQL Editor ou
+   `apply_migration` do MCP), com o mesmo nome do arquivo.
+5. Depois de aplicar, confira produção × repositório (abaixo).
+
+## Produção: o que NÃO fazer sem decisão
+
+- **Não rode `supabase db push` nem `supabase migration repair` contra produção.** O registro de produção
+  (`supabase_migrations.schema_migrations`) tem as versões antigas do PWA e não tem a linha de base; o `db push` recusaria ou tentaria
+  aplicar a linha de base por cima do banco. O Gus pediu para não alterar esse histórico (24/11). Se um dia o fluxo passar a ser
+  `db push`, o caminho é `migration repair` (marcar as antigas como revertidas e a linha de base como aplicada), que mexe no registro de
+  produção: só com o ok dele.
+- Não publique Edge Function daqui sem o ok (inclusive a `revenuecat`).
+- Não ponha dados reais em `seed.sql` nem nos testes: só pessoas de mentira (`@teste.invalid`).
+
+## Conferir produção × repositório (só leitura)
+
+1. Rode `schema/extrair.sql` em produção (SQL Editor ou o `execute_sql` do MCP) e salve o resultado em JSON (lista de `{sec, ord, ddl}`).
+2. `npm run banco:subir` e `scripts/banco/foto-local.sh > local.json`.
+3. `python3 scripts/banco/comparar.py producao.json local.json` → `IGUAIS` ou a lista do que diverge.
+
+Em 24/11/2026: **IGUAIS em 1.948 pedaços** (as únicas diferenças de texto eram parênteses que o Postgres 17.11 de produção escreve a mais
+que o 17.6 local, em 2 CHECK; a comparação ignora isso). Os tipos gerados do banco local batem com `src/dados/banco.tipos.ts`.
+
+Para regravar a linha de base a partir de uma foto nova (só faz sentido antes da primeira migração nova):
+`python3 scripts/banco/montar-base.py producao.json supabase/migrations/20261124000000_linha_de_base.sql`.
+O script recusa agendamento com texto que pareça segredo; os segredos do push, do backup e do cron ficam no Vault, que não é lido.
+
+## Achados ao reproduzir (24/11)
+
+- As 4 tabelas de `private` (`coin_codes`, `enfeites_livres`, `house_rev`, `rpc_ops`) não têm RLS, mas nenhum papel do app tem
+  permissão nelas e `anon` nem usa o esquema: sem risco hoje (teste 6 de `00_estrutura`).
+- `support_codes` tem permissão de leitura para `authenticated`, mas RLS sem política barra as linhas.
+- `anon` executa 9 funções de `public`, todas puras e sem leitura de tabela (calendário, liga e dois classificadores de texto do painel,
+  `admin_canal` e `admin_surface`): a lista fica fechada no teste 5;
+  uma nova quebra o teste de propósito.
+- Webhook do RevenueCat: a função está em `functions/revenuecat` (regras testadas em `__tests__/revenuecat.test.ts`), **sem deploy**.
+  Para ligar: ok do Gus, segredo `REVENUECAT_WEBHOOK_SECRET` no projeto, URL e o mesmo segredo no painel do RevenueCat.

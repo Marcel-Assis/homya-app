@@ -35,10 +35,13 @@ A `service_role` do Supabase nunca entra no app nem no repositório.
 | Produção (Supabase + homya.app + lojas) | sim | o único banco |
 | Prévia da web por PR | sim (`previews` no `wrangler.jsonc`) | usa o banco de produção |
 | CI (`Testes`) | sim | sem rede: os testes da web usam `testes-web/dados.js` e uma chave falsa |
-| Banco de teste / staging | **não** | toda mudança de banco vai direto à produção ([GAPS](../controle/GAPS.md)) |
-| Desenvolvimento local do banco (Supabase CLI) | não configurado | — |
+| Banco de teste / staging | **não** (sem staging remoto) | a migração é testada no banco local antes; aplicar em produção segue com o ok do Gus |
+| Banco local descartável (Supabase CLI + Docker) | **sim, desde 24/11** | `npm run banco:subir` e `banco:testar`; workflow `Banco` no CI ([supabase/README.md](../../supabase/README.md)) |
 
-## Proposta: backend versionado no homya-app e ambientes descartáveis (não executada)
+## Backend versionado no homya-app e ambiente descartável (executada em 24/11, ADR 0003)
+
+> Executada com o ok do Gus em 24/11/2026: passos 1 a 5 abaixo em [supabase/](../../supabase/README.md). Só a linha de base nasceu em
+> 24/11 (`20261124000000`), e não em 01/12 como previsto. O texto abaixo é o plano original, mantido como registro.
 
 Situação: o banco de produção nasceu de uma cópia do PWA em 01/11 e recebeu migrações aplicadas pelo painel e pelo MCP. O registro de
 migrações de produção não tem v166, v169, v172, v174, v176, v177, v179 e v180 ([banco.md](banco.md#divergências)), e nenhum repositório

@@ -14,7 +14,7 @@
    (`docs/product/catalogos/`), `npm run docs:gerar` e `npm run docs:check` (o CI roda). Decisão nova do Gus vai para `catalogos/decisoes.yaml`.
 
 ## Regras do projeto (não quebrar)
-- **O banco é o Supabase de produção do app novo** (projeto `homya-app`), fora deste repositório e sem staging ([docs/product/banco.md](docs/product/banco.md)).
+- **O banco é o Supabase de produção do app novo** (projeto `homya-app`), sem staging; o esquema está versionado em `supabase/` com banco local para testar ([supabase/README.md](supabase/README.md)).
   Mudança no banco = migração aprovada pelo Marcel ou pelo Gus (um "ok" ao pedido que inclui a migração já basta, Gus 01/11), nunca aplicada sem esse ok.
   O PWA antigo (`casa-em-dia`) está aposentado: não se mexe nele, nem para migrações (Gus 01/11). Regra do banco nunca fica só no app.
   Sem dados pessoais nem segredos no repositório: do banco, só metadados.
