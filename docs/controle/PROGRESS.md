@@ -24,7 +24,7 @@
 | 24/11 (6343806) | revisão, ponto 3 | context e impact: linhas exatas, homônimos, JSX, modo compacto; testes às cegas; medição contra `rg -n` | ponto 4 |
 | 24/11 (efdd04a) | revisão, ponto 4 | 14 campos cortados completados; 59 trechos sem proposta revisados; G8 | regras |
 | 24/11 (6e7023e) | revisão, ponto 4 | regras_estado e evidência; verificacao das integrações; cobertura-semantica.md | matriz e relatório |
-| 24/11 (este commit) | revisão | REQUIREMENTS (126 + 8; RV 17 + 3), GAPS, FINAL-REPORT, revisão adversarial com a resposta ponto a ponto | nova revisão independente, sem merge |
+| 24/11 (ff5e534) | revisão | REQUIREMENTS (126 + 8; RV 17 + 3), GAPS, FINAL-REPORT, revisão adversarial com a resposta ponto a ponto | nova revisão independente, sem merge |
 
 ## Para retomar
 - Tudo está na branch `docs/product-knowledge-architecture` e no PR dela. O que falta está em [GAPS.md](GAPS.md) (G1–G8 dependem do Gus ou de outra thread; D1–D11 são da documentação).
