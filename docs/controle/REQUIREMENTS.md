@@ -177,10 +177,14 @@ Pedidos da revisão (comentário de revisão no PR #228, assumido pelo Gus como 
 | TK3 | Instrução fixa menor | concluído | AGENTS.md 7,3 → 5,7 mil bytes; Expo em `padroes/expo.md` | tirar o casa-em-dia do projeto e desligar conectores: decisão do Gus |
 | TK4 | Fluxo econômico (chamadas juntas, releituras, saídas, tentativas, subagentes, threads) | concluído | AGENTS.md "Economia de tokens"; protocolo-ia.md | — |
 | TK5 | Medido separado de estimado, com limitações | concluído | economia-de-tokens.md, tabelas "Tipo" e "Limitações" | — |
-| TK6 | Comparar tarefas equivalentes antes e depois | parcial | só uma sessão medida | GAPS D7 |
+| TK6 | Comparar tarefas equivalentes antes e depois | parcial | só uma sessão medida | GAPS D7: em tarefas reais futuras |
+| TK7 | `verificar` sem verde enganoso (revisão do Marcel 24/11): falha do git ou da base, do spawn, saída vazia ou ilegível, nenhum teste | concluído | `scripts/contexto/lib/verificacao.js`; 4 testes em `__tests__/contexto.test.ts` ("verificar: sem verde enganoso") | — |
+| TK8 | Regras sem proibição absoluta (subagente e leitura inteira quando precisa; compacto e `rg` quando a região é conhecida) | concluído | AGENTS.md "Economia de tokens"; protocolo-ia.md | — |
+| TK9 | 46% como proxy e cache ≠ limite do plano; Sentry preservado | concluído | economia-de-tokens.md | — |
+| TK10 | CI `Testes` verde no SHA final antes do merge | parcial | o resultado fica no PR (o arquivo não pode citar o próprio SHA) | exigido antes do merge; repetir a cada commit novo |
 
 ## Revisão final (24/11/2026, refeita depois da revisão independente)
 Conferida linha a linha contra os arquivos citados na coluna de evidência, depois do `docs:check` sem erros e dos testes das ferramentas e da importação.
-Totais do pedido: **140 requisitos**: 131 concluídos, 9 parciais (R05.1, R05.3, R07.3, R15.3, R16.3, R26.2, R26.4, R26.9, TK6), 0 bloqueados, 0 N/A.
+Totais do pedido: **144 requisitos**: 134 concluídos, 10 parciais (R05.1, R05.3, R07.3, R15.3, R16.3, R26.2, R26.4, R26.9, TK6, TK10), 0 bloqueados, 0 N/A.
 Antes da revisão independente eram 128 e 6: R26.2 e R26.4 voltaram a parciais (a revisão mostrou classificação lexical e campos sem fonte).
 Pedidos da revisão independente: **20**: 17 concluídos, 3 parciais (RV3.5, RV4.2, RV4.5). Os parciais e o motivo estão em [GAPS.md](GAPS.md).

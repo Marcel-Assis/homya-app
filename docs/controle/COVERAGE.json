@@ -2848,6 +2848,10 @@
    "modulo": "ferramentas",
    "justificativa": "Ferramenta do repositório"
   },
+  "scripts/contexto/lib/verificacao.js": {
+   "modulo": "ferramentas",
+   "justificativa": "Ferramenta do repositório"
+  },
   "scripts/contexto/medir-contexto.js": {
    "modulo": "ferramentas",
    "justificativa": "Ferramenta do repositório"
@@ -5443,9 +5447,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 557,
+   "total": 558,
    "ligados": 341,
-   "justificados": 134,
+   "justificados": 135,
    "soPeloModulo": 82,
    "semClassificacao": 0
   }

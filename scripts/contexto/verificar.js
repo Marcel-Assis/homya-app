@@ -4,11 +4,14 @@
    tokens das IAs). Verde = uma linha por passo. Vermelho = só os erros, até --max linhas por passo (padrão 12), com o total.
    Passos: tipos (tsc), lint dos arquivos mudados, testes relacionados aos arquivos mudados (jest --findRelatedTests) e, se mudou
    catálogo, documentação ou código, os erros do docs:check. Sem argumentos, os arquivos mudados vêm do git (contra origin/main e
-   o que ainda não foi enviado). --tudo roda o lint e os testes inteiros (o CI faz isso uma vez por PR; aqui é raro). */
+   o que ainda não foi enviado). --tudo roda o lint e os testes inteiros (o CI faz isso uma vez por PR; aqui é raro).
+   Falha ao iniciar, saída vazia ou ilegível nunca vira verde (lib/verificacao.js, testada em __tests__/contexto.test.ts).
+   "nenhum teste relacionado" é dito à parte: não é cobertura. Não substitui o CI Testes no SHA final antes do merge. */
 const { spawnSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const V = require('./lib/verificacao');
 
 const RAIZ = path.resolve(__dirname, '../..');
 const args = process.argv.slice(2);
@@ -20,16 +23,15 @@ const soArquivos = args.filter((a, i) => !a.startsWith('--') && !(iMax >= 0 && i
 const roda = (cmd, a, opts = {}) => {
   const t = Date.now();
   const r = spawnSync(cmd, a, { cwd: RAIZ, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...opts });
-  return { ok: r.status === 0, saida: `${r.stdout || ''}${r.stderr || ''}`, s: Math.round((Date.now() - t) / 100) / 10 };
+  return {
+    ok: !r.error && r.status === 0, status: r.status, erro: r.error && r.error.message,
+    saida: `${r.stdout || ''}${r.stderr || ''}`, s: Math.round((Date.now() - t) / 100) / 10,
+  };
 };
-const git = a => roda('git', a).saida.split('\n').map(x => x.trim()).filter(Boolean);
-
-function mudados() {
-  if (soArquivos.length) return soArquivos;
-  const base = git(['merge-base', 'HEAD', 'origin/main'])[0];
-  const l = new Set([...(base ? git(['diff', '--name-only', base]) : []), ...git(['diff', '--name-only']), ...git(['ls-files', '--others', '--exclude-standard'])]);
-  return [...l].filter(p => fs.existsSync(path.join(RAIZ, p)));
-}
+const git = a => {
+  const r = roda('git', a);
+  return { ok: r.ok, linhas: r.saida.split('\n').map(x => x.trim()).filter(Boolean) };
+};
 
 let falhou = false;
 const linhas = [];
@@ -42,7 +44,16 @@ const passo = (nome, ok, s, detalhe = [], total = detalhe.length) => {
   }
 };
 
-const arqs = mudados();
+let arqs = soArquivos;
+if (!soArquivos.length && !tudo) {
+  const m = V.arquivosMudados(git);
+  if (m.erro) {
+    console.log(`✗ arquivos mudados: ${m.erro}`);
+    process.exit(1);
+  }
+  arqs = m.arquivos;
+}
+arqs = arqs.filter(p => fs.existsSync(path.join(RAIZ, p)));
 const codigo = arqs.filter(p => /\.(tsx?|jsx?)$/.test(p) && /^(src|__tests__)\//.test(p));
 /* as ferramentas de scripts/contexto são testadas por processo filho (sem import), então o teste delas entra pelo nome */
 const paraTestes = [...codigo, ...(arqs.some(p => /^scripts\/contexto\//.test(p)) && !codigo.includes('__tests__/contexto.test.ts') ? ['__tests__/contexto.test.ts'] : [])];
@@ -51,56 +62,40 @@ const bin = n => path.join(RAIZ, 'node_modules/.bin', n);
 /* 1. tipos: o projeto inteiro (um erro de tipo aparece longe de onde se mexeu), com cache incremental */
 {
   const r = roda(bin('tsc'), ['--noEmit', '--pretty', 'false', '--incremental', '--tsBuildInfoFile', path.join(os.tmpdir(), 'homya-tsc.tsbuildinfo')]);
-  const erros = r.saida.split('\n').filter(l => /error TS\d+/.test(l)).map(l => l.replace(/\s+/g, ' ').slice(0, 220));
-  passo('tipos', r.ok, r.s, erros);
+  const v = V.lerTipos(r);
+  passo('tipos', v.ok, r.s, v.erros);
 }
 
 /* 2. lint: só os arquivos de código mudados (ou tudo com --tudo); a saída em JSON vira "arquivo:linha regra" */
 if (tudo || codigo.length) {
   const r = roda(bin('eslint'), ['-f', 'json', ...(tudo ? ['src', '__tests__'] : codigo)]);
-  let erros = [];
-  try {
-    for (const f of JSON.parse(r.saida.slice(r.saida.indexOf('['))))
-      for (const m of f.messages) erros.push(`${path.relative(RAIZ, f.filePath)}:${m.line} ${m.ruleId || ''} ${m.message}`.slice(0, 220));
-  } catch {
-    erros = r.ok ? [] : r.saida.split('\n').filter(Boolean).slice(0, MAX);
-  }
-  passo(`lint (${tudo ? 'tudo' : `${codigo.length} arquivo(s)`})`, r.ok && !erros.length, r.s, erros);
+  const v = V.lerLint(r, RAIZ);
+  passo(`lint (${tudo ? 'tudo' : `${codigo.length} arquivo(s)`})`, v.ok, r.s, v.erros);
 } else linhas.push('· lint: nenhum arquivo de código mudou');
 
 /* 3. testes: só os relacionados aos arquivos mudados; da falha, o nome do teste e as primeiras linhas da mensagem */
 if (tudo || paraTestes.length) {
   const out = path.join(os.tmpdir(), `homya-jest-${process.pid}.json`);
+  fs.rmSync(out, { force: true });
   const r = roda(bin('jest'), [...(tudo ? [] : ['--findRelatedTests', ...paraTestes]), '--silent', '--json', '--outputFile', out, '--passWithNoTests']);
-  const erros = [];
-  let n = '?';
+  let j = null;
   try {
-    const j = JSON.parse(fs.readFileSync(out, 'utf8'));
-    n = `${j.numPassedTests}/${j.numTotalTests}`;
-    for (const s of j.testResults)
-      for (const t of s.assertionResults.filter(x => x.status === 'failed'))
-        erros.push(`${path.relative(RAIZ, s.name)} › ${t.fullName}: ${String(t.failureMessages[0] || '').replace(/\u001b\[\d+m/g, '').split('\n').filter(l => l.trim() && !/^\s+at |Error name:/.test(l)).slice(0, 3).join(' | ').slice(0, 300)}`);
-    for (const s of j.testResults.filter(x => x.status === 'failed' && !x.assertionResults.some(a => a.status === 'failed')))
-      erros.push(`${path.relative(RAIZ, s.name)}: ${String(s.message || '').replace(/\u001b\[\d+m/g, '').split('\n').filter(Boolean).slice(0, 2).join(' | ').slice(0, 240)}`);
-    fs.rmSync(out, { force: true });
+    j = JSON.parse(fs.readFileSync(out, 'utf8'));
   } catch {
-    if (!r.ok) erros.push(...r.saida.split('\n').filter(Boolean).slice(-MAX));
+    j = null;
   }
-  passo(`testes relacionados (${n})`, r.ok && !erros.length, r.s, erros);
+  fs.rmSync(out, { force: true });
+  const v = V.lerJest(r, j, RAIZ);
+  if (v.nenhum && v.ok) linhas.push(`· testes: nenhum teste relacionado aos ${paraTestes.length} arquivo(s) (não é cobertura; o CI roda a suíte)`);
+  else passo(`testes relacionados (${v.n})`, v.ok, r.s, v.erros);
 } else linhas.push('· testes: nenhum arquivo de código mudou');
 
 /* 4. documentação: os erros do docs:check (os avisos só contados), quando mudou código, catálogo ou documento */
-if (arqs.some(p => /^(src|docs|scripts\/contexto|__tests__)\//.test(p) || /\.md$/.test(p))) {
+if (tudo || arqs.some(p => /^(src|docs|scripts\/contexto|__tests__)\//.test(p) || /\.md$/.test(p))) {
   const r = roda(process.execPath, [path.join(RAIZ, 'scripts/contexto/checar-docs.js'), '--json']);
-  let erros = [];
-  try {
-    const j = JSON.parse(r.saida.slice(r.saida.indexOf('{')));
-    erros = j.erros.map(e => `[${e.tipo}] ${e.onde}: ${e.msg}`.slice(0, 240));
-  } catch {
-    erros = r.ok ? [] : r.saida.split('\n').filter(Boolean).slice(0, MAX);
-  }
-  passo('docs:check', !erros.length, r.s, erros);
+  const v = V.lerDocs(r);
+  passo('docs:check', v.ok, r.s, v.erros);
 }
 
-console.log(`${arqs.length} arquivo(s) mudado(s)\n${linhas.join('\n')}`);
+console.log(`${tudo ? 'tudo' : `${arqs.length} arquivo(s) mudado(s)`}\n${linhas.join('\n')}`);
 process.exitCode = falhou ? 1 : 0;

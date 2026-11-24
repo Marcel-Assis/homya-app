@@ -38,8 +38,9 @@ O GitHub é a fonte compartilhada. O Gus decide; o Marcel também aprova layout 
 
 ## Economia de tokens (o limite do plano das IAs é o custo real)
 Cada chamada ao modelo relê o contexto inteiro: o que mais gasta é o **número de chamadas × o tamanho do contexto**, não a saída de um comando ([economia-de-tokens.md](docs/product/economia-de-tokens.md)).
-- Chamadas independentes vão juntas numa resposta só; nada de ler, editar e reler o mesmo arquivo em passos separados (a edição já confirma).
-- Verificar = **`npm run verificar`** (tipos, lint e testes dos arquivos mudados e o docs:check, uma linha por passo); não rode os quatro separados.
-- Leia intervalos (`sed -n 'A,Bp'`, as linhas do `context`), nunca arquivo inteiro grande, e não releia o que já está no contexto.
-- Saída longa (log, JSON, teste): filtre na própria chamada (`| tail -20`, `--json` + resumo). Duas falhas seguidas no mesmo ponto: pare e leia a causa, não tente às cegas.
-- Uma tarefa por thread; sem subagente, salvo pedido. Expo, EAS e rotas: [docs/product/padroes/expo.md](docs/product/padroes/expo.md) (sob demanda).
+- Agrupe numa resposta as chamadas independentes; não releia um arquivo só para confirmar a edição (a ferramenta já confirma).
+- Verificar = **`npm run verificar`** (tipos, lint e testes do que mudou e o docs:check, uma linha por passo). Não substitui o CI `Testes` no SHA final antes do merge.
+- Região já conhecida: `npm run context -- <id> --compacto` (arquivo:linha) ou `rg -n` direto, e leia o intervalo; o `context` completo é para o que ainda não se conhece.
+  Leia o arquivo inteiro quando o símbolo é o arquivo ou a mudança exige; não releia o que ainda está no contexto.
+- Saída longa (log, JSON, teste): filtre na própria chamada (`| tail -20`, `--json` + resumo). Duas falhas seguidas no mesmo ponto: leia a causa antes de tentar de novo.
+- Uma tarefa por thread. Subagente só quando o trabalho é grande e paralelo de verdade (ele carrega o contexto fixo de novo). Expo, EAS e rotas: [docs/product/padroes/expo.md](docs/product/padroes/expo.md) (sob demanda).

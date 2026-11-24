@@ -27,8 +27,9 @@
 
 ## Gastar poucos tokens no fluxo inteiro
 O custo real é o número de chamadas × o contexto relido em cada uma ([economia-de-tokens.md](economia-de-tokens.md), medido).
-Junte as chamadas independentes numa resposta, não releia o que já está no contexto, filtre saídas longas na própria chamada,
-verifique com um `npm run verificar` só no fim de cada rodada de mudanças e, depois de duas falhas no mesmo ponto, leia a causa antes de tentar de novo.
+Junte as chamadas independentes numa resposta, não releia o que já está no contexto, use o modo compacto ou `rg -n` quando a região já é conhecida,
+filtre saídas longas na própria chamada, verifique com um `npm run verificar` no fim de cada rodada de mudanças e, depois de duas falhas no mesmo ponto,
+leia a causa antes de tentar de novo. Nada disso proíbe ler um arquivo inteiro ou usar subagente quando a tarefa pede; o CI `Testes` no SHA final continua obrigatório.
 
 ## Antes de abrir um arquivo grande
 Busque por símbolo, referência, mensagem de erro, caminho ou intervalo de linhas. Os maiores (`banco.tipos.ts` 4,4 mil linhas, `dinheiro/Janelas.tsx` 1,6 mil, `eu/Registrar.tsx` 1,5 mil, `regras/compras.ts` 1,2 mil) quase nunca precisam ser lidos inteiros.

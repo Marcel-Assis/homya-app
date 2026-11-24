@@ -246,3 +246,46 @@ describe('reconhecimento cego (textos sorteados, não escolhidos à mão; sement
     expect(saida.length).toBeLessThan(2500);
   });
 });
+
+/* npm run verificar: os casos de falha nunca viram verde (revisão do Marcel, 24/11). Testa a leitura dos resultados sem rodar tsc nem jest. */
+describe('verificar: sem verde enganoso', () => {
+  const V = require('../scripts/contexto/lib/verificacao');
+  const r = (o: object) => ({ ok: true, status: 0, erro: undefined, saida: '', ...o });
+
+  test('sem a base origin/main falha e diz o que fazer, em vez de olhar só o que não foi commitado', () => {
+    const git = (a: string[]) => (a[0] === 'merge-base' ? { ok: false, linhas: [] } : { ok: true, linhas: ['x.ts'] });
+    expect(V.arquivosMudados(git).erro).toMatch(/origin\/main/);
+    const gitDiffQuebra = (a: string[]) => (a[0] === 'diff' ? { ok: false, linhas: [] } : { ok: true, linhas: ['abc'] });
+    expect(V.arquivosMudados(gitDiffQuebra).erro).toMatch(/git falhou/);
+    const bom = (a: string[]) => ({ ok: true, linhas: a[0] === 'merge-base' ? ['abc'] : ['a.ts', 'b.ts'] });
+    expect(V.arquivosMudados(bom).arquivos).toEqual(['a.ts', 'b.ts']);
+  });
+  test('falha ao iniciar, interrupção ou código diferente de zero sem erro reconhecido é vermelho com o motivo', () => {
+    expect(V.lerTipos(r({ ok: false, status: null, erro: 'spawn tsc ENOENT' }))).toMatchObject({ ok: false, erros: [expect.stringMatching(/não iniciou/)] });
+    expect(V.lerTipos(r({ ok: false, status: null }))).toMatchObject({ ok: false, erros: [expect.stringMatching(/interrompido/)] });
+    expect(V.lerTipos(r({ ok: false, status: 2, saida: 'algo estranho' }))).toMatchObject({ ok: false, erros: [expect.stringMatching(/código 2: algo estranho/)] });
+    expect(V.lerTipos(r({ ok: false, status: 2, saida: 'a.ts(1,2): error TS2322: x' })).erros).toEqual(['a.ts(1,2): error TS2322: x']);
+    expect(V.lerTipos(r({})).ok).toBe(true);
+  });
+  test('docs:check e lint exigem o comando ok E a saída entendida', () => {
+    expect(V.lerDocs(r({ saida: '' })).ok).toBe(false); // saída vazia com código 0
+    expect(V.lerDocs(r({ ok: false, status: 1, saida: '{"erros":[]}' })).ok).toBe(false); // código 1 sem erro listado
+    expect(V.lerDocs(r({ saida: '{"erros":[{"tipo":"link","onde":"a.md","msg":"quebrado"}]}' }))).toMatchObject({ ok: false, erros: ['[link] a.md: quebrado'] });
+    expect(V.lerDocs(r({ saida: '{"erros":[],"avisos":[1]}' })).ok).toBe(true);
+    expect(V.lerLint(r({ saida: 'Oops' }), '/').ok).toBe(false);
+    expect(V.lerLint(r({ ok: false, status: 2, saida: '[]' }), '/').ok).toBe(false);
+    expect(V.lerLint(r({ saida: '[{"filePath":"/src/a.ts","messages":[]}]' }), '/').ok).toBe(true);
+  });
+  test('jest: sem relatório é vermelho; zero testes é "nenhum", não cobertura; a falha traz a mensagem sem a pilha', () => {
+    expect(V.lerJest(r({}), null, '/')).toMatchObject({ ok: false, erros: [expect.stringMatching(/sem o relatório/)] });
+    expect(V.lerJest(r({}), { numTotalTests: 0, numPassedTests: 0, testResults: [] }, '/')).toMatchObject({ ok: true, nenhum: true });
+    const falha = {
+      numTotalTests: 2, numPassedTests: 1,
+      testResults: [{ name: '/t/a.test.ts', status: 'failed', assertionResults: [{ status: 'failed', fullName: 'x', failureMessages: ['Error: esperado 1\n    at f (a.ts:1)\nError name: "Error"\nrecebido 2'] }] }],
+    };
+    const v = V.lerJest(r({ ok: false, status: 1 }), falha, '/');
+    expect(v).toMatchObject({ ok: false, n: '1/2', nenhum: false });
+    expect(v.erros[0]).toBe('t/a.test.ts › x: Error: esperado 1 | recebido 2');
+    expect(V.lerJest(r({ ok: false, status: 1 }), { numTotalTests: 1, numPassedTests: 1, testResults: [] }, '/').ok).toBe(false);
+  });
+});
