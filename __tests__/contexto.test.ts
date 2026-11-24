@@ -76,3 +76,14 @@ describe('npm run docs:check', () => {
     expect(saida.totais.funcionalidades).toBeGreaterThan(100);
   });
 });
+
+describe('npm run context e impact (casos da revisão do Codex, 24/11)', () => {
+  const roda = (script: string, arg: string) => execFileSync(process.execPath, [`scripts/contexto/${script}.js`, arg], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }).toString();
+  test('o símbolo pedido aparece com as linhas, mesmo quando o arquivo já entrou pela funcionalidade', () => {
+    const saida = roda('contexto', 'tirarTocadas');
+    expect(saida.split('## Onde ler o código')[1]).toMatch(/tirarTocadas :\d+-\d+/);
+  });
+  test('o impacto de um símbolo segue pelo barril que o reexporta', () => {
+    expect(roda('impacto', 'src/components/ui/Lista.tsx#Grupo')).toMatch(/- \/compras \(nível 2\)/);
+  });
+});

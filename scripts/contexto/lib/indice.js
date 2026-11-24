@@ -118,13 +118,15 @@ function montar() {
       soTipos: [...new Set(internos.filter(i => i.soTipo).map(i => i.arquivo))].sort(),
       externos: [...new Set(a.imports.filter(i => i.externo).map(i => i.externo.split('/').slice(0, i.externo.startsWith('@') ? 2 : 1).join('/')))].sort(),
       naoAchados: a.imports.filter(i => i.naoAchado).map(i => i.spec),
+      /* arquivos que este reexporta (o barril index.ts): o impacto por símbolo precisa seguir por aqui */
+      reexporta: [...new Set(internos.filter(i => i.reexporta).map(i => i.arquivo))].sort(),
       importadoPor: [],
     };
     grafo[p] = [...new Set(internos.filter(i => !i.soTipo && !/^__tests__/.test(p)).map(i => i.arquivo))];
   }
   for (const [p, d] of Object.entries(dep)) for (const q of d.importa) if (dep[q]) dep[q].importadoPor.push(p);
   for (const d of Object.values(dep)) d.importadoPor.sort();
-  for (const d of Object.values(dep)) for (const k of ['soTipos', 'externos', 'naoAchados']) if (!d[k].length) delete d[k];
+  for (const d of Object.values(dep)) for (const k of ['soTipos', 'externos', 'naoAchados', 'reexporta']) if (!d[k].length) delete d[k];
   const modGrafo = {};
   for (const [p, d] of Object.entries(dep)) {
     const m = codeMap[p].modulo || '?';

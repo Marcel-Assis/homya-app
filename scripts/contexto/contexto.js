@@ -94,7 +94,11 @@ out.roadmap = corta(ev('roadmap'), fmtEvo);
 const cod = codigoDasFuncs(funcsMostrar);
 if (principal.tipo === 'arquivo' || principal.tipo === 'simbolo') {
   const arq = principal.item.arquivo || principal.item.id.split('#')[0];
-  if (!cod.some(c => c.arq === arq)) cod.unshift({ arq, simbolos: new Map(principal.item.s ? [[principal.item.s.nome, principal.item.s]] : []), funcs: new Set() });
+  /* o símbolo pedido vem primeiro, mesmo quando o arquivo dele já entrou por uma funcionalidade */
+  const i = cod.findIndex(c => c.arq === arq);
+  const e = i >= 0 ? cod.splice(i, 1)[0] : { arq, simbolos: new Map(), funcs: new Set() };
+  if (principal.item.s) e.simbolos = new Map([[principal.item.s.nome, principal.item.s], ...[...e.simbolos].filter(([n]) => n !== principal.item.s.nome)]);
+  cod.unshift(e);
 }
 /* o que o próprio item cita (os arquivos do problema, os símbolos da integração) vem primeiro */
 if (out.item) {

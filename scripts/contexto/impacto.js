@@ -68,6 +68,8 @@ for (let d = 1; d <= PROF; d++) {
     let viaSimbolo = d === 1 && sims && sims.size ? [...chamadores.entries()].filter(([, de]) => de.startsWith(`${a}#`)).map(([c]) => c.split('#')[0]) : null;
     /* símbolo usado só dentro do próprio arquivo (ou só em teste): quem importa o arquivo pode chegar nele por outra função dele */
     if (viaSimbolo && !viaSimbolo.some(q => q !== a && q.startsWith('src/'))) viaSimbolo = null;
+    /* o barril que reexporta o arquivo (src/components/ui/index.ts) também leva ao símbolo: segue por ele no nível seguinte */
+    if (viaSimbolo) viaSimbolo = [...new Set([...viaSimbolo, ...(ix.dep.arquivos[a]?.importadoPor || []).filter(q => (ix.dep.arquivos[q]?.reexporta || []).includes(a))])];
     for (const q of viaSimbolo || ix.dep.arquivos[a]?.importadoPor || []) {
       if (nivel.has(q) || q.startsWith('__tests__')) continue;
       nivel.set(q, d);
