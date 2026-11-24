@@ -1,0 +1,275 @@
+# Oportunidades de evolução — módulo principal: shell. Catálogo vivo: edite aqui (estado, aprovação, prioridade).
+# A importação das auditorias só acrescenta registros novos; oportunidade nova à mão: EVO-M-nnn. Nada aqui está aprovado só por estar listado.
+oportunidades:
+- id: EVO-05BUXDESIG-003
+  titulo: Estética/minimalismo
+  modulos:
+  - shell
+  temas:
+  - aprofundar
+  - simplificar
+  - navegacao
+  - design-system
+  - acessibilidade
+  - nielsen
+  descricao: '| Estética/minimalismo | hierarquia por ação e relevância, não remover profundidade; reduzir adornos redundantes |'
+  fontes:
+  - 'audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L31 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Heurísticas de Nielsen: aplicação, não pontuação)'
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-05BUXDESIG-012
+  titulo: '- https://developer.apple.com/design/human-interface-guidelines/layout'
+  modulos:
+  - shell
+  - auth
+  temas:
+  - navegacao
+  - interface
+  - design-system
+  - acessibilidade
+  descricao: '- https://developer.apple.com/design/human-interface-guidelines/layout'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L48 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Referências verificadas)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CODEXHANDO-003
+  titulo: 1. Enumerar git ls-files de src/app, src/components, src/dados, __tests__, testes-web, scripts e…
+  modulos:
+  - shell
+  - design-system
+  - transversal
+  temas:
+  - nova-funcionalidade
+  - navegacao
+  - interface
+  descricao: 1. Enumerar git ls-files de src/app, src/components, src/dados, __tests__, testes-web, scripts e migrations/backend disponíveis. Reconciliar 67 rotas e 93 janelas de COVERAGE.md (fonte Claude)
+    com árvore real; acrescentar elementos omitidos e distinguir alias/layout, janelas condicionais, filhos, CRUD e permissões.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/CODEX-HANDOFF.md#L10 (CODEX-HANDOFF — validação independente em ambiente executável › Passo A — baseline/inventário)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-F-013
+  titulo: 'Resolver F-013: Dependente vê a aba Dinheiro, mas o banco devolve tudo vazio'
+  modulos:
+  - shell
+  temas:
+  - nova-funcionalidade
+  - concorrentes
+  - personalizacao
+  - navegacao
+  - interface
+  - nielsen
+  - arquitetura
+  problema: F-013
+  descricao: a tela convida a criar algo que o banco vai recusar
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L576 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINDINGS.md#L33 (Achados da auditoria de lançamento › Resumo)
+  - 'main:docs/audit/FINDINGS.md#L267 (Achados da auditoria de lançamento › P2: primeiras semanas depois do lançamento › F-013 · P2 · MELHORAR · Comprovado)'
+  origem: Claude (auditoria de lançamento)
+  proposta: esconder Dinheiro (ou mostrar um vazio "Quem cuida das contas é o responsável") quando `!can('bills')`
+  riscos: nenhum
+  aceitacao: dependente sem `bills` não vê a aba nem o atalho de Novo gasto
+  concorrencia: OurHome mostra ao filho só as abas dele
+  fundamento: Nielsen 5 (prevenir erro) e 8
+  impacto: médio
+  esforco: baixo
+  prioridade_sugerida: P2
+  frente: T02
+  estado: em análise
+  arquivos:
+  - src/components/MenuBrilho.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-F-017
+  titulo: 'Resolver F-017: O + cobre o valor à direita em várias páginas e duplica o "Novo gasto"'
+  modulos:
+  - shell
+  temas:
+  - nova-funcionalidade
+  - navegacao
+  - interface
+  - nielsen
+  - leis-de-ux
+  problema: F-017
+  descricao: valor escondido e dois caminhos para a mesma ação
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L580 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINAL-REPORT.md#L90 (Parecer final da auditoria de lançamento › Revisão adversarial (passada 8))
+  - main:docs/audit/FINDINGS.md#L37 (Achados da auditoria de lançamento › Resumo)
+  - 'main:docs/audit/FINDINGS.md#L328 (Achados da auditoria de lançamento › P2: primeiras semanas depois do lançamento › F-017 · P2 · MELHORAR · Comprovado)'
+  origem: Claude (auditoria de lançamento)
+  proposta: espaço no fim da rolagem igual à altura do + em toda `Tela` com o +; pôr Carro e Categoria em `SEM_MAIS`
+  justificativa: correção visual simples
+  riscos: nenhum
+  aceitacao: rolando até o fim, nenhum valor fica sob o +
+  concorrencia: Lembretes da Apple reserva espaço no fim da lista para o botão
+  fundamento: lei de Fitts, Nielsen 4 e 8; regra "Um caminho para criar por tela"
+  impacto: baixo
+  esforco: baixo
+  prioridade_sugerida: P2
+  frente: T11
+  estado: em análise
+  arquivos:
+  - src/components/MenuBrilho.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-F-034
+  titulo: 'Resolver F-034: Rotas repetidas no menu de abas (`rotina` e `metas` duas vezes)'
+  modulos:
+  - shell
+  temas:
+  - correcao
+  - navegacao
+  - interface
+  - operacao
+  problema: F-034
+  descricao: 'código duplicado; risco de opção divergente. **Evidência**: arquivo. **Consequência**: nenhuma visível hoje. **Fundamento**: manutenção. **Solução**: manter uma de cada. **Impacto**: baixo.
+    **Esforço**: muito baixo. **Confiança**: alta. **Riscos**: nenhum. **Prioridade**: P3. **Critério de aceitação**: uma entrada por rota; CI de telas verde. **Referência competitiva**: não se aplica.
+    **Justificativa**: limpeza'
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L597 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINDINGS.md#L54 (Achados da auditoria de lançamento › Resumo)
+  - main:docs/audit/FINDINGS.md#L546 (Achados da auditoria de lançamento › P3 e P4 › F-034 · P3 · REMOVER · Comprovado)
+  origem: Claude (auditoria de lançamento)
+  proposta: 'manter uma de cada. **Impacto**: baixo. **Esforço**: muito baixo. **Confiança**: alta. **Riscos**: nenhum. **Prioridade**: P3. **Critério de aceitação**: uma entrada por rota; CI de telas verde.
+    **Referência competitiva**: não se aplica. **Justificativa**: limpeza'
+  justificativa: limpeza
+  riscos: 'nenhum. **Prioridade**: P3. **Critério de aceitação**: uma entrada por rota; CI de telas verde. **Referência competitiva**: não se aplica. **Justificativa**: limpeza'
+  aceitacao: 'uma entrada por rota; CI de telas verde. **Referência competitiva**: não se aplica. **Justificativa**: limpeza'
+  concorrencia: 'não se aplica. **Justificativa**: limpeza'
+  fundamento: 'manutenção. **Solução**: manter uma de cada. **Impacto**: baixo. **Esforço**: muito baixo. **Confiança**: alta. **Riscos**: nenhum. **Prioridade**: P3. **Critério de aceitação**: uma entrada
+    por rota; CI de telas verde. **Referência competitiva**: não se aplica. **Justificativa**: limpeza'
+  impacto: baixo
+  esforco: muito baixo
+  prioridade_sugerida: P3
+  frente: T11
+  relacionadas:
+  - EVO-IA-087
+  estado: em análise
+  arquivos:
+  - src/app/(abas)/_layout.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-IA-087
+  titulo: 'Resolver IA-087: app/(abas)/_layout.tsx 36–39 declara rotina e metas duas vezes e título Metas como Rotina. Pode gerar configuração…'
+  modulos:
+  - shell
+  temas:
+  - correcao
+  - simplificar
+  - navegacao
+  - interface
+  problema: IA-087
+  descricao: IA-087 — P1 validar; extensão F-034 — app/(abas)/_layout.tsx 36–39 declara rotina e metas duas vezes e título Metas como Rotina. Pode gerar configuração ambígua/aviso/erro dependendo da versão
+    Expo Router; não reproduzido. Remover duplicatas, canonicalizar aliases e preservar deep links legados; teste build, abertura de rota, retorno, notificações e rota antiga.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L460 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-087)
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L8 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P1
+  frente: T11
+  estado: em análise
+  arquivos:
+  - src/app/(abas)/_layout.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-089
+  titulo: 'Resolver IA-089: MenuBrilho.tsx 115–127 oculta FAB por opacidade/transform e pointerEvents none; não define…'
+  modulos:
+  - shell
+  temas:
+  - navegacao
+  - acessibilidade
+  - psicologia
+  - importacao-exportacao
+  problema: IA-089
+  descricao: IA-089 — P1 validar — MenuBrilho.tsx 115–127 oculta FAB por opacidade/transform e pointerEvents none; não define accessibilityElementsHidden/importantForAccessibility quando escondido. Pode
+    permanecer focável por VoiceOver/teclado e acionar indevidamente. Testar ao rolar, aba e teclado; excluir foco quando invisível e restaurar quando reaparece. Não afirmar comportamento nativo confirmado.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L470 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-089)
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L10 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P1
+  frente: T11
+  estado: em análise
+  arquivos:
+  - src/components/MenuBrilho.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-ROAD-R13
+  titulo: 'Pacote R13 (evolução): navegação personalizável, catálogo, captura universal, painéis e gamificação opcional (T11/T12)'
+  modulos:
+  - shell
+  temas:
+  - personalizacao
+  - navegacao
+  - gamificacao
+  - ativacao-onboarding
+  descricao: evolução · navegação personalizável, catálogo, captura universal, painéis e gamificação opcional (T11/T12) · R7/R10/R11 · G · descoberta e ativação melhores, sem modificar registros quando
+    ocultos
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ROADMAP.md#L20 (ROADMAP — execução consolidada e dependências › Ordem e critérios)
+  origem: ChatGPT (auditoria independente)
+  estado: planejada
+  motivo_estado: Pacote do roadmap de estabilização proposto pelas auditorias; execução depende de autorização do proprietário.
+  pacote: R13
+  aceitacao: descoberta e ativação melhores, sem modificar registros quando ocultos
+  dependencias: R7/R10/R11
+  esforco: G
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - riscos
+  - prioridade_sugerida

@@ -1,0 +1,596 @@
+# Oportunidades de evolução — módulo principal: design-system. Catálogo vivo: edite aqui (estado, aprovação, prioridade).
+# A importação das auditorias só acrescenta registros novos; oportunidade nova à mão: EVO-M-nnn. Nada aqui está aprovado só por estar listado.
+oportunidades:
+- id: EVO-04AVEICULO-007
+  titulo: '- Veículo→manutenção→agenda/tarefa→registro realizado→dinheiro: um evento com ID estável, separado da…'
+  modulos:
+  - design-system
+  - compras
+  - dinheiro
+  temas:
+  - integracao
+  - interface
+  descricao: '- Veículo→manutenção→agenda/tarefa→registro realizado→dinheiro: um evento com ID estável, separado da previsão; despesa real conserva histórico mesmo se veículo arquivado. Se comprar peça
+    na lista ou usar cartão, reconciliar e não somar novamente. Documentos privados e lembretes vencimento configuráveis.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md#L44 (Lote 4A — Veículos, filmes/séries, notas, objetivos e ajustes › Integrações propostas)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-05BUXDESIG-001
+  titulo: Inspecionados trechos de app/_layout, app/(abas)/_layout, MenuBrilho, CriarJanela, regras/busca, tema/tokens…
+  modulos:
+  - design-system
+  - personalizacao
+  - shell
+  temas:
+  - nova-funcionalidade
+  - integracao
+  - navegacao
+  - interface
+  - design-system
+  - acessibilidade
+  - seguranca-privacidade
+  descricao: Inspecionados trechos de app/_layout, app/(abas)/_layout, MenuBrilho, CriarJanela, regras/busca, tema/tokens e TemaProvider, ui/Tela, Janela, Campo, Botao, Texto, Icone, Vazio, Aviso, Lista,
+    Segmentado, Graficos, Ordenar, Teclado, Previa, Movimento, Brilho. Há tokens semânticos, 6 paletas, modos claro/escuro e daltonismo, tipografia Hanken, rótulos de botões e campos, roles, live regions,
+    cabeçalhos, safe area e keyboard avoiding, redução de movimento em parte do sistema, ações de ordenação para leitores de tela, estados vazios com CTA e botões com feedback busy. Preservar o que funciona.
+    Não concluir que roles equivalem a acessibilidade funcional. Componentes não inspecionados integralmente, telas e estados de todos módulos permanecem pendentes. Relatório Claude DESIGN-SYSTEM e screenshots
+    anteriores são evidência secundária, não validação independente.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L4 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Cobertura e aspectos positivos)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-05BUXDESIG-002
+  titulo: 'Fórmula WCAG: (Lclara+0,05)/(Lescura+0,05), canais sRGB linearizados. Tokens base índigo: #14141A/#FEFCFB…'
+  modulos:
+  - design-system
+  - personalizacao
+  - shell
+  temas:
+  - navegacao
+  - design-system
+  - acessibilidade
+  - seguranca-privacidade
+  descricao: 'Fórmula WCAG: (Lclara+0,05)/(Lescura+0,05), canais sRGB linearizados. Tokens base índigo: #14141A/#FEFCFB 17,94; #F4F5FA/#0A1128 17,16; #FFFFFF/#545CE7 5,17; #86869A/#F5F2F0 3,20; #7A7F98/#141C38
+    4,24. Botão base não é gradiente real; validar extremos e intermediários, transparência sobre fundo, pressed/disabled/focus, daltonismo e todas 6×2×3 combinações de modo/paleta/filtro (36). Sem medir
+    screenshots.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L20 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Contraste calculado)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-05BUXDESIG-006
+  titulo: Preservar índigo e identidade atual como base; distinguir ação principal, conteúdo informativo e estado.…
+  modulos:
+  - design-system
+  - gamificacao
+  - habitos.leitura
+  temas:
+  - simplificar
+  - navegacao
+  - interface
+  - design-system
+  - acessibilidade
+  - gamificacao
+  - ativacao-onboarding
+  - seguranca-privacidade
+  - experimento
+  descricao: 'Preservar índigo e identidade atual como base; distinguir ação principal, conteúdo informativo e estado. Hierarquia: título contextual, valor/ação primária, resumo essencial, detalhes e histórico.
+    Reduzir decoração que compete com números; status com palavra + símbolo + cor. Densidade ajustável por seção (compacta vs confortável), gráfico com texto/tabela, formulário com primeiro bloco essencial
+    e avançado progressivo. Manter tokens e família tipográfica se Dynamic Type funcionar; testar fonte do sistema como opção, não alterar por gosto. Considerar acentos discretos por área (finanças, saúde,
+    casa), mantendo cor da ação principal e estados semânticos. Não impor Liquid Glass, gradientes ou bordas se afetarem leitura. Protótipos são hipóteses, não capturas da interface atual.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L38 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Direção visual)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-05BUXDESIG-007
+  titulo: 'Tela: safe area, título/retorno, posição/escopo, foco, scroll restore, deep link. Janela: título flexível,…'
+  modulos:
+  - design-system
+  - compras
+  - shell
+  temas:
+  - aprofundar
+  - personalizacao
+  - navegacao
+  - interface
+  - design-system
+  - acessibilidade
+  - monetizacao
+  - precos
+  - conversao
+  - seguranca-privacidade
+  descricao: 'Tela: safe area, título/retorno, posição/escopo, foco, scroll restore, deep link. Janela: título flexível, botão de salvar único e estado de rascunho, confirmação se mudanças, foco inicial/restauração,
+    fechar/voltar alternativos, teclado e gesto. Campo: label visível, ajuda, erro associado, seleção de texto, preenchimento colado, unidade, valor preservado; validar no servidor. Botão: default/pressed/focus/disabled/busy/success/error,
+    acessibilidade consistente. Lista: ação primária/ações adicionais distinguíveis, título e status completos, alternativa a swipe/drag. Gráfico: fonte/período, unidade, dados incompletos, alternativa
+    textual/tabular, controle por teclado/VoiceOver e alvo sem overlap. Feedback: mensagem específica, duração adequada, ação recuperável, agrupamento; sem exposição de dados sensíveis. Paywall: preço total,
+    trial e elegibilidade, escopo, restore, fechar claro; não ocultar dado já criado.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L40 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Contrato de componentes e estados)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CDESIGNSYST-001
+  titulo: 2.3.3 Movimento
+  modulos:
+  - design-system
+  - auth
+  temas:
+  - simplificar
+  - interface
+  - design-system
+  - acessibilidade
+  descricao: '| 2.3.3 Movimento | o Reanimated respeita "reduzir movimento" | `ui/Movimento.tsx` |'
+  fontes:
+  - main:docs/audit/DESIGN-SYSTEM.md#L45 (Consistência visual, design system e acessibilidade (passada 6) › Acessibilidade (WCAG 2.1 AA e Apple HIG))
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  arquivos:
+  - src/components/ui/Movimento.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CINVENTORY-002
+  titulo: Aviso, Bloco, Botao, Brilho (LuzDoAlto), Campo, Capa, Cartao/Cartoes, Comemorar (Estouro, confete), Dica,…
+  modulos:
+  - design-system
+  - onboarding
+  - notificacoes
+  temas:
+  - nova-funcionalidade
+  - navegacao
+  - interface
+  - gamificacao
+  - monetizacao
+  descricao: 'Aviso, Bloco, Botao, Brilho (LuzDoAlto), Campo, Capa, Cartao/Cartoes, Comemorar (Estouro, confete), Dica, Etapas, Excluir (JanelaExcluir, EscolhaExcluir), Fichas (Fichas, FiltroFichas, Atalhos),
+    Graficos (Barra, Anel, rosca, barras), Icone (Lucide), Janela, LinhaItem, Lista (Grupo, Linha, Escolha, CaixaDoIcone, Divisoria), MaisOpcoes, Marcas, Movimento (Apertavel, Troca, Abre, SetaQueGira),
+    Ordenar, Previa, Segmentado, Sol, Teclado (EntradaDeTexto, BarraDaJanela), Tela, Texto, Vazio, rolagem. Fora de `ui`: MenuBrilho (menu e +), Criar e CriarJanela, Sino, VoceTopo, SeloRede, Anuncio e
+    AnuncioNativo, Captcha, Avatar, Logo, EscolherPaleta, bordas.'
+  fontes:
+  - main:docs/audit/INVENTORY.md#L218 (Inventário estrutural do Homya (app novo) › 4. Peças de interface (`src/components/ui`, 29 arquivos))
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CODEXHANDO-008
+  titulo: 'COVERAGE-RESULTS.md: ID, caminho real, estado, método, versão, evidência, resultado e lacuna.…'
+  modulos:
+  - design-system
+  - operacao
+  - compras
+  temas:
+  - experimento
+  - operacao
+  descricao: 'COVERAGE-RESULTS.md: ID, caminho real, estado, método, versão, evidência, resultado e lacuna. VALIDATION-RUN.md: comandos e saídas, testes por IA/F, expectativa/resultado, fonte, ambiente,
+    link de evidência e severidade revisada. RELEASE-GATES.md: G0–G9 com PASS/FAIL/BLOCKED/NA justificado e parecer. Lista de PRs sugeridos por dependência, sem implementação; distinguir correções verificadas,
+    hipótese, risco condicional, trabalho futuro. Guardar evidência sem credenciais e dados privados. Publicar somente branch de validação e informar commit; nenhum merge/deploy. Se ambiente bloquear parte,
+    continuar nos demais casos e reportar exatamente o que faltou.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/CODEX-HANDOFF.md#L33 (CODEX-HANDOFF — validação independente em ambiente executável › Saídas obrigatórias)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  ids_da_fonte:
+  - G0
+  - G9
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-F-024
+  titulo: 'Resolver F-024: Anúncio acima do cartão principal do Hoje'
+  modulos:
+  - design-system
+  - plus
+  temas:
+  - concorrentes
+  - navegacao
+  - interface
+  - nielsen
+  - ativacao-onboarding
+  - retencao
+  - monetizacao
+  - planos-limites
+  problema: F-024
+  descricao: o primeiro bloco de cada aba é a resposta "o que faço agora?"; o anúncio empurra a resposta. Na posição serial, o primeiro item é o mais lembrado
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L587 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINAL-REPORT.md#L91 (Parecer final da auditoria de lançamento › Revisão adversarial (passada 8))
+  - main:docs/audit/FINDINGS.md#L44 (Achados da auditoria de lançamento › Resumo)
+  - 'main:docs/audit/FINDINGS.md#L439 (Achados da auditoria de lançamento › P2: primeiras semanas depois do lançamento › F-024 · P2 · INVESTIGAR · Comprovado)'
+  origem: Claude (auditoria de lançamento)
+  proposta: medir; testar o anúncio depois da capa ou no fim da lista
+  justificativa: o Hoje é a tela inicial
+  riscos: 'contraria a decisão do Gus (01/11, "no alto de toda seção"). A recomendação independente vai além: lançar sem anúncios e voltar a eles só com base grande e medição de retenção (P-04 em `PROPOSTAS.md`)'
+  aceitacao: decisão registrada com dados de toque e receita das duas posições
+  concorrencia: Cozi põe o anúncio no rodapé das listas
+  fundamento: efeito de posição serial; Nielsen 8
+  impacto: médio
+  esforco: baixo
+  prioridade_sugerida: P2
+  frente: T14
+  estado: em análise
+  arquivos:
+  - src/components/ui/Tela.tsx
+  - src/dados/regras/anuncios.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-F-035
+  titulo: 'Resolver F-035: Prévia "Como funciona" não apareceu no primeiro acesso sem internet'
+  modulos:
+  - design-system
+  temas:
+  - nova-funcionalidade
+  - nielsen
+  problema: F-035
+  descricao: 'talvez dependa de `perfil.guias` vindo do banco. **Consequência**: quem instala sem sinal não vê a explicação. **Fundamento**: Nielsen 10. **Solução**: conferir online; se depender do banco,
+    guardar no aparelho. **Impacto**: baixo. **Esforço**: baixo. **Confiança**: baixa. **Riscos**: nenhum. **Prioridade**: P3. **Critério de aceitação**: prévia abre na primeira visita com e sem internet.
+    **Arquivo**: `src/components/ui/Previa.tsx`. **Referência competitiva**: não se aplica. **Justificativa**: primeira impressão'
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L598 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINDINGS.md#L55 (Achados da auditoria de lançamento › Resumo)
+  - main:docs/audit/FINDINGS.md#L549 (Achados da auditoria de lançamento › P3 e P4 › F-035 · P3 · INVESTIGAR · Hipótese)
+  origem: Claude (auditoria de lançamento)
+  proposta: 'conferir online; se depender do banco, guardar no aparelho. **Impacto**: baixo. **Esforço**: baixo. **Confiança**: baixa. **Riscos**: nenhum. **Prioridade**: P3. **Critério de aceitação**:
+    prévia abre na primeira visita com e sem internet. **Arquivo**: `src/components/ui/Previa.tsx`. **Referência competitiva**: não se aplica. **Justificativa**: primeira impressão'
+  justificativa: primeira impressão
+  riscos: 'nenhum. **Prioridade**: P3. **Critério de aceitação**: prévia abre na primeira visita com e sem internet. **Arquivo**: `src/components/ui/Previa.tsx`. **Referência competitiva**: não se aplica.
+    **Justificativa**: primeira impressão'
+  aceitacao: 'prévia abre na primeira visita com e sem internet. **Arquivo**: `src/components/ui/Previa.tsx`. **Referência competitiva**: não se aplica. **Justificativa**: primeira impressão'
+  concorrencia: 'não se aplica. **Justificativa**: primeira impressão'
+  fundamento: 'Nielsen 10. **Solução**: conferir online; se depender do banco, guardar no aparelho. **Impacto**: baixo. **Esforço**: baixo. **Confiança**: baixa. **Riscos**: nenhum. **Prioridade**: P3.
+    **Critério de aceitação**: prévia abre na primeira visita com e sem internet. **Arquivo**: `src/components/ui/Previa.tsx`. **Referência competitiva**: não se aplica. **Justificativa**: primeira impressão'
+  impacto: baixo
+  esforco: baixo
+  prioridade_sugerida: P3
+  frente: T11
+  estado: em análise
+  arquivos:
+  - src/components/ui/Previa.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-F-042
+  titulo: 'Resolver F-042: Margem de 20 px fora da régua de espaço (107 lugares)'
+  modulos:
+  - design-system
+  temas:
+  - interface
+  - gestalt
+  problema: F-042
+  descricao: 'a régua aprovada (Gus 01/11) é 4 · 8 · 12 · 16 · 24 · 32. **Evidência**: varredura do código. **Consequência**: ritmo vertical irregular entre telas. **Fundamento**: Gestalt (proximidade),
+    padrão do projeto. **Referência competitiva**: Ajustes do iPhone (vãos fixos). **Solução**: trocar por 16 ou 24 conforme o papel; regra no lint. **Justificativa**: consistência barata. **Impacto**:
+    baixo. **Esforço**: baixo. **Confiança**: alta. **Riscos**: mudança visual pequena (correção de padrão, pode ir direto pelo `CLAUDE.md`). **Prioridade**: P3. **Critério de aceitação**: nenhum espaço
+    fora da régua; lint avisa'
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L605 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINDINGS.md#L62 (Achados da auditoria de lançamento › Resumo)
+  - main:docs/audit/FINDINGS.md#L570 (Achados da auditoria de lançamento › P3 e P4 › F-042 · P3 · MELHORAR · Comprovado)
+  origem: Claude (auditoria de lançamento)
+  proposta: 'trocar por 16 ou 24 conforme o papel; regra no lint. **Justificativa**: consistência barata. **Impacto**: baixo. **Esforço**: baixo. **Confiança**: alta. **Riscos**: mudança visual pequena
+    (correção de padrão, pode ir direto pelo `CLAUDE.md`). **Prioridade**: P3. **Critério de aceitação**: nenhum espaço fora da régua; lint avisa'
+  justificativa: 'consistência barata. **Impacto**: baixo. **Esforço**: baixo. **Confiança**: alta. **Riscos**: mudança visual pequena (correção de padrão, pode ir direto pelo `CLAUDE.md`). **Prioridade**:
+    P3. **Critério de aceitação**: nenhum espaço fora da régua; lint avisa'
+  riscos: 'mudança visual pequena (correção de padrão, pode ir direto pelo `CLAUDE.md`). **Prioridade**: P3. **Critério de aceitação**: nenhum espaço fora da régua; lint avisa'
+  aceitacao: nenhum espaço fora da régua; lint avisa
+  concorrencia: 'Ajustes do iPhone (vãos fixos). **Solução**: trocar por 16 ou 24 conforme o papel; regra no lint. **Justificativa**: consistência barata. **Impacto**: baixo. **Esforço**: baixo. **Confiança**:
+    alta. **Riscos**: mudança visual pequena (correção de padrão, pode ir direto pelo `CLAUDE.md`). **Prioridade**: P3. **Critério de aceitação**: nenhum espaço fora da régua; lint avisa'
+  fundamento: 'Gestalt (proximidade), padrão do projeto. **Referência competitiva**: Ajustes do iPhone (vãos fixos). **Solução**: trocar por 16 ou 24 conforme o papel; regra no lint. **Justificativa**:
+    consistência barata. **Impacto**: baixo. **Esforço**: baixo. **Confiança**: alta. **Riscos**: mudança visual pequena (correção de padrão, pode ir direto pelo `CLAUDE.md`). **Prioridade**: P3. **Critério
+    de aceitação**: nenhum espaço fora da régua; lint avisa'
+  impacto: baixo
+  esforco: baixo
+  prioridade_sugerida: P3
+  frente: T11
+  estado: em análise
+  arquivos:
+  - CLAUDE.md
+  - src/components/ui/Etapas.tsx
+  - src/components/ui/Excluir.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-IA-088
+  titulo: 'Resolver IA-088: tokens.ts 98,111,118,127 e Campo.tsx 38,43: exemplo claro #86869A sobre card #F5F2F0 = 3,20:1; escuro #7A7F98 sobre…'
+  modulos:
+  - design-system
+  temas:
+  - aprimorar
+  - design-system
+  - gamificacao
+  - seguranca-privacidade
+  problema: IA-088
+  descricao: 'IA-088 — P2 — tokens.ts 98,111,118,127 e Campo.tsx 38,43: exemplo claro #86869A sobre card #F5F2F0 = 3,20:1; escuro #7A7F98 sobre #141C38 = 4,24:1. Texto corpo 17, referência AA 4,5:1; comentário
+    adota 3:1 indevidamente para texto comum. Ajustar token sem confundir exemplo com preenchido; labels continuam visíveis. Testar cada tema/estado, placeholder, texto e borda não textual.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L465 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-088)
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L9 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P2
+  frente: T11
+  estado: em análise
+  arquivos:
+  - src/components/ui/Campo.tsx
+  - src/tema/tokens.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-090
+  titulo: 'Resolver IA-090: Aviso.tsx 28–37 usa estado único, nova mensagem substitui a anterior e timeout 6s com ação/3,5s sem; gesto pausa…'
+  modulos:
+  - design-system
+  temas:
+  - interface
+  - acessibilidade
+  - arquitetura
+  problema: IA-090
+  descricao: IA-090 — P1 — Aviso.tsx 28–37 usa estado único, nova mensagem substitui a anterior e timeout 6s com ação/3,5s sem; gesto pausa temporizador, não há no trecho fila/histórico ou ajuste. Usuário
+    lento ou com leitor pode perder undo/aviso crítico. Manter feedback breve para não crítico; histórico de operações recuperáveis, fila/agrupamento, tempo estendido configurável, pausar com foco, erros
+    persistentes. Testar 2 exclusões rápidas, recusa posterior, leitor de tela e troca de tela; undo de origem exata.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L475 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-090)
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L11 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P1
+  frente: T11
+  estado: em análise
+  arquivos:
+  - src/components/ui/Aviso.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-091
+  titulo: 'Resolver IA-091: Ordenar.tsx 89–115 oferece ações subir/descer para leitor de tela (positivo), mas usuário de toque comum só alça…'
+  modulos:
+  - design-system
+  temas:
+  - navegacao
+  - interface
+  - acessibilidade
+  - planos-limites
+  problema: IA-091
+  descricao: IA-091 — P2 — Ordenar.tsx 89–115 oferece ações subir/descer para leitor de tela (positivo), mas usuário de toque comum só alça PanResponder; não há botões visíveis para mover sem arrastar.
+    WCAG 2.5.7 para web e HIG gestos como referência nativa. Oferecer menu Mover para cima/baixo ou setas no modo ordenação, limites e foco preservado; testar toque, mouse, teclado, VoiceOver.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L480 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-091)
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L12 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P2
+  frente: T11
+  estado: em análise
+  arquivos:
+  - src/components/ui/Ordenar.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-092
+  titulo: 'Resolver IA-092: Graficos.tsx 263–273 sobrepõe Pressables w-11 centrados em cada ponto; distâncias menores que 44 unidades geram…'
+  modulos:
+  - design-system
+  temas:
+  - acessibilidade
+  - gamificacao
+  problema: IA-092
+  descricao: IA-092 — P2 — Graficos.tsx 263–273 sobrepõe Pressables w-11 centrados em cada ponto; distâncias menores que 44 unidades geram sobreposição; Barras 164 distribui flex-1 sem mínimo. Em gráfico
+    de 340 unidades, 20 pontos uniformes têm intervalo ~17,9, não comportam alvos independentes 44. Não afirmar que todo gráfico usa 20 pontos ou largura real 340. Oferecer seleção por índice/slider acessível
+    ou paginação, tabela de valores e texto de tendência; teste 7/30/90 pontos, toque nas extremidades e VoiceOver.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L485 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-092)
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L13 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P2
+  frente: T11
+  estado: em análise
+  arquivos:
+  - src/components/ui/Graficos.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-093
+  titulo: 'Resolver IA-093: Lista.tsx 153–183 exibe detalhe, mas label padrão do Pressable é título+valor, omite detalhe (pode conter…'
+  modulos:
+  - design-system
+  temas:
+  - outro
+  problema: IA-093
+  descricao: IA-093 — P1 — Lista.tsx 153–183 exibe detalhe, mas label padrão do Pressable é título+valor, omite detalhe (pode conter prazo/status); rótulo customizado pode sanar casos. Auditar chamadores
+    críticos; incluir informação decisiva e separar ação secundária, não ler decoração. Testar conta vencida, remédio, item com escopo e prazo.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L490 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-093)
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L14 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P1
+  frente: T11
+  estado: em análise
+  arquivos:
+  - src/components/ui/Lista.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-094
+  titulo: 'Resolver IA-094: Janela.tsx 65–84 lados w-24 e título uma linha; Ordenar.tsx 12,109–111 altura 56 e título uma linha; MenuBrilho 164–187…'
+  modulos:
+  - design-system
+  temas:
+  - correcao
+  - aprofundar
+  - navegacao
+  - interface
+  - acessibilidade
+  problema: IA-094
+  descricao: IA-094 — P1 validar — Janela.tsx 65–84 lados w-24 e título uma linha; Ordenar.tsx 12,109–111 altura 56 e título uma linha; MenuBrilho 164–187 altura 70 e micro uma linha; Rosca Graficos.tsx
+    65–84 reduz texto a 14/16 conforme comprimento e adjustsFontSizeToFit. Não declarar clipping sem render. Adaptar layout por fontScale, permitir quebra, coluna e valores completos, tamanho mínimo confortável;
+    testar Dynamic Type máximo, 320/375/430, texto longo, moeda alta, teclado e safe area.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L495 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-094)
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L15 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P1
+  frente: T11
+  estado: em análise
+  arquivos:
+  - src/components/ui/Graficos.tsx
+  - src/components/ui/Janela.tsx
+  - src/components/ui/Ordenar.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-095
+  titulo: 'Resolver IA-095: Previa.tsx 178–191 marca vista ao abrir, independentemente de conclusão; palco 162–172 oculto de acessibilidade (pode…'
+  modulos:
+  - design-system
+  temas:
+  - interface
+  - acessibilidade
+  problema: IA-095
+  descricao: IA-095 — P2 — Previa.tsx 178–191 marca vista ao abrir, independentemente de conclusão; palco 162–172 oculto de acessibilidade (pode ser correto se decorativo, verificar equivalência textual).
+    Diferenciar visto/iniciado/concluído/dispensado, retomar ou ajuda contextual, não obrigar repetir. Testar fechamento no passo 1, retorno, leitor de tela e primeira ação.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L500 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-095)
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L16 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P2
+  frente: T11
+  estado: em análise
+  arquivos:
+  - src/components/ui/Previa.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-096
+  titulo: 'Resolver IA-096: enviando; Segmentado.tsx 46–49 radio usa selected em vez de checked e min-h 40, abaixo de 44 preferencial (não é prova…'
+  modulos:
+  - design-system
+  temas:
+  - acessibilidade
+  problema: IA-096
+  descricao: IA-096 — P2 — Botao.tsx 41–43 disabled semântico só !!disabled, funcional disabled — — enviando; Segmentado.tsx 46–49 radio usa selected em vez de checked e min-h 40, abaixo de 44 preferencial
+    (não é prova WCAG fail); Barras role adjustable sem ações explícitas no wrapper. Alinhar roles/checked/busy/disabled, ações acessíveis e alvos; testar VoiceOver, TalkBack, teclado web; não presumir
+    ausência de feedback nativo.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L505 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-096)
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L17 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P2
+  frente: T11
+  estado: em análise
+  arquivos:
+  - src/components/ui/Botao.tsx
+  - src/components/ui/Segmentado.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias

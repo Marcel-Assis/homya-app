@@ -1,9 +1,12 @@
 # Homya (app novo)
 
-O app do Homya para iPhone, Android e web, feito em **Expo (React Native) com TypeScript**. Por enquanto usa um
-banco de testes próprio (Supabase em São Paulo), com o mesmo formato do banco do PWA (homya.app, repositório
-`casa-em-dia`): as contas e casas de lá não aparecem aqui até a troca final. O plano completo, com
-as fases e o passo a passo, está no documento "Homya novo: plano da reconstrução e passo a passo".
+O app do Homya para iPhone, Android e web (homya.app), feito em **Expo (React Native) com TypeScript**, sobre o Supabase de produção
+do app novo (desde a troca de 01/11/2026; o PWA, repositório `casa-em-dia`, está aposentado). As seções abaixo contam como cada parte
+chegou, em ordem; algumas descrevem o que já mudou depois (ex.: Metas, que saiu em 13/11).
+
+> **Para IAs e para quem vai mexer no código:** o mapa é o [HOMYA.md](HOMYA.md), as regras são o [AGENTS.md](AGENTS.md) e o estado atual
+> de cada funcionalidade está em [docs/product](docs/product/README.md) (`npm run context -- "<termo>"`). Este arquivo é o guia de uso e o histórico.
+> As migrações citadas como "do `casa-em-dia`" foram aplicadas antes da troca; hoje o banco é o do app novo ([banco.md](docs/product/banco.md)).
 
 ## Rodar no seu celular
 
@@ -232,7 +235,7 @@ Quando as contas existirem, nesta ordem:
 ## Assinatura pelas lojas (Homya Plus, pelo RevenueCat)
 
 No celular, a tela dos planos (Seu perfil › Homya Plus) compra pela loja: a Apple e a Play cobram, o RevenueCat confirma, e a função
-`revenuecat` do `casa-em-dia` grava o plano em `user_plans` (`tier` `plus`, fonte `apple` ou `play`). Desde 25/10 há um plano
+`revenuecat` do `casa-em-dia` grava o plano em `user_plans` (**em 24/11 essa função não existe no Supabase de produção do app novo**: ver [GAPS](docs/controle/GAPS.md)) (`tier` `plus`, fonte `apple` ou `play`). Desde 25/10 há um plano
 pago só, o Homya Plus (R$ 14,90 por mês ou R$ 119,90 por ano, 7 dias grátis). É por pessoa (Gus, 25/10): vale só para quem assinou,
 em todas as casas dela (até 3); quem mora junto e quer as análises assina o seu. O plano fica no cadastro, então vale no site e no outro celular. O que o admin deu (Fundador, cortesia) não é apagado pela loja. Os preços na tela vêm da loja; embaixo ficam
 Restaurar compras, Gerenciar assinatura, a frase da renovação, Termos e Privacidade, como a Apple e a Play pedem. Sem a chave do

@@ -1,0 +1,273 @@
+# Funcionalidades de Compras. IDs estáveis e hierárquicos: o pai de "compras.lista.anotar" é "compras.lista".
+# Campos à mão: o que o código não diz (nome, descrição, onde, regras, plano, plataforma, estado, validação).
+# Tabelas, funções do banco e testes NÃO se escrevem aqui: `npm run context` tira dos símbolos pelo índice (docs/index).
+# estado: implementada | parcial | escondida (atrás de chave) | legado (endereço antigo). validacao: o que comprova (teste, auditoria, aparelho).
+verificado_em: 35ebd24
+modulo: compras
+funcionalidades:
+  - id: compras
+    nome: Compras
+    descricao: Lista do mercado da casa, outras listas, carrinho no mercado, histórico de compras e preços por produto e por mercado.
+    onde: aba Compras (/compras)
+    simbolos: ["src/app/(abas)/compras.tsx#Compras"]
+    plano: todos
+    plataforma: todas
+    regras_estado: nos-filhos
+    estado: implementada
+
+  - id: compras.lista
+    nome: Lista do mercado
+    descricao: A lista da casa por seção do mercado, com o que costuma acabar, a previsão do gasto e a verba.
+    onde: Compras
+    simbolos: ["src/app/(abas)/compras.tsx#Compras", src/dados/regras/compras.ts#porSecao, src/dados/regras/compras.ts#SECOES]
+    regras:
+    - regra: A seção de um item é a que a casa escolheu para aquele produto; sem escolha, a palavra mais longa do dicionário que bate com o nome; sem nenhuma, Outros.
+      evidencia: src/dados/regras/compras.ts#secaoDe
+    - regra: Trocar a seção de um produto vale para a casa toda (shop_aisles, por casa e produto).
+      evidencia: src/dados/compras.ts#useCompras.escolherSecao
+    - regra: A lista aparece por seção, na ordem do corredor do mercado escolhido (sem ordem, a do app), só com as seções que têm item.
+      evidencia: src/dados/regras/compras.ts#porSecao
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: compras.lista.anotar
+    nome: Anotar item
+    aliases: [adicionar item, colar lista]
+    descricao: Campo no alto da lista; separa vários itens por vírgula ou linha, lê quantidade e medida e não repete o que já está na lista.
+    onde: Compras › campo "Anotar item"
+    simbolos: [src/components/compras/CampoAnotar.tsx#CampoAnotar, src/dados/compras.ts#useCompras.anotarItem, src/dados/compras.ts#useCompras.anotarColada, src/dados/regras/compras.ts#jaNaLista, src/dados/regras/medidas.ts#lerMedida]
+    regras:
+    - regra: 'O mesmo produto não entra duas vezes na lista: a comparação ignora acento, maiúscula e plural, e devolve o que já está.'
+      evidencia: src/dados/regras/compras.ts#jaNaLista
+    - regra: Se o produto já é um frequente da casa, entra com o nome do frequente ("ovo" entra como "Ovos").
+      evidencia: src/dados/regras/compras.ts#nomeDoFrequente
+    - regra: O nome é cortado em 80 caracteres; anotar conta um uso no frequente (alimenta o Costuma acabar).
+      evidencia: src/dados/compras.ts#useCompras.anotarItem
+    - regra: Lista colada com duas linhas ou mais vira um item por linha; o que já está na lista e o que veio riscado ficam de fora.
+      evidencia: src/dados/compras.ts#useCompras.anotarColada
+    - regra: No mercado, "Adicionar item" põe direto no carrinho, com 1 un quando não há quantidade.
+      evidencia: src/dados/compras.ts#useCompras.anotarItem
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: compras.lista.item
+    nome: Janela do item
+    descricao: Nome, quantidade, medida, seção, quem vê e os preços por mercado do produto.
+    onde: Compras › tocar no nome do item
+    simbolos: [src/components/compras/Item.tsx#JanelaItem, src/dados/compras.ts#useCompras.mudarItem, src/dados/compras.ts#useCompras.excluir]
+    problemas: [F-001, IA-001]
+    regras:
+    - regra: Excluir tira da lista na hora; o Desfazer devolve a mesma linha, com o mesmo id.
+      evidencia: src/dados/compras.ts#useCompras.excluir
+    - regra: Mudar nome ou quantidade grava na fila e tem Desfazer com os valores de antes.
+      evidencia: src/dados/compras.ts#useCompras.mudarItem
+    regras_estado: lido-no-codigo
+    estado: implementada
+    validacao: "Quebra ao abrir item sem preço por mercado (F-001/IA-001): reproduzido pelo Codex; correção só na branch fix/ia-001-compras-sem-preco."
+  - id: compras.lista.frequentes
+    nome: Costuma acabar
+    descricao: Sugere o que a casa compra com frequência e ainda não está na lista; dá para não sugerir mais.
+    simbolos: [src/dados/regras/compras.ts#costumaAcabar, src/dados/regras/compras.ts#nomeDoFrequente, src/dados/compras.ts#useCompras.naoSugerirRepetir]
+    regras:
+    - regra: Costuma acabar mostra até 6 frequentes que não estão na lista nem no carrinho, dos mais usados para os menos.
+      evidencia: src/dados/regras/compras.ts#costumaAcabar
+    - regra: O frequente que só guarda o "Agora não" da sugestão de repetir (nunca anotado) não aparece como produto da casa.
+      evidencia: src/dados/regras/compras.ts#soResposta
+    - regra: O "Agora não" vale para a casa toda (repeat_ask falso no frequente) e tem Desfazer.
+      evidencia: src/dados/compras.ts#useCompras.naoSugerirRepetir
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: compras.lista.repetir
+    nome: Item que volta sozinho
+    descricao: Item que se repete a cada N dias volta para a lista (cron casa-compras-repetir no banco).
+    simbolos: [src/dados/compras.ts#useCompras.repetir, src/dados/compras.ts#useCompras.repetirNaLista, src/dados/regras/compras.ts#voltaEm, src/dados/regras/compras.ts#sugestaoRepetir]
+    regras:
+    - regra: O prazo sugerido é o ritmo da casa (média dos intervalos com 2 compras ou mais); sem ritmo, a tabela do quanto dura para 1 pessoa dividida pelos moradores, nunca menos de 3 dias.
+      evidencia: src/dados/regras/compras.ts#sugestaoRepetir
+    - regra: Se o prazo já passou ao ligar, o item entra na lista na hora (se ainda não está), com a quantidade da última compra.
+      evidencia: src/dados/compras.ts#useCompras.repetirNaLista
+    - regra: Repetir uma compra do Histórico põe de volta só o que dela não está na lista.
+      evidencia: src/dados/compras.ts#useCompras.repetir
+    - Quem devolve o item à lista no dia certo é o cron casa-compras-repetir do banco (não lido neste trabalho; ver docs/product/banco.md).
+    regras_estado: parcial
+    estado: implementada
+  - id: compras.lista.previsao
+    nome: Previsão e verba do mercado
+    aliases: [verba do mercado, quanto vou gastar]
+    descricao: Soma os últimos preços dos itens da lista e compara com a verba do período.
+    simbolos: [src/dados/regras/compras.ts#previsao, src/dados/regras/compras.ts#sobraDaVerba, src/dados/regras/compras.ts#fraseVerba, src/dados/regras/compras.ts#ultimosPrecos]
+    regras:
+    - regra: A previsão soma o último preço pago de cada item da lista que tem preço conhecido e diz quantos de quantos têm preço.
+      evidencia: src/dados/regras/compras.ts#previsao
+    - regra: O último preço é o da compra mais recente do produto (pelo nome normalizado).
+      evidencia: src/dados/regras/compras.ts#ultimosPrecos
+    - regra: A verba vale por ida (padrão), semana (segunda a domingo), quinzena (1 a 15 e 16 ao fim) ou mês; no período, as compras já feitas nele mais o carrinho contam como usado.
+      evidencia: src/dados/regras/compras.ts#sobraDaVerba
+    - regra: O limite só desta ida soma à verba no período em que foi dado e acaba ao finalizar a compra.
+      evidencia: src/dados/compras.ts#useCompras.finalizar
+    - regra: A frase é "Sobram R$ X da verba até ..." ou "Passou R$ X da verba ...", na capa de Compras e no mercado.
+      evidencia: src/dados/regras/compras.ts#fraseVerba
+    - regra: A verba do mercado também aparece em Dinheiro (previsão do mercado no mês).
+      evidencia: src/dados/dinheiro.ts#useDinheiro.usarComoVerba
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: compras.lista.emcasa
+    nome: Em casa (estoque)
+    descricao: Marca o que ainda tem em casa e tira do estoque ao acabar.
+    onde: Compras › Em casa
+    simbolos: [src/components/compras/EmCasa.tsx#JanelaEmCasa, src/dados/compras.ts#useCompras.marcarEstoque, src/dados/compras.ts#useCompras.tirarDeEmCasa]
+    regras:
+    - regra: 'Em casa tem três níveis: tem, acabando e acabou; marcar "Acabou" já põe o produto na lista (se não está), e o Desfazer tira os dois.'
+      evidencia: src/dados/compras.ts#useCompras.marcarEstoque
+    - regra: Tirar de Em casa apaga o frequente; o Histórico continua.
+      evidencia: src/dados/compras.ts#useCompras.tirarDeEmCasa
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: compras.lista.juntar
+    nome: Juntar nomes parecidos
+    descricao: Junta itens com nomes diferentes que são o mesmo produto, para o histórico e os preços.
+    simbolos: [src/dados/compras.ts#useCompras.juntarNomes]
+    regras:
+    - regra: Juntar troca o nome antigo pelo que fica no histórico, na lista e nos frequentes pela função merge_item_titles do banco.
+      evidencia: src/dados/compras.ts#useCompras.juntarNomes
+    - regra: 'Os códigos de barras e os alimentos das suas dietas que apontavam para o nome antigo passam para o que fica (a dieta de outra pessoa não muda: só quem criou pode).'
+      evidencia: src/dados/compras.ts#useCompras.juntarNomes
+    regras_estado: lido-no-codigo
+    estado: implementada
+
+  - id: compras.outras
+    nome: Outras listas
+    aliases: [lista de farmácia, lista pessoal, minhas listas]
+    descricao: Listas fora do mercado (farmácia, presentes…), da casa ou só suas; no Grátis, 1 lista além da do mercado.
+    onde: Compras › outra lista (/compras/lista/[k]); Pessoal › Minhas listas (/eu/listas)
+    arquivos: ["src/app/(abas)/compras/lista/[k].tsx"]
+    simbolos: [src/components/compras/Outras.tsx#ListaOutra, src/components/compras/Outras.tsx#JanelaNovaLista, src/dados/compras.ts#useCompras.anotarOutro, src/dados/compras.ts#useCompras.comprarOutro, src/dados/regras/compras.ts#listasOutras, "src/app/(abas)/eu/listas.tsx#MinhasListas"]
+    plano: "Grátis: 1 lista extra (PLAN_LIMITS); Plus: sem limite"
+    regras:
+    - regra: O item novo segue o "Quem vê" da lista; mudar o "Quem vê" vale para a lista toda (os itens seus dela).
+      evidencia: src/dados/compras.ts#useCompras.anotarOutro
+    - regra: A lista escrita vale com o nome que a casa já usa ("farmacia" entra em "Farmácia"), até 24 caracteres.
+      evidencia: src/dados/regras/compras.ts#nomeDaLista
+    - regra: Comprado com preço vira um gasto do dia a dia em Dinheiro (quem usa Dinheiro e não é dependente); desmarcar tira o gasto.
+      evidencia: src/dados/compras.ts#useCompras.comprarOutro
+    - regra: O comprado que repete volta sozinho N dias depois; depois da data "até", não volta mais.
+      evidencia: src/dados/regras/compras.ts#voltaEm
+    - regra: No Grátis, 1 lista além da do mercado.
+      evidencia: src/dados/regras/planos.ts#PLAN_LIMITS
+    regras_estado: lido-no-codigo
+    estado: implementada
+
+  - id: compras.mercado
+    nome: No mercado (carrinho)
+    descricao: Página de quem está no mercado; o círculo põe no carrinho, tocar no nome abre o preço; total, verba e Finalizar sempre à vista.
+    onde: Compras › Ir ao mercado (/mercado)
+    simbolos: ["src/app/(abas)/mercado.tsx#Mercado", src/dados/compras.ts#useCompras.alternar, src/dados/regras/compras.ts#totalCarrinho, src/dados/mercado.ts#useLimiteIda]
+    regras:
+    - regra: O círculo põe no carrinho (sem quantidade, vale 1 un); de novo, volta para a lista; os dois com Desfazer.
+      evidencia: src/dados/compras.ts#useCompras.alternar
+    - regra: O total do carrinho soma só os itens com preço.
+      evidencia: src/dados/regras/compras.ts#totalCarrinho
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: compras.mercado.preco
+    nome: Preço no carrinho
+    descricao: Escreve o preço (por unidade, kg ou pacote) e compara com a última vez.
+    simbolos: [src/components/compras/Preco.tsx#JanelaPreco, src/dados/compras.ts#useCompras.precificar, src/dados/regras/compras.ts#comparaUltimo, src/dados/regras/compras.ts#precoNoCampo]
+    regras:
+    - regra: Pôr preço também põe o item no carrinho.
+      evidencia: src/dados/compras.ts#useCompras.precificar
+    - regra: O campo mostra o preço de uma embalagem, do kg ou o total, conforme a medida; kg redondo de pacote fechado vem pelo pacote, carne e hortifrúti pelo kg.
+      evidencia: src/dados/regras/compras.ts#soTotalDe
+    - regra: A comparação com a última vez é na mesma medida do campo, em % (ou em reais abaixo de 1%); igual a menos de meio centavo é "Mesmo preço".
+      evidencia: src/dados/regras/compras.ts#comparaUltimo
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: compras.mercado.escolher
+    nome: Escolher o mercado
+    descricao: O mercado da ida; os preços da última vez e o total seguem esse mercado.
+    simbolos: [src/components/compras/Mercado.tsx#JanelaMercado]
+    regras_estado: nao-verificado
+    estado: implementada
+  - id: compras.finalizar
+    nome: Finalizar compra
+    aliases: [fechar compra, terminar compra, erro ao finalizar compra]
+    descricao: Grava a ida (purchases e purchase_items), tira os itens do carrinho, mostra o resumo (o que subiu, a economia e os pontos) e permite ler a nota fiscal.
+    onde: /mercado › Finalizar
+    simbolos: ["src/app/(abas)/mercado.tsx#Finalizar", src/dados/compras.ts#useCompras.finalizar, src/dados/regras/compras.ts#totalCarrinho]
+    integracoes: [I02, I03]
+    regras:
+    - regra: Finalizar grava a compra pela função finish_purchase do banco com o carrinho daquela hora e o código da compra; sem internet, a compra aparece no Histórico na hora e o banco registra quando der.
+      evidencia: src/dados/compras.ts#useCompras.finalizar
+    - regra: O total da compra soma só os itens com preço (o mesmo da barra do carrinho), e a compra guarda quantos itens têm preço.
+      evidencia: src/dados/compras.ts#useCompras.finalizar
+    - regra: A compra entra no bolso escolhido (Casa por padrão); de outro bolso, sai do mercado da casa.
+      evidencia: src/dados/compras.ts#useCompras.finalizar
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: compras.registrar
+    nome: Registrar compra feita
+    descricao: Anota uma compra feita sem usar o carrinho (total ou itens), no bolso escolhido.
+    onde: Compras › Registrar compra
+    simbolos: [src/components/compras/Registrar.tsx#JanelaRegistrar, src/dados/compras.ts#useCompras.registrar]
+    regras:
+    - regra: Registrar usa a mesma finish_purchase; o item que veio da lista sai dela, e o Desfazer apaga a compra e devolve os itens à lista.
+      evidencia: src/dados/compras.ts#useCompras.registrar
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: compras.notafiscal
+    nome: Nota fiscal (NFC-e)
+    aliases: [qr code da nota, sefaz, cupom fiscal]
+    descricao: Lê o QR da nota; no celular busca os itens direto da Sefaz (função nfce no banco como apoio); na web registra só o total.
+    simbolos: [src/components/compras/NotaFiscal.tsx#JanelaNota, src/components/compras/NotaNaPagina.tsx#NotaNaPagina, src/dados/regras/paginaDaNota.ts#lerPaginaDaNota, src/dados/regras/paginaDaNota.ts#notaPeloCelular]
+    plataforma: "celular: itens; web: só o total (Sefaz RJ e SP bloqueiam servidores desde ~30/10)"
+    regras:
+    - regra: No celular, a página da nota é pedida no próprio aparelho, só no gov.br, com até 2 páginas curtas no caminho e 10 s no total; sem itens, devolve nada.
+      evidencia: src/dados/regras/paginaDaNota.ts#notaPeloCelular
+    - Na web, a nota registra só o total (Sefaz RJ e SP recusam servidores desde ~30/10; decisão do Gus de 02/11 na memória do projeto, não lida no código da tela).
+    regras_estado: parcial
+    estado: parcial
+    validacao: Busca pelo celular (RJ em http) ainda sem teste num build novo do TestFlight (memória do projeto).
+  - id: compras.codigodebarras
+    nome: Código de barras
+    descricao: Lê o EAN pela câmera e põe o produto com o nome que a casa já usou (shop_eans).
+    simbolos: [src/components/compras/CodigoDeBarras.tsx#JanelaCodigo, src/components/compras/CameraLeitora.tsx#CameraLeitora, src/dados/compras.ts#useCompras.buscarEan, src/dados/compras.ts#useCompras.lembrarEan, src/lib/leitorDeCodigos.ts#prepararLeitorDeCodigos]
+    regras:
+    - regra: O nome que a casa deu a um código vale para todos da casa (shop_eans, por casa e código).
+      evidencia: src/dados/compras.ts#useCompras.lembrarEan
+    - regra: Sem nome na casa, busca o nome que saiu nas notas de outras casas (função ean_nome, só com internet) e guarda na casa.
+      evidencia: src/dados/compras.ts#useCompras.buscarEan
+    - regra: Só vale código com o dígito verificador certo; o UPC de 12 números vira EAN de 13.
+      evidencia: src/dados/regras/compras.ts#eanNorm
+    regras_estado: lido-no-codigo
+    estado: implementada
+
+  - id: compras.historico
+    nome: Histórico de compras
+    descricao: As idas ao mercado, com total, itens e quem foi; abre a compra para corrigir.
+    onde: Compras › Histórico (/historico) › /compras/compra/[id]
+    arquivos: ["src/app/(abas)/compras/compra/[id].tsx"]
+    simbolos: ["src/app/(abas)/historico.tsx#Historico", src/components/compras/UmaCompra.tsx#PaginaCompra]
+    plano: "Grátis: mês atual; Plus: meses anteriores (histDesde)"
+    regras_estado: nao-verificado
+    estado: implementada
+  - id: compras.precos
+    nome: Preços por produto e por mercado
+    aliases: [comparar preços, store_prices]
+    descricao: Página do produto com os preços por mercado e a evolução; Mercado da casa compara os mercados.
+    onde: /compras/produto/[k]; /compras/mercado-da-casa
+    arquivos: ["src/app/(abas)/compras/produto/[k].tsx", "src/app/(abas)/compras/mercado-da-casa.tsx"]
+    simbolos: [src/components/compras/Produto.tsx#PaginaProduto, src/components/compras/MercadoDaCasa.tsx#PaginaMercadoDaCasa, src/dados/compras.ts#useCompras.anotarPreco, src/dados/regras/compras.ts#produtos]
+    regras:
+    - regra: A busca de produtos acha pelo começo de qualquer palavra, sem acento; cada produto mostra o menor preço e a média das vezes.
+      evidencia: src/dados/regras/compras.ts#produtos
+    - regra: Anotar preço visto guarda uma linha por produto e mercado (anotar de novo troca); não é gasto; o Desfazer devolve o que estava.
+      evidencia: src/dados/compras.ts#useCompras.anotarPreco
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: compras.precos.compartilhar
+    nome: Compartilhar preços com outras casas
+    descricao: Chave para a casa mandar os preços (anônimos) para a comparação entre casas.
+    simbolos: [src/dados/equipe.ts#useCompartilharPrecos]
+    regras:
+    - regra: Compartilhar os preços vem ligado por padrão (só desliga com share_prices falso); sem resposta do banco, fica ligado; mudar grava pela fila (set_share_prices).
+      evidencia: src/dados/equipe.ts#useCompartilharPrecos
+    regras_estado: lido-no-codigo
+    estado: implementada

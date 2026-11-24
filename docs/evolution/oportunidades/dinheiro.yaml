@@ -1,0 +1,1089 @@
+# Oportunidades de evolução — módulo principal: dinheiro. Catálogo vivo: edite aqui (estado, aprovação, prioridade).
+# A importação das auditorias só acrescenta registros novos; oportunidade nova à mão: EVO-M-nnn. Nada aqui está aprovado só por estar listado.
+oportunidades:
+- id: EVO-01BCOBERTU-004
+  titulo: '- YNAB: arquivo bancário pode casar lançamentos manuais, transferências e pagamentos de cartão são tratados…'
+  modulos:
+  - dinheiro
+  - perfil
+  - habitos.leitura
+  temas:
+  - correcao
+  - concorrentes
+  - planilhas
+  - interface
+  - importacao-exportacao
+  - arquitetura
+  descricao: '- YNAB: arquivo bancário pode casar lançamentos manuais, transferências e pagamentos de cartão são tratados como movimento de saldo, conciliados sem nova despesa. https://support.ynab.com/en_us/file-based-import-a-guide-Bkj4Sszyo
+    ; https://support.ynab.com/en_us/credit-card-payments-a-guide-r1_506Q1j ; https://support.ynab.com/en_us/how-to-edit-and-delete-transactions-BJG4oS1s?mobile-help=true . Homya: distinguir bolso (finalidade)
+    de conta (onde está dinheiro) e categoria (o que foi comprado), identificar origem, confirmar duplicatas; importar e exportar CSV com preview, mapeamento de colunas, erros, undo. Não obrigar usuário
+    casual a cadastrar contas. Evoluir para OFX/Open Finance se viável.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01B-cobertura-integridade.md#L34 (Lote 1B — páginas profundas, integridade e benchmark de fluxos › Benchmark de fluxos, não apenas catálogo)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  concorrentes:
+  - ynab
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-01COMPRASD-008
+  titulo: Exportar/Importar CSV/XLSX e migração de planilha
+  modulos:
+  - dinheiro
+  - operacao
+  - habitos.dieta
+  temas:
+  - aprofundar
+  - concorrentes
+  - planilhas
+  - interface
+  - monetizacao
+  - importacao-exportacao
+  descricao: '| Exportar/Importar CSV/XLSX e migração de planilha | NV (buscas textuais sem confirmação) | Mobills importação/exportação, Excel orçamento | P2 alto valor; exportação de dados pessoais não
+    deve ser paywall |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01-compras-dieta-dinheiro.md#L31 (Lote 1A — Compras, Dieta e Dinheiro (primeira passagem estática e competitiva) › 2. Matriz de capacidades e paridade)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  concorrentes:
+  - mobills
+  prioridade_sugerida: P2
+  tipo: paridade-competitiva
+  situacao_no_homya: NV (buscas textuais sem confirmação)
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-01COMPRASD-009
+  titulo: Metas de poupança, limites por categoria, gráficos
+  modulos:
+  - dinheiro
+  - habitos.dieta
+  - compras
+  temas:
+  - aprofundar
+  - concorrentes
+  - planilhas
+  - interface
+  - planos-limites
+  descricao: '| Metas de poupança, limites por categoria, gráficos | C parcial dinheiro.ts/plano.tsx/analises.tsx | YNAB targets; Excel previsto x real; validar período e filtros | P1 teste / P2 aprofundamento
+    |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01-compras-dieta-dinheiro.md#L33 (Lote 1A — Compras, Dieta e Dinheiro (primeira passagem estática e competitiva) › 2. Matriz de capacidades e paridade)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  concorrentes:
+  - ynab
+  prioridade_sugerida: P1
+  arquivos:
+  - src/app/(abas)/analises.tsx
+  - src/app/(abas)/plano.tsx
+  tipo: paridade-competitiva
+  situacao_no_homya: C parcial dinheiro.ts/plano.tsx/analises.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-01COMPRASD-015
+  titulo: '- UX: cartão único de orçamento alimentar com 3 números (estimativa consumo, compra prevista, compra paga) e…'
+  modulos:
+  - dinheiro
+  - compras
+  - habitos.dieta
+  temas:
+  - nova-funcionalidade
+  - interface
+  - retencao
+  - monetizacao
+  descricao: '- UX: cartão único de orçamento alimentar com 3 números (estimativa consumo, compra prevista, compra paga) e cobertura; controle de origem ao adicionar itens; extrato com origem e filtro persistente.
+    Propostas de layout ainda não prototipadas/validadas.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01-compras-dieta-dinheiro.md#L57 (Lote 1A — Compras, Dieta e Dinheiro (primeira passagem estática e competitiva) › 5. Retenção, monetização e experiência)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-01COMPRASD-017
+  titulo: '- Planilhas https://excel.cloud.microsoft/create/en/personal-budget-planner/ : previsto/real, renda, despesa…'
+  modulos:
+  - dinheiro
+  - compras
+  - transversal
+  temas:
+  - aprofundar
+  - planilhas
+  - integracao
+  - navegacao
+  - interface
+  - gamificacao
+  - planos-limites
+  descricao: '- Planilhas https://excel.cloud.microsoft/create/en/personal-budget-planner/ : previsto/real, renda, despesa e poupança. Investigar templates dieta/compra em rodada adicional. Limites: fontes
+    oficiais demonstram disponibilidade anunciada, não frequência de uso de cada feature nem superioridade visual; não houve teste de concorrente, entrevistas, ranking de mercado ou reviews representativos.
+    Próxima passagem inclui esses itens, rotas/modais pendentes, testes de integração e auditoria do fluxo de dados. Não declarar lote completo.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01-compras-dieta-dinheiro.md#L67 (Lote 1A — Compras, Dieta e Dinheiro (primeira passagem estática e competitiva) › 6. Benchmark verificável (24/11/2026;
+    oferta por região/plano pode variar))
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-04AVEICULO-005
+  titulo: 'Metas financeiras: prazo, contribuições, conta vinculada, retirada, dívida'
+  modulos:
+  - dinheiro
+  - filmes
+  - perfil
+  temas:
+  - outro
+  descricao: '| Metas financeiras: prazo, contribuições, conta vinculada, retirada, dívida | C/P | separar previsão, depósito real, transferência, principal/juros; milestones e consolidação por bolso |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md#L30 (Lote 4A — Veículos, filmes/séries, notas, objetivos e ajustes › Matriz competitiva (C observado; P
+    parcial; NV não verificado))
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-04AVEICULO-009
+  titulo: '- Meta de vida→projeto, hábito, compromisso, orçamento: múltiplas métricas separadas, sem porcentagem…'
+  modulos:
+  - dinheiro
+  - filmes
+  - habitos.treino
+  temas:
+  - nova-funcionalidade
+  - integracao
+  descricao: '- Meta de vida→projeto, hábito, compromisso, orçamento: múltiplas métricas separadas, sem porcentagem arbitrária. Exemplo comprar veículo: valor guardado, pesquisa/etapas, prazo e orçamento
+    previsto; não criar despesa por poupar.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md#L47 (Lote 4A — Veículos, filmes/séries, notas, objetivos e ajustes › Integrações propostas)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-04BGAMIFIC-006
+  titulo: 'Onboarding: escolher objetivo → primeira ação relevante → feedback e primeira integração → convite opcional.…'
+  modulos:
+  - dinheiro
+  - perfil
+  - habitos.saude
+  temas:
+  - correcao
+  - integracao
+  - personalizacao
+  - acessibilidade
+  - gamificacao
+  - ativacao-onboarding
+  - retencao
+  - conversao
+  - aquisicao
+  - importacao-exportacao
+  - arquitetura
+  descricao: 'Onboarding: escolher objetivo → primeira ação relevante → feedback e primeira integração → convite opcional. Medir ativação, D1/D7/D30 por ação significativa, escolha de gamificação, desativação,
+    completude real, retorno após pausa e conversão após valor; comparar grupos com e sem gamificação sem manipulação. Não premiar ingestão/medicação/jejum/peso ou volume de gasto; não punir descanso, perda
+    de sequência ou uso de só um módulo. Metas de cooperação acordadas, correções/undo sem penalidade. Testes de cache/contas, exportação, personalização concorrente, resgate com resposta perdida, flags/fixtures,
+    estoque/expiração/downgrade, história longa, VoiceOver e Dynamic Type. Nenhum executado nesta sessão.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04B-gamificacao-personalizacao-conta.md#L34 (Lote 4B — Gamificação, Personalização, Perfil e Conta › Critérios de retenção e teste)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-05CPOSICIO-002
+  titulo: Preservar escolhas de morar sozinho/compartilhado, objetivos, primeiros passos e possibilidade de dispensar;…
+  modulos:
+  - dinheiro
+  - casa
+  - onboarding
+  temas:
+  - automacao
+  - personalizacao
+  - ativacao-onboarding
+  - retencao
+  - monetizacao
+  - planos-limites
+  - aquisicao
+  - seguranca-privacidade
+  - integracao
+  descricao: 'Preservar escolhas de morar sozinho/compartilhado, objetivos, primeiros passos e possibilidade de dispensar; testar entrada individual sem obrigação de nomear casa (casa técnica em background
+    se necessário), até 1–3 objetivos, nenhuma permissão sensível antecipada, não pedir pagamento antes de mostrar valor. Fluxo: objetivo → ação real → confirmação/resultado → benefício conectado → configurar
+    próxima ação opcional → convite/Plus contextual.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md#L18 (Lote 5C — Posicionamento, ativação, retenção e monetização › Ativação e onboarding)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-05CPOSICIO-007
+  titulo: 'Atual código: R$14,90/mês, R$119,90/ano (equivale R$9,99/mês, 32,94% desconto sobre 12 mensais,…'
+  modulos:
+  - dinheiro
+  - compras
+  - plus
+  temas:
+  - correcao
+  - nova-funcionalidade
+  - integracao
+  - personalizacao
+  - ativacao-onboarding
+  - retencao
+  - monetizacao
+  - planos-limites
+  - precos
+  - conversao
+  - importacao-exportacao
+  - seguranca-privacidade
+  - experimento
+  descricao: 'Atual código: R$14,90/mês, R$119,90/ano (equivale R$9,99/mês, 32,94% desconto sobre 12 mensais, aproximadamente 33%), individual até 3 casas; trial configurado 7d, elegibilidade/duração real
+    e preços ASC não verificados. Flags desativam travas, web liberada para todos por decisão anterior. Manter preço inicial como hipótese após corrigir experiência e confirmar loja; não aumentar só por
+    quantidade de módulos. Free proposto: registros e histórico básico legível de todos módulos, integração essencial, exportação básica, colaboração, privacidade, segurança e lembretes essenciais. Experimento
+    limites: 10 hábitos ativos (ou mais após avaliação de dados), 10 tarefas recorrentes e 10 contas recorrentes, 100 tarefas abertas, 200 gastos/mês, 3 listas extras; não estabelecer cotas definitivas
+    sem métricas de custo e não bloquear histórico. Priorizar remoção de restrição de leitura do próprio histórico e preservar registros após downgrade. Plus: relatórios avançados, comparações/simulações,
+    templates e automações opt-in, planejamento multiárea e personalização avançada; só comercializar o que existe e funciona. Plano Casa opcional futuro (hipótese R$19,90–24,90/mês por até 2–4 membros,
+    R$149,90–199,90/ano a testar) comparado com Plus individual. Entitlements explícitos por conta/casa, titular/admin, convidados e privacidade; não confundir com Apple Family Sharing nem pressupor compatibilidade.
+    Não implementar novos tiers agora; verificar demanda e unit economics. Evitar plano vitalício antes de entender custos recorrentes.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md#L31 (Lote 5C — Posicionamento, ativação, retenção e monetização › Plano Free/Plus)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-05CPOSICIO-014
+  titulo: 'Antes de lançamento: P0/P1 críticos e segurança, trial e preço reais, restore/cancelar, entitlement e…'
+  modulos:
+  - dinheiro
+  - privacidade
+  - compras
+  temas:
+  - correcao
+  - aprofundar
+  - integracao
+  - gamificacao
+  - ativacao-onboarding
+  - retencao
+  - monetizacao
+  - planos-limites
+  - precos
+  - conversao
+  - aquisicao
+  - seguranca-privacidade
+  - operacao
+  descricao: 'Antes de lançamento: P0/P1 críticos e segurança, trial e preço reais, restore/cancelar, entitlement e webhook, conta/demo, privacidade, eventos básicos e suporte. Dias 1–30: beta/lançamento
+    controlado se gates passam, observar coortes, 10–15 entrevistas distribuídas entre perfis, corrigir falhas de ativação, ads/moedas off. Dias 31–60: teste uma melhoria de Free/onboarding e uma oferta
+    contextual sequencialmente, medir coortes maduras. Dias 61–90: priorizar integração mais usada e paridade essencial, otimizar ASO/convites, avaliar plano Casa e preços se volume e sinais sustentam.
+    Sem promessa de aquisição, receita ou datas; critérios de prontidão e orçamento do usuário governam.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md#L71 (Lote 5C — Posicionamento, ativação, retenção e monetização › Plano de lançamento e 90 dias (relativo,
+    condicionado a gates))
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  prioridade_sugerida: P0
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-CBENCHMARK-008
+  titulo: '- **Como resolvem**: Organizze e Mobills importam do banco (Open Finance) e mostram limite por categoria;…'
+  modulos:
+  - dinheiro
+  - plus
+  temas:
+  - concorrentes
+  - planos-limites
+  - importacao-exportacao
+  descricao: '- Como resolvem: Organizze e Mobills importam do banco (Open Finance) e mostram limite por categoria; Splitwise divide despesas e mostra quem deve a quem.'
+  fontes:
+  - 'main:docs/audit/BENCHMARK.md#L50 (Benchmarking › Por categoria › Finanças: Mobills (S10), Organizze (S12), Splitwise (S11))'
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  concorrentes:
+  - mobills
+  - organizze
+  - splitwise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CBENCHMARK-012
+  titulo: '- **O que aprender**: dar saída para quem não quer competir (Duolingo e Sweepy deixam esconder).'
+  modulos:
+  - dinheiro
+  - gamificacao
+  - personalizacao
+  temas:
+  - concorrentes
+  - integracao
+  - personalizacao
+  - gamificacao
+  descricao: '- O que aprender: dar saída para quem não quer competir (Duolingo e Sweepy deixam esconder).'
+  fontes:
+  - 'main:docs/audit/BENCHMARK.md#L83 (Benchmarking › Por categoria › Gamificação: Duolingo ligas (S2), Sweepy (S6), OurHome (S15))'
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  concorrentes:
+  - duolingo
+  - sweepy
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CBENCHMARK-013
+  titulo: '- **Desvantagens**: placar entre moradores pode gerar briga em república; manter a opção de esconder.'
+  modulos:
+  - dinheiro
+  - gamificacao
+  - casa
+  temas:
+  - concorrentes
+  - integracao
+  - personalizacao
+  - gamificacao
+  descricao: '- Desvantagens: placar entre moradores pode gerar briga em república; manter a opção de esconder.'
+  fontes:
+  - 'main:docs/audit/BENCHMARK.md#L85 (Benchmarking › Por categoria › Gamificação: Duolingo ligas (S2), Sweepy (S6), OurHome (S15))'
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CBENCHMARK-014
+  titulo: '- **O que aprender**: o teste de 7 dias do Homya está no meio; o aviso antes da cobrança precisa existir ou…'
+  modulos:
+  - dinheiro
+  - notificacoes
+  - perfil
+  temas:
+  - correcao
+  - integracao
+  - gamificacao
+  - monetizacao
+  descricao: '- O que aprender: o teste de 7 dias do Homya está no meio; o aviso antes da cobrança precisa existir ou sair do texto (F-007); falha de cobrança é grande no Google Play: ligar o período de
+    carência.'
+  fontes:
+  - main:docs/audit/BENCHMARK.md#L89 (Benchmarking › Por categoria › Assinaturas e monetização (S9, S3, S4, S13, S6))
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  relacionadas:
+  - EVO-F-007
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CBENCHMARK-015
+  titulo: '- **Como adaptar**: manter o freemium (a casa precisa do segundo morador sem pagar), mostrar valor no Grátis…'
+  modulos:
+  - dinheiro
+  - casa
+  - plus
+  temas:
+  - personalizacao
+  - ativacao-onboarding
+  - monetizacao
+  - planos-limites
+  descricao: '- Como adaptar: manter o freemium (a casa precisa do segundo morador sem pagar), mostrar valor no Grátis (F-021) e vender o que se repete (já decidido); oferecer o plano anual primeiro, porque
+    35% dos cancelamentos anuais acontecem no 1º mês.'
+  fontes:
+  - main:docs/audit/BENCHMARK.md#L90 (Benchmarking › Por categoria › Assinaturas e monetização (S9, S3, S4, S13, S6))
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  relacionadas:
+  - EVO-F-021
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CFINALREPOR-003
+  titulo: Avaliado sem compromisso com as decisões anteriores (do Gus e do próprio Claude), o ponto central é de…
+  modulos:
+  - dinheiro
+  - agenda
+  - compras
+  temas:
+  - interface
+  descricao: 'Avaliado sem compromisso com as decisões anteriores (do Gus e do próprio Claude), o ponto central é de produto, não de tela: o Homya faz coisas demais para o uso que tem. O banco mostra 526
+    tarefas em 20 casas, 75 contas, 60 itens de compras, e quase nada em rotina (0), carro (0), bolsos criados (0), agenda (0), filmes (3) e hábitos de nicho. As propostas de `PROPOSTAS.md` recomendam:'
+  fontes:
+  - main:docs/audit/FINAL-REPORT.md#L62 (Parecer final da auditoria de lançamento › Visão de consultor independente (seção 15))
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CPROGRESS-002
+  titulo: Seção 15. Questionar decisões
+  modulos:
+  - dinheiro
+  - observabilidade
+  temas:
+  - outro
+  descricao: '| Seção 15. Questionar decisões | concluída (`PROPOSTAS.md`: 12 temas, três abordagens, diretriz contrariada, uso real do banco) |'
+  fontes:
+  - main:docs/audit/PROGRESS.md#L17 (Progresso da auditoria › Estado)
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-F-006
+  titulo: 'Resolver F-006: Números de Dinheiro mudam de uma página para outra sem dizer o filtro'
+  modulos:
+  - dinheiro
+  temas:
+  - correcao
+  - nova-funcionalidade
+  - concorrentes
+  - personalizacao
+  - navegacao
+  - interface
+  - nielsen
+  - leis-de-ux
+  - monetizacao
+  - planos-limites
+  problema: F-006
+  descricao: o mesmo mês tem números diferentes conforme a página, e a página não diz que mudou o filtro
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L569 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINAL-REPORT.md#L86 (Parecer final da auditoria de lançamento › Revisão adversarial (passada 8))
+  - main:docs/audit/FINDINGS.md#L26 (Achados da auditoria de lançamento › Resumo)
+  - 'main:docs/audit/FINDINGS.md#L153 (Achados da auditoria de lançamento › P1: resolver antes de lançar › F-006 · P1 · REDESENHAR · Comprovado)'
+  origem: Claude (auditoria de lançamento)
+  proposta: levar o bolso escolhido na capa para todas as páginas de Dinheiro (`useFiltroDeBolso` em Gastos, Categoria, Plano e Análises) e mostrar as fichas do filtro no alto de cada uma; "Conferir com
+    o banco" respeita o bolso
+  justificativa: 'o `CLAUDE.md` já pede "Lugar novo que soma dinheiro: respeite o bolso"'
+  riscos: 'mexe em layout (fichas no alto): precisa do ok do Gus com print'
+  aceitacao: para o mesmo bolso e mês, "saiu", "sobra" e "falta pagar" iguais em Dinheiro, Gastos, Plano e Análises; teste em `__tests__/bolsos.test.ts`
+  concorrencia: Organizze e Mobills mantêm o mesmo filtro de conta em todas as telas e mostram o filtro no topo
+  fundamento: Nielsen 1 e 4; consistência de dados; carga cognitiva
+  impacto: alto
+  esforco: médio
+  prioridade_sugerida: P1
+  frente: T05
+  relacionadas:
+  - EVO-IA-015
+  estado: em análise
+  arquivos:
+  - CLAUDE.md
+  - src/app/(abas)/dinheiro/gastos.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-F-014
+  titulo: 'Resolver F-014: Dependente não consegue excluir o próprio gasto'
+  modulos:
+  - dinheiro
+  temas:
+  - nova-funcionalidade
+  - integracao
+  - interface
+  - nielsen
+  - gamificacao
+  - arquitetura
+  problema: F-014
+  descricao: o dependente pode criar o gasto mas talvez não consiga excluir o próprio; a fila recusaria e a tela voltaria
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L577 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINDINGS.md#L34 (Achados da auditoria de lançamento › Resumo)
+  - 'main:docs/audit/FINDINGS.md#L282 (Achados da auditoria de lançamento › P2: primeiras semanas depois do lançamento › F-014 · P2 · INVESTIGAR · Hipótese)'
+  origem: Claude (auditoria de lançamento)
+  proposta: conferir num banco de teste; se confirmado, permitir excluir o que a própria pessoa criou
+  justificativa: coerência com "só quem criou muda"
+  riscos: migração (ok do Gus)
+  aceitacao: dependente com `bills` exclui o próprio gasto e desfaz
+  concorrencia: 'não se aplica. **Justificativa**: coerência com "só quem criou muda"'
+  fundamento: Nielsen 3
+  impacto: baixo
+  esforco: baixo
+  prioridade_sugerida: P2
+  frente: T02
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-F-021
+  titulo: 'Resolver F-021: Análises inteiras borradas no Grátis: a pessoa não vê nem o próprio mês'
+  modulos:
+  - dinheiro
+  temas:
+  - concorrentes
+  - personalizacao
+  - navegacao
+  - planos-limites
+  - aquisicao
+  problema: F-021
+  descricao: o `CLAUDE.md` diz que no Grátis "o progresso do dia e da semana é livre, o histórico é o mês atual". As Análises do mês atual também ficam borradas
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L584 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINDINGS.md#L41 (Achados da auditoria de lançamento › Resumo)
+  - 'main:docs/audit/FINDINGS.md#L392 (Achados da auditoria de lançamento › P2: primeiras semanas depois do lançamento › F-021 · P2 · MELHORAR · Comprovado)'
+  origem: Claude (auditoria de lançamento)
+  proposta: mês atual aberto; borrar comparação, evolução e meses de antes
+  justificativa: mostra valor sem dar o Plus
+  riscos: 'contraria em parte a decisão de 25/10 ("gráfico, média, evolução, comparação atrás do Plus"): o resumo do mês atual passa a ser livre, porque sem ver valor a pessoa não tem o que comprar'
+  aceitacao: no Grátis, "Para onde foi o dinheiro" do mês atual legível; gráficos de evolução borrados
+  concorrencia: Todoist mostra a produtividade da semana no Free; Cozi deixa o essencial livre
+  fundamento: efeito de dotação; reciprocidade; RevenueCat 2026 (freemium precisa mostrar valor cedo)
+  impacto: médio
+  esforco: baixo
+  prioridade_sugerida: P2
+  frente: T11
+  relacionadas:
+  - EVO-IA-106
+  estado: em análise
+  arquivos:
+  - CLAUDE.md
+  - src/app/(abas)/analises.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-F-032
+  titulo: 'Resolver F-032: Página Bolsos não cria bolso'
+  modulos:
+  - dinheiro
+  temas:
+  - nova-funcionalidade
+  - concorrentes
+  - navegacao
+  - nielsen
+  - planos-limites
+  problema: F-032
+  descricao: 'a pessoa procura "criar" onde estão os bolsos. **Fundamento**: Nielsen 6; reconhecimento'
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L595 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINDINGS.md#L52 (Achados da auditoria de lançamento › Resumo)
+  - main:docs/audit/FINDINGS.md#L535 (Achados da auditoria de lançamento › P3 e P4 › F-032 · P3 · ACRESCENTAR · Comprovado)
+  origem: Claude (auditoria de lançamento)
+  proposta: 'linha "Novo bolso" (Plus) no fim da lista. **Impacto**: baixo. **Esforço**: baixo. **Confiança**: alta. **Riscos**: nenhum. **Prioridade**: P3. **Critério de aceitação**: criar bolso a partir
+    da página. **Consequência**: bolso extra é venda do Plus; escondido vende menos. **Referência competitiva**: Organizze cria conta na lista de contas. **Justificativa**: venda e clareza'
+  justificativa: venda e clareza
+  riscos: 'nenhum. **Prioridade**: P3. **Critério de aceitação**: criar bolso a partir da página. **Consequência**: bolso extra é venda do Plus; escondido vende menos. **Referência competitiva**: Organizze
+    cria conta na lista de contas. **Justificativa**: venda e clareza'
+  aceitacao: 'criar bolso a partir da página. **Consequência**: bolso extra é venda do Plus; escondido vende menos. **Referência competitiva**: Organizze cria conta na lista de contas. **Justificativa**:
+    venda e clareza'
+  concorrencia: 'Organizze cria conta na lista de contas. **Justificativa**: venda e clareza'
+  fundamento: Nielsen 6; reconhecimento
+  impacto: baixo
+  esforco: baixo
+  prioridade_sugerida: P3
+  frente: T05
+  estado: em análise
+  arquivos:
+  - src/app/(abas)/dinheiro/bolsos.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-F-036
+  titulo: 'Resolver F-036: Análises vazias pedem "use a seta"'
+  modulos:
+  - dinheiro
+  temas:
+  - nova-funcionalidade
+  - concorrentes
+  - ativacao-onboarding
+  problema: F-036
+  descricao: 'o vazio não ensina o que gera dados. **Fundamento**: padrão de vazio (`vazio` que ensina). **Solução**: "Anote um gasto para ver para onde vai o dinheiro" com o botão Novo gasto. **Arquivo**:
+    `analises.tsx`. **Impacto**: baixo. **Esforço**: baixo. **Confiança**: alta. **Riscos**: nenhum. **Prioridade**: P3. **Critério de aceitação**: vazio com ação. **Consequência**: primeira impressão fraca.
+    **Referência competitiva**: Mobills. **Justificativa**: ativação'
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L599 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINDINGS.md#L56 (Achados da auditoria de lançamento › Resumo)
+  - main:docs/audit/FINDINGS.md#L552 (Achados da auditoria de lançamento › P3 e P4 › F-036 · P3 · MELHORAR · Comprovado)
+  origem: Claude (auditoria de lançamento)
+  proposta: '"Anote um gasto para ver para onde vai o dinheiro" com o botão Novo gasto. **Arquivo**: `analises.tsx`. **Impacto**: baixo. **Esforço**: baixo. **Confiança**: alta. **Riscos**: nenhum. **Prioridade**:
+    P3. **Critério de aceitação**: vazio com ação. **Consequência**: primeira impressão fraca. **Referência competitiva**: Mobills. **Justificativa**: ativação'
+  justificativa: ativação
+  riscos: 'nenhum. **Prioridade**: P3. **Critério de aceitação**: vazio com ação. **Consequência**: primeira impressão fraca. **Referência competitiva**: Mobills. **Justificativa**: ativação'
+  aceitacao: 'vazio com ação. **Consequência**: primeira impressão fraca. **Referência competitiva**: Mobills. **Justificativa**: ativação'
+  concorrencia: 'Mobills. **Justificativa**: ativação'
+  fundamento: 'padrão de vazio (`vazio` que ensina). **Solução**: "Anote um gasto para ver para onde vai o dinheiro" com o botão Novo gasto. **Arquivo**: `analises.tsx`. **Impacto**: baixo. **Esforço**:
+    baixo. **Confiança**: alta. **Riscos**: nenhum. **Prioridade**: P3. **Critério de aceitação**: vazio com ação. **Consequência**: primeira impressão fraca. **Referência competitiva**: Mobills. **Justificativa**:
+    ativação'
+  impacto: baixo
+  esforco: baixo
+  prioridade_sugerida: P3
+  frente: T11
+  estado: em análise
+  arquivos:
+  - src/app/(abas)/analises.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-FINALREPOR-015
+  titulo: '5. Comercial: comparação de preços listados não comprova disposição de pagamento; RevenueCat agregado não…'
+  modulos:
+  - dinheiro
+  - plus
+  - compras
+  temas:
+  - retencao
+  - planos-limites
+  - precos
+  - conversao
+  - experimento
+  descricao: '5. Comercial: comparação de preços listados não comprova disposição de pagamento; RevenueCat agregado não prevê conversão Homya. R$14,90 e 119,90 são preços do código, não ASC conferido; limites
+    e plano Casa hipóteses. Metas D7/D30 propostas não resultados. Simulação 473 assinantes para R$5mil após somente 15% e mix 50/50 é aritmética, não lucro ou previsão.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/FINAL-REPORT.md#L28 (FINAL-REPORT — parecer documental e revisão adversarial › Contestação das próprias recomendações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-IA-015
+  titulo: 'Resolver IA-015: IA-015 P1, extensão de F-006: gastos.tsx 26–53 não recebe bolso, usa vista (ou tudo) e calcula limites com ''tudo'';…'
+  modulos:
+  - dinheiro
+  temas:
+  - aprofundar
+  - planos-limites
+  - seguranca-privacidade
+  problema: IA-015
+  descricao: 'IA-015 P1, extensão de F-006: gastos.tsx 26–53 não recebe bolso, usa vista (ou tudo) e calcula limites com ''tudo''; categoria/[k].tsx 23–47 idem; Banco.tsx 34–48 aplica vista mas não recebe
+    bolso customizado. Dinheiro.tsx 84 manda mes/vista sem bolso. Análises já possui useFiltroDeBolso; Plano trata bolso específico. Não generalizar para todas as páginas. Critério: contexto único (mês,
+    vista, bolso, regime real/previsto) em todos os links e somas, ajuste lançado no bolso selecionado e escopo visível; testes paridade e RLS. Impacto alto, esforço médio.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01-compras-dieta-dinheiro.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L100 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-015)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P1
+  frente: T05
+  estado: em análise
+  arquivos:
+  - src/app/(abas)/dinheiro/categoria/[k].tsx
+  - src/app/(abas)/dinheiro/gastos.tsx
+  - src/components/dinheiro/Banco.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-021
+  titulo: 'Resolver IA-021: Configuração por cartão de fechamento/vencimento e override de competência; datas de mês curto/virada; não duplicar…'
+  modulos:
+  - dinheiro
+  temas:
+  - correcao
+  - interface
+  problema: IA-021
+  descricao: IA-021 — P2 (P1 se cálculo incorreto no uso) — regras/dinheiro.ts 135–142 fixa fechamento cartão em 7 dias antes do vencimento; não localizado campo de fechamento nesse fluxo. Bancos podem
+    fechar em data diferente; despesa pode cair na fatura errada. — Configuração por cartão de fechamento/vencimento e override de competência; datas de mês curto/virada; não duplicar pagamento e gasto.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01B-cobertura-integridade.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L130 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-021)
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01B-cobertura-integridade.md#L24 (Lote 1B — páginas profundas, integridade e benchmark de fluxos › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P2
+  frente: T05
+  estado: em análise
+  arquivos:
+  - src/dados/regras/dinheiro.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-064
+  titulo: 'Resolver IA-064: regras/guardar.ts 41–50 soma lançamentos manuais e pagamentos da conta vinculada sem associação para dedupe;…'
+  modulos:
+  - dinheiro
+  temas:
+  - correcao
+  problema: IA-064
+  descricao: IA-064 — P1, alta na regra, fluxo pendente — regras/guardar.ts 41–50 soma lançamentos manuais e pagamentos da conta vinculada sem associação para dedupe; Guardar.tsx 259–275 permite Paguei.
+    Se a mesma dívida for registrada nos dois caminhos, saldo pode superestimar amortização. Não afirmar duplicidade sempre ocorre; reconciliar origem, ID e valor de principal vs juros; permitir contribuição
+    sem movimentação fictícia. Testar conta R$200 paga e lançamento manual correspondente, estorno, troca da conta, meta compartilhada. Esforço médio.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L345 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-064)
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md#L18 (Lote 4A — Veículos, filmes/séries, notas, objetivos e ajustes › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P1
+  frente: T05
+  estado: em análise
+  arquivos:
+  - src/components/dinheiro/Guardar.tsx
+  - src/dados/regras/guardar.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-INT-I22
+  titulo: 'Integração I22: Conta → meta financeira'
+  modulos:
+  - dinheiro
+  - perfil
+  temas:
+  - integracao
+  descricao: 'Conta → meta financeira — status P IA-064. Invariante: depósito, transferência, principal e juros distintos'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L47 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 3. Matriz transversal de integrações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  integracao: I22
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-INT-I28
+  titulo: 'Integração I28: Plano → módulos/entitlements'
+  modulos:
+  - dinheiro
+  - plus
+  temas:
+  - integracao
+  descricao: 'Plano → módulos/entitlements — status P IA-003/004/071/076. Invariante: downgrade conserva dados; limites coerentes, servidor'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L53 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 3. Matriz transversal de integrações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  integracao: I28
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-P-09
+  titulo: P-09 Identidade visual
+  modulos:
+  - dinheiro
+  - design-system
+  - personalizacao
+  temas:
+  - interface
+  - design-system
+  - gestalt
+  - seguranca-privacidade
+  descricao: 'o tema é bonito e passa AA; o ponto fraco é a orientação: sem cor por área, o Hoje mistura tarefas, contas e compras com o mesmo ícone colorido; a Saúde e o Lembretes da Apple usam cor por
+    categoria para ajudar a achar'
+  fontes:
+  - main:docs/audit/PROPOSTAS.md#L131 (Propostas de consultor independente (seção 15 do pedido) › P-09 · Identidade visual)
+  origem: Claude (propostas de consultor, PROPOSTAS.md)
+  alternativas:
+    conservadora: manter
+    evolutiva: uma cor de assunto por área (tarefas, compras, dinheiro, você), só no ícone e no círculo, todas da mesma família e com AA; o destaque continua só no que se toca
+    disruptiva: 'identidade mais forte e menos "app de bem-estar": um tom quente de casa (terracota, madeira) que diferencia o Homya do roxo comum dos apps de produtividade'
+  recomendacao: 'evolutiva (teste com 5 pessoas: tempo para achar a conta no Hoje)'
+  contraria: '"Nenhuma seção tem cor própria" (Gus, 01/11)'
+  beneficio: 'varredura visual mais rápida (Gestalt: semelhança)'
+  riscos: mais tokens e mais pares de contraste para testar
+  diretriz_atual: tema Suave, uma cor de destaque para tudo, "nenhuma seção tem cor própria", sem degradê, gráfico em vizinhas do lilás
+  estado: em análise
+  nota_estado: 'Recomendação de IA: não é decisão. A revisão independente (FINAL-REPORT do ChatGPT) concorda, discorda ou pede teste; ver parecer_independente.'
+  parecer_independente: Não alterar por estética isolada — contraste, hierarquia, teste de direção visual, identidade atual como base
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - impacto
+  - esforco
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-P-10
+  titulo: P-10 Vocabulário
+  modulos:
+  - dinheiro
+  - gamificacao
+  - habitos
+  temas:
+  - simplificar
+  - gamificacao
+  descricao: são 15 termos para a pessoa aprender. Vários existem só para diferenciar sistemas de pontos (P-03)
+  fontes:
+  - main:docs/audit/PROPOSTAS.md#L143 (Propostas de consultor independente (seção 15 do pedido) › P-10 · Vocabulário)
+  origem: Claude (propostas de consultor, PROPOSTAS.md)
+  alternativas:
+    evolutiva: reduzir para 8 com P-03 e P-01 (tarefa, compra, conta, gasto, hábito, pontos, bolso, plano)
+  recomendacao: seguir P-03; revisar o glossário depois
+  contraria: o glossário do `CLAUDE.md`
+  diretriz_atual: glossário rico (meta, alvo, hábito, projeto, objetivo, prêmio, surpresa, recompensa, pts, nível, saldo, moedas, bolso, verba, cadastro)
+  estado: em análise
+  nota_estado: 'Recomendação de IA: não é decisão. A revisão independente (FINAL-REPORT do ChatGPT) concorda, discorda ou pede teste; ver parecer_independente.'
+  parecer_independente: Concordar — prazo/execução, bolso/conta/categoria, estimativa/real, estados de erro
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-P-12
+  titulo: P-12 Regras de processo que limitam a qualidade
+  modulos:
+  - dinheiro
+  - tarefas
+  - casa
+  temas:
+  - nova-funcionalidade
+  - interface
+  - planos-limites
+  - arquitetura
+  descricao: '## P-12 · Regras de processo que limitam a qualidade - **"Layout só com o ok do Marcel ou do Gus"**: bom para coerência, mas cria fila; propor um orçamento de mudanças pequenas que a thread
+    aplica com print no PR, e o ok vale para mudança estrutural. - **"Desfazer em vez de confirmar"**: certo para o que é da própria pessoa; errado para o que afeta outra pessoa (F-009) ou dinheiro de outro
+    (pagar conta da casa). Acrescentar a exceção. - **"Sem emoji"**: certo na interface; o avatar de emoji é conteúdo da pessoa e pode ficar. - **"Tudo que se faz é livre; o acompanhamento é do Plus"**:
+    bom princípio; o mês atual deveria ser livre (F-021).'
+  fontes:
+  - main:docs/audit/PROPOSTAS.md#L159 (Propostas de consultor independente (seção 15 do pedido) › P-12 · Regras de processo que limitam a qualidade)
+  origem: Claude (propostas de consultor, PROPOSTAS.md)
+  estado: em análise
+  nota_estado: 'Recomendação de IA: não é decisão. A revisão independente (FINAL-REPORT do ChatGPT) concorda, discorda ou pede teste; ver parecer_independente.'
+  parecer_independente: Concordar — decisões são hipóteses; exceções segurança/privacidade não negociáveis; evidência antes de merge/release
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-PROGRESS-011
+  titulo: '- Publicado [05A — Integrações, arquitetura e sync](integrations/05A-integracoes-arquitetura-sync.md): IA-077…'
+  modulos:
+  - dinheiro
+  - sync
+  - privacidade
+  temas:
+  - correcao
+  - integracao
+  - arquitetura
+  - seguranca-privacidade
+  - operacao
+  descricao: '- Publicado [05A — Integrações, arquitetura e sync](integrations/05A-integracoes-arquitetura-sync.md): IA-077 a IA-086 (10 registros, total 86 IDs), 32 integrações observadas/parciais/propostas/NV,
+    3 reproduções sintéticas isoladas (IA-078/079/080), plano de 7 grupos de testes. Cache por casa e troca de conta, perda de operações em voo, 409 incorreto, persistência, truncamento e transações separadas;
+    RLS/servidor pendentes. Sem alteração funcional e sem acesso ao banco real. Inventário anterior confirmado 67 R/93 J, não independente nem cobertura completa.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md#L73 (Lote 0 — diagnóstico inicial e gates iOS › Checkpoint — lote 5A (2026-11-24))
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  relacionadas:
+  - EVO-IA-077
+  - EVO-IA-078
+  - EVO-IA-086
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-ROAD-R2
+  titulo: 'Pacote R2 (gate): fila in-flight, troca conta, 409, armazenamento, retries; T03 IA-078–081/085, F-015/027'
+  modulos:
+  - dinheiro
+  - perfil
+  - sync
+  temas:
+  - correcao
+  - arquitetura
+  - operacao
+  descricao: gate · fila in-flight, troca conta, 409, armazenamento, retries; T03 IA-078–081/085, F-015/027 · R0,R1 · G · sem perda/duplicidade ou operação cruzada, recuperação visível, testes concorrentes
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ROADMAP.md#L9 (ROADMAP — execução consolidada e dependências › Ordem e critérios)
+  origem: ChatGPT (auditoria independente)
+  estado: planejada
+  motivo_estado: Pacote do roadmap de estabilização proposto pelas auditorias; execução depende de autorização do proprietário.
+  pacote: R2
+  aceitacao: sem perda/duplicidade ou operação cruzada, recuperação visível, testes concorrentes
+  dependencias: R0,R1
+  esforco: G
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - riscos
+  - prioridade_sugerida
+- id: EVO-VVALIDATION-003
+  titulo: V02 · IA-078; F-015 relacionado
+  modulos:
+  - dinheiro
+  - perfil
+  - privacidade
+  temas:
+  - outro
+  descricao: '| V02 · IA-078; F-015 relacionado | ACK de A deve liberar A e preservar/processar B sob sua conta. A ficou persistida e B foi apagada, com apenas a chamada sintética de A observada. | Falhou
+    · P1 de integridade. Sem evidência de escrita ou exposição entre contas no backend. |'
+  fontes:
+  - audit/independent-validation:docs/independent-audit/VALIDATION-RUN.md#L43 (Execução da validação independente › Casos V01–V12)
+  origem: Codex (validação executável)
+  estado: em análise
+  prioridade_sugerida: P1
+  relacionadas:
+  - EVO-F-015
+  - EVO-IA-078
+  ids_da_fonte:
+  - V02
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-VVALIDATION-007
+  titulo: V09 · IA-019
+  modulos:
+  - dinheiro
+  temas:
+  - ativacao-onboarding
+  descricao: '| V09 · IA-019 | Desmarcar deve apontar ao gasto de origem. O seletor retornou o gasto manual quando ele era o primeiro entre dois idênticos. | Falhou · P1. O consumidor usa o ID selecionado.
+    Nenhuma remoção real. |'
+  fontes:
+  - audit/independent-validation:docs/independent-audit/VALIDATION-RUN.md#L51 (Execução da validação independente › Casos V01–V12)
+  origem: Codex (validação executável)
+  estado: em análise
+  prioridade_sugerida: P1
+  relacionadas:
+  - EVO-IA-019
+  ids_da_fonte:
+  - V09
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias

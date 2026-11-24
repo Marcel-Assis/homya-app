@@ -1,0 +1,62 @@
+# Oportunidades de evolução — módulo principal: onboarding. Catálogo vivo: edite aqui (estado, aprovação, prioridade).
+# A importação das auditorias só acrescenta registros novos; oportunidade nova à mão: EVO-M-nnn. Nada aqui está aprovado só por estar listado.
+oportunidades:
+- id: EVO-FINALREPOR-008
+  titulo: P-07 onboarding
+  modulos:
+  - onboarding
+  - perfil
+  temas:
+  - ativacao-onboarding
+  descricao: '| P-07 onboarding | Concordar com contexto | medir ação real e não seeds/visitas; preservar ajuda |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/FINAL-REPORT.md#L16 (FINAL-REPORT — parecer documental e revisão adversarial › Revisão adversarial das 12 propostas Claude)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  relacionadas:
+  - EVO-P-07
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-IA-103
+  titulo: 'Resolver IA-103: regras/boasvindas.ts 75–94,119–124 e boasvindas.ts 83–105: 3 tarefas prontas recorrentes, opção começa ligada quando…'
+  modulos:
+  - onboarding
+  - plus
+  temas:
+  - nova-funcionalidade
+  - integracao
+  - personalizacao
+  - gamificacao
+  - ativacao-onboarding
+  - planos-limites
+  - experimento
+  problema: IA-103
+  descricao: 'IA-103 — P2 — regras/boasvindas.ts 75–94,119–124 e boasvindas.ts 83–105: 3 tarefas prontas recorrentes, opção começa ligada quando aplicável; regras/planos.ts 24–29,106–108 limita 3 recorrentes
+    Free criadas pelo titular (com flags ligadas). Pode esgotar cota antes de criar tarefa própria, conforme colunas geradas e regra de servidor. Mostrar prévia e escolha explícita, templates editáveis
+    e aumentar cota em experimento, seed não contar como ativação; testar criação de quarto recorrente.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L540 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-103)
+  - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md#L11 (Lote 5C — Posicionamento, ativação, retenção e monetização › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P2
+  frente: T13
+  estado: em análise
+  arquivos:
+  - src/dados/regras/boasvindas.ts
+  - src/dados/regras/planos.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias

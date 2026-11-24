@@ -1,0 +1,238 @@
+# Oportunidades de evolução — módulo principal: remedios. Catálogo vivo: edite aqui (estado, aprovação, prioridade).
+# A importação das auditorias só acrescenta registros novos; oportunidade nova à mão: EVO-M-nnn. Nada aqui está aprovado só por estar listado.
+oportunidades:
+- id: EVO-02BHOJEROT-007
+  titulo: '- Notificações: registro central por evento/ocorrência/casa/usuário, dedupe local/remoto,…'
+  modulos:
+  - remedios
+  - agenda
+  - rotina
+  temas:
+  - integracao
+  - monetizacao
+  - seguranca-privacidade
+  descricao: '- Notificações: registro central por evento/ocorrência/casa/usuário, dedupe local/remoto, cancelamento/atualização em edição, fuso/horário silencioso, conteúdo sensível ocultável, opt-in contextual,
+    controle de categorias. Remédio não depende de paywall nem promessa de alarme garantido; validar sistema operacional.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02B-hoje-rotina-casa.md#L37 (Lote 2B — Hoje, Rotina, Notificações e Administração da Casa › Integrações prioritárias)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CUSERJOURNE-003
+  titulo: J9
+  modulos:
+  - remedios
+  - hoje
+  - busca
+  temas:
+  - nova-funcionalidade
+  - integracao
+  - seguranca-privacidade
+  descricao: '| J9 | Remédio | Criar › Remédio → horários no Hoje (`LinhaRemedio`) → tomar → parar tratamento | dado de saúde sem consentimento | F-011 |'
+  fontes:
+  - main:docs/audit/USER-JOURNEYS.md#L19 (Jornadas, integração entre módulos e personas (passadas 4, 5 e 7) › 1. Jornadas principais)
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  relacionadas:
+  - EVO-F-011
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-FINALREPOR-014
+  titulo: '4. Produto: não implementar GPS, Open Finance, rede social de filmes, editor Notion ou flashcards completos…'
+  modulos:
+  - remedios
+  - tarefas
+  - compras
+  temas:
+  - aprofundar
+  - simplificar
+  - concorrentes
+  descricao: '4. Produto: não implementar GPS, Open Finance, rede social de filmes, editor Notion ou flashcards completos por paridade de checklist. Validar tarefa essencial, complexidade, API/licenças
+    e manutenção. HealthKit exige permissões e dedupe, não substituir tratamento/medição clínica.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/FINAL-REPORT.md#L27 (FINAL-REPORT — parecer documental e revisão adversarial › Contestação das próprias recomendações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  concorrentes:
+  - notion
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-IA-049
+  titulo: 'Resolver IA-049: dados/remedios.ts 65–90 associa horários por índice antes.slice e vem[i]; regras/remedios.ts 195–207 ordena por hora.…'
+  modulos:
+  - remedios
+  temas:
+  - correcao
+  - simplificar
+  problema: IA-049
+  descricao: 'IA-049 — P1, alta — dados/remedios.ts 65–90 associa horários por índice antes.slice e vem[i]; regras/remedios.ts 195–207 ordena por hora. Inserir 14h entre 08h e 20h reutiliza ID de 20h para
+    14h, pode deslocar histórico/ocorrência. Identidade estável de horário e snapshot de dose/hora prescrita no registro de administração; alterações valem a partir da data escolhida. Aceitação: inserir,
+    remover, reordenar e mudar dose preserva registros anteriores; dois dispositivos e offline, sem duplicar lembrete. Impacto alto, esforço médio/alto.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/03B-saude-sono-medicamentos.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L270 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-049)
+  - audit/operacao-ci-cd:docs/independent-audit/modules/03B-saude-sono-medicamentos.md#L9 (Lote 3B — Saúde, Sono, Água, Ciclo, Humor, Jejum, Respiração, Luta e Medicamentos › Achados)
+  origem: ChatGPT (auditoria independente)
+  aceitacao: 'Aceitação: inserir, remover, reordenar e mudar dose preserva registros anteriores; dois dispositivos e offline, sem duplicar lembrete. Impacto alto, esforço médio/alto.'
+  prioridade_sugerida: P1
+  frente: T08
+  estado: em análise
+  arquivos:
+  - src/dados/regras/remedios.ts
+  - src/dados/remedios.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - dependencias
+- id: EVO-IA-051
+  titulo: 'Resolver IA-051: regras/remedios.ts 164–175 só rejeita ate < inicio; 187–225 calcula primeiro dia semanal e, se após fim, substitui por…'
+  modulos:
+  - remedios
+  temas:
+  - ativacao-onboarding
+  problema: IA-051
+  descricao: 'IA-051 — P1, alta na regra, execução pendente — regras/remedios.ts 164–175 só rejeita ate < inicio; 187–225 calcula primeiro dia semanal e, se após fim, substitui por ate, potencialmente criando
+    dose em dia não selecionado. Exemplo começa segunda, só sexta, termina quarta: nenhuma ocorrência deveria existir. Validar intervalo sem ocorrência (mensagem clara), nunca mover dose para fim arbitrariamente;
+    testar final inclusive, cada N dias, dias semana, início/fim iguais e data sem ocorrência. Não recomendar mudança clínica.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/03B-saude-sono-medicamentos.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L280 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-051)
+  - audit/operacao-ci-cd:docs/independent-audit/modules/03B-saude-sono-medicamentos.md#L11 (Lote 3B — Saúde, Sono, Água, Ciclo, Humor, Jejum, Respiração, Luta e Medicamentos › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P1
+  frente: T08
+  estado: em análise
+  arquivos:
+  - src/dados/regras/remedios.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-INT-I12
+  titulo: 'Integração I12: Remédio → tarefas/Hoje'
+  modulos:
+  - remedios
+  - tarefas
+  - hoje
+  temas:
+  - integracao
+  descricao: 'Remédio → tarefas/Hoje — status P IA-049/051. Invariante: ocorrência da dose estável e status tomado/pulado/não registrado'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L37 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 3. Matriz transversal de integrações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  integracao: I12
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-INT-I13
+  titulo: 'Integração I13: Remédio → estoque/compras/dinheiro'
+  modulos:
+  - remedios
+  - compras
+  - dinheiro
+  temas:
+  - integracao
+  descricao: 'Remédio → estoque/compras/dinheiro — status PR 03B. Invariante: reposição opt-in, despesa só compra real, nome privado'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L38 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 3. Matriz transversal de integrações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  integracao: I13
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-VVALIDATION-004
+  titulo: V03 · IA-080
+  modulos:
+  - remedios
+  - sync
+  temas:
+  - arquitetura
+  descricao: '| V03 · IA-080 | 409 com FK 23503 deve ser recusado ou ficar recuperável. Fila vazia, zero recusas. | Falhou · P1. Confirma tratamento indiscriminado de 409 para insert; reenvio idempotente
+    real pendente. |'
+  fontes:
+  - audit/independent-validation:docs/independent-audit/VALIDATION-RUN.md#L44 (Execução da validação independente › Casos V01–V12)
+  origem: Codex (validação executável)
+  estado: em análise
+  prioridade_sugerida: P1
+  relacionadas:
+  - EVO-IA-080
+  ids_da_fonte:
+  - V03
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-VVALIDATION-011
+  titulo: V11 · IA-051
+  modulos:
+  - remedios
+  - hoje
+  - observabilidade
+  temas:
+  - outro
+  descricao: '| V11 · IA-051 | Início 23/11, fim 25/11, regra sexta 27/11. Não deveria haver dose. Validação não acusou erro e a regra gerou 25/11. | Falhou · P1. Controle com fim na sexta preservou a data
+    correta. |'
+  fontes:
+  - audit/independent-validation:docs/independent-audit/VALIDATION-RUN.md#L56 (Execução da validação independente › Casos V01–V12)
+  origem: Codex (validação executável)
+  estado: em análise
+  prioridade_sugerida: P1
+  relacionadas:
+  - EVO-IA-051
+  ids_da_fonte:
+  - V11
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias

@@ -1,0 +1,203 @@
+# Oportunidades de evolução — módulo principal: projetos. Catálogo vivo: edite aqui (estado, aprovação, prioridade).
+# A importação das auditorias só acrescenta registros novos; oportunidade nova à mão: EVO-M-nnn. Nada aqui está aprovado só por estar listado.
+oportunidades:
+- id: EVO-02ATAREFAS-001
+  titulo: '- **IA-023 P1 (integridade, confiança alta estática)**: regras/projetos.ts 10,23–34,118–125 associa conclusão…'
+  modulos:
+  - projetos
+  - tarefas
+  - operacao
+  temas:
+  - integracao
+  descricao: '- IA-023 P1 (integridade, confiança alta estática): regras/projetos.ts 10,23–34,118–125 associa conclusão pelo título mesmo quando o tipo link aceita id; dois projetos com tarefa de mesmo
+    nome podem receber conclusão indevida; renomear pode romper o vínculo. Impacto: progresso falso. Solução: referências estáveis task_id/step_id e ocorrência; migração de casos ambíguos com confirmação.
+    Aceitação: mesmo título em dois projetos, renomear, desfazer, excluir, recorrência, duas pessoas; só etapa vinculada muda. Esforço médio.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md#L14 (Lote 2A — Tarefas, Projetos, Agenda, Rotina e Casa › Achados)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  prioridade_sugerida: P1
+  esforco: médio
+  relacionadas:
+  - EVO-IA-023
+  arquivos:
+  - src/dados/regras/projetos.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-02ATAREFAS-016
+  titulo: Uma ação, várias visualizações. Fonte única tarefa/ocorrência ou evento, vínculo estável de…
+  modulos:
+  - projetos
+  - agenda
+  - rotina
+  temas:
+  - correcao
+  - integracao
+  - interface
+  - arquitetura
+  descricao: 'Uma ação, várias visualizações. Fonte única tarefa/ocorrência ou evento, vínculo estável de hábito/projeto/cômodo. Separar prazo real, data planejada, duração, flexibilidade, pessoa, esforço,
+    status e visibilidade. Hoje é camada de ação, não outro cadastro; Agenda é projeção, Rotina define capacidade e restrições, Casa distribui responsabilidades, Projetos agregam progresso e custos. Exemplo
+    reforma: etapas vinculadas a tarefas; comprar material cria lista, compra confirmada atualiza orçamento do projeto, conclusão atualiza progresso; nenhuma transação ou conclusão em duplicidade. Exemplo
+    turnos: escala informa disponibilidade, treino e estudo entram em blocos flexíveis, tarefas domésticas propostas no tempo livre, usuário aprova ajustes.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md#L49 (Lote 2A — Tarefas, Projetos, Agenda, Rotina e Casa › Proposta integrada)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-FINALREPOR-001
+  titulo: Reabertos 12 relatórios/índices de achados independentes, MASTER-SPEC, e…
+  modulos:
+  - projetos
+  temas:
+  - correcao
+  - importacao-exportacao
+  - operacao
+  descricao: 'Reabertos 12 relatórios/índices de achados independentes, MASTER-SPEC, e FINDINGS/PRE-LAUNCH/FINAL-REPORT/PROPOSTAS/INVENTORY/COVERAGE do Claude. Compare GitHub antes da consolidação: main
+    identical à base; branch docs/independent-audit 24 commits à frente, 13 arquivos exclusivamente docs/independent-audit, nenhum código funcional alterado. FINDINGS consolidou todos IA-001–106 e F-001–044,
+    cada ID em uma frente primária, sem lacunas/duplicação no agrupamento; 15 frentes não equivalem a 15 bugs ou PRs. COVERAGE importa 160 elementos originais com rastreabilidade e não certifica nenhum
+    método independente. ROADMAP ordena correções e evolução, PRE-LAUNCH define gates. Não executar alterações funcionais.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/FINAL-REPORT.md#L4 (FINAL-REPORT — parecer documental e revisão adversarial › Verificações desta etapa)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  relacionadas:
+  - EVO-F-001
+  - EVO-IA-001
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-FINALREPOR-010
+  titulo: Não usar contagens anteriores como dado atual independente; não acessar produção nesta etapa.
+  modulos:
+  - projetos
+  temas:
+  - outro
+  descricao: Não usar contagens anteriores como dado atual independente; não acessar produção nesta etapa.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/FINAL-REPORT.md#L22 (FINAL-REPORT — parecer documental e revisão adversarial › Revisão adversarial das 12 propostas Claude)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-IA-023
+  titulo: 'Resolver IA-023: **IA-023 P1 (integridade, confiança alta estática)**: regras/projetos.ts 10,23–34,118–125 associa conclusão pelo título…'
+  modulos:
+  - projetos
+  temas:
+  - integracao
+  problema: IA-023
+  descricao: '**IA-023 P1 (integridade, confiança alta estática)**: regras/projetos.ts 10,23–34,118–125 associa conclusão pelo título mesmo quando o tipo link aceita id; dois projetos com tarefa de mesmo
+    nome podem receber conclusão indevida; renomear pode romper o vínculo. Impacto: progresso falso. Solução: referências estáveis task_id/step_id e ocorrência; migração de casos ambíguos com confirmação.
+    Aceitação: mesmo título em dois projetos, renomear, desfazer, excluir, recorrência, duas pessoas; só etapa vinculada muda. Esforço médio.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L140 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-023)
+  origem: ChatGPT (auditoria independente)
+  aceitacao: 'Aceitação: mesmo título em dois projetos, renomear, desfazer, excluir, recorrência, duas pessoas; só etapa vinculada muda.'
+  prioridade_sugerida: P1
+  frente: T06
+  estado: em análise
+  arquivos:
+  - src/dados/regras/projetos.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - dependencias
+- id: EVO-INT-I07
+  titulo: 'Integração I07: Tarefas ↔ projetos'
+  modulos:
+  - projetos
+  - tarefas
+  temas:
+  - integracao
+  descricao: 'Tarefas ↔ projetos — status P IA-023. Invariante: task_id/step_id, sem título como chave'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L32 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 3. Matriz transversal de integrações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  integracao: I07
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-INT-I08
+  titulo: 'Integração I08: Projetos → compras/finanças'
+  modulos:
+  - projetos
+  - compras
+  temas:
+  - integracao
+  descricao: 'Projetos → compras/finanças — status PR 02A. Invariante: orçamento e gasto vinculados, sem contabilizar duas vezes'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L33 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 3. Matriz transversal de integrações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  integracao: I08
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-VVALIDATION-012
+  titulo: V11 · IA-048
+  modulos:
+  - projetos
+  temas:
+  - outro
+  descricao: '| V11 · IA-048 | Etapas atribuídas somente por horas. O predicado passa a rotular autofagia às 24h. A UI também explicita que são estimativas. | Caracterização passou · P1 de conteúdo, sem
+    validação clínica, avaliação em dispositivo ou alegação de dano. |'
+  fontes:
+  - audit/independent-validation:docs/independent-audit/VALIDATION-RUN.md#L57 (Execução da validação independente › Casos V01–V12)
+  origem: Codex (validação executável)
+  estado: em análise
+  prioridade_sugerida: P1
+  relacionadas:
+  - EVO-IA-048
+  ids_da_fonte:
+  - V11
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias

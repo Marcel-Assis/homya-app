@@ -1,0 +1,197 @@
+# Módulos do Homya: a fonte única que liga pastas do código aos domínios do produto.
+# O indexador (scripts/contexto) usa a primeira regra que casa com o caminho, na ordem desta lista;
+# por isso os padrões mais específicos vêm antes. Arquivo sem módulo aparece no `npm run docs:check`.
+# Campos: id (estável), nome (como a pessoa chama), doc (documento semântico), padroes (globs a partir da raiz),
+# termos (palavras do dia a dia e nomes antigos, para a busca).
+modulos:
+  - id: habitos.dieta
+    nome: Dieta
+    doc: docs/product/modulos/habitos-dieta.md
+    termos: [dieta, refeição, refeições, alimento, alimentos, calorias, kcal, cardápio, comida, nutrição, macro, proteína, diet]
+    padroes: [src/dados/regras/habitos/dieta.ts, src/dados/regras/habitos/alimentos.ts, src/dados/regras/habitos/energia.ts, src/components/eu/FormDieta.tsx, src/components/eu/Alimentos.tsx]
+  - id: habitos.treino
+    nome: Treino e luta
+    doc: docs/product/modulos/habitos-treino.md
+    termos: [treino, musculação, academia, série, séries, carga, exercício, ficha, luta, rounds, boxe, gym, fight]
+    padroes: [src/dados/regras/habitos/treino.ts, src/dados/regras/habitos/luta.ts, src/components/eu/Luta.tsx, "src/app/(abas)/habito/[id]/[ex].tsx"]
+  - id: habitos.corrida
+    nome: Corrida
+    doc: docs/product/modulos/habitos-corrida.md
+    termos: [corrida, correr, pace, km, distância, run]
+    padroes: [src/dados/regras/habitos/corrida.ts, src/components/eu/PaginaCorrida.tsx, "src/app/(abas)/habito/[id]/corrida/**"]
+  - id: habitos.leitura
+    nome: Leitura
+    doc: docs/product/modulos/habitos-leitura.md
+    termos: [leitura, livro, livros, páginas, ler, biblioteca, read]
+    padroes: [src/dados/regras/habitos/leitura.ts, src/components/eu/PaginaLeitura.tsx, "src/app/(abas)/habito/[id]/livro/**"]
+  - id: habitos.estudo
+    nome: Estudo e pomodoro
+    doc: docs/product/modulos/habitos-estudo.md
+    termos: [estudo, estudar, matéria, matérias, pomodoro, foco, study]
+    padroes: [src/dados/regras/habitos/estudo.ts, src/components/eu/PaginaEstudo.tsx, src/dados/pomodoro.ts, src/dados/cronometro.ts, "src/app/(abas)/habito/[id]/materia/**"]
+  - id: habitos.saude
+    nome: Saúde (sono, água, humor, ciclo, jejum, parar de, respirar, peso)
+    doc: docs/product/modulos/habitos-saude.md
+    termos: [sono, dormir, água, copo, hidratação, humor, ciclo, menstruação, menstrual, período fértil, jejum, parar de fumar, parar de, cigarro, respirar, meditação, respiração, peso, medidas, corpo, sleep, water, mood, cycle, fast, quit, calm]
+    padroes: [src/dados/regras/habitos/sono.ts, src/dados/regras/habitos/agua.ts, src/dados/regras/habitos/humor.ts, src/dados/regras/habitos/ciclo.ts, src/dados/regras/habitos/jejum.ts, src/dados/regras/habitos/parar.ts, src/dados/regras/habitos/respirar.ts, src/dados/regras/habitos/corpo.ts, src/components/eu/PaginaSono.tsx, src/components/eu/Respirar.tsx]
+  - id: habitos
+    nome: Hábitos (Pessoal)
+    doc: docs/product/modulos/habitos.md
+    termos: [hábito, hábitos, pessoal, eu, objetivo do dia, alvo, sequência, constância, contar vezes, número, kit, pronto, registrar, goals]
+    padroes: [src/dados/regras/habitos/**, src/dados/habitos.ts, src/dados/anotarHabitos.ts, src/dados/agendaHabito.ts, src/components/eu/FormHabito.tsx, src/components/eu/JanelaHabito.tsx, src/components/eu/LinhaHabito.tsx, src/components/eu/IconeHabito.tsx, src/components/eu/Registrar.tsx, src/components/eu/Constancia.tsx, src/components/eu/Desempenho.tsx, src/components/eu/Calendario.tsx, src/components/eu/PaginaNumero.tsx, src/components/eu/PaginaOutros.tsx, src/components/eu/PainelEu.tsx, src/components/eu/SuaSemana.tsx, src/components/eu/JanelaIdeias.tsx, src/components/eu/CartaoTarefas.tsx, src/components/eu/CartaoNotas.tsx, src/components/eu/campos.tsx, src/components/tarefas/DoHabito.tsx, src/dados/regras/tarefaHabito.ts, "src/app/(abas)/eu.tsx", "src/app/(abas)/habito/**", "src/app/(abas)/eu/semana.tsx", "src/app/(abas)/eu/listas.tsx", "src/app/(abas)/metas.tsx"]
+  - id: remedios
+    nome: Remédios
+    doc: docs/product/modulos/remedios.md
+    termos: [remédio, remédios, medicamento, dose, tratamento, tomar, pílula, medicação]
+    padroes: [src/dados/remedios.ts, src/dados/regras/remedios.ts, src/components/tarefas/JanelaRemedio.tsx, src/components/tarefas/LinhaRemedio.tsx]
+  - id: agenda
+    nome: Agenda e compromissos
+    doc: docs/product/modulos/agenda.md
+    termos: [agenda, compromisso, compromissos, evento, aniversário, calendário, events]
+    padroes: [src/dados/compromissos.ts, src/components/tarefas/Agenda.tsx, src/components/tarefas/JanelaCompromisso.tsx]
+  - id: projetos
+    nome: Projetos
+    doc: docs/product/modulos/projetos.md
+    termos: [projeto, projetos, etapa, etapas, meta grande, steps]
+    padroes: [src/dados/regras/projetos.ts, src/components/tarefas/Projetos.tsx, src/components/tarefas/Etapa.tsx, "src/app/(abas)/projeto/**"]
+  - id: rotina
+    nome: Rotina
+    doc: docs/product/modulos/rotina.md
+    termos: [rotina, escala, plantão, turno, 12x36, tipo de dia, bloco, hora de dormir, imprevisto, dia normal]
+    padroes: [src/components/rotina/**, src/dados/rotina.ts, src/dados/regras/rotina.ts, src/dados/regras/rotinaFoco.ts, src/dados/regras/rotinaLigas.ts, src/components/tarefas/LinhaBloco.tsx, "src/app/(abas)/rotina.tsx", "src/app/(abas)/rotina/**", "src/app/(abas)/eu/rotina/**"]
+  - id: tarefas
+    nome: Tarefas
+    doc: docs/product/modulos/tarefas.md
+    termos: [tarefa, tarefas, afazer, fazer, repetir, recorrente, recorrência, atrasada, quem faz, passos, subtarefa, revezamento, vez, ideias, tasks]
+    padroes: [src/components/tarefas/**, src/dados/tarefas.ts, src/dados/regras/tarefas.ts, src/dados/regras/amanha.ts, "src/app/(abas)/tarefas.tsx"]
+  - id: hoje
+    nome: Hoje
+    doc: docs/product/modulos/hoje.md
+    termos: [hoje, início, inicial, linha do tempo, próxima, agora, resumo, seu dia, para hoje, feito hoje, dia escolhido]
+    padroes: [src/components/hoje/**, src/dados/regras/hoje.ts, src/dados/regras/hoje-mais.ts, src/dados/regras/linhaDoTempo.ts, src/dados/regras/resumo-hoje.ts, src/dados/regras/diaEscolhido.ts, src/dados/diaDois.ts, "src/app/(abas)/index.tsx", "src/app/(abas)/hoje/**"]
+  - id: compras
+    nome: Compras
+    doc: docs/product/modulos/compras.md
+    termos: [compras, compra, lista, mercado, supermercado, carrinho, item, produto, preço, preços, nota fiscal, nfc-e, qr, cupom, código de barras, ean, verba, finalizar, histórico, em casa, despensa, outras listas, farmácia]
+    padroes: [src/components/compras/**, src/dados/compras.ts, src/dados/idas.ts, src/dados/mercado.ts, src/dados/regras/compras.ts, src/dados/regras/medidas.ts, src/components/IconeProduto.tsx, src/lib/leitorDeCodigos.ts, src/lib/leitorDeCodigos.web.ts, "src/app/(abas)/compras.tsx", "src/app/(abas)/compras/**", "src/app/(abas)/mercado.tsx", "src/app/(abas)/historico.tsx"]
+  - id: carro
+    nome: Carro
+    doc: docs/product/modulos/carro.md
+    termos: [carro, moto, veículo, abastecer, abastecimento, combustível, gasolina, etanol, km por litro, manutenção, ipva, seguro, recarga, kwh]
+    padroes: [src/components/dinheiro/Carro.tsx, src/components/dinheiro/CadastrarCarro.tsx, src/dados/carro.ts, src/dados/regras/carro.ts, src/dados/regras/cadastrarCarro.ts, "src/app/(abas)/carro.tsx"]
+  - id: dinheiro
+    nome: Dinheiro
+    doc: docs/product/modulos/dinheiro.md
+    termos: [dinheiro, conta, contas, pagar, pagamento, boleto, gasto, gastos, despesa, renda, salário, entrada, bolso, bolsos, cartão, fatura, categoria, orçamento, verba, plano, sobra, análises, extrato, dividir, acerto, pix, guardar, objetivo, dívida, quitar, cotação, dólar, euro, banco, conferir, bills, expenses]
+    padroes: [src/components/dinheiro/**, src/dados/dinheiro.ts, src/dados/bolsos.ts, src/dados/cotacao.ts, src/dados/revisao.ts, src/dados/regras/dinheiro.ts, src/dados/regras/guardar.ts, src/dados/regras/analises.ts, src/dados/regras/montarMes.ts, src/dados/regras/paginasDinheiro.ts, src/dados/regras/dividirGasto.ts, src/dados/regras/revisao.ts, src/dados/regras/plano.ts, "src/app/(abas)/dinheiro.tsx", "src/app/(abas)/dinheiro/**", "src/app/(abas)/analises.tsx", "src/app/(abas)/plano.tsx", "src/app/(abas)/conta/**"]
+  - id: filmes
+    nome: Filmes e séries
+    doc: docs/product/modulos/filmes.md
+    termos: [filme, filmes, série, séries, assistir, para assistir, sessão, nota do filme, tmdb, movies]
+    padroes: [src/components/casa/Filmes.tsx, src/dados/filmes.ts, src/dados/regras/filmes.ts, "src/app/(abas)/casa/filme/**", "src/app/(abas)/casa/filmes.tsx"]
+  - id: notas
+    nome: Anotações
+    doc: docs/product/modulos/notas.md
+    termos: [anotação, anotações, nota, notas, ideia, lembrete, checklist, pasta, notes]
+    padroes: [src/components/casa/Notas.tsx, src/dados/notas.ts, src/dados/regras/notas.ts, src/dados/regras/paginaDaNota.ts, "src/app/(abas)/nota/**", "src/app/(abas)/notas.tsx", "src/app/(abas)/casa/nota/**", "src/app/(abas)/casa/notas.tsx"]
+  - id: gamificacao
+    nome: Pontos, liga, prêmios, bordas e moedas
+    doc: docs/product/modulos/gamificacao.md
+    termos: [pontos, pts, ranking, liga, ligas, brasão, escudo, prêmio, prêmios, surpresa, borda, bordas, título, nível, moedas, recompensas, benefícios, harmonia, conquista, sequência, loja de pontos]
+    padroes: [src/components/casa/Pontos.tsx, src/components/casa/Liga.tsx, src/components/casa/Escudo.tsx, src/components/casa/ResultadoDaLiga.tsx, src/components/bordas/**, src/components/eu/Moedas.tsx, src/components/eu/Beneficios.tsx, src/dados/pontos.ts, src/dados/liga.ts, src/dados/ligaCasa.ts, src/dados/premios.ts, src/dados/moedas.ts, src/dados/beneficios.ts, src/dados/regras/pontos.ts, src/dados/regras/ligas.ts, src/dados/regras/premios.ts, src/dados/regras/moedas.ts, src/dados/regras/beneficios.ts, "src/app/(abas)/casa/liga.tsx", "src/app/(abas)/casa/pontos.tsx", "src/app/(abas)/eu/moedas.tsx", "src/app/(abas)/eu/recompensas.tsx", "src/app/(abas)/eu/beneficios.tsx", "src/app/(abas)/eu/perfil/bordas.tsx", "src/app/(abas)/eu/perfil/titulo.tsx"]
+  - id: casa
+    nome: Casa
+    doc: docs/product/modulos/casa.md
+    termos: [casa, moradores, morador, convite, convidar, cômodo, cômodos, mural, quem fez, atividade, na casa, em dia, pedido, pedidos, votação, dependente, responsável, parado, household]
+    padroes: [src/components/casa/**, src/dados/casa.ts, src/dados/editarCasa.ts, src/dados/morador.ts, src/dados/convite.ts, src/dados/conviteLink.ts, src/dados/equipe.ts, src/dados/parado.ts, src/dados/pedidos.ts, src/dados/aprovar.ts, src/dados/regras/casa.ts, src/dados/regras/comodo.ts, src/dados/regras/montarCasa.ts, src/dados/regras/linhasDaCasa.ts, src/dados/regras/atalhosDaCasa.ts, src/dados/regras/acesso.ts, src/dados/regras/pedidos.ts, src/dados/regras/editarCasa.ts, "src/app/(abas)/casa.tsx", "src/app/(abas)/casa/**", "src/app/(abas)/comodo/**"]
+  - id: plus
+    nome: Homya Plus, planos e anúncios
+    doc: docs/product/modulos/plus.md
+    termos: [plus, assinatura, assinar, plano, planos, grátis, limite, premium, anúncio, anúncios, admob, vídeo premiado, revenuecat, trial, teste grátis, restaurar compra]
+    padroes: [src/components/eu/Planos.tsx, src/components/eu/Plus.tsx, src/components/Anuncio.tsx, src/components/AnuncioNativo.tsx, src/components/AnuncioNativo.web.tsx, src/dados/loja.ts, src/dados/loja.web.ts, src/dados/anuncios.ts, src/dados/admob.ts, src/dados/admob.web.ts, src/dados/regras/planos.ts, src/dados/regras/loja.ts, src/dados/regras/anuncios.ts, src/dados/regras/assinaturas.ts, "src/app/(abas)/eu/plus.tsx"]
+  - id: personalizacao
+    nome: Personalizar e aparência
+    doc: docs/product/modulos/personalizacao.md
+    termos: [personalizar, aparência, tema, escuro, claro, cor, paleta, ordem, atalhos, esconder, mostrar, editar tela, ícone do app]
+    padroes: [src/components/comum/**, src/components/EscolherPaleta.tsx, src/components/eu/IconeDoApp.tsx, src/dados/telas.ts, src/dados/ordem.ts, src/dados/icone.ts, src/dados/regras/telas.ts, src/dados/regras/atalhos.ts, src/dados/regras/ordem.ts, src/dados/regras/icone.ts, "src/app/(abas)/eu/personalizar/**", "src/app/(abas)/eu/aparencia.tsx"]
+  - id: onboarding
+    nome: Boas-vindas, prévias e dicas
+    doc: docs/product/modulos/onboarding.md
+    termos: [boas-vindas, começo, primeiros passos, como funciona, prévia, dica, dicas, tutorial, onboarding]
+    padroes: [src/components/eu/BoasVindas.tsx, src/components/previas/**, src/dados/boasvindas.ts, src/dados/dicas.ts, src/dados/regras/boasvindas.ts, src/dados/regras/dicas.ts, src/dados/regras/passo.ts, src/components/eu/NovaCasa.tsx]
+  - id: notificacoes
+    nome: Avisos e notificações
+    doc: docs/product/modulos/notificacoes.md
+    termos: [aviso, avisos, notificação, notificações, push, lembrete, sino, silêncio, alerta]
+    padroes: [src/dados/avisos.ts, src/dados/regras/avisos.ts, src/components/hoje/LigarAvisos.tsx, src/components/Sino.tsx, src/components/SinoCtx.ts, src/dados/bolinhas.ts, src/dados/regras/bolinhas.ts, "src/app/(abas)/eu/ajustes/avisos.tsx", "src/app/(abas)/eu/mensagens.tsx"]
+  - id: perfil
+    nome: Seu perfil, ajustes, conta e ajuda
+    doc: docs/product/modulos/perfil.md
+    termos: [perfil, seu perfil, ajustes, conta, cadastro, apelido, foto, sair, excluir conta, exportar, ajuda, suporte, novidades, pausa, férias, minhas casas, trocar de casa, admin]
+    padroes: [src/components/eu/**, src/components/VoceTopo.tsx, src/components/Avatar.tsx, src/dados/perfil.ts, src/dados/conta.ts, src/dados/foto.ts, src/dados/chavesDoAdmin.ts, src/dados/avaliar.ts, src/dados/regras/perfil.ts, src/dados/regras/exportar.ts, src/dados/regras/ajuda.ts, src/dados/regras/avaliar.ts, "src/app/(abas)/voce.tsx", "src/app/(abas)/eu/**"]
+  - id: auth
+    nome: Entrar e escolher a casa
+    doc: docs/product/modulos/auth.md
+    termos: [entrar, login, senha, esqueci a senha, apple, google, cadastro, criar conta, sessão, captcha, escolher casa]
+    padroes: [src/app/entrar.tsx, src/app/casas.tsx, src/dados/entrar.ts, src/dados/sessao.tsx, src/components/Captcha.tsx, src/components/Captcha.web.tsx, src/components/captcha-comum.ts]
+  - id: busca
+    nome: Criar (+) e busca
+    doc: docs/product/modulos/busca.md
+    termos: [criar, botão mais, +, novo, busca, buscar, anotar, atalho de criar, sugeridas]
+    padroes: [src/components/Criar.tsx, src/components/CriarJanela.tsx, src/dados/regras/busca.ts, src/dados/regras/anotar.ts]
+  - id: sync
+    nome: Dados, fila offline e sincronização
+    doc: docs/product/modulos/sync.md
+    termos: [fila, offline, sem internet, sincronização, sync, tempo real, realtime, cache, leitura, partes, gravar, gravação, house_revs, revs, supabase]
+    padroes: [src/dados/dados.tsx, src/dados/fila.ts, src/dados/fila-regras.ts, src/dados/partes.ts, src/dados/regras/partes.ts, src/dados/regras/leitura.ts, src/dados/supabase.ts, src/dados/banco.tipos.ts, src/lib/guardado.ts, src/components/SeloRede.tsx, src/dados/abertura.ts, src/dados/versaoNova.ts, src/dados/pwa.ts, src/dados/instalar.ts, src/dados/regras/instalar.ts, src/components/hoje/Instalar.tsx]
+  - id: observabilidade
+    nome: Erros e medição de uso
+    doc: docs/product/modulos/observabilidade.md
+    termos: [erro, erros, sentry, métrica, uso, eventos, track, painel]
+    padroes: [src/dados/erros.ts, src/dados/regras/erros.ts, src/dados/uso.ts, src/dados/uso-regras.ts, src/components/comum/ErroDaTela.tsx]
+  - id: widgets
+    nome: Widgets da tela inicial
+    doc: docs/product/modulos/widgets.md
+    termos: [widget, widgets, tela inicial]
+    padroes: [src/widgets/**]
+  - id: shell
+    nome: Navegação, abas e menu
+    doc: docs/product/modulos/shell.md
+    termos: [menu, abas, aba, navegação, rota, voltar, layout, topo, rolagem]
+    padroes: ["src/app/_layout.tsx", "src/app/(abas)/_layout.tsx", src/components/MenuBrilho.tsx, src/components/Logo.tsx, src/lib/porItem.tsx, src/lib/caminho.ts, src/dados/regras/link.ts]
+  - id: design-system
+    nome: Design system (peças, tema, tokens)
+    doc: docs/product/modulos/design-system.md
+    termos: [peça, componente, botão, janela, cartão, capa, lista, linha, grupo, fichas, segmentado, aviso, toast, cores, tokens, tema, fonte, ícone, gráfico, rosca, barras, anel, máscara]
+    padroes: [src/components/ui/**, src/tema/**, src/lib/**, src/components/IconeProduto.tsx]
+  - id: testes
+    nome: Testes
+    doc: docs/product/modulos/testes.md
+    termos: [teste, testes, jest, ci, telas web]
+    padroes: [__tests__/**, testes-web/**]
+  - id: ferramentas
+    nome: Scripts e ferramentas
+    doc: docs/product/modulos/ferramentas.md
+    termos: [script, ferramenta, índice, contexto, build]
+    padroes: [scripts/**, plugins/**]
+  # Áreas transversais: não são donas de pastas (sem padrões), mas recebem problemas e oportunidades das auditorias.
+  - id: operacao
+    nome: Operação (CI, deploy, lojas, backend)
+    doc: docs/product/modulos/operacao.md
+    termos: [ci, deploy, cloudflare, workers, eas, testflight, play, loja, lojas, release, migração, supabase, backup, rollback]
+    padroes: [.github/**, app.json, eas.json, wrangler.jsonc, package.json]
+  - id: privacidade
+    nome: Privacidade, segurança e conta
+    doc: docs/product/modulos/privacidade.md
+    termos: [privacidade, lgpd, dados pessoais, excluir conta, exportar dados, segurança, rls, permissão, quem vê]
+    padroes: []
+  - id: plataforma
+    nome: Plataformas (iOS, Android, web)
+    doc: docs/product/modulos/plataforma.md
+    termos: [ios, android, web, pwa, iphone, aparelho, celular, navegador]
+    padroes: []
+  - id: transversal
+    nome: Transversal (vários módulos)
+    doc: docs/product/modulos/transversal.md
+    termos: [arquitetura, integração, sync, dados, acoplamento, monólito]
+    padroes: []

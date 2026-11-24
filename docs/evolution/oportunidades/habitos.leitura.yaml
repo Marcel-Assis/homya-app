@@ -1,0 +1,186 @@
+# Oportunidades de evolução — módulo principal: habitos.leitura. Catálogo vivo: edite aqui (estado, aprovação, prioridade).
+# A importação das auditorias só acrescenta registros novos; oportunidade nova à mão: EVO-M-nnn. Nada aqui está aprovado só por estar listado.
+oportunidades:
+- id: EVO-CODEXHANDO-006
+  titulo: V05 IA-039
+  modulos:
+  - habitos.leitura
+  - gamificacao
+  - plus
+  temas:
+  - correcao
+  - planos-limites
+  descricao: '| V05 IA-039 | cfgDosLivros com 70 concluídos fictícios e título ASCII, cfg vazio | preservar biblioteca ou limite explícito sem perda; não eliminar silenciosamente metadados | 34 preservados,
+    36 removidos, 1654 bytes |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/CODEX-HANDOFF.md#L21 (CODEX-HANDOFF — validação independente em ambiente executável › Passo B — primeira bateria de regressões (antes de corrigir))
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  relacionadas:
+  - EVO-IA-039
+  ids_da_fonte:
+  - V05
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CPROGRESS-001
+  titulo: 1. Inventário
+  modulos:
+  - habitos.leitura
+  - habitos
+  - busca
+  temas:
+  - nova-funcionalidade
+  - integracao
+  - navegacao
+  descricao: '| 1. Inventário | concluída (`INVENTORY.md`: 67 rotas, 93 janelas e páginas, peças, Criar, 17 hábitos, integrações, condições) |'
+  fontes:
+  - main:docs/audit/PROGRESS.md#L9 (Progresso da auditoria › Estado)
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-IA-039
+  titulo: 'Resolver IA-039: IA-039 P1 (integridade, confiança alta): leitura.ts 63–71 cfgDosLivros usa books.slice(-60), depois remove livros…'
+  modulos:
+  - habitos.leitura
+  temas:
+  - nova-funcionalidade
+  - automacao
+  - interface
+  - importacao-exportacao
+  problema: IA-039
+  descricao: 'IA-039 P1 (integridade, confiança alta): leitura.ts 63–71 cfgDosLivros usa books.slice(-60), depois remove livros concluídos até cfg <=1700 bytes; registros podem permanecer mas metadados
+    e contagem anual (101) desaparecem. Não confundir com mera limitação de interface. Criar tabela de livros e sessões, preservar IDs, migração/backup e exportação. Aceitação: importar 100 livros, adicionar
+    novos, concluir, manter todos títulos, notas, metas anuais e sessões; nenhuma remoção automática. Esforço alto.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/03A-habitos-treino-corrida-estudos-leitura.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L220 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-039)
+  - audit/operacao-ci-cd:docs/independent-audit/modules/03A-habitos-treino-corrida-estudos-leitura.md#L11 (Lote 3A — Hábitos, Treino, Corrida, Estudos e Leitura › Achados)
+  origem: ChatGPT (auditoria independente)
+  aceitacao: 'Aceitação: importar 100 livros, adicionar novos, concluir, manter todos títulos, notas, metas anuais e sessões; nenhuma remoção automática.'
+  prioridade_sugerida: P1
+  frente: T09
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - dependencias
+- id: EVO-INT-I21
+  titulo: 'Integração I21: Nota ↔ estudo/livro/projeto'
+  modulos:
+  - habitos.leitura
+  - habitos.estudo
+  - projetos
+  temas:
+  - integracao
+  descricao: 'Nota ↔ estudo/livro/projeto — status PR 04A. Invariante: referência estável, exportação, sem duplicar sessões'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L46 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 3. Matriz transversal de integrações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  integracao: I21
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-MASTERSPEC-006
+  titulo: '8. Revisão adversarial: confrontar inventário independente, procurar páginas/estados omitidos e falsos…'
+  modulos:
+  - habitos.leitura
+  - observabilidade
+  temas:
+  - experimento
+  descricao: '8. Revisão adversarial: confrontar inventário independente, procurar páginas/estados omitidos e falsos positivos; rever recomendações e riscos, verificar fontes. Prioridades P0 bloqueia submissão/uso
+    crítico, P1 antes de lançamento ou decisão explícita de risco, P2 primeiras semanas, P3 evolução, P4 hipótese/experimento. Cada achado: localização, evidência, tipo, problema, impacto, princípio, benchmark
+    quando pertinente, proposta, esforço, confiança, risco, prioridade e aceitação.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/MASTER-SPEC.md#L13 (Homya — especificação da auditoria independente › Método e entregáveis)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  prioridade_sugerida: P0
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-OPERACAOCI-002
+  titulo: O Git por HTTPS consegue ler e escrever branches no repositório. A branch de IA-001/F-001 está no remoto. Já…
+  modulos:
+  - habitos.leitura
+  - tarefas
+  - compras
+  temas:
+  - nova-funcionalidade
+  descricao: 'O Git por HTTPS consegue ler e escrever branches no repositório. A branch de IA-001/F-001 está no remoto. Já o `gh pr create` retorna `Post "https://api.github.com/graphql": Forbidden`. A
+    prova independente é `curl https://api.github.com/`, sem credenciais, que retornou `CONNECT tunnel failed, response 403` e nenhum status HTTP da origem. O ambiente em execução está em rede restrita
+    e `api.github.com` não consta da lista efetiva. O bloqueio observado é no proxy antes do GitHub. A permissão da identidade para criar PR ou fazer merge ainda precisa ser verificada depois de liberar
+    o destino. A autenticação do Git por HTTPS não garante uma credencial para a API. [Evidência da tentativa anterior](IA-001-F-001.md)'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L7 (Operação técnica e publicação do Homya › 1. GitHub e diagnóstico do 403)
+  origem: Codex (validação executável)
+  estado: em análise
+  relacionadas:
+  - EVO-F-001
+  - EVO-IA-001
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-VVALIDATION-006
+  titulo: V05 · IA-039
+  modulos:
+  - habitos.leitura
+  - dinheiro
+  - plus
+  temas:
+  - correcao
+  - planos-limites
+  descricao: '| V05 · IA-039 | Preservar biblioteca ou avisar de limite explícito. 37 de 70 metadados conservaram-se, começando em b33, com 1.687 bytes. O controle pequeno não sofreu perda. | Falhou · P1.
+    A contagem difere da simulação anterior porque os títulos/fixture diferem. Não mede exclusão de entradas no banco. |'
+  fontes:
+  - audit/independent-validation:docs/independent-audit/VALIDATION-RUN.md#L46 (Execução da validação independente › Casos V01–V12)
+  origem: Codex (validação executável)
+  estado: em análise
+  prioridade_sugerida: P1
+  relacionadas:
+  - EVO-IA-039
+  ids_da_fonte:
+  - V05
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias

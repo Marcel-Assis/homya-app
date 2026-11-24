@@ -1,0 +1,83 @@
+# Entrar e escolher a casa (`auth`)
+
+> Gerado por `npm run docs:gerar` a partir de [modulos.yaml](../catalogos/modulos.yaml), dos catálogos e do índice do código (main conferida: 35ebd24). Só o trecho "Notas" é escrito à mão.
+
+Palavras que levam aqui: entrar, login, senha, esqueci a senha, apple, google, cadastro, criar conta, sessão, captcha, escolher casa. Consulta rápida: `npm run context -- auth`.
+
+## Notas (escritas à mão)
+
+<!-- manual -->
+_Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das regras, o que costuma dar errado, o que a pessoa espera._
+<!-- /manual -->
+
+## Funcionalidades (1)
+
+Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o que existe no código; validação = o que comprova.
+
+| ID | Nome | Onde | Estado | Plano / plataforma |
+|---|---|---|---|---|
+| `auth` | Entrar (e-mail e senha, Google, Apple, captcha) | — | parcial ("Esqueci a senha" não tem tela de nova senha (F-002, confirmado em parte pelo Codex). Goo…) | todos |
+
+### Regras
+
+Estado das regras das 1 funcionalidades: 1 parcial (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+
+- Erro de login vira frase da pessoa (sem internet, muitas tentativas) e sugere criar conta ou entrar conforme o erro. (`auth`; evidência: `src/dados/entrar.ts#entrarComSenha`)
+- Com a confirmação de e-mail ligada, cadastro sem identidade quer dizer que o e-mail já existe e manda para Entrar. (`auth`; evidência: `src/dados/entrar.ts#entrarComSenha`)
+- Sair é só deste aparelho (signOut local). (`auth`; evidência: `src/dados/sessao.tsx#SessaoProvider`)
+- Google e Apple no app instalado dependem de clientes e build novos (memória do projeto; não verificado no aparelho). (`auth`; sem evidência)
+
+## Código (7 arquivos, 719 linhas)
+
+Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
+
+| Arquivo | Linhas | Resumo | Símbolos exportados |
+|---|---|---|---|
+| `src/app/entrar.tsx` | 295 | Entrar com o cadastro de hoje (o mesmo do homya.app): | Entrar |
+| `src/dados/sessao.tsx` | 158 | Sessão: | SessaoProvider, useSessao |
+| `src/dados/entrar.ts` | 138 | Entrar, criar cadastro, esqueci a senha, Apple e Google, com as mensagens de erro em uma frase que diz o que … | JA_ENTROU, traduzirErro, entrarComSenha, esqueciSenha, appleNoAparelho, entrarComApple, entrarComGoogle, sairDoGoogle |
+| `src/components/Captcha.web.tsx` | 42 | Captcha na versão web: | chaveCaptcha, Captcha |
+| `src/components/Captcha.tsx` | 37 | Captcha das telas de entrar (Cloudflare Turnstile, o mesmo do PWA). | chaveCaptcha, Captcha |
+| `src/app/casas.tsx` | 32 | Com mais de uma casa e nenhuma escolhida neste aparelho, a pessoa escolhe. | Casas |
+| `src/components/captcha-comum.ts` | 17 | O que as duas versões do captcha dividem. | CHAVE_CAPTCHA_PADRAO, fraseDoCaptcha |
+
+## Banco (o que o código deste módulo lê e grava)
+
+Tabelas: `members` (altera).
+
+Funções do banco: `my_households`.
+
+Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
+
+## Testes
+
+`__tests__/captcha.test.ts`, `__tests__/entrar.test.ts`. Rodar: `npx jest __tests__/captcha.test.ts __tests__/entrar.test.ts`.
+
+## Problemas conhecidos (4, das auditorias de 24/11)
+
+Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-RESULTS). Nada aqui foi corrigido por esta documentação.
+
+| ID | Prioridade | Estado | Validação | Resumo |
+|---|---|---|---|---|
+| `F-002` | P0 | aberto | Confirmado em parte · P0 gate | "Esqueci a senha" não leva a lugar nenhum: não há tela de nova senha |
+| `IA-002` | P0 | aberto | Confirmado em parte · P0 gate | IA-002 — P0 — Confirmada lacuna estática; F-002 — src/dados/entrar.ts: resetPasswordForEmail aponta à raiz; src/dados/sessao.tsx não distingue PASSWORD_RECOVER… |
+| `IA-005` | P0 | aberto | Bloqueado | IA-005 — P0 se ausência confirmada — Novo: risco de revogação Sign in with Apple — src/dados/entrar.ts usa identityToken; src/dados/conta.ts invoca account; im… |
+| `F-015` | P2 | aberto | Relacionado, pendente | Sair é um toque só, sem avisar do que ainda não subiu, e deixa a cópia no aparelho |
+
+## Oportunidades de evolução (13)
+
+Estados: em análise 12, planejada 1. Nada aqui está aprovado só por estar listado. Arquivo: [auth.yaml](../../evolution/oportunidades/auth.yaml).
+
+- `EVO-05BUXDESIG-009` [em análise] - https://developer.apple.com/design/human-interface-guidelines/accessibility
+- `EVO-05BUXDESIG-010` [em análise] - https://developer.apple.com/design/tips/
+- `EVO-05BUXDESIG-011` [em análise] - https://developer.apple.com/design/human-interface-guidelines/typography
+- `EVO-05BUXDESIG-013` [em análise] - https://developer.apple.com/design/human-interface-guidelines/tab-bars
+- `EVO-05BUXDESIG-014` [em análise] - https://developer.apple.com/design/human-interface-guidelines/gestures/
+- `EVO-CCOVERAGE-005` [em análise] Entrar com Google e Apple, captcha, e-mail de recuperação
+- `EVO-CPRELAUNCH-003` [em análise] 1. Instalar, entrar com Apple, com Google e com e-mail; pedir nova senha e definir.
+- `EVO-CUSERJOURNE-001` [em análise] J1
+- `EVO-F-002` [em análise; P0] Resolver F-002: "Esqueci a senha" não leva a lugar nenhum: não há tela de nova senha
+- `EVO-F-015` [em análise; P2] Resolver F-015: Sair é um toque só, sem avisar do que ainda não subiu, e deixa a cópia no aparelho
+- `EVO-IA-002` [em análise; P0] Resolver IA-002: src/dados/entrar.ts: resetPasswordForEmail aponta à raiz; src/dados/sessao.tsx não distingue PASSWORD_RECOVERY;…
+- `EVO-IA-005` [em análise; P0] Resolver IA-005: src/dados/entrar.ts usa identityToken; src/dados/conta.ts invoca account; implementação localizada em…
+- … +1 (veja o arquivo)

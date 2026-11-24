@@ -1,0 +1,34 @@
+# Documentação viva: roda em cada envio ao PR (aberto, atualizado, reaberto). É leve (cerca de 1 min): só as ferramentas de
+# contexto, sem a suíte do app nem a compilação, que continuam uma vez só, quando o PR sai do rascunho (testes.yml; Gus, 17/10).
+# Nenhum passo publica nada. Trava: referência quebrada, lacuna NOVA de cobertura (a antiga está em docs/controle/divida-aceita.json),
+# documento gerado fora de dia, importação das auditorias que mudaria o catálogo vivo.
+name: Documentação
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+concurrency:
+  group: documentacao-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: docs:check (erros travam; avisos aparecem aqui, com a dívida aceita contada)
+        run: npm run docs:check
+      - name: Documentos gerados em dia (docs:gerar não mudaria nada)
+        run: node scripts/contexto/gerar-docs.js --conferir
+      - name: Ferramentas de contexto (busca, impacto, docs:check negativo)
+        run: npx jest --ci __tests__/contexto.test.ts
+      - name: Importação não destrutiva (IDs estáveis, nada do catálogo vivo apagado)
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 -m unittest discover -s scripts/contexto/importacao -v

@@ -1,0 +1,347 @@
+# Oportunidades de evolução — módulo principal: habitos.dieta. Catálogo vivo: edite aqui (estado, aprovação, prioridade).
+# A importação das auditorias só acrescenta registros novos; oportunidade nova à mão: EVO-M-nnn. Nada aqui está aprovado só por estar listado.
+oportunidades:
+- id: EVO-01BCOBERTU-003
+  titulo: '- fatsecret: fluxo Diário → refeição → selecionar alimento → editar/excluir; copiar itens/refeições para…'
+  modulos:
+  - habitos.dieta
+  - habitos
+  - plus
+  temas:
+  - nova-funcionalidade
+  - concorrentes
+  - retencao
+  - integracao
+  descricao: '- fatsecret: fluxo Diário → refeição → selecionar alimento → editar/excluir; copiar itens/refeições para outra data (alguns fluxos Premium) e refeições salvas. https://www.fatsecret.com/fatsecret-app-help/getting-started/how-to-log-food
+    ; https://www.fatsecret.com/fatsecret-app-help/copy-food/copy-food-entries-to-another-date ; https://www.fatsecret.com/fatsecret-app-help/saved-meals/edit-delete-saved-meal . Homya: adicionar diário
+    livre, edição real de porções, favoritos, copiar dia/semana e plano reutilizável; salvar passado como snapshot. Medir tempo para registrar refeição comum, número de etapas e retorno D7.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01B-cobertura-integridade.md#L33 (Lote 1B — páginas profundas, integridade e benchmark de fluxos › Benchmark de fluxos, não apenas catálogo)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  concorrentes:
+  - fatsecret
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-01COMPRASD-006
+  titulo: Gasto de treino/corrida/luta no balanço
+  modulos:
+  - habitos.dieta
+  - habitos.treino
+  - dinheiro
+  temas:
+  - aprofundar
+  - concorrentes
+  - integracao
+  - interface
+  descricao: '| Gasto de treino/corrida/luta no balanço | C energia.ts | FatSecret integra Saúde; Apple Health opcional, evitar dupla contagem, cálculo seguro e não prescritivo | P2/teste P1 |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01-compras-dieta-dinheiro.md#L24 (Lote 1A — Compras, Dieta e Dinheiro (primeira passagem estática e competitiva) › 2. Matriz de capacidades e paridade)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  concorrentes:
+  - apple health
+  - fatsecret
+  prioridade_sugerida: P1
+  arquivos:
+  - src/dados/regras/habitos/energia.ts
+  tipo: paridade-competitiva
+  situacao_no_homya: C energia.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-01COMPRASD-007
+  titulo: Verba alimentar, preços e trocas
+  modulos:
+  - habitos.dieta
+  - compras
+  - dinheiro
+  temas:
+  - aprofundar
+  - interface
+  - precos
+  descricao: '| Verba alimentar, preços e trocas | C/P dieta.ts | diferencial de produto a validar; separar custo consumo e caixa; equivalência nutricional não demonstrada por proteína/carbo isolado | P1
+    IA-011/IA-013 |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01-compras-dieta-dinheiro.md#L25 (Lote 1A — Compras, Dieta e Dinheiro (primeira passagem estática e competitiva) › 2. Matriz de capacidades e paridade)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  prioridade_sugerida: P1
+  relacionadas:
+  - EVO-IA-011
+  - EVO-IA-013
+  arquivos:
+  - src/dados/regras/habitos/dieta.ts
+  tipo: paridade-competitiva
+  situacao_no_homya: C/P dieta.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-01COMPRASD-016
+  titulo: '- FatSecret…'
+  modulos:
+  - habitos.dieta
+  - dinheiro
+  - plus
+  temas:
+  - nova-funcionalidade
+  - concorrentes
+  - monetizacao
+  descricao: '- FatSecret https://www.fatsecret.com/pt-br/fatsecret-ajuda-aplicativo/comece-agora/op%C3%A7%C3%B5es-de-adicionar-comida ; https://www.fatsecret.com/br/premium ; https://apps.apple.com/br/app/contador-de-calorias-fatsecret/id347184248
+    : diário por alimento, recentes/frequentes, receitas, barcode e Saúde.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01-compras-dieta-dinheiro.md#L62 (Lote 1A — Compras, Dieta e Dinheiro (primeira passagem estática e competitiva) › 6. Benchmark verificável (24/11/2026;
+    oferta por região/plano pode variar))
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  concorrentes:
+  - fatsecret
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-IA-009
+  titulo: 'Resolver IA-009: IA-009 P1, comprovado estaticamente: Registrar.tsx 1158–1161 aplica P.add mas não P.up; dieta.ts 537–576 gera…'
+  modulos:
+  - habitos.dieta
+  temas:
+  - correcao
+  - nova-funcionalidade
+  - integracao
+  problema: IA-009
+  descricao: 'IA-009 P1, comprovado estaticamente: Registrar.tsx 1158–1161 aplica P.add mas não P.up; dieta.ts 537–576 gera atualizações e mensagem de sucesso. Caso: lista 1 kg, dieta 3 kg, mensagem 1→3
+    e dado continua 1. Aplicar atualização com confirmação se necessário, desfazer também as mudanças, tratar quantidade incompatível e carrinho. Aceitação: novo/existente/menor/maior/sem quantidade/unidades
+    incompatíveis/carrinho, offline, dois moradores, repetir sem duplicar. Impacto alto, esforço baixo/médio, confiança alta; preservar edição manual.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01-compras-dieta-dinheiro.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L70 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-009)
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01-compras-dieta-dinheiro.md#L35 (Lote 1A — Compras, Dieta e Dinheiro (primeira passagem estática e competitiva) › 3. Achados adicionais)
+  origem: ChatGPT (auditoria independente)
+  aceitacao: 'Aceitação: novo/existente/menor/maior/sem quantidade/unidades incompatíveis/carrinho, offline, dois moradores, repetir sem duplicar. Impacto alto, esforço baixo/médio, confiança alta; preservar
+    edição manual.'
+  prioridade_sugerida: P1
+  frente: T05
+  estado: em análise
+  arquivos:
+  - src/dados/regras/habitos/dieta.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - dependencias
+- id: EVO-IA-011
+  titulo: 'Resolver IA-011: IA-011 P1, distinção econômica: dieta.ts 420–455 usa cost proporcional para totais e pack.v para desembolso potencial;…'
+  modulos:
+  - habitos.dieta
+  temas:
+  - correcao
+  - personalizacao
+  - precos
+  problema: IA-011
+  descricao: 'IA-011 P1, distinção econômica: dieta.ts 420–455 usa cost proporcional para totais e pack.v para desembolso potencial; Registrar 1195–1222 usa cost no comparativo de verba. Mostrar custo de
+    consumo, previsão de caixa, sobra/estoque e cobertura de preços; vincular orçamento ao bolso correto, nunca somar as duas medidas como gastos. Aceitação 250g de pacote 1kg R$20: R$5 consumo, R$20 compra,
+    R$15 estoque a custo, sem duplicidade. Esforço médio; risco de complexidade, usar divulgação progressiva.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01-compras-dieta-dinheiro.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L80 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-011)
+  origem: ChatGPT (auditoria independente)
+  aceitacao: 'Aceitação 250g de pacote 1kg R$20: R$5 consumo, R$20 compra, R$15 estoque a custo, sem duplicidade.'
+  prioridade_sugerida: P1
+  frente: T05
+  estado: em análise
+  arquivos:
+  - src/dados/regras/habitos/dieta.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - dependencias
+- id: EVO-IA-012
+  titulo: 'Resolver IA-012: IA-012 P1, novo: histórico nutricional mutável. dieta.ts 458–470 salva IDs de refeições e extras, 801–807 kcalDoDia…'
+  modulos:
+  - habitos.dieta
+  temas:
+  - aprofundar
+  - nova-funcionalidade
+  problema: IA-012
+  descricao: 'IA-012 P1, novo: histórico nutricional mutável. dieta.ts 458–470 salva IDs de refeições e extras, 801–807 kcalDoDia recalcula usando cfgDieta(g).meals atual; energia.ts 78–89 usa meta atual
+    no diário. Se editar porções ou excluir refeição, registros antigos podem mudar/sumir; validar persistência/versionamento completo. Aceitação: refeição 500 kcal ontem, editar para 700 hoje; ontem continua
+    500, meta histórica preservada; edição explícita do registro passado é possível. Snapshot/versionamento, migração marcada como estimativa para histórico legado. Impacto alto, esforço médio/alto, confiança
+    alta na leitura, sem execução.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01-compras-dieta-dinheiro.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L85 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-012)
+  origem: ChatGPT (auditoria independente)
+  aceitacao: 'Aceitação: refeição 500 kcal ontem, editar para 700 hoje; ontem continua 500, meta histórica preservada; edição explícita do registro passado é possível. Snapshot/versionamento, migração marcada
+    como estimativa para histórico legado. Impacto alto, esforço médio/alto, confiança alta na leitura, sem execução.'
+  prioridade_sugerida: P1
+  frente: T08
+  estado: em análise
+  arquivos:
+  - src/dados/regras/habitos/dieta.ts
+  - src/dados/regras/habitos/energia.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - dependencias
+- id: EVO-IA-013
+  titulo: 'Resolver IA-013: IA-013 P2 (P1 para rotulagem): dieta.ts 490–524 chama gastoReal mas calcula apropriação por necessidade planejada e…'
+  modulos:
+  - habitos.dieta
+  temas:
+  - correcao
+  problema: IA-013
+  descricao: 'IA-013 P2 (P1 para rotulagem): dieta.ts 490–524 chama gastoReal mas calcula apropriação por necessidade planejada e compras no período, não consumo efetivamente registrado; não conta estoque
+    comprado antes, e não prova que foi consumido por quem planejou. Nomear como custo estimado atribuído à dieta, separar gasto efetivo da casa, permitir alocação explícita. dieta.ts 31–34/335 usa 7/15/30
+    dias fixos proporcional aos dias da semana, enquanto periodoDaDieta usa calendário real; rotular projeção ou calcular intervalo real. Aceitação: fevereiro, mês de 31 dias, mudança de dia da semana,
+    duas dietas e estoque anterior, sem duplicar custo.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01-compras-dieta-dinheiro.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L90 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-013)
+  origem: ChatGPT (auditoria independente)
+  aceitacao: 'Aceitação: fevereiro, mês de 31 dias, mudança de dia da semana, duas dietas e estoque anterior, sem duplicar custo.'
+  prioridade_sugerida: P2
+  frente: T05
+  estado: em análise
+  arquivos:
+  - src/dados/regras/habitos/dieta.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - dependencias
+- id: EVO-IA-020
+  titulo: 'Resolver IA-020: Dados de saúde individuais privados por padrão, opção separada de compartilhar apenas ingredientes/quantidades; testes…'
+  modulos:
+  - habitos.dieta
+  temas:
+  - seguranca-privacidade
+  - operacao
+  problema: IA-020
+  descricao: 'IA-020 — P0 condicional (gate privacidade) — FormDieta.tsx 153–174: rascunho private:true, criação direta private=dados.membros.length<=1, então em casa compartilhada false. dieta.ts 718–738
+    inclui peso, altura, idade, sexo e objetivo em cfg.body; partes.ts 57–60 consulta cfg/entradas, acesso real depende de RLS. Não afirmar vazamento sem testar. — Dados de saúde individuais privados por
+    padrão, opção separada de compartilhar apenas ingredientes/quantidades; testes cruzados de leitura e edição por duas contas e dependente; política e consentimento. Bloquear submissão se exposição indevida
+    confirmada.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01B-cobertura-integridade.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L125 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-020)
+  - audit/operacao-ci-cd:docs/independent-audit/modules/01B-cobertura-integridade.md#L23 (Lote 1B — páginas profundas, integridade e benchmark de fluxos › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P0
+  frente: T02
+  estado: em análise
+  arquivos:
+  - src/components/eu/FormDieta.tsx
+  - src/dados/regras/habitos/dieta.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-045
+  titulo: 'Resolver IA-045: IA-045 P1 (precisão nutricional): energia.ts 52–74 prioriza qualquer kcal digitada >0 e ignora estimativa das outras…'
+  modulos:
+  - habitos.dieta
+  temas:
+  - correcao
+  - automacao
+  problema: IA-045
+  descricao: 'IA-045 P1 (precisão nutricional): energia.ts 52–74 prioriza qualquer kcal digitada >0 e ignora estimativa das outras sessões do mesmo hábito/dia; corrida agrega sessões em um registro, então
+    parcial também não distinguível. Exemplo duas corridas, relógio só na primeira, total reportado apenas da primeira. Estimar por sessão com cobertura e fonte (manual/sensor/estimado), evitar duplicar
+    atividade em gasto de base e exercício, não recomendar compensação alimentar automática sem escolha explícita. Aceitação: uma sessão medida e outra estimada, total rotulado, fonte única, histórico imutável.
+    Complementa IA-012. Esforço médio.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/03A-habitos-treino-corrida-estudos-leitura.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L250 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-045)
+  origem: ChatGPT (auditoria independente)
+  aceitacao: 'Aceitação: uma sessão medida e outra estimada, total rotulado, fonte única, histórico imutável. Complementa IA-012.'
+  prioridade_sugerida: P1
+  frente: T08
+  estado: em análise
+  arquivos:
+  - src/dados/regras/habitos/energia.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - dependencias
+- id: EVO-INT-I01
+  titulo: 'Integração I01: Dieta → Compras'
+  modulos:
+  - habitos.dieta
+  - compras
+  temas:
+  - integracao
+  descricao: 'Dieta → Compras — status P IA-009/011. Invariante: ingredientes por porção/estoque, origem e revisão, sem duplicar'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L26 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 3. Matriz transversal de integrações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  integracao: I01
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-INT-I04
+  titulo: 'Integração I04: Compras/estoque → dieta'
+  modulos:
+  - habitos.dieta
+  - compras
+  temas:
+  - integracao
+  descricao: 'Compras/estoque → dieta — status PR IA-011/013. Invariante: consumo e aquisição distintos, autorização, estoque opcional'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L29 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 3. Matriz transversal de integrações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  integracao: I04
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida

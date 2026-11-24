@@ -1,0 +1,51 @@
+# Funcionalidades do Carro ou moto (Dinheiro › Carro). Formato: veja compras.yaml.
+verificado_em: 35ebd24
+modulo: carro
+funcionalidades:
+  - id: carro
+    nome: Carro ou moto
+    aliases: [veículo, veiculos, moto, combustível]
+    descricao: Verba do combustível em litros, kWh ou reais, abastecimentos, km por litro, etanol × gasolina e gastos que se repetem.
+    onde: Dinheiro › Carro (/carro)
+    arquivos: ["src/app/(abas)/carro.tsx"]
+    simbolos: ["src/app/(abas)/carro.tsx#CarroTela", src/dados/carro.ts#useCarro, src/dados/regras/carro.ts#carroDe]
+    regras_estado: nos-filhos
+    estado: implementada
+    nota: Uso real em produção era 0 cadastros na auditoria do Claude (PROPOSTAS, 24/11).
+  - id: carro.cadastrar
+    nome: Cadastrar o carro em etapas
+    descricao: Nome, tipo (combustão, flex, elétrico), km do painel, verba e gastos sugeridos.
+    simbolos: [src/components/dinheiro/CadastrarCarro.tsx#CadastrarCarro, src/components/dinheiro/Carro.tsx#JanelaCadastro, src/dados/regras/cadastrarCarro.ts#ETAPAS_DO_CARRO, src/dados/carro.ts#useCarro.cadastrar]
+    regras_estado: nao-verificado
+    estado: implementada
+  - id: carro.abastecer
+    nome: Abastecer
+    aliases: [abastecimento, posto, recarga elétrica]
+    descricao: Litros ou kWh, preço da bomba, km; calcula km por litro e o que sobra da verba.
+    onde: + › Abastecer; /carro
+    simbolos: [src/components/dinheiro/Carro.tsx#JanelaAbastecer, src/components/dinheiro/Carro.tsx#Abastecer, src/dados/carro.ts#useCarro.abastecer, src/dados/regras/carro.ts#kmPorLitro, src/dados/regras/carro.ts#precoBomba]
+    regras_estado: nao-verificado
+    estado: implementada
+  - id: carro.etanol
+    nome: Etanol ou gasolina
+    descricao: Compara pela relação de preço e pelo km por litro do próprio carro.
+    simbolos: [src/dados/regras/carro.ts#etanol]
+    regras_estado: nao-verificado
+    estado: implementada
+  - id: carro.verba
+    nome: Verba do combustível
+    simbolos: [src/components/dinheiro/Carro.tsx#JanelaVerba, src/dados/regras/carro.ts#verbaDoCarro, src/dados/regras/carro.ts#porPeriodo]
+    regras_estado: nao-verificado
+    estado: implementada
+  - id: carro.km
+    nome: Anotar km
+    simbolos: [src/components/dinheiro/Carro.tsx#JanelaKm, src/dados/carro.ts#useCarro.anotarKm, src/dados/regras/carro.ts#avisoDoKm, src/dados/regras/carro.ts#kmAgora]
+    regras_estado: nao-verificado
+    estado: implementada
+  - id: carro.gastos
+    nome: Gastos que se repetem (revisão, IPVA, seguro, troca de óleo)
+    descricao: Cada gasto com período por data ou por km; o vencido aparece no Hoje e em Dinheiro.
+    simbolos: [src/components/dinheiro/Janelas.tsx#JanelaCarroFeito, src/components/dinheiro/Carro.tsx#JanelaItem, src/dados/carro.ts#useCarro.novoItem, src/dados/regras/carro.ts#proximaVez, src/dados/regras/carro.ts#carroVence, src/dados/regras/cadastrarCarro.ts#gastosSugeridos]
+    integracoes: [I17, I18]
+    regras_estado: nao-verificado
+    estado: implementada

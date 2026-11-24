@@ -1,0 +1,84 @@
+# Oportunidades de evolução — módulo principal: habitos.estudo. Catálogo vivo: edite aqui (estado, aprovação, prioridade).
+# A importação das auditorias só acrescenta registros novos; oportunidade nova à mão: EVO-M-nnn. Nada aqui está aprovado só por estar listado.
+oportunidades:
+- id: EVO-03AHABITOS-004
+  titulo: Estudos
+  modulos:
+  - habitos.estudo
+  - habitos.treino
+  - habitos.corrida
+  temas:
+  - concorrentes
+  - acessibilidade
+  descricao: '| Estudos | ciclo ponderado por contagem de registros, matéria/dias, Pomodoro, prova, questões/acertos, revisões 1/7/30 | C/P | Forest: foco e estatísticas; Anki: revisão espaçada adaptativa.
+    Investigar ciclo por minutos/objetivos, conteúdo, agenda, não alegar revisão adaptativa existente |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/03A-habitos-treino-corrida-estudos-leitura.md#L29 (Lote 3A — Hábitos, Treino, Corrida, Estudos e Leitura › Matriz competitiva (C observado; P parcial;
+    NV não verificado))
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  concorrentes:
+  - anki
+  - forest
+  tipo: paridade-competitiva
+  situacao_no_homya: ciclo ponderado por contagem de registros, matéria/dias, Pomodoro, prova, questões/acertos, revisões 1/7/30
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-IA-034
+  titulo: 'Resolver IA-034: Geração/token de agendamento por sessão e fase, cancelar ids obsoletos após await, cancelar em logout/troca conta;…'
+  modulos:
+  - habitos.estudo
+  temas:
+  - design-system
+  - seguranca-privacidade
+  problema: IA-034
+  descricao: 'IA-034 P1, corrida assíncrona de timer — dados/pomodoro.ts 24–75: avisar aguarda scheduleNotificationAsync e só guarda id se atual.t0/sid coincide; ao parar antes da resolução o id não é cancelado,
+    ao pausar t0/sid podem coincidir e id ser reinserido no estado pausado. Risco de aviso fantasma. — Geração/token de agendamento por sessão e fase, cancelar ids obsoletos após await, cancelar em logout/troca
+    conta; testar pause/stop/restart com Promise atrasada, background e permissão negada. Esforço baixo/médio; sem teste iOS.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02B-hoje-rotina-casa.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L195 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-034)
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02B-hoje-rotina-casa.md#L18 (Lote 2B — Hoje, Rotina, Notificações e Administração da Casa › Achados IA-031 a IA-038)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P1
+  frente: T07
+  estado: em análise
+  arquivos:
+  - src/dados/pomodoro.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-INT-I10
+  titulo: 'Integração I10: Escala → disponibilidade/limpeza/estudo'
+  modulos:
+  - habitos.estudo
+  - rotina
+  temas:
+  - integracao
+  descricao: 'Escala → disponibilidade/limpeza/estudo — status PR 02A/02B. Invariante: sugerir, confirmar e compartilhar só janelas autorizadas'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L35 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 3. Matriz transversal de integrações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  integracao: I10
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida

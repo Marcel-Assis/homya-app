@@ -1,0 +1,52 @@
+# Plataformas (iOS, Android, web) (`plataforma`)
+
+> Gerado por `npm run docs:gerar` a partir de [modulos.yaml](../catalogos/modulos.yaml), dos catálogos e do índice do código (main conferida: 35ebd24). Só o trecho "Notas" é escrito à mão.
+
+Palavras que levam aqui: ios, android, web, pwa, iphone, aparelho, celular, navegador. Consulta rápida: `npm run context -- plataforma`.
+
+## Notas (escritas à mão)
+
+<!-- manual -->
+_Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das regras, o que costuma dar errado, o que a pessoa espera._
+<!-- /manual -->
+
+## Integrações (2)
+
+| ID | De → para | Estado | Como |
+|---|---|---|---|
+| `I16` | plataforma → habitos | proposta | autorização por tipo, origem, sem duplicar, revogável |
+| `I42` | agenda → plataforma | existente | A função agenda do banco serve um link .ics com os compromissos da casa; a pessoa assina no calendário. |
+
+## Problemas conhecidos (1, das auditorias de 24/11)
+
+Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-RESULTS). Nada aqui foi corrigido por esta documentação.
+
+| ID | Prioridade | Estado | Validação | Resumo |
+|---|---|---|---|---|
+| `F-010` | P1 | aberto | Pendente | Letra ampliada do sistema (Dynamic Type) não foi conferida e há alturas fixas |
+
+## Oportunidades de evolução (39)
+
+Estados: em análise 39. Nada aqui está aprovado só por estar listado. Arquivo: [plataforma.yaml](../../evolution/oportunidades/plataforma.yaml).
+
+- `EVO-05AINTEGRA-010` [em análise] Pré-requisitos: checkout da base, dependências lockadas, inventário git ls-files (rotas, modais, componentes,…
+- `EVO-05BUXDESIG-008` [em análise] Cada rota/janela do inventário anterior (67/93 provisórios): estado inicial, vazio com CTA, loading,…
+- `EVO-CBENCHMARK-002` [em análise] S7
+- `EVO-CCOVERAGE-003` [em análise] Compra e cancelamento reais do Plus (RevenueCat, App Store, Google Play)
+- `EVO-CCOVERAGE-004` [em análise] Push no celular
+- `EVO-CCOVERAGE-007` [em análise] R008
+- `EVO-CFINALREPOR-001` [em análise] 24/11/2026 · app novo do Homya (`homya-app`), web em homya.app e builds das lojas. Documentos: `INVENTORY.md`…
+- `EVO-CINVENTORY-003` [em análise] Widgets iOS e Android
+- `EVO-CODEXHANDO-007` [em análise] Seguir PRE-LAUNCH G0–G9, ROADMAP R0–R8 e os 15 grupos FINDINGS. Para cada ID,…
+- `EVO-COVERAGE-003` [em análise] 3. Evidência por método e estado: inspeção de código (arquivo/linhas), visual web (captura topo/fim),…
+- `EVO-COVERAGE-004` [em análise] Registrar revisão de base e build; executar suíte e scripts reais do package.json; executar testes de…
+- `EVO-CPRELAUNCH-004` [em análise] 2. Criar casa, convidar pelo link num segundo aparelho, entrar.
+- … +27 (veja o arquivo)
+
+## Decisões do proprietário (3)
+
+Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
+
+- `DEC-035` Gus, 02/11/2026: na web só o Android vibra), e a linha fica riscada 420 ms antes de chamar `aoConcluir` (`ANTES_DE_SAIR`); o `Anel` pula quando sobe (o do Seu dia, no Hoje, tem traço grosso, `largura={10}`, Gus 02/11); fechar o dia (main:CLAUDE.md#L121)
+- `DEC-039` Gus, 02/11/2026: A rolagem vem antes do arrastar (Gus 02/11): gesto para o lado numa lista só começa com 16 px para o lado e desiste se o dedo subir ou descer 10 px antes (`activeOffsetX`, `failOffsetY`), e leva `touchAction: 'pan-y'` no próprio gesto, par… (main:CLAUDE.md#L135)
+- `DEC-059` Gus, 01/11/2026: Instalar pela web (Gus, 01/11): no alto do Hoje, só no navegador do celular, "Instale o Homya" (no Android abre o Instalar app do Chrome num (main:LEIA-ME.md#L22)

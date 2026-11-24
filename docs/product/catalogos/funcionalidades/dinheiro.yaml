@@ -1,0 +1,269 @@
+# Funcionalidades de Dinheiro (a aba "Dinheiro"; chaves e tabelas continuam "bills"). Formato: veja compras.yaml.
+verificado_em: 35ebd24
+modulo: dinheiro
+funcionalidades:
+  - id: dinheiro
+    nome: Dinheiro
+    aliases: [finanças, financas, contas da casa]
+    descricao: Responde "quanto falta pagar e quanto sobra" no mês, por bolso (Pessoal, Casa, os criados, Tudo).
+    onde: aba Dinheiro (/dinheiro)
+    simbolos: ["src/app/(abas)/dinheiro.tsx#Dinheiro", src/dados/dinheiro.ts#useDinheiro, src/dados/dinheiro.ts#useDadosDinheiro, src/dados/regras/dinheiro.ts#mesDinheiro]
+    regras_estado: nos-filhos
+    estado: implementada
+  - id: dinheiro.resumo
+    nome: Falta pagar e sobra do mês
+    descricao: A capa com o que falta pagar, o que já saiu e o que sobra da renda; segue o bolso escolhido.
+    simbolos: [src/dados/regras/dinheiro.ts#faltaPagar, src/dados/regras/dinheiro.ts#totalDoMes, src/dados/regras/dinheiro.ts#aPagarDoMes, src/components/dinheiro/Sobra.tsx#JanelaSobra, src/dados/regras/dinheiro.ts#sobraAberta]
+    regras:
+    - regra: Falta pagar soma as contas do mês sem pagamento (na dividida, o que falta dela), as atrasadas de meses anteriores e o gasto do carro que vence.
+      evidencia: src/dados/regras/dinheiro.ts#faltaPagar
+    - regra: Em "Seu", entram também as contas da casa que são suas de pagar (sem ninguém escolhido, para você, ou a sua parte da dividida).
+      evidencia: src/dados/regras/dinheiro.ts#aPagarDoMes
+    - regra: No mês atual, o mercado conta ao menos o deste mês até agora e o do mês passado (previsão que a casa pode desligar); no mês que passou, só o anotado.
+      evidencia: src/dados/regras/dinheiro.ts#totalDoMes
+    - regra: O Guardar não entra no que saiu (não é gasto).
+      evidencia: src/dados/regras/dinheiro.ts#totalDoMes
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: dinheiro.bolsos
+    nome: Bolsos
+    aliases: [bolso, carteira, pessoal e casa]
+    descricao: Cada gasto, conta, entrada e compra é de um bolso (Casa, Pessoal ou um criado, com renda e plano próprios); renomear ou excluir muda item por item.
+    onde: Dinheiro › filtro de bolsos; Dinheiro › Bolsos (/dinheiro/bolsos)
+    simbolos: ["src/app/(abas)/dinheiro/bolsos.tsx#PaginaBolsos", src/components/dinheiro/Bolso.tsx#useFiltroDeBolso, src/components/dinheiro/Bolso.tsx#EscolhaBolso, src/components/dinheiro/Bolso.tsx#JanelaNovoBolso, src/components/dinheiro/Bolso.tsx#JanelaRendaDoBolso, src/dados/bolsos.ts#useBolsos, src/dados/dinheiro.ts#useDinheiro.mudarBolso, src/dados/regras/dinheiro.ts#bolsoDe, src/dados/regras/dinheiro.ts#dadosDoBolso]
+    plano: "Grátis: Pessoal e Casa; Plus: bolsos criados"
+    integracoes: [I35]
+    regras:
+    - regra: O bolso fica no item; o que não é "só eu" é da Casa, e o "só eu" sem nome de bolso é Pessoal.
+      evidencia: src/dados/regras/dinheiro.ts#bolsoDe
+    - regra: Nome de bolso criado tem até 30 caracteres.
+      evidencia: src/dados/regras/dinheiro.ts#bolsoParaGravar
+    - regra: Renomear um bolso muda item por item (contas, gastos, entradas e compras).
+      evidencia: src/dados/dinheiro.ts#useDinheiro.mudarBolso
+    - regra: No Grátis, nenhum bolso além de Pessoal e Casa; bolso extra é do Plus.
+      evidencia: src/dados/regras/planos.ts#PLAN_LIMITS
+    - Pessoal, Casa e Todos não se renomeiam; renomear um bolso criado nunca some com as contas (Gus 02/11, memória do projeto; a trava na tela não foi lida).
+    regras_estado: parcial
+    estado: implementada
+
+  - id: dinheiro.contas
+    nome: Contas a pagar
+    aliases: [boleto, conta fixa, conta do mês]
+    descricao: Contas fixas, variáveis, parceladas e de cartão, com vencimento, quem paga e repetição.
+    onde: Dinheiro › lista de contas; /conta/[id]
+    simbolos: ["src/app/(abas)/conta/[id].tsx#PaginaConta", src/components/dinheiro/Janelas.tsx#JanelaConta, src/dados/dinheiro.ts#useDinheiro.salvarConta, src/dados/dinheiro.ts#useDinheiro.tirarConta, src/dados/regras/dinheiro.ts#contasDoMes, src/dados/regras/dinheiro.ts#linhaDaConta]
+    plano: "Grátis: até 3 contas que se repetem; passado o limite, entra de uma vez"
+    regras:
+    - regra: As contas do mês vêm ordenadas pelo dia do vencimento; a "só eu" de outra pessoa o banco já não entrega.
+      evidencia: src/dados/regras/dinheiro.ts#contasDoMes
+    - regra: 'A linha da conta mostra o estado (atrasada, vence hoje ou amanhã, vence dia N, paga) e uma coisa só: quem paga, dividida, a parcela ou o valor que falta anotar.'
+      evidencia: src/dados/regras/dinheiro.ts#linhaDaConta
+    - regra: Mudar o valor fixo não muda os meses passados ainda sem pagamento (guardam o valor antigo, até 36 trocas).
+      evidencia: src/dados/regras/dinheiro.ts#guardarValorAntigo
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: dinheiro.contas.pagar
+    nome: Pagar conta
+    aliases: [financas.pagamento, pagamento, marcar como paga, alteração de pagamento]
+    descricao: Paga o mês num toque (o valor de costume) ou pela janela de pagar (valor, quem pagou, dia); desfazer volta a conta para a pagar.
+    onde: Dinheiro › círculo da conta; Hoje › linha da conta
+    simbolos: [src/components/dinheiro/Janelas.tsx#JanelaPagar, src/dados/dinheiro.ts#useDinheiro.pagarMes, src/dados/dinheiro.ts#useDinheiro.despagar, src/dados/regras/dinheiro.ts#pagaNumToque, src/dados/regras/dinheiro.ts#pagamentoDe, src/dados/regras/dinheiro.ts#paga]
+    integracoes: [I22]
+    regras:
+    - regra: Pagar num toque só quando o valor é certo (fixo, em reais, sem divisão); o resto abre a janela de pagar.
+      evidencia: src/dados/regras/dinheiro.ts#pagaNumToque
+    - regra: Pagar grava quem pagou e o dia (sem escolher, você e hoje); o Desfazer volta o lançamento de antes ou apaga o novo.
+      evidencia: src/dados/dinheiro.ts#useDinheiro.pagarMes
+    - regra: Atrasada segue até pagar; "Deixar no mês" para de seguir (v176).
+      evidencia: src/dados/dinheiro.ts#useDinheiro.deixarMes
+    - 'O valor de costume da conta que varia é o da última vez (memória do projeto, PR #191; o cálculo não foi lido).'
+    regras_estado: parcial
+    estado: implementada
+  - id: dinheiro.contas.atrasadas
+    nome: Contas atrasadas
+    descricao: A conta vencida segue nos meses seguintes até pagar ou "Deixar no mês".
+    simbolos: [src/dados/regras/dinheiro.ts#atrasadas, src/dados/dinheiro.ts#useDinheiro.deixarMes, src/dados/regras/hoje.ts#MESES_ATRASADA]
+    regras:
+    - regra: A atrasada acompanha a pessoa em todo mês, do atual em diante, até ser paga ou deixada no mês dela; olha até 12 meses para trás.
+      evidencia: src/dados/regras/dinheiro.ts#atrasadas
+    - regra: Só conta como atrasada o que já venceu, depois de a conta ser cadastrada, e só nos meses em que a casa já marcava contas no Homya (o mês atual sempre).
+      evidencia: src/dados/regras/dinheiro.ts#atrasadas
+    - regra: Deixar o mês cria ou marca o lançamento como não pago e deixado (left_unpaid); deixar de novo como falso volta a lembrar.
+      evidencia: src/dados/dinheiro.ts#useDinheiro.deixarMes
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: dinheiro.contas.repetir
+    nome: Repetição da conta
+    descricao: Mensal, a cada N meses, parcelada até um mês; mudar a regra só vale daqui para a frente.
+    simbolos: [src/dados/dinheiro.ts#useDinheiro.mudarRepeticao, src/dados/dinheiro.ts#repeteDe, src/dados/regras/dinheiro.ts#novaRegra, src/dados/regras/dinheiro.ts#parcelaNo, src/dados/regras/dinheiro.ts#contaRepetida]
+    regras:
+    - regra: Mudar a repetição de uma conta com pagamento encerra a antiga (fica nos meses pagos) e cria uma nova a partir do primeiro mês sem pagamento; nenhum mês fica com as duas.
+      evidencia: src/dados/regras/dinheiro.ts#novaRegra
+    - regra: A parcela do mês conta os meses desde o início da conta.
+      evidencia: src/dados/regras/dinheiro.ts#parcelaNo
+    - regra: Conta nova com o mesmo nome e o mesmo bolso de outra que já vale naquele mês é reconhecida como repetida.
+      evidencia: src/dados/regras/dinheiro.ts#contaRepetida
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: dinheiro.contas.cartao
+    nome: Fatura do cartão
+    descricao: Gastos no cartão somam na fatura do mês de fechamento.
+    simbolos: [src/dados/regras/dinheiro.ts#faturaDe, src/dados/regras/dinheiro.ts#cartoesDaFatura, src/dados/regras/dinheiro.ts#gastoNoCartao]
+    regras:
+    - regra: O gasto pago com um cartão soma na fatura do mês que fecha 7 dias antes do vencimento (olha até 3 meses à frente).
+      evidencia: src/dados/regras/dinheiro.ts#faturaDe
+    - regra: Só entram cartões (tipo Cartão) que repetem, não parcelados, ativos, e os "só eu" de quem anota.
+      evidencia: src/dados/regras/dinheiro.ts#cartoesDaFatura
+    - regra: O gasto no cartão não conta de novo no que já saiu (entra pela fatura).
+      evidencia: src/dados/regras/analises.ts#saiuAte
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: dinheiro.contas.dividir
+    nome: Dividir conta ou gasto entre moradores
+    aliases: [racha, dividir, acerto, quem deve]
+    descricao: Divide em partes (iguais, %, valores), paga a parte de cada um, mostra quem deve a quem e o Pix para acertar.
+    onde: /conta/[id] › Dividir; gasto › Dividir
+    simbolos: [src/components/dinheiro/Dividir.tsx#PaginaDividir, src/components/dinheiro/Dividir.tsx#PaginaDividirGasto, src/components/dinheiro/Dividir.tsx#PagarDividida, src/dados/dinheiro.ts#useDinheiro.pagarParte, src/dados/dinheiro.ts#useDinheiro.acertar, src/dados/regras/dinheiro.ts#quemDeve, src/dados/regras/dividirGasto.ts#calcDivGasto, src/components/dinheiro/Janelas.tsx#JanelaPix, src/dados/dinheiro.ts#useDinheiro.salvarPix]
+    regras:
+    - regra: 'Os acertos olham os últimos 12 meses: contas divididas cobertas, gastos divididos e, se a casa ligou, o mercado dividido entre os responsáveis, menos o que já foi acertado.'
+      evidencia: src/dados/regras/dinheiro.ts#quemDeve
+    - regra: Gasto dividido sem partes escritas divide igual entre os responsáveis (dependente não entra).
+      evidencia: src/dados/regras/dinheiro.ts#quemDeve
+    - O centavo que sobra na divisão igual de um gasto fica com quem pagou (comentário de PaginaDividirGasto; o cálculo de calcDivGasto não foi lido).
+    regras_estado: parcial
+    estado: implementada
+
+  - id: dinheiro.gastos
+    nome: Gastos do dia a dia
+    aliases: [despesa, gasto, novo gasto, extrato]
+    descricao: Novo gasto (valor, categoria, dia, bolso, forma de pagar), a página de gastos com busca e o extrato do mês.
+    onde: + › Gasto; Dinheiro › Gastos (/dinheiro/gastos); /dinheiro/categoria/[k]
+    arquivos: ["src/app/(abas)/dinheiro/categoria/[k].tsx"]
+    simbolos: [src/components/dinheiro/Janelas.tsx#JanelaGasto, src/components/dinheiro/Janelas.tsx#JanelaGastos, src/components/dinheiro/Janelas.tsx#Extrato, "src/app/(abas)/dinheiro/gastos.tsx#PaginaGastos", src/dados/dinheiro.ts#useDinheiro.anotarGasto, src/dados/dinheiro.ts#useDinheiro.mudarGasto, src/dados/dinheiro.ts#useDinheiro.excluirGasto, src/dados/regras/dinheiro.ts#GASTO_TIPOS, src/dados/regras/dinheiro.ts#extratoDoMes]
+    plano: "Grátis: 60 gastos por mês"
+    regras:
+    - regra: O tipo do gasto vem do nome quando a pessoa não escolhe.
+      evidencia: src/dados/regras/dinheiro.ts#GASTO_TIPOS
+    - regra: No Grátis, até 60 gastos por mês.
+      evidencia: src/dados/regras/planos.ts#PLAN_LIMITS
+    - A busca da página de gastos ignora acento e maiúscula (comentário do Extrato; não lido o filtro).
+    regras_estado: parcial
+    estado: implementada
+  - id: dinheiro.renda
+    nome: Renda e entradas extras
+    descricao: A renda do mês (por pessoa ou bolso) e as entradas extras; a renda guarda o valor antigo nos meses passados.
+    simbolos: [src/components/dinheiro/Janelas.tsx#JanelaRenda, src/components/dinheiro/Janelas.tsx#JanelaEntrada, src/dados/dinheiro.ts#useDinheiro.salvarRenda, src/dados/dinheiro.ts#useDinheiro.salvarExtra, src/dados/regras/dinheiro.ts#guardarValorAntigo]
+    regras:
+    - regra: A renda do mês usa o valor daquele mês quando foi mudado só nele; senão, o valor de sempre, convertido pela cotação quando é em outra moeda.
+      evidencia: src/dados/regras/dinheiro.ts#rendaDoMes
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: dinheiro.plano
+    nome: Plano do mês
+    aliases: [orçamento, 50-30-20, limite por categoria]
+    descricao: Divide a renda em partes (necessidades, desejos, guardar…) ou sem divisão, com limites por tipo de conta.
+    onde: Dinheiro › Plano (/plano)
+    simbolos: ["src/app/(abas)/plano.tsx#Plano", src/components/dinheiro/Plano.tsx#JanelaDivisao, src/components/dinheiro/Plano.tsx#JanelaParte, src/components/dinheiro/Plano.tsx#JanelaLimite, src/components/dinheiro/Plano.tsx#PlanoDoBolso, src/dados/regras/plano.ts#planoDoMes, src/dados/regras/plano.ts#limitesDoPlano, src/dados/dinheiro.ts#useDinheiro.gravarPlano]
+    regras:
+    - regra: O alvo de cada parte é a renda vezes a porcentagem dela; o que já vai nela são as contas do mês (com a estimativa das que variam), o mercado previsto e o Guardar.
+      evidencia: src/dados/regras/plano.ts#planoDoMes
+    - regra: A conta com parte própria sai do tipo e entra na parte escolhida, com o nome dela.
+      evidencia: src/dados/regras/plano.ts#planoDoMes
+    - regra: A sugestão de guardar por mês é o que falta para o alvo, no máximo o que sobra, em dezenas (no mínimo 10); a verba do mercado sugerida é o essencial menos as contas fixas, em dezenas.
+      evidencia: src/dados/regras/plano.ts#planoDoMes
+    - regra: Tipo sem parte escolhida usa a do padrão; tipo criado pela pessoa vai para Desejos.
+      evidencia: src/dados/regras/plano.ts#parteDoTipo
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: dinheiro.montarmes
+    nome: Montar o seu mês
+    descricao: Configuração em etapas (renda, contas fixas, verba do mercado) feita uma vez, gravada no fim com um Desfazer só.
+    simbolos: [src/components/dinheiro/MontarMes.tsx#MontarMes, src/dados/regras/montarMes.ts#ETAPAS_DO_MES, src/dados/regras/montarMes.ts#CONTAS_FIXAS]
+    regras:
+    - regra: As etapas são renda, contas que chegam todo mês, quanto e quando vence cada uma, verba do mercado e pronto.
+      evidencia: src/dados/regras/montarMes.ts#ETAPAS_DO_MES
+    - regra: As contas sugeridas trazem se variam todo mês e o dia de costume (Luz e Água variam).
+      evidencia: src/dados/regras/montarMes.ts#CONTAS_FIXAS
+    - Tudo é gravado no fim, com um Desfazer só (descrição da funcionalidade; a gravação em MontarMes não foi lida).
+    regras_estado: parcial
+    estado: implementada
+  - id: dinheiro.guardar
+    nome: Guardar e quitar (objetivos de dinheiro)
+    aliases: [caixinha, juntar dinheiro, quitar dívida, objetivo]
+    descricao: Objetivo de juntar ou quitar, com lançamentos, ritmo e prazo; contas ligadas contam no progresso.
+    onde: Dinheiro › Plano › Guardar e quitar; /dinheiro/objetivo/[id]
+    arquivos: ["src/app/(abas)/dinheiro/objetivo/[id].tsx"]
+    simbolos: [src/components/dinheiro/Guardar.tsx#JanelaEditarObjetivo, src/components/dinheiro/Guardar.tsx#GrupoGuardar, src/components/dinheiro/Guardar.tsx#JanelaObjetivo, src/components/dinheiro/Guardar.tsx#JanelaLancar, src/components/dinheiro/Guardar.tsx#FormObjetivo, src/dados/dinheiro.ts#useDinheiro.salvarObjetivo, src/dados/dinheiro.ts#useDinheiro.lancar, src/dados/regras/guardar.ts#progresso, src/dados/regras/guardar.ts#ritmo]
+    integracoes: [I22]
+    regras:
+    - regra: O progresso soma os lançamentos (e as parcelas pagas da conta ligada); "quitada!" na dívida e "batido!" no juntar quando chega ao alvo; dívida parcelada diz quantas parcelas faltam.
+      evidencia: src/dados/regras/guardar.ts#progresso
+    - regra: Com prazo, na primeira semana só diz quanto dá por mês; depois compara com o esperado até hoje (adiantado acima de 110%, no ritmo de 95%, atrás abaixo); prazo vencido é atrasado.
+      evidencia: src/dados/regras/guardar.ts#ritmo
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: dinheiro.analises
+    nome: Análises
+    descricao: Mês e ano por categoria, por pessoa e a evolução, só com o que já saiu (sem previsão, Gus 22/11).
+    onde: Dinheiro › Análises (/analises)
+    simbolos: ["src/app/(abas)/analises.tsx#Analises", src/dados/regras/analises.ts#analiseDoMes, src/dados/regras/analises.ts#anoDinheiro, src/dados/regras/analises.ts#saiuAte, src/dados/regras/analises.ts#porPessoa]
+    plano: "Gráficos e meses anteriores no Plus (useTravas().graficos, PreviaPlus)"
+    regras:
+    - regra: As Análises mostram só o que já saiu até o dia, sem previsão e sem o Guardar (Gus 22/11).
+      evidencia: src/dados/regras/analises.ts#saiuAte
+    - regra: Conta dividida entra pelas partes pagas até o dia; gasto no cartão não conta de novo; o "só eu" de outra pessoa não entra.
+      evidencia: src/dados/regras/analises.ts#saiuAte
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: dinheiro.mercado
+    nome: Mercado no mês (verba e previsão)
+    descricao: A verba do mercado vira linha do mês e a previsão do mercado entra no que falta pagar.
+    simbolos: [src/dados/dinheiro.ts#useDinheiro.usarComoVerba, src/dados/dinheiro.ts#useDinheiro.preverMercado, src/dados/dinheiro.ts#useDinheiro.dividirMercado]
+    integracoes: [I02]
+    regras:
+    - regra: O mercado previsto usa só as compras da casa (a de outro bolso não se repete todo mês) e a casa pode desligar a previsão.
+      evidencia: src/dados/regras/dinheiro.ts#totalDoMes
+    - regra: Dividir o mercado entre os responsáveis entra nos acertos de quem deve a quem.
+      evidencia: src/dados/regras/dinheiro.ts#quemDeve
+    regras_estado: parcial
+    estado: implementada
+  - id: dinheiro.conferir
+    nome: Conferir com o banco
+    descricao: Compara o saldo que a pessoa vê no banco com o que o Homya calcula e mostra a diferença.
+    simbolos: [src/components/dinheiro/Banco.tsx#JanelaBanco, src/dados/regras/dinheiro.ts#conferirBanco]
+    regras:
+    - regra: O Homya espera ter o saldo do começo do mês mais o que entrou menos o que já saiu; a diferença com o banco vira um gasto (banco com menos) ou uma entrada (banco com mais); abaixo de 1 centavo é igual.
+      evidencia: src/dados/regras/dinheiro.ts#conferirBanco
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: dinheiro.revisao
+    nome: Revisão do mês
+    descricao: Lembrete para revisar contas e gastos do mês que passou.
+    simbolos: [src/components/dinheiro/Revisao.tsx#LinhaRevisao, src/dados/revisao.ts#useRevisao, src/dados/regras/revisao.ts#pedidosRev]
+    regras:
+    - regra: Pedir para outra pessoa ver vale para gasto e conta da casa; o que é "Só eu" não entra no sino nem no Hoje.
+      evidencia: src/dados/regras/revisao.ts#pedidosRev
+    - regra: Quem recebe responde "Está certo" ou comenta (até 200 caracteres); quem pediu vê a resposta e dá Ok, e o pedido some.
+      evidencia: src/dados/regras/revisao.ts#revisaoDepois
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: dinheiro.cotacoes
+    nome: Dólar e euro
+    descricao: Cotações buscadas fora do banco e guardadas no aparelho; conta em outra moeda.
+    simbolos: [src/components/dinheiro/Cotacoes.tsx#PainelCotacoes, src/dados/cotacao.ts#useCotacao, src/dados/regras/partes.ts#MOEDAS]
+    regras:
+    - regra: A cotação só é buscada quando há conta, renda ou entrada em outra moeda e a guardada passou da validade; sem internet, fica a última.
+      evidencia: src/dados/cotacao.ts#useCotacao
+    - regra: A cotação nova fica no aparelho e é oferecida à casa (set_house_fx; o banco só aceita a cada 6 horas).
+      evidencia: src/dados/cotacao.ts#useCotacao
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: dinheiro.assinaturas
+    nome: Assinaturas nos gastos
+    descricao: Reconhece gastos que são assinaturas (streaming, apps) para mostrar o total.
+    simbolos: [src/dados/regras/assinaturas.ts#assinaturasNosGastos]
+    regras:
+    - regra: É assinatura o seu gasto com o mesmo nome uma vez por mês, em 2 dos últimos 4 meses ou mais (um deles este ou o passado), com valor até 20% da mediana, que ainda não é conta; mostra até 3, do maior valor.
+      evidencia: src/dados/regras/assinaturas.ts#assinaturasNosGastos
+    regras_estado: lido-no-codigo
+    estado: implementada

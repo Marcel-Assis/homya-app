@@ -1,0 +1,31 @@
+# Oportunidades de evolução — módulo principal: habitos.corrida. Catálogo vivo: edite aqui (estado, aprovação, prioridade).
+# A importação das auditorias só acrescenta registros novos; oportunidade nova à mão: EVO-M-nnn. Nada aqui está aprovado só por estar listado.
+oportunidades:
+- id: EVO-IA-041
+  titulo: 'Resolver IA-041: IA-041 P1 (precisão): Registrar.tsx 419–442 soma distância e tempo de corridas no mesmo dia, tempo opcional vira zero;…'
+  modulos:
+  - habitos.corrida
+  temas:
+  - correcao
+  - importacao-exportacao
+  problema: IA-041
+  descricao: 'IA-041 P1 (precisão): Registrar.tsx 419–442 soma distância e tempo de corridas no mesmo dia, tempo opcional vira zero; corrida.ts 32–38 calcula pace ponderado sobre distância agregada. 5 km/30
+    min + 5 km sem tempo gera 3:00/km em vez de 6:00/km da parte cronometrada. Guardar sessões distintas e tempo desconhecido null; pace sobre pares válidos, indicar cobertura. Testar importação, duplicatas,
+    esteira, edição, dois treinos. Esforço médio.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/03A-habitos-treino-corrida-estudos-leitura.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L230 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-041)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P1
+  frente: T08
+  estado: em análise
+  arquivos:
+  - src/dados/regras/habitos/corrida.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias

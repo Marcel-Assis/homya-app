@@ -1,0 +1,16 @@
+# Registro de decisões
+
+Duas formas, uma para cada tamanho:
+
+1. **[decisoes.yaml](../catalogos/decisoes.yaml)** (78 decisões de produto e de padrão, extraídas do CLAUDE.md e do LEIA-ME da `main` com quem decidiu, quando, a linha de origem, os módulos, o estado e a condição para rever).
+   Uma decisão é registro com justificativa, não proibição eterna: o campo `revisar_quando` diz quando vale reabrir.
+2. **ADRs** (esta pasta) para decisões de arquitetura e de processo, com contexto, alternativas, decisão, consequências e revisão.
+
+| ADR | Título | Estado |
+|---|---|---|
+| [0001](0001-indice-gerado.md) | O índice do código é gerado e não é fonte | aceita nesta etapa (revisar com o Gus) |
+| [0002](0002-estrutura-da-documentacao.md) | Documentação viva: catálogos YAML + páginas geradas + AGENTS.md canônico | proposta |
+| [0003](0003-backend-versionado.md) | Versionar o backend no homya-app com ambiente descartável | proposta |
+| [0004](0004-monolito-modular.md) | Monólito modular por funcionalidade, sem microsserviços | proposta |
+
+Modelo de ADR: copie [0001](0001-indice-gerado.md). Número novo = o próximo livre; nunca reescreva uma ADR aceita: crie outra que a substitui.

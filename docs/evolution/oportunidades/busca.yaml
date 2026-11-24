@@ -1,0 +1,274 @@
+# Oportunidades de evolução — módulo principal: busca. Catálogo vivo: edite aqui (estado, aprovação, prioridade).
+# A importação das auditorias só acrescenta registros novos; oportunidade nova à mão: EVO-M-nnn. Nada aqui está aprovado só por estar listado.
+oportunidades:
+- id: EVO-CCOVERAGE-008
+  titulo: J070
+  modulos:
+  - busca
+  - plataforma
+  - habitos.leitura
+  temas:
+  - nova-funcionalidade
+  - interface
+  descricao: '| J070 | JanelasDoCriar | `src/components/Criar.tsx:60` | toque na tela (web) + código | E01-026 | Analisado completamente |'
+  fontes:
+  - main:docs/audit/COVERAGE.md#L221 (Matriz de cobertura › Janelas, páginas montadas e formulários)
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  ids_da_fonte:
+  - E01
+  arquivos:
+  - src/components/Criar.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CINVENTORY-001
+  titulo: J070
+  modulos:
+  - busca
+  - habitos.leitura
+  - design-system
+  temas:
+  - nova-funcionalidade
+  descricao: '| J070 | `JanelasDoCriar` | `src/components/Criar.tsx:60` | janela |'
+  fontes:
+  - main:docs/audit/INVENTORY.md#L191 (Inventário estrutural do Homya (app novo) › 3. Janelas, páginas montadas e formulários (93))
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  arquivos:
+  - src/components/Criar.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CINVENTORY-004
+  titulo: Partes desligadas (O que você usa)
+  modulos:
+  - busca
+  - habitos
+  - carro
+  temas:
+  - nova-funcionalidade
+  - navegacao
+  descricao: '| Partes desligadas (O que você usa) | some a aba Dinheiro, hábitos, carro, jogo | `perfil.ocultos`, `parte` no Criar |'
+  fontes:
+  - main:docs/audit/INVENTORY.md#L269 (Inventário estrutural do Homya (app novo) › 9. O que aparece só em certas condições)
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CINVENTORY-005
+  titulo: '- Busca dentro da Ajuda; "Sugeridas para você" no Criar; fichas de atalho em Pessoal, Casa e Dinheiro; Resumo…'
+  modulos:
+  - busca
+  - hoje
+  - habitos
+  temas:
+  - nova-funcionalidade
+  - navegacao
+  descricao: '- Busca dentro da Ajuda; "Sugeridas para você" no Criar; fichas de atalho em Pessoal, Casa e Dinheiro; Resumo do Hoje leva a cada seção.'
+  fontes:
+  - main:docs/audit/INVENTORY.md#L284 (Inventário estrutural do Homya (app novo) › 10. Navegação alternativa)
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-COVERAGE-001
+  titulo: J070
+  modulos:
+  - busca
+  - plataforma
+  temas:
+  - nova-funcionalidade
+  - interface
+  descricao: '| J070 | JanelasDoCriar | `src/components/Criar.tsx:60` | toque na tela (web) + código | Analisado completamente | — | Não certificado |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/COVERAGE.md#L155 (COVERAGE — matriz de reconciliação provisória › Matriz por elemento)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  arquivos:
+  - src/components/Criar.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-FINALREPOR-007
+  titulo: P-05 Anotar
+  modulos:
+  - busca
+  - privacidade
+  temas:
+  - seguranca-privacidade
+  - experimento
+  descricao: '| P-05 Anotar | Concordar como hipótese | preservar formulários e confirmação, busca/captura opcional, segurança |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/FINAL-REPORT.md#L14 (FINAL-REPORT — parecer documental e revisão adversarial › Revisão adversarial das 12 propostas Claude)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  relacionadas:
+  - EVO-P-05
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-IA-097
+  titulo: 'Resolver IA-097: CriarJanela.tsx 1–3, 42–50, 145–158 remove campo e mostra 4 sugestões + mais; regras/busca.ts 1–36 preserva índice de…'
+  modulos:
+  - busca
+  temas:
+  - nova-funcionalidade
+  - simplificar
+  - automacao
+  - seguranca-privacidade
+  - experimento
+  problema: IA-097
+  descricao: IA-097 — P2 hipótese produto; extensão F-003/P05 — CriarJanela.tsx 1–3, 42–50, 145–158 remove campo e mostra 4 sugestões + mais; regras/busca.ts 1–36 preserva índice de funções e alguns destinos
+    amplos. Não afirmar inexistência de busca em toda aplicação. Testar captura universal opcional e pesquisa de função/registros, sem remover formulários estruturados; evitar inferência automática sensível,
+    confirmar valores/datas/escopo antes de salvar. Comparar tempo, erros e descoberta.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L510 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-097)
+  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L18 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P2
+  frente: T11
+  estado: em análise
+  arquivos:
+  - src/components/CriarJanela.tsx
+  - src/dados/regras/busca.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-OPERACAOCI-005
+  titulo: 3. Se a integração não expuser essas operações, o titular pode criar um **fine-grained PAT com expiração** em…
+  modulos:
+  - busca
+  - design-system
+  - transversal
+  temas:
+  - nova-funcionalidade
+  - integracao
+  - interface
+  - design-system
+  - seguranca-privacidade
+  descricao: 3. Se a integração não expuser essas operações, o titular pode criar um fine-grained PAT com expiração em Settings → Developer settings → Personal access tokens → Fine-grained tokens. Selecione
+    o proprietário do repositório em Resource owner, marque Only select repositories, selecione `homya-app` e aplique os escopos específicos. Conceda o token via secret do ambiente para `GH_TOKEN` em `api.github.com`,
+    se o destino/nome estiver disponível, ou via integração segura equivalente. Complete eventual aprovação exigida pelo proprietário. A interface do ambiente é o local para o valor. Git continua usando
+    a autenticação HTTPS existente.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L13 (Operação técnica e publicação do Homya › 1. GitHub e diagnóstico do 403 › Ações do titular no Codex e GitHub)
+  origem: Codex (validação executável)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-P-05
+  titulo: 'P-05 Captura: trazer de volta o Anotar como entrada universal'
+  modulos:
+  - busca
+  - dinheiro
+  - privacidade
+  temas:
+  - nova-funcionalidade
+  - leis-de-ux
+  - planos-limites
+  - seguranca-privacidade
+  descricao: o Anotar era a inovação que nenhum concorrente brasileiro tem, e a ficha da loja ainda o vende (F-003). Um campo que entende linguagem natural reduz o caminho de 3 toques para 1 e funciona
+    para quem não sabe onde as coisas moram
+  fontes:
+  - 'main:docs/audit/PROPOSTAS.md#L83 (Propostas de consultor independente (seção 15 do pedido) › P-05 · Captura: trazer de volta o Anotar como entrada universal)'
+  origem: Claude (propostas de consultor, PROPOSTAS.md)
+  alternativas:
+    conservadora: o Anotar como primeira linha do Criar, acima das 4 opções
+    evolutiva: um campo "Anotar" fixo no alto do Hoje e do Criar que separa e classifica (compra, conta, tarefa, compromisso), com a correção do tipo na própria linha e Desfazer (já existia no PWA e em
+      `regras/anotar.ts`)
+    disruptiva: 'entrada por voz e texto com IA ("Lembra que o gás vence dia 10 e falta café"), que cria os itens e pergunta só o que ficou ambíguo. Fica dentro dos limites de privacidade: processa o texto,
+      não guarda áudio'
+  recomendacao: evolutiva já; disruptiva como diferencial do Plus
+  contraria: Criar sem campo de texto (Gus, 16/11)
+  beneficio: menos decisões (Hick), reconhecimento no lugar de memória da estrutura, mensagem de loja forte e verdadeira
+  riscos: classificação errada; mitigar mostrando o que entendeu antes de gravar (já era o desenho do PWA)
+  diretriz_atual: Criar sem campo de texto, 4 opções da seção (Gus, 16/11). O Anotar ("leite, luz dia 10, lixo terça") saiu do Criar
+  estado: em análise
+  nota_estado: 'Recomendação de IA: não é decisão. A revisão independente (FINAL-REPORT do ChatGPT) concorda, discorda ou pede teste; ver parecer_independente.'
+  parecer_independente: Concordar como hipótese — preservar formulários e confirmação, busca/captura opcional, segurança
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - impacto
+  - esforco
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-VCOVERAGERE-001
+  titulo: J070
+  modulos:
+  - busca
+  - habitos.leitura
+  - observabilidade
+  temas:
+  - nova-funcionalidade
+  - design-system
+  - psicologia
+  descricao: '| J070 | JanelasDoCriar | [fonte](../../src/components/Criar.tsx#L60) | código: declaração L60 | Abertura condicional, filhos, CRUD, cancelamento, permissões, estados de erro e comportamento
+    nativo conforme aplicável. |'
+  fontes:
+  - audit/independent-validation:docs/independent-audit/COVERAGE-RESULTS.md#L171 (Cobertura da validação independente › Janelas e páginas componentes)
+  origem: Codex (validação executável)
+  estado: em análise
+  arquivos:
+  - src/components/Criar.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida

@@ -1,0 +1,5457 @@
+{
+ "geradoEm": "35ebd24",
+ "rotas": {
+  "/": {
+   "funcionalidades": [
+    "hoje"
+   ]
+  },
+  "/analises": {
+   "funcionalidades": [
+    "dinheiro.analises"
+   ]
+  },
+  "/carro": {
+   "funcionalidades": [
+    "carro"
+   ]
+  },
+  "/casa": {
+   "funcionalidades": [
+    "casa"
+   ]
+  },
+  "/casa/atividade": {
+   "funcionalidades": [
+    "casa.nacasa"
+   ]
+  },
+  "/casa/filme/[id]": {
+   "funcionalidades": [
+    "filmes"
+   ]
+  },
+  "/casa/filmes": {
+   "funcionalidades": [
+    "filmes"
+   ]
+  },
+  "/casa/liga": {
+   "funcionalidades": [
+    "gamificacao.liga"
+   ]
+  },
+  "/casa/morador/[id]": {
+   "funcionalidades": [
+    "casa.moradores"
+   ]
+  },
+  "/casa/moradores": {
+   "funcionalidades": [
+    "casa.moradores"
+   ]
+  },
+  "/casa/mural": {
+   "funcionalidades": [
+    "casa.mural"
+   ]
+  },
+  "/casa/nota/[id]": {
+   "funcionalidades": [
+    "notas"
+   ]
+  },
+  "/casa/notas": {
+   "funcionalidades": [
+    "notas"
+   ]
+  },
+  "/casa/pontos": {
+   "funcionalidades": [
+    "gamificacao"
+   ]
+  },
+  "/casa/quem-fez": {
+   "funcionalidades": [
+    "casa.quemfez"
+   ]
+  },
+  "/casas": {
+   "funcionalidades": [
+    "casa.trocar"
+   ]
+  },
+  "/comodo/[id]": {
+   "funcionalidades": [
+    "casa.comodos"
+   ]
+  },
+  "/compras": {
+   "funcionalidades": [
+    "compras",
+    "compras.lista"
+   ]
+  },
+  "/compras/compra/[id]": {
+   "funcionalidades": [
+    "compras.historico"
+   ]
+  },
+  "/compras/lista/[k]": {
+   "funcionalidades": [
+    "compras.outras"
+   ]
+  },
+  "/compras/mercado-da-casa": {
+   "funcionalidades": [
+    "compras.precos"
+   ]
+  },
+  "/compras/produto/[k]": {
+   "funcionalidades": [
+    "compras.precos"
+   ]
+  },
+  "/conta/[id]": {
+   "funcionalidades": [
+    "dinheiro.contas"
+   ]
+  },
+  "/dinheiro": {
+   "funcionalidades": [
+    "dinheiro"
+   ]
+  },
+  "/dinheiro/bolsos": {
+   "funcionalidades": [
+    "dinheiro.bolsos"
+   ]
+  },
+  "/dinheiro/categoria/[k]": {
+   "funcionalidades": [
+    "dinheiro.gastos"
+   ]
+  },
+  "/dinheiro/gastos": {
+   "funcionalidades": [
+    "dinheiro.gastos"
+   ]
+  },
+  "/dinheiro/objetivo/[id]": {
+   "funcionalidades": [
+    "dinheiro.guardar"
+   ]
+  },
+  "/entrar": {
+   "funcionalidades": [
+    "auth"
+   ]
+  },
+  "/eu": {
+   "funcionalidades": [
+    "habitos"
+   ]
+  },
+  "/eu/ajuda": {
+   "funcionalidades": [
+    "perfil.ajuda"
+   ]
+  },
+  "/eu/ajustes": {
+   "funcionalidades": [
+    "perfil.ajustes"
+   ]
+  },
+  "/eu/ajustes/avisos": {
+   "funcionalidades": [
+    "notificacoes"
+   ]
+  },
+  "/eu/ajustes/pausa": {
+   "funcionalidades": [
+    "perfil.pausa"
+   ]
+  },
+  "/eu/aparencia": {
+   "funcionalidades": [
+    "personalizacao.aparencia"
+   ]
+  },
+  "/eu/beneficios": {
+   "funcionalidades": [
+    "gamificacao.beneficios"
+   ]
+  },
+  "/eu/casas": {
+   "funcionalidades": [
+    "casa.trocar"
+   ]
+  },
+  "/eu/listas": {
+   "funcionalidades": [
+    "compras.outras"
+   ]
+  },
+  "/eu/mensagens": {
+   "funcionalidades": [
+    "perfil.ajuda"
+   ]
+  },
+  "/eu/moedas": {
+   "funcionalidades": [
+    "gamificacao.moedas"
+   ]
+  },
+  "/eu/novidades": {
+   "funcionalidades": [
+    "perfil.ajuda"
+   ]
+  },
+  "/eu/perfil": {
+   "funcionalidades": [
+    "perfil"
+   ]
+  },
+  "/eu/perfil/bordas": {
+   "funcionalidades": [
+    "gamificacao.bordas"
+   ]
+  },
+  "/eu/perfil/titulo": {
+   "funcionalidades": [
+    "gamificacao.bordas"
+   ]
+  },
+  "/eu/personalizar": {
+   "funcionalidades": [
+    "personalizacao"
+   ]
+  },
+  "/eu/personalizar/[secao]": {
+   "funcionalidades": [
+    "personalizacao"
+   ]
+  },
+  "/eu/plus": {
+   "funcionalidades": [
+    "plus"
+   ]
+  },
+  "/eu/recompensas": {
+   "funcionalidades": [
+    "gamificacao.moedas"
+   ]
+  },
+  "/eu/rotina": {
+   "funcionalidades": [
+    "rotina"
+   ]
+  },
+  "/eu/semana": {
+   "funcionalidades": [
+    "habitos.semana"
+   ]
+  },
+  "/habito/[id]": {
+   "funcionalidades": [
+    "habitos.dieta",
+    "habitos.pagina"
+   ]
+  },
+  "/habito/[id]/[ex]": {
+   "funcionalidades": [
+    "habitos.treino"
+   ]
+  },
+  "/habito/[id]/corrida/[dia]": {
+   "funcionalidades": [
+    "habitos.corrida"
+   ]
+  },
+  "/habito/[id]/livro/[livro]": {
+   "funcionalidades": [
+    "habitos.leitura"
+   ]
+  },
+  "/habito/[id]/materia/[sid]": {
+   "funcionalidades": [
+    "habitos.estudo"
+   ]
+  },
+  "/historico": {
+   "funcionalidades": [
+    "compras.historico"
+   ]
+  },
+  "/hoje/editar": {
+   "funcionalidades": [
+    "hoje.editar"
+   ]
+  },
+  "/mercado": {
+   "funcionalidades": [
+    "compras.finalizar",
+    "compras.mercado"
+   ]
+  },
+  "/metas": {
+   "funcionalidades": [
+    "rotina"
+   ]
+  },
+  "/nota/[id]": {
+   "funcionalidades": [
+    "notas"
+   ]
+  },
+  "/notas": {
+   "funcionalidades": [
+    "notas"
+   ]
+  },
+  "/plano": {
+   "funcionalidades": [
+    "dinheiro.plano"
+   ]
+  },
+  "/projeto/[id]": {
+   "funcionalidades": [
+    "projetos"
+   ]
+  },
+  "/rotina": {
+   "funcionalidades": [
+    "rotina"
+   ]
+  },
+  "/rotina/[tipo]": {
+   "funcionalidades": [
+    "rotina"
+   ]
+  },
+  "/tarefas": {
+   "funcionalidades": [
+    "tarefas"
+   ]
+  },
+  "/voce": {
+   "funcionalidades": [
+    "perfil"
+   ]
+  }
+ },
+ "janelas": {
+  "src/components/casa/AtalhosDaCasa.tsx#EscolherAtalhos": {
+   "funcionalidades": [
+    "P-ATALHOS-CASA"
+   ]
+  },
+  "src/components/comum/AtalhosEditaveis.tsx#EscolherAtalhosDaSecao": {
+   "funcionalidades": [
+    "P-ATALHOS-PESSOAL",
+    "personalizacao.atalhos"
+   ]
+  },
+  "src/components/casa/Mais.tsx#EscolherCasa": {
+   "funcionalidades": [
+    "P-ATALHOS-CASA"
+   ]
+  },
+  "src/components/comum/Personalizar.tsx#EscolherCompras": {
+   "funcionalidades": [
+    "P-COMPRAS-BLOCOS",
+    "personalizacao.blocos"
+   ]
+  },
+  "src/components/EscolherPaleta.tsx#EscolherPaleta": {
+   "funcionalidades": [
+    "P-APARENCIA-COR",
+    "personalizacao.aparencia"
+   ]
+  },
+  "src/components/hoje/Resumo.tsx#EscolherResumo": {
+   "funcionalidades": [
+    "P-HOJE-RESUMO",
+    "hoje.resumo"
+   ]
+  },
+  "src/components/rotina/PersonalizarRotina.tsx#EscolherRotina": {
+   "funcionalidades": [
+    "P-ROTINA",
+    "rotina.personalizar"
+   ]
+  },
+  "src/components/ui/Etapas.tsx#Etapas": {
+   "justificativa": "Ninguém importa este componente: possível código morto (docs/product/arquitetura/diagnostico.md)"
+  },
+  "src/components/eu/FormDieta.tsx#FormDieta": {
+   "funcionalidades": [
+    "habitos.dieta"
+   ]
+  },
+  "src/components/eu/FormHabito.tsx#FormHabito": {
+   "funcionalidades": [
+    "P-HABITO-COR",
+    "habitos.criar"
+   ]
+  },
+  "src/components/dinheiro/Guardar.tsx#FormObjetivo": {
+   "funcionalidades": [
+    "dinheiro.guardar"
+   ]
+  },
+  "src/components/tarefas/JanelaTarefa.tsx#FormTarefaDaMeta": {
+   "justificativa": "Ninguém importa este componente: possível código morto (docs/product/arquitetura/diagnostico.md)"
+  },
+  "src/components/ui/Janela.tsx#Janela": {
+   "justificativa": "Peça genérica do design system (docs/product/design-system.md)"
+  },
+  "src/components/dinheiro/Carro.tsx#JanelaAbastecer": {
+   "funcionalidades": [
+    "carro.abastecer"
+   ]
+  },
+  "src/components/dinheiro/Banco.tsx#JanelaBanco": {
+   "funcionalidades": [
+    "dinheiro.conferir"
+   ]
+  },
+  "src/components/eu/Beneficios.tsx#JanelaBeneficio": {
+   "funcionalidades": [
+    "gamificacao.beneficios"
+   ]
+  },
+  "src/components/rotina/JanelaBloco.tsx#JanelaBloco": {
+   "funcionalidades": [
+    "rotina.blocos"
+   ]
+  },
+  "src/components/dinheiro/Carro.tsx#JanelaCadastro": {
+   "funcionalidades": [
+    "carro.cadastrar"
+   ]
+  },
+  "src/components/dinheiro/Janelas.tsx#JanelaCarroFeito": {
+   "funcionalidades": [
+    "carro.gastos"
+   ]
+  },
+  "src/components/compras/CodigoDeBarras.tsx#JanelaCodigo": {
+   "funcionalidades": [
+    "compras.codigodebarras"
+   ]
+  },
+  "src/components/casa/Janelas.tsx#JanelaComodo": {
+   "funcionalidades": [
+    "casa.comodos"
+   ]
+  },
+  "src/components/tarefas/JanelaCompromisso.tsx#JanelaCompromisso": {
+   "funcionalidades": [
+    "agenda"
+   ]
+  },
+  "src/components/dinheiro/Janelas.tsx#JanelaConta": {
+   "funcionalidades": [
+    "dinheiro.contas"
+   ]
+  },
+  "src/components/casa/ConvidarAgora.tsx#JanelaConvidarAgora": {
+   "funcionalidades": [
+    "casa.convidar"
+   ]
+  },
+  "src/components/dinheiro/Plano.tsx#JanelaDivisao": {
+   "funcionalidades": [
+    "dinheiro.plano"
+   ]
+  },
+  "src/components/eu/Moedas.tsx#JanelaDoItem": {
+   "funcionalidades": [
+    "gamificacao.moedas"
+   ]
+  },
+  "src/components/casa/EditarCasa.tsx#JanelaEditarCasa": {
+   "funcionalidades": [
+    "P-CASA-VISUAL",
+    "casa.editar"
+   ]
+  },
+  "src/components/dinheiro/Guardar.tsx#JanelaEditarObjetivo": {
+   "funcionalidades": [
+    "dinheiro.guardar"
+   ]
+  },
+  "src/components/eu/Perfil.tsx#JanelaEditarPerfil": {
+   "funcionalidades": [
+    "perfil"
+   ]
+  },
+  "src/components/compras/EmCasa.tsx#JanelaEmCasa": {
+   "funcionalidades": [
+    "compras.lista.emcasa"
+   ]
+  },
+  "src/components/dinheiro/Janelas.tsx#JanelaEntrada": {
+   "funcionalidades": [
+    "dinheiro.renda"
+   ]
+  },
+  "src/components/tarefas/Etapa.tsx#JanelaEtapa": {
+   "funcionalidades": [
+    "projetos"
+   ]
+  },
+  "src/components/eu/Conta.tsx#JanelaExcluir": {
+   "funcionalidades": [
+    "perfil.conta"
+   ]
+  },
+  "src/components/ui/Excluir.tsx#JanelaExcluir": {
+   "justificativa": "Ninguém importa este componente: possível código morto (docs/product/arquitetura/diagnostico.md)"
+  },
+  "src/components/eu/Ajuda.tsx#JanelaFale": {
+   "funcionalidades": [
+    "perfil.ajuda"
+   ]
+  },
+  "src/components/casa/Janelas.tsx#JanelaFaxina": {
+   "funcionalidades": [
+    "casa.faxina"
+   ]
+  },
+  "src/components/dinheiro/Janelas.tsx#JanelaGasto": {
+   "funcionalidades": [
+    "dinheiro.gastos"
+   ]
+  },
+  "src/components/dinheiro/Janelas.tsx#JanelaGastos": {
+   "funcionalidades": [
+    "dinheiro.gastos"
+   ]
+  },
+  "src/components/eu/JanelaHabito.tsx#JanelaHabito": {
+   "funcionalidades": [
+    "habitos.criar"
+   ]
+  },
+  "src/components/eu/JanelaIdeias.tsx#JanelaIdeias": {
+   "funcionalidades": [
+    "habitos.ideias"
+   ]
+  },
+  "src/components/tarefas/Ideias.tsx#JanelaIdeias": {
+   "funcionalidades": [
+    "tarefas.ideias"
+   ]
+  },
+  "src/components/hoje/Instalar.tsx#JanelaInstalar": {
+   "funcionalidades": [
+    "hoje.instalar"
+   ]
+  },
+  "src/components/compras/Item.tsx#JanelaItem": {
+   "funcionalidades": [
+    "compras.lista.item"
+   ]
+  },
+  "src/components/dinheiro/Carro.tsx#JanelaItem": {
+   "funcionalidades": [
+    "carro.gastos"
+   ]
+  },
+  "src/components/dinheiro/Carro.tsx#JanelaKm": {
+   "funcionalidades": [
+    "carro.km"
+   ]
+  },
+  "src/components/dinheiro/Guardar.tsx#JanelaLancar": {
+   "funcionalidades": [
+    "dinheiro.guardar"
+   ]
+  },
+  "src/components/dinheiro/Plano.tsx#JanelaLimite": {
+   "funcionalidades": [
+    "dinheiro.plano"
+   ]
+  },
+  "src/components/compras/Mercado.tsx#JanelaMercado": {
+   "funcionalidades": [
+    "compras.mercado.escolher"
+   ]
+  },
+  "src/components/casa/Janelas.tsx#JanelaMeta": {
+   "funcionalidades": [
+    "P-CASA-META",
+    "gamificacao"
+   ]
+  },
+  "src/components/rotina/JanelaMudarDia.tsx#JanelaMudarDia": {
+   "funcionalidades": [
+    "rotina.mudardia"
+   ]
+  },
+  "src/components/compras/NotaFiscal.tsx#JanelaNota": {
+   "funcionalidades": [
+    "compras.notafiscal"
+   ]
+  },
+  "src/components/compras/Outras.tsx#JanelaNovaLista": {
+   "funcionalidades": [
+    "compras.outras"
+   ]
+  },
+  "src/components/dinheiro/Bolso.tsx#JanelaNovoBolso": {
+   "funcionalidades": [
+    "dinheiro.bolsos"
+   ]
+  },
+  "src/components/dinheiro/Guardar.tsx#JanelaObjetivo": {
+   "funcionalidades": [
+    "dinheiro.guardar"
+   ]
+  },
+  "src/components/dinheiro/Janelas.tsx#JanelaPagar": {
+   "funcionalidades": [
+    "dinheiro.contas.pagar"
+   ]
+  },
+  "src/components/dinheiro/Plano.tsx#JanelaParte": {
+   "funcionalidades": [
+    "dinheiro.plano"
+   ]
+  },
+  "src/components/dinheiro/Janelas.tsx#JanelaPix": {
+   "funcionalidades": [
+    "dinheiro.contas.dividir"
+   ]
+  },
+  "src/components/eu/Planos.tsx#JanelaPlanos": {
+   "funcionalidades": [
+    "plus"
+   ]
+  },
+  "src/components/compras/Preco.tsx#JanelaPreco": {
+   "funcionalidades": [
+    "compras.mercado.preco"
+   ]
+  },
+  "src/components/tarefas/Projetos.tsx#JanelaProjetos": {
+   "funcionalidades": [
+    "projetos"
+   ]
+  },
+  "src/components/compras/Registrar.tsx#JanelaRegistrar": {
+   "funcionalidades": [
+    "compras.registrar"
+   ]
+  },
+  "src/components/tarefas/JanelaRemedio.tsx#JanelaRemedio": {
+   "funcionalidades": [
+    "remedios"
+   ]
+  },
+  "src/components/dinheiro/Janelas.tsx#JanelaRenda": {
+   "funcionalidades": [
+    "dinheiro.renda"
+   ]
+  },
+  "src/components/dinheiro/Bolso.tsx#JanelaRendaDoBolso": {
+   "funcionalidades": [
+    "dinheiro.bolsos"
+   ]
+  },
+  "src/components/Criar.tsx#JanelasDoCriar": {
+   "funcionalidades": [
+    "busca"
+   ]
+  },
+  "src/components/eu/Conta.tsx#JanelaSenha": {
+   "funcionalidades": [
+    "perfil.conta"
+   ]
+  },
+  "src/components/dinheiro/Sobra.tsx#JanelaSobra": {
+   "funcionalidades": [
+    "dinheiro.resumo"
+   ]
+  },
+  "src/components/eu/Suporte.tsx#JanelaSuporte": {
+   "funcionalidades": [
+    "perfil.ajuda"
+   ]
+  },
+  "src/components/tarefas/JanelaTarefa.tsx#JanelaTarefa": {
+   "funcionalidades": [
+    "tarefas.criar"
+   ]
+  },
+  "src/components/dinheiro/Carro.tsx#JanelaVerba": {
+   "funcionalidades": [
+    "carro.verba"
+   ]
+  },
+  "src/components/casa/Janelas.tsx#JanelaVoto": {
+   "funcionalidades": [
+    "casa.votos"
+   ]
+  },
+  "src/components/casa/MontarCasa.tsx#MontarCasa": {
+   "funcionalidades": [
+    "casa.montar"
+   ]
+  },
+  "src/components/dinheiro/MontarMes.tsx#MontarMes": {
+   "funcionalidades": [
+    "dinheiro.montarmes"
+   ]
+  },
+  "src/components/rotina/MontarRotina.tsx#MontarRotina": {
+   "funcionalidades": [
+    "rotina.montar"
+   ]
+  },
+  "src/app/(abas)/eu/ajuda.tsx#Pagina": {
+   "justificativa": "Corpo da rota; a rota está no catálogo",
+   "funcionalidadesDaRota": [
+    "perfil.ajuda"
+   ]
+  },
+  "src/app/(abas)/eu/ajustes/avisos.tsx#Pagina": {
+   "justificativa": "Corpo da rota; a rota está no catálogo",
+   "funcionalidadesDaRota": [
+    "notificacoes"
+   ]
+  },
+  "src/app/(abas)/eu/ajustes/index.tsx#Pagina": {
+   "justificativa": "Corpo da rota; a rota está no catálogo",
+   "funcionalidadesDaRota": [
+    "perfil.ajustes"
+   ]
+  },
+  "src/app/(abas)/eu/ajustes/pausa.tsx#Pagina": {
+   "justificativa": "Corpo da rota; a rota está no catálogo",
+   "funcionalidadesDaRota": [
+    "perfil.pausa"
+   ]
+  },
+  "src/app/(abas)/eu/aparencia.tsx#Pagina": {
+   "justificativa": "Corpo da rota; a rota está no catálogo",
+   "funcionalidadesDaRota": [
+    "personalizacao.aparencia"
+   ]
+  },
+  "src/app/(abas)/eu/casas.tsx#Pagina": {
+   "justificativa": "Corpo da rota; a rota está no catálogo",
+   "funcionalidadesDaRota": [
+    "casa.trocar"
+   ]
+  },
+  "src/app/(abas)/eu/mensagens.tsx#Pagina": {
+   "justificativa": "Corpo da rota; a rota está no catálogo",
+   "funcionalidadesDaRota": [
+    "perfil.ajuda"
+   ]
+  },
+  "src/app/(abas)/eu/moedas.tsx#Pagina": {
+   "justificativa": "Corpo da rota; a rota está no catálogo",
+   "funcionalidadesDaRota": [
+    "gamificacao.moedas"
+   ]
+  },
+  "src/app/(abas)/eu/novidades.tsx#Pagina": {
+   "justificativa": "Corpo da rota; a rota está no catálogo",
+   "funcionalidadesDaRota": [
+    "perfil.ajuda"
+   ]
+  },
+  "src/app/(abas)/eu/perfil/bordas.tsx#Pagina": {
+   "justificativa": "Corpo da rota; a rota está no catálogo",
+   "funcionalidadesDaRota": [
+    "gamificacao.bordas"
+   ]
+  },
+  "src/app/(abas)/eu/perfil/index.tsx#Pagina": {
+   "justificativa": "Corpo da rota; a rota está no catálogo",
+   "funcionalidadesDaRota": [
+    "perfil"
+   ]
+  },
+  "src/app/(abas)/eu/perfil/titulo.tsx#Pagina": {
+   "justificativa": "Corpo da rota; a rota está no catálogo",
+   "funcionalidadesDaRota": [
+    "gamificacao.bordas"
+   ]
+  },
+  "src/app/(abas)/eu/personalizar/index.tsx#Pagina": {
+   "justificativa": "Corpo da rota; a rota está no catálogo",
+   "funcionalidadesDaRota": [
+    "personalizacao"
+   ]
+  },
+  "src/app/(abas)/eu/plus.tsx#Pagina": {
+   "justificativa": "Corpo da rota; a rota está no catálogo",
+   "funcionalidadesDaRota": [
+    "plus"
+   ]
+  },
+  "src/app/(abas)/eu/recompensas.tsx#Pagina": {
+   "justificativa": "Corpo da rota; a rota está no catálogo",
+   "funcionalidadesDaRota": [
+    "gamificacao.moedas"
+   ]
+  },
+  "src/app/(abas)/dinheiro/bolsos.tsx#PaginaBolsos": {
+   "funcionalidades": [
+    "dinheiro.bolsos"
+   ]
+  },
+  "src/components/eu/Perfil.tsx#PaginaBordas": {
+   "funcionalidades": [
+    "gamificacao.bordas"
+   ]
+  },
+  "src/components/compras/UmaCompra.tsx#PaginaCompra": {
+   "funcionalidades": [
+    "compras.historico"
+   ]
+  },
+  "src/components/casa/Liga.tsx#PaginaDaLiga": {
+   "funcionalidades": [
+    "gamificacao.liga"
+   ]
+  },
+  "src/components/casa/Notas.tsx#PaginaDaNota": {
+   "funcionalidades": [
+    "notas"
+   ]
+  },
+  "src/components/dinheiro/Dividir.tsx#PaginaDividir": {
+   "funcionalidades": [
+    "dinheiro.contas.dividir"
+   ]
+  },
+  "src/components/dinheiro/Dividir.tsx#PaginaDividirGasto": {
+   "funcionalidades": [
+    "dinheiro.contas.dividir"
+   ]
+  },
+  "src/components/casa/Filmes.tsx#PaginaDoFilme": {
+   "funcionalidades": [
+    "filmes"
+   ]
+  },
+  "src/components/casa/Filmes.tsx#PaginaFilmes": {
+   "funcionalidades": [
+    "filmes"
+   ]
+  },
+  "src/app/(abas)/dinheiro/gastos.tsx#PaginaGastos": {
+   "funcionalidades": [
+    "dinheiro.gastos"
+   ]
+  },
+  "src/components/compras/MercadoDaCasa.tsx#PaginaMercadoDaCasa": {
+   "funcionalidades": [
+    "compras.precos"
+   ]
+  },
+  "src/components/casa/Morador.tsx#PaginaMorador": {
+   "funcionalidades": [
+    "casa.moradores"
+   ]
+  },
+  "src/components/casa/Moradores.tsx#PaginaMoradores": {
+   "funcionalidades": [
+    "casa.moradores"
+   ]
+  },
+  "src/components/casa/Mural.tsx#PaginaMural": {
+   "funcionalidades": [
+    "casa.mural"
+   ]
+  },
+  "src/components/casa/NaCasa.tsx#PaginaNaCasa": {
+   "funcionalidades": [
+    "casa.nacasa"
+   ]
+  },
+  "src/components/casa/Notas.tsx#PaginaNotas": {
+   "funcionalidades": [
+    "notas"
+   ]
+  },
+  "src/components/eu/Perfil.tsx#PaginaPerfil": {
+   "funcionalidades": [
+    "perfil"
+   ]
+  },
+  "src/components/casa/Pontos.tsx#PaginaPontos": {
+   "funcionalidades": [
+    "gamificacao"
+   ]
+  },
+  "src/components/compras/Produto.tsx#PaginaProduto": {
+   "funcionalidades": [
+    "compras.precos"
+   ]
+  },
+  "src/components/casa/QuemFez.tsx#PaginaQuemFez": {
+   "funcionalidades": [
+    "casa.quemfez"
+   ]
+  },
+  "src/app/(abas)/rotina.tsx#PaginaRotina": {
+   "funcionalidades": [
+    "rotina"
+   ]
+  },
+  "src/app/(abas)/eu/semana.tsx#PaginaSemana": {
+   "funcionalidades": [
+    "habitos.semana"
+   ]
+  },
+  "src/components/eu/Perfil.tsx#PaginaTitulo": {
+   "funcionalidades": [
+    "gamificacao.bordas"
+   ]
+  }
+ },
+ "tabelas": {
+  "admin_log": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "agenda_feeds": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "announcement_views": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "announcements": {
+   "usadoPor": [
+    "src/dados/equipe.ts#useEquipe",
+    "src/dados/equipe.ts#useEquipe.reler"
+   ],
+   "soPeloModulo": true
+  },
+  "app_admins": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "app_config": {
+   "usadoPor": [
+    "src/dados/partes.ts#lerPerfil"
+   ],
+   "soPeloModulo": true
+  },
+  "bill_payments": {
+   "funcionalidades": [
+    "dinheiro",
+    "dinheiro.bolsos",
+    "dinheiro.contas",
+    "dinheiro.contas.atrasadas",
+    "dinheiro.contas.dividir",
+    "dinheiro.contas.pagar",
+    "dinheiro.contas.repetir",
+    "dinheiro.gastos",
+    "dinheiro.guardar",
+    "dinheiro.mercado",
+    "dinheiro.plano",
+    "dinheiro.renda",
+    "sync",
+    "tarefas.concluir"
+   ]
+  },
+  "bill_shares": {
+   "funcionalidades": [
+    "dinheiro",
+    "dinheiro.bolsos",
+    "dinheiro.contas",
+    "dinheiro.contas.atrasadas",
+    "dinheiro.contas.dividir",
+    "dinheiro.contas.pagar",
+    "dinheiro.contas.repetir",
+    "dinheiro.gastos",
+    "dinheiro.guardar",
+    "dinheiro.mercado",
+    "dinheiro.plano",
+    "dinheiro.renda"
+   ]
+  },
+  "bills": {
+   "funcionalidades": [
+    "dinheiro",
+    "dinheiro.bolsos",
+    "dinheiro.contas",
+    "dinheiro.contas.atrasadas",
+    "dinheiro.contas.dividir",
+    "dinheiro.contas.pagar",
+    "dinheiro.contas.repetir",
+    "dinheiro.gastos",
+    "dinheiro.guardar",
+    "dinheiro.mercado",
+    "dinheiro.plano",
+    "dinheiro.renda",
+    "sync",
+    "tarefas.concluir"
+   ]
+  },
+  "car_items": {
+   "funcionalidades": [
+    "carro",
+    "carro.abastecer",
+    "carro.cadastrar",
+    "carro.gastos",
+    "carro.km",
+    "dinheiro",
+    "dinheiro.bolsos",
+    "dinheiro.contas",
+    "dinheiro.contas.atrasadas",
+    "dinheiro.contas.dividir",
+    "dinheiro.contas.pagar",
+    "dinheiro.contas.repetir",
+    "dinheiro.gastos",
+    "dinheiro.guardar",
+    "dinheiro.mercado",
+    "dinheiro.plano",
+    "dinheiro.renda"
+   ]
+  },
+  "cars": {
+   "funcionalidades": [
+    "carro",
+    "carro.abastecer",
+    "carro.cadastrar",
+    "carro.gastos",
+    "carro.km"
+   ]
+  },
+  "client_errors": {
+   "usadoPor": [
+    "src/dados/uso.ts#registrarErro"
+   ],
+   "soPeloModulo": true
+  },
+  "coin_catalog": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "coin_ledger": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "coin_redemptions": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "completions": {
+   "usadoPor": [
+    "src/dados/partes.ts#PARTES"
+   ],
+   "soPeloModulo": true
+  },
+  "duo_missions": {
+   "usadoPor": [
+    "src/dados/partes.ts#PARTES"
+   ],
+   "soPeloModulo": true
+  },
+  "events": {
+   "funcionalidades": [
+    "agenda",
+    "sync",
+    "tarefas.concluir"
+   ]
+  },
+  "expenses": {
+   "funcionalidades": [
+    "compras.codigodebarras",
+    "compras.finalizar",
+    "compras.lista.anotar",
+    "compras.lista.emcasa",
+    "compras.lista.frequentes",
+    "compras.lista.item",
+    "compras.lista.juntar",
+    "compras.lista.repetir",
+    "compras.mercado",
+    "compras.mercado.preco",
+    "compras.outras",
+    "compras.precos",
+    "compras.registrar",
+    "dinheiro",
+    "dinheiro.bolsos",
+    "dinheiro.contas",
+    "dinheiro.contas.atrasadas",
+    "dinheiro.contas.dividir",
+    "dinheiro.contas.pagar",
+    "dinheiro.contas.repetir",
+    "dinheiro.gastos",
+    "dinheiro.guardar",
+    "dinheiro.mercado",
+    "dinheiro.plano",
+    "dinheiro.renda",
+    "sync",
+    "tarefas.concluir"
+   ]
+  },
+  "feedback": {
+   "usadoPor": [
+    "src/dados/equipe.ts#mandarSugestao",
+    "src/dados/equipe.ts#useEquipe",
+    "src/dados/equipe.ts#useEquipe.reler"
+   ],
+   "soPeloModulo": true
+  },
+  "fuel_logs": {
+   "funcionalidades": [
+    "carro",
+    "carro.abastecer",
+    "carro.cadastrar",
+    "carro.gastos",
+    "carro.km",
+    "sync",
+    "tarefas.concluir"
+   ]
+  },
+  "goal_entries": {
+   "funcionalidades": [
+    "dinheiro",
+    "dinheiro.bolsos",
+    "dinheiro.contas",
+    "dinheiro.contas.atrasadas",
+    "dinheiro.contas.dividir",
+    "dinheiro.contas.pagar",
+    "dinheiro.contas.repetir",
+    "dinheiro.gastos",
+    "dinheiro.guardar",
+    "dinheiro.mercado",
+    "dinheiro.plano",
+    "dinheiro.renda",
+    "habitos",
+    "habitos.criar",
+    "habitos.pausar",
+    "habitos.registrar",
+    "habitos.semana",
+    "habitos.treino",
+    "sync",
+    "tarefas.concluir"
+   ]
+  },
+  "goals": {
+   "funcionalidades": [
+    "compras.codigodebarras",
+    "compras.finalizar",
+    "compras.lista.anotar",
+    "compras.lista.emcasa",
+    "compras.lista.frequentes",
+    "compras.lista.item",
+    "compras.lista.juntar",
+    "compras.lista.repetir",
+    "compras.mercado",
+    "compras.mercado.preco",
+    "compras.outras",
+    "compras.precos",
+    "compras.registrar",
+    "dinheiro",
+    "dinheiro.bolsos",
+    "dinheiro.contas",
+    "dinheiro.contas.atrasadas",
+    "dinheiro.contas.dividir",
+    "dinheiro.contas.pagar",
+    "dinheiro.contas.repetir",
+    "dinheiro.gastos",
+    "dinheiro.guardar",
+    "dinheiro.mercado",
+    "dinheiro.plano",
+    "dinheiro.renda",
+    "habitos",
+    "habitos.criar",
+    "habitos.pausar",
+    "habitos.registrar",
+    "habitos.semana",
+    "habitos.treino"
+   ]
+  },
+  "house_contribs": {
+   "funcionalidades": [
+    "dinheiro",
+    "dinheiro.bolsos",
+    "dinheiro.contas",
+    "dinheiro.contas.atrasadas",
+    "dinheiro.contas.dividir",
+    "dinheiro.contas.pagar",
+    "dinheiro.contas.repetir",
+    "dinheiro.gastos",
+    "dinheiro.guardar",
+    "dinheiro.mercado",
+    "dinheiro.plano",
+    "dinheiro.renda"
+   ]
+  },
+  "house_posts": {
+   "funcionalidades": [
+    "casa.mural"
+   ]
+  },
+  "house_rewards": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "house_seasons": {
+   "funcionalidades": [
+    "gamificacao.liga"
+   ]
+  },
+  "house_trophies": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "house_unlocks": {
+   "usadoPor": [
+    "src/dados/editarCasa.ts#useLiberados"
+   ],
+   "soPeloModulo": true
+  },
+  "house_video_days": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "house_video_rounds": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "house_votes": {
+   "usadoPor": [
+    "src/dados/partes.ts#PARTES"
+   ],
+   "soPeloModulo": true
+  },
+  "house_weeks": {
+   "funcionalidades": [
+    "P-CASA-COMODOS",
+    "casa",
+    "casa.comodos",
+    "casa.faxina",
+    "casa.votos"
+   ]
+  },
+  "households": {
+   "funcionalidades": [
+    "P-CASA-COMODOS",
+    "casa",
+    "casa.comodos",
+    "casa.editar",
+    "casa.faxina",
+    "casa.mural",
+    "casa.votos",
+    "dinheiro",
+    "dinheiro.bolsos",
+    "dinheiro.contas",
+    "dinheiro.contas.atrasadas",
+    "dinheiro.contas.dividir",
+    "dinheiro.contas.pagar",
+    "dinheiro.contas.repetir",
+    "dinheiro.gastos",
+    "dinheiro.guardar",
+    "dinheiro.mercado",
+    "dinheiro.plano",
+    "dinheiro.renda",
+    "onboarding"
+   ]
+  },
+  "income_extras": {
+   "funcionalidades": [
+    "dinheiro",
+    "dinheiro.bolsos",
+    "dinheiro.contas",
+    "dinheiro.contas.atrasadas",
+    "dinheiro.contas.dividir",
+    "dinheiro.contas.pagar",
+    "dinheiro.contas.repetir",
+    "dinheiro.gastos",
+    "dinheiro.guardar",
+    "dinheiro.mercado",
+    "dinheiro.plano",
+    "dinheiro.renda"
+   ]
+  },
+  "incomes": {
+   "funcionalidades": [
+    "dinheiro",
+    "dinheiro.bolsos",
+    "dinheiro.contas",
+    "dinheiro.contas.atrasadas",
+    "dinheiro.contas.dividir",
+    "dinheiro.contas.pagar",
+    "dinheiro.contas.repetir",
+    "dinheiro.gastos",
+    "dinheiro.guardar",
+    "dinheiro.mercado",
+    "dinheiro.plano",
+    "dinheiro.renda"
+   ]
+  },
+  "join_attempts": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "league_groups": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "members": {
+   "funcionalidades": [
+    "P-PARTES",
+    "P-PAUSA",
+    "P-PERFIL-VISUAL",
+    "auth",
+    "dinheiro",
+    "dinheiro.bolsos",
+    "dinheiro.contas",
+    "dinheiro.contas.atrasadas",
+    "dinheiro.contas.dividir",
+    "dinheiro.contas.pagar",
+    "dinheiro.contas.repetir",
+    "dinheiro.gastos",
+    "dinheiro.guardar",
+    "dinheiro.mercado",
+    "dinheiro.plano",
+    "dinheiro.renda",
+    "hoje.primeirospassos",
+    "perfil.pausa",
+    "personalizacao.partes",
+    "plus.limites"
+   ]
+  },
+  "movie_people": {
+   "funcionalidades": [
+    "filmes"
+   ]
+  },
+  "movies": {
+   "funcionalidades": [
+    "filmes"
+   ]
+  },
+  "nfce_falhas": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "notes": {
+   "funcionalidades": [
+    "notas",
+    "sync",
+    "tarefas.concluir"
+   ]
+  },
+  "person_groups": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "person_leagues": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "person_trophies": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "pockets": {
+   "funcionalidades": [
+    "dinheiro.bolsos"
+   ]
+  },
+  "precos_nota": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "purchase_items": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "purchases": {
+   "funcionalidades": [
+    "compras.codigodebarras",
+    "compras.finalizar",
+    "compras.lista.anotar",
+    "compras.lista.emcasa",
+    "compras.lista.frequentes",
+    "compras.lista.item",
+    "compras.lista.juntar",
+    "compras.lista.repetir",
+    "compras.mercado",
+    "compras.mercado.preco",
+    "compras.outras",
+    "compras.precos",
+    "compras.registrar",
+    "dinheiro",
+    "dinheiro.bolsos",
+    "dinheiro.contas",
+    "dinheiro.contas.atrasadas",
+    "dinheiro.contas.dividir",
+    "dinheiro.contas.pagar",
+    "dinheiro.contas.repetir",
+    "dinheiro.gastos",
+    "dinheiro.guardar",
+    "dinheiro.mercado",
+    "dinheiro.plano",
+    "dinheiro.renda"
+   ]
+  },
+  "push_log": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "push_queue": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "push_subscriptions": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "reward_claims": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "settlements": {
+   "funcionalidades": [
+    "dinheiro",
+    "dinheiro.bolsos",
+    "dinheiro.contas",
+    "dinheiro.contas.atrasadas",
+    "dinheiro.contas.dividir",
+    "dinheiro.contas.pagar",
+    "dinheiro.contas.repetir",
+    "dinheiro.gastos",
+    "dinheiro.guardar",
+    "dinheiro.mercado",
+    "dinheiro.plano",
+    "dinheiro.renda"
+   ]
+  },
+  "shop_aisles": {
+   "funcionalidades": [
+    "compras.codigodebarras",
+    "compras.finalizar",
+    "compras.lista.anotar",
+    "compras.lista.emcasa",
+    "compras.lista.frequentes",
+    "compras.lista.item",
+    "compras.lista.juntar",
+    "compras.lista.repetir",
+    "compras.mercado",
+    "compras.mercado.preco",
+    "compras.outras",
+    "compras.precos",
+    "compras.registrar"
+   ]
+  },
+  "shop_eans": {
+   "funcionalidades": [
+    "compras.codigodebarras",
+    "compras.finalizar",
+    "compras.lista.anotar",
+    "compras.lista.emcasa",
+    "compras.lista.frequentes",
+    "compras.lista.item",
+    "compras.lista.juntar",
+    "compras.lista.repetir",
+    "compras.mercado",
+    "compras.mercado.preco",
+    "compras.outras",
+    "compras.precos",
+    "compras.registrar"
+   ]
+  },
+  "shop_others": {
+   "funcionalidades": [
+    "compras.codigodebarras",
+    "compras.finalizar",
+    "compras.lista.anotar",
+    "compras.lista.emcasa",
+    "compras.lista.frequentes",
+    "compras.lista.item",
+    "compras.lista.juntar",
+    "compras.lista.repetir",
+    "compras.mercado",
+    "compras.mercado.preco",
+    "compras.outras",
+    "compras.precos",
+    "compras.registrar"
+   ]
+  },
+  "shopping_items": {
+   "funcionalidades": [
+    "compras.codigodebarras",
+    "compras.finalizar",
+    "compras.lista.anotar",
+    "compras.lista.emcasa",
+    "compras.lista.frequentes",
+    "compras.lista.item",
+    "compras.lista.juntar",
+    "compras.lista.repetir",
+    "compras.mercado",
+    "compras.mercado.preco",
+    "compras.outras",
+    "compras.precos",
+    "compras.registrar",
+    "sync",
+    "tarefas.concluir"
+   ]
+  },
+  "shopping_templates": {
+   "funcionalidades": [
+    "compras.codigodebarras",
+    "compras.finalizar",
+    "compras.lista.anotar",
+    "compras.lista.emcasa",
+    "compras.lista.frequentes",
+    "compras.lista.item",
+    "compras.lista.juntar",
+    "compras.lista.repetir",
+    "compras.mercado",
+    "compras.mercado.preco",
+    "compras.outras",
+    "compras.precos",
+    "compras.registrar"
+   ]
+  },
+  "store_events": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "store_prices": {
+   "funcionalidades": [
+    "compras.codigodebarras",
+    "compras.finalizar",
+    "compras.lista.anotar",
+    "compras.lista.emcasa",
+    "compras.lista.frequentes",
+    "compras.lista.item",
+    "compras.lista.juntar",
+    "compras.lista.repetir",
+    "compras.mercado",
+    "compras.mercado.preco",
+    "compras.outras",
+    "compras.precos",
+    "compras.registrar"
+   ]
+  },
+  "support_codes": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "task_votes": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "tasks": {
+   "funcionalidades": [
+    "P-CASA-COMODOS",
+    "casa",
+    "casa.comodos",
+    "casa.faxina",
+    "casa.votos",
+    "habitos",
+    "habitos.agenda",
+    "habitos.criar",
+    "habitos.pausar",
+    "habitos.registrar",
+    "habitos.semana",
+    "habitos.treino",
+    "notas",
+    "remedios",
+    "remedios.parar",
+    "sync",
+    "tarefas",
+    "tarefas.adiar",
+    "tarefas.concluir",
+    "tarefas.criar",
+    "tarefas.passos"
+   ]
+  },
+  "templates": {
+   "funcionalidades": [
+    "tarefas",
+    "tarefas.adiar",
+    "tarefas.criar",
+    "tarefas.passos"
+   ]
+  },
+  "timed_alerts": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "usage_daily": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "usage_events": {
+   "usadoPor": [
+    "src/dados/uso.ts#enviarUso"
+   ],
+   "soPeloModulo": true
+  },
+  "user_gifts": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "user_origins": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "user_plans": {
+   "usadoPor": [
+    "src/dados/partes.ts#lerPerfil"
+   ],
+   "soPeloModulo": true
+  },
+  "user_state": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "week_checks": {
+   "funcionalidades": [
+    "habitos",
+    "habitos.criar",
+    "habitos.pausar",
+    "habitos.registrar",
+    "habitos.semana",
+    "habitos.treino"
+   ]
+  },
+  "write_quota": {
+   "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  }
+ },
+ "funcoesDoBanco": {
+  "add_repeat_items": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "add_repeat_others": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_canal": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_edit_announcement": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_engagement": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_errors": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_feedback": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_feedback_email": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_feedback_reply": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_feedback_resolve": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_growth": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_h3": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_households": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_inbox": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_k3": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_message": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_overview": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_people": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_retention": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_set_config": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_set_user_plan": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_stats": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_support": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_support_plan": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_surface": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_surfaces": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_test_gift": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_test_stage": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_user_plans": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "admin_votes": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "advance_market_days": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "agenda_link": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "approve_completion": {
+   "funcionalidades": [
+    "gamificacao"
+   ]
+  },
+  "assign_groups": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "build_league_groups": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "cancel_support_code": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "cancel_vote": {
+   "funcionalidades": [
+    "P-CASA-COMODOS",
+    "casa",
+    "casa.comodos",
+    "casa.faxina",
+    "casa.votos"
+   ]
+  },
+  "cast_vote": {
+   "funcionalidades": [
+    "P-CASA-COMODOS",
+    "casa",
+    "casa.comodos",
+    "casa.faxina",
+    "casa.votos"
+   ]
+  },
+  "claim_reward": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "close_house_month": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "close_house_week": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "close_person_week": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "coin_admin_codes": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "coin_admin_list": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "coin_admin_save": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "coin_redeem": {
+   "funcionalidades": [
+    "gamificacao.moedas"
+   ]
+  },
+  "coin_set_goal": {
+   "funcionalidades": [
+    "gamificacao.moedas"
+   ]
+  },
+  "coin_state": {
+   "funcionalidades": [
+    "gamificacao.moedas"
+   ]
+  },
+  "complete_task": {
+   "funcionalidades": [
+    "sync",
+    "tarefas.concluir"
+   ]
+  },
+  "create_household": {
+   "funcionalidades": [
+    "onboarding"
+   ]
+  },
+  "create_support_code": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "decide_claim": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "delete_purchase_item": {
+   "usadoPor": [
+    "src/dados/idas.ts#useIdas",
+    "src/dados/idas.ts#useIdas.tirarItem"
+   ],
+   "soPeloModulo": true
+  },
+  "duo_answer": {
+   "usadoPor": [
+    "src/dados/pontos.ts#useResponderMissao"
+   ],
+   "soPeloModulo": true
+  },
+  "duo_cancel": {
+   "usadoPor": [
+    "src/dados/pontos.ts#useDupla",
+    "src/dados/pontos.ts#useDupla.cancelar",
+    "src/dados/pontos.ts#useDupla.propor"
+   ],
+   "soPeloModulo": true
+  },
+  "duo_claim": {
+   "usadoPor": [
+    "src/dados/pontos.ts#useDupla"
+   ],
+   "soPeloModulo": true
+  },
+  "duo_propose": {
+   "usadoPor": [
+    "src/dados/pontos.ts#useDupla",
+    "src/dados/pontos.ts#useDupla.propor"
+   ],
+   "soPeloModulo": true
+  },
+  "ean_nome": {
+   "funcionalidades": [
+    "compras.codigodebarras",
+    "compras.finalizar",
+    "compras.lista.anotar",
+    "compras.lista.emcasa",
+    "compras.lista.frequentes",
+    "compras.lista.item",
+    "compras.lista.juntar",
+    "compras.lista.repetir",
+    "compras.mercado",
+    "compras.mercado.preco",
+    "compras.outras",
+    "compras.precos",
+    "compras.registrar"
+   ]
+  },
+  "edit_purchase_item": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "ensure_league_group": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "ensure_person_group": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "feedback_seen": {
+   "usadoPor": [
+    "src/dados/equipe.ts#useEquipe",
+    "src/dados/equipe.ts#useEquipe.verRespostas"
+   ],
+   "soPeloModulo": true
+  },
+  "finish_purchase": {
+   "funcionalidades": [
+    "compras.codigodebarras",
+    "compras.finalizar",
+    "compras.lista.anotar",
+    "compras.lista.emcasa",
+    "compras.lista.frequentes",
+    "compras.lista.item",
+    "compras.lista.juntar",
+    "compras.lista.repetir",
+    "compras.mercado",
+    "compras.mercado.preco",
+    "compras.outras",
+    "compras.precos",
+    "compras.registrar"
+   ]
+  },
+  "get_nudges": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "get_orders": {
+   "usadoPor": [
+    "src/dados/boasvindas.ts#aplicar",
+    "src/dados/ordem.ts#carregar",
+    "src/dados/partes.ts#lerPerfil"
+   ],
+   "soPeloModulo": true
+  },
+  "get_prefs": {
+   "funcionalidades": [
+    "P-AVISOS-CATEGORIAS",
+    "P-AVISOS-EXTRAS",
+    "P-COMPARTILHAR-PRECOS",
+    "compras.precos.compartilhar",
+    "notificacoes"
+   ]
+  },
+  "gift_state": {
+   "usadoPor": [
+    "src/dados/partes.ts#lerPerfil"
+   ],
+   "soPeloModulo": true
+  },
+  "gift_video": {
+   "funcionalidades": [
+    "gamificacao.bordas"
+   ]
+  },
+  "global_ranking": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "goal_can_add": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "goal_day_add": {
+   "funcionalidades": [
+    "habitos",
+    "habitos.criar",
+    "habitos.pausar",
+    "habitos.registrar",
+    "habitos.semana",
+    "habitos.treino"
+   ]
+  },
+  "goal_owner": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "goal_visible": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "house_bills_due": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "house_detail": {
+   "usadoPor": [
+    "src/dados/ligaCasa.ts#useCasaDaLiga"
+   ],
+   "soPeloModulo": true
+  },
+  "house_group_size": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "house_group_size_of": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "house_harmony": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "house_parados": {
+   "usadoPor": [
+    "src/dados/partes.ts#lerPerfil"
+   ],
+   "soPeloModulo": true
+  },
+  "house_ranking": {
+   "usadoPor": [
+    "src/dados/pontos.ts#lerRanking"
+   ],
+   "soPeloModulo": true
+  },
+  "house_revs": {
+   "usadoPor": [
+    "src/dados/partes.ts#lerContadores"
+   ],
+   "soPeloModulo": true
+  },
+  "house_rooms_ok": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "house_stats": {
+   "usadoPor": [
+    "src/dados/partes.ts#lerPerfil"
+   ],
+   "soPeloModulo": true
+  },
+  "house_titles_unlocked": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "house_video": {
+   "funcionalidades": [
+    "gamificacao.bordas"
+   ]
+  },
+  "house_video_state": {
+   "funcionalidades": [
+    "gamificacao.bordas"
+   ]
+  },
+  "is_app_admin": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "is_house_admin": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "join_household": {
+   "funcionalidades": [
+    "onboarding"
+   ]
+  },
+  "league_board": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "league_down_n": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "league_marks": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "league_of_pts": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "league_zone_n": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "leave_household": {
+   "funcionalidades": [
+    "casa.trocar"
+   ]
+  },
+  "link_goal_step": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "mark_guide_done": {
+   "funcionalidades": [
+    "hoje.primeirospassos",
+    "onboarding.dicas"
+   ]
+  },
+  "merge_item_titles": {
+   "funcionalidades": [
+    "compras.codigodebarras",
+    "compras.finalizar",
+    "compras.lista.anotar",
+    "compras.lista.emcasa",
+    "compras.lista.frequentes",
+    "compras.lista.item",
+    "compras.lista.juntar",
+    "compras.lista.repetir",
+    "compras.mercado",
+    "compras.mercado.preco",
+    "compras.outras",
+    "compras.precos",
+    "compras.registrar"
+   ]
+  },
+  "money_review": {
+   "funcionalidades": [
+    "dinheiro.revisao"
+   ]
+  },
+  "month_start_sp": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "my_house_titles": {
+   "usadoPor": [
+    "src/dados/editarCasa.ts#useLiberados"
+   ],
+   "soPeloModulo": true
+  },
+  "my_household": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "my_households": {
+   "funcionalidades": [
+    "auth"
+   ]
+  },
+  "my_perm": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "my_support_code": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "new_invite_code": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "next_market_day": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "open_gift": {
+   "funcionalidades": [
+    "P-PARTES",
+    "P-PAUSA",
+    "P-PERFIL-VISUAL",
+    "perfil.pausa",
+    "personalizacao.partes",
+    "plus.limites"
+   ]
+  },
+  "person_group_size": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "person_points": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "person_public": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "person_ranking": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "place_league_group": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "postpone_task": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "precos_regiao": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "prune_usage": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "purchase_recalc": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "push_config": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "push_reach": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "rank_profile": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "refresh_all_harmony": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "remove_app_push": {
+   "funcionalidades": [
+    "notificacoes"
+   ]
+  },
+  "reward_shop": {
+   "usadoPor": [
+    "src/dados/pontos.ts#lerLoja"
+   ],
+   "soPeloModulo": true
+  },
+  "roll_missed_tasks": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "save_app_push": {
+   "usadoPor": [
+    "src/dados/avisos.ts#registrar"
+   ],
+   "soPeloModulo": true
+  },
+  "save_purchase_item": {
+   "usadoPor": [
+    "src/dados/idas.ts#useIdas",
+    "src/dados/idas.ts#useIdas.salvarItem",
+    "src/dados/idas.ts#useIdas.tirarItem"
+   ],
+   "soPeloModulo": true
+  },
+  "save_push_subscription": {
+   "usadoPor": [
+    "src/dados/avisos.ts#gravarInscricao"
+   ],
+   "soPeloModulo": true
+  },
+  "save_reward": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "seen_announcements": {
+   "usadoPor": [
+    "src/dados/equipe.ts#useEquipe",
+    "src/dados/equipe.ts#useEquipe.verNovidades"
+   ],
+   "soPeloModulo": true
+  },
+  "set_away": {
+   "funcionalidades": [
+    "P-PARTES",
+    "P-PAUSA",
+    "P-PERFIL-VISUAL",
+    "perfil.pausa",
+    "personalizacao.partes",
+    "plus.limites"
+   ]
+  },
+  "set_completion_minutes": {
+   "usadoPor": [
+    "src/dados/fila.ts#anotarMinutos"
+   ],
+   "soPeloModulo": true
+  },
+  "set_hide": {
+   "funcionalidades": [
+    "P-PARTES",
+    "P-PAUSA",
+    "P-PERFIL-VISUAL",
+    "perfil.pausa",
+    "personalizacao.partes",
+    "plus.limites"
+   ]
+  },
+  "set_house_fx": {
+   "funcionalidades": [
+    "dinheiro.cotacoes"
+   ]
+  },
+  "set_house_notify": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "set_house_push": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "set_house_tz": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "set_member_access": {
+   "funcionalidades": [
+    "casa.moradores"
+   ]
+  },
+  "set_morning": {
+   "funcionalidades": [
+    "P-AVISOS-CATEGORIAS",
+    "P-AVISOS-EXTRAS",
+    "notificacoes"
+   ]
+  },
+  "set_notify_done": {
+   "funcionalidades": [
+    "P-AVISOS-CATEGORIAS",
+    "P-AVISOS-EXTRAS",
+    "notificacoes"
+   ]
+  },
+  "set_nudges": {
+   "funcionalidades": [
+    "P-AVISOS-CATEGORIAS",
+    "P-AVISOS-EXTRAS",
+    "notificacoes"
+   ]
+  },
+  "set_order": {
+   "funcionalidades": [
+    "P-ORDEM",
+    "personalizacao.ordem"
+   ]
+  },
+  "set_origin": {
+   "usadoPor": [
+    "src/dados/uso.ts#enviarOrigem"
+   ],
+   "soPeloModulo": true
+  },
+  "set_photo": {
+   "funcionalidades": [
+    "perfil"
+   ]
+  },
+  "set_purchase_discount": {
+   "usadoPor": [
+    "src/dados/idas.ts#useIdas",
+    "src/dados/idas.ts#useIdas.excluirCompra",
+    "src/dados/idas.ts#useIdas.mudarDesconto",
+    "src/dados/idas.ts#useIdas.registrarNota"
+   ],
+   "soPeloModulo": true
+  },
+  "set_purchase_item_price": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "set_push_cat": {
+   "funcionalidades": [
+    "P-AVISOS-CATEGORIAS",
+    "P-AVISOS-EXTRAS",
+    "notificacoes"
+   ]
+  },
+  "set_push_prefs": {
+   "funcionalidades": [
+    "P-AVISOS-CATEGORIAS",
+    "P-AVISOS-EXTRAS",
+    "notificacoes"
+   ]
+  },
+  "set_rank_profile": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "set_rank_public": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "set_share_prices": {
+   "funcionalidades": [
+    "P-COMPARTILHAR-PRECOS",
+    "compras.precos.compartilhar"
+   ]
+  },
+  "set_shopping": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "set_tela": {
+   "funcionalidades": [
+    "P-HOJE-BLOCOS",
+    "personalizacao.blocos"
+   ]
+  },
+  "start_vote": {
+   "funcionalidades": [
+    "P-CASA-COMODOS",
+    "casa",
+    "casa.comodos",
+    "casa.faxina",
+    "casa.votos"
+   ]
+  },
+  "streak_state": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "switch_household": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "sync_harmony": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "task_opts_ok": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "tela_ids": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "touch_seen": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "undo_complete": {
+   "funcionalidades": [
+    "sync",
+    "tarefas.concluir"
+   ]
+  },
+  "valid_points": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "vote_task_points": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "week_start_sp": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  }
+ },
+ "arquivos": {
+  "__tests__/agenda-habito.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/ajuda.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/amanha.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/analises-real.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/anotar-habitos.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/anotar.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/apertavel.test.tsx": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/apoio/casa-falsa.tsx": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/apoio/notas.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/apoio/reanimated-nativo.cjs": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/apoio/sentry.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/assinaturas.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/atalhos-casa.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/atalhos.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/avaliar.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/avisos.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/beneficios.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/boasvindas.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/bolinhas.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/bolsos.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/busca.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/cadastrar-carro.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/caminho.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/captcha.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/carro.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/cartaoTarefas.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/casa-pwa.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/casa.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/comodo.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/compras-registrar.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/compras.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/concluir.test.tsx": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/constancia.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/contexto.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/cor-do-habito.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/cotacoes.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/criar-secao.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/cronometro.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/curadoria-hoje.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/dia-escolhido.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/dicas.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/dieta-compra.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/dieta-medida.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/dieta-passos.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/dinheiro-gasto.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/dinheiro-pwa.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/dinheiro-sobra.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/dinheiro.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/editar-casa.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/em-dia.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/energia.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/entrar.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/erros.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/estante.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/estudo-pagina.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/excluir-ligado.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/exportar.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/fila.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/filmes.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/guardar.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/habitos-pwa.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/hoje.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/humor-pagina.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/icone.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/instalar.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/jejum.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/leitorDeCodigos.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/leitura.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/liga-e-anuncios.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/liga-mensal.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/liga-pedido.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/ligacoes.test.tsx": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/linhaDoTempo.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/linhas-casa.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/link.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/loja.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/mascaras.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/metricas-do-assunto.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/moedas.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/montar-casa.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/montar-mes.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/morador.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/notas.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/paginaDaNota.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/paginas-casa.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/paginas-dinheiro.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/parar.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/passo-tempo.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/passo.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/pausa.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/pedidos.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/perfil.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/plano-pwa.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/plano.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/pomodoro.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/pontos-pwa.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/premios.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/previas.test.tsx": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/projetos.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/pwa.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/remedios.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/resumo-hoje.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/revisao.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/rotina.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/rotinaFoco.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/semana-pedido.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/sono-pagina.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/tarefaHabito.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/tarefas.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/telas.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/tokens.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/treino-tarefas.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/treino.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/uso.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/voltar-e-versao.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/widgets.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "plugins/http-da-sefaz.js": {
+   "modulo": "ferramentas",
+   "soPeloModulo": true
+  },
+  "plugins/widgets-abrem-o-app.js": {
+   "modulo": "ferramentas",
+   "soPeloModulo": true
+  },
+  "scripts/config-do-painel.js": {
+   "modulo": "ferramentas",
+   "justificativa": "Ferramenta do repositório"
+  },
+  "scripts/contexto/checar-docs.js": {
+   "modulo": "ferramentas",
+   "justificativa": "Ferramenta do repositório"
+  },
+  "scripts/contexto/contexto.js": {
+   "modulo": "ferramentas",
+   "justificativa": "Ferramenta do repositório"
+  },
+  "scripts/contexto/diagnostico.js": {
+   "modulo": "ferramentas",
+   "justificativa": "Ferramenta do repositório"
+  },
+  "scripts/contexto/gerar-docs.js": {
+   "modulo": "ferramentas",
+   "justificativa": "Ferramenta do repositório"
+  },
+  "scripts/contexto/impacto.js": {
+   "modulo": "ferramentas",
+   "justificativa": "Ferramenta do repositório"
+  },
+  "scripts/contexto/indexar.js": {
+   "modulo": "ferramentas",
+   "justificativa": "Ferramenta do repositório"
+  },
+  "scripts/contexto/lib/analisar.js": {
+   "modulo": "ferramentas",
+   "justificativa": "Ferramenta do repositório"
+  },
+  "scripts/contexto/lib/base.js": {
+   "modulo": "ferramentas",
+   "justificativa": "Ferramenta do repositório"
+  },
+  "scripts/contexto/lib/consulta.js": {
+   "modulo": "ferramentas",
+   "justificativa": "Ferramenta do repositório"
+  },
+  "scripts/contexto/lib/indice.js": {
+   "modulo": "ferramentas",
+   "justificativa": "Ferramenta do repositório"
+  },
+  "scripts/contexto/lib/verificacao.js": {
+   "modulo": "ferramentas",
+   "justificativa": "Ferramenta do repositório"
+  },
+  "scripts/contexto/medir-contexto.js": {
+   "modulo": "ferramentas",
+   "justificativa": "Ferramenta do repositório"
+  },
+  "scripts/contexto/verificar.js": {
+   "modulo": "ferramentas",
+   "justificativa": "Ferramenta do repositório"
+  },
+  "scripts/sourcemaps-sentry.js": {
+   "modulo": "ferramentas",
+   "justificativa": "Ferramenta do repositório"
+  },
+  "src/app/(abas)/_layout.tsx": {
+   "modulo": "shell",
+   "funcionalidades": [
+    "shell"
+   ]
+  },
+  "src/app/(abas)/analises.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.analises"
+   ]
+  },
+  "src/app/(abas)/carro.tsx": {
+   "modulo": "carro",
+   "funcionalidades": [
+    "carro"
+   ]
+  },
+  "src/app/(abas)/casa.tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa"
+   ]
+  },
+  "src/app/(abas)/casa/atividade.tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.nacasa"
+   ]
+  },
+  "src/app/(abas)/casa/filme/[id].tsx": {
+   "modulo": "filmes",
+   "funcionalidades": [
+    "filmes"
+   ]
+  },
+  "src/app/(abas)/casa/filmes.tsx": {
+   "modulo": "filmes",
+   "funcionalidades": [
+    "filmes"
+   ]
+  },
+  "src/app/(abas)/casa/liga.tsx": {
+   "modulo": "gamificacao",
+   "funcionalidades": [
+    "gamificacao.liga"
+   ]
+  },
+  "src/app/(abas)/casa/morador/[id].tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.moradores"
+   ]
+  },
+  "src/app/(abas)/casa/moradores.tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.moradores"
+   ]
+  },
+  "src/app/(abas)/casa/mural.tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.mural"
+   ]
+  },
+  "src/app/(abas)/casa/nota/[id].tsx": {
+   "modulo": "notas",
+   "funcionalidades": [
+    "notas"
+   ]
+  },
+  "src/app/(abas)/casa/notas.tsx": {
+   "modulo": "notas",
+   "funcionalidades": [
+    "notas"
+   ]
+  },
+  "src/app/(abas)/casa/pontos.tsx": {
+   "modulo": "gamificacao",
+   "funcionalidades": [
+    "gamificacao"
+   ]
+  },
+  "src/app/(abas)/casa/quem-fez.tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.quemfez"
+   ]
+  },
+  "src/app/(abas)/comodo/[id].tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.comodos"
+   ]
+  },
+  "src/app/(abas)/compras.tsx": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras",
+    "compras.lista"
+   ]
+  },
+  "src/app/(abas)/compras/compra/[id].tsx": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.historico"
+   ]
+  },
+  "src/app/(abas)/compras/lista/[k].tsx": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.outras"
+   ]
+  },
+  "src/app/(abas)/compras/mercado-da-casa.tsx": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.precos"
+   ]
+  },
+  "src/app/(abas)/compras/produto/[k].tsx": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.precos"
+   ]
+  },
+  "src/app/(abas)/conta/[id].tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.contas"
+   ]
+  },
+  "src/app/(abas)/dinheiro.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro"
+   ]
+  },
+  "src/app/(abas)/dinheiro/bolsos.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.bolsos"
+   ]
+  },
+  "src/app/(abas)/dinheiro/categoria/[k].tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.gastos"
+   ]
+  },
+  "src/app/(abas)/dinheiro/gastos.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.gastos"
+   ]
+  },
+  "src/app/(abas)/dinheiro/objetivo/[id].tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.guardar"
+   ]
+  },
+  "src/app/(abas)/eu.tsx": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos"
+   ]
+  },
+  "src/app/(abas)/eu/ajuda.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "perfil.ajuda"
+   ]
+  },
+  "src/app/(abas)/eu/ajustes/avisos.tsx": {
+   "modulo": "notificacoes",
+   "funcionalidades": [
+    "notificacoes"
+   ]
+  },
+  "src/app/(abas)/eu/ajustes/index.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "perfil.ajustes"
+   ]
+  },
+  "src/app/(abas)/eu/ajustes/pausa.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "perfil.pausa"
+   ]
+  },
+  "src/app/(abas)/eu/aparencia.tsx": {
+   "modulo": "personalizacao",
+   "funcionalidades": [
+    "personalizacao.aparencia"
+   ]
+  },
+  "src/app/(abas)/eu/beneficios.tsx": {
+   "modulo": "gamificacao",
+   "funcionalidades": [
+    "gamificacao.beneficios"
+   ]
+  },
+  "src/app/(abas)/eu/casas.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "casa.trocar"
+   ]
+  },
+  "src/app/(abas)/eu/listas.tsx": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "compras.outras"
+   ]
+  },
+  "src/app/(abas)/eu/mensagens.tsx": {
+   "modulo": "notificacoes",
+   "funcionalidades": [
+    "perfil.ajuda"
+   ]
+  },
+  "src/app/(abas)/eu/moedas.tsx": {
+   "modulo": "gamificacao",
+   "funcionalidades": [
+    "gamificacao.moedas"
+   ]
+  },
+  "src/app/(abas)/eu/novidades.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "perfil.ajuda"
+   ]
+  },
+  "src/app/(abas)/eu/perfil/bordas.tsx": {
+   "modulo": "gamificacao",
+   "funcionalidades": [
+    "gamificacao.bordas"
+   ]
+  },
+  "src/app/(abas)/eu/perfil/index.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "perfil"
+   ]
+  },
+  "src/app/(abas)/eu/perfil/titulo.tsx": {
+   "modulo": "gamificacao",
+   "funcionalidades": [
+    "gamificacao.bordas"
+   ]
+  },
+  "src/app/(abas)/eu/personalizar/[secao].tsx": {
+   "modulo": "personalizacao",
+   "funcionalidades": [
+    "personalizacao"
+   ]
+  },
+  "src/app/(abas)/eu/personalizar/index.tsx": {
+   "modulo": "personalizacao",
+   "funcionalidades": [
+    "personalizacao"
+   ]
+  },
+  "src/app/(abas)/eu/plus.tsx": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus"
+   ]
+  },
+  "src/app/(abas)/eu/recompensas.tsx": {
+   "modulo": "gamificacao",
+   "funcionalidades": [
+    "gamificacao.moedas"
+   ]
+  },
+  "src/app/(abas)/eu/rotina/index.tsx": {
+   "modulo": "rotina",
+   "funcionalidades": [
+    "rotina"
+   ]
+  },
+  "src/app/(abas)/eu/semana.tsx": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.semana"
+   ]
+  },
+  "src/app/(abas)/habito/[id]/[ex].tsx": {
+   "modulo": "habitos.treino",
+   "funcionalidades": [
+    "habitos.treino"
+   ]
+  },
+  "src/app/(abas)/habito/[id]/corrida/[dia].tsx": {
+   "modulo": "habitos.corrida",
+   "funcionalidades": [
+    "habitos.corrida"
+   ]
+  },
+  "src/app/(abas)/habito/[id]/index.tsx": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.dieta",
+    "habitos.pagina"
+   ]
+  },
+  "src/app/(abas)/habito/[id]/livro/[livro].tsx": {
+   "modulo": "habitos.leitura",
+   "funcionalidades": [
+    "habitos.leitura"
+   ]
+  },
+  "src/app/(abas)/habito/[id]/materia/[sid].tsx": {
+   "modulo": "habitos.estudo",
+   "funcionalidades": [
+    "habitos.estudo"
+   ]
+  },
+  "src/app/(abas)/historico.tsx": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.historico"
+   ]
+  },
+  "src/app/(abas)/hoje/editar.tsx": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "hoje.editar"
+   ]
+  },
+  "src/app/(abas)/index.tsx": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "hoje"
+   ]
+  },
+  "src/app/(abas)/mercado.tsx": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.finalizar",
+    "compras.mercado"
+   ]
+  },
+  "src/app/(abas)/metas.tsx": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "rotina"
+   ]
+  },
+  "src/app/(abas)/nota/[id].tsx": {
+   "modulo": "notas",
+   "funcionalidades": [
+    "notas"
+   ]
+  },
+  "src/app/(abas)/notas.tsx": {
+   "modulo": "notas",
+   "funcionalidades": [
+    "notas"
+   ]
+  },
+  "src/app/(abas)/plano.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.plano"
+   ]
+  },
+  "src/app/(abas)/projeto/[id].tsx": {
+   "modulo": "projetos",
+   "funcionalidades": [
+    "projetos"
+   ]
+  },
+  "src/app/(abas)/rotina.tsx": {
+   "modulo": "rotina",
+   "funcionalidades": [
+    "rotina"
+   ]
+  },
+  "src/app/(abas)/rotina/[tipo].tsx": {
+   "modulo": "rotina",
+   "funcionalidades": [
+    "rotina"
+   ]
+  },
+  "src/app/(abas)/tarefas.tsx": {
+   "modulo": "tarefas",
+   "funcionalidades": [
+    "tarefas"
+   ]
+  },
+  "src/app/(abas)/voce.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "perfil"
+   ]
+  },
+  "src/app/_layout.tsx": {
+   "modulo": "shell",
+   "funcionalidades": [
+    "shell"
+   ]
+  },
+  "src/app/casas.tsx": {
+   "modulo": "auth",
+   "funcionalidades": [
+    "casa.trocar"
+   ]
+  },
+  "src/app/entrar.tsx": {
+   "modulo": "auth",
+   "funcionalidades": [
+    "auth"
+   ]
+  },
+  "src/components/Anuncio.tsx": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus.anuncios"
+   ]
+  },
+  "src/components/AnuncioNativo.tsx": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus.anuncios"
+   ]
+  },
+  "src/components/AnuncioNativo.web.tsx": {
+   "modulo": "plus",
+   "soPeloModulo": true
+  },
+  "src/components/Avatar.tsx": {
+   "modulo": "perfil",
+   "soPeloModulo": true
+  },
+  "src/components/Captcha.tsx": {
+   "modulo": "auth",
+   "funcionalidades": [
+    "auth"
+   ]
+  },
+  "src/components/Captcha.web.tsx": {
+   "modulo": "auth",
+   "soPeloModulo": true
+  },
+  "src/components/Criar.tsx": {
+   "modulo": "busca",
+   "funcionalidades": [
+    "busca"
+   ]
+  },
+  "src/components/CriarJanela.tsx": {
+   "modulo": "busca",
+   "funcionalidades": [
+    "busca"
+   ]
+  },
+  "src/components/EscolherPaleta.tsx": {
+   "modulo": "personalizacao",
+   "funcionalidades": [
+    "P-APARENCIA-COR",
+    "personalizacao.aparencia"
+   ]
+  },
+  "src/components/IconeProduto.tsx": {
+   "modulo": "compras",
+   "soPeloModulo": true
+  },
+  "src/components/Logo.tsx": {
+   "modulo": "shell",
+   "soPeloModulo": true
+  },
+  "src/components/MenuBrilho.tsx": {
+   "modulo": "shell",
+   "funcionalidades": [
+    "shell"
+   ]
+  },
+  "src/components/SeloRede.tsx": {
+   "modulo": "sync",
+   "funcionalidades": [
+    "sync"
+   ]
+  },
+  "src/components/Sino.tsx": {
+   "modulo": "notificacoes",
+   "funcionalidades": [
+    "notificacoes"
+   ]
+  },
+  "src/components/SinoCtx.ts": {
+   "modulo": "notificacoes",
+   "soPeloModulo": true
+  },
+  "src/components/VoceTopo.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "perfil"
+   ]
+  },
+  "src/components/bordas/Borda.tsx": {
+   "modulo": "gamificacao",
+   "funcionalidades": [
+    "gamificacao.bordas"
+   ]
+  },
+  "src/components/bordas/arte.ts": {
+   "modulo": "gamificacao",
+   "soPeloModulo": true
+  },
+  "src/components/bordas/casa.ts": {
+   "modulo": "gamificacao",
+   "soPeloModulo": true
+  },
+  "src/components/captcha-comum.ts": {
+   "modulo": "auth",
+   "soPeloModulo": true
+  },
+  "src/components/casa/AtalhosDaCasa.tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "P-ATALHOS-CASA",
+    "casa"
+   ]
+  },
+  "src/components/casa/AvatarCasa.tsx": {
+   "modulo": "casa",
+   "soPeloModulo": true
+  },
+  "src/components/casa/CapaDaSemana.tsx": {
+   "modulo": "casa",
+   "soPeloModulo": true
+  },
+  "src/components/casa/CartaoDaCasa.tsx": {
+   "modulo": "casa",
+   "soPeloModulo": true
+  },
+  "src/components/casa/ConvidarAgora.tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.convidar"
+   ]
+  },
+  "src/components/casa/EditarCasa.tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "P-CASA-VISUAL",
+    "casa.editar"
+   ]
+  },
+  "src/components/casa/Escudo.tsx": {
+   "modulo": "gamificacao",
+   "funcionalidades": [
+    "gamificacao.liga"
+   ]
+  },
+  "src/components/casa/Filmes.tsx": {
+   "modulo": "filmes",
+   "funcionalidades": [
+    "filmes"
+   ]
+  },
+  "src/components/casa/IconeComodo.tsx": {
+   "modulo": "casa",
+   "soPeloModulo": true
+  },
+  "src/components/casa/Janelas.tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "P-CASA-META",
+    "casa.comodos",
+    "casa.faxina",
+    "casa.votos",
+    "gamificacao"
+   ]
+  },
+  "src/components/casa/Liga.tsx": {
+   "modulo": "gamificacao",
+   "funcionalidades": [
+    "gamificacao.liga"
+   ]
+  },
+  "src/components/casa/Mais.tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "P-ATALHOS-CASA"
+   ]
+  },
+  "src/components/casa/MontarCasa.tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.montar"
+   ]
+  },
+  "src/components/casa/Morador.tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.moradores"
+   ]
+  },
+  "src/components/casa/Moradores.tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.moradores"
+   ]
+  },
+  "src/components/casa/Mural.tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.mural"
+   ]
+  },
+  "src/components/casa/NaCasa.tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.nacasa"
+   ]
+  },
+  "src/components/casa/Notas.tsx": {
+   "modulo": "notas",
+   "funcionalidades": [
+    "notas"
+   ]
+  },
+  "src/components/casa/Parado.tsx": {
+   "modulo": "casa",
+   "soPeloModulo": true
+  },
+  "src/components/casa/Pedido.tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "hoje.pedidos"
+   ]
+  },
+  "src/components/casa/Pontos.tsx": {
+   "modulo": "gamificacao",
+   "funcionalidades": [
+    "gamificacao"
+   ]
+  },
+  "src/components/casa/Quando.tsx": {
+   "modulo": "casa",
+   "soPeloModulo": true
+  },
+  "src/components/casa/QuemFez.tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.quemfez"
+   ]
+  },
+  "src/components/casa/ResultadoDaLiga.tsx": {
+   "modulo": "gamificacao",
+   "funcionalidades": [
+    "gamificacao.liga"
+   ]
+  },
+  "src/components/casa/ResumoDaCasa.tsx": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa"
+   ]
+  },
+  "src/components/compras/CameraLeitora.tsx": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.codigodebarras"
+   ]
+  },
+  "src/components/compras/CameraLeitora.web.tsx": {
+   "modulo": "compras",
+   "soPeloModulo": true
+  },
+  "src/components/compras/CampoAnotar.tsx": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.lista.anotar"
+   ]
+  },
+  "src/components/compras/CodigoDeBarras.tsx": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.codigodebarras"
+   ]
+  },
+  "src/components/compras/EmCasa.tsx": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.lista.emcasa"
+   ]
+  },
+  "src/components/compras/Item.tsx": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.lista.item"
+   ]
+  },
+  "src/components/compras/Mercado.tsx": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.mercado.escolher"
+   ]
+  },
+  "src/components/compras/MercadoDaCasa.tsx": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.precos"
+   ]
+  },
+  "src/components/compras/NotaFiscal.tsx": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.notafiscal"
+   ]
+  },
+  "src/components/compras/NotaNaPagina.tsx": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.notafiscal"
+   ]
+  },
+  "src/components/compras/NotaNaPagina.web.tsx": {
+   "modulo": "compras",
+   "soPeloModulo": true
+  },
+  "src/components/compras/Outras.tsx": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.outras"
+   ]
+  },
+  "src/components/compras/Preco.tsx": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.mercado.preco"
+   ]
+  },
+  "src/components/compras/Produto.tsx": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.precos"
+   ]
+  },
+  "src/components/compras/Registrar.tsx": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.registrar"
+   ]
+  },
+  "src/components/compras/UmaCompra.tsx": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.historico"
+   ]
+  },
+  "src/components/compras/pecas.tsx": {
+   "modulo": "compras",
+   "soPeloModulo": true
+  },
+  "src/components/comum/AtalhosEditaveis.tsx": {
+   "modulo": "personalizacao",
+   "funcionalidades": [
+    "P-ATALHOS-PESSOAL",
+    "personalizacao.atalhos"
+   ]
+  },
+  "src/components/comum/ErroDaTela.tsx": {
+   "modulo": "personalizacao",
+   "funcionalidades": [
+    "shell"
+   ]
+  },
+  "src/components/comum/Personalizar.tsx": {
+   "modulo": "personalizacao",
+   "funcionalidades": [
+    "P-COMPRAS-BLOCOS",
+    "personalizacao",
+    "personalizacao.blocos"
+   ]
+  },
+  "src/components/comum/iconesDosAtalhos.ts": {
+   "modulo": "personalizacao",
+   "soPeloModulo": true
+  },
+  "src/components/dinheiro/Banco.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.conferir"
+   ]
+  },
+  "src/components/dinheiro/Bolso.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.bolsos"
+   ]
+  },
+  "src/components/dinheiro/CadastrarCarro.tsx": {
+   "modulo": "carro",
+   "funcionalidades": [
+    "carro.cadastrar"
+   ]
+  },
+  "src/components/dinheiro/Carro.tsx": {
+   "modulo": "carro",
+   "funcionalidades": [
+    "carro.abastecer",
+    "carro.cadastrar",
+    "carro.gastos",
+    "carro.km",
+    "carro.verba"
+   ]
+  },
+  "src/components/dinheiro/Cotacoes.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.cotacoes"
+   ]
+  },
+  "src/components/dinheiro/Dividir.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.contas.dividir"
+   ]
+  },
+  "src/components/dinheiro/Guardar.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.guardar"
+   ]
+  },
+  "src/components/dinheiro/Janelas.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "carro.gastos",
+    "dinheiro.contas",
+    "dinheiro.contas.dividir",
+    "dinheiro.contas.pagar",
+    "dinheiro.gastos",
+    "dinheiro.renda"
+   ]
+  },
+  "src/components/dinheiro/MontarMes.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.montarmes"
+   ]
+  },
+  "src/components/dinheiro/Paginas.tsx": {
+   "modulo": "dinheiro",
+   "soPeloModulo": true
+  },
+  "src/components/dinheiro/Plano.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.plano"
+   ]
+  },
+  "src/components/dinheiro/Revisao.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.revisao"
+   ]
+  },
+  "src/components/dinheiro/Sobra.tsx": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.resumo"
+   ]
+  },
+  "src/components/dinheiro/iconesDosTipos.ts": {
+   "modulo": "dinheiro",
+   "soPeloModulo": true
+  },
+  "src/components/dinheiro/tipos.ts": {
+   "modulo": "dinheiro",
+   "soPeloModulo": true
+  },
+  "src/components/eu/Ajuda.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "perfil.ajuda"
+   ]
+  },
+  "src/components/eu/Ajustes.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "notificacoes",
+    "perfil.ajustes",
+    "perfil.pausa",
+    "personalizacao.aparencia"
+   ]
+  },
+  "src/components/eu/Alimentos.tsx": {
+   "modulo": "habitos.dieta",
+   "funcionalidades": [
+    "habitos.dieta.alimentos"
+   ]
+  },
+  "src/components/eu/Beneficios.tsx": {
+   "modulo": "gamificacao",
+   "funcionalidades": [
+    "gamificacao.beneficios"
+   ]
+  },
+  "src/components/eu/BoasVindas.tsx": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "onboarding"
+   ]
+  },
+  "src/components/eu/Calendario.tsx": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.pagina"
+   ]
+  },
+  "src/components/eu/CartaoNotas.tsx": {
+   "modulo": "habitos",
+   "soPeloModulo": true
+  },
+  "src/components/eu/CartaoTarefas.tsx": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.tarefasdacasa"
+   ]
+  },
+  "src/components/eu/Casas.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "casa.trocar"
+   ]
+  },
+  "src/components/eu/Constancia.tsx": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.pagina"
+   ]
+  },
+  "src/components/eu/Conta.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "perfil.admin",
+    "perfil.conta"
+   ]
+  },
+  "src/components/eu/Desempenho.tsx": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.pagina"
+   ]
+  },
+  "src/components/eu/FormDieta.tsx": {
+   "modulo": "habitos.dieta",
+   "funcionalidades": [
+    "habitos.dieta"
+   ]
+  },
+  "src/components/eu/FormHabito.tsx": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "P-HABITO-COR",
+    "habitos.criar"
+   ]
+  },
+  "src/components/eu/IconeDoApp.tsx": {
+   "modulo": "personalizacao",
+   "funcionalidades": [
+    "P-APARENCIA-ICONE",
+    "personalizacao.aparencia"
+   ]
+  },
+  "src/components/eu/IconeHabito.tsx": {
+   "modulo": "habitos",
+   "soPeloModulo": true
+  },
+  "src/components/eu/JanelaHabito.tsx": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.criar"
+   ]
+  },
+  "src/components/eu/JanelaIdeias.tsx": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.ideias"
+   ]
+  },
+  "src/components/eu/LinhaHabito.tsx": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.registrar"
+   ]
+  },
+  "src/components/eu/Luta.tsx": {
+   "modulo": "habitos.treino",
+   "funcionalidades": [
+    "habitos.treino.luta"
+   ]
+  },
+  "src/components/eu/Moedas.tsx": {
+   "modulo": "gamificacao",
+   "funcionalidades": [
+    "gamificacao.moedas"
+   ]
+  },
+  "src/components/eu/NovaCasa.tsx": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "onboarding"
+   ]
+  },
+  "src/components/eu/PaginaCorrida.tsx": {
+   "modulo": "habitos.corrida",
+   "funcionalidades": [
+    "habitos.corrida"
+   ]
+  },
+  "src/components/eu/PaginaEstudo.tsx": {
+   "modulo": "habitos.estudo",
+   "funcionalidades": [
+    "habitos.estudo"
+   ]
+  },
+  "src/components/eu/PaginaLeitura.tsx": {
+   "modulo": "habitos.leitura",
+   "funcionalidades": [
+    "habitos.leitura"
+   ]
+  },
+  "src/components/eu/PaginaNumero.tsx": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.numero",
+    "habitos.saude.jejum"
+   ]
+  },
+  "src/components/eu/PaginaOutros.tsx": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.saude.agua",
+    "habitos.saude.ciclo",
+    "habitos.saude.humor",
+    "habitos.saude.parar"
+   ]
+  },
+  "src/components/eu/PaginaSono.tsx": {
+   "modulo": "habitos.saude",
+   "funcionalidades": [
+    "habitos.saude.sono"
+   ]
+  },
+  "src/components/eu/PainelEu.tsx": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos"
+   ]
+  },
+  "src/components/eu/Perfil.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "gamificacao.bordas",
+    "perfil"
+   ]
+  },
+  "src/components/eu/Planos.tsx": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus"
+   ]
+  },
+  "src/components/eu/Plus.tsx": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus.limites"
+   ]
+  },
+  "src/components/eu/Registrar.tsx": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.dieta.energia",
+    "habitos.registrar",
+    "habitos.saude.agua",
+    "habitos.treino"
+   ]
+  },
+  "src/components/eu/Respirar.tsx": {
+   "modulo": "habitos.saude",
+   "funcionalidades": [
+    "habitos.saude.respirar"
+   ]
+  },
+  "src/components/eu/SuaSemana.tsx": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.semana"
+   ]
+  },
+  "src/components/eu/Suporte.tsx": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "perfil.ajuda"
+   ]
+  },
+  "src/components/eu/campos.tsx": {
+   "modulo": "habitos",
+   "soPeloModulo": true
+  },
+  "src/components/hoje/Blocos.tsx": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "hoje.outrodia",
+    "hoje.pilulas",
+    "hoje.primeirospassos",
+    "tarefas.amanha"
+   ]
+  },
+  "src/components/hoje/DiaEscolhido.tsx": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "hoje.outrodia"
+   ]
+  },
+  "src/components/hoje/Instalar.tsx": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "hoje.instalar"
+   ]
+  },
+  "src/components/hoje/LigarAvisos.tsx": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "hoje.instalar"
+   ]
+  },
+  "src/components/hoje/LinhaDoTempo.tsx": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "hoje.linhadotempo",
+    "hoje.proxima"
+   ]
+  },
+  "src/components/hoje/OQueMudou.tsx": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "hoje.oquemudou"
+   ]
+  },
+  "src/components/hoje/Resumo.tsx": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "P-HOJE-RESUMO",
+    "hoje.resumo"
+   ]
+  },
+  "src/components/hoje/useHojeDoDia.ts": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "hoje"
+   ]
+  },
+  "src/components/previas/Previas.tsx": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "onboarding.previas"
+   ]
+  },
+  "src/components/rotina/FazerBloco.tsx": {
+   "modulo": "rotina",
+   "funcionalidades": [
+    "rotina.blocos"
+   ]
+  },
+  "src/components/rotina/JanelaBloco.tsx": {
+   "modulo": "rotina",
+   "funcionalidades": [
+    "rotina.blocos"
+   ]
+  },
+  "src/components/rotina/JanelaMudarDia.tsx": {
+   "modulo": "rotina",
+   "funcionalidades": [
+    "rotina.mudardia"
+   ]
+  },
+  "src/components/rotina/LinhaDoTempo.tsx": {
+   "modulo": "rotina",
+   "funcionalidades": [
+    "rotina.blocos"
+   ]
+  },
+  "src/components/rotina/MontarRotina.tsx": {
+   "modulo": "rotina",
+   "funcionalidades": [
+    "rotina.montar"
+   ]
+  },
+  "src/components/rotina/NoHoje.tsx": {
+   "modulo": "rotina",
+   "funcionalidades": [
+    "rotina.nohoje"
+   ]
+  },
+  "src/components/rotina/PersonalizarRotina.tsx": {
+   "modulo": "rotina",
+   "funcionalidades": [
+    "P-ROTINA",
+    "rotina.personalizar"
+   ]
+  },
+  "src/components/rotina/icones.ts": {
+   "modulo": "rotina",
+   "soPeloModulo": true
+  },
+  "src/components/tarefas/Agenda.tsx": {
+   "modulo": "agenda",
+   "funcionalidades": [
+    "agenda"
+   ]
+  },
+  "src/components/tarefas/DoHabito.tsx": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.agenda"
+   ]
+  },
+  "src/components/tarefas/Etapa.tsx": {
+   "modulo": "projetos",
+   "funcionalidades": [
+    "projetos"
+   ]
+  },
+  "src/components/tarefas/Ideias.tsx": {
+   "modulo": "tarefas",
+   "funcionalidades": [
+    "tarefas.ideias"
+   ]
+  },
+  "src/components/tarefas/JanelaCompromisso.tsx": {
+   "modulo": "agenda",
+   "funcionalidades": [
+    "agenda"
+   ]
+  },
+  "src/components/tarefas/JanelaRemedio.tsx": {
+   "modulo": "remedios",
+   "funcionalidades": [
+    "remedios"
+   ]
+  },
+  "src/components/tarefas/JanelaTarefa.tsx": {
+   "modulo": "tarefas",
+   "funcionalidades": [
+    "tarefas.criar"
+   ]
+  },
+  "src/components/tarefas/LinhaAtrasadas.tsx": {
+   "modulo": "tarefas",
+   "funcionalidades": [
+    "tarefas.adiar"
+   ]
+  },
+  "src/components/tarefas/LinhaBloco.tsx": {
+   "modulo": "rotina",
+   "funcionalidades": [
+    "tarefas.concluir",
+    "tarefas.passos"
+   ]
+  },
+  "src/components/tarefas/LinhaRemedio.tsx": {
+   "modulo": "remedios",
+   "funcionalidades": [
+    "remedios"
+   ]
+  },
+  "src/components/tarefas/Projetos.tsx": {
+   "modulo": "projetos",
+   "funcionalidades": [
+    "projetos"
+   ]
+  },
+  "src/components/tarefas/acoes.ts": {
+   "modulo": "tarefas",
+   "funcionalidades": [
+    "tarefas.concluir"
+   ]
+  },
+  "src/components/ui/Aviso.tsx": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/components/ui/Bloco.tsx": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/components/ui/Botao.tsx": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/components/ui/Brilho.tsx": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/components/ui/Campo.tsx": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/components/ui/Capa.tsx": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/components/ui/Cartao.tsx": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/components/ui/Comemorar.tsx": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/components/ui/Dica.tsx": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/components/ui/Etapas.tsx": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/components/ui/Excluir.tsx": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/components/ui/Fichas.tsx": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/components/ui/Graficos.tsx": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/components/ui/Icone.tsx": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/components/ui/Janela.tsx": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/components/ui/LinhaItem.tsx": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/components/ui/Lista.tsx": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/components/ui/MaisOpcoes.tsx": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/components/ui/Marcas.tsx": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/components/ui/Movimento.tsx": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/components/ui/Ordenar.tsx": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/components/ui/Previa.tsx": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/components/ui/Segmentado.tsx": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/components/ui/Sol.tsx": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/components/ui/Teclado.tsx": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/components/ui/Tela.tsx": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/components/ui/Texto.tsx": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/components/ui/Vazio.tsx": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/components/ui/index.ts": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/components/ui/rolagem.ts": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/dados/abertura.ts": {
+   "modulo": "sync",
+   "soPeloModulo": true
+  },
+  "src/dados/admob.ts": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus.video"
+   ]
+  },
+  "src/dados/admob.web.ts": {
+   "modulo": "plus",
+   "soPeloModulo": true
+  },
+  "src/dados/agendaHabito.ts": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.agenda"
+   ]
+  },
+  "src/dados/anotarHabitos.ts": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.anotar"
+   ]
+  },
+  "src/dados/anuncios.ts": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus.anuncios"
+   ]
+  },
+  "src/dados/aprovar.ts": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "gamificacao"
+   ]
+  },
+  "src/dados/avaliar.ts": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "perfil.avaliar",
+    "tarefas.concluir"
+   ]
+  },
+  "src/dados/avisos.ts": {
+   "modulo": "notificacoes",
+   "funcionalidades": [
+    "notificacoes"
+   ]
+  },
+  "src/dados/banco.tipos.ts": {
+   "modulo": "sync",
+   "justificativa": "Tipos gerados do banco"
+  },
+  "src/dados/beneficios.ts": {
+   "modulo": "gamificacao",
+   "funcionalidades": [
+    "gamificacao.beneficios",
+    "perfil.admin"
+   ]
+  },
+  "src/dados/boasvindas.ts": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "onboarding"
+   ]
+  },
+  "src/dados/bolinhas.ts": {
+   "modulo": "notificacoes",
+   "funcionalidades": [
+    "notificacoes"
+   ]
+  },
+  "src/dados/bolsos.ts": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.bolsos"
+   ]
+  },
+  "src/dados/carro.ts": {
+   "modulo": "carro",
+   "funcionalidades": [
+    "carro",
+    "carro.abastecer",
+    "carro.cadastrar",
+    "carro.gastos",
+    "carro.km"
+   ]
+  },
+  "src/dados/casa.ts": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "P-CASA-COMODOS",
+    "casa",
+    "casa.comodos",
+    "casa.faxina",
+    "casa.votos"
+   ]
+  },
+  "src/dados/chavesDoAdmin.ts": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "P-ADMIN-CHAVES",
+    "perfil.admin"
+   ]
+  },
+  "src/dados/compras.ts": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.codigodebarras",
+    "compras.finalizar",
+    "compras.lista.anotar",
+    "compras.lista.emcasa",
+    "compras.lista.frequentes",
+    "compras.lista.item",
+    "compras.lista.juntar",
+    "compras.lista.repetir",
+    "compras.mercado",
+    "compras.mercado.preco",
+    "compras.outras",
+    "compras.precos",
+    "compras.registrar"
+   ]
+  },
+  "src/dados/compromissos.ts": {
+   "modulo": "agenda",
+   "funcionalidades": [
+    "agenda"
+   ]
+  },
+  "src/dados/conta.ts": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "perfil.conta"
+   ]
+  },
+  "src/dados/convite.ts": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.convidar"
+   ]
+  },
+  "src/dados/conviteLink.ts": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.convidar"
+   ]
+  },
+  "src/dados/cotacao.ts": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.cotacoes"
+   ]
+  },
+  "src/dados/cronometro.ts": {
+   "modulo": "habitos.estudo",
+   "funcionalidades": [
+    "tarefas.tempo"
+   ]
+  },
+  "src/dados/dados.tsx": {
+   "modulo": "sync",
+   "funcionalidades": [
+    "sync",
+    "tarefas.concluir"
+   ]
+  },
+  "src/dados/diaDois.ts": {
+   "modulo": "hoje",
+   "soPeloModulo": true
+  },
+  "src/dados/dicas.ts": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "onboarding.dicas"
+   ]
+  },
+  "src/dados/dinheiro.ts": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro",
+    "dinheiro.bolsos",
+    "dinheiro.contas",
+    "dinheiro.contas.atrasadas",
+    "dinheiro.contas.dividir",
+    "dinheiro.contas.pagar",
+    "dinheiro.contas.repetir",
+    "dinheiro.gastos",
+    "dinheiro.guardar",
+    "dinheiro.mercado",
+    "dinheiro.plano",
+    "dinheiro.renda"
+   ]
+  },
+  "src/dados/editarCasa.ts": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.editar"
+   ]
+  },
+  "src/dados/entrar.ts": {
+   "modulo": "auth",
+   "funcionalidades": [
+    "auth"
+   ]
+  },
+  "src/dados/equipe.ts": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "P-AVISOS-CATEGORIAS",
+    "P-AVISOS-EXTRAS",
+    "P-AVISOS-SILENCIO",
+    "P-COMPARTILHAR-PRECOS",
+    "casa.trocar",
+    "compras.precos.compartilhar",
+    "notificacoes"
+   ]
+  },
+  "src/dados/erros.ts": {
+   "modulo": "observabilidade",
+   "funcionalidades": [
+    "observabilidade"
+   ]
+  },
+  "src/dados/fila-regras.ts": {
+   "modulo": "sync",
+   "soPeloModulo": true
+  },
+  "src/dados/fila.ts": {
+   "modulo": "sync",
+   "funcionalidades": [
+    "sync"
+   ]
+  },
+  "src/dados/filmes.ts": {
+   "modulo": "filmes",
+   "funcionalidades": [
+    "filmes"
+   ]
+  },
+  "src/dados/foto.ts": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "perfil"
+   ]
+  },
+  "src/dados/habitos.ts": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos",
+    "habitos.criar",
+    "habitos.pausar",
+    "habitos.registrar",
+    "habitos.semana",
+    "habitos.treino"
+   ]
+  },
+  "src/dados/icone.ts": {
+   "modulo": "personalizacao",
+   "funcionalidades": [
+    "personalizacao.aparencia"
+   ]
+  },
+  "src/dados/idas.ts": {
+   "modulo": "compras",
+   "soPeloModulo": true
+  },
+  "src/dados/instalar.ts": {
+   "modulo": "sync",
+   "soPeloModulo": true
+  },
+  "src/dados/liga.ts": {
+   "modulo": "gamificacao",
+   "funcionalidades": [
+    "gamificacao.liga"
+   ]
+  },
+  "src/dados/ligaCasa.ts": {
+   "modulo": "gamificacao",
+   "soPeloModulo": true
+  },
+  "src/dados/loja.ts": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus"
+   ]
+  },
+  "src/dados/loja.web.ts": {
+   "modulo": "plus",
+   "soPeloModulo": true
+  },
+  "src/dados/mercado.ts": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.mercado"
+   ]
+  },
+  "src/dados/moedas.ts": {
+   "modulo": "gamificacao",
+   "funcionalidades": [
+    "gamificacao.moedas"
+   ]
+  },
+  "src/dados/morador.ts": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.moradores"
+   ]
+  },
+  "src/dados/notas.ts": {
+   "modulo": "notas",
+   "funcionalidades": [
+    "notas"
+   ]
+  },
+  "src/dados/ordem.ts": {
+   "modulo": "personalizacao",
+   "funcionalidades": [
+    "P-ORDEM",
+    "personalizacao.ordem"
+   ]
+  },
+  "src/dados/parado.ts": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.moradores"
+   ]
+  },
+  "src/dados/partes.ts": {
+   "modulo": "sync",
+   "funcionalidades": [
+    "sync"
+   ]
+  },
+  "src/dados/pedidos.ts": {
+   "modulo": "casa",
+   "soPeloModulo": true
+  },
+  "src/dados/perfil.ts": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "P-PARTES",
+    "P-PAUSA",
+    "P-PERFIL-VISUAL",
+    "perfil.pausa",
+    "personalizacao.partes",
+    "plus.limites"
+   ]
+  },
+  "src/dados/pomodoro.ts": {
+   "modulo": "habitos.estudo",
+   "funcionalidades": [
+    "habitos.estudo"
+   ]
+  },
+  "src/dados/pontos.ts": {
+   "modulo": "gamificacao",
+   "funcionalidades": [
+    "casa.mural",
+    "gamificacao"
+   ]
+  },
+  "src/dados/premios.ts": {
+   "modulo": "gamificacao",
+   "funcionalidades": [
+    "gamificacao.bordas"
+   ]
+  },
+  "src/dados/pwa.ts": {
+   "modulo": "sync",
+   "funcionalidades": [
+    "sync.versao"
+   ]
+  },
+  "src/dados/regras/acesso.ts": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.moradores"
+   ]
+  },
+  "src/dados/regras/ajuda.ts": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "perfil.ajuda"
+   ]
+  },
+  "src/dados/regras/amanha.ts": {
+   "modulo": "tarefas",
+   "funcionalidades": [
+    "tarefas.amanha"
+   ]
+  },
+  "src/dados/regras/analises.ts": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.analises"
+   ]
+  },
+  "src/dados/regras/anotar.ts": {
+   "modulo": "busca",
+   "funcionalidades": [
+    "busca"
+   ]
+  },
+  "src/dados/regras/anuncios.ts": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus.anuncios"
+   ]
+  },
+  "src/dados/regras/assinaturas.ts": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "dinheiro.assinaturas"
+   ]
+  },
+  "src/dados/regras/atalhos.ts": {
+   "modulo": "personalizacao",
+   "funcionalidades": [
+    "P-ATALHOS-DINHEIRO",
+    "P-ATALHOS-PESSOAL",
+    "P-HOJE-RESUMO",
+    "personalizacao.atalhos"
+   ]
+  },
+  "src/dados/regras/atalhosDaCasa.ts": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "P-ATALHOS-CASA",
+    "personalizacao.atalhos"
+   ]
+  },
+  "src/dados/regras/avaliar.ts": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "perfil.avaliar"
+   ]
+  },
+  "src/dados/regras/avisos.ts": {
+   "modulo": "notificacoes",
+   "soPeloModulo": true
+  },
+  "src/dados/regras/beneficios.ts": {
+   "modulo": "gamificacao",
+   "funcionalidades": [
+    "gamificacao.beneficios"
+   ]
+  },
+  "src/dados/regras/boasvindas.ts": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "hoje.primeirospassos",
+    "onboarding"
+   ]
+  },
+  "src/dados/regras/bolinhas.ts": {
+   "modulo": "notificacoes",
+   "soPeloModulo": true
+  },
+  "src/dados/regras/busca.ts": {
+   "modulo": "busca",
+   "funcionalidades": [
+    "busca",
+    "busca.funcoes"
+   ]
+  },
+  "src/dados/regras/cadastrarCarro.ts": {
+   "modulo": "carro",
+   "funcionalidades": [
+    "carro.cadastrar",
+    "carro.gastos"
+   ]
+  },
+  "src/dados/regras/carro.ts": {
+   "modulo": "carro",
+   "funcionalidades": [
+    "carro",
+    "carro.abastecer",
+    "carro.etanol",
+    "carro.gastos",
+    "carro.km",
+    "carro.verba"
+   ]
+  },
+  "src/dados/regras/casa.ts": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "P-CASA-META",
+    "casa.comodos",
+    "casa.faxina",
+    "casa.quemfez",
+    "casa.votos",
+    "gamificacao"
+   ]
+  },
+  "src/dados/regras/comodo.ts": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.comodos"
+   ]
+  },
+  "src/dados/regras/compras.ts": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.finalizar",
+    "compras.lista",
+    "compras.lista.anotar",
+    "compras.lista.frequentes",
+    "compras.lista.previsao",
+    "compras.lista.repetir",
+    "compras.mercado",
+    "compras.mercado.preco",
+    "compras.outras",
+    "compras.precos"
+   ]
+  },
+  "src/dados/regras/diaEscolhido.ts": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "hoje.outrodia"
+   ]
+  },
+  "src/dados/regras/dicas.ts": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "hoje.oquemudou",
+    "onboarding.dicas"
+   ]
+  },
+  "src/dados/regras/dinheiro.ts": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro",
+    "dinheiro.bolsos",
+    "dinheiro.conferir",
+    "dinheiro.contas",
+    "dinheiro.contas.atrasadas",
+    "dinheiro.contas.cartao",
+    "dinheiro.contas.dividir",
+    "dinheiro.contas.pagar",
+    "dinheiro.contas.repetir",
+    "dinheiro.gastos",
+    "dinheiro.renda",
+    "dinheiro.resumo"
+   ]
+  },
+  "src/dados/regras/dividirGasto.ts": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.contas.dividir"
+   ]
+  },
+  "src/dados/regras/editarCasa.ts": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.editar"
+   ]
+  },
+  "src/dados/regras/erros.ts": {
+   "modulo": "observabilidade",
+   "funcionalidades": [
+    "observabilidade"
+   ]
+  },
+  "src/dados/regras/exportar.ts": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "perfil.conta"
+   ]
+  },
+  "src/dados/regras/filmes.ts": {
+   "modulo": "filmes",
+   "funcionalidades": [
+    "filmes"
+   ]
+  },
+  "src/dados/regras/guardar.ts": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.guardar"
+   ]
+  },
+  "src/dados/regras/habitos/agenda.ts": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.agenda"
+   ]
+  },
+  "src/dados/regras/habitos/agua.ts": {
+   "modulo": "habitos.saude",
+   "funcionalidades": [
+    "habitos.saude.agua"
+   ]
+  },
+  "src/dados/regras/habitos/alimentos.ts": {
+   "modulo": "habitos.dieta",
+   "funcionalidades": [
+    "habitos.dieta.alimentos"
+   ]
+  },
+  "src/dados/regras/habitos/anotar.ts": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.anotar"
+   ]
+  },
+  "src/dados/regras/habitos/base.ts": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.pausar"
+   ]
+  },
+  "src/dados/regras/habitos/ciclo.ts": {
+   "modulo": "habitos.saude",
+   "funcionalidades": [
+    "habitos.saude.ciclo"
+   ]
+  },
+  "src/dados/regras/habitos/constancia.ts": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.pagina"
+   ]
+  },
+  "src/dados/regras/habitos/corpo.ts": {
+   "modulo": "habitos.saude",
+   "funcionalidades": [
+    "habitos.dieta.energia"
+   ]
+  },
+  "src/dados/regras/habitos/corrida.ts": {
+   "modulo": "habitos.corrida",
+   "funcionalidades": [
+    "habitos.corrida"
+   ]
+  },
+  "src/dados/regras/habitos/dieta.ts": {
+   "modulo": "habitos.dieta",
+   "funcionalidades": [
+    "P-DIETA-MOSTRAR",
+    "habitos.dieta",
+    "habitos.dieta.alimentos",
+    "habitos.dieta.custo",
+    "habitos.dieta.energia",
+    "habitos.dieta.refeicoes"
+   ]
+  },
+  "src/dados/regras/habitos/energia.ts": {
+   "modulo": "habitos.dieta",
+   "funcionalidades": [
+    "habitos.dieta.energia"
+   ]
+  },
+  "src/dados/regras/habitos/estudo.ts": {
+   "modulo": "habitos.estudo",
+   "funcionalidades": [
+    "habitos.estudo"
+   ]
+  },
+  "src/dados/regras/habitos/form.ts": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.criar"
+   ]
+  },
+  "src/dados/regras/habitos/humor.ts": {
+   "modulo": "habitos.saude",
+   "funcionalidades": [
+    "habitos.saude.humor"
+   ]
+  },
+  "src/dados/regras/habitos/ideias.ts": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.ideias"
+   ]
+  },
+  "src/dados/regras/habitos/index.ts": {
+   "modulo": "habitos",
+   "soPeloModulo": true
+  },
+  "src/dados/regras/habitos/jejum.ts": {
+   "modulo": "habitos.saude",
+   "funcionalidades": [
+    "habitos.saude.jejum"
+   ]
+  },
+  "src/dados/regras/habitos/leitura.ts": {
+   "modulo": "habitos.leitura",
+   "funcionalidades": [
+    "habitos.leitura"
+   ]
+  },
+  "src/dados/regras/habitos/luta.ts": {
+   "modulo": "habitos.treino",
+   "funcionalidades": [
+    "habitos.treino.luta"
+   ]
+  },
+  "src/dados/regras/habitos/mes.ts": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.semana"
+   ]
+  },
+  "src/dados/regras/habitos/numero.ts": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.numero"
+   ]
+  },
+  "src/dados/regras/habitos/parar.ts": {
+   "modulo": "habitos.saude",
+   "funcionalidades": [
+    "habitos.saude.parar"
+   ]
+  },
+  "src/dados/regras/habitos/progresso.ts": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos"
+   ]
+  },
+  "src/dados/regras/habitos/respirar.ts": {
+   "modulo": "habitos.saude",
+   "funcionalidades": [
+    "habitos.saude.respirar"
+   ]
+  },
+  "src/dados/regras/habitos/sono.ts": {
+   "modulo": "habitos.saude",
+   "funcionalidades": [
+    "habitos.saude.sono"
+   ]
+  },
+  "src/dados/regras/habitos/tarefas.ts": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.tarefasdacasa"
+   ]
+  },
+  "src/dados/regras/habitos/tipos.ts": {
+   "modulo": "habitos",
+   "funcionalidades": [
+    "habitos.criar"
+   ]
+  },
+  "src/dados/regras/habitos/treino.ts": {
+   "modulo": "habitos.treino",
+   "funcionalidades": [
+    "habitos.treino"
+   ]
+  },
+  "src/dados/regras/hoje-mais.ts": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "habitos.dieta.refeicoes"
+   ]
+  },
+  "src/dados/regras/hoje.ts": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "agenda",
+    "dinheiro.contas.atrasadas",
+    "hoje",
+    "tarefas.passos"
+   ]
+  },
+  "src/dados/regras/icone.ts": {
+   "modulo": "personalizacao",
+   "funcionalidades": [
+    "P-APARENCIA-ICONE"
+   ]
+  },
+  "src/dados/regras/instalar.ts": {
+   "modulo": "sync",
+   "funcionalidades": [
+    "hoje.instalar"
+   ]
+  },
+  "src/dados/regras/leitura.ts": {
+   "modulo": "sync",
+   "funcionalidades": [
+    "sync"
+   ]
+  },
+  "src/dados/regras/ligas.ts": {
+   "modulo": "gamificacao",
+   "funcionalidades": [
+    "gamificacao.liga"
+   ]
+  },
+  "src/dados/regras/linhaDoTempo.ts": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "hoje",
+    "hoje.linhadotempo",
+    "hoje.proxima"
+   ]
+  },
+  "src/dados/regras/linhasDaCasa.ts": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "P-ATALHOS-CASA"
+   ]
+  },
+  "src/dados/regras/link.ts": {
+   "modulo": "shell",
+   "funcionalidades": [
+    "casa.convidar"
+   ]
+  },
+  "src/dados/regras/loja.ts": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus"
+   ]
+  },
+  "src/dados/regras/medidas.ts": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.lista.anotar"
+   ]
+  },
+  "src/dados/regras/moedas.ts": {
+   "modulo": "gamificacao",
+   "soPeloModulo": true
+  },
+  "src/dados/regras/montarCasa.ts": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "casa.montar"
+   ]
+  },
+  "src/dados/regras/montarMes.ts": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.montarmes"
+   ]
+  },
+  "src/dados/regras/notas.ts": {
+   "modulo": "notas",
+   "funcionalidades": [
+    "notas"
+   ]
+  },
+  "src/dados/regras/ordem.ts": {
+   "modulo": "personalizacao",
+   "funcionalidades": [
+    "P-ORDEM",
+    "personalizacao.ordem"
+   ]
+  },
+  "src/dados/regras/paginaDaNota.ts": {
+   "modulo": "notas",
+   "funcionalidades": [
+    "compras.notafiscal"
+   ]
+  },
+  "src/dados/regras/paginasDinheiro.ts": {
+   "modulo": "dinheiro",
+   "soPeloModulo": true
+  },
+  "src/dados/regras/partes.ts": {
+   "modulo": "sync",
+   "funcionalidades": [
+    "dinheiro.cotacoes"
+   ]
+  },
+  "src/dados/regras/passo.ts": {
+   "modulo": "onboarding",
+   "funcionalidades": [
+    "hoje.primeirospassos"
+   ]
+  },
+  "src/dados/regras/pedidos.ts": {
+   "modulo": "casa",
+   "funcionalidades": [
+    "hoje.pedidos"
+   ]
+  },
+  "src/dados/regras/perfil.ts": {
+   "modulo": "perfil",
+   "funcionalidades": [
+    "gamificacao.bordas"
+   ]
+  },
+  "src/dados/regras/plano.ts": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.plano"
+   ]
+  },
+  "src/dados/regras/planos.ts": {
+   "modulo": "plus",
+   "funcionalidades": [
+    "plus",
+    "plus.limites"
+   ]
+  },
+  "src/dados/regras/pontos.ts": {
+   "modulo": "gamificacao",
+   "funcionalidades": [
+    "casa.quemfez",
+    "perfil.pausa"
+   ]
+  },
+  "src/dados/regras/premios.ts": {
+   "modulo": "gamificacao",
+   "funcionalidades": [
+    "gamificacao.bordas",
+    "plus.video"
+   ]
+  },
+  "src/dados/regras/projetos.ts": {
+   "modulo": "projetos",
+   "funcionalidades": [
+    "projetos"
+   ]
+  },
+  "src/dados/regras/remedios.ts": {
+   "modulo": "remedios",
+   "funcionalidades": [
+    "remedios"
+   ]
+  },
+  "src/dados/regras/resumo-hoje.ts": {
+   "modulo": "hoje",
+   "funcionalidades": [
+    "hoje.resumo"
+   ]
+  },
+  "src/dados/regras/revisao.ts": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.revisao"
+   ]
+  },
+  "src/dados/regras/rotina.ts": {
+   "modulo": "rotina",
+   "funcionalidades": [
+    "P-ROTINA",
+    "rotina",
+    "rotina.montar",
+    "rotina.mudardia"
+   ]
+  },
+  "src/dados/regras/rotinaFoco.ts": {
+   "modulo": "rotina",
+   "funcionalidades": [
+    "rotina.blocos"
+   ]
+  },
+  "src/dados/regras/rotinaLigas.ts": {
+   "modulo": "rotina",
+   "soPeloModulo": true
+  },
+  "src/dados/regras/tarefaHabito.ts": {
+   "modulo": "habitos",
+   "soPeloModulo": true
+  },
+  "src/dados/regras/tarefas.ts": {
+   "modulo": "tarefas",
+   "funcionalidades": [
+    "tarefas",
+    "tarefas.acompanhamento",
+    "tarefas.adiar",
+    "tarefas.criar",
+    "tarefas.ideias",
+    "tarefas.repetir",
+    "tarefas.tempo"
+   ]
+  },
+  "src/dados/regras/telas.ts": {
+   "modulo": "personalizacao",
+   "funcionalidades": [
+    "P-COMPRAS-BLOCOS",
+    "P-HOJE-BLOCOS",
+    "P-HOJE-DENTRO",
+    "P-HOJE-RESUMO",
+    "personalizacao.blocos"
+   ]
+  },
+  "src/dados/remedios.ts": {
+   "modulo": "remedios",
+   "funcionalidades": [
+    "remedios",
+    "remedios.parar"
+   ]
+  },
+  "src/dados/revisao.ts": {
+   "modulo": "dinheiro",
+   "funcionalidades": [
+    "dinheiro.revisao"
+   ]
+  },
+  "src/dados/rotina.ts": {
+   "modulo": "rotina",
+   "funcionalidades": [
+    "rotina"
+   ]
+  },
+  "src/dados/sessao.tsx": {
+   "modulo": "auth",
+   "funcionalidades": [
+    "auth"
+   ]
+  },
+  "src/dados/supabase.ts": {
+   "modulo": "sync",
+   "soPeloModulo": true
+  },
+  "src/dados/tarefas.ts": {
+   "modulo": "tarefas",
+   "funcionalidades": [
+    "tarefas",
+    "tarefas.adiar",
+    "tarefas.criar",
+    "tarefas.passos"
+   ]
+  },
+  "src/dados/telas.ts": {
+   "modulo": "personalizacao",
+   "funcionalidades": [
+    "P-FOCO-EU",
+    "P-HOJE-BLOCOS",
+    "personalizacao.blocos",
+    "personalizacao.partes"
+   ]
+  },
+  "src/dados/uso-regras.ts": {
+   "modulo": "observabilidade",
+   "soPeloModulo": true
+  },
+  "src/dados/uso.ts": {
+   "modulo": "observabilidade",
+   "funcionalidades": [
+    "observabilidade"
+   ]
+  },
+  "src/dados/versaoNova.ts": {
+   "modulo": "sync",
+   "funcionalidades": [
+    "sync.versao"
+   ]
+  },
+  "src/lib/caminho.ts": {
+   "modulo": "shell",
+   "funcionalidades": [
+    "shell"
+   ]
+  },
+  "src/lib/cn.ts": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/lib/datas.ts": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/lib/guardado.ts": {
+   "modulo": "sync",
+   "soPeloModulo": true
+  },
+  "src/lib/leitorDeCodigos.ts": {
+   "modulo": "compras",
+   "funcionalidades": [
+    "compras.codigodebarras"
+   ]
+  },
+  "src/lib/leitorDeCodigos.web.ts": {
+   "modulo": "compras",
+   "soPeloModulo": true
+  },
+  "src/lib/mascaras.ts": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/lib/porItem.tsx": {
+   "modulo": "shell",
+   "funcionalidades": [
+    "shell"
+   ]
+  },
+  "src/tema/TemaProvider.tsx": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "P-APARENCIA-DALTONISMO",
+    "P-APARENCIA-TEMA"
+   ]
+  },
+  "src/tema/cores-lista.js": {
+   "modulo": "design-system",
+   "soPeloModulo": true
+  },
+  "src/tema/tokens.ts": {
+   "modulo": "design-system",
+   "funcionalidades": [
+    "P-APARENCIA-COR"
+   ]
+  },
+  "src/widgets/Widgets.tsx": {
+   "modulo": "widgets",
+   "funcionalidades": [
+    "widgets"
+   ]
+  },
+  "src/widgets/android.tsx": {
+   "modulo": "widgets",
+   "funcionalidades": [
+    "widgets"
+   ]
+  },
+  "src/widgets/fotos.ts": {
+   "modulo": "widgets",
+   "funcionalidades": [
+    "P-WIDGET-VALORES",
+    "widgets"
+   ]
+  },
+  "src/widgets/ios.tsx": {
+   "modulo": "widgets",
+   "funcionalidades": [
+    "widgets"
+   ]
+  },
+  "src/widgets/preferencia.ts": {
+   "modulo": "widgets",
+   "funcionalidades": [
+    "P-WIDGET-VALORES"
+   ]
+  },
+  "testes-web/dados.js": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "testes-web/rolagem.js": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "testes-web/telas.js": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  }
+ },
+ "totais": {
+  "rotas": {
+   "total": 67,
+   "ligados": 67,
+   "justificados": 0,
+   "soPeloModulo": 0,
+   "semClassificacao": 0
+  },
+  "janelas": {
+   "total": 112,
+   "ligados": 93,
+   "justificados": 19,
+   "soPeloModulo": 0,
+   "semClassificacao": 0
+  },
+  "tabelas": {
+   "total": 75,
+   "ligados": 33,
+   "justificados": 32,
+   "soPeloModulo": 10,
+   "semClassificacao": 0
+  },
+  "funcoesDoBanco": {
+   "total": 163,
+   "ligados": 38,
+   "justificados": 103,
+   "soPeloModulo": 22,
+   "semClassificacao": 0
+  },
+  "arquivos": {
+   "total": 558,
+   "ligados": 341,
+   "justificados": 135,
+   "soPeloModulo": 82,
+   "semClassificacao": 0
+  }
+ }
+}

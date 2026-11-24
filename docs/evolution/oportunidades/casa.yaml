@@ -1,0 +1,623 @@
+# Oportunidades de evolução — módulo principal: casa. Catálogo vivo: edite aqui (estado, aprovação, prioridade).
+# A importação das auditorias só acrescenta registros novos; oportunidade nova à mão: EVO-M-nnn. Nada aqui está aprovado só por estar listado.
+oportunidades:
+- id: EVO-02ATAREFAS-014
+  titulo: Cômodos, sugestões de tarefas, faxina, responsabilidade compartilhada
+  modulos:
+  - casa
+  - agenda
+  - projetos
+  temas:
+  - concorrentes
+  - automacao
+  - personalizacao
+  - interface
+  - planos-limites
+  descricao: '| Cômodos, sugestões de tarefas, faxina, responsabilidade compartilhada | C/P | Sweepy/Tody; frequência personalizável, planejamento automático conforme capacidade |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md#L35 (Lote 2A — Tarefas, Projetos, Agenda, Rotina e Casa › Matriz competitiva e oportunidades (C observado;
+    P parcial/limite; NV não verificado, não equivale a ausente))
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  concorrentes:
+  - sweepy
+  - tody
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-02ATAREFAS-015
+  titulo: '- Sweepy: https://sweepy.com/ ; https://apps.apple.com/br/app/sweepy-home-cleaning-schedule/id1498897320 .…'
+  modulos:
+  - casa
+  - agenda
+  - projetos
+  temas:
+  - concorrentes
+  - automacao
+  - gamificacao
+  descricao: '- Sweepy: https://sweepy.com/ ; https://apps.apple.com/br/app/sweepy-home-cleaning-schedule/id1498897320 . Urgência por cômodo, divisão de esforço, agenda automática e ranking; testar modo
+    cooperativo sem competição.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md#L44 (Lote 2A — Tarefas, Projetos, Agenda, Rotina e Casa › Benchmark com fontes (24/11/2026))
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  concorrentes:
+  - sweepy
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-02BHOJEROT-003
+  titulo: '- Sweepy: https://apps.apple.com/br/app/sweepy-home-cleaning-schedule/id1498897320 — prioridade por sujeira,…'
+  modulos:
+  - casa
+  - habitos.treino
+  - rotina
+  temas:
+  - concorrentes
+  - integracao
+  - automacao
+  descricao: '- Sweepy: https://apps.apple.com/br/app/sweepy-home-cleaning-schedule/id1498897320 — prioridade por sujeira, carga entre moradores, cronograma automático. Aplicar disponibilidade/tempo/urgência
+    e aprovação, integrar falta de material à compra.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02B-hoje-rotina-casa.md#L26 (Lote 2B — Hoje, Rotina, Notificações e Administração da Casa › Benchmark de jornadas e referências (24/11/2026))
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  concorrentes:
+  - sweepy
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-05CPOSICIO-004
+  titulo: Casa
+  modulos:
+  - casa
+  - tarefas
+  - onboarding
+  temas:
+  - ativacao-onboarding
+  - retencao
+  - monetizacao
+  - aquisicao
+  descricao: '| Casa | convidar e atribuir uma tarefa | segundo morador aceita e realiza ação; não exigir convite para solo |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md#L24 (Lote 5C — Posicionamento, ativação, retenção e monetização › Ativação e onboarding)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-05CPOSICIO-013
+  titulo: Priorizar ASO Brasil, screenshots por benefício real, site com páginas específicas (rotina, finanças+compras,…
+  modulos:
+  - casa
+  - privacidade
+  - habitos.leitura
+  temas:
+  - ativacao-onboarding
+  - retencao
+  - monetizacao
+  - aquisicao
+  - importacao-exportacao
+  descricao: 'Priorizar ASO Brasil, screenshots por benefício real, site com páginas específicas (rotina, finanças+compras, casa), vídeos curtos demonstrando registrar uma vez, templates editáveis e importação,
+    grupos de nicho com permissão, convite contextual sem exigir indicar, compartilhar resumo sem dados privados. Apple Custom Product Pages https://developer.apple.com/help/app-store-connect-analytics/acquisition/custom-product-pages/
+    e Product Page Optimization https://developer.apple.com/help/app-store-connect-analytics/acquisition/product-page-optimization : testar mensagem/arte quando volume permitir, métricas ASC e RC sem correlacionar
+    dados pessoais indevidamente. Não incentivar avaliação positiva, não comprar avaliações, StoreReview conforme política.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md#L69 (Lote 5C — Posicionamento, ativação, retenção e monetização › Crescimento)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-BACKENDR0R-006
+  titulo: 4. **Fechar G2 por evidência no backend reconciliado.** Testar o contrato de autorização com usuários…
+  modulos:
+  - casa
+  - sync
+  - habitos.leitura
+  temas:
+  - arquitetura
+  - seguranca-privacidade
+  descricao: 4. Fechar G2 por evidência no backend reconciliado. Testar o contrato de autorização com usuários sintéticos da mesma casa e de casas diferentes, dependente e membro revogado. Cobrir permissões
+    esperadas de leitura e escrita, RPC, Storage e Realtime. Registrar versão, ator, decisão esperada e resultado sem dados privados. Validar também troca de conta e caches do cliente no mesmo ambiente.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/BACKEND-R0-R1.md#L31 (Homya — referência de backend e ambiente descartável › Estratégia proposta para homya-app)
+  origem: Codex (validação executável)
+  estado: em análise
+  ids_da_fonte:
+  - G2
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CBENCHMARK-005
+  titulo: '- **Como adaptar no Homya**: o Plus já é por pessoa; vale testar um Plus da casa (todos os moradores) como…'
+  modulos:
+  - casa
+  - habitos
+  - dinheiro
+  temas:
+  - concorrentes
+  - planos-limites
+  descricao: '- Como adaptar no Homya: o Plus já é por pessoa; vale testar um Plus da casa (todos os moradores) como oferta anual; o Homya já tem cômodos e "Em dia": usar o mesmo número em toda parte (F-019).'
+  fontes:
+  - 'main:docs/audit/BENCHMARK.md#L37 (Benchmarking › Por categoria › Organização doméstica e da família: Cozi (S4), OurHome (S15), Sweepy (S6))'
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  relacionadas:
+  - EVO-F-019
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CCOVERAGE-001
+  titulo: '- **Toque (web)**: 20 roteiros com Playwright que abrem janelas pelo toque (Criar, tarefa, gasto, conta,…'
+  modulos:
+  - casa
+  - perfil
+  - dinheiro
+  temas:
+  - nova-funcionalidade
+  descricao: '- Toque (web): 20 roteiros com Playwright que abrem janelas pelo toque (Criar, tarefa, gasto, conta, hábito, remédio, agenda, sino, item das Compras, sair da casa, excluir cadastro, novo bolso,
+    mural, morador, Fale com a gente, convidar, votação, busca da Ajuda).'
+  fontes:
+  - main:docs/audit/COVERAGE.md#L11 (Matriz de cobertura › Como a cobertura foi feita)
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CCOVERAGE-006
+  titulo: Dependente real e conflito entre dois moradores
+  modulos:
+  - casa
+  - operacao
+  - dinheiro
+  temas:
+  - outro
+  descricao: '| Dependente real e conflito entre dois moradores | exigiria escrever em produção | banco de teste (branch do Supabase) |'
+  fontes:
+  - main:docs/audit/COVERAGE.md#L43 (Matriz de cobertura › Limitações que valem para todas as linhas (BLOQUEADO))
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CPROPOSTAS-003
+  titulo: 'Todas as propostas acima são hipóteses fortes, não certezas: a amostra é pequena (15 pessoas) e parte do dado…'
+  modulos:
+  - casa
+  - operacao
+  - plataforma
+  temas:
+  - experimento
+  descricao: 'Todas as propostas acima são hipóteses fortes, não certezas: a amostra é pequena (15 pessoas) e parte do dado veio do PWA. Antes de reconstruir, vale uma rodada de 5 entrevistas com casas
+    que usam e 5 que desistiram, e um teste de página de loja com as duas mensagens (P-01).'
+  fontes:
+  - main:docs/audit/PROPOSTAS.md#L173 (Propostas de consultor independente (seção 15 do pedido) › Síntese do consultor)
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  relacionadas:
+  - EVO-P-01
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-CUSERJOURNE-004
+  titulo: Mora sozinho(a)
+  modulos:
+  - casa
+  - gamificacao
+  - personalizacao
+  temas:
+  - integracao
+  - automacao
+  - personalizacao
+  - navegacao
+  - gamificacao
+  descricao: '| Mora sozinho(a) | cheio com casa de 1 (regras `solo`) | liga vale sozinho; "Sua semana" | aba Casa com coisas de casa dividida (mural, votação) que não servem | esconder o que é de casa
+    dividida por padrão | F-033 |'
+  fontes:
+  - main:docs/audit/USER-JOURNEYS.md#L54 (Jornadas, integração entre módulos e personas (passadas 4, 5 e 7) › 3. Personas)
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  relacionadas:
+  - EVO-F-033
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-F-009
+  titulo: 'Resolver F-009: Um responsável rebaixa outro adulto a dependente num toque, sem aviso nem desfazer'
+  modulos:
+  - casa
+  temas:
+  - concorrentes
+  - nielsen
+  - aquisicao
+  problema: F-009
+  descricao: um responsável tira o acesso do outro (contas, configurações) num toque; quem perdeu o acesso não sabe por quê
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L572 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINDINGS.md#L29 (Achados da auditoria de lançamento › Resumo)
+  - 'main:docs/audit/FINDINGS.md#L201 (Achados da auditoria de lançamento › P1: resolver antes de lançar › F-009 · P1 · MELHORAR · Comprovado)'
+  origem: Claude (auditoria de lançamento)
+  proposta: rebaixar um adulto pede confirmação (`askConfirm`, é ação sem volta para o outro) e avisa a pessoa no sino; ou passa por votação dos responsáveis
+  justificativa: protege a relação na casa, que é o diferencial do app
+  riscos: o padrão é "desfazer em vez de confirmar"; aqui o dano é para outra pessoa. A regra deveria ganhar a exceção "o que afeta outra pessoa" (P-12 em `PROPOSTAS.md`)
+  aceitacao: rebaixar um adulto pede confirmação e gera aviso para ele; ação aparece em Na casa
+  concorrencia: OurHome separa pais e filhos no convite; Google Family exige confirmação para mudar o papel
+  fundamento: 'Nielsen 3 e 5; SDT (autonomia); regra do `CLAUDE.md` do PWA: decisão que vale para a casa passa por votação'
+  impacto: médio
+  esforco: baixo
+  prioridade_sugerida: P1
+  frente: T02
+  relacionadas:
+  - EVO-IA-036
+  estado: em análise
+  arquivos:
+  - CLAUDE.md
+  - src/components/casa/Morador.tsx
+  - src/dados/morador.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-F-019
+  titulo: 'Resolver F-019: "Em dia" mostra 88% na Casa e 96% em Quem fez o quê'
+  modulos:
+  - casa
+  temas:
+  - concorrentes
+  - interface
+  - nielsen
+  - gamificacao
+  problema: F-019
+  descricao: a mesma medida com dois valores
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L582 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINDINGS.md#L39 (Achados da auditoria de lançamento › Resumo)
+  - 'main:docs/audit/FINDINGS.md#L360 (Achados da auditoria de lançamento › P2: primeiras semanas depois do lançamento › F-019 · P2 · MELHORAR · Comprovado)'
+  origem: Claude (auditoria de lançamento)
+  proposta: uma função só para "Em dia" usada nos dois lugares (ou nomes diferentes se medem coisas diferentes)
+  justificativa: consistência
+  riscos: nenhum
+  aceitacao: o mesmo número nos dois lugares, coberto por teste
+  concorrencia: Sweepy mostra um só índice de limpeza da casa
+  fundamento: Nielsen 4
+  impacto: médio
+  esforco: baixo
+  prioridade_sugerida: P2
+  frente: T07
+  estado: em análise
+  arquivos:
+  - src/components/casa/QuemFez.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-F-026
+  titulo: 'Resolver F-026: Sem convite com recompensa nem medição do funil'
+  modulos:
+  - casa
+  temas:
+  - concorrentes
+  - psicologia
+  - gamificacao
+  - monetizacao
+  - conversao
+  - aquisicao
+  - integracao
+  problema: F-026
+  descricao: sem funil, o lançamento não diz onde a pessoa desiste; o valor do app cresce com o segundo morador, e nada incentiva convidar
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L589 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINDINGS.md#L46 (Achados da auditoria de lançamento › Resumo)
+  - 'main:docs/audit/FINDINGS.md#L469 (Achados da auditoria de lançamento › P2: primeiras semanas depois do lançamento › F-026 · P2 · ACRESCENTAR · Comprovado)'
+  origem: Claude (auditoria de lançamento)
+  proposta: 6 eventos de funil em `track` e um painel no admin; convite com recompensa simbólica (borda da casa quando o segundo morador entra), sem dinheiro
+  justificativa: o crescimento do Homya depende da casa
+  riscos: nenhum dado de conteúdo no evento
+  aceitacao: painel com conversão de cada passo por semana
+  concorrencia: Cozi ("uma assinatura cobre a família"); Splitwise cresce porque cada despesa dividida convida alguém
+  fundamento: Fogg (gatilho), efeito de rede; Growth (loop de convite)
+  impacto: alto
+  esforco: médio
+  prioridade_sugerida: P2
+  frente: T13
+  relacionadas:
+  - EVO-IA-104
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
+- id: EVO-IA-006
+  titulo: 'Resolver IA-006: Mesmo endpoint sai de cada casa sequencialmente, retorna 500 após falha, e não verifica explicitamente errors na…'
+  modulos:
+  - casa
+  temas:
+  - correcao
+  - nova-funcionalidade
+  - gamificacao
+  - arquitetura
+  problema: IA-006
+  descricao: 'IA-006 — P1 — Novo: exclusão parcial possível — Mesmo endpoint sai de cada casa sequencialmente, retorna 500 após falha, e não verifica explicitamente errors na consulta de membros e nas duas
+    deleções auxiliares. Se falha intermediária, pode alterar algumas casas sem concluir conta. Testar falhas injetadas/idempotência, último responsável, dados pessoais e compartilhados; não executar em
+    produção.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L55 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-006)
+  - audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md#L11 (Lote 0 — diagnóstico inicial e gates iOS › Evidências e achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P1
+  frente: T01
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-027
+  titulo: 'Resolver IA-027: **IA-027 P2 (modelo de justiça doméstica)**: QuemFez.tsx 276–281 define equilíbrio por distância de divisão igual;…'
+  modulos:
+  - casa
+  temas:
+  - automacao
+  - personalizacao
+  - gamificacao
+  - experimento
+  problema: IA-027
+  descricao: '**IA-027 P2 (modelo de justiça doméstica)**: QuemFez.tsx 276–281 define equilíbrio por distância de divisão igual; regras/casa.ts 159–183 estima meta de pontos pela frequência, não esforço/disponibilidade.
+    Igualdade de quantidade não comprova justiça; mensagem pode gerar atrito. Oferecer meta individual por disponibilidade, esforço, tempo e acordo explícito, sem ranking obrigatório; mostrar cobertura
+    da medição. Aceitação: pessoa com menor tempo disponível cumpre meta combinada, não rotular divisão como injusta automaticamente. Esforço médio; hipótese de produto a testar.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L160 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-027)
+  origem: ChatGPT (auditoria independente)
+  aceitacao: 'Aceitação: pessoa com menor tempo disponível cumpre meta combinada, não rotular divisão como injusta automaticamente.'
+  prioridade_sugerida: P2
+  frente: T12
+  estado: em análise
+  arquivos:
+  - src/components/casa/QuemFez.tsx
+  - src/dados/regras/casa.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - dependencias
+- id: EVO-IA-029
+  titulo: 'Resolver IA-029: **IA-029 P1 (escopo e privacidade analítica)**: QuemFez.tsx 346–389 passa dados.conclusoes sem filtrar para tempoGasto;…'
+  modulos:
+  - casa
+  - tarefas
+  temas:
+  - gamificacao
+  - importacao-exportacao
+  - seguranca-privacidade
+  problema: IA-029
+  descricao: '**IA-029 P1 (escopo e privacidade analítica)**: QuemFez.tsx 346–389 passa dados.conclusoes sem filtrar para tempoGasto; regras/tarefas.ts 373–398 soma registros do período e agrupa por título
+    sem private. Enquanto regras/casa.ts 148–155 exclui private de pontos domésticos. Se dados locais incluem privadas do titular, podem contaminar relatórios da casa; exposição cruzada depende RLS e não
+    comprovada. Separar relatórios pessoal/casa e aplicar filtro antes de qualquer agregação; não exibir nomes/tempos privados de terceiros. Aceitação: tarefa pessoal não altera relatório compartilhado,
+    incluindo exportação e gráfico, com dois usuários. Esforço baixo/médio.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L170 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-029)
+  origem: ChatGPT (auditoria independente)
+  aceitacao: 'Aceitação: tarefa pessoal não altera relatório compartilhado, incluindo exportação e gráfico, com dois usuários.'
+  prioridade_sugerida: P1
+  frente: T02
+  estado: em análise
+  arquivos:
+  - src/components/casa/QuemFez.tsx
+  - src/dados/regras/casa.ts
+  - src/dados/regras/tarefas.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - dependencias
+- id: EVO-IA-036
+  titulo: 'Resolver IA-036: Confirmação de mudança de papel, resumo de capacidades, estado pendente, rollback/mensagem específica de recusa,…'
+  modulos:
+  - casa
+  temas:
+  - interface
+  - arquitetura
+  - seguranca-privacidade
+  - operacao
+  problema: IA-036
+  descricao: IA-036 P1, extensão do F-009 — morador.ts 8–18 otimista antes de set_member_access; comentário afirma leitura corrige recusa; regras/acesso.ts 23–29 impede último responsável somente com snapshot.
+    Não prova bypass RLS. — Confirmação de mudança de papel, resumo de capacidades, estado pendente, rollback/mensagem específica de recusa, validação servidor transacional e concorrente; testar dois admins
+    simultaneamente e usuário offline, sem produção. Esforço médio.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02B-hoje-rotina-casa.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L205 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-036)
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02B-hoje-rotina-casa.md#L20 (Lote 2B — Hoje, Rotina, Notificações e Administração da Casa › Achados IA-031 a IA-038)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P1
+  frente: T02
+  estado: em análise
+  arquivos:
+  - src/dados/morador.ts
+  - src/dados/regras/acesso.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-037
+  titulo: 'Resolver IA-037: Mostrar quantos vínculos afetados, arquivar ou reatribuir ao excluir, preservar histórico; testar tarefas multi-cômodo,…'
+  modulos:
+  - casa
+  temas:
+  - integracao
+  - personalizacao
+  - psicologia
+  problema: IA-037
+  descricao: IA-037 P1, integridade relacional — comodo/[id].tsx 211–220 exclui apenas cômodo da lista; dados/casa.ts 151–161 grava JSON de cômodos, sem migração explícita de referências. Tarefas/itens
+    com room/opts.c/opts.cs podem ficar órfãos; comportamento do banco não validado. — Mostrar quantos vínculos afetados, arquivar ou reatribuir ao excluir, preservar histórico; testar tarefas multi-cômodo,
+    compras, limpeza, undo e concorrência. Esforço médio.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02B-hoje-rotina-casa.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L210 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-037)
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02B-hoje-rotina-casa.md#L21 (Lote 2B — Hoje, Rotina, Notificações e Administração da Casa › Achados IA-031 a IA-038)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P1
+  frente: T06
+  estado: em análise
+  arquivos:
+  - src/app/(abas)/comodo/[id].tsx
+  - src/dados/casa.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-038
+  titulo: 'Resolver IA-038: Revisar join server-side, token de uso limitado/expirável ou código rotacionável com revogação e papel explícito;…'
+  modulos:
+  - casa
+  temas:
+  - navegacao
+  - design-system
+  - planos-limites
+  - aquisicao
+  - seguranca-privacidade
+  problema: IA-038
+  descricao: IA-038 P1 investigação, não defeito confirmado — convite.ts 26–45 compartilha link baseado no invite_code corrente; Moradores.tsx 45 impede convite pela UI dependente, não comprova validação
+    de join. Expiração/rotação/revogação não localizadas nesses fluxos. — Revisar join server-side, token de uso limitado/expirável ou código rotacionável com revogação e papel explícito; convite para conta
+    errada e link vazado/reutilizado, revogar, limite de tentativas, deep link pós-login, dependente. Sem acessar contas reais. Esforço depende backend.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02B-hoje-rotina-casa.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L215 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-038)
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02B-hoje-rotina-casa.md#L22 (Lote 2B — Hoje, Rotina, Notificações e Administração da Casa › Achados IA-031 a IA-038)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P1
+  frente: T02
+  estado: em análise
+  arquivos:
+  - src/components/casa/Moradores.tsx
+  - src/dados/convite.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-P-07
+  titulo: P-07 Onboarding
+  modulos:
+  - casa
+  - onboarding
+  - tarefas
+  temas:
+  - interface
+  - acessibilidade
+  - gamificacao
+  - ativacao-onboarding
+  - aquisicao
+  descricao: tutoriais em sequência são pulados; o que ensina é o vazio que convida à ação, e os vazios do Homya já são bons (M-002). Cinco tutoriais de 3 passos são 15 telas antes de usar
+  fontes:
+  - main:docs/audit/PROPOSTAS.md#L107 (Propostas de consultor independente (seção 15 do pedido) › P-07 · Onboarding)
+  origem: Claude (propostas de consultor, PROPOSTAS.md)
+  alternativas:
+    conservadora: Prévia só no Hoje
+    evolutiva: '**sem Prévia**; primeira semana guiada por **um** próximo passo por vez no Hoje ("Convide quem mora com você", "Anote o que falta comprar"), que some quando feito; foco no segundo morador'
+    disruptiva: 'começar pela casa: o primeiro passo depois de entrar é escolher "com quem você mora" e mandar o convite; o app só monta o resto depois'
+  recomendacao: evolutiva
+  contraria: '"Prévia da seção" (Gus, 31/10)'
+  beneficio: menos atrito; mais convites (o que de fato prende a casa)
+  riscos: quem gosta de explicação perde; manter o ? no alto que abre a explicação sob pedido
+  diretriz_atual: Prévia "Como funciona" com 3 passos em cada seção, na primeira visita, em janela por cima (Gus, 31/10 e 02/11); Montar o seu mês em etapas
+  estado: em análise
+  nota_estado: 'Recomendação de IA: não é decisão. A revisão independente (FINAL-REPORT do ChatGPT) concorda, discorda ou pede teste; ver parecer_independente.'
+  parecer_independente: Concordar com contexto — medir ação real e não seeds/visitas; preservar ajuda
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - impacto
+  - esforco
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida

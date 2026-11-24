@@ -1,0 +1,123 @@
+# Oportunidades de evolução — módulo principal: notas. Catálogo vivo: edite aqui (estado, aprovação, prioridade).
+# A importação das auditorias só acrescenta registros novos; oportunidade nova à mão: EVO-M-nnn. Nada aqui está aprovado só por estar listado.
+oportunidades:
+- id: EVO-04AVEICULO-002
+  titulo: '- R060/R061, J078/J088: Notas.tsx, dados/notas.ts, regras/notas.ts (trechos); criar/editar/sair, checklist,…'
+  modulos:
+  - notas
+  - testes
+  - filmes
+  temas:
+  - nova-funcionalidade
+  - seguranca-privacidade
+  descricao: '- R060/R061, J078/J088: Notas.tsx, dados/notas.ts, regras/notas.ts (trechos); criar/editar/sair, checklist, privacidade, lembrete, pasta, transformar em tarefa. R012/R013 redirecionamentos
+    ainda pendentes; testes de texto, autosave, concorrência, anexos, iOS e lembretes pendentes.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md#L6 (Lote 4A — Veículos, filmes/séries, notas, objetivos e ajustes › Cobertura parcial e pendências)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  arquivos:
+  - src/components/casa/Notas.tsx
+  - src/dados/notas.ts
+  - src/dados/regras/notas.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-IA-061
+  titulo: 'Resolver IA-061: dados/notas.ts 85–103 paraTarefa private=!!n.private && dados.membros.length>1. Nota privada de pessoa sozinha gera…'
+  modulos:
+  - notas
+  temas:
+  - aquisicao
+  - seguranca-privacidade
+  problema: IA-061
+  descricao: IA-061 — P0 condicional, alta estática — dados/notas.ts 85–103 paraTarefa private=!!n.private && dados.membros.length>1. Nota privada de pessoa sozinha gera tarefa não privada; convite posterior
+    pode expor título/checklist. RLS real pendente. Preservar escopo de origem sem depender de número de moradores, prévia do que compartilha; teste antes/depois convite, API direta, duas casas. Bloquear
+    se exposição indevida confirmada. Esforço baixo.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L330 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-061)
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md#L15 (Lote 4A — Veículos, filmes/séries, notas, objetivos e ajustes › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P0
+  frente: T02
+  estado: em análise
+  arquivos:
+  - src/dados/notas.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-062
+  titulo: 'Resolver IA-062: Notas.tsx 171–204: ao sair com erro em lembrete/vencimento, avisa que não salvou e permite sair; não há persistência…'
+  modulos:
+  - notas
+  temas:
+  - navegacao
+  - arquitetura
+  problema: IA-062
+  descricao: 'IA-062 — P1, risco de integridade — Notas.tsx 171–204: ao sair com erro em lembrete/vencimento, avisa que não salvou e permite sair; não há persistência explícita do rascunho nesse trecho.
+    Texto digitado pode se perder por erro em campo secundário, inclusive navegar outra aba. Salvar rascunho local segregado, indicar sincronização/erro e opção de descartar; teste nota nova/editada, prazo
+    inválido, app morto, offline, volta; jamais guardar rascunho de outro usuário após logout. Esforço médio.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L335 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-062)
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md#L16 (Lote 4A — Veículos, filmes/séries, notas, objetivos e ajustes › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P1
+  frente: T09
+  estado: em análise
+  arquivos:
+  - src/components/casa/Notas.tsx
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-067
+  titulo: 'Resolver IA-067: dados/notas.ts 85–103 paraTarefa gera novo ID e opts:null, não grava vínculo de origem; repetir ação pode criar…'
+  modulos:
+  - notas
+  temas:
+  - correcao
+  - nova-funcionalidade
+  - integracao
+  - navegacao
+  - conversao
+  - arquitetura
+  - seguranca-privacidade
+  problema: IA-067
+  descricao: IA-067 — P2, alta — dados/notas.ts 85–103 paraTarefa gera novo ID e opts:null, não grava vínculo de origem; repetir ação pode criar duplicatas e mudanças no checklist não se refletem. Permitir
+    criar cópia explicitamente ou tarefa vinculada com ID, origem, escopo, prevenção de duplicidade e navegação de volta; não impor sincronização bidirecional sem escolha. Testar conversão duas vezes, mudança
+    de privacidade, exclusão/undo. Esforço médio.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L360 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-067)
+  - audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md#L21 (Lote 4A — Veículos, filmes/séries, notas, objetivos e ajustes › Achados)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P2
+  frente: T06
+  estado: em análise
+  arquivos:
+  - src/dados/notas.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias

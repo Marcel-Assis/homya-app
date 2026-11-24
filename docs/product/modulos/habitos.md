@@ -1,0 +1,165 @@
+# Hábitos (Pessoal) (`habitos`)
+
+> Gerado por `npm run docs:gerar` a partir de [modulos.yaml](../catalogos/modulos.yaml), dos catálogos e do índice do código (main conferida: 35ebd24). Só o trecho "Notas" é escrito à mão.
+
+Palavras que levam aqui: hábito, hábitos, pessoal, eu, objetivo do dia, alvo, sequência, constância, contar vezes, número, kit, pronto, registrar, goals. Consulta rápida: `npm run context -- habitos`.
+
+## Notas (escritas à mão)
+
+<!-- manual -->
+**Regras e decisões vigentes** (vieram do CLAUDE.md em 24/11/2026, sem mudança de conteúdo; valem como antes):
+
+- **Sem Metas** (Gus 13/11): a seção Metas saiu do app (ninguém tinha criado uma meta) e a Rotina ficou no lugar dela no menu.
+  O que era meta mora no lugar do assunto: algo grande em etapas é **projeto** (Tarefas › Mais), dinheiro é **objetivo** (Dinheiro › Plano),
+  o que se repete é **hábito** (Pessoal). Linhas `goals` de kind 'meta' antigas ficam no banco e fora das telas (`FORA`).
+<!-- /manual -->
+
+## Funcionalidades (11)
+
+Catálogo: [habitos.yaml](../catalogos/funcionalidades/habitos.yaml). Estado = o que existe no código; validação = o que comprova.
+
+| ID | Nome | Onde | Estado | Plano / plataforma |
+|---|---|---|---|---|
+| `habitos` | Hábitos (aba Pessoal) | aba Pessoal (/eu) | implementada | Grátis: 3 hábitos ativos (PLAN_LIMITS) |
+| · `habitos.agenda` | Hábito com agenda em Tarefas | — | implementada | todos |
+| · `habitos.anotar` | Anotar hábitos pelo texto | — | implementada | todos |
+| · `habitos.criar` | Novo hábito | + › Hábito | implementada | todos |
+| · `habitos.ideias` | Ideias de hábitos (com a fonte) | — | implementada | todos |
+| · `habitos.numero` | Peso e medidas | — | implementada | todos |
+| · `habitos.pagina` | Página do hábito | /habito/[id] | implementada | Gráficos e meses anteriores no Plus |
+| · `habitos.pausar` | Pausar e protetores da sequência | — | implementada | todos |
+| · `habitos.registrar` | Registrar o dia do hábito | — | implementada | todos |
+| · `habitos.semana` | Sua semana e Seu mês | Pessoal › Sua semana (/eu/semana) | implementada | todos |
+| · `habitos.tarefasdacasa` | Fazer tarefas da casa (hábito) | — | implementada | todos |
+
+### O que cada uma faz
+
+- **Hábitos (aba Pessoal)** (`habitos`): O que se repete ou se acompanha; cartões de hábitos com anel do dia, atalhos editáveis (Sua semana, Minhas listas, Anotações). _Também: pessoal, eu, objetivos, rotina pessoal, metas pessoais._
+- **Novo hábito** (`habitos.criar`): Escolhe um tipo pronto ou do seu jeito (vezes por dia, semana ou mês; contar vezes; peso e medidas; fazer tarefas da casa) e o alvo.
+- **Página do hábito** (`habitos.pagina`): Capa com o progresso, constância, calendário, desempenho (gráfico com meta e média) e o histórico.
+- **Registrar o dia do hábito** (`habitos.registrar`): O toque do dia (+1, + copo) na linha ou o registro completo (série, corrida, refeição, noite…); um registro de goal_entries por dia. _Também: marcar hábito, + copo, registro._
+- **Sua semana e Seu mês** (`habitos.semana`): A nota da semana (o que atrapalhou), o resumo das tarefas e dos hábitos do mês.
+
+### Regras
+
+Estado das regras das 11 funcionalidades: 1 nos-filhos, 10 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+
+## Personalizações (2)
+
+| ID | Nome | Padrão | Guardado | Escopo | Entre aparelhos |
+|---|---|---|---|---|---|
+| `P-ATALHOS-PESSOAL` | Atalhos do alto do Pessoal | — | banco, set_tela (tela "hoje", com prefixo da seção; set_tela só aceita hoje, casa e compras) | pessoa | sim |
+| `P-HABITO-COR` | Cor do cartão do hábito | — | banco, goals.cfg.cor | pessoa (o hábito) | sim |
+
+## Integrações (3)
+
+| ID | De → para | Estado | Como |
+|---|---|---|---|
+| `I06` | habitos → tarefas | existente | A agenda do hábito cria tarefas (agendaEmTarefas, tarefasDoHabito); concluir a tarefa registra o hábito (concluirDoRegistro, habitoDaTarefa). |
+| `I16` | plataforma → habitos | proposta | autorização por tipo, origem, sem duplicar, revogável |
+| `I24` | habitos → transversal | proposta | métricas separadas, sem porcentagem arbitrária |
+
+## Código (38 arquivos, 7271 linhas)
+
+Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
+
+| Arquivo | Linhas | Resumo | Símbolos exportados |
+|---|---|---|---|
+| `src/components/eu/Registrar.tsx` | 1526 | O toque do dia de cada hábito, dentro da janela dele (o detail de cada pronto no PWA): | Registrar, SeriesDoExercicio |
+| `src/components/eu/FormHabito.tsx` | 860 | O formulário do hábito (objSheet e o form de cada pronto no PWA): | FormHabito |
+| `src/components/eu/JanelaHabito.tsx` | 372 | A janela do hábito (objDetailHtml e o objSheet do PWA). | JanelaHabito, VerHabito |
+| `src/dados/regras/habitos/anotar.ts` | 366 | O Anotar também registra nos hábitos (Gus, 25/10: | lerMinutos, lerHabito, juntarLeituras |
+| `src/dados/habitos.ts` | 360 | As gravações dos Hábitos, como no PWA (addGoalEntry, kitSetDay, saveGoal_, goalPauseSet e objAct em js/goals.… | ctxDe, useCtxHabitos, useHabitos |
+| `src/dados/regras/habitos/form.ts` | 345 | O formulário do hábito (saveGoal_ e o save de cada pronto no PWA), sem tela: | PADRAO_FORM, montarHabito, formDe |
+| `src/app/(abas)/habito/[id]/index.tsx` | 333 | A página do hábito (no lugar da janela longa, Gus 25/10; o padrão no documento "Páginas dedicadas"): |  |
+| `src/dados/regras/habitos/progresso.ts` | 284 | O progresso de cada hábito (goalProgress) e o bloco Desempenho (perfHtml): | KIT, ehKit, progresso, pedeHoje, noAlvo, emDia, ordemDeHoje, FAIXAS, desempenho, perfDe, perfComum, vistos, meusAtivos, aba, rotuloDoAnel |
+| `src/dados/regras/habitos/base.ts` | 275 | Hábitos, sem tela e sem rede (js/goals.js do PWA): | FORA, ehHabito, vaiEmHabitos, GPER, GPLU, MERCADO, MAX_ATIVOS, fmt, lerNumero, num, chaveTarefa, mesmaTarefa, inicio, proximo, anterior, quemPode, podeMarcar, … |
+| `src/components/eu/PainelEu.tsx` | 261 | O painel de Eu (o desenho aprovado do app novo, com a identidade Ticto): | PainelEu |
+| `src/dados/regras/habitos/ideias.ts` | 244 | Ideias para uma vida melhor (GIDEAS em js/goals-sleep.js): | TEMAS, IDEIAS, ideiaEmUso, ideias, formDaIdeia |
+| `src/dados/regras/habitos/mes.ts` | 201 | Sua semana e Seu mês (js/mes.js): | NOTAS_SEMANA, ATRAPALHOU, DIAS_DE_MARCAR, faixaDoMes, feitasEntre, variacao, variacaoTexto, linhasDosHabitos, destaque, seuMes, resumoDoMes, diaDeMarcar, comDi… |
+| `src/app/(abas)/eu.tsx` | 184 | Eu: | Eu |
+| `src/components/eu/SuaSemana.tsx` | 170 | Sua semana e Seu mês (js/mes.js do PWA), as partes da página /eu/semana: | Semana, Mes |
+| `src/components/eu/PaginaOutros.tsx` | 167 | As seções próprias dos outros prontos na página do hábito: | DiarioDeHumor, EvolucaoHumor, EvolucaoAgua, EvolucaoParar, Ciclos, EvolucaoCiclo |
+| `src/components/eu/Constancia.tsx` | 126 | A Constância do Pessoal (Gus 02/11), numa linha dentro da capa dos anéis: | ConstanciaNaCapa |
+| `src/components/eu/Calendario.tsx` | 118 | O calendário do hábito, como no Loop e no Streaks: | diasFeitos, CalendarioHabito |
+| `src/components/eu/LinhaHabito.tsx` | 88 | A linha de um hábito (goalRow do PWA): | LinhaHabito |
+| `src/dados/regras/habitos/tarefas.ts` | 88 | A ligação entre Hábitos e Tarefas (kitTaskDone, kitTaskUndo e goalTasksDone em js/goals-kits.js do PWA), sem … | marcasDaTarefa, marcaDoTreinoDeHoje, tarefasDoRegistro, tarefasParaConcluir, textoDasTarefas |
+| `src/components/eu/PaginaNumero.tsx` | 79 | As seções próprias de dois hábitos que caíam na Evolução comum (dias na semana e sequência, sem as métricas d… | EvolucaoNumero, EvolucaoJejum |
+| `src/components/eu/Desempenho.tsx` | 77 | O bloco Desempenho do hábito (perfHtml do PWA): | Desempenho |
+| `src/dados/anotarHabitos.ts` | 71 | A gravação do que o Anotar entendeu como registro de hábito (regras/habitos/anotar.ts), pelas mesmas gravaçõe… | useAnotarHabitos |
+| `src/dados/regras/habitos/agenda.ts` | 70 | A agenda dos hábitos prontos em Tarefas (kitAgenda do PWA): | itensDaAgenda, temAgenda, agendaEmTarefas, planoDaAgenda, CAMPOS_DA_AGENDA, irmasNaAgenda |
+| `src/dados/regras/habitos/numero.ts` | 64 | A Evolução do peso e medidas (kind 'number'; como o Saúde, o Libra e o Happy Scale): | pontosDoNumero, evolucaoNumero, variacao |
+| `src/components/eu/JanelaIdeias.tsx` | 63 | Ideias para você (GIDEAS do PWA): | formDe, JanelaIdeias |
+| `src/components/eu/IconeHabito.tsx` | 58 | O ícone de cada tipo de hábito (no lugar do emoji, Gus 21/10): | ICONE_DO_TIPO, iconeDo, ICONE_HUMOR, IconeHabito |
+| `src/app/(abas)/eu/listas.tsx` | 54 | Minhas listas (Gus 31/10): | MinhasListas |
+| `src/app/(abas)/eu/semana.tsx` | 54 | Sua semana e Seu mês como página (no lugar da janela, Gus 25/10): | PaginaSemana |
+| `src/components/tarefas/DoHabito.tsx` | 49 | Na janela da tarefa que um hábito pôs em Tarefas (kitTaskHtml do PWA): | DoHabito |
+| `src/components/eu/CartaoTarefas.tsx` | 44 | As suas tarefas de hoje no Eu (Gus 01/11): | CartaoTarefas |
+| `src/dados/agendaHabito.ts` | 40 | Pôr a agenda do hábito em Tarefas (kitAgenda do PWA): | useAgendaDoHabito |
+| `src/dados/regras/tarefaHabito.ts` | 38 | A tarefa que um hábito pôs em Tarefas (kitTaskHtml e studyTaskHtml do PWA, js/goals-kits.js e js/estudo.js): | habitoDaTarefa |
+| `src/components/eu/CartaoNotas.tsx` | 35 | As suas anotações no Eu (Gus 31/10): | CartaoNotas |
+| `src/dados/regras/habitos/constancia.ts` | 31 | A Constância do Pessoal (Constancia.tsx): | dadosDaConstancia |
+| `src/dados/regras/habitos/tipos.ts` | 29 | Os tipos de hábito (GKINDS do PWA): | TIPOS, PRONTOS, DO_SEU_JEITO, emojiDe |
+| `src/components/eu/campos.tsx` | 23 | Pedaços dos formulários de Eu: | DIAS_FICHAS, alternar, Rotulo, Erro |
+| `src/dados/regras/habitos/index.ts` | 17 | Hábitos: |  |
+| `src/app/(abas)/metas.tsx` | 7 | o endereço antigo de Metas (a seção saiu em 13/11, Gus): | MetasAntigo |
+
+## Banco (o que o código deste módulo lê e grava)
+
+Tabelas: `goal_entries` (altera, exclui, insere), `goals` (altera, exclui, insere), `tasks` (altera, exclui, insere), `week_checks` (insere).
+
+Funções do banco: `goal_day_add`.
+
+Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
+
+## Testes
+
+`__tests__/agenda-habito.test.ts`, `__tests__/anotar-habitos.test.ts`, `__tests__/constancia.test.ts`, `__tests__/cor-do-habito.test.ts`, `__tests__/dieta-compra.test.ts`, `__tests__/dieta-medida.test.ts`, `__tests__/em-dia.test.ts`, `__tests__/energia.test.ts`, `__tests__/estante.test.ts`, `__tests__/estudo-pagina.test.ts`, `__tests__/habitos-pwa.test.ts`, `__tests__/hoje.test.ts`, `__tests__/humor-pagina.test.ts`, `__tests__/jejum.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/mascaras.test.ts`, `__tests__/metricas-do-assunto.test.ts`, `__tests__/parar.test.ts`, `__tests__/projetos.test.ts`, `__tests__/semana-pedido.test.ts`, `__tests__/sono-pagina.test.ts`, `__tests__/tarefaHabito.test.ts`, `__tests__/treino-tarefas.test.ts`, `__tests__/treino.test.ts`. Rodar: `npx jest __tests__/agenda-habito.test.ts __tests__/anotar-habitos.test.ts __tests__/constancia.test.ts __tests__/cor-do-habito.test.ts __tests__/dieta-compra.test.ts __tests__/dieta-medida.test.ts __tests__/em-dia.test.ts __tests__/energia.test.ts __tests__/estante.test.ts __tests__/estudo-pagina.test.ts __tests__/habitos-pwa.test.ts __tests__/hoje.test.ts __tests__/humor-pagina.test.ts __tests__/jejum.test.ts __tests__/ligacoes.test.tsx __tests__/mascaras.test.ts __tests__/metricas-do-assunto.test.ts __tests__/parar.test.ts __tests__/projetos.test.ts __tests__/semana-pedido.test.ts __tests__/sono-pagina.test.ts __tests__/tarefaHabito.test.ts __tests__/treino-tarefas.test.ts __tests__/treino.test.ts`.
+
+## Problemas conhecidos (12, das auditorias de 24/11)
+
+Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-RESULTS). Nada aqui foi corrigido por esta documentação.
+
+| ID | Prioridade | Estado | Validação | Resumo |
+|---|---|---|---|---|
+| `IA-050` | P0 | aberto | Bloqueado no backend | IA-050 — P0 condicional, alta na configuração, RLS pendente — form.ts 112–135 força private para mood/cycle/quit/fast, mas base permite outros tipos compartilh… |
+| `F-011` | P1 | aberto | Bloqueado no backend | Dados sensíveis (ciclo, humor, remédios) sem consentimento próprio (LGPD art. 11) |
+| `IA-040` | P1 | aberto | Pendente | IA-040 P1 (integridade): Registrar.tsx 1033–1043 busca por livro+dia mas chama definirDia; habitos.ts 97–105 busca primeiro registro por goal/user/dia sem note… |
+| `IA-043` | P1 | aberto | Pendente | IA-043 P1 (extensão IA-023): habitos/tarefas.ts 75–84 filtra todas as tarefas abertas com título correspondente; habitos.ts 66–73 conclui todas. Pode marcar at… |
+| `IA-044` | P1 | aberto | Pendente | IA-044 P1 (validação): treino.ts 153–163 usa num(ler(...)); base.ts 77–85 lerNumero inválido retorna NaN, num(NaN) vira 0. Carga malformada pode ser interpreta… |
+| `IA-048` | P1 | aberto | Confirmado com ressalva · P1 | IA-048 — P1, alta estática; gate segurança — jejum.ts 86–107 atribui etapas fisiológicas a horas fixas e calcula próximo horário; form.ts 278–282 aceita janela… |
+| `IA-042` | P2 | aberto | Pendente | IA-042 P2 (limitação arquitetural; P1 se perda inesperada em fluxo): habitos.ts 154–171 chave por exercício/dia, sobrescreve info.s/p; treino.ts 14–38 e 65–66 … |
+| `IA-047` | P2 | aberto | Pendente | IA-047 P2 (estratégia de produto): base.ts 68 MAX_ATIVOS=10 e FormHabito.tsx 120–121 rejeita novos ativos mesmo antes de avaliar Plus no trecho; plano gratuito… |
+| `IA-054` | P2 | aberto | Pendente | IA-054 — P2, alta — form.ts 163–172 rejeita to<=from, portanto janela água cruzando meia-noite não configurável. agua.ts 28 estima por peso e limita 6L; não tr… |
+| `F-029` | P3 | aberto | Pendente | "Meta" na Dieta, contra o glossário |
+| `F-037` | P3 | aberto | Pendente | Sono "0 de 7 noites" ambíguo |
+| `F-040` | P4 | aberto | Pendente | Dia livre da sequência no app novo |
+
+## Oportunidades de evolução (31)
+
+Estados: em análise 30, rejeitada 1. Nada aqui está aprovado só por estar listado. Arquivo: [habitos.yaml](../../evolution/oportunidades/habitos.yaml).
+
+- `EVO-02ATAREFAS-002` [em análise; P1] - **IA-024 P1 (integridade de recorrência, confiança alta na projeção cliente)**: dados/tarefas.ts 124–143…
+- `EVO-02ATAREFAS-008` [em análise; P2] - **IA-030 P2 (semântica de previsão)**: regras/tarefas.ts 103–146 calcula próxima data a partir da conclusão…
+- `EVO-03AHABITOS-008` [em análise] Manter goals como catálogo de metas e fachada unificada; mover dados que crescem para entidades relacionais…
+- `EVO-05BUXDESIG-005` [em análise] A conservadora (pré-lançamento): manter Hoje/Pessoal/Casa/Compras/Dinheiro; destacar Tarefas/Agenda/Rotina,…
+- `EVO-05CPOSICIO-001` [em análise] Não reduzir Homya a casa nem prometer paridade absoluta com todos especialistas. Categoria: organização…
+- `EVO-CBENCHMARK-001` [em análise] S2
+- `EVO-CBENCHMARK-009` [em análise] - **Problema**: manter a regularidade.
+- `EVO-CBENCHMARK-011` [em análise] - **Como adaptar**: manter "A casa \| Só eu" nas anotações; mostrar quem mudou (F-027).
+- `EVO-CODEXHANDO-004` [em análise] 2. Executar npm run tipos, npm run lint e npm test -- --runInBand (ajustar gerenciador conforme lockfile);…
+- `EVO-COVERAGE-002` [em análise] 1. Em checkout isolado, gerar manifestos por git ls-files -- src/app src/components src/dados __tests__…
+- `EVO-CPRELAUNCH-002` [em análise] 10
+- `EVO-CREADME-001` [em análise; P0] `PRE-LAUNCH.md`
+- … +19 (veja o arquivo)
+
+## Decisões do proprietário (6)
+
+Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
+
+- `DEC-006` Gus, 01/11/2026: Contraste AA sempre (Gus 01/11): texto normal 4,5:1 (inclusive o cinza sobre o brilho do alto), texto grande (o nome do alto, o número do (main:CLAUDE.md#L28)
+- `DEC-014` Gus, 31/10/2026: Cartão de número, um só para toda seção (Gus 31/10): hábito, cômodo, meta, os números de Dinheiro e os blocos das páginas usam `Cartao` (main:CLAUDE.md#L54)
+- `DEC-024` Gus, 12/11/2026: Rotina (Gus 12/11): a escala e os tipos de dia moram num `goals` de kind `rotina` (Só eu, `cfg` até 16 KB, v178) e ficam fora das listas de hábitos (`FORA` em `habitos/base.ts`; lista nova de `goals`: tire o kind `rotina`). (main:CLAUDE.md#L100)
+- `DEC-032` Gus, 02/11/2026: É uma janela por cima da seção escurecida, com o passo no alto ("Pessoal · 1 de 3"), X, Voltar e Próximo (Gus 02/11: o leigo achou que já era a seção); fica vista assim que abre, e o ? no alto da seção reabre (`useComoFunciona` + `ajuda` d… (main:CLAUDE.md#L115)
+- `DEC-037` Gus, 02/11/2026: Campos de número (Gus 02/11): ninguém digita vírgula, dois-pontos nem barra. (main:CLAUDE.md#L129)
+- `DEC-064` Gus, 31/10/2026: As listas Só eu moram também em Pessoal, em Minhas listas (`/eu/listas`, `minhasListas`; Gus 31/10): a lista nova de lá já vem em (main:LEIA-ME.md#L80)

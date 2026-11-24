@@ -1,0 +1,499 @@
+# Oportunidades de evolução — módulo principal: agenda. Catálogo vivo: edite aqui (estado, aprovação, prioridade).
+# A importação das auditorias só acrescenta registros novos; oportunidade nova à mão: EVO-M-nnn. Nada aqui está aprovado só por estar listado.
+oportunidades:
+- id: EVO-02ATAREFAS-003
+  titulo: '- **IA-025 P2 (consistência visual)**: Agenda.tsx 75–86 usa caiNoDia sem repeat_until; regras/tarefas.ts…'
+  modulos:
+  - agenda
+  - habitos
+  - compras
+  temas:
+  - interface
+  descricao: '- IA-025 P2 (consistência visual): Agenda.tsx 75–86 usa caiNoDia sem repeat_until; regras/tarefas.ts 343–348 inclui fim da série no detalhe. Marcador após fim pode não ter item. Usar mesma
+    projeção em grade/lista; teste série diária até dia 25 e dia 26 vazio. Esforço baixo.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md#L16 (Lote 2A — Tarefas, Projetos, Agenda, Rotina e Casa › Achados)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  prioridade_sugerida: P2
+  esforco: baixo
+  relacionadas:
+  - EVO-IA-025
+  arquivos:
+  - src/components/tarefas/Agenda.tsx
+  - src/dados/regras/tarefas.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-02ATAREFAS-006
+  titulo: '- **IA-028 P2 (paridade funcional Agenda)**: dados/compromissos.ts 9–26 e JanelaCompromisso.tsx 66–118…'
+  modulos:
+  - agenda
+  - tarefas
+  - notas
+  temas:
+  - correcao
+  - aprofundar
+  - importacao-exportacao
+  descricao: '- IA-028 P2 (paridade funcional Agenda): dados/compromissos.ts 9–26 e JanelaCompromisso.tsx 66–118 oferecem início, dias múltiplos, repetição anual e visibilidade; não há horário final, recorrência
+    semanal/mensal, local, notas, convidados ou lembrete específico no formulário lido. Não afirmar inexistência global. Evoluir a agenda com duração, dia inteiro, regra de repetição, lembretes configuráveis,
+    exceções, fonte externa. Aceitação: aula toda terça 19–20h, reunião que cruza meia-noite, editar uma ocorrência, timezone e exportação/importação sem duplicar. Esforço alto.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md#L19 (Lote 2A — Tarefas, Projetos, Agenda, Rotina e Casa › Achados)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  prioridade_sugerida: P2
+  esforco: alto
+  relacionadas:
+  - EVO-IA-028
+  arquivos:
+  - src/components/tarefas/JanelaCompromisso.tsx
+  - src/dados/compromissos.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-02ATAREFAS-010
+  titulo: Prioridade, tags, filtros salvos, áreas, listas de contexto
+  modulos:
+  - agenda
+  - projetos
+  - rotina
+  temas:
+  - concorrentes
+  - planos-limites
+  descricao: '| Prioridade, tags, filtros salvos, áreas, listas de contexto | NV | Todoist e Things; oferecer organização opcional e filtros por contexto, energia e tempo |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md#L27 (Lote 2A — Tarefas, Projetos, Agenda, Rotina e Casa › Matriz competitiva e oportunidades (C observado;
+    P parcial/limite; NV não verificado, não equivale a ausente))
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  concorrentes:
+  - things
+  - todoist
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-02ATAREFAS-011
+  titulo: Data planejada separada do prazo real
+  modulos:
+  - agenda
+  - projetos
+  - rotina
+  temas:
+  - concorrentes
+  - planos-limites
+  descricao: '| Data planejada separada do prazo real | NV | Things/Todoist; preservar deadline ao reagendar |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md#L28 (Lote 2A — Tarefas, Projetos, Agenda, Rotina e Casa › Matriz competitiva e oportunidades (C observado;
+    P parcial/limite; NV não verificado, não equivale a ausente))
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  concorrentes:
+  - things
+  - todoist
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-02ATAREFAS-013
+  titulo: Revisão de pendências, replanejamento por capacidade
+  modulos:
+  - agenda
+  - projetos
+  - rotina
+  temas:
+  - concorrentes
+  - interface
+  - planos-limites
+  descricao: '| Revisão de pendências, replanejamento por capacidade | P/NV | Structured Replan; ação explícita para mover, pular, delegar, retirar do dia; preservar datas reais |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md#L34 (Lote 2A — Tarefas, Projetos, Agenda, Rotina e Casa › Matriz competitiva e oportunidades (C observado;
+    P parcial/limite; NV não verificado, não equivale a ausente))
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  concorrentes:
+  - structured
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-02ATAREFAS-017
+  titulo: Mudar folga/turno
+  modulos:
+  - agenda
+  - rotina
+  - projetos
+  temas:
+  - integracao
+  descricao: '| Mudar folga/turno | preservar compromissos fixos, prazos e histórico; sugerir reorganizar flexíveis |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md#L53 (Lote 2A — Tarefas, Projetos, Agenda, Rotina e Casa › Proposta integrada)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-02ATAREFAS-021
+  titulo: '- Evolutiva: oferecer Hoje/Agenda como espaço de planejamento unificado com timeline e inbox opcional; áreas…'
+  modulos:
+  - agenda
+  - projetos
+  - rotina
+  temas:
+  - retencao
+  - monetizacao
+  descricao: '- Evolutiva: oferecer Hoje/Agenda como espaço de planejamento unificado com timeline e inbox opcional; áreas pessoais/casa, filtros salvos e drag/drop acessível com alternativa por botão.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md#L60 (Lote 2A — Tarefas, Projetos, Agenda, Rotina e Casa › UX, retenção e monetização)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-02ATAREFAS-022
+  titulo: '- Disruptiva (protótipo, não implementar agora): planejar por capacidade de tempo e restrições da vida, não…'
+  modulos:
+  - agenda
+  - projetos
+  - rotina
+  temas:
+  - simplificar
+  - interface
+  - retencao
+  - monetizacao
+  descricao: '- Disruptiva (protótipo, não implementar agora): planejar por capacidade de tempo e restrições da vida, não por módulo; sugerir reorganização com confirmação, explicar escolhas. Não remover
+    módulos especializados.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md#L61 (Lote 2A — Tarefas, Projetos, Agenda, Rotina e Casa › UX, retenção e monetização)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-02BHOJEROT-004
+  titulo: '- FamilyWall: https://www.familywall.com/ — calendário, mensageiro, listas e planos de refeição→lista.…'
+  modulos:
+  - agenda
+  - privacidade
+  - rotina
+  temas:
+  - aprofundar
+  - concorrentes
+  - planilhas
+  - integracao
+  - gamificacao
+  - seguranca-privacidade
+  descricao: '- FamilyWall: https://www.familywall.com/ — calendário, mensageiro, listas e planos de refeição→lista. Integrações não exclusivas; Homya deve combinar profundidade e privacidade individual.
+    Fontes demonstram oferta, não uso de cada recurso. Sem teste prático ou ranking independente. Planilhas de agenda/faxina já referenciadas 02A, sem download adicional.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02B-hoje-rotina-casa.md#L29 (Lote 2B — Hoje, Rotina, Notificações e Administração da Casa › Benchmark de jornadas e referências (24/11/2026))
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  concorrentes:
+  - familywall
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-05CPOSICIO-010
+  titulo: Com tráfego pequeno, não dividir em 8 A/B simultâneos. Primeiro testes qualitativos e mudanças sequenciais…
+  modulos:
+  - agenda
+  - dinheiro
+  - personalizacao
+  temas:
+  - aprimorar
+  - integracao
+  - gamificacao
+  - ativacao-onboarding
+  - retencao
+  - monetizacao
+  - experimento
+  descricao: 'Com tráfego pequeno, não dividir em 8 A/B simultâneos. Primeiro testes qualitativos e mudanças sequenciais com coorte e baseline; só randomizar com volume/poder planejado, janela e critério
+    pré-definidos, sem parar ao ver resultado favorável. Nenhuma meta declarada alcançada. Alvos iniciais para discussão: ativação ≥50%, D7 ≥25%, D30 ≥12%, 20% dos ativos semanais com integração; ajustar
+    ao baseline real e segmentar por módulo, não compromisso de resultado.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md#L63 (Lote 5C — Posicionamento, ativação, retenção e monetização › Experimentos (ordem))
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-IA-025
+  titulo: 'Resolver IA-025: **IA-025 P2 (consistência visual)**: Agenda.tsx 75–86 usa caiNoDia sem repeat_until; regras/tarefas.ts 343–348 inclui…'
+  modulos:
+  - agenda
+  - tarefas
+  temas:
+  - interface
+  problema: IA-025
+  descricao: '**IA-025 P2 (consistência visual)**: Agenda.tsx 75–86 usa caiNoDia sem repeat_until; regras/tarefas.ts 343–348 inclui fim da série no detalhe. Marcador após fim pode não ter item. Usar mesma
+    projeção em grade/lista; teste série diária até dia 25 e dia 26 vazio. Esforço baixo.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L150 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-025)
+  origem: ChatGPT (auditoria independente)
+  prioridade_sugerida: P2
+  frente: T07
+  estado: em análise
+  arquivos:
+  - src/components/tarefas/Agenda.tsx
+  - src/dados/regras/tarefas.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+- id: EVO-IA-028
+  titulo: 'Resolver IA-028: **IA-028 P2 (paridade funcional Agenda)**: dados/compromissos.ts 9–26 e JanelaCompromisso.tsx 66–118 oferecem início,…'
+  modulos:
+  - agenda
+  temas:
+  - correcao
+  - aprofundar
+  - importacao-exportacao
+  problema: IA-028
+  descricao: '**IA-028 P2 (paridade funcional Agenda)**: dados/compromissos.ts 9–26 e JanelaCompromisso.tsx 66–118 oferecem início, dias múltiplos, repetição anual e visibilidade; não há horário final,
+    recorrência semanal/mensal, local, notas, convidados ou lembrete específico no formulário lido. Não afirmar inexistência global. Evoluir a agenda com duração, dia inteiro, regra de repetição, lembretes
+    configuráveis, exceções, fonte externa. Aceitação: aula toda terça 19–20h, reunião que cruza meia-noite, editar uma ocorrência, timezone e exportação/importação sem duplicar. Esforço alto.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L165 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros IA — transcrição dos registros de origem › IA-028)
+  origem: ChatGPT (auditoria independente)
+  aceitacao: 'Aceitação: aula toda terça 19–20h, reunião que cruza meia-noite, editar uma ocorrência, timezone e exportação/importação sem duplicar.'
+  prioridade_sugerida: P2
+  frente: T07
+  estado: em análise
+  arquivos:
+  - src/components/tarefas/JanelaCompromisso.tsx
+  - src/dados/compromissos.ts
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - dependencias
+- id: EVO-INT-I09
+  titulo: 'Integração I09: Rotina → Hoje/agenda'
+  modulos:
+  - agenda
+  - rotina
+  - hoje
+  temas:
+  - integracao
+  descricao: 'Rotina → Hoje/agenda — status P IA-026/031/032/033. Invariante: projeção temporal, preservar compromissos fixos'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L34 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 3. Matriz transversal de integrações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  integracao: I09
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-INT-I18
+  titulo: 'Integração I18: Carro → calendário/tarefas'
+  modulos:
+  - agenda
+  - tarefas
+  - carro
+  temas:
+  - integracao
+  descricao: 'Carro → calendário/tarefas — status PR/ NV fluxo automático 04A. Invariante: aviso de prazo/km estimado, usuário confirma'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L43 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 3. Matriz transversal de integrações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  integracao: I18
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-INT-I19
+  titulo: 'Integração I19: Filmes → agenda/sessões'
+  modulos:
+  - agenda
+  - filmes
+  temas:
+  - integracao
+  descricao: 'Filmes → agenda/sessões — status P IA-060/063. Invariante: RSVP ≠ presença, sessão individual'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L44 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 3. Matriz transversal de integrações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  integracao: I19
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-INT-I25
+  titulo: 'Integração I25: Mural → tarefa/agenda'
+  modulos:
+  - agenda
+  - tarefas
+  - casa
+  temas:
+  - integracao
+  descricao: 'Mural → tarefa/agenda — status PR 02B. Invariante: conversão confirmada, escopo e destinatários'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L50 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 3. Matriz transversal de integrações)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  integracao: I25
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-OPERACAOCI-004
+  titulo: 2. Prefira instalar um GitHub App ou uma integração aprovada em **Settings → Applications / Installed GitHub…
+  modulos:
+  - agenda
+  - transversal
+  temas:
+  - integracao
+  - design-system
+  - seguranca-privacidade
+  descricao: 2. Prefira instalar um GitHub App ou uma integração aprovada em Settings → Applications / Installed GitHub Apps → Configure → Only select repositories, selecionando apenas `Marcel-Assis/homya-app`.
+    A integração precisa disponibilizar as operações desejadas ao Codex. Para uma GitHub App própria, configure em Developer settings → GitHub Apps → Permissions & events → Repository permissions os escopos
+    da tabela seguinte e use credenciais de instalação de duração curta. Mantenha a chave do App no cofre/serviço que emite o token.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L12 (Operação técnica e publicação do Homya › 1. GitHub e diagnóstico do 403 › Ações do titular no Codex e GitHub)
+  origem: Codex (validação executável)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-ROAD-R10
+  titulo: 'Pacote R10 (primeiras versões): rotina/recorrências, agenda, notificações e planejamento (T07), UX componentes (T11),…'
+  modulos:
+  - agenda
+  - rotina
+  - compras
+  temas:
+  - design-system
+  descricao: primeiras versões · rotina/recorrências, agenda, notificações e planejamento (T07), UX componentes (T11), veículos/filmes (T10) · R2/R6/R7 · G · datas fixas vs flexíveis, escopos, ações acessíveis
+    e histórico; priorizar testes/uso
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ROADMAP.md#L17 (ROADMAP — execução consolidada e dependências › Ordem e critérios)
+  origem: ChatGPT (auditoria independente)
+  estado: planejada
+  motivo_estado: Pacote do roadmap de estabilização proposto pelas auditorias; execução depende de autorização do proprietário.
+  pacote: R10
+  aceitacao: datas fixas vs flexíveis, escopos, ações acessíveis e histórico; priorizar testes/uso
+  dependencias: R2/R6/R7
+  esforco: G
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - riscos
+  - prioridade_sugerida
+- id: EVO-ROAD-R7
+  titulo: 'Pacote R7 (gate seletivo): usabilidade de tarefas críticas, calendário/avisos, erros, permissões, acessibilidade: T07/T11…'
+  modulos:
+  - agenda
+  - tarefas
+  - notificacoes
+  temas:
+  - acessibilidade
+  - operacao
+  descricao: 'gate seletivo · usabilidade de tarefas críticas, calendário/avisos, erros, permissões, acessibilidade: T07/T11 IA-024/033/034/087/089/090/093/094, F-005/009/010/017/019 · R0–R6 conforme caso
+    · M · fluxos essenciais com teclado/VoiceOver/Dynamic Type, sem bloqueio, status e ação de recuperação; demais riscos explicitamente triados'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ROADMAP.md#L14 (ROADMAP — execução consolidada e dependências › Ordem e critérios)
+  origem: ChatGPT (auditoria independente)
+  estado: planejada
+  motivo_estado: Pacote do roadmap de estabilização proposto pelas auditorias; execução depende de autorização do proprietário.
+  pacote: R7
+  aceitacao: fluxos essenciais com teclado/VoiceOver/Dynamic Type, sem bloqueio, status e ação de recuperação; demais riscos explicitamente triados
+  dependencias: R0–R6 conforme caso
+  esforco: M
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - riscos
+  - prioridade_sugerida

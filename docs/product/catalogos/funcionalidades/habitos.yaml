@@ -1,0 +1,256 @@
+# Funcionalidades de Hábitos (a aba Pessoal e as páginas /habito/[id]) e dos hábitos prontos. Formato: veja compras.yaml.
+# kind no banco (goals.kind): habit, count, number, tasks, water, calm, cycle, run, diet, study, quit, mood, read, fight, sleep, gym, fast (TIPOS).
+verificado_em: 35ebd24
+modulo: habitos
+funcionalidades:
+  - id: habitos
+    nome: Hábitos (aba Pessoal)
+    aliases: [pessoal, eu, objetivos, rotina pessoal, metas pessoais]
+    descricao: O que se repete ou se acompanha; cartões de hábitos com anel do dia, atalhos editáveis (Sua semana, Minhas listas, Anotações).
+    onde: aba Pessoal (/eu)
+    arquivos: ["src/app/(abas)/eu.tsx"]
+    simbolos: ["src/app/(abas)/eu.tsx#Eu", src/components/eu/PainelEu.tsx#PainelEu, src/dados/habitos.ts#useHabitos, src/dados/regras/habitos/progresso.ts#progresso]
+    plano: "Grátis: 3 hábitos ativos (PLAN_LIMITS)"
+    regras_estado: nos-filhos
+    estado: implementada
+  - id: habitos.criar
+    nome: Novo hábito
+    descricao: Escolhe um tipo pronto ou do seu jeito (vezes por dia, semana ou mês; contar vezes; peso e medidas; fazer tarefas da casa) e o alvo.
+    onde: + › Hábito
+    simbolos: [src/components/eu/FormHabito.tsx#FormHabito, src/components/eu/JanelaHabito.tsx#JanelaHabito, src/dados/regras/habitos/form.ts#montarHabito, src/dados/regras/habitos/tipos.ts#TIPOS, src/dados/habitos.ts#useHabitos.criar]
+    regras_estado: nao-verificado
+    estado: implementada
+  - id: habitos.registrar
+    nome: Registrar o dia do hábito
+    aliases: [marcar hábito, + copo, registro]
+    descricao: O toque do dia (+1, + copo) na linha ou o registro completo (série, corrida, refeição, noite…); um registro de goal_entries por dia.
+    simbolos: [src/components/eu/Registrar.tsx#Registrar, src/components/eu/LinhaHabito.tsx#LinhaHabito, src/dados/habitos.ts#useHabitos.registrar, src/dados/habitos.ts#useHabitos.marcar, src/dados/habitos.ts#useHabitos.apagarRegistro]
+    regras_estado: nao-verificado
+    estado: implementada
+  - id: habitos.pagina
+    nome: Página do hábito
+    descricao: Capa com o progresso, constância, calendário, desempenho (gráfico com meta e média) e o histórico.
+    onde: /habito/[id]
+    arquivos: ["src/app/(abas)/habito/[id]/index.tsx"]
+    simbolos: ["src/app/(abas)/habito/[id]/index.tsx#PaginaHabito", src/components/eu/Calendario.tsx#CalendarioHabito, src/components/eu/Desempenho.tsx#Desempenho, src/components/eu/Constancia.tsx#ConstanciaNaCapa, src/dados/regras/habitos/constancia.ts#dadosDaConstancia]
+    plano: "Gráficos e meses anteriores no Plus"
+    regras_estado: nao-verificado
+    estado: implementada
+  - id: habitos.agenda
+    nome: Hábito com agenda em Tarefas
+    simbolos: [src/dados/agendaHabito.ts#useAgendaDoHabito, src/dados/regras/habitos/agenda.ts#agendaEmTarefas, src/components/tarefas/DoHabito.tsx#DoHabito]
+    integracoes: [I06]
+    regras_estado: nao-verificado
+    estado: implementada
+  - id: habitos.pausar
+    nome: Pausar e protetores da sequência
+    simbolos: [src/dados/habitos.ts#useHabitos.pausar, src/dados/regras/habitos/base.ts#pausadoAgora, src/dados/regras/habitos/base.ts#PROTETORES, src/dados/regras/habitos/base.ts#sequencia]
+    regras_estado: nao-verificado
+    estado: implementada
+  - id: habitos.ideias
+    nome: Ideias de hábitos (com a fonte)
+    simbolos: [src/components/eu/JanelaIdeias.tsx#JanelaIdeias, src/dados/regras/habitos/ideias.ts#IDEIAS]
+    regras_estado: nao-verificado
+    estado: implementada
+  - id: habitos.semana
+    nome: Sua semana e Seu mês
+    descricao: A nota da semana (o que atrapalhou), o resumo das tarefas e dos hábitos do mês.
+    onde: Pessoal › Sua semana (/eu/semana)
+    arquivos: ["src/app/(abas)/eu/semana.tsx"]
+    simbolos: ["src/app/(abas)/eu/semana.tsx#PaginaSemana", src/components/eu/SuaSemana.tsx#Semana, src/components/eu/SuaSemana.tsx#Mes, src/dados/regras/habitos/mes.ts#suaSemana, src/dados/habitos.ts#useHabitos.notaDaSemana]
+    regras_estado: nao-verificado
+    estado: implementada
+  - id: habitos.anotar
+    nome: Anotar hábitos pelo texto
+    simbolos: [src/dados/anotarHabitos.ts#useAnotarHabitos, src/dados/regras/habitos/anotar.ts#lerHabito]
+    regras_estado: nao-verificado
+    estado: implementada
+  - id: habitos.numero
+    nome: Peso e medidas
+    simbolos: [src/components/eu/PaginaNumero.tsx#EvolucaoNumero, src/dados/regras/habitos/numero.ts#evolucaoNumero]
+    regras_estado: nao-verificado
+    estado: implementada
+  - id: habitos.tarefasdacasa
+    nome: Fazer tarefas da casa (hábito)
+    simbolos: [src/components/eu/CartaoTarefas.tsx#CartaoTarefas, src/dados/regras/habitos/tarefas.ts#tarefasParaConcluir]
+    regras_estado: nao-verificado
+    estado: implementada
+
+  - id: habitos.dieta
+    modulo: habitos.dieta
+    nome: Dieta
+    aliases: [refeições, cardápio, calorias, alimentação]
+    descricao: Refeições e alimentos por dia em medidas caseiras, kcal e macros, quantidade e preço do período (das compras), verba, pôr na lista, troca mais barata.
+    onde: + › Dieta; /habito/[id] de kind diet
+    simbolos: [src/components/eu/FormDieta.tsx#FormDieta, src/dados/regras/habitos/dieta.ts#cfgDieta, src/dados/regras/habitos/dieta.ts#kcal, src/dados/regras/habitos/dieta.ts#somaDaDieta, "src/app/(abas)/habito/[id]/index.tsx#EvolucaoDieta"]
+    regras:
+    - regra: As kcal de um alimento vêm do que a pessoa escreveu (por 100 g ou ml, ou por unidade), senão da base de alimentos ou da tabela; sem dado, não se sabe (null).
+      evidencia: src/dados/regras/habitos/dieta.ts#kcal
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: habitos.dieta.refeicoes
+    modulo: habitos.dieta
+    nome: Refeições feitas no dia (e extras)
+    simbolos: [src/dados/regras/habitos/dieta.ts#registroDoDia, src/dados/regras/habitos/dieta.ts#feitas, src/dados/regras/habitos/dieta.ts#extras, src/dados/regras/habitos/dieta.ts#proximaRefeicao, src/dados/regras/hoje-mais.ts#refeicoesNoHoje]
+    regras:
+    - regra: As refeições com horário que faltam hoje entram no Hoje na ordem das horas; as sem horário ficam na linha da dieta.
+      evidencia: src/dados/regras/hoje-mais.ts#refeicoesNoHoje
+    - Um registro por dia guarda as refeições feitas (comentário de registroDoDia; corpo não lido).
+    regras_estado: parcial
+    estado: implementada
+  - id: habitos.dieta.alimentos
+    modulo: habitos.dieta
+    nome: Base de alimentos, medidas caseiras e kcal
+    simbolos: [src/dados/regras/habitos/alimentos.ts#buscarAlimentos, src/dados/regras/habitos/alimentos.ts#nutrientes, src/components/eu/Alimentos.tsx#SugestoesAlimento, src/dados/regras/habitos/dieta.ts#MEDIDAS, src/dados/regras/habitos/dieta.ts#pesoDaMedida]
+    regras:
+    - regra: As sugestões trazem primeiro o que começa com o texto, depois o que tem uma palavra que começa com ele.
+      evidencia: src/dados/regras/habitos/alimentos.ts#buscarAlimentos
+    - A medida caseira só mostra como a pessoa mede; compra, kcal e preço continuam pelo peso (comentário de MEDIDAS; corpo não lido).
+    regras_estado: parcial
+    estado: implementada
+  - id: habitos.dieta.custo
+    modulo: habitos.dieta
+    nome: Custo da dieta (lista do período, verba e gasto real)
+    aliases: [custo mensal da dieta, quanto custa a dieta]
+    simbolos: [src/dados/regras/habitos/dieta.ts#listaDaDieta, src/dados/regras/habitos/dieta.ts#precoDoAlimento, src/dados/regras/habitos/dieta.ts#verbaNoPeriodo, src/dados/regras/habitos/dieta.ts#gastoReal]
+    integracoes: [I01, I04, I39]
+    problemas: [IA-011, IA-013]
+    regras:
+    - regra: A lista do período junta cada alimento uma vez (o frango do almoço e o do jantar somam), do que custa mais para o que custa menos.
+      evidencia: src/dados/regras/habitos/dieta.ts#listaDaDieta
+    - regra: O preço do alimento é o do pacote que a pessoa escreveu, senão o antigo escrito, senão o da última compra.
+      evidencia: src/dados/regras/habitos/dieta.ts#precoDoAlimento
+    - regra: A verba vale no período dela; nos outros períodos, a parte proporcional.
+      evidencia: src/dados/regras/habitos/dieta.ts#verbaNoPeriodo
+    - regra: O gasto real conta, de cada compra do alimento, só a parte que a dieta come no período (por dia × dias × pessoas), pelo preço daquela compra, e só desde o dia em que a dieta nasceu.
+      evidencia: src/dados/regras/habitos/dieta.ts#gastoReal
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: habitos.dieta.energia
+    modulo: habitos.dieta
+    nome: Calorias de hoje e balanço com o treino
+    aliases: [calorias, kcal gastas, balanço calórico, registro de calorias]
+    simbolos: [src/components/eu/Registrar.tsx#KcalDeHoje, src/dados/regras/habitos/energia.ts#balancoDoDia, src/dados/regras/habitos/energia.ts#gastoDoDia, src/dados/regras/habitos/energia.ts#macrosDasRefeicoes, src/dados/regras/habitos/dieta.ts#kcalDoDia, src/dados/regras/habitos/corpo.ts#alvoKcal]
+    integracoes: [I14]
+    regras:
+    - regra: O que resta no dia é a meta menos o que comeu mais o que gastou; sem meta de kcal, não há balanço.
+      evidencia: src/dados/regras/habitos/energia.ts#balancoDoDia
+    - regra: O gasto do treino, da corrida e da luta é o escrito no registro; sem ele, estimado pelo peso da pessoa; sem peso, só o escrito conta. Só os hábitos da própria pessoa entram.
+      evidencia: src/dados/regras/habitos/energia.ts#gastoDoDia
+    regras_estado: lido-no-codigo
+    estado: implementada
+
+  - id: habitos.treino
+    modulo: habitos.treino
+    nome: Treino (musculação)
+    aliases: [academia, séries, carga, ficha]
+    descricao: Exercícios por dia da semana, séries, repetições e carga com sugestão, descanso, recordes e evolução.
+    arquivos: ["src/app/(abas)/habito/[id]/[ex].tsx"]
+    simbolos: ["src/app/(abas)/habito/[id]/[ex].tsx#PaginaExercicio", src/components/eu/Registrar.tsx#SeriesDoExercicio, src/dados/regras/habitos/treino.ts#treinoDoDia, src/dados/regras/habitos/treino.ts#sugestaoCarga, src/dados/regras/habitos/treino.ts#recordeDe, src/dados/habitos.ts#useHabitos.anotarExercicio]
+    regras_estado: nao-verificado
+    estado: implementada
+  - id: habitos.treino.luta
+    modulo: habitos.treino
+    nome: Luta (rounds)
+    descricao: Rounds e descanso com aviso e o áudio da sessão (toca com a tela bloqueada).
+    simbolos: [src/components/eu/Luta.tsx#Luta, src/dados/regras/habitos/luta.ts#fasesDaLuta, src/dados/regras/habitos/luta.ts#cfgLuta]
+    regras_estado: nao-verificado
+    estado: implementada
+  - id: habitos.corrida
+    modulo: habitos.corrida
+    nome: Corrida
+    aliases: [pace, ritmo, distância]
+    arquivos: ["src/app/(abas)/habito/[id]/corrida/[dia].tsx"]
+    simbolos: ["src/app/(abas)/habito/[id]/corrida/[dia].tsx#PaginaCorrida", src/components/eu/PaginaCorrida.tsx#Corridas, src/components/eu/PaginaCorrida.tsx#EvolucaoCorrida, src/dados/regras/habitos/corrida.ts#ritmo, src/dados/regras/habitos/corrida.ts#corridas]
+    regras_estado: nao-verificado
+    estado: implementada
+  - id: habitos.leitura
+    modulo: habitos.leitura
+    nome: Leitura
+    aliases: [livro, páginas, estante]
+    descricao: Páginas por dia, o livro atual, a estante, notas e a meta de livros do ano.
+    arquivos: ["src/app/(abas)/habito/[id]/livro/[livro].tsx"]
+    simbolos: ["src/app/(abas)/habito/[id]/livro/[livro].tsx#PaginaLivro", src/components/eu/PaginaLeitura.tsx#Livros, src/components/eu/PaginaLeitura.tsx#EvolucaoLeitura, src/dados/regras/habitos/leitura.ts#livroAtual, src/dados/regras/habitos/leitura.ts#metaDoAno]
+    regras_estado: nao-verificado
+    estado: implementada
+  - id: habitos.estudo
+    modulo: habitos.estudo
+    nome: Estudo e pomodoro
+    aliases: [matéria, prova, revisão, pomodoro, questões]
+    arquivos: ["src/app/(abas)/habito/[id]/materia/[sid].tsx"]
+    simbolos: ["src/app/(abas)/habito/[id]/materia/[sid].tsx#PaginaMateria", src/components/eu/PaginaEstudo.tsx#Materias, src/dados/pomodoro.ts#usePomodoro, src/dados/regras/habitos/estudo.ts#daVez, src/dados/regras/habitos/estudo.ts#diasAteAProva]
+    regras_estado: nao-verificado
+    estado: implementada
+  - id: habitos.saude.agua
+    modulo: habitos.saude
+    nome: Beber água
+    aliases: [água, copo, hidratação, registro de água]
+    simbolos: [src/components/eu/Registrar.tsx#Agua, src/dados/regras/habitos/agua.ts#aguaDoDia, src/dados/regras/habitos/agua.ts#AGUA, src/components/eu/PaginaOutros.tsx#EvolucaoAgua]
+    nota: sugestaoAgua e lembreteAgua (regras/habitos/agua.ts) não têm uso no app em 24/11 (diagnóstico da arquitetura).
+    regras:
+    - regra: O padrão é copo de 250 ml e lembrete a cada 120 minutos entre 8h e 22h.
+      evidencia: src/dados/regras/habitos/agua.ts#AGUA
+    - regra: O dia é a soma dos copos num registro por pessoa por dia.
+      evidencia: src/dados/regras/habitos/agua.ts#aguaDoDia
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: habitos.saude.sono
+    modulo: habitos.saude
+    nome: Sono
+    simbolos: [src/components/eu/PaginaSono.tsx#SemanaDeSono, src/components/eu/PaginaSono.tsx#EvolucaoSono, src/dados/regras/habitos/sono.ts#planoSono, src/dados/regras/habitos/sono.ts#dividaDeSono]
+    regras:
+    - regra: A dívida de sono é o que faltou para o alvo nas noites anotadas dos últimos 14 dias; a noite a mais não paga a que faltou.
+      evidencia: src/dados/regras/habitos/sono.ts#dividaDeSono
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: habitos.saude.humor
+    modulo: habitos.saude
+    nome: Humor
+    simbolos: [src/components/eu/PaginaOutros.tsx#DiarioDeHumor, src/components/eu/PaginaOutros.tsx#EvolucaoHumor, src/dados/regras/habitos/humor.ts#humorDoDia]
+    integracoes: [I15]
+    regras:
+    - regra: O humor do dia é um registro por dia, numa escala de 1 (muito mal) a 5 (muito bem).
+      evidencia: src/dados/regras/habitos/humor.ts#humorDoDia
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: habitos.saude.ciclo
+    modulo: habitos.saude
+    nome: Ciclo menstrual
+    simbolos: [src/components/eu/PaginaOutros.tsx#Ciclos, src/components/eu/PaginaOutros.tsx#EvolucaoCiclo, src/dados/regras/habitos/ciclo.ts#diaDoCiclo, src/dados/regras/habitos/ciclo.ts#AVISO_CICLO]
+    regras:
+    - regra: A previsão do ciclo sempre vem com o aviso de que é estimativa e não é método para evitar gravidez.
+      evidencia: src/dados/regras/habitos/ciclo.ts#AVISO_CICLO
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: habitos.saude.jejum
+    modulo: habitos.saude
+    nome: Jejum intermitente
+    simbolos: [src/components/eu/PaginaNumero.tsx#EvolucaoJejum, src/dados/regras/habitos/jejum.ts#emJejum, src/dados/regras/habitos/jejum.ts#etapaDoJejum]
+    regras:
+    - regra: As horas de jejum contam desde o começo marcado; antes do começo, não está em jejum. A meta vale de 8 a 72 horas (fora disso, 16).
+      evidencia: src/dados/regras/habitos/jejum.ts#emJejum
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: habitos.saude.parar
+    modulo: habitos.saude
+    nome: Parar de…
+    simbolos: [src/components/eu/PaginaOutros.tsx#EvolucaoParar, src/dados/regras/habitos/parar.ts#diasSem, src/dados/regras/habitos/parar.ts#economia]
+    integracoes: [I23]
+    regras:
+    - regra: Dias sem conta desde o começo ou desde a última recaída; o dia da recaída não conta.
+      evidencia: src/dados/regras/habitos/parar.ts#diasSem
+    - regra: A economia é o custo por dia vezes os dias sem desde o começo (sem os dias de recaída), menos o que já foi para o objetivo.
+      evidencia: src/dados/regras/habitos/parar.ts#economia
+    regras_estado: lido-no-codigo
+    estado: implementada
+  - id: habitos.saude.respirar
+    modulo: habitos.saude
+    nome: Respirar
+    simbolos: [src/components/eu/Respirar.tsx#Respirar, src/dados/regras/habitos/respirar.ts#PASSOS, src/dados/regras/habitos/respirar.ts#MODOS_CALMA]
+    regras:
+    - regra: A respiração guiada é inspire 4 s, segure 2 s, solte 6 s, em ciclo, pelo relógio.
+      evidencia: src/dados/regras/habitos/respirar.ts#fase
+    - regra: O hábito pronto é respirar ou meditar, 5 minutos por padrão; cada sessão terminada soma 1 no registro do dia.
+      evidencia: src/dados/regras/habitos/respirar.ts#CALMA
+    regras_estado: lido-no-codigo
+    estado: implementada
