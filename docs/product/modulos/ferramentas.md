@@ -10,19 +10,19 @@ Palavras que levam aqui: script, ferramenta, índice, contexto, build. Consulta 
 _Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das regras, o que costuma dar errado, o que a pessoa espera._
 <!-- /manual -->
 
-## Código (15 arquivos, 1898 linhas)
+## Código (15 arquivos, 1997 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
+| `scripts/contexto/checar-docs.js` | 263 |  |  |
 | `scripts/contexto/lib/analisar.js` | 249 | Lê um arquivo TypeScript/JavaScript pelo AST do compilador e devolve o que o índice guarda: |  |
-| `scripts/contexto/lib/indice.js` | 247 | Monta os índices do código a partir do AST (sem executar o app) e dos catálogos semânticos: |  |
-| `scripts/contexto/contexto.js` | 236 |  |  |
-| `scripts/contexto/gerar-docs.js` | 231 |  |  |
+| `scripts/contexto/lib/indice.js` | 249 | Monta os índices do código a partir do AST (sem executar o app) e dos catálogos semânticos: |  |
+| `scripts/contexto/contexto.js` | 240 |  |  |
+| `scripts/contexto/gerar-docs.js` | 234 |  |  |
 | `scripts/contexto/lib/consulta.js` | 197 | O motor das consultas (npm run context e npm run impact): |  |
-| `scripts/contexto/checar-docs.js` | 175 |  |  |
-| `scripts/contexto/impacto.js` | 163 |  |  |
+| `scripts/contexto/impacto.js` | 165 |  |  |
 | `scripts/contexto/lib/base.js` | 94 | Peças comuns das ferramentas de contexto: |  |
 | `scripts/contexto/diagnostico.js` | 73 | Os números do diagnóstico da arquitetura (docs/product/arquitetura/diagnostico.md): |  |
 | `scripts/contexto/medir-contexto.js` | 62 | Medição de contexto (docs/product/medicao-contexto.md): |  |

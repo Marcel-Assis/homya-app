@@ -148,7 +148,7 @@ oportunidades:
   - main:docs/audit/COVERAGE.md#L87 (Matriz de cobertura › Rotas)
   origem: 'Claude (auditoria de lançamento, PR #227)'
   estado: em análise
-  relacionadas:
+  ids_da_fonte:
   - E03
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
@@ -228,10 +228,11 @@ oportunidades:
   origem: ChatGPT (auditoria independente)
   estado: em análise
   relacionadas:
+  - EVO-ROAD-R0
+  - EVO-ROAD-R8
+  ids_da_fonte:
   - G0
   - G9
-  - R0
-  - R8
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio
@@ -286,7 +287,7 @@ oportunidades:
   - audit/operacao-ci-cd:docs/independent-audit/COVERAGE.md#L187 (COVERAGE — matriz de reconciliação provisória › Checklist para executor)
   origem: ChatGPT (auditoria independente)
   estado: em análise
-  relacionadas:
+  ids_da_fonte:
   - T01
   - T15
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
@@ -445,7 +446,7 @@ oportunidades:
   - 'audit/operacao-ci-cd:docs/independent-audit/FINAL-REPORT.md#L38 (FINAL-REPORT — parecer documental e revisão adversarial › Próximo trabalho: executor de validação independente)'
   origem: ChatGPT (auditoria independente)
   estado: em análise
-  relacionadas:
+  ids_da_fonte:
   - G1
   - G5
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
@@ -592,6 +593,7 @@ oportunidades:
   relacionadas:
   - EVO-IA-012
   - EVO-IA-050
+  ids_da_fonte:
   - G2
   - G5
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
@@ -881,13 +883,13 @@ oportunidades:
   estado: em análise
   relacionadas:
   - EVO-F-004
-  - R0
-  - R10
-  - R11
-  - R12
-  - R13
-  - R8
-  - R9
+  - EVO-ROAD-R0
+  - EVO-ROAD-R10
+  - EVO-ROAD-R11
+  - EVO-ROAD-R12
+  - EVO-ROAD-R13
+  - EVO-ROAD-R8
+  - EVO-ROAD-R9
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio
@@ -914,6 +916,7 @@ oportunidades:
   estado: em análise
   relacionadas:
   - EVO-IA-083
+  ids_da_fonte:
   - G3
   - V01
   - V04
@@ -945,8 +948,8 @@ oportunidades:
   relacionadas:
   - EVO-F-023
   - EVO-IA-020
-  - R0
-  - R1
+  - EVO-ROAD-R0
+  - EVO-ROAD-R1
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio
@@ -974,8 +977,9 @@ oportunidades:
   estado: em análise
   relacionadas:
   - EVO-IA-078
-  - R1
-  - R2
+  - EVO-ROAD-R1
+  - EVO-ROAD-R2
+  ids_da_fonte:
   - V01
   - V04
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
@@ -1005,9 +1009,9 @@ oportunidades:
   relacionadas:
   - EVO-F-003
   - EVO-IA-003
-  - R0
-  - R2
-  - R6
+  - EVO-ROAD-R0
+  - EVO-ROAD-R2
+  - EVO-ROAD-R6
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio
@@ -1039,9 +1043,9 @@ oportunidades:
   - EVO-F-034
   - EVO-IA-065
   - EVO-IA-087
-  - R0
-  - R6
-  - R7
+  - EVO-ROAD-R0
+  - EVO-ROAD-R6
+  - EVO-ROAD-R7
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio

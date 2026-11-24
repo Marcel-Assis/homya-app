@@ -220,7 +220,7 @@ oportunidades:
   - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md#L55 (Lote 5C — Posicionamento, ativação, retenção e monetização › Experimentos (ordem))
   origem: ChatGPT (auditoria independente)
   estado: em análise
-  relacionadas:
+  ids_da_fonte:
   - E01
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:

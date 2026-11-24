@@ -430,8 +430,8 @@ oportunidades:
   estado: em análise
   relacionadas:
   - EVO-IA-065
-  - R0
-  - R1
+  - EVO-ROAD-R0
+  - EVO-ROAD-R1
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio
@@ -1273,7 +1273,7 @@ oportunidades:
   - audit/independent-validation:docs/independent-audit/COVERAGE-RESULTS.md#L213 (Cobertura da validação independente › Superfícies complementares › Filhos, permissões e estados localizados)
   origem: Codex (validação executável)
   estado: em análise
-  relacionadas:
+  ids_da_fonte:
   - JX007
   arquivos:
   - src/components/compras/Item.tsx
@@ -1299,7 +1299,7 @@ oportunidades:
   - audit/independent-validation:docs/independent-audit/COVERAGE-RESULTS.md#L214 (Cobertura da validação independente › Superfícies complementares › Filhos, permissões e estados localizados)
   origem: Codex (validação executável)
   estado: em análise
-  relacionadas:
+  ids_da_fonte:
   - JX008
   arquivos:
   - src/components/compras/Item.tsx
@@ -1328,7 +1328,7 @@ oportunidades:
   - audit/independent-validation:docs/independent-audit/COVERAGE-RESULTS.md#L215 (Cobertura da validação independente › Superfícies complementares › Filhos, permissões e estados localizados)
   origem: Codex (validação executável)
   estado: em análise
-  relacionadas:
+  ids_da_fonte:
   - JX009
   - V07
   arquivos:
@@ -1358,6 +1358,7 @@ oportunidades:
   prioridade_sugerida: P1
   relacionadas:
   - EVO-IA-022
+  ids_da_fonte:
   - V09
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
@@ -1385,6 +1386,7 @@ oportunidades:
   prioridade_sugerida: P1
   relacionadas:
   - EVO-IA-083
+  ids_da_fonte:
   - V09
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
@@ -1410,6 +1412,7 @@ oportunidades:
   prioridade_sugerida: P1
   relacionadas:
   - EVO-IA-049
+  ids_da_fonte:
   - V11
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:

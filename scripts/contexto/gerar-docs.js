@@ -207,24 +207,27 @@ function escreve(rel, txt) {
   /* COVERAGE.json: todo elemento do inventário automático com a referência no catálogo ou a justificativa */
   const JUST = {
     tabela: 'Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md',
-    arquivo: 'Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice',
   };
   for (const [t, v] of Object.entries(ix.dbMap.tabelas)) {
     const usos = (v.usadoPor || []).map(u => u.split(' ')[0]);
     const fs_ = [...new Set(usos.flatMap(u => [...(citadoPor.get(u) || []), ...(citadoPor.get(`${u.split('#')[0]}#${(u.split('#')[1] || '').split('.')[0]}`) || [])]))].sort();
-    cov.tabelas[t] = fs_.length ? { funcionalidades: fs_ } : usos.length ? { usadoPor: usos.slice(0, 5), justificativa: 'Usada pelo app em código que nenhuma funcionalidade cita pelo símbolo; o módulo do arquivo cobre' } : { justificativa: JUST.tabela };
+    /* soPeloModulo: o app usa, mas nenhuma funcionalidade cita o símbolo; é cobertura fraca e conta à parte (não é "justificado") */
+    cov.tabelas[t] = fs_.length ? { funcionalidades: fs_ } : usos.length ? { usadoPor: usos.slice(0, 5), soPeloModulo: true } : { justificativa: JUST.tabela };
   }
   for (const [f, v] of Object.entries(ix.dbMap.funcoes)) {
     const usos = v.usadoPor || [];
     const fs_ = [...new Set(usos.flatMap(u => [...(citadoPor.get(u) || []), ...(citadoPor.get(`${u.split('#')[0]}#${(u.split('#')[1] || '').split('.')[0]}`) || [])]))].sort();
-    cov.funcoesDoBanco[f] = fs_.length ? { funcionalidades: fs_ } : usos.length ? { usadoPor: usos.slice(0, 5), justificativa: 'Chamada em código coberto pelo documento do módulo' } : { justificativa: 'Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md' };
+    cov.funcoesDoBanco[f] = fs_.length ? { funcionalidades: fs_ } : usos.length ? { usadoPor: usos.slice(0, 5), soPeloModulo: true } : { justificativa: 'Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md' };
   }
   for (const [p, c] of Object.entries(ix.codeMap)) {
     const fs_ = [...(citadoPor.get(p) || [])].sort();
-    cov.arquivos[p] = fs_.length ? { modulo: c.modulo, funcionalidades: fs_ } : { modulo: c.modulo, justificativa: c.modulo ? JUST.arquivo : 'SEM MÓDULO' };
+    /* justificado só com motivo próprio (teste, ferramenta, tipo gerado); arquivo de app sem funcionalidade é "só pelo módulo";
+       sem módulo é "sem classificação" (o docs:check trava o novo) */
+    const motivo = /^__tests__\/|^testes-web\//.test(p) ? 'Teste' : /^scripts\//.test(p) ? 'Ferramenta do repositório' : /banco\.tipos\.ts$/.test(p) ? 'Tipos gerados do banco' : null;
+    cov.arquivos[p] = fs_.length ? { modulo: c.modulo, funcionalidades: fs_ } : !c.modulo ? { semClassificacao: true } : motivo ? { modulo: c.modulo, justificativa: motivo } : { modulo: c.modulo, soPeloModulo: true };
   }
-  const conta = o => Object.values(o).reduce((a, v) => ((v.funcionalidades ? a.ligados++ : v.semClassificacao ? a.semClassificacao++ : a.justificados++), a), { ligados: 0, justificados: 0, semClassificacao: 0 });
+  const conta = o => Object.values(o).reduce((a, v) => ((v.funcionalidades ? a.ligados++ : v.semClassificacao ? a.semClassificacao++ : v.soPeloModulo ? a.soPeloModulo++ : a.justificados++), a), { ligados: 0, justificados: 0, soPeloModulo: 0, semClassificacao: 0 });
   cov.totais = Object.fromEntries(['rotas', 'janelas', 'tabelas', 'funcoesDoBanco', 'arquivos'].map(k => [k, { total: Object.keys(cov[k]).length, ...conta(cov[k]) }]));
   escreve('docs/controle/COVERAGE.json', `${JSON.stringify(cov, null, 1)}\n`);
-  if (!conferir) console.log(`Cobertura: ${Object.entries(cov.totais).map(([k, v]) => `${k} ${v.ligados}/${v.total} ligados, ${v.justificados} justificados, ${v.semClassificacao} sem classificação`).join('; ')}.`);
+  if (!conferir) console.log(`Cobertura: ${Object.entries(cov.totais).map(([k, v]) => `${k} ${v.ligados}/${v.total} ligados, ${v.justificados} justificados, ${v.soPeloModulo} só pelo módulo, ${v.semClassificacao} sem classificação`).join('; ')}.`);
 }

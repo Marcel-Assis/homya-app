@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (119 arquivos, 8916 linhas)
+## Código (119 arquivos, 8993 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -30,6 +30,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/widgets.test.ts` | 166 | Os widgets da tela inicial: |  |
 | `__tests__/pedidos.test.ts` | 163 | Para você responder: |  |
 | `__tests__/casa.test.ts` | 162 | A Casa no app novo: |  |
+| `__tests__/contexto.test.ts` | 156 | As ferramentas de contexto (scripts/contexto): |  |
 | `__tests__/notas.test.ts` | 153 | As Anotações da Casa: |  |
 | `__tests__/dinheiro.test.ts` | 151 | Dinheiro: |  |
 | `testes-web/dados.js` | 150 | Os dados de exemplo das telas (os mesmos dos prints das propostas): |  |
@@ -55,7 +56,6 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/energia.test.ts` | 89 | Kcal e proteína: |  |
 | `__tests__/projetos.test.ts` | 84 | Projetos (Tarefas › Projetos): |  |
 | `__tests__/voltar-e-versao.test.ts` | 80 | O voltar do Android (Gus 02/11) e a tela em branco depois de uma versão nova. |  |
-| `__tests__/contexto.test.ts` | 79 | As ferramentas de contexto (scripts/contexto): |  |
 | `__tests__/linhaDoTempo.test.ts` | 79 | A linha do tempo do Hoje (Gus 16/11): |  |
 | `__tests__/mascaras.test.ts` | 79 | as máscaras dos campos de número (src/lib/mascaras.ts): |  |
 | `__tests__/avisos.test.ts` | 78 |  |  |

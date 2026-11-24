@@ -1049,6 +1049,7 @@ oportunidades:
   relacionadas:
   - EVO-F-015
   - EVO-IA-078
+  ids_da_fonte:
   - V02
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
@@ -1073,6 +1074,7 @@ oportunidades:
   prioridade_sugerida: P1
   relacionadas:
   - EVO-IA-019
+  ids_da_fonte:
   - V09
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:

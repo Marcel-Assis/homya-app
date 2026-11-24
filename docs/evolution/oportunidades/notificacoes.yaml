@@ -100,6 +100,7 @@ oportunidades:
   prioridade_sugerida: P1
   relacionadas:
   - EVO-IA-081
+  ids_da_fonte:
   - V04
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:

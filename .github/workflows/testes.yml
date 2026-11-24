@@ -20,7 +20,7 @@ jobs:
       - name: Lint (regras de bug do sonarjs e dos hooks do React; eslint.config.mjs)
         run: npm run lint
       - name: Documentação viva (catálogos apontam para arquivo, símbolo e ID que existem; docs/product/manutencao.md)
-        run: npm run docs:check -- --sem-avisos
+        run: npm run docs:check
       - run: npx jest --ci
       - name: Compilação web (confere que o app monta)
         run: npx expo export --platform web --output-dir dist

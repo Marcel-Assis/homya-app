@@ -15,7 +15,7 @@ oportunidades:
   - main:docs/audit/COVERAGE.md#L221 (Matriz de cobertura › Janelas, páginas montadas e formulários)
   origem: 'Claude (auditoria de lançamento, PR #227)'
   estado: em análise
-  relacionadas:
+  ids_da_fonte:
   - E01
   arquivos:
   - src/components/Criar.tsx

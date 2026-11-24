@@ -224,7 +224,7 @@ oportunidades:
   - audit/operacao-ci-cd:docs/independent-audit/CODEX-HANDOFF.md#L33 (CODEX-HANDOFF — validação independente em ambiente executável › Saídas obrigatórias)
   origem: ChatGPT (auditoria independente)
   estado: em análise
-  relacionadas:
+  ids_da_fonte:
   - G0
   - G9
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)

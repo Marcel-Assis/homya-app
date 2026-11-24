@@ -932,7 +932,7 @@
     "src/dados/equipe.ts#useEquipe",
     "src/dados/equipe.ts#useEquipe.reler"
    ],
-   "justificativa": "Usada pelo app em código que nenhuma funcionalidade cita pelo símbolo; o módulo do arquivo cobre"
+   "soPeloModulo": true
   },
   "app_admins": {
    "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
@@ -941,7 +941,7 @@
    "usadoPor": [
     "src/dados/partes.ts#lerPerfil"
    ],
-   "justificativa": "Usada pelo app em código que nenhuma funcionalidade cita pelo símbolo; o módulo do arquivo cobre"
+   "soPeloModulo": true
   },
   "bill_payments": {
    "funcionalidades": [
@@ -1029,7 +1029,7 @@
    "usadoPor": [
     "src/dados/uso.ts#registrarErro"
    ],
-   "justificativa": "Usada pelo app em código que nenhuma funcionalidade cita pelo símbolo; o módulo do arquivo cobre"
+   "soPeloModulo": true
   },
   "coin_catalog": {
    "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
@@ -1044,13 +1044,13 @@
    "usadoPor": [
     "src/dados/partes.ts#PARTES"
    ],
-   "justificativa": "Usada pelo app em código que nenhuma funcionalidade cita pelo símbolo; o módulo do arquivo cobre"
+   "soPeloModulo": true
   },
   "duo_missions": {
    "usadoPor": [
     "src/dados/partes.ts#PARTES"
    ],
-   "justificativa": "Usada pelo app em código que nenhuma funcionalidade cita pelo símbolo; o módulo do arquivo cobre"
+   "soPeloModulo": true
   },
   "events": {
    "funcionalidades": [
@@ -1096,7 +1096,7 @@
     "src/dados/equipe.ts#useEquipe",
     "src/dados/equipe.ts#useEquipe.reler"
    ],
-   "justificativa": "Usada pelo app em código que nenhuma funcionalidade cita pelo símbolo; o módulo do arquivo cobre"
+   "soPeloModulo": true
   },
   "fuel_logs": {
    "funcionalidades": [
@@ -1204,7 +1204,7 @@
    "usadoPor": [
     "src/dados/editarCasa.ts#useLiberados"
    ],
-   "justificativa": "Usada pelo app em código que nenhuma funcionalidade cita pelo símbolo; o módulo do arquivo cobre"
+   "soPeloModulo": true
   },
   "house_video_days": {
    "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
@@ -1216,7 +1216,7 @@
    "usadoPor": [
     "src/dados/partes.ts#PARTES"
    ],
-   "justificativa": "Usada pelo app em código que nenhuma funcionalidade cita pelo símbolo; o módulo do arquivo cobre"
+   "soPeloModulo": true
   },
   "house_weeks": {
    "funcionalidades": [
@@ -1566,7 +1566,7 @@
    "usadoPor": [
     "src/dados/uso.ts#enviarUso"
    ],
-   "justificativa": "Usada pelo app em código que nenhuma funcionalidade cita pelo símbolo; o módulo do arquivo cobre"
+   "soPeloModulo": true
   },
   "user_gifts": {
    "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
@@ -1578,7 +1578,7 @@
    "usadoPor": [
     "src/dados/partes.ts#lerPerfil"
    ],
-   "justificativa": "Usada pelo app em código que nenhuma funcionalidade cita pelo símbolo; o módulo do arquivo cobre"
+   "soPeloModulo": true
   },
   "user_state": {
    "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
@@ -1784,13 +1784,13 @@
     "src/dados/idas.ts#useIdas",
     "src/dados/idas.ts#useIdas.tirarItem"
    ],
-   "justificativa": "Chamada em código coberto pelo documento do módulo"
+   "soPeloModulo": true
   },
   "duo_answer": {
    "usadoPor": [
     "src/dados/pontos.ts#useResponderMissao"
    ],
-   "justificativa": "Chamada em código coberto pelo documento do módulo"
+   "soPeloModulo": true
   },
   "duo_cancel": {
    "usadoPor": [
@@ -1798,20 +1798,20 @@
     "src/dados/pontos.ts#useDupla.cancelar",
     "src/dados/pontos.ts#useDupla.propor"
    ],
-   "justificativa": "Chamada em código coberto pelo documento do módulo"
+   "soPeloModulo": true
   },
   "duo_claim": {
    "usadoPor": [
     "src/dados/pontos.ts#useDupla"
    ],
-   "justificativa": "Chamada em código coberto pelo documento do módulo"
+   "soPeloModulo": true
   },
   "duo_propose": {
    "usadoPor": [
     "src/dados/pontos.ts#useDupla",
     "src/dados/pontos.ts#useDupla.propor"
    ],
-   "justificativa": "Chamada em código coberto pelo documento do módulo"
+   "soPeloModulo": true
   },
   "ean_nome": {
    "funcionalidades": [
@@ -1844,7 +1844,7 @@
     "src/dados/equipe.ts#useEquipe",
     "src/dados/equipe.ts#useEquipe.verRespostas"
    ],
-   "justificativa": "Chamada em código coberto pelo documento do módulo"
+   "soPeloModulo": true
   },
   "finish_purchase": {
    "funcionalidades": [
@@ -1872,7 +1872,7 @@
     "src/dados/ordem.ts#carregar",
     "src/dados/partes.ts#lerPerfil"
    ],
-   "justificativa": "Chamada em código coberto pelo documento do módulo"
+   "soPeloModulo": true
   },
   "get_prefs": {
    "funcionalidades": [
@@ -1887,7 +1887,7 @@
    "usadoPor": [
     "src/dados/partes.ts#lerPerfil"
    ],
-   "justificativa": "Chamada em código coberto pelo documento do módulo"
+   "soPeloModulo": true
   },
   "gift_video": {
    "funcionalidades": [
@@ -1923,7 +1923,7 @@
    "usadoPor": [
     "src/dados/ligaCasa.ts#useCasaDaLiga"
    ],
-   "justificativa": "Chamada em código coberto pelo documento do módulo"
+   "soPeloModulo": true
   },
   "house_group_size": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
@@ -1938,19 +1938,19 @@
    "usadoPor": [
     "src/dados/partes.ts#lerPerfil"
    ],
-   "justificativa": "Chamada em código coberto pelo documento do módulo"
+   "soPeloModulo": true
   },
   "house_ranking": {
    "usadoPor": [
     "src/dados/pontos.ts#lerRanking"
    ],
-   "justificativa": "Chamada em código coberto pelo documento do módulo"
+   "soPeloModulo": true
   },
   "house_revs": {
    "usadoPor": [
     "src/dados/partes.ts#lerContadores"
    ],
-   "justificativa": "Chamada em código coberto pelo documento do módulo"
+   "soPeloModulo": true
   },
   "house_rooms_ok": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
@@ -1959,7 +1959,7 @@
    "usadoPor": [
     "src/dados/partes.ts#lerPerfil"
    ],
-   "justificativa": "Chamada em código coberto pelo documento do módulo"
+   "soPeloModulo": true
   },
   "house_titles_unlocked": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
@@ -2043,7 +2043,7 @@
    "usadoPor": [
     "src/dados/editarCasa.ts#useLiberados"
    ],
-   "justificativa": "Chamada em código coberto pelo documento do módulo"
+   "soPeloModulo": true
   },
   "my_household": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
@@ -2123,7 +2123,7 @@
    "usadoPor": [
     "src/dados/pontos.ts#lerLoja"
    ],
-   "justificativa": "Chamada em código coberto pelo documento do módulo"
+   "soPeloModulo": true
   },
   "roll_missed_tasks": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
@@ -2132,7 +2132,7 @@
    "usadoPor": [
     "src/dados/avisos.ts#registrar"
    ],
-   "justificativa": "Chamada em código coberto pelo documento do módulo"
+   "soPeloModulo": true
   },
   "save_purchase_item": {
    "usadoPor": [
@@ -2140,13 +2140,13 @@
     "src/dados/idas.ts#useIdas.salvarItem",
     "src/dados/idas.ts#useIdas.tirarItem"
    ],
-   "justificativa": "Chamada em código coberto pelo documento do módulo"
+   "soPeloModulo": true
   },
   "save_push_subscription": {
    "usadoPor": [
     "src/dados/avisos.ts#gravarInscricao"
    ],
-   "justificativa": "Chamada em código coberto pelo documento do módulo"
+   "soPeloModulo": true
   },
   "save_reward": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
@@ -2156,7 +2156,7 @@
     "src/dados/equipe.ts#useEquipe",
     "src/dados/equipe.ts#useEquipe.verNovidades"
    ],
-   "justificativa": "Chamada em código coberto pelo documento do módulo"
+   "soPeloModulo": true
   },
   "set_away": {
    "funcionalidades": [
@@ -2172,7 +2172,7 @@
    "usadoPor": [
     "src/dados/fila.ts#anotarMinutos"
    ],
-   "justificativa": "Chamada em código coberto pelo documento do módulo"
+   "soPeloModulo": true
   },
   "set_hide": {
    "funcionalidades": [
@@ -2234,7 +2234,7 @@
    "usadoPor": [
     "src/dados/uso.ts#enviarOrigem"
    ],
-   "justificativa": "Chamada em código coberto pelo documento do módulo"
+   "soPeloModulo": true
   },
   "set_photo": {
    "funcionalidades": [
@@ -2248,7 +2248,7 @@
     "src/dados/idas.ts#useIdas.mudarDesconto",
     "src/dados/idas.ts#useIdas.registrarNota"
    ],
-   "justificativa": "Chamada em código coberto pelo documento do módulo"
+   "soPeloModulo": true
   },
   "set_purchase_item_price": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
@@ -2334,527 +2334,527 @@
  "arquivos": {
   "__tests__/agenda-habito.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/ajuda.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/amanha.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/analises-real.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/anotar-habitos.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/anotar.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/apertavel.test.tsx": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/apoio/casa-falsa.tsx": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/apoio/notas.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/apoio/reanimated-nativo.cjs": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/apoio/sentry.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/assinaturas.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/atalhos-casa.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/atalhos.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/avaliar.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/avisos.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/beneficios.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/boasvindas.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/bolinhas.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/bolsos.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/busca.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/cadastrar-carro.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/caminho.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/captcha.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/carro.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/cartaoTarefas.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/casa-pwa.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/casa.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/comodo.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/compras-registrar.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/compras.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/concluir.test.tsx": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/constancia.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/contexto.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/cor-do-habito.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/cotacoes.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/criar-secao.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/cronometro.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/curadoria-hoje.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/dia-escolhido.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/dicas.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/dieta-compra.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/dieta-medida.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/dieta-passos.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/dinheiro-gasto.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/dinheiro-pwa.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/dinheiro-sobra.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/dinheiro.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/editar-casa.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/em-dia.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/energia.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/entrar.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/erros.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/estante.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/estudo-pagina.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/excluir-ligado.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/exportar.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/fila.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/filmes.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/guardar.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/habitos-pwa.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/hoje.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/humor-pagina.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/icone.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/instalar.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/jejum.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/leitorDeCodigos.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/leitura.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/liga-e-anuncios.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/liga-mensal.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/liga-pedido.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/ligacoes.test.tsx": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/linhaDoTempo.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/linhas-casa.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/link.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/loja.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/mascaras.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/metricas-do-assunto.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/moedas.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/montar-casa.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/montar-mes.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/morador.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/notas.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/paginaDaNota.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/paginas-casa.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/paginas-dinheiro.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/parar.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/passo-tempo.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/passo.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/pausa.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/pedidos.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/perfil.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/plano-pwa.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/plano.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/pomodoro.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/pontos-pwa.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/premios.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/previas.test.tsx": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/projetos.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/pwa.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/remedios.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/resumo-hoje.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/revisao.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/rotina.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/rotinaFoco.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/semana-pedido.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/sono-pagina.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/tarefaHabito.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/tarefas.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/telas.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/tokens.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/treino-tarefas.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/treino.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/uso.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/voltar-e-versao.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "__tests__/widgets.test.ts": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "plugins/http-da-sefaz.js": {
    "modulo": "ferramentas",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "plugins/widgets-abrem-o-app.js": {
    "modulo": "ferramentas",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "scripts/config-do-painel.js": {
    "modulo": "ferramentas",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Ferramenta do repositório"
   },
   "scripts/contexto/checar-docs.js": {
    "modulo": "ferramentas",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Ferramenta do repositório"
   },
   "scripts/contexto/contexto.js": {
    "modulo": "ferramentas",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Ferramenta do repositório"
   },
   "scripts/contexto/diagnostico.js": {
    "modulo": "ferramentas",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Ferramenta do repositório"
   },
   "scripts/contexto/gerar-docs.js": {
    "modulo": "ferramentas",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Ferramenta do repositório"
   },
   "scripts/contexto/impacto.js": {
    "modulo": "ferramentas",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Ferramenta do repositório"
   },
   "scripts/contexto/indexar.js": {
    "modulo": "ferramentas",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Ferramenta do repositório"
   },
   "scripts/contexto/lib/analisar.js": {
    "modulo": "ferramentas",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Ferramenta do repositório"
   },
   "scripts/contexto/lib/base.js": {
    "modulo": "ferramentas",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Ferramenta do repositório"
   },
   "scripts/contexto/lib/consulta.js": {
    "modulo": "ferramentas",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Ferramenta do repositório"
   },
   "scripts/contexto/lib/indice.js": {
    "modulo": "ferramentas",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Ferramenta do repositório"
   },
   "scripts/contexto/medir-contexto.js": {
    "modulo": "ferramentas",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Ferramenta do repositório"
   },
   "scripts/sourcemaps-sentry.js": {
    "modulo": "ferramentas",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Ferramenta do repositório"
   },
   "src/app/(abas)/_layout.tsx": {
    "modulo": "shell",
@@ -3287,11 +3287,11 @@
   },
   "src/components/AnuncioNativo.web.tsx": {
    "modulo": "plus",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/Avatar.tsx": {
    "modulo": "perfil",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/Captcha.tsx": {
    "modulo": "auth",
@@ -3301,7 +3301,7 @@
   },
   "src/components/Captcha.web.tsx": {
    "modulo": "auth",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/Criar.tsx": {
    "modulo": "busca",
@@ -3324,11 +3324,11 @@
   },
   "src/components/IconeProduto.tsx": {
    "modulo": "compras",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/Logo.tsx": {
    "modulo": "shell",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/MenuBrilho.tsx": {
    "modulo": "shell",
@@ -3350,7 +3350,7 @@
   },
   "src/components/SinoCtx.ts": {
    "modulo": "notificacoes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/VoceTopo.tsx": {
    "modulo": "perfil",
@@ -3366,15 +3366,15 @@
   },
   "src/components/bordas/arte.ts": {
    "modulo": "gamificacao",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/bordas/casa.ts": {
    "modulo": "gamificacao",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/captcha-comum.ts": {
    "modulo": "auth",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/casa/AtalhosDaCasa.tsx": {
    "modulo": "casa",
@@ -3385,15 +3385,15 @@
   },
   "src/components/casa/AvatarCasa.tsx": {
    "modulo": "casa",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/casa/CapaDaSemana.tsx": {
    "modulo": "casa",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/casa/CartaoDaCasa.tsx": {
    "modulo": "casa",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/casa/ConvidarAgora.tsx": {
    "modulo": "casa",
@@ -3422,7 +3422,7 @@
   },
   "src/components/casa/IconeComodo.tsx": {
    "modulo": "casa",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/casa/Janelas.tsx": {
    "modulo": "casa",
@@ -3484,7 +3484,7 @@
   },
   "src/components/casa/Parado.tsx": {
    "modulo": "casa",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/casa/Pedido.tsx": {
    "modulo": "casa",
@@ -3500,7 +3500,7 @@
   },
   "src/components/casa/Quando.tsx": {
    "modulo": "casa",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/casa/QuemFez.tsx": {
    "modulo": "casa",
@@ -3528,7 +3528,7 @@
   },
   "src/components/compras/CameraLeitora.web.tsx": {
    "modulo": "compras",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/compras/CampoAnotar.tsx": {
    "modulo": "compras",
@@ -3580,7 +3580,7 @@
   },
   "src/components/compras/NotaNaPagina.web.tsx": {
    "modulo": "compras",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/compras/Outras.tsx": {
    "modulo": "compras",
@@ -3614,7 +3614,7 @@
   },
   "src/components/compras/pecas.tsx": {
    "modulo": "compras",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/comum/AtalhosEditaveis.tsx": {
    "modulo": "personalizacao",
@@ -3639,7 +3639,7 @@
   },
   "src/components/comum/iconesDosAtalhos.ts": {
    "modulo": "personalizacao",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/dinheiro/Banco.tsx": {
    "modulo": "dinheiro",
@@ -3706,7 +3706,7 @@
   },
   "src/components/dinheiro/Paginas.tsx": {
    "modulo": "dinheiro",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/dinheiro/Plano.tsx": {
    "modulo": "dinheiro",
@@ -3728,11 +3728,11 @@
   },
   "src/components/dinheiro/iconesDosTipos.ts": {
    "modulo": "dinheiro",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/dinheiro/tipos.ts": {
    "modulo": "dinheiro",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/eu/Ajuda.tsx": {
    "modulo": "perfil",
@@ -3775,7 +3775,7 @@
   },
   "src/components/eu/CartaoNotas.tsx": {
    "modulo": "habitos",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/eu/CartaoTarefas.tsx": {
    "modulo": "habitos",
@@ -3830,7 +3830,7 @@
   },
   "src/components/eu/IconeHabito.tsx": {
    "modulo": "habitos",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/eu/JanelaHabito.tsx": {
    "modulo": "habitos",
@@ -3962,7 +3962,7 @@
   },
   "src/components/eu/campos.tsx": {
    "modulo": "habitos",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/hoje/Blocos.tsx": {
    "modulo": "hoje",
@@ -4068,7 +4068,7 @@
   },
   "src/components/rotina/icones.ts": {
    "modulo": "rotina",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/tarefas/Agenda.tsx": {
    "modulo": "agenda",
@@ -4145,127 +4145,127 @@
   },
   "src/components/ui/Aviso.tsx": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/ui/Bloco.tsx": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/ui/Botao.tsx": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/ui/Brilho.tsx": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/ui/Campo.tsx": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/ui/Capa.tsx": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/ui/Cartao.tsx": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/ui/Comemorar.tsx": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/ui/Dica.tsx": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/ui/Etapas.tsx": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/ui/Excluir.tsx": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/ui/Fichas.tsx": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/ui/Graficos.tsx": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/ui/Icone.tsx": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/ui/Janela.tsx": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/ui/LinhaItem.tsx": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/ui/Lista.tsx": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/ui/MaisOpcoes.tsx": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/ui/Marcas.tsx": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/ui/Movimento.tsx": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/ui/Ordenar.tsx": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/ui/Previa.tsx": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/ui/Segmentado.tsx": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/ui/Sol.tsx": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/ui/Teclado.tsx": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/ui/Tela.tsx": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/ui/Texto.tsx": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/ui/Vazio.tsx": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/ui/index.ts": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/components/ui/rolagem.ts": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/dados/abertura.ts": {
    "modulo": "sync",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/dados/admob.ts": {
    "modulo": "plus",
@@ -4275,7 +4275,7 @@
   },
   "src/dados/admob.web.ts": {
    "modulo": "plus",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/dados/agendaHabito.ts": {
    "modulo": "habitos",
@@ -4316,7 +4316,7 @@
   },
   "src/dados/banco.tipos.ts": {
    "modulo": "sync",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Tipos gerados do banco"
   },
   "src/dados/beneficios.ts": {
    "modulo": "gamificacao",
@@ -4433,7 +4433,7 @@
   },
   "src/dados/diaDois.ts": {
    "modulo": "hoje",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/dados/dicas.ts": {
    "modulo": "onboarding",
@@ -4490,7 +4490,7 @@
   },
   "src/dados/fila-regras.ts": {
    "modulo": "sync",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/dados/fila.ts": {
    "modulo": "sync",
@@ -4529,11 +4529,11 @@
   },
   "src/dados/idas.ts": {
    "modulo": "compras",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/dados/instalar.ts": {
    "modulo": "sync",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/dados/liga.ts": {
    "modulo": "gamificacao",
@@ -4543,7 +4543,7 @@
   },
   "src/dados/ligaCasa.ts": {
    "modulo": "gamificacao",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/dados/loja.ts": {
    "modulo": "plus",
@@ -4553,7 +4553,7 @@
   },
   "src/dados/loja.web.ts": {
    "modulo": "plus",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/dados/mercado.ts": {
    "modulo": "compras",
@@ -4600,7 +4600,7 @@
   },
   "src/dados/pedidos.ts": {
    "modulo": "casa",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/dados/perfil.ts": {
    "modulo": "perfil",
@@ -4704,7 +4704,7 @@
   },
   "src/dados/regras/avisos.ts": {
    "modulo": "notificacoes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/dados/regras/beneficios.ts": {
    "modulo": "gamificacao",
@@ -4721,7 +4721,7 @@
   },
   "src/dados/regras/bolinhas.ts": {
    "modulo": "notificacoes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/dados/regras/busca.ts": {
    "modulo": "busca",
@@ -4943,7 +4943,7 @@
   },
   "src/dados/regras/habitos/index.ts": {
    "modulo": "habitos",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/dados/regras/habitos/jejum.ts": {
    "modulo": "habitos.saude",
@@ -5090,7 +5090,7 @@
   },
   "src/dados/regras/moedas.ts": {
    "modulo": "gamificacao",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/dados/regras/montarCasa.ts": {
    "modulo": "casa",
@@ -5125,7 +5125,7 @@
   },
   "src/dados/regras/paginasDinheiro.ts": {
    "modulo": "dinheiro",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/dados/regras/partes.ts": {
    "modulo": "sync",
@@ -5219,11 +5219,11 @@
   },
   "src/dados/regras/rotinaLigas.ts": {
    "modulo": "rotina",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/dados/regras/tarefaHabito.ts": {
    "modulo": "habitos",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/dados/regras/tarefas.ts": {
    "modulo": "tarefas",
@@ -5274,7 +5274,7 @@
   },
   "src/dados/supabase.ts": {
    "modulo": "sync",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/dados/tarefas.ts": {
    "modulo": "tarefas",
@@ -5296,7 +5296,7 @@
   },
   "src/dados/uso-regras.ts": {
    "modulo": "observabilidade",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/dados/uso.ts": {
    "modulo": "observabilidade",
@@ -5318,15 +5318,15 @@
   },
   "src/lib/cn.ts": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/lib/datas.ts": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/lib/guardado.ts": {
    "modulo": "sync",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/lib/leitorDeCodigos.ts": {
    "modulo": "compras",
@@ -5336,11 +5336,11 @@
   },
   "src/lib/leitorDeCodigos.web.ts": {
    "modulo": "compras",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/lib/mascaras.ts": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/lib/porItem.tsx": {
    "modulo": "shell",
@@ -5357,7 +5357,7 @@
   },
   "src/tema/cores-lista.js": {
    "modulo": "design-system",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "soPeloModulo": true
   },
   "src/tema/tokens.ts": {
    "modulo": "design-system",
@@ -5398,15 +5398,15 @@
   },
   "testes-web/dados.js": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "testes-web/rolagem.js": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   },
   "testes-web/telas.js": {
    "modulo": "testes",
-   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+   "justificativa": "Teste"
   }
  },
  "totais": {
@@ -5414,30 +5414,35 @@
    "total": 67,
    "ligados": 67,
    "justificados": 0,
+   "soPeloModulo": 0,
    "semClassificacao": 0
   },
   "janelas": {
    "total": 112,
    "ligados": 93,
    "justificados": 19,
+   "soPeloModulo": 0,
    "semClassificacao": 0
   },
   "tabelas": {
    "total": 75,
    "ligados": 33,
-   "justificados": 42,
+   "justificados": 32,
+   "soPeloModulo": 10,
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
    "total": 163,
    "ligados": 38,
-   "justificados": 125,
+   "justificados": 103,
+   "soPeloModulo": 22,
    "semClassificacao": 0
   },
   "arquivos": {
    "total": 556,
    "ligados": 341,
-   "justificados": 215,
+   "justificados": 133,
+   "soPeloModulo": 82,
    "semClassificacao": 0
   }
  }

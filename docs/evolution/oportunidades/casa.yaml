@@ -154,7 +154,7 @@ oportunidades:
   - audit/operacao-ci-cd:docs/independent-audit/BACKEND-R0-R1.md#L31 (Homya — referência de backend e ambiente descartável › Estratégia proposta para homya-app)
   origem: Codex (validação executável)
   estado: em análise
-  relacionadas:
+  ids_da_fonte:
   - G2
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:

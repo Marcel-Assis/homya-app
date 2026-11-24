@@ -191,6 +191,7 @@ oportunidades:
   prioridade_sugerida: P1
   relacionadas:
   - EVO-IA-048
+  ids_da_fonte:
   - V11
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:

@@ -289,9 +289,9 @@ oportunidades:
   - EVO-F-001
   - EVO-IA-001
   - EVO-IA-065
-  - R0
-  - R1
-  - R2
+  - EVO-ROAD-R0
+  - EVO-ROAD-R1
+  - EVO-ROAD-R2
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio
@@ -920,9 +920,9 @@ oportunidades:
   - EVO-F-001
   - EVO-IA-001
   - EVO-IA-065
-  - R0
-  - R1
-  - R2
+  - EVO-ROAD-R0
+  - EVO-ROAD-R1
+  - EVO-ROAD-R2
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio
@@ -1000,8 +1000,9 @@ oportunidades:
   relacionadas:
   - EVO-F-012
   - EVO-F-039
+  - EVO-ROAD-R0
+  ids_da_fonte:
   - G0
-  - R0
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio
@@ -1030,9 +1031,9 @@ oportunidades:
   relacionadas:
   - EVO-IA-039
   - EVO-IA-048
-  - R1
-  - R2
-  - R5
+  - EVO-ROAD-R1
+  - EVO-ROAD-R2
+  - EVO-ROAD-R5
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio

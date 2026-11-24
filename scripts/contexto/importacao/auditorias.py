@@ -501,7 +501,12 @@ for rot, refname, p in fontes:
             if pm: o['prioridade_sugerida'] = 'P' + min(pm)
             em = re.search(ESF, tx)
             if em: o['esforco'] = em.group(1)
-            if ids: o['relacionadas'] = sorted(set(('EVO-' + x) if re.match(r'IA-|F-|P-', x) else x for x in ids))
+            if ids:
+                # relação só com ID do catálogo; o resto (G0, V05, JX007: IDs internos do documento de origem) fica em ids_da_fonte
+                rel = sorted(set(('EVO-' + x) if re.match(r'IA-|F-|P-', x) else ('EVO-ROAD-' + x) if re.fullmatch(r'R\d+', x) else x for x in ids))
+                cat = [x for x in rel if x.startswith('EVO-') or re.fullmatch(r'I\d{2}', x)]
+                if cat: o['relacionadas'] = cat
+                if len(cat) < len(rel): o['ids_da_fonte'] = [x for x in rel if x not in cat]
             arqs = arquivos_citados(tx)
             if arqs: o['arquivos'] = arqs
             if t['tipo'] == 'tabela' and 'Capacidade' in txt and cel and len(cel) >= 4 and 'Homya' in txt:

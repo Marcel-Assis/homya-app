@@ -347,7 +347,7 @@ oportunidades:
   - audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md#L88 (Lote 0 — diagnóstico inicial e gates iOS › Checkpoint — lote 6 (2026-11-24))
   origem: ChatGPT (auditoria independente)
   estado: em análise
-  relacionadas:
+  ids_da_fonte:
   - G0
   - G9
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)

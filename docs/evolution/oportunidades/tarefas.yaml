@@ -196,7 +196,7 @@ oportunidades:
   - 'main:docs/audit/FINDINGS.md#L585 (Achados da auditoria de lançamento › MANTER: o que funciona e deve ficar)'
   origem: 'Claude (auditoria de lançamento, PR #227)'
   estado: em análise
-  relacionadas:
+  ids_da_fonte:
   - E01
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:

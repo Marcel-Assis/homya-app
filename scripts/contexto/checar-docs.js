@@ -2,9 +2,14 @@
 /* npm run docs:check — confere se a documentação ainda bate com o código. Sem rede.
    ERRO (sai com 1): catálogo que não abre, ID repetido, referência a arquivo, símbolo, módulo, problema ou integração que não
    existe, link quebrado nos documentos do produto.
-   AVISO (não trava): rota sem funcionalidade, módulo sem documento, arquivo sem módulo, funcionalidade sem símbolo, índice
-   salvo desatualizado (o CI não trava por ele: o índice gerado daria conflito entre PRs; quem mescla refaz com npm run index).
-   Opções: --json (saída para máquina), --estrito (aviso também trava), --sem-avisos (só os erros). */
+   Também ERRO: ID fora dos espaços (importação ou manual), ID ordinal da importação sem registro, fonte que não é uma das
+   fontes importadas (ou linha que não foi importada), relação de oportunidade/problema/decisão com ID que não existe.
+   LACUNA (rota, janela ou arquivo de src/ sem funcionalidade; arquivo sem módulo; funcionalidade sem código; módulo sem documento):
+   a que já existia está em docs/controle/divida-aceita.json e vira aviso (contada); a NOVA trava. A dívida só diminui:
+   --gravar-divida regrava a lista (use quando pagar dívida, nunca para esconder lacuna nova).
+   AVISO (não trava): índice salvo desatualizado (o índice gerado daria conflito entre PRs; quem mescla refaz com npm run index),
+   ciclo de importação, caminho citado em texto que não existe.
+   Opções: --json, --estrito (aviso também trava), --sem-avisos (só os erros), --detalhar (lista cada item da dívida aceita). */
 const fs = require('fs');
 const path = require('path');
 const B = require('./lib/base');
@@ -14,6 +19,8 @@ const args = process.argv.slice(2);
 const JSON_OUT = args.includes('--json');
 const ESTRITO = args.includes('--estrito');
 const SEM_AVISOS = args.includes('--sem-avisos');
+const DETALHAR = args.includes('--detalhar');
+const GRAVAR_DIVIDA = args.includes('--gravar-divida');
 
 const erros = [];
 const avisos = [];
@@ -54,8 +61,29 @@ const idsInteg = new Set(grupos.integracao.map(p => p.id));
 const idsFunc = new Set(grupos.funcionalidade.map(p => p.id));
 const idsEvo = new Set(grupos.oportunidade.map(p => p.id));
 
-/* símbolo "arquivo#Nome", "arquivo#Pai.filho" (interna indexada) ou "arquivo#Hook.membro" (o membro aparece no texto do arquivo) */
-const textoDe = new Map();
+/* fontes: "branch:caminho#Lnn (seção)" de uma das fontes importadas (docs/evolution/rastreabilidade) e linha que foi importada */
+const fontes = new Map();
+{
+  const R = 'docs/evolution/rastreabilidade';
+  if (B.existe(`${R}/README.md`))
+    for (const m of B.lerTexto(`${R}/README.md`).matchAll(/`([^`:]+:[^`]+)` \|[^\n]*\]\(([^)]+)\)/g)) {
+      const linhas = new Set([...B.lerTexto(`${R}/${m[2]}`).matchAll(/^\| (\d+) \|/gm)].map(x => Number(x[1])));
+      fontes.set(m[1], linhas);
+    }
+  for (const f of ['main:CLAUDE.md', 'main:LEIA-ME.md']) fontes.set(f, null);
+}
+function confereFonte(f, onde) {
+  if (!f) return;
+  const m = String(f).match(/^([\w./-]+):([^#\s]+)(?:#L(\d+))?/);
+  if (!m) return erro('fonte', onde, `fonte fora do formato branch:caminho#Lnn: ${f}`);
+  const k = `${m[1]}:${m[2]}`;
+  if (!fontes.has(k)) return erro('fonte', onde, `fonte que não é uma das importadas: ${k}`);
+  const linhas = fontes.get(k);
+  if (m[3] && linhas && !linhas.has(Number(m[3]))) erro('fonte', onde, `linha ${m[3]} de ${k} não é um trecho importado (ver a rastreabilidade)`);
+}
+
+/* símbolo "arquivo#Nome", "arquivo#Pai.filho" (interna indexada) ou "arquivo#Hook.membro" (membro indexado do hook):
+   só vale o que o índice conhece; ocorrência no texto do arquivo não basta (revisão do Marcel, 24/11) */
 function confereSimbolo(ref, onde) {
   const [arq, nome] = ref.split('#');
   if (!B.existe(arq)) return erro('arquivo', onde, `arquivo não existe: ${arq} (em ${ref})`);
@@ -64,12 +92,7 @@ function confereSimbolo(ref, onde) {
   if (!cm) return aviso('fora-do-indice', onde, `${arq} não é código indexado`);
   const nomes = new Set(cm.simbolos.map(s => s.nome));
   if (nomes.has(nome)) return;
-  const [pai, ...resto] = nome.split('.');
-  if (resto.length && nomes.has(pai)) {
-    if (!textoDe.has(arq)) textoDe.set(arq, B.lerTexto(arq));
-    if (new RegExp(`\\b${resto[resto.length - 1].replace(/[$]/g, '\\$')}\\b`).test(textoDe.get(arq))) return;
-  }
-  erro('simbolo', onde, `símbolo não existe: ${ref}`);
+  erro('simbolo', onde, `símbolo não existe no índice: ${ref}${nome.includes('.') && nomes.has(nome.split('.')[0]) ? ' (o pai existe; o membro não)' : ''}`);
 }
 const conferirRefs = (it, onde) => {
   for (const s of it.simbolos || []) confereSimbolo(s, onde);
@@ -77,6 +100,8 @@ const conferirRefs = (it, onde) => {
   for (const p of it.problemas || []) if (!idsProb.has(p)) erro('problema', onde, `problema não existe: ${p}`);
   for (const i of it.integracoes || []) if (!idsInteg.has(i)) erro('integracao', onde, `integração não existe: ${i}`);
   for (const o of [it.oportunidades || [], it.oportunidade || []].flat()) if (!idsEvo.has(o)) erro('oportunidade', onde, `oportunidade não existe: ${o}`);
+  for (const t of [it.testes || []].flat()) if (!/^(__tests__|testes-web)\//.test(t) || !B.existe(t)) erro('teste', onde, `teste não existe (ou fora de __tests__/testes-web): ${t}`);
+  for (const f of [it.funcionalidades || []].flat()) if (!idsFunc.has(f)) erro('funcionalidade', onde, `funcionalidade não existe: ${f}`);
 };
 
 for (const f of grupos.funcionalidade) {
@@ -104,15 +129,78 @@ for (const p of grupos.problema) {
   for (const a of p.arquivos || []) if (!B.existe(a)) aviso('arquivo', onde, `arquivo citado pela auditoria não existe mais: ${a}`);
   for (const m of p.modulos || []) if (!idsModulo.has(m)) erro('modulo', onde, `módulo desconhecido: ${m}`);
 }
-for (const o of grupos.oportunidade) for (const m of o.modulos || []) if (!idsModulo.has(m)) erro('modulo', `${o.__arquivo} ${o.id}`, `módulo desconhecido: ${m}`);
+for (const p of grupos.problema) {
+  const onde = `${p.__arquivo} ${p.id}`;
+  conferirRefs({ oportunidade: p.oportunidade, testes: p.testes }, onde);
+  if (p.equivale_a && !idsProb.has(p.equivale_a)) erro('problema', onde, `equivale_a não existe: ${p.equivale_a}`);
+  confereFonte(p.fonte, onde);
+}
+for (const o of grupos.oportunidade) {
+  const onde = `${o.__arquivo} ${o.id}`;
+  for (const m of o.modulos || []) if (!idsModulo.has(m)) erro('modulo', onde, `módulo desconhecido: ${m}`);
+  conferirRefs({ ...o, simbolos: o.simbolos, oportunidade: [] }, onde);
+  if (o.problema && !idsProb.has(o.problema)) erro('problema', onde, `problema não existe: ${o.problema}`);
+  if (o.integracao && !idsInteg.has(o.integracao) && !/^I\d{2}$/.test(o.integracao)) erro('integracao', onde, `integração não existe: ${o.integracao}`);
+  for (const r of o.relacionadas || []) if (!todosIds.has(r) && !idsModulo.has(r)) erro('relacionada', onde, `relacionada não existe: ${r}`);
+  for (const f of o.fontes || []) confereFonte(f, onde);
+}
+for (const d of grupos.decisao) {
+  const onde = `${d.__arquivo} ${d.id}`;
+  for (const m of d.modulos || []) if (!idsModulo.has(m)) erro('modulo', onde, `módulo desconhecido: ${m}`);
+  if (d.id && /^DEC-\d{3}$/.test(d.id)) confereFonte(d.fonte, onde);
+}
 
-/* ---------- módulos: documento e arquivos ---------- */
-for (const m of mods) if (!m.doc || !B.existe(m.doc)) aviso('modulo-sem-doc', 'docs/product/catalogos/modulos.yaml', `${m.id}: documento ${m.doc || '(nenhum)'} não existe`);
-for (const [p, c] of Object.entries(ix.codeMap)) if (!c.modulo) aviso('sem-modulo', p, 'arquivo de código sem módulo em modulos.yaml');
+/* ---------- espaços de ID (importação × manual) e registro de IDs estáveis ---------- */
+{
+  const ESP = {
+    problema: [/^(IA|F)-\d{3}$/, /^PRB-\d{3}$/],
+    oportunidade: [/^EVO-(?!M-)[A-Z0-9]+-[A-Z0-9-]+$/, /^EVO-M-\d{3}$/],
+    decisao: [/^DEC-\d{3}$/, /^DEC-M-\d{3}$/],
+  };
+  const regP = 'docs/evolution/importacao/ids.yaml';
+  const registrados = new Set(B.existe(regP) ? Object.values(B.lerYaml(regP).ids || {}) : []);
+  const ordinal = id => /^DEC-\d{3}$/.test(id) || (/^EVO-[A-Z0-9]+-\d{3}$/.test(id) && !/^EVO-(IA|F|P|INT|ROAD|M)-/.test(id));
+  for (const [tipo, [imp, man]] of Object.entries(ESP))
+    for (const it of grupos[tipo]) {
+      if (!it.id) continue;
+      const onde = `${it.__arquivo} ${it.id}`;
+      if (!imp.test(it.id) && !man.test(it.id)) erro('id-espaco', onde, `${it.id} não segue o espaço da importação nem o manual (PRB-nnn, EVO-M-nnn, DEC-M-nnn)`);
+      else if (ordinal(it.id) && !registrados.has(it.id)) erro('id-sem-registro', onde, `${it.id} está no espaço da importação, mas não no registro ${regP}: registro à mão usa o prefixo manual`);
+    }
+}
 
-/* ---------- rotas sem funcionalidade ---------- */
-const citado = new Set(grupos.funcionalidade.flatMap(f => [...(f.simbolos || []).map(s => s.split('#')[0]), ...(f.arquivos || [])]));
-for (const [p, r] of Object.entries(ix.rotas)) if (!r.layout && !citado.has(p)) aviso('rota-sem-funcionalidade', p, `rota ${r.rota} sem funcionalidade que a cite`);
+/* ---------- lacunas de cobertura: a antiga é dívida aceita (aviso), a nova trava ---------- */
+const lacunas = [];
+const lacuna = (tipo, onde, msg) => lacunas.push({ tipo, onde, msg });
+for (const m of mods) if (!m.doc || !B.existe(m.doc)) lacuna('modulo-sem-doc', m.id, `documento ${m.doc || '(nenhum)'} não existe`);
+for (const [p, c] of Object.entries(ix.codeMap)) if (!c.modulo) lacuna('sem-modulo', p, 'arquivo de código sem módulo em modulos.yaml');
+/* como no COVERAGE.json (gerar-docs.js): funcionalidades e personalizações catalogam código */
+const catalogam = [...grupos.funcionalidade, ...grupos.personalizacao];
+const citado = new Set(catalogam.flatMap(f => [...(f.simbolos || []).map(s => s.split('#')[0]), ...(f.arquivos || [])]));
+const citadoSim = new Set(catalogam.flatMap(f => (f.simbolos || []).flatMap(s => [s, `${s.split('#')[0]}#${(s.split('#')[1] || '').split('.')[0]}`])));
+for (const [p, r] of Object.entries(ix.rotas)) if (!r.layout && !citado.has(p)) lacuna('rota-sem-funcionalidade', p, `rota ${r.rota} sem funcionalidade que a cite`);
+for (const [p, c] of Object.entries(ix.codeMap)) {
+  if (!p.startsWith('src/') || /banco\.tipos\.ts$/.test(p)) continue;
+  if (!citado.has(p)) lacuna('arquivo-sem-funcionalidade', p, 'arquivo de src/ que nenhuma funcionalidade ou personalização cita (simbolos ou arquivos)');
+  for (const s of c.simbolos)
+    if (s.exp && s.tipo !== 'tipo' && /^(Janela|Pagina|Form|Escolher|Montar|Etapas$)/.test(s.nome) && !citadoSim.has(`${p}#${s.nome}`) && !(ix.rotas[p] && citado.has(p)) && (ix.chamadores[`${p}#${s.nome}`] || []).length && !p.startsWith('src/components/ui/'))
+      lacuna('janela-sem-funcionalidade', `${p}#${s.nome}`, 'janela ou página usada que nenhuma funcionalidade cita pelo símbolo');
+}
+for (const f of grupos.funcionalidade) if (!(f.simbolos || []).length && !(f.arquivos || []).length && f.estado !== 'proposta') lacuna('sem-codigo', f.id, 'funcionalidade sem símbolo nem arquivo');
+const DIVIDA = 'docs/controle/divida-aceita.json';
+const chaveL = l => `${l.tipo} ${l.onde}`;
+if (GRAVAR_DIVIDA) {
+  fs.writeFileSync(B.abs(DIVIDA), `${JSON.stringify({ nota: 'Lacunas de cobertura que já existiam (aceitas como dívida). Gerado por npm run docs:check -- --gravar-divida; só deve diminuir. Lacuna nova trava o docs:check.', itens: lacunas.map(chaveL).sort() }, null, 1)}\n`);
+  console.log(`${DIVIDA}: ${lacunas.length} lacunas aceitas.`);
+  process.exit(0);
+}
+const aceitas = new Set(B.existe(DIVIDA) ? JSON.parse(B.lerTexto(DIVIDA)).itens : []);
+const naDivida = lacunas.filter(l => aceitas.has(chaveL(l)));
+for (const l of lacunas) if (!aceitas.has(chaveL(l))) erro(`lacuna-nova:${l.tipo}`, l.onde, `${l.msg} (catalogue no mesmo PR: docs/product/manutencao.md)`);
+const atuais = new Set(lacunas.map(chaveL));
+const pagas = [...aceitas].filter(k => !atuais.has(k));
+if (naDivida.length) aviso('divida-aceita', DIVIDA, `${naDivida.length} lacunas antigas aceitas (${Object.entries(naDivida.reduce((a, x) => ((a[x.tipo] = (a[x.tipo] || 0) + 1), a), {})).map(([k, v]) => `${k} ${v}`).join(', ')})${DETALHAR ? `:\n  ${naDivida.map(chaveL).join('\n  ')}` : '; --detalhar lista cada uma'}`);
+if (pagas.length) aviso('divida-paga', DIVIDA, `${pagas.length} lacunas da lista já foram resolvidas; rode npm run docs:check -- --gravar-divida para tirá-las: ${pagas.slice(0, 5).join('; ')}`);
 
 /* ---------- links nos documentos ---------- */
 function mdDe(dir) {
