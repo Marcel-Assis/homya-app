@@ -242,6 +242,24 @@ funcionalidades:
       evidencia: src/dados/regras/leitura.ts#partesQueMudaram
     regras_estado: lido-no-codigo
     estado: implementada
+  - id: sync.copia-por-pessoa
+    modulo: sync
+    nome: Cópia do aparelho por pessoa (R1)
+    aliases: [cache, troca de conta, aparelho compartilhado]
+    descricao: A cópia da casa guardada no aparelho tem a pessoa e a casa na chave; trocar de conta no mesmo aparelho nunca mostra o que é de quem saiu, e sair apaga as cópias de quem saiu.
+    simbolos: [src/dados/copiaLocal.ts#chaveDados, src/dados/copiaLocal.ts#chavesParaApagar, src/dados/copiaLocal.ts#apagarCopias, src/dados/dados.tsx#DadosProvider, src/dados/pontos.ts#useLoja]
+    problemas: [IA-077, IA-069]
+    regras:
+    - regra: A cópia e os contadores da última leitura ficam em homya-dados-<pessoa>-<casa> e homya-revs-<pessoa>-<casa>; as chaves antigas (só com a casa) são apagadas ao abrir.
+      evidencia: src/dados/copiaLocal.ts#chaveDados
+    - regra: Ao trocar de pessoa ou de casa, a tela esvazia antes de ler a cópia, e uma leitura do banco que termina depois da troca é descartada.
+      evidencia: src/dados/dados.tsx#DadosProvider
+    - regra: Sair deste aparelho e excluir o cadastro apagam as cópias de quem saiu e as antigas sem dono; as de outras pessoas ficam.
+      evidencia: src/dados/copiaLocal.ts#chavesParaApagar
+    - regra: O saldo e os pedidos da loja de prêmios ficam em memória por pessoa e casa.
+      evidencia: src/dados/pontos.ts#useLoja
+    regras_estado: lido-no-codigo
+    estado: implementada
   - id: sync.versao
     modulo: sync
     nome: Versão nova na web

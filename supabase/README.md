@@ -7,7 +7,7 @@ Decisão: [ADR 0003](../docs/product/decisoes/0003-backend-versionado.md), aprov
 |---|---|
 | `migrations/20261124000000_linha_de_base.sql` | o esquema inteiro de produção em 24/11 (75 tabelas, 226 funções, 230 gatilhos, 173 políticas, permissões, tempo real, buckets, 16 agendamentos). **Só esquema**: nenhuma linha de dados, nenhum segredo |
 | `migrations/` (as próximas) | toda mudança no banco daqui em diante, um arquivo por migração, revisado no PR |
-| `tests/` | testes pgTAP: estrutura, RLS entre casas (inclui o `x-casa` forjado, IA-086), concluir tarefa |
+| `tests/` | testes pgTAP: estrutura, RLS entre casas (inclui o `x-casa` forjado, IA-086), concluir tarefa, e o isolamento do R1 (`30_r1_isolamento`: níveis, dados particulares, Storage, RPCs com id de fora, ranking, revogação, endurecimento) |
 | `functions/` | as 7 Edge Functions de produção (cópia fiel, versões em `functions/funcoes.json`) e a `revenuecat`, que **não existe** em produção |
 | `schema/extrair.sql` | a consulta só de metadados que tira a foto do esquema |
 | `historico/` | o SQL das 8 versões que faltam no registro de produção (v166, 169, 172, 174, 176, 177, 179, 180), só para consulta: já estão dentro da linha de base |
@@ -76,3 +76,16 @@ O script recusa agendamento com texto que pareça segredo; os segredos do push, 
 `user_state.share_prices` nulo = a pessoa ainda não respondeu (o app pergunta na confirmação da próxima nota). A função `nfce` só
 compartilha com `true`, e com `compartilhar: true` no corpo compartilha a nota da pergunta (o sim vai pela fila do app; a função só lê, e um "não" posterior ganha). Teste: `tests/40_precos_perguntar`.
 Decisão DEC-M-002 do Gus; aplicação aprovada por ele.
+
+## R1: segurança e privacidade (24/11)
+
+- **Pendência do R0 achada e corrigida**: a foto do esquema (`schema/extrair.sql`) não lia as permissões **por coluna**, e a linha de
+  base saiu sem o `UPDATE` que produção dá a `authenticated` em colunas de `households` (25), `members` (7) e `purchases` (2). No banco
+  local, mudar o apelido ou ligar o ranking falhava, e um teste podia passar pelo motivo errado. `extrair.sql` agora tira a seção
+  `12 c:` (depois das permissões da tabela, porque o `revoke` da tabela apaga as das colunas) e a linha de base ganhou as 3 linhas,
+  lidas de produção (só metadados). Os níveis (`role`, `perms`), o plano e o código de convite continuam fora: só por RPC.
+- **v181** (`migrations/20261124210000_v181_r1_privacidade.sql`, aplicada em produção em 24/11 com o ok do Gus):
+  ranking entre casas sem quem se tirou dele (IA-035), dieta, humor, ciclo, parar de e jejum sempre "Só eu" ao gravar (gatilho em
+  `goals`, IA-020/IA-050, para versões antigas do app), `search_path` fixo nas 2 funções do aviso do Supabase (F-023) e
+  `anon`/`authenticated` sem `TRUNCATE`, `TRIGGER`, `REFERENCES` e `MAINTAIN` nas tabelas (o `TRUNCATE` passa por cima do RLS; a API não usa nenhum).
+- Fica para o painel (Gus): ligar a proteção contra senha vazada (Auth). Fica sem teste automático: o Realtime (desligado no local).

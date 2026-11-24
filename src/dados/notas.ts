@@ -4,7 +4,7 @@ import { useCallback } from 'react';
 
 import { useDados } from './dados';
 import { gravarLinha, novoId } from './fila';
-import { diaDaTarefa, ITENS_MAX, passosDaTarefa, tituloDa, type ItemNota, type Nota } from './regras/notas';
+import { ITENS_MAX, tarefaDaNota, type ItemNota, type Nota } from './regras/notas';
 
 /* o que a janela grava */
 export type NotaNova = {
@@ -86,19 +86,7 @@ export function useNotas() {
     (n: Nota) => {
       if (!eu || !casaId) return () => {};
       const id = novoId(),
-        passos = passosDaTarefa(n, novoId);
-      const row = {
-        household_id: casaId,
-        title: tituloDa(n).slice(0, 120),
-        due_date: diaDaTarefa(n),
-        due_time: null,
-        recurrence_days: null,
-        points: 10,
-        created_by: eu,
-        private: !!n.private && dados.membros.length > 1,
-        opts: null,
-        subtasks: passos.length ? passos : null,
-      };
+        row = tarefaDaNota(n, eu, casaId, novoId);
       mudar(d => ({ ...d, tarefas: [...d.tarefas, { ...row, id, status: 'open', assigned_to: null, completed_by: null, completed_at: null }] }));
       gravarLinha('tasks', { id }, { ins: row }, casaId);
       return () => {
@@ -106,7 +94,7 @@ export function useNotas() {
         gravarLinha('tasks', { id }, { del: true }, casaId);
       };
     },
-    [eu, casaId, dados.membros.length, mudar],
+    [eu, casaId, mudar],
   );
   return { notas: dados.notas, eu, salvar, itens, arquivar, excluir, paraTarefa };
 }

@@ -27,6 +27,7 @@ import type { Entrada, Habito } from './regras/habitos/base';
 import { marcaDoTreinoDeHoje, marcasDaTarefa } from './regras/habitos/tarefas';
 import type { NotaSemana } from './regras/habitos/mes';
 import { useSessao } from './sessao';
+import { chaveDados, chaveRevs, chavesAntigas } from './copiaLocal';
 import { supabase, type Tabela } from './supabase';
 import type { Presente, Stats } from './regras/perfil';
 import { ehDependente, INFO_VAZIA, type InfoCasa, type Recado, type Voto } from './regras/casa';
@@ -186,8 +187,8 @@ type Ctx = {
   cotacao: Cotacao | null;
 };
 const C = createContext<Ctx | null>(null);
-const chave = (casa: string) => `homya-dados-${casa}`;
-const chaveRevs = (casa: string) => `homya-revs-${casa}`;
+/* os contadores da última leitura (house_revs), guardados com a cópia */
+type Base = { casa: string; revs: Record<string, number>; tudoEm: number };
 /* as tabelas da casa que avisam no tempo real (households vem à parte, pelo id) */
 const TABELAS_AO_VIVO = Object.keys(TABELA_PARTES).filter(t => t !== 'households' && t !== 'perfil');
 
@@ -207,9 +208,9 @@ export function DadosProvider({ children }: { children: ReactNode }) {
       const novo = f(atual.current);
       atual.current = novo;
       setDados(novo);
-      if (casaId) gravar(chave(casaId), novo);
+      if (casaId && eu) gravar(chaveDados(eu, casaId), novo);
     },
-    [casaId],
+    [casaId, eu],
   );
 
   /* ler só o que mudou (como o loadAll do PWA): as partes pedidas esperam juntas enquanto há mudança na fila (a leitura não passa
@@ -218,9 +219,11 @@ export function DadosProvider({ children }: { children: ReactNode }) {
   const sujas = useRef(new Set<string>());
   const casaAberta = useRef(casaId);
   casaAberta.current = casaId;
+  const euAberto = useRef(eu);
+  euAberto.current = eu;
   const seq = useRef(0);
   const lidaEm = useRef<Record<string, number>>({});
-  const base = useRef<{ casa: string; revs: Record<string, number>; tudoEm: number } | null>(null);
+  const base = useRef<Base | null>(null);
   const recarregar = useCallback(
     async (partes?: readonly string[], revs?: Record<string, number> | null) => {
       (partes ?? TODAS_AS_PARTES).forEach(p => sujas.current.add(p));
@@ -231,6 +234,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
       const meu = ++seq.current;
       const r = await lerPartes(casaId, nomes);
       if (casaAberta.current !== casaId) return; // trocou de casa no meio: esta leitura é da outra
+      if (euAberto.current !== eu) return; // trocou de conta no meio: esta leitura é de quem saiu (R1)
       if (pendentes.current) {
         nomes.forEach(p => sujas.current.add(p)); // chegou mudança no meio: relê quando a fila esvaziar
         return;
@@ -255,10 +259,10 @@ export function DadosProvider({ children }: { children: ReactNode }) {
       enviarAbertura();
       if (revs && (tudo || base.current?.casa === casaId)) {
         base.current = { casa: casaId, revs, tudoEm: tudo ? Date.now() : (base.current?.tudoEm ?? 0) };
-        gravar(chaveRevs(casaId), base.current);
+        if (eu) gravar(chaveRevs(eu, casaId), base.current);
       }
     },
-    [casaId, mudar],
+    [casaId, eu, mudar],
   );
 
   /* abertura e volta ao app (C19 do PWA): os contadores dizem quais tabelas mudaram desde a última leitura, e só essas partes
@@ -275,11 +279,16 @@ export function DadosProvider({ children }: { children: ReactNode }) {
 
   /* ao abrir a casa: a cópia do aparelho na hora, depois o banco (só o que mudou desde a cópia) */
   useEffect(() => {
-    if (!casaId) return;
+    if (!casaId || !eu) return;
     let vivo = true;
+    /* outra pessoa ou outra casa: nada do que estava na tela fica (R1) */
+    atual.current = VAZIO;
+    base.current = null;
+    setDados(VAZIO);
+    chavesAntigas(casaId).forEach(k => gravar(k, null));
     setCarregando(true);
     setDoBanco(false);
-    Promise.all([ler<TudoDaCasa | null>(chave(casaId), null), ler<typeof base.current>(chaveRevs(casaId), null)]).then(([c, b]) => {
+    Promise.all([ler<TudoDaCasa | null>(chaveDados(eu, casaId), null), ler<Base | null>(chaveRevs(eu, casaId), null)]).then(([c, b]) => {
       if (!vivo) return;
       marcar('copia');
       atual.current = c ? { ...VAZIO, ...c } : VAZIO; // a cópia de uma versão anterior pode não ter as partes novas
@@ -291,7 +300,7 @@ export function DadosProvider({ children }: { children: ReactNode }) {
     return () => {
       vivo = false;
     };
-  }, [casaId, atualizar]);
+  }, [casaId, eu, atualizar]);
 
   /* a fila esvaziou: relê só as tabelas que ela mudou, para pegar o que o banco calculou (a próxima da tarefa que repete, os pontos) */
   useEffect(

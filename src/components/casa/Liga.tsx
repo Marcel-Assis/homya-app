@@ -90,7 +90,7 @@ function SecaoLiga({ ir, aoAbrirCasa }: { ir: () => void; aoAbrirCasa: (id: stri
       </Capa>
       {/* (Gus, 02/11) um ranking só, com todas as casas e a liga de cada uma: aparece sempre, sem depender de outra casa na mesma liga */}
       {!D.public ? (
-        <Grupo nota="Assim a casa aparece no ranking de todas as casas. Aparecem só o nome, a foto, a liga e os pontos.">
+        <Grupo nota="Assim a casa aparece no ranking de todas as casas: o nome, a foto, o título, a liga e os pontos da casa, e o apelido, a foto e os pontos de quem mora nela (menos dependentes).">
           {dep ? <Linha icone={Shield} titulo="Fora do ranking entre casas" /> : <Linha icone={Shield} titulo="Participar do ranking entre casas" aoTocar={() => publicar(true)} />}
         </Grupo>
       ) : D.rows.length >= 2 && ptsDoMes(D) > 0 ? (

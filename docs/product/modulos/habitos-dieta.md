@@ -57,21 +57,21 @@ Estado das regras das 5 funcionalidades: 3 lido-no-codigo, 2 parcial (critérios
 | `I14` | habitos.treino → habitos.dieta | existente | gastoDoDia soma as kcal gastas nos registros de treino, corrida e luta; balancoDoDia tira das kcal comidas. |
 | `I39` | habitos.dieta → dinheiro | existente | gastoReal calcula só a parte das compras que a dieta usa no período; mostrado na dieta, não lançado de novo em Dinheiro. |
 
-## Código (5 arquivos, 1888 linhas)
+## Código (5 arquivos, 1885 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/dados/regras/habitos/dieta.ts` | 851 | Dieta (js/dieta.js, kind 'diet'): | DIETA, PERIODOS_DIETA, OPCOES_PERIODO_DIETA, MOSTRAR_DIETA, REFEICOES_INICIAIS, BASE_DIETA, VERBAS_DIETA, unidadeDe, nomeDaUnidade, MEDIDAS, OPCOES_MEDIDA, pes… |
-| `src/components/eu/FormDieta.tsx` | 611 | O formulário da dieta (dietForm do PWA): | FormDieta |
+| `src/dados/regras/habitos/dieta.ts` | 853 | Dieta (js/dieta.js, kind 'diet'): | DIETA, PERIODOS_DIETA, OPCOES_PERIODO_DIETA, MOSTRAR_DIETA, REFEICOES_INICIAIS, BASE_DIETA, VERBAS_DIETA, unidadeDe, nomeDaUnidade, MEDIDAS, OPCOES_MEDIDA, pes… |
+| `src/components/eu/FormDieta.tsx` | 606 | O formulário da dieta (dietForm do PWA): | FormDieta |
 | `src/dados/regras/habitos/alimentos.ts` | 288 | A base de alimentos da dieta (Gus, 25/10): | BASE, daBase, buscarAlimentos, gramas, nutrientes, porcaoTexto |
 | `src/dados/regras/habitos/energia.ts` | 102 | Kcal e proteína do dia, como no MyFitnessPal e no Yazio: | proteina, macros, somaMacros, macrosDasRefeicoes, alvoMacros, somaProteina, kcalEscrita, KCAL_GASTA_MAX, gastoDoDia, balancoDoDia, diarioDoBalanco, mediasDoBal… |
 | `src/components/eu/Alimentos.tsx` | 36 | A base de alimentos na tela (Gus, 25/10): | SugestoesAlimento, macrosTexto |
 
 ## Testes
 
-`__tests__/dieta-compra.test.ts`, `__tests__/dieta-medida.test.ts`, `__tests__/dieta-passos.test.ts`, `__tests__/energia.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/metricas-do-assunto.test.ts`. Rodar: `npx jest __tests__/dieta-compra.test.ts __tests__/dieta-medida.test.ts __tests__/dieta-passos.test.ts __tests__/energia.test.ts __tests__/ligacoes.test.tsx __tests__/metricas-do-assunto.test.ts`.
+`__tests__/dieta-compra.test.ts`, `__tests__/dieta-medida.test.ts`, `__tests__/dieta-passos.test.ts`, `__tests__/energia.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/metricas-do-assunto.test.ts`, `__tests__/r1-privacidade.test.ts`. Rodar: `npx jest __tests__/dieta-compra.test.ts __tests__/dieta-medida.test.ts __tests__/dieta-passos.test.ts __tests__/energia.test.ts __tests__/ligacoes.test.tsx __tests__/metricas-do-assunto.test.ts __tests__/r1-privacidade.test.ts`.
 
 ## Problemas conhecidos (6, das auditorias de 24/11)
 
@@ -79,7 +79,7 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 
 | ID | Prioridade | Estado | Validação | Resumo |
 |---|---|---|---|---|
-| `IA-020` | P0 | aberto | Bloqueado no backend | IA-020 — P0 condicional (gate privacidade) — FormDieta.tsx 153–174: rascunho private:true, criação direta private=dados.membros.length<=1, então em casa compar… |
+| `IA-020` | P0 | corrigido | Bloqueado no backend | IA-020 — P0 condicional (gate privacidade) — FormDieta.tsx 153–174: rascunho private:true, criação direta private=dados.membros.length<=1, então em casa compar… |
 | `IA-009` | P1 | aberto | Confirmado no consumidor · P1 | IA-009 P1, comprovado estaticamente: Registrar.tsx 1158–1161 aplica P.add mas não P.up; dieta.ts 537–576 gera atualizações e mensagem de sucesso. Caso: lista 1… |
 | `IA-011` | P1 | aberto | Pendente | IA-011 P1, distinção econômica: dieta.ts 420–455 usa cost proporcional para totais e pack.v para desembolso potencial; Registrar 1195–1222 usa cost no comparat… |
 | `IA-012` | P1 | aberto | Pendente | IA-012 P1, novo: histórico nutricional mutável. dieta.ts 458–470 salva IDs de refeições e extras, 801–807 kcalDoDia recalcula usando cfgDieta(g).meals atual; e… |

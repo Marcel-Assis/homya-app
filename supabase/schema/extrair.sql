@@ -97,6 +97,18 @@ select 12, 'a:' || x.obj, x.ddl from (
              where coalesce(r.rolname, '') not in ('postgres', 'supabase_admin')) g), '')
   from fn where proacl is not null) x
 union all
+-- 12 permissões por coluna (R1, 24/11: a foto antiga não as tinha, e o banco local ficava sem o UPDATE de members, households e
+-- purchases que produção dá a authenticated). Vêm depois das da tabela ('c:' > 'a:'): o revoke da tabela apaga as das colunas.
+select 12, 'c:' || y.obj, string_agg(y.ddl, ' ' order by y.ddl) from (
+  select format('%I.%I', t.nspname, t.relname) obj,
+    format('grant %s (%s) on table %I.%I to %s;', e.privilege_type, string_agg(quote_ident(a.attname), ', ' order by a.attnum),
+      t.nspname, t.relname, case when e.grantee = 0 then 'public' else quote_ident(r.rolname) end) ddl
+  from tab t join pg_attribute a on a.attrelid = t.oid and a.attnum > 0 and not a.attisdropped and a.attacl is not null
+    cross join lateral aclexplode(a.attacl) e left join pg_roles r on r.oid = e.grantee
+  where coalesce(r.rolname, '') not in ('postgres', 'supabase_admin')
+  group by t.nspname, t.relname, e.privilege_type, e.grantee, r.rolname) y
+group by y.obj
+union all
 -- 13 permissões nos esquemas do app
 select 13, n.nspname, format('revoke all on schema %I from public, anon, authenticated, service_role;', n.nspname)
   || coalesce((select string_agg(format(' grant %s on schema %I to %s;', lower(e.privilege_type), n.nspname,

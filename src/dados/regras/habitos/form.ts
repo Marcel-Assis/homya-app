@@ -104,6 +104,12 @@ export const PADRAO_FORM: Record<string, Partial<FormHabito>> = {
   sleep: { smodeSono: 'hours', hours: '8', bed: '23:00', wake: '07:00', days: [0, 1, 2, 3, 4, 5, 6] },
 };
 
+/* privacidade dos hábitos de saúde (IA-050, R1): estes são sempre "Só eu"; peso e medidas e sono começam "Só eu" e a pessoa
+   pode mostrar à casa se quiser */
+export const SO_EU_SEMPRE: readonly string[] = ['mood', 'cycle', 'quit', 'fast', 'diet'];
+export const SO_EU_PADRAO: readonly string[] = [...SO_EU_SEMPRE, 'number', 'sleep'];
+export const soEuPadrao = (kind: string) => SO_EU_PADRAO.includes(kind);
+
 export type ErroForm = { campo: string; frase: string };
 type Linha = Partial<Habito> & { kind: string; title: string };
 const novoIdCurto = () => Math.random().toString(36).slice(2, 8);
@@ -116,7 +122,7 @@ export function montarHabito(f: FormHabito, g0: Habito | null, sozinho: boolean,
   if (!title) return { erro: { campo: 'title', frase: 'Escreva o nome do hábito, como “Ler 20 minutos”.' } };
   const K = f.kind,
     T = lerNumero(f.target),
-    priv = !!f.priv || sozinho || K === 'mood' || K === 'cycle' || K === 'quit' || K === 'fast';
+    priv = !!f.priv || sozinho || SO_EU_SEMPRE.includes(K);
   const base: Linha = {
     kind: K,
     title,

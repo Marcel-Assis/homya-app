@@ -20,3 +20,12 @@ export async function gravar(chave: string, valor: unknown): Promise<boolean> {
     return false;
   }
 }
+
+/* as chaves guardadas no aparelho (para apagar as de uma pessoa ao sair); erro = nenhuma */
+export async function chaves(): Promise<readonly string[]> {
+  try {
+    return await AsyncStorage.getAllKeys();
+  } catch {
+    return [];
+  }
+}

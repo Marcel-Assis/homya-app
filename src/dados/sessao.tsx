@@ -10,6 +10,7 @@ import { esquecerAparelho } from './avisos';
 import { sairDoGoogle } from './entrar';
 import { lojaEntrar } from './loja';
 import { JA_ENTROU } from './entrar';
+import { apagarCopias } from './copiaLocal';
 
 /* uma linha de my_households() no banco (migração v99) */
 export type Casa = {
@@ -137,11 +138,13 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
 
   const sair = useCallback(async () => {
     await esquecerAparelho();
+    /* a cópia das casas guardada aqui é desta pessoa ("Só eu", perfil, saldo): não fica para quem usar o aparelho depois (R1) */
+    if (uid) await apagarCopias(uid);
     sairDoGoogle();
     /* só este aparelho: o padrão do Supabase ('global') apaga o login de todos os aparelhos da pessoa, e quem saía no
        computador para testar uma versão nova encontrava o celular pedindo para entrar de novo */
     await supabase.auth.signOut({ scope: 'local' });
-  }, []);
+  }, [uid]);
 
   const valor = useMemo(
     () => ({ configurado, carregando, sessao, casas, casa, copia, escolherCasa, mudarApelido, recarregar, sair }),

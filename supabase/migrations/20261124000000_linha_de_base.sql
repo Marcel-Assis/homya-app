@@ -7290,7 +7290,7 @@ create policy "avatars: ver quem mora junto" on storage.objects as permissive fo
   WHERE ((a.user_id = auth.uid()) AND ((b.user_id)::text = (storage.foldername(objects.name))[1]))))));
 
 -- ======================================================================
--- 12. Permissões (298)
+-- 12. Permissões (301)
 -- ======================================================================
 revoke all on function private.best_streak(p_user uuid, p_house uuid) from public, anon, authenticated, service_role;
 revoke all on function private.bill_pay_house() from public, anon, authenticated, service_role;
@@ -7590,6 +7590,9 @@ revoke all on function public.vote_task_points(p_task_id uuid, p_points integer)
 revoke all on table public.week_checks from public, anon, authenticated, service_role; grant DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.week_checks to anon; grant DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.week_checks to authenticated; grant DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.week_checks to service_role;
 revoke all on function public.week_start_sp(p_at timestamp with time zone) from public, anon, authenticated, service_role; grant execute on function public.week_start_sp(p_at timestamp with time zone) to anon; grant execute on function public.week_start_sp(p_at timestamp with time zone) to authenticated; grant execute on function public.week_start_sp(p_at timestamp with time zone) to public; grant execute on function public.week_start_sp(p_at timestamp with time zone) to service_role;
 revoke all on table public.write_quota from public, anon, authenticated, service_role; grant DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE on table public.write_quota to service_role;
+grant UPDATE (name, market_day, week_goal, week_prize, prize_mode, market_time, goal_mode, market_budget, rules, market_repeat, market_repeat_val, market_rep_time, lives_alone, avatar, rank_public, frame, banner, house_title, market_budget_period, market_budget_extra, market_budget_extra_from, money_plan, rooms, aisle_orders, market_store) on table public.households to authenticated;
+grant UPDATE (display_name, avatar, title, border, steps_stage, notify, pix) on table public.members to authenticated;
+grant UPDATE (purchased_on, store) on table public.purchases to authenticated;
 
 -- ======================================================================
 -- 13. Permissões nos esquemas (2)

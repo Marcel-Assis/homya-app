@@ -637,7 +637,7 @@ export type ErroDieta = { campo: string; frase: string; refeicao?: number; alime
 export function montarDieta(
   f: FormDieta,
   cfg0: Record<string, any> | null,
-): { erro: ErroDieta } | { row: { target: number; unit: string; period: 'week'; due: null; cfg: Record<string, any> } } {
+): { erro: ErroDieta } | { row: { target: number; unit: string; period: 'week'; due: null; private: true; cfg: Record<string, any> } } {
   const L = f.meals || [];
   for (let i = 0; i < L.length; i++)
     for (let j = 0; j < (L[i].foods || []).length; j++) {
@@ -724,6 +724,8 @@ export function montarDieta(
       unit: 'refeições',
       period: 'week',
       due: null,
+      /* peso, altura, idade e sexo (cfg.body) são dado de saúde: a dieta é sempre "Só eu", até numa casa com mais gente (IA-020) */
+      private: true,
       cfg: {
         ...(cfg0 || {}),
         per,

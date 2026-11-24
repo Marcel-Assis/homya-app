@@ -27,14 +27,14 @@ Estado das regras das 1 funcionalidades: 1 parcial (critérios em [cobertura-sem
 - Sair é só deste aparelho (signOut local). (`auth`; evidência: `src/dados/sessao.tsx#SessaoProvider`)
 - Google e Apple no app instalado dependem de clientes e build novos (memória do projeto; não verificado no aparelho). (`auth`; sem evidência)
 
-## Código (7 arquivos, 719 linhas)
+## Código (7 arquivos, 722 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/app/entrar.tsx` | 295 | Entrar com o cadastro de hoje (o mesmo do homya.app): | Entrar |
-| `src/dados/sessao.tsx` | 158 | Sessão: | SessaoProvider, useSessao |
+| `src/dados/sessao.tsx` | 161 | Sessão: | SessaoProvider, useSessao |
 | `src/dados/entrar.ts` | 138 | Entrar, criar cadastro, esqueci a senha, Apple e Google, com as mensagens de erro em uma frase que diz o que … | JA_ENTROU, traduzirErro, entrarComSenha, esqueciSenha, appleNoAparelho, entrarComApple, entrarComGoogle, sairDoGoogle |
 | `src/components/Captcha.web.tsx` | 42 | Captcha na versão web: | chaveCaptcha, Captcha |
 | `src/components/Captcha.tsx` | 37 | Captcha das telas de entrar (Cloudflare Turnstile, o mesmo do PWA). | chaveCaptcha, Captcha |

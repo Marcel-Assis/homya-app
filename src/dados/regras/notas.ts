@@ -251,3 +251,21 @@ export function blocosDoTexto(texto: string): BlocoDoTexto[] {
   }
   return out;
 }
+
+/* a linha da tarefa que nasce de uma anotação: a anotação "Só eu" vira tarefa "Só eu", morando só ou não (IA-061, R1). Antes,
+   quem morava só fazia uma tarefa aberta, e quem entrasse na casa depois a via. */
+export function tarefaDaNota(n: Nota, eu: string, casaId: string, novoId: () => string) {
+  const passos = passosDaTarefa(n, novoId);
+  return {
+    household_id: casaId,
+    title: tituloDa(n).slice(0, 120),
+    due_date: diaDaTarefa(n),
+    due_time: null,
+    recurrence_days: null,
+    points: 10,
+    created_by: eu,
+    private: !!n.private,
+    opts: null,
+    subtasks: passos.length ? passos : null,
+  };
+}
