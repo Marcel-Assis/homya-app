@@ -67,3 +67,8 @@ Auditoria anterior reportou 67 rotas, 93 janelas, 53 rotas completas web, 37 jan
 ## Checkpoint — lote 4B (2026-11-24)
 - Publicado [04B — Gamificação, Personalização e Conta](modules/04B-gamificacao-personalizacao-conta.md): IA-068 a IA-076, 9 novos registros, total 76 IDs (não bugs distintos). Exportação JSON existente e parcial (corrige NV anterior); cache de recompensa, retry, downgrade, fixture, divergência de progresso, histórico e preferências concorrentes; moedas flag false, gate específico de ativação. Benchmark Todoist, Finch, Habitica, Duolingo e Apple. Sem execução/alterações funcionais, cobertura parcial.
 - Próximo 5A: integrações transversais, modelo de dados, fila/sync, permissões, inventário e plano de cobertura/testes; depois UX/UI, retenção, monetização e adversarial. Não declarar módulos completos.
+
+
+## Checkpoint — lote 5A (2026-11-24)
+- Publicado [05A — Integrações, arquitetura e sync](integrations/05A-integracoes-arquitetura-sync.md): IA-077 a IA-086 (10 registros, total 86 IDs), 32 integrações observadas/parciais/propostas/NV, 3 reproduções sintéticas isoladas (IA-078/079/080), plano de 7 grupos de testes. Cache por casa e troca de conta, perda de operações em voo, 409 incorreto, persistência, truncamento e transações separadas; RLS/servidor pendentes. Sem alteração funcional e sem acesso ao banco real. Inventário anterior confirmado 67 R/93 J, não independente nem cobertura completa.
+- Próximo 5B: UX/UI, design system, acessibilidade, navegação, estados e jornadas. Depois retenção, monetização, consolidação adversarial. Todos os lotes ainda parciais; separar testes sintéticos de execução real.
