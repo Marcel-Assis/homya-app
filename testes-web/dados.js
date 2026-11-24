@@ -144,6 +144,6 @@ module.exports = function montar({ paleta, fake, casa, carrinho, dinheiro, habit
         dados.membros = [{ user_id: uid, display_name: 'Gus', avatar: null, role: 'adult', steps_stage: hojex === '2' ? 2 : 0, border: null }, { user_id: 'ma', display_name: 'Marcel', avatar: null, role: 'adult' }];
         dados.perfil = { stats: null, presente: null, planos: [], flags: {}, ocultos: [], nomeRanking: null, guias: ['ppshop'], telas: {} };
       }
-      localStorage.setItem('homya-dados-c1', JSON.stringify(dados));
+      localStorage.setItem(`homya-dados-${uid}-c1`, JSON.stringify(dados)); // a cópia é por pessoa e casa (R1, src/dados/copiaLocal.ts)
       localStorage.setItem('homya-aparencia', JSON.stringify({ modo: 'auto', paleta }));
 };
