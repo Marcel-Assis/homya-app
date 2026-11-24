@@ -62,3 +62,8 @@ Auditoria anterior reportou 67 rotas, 93 janelas, 53 rotas completas web, 37 jan
 ## Checkpoint — lote 4A (2026-11-24)
 - Publicado [04A — Veículos, filmes, notas, metas e ajustes](modules/04A-veiculos-filmes-notas-metas-ajustes.md): IA-058 a IA-067, 10 registros adicionais, total 67 IDs (não 67 bugs). IA-061 gate condicional de privacidade, IA-058/064/065 requerem validação de semântica/fluxo, IA-059/062 riscos de histórico. Benchmark Drivvo, Fuelio, Letterboxd, Trakt (TV Time anunciado encerrado em julho de 2026), Keep, Apple Notes, Notion e Vertex42. Sem execução nem alterações funcionais; cobertura parcial.
 - Próximo 4B: perfil, configuração, casas, mensagens/ajuda, gamificação e personalização; depois integrações transversais, UX/UI, retenção, monetização e adversarial. Inventário e execução continuam pendentes.
+
+
+## Checkpoint — lote 4B (2026-11-24)
+- Publicado [04B — Gamificação, Personalização e Conta](modules/04B-gamificacao-personalizacao-conta.md): IA-068 a IA-076, 9 novos registros, total 76 IDs (não bugs distintos). Exportação JSON existente e parcial (corrige NV anterior); cache de recompensa, retry, downgrade, fixture, divergência de progresso, histórico e preferências concorrentes; moedas flag false, gate específico de ativação. Benchmark Todoist, Finch, Habitica, Duolingo e Apple. Sem execução/alterações funcionais, cobertura parcial.
+- Próximo 5A: integrações transversais, modelo de dados, fila/sync, permissões, inventário e plano de cobertura/testes; depois UX/UI, retenção, monetização e adversarial. Não declarar módulos completos.
