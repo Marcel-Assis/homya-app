@@ -266,10 +266,15 @@ funcionalidades:
     estado: implementada
   - id: compras.precos.compartilhar
     nome: Compartilhar preços com outras casas
-    descricao: Chave para a casa mandar os preços (anônimos) para a comparação entre casas.
-    simbolos: [src/dados/equipe.ts#useCompartilharPrecos]
+    descricao: A pessoa escolhe se manda os preços das notas (anônimos) para a comparação entre casas. Vem como pergunta na confirmação da primeira nota (v182, DEC-M-002) e muda em Ajustes.
+    simbolos: [src/dados/equipe.ts#useCompartilharPrecos, src/dados/regras/compras.ts#estadoDosPrecos, src/components/compras/NotaFiscal.tsx#JanelaNota]
+    problemas: [F-022]
     regras:
-    - regra: Compartilhar os preços vem ligado por padrão (só desliga com share_prices falso); sem resposta do banco, fica ligado; mudar grava pela fila (set_share_prices).
+    - regra: Sem resposta (share_prices nulo), nada é compartilhado e a confirmação da próxima nota pergunta, com "Compartilhar e registrar" e "Registrar sem compartilhar"; a resposta grava pela fila (set_share_prices).
       evidencia: src/dados/equipe.ts#useCompartilharPrecos
+    - regra: O "sim" também compartilha os preços da nota da pergunta (a função nfce de novo, com compartilhar = true, que só lê a preferência; vale com o sim ou enquanto ele não chegou pela fila, e um não gravado depois ganha).
+      evidencia: src/components/compras/NotaFiscal.tsx#JanelaNota
+    - regra: O que get_prefs devolve vira sim, não ou ainda sem resposta.
+      evidencia: src/dados/regras/compras.ts#estadoDosPrecos
     regras_estado: lido-no-codigo
     estado: implementada

@@ -593,7 +593,8 @@
   },
   "src/components/compras/NotaFiscal.tsx#JanelaNota": {
    "funcionalidades": [
-    "compras.notafiscal"
+    "compras.notafiscal",
+    "compras.precos.compartilhar"
    ]
   },
   "src/components/compras/Outras.tsx#JanelaNovaLista": {
@@ -2731,6 +2732,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/precos-perguntar.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/premios.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3604,7 +3609,8 @@
   "src/components/compras/NotaFiscal.tsx": {
    "modulo": "compras",
    "funcionalidades": [
-    "compras.notafiscal"
+    "compras.notafiscal",
+    "compras.precos.compartilhar"
    ]
   },
   "src/components/compras/NotaNaPagina.tsx": {
@@ -4820,7 +4826,8 @@
     "compras.mercado",
     "compras.mercado.preco",
     "compras.outras",
-    "compras.precos"
+    "compras.precos",
+    "compras.precos.compartilhar"
    ]
   },
   "src/dados/regras/diaEscolhido.ts": {
@@ -5482,9 +5489,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 563,
+   "total": 564,
    "ligados": 342,
-   "justificados": 139,
+   "justificados": 140,
    "soPeloModulo": 82,
    "semClassificacao": 0
   }

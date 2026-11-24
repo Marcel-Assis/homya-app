@@ -31,7 +31,7 @@
   },
   {
     "slug": "nfce",
-    "versao": 5,
+    "versao": 6,
     "verify_jwt": true,
     "entrypoint": "index.ts"
   },

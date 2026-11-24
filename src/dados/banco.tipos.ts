@@ -3216,7 +3216,7 @@ export type Database = {
           rank_from: string | null
           rank_name: string | null
           rank_public: boolean
-          share_prices: boolean
+          share_prices: boolean | null
           user_id: string
         }
         Insert: {
@@ -3241,7 +3241,7 @@ export type Database = {
           rank_from?: string | null
           rank_name?: string | null
           rank_public?: boolean
-          share_prices?: boolean
+          share_prices?: boolean | null
           user_id: string
         }
         Update: {
@@ -3266,7 +3266,7 @@ export type Database = {
           rank_from?: string | null
           rank_name?: string | null
           rank_public?: boolean
-          share_prices?: boolean
+          share_prices?: boolean | null
           user_id?: string
         }
         Relationships: [

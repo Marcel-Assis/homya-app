@@ -9,7 +9,7 @@ import { Receipt } from 'lucide-react-native';
 
 import { Botao, Campo, Grupo, Janela, Linha, Texto, Vazio, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
-import { versaoDoApp } from '@/dados/equipe';
+import { useCompartilharPrecos, versaoDoApp } from '@/dados/equipe';
 import { useIdas } from '@/dados/idas';
 import { avisoDaNota, lerColado, lerValor, lojaDaNota, nomeConhecido, nomeDaNota, pagoNaNota, qtdDaNota, TOTAL_DA_COMPRA, type LidaNota, type Nota } from '@/dados/regras/compras';
 import { notaPeloCelular, type ResultadoDaPagina } from '@/dados/regras/paginaDaNota';
@@ -35,6 +35,7 @@ function Leitor({ aoFechar, loja }: { aoFechar: () => void; loja?: string }) {
   const { dados } = useDados();
   const { registrarNota } = useIdas();
   const aviso = useAviso();
+  const precos = useCompartilharPrecos();
   const [permissao, pedir] = useCameraPermissions();
   const [link, setLink] = useState('');
   const [erro, setErro] = useState<string | null>(null);
@@ -169,10 +170,38 @@ function Leitor({ aoFechar, loja }: { aoFechar: () => void; loja?: string }) {
             />
           ))}
         </Grupo>
-        <Botao
-          titulo="Registrar compra"
-          onPress={() => registrar(nota, lida)}
-        />
+        {precos.perguntar ? (
+          /* a pergunta vem uma vez, na primeira nota (F-022, DEC-M-002): o "sim" também compartilha os preços desta nota */
+          <>
+            <Grupo
+              rotulo="Compartilhar os preços?"
+              nota="Ajudam quem compra na sua cidade a achar o mercado mais barato. Só aparecem quando 2 casas ou mais compraram o mesmo item. A pergunta vem uma vez; dá para mudar em Ajustes.">
+              <Linha titulo="Os preços desta e das próximas notas" detalhe="Sem o seu nome e sem o da casa" icone={Receipt} />
+            </Grupo>
+            <Botao
+              titulo="Compartilhar e registrar"
+              onPress={() => {
+                precos.mudar(true);
+                if (lida.url) supabase.functions.invoke('nfce', { body: { url: lida.url, v: versaoDoApp(), compartilhar: true }, headers: { 'x-region': 'sa-east-1' } }).catch(() => {});
+                registrar(nota, lida);
+              }}
+            />
+            <Botao
+              titulo="Registrar sem compartilhar"
+              tipo="contorno"
+              className="mt-2"
+              onPress={() => {
+                precos.mudar(false);
+                registrar(nota, lida);
+              }}
+            />
+          </>
+        ) : (
+          <Botao
+            titulo="Registrar compra"
+            onPress={() => registrar(nota, lida)}
+          />
+        )}
       </>
     );
   }
