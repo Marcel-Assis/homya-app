@@ -43,3 +43,8 @@ Auditoria anterior reportou 67 rotas, 93 janelas, 53 rotas completas web, 37 jan
 ## Checkpoint — lote 2A (2026-11-24)
 - Publicado [02A — Tarefas, Projetos, Agenda, Rotina e Casa](modules/02A-tarefas-projetos-agenda-rotina-casa.md): IA-023 a IA-030, 8 registros adicionais, total 30 IDs (não 30 bugs distintos). Cobertura estática parcial, benchmark de oito apps e modelos Vertex42. IA-023/024/026/029 P1; demais P2, com validação de escopo pendente.
 - Próxima passagem 2B: aprofundar Hoje, turnos/rotina/links, cômodos, mural, convites, perfis, faxina, gamificação e formulários; manter pendências dos lotes 0/1. Sem execução, sem alterações funcionais, sem percentual global.
+
+
+## Checkpoint — lote 2B (2026-11-24)
+- Publicado [02B — Hoje, Rotina, Notificações e Casa](modules/02B-hoje-rotina-casa.md): IA-031 a IA-038, 8 novos registros, total 38 IDs (inclui riscos/hipóteses/extensões, não 38 bugs). IA-035 P0 condicional privacidade liga; IA-038 investigação convite; demais conforme relatório. Benchmark Structured, Todoist, Sweepy, Tody, Cozi, FamilyWall. Cobertura estática parcial; sem execução ou alteração funcional.
+- Próximo lote 3A: hábitos, treino, corrida, saúde, estudos e leitura; manter validação e inventário pendentes de todos os lotes. Gamificação transversal e UX visual ainda pendentes.
