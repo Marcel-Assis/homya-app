@@ -5,9 +5,9 @@ O que ficou de fora, incompleto ou bloqueado, com o motivo e o que resolve. Nada
 ## Do produto e da operação (achados durante a documentação)
 | # | Lacuna | Evidência | Quem resolve | Ligação |
 |---|---|---|---|---|
-| G1 | **Não há a função `revenuecat` no Supabase de produção**: a assinatura comprada no celular não chegaria ao `user_plans` | lista de Edge Functions de produção em [banco.md](../product/banco.md) | Gus (decide); depois uma thread versiona e publica a função | gate R6, IA-003/004/008 |
-| G2 | **Registro de migrações de produção sem 8 versões** (v166, 169, 172, 174, 176, 177, 179, 180) e **SQL do banco fora de qualquer repositório** | `supabase_migrations` × memória do projeto ([banco.md](../product/banco.md#divergências)) | Gus aprova a [ADR 0003](../product/decisoes/0003-backend-versionado.md) | R0 |
-| G3 | Sem ambiente de banco de teste: toda mudança vai direto à produção | [infraestrutura.md](../product/infraestrutura.md#ambientes) | idem G2 | R0 |
+| G1 | **Não há a função `revenuecat` no Supabase de produção**: a assinatura comprada no celular não chegaria ao `user_plans` | lista de Edge Functions de produção em [banco.md](../product/banco.md) | Versionada em `supabase/functions/revenuecat` (24/11, regras testadas), **sem deploy**: falta o ok do Gus para publicar e o segredo no painel do RevenueCat | gate R6, IA-003/004/008 |
+| G2 | **Registro de migrações de produção sem 8 versões** (v166, 169, 172, 174, 176, 177, 179, 180) e **SQL do banco fora de qualquer repositório** | `supabase_migrations` × memória do projeto ([banco.md](../product/banco.md#divergências)) | **Resolvido no repositório (24/11):** linha de base em `supabase/migrations` igual a produção; o registro de produção segue sem as 8 versões (não se altera, pedido do Gus), e o SQL delas está em `supabase/historico/` | R0 |
+| G3 | Sem ambiente de banco de teste: toda mudança vai direto à produção | [infraestrutura.md](../product/infraestrutura.md#ambientes) | **Resolvido (24/11):** banco local descartável (`npm run banco:subir`) e o workflow Banco no CI | R0 |
 | G4 | Widgets, leitura da nota fiscal no app instalado (#146) e compra pela loja **sem teste no aparelho** | memória do projeto; auditoria 24/11 (BLOQUEADO) | Gus/Marcel com TestFlight | R8 |
 | G5 | Android da loja sem `google-services.json` (push nativo) | memória do projeto | Gus/Marcel | — |
 | G6 | Água e notificações sem nenhum teste que importe o código | [testes-reconhecimento.md](../product/testes-reconhecimento.md) | thread de funcionalidade | — |

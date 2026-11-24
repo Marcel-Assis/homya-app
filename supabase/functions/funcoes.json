@@ -1,0 +1,44 @@
+[
+  {
+    "slug": "account",
+    "versao": 2,
+    "verify_jwt": true,
+    "entrypoint": "index.ts"
+  },
+  {
+    "slug": "backup",
+    "versao": 2,
+    "verify_jwt": false,
+    "entrypoint": "index.ts"
+  },
+  {
+    "slug": "filmes",
+    "versao": 2,
+    "verify_jwt": true,
+    "entrypoint": "index.ts"
+  },
+  {
+    "slug": "importar-pwa",
+    "versao": 5,
+    "verify_jwt": true,
+    "entrypoint": "index.ts"
+  },
+  {
+    "slug": "push",
+    "versao": 3,
+    "verify_jwt": false,
+    "entrypoint": "index.ts"
+  },
+  {
+    "slug": "nfce",
+    "versao": 5,
+    "verify_jwt": true,
+    "entrypoint": "index.ts"
+  },
+  {
+    "slug": "agenda",
+    "versao": 2,
+    "verify_jwt": false,
+    "entrypoint": "index.ts"
+  }
+]

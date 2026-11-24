@@ -1,5 +1,5 @@
 /* Tipos do banco (Supabase homya-app), gerados. Não edite à mão: depois de cada migração, gere de novo
-   (npx supabase gen types typescript --project-id btxhdniugpyfmhtspiqj > src/dados/banco.tipos.ts). */
+   do banco local (npm run banco:subir; npm run banco:tipos -- --gravar). supabase/README.md */
 export type Json =
   | string
   | number

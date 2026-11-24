@@ -23,7 +23,7 @@ apps separados e planilhas. "Casa" é o lar onde a pessoa mora, sozinha ou com a
 - `src/app/` rotas (Expo Router) · `src/components/<área>/` telas e janelas · `src/components/ui/` peças · `src/tema/` tokens.
 - `src/dados/*.ts` hooks que gravam (`useCompras`, `useDinheiro`…) · `src/dados/regras/` regras puras e testadas.
 - Toda gravação pela fila (`src/dados/fila.ts`); leitura por partes (`src/dados/partes.ts`, `dados.tsx`).
-- Banco no Supabase (75 tabelas com RLS, 226 funções, 16 cron, 7 Edge Functions), **fora deste repositório** ([banco.md](docs/product/banco.md)).
+- Banco no Supabase (75 tabelas com RLS, 226 funções, 16 cron, 7 Edge Functions), versionado em `supabase/` com banco local e testes ([supabase/README.md](supabase/README.md), [banco.md](docs/product/banco.md)).
 - Web no Cloudflare Workers (merge na `main` publica); celular pelo EAS ([infraestrutura.md](docs/product/infraestrutura.md)).
 
 ## Onde está cada coisa

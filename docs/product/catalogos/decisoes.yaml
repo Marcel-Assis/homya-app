@@ -866,3 +866,13 @@ decisoes:
   - hoje
   estado: aprovada pelo proprietário
   revisar_quando: Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.
+- id: DEC-M-001
+  quem: Gus
+  datas:
+  - 24/11/2026
+  fonte: docs/product/decisoes/0003-backend-versionado.md
+  texto: 'Backend versionado no homya-app (ADR 0003, Gus 24/11): o esquema de produção vira a linha de base em `supabase/migrations`, com banco local descartável, testes pgTAP, tipos conferidos e Edge Functions versionadas; produção só lida (metadados), sem dados pessoais nem segredos, e sem alterar o histórico de migrações de produção.'
+  modulos:
+  - sync
+  estado: aprovada pelo proprietário
+  revisar_quando: Antes do primeiro `supabase db push` ou `migration repair` em produção (mexe no histórico, que o Gus pediu para não alterar), ou se o Supabase Branching passar a valer o custo.

@@ -10,7 +10,7 @@ Duas formas, uma para cada tamanho:
 |---|---|---|
 | [0001](0001-indice-gerado.md) | O índice do código é gerado e não é fonte | aceita nesta etapa (revisar com o Gus) |
 | [0002](0002-estrutura-da-documentacao.md) | Documentação viva: catálogos YAML + páginas geradas + AGENTS.md canônico | proposta |
-| [0003](0003-backend-versionado.md) | Versionar o backend no homya-app com ambiente descartável | proposta |
+| [0003](0003-backend-versionado.md) | Versionar o backend no homya-app com ambiente descartável | aprovada (Gus, 24/11) e executada |
 | [0004](0004-monolito-modular.md) | Monólito modular por funcionalidade, sem microsserviços | proposta |
 
 Modelo de ADR: copie [0001](0001-indice-gerado.md). Número novo = o próximo livre; nunca reescreva uma ADR aceita: crie outra que a substitui.

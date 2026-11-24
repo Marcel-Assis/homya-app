@@ -70,11 +70,14 @@ Conclusão: a lacuna do R0/R1 é **de versionamento**, não de produção. O SQL
 
 ## Divergências
 
-1. **Registro de migrações ≠ esquema.** `supabase_migrations` registra até a v178, mas faltam v166, v169, v172, v174, v176 e v177 (e v179/v180, aplicadas pelo SQL Editor em 16/11). Quem olha só o registro conclui errado.
-2. **Migrações fora do repositório.** O `casa-em-dia` (PWA) não recebe mais mudanças (regra do Gus, 01/11) e o `homya-app` não tem pasta de migrações. Cópias de alguns arquivos ficaram na pasta do projeto (fora do git).
-3. **Tipos em dia.** As 75 tabelas e as 163 funções chamáveis de `banco.tipos.ts` batem com produção. Depois de cada migração, gere de novo (AGENTS.md).
-4. **Webhook do RevenueCat ausente** (acima).
-5. **`docs/product/banco/esquema-producao.json` é uma foto.** Ele não se atualiza sozinho; a data está no topo.
+Reconciliadas no repositório em 24/11/2026 (ADR 0003, [supabase/README.md](../../supabase/README.md)):
+
+1. **Registro de migrações ≠ esquema.** `supabase_migrations` de produção registra até a v178, mas faltam v166, v169, v172, v174, v176 e v177 (e v179/v180, aplicadas pelo SQL Editor em 16/11).
+   O registro **não foi alterado** (pedido do Gus). O esquema real virou a linha de base `supabase/migrations/20261124000000_linha_de_base.sql`, e o SQL das 8 versões ficou em `supabase/historico/` para consulta.
+2. **Migrações fora do repositório.** Resolvido: o esquema e as migrações novas moram em `supabase/` do homya-app. O banco local montado só da linha de base é **igual** a produção em 1.948 pedaços (tabelas, funções, gatilhos, políticas, permissões, tempo real, buckets, cron), conferido com `scripts/banco/comparar.py`; só 2 CHECK diferem na escrita (parênteses de AND encadeado, mesmo sentido, conferidos à mão).
+3. **Tipos em dia.** `banco.tipos.ts` bate com o banco local (`npm run banco:tipos`, e o workflow Banco confere em todo PR que mexe no banco).
+4. **Webhook do RevenueCat ausente em produção.** A função foi escrita e versionada em `supabase/functions/revenuecat` (regras testadas), **sem deploy**: publicar depende do ok do Gus e do segredo no painel do RevenueCat.
+5. **`docs/product/banco/esquema-producao.json` é uma foto** (resumo de 24/11). A fonte completa agora é a linha de base; refaça a conferência com `supabase/schema/extrair.sql`.
 
 ## Tabelas (75)
 
@@ -164,11 +167,10 @@ Tabela que o app não cita é usada só por funções do banco, cron, painel adm
 - Toda tabela tem RLS; o acesso é por casa (`my_household()`) e, para dependentes, por permissão (`my_perm`). O cabeçalho `x-casa` só escolhe a casa: quem autoriza é a política (IA-086 pede conferir isso com testes no banco, ainda não feitos).
 - Escrita sensível (pontos, ranking, papéis, moedas) só por função `SECURITY DEFINER` com limite de abuso.
 - Função que soma ou adia recebe `p_op` e passa por `private.op_seen` (repetir não faz de novo).
-- Testes de RLS e de funções contra um banco descartável ainda não existem (gates G2/G3 da auditoria; [infraestrutura.md](infraestrutura.md) propõe como).
+- Testes de RLS e de funções rodam no banco local descartável (`supabase/tests`, workflow Banco): isolamento entre casas, `x-casa` forjado ignorado (IA-086), anotação particular, convite, concluir tarefa, permissões de `anon` e `private`.
 
-## Como mudar o banco hoje
+## Como mudar o banco
 
-1. Escreva a migração e peça o ok do Gus (um "ok" ao pedido que inclui a migração basta).
-2. O Gus aplica (SQL Editor) ou autoriza a aplicação pela ferramenta; confira depois com as consultas de [banco/README.md](banco/README.md).
-3. Gere de novo `src/dados/banco.tipos.ts` e rode `npm run index`.
-4. Se a migração cria CHECK ou muda formato, confira o que o app grava (`npm run impact -- <tabela>`).
+Fluxo completo em [supabase/README.md](../../supabase/README.md#mudar-o-banco): migração nova em `supabase/migrations`, teste no banco local
+(`npm run banco:zerar && npm run banco:testar`), tipos (`npm run banco:tipos -- --gravar`), PR, e **aplicar em produção só com o ok do Gus**
+(um "ok" ao pedido que inclui a migração basta). Se a migração cria CHECK ou muda formato, confira o que o app grava (`npm run impact -- <tabela>`).
