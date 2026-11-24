@@ -1,0 +1,2060 @@
+{
+ "_fonte": "Leitura só de metadados (pg_proc, pg_policies, pg_trigger, information_schema, cron.job) do projeto Supabase de produção homya-app em 24/11/2026 ~17:40Z. Sem linhas de dados, sem segredos. Refaça com a consulta de docs/product/banco/README.md.",
+ "checks": {
+  "agenda_feeds": [
+   "agenda_feeds_token_check"
+  ],
+  "announcements": [
+   "announcements_audience_check",
+   "announcements_below_version_check",
+   "announcements_body_check",
+   "announcements_platform_check",
+   "announcements_title_check"
+  ],
+  "app_config": [
+   "app_config_key_check"
+  ],
+  "bill_payments": [
+   "bill_payments_amount_check",
+   "bill_payments_month_day1"
+  ],
+  "bill_shares": [
+   "bill_shares_amount_check",
+   "bill_shares_month_day1"
+  ],
+  "bills": [
+   "bills_amount_check",
+   "bills_amount_hist_check",
+   "bills_category_check",
+   "bills_currency_check",
+   "bills_due_day_check",
+   "bills_installments_check",
+   "bills_month_day1",
+   "bills_pay_code_check",
+   "bills_plan_group_check",
+   "bills_pocket_chk",
+   "bills_remind_also_check",
+   "bills_split_check",
+   "bills_start_month_day1",
+   "bills_title_check",
+   "bills_yearly_recurring"
+  ],
+  "car_items": [
+   "car_items_every_km_check",
+   "car_items_every_months_check",
+   "car_items_hist_check",
+   "car_items_title_check",
+   "car_items_warn_days_check"
+  ],
+  "cars": [
+   "cars_budget_check",
+   "cars_budget_period_check",
+   "cars_budget_unit_check",
+   "cars_kind_check",
+   "cars_name_check"
+  ],
+  "client_errors": [
+   "client_errors_app_version_check",
+   "client_errors_message_check",
+   "client_errors_source_check",
+   "client_errors_user_agent_check"
+  ],
+  "coin_catalog": [
+   "coin_catalog_coins_check",
+   "coin_catalog_id_check",
+   "coin_catalog_kind_check",
+   "coin_catalog_name_check",
+   "coin_catalog_stock_month_check"
+  ],
+  "coin_ledger": [
+   "coin_ledger_amount_check",
+   "coin_ledger_ref_check",
+   "coin_ledger_rule_check"
+  ],
+  "completions": [
+   "completions_held_ok",
+   "completions_minutes_check"
+  ],
+  "duo_missions": [
+   "duo_missions_check",
+   "duo_missions_check1",
+   "duo_missions_kind_check",
+   "duo_missions_status_check",
+   "duo_missions_ws_check"
+  ],
+  "events": [
+   "events_alert_check",
+   "events_end_after",
+   "events_end_short",
+   "events_kind_check",
+   "events_people_check",
+   "events_place_check",
+   "events_title_check"
+  ],
+  "expenses": [
+   "expenses_amount_check",
+   "expenses_category_check",
+   "expenses_pocket_chk",
+   "expenses_settle_ok",
+   "expenses_split_casa",
+   "expenses_split_parts_ok",
+   "expenses_title_check"
+  ],
+  "feedback": [
+   "feedback_app_version_check",
+   "feedback_kind_check",
+   "feedback_message_check",
+   "feedback_reply_check",
+   "feedback_user_agent_check"
+  ],
+  "fuel_logs": [
+   "fuel_logs_amount_check",
+   "fuel_logs_fuel_check",
+   "fuel_logs_km_check",
+   "fuel_logs_price_check"
+  ],
+  "goal_entries": [
+   "goal_entries_amount_check",
+   "goal_entries_info_check",
+   "goal_entries_note_check"
+  ],
+  "goals": [
+   "goals_cfg_check",
+   "goals_contrib_check",
+   "goals_contributors_check",
+   "goals_cycle_private",
+   "goals_emoji_check",
+   "goals_kind_check",
+   "goals_period_check",
+   "goals_rotina_private",
+   "goals_sleep_check",
+   "goals_start_value_check",
+   "goals_status_check",
+   "goals_steps_check",
+   "goals_target_check",
+   "goals_task_title_check",
+   "goals_title_check",
+   "goals_unit_check"
+  ],
+  "house_contribs": [
+   "house_contribs_amount_check"
+  ],
+  "house_posts": [
+   "house_posts_body_check"
+  ],
+  "house_rewards": [
+   "house_rewards_cost_check",
+   "house_rewards_title_check"
+  ],
+  "house_votes": [
+   "house_votes_change_check",
+   "house_votes_kind_check",
+   "house_votes_status_check"
+  ],
+  "house_weeks": [
+   "house_weeks_goal_check"
+  ],
+  "households": [
+   "households_aisle_orders_check",
+   "households_avatar_check",
+   "households_fx_check",
+   "households_goal_mode_check",
+   "households_harmony_check",
+   "households_league_check",
+   "households_market_budget_check",
+   "households_market_budget_extra_check",
+   "households_market_budget_period_check",
+   "households_market_repeat_check",
+   "households_market_repeat_val_check",
+   "households_market_store_check",
+   "households_money_plan_check",
+   "households_name_len",
+   "households_plan_check",
+   "households_prize_mode_ok",
+   "households_rooms_ok",
+   "households_rules_check",
+   "households_tz_check",
+   "households_week_goal_range",
+   "households_week_prize_len"
+  ],
+  "income_extras": [
+   "income_extras_amount_check",
+   "income_extras_currency_check",
+   "income_extras_pocket_chk",
+   "income_extras_title_check"
+  ],
+  "incomes": [
+   "incomes_amount_check",
+   "incomes_currency_check",
+   "incomes_months_obj"
+  ],
+  "members": [
+   "members_avatar_len",
+   "members_border_check",
+   "members_display_name_len",
+   "members_pix_len",
+   "members_push_off_check",
+   "members_role_check",
+   "members_steps_stage_check",
+   "members_title_check"
+  ],
+  "movie_people": [
+   "movie_people_rating_check"
+  ],
+  "movies": [
+   "movies_genres_check",
+   "movies_kind_check",
+   "movies_overview_check",
+   "movies_poster_check",
+   "movies_runtime_check",
+   "movies_title_check",
+   "movies_tmdb_id_check",
+   "movies_watched_by_check",
+   "movies_year_check"
+  ],
+  "notes": [
+   "notes_body_check",
+   "notes_due_warned",
+   "notes_folder_check",
+   "notes_items_check"
+  ],
+  "pockets": [
+   "pockets_currency_chk",
+   "pockets_income_chk",
+   "pockets_name_chk",
+   "pockets_plan_chk"
+  ],
+  "precos_nota": [
+   "precos_nota_cidade_check",
+   "precos_nota_cnpj_check",
+   "precos_nota_code_check",
+   "precos_nota_ean_check",
+   "precos_nota_item_check",
+   "precos_nota_mercado_check",
+   "precos_nota_nome_check",
+   "precos_nota_preco_check",
+   "precos_nota_semana_check",
+   "precos_nota_uf_check",
+   "precos_nota_unidade_check"
+  ],
+  "purchase_items": [
+   "purchase_items_brand_check",
+   "purchase_items_code_len",
+   "purchase_items_ean_fmt",
+   "purchase_items_price_check",
+   "purchase_items_quantity_len",
+   "purchase_items_title_len"
+  ],
+  "purchases": [
+   "purchases_budget_check",
+   "purchases_cnpj_fmt",
+   "purchases_discount_check",
+   "purchases_pocket_chk",
+   "purchases_store_check"
+  ],
+  "push_subscriptions": [
+   "push_subscriptions_kind"
+  ],
+  "reward_claims": [
+   "reward_claims_cost_check",
+   "reward_claims_status_check",
+   "reward_claims_title_check"
+  ],
+  "settlements": [
+   "settlements_amount_check",
+   "settlements_two"
+  ],
+  "shop_aisles": [
+   "shop_aisles_aisle_check",
+   "shop_aisles_aisle_len",
+   "shop_aisles_key_check"
+  ],
+  "shop_eans": [
+   "shop_eans_ean_check",
+   "shop_eans_title_check"
+  ],
+  "shop_others": [
+   "shop_others_link_check",
+   "shop_others_list_check",
+   "shop_others_price_check",
+   "shop_others_repeat_days_check",
+   "shop_others_room_check",
+   "shop_others_title_check"
+  ],
+  "shopping_items": [
+   "shopping_items_brand_check",
+   "shopping_items_price_range",
+   "shopping_items_quantity_check",
+   "shopping_items_title_check"
+  ],
+  "shopping_templates": [
+   "shopping_templates_quantity_check",
+   "shopping_templates_repeat_days_check",
+   "shopping_templates_stock_check",
+   "shopping_templates_title_check"
+  ],
+  "store_prices": [
+   "store_prices_pkey_check",
+   "store_prices_price_check",
+   "store_prices_quantity_check",
+   "store_prices_skey_check",
+   "store_prices_store_check",
+   "store_prices_title_check"
+  ],
+  "task_votes": [
+   "task_votes_points_check",
+   "task_votes_tkey_len"
+  ],
+  "tasks": [
+   "tasks_opts_ok",
+   "tasks_opts_repeat",
+   "tasks_points_check",
+   "tasks_private_unassigned",
+   "tasks_recurrence_days_check",
+   "tasks_status_check",
+   "tasks_subtasks_ok",
+   "tasks_timer_secs_check",
+   "tasks_title_len"
+  ],
+  "templates": [
+   "templates_points_check",
+   "templates_recurrence_days_check",
+   "templates_title_len"
+  ],
+  "timed_alerts": [
+   "timed_alerts_alerts_check"
+  ],
+  "usage_events": [
+   "usage_events_name_check",
+   "usage_events_props_check",
+   "usage_events_props_size"
+  ],
+  "user_gifts": [
+   "user_gifts_border_check"
+  ],
+  "user_plans": [
+   "user_plans_note_check",
+   "user_plans_source_check",
+   "user_plans_tier_check"
+  ],
+  "user_state": [
+   "user_state_away_check",
+   "user_state_guide_done_len",
+   "user_state_hide_check",
+   "user_state_orders_ok",
+   "user_state_push_cap_check",
+   "user_state_quiet_from_check",
+   "user_state_quiet_to_check",
+   "user_state_rank_name_len"
+  ],
+  "week_checks": [
+   "week_checks_rating_check",
+   "week_checks_tags_check",
+   "week_checks_week_check"
+  ]
+ },
+ "cron": {
+  "casa-backup-diario": "0 6 * * *",
+  "casa-compras-repetir": "10 9 * * *",
+  "casa-fim-de-tarde-18h": "0 21 * * *",
+  "casa-harmonia-semanal": "0 3 * * 1",
+  "casa-lembretes-5min": "*/5 * * * *",
+  "casa-limpeza-uso": "30 6 * * *",
+  "casa-mercado-fixo": "5 3 * * *",
+  "casa-noite-19h": "0 22 * * *",
+  "casa-noite-20h": "0 23 * * *",
+  "casa-outras-repetir": "12 9 * * *",
+  "casa-ranking-semanal": "5 3 * * 1",
+  "casa-repetidas-perdidas": "1 3 * * *",
+  "casa-resumo-8h": "0 11 * * *",
+  "homya-avisos-1min": "* * * * *",
+  "homya-liga-mensal": "5 3 1 * *",
+  "homya-moedas": "15 6 * * *"
+ },
+ "fks": {
+  "agenda_feeds": [
+   "household_id→households"
+  ],
+  "announcement_views": [
+   "announcement_id→announcements"
+  ],
+  "bill_payments": [
+   "bill_id→bills",
+   "household_id→households"
+  ],
+  "bill_shares": [
+   "bill_id→bills",
+   "household_id→households"
+  ],
+  "bills": [
+   "household_id→households"
+  ],
+  "car_items": [
+   "car_id→cars",
+   "household_id→households"
+  ],
+  "cars": [
+   "household_id→households"
+  ],
+  "coin_redemptions": [
+   "item_id→coin_catalog"
+  ],
+  "completions": [
+   "household_id→households",
+   "task_id→tasks"
+  ],
+  "duo_missions": [
+   "household_id→households"
+  ],
+  "events": [
+   "household_id→households"
+  ],
+  "expenses": [
+   "bill_id→bills",
+   "household_id→households"
+  ],
+  "feedback": [
+   "household_id→households"
+  ],
+  "fuel_logs": [
+   "car_id→cars",
+   "household_id→households"
+  ],
+  "goal_entries": [
+   "goal_id→goals",
+   "household_id→households"
+  ],
+  "goals": [
+   "bill_id→bills",
+   "household_id→households"
+  ],
+  "house_contribs": [
+   "household_id→households"
+  ],
+  "house_posts": [
+   "household_id→households"
+  ],
+  "house_rewards": [
+   "household_id→households"
+  ],
+  "house_seasons": [
+   "household_id→households"
+  ],
+  "house_trophies": [
+   "household_id→households"
+  ],
+  "house_unlocks": [
+   "household_id→households"
+  ],
+  "house_video_days": [
+   "household_id→households"
+  ],
+  "house_video_rounds": [
+   "household_id→households"
+  ],
+  "house_votes": [
+   "household_id→households",
+   "task_id→tasks"
+  ],
+  "house_weeks": [
+   "household_id→households"
+  ],
+  "income_extras": [
+   "household_id→households"
+  ],
+  "incomes": [
+   "household_id→households"
+  ],
+  "league_groups": [
+   "household_id→households"
+  ],
+  "members": [
+   "household_id→households"
+  ],
+  "movie_people": [
+   "household_id→households",
+   "movie_id→movies"
+  ],
+  "movies": [
+   "household_id→households"
+  ],
+  "notes": [
+   "household_id→households"
+  ],
+  "pockets": [
+   "household_id→households"
+  ],
+  "purchase_items": [
+   "household_id→households",
+   "purchase_id→purchases"
+  ],
+  "purchases": [
+   "household_id→households"
+  ],
+  "push_queue": [
+   "household_id→households"
+  ],
+  "reward_claims": [
+   "household_id→households",
+   "reward_id→house_rewards"
+  ],
+  "settlements": [
+   "household_id→households"
+  ],
+  "shop_aisles": [
+   "household_id→households"
+  ],
+  "shop_eans": [
+   "household_id→households"
+  ],
+  "shop_others": [
+   "household_id→households"
+  ],
+  "shopping_items": [
+   "household_id→households"
+  ],
+  "shopping_templates": [
+   "household_id→households"
+  ],
+  "store_prices": [
+   "household_id→households"
+  ],
+  "support_codes": [
+   "household_id→households"
+  ],
+  "task_votes": [
+   "household_id→households"
+  ],
+  "tasks": [
+   "household_id→households"
+  ],
+  "templates": [
+   "household_id→households"
+  ],
+  "timed_alerts": [
+   "household_id→households"
+  ],
+  "usage_events": [
+   "household_id→households"
+  ],
+  "user_state": [
+   "household_id→households",
+   "rank_from→households"
+  ],
+  "week_checks": [
+   "household_id→households"
+  ]
+ },
+ "funcoes": {
+  "private.anuncios_ligados": {
+   "args": "",
+   "security_definer": true
+  },
+  "private.best_streak": {
+   "args": "p_user uuid, p_house uuid",
+   "security_definer": true
+  },
+  "private.bill_pay_house": {
+   "args": "",
+   "security_definer": true
+  },
+  "private.border_gift_ok": {
+   "args": "",
+   "security_definer": true
+  },
+  "private.bump_change_quota": {
+   "args": "",
+   "security_definer": true
+  },
+  "private.bump_rev": {
+   "args": "",
+   "security_definer": true
+  },
+  "private.bump_write_quota": {
+   "args": "",
+   "security_definer": true
+  },
+  "private.casa_pedida": {
+   "args": "",
+   "security_definer": false
+  },
+  "private.coin_award": {
+   "args": "p_day date",
+   "security_definer": true
+  },
+  "private.coin_give": {
+   "args": "p_user uuid, p_rule text, p_ref text, p_amount integer, p_day date",
+   "security_definer": true
+  },
+  "private.coin_saldo": {
+   "args": "p_user uuid, p_hoje date",
+   "security_definer": true
+  },
+  "private.coin_streak": {
+   "args": "p_user uuid, p_day date",
+   "security_definer": true
+  },
+  "private.duo_progress": {
+   "args": "m duo_missions",
+   "security_definer": true
+  },
+  "private.events_touch": {
+   "args": "",
+   "security_definer": false
+  },
+  "private.gift_points": {
+   "args": "p_user uuid, p_from date, p_to date",
+   "security_definer": true
+  },
+  "private.goal_bill_check": {
+   "args": "",
+   "security_definer": true
+  },
+  "private.goal_entry_house": {
+   "args": "",
+   "security_definer": true
+  },
+  "private.guard_changes": {
+   "args": "",
+   "security_definer": false
+  },
+  "private.guard_writes": {
+   "args": "",
+   "security_definer": false
+  },
+  "private.house_valid_points": {
+   "args": "p_house uuid, p_from date, p_to date",
+   "security_definer": true
+  },
+  "private.junta_moedas": {
+   "args": "p_user uuid",
+   "security_definer": true
+  },
+  "private.libera_enfeites": {
+   "args": "p_user uuid",
+   "security_definer": true
+  },
+  "private.month_board": {
+   "args": "p_from date, p_to date, p_extra uuid",
+   "security_definer": true
+  },
+  "private.notes_due_reset": {
+   "args": "",
+   "security_definer": false
+  },
+  "private.op_seen": {
+   "args": "p_op uuid",
+   "security_definer": true
+  },
+  "private.parados": {
+   "args": "p_house uuid",
+   "security_definer": true
+  },
+  "private.plus_de": {
+   "args": "p_user uuid",
+   "security_definer": true
+  },
+  "private.pockets_limit": {
+   "args": "",
+   "security_definer": true
+  },
+  "private.pontos_da_surpresa": {
+   "args": "p_user uuid",
+   "security_definer": true
+  },
+  "private.purchase_item_house": {
+   "args": "",
+   "security_definer": true
+  },
+  "private.purchase_recount": {
+   "args": "p_id uuid",
+   "security_definer": true
+  },
+  "private.raise_league": {
+   "args": "p_h uuid, p_lg smallint",
+   "security_definer": true
+  },
+  "private.reward_balance": {
+   "args": "p_house uuid, p_user uuid",
+   "security_definer": true
+  },
+  "private.settle_same_house": {
+   "args": "",
+   "security_definer": true
+  },
+  "private.settle_to_settlements": {
+   "args": "",
+   "security_definer": true
+  },
+  "private.settlement_same_house": {
+   "args": "",
+   "security_definer": true
+  },
+  "private.stamp_updated": {
+   "args": "",
+   "security_definer": false
+  },
+  "private.subtask_list": {
+   "args": "s jsonb",
+   "security_definer": false
+  },
+  "private.task_next_due": {
+   "args": "p_due date, p_base date, p_days integer, p_opts jsonb",
+   "security_definer": false
+  },
+  "private.videos_de_hoje": {
+   "args": "s user_state",
+   "security_definer": false
+  },
+  "private.vote_apply": {
+   "args": "v house_votes",
+   "security_definer": true
+  },
+  "private.vote_settle": {
+   "args": "p_id uuid",
+   "security_definer": true
+  },
+  "private.vote_voters": {
+   "args": "p_house uuid",
+   "security_definer": true
+  },
+  "private.votes_close_on_leave": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.add_repeat_items": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.add_repeat_others": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.admin_canal": {
+   "args": "p_s text, p_r text, p_l text",
+   "security_definer": false
+  },
+  "public.admin_edit_announcement": {
+   "args": "p_id uuid, p_title text, p_body text",
+   "security_definer": true
+  },
+  "public.admin_engagement": {
+   "args": "p_days integer",
+   "security_definer": true
+  },
+  "public.admin_errors": {
+   "args": "p_days integer, p_src text",
+   "security_definer": true
+  },
+  "public.admin_feedback": {
+   "args": "p_open boolean, p_kind text",
+   "security_definer": true
+  },
+  "public.admin_feedback_email": {
+   "args": "p_id uuid",
+   "security_definer": true
+  },
+  "public.admin_feedback_reply": {
+   "args": "p_id uuid, p_reply text",
+   "security_definer": true
+  },
+  "public.admin_feedback_resolve": {
+   "args": "p_id uuid, p_done boolean",
+   "security_definer": true
+  },
+  "public.admin_growth": {
+   "args": "p_days integer",
+   "security_definer": true
+  },
+  "public.admin_h3": {
+   "args": "n bigint",
+   "security_definer": false
+  },
+  "public.admin_households": {
+   "args": "p_days integer, p_q text, p_state text",
+   "security_definer": true
+  },
+  "public.admin_inbox": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.admin_k3": {
+   "args": "n bigint",
+   "security_definer": false
+  },
+  "public.admin_message": {
+   "args": "p_user uuid, p_text text",
+   "security_definer": true
+  },
+  "public.admin_overview": {
+   "args": "p_days integer",
+   "security_definer": true
+  },
+  "public.admin_people": {
+   "args": "p_days integer, p_q text",
+   "security_definer": true
+  },
+  "public.admin_retention": {
+   "args": "p_weeks integer",
+   "security_definer": true
+  },
+  "public.admin_set_config": {
+   "args": "p_key text, p_value jsonb",
+   "security_definer": true
+  },
+  "public.admin_set_user_plan": {
+   "args": "p_user uuid, p_tier text, p_days integer, p_lifetime boolean, p_note text",
+   "security_definer": true
+  },
+  "public.admin_stats": {
+   "args": "p_days integer",
+   "security_definer": true
+  },
+  "public.admin_support": {
+   "args": "p_code text",
+   "security_definer": true
+  },
+  "public.admin_support_plan": {
+   "args": "p_code text, p_plan text, p_days integer",
+   "security_definer": true
+  },
+  "public.admin_surface": {
+   "args": "p jsonb",
+   "security_definer": false
+  },
+  "public.admin_surfaces": {
+   "args": "p_days integer",
+   "security_definer": true
+  },
+  "public.admin_test_gift": {
+   "args": "p_action text",
+   "security_definer": true
+  },
+  "public.admin_test_stage": {
+   "args": "p_stage integer",
+   "security_definer": true
+  },
+  "public.admin_user_plans": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.admin_votes": {
+   "args": "p_days integer",
+   "security_definer": true
+  },
+  "public.advance_market_days": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.agenda_link": {
+   "args": "p_new boolean",
+   "security_definer": true
+  },
+  "public.approve_completion": {
+   "args": "p_id uuid, p_ok boolean",
+   "security_definer": true
+  },
+  "public.assign_groups": {
+   "args": "p_ws date",
+   "security_definer": true
+  },
+  "public.build_league_groups": {
+   "args": "p_ws date, p_ids uuid[]",
+   "security_definer": true
+  },
+  "public.cancel_support_code": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.cancel_vote": {
+   "args": "p_vote_id uuid",
+   "security_definer": true
+  },
+  "public.cast_vote": {
+   "args": "p_vote_id uuid, p_yes boolean",
+   "security_definer": true
+  },
+  "public.claim_reward": {
+   "args": "p_reward_id uuid",
+   "security_definer": true
+  },
+  "public.close_house_month": {
+   "args": "p_month date",
+   "security_definer": true
+  },
+  "public.close_house_week": {
+   "args": "p_ws date",
+   "security_definer": true
+  },
+  "public.close_person_week": {
+   "args": "p_ws date",
+   "security_definer": true
+  },
+  "public.coin_admin_codes": {
+   "args": "p_item text, p_codes text[]",
+   "security_definer": true
+  },
+  "public.coin_admin_list": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.coin_admin_save": {
+   "args": "p_id text, p_name text, p_kind text, p_coins integer, p_stock integer, p_active boolean",
+   "security_definer": true
+  },
+  "public.coin_redeem": {
+   "args": "p_item text, p_op uuid",
+   "security_definer": true
+  },
+  "public.coin_set_goal": {
+   "args": "p_item text",
+   "security_definer": true
+  },
+  "public.coin_state": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.complete_task": {
+   "args": "p_task_id uuid, p_today date, p_by uuid[], p_day date, p_done_at timestamp with time zone",
+   "security_definer": true
+  },
+  "public.create_household": {
+   "args": "p_name text, p_display_name text, p_avatar text",
+   "security_definer": true
+  },
+  "public.create_support_code": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.decide_claim": {
+   "args": "p_claim_id uuid, p_ok boolean",
+   "security_definer": true
+  },
+  "public.delete_purchase_item": {
+   "args": "p_item_id uuid",
+   "security_definer": true
+  },
+  "public.duo_answer": {
+   "args": "p_id uuid, p_yes boolean",
+   "security_definer": true
+  },
+  "public.duo_cancel": {
+   "args": "p_id uuid",
+   "security_definer": true
+  },
+  "public.duo_claim": {
+   "args": "p_id uuid",
+   "security_definer": true
+  },
+  "public.duo_propose": {
+   "args": "p_partner uuid, p_kind text, p_target integer, p_id uuid",
+   "security_definer": true
+  },
+  "public.ean_nome": {
+   "args": "p_ean text",
+   "security_definer": true
+  },
+  "public.edit_purchase_item": {
+   "args": "p_item_id uuid, p_title text, p_quantity text, p_brand text, p_price numeric",
+   "security_definer": true
+  },
+  "public.ensure_league_group": {
+   "args": "p_hid uuid",
+   "security_definer": true
+  },
+  "public.ensure_person_group": {
+   "args": "p_uid uuid",
+   "security_definer": true
+  },
+  "public.feedback_seen": {
+   "args": "p_ids uuid[]",
+   "security_definer": true
+  },
+  "public.fill_auth_name": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.finish_purchase": {
+   "args": "p_date date, p_store text, p_id uuid, p_items jsonb, p_cnpj text",
+   "security_definer": true
+  },
+  "public.get_nudges": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.get_orders": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.get_prefs": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.gift_state": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.gift_video": {
+   "args": "p_op uuid",
+   "security_definer": true
+  },
+  "public.global_ranking": {
+   "args": "p_range text",
+   "security_definer": true
+  },
+  "public.goal_can_add": {
+   "args": "p_goal uuid",
+   "security_definer": true
+  },
+  "public.goal_day_add": {
+   "args": "p_goal uuid, p_day date, p_delta numeric, p_id uuid, p_op uuid",
+   "security_definer": true
+  },
+  "public.goal_owner": {
+   "args": "p_goal uuid",
+   "security_definer": true
+  },
+  "public.goal_visible": {
+   "args": "p_goal uuid",
+   "security_definer": true
+  },
+  "public.guard_bill_payment_stamp": {
+   "args": "",
+   "security_definer": false
+  },
+  "public.guard_dep_house": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.guard_dep_tasks": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.guard_goal_vote": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.guard_house_cosmetics": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.guard_max_houses": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.guard_task_owner": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.guard_task_stamp": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.house_bills_due": {
+   "args": "p_household uuid, p_from date, p_to date",
+   "security_definer": true
+  },
+  "public.house_detail": {
+   "args": "p_id uuid",
+   "security_definer": true
+  },
+  "public.house_group_size": {
+   "args": "p_ws date, p_league smallint, p_grp integer",
+   "security_definer": true
+  },
+  "public.house_group_size_of": {
+   "args": "p_ws date, p_hid uuid",
+   "security_definer": true
+  },
+  "public.house_harmony": {
+   "args": "p_household uuid",
+   "security_definer": true
+  },
+  "public.house_parados": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.house_ranking": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.house_revs": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.house_rooms_ok": {
+   "args": "r jsonb",
+   "security_definer": false
+  },
+  "public.house_stats": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.house_titles_unlocked": {
+   "args": "p_household uuid",
+   "security_definer": true
+  },
+  "public.house_video": {
+   "args": "p_op uuid",
+   "security_definer": true
+  },
+  "public.house_video_state": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.is_app_admin": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.is_house_admin": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.join_household": {
+   "args": "p_code text, p_display_name text, p_avatar text",
+   "security_definer": true
+  },
+  "public.league_board": {
+   "args": "p_ws date, p_league smallint, p_grp integer",
+   "security_definer": true
+  },
+  "public.league_down_n": {
+   "args": "p_n integer",
+   "security_definer": false
+  },
+  "public.league_marks": {
+   "args": "",
+   "security_definer": false
+  },
+  "public.league_of_pts": {
+   "args": "p integer",
+   "security_definer": false
+  },
+  "public.league_zone_n": {
+   "args": "p_n integer",
+   "security_definer": false
+  },
+  "public.leave_household": {
+   "args": "p_household_id uuid",
+   "security_definer": true
+  },
+  "public.link_goal_step": {
+   "args": "p_goal uuid, p_step text, p_link jsonb",
+   "security_definer": true
+  },
+  "public.mark_guide_done": {
+   "args": "p_id text",
+   "security_definer": true
+  },
+  "public.merge_item_titles": {
+   "args": "p_from text[], p_to text",
+   "security_definer": true
+  },
+  "public.money_review": {
+   "args": "p_t text, p_id uuid, p_op text, p_to uuid, p_note text, p_month date",
+   "security_definer": true
+  },
+  "public.month_start_sp": {
+   "args": "",
+   "security_definer": false
+  },
+  "public.my_house_titles": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.my_household": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.my_households": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.my_perm": {
+   "args": "p_key text",
+   "security_definer": true
+  },
+  "public.my_support_code": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.new_invite_code": {
+   "args": "",
+   "security_definer": false
+  },
+  "public.next_market_day": {
+   "args": "p_rep text, p_val integer, p_from date",
+   "security_definer": false
+  },
+  "public.notify_assign": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.notify_bill_paid": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.notify_push": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.notify_vote": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.open_gift": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.person_group_size": {
+   "args": "p_ws date, p_league smallint, p_grp integer",
+   "security_definer": true
+  },
+  "public.person_points": {
+   "args": "p_ws date",
+   "security_definer": true
+  },
+  "public.person_public": {
+   "args": "p_uid uuid",
+   "security_definer": true
+  },
+  "public.person_ranking": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.place_league_group": {
+   "args": "p_ws date, p_hid uuid",
+   "security_definer": true
+  },
+  "public.postpone_task": {
+   "args": "p_task_id uuid, p_skip boolean, p_op uuid",
+   "security_definer": true
+  },
+  "public.precos_regiao": {
+   "args": "p_ean text, p_perto text[], p_cnpj text, p_code text",
+   "security_definer": true
+  },
+  "public.protect_plan": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.prune_usage": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.purchase_item_brand": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.purchase_item_repeat": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.purchase_points": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.purchase_recalc": {
+   "args": "p_purchase_id uuid",
+   "security_definer": true
+  },
+  "public.purchase_unpoints": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.push_config": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.push_reach": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.rank_profile": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.refresh_all_harmony": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.remove_app_push": {
+   "args": "p_token text",
+   "security_definer": true
+  },
+  "public.reward_shop": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.roll_missed_tasks": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.save_app_push": {
+   "args": "p_token text, p_platform text",
+   "security_definer": true
+  },
+  "public.save_purchase_item": {
+   "args": "p_purchase_id uuid, p_item_id uuid, p_title text, p_quantity text, p_price numeric, p_brand text",
+   "security_definer": true
+  },
+  "public.save_push_subscription": {
+   "args": "p_endpoint text, p_p256dh text, p_auth text, p_ua text",
+   "security_definer": true
+  },
+  "public.save_reward": {
+   "args": "p_id uuid, p_title text, p_cost integer, p_del boolean",
+   "security_definer": true
+  },
+  "public.seen_announcements": {
+   "args": "p_ids uuid[]",
+   "security_definer": true
+  },
+  "public.set_away": {
+   "args": "p_until date",
+   "security_definer": true
+  },
+  "public.set_completion_minutes": {
+   "args": "p_completion_id uuid, p_minutes integer",
+   "security_definer": true
+  },
+  "public.set_hide": {
+   "args": "p_hide text[]",
+   "security_definer": true
+  },
+  "public.set_house_fx": {
+   "args": "p_usd numeric, p_eur numeric",
+   "security_definer": true
+  },
+  "public.set_house_notify": {
+   "args": "p_household uuid, p_on boolean",
+   "security_definer": true
+  },
+  "public.set_house_push": {
+   "args": "p_household uuid, p_off text[]",
+   "security_definer": true
+  },
+  "public.set_house_tz": {
+   "args": "p_tz text",
+   "security_definer": true
+  },
+  "public.set_member_access": {
+   "args": "p_user_id uuid, p_role text, p_perms jsonb",
+   "security_definer": true
+  },
+  "public.set_morning": {
+   "args": "p_on boolean",
+   "security_definer": true
+  },
+  "public.set_notify_done": {
+   "args": "p_on boolean",
+   "security_definer": true
+  },
+  "public.set_nudges": {
+   "args": "p_on boolean",
+   "security_definer": true
+  },
+  "public.set_order": {
+   "args": "p_key text, p_ids uuid[]",
+   "security_definer": true
+  },
+  "public.set_origin": {
+   "args": "p_s text, p_m text, p_c text, p_r text, p_l text",
+   "security_definer": true
+  },
+  "public.set_photo": {
+   "args": "p_path text",
+   "security_definer": true
+  },
+  "public.set_purchase_discount": {
+   "args": "p_purchase_id uuid, p_discount numeric",
+   "security_definer": true
+  },
+  "public.set_purchase_item_price": {
+   "args": "p_item_id uuid, p_price numeric",
+   "security_definer": true
+  },
+  "public.set_push_cat": {
+   "args": "p_cat text, p_on boolean",
+   "security_definer": true
+  },
+  "public.set_push_prefs": {
+   "args": "p_cap integer, p_from integer, p_to integer",
+   "security_definer": true
+  },
+  "public.set_rank_profile": {
+   "args": "p_name text",
+   "security_definer": true
+  },
+  "public.set_rank_public": {
+   "args": "p_on boolean",
+   "security_definer": true
+  },
+  "public.set_share_prices": {
+   "args": "p_on boolean",
+   "security_definer": true
+  },
+  "public.set_shopping": {
+   "args": "p_on boolean",
+   "security_definer": true
+  },
+  "public.set_tela": {
+   "args": "p_key text, p_cfg jsonb",
+   "security_definer": true
+  },
+  "public.stamp_rules": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.start_vote": {
+   "args": "p_kind text, p_task_id uuid, p_change jsonb",
+   "security_definer": true
+  },
+  "public.streak_state": {
+   "args": "p_user uuid, p_house uuid",
+   "security_definer": true
+  },
+  "public.switch_household": {
+   "args": "p_household_id uuid",
+   "security_definer": true
+  },
+  "public.sync_harmony": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.task_opts_ok": {
+   "args": "o jsonb",
+   "security_definer": false
+  },
+  "public.tela_ids": {
+   "args": "j jsonb",
+   "security_definer": false
+  },
+  "public.touch_seen": {
+   "args": "",
+   "security_definer": true
+  },
+  "public.undo_complete": {
+   "args": "p_task_id uuid",
+   "security_definer": true
+  },
+  "public.valid_points": {
+   "args": "p_from date, p_to date",
+   "security_definer": true
+  },
+  "public.vote_task_points": {
+   "args": "p_task_id uuid, p_points integer",
+   "security_definer": true
+  },
+  "public.week_start_sp": {
+   "args": "p_at timestamp with time zone",
+   "security_definer": false
+  }
+ },
+ "indices": 153,
+ "politicas": {
+  "announcements": [
+   "announcements_delete (DELETE)",
+   "announcements_insert (INSERT)",
+   "announcements_select (SELECT)"
+  ],
+  "app_admins": [
+   "app_admins_self (SELECT)"
+  ],
+  "app_config": [
+   "app_config_read (SELECT)"
+  ],
+  "bill_payments": [
+   "bill_payments_all (ALL)",
+   "billpay_dep_del (DELETE)",
+   "billpay_dep_read (SELECT)",
+   "billpay_dep_upd (UPDATE)",
+   "billpay_dep_write (INSERT)"
+  ],
+  "bill_shares": [
+   "bill_shares_all (ALL)",
+   "bill_shares_dep_del (DELETE)",
+   "bill_shares_dep_read (SELECT)",
+   "bill_shares_dep_upd (UPDATE)",
+   "bill_shares_dep_write (INSERT)"
+  ],
+  "bills": [
+   "bills_all (ALL)",
+   "bills_dep_del (DELETE)",
+   "bills_dep_read (SELECT)",
+   "bills_dep_upd (UPDATE)",
+   "bills_dep_write (INSERT)"
+  ],
+  "car_items": [
+   "car_items_all (ALL)",
+   "car_items_dep_del (DELETE)",
+   "car_items_dep_read (SELECT)",
+   "car_items_dep_upd (UPDATE)",
+   "car_items_dep_write (INSERT)"
+  ],
+  "cars": [
+   "cars_all (ALL)",
+   "cars_dep_del (DELETE)",
+   "cars_dep_read (SELECT)",
+   "cars_dep_upd (UPDATE)",
+   "cars_dep_write (INSERT)"
+  ],
+  "client_errors": [
+   "client_errors_insert (INSERT)"
+  ],
+  "coin_catalog": [
+   "coin_catalog_read (SELECT)"
+  ],
+  "coin_ledger": [
+   "coin_ledger_read (SELECT)"
+  ],
+  "coin_redemptions": [
+   "coin_redemptions_read (SELECT)"
+  ],
+  "completions": [
+   "completions_select (SELECT)"
+  ],
+  "duo_missions": [
+   "duo_missions_select (SELECT)"
+  ],
+  "events": [
+   "events_delete (DELETE)",
+   "events_insert (INSERT)",
+   "events_select (SELECT)",
+   "events_update (UPDATE)"
+  ],
+  "expenses": [
+   "expenses_delete (DELETE)",
+   "expenses_dep_del (DELETE)",
+   "expenses_dep_read (SELECT)",
+   "expenses_dep_upd (UPDATE)",
+   "expenses_dep_write (INSERT)",
+   "expenses_insert (INSERT)",
+   "expenses_select (SELECT)",
+   "expenses_update (UPDATE)"
+  ],
+  "feedback": [
+   "feedback_insert (INSERT)",
+   "feedback_select_own (SELECT)"
+  ],
+  "fuel_logs": [
+   "fuel_logs_all (ALL)",
+   "fuel_logs_dep_del (DELETE)",
+   "fuel_logs_dep_read (SELECT)",
+   "fuel_logs_dep_upd (UPDATE)",
+   "fuel_logs_dep_write (INSERT)"
+  ],
+  "goal_entries": [
+   "gentries_delete (DELETE)",
+   "gentries_insert (INSERT)",
+   "gentries_select (SELECT)",
+   "gentries_update (UPDATE)"
+  ],
+  "goals": [
+   "goals_delete (DELETE)",
+   "goals_insert (INSERT)",
+   "goals_select (SELECT)",
+   "goals_update (UPDATE)"
+  ],
+  "house_contribs": [
+   "contribs_delete (DELETE)",
+   "contribs_dep_del (DELETE)",
+   "contribs_dep_read (SELECT)",
+   "contribs_dep_upd (UPDATE)",
+   "contribs_dep_write (INSERT)",
+   "contribs_insert (INSERT)",
+   "contribs_select (SELECT)",
+   "contribs_update (UPDATE)"
+  ],
+  "house_posts": [
+   "house_posts_delete (DELETE)",
+   "house_posts_insert (INSERT)",
+   "house_posts_select (SELECT)",
+   "posts_dep_ins (INSERT)"
+  ],
+  "house_rewards": [
+   "house_rewards_select (SELECT)"
+  ],
+  "house_seasons": [
+   "house_seasons_select (SELECT)"
+  ],
+  "house_trophies": [
+   "house_trophies_select (SELECT)"
+  ],
+  "house_unlocks": [
+   "house_unlocks_select (SELECT)"
+  ],
+  "house_video_days": [
+   "house_video_days_read (SELECT)"
+  ],
+  "house_video_rounds": [
+   "house_video_rounds_read (SELECT)"
+  ],
+  "house_votes": [
+   "house_votes_select (SELECT)"
+  ],
+  "house_weeks": [
+   "house_weeks_insert (INSERT)",
+   "house_weeks_select (SELECT)",
+   "house_weeks_update (UPDATE)",
+   "weeks_dep_upd (UPDATE)",
+   "weeks_dep_write (INSERT)"
+  ],
+  "households": [
+   "households_select (SELECT)",
+   "households_update (UPDATE)"
+  ],
+  "income_extras": [
+   "iextras_delete (DELETE)",
+   "iextras_dep_del (DELETE)",
+   "iextras_dep_read (SELECT)",
+   "iextras_dep_upd (UPDATE)",
+   "iextras_dep_write (INSERT)",
+   "iextras_insert (INSERT)",
+   "iextras_select (SELECT)",
+   "iextras_update (UPDATE)"
+  ],
+  "incomes": [
+   "incomes_delete (DELETE)",
+   "incomes_dep_del (DELETE)",
+   "incomes_dep_read (SELECT)",
+   "incomes_dep_upd (UPDATE)",
+   "incomes_dep_write (INSERT)",
+   "incomes_insert (INSERT)",
+   "incomes_select (SELECT)",
+   "incomes_update (UPDATE)"
+  ],
+  "members": [
+   "members_select (SELECT)",
+   "members_update_self (UPDATE)"
+  ],
+  "movie_people": [
+   "mpeople_delete (DELETE)",
+   "mpeople_insert (INSERT)",
+   "mpeople_select (SELECT)",
+   "mpeople_update (UPDATE)"
+  ],
+  "movies": [
+   "movies_delete (DELETE)",
+   "movies_insert (INSERT)",
+   "movies_select (SELECT)",
+   "movies_update (UPDATE)"
+  ],
+  "notes": [
+   "notes_delete (DELETE)",
+   "notes_insert (INSERT)",
+   "notes_select (SELECT)",
+   "notes_update (UPDATE)"
+  ],
+  "pockets": [
+   "pockets_own (ALL)"
+  ],
+  "purchase_items": [
+   "purchase_items_select (SELECT)"
+  ],
+  "purchases": [
+   "purchases_delete (DELETE)",
+   "purchases_select (SELECT)",
+   "purchases_update (UPDATE)"
+  ],
+  "reward_claims": [
+   "reward_claims_select (SELECT)"
+  ],
+  "settlements": [
+   "settlements_delete (DELETE)",
+   "settlements_dep_del (DELETE)",
+   "settlements_dep_read (SELECT)",
+   "settlements_dep_write (INSERT)",
+   "settlements_insert (INSERT)",
+   "settlements_select (SELECT)"
+  ],
+  "shop_aisles": [
+   "aisles_delete (DELETE)",
+   "aisles_insert (INSERT)",
+   "aisles_select (SELECT)",
+   "aisles_update (UPDATE)"
+  ],
+  "shop_eans": [
+   "eans_delete (DELETE)",
+   "eans_insert (INSERT)",
+   "eans_select (SELECT)",
+   "eans_update (UPDATE)"
+  ],
+  "shop_others": [
+   "sothers_delete (DELETE)",
+   "sothers_dep_del (DELETE)",
+   "sothers_dep_ins (INSERT)",
+   "sothers_dep_upd (UPDATE)",
+   "sothers_insert (INSERT)",
+   "sothers_select (SELECT)",
+   "sothers_update (UPDATE)"
+  ],
+  "shopping_items": [
+   "shop_dep_del (DELETE)",
+   "shop_dep_ins (INSERT)",
+   "shop_dep_upd (UPDATE)",
+   "shopping_items_all (ALL)"
+  ],
+  "shopping_templates": [
+   "shopping_templates_all (ALL)"
+  ],
+  "store_prices": [
+   "sprices_delete (DELETE)",
+   "sprices_insert (INSERT)",
+   "sprices_select (SELECT)",
+   "sprices_update (UPDATE)"
+  ],
+  "task_votes": [
+   "task_votes_select (SELECT)"
+  ],
+  "tasks": [
+   "tasks_all (ALL)"
+  ],
+  "templates": [
+   "templates_all (ALL)"
+  ],
+  "timed_alerts": [
+   "talerts_delete (DELETE)",
+   "talerts_insert (INSERT)",
+   "talerts_select (SELECT)",
+   "talerts_update (UPDATE)"
+  ],
+  "usage_events": [
+   "usage_events_insert (INSERT)"
+  ],
+  "user_gifts": [
+   "user_gifts_own (SELECT)"
+  ],
+  "user_plans": [
+   "user_plans_read (SELECT)"
+  ],
+  "week_checks": [
+   "week_checks_delete (DELETE)",
+   "week_checks_insert (INSERT)",
+   "week_checks_select (SELECT)",
+   "week_checks_update (UPDATE)"
+  ]
+ },
+ "triggers": {
+  "agenda_feeds": [
+   "guard_changes",
+   "guard_writes"
+  ],
+  "announcements": [
+   "push_announce"
+  ],
+  "bill_payments": [
+   "bill_pay_house",
+   "bill_payments_stamp",
+   "guard_changes",
+   "guard_writes",
+   "push_bill_paid",
+   "rev_del",
+   "rev_ins",
+   "rev_upd",
+   "zz_stamp_updated"
+  ],
+  "bill_shares": [
+   "guard_changes",
+   "guard_writes",
+   "rev_del",
+   "rev_ins",
+   "rev_upd",
+   "zz_stamp_updated"
+  ],
+  "bills": [
+   "guard_changes",
+   "guard_writes",
+   "rev_del",
+   "rev_ins",
+   "rev_upd",
+   "zz_stamp_updated"
+  ],
+  "car_items": [
+   "guard_changes",
+   "guard_writes",
+   "rev_del",
+   "rev_ins",
+   "rev_upd"
+  ],
+  "cars": [
+   "guard_changes",
+   "guard_writes",
+   "rev_del",
+   "rev_ins",
+   "rev_upd"
+  ],
+  "client_errors": [
+   "guard_changes",
+   "guard_writes"
+  ],
+  "completions": [
+   "guard_changes",
+   "guard_writes",
+   "push_done",
+   "rev_del",
+   "rev_ins",
+   "rev_upd"
+  ],
+  "duo_missions": [
+   "guard_changes",
+   "guard_writes",
+   "rev_del",
+   "rev_ins",
+   "rev_upd"
+  ],
+  "events": [
+   "events_touch",
+   "guard_changes",
+   "guard_writes",
+   "rev_del",
+   "rev_ins",
+   "rev_upd"
+  ],
+  "expenses": [
+   "aa_settle_to_settlements",
+   "guard_changes",
+   "guard_writes",
+   "rev_del",
+   "rev_ins",
+   "rev_upd",
+   "zz_stamp_updated"
+  ],
+  "feedback": [
+   "guard_changes",
+   "guard_writes",
+   "push_feedback",
+   "push_feedback_reply"
+  ],
+  "fuel_logs": [
+   "guard_changes",
+   "guard_writes",
+   "rev_del",
+   "rev_ins",
+   "rev_upd"
+  ],
+  "goal_entries": [
+   "goal_entry_house",
+   "guard_changes",
+   "guard_writes",
+   "rev_del",
+   "rev_ins",
+   "rev_upd",
+   "zz_stamp_updated"
+  ],
+  "goals": [
+   "goal_bill_check",
+   "guard_changes",
+   "guard_writes",
+   "rev_del",
+   "rev_ins",
+   "rev_upd",
+   "zz_stamp_updated"
+  ],
+  "house_contribs": [
+   "guard_changes",
+   "guard_writes",
+   "rev_del",
+   "rev_ins",
+   "rev_upd"
+  ],
+  "house_posts": [
+   "guard_changes",
+   "guard_writes",
+   "push_post",
+   "rev_del",
+   "rev_ins",
+   "rev_upd"
+  ],
+  "house_rewards": [
+   "guard_changes",
+   "guard_writes"
+  ],
+  "house_votes": [
+   "house_votes_notify",
+   "rev_del",
+   "rev_ins",
+   "rev_upd"
+  ],
+  "house_weeks": [
+   "guard_changes",
+   "guard_writes",
+   "rev_del",
+   "rev_ins",
+   "rev_upd"
+  ],
+  "households": [
+   "guard_changes",
+   "guard_writes",
+   "households_cosmetics",
+   "households_guard_dep",
+   "households_guard_goal",
+   "households_stamp_rules",
+   "protect_plan",
+   "rev_del",
+   "rev_ins",
+   "rev_upd",
+   "zz_stamp_updated"
+  ],
+  "income_extras": [
+   "guard_changes",
+   "guard_writes",
+   "rev_del",
+   "rev_ins",
+   "rev_upd",
+   "zz_stamp_updated"
+  ],
+  "incomes": [
+   "guard_changes",
+   "guard_writes",
+   "rev_del",
+   "rev_ins",
+   "rev_upd"
+  ],
+  "members": [
+   "guard_changes",
+   "guard_writes",
+   "members_border_gift",
+   "members_fill_auth_name",
+   "members_max_houses",
+   "members_votes_close",
+   "rev_del",
+   "rev_ins",
+   "rev_upd",
+   "zz_stamp_updated"
+  ],
+  "movie_people": [
+   "guard_changes",
+   "guard_writes"
+  ],
+  "movies": [
+   "guard_changes",
+   "guard_writes"
+  ],
+  "notes": [
+   "guard_changes",
+   "guard_writes",
+   "notes_due_reset"
+  ],
+  "pockets": [
+   "pockets_limit"
+  ],
+  "purchase_items": [
+   "guard_changes",
+   "guard_writes",
+   "purchase_item_brand",
+   "purchase_item_house",
+   "purchase_item_repeat",
+   "rev_del",
+   "rev_ins",
+   "rev_upd"
+  ],
+  "purchases": [
+   "guard_changes",
+   "guard_writes",
+   "purchase_points",
+   "purchases_unpoints",
+   "push_purchase",
+   "rev_del",
+   "rev_ins",
+   "rev_upd"
+  ],
+  "reward_claims": [
+   "guard_changes",
+   "guard_writes"
+  ],
+  "settlements": [
+   "guard_changes",
+   "guard_writes",
+   "rev_del",
+   "rev_ins",
+   "settlement_same_house"
+  ],
+  "shop_aisles": [
+   "guard_changes",
+   "guard_writes",
+   "rev_del",
+   "rev_ins",
+   "rev_upd"
+  ],
+  "shop_eans": [
+   "guard_changes",
+   "guard_writes",
+   "rev_del",
+   "rev_ins",
+   "rev_upd"
+  ],
+  "shop_others": [
+   "guard_changes",
+   "guard_writes",
+   "rev_del",
+   "rev_ins",
+   "rev_upd",
+   "zz_stamp_updated"
+  ],
+  "shopping_items": [
+   "guard_changes",
+   "guard_writes",
+   "push_shop",
+   "rev_del",
+   "rev_ins",
+   "rev_upd",
+   "zz_stamp_updated"
+  ],
+  "shopping_templates": [
+   "guard_changes",
+   "guard_writes",
+   "rev_del",
+   "rev_ins",
+   "rev_upd",
+   "zz_stamp_updated"
+  ],
+  "store_prices": [
+   "guard_changes",
+   "guard_writes",
+   "rev_del",
+   "rev_ins",
+   "rev_upd"
+  ],
+  "task_votes": [
+   "guard_changes",
+   "guard_writes",
+   "rev_del",
+   "rev_ins",
+   "rev_upd"
+  ],
+  "tasks": [
+   "guard_changes",
+   "guard_writes",
+   "push_assign_ins",
+   "push_assign_upd",
+   "rev_del",
+   "rev_ins",
+   "rev_upd",
+   "tasks_guard_dep",
+   "tasks_guard_owner",
+   "tasks_stamp",
+   "zz_stamp_updated"
+  ],
+  "templates": [
+   "guard_changes",
+   "guard_writes",
+   "rev_del",
+   "rev_ins",
+   "rev_upd",
+   "zz_stamp_updated"
+  ],
+  "timed_alerts": [
+   "guard_changes",
+   "guard_writes"
+  ],
+  "usage_events": [
+   "guard_changes",
+   "guard_writes"
+  ],
+  "week_checks": [
+   "guard_changes",
+   "guard_writes"
+  ]
+ }
+}
