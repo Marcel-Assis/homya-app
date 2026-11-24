@@ -1,13 +1,13 @@
 // Homya — itens da nota fiscal (NFC-e) pelo QR. O app manda o link do QR; aqui a página da Sefaz é lida no servidor
 // (o navegador não deixa o app ler o site de outro domínio) e volta só o que a compra usa: mercado, data, itens e totais.
-// Corpo: { url: "https://www.nfce.fazenda.sp.gov.br/...?p=3526...|2|1|1|...", v: versão do app }
+// Corpo: { url: "https://www.nfce.fazenda.sp.gov.br/...?p=3526...|2|1|1|...", v: versão do app, compartilhar?: true (o "sim" da pergunta, v182) }
 //     → { nota: { store, date, items: [{ name, qty, unit, total, unit_price }], total, discount, paid } }
 //     ou { error, motivo }: "barrado" (o site recusou o servidor), "formato" (a página veio sem os itens no formato conhecido),
 //        "fora" (o site não respondeu) ou o aviso da própria Sefaz ("QR Code inválido", "nota não encontrada")
 // Só quem está logado usa, e só endereços .gov.br com a chave de uma NFC-e (modelo 65): não vira um leitor de qualquer site.
 // O app chama na região de São Paulo (x-region: sa-east-1): alguns sites da Sefaz recusam acesso de fora do Brasil.
 // v119: depois de ler, grava o preço de cada item na base comum (precos_nota), sem casa e sem pessoa. Só aqui se grava:
-// o preço só existe se a Sefaz mostrou. Respeita Ajustes › Compras › Compartilhar os preços das notas.
+// o preço só existe se a Sefaz mostrou. Só com o "sim" da pessoa (user_state.share_prices = true, v182; Ajustes › Compras).
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { barrado, cidadeDe, erroSefaz, lerNota, proximoEndereco, semDados } from "./ler.mjs";
 import { precosDaNota, ufDaChave } from "./precos.mjs";
@@ -121,13 +121,18 @@ async function resumo(s: string) {
 // a parte "p" do QR (chave|versão|ambiente|…); os QRs antigos trazem chNFe e tpAmb separados
 const qrP = (u: URL) => u.searchParams.get("p") || (u.searchParams.get("chNFe") ? `${u.searchParams.get("chNFe")}|2|${u.searchParams.get("tpAmb") || ""}` : "");
 
-async function compartilhar(sb: ReturnType<typeof createClient>, uid: string, url: URL, nota: ReturnType<typeof lerNota>, html: string) {
+// v182 (F-022, DEC-M-002): só compartilha com o "sim" da pessoa (share_prices = true). Ainda sem resposta (null), o app pergunta na
+// confirmação da nota; o "Compartilhar e registrar" chama esta função de novo com compartilhar: true, que grava o sim e compartilha esta nota.
+async function compartilhar(sb: ReturnType<typeof createClient>, uid: string, url: URL, nota: ReturnType<typeof lerNota>, html: string, sim: boolean) {
   const p = qrP(url), key = (p.match(/\d{44}/) || [])[0]; if (!key) return;
   const hoje = new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10); // dia em Brasília
   const r = precosDaNota(nota, p, cidadeDe(html, ufDaChave(key)), hoje); if (!r) return;
   const adm = createClient(URL_, SERVICE, { auth: { persistSession: false } });
-  const { data: st } = await adm.from("user_state").select("share_prices").eq("user_id", uid).maybeSingle();
-  if (st && st.share_prices === false) return;
+  if (sim) await sb.rpc("set_share_prices", { p_on: true }); // como a própria pessoa (RLS e regra do banco valem)
+  else {
+    const { data: st } = await adm.from("user_state").select("share_prices").eq("user_id", uid).maybeSingle();
+    if (st?.share_prices !== true) return;
+  }
   const { data: casa } = await sb.rpc("my_household"); if (!casa) return;
   const casa_hash = await resumo(`casa|${casa}`), nota_hash = await resumo(`nota|${r.key}`);
   const { count } = await adm.from("precos_nota").select("nota_hash", { count: "exact", head: true })
@@ -167,7 +172,7 @@ Deno.serve(async (req) => {
       if (motivo === "barrado" || motivo === "formato") await alertar(motivo, url.hostname, body.v);
       return json({ error: "não deu para ler os itens desta nota", motivo }, 422);
     }
-    try { await compartilhar(sb, u.user.id, url, nota, html); } catch (e) { console.error("precos_nota", e); } // a compra não espera nem falha por isso
+    try { await compartilhar(sb, u.user.id, url, nota, html, body.compartilhar === true); } catch (e) { console.error("precos_nota", e); } // a compra não espera nem falha por isso
     return json({ nota });
   } catch (e) {
     console.error(e);

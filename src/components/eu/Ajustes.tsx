@@ -1,6 +1,6 @@
 /* Ajustes (SHEETS.prefs do PWA) e Aparência. "O que você usa": desligar uma parte some com ela só para você, em todos os aparelhos;
    o que já existe continua guardado e volta ao ligar. Notificações: a chave deste aparelho (dados/avisos.ts), no app das lojas e na web.
-   Compras: compartilhar os preços das notas (set_share_prices), ligado por padrão. O que avisar: as categorias, quantos por dia, o
+   Compras: compartilhar os preços das notas (set_share_prices); sem resposta, desligado até a pergunta da próxima nota (v182). O que avisar: as categorias, quantos por dia, o
    silêncio, o resumo da manhã e avisar a casa quando você conclui (pushCatsHtml e morningHtml do PWA), na página O que avisar. Cada uma é uma rota em app/(abas)/eu/ajustes. */
 import { EscolherPaleta } from '@/components/EscolherPaleta';
 import { useState } from 'react';

@@ -12,6 +12,7 @@ import { supabase } from './supabase';
 import { useSessao } from './sessao';
 import { avisosParaMim, naoVistas, temNovidade, versaoMenor, type Aviso, type Resposta, type Tipo } from './regras/ajuda';
 import { traduzirErro } from './entrar';
+import { estadoDosPrecos } from './regras/compras';
 
 export const versaoDoApp = () => Constants.expoConfig?.version ?? '0.1.0';
 const plataforma = () => (Platform.OS === 'ios' ? 'ios' : Platform.OS === 'android' ? 'android' : 'desktop');
@@ -105,24 +106,25 @@ export async function alterarSenha(senha: string): Promise<string | null> {
   return traduzirErro(error.message);
 }
 
-/* Compartilhar os preços das notas (user_state.share_prices, lido em get_prefs; ligado por padrão) */
+/* Compartilhar os preços das notas (user_state.share_prices, lido em get_prefs). v182 (F-022, DEC-M-002): null = ainda não respondeu, e o
+   app pergunta na confirmação da próxima nota; só o "sim" (true) compartilha. on: null enquanto lê; perguntar: ainda sem resposta. */
 export function useCompartilharPrecos() {
-  const [on, setOn] = useState<boolean | null>(null);
+  const [valor, setValor] = useState<boolean | null | undefined>(undefined);
   useEffect(() => {
     let vivo = true;
     supabase.rpc('get_prefs').then(
-      r => vivo && setOn(!(r.data && (r.data as { share_prices?: boolean }).share_prices === false)),
-      () => vivo && setOn(true),
+      r => vivo && setValor(r.error ? undefined : estadoDosPrecos(r.data)),
+      () => {},
     );
     return () => {
       vivo = false;
     };
   }, []);
   const mudar = (v: boolean) => {
-    setOn(v);
+    setValor(v);
     chamarFuncao('set_share_prices', { p_on: v }, null);
   };
-  return { on, mudar };
+  return { on: valor === undefined ? null : valor === true, perguntar: valor === null, mudar };
 }
 
 /* sair da casa: não tem volta, então espera o servidor (leave_household, como no PWA) */

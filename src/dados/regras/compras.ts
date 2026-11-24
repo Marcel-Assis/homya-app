@@ -1202,3 +1202,9 @@ export function lerColado(txt: string): Colado {
   if (/C[óo]digo/i.test(s)) return { erro: 'Não achei os itens nesse texto. Na página da nota, use Selecionar tudo antes de Copiar e cole tudo aqui.' };
   return { erro: 'Esse link não é de uma nota fiscal do consumidor (NFC-e). Use o QR no pé da nota do mercado.' };
 }
+
+/* compartilhar os preços das notas (v182, F-022): o que get_prefs diz, true, false ou null (ainda não respondeu: o app pergunta) */
+export function estadoDosPrecos(prefs: unknown): boolean | null {
+  const v = (prefs as { share_prices?: boolean | null } | null)?.share_prices;
+  return typeof v === 'boolean' ? v : null;
+}

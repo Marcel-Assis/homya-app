@@ -413,7 +413,8 @@ problemas:
   - perfil
   validacao_codex: Bloqueado no backend
   validacao_evidencia: V10. Tipos/cliente e V02 não provam políticas efetivas, exposição ou uso indevido de dados. Precisa de ambiente autorizado, usuários fictícios e versão fixada.
-  estado_na_main: aberto
+  estado_na_main: corrigido
+  nota: "Decisão do Gus (24/11, DEC-M-002): perguntar uma vez, na confirmação da primeira nota fiscal. Feito na v182 (share_prices nulo = sem resposta; quem estava com o padrão ligado volta a ser perguntado), na função nfce (só compartilha com o sim) e no app (NotaFiscal). Layout e aplicação aprovados pelo Gus na thread do R1. Testes: supabase/tests/40_precos_perguntar.test.sql e __tests__/precos-perguntar.test.ts."
   verificado_em: 35ebd24
   oportunidade: EVO-F-022
 - id: F-023
