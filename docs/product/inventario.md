@@ -128,7 +128,7 @@
 | `JanelaMercado` | `src/components/compras/Mercado.tsx:23` | `compras.mercado.escolher` |
 | `JanelaMeta` | `src/components/casa/Janelas.tsx:50` | `P-CASA-META`, `gamificacao` |
 | `JanelaMudarDia` | `src/components/rotina/JanelaMudarDia.tsx:25` | `rotina.mudardia` |
-| `JanelaNota` | `src/components/compras/NotaFiscal.tsx:26` | `compras.notafiscal` |
+| `JanelaNota` | `src/components/compras/NotaFiscal.tsx:26` | `compras.notafiscal`, `compras.precos.compartilhar` |
 | `JanelaNovaLista` | `src/components/compras/Outras.tsx:273` | `compras.outras` |
 | `JanelaNovoBolso` | `src/components/dinheiro/Bolso.tsx:143` | `dinheiro.bolsos` |
 | `JanelaObjetivo` | `src/components/dinheiro/Guardar.tsx:72` | `dinheiro.guardar` |

@@ -70,3 +70,9 @@ O script recusa agendamento com texto que pareça segredo; os segredos do push, 
   uma nova quebra o teste de propósito.
 - Webhook do RevenueCat: a função está em `functions/revenuecat` (regras testadas em `__tests__/revenuecat.test.ts`), **sem deploy**.
   Para ligar: ok do Gus, segredo `REVENUECAT_WEBHOOK_SECRET` no projeto, URL e o mesmo segredo no painel do RevenueCat.
+
+## v182: compartilhar preços vira pergunta (24/11)
+
+`user_state.share_prices` nulo = a pessoa ainda não respondeu (o app pergunta na confirmação da próxima nota). A função `nfce` só
+compartilha com `true`, e com `compartilhar: true` no corpo compartilha a nota da pergunta (o sim vai pela fila do app; a função só lê, e um "não" posterior ganha). Teste: `tests/40_precos_perguntar`.
+Decisão DEC-M-002 do Gus; aplicação aprovada por ele.

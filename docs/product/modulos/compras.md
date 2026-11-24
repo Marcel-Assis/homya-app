@@ -57,7 +57,7 @@ Catálogo: [compras.yaml](../catalogos/funcionalidades/compras.yaml). Estado = o
 - **Nota fiscal (NFC-e)** (`compras.notafiscal`): Lê o QR da nota; no celular busca os itens direto da Sefaz (função nfce no banco como apoio); na web registra só o total. _Também: qr code da nota, sefaz, cupom fiscal._
 - **Outras listas** (`compras.outras`): Listas fora do mercado (farmácia, presentes…), da casa ou só suas; no Grátis, 1 lista além da do mercado. _Também: lista de farmácia, lista pessoal, minhas listas._
 - **Preços por produto e por mercado** (`compras.precos`): Página do produto com os preços por mercado e a evolução; Mercado da casa compara os mercados. _Também: comparar preços, store_prices._
-- **Compartilhar preços com outras casas** (`compras.precos.compartilhar`): Chave para a casa mandar os preços (anônimos) para a comparação entre casas.
+- **Compartilhar preços com outras casas** (`compras.precos.compartilhar`): A pessoa escolhe se manda os preços das notas (anônimos) para a comparação entre casas. Vem como pergunta na confirmação da primeira nota (v182, DEC-M-002) e muda em Ajustes.
 - **Registrar compra feita** (`compras.registrar`): Anota uma compra feita sem usar o carrinho (total ou itens), no bolso escolhido.
 
 ### Regras
@@ -112,7 +112,9 @@ Estado das regras das 20 funcionalidades: 1 nos-filhos, 15 lido-no-codigo, 2 nao
 - No Grátis, 1 lista além da do mercado. (`compras.outras`; evidência: `src/dados/regras/planos.ts#PLAN_LIMITS`)
 - A busca de produtos acha pelo começo de qualquer palavra, sem acento; cada produto mostra o menor preço e a média das vezes. (`compras.precos`; evidência: `src/dados/regras/compras.ts#produtos`)
 - Anotar preço visto guarda uma linha por produto e mercado (anotar de novo troca); não é gasto; o Desfazer devolve o que estava. (`compras.precos`; evidência: `src/dados/compras.ts#useCompras.anotarPreco`)
-- Compartilhar os preços vem ligado por padrão (só desliga com share_prices falso); sem resposta do banco, fica ligado; mudar grava pela fila (set_share_prices). (`compras.precos.compartilhar`; evidência: `src/dados/equipe.ts#useCompartilharPrecos`)
+- Sem resposta (share_prices nulo), nada é compartilhado e a confirmação da próxima nota pergunta, com "Compartilhar e registrar" e "Registrar sem compartilhar"; a resposta grava pela fila (set_share_prices). (`compras.precos.compartilhar`; evidência: `src/dados/equipe.ts#useCompartilharPrecos`)
+- O "sim" também compartilha os preços da nota da pergunta (a função nfce de novo, com compartilhar = true, que só lê a preferência; vale com o sim ou enquanto ele não chegou pela fila, e um não gravado depois ganha). (`compras.precos.compartilhar`; evidência: `src/components/compras/NotaFiscal.tsx#JanelaNota`)
+- O que get_prefs devolve vira sim, não ou ainda sem resposta. (`compras.precos.compartilhar`; evidência: `src/dados/regras/compras.ts#estadoDosPrecos`)
 - Registrar usa a mesma finish_purchase; o item que veio da lista sai dela, e o Desfazer apaga a compra e devolve os itens à lista. (`compras.registrar`; evidência: `src/dados/compras.ts#useCompras.registrar`)
 
 ## Personalizações (2)
@@ -135,21 +137,21 @@ Estado das regras das 20 funcionalidades: 1 nos-filhos, 15 lido-no-codigo, 2 nao
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I41` | compras → operacao | existente | No celular, a página da nota é lida direto (notaPeloCelular); a função nfce do banco é o apoio. Na web, só o total. |
 
-## Código (32 arquivos, 6057 linhas)
+## Código (32 arquivos, 6092 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/dados/regras/compras.ts` | 1205 | Compras, sem tela e sem rede (testado em __tests__/compras.test.ts). | SECOES, secaoDe, emojiDe, porSecao, posicaoDaSecao, ultimosPrecos, previsao, totalCarrinho, periodo, sobraDaVerba, fraseVerba, jaNaLista, nomeDoFrequente, soRe… |
+| `src/dados/regras/compras.ts` | 1211 | Compras, sem tela e sem rede (testado em __tests__/compras.test.ts). | SECOES, secaoDe, emojiDe, porSecao, posicaoDaSecao, ultimosPrecos, previsao, totalCarrinho, periodo, sobraDaVerba, fraseVerba, jaNaLista, nomeDoFrequente, soRe… |
 | `src/dados/compras.ts` | 503 | As gravações de Compras, como no PWA (addShop, toggleShop, savePrice, deleteShop e finalizePurchase em js/sho… | useCompras |
 | `src/app/(abas)/compras.tsx` | 407 | Compras: | Compras |
 | `src/app/(abas)/mercado.tsx` | 356 | Modo mercado: | Mercado |
 | `src/components/compras/Outras.tsx` | 335 | Outras listas, fora do mercado (como no PWA, shop-outras.js): | ListaOutra, JanelaNovaLista |
 | `src/components/compras/Mercado.tsx` | 295 | O mercado da casa (SHEETS.market, budget, tripbud e aisleord do PWA), numa janela com páginas: | JanelaMercado |
+| `src/components/compras/NotaFiscal.tsx` | 275 | Nota fiscal pelo QR (SHEETS.nfce do PWA): | JanelaNota |
 | `src/app/(abas)/historico.tsx` | 274 | Histórico (Compras › Histórico e preços): | Historico |
 | `src/components/compras/Registrar.tsx` | 268 | Registrar compra (Gus 01/11): | JanelaRegistrar |
-| `src/components/compras/NotaFiscal.tsx` | 246 | Nota fiscal pelo QR (SHEETS.nfce do PWA): | JanelaNota |
 | `src/components/compras/Item.tsx` | 232 | O item da lista (SHEETS.shopedit do PWA): | JanelaItem |
 | `src/components/compras/UmaCompra.tsx` | 226 | Uma compra do Histórico (SHEETS.purchase do PWA): | PaginaCompra |
 | `src/components/compras/Preco.tsx` | 194 | O preço no mercado (SHEETS.price do PWA): | JanelaPreco |
@@ -184,7 +186,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/compras-registrar.test.ts`, `__tests__/compras.test.ts`, `__tests__/dieta-compra.test.ts`, `__tests__/item-compras.test.tsx`, `__tests__/ligacoes.test.tsx`, `__tests__/mascaras.test.ts`. Rodar: `npx jest __tests__/compras-registrar.test.ts __tests__/compras.test.ts __tests__/dieta-compra.test.ts __tests__/item-compras.test.tsx __tests__/ligacoes.test.tsx __tests__/mascaras.test.ts`.
+`__tests__/compras-registrar.test.ts`, `__tests__/compras.test.ts`, `__tests__/dieta-compra.test.ts`, `__tests__/item-compras.test.tsx`, `__tests__/ligacoes.test.tsx`, `__tests__/mascaras.test.ts`, `__tests__/precos-perguntar.test.ts`. Rodar: `npx jest __tests__/compras-registrar.test.ts __tests__/compras.test.ts __tests__/dieta-compra.test.ts __tests__/item-compras.test.tsx __tests__/ligacoes.test.tsx __tests__/mascaras.test.ts __tests__/precos-perguntar.test.ts`.
 
 ## Problemas conhecidos (12, das auditorias de 24/11)
 
@@ -223,10 +225,11 @@ Estados: em análise 44, em implementação 2, planejada 3. Nada aqui está apro
 - `EVO-01COMPRASD-014` [em análise] - Ativação: oferecer importar planilha/lista, primeira compra conciliada, primeiro plano→lista, primeiro…
 - … +37 (veja o arquivo)
 
-## Decisões do proprietário (3)
+## Decisões do proprietário (4)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
 - `DEC-056` Gus, 25/10/2026: o gráfico ou a seção de verdade dentro de `PreviaPlus`, borrada com o convite por cima (Gus 25/10); `LinhaPlus` só para os meses de antes (`histDesde`, `FRASE_HISTORICO`). (main:CLAUDE.md#L171)
 - `DEC-063` Gus, 02/11/2026: O que se repete (Gus, 02/11): no Grátis, até 3 contas e 3 tarefas se repetem sozinhas, 3 hábitos ativos e 1 lista além da do mercado. (main:LEIA-ME.md#L57)
 - `DEC-077` Gus, 01/11/2026: O Plus no navegador fica escondido e liberado para todos (Gus, 01/11): sem compra pelo site, o homya.app serve de teste do Plus (main:LEIA-ME.md#L558)
+- `DEC-M-002` Gus, 24/11/2026: Compartilhar preços das notas (F-022): o app pergunta uma vez, na primeira nota fiscal, se a pessoa quer compartilhar os preços (anônimos, só aparecem com 2 casas ou mais), em vez de vir ligado sem perguntar. Tela nova: prints antes, aplic… (PR)
