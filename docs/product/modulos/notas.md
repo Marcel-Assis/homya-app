@@ -22,6 +22,10 @@ Catálogo: [casa.yaml](../catalogos/funcionalidades/casa.yaml). Estado = o que e
 
 - **Anotações** (`notas`): Anotações da casa e só suas, com pasta, vence em, lembrete, itens e transformar em tarefa. _Também: nota, anotação, lembrete, bloco de notas._
 
+### Regras
+
+Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+
 ## Integrações (2)
 
 | ID | De → para | Estado | Como |

@@ -96,7 +96,13 @@ const corta = (l, f) => ({ total: l.length, itens: l.slice(0, LIM).map(f) });
 
 const funcsMostrar = funcs.length ? funcs : b.funcs.filter(f => f.modulo === modId);
 out.funcionalidades = corta(funcsMostrar, f => ({ id: f.id, nome: f.nome, estado: f.estado, onde: f.onde, plano: f.plano, plataforma: f.plataforma, descricao: f.descricao }));
-out.regras = corta(funcsMostrar.flatMap(f => (f.regras || []).map(r => `${f.id}: ${r}`)), x => x);
+out.regras = corta(
+  funcsMostrar.flatMap(f => [
+    ...(f.regras || []).map(r => `${f.id}: ${B.textoRegra(r)}${typeof r === 'string' ? ' (sem evidência)' : ''}`),
+    ...(!(f.regras || []).length && f.regras_estado && f.regras_estado !== 'nos-filhos' ? [`${f.id}: (regras ${f.regras_estado}: leia o código das linhas abaixo)`] : []),
+  ]),
+  x => x,
+);
 out.personalizacoes = corta(b.pers.filter(p => (p.funcionalidades || []).some(f => idsF.has(f)) || p.modulo === modId), p => ({ id: p.id, nome: p.nome, padrao: p.padrao, guardado: p.guardado, escopo: p.escopo }));
 const simsF = new Set(funcsMostrar.flatMap(f => f.simbolos || []));
 const integ = b.integ.filter(i => funcsMostrar.some(f => (f.integracoes || []).includes(i.id)) || [i.origem, i.destino].includes(modId) || (i.simbolos || []).some(s => simsF.has(s)));

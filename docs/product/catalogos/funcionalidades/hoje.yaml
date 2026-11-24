@@ -10,55 +10,66 @@ funcionalidades:
     arquivos: ["src/app/(abas)/index.tsx"]
     simbolos: ["src/app/(abas)/index.tsx#Hoje", src/components/hoje/useHojeDoDia.ts#useHojeDoDia, src/dados/regras/hoje.ts#montarHoje, src/dados/regras/linhaDoTempo.ts#linhaDoHoje]
     integracoes: [I34]
+    regras_estado: nos-filhos
     estado: implementada
   - id: hoje.proxima
     nome: Capa Próxima
     descricao: A próxima coisa do dia, a hora e quanto falta, o Feito ali mesmo, o que vem depois e a barra do dia; à noite, a Hora de dormir.
     simbolos: [src/components/hoje/LinhaDoTempo.tsx#CapaProxima, src/dados/regras/linhaDoTempo.ts#proximaDoDia, src/dados/regras/linhaDoTempo.ts#quandoFalta]
+    regras_estado: nao-verificado
     estado: implementada
   - id: hoje.linhadotempo
     nome: Linha do tempo do dia
     simbolos: [src/components/hoje/LinhaDoTempo.tsx#LinhaDoTempoDoHoje, src/dados/regras/linhaDoTempo.ts#temHora, src/dados/regras/linhaDoTempo.ts#feitosDoHoje]
+    regras_estado: nao-verificado
     estado: implementada
   - id: hoje.resumo
     nome: Resumo do Hoje
     descricao: Um cartão por seção com o que espera a pessoa ali hoje; Personalizar escolhe quais, a ordem e se fica no alto ou no fim.
     simbolos: [src/components/hoje/Resumo.tsx#ResumoDoHoje, src/components/hoje/Resumo.tsx#EscolherResumo, src/dados/regras/resumo-hoje.ts#cartoesDoResumo]
+    regras_estado: nao-verificado
     estado: implementada
   - id: hoje.pilulas
     nome: Pílulas do Hoje (surpresa e avisos de uma vez)
     simbolos: [src/components/hoje/Blocos.tsx#PilulasDoHoje, src/components/hoje/Blocos.tsx#useSurpresaDoDia]
+    regras_estado: nao-verificado
     estado: implementada
   - id: hoje.primeirospassos
     nome: Primeiros passos e Próximo passo
     modulo: onboarding
     simbolos: [src/components/hoje/Blocos.tsx#PrimeirosPassos, src/components/hoje/Blocos.tsx#ProximoPasso, src/dados/regras/boasvindas.ts#primeirosPassos, src/dados/regras/passo.ts#trilha]
+    regras_estado: nao-verificado
     estado: implementada
   - id: hoje.outrodia
     nome: Ver outro dia
     simbolos: [src/components/hoje/DiaEscolhido.tsx#DiaEscolhido, src/dados/regras/diaEscolhido.ts#diaEscolhido, src/components/hoje/Blocos.tsx#ProximosDias]
+    regras_estado: nao-verificado
     estado: implementada
   - id: hoje.pedidos
     nome: Pedidos para você responder
     modulo: casa
     descricao: Votações, convites e pedidos que esperam a pessoa; o sino conta; o Hoje mostra inteiro só o que vence hoje.
     simbolos: [src/dados/regras/pedidos.ts#pedidos, src/dados/regras/pedidos.ts#pedidosDoHoje, src/dados/regras/pedidos.ts#numeroDoSino, src/components/casa/Pedido.tsx#LinhaPedido]
+    regras_estado: nao-verificado
     estado: implementada
   - id: hoje.instalar
     nome: Instalar o app e ligar avisos
     plataforma: web do celular (instalar); todas (avisos)
     simbolos: [src/components/hoje/Instalar.tsx#AvisoInstalar, src/components/hoje/Instalar.tsx#JanelaInstalar, src/components/hoje/LigarAvisos.tsx#AvisoLigarNotificacoes, src/dados/regras/instalar.ts#casoDeInstalar]
+    regras_estado: nao-verificado
     estado: implementada
   - id: hoje.oquemudou
     nome: O que mudou de lugar
     modulo: onboarding
     simbolos: [src/components/hoje/OQueMudou.tsx#OQueMudou, src/dados/regras/dicas.ts#MUDOU_DE_LUGAR]
+    regras_estado: nao-verificado
     estado: implementada
   - id: hoje.editar
     nome: Editar o Hoje (endereço antigo)
     descricao: /hoje/editar leva a Personalizar › Hoje.
     arquivos: ["src/app/(abas)/hoje/editar.tsx"]
     simbolos: ["src/app/(abas)/hoje/editar.tsx#EditarHojePagina"]
+    regras_estado: nao-verificado
     estado: legado
 
   - id: rotina
@@ -69,32 +80,38 @@ funcionalidades:
     onde: Hoje › Rotina (/rotina, /rotina/[tipo])
     arquivos: ["src/app/(abas)/rotina.tsx", "src/app/(abas)/rotina/[tipo].tsx", "src/app/(abas)/eu/rotina/index.tsx", "src/app/(abas)/metas.tsx"]
     simbolos: ["src/app/(abas)/rotina.tsx#PaginaRotina", "src/app/(abas)/rotina/[tipo].tsx#PaginaTipo", src/dados/rotina.ts#useRotina, src/dados/regras/rotina.ts#escalaDoDia, src/dados/regras/rotina.ts#tipoDoDia]
-    regras: ["A rotina mora num goals de kind rotina (Só eu, cfg até 16 KB, v178) e fica fora das listas de hábitos (FORA)."]
     integracoes: [I09, I37]
+    regras: ["A rotina mora num goals de kind rotina (Só eu, cfg até 16 KB, v178) e fica fora das listas de hábitos (FORA)."]
+    regras_estado: nao-verificado
     estado: implementada
     nota: Uso real em produção era 0 na auditoria do Claude (24/11).
   - id: rotina.montar
     modulo: rotina
     nome: Montar a rotina
     simbolos: [src/components/rotina/MontarRotina.tsx#MontarRotina, src/dados/regras/rotina.ts#montarRotina, src/dados/regras/rotina.ts#rotinaPronta, src/dados/regras/rotina.ts#ESCALAS]
+    regras_estado: nao-verificado
     estado: implementada
   - id: rotina.blocos
     modulo: rotina
     nome: Blocos do dia
     simbolos: [src/components/rotina/JanelaBloco.tsx#JanelaBloco, src/components/rotina/FazerBloco.tsx#FazerBloco, src/components/rotina/LinhaDoTempo.tsx#LinhaDoTempo, src/dados/regras/rotinaFoco.ts#passosDoBloco]
+    regras_estado: nao-verificado
     estado: implementada
   - id: rotina.mudardia
     modulo: rotina
     nome: Mudar um dia (imprevisto, trocar dias, atrasar)
     simbolos: [src/components/rotina/JanelaMudarDia.tsx#JanelaMudarDia, src/dados/regras/rotina.ts#mudarODia, src/dados/regras/rotina.ts#trocarDias, src/dados/regras/rotina.ts#atrasar]
+    regras_estado: nao-verificado
     estado: implementada
   - id: rotina.nohoje
     modulo: rotina
     nome: Rotina no Hoje
     simbolos: [src/components/rotina/NoHoje.tsx#CapaDaRotina, src/components/rotina/NoHoje.tsx#FaixaDoDia]
+    regras_estado: nao-verificado
     estado: implementada
   - id: rotina.personalizar
     modulo: rotina
     nome: Personalizar › Rotina
     simbolos: [src/components/rotina/PersonalizarRotina.tsx#EscolherRotina]
+    regras_estado: nao-verificado
     estado: implementada

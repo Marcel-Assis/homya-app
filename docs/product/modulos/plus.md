@@ -41,6 +41,20 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 - **Anúncios do Grátis** (`plus.anuncios`): Um anúncio nativo no alto de seção e página; só no celular, no Grátis, com flags.anuncios, para responsável e depois de 7 dias; SDK ainda não entrou.
 - **Limites do Grátis e travas do Plus** (`plus.limites`): 30 tarefas por fazer, 60 gastos por mês, 3 contas e 3 tarefas que se repetem, 3 hábitos, 1 lista extra; gráficos borrados com convite.
 
+### Regras
+
+Estado das regras das 4 funcionalidades: 4 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+
+- Na web, o Plus fica escondido e liberado para todos (sem compra pelo navegador). (`plus`; evidência: `src/dados/regras/planos.ts#planoNoAparelho`)
+- "Restaurar compras" traz de volta a assinatura feita com a mesma conta da loja. (`plus`; evidência: `src/dados/loja.ts#lojaRestaurar`)
+- Anúncio só no Grátis, com a chave do admin, só no celular, nunca para dependente nem nos 7 primeiros dias. (`plus.anuncios`; evidência: `src/dados/regras/anuncios.ts#mostraAnuncio`)
+- Nunca nas páginas de ajuste, do Plus, no Criar nem no Mercado; um por tela, no alto. (`plus.anuncios`; evidência: `src/dados/regras/anuncios.ts#lugarDaRota`)
+- Grátis, por pessoa - 30 tarefas por fazer, 60 gastos por mês, 3 contas e 3 tarefas que se repetem, 3 hábitos ativos, 1 lista além da do mercado e nenhum bolso extra; o Plus não tem limite. (`plus.limites`; evidência: `src/dados/regras/planos.ts#PLAN_LIMITS`)
+- O que passa do limite não se perde - a conta e a tarefa entram só no mês ou uma vez; a frase da janela diz isso. (`plus.limites`; evidência: `src/dados/regras/planos.ts#fraseDoLimite`)
+- Gráficos e análises ficam trancados no Grátis com os planos ligados, e o histórico começa alguns meses atrás. (`plus.limites`; evidência: `src/components/eu/Plus.tsx#useTravas`)
+- No Grátis, a surpresa do dia abre com 3 vídeos; uma por dia; no Plus, a barra enche com o uso do app. O vídeo nunca dá pontos. (`plus.video`; evidência: `src/dados/regras/premios.ts#fraseDaSurpresaDoVideo`)
+- O vídeo só conta se a pessoa viu até o fim; anúncio sem personalização. (`plus.video`; evidência: `src/dados/admob.ts#useVideoPremiado`)
+
 ## Integrações (2)
 
 | ID | De → para | Estado | Como |

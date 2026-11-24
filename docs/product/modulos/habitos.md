@@ -40,6 +40,10 @@ Catálogo: [habitos.yaml](../catalogos/funcionalidades/habitos.yaml). Estado = o
 - **Registrar o dia do hábito** (`habitos.registrar`): O toque do dia (+1, + copo) na linha ou o registro completo (série, corrida, refeição, noite…); um registro de goal_entries por dia. _Também: marcar hábito, + copo, registro._
 - **Sua semana e Seu mês** (`habitos.semana`): A nota da semana (o que atrapalhou), o resumo das tarefas e dos hábitos do mês.
 
+### Regras
+
+Estado das regras das 11 funcionalidades: 1 nos-filhos, 10 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+
 ## Personalizações (2)
 
 | ID | Nome | Padrão | Guardado | Escopo | Entre aparelhos |

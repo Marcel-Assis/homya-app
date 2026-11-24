@@ -104,6 +104,26 @@ const conferirRefs = (it, onde) => {
   for (const f of [it.funcionalidades || []].flat()) if (!idsFunc.has(f)) erro('funcionalidade', onde, `funcionalidade não existe: ${f}`);
 };
 
+/* regras: o estado é explícito; "lido-no-codigo" exige evidência que existe em cada regra (revisão do Marcel, 24/11, ponto 4) */
+function conferirRegras(f, onde) {
+  const rs = f.regras || [];
+  if (!B.ESTADOS_REGRAS.includes(f.regras_estado)) return erro('regras', onde, `regras_estado ausente ou desconhecido (${f.regras_estado}); use ${B.ESTADOS_REGRAS.join(', ')}`);
+  const comEv = rs.filter(r => B.evidencias(r).length);
+  for (const r of rs) {
+    if (r && typeof r === 'object' && !r.regra) erro('regras', onde, 'regra sem o texto (campo regra)');
+    for (const e of B.evidencias(r)) {
+      if (/^DEC-(M-)?\d{3}$/.test(e)) { if (!todosIds.has(e)) erro('regras', onde, `evidência: decisão não existe: ${e}`); }
+      else if (e.includes('#')) confereSimbolo(e, onde);
+      else if (!B.existe(e)) erro('regras', onde, `evidência não existe: ${e}`);
+    }
+  }
+  const est = f.regras_estado;
+  if (est === 'lido-no-codigo' && (!rs.length || comEv.length < rs.length)) erro('regras', onde, `lido-no-codigo exige regras e evidência em todas (${comEv.length} de ${rs.length})`);
+  if (est === 'parcial' && !comEv.length) erro('regras', onde, 'parcial sem nenhuma regra com evidência (use nao-verificado)');
+  if (est === 'nao-verificado' && comEv.length) erro('regras', onde, 'nao-verificado, mas há regra com evidência (use parcial ou lido-no-codigo)');
+  if (est === 'nos-filhos' && !grupos.funcionalidade.some(x => x.id.startsWith(f.id + '.'))) erro('regras', onde, 'nos-filhos sem funcionalidade filha');
+}
+
 for (const f of grupos.funcionalidade) {
   const onde = `${f.__arquivo} ${f.id}`;
   if (!f.modulo || !idsModulo.has(f.modulo)) erro('modulo', onde, `módulo desconhecido: ${f.modulo}`);
@@ -111,12 +131,22 @@ for (const f of grupos.funcionalidade) {
   const pai = f.id.includes('.') ? f.id.slice(0, f.id.lastIndexOf('.')) : null;
   if (pai && !idsFunc.has(pai) && !idsModulo.has(pai)) aviso('pai', onde, `o pai ${pai} não está catalogado`);
   if (!(f.simbolos || []).length && !(f.arquivos || []).length && f.estado !== 'proposta') aviso('sem-codigo', onde, 'funcionalidade sem símbolo nem arquivo');
+  conferirRegras(f, onde);
 }
 for (const it of grupos.integracao) {
   const onde = `${it.__arquivo} ${it.id}`;
   for (const m of [it.origem, it.destino].flat()) if (m && !idsModulo.has(m)) erro('modulo', onde, `módulo desconhecido: ${m}`);
   conferirRefs(it, onde);
   if (it.estado === 'existente' && !(it.simbolos || []).length) aviso('sem-codigo', onde, 'integração existente sem símbolo');
+  /* integração que existe diz, campo a campo, o que foi lido no código (revisão do Marcel, 24/11, ponto 4): vazio não é "não tem" */
+  if (it.estado !== 'proposta') {
+    const v = it.verificacao || {};
+    for (const k of ['como', 'gatilho', 'falha', 'offline', 'desfazer']) {
+      if (!['lido', 'parcial', 'nao-verificado', 'nao-se-aplica'].includes(v[k])) erro('verificacao', onde, `verificacao.${k} ausente ou desconhecida (${v[k]})`);
+      else if ((v[k] === 'lido' || v[k] === 'parcial') && !it[k]) erro('verificacao', onde, `verificacao.${k} = ${v[k]}, mas o campo ${k} está vazio`);
+      else if (v[k] === 'nao-verificado' && it[k]) erro('verificacao', onde, `${k} escrito, mas verificacao.${k} = nao-verificado`);
+    }
+  }
 }
 for (const it of grupos.personalizacao) {
   const onde = `${it.__arquivo} ${it.id}`;

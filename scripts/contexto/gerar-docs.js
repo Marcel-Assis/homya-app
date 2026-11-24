@@ -46,8 +46,11 @@ for (const m of b.mods) {
       for (const f of comDesc) L.push(`- **${f.nome}** (\`${f.id}\`): ${um(f.descricao)}${(f.aliases || []).length ? ` _Também: ${f.aliases.join(', ')}._` : ''}`);
       L.push('');
     }
-    const regras = funcs.flatMap(f => (f.regras || []).map(r => `- ${um(r)} (\`${f.id}\`)`));
-    if (regras.length) L.push('### Regras', '', ...regras, '');
+    const regras = funcs.flatMap(f => (f.regras || []).map(r => `- ${um(B.textoRegra(r, false))} (\`${f.id}\`${B.evidencias(r).length ? `; evidência: ${B.evidencias(r).map(e => `\`${e}\``).join(', ')}` : '; sem evidência'})`));
+    const estados = {};
+    for (const f of funcs) estados[f.regras_estado || 'sem estado'] = (estados[f.regras_estado || 'sem estado'] || 0) + 1;
+    L.push('### Regras', '', `Estado das regras das ${funcs.length} funcionalidades: ${Object.entries(estados).map(([k, v]) => `${v} ${k}`).join(', ')} (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).`, '');
+    if (regras.length) L.push(...regras, '');
   }
 
   const pers = b.pers.filter(p => p.modulo === m.id || (p.funcionalidades || []).some(f => idsF.has(f)));
@@ -230,4 +233,58 @@ function escreve(rel, txt) {
   cov.totais = Object.fromEntries(['rotas', 'janelas', 'tabelas', 'funcoesDoBanco', 'arquivos'].map(k => [k, { total: Object.keys(cov[k]).length, ...conta(cov[k]) }]));
   escreve('docs/controle/COVERAGE.json', `${JSON.stringify(cov, null, 1)}\n`);
   if (!conferir) console.log(`Cobertura: ${Object.entries(cov.totais).map(([k, v]) => `${k} ${v.ligados}/${v.total} ligados, ${v.justificados} justificados, ${v.soPeloModulo} só pelo módulo, ${v.semClassificacao} sem classificação`).join('; ')}.`);
+}
+
+/* ---------- cobertura semântica: por módulo e por campo, com os critérios (revisão do Marcel, 24/11, ponto 4) ---------- */
+{
+  const PRIORIDADE = ['compras', 'habitos.dieta', 'dinheiro', 'sync', 'auth', 'privacidade', 'habitos.saude', 'plus'];
+  const E = B.ESTADOS_REGRAS;
+  const L = [
+    '# Cobertura semântica dos catálogos',
+    '',
+    '> Gerado por `npm run docs:gerar` a partir dos catálogos. Complementa o [COVERAGE.json](COVERAGE.json), que mede o **estrutural** (cada arquivo, rota, tabela e',
+    '> função ligado a uma funcionalidade); aqui se mede o **semântico**: quanto do que cada funcionalidade e integração faz está escrito e conferido no código.',
+    '',
+    '## Critérios',
+    '',
+    '| Estado das regras (`regras_estado`) | Quer dizer | O docs:check exige |',
+    '|---|---|---|',
+    '| `lido-no-codigo` | as regras foram escritas lendo o corpo do código | toda regra com `evidencia` (arquivo#Símbolo que o índice conhece, teste ou decisão) |',
+    '| `parcial` | parte lida no código, parte vinda de decisão, memória ou comentário | ao menos uma regra com evidência; a sem evidência diz de onde veio |',
+    '| `nao-verificado` | ninguém leu o código para escrever regras; texto solto, se houver, não foi conferido | nenhuma regra com evidência |',
+    '| `nos-filhos` | agrupador (a tela ou a seção): as regras estão nas funcionalidades filhas | existir ao menos uma filha |',
+    '',
+    'Integrações que existem: `verificacao` diz, para `como`, `gatilho`, `falha`, `offline` e `desfazer`, se foi `lido`, `parcial`, `nao-verificado` (campo vazio, o que **não** quer',
+    'dizer que o comportamento não existe) ou `nao-se-aplica` (cálculo na tela, sem gravação). Campo escrito exige `lido` ou `parcial`; `nao-verificado` exige o campo vazio.',
+    '',
+    `Módulos priorizados na revisão de 24/11 (completados primeiro): ${PRIORIDADE.map(p => `\`${p}\``).join(', ')}. Os outros ficam \`nao-verificado\` até alguém mexer neles`,
+    '(regra de [manutencao.md](../product/manutencao.md): quem implementa escreve as regras com evidência no mesmo PR).',
+    '',
+    '## Funcionalidades por módulo',
+    '',
+    `| Módulo | Funcionalidades | Com descrição | Com "onde" | ${E.map(e => `\`${e}\``).join(' | ')} | Regras com evidência | Regras sem evidência |`,
+    `|---|---|---|---|${E.map(() => '---|').join('')}---|---|`,
+  ];
+  const tot = { n: 0, desc: 0, onde: 0, com: 0, sem: 0, ...Object.fromEntries(E.map(e => [e, 0])) };
+  const mods = [...new Set(b.funcs.map(f => f.modulo))].sort((x, y) => (PRIORIDADE.includes(y) - PRIORIDADE.includes(x)) || x.localeCompare(y));
+  for (const m of mods) {
+    const fs_ = b.funcs.filter(f => f.modulo === m);
+    const rs = fs_.flatMap(f => f.regras || []);
+    const linha = { n: fs_.length, desc: fs_.filter(f => f.descricao).length, onde: fs_.filter(f => f.onde).length, com: rs.filter(r => B.evidencias(r).length).length, sem: rs.filter(r => !B.evidencias(r).length).length };
+    for (const e of E) linha[e] = fs_.filter(f => f.regras_estado === e).length;
+    for (const k of Object.keys(tot)) tot[k] += linha[k];
+    L.push(`| ${PRIORIDADE.includes(m) ? `**${m}**` : m} | ${linha.n} | ${linha.desc} | ${linha.onde} | ${E.map(e => linha[e]).join(' | ')} | ${linha.com} | ${linha.sem} |`);
+  }
+  L.push(`| **Total** | ${tot.n} | ${tot.desc} | ${tot.onde} | ${E.map(e => tot[e]).join(' | ')} | ${tot.com} | ${tot.sem} |`, '');
+  const pri = b.funcs.filter(f => PRIORIDADE.includes(f.modulo));
+  const priOk = pri.filter(f => ['lido-no-codigo', 'nos-filhos'].includes(f.regras_estado)).length;
+  L.push(`Nos módulos priorizados: ${priOk} de ${pri.length} funcionalidades com regras lidas no código (ou agrupadoras), ${pri.filter(f => f.regras_estado === 'parcial').length} parciais e`,
+    `${pri.filter(f => f.regras_estado === 'nao-verificado').length} não verificadas: ${pri.filter(f => f.regras_estado === 'nao-verificado').map(f => `\`${f.id}\``).join(', ') || 'nenhuma'}.`, '');
+  const ex = b.integ.filter(i => i.estado !== 'proposta');
+  const campos = ['como', 'gatilho', 'falha', 'offline', 'desfazer'];
+  const V = ['lido', 'parcial', 'nao-verificado', 'nao-se-aplica'];
+  L.push('## Integrações (existentes)', '', `${ex.length} integrações existentes de ${b.integ.length} (as outras são propostas).`, '', `| Campo | ${V.map(v => `\`${v}\``).join(' | ')} |`, `|---|${V.map(() => '---|').join('')}`);
+  for (const c of campos) L.push(`| ${c} | ${V.map(v => ex.filter(i => (i.verificacao || {})[c] === v).length).join(' | ')} |`);
+  L.push('', 'Lidas em falha, offline e desfazer: ' + (ex.filter(i => ['falha', 'offline', 'desfazer'].every(c => ['lido', 'nao-se-aplica'].includes((i.verificacao || {})[c]))).map(i => `\`${i.id}\``).join(', ') || 'nenhuma') + '.', '');
+  escreve('docs/controle/cobertura-semantica.md', L.join('\n') + '\n');
 }

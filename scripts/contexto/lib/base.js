@@ -90,4 +90,11 @@ const normal = s =>
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase();
 
-module.exports = { RAIZ, PASTA_INDICE, PASTA_CATALOGOS, rel, abs, existe, lerTexto, arquivosDoRepo, casaGlob, lerYaml, arquivosYaml, modulos, moduloDe, normal };
+/* uma regra do catálogo: texto solto (não verificado) ou { regra, evidencia } (evidência = arquivo#Símbolo, teste ou decisão) */
+const evidencias = r => (r && typeof r === 'object' ? [r.evidencia || []].flat() : []);
+const textoRegra = (r, comEvidencia = true) =>
+  r && typeof r === 'object' ? `${r.regra}${comEvidencia && evidencias(r).length ? ` [${evidencias(r).join(', ')}]` : ''}` : String(r ?? '');
+/* o estado das regras de uma funcionalidade: lido-no-codigo (toda regra com evidência), parcial, nao-verificado, nos-filhos (agrupador) */
+const ESTADOS_REGRAS = ['lido-no-codigo', 'parcial', 'nao-verificado', 'nos-filhos'];
+
+module.exports = { evidencias, textoRegra, ESTADOS_REGRAS, RAIZ, PASTA_INDICE, PASTA_CATALOGOS, rel, abs, existe, lerTexto, arquivosDoRepo, casaGlob, lerYaml, arquivosYaml, modulos, moduloDe, normal };

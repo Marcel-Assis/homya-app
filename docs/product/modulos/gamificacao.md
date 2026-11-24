@@ -44,6 +44,10 @@ Catálogo: [casa.yaml](../catalogos/funcionalidades/casa.yaml). Estado = o que e
 - **Liga da casa** (`gamificacao.liga`): A temporada é o mês; a liga sai da média por morador que pontuou e sobe na hora; no dia 1 todas voltam para o Bronze.
 - **Moedas e recompensas do Plus** (`gamificacao.moedas`): Pessoais, só de quem paga o Plus; o banco dá (coin_award) e troca (coin_redeem); desligadas por MOEDAS_LIGADAS.
 
+### Regras
+
+Estado das regras das 5 funcionalidades: 1 nos-filhos, 4 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+
 ## Personalizações (2)
 
 | ID | Nome | Padrão | Guardado | Escopo | Entre aparelhos |

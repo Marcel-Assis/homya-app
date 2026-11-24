@@ -3,6 +3,9 @@
 # I33 em diante: relações achadas no código nesta documentação (24/11), que a matriz não listava.
 # Campos: origem e destino (ids de modulos.yaml), como (o mecanismo no código), gatilho (o que dispara), direcao,
 # invariante (o que nunca pode quebrar, da auditoria), simbolos (onde ler), problemas (IDs em problemas.yaml), oportunidade (docs/evolution).
+# falha, offline e desfazer: o que acontece quando o banco recusa, sem internet e no Desfazer. verificacao diz, campo a campo, se foi
+# lido no código dos símbolos (lido), em parte (parcial), não lido (nao-verificado: o campo fica vazio, o que NÃO quer dizer que
+# não existe) ou não se aplica (cálculo sem gravação). O docs:check confere a coerência (revisão do Marcel, 24/11, ponto 4).
 # Tabelas e testes de cada símbolo: `npm run context -- <id>` tira do índice. "existente" não quer dizer testado ponta a ponta.
 verificado_em: 35ebd24
 integracoes:
@@ -13,6 +16,10 @@ integracoes:
     estado: existente
     como: A lista do período da dieta (listaDaDieta) soma cada alimento por dia × dias × pessoas e o botão põe na lista do mercado pelo anotarItem.
     gatilho: a pessoa toca em pôr na lista, na página da dieta
+    falha: recusa do banco sai da fila com aviso; a releitura devolve o que o banco tem (I29)
+    offline: 'pela fila de gravação (I29): a tela muda na hora e o envio espera a internet'
+    desfazer: o anotarItem devolve um Desfazer por item; se a tela da dieta o oferece não foi lido
+    verificacao: {como: lido, gatilho: lido, falha: lido, offline: lido, desfazer: parcial}
     simbolos: [src/dados/regras/habitos/dieta.ts#listaDaDieta, src/components/eu/Registrar.tsx#Registrar, src/dados/compras.ts#useCompras.anotarItem]
     invariante: ingredientes por porção e estoque, com origem e revisão, sem duplicar
     problemas: [IA-009, IA-011]
@@ -23,6 +30,10 @@ integracoes:
     estado: existente
     como: finish_purchase grava a ida (purchases); Dinheiro lê as idas do mês no bolso delas (idasDaVista) como o que saiu no mercado.
     gatilho: Finalizar compra ou Registrar compra
+    falha: recusa do banco sai da fila com aviso; a releitura devolve o que o banco tem (I29)
+    offline: a compra aparece no Histórico na hora e o banco registra quando der
+    desfazer: 'Registrar: o Desfazer apaga a compra e devolve os itens à lista; Finalizar: não lido'
+    verificacao: {como: lido, gatilho: lido, falha: lido, offline: lido, desfazer: parcial}
     simbolos: [src/dados/compras.ts#useCompras.finalizar, src/dados/compras.ts#useCompras.registrar, src/dados/regras/dinheiro.ts#idasDaVista, src/dados/idas.ts#useIdas]
     invariante: um gasto real por compra; preço parcial explícito
     problemas: [IA-010, IA-017, IA-022, IA-083]
@@ -32,6 +43,10 @@ integracoes:
     destino: compras
     estado: existente
     como: Cada item comprado guarda o preço por mercado (store_prices) e a última vez; Em casa marca estoque.
+    falha: recusa do banco sai da fila com aviso; a releitura devolve o que o banco tem (I29)
+    offline: 'pela fila de gravação (I29): a tela muda na hora e o envio espera a internet'
+    desfazer: anotar preço e marcar Em casa têm Desfazer (devolve o que estava)
+    verificacao: {como: lido, gatilho: nao-verificado, falha: lido, offline: lido, desfazer: lido}
     simbolos: [src/dados/compras.ts#useCompras.anotarPreco, src/dados/regras/compras.ts#ultimosPrecos, src/dados/compras.ts#useCompras.marcarEstoque]
     invariante: preço com unidade e data; conciliar nota e lista
     problemas: [IA-014, IA-016, IA-018]
@@ -41,6 +56,10 @@ integracoes:
     destino: habitos.dieta
     estado: existente
     como: O preço de cada alimento sai da última compra do mesmo produto (precoDoAlimento) e o gasto real só conta a parte que a dieta come (gastoReal).
+    falha: cálculo na tela, sem gravação
+    offline: cálculo na tela, sem gravação
+    desfazer: cálculo na tela, sem gravação
+    verificacao: {como: lido, gatilho: nao-verificado, falha: nao-se-aplica, offline: nao-se-aplica, desfazer: nao-se-aplica}
     simbolos: [src/dados/regras/habitos/dieta.ts#precoDoAlimento, src/dados/regras/habitos/dieta.ts#comprasDoAlimento, src/dados/regras/habitos/dieta.ts#gastoReal]
     invariante: consumo e aquisição distintos; estoque opcional
     problemas: [IA-011, IA-013]
@@ -50,6 +69,10 @@ integracoes:
     destino: dinheiro
     estado: existente
     como: Comprar numa outra lista grava o valor como gasto (comprarOutro).
+    falha: recusa do banco sai da fila com aviso; a releitura devolve o que o banco tem (I29)
+    offline: 'pela fila de gravação (I29): a tela muda na hora e o envio espera a internet'
+    desfazer: o Desfazer volta o item e apaga (ou devolve) o gasto criado
+    verificacao: {como: lido, gatilho: nao-verificado, falha: lido, offline: lido, desfazer: lido}
     simbolos: [src/dados/compras.ts#useCompras.comprarOutro]
     invariante: id de origem; desfazer correto
     problemas: [IA-019]
@@ -60,6 +83,7 @@ integracoes:
     direcao: as duas
     estado: existente
     como: A agenda do hábito cria tarefas (agendaEmTarefas, tarefasDoHabito); concluir a tarefa registra o hábito (concluirDoRegistro, habitoDaTarefa).
+    verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
     simbolos: [src/dados/regras/habitos/agenda.ts#agendaEmTarefas, src/dados/regras/habitos/base.ts#tarefasDoHabito, src/dados/regras/tarefaHabito.ts#habitoDaTarefa, src/dados/habitos.ts#useHabitos.concluirDoRegistro, src/components/tarefas/DoHabito.tsx#DoHabito]
     invariante: vínculo explícito por id e ocorrência; execução parcial distinta
     problemas: [IA-043, IA-084]
@@ -70,6 +94,7 @@ integracoes:
     direcao: as duas
     estado: existente
     como: A etapa do projeto vive em goals (kind projeto) e a tarefa liga pelo título; projetoDaTarefa e etapasDeHoje levam ao Hoje.
+    verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
     simbolos: [src/dados/regras/projetos.ts#projetoDaTarefa, src/dados/regras/projetos.ts#etapasDeHoje, src/components/tarefas/Etapa.tsx#JanelaEtapa]
     invariante: task_id/step_id, sem título como chave
     problemas: [IA-023]
@@ -85,6 +110,7 @@ integracoes:
     destino: hoje
     estado: existente
     como: O tipo do dia e os blocos (escalaDoDia, linhaDoDia) entram na linha do tempo do Hoje quando a rotina está ligada em DENTRO_DO_HOJE.
+    verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
     simbolos: [src/dados/regras/rotina.ts#linhaDoDia, src/dados/regras/rotina.ts#tipoDoDia, src/components/rotina/NoHoje.tsx#CapaDaRotina, src/dados/regras/linhaDoTempo.ts#linhaDoHoje, src/dados/regras/telas.ts#DENTRO_DO_HOJE]
     invariante: projeção no tempo; compromissos fixos preservados
     problemas: [IA-026, IA-031, IA-032, IA-033]
@@ -100,6 +126,7 @@ integracoes:
     destino: gamificacao
     estado: existente
     como: complete_task (banco) grava a conclusão e os pontos; a meta da semana, o ranking e a liga somam no banco (league_of_pts, close_house_month).
+    verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
     simbolos: [src/dados/dados.tsx#DadosProvider, src/dados/regras/casa.ts#placar, src/dados/regras/ligas.ts#ptsDoMes, src/dados/pontos.ts#useRanking]
     invariante: pontos por evento elegível, privacidade, sem ganho duplo
     problemas: [IA-027, IA-029, IA-035, IA-074]
@@ -109,6 +136,7 @@ integracoes:
     destino: tarefas
     estado: existente
     como: Cada horário do remédio é uma tarefa com opts.rem; a linha no Hoje é LinhaRemedio.
+    verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
     simbolos: [src/dados/remedios.ts#useRemedios, src/dados/regras/remedios.ts#linhasDoRemedio, src/components/tarefas/LinhaRemedio.tsx#LinhaRemedio]
     invariante: ocorrência da dose estável e estado tomado, pulado ou não registrado
     problemas: [IA-049, IA-051]
@@ -124,6 +152,10 @@ integracoes:
     destino: habitos.dieta
     estado: existente
     como: gastoDoDia soma as kcal gastas nos registros de treino, corrida e luta; balancoDoDia tira das kcal comidas.
+    falha: cálculo na tela, sem gravação
+    offline: cálculo na tela, sem gravação
+    desfazer: cálculo na tela, sem gravação
+    verificacao: {como: lido, gatilho: nao-verificado, falha: nao-se-aplica, offline: nao-se-aplica, desfazer: nao-se-aplica}
     simbolos: [src/dados/regras/habitos/energia.ts#gastoDoDia, src/dados/regras/habitos/energia.ts#balancoDoDia, src/dados/regras/habitos/energia.ts#KCAL_GASTA_MAX]
     invariante: sessão e fonte; tempo desconhecido; sem contar duas vezes
     problemas: [IA-041, IA-042, IA-045]
@@ -133,6 +165,7 @@ integracoes:
     destino: habitos.saude
     estado: existente
     como: O diário de humor mostra o que pesou no dia (pesouEm, oQuePesa), com sono e água da própria pessoa.
+    verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
     simbolos: [src/dados/regras/habitos/humor.ts#pesouEm, src/dados/regras/habitos/humor.ts#oQuePesa, src/components/eu/PaginaOutros.tsx#DiarioDeHumor]
     invariante: pares do titular; falta de dado não é falha; não é causa
     problemas: [IA-052, IA-053]
@@ -148,6 +181,7 @@ integracoes:
     destino: dinheiro
     estado: existente
     como: Abastecimentos e gastos do carro entram no mês (carroNoMes); o gasto vencido aparece no Hoje e "feito" grava pelo carroFeito.
+    verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
     simbolos: [src/dados/regras/carro.ts#carroNoMes, src/dados/regras/carro.ts#verbaDoCarro, src/dados/dinheiro.ts#useDinheiro.carroFeito, src/components/dinheiro/Janelas.tsx#JanelaCarroFeito]
     invariante: manutenção e combustível reais; histórico arquivado
     problemas: [IA-058, IA-059, IA-066]
@@ -157,6 +191,7 @@ integracoes:
     destino: tarefas
     estado: existente
     como: proximaVez e carroVence calculam o próximo gasto por data ou km estimado; o Hoje mostra o que venceu (carroNoHoje). Não cria tarefa sozinho.
+    verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
     simbolos: [src/dados/regras/carro.ts#proximaVez, src/dados/regras/carro.ts#carroVence, src/dados/regras/hoje-mais.ts#carroNoHoje]
     invariante: aviso de prazo ou km estimado; a pessoa confirma
   - id: I19
@@ -165,6 +200,7 @@ integracoes:
     destino: hoje
     estado: existente
     como: A sessão marcada (quando, quem vai) aparece no Hoje (filmesNoHoje).
+    verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
     simbolos: [src/dados/regras/filmes.ts#proximas, src/dados/regras/hoje-mais.ts#filmesNoHoje, src/dados/filmes.ts#useFilmes.sessao]
     invariante: confirmar presença não é ter ido; sessão individual
     problemas: [IA-060, IA-063]
@@ -174,6 +210,7 @@ integracoes:
     destino: tarefas
     estado: existente
     como: paraTarefa cria a tarefa (com passos dos itens) e liga a nota a ela.
+    verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
     simbolos: [src/dados/notas.ts#useNotas.paraTarefa, src/dados/regras/notas.ts#diaDaTarefa, src/dados/regras/notas.ts#passosDaTarefa]
     invariante: privacidade herdada; cópia ou vínculo explícito
     problemas: [IA-061, IA-062, IA-067]
@@ -189,6 +226,10 @@ integracoes:
     destino: dinheiro
     estado: existente
     como: Os pagamentos da conta ligada contam no progresso do objetivo (pagamentosQueContam).
+    falha: cálculo na tela, sem gravação
+    offline: cálculo na tela, sem gravação
+    desfazer: cálculo na tela, sem gravação
+    verificacao: {como: lido, gatilho: nao-verificado, falha: nao-se-aplica, offline: nao-se-aplica, desfazer: nao-se-aplica}
     simbolos: [src/dados/regras/guardar.ts#pagamentosQueContam, src/dados/regras/guardar.ts#progresso, src/components/dinheiro/Guardar.tsx#GrupoGuardar]
     invariante: depósito, transferência, principal e juros distintos
     problemas: [IA-064]
@@ -198,6 +239,10 @@ integracoes:
     destino: dinheiro
     estado: existente
     como: O hábito "Parar de…" calcula a economia potencial (economia) só na tela do hábito; não lança nada em Dinheiro.
+    falha: cálculo na tela, sem gravação
+    offline: cálculo na tela, sem gravação
+    desfazer: cálculo na tela, sem gravação
+    verificacao: {como: lido, gatilho: nao-verificado, falha: nao-se-aplica, offline: nao-se-aplica, desfazer: nao-se-aplica}
     simbolos: [src/dados/regras/habitos/parar.ts#economia]
     invariante: economia potencial não é depósito real
     problemas: [IA-057]
@@ -220,6 +265,7 @@ integracoes:
     destino: transversal
     estado: existente
     como: Blocos e atalhos ligados por pessoa (set_tela, telaDe, ligadoNa) e as partes desligadas em O que você usa (perfil.ocultos).
+    verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
     simbolos: [src/dados/regras/telas.ts#telaDe, src/dados/regras/telas.ts#ligadoNa, src/dados/telas.ts#useTela, src/dados/perfil.ts#usePerfil.ocultar]
     invariante: esconder não altera dado nem conclusão
     problemas: [IA-019, IA-033, IA-075]
@@ -229,6 +275,7 @@ integracoes:
     destino: transversal
     estado: existente
     como: PERMISSOES por morador (dependente) no app e my_perm nas regras de linha (RLS) do banco.
+    verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
     simbolos: [src/dados/regras/acesso.ts#PERMISSOES, src/dados/regras/acesso.ts#permDe, src/dados/pontos.ts#usePode]
     invariante: o servidor autoriza por titular, papel, casa e finalidade
     problemas: [IA-020, IA-036, IA-050, IA-061, IA-077, IA-086]
@@ -238,6 +285,7 @@ integracoes:
     destino: transversal
     estado: existente
     como: PLAN_LIMITS e useTravas no app; a assinatura vem do RevenueCat (user_plans).
+    verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
     simbolos: [src/dados/regras/planos.ts#PLAN_LIMITS, src/dados/regras/planos.ts#limite, src/components/eu/Plus.tsx#useTravas, src/dados/loja.ts#lojaComprar]
     invariante: rebaixar conserva os dados; limites coerentes e no servidor
     problemas: [IA-003, IA-004, IA-071, IA-076]
@@ -247,6 +295,10 @@ integracoes:
     destino: transversal
     estado: existente
     como: gravarLinha e chamarFuncao (fila.ts) mudam a tela na hora, guardam no aparelho e enviam em ordem; RPC_TABELAS diz o que reler.
+    falha: login vencido para a fila até entrar de novo; recusa sai da fila e avisa; 409 em inserção conta como feito
+    offline: guarda no aparelho por conta e envia em ordem; espera crescente a cada falha; a volta da internet envia
+    desfazer: antes do envio, tira da fila; depois, manda o contrário
+    verificacao: {como: lido, gatilho: nao-verificado, falha: lido, offline: lido, desfazer: lido}
     simbolos: [src/dados/fila.ts#gravarLinha, src/dados/fila.ts#chamarFuncao, src/dados/fila.ts#enviar, src/dados/fila-regras.ts#juntar, src/dados/regras/leitura.ts#RPC_TABELAS]
     invariante: persistência durável, idempotência, transação e estado visível
     problemas: [IA-078, IA-079, IA-080, IA-081, IA-082, IA-083, IA-084, IA-085]
@@ -256,6 +308,7 @@ integracoes:
     destino: transversal
     estado: existente
     como: Os avisos saem do banco (crons casa-lembretes-5min, homya-avisos-1min e os resumos) pela função push; o app registra o aparelho (avisosNoAparelho) e as preferências (usePrefsAvisos).
+    verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
     simbolos: [src/dados/avisos.ts#avisosNoAparelho, src/dados/avisos.ts#useAvisos, src/dados/equipe.ts#usePrefsAvisos, src/dados/regras/avisos.ts#destinoDoAviso]
     invariante: evento único, cancelamento, horário, conteúdo privado
     problemas: [IA-034, IA-048, IA-056]
@@ -265,6 +318,7 @@ integracoes:
     destino: transversal
     estado: existente
     como: Baixar meus dados (meusDados) no Seu perfil; a importação do PWA foi pela função importar-pwa.
+    verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
     simbolos: [src/dados/regras/exportar.ts#meusDados, src/components/eu/Conta.tsx#useBaixarDados]
     invariante: todos os dados autorizados, esquema e IDs, prévia e sem duplicar
     problemas: [IA-068, IA-082]
@@ -274,6 +328,7 @@ integracoes:
     destino: plus
     estado: existente
     como: As moedas são contadas de madrugada no banco (coin_award, cron homya-moedas) e trocadas por coin_redeem; desligadas por MOEDAS_LIGADAS até a decisão de lançar.
+    verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
     simbolos: [src/dados/moedas.ts#MOEDAS_LIGADAS, src/dados/moedas.ts#useMoedas, src/dados/regras/moedas.ts#REGRAS_DAS_MOEDAS]
     invariante: registro próprio (ledger), custo e consentimento, não premiar saúde
     problemas: [IA-070, IA-071, IA-072, IA-073, IA-074, IA-075, IA-076]
@@ -285,6 +340,7 @@ integracoes:
     destino: transversal
     estado: existente
     como: O texto é separado e classificado (adivinhar) em compra, conta, gasto, compromisso, abastecimento, tarefa ou anotação, e cada parte grava no módulo dela, com Desfazer.
+    verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
     simbolos: [src/dados/regras/anotar.ts#separar, src/dados/regras/anotar.ts#adivinhar, src/dados/regras/anotar.ts#deUmaVez, src/dados/regras/anotar.ts#semRepetir]
   - id: I34
     nome: Hoje junta o dia de todos os módulos
@@ -292,6 +348,7 @@ integracoes:
     destino: transversal
     estado: existente
     como: montarHoje e linhaDoHoje juntam tarefas, contas, hábitos, refeições, remédios, compromissos, carro, filmes, etapas de projeto e a rotina numa linha do tempo; só o que é seu (forMe).
+    verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
     simbolos: [src/dados/regras/hoje.ts#montarHoje, src/dados/regras/linhaDoTempo.ts#linhaDoHoje, src/dados/regras/hoje-mais.ts#habitosNoHoje, src/dados/regras/hoje-mais.ts#refeicoesNoHoje, src/dados/regras/resumo-hoje.ts#cartoesDoResumo]
   - id: I35
     nome: Bolsos separam Dinheiro e Compras por dono
@@ -299,6 +356,7 @@ integracoes:
     destino: compras
     estado: existente
     como: Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo.
+    verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
     simbolos: [src/dados/regras/dinheiro.ts#bolsoDe, src/dados/regras/dinheiro.ts#dadosDoBolso, src/components/dinheiro/Bolso.tsx#useFiltroDeBolso, src/dados/bolsos.ts#useBolsos]
   - id: I36
     nome: Cômodos da casa ligam tarefas e faxina
@@ -306,6 +364,7 @@ integracoes:
     destino: tarefas
     estado: existente
     como: A tarefa diz o cômodo (comodosDaTarefa); a página do cômodo mostra o que está em dia e o mais esquecido; o Dia da faxina cria os passos por cômodo.
+    verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
     simbolos: [src/dados/regras/casa.ts#comodosDaTarefa, src/dados/regras/comodo.ts#maisEsquecido, src/dados/regras/tarefas.ts#passosDosComodos, src/components/casa/Janelas.tsx#JanelaFaxina]
   - id: I37
     nome: Rotina mostra conteúdo de outros módulos nos blocos
@@ -313,6 +372,7 @@ integracoes:
     destino: transversal
     estado: existente
     como: Um bloco da rotina pode mostrar tarefas, hábito, refeições ou estudo (conteudoDaLiga).
+    verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
     simbolos: [src/dados/regras/rotinaLigas.ts#conteudoDaLiga, src/dados/regras/rotinaLigas.ts#planoDoBloco]
   - id: I38
     nome: Widgets leem Hoje, hábito, Compras e Dinheiro
@@ -320,6 +380,7 @@ integracoes:
     destino: transversal
     estado: existente
     como: Uma foto pelas mesmas regras da aba (fotoHoje, fotoCompras, fotoDinheiro) vai para o widget; valores de dinheiro escondidos por padrão.
+    verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
     simbolos: [src/widgets/fotos.ts#fotoHoje, src/widgets/fotos.ts#fotoCompras, src/widgets/fotos.ts#fotoDinheiro, src/widgets/preferencia.ts#useValoresNoWidget]
     validacao: precisa de build novo das lojas para testar no aparelho
   - id: I39
@@ -328,6 +389,7 @@ integracoes:
     destino: dinheiro
     estado: existente
     como: gastoReal calcula só a parte das compras que a dieta usa no período; mostrado na dieta, não lançado de novo em Dinheiro.
+    verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
     simbolos: [src/dados/regras/habitos/dieta.ts#gastoReal, src/dados/regras/habitos/dieta.ts#verbaNoPeriodo]
   - id: I40
     nome: Filmes buscam no TMDB
@@ -335,6 +397,7 @@ integracoes:
     destino: operacao
     estado: existente
     como: A busca de filmes e séries chama a função filmes no banco (Edge Function), que fala com o TMDB.
+    verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
     simbolos: [src/dados/filmes.ts#useFilmes]
   - id: I41
     nome: Nota fiscal busca a Sefaz
@@ -342,6 +405,9 @@ integracoes:
     destino: operacao
     estado: existente
     como: No celular, a página da nota é lida direto (notaPeloCelular); a função nfce do banco é o apoio. Na web, só o total.
+    falha: 'Sefaz recusou ou página sem itens: devolve nada (10 s no total)'
+    offline: sem internet, devolve nada e a nota fica só pelo total
+    verificacao: {como: lido, gatilho: nao-verificado, falha: lido, offline: lido, desfazer: nao-verificado}
     simbolos: [src/dados/regras/paginaDaNota.ts#notaPeloCelular, src/dados/regras/paginaDaNota.ts#paginaBloqueada, src/components/compras/NotaFiscal.tsx#JanelaNota]
   - id: I42
     nome: Agenda da casa no calendário do celular (.ics)
@@ -349,6 +415,7 @@ integracoes:
     destino: plataforma
     estado: existente
     como: A função agenda do banco serve um link .ics com os compromissos da casa; a pessoa assina no calendário.
+    verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
     simbolos: [src/dados/compromissos.ts#useCompromissos]
   - id: I43
     nome: Concluir tarefa pede avaliação na loja
@@ -356,4 +423,5 @@ integracoes:
     destino: perfil
     estado: existente
     como: tarefaFeita conta as conclusões e, pelas regras de avaliar.ts, pede a janela de estrelas do sistema.
+    verificacao: {como: lido, gatilho: nao-verificado, falha: nao-verificado, offline: nao-verificado, desfazer: nao-verificado}
     simbolos: [src/dados/avaliar.ts#tarefaFeita, src/dados/regras/avaliar.ts#podePedirAvaliacao]

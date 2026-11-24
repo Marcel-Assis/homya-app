@@ -9,19 +9,23 @@ funcionalidades:
     onde: aba Casa (/casa)
     arquivos: ["src/app/(abas)/casa.tsx"]
     simbolos: ["src/app/(abas)/casa.tsx#Casa", src/components/casa/ResumoDaCasa.tsx#ResumoDaCasa, src/components/casa/AtalhosDaCasa.tsx#AtalhosDaCasa, src/dados/casa.ts#useCasa]
+    regras_estado: nos-filhos
     estado: implementada
   - id: casa.montar
     nome: Montar a casa
     simbolos: [src/components/casa/MontarCasa.tsx#MontarCasa, src/dados/regras/montarCasa.ts#ETAPAS_DA_CASA, src/dados/regras/montarCasa.ts#tarefasDaCasa]
+    regras_estado: nao-verificado
     estado: implementada
   - id: casa.editar
     nome: Editar casa (nome, emoji, título, moldura)
     simbolos: [src/components/casa/EditarCasa.tsx#JanelaEditarCasa, src/dados/editarCasa.ts#useSalvarCasa, src/dados/regras/editarCasa.ts#mudancasDaCasa]
+    regras_estado: nao-verificado
     estado: implementada
   - id: casa.convidar
     nome: Convidar para a casa
     aliases: [convite, link de convite]
     simbolos: [src/components/casa/ConvidarAgora.tsx#JanelaConvidarAgora, src/dados/convite.ts#pedirConvite, src/dados/convite.ts#abrirConvite, src/dados/conviteLink.ts#useConviteDoLink, src/dados/regras/link.ts#conviteDoLink]
+    regras_estado: nao-verificado
     estado: implementada
   - id: casa.moradores
     nome: Quem mora e acesso do morador
@@ -29,6 +33,7 @@ funcionalidades:
     arquivos: ["src/app/(abas)/casa/moradores.tsx", "src/app/(abas)/casa/morador/[id].tsx"]
     simbolos: [src/components/casa/Moradores.tsx#PaginaMoradores, src/components/casa/Morador.tsx#PaginaMorador, src/dados/morador.ts#useMudarAcesso, src/dados/regras/acesso.ts#PERMISSOES, src/dados/parado.ts#useParados]
     integracoes: [I27]
+    regras_estado: nao-verificado
     estado: implementada
   - id: casa.comodos
     nome: Cômodos
@@ -36,35 +41,42 @@ funcionalidades:
     arquivos: ["src/app/(abas)/comodo/[id].tsx"]
     simbolos: ["src/app/(abas)/comodo/[id].tsx#PaginaComodo", src/components/casa/Janelas.tsx#JanelaComodo, src/dados/regras/comodo.ts#maisEsquecido, src/dados/regras/casa.ts#resumoDoComodo, src/dados/casa.ts#useCasa.salvarComodos]
     integracoes: [I36]
+    regras_estado: nao-verificado
     estado: implementada
   - id: casa.faxina
     nome: Dia da faxina
     simbolos: [src/components/casa/Janelas.tsx#JanelaFaxina, src/dados/casa.ts#useCasa.marcarFaxina, src/dados/regras/casa.ts#horariosDaFaxina]
+    regras_estado: nao-verificado
     estado: implementada
   - id: casa.nacasa
     nome: Na casa (atividade)
     arquivos: ["src/app/(abas)/casa/atividade.tsx"]
     simbolos: [src/components/casa/NaCasa.tsx#PaginaNaCasa, src/components/casa/NaCasa.tsx#useEventosDaCasa]
+    regras_estado: nao-verificado
     estado: implementada
   - id: casa.mural
     nome: Mural e regras da casa
     arquivos: ["src/app/(abas)/casa/mural.tsx"]
     simbolos: [src/components/casa/Mural.tsx#PaginaMural, src/dados/pontos.ts#useMural, src/dados/pontos.ts#regrasDe]
+    regras_estado: nao-verificado
     estado: implementada
   - id: casa.quemfez
     nome: Quem fez o quê
     arquivos: ["src/app/(abas)/casa/quem-fez.tsx"]
     simbolos: [src/components/casa/QuemFez.tsx#PaginaQuemFez, src/dados/regras/pontos.ts#quemFez, src/dados/regras/casa.ts#equilibrio]
+    regras_estado: nao-verificado
     estado: implementada
   - id: casa.votos
     nome: Votação da casa
     descricao: Decisão que vale para a casa toda (tirar tarefa, mudar a meta) passa por maioria dos responsáveis.
     simbolos: [src/components/casa/Janelas.tsx#JanelaVoto, src/dados/casa.ts#useCasa.votar, src/dados/regras/casa.ts#votosNecessarios, src/dados/regras/casa.ts#podeProporTirar]
+    regras_estado: nao-verificado
     estado: implementada
   - id: casa.trocar
     nome: Minhas casas (trocar, criar, sair)
     arquivos: ["src/app/casas.tsx", "src/app/(abas)/eu/casas.tsx"]
     simbolos: ["src/app/casas.tsx#Casas", src/components/eu/Casas.tsx#MinhasCasas, src/dados/equipe.ts#sairDaCasa]
+    regras_estado: nao-verificado
     estado: implementada
 
   - id: gamificacao
@@ -76,6 +88,7 @@ funcionalidades:
     arquivos: ["src/app/(abas)/casa/pontos.tsx"]
     simbolos: [src/components/casa/Pontos.tsx#PaginaPontos, src/dados/pontos.ts#useJogo, src/dados/pontos.ts#useRanking, src/dados/regras/casa.ts#placar, src/components/casa/Janelas.tsx#JanelaMeta, src/dados/aprovar.ts#useAprovarPontos]
     integracoes: [I11]
+    regras_estado: nos-filhos
     estado: implementada
   - id: gamificacao.liga
     modulo: gamificacao
@@ -83,12 +96,14 @@ funcionalidades:
     descricao: A temporada é o mês; a liga sai da média por morador que pontuou e sobe na hora; no dia 1 todas voltam para o Bronze.
     arquivos: ["src/app/(abas)/casa/liga.tsx"]
     simbolos: [src/components/casa/Liga.tsx#PaginaDaLiga, src/components/casa/Escudo.tsx#Escudo, src/components/casa/ResultadoDaLiga.tsx#ResultadoDaLiga, src/dados/liga.ts#useResultadoDaLiga, src/dados/regras/ligas.ts#MARCAS, src/dados/regras/ligas.ts#rival]
+    regras_estado: nao-verificado
     estado: implementada
   - id: gamificacao.bordas
     modulo: gamificacao
     nome: Bordas, títulos e surpresa do dia
     arquivos: ["src/app/(abas)/eu/perfil/bordas.tsx", "src/app/(abas)/eu/perfil/titulo.tsx"]
     simbolos: [src/components/eu/Perfil.tsx#PaginaBordas, src/components/eu/Perfil.tsx#PaginaTitulo, src/components/bordas/Borda.tsx#ComBorda, src/dados/regras/perfil.ts#bordaLiberada, src/dados/premios.ts#usePremio, src/dados/regras/premios.ts#modoDoPremio]
+    regras_estado: nao-verificado
     estado: implementada
   - id: gamificacao.moedas
     modulo: gamificacao
@@ -100,12 +115,14 @@ funcionalidades:
     plano: Plus
     plataforma: celular (escondido na web)
     integracoes: [I32]
+    regras_estado: nao-verificado
     estado: escondida
   - id: gamificacao.beneficios
     modulo: gamificacao
     nome: Benefícios (catálogo das moedas, só admin)
     arquivos: ["src/app/(abas)/eu/beneficios.tsx"]
     simbolos: ["src/app/(abas)/eu/beneficios.tsx#Beneficios", src/components/eu/Beneficios.tsx#JanelaBeneficio, src/dados/beneficios.ts#useBeneficios, src/dados/regras/beneficios.ts#separarCodigos]
+    regras_estado: nao-verificado
     estado: implementada
 
   - id: notas
@@ -117,6 +134,7 @@ funcionalidades:
     arquivos: ["src/app/(abas)/notas.tsx", "src/app/(abas)/nota/[id].tsx", "src/app/(abas)/casa/notas.tsx", "src/app/(abas)/casa/nota/[id].tsx"]
     simbolos: [src/components/casa/Notas.tsx#PaginaNotas, src/components/casa/Notas.tsx#PaginaDaNota, src/dados/notas.ts#useNotas, src/dados/regras/notas.ts#notasVisiveis, src/dados/regras/notas.ts#notasDoHoje]
     integracoes: [I20]
+    regras_estado: nao-verificado
     estado: implementada
 
   - id: filmes
@@ -128,4 +146,5 @@ funcionalidades:
     arquivos: ["src/app/(abas)/casa/filmes.tsx", "src/app/(abas)/casa/filme/[id].tsx"]
     simbolos: [src/components/casa/Filmes.tsx#PaginaFilmes, src/components/casa/Filmes.tsx#PaginaDoFilme, src/dados/filmes.ts#useFilmes, src/dados/regras/filmes.ts#proximas, src/dados/regras/filmes.ts#media]
     integracoes: [I19, I40]
+    regras_estado: nao-verificado
     estado: implementada

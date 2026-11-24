@@ -27,6 +27,10 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 
 - **Personalizar (uma porta só)** (`personalizacao`): Toda seção termina com "Personalizar esta tela"; Seu perfil › Ajustes › Personalizar junta Aparência, cada tela e O que você usa.
 
+### Regras
+
+Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+
 ## Personalizações (12)
 
 | ID | Nome | Padrão | Guardado | Escopo | Entre aparelhos |

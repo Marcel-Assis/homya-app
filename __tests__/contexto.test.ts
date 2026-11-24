@@ -113,7 +113,7 @@ describe('docs:check acusa o que é novo e errado (testes negativos, numa cópia
       '  modulos: [compras]',
       '  relacionadas: [EVO-NAO-EXISTE-999]',
       '  fontes: ["main:docs/audit/FINDINGS.md#L999999 (x)"]',
-      '- id: EVO-M-001',
+      '- id: EVO-M-900',
       '  titulo: Manual certa',
       '  modulos: [compras]',
       '- id: XPTO-1',
@@ -121,6 +121,19 @@ describe('docs:check acusa o que é novo e errado (testes negativos, numa cópia
       '  modulos: [compras]',
       '',
     ].join('\n'));
+    /* 4. regras (revisão de 24/11, ponto 4): evidência inexistente, estado que promete mais do que tem, integração e revisão incoerentes */
+    const troca = (rel: string, de: string, para: string) => {
+      const p = path.join(tmp, rel), t = fs.readFileSync(p, 'utf8');
+      if (!t.includes(de)) throw new Error(`fixture: ${de} não está em ${rel}`);
+      fs.writeFileSync(p, t.replace(de, para));
+    };
+    troca('docs/product/catalogos/funcionalidades/compras.yaml', 'evidencia: src/dados/regras/compras.ts#secaoDe', 'evidencia: src/dados/regras/compras.ts#regraQueNaoExiste');
+    {
+      const p = path.join(tmp, 'docs/product/catalogos/funcionalidades/dinheiro.yaml'), t = fs.readFileSync(p, 'utf8'), i = t.indexOf('id: dinheiro.bolsos');
+      fs.writeFileSync(p, t.slice(0, i) + t.slice(i).replace('regras_estado: parcial', 'regras_estado: lido-no-codigo'));
+    }
+    troca('docs/product/catalogos/integracoes.yaml', 'falha: lido, offline: lido, desfazer: parcial}', 'falha: lido, offline: lido, desfazer: nao-verificado}');
+    troca('docs/evolution/importacao/revisao-sem-proposta.yaml', 'ids: [F-039, F-012, F-023]', 'ids: [F-999]');
     try {
       execFileSync(process.execPath, [path.join(tmp, 'scripts/contexto/checar-docs.js'), '--json'], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
     } catch (e) {
@@ -144,7 +157,13 @@ describe('docs:check acusa o que é novo e errado (testes negativos, numa cópia
     expect(tem('fonte', 'L999999') || tem('fonte', '999999')).toBe(true);
     expect(tem('id-sem-registro', 'EVO-ZZTESTE-001')).toBe(true);
     expect(tem('id-espaco', 'XPTO-1')).toBe(true);
-    expect(saida.erros.some(e => e.onde.includes('EVO-M-001'))).toBe(false);
+    expect(saida.erros.some(e => `${e.onde} ${e.msg}`.includes('EVO-M-900'))).toBe(false);
+  });
+  test('regra com evidência que não existe, "lido-no-codigo" sem evidência, integração incoerente e revisão com ID inexistente travam', () => {
+    expect(tem('simbolo', 'compras.ts#regraQueNaoExiste')).toBe(true);
+    expect(tem('regras', 'dinheiro.bolsos')).toBe(true);
+    expect(tem('verificacao', 'desfazer escrito, mas verificacao.desfazer = nao-verificado')).toBe(true);
+    expect(tem('revisao', 'F-999')).toBe(true);
   });
 });
 

@@ -22,6 +22,10 @@ Catálogo: [tarefas.yaml](../catalogos/funcionalidades/tarefas.yaml). Estado = o
 
 - **Projetos com etapas** (`projetos`): Algo grande em etapas (quadro, prazos, atividade, notas); as etapas de hoje vão para o Hoje. _Também: projeto, etapas, quadro, kanban, meta grande._
 
+### Regras
+
+Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+
 ## Integrações (2)
 
 | ID | De → para | Estado | Como |

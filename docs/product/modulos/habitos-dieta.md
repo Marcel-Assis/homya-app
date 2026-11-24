@@ -26,6 +26,22 @@ Catálogo: [habitos.yaml](../catalogos/funcionalidades/habitos.yaml). Estado = o
 
 - **Dieta** (`habitos.dieta`): Refeições e alimentos por dia em medidas caseiras, kcal e macros, quantidade e preço do período (das compras), verba, pôr na lista, troca mais barata. _Também: refeições, cardápio, calorias, alimentação._
 
+### Regras
+
+Estado das regras das 5 funcionalidades: 3 lido-no-codigo, 2 parcial (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+
+- As kcal de um alimento vêm do que a pessoa escreveu (por 100 g ou ml, ou por unidade), senão da base de alimentos ou da tabela; sem dado, não se sabe (null). (`habitos.dieta`; evidência: `src/dados/regras/habitos/dieta.ts#kcal`)
+- As sugestões trazem primeiro o que começa com o texto, depois o que tem uma palavra que começa com ele. (`habitos.dieta.alimentos`; evidência: `src/dados/regras/habitos/alimentos.ts#buscarAlimentos`)
+- A medida caseira só mostra como a pessoa mede; compra, kcal e preço continuam pelo peso (comentário de MEDIDAS; corpo não lido). (`habitos.dieta.alimentos`; sem evidência)
+- A lista do período junta cada alimento uma vez (o frango do almoço e o do jantar somam), do que custa mais para o que custa menos. (`habitos.dieta.custo`; evidência: `src/dados/regras/habitos/dieta.ts#listaDaDieta`)
+- O preço do alimento é o do pacote que a pessoa escreveu, senão o antigo escrito, senão o da última compra. (`habitos.dieta.custo`; evidência: `src/dados/regras/habitos/dieta.ts#precoDoAlimento`)
+- A verba vale no período dela; nos outros períodos, a parte proporcional. (`habitos.dieta.custo`; evidência: `src/dados/regras/habitos/dieta.ts#verbaNoPeriodo`)
+- O gasto real conta, de cada compra do alimento, só a parte que a dieta come no período (por dia × dias × pessoas), pelo preço daquela compra, e só desde o dia em que a dieta nasceu. (`habitos.dieta.custo`; evidência: `src/dados/regras/habitos/dieta.ts#gastoReal`)
+- O que resta no dia é a meta menos o que comeu mais o que gastou; sem meta de kcal, não há balanço. (`habitos.dieta.energia`; evidência: `src/dados/regras/habitos/energia.ts#balancoDoDia`)
+- O gasto do treino, da corrida e da luta é o escrito no registro; sem ele, estimado pelo peso da pessoa; sem peso, só o escrito conta. Só os hábitos da própria pessoa entram. (`habitos.dieta.energia`; evidência: `src/dados/regras/habitos/energia.ts#gastoDoDia`)
+- As refeições com horário que faltam hoje entram no Hoje na ordem das horas; as sem horário ficam na linha da dieta. (`habitos.dieta.refeicoes`; evidência: `src/dados/regras/hoje-mais.ts#refeicoesNoHoje`)
+- Um registro por dia guarda as refeições feitas (comentário de registroDoDia; corpo não lido). (`habitos.dieta.refeicoes`; sem evidência)
+
 ## Personalizações (1)
 
 | ID | Nome | Padrão | Guardado | Escopo | Entre aparelhos |

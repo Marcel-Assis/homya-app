@@ -18,6 +18,10 @@ Catálogo: [habitos.yaml](../catalogos/funcionalidades/habitos.yaml). Estado = o
 |---|---|---|---|---|
 | `habitos.corrida` | Corrida | — | implementada | todos |
 
+### Regras
+
+Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+
 ## Código (3 arquivos, 289 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).

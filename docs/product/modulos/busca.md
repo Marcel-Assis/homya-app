@@ -23,6 +23,10 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 
 - **Criar (o +) e Anotar** (`busca`): O + abre o Criar com as 4 opções da seção, Sugeridas para você e Mais opções; o Anotar separa texto em itens de vários módulos. _Também: criar, botão mais, anotar, busca._
 
+### Regras
+
+Estado das regras das 2 funcionalidades: 1 nos-filhos, 1 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+
 ## Integrações (1)
 
 | ID | De → para | Estado | Como |

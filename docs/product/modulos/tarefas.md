@@ -35,6 +35,10 @@ Catálogo: [tarefas.yaml](../catalogos/funcionalidades/tarefas.yaml). Estado = o
 - **Passos e tarefas dentro de tarefas** (`tarefas.passos`): Subtarefas marcáveis; a tarefa mãe com horário e as de dentro nos dias delas.
 - **Tarefa que se repete** (`tarefas.repetir`): Diária, semanal (dias), a cada N dias, mensal; a vez gira entre moradores; o próximo dia sai da regra.
 
+### Regras
+
+Estado das regras das 10 funcionalidades: 1 nos-filhos, 9 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+
 ## Integrações (9)
 
 | ID | De → para | Estado | Como |

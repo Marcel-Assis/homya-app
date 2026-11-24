@@ -23,6 +23,18 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 
 - **Funciona sem internet (fila e leitura por partes)** (`sync`): Toda gravação passa pela fila (a tela muda na hora); a leitura relê só as partes que mudaram; o selo avisa sem internet ou sessão vencida. _Também: offline, sincronização, fila, sem internet._
 
+### Regras
+
+Estado das regras das 2 funcionalidades: 2 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+
+- Toda gravação entra numa fila guardada no aparelho por conta e é enviada em ordem; toques seguidos se juntam num envio (600 ms). (`sync`; evidência: `src/dados/fila.ts#gravarLinha`)
+- Sem rede, a fila espera mais a cada falha e tenta de novo sozinha; a volta da internet também envia. (`sync`; evidência: `src/dados/fila.ts#enviar`)
+- Inserção que o banco diz já existir (409) conta como feita (a resposta da tentativa anterior se perdeu). (`sync`; evidência: `src/dados/fila.ts#enviar`)
+- Login vencido para a fila até a pessoa entrar de novo; gravação recusada sai da fila e a pessoa é avisada. (`sync`; evidência: `src/dados/fila.ts#enviar`)
+- Desfazer antes de enviar tira a operação da fila (o banco nunca soube); depois, quem desfaz manda o contrário. (`sync`; evidência: `src/dados/fila.ts#tirarDaFila`)
+- Na volta ao app, a leitura relê só as partes cujos contadores mudaram, mais o perfil e as tabelas sem contador; sem base para comparar, relê tudo. (`sync`; evidência: `src/dados/regras/leitura.ts#partesQueMudaram`)
+- Só na web, recarrega na versão nova no endereço da tela aberta; sozinho, respeita um intervalo mínimo; o toque em "Atualizar" recarrega sempre. (`sync.versao`; evidência: `src/dados/versaoNova.ts#recarregarNaVersaoNova`)
+
 ## Integrações (1)
 
 | ID | De → para | Estado | Como |

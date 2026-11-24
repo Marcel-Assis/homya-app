@@ -22,6 +22,10 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 
 - **Sino e avisos (push)** (`notificacoes`): O sino (Para você, Novo no Homya), as bolinhas das abas, o que avisar e o silêncio; push pelo Expo no celular e web push. _Também: notificação, push, lembrete, sino._
 
+### Regras
+
+Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+
 ## Personalizações (3)
 
 | ID | Nome | Padrão | Guardado | Escopo | Entre aparelhos |

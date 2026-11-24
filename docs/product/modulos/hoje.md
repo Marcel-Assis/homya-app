@@ -43,6 +43,10 @@ Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml). Estado = o que e
 - **Capa Próxima** (`hoje.proxima`): A próxima coisa do dia, a hora e quanto falta, o Feito ali mesmo, o que vem depois e a barra do dia; à noite, a Hora de dormir.
 - **Resumo do Hoje** (`hoje.resumo`): Um cartão por seção com o que espera a pessoa ali hoje; Personalizar escolhe quais, a ordem e se fica no alto ou no fim.
 
+### Regras
+
+Estado das regras das 8 funcionalidades: 1 nos-filhos, 7 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+
 ## Personalizações (3)
 
 | ID | Nome | Padrão | Guardado | Escopo | Entre aparelhos |

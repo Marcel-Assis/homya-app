@@ -27,8 +27,10 @@ Catálogo: [tarefas.yaml](../catalogos/funcionalidades/tarefas.yaml). Estado = o
 
 ### Regras
 
-- Não gasta o limite de tarefas que se repetem. (`remedios`)
-- v179: chave rem em tasks_opts_ok (aplicada 16/11). (`remedios`)
+Estado das regras das 2 funcionalidades: 2 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+
+- Não gasta o limite de tarefas que se repetem. (`remedios`; sem evidência)
+- v179: chave rem em tasks_opts_ok (aplicada 16/11). (`remedios`; sem evidência)
 
 ## Integrações (2)
 

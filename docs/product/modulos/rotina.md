@@ -31,7 +31,9 @@ Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml). Estado = o que e
 
 ### Regras
 
-- A rotina mora num goals de kind rotina (Só eu, cfg até 16 KB, v178) e fica fora das listas de hábitos (FORA). (`rotina`)
+Estado das regras das 6 funcionalidades: 6 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+
+- A rotina mora num goals de kind rotina (Só eu, cfg até 16 KB, v178) e fica fora das listas de hábitos (FORA). (`rotina`; sem evidência)
 
 ## Personalizações (2)
 

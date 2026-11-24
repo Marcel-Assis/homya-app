@@ -18,6 +18,15 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 |---|---|---|---|---|
 | `auth` | Entrar (e-mail e senha, Google, Apple, captcha) | — | parcial ("Esqueci a senha" não tem tela de nova senha (F-002, confirmado em parte pelo Codex). Goo…) | todos |
 
+### Regras
+
+Estado das regras das 1 funcionalidades: 1 parcial (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+
+- Erro de login vira frase da pessoa (sem internet, muitas tentativas) e sugere criar conta ou entrar conforme o erro. (`auth`; evidência: `src/dados/entrar.ts#entrarComSenha`)
+- Com a confirmação de e-mail ligada, cadastro sem identidade quer dizer que o e-mail já existe e manda para Entrar. (`auth`; evidência: `src/dados/entrar.ts#entrarComSenha`)
+- Sair é só deste aparelho (signOut local). (`auth`; evidência: `src/dados/sessao.tsx#SessaoProvider`)
+- Google e Apple no app instalado dependem de clientes e build novos (memória do projeto; não verificado no aparelho). (`auth`; sem evidência)
+
 ## Código (7 arquivos, 719 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).

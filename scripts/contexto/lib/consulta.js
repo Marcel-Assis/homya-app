@@ -102,7 +102,7 @@ function resolver(consulta) {
   const qt = termos(q);
   if (!qt.length) return [];
   for (const f of b.funcs) {
-    const p = pontua(qt, [[f.nome, 5], [f.aliases, 6], [f.id.replace(/[._]/g, ' '), 4], [f.descricao, 2], [f.onde, 1], [f.regras, 1]]);
+    const p = pontua(qt, [[f.nome, 5], [f.aliases, 6], [f.id.replace(/[._]/g, ' '), 4], [f.descricao, 2], [f.onde, 1], [(f.regras || []).map(r => B.textoRegra(r, false)), 1]]);
     if (p > 0) ac('funcionalidade', f, p, 'texto');
   }
   for (const m of b.mods) {

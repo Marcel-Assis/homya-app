@@ -22,6 +22,10 @@ Catálogo: [tarefas.yaml](../catalogos/funcionalidades/tarefas.yaml). Estado = o
 
 - **Agenda (compromissos)** (`agenda`): Compromissos da família (não se concluem nem dão pontos) no Hoje, na Semana e no Mês; o calendário do celular assina o .ics da casa. _Também: compromisso, evento, calendário, consulta._
 
+### Regras
+
+Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+
 ## Integrações (1)
 
 | ID | De → para | Estado | Como |

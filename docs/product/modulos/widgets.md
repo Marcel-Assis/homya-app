@@ -22,6 +22,10 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 |---|---|---|---|---|
 | `widgets` | Widgets da tela inicial | — | implementada (não testado no aparelho (memória do projeto)) | celular (build novo das lojas) |
 
+### Regras
+
+Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+
 ## Personalizações (1)
 
 | ID | Nome | Padrão | Guardado | Escopo | Entre aparelhos |

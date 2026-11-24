@@ -10,21 +10,21 @@ Palavras que levam aqui: script, ferramenta, índice, contexto, build. Consulta 
 _Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das regras, o que costuma dar errado, o que a pessoa espera._
 <!-- /manual -->
 
-## Código (15 arquivos, 2157 linhas)
+## Código (15 arquivos, 2274 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `scripts/contexto/contexto.js` | 296 |  |  |
-| `scripts/contexto/checar-docs.js` | 263 |  |  |
+| `scripts/contexto/checar-docs.js` | 310 |  |  |
+| `scripts/contexto/contexto.js` | 302 |  |  |
+| `scripts/contexto/gerar-docs.js` | 291 |  |  |
 | `scripts/contexto/lib/analisar.js` | 249 | Lê um arquivo TypeScript/JavaScript pelo AST do compilador e devolve o que o índice guarda: |  |
 | `scripts/contexto/lib/indice.js` | 249 | Monta os índices do código a partir do AST (sem executar o app) e dos catálogos semânticos: |  |
-| `scripts/contexto/gerar-docs.js` | 234 |  |  |
 | `scripts/contexto/lib/consulta.js` | 227 | O motor das consultas (npm run context e npm run impact): |  |
 | `scripts/contexto/impacto.js` | 191 |  |  |
 | `scripts/contexto/medir-contexto.js` | 110 | Medição de contexto (docs/product/medicao-contexto.md): |  |
-| `scripts/contexto/lib/base.js` | 94 | Peças comuns das ferramentas de contexto: |  |
+| `scripts/contexto/lib/base.js` | 101 | Peças comuns das ferramentas de contexto: |  |
 | `scripts/contexto/diagnostico.js` | 73 | Os números do diagnóstico da arquitetura (docs/product/arquitetura/diagnostico.md): |  |
 | `plugins/widgets-abrem-o-app.js` | 47 | O toque no widget do Android abre o Homya no lugar certo (no iPhone, o widgetURL já faz isso). |  |
 | `scripts/sourcemaps-sentry.js` | 37 | Depois do expo export da web (npm run build:web, o comando do Workers Builds): |  |

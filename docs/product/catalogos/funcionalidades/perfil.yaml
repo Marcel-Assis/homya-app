@@ -9,21 +9,25 @@ funcionalidades:
     onde: foto no alto (/voce)
     arquivos: ["src/app/(abas)/voce.tsx", "src/app/(abas)/eu/perfil/index.tsx"]
     simbolos: ["src/app/(abas)/voce.tsx#SeuPerfil", src/components/VoceTopo.tsx#VoceTopo, src/components/eu/Perfil.tsx#PaginaPerfil, src/components/eu/Perfil.tsx#JanelaEditarPerfil, src/dados/foto.ts#useTrocarFoto]
+    regras_estado: nos-filhos
     estado: implementada
   - id: perfil.ajustes
     nome: Ajustes
     arquivos: ["src/app/(abas)/eu/ajustes/index.tsx"]
     simbolos: [src/components/eu/Ajustes.tsx#Ajustes]
+    regras_estado: nao-verificado
     estado: implementada
   - id: perfil.pausa
     nome: Pausar por uns dias (férias)
     arquivos: ["src/app/(abas)/eu/ajustes/pausa.tsx"]
     simbolos: [src/components/eu/Ajustes.tsx#PausarDias, src/dados/perfil.ts#usePerfil.pausarDias, src/dados/regras/pontos.ts#novaPausa]
+    regras_estado: nao-verificado
     estado: implementada
   - id: perfil.ajuda
     nome: Ajuda, Novidades e Fale com a gente
     arquivos: ["src/app/(abas)/eu/ajuda.tsx", "src/app/(abas)/eu/novidades.tsx", "src/app/(abas)/eu/mensagens.tsx"]
     simbolos: [src/components/eu/Ajuda.tsx#Ajuda, src/components/eu/Ajuda.tsx#Novidades, src/components/eu/Ajuda.tsx#Mensagens, src/components/eu/Ajuda.tsx#JanelaFale, src/components/eu/Suporte.tsx#JanelaSuporte, src/dados/regras/ajuda.ts#FAQ, src/dados/regras/ajuda.ts#NOVIDADES]
+    regras_estado: nao-verificado
     estado: implementada
   - id: perfil.conta
     modulo: privacidade
@@ -31,17 +35,25 @@ funcionalidades:
     aliases: [lgpd, exportar dados, excluir conta, apagar conta]
     simbolos: [src/components/eu/Conta.tsx#JanelaSenha, src/components/eu/Conta.tsx#JanelaExcluir, src/components/eu/Conta.tsx#useBaixarDados, src/dados/conta.ts#excluirCadastro, src/dados/regras/exportar.ts#meusDados, src/components/eu/Conta.tsx#abrirPrivacidade]
     integracoes: [I31]
+    regras:
+    - regra: 'Excluir o cadastro precisa de internet (não entra na fila): a função account tira a pessoa de todas as casas, apaga a casa onde só tem ela, os avisos do aparelho e o login; depois sai só deste aparelho.'
+      evidencia: src/dados/conta.ts#excluirCadastro
+    - regra: Baixar meus dados traz o cadastro, as casas, as tarefas, as compras, as contas, os gastos e os hábitos; o "só eu" de outra pessoa nunca entra.
+      evidencia: src/dados/regras/exportar.ts#meusDados
+    regras_estado: lido-no-codigo
     estado: implementada
   - id: perfil.avaliar
     nome: Pedir avaliação nas lojas
     simbolos: [src/dados/avaliar.ts#tarefaFeita, src/dados/regras/avaliar.ts#podePedirAvaliacao]
     plataforma: celular
     integracoes: [I43]
+    regras_estado: nao-verificado
     estado: implementada
   - id: perfil.admin
     nome: Só para o admin (chaves de teste e painel)
     simbolos: [src/dados/chavesDoAdmin.ts#useLiberarTudo, src/dados/chavesDoAdmin.ts#useTesteDeAnuncios, src/dados/beneficios.ts#useAdminDoApp, src/components/eu/Conta.tsx#abrirPainel]
     arquivos: [public/admin.html]
+    regras_estado: nao-verificado
     estado: implementada
 
   - id: plus
@@ -54,12 +66,26 @@ funcionalidades:
     simbolos: [src/components/eu/Planos.tsx#Planos, src/components/eu/Planos.tsx#JanelaPlanos, src/dados/loja.ts#lojaComprar, src/dados/loja.ts#lojaRestaurar, src/dados/regras/planos.ts#planoNoAparelho, src/dados/regras/loja.ts#PACOTE_RC]
     plataforma: "celular com flags.planos; web: Plus para todos"
     integracoes: [I28]
+    regras:
+    - regra: Na web, o Plus fica escondido e liberado para todos (sem compra pelo navegador).
+      evidencia: src/dados/regras/planos.ts#planoNoAparelho
+    - regra: '"Restaurar compras" traz de volta a assinatura feita com a mesma conta da loja.'
+      evidencia: src/dados/loja.ts#lojaRestaurar
+    regras_estado: lido-no-codigo
     estado: escondida
   - id: plus.limites
     modulo: plus
     nome: Limites do Grátis e travas do Plus
     descricao: 30 tarefas por fazer, 60 gastos por mês, 3 contas e 3 tarefas que se repetem, 3 hábitos, 1 lista extra; gráficos borrados com convite.
     simbolos: [src/dados/regras/planos.ts#PLAN_LIMITS, src/dados/regras/planos.ts#fraseDoLimite, src/components/eu/Plus.tsx#useTravas, src/components/eu/Plus.tsx#PreviaPlus, src/components/eu/Plus.tsx#LinhaPlus, src/dados/perfil.ts#usePerfil.cheio]
+    regras:
+    - regra: Grátis, por pessoa - 30 tarefas por fazer, 60 gastos por mês, 3 contas e 3 tarefas que se repetem, 3 hábitos ativos, 1 lista além da do mercado e nenhum bolso extra; o Plus não tem limite.
+      evidencia: src/dados/regras/planos.ts#PLAN_LIMITS
+    - regra: O que passa do limite não se perde - a conta e a tarefa entram só no mês ou uma vez; a frase da janela diz isso.
+      evidencia: src/dados/regras/planos.ts#fraseDoLimite
+    - regra: Gráficos e análises ficam trancados no Grátis com os planos ligados, e o histórico começa alguns meses atrás.
+      evidencia: src/components/eu/Plus.tsx#useTravas
+    regras_estado: lido-no-codigo
     estado: implementada
   - id: plus.anuncios
     modulo: plus
@@ -67,12 +93,24 @@ funcionalidades:
     descricao: Um anúncio nativo no alto de seção e página; só no celular, no Grátis, com flags.anuncios, para responsável e depois de 7 dias; SDK ainda não entrou.
     simbolos: [src/components/Anuncio.tsx#AnuncioDaTela, src/components/AnuncioNativo.tsx#AnuncioNativo, src/dados/regras/anuncios.ts#mostraAnuncio, src/dados/regras/anuncios.ts#lugarDaRota, src/dados/anuncios.ts#SDK_DE_ANUNCIOS]
     plataforma: celular
+    regras:
+    - regra: Anúncio só no Grátis, com a chave do admin, só no celular, nunca para dependente nem nos 7 primeiros dias.
+      evidencia: src/dados/regras/anuncios.ts#mostraAnuncio
+    - regra: Nunca nas páginas de ajuste, do Plus, no Criar nem no Mercado; um por tela, no alto.
+      evidencia: src/dados/regras/anuncios.ts#lugarDaRota
+    regras_estado: lido-no-codigo
     estado: desligada
   - id: plus.video
     modulo: plus
     nome: Vídeo premiado (surpresa)
     simbolos: [src/dados/admob.ts#useVideoPremiado, src/dados/regras/premios.ts#VIDEOS_DA_SURPRESA]
     plataforma: celular
+    regras:
+    - regra: No Grátis, a surpresa do dia abre com 3 vídeos; uma por dia; no Plus, a barra enche com o uso do app. O vídeo nunca dá pontos.
+      evidencia: src/dados/regras/premios.ts#fraseDaSurpresaDoVideo
+    - regra: O vídeo só conta se a pessoa viu até o fim; anúncio sem personalização.
+      evidencia: src/dados/admob.ts#useVideoPremiado
+    regras_estado: lido-no-codigo
     estado: desligada
 
   - id: personalizacao
@@ -81,49 +119,58 @@ funcionalidades:
     descricao: Toda seção termina com "Personalizar esta tela"; Seu perfil › Ajustes › Personalizar junta Aparência, cada tela e O que você usa.
     arquivos: ["src/app/(abas)/eu/personalizar/index.tsx", "src/app/(abas)/eu/personalizar/[secao].tsx"]
     simbolos: [src/components/comum/Personalizar.tsx#SECOES_PERSONALIZAR, src/components/comum/Personalizar.tsx#PersonalizarTela, "src/app/(abas)/eu/personalizar/[secao].tsx#Conteudo"]
+    regras_estado: nos-filhos
     estado: implementada
   - id: personalizacao.aparencia
     modulo: personalizacao
     nome: Aparência (tema, cor de destaque, ícone do app)
     arquivos: ["src/app/(abas)/eu/aparencia.tsx"]
     simbolos: [src/components/eu/Ajustes.tsx#Aparencia, src/components/EscolherPaleta.tsx#EscolherPaleta, src/components/eu/IconeDoApp.tsx#IconeDoApp, src/dados/icone.ts#trocarIcone]
+    regras_estado: nao-verificado
     estado: implementada
   - id: personalizacao.atalhos
     modulo: personalizacao
     nome: Atalhos editáveis das seções
     simbolos: [src/components/comum/AtalhosEditaveis.tsx#AtalhosEditaveis, src/components/comum/AtalhosEditaveis.tsx#EscolherAtalhosDaSecao, src/dados/regras/atalhos.ts#ATALHOS_DO_PESSOAL, src/dados/regras/atalhos.ts#ATALHOS_DO_DINHEIRO, src/dados/regras/atalhosDaCasa.ts#ATALHOS_DA_CASA]
+    regras_estado: nao-verificado
     estado: implementada
   - id: personalizacao.blocos
     modulo: personalizacao
     nome: Blocos de cada tela (Hoje, Compras)
     simbolos: [src/dados/regras/telas.ts#BLOCOS_HOJE, src/dados/regras/telas.ts#BLOCOS_COMPRAS, src/dados/telas.ts#useTela, src/components/comum/Personalizar.tsx#EscolherCompras]
+    regras_estado: nao-verificado
     estado: implementada
   - id: personalizacao.partes
     modulo: personalizacao
     nome: O que você usa (partes ligadas) e o que o Homya mostra primeiro
     simbolos: [src/dados/perfil.ts#usePerfil.ocultar, src/dados/telas.ts#useFocoEu]
     integracoes: [I26]
+    regras_estado: nao-verificado
     estado: implementada
   - id: personalizacao.ordem
     modulo: personalizacao
     nome: Ordenar (arrastar)
     simbolos: [src/dados/ordem.ts#useOrdem, src/dados/regras/ordem.ts#ordenar]
+    regras_estado: nao-verificado
     estado: implementada
 
   - id: onboarding
     modulo: onboarding
     nome: Boas-vindas e nova casa
     simbolos: [src/components/eu/BoasVindas.tsx#BoasVindas, src/components/eu/NovaCasa.tsx#NovaCasa, src/dados/regras/boasvindas.ts#METAS, src/dados/boasvindas.ts#comecarCasa]
+    regras_estado: nos-filhos
     estado: implementada
   - id: onboarding.previas
     modulo: onboarding
     nome: Como funciona (prévia de cada seção)
     simbolos: [src/components/previas/Previas.tsx#PREVIAS, src/components/previas/Previas.tsx#useComoFunciona, src/components/previas/Previas.tsx#PreviaDaSecao]
+    regras_estado: nao-verificado
     estado: implementada
   - id: onboarding.dicas
     modulo: onboarding
     nome: Dicas de uma vez
     simbolos: [src/dados/dicas.ts#useDicas, src/dados/regras/dicas.ts#mostraDica]
+    regras_estado: nao-verificado
     estado: implementada
 
   - id: notificacoes
@@ -134,6 +181,7 @@ funcionalidades:
     arquivos: ["src/app/(abas)/eu/ajustes/avisos.tsx"]
     simbolos: [src/components/Sino.tsx#Sino, src/components/Sino.tsx#SinoProvider, src/components/eu/Ajustes.tsx#OQueAvisar, src/dados/avisos.ts#useAvisos, src/dados/bolinhas.ts#useBolinhas, src/dados/equipe.ts#usePrefsAvisos]
     integracoes: [I30]
+    regras_estado: nao-verificado
     estado: implementada
 
   - id: auth
@@ -143,6 +191,15 @@ funcionalidades:
     arquivos: ["src/app/entrar.tsx"]
     simbolos: ["src/app/entrar.tsx#Entrar", src/dados/entrar.ts#entrarComSenha, src/dados/entrar.ts#entrarComGoogle, src/dados/entrar.ts#entrarComApple, src/dados/entrar.ts#esqueciSenha, src/components/Captcha.tsx#Captcha, src/dados/sessao.tsx#SessaoProvider]
     problemas: [F-002, IA-002]
+    regras:
+    - regra: Erro de login vira frase da pessoa (sem internet, muitas tentativas) e sugere criar conta ou entrar conforme o erro.
+      evidencia: src/dados/entrar.ts#entrarComSenha
+    - regra: Com a confirmação de e-mail ligada, cadastro sem identidade quer dizer que o e-mail já existe e manda para Entrar.
+      evidencia: src/dados/entrar.ts#entrarComSenha
+    - regra: Sair é só deste aparelho (signOut local).
+      evidencia: src/dados/sessao.tsx#SessaoProvider
+    - Google e Apple no app instalado dependem de clientes e build novos (memória do projeto; não verificado no aparelho).
+    regras_estado: parcial
     estado: parcial
     validacao: '"Esqueci a senha" não tem tela de nova senha (F-002, confirmado em parte pelo Codex). Google no TestFlight pendente.'
 
@@ -153,11 +210,13 @@ funcionalidades:
     descricao: O + abre o Criar com as 4 opções da seção, Sugeridas para você e Mais opções; o Anotar separa texto em itens de vários módulos.
     simbolos: [src/components/CriarJanela.tsx#CriarProvider, src/components/Criar.tsx#JanelasDoCriar, src/dados/regras/busca.ts#GRUPOS_CRIAR, src/dados/regras/busca.ts#PRIMEIRO_DA_SECAO, src/dados/regras/busca.ts#sugeridas, src/dados/regras/anotar.ts#separar]
     integracoes: [I33]
+    regras_estado: nos-filhos
     estado: implementada
   - id: busca.funcoes
     modulo: busca
     nome: Buscar funções (Ajuda)
     simbolos: [src/dados/regras/busca.ts#FUNCOES, src/dados/regras/busca.ts#buscar]
+    regras_estado: nao-verificado
     estado: implementada
 
   - id: sync
@@ -168,12 +227,30 @@ funcionalidades:
     simbolos: [src/dados/fila.ts#gravarLinha, src/dados/fila.ts#chamarFuncao, src/dados/partes.ts#lerPartes, src/dados/dados.tsx#DadosProvider, src/components/SeloRede.tsx#SeloRede, src/dados/regras/leitura.ts#partesQueMudaram]
     integracoes: [I29]
     problemas: [IA-077, IA-078, IA-079, IA-080, IA-081, IA-082, IA-083, IA-085, IA-086]
+    regras:
+    - regra: Toda gravação entra numa fila guardada no aparelho por conta e é enviada em ordem; toques seguidos se juntam num envio (600 ms).
+      evidencia: src/dados/fila.ts#gravarLinha
+    - regra: Sem rede, a fila espera mais a cada falha e tenta de novo sozinha; a volta da internet também envia.
+      evidencia: src/dados/fila.ts#enviar
+    - regra: Inserção que o banco diz já existir (409) conta como feita (a resposta da tentativa anterior se perdeu).
+      evidencia: src/dados/fila.ts#enviar
+    - regra: Login vencido para a fila até a pessoa entrar de novo; gravação recusada sai da fila e a pessoa é avisada.
+      evidencia: src/dados/fila.ts#enviar
+    - regra: Desfazer antes de enviar tira a operação da fila (o banco nunca soube); depois, quem desfaz manda o contrário.
+      evidencia: src/dados/fila.ts#tirarDaFila
+    - regra: Na volta ao app, a leitura relê só as partes cujos contadores mudaram, mais o perfil e as tabelas sem contador; sem base para comparar, relê tudo.
+      evidencia: src/dados/regras/leitura.ts#partesQueMudaram
+    regras_estado: lido-no-codigo
     estado: implementada
   - id: sync.versao
     modulo: sync
     nome: Versão nova na web
     simbolos: [src/dados/versaoNova.ts#recarregarNaVersaoNova, src/dados/pwa.ts#registrarPwa]
     plataforma: web
+    regras:
+    - regra: Só na web, recarrega na versão nova no endereço da tela aberta; sozinho, respeita um intervalo mínimo; o toque em "Atualizar" recarrega sempre.
+      evidencia: src/dados/versaoNova.ts#recarregarNaVersaoNova
+    regras_estado: lido-no-codigo
     estado: implementada
 
   - id: observabilidade
@@ -181,6 +258,7 @@ funcionalidades:
     nome: Erros (Sentry) e medição de uso
     simbolos: [src/dados/erros.ts#ligarErros, src/dados/erros.ts#mandarErro, src/dados/regras/erros.ts#semDadosPessoais, src/dados/uso.ts#medir, src/dados/uso.ts#useMedirUso]
     problemas: [F-012]
+    regras_estado: nao-verificado
     estado: implementada
 
   - id: widgets
@@ -189,6 +267,7 @@ funcionalidades:
     simbolos: [src/widgets/Widgets.tsx#Widgets, src/widgets/ios.tsx#Hoje, src/widgets/android.tsx#Hoje, src/widgets/fotos.ts#fotoHoje]
     plataforma: celular (build novo das lojas)
     integracoes: [I38]
+    regras_estado: nao-verificado
     estado: implementada
     validacao: não testado no aparelho (memória do projeto)
 
@@ -198,4 +277,5 @@ funcionalidades:
     descricao: Hoje · Pessoal · Casa · Compras · Dinheiro, o + flutuante, tocar na aba aberta volta ao alto, voltar com o nome de onde veio, erro da tela com Tentar de novo.
     arquivos: ["src/app/_layout.tsx", "src/app/(abas)/_layout.tsx"]
     simbolos: [src/components/MenuBrilho.tsx#MenuBrilho, "src/app/(abas)/_layout.tsx#Abas", "src/app/(abas)/_layout.tsx#ErrorBoundary", src/lib/caminho.ts#nomeDoVoltar, src/lib/porItem.tsx#porItem, src/components/comum/ErroDaTela.tsx#ErroDaTela]
+    regras_estado: nao-verificado
     estado: implementada

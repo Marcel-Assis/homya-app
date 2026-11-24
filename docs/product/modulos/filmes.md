@@ -22,6 +22,10 @@ Catálogo: [casa.yaml](../catalogos/funcionalidades/casa.yaml). Estado = o que e
 
 - **Para assistir (filmes e séries)** (`filmes`): Busca no TMDB, lista para ver, sessões com quem vai, notas de cada um. _Também: filme, série, cinema, tmdb._
 
+### Regras
+
+Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+
 ## Integrações (2)
 
 | ID | De → para | Estado | Como |

@@ -22,6 +22,10 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 
 - **Navegação (menu de baixo, voltar, abas)** (`shell`): Hoje · Pessoal · Casa · Compras · Dinheiro, o + flutuante, tocar na aba aberta volta ao alto, voltar com o nome de onde veio, erro da tela com Tentar de novo.
 
+### Regras
+
+Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+
 ## Código (7 arquivos, 481 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).

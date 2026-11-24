@@ -32,6 +32,10 @@ Catálogo: [carro.yaml](../catalogos/funcionalidades/carro.yaml). Estado = o que
 - **Etanol ou gasolina** (`carro.etanol`): Compara pela relação de preço e pelo km por litro do próprio carro.
 - **Gastos que se repetem (revisão, IPVA, seguro, troca de óleo)** (`carro.gastos`): Cada gasto com período por data ou por km; o vencido aparece no Hoje e em Dinheiro.
 
+### Regras
+
+Estado das regras das 7 funcionalidades: 1 nos-filhos, 6 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+
 ## Integrações (2)
 
 | ID | De → para | Estado | Como |

@@ -18,6 +18,13 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 |---|---|---|---|---|
 | · `perfil.conta` | Conta (senha, baixar dados, excluir cadastro, termos) | — | implementada | todos |
 
+### Regras
+
+Estado das regras das 1 funcionalidades: 1 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+
+- Excluir o cadastro precisa de internet (não entra na fila): a função account tira a pessoa de todas as casas, apaga a casa onde só tem ela, os avisos do aparelho e o login; depois sai só deste aparelho. (`perfil.conta`; evidência: `src/dados/conta.ts#excluirCadastro`)
+- Baixar meus dados traz o cadastro, as casas, as tarefas, as compras, as contas, os gastos e os hábitos; o "só eu" de outra pessoa nunca entra. (`perfil.conta`; evidência: `src/dados/regras/exportar.ts#meusDados`)
+
 ## Integrações (1)
 
 | ID | De → para | Estado | Como |

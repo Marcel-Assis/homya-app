@@ -22,6 +22,10 @@ Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml), [perfil.yaml](..
 | · `onboarding.dicas` | Dicas de uma vez | — | implementada | todos |
 | · `onboarding.previas` | Como funciona (prévia de cada seção) | — | implementada | todos |
 
+### Regras
+
+Estado das regras das 5 funcionalidades: 4 nao-verificado, 1 nos-filhos (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+
 ## Código (8 arquivos, 1267 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).

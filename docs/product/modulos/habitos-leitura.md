@@ -22,6 +22,10 @@ Catálogo: [habitos.yaml](../catalogos/funcionalidades/habitos.yaml). Estado = o
 
 - **Leitura** (`habitos.leitura`): Páginas por dia, o livro atual, a estante, notas e a meta de livros do ano. _Também: livro, páginas, estante._
 
+### Regras
+
+Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+
 ## Código (3 arquivos, 486 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
