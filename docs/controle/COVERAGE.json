@@ -2592,6 +2592,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/item-compras.test.tsx": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/jejum.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -5447,9 +5451,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 558,
+   "total": 559,
    "ligados": 341,
-   "justificados": 135,
+   "justificados": 136,
    "soPeloModulo": 82,
    "semClassificacao": 0
   }
