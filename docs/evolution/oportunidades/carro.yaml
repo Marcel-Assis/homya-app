@@ -9,10 +9,8 @@ oportunidades:
   - filmes
   temas:
   - correcao
-  - integracao
   - navegacao
   - precos
-  - operacao
   descricao: '| Veículos: carro/moto, abastecimento, recarga, preço, tanque cheio, km, manutenção por prazo/km, previsão, verba | C/P | corrigir precisão e histórico; preservar ponto forte de previsão financeira
     |'
   fontes:
@@ -29,54 +27,17 @@ oportunidades:
   - aceitacao
   - dependencias
   - prioridade_sugerida
-- id: EVO-FINALREPOR-011
-  titulo: '1. Falsos positivos: IA-058 não pode ser corrigido apenas adicionando combustível final ao conjunto; tanque…'
-  modulos:
-  - carro
-  - filmes
-  - notas
-  temas:
-  - correcao
-  - integracao
-  - seguranca-privacidade
-  - experimento
-  - operacao
-  descricao: '1. Falsos positivos: IA-058 não pode ser corrigido apenas adicionando combustível final ao conjunto; tanque residual exige validar definição. IA-065 depende de ctx; IA-069/077 depende de invalidação
-    de sessão e RLS; IA-085/086 dependem do backend; IA-022 usa nota sintética não parser real. IA-087 configuração duplicada não comprova crash. Tratar como teste/hipótese, não patch às cegas.'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/FINAL-REPORT.md#L24 (FINAL-REPORT — parecer documental e revisão adversarial › Contestação das próprias recomendações)
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
-  relacionadas:
-  - EVO-IA-022
-  - EVO-IA-058
-  - EVO-IA-065
-  - EVO-IA-069
-  - EVO-IA-085
-  - EVO-IA-087
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
 - id: EVO-IA-058
   titulo: 'Resolver IA-058: regras/carro.ts 214–233: kmPorLitro adiciona quantidade do abastecimento final, mas não seu combustível ao conjunto…'
   modulos:
   - carro
   temas:
   - correcao
-  - aprofundar
-  - integracao
   - personalizacao
   - navegacao
   - gamificacao
   - precos
-  - aquisicao
-  - operacao
+  - integracao
   problema: IA-058
   descricao: 'IA-058 — P1 investigação, alta no trecho — regras/carro.ts 214–233: kmPorLitro adiciona quantidade do abastecimento final, mas não seu combustível ao conjunto tipos antes de validar. A semântica
     tanque-cheio depende da mistura residual e de qual combustível foi consumido, não simplesmente do tipo do abastecimento final; não corrigir só com inclusão mecânica. Validar sequência gasolina→etanol,
@@ -106,10 +67,8 @@ oportunidades:
   - dinheiro
   temas:
   - correcao
-  - integracao
   - ativacao-onboarding
   - arquitetura
-  - operacao
   problema: IA-059
   descricao: IA-059 — P1, alta — dados/dinheiro.ts 669–684 carroFeito slice(-200) remove gastos antigos; dados/carro.ts 58–77 excluirCarro remove todos fuel_logs/car_items no cliente; regras/carro.ts 112–129
     calcula mês apenas pelo primeiro veículo ativo e itens ativos. Exclusão explicitamente anunciada na UI, não bug silencioso nesse caminho, mas sem arquivo histórico pode alterar relatórios. Separar eventos
@@ -140,7 +99,6 @@ oportunidades:
   modulos:
   - carro
   temas:
-  - integracao
   - personalizacao
   - ativacao-onboarding
   - precos

@@ -97,13 +97,12 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 | `IA-073` | P2 | aberto | Pendente | IA-073 — P2 — regras/perfil.ts 260–293 barra usa 15 por tipo/dia, teto 90, mas usosDe produz apenas tasks/goals/shop/bills (máximo 60/dia a partir da função); … |
 | `IA-075` | P2 | aberto | Pendente | IA-075 — P2 — dados/telas.ts 13–20 envia configuração completa da seção, dados/perfil.ts 109–117 envia array completo ocultos. Risco last-write-wins com aparel… |
 
-## Oportunidades de evolução (11)
+## Oportunidades de evolução (9)
 
-Estados: em análise 10, planejada 1. Nada aqui está aprovado só por estar listado. Arquivo: [perfil.yaml](../../evolution/oportunidades/perfil.yaml).
+Estados: em análise 9. Nada aqui está aprovado só por estar listado. Arquivo: [perfil.yaml](../../evolution/oportunidades/perfil.yaml).
 
 - `EVO-04AVEICULO-011` [em análise] Testes pendentes: combustível misto/EV, custo de veículo vendido, 201 manutenções,…
 - `EVO-04BGAMIFIC-004` [em análise] Manter MOEDAS_LIGADAS=false até validação de ledger, expiração, idempotência, reversão, elegibilidade,…
-- `EVO-05BUXDESIG-008` [em análise] Cada rota/janela do inventário anterior (67/93 provisórios): estado inicial, vazio com CTA, loading,…
 - `EVO-CBENCHMARK-003` [em análise] S8
 - `EVO-F-003` [em análise; P0] Resolver F-003: Ficha das lojas e respostas de privacidade contradizem o app (anúncios e compras no app)
 - `EVO-F-016` [em análise; P2] Resolver F-016: Ajuda aponta caminhos antigos; Novidades paradas na versão 0.1 de 21/10
@@ -111,7 +110,6 @@ Estados: em análise 10, planejada 1. Nada aqui está aprovado só por estar lis
 - `EVO-IA-068` [em análise; P1] Resolver IA-068: Conta.tsx 20–38 usa dados locais da casa aberta; regras/exportar.ts 8–24,27–47 lista campos limitados. Não inclui…
 - `EVO-IA-073` [em análise; P2] Resolver IA-073: regras/perfil.ts 260–293 barra usa 15 por tipo/dia, teto 90, mas usosDe produz apenas tasks/goals/shop/bills (máximo…
 - `EVO-IA-075` [em análise; P2] Resolver IA-075: dados/telas.ts 13–20 envia configuração completa da seção, dados/perfil.ts 109–117 envia array completo ocultos. Risco…
-- `EVO-ROAD-R8` [planejada] Pacote R8 (gate de release): T15; suite real, revisão da versão, privacidade, documentação, testes iOS e backend, conta review,…
 
 ## Decisões do proprietário (5)
 

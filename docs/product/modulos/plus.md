@@ -80,14 +80,12 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 | `IA-106` | P2 | aberto | Confirmado no plano efetivo · decisão de produto | IA-106 — P2 hipótese comercial — planos.ts 16–19,24–32,48–63 trava meses anteriores e limita 3 hábitos, 3 recorrências, 60 gastos. planoNoAparelho 122–124 web … |
 | `F-038` | P3 | aberto | Confirmado estático | Comentário de `anuncios.ts` diz que o SDK não entrou (entrou) |
 
-## Oportunidades de evolução (25)
+## Oportunidades de evolução (21)
 
-Estados: em análise 24, planejada 1. Nada aqui está aprovado só por estar listado. Arquivo: [plus.yaml](../../evolution/oportunidades/plus.yaml).
+Estados: em análise 20, planejada 1. Nada aqui está aprovado só por estar listado. Arquivo: [plus.yaml](../../evolution/oportunidades/plus.yaml).
 
 - `EVO-04BGAMIFIC-002` [em análise] - Apple https://developer.apple.com/app-store/review/guidelines/ : 3.1.1 odds de itens virtuais aleatórios…
 - `EVO-05BUXDESIG-015` [em análise] Lote 5C: retenção, onboarding, posicionamento, comportamento, métricas e monetização (Plus, paywalls, preço,…
-- `EVO-05CPOSICIO-011` [em análise] Recomendação: ads desligados no lançamento; moedas flag false conforme 4B. Ads atuais aparecem após 7 dias,…
-- `EVO-CBENCHMARK-002` [em análise] S7
 - `EVO-CDESIGNSYST-003` [em análise] 1. Acrescentar a `Barra` um `sentido` (meta ou limite) e um teste de cor (F-005).
 - `EVO-CFINALREPOR-002` [em análise] 4. Mostrar no Grátis o valor do mês antes de pedir o Plus (Análises do mês abertas).
 - `EVO-CUSERJOURNE-005` [em análise] Grátis
@@ -96,7 +94,9 @@ Estados: em análise 24, planejada 1. Nada aqui está aprovado só por estar lis
 - `EVO-F-008` [em análise; P1] Resolver F-008: Na web todo mundo é Plus de graça; precisa de decisão para o lançamento
 - `EVO-F-038` [em análise; P3] Resolver F-038: Comentário de `anuncios.ts` diz que o SDK não entrou (entrou)
 - `EVO-IA-003` [em análise; P0] Resolver IA-003: lojas/ficha.md anuncia ausência de SDK e Anotar, embora app.json e src/dados/anuncios.ts incluam AdMob e…
-- … +13 (veja o arquivo)
+- `EVO-IA-004` [em análise; P1] Resolver IA-004: src/dados/regras/planos.ts promete aviso 2 dias antes, cancelamento web, trial universal; validar elegibilidade real de…
+- `EVO-IA-007` [em análise; P1] Resolver IA-007: src/components/AnuncioNativo.tsx usa requestNonPersonalizedAdsOnly e keywords; regras/anuncios.ts inclui…
+- … +9 (veja o arquivo)
 
 ## Decisões do proprietário (3)
 

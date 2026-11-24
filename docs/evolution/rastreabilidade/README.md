@@ -9,7 +9,7 @@ Gerado por `scripts/contexto/importacao/auditorias.py`. Um trecho = linha de tab
 | ChatGPT (auditoria independente) | `audit/operacao-ci-cd:docs/independent-audit/CODEX-HANDOFF.md` | 25 | 8 | 17 | [docs__independent-audit__CODEX-HANDOFF.md](docs__independent-audit__CODEX-HANDOFF.md) |
 | ChatGPT (auditoria independente) | `audit/operacao-ci-cd:docs/independent-audit/CODEX-REVIEW.md` | 4 | 2 | 2 | [docs__independent-audit__CODEX-REVIEW.md](docs__independent-audit__CODEX-REVIEW.md) |
 | ChatGPT (auditoria independente) | `audit/operacao-ci-cd:docs/independent-audit/COVERAGE.md` | 177 | 4 | 173 | [docs__independent-audit__COVERAGE.md](docs__independent-audit__COVERAGE.md) |
-| ChatGPT (auditoria independente) | `audit/operacao-ci-cd:docs/independent-audit/FINAL-REPORT.md` | 28 | 19 | 9 | [docs__independent-audit__FINAL-REPORT.md](docs__independent-audit__FINAL-REPORT.md) |
+| ChatGPT (auditoria independente) | `audit/operacao-ci-cd:docs/independent-audit/FINAL-REPORT.md` | 28 | 24 | 4 | [docs__independent-audit__FINAL-REPORT.md](docs__independent-audit__FINAL-REPORT.md) |
 | ChatGPT (auditoria independente) | `audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md` | 172 | 153 | 19 | [docs__independent-audit__FINDINGS.md](docs__independent-audit__FINDINGS.md) |
 | Codex (validação executável) | `audit/operacao-ci-cd:docs/independent-audit/IA-001-F-001.md` | 10 | 1 | 9 | [docs__independent-audit__IA-001-F-001.md](docs__independent-audit__IA-001-F-001.md) |
 | ChatGPT (auditoria independente) | `audit/operacao-ci-cd:docs/independent-audit/MASTER-SPEC.md` | 12 | 6 | 6 | [docs__independent-audit__MASTER-SPEC.md](docs__independent-audit__MASTER-SPEC.md) |
@@ -46,5 +46,5 @@ Gerado por `scripts/contexto/importacao/auditorias.py`. Um trecho = linha de tab
 | Claude (auditoria de lançamento, PR #227) | `main:docs/audit/ROADMAP.md` | 26 | 2 | 24 | [docs__audit__ROADMAP.md](docs__audit__ROADMAP.md) |
 | Claude (auditoria de lançamento, PR #227) | `main:docs/audit/USER-JOURNEYS.md` | 50 | 5 | 45 | [docs__audit__USER-JOURNEYS.md](docs__audit__USER-JOURNEYS.md) |
 
-Total: 40 fontes, 2268 trechos, 857 ligados a oportunidades, 1411 sem proposta (com motivo).
+Total: 40 fontes, 2268 trechos, 862 ligados a oportunidades, 1406 sem proposta (com motivo).
 Oportunidades únicas: 523.

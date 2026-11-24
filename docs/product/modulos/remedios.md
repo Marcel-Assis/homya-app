@@ -65,9 +65,9 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 | `IA-049` | P1 | aberto | Reproduzido no cliente · P1 | IA-049 — P1, alta — dados/remedios.ts 65–90 associa horários por índice antes.slice e vem[i]; regras/remedios.ts 195–207 ordena por hora. Inserir 14h entre 08h… |
 | `IA-051` | P1 | aberto | Reproduzido no cliente · P1 | IA-051 — P1, alta na regra, execução pendente — regras/remedios.ts 164–175 só rejeita ate < inicio; 187–225 calcula primeiro dia semanal e, se após fim, substi… |
 
-## Oportunidades de evolução (11)
+## Oportunidades de evolução (9)
 
-Estados: em análise 10, planejada 1. Nada aqui está aprovado só por estar listado. Arquivo: [remedios.yaml](../../evolution/oportunidades/remedios.yaml).
+Estados: em análise 9. Nada aqui está aprovado só por estar listado. Arquivo: [remedios.yaml](../../evolution/oportunidades/remedios.yaml).
 
 - `EVO-02BHOJEROT-007` [em análise] - Notificações: registro central por evento/ocorrência/casa/usuário, dedupe local/remoto,…
 - `EVO-CUSERJOURNE-003` [em análise] J9
@@ -76,8 +76,6 @@ Estados: em análise 10, planejada 1. Nada aqui está aprovado só por estar lis
 - `EVO-IA-051` [em análise; P1] Resolver IA-051: regras/remedios.ts 164–175 só rejeita ate < inicio; 187–225 calcula primeiro dia semanal e, se após fim, substitui por…
 - `EVO-INT-I12` [em análise] Integração I12: Remédio → tarefas/Hoje
 - `EVO-INT-I13` [em análise] Integração I13: Remédio → estoque/compras/dinheiro
-- `EVO-PRELAUNCH-001` [em análise] G5 Saúde e histórico
-- `EVO-ROAD-R5` [planejada] Pacote R5 (gate seletivo): segurança saúde e histórico: IA-012/039/040/048/049/051/052/056/059/062, IA-050 e F-011; demais…
 - `EVO-VVALIDATION-004` [em análise; P1] V03 · IA-080
 - `EVO-VVALIDATION-011` [em análise; P1] V11 · IA-051
 

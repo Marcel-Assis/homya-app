@@ -6,14 +6,12 @@ oportunidades:
   modulos:
   - habitos.saude
   - habitos.treino
-  - habitos.corrida
+  - privacidade
   temas:
   - aprofundar
   - simplificar
   - concorrentes
-  - integracao
   - seguranca-privacidade
-  - operacao
   descricao: '| Saúde | sono, ciclo, lembretes remédios, água/peso/humor/jejum/luta | C parcial | Medisafe/Apple Health, aprofundar 3B; privacidade, não substituir cuidado médico |'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/modules/03A-habitos-treino-corrida-estudos-leitura.md#L32 (Lote 3A — Hábitos, Treino, Corrida, Estudos e Leitura › Matriz competitiva (C observado; P parcial;
@@ -42,11 +40,8 @@ oportunidades:
   - habitos.leitura
   temas:
   - aprofundar
-  - integracao
   - acessibilidade
   - seguranca-privacidade
-  - experimento
-  - operacao
   descricao: 'Testes sintéticos: biblioteca >60, dois livros/dia, duas corridas com tempo parcial, duas sessões mesmo exercício, mesma tarefa em dois módulos, entrada inválida, kcal parcial, histórico de
     sono e turnos, 12 hábitos ativos. Testes nativos: pausa/background, offline, HealthKit opt-in, VoiceOver e Dynamic Type, gráficos com dados extensos. Nenhum teste executado nesta passagem. Lote 3B:
     saúde e sono, água, peso, ciclo, humor, jejum, respiração, luta, parar de e remédios, privacidade e alertas; aprofundar estados/estudo/leitura, manter anteriores pendentes.'
@@ -70,9 +65,7 @@ oportunidades:
   - remedios
   - notificacoes
   temas:
-  - integracao
   - seguranca-privacidade
-  - operacao
   descricao: '| Medicamentos | C nome/dose por horário, recorrência, prazo, aviso, parar tratamento, privacidade inicial; P identidade e datas | registro tomado/pulado/não registrado distinto, horário real,
     histórico imutável, estoque e reposição, lembrete secundário configurável, cuidador opt-in; validar agenda e backend antes de prometer confiabilidade |'
   fontes:
@@ -95,8 +88,6 @@ oportunidades:
   - habitos.treino
   temas:
   - simplificar
-  - integracao
-  - operacao
   descricao: '| Respiração | C ciclo fixo, aterramento, meditação, duração, contador; NV background | ritmo confortável configurável, haptics/áudio opcionais, parar a qualquer momento, não substituir atendimento
     |'
   fontes:
@@ -120,9 +111,7 @@ oportunidades:
   - compras
   temas:
   - correcao
-  - integracao
   - gamificacao
-  - operacao
   descricao: '| Jejum | C cronômetro, janela, histórico e metas; P alegações e data | registro neutro, corrigir data e histórico, não gamificar privação ou recomendar extensão |'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/modules/03B-saude-sono-medicamentos.md#L30 (Lote 3B — Saúde, Sono, Água, Ciclo, Humor, Jejum, Respiração, Luta e Medicamentos › Matriz funcional)
@@ -141,15 +130,13 @@ oportunidades:
   titulo: '- Segurança: https://my.clevelandclinic.org/health/articles/24058-autophagy ;…'
   modulos:
   - habitos.saude
+  - privacidade
   - habitos.treino
-  - auth
   temas:
   - aprofundar
   - planilhas
-  - integracao
   - interface
   - seguranca-privacidade
-  - operacao
   descricao: '- Segurança: https://my.clevelandclinic.org/health/articles/24058-autophagy ; https://developer.apple.com/app-store/review/guidelines/br/ (1.4.1, privacidade saúde/fitness e publicidade).
     Não é parecer médico ou garantia de aprovação. Não foram comprovadas as funcionalidades mais utilizadas nem paridade visual. Planilhas de peso/sono/treino referenciadas em 3A; arquivos não examinados.'
   fontes:
@@ -172,11 +159,9 @@ oportunidades:
   - dinheiro
   - habitos.treino
   temas:
-  - correcao
   - integracao
   - automacao
   - arquitetura
-  - operacao
   descricao: Rotina → horários relativos ao despertar → sono/água/atividade; nunca alterar horários de medicamento automaticamente por mudança de turno. Medicamento → reposição opcional → lista privada
     ou compartilhada sem nome por padrão → despesa na categoria escolhida (registrar apenas compra efetiva; não gerar gasto por lembrete). Sono/água/humor → resumo privado com dados pareados, não causalidade.
     Luta/treino → sessão com tempo e fonte → rotina e dieta sem dupla contagem. Abandono → economia potencial → meta financeira via confirmação, nunca registrar renda fictícia. HealthKit opcional, autorização
@@ -199,10 +184,9 @@ oportunidades:
   modulos:
   - habitos.saude
   - remedios
-  - notificacoes
+  - privacidade
   temas:
   - correcao
-  - concorrentes
   - integracao
   - personalizacao
   - psicologia
@@ -211,7 +195,6 @@ oportunidades:
   - planos-limites
   - importacao-exportacao
   - seguranca-privacidade
-  - operacao
   descricao: 'Free: segurança, lembrete essencial, dados históricos próprios/exportação básica, privacidade, correção, stop/pausa, registros essenciais. Plus: relatórios avançados, templates e análises
     não clínicas, personalização de painéis e integrações convenientes permitidas; não cobrar para receber alerta básico de remédio, sair de compartilhamento, corrigir dose ou preservar registros. Sem rankings
     de saúde/jejum/peso/medicação, sem culpa por recaída; lembretes neutros e opt-in, sem prometer que usuário tomou só porque abriu app. Medir confiabilidade de eventos sem conteúdo sensível, tempo de
@@ -233,16 +216,14 @@ oportunidades:
   titulo: P1 IA-048/049/051/052/053/056, P0 condicional IA-050. Testar tratamento sem ocorrência, alteração de horário…
   modulos:
   - habitos.saude
+  - privacidade
   - habitos.treino
-  - filmes
   temas:
-  - integracao
   - personalizacao
   - gamificacao
   - monetizacao
   - arquitetura
   - seguranca-privacidade
-  - operacao
   descricao: 'P1 IA-048/049/051/052/053/056, P0 condicional IA-050. Testar tratamento sem ocorrência, alteração de horário sem reescrever história, tomado/pulado/não registrado e fuso, permissão iOS negada,
     logout, fila e concorrência, privacidade direta API com duas casas, notificação bloqueada, água durante turno, sono diurno/ausente, previsão ciclo irregular, jejum encerrado e datas, recaídas e custo.
     Revisão clínica de textos por profissional habilitado antes de claims; Apple App Privacy/SDK e escopo de anúncios. Não alterar produção. Próximo lote 4A: demais funcionalidades (carro, filmes/séries,
@@ -277,7 +258,6 @@ oportunidades:
   - navegacao
   - monetizacao
   - experimento
-  - operacao
   descricao: 'Prioridades: P0 impede o lançamento · P1 resolver antes de lançar · P2 logo depois (primeiras semanas) · P3 próximo ciclo · P4 ideia para depois. Classificações: MANTER, MELHORAR, REDESENHAR,
     REMOVER, SIMPLIFICAR, ACRESCENTAR, INTEGRAR, INVESTIGAR. Quando um achado toca algo que o Gus já decidiu (está no `CLAUDE.md`), isso está dito no campo Riscos. Pela seção 15 do pedido, essas decisões
     foram tratadas como hipóteses: onde a evidência pede, a recomendação contraria a decisão e diz por quê. As propostas maiores (escopo, navegação, jogo, monetização) estão em `PROPOSTAS.md`.'
@@ -301,9 +281,7 @@ oportunidades:
   modulos:
   - habitos.saude
   temas:
-  - integracao
   - interface
-  - operacao
   problema: IA-046
   descricao: 'IA-046 P2 (qualidade da informação): sono.ts 8/17–29 assume latência fixa de 15 min ao calcular sono de horários. Estimativa válida como default, mas não equivale a sono medido; conferir rotulagem
     de cada tela e registro de sono real. Permitir informar latência/despertares, tempo na cama, sono estimado/medido, múltiplos episódios e trabalho noturno. Aceitação: mesma duração na cama com latências
@@ -331,8 +309,6 @@ oportunidades:
   - habitos.saude
   temas:
   - correcao
-  - integracao
-  - operacao
   problema: IA-052
   descricao: 'IA-052 — P1, alta — humor.ts 24–49 agrupa ausência de sono anotado como fora do horário; água ausente vira 0 via agua.ts 9. Comparação com só 2 observações por grupo e texto introdutório sobre
     o que muda humor; filtro de entradas do sono não exige user_id. Exigir observações pareadas do titular, desconhecido separado, n de cada grupo, metodologia, linguagem associativa não causal e opt-in.
@@ -361,8 +337,7 @@ oportunidades:
   modulos:
   - habitos.saude
   temas:
-  - integracao
-  - operacao
+  - outro
   problema: IA-053
   descricao: 'IA-053 — P1, alta — sono.ts 41–55 limita pedido de registro no Hoje a 04h–14h independente do horário planejado; usa entradasDe sem filtro de usuário e noHorario com plano atual. Impacto em
     turnos diurnos/noturnos e histórico. Configurar janela relativa ao despertar, múltiplos episódios com data/hora e fuso, titular/versão de meta, ausência não equivale a zero. Aceitação: acordar 16h,
@@ -390,9 +365,7 @@ oportunidades:
   modulos:
   - habitos.saude
   temas:
-  - integracao
   - personalizacao
-  - operacao
   problema: IA-055
   descricao: IA-055 — P2, alta — jejum.ts 33–39 rotula todo término fora de hoje como amanhã; janelas >24h ou já vencidas tornam mensagem imprecisa; diasBatidos 49–54 usa janela atual para históricos. Mostrar
     data correta/vencido, guardar meta na sessão, não recompensar maior duração. Aceitação prazo em dois dias, fim ontem, mudar janela depois; vincular com IA-048, não promover jejuns prolongados.
@@ -419,10 +392,8 @@ oportunidades:
   modulos:
   - habitos.saude
   temas:
-  - integracao
   - personalizacao
   - seguranca-privacidade
-  - operacao
   problema: IA-056
   descricao: IA-056 — P1, risco de produto — ciclo.ts 110–158 estima ovulação 14 dias antes da próxima previsão e janela fixa, calcula com poucos ciclos e exclui gaps fora de 18–50; AVISO_CICLO linha 60
     já explicita não ser contracepção (ponto positivo). Sem validação clínica, não inferir segurança/infertilidade. Mostrar faixa e quantidade de observações, permitir excluir ciclo atípico com justificativa
@@ -455,8 +426,6 @@ oportunidades:
   - simplificar
   - integracao
   - gamificacao
-  - experimento
-  - operacao
   problema: IA-057
   descricao: IA-057 — P2, média — parar.ts 45–49 calcula dias sem x custo atual menos saved, não é saldo financeiro real, mudanças no custo recalculam passado e várias recaídas no mesmo dia podem reduzir
     mais de um dia. Regra de dedupe do formulário não verificada. Nomear economia potencial, confirmar transferência real, ID único ligado à meta/bolso, versionar custo e contar dias únicos; não punir recaídas.
@@ -509,9 +478,7 @@ oportunidades:
   temas:
   - concorrentes
   - planilhas
-  - integracao
   - interface
-  - operacao
   descricao: '3. Por módulo: inventário de capacidades, comparativos de 3–5 especialistas quando possível, modelos de planilhas, fontes e datas, tarefas do usuário, qualidade do fluxo, disponibilidade gratuita/paga
     e evidência de demanda (uso publicado, reviews, entrevistas; popularidade do app não prova uso de recurso). Classificar equivalência, ausência, incompletude, diferencial, não aplicável e não verificado.
     Priorizar necessidade e frequência, não copiar listas de features. Referências iniciais: finanças (Organizze, Mobills, YNAB, Wallet, Splitwise); tarefas (Todoist, TickTick, Things); treino (Hevy, Strong);
@@ -589,7 +556,6 @@ oportunidades:
   - ativacao-onboarding
   - planos-limites
   - experimento
-  - operacao
   descricao: construindo do zero hoje, com 15 pessoas ativas, faríamos um app que concorre ao mesmo tempo com Todoist, Organizze, Bring!, Duolingo, Flo e Letterboxd? O dado diz que a casa usa tarefas, contas
     e compras; quase ninguém usa o resto
   fontes:

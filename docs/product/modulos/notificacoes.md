@@ -61,12 +61,11 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 `__tests__/avisos.test.ts`, `__tests__/bolinhas.test.ts`, `__tests__/pwa.test.ts`. Rodar: `npx jest __tests__/avisos.test.ts __tests__/bolinhas.test.ts __tests__/pwa.test.ts`.
 
-## Oportunidades de evolução (5)
+## Oportunidades de evolução (4)
 
-Estados: em análise 5. Nada aqui está aprovado só por estar listado. Arquivo: [notificacoes.yaml](../../evolution/oportunidades/notificacoes.yaml).
+Estados: em análise 4. Nada aqui está aprovado só por estar listado. Arquivo: [notificacoes.yaml](../../evolution/oportunidades/notificacoes.yaml).
 
 - `EVO-02BHOJEROT-001` [em análise] - Structured: https://help.structured.app/en/articles/4511874 e https://structured.app/blog/replan — revisão…
 - `EVO-05CPOSICIO-006` [em análise] D0 ação significativa, D1 lembrete só se compromisso/ação acordada, D7 resumo e revisão opcional, D30 visão…
-- `EVO-CCOVERAGE-004` [em análise] Push no celular
 - `EVO-INT-I30` [em análise] Integração I30: Notificações → todos módulos
 - `EVO-VVALIDATION-005` [em análise; P1] V04 · IA-081

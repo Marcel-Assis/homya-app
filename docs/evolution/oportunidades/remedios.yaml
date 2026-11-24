@@ -11,7 +11,6 @@ oportunidades:
   - integracao
   - monetizacao
   - seguranca-privacidade
-  - operacao
   descricao: '- Notificações: registro central por evento/ocorrência/casa/usuário, dedupe local/remoto, cancelamento/atualização em edição, fuso/horário silencioso, conteúdo sensível ocultável, opt-in contextual,
     controle de categorias. Remédio não depende de paywall nem promessa de alarme garantido; validar sistema operacional.'
   fontes:
@@ -37,7 +36,6 @@ oportunidades:
   - nova-funcionalidade
   - integracao
   - seguranca-privacidade
-  - operacao
   descricao: '| J9 | Remédio | Criar › Remédio → horários no Hoje (`LinhaRemedio`) → tomar → parar tratamento | dado de saúde sem consentimento | F-011 |'
   fontes:
   - main:docs/audit/USER-JOURNEYS.md#L19 (Jornadas, integração entre módulos e personas (passadas 4, 5 e 7) › 1. Jornadas principais)
@@ -64,8 +62,6 @@ oportunidades:
   - aprofundar
   - simplificar
   - concorrentes
-  - integracao
-  - operacao
   descricao: '4. Produto: não implementar GPS, Open Finance, rede social de filmes, editor Notion ou flashcards completos por paridade de checklist. Validar tarefa essencial, complexidade, API/licenças
     e manutenção. HealthKit exige permissões e dedupe, não substituir tratamento/medição clínica.'
   fontes:
@@ -90,8 +86,6 @@ oportunidades:
   temas:
   - correcao
   - simplificar
-  - integracao
-  - operacao
   problema: IA-049
   descricao: 'IA-049 — P1, alta — dados/remedios.ts 65–90 associa horários por índice antes.slice e vem[i]; regras/remedios.ts 195–207 ordena por hora. Inserir 14h entre 08h e 20h reutiliza ID de 20h para
     14h, pode deslocar histórico/ocorrência. Identidade estável de horário e snapshot de dose/hora prescrita no registro de administração; alterações valem a partir da data escolhida. Aceitação: inserir,
@@ -120,9 +114,7 @@ oportunidades:
   modulos:
   - remedios
   temas:
-  - integracao
   - ativacao-onboarding
-  - operacao
   problema: IA-051
   descricao: 'IA-051 — P1, alta na regra, execução pendente — regras/remedios.ts 164–175 só rejeita ate < inicio; 187–225 calcula primeiro dia semanal e, se após fim, substitui por ate, potencialmente criando
     dose em dia não selecionado. Exemplo começa segunda, só sexta, termina quarta: nenhuma ocorrência deveria existir. Validar intervalo sem ocorrência (mensagem clara), nunca mover dose para fim arbitrariamente;
@@ -191,74 +183,12 @@ oportunidades:
   - aceitacao
   - dependencias
   - prioridade_sugerida
-- id: EVO-PRELAUNCH-001
-  titulo: G5 Saúde e histórico
-  modulos:
-  - remedios
-  - compras
-  - plataforma
-  temas:
-  - correcao
-  - integracao
-  - aquisicao
-  - operacao
-  descricao: '| G5 Saúde e histórico | IA-012/039/040/048/049/051/052/056/059/062; IA-050 em G2 | casos de perda de dados, datas de remédios, mudança de horário, rotular estimativas, conteúdo clínico revisado;
-    preservar histórico, sem prometer alertas infalíveis | Pendente |'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/PRE-LAUNCH.md#L11 (PRE-LAUNCH — gate de liberação iOS › Gates obrigatórios)
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
-  relacionadas:
-  - EVO-IA-012
-  - EVO-IA-050
-  - G2
-  - G5
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
-- id: EVO-ROAD-R5
-  titulo: 'Pacote R5 (gate seletivo): segurança saúde e histórico: IA-012/039/040/048/049/051/052/056/059/062, IA-050 e F-011; demais…'
-  modulos:
-  - remedios
-  - compras
-  - plus
-  temas:
-  - correcao
-  - integracao
-  - planos-limites
-  - seguranca-privacidade
-  - operacao
-  descricao: 'gate seletivo · segurança saúde e histórico: IA-012/039/040/048/049/051/052/056/059/062, IA-050 e F-011; demais T08/T09 após triagem · R1,R2 · G · nenhuma perda conhecida por limite, dose/horário
-    consistente, retirar alegações não sustentadas, privacidade e histórico; se não corrigir, isolar função afetada com preservação/acesso a dados'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/ROADMAP.md#L12 (ROADMAP — execução consolidada e dependências › Ordem e critérios)
-  origem: ChatGPT (auditoria independente)
-  estado: planejada
-  motivo_estado: Pacote do roadmap de estabilização proposto pelas auditorias; execução depende de autorização do proprietário.
-  pacote: R5
-  aceitacao: nenhuma perda conhecida por limite, dose/horário consistente, retirar alegações não sustentadas, privacidade e histórico; se não corrigir, isolar função afetada com preservação/acesso a dados
-  dependencias: R1,R2
-  esforco: G
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - riscos
-  - prioridade_sugerida
 - id: EVO-VVALIDATION-004
   titulo: V03 · IA-080
   modulos:
   - remedios
   - sync
   temas:
-  - integracao
-  - aquisicao
   - arquitetura
   descricao: '| V03 · IA-080 | 409 com FK 23503 deve ser recusado ou ficar recuperável. Fila vazia, zero recusas. | Falhou · P1. Confirma tratamento indiscriminado de 409 para insert; reenvio idempotente
     real pendente. |'
@@ -285,9 +215,7 @@ oportunidades:
   - hoje
   - observabilidade
   temas:
-  - integracao
-  - aquisicao
-  - operacao
+  - outro
   descricao: '| V11 · IA-051 | Início 23/11, fim 25/11, regra sexta 27/11. Não deveria haver dose. Validação não acusou erro e a regra gerou 25/11. | Falhou · P1. Controle com fim na sexta preservou a data
     correta. |'
   fontes:

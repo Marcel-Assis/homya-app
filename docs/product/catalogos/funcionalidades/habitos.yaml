@@ -95,7 +95,7 @@ funcionalidades:
     modulo: habitos.dieta
     nome: Calorias de hoje e balanço com o treino
     aliases: [calorias, kcal gastas, balanço calórico, registro de calorias]
-    simbolos: [src/dados/regras/habitos/energia.ts#balancoDoDia, src/dados/regras/habitos/energia.ts#gastoDoDia, src/dados/regras/habitos/energia.ts#macrosDasRefeicoes, src/dados/regras/habitos/corpo.ts#alvoKcal]
+    simbolos: [src/components/eu/Registrar.tsx#KcalDeHoje, src/dados/regras/habitos/energia.ts#balancoDoDia, src/dados/regras/habitos/energia.ts#gastoDoDia, src/dados/regras/habitos/energia.ts#macrosDasRefeicoes, src/dados/regras/habitos/dieta.ts#kcalDoDia, src/dados/regras/habitos/corpo.ts#alvoKcal]
     integracoes: [I14]
     estado: implementada
 
@@ -139,7 +139,8 @@ funcionalidades:
     modulo: habitos.saude
     nome: Beber água
     aliases: [água, copo, hidratação, registro de água]
-    simbolos: [src/dados/regras/habitos/agua.ts#aguaDoDia, src/dados/regras/habitos/agua.ts#sugestaoAgua, src/dados/regras/habitos/agua.ts#lembreteAgua, src/components/eu/PaginaOutros.tsx#EvolucaoAgua]
+    simbolos: [src/components/eu/Registrar.tsx#Agua, src/dados/regras/habitos/agua.ts#aguaDoDia, src/dados/regras/habitos/agua.ts#AGUA, src/components/eu/PaginaOutros.tsx#EvolucaoAgua]
+    nota: sugestaoAgua e lembreteAgua (regras/habitos/agua.ts) não têm uso no app em 24/11 (diagnóstico da arquitetura).
     estado: implementada
   - id: habitos.saude.sono
     modulo: habitos.saude

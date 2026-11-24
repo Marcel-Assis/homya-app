@@ -145,7 +145,7 @@ for (const d of docs) {
     }
     /* caminho de código entre crases: aviso se não existe (pode ser exemplo) */
     for (const m of l.matchAll(/`((?:src|scripts|docs|__tests__|testes-web)\/[^`*\s]+?\.(?:tsx?|jsx?|md|ya?ml|json))(?::\d+)?`/g))
-      if (!B.existe(m[1])) aviso('caminho', `${d}:${i + 1}`, `caminho citado não existe: ${m[1]}`);
+      if (!m[1].includes('<') && !B.existe(m[1])) aviso('caminho', `${d}:${i + 1}`, `caminho citado não existe: ${m[1]}`);
   });
 }
 

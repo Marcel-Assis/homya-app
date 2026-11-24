@@ -131,9 +131,15 @@ TEMAS = [
     ('experimento', ['hipotese', 'experimento', 'a/b', 'testar com', 'validar demanda']),
     ('operacao', ['ci', 'deploy', 'staging', 'rollback', 'observabilidade', 'sentry', 'pipeline', 'gate']),
 ]
+def _padrao(k):
+    # começo de palavra; palavra curta (ci, d1, aso, ads) só inteira. O '→' some no norm(): é conferido no texto cru.
+    k = norm(k).strip()
+    return re.compile(r'(?<![a-z0-9])' + re.escape(k) + (r'(?![a-z0-9])' if len(k) <= 3 else '')) if k else None
+TEMAS_RE = [(t, [x for x in map(_padrao, ks) if x]) for t, ks in TEMAS]
 def temas_de(texto):
     n = norm(texto)
-    out = [t for t, ks in TEMAS if any(norm(k) in n for k in ks)]
+    out = [t for t, rs in TEMAS_RE if any(r.search(n) for r in rs)]
+    if '→' in (texto or '') and 'integracao' not in out: out.append('integracao')
     return out or ['outro']
 
 CONC = sorted({k for t, ks in TEMAS if t == 'concorrentes' for k in ks})
@@ -439,6 +445,9 @@ for rot, refname, p in fontes:
             elif t['tipo'] == 'tabela' and ids and not eh_proposta(tx): motivo = 'linha de índice/estado que só referencia IDs já catalogados'
             elif len(tx) <= 25: motivo = 'trecho curto sem conteúdo próprio'
             destino = 'sem proposta: ' + motivo
+            mp = re.match(r'^\|\s*(P-\d{2})\s', tx)
+            if mp and nome == 'FINAL-REPORT.md' and rot != 'claude':
+                destino = f'EVO-{mp.group(1)} (parecer independente anexado)'
         rastro[p].append((t['linha'], t['tipo'], resumo(tx.replace('|', '¦'), 140), destino))
         contagem['proposta' if not destino.startswith('sem proposta') else 'sem']+= 1
     contagem_fontes.append((rot, refname, p, len(ts), contagem['proposta'], contagem['sem']))

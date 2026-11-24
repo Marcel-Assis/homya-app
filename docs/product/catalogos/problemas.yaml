@@ -425,7 +425,7 @@ problemas:
   resumo: Avisos de segurança do banco (senha vazada, search_path, tabelas sem regra)
   frente: T02
   modulos:
-  - dinheiro
+  - operacao
   validacao_codex: Bloqueado no backend
   validacao_evidencia: V10. Tipos/cliente e V02 não provam políticas efetivas, exposição ou uso indevido de dados. Precisa de ambiente autorizado, usuários fictícios e versão fixada.
   estado_na_main: aberto

@@ -40,9 +40,8 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 |---|---|---|---|---|
 | `IA-041` | P1 | aberto | Pendente | IA-041 P1 (precisão): Registrar.tsx 419–442 soma distância e tempo de corridas no mesmo dia, tempo opcional vira zero; corrida.ts 32–38 calcula pace ponderado … |
 
-## Oportunidades de evolução (2)
+## Oportunidades de evolução (1)
 
-Estados: em análise 2. Nada aqui está aprovado só por estar listado. Arquivo: [habitos.corrida.yaml](../../evolution/oportunidades/habitos.corrida.yaml).
+Estados: em análise 1. Nada aqui está aprovado só por estar listado. Arquivo: [habitos.corrida.yaml](../../evolution/oportunidades/habitos.corrida.yaml).
 
 - `EVO-IA-041` [em análise; P1] Resolver IA-041: IA-041 P1 (precisão): Registrar.tsx 419–442 soma distância e tempo de corridas no mesmo dia, tempo opcional vira zero;…
-- `EVO-OPERACAOCI-014` [em análise] Rodar `npm ci` no Node versionado, `npm run tipos`, lint e Jest, seguido de export web e Playwright/Chromium…

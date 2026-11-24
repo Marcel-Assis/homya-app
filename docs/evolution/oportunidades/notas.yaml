@@ -8,9 +8,8 @@ oportunidades:
   - testes
   - filmes
   temas:
-  - integracao
+  - nova-funcionalidade
   - seguranca-privacidade
-  - operacao
   descricao: '- R060/R061, J078/J088: Notas.tsx, dados/notas.ts, regras/notas.ts (trechos); criar/editar/sair, checklist, privacidade, lembrete, pasta, transformar em tarefa. R012/R013 redirecionamentos
     ainda pendentes; testes de texto, autosave, concorrência, anexos, iOS e lembretes pendentes.'
   fontes:
@@ -35,10 +34,8 @@ oportunidades:
   modulos:
   - notas
   temas:
-  - integracao
   - aquisicao
   - seguranca-privacidade
-  - operacao
   problema: IA-061
   descricao: IA-061 — P0 condicional, alta estática — dados/notas.ts 85–103 paraTarefa private=!!n.private && dados.membros.length>1. Nota privada de pessoa sozinha gera tarefa não privada; convite posterior
     pode expor título/checklist. RLS real pendente. Preservar escopo de origem sem depender de número de moradores, prévia do que compartilha; teste antes/depois convite, API direta, duas casas. Bloquear
@@ -66,9 +63,8 @@ oportunidades:
   modulos:
   - notas
   temas:
-  - integracao
+  - navegacao
   - arquitetura
-  - operacao
   problema: IA-062
   descricao: 'IA-062 — P1, risco de integridade — Notas.tsx 171–204: ao sair com erro em lembrete/vencimento, avisa que não salvou e permite sair; não há persistência explícita do rascunho nesse trecho.
     Texto digitado pode se perder por erro em campo secundário, inclusive navegar outra aba. Salvar rascunho local segregado, indicar sincronização/erro e opção de descartar; teste nota nova/editada, prazo
@@ -103,7 +99,6 @@ oportunidades:
   - conversao
   - arquitetura
   - seguranca-privacidade
-  - operacao
   problema: IA-067
   descricao: IA-067 — P2, alta — dados/notas.ts 85–103 paraTarefa gera novo ID e opts:null, não grava vínculo de origem; repetir ação pode criar duplicatas e mudanças no checklist não se refletem. Permitir
     criar cópia explicitamente ou tarefa vinculada com ID, origem, escopo, prevenção de duplicidade e navegação de volta; não impor sincronização bidirecional sem escolha. Testar conversão duas vezes, mudança

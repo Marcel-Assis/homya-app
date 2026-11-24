@@ -9,9 +9,7 @@ oportunidades:
   - habitos.corrida
   temas:
   - concorrentes
-  - integracao
   - acessibilidade
-  - operacao
   descricao: '| Estudos | ciclo ponderado por contagem de registros, matéria/dias, Pomodoro, prova, questões/acertos, revisões 1/7/30 | C/P | Forest: foco e estatísticas; Anki: revisão espaçada adaptativa.
     Investigar ciclo por minutos/objetivos, conteúdo, agenda, não alegar revisão adaptativa existente |'
   fontes:
@@ -38,10 +36,8 @@ oportunidades:
   modulos:
   - habitos.estudo
   temas:
-  - integracao
   - design-system
   - seguranca-privacidade
-  - operacao
   problema: IA-034
   descricao: 'IA-034 P1, corrida assíncrona de timer — dados/pomodoro.ts 24–75: avisar aguarda scheduleNotificationAsync e só guarda id se atual.t0/sid coincide; ao parar antes da resolução o id não é cancelado,
     ao pausar t0/sid podem coincidir e id ser reinserido no estado pausado. Risco de aviso fantasma. — Geração/token de agendamento por sessão e fase, cancelar ids obsoletos após await, cancelar em logout/troca

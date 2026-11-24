@@ -158,9 +158,9 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 | `IA-083` | P1 | aberto | Confirmado em parte · P1 | IA-083 — P1 — compras.ts 130–158 e 166–186 finish_purchase seguido de patch bolso em operação separada; idas.ts 119–148 nota+desconto+remoção carrinho em opera… |
 | `F-030` | P3 | aberto | Pendente | Rodapé translúcido do Mercado sobre a lista |
 
-## Oportunidades de evolução (51)
+## Oportunidades de evolução (49)
 
-Estados: em análise 46, em implementação 2, planejada 3. Nada aqui está aprovado só por estar listado. Arquivo: [compras.yaml](../../evolution/oportunidades/compras.yaml).
+Estados: em análise 44, em implementação 2, planejada 3. Nada aqui está aprovado só por estar listado. Arquivo: [compras.yaml](../../evolution/oportunidades/compras.yaml).
 
 - `EVO-01BCOBERTU-002` [em análise] - IA-018: mapa com Frango {preco:20,qtd:'1 kg'}, lista 3 kg; previsao retorna total 20, esperado proporcional…
 - `EVO-01BCOBERTU-005` [em análise] Importar ou começar vazio → escolher módulos (sem cadastro repetido) → registrar comida sem planejamento…
@@ -174,13 +174,12 @@ Estados: em análise 46, em implementação 2, planejada 3. Nada aqui está apro
 - `EVO-01COMPRASD-012` [em análise] Importar nota fiscal
 - `EVO-01COMPRASD-013` [em análise] - Free: lista compartilhada, registro básico nutricional/financeiro, resumo do mês e uma demonstração útil da…
 - `EVO-01COMPRASD-014` [em análise] - Ativação: oferecer importar planilha/lista, primeira compra conciliada, primeiro plano→lista, primeiro…
-- … +39 (veja o arquivo)
+- … +37 (veja o arquivo)
 
-## Decisões do proprietário (4)
+## Decisões do proprietário (3)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
-- `DEC-039` Gus, 02/11/2026: A rolagem vem antes do arrastar (Gus 02/11): gesto para o lado numa lista só começa com 16 px para o lado e desiste se o dedo subir ou descer 10 px antes (`activeOffsetX`, `failOffsetY`), e leva `touchAction: 'pan-y'` no próprio gesto, par… (main:CLAUDE.md#L135)
 - `DEC-056` Gus, 25/10/2026: o gráfico ou a seção de verdade dentro de `PreviaPlus`, borrada com o convite por cima (Gus 25/10); `LinhaPlus` só para os meses de antes (`histDesde`, `FRASE_HISTORICO`). (main:CLAUDE.md#L171)
 - `DEC-063` Gus, 02/11/2026: O que se repete (Gus, 02/11): no Grátis, até 3 contas e 3 tarefas se repetem sozinhas, 3 hábitos ativos e 1 lista além da do mercado. (main:LEIA-ME.md#L57)
 - `DEC-077` Gus, 01/11/2026: O Plus no navegador fica escondido e liberado para todos (Gus, 01/11): sem compra pelo site, o homya.app serve de teste do Plus (main:LEIA-ME.md#L558)

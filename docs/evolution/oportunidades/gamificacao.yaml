@@ -8,13 +8,10 @@ oportunidades:
   - casa
   - habitos.corrida
   temas:
-  - concorrentes
-  - integracao
   - automacao
   - personalizacao
   - gamificacao
   - experimento
-  - operacao
   descricao: '- IA-027 P2 (modelo de justiça doméstica): QuemFez.tsx 276–281 define equilíbrio por distância de divisão igual; regras/casa.ts 159–183 estima meta de pontos pela frequência, não esforço/disponibilidade.
     Igualdade de quantidade não comprova justiça; mensagem pode gerar atrito. Oferecer meta individual por disponibilidade, esforço, tempo e acordo explícito, sem ranking obrigatório; mostrar cobertura
     da medição. Aceitação: pessoa com menor tempo disponível cumpre meta combinada, não rotular divisão como injusta automaticamente. Esforço médio; hipótese de produto a testar.'
@@ -40,15 +37,12 @@ oportunidades:
   titulo: '- **IA-029 P1 (escopo e privacidade analítica)**: QuemFez.tsx 346–389 passa dados.conclusoes sem filtrar para…'
   modulos:
   - gamificacao
+  - privacidade
   - casa
-  - habitos
   temas:
-  - concorrentes
-  - integracao
   - gamificacao
   - importacao-exportacao
   - seguranca-privacidade
-  - operacao
   descricao: '- IA-029 P1 (escopo e privacidade analítica): QuemFez.tsx 346–389 passa dados.conclusoes sem filtrar para tempoGasto; regras/tarefas.ts 373–398 soma registros do período e agrupa por título
     sem private. Enquanto regras/casa.ts 148–155 exclui private de pontos domésticos. Se dados locais incluem privadas do titular, podem contaminar relatórios da casa; exposição cruzada depende RLS e não
     comprovada. Separar relatórios pessoal/casa e aplicar filtro antes de qualquer agregação; não exibir nomes/tempos privados de terceiros. Aceitação: tarefa pessoal não altera relatório compartilhado,
@@ -80,7 +74,6 @@ oportunidades:
   - dinheiro
   temas:
   - nova-funcionalidade
-  - concorrentes
   - integracao
   - automacao
   - personalizacao
@@ -88,7 +81,6 @@ oportunidades:
   - monetizacao
   - planos-limites
   - arquitetura
-  - operacao
   descricao: 'Três camadas distintas: (1) progresso pessoal (marcos objetivos e consistência flexível), (2) cooperação doméstica (pontos domésticos, missões e recompensas próprias, acordo e visibilidade),
     (3) recompensas comerciais Plus (moedas de valor promocional, ledger, regras/validade, resgates e custos). XP e pontos de casa não são automaticamente moedas; não intercambiar sem regra transparente.
     Manter liga externa opt-in por casa/morador, sem exibir dependente e dados privados, comparar por critérios justos, sem impulsionar gasto nem criar ranking de saúde. Cosméticos obtidos por uso real,
@@ -113,12 +105,10 @@ oportunidades:
   - gamificacao
   - perfil
   temas:
-  - integracao
   - ativacao-onboarding
   - retencao
   - monetizacao
   - precos
-  - operacao
   descricao: '10.000 usuários ativos mensais (não downloads), 1/3/5% pagantes = 100/300/500. Se 100% mensal R$14,90: MRR bruto R$1.490/4.470/7.450. Se 50% anual R$119,90: MRR equivalente por pagante R$12,4458;
     bruto R$1.244,58/3.733,75/6.222,92. Com taxa hipotética 15%: R$1.057,90/3.173,69/5.289,48 antes de tributos, refunds e infraestrutura. Arredondamentos centavos. Anual recebido à vista não é MRR mensal
     em caixa. Meta R$5 mil líquidos não pode ser calculada sem custos; R$5 mil após apenas 15% taxa no mix exigiria ~473 pagantes; não previsão. Fórmula: margem = receita reconhecida – comissão/impostos/refunds
@@ -128,34 +118,6 @@ oportunidades:
   - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md#L67 (Lote 5C — Posicionamento, ativação, retenção e monetização › Cenários unit economics ilustrativos)
   origem: ChatGPT (auditoria independente)
   estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
-- id: EVO-CCOVERAGE-007
-  titulo: R008
-  modulos:
-  - gamificacao
-  - casa
-  - observabilidade
-  temas:
-  - integracao
-  - navegacao
-  - interface
-  - gamificacao
-  - operacao
-  descricao: '| R008 | Casa | Liga | `/casa/liga` | cheio; precisa de internet (só o erro visto) | tela (web) + código | E03-009, E03-010 | — | Parcialmente analisado |'
-  fontes:
-  - main:docs/audit/COVERAGE.md#L87 (Matriz de cobertura › Rotas)
-  origem: 'Claude (auditoria de lançamento, PR #227)'
-  estado: em análise
-  relacionadas:
-  - E03
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio
@@ -178,7 +140,6 @@ oportunidades:
   - design-system
   - gamificacao
   - monetizacao
-  - operacao
   descricao: 'Essas propostas contrariam decisões registradas no `CLAUDE.md` (menu de 16/11, ligas e moedas de 01/11, anúncios de 01/11, Criar sem texto de 16/11, Prévia de 31/10, "nenhuma seção tem cor
     própria"). Cada uma diz a diretriz, o motivo, o benefício e o risco. A amostra é pequena: antes de reconstruir, 5 entrevistas com casas ativas, 5 com quem desistiu, e um teste de página de loja com
     duas mensagens.'
@@ -204,10 +165,9 @@ oportunidades:
   - plus
   - perfil
   temas:
-  - integracao
+  - nova-funcionalidade
   - gamificacao
   - monetizacao
-  - operacao
   descricao: '- Só para o admin: Benefícios (catálogo das moedas), "Ver anúncios neste aparelho", "Liberar tudo"; painel `public/admin.html`.'
   fontes:
   - main:docs/audit/INVENTORY.md#L289 (Inventário estrutural do Homya (app novo) › 11. Elementos escondidos ou só para alguns)
@@ -229,11 +189,11 @@ oportunidades:
   - casa
   - rotina
   temas:
+  - nova-funcionalidade
   - integracao
   - navegacao
   - gamificacao
   - planos-limites
-  - operacao
   descricao: O app tem 67 rotas, 93 janelas e páginas, 17 tipos de hábito, 15 opções no Criar, 5 moedas de jogo (pts da semana, nível, saldo, moedas do Plus, média da liga), bordas, títulos, surpresas,
     vídeo premiado, liga entre casas, votação, mural, filmes, carro, dieta, luta, jejum, remédios, rotina com escala. O uso real está concentrado em tarefas da casa, contas e compras, nas casas com mais
     de uma pessoa.
@@ -259,12 +219,10 @@ oportunidades:
   - correcao
   - nova-funcionalidade
   - concorrentes
-  - integracao
   - navegacao
   - interface
   - nielsen
   - gamificacao
-  - operacao
   problema: F-020
   descricao: a mesma palavra para coisas diferentes; parece erro
   fontes:
@@ -306,7 +264,6 @@ oportunidades:
   - gamificacao
   - planos-limites
   - aquisicao
-  - operacao
   problema: F-025
   descricao: o `CLAUDE.md` diz que moedas são só de quem paga. Ou é convite intencional (mostrar o que perderia), ou é vazamento de regra
   fontes:
@@ -339,14 +296,13 @@ oportunidades:
   titulo: P-03 gamificação
   modulos:
   - gamificacao
-  - dinheiro
   - privacidade
+  - dinheiro
   temas:
   - simplificar
   - integracao
   - gamificacao
   - seguranca-privacidade
-  - operacao
   descricao: '| P-03 gamificação | Simplificar camadas e tornar opcional, não remover indiscriminadamente | avaliar com/sem, privacidade de liga, sem saúde/gastos premiados, moedas off |'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/FINAL-REPORT.md#L12 (FINAL-REPORT — parecer documental e revisão adversarial › Revisão adversarial das 12 propostas Claude)
@@ -372,7 +328,6 @@ oportunidades:
   - gamificacao
   - arquitetura
   - seguranca-privacidade
-  - operacao
   problema: IA-035
   descricao: IA-035 P0 condicional, transparência/privacidade liga — Liga.tsx 92–95 diz só nome/foto/liga/pontos; 160–207 renderiza título, harmonia, medalhas, semanas, apelidos/títulos/níveis de moradores
     quando retornados. pontos.ts 124–133 altera rank_public da casa; não comprova exposição real ou consentimento individual no servidor. — Opt-in explícito casa e morador, preview dos dados, pseudônimo
@@ -405,7 +360,6 @@ oportunidades:
   - gamificacao
   - arquitetura
   - seguranca-privacidade
-  - operacao
   problema: IA-069
   descricao: IA-069 — P1 investigação — dados/pontos.ts 143–161 cache da loja global por casa, saldo potencialmente individual; não usa uid, hook depende de casaId/ligada. Logout pode limpar por outra via,
     não verificado. Cache por uid+casa+sessão, cancelar resposta obsoleta, invalidar na troca. Testar A→B mesma casa em 10s e offline. Risco privacidade; P0 se exposição confirmada.
@@ -432,7 +386,7 @@ oportunidades:
   modulos:
   - gamificacao
   temas:
-  - integracao
+  - nova-funcionalidade
   - gamificacao
   - ativacao-onboarding
   - operacao
@@ -463,7 +417,6 @@ oportunidades:
   modulos:
   - gamificacao
   temas:
-  - integracao
   - personalizacao
   - gamificacao
   - ativacao-onboarding
@@ -497,7 +450,6 @@ oportunidades:
   modulos:
   - gamificacao
   temas:
-  - integracao
   - navegacao
   - gamificacao
   - ativacao-onboarding
@@ -530,13 +482,10 @@ oportunidades:
   - gamificacao
   temas:
   - correcao
-  - aprofundar
   - simplificar
-  - integracao
   - personalizacao
   - gamificacao
   - arquitetura
-  - operacao
   problema: IA-074
   descricao: IA-074 — P1 investigação — regras/pontos.ts 24–33 fallback local para semanas, 36–52 compara metaDa atual/histórica; 230–248 recomputa harmonia até 104 semanas com map[ws] — — 0. Dados ausentes
     tratados como zero se incompletos; pode reduzir nível/alterar histórico. Verificar cobertura house_stats e metaDa (histórico disponível); não afirmar perda efetiva. Mostrar estado desconhecido/cache
@@ -564,11 +513,9 @@ oportunidades:
   modulos:
   - gamificacao
   temas:
-  - integracao
   - gamificacao
   - seguranca-privacidade
   - experimento
-  - operacao
   problema: IA-076
   descricao: IA-076 — P2 hipótese de produto — regras/moedas.ts 6–34 prevê até 400/mês, 7 dias pendente, 12 meses validade; marcos 100/300/1000 e várias regras simultâneas. Como teto afeta marco de 365
     dias não comprovado; regra de 'dia ativo' aceita tarefa/hábito, desafios por pontos podem excluir quem usa só módulos pessoais ou escala diferente. Exigir explicação de caps e exceções, definir eventos
@@ -649,7 +596,6 @@ oportunidades:
   - leis-de-ux
   - gamificacao
   - planos-limites
-  - operacao
   descricao: 'são 5 "moedas" e 6 tipos de recompensa para 15 pessoas. O Duolingo, referência do gênero, tem XP, gemas e sequência. A liga precisa de população: com 28 casas, a vizinhança da liga é pequena
     e quase sempre a mesma'
   fontes:
@@ -683,10 +629,7 @@ oportunidades:
   - perfil
   - sync
   temas:
-  - integracao
-  - aquisicao
   - arquitetura
-  - operacao
   descricao: '| V01 · IA-079; F-027 relacionado | Depois do ACK de título 2, título 3 deve permanecer ou sair. Apenas 2 foi enviado e a fila/armazenamento ficaram vazios. O controle de duas alterações antes
     do envio enviou 3. | Falhou · P1 de integridade no cliente. Promise controlada, timers falsos e fila original. |'
   fontes:

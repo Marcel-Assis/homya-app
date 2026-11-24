@@ -94,31 +94,29 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 | `F-041` | P4 | aberto | Confirmado em parte | Lista de compras a partir da Dieta e da Rotina no Hoje |
 | `F-043` | P4 | aberto | Pendente | Sombra com cor fixa na semana do Hoje |
 
-## Oportunidades de evolução (23)
+## Oportunidades de evolução (12)
 
-Estados: em análise 23. Nada aqui está aprovado só por estar listado. Arquivo: [hoje.yaml](../../evolution/oportunidades/hoje.yaml).
+Estados: em análise 12. Nada aqui está aprovado só por estar listado. Arquivo: [hoje.yaml](../../evolution/oportunidades/hoje.yaml).
 
 - `EVO-02BHOJEROT-002` [em análise] - Todoist: https://www.todoist.com/help/todoist/features/introduction-to-reminders-9PezfU e…
 - `EVO-05AINTEGRA-003` [em análise] A matriz é uma consolidação das relações identificadas até agora, não inventário exaustivo; referências às…
 - `EVO-05AINTEGRA-004` [em análise] Preservar Supabase, React Native e offline-first; não introduzir microserviços ou reescrita total. Usar…
-- `EVO-05CPOSICIO-009` [em análise] E01
 - `EVO-CFINDINGS-002` [em análise] M-001 a M-010
 - `EVO-F-041` [em análise; P4] Resolver F-041: Lista de compras a partir da Dieta e da Rotina no Hoje
 - `EVO-F-043` [em análise; P4] Resolver F-043: Sombra com cor fixa na semana do Hoje
 - `EVO-FINALREPOR-006` [em análise] P-04 monetização
 - `EVO-IA-033` [em análise; P1] Resolver IA-033: Definir se personalização só oculta ou muda universo da métrica; calcular completude a partir de registros e mesma…
 - `EVO-IA-102` [em análise; P2] Resolver IA-102: Blocos.tsx 87–128: chaves de boas-vindas por casa; tarefas, compras, contas, gastos e agenda avaliam existência da…
-- `EVO-OPERACAOCI-021` [em análise] Agora
 - `EVO-P-06` [em análise] P-06 O Hoje
-- … +11 (veja o arquivo)
+- `EVO-PROGRESS-009` [em análise] - Próxima passagem 2B: aprofundar Hoje, turnos/rotina/links, cômodos, mural, convites, perfis, faxina,…
+- `EVO-PROGRESS-014` [em análise] - Consolidação documental concluída: FINDINGS (106 IA + 44 F, 150 referências, 15 frentes, sem…
 
-## Decisões do proprietário (8)
+## Decisões do proprietário (7)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
 - `DEC-026` Gus, 16/11/2026: A página Rotina (abre pela Linha do tempo do Hoje, Gus 16/11; acende a aba Hoje) mostra os próximos dias, o dia escolhido e os tipos de dia; os ajustes (Dias da rotina, aviso antes de dormir, rotinas antigas, apagar) moram em Personalizar … (main:CLAUDE.md#L100)
 - `DEC-029` Gus, 01/11/2026: está primeiro (`gruposDaSecao`, Gus 01/11; no Hoje, o de acesso rápido). (main:CLAUDE.md#L108)
-- `DEC-035` Gus, 02/11/2026: na web só o Android vibra), e a linha fica riscada 420 ms antes de chamar `aoConcluir` (`ANTES_DE_SAIR`); o `Anel` pula quando sobe (o do Seu dia, no Hoje, tem traço grosso, `largura={10}`, Gus 02/11); fechar o dia (main:CLAUDE.md#L121)
 - `DEC-047` Gus, 16/11/2026: O Hoje é uma linha do tempo (Gus 16/11, `components/hoje/LinhaDoTempo.tsx`, regras em `regras/linhaDoTempo.ts`): no alto a capa Próxima (main:CLAUDE.md#L147)
 - `DEC-048` Gus, 02/11/2026: O Resumo do Hoje (Gus 02/11): um `Cartao` por seção (`ResumoDoHoje`, texto em `regras/resumo-hoje.ts`) com o que espera a pessoa ali hoje (main:CLAUDE.md#L153)
 - `DEC-060` Gus, 02/11/2026: No fim do Hoje (ou logo abaixo do Seu dia, em Personalizar › Hoje, que também escolhe os cartões e a ordem), o Resumo (Gus, 02/11), um cartão por seção com o que espera você ali hoje (main:LEIA-ME.md#L43)

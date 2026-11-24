@@ -5,6 +5,8 @@ oportunidades:
   titulo: '- IA-078: capturar operação A, trocar fila para B, remover posição 0 após resposta A; fila B vazia, esperado…'
   modulos:
   - sync
+  - privacidade
+  - transversal
   temas:
   - simplificar
   - integracao
@@ -31,6 +33,7 @@ oportunidades:
   modulos:
   - sync
   - design-system
+  - privacidade
   temas:
   - integracao
   - arquitetura
@@ -49,127 +52,20 @@ oportunidades:
   - aceitacao
   - dependencias
   - prioridade_sugerida
-- id: EVO-05AINTEGRA-006
-  titulo: '- Vínculo: source_type/id, target_type/id, relação, política de propagação/visibilidade e estado. Preferir…'
-  modulos:
-  - sync
-  - privacidade
-  temas:
-  - integracao
-  - arquitetura
-  - seguranca-privacidade
-  - operacao
-  descricao: '- Vínculo: source_type/id, target_type/id, relação, política de propagação/visibilidade e estado. Preferir FKs explícitas por domínio nos fluxos essenciais; se genérico, checar integridade
-    e autorização no servidor. Evitar event bus genérico prematuro.'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L63 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 4. Arquitetura recomendada, incremental)
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
 - id: EVO-05AINTEGRA-008
   titulo: '- Outbox local durável por uid+casa e geração; in-flight imutável; estado…'
   modulos:
   - sync
-  - casa
   - privacidade
+  - transversal
   temas:
   - integracao
   - arquitetura
   - seguranca-privacidade
-  - operacao
   descricao: '- Outbox local durável por uid+casa e geração; in-flight imutável; estado pendente/enviando/confirmado/recusado/conflito; retry com mesma chave. Conflito de edição: merge por campo se independente,
     delta atômico para contadores, revisão explícita quando mesma propriedade muda. Evitar last-write-wins silencioso nos dados críticos. Realtime invalida projeções e não substitui autorização.'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L65 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 4. Arquitetura recomendada, incremental)
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
-- id: EVO-05AINTEGRA-009
-  titulo: '- Migração gradual: mapear dados legados, preservar IDs, versionar snapshots, vínculos por título ambíguos…'
-  modulos:
-  - sync
-  - operacao
-  - compras
-  temas:
-  - correcao
-  - integracao
-  - arquitetura
-  - seguranca-privacidade
-  - operacao
-  descricao: '- Migração gradual: mapear dados legados, preservar IDs, versionar snapshots, vínculos por título ambíguos vão para revisão; dual-read/compatibilidade PWA com janela explícita, teste rollback,
-    sem backfill inventando histórico. Corrigir fila e cache antes de ampliar domínios.'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L67 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 4. Arquitetura recomendada, incremental)
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
-- id: EVO-BACKENDR0R-001
-  titulo: O teste conservou as políticas SQL e a modelagem histórica, com usuários fictícios definidos em `regras.sql`.…
-  modulos:
-  - sync
-  - operacao
-  - compras
-  temas:
-  - integracao
-  - navegacao
-  - retencao
-  - experimento
-  - operacao
-  descricao: O teste conservou as políticas SQL e a modelagem histórica, com usuários fictícios definidos em `regras.sql`. O runner usa stubs para Auth/JWT, Storage, cron, rede e Vault e cria a publicação
-    Realtime. O resultado demonstra replay e regras exercitadas no ambiente SQL histórico. Auth, PostgREST, Storage, entrega de eventos Realtime, Edge Functions e provedores externos precisam de validação
-    separada. [Stub](https://github.com/Marcel-Assis/casa-em-dia/blob/38d717dfe17a6a865cf18729d5e0c4bf1069fb91/supabase/tests/stub.sql) · [Testes SQL](https://github.com/Marcel-Assis/casa-em-dia/blob/38d717dfe17a6a865cf18729d5e0c4bf1069fb91/supabase/tests/regras.sql)
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/BACKEND-R0-R1.md#L9 (Homya — referência de backend e ambiente descartável › O que foi executado)
-  origem: Codex (validação executável)
-  estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
-- id: EVO-CODEXHANDO-005
-  titulo: Os testes devem importar código original e usar mocks do ambiente RN/Supabase, Promises controladas e timers…
-  modulos:
-  - sync
-  - operacao
-  temas:
-  - correcao
-  - integracao
-  - navegacao
-  - importacao-exportacao
-  - operacao
-  descricao: Os testes devem importar código original e usar mocks do ambiente RN/Supabase, Promises controladas e timers falsos. Reproduzir em testes adicionados apenas na branch de validação; não corrigir
-    a implementação para fazê-los passar. Testes que falham por bug devem ser preservados/rotulados, não escondidos. Use fixtures pequenas, com asserts negativos e positivos.
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/CODEX-HANDOFF.md#L14 (CODEX-HANDOFF — validação independente em ambiente executável › Passo B — primeira bateria de regressões (antes de corrigir))
   origem: ChatGPT (auditoria independente)
   estado: em análise
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
@@ -187,11 +83,8 @@ oportunidades:
   - sync
   temas:
   - concorrentes
-  - integracao
   - nielsen
-  - gamificacao
   - arquitetura
-  - operacao
   problema: F-027
   descricao: na casa com várias pessoas offline, o que uma fez some sem explicação
   fontes:
@@ -225,11 +118,9 @@ oportunidades:
   modulos:
   - sync
   temas:
-  - integracao
   - arquitetura
   - seguranca-privacidade
   - experimento
-  - operacao
   problema: IA-077
   descricao: 'IA-077 — P0 condicional — dados.tsx 190–212,219–234,278–294: cache/revs por casa, leitura e descarte de resposta por casa, sem uid/sessão no escopo. Perfil e dados privados podem ser reutilizados
     entre membros da mesma casa; a sessão/shell e RLS podem limitar a exposição, não testados. Cache por uid+casa+geração de sessão, invalidar antes de renderizar nova conta, bloquear leitura obsoleta,
@@ -257,9 +148,8 @@ oportunidades:
   modulos:
   - sync
   temas:
-  - integracao
   - arquitetura
-  - operacao
+  - integracao
   problema: IA-078
   descricao: IA-078 — P1 (P0 se efeito entre contas confirmado) — fila.ts 48–57 muda uid e log enquanto enviar 118–153 aguarda mandar; depois usa log global, slice(1), salvar pela chave uid atual. carregarFila
     também não guarda geração após await ler. Pode perder entrada de B ou executar operação sob sessão errada em troca concorrente. Vincular worker a uid/sessão, pausar/barreira antes da troca, resultado
@@ -290,9 +180,7 @@ oportunidades:
   temas:
   - nova-funcionalidade
   - simplificar
-  - integracao
   - arquitetura
-  - operacao
   problema: IA-079
   descricao: 'IA-079 — P1 — fila.ts 59–69 enfileira mesmo enquanto enviando; fila-regras.ts 27–41 pode juntar na posição zero, sem distinguir in-flight; fila.ts 140 remove primeira após resposta. Ex.: patch
     quantity=2 enviado, novo patch=3 funde, confirmação 2 remove 3. Criar envelope imutável por operação, nunca compactar in-flight, remover por id confirmado, manter ordem/dependência. Teste patch durante
@@ -321,10 +209,7 @@ oportunidades:
   modulos:
   - sync
   temas:
-  - integracao
-  - aquisicao
   - arquitetura
-  - operacao
   problema: IA-080
   descricao: IA-080 — P1 — fila.ts 130–131 trata todo 409 de insert como ok. PostgREST mapeia 23503 (foreign key) e 23505 (unique) para 409; mesmo 23505 pode ser outra constraint. Reconhecer idempotência
     apenas quando ID/constraint e payload correspondem ou servidor retorna resultado da operação; caso contrário recusa recuperável. Testar FK inválida, conflito de chave não correspondente e replay genuíno.
@@ -352,12 +237,10 @@ oportunidades:
   - sync
   temas:
   - correcao
-  - integracao
   - design-system
   - importacao-exportacao
   - arquitetura
   - seguranca-privacidade
-  - operacao
   problema: IA-081
   descricao: IA-081 — P1 — guardado.ts 5–22 retorna default/false em erro de storage, fila.ts 29–36 não aguarda/inspeciona gravar; UI otimista pode indicar sucesso apesar de fila não durável. Distinguir
     pendente em memória, persistido localmente e confirmado; oferecer retry/export de rascunho e aviso de falha; garantir ordenação de writes e teste encerramento do app, storage cheio/indisponível, corrupção.
@@ -386,12 +269,10 @@ oportunidades:
   modulos:
   - sync
   temas:
-  - integracao
   - interface
   - planos-limites
   - importacao-exportacao
   - arquitetura
-  - operacao
   problema: IA-082
   descricao: IA-082 — P1 — partes.ts 29–37 todas limita 20 mil sem indicar truncamento e metas ordenadas ascendente; 95–115 tarefas feitas 90d, conclusões 120d, pagamentos 12m; 145–155 compras 80 últimas;
     200–207 despesas 4m; 278–286 notas 1000 e filmes 500. Limites legítimos para tela/cache, mas não podem representar universo de relatório histórico ou exportação (IA-068). Não afirmar que dados foram
@@ -417,9 +298,7 @@ oportunidades:
   modulos:
   - sync
   temas:
-  - integracao
   - arquitetura
-  - operacao
   problema: IA-084
   descricao: 'IA-084 — P1 — dados.tsx 409–424: fecha tarefa mãe antes de complete_task e insere registros de hábitos depois, em comandos distintos; 425–436 undo combina exclusão/undo independente. Se conclusão
     recusada, registro relacionado ainda pode ser enviado, ou mãe fechada indevidamente. Além de IA-023/043 (título), usar comando único com IDs e ocorrência, autorização e política de undo, validar servidor
@@ -448,9 +327,7 @@ oportunidades:
   - sync
   temas:
   - correcao
-  - integracao
   - arquitetura
-  - operacao
   problema: IA-085
   descricao: IA-085 — P1 investigação — fila.ts 118–147 repete RPC em rede/5xx e não exige identificador de operação universal. Alguns já têm p_op/p_id (goal_day_add, finish_purchase) e podem ser idempotentes;
     complete_task envia p_task_id/p_done_at, sem p_op explícito. Não concluir duplicação real sem ver RPC. Inventariar idempotência de cada comando com efeito acumulativo e validar resposta perdida após
@@ -479,11 +356,8 @@ oportunidades:
   - sync
   temas:
   - correcao
-  - integracao
-  - navegacao
   - design-system
   - seguranca-privacidade
-  - operacao
   problema: IA-086
   descricao: IA-086 — P1 investigação segurança — supabase.ts 13–25 usa x-casa global; comentário indica fallback para casa padrão quando não membro; partes.ts várias consultas sem filtro explícito de household_id,
     dependem de RLS e contexto. Header controlável não é autorização. Validar RLS e grants/SECURITY DEFINER, falhar fechado em casa inválida/revogada, escopo explícito por requisição e token, não confiar
@@ -528,34 +402,6 @@ oportunidades:
   - aceitacao
   - dependencias
   - prioridade_sugerida
-- id: EVO-OPERACAOCI-018
-  titulo: '- **Após promover**, confirmar a versão Cloudflare e o SHA servidos, HTTPS, tipos de conteúdo e cache de `/`,…'
-  modulos:
-  - sync
-  - operacao
-  - habitos.leitura
-  temas:
-  - integracao
-  - navegacao
-  - arquitetura
-  - seguranca-privacidade
-  - operacao
-  descricao: '- Após promover, confirmar a versão Cloudflare e o SHA servidos, HTTPS, tipos de conteúdo e cache de `/`, rota profunda, manifesto, service worker, JS com hash e páginas de privacidade/exclusão.
-    Validar CSP, resposta do painel/config sem expor valores e monitorar erros e latência. Em staging, executar também navegador limpo e sessão com service worker da versão anterior, atualização offline
-    → online, rota profunda e rollback. Em produção, smoke público somente leitura, sem login ou escrita sintética até autorização específica.'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L90 (Operação técnica e publicação do Homya › 6. Pós-deploy, rollback e autorização)
-  origem: Codex (validação executável)
-  estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
 - id: EVO-ROAD-R1
   titulo: 'Pacote R1 (gate): isolamento de sessão, cache e autorização; T02 IA-020/035/050/061/069/077/086, F-011/022/023'
   modulos:
@@ -563,7 +409,6 @@ oportunidades:
   - privacidade
   - filmes
   temas:
-  - integracao
   - arquitetura
   - seguranca-privacidade
   - experimento
@@ -583,34 +428,4 @@ oportunidades:
   - beneficio
   - impacto
   - riscos
-  - prioridade_sugerida
-- id: EVO-VRELEASEGAT-001
-  titulo: G3 · Sincronização
-  modulos:
-  - sync
-  - plataforma
-  temas:
-  - correcao
-  - integracao
-  - arquitetura
-  - operacao
-  descricao: '| G3 · Sincronização | FAIL | V01–V04 demonstraram perda, contaminação de estado entre sessões, recusa silenciosa e falha de armazenamento mascarada. IA-083 tem duas operações separadas. Validar
-    retries e idempotência com commit real descartável. |'
-  fontes:
-  - audit/independent-validation:docs/independent-audit/RELEASE-GATES.md#L10 (Gates de liberação iOS)
-  origem: Codex (validação executável)
-  estado: em análise
-  relacionadas:
-  - EVO-IA-083
-  - G3
-  - V01
-  - V04
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
   - prioridade_sugerida

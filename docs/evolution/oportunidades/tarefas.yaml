@@ -10,9 +10,7 @@ oportunidades:
   temas:
   - correcao
   - concorrentes
-  - integracao
   - planos-limites
-  - operacao
   descricao: '| Tarefas, subtarefas, atribuição, recorrência flexível, rodízio, pular, desfazer, edição em lote de atrasadas | C/P | Todoist/Things; corrigir séries e exceções |'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md#L25 (Lote 2A — Tarefas, Projetos, Agenda, Rotina e Casa › Matriz competitiva e oportunidades (C observado;
@@ -40,7 +38,6 @@ oportunidades:
   temas:
   - nova-funcionalidade
   - integracao
-  - operacao
   descricao: '| Criar tarefa doméstica | estimar duração e esforço opcional, responsável ou voluntário; visibilidade explícita |'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md#L55 (Lote 2A — Tarefas, Projetos, Agenda, Rotina e Casa › Proposta integrada)
@@ -62,47 +59,12 @@ oportunidades:
   - agenda
   - projetos
   temas:
-  - integracao
   - navegacao
   - retencao
   - monetizacao
-  - operacao
   descricao: '- Conservadora: manter navegação atual e unificar filtros, captura, data planejada/prazo, estados e recorrência.'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md#L59 (Lote 2A — Tarefas, Projetos, Agenda, Rotina e Casa › UX, retenção e monetização)
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
-- id: EVO-02ATAREFAS-023
-  titulo: '- Free: tarefas e colaboração essenciais, recorrência básica suficiente para rotina real, agenda e correções…'
-  modulos:
-  - tarefas
-  - plus
-  - agenda
-  temas:
-  - correcao
-  - aprimorar
-  - integracao
-  - interface
-  - retencao
-  - monetizacao
-  - planos-limites
-  - importacao-exportacao
-  - seguranca-privacidade
-  - operacao
-  descricao: '- Free: tarefas e colaboração essenciais, recorrência básica suficiente para rotina real, agenda e correções de dados, visibilidade/privacidade, integração básica. Avaliar elevar 3 recorrentes
-    e 30 tarefas abertas (limites reportados no inventário anterior, verificar configuração atual). Plus: escalas avançadas, automações opt-in, modelos, visão timeline/Gantt avançada, relatórios de capacidade
-    e cooperação; não cobrar para corrigir conflitos, exportar dados pessoais ou ajustar privacidade. Plano casa opcional a validar, não decisão.'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md#L62 (Lote 2A — Tarefas, Projetos, Agenda, Rotina e Casa › UX, retenção e monetização)
   origem: ChatGPT (auditoria independente)
   estado: em análise
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
@@ -119,9 +81,8 @@ oportunidades:
   modulos:
   - tarefas
   - casa
-  - habitos.treino
+  - transversal
   temas:
-  - concorrentes
   - integracao
   - gamificacao
   - ativacao-onboarding
@@ -130,7 +91,6 @@ oportunidades:
   - conversao
   - aquisicao
   - seguranca-privacidade
-  - operacao
   descricao: '- Retenção: primeira tarefa concluída, primeira rotina útil, primeiro convite aceito, primeira integração usada; revisão diária/semana com progresso e próximos passos; notificações no horário
     escolhido, resumo consolidado, sem vergonha, ranking opcional, não aumentar carga mental. Medir D1/D7/D30 por ações significativas, tempo de criação, % conflitos resolvidos, % tarefas redistribuídas
     com consentimento, uso da integração, conversão e cancelamento. Dados analíticos sem títulos privados.'
@@ -180,7 +140,6 @@ oportunidades:
   - dinheiro
   temas:
   - concorrentes
-  - integracao
   - psicologia
   descricao: '- Desvantagens: punição por tarefa não feita (OurHome) gera culpa; evitar.'
   fontes:
@@ -206,9 +165,7 @@ oportunidades:
   - plus
   temas:
   - concorrentes
-  - integracao
   - planos-limites
-  - operacao
   descricao: '- Como adaptar: os limites do Grátis (30 tarefas por fazer, 3 que se repetem) seguem essa lógica; Tarefas precisa de menos camadas de filtro (F-018).'
   fontes:
   - 'main:docs/audit/BENCHMARK.md#L45 (Benchmarking › Por categoria › Tarefas e produtividade: Todoist (S3))'
@@ -231,10 +188,9 @@ oportunidades:
   - tarefas
   - busca
   temas:
-  - integracao
+  - nova-funcionalidade
   - interface
   - ativacao-onboarding
-  - operacao
   descricao: '| M-002 | Vazios que ensinam no primeiro acesso | Todas as telas do roteiro "novo" dizem o que fazer e oferecem o toque | E01-021, E01-022, PDF 07 |'
   fontes:
   - 'main:docs/audit/FINDINGS.md#L585 (Achados da auditoria de lançamento › MANTER: o que funciona e deve ficar)'
@@ -257,12 +213,9 @@ oportunidades:
   - tarefas
   temas:
   - concorrentes
-  - integracao
   - navegacao
   - interface
   - leis-de-ux
-  - gamificacao
-  - operacao
   problema: F-018
   descricao: três camadas antes da primeira tarefa, duas delas com a mesma peça de fichas; em 320 px a primeira tarefa desce
   fontes:
@@ -294,8 +247,7 @@ oportunidades:
   modulos:
   - tarefas
   temas:
-  - integracao
-  - operacao
+  - outro
   problema: IA-024
   descricao: '**IA-024 P1 (integridade de recorrência, confiança alta na projeção cliente)**: dados/tarefas.ts 124–143 altera due_date ao adiar; regras/tarefas.ts 103–146 usa due_date como âncora de intervalos
     fixos e semanas alternadas. Atrasar terça a quarta pode deslocar intervalo de 2 dias; confirmar semântica desejada e RPC. Separar âncora da série, ocorrência e exceção, escolher esta/esta e futuras/todas,
@@ -323,8 +275,7 @@ oportunidades:
   modulos:
   - tarefas
   temas:
-  - integracao
-  - operacao
+  - outro
   problema: IA-030
   descricao: '**IA-030 P2 (semântica de previsão)**: regras/tarefas.ts 103–146 calcula próxima data a partir da conclusão quando ad, mas caiNoDia projeta dias futuros pelo intervalo da data atual sem distinguir
     ad. Ocorrência futura é condicional, não compromisso confirmado. Distinguir estimativas de datas fixas na agenda e não contar como indisponibilidade definitiva. Aceitação: limpeza após 7 dias da execução,
@@ -359,38 +310,6 @@ oportunidades:
   origem: ChatGPT (auditoria independente)
   estado: em análise
   integracao: I20
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
-- id: EVO-VRELEASEGAT-004
-  titulo: R2, após R1
-  modulos:
-  - tarefas
-  - dinheiro
-  - personalizacao
-  temas:
-  - correcao
-  - integracao
-  - arquitetura
-  - operacao
-  descricao: '| R2, após R1 | Fila e persistência por operação/conta | IA-078–081 reproduzidos. Fazer V01–V04 passarem, depois testar perda de resposta, recuperação, reentrada, conflito e idempotência.
-    |'
-  fontes:
-  - audit/independent-validation:docs/independent-audit/RELEASE-GATES.md#L26 (Gates de liberação iOS › PRs sugeridos, na ordem das dependências)
-  origem: Codex (validação executável)
-  estado: em análise
-  relacionadas:
-  - EVO-IA-078
-  - R1
-  - R2
-  - V01
-  - V04
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio

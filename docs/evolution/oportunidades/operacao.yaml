@@ -1,6 +1,57 @@
 # Oportunidades de evolução — módulo principal: operacao. GERADO por scripts/contexto/importacao/auditorias.py a partir das auditorias.
 # Nada aqui está aprovado nem implementado só por estar listado. Curadoria (estado, aprovação, prioridade) em docs/evolution/curadoria.yaml.
 oportunidades:
+- id: EVO-05AINTEGRA-009
+  titulo: '- Migração gradual: mapear dados legados, preservar IDs, versionar snapshots, vínculos por título ambíguos…'
+  modulos:
+  - operacao
+  - sync
+  - transversal
+  temas:
+  - correcao
+  - integracao
+  - arquitetura
+  - seguranca-privacidade
+  - operacao
+  descricao: '- Migração gradual: mapear dados legados, preservar IDs, versionar snapshots, vínculos por título ambíguos vão para revisão; dual-read/compatibilidade PWA com janela explícita, teste rollback,
+    sem backfill inventando histórico. Corrigir fila e cache antes de ampliar domínios.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L67 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 4. Arquitetura recomendada, incremental)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-BACKENDR0R-001
+  titulo: O teste conservou as políticas SQL e a modelagem histórica, com usuários fictícios definidos em `regras.sql`.…
+  modulos:
+  - operacao
+  - sync
+  - compras
+  temas:
+  - outro
+  descricao: O teste conservou as políticas SQL e a modelagem histórica, com usuários fictícios definidos em `regras.sql`. O runner usa stubs para Auth/JWT, Storage, cron, rede e Vault e cria a publicação
+    Realtime. O resultado demonstra replay e regras exercitadas no ambiente SQL histórico. Auth, PostgREST, Storage, entrega de eventos Realtime, Edge Functions e provedores externos precisam de validação
+    separada. [Stub](https://github.com/Marcel-Assis/casa-em-dia/blob/38d717dfe17a6a865cf18729d5e0c4bf1069fb91/supabase/tests/stub.sql) · [Testes SQL](https://github.com/Marcel-Assis/casa-em-dia/blob/38d717dfe17a6a865cf18729d5e0c4bf1069fb91/supabase/tests/regras.sql)
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/BACKEND-R0-R1.md#L9 (Homya — referência de backend e ambiente descartável › O que foi executado)
+  origem: Codex (validação executável)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
 - id: EVO-BACKENDR0R-002
   titulo: O snapshot histórico contém `account`, `agenda`, `backup`, `filmes`, `nfce`, `push` e `revenuecat`. A…
   modulos:
@@ -9,12 +60,8 @@ oportunidades:
   - compras
   temas:
   - aprofundar
-  - integracao
-  - navegacao
-  - retencao
   - importacao-exportacao
   - seguranca-privacidade
-  - operacao
   descricao: O snapshot histórico contém `account`, `agenda`, `backup`, `filmes`, `nfce`, `push` e `revenuecat`. A presença das funções comprova fonte disponível, não paridade da versão implantada das funções,
     seus imports, configuração JWT, segredos, jobs ou destinos externos. As fontes históricas devem ser tratadas como referência durante a reconciliação. [Funções históricas](https://github.com/Marcel-Assis/casa-em-dia/tree/38d717dfe17a6a865cf18729d5e0c4bf1069fb91/supabase/functions)
   fontes:
@@ -36,7 +83,6 @@ oportunidades:
   - operacao
   - design-system
   temas:
-  - integracao
   - seguranca-privacidade
   - operacao
   descricao: 1. Recuperar a fonte autoritativa. Solicitar os SQL posteriores à migração e um catálogo somente de schema aprovado pelo titular, sem linhas, segredos ou URLs operacionais sensíveis. Obter
@@ -61,11 +107,8 @@ oportunidades:
   - dinheiro
   - projetos
   temas:
-  - integracao
   - automacao
-  - navegacao
   - arquitetura
-  - operacao
   descricao: 2. Versionar num PR próprio. Consolidar `supabase/migrations/`, `functions/`, `tests/`, configuração local e um seed estritamente sintético no `homya-app`. Preferir histórico mais deltas originais
     recuperados. Se houver lacunas irrecuperáveis, propor baseline reconciliado para instalações novas, com proveniência e verificação do diff. Adoção por projetos existentes requer decisão separada sobre
     seu ledger de migrações. Gerar tipos automaticamente do banco descartável e conferir a diferença com os tipos atuais.
@@ -89,8 +132,8 @@ oportunidades:
   - dinheiro
   - projetos
   temas:
+  - nova-funcionalidade
   - integracao
-  - navegacao
   - importacao-exportacao
   - seguranca-privacidade
   - operacao
@@ -110,6 +153,39 @@ oportunidades:
   - aceitacao
   - dependencias
   - prioridade_sugerida
+- id: EVO-CFINALREPOR-005
+  titulo: Não lançar nesta semana. Resolver os 3 P0 (poucos dias), os P1 que são texto e configuração (F-004, F-005,…
+  modulos:
+  - operacao
+  - habitos.treino
+  - compras
+  temas:
+  - aprofundar
+  - monetizacao
+  descricao: Não lançar nesta semana. Resolver os 3 P0 (poucos dias), os P1 que são texto e configuração (F-004, F-005, F-007, F-011, F-012) e passar o roteiro no aparelho. Em paralelo, decidir o centro
+    do produto e a monetização (`PROPOSTAS.md`, P-01 e P-04), porque mudam a ficha da loja e a primeira semana de quem instala. Com isso, o Homya chega às lojas com um produto mais completo e coeso que
+    a média da categoria, e com a operação pronta para ver o que acontece depois.
+  fontes:
+  - main:docs/audit/FINAL-REPORT.md#L98 (Parecer final da auditoria de lançamento › Recomendação)
+  origem: 'Claude (auditoria de lançamento, PR #227)'
+  estado: em análise
+  prioridade_sugerida: P0
+  relacionadas:
+  - EVO-F-004
+  - EVO-F-005
+  - EVO-F-007
+  - EVO-F-011
+  - EVO-F-012
+  - EVO-P-01
+  - EVO-P-04
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
 - id: EVO-CODEXHANDO-002
   titulo: '- Sem segredos de produção, login real, chamadas de escrita a serviços reais, deploy, envio Sentry de…'
   modulos:
@@ -117,7 +193,6 @@ oportunidades:
   - plus
   - auth
   temas:
-  - integracao
   - monetizacao
   - seguranca-privacidade
   - operacao
@@ -136,6 +211,29 @@ oportunidades:
   - aceitacao
   - dependencias
   - prioridade_sugerida
+- id: EVO-CODEXHANDO-005
+  titulo: Os testes devem importar código original e usar mocks do ambiente RN/Supabase, Promises controladas e timers…
+  modulos:
+  - operacao
+  - sync
+  temas:
+  - correcao
+  - importacao-exportacao
+  descricao: Os testes devem importar código original e usar mocks do ambiente RN/Supabase, Promises controladas e timers falsos. Reproduzir em testes adicionados apenas na branch de validação; não corrigir
+    a implementação para fazê-los passar. Testes que falham por bug devem ser preservados/rotulados, não escondidos. Use fixtures pequenas, com asserts negativos e positivos.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/CODEX-HANDOFF.md#L14 (CODEX-HANDOFF — validação independente em ambiente executável › Passo B — primeira bateria de regressões (antes de corrigir))
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
 - id: EVO-CODEXREVIE-001
   titulo: Verificado que repositório Marcel-Assis/casa-em-dia possui supabase/functions/account/index.ts (blob…
   modulos:
@@ -143,12 +241,8 @@ oportunidades:
   - design-system
   - sync
   temas:
-  - integracao
-  - navegacao
   - planos-limites
-  - aquisicao
   - arquitetura
-  - experimento
   - operacao
   descricao: Verificado que repositório Marcel-Assis/casa-em-dia possui supabase/functions/account/index.ts (blob c0f07880e385bf464e8e3a23da8f85a5b5918bde), supabase/migrations/20261004000000_base.sql,
     20261012000200_v97_casa_do_aparelho_e_fila.sql, 20261015140000_v117_nota_codigo.sql, 20261101000000_v165_limites_de_abuso.sql e supabase/tests/regras.sql, por leitura/busca do conector. Candidato a
@@ -167,10 +261,82 @@ oportunidades:
   - aceitacao
   - dependencias
   - prioridade_sugerida
+- id: EVO-CODEXREVIE-002
+  titulo: Não esperar por iOS/backend para hotfix isolado IA-001/F-001, que já tem regressão e baixo acoplamento.…
+  modulos:
+  - operacao
+  - compras
+  - sync
+  temas:
+  - correcao
+  - aprofundar
+  - automacao
+  - ativacao-onboarding
+  - precos
+  - importacao-exportacao
+  - arquitetura
+  - operacao
+  descricao: Não esperar por iOS/backend para hotfix isolado IA-001/F-001, que já tem regressão e baixo acoplamento. Primeiro PR pequeno, a partir da main verificada, contendo exclusivamente correção do
+    crash e regressão durável derivada de item.case.tsx; preservar opção de anotar preço, estados sem histórico/com histórico/com loja, executar tipos/lint/Jest e reprodução Chromium offline. Não importar
+    indiscriminadamente todos os arquivos da branch de validação (contém regressões intencionalmente falhas). PR para revisão, sem merge/deploy. Em paralelo apenas investigação R0/R1 do backend e fixtures;
+    depois R2 fila, conforme ROADMAP. Não corrigir IA-065. Não reescrever arquitetura nem iniciar expansão funcional nesta fase. Depois de revisão do primeiro PR, autorizar pacotes pequenos por dependência;
+    nenhum gate completo aprovado automaticamente.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/CODEX-REVIEW.md#L8 (CODEX-REVIEW — revisão da validação e próxima execução › Próxima recomendação (depende de autorização de implementação))
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  relacionadas:
+  - EVO-F-001
+  - EVO-IA-001
+  - EVO-IA-065
+  - R0
+  - R1
+  - R2
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-F-023
+  titulo: 'Resolver F-023: Avisos de segurança do banco (senha vazada, search_path, tabelas sem regra)'
+  modulos:
+  - operacao
+  temas:
+  - integracao
+  - gamificacao
+  - seguranca-privacidade
+  problema: F-023
+  descricao: senha conhecida em vazamento passa no cadastro
+  fontes:
+  - main:docs/audit/FINDINGS.md
+  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L586 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
+  - main:docs/audit/FINDINGS.md#L43 (Achados da auditoria de lançamento › Resumo)
+  - 'main:docs/audit/FINDINGS.md#L424 (Achados da auditoria de lançamento › P2: primeiras semanas depois do lançamento › F-023 · P2 · MELHORAR · Comprovado)'
+  origem: Claude (auditoria de lançamento)
+  proposta: ligar "Leaked password protection" no painel; migração fixando `search_path` nas 2 funções
+  justificativa: barato
+  riscos: nenhum
+  aceitacao: avisos de segurança zerados ou justificados
+  concorrencia: 'não se aplica. **Justificativa**: barato'
+  fundamento: OWASP ASVS 2.1.7
+  impacto: médio
+  esforco: muito baixo
+  prioridade_sugerida: P2
+  frente: T02
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - dependencias
 - id: EVO-FINALREPOR-013
   titulo: '3. Integração: regra de registro único não exige event bus ou microserviços. FKs por domínio, transações…'
   modulos:
   - operacao
+  - transversal
   temas:
   - integracao
   - automacao
@@ -190,6 +356,37 @@ oportunidades:
   - aceitacao
   - dependencias
   - prioridade_sugerida
+- id: EVO-FINALREPOR-018
+  titulo: 67 rotas/93 janelas de fonte secundária, 53/67 e 37/93 com status web completo segundo Claude, 14+53…
+  modulos:
+  - operacao
+  - plataforma
+  - dinheiro
+  temas:
+  - aprofundar
+  - planilhas
+  - navegacao
+  - design-system
+  - planos-limites
+  - operacao
+  descricao: 67 rotas/93 janelas de fonte secundária, 53/67 e 37/93 com status web completo segundo Claude, 14+53 parciais, 3 bloqueadas; 306 capturas web parciais de viewport, 19/20 scripts. Nenhum teste
+    independente de app/web/iOS/banco; seis simulações de lógica isoladas em lotes 1B/5A, cinco pares de contraste. Não há manifesto recursivo independente na ferramenta atual, não há acesso verificado
+    ao TestFlight, ASC, RevenueCat, deploy Supabase, dados reais ou testes instalados dos concorrentes. Benchmark comprova oferta pública, não prevalência de uso nem equivalência real de fluxo. Planilhas
+    vistas por descrição, não inspecionadas como arquivos. Nem todo módulo teve 3–5 competidores. Não declarar método concluído por relatório. Para cobertura, executar COVERAGE.md e testar estados reais
+    em ambiente separado.
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/FINAL-REPORT.md#L33 (FINAL-REPORT — parecer documental e revisão adversarial › Cobertura e limites)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
 - id: EVO-OPERACAOCI-001
   titulo: 24/11/2026. Revisão do aplicativo `35ebd247863ca21dfb2acd26e37479aede6a43ea`. O trabalho desta etapa é…
   modulos:
@@ -198,9 +395,7 @@ oportunidades:
   - sync
   temas:
   - integracao
-  - navegacao
   - arquitetura
-  - operacao
   descricao: 24/11/2026. Revisão do aplicativo `35ebd247863ca21dfb2acd26e37479aede6a43ea`. O trabalho desta etapa é documental. A configuração ativa do Cloudflare, o ledger do Supabase e as regras do GitHub
     ainda precisam ser confirmados por seus titulares. Nenhuma publicação de aplicativo, migração de produção, alteração de integração ou merge foi executado.
   fontes:
@@ -223,8 +418,6 @@ oportunidades:
   - habitos
   - dinheiro
   temas:
-  - concorrentes
-  - integracao
   - automacao
   - interface
   - design-system
@@ -232,6 +425,7 @@ oportunidades:
   - arquitetura
   - seguranca-privacidade
   - operacao
+  - integracao
   descricao: Configure Settings → Rules → Rulesets ou Branches → Branch protection rules, conforme o plano do repositório. Alvo `main`, exigir PR, uma aprovação independente, status obrigatório da CI com
     nome estável, revisão de mudanças novas, bloquear force push e exclusão e manter o agente fora de bypass. Proteja workflows, configurações de deploy e migrações com revisão de responsáveis, conforme
     recursos do plano. Mantenha merge manual/autorizado até aprovar uma política específica de automerge ou fila. Depois, permita que GitHub conclua automaticamente um PR já autorizado quando todos os gates
@@ -287,7 +481,7 @@ oportunidades:
   modulos:
   - operacao
   - notificacoes
-  - privacidade
+  - transversal
   temas:
   - integracao
   - automacao
@@ -315,7 +509,7 @@ oportunidades:
   modulos:
   - operacao
   - tarefas
-  - privacidade
+  - plataforma
   temas:
   - correcao
   - integracao
@@ -337,6 +531,31 @@ oportunidades:
   - aceitacao
   - dependencias
   - prioridade_sugerida
+- id: EVO-OPERACAOCI-010
+  titulo: Preview de PR
+  modulos:
+  - operacao
+  - projetos
+  temas:
+  - automacao
+  - seguranca-privacidade
+  - operacao
+  descricao: '| Preview de PR | Workers Builds em Worker de não produção com `npx wrangler preview`, ou job equivalente com escopo de não produção. Ativar só para branches confiáveis, sem segredos para
+    código de forks. Validar URL de preview, política de acesso, limpeza quando o PR fechar e quota. Começar com fixtures ou projeto de teste segregado. `previews` e `preview_urls` sozinhos não certificam
+    esse isolamento. |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L45 (Operação técnica e publicação do Homya › 3. Preview e staging)
+  origem: Codex (validação executável)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
 - id: EVO-OPERACAOCI-011
   titulo: No Cloudflare, o titular cria/seleciona o Worker de staging e configura o hostname, a integração e as…
   modulos:
@@ -345,7 +564,6 @@ oportunidades:
   - projetos
   temas:
   - integracao
-  - navegacao
   - operacao
   descricao: No Cloudflare, o titular cria/seleciona o Worker de staging e configura o hostname, a integração e as permissões. Em Settings → Builds desse Worker, define raiz, branch e comandos e configura
     as variáveis de build de preview/staging. Para previews nativos, configura Previews Base e os valores de build separadamente. `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_ANON_KEY` ficam embutidas
@@ -393,6 +611,35 @@ oportunidades:
   - aceitacao
   - dependencias
   - prioridade_sugerida
+- id: EVO-OPERACAOCI-014
+  titulo: Rodar `npm ci` no Node versionado, `npm run tipos`, lint e Jest, seguido de export web e Playwright/Chromium…
+  modulos:
+  - operacao
+  - plataforma
+  - habitos.corrida
+  temas:
+  - correcao
+  - aprimorar
+  - importacao-exportacao
+  - operacao
+  descricao: Rodar `npm ci` no Node versionado, `npm run tipos`, lint e Jest, seguido de export web e Playwright/Chromium com fixtures e bloqueio de chamadas externas. Fixar Playwright e Wrangler pelo lockfile
+    em PR próprio. Separar testes executados e TODOs no relatório e preservar logs/screenshots de falha como artefatos sem dados privados. Sem `pull_request_target` para executar código do PR com privilégios.
+    Impedir que builds de PR leiam o ambiente de produção. Medir tempo real da compilação para ajustar timeout. Provar disparo abrindo um PR de teste e enviando um segundo commit, antes de tornar o check
+    obrigatório. Se usar merge queue, incluir `merge_group` e validar o check para esse SHA. Para o job de release, usar concorrência própria e não herdar o cancelamento de CI acima. [Workflow atual](https://github.com/Marcel-Assis/homya-app/blob/35ebd24/.github/workflows/testes.yml)
+    · [Eventos do…
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L76 (Operação técnica e publicação do Homya › 4. GitHub Actions a cada atualização)
+  origem: Codex (validação executável)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
 - id: EVO-OPERACAOCI-015
   titulo: 2. Criar PR do backend com `supabase/migrations`, `supabase/functions`, testes SQL, seeds fictícias,…
   modulos:
@@ -401,10 +648,7 @@ oportunidades:
   - dinheiro
   temas:
   - nova-funcionalidade
-  - integracao
-  - navegacao
   - arquitetura
-  - operacao
   descricao: 2. Criar PR do backend com `supabase/migrations`, `supabase/functions`, testes SQL, seeds fictícias, configuração local e documentação de proveniência. Preferir recuperar deltas originais e
     seus IDs. Se estiverem irrecuperáveis, propor baseline reconciliado só para instalações novas, com manifesto de equivalência e plano separado para ledger de projetos existentes. Não preencher a lacuna
     com SQL inferido só dos tipos.
@@ -428,8 +672,6 @@ oportunidades:
   - sync
   - casa
   temas:
-  - integracao
-  - navegacao
   - importacao-exportacao
   - seguranca-privacidade
   - operacao
@@ -456,13 +698,67 @@ oportunidades:
   - habitos
   - sync
   temas:
-  - integracao
-  - navegacao
   - operacao
   descricao: '- Antes da promoção, registrar versão ativa conhecida como boa e manter artefato testado. Verificar host, SHA, destino Supabase, ausência de source maps e artefato íntegro. Preparar `version.json`
     com SHA para diagnóstico e validar sua resposta JSON, pois o fallback SPA pode retornar HTML com HTTP 200.'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L89 (Operação técnica e publicação do Homya › 6. Pós-deploy, rollback e autorização)
+  origem: Codex (validação executável)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-OPERACAOCI-018
+  titulo: '- **Após promover**, confirmar a versão Cloudflare e o SHA servidos, HTTPS, tipos de conteúdo e cache de `/`,…'
+  modulos:
+  - operacao
+  - sync
+  - privacidade
+  temas:
+  - navegacao
+  - arquitetura
+  - seguranca-privacidade
+  - operacao
+  - integracao
+  descricao: '- Após promover, confirmar a versão Cloudflare e o SHA servidos, HTTPS, tipos de conteúdo e cache de `/`, rota profunda, manifesto, service worker, JS com hash e páginas de privacidade/exclusão.
+    Validar CSP, resposta do painel/config sem expor valores e monitorar erros e latência. Em staging, executar também navegador limpo e sessão com service worker da versão anterior, atualização offline
+    → online, rota profunda e rollback. Em produção, smoke público somente leitura, sem login ou escrita sintética até autorização específica.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L90 (Operação técnica e publicação do Homya › 6. Pós-deploy, rollback e autorização)
+  origem: Codex (validação executável)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-OPERACAOCI-019
+  titulo: '- **Falha de smoke**, parar a fila de releases e identificar diferenças entre versão ativa, caches e backend.…'
+  modulos:
+  - operacao
+  - dinheiro
+  - casa
+  temas:
+  - correcao
+  - automacao
+  - arquitetura
+  - operacao
+  - integracao
+  descricao: '- Falha de smoke, parar a fila de releases e identificar diferenças entre versão ativa, caches e backend. Inicialmente, responsável autorizado seleciona a versão conhecida em Workers & Pages
+    → homya-app → Deployments ou executa `wrangler rollback VERSION_ID` com conta e Worker conferidos. A política futura pode permitir rollback automático apenas para falhas objetivas e repetidas, para
+    o ID bom registrado e somente sem incompatibilidade de schema. Reexecutar smoke, conferir a propagação e avisar a operação.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L91 (Operação técnica e publicação do Homya › 6. Pós-deploy, rollback e autorização)
   origem: Codex (validação executável)
   estado: em análise
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
@@ -482,7 +778,6 @@ oportunidades:
   - busca
   temas:
   - nova-funcionalidade
-  - integracao
   - navegacao
   - psicologia
   - retencao
@@ -507,15 +802,60 @@ oportunidades:
   - aceitacao
   - dependencias
   - prioridade_sugerida
+- id: EVO-OPERACAOCI-021
+  titulo: Agora
+  modulos:
+  - operacao
+  - hoje
+  - personalizacao
+  temas:
+  - operacao
+  descricao: '| Agora | Liberar `api.github.com` e conectar identidade de escopo limitado. Compartilhar configuração redigida do Workers Builds e deployments. | Verificar acesso de PR, abrir o PR do hotfix
+    sem merge e propor PR isolado de CI. |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L98 (Operação técnica e publicação do Homya › Ordem proposta e dependências do titular)
+  origem: Codex (validação executável)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-OPERACAOCI-022
+  titulo: Antes de exigir CI
+  modulos:
+  - operacao
+  - personalizacao
+  temas:
+  - operacao
+  descricao: '| Antes de exigir CI | Confirmar ruleset e responsáveis pela revisão. Conceder privilégio de edição de workflow apenas onde necessário. | Validar nova execução por commit no PR, tornar o check
+    estável e documentar evidências. |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L99 (Operação técnica e publicação do Homya › Ordem proposta e dependências do titular)
+  origem: Codex (validação executável)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
 - id: EVO-OPERACAOCI-023
   titulo: Antes de publicar staging
   modulos:
   - operacao
+  - transversal
   - personalizacao
-  - busca
   temas:
+  - nova-funcionalidade
   - integracao
-  - navegacao
   - design-system
   - ativacao-onboarding
   - seguranca-privacidade
@@ -542,7 +882,6 @@ oportunidades:
   - personalizacao
   - privacidade
   temas:
-  - integracao
   - automacao
   - operacao
   descricao: '| Antes de ativar produção | Autorizar troca de publicador, ambientes, política de merge/deploy e critérios de rollback. | Usar um único pipeline auditável, automatizar verificações e promover
@@ -564,10 +903,9 @@ oportunidades:
   titulo: '- [CODEX-REVIEW](CODEX-REVIEW.md): conferida branch audit/independent-validation (main idêntica, alterações…'
   modulos:
   - operacao
+  - plataforma
   - hoje
-  - compras
   temas:
-  - integracao
   - navegacao
   - ativacao-onboarding
   - operacao
@@ -598,8 +936,8 @@ oportunidades:
   titulo: 'Pacote R0 (preparação): checkout base, inventário, fixtures, CI, ambiente backend descartável, logs/sanitização (T15,…'
   modulos:
   - operacao
+  - transversal
   temas:
-  - integracao
   - conversao
   - operacao
   descricao: preparação · checkout base, inventário, fixtures, CI, ambiente backend descartável, logs/sanitização (T15, F-012/039) · — · M · manifesto, baseline real dos testes, dados fictícios e versão
@@ -619,15 +957,40 @@ oportunidades:
   - impacto
   - riscos
   - prioridade_sugerida
+- id: EVO-ROAD-R8
+  titulo: 'Pacote R8 (gate de release): T15; suite real, revisão da versão, privacidade, documentação, testes iOS e backend, conta review,…'
+  modulos:
+  - operacao
+  - perfil
+  - privacidade
+  temas:
+  - seguranca-privacidade
+  - operacao
+  descricao: gate de release · T15; suite real, revisão da versão, privacidade, documentação, testes iOS e backend, conta review, suporte, rollback · R1–R7 · G · PRE-LAUNCH aprovado com evidência, zero
+    bloqueio não resolvido
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/ROADMAP.md#L15 (ROADMAP — execução consolidada e dependências › Ordem e critérios)
+  origem: ChatGPT (auditoria independente)
+  estado: planejada
+  motivo_estado: Pacote do roadmap de estabilização proposto pelas auditorias; execução depende de autorização do proprietário.
+  pacote: R8
+  aceitacao: PRE-LAUNCH aprovado com evidência, zero bloqueio não resolvido
+  dependencias: R1–R7
+  esforco: G
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - riscos
+  - prioridade_sugerida
 - id: EVO-VRELEASEGAT-002
   titulo: R0
   modulos:
   - operacao
+  - plataforma
   - dinheiro
-  - personalizacao
   temas:
   - nova-funcionalidade
-  - integracao
   - operacao
   descricao: '| R0 | Fixtures, build identificado, backend descartável e CI | Lacunas F-039, F-012 e G0. Acrescentar cenários sem rede, versão de banco e logs sanitizados. |'
   fontes:
@@ -648,6 +1011,37 @@ oportunidades:
   - aceitacao
   - dependencias
   - prioridade_sugerida
+- id: EVO-VRELEASEGAT-005
+  titulo: R5, após R1/R2
+  modulos:
+  - operacao
+  - plataforma
+  - compras
+  temas:
+  - correcao
+  - seguranca-privacidade
+  - operacao
+  descricao: '| R5, após R1/R2 | Histórico e segurança de saúde | IA-039/049/051 reproduzidos. Separar migração histórica, identidade do horário e validade da regra. Revisar IA-048 com responsável clínico.
+    |'
+  fontes:
+  - audit/independent-validation:docs/independent-audit/RELEASE-GATES.md#L29 (Gates de liberação iOS › PRs sugeridos, na ordem das dependências)
+  origem: Codex (validação executável)
+  estado: em análise
+  relacionadas:
+  - EVO-IA-039
+  - EVO-IA-048
+  - R1
+  - R2
+  - R5
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
 - id: EVO-VVALIDATION-001
   titulo: Linux x86_64, Node 22.23.5, npm 11.19.1, Expo 58.0.17, RN 0.88.0, Jest 29.7.0, Playwright 1.63.0 e Chromium…
   modulos:
@@ -655,8 +1049,6 @@ oportunidades:
   - compras
   - onboarding
   temas:
-  - integracao
-  - navegacao
   - ativacao-onboarding
   - conversao
   - importacao-exportacao

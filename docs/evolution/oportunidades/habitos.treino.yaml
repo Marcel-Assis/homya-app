@@ -9,8 +9,6 @@ oportunidades:
   - design-system
   temas:
   - concorrentes
-  - integracao
-  - operacao
   descricao: '| Treino | fichas, modelos, séries/reps/carga, descanso, recordes, volume, sugestão carga | C/P | Hevy/Strong: sessão, estabilidade, edição/reordenação, histórico anterior em linha |'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/modules/03A-habitos-treino-corrida-estudos-leitura.md#L25 (Lote 3A — Hábitos, Treino, Corrida, Estudos e Leitura › Matriz competitiva (C observado; P parcial;
@@ -39,9 +37,7 @@ oportunidades:
   - habitos.corrida
   temas:
   - concorrentes
-  - integracao
   - importacao-exportacao
-  - operacao
   descricao: '| Treino | biblioteca com músculos/equipamento/demonstrações, supersets, RPE/RIR, tipos de séries, notas, unidades, export | NV | Hevy/Strong; implementar conforme demanda e licenças, não
     copiar imagens |'
   fontes:
@@ -70,8 +66,7 @@ oportunidades:
   - habitos.corrida
   - habitos.leitura
   temas:
-  - integracao
-  - operacao
+  - outro
   descricao: '| Treino | progressão | P: incremento fixo 2,5kg ou +1 repetição (treino.ts 46–49) | tornar configurável por exercício, não prescrição; considerar esforço, técnica e escolhas de usuário |'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/modules/03A-habitos-treino-corrida-estudos-leitura.md#L27 (Lote 3A — Hábitos, Treino, Corrida, Estudos e Leitura › Matriz competitiva (C observado; P parcial;
@@ -89,71 +84,12 @@ oportunidades:
   - aceitacao
   - dependencias
   - prioridade_sugerida
-- id: EVO-03AHABITOS-006
-  titulo: '- Strava https://support.strava.com/en-us/articles/15402137-how-do-i-record-an-activity-on-strava ;…'
-  modulos:
-  - habitos.treino
-  - habitos.corrida
-  - habitos.leitura
-  temas:
-  - concorrentes
-  - integracao
-  - navegacao
-  - importacao-exportacao
-  - seguranca-privacidade
-  - operacao
-  descricao: '- Strava https://support.strava.com/en-us/articles/15402137-how-do-i-record-an-activity-on-strava ; https://support.strava.com/en-us/articles/15402066-how-do-i-get-my-activities-to-strava
-    ; https://support.strava.com/en-us/articles/15402188-how-do-i-upload-a-manual-activity-to-strava : GPS, dispositivos, importação e manual; privacidade de rotas deve ser padrão.'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/modules/03A-habitos-treino-corrida-estudos-leitura.md#L36 (Lote 3A — Hábitos, Treino, Corrida, Estudos e Leitura › Fontes públicas verificadas 24/11/2026)
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
-  concorrentes:
-  - strava
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
-- id: EVO-03AHABITOS-007
-  titulo: '- Streaks https://streaksapp.com/ : metas automáticas com Saúde Apple; Apple…'
-  modulos:
-  - habitos.treino
-  - habitos.corrida
-  - habitos.leitura
-  temas:
-  - concorrentes
-  - integracao
-  - automacao
-  - seguranca-privacidade
-  - operacao
-  descricao: '- Streaks https://streaksapp.com/ : metas automáticas com Saúde Apple; Apple https://developer.apple.com/documentation/healthkit/authorizing-access-to-health-data e https://developer.apple.com/documentation/healthkit/protecting-user-privacy
-    : permissões granulares, leitura negada indistinguível de ausência de dados, finalidade/privacidade. Não inferir ausência de HealthKit só por busca.'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/modules/03A-habitos-treino-corrida-estudos-leitura.md#L38 (Lote 3A — Hábitos, Treino, Corrida, Estudos e Leitura › Fontes públicas verificadas 24/11/2026)
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
-  concorrentes:
-  - streaks
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
 - id: EVO-03AHABITOS-009
   titulo: 'Free: registro de treino/estudo/leitura/hábitos funcional, histórico suficiente para evolução e exportação…'
   modulos:
   - habitos.treino
+  - privacidade
   - habitos.leitura
-  - plus
   temas:
   - correcao
   - nova-funcionalidade
@@ -169,7 +105,6 @@ oportunidades:
   - importacao-exportacao
   - seguranca-privacidade
   - experimento
-  - operacao
   descricao: 'Free: registro de treino/estudo/leitura/hábitos funcional, histórico suficiente para evolução e exportação básica, lembretes básicos e integrações essenciais. Nunca remover livro por limite;
     se limite necessário, impedir novo cadastro com transparência e oferecer saída/exportação. Plus: análises avançadas por exercício/músculo, modelos e automações, relatórios integrados, tendências, planejamento
     por capacidade. Não cobrar para corrigir dados, privacidade, acesso a próprios registros ou alertas básicos de medicação. Revisar limite 10 ativos e 3 free como hipóteses comerciais. Retenção baseada
@@ -196,80 +131,14 @@ oportunidades:
   - rotina
   temas:
   - nova-funcionalidade
-  - integracao
   - ativacao-onboarding
   - retencao
   - monetizacao
-  - operacao
   descricao: '| Treino | criar ficha ou registrar sessão | histórico e rotina vinculados (quando corrigidos) |'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md#L25 (Lote 5C — Posicionamento, ativação, retenção e monetização › Ativação e onboarding)
   origem: ChatGPT (auditoria independente)
   estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
-- id: EVO-CFINALREPOR-005
-  titulo: Não lançar nesta semana. Resolver os 3 P0 (poucos dias), os P1 que são texto e configuração (F-004, F-005,…
-  modulos:
-  - habitos.treino
-  - compras
-  - dinheiro
-  temas:
-  - aprofundar
-  - integracao
-  - monetizacao
-  - operacao
-  descricao: Não lançar nesta semana. Resolver os 3 P0 (poucos dias), os P1 que são texto e configuração (F-004, F-005, F-007, F-011, F-012) e passar o roteiro no aparelho. Em paralelo, decidir o centro
-    do produto e a monetização (`PROPOSTAS.md`, P-01 e P-04), porque mudam a ficha da loja e a primeira semana de quem instala. Com isso, o Homya chega às lojas com um produto mais completo e coeso que
-    a média da categoria, e com a operação pronta para ver o que acontece depois.
-  fontes:
-  - main:docs/audit/FINAL-REPORT.md#L98 (Parecer final da auditoria de lançamento › Recomendação)
-  origem: 'Claude (auditoria de lançamento, PR #227)'
-  estado: em análise
-  prioridade_sugerida: P0
-  relacionadas:
-  - EVO-F-004
-  - EVO-F-005
-  - EVO-F-007
-  - EVO-F-011
-  - EVO-F-012
-  - EVO-P-01
-  - EVO-P-04
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-- id: EVO-CROADMAP-002
-  titulo: 4. F-003 ficha das lojas e privacidade; F-038 corrigir a documentação do AdMob.
-  modulos:
-  - habitos.treino
-  - hoje
-  - plus
-  temas:
-  - correcao
-  - integracao
-  - monetizacao
-  - seguranca-privacidade
-  - operacao
-  descricao: 4. F-003 ficha das lojas e privacidade; F-038 corrigir a documentação do AdMob.
-  fontes:
-  - 'main:docs/audit/ROADMAP.md#L10 (Roteiro sugerido › Agora: antes de enviar às lojas (1 a 2 semanas))'
-  origem: 'Claude (auditoria de lançamento, PR #227)'
-  estado: em análise
-  relacionadas:
-  - EVO-F-003
-  - EVO-F-038
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio
@@ -293,65 +162,6 @@ oportunidades:
   origem: ChatGPT (auditoria independente)
   estado: em análise
   integracao: I14
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
-- id: EVO-MASTERSPEC-005
-  titulo: '5. UX/UI por tela: Nielsen, HIG iOS, WCAG pertinente, Gestalt, Hick/Fitts, carga cognitiva, Fogg,…'
-  modulos:
-  - habitos.treino
-  - personalizacao
-  - shell
-  temas:
-  - integracao
-  - personalizacao
-  - navegacao
-  - interface
-  - design-system
-  - acessibilidade
-  - nielsen
-  - leis-de-ux
-  - gestalt
-  - psicologia
-  - operacao
-  descricao: '5. UX/UI por tela: Nielsen, HIG iOS, WCAG pertinente, Gestalt, Hick/Fitts, carga cognitiva, Fogg, autodeterminação, vieses comportamentais; composição, qualidade visual, microcopy, acessibilidade,
-    estados e alternativas conservadora/evolutiva/disruptiva. Não confundir aderência ao design system com qualidade; não forçar heurísticas. Personalização por módulos sem esconder dados existentes ou
-    gerar navegação imprevisível.'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/MASTER-SPEC.md#L10 (Homya — especificação da auditoria independente › Método e entregáveis)
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
-- id: EVO-PROGRESS-010
-  titulo: '- Próximo lote 3A: hábitos, treino, corrida, saúde, estudos e leitura; manter validação e inventário…'
-  modulos:
-  - habitos.treino
-  - habitos.corrida
-  - habitos.leitura
-  temas:
-  - integracao
-  - interface
-  - gamificacao
-  - operacao
-  descricao: '- Próximo lote 3A: hábitos, treino, corrida, saúde, estudos e leitura; manter validação e inventário pendentes de todos os lotes. Gamificação transversal e UX visual ainda pendentes.'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md#L50 (Lote 0 — diagnóstico inicial e gates iOS › Checkpoint — lote 2B (2026-11-24))
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio
@@ -389,34 +199,3 @@ oportunidades:
   - riscos
   - aceitacao
   - dependencias
-- id: EVO-VRELEASEGAT-006
-  titulo: R6, após R0–R2
-  modulos:
-  - habitos.treino
-  - habitos.saude
-  - plus
-  temas:
-  - integracao
-  - monetizacao
-  - planos-limites
-  - operacao
-  descricao: '| R6, após R0–R2 | Oferta, ciclo de assinatura e ficha | IA-003/004/098/099/101 e F-003/007. Separar promessa do paywall, lógica de entitlements e ficha, com sandbox e sem cobrança real. |'
-  fontes:
-  - audit/independent-validation:docs/independent-audit/RELEASE-GATES.md#L30 (Gates de liberação iOS › PRs sugeridos, na ordem das dependências)
-  origem: Codex (validação executável)
-  estado: em análise
-  relacionadas:
-  - EVO-F-003
-  - EVO-IA-003
-  - R0
-  - R2
-  - R6
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida

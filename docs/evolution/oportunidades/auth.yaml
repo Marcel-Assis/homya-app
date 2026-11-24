@@ -7,12 +7,10 @@ oportunidades:
   - auth
   - shell
   temas:
-  - integracao
   - navegacao
   - interface
   - design-system
   - acessibilidade
-  - operacao
   descricao: '- https://developer.apple.com/design/human-interface-guidelines/accessibility'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L45 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Referências verificadas)
@@ -33,11 +31,9 @@ oportunidades:
   - auth
   - shell
   temas:
-  - integracao
   - navegacao
   - design-system
   - acessibilidade
-  - operacao
   descricao: '- https://developer.apple.com/design/tips/'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L46 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Referências verificadas)
@@ -58,12 +54,10 @@ oportunidades:
   - auth
   - shell
   temas:
-  - integracao
   - navegacao
   - interface
   - design-system
   - acessibilidade
-  - operacao
   descricao: '- https://developer.apple.com/design/human-interface-guidelines/typography'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L47 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Referências verificadas)
@@ -84,12 +78,10 @@ oportunidades:
   - auth
   - shell
   temas:
-  - integracao
   - navegacao
   - interface
   - design-system
   - acessibilidade
-  - operacao
   descricao: '- https://developer.apple.com/design/human-interface-guidelines/tab-bars'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L49 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Referências verificadas)
@@ -110,12 +102,10 @@ oportunidades:
   - auth
   - shell
   temas:
-  - integracao
   - navegacao
   - interface
   - design-system
   - acessibilidade
-  - operacao
   descricao: '- https://developer.apple.com/design/human-interface-guidelines/gestures/'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L50 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Referências verificadas)
@@ -138,7 +128,6 @@ oportunidades:
   - perfil
   temas:
   - nova-funcionalidade
-  - integracao
   descricao: '| Entrar com Google e Apple, captcha, e-mail de recuperação | produção; não criar contas de teste | conta de teste dedicada (F-002) |'
   fontes:
   - main:docs/audit/COVERAGE.md#L42 (Matriz de cobertura › Limitações que valem para todas as linhas (BLOQUEADO))
@@ -160,10 +149,9 @@ oportunidades:
   modulos:
   - auth
   - plataforma
-  - habitos
-  temas:
-  - integracao
   - operacao
+  temas:
+  - outro
   descricao: 1. Instalar, entrar com Apple, com Google e com e-mail; pedir nova senha e definir.
   fontes:
   - 'main:docs/audit/PRE-LAUNCH.md#L29 (Pré-lançamento: o que precisa estar pronto › Roteiro de teste no aparelho (BLOQUEADO aqui, 15 a 30 minutos no TestFlight e no Play interno))'
@@ -187,7 +175,6 @@ oportunidades:
   temas:
   - nova-funcionalidade
   - integracao
-  - operacao
   descricao: '| J1 | Instalar e começar | loja → Entrar (Apple, Google ou e-mail) → criar casa (`MontarCasa`) → Hoje vazio que ensina → primeira tarefa pelo + | ficha da loja promete o Anotar, que não existe
     mais; Prévia não abriu sem internet | F-003, F-035 |'
   fontes:
@@ -212,12 +199,9 @@ oportunidades:
   - auth
   temas:
   - concorrentes
-  - integracao
   - interface
   - nielsen
-  - gamificacao
   - aquisicao
-  - operacao
   problema: F-002
   descricao: a pessoa que esqueceu a senha não consegue definir uma nova pelo caminho que o app oferece. Ela entra uma vez pelo link e, na próxima, continua sem senha
   fontes:
@@ -256,13 +240,10 @@ oportunidades:
   temas:
   - correcao
   - concorrentes
-  - integracao
   - navegacao
   - nielsen
-  - gamificacao
   - arquitetura
   - seguranca-privacidade
-  - operacao
   problema: F-015
   descricao: quem sai sem internet perde o que não subiu (a fila só volta se a mesma pessoa entrar); num aparelho emprestado, os dados ficam
   fontes:
@@ -297,9 +278,7 @@ oportunidades:
   - auth
   temas:
   - nova-funcionalidade
-  - integracao
   - aquisicao
-  - operacao
   problema: IA-002
   descricao: 'IA-002 — P0 — Confirmada lacuna estática; F-002 — src/dados/entrar.ts: resetPasswordForEmail aponta à raiz; src/dados/sessao.tsx não distingue PASSWORD_RECOVERY; public/.well-known/apple-app-site-association
     só convite. Teste e-mail, link expirado/reusado, abertura em iOS/web, senha nova, novo login; não assumir que link funcionou sem teste.'
@@ -328,11 +307,9 @@ oportunidades:
   - auth
   - perfil
   temas:
-  - integracao
-  - navegacao
+  - nova-funcionalidade
   - design-system
   - seguranca-privacidade
-  - operacao
   problema: IA-005
   descricao: 'IA-005 — P0 se ausência confirmada — Novo: risco de revogação Sign in with Apple — src/dados/entrar.ts usa identityToken; src/dados/conta.ts invoca account; implementação localizada em casa-em-dia/supabase/functions/account/index.ts
     exclui Supabase Auth sem chamada Apple /auth/revoke no arquivo. Não prova ausência no backend implantado; verificar versão e fluxo server-side, revogar tokens de acordo com Apple TN3194; teste de exclusão/reentrada
@@ -361,7 +338,6 @@ oportunidades:
   modulos:
   - auth
   temas:
-  - integracao
   - arquitetura
   - operacao
   descricao: gate · login, recuperação, exclusão e Apple revoke; T01 IA-002/005/006 · R0,R1 · M/G · e-mail/link expirado, Apple e demais login oferecidos, exclusão idempotente e verificada

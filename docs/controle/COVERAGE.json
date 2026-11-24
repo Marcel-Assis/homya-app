@@ -2816,6 +2816,10 @@
    "modulo": "ferramentas",
    "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
   },
+  "scripts/contexto/diagnostico.js": {
+   "modulo": "ferramentas",
+   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+  },
   "scripts/contexto/gerar-docs.js": {
    "modulo": "ferramentas",
    "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
@@ -2841,6 +2845,10 @@
    "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
   },
   "scripts/contexto/lib/indice.js": {
+   "modulo": "ferramentas",
+   "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
+  },
+  "scripts/contexto/medir-contexto.js": {
    "modulo": "ferramentas",
    "justificativa": "Peça compartilhada, tipo, teste ou ferramenta: coberto pelo documento do módulo (docs/product/modulos) e pelo índice"
   },
@@ -3928,7 +3936,9 @@
   "src/components/eu/Registrar.tsx": {
    "modulo": "habitos",
    "funcionalidades": [
+    "habitos.dieta.energia",
     "habitos.registrar",
+    "habitos.saude.agua",
     "habitos.treino"
    ]
   },
@@ -4897,6 +4907,7 @@
     "habitos.dieta",
     "habitos.dieta.alimentos",
     "habitos.dieta.custo",
+    "habitos.dieta.energia",
     "habitos.dieta.refeicoes"
    ]
   },
@@ -5424,9 +5435,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 554,
+   "total": 556,
    "ligados": 341,
-   "justificados": 213,
+   "justificados": 215,
    "semClassificacao": 0
   }
  }

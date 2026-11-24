@@ -92,9 +92,9 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 | `F-031` | P3 | aberto | Pendente | Personalizar repete a lista (ordem e chaves) |
 | `F-033` | P3 | aberto | Pendente | "O Homya mostra primeiro" começa em "A casa toda", contra o "você primeiro" |
 
-## Oportunidades de evolução (10)
+## Oportunidades de evolução (9)
 
-Estados: em análise 10. Nada aqui está aprovado só por estar listado. Arquivo: [personalizacao.yaml](../../evolution/oportunidades/personalizacao.yaml).
+Estados: em análise 9. Nada aqui está aprovado só por estar listado. Arquivo: [personalizacao.yaml](../../evolution/oportunidades/personalizacao.yaml).
 
 - `EVO-04BGAMIFIC-001` [em análise] - R045/R046: wrappers personalizar, components/comum/Personalizar.tsx, dados/telas.ts, regras/telas.ts;…
 - `EVO-04BGAMIFIC-005` [em análise] Separar quatro níveis: módulos ativos, composição/ordem da navegação, painéis e filtros,…
@@ -103,7 +103,6 @@ Estados: em análise 10. Nada aqui está aprovado só por estar listado. Arquivo
 - `EVO-CROADMAP-001` [em análise] Ordem por impacto e esforço. Itens com mudança de layout precisam do print e do ok do Gus antes de ir para a…
 - `EVO-F-031` [em análise; P3] Resolver F-031: Personalizar repete a lista (ordem e chaves)
 - `EVO-F-033` [em análise; P3] Resolver F-033: "O Homya mostra primeiro" começa em "A casa toda", contra o "você primeiro"
-- `EVO-OPERACAOCI-022` [em análise] Antes de exigir CI
 - `EVO-OPERACAOCI-024` [em análise] Antes de certificar backend
 - `EVO-P-08` [em análise] P-08 Personalização
 

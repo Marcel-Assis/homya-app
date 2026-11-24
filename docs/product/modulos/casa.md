@@ -131,28 +131,27 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 | `F-026` | P2 | aberto | Pendente | Sem convite com recompensa nem medição do funil |
 | `IA-027` | P2 | aberto | Pendente | **IA-027 P2 (modelo de justiça doméstica)**: QuemFez.tsx 276–281 define equilíbrio por distância de divisão igual; regras/casa.ts 159–183 estima meta de pontos… |
 
-## Oportunidades de evolução (25)
+## Oportunidades de evolução (21)
 
-Estados: em análise 25. Nada aqui está aprovado só por estar listado. Arquivo: [casa.yaml](../../evolution/oportunidades/casa.yaml).
+Estados: em análise 21. Nada aqui está aprovado só por estar listado. Arquivo: [casa.yaml](../../evolution/oportunidades/casa.yaml).
 
 - `EVO-02ATAREFAS-014` [em análise] Cômodos, sugestões de tarefas, faxina, responsabilidade compartilhada
 - `EVO-02ATAREFAS-015` [em análise] - Sweepy: https://sweepy.com/ ; https://apps.apple.com/br/app/sweepy-home-cleaning-schedule/id1498897320 .…
 - `EVO-02BHOJEROT-003` [em análise] - Sweepy: https://apps.apple.com/br/app/sweepy-home-cleaning-schedule/id1498897320 — prioridade por sujeira,…
-- `EVO-02BHOJEROT-008` [em análise] Free: Hoje útil, rotinas e alertas básicos, compartilhamento seguro, convite e privacidade, correções de…
-- `EVO-05AINTEGRA-010` [em análise] Pré-requisitos: checkout da base, dependências lockadas, inventário git ls-files (rotas, modais, componentes,…
 - `EVO-05CPOSICIO-004` [em análise] Casa
 - `EVO-05CPOSICIO-013` [em análise] Priorizar ASO Brasil, screenshots por benefício real, site com páginas específicas (rotina, finanças+compras,…
 - `EVO-BACKENDR0R-006` [em análise] 4. **Fechar G2 por evidência no backend reconciliado.** Testar o contrato de autorização com usuários…
 - `EVO-CBENCHMARK-005` [em análise] - **Como adaptar no Homya**: o Plus já é por pessoa; vale testar um Plus da casa (todos os moradores) como…
 - `EVO-CCOVERAGE-001` [em análise] - **Toque (web)**: 20 roteiros com Playwright que abrem janelas pelo toque (Criar, tarefa, gasto, conta,…
 - `EVO-CCOVERAGE-006` [em análise] Dependente real e conflito entre dois moradores
-- `EVO-CPRELAUNCH-004` [em análise] 2. Criar casa, convidar pelo link num segundo aparelho, entrar.
-- … +13 (veja o arquivo)
+- `EVO-CPROPOSTAS-003` [em análise] Todas as propostas acima são hipóteses fortes, não certezas: a amostra é pequena (15 pessoas) e parte do dado…
+- `EVO-CUSERJOURNE-004` [em análise] Mora sozinho(a)
+- `EVO-F-009` [em análise; P1] Resolver F-009: Um responsável rebaixa outro adulto a dependente num toque, sem aviso nem desfazer
+- … +9 (veja o arquivo)
 
-## Decisões do proprietário (3)
+## Decisões do proprietário (2)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
-- `DEC-001` Gus, 01/11/2026: com o ok do Marcel ou do Gus (um "ok" ao pedido que inclui a migração já basta, Gus 01/11). (main:CLAUDE.md#L8)
 - `DEC-070` Gus, 26/10/2026: Plus e abrem o convite (Gus, 26/10). (main:LEIA-ME.md#L299)
 - `DEC-075` Gus, 02/11/2026: Casa: a capa é o resumo (`ResumoDaCasa`, Gus 02/11): a casa com quem mora, "Em dia" (a média dos cômodos, `numerosDaCasa`) e a (main:LEIA-ME.md#L516)

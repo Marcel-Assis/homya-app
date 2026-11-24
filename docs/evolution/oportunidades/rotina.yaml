@@ -8,10 +8,8 @@ oportunidades:
   - agenda
   - habitos.saude
   temas:
-  - integracao
   - personalizacao
   - aquisicao
-  - operacao
   descricao: '- IA-026 P1 (planejamento, confiança alta no código, impacto a testar): JanelaBloco.tsx 94–123 valida nome/hora; rotina/[tipo].tsx 46–51 salva blocos; regras/rotina.ts 143–164 permite intervalos
     explícitos sobrepostos e desloca por atraso sem verificar conflito com sono/turno. Não tratar todo overlap como inválido: permitir intencional com indicação. Mostrar conflito, alternativas, replanejamento
     dos flexíveis sem mover compromissos fixos ou encurtar descanso sem confirmação. Aceitação 18:00–20:00 + 19:00–20:00; turno 19–07, meia-noite e troca de escala; notificação acompanha ocorrência correta.
@@ -43,9 +41,7 @@ oportunidades:
   - projetos
   temas:
   - concorrentes
-  - integracao
   - planos-limites
-  - operacao
   descricao: '| Tipos de dia, escala cíclica/semanal, exceção, bloco com duração, dia difícil/livre | C/P | Structured, TickTick; vantagem potencial em trabalho por turnos, validar histórico e sobreposição
     |'
   fontes:
@@ -72,11 +68,9 @@ oportunidades:
   - hoje
   - notificacoes
   temas:
-  - integracao
   - personalizacao
   - acessibilidade
   - arquitetura
-  - operacao
   descricao: 'Preservar os módulos especialistas e oferecer Hoje como projeção de dados únicos. Três camadas: (1) agora/próximo compromisso, (2) ações essenciais (prazos, remédio conforme configuração,
     conta vencendo, treino, refeição, compras) com prioridade e origem, (3) resumos escolhidos pelo usuário (finanças, alimentação, treino, casa, estudos). Não misturar indicadores de ações com metas de
     saúde. Personalização: modo foco/compacto, ordem e visibilidade dos blocos, escopo pessoal/casa, detalhes on demand; avisos críticos configuráveis, ocultar bloco não apaga dados nem marca feito. Revisão
@@ -123,13 +117,10 @@ oportunidades:
   - casa
   - gamificacao
   temas:
-  - concorrentes
-  - integracao
   - personalizacao
   - gamificacao
   - aquisicao
   - seguranca-privacidade
-  - operacao
   descricao: Validação isolada com duas contas, duas casas e dependente; escopos público/privado e mudança simultânea de admin; revogação de convite/ranking; turno cruzando meia-noite; escala editada com
     exceções; rotina antiga; ocultar bloco e consistência widget; timer interrompido durante scheduling; notificação com aparelho bloqueado, troca de fuso e sessão; exclusão de cômodo com referências e
     undo. Continuar lote 3 (hábitos/treino/corrida/saúde/estudos) mantendo lote 2 parcial e todos os anteriores pendentes de execução. Gamificação transversal ainda exige análise separada de pontos, prêmios,
@@ -154,11 +145,9 @@ oportunidades:
   - dinheiro
   - auth
   temas:
-  - integracao
   - interface
   - design-system
   - acessibilidade
-  - operacao
   descricao: '| 1.3.1 Estrutura | títulos de bloco pela `Divisoria`; conferir se o leitor anuncia como cabeçalho (`accessibilityRole="header"`) | INVESTIGAR no aparelho |'
   fontes:
   - main:docs/audit/DESIGN-SYSTEM.md#L46 (Consistência visual, design system e acessibilidade (passada 6) › Acessibilidade (WCAG 2.1 AA e Apple HIG))
@@ -181,8 +170,6 @@ oportunidades:
   - hoje
   temas:
   - nova-funcionalidade
-  - integracao
-  - operacao
   descricao: '- `evidencias/evidencias-01-hoje-rotina-tarefas.pdf` (Hoje, Rotina, Tarefas, janelas do Criar e do sino)'
   fontes:
   - main:docs/audit/PROGRESS.md#L37 (Progresso da auditoria › Evidências)
@@ -202,10 +189,8 @@ oportunidades:
   modulos:
   - rotina
   temas:
-  - integracao
   - personalizacao
   - aquisicao
-  - operacao
   problema: IA-026
   descricao: '**IA-026 P1 (planejamento, confiança alta no código, impacto a testar)**: JanelaBloco.tsx 94–123 valida nome/hora; rotina/[tipo].tsx 46–51 salva blocos; regras/rotina.ts 143–164 permite intervalos
     explícitos sobrepostos e desloca por atraso sem verificar conflito com sono/turno. Não tratar todo overlap como inválido: permitir intencional com indicação. Mostrar conflito, alternativas, replanejamento
@@ -236,10 +221,8 @@ oportunidades:
   - rotina
   temas:
   - correcao
-  - integracao
   - personalizacao
   - psicologia
-  - operacao
   problema: IA-031
   descricao: IA-031 P1, comportamento explícito — regras/rotina.ts 249–266 novaEscala filtra escalas e trocas a partir da nova data; MontarRotina.tsx anuncia preservar dias anteriores, não é prova de aviso
     sobre exceções futuras. Perda planejada, não bug de implementação contra regra existente. — Mostrar diff de exceções, preservar quando possível, revisar conflitos ou descartar com confirmação; undo;
@@ -268,10 +251,7 @@ oportunidades:
   modulos:
   - rotina
   temas:
-  - integracao
   - retencao
-  - aquisicao
-  - operacao
   problema: IA-032
   descricao: IA-032 P2, limitação histórica — regras/rotina.ts 225–247 limparPassado remove trocas/atrasos anteriores a 60 dias; mudarODia chama com a data selecionada (inclusive futura), antecipando corte;
     dados/rotina.ts 25–35 também limpa. Registros de execução podem sobreviver, mas não garantem reconstruir planejamento. — Separar configuração ativa de histórico versionado de ocorrências, usar data

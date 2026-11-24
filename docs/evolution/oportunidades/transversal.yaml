@@ -1,16 +1,88 @@
 # Oportunidades de evolução — módulo principal: transversal. GERADO por scripts/contexto/importacao/auditorias.py a partir das auditorias.
 # Nada aqui está aprovado nem implementado só por estar listado. Curadoria (estado, aprovação, prioridade) em docs/evolution/curadoria.yaml.
 oportunidades:
+- id: EVO-02ATAREFAS-019
+  titulo: Desativar módulo
+  modulos:
+  - transversal
+  - agenda
+  - projetos
+  temas:
+  - integracao
+  - personalizacao
+  descricao: '| Desativar módulo | não perde tarefas, dados ou agenda; mostrar origem e controles de integração |'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md#L56 (Lote 2A — Tarefas, Projetos, Agenda, Rotina e Casa › Proposta integrada)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-05AINTEGRA-005
+  titulo: '- Entidade de domínio: ID, owner_id, household_id/escopo, versão, criado/modificado, estado.…'
+  modulos:
+  - transversal
+  - agenda
+  - casa
+  temas:
+  - integracao
+  - arquitetura
+  - seguranca-privacidade
+  descricao: '- Entidade de domínio: ID, owner_id, household_id/escopo, versão, criado/modificado, estado. Evento/ocorrência: ID, fonte, data local/fuso e instante, snapshot necessário; não usar title+day
+    como identidade.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L61 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 4. Arquitetura recomendada, incremental)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-05AINTEGRA-007
+  titulo: '- Ledger financeiro e recompensas: origem única, valor em centavos/moeda, status previsto/real/estornado;…'
+  modulos:
+  - transversal
+  - dinheiro
+  - gamificacao
+  temas:
+  - nova-funcionalidade
+  - integracao
+  - arquitetura
+  - seguranca-privacidade
+  descricao: '- Ledger financeiro e recompensas: origem única, valor em centavos/moeda, status previsto/real/estornado; transferência ≠ despesa; edição e undo auditáveis. Projeções recalculáveis sem criar
+    novas transações.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L64 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 4. Arquitetura recomendada, incremental)
+  origem: ChatGPT (auditoria independente)
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
 - id: EVO-CDESIGNSYST-004
   titulo: 2. Trocar `mb-5` e parentes por `mb-4` ou `mb-6` conforme a régua, com uma regra do lint que avise `-5`,…
   modulos:
   - transversal
   temas:
-  - integracao
   - interface
   - design-system
   - acessibilidade
-  - operacao
   descricao: 2. Trocar `mb-5` e parentes por `mb-4` ou `mb-6` conforme a régua, com uma regra do lint que avise `-5`, `-7`, `-10` em margens (F-042).
   fontes:
   - main:docs/audit/DESIGN-SYSTEM.md#L53 (Consistência visual, design system e acessibilidade (passada 6) › Recomendações para o design system)
@@ -32,9 +104,7 @@ oportunidades:
   modulos:
   - transversal
   temas:
-  - correcao
-  - integracao
-  - operacao
+  - outro
   descricao: Validar, refutar e completar lacunas da auditoria, sem recomeçar pesquisa ou alterar código de produção. Use os arquivos MASTER-SPEC.md, FINDINGS.md, COVERAGE.md, ROADMAP.md, PRE-LAUNCH.md,
     FINAL-REPORT.md e VALIDATION-RESULTS.md. A documentação contém 150 referências em 15 frentes, não 150 bugs. As simulações não são testes nativos.
   fontes:
@@ -55,7 +125,7 @@ oportunidades:
   modulos:
   - transversal
   temas:
-  - integracao
+  - outro
   descricao: '| `FINDINGS.md` | 44 achados com 16 campos cada, e 10 para manter |'
   fontes:
   - main:docs/audit/README.md#L9 (Auditoria de lançamento (24/11/2026))
@@ -75,8 +145,7 @@ oportunidades:
   modulos:
   - transversal
   temas:
-  - integracao
-  - gamificacao
+  - outro
   descricao: '| `PROPOSTAS.md` | 12 propostas de consultor independente com abordagens conservadora, evolutiva e disruptiva |'
   fontes:
   - main:docs/audit/README.md#L10 (Auditoria de lançamento (24/11/2026))
@@ -98,7 +167,6 @@ oportunidades:
   temas:
   - aprofundar
   - simplificar
-  - integracao
   - personalizacao
   descricao: '| P-08 personalização | Simplificar acesso, preservar profundidade | catálogo, presets editáveis, ocultar não muda dados |'
   fontes:
@@ -226,8 +294,6 @@ oportunidades:
   modulos:
   - transversal
   temas:
-  - concorrentes
-  - integracao
   - ativacao-onboarding
   descricao: 'O workflow `.github/workflows/testes.yml` roda só em `ready_for_review` e `workflow_dispatch`. O primeiro PR de infraestrutura deve manter um check de nome estável, como `Testes / testes`,
     e usar:'
@@ -252,7 +318,6 @@ oportunidades:
   - aprofundar
   - integracao
   - interface
-  - operacao
   descricao: evolução · paridade de especialistas e integrações com maior demanda; tabela de capacidades nos lotes · R9/R10/R11 · G · substituição de fluxo completo, testes ponta a ponta e benefício mensurável
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/ROADMAP.md#L19 (ROADMAP — execução consolidada e dependências › Ordem e critérios)
@@ -275,9 +340,7 @@ oportunidades:
   - transversal
   temas:
   - aprofundar
-  - integracao
   - interface
-  - operacao
   descricao: A matriz competitiva está nos módulos. Não marcar NV como ausente; antes de construir, localizar feature no código, testar concorrente em fluxo equivalente, revisar demanda/custo/licença. Dados
     de utilização por feature ainda não comprovados. Não copiar interface ou assets.
   fontes:

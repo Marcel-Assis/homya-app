@@ -12,13 +12,13 @@ Autor: ChatGPT (auditoria independente). Branches que têm o arquivo: docs/indep
 | 12 | tabela | ¦ P-03 gamificação ¦ Simplificar camadas e tornar opcional, não remover indiscriminadamente ¦ avaliar com/sem, privacidade de liga, sem… | EVO-FINALREPOR-005 |
 | 13 | tabela | ¦ P-04 monetização ¦ Concordar em reduzir fricção e adiar ads; discordar de Casa como único plano inicial ¦ testar individual e demanda… | EVO-FINALREPOR-006 |
 | 14 | tabela | ¦ P-05 Anotar ¦ Concordar como hipótese ¦ preservar formulários e confirmação, busca/captura opcional, segurança ¦ | EVO-FINALREPOR-007 |
-| 15 | tabela | ¦ P-06 Hoje ¦ Concordar com hierarquia ¦ agora/ações/indicadores escolhidos, sem duplicar, não impor painel gigante ¦ | sem proposta: linha de índice/estado que só referencia IDs já catalogados |
+| 15 | tabela | ¦ P-06 Hoje ¦ Concordar com hierarquia ¦ agora/ações/indicadores escolhidos, sem duplicar, não impor painel gigante ¦ | EVO-P-06 (parecer independente anexado) |
 | 16 | tabela | ¦ P-07 onboarding ¦ Concordar com contexto ¦ medir ação real e não seeds/visitas; preservar ajuda ¦ | EVO-FINALREPOR-008 |
 | 17 | tabela | ¦ P-08 personalização ¦ Simplificar acesso, preservar profundidade ¦ catálogo, presets editáveis, ocultar não muda dados ¦ | EVO-FINALREPOR-009 |
-| 18 | tabela | ¦ P-09 identidade ¦ Não alterar por estética isolada ¦ contraste, hierarquia, teste de direção visual, identidade atual como base ¦ | sem proposta: linha de índice/estado que só referencia IDs já catalogados |
-| 19 | tabela | ¦ P-10 vocabulário ¦ Concordar ¦ prazo/execução, bolso/conta/categoria, estimativa/real, estados de erro ¦ | sem proposta: linha de índice/estado que só referencia IDs já catalogados |
-| 20 | tabela | ¦ P-11 plataforma ¦ Concordar ¦ staging isolado, CI, gates, observabilidade, rollback; iOS primeiro ¦ | sem proposta: linha de índice/estado que só referencia IDs já catalogados |
-| 21 | tabela | ¦ P-12 processo ¦ Concordar ¦ decisões são hipóteses; exceções segurança/privacidade não negociáveis; evidência antes de merge/release ¦ | sem proposta: linha de índice/estado que só referencia IDs já catalogados |
+| 18 | tabela | ¦ P-09 identidade ¦ Não alterar por estética isolada ¦ contraste, hierarquia, teste de direção visual, identidade atual como base ¦ | EVO-P-09 (parecer independente anexado) |
+| 19 | tabela | ¦ P-10 vocabulário ¦ Concordar ¦ prazo/execução, bolso/conta/categoria, estimativa/real, estados de erro ¦ | EVO-P-10 (parecer independente anexado) |
+| 20 | tabela | ¦ P-11 plataforma ¦ Concordar ¦ staging isolado, CI, gates, observabilidade, rollback; iOS primeiro ¦ | EVO-P-11 (parecer independente anexado) |
+| 21 | tabela | ¦ P-12 processo ¦ Concordar ¦ decisões são hipóteses; exceções segurança/privacidade não negociáveis; evidência antes de merge/release ¦ | EVO-P-12 (parecer independente anexado) |
 | 22 | paragrafo | Não usar contagens anteriores como dado atual independente; não acessar produção nesta etapa. | EVO-FINALREPOR-010 |
 | 24 | item | 1. Falsos positivos: IA-058 não pode ser corrigido apenas adicionando combustível final ao conjunto; tanque residual exige validar… | EVO-FINALREPOR-011 |
 | 25 | item | 2. Limites e histórico: distinguir limite de consulta (IA-082) de descarte em configuração (IA-039/059). Não afirmar exclusão definitiva no… | EVO-FINALREPOR-012 |

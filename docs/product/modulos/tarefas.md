@@ -84,14 +84,13 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 | `F-018` | P2 | aberto | Pendente | Tarefas com três camadas de filtro |
 | `IA-030` | P2 | aberto | Pendente | **IA-030 P2 (semântica de previsão)**: regras/tarefas.ts 103–146 calcula próxima data a partir da conclusão quando ad, mas caiNoDia projeta dias futuros pelo i… |
 
-## Oportunidades de evolução (14)
+## Oportunidades de evolução (12)
 
-Estados: em análise 14. Nada aqui está aprovado só por estar listado. Arquivo: [tarefas.yaml](../../evolution/oportunidades/tarefas.yaml).
+Estados: em análise 12. Nada aqui está aprovado só por estar listado. Arquivo: [tarefas.yaml](../../evolution/oportunidades/tarefas.yaml).
 
 - `EVO-02ATAREFAS-009` [em análise] Tarefas, subtarefas, atribuição, recorrência flexível, rodízio, pular, desfazer, edição em lote de atrasadas
 - `EVO-02ATAREFAS-018` [em análise] Criar tarefa doméstica
 - `EVO-02ATAREFAS-020` [em análise] - Conservadora: manter navegação atual e unificar filtros, captura, data planejada/prazo, estados e…
-- `EVO-02ATAREFAS-023` [em análise] - Free: tarefas e colaboração essenciais, recorrência básica suficiente para rotina real, agenda e correções…
 - `EVO-02ATAREFAS-024` [em análise] - Retenção: primeira tarefa concluída, primeira rotina útil, primeiro convite aceito, primeira integração…
 - `EVO-05AINTEGRA-011` [em análise] Não executar em produção. Cada teste com ID, arquivo/rota, seed, passos, expectativa, resultado, captura/log…
 - `EVO-CBENCHMARK-006` [em análise] - **Desvantagens**: punição por tarefa não feita (OurHome) gera culpa; evitar.
@@ -100,7 +99,7 @@ Estados: em análise 14. Nada aqui está aprovado só por estar listado. Arquivo
 - `EVO-F-018` [em análise; P2] Resolver F-018: Tarefas com três camadas de filtro
 - `EVO-IA-024` [em análise; P1] Resolver IA-024: **IA-024 P1 (integridade de recorrência, confiança alta na projeção cliente)**: dados/tarefas.ts 124–143 altera…
 - `EVO-IA-030` [em análise; P2] Resolver IA-030: **IA-030 P2 (semântica de previsão)**: regras/tarefas.ts 103–146 calcula próxima data a partir da conclusão quando ad,…
-- … +2 (veja o arquivo)
+- `EVO-INT-I20` [em análise] Integração I20: Nota → tarefa
 
 ## Decisões do proprietário (3)
 

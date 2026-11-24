@@ -8,13 +8,11 @@ oportunidades:
   - dinheiro
   - perfil
   temas:
-  - integracao
   - personalizacao
   - interface
   - gamificacao
   - monetizacao
   - planos-limites
-  - operacao
   descricao: '- Apple https://developer.apple.com/app-store/review/guidelines/ : 3.1.1 odds de itens virtuais aleatórios para compra, regras IAP e cupons digitais; 5.3 concursos/sorteios conforme enquadramento.
     Surpresa grátis por ações não implica loot box comprada; revisar se anúncios, assinatura ou dinheiro condicionam obtenção e se regras de promoção/consumo/tributação no Brasil se aplicam. Não é parecer
     jurídico nem afirmar rejeição. Sem uso de concorrentes instalados, frequência por feature, eficácia comprovada no Homya ou benchmark visual.'
@@ -38,7 +36,6 @@ oportunidades:
   - compras
   - dinheiro
   temas:
-  - integracao
   - navegacao
   - design-system
   - acessibilidade
@@ -50,73 +47,11 @@ oportunidades:
   - planos-limites
   - precos
   - conversao
-  - operacao
   descricao: 'Lote 5C: retenção, onboarding, posicionamento, comportamento, métricas e monetização (Plus, paywalls, preço, trial, ads, moedas); depois lote 6 adversarial, consolidação de achados, critérios
     de lançamento e plano de execução/validação. Inventário independente e testes continuam pendentes.'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L54 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Próximo)
   origem: ChatGPT (auditoria independente)
-  estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
-- id: EVO-05CPOSICIO-011
-  titulo: 'Recomendação: ads desligados no lançamento; moedas flag false conforme 4B. Ads atuais aparecem após 7 dias,…'
-  modulos:
-  - plus
-  - privacidade
-  - compras
-  temas:
-  - correcao
-  - integracao
-  - personalizacao
-  - gamificacao
-  - ativacao-onboarding
-  - retencao
-  - monetizacao
-  - planos-limites
-  - conversao
-  - arquitetura
-  - seguranca-privacidade
-  - operacao
-  descricao: 'Recomendação: ads desligados no lançamento; moedas flag false conforme 4B. Ads atuais aparecem após 7 dias, Free e não dependente, mas saúde/finanças e privacidade exigem revisão; não assumir
-    que anúncios não personalizados eliminam riscos. Medir receita incremental vs perda de retenção, conversão e reputação, somente após base e consentimento; testar em área não sensível e frequência limitada,
-    nenhuma interrupção em registro, pagamento ou compra. Vídeo premiado opcional só quando implementado e valor realmente entregue, sem saúde nem dados próprios bloqueados. Custo de moedas 4B: ledger,
-    contratos, passivo e margem antes de ativar. Não prometer cupons.'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md#L65 (Lote 5C — Posicionamento, ativação, retenção e monetização › Ads e moedas)
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
-- id: EVO-CBENCHMARK-002
-  titulo: S7
-  modulos:
-  - plus
-  - auth
-  - plataforma
-  temas:
-  - integracao
-  - monetizacao
-  - operacao
-  descricao: '| S7 | developers.google.com/admob/ios/privacy/data-disclosure (atualizada 23/11/2026) | o SDK do AdMob coleta identificador do aparelho, dados de publicidade, interações, diagnóstico e localização
-    aproximada pelo IP; o app precisa declarar |'
-  fontes:
-  - main:docs/audit/BENCHMARK.md#L17 (Benchmarking › Fontes)
-  origem: 'Claude (auditoria de lançamento, PR #227)'
   estado: em análise
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
@@ -134,12 +69,10 @@ oportunidades:
   - personalizacao
   temas:
   - nova-funcionalidade
-  - integracao
   - interface
   - design-system
   - acessibilidade
   - planos-limites
-  - operacao
   descricao: 1. Acrescentar a `Barra` um `sentido` (meta ou limite) e um teste de cor (F-005).
   fontes:
   - main:docs/audit/DESIGN-SYSTEM.md#L52 (Consistência visual, design system e acessibilidade (passada 6) › Recomendações para o design system)
@@ -163,7 +96,6 @@ oportunidades:
   - dinheiro
   - personalizacao
   temas:
-  - integracao
   - personalizacao
   - planos-limites
   descricao: 4. Mostrar no Grátis o valor do mês antes de pedir o Plus (Análises do mês abertas).
@@ -193,7 +125,6 @@ oportunidades:
   - monetizacao
   - planos-limites
   - aquisicao
-  - operacao
   descricao: '| Grátis | Grátis | limites claros, convite borrado no lugar | Análises do mês travadas; anúncio acima da capa | mostrar valor antes de pedir | F-021, F-024, F-025 |'
   fontes:
   - main:docs/audit/USER-JOURNEYS.md#L62 (Jornadas, integração entre módulos e personas (passadas 4, 5 e 7) › 3. Personas)
@@ -218,11 +149,8 @@ oportunidades:
   - plus
   temas:
   - nova-funcionalidade
-  - integracao
-  - gamificacao
   - monetizacao
   - planos-limites
-  - operacao
   problema: F-004
   descricao: build de produção do Android com ID de exemplo não gera receita e pode ser marcado pelo AdMob
   fontes:
@@ -253,12 +181,9 @@ oportunidades:
   modulos:
   - plus
   temas:
-  - integracao
   - nielsen
-  - gamificacao
   - planos-limites
   - conversao
-  - operacao
   problema: F-007
   descricao: promessa que não se cumpre; caminho de cancelar que não existe
   fontes:
@@ -292,12 +217,9 @@ oportunidades:
   - plus
   temas:
   - concorrentes
-  - integracao
-  - gamificacao
   - monetizacao
   - planos-limites
   - conversao
-  - operacao
   problema: F-008
   descricao: no lançamento das lojas, quem usar pelo navegador tem tudo do Plus sem pagar; quem paga no celular pode se sentir lesado
   fontes:
@@ -332,10 +254,7 @@ oportunidades:
   - plus
   temas:
   - correcao
-  - integracao
-  - gamificacao
   - monetizacao
-  - operacao
   problema: F-038
   descricao: 'documentação errada leva a decisões erradas (F-003 nasceu disso). **Solução**: corrigir os dois textos. **Impacto**: baixo. **Esforço**: muito baixo. **Confiança**: alta. **Riscos**: nenhum.
     **Prioridade**: P3. **Critério de aceitação**: textos batem com o código. **Situação atual**, **Evidência**: arquivos. **Consequência**: ficha da loja errada. **Fundamento**: manutenção. **Referência
@@ -372,9 +291,7 @@ oportunidades:
   modulos:
   - plus
   temas:
-  - integracao
   - monetizacao
-  - operacao
   problema: IA-003
   descricao: IA-003 — P0 condicional — Confirmada inconsistência documental; F-003 — lojas/ficha.md anuncia ausência de SDK e Anotar, embora app.json e src/dados/anuncios.ts incluam AdMob e SDK_DE_ANUNCIOS=true.
     Ficha real/flags não verificados. Comparar build exato com metadados, política, IAP, screenshots e App Privacy.
@@ -402,7 +319,6 @@ oportunidades:
   modulos:
   - plus
   temas:
-  - integracao
   - precos
   - conversao
   problema: IA-004
@@ -431,14 +347,11 @@ oportunidades:
   modulos:
   - plus
   temas:
-  - integracao
-  - personalizacao
+  - nova-funcionalidade
   - navegacao
   - interface
   - monetizacao
-  - aquisicao
   - seguranca-privacidade
-  - operacao
   problema: IA-007
   descricao: 'IA-007 — P1 (P0 se não conforme) — Novo: privacidade dos SDKs / publicidade — src/components/AnuncioNativo.tsx usa requestNonPersonalizedAdsOnly e keywords; regras/anuncios.ts inclui saúde/bem-estar
     e finanças conforme rota, não conteúdo individual. Não é prova de tracking ou infração. Conferir tráfego/configuração e política; excluir anúncios de telas sensíveis como precaução, validar ATT se houver
@@ -468,9 +381,8 @@ oportunidades:
   - plus
   temas:
   - correcao
-  - integracao
+  - nova-funcionalidade
   - planos-limites
-  - operacao
   problema: IA-008
   descricao: 'IA-008 — P1 — Novo: mensagem de compra pode ser falsa em erro ambíguo — src/dados/loja.ts captura erro não cancelado com ''Nada foi cobrado''; falha de rede após autorização ou compra pendente
     não garante isso. Validar estados pending, erro, restauração, reconciliação de entitlement e troca de conta. Não prometer ausência de cobrança sem confirmação.'
@@ -497,7 +409,6 @@ oportunidades:
   modulos:
   - plus
   temas:
-  - integracao
   - monetizacao
   - precos
   - conversao
@@ -531,7 +442,6 @@ oportunidades:
   modulos:
   - plus
   temas:
-  - integracao
   - personalizacao
   - precos
   problema: IA-099
@@ -565,7 +475,6 @@ oportunidades:
   - design-system
   - monetizacao
   - planos-limites
-  - operacao
   problema: IA-100
   descricao: IA-100 — P1 se recurso ativo — Plus.tsx 116 onPress={() => {}} no CTA de vídeo; existe hook useVideoPremiado em admob.ts, não conectado nesse componente. Ocultar CTA até integrar, testar ganhou/saiu/erro/sem
     estoque e concessão 24h com persistência. Não cobrar, não prometer benefício inexistente. Ads desativados recomendado inicialmente.
@@ -593,10 +502,7 @@ oportunidades:
   modulos:
   - plus
   temas:
-  - integracao
   - planos-limites
-  - aquisicao
-  - operacao
   problema: IA-101
   descricao: IA-101 — P1 investigação — Planos.tsx 50–57 e 68–79 reconsulta perfil imediatamente e 4s depois, fecha e diz Plus ativo baseado no entitlement SDK, enquanto plano da UI lê user_plans (perfil.ts
     38). Se webhook tardar, benefícios podem continuar bloqueados; não afirmar atraso real. Implementar estado confirmação/pendente, reconsulta com backoff e reconciliação segura pelo servidor, restore,
@@ -630,7 +536,6 @@ oportunidades:
   - monetizacao
   - planos-limites
   - experimento
-  - operacao
   problema: IA-106
   descricao: IA-106 — P2 hipótese comercial — planos.ts 16–19,24–32,48–63 trava meses anteriores e limita 3 hábitos, 3 recorrências, 60 gastos. planoNoAparelho 122–124 web tudo Plus intencional temporário
     (IA-008). Plano promete ilimitado mas MAX_ATIVOS 10 (IA-047) e limites técnicos de leitura/dados (IA-039/059/082). Testar retenção e receita por coorte, liberar leitura básica de histórico próprio e
@@ -662,14 +567,12 @@ oportunidades:
   temas:
   - correcao
   - concorrentes
-  - integracao
   - gamificacao
   - retencao
   - monetizacao
   - planos-limites
   - precos
   - conversao
-  - operacao
   descricao: 'anúncio nativo para 15 pessoas rende centavos e piora a primeira impressão no momento em que o app precisa de retenção. O Plus por pessoa cobra duas vezes o casal. O teste de 7 dias fica abaixo
     da faixa que mais converte (RevenueCat 2026: 17 a 32 dias convertem 42,5%)'
   fontes:
@@ -696,48 +599,14 @@ oportunidades:
   - aceitacao
   - dependencias
   - prioridade_sugerida
-- id: EVO-P-11
-  titulo: P-11 Plataforma
-  modulos:
-  - plus
-  - plataforma
-  - dinheiro
-  temas:
-  - correcao
-  - integracao
-  - monetizacao
-  - planos-limites
-  - operacao
-  descricao: está certo; o risco é a web ser tratada como "a mesma coisa" e diferenças (Plus liberado, sem anúncios, sem push nativo) confundirem. Merge na `main` publicando direto em produção, sem ambiente
-    de teste, deixou F-001 três semanas no ar
-  fontes:
-  - main:docs/audit/PROPOSTAS.md#L151 (Propostas de consultor independente (seção 15 do pedido) › P-11 · Plataforma)
-  origem: Claude (propostas de consultor, PROPOSTAS.md)
-  alternativas:
-    evolutiva: ambiente de prévia (Cloudflare preview por PR) e publicação na produção por etiqueta, não por merge; o plano igual em todos os aparelhos
-  contraria: '"Merge na main publica direto" (01/11)'
-  beneficio: 'menos quebra em produção. **Riscos**: um passo a mais para publicar'
-  riscos: um passo a mais para publicar
-  diretriz_atual: um código Expo para web, iPhone e Android; web publicada direto da `main`
-  estado: em análise
-  nota_estado: 'Recomendação de IA: não é decisão. A revisão independente (FINAL-REPORT do ChatGPT) concorda, discorda ou pede teste; ver parecer_independente.'
-  parecer_independente: Concordar — staging isolado, CI, gates, observabilidade, rollback; iOS primeiro
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - impacto
-  - esforco
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
 - id: EVO-PRELAUNCH-002
   titulo: '- Adiar anúncios e moedas, verificar que rota/flag/servidor realmente impedem ativação e ajustar ficha; SDK…'
   modulos:
   - plus
+  - plataforma
   - habitos.treino
-  - gamificacao
   temas:
   - aprimorar
-  - integracao
   - navegacao
   - gamificacao
   - ativacao-onboarding
@@ -759,33 +628,6 @@ oportunidades:
   - aceitacao
   - dependencias
   - prioridade_sugerida
-- id: EVO-PRELAUNCH-004
-  titulo: Apple Review Guidelines https://developer.apple.com/app-store/review/guidelines/ ; exclusão…
-  modulos:
-  - plus
-  - auth
-  - plataforma
-  temas:
-  - integracao
-  - design-system
-  - seguranca-privacidade
-  - operacao
-  descricao: Apple Review Guidelines https://developer.apple.com/app-store/review/guidelines/ ; exclusão https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion ; TN3194 https://developer.apple.com/documentation/technotes/tn3194-handling-account-deletions-and-revoking-tokens-for-sign-in-with-apple
-    ; review https://developer.apple.com/help/app-review/before-submitting-for-review/complete-review/ ; RevenueCat https://www.revenuecat.com/docs/subscription-guidance/subscription-offers/ios-subscription-offers
-    e https://www.revenuecat.com/docs/guides/testing-guide/use-cases . Não são parecer jurídico nem garantia de aprovação.
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/PRE-LAUNCH.md#L22 (PRE-LAUNCH — gate de liberação iOS › Fontes oficiais rechecadas)
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
 - id: EVO-ROAD-R14
   titulo: 'Pacote R14 (gate futuro): anúncios/rewarded/coins (T12/T14), parceria, plano Casa se demanda'
   modulos:
@@ -793,7 +635,6 @@ oportunidades:
   - dinheiro
   - casa
   temas:
-  - integracao
   - monetizacao
   - planos-limites
   - arquitetura

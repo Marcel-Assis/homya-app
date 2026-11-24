@@ -113,7 +113,12 @@ function foco(achados) {
   const b = base();
   const funcs = new Map();
   const mods = new Map();
-  const somaMod = (m, p) => m && mods.set(m, (mods.get(m) || 0) + p);
+  /* o módulo vale pelo melhor achado dele e um quarto do resto: muitos achados fracos ("hoje" em "calorias de hoje") não passam um forte */
+  const somaMod = (m, p) => {
+    if (!m) return;
+    const v = mods.get(m) || { max: 0, soma: 0 };
+    mods.set(m, { max: Math.max(v.max, p), soma: v.soma + p });
+  };
   const topo = achados[0]?.pontos || 0;
   for (const a of achados) {
     if (a.pontos < topo * 0.35) continue;
@@ -133,7 +138,8 @@ function foco(achados) {
     else if (a.item.origem) [a.item.origem, a.item.destino].forEach(m => somaMod(m, a.pontos * 0.4));
   }
   /* módulo pedido inteiro (consulta "dieta"): as funcionalidades dele entram, as do pai também quando o id começa igual */
-  const modsOrd = [...mods.entries()].sort((x, y) => y[1] - x[1]).map(([m]) => m);
+  const nota = v => v.max + 0.25 * (v.soma - v.max);
+  const modsOrd = [...mods.entries()].sort((x, y) => nota(y[1]) - nota(x[1])).map(([m]) => m);
   if (!funcs.size && modsOrd.length) for (const f of b.funcs) if (f.modulo === modsOrd[0]) funcs.set(f.id, 1);
   const funcsOrd = [...funcs.entries()].sort((x, y) => y[1] - x[1]).map(([id]) => b.funcs.find(f => f.id === id));
   return { modulos: modsOrd, funcs: funcsOrd };

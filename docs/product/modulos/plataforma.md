@@ -25,26 +25,28 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 |---|---|---|---|---|
 | `F-010` | P1 | aberto | Pendente | Letra ampliada do sistema (Dynamic Type) não foi conferida e há alturas fixas |
 
-## Oportunidades de evolução (15)
+## Oportunidades de evolução (39)
 
-Estados: em análise 15. Nada aqui está aprovado só por estar listado. Arquivo: [plataforma.yaml](../../evolution/oportunidades/plataforma.yaml).
+Estados: em análise 39. Nada aqui está aprovado só por estar listado. Arquivo: [plataforma.yaml](../../evolution/oportunidades/plataforma.yaml).
 
+- `EVO-05AINTEGRA-010` [em análise] Pré-requisitos: checkout da base, dependências lockadas, inventário git ls-files (rotas, modais, componentes,…
+- `EVO-05BUXDESIG-008` [em análise] Cada rota/janela do inventário anterior (67/93 provisórios): estado inicial, vazio com CTA, loading,…
+- `EVO-CBENCHMARK-002` [em análise] S7
 - `EVO-CCOVERAGE-003` [em análise] Compra e cancelamento reais do Plus (RevenueCat, App Store, Google Play)
+- `EVO-CCOVERAGE-004` [em análise] Push no celular
+- `EVO-CCOVERAGE-007` [em análise] R008
+- `EVO-CFINALREPOR-001` [em análise] 24/11/2026 · app novo do Homya (`homya-app`), web em homya.app e builds das lojas. Documentos: `INVENTORY.md`…
 - `EVO-CINVENTORY-003` [em análise] Widgets iOS e Android
 - `EVO-CODEXHANDO-007` [em análise] Seguir PRE-LAUNCH G0–G9, ROADMAP R0–R8 e os 15 grupos FINDINGS. Para cada ID,…
 - `EVO-COVERAGE-003` [em análise] 3. Evidência por método e estado: inspeção de código (arquivo/linhas), visual web (captura topo/fim),…
 - `EVO-COVERAGE-004` [em análise] Registrar revisão de base e build; executar suíte e scripts reais do package.json; executar testes de…
-- `EVO-CPRELAUNCH-005` [em análise] 6. VoiceOver e TalkBack: concluir uma tarefa e adicionar um item.
-- `EVO-CPRELAUNCH-006` [em análise] 11. Modo avião: criar, editar, excluir e desfazer; voltar a internet e conferir no outro aparelho.
-- `EVO-F-010` [em análise; P1] Resolver F-010: Letra ampliada do sistema (Dynamic Type) não foi conferida e há alturas fixas
-- `EVO-FINALREPOR-016` [em análise] 6. Visual: não atribuir notas 1–5 sem rubrica/testes; cinco contrastes de tokens não provam conformidade nem…
-- `EVO-FINALREPOR-018` [em análise] 67 rotas/93 janelas de fonte secundária, 53/67 e 37/93 com status web completo segundo Claude, 14+53…
-- `EVO-FINDINGS-002` [em análise] - F-012/F-023/F-039 não foram refutados: elevar verificação antes de liberar. F-004 Android posterior,…
-- `EVO-MASTERSPEC-002` [em análise] 2. Por elemento, registrar caminho, arquivo/commit, estado, método (código / visual web / interação web / iOS…
-- … +3 (veja o arquivo)
+- `EVO-CPRELAUNCH-004` [em análise] 2. Criar casa, convidar pelo link num segundo aparelho, entrar.
+- … +27 (veja o arquivo)
 
-## Decisões do proprietário (1)
+## Decisões do proprietário (3)
 
 Decisão tem dono e data e pode ser revista com evidência (pelo proprietário).
 
+- `DEC-035` Gus, 02/11/2026: na web só o Android vibra), e a linha fica riscada 420 ms antes de chamar `aoConcluir` (`ANTES_DE_SAIR`); o `Anel` pula quando sobe (o do Seu dia, no Hoje, tem traço grosso, `largura={10}`, Gus 02/11); fechar o dia (main:CLAUDE.md#L121)
+- `DEC-039` Gus, 02/11/2026: A rolagem vem antes do arrastar (Gus 02/11): gesto para o lado numa lista só começa com 16 px para o lado e desiste se o dedo subir ou descer 10 px antes (`activeOffsetX`, `failOffsetY`), e leva `touchAction: 'pan-y'` no próprio gesto, par… (main:CLAUDE.md#L135)
 - `DEC-059` Gus, 01/11/2026: Instalar pela web (Gus, 01/11): no alto do Hoje, só no navegador do celular, "Instale o Homya" (no Android abre o Instalar app do Chrome num (main:LEIA-ME.md#L22)

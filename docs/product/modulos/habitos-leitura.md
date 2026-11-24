@@ -44,19 +44,16 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 |---|---|---|---|---|
 | `IA-039` | P1 | aberto | Reproduzido na regra · P1 | IA-039 P1 (integridade, confiança alta): leitura.ts 63–71 cfgDosLivros usa books.slice(-60), depois remove livros concluídos até cfg <=1700 bytes; registros po… |
 
-## Oportunidades de evolução (10)
+## Oportunidades de evolução (7)
 
-Estados: em análise 10. Nada aqui está aprovado só por estar listado. Arquivo: [habitos.leitura.yaml](../../evolution/oportunidades/habitos.leitura.yaml).
+Estados: em análise 7. Nada aqui está aprovado só por estar listado. Arquivo: [habitos.leitura.yaml](../../evolution/oportunidades/habitos.leitura.yaml).
 
-- `EVO-01BCOBERTU-001` [em análise] J009 FormDieta
 - `EVO-CODEXHANDO-006` [em análise] V05 IA-039
 - `EVO-CPROGRESS-001` [em análise] 1. Inventário
-- `EVO-FINALREPOR-019` [em análise] Codex (ou ambiente com checkout/browser/testes) em branch separada, partindo da main/base e usando esta…
 - `EVO-IA-039` [em análise; P1] Resolver IA-039: IA-039 P1 (integridade, confiança alta): leitura.ts 63–71 cfgDosLivros usa books.slice(-60), depois remove livros…
 - `EVO-INT-I21` [em análise] Integração I21: Nota ↔ estudo/livro/projeto
 - `EVO-MASTERSPEC-006` [em análise; P0] 8. Revisão adversarial: confrontar inventário independente, procurar páginas/estados omitidos e falsos…
 - `EVO-OPERACAOCI-002` [em análise] O Git por HTTPS consegue ler e escrever branches no repositório. A branch de IA-001/F-001 está no remoto. Já…
-- `EVO-PRELAUNCH-003` [em análise; P1] - Se um fluxo de nicho tiver problema grave, corrigir ou desativar operação afetada preservando…
 - `EVO-VVALIDATION-006` [em análise; P1] V05 · IA-039
 
 ## Decisões do proprietário (2)

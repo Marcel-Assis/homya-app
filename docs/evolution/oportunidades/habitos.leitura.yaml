@@ -1,32 +1,6 @@
 # Oportunidades de evolução — módulo principal: habitos.leitura. GERADO por scripts/contexto/importacao/auditorias.py a partir das auditorias.
 # Nada aqui está aprovado nem implementado só por estar listado. Curadoria (estado, aprovação, prioridade) em docs/evolution/curadoria.yaml.
 oportunidades:
-- id: EVO-01BCOBERTU-001
-  titulo: J009 FormDieta
-  modulos:
-  - habitos.leitura
-  - habitos
-  - projetos
-  temas:
-  - integracao
-  - seguranca-privacidade
-  - operacao
-  descricao: '| J009 FormDieta | criar/editar, etapas alvo, compra, anel e privacidade | compartilhar dados, edição porção, data histórica, validações; IA-020 |'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/modules/01B-cobertura-integridade.md#L13 (Lote 1B — páginas profundas, integridade e benchmark de fluxos › Cobertura adicional por localização)
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
-  relacionadas:
-  - EVO-IA-020
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
 - id: EVO-CODEXHANDO-006
   titulo: V05 IA-039
   modulos:
@@ -35,9 +9,7 @@ oportunidades:
   - plus
   temas:
   - correcao
-  - integracao
   - planos-limites
-  - operacao
   descricao: '| V05 IA-039 | cfgDosLivros com 70 concluídos fictícios e título ASCII, cfg vazio | preservar biblioteca ou limite explícito sem perda; não eliminar silenciosamente metadados | 34 preservados,
     36 removidos, 1654 bytes |'
   fontes:
@@ -63,6 +35,7 @@ oportunidades:
   - habitos
   - busca
   temas:
+  - nova-funcionalidade
   - integracao
   - navegacao
   descricao: '| 1. Inventário | concluída (`INVENTORY.md`: 67 rotas, 93 janelas e páginas, peças, Criar, 17 hábitos, integrações, condições) |'
@@ -79,49 +52,15 @@ oportunidades:
   - aceitacao
   - dependencias
   - prioridade_sugerida
-- id: EVO-FINALREPOR-019
-  titulo: Codex (ou ambiente com checkout/browser/testes) em branch separada, partindo da main/base e usando esta…
-  modulos:
-  - habitos.leitura
-  - tarefas
-  - privacidade
-  temas:
-  - correcao
-  - integracao
-  - ativacao-onboarding
-  - conversao
-  - operacao
-  descricao: Codex (ou ambiente com checkout/browser/testes) em branch separada, partindo da main/base e usando esta branch como documentação de referência. Não presumir acesso direto a Codex nesta conversa.
-    Ler MASTER-SPEC/FINDINGS/COVERAGE/ROADMAP/PRE-LAUNCH; primeiro reconciliar inventário, executar scripts existentes, reproduzir gates G1–G5 com fixtures e falhas injetadas, verificar backend descartável
-    e nativo conforme disponibilidade. Produzir COVERAGE-RESULTS e relatórios de testes com resultados/refutações/bloqueios, não corrigir código nesta fase sem autorização. Só depois transformar roadmap
-    em PRs pequenos. Se ambiente iOS ou serviços reais ausentes, manter gate bloqueado e indicar precisamente o que titular precisa testar. Não fazer merge, publicação ou operações reais.
-  fontes:
-  - 'audit/operacao-ci-cd:docs/independent-audit/FINAL-REPORT.md#L38 (FINAL-REPORT — parecer documental e revisão adversarial › Próximo trabalho: executor de validação independente)'
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
-  relacionadas:
-  - G1
-  - G5
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
 - id: EVO-IA-039
   titulo: 'Resolver IA-039: IA-039 P1 (integridade, confiança alta): leitura.ts 63–71 cfgDosLivros usa books.slice(-60), depois remove livros…'
   modulos:
   - habitos.leitura
   temas:
   - nova-funcionalidade
-  - integracao
   - automacao
   - interface
   - importacao-exportacao
-  - operacao
   problema: IA-039
   descricao: 'IA-039 P1 (integridade, confiança alta): leitura.ts 63–71 cfgDosLivros usa books.slice(-60), depois remove livros concluídos até cfg <=1700 bytes; registros podem permanecer mas metadados
     e contagem anual (101) desaparecem. Não confundir com mera limitação de interface. Criar tabela de livros e sessões, preservar IDs, migração/backup e exportação. Aceitação: importar 100 livros, adicionar
@@ -171,9 +110,7 @@ oportunidades:
   - habitos.leitura
   - observabilidade
   temas:
-  - integracao
   - experimento
-  - operacao
   descricao: '8. Revisão adversarial: confrontar inventário independente, procurar páginas/estados omitidos e falsos positivos; rever recomendações e riscos, verificar fontes. Prioridades P0 bloqueia submissão/uso
     crítico, P1 antes de lançamento ou decisão explícita de risco, P2 primeiras semanas, P3 evolução, P4 hipótese/experimento. Cada achado: localização, evidência, tipo, problema, impacto, princípio, benchmark
     quando pertinente, proposta, esforço, confiança, risco, prioridade e aceitação.'
@@ -198,8 +135,6 @@ oportunidades:
   - compras
   temas:
   - nova-funcionalidade
-  - integracao
-  - operacao
   descricao: 'O Git por HTTPS consegue ler e escrever branches no repositório. A branch de IA-001/F-001 está no remoto. Já o `gh pr create` retorna `Post "https://api.github.com/graphql": Forbidden`. A
     prova independente é `curl https://api.github.com/`, sem credenciais, que retornou `CONNECT tunnel failed, response 403` e nenhum status HTTP da origem. O ambiente em execução está em rede restrita
     e `api.github.com` não consta da lista efetiva. O bloqueio observado é no proxy antes do GitHub. A permissão da identidade para criar PR ou fazer merge ainda precisa ser verificada depois de liberar
@@ -220,33 +155,6 @@ oportunidades:
   - aceitacao
   - dependencias
   - prioridade_sugerida
-- id: EVO-PRELAUNCH-003
-  titulo: '- Se um fluxo de nicho tiver problema grave, corrigir ou desativar operação afetada preservando…'
-  modulos:
-  - habitos.leitura
-  - casa
-  - sync
-  temas:
-  - correcao
-  - integracao
-  - importacao-exportacao
-  - seguranca-privacidade
-  - operacao
-  descricao: '- Se um fluxo de nicho tiver problema grave, corrigir ou desativar operação afetada preservando leitura/exportação e dados, com comunicação e testes; não apagar módulo ou dados para liberar.
-    Riscos P1 restantes: decisão escrita, responsável, mitigação, prazo relativo e evidência. Não aceitar risco crítico de privacidade, corrupção, saúde ou cobrança confirmada.'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/PRE-LAUNCH.md#L19 (PRE-LAUNCH — gate de liberação iOS › Decisão e mitigação)
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
-  prioridade_sugerida: P1
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
 - id: EVO-VVALIDATION-006
   titulo: V05 · IA-039
   modulos:
@@ -255,10 +163,7 @@ oportunidades:
   - plus
   temas:
   - correcao
-  - integracao
   - planos-limites
-  - aquisicao
-  - operacao
   descricao: '| V05 · IA-039 | Preservar biblioteca ou avisar de limite explícito. 37 de 70 metadados conservaram-se, começando em b33, com 1.687 bytes. O controle pequeno não sofreu perda. | Falhou · P1.
     A contagem difere da simulação anterior porque os títulos/fixture diferem. Não mede exclusão de entradas no banco. |'
   fontes:

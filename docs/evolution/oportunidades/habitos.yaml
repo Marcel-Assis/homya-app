@@ -8,8 +8,7 @@ oportunidades:
   - tarefas
   - habitos.treino
   temas:
-  - integracao
-  - operacao
+  - outro
   descricao: '- IA-024 P1 (integridade de recorrência, confiança alta na projeção cliente): dados/tarefas.ts 124–143 altera due_date ao adiar; regras/tarefas.ts 103–146 usa due_date como âncora de intervalos
     fixos e semanas alternadas. Atrasar terça a quarta pode deslocar intervalo de 2 dias; confirmar semântica desejada e RPC. Separar âncora da série, ocorrência e exceção, escolher esta/esta e futuras/todas,
     opção explícita de recalcular após conclusão. Aceitação: intervalo fixo, semanas alternadas, último dia mês, fim de série, pausa, rodízio, undo. Esforço alto.'
@@ -38,8 +37,7 @@ oportunidades:
   - agenda
   - projetos
   temas:
-  - integracao
-  - operacao
+  - outro
   descricao: '- IA-030 P2 (semântica de previsão): regras/tarefas.ts 103–146 calcula próxima data a partir da conclusão quando ad, mas caiNoDia projeta dias futuros pelo intervalo da data atual sem distinguir
     ad. Ocorrência futura é condicional, não compromisso confirmado. Distinguir estimativas de datas fixas na agenda e não contar como indisponibilidade definitiva. Aceitação: limpeza após 7 dias da execução,
     adiar conclusão em 2 dias, projeção muda e aparece como estimativa. Consolidar com IA-024 no roadmap.'
@@ -99,7 +97,6 @@ oportunidades:
   - personalizacao
   temas:
   - correcao
-  - integracao
   - automacao
   - personalizacao
   - navegacao
@@ -110,7 +107,6 @@ oportunidades:
   - retencao
   - arquitetura
   - experimento
-  - operacao
   descricao: 'A conservadora (pré-lançamento): manter Hoje/Pessoal/Casa/Compras/Dinheiro; destacar Tarefas/Agenda/Rotina, busca e catálogo de módulos em pontos previsíveis; configurar atalhos, resolver
     destinos duplicados, FAB overlap e foco, não esconder abas temporariamente sem contexto. B evolutiva (protótipo): Hoje + 3 destinos favoritos + Explorar (5 slots estáveis por configuração), catálogo
     por áreas, recentes, busca; personalização explícita, nunca reordenar automaticamente. Se destino inativo, Explorar permite reativar sem apagar dados. C disruptiva (protótipo): Hoje + Planejar + Registrar
@@ -147,7 +143,6 @@ oportunidades:
   - importacao-exportacao
   - seguranca-privacidade
   - experimento
-  - operacao
   descricao: 'Não reduzir Homya a casa nem prometer paridade absoluta com todos especialistas. Categoria: organização integrada da vida pessoal e da casa; promessa: registrar uma vez, acompanhar tudo que
     importa. Mensagem sugerida: "Sua vida organizada, em um só lugar." Subtítulo: "Tarefas, finanças, hábitos, compras e rotina conectados, do seu jeito." Prova por jornada real, e não lista interminável
     de features. Três entradas iniciais: finanças e compras; rotina e produtividade; casa compartilhada. Saúde/treino/estudos como entradas complementares conforme qualidade/privacidade. Landing/App Store
@@ -178,7 +173,6 @@ oportunidades:
   - integracao
   - personalizacao
   - gamificacao
-  - operacao
   descricao: '| S2 | blog.duolingo.com, artigo sobre ligas (03/05/2023) | 10 ligas, semanais, pares parecidos (hábito e fuso), sobe e desce; dá para esconder o perfil |'
   fontes:
   - main:docs/audit/BENCHMARK.md#L12 (Benchmarking › Fontes)
@@ -202,7 +196,6 @@ oportunidades:
   - dinheiro
   temas:
   - concorrentes
-  - integracao
   descricao: '- Problema: manter a regularidade.'
   fontes:
   - 'main:docs/audit/BENCHMARK.md#L65 (Benchmarking › Por categoria › Hábitos e bem-estar: Duolingo (S1, S2), Finch (S14))'
@@ -225,7 +218,6 @@ oportunidades:
   - notas
   temas:
   - concorrentes
-  - integracao
   - personalizacao
   descricao: '- Como adaptar: manter "A casa | Só eu" nas anotações; mostrar quem mudou (F-027).'
   fontes:
@@ -251,8 +243,6 @@ oportunidades:
   - tarefas
   temas:
   - aprimorar
-  - integracao
-  - operacao
   descricao: 2. Executar npm run tipos, npm run lint e npm test -- --runInBand (ajustar gerenciador conforme lockfile); registrar comandos, códigos de saída, totais, skip/fail e logs relevantes. Se dependência
     indisponível, registrar bloqueio e continuar tarefas possíveis. Não declarar 936 testes como número atual sem execução.
   fontes:
@@ -276,11 +266,9 @@ oportunidades:
   - plus
   temas:
   - nova-funcionalidade
-  - integracao
   - navegacao
   - interface
   - conversao
-  - operacao
   descricao: 1. Em checkout isolado, gerar manifestos por git ls-files -- src/app src/components src/dados __tests__ testes-web e migrations (backend correto identificado). Registrar SHA, layouts, aliases,
     rotas dinâmicas, navegação condicional, todos modais e formulários aninhados, CRUD e controles por plano/role. Confrontar cada linha; acrescentar novos IDs estáveis sem reutilizar antigos; marcar aliases/remoções
     com justificativa.
@@ -301,9 +289,9 @@ oportunidades:
   titulo: '10'
   modulos:
   - habitos
+  - plataforma
   temas:
-  - integracao
-  - operacao
+  - outro
   descricao: '| 10 | Testar letra grande do sistema no simulador | F-010 | médio | thread com aparelho ou simulador |'
   fontes:
   - 'main:docs/audit/PRE-LAUNCH.md#L23 (Pré-lançamento: o que precisa estar pronto › Resolver antes de lançar (P1))'
@@ -324,8 +312,9 @@ oportunidades:
   titulo: '`PRE-LAUNCH.md`'
   modulos:
   - habitos
+  - plataforma
   temas:
-  - integracao
+  - outro
   descricao: '| `PRE-LAUNCH.md` | P0 e P1 indispensáveis, roteiro de teste no aparelho, critério de pronto |'
   fontes:
   - main:docs/audit/README.md#L8 (Auditoria de lançamento (24/11/2026))
@@ -350,7 +339,6 @@ oportunidades:
   - nova-funcionalidade
   - integracao
   - gamificacao
-  - operacao
   descricao: '| J8 | Hábito com sequência | Criar › Hábito → registrar no Hoje → página do hábito → semana | "Sequência" com dois sentidos; sem dia livre | F-020, F-040 |'
   fontes:
   - main:docs/audit/USER-JOURNEYS.md#L18 (Jornadas, integração entre módulos e personas (passadas 4, 5 e 7) › 1. Jornadas principais)
@@ -375,11 +363,8 @@ oportunidades:
   - remedios
   temas:
   - concorrentes
-  - integracao
-  - gamificacao
   - ativacao-onboarding
   - seguranca-privacidade
-  - operacao
   problema: F-011
   descricao: 'a LGPD (art. 11) trata dado de saúde como sensível: pede consentimento destacado para a finalidade. As lojas pedem declarar "Saúde e condicionamento"'
   fontes:
@@ -414,10 +399,7 @@ oportunidades:
   - habitos
   - habitos.dieta
   temas:
-  - integracao
   - nielsen
-  - gamificacao
-  - operacao
   problema: F-029
   descricao: o glossário reserva "meta" para a casa e "alvo" para o número do hábito
   fontes:
@@ -451,10 +433,7 @@ oportunidades:
   modulos:
   - habitos
   temas:
-  - integracao
   - nielsen
-  - gamificacao
-  - operacao
   problema: F-037
   descricao: 'não diz se é meta ou registro. **Solução**: "Nenhuma noite registrada nesta semana". **Arquivo**: `regras/habitos`. **Fundamento**: Nielsen 2. **Impacto**: baixo. **Esforço**: muito baixo.
     **Confiança**: média. **Riscos**: nenhum. **Prioridade**: P3. **Critério de aceitação**: texto claro. **Consequência**: dúvida. **Referência competitiva**: Saúde da Apple. **Justificativa**: texto'
@@ -489,13 +468,11 @@ oportunidades:
   - correcao
   - nova-funcionalidade
   - concorrentes
-  - integracao
   - automacao
   - psicologia
   - gamificacao
   - retencao
   - planos-limites
-  - operacao
   problema: F-040
   descricao: 'quebrar a sequência por um dia derruba a motivação (efeito "what the hell"). **Referência competitiva**: Duolingo: o congelamento aumentou 0,38% os ativos diários; 7 dias seguidos = 3,6 vezes
     mais chance de concluir o curso (blog do Duolingo, 31/01/2022). Finch não pune quem falta (relato de usuário na App Store). **Solução**: 1 dia livre por semana, automático, com aviso. **Fundamento**:
@@ -534,8 +511,7 @@ oportunidades:
   - habitos
   - dinheiro
   temas:
-  - integracao
-  - operacao
+  - outro
   descricao: '| P-01 escopo | Discordar do recorte doméstico como decisão | 15 usuários ativos/mês, 4 semanais, 40 cadastros, 28 casas (18 solo), Pessoal 492 aberturas, parte legado; amostra pequena e aberturas
     não são ações. Validar entradas por objetivo, não eliminar módulos. |'
   fontes:
@@ -560,7 +536,6 @@ oportunidades:
   - tarefas
   - shell
   temas:
-  - integracao
   - personalizacao
   - navegacao
   - experimento
@@ -586,7 +561,6 @@ oportunidades:
   - habitos
   temas:
   - simplificar
-  - integracao
   - ativacao-onboarding
   problema: IA-040
   descricao: 'IA-040 P1 (integridade): Registrar.tsx 1033–1043 busca por livro+dia mas chama definirDia; habitos.ts 97–105 busca primeiro registro por goal/user/dia sem note. Dois livros no mesmo dia, atualizar
@@ -616,9 +590,7 @@ oportunidades:
   temas:
   - correcao
   - aprofundar
-  - integracao
   - arquitetura
-  - operacao
   problema: IA-042
   descricao: 'IA-042 P2 (limitação arquitetural; P1 se perda inesperada em fluxo): habitos.ts 154–171 chave por exercício/dia, sobrescreve info.s/p; treino.ts 14–38 e 65–66 usa dia e exercício, sem sessão
     independente. Preservar edição intencional, permitir várias sessões e mesmo exercício em fichas diferentes; guardar template/version e session_id, estado draft/completo; não migrar dados antigos inventando
@@ -648,7 +620,6 @@ oportunidades:
   temas:
   - integracao
   - psicologia
-  - operacao
   problema: IA-043
   descricao: 'IA-043 P1 (extensão IA-023): habitos/tarefas.ts 75–84 filtra todas as tarefas abertas com título correspondente; habitos.ts 66–73 conclui todas. Pode marcar atividades não vinculadas; registrar
     uma série com peso >0 pode concluir tarefa do treino sem terminar ficha (comportamento atual intencional, investigar semântica). Vínculos por ID/ocorrência, escolher critério registro parcial ou sessão
@@ -677,12 +648,9 @@ oportunidades:
   - habitos
   - habitos.treino
   temas:
-  - integracao
   - personalizacao
   - planos-limites
-  - aquisicao
   - importacao-exportacao
-  - operacao
   problema: IA-044
   descricao: 'IA-044 P1 (validação): treino.ts 153–163 usa num(ler(...)); base.ts 77–85 lerNumero inválido retorna NaN, num(NaN) vira 0. Carga malformada pode ser interpretada como peso corporal. Distinguir
     vazio intencional (0) de inválido e mostrar erro, aceitar vírgula decimal. Testes: ''abc'', ''12,3,4'', ''0'', vazio, negativo, 999, limites. Máscara pode bloquear alguns casos na UI; validar entrada
@@ -710,7 +678,7 @@ oportunidades:
   modulos:
   - habitos
   temas:
-  - integracao
+  - nova-funcionalidade
   - personalizacao
   - planos-limites
   - arquitetura
@@ -744,7 +712,6 @@ oportunidades:
   - habitos.saude
   temas:
   - simplificar
-  - integracao
   - seguranca-privacidade
   - operacao
   problema: IA-048
@@ -776,10 +743,8 @@ oportunidades:
   modulos:
   - habitos
   temas:
-  - integracao
   - importacao-exportacao
   - seguranca-privacidade
-  - operacao
   problema: IA-050
   descricao: IA-050 — P0 condicional, alta na configuração, RLS pendente — form.ts 112–135 força private para mood/cycle/quit/fast, mas base permite outros tipos compartilhados (ex. sleep/number); FormHabito
     inicializa priv false (linha 66). Não afirmar acesso real indevido; revisar dados de saúde privados por padrão, autorização granular por finalidade e revogação, dados no lock screen, analytics e publicidade.
@@ -840,9 +805,7 @@ oportunidades:
   - habitos
   - perfil
   temas:
-  - integracao
   - gamificacao
-  - operacao
   problema: IA-065
   descricao: IA-065 — P1, alta no trecho — Ajustes.tsx 64–81 PausarDias filtra ctx.habitos apenas por criador/status, sem ehHabito; base.ts 56–60 vaiEmHabitos inclui steps/meta/rotina. Se contexto contém
     esses tipos ativos, pausa global pode atingir projeto/meta/rotina além de hábitos. Rastrear montagem de ctx antes de afirmar efeito. Separar pausa de gamificação/hábitos, escopo explícito e nunca suspender
@@ -910,40 +873,6 @@ oportunidades:
   - aceitacao
   - dependencias
   - prioridade_sugerida
-- id: EVO-MASTERSPEC-001
-  titulo: Homya deve substituir, nas necessidades relevantes do público, aplicativos especializados e planilhas,…
-  modulos:
-  - habitos
-  - hoje
-  - compras
-  temas:
-  - aprofundar
-  - simplificar
-  - planilhas
-  - integracao
-  - personalizacao
-  - retencao
-  - monetizacao
-  - seguranca-privacidade
-  - operacao
-  descricao: Homya deve substituir, nas necessidades relevantes do público, aplicativos especializados e planilhas, mantendo vida pessoal e casa conectadas. Profundidade funcional, integração, personalização,
-    retenção ética e monetização são pilares. Não reduzir escopo por contagens de uso de uma amostra inicial pequena. Questionar quaisquer decisões anteriores de produto/design, inclusive CLAUDE.md; segurança,
-    privacidade, legalidade e integridade não são negociáveis. Somente auditoria/documentação; não alterar código, dados de produção, flags, builds, lojas ou main.
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/MASTER-SPEC.md#L4 (Homya — especificação da auditoria independente › Mandato)
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
-  arquivos:
-  - CLAUDE.md
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
 - id: EVO-P-02
   titulo: P-02 Navegação
   modulos:
@@ -952,10 +881,8 @@ oportunidades:
   - compras
   temas:
   - concorrentes
-  - integracao
   - navegacao
   - leis-de-ux
-  - operacao
   descricao: a divisão Pessoal × Casa é pela dona do dado, não pela intenção da pessoa ("o que faço", "o que compro", "quanto devo"). Tarefas, o que mais se usa (526 linhas), não tem aba; Pessoal tem 492
     aberturas para 25 hábitos
   fontes:

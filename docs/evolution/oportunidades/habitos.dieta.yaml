@@ -10,9 +10,8 @@ oportunidades:
   temas:
   - nova-funcionalidade
   - concorrentes
-  - integracao
   - retencao
-  - operacao
+  - integracao
   descricao: '- fatsecret: fluxo Diário → refeição → selecionar alimento → editar/excluir; copiar itens/refeições para outra data (alguns fluxos Premium) e refeições salvas. https://www.fatsecret.com/fatsecret-app-help/getting-started/how-to-log-food
     ; https://www.fatsecret.com/fatsecret-app-help/copy-food/copy-food-entries-to-another-date ; https://www.fatsecret.com/fatsecret-app-help/saved-meals/edit-delete-saved-meal . Homya: adicionar diário
     livre, edição real de porções, favoritos, copiar dia/semana e plano reutilizável; salvar passado como snapshot. Medir tempo para registrar refeição comum, número de etapas e retorno D7.'
@@ -42,7 +41,6 @@ oportunidades:
   - concorrentes
   - integracao
   - interface
-  - operacao
   descricao: '| Gasto de treino/corrida/luta no balanço | C energia.ts | FatSecret integra Saúde; Apple Health opcional, evitar dupla contagem, cálculo seguro e não prescritivo | P2/teste P1 |'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/modules/01-compras-dieta-dinheiro.md#L24 (Lote 1A — Compras, Dieta e Dinheiro (primeira passagem estática e competitiva) › 2. Matriz de capacidades e paridade)
@@ -72,10 +70,8 @@ oportunidades:
   - dinheiro
   temas:
   - aprofundar
-  - integracao
   - interface
   - precos
-  - operacao
   descricao: '| Verba alimentar, preços e trocas | C/P dieta.ts | diferencial de produto a validar; separar custo consumo e caixa; equivalência nutricional não demonstrada por proteína/carbo isolado | P1
     IA-011/IA-013 |'
   fontes:
@@ -107,9 +103,7 @@ oportunidades:
   temas:
   - nova-funcionalidade
   - concorrentes
-  - integracao
   - monetizacao
-  - operacao
   descricao: '- FatSecret https://www.fatsecret.com/pt-br/fatsecret-ajuda-aplicativo/comece-agora/op%C3%A7%C3%B5es-de-adicionar-comida ; https://www.fatsecret.com/br/premium ; https://apps.apple.com/br/app/contador-de-calorias-fatsecret/id347184248
     : diário por alimento, recentes/frequentes, receitas, barcode e Saúde.'
   fontes:
@@ -134,8 +128,8 @@ oportunidades:
   - habitos.dieta
   temas:
   - correcao
+  - nova-funcionalidade
   - integracao
-  - aquisicao
   problema: IA-009
   descricao: 'IA-009 P1, comprovado estaticamente: Registrar.tsx 1158–1161 aplica P.add mas não P.up; dieta.ts 537–576 gera atualizações e mensagem de sucesso. Caso: lista 1 kg, dieta 3 kg, mensagem 1→3
     e dado continua 1. Aplicar atualização com confirmação se necessário, desfazer também as mudanças, tratar quantidade incompatível e carrinho. Aceitação: novo/existente/menor/maior/sem quantidade/unidades
@@ -165,10 +159,8 @@ oportunidades:
   - habitos.dieta
   temas:
   - correcao
-  - integracao
   - personalizacao
   - precos
-  - operacao
   problema: IA-011
   descricao: 'IA-011 P1, distinção econômica: dieta.ts 420–455 usa cost proporcional para totais e pack.v para desembolso potencial; Registrar 1195–1222 usa cost no comparativo de verba. Mostrar custo de
     consumo, previsão de caixa, sobra/estoque e cobertura de preços; vincular orçamento ao bolso correto, nunca somar as duas medidas como gastos. Aceitação 250g de pacote 1kg R$20: R$5 consumo, R$20 compra,
@@ -196,8 +188,7 @@ oportunidades:
   - habitos.dieta
   temas:
   - aprofundar
-  - integracao
-  - operacao
+  - nova-funcionalidade
   problema: IA-012
   descricao: 'IA-012 P1, novo: histórico nutricional mutável. dieta.ts 458–470 salva IDs de refeições e extras, 801–807 kcalDoDia recalcula usando cfgDieta(g).meals atual; energia.ts 78–89 usa meta atual
     no diário. Se editar porções ou excluir refeição, registros antigos podem mudar/sumir; validar persistência/versionamento completo. Aceitação: refeição 500 kcal ontem, editar para 700 hoje; ontem continua
@@ -228,8 +219,6 @@ oportunidades:
   - habitos.dieta
   temas:
   - correcao
-  - integracao
-  - operacao
   problema: IA-013
   descricao: 'IA-013 P2 (P1 para rotulagem): dieta.ts 490–524 chama gastoReal mas calcula apropriação por necessidade planejada e compras no período, não consumo efetivamente registrado; não conta estoque
     comprado antes, e não prova que foi consumido por quem planejou. Nomear como custo estimado atribuído à dieta, separar gasto efetivo da casa, permitir alocação explícita. dieta.ts 31–34/335 usa 7/15/30
@@ -257,7 +246,6 @@ oportunidades:
   modulos:
   - habitos.dieta
   temas:
-  - integracao
   - seguranca-privacidade
   - operacao
   problema: IA-020
@@ -290,9 +278,7 @@ oportunidades:
   - habitos.dieta
   temas:
   - correcao
-  - integracao
   - automacao
-  - operacao
   problema: IA-045
   descricao: 'IA-045 P1 (precisão nutricional): energia.ts 52–74 prioriza qualquer kcal digitada >0 e ignora estimativa das outras sessões do mesmo hábito/dia; corrida agrega sessões em um registro, então
     parcial também não distinguível. Exemplo duas corridas, relógio só na primeira, total reportado apenas da primeira. Estimar por sessão com cobertura e fonte (manual/sensor/estimado), evitar duplicar

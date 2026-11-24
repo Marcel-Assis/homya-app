@@ -8,9 +8,7 @@ oportunidades:
   - habitos
   - compras
   temas:
-  - integracao
   - interface
-  - operacao
   descricao: '- IA-025 P2 (consistência visual): Agenda.tsx 75–86 usa caiNoDia sem repeat_until; regras/tarefas.ts 343–348 inclui fim da série no detalhe. Marcador após fim pode não ter item. Usar mesma
     projeção em grade/lista; teste série diária até dia 25 e dia 26 vazio. Esforço baixo.'
   fontes:
@@ -40,9 +38,7 @@ oportunidades:
   temas:
   - correcao
   - aprofundar
-  - integracao
   - importacao-exportacao
-  - operacao
   descricao: '- IA-028 P2 (paridade funcional Agenda): dados/compromissos.ts 9–26 e JanelaCompromisso.tsx 66–118 oferecem início, dias múltiplos, repetição anual e visibilidade; não há horário final, recorrência
     semanal/mensal, local, notas, convidados ou lembrete específico no formulário lido. Não afirmar inexistência global. Evoluir a agenda com duração, dia inteiro, regra de repetição, lembretes configuráveis,
     exceções, fonte externa. Aceitação: aula toda terça 19–20h, reunião que cruza meia-noite, editar uma ocorrência, timezone e exportação/importação sem duplicar. Esforço alto.'
@@ -72,9 +68,7 @@ oportunidades:
   - rotina
   temas:
   - concorrentes
-  - integracao
   - planos-limites
-  - operacao
   descricao: '| Prioridade, tags, filtros salvos, áreas, listas de contexto | NV | Todoist e Things; oferecer organização opcional e filtros por contexto, energia e tempo |'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md#L27 (Lote 2A — Tarefas, Projetos, Agenda, Rotina e Casa › Matriz competitiva e oportunidades (C observado;
@@ -101,9 +95,7 @@ oportunidades:
   - rotina
   temas:
   - concorrentes
-  - integracao
   - planos-limites
-  - operacao
   descricao: '| Data planejada separada do prazo real | NV | Things/Todoist; preservar deadline ao reagendar |'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md#L28 (Lote 2A — Tarefas, Projetos, Agenda, Rotina e Casa › Matriz competitiva e oportunidades (C observado;
@@ -130,10 +122,8 @@ oportunidades:
   - rotina
   temas:
   - concorrentes
-  - integracao
   - interface
   - planos-limites
-  - operacao
   descricao: '| Revisão de pendências, replanejamento por capacidade | P/NV | Structured Replan; ação explícita para mover, pular, delegar, retirar do dia; preservar datas reais |'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md#L34 (Lote 2A — Tarefas, Projetos, Agenda, Rotina e Casa › Matriz competitiva e oportunidades (C observado;
@@ -173,29 +163,6 @@ oportunidades:
   - aceitacao
   - dependencias
   - prioridade_sugerida
-- id: EVO-02ATAREFAS-019
-  titulo: Desativar módulo
-  modulos:
-  - agenda
-  - projetos
-  - rotina
-  temas:
-  - integracao
-  - personalizacao
-  descricao: '| Desativar módulo | não perde tarefas, dados ou agenda; mostrar origem e controles de integração |'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md#L56 (Lote 2A — Tarefas, Projetos, Agenda, Rotina e Casa › Proposta integrada)
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
 - id: EVO-02ATAREFAS-021
   titulo: '- Evolutiva: oferecer Hoje/Agenda como espaço de planejamento unificado com timeline e inbox opcional; áreas…'
   modulos:
@@ -203,10 +170,8 @@ oportunidades:
   - projetos
   - rotina
   temas:
-  - integracao
   - retencao
   - monetizacao
-  - operacao
   descricao: '- Evolutiva: oferecer Hoje/Agenda como espaço de planejamento unificado com timeline e inbox opcional; áreas pessoais/casa, filtros salvos e drag/drop acessível com alternativa por botão.'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md#L60 (Lote 2A — Tarefas, Projetos, Agenda, Rotina e Casa › UX, retenção e monetização)
@@ -229,11 +194,9 @@ oportunidades:
   - rotina
   temas:
   - simplificar
-  - integracao
   - interface
   - retencao
   - monetizacao
-  - operacao
   descricao: '- Disruptiva (protótipo, não implementar agora): planejar por capacidade de tempo e restrições da vida, não por módulo; sugerir reorganização com confirmação, explicar escolhas. Não remover
     módulos especializados.'
   fontes:
@@ -253,8 +216,8 @@ oportunidades:
   titulo: '- FamilyWall: https://www.familywall.com/ — calendário, mensageiro, listas e planos de refeição→lista.…'
   modulos:
   - agenda
+  - privacidade
   - rotina
-  - hoje
   temas:
   - aprofundar
   - concorrentes
@@ -262,7 +225,6 @@ oportunidades:
   - integracao
   - gamificacao
   - seguranca-privacidade
-  - operacao
   descricao: '- FamilyWall: https://www.familywall.com/ — calendário, mensageiro, listas e planos de refeição→lista. Integrações não exclusivas; Homya deve combinar profundidade e privacidade individual.
     Fontes demonstram oferta, não uso de cada recurso. Sem teste prático ou ranking independente. Planilhas de agenda/faxina já referenciadas 02A, sem download adicional.'
   fontes:
@@ -271,32 +233,6 @@ oportunidades:
   estado: em análise
   concorrentes:
   - familywall
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
-- id: EVO-05AINTEGRA-005
-  titulo: '- Entidade de domínio: ID, owner_id, household_id/escopo, versão, criado/modificado, estado.…'
-  modulos:
-  - agenda
-  - casa
-  - sync
-  temas:
-  - integracao
-  - arquitetura
-  - seguranca-privacidade
-  - operacao
-  descricao: '- Entidade de domínio: ID, owner_id, household_id/escopo, versão, criado/modificado, estado. Evento/ocorrência: ID, fonte, data local/fuso e instante, snapshot necessário; não usar title+day
-    como identidade.'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L61 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 4. Arquitetura recomendada, incremental)
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio
@@ -320,7 +256,6 @@ oportunidades:
   - retencao
   - monetizacao
   - experimento
-  - operacao
   descricao: 'Com tráfego pequeno, não dividir em 8 A/B simultâneos. Primeiro testes qualitativos e mudanças sequenciais com coorte e baseline; só randomizar com volume/poder planejado, janela e critério
     pré-definidos, sem parar ao ver resultado favorável. Nenhuma meta declarada alcançada. Alvos iniciais para discussão: ativação ≥50%, D7 ≥25%, D30 ≥12%, 20% dos ativos semanais com integração; ajustar
     ao baseline real e segmentar por módulo, não compromisso de resultado.'
@@ -343,9 +278,7 @@ oportunidades:
   - agenda
   - tarefas
   temas:
-  - integracao
   - interface
-  - operacao
   problema: IA-025
   descricao: '**IA-025 P2 (consistência visual)**: Agenda.tsx 75–86 usa caiNoDia sem repeat_until; regras/tarefas.ts 343–348 inclui fim da série no detalhe. Marcador após fim pode não ter item. Usar mesma
     projeção em grade/lista; teste série diária até dia 25 e dia 26 vazio. Esforço baixo.'
@@ -374,9 +307,7 @@ oportunidades:
   temas:
   - correcao
   - aprofundar
-  - integracao
   - importacao-exportacao
-  - operacao
   problema: IA-028
   descricao: '**IA-028 P2 (paridade funcional Agenda)**: dados/compromissos.ts 9–26 e JanelaCompromisso.tsx 66–118 oferecem início, dias múltiplos, repetição anual e visibilidade; não há horário final,
     recorrência semanal/mensal, local, notas, convidados ou lembrete específico no formulário lido. Não afirmar inexistência global. Evoluir a agenda com duração, dia inteiro, regra de repetição, lembretes
@@ -494,11 +425,11 @@ oportunidades:
   titulo: 2. Prefira instalar um GitHub App ou uma integração aprovada em **Settings → Applications / Installed GitHub…
   modulos:
   - agenda
+  - transversal
   temas:
   - integracao
   - design-system
   - seguranca-privacidade
-  - operacao
   descricao: 2. Prefira instalar um GitHub App ou uma integração aprovada em Settings → Applications / Installed GitHub Apps → Configure → Only select repositories, selecionando apenas `Marcel-Assis/homya-app`.
     A integração precisa disponibilizar as operações desejadas ao Codex. Para uma GitHub App própria, configure em Developer settings → GitHub Apps → Permissions & events → Repository permissions os escopos
     da tabela seguinte e use credenciais de instalação de duração curta. Mantenha a chave do App no cofre/serviço que emite o token.
@@ -522,9 +453,7 @@ oportunidades:
   - rotina
   - compras
   temas:
-  - integracao
   - design-system
-  - operacao
   descricao: primeiras versões · rotina/recorrências, agenda, notificações e planejamento (T07), UX componentes (T11), veículos/filmes (T10) · R2/R6/R7 · G · datas fixas vs flexíveis, escopos, ações acessíveis
     e histórico; priorizar testes/uso
   fontes:
@@ -549,9 +478,7 @@ oportunidades:
   - tarefas
   - notificacoes
   temas:
-  - integracao
   - acessibilidade
-  - aquisicao
   - operacao
   descricao: 'gate seletivo · usabilidade de tarefas críticas, calendário/avisos, erros, permissões, acessibilidade: T07/T11 IA-024/033/034/087/089/090/093/094, F-005/009/010/017/019 · R0–R6 conforme caso
     · M · fluxos essenciais com teclado/VoiceOver/Dynamic Type, sem bloqueio, status e ação de recuperação; demais riscos explicitamente triados'

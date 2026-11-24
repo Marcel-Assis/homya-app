@@ -9,12 +9,10 @@ oportunidades:
   - projetos
   temas:
   - concorrentes
-  - integracao
   - automacao
   - personalizacao
   - interface
   - planos-limites
-  - operacao
   descricao: '| Cômodos, sugestões de tarefas, faxina, responsabilidade compartilhada | C/P | Sweepy/Tody; frequência personalizável, planejamento automático conforme capacidade |'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/modules/02A-tarefas-projetos-agenda-rotina-casa.md#L35 (Lote 2A — Tarefas, Projetos, Agenda, Rotina e Casa › Matriz competitiva e oportunidades (C observado;
@@ -41,11 +39,8 @@ oportunidades:
   - projetos
   temas:
   - concorrentes
-  - integracao
   - automacao
   - gamificacao
-  - retencao
-  - operacao
   descricao: '- Sweepy: https://sweepy.com/ ; https://apps.apple.com/br/app/sweepy-home-cleaning-schedule/id1498897320 . Urgência por cômodo, divisão de esforço, agenda automática e ranking; testar modo
     cooperativo sem competição.'
   fontes:
@@ -73,8 +68,6 @@ oportunidades:
   - concorrentes
   - integracao
   - automacao
-  - retencao
-  - operacao
   descricao: '- Sweepy: https://apps.apple.com/br/app/sweepy-home-cleaning-schedule/id1498897320 — prioridade por sujeira, carga entre moradores, cronograma automático. Aplicar disponibilidade/tempo/urgência
     e aprovação, integrar falta de material à compra.'
   fontes:
@@ -92,77 +85,6 @@ oportunidades:
   - aceitacao
   - dependencias
   - prioridade_sugerida
-- id: EVO-02BHOJEROT-008
-  titulo: 'Free: Hoje útil, rotinas e alertas básicos, compartilhamento seguro, convite e privacidade, correções de…'
-  modulos:
-  - casa
-  - gamificacao
-  - notificacoes
-  temas:
-  - correcao
-  - aprofundar
-  - concorrentes
-  - integracao
-  - interface
-  - gamificacao
-  - ativacao-onboarding
-  - retencao
-  - monetizacao
-  - planos-limites
-  - conversao
-  - aquisicao
-  - importacao-exportacao
-  - seguranca-privacidade
-  - operacao
-  descricao: 'Free: Hoje útil, rotinas e alertas básicos, compartilhamento seguro, convite e privacidade, correções de dados. Plus: revisão semanal aprofundada, planejamento de capacidade, automações e
-    modelos opt-in, relatórios históricos e gestão doméstica avançada. Não cobrar para sair da liga, revogar convite, exportar dados básicos ou corrigir erro. Evitar spam de reativação, pressão por ranking,
-    repetição de avisos. Medir ações significativas D1/D7/D30, primeira revisão, primeira tarefa compartilhada, aceitação e retorno de convite, opt-outs, abertura de avisos com ação, tempo poupado (estimativa
-    rotulada), conversão após uso. Não coletar títulos, dados sensíveis ou conteúdo do mural em analytics.'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/modules/02B-hoje-rotina-casa.md#L39 (Lote 2B — Hoje, Rotina, Notificações e Administração da Casa › Retenção e monetização)
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
-- id: EVO-05AINTEGRA-010
-  titulo: 'Pré-requisitos: checkout da base, dependências lockadas, inventário git ls-files (rotas, modais, componentes,…'
-  modulos:
-  - casa
-  - sync
-  - plataforma
-  temas:
-  - integracao
-  - navegacao
-  - design-system
-  - conversao
-  - aquisicao
-  - arquitetura
-  - seguranca-privacidade
-  - experimento
-  - operacao
-  descricao: 'Pré-requisitos: checkout da base, dependências lockadas, inventário git ls-files (rotas, modais, componentes, hooks, migrations, testes); ambiente descartável Supabase/local com migrações
-    equivalentes, seeds fictícios A/B da mesma casa, C de outra, dependente e admin; não usar credenciais ou dados reais; executar npm scripts identificados no package.json, registrar saída, versões, casos
-    e evidências. Web e iOS separados.'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L69 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 5. Plano de validação executável)
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
 - id: EVO-05CPOSICIO-004
   titulo: Casa
   modulos:
@@ -170,12 +92,10 @@ oportunidades:
   - tarefas
   - onboarding
   temas:
-  - integracao
   - ativacao-onboarding
   - retencao
   - monetizacao
   - aquisicao
-  - operacao
   descricao: '| Casa | convidar e atribuir uma tarefa | segundo morador aceita e realiza ação; não exigir convite para solo |'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md#L24 (Lote 5C — Posicionamento, ativação, retenção e monetização › Ativação e onboarding)
@@ -194,16 +114,14 @@ oportunidades:
   titulo: Priorizar ASO Brasil, screenshots por benefício real, site com páginas específicas (rotina, finanças+compras,…
   modulos:
   - casa
+  - privacidade
   - habitos.leitura
-  - habitos
   temas:
-  - integracao
   - ativacao-onboarding
   - retencao
   - monetizacao
   - aquisicao
   - importacao-exportacao
-  - operacao
   descricao: 'Priorizar ASO Brasil, screenshots por benefício real, site com páginas específicas (rotina, finanças+compras, casa), vídeos curtos demonstrando registrar uma vez, templates editáveis e importação,
     grupos de nicho com permissão, convite contextual sem exigir indicar, compartilhar resumo sem dados privados. Apple Custom Product Pages https://developer.apple.com/help/app-store-connect-analytics/acquisition/custom-product-pages/
     e Product Page Optimization https://developer.apple.com/help/app-store-connect-analytics/acquisition/product-page-optimization : testar mensagem/arte quando volume permitir, métricas ASC e RC sem correlacionar
@@ -228,10 +146,8 @@ oportunidades:
   - sync
   - habitos.leitura
   temas:
-  - integracao
   - arquitetura
   - seguranca-privacidade
-  - operacao
   descricao: 4. Fechar G2 por evidência no backend reconciliado. Testar o contrato de autorização com usuários sintéticos da mesma casa e de casas diferentes, dependente e membro revogado. Cobrir permissões
     esperadas de leitura e escrita, RPC, Storage e Realtime. Registrar versão, ator, decisão esperada e resultado sem dados privados. Validar também troca de conta e caches do cliente no mesmo ambiente.
   fontes:
@@ -257,7 +173,6 @@ oportunidades:
   - dinheiro
   temas:
   - concorrentes
-  - integracao
   - planos-limites
   descricao: '- Como adaptar no Homya: o Plus já é por pessoa; vale testar um Plus da casa (todos os moradores) como oferta anual; o Homya já tem cômodos e "Em dia": usar o mesmo número em toda parte (F-019).'
   fontes:
@@ -283,7 +198,6 @@ oportunidades:
   - dinheiro
   temas:
   - nova-funcionalidade
-  - integracao
   descricao: '- Toque (web): 20 roteiros com Playwright que abrem janelas pelo toque (Criar, tarefa, gasto, conta, hábito, remédio, agenda, sino, item das Compras, sair da casa, excluir cadastro, novo bolso,
     mural, morador, Fale com a gente, convidar, votação, busca da Ajuda).'
   fontes:
@@ -303,67 +217,13 @@ oportunidades:
   titulo: Dependente real e conflito entre dois moradores
   modulos:
   - casa
+  - operacao
   - dinheiro
-  - sync
   temas:
-  - integracao
-  - navegacao
+  - outro
   descricao: '| Dependente real e conflito entre dois moradores | exigiria escrever em produção | banco de teste (branch do Supabase) |'
   fontes:
   - main:docs/audit/COVERAGE.md#L43 (Matriz de cobertura › Limitações que valem para todas as linhas (BLOQUEADO))
-  origem: 'Claude (auditoria de lançamento, PR #227)'
-  estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
-- id: EVO-CPRELAUNCH-004
-  titulo: 2. Criar casa, convidar pelo link num segundo aparelho, entrar.
-  modulos:
-  - casa
-  - plataforma
-  - habitos
-  temas:
-  - nova-funcionalidade
-  - integracao
-  - operacao
-  descricao: 2. Criar casa, convidar pelo link num segundo aparelho, entrar.
-  fontes:
-  - 'main:docs/audit/PRE-LAUNCH.md#L30 (Pré-lançamento: o que precisa estar pronto › Roteiro de teste no aparelho (BLOQUEADO aqui, 15 a 30 minutos no TestFlight e no Play interno))'
-  origem: 'Claude (auditoria de lançamento, PR #227)'
-  estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
-- id: EVO-CPROPOSTAS-001
-  titulo: Este documento parte do zero. As decisões atuais (do Gus, do Marcel e as que o Claude sugeriu em threads…
-  modulos:
-  - casa
-  - personalizacao
-  - design-system
-  temas:
-  - integracao
-  - gamificacao
-  - monetizacao
-  - seguranca-privacidade
-  - experimento
-  - operacao
-  descricao: 'Este documento parte do zero. As decisões atuais (do Gus, do Marcel e as que o Claude sugeriu em threads anteriores) são tratadas como hipóteses. Para cada tema: a diretriz atual, a evidência,
-    três abordagens (conservadora, evolutiva, disruptiva), a recomendação e o que ela contraria. Segurança, privacidade, integridade dos dados e obrigações legais não entram em discussão. Nada aqui foi
-    implementado.'
-  fontes:
-  - main:docs/audit/PROPOSTAS.md#L3 (Propostas de consultor independente (seção 15 do pedido))
   origem: 'Claude (auditoria de lançamento, PR #227)'
   estado: em análise
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
@@ -379,10 +239,10 @@ oportunidades:
   titulo: 'Todas as propostas acima são hipóteses fortes, não certezas: a amostra é pequena (15 pessoas) e parte do dado…'
   modulos:
   - casa
-  temas:
-  - integracao
-  - experimento
   - operacao
+  - plataforma
+  temas:
+  - experimento
   descricao: 'Todas as propostas acima são hipóteses fortes, não certezas: a amostra é pequena (15 pessoas) e parte do dado veio do PWA. Antes de reconstruir, vale uma rodada de 5 entrevistas com casas
     que usam e 5 que desistiram, e um teste de página de loja com as duas mensagens (P-01).'
   fontes:
@@ -435,11 +295,8 @@ oportunidades:
   - casa
   temas:
   - concorrentes
-  - integracao
   - nielsen
-  - gamificacao
   - aquisicao
-  - operacao
   problema: F-009
   descricao: um responsável tira o acesso do outro (contas, configurações) num toque; quem perdeu o acesso não sabe por quê
   fontes:
@@ -475,11 +332,9 @@ oportunidades:
   - casa
   temas:
   - concorrentes
-  - integracao
   - interface
   - nielsen
   - gamificacao
-  - operacao
   problema: F-019
   descricao: a mesma medida com dois valores
   fontes:
@@ -511,13 +366,12 @@ oportunidades:
   - casa
   temas:
   - concorrentes
-  - integracao
   - psicologia
   - gamificacao
   - monetizacao
   - conversao
   - aquisicao
-  - operacao
+  - integracao
   problema: F-026
   descricao: sem funil, o lançamento não diz onde a pessoa desiste; o valor do app cresce com o segundo morador, e nada incentiva convidar
   fontes:
@@ -549,10 +403,9 @@ oportunidades:
   - casa
   temas:
   - correcao
-  - integracao
+  - nova-funcionalidade
   - gamificacao
   - arquitetura
-  - operacao
   problema: IA-006
   descricao: 'IA-006 — P1 — Novo: exclusão parcial possível — Mesmo endpoint sai de cada casa sequencialmente, retorna 500 após falha, e não verifica explicitamente errors na consulta de membros e nas duas
     deleções auxiliares. Se falha intermediária, pode alterar algumas casas sem concluir conta. Testar falhas injetadas/idempotência, último responsável, dados pessoais e compartilhados; não executar em
@@ -578,13 +431,10 @@ oportunidades:
   modulos:
   - casa
   temas:
-  - concorrentes
-  - integracao
   - automacao
   - personalizacao
   - gamificacao
   - experimento
-  - operacao
   problema: IA-027
   descricao: '**IA-027 P2 (modelo de justiça doméstica)**: QuemFez.tsx 276–281 define equilíbrio por distância de divisão igual; regras/casa.ts 159–183 estima meta de pontos pela frequência, não esforço/disponibilidade.
     Igualdade de quantidade não comprova justiça; mensagem pode gerar atrito. Oferecer meta individual por disponibilidade, esforço, tempo e acordo explícito, sem ranking obrigatório; mostrar cobertura
@@ -613,12 +463,9 @@ oportunidades:
   - casa
   - tarefas
   temas:
-  - concorrentes
-  - integracao
   - gamificacao
   - importacao-exportacao
   - seguranca-privacidade
-  - operacao
   problema: IA-029
   descricao: '**IA-029 P1 (escopo e privacidade analítica)**: QuemFez.tsx 346–389 passa dados.conclusoes sem filtrar para tempoGasto; regras/tarefas.ts 373–398 soma registros do período e agrupa por título
     sem private. Enquanto regras/casa.ts 148–155 exclui private de pontos domésticos. Se dados locais incluem privadas do titular, podem contaminar relatórios da casa; exposição cruzada depende RLS e não
@@ -648,7 +495,6 @@ oportunidades:
   modulos:
   - casa
   temas:
-  - integracao
   - interface
   - arquitetura
   - seguranca-privacidade
@@ -684,7 +530,6 @@ oportunidades:
   - integracao
   - personalizacao
   - psicologia
-  - operacao
   problema: IA-037
   descricao: IA-037 P1, integridade relacional — comodo/[id].tsx 211–220 exclui apenas cômodo da lista; dados/casa.ts 151–161 grava JSON de cômodos, sem migração explícita de referências. Tarefas/itens
     com room/opts.c/opts.cs podem ficar órfãos; comportamento do banco não validado. — Mostrar quantos vínculos afetados, arquivar ou reatribuir ao excluir, preservar histórico; testar tarefas multi-cômodo,
@@ -713,13 +558,11 @@ oportunidades:
   modulos:
   - casa
   temas:
-  - integracao
   - navegacao
   - design-system
   - planos-limites
   - aquisicao
   - seguranca-privacidade
-  - operacao
   problema: IA-038
   descricao: IA-038 P1 investigação, não defeito confirmado — convite.ts 26–45 compartilha link baseado no invite_code corrente; Moradores.tsx 45 impede convite pela UI dependente, não comprova validação
     de join. Expiração/rotação/revogação não localizadas nesses fluxos. — Revisar join server-side, token de uso limitado/expirável ou código rotacionável com revogação e papel explícito; convite para conta
@@ -750,13 +593,11 @@ oportunidades:
   - onboarding
   - tarefas
   temas:
-  - integracao
   - interface
   - acessibilidade
   - gamificacao
   - ativacao-onboarding
   - aquisicao
-  - operacao
   descricao: tutoriais em sequência são pulados; o que ensina é o vazio que convida à ação, e os vazios do Homya já são bons (M-002). Cinco tutoriais de 3 passos são 15 telas antes de usar
   fontes:
   - main:docs/audit/PROPOSTAS.md#L107 (Propostas de consultor independente (seção 15 do pedido) › P-07 · Onboarding)

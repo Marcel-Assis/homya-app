@@ -7,7 +7,6 @@ oportunidades:
   - onboarding
   - perfil
   temas:
-  - integracao
   - ativacao-onboarding
   descricao: '| P-07 onboarding | Concordar com contexto | medir ação real e não seeds/visitas; preservar ajuda |'
   fontes:
@@ -38,7 +37,6 @@ oportunidades:
   - ativacao-onboarding
   - planos-limites
   - experimento
-  - operacao
   problema: IA-103
   descricao: 'IA-103 — P2 — regras/boasvindas.ts 75–94,119–124 e boasvindas.ts 83–105: 3 tarefas prontas recorrentes, opção começa ligada quando aplicável; regras/planos.ts 24–29,106–108 limita 3 recorrentes
     Free criadas pelo titular (com flags ligadas). Pode esgotar cota antes de criar tarefa própria, conforme colunas geradas e regra de servidor. Mostrar prévia e escolha explícita, templates editáveis

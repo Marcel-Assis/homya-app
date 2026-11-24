@@ -13,7 +13,7 @@ const ix = b.ix;
 const PASTA = path.join(B.RAIZ, 'docs', 'product', 'modulos');
 fs.mkdirSync(PASTA, { recursive: true });
 
-const um = s => String(s ?? '').replace(/\s+/g, ' ').replace(/\|/g, '\\|').trim();
+const um = s => String(s ?? '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\s+/g, ' ').replace(/\|/g, '\\|').trim();
 const curto = (s, n) => (s && s.length > n ? `${s.slice(0, n - 1)}…` : s || '');
 const link = (de, para) => path.relative(path.dirname(de), path.join(B.RAIZ, para)).split(path.sep).join('/');
 

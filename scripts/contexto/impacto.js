@@ -65,7 +65,9 @@ for (let d = 1; d <= PROF; d++) {
   for (const a of fronteira) {
     /* no primeiro nível, se o alvo é um símbolo, só sobe quem chama aquele símbolo (mais preciso que o import do arquivo) */
     const sims = sementes.get(a);
-    const viaSimbolo = d === 1 && sims && sims.size ? [...chamadores.entries()].filter(([, de]) => de.startsWith(`${a}#`)).map(([c]) => c.split('#')[0]) : null;
+    let viaSimbolo = d === 1 && sims && sims.size ? [...chamadores.entries()].filter(([, de]) => de.startsWith(`${a}#`)).map(([c]) => c.split('#')[0]) : null;
+    /* símbolo usado só dentro do próprio arquivo (ou só em teste): quem importa o arquivo pode chegar nele por outra função dele */
+    if (viaSimbolo && !viaSimbolo.some(q => q !== a && q.startsWith('src/'))) viaSimbolo = null;
     for (const q of viaSimbolo || ix.dep.arquivos[a]?.importadoPor || []) {
       if (nivel.has(q) || q.startsWith('__tests__')) continue;
       nivel.set(q, d);

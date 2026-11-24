@@ -5,13 +5,12 @@ oportunidades:
   titulo: '- R006/R007, J081/J082: Filmes.tsx (trechos), dados/filmes.ts e regras/filmes.ts (trechos), fila, sessão,…'
   modulos:
   - filmes
+  - transversal
   - habitos.treino
-  - compras
   temas:
   - nova-funcionalidade
   - integracao
   - arquitetura
-  - operacao
   descricao: '- R006/R007, J081/J082: Filmes.tsx (trechos), dados/filmes.ts e regras/filmes.ts (trechos), fila, sessão, confirmação, avaliação e histórico. Busca TMDB mencionada no inventário anterior,
     mas adicionar manual deixa tmdb_id/poster/runtime nulos; não declarar integração ausente sem rastrear outros fluxos. Pendentes busca, séries/episódios, imagens, servidor, disponibilidade e estados visuais.'
   fontes:
@@ -39,9 +38,7 @@ oportunidades:
   - habitos
   temas:
   - concorrentes
-  - integracao
   - arquitetura
-  - operacao
   descricao: '| Filmes: fila, tipo/gênero, sessão, confirmação, avaliações individuais, histórico | C/P | Letterboxd separa título visto e sessão datada; Trakt episódios/temporadas; distinguir pessoal/casa,
     avaliações privadas opcionais |'
   fontes:
@@ -69,9 +66,7 @@ oportunidades:
   temas:
   - simplificar
   - concorrentes
-  - integracao
   - importacao-exportacao
-  - operacao
   descricao: '- Trakt https://roadmap.trakt.tv/changelog/rocket-trakt-product-update-november-2026 e https://forums.trakt.tv/t/trakt-calendar/19099 : progresso por temporada/episódio e calendário. TV Time
     anunciado encerramento em 15/07/2026, fonte https://techcrunch.com/2026/07/02/popular-tv-tracking-app-tv-time-is-shutting-down-as-company-focuses-on-ai/ ; substituir referência ativa por Trakt, considerar
     importação de arquivos já exportados, não prometer recuperar dados de serviço fechado.'
@@ -81,34 +76,6 @@ oportunidades:
   estado: em análise
   concorrentes:
   - tv time
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
-- id: EVO-04AVEICULO-008
-  titulo: '- Nota→tarefa/projeto/livro/matéria/compra: referência estável, prévia, copiar vs vincular, privacidade…'
-  modulos:
-  - filmes
-  - privacidade
-  - habitos.treino
-  temas:
-  - integracao
-  - automacao
-  - planos-limites
-  - importacao-exportacao
-  - seguranca-privacidade
-  - operacao
-  descricao: '- Nota→tarefa/projeto/livro/matéria/compra: referência estável, prévia, copiar vs vincular, privacidade herdada e consentimento explícito na mudança de escopo. Captura rápida universal com
-    confirmação (não classificar dado sensível automaticamente). Anexos com limites transparentes, controle de acesso, exportação, lixeira e versões.'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md#L46 (Lote 4A — Veículos, filmes/séries, notas, objetivos e ajustes › Integrações propostas)
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
   a_definir:
   - beneficio
@@ -128,7 +95,6 @@ oportunidades:
   - correcao
   - nova-funcionalidade
   - integracao
-  - navegacao
   - ativacao-onboarding
   - retencao
   - monetizacao
@@ -136,7 +102,6 @@ oportunidades:
   - conversao
   - importacao-exportacao
   - seguranca-privacidade
-  - operacao
   descricao: 'Free: registro básico de veículo, notas e filmes, histórico próprio suficiente e exportação básica, privacidade, arquivo e correções. Plus: multiveículo avançado e relatórios de custo total,
     cenários de manutenção, templates e automações, análises de sessões de lazer, painéis de metas, anexos adicionais conforme custo. Não cobrar para impedir perda de histórico. Testar paywall depois de
     primeira manutenção/nota vinculada/meta ou sessão; medir ação significativa por módulo (não esperar uso diário de veículo/filmes), retorno 30/90 dias, primeiro vínculo, importação, adoção cross-module
@@ -159,11 +124,8 @@ oportunidades:
   modulos:
   - filmes
   temas:
-  - integracao
   - navegacao
   - nielsen
-  - gamificacao
-  - operacao
   problema: F-028
   descricao: um link antigo ou de outra casa diz que algo foi excluído quando só não está nesta casa
   fontes:
@@ -192,11 +154,8 @@ oportunidades:
   modulos:
   - filmes
   temas:
-  - integracao
   - interface
   - acessibilidade
-  - gamificacao
-  - operacao
   problema: F-044
   descricao: 'o padrão é ícone do Lucide; o leitor de tela lê "estrela preta". **Evidência**: código. **Consequência**: pequena inconsistência e leitura estranha. **Fundamento**: padrão de ícones; WCAG
     1.1.1. **Referência competitiva**: não se aplica. **Solução**: `Icone` `Star` com rótulo "nota". **Justificativa**: padrão. **Impacto**: baixo. **Esforço**: baixo. **Confiança**: alta. **Riscos**: nenhum.
@@ -232,7 +191,7 @@ oportunidades:
   modulos:
   - filmes
   temas:
-  - integracao
+  - outro
   problema: IA-060
   descricao: IA-060 — P2, alta — regras/filmes.ts 154–160 marcarVisto presume que quem confirmou going assistiu; dados/filmes.ts 83–98. Confirmar presentes efetivos e horário real, distinguir intenção/visto/sessão;
     não registrar por terceiros sem confirmação. Testar 3 confirmados, 1 ausente e 1 não confirmado presente. Esforço baixo/médio.
@@ -260,7 +219,6 @@ oportunidades:
   modulos:
   - filmes
   temas:
-  - integracao
   - arquitetura
   problema: IA-063
   descricao: IA-063 — P2, alta — dados/filmes.ts 83–98 naoVisto limpa watched_by/on/session_at, mas mantém rating em movie_people; regras/filmes.ts 48 quemViu inclui qualquer pessoa com avaliação. Estado
@@ -285,34 +243,3 @@ oportunidades:
   - riscos
   - aceitacao
   - dependencias
-- id: EVO-VRELEASEGAT-003
-  titulo: R1, após R0
-  modulos:
-  - filmes
-  - casa
-  - personalizacao
-  temas:
-  - integracao
-  - arquitetura
-  - seguranca-privacidade
-  - experimento
-  - operacao
-  descricao: '| R1, após R0 | Identidade de sessão/cache e papéis | IA-020/050/061/069/077/086 e F-023 seguem condicionais. Validar matriz A/B/C, dependente e revogado antes de concluir impacto. |'
-  fontes:
-  - audit/independent-validation:docs/independent-audit/RELEASE-GATES.md#L25 (Gates de liberação iOS › PRs sugeridos, na ordem das dependências)
-  origem: Codex (validação executável)
-  estado: em análise
-  relacionadas:
-  - EVO-F-023
-  - EVO-IA-020
-  - R0
-  - R1
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida

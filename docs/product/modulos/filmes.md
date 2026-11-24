@@ -62,17 +62,15 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 | `IA-063` | P2 | aberto | Pendente | IA-063 — P2, alta — dados/filmes.ts 83–98 naoVisto limpa watched_by/on/session_at, mas mantém rating em movie_people; regras/filmes.ts 48 quemViu inclui qualqu… |
 | `F-044` | P4 | aberto | Pendente | Estrela como caractere nas notas de filmes, não ícone |
 
-## Oportunidades de evolução (10)
+## Oportunidades de evolução (8)
 
-Estados: em análise 10. Nada aqui está aprovado só por estar listado. Arquivo: [filmes.yaml](../../evolution/oportunidades/filmes.yaml).
+Estados: em análise 8. Nada aqui está aprovado só por estar listado. Arquivo: [filmes.yaml](../../evolution/oportunidades/filmes.yaml).
 
 - `EVO-04AVEICULO-001` [em análise] - R006/R007, J081/J082: Filmes.tsx (trechos), dados/filmes.ts e regras/filmes.ts (trechos), fila, sessão,…
 - `EVO-04AVEICULO-004` [em análise] Filmes: fila, tipo/gênero, sessão, confirmação, avaliações individuais, histórico
 - `EVO-04AVEICULO-006` [em análise] - Trakt https://roadmap.trakt.tv/changelog/rocket-trakt-product-update-november-2026 e…
-- `EVO-04AVEICULO-008` [em análise] - Nota→tarefa/projeto/livro/matéria/compra: referência estável, prévia, copiar vs vincular, privacidade…
 - `EVO-04AVEICULO-010` [em análise] Free: registro básico de veículo, notas e filmes, histórico próprio suficiente e exportação básica,…
 - `EVO-F-028` [em análise; P2] Resolver F-028: Página de item que não existe diz "foi excluído"
 - `EVO-F-044` [em análise; P4] Resolver F-044: Estrela como caractere nas notas de filmes, não ícone
 - `EVO-IA-060` [em análise; P2] Resolver IA-060: regras/filmes.ts 154–160 marcarVisto presume que quem confirmou going assistiu; dados/filmes.ts 83–98. Confirmar…
 - `EVO-IA-063` [em análise; P2] Resolver IA-063: dados/filmes.ts 83–98 naoVisto limpa watched_by/on/session_at, mas mantém rating em movie_people; regras/filmes.ts 48…
-- `EVO-VRELEASEGAT-003` [em análise] R1, após R0

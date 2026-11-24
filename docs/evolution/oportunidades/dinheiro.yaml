@@ -11,11 +11,9 @@ oportunidades:
   - correcao
   - concorrentes
   - planilhas
-  - integracao
   - interface
   - importacao-exportacao
   - arquitetura
-  - operacao
   descricao: '- YNAB: arquivo bancário pode casar lançamentos manuais, transferências e pagamentos de cartão são tratados como movimento de saldo, conciliados sem nova despesa. https://support.ynab.com/en_us/file-based-import-a-guide-Bkj4Sszyo
     ; https://support.ynab.com/en_us/credit-card-payments-a-guide-r1_506Q1j ; https://support.ynab.com/en_us/how-to-edit-and-delete-transactions-BJG4oS1s?mobile-help=true . Homya: distinguir bolso (finalidade)
     de conta (onde está dinheiro) e categoria (o que foi comprado), identificar origem, confirmar duplicatas; importar e exportar CSV com preview, mapeamento de colunas, erros, undo. Não obrigar usuário
@@ -39,17 +37,15 @@ oportunidades:
   titulo: Exportar/Importar CSV/XLSX e migração de planilha
   modulos:
   - dinheiro
+  - operacao
   - habitos.dieta
-  - compras
   temas:
   - aprofundar
   - concorrentes
   - planilhas
-  - integracao
   - interface
   - monetizacao
   - importacao-exportacao
-  - operacao
   descricao: '| Exportar/Importar CSV/XLSX e migração de planilha | NV (buscas textuais sem confirmação) | Mobills importação/exportação, Excel orçamento | P2 alto valor; exportação de dados pessoais não
     deve ser paywall |'
   fontes:
@@ -79,10 +75,8 @@ oportunidades:
   - aprofundar
   - concorrentes
   - planilhas
-  - integracao
   - interface
   - planos-limites
-  - operacao
   descricao: '| Metas de poupança, limites por categoria, gráficos | C parcial dinheiro.ts/plano.tsx/analises.tsx | YNAB targets; Excel previsto x real; validar período e filtros | P1 teste / P2 aprofundamento
     |'
   fontes:
@@ -113,11 +107,9 @@ oportunidades:
   - habitos.dieta
   temas:
   - nova-funcionalidade
-  - integracao
   - interface
   - retencao
   - monetizacao
-  - operacao
   descricao: '- UX: cartão único de orçamento alimentar com 3 números (estimativa consumo, compra prevista, compra paga) e cobertura; controle de origem ao adicionar itens; extrato com origem e filtro persistente.
     Propostas de layout ainda não prototipadas/validadas.'
   fontes:
@@ -138,17 +130,15 @@ oportunidades:
   modulos:
   - dinheiro
   - compras
-  - habitos.dieta
+  - transversal
   temas:
   - aprofundar
-  - concorrentes
   - planilhas
   - integracao
   - navegacao
   - interface
   - gamificacao
   - planos-limites
-  - operacao
   descricao: '- Planilhas https://excel.cloud.microsoft/create/en/personal-budget-planner/ : previsto/real, renda, despesa e poupança. Investigar templates dieta/compra em rodada adicional. Limites: fontes
     oficiais demonstram disponibilidade anunciada, não frequência de uso de cada feature nem superioridade visual; não houve teste de concorrente, entrevistas, ranking de mercado ou reviews representativos.
     Próxima passagem inclui esses itens, rotas/modais pendentes, testes de integração e auditoria do fluxo de dados. Não declarar lote completo.'
@@ -173,8 +163,7 @@ oportunidades:
   - filmes
   - perfil
   temas:
-  - integracao
-  - operacao
+  - outro
   descricao: '| Metas financeiras: prazo, contribuições, conta vinculada, retirada, dívida | C/P | separar previsão, depósito real, transferência, principal/juros; milestones e consolidação por bolso |'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md#L30 (Lote 4A — Veículos, filmes/séries, notas, objetivos e ajustes › Matriz competitiva (C observado; P
@@ -232,40 +221,12 @@ oportunidades:
   - aquisicao
   - importacao-exportacao
   - arquitetura
-  - operacao
   descricao: 'Onboarding: escolher objetivo → primeira ação relevante → feedback e primeira integração → convite opcional. Medir ativação, D1/D7/D30 por ação significativa, escolha de gamificação, desativação,
     completude real, retorno após pausa e conversão após valor; comparar grupos com e sem gamificação sem manipulação. Não premiar ingestão/medicação/jejum/peso ou volume de gasto; não punir descanso, perda
     de sequência ou uso de só um módulo. Metas de cooperação acordadas, correções/undo sem penalidade. Testes de cache/contas, exportação, personalização concorrente, resgate com resposta perdida, flags/fixtures,
     estoque/expiração/downgrade, história longa, VoiceOver e Dynamic Type. Nenhum executado nesta sessão.'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/modules/04B-gamificacao-personalizacao-conta.md#L34 (Lote 4B — Gamificação, Personalização, Perfil e Conta › Critérios de retenção e teste)
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
-- id: EVO-05AINTEGRA-007
-  titulo: '- Ledger financeiro e recompensas: origem única, valor em centavos/moeda, status previsto/real/estornado;…'
-  modulos:
-  - dinheiro
-  - gamificacao
-  - busca
-  temas:
-  - nova-funcionalidade
-  - integracao
-  - arquitetura
-  - seguranca-privacidade
-  - operacao
-  descricao: '- Ledger financeiro e recompensas: origem única, valor em centavos/moeda, status previsto/real/estornado; transferência ≠ despesa; edição e undo auditáveis. Projeções recalculáveis sem criar
-    novas transações.'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L64 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 4. Arquitetura recomendada, incremental)
   origem: ChatGPT (auditoria independente)
   estado: em análise
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
@@ -284,7 +245,6 @@ oportunidades:
   - casa
   - onboarding
   temas:
-  - integracao
   - automacao
   - personalizacao
   - ativacao-onboarding
@@ -293,7 +253,7 @@ oportunidades:
   - planos-limites
   - aquisicao
   - seguranca-privacidade
-  - operacao
+  - integracao
   descricao: 'Preservar escolhas de morar sozinho/compartilhado, objetivos, primeiros passos e possibilidade de dispensar; testar entrada individual sem obrigação de nomear casa (casa técnica em background
     se necessário), até 1–3 objetivos, nenhuma permissão sensível antecipada, não pedir pagamento antes de mostrar valor. Fluxo: objetivo → ação real → confirmação/resultado → benefício conectado → configurar
     próxima ação opcional → convite/Plus contextual.'
@@ -318,6 +278,7 @@ oportunidades:
   - plus
   temas:
   - correcao
+  - nova-funcionalidade
   - integracao
   - personalizacao
   - ativacao-onboarding
@@ -329,7 +290,6 @@ oportunidades:
   - importacao-exportacao
   - seguranca-privacidade
   - experimento
-  - operacao
   descricao: 'Atual código: R$14,90/mês, R$119,90/ano (equivale R$9,99/mês, 32,94% desconto sobre 12 mensais, aproximadamente 33%), individual até 3 casas; trial configurado 7d, elegibilidade/duração real
     e preços ASC não verificados. Flags desativam travas, web liberada para todos por decisão anterior. Manter preço inicial como hipótese após corrigir experiência e confirmar loja; não aumentar só por
     quantidade de módulos. Free proposto: registros e histórico básico legível de todos módulos, integração essencial, exportação básica, colaboração, privacidade, segurança e lembretes essenciais. Experimento
@@ -352,8 +312,8 @@ oportunidades:
   titulo: 'Antes de lançamento: P0/P1 críticos e segurança, trial e preço reais, restore/cancelar, entitlement e…'
   modulos:
   - dinheiro
+  - privacidade
   - compras
-  - plus
   temas:
   - correcao
   - aprofundar
@@ -393,7 +353,6 @@ oportunidades:
   - plus
   temas:
   - concorrentes
-  - integracao
   - planos-limites
   - importacao-exportacao
   descricao: '- Como resolvem: Organizze e Mobills importam do banco (Open Finance) e mostram limite por categoria; Splitwise divide despesas e mostra quem deve a quem.'
@@ -478,7 +437,6 @@ oportunidades:
   - integracao
   - gamificacao
   - monetizacao
-  - operacao
   descricao: '- O que aprender: o teste de 7 dias do Homya está no meio; o aviso antes da cobrança precisa existir ou sair do texto (F-007); falha de cobrança é grande no Google Play: ligar o período de
     carência.'
   fontes:
@@ -503,12 +461,10 @@ oportunidades:
   - casa
   - plus
   temas:
-  - integracao
   - personalizacao
   - ativacao-onboarding
   - monetizacao
   - planos-limites
-  - operacao
   descricao: '- Como adaptar: manter o freemium (a casa precisa do segundo morador sem pagar), mostrar valor no Grátis (F-021) e vender o que se repete (já decidido); oferecer o plano anual primeiro, porque
     35% dos cancelamentos anuais acontecem no 1º mês.'
   fontes:
@@ -533,9 +489,7 @@ oportunidades:
   - agenda
   - compras
   temas:
-  - integracao
   - interface
-  - operacao
   descricao: 'Avaliado sem compromisso com as decisões anteriores (do Gus e do próprio Claude), o ponto central é de produto, não de tela: o Homya faz coisas demais para o uso que tem. O banco mostra 526
     tarefas em 20 casas, 75 contas, 60 itens de compras, e quase nada em rotina (0), carro (0), bolsos criados (0), agenda (0), filmes (3) e hábitos de nicho. As propostas de `PROPOSTAS.md` recomendam:'
   fontes:
@@ -557,9 +511,7 @@ oportunidades:
   - dinheiro
   - observabilidade
   temas:
-  - integracao
-  - gamificacao
-  - operacao
+  - outro
   descricao: '| Seção 15. Questionar decisões | concluída (`PROPOSTAS.md`: 12 temas, três abordagens, diretriz contrariada, uso real do banco) |'
   fontes:
   - main:docs/audit/PROGRESS.md#L17 (Progresso da auditoria › Estado)
@@ -582,16 +534,13 @@ oportunidades:
   - correcao
   - nova-funcionalidade
   - concorrentes
-  - integracao
   - personalizacao
   - navegacao
   - interface
   - nielsen
   - leis-de-ux
-  - gamificacao
   - monetizacao
   - planos-limites
-  - operacao
   problema: F-006
   descricao: o mesmo mês tem números diferentes conforme a página, e a página não diz que mudou o filtro
   fontes:
@@ -633,7 +582,6 @@ oportunidades:
   - nielsen
   - gamificacao
   - arquitetura
-  - operacao
   problema: F-014
   descricao: o dependente pode criar o gasto mas talvez não consiga excluir o próprio; a fila recusaria e a tela voltaria
   fontes:
@@ -663,13 +611,10 @@ oportunidades:
   - dinheiro
   temas:
   - concorrentes
-  - integracao
   - personalizacao
   - navegacao
-  - gamificacao
   - planos-limites
   - aquisicao
-  - operacao
   problema: F-021
   descricao: o `CLAUDE.md` diz que no Grátis "o progresso do dia e da semana é livre, o histórico é o mês atual". As Análises do mês atual também ficam borradas
   fontes:
@@ -698,39 +643,6 @@ oportunidades:
   a_definir:
   - beneficio
   - dependencias
-- id: EVO-F-023
-  titulo: 'Resolver F-023: Avisos de segurança do banco (senha vazada, search_path, tabelas sem regra)'
-  modulos:
-  - dinheiro
-  temas:
-  - integracao
-  - navegacao
-  - gamificacao
-  - seguranca-privacidade
-  - operacao
-  problema: F-023
-  descricao: senha conhecida em vazamento passa no cadastro
-  fontes:
-  - main:docs/audit/FINDINGS.md
-  - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L586 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
-  - main:docs/audit/FINDINGS.md#L43 (Achados da auditoria de lançamento › Resumo)
-  - 'main:docs/audit/FINDINGS.md#L424 (Achados da auditoria de lançamento › P2: primeiras semanas depois do lançamento › F-023 · P2 · MELHORAR · Comprovado)'
-  origem: Claude (auditoria de lançamento)
-  proposta: ligar "Leaked password protection" no painel; migração fixando `search_path` nas 2 funções
-  justificativa: barato
-  riscos: nenhum
-  aceitacao: avisos de segurança zerados ou justificados
-  concorrencia: 'não se aplica. **Justificativa**: barato'
-  fundamento: OWASP ASVS 2.1.7
-  impacto: médio
-  esforco: muito baixo
-  prioridade_sugerida: P2
-  frente: T02
-  estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - dependencias
 - id: EVO-F-032
   titulo: 'Resolver F-032: Página Bolsos não cria bolso'
   modulos:
@@ -738,12 +650,9 @@ oportunidades:
   temas:
   - nova-funcionalidade
   - concorrentes
-  - integracao
   - navegacao
   - nielsen
-  - gamificacao
   - planos-limites
-  - operacao
   problema: F-032
   descricao: 'a pessoa procura "criar" onde estão os bolsos. **Fundamento**: Nielsen 6; reconhecimento'
   fontes:
@@ -779,10 +688,7 @@ oportunidades:
   temas:
   - nova-funcionalidade
   - concorrentes
-  - integracao
-  - gamificacao
   - ativacao-onboarding
-  - operacao
   problema: F-036
   descricao: 'o vazio não ensina o que gera dados. **Fundamento**: padrão de vazio (`vazio` que ensina). **Solução**: "Anote um gasto para ver para onde vai o dinheiro" com o botão Novo gasto. **Arquivo**:
     `analises.tsx`. **Impacto**: baixo. **Esforço**: baixo. **Confiança**: alta. **Riscos**: nenhum. **Prioridade**: P3. **Critério de aceitação**: vazio com ação. **Consequência**: primeira impressão fraca.
@@ -820,13 +726,11 @@ oportunidades:
   - plus
   - compras
   temas:
-  - integracao
   - retencao
   - planos-limites
   - precos
   - conversao
   - experimento
-  - operacao
   descricao: '5. Comercial: comparação de preços listados não comprova disposição de pagamento; RevenueCat agregado não prevê conversão Homya. R$14,90 e 119,90 são preços do código, não ASC conferido; limites
     e plano Casa hipóteses. Metas D7/D30 propostas não resultados. Simulação 473 assinantes para R$5mil após somente 15% e mix 50/50 é aritmética, não lucro ou previsão.'
   fontes:
@@ -848,10 +752,8 @@ oportunidades:
   - dinheiro
   temas:
   - aprofundar
-  - integracao
   - planos-limites
   - seguranca-privacidade
-  - operacao
   problema: IA-015
   descricao: 'IA-015 P1, extensão de F-006: gastos.tsx 26–53 não recebe bolso, usa vista (ou tudo) e calcula limites com ''tudo''; categoria/[k].tsx 23–47 idem; Banco.tsx 34–48 aplica vista mas não recebe
     bolso customizado. Dinheiro.tsx 84 manda mes/vista sem bolso. Análises já possui useFiltroDeBolso; Plano trata bolso específico. Não generalizar para todas as páginas. Critério: contexto único (mês,
@@ -881,9 +783,7 @@ oportunidades:
   - dinheiro
   temas:
   - correcao
-  - integracao
   - interface
-  - operacao
   problema: IA-021
   descricao: IA-021 — P2 (P1 se cálculo incorreto no uso) — regras/dinheiro.ts 135–142 fixa fechamento cartão em 7 dias antes do vencimento; não localizado campo de fechamento nesse fluxo. Bancos podem
     fechar em data diferente; despesa pode cair na fatura errada. — Configuração por cartão de fechamento/vencimento e override de competência; datas de mês curto/virada; não duplicar pagamento e gasto.
@@ -911,8 +811,6 @@ oportunidades:
   - dinheiro
   temas:
   - correcao
-  - integracao
-  - operacao
   problema: IA-064
   descricao: IA-064 — P1, alta na regra, fluxo pendente — regras/guardar.ts 41–50 soma lançamentos manuais e pagamentos da conta vinculada sem associação para dedupe; Guardar.tsx 259–275 permite Paguei.
     Se a mesma dívida for registrada nos dois caminhos, saldo pode superestimar amortização. Não afirmar duplicidade sempre ocorre; reconciliar origem, ID e valor de principal vs juros; permitir contribuição
@@ -980,34 +878,6 @@ oportunidades:
   - aceitacao
   - dependencias
   - prioridade_sugerida
-- id: EVO-OPERACAOCI-019
-  titulo: '- **Falha de smoke**, parar a fila de releases e identificar diferenças entre versão ativa, caches e backend.…'
-  modulos:
-  - dinheiro
-  - operacao
-  - casa
-  temas:
-  - correcao
-  - integracao
-  - automacao
-  - arquitetura
-  - operacao
-  descricao: '- Falha de smoke, parar a fila de releases e identificar diferenças entre versão ativa, caches e backend. Inicialmente, responsável autorizado seleciona a versão conhecida em Workers & Pages
-    → homya-app → Deployments ou executa `wrangler rollback VERSION_ID` com conta e Worker conferidos. A política futura pode permitir rollback automático apenas para falhas objetivas e repetidas, para
-    o ID bom registrado e somente sem incompatibilidade de schema. Reexecutar smoke, conferir a propagação e avisar a operação.'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L91 (Operação técnica e publicação do Homya › 6. Pós-deploy, rollback e autorização)
-  origem: Codex (validação executável)
-  estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
 - id: EVO-P-09
   titulo: P-09 Identidade visual
   modulos:
@@ -1015,12 +885,10 @@ oportunidades:
   - design-system
   - personalizacao
   temas:
-  - integracao
   - interface
   - design-system
   - gestalt
   - seguranca-privacidade
-  - operacao
   descricao: 'o tema é bonito e passa AA; o ponto fraco é a orientação: sem cor por área, o Hoje mistura tarefas, contas e compras com o mesmo ícone colorido; a Saúde e o Lembretes da Apple usam cor por
     categoria para ajudar a achar'
   fontes:
@@ -1053,9 +921,7 @@ oportunidades:
   - habitos
   temas:
   - simplificar
-  - integracao
   - gamificacao
-  - operacao
   descricao: são 15 termos para a pessoa aprender. Vários existem só para diferenciar sistemas de pontos (P-03)
   fontes:
   - main:docs/audit/PROPOSTAS.md#L143 (Propostas de consultor independente (seção 15 do pedido) › P-10 · Vocabulário)
@@ -1085,11 +951,9 @@ oportunidades:
   - casa
   temas:
   - nova-funcionalidade
-  - integracao
   - interface
   - planos-limites
   - arquitetura
-  - operacao
   descricao: '## P-12 · Regras de processo que limitam a qualidade - **"Layout só com o ok do Marcel ou do Gus"**: bom para coerência, mas cria fila; propor um orçamento de mudanças pequenas que a thread
     aplica com print no PR, e o ok vale para mudança estrutural. - **"Desfazer em vez de confirmar"**: certo para o que é da própria pessoa; errado para o que afeta outra pessoa (F-009) ou dinheiro de outro
     (pagar conta da casa). Acrescentar a exceção. - **"Sem emoji"**: certo na interface; o avatar de emoji é conteúdo da pessoa e pode ficar. - **"Tudo que se faz é livre; o acompanhamento é do Plus"**:
@@ -1114,7 +978,7 @@ oportunidades:
   modulos:
   - dinheiro
   - sync
-  - hoje
+  - privacidade
   temas:
   - correcao
   - integracao
@@ -1149,7 +1013,6 @@ oportunidades:
   - sync
   temas:
   - correcao
-  - integracao
   - arquitetura
   - operacao
   descricao: gate · fila in-flight, troca conta, 409, armazenamento, retries; T03 IA-078–081/085, F-015/027 · R0,R1 · G · sem perda/duplicidade ou operação cruzada, recuperação visível, testes concorrentes
@@ -1175,9 +1038,7 @@ oportunidades:
   - perfil
   - privacidade
   temas:
-  - integracao
-  - aquisicao
-  - operacao
+  - outro
   descricao: '| V02 · IA-078; F-015 relacionado | ACK de A deve liberar A e preservar/processar B sob sua conta. A ficou persistida e B foi apagada, com apenas a chamada sintética de A observada. | Falhou
     · P1 de integridade. Sem evidência de escrita ou exposição entre contas no backend. |'
   fontes:
@@ -1202,10 +1063,7 @@ oportunidades:
   modulos:
   - dinheiro
   temas:
-  - integracao
   - ativacao-onboarding
-  - aquisicao
-  - operacao
   descricao: '| V09 · IA-019 | Desmarcar deve apontar ao gasto de origem. O seletor retornou o gasto manual quando ele era o primeiro entre dois idênticos. | Falhou · P1. O consumidor usa o ID selecionado.
     Nenhuma remoção real. |'
   fontes:

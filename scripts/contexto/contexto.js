@@ -10,6 +10,7 @@
      --codigo              imprime o código dos símbolos principais (só os trechos, pelas linhas do índice)
      --json                saída para máquina
      --salvo               usa o índice salvo em docs/index em vez de montar na hora */
+const path = require('path');
 const B = require('./lib/base');
 const { base, resolver, foco, codigoDasFuncs, citacoesNoCodigo } = require('./lib/consulta');
 
@@ -108,6 +109,33 @@ if (out.item) {
     cod.unshift(e);
   }
 }
+/* problema: os trechos que o texto dele cita ("Registrar.tsx 1158–1161", "[Item.tsx L166]") vêm primeiro, com as linhas;
+   do resto, só 3 arquivos (o problema é pontual; a funcionalidade inteira fica para --limite maior) */
+if (principal.tipo === 'problema' && out.item) {
+  const txt = `${out.item.resumo || ''} ${out.item.validacao_evidencia || ''} ${out.item.nota || ''}`;
+  const porNome = new Map();
+  for (const p of Object.keys(b.ix.codeMap)) if (p.startsWith('src/')) porNome.set(path.basename(p), [...(porNome.get(path.basename(p)) || []), p]);
+  const citados = [];
+  for (const m of txt.matchAll(/([\w.-]+\.tsx?)\s*(?::|L)?\s*(\d+)?(?:\s*[–-]\s*(\d+))?/g)) {
+    /* nome repetido (compras/Registrar.tsx e eu/Registrar.tsx): fica o que tem a linha citada, depois o do módulo do problema */
+    let cands = (porNome.get(m[1]) || []).filter(c => !m[3] || b.ix.codeMap[c].linhas >= Number(m[3]));
+    if (cands.length > 1) cands = cands.filter(c => (out.item.arquivos || []).includes(c) || (out.item.modulos || []).some(md => (b.ix.codeMap[c].modulo || '').split('.')[0] === md.split('.')[0]));
+    const arq = cands.length === 1 ? cands[0] : null;
+    if (!arq) continue;
+    citados.push({ arq, de: m[2] ? Number(m[2]) : null, ate: m[3] ? Number(m[3]) : m[2] ? Number(m[2]) : null });
+  }
+  const ordem = [...new Set(citados.map(c => c.arq))];
+  for (const arq of ordem.reverse()) {
+    const i = cod.findIndex(c => c.arq === arq);
+    const e = i >= 0 ? cod.splice(i, 1)[0] : { arq, simbolos: new Map(), funcs: new Set() };
+    e.trechos = citados.filter(c => c.arq === arq && c.de);
+    e.citado = true;
+    cod.unshift(e);
+  }
+  const fixos = cod.filter(c => c.citado || (out.item.arquivos || []).includes(c.arq));
+  const resto = cod.filter(c => !fixos.includes(c)).slice(0, 3);
+  cod.splice(0, cod.length, ...fixos, ...resto);
+}
 const tabelas = new Set();
 const rpcs = new Set();
 out.codigo = cod.slice(0, PROF === 0 ? LIM : LIM * 2).map(c => {
@@ -118,7 +146,12 @@ out.codigo = cod.slice(0, PROF === 0 ? LIM : LIM * 2).map(c => {
     (s.rpcs || []).forEach(r => rpcs.add(r));
     return { nome: s.nome, linhas: s.ate ? `${s.de}-${s.ate}` : `${s.de}`, doc: s.doc };
   });
-  return { arquivo: c.arq, linhas: cm?.linhas, resumo: cm?.resumo, simbolos: ss, testes: b.ix.testMap.porArquivo[c.arq] || [] };
+  /* símbolo que contém cada trecho citado, para ler o trecho com o contexto mínimo */
+  const trechos = (c.trechos || []).map(t => {
+    const dono = (cm?.simbolos || []).filter(x => x.de <= t.de && x.ate >= t.ate).sort((x, y) => x.ate - x.de - (y.ate - y.de))[0];
+    return { linhas: t.de === t.ate ? `${t.de}` : `${t.de}-${t.ate}`, dentro: dono ? `${dono.nome} :${dono.de}-${dono.ate}` : null };
+  });
+  return { arquivo: c.arq, linhas: cm?.linhas, resumo: cm?.resumo, trechos, simbolos: c.citado && !c.simbolos.size ? [] : ss, testes: b.ix.testMap.porArquivo[c.arq] || [] };
 });
 out.banco = { tabelas: [...tabelas].sort(), funcoes: [...rpcs].sort() };
 if (principal.tipo === 'tabela' || principal.tipo === 'funcao-banco') {
@@ -180,6 +213,7 @@ function imprimir(o) {
     h(`Onde ler o código (${o.codigo.length} arquivos; leia só as linhas)`);
     for (const c of o.codigo) {
       L.push(`- ${c.arquivo} (${c.linhas} linhas)${c.resumo ? ` — ${c.resumo.slice(0, 120)}` : ''}`);
+      for (const t of c.trechos || []) L.push(`    trecho citado pelo problema :${t.linhas}${t.dentro ? ` (dentro de ${t.dentro})` : ''}`);
       for (const s of c.simbolos.slice(0, 6)) L.push(`    ${s.nome} :${s.linhas}${s.doc ? ` — ${s.doc.slice(0, 100)}` : ''}`);
       if (c.simbolos.length > 6) L.push(`    … +${c.simbolos.length - 6} símbolos`);
     }

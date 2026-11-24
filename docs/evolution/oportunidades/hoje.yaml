@@ -9,8 +9,6 @@ oportunidades:
   - casa
   temas:
   - concorrentes
-  - integracao
-  - operacao
   descricao: '- Todoist: https://www.todoist.com/help/todoist/features/introduction-to-reminders-9PezfU e https://www.todoist.com/help/todoist/billing/get-started-with-todoist-pro-K3fDksPPh — lembretes
     temporais/recorrentes e opções avançadas; distinguir lembretes de execução, vencimento e resumo, controlar frequência.'
   fontes:
@@ -33,11 +31,11 @@ oportunidades:
   modulos:
   - hoje
   - sync
+  - privacidade
   temas:
   - integracao
   - arquitetura
   - seguranca-privacidade
-  - operacao
   descricao: A matriz é uma consolidação das relações identificadas até agora, não inventário exaustivo; referências às propostas e achados anteriores, sem declarar implementação.
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L58 (Lote 5A — Integrações transversais, dados, sincronização e segurança › 3. Matriz transversal de integrações)
@@ -57,13 +55,11 @@ oportunidades:
   modulos:
   - hoje
   - sync
-  - casa
+  - operacao
   temas:
   - integracao
-  - navegacao
   - arquitetura
   - seguranca-privacidade
-  - operacao
   descricao: 'Preservar Supabase, React Native e offline-first; não introduzir microserviços ou reescrita total. Usar Postgres transacional para efeitos de domínio e projeções read-only para Hoje, Casa,
     Finanças e relatórios. Modelo proposto:'
   fontes:
@@ -79,45 +75,12 @@ oportunidades:
   - aceitacao
   - dependencias
   - prioridade_sugerida
-- id: EVO-05CPOSICIO-009
-  titulo: E01
-  modulos:
-  - hoje
-  - dinheiro
-  - personalizacao
-  temas:
-  - correcao
-  - simplificar
-  - integracao
-  - ativacao-onboarding
-  - retencao
-  - monetizacao
-  - seguranca-privacidade
-  - experimento
-  - operacao
-  descricao: '| E01 | onboarding por objetivo reduz tempo até valor | ativação 24h | não reduzir privacidade/qualidade; 5–8 testes moderados por fluxo inicial, corrigir falhas; depois coortes |'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md#L55 (Lote 5C — Posicionamento, ativação, retenção e monetização › Experimentos (ordem))
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
-  relacionadas:
-  - E01
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
 - id: EVO-CFINDINGS-002
   titulo: M-001 a M-010
   modulos:
   - hoje
   temas:
-  - integracao
-  - operacao
+  - outro
   descricao: '| M-001 a M-010 | — | MANTER | Comprovado | O que funciona bem e deve ficar (fim do arquivo) |'
   fontes:
   - main:docs/audit/FINDINGS.md#L65 (Achados da auditoria de lançamento › Resumo)
@@ -141,9 +104,7 @@ oportunidades:
   - integracao
   - interface
   - psicologia
-  - gamificacao
   - monetizacao
-  - operacao
   problema: F-041
   descricao: Lista de compras a partir da Dieta e da Rotina no Hoje
   fontes:
@@ -182,12 +143,10 @@ oportunidades:
   modulos:
   - hoje
   temas:
-  - integracao
   - navegacao
   - design-system
   - gamificacao
   - seguranca-privacidade
-  - operacao
   problema: F-043
   descricao: 'regra "nada de cor fixa"; no escuro a sombra não muda. **Evidência**: código. **Consequência**: mínima. **Fundamento**: padrão de tokens. **Referência competitiva**: não se aplica. **Solução**:
     token de sombra. **Justificativa**: padrão. **Impacto**: baixo. **Esforço**: muito baixo. **Confiança**: alta. **Riscos**: nenhum. **Prioridade**: P4. **Critério de aceitação**: zero cor fixa fora de
@@ -227,11 +186,9 @@ oportunidades:
   - dinheiro
   temas:
   - simplificar
-  - integracao
   - monetizacao
   - precos
   - experimento
-  - operacao
   descricao: '| P-04 monetização | Concordar em reduzir fricção e adiar ads; discordar de Casa como único plano inicial | testar individual e demanda Casa, elegibilidade real, preço atual hipótese |'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/FINAL-REPORT.md#L13 (FINAL-REPORT — parecer documental e revisão adversarial › Revisão adversarial das 12 propostas Claude)
@@ -253,10 +210,8 @@ oportunidades:
   modulos:
   - hoje
   temas:
-  - integracao
   - personalizacao
   - interface
-  - operacao
   problema: IA-033
   descricao: IA-033 P1, consistência de resumo — useHojeDoDia.ts 33–57 remove hábitos/contas da lista mas chama habitosFeitosHoje e contasPagasHoje sem mesma condição; hoje-mais.ts 70–84 interpreta ausência
     na lista de pendentes como feito para hábitos aplicáveis. Ocultar pode fazer hábito devido parecer feito e contar pagamentos ocultos no resumo. — Definir se personalização só oculta ou muda universo
@@ -288,10 +243,8 @@ oportunidades:
   - onboarding
   temas:
   - nova-funcionalidade
-  - integracao
   - ativacao-onboarding
   - aquisicao
-  - operacao
   problema: IA-102
   descricao: 'IA-102 — P2 — Blocos.tsx 87–128: chaves de boas-vindas por casa; tarefas, compras, contas, gastos e agenda avaliam existência da casa, não ação do novo usuário. regras/boasvindas.ts 164–181
     usa essa existência como feito (dividir e lembrar mesma variável). Tarefa inicial criada pelo onboarding pode concluir passo; compras dependem de registros compras/idas, não inferir que itens iniciais
@@ -315,30 +268,6 @@ oportunidades:
   - riscos
   - aceitacao
   - dependencias
-- id: EVO-OPERACAOCI-021
-  titulo: Agora
-  modulos:
-  - hoje
-  - personalizacao
-  - operacao
-  temas:
-  - integracao
-  - operacao
-  descricao: '| Agora | Liberar `api.github.com` e conectar identidade de escopo limitado. Compartilhar configuração redigida do Workers Builds e deployments. | Verificar acesso de PR, abrir o PR do hotfix
-    sem merge e propor PR isolado de CI. |'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L98 (Operação técnica e publicação do Homya › Ordem proposta e dependências do titular)
-  origem: Codex (validação executável)
-  estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
 - id: EVO-P-06
   titulo: P-06 O Hoje
   modulos:
@@ -346,11 +275,9 @@ oportunidades:
   - design-system
   - rotina
   temas:
-  - integracao
   - personalizacao
   - navegacao
   - interface
-  - operacao
   descricao: linha do tempo é ótima para quem vive por horário (rotina com escala), mas o dado mostra 0 rotinas e 0 compromissos; a maior parte das tarefas não tem hora. Para essas pessoas, a linha do tempo
     é uma lista com decoração e o Resumo repete o que as abas já dizem
   fontes:
@@ -376,183 +303,14 @@ oportunidades:
   - aceitacao
   - dependencias
   - prioridade_sugerida
-- id: EVO-PROGRESS-001
-  titulo: '- https://developer.apple.com/app-store/review/guidelines/ (2.1, 2.3, 3.1.2, 4.8, 5.1.1, 5.1.2, 5.1.3)'
-  modulos:
-  - hoje
-  - auth
-  - plataforma
-  temas:
-  - integracao
-  - operacao
-  descricao: '- https://developer.apple.com/app-store/review/guidelines/ (2.1, 2.3, 3.1.2, 4.8, 5.1.1, 5.1.2, 5.1.3)'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md#L17 (Lote 0 — diagnóstico inicial e gates iOS › Fontes)
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
-- id: EVO-PROGRESS-002
-  titulo: -…
-  modulos:
-  - hoje
-  - auth
-  - plataforma
-  temas:
-  - integracao
-  - design-system
-  - seguranca-privacidade
-  - operacao
-  descricao: '- https://developer.apple.com/documentation/technotes/tn3194-handling-account-deletions-and-revoking-tokens-for-sign-in-with-apple'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md#L18 (Lote 0 — diagnóstico inicial e gates iOS › Fontes)
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
-- id: EVO-PROGRESS-003
-  titulo: '- https://developer.apple.com/support/third-party-SDK-requirements/'
-  modulos:
-  - hoje
-  - auth
-  - plataforma
-  temas:
-  - integracao
-  - operacao
-  descricao: '- https://developer.apple.com/support/third-party-SDK-requirements/'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md#L19 (Lote 0 — diagnóstico inicial e gates iOS › Fontes)
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
-- id: EVO-PROGRESS-004
-  titulo: '- https://developer.apple.com/app-store/app-privacy-details/'
-  modulos:
-  - hoje
-  - auth
-  - plataforma
-  temas:
-  - integracao
-  - operacao
-  descricao: '- https://developer.apple.com/app-store/app-privacy-details/'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md#L20 (Lote 0 — diagnóstico inicial e gates iOS › Fontes)
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
-- id: EVO-PROGRESS-005
-  titulo: '- https://developer.apple.com/app-store/user-privacy-and-data-use/'
-  modulos:
-  - hoje
-  - auth
-  - plataforma
-  temas:
-  - integracao
-  - operacao
-  descricao: '- https://developer.apple.com/app-store/user-privacy-and-data-use/'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md#L21 (Lote 0 — diagnóstico inicial e gates iOS › Fontes)
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
-- id: EVO-PROGRESS-006
-  titulo: '- https://developer.apple.com/help/app-review/before-submitting-for-review/complete-review/'
-  modulos:
-  - hoje
-  - auth
-  - plataforma
-  temas:
-  - integracao
-  - operacao
-  descricao: '- https://developer.apple.com/help/app-review/before-submitting-for-review/complete-review/'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md#L22 (Lote 0 — diagnóstico inicial e gates iOS › Fontes)
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
-- id: EVO-PROGRESS-008
-  titulo: '- Conferir App Privacy, política, suporte, privacidade saúde/finanças, exclusão/retencão, manifesto e SDKs no…'
-  modulos:
-  - hoje
-  - dinheiro
-  - plus
-  temas:
-  - integracao
-  - gamificacao
-  - retencao
-  - monetizacao
-  - seguranca-privacidade
-  - operacao
-  descricao: '- Conferir App Privacy, política, suporte, privacidade saúde/finanças, exclusão/retencão, manifesto e SDKs no build. Se anúncios não forem necessários, considerar lançamento sem SDK; flag
-    desligada não comprova ausência de coleta.'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md#L26 (Lote 0 — diagnóstico inicial e gates iOS › Gate pré-submissão)
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
 - id: EVO-PROGRESS-009
   titulo: '- Próxima passagem 2B: aprofundar Hoje, turnos/rotina/links, cômodos, mural, convites, perfis, faxina,…'
   modulos:
   - hoje
   - casa
-  - rotina
+  - plataforma
   temas:
   - aprofundar
-  - integracao
   - gamificacao
   - aquisicao
   - operacao
@@ -571,65 +329,12 @@ oportunidades:
   - aceitacao
   - dependencias
   - prioridade_sugerida
-- id: EVO-PROGRESS-012
-  titulo: '- Próximo 5B: UX/UI, design system, acessibilidade, navegação, estados e jornadas. Depois retenção,…'
-  modulos:
-  - hoje
-  - shell
-  - plataforma
-  temas:
-  - integracao
-  - navegacao
-  - design-system
-  - acessibilidade
-  - retencao
-  - monetizacao
-  - operacao
-  descricao: '- Próximo 5B: UX/UI, design system, acessibilidade, navegação, estados e jornadas. Depois retenção, monetização, consolidação adversarial. Todos os lotes ainda parciais; separar testes sintéticos
-    de execução real.'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md#L74 (Lote 0 — diagnóstico inicial e gates iOS › Checkpoint — lote 5A (2026-11-24))
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
-- id: EVO-PROGRESS-013
-  titulo: '- Próximo lote 6: consolidação e adversarial, cruzar auditoria Claude, dedupe, roadmap, critérios iOS, matriz…'
-  modulos:
-  - hoje
-  - dinheiro
-  - plus
-  temas:
-  - integracao
-  - operacao
-  descricao: '- Próximo lote 6: consolidação e adversarial, cruzar auditoria Claude, dedupe, roadmap, critérios iOS, matriz de cobertura e plano de validação executável. Não declarar auditoria integral
-    concluída sem evidência de execução, inventário e estados.'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md#L84 (Lote 0 — diagnóstico inicial e gates iOS › Checkpoint — lote 5C (2026-11-24))
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
 - id: EVO-PROGRESS-014
   titulo: '- Consolidação documental concluída: [FINDINGS](FINDINGS.md) (106 IA + 44 F, 150 referências, 15 frentes, sem…'
   modulos:
   - hoje
-  - operacao
   - plataforma
+  - operacao
   temas:
   - integracao
   - importacao-exportacao

@@ -8,12 +8,10 @@ oportunidades:
   temas:
   - aprofundar
   - simplificar
-  - integracao
   - navegacao
   - design-system
   - acessibilidade
   - nielsen
-  - operacao
   descricao: '| Estética/minimalismo | hierarquia por ação e relevância, não remover profundidade; reduzir adornos redundantes |'
   fontes:
   - 'audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L31 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Heurísticas de Nielsen: aplicação, não pontuação)'
@@ -34,12 +32,10 @@ oportunidades:
   - shell
   - auth
   temas:
-  - integracao
   - navegacao
   - interface
   - design-system
   - acessibilidade
-  - operacao
   descricao: '- https://developer.apple.com/design/human-interface-guidelines/layout'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L48 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Referências verificadas)
@@ -59,13 +55,11 @@ oportunidades:
   modulos:
   - shell
   - design-system
-  - operacao
+  - transversal
   temas:
   - nova-funcionalidade
-  - integracao
   - navegacao
   - interface
-  - operacao
   descricao: 1. Enumerar git ls-files de src/app, src/components, src/dados, __tests__, testes-web, scripts e migrations/backend disponíveis. Reconciliar 67 rotas e 93 janelas de COVERAGE.md (fonte Claude)
     com árvore real; acrescentar elementos omitidos e distinguir alias/layout, janelas condicionais, filhos, CRUD e permissões.
   fontes:
@@ -88,14 +82,11 @@ oportunidades:
   temas:
   - nova-funcionalidade
   - concorrentes
-  - integracao
   - personalizacao
   - navegacao
   - interface
   - nielsen
-  - gamificacao
   - arquitetura
-  - operacao
   problema: F-013
   descricao: a tela convida a criar algo que o banco vai recusar
   fontes:
@@ -126,13 +117,10 @@ oportunidades:
   - shell
   temas:
   - nova-funcionalidade
-  - integracao
   - navegacao
   - interface
   - nielsen
   - leis-de-ux
-  - gamificacao
-  - operacao
   problema: F-017
   descricao: valor escondido e dois caminhos para a mesma ação
   fontes:
@@ -165,10 +153,8 @@ oportunidades:
   - shell
   temas:
   - correcao
-  - integracao
   - navegacao
   - interface
-  - gamificacao
   - operacao
   problema: F-034
   descricao: 'código duplicado; risco de opção divergente. **Evidência**: arquivo. **Consequência**: nenhuma visível hoje. **Fundamento**: manutenção. **Solução**: manter uma de cada. **Impacto**: baixo.
@@ -208,7 +194,6 @@ oportunidades:
   temas:
   - correcao
   - simplificar
-  - integracao
   - navegacao
   - interface
   problema: IA-087
@@ -237,12 +222,10 @@ oportunidades:
   modulos:
   - shell
   temas:
-  - integracao
   - navegacao
   - acessibilidade
   - psicologia
   - importacao-exportacao
-  - operacao
   problema: IA-089
   descricao: IA-089 — P1 validar — MenuBrilho.tsx 115–127 oculta FAB por opacidade/transform e pointerEvents none; não define accessibilityElementsHidden/importantForAccessibility quando escondido. Pode
     permanecer focável por VoiceOver/teclado e acionar indevidamente. Testar ao rolar, aba e teclado; excluir foco quando invisível e restaurar quando reaparece. Não afirmar comportamento nativo confirmado.
@@ -269,12 +252,10 @@ oportunidades:
   modulos:
   - shell
   temas:
-  - integracao
   - personalizacao
   - navegacao
   - gamificacao
   - ativacao-onboarding
-  - operacao
   descricao: evolução · navegação personalizável, catálogo, captura universal, painéis e gamificação opcional (T11/T12) · R7/R10/R11 · G · descoberta e ativação melhores, sem modificar registros quando
     ocultos
   fontes:

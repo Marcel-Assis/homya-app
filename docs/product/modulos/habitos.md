@@ -127,9 +127,9 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 | `F-037` | P3 | aberto | Pendente | Sono "0 de 7 noites" ambíguo |
 | `F-040` | P4 | aberto | Pendente | Dia livre da sequência no app novo |
 
-## Oportunidades de evolução (32)
+## Oportunidades de evolução (31)
 
-Estados: em análise 31, rejeitada 1. Nada aqui está aprovado só por estar listado. Arquivo: [habitos.yaml](../../evolution/oportunidades/habitos.yaml).
+Estados: em análise 30, rejeitada 1. Nada aqui está aprovado só por estar listado. Arquivo: [habitos.yaml](../../evolution/oportunidades/habitos.yaml).
 
 - `EVO-02ATAREFAS-002` [em análise; P1] - **IA-024 P1 (integridade de recorrência, confiança alta na projeção cliente)**: dados/tarefas.ts 124–143…
 - `EVO-02ATAREFAS-008` [em análise; P2] - **IA-030 P2 (semântica de previsão)**: regras/tarefas.ts 103–146 calcula próxima data a partir da conclusão…
@@ -143,7 +143,7 @@ Estados: em análise 31, rejeitada 1. Nada aqui está aprovado só por estar lis
 - `EVO-COVERAGE-002` [em análise] 1. Em checkout isolado, gerar manifestos por git ls-files -- src/app src/components src/dados __tests__…
 - `EVO-CPRELAUNCH-002` [em análise] 10
 - `EVO-CREADME-001` [em análise; P0] `PRE-LAUNCH.md`
-- … +20 (veja o arquivo)
+- … +19 (veja o arquivo)
 
 ## Decisões do proprietário (6)
 

@@ -6,11 +6,9 @@ oportunidades:
   modulos:
   - projetos
   - tarefas
-  - agenda
+  - operacao
   temas:
   - integracao
-  - aquisicao
-  - operacao
   descricao: '- IA-023 P1 (integridade, confiança alta estática): regras/projetos.ts 10,23–34,118–125 associa conclusão pelo título mesmo quando o tipo link aceita id; dois projetos com tarefa de mesmo
     nome podem receber conclusão indevida; renomear pode romper o vínculo. Impacto: progresso falso. Solução: referências estáveis task_id/step_id e ocorrência; migração de casos ambíguos com confirmação.
     Aceitação: mesmo título em dois projetos, renomear, desfazer, excluir, recorrência, duas pessoas; só etapa vinculada muda. Esforço médio.'
@@ -42,7 +40,6 @@ oportunidades:
   - integracao
   - interface
   - arquitetura
-  - operacao
   descricao: 'Uma ação, várias visualizações. Fonte única tarefa/ocorrência ou evento, vínculo estável de hábito/projeto/cômodo. Separar prazo real, data planejada, duração, flexibilidade, pessoa, esforço,
     status e visibilidade. Hoje é camada de ação, não outro cadastro; Agenda é projeção, Rotina define capacidade e restrições, Casa distribui responsabilidades, Projetos agregam progresso e custos. Exemplo
     reforma: etapas vinculadas a tarefas; comprar material cria lista, compra confirmada atualiza orçamento do projeto, conclusão atualiza progresso; nenhuma transação ou conclusão em duplicidade. Exemplo
@@ -66,7 +63,6 @@ oportunidades:
   - projetos
   temas:
   - correcao
-  - integracao
   - importacao-exportacao
   - operacao
   descricao: 'Reabertos 12 relatórios/índices de achados independentes, MASTER-SPEC, e FINDINGS/PRE-LAUNCH/FINAL-REPORT/PROPOSTAS/INVENTORY/COVERAGE do Claude. Compare GitHub antes da consolidação: main
@@ -94,7 +90,7 @@ oportunidades:
   modulos:
   - projetos
   temas:
-  - integracao
+  - outro
   descricao: Não usar contagens anteriores como dado atual independente; não acessar produção nesta etapa.
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/FINAL-REPORT.md#L22 (FINAL-REPORT — parecer documental e revisão adversarial › Revisão adversarial das 12 propostas Claude)
@@ -115,8 +111,6 @@ oportunidades:
   - projetos
   temas:
   - integracao
-  - aquisicao
-  - operacao
   problema: IA-023
   descricao: '**IA-023 P1 (integridade, confiança alta estática)**: regras/projetos.ts 10,23–34,118–125 associa conclusão pelo título mesmo quando o tipo link aceita id; dois projetos com tarefa de mesmo
     nome podem receber conclusão indevida; renomear pode romper o vínculo. Impacto: progresso falso. Solução: referências estáveis task_id/step_id e ocorrência; migração de casos ambíguos com confirmação.
@@ -182,40 +176,12 @@ oportunidades:
   - aceitacao
   - dependencias
   - prioridade_sugerida
-- id: EVO-OPERACAOCI-010
-  titulo: Preview de PR
-  modulos:
-  - projetos
-  - operacao
-  temas:
-  - integracao
-  - automacao
-  - seguranca-privacidade
-  - operacao
-  descricao: '| Preview de PR | Workers Builds em Worker de não produção com `npx wrangler preview`, ou job equivalente com escopo de não produção. Ativar só para branches confiáveis, sem segredos para
-    código de forks. Validar URL de preview, política de acesso, limpeza quando o PR fechar e quota. Começar com fixtures ou projeto de teste segregado. `previews` e `preview_urls` sozinhos não certificam
-    esse isolamento. |'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L45 (Operação técnica e publicação do Homya › 3. Preview e staging)
-  origem: Codex (validação executável)
-  estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
 - id: EVO-VVALIDATION-012
   titulo: V11 · IA-048
   modulos:
   - projetos
   temas:
-  - integracao
-  - aquisicao
-  - operacao
+  - outro
   descricao: '| V11 · IA-048 | Etapas atribuídas somente por horas. O predicado passa a rotular autofagia às 24h. A UI também explicita que são estimativas. | Caracterização passou · P1 de conteúdo, sem
     validação clínica, avaliação em dispositivo ou alegação de dano. |'
   fontes:

@@ -138,7 +138,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 `__tests__/analises-real.test.ts`, `__tests__/assinaturas.test.ts`, `__tests__/bolsos.test.ts`, `__tests__/compras.test.ts`, `__tests__/cotacoes.test.ts`, `__tests__/dia-escolhido.test.ts`, `__tests__/dinheiro-gasto.test.ts`, `__tests__/dinheiro-pwa.test.ts`, `__tests__/dinheiro-sobra.test.ts`, `__tests__/dinheiro.test.ts`, `__tests__/guardar.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/montar-mes.test.ts`, `__tests__/paginas-dinheiro.test.ts`, `__tests__/plano-pwa.test.ts`, `__tests__/plano.test.ts`, `__tests__/revisao.test.ts`. Rodar: `npx jest __tests__/analises-real.test.ts __tests__/assinaturas.test.ts __tests__/bolsos.test.ts __tests__/compras.test.ts __tests__/cotacoes.test.ts __tests__/dia-escolhido.test.ts __tests__/dinheiro-gasto.test.ts __tests__/dinheiro-pwa.test.ts __tests__/dinheiro-sobra.test.ts __tests__/dinheiro.test.ts __tests__/guardar.test.ts __tests__/ligacoes.test.tsx __tests__/montar-mes.test.ts __tests__/paginas-dinheiro.test.ts __tests__/plano-pwa.test.ts __tests__/plano.test.ts __tests__/revisao.test.ts`.
 
-## Problemas conhecidos (9, das auditorias de 24/11)
+## Problemas conhecidos (8, das auditorias de 24/11)
 
 Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-RESULTS). Nada aqui foi corrigido por esta documentação.
 
@@ -149,14 +149,13 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 | `IA-064` | P1 | aberto | Pendente | IA-064 — P1, alta na regra, fluxo pendente — regras/guardar.ts 41–50 soma lançamentos manuais e pagamentos da conta vinculada sem associação para dedupe; Guard… |
 | `F-014` | P2 | aberto | Bloqueado no backend | Dependente não consegue excluir o próprio gasto |
 | `F-021` | P2 | aberto | Pendente | Análises inteiras borradas no Grátis: a pessoa não vê nem o próprio mês |
-| `F-023` | P2 | aberto | Bloqueado no backend | Avisos de segurança do banco (senha vazada, search_path, tabelas sem regra) |
 | `IA-021` | P2 | aberto | Pendente | IA-021 — P2 (P1 se cálculo incorreto no uso) — regras/dinheiro.ts 135–142 fixa fechamento cartão em 7 dias antes do vencimento; não localizado campo de fechame… |
 | `F-032` | P3 | aberto | Pendente | Página Bolsos não cria bolso |
 | `F-036` | P3 | aberto | Pendente | Análises vazias pedem "use a seta" |
 
-## Oportunidades de evolução (39)
+## Oportunidades de evolução (36)
 
-Estados: em análise 38, planejada 1. Nada aqui está aprovado só por estar listado. Arquivo: [dinheiro.yaml](../../evolution/oportunidades/dinheiro.yaml).
+Estados: em análise 35, planejada 1. Nada aqui está aprovado só por estar listado. Arquivo: [dinheiro.yaml](../../evolution/oportunidades/dinheiro.yaml).
 
 - `EVO-01BCOBERTU-004` [em análise] - YNAB: arquivo bancário pode casar lançamentos manuais, transferências e pagamentos de cartão são tratados…
 - `EVO-01COMPRASD-008` [em análise; P2] Exportar/Importar CSV/XLSX e migração de planilha
@@ -166,11 +165,11 @@ Estados: em análise 38, planejada 1. Nada aqui está aprovado só por estar lis
 - `EVO-04AVEICULO-005` [em análise] Metas financeiras: prazo, contribuições, conta vinculada, retirada, dívida
 - `EVO-04AVEICULO-009` [em análise] - Meta de vida→projeto, hábito, compromisso, orçamento: múltiplas métricas separadas, sem porcentagem…
 - `EVO-04BGAMIFIC-006` [em análise] Onboarding: escolher objetivo → primeira ação relevante → feedback e primeira integração → convite opcional.…
-- `EVO-05AINTEGRA-007` [em análise] - Ledger financeiro e recompensas: origem única, valor em centavos/moeda, status previsto/real/estornado;…
 - `EVO-05CPOSICIO-002` [em análise] Preservar escolhas de morar sozinho/compartilhado, objetivos, primeiros passos e possibilidade de dispensar;…
 - `EVO-05CPOSICIO-007` [em análise] Atual código: R$14,90/mês, R$119,90/ano (equivale R$9,99/mês, 32,94% desconto sobre 12 mensais,…
 - `EVO-05CPOSICIO-014` [em análise; P0] Antes de lançamento: P0/P1 críticos e segurança, trial e preço reais, restore/cancelar, entitlement e…
-- … +27 (veja o arquivo)
+- `EVO-CBENCHMARK-008` [em análise] - **Como resolvem**: Organizze e Mobills importam do banco (Open Finance) e mostram limite por categoria;…
+- … +24 (veja o arquivo)
 
 ## Decisões do proprietário (3)
 

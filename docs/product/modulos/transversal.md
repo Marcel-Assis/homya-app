@@ -26,10 +26,13 @@ _Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das r
 | `I37` | rotina → transversal | existente | Um bloco da rotina pode mostrar tarefas, hábito, refeições ou estudo (conteudoDaLiga). |
 | `I38` | widgets → transversal | existente | Uma foto pelas mesmas regras da aba (fotoHoje, fotoCompras, fotoDinheiro) vai para o widget; valores de dinheiro escondidos por padrão. |
 
-## Oportunidades de evolução (13)
+## Oportunidades de evolução (16)
 
-Estados: em análise 12, planejada 1. Nada aqui está aprovado só por estar listado. Arquivo: [transversal.yaml](../../evolution/oportunidades/transversal.yaml).
+Estados: em análise 15, planejada 1. Nada aqui está aprovado só por estar listado. Arquivo: [transversal.yaml](../../evolution/oportunidades/transversal.yaml).
 
+- `EVO-02ATAREFAS-019` [em análise] Desativar módulo
+- `EVO-05AINTEGRA-005` [em análise] - Entidade de domínio: ID, owner_id, household_id/escopo, versão, criado/modificado, estado.…
+- `EVO-05AINTEGRA-007` [em análise] - Ledger financeiro e recompensas: origem única, valor em centavos/moeda, status previsto/real/estornado;…
 - `EVO-CDESIGNSYST-004` [em análise] 2. Trocar `mb-5` e parentes por `mb-4` ou `mb-6` conforme a régua, com uma regra do lint que avise `-5`,…
 - `EVO-CODEXHANDO-001` [em análise] Validar, refutar e completar lacunas da auditoria, sem recomeçar pesquisa ou alterar código de produção. Use…
 - `EVO-CREADME-002` [em análise] `FINDINGS.md`
@@ -39,10 +42,7 @@ Estados: em análise 12, planejada 1. Nada aqui está aprovado só por estar lis
 - `EVO-INT-I24` [em análise] Integração I24: Metas → módulos diversos
 - `EVO-INT-I26` [em análise] Integração I26: Personalização → projeções
 - `EVO-INT-I27` [em análise] Integração I27: Permissões → todos módulos
-- `EVO-INT-I31` [em análise] Integração I31: Exportação/importação → módulos
-- `EVO-OPERACAOCI-013` [em análise] O workflow `.github/workflows/testes.yml` roda só em `ready_for_review` e `workflow_dispatch`. O primeiro PR…
-- `EVO-ROAD-R12` [planejada] Pacote R12 (evolução): paridade de especialistas e integrações com maior demanda; tabela de capacidades nos lotes
-- … +1 (veja o arquivo)
+- … +4 (veja o arquivo)
 
 ## Decisões do proprietário (5)
 

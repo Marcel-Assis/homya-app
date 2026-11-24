@@ -52,13 +52,11 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 |---|---|---|---|---|
 | `IA-097` | P2 | aberto | Pendente | IA-097 — P2 hipótese produto; extensão F-003/P05 — CriarJanela.tsx 1–3, 42–50, 145–158 remove campo e mostra 4 sugestões + mais; regras/busca.ts 1–36 preserva … |
 
-## Oportunidades de evolução (12)
+## Oportunidades de evolução (10)
 
-Estados: em análise 12. Nada aqui está aprovado só por estar listado. Arquivo: [busca.yaml](../../evolution/oportunidades/busca.yaml).
+Estados: em análise 10. Nada aqui está aprovado só por estar listado. Arquivo: [busca.yaml](../../evolution/oportunidades/busca.yaml).
 
-- `EVO-05CPOSICIO-015` [em análise] Consolidar IA-001–106, separar duplicações e hipóteses, cruzar achados Claude, priorizar por…
 - `EVO-CCOVERAGE-008` [em análise] J070
-- `EVO-CFINALREPOR-001` [em análise] 24/11/2026 · app novo do Homya (`homya-app`), web em homya.app e builds das lojas. Documentos: `INVENTORY.md`…
 - `EVO-CINVENTORY-001` [em análise] J070
 - `EVO-CINVENTORY-004` [em análise] Partes desligadas (O que você usa)
 - `EVO-CINVENTORY-005` [em análise] - Busca dentro da Ajuda; "Sugeridas para você" no Criar; fichas de atalho em Pessoal, Casa e Dinheiro; Resumo…

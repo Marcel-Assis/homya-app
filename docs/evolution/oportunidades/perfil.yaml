@@ -8,14 +8,12 @@ oportunidades:
   - carro
   - filmes
   temas:
-  - integracao
   - personalizacao
   - acessibilidade
   - gamificacao
   - monetizacao
   - conversao
   - aquisicao
-  - operacao
   descricao: 'Testes pendentes: combustível misto/EV, custo de veículo vendido, 201 manutenções, rewatch/presença/avaliação, nota privada antes/depois convite, erro em autosave, conversão repetida, meta
     com conta vinculada, pausa de projeto/rotina e avisos essenciais. Revisar perfil, troca de casa, ajuda e mensagens, gamificação, personalização, acessibilidade e monetização no lote 4B/5; manter todos
     os lotes parciais e inventário/execução pendentes.'
@@ -45,49 +43,12 @@ oportunidades:
   - monetizacao
   - arquitetura
   - experimento
-  - operacao
   descricao: 'Manter MOEDAS_LIGADAS=false até validação de ledger, expiração, idempotência, reversão, elegibilidade, catálogo real e suporte. Custo esperado por assinante = moedas elegíveis liberadas ×
     fração resgatada × custo médio por moeda + operação/antifraude/tributos, descontar subsídios contratuais apenas se garantidos. Simulação (hipótese, não dados): 400 moedas/mês × R$0,02 × 50% = R$4/mês,
     antes de taxas e operação; a 100% R$8. Não comparar a receita bruta sem deduzir comissão, impostos, custos e reembolsos. Simular estoque, breakage, saldo vencendo, passivo, utilização extrema e cancelamento;
     validar proposta de valor sem depender de cashback. Recompensas cosméticas e domésticas sem custo financeiro podem ser testadas antes. Não prometer cupons futuros sem contrato.'
   fontes:
   - 'audit/operacao-ci-cd:docs/independent-audit/modules/04B-gamificacao-personalizacao-conta.md#L30 (Lote 4B — Gamificação, Personalização, Perfil e Conta › Economia de moedas: decisão recomendada)'
-  origem: ChatGPT (auditoria independente)
-  estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
-- id: EVO-05BUXDESIG-008
-  titulo: 'Cada rota/janela do inventário anterior (67/93 provisórios): estado inicial, vazio com CTA, loading,…'
-  modulos:
-  - perfil
-  - shell
-  - plataforma
-  temas:
-  - concorrentes
-  - integracao
-  - navegacao
-  - interface
-  - design-system
-  - acessibilidade
-  - planos-limites
-  - importacao-exportacao
-  - arquitetura
-  - seguranca-privacidade
-  - operacao
-  descricao: 'Cada rota/janela do inventário anterior (67/93 provisórios): estado inicial, vazio com CTA, loading, erro/retry, offline, cache desatualizado, dados extremos, edição/cancelar, salvar, permissões,
-    Free/Plus, troca de conta/casa, tema, Dynamic Type, leitor de tela e teclado. N/A justificado por item; registrar evidência, viewport, plataforma, duração/ações e status. Priorizar jornadas: instalar→primeira
-    ação; recuperar senha; convidar e revogar; compra→despesa; dieta→compras; treino→rotina; pagar conta→undo; nota privada→tarefa; registrar medicamento; cancelar/restore Plus; exportar/excluir conta.
-    Capturar topo e fim de cada página, abrir cada formulário e estado, não apenas screenshot acima da dobra. Testar iOS real/simulador com VoiceOver, Dynamic Type máximo, Bold Text, Reduce Motion, Increase
-    Contrast, Voice Control, teclado e safe areas; web teclado, zoom/reflow, foco não encoberto,…'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L42 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Matriz de validação a executar)
   origem: ChatGPT (auditoria independente)
   estado: em análise
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
@@ -106,7 +67,6 @@ oportunidades:
   - auth
   - dinheiro
   temas:
-  - integracao
   - monetizacao
   descricao: '| S8 | developer.apple.com/app-store/review/guidelines | 3.1.2(a) assinatura com valor contínuo; 3.1.2(c) dizer o que se recebe antes de pedir a assinatura; 5.1.1(v) excluir conta no app;
     4.8 entrar com e-mail privado |'
@@ -132,9 +92,7 @@ oportunidades:
   - correcao
   - nova-funcionalidade
   - concorrentes
-  - integracao
   - interface
-  - gamificacao
   - monetizacao
   - planos-limites
   - seguranca-privacidade
@@ -179,11 +137,8 @@ oportunidades:
   temas:
   - correcao
   - concorrentes
-  - integracao
   - navegacao
   - nielsen
-  - gamificacao
-  - operacao
   problema: F-016
   descricao: a Ajuda manda a pessoa a lugares que não existem; Novidades dá impressão de app parado
   fontes:
@@ -220,7 +175,6 @@ oportunidades:
   - gamificacao
   - precos
   - seguranca-privacidade
-  - operacao
   problema: F-022
   descricao: compartilhar dado de compra por padrão (mesmo anônimo) pede opção clara; padrão é o viés mais forte
   fontes:
@@ -252,10 +206,8 @@ oportunidades:
   - perfil
   temas:
   - planilhas
-  - integracao
   - importacao-exportacao
   - seguranca-privacidade
-  - operacao
   problema: IA-068
   descricao: 'IA-068 — P1 — Conta.tsx 20–38 usa dados locais da casa aberta; regras/exportar.ts 8–24,27–47 lista campos limitados. Não inclui notas, filmes, carro, configurações completas e info de entradas
     (séries etc.), pagamentos e demais casas em detalhe. Corrige classificação anterior NV: export JSON já existe, parcial. Separar export da casa com consentimento e export dos próprios dados em todas
@@ -286,8 +238,6 @@ oportunidades:
   - perfil
   temas:
   - correcao
-  - integracao
-  - operacao
   problema: IA-073
   descricao: IA-073 — P2 — regras/perfil.ts 260–293 barra usa 15 por tipo/dia, teto 90, mas usosDe produz apenas tasks/goals/shop/bills (máximo 60/dia a partir da função); banco pode usar outros eventos,
     divergência não validada. Confirmar contrato private.gift_points, não obrigar abrir áreas desnecessárias; progresso consistente offline/online, informar origem e regra. Testar só ações significativas,
@@ -317,9 +267,7 @@ oportunidades:
   - personalizacao
   temas:
   - aprofundar
-  - integracao
   - interface
-  - operacao
   problema: IA-075
   descricao: IA-075 — P2 — dados/telas.ts 13–20 envia configuração completa da seção, dados/perfil.ts 109–117 envia array completo ocultos. Risco last-write-wins com aparelhos concorrentes; RPC merge não
     verificada. Atualização por operação/campo ou versão + merge determinístico; undo/reset e compatibilidade PWA. Testar A oculta contas, B altera rotina, ambas preservadas; alternância rápida e offline.
@@ -342,30 +290,3 @@ oportunidades:
   - riscos
   - aceitacao
   - dependencias
-- id: EVO-ROAD-R8
-  titulo: 'Pacote R8 (gate de release): T15; suite real, revisão da versão, privacidade, documentação, testes iOS e backend, conta review,…'
-  modulos:
-  - perfil
-  - operacao
-  - dinheiro
-  temas:
-  - integracao
-  - seguranca-privacidade
-  - operacao
-  descricao: gate de release · T15; suite real, revisão da versão, privacidade, documentação, testes iOS e backend, conta review, suporte, rollback · R1–R7 · G · PRE-LAUNCH aprovado com evidência, zero
-    bloqueio não resolvido
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/ROADMAP.md#L15 (ROADMAP — execução consolidada e dependências › Ordem e critérios)
-  origem: ChatGPT (auditoria independente)
-  estado: planejada
-  motivo_estado: Pacote do roadmap de estabilização proposto pelas auditorias; execução depende de autorização do proprietário.
-  pacote: R8
-  aceitacao: PRE-LAUNCH aprovado com evidência, zero bloqueio não resolvido
-  dependencias: R1–R7
-  esforco: G
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - riscos
-  - prioridade_sugerida

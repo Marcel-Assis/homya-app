@@ -8,14 +8,12 @@ oportunidades:
   - dinheiro
   - perfil
   temas:
-  - integracao
   - personalizacao
   - interface
   - design-system
   - acessibilidade
   - gamificacao
   - importacao-exportacao
-  - operacao
   descricao: '- R045/R046: wrappers personalizar, components/comum/Personalizar.tsx, dados/telas.ts, regras/telas.ts; configurações de Hoje/Casa/Compras, Pessoal/Dinheiro/Rotina (encaminhamento). Não considerar
     componentes importados auditados. Personalização de atalhos, rotina, tema, acessibilidade e prévia pendentes.'
   fontes:
@@ -42,7 +40,6 @@ oportunidades:
   - hoje
   - perfil
   temas:
-  - integracao
   - personalizacao
   - navegacao
   - acessibilidade
@@ -50,7 +47,6 @@ oportunidades:
   - retencao
   - seguranca-privacidade
   - experimento
-  - operacao
   descricao: 'Separar quatro níveis: módulos ativos, composição/ordem da navegação, painéis e filtros, aparência/acessibilidade. Perfis iniciais editáveis (individual, casal/família, estudante, finanças,
     treino, turnos), não silo obrigatório. Presets selecionam sugestões sem coletar dados sensíveis; usuário controla cada módulo e pode reativar. Modo simples/avançado por seção, busca global e catálogo
     de módulos, favoritos e até 4 atalhos configuráveis + Mais, manter Hoje como referência inicial (hipótese, não implementar). Preview com dados fictícios e reset por seção, padrões explícitos, sem alterar
@@ -75,8 +71,8 @@ oportunidades:
   modulos:
   - personalizacao
   - shell
+  - transversal
   temas:
-  - integracao
   - personalizacao
   - navegacao
   - design-system
@@ -107,7 +103,6 @@ oportunidades:
   - dinheiro
   temas:
   - concorrentes
-  - integracao
   descricao: '- O que aprender: o que é de organização pessoal não deve mexer na vista do outro (o Homya já faz isso com ordem e atalhos por pessoa).'
   fontes:
   - 'main:docs/audit/BENCHMARK.md#L75 (Benchmarking › Por categoria › Anotações e colaboração: Google Keep (S16))'
@@ -128,9 +123,7 @@ oportunidades:
   - personalizacao
   - shell
   temas:
-  - integracao
   - interface
-  - operacao
   descricao: Ordem por impacto e esforço. Itens com mudança de layout precisam do print e do ok do Gus antes de ir para a `main`.
   fontes:
   - main:docs/audit/ROADMAP.md#L3 (Roteiro sugerido)
@@ -151,13 +144,10 @@ oportunidades:
   - personalizacao
   temas:
   - correcao
-  - integracao
   - personalizacao
   - navegacao
   - interface
   - nielsen
-  - gamificacao
-  - operacao
   problema: F-031
   descricao: 'duplicação. **Consequência**: tela longa. **Fundamento**: Nielsen 8; padrão do Lembretes (Editar: chave e alça na mesma linha)'
   fontes:
@@ -190,14 +180,11 @@ oportunidades:
   modulos:
   - personalizacao
   temas:
-  - integracao
   - personalizacao
   - interface
   - acessibilidade
   - psicologia
-  - gamificacao
   - ativacao-onboarding
-  - operacao
   problema: F-033
   descricao: contraria "primeiro a pessoa, depois a casa"
   fontes:
@@ -228,38 +215,13 @@ oportunidades:
   a_definir:
   - beneficio
   - dependencias
-- id: EVO-OPERACAOCI-022
-  titulo: Antes de exigir CI
-  modulos:
-  - personalizacao
-  - operacao
-  temas:
-  - concorrentes
-  - integracao
-  - operacao
-  descricao: '| Antes de exigir CI | Confirmar ruleset e responsáveis pela revisão. Conceder privilégio de edição de workflow apenas onde necessário. | Validar nova execução por commit no PR, tornar o check
-    estável e documentar evidências. |'
-  fontes:
-  - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L99 (Operação técnica e publicação do Homya › Ordem proposta e dependências do titular)
-  origem: Codex (validação executável)
-  estado: em análise
-  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
-  a_definir:
-  - beneficio
-  - impacto
-  - esforco
-  - riscos
-  - aceitacao
-  - dependencias
-  - prioridade_sugerida
 - id: EVO-OPERACAOCI-024
   titulo: Antes de certificar backend
   modulos:
   - personalizacao
   - operacao
   temas:
-  - integracao
-  - operacao
+  - outro
   descricao: '| Antes de certificar backend | Fornecer fontes pós-v165, catálogo sanitizado e proveniência das funções. | Reconciliar migrations e validar versões e políticas no stack descartável. |'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L101 (Operação técnica e publicação do Homya › Ordem proposta e dependências do titular)
@@ -281,12 +243,9 @@ oportunidades:
   - hoje
   - design-system
   temas:
-  - integracao
   - automacao
   - personalizacao
   - interface
-  - aquisicao
-  - operacao
   descricao: 'personalização é a resposta comum quando não se decidiu o padrão (Tesler: a complexidade vai para alguém). Com 15 pessoas, quase ninguém personaliza; cada opção é código, teste e texto de
     Ajuda'
   fontes:

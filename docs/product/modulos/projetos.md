@@ -52,9 +52,9 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 |---|---|---|---|---|
 | `IA-023` | P1 | aberto | Pendente | **IA-023 P1 (integridade, confiança alta estática)**: regras/projetos.ts 10,23–34,118–125 associa conclusão pelo título mesmo quando o tipo link aceita id; doi… |
 
-## Oportunidades de evolução (9)
+## Oportunidades de evolução (8)
 
-Estados: em análise 9. Nada aqui está aprovado só por estar listado. Arquivo: [projetos.yaml](../../evolution/oportunidades/projetos.yaml).
+Estados: em análise 8. Nada aqui está aprovado só por estar listado. Arquivo: [projetos.yaml](../../evolution/oportunidades/projetos.yaml).
 
 - `EVO-02ATAREFAS-001` [em análise; P1] - **IA-023 P1 (integridade, confiança alta estática)**: regras/projetos.ts 10,23–34,118–125 associa conclusão…
 - `EVO-02ATAREFAS-016` [em análise] Uma ação, várias visualizações. Fonte única tarefa/ocorrência ou evento, vínculo estável de…
@@ -63,5 +63,4 @@ Estados: em análise 9. Nada aqui está aprovado só por estar listado. Arquivo:
 - `EVO-IA-023` [em análise; P1] Resolver IA-023: **IA-023 P1 (integridade, confiança alta estática)**: regras/projetos.ts 10,23–34,118–125 associa conclusão pelo título…
 - `EVO-INT-I07` [em análise] Integração I07: Tarefas ↔ projetos
 - `EVO-INT-I08` [em análise] Integração I08: Projetos → compras/finanças
-- `EVO-OPERACAOCI-010` [em análise] Preview de PR
 - `EVO-VVALIDATION-012` [em análise; P1] V11 · IA-048
