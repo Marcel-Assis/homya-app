@@ -86,3 +86,8 @@ Auditoria anterior reportou 67 rotas, 93 janelas, 53 rotas completas web, 37 jan
 
 ## Checkpoint — lote 6 (2026-11-24)
 - Consolidação documental concluída: [FINDINGS](FINDINGS.md) (106 IA + 44 F, 150 referências, 15 frentes, sem IDs omitidos), [COVERAGE](COVERAGE.md) (160 linhas importadas, não certificadas), [ROADMAP](ROADMAP.md), [PRE-LAUNCH](PRE-LAUNCH.md) (10 gates G0–G9, todos pendentes), [FINAL-REPORT](FINAL-REPORT.md) (revisão das 12 propostas Claude e autocrítica). Comparação antes do lote confirmou main idêntica à base e 13 docs sem código. Nenhum app/backend executado, nenhuma alteração funcional. NO-GO até testes/gates. Próxima fase: validação executável independente, não declaração de auditoria integral concluída; implementar somente após aprovação separada. Não presumir acesso a Codex/iOS/ASC/staging.
+
+
+## Checkpoint — validação isolada (2026-11-24)
+- [VALIDATION-RESULTS.md](VALIDATION-RESULTS.md): código original extraído e executado em JS com anotações TS/imports/exports retirados e dependências simuladas. IA-078/079/080/081 e IA-039 reproduzidos, controle positivo passou; IA-098 confirmou apenas predicado de oferta, compra/elegibilidade real pendentes. Primeiro ensaio bloqueado por TextEncoder; repetido com fixture ASCII e encoder equivalente restrito. Não é Jest/RN/backend real; nenhum gate integral certificado.
+- [CODEX-HANDOFF.md](CODEX-HANDOFF.md): roteiro de validação com comandos reais do package.json, precaução com build:web e envio Sentry, 12 casos V01–V12, inventário, gates e saídas exigidas. Aguardando execução em ambiente com checkout, dependências e testes; nenhuma sessão Codex iniciada por ChatGPT e nenhuma alteração funcional. Main preservada.
