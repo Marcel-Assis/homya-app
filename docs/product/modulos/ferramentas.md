@@ -10,7 +10,7 @@ Palavras que levam aqui: script, ferramenta, índice, contexto, build. Consulta 
 _Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das regras, o que costuma dar errado, o que a pessoa espera._
 <!-- /manual -->
 
-## Código (15 arquivos, 2274 linhas)
+## Código (15 arquivos, 2275 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -18,7 +18,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 |---|---|---|---|
 | `scripts/contexto/checar-docs.js` | 310 |  |  |
 | `scripts/contexto/contexto.js` | 302 |  |  |
-| `scripts/contexto/gerar-docs.js` | 291 |  |  |
+| `scripts/contexto/gerar-docs.js` | 292 |  |  |
 | `scripts/contexto/lib/analisar.js` | 249 | Lê um arquivo TypeScript/JavaScript pelo AST do compilador e devolve o que o índice guarda: |  |
 | `scripts/contexto/lib/indice.js` | 249 | Monta os índices do código a partir do AST (sem executar o app) e dos catálogos semânticos: |  |
 | `scripts/contexto/lib/consulta.js` | 227 | O motor das consultas (npm run context e npm run impact): |  |

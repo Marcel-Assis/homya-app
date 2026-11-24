@@ -15,7 +15,8 @@ O catálogo é YAML, um arquivo por área, em [catalogos/funcionalidades/](catal
 | `modulo` | sim (herdado do topo do arquivo) | ID de [modulos.yaml](catalogos/modulos.yaml) |
 | `nome`, `aliases`, `descricao`, `onde` | nome sim | como a pessoa chama e onde acha |
 | `simbolos`, `arquivos` | um dos dois | código de verdade; o `docs:check` confere que existem |
-| `regras` | não | regras de negócio com o lugar no código |
+| `regras` | não | regras de negócio: `{ regra, evidencia }` (evidência = `arquivo#Símbolo` que o índice conhece, teste ou decisão) quando lida no código; texto solto quando veio de outra fonte, dizendo qual |
+| `regras_estado` | sim | `lido-no-codigo` (toda regra com evidência), `parcial`, `nao-verificado` (ninguém leu o código), `nos-filhos` (agrupador); o docs:check confere a coerência. Critérios e números: [cobertura-semantica.md](../controle/cobertura-semantica.md) |
 | `plano`, `plataforma` | não | Grátis/Plus; ios/android/web quando não vale em todas |
 | `integracoes`, `problemas` | não | IDs de [integracoes.yaml](catalogos/integracoes.yaml) e [problemas.yaml](catalogos/problemas.yaml) |
 | `estado` | sim | `implementada`, `parcial`, `planejada`, `removida` (só o que existe no código é `implementada`) |

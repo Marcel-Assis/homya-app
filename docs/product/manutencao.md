@@ -7,8 +7,8 @@
 |---|---|---|
 | índice do código (`docs/index/`) | gerado | `npm run index` (opcional: as ferramentas montam na hora; ver [ADR 0001](decisoes/0001-indice-gerado.md)) |
 | páginas dos módulos, mapa, inventário, COVERAGE | gerado | `npm run docs:gerar` (preserva o bloco `<!-- manual -->`) |
-| funcionalidade nova ou mudada | quem implementa | entrada no `catalogos/funcionalidades/<área>.yaml` com `simbolos` reais |
-| integração nova | quem implementa | `catalogos/integracoes.yaml` |
+| funcionalidade nova ou mudada | quem implementa | entrada no `catalogos/funcionalidades/<área>.yaml` com `simbolos` reais e as regras que leu, cada uma com `evidencia` (`regras_estado: lido-no-codigo`); o que não leu fica `nao-verificado` |
+| integração nova | quem implementa | `catalogos/integracoes.yaml`, com `verificacao` campo a campo |
 | personalização nova | quem implementa | `catalogos/personalizacoes.yaml` |
 | decisão do Gus | quem recebeu | `catalogos/decisoes.yaml` (ID `DEC-M-nnn`) ou ADR; o CLAUDE.md não guarda mais decisões de módulo |
 | problema achado ou corrigido | quem achou ou corrigiu | `estado_na_main` em `catalogos/problemas.yaml` |
@@ -45,7 +45,8 @@ cobertura fraca, não é justificativa) e **sem classificação**.
 - **Erros:** YAML inválido, ID ausente ou repetido, ID fora dos espaços (importação ou manual) ou no espaço da importação sem registro,
   arquivo inexistente, símbolo que o índice não conhece (inclusive membro de hook: o texto do arquivo não basta), módulo, problema,
   integração, funcionalidade, teste, oportunidade ou relação (`relacionadas`, `equivale_a`) que não existe, fonte que não é uma das
-  importadas ou linha que não foi importada, link quebrado.
+  importadas ou linha que não foi importada, link quebrado, `regras_estado` ausente ou incoerente, evidência de regra que não existe,
+  `verificacao` de integração incoerente com os campos, decisão da revisão dos trechos sem proposta que aponta para ID ou lacuna que não existe.
 - **Lacuna nova (erro):** rota, janela ou arquivo de `src/` que nenhuma funcionalidade ou personalização cita, arquivo sem módulo,
   funcionalidade sem código, módulo sem página. As que já existiam estão em [divida-aceita.json](../controle/divida-aceita.json)
   e aparecem como um aviso contado (`--detalhar` lista). A lista só diminui: pagou uma dívida, rode `npm run docs:check -- --gravar-divida`.

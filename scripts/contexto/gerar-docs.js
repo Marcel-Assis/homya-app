@@ -262,20 +262,21 @@ function escreve(rel, txt) {
     '',
     '## Funcionalidades por módulo',
     '',
-    `| Módulo | Funcionalidades | Com descrição | Com "onde" | ${E.map(e => `\`${e}\``).join(' | ')} | Regras com evidência | Regras sem evidência |`,
-    `|---|---|---|---|${E.map(() => '---|').join('')}---|---|`,
+    `| Módulo | Funcionalidades | Com descrição | Com "onde" | Com plano | Com plataforma | ${E.map(e => `\`${e}\``).join(' | ')} | Regras com evidência | Regras sem evidência |`,
+    `|---|---|---|---|---|---|${E.map(() => '---|').join('')}---|---|`,
   ];
-  const tot = { n: 0, desc: 0, onde: 0, com: 0, sem: 0, ...Object.fromEntries(E.map(e => [e, 0])) };
+  const tot = { n: 0, desc: 0, onde: 0, plano: 0, plat: 0, com: 0, sem: 0, ...Object.fromEntries(E.map(e => [e, 0])) };
   const mods = [...new Set(b.funcs.map(f => f.modulo))].sort((x, y) => (PRIORIDADE.includes(y) - PRIORIDADE.includes(x)) || x.localeCompare(y));
   for (const m of mods) {
     const fs_ = b.funcs.filter(f => f.modulo === m);
     const rs = fs_.flatMap(f => f.regras || []);
-    const linha = { n: fs_.length, desc: fs_.filter(f => f.descricao).length, onde: fs_.filter(f => f.onde).length, com: rs.filter(r => B.evidencias(r).length).length, sem: rs.filter(r => !B.evidencias(r).length).length };
+    const linha = { n: fs_.length, desc: fs_.filter(f => f.descricao).length, onde: fs_.filter(f => f.onde).length, plano: fs_.filter(f => f.plano).length, plat: fs_.filter(f => f.plataforma).length, com: rs.filter(r => B.evidencias(r).length).length, sem: rs.filter(r => !B.evidencias(r).length).length };
     for (const e of E) linha[e] = fs_.filter(f => f.regras_estado === e).length;
     for (const k of Object.keys(tot)) tot[k] += linha[k];
-    L.push(`| ${PRIORIDADE.includes(m) ? `**${m}**` : m} | ${linha.n} | ${linha.desc} | ${linha.onde} | ${E.map(e => linha[e]).join(' | ')} | ${linha.com} | ${linha.sem} |`);
+    L.push(`| ${PRIORIDADE.includes(m) ? `**${m}**` : m} | ${linha.n} | ${linha.desc} | ${linha.onde} | ${linha.plano} | ${linha.plat} | ${E.map(e => linha[e]).join(' | ')} | ${linha.com} | ${linha.sem} |`);
   }
-  L.push(`| **Total** | ${tot.n} | ${tot.desc} | ${tot.onde} | ${E.map(e => tot[e]).join(' | ')} | ${tot.com} | ${tot.sem} |`, '');
+  L.push(`| **Total** | ${tot.n} | ${tot.desc} | ${tot.onde} | ${tot.plano} | ${tot.plat} | ${E.map(e => tot[e]).join(' | ')} | ${tot.com} | ${tot.sem} |`, '');
+  L.push('Plano e plataforma vazios valem "todos" e "todas" (o esquema em docs/product/funcionalidades.md: só se escreve quando não vale em todos); só a exceção se escreve, então contagem baixa nessas colunas não é falta.', '');
   const pri = b.funcs.filter(f => PRIORIDADE.includes(f.modulo));
   const priOk = pri.filter(f => ['lido-no-codigo', 'nos-filhos'].includes(f.regras_estado)).length;
   L.push(`Nos módulos priorizados: ${priOk} de ${pri.length} funcionalidades com regras lidas no código (ou agrupadoras), ${pri.filter(f => f.regras_estado === 'parcial').length} parciais e`,

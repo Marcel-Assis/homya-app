@@ -38,7 +38,7 @@ Tempo do `context`: 1,4 a 1,8 s por consulta (monta o índice na hora).
 
 ## Custo do próprio índice
 - Montar o índice na hora: ~1,5 s por consulta (medido acima, inclui imprimir).
-- Os JSON salvos (`docs/index/`) somam ~4 MB e **não** devem ser lidos por uma IA: a saída padrão do `context` fica entre 4 e 15 mil caracteres.
+- Os JSON salvos (`docs/index/`) somam ~4 MB e **não** devem ser lidos por uma IA: a saída padrão do `context` fica entre 6 e 15 mil caracteres nos 6 casos amplos (medido em 24/11), sem contar as linhas que ela manda ler (com elas, a tabela acima).
 
 ## Experimento proposto (não feito)
 Para medir tempo e qualidade: as mesmas 6 tarefas reais (correção pequena com teste) feitas por duas sessões novas de IA, uma com só o AGENTS.md antigo e outra com o protocolo novo;
