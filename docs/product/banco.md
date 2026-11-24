@@ -74,7 +74,7 @@ Reconciliadas no repositório em 24/11/2026 (ADR 0003, [supabase/README.md](../.
 
 1. **Registro de migrações ≠ esquema.** `supabase_migrations` de produção registra até a v178, mas faltam v166, v169, v172, v174, v176 e v177 (e v179/v180, aplicadas pelo SQL Editor em 16/11).
    O registro **não foi alterado** (pedido do Gus). O esquema real virou a linha de base `supabase/migrations/20261124000000_linha_de_base.sql`, e o SQL das 8 versões ficou em `supabase/historico/` para consulta.
-2. **Migrações fora do repositório.** Resolvido: o esquema e as migrações novas moram em `supabase/` do homya-app. O banco local montado só da linha de base é **igual** a produção em 1.948 pedaços (tabelas, funções, gatilhos, políticas, permissões, tempo real, buckets, cron), conferido com `scripts/banco/comparar.py`.
+2. **Migrações fora do repositório.** Resolvido: o esquema e as migrações novas moram em `supabase/` do homya-app. O banco local montado só da linha de base é **igual** a produção em 1.948 pedaços (tabelas, funções, gatilhos, políticas, permissões, tempo real, buckets, cron), conferido com `scripts/banco/comparar.py`; só 2 CHECK diferem na escrita (parênteses de AND encadeado, mesmo sentido, conferidos à mão).
 3. **Tipos em dia.** `banco.tipos.ts` bate com o banco local (`npm run banco:tipos`, e o workflow Banco confere em todo PR que mexe no banco).
 4. **Webhook do RevenueCat ausente em produção.** A função foi escrita e versionada em `supabase/functions/revenuecat` (regras testadas), **sem deploy**: publicar depende do ok do Gus e do segredo no painel do RevenueCat.
 5. **`docs/product/banco/esquema-producao.json` é uma foto** (resumo de 24/11). A fonte completa agora é a linha de base; refaça a conferência com `supabase/schema/extrair.sql`.

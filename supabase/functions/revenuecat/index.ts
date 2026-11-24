@@ -23,7 +23,7 @@ Deno.serve(async (req) => {
     auth: { persistSession: false },
   });
   const uid = ev.app_user_id ?? "";
-  const { data: atual, error: erroLer } = await db.from("user_plans").select("source, lifetime").eq("user_id", uid).maybeSingle();
+  const { data: atual, error: erroLer } = await db.from("user_plans").select("source, lifetime, until").eq("user_id", uid).maybeSingle();
   if (erroLer && !/uuid/i.test(erroLer.message)) return json({ error: "leitura" }, 500);
   const d = decidir(ev, atual ?? null, Deno.env.get("REVENUECAT_ACEITA_SANDBOX") === "1");
 

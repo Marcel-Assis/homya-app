@@ -11,7 +11,7 @@ export type EventoRC = {
   environment?: string;
 };
 
-export type PlanoAtual = { source: string; lifetime: boolean } | null;
+export type PlanoAtual = { source: string; lifetime: boolean; until?: string | null } | null;
 
 export type Decisao =
   | { acao: 'gravar'; user_id: string; until: string | null; source: 'apple' | 'play' }
@@ -36,10 +36,19 @@ export function decidir(ev: EventoRC, atual: PlanoAtual, aceitaSandbox = false):
   if (ev.type && LIBERA.has(ev.type)) {
     if (!(ev.entitlement_ids || []).includes('plus')) return { acao: 'nada', motivo: 'sem o direito plus' };
     const until = ev.expiration_at_ms ? new Date(ev.expiration_at_ms).toISOString() : null;
+    // Reentrega atrasada de um evento antigo não encurta um plano que já vai mais longe
+    if (until && atual?.until && Date.parse(atual.until) > ev.expiration_at_ms!) return { acao: 'nada', motivo: 'evento antigo' };
     return { acao: 'gravar', user_id: uid, until, source };
   }
-  // Cancelar só desliga a renovação: o plano vale até vencer, e o EXPIRATION chega nessa hora
-  if (ev.type === 'EXPIRATION') return { acao: 'tirar', user_id: uid };
+  // Cancelar só desliga a renovação: o plano vale até vencer, e o EXPIRATION chega nessa hora.
+  // EXPIRATION antigo (reentregue depois de uma renovação) não apaga o plano novo: só tira se o vencimento gravado
+  // não passa do vencimento do evento.
+  if (ev.type === 'EXPIRATION') {
+    if (atual?.until && (!ev.expiration_at_ms || Date.parse(atual.until) > ev.expiration_at_ms)) {
+      return { acao: 'nada', motivo: 'expiração antiga: o plano gravado vai mais longe' };
+    }
+    return { acao: 'tirar', user_id: uid };
+  }
   return { acao: 'nada', motivo: `evento ${ev.type || 'sem tipo'} não muda o plano` };
 }
 

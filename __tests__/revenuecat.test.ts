@@ -14,6 +14,12 @@ describe('webhook do RevenueCat (supabase/functions/revenuecat)', () => {
     expect(decidir({ ...compra, type: 'EXPIRATION' }, { source: 'apple', lifetime: false })).toEqual({ acao: 'tirar', user_id: UID });
     expect(decidir({ ...compra, type: 'CANCELLATION' }, { source: 'apple', lifetime: false }).acao).toBe('nada');
   });
+  it('evento antigo reentregue não apaga nem encurta o plano renovado', () => {
+    const renovado = { source: 'apple', lifetime: false, until: '2027-02-01T00:00:00.000Z' };
+    expect(decidir({ ...compra, type: 'EXPIRATION' }, renovado).acao).toBe('nada');
+    expect(decidir({ ...compra, type: 'RENEWAL' }, renovado).acao).toBe('nada');
+    expect(decidir({ ...compra, type: 'EXPIRATION', expiration_at_ms: Date.UTC(2027, 1, 1) }, renovado).acao).toBe('tirar');
+  });
   it('plano dado pelo admin ou vitalício não é mexido pela loja', () => {
     expect(decidir({ ...compra, type: 'EXPIRATION' }, { source: 'admin', lifetime: false }).acao).toBe('nada');
     expect(decidir(compra, { source: 'apple', lifetime: true }).acao).toBe('nada');

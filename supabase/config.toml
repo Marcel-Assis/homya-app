@@ -359,7 +359,8 @@ s3_secret_key = "env(S3_SECRET_KEY)"
 
 # Edge Functions (código em supabase/functions, cópia fiel de produção em 24/11; versões em functions/funcoes.json).
 # As três abaixo não exigem login porque se protegem sozinhas: backup e push pelo cabeçalho x-casa-secret (segredo no Vault),
-# agenda pelo código do link do calendário. As outras exigem login (padrão).
+# agenda pelo código do link do calendário, revenuecat pelo segredo do webhook no Authorization (não é JWT do Supabase).
+# As outras exigem login (padrão).
 [functions.backup]
 verify_jwt = false
 
@@ -369,3 +370,5 @@ verify_jwt = false
 [functions.agenda]
 verify_jwt = false
 
+[functions.revenuecat]
+verify_jwt = false

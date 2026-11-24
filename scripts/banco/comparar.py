@@ -2,8 +2,10 @@
 """Compara duas fotos do esquema (formato de supabase/schema/extrair.sql): produção × banco local, por exemplo.
 
 Uso: python3 scripts/banco/comparar.py producao.json local.json
-Sai com 1 se houver diferença. Ignora o que o Postgres só escreve diferente entre versões (quebras de linha,
-espaços e parênteses redundantes em CHECK) e as partições diárias do Realtime, que não são do app.
+Sai com 1 se houver diferença. A comparação é do texto exato (só \r\n vira \n e o fim da linha é aparado), e ignora as
+partições diárias do Realtime, que não são do app. O que difere SÓ em parênteses aparece numa lista à parte e também conta
+como diferença: versões do Postgres escrevem AND encadeado com mais ou menos parênteses, mas parênteses também mudam o sentido
+(`(a OR b) AND c` ≠ `a OR (b AND c)`). Confira à mão e, se for só a escrita, passe --aceitar-parenteses.
 """
 import json
 import re
@@ -17,7 +19,11 @@ SECOES = {1: 'sequência', 2: 'tabela', 3: 'dono de sequência', 4: 'função', 
 
 
 def canonico(ddl):
-    return re.sub(r'[\s()]', '', ddl.replace('\r\n', '\n'))
+    return '\n'.join(l.rstrip() for l in ddl.replace('\r\n', '\n').rstrip().split('\n'))
+
+
+def sem_parenteses(ddl):
+    return re.sub(r'[()]', '', ddl)
 
 
 def carregar(caminho):
@@ -27,16 +33,25 @@ def carregar(caminho):
 
 
 def principal():
-    a, b = carregar(sys.argv[1]), carregar(sys.argv[2])
+    arquivos = [x for x in sys.argv[1:] if not x.startswith('--')]
+    a, b = carregar(arquivos[0]), carregar(arquivos[1])
     so_a = sorted(a.keys() - b.keys())
     so_b = sorted(b.keys() - a.keys())
-    dif = sorted(k for k in a.keys() & b.keys() if a[k] != b[k])
-    for titulo, itens in ((f'só em {sys.argv[1]}', so_a), (f'só em {sys.argv[2]}', so_b), ('diferentes', dif)):
+    comuns = [k for k in a.keys() & b.keys() if a[k] != b[k]]
+    par = sorted(k for k in comuns if sem_parenteses(a[k]) == sem_parenteses(b[k]))
+    dif = sorted(k for k in comuns if k not in par)
+    if '--aceitar-parenteses' in sys.argv:
+        print(f'{len(par)} diferença(s) só de parênteses aceitas (--aceitar-parenteses)')
+        for sec, ordem in par:
+            print(f'  {SECOES.get(sec, sec)}: {ordem}')
+        par = []
+    for titulo, itens in ((f'só em {arquivos[0]}', so_a), (f'só em {arquivos[1]}', so_b), ('diferentes', dif),
+                          ('diferem só em parênteses (confira o sentido à mão)', par)):
         if itens:
             print(f'{titulo}: {len(itens)}')
             for sec, ordem in itens[:40]:
                 print(f'  {SECOES.get(sec, sec)}: {ordem}')
-    total = len(so_a) + len(so_b) + len(dif)
+    total = len(so_a) + len(so_b) + len(dif) + len(par)
     contagem = Counter(SECOES.get(s, s) for s, _ in a)
     print(('IGUAIS' if total == 0 else f'{total} diferença(s)') + f' em {len(a)} pedaços (' +
           ', '.join(f'{n} {k}' for k, n in sorted(contagem.items())) + ')')

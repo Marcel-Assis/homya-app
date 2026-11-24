@@ -49,10 +49,12 @@ O banco local fica em `postgresql://postgres:postgres@127.0.0.1:54322/postgres`.
 
 1. Rode `schema/extrair.sql` em produção (SQL Editor ou o `execute_sql` do MCP) e salve o resultado em JSON (lista de `{sec, ord, ddl}`).
 2. `npm run banco:subir` e `scripts/banco/foto-local.sh > local.json`.
-3. `python3 scripts/banco/comparar.py producao.json local.json` → `IGUAIS` ou a lista do que diverge.
+3. `python3 scripts/banco/comparar.py producao.json local.json` → `IGUAIS` ou a lista do que diverge (comparação do texto exato).
 
-Em 24/11/2026: **IGUAIS em 1.948 pedaços** (as únicas diferenças de texto eram parênteses que o Postgres 17.11 de produção escreve a mais
-que o 17.6 local, em 2 CHECK; a comparação ignora isso). Os tipos gerados do banco local batem com `src/dados/banco.tipos.ts`.
+Em 24/11/2026: **iguais em 1.948 pedaços**, salvo 2 CHECK (`completions_held_ok`, `pockets_name_chk`) que o Postgres 17.11 de produção
+escreve com um par de parênteses a mais em volta de um AND encadeado que o 17.6 local (`(a AND b) AND c` × `a AND b AND c`): conferidos
+à mão, mesmo sentido. O `comparar.py` lista à parte o que difere só em parênteses e conta como diferença (parênteses podem mudar o
+sentido); depois de conferir, `--aceitar-parenteses`. Os tipos gerados do banco local batem com `src/dados/banco.tipos.ts`.
 
 Para regravar a linha de base a partir de uma foto nova (só faz sentido antes da primeira migração nova):
 `python3 scripts/banco/montar-base.py producao.json supabase/migrations/20261124000000_linha_de_base.sql`.
