@@ -59,9 +59,11 @@ funcionalidades:
       evidencia: src/dados/compras.ts#useCompras.excluir
     - regra: Mudar nome ou quantidade grava na fila e tem Desfazer com os valores de antes.
       evidencia: src/dados/compras.ts#useCompras.mudarItem
+    - regra: O grupo Preço por mercado aparece quando a casa já fez alguma compra, mesmo sem preço do item; com preço em 2 mercados ou mais compara, com menos mostra o Último preço, e sempre oferece Anotar um preço que você viu.
+      evidencia: src/components/compras/Item.tsx#JanelaItem
     regras_estado: lido-no-codigo
     estado: implementada
-    validacao: "Quebra ao abrir item sem preço por mercado (F-001/IA-001): reproduzido pelo Codex; correção só na branch fix/ia-001-compras-sem-preco."
+    validacao: "F-001/IA-001 corrigido (24/11): a janela abre com e sem preço e com e sem histórico; regressão em __tests__/item-compras.test.tsx."
   - id: compras.lista.frequentes
     nome: Costuma acabar
     descricao: Sugere o que a casa compra com frequência e ainda não está na lista; dá para não sugerir mais.

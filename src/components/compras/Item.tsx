@@ -57,6 +57,7 @@ function Item({
     const vezes = [...vistos, ...(p?.vezes ?? [])].sort((a, b) => b.dia.localeCompare(a.dia));
     return precoPorLoja(vezes);
   }, [item.title, dados.itensIdas, dados.idas, dados.precosVistos]);
+  const sufixo = lojas[0]?.suf;
   const s = SECOES[secaoDe(titulo || item.title, dados.secoes)];
 
   /* grava o que mudou; com erro, devolve false e a frase fica embaixo do campo */
@@ -163,7 +164,7 @@ function Item({
       <Quantidade m={m} aoMudar={x => (setM(x), setErro({}))} erro={erro.un} />
       {ehEmbalagem(m.unidade) ? <Pacotes n={m.embalagens} aoMudar={n => setM({ ...m, embalagens: n })} /> : null}
       {lojas.length || dados.idas.length ? (
-        <Grupo rotulo="Preço por mercado" nota={lojas[0].suf ? `O preço ${({ '/kg': 'do kg', '/L': 'do litro', '/un': 'de cada', '/pct': 'do pacote' } as Record<string, string>)[lojas[0].suf] ?? ''}, para comparar embalagens diferentes.` : undefined}>
+        <Grupo rotulo="Preço por mercado" nota={sufixo ? `O preço ${({ '/kg': 'do kg', '/L': 'do litro', '/un': 'de cada', '/pct': 'do pacote' } as Record<string, string>)[sufixo] ?? ''}, para comparar embalagens diferentes.` : undefined}>
           {lojas.map((l, k) => (
             <Linha
               key={l.k}

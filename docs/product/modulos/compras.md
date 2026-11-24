@@ -24,7 +24,7 @@ Catálogo: [compras.yaml](../catalogos/funcionalidades/compras.yaml). Estado = o
 | · · `compras.lista.anotar` | Anotar item | Compras › campo "Anotar item" | implementada | todos |
 | · · `compras.lista.emcasa` | Em casa (estoque) | Compras › Em casa | implementada | todos |
 | · · `compras.lista.frequentes` | Costuma acabar | — | implementada | todos |
-| · · `compras.lista.item` | Janela do item | Compras › tocar no nome do item | implementada (Quebra ao abrir item sem preço por mercado (F-001/IA-001): reproduzido pelo Codex; correç…) | todos |
+| · · `compras.lista.item` | Janela do item | Compras › tocar no nome do item | implementada (F-001/IA-001 corrigido (24/11): a janela abre com e sem preço e com e sem histórico; regr…) | todos |
 | · · `compras.lista.juntar` | Juntar nomes parecidos | — | implementada | todos |
 | · · `compras.lista.previsao` | Previsão e verba do mercado | — | implementada | todos |
 | · · `compras.lista.repetir` | Item que volta sozinho | — | implementada | todos |
@@ -85,6 +85,7 @@ Estado das regras das 20 funcionalidades: 1 nos-filhos, 15 lido-no-codigo, 2 nao
 - O "Agora não" vale para a casa toda (repeat_ask falso no frequente) e tem Desfazer. (`compras.lista.frequentes`; evidência: `src/dados/compras.ts#useCompras.naoSugerirRepetir`)
 - Excluir tira da lista na hora; o Desfazer devolve a mesma linha, com o mesmo id. (`compras.lista.item`; evidência: `src/dados/compras.ts#useCompras.excluir`)
 - Mudar nome ou quantidade grava na fila e tem Desfazer com os valores de antes. (`compras.lista.item`; evidência: `src/dados/compras.ts#useCompras.mudarItem`)
+- O grupo Preço por mercado aparece quando a casa já fez alguma compra, mesmo sem preço do item; com preço em 2 mercados ou mais compara, com menos mostra o Último preço, e sempre oferece Anotar um preço que você viu. (`compras.lista.item`; evidência: `src/components/compras/Item.tsx#JanelaItem`)
 - Juntar troca o nome antigo pelo que fica no histórico, na lista e nos frequentes pela função merge_item_titles do banco. (`compras.lista.juntar`; evidência: `src/dados/compras.ts#useCompras.juntarNomes`)
 - Os códigos de barras e os alimentos das suas dietas que apontavam para o nome antigo passam para o que fica (a dieta de outra pessoa não muda: só quem criou pode). (`compras.lista.juntar`; evidência: `src/dados/compras.ts#useCompras.juntarNomes`)
 - A previsão soma o último preço pago de cada item da lista que tem preço conhecido e diz quantos de quantos têm preço. (`compras.lista.previsao`; evidência: `src/dados/regras/compras.ts#previsao`)
@@ -134,7 +135,7 @@ Estado das regras das 20 funcionalidades: 1 nos-filhos, 15 lido-no-codigo, 2 nao
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I41` | compras → operacao | existente | No celular, a página da nota é lida direto (notaPeloCelular); a função nfce do banco é o apoio. Na web, só o total. |
 
-## Código (32 arquivos, 6056 linhas)
+## Código (32 arquivos, 6057 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -149,7 +150,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/app/(abas)/historico.tsx` | 274 | Histórico (Compras › Histórico e preços): | Historico |
 | `src/components/compras/Registrar.tsx` | 268 | Registrar compra (Gus 01/11): | JanelaRegistrar |
 | `src/components/compras/NotaFiscal.tsx` | 246 | Nota fiscal pelo QR (SHEETS.nfce do PWA): | JanelaNota |
-| `src/components/compras/Item.tsx` | 231 | O item da lista (SHEETS.shopedit do PWA): | JanelaItem |
+| `src/components/compras/Item.tsx` | 232 | O item da lista (SHEETS.shopedit do PWA): | JanelaItem |
 | `src/components/compras/UmaCompra.tsx` | 226 | Uma compra do Histórico (SHEETS.purchase do PWA): | PaginaCompra |
 | `src/components/compras/Preco.tsx` | 194 | O preço no mercado (SHEETS.price do PWA): | JanelaPreco |
 | `src/dados/idas.ts` | 169 | Corrigir uma compra do Histórico e registrar pela nota fiscal, como no PWA (js/shop-history.js e js/shop-comp… | useIdas |
@@ -183,7 +184,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/compras-registrar.test.ts`, `__tests__/compras.test.ts`, `__tests__/dieta-compra.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/mascaras.test.ts`. Rodar: `npx jest __tests__/compras-registrar.test.ts __tests__/compras.test.ts __tests__/dieta-compra.test.ts __tests__/ligacoes.test.tsx __tests__/mascaras.test.ts`.
+`__tests__/compras-registrar.test.ts`, `__tests__/compras.test.ts`, `__tests__/dieta-compra.test.ts`, `__tests__/item-compras.test.tsx`, `__tests__/ligacoes.test.tsx`, `__tests__/mascaras.test.ts`. Rodar: `npx jest __tests__/compras-registrar.test.ts __tests__/compras.test.ts __tests__/dieta-compra.test.ts __tests__/item-compras.test.tsx __tests__/ligacoes.test.tsx __tests__/mascaras.test.ts`.
 
 ## Problemas conhecidos (12, das auditorias de 24/11)
 
@@ -191,8 +192,8 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 
 | ID | Prioridade | Estado | Validação | Resumo |
 |---|---|---|---|---|
-| `F-001` | P0 | corrigido-fora-da-main | Reproduzido em componente · P0 | Abrir um item das Compras sem preço por mercado quebra a tela (em produção desde 02/11) |
-| `IA-001` | P0 | corrigido-fora-da-main | Reproduzido em componente · P0 | IA-001 — P0 — Confirmado no código; F-001 — src/components/compras/Item.tsx: grupo renderiza quando lojas.length OU dados.idas.length e acessa lojas[0].suf. Te… |
+| `F-001` | P0 | corrigido | Reproduzido em componente · P0 | Abrir um item das Compras sem preço por mercado quebra a tela (em produção desde 02/11) |
+| `IA-001` | P0 | corrigido | Reproduzido em componente · P0 | IA-001 — P0 — Confirmado no código; F-001 — src/components/compras/Item.tsx: grupo renderiza quando lojas.length OU dados.idas.length e acessa lojas[0].suf. Te… |
 | `F-005` | P1 | aberto | Pendente | Barra que passa de 100% fica verde (verba estourada parece "tudo certo") |
 | `IA-010` | P1 | aberto | Pendente | IA-010 P1, risco de produto comprovado no desenho: mercado.tsx 232–290 avisa preço ausente fora do total e permite finalizar; compras.ts 130–161 persiste soma … |
 | `IA-014` | P1 | aberto | Pendente | IA-014 P1 hipótese de precisão: regras/compras.ts 672–683 compara totais com fallback de preço geral e sem usar quantidade nessa função; compras.tsx 140–142 el… |
