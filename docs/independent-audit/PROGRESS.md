@@ -72,3 +72,8 @@ Auditoria anterior reportou 67 rotas, 93 janelas, 53 rotas completas web, 37 jan
 ## Checkpoint — lote 5A (2026-11-24)
 - Publicado [05A — Integrações, arquitetura e sync](integrations/05A-integracoes-arquitetura-sync.md): IA-077 a IA-086 (10 registros, total 86 IDs), 32 integrações observadas/parciais/propostas/NV, 3 reproduções sintéticas isoladas (IA-078/079/080), plano de 7 grupos de testes. Cache por casa e troca de conta, perda de operações em voo, 409 incorreto, persistência, truncamento e transações separadas; RLS/servidor pendentes. Sem alteração funcional e sem acesso ao banco real. Inventário anterior confirmado 67 R/93 J, não independente nem cobertura completa.
 - Próximo 5B: UX/UI, design system, acessibilidade, navegação, estados e jornadas. Depois retenção, monetização, consolidação adversarial. Todos os lotes ainda parciais; separar testes sintéticos de execução real.
+
+
+## Checkpoint — lote 5B (2026-11-24)
+- Publicado [05B — UX, Design System e Acessibilidade](ux-ui/05B-ux-design-system-acessibilidade.md): IA-087 a IA-097, 11 registros, total 97 IDs (inclui extensões, riscos e hipóteses). Inspeção estática de componentes compartilhados, cinco cálculos WCAG de contraste de tokens, matriz Nielsen, 3 alternativas de navegação, contrato de componentes e plano visual/nativo. Sem execução ou inspeção visual independente; nenhuma alteração funcional.
+- Próximo 5C: posicionamento, ativação, retenção, psicologia comportamental, monetização e Plus. Depois lote 6 adversarial e consolidação. Inventário e cobertura/testes continuam pendentes.
