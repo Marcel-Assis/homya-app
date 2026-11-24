@@ -10,3 +10,15 @@
 | Quando (UTC) | Etapa | Feito | Próximo |
 |---|---|---|---|
 | 24/11 17:20 | A (início) | Requisitos (134) decompostos; plano de execução; fontes das 6 branches extraídas para leitura | Terminar A (fontes.md, decisões), B (indexador) |
+| 24/11 (996d73b) | B | Indexador por AST (CODE-MAP, DEPENDENCIES, TEST-MAP, FEATURE-MAP…); metadados do banco de produção | catálogos |
+| 24/11 (8734338) | A/C | Importador das auditorias: 150 problemas, 523 oportunidades, rastro de 2.268 trechos, 78 decisões | catálogos de funcionalidades |
+| 24/11 (119da79) | C | 154 funcionalidades, 43 integrações, 28 personalizações; docs:check | ferramentas de consulta |
+| 24/11 (63272ec) | D | npm run context e impact; membros dos hooks; testes | páginas dos módulos |
+| 24/11 (2431334) | C | 38 páginas de módulo, mapa, inventário, COVERAGE, banco.md | temas, arquitetura |
+| 24/11 (58ab028) | C/F/G | HOMYA.md, 21 temas, ADRs, diagnóstico, plano, medição, reconhecimento, docs:check no CI; correções da revisão | instruções |
+| 24/11 (67718cd) | E | AGENTS.md fonte única; CLAUDE.md só importa; 59 regras realocadas | revisão adversarial, relatório, PR |
+| 24/11 (este commit) | H | Revisão adversarial, GAPS final, REQUIREMENTS (128 concluídos, 6 parciais), FINAL-REPORT | PR pronto para revisão, sem merge; esperar o Gus |
+
+## Para retomar
+- Tudo está na branch `docs/product-knowledge-architecture` e no PR dela. O que falta está em [GAPS.md](GAPS.md) (G1–G7 dependem do Gus ou de outra thread; D1–D10 são da documentação).
+- Refazer os gerados: `npm run docs:gerar && npm run docs:check`. Refazer a importação das auditorias: `python3 scripts/contexto/importacao/auditorias.py`.

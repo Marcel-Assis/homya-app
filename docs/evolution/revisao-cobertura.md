@@ -17,7 +17,7 @@ ficou sem registro** por esse critério. O critério é por palavra: proposta es
   11 guardam alternativas divergentes (conservadora, evolutiva, disruptiva) com a recomendação e o que ela contraria.
 - Origem: ChatGPT 348, Claude 120 (auditoria de lançamento e propostas de consultor), Codex 55.
 - Estado: 505 em análise, 15 planejadas (os pacotes R do roadmap, que dependem de autorização), 2 em implementação, 1 rejeitada. **Nenhuma aprovada sem decisão do Gus citada.**
-- Ligações: 102 com funcionalidades, integrações ou problemas relacionados; 169 com arquivos do código. As outras ligam só pelo módulo (lacuna em [GAPS](../controle/GAPS.md)).
+- Ligações: 102 com funcionalidades, integrações ou problemas relacionados; 169 com arquivos do código. 239 ligam só pelo módulo (lacuna em [GAPS](../controle/GAPS.md)).
 
 ## Os 30 temas do pedido
 Todos os 30 têm oportunidades (contagem por tema, uma oportunidade pode ter vários): integração 156, segurança e privacidade 118, correção 105,

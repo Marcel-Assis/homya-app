@@ -6,7 +6,7 @@
 ## Estado na `main` (24/11)
 | Estado | Quantos | Observação |
 |---|---|---|
-| aberto | 147 | inclui os pendentes de validação (87 "Pendente" no Codex) |
+| aberto | 147 | **sem evidência de correção na `main`**; não quer dizer reproduzido de novo nesta etapa (o Codex reproduziu ou confirmou parte; 87 estão "Pendente" nele). Os arquivos citados existem na `main` (conferido pelo `docs:check`) |
 | corrigido fora da main | 2 | **IA-001 e F-001** (o mesmo defeito: `compras/Item.tsx` quebra com histórico sem preço): corrigidos e testados na branch `fix/ia-001-compras-sem-preco` (commit b62ad8a), **sem PR e sem merge**; na `main` o defeito continua |
 | refutado | 1 | **IA-065** (pausa global atingiria projeto/rotina): refutado pelo Codex no fluxo atual (`ctxDe` preserva só água). Não tratar como defeito |
 

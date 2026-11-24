@@ -6,7 +6,7 @@
 | CLAUDE.md | 31.651 bytes (181 linhas, 59 regras) | 359 bytes (só `@AGENTS.md`) | sim (Claude Code) |
 | AGENTS.md | 2.598 bytes (só o template do Expo) | 7.3 mil bytes (regras globais + Expo) | sim (Codex e outras; o Claude pelo import) |
 | **Total que o Claude carrega em toda sessão** | **34.249 bytes** (CLAUDE + AGENTS, que o CLAUDE mandava ler) | **~7,7 mil bytes** | — |
-| LEIA-ME.md | 66.739 bytes | ~67,6 mil (só a introdução corrigida e uma nota) | não (sob demanda) |
+| LEIA-ME.md | 66.739 bytes | 67.232 bytes (só a introdução corrigida e uma nota) | não (sob demanda) |
 
 O que saiu do contexto global foi para lugares **lidos quando a tarefa pede**: [padroes/interface.md](../product/padroes/interface.md) (29 regras, 18 KB, antes de mexer em tela)
 e o bloco "Notas" de 11 páginas de módulo (20 regras). O AGENTS.md diz quando ler cada um. Nenhum texto de regra foi reescrito, salvo a do banco (abaixo);
