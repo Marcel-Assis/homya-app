@@ -57,3 +57,8 @@ Auditoria anterior reportou 67 rotas, 93 janelas, 53 rotas completas web, 37 jan
 
 ## Checkpoint — lote 3B (2026-11-24)
 - Publicado [03B — Saúde, Sono e Medicamentos](modules/03B-saude-sono-medicamentos.md): IA-048 a IA-057, 10 novos registros, total 57 IDs (não bugs distintos). Privacidade IA-050 P0 condicional, jejum/medicamentos/humor/sono/ciclo P1, demais P2. Benchmark Apple Saúde, Medisafe, Sleep Cycle, WaterMinder, Clue, Daylio, Mindfulness, Boxing Timer, quitSTART. Sem execução, sem alterações funcionais, cobertura parcial. Próximo 4A: carro, filmes, notas, metas e configurações; gamificação/personalização transversal depois. Inventário global, testes, validação clínica de conteúdo e RLS pendentes.
+
+
+## Checkpoint — lote 4A (2026-11-24)
+- Publicado [04A — Veículos, filmes, notas, metas e ajustes](modules/04A-veiculos-filmes-notas-metas-ajustes.md): IA-058 a IA-067, 10 registros adicionais, total 67 IDs (não 67 bugs). IA-061 gate condicional de privacidade, IA-058/064/065 requerem validação de semântica/fluxo, IA-059/062 riscos de histórico. Benchmark Drivvo, Fuelio, Letterboxd, Trakt (TV Time anunciado encerrado em julho de 2026), Keep, Apple Notes, Notion e Vertex42. Sem execução nem alterações funcionais; cobertura parcial.
+- Próximo 4B: perfil, configuração, casas, mensagens/ajuda, gamificação e personalização; depois integrações transversais, UX/UI, retenção, monetização e adversarial. Inventário e execução continuam pendentes.
