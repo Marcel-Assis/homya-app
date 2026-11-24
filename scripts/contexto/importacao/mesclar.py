@@ -137,3 +137,29 @@ def acrescentar(caminho, chave_lista, itens, cabecalho, dump):
         raise Colisao(f'{caminho}: a lista não é o último bloco do arquivo; acrescente à mão')
     with open(caminho, 'w') as f:
         f.write(novo)
+
+
+def completar_truncado(vivo, importado):
+    """Completa campos cortados com "…" na importação antiga quando o texto vivo é começo do texto da fonte.
+    Só estende: se alguém editou o campo (o vivo deixou de ser prefixo da fonte), nada muda. Devolve os campos completados."""
+    feitos = []
+
+    def um(v, i):
+        if isinstance(v, str) and isinstance(i, str) and v != i and v.endswith('…') and len(i) > len(v) - 1:
+            base = normal(v[:-1]).rstrip(' .,;:')
+            return i if base and normal(i).startswith(base) else None
+        return None
+
+    for k, v in list(vivo.items()):
+        i = importado.get(k)
+        novo = um(v, i)
+        if novo is not None:
+            vivo[k] = novo
+            feitos.append(k)
+        elif isinstance(v, dict) and isinstance(i, dict):
+            for kk, vv in list(v.items()):
+                n2 = um(vv, i.get(kk))
+                if n2 is not None:
+                    v[kk] = n2
+                    feitos.append(f'{k}.{kk}')
+    return feitos

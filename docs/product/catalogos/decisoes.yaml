@@ -73,7 +73,8 @@ decisoes:
   fonte: main:CLAUDE.md#L35
   texto: 'abre o Criar (`CriarJanela.tsx`, Gus 16/11: sem campo de escrever; uma folha curta que sobe de baixo com as 4 opções da seção, `PRIMEIRO_DA_SECAO`, em pílulas duas por fileira, e o resto em Mais
     opções; cada opção abre a janela ou a página dela, `GRUPOS_CRIAR`; opção nova entra em Mais opções, e só sobe para as 4 com o ok do Gus; abaixo das 4, "Sugeridas para você": até 4 pelo que a pessoa
-    mais abre pelo + no aparelho, depois `ORDEM_SUGERIDAS`, em `sugeridas`) e some ao rolar para baixo…'
+    mais abre pelo + no aparelho, depois `ORDEM_SUGERIDAS`, em `sugeridas`) e some ao rolar para baixo (`ui/rolagem.ts`), e ícones de traço do Lucide, a aba aberta (ícone e nome) na cor de destaque (Gus
+    12/11, o visual da Rotina flexível).'
   modulos:
   - busca
   - design-system

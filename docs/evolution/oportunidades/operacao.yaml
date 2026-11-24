@@ -430,7 +430,7 @@ oportunidades:
     nome estável, revisão de mudanças novas, bloquear force push e exclusão e manter o agente fora de bypass. Proteja workflows, configurações de deploy e migrações com revisão de responsáveis, conforme
     recursos do plano. Mantenha merge manual/autorizado até aprovar uma política específica de automerge ou fila. Depois, permita que GitHub conclua automaticamente um PR já autorizado quando todos os gates
     passarem. Para o hotfix existente, há também um caminho de revisão pela interface. [Comparação IA-001/F-001](https://github.com/Marcel-Assis/homya-app/compare/main...fix/ia-001-compras-sem-preco?expand=1)
-    · [Permissões de…
+    · [Permissões de API](https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens)
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L25 (Operação técnica e publicação do Homya › 1. GitHub e diagnóstico do 403 › Ações do titular no Codex e GitHub)
   origem: Codex (validação executável)
@@ -462,7 +462,7 @@ oportunidades:
     filtros de branches e último build. Em Deployments registre versão e SHA do último deploy em cada ambiente. Em Settings → Domains & Routes, confira qual Worker atende `homya.app`. Em Variables and secrets
     e no ambiente de build, registre apenas nomes e onde estão configurados. Confirme também GitHub → Settings → Applications → Installed GitHub Apps → Cloudflare → Configure, com acesso só ao repositório.
     Compartilhe uma captura redigida ou esses valores não sensíveis. Se conceder leitura em vez da captura, restrinja ao recurso e à conta necessários para consultar configuração e builds. Os arquivos versionados
-    não provam que a conexão ou o deploy automático estejam ativos. [Configuração do…
+    não provam que a conexão ou o deploy automático estejam ativos. [Configuração do Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L31 (Operação técnica e publicação do Homya › 2. Cloudflare, integração e escolha do publicador)
   origem: Codex (validação executável)
@@ -569,7 +569,7 @@ oportunidades:
     as variáveis de build de preview/staging. Para previews nativos, configura Previews Base e os valores de build separadamente. `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_ANON_KEY` ficam embutidas
     no bundle e no painel. Use somente chaves públicas do projeto de teste e valide o destino do bundle antes da publicação. Ajuste redirects do Supabase Auth, Turnstile e OAuth apenas para os domínios
     de teste pretendidos, além de e-mail, push, Sentry e webhooks de teste. Evite que regras genéricas de redirect ou serviço atinjam produção. [Workers Environments](https://developers.cloudflare.com/workers/ci-cd/builds/advanced-setups/)
-    ·…
+    · [Previews](https://developers.cloudflare.com/workers/previews/configuration/)
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L49 (Operação técnica e publicação do Homya › 3. Preview e staging)
   origem: Codex (validação executável)
@@ -626,7 +626,7 @@ oportunidades:
     em PR próprio. Separar testes executados e TODOs no relatório e preservar logs/screenshots de falha como artefatos sem dados privados. Sem `pull_request_target` para executar código do PR com privilégios.
     Impedir que builds de PR leiam o ambiente de produção. Medir tempo real da compilação para ajustar timeout. Provar disparo abrindo um PR de teste e enviando um segundo commit, antes de tornar o check
     obrigatório. Se usar merge queue, incluir `merge_group` e validar o check para esse SHA. Para o job de release, usar concorrência própria e não herdar o cancelamento de CI acima. [Workflow atual](https://github.com/Marcel-Assis/homya-app/blob/35ebd24/.github/workflows/testes.yml)
-    · [Eventos do…
+    · [Eventos do GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request)
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/OPERACAO-CI-CD.md#L76 (Operação técnica e publicação do Homya › 4. GitHub Actions a cada atualização)
   origem: Codex (validação executável)

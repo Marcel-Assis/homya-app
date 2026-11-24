@@ -199,3 +199,24 @@ oportunidades:
   - riscos
   - aceitacao
   - dependencias
+- id: EVO-M-002
+  titulo: 'Luta: modelos de sessão, pausa, tempo efetivo, alertas visuais/sonoros/hápticos, treino parcial e ligação com a sessão esportiva'
+  modulos:
+  - habitos.treino
+  temas:
+  - aprofundar
+  - concorrentes
+  descricao: 'Lacuna listada na tabela de capacidades da luta da auditoria independente (o Homya tem presets de rounds, trabalho e descanso, contador e meta semanal; o timer com a tela bloqueada não foi verificado); faltam modelos, pausa, tempo efetivo por sessão, alertas visuais/sonoros/hápticos, treino parcial e integração com a sessão esportiva. Achada na segunda passada dos trechos "sem proposta" (24/11/2026).'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/03B-saude-sono-medicamentos.md#L29 (Luta)
+  origem: ChatGPT (auditoria independente); registrada à mão na revisão da importação
+  estado: em análise
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida

@@ -169,6 +169,23 @@ for (const d of grupos.decisao) {
     }
 }
 
+/* ---------- revisão dos trechos "sem proposta": cada decisão aponta para algo que existe ---------- */
+{
+  const revP = 'docs/evolution/importacao/revisao-sem-proposta.yaml';
+  if (B.existe(revP)) {
+    const gaps = B.existe('docs/controle/GAPS.md') ? B.lerTexto('docs/controle/GAPS.md') : '';
+    for (const [k, d] of Object.entries(B.lerYaml(revP).trechos || {})) {
+      const onde = `${revP} ${k}`;
+      if (!['coberto', 'nova', 'contexto', 'lacuna', 'pendente'].includes(d.estado)) erro('revisao', onde, `estado desconhecido: ${d.estado}`);
+      for (const i of d.ids || []) if (!todosIds.has(i)) erro('revisao', onde, `ID não existe: ${i}`);
+      if ((d.estado === 'coberto' || d.estado === 'nova') && !(d.ids || []).length) erro('revisao', onde, `${d.estado} sem o ID que cobre`);
+      if (d.estado === 'nova' && !(d.ids || []).some(i => /^EVO-M-\d{3}$/.test(i))) erro('revisao', onde, 'nova sem a oportunidade manual EVO-M-nnn');
+      for (const g of String(d.nota || '').match(/\b[GD]\d+\b/g) || []) if (!new RegExp(`^\\| ${g} \\|`, 'm').test(gaps)) erro('revisao', onde, `lacuna ${g} não está em docs/controle/GAPS.md`);
+      if (d.estado === 'lacuna' && !/\bG\d+\b/.test(d.nota || '')) erro('revisao', onde, 'lacuna sem o número em docs/controle/GAPS.md');
+    }
+  }
+}
+
 /* ---------- lacunas de cobertura: a antiga é dívida aceita (aviso), a nova trava ---------- */
 const lacunas = [];
 const lacuna = (tipo, onde, msg) => lacunas.push({ tipo, onde, msg });

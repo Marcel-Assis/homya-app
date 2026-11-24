@@ -483,7 +483,7 @@ oportunidades:
     e evidência de demanda (uso publicado, reviews, entrevistas; popularidade do app não prova uso de recurso). Classificar equivalência, ausência, incompletude, diferencial, não aplicável e não verificado.
     Priorizar necessidade e frequência, não copiar listas de features. Referências iniciais: finanças (Organizze, Mobills, YNAB, Wallet, Splitwise); tarefas (Todoist, TickTick, Things); treino (Hevy, Strong);
     dieta (FatSecret, MyFitnessPal, Cronometer, Yazio); hábitos (Streaks, Habitify, Finch); corrida (Strava, NRC); compras (Bring!, AnyList, Listonic); casa (Sweepy, Tody, Cozi, FamilyWall); rotina (Structured,
-    Tiimo); notas (Apple Notes, Keep, Notion); estudos (Anki, Forest); saúde (Apple…'
+    Tiimo); notas (Apple Notes, Keep, Notion); estudos (Anki, Forest); saúde (Apple Health, Medisafe, Clue, Sleep Cycle); carro (Drivvo, Fuelio); filmes (Letterboxd, TV Time). Confirmar seleção por pesquisa.'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/MASTER-SPEC.md#L8 (Homya — especificação da auditoria independente › Método e entregáveis)
   origem: ChatGPT (auditoria independente)
@@ -582,6 +582,30 @@ oportunidades:
   a_definir:
   - impacto
   - esforco
+  - aceitacao
+  - dependencias
+  - prioridade_sugerida
+- id: EVO-M-001
+  titulo: 'Sono: episódios, cochilos, qualidade, turno/escala, importação do Saúde e ausência de dado explícita'
+  modulos:
+  - habitos.saude
+  temas:
+  - aprofundar
+  - concorrentes
+  descricao: 'Lacuna listada na tabela de capacidades do sono da auditoria independente (o Homya tem metas, hora de deitar e acordar, dias, dívida, variação e histórico, com janela fixa e estimativa); faltam episódios, cochilos, qualidade subjetiva, turno/escala, importação do Saúde, tendência por meta versionada e ausência de dados explícita. Achada na segunda passada dos trechos "sem proposta" (24/11/2026): a linha não tinha verbo de ação, mas é uma lacuna.'
+  fontes:
+  - audit/operacao-ci-cd:docs/independent-audit/modules/03B-saude-sono-medicamentos.md#L23 (Sono)
+  origem: ChatGPT (auditoria independente); registrada à mão na revisão da importação
+  estado: em análise
+  relacionadas:
+  - EVO-IA-046
+  - EVO-IA-053
+  aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
+  a_definir:
+  - beneficio
+  - impacto
+  - esforco
+  - riscos
   - aceitacao
   - dependencias
   - prioridade_sugerida

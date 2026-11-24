@@ -24,11 +24,13 @@ Precisa dos commits das fontes no clone: git fetch origin <branches de fontes.lo
 import argparse, json, os, re, subprocess, sys, unicodedata, collections, tempfile
 import yaml
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from mesclar import acrescentar, Colisao, Registro, chave, mesclar, fora_do_espaco, ESPACO_IMPORTACAO
+from mesclar import acrescentar, completar_truncado, Colisao, Registro, chave, mesclar, fora_do_espaco, ESPACO_IMPORTACAO
 
 ARGS = argparse.ArgumentParser()
 ARGS.add_argument('--aplicar', action='store_true')
 ARGS.add_argument('--atualizar-fontes', action='store_true')
+ARGS.add_argument('--completar-truncados', action='store_true', help='completa campos cortados com "…" quando o vivo é começo da fonte (só estende)')
+ARGS.add_argument('--revisar-sem-proposta', action='store_true', help='escreve docs/evolution/revisao-sem-proposta.md (segunda passada, critério mais largo)')
 ARGS.add_argument('--criar-registro', action='store_true', help='só na primeira vez: numera como a importação original (por ordem)')
 ARGS = ARGS.parse_args()
 
@@ -317,6 +319,10 @@ def arquivos_citados(texto):
             out.append(a)
     return sorted(set(out))
 
+def inteiro(t):
+    """Texto da fonte sem cortar (só espaços normalizados): proposta, alternativa e aceitação não podem perder o fim."""
+    return re.sub(r'\s+', ' ', t).strip()
+
 def resumo(t, n=220):
     t = re.sub(r'\s+', ' ', t).strip()
     return t if len(t) <= n else t[:n].rsplit(' ', 1)[0] + '…'
@@ -386,6 +392,7 @@ else:
 
 # ---------- oportunidades ----------
 oport = {}
+sem_proposta = []  # trechos "contexto, evidência ou método": a segunda passada procura proposta ou lacuna implícita
 rastro = collections.defaultdict(list)
 contagem_fontes = []
 
@@ -410,16 +417,16 @@ for p in problemas:
         txt = registros_ia.get(i, {}).get('texto', '')
         acc = re.search(r'(Aceita[cç][aã]o[^.]*:?.+?)(?:Esfor[cç]o|$)', txt)
         o = nova('EVO-' + i, titulo=f"Resolver {i}: {resumo(txt.split('—')[-1] if '—' in txt else txt, 120)}", modulos=p['modulos'], temas=temas_de(txt),
-                 problema=i, descricao=resumo(txt, 900), fontes=[f"audit/operacao-ci-cd:{registros_ia.get(i, {}).get('fonte', '')}"], origem='ChatGPT (auditoria independente)')
-        if acc: o['aceitacao'] = resumo(acc.group(1), 500)
+                 problema=i, descricao=inteiro(txt), fontes=[f"audit/operacao-ci-cd:{registros_ia.get(i, {}).get('fonte', '')}"], origem='ChatGPT (auditoria independente)')
+        if acc: o['aceitacao'] = inteiro(acc.group(1))
     else:
         r = registros_f.get(i, {})
         b = r.get('bloco', '')
         o = nova('EVO-' + i, titulo=f"Resolver {i}: {p['resumo']}", modulos=p['modulos'], temas=temas_de(b), problema=i,
-                 descricao=resumo(campo(b, 'Problema') or p['resumo'], 600), fontes=['main:docs/audit/FINDINGS.md'], origem='Claude (auditoria de lançamento)')
+                 descricao=inteiro(campo(b, 'Problema') or p['resumo']), fontes=['main:docs/audit/FINDINGS.md'], origem='Claude (auditoria de lançamento)')
         for k, nome in [('proposta', 'Solução'), ('justificativa', 'Justificativa'), ('riscos', 'Riscos'), ('aceitacao', 'Critério de aceitação'), ('concorrencia', 'Referência competitiva'), ('fundamento', 'Fundamento')]:
             v = campo(b, nome)
-            if v: o[k] = resumo(v, 600)
+            if v: o[k] = inteiro(v)
         im = re.search(r'\*\*Impacto\*\*:\s*([^.]+)\.\s*\*\*Esfor[cç]o\*\*:\s*([^.]+)\.', b)
         if im:
             o['impacto'] = im.group(1).strip(); o['esforco'] = im.group(2).strip()
@@ -462,15 +469,15 @@ for rot, refname, p in fontes:
             pid = re.match(r'^#+\s*(P-\d{2})\s*·?\s*(.*)', tx)
             corpo = tx
             o = nova('EVO-' + pid.group(1), titulo=f"{pid.group(1)} {pid.group(2).strip()}", modulos=modulo_de(corpo), temas=temas_de(corpo),
-                     descricao=resumo(campo(corpo, 'Questionamento') or corpo, 700), fontes=[r], origem='Claude (propostas de consultor, PROPOSTAS.md)')
+                     descricao=inteiro(campo(corpo, 'Questionamento') or corpo), fontes=[r], origem='Claude (propostas de consultor, PROPOSTAS.md)')
             alts = {}
             for k in ['Conservadora', 'Evolutiva', 'Disruptiva']:
                 v = campo(corpo, k)
-                if v: alts[k.lower()] = resumo(v, 500)
+                if v: alts[k.lower()] = inteiro(v)
             if alts: o['alternativas'] = alts
             for k, nm in [('recomendacao', 'Recomendação'), ('contraria', 'Contraria'), ('beneficio', 'Benefícios'), ('riscos', 'Riscos'), ('justificativa', 'Por que reconsiderar'), ('diretriz_atual', 'Diretriz atual')]:
                 v = campo(corpo, nm)
-                if v: o[k] = resumo(v, 500)
+                if v: o[k] = inteiro(v)
             o['estado'] = 'em análise'
             o['nota_estado'] = 'Recomendação de IA: não é decisão. A revisão independente (FINAL-REPORT do ChatGPT) concorda, discorda ou pede teste; ver parecer_independente.'
             destino = 'EVO-' + pid.group(1)
@@ -483,7 +490,7 @@ for rot, refname, p in fontes:
         elif re.match(r'^\|\s*(R\d{1,2})\s*\|', tx) and 'ROADMAP' in nome:
             rid = re.match(r'^\|\s*(R\d{1,2})', tx).group(1)
             cel = [c.strip() for c in tx.strip('|').split('|')]
-            o = nova('EVO-ROAD-' + rid, titulo=f"Pacote {rid} ({cel[1]}): {resumo(cel[2], 100)}", modulos=modulo_de(tx), temas=temas_de(tx), descricao=resumo(' · '.join(cel[1:]), 700),
+            o = nova('EVO-ROAD-' + rid, titulo=f"Pacote {rid} ({cel[1]}): {resumo(cel[2], 100)}", modulos=modulo_de(tx), temas=temas_de(tx), descricao=inteiro(' · '.join(cel[1:])),
                      fontes=[r], origem=autor(rot, p), estado='planejada', motivo_estado='Pacote do roadmap de estabilização proposto pelas auditorias; execução depende de autorização do proprietário.', pacote=rid)
             if len(cel) >= 6: o['aceitacao'] = cel[5]; o['dependencias'] = cel[3]; o['esforco'] = cel[4]
             destino = 'EVO-ROAD-' + rid
@@ -494,7 +501,7 @@ for rot, refname, p in fontes:
             oid = registro.id_para(f'EVO-{sigla}', chave(p, tx, str(ocorr[base])), f'EVO-{sigla}-{{:03d}}')
             cel = [c.strip() for c in tx.strip('|').split('|')] if t['tipo'] == 'tabela' else None
             titulo = resumo(cel[0] if cel else tx, 110)
-            o = nova(oid, titulo=titulo, modulos=modulo_de(tx + ' ' + t['secao']), temas=temas_de(tx + ' ' + t['secao']), descricao=resumo(tx.replace('**', ''), 900), fontes=[r], origem=autor(rot, p), estado='em análise')
+            o = nova(oid, titulo=titulo, modulos=modulo_de(tx + ' ' + t['secao']), temas=temas_de(tx + ' ' + t['secao']), descricao=inteiro(tx.replace('**', '')), fontes=[r], origem=autor(rot, p), estado='em análise')
             cs = concorrentes_de(tx)
             if cs: o['concorrentes'] = cs
             pm = re.findall(PRIO, tx)
@@ -523,6 +530,8 @@ for rot, refname, p in fontes:
             if mp and nome == 'FINAL-REPORT.md' and rot != 'claude':
                 destino = f'EVO-{mp.group(1)} (parecer independente anexado)'
         rastro[p].append((t['linha'], t['tipo'], resumo(tx.replace('|', '¦'), 140), destino))
+        if destino.startswith('sem proposta: contexto'):
+            sem_proposta.append((refname.replace('origin/', ''), p, t['linha'], inteiro(tx)))
         contagem['proposta' if not destino.startswith('sem proposta') else 'sem']+= 1
     contagem_fontes.append((rot, refname, p, len(ts), contagem['proposta'], contagem['sem']))
 
@@ -563,7 +572,7 @@ for arq in ['CLAUDE.md', 'LEIA-ME.md']:
             base = chave(arq, frase)
             ocorr_dec[base] += 1
             did = registro.id_para('DEC', chave(arq, frase, str(ocorr_dec[base])), 'DEC-{:03d}')
-            d = {'id': did, 'quem': m.group(1), 'datas': [m.group(2) + '/2026'], 'fonte': f'main:{arq}#L{ln}', 'texto': resumo(frase, 500),
+            d = {'id': did, 'quem': m.group(1), 'datas': [m.group(2) + '/2026'], 'fonte': f'main:{arq}#L{ln}', 'texto': inteiro(frase),
                  'modulos': modulo_de(frase)[:2], 'estado': 'aprovada pelo proprietário',
                  'revisar_quando': 'Há evidência nova (uso, testes, auditoria) que contradiz o motivo; a revisão é proposta ao proprietário, nunca feita sozinha.'}
             vistos[chv] = d
@@ -609,6 +618,59 @@ if ARGS.criar_registro:
 
 def acrescenta(caminho, chave_lista, itens, cabecalho):
     acrescentar(caminho, chave_lista, itens, cabecalho, dump)
+
+# segunda passada (revisão do Marcel, 24/11): critério mais largo que VERBOS, para achar proposta ou lacuna sem verbo de ação
+IMPLICITO = re.compile(r'\b(deve|devem|deveria|precisa|precisam|falta|faltam|ausente|ausência|lacuna|gap|risco|bloquei|bloqueado|pendente|'
+                       r'melhor seria|ideal|seria bom|sugest|não há|não tem|não existe|sem (teste|prova|evidência|cobertura)|quebra|perde|perda)\b', re.I)
+if ARGS.revisar_sem_proposta:
+    cands = [x for x in sem_proposta if IMPLICITO.search(x[3])]
+    L = ['# Revisão dos trechos "sem proposta" (segunda passada)', '',
+         f'Gerado por `python3 scripts/contexto/importacao/auditorias.py --revisar-sem-proposta` (fontes fixas em [importacao/fontes.lock.yaml](importacao/fontes.lock.yaml)).',
+         f'Dos {len(sem_proposta)} trechos classificados como "contexto, evidência ou método" na primeira passada (por verbo de ação),',
+         f'**{len(cands)}** têm um marcador de proposta ou lacuna implícita (dever, falta, risco, pendente, sem teste…) e precisam de revisão humana.',
+         'Estado de cada um (decidido em docs/evolution/importacao/revisao-sem-proposta.yaml): **nova** (virou oportunidade `EVO-M-nnn`, com a fonte), **coberto** (diga qual ID), **lacuna** (registrada em docs/controle/GAPS.md), **contexto** ou **pendente**.',
+         'Os outros trechos não têm marcador; a classificação deles continua lexical (lacuna D5 em docs/controle/GAPS.md).', '']
+    REV = 'docs/evolution/importacao/revisao-sem-proposta.yaml'
+    rev = yaml.safe_load(open(REV)) if os.path.exists(REV) else {}
+    dec = rev.get('trechos') or {}
+    def estado(chave_):
+        d = dec.get(chave_)
+        if not d: return 'pendente'
+        return d['estado'] + (f": {', '.join(d['ids'])}" if d.get('ids') else '') + (f" ({d['nota']})" if d.get('nota') else '')
+    conta = collections.Counter((dec.get(f'{b_}:{p_}#L{ln}') or {}).get('estado', 'pendente') for b_, p_, ln, _ in cands)
+    sobra = sorted(set(dec) - {f'{b_}:{p_}#L{ln}' for b_, p_, ln, _ in cands})
+    if sobra: raise SystemExit(f'{REV}: decisões para trechos que a segunda passada não marcou: {sobra[:5]}')
+    L += [f"Revisão ({rev.get('quem', '—')}): " + ', '.join(f'{v} {k}' for k, v in sorted(conta.items())) + '.', '']
+    por_fonte = collections.defaultdict(list)
+    for b_, p_, ln, tx in cands: por_fonte[f'{b_}:{p_}'].append((ln, tx))
+    for f_, its in sorted(por_fonte.items()):
+        L += [f'## `{f_}` ({len(its)})', '', '| Linha | Trecho (inteiro) | Estado |', '|---|---|---|']
+        # links da fonte são relativos à fonte: aqui viram texto (senão o docs:check acusa link quebrado)
+        L += [f"| {ln} | {re.sub(r'\]\(([^)]*)\)', r'] (\1)', tx).replace('|', '¦')} | {estado(f'{f_}#L{ln}')} |" for ln, tx in its]
+        L.append('')
+    open('docs/evolution/revisao-sem-proposta.md', 'w').write('\n'.join(L))
+    print(f'revisão sem proposta: {len(cands)} candidatos de {len(sem_proposta)}')
+
+if ARGS.completar_truncados:
+    def regrava(caminho, chave_lista, por_id):
+        t = open(caminho).read()
+        cab_ = ''.join(l for l in t.splitlines(True) if l.startswith('#'))
+        dados = yaml.safe_load(t)
+        mud = []
+        for it in dados[chave_lista]:
+            imp = por_id.get(it['id'])
+            if imp:
+                f = completar_truncado(it, imp)
+                if f: mud.append(f"{it['id']} ({', '.join(f)})")
+        if mud:
+            open(caminho, 'w').write(cab_ + dump(dados))
+        return mud
+    feitos = []
+    imp_op = dict(oport)
+    for f in sorted(os.listdir(PASTA_OP)):
+        if f.endswith('.yaml'): feitos += regrava(os.path.join(PASTA_OP, f), 'oportunidades', imp_op)
+    feitos += regrava('docs/product/catalogos/decisoes.yaml', 'decisoes', {d['id']: d for d in decs})
+    print(f'completados ({len(feitos)}): ' + '; '.join(feitos))
 
 if ARGS.aplicar or ARGS.criar_registro:
     novos = lambda rel, lista: [x for x in lista if x['id'] in set(rel['novos'])]

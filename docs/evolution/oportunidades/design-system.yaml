@@ -138,7 +138,7 @@ oportunidades:
     fechar/voltar alternativos, teclado e gesto. Campo: label visível, ajuda, erro associado, seleção de texto, preenchimento colado, unidade, valor preservado; validar no servidor. Botão: default/pressed/focus/disabled/busy/success/error,
     acessibilidade consistente. Lista: ação primária/ações adicionais distinguíveis, título e status completos, alternativa a swipe/drag. Gráfico: fonte/período, unidade, dados incompletos, alternativa
     textual/tabular, controle por teclado/VoiceOver e alvo sem overlap. Feedback: mensagem específica, duração adequada, ação recuperável, agrupamento; sem exposição de dados sensíveis. Paywall: preço total,
-    trial e elegibilidade, escopo, restore, fechar claro; não…'
+    trial e elegibilidade, escopo, restore, fechar claro; não ocultar dado já criado.'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L40 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Contrato de componentes e estados)
   origem: ChatGPT (auditoria independente)
@@ -325,7 +325,7 @@ oportunidades:
   descricao: 'a régua aprovada (Gus 01/11) é 4 · 8 · 12 · 16 · 24 · 32. **Evidência**: varredura do código. **Consequência**: ritmo vertical irregular entre telas. **Fundamento**: Gestalt (proximidade),
     padrão do projeto. **Referência competitiva**: Ajustes do iPhone (vãos fixos). **Solução**: trocar por 16 ou 24 conforme o papel; regra no lint. **Justificativa**: consistência barata. **Impacto**:
     baixo. **Esforço**: baixo. **Confiança**: alta. **Riscos**: mudança visual pequena (correção de padrão, pode ir direto pelo `CLAUDE.md`). **Prioridade**: P3. **Critério de aceitação**: nenhum espaço
-    fora da…'
+    fora da régua; lint avisa'
   fontes:
   - main:docs/audit/FINDINGS.md
   - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L605 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)

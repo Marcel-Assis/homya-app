@@ -111,7 +111,8 @@ oportunidades:
     destinos duplicados, FAB overlap e foco, não esconder abas temporariamente sem contexto. B evolutiva (protótipo): Hoje + 3 destinos favoritos + Explorar (5 slots estáveis por configuração), catálogo
     por áreas, recentes, busca; personalização explícita, nunca reordenar automaticamente. Se destino inativo, Explorar permite reativar sem apagar dados. C disruptiva (protótipo): Hoje + Planejar + Registrar
     + Evolução + Explorar, ações por intenção e páginas especialistas acessíveis; risco de aprendizagem/descoberta, maior migração. Não trocar menu por moda ou preferência estética; testar A/B/C com tarefas
-    equivalentes e usuários solo/casa/financeiro/estudante/treino. Medir sucesso sem ajuda, tempo, toques,…'
+    equivalentes e usuários solo/casa/financeiro/estudante/treino. Medir sucesso sem ajuda, tempo, toques, retornos errados e confiança; ex. alvo interno ≥90% sucesso em tarefas críticas em rodada de validação
+    (não dado medido). Evitar declarar vencedor sem testes.'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L36 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Arquitetura de navegação — 3 alternativas)
   origem: ChatGPT (auditoria independente)
@@ -477,7 +478,7 @@ oportunidades:
   descricao: 'quebrar a sequência por um dia derruba a motivação (efeito "what the hell"). **Referência competitiva**: Duolingo: o congelamento aumentou 0,38% os ativos diários; 7 dias seguidos = 3,6 vezes
     mais chance de concluir o curso (blog do Duolingo, 31/01/2022). Finch não pune quem falta (relato de usuário na App Store). **Solução**: 1 dia livre por semana, automático, com aviso. **Fundamento**:
     aversão à perda, efeito de progresso dotado. **Impacto**: médio. **Esforço**: médio. **Confiança**: média. **Riscos**: pode virar recurso do Plus; cuidado com padrão escuro de culpa. **Prioridade**:
-    P4.…'
+    P4. **Critério de aceitação**: sequência não zera por um dia, e a pessoa vê por quê. **Arquivo**: `regras/habitos`. **Evidência**: código. **Consequência**: retenção. **Justificativa**: barato e medido'
   fontes:
   - main:docs/audit/FINDINGS.md
   - audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L603 (FINDINGS — índice consolidado, sem perda de rastreabilidade › Registros F — tabela original de resumo)
@@ -493,7 +494,8 @@ oportunidades:
   aceitacao: 'sequência não zera por um dia, e a pessoa vê por quê. **Arquivo**: `regras/habitos`. **Evidência**: código. **Consequência**: retenção. **Justificativa**: barato e medido'
   concorrencia: 'Duolingo: o congelamento aumentou 0,38% os ativos diários; 7 dias seguidos = 3,6 vezes mais chance de concluir o curso (blog do Duolingo, 31/01/2022). Finch não pune quem falta (relato
     de usuário na App Store). **Solução**: 1 dia livre por semana, automático, com aviso. **Fundamento**: aversão à perda, efeito de progresso dotado. **Impacto**: médio. **Esforço**: médio. **Confiança**:
-    média. **Riscos**: pode virar recurso do Plus; cuidado com padrão escuro de culpa. **Prioridade**: P4. **Critério de aceitação**: sequência não zera por um dia, e a pessoa vê por quê. **Arquivo**:…'
+    média. **Riscos**: pode virar recurso do Plus; cuidado com padrão escuro de culpa. **Prioridade**: P4. **Critério de aceitação**: sequência não zera por um dia, e a pessoa vê por quê. **Arquivo**: `regras/habitos`.
+    **Evidência**: código. **Consequência**: retenção. **Justificativa**: barato e medido'
   fundamento: 'aversão à perda, efeito de progresso dotado. **Impacto**: médio. **Esforço**: médio. **Confiança**: média. **Riscos**: pode virar recurso do Plus; cuidado com padrão escuro de culpa. **Prioridade**:
     P4. **Critério de aceitação**: sequência não zera por um dia, e a pessoa vê por quê. **Arquivo**: `regras/habitos`. **Evidência**: código. **Consequência**: retenção. **Justificativa**: barato e medido'
   impacto: médio

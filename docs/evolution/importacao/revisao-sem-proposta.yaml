@@ -1,0 +1,64 @@
+# Decisões da revisão humana (ou de IA, dito em "quem") dos trechos "sem proposta" que a segunda passada marcou.
+# Chave: branch:caminho#Llinha. estado: coberto (já há ID; diga qual) | nova (virou EVO-M-nnn) | contexto (método, legenda, progresso).
+# O relatório docs/evolution/revisao-sem-proposta.md é gerado a partir daqui (auditorias.py --revisar-sem-proposta).
+quem: Claude (thread da documentação), 24/11/2026, lendo cada trecho inteiro na fonte fixa; conferência humana pendente
+trechos:
+  audit/independent-validation:docs/independent-audit/VALIDATION-RUN.md#L68: {estado: coberto, ids: [F-039, F-012, F-023]}
+  audit/operacao-ci-cd:docs/independent-audit/BACKEND-R0-R1.md#L17: {estado: coberto, ids: [EVO-ROAD-R0], nota: divergência de schema; lacuna G2}
+  audit/operacao-ci-cd:docs/independent-audit/BACKEND-R0-R1.md#L22: {estado: coberto, ids: [EVO-ROAD-R0], nota: histórico depois da v165 e proveniência; lacuna G2}
+  audit/operacao-ci-cd:docs/independent-audit/CODEX-HANDOFF.md#L35: {estado: contexto, nota: instrução de processo para o Codex}
+  audit/operacao-ci-cd:docs/independent-audit/CODEX-REVIEW.md#L4: {estado: coberto, ids: [IA-001, IA-019, IA-022, IA-039, IA-049, IA-051, IA-078, IA-079, IA-080, IA-081], nota: resultado de testes dos IDs}
+  audit/operacao-ci-cd:docs/independent-audit/COVERAGE.md#L16: {estado: contexto, nota: legenda de método}
+  audit/operacao-ci-cd:docs/independent-audit/COVERAGE.md#L104: {estado: coberto, ids: [EVO-ROAD-R8], nota: teste no aparelho; lacuna G4}
+  audit/operacao-ci-cd:docs/independent-audit/COVERAGE.md#L135: {estado: coberto, ids: [EVO-ROAD-R8], nota: teste no aparelho; lacuna G4}
+  audit/operacao-ci-cd:docs/independent-audit/COVERAGE.md#L142: {estado: coberto, ids: [EVO-ROAD-R8], nota: compra real nas lojas; lacuna G4}
+  audit/operacao-ci-cd:docs/independent-audit/COVERAGE.md#L185: {estado: contexto, nota: regra de certificação da auditoria}
+  audit/operacao-ci-cd:docs/independent-audit/FINDINGS.md#L610: {estado: contexto, nota: critério para fechar cada ID}
+  audit/operacao-ci-cd:docs/independent-audit/MASTER-SPEC.md#L17: {estado: contexto, nota: limite do ambiente da auditoria}
+  audit/operacao-ci-cd:docs/independent-audit/PRE-LAUNCH.md#L17: {estado: coberto, ids: [IA-001, IA-002, IA-003, IA-005, IA-020, IA-035, IA-050, IA-061, IA-077, IA-098]}
+  audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md#L30: {estado: contexto, nota: registro de progresso}
+  audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md#L36: {estado: contexto, nota: registro de progresso}
+  audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md#L44: {estado: contexto, nota: registro de progresso (IA-023 a IA-030 catalogados)}
+  audit/operacao-ci-cd:docs/independent-audit/PROGRESS.md#L92: {estado: coberto, ids: [IA-078, IA-079, IA-080, IA-081, IA-039, IA-098]}
+  audit/operacao-ci-cd:docs/independent-audit/integrations/05A-integracoes-arquitetura-sync.md#L20: {estado: coberto, ids: [IA-080]}
+  audit/operacao-ci-cd:docs/independent-audit/modules/01-compras-dieta-dinheiro.md#L10: {estado: contexto, nota: legenda}
+  audit/operacao-ci-cd:docs/independent-audit/modules/01B-cobertura-integridade.md#L30: {estado: contexto, nota: evidência de teste existente; o achado está nos IA do 01B}
+  audit/operacao-ci-cd:docs/independent-audit/modules/02B-hoje-rotina-casa.md#L10: {estado: contexto, nota: o que foi rastreado nas notificações}
+  audit/operacao-ci-cd:docs/independent-audit/modules/03B-saude-sono-medicamentos.md#L19: {estado: contexto, nota: legenda}
+  audit/operacao-ci-cd:docs/independent-audit/modules/03B-saude-sono-medicamentos.md#L23: {estado: nova, ids: [EVO-M-001]}
+  audit/operacao-ci-cd:docs/independent-audit/modules/03B-saude-sono-medicamentos.md#L29: {estado: nova, ids: [EVO-M-002]}
+  audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md#L7: {estado: contexto, nota: lote de leitura; a meta ampla pendente não foi verificada}
+  audit/operacao-ci-cd:docs/independent-audit/modules/04A-veiculos-filmes-notas-metas-ajustes.md#L8: {estado: contexto, nota: lote de leitura}
+  main:docs/audit/BENCHMARK.md#L24: {estado: coberto, ids: [F-040], nota: rede de proteção da sequência}
+  main:docs/audit/BENCHMARK.md#L66: {estado: coberto, ids: [F-040]}
+  main:docs/audit/BENCHMARK.md#L67: {estado: coberto, ids: [F-040]}
+  main:docs/audit/BENCHMARK.md#L68: {estado: coberto, ids: [F-040]}
+  main:docs/audit/COVERAGE.md#L21: {estado: contexto, nota: legenda}
+  main:docs/audit/COVERAGE.md#L46: {estado: coberto, ids: [EVO-ROAD-R8], nota: '#146 sem teste no aparelho; lacuna G4'}
+  main:docs/audit/COVERAGE.md#L59: {estado: lacuna, nota: conexão lenta só no código; registrada como G8 em docs/controle/GAPS.md}
+  main:docs/audit/COVERAGE.md#L72: {estado: coberto, ids: [F-010], nota: texto ampliado; gestos e teclado no aparelho, lacuna G4}
+  main:docs/audit/COVERAGE.md#L170: {estado: coberto, ids: [EVO-ROAD-R8], nota: lacuna G4}
+  main:docs/audit/COVERAGE.md#L201: {estado: coberto, ids: [EVO-ROAD-R8], nota: lacuna G4}
+  main:docs/audit/COVERAGE.md#L208: {estado: coberto, ids: [EVO-ROAD-R8], nota: lacuna G4}
+  main:docs/audit/DESIGN-SYSTEM.md#L15: {estado: contexto, nota: avaliado como bom; a exceção é justificada no próprio trecho}
+  main:docs/audit/DESIGN-SYSTEM.md#L48: {estado: coberto, ids: [EVO-ROAD-R8], nota: leitor de tela real; lacuna G4}
+  main:docs/audit/FINAL-REPORT.md#L10: {estado: coberto, ids: [F-001, F-002, F-003]}
+  main:docs/audit/FINAL-REPORT.md#L26: {estado: coberto, ids: [F-012]}
+  main:docs/audit/FINAL-REPORT.md#L31: {estado: coberto, ids: [F-008]}
+  main:docs/audit/FINAL-REPORT.md#L46: {estado: coberto, ids: [F-001, F-006]}
+  main:docs/audit/FINAL-REPORT.md#L48: {estado: coberto, ids: [F-007, F-008]}
+  main:docs/audit/FINDINGS.md#L9: {estado: contexto, nota: legenda}
+  main:docs/audit/FINDINGS.md#L584: {estado: contexto, nota: ponto forte (M-001), não proposta}
+  main:docs/audit/FINDINGS.md#L590: {estado: contexto, nota: ponto forte (M-007), não proposta}
+  main:docs/audit/INVENTORY.md#L250: {estado: coberto, ids: [EVO-ROAD-R8], nota: Google no TestFlight; lacuna G4}
+  main:docs/audit/PRE-LAUNCH.md#L43: {estado: coberto, ids: [F-013, F-014, F-015, F-016, F-017, F-018, F-019, F-020, F-021, F-022, F-023, F-024, F-025, F-026, F-027, F-028]}
+  main:docs/audit/PRE-LAUNCH.md#L51: {estado: coberto, ids: [EVO-ROAD-R8], nota: lacuna G4}
+  main:docs/audit/PROGRESS.md#L28: {estado: coberto, ids: [EVO-ROAD-R8], nota: lacuna G4}
+  main:docs/audit/PROGRESS.md#L40: {estado: contexto, nota: evidência (PDF)}
+  main:docs/audit/ROADMAP.md#L7: {estado: coberto, ids: [F-001, F-039]}
+  main:docs/audit/ROADMAP.md#L22: {estado: coberto, ids: [F-017, F-018, F-019, F-021, F-022, F-025, F-028]}
+  main:docs/audit/USER-JOURNEYS.md#L3: {estado: contexto, nota: método}
+  main:docs/audit/USER-JOURNEYS.md#L68: {estado: coberto, ids: [EVO-ROAD-R8], nota: push no Android; lacuna G5}
+  main:docs/audit/USER-JOURNEYS.md#L69: {estado: coberto, ids: [F-009]}
+  main:docs/audit/USER-JOURNEYS.md#L70: {estado: coberto, ids: [F-040]}
+  main:docs/audit/USER-JOURNEYS.md#L73: {estado: coberto, ids: [F-007]}

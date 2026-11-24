@@ -49,7 +49,8 @@ oportunidades:
     estoque opcional → planejar compra com preço datado → efetuar compra por item/total/nota → vincular conta e bolso sem duplicação → reconciliar fatura/transferência → resumo previsto x realizado, histórico
     nutricional preservado. Mostrar dados particulares apenas a titular; permitir exportação e controle de compartilhamento. Prioridades: antes da loja corrigir integridade e privacidade (IA-009/012/015/016–020/022
     conforme validação), não atrasar por paridade total; primeiras versões: diário livre, receitas/favoritos e cópia, revisão de lista, importação/exportação, contas e conciliação; posterior: estoque avançado,
-    cenários, Open Finance. Plus: análises e automações avançadas após primeira…'
+    cenários, Open Finance. Plus: análises e automações avançadas após primeira experiência de valor, não cobrar para corrigir dados ou exercer direitos de privacidade. Testar retenção por ação significativa,
+    tempo de registro, integração e taxa de conciliação, não apenas abertura do app.'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/modules/01B-cobertura-integridade.md#L37 (Lote 1B — páginas profundas, integridade e benchmark de fluxos › Jornada integrada de substituição de planilhas)
   origem: ChatGPT (auditoria independente)
@@ -392,7 +393,12 @@ oportunidades:
     ; FamilyWall mensal R$19,90 e anual R$129,90 https://apps.apple.com/br/app/familywall-organizador-familia/id496889629 ; Hevy mensal R$12,90 https://apps.apple.com/br/app/hevy-gym-treino-de-academia/id1458862350
     ; Todoist Pro Legacy mensal R$24,90 (SKU legado, não preço de entrada atual) https://apps.apple.com/br/app/todoist-to-do-list-calend%C3%A1rio/id585829637?mt=12 . Valores listados, não compra verificada;
     bundles, promoções e tiers podem divergir. Não usar soma de assinaturas como economia garantida. RevenueCat State of Subscription Apps 2026 https://www.revenuecat.com/state-of-subscription-apps : medianas
-    D35 download→pagante 2,1% freemium e 10,7%…'
+    D35 download→pagante 2,1% freemium e 10,7% hard paywall; retenção anual próxima, não causal, mistura categorias/regiões e seleção de apps. Não confundir com trial→paid nem prever Homya. Freemium recomendado
+    pela colaboração e aquisição orgânica; comparar receita e retenção de coorte, não só conversão. Trial 7d vs 14d a testar depois, elegibilidade/termos reais. Apple https://developer.apple.com/app-store/subscriptions/
+    (preço total, renovação e intro), https://www.revenuecat.com/docs/subscription-guidance/subscription-offers e https://www.revenuecat.com/docs/subscription-guidance/subscription-offers/ios-subscription-offers
+    (eligibilidade), https://developer.apple.com/app-store/review/guidelines/ (transparência e valor contínuo). Apple Small Business https://developer.apple.com/app-store/small-business-program/ 15% em
+    condições aplicáveis; verificar termos efetivos Brasil, impostos e adesão; sem assumir taxa. https://developer.apple.com/br/support/payment-options-on-the-app-store-in-brazil/ (condições regionais/alternativas;
+    não sugerir migração de billing nesta fase).'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md#L34 (Lote 5C — Posicionamento, ativação, retenção e monetização › Benchmarks públicos verificados
     24/11/2026)

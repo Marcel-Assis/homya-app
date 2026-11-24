@@ -51,7 +51,7 @@ oportunidades:
     Free/Plus, troca de conta/casa, tema, Dynamic Type, leitor de tela e teclado. N/A justificado por item; registrar evidência, viewport, plataforma, duração/ações e status. Priorizar jornadas: instalar→primeira
     ação; recuperar senha; convidar e revogar; compra→despesa; dieta→compras; treino→rotina; pagar conta→undo; nota privada→tarefa; registrar medicamento; cancelar/restore Plus; exportar/excluir conta.
     Capturar topo e fim de cada página, abrir cada formulário e estado, não apenas screenshot acima da dobra. Testar iOS real/simulador com VoiceOver, Dynamic Type máximo, Bold Text, Reduce Motion, Increase
-    Contrast, Voice Control, teclado e safe areas; web teclado, zoom/reflow, foco não encoberto,…'
+    Contrast, Voice Control, teclado e safe areas; web teclado, zoom/reflow, foco não encoberto, contraste; Android posterior sem ignorar riscos compartilhados. Sem execução nesta etapa.'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/ux-ui/05B-ux-design-system-acessibilidade.md#L42 (Lote 5B — UX/UI, design system, acessibilidade e navegação › Matriz de validação a executar)
   origem: ChatGPT (auditoria independente)

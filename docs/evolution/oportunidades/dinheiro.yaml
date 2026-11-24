@@ -294,7 +294,10 @@ oportunidades:
     e preços ASC não verificados. Flags desativam travas, web liberada para todos por decisão anterior. Manter preço inicial como hipótese após corrigir experiência e confirmar loja; não aumentar só por
     quantidade de módulos. Free proposto: registros e histórico básico legível de todos módulos, integração essencial, exportação básica, colaboração, privacidade, segurança e lembretes essenciais. Experimento
     limites: 10 hábitos ativos (ou mais após avaliação de dados), 10 tarefas recorrentes e 10 contas recorrentes, 100 tarefas abertas, 200 gastos/mês, 3 listas extras; não estabelecer cotas definitivas
-    sem métricas de custo e não bloquear histórico. Priorizar remoção de restrição de leitura do próprio…'
+    sem métricas de custo e não bloquear histórico. Priorizar remoção de restrição de leitura do próprio histórico e preservar registros após downgrade. Plus: relatórios avançados, comparações/simulações,
+    templates e automações opt-in, planejamento multiárea e personalização avançada; só comercializar o que existe e funciona. Plano Casa opcional futuro (hipótese R$19,90–24,90/mês por até 2–4 membros,
+    R$149,90–199,90/ano a testar) comparado com Plus individual. Entitlements explícitos por conta/casa, titular/admin, convidados e privacidade; não confundir com Apple Family Sharing nem pressupor compatibilidade.
+    Não implementar novos tiers agora; verificar demanda e unit economics. Evitar plano vitalício antes de entender custos recorrentes.'
   fontes:
   - audit/operacao-ci-cd:docs/independent-audit/monetization/05C-posicionamento-retencao-monetizacao.md#L31 (Lote 5C — Posicionamento, ativação, retenção e monetização › Plano Free/Plus)
   origem: ChatGPT (auditoria independente)

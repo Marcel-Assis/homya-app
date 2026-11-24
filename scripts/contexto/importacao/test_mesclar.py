@@ -11,7 +11,7 @@ import unittest
 import yaml
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from mesclar import Colisao, Registro, acrescentar, chave, fora_do_espaco, mesclar  # noqa: E402
+from mesclar import Colisao, Registro, acrescentar, chave, completar_truncado, fora_do_espaco, mesclar  # noqa: E402
 
 
 def importar(registro, trechos, fonte='F.md'):
@@ -110,6 +110,21 @@ class TestMesclar(unittest.TestCase):
 
     def test_id_fora_dos_espacos(self):
         self.assertEqual(fora_do_espaco('problemas', ['IA-001', 'PRB-002', 'BUG-1']), ['BUG-1'])
+
+
+class TestCompletar(unittest.TestCase):
+    def test_completa_o_corte_e_preserva_alternativa(self):
+        vivo = {'id': 'EVO-F-001', 'descricao': 'Trocar a lista quando…', 'alternativas': {'conservadora': 'Manter e…'}, 'estado': 'aprovada'}
+        imp = {'id': 'EVO-F-001', 'descricao': 'Trocar a lista quando a compra fecha, com desfazer.', 'alternativas': {'conservadora': 'Manter e avisar.'}, 'estado': 'em análise'}
+        self.assertEqual(sorted(completar_truncado(vivo, imp)), ['alternativas.conservadora', 'descricao'])
+        self.assertEqual(vivo['descricao'], imp['descricao'])
+        self.assertEqual(vivo['alternativas']['conservadora'], 'Manter e avisar.')
+        self.assertEqual(vivo['estado'], 'aprovada')
+
+    def test_nao_mexe_no_que_foi_editado(self):
+        vivo = {'id': 'X', 'descricao': 'Texto reescrito à mão…'}
+        self.assertEqual(completar_truncado(vivo, {'id': 'X', 'descricao': 'Texto da fonte, outro começo.'}), [])
+        self.assertEqual(vivo['descricao'], 'Texto reescrito à mão…')
 
 
 class TestArquivo(unittest.TestCase):

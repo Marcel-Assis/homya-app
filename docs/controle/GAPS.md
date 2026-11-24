@@ -12,6 +12,7 @@ O que ficou de fora, incompleto ou bloqueado, com o motivo e o que resolve. Nada
 | G5 | Android da loja sem `google-services.json` (push nativo) | memória do projeto | Gus/Marcel | — |
 | G6 | Água e notificações sem nenhum teste que importe o código | [testes-reconhecimento.md](../product/testes-reconhecimento.md) | thread de funcionalidade | — |
 | G7 | 56 exports sem uso (ex.: `FormTarefaDaMeta`, `useDegradeDoMais`) | [diagnóstico](../product/arquitetura/diagnostico.md) | thread de limpeza (fora do escopo: não remover código agora) | — |
+| G8 | **Conexão lenta** só verificada lendo o código (`esperaDaFila`: espera crescente entre tentativas); a auditoria marcou "Bloqueado" e nenhum teste simula rede lenta | `main:docs/audit/COVERAGE.md#L59` (achado na revisão dos trechos sem proposta, [revisao-sem-proposta.md](../evolution/revisao-sem-proposta.md)) | thread de testes (rede lenta simulada na web; no aparelho junto com G4) | R8 |
 
 ## Da documentação (deste trabalho)
 | # | Lacuna | Por quê | Como fechar |
