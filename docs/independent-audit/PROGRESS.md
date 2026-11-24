@@ -53,3 +53,7 @@ Auditoria anterior reportou 67 rotas, 93 janelas, 53 rotas completas web, 37 jan
 ## Checkpoint — lote 3A (2026-11-24)
 - Publicado [03A — Hábitos, Treino, Corrida, Estudos e Leitura](modules/03A-habitos-treino-corrida-estudos-leitura.md): IA-039 a IA-047, 9 novos registros, total 47 IDs (problemas, riscos, extensões e hipóteses). Biblioteca descarta livros, atualização por dia sem identidade, corrida com tempo parcial, sessões, vínculo por título, carga inválida, kcal parcial, sono estimado e limite ativo. Benchmark oficial de Hevy, Strong, Strava, Habitify, Streaks, Forest, Anki, StoryGraph, Medisafe, Apple Health e Vertex42. Sem execução, sem alteração funcional, cobertura parcial.
 - Próximo lote 3B: saúde, sono, água, peso, ciclo, humor, jejum, respiração, luta, parar de e remédios, privacidade/alertas, estados profundos e estudo/leitura. Inventário global e testes nativos continuam pendentes.
+
+
+## Checkpoint — lote 3B (2026-11-24)
+- Publicado [03B — Saúde, Sono e Medicamentos](modules/03B-saude-sono-medicamentos.md): IA-048 a IA-057, 10 novos registros, total 57 IDs (não bugs distintos). Privacidade IA-050 P0 condicional, jejum/medicamentos/humor/sono/ciclo P1, demais P2. Benchmark Apple Saúde, Medisafe, Sleep Cycle, WaterMinder, Clue, Daylio, Mindfulness, Boxing Timer, quitSTART. Sem execução, sem alterações funcionais, cobertura parcial. Próximo 4A: carro, filmes, notas, metas e configurações; gamificação/personalização transversal depois. Inventário global, testes, validação clínica de conteúdo e RLS pendentes.
