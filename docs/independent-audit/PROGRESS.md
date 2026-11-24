@@ -28,3 +28,9 @@ Data: 2026-11-24. Base app: 35ebd247863ca21dfb2acd26e37479aede6a43ea. Inspeção
 - Android separado; não trava submissão iOS por si só.
 ## Cobertura / checkpoint
 Auditoria anterior reportou 67 rotas, 93 janelas, 53 rotas completas web, 37 janelas completas web, 67 itens parciais, 3 bloqueados e zero teste nativo. Referência: docs/audit/COVERAGE.md na branch claude/project-thread-jxnte6. Estes números NÃO são cobertura independente. Denominador independente pendente de reconciliação da árvore; não atribuir percentual. Neste lote: revisão estática de autenticação, exclusão, compras (um componente), configuração de lojas, anúncios e IAP. Nenhum teste executado. Próximo lote: inventário reconciliado, matrizes por estado e benchmark compras/dieta/dinheiro. Pendentes: ambiente executável e acesso à release candidate (não requer produção).
+
+
+## Checkpoint — lote 1A (2026-11-24)
+- Publicado: [Compras, Dieta e Dinheiro](modules/01-compras-dieta-dinheiro.md), matriz de capacidades, IA-009 a IA-015, contratos de integração, hipóteses free/Plus e fontes oficiais (3 referências por categoria, Excel).
+- IA-009, IA-012 e IA-015 exigem correção/validação antes do lançamento; IA-010/011/014 exigem dados e rotulagem confiáveis; IA-013 refina semântica de custo. Total registrado: 15 IDs independentes, incluindo extensões de achados anteriores; não contar como bugs todos os riscos e hipóteses.
+- Lote 1A parcial: código de rotas e regras selecionadas, sem teste visual/funcional, sem validação iOS, sem uso de concorrentes ou dados de uso por feature. Denominador independente global ainda pendente; sem percentual. Próximo: fechar inventário e cobertura dos três módulos com rotas profundas/janelas, testes sintéticos de integração e benchmarking de fluxos/planilhas, antes de declarar conclusão. Depois lote 2 (Tarefas, Projetos, Agenda, Rotina, Casa).
