@@ -1,0 +1,30 @@
+# Lote 0 — diagnóstico inicial e gates iOS
+Data: 2026-11-24. Base app: 35ebd247863ca21dfb2acd26e37479aede6a43ea. Inspeção estática; não houve build, execução, alteração de app ou consulta a dados de produção. Backend legado consultado na main de casa-em-dia, implantação real não verificada.
+## Evidências e achados
+| ID | Prioridade | Situação | Evidência e ação/aceitação |
+|---|---|---|---|
+| IA-001 | P0 | Confirmado no código; F-001 | src/components/compras/Item.tsx: grupo renderiza quando lojas.length OU dados.idas.length e acessa lojas[0].suf. Testar com/sem histórico e sem/com preço; manter possibilidade de anotar preço e fallback, não apenas ocultar grupo. |
+| IA-002 | P0 | Confirmada lacuna estática; F-002 | src/dados/entrar.ts: resetPasswordForEmail aponta à raiz; src/dados/sessao.tsx não distingue PASSWORD_RECOVERY; public/.well-known/apple-app-site-association só convite. Teste e-mail, link expirado/reusado, abertura em iOS/web, senha nova, novo login; não assumir que link funcionou sem teste. |
+| IA-003 | P0 condicional | Confirmada inconsistência documental; F-003 | lojas/ficha.md anuncia ausência de SDK e Anotar, embora app.json e src/dados/anuncios.ts incluam AdMob e SDK_DE_ANUNCIOS=true. Ficha real/flags não verificados. Comparar build exato com metadados, política, IAP, screenshots e App Privacy. |
+| IA-004 | P1 | Confirmado texto; F-007 | src/dados/regras/planos.ts promete aviso 2 dias antes, cancelamento web, trial universal; validar elegibilidade real de intro offer e preço da StoreKit, retirar promessas sem prova. Testar usuário elegível e não elegível. |
+| IA-005 | P0 se ausência confirmada | Novo: risco de revogação Sign in with Apple | src/dados/entrar.ts usa identityToken; src/dados/conta.ts invoca account; implementação localizada em casa-em-dia/supabase/functions/account/index.ts exclui Supabase Auth sem chamada Apple /auth/revoke no arquivo. Não prova ausência no backend implantado; verificar versão e fluxo server-side, revogar tokens de acordo com Apple TN3194; teste de exclusão/reentrada com Apple em conta dedicada. |
+| IA-006 | P1 | Novo: exclusão parcial possível | Mesmo endpoint sai de cada casa sequencialmente, retorna 500 após falha, e não verifica explicitamente errors na consulta de membros e nas duas deleções auxiliares. Se falha intermediária, pode alterar algumas casas sem concluir conta. Testar falhas injetadas/idempotência, último responsável, dados pessoais e compartilhados; não executar em produção. |
+| IA-007 | P1 (P0 se não conforme) | Novo: privacidade dos SDKs / publicidade | src/components/AnuncioNativo.tsx usa requestNonPersonalizedAdsOnly e keywords; regras/anuncios.ts inclui saúde/bem-estar e finanças conforme rota, não conteúdo individual. Não é prova de tracking ou infração. Conferir tráfego/configuração e política; excluir anúncios de telas sensíveis como precaução, validar ATT se houver tracking, privacy manifests e required reason APIs no arquivo final. |
+| IA-008 | P1 | Novo: mensagem de compra pode ser falsa em erro ambíguo | src/dados/loja.ts captura erro não cancelado com 'Nada foi cobrado'; falha de rede após autorização ou compra pendente não garante isso. Validar estados pending, erro, restauração, reconciliação de entitlement e troca de conta. Não prometer ausência de cobrança sem confirmação. |
+## Fontes
+- https://github.com/Marcel-Assis/homya-app/tree/35ebd247863ca21dfb2acd26e37479aede6a43ea
+- https://github.com/Marcel-Assis/casa-em-dia/blob/main/supabase/functions/account/index.ts
+- https://developer.apple.com/app-store/review/guidelines/ (2.1, 2.3, 3.1.2, 4.8, 5.1.1, 5.1.2, 5.1.3)
+- https://developer.apple.com/documentation/technotes/tn3194-handling-account-deletions-and-revoking-tokens-for-sign-in-with-apple
+- https://developer.apple.com/support/third-party-SDK-requirements/
+- https://developer.apple.com/app-store/app-privacy-details/
+- https://developer.apple.com/app-store/user-privacy-and-data-use/
+- https://developer.apple.com/help/app-review/before-submitting-for-review/complete-review/
+## Gate pré-submissão
+- Validar release candidate iOS em TestFlight, não só Expo web. Conta teste autorizada; autenticação Apple/Google/email, reset, reentrada, convite multiusuário, exclusão inclusive Sign in with Apple, isolamento de casas, troca de conta, offline e fila, teclado/VoiceOver/Dynamic Type.
+- StoreKit/RevenueCat sandbox: oferta/eligibilidade real, compra, pending, cancelar, restore, expirar, troca de conta, entitlement backend e web. Sem prometer benefício não implementado.
+- Conferir App Privacy, política, suporte, privacidade saúde/finanças, exclusão/retencão, manifesto e SDKs no build. Se anúncios não forem necessários, considerar lançamento sem SDK; flag desligada não comprova ausência de coleta.
+- Conta demo com dados sintéticos, acesso a todos os fluxos para revisão, nota de IAP, links funcionais e QR de exemplo se necessário.
+- Android separado; não trava submissão iOS por si só.
+## Cobertura / checkpoint
+Auditoria anterior reportou 67 rotas, 93 janelas, 53 rotas completas web, 37 janelas completas web, 67 itens parciais, 3 bloqueados e zero teste nativo. Referência: docs/audit/COVERAGE.md na branch claude/project-thread-jxnte6. Estes números NÃO são cobertura independente. Denominador independente pendente de reconciliação da árvore; não atribuir percentual. Neste lote: revisão estática de autenticação, exclusão, compras (um componente), configuração de lojas, anúncios e IAP. Nenhum teste executado. Próximo lote: inventário reconciliado, matrizes por estado e benchmark compras/dieta/dinheiro. Pendentes: ambiente executável e acesso à release candidate (não requer produção).
