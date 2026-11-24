@@ -17,9 +17,9 @@ problemas:
   - compras
   validacao_codex: Reproduzido em componente · P0
   validacao_evidencia: V07 lançou TypeError em Jest e Chromium em [Item.tsx L166]; controle sem histórico passou. Não atribui incidência a produção.
-  estado_na_main: corrigido-fora-da-main
-  nota: 'Corrigido e testado na branch fix/ia-001-compras-sem-preco (commit b62ad8a, 2 arquivos); sem PR aberto e sem merge: na main o defeito continua.'
-  verificado_em: 35ebd24
+  estado_na_main: corrigido
+  nota: 'Corrigido pela correção do Codex (b62ad8a, lojas[0]?.suf) levada à main pelo PR da branch claude/project-thread-mpce63 (24/11). Regressão em __tests__/item-compras.test.tsx: sem a correção, 2 dos 4 casos quebram com o mesmo TypeError. Alcance maior que o descrito: precoPorLoja devolve [] com preço em menos de 2 mercados, então quebrava também o item com preço num mercado só.'
+  verificado_em: b5bf1eb
   oportunidade: EVO-F-001
   equivale_a: IA-001
 - id: F-002
@@ -808,9 +808,9 @@ problemas:
   - compras
   validacao_codex: Reproduzido em componente · P0
   validacao_evidencia: V07 lançou TypeError em Jest e Chromium em [Item.tsx L166]; controle sem histórico passou. Não atribui incidência a produção.
-  estado_na_main: corrigido-fora-da-main
-  nota: 'Corrigido e testado na branch fix/ia-001-compras-sem-preco (commit b62ad8a, 2 arquivos); sem PR aberto e sem merge: na main o defeito continua.'
-  verificado_em: 35ebd24
+  estado_na_main: corrigido
+  nota: 'Corrigido pela correção do Codex (b62ad8a, lojas[0]?.suf) levada à main pelo PR da branch claude/project-thread-mpce63 (24/11). Regressão em __tests__/item-compras.test.tsx: sem a correção, 2 dos 4 casos quebram com o mesmo TypeError. Alcance maior que o descrito: precoPorLoja devolve [] com preço em menos de 2 mercados, então quebrava também o item com preço num mercado só.'
+  verificado_em: b5bf1eb
   oportunidade: EVO-IA-001
 - id: IA-002
   origem: ChatGPT (auditoria independente)

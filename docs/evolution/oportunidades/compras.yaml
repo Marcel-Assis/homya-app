@@ -588,7 +588,7 @@ oportunidades:
   relacionadas:
   - EVO-IA-001
   estado: em implementação
-  motivo_estado: Correção pronta na branch fix/ia-001-compras-sem-preco, sem PR e sem merge.
+  motivo_estado: Correção do Codex levada à main no PR da branch claude/project-thread-mpce63 (24/11), com teste de regressão; aguarda revisão independente e merge.
   arquivos:
   - src/components/compras/Item.tsx
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
@@ -782,7 +782,7 @@ oportunidades:
   prioridade_sugerida: P0
   frente: T05
   estado: em implementação
-  motivo_estado: Correção pronta na branch fix/ia-001-compras-sem-preco, sem PR e sem merge.
+  motivo_estado: Correção do Codex levada à main no PR da branch claude/project-thread-mpce63 (24/11), com teste de regressão; aguarda revisão independente e merge.
   arquivos:
   - src/components/compras/Item.tsx
   aprovacao: nenhuma (sugestão de IA; só o proprietário aprova)
