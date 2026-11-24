@@ -1,0 +1,11 @@
+Base Chromium (bundle da auditoria em 35ebd24):
+{"case":"V07 IA-001 F-001","route":"/compras","syntheticItem":"Detergente","dialogOpen":false,"exception":true}
+
+Correção Chromium (bundle exportado local em b62ad8a):
+{"case":"V07 IA-001 F-001","route":"/compras","syntheticItem":"Detergente","dialogOpen":true,"exception":false}
+{"case":"V07 IA-001 F-001","child":"Anotar preço","opened":true}
+
+Jest:
+PASS __tests__/item-compras.test.tsx
+Test Suites: 112 passed, 112 total
+Tests:       1 todo, 940 passed, 941 total
