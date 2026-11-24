@@ -38,3 +38,8 @@ Auditoria anterior reportou 67 rotas, 93 janelas, 53 rotas completas web, 37 jan
 
 ## Checkpoint — lote 1B (2026-11-24)
 - Publicado [01B — cobertura e integridade](modules/01B-cobertura-integridade.md). IA-016 a IA-022: 7 novos registros (IA-018 extensão de IA-014, IA-022 hipótese; IA-020 gate condicional de privacidade). Total 22 IDs, não 22 bugs distintos. Três reproduções sintéticas de lógica isolada, sem execução do app. Revisados wrappers Compras, nota, barcode, listas, estoque, conta, bolso, objetivo, divisão, FormDieta e regras selecionadas. Benchmark de fluxos AnyList, fatsecret, YNAB e Vertex42, reviews qualitativas não representativas. Pendências explícitas em 01B; cobertura independente continua parcial. Próximo: obter manifesto de árvore e testes isolados (Codex/ambiente executável), continuar lote 2 documental sem marcar lote 1 concluído.
+
+
+## Checkpoint — lote 2A (2026-11-24)
+- Publicado [02A — Tarefas, Projetos, Agenda, Rotina e Casa](modules/02A-tarefas-projetos-agenda-rotina-casa.md): IA-023 a IA-030, 8 registros adicionais, total 30 IDs (não 30 bugs distintos). Cobertura estática parcial, benchmark de oito apps e modelos Vertex42. IA-023/024/026/029 P1; demais P2, com validação de escopo pendente.
+- Próxima passagem 2B: aprofundar Hoje, turnos/rotina/links, cômodos, mural, convites, perfis, faxina, gamificação e formulários; manter pendências dos lotes 0/1. Sem execução, sem alterações funcionais, sem percentual global.
