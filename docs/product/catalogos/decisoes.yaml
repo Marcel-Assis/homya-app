@@ -876,3 +876,13 @@ decisoes:
   - sync
   estado: aprovada pelo proprietário
   revisar_quando: Antes do primeiro `supabase db push` ou `migration repair` em produção (mexe no histórico, que o Gus pediu para não alterar), ou se o Supabase Branching passar a valer o custo.
+- id: DEC-M-002
+  quem: Gus
+  datas:
+  - 24/11/2026
+  fonte: PR #231 (R1), cartão de decisão na thread do projeto
+  texto: 'Compartilhar preços das notas (F-022): o app pergunta uma vez, na primeira nota fiscal, se a pessoa quer compartilhar os preços (anônimos, só aparecem com 2 casas ou mais), em vez de vir ligado sem perguntar. Tela nova: prints antes, aplica com o ok do layout.'
+  modulos:
+  - compras
+  estado: aprovada pelo proprietário
+  revisar_quando: Quando a tela da pergunta for desenhada (prints), ou se a comparação de preços da região ficar sem dados.
