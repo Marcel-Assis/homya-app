@@ -1,0 +1,24 @@
+name: Curadoria
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'docs/product/curadoria/**'
+      - 'scripts/contexto/curadoria/**'
+      - '.github/workflows/curadoria.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: curadoria-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  curadoria:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Autotestes do validador (Python padrão)
+        run: python3 scripts/contexto/curadoria/validar.py --autoteste
+      - name: Acervo, inventário, referências e evidências
+        run: python3 scripts/contexto/curadoria/validar.py
