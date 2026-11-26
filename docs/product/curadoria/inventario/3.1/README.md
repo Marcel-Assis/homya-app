@@ -1,0 +1,48 @@
+# Inventário mestre — 3.1.2: índice de fontes
+
+**Checkpoint 26/11/2026 | Estado: indexação documental concluída; relações semânticas parciais; não deduplicado nem aprovado.**
+
+Retomada de [DOC-47](../../acervo/v0.11/parte-11.md#L1117-L1759). Esta camada não é um segundo catálogo técnico nem backlog. Catálogos oficiais continuam em [módulos](../../../catalogos/modulos.yaml), [integrações](../../../catalogos/integracoes.yaml), [oportunidades](../../../../evolution/oportunidades/) e [auditoria](../../../../audit/FINDINGS.md).
+
+Fontes oficiais reabertas em main: módulos blob cd939ded5a2c1159ca97825c1e6ee3160fd925ed, **38 IDs** (DOC-47 dizia 37, mas listava 27 + 11); integrações blob b063966a2786e5558323c0e0cfe38908ad23fffd, 43 IDs; FINDINGS blob a337c7f7009ba8e48031d521021271c2250ec596, 44 cabeçalhos F; ROADMAP blob 6fb29ee0499d8e40d89421617411d548c6f31fc5. A divergência 37/38 é correção de contagem, não novo domínio. Estados de código, produção, validação e execução não revalidados nesta rodada.
+
+## Cobertura
+
+| Lote | Tema | Originais | Reconstruídos | Frentes originais | Frentes contextuais | Relações VE/RPR mapeadas |
+|---|---|---:|---:|---:|---:|---:|
+| [01](lote-01-propostas.csv) | Dieta, Compras e Dinheiro | 139 | 0 | 18 | 0 | 0 |
+| [02](lote-02-propostas.csv) | Tarefas, Projetos, Agenda e Rotina | 209 | 0 | 22 | 0 | 0 |
+| [03](lote-03-propostas.csv) | Hábitos, Saúde e Bem-estar | 326 | 0 | 28 | 0 | 0 |
+| [04](lote-04-propostas.csv) | Musculação, Corrida e Luta | 218 | 0 | 24 | 0 | 0 |
+| [05](lote-05-propostas.csv) | Estudos, Leitura e Concentração | 244 | 0 | 26 | 0 | 0 |
+| [06](lote-06-propostas.csv) | Casa, Moradores e Manutenção | 240 | 0 | 32 | 0 | 0 |
+| [07](lote-07-propostas.csv) | Veículos | 96 | 0 | 0 | 20 | 96 |
+| [08](lote-08-propostas.csv) | Entretenimento | 156 | 0 | 24 | 0 | 0 |
+| [09](lote-09-propostas.csv) | Anotações, Listas e Captura | 254 | 0 | 36 | 0 | 0 |
+| [10](lote-10-propostas.csv) | Personalização e experiência global | 320 | 0 | 40 | 0 | 0 |
+| [11](lote-11-propostas.csv) | Gamificação e retenção | 328 | 0 | 36 | 0 | 0 |
+| [12](lote-12-propostas.csv) | Monetização e crescimento | 400 | 72 | 48 | 0 | 72 |
+| Total | | 2930 | 72 | 334 | 20 | 168 |
+
+[Frentes — 354 linhas](frentes.csv) · [Manifesto das fontes e blobs](manifesto.json) · [Variante Patrimônio — 82 registros fora da contagem](variantes-patrimonio.csv).
+
+A seleção nominal contém 2.930 propostas originais e 72 RPR novos (não os 72 PR históricos perdidos); 334 frentes originais e 20 EV de reconstrução contextual revisada. Os 82 PM de DOC-22 não entram na contagem nominal do lote 6, que usa PA de DOC-23, conforme acervo. Não presumir equivalência entre variantes: comparar semântica. Exportações alternativas DOC-50/52/53/55/56 permanecem no acervo sem duplicação na contagem. Não há recuperação literal da seção final de Veículos ou da etapa 3.1.2 histórica. Nenhum novo ID de funcionalidade oficial foi criado.
+
+## Esquema de registros de fonte
+
+- Chave composta Lxx:DOC-xx:ID original; para complementos L12:R12.4:RPRxx e L07:REV07:EVxx. Não usar ID curto isolado: PM, PC, PA, PR e F podem colidir. A chave de fonte não é ID de requisito consolidado.
+- Título, ação e prioridade vêm da linha de fonte; aparar espaços de tabela e separadores é normalização de extração, não reescrita. Caminho desde a raiz, linha 1-based e SHA do blob permitem conferir a fonte imutável; a transcrição integral permanece no acervo. Campo vazio significa não informado/não atribuído, nunca prioridade zero. Ações ausentes em tabelas de três colunas permanecem vazias. GP47/GP48: coluna prioridade contém "Melhorar", sem prioridade numérica; preservada no campo bruto, não convertida em prioridade ou ação. ON05 e PL70: prioridade condicional literal.
+- Origem distingue original, reconstrução analítica, reconstrução contextual revisada e variante fora da contagem. Indicadores conta_original/conta_complemento distinguem contagens; variante vale 0 nos dois.
+- Domínios candidatos são agrupamento preliminar de documento/lote; não constituem proprietário final nem implicam existência de Jogos, Patrimônio ou listas estruturadas como módulos oficiais. Para frentes de lote 1/2, modulos_texto_original conserva texto explícito da tabela.
+- Frente primária preenchida somente quando existe mapeamento no complemento publicado: VE→EV no lote 07 (96) e RPR→CE no 12.4 (72). Demais 2.834 propostas nominais têm campo vazio; relações não foram inferidas por semelhança textual. As 168 relações provisórias passaram na conferência de existência dos IDs de frente no mesmo lote, não em revisão semântica global.
+- As 16 fundações FT01–FT16 permanecem em DOC-47: recorrências, disponibilidade, metas, temporizadores, modelos, notificações, permissões, sincronização/desfazer, automações, análises, captura, pesquisa, benefícios, eventos elegíveis, instrumentação, portabilidade. Preservar como candidatas; não inferir arquitetura física.
+
+## Próxima camada — requisitos mestres
+
+Após rastreabilidade e deduplicação, criar IDs mestres estáveis, título, descrição, fontes relacionadas (lista de chaves acima), domínio responsável/beneficiados, classificação e decisão com justificativa, estado técnico e evidência (documentado/localizado/estático/reproduzido/validado/não verificado/conflitante), prioridade original e consolidada separadas, dependências, aceitação, escopo comercial, risco, esforço, estado de execução, última verificação e responsável pela decisão. Não preencher desconhecidos por padrão; usar nulo/a definir. Relações são muitos-para-muitos: uma proposta pode gerar requisitos distintos; um requisito pode consolidar várias fontes. Reutilizar IDs oficiais I, IA, F e EVO; não sobrescrever documentação ou código existente.
+
+## Validação e checkpoint
+
+Foram extraídas linhas por documento, prefixo e sequência esperada, excluindo tabelas de referência que repetem IDs sem representar novas propostas. Releitura no GitHub dos 14 CSVs confirmou 3.002 registros na seleção nominal (2.930 originais + 72 novos), 354 frentes, 82 registros alternativos separados, unicidade das chaves, largura das linhas, referências de fonte e existência das 168 relações cadastradas. Não equivale a 3.002 requisitos únicos, aprovação, implementação ou validação da aplicação. Não houve testes de aplicativo ou nova inspeção de produção.
+
+A primeira auditoria histórica (106 IA + 44 F) e o catálogo EVO continuam fontes relacionadas; inventário de evidências e relacionamento individual ainda pendentes. **Próximo checkpoint 3.1.3:** completar relações proposta→frente nos demais lotes, cruzar inventário com IA/F/EVO e catálogos, explicitar conflitos e cobertura antes de 3.2 (deduplicação). Conservar as fontes. Não aprovar funcionalidades nem retomar design nesta etapa.
