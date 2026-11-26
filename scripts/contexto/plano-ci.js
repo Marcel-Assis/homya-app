@@ -10,6 +10,19 @@ const BANCO = /^(supabase\/|scripts\/banco\/|src\/dados\/banco\.tipos\.ts$|\.git
 const CODIGO = /^(src|__tests__)\/.*\.(tsx?|jsx?)$/;
 const CRITICO = /^(src\/(dados|auth|tema|components\/ui)\/|src\/app\/.*_layout\.|__tests__\/apoio\/|src\/.*(?:auth|sessao|sincron|permiss|recorr|assinatura|entitlement|revenuecat|notifica|fila|cache|privacidade)[^/]*\.(tsx?|jsx?)$)/i;
 const DOC_VIVA = /^(docs\/|scripts\/contexto\/|(?:AGENTS|CLAUDE|HOMYA|LEIA-ME|README)\.md$)/;
+/* Complementos conservadores de contratos conhecidos. Só ampliam a seleção; não substituem
+   as dependências descobertas pelo Jest nem a regressão final. Referência: docs/product/testes/fora-do-jest.md. */
+const GRUPOS = [
+  { id:'organizacao', caminho:/^src\/(?:components\/(?:tarefas|hoje|rotina|projetos|habitos|agenda)\/|app\/(?:\([^/]+\)\/)?(?:tarefas|hoje|rotina|projeto|projetos|habito|habitos|agenda)(?:\/|\.))/i, suites:['tarefas','hoje','amanha','agenda-habito','projetos','dia-escolhido','ligacoes.tsx'] },
+  { id:'compras-financas', caminho:/^src\/(?:components\/(?:compras|dinheiro)\/|app\/(?:\([^/]+\)\/)?(?:compras|dinheiro|carro|conta)(?:\/|\.))/i, suites:['compras','compras-registrar','bolsos','dinheiro','dinheiro-gasto','paginas-dinheiro','dieta-compra','ligacoes.tsx','hoje'] },
+  { id:'casa-pedidos', caminho:/^src\/(?:components\/(?:casa|pedidos|gamificacao)\/|app\/(?:\([^/]+\)\/)?(?:casa|pedidos)(?:\/|\.))/i, suites:['pedidos','casa','pontos-pwa','morador','ligacoes.tsx','hoje'] }
+];
+function complementos(arquivos) {
+  const grupos=GRUPOS.filter(g=>arquivos.some(a=>g.caminho.test(a)));
+  const testes=[...new Set(grupos.flatMap(g=>g.suites.map(s=>'__tests__/'+(s.endsWith('.tsx')?s.replace(/\.tsx$/,'.test.tsx'):s+'.test.ts'))))].sort();
+  return { grupos:grupos.map(g=>g.id), testes };
+}
+
 function classificar(arquivos, { pronto = false, tudo = false, incerto = false } = {}) {
   const itens = [...new Map(arquivos.map(a => [a.path, a])).values()];
   const nomes = itens.map(a => a.path);
@@ -24,7 +37,7 @@ function classificar(arquivos, { pronto = false, tudo = false, incerto = false }
   else if (soDocs) { modo = 'documental'; motivo = 'somente documentação'; }
   else if (pronto || criticos.length) { modo = 'completo'; motivo = pronto ? 'PR funcional pronto: regressão no SHA atual' : 'arquivo crítico, removido ou não classificado'; }
   else { modo = 'seletivo'; motivo = 'código localizado: dependências do Jest e fallback'; }
-  return { modo, motivo, arquivos: nomes, criticos: criticos.map(a => a.path), banco, docs, curadoria, codigo: nomes.filter(p => CODIGO.test(p)) };
+  return { modo, motivo, arquivos: nomes, criticos: criticos.map(a => a.path), banco, docs, curadoria, codigo: nomes.filter(p => CODIGO.test(p)), complementos: modo === 'seletivo' ? complementos(nomes) : { grupos: [], testes: [] } };
 }
 function git(args) {
   const r = spawnSync('git', args, { cwd: RAIZ, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
@@ -51,4 +64,4 @@ if (require.main === module) {
   catch (e) { plano = classificar([], { incerto: true }); plano.motivo += ': ' + e.message; plano.banco = true; }
   console.log(JSON.stringify(plano, null, args.includes('--compacto') ? 0 : 2));
 }
-module.exports = { classificar, parseDiff, coletar };
+module.exports = { classificar, parseDiff, coletar, complementos };
