@@ -29,8 +29,8 @@
 - Ícones só do Lucide (`Icone`), traço 2. Toque com pelo menos 44 px. Campo com letra de 17 px. Erro de campo embaixo do campo, nunca em aviso.
 - Layout ou navegação novos: prints antes, e aplica só com o ok do Marcel ou do Gus. Cada tela passa pelas 10 heurísticas de Nielsen.
 - **Produção** (banco, dados, infraestrutura) e **publicação nas lojas**: só com o ok do Gus. Merge na `main` publica a web (homya.app): só com o CI verde e, se mudou a tela, com o layout aprovado.
-- PR em rascunho primeiro; ao marcar como pronto, o CI (`Testes`) roda uma vez. Merge pelo método "merge".
-- Antes de enviar: `npm run verificar` (tipos, lint e testes do que mudou, docs:check; `-- --tudo` para tudo). O lint (`eslint.config.mjs`) liga só as regras que acham bug (sonarjs e os hooks do React); as de estilo e as de alarme falso ficam desligadas, com o motivo ao lado. Regra nova desligada: diga por quê ali.
+- PR em rascunho primeiro. O CI `Testes` seleciona por impacto no rascunho, dispensa app em documentação pura e roda regressão completa em cada SHA de PR funcional pronto. Merge pelo método "merge".
+- Antes de enviar: `npm run ci:plan` se precisar entender a seleção, depois `npm run verificar` (seleção automática; `-- --tudo` para regressão). Consulte [Testes por impacto](docs/product/testes-por-impacto.md) para comandos, catálogo de casos, critérios e fallback. Não tratar seleção vazia ou ausência de ligação como cobertura. O lint (`eslint.config.mjs`) liga só as regras que acham bug (sonarjs e os hooks do React); as de estilo e as de alarme falso ficam desligadas, com o motivo ao lado. Regra nova desligada: diga por quê ali.
 
 ## Papéis
 Claude implementa. ChatGPT faz estratégia e revisão independente (achados em `docs/product/catalogos/problemas.yaml`, propostas em `docs/evolution/`).
@@ -39,7 +39,7 @@ O GitHub é a fonte compartilhada. O Gus decide; o Marcel também aprova layout 
 ## Economia de tokens (o limite do plano das IAs é o custo real)
 Cada chamada ao modelo relê o contexto inteiro: o que mais gasta é o **número de chamadas × o tamanho do contexto**, não a saída de um comando ([economia-de-tokens.md](docs/product/economia-de-tokens.md)).
 - Agrupe numa resposta as chamadas independentes; não releia um arquivo só para confirmar a edição (a ferramenta já confirma).
-- Verificar = **`npm run verificar`** (tipos, lint e testes do que mudou e o docs:check, uma linha por passo). Não substitui o CI `Testes` no SHA final antes do merge.
+- Verificar = **`npm run verificar`**, guiado pelo plano de impacto, com relatório compacto. Use `npm run test:catalog -- <termo>` ou `npm run test:module -- <ID>` para investigação direcionada. Não substitui os workflows aplicáveis no SHA final antes do merge.
 - Região já conhecida: `npm run context -- <id> --compacto` (arquivo:linha) ou `rg -n` direto, e leia o intervalo; o `context` completo é para o que ainda não se conhece.
   Leia o arquivo inteiro quando o símbolo é o arquivo ou a mudança exige; não releia o que ainda está no contexto.
 - Saída longa (log, JSON, teste): filtre na própria chamada (`| tail -20`, `--json` + resumo). Duas falhas seguidas no mesmo ponto: leia a causa antes de tentar de novo.
