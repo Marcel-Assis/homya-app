@@ -22,14 +22,14 @@
 | 8 | Causas indiretas com evidência | `--profundidade 2` (chamadores, citações por texto), `grep -rn` pela mensagem; banco: [banco.md](banco.md) |
 | 9 | Testes afetados | bloco de testes do `impact` (diretos e indiretos) |
 | 10 | Implementar o autorizado | regras do AGENTS.md; nada de produção, banco ou loja sem o ok do Gus |
-| 11 | Testes direcionados e regressões | `npm run verificar` (tipos, lint e testes do que mudou, docs:check, numa chamada); a suíte toda roda no CI |
+| 11 | Testes direcionados e regressões | `npm run verificar` (plano automático, tipos/lint/Jest quando aplicáveis, docs:check); consultar [testes por impacto](testes-por-impacto.md) e ampliar se o risco exceder a seleção; regressão completa no SHA final funcional |
 | 12 | Atualizar a documentação | [manutencao.md](manutencao.md): catálogo no mesmo PR, `npm run docs:gerar`, `npm run docs:check` |
 
 ## Gastar poucos tokens no fluxo inteiro
 O custo real é o número de chamadas × o contexto relido em cada uma ([economia-de-tokens.md](economia-de-tokens.md), medido).
 Junte as chamadas independentes numa resposta, não releia o que já está no contexto, use o modo compacto ou `rg -n` quando a região já é conhecida,
 filtre saídas longas na própria chamada, verifique com um `npm run verificar` no fim de cada rodada de mudanças e, depois de duas falhas no mesmo ponto,
-leia a causa antes de tentar de novo. Nada disso proíbe ler um arquivo inteiro ou usar subagente quando a tarefa pede; o CI `Testes` no SHA final continua obrigatório.
+leia a causa antes de tentar de novo. Nada disso proíbe ler um arquivo inteiro ou usar subagente quando a tarefa pede; os workflows aplicáveis no SHA final continuam obrigatórios.
 
 ## Antes de abrir um arquivo grande
 Busque por símbolo, referência, mensagem de erro, caminho ou intervalo de linhas. Os maiores (`banco.tipos.ts` 4,4 mil linhas, `dinheiro/Janelas.tsx` 1,6 mil, `eu/Registrar.tsx` 1,5 mil, `regras/compras.ts` 1,2 mil) quase nunca precisam ser lidos inteiros.
