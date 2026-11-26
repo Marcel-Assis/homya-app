@@ -77,6 +77,10 @@ jobs:
       - name: Documentação viva (catálogos apontam para arquivo, símbolo e ID que existem; docs/product/manutencao.md)
         run: npm run docs:check
       - run: npx jest --ci
+      - name: Conferir catálogo de testes
+        run: |
+          node scripts/contexto/catalogo-testes.js > /tmp/catalogo-testes.json
+          node -e 'const c=require("/tmp/catalogo-testes.json"); if(!c.totalSuites || !c.suites.some(s=>s.casos.length) || !c.suites.some(s=>s.modulos.length)) process.exit(1); console.log(c.totalSuites, "suítes catalogadas")'
       - name: Compilação web (confere que o app monta)
         run: npx expo export --platform web --output-dir dist
         env:
