@@ -7,7 +7,7 @@ Palavras que levam aqui: entrar, login, senha, esqueci a senha, apple, google, c
 ## Notas (escritas à mão)
 
 <!-- manual -->
-_Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das regras, o que costuma dar errado, o que a pessoa espera._
+- L2: o portão de recuperação deve receber PASSWORD_RECOVERY ou redirectType recovery confirmado pelo SDK; o marcador da URL sozinho não autoriza a troca. Testar e-mail real em ambiente de teste, links vencidos/reutilizados, mesmo navegador e aparelho, allowlist e cancelamento. Não declarar F-002/IA-002 resolvido antes da validação ponta a ponta.
 <!-- /manual -->
 
 ## Funcionalidades (1)
@@ -16,7 +16,7 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 
 | ID | Nome | Onde | Estado | Plano / plataforma |
 |---|---|---|---|---|
-| `auth` | Entrar (e-mail e senha, Google, Apple, captcha) | — | parcial ("Esqueci a senha" não tem tela de nova senha (F-002, confirmado em parte pelo Codex). Goo…) | todos |
+| `auth` | Entrar (e-mail e senha, Google, Apple, captcha) | — | parcial (Recuperação implementada em candidato; e-mail, allowlist, PKCE e aparelhos reais pendente…) | todos |
 
 ### Regras
 
@@ -25,17 +25,19 @@ Estado das regras das 1 funcionalidades: 1 parcial (critérios em [cobertura-sem
 - Erro de login vira frase da pessoa (sem internet, muitas tentativas) e sugere criar conta ou entrar conforme o erro. (`auth`; evidência: `src/dados/entrar.ts#entrarComSenha`)
 - Com a confirmação de e-mail ligada, cadastro sem identidade quer dizer que o e-mail já existe e manda para Entrar. (`auth`; evidência: `src/dados/entrar.ts#entrarComSenha`)
 - Sair é só deste aparelho (signOut local). (`auth`; evidência: `src/dados/sessao.tsx#SessaoProvider`)
+- A sessão de recuperação abre formulário de nova senha em vez das áreas autenticadas; valida confirmação e identidade antes de atualizar. (`auth`; evidência: `src/dados/entrar.ts#salvarSenhaRecuperada`)
 - Google e Apple no app instalado dependem de clientes e build novos (memória do projeto; não verificado no aparelho). (`auth`; sem evidência)
 
-## Código (7 arquivos, 722 linhas)
+## Código (8 arquivos, 866 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/app/entrar.tsx` | 295 | Entrar com o cadastro de hoje (o mesmo do homya.app): | Entrar |
-| `src/dados/sessao.tsx` | 161 | Sessão: | SessaoProvider, useSessao |
-| `src/dados/entrar.ts` | 138 | Entrar, criar cadastro, esqueci a senha, Apple e Google, com as mensagens de erro em uma frase que diz o que … | JA_ENTROU, traduzirErro, entrarComSenha, esqueciSenha, appleNoAparelho, entrarComApple, entrarComGoogle, sairDoGoogle |
+| `src/dados/sessao.tsx` | 217 | Sessão: | SessaoProvider, useSessao |
+| `src/dados/entrar.ts` | 172 | Entrar, criar cadastro, esqueci a senha, Apple e Google, com as mensagens de erro em uma frase que diz o que … | JA_ENTROU, traduzirErro, entrarComSenha, linkDeRecuperacao, esqueciSenha, erroDaNovaSenha, salvarSenhaRecuperada, appleNoAparelho, entrarComApple, entrarComGoo… |
+| `src/components/RecuperarSenha.tsx` | 54 | Fluxo funcional de recuperação; o portão não monta as áreas autenticadas. | RecuperarSenha |
 | `src/components/Captcha.web.tsx` | 42 | Captcha na versão web: | chaveCaptcha, Captcha |
 | `src/components/Captcha.tsx` | 37 | Captcha das telas de entrar (Cloudflare Turnstile, o mesmo do PWA). | chaveCaptcha, Captcha |
 | `src/app/casas.tsx` | 32 | Com mais de uma casa e nenhuma escolhida neste aparelho, a pessoa escolhe. | Casas |
