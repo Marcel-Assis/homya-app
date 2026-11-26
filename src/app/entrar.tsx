@@ -113,7 +113,7 @@ export default function Entrar() {
     setEnviando('');
     novoCaptcha();
     if (r.erro) setErro({ geral: r.erro });
-    else setAviso('Enviamos um link para criar uma senha nova. Abra o e-mail e volte para entrar.');
+    else setAviso('Se houver um cadastro com esse e-mail, você receberá um link. Abra no mesmo aparelho e navegador para criar uma nova senha.');
   };
 
   const umToque = async (qual: 'apple' | 'google') => {

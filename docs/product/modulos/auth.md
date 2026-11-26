@@ -7,7 +7,7 @@ Palavras que levam aqui: entrar, login, senha, esqueci a senha, apple, google, c
 ## Notas (escritas à mão)
 
 <!-- manual -->
-_Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das regras, o que costuma dar errado, o que a pessoa espera._
+- L2: o portão de recuperação deve receber PASSWORD_RECOVERY ou redirectType recovery confirmado pelo SDK; o marcador da URL sozinho não autoriza a troca. Testar e-mail real em ambiente de teste, links vencidos/reutilizados, mesmo navegador e aparelho, allowlist e cancelamento. Não declarar F-002/IA-002 resolvido antes da validação ponta a ponta.
 <!-- /manual -->
 
 ## Funcionalidades (1)

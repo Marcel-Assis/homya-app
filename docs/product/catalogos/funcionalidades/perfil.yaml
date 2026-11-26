@@ -189,7 +189,7 @@ funcionalidades:
     nome: Entrar (e-mail e senha, Google, Apple, captcha)
     aliases: [login, cadastro, esqueci a senha, sign in]
     arquivos: ["src/app/entrar.tsx"]
-    simbolos: ["src/app/entrar.tsx#Entrar", src/dados/entrar.ts#entrarComSenha, src/dados/entrar.ts#entrarComGoogle, src/dados/entrar.ts#entrarComApple, src/dados/entrar.ts#esqueciSenha, src/components/Captcha.tsx#Captcha, src/dados/sessao.tsx#SessaoProvider]
+    simbolos: ["src/app/entrar.tsx#Entrar", src/dados/entrar.ts#entrarComSenha, src/dados/entrar.ts#entrarComGoogle, src/dados/entrar.ts#entrarComApple, src/dados/entrar.ts#esqueciSenha, src/dados/entrar.ts#salvarSenhaRecuperada, src/components/RecuperarSenha.tsx#RecuperarSenha, src/components/Captcha.tsx#Captcha, src/dados/sessao.tsx#SessaoProvider]
     problemas: [F-002, IA-002]
     regras:
     - regra: Erro de login vira frase da pessoa (sem internet, muitas tentativas) e sugere criar conta ou entrar conforme o erro.
@@ -198,10 +198,12 @@ funcionalidades:
       evidencia: src/dados/entrar.ts#entrarComSenha
     - regra: Sair é só deste aparelho (signOut local).
       evidencia: src/dados/sessao.tsx#SessaoProvider
+    - regra: A sessão de recuperação abre formulário de nova senha em vez das áreas autenticadas; valida confirmação e identidade antes de atualizar.
+      evidencia: src/dados/entrar.ts#salvarSenhaRecuperada
     - Google e Apple no app instalado dependem de clientes e build novos (memória do projeto; não verificado no aparelho).
     regras_estado: parcial
     estado: parcial
-    validacao: '"Esqueci a senha" não tem tela de nova senha (F-002, confirmado em parte pelo Codex). Google no TestFlight pendente.'
+    validacao: Recuperação implementada em candidato; e-mail, allowlist, PKCE e aparelhos reais pendentes. Google no TestFlight pendente.
 
   - id: busca
     modulo: busca
