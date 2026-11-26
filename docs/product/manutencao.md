@@ -52,7 +52,7 @@ cobertura fraca, não é justificativa) e **sem classificação**.
   e aparecem como um aviso contado (`--detalhar` lista). A lista só diminui: pagou uma dívida, rode `npm run docs:check -- --gravar-divida`.
 - **Avisos:** caminho citado em texto que não existe, índice salvo velho, ciclos, dívida aceita, dívida já paga que ainda está na lista.
 - **No CI:** o workflow Documentação roda a cada envio ao PR (docs:check, `docs:gerar --conferir`, testes das ferramentas e da importação);
-  a suíte do app continua uma vez, quando o PR sai do rascunho. Os testes negativos (rota nova, símbolo e membro inexistentes,
+  a suíte do app segue a [estratégia de testes por impacto](testes-por-impacto.md): documentação pura dispensa a aplicação; PR funcional pronto exige regressão completa em cada SHA. Os testes negativos (rota nova, símbolo e membro inexistentes,
   relação e fonte quebradas, ID fora do espaço) estão em `__tests__/contexto.test.ts`.
 - **Revisão humana:** se a descrição e as regras ainda dizem a verdade, se a integração está completa, se o estado está certo.
 

@@ -88,7 +88,13 @@
     "banco:testar": "npx -y supabase@2.58.5 test db",
     "banco:tipos": "node scripts/banco/tipos.js",
     "banco:zerar": "npx -y supabase@2.58.5 db reset",
-    "banco:parar": "npx -y supabase@2.58.5 stop --no-backup"
+    "banco:parar": "npx -y supabase@2.58.5 stop --no-backup",
+    "ci:plan": "node scripts/contexto/plano-ci.js",
+    "test:catalog": "node scripts/contexto/catalogo-testes.js",
+    "test:module": "node scripts/contexto/catalogo-testes.js --executar --modulo",
+    "test:full": "jest --ci",
+    "test:docs": "npm run docs:check && node scripts/contexto/gerar-docs.js --conferir && jest --ci __tests__/contexto.test.ts",
+    "test:ci": "node --test scripts/contexto/testar-plano-ci.js"
   },
   "private": true,
   "jest": {
