@@ -71,7 +71,7 @@ function Item({
     let r = rep;
     if (outro) {
       const n = parseInt(outro, 10);
-      if (!(n >= 1 && n <= 365)) return setPg('repetir'), setErro({ dias: 'Escreva de 1 a 365 dias.' }), false;
+      if (!(1 <= n && n <= 365)) return setPg('repetir'), setErro({ dias: 'Escreva de 1 a 365 dias.' }), false;
       r = n;
     }
     const q = livre ? m.qtd.trim() : textoDaMedida(m), patch: { title?: string; quantity?: string | null } = {};
