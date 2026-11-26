@@ -10,9 +10,10 @@ Complemento ao [protocolo de testes por impacto](../testes-por-impacto.md). O ca
 | 02 | [Casa, reconhecimento, benefícios e pedidos](02-casa-gamificacao-comercial.md) | 16 | 95 | Asserções lidas |
 | 03 | [Organização, planejamento e Hoje](03-organizacao-planejamento-hoje.md) | 9 | 111 | Asserções lidas |
 | 04 | [Compras, Dinheiro e Bolsos](04-compras-dinheiro-bolsos.md) | 11 | 168 | Asserções lidas |
-| Demais | Pendente (por risco e módulo) | 68 | — | Não revisado |
+| 05 | [Hábitos, saúde, captura e contratos transversais](05-habitos-saude-captura.md) | 27 | 154 | Asserções lidas |
+| Demais | Pendente (por risco e módulo) | 41 | — | Não revisado |
 
-Base 0d76b77: 116 suítes descobertas e 986 casos executáveis/reportados pelo Jest (985 aprovados e 1 TODO). 460 casos descritos nos quatro lotes; os 526 restantes são diferença nominal da base, incluindo TODO, não contagem estática de declarações. O denominador muda quando a suíte evoluir. Não duplicar suites em vários lotes; registrar integrações por referência. pgTAP, web, importação Python e testes node do classificador são trilhas distintas, fora do denominador Jest.
+Base 0d76b77: 116 suítes descobertas e 986 casos executáveis/reportados pelo Jest (985 aprovados e 1 TODO). 614 casos descritos nos cinco lotes; os 372 restantes são diferença nominal da base, incluindo TODO, não contagem estática de declarações. O denominador muda quando a suíte evoluir. Não duplicar suites em vários lotes; registrar integrações por referência. pgTAP, web, importação Python e testes node do classificador são trilhas distintas, fora do denominador Jest.
 
 ## Provas de roteamento do CI (26/11/2026)
 
@@ -39,6 +40,10 @@ Prova #236 altera apenas teste de data inválida, não fonte do app. Redução d
 - `compras.test.ts`: 44 declarações reais versus 50 no índice; investigar função auxiliar local it que pode ser confundida com teste. `dinheiro-pwa.test.ts` 36 casos, `dinheiro-gasto.test.ts` 31 e `paginas-dinheiro.test.ts` 12 pela expansão; não usar contagem de declarações para medir cobertura executada.
 - Preço visto, último preço pago, estimativa, obrigação e pagamento efetivo são estados distintos. Alterar compra/gasto exige considerar bolsos, totais, plano, extrato, Hoje e dieta quando afetados; consentimento `share_prices` requer precos-perguntar e banco aplicável. Ausência de cotação não significa obrigação zero; conciliação manual não é integração bancária.
 - `paginas-dinheiro.test.ts`: há caso que pode retornar sem asserções se a fixture perder categorias; candidato a fortalecer no refinamento. Vínculos de gasto por atributos e IDs determinísticos de nota não provam idempotência concorrente.
+
+- `leitura.test.ts` é sincronização (partes, eco e revisões), `estante.test.ts` é leitura de livros, `revisao.test.ts` é revisão financeira, `pausa.test.ts` é pausa doméstica e `passo.test.ts` é onboarding. Selecionar pelo contrato real, não pelo nome.
+- `habitos-pwa.test.ts`: 22 casos expandidos (11 progresso, 10 desempenho, um perfil); `cor-do-habito.test.ts`: 4 incluindo claro/escuro. A fixture clínica/financeira ou o teste de contraste não constitui orientação médica, regra comercial nova ou certificação de acessibilidade.
+- Captura de texto e integração hábitos/tarefas são regras candidatas em memória; mudança no contrato deve cobrir destinos, confirmação, privacidade, limites, fila e banco quando aplicável. `remedios.test.ts` protege agenda e dose digitada, não prescrição, administração ou entrega real de alarmes.
 
 ## Regras para continuar
 
