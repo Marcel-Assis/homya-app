@@ -27,12 +27,13 @@ jobs:
       - name: Documentos gerados em dia (docs:gerar não mudaria nada)
         run: node scripts/contexto/gerar-docs.js --conferir
       - name: Diagnóstico reproduzível de índices e documentos desatualizados
-        if: failure()
+        if: always() && !cancelled()
         run: |
           npm run index
           npm run docs:gerar
           git diff --stat
           git diff -- docs/index docs/product/modulos docs/controle/COVERAGE.json
+          git restore -- docs/index docs/product/modulos docs/controle/COVERAGE.json
       - name: Ferramentas de contexto (busca, impacto, docs:check negativo)
         run: npx jest --ci __tests__/contexto.test.ts
       - name: Importação não destrutiva (IDs estáveis, nada do catálogo vivo apagado)
