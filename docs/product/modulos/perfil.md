@@ -54,7 +54,7 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 nao-verificado (critér
 | `I31` | perfil → transversal | existente | Baixar meus dados (meusDados) no Seu perfil; a importação do PWA foi pela função importar-pwa. |
 | `I43` | tarefas → perfil | existente | tarefaFeita conta as conclusões e, pelas regras de avaliar.ts, pede a janela de estrelas do sistema. |
 
-## Código (24 arquivos, 2680 linhas)
+## Código (24 arquivos, 2690 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -76,10 +76,10 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/exportar.ts` | 49 | Baixar meus dados (exportData do PWA, portabilidade da LGPD): | meusDados |
 | `src/dados/chavesDoAdmin.ts` | 41 | As chaves do admin (só ehAdminDeTeste, em regras/anuncios.ts), guardadas no aparelho e lidas por todas as tel… | testeDoAdminLigado, useTesteDeAnuncios, useLiberarTudo |
 | `src/components/Avatar.tsx` | 36 | A pessoa: | Avatar |
+| `src/dados/conta.ts` | 28 | Excluir cadastro exige confirmação do servidor. | excluirCadastro |
 | `src/app/(abas)/eu/perfil/index.tsx` | 26 | Seu perfil › Perfil: | Pagina |
 | `src/components/VoceTopo.tsx` | 25 | Você, no alto de toda tela, ao lado do sino: | VoceTopo |
 | `src/app/(abas)/eu/novidades.tsx` | 20 | Seu perfil › Novidades: | Pagina |
-| `src/dados/conta.ts` | 18 | O cadastro: | excluirCadastro |
 | `src/app/(abas)/eu/ajustes/pausa.tsx` | 15 | Seu perfil › Ajustes › Pausar por uns dias: | Pagina |
 | `src/app/(abas)/eu/ajuda.tsx` | 12 | Seu perfil › Ajuda: | Pagina |
 | `src/app/(abas)/eu/ajustes/index.tsx` | 12 | Seu perfil › Ajustes: | Pagina |
