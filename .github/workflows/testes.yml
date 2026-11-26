@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: 22
       - name: Testar o classificador
-        run: node --test scripts/contexto/plano-ci.test.js
+        run: node --test scripts/contexto/testar-plano-ci.js
       - name: Classificar impacto
         id: plano
         env:
