@@ -1,4 +1,4 @@
-const { classificar, parseDiff } = require('./plano-ci');
+const { classificar, parseDiff, complementos } = require('./plano-ci');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const p = (path, status = 'M') => ({ path, status });
@@ -29,4 +29,21 @@ test('diff vazio, falha de git e solicitação integral são distintos', () => {
 test('diff NUL conserva espaços e remoções, falha se malformado', () => {
   assert.deepEqual(parseDiff('M\0docs/a b.md\0D\0src/a.ts\0'), [p('docs/a b.md'),p('src/a.ts','D')]);
   assert.throws(() => parseDiff('M\0'));
+});
+
+test('contratos de organização, finanças e casa ampliam sem duplicar', () => {
+  const c = complementos(['src/components/tarefas/Agenda.tsx', 'src/app/(abas)/compras.tsx', 'src/components/casa/X.tsx']);
+  assert.deepEqual(c.grupos, ['organizacao', 'compras-financas', 'casa-pedidos']);
+  assert.ok(c.testes.includes('__tests__/ligacoes.test.tsx'));
+  assert.ok(c.testes.includes('__tests__/dieta-compra.test.ts'));
+  assert.ok(c.testes.includes('__tests__/pedidos.test.ts'));
+  assert.equal(new Set(c.testes).size, c.testes.length);
+});
+test('complementos não dispensam regressão nem são acionados por mera documentação', () => {
+  const a = [p('src/components/compras/Item.tsx')];
+  assert.equal(classificar(a).modo, 'seletivo');
+  assert.ok(classificar(a).complementos.testes.includes('__tests__/compras.test.ts'));
+  assert.deepEqual(classificar(a, { pronto: true }).complementos.testes, []);
+  assert.deepEqual(classificar([p('docs/product/modulos/compras.md')]).complementos.testes, []);
+  assert.deepEqual(classificar([p('__tests__/compras.test.ts')]).complementos.testes, []);
 });
