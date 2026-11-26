@@ -10,7 +10,7 @@ Palavras que levam aqui: script, ferramenta, índice, contexto, build. Consulta 
 _Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das regras, o que costuma dar errado, o que a pessoa espera._
 <!-- /manual -->
 
-## Código (21 arquivos, 2759 linhas)
+## Código (21 arquivos, 2813 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -24,17 +24,17 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `scripts/contexto/lib/consulta.js` | 227 | O motor das consultas (npm run context e npm run impact): |  |
 | `scripts/contexto/impacto.js` | 191 |  |  |
 | `scripts/contexto/catalogo-testes.js` | 160 |  |  |
-| `scripts/contexto/verificar.js` | 114 |  |  |
+| `scripts/contexto/verificar.js` | 138 |  |  |
 | `scripts/contexto/medir-contexto.js` | 110 | Medição de contexto (docs/product/medicao-contexto.md): |  |
 | `scripts/contexto/lib/base.js` | 101 | Peças comuns das ferramentas de contexto: |  |
 | `scripts/contexto/lib/verificacao.js` | 80 | Leitura dos resultados do npm run verificar (scripts/contexto/verificar.js), separada para ser testada sem ro… |  |
 | `scripts/contexto/diagnostico.js` | 73 | Os números do diagnóstico da arquitetura (docs/product/arquitetura/diagnostico.md): |  |
-| `scripts/contexto/plano-ci.js` | 55 |  |  |
+| `scripts/contexto/plano-ci.js` | 68 |  |  |
+| `scripts/contexto/testar-plano-ci.js` | 50 |  |  |
 | `plugins/widgets-abrem-o-app.js` | 47 | O toque no widget do Android abre o Homya no lugar certo (no iPhone, o widgetURL já faz isso). |  |
 | `scripts/banco/tipos.js` | 42 |  |  |
 | `scripts/sourcemaps-sentry.js` | 37 | Depois do expo export da web (npm run build:web, o comando do Workers Builds): |  |
 | `plugins/http-da-sefaz.js` | 35 | O Android só deixa o app pedir páginas em https. |  |
-| `scripts/contexto/testar-plano-ci.js` | 33 |  |  |
 | `scripts/contexto/indexar.js` | 30 |  |  |
 | `scripts/config-do-painel.js` | 22 | O painel do admin (public/admin.html, a página que veio do PWA) lê o endereço e a chave pública do Supabase d… |  |
 
