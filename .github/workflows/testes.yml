@@ -80,6 +80,7 @@ jobs:
         run: npx jest --ci --json --outputFile /tmp/relatorio-jest.json
       - name: Conferir catálogo de testes
         run: |
+          node scripts/contexto/catalogo-testes.js --autoteste
           node scripts/contexto/catalogo-testes.js --relatorio /tmp/relatorio-jest.json > /tmp/catalogo-testes.json
           node <<'NODE'
           const fs=require('node:fs');
