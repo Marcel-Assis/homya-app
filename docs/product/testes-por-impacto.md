@@ -23,6 +23,8 @@ A seleção é automática e conservadora. Nunca diminuir o conjunto para conseg
 
 O índice canônico de testes usa a descoberta do Jest e o mapa que já existe em impacto/contexto; não manter uma segunda lista manual de nomes. Consultar o catálogo só para o tema relevante. Para interpretar um caso, ler o corpo no arquivo e linha fornecidos: o título é descrição declarada pelo autor, não garantia de que a asserção corresponde ao título. Casos dinâmicos/parametrizados, skips e helpers exigem conferência do código e relatório real de execução. Um teste pode aparecer em vários módulos, mas só roda uma vez por seleção. Ausência de ligação estática é lacuna, nunca aprovação para dispensar. A descrição semântica individual de cada caso ainda precisa de revisão humana/IA e não deve ser inventada pelo gerador.
 
+A revisão das asserções reais está em [Revisão semântica de testes](testes/README.md), com escopo, condições de uso, limitações e hashes da fonte. Consulte o lote relevante antes de decidir que um teste protege determinado contrato; não confunda nomes como plano, assinaturas e excluir-ligado com sua finalidade real.
+
 ## Matriz de decisão
 
 | Alteração | Durante desenvolvimento/PR rascunho | PR funcional pronto |
