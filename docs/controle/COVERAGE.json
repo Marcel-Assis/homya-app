@@ -2840,6 +2840,10 @@
    "modulo": "ferramentas",
    "justificativa": "Ferramenta do repositório"
   },
+  "scripts/contexto/catalogo-testes.js": {
+   "modulo": "ferramentas",
+   "justificativa": "Ferramenta do repositório"
+  },
   "scripts/contexto/checar-docs.js": {
    "modulo": "ferramentas",
    "justificativa": "Ferramenta do repositório"
@@ -2885,6 +2889,14 @@
    "justificativa": "Ferramenta do repositório"
   },
   "scripts/contexto/medir-contexto.js": {
+   "modulo": "ferramentas",
+   "justificativa": "Ferramenta do repositório"
+  },
+  "scripts/contexto/plano-ci.js": {
+   "modulo": "ferramentas",
+   "justificativa": "Ferramenta do repositório"
+  },
+  "scripts/contexto/testar-plano-ci.js": {
    "modulo": "ferramentas",
    "justificativa": "Ferramenta do repositório"
   },
@@ -5489,9 +5501,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 564,
+   "total": 567,
    "ligados": 342,
-   "justificados": 140,
+   "justificados": 143,
    "soPeloModulo": 82,
    "semClassificacao": 0
   }
