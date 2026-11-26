@@ -43,7 +43,9 @@ Path("HOMYA_CURADORIA_COMPLETA_v0.11.md").write_bytes(data)
 
 ## Complementos publicados
 
-- [Etapa 12.4 — Precificação e assinaturas](complementos/12.4-precificacao-assinaturas.md): reconstrução analítica (26/11/2026), 72 requisitos novos RPR01–RPR72, relacionados às frentes CE25–CE32. **Não são transcrição de PR01–PR72**; contagem de originais inalterada. Inclui benchmarking atualizado, hipóteses de preço, critérios pré-venda, modelo Casa e reconciliação. Estado: em análise, sem aprovação funcional. Próximo passo: revisão da etapa 12.7.
+- [Etapa 12.4 — Precificação e assinaturas](complementos/12.4-precificacao-assinaturas.md): reconstrução analítica (26/11/2026), 72 requisitos novos RPR01–RPR72, relacionados às frentes CE25–CE32. **Não são transcrição de PR01–PR72**; contagem de originais inalterada. Inclui benchmarking atualizado, hipóteses de preço, critérios pré-venda, modelo Casa e reconciliação. Estado: em análise, sem aprovação funcional. Revisão comercial concluída no complemento seguinte.
+
+- [Etapa 12.7 — Consolidação comercial revisada](complementos/12.7-consolidacao-comercial-revisada.md): revisão de DOC-46 (26/11/2026), conciliação das 48 frentes CE com os requisitos RPR, correção dos sete cenários históricos, modelo de lançamento individual, ponto de equilíbrio, aquisição, métricas, custos e gates comerciais. Não altera o acervo original nem contabiliza novas propostas. Próximo checkpoint: complemento de Veículos (EV01–EV20), depois inventário 3.1.
 
 ## Política de continuidade
 
