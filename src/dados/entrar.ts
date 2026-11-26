@@ -42,9 +42,43 @@ export async function entrarComSenha(modo: 'entrar' | 'criar', email: string, se
   return {};
 }
 
+/* O marcador indica apenas a intenção de recuperação; nunca concede permissão para alterar senha. */
+export function linkDeRecuperacao(url: string | null | undefined) {
+  try {
+    const u = new URL(url ?? '');
+    const aceito = u.protocol === 'homya:' || (u.protocol === 'https:' && u.hostname === 'homya.app') ||
+      (u.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(u.hostname));
+    if (!aceito || u.searchParams.get('recuperar') !== '1') return null;
+    return { codigo: u.searchParams.get('code'), erro: u.searchParams.has('error') || u.hash.includes('error=') || u.hash.includes('error_code=') };
+  } catch { return null; }
+}
+
 export async function esqueciSenha(email: string, captchaToken?: string) {
-  const r = await supabase.auth.resetPasswordForEmail(email, { redirectTo: 'https://homya.app/', captchaToken });
-  return r.error ? { erro: traduzirErro(r.error.message) } : {};
+  const redirectTo = Platform.OS === 'web' ? new URL('/?recuperar=1', window.location.origin).href : Linking.createURL('/', { queryParams: { recuperar: '1' } });
+  try {
+    const r = await supabase.auth.resetPasswordForEmail(email, { redirectTo, captchaToken });
+    return r.error ? { erro: traduzirErro(r.error.message) } : {};
+  } catch { return { erro: 'Não deu para enviar o link. Confira a conexão e tente de novo.' }; }
+}
+
+export function erroDaNovaSenha(senha: string, confirmacao: string) {
+  if (senha.length < 6) return 'Crie uma senha com pelo menos 6 caracteres.';
+  if (senha !== confirmacao) return 'As duas senhas precisam ser iguais.';
+  return null;
+}
+
+/* Chamado somente no portão de recuperação; o SDK e o servidor validam a sessão. */
+export async function salvarSenhaRecuperada(uid: string, senha: string, confirmacao: string) {
+  const erro = erroDaNovaSenha(senha, confirmacao);
+  if (erro) return { ok: false as const, erro };
+  try {
+    const { data, error } = await supabase.auth.getSession();
+    if (error || data.session?.user.id !== uid) return { ok: false as const, erro: 'A sessão de recuperação não está mais válida. Peça um novo link.' };
+    const r = await supabase.auth.updateUser({ password: senha });
+    if (r.error) return { ok: false as const, erro: traduzirErro(r.error.message) };
+    if (r.data.user?.id !== uid) return { ok: false as const, erro: 'A sessão mudou. Entre de novo para conferir sua senha.' };
+    return { ok: true as const };
+  } catch { return { ok: false as const, erro: 'Não foi possível salvar a senha. Confira a conexão e tente novamente.' }; }
 }
 
 type Resultado = { erro?: string };

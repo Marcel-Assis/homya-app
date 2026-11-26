@@ -19,6 +19,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AvisoProvider, BarraDoTeclado, ComemorarProvider } from '@/components/ui';
 import { AvisoDaRecusa } from '@/components/SeloRede';
+import { RecuperarSenha } from '@/components/RecuperarSenha';
 import { useConviteDoLink } from '@/dados/conviteLink';
 import { SessaoProvider, useSessao } from '@/dados/sessao';
 import { marcar } from '@/dados/abertura';
@@ -33,7 +34,7 @@ SplashScreen.preventAutoHideAsync();
 registrarPwa(); // na web: instalar na tela inicial e abrir sem internet
 
 function Portao() {
-  const { carregando, sessao, casa } = useSessao();
+  const { carregando, sessao, casa, recuperacao, encerrarRecuperacao } = useSessao();
   const { modo, cores } = useTema();
   useMedirUso(); // abertura, abas e erros para o painel do administrador
   useConviteDoLink(); // o link de convite que abriu o app fica guardado até as boas-vindas
@@ -51,6 +52,7 @@ function Portao() {
     tirarAbertura();
   }, [pronto]);
   if (!pronto) return null;
+  if (recuperacao) return <RecuperarSenha recuperacao={recuperacao} aoSair={encerrarRecuperacao} />;
   return (
     <>
       <StatusBar style={modo === 'escuro' ? 'light' : 'dark'} />
