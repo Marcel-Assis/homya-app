@@ -9,9 +9,10 @@ Complemento ao [protocolo de testes por impacto](../testes-por-impacto.md). O ca
 | 01 | [Identidade, integridade e finanças](01-identidade-integridade-financas.md) | 12 | 86 | Asserções lidas |
 | 02 | [Casa, reconhecimento, benefícios e pedidos](02-casa-gamificacao-comercial.md) | 16 | 95 | Asserções lidas |
 | 03 | [Organização, planejamento e Hoje](03-organizacao-planejamento-hoje.md) | 9 | 111 | Asserções lidas |
-| Demais | Pendente (por risco e módulo) | 79 | — | Não revisado |
+| 04 | [Compras, Dinheiro e Bolsos](04-compras-dinheiro-bolsos.md) | 11 | 168 | Asserções lidas |
+| Demais | Pendente (por risco e módulo) | 68 | — | Não revisado |
 
-Base 0d76b77: 116 suítes descobertas e 986 casos executáveis/reportados pelo Jest (985 aprovados e 1 TODO). 292 casos descritos nos três lotes; os 694 restantes são diferença nominal da base, incluindo TODO, não contagem estática de declarações. O denominador muda quando a suíte evoluir. Não duplicar suites em vários lotes; registrar integrações por referência. pgTAP, web, importação Python e testes node do classificador são trilhas distintas, fora do denominador Jest.
+Base 0d76b77: 116 suítes descobertas e 986 casos executáveis/reportados pelo Jest (985 aprovados e 1 TODO). 460 casos descritos nos quatro lotes; os 526 restantes são diferença nominal da base, incluindo TODO, não contagem estática de declarações. O denominador muda quando a suíte evoluir. Não duplicar suites em vários lotes; registrar integrações por referência. pgTAP, web, importação Python e testes node do classificador são trilhas distintas, fora do denominador Jest.
 
 ## Provas de roteamento do CI (26/11/2026)
 
@@ -34,6 +35,10 @@ Prova #236 altera apenas teste de data inválida, não fonte do app. Redução d
 - `tarefas.test.ts`, `hoje.test.ts`, `amanha.test.ts`, `agenda-habito.test.ts`, `projetos.test.ts` e `dia-escolhido.test.ts`: contratos de recorrência, vínculo, projeção e contagem interdependentes. Títulos normalizados em fixtures não comprovam identidade estável; projeção não cria ocorrência nem comprova execução. Para alterar recorrência, conclusão, autorização ou identidade, manter regressão completa e verificar RPC/banco quando aplicável.
 - `rotina.test.ts`: antes da vigência da escala retorna null, apesar do título sugerir extrapolação; troca de dia local não comprova acordo entre moradores. `rotinaFoco.test.ts` cobre passo a passo e modo mínimo, não conclusão histórica nem cronômetro em segundo plano.
 - `dia-escolhido.test.ts` inclui regras de orçamento e data de gasto; não limitar a seleção a calendário. `hoje.test.ts` e `resumo-hoje.test.ts` agregam múltiplas origens, portanto testar também quando alterar contratos dessas origens, sem inferir autorização de backend.
+
+- `compras.test.ts`: 44 declarações reais versus 50 no índice; investigar função auxiliar local it que pode ser confundida com teste. `dinheiro-pwa.test.ts` 36 casos, `dinheiro-gasto.test.ts` 31 e `paginas-dinheiro.test.ts` 12 pela expansão; não usar contagem de declarações para medir cobertura executada.
+- Preço visto, último preço pago, estimativa, obrigação e pagamento efetivo são estados distintos. Alterar compra/gasto exige considerar bolsos, totais, plano, extrato, Hoje e dieta quando afetados; consentimento `share_prices` requer precos-perguntar e banco aplicável. Ausência de cotação não significa obrigação zero; conciliação manual não é integração bancária.
+- `paginas-dinheiro.test.ts`: há caso que pode retornar sem asserções se a fixture perder categorias; candidato a fortalecer no refinamento. Vínculos de gasto por atributos e IDs determinísticos de nota não provam idempotência concorrente.
 
 ## Regras para continuar
 
