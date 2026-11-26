@@ -112,12 +112,14 @@ funcionalidades:
     modulo: habitos.dieta
     nome: Custo da dieta (lista do período, verba e gasto real)
     aliases: [custo mensal da dieta, quanto custa a dieta]
-    simbolos: [src/dados/regras/habitos/dieta.ts#listaDaDieta, src/dados/regras/habitos/dieta.ts#precoDoAlimento, src/dados/regras/habitos/dieta.ts#verbaNoPeriodo, src/dados/regras/habitos/dieta.ts#gastoReal]
+    simbolos: [src/dados/regras/habitos/dieta.ts#listaDaDieta, src/dados/regras/habitos/dieta.ts#precoDoAlimento, src/dados/regras/habitos/dieta.ts#verbaNoPeriodo, src/dados/regras/habitos/dieta.ts#gastoReal, src/dados/regras/habitos/dieta.ts#aplicarPlanoLista]
     integracoes: [I01, I04, I39]
-    problemas: [IA-011, IA-013]
+    problemas: [IA-009, IA-011, IA-013]
     regras:
     - regra: A lista do período junta cada alimento uma vez (o frango do almoço e o do jantar somam), do que custa mais para o que custa menos.
       evidencia: src/dados/regras/habitos/dieta.ts#listaDaDieta
+    - regra: Pôr a dieta na lista acrescenta alimentos novos e aumenta quantidades existentes quando necessário; desfazer reverte as duas operações.
+      evidencia: src/dados/regras/habitos/dieta.ts#aplicarPlanoLista
     - regra: O preço do alimento é o do pacote que a pessoa escreveu, senão o antigo escrito, senão o da última compra.
       evidencia: src/dados/regras/habitos/dieta.ts#precoDoAlimento
     - regra: A verba vale no período dela; nos outros períodos, a parte proporcional.

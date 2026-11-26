@@ -126,3 +126,15 @@ test('a ficha do atalho acende quando os horários seguem o intervalo', () => {
   expect(intervaloDe([''])).toBeNull();
   expect(errosDoRemedio(f({ horarios: hr('') })).horarios).toMatch(/08:00/);
 });
+
+
+test('IA-051: tratamento semanal sem dia elegível no prazo é recusado, sem criar dose no fim', () => {
+  const fo = f({modo:'w',semana:[4],inicio:H,ate:'2026-11-17',horarios:hr('08:00')});
+  expect(errosDoRemedio(fo).ate).toMatch(/Não há dia escolhido/);
+  expect(linhasDoRemedio(fo,'g1')).toEqual([]);
+});
+test('IA-051: o próprio último dia pode ser uma ocorrência válida', () => {
+  const fo = f({modo:'w',semana:[4],inicio:H,ate:'2026-11-19',horarios:hr('08:00')});
+  expect(errosDoRemedio(fo)).toEqual({});
+  expect(linhasDoRemedio(fo,'g1')[0]).toMatchObject({due_date:'2026-11-19',repeat_until:'2026-11-19'});
+});

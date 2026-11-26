@@ -97,7 +97,7 @@ funcionalidades:
     onde: + › Remédio; Hoje › linha do remédio
     simbolos: [src/components/tarefas/JanelaRemedio.tsx#JanelaRemedio, src/components/tarefas/LinhaRemedio.tsx#LinhaRemedio, src/dados/remedios.ts#useRemedios, src/dados/regras/remedios.ts#horariosDoRemedio, src/dados/regras/remedios.ts#errosDoRemedio]
     integracoes: [I12]
-    regras: [Não gasta o limite de tarefas que se repetem., "v179: chave rem em tasks_opts_ok (aplicada 16/11)."]
+    regras: [Não gasta o limite de tarefas que se repetem., "v179: chave rem em tasks_opts_ok (aplicada 16/11).", "Tratamento semanal exige ao menos um dia escolhido dentro do prazo; formulário inválido não altera horários existentes."]
     regras_estado: nao-verificado
     estado: implementada
   - id: remedios.parar

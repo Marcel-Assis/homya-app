@@ -1,7 +1,7 @@
 /* O que comprar da dieta: a medida da compra que faz sentido (Gus, 25/10: "Leite 1,4 L · compra 1 de 12 un" e
    "Pão francês 7 un · compra 1 de 1 kg" estavam estranhos). */
 import '../src/dados/regras/habitos';
-import { cfgDieta, listaDaDieta } from '../src/dados/regras/habitos/dieta';
+import { aplicarPlanoLista, avisoDoPlano, cfgDieta, listaDaDieta, planoDaLista } from '../src/dados/regras/habitos/dieta';
 import { paraComparar } from '../src/dados/regras/medidas';
 
 const dieta = (foods: { n: string; q: number; u: 'g' | 'ml' | 'un'; pk?: string }[]) =>
@@ -24,4 +24,31 @@ test('a batata-doce a granel não vira "2 de 1 kg"; o arroz em pacote continua "
   const L = listaDaDieta(dieta([{ n: 'Batata-doce', q: 150, u: 'g' }, { n: 'Arroz', q: 100, u: 'g' }]), 'w', [compra('Batata-doce', '1 kg', 8), compra('Arroz', '5 kg', 28)]);
   expect(linha(L, 'Batata-doce').pack).toBeNull();
   expect(linha(L, 'Arroz').pack?.t).toBe('1 de 5 kg');
+});
+
+
+test('IA-009: plano aumenta a quantidade existente, adiciona o que falta e desfaz ambos', () => {
+  const p = planoDaLista(dieta([{n:'Arroz',q:400,u:'g'},{n:'Feijão',q:200,u:'g'}]), 'w', [],
+    [{id:'a',title:'Arroz',quantity:'1 kg',checked:false}], new Set());
+  expect(p.up).toEqual([expect.objectContaining({id:'a',de:'1 kg'})]);
+  expect(p.add).toHaveLength(1);
+  const eventos: string[] = [];
+  const r = aplicarPlanoLista(p,{
+    adicionar: x => { eventos.push('add:'+x.title); return () => {eventos.push('undo:add:'+x.title)}; },
+    atualizar: x => { eventos.push('up:'+x.id+':'+x.para); return () => {eventos.push('undo:up:'+x.id)}; },
+  });
+  expect(r.plano).toEqual(p);
+  expect(r.falhas).toBe(0);
+  expect(avisoDoPlano(r.plano)).toContain('Arroz: 1 kg →');
+  r.desfazer?.();
+  expect(eventos).toEqual(['add:'+p.add[0].title,'up:a:'+p.up[0].para,'undo:up:a','undo:add:'+p.add[0].title]);
+});
+
+test('IA-009: atualização não iniciada não vira mensagem de sucesso nem desfazer', () => {
+  const p = {add:[],up:[{id:'a',title:'Arroz',de:'1 kg',para:'3 kg'}],had:[],tem:[]};
+  const r = aplicarPlanoLista(p,{adicionar:()=>undefined,atualizar:()=>undefined});
+  expect(r.falhas).toBe(1);
+  expect(r.plano.up).toEqual([]);
+  expect(r.desfazer).toBeUndefined();
+  expect(avisoDoPlano(r.plano)).not.toContain('→');
 });
