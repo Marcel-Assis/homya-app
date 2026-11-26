@@ -64,6 +64,30 @@ const codigo = arqs.filter(p => /\.(tsx?|jsx?)$/.test(p) && /^(src|__tests__)\//
 const paraTestes = [...codigo, ...(arqs.some(p => /^scripts\/contexto\//.test(p)) && !codigo.includes('__tests__/contexto.test.ts') ? ['__tests__/contexto.test.ts'] : [])];
 const bin = n => path.join(RAIZ, 'node_modules/.bin', n);
 
+/* Descobrir por arquivo antes de unir seleções: uma alteração sem testes não pode
+   ser mascarada por outra que tem testes. Complementos só adicionam suítes. */
+let selecao = [];
+if (plano.modo === 'seletivo') {
+  try {
+    if (!paraTestes.length || paraTestes.length > 4) throw Error('zero ou mais de quatro sementes; regressão conservadora');
+    for (const arquivo of paraTestes) {
+      const r = spawnSync(bin('jest'), ['--findRelatedTests', arquivo, '--listTests', '--json', '--runInBand', '--passWithNoTests'], {cwd: RAIZ, encoding:'utf8', maxBuffer:32*1024*1024});
+      if (r.error || r.status !== 0) throw Error('descoberta Jest falhou: '+arquivo);
+      const achados = JSON.parse(r.stdout);
+      if (!Array.isArray(achados) || !achados.length) throw Error('sem testes relacionados: '+arquivo);
+      selecao.push(...achados);
+    }
+    selecao.push(...plano.complementos.testes.map(a=>path.join(RAIZ,a)));
+    selecao = [...new Set(selecao)].sort();
+    if (selecao.some(a=>typeof a !== 'string' || !path.isAbsolute(a) || !path.relative(RAIZ,a).split(path.sep).join('/').startsWith('__tests__/') || !fs.existsSync(a))) throw Error('suíte descoberta ou complementar inválida');
+    console.log('Seleção: '+selecao.length+' suíte(s); grupos complementares: '+(plano.complementos.grupos.join(', ')||'nenhum'));
+  } catch(e) {
+    tudo=true;
+    selecao=[];
+    console.log('Fallback para regressão completa: '+e.message);
+  }
+}
+
 /* 1. tipos: o projeto inteiro, exceto alterações exclusivamente documentais */
 if (plano.modo !== 'documental') {
   const r = roda(bin('tsc'), ['--noEmit', '--pretty', 'false', '--incremental', '--tsBuildInfoFile', path.join(os.tmpdir(), 'homya-tsc.tsbuildinfo')]);
@@ -82,7 +106,7 @@ if (tudo || codigo.length) {
 if (tudo || paraTestes.length) {
   const out = path.join(os.tmpdir(), `homya-jest-${process.pid}.json`);
   fs.rmSync(out, { force: true });
-  const r = roda(bin('jest'), [...(tudo ? [] : ['--findRelatedTests', ...paraTestes]), '--silent', '--json', '--outputFile', out, '--passWithNoTests']);
+  const r = roda(bin('jest'), [...(tudo ? ['--ci'] : ['--ci', '--runTestsByPath', ...selecao]), '--silent', '--json', '--outputFile', out]);
   let j = null;
   try {
     j = JSON.parse(fs.readFileSync(out, 'utf8'));
