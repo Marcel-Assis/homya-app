@@ -1,12 +1,67 @@
-# Testes do app: tipos, testes de unidade e a compilação web. Roda uma vez quando o PR sai do rascunho
-# (como no PWA) e quando alguém pede em Actions › Testes › Run workflow.
+# Seleção em rascunho, regressão integral no SHA final funcional; documentos não compilam o app.
 name: Testes
 on:
   pull_request:
-    types: [ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   workflow_dispatch:
+concurrency:
+  group: testes-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
 jobs:
-  testes:
+  plano:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      modo: ${{ steps.plano.outputs.modo }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Testar o classificador
+        run: node --test scripts/contexto/plano-ci.test.js
+      - name: Classificar impacto
+        id: plano
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          PRONTO: ${{ github.event.pull_request.draft == false }}
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          args=(--ci --compacto)
+          if [ "$MANUAL" = true ]; then args+=(--tudo); else args+=(--base "$BASE"); fi
+          if [ "$PRONTO" = true ]; then args+=(--pronto); fi
+          node scripts/contexto/plano-ci.js "${args[@]}" > /tmp/plano.json
+          cat /tmp/plano.json
+          modo=$(node -e 'const p=require("/tmp/plano.json"); if(!["documental","seletivo","completo","nenhum"].includes(p.modo)) process.exit(1); console.log(p.modo)')
+          echo "modo=$modo" >> "$GITHUB_OUTPUT"
+          echo "### Plano de testes: $modo" >> "$GITHUB_STEP_SUMMARY"
+          node -e 'console.log(require("/tmp/plano.json").motivo)' >> "$GITHUB_STEP_SUMMARY"
+  seletivos:
+    needs: plano
+    if: needs.plano.outputs.modo == 'seletivo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Verificação por impacto
+        env:
+          HOMYA_CI: '1'
+          HOMYA_CI_BASE: ${{ github.event.pull_request.base.sha }}
+        run: npm run verificar
+  regressao:
+    needs: plano
+    if: needs.plano.outputs.modo == 'completo'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -35,3 +90,25 @@ jobs:
           node testes-web/telas.js
       - name: Rolagem antes do arrastar (toque de verdade nas linhas que deslizam)
         run: node testes-web/rolagem.js
+
+  testes:
+    # Nome estável para a proteção de branch. Não interpreta skip inesperado como sucesso.
+    needs: [plano, seletivos, regressao]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Conferir resultado exigido
+        env:
+          PLANO: ${{ needs.plano.result }}
+          MODO: ${{ needs.plano.outputs.modo }}
+          SELETIVOS: ${{ needs.seletivos.result }}
+          REGRESSAO: ${{ needs.regressao.result }}
+        run: |
+          test "$PLANO" = success
+          case "$MODO" in
+            completo) test "$REGRESSAO" = success && test "$SELETIVOS" = skipped ;;
+            seletivo) test "$SELETIVOS" = success && test "$REGRESSAO" = skipped ;;
+            documental|nenhum) test "$SELETIVOS" = skipped && test "$REGRESSAO" = skipped ;;
+            *) exit 1 ;;
+          esac
