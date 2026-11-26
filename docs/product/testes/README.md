@@ -7,9 +7,10 @@ Complemento ao [protocolo de testes por impacto](../testes-por-impacto.md). O ca
 | Lote | Documento | Suítes | Casos expandidos | Estado |
 |---|---|---:|---:|---|
 | 01 | [Identidade, integridade e finanças](01-identidade-integridade-financas.md) | 12 | 86 | Asserções lidas |
-| Demais | Pendente (por risco e módulo) | 104 | — | Não revisado |
+| 02 | [Casa, reconhecimento, benefícios e pedidos](02-casa-gamificacao-comercial.md) | 16 | 95 | Asserções lidas |
+| Demais | Pendente (por risco e módulo) | 88 | — | Não revisado |
 
-Base 0d76b77: 116 suítes descobertas e 986 casos executáveis/reportados pelo Jest (985 aprovados e 1 TODO). 86 casos descritos neste lote; os 900 restantes são diferença nominal da base, incluindo TODO, não contagem estática de declarações. O denominador muda quando a suíte evoluir. Não duplicar suites em vários lotes; registrar integrações por referência. pgTAP, web, importação Python e testes node do classificador são trilhas distintas, fora do denominador Jest.
+Base 0d76b77: 116 suítes descobertas e 986 casos executáveis/reportados pelo Jest (985 aprovados e 1 TODO). 181 casos descritos nos dois lotes; os 805 restantes são diferença nominal da base, incluindo TODO, não contagem estática de declarações. O denominador muda quando a suíte evoluir. Não duplicar suites em vários lotes; registrar integrações por referência. pgTAP, web, importação Python e testes node do classificador são trilhas distintas, fora do denominador Jest.
 
 ## Provas de roteamento do CI (26/11/2026)
 
@@ -20,6 +21,14 @@ Base 0d76b77: 116 suítes descobertas e 986 casos executáveis/reportados pelo J
 | [236](https://github.com/Marcel-Assis/homya-app/pull/236) | d9708d7 | Seletivo | Documentação, job seletivo e gate verdes; regressão dispensada; tipos 15,1 s, lint 5,8 s, Jest 6/6 em 3,6 s, docs:check 2,6 s. |
 
 Prova #236 altera apenas teste de data inválida, não fonte do app. Redução de tempo de Jest ~94,84% neste caso; não equivale à redução de minutos de todo o pipeline. PRs de prova não integram o produto. O resultado da regressão refere-se ao SHA de referência; novos commits precisam de nova validação. A proteção efetiva da main ainda não foi conferida pelo conector. Não reduzir gates finais nesta fase.
+
+## Correções de interpretação que afetam a seleção
+
+- `em-dia.test.ts`: ritmo de hábitos pessoais; `casa.test.ts` e `pontos-pwa.test.ts`: indicadores domésticos. Não selecionar apenas por texto semelhante.
+- `loja.test.ts`: oferta, fallback de preço e interpretação de entitlement no cliente; `revenuecat.test.ts`: regras puras de webhook. Mudança no contrato comercial exige ambas, mais regressão e validação do backend/lojas conforme aplicável.
+- `moedas.test.ts`, `beneficios.test.ts`, `premios.test.ts`: regras/fixtures de apresentação. Não substituem testes de saldo real, autorização administrativa, estoque, resgate ou rewarded.
+- `pedidos.test.ts` agrega módulos distintos e lê regras cuja mudança pode ter efeito indireto no sino e Hoje. Incluir ao mudar origem, visibilidade, ordenação ou contagem de pedidos; o seletor atual não certifica esses efeitos dinâmicos.
+- `pontos-pwa.test.ts` expande 13 casos, incluindo cinco por laços; não usar a contagem estática de oito como total executável. A revisão registra a diferença sem alterar fixtures.
 
 ## Regras para continuar
 
