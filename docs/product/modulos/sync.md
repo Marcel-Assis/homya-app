@@ -12,6 +12,7 @@ Palavras que levam aqui: fila, offline, sem internet, sincronização, sync, tem
 - Leitura que volta depois de trocar de casa **ou de pessoa** é descartada (`DadosProvider`).
 - Cópia em memória de algo da pessoa (saldo, pedidos) também leva a pessoa na chave (`useLoja`, IA-069).
 - A fila de gravações de quem saiu é assunto do R2 (IA-078 a 081): o R1 não mexeu nela.
+- R2/IA-079 (PR em validação): compactação não modifica a primeira operação enquanto há envio; alterações seguintes ficam depois dela, e casas diferentes não compartilham chave de compactação. V01 e controles em `__tests__/fila.test.ts`. Não resolve troca de conta, 409, persistência nem retry ambíguo.
 - Tempo real: o `postgres_changes` respeita o RLS de quem assina para inserção e mudança; o Realtime fica desligado no banco local, então
   isso não tem teste automático (risco residual anotado no R1).
 <!-- /manual -->

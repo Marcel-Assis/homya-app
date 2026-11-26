@@ -57,7 +57,7 @@ export async function carregarFila(id: string | null) {
 
 /* up: a inserção que troca a linha que já existe (as colunas da chave única, como em shop_eans: "household_id,ean") */
 export function gravarLinha(t: Tabela, m: Linha, op: { ins?: Linha; patch?: Linha; del?: true; up?: string }, casa: string | null) {
-  log = enfileirar(log, { t, m, ...op, casa, em: new Date().toISOString() });
+  log = enfileirar(log, { t, m, ...op, casa, em: new Date().toISOString() }, enviando);
   salvar();
   agendar();
 }
