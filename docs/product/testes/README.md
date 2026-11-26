@@ -8,9 +8,10 @@ Complemento ao [protocolo de testes por impacto](../testes-por-impacto.md). O ca
 |---|---|---:|---:|---|
 | 01 | [Identidade, integridade e finanças](01-identidade-integridade-financas.md) | 12 | 86 | Asserções lidas |
 | 02 | [Casa, reconhecimento, benefícios e pedidos](02-casa-gamificacao-comercial.md) | 16 | 95 | Asserções lidas |
-| Demais | Pendente (por risco e módulo) | 88 | — | Não revisado |
+| 03 | [Organização, planejamento e Hoje](03-organizacao-planejamento-hoje.md) | 9 | 111 | Asserções lidas |
+| Demais | Pendente (por risco e módulo) | 79 | — | Não revisado |
 
-Base 0d76b77: 116 suítes descobertas e 986 casos executáveis/reportados pelo Jest (985 aprovados e 1 TODO). 181 casos descritos nos dois lotes; os 805 restantes são diferença nominal da base, incluindo TODO, não contagem estática de declarações. O denominador muda quando a suíte evoluir. Não duplicar suites em vários lotes; registrar integrações por referência. pgTAP, web, importação Python e testes node do classificador são trilhas distintas, fora do denominador Jest.
+Base 0d76b77: 116 suítes descobertas e 986 casos executáveis/reportados pelo Jest (985 aprovados e 1 TODO). 292 casos descritos nos três lotes; os 694 restantes são diferença nominal da base, incluindo TODO, não contagem estática de declarações. O denominador muda quando a suíte evoluir. Não duplicar suites em vários lotes; registrar integrações por referência. pgTAP, web, importação Python e testes node do classificador são trilhas distintas, fora do denominador Jest.
 
 ## Provas de roteamento do CI (26/11/2026)
 
@@ -29,6 +30,10 @@ Prova #236 altera apenas teste de data inválida, não fonte do app. Redução d
 - `moedas.test.ts`, `beneficios.test.ts`, `premios.test.ts`: regras/fixtures de apresentação. Não substituem testes de saldo real, autorização administrativa, estoque, resgate ou rewarded.
 - `pedidos.test.ts` agrega módulos distintos e lê regras cuja mudança pode ter efeito indireto no sino e Hoje. Incluir ao mudar origem, visibilidade, ordenação ou contagem de pedidos; o seletor atual não certifica esses efeitos dinâmicos.
 - `pontos-pwa.test.ts` expande 13 casos, incluindo cinco por laços; não usar a contagem estática de oito como total executável. A revisão registra a diferença sem alterar fixtures.
+
+- `tarefas.test.ts`, `hoje.test.ts`, `amanha.test.ts`, `agenda-habito.test.ts`, `projetos.test.ts` e `dia-escolhido.test.ts`: contratos de recorrência, vínculo, projeção e contagem interdependentes. Títulos normalizados em fixtures não comprovam identidade estável; projeção não cria ocorrência nem comprova execução. Para alterar recorrência, conclusão, autorização ou identidade, manter regressão completa e verificar RPC/banco quando aplicável.
+- `rotina.test.ts`: antes da vigência da escala retorna null, apesar do título sugerir extrapolação; troca de dia local não comprova acordo entre moradores. `rotinaFoco.test.ts` cobre passo a passo e modo mínimo, não conclusão histórica nem cronômetro em segundo plano.
+- `dia-escolhido.test.ts` inclui regras de orçamento e data de gasto; não limitar a seleção a calendário. `hoje.test.ts` e `resumo-hoje.test.ts` agregam múltiplas origens, portanto testar também quando alterar contratos dessas origens, sem inferir autorização de backend.
 
 ## Regras para continuar
 
