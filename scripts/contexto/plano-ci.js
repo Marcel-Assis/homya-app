@@ -3,7 +3,7 @@
 const { spawnSync } = require('node:child_process');
 const path = require('node:path');
 const RAIZ = path.resolve(__dirname, '../..');
-const DOCS = /^(docs\/|(?:AGENTS|CLAUDE|HOMYA|LEIA-ME|README)\.md$)/;
+const DOCS = /^(docs\/.*\.(md|csv|json|ya?ml|txt)$|(?:AGENTS|CLAUDE|HOMYA|LEIA-ME|README)\.md$)/i;
 const CURADORIA = /^docs\/product\/curadoria\//;
 const BANCO = /^(supabase\/|scripts\/banco\/|src\/dados\/banco\.tipos\.ts$|\.github\/workflows\/banco\.yml$)/;
 // Lista de permissão estreita: o que não conseguimos classificar exige regressão.
