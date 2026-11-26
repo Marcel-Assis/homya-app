@@ -2,11 +2,11 @@
 
 Base de leitura: `0d76b77c9fb2e7972b2d7523e40d17a3f7565aff`, 26/11/2026. Revisão manual das asserções, não apenas dos títulos. Identificadores locais abaixo são ordinais da revisão, não IDs de produto. Os hashes identificam a versão lida; se o blob mudar, reavaliar a descrição. Os testes continuam no código, fonte canônica executável. Para investigar uma suíte: `npx jest --ci --runTestsByPath <arquivo>`. Para concluir a mudança: `npm run verificar` e os gates aplicáveis; a execução isolada nunca substitui os gates críticos.
 
-## 1. entrar.test.ts — autenticação por senha (4 casos)
+## 1. entrar.test.ts — autenticação por senha e recuperação (9 casos)
 
-[Fonte](../../../__tests__/entrar.test.ts) · blob `fe4e17fd6da40380cab2caa57e2a6dde34e370bd` · mock de Supabase Auth.
+[Fonte](../../../__tests__/entrar.test.ts) · blob `2f935813fb16caa391116860a9dec56b6ed8027b` · mock de Supabase Auth.
 
-Quando usar: alterações em entrar/criar conta, interpretação de respostas de cadastro/login, confirmação por e-mail e mensagens de erro.
+Quando usar: alterações em entrar/criar conta, interpretação de respostas de cadastro/login, confirmação por e-mail, mensagens de erro, parsing de link de recuperação e atualização de senha.
 
 | Caso | O que a asserção protege |
 |---|---|
@@ -14,8 +14,13 @@ Quando usar: alterações em entrar/criar conta, interpretação de respostas de
 | 2 | User already registered ou usuário com identities vazias e session nula oferece entrar. |
 | 3 | Cadastro com identidade e sem sessão retorna confirmar: true. |
 | 4 | Failed to fetch não oferece desvio e traduz erro como falta de internet. |
+| 5 | Reconhece marcador e código em homya.app; reconhece erro no esquema homya; rejeita domínio externo e código OAuth sem marcador. |
+| 6 | Rejeita senha curta e confirmação divergente; aceita senha de seis caracteres com confirmação igual. |
+| 7 | Sessão de outro usuário bloqueia alteração e não chama updateUser. |
+| 8 | Sessão esperada chama updateUser com a nova senha; retorno com outro usuário não é sucesso. |
+| 9 | Erro devolvido e exceção de rede em updateUser não anunciam sucesso. |
 
-Limites: título 4 menciona senha errada, mas fixture é falha de rede; não testa senha errada distinta de e-mail inexistente, entrega de e-mail, sessão real, enumeração de contas, OAuth, recuperação, CAPTCHA ou RLS. Mudança de auth exige regressão e validação ponta a ponta em ambiente autorizado.
+Limites: título 4 menciona senha errada, mas fixture é falha de rede; não testa senha errada distinta de e-mail inexistente, entrega de e-mail, sessão real, enumeração de contas, OAuth, entrega e expiração real de link de recuperação, evento PKCE real, CAPTCHA ou RLS. Os casos 5–9 usam mocks e não certificam o fluxo no aparelho. Mudança de auth exige regressão e validação ponta a ponta em ambiente autorizado.
 
 ## 2. captcha.test.ts — apresentação do CAPTCHA (2 casos)
 
@@ -206,6 +211,6 @@ Limites: não prova allowlist de domínio, expiração, revogação, papel, acei
 
 ## Resumo e lacunas
 
-12 suítes lidas integralmente, 86 casos expandidos identificados (incluindo 7 status em fila e 24 combinações de plano-pwa). Não confundir com contagem de casos estáticos do índice. Nenhuma mudança nos testes da branch principal deste PR, nenhuma nova execução destas suítes nesta revisão. A regressão de referência aprovou 116/116 suítes, 985 testes e 1 TODO; o documento descreve as asserções, não certifica ausência de defeitos.
+12 suítes lidas integralmente, 91 casos expandidos identificados (incluindo 7 status em fila e 24 combinações de plano-pwa). Não confundir com contagem de casos estáticos do índice. Nenhuma mudança nos testes da branch principal deste PR, nenhuma nova execução destas suítes nesta revisão. A regressão de referência aprovou 116/116 suítes, 985 testes e 1 TODO; o documento descreve as asserções, não certifica ausência de defeitos.
 
 Atenção especial: excluir-ligado.test.ts cobre backoff, assinaturas.test.ts detecta despesas recorrentes, plano.test.ts é orçamento, não entitlement, revenuecat.test.ts cobre fonte fora de src, plano-pwa.test.ts possui expansão dinâmica. Não deduzir seleção pelo nome do arquivo. Autenticação, fila, privacidade e direitos exigem regressão conservadora, mais banco/integração quando aplicável. Estes achados não autorizam reclassificar risco ou renomear suítes nesta etapa.
