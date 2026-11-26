@@ -51,9 +51,13 @@ Prova #236 altera apenas teste de data inválida, não fonte do app. Redução d
 - Matrizes confirmadas: casa-pwa 16, criar-secao 20, contexto 29, paginaDaNota 5, tokens 93, widgets 11. O catálogo estático não deve atribuir contagem executável às declarações; distinguir testes, describe, helpers, expansões e TODO.
 - Testes de máscara, navegação, tokens, widgets e preferências não substituem verificação em dispositivo/navegador, autorização ou conformidade integral. Telemetria e exportação exigem atenção à privacidade.
 
+## Trilhas complementares
+
+Consulte [Trilhas de verificação fora do Jest](fora-do-jest.md) para comandos, limites, critérios de uso e grupos de dependências indiretas. O catálogo semântico automatizado consulta os lotes Markdown e compara hashes e relatório Jest; a execução do novo fluxo ainda deve ser validada no SHA final.
+
 ## Próximas etapas da infraestrutura
 
-Revisão semântica nominal Jest concluída. Ainda pendentes: reconciliar contagens por suíte com relatório Jest, gerar catálogo consultável que incorpore descrições semânticas e valide hashes/escopo, testar dependências conservadoras na seleção, provar alterações localizadas em fonte, implementar validador da curadoria, documentar suítes não-Jest (pgTAP/web/Node/Python) e conferir gates e proteção da main. Não reduzir regressão final nesta fase. O TODO permanece explicitamente pendente; não convertê-lo em aprovação nem presumir ausência do recurso sem conferir código atual.
+Revisão semântica nominal Jest concluída. Ainda pendentes: comprovar reconciliação e hashes no CI, validar os complementos conservadores e fallback por arquivo, provar alterações localizadas em fonte, implementar validador da curadoria, inventariar individualmente os testes SQL/Python e conferir gates e proteção da main. Não reduzir regressão final nesta fase. O TODO permanece explicitamente pendente; não convertê-lo em aprovação nem presumir ausência do recurso sem conferir código atual.
 
 ## Regras para continuar
 
