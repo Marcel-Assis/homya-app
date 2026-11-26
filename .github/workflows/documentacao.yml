@@ -22,6 +22,19 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Diagnóstico temporário do PR 234: gera patch em runner somente leitura.
+      - name: Gerar patch de atualização documental
+        if: github.event.pull_request.number == 234 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'ci/testes-por-impacto'
+        run: |
+          npm run index
+          npm run docs:gerar
+          node scripts/contexto/indexar.js --conferir
+          node scripts/contexto/gerar-docs.js --conferir
+          git diff --no-ext-diff --no-color --binary -- docs/index docs/product/modulos docs/product/mapa-modulos.md docs/product/inventario.md docs/controle/COVERAGE.json > /tmp/homya-gerados.patch
+          echo HOMYA_PATCH_BEGIN
+          base64 -w 512 /tmp/homya-gerados.patch
+          echo HOMYA_PATCH_END
+          git restore -- docs/index docs/product/modulos docs/product/mapa-modulos.md docs/product/inventario.md docs/controle/COVERAGE.json
       - name: docs:check (erros travam; avisos aparecem aqui, com a dívida aceita contada)
         run: npm run docs:check
       - name: Documentos gerados em dia (docs:gerar não mudaria nada)
