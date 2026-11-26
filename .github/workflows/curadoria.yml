@@ -22,3 +22,7 @@ jobs:
         run: python3 scripts/contexto/curadoria/validar.py --autoteste
       - name: Acervo, inventário, referências e evidências
         run: python3 scripts/contexto/curadoria/validar.py
+      - name: Triagem de lançamento (ordem de revisão, sem decisão automática)
+        run: |
+          python3 scripts/contexto/curadoria/triagem.py --autoteste
+          python3 scripts/contexto/curadoria/triagem.py --saida /tmp/triagem-lancamento.csv
