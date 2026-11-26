@@ -224,10 +224,8 @@ export function kmPorLitro(c: Carro, ls: Abastecimento[], f?: string) {
       continue;
     }
     acc += litrosDe(l);
-    if (!l.full_tank) {
-      tipos.add(q);
-      continue;
-    }
+    tipos.add(q); // o abastecimento de fechamento também contribui para os litros do trecho
+    if (!l.full_tank) continue;
     if (l.km != null && l.km > ancora.km! && tipos.size === 1 && (!f || tipos.has(f))) ((km += l.km - ancora.km!), (lt += acc));
     ancora = l.km != null ? l : null;
     acc = 0;
