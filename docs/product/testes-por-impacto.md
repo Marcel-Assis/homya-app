@@ -1,0 +1,49 @@
+# Estratégia de testes por impacto
+
+## Regra para qualquer agente
+
+A seleção é automática e conservadora. Nunca diminuir o conjunto para conseguir verde, usar --passWithNoTests como evidência, desabilitar teste, alterar fixture para esconder falha ou aprovar merge com resultado de SHA anterior. Não executar contra produção. Em caso de dúvida, ampliar cobertura. Este documento é o detalhamento da regra global em AGENTS.md.
+
+## Comandos e quando usar
+
+| Comando | Finalidade / quando usar | Limite |
+|---|---|---|
+| npm run ci:plan | Antes de verificar: classifica o diff local contra a base e o trabalho não commitado; mostra modo, motivos, caminhos críticos e indicadores banco/docs/curadoria | Não executa teste; indicação de risco não é cobertura |
+| npm run verificar | Rodada local normal: plano, tipos integrais para código, lint e Jest relacionados ou suíte completa, docs:check | Não valida toda a web ou banco; seleção vazia recorre à suíte completa |
+| npm run verificar -- --tudo | Regressão local ampliada: tipos, lint, Jest e docs:check | Não substitui os workflows de build/browser/banco |
+| npm run test:catalog | Descobre suítes Jest e lista casos declarados, fontes estáticas, módulos, caminho e linha | Títulos não certificam semântica; casos parametrizados podem gerar várias execuções |
+| npm run test:catalog -- fila | Consulta direcionada por termo, arquivo, título ou módulo | Consulta, não execução |
+| npm run test:catalog -- --modulo carro | Lista suítes relacionadas estaticamente ao ID oficial | Não cobre todos os efeitos indiretos |
+| npm run test:module -- carro | Executa as suítes relacionadas ao módulo identificado | Adicional à verificação automática; módulo desconhecido ou seleção vazia é erro |
+| npm run test:full | Todos os testes Jest | Não roda build, navegador, banco ou importação |
+| npm run test:docs | Docs:check, documentos gerados e testes Jest das ferramentas de contexto | Importação Python e curadoria continuam verificações separadas |
+| npm run test:ci | Testes rápidos do classificador de impacto (Node nativo) | Não testa a aplicação |
+| npm run banco:testar | pgTAP local no Supabase descartável, após banco:subir | Não usar produção |
+| npm run banco:tipos | Comparação dos tipos com o banco local | Não certifica regras RLS |
+
+O índice canônico de testes usa a descoberta do Jest e o mapa que já existe em impacto/contexto; não manter uma segunda lista manual de nomes. Consultar o catálogo só para o tema relevante. Para interpretar um caso, ler o corpo no arquivo e linha fornecidos: o título é descrição declarada pelo autor, não garantia de que a asserção corresponde ao título. Casos dinâmicos/parametrizados, skips e helpers exigem conferência do código e relatório real de execução. Um teste pode aparecer em vários módulos, mas só roda uma vez por seleção. Ausência de ligação estática é lacuna, nunca aprovação para dispensar. A descrição semântica individual de cada caso ainda precisa de revisão humana/IA e não deve ser inventada pelo gerador.
+
+## Matriz de decisão
+
+| Alteração | Durante desenvolvimento/PR rascunho | PR funcional pronto |
+|---|---|---|
+| Markdown, CSV, JSON, YAML ou TXT em docs, instruções raiz conhecidas | Documentação (sem build, tsc e Jest do app) | Documentação |
+| TS/JS localizado em src ou testes | Tipos integrais, lint dos alterados, Jest relacionado, docs; ampliar por impact | Regressão completa |
+| Fila, dados, autenticação, permissões, recorrências, temas, componentes compartilhados ou configuração | Completa, conservadoramente | Completa |
+| Banco, migração, tipos gerados | Regressão + workflow Banco quando aplicável (no rascunho, usar banco local se necessário) | Regressão + Banco |
+| Exclusão, renomeação de código, arquivo desconhecido, diff incerto | Completa, investigar motivo | Completa |
+| Mudança no CI ou no próprio seletor | Completa e testes do classificador | Completa |
+
+Antes de editar, consultar impacto. Para alteração localizada, ampliar a seleção quando houver integração registrada, navegação por string, efeito em RPC/RLS, dependência dinâmica ou risco transversal que o Jest não enxerga. O plano por caminhos é primeira classificação, não um analisador semântico completo. Regressão completa pode ser necessária mesmo quando classificado como seletivo. Se o plano não cobre risco identificado, executar --tudo e explicar no PR.
+
+## GitHub Actions
+
+- Testes: plano em cada atualização do PR e acionamento manual. Rascunhos localizados usam verificação seletiva. PR funcional pronto sempre roda suíte Jest, tipos, lint, docs:check, compilação web, telas claro/escuro e rolagem. Cada novo SHA do PR pronto recebe nova execução. Execuções obsoletas canceladas.
+- Job final testes: verifica o estado esperado dos jobs; falha/cancelamento/skip inesperado não é sucesso. Dispensa de app em PR documental não substitui o workflow Documentação.
+- Documentação: docs:check, gerados, ferramentas de contexto e importação não destrutiva. Banco: pgTAP, tipos e ferramentas com Supabase local, filtrado por caminhos já existentes.
+- Manter proteção da main e confirmar os nomes efetivos das checks obrigatórias antes de adotar. Nenhum merge sem CI verde no SHA final. Não desativar a proteção para economizar.
+- Publicação, mudanças críticas, seleção incerta e acionamento manual mantêm regressão completa. Não usar ação de terceiros nova nesta fase.
+
+## Próximas etapas (não implementadas nesta fase)
+
+Medir duração real por suíte e job, classificar casos sem ligação estática, revisar descrições semânticas das asserções, ampliar dependências documentadas e implementar validador específico dos CSVs da curadoria. Comparar seleção com regressão completa em PRs representativos antes de reduzir a regressão exigida no merge. Verificar os cenários de mudanças em rascunho/pronto, somente docs, exclusão, banco, configuração, falha e cancelamento. Não inventar números de economia. A suíte existente continua intacta; não criar 38 workflows por módulo.
