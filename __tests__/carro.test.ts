@@ -56,5 +56,5 @@ test('a data escrita', () => {
   expect(lerData('10/03', '2026-10-21')).toBe('2026-03-10');
   expect(lerData('25/12', '2026-10-21')).toBe('2025-12-25');
   expect(lerData('10/3/25', '2026-10-21')).toBe('2025-03-10');
-  expect(lerData('31/02', '2026-10-21')).toBeNull();
+  expect(lerData('29/02', '2026-10-21')).toBeNull();
 });
