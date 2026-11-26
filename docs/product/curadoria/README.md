@@ -37,7 +37,7 @@ Path("HOMYA_CURADORIA_COMPLETA_v0.11.md").write_bytes(data)
 
 - Primeira auditoria: 150 registros históricos, separados das propostas funcionais.
 - Segunda curadoria: 2.930 de 3.002 propostas originais e 334 de 354 frentes originais; mais 20 frentes EV recuperadas por contexto, não transcrição. Dez lotes com contagens originais completas.
-- Lote 7: VE01–VE96 preservados; a seção 19 está truncada e EV01–EV20 são recuperação contextual. Validar a consolidação antes de fechar o escopo.
+- Lote 7: VE01–VE96 preservados; a seção 19 está truncada e EV01–EV20 são recuperação contextual. Consolidação temática revisada no complemento abaixo; transcrição original continua ausente.
 - Lote 12: 400 de 472 propostas originais, CE01–CE48 preservadas. Falta o texto individual da etapa 12.4 (PR01–PR72). Refazer apenas a análise de precificação e assinaturas, conciliando com DOC-43, DOC-46 e a documentação vigente de monetização. Identificar os novos requisitos como reconstrução/revisão, não originais recuperados. Não pressupor preços aprovados. Revalidar premissas e cálculos da consolidação comercial.
 - Terceira curadoria: DOC-47 preserva a metodologia e fundações FT01–FT16; etapa 3.1.2 está incompleta como transcrição. Prosseguir com inventário, deduplicação, conciliação com código, dependências, escopo, priorização, roadmap e aprovação. A recuperação não equivale à aprovação ou implementação.
 
@@ -45,7 +45,9 @@ Path("HOMYA_CURADORIA_COMPLETA_v0.11.md").write_bytes(data)
 
 - [Etapa 12.4 — Precificação e assinaturas](complementos/12.4-precificacao-assinaturas.md): reconstrução analítica (26/11/2026), 72 requisitos novos RPR01–RPR72, relacionados às frentes CE25–CE32. **Não são transcrição de PR01–PR72**; contagem de originais inalterada. Inclui benchmarking atualizado, hipóteses de preço, critérios pré-venda, modelo Casa e reconciliação. Estado: em análise, sem aprovação funcional. Revisão comercial concluída no complemento seguinte.
 
-- [Etapa 12.7 — Consolidação comercial revisada](complementos/12.7-consolidacao-comercial-revisada.md): revisão de DOC-46 (26/11/2026), conciliação das 48 frentes CE com os requisitos RPR, correção dos sete cenários históricos, modelo de lançamento individual, ponto de equilíbrio, aquisição, métricas, custos e gates comerciais. Não altera o acervo original nem contabiliza novas propostas. Próximo checkpoint: complemento de Veículos (EV01–EV20), depois inventário 3.1.
+- [Etapa 12.7 — Consolidação comercial revisada](complementos/12.7-consolidacao-comercial-revisada.md): revisão de DOC-46 (26/11/2026), conciliação das 48 frentes CE com os requisitos RPR, correção dos sete cenários históricos, modelo de lançamento individual, ponto de equilíbrio, aquisição, métricas, custos e gates comerciais. Não altera o acervo original nem contabiliza novas propostas. Complemento de Veículos concluído abaixo.
+
+- [Lote 7 — Consolidação de Veículos](complementos/07-consolidacao-veiculos.md): revisão das 20 frentes EV contextuais, matriz completa VE01–VE96 com prioridade original preservada, conciliação estática com IA-058/059/066 e I17/I18, regras quantitativas, dependências e critérios de aceitação. Não é transcrição recuperada; não acrescenta 20 frentes nem 96 propostas à contagem histórica. Cobertura temática dos 12 lotes concluída; checkpoint seguinte: etapa 3.1 — inventário mestre, começando por DOC-47 e rastreabilidade das fontes. Não implica aprovação de escopo.
 
 ## Política de continuidade
 
