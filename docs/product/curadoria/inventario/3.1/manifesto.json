@@ -1,0 +1,229 @@
+{
+  "versao": "3.1.2-v1",
+  "data": "2026-11-26",
+  "estado": "indexado_nao_deduplicado",
+  "totais": {
+    "originais": 2930,
+    "reconstruidos": 72,
+    "frentes_originais": 334,
+    "frentes_contextuais": 20,
+    "variantes_fora_contagem": 82,
+    "relacoes_primarias_mapeadas": 168,
+    "propostas_nominais_sem_mapeamento_primario": 2834
+  },
+  "lotes": [
+    {
+      "lote": "01",
+      "originais": 139,
+      "reconstruidos": 0,
+      "mapeados": 0
+    },
+    {
+      "lote": "02",
+      "originais": 209,
+      "reconstruidos": 0,
+      "mapeados": 0
+    },
+    {
+      "lote": "03",
+      "originais": 326,
+      "reconstruidos": 0,
+      "mapeados": 0
+    },
+    {
+      "lote": "04",
+      "originais": 218,
+      "reconstruidos": 0,
+      "mapeados": 0
+    },
+    {
+      "lote": "05",
+      "originais": 244,
+      "reconstruidos": 0,
+      "mapeados": 0
+    },
+    {
+      "lote": "06",
+      "originais": 240,
+      "reconstruidos": 0,
+      "mapeados": 0
+    },
+    {
+      "lote": "07",
+      "originais": 96,
+      "reconstruidos": 0,
+      "mapeados": 96
+    },
+    {
+      "lote": "08",
+      "originais": 156,
+      "reconstruidos": 0,
+      "mapeados": 0
+    },
+    {
+      "lote": "09",
+      "originais": 254,
+      "reconstruidos": 0,
+      "mapeados": 0
+    },
+    {
+      "lote": "10",
+      "originais": 320,
+      "reconstruidos": 0,
+      "mapeados": 0
+    },
+    {
+      "lote": "11",
+      "originais": 328,
+      "reconstruidos": 0,
+      "mapeados": 0
+    },
+    {
+      "lote": "12",
+      "originais": 400,
+      "reconstruidos": 72,
+      "mapeados": 72
+    }
+  ],
+  "prioridade_numerica_ausente": [
+    "L11:DOC-36:GP47",
+    "L11:DOC-36:GP48"
+  ],
+  "prioridades_condicionais": [
+    {
+      "id": "L12:DOC-42:ON05",
+      "prioridade": "P0, se lacuna persistir"
+    },
+    {
+      "id": "L12:DOC-43:PL70",
+      "prioridade": "P0 se vendas ativas"
+    }
+  ],
+  "arquivos_verificados": [
+    {
+      "arquivo": "lote-01-propostas.csv",
+      "sha_blob": "2ed4573206e1dc3f6132c7a83c3833b29375bbc2",
+      "registros": 139
+    },
+    {
+      "arquivo": "lote-02-propostas.csv",
+      "sha_blob": "0c3fda1820960519aea00f326297828877570c33",
+      "registros": 209
+    },
+    {
+      "arquivo": "lote-03-propostas.csv",
+      "sha_blob": "cf982be89a10699f601d5dadcb3db5b87067ad40",
+      "registros": 326
+    },
+    {
+      "arquivo": "lote-04-propostas.csv",
+      "sha_blob": "2da0f6065f6f03e59d840d4acd057cd65c09c7b8",
+      "registros": 218
+    },
+    {
+      "arquivo": "lote-05-propostas.csv",
+      "sha_blob": "0f36a86175b4080a5d5afdf6c6497d009aeaa602",
+      "registros": 244
+    },
+    {
+      "arquivo": "lote-06-propostas.csv",
+      "sha_blob": "e2416149354e50d61d9e7212132ae58dfb1af73b",
+      "registros": 240
+    },
+    {
+      "arquivo": "lote-07-propostas.csv",
+      "sha_blob": "00c15a2d65f5b89fe471b0fae0f30be86f05ce76",
+      "registros": 96
+    },
+    {
+      "arquivo": "lote-08-propostas.csv",
+      "sha_blob": "987478630fa3ea1aa598b4c64b658cefa832b565",
+      "registros": 156
+    },
+    {
+      "arquivo": "lote-09-propostas.csv",
+      "sha_blob": "7ef00e01993af83ac28c248f4e59b3dff3ee444d",
+      "registros": 254
+    },
+    {
+      "arquivo": "lote-10-propostas.csv",
+      "sha_blob": "a25ae470f1cecd4ddaa626615bb494c52493d5c2",
+      "registros": 320
+    },
+    {
+      "arquivo": "lote-11-propostas.csv",
+      "sha_blob": "b234c2407fc32fcde0a7135499d4684ae6700eb3",
+      "registros": 328
+    },
+    {
+      "arquivo": "lote-12-propostas.csv",
+      "sha_blob": "863a7a0c2744eabd3ce6ebc0ea3619d3ecb63bf7",
+      "registros": 472
+    },
+    {
+      "arquivo": "variantes-patrimonio.csv",
+      "sha_blob": "b1522be68561dfd1502828b9e4f32ce11bcfefbb",
+      "registros": 82
+    },
+    {
+      "arquivo": "frentes.csv",
+      "sha_blob": "f9060eebe56522b89a744f7aa60268645fdf980c",
+      "registros": 354
+    }
+  ],
+  "fontes": [
+    {
+      "arquivo": "docs/product/curadoria/acervo/v0.11/parte-11.md",
+      "sha_blob": "872f5f9b5fc8c48b5f8b93b20fb2eb08c65f1d43"
+    },
+    {
+      "arquivo": "docs/product/curadoria/acervo/v0.11/parte-03.md",
+      "sha_blob": "d68784729dc01413cd223dcf579ab3e9669b379a"
+    },
+    {
+      "arquivo": "docs/product/curadoria/acervo/v0.11/parte-04.md",
+      "sha_blob": "de5350155e1c3c8c2afa66e89a2ab2f0855e1d28"
+    },
+    {
+      "arquivo": "docs/product/curadoria/acervo/v0.11/parte-05.md",
+      "sha_blob": "5fef2e3245c108bd18b8b35380a68cbb600a1131"
+    },
+    {
+      "arquivo": "docs/product/curadoria/acervo/v0.11/parte-02.md",
+      "sha_blob": "7bc412032b9b4262ecc1c5013b1d69ddd15f70f9"
+    },
+    {
+      "arquivo": "docs/product/curadoria/acervo/v0.11/parte-06.md",
+      "sha_blob": "fa7183c9068ef7dd96548aac5cb78b0c97165f79"
+    },
+    {
+      "arquivo": "docs/product/curadoria/acervo/v0.11/parte-07.md",
+      "sha_blob": "febad240646782ce9ab1b4682ce867dddacbd835"
+    },
+    {
+      "arquivo": "docs/product/curadoria/acervo/v0.11/parte-01.md",
+      "sha_blob": "a3dd0668a3ce71398a12bfb8d1d16164a4491b1c"
+    },
+    {
+      "arquivo": "docs/product/curadoria/acervo/v0.11/parte-08.md",
+      "sha_blob": "d003d939bba9cd1cc68dd004f8376c6c59ae3d58"
+    },
+    {
+      "arquivo": "docs/product/curadoria/acervo/v0.11/parte-09.md",
+      "sha_blob": "8c52d684c0b16125a4490d20cf479bb3de686b58"
+    },
+    {
+      "arquivo": "docs/product/curadoria/acervo/v0.11/parte-10.md",
+      "sha_blob": "4b98dba2d9c009aa37c114ab01aa243ddfd3de63"
+    },
+    {
+      "arquivo": "docs/product/curadoria/complementos/12.4-precificacao-assinaturas.md",
+      "sha_blob": "f28cfa81d8dfe6207d16d44bda884774d4fba5c0"
+    },
+    {
+      "arquivo": "docs/product/curadoria/complementos/07-consolidacao-veiculos.md",
+      "sha_blob": "6626c118183d0f4b8988a74f5acfaa10650e7ea0"
+    }
+  ],
+  "verificacao": "Releitura dos 14 CSVs publicados; contagem, unicidade, campos de fonte, larguras de linhas e integridade referencial das 168 relações. Não valida equivalência semântica, estado atual ou aceitação."
+}
