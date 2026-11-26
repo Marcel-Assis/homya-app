@@ -1,11 +1,11 @@
 # Documentação viva: roda em cada envio ao PR (aberto, atualizado, reaberto). É leve (cerca de 1 min): só as ferramentas de
-# contexto, sem a suíte do app nem a compilação, que continuam uma vez só, quando o PR sai do rascunho (testes.yml; Gus, 17/10).
+# contexto, sem a suíte do app nem a compilação, que seguem o plano de impacto e rodam integralmente no SHA final funcional (testes.yml; Gus, 17/10).
 # Nenhum passo publica nada. Trava: referência quebrada, lacuna NOVA de cobertura (a antiga está em docs/controle/divida-aceita.json),
 # documento gerado fora de dia, importação das auditorias que mudaria o catálogo vivo.
 name: Documentação
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, ready_for_review]
 concurrency:
   group: documentacao-${{ github.event.pull_request.number }}
   cancel-in-progress: true
