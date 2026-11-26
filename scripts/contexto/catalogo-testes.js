@@ -34,7 +34,7 @@ function nomes(file) {
 const args=process.argv.slice(2);
 const mi=args.indexOf('--modulo');
 const modulo=mi>=0?args[mi+1]:null;
-const filtro=args.filter((a,i)=>!a.startsWith('--') && i!==mi+1 || (mi<0 && !a.startsWith('--'))).join(' ').toLowerCase();
+const filtro=args.filter((a,i)=>!a.startsWith('--') && (mi<0 || i!==mi+1)).join(' ').toLowerCase();
 const r=executar(['--listTests','--json','--runInBand']);
 if(r.status!==0 || r.error) throw Error(r.error?.message || r.stderr || 'Jest não listou suítes');
 const lista=JSON.parse(r.stdout);
@@ -48,8 +48,9 @@ for(const [arq,testes] of Object.entries(b.ix.testMap.porArquivo)) for(const tes
 }
 const suites=lista.map(file=>{
   const caminho=rel(file), arquivos=[...(inverso.get(caminho)||[])].sort();
-  const modulos=[...new Set(arquivos.map(a=>b.ix.codeMap[a]?.modulo).filter(Boolean))].sort();
-  return { arquivo:caminho, modulos, fontes:arquivos, casos:nomes(file), quandoUsar: arquivos.length?'Quando mudar uma fonte ligada ou o contrato de um módulo listado; confirmar dependências indiretas com impact.':'Revisar o código e contratos; sem ligação estática, nunca presumir dispensável.' };
+  const funcs=b.funcs.filter(f=>(f.testes||[]).includes(caminho));
+  const modulos=[...new Set([...arquivos.map(a=>b.ix.codeMap[a]?.modulo),...funcs.map(f=>f.modulo)].filter(Boolean))].sort();
+  return { arquivo:caminho, modulos, funcionalidades:funcs.map(f=>({id:f.id,nome:f.nome})), fontes:arquivos, casos:nomes(file), quandoUsar: (arquivos.length||funcs.length)?'Quando mudar uma fonte ligada ou o contrato de um módulo listado; confirmar dependências indiretas com impact.':'Revisar o código e contratos; sem ligação estática, nunca presumir dispensável.' };
 }).sort((a,b)=>a.arquivo.localeCompare(b.arquivo));
 const selecao=suites.filter(s=>(!modulo||s.modulos.includes(modulo))&&(!filtro||JSON.stringify(s).toLowerCase().includes(filtro)));
 if(args.includes('--executar')){
