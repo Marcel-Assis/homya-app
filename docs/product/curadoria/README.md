@@ -49,6 +49,10 @@ Path("HOMYA_CURADORIA_COMPLETA_v0.11.md").write_bytes(data)
 
 - [Lote 7 — Consolidação de Veículos](complementos/07-consolidacao-veiculos.md): revisão das 20 frentes EV contextuais, matriz completa VE01–VE96 com prioridade original preservada, conciliação estática com IA-058/059/066 e I17/I18, regras quantitativas, dependências e critérios de aceitação. Não é transcrição recuperada; não acrescenta 20 frentes nem 96 propostas à contagem histórica. Cobertura temática dos 12 lotes concluída; checkpoint seguinte: etapa 3.1 — inventário mestre, começando por DOC-47 e rastreabilidade das fontes. Não implica aprovação de escopo.
 
+## Terceira curadoria — inventário mestre
+
+- [Etapa 3.1.2 — Inventário e indexação das fontes](inventario/3.1/README.md): 12 CSVs de propostas (2.930 originais + 72 reconstruções RPR), 354 frentes (334 originais + 20 EV contextuais), 82 variantes de Patrimônio fora da contagem e manifesto de integridade. Releitura de 14 CSVs confirmada; 168 relações proposta→frente mapeadas, 2.834 nominais pendentes de relacionamento. Domínios oficiais: 38, corrigindo contagem histórica de 37. **Próximo checkpoint: 3.1.3 — rastreabilidade semântica e cruzamento com auditoria/catálogos**, antes de deduplicação. Nenhum requisito aprovado ou código alterado.
+
 ## Política de continuidade
 
 Preservar esta versão imutável. Publicar novas análises em arquivos separados por etapa e lote, com IDs estáveis, origem, status, evidências, limitações, alterações e decisões. Nunca sobrescrever transcrições nem contar variantes como propostas novas. Distinguir achados históricos de estado verificado no código atual. Os designs descartados não integram a retomada. Atualizar este índice quando novos materiais forem publicados. Nenhum código de aplicação foi alterado por este arquivamento.
