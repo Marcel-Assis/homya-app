@@ -35,3 +35,7 @@ L01:DOC-02:E18 — Personalização e monetização — tem seis relações secu
 5. Registrar critérios de entrada em 3.2, não considerar mapeamento como aceite funcional ou certificação de código.
 
 Nenhum código alterado; nenhuma venda, teste de aplicação ou validação técnica executada. Cobertura estrutural ≠ qualidade semântica.
+
+## Adendo — uniformização do lote 07 (26/11/2026)
+
+[Matriz VE](lote-07-frentes.csv), blob cbced6eefcbfb2711de0671a80b0ecb318de7c0e, e [cruzamento EV](lote-07-cruzamento.md) publicados. As 96 primárias coincidem exatamente com o campo original de relação; 449 secundárias novas, nenhuma duplicada, inválida ou igual à primária. 20/20 frentes EV com primárias. O quadro anterior registra o estado histórico antes da uniformização; após o adendo, as 12 matrizes seguem a mesma convenção e o total secundário é **7.133**, mantendo **3.002 primárias, 353 frentes com primária, 354 com relação**. Pendência 1 concluída; pendências 2–5 permanecem abertas. Sem nova validação técnica ou aprovação de requisitos.
