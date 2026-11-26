@@ -5,7 +5,7 @@
 import type { Funcao, Tabela } from './supabase';
 
 export type Linha = Record<string, unknown>;
-type Base = { casa: string | null; em: string };
+type Base = { casa: string | null; em: string; tentada?: true };
 export type OpLinha = Base & { t: Tabela; m: Linha; ins?: Linha; patch?: Linha; del?: true; up?: string };
 /* cid: o id da conclusão criada no aparelho (o banco devolve outro); min: o tempo anotado antes de ela chegar */
 export type OpRpc = Base & { rpc: Funcao; args: Linha; cid?: string; min?: number };
@@ -28,7 +28,7 @@ export function enfileirar(fila: readonly Op[], op: Op, protegerPrimeira = false
   const nova = fila.slice();
   if (ehRpc(op)) return [...nova, op];
   const k = chave(op);
-  for (let i = nova.length - 1; i >= (protegerPrimeira ? 1 : 0); i--) {
+  for (let i = nova.length - 1; i >= (protegerPrimeira || fila[0]?.tentada ? 1 : 0); i--) {
     const o = nova[i];
     if (ehRpc(o)) break; // depois de uma função do banco a ordem importa: não junta por cima dela
     if (chave(o) === k) {

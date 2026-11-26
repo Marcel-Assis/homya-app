@@ -1,173 +1,267 @@
-/* A fila de gravação: guarda no aparelho o que a pessoa mudou e envia em ordem quando há internet.
-   Sem internet, o que se faz fica guardado (e aparece no selo "Sem internet · N mudanças guardadas").
-   Login vencido: espera a pessoa entrar de novo. O banco recusou: tira da fila e avisa. */
+/* Fila de gravação por conta. A primeira operação já tentada fica imutável; ACKs
+   e gravações locais pertencem à fila que os originou, nunca à conta atualmente aberta. */
 import NetInfo from '@react-native-community/netinfo';
-
 import { ler, gravar } from '@/lib/guardado';
 import { solto, type Funcao, type Tabela } from './supabase';
 import { desfecho, ehRpc, enfileirar, esperaDaFila, type Linha, type Op } from './fila-regras';
 import { tabelasDaOp } from './regras/leitura';
 
-type Estado = { pendentes: number; semRede: boolean; semLogin: boolean };
+type Estado = { pendentes: number; semRede: boolean; semLogin: boolean; semArmazenamento: boolean };
 type Ouvinte = (e: Estado) => void;
 type AoRecusar = (op: Op, msg: string) => void;
-
-let uid: string | null = null;
-let log: Op[] = [];
-let enviando = false;
-let semRede = false;
-let semLogin = false;
+type Fila = {
+  uid: string; log: Op[]; pronta: boolean; lendo: Promise<boolean> | null;
+  versao: number; salva: number; escrevendo: Promise<boolean> | null;
+  semRede: boolean; semLogin: boolean; semArmazenamento: boolean; falhas: number;
+  tocadas: Set<string>; idReal: Map<string, string>;
+};
+const filas = new Map<string, Fila>();
+let atual: Fila | null = null;
+let enviando: Fila | null = null;
 let espera: ReturnType<typeof setTimeout> | null = null;
-/* as falhas seguidas do servidor (ocupado, fora do ar): a espera até a próxima tentativa cresce com elas */
-let falhas = 0;
 const ouvintes = new Set<Ouvinte>();
-/* as tabelas que as gravações enviadas mudaram (as aceitas e as recusadas, que precisam voltar ao que o banco tem):
-   quando a fila esvazia, a leitura relê só essas (tirarTocadas) */
-const tocadas = new Set<string>();
 let aoRecusar: AoRecusar = () => {};
 
-const chave = () => (uid ? `homya-fila-${uid}` : null);
-const estado = (): Estado => ({ pendentes: log.length, semRede, semLogin });
+const chave = (f: Fila) => 'homya-fila-' + f.uid;
+const estado = (): Estado => ({
+  pendentes: atual?.log.length ?? 0, semRede: atual?.semRede ?? false,
+  semLogin: atual?.semLogin ?? false, semArmazenamento: atual?.semArmazenamento ?? false,
+});
 const avisar = () => ouvintes.forEach(f => f(estado()));
-const salvar = () => {
-  const k = chave();
-  if (k) gravar(k, log.length ? log : null);
-  avisar();
-};
+const avisarDa = (f: Fila) => { if (atual === f) avisar(); };
+const proteger = (f: Fila) => enviando === f || !!f.log[0]?.tentada;
+
+function agendar(ms = 600) {
+  if (espera) clearTimeout(espera);
+  espera = setTimeout(() => { espera = null; void enviar(); }, ms);
+}
+
+function liberarMemoria(f: Fila) {
+  if (atual !== f && enviando !== f && f.pronta && !f.lendo && !f.escrevendo && f.versao === f.salva) filas.delete(f.uid);
+}
+
+/* Uma escrita por conta por vez. Versões posteriores nunca são sobrescritas por
+   uma promessa antiga. Falha mantém a fila em memória e o selo avisa. */
+function persistir(f: Fila): Promise<boolean> {
+  if (!f.pronta) return Promise.resolve(false);
+  if (f.escrevendo) return f.escrevendo;
+  if (f.versao === f.salva) return Promise.resolve(true);
+  const tarefa = (async () => {
+    while (f.versao !== f.salva) {
+      const v = f.versao;
+      const snapshot = f.log.length ? f.log.slice() : null;
+      let ok = false;
+      try { ok = await gravar(chave(f), snapshot); } catch { /* manter em memória */ }
+      f.semArmazenamento = !ok;
+      if (!ok) {
+        avisarDa(f);
+        if (atual === f) agendar(15000);
+        return false;
+      }
+      f.salva = v;
+      avisarDa(f);
+    }
+    return true;
+  })();
+  f.escrevendo = tarefa;
+  void tarefa.finally(() => {
+    f.escrevendo = null;
+    liberarMemoria(f);
+  });
+  return tarefa;
+}
+
+function mudou(f: Fila) {
+  f.versao++;
+  avisarDa(f);
+  if (f.pronta) void persistir(f);
+}
+
+function lerFila(f: Fila): Promise<boolean> {
+  if (f.pronta) return Promise.resolve(true);
+  if (f.lendo) return f.lendo;
+  const tarefa = (async () => {
+    try {
+      // Diferencia armazenamento ilegível de fila vazia; nunca sobrescreve o que não conseguiu ler.
+      const guardada = await ler<Op[]>(chave(f), [], true);
+      if (!Array.isArray(guardada)) throw Error('fila inválida');
+      const novas = f.log;
+      f.log = [...guardada, ...novas];
+      f.pronta = true;
+      f.semArmazenamento = false;
+      if (novas.length) mudou(f);
+      avisarDa(f);
+      return true;
+    } catch {
+      f.semArmazenamento = true;
+      avisarDa(f);
+      if (atual === f) agendar(15000);
+      return false;
+    }
+  })();
+  f.lendo = tarefa;
+  void tarefa.finally(() => { f.lendo = null; liberarMemoria(f); });
+  return tarefa;
+}
 
 export function ouvirFila(f: Ouvinte) {
   ouvintes.add(f);
   f(estado());
   return () => void ouvintes.delete(f);
 }
-export const quandoRecusar = (f: AoRecusar) => {
-  aoRecusar = f;
-};
+export const quandoRecusar = (f: AoRecusar) => { aoRecusar = f; };
 
-/* ao entrar (ou trocar de conta): o que ficou sem enviar da última vez. A fila de outra conta fica guardada com ela. */
+/* A troca é síncrona antes da primeira espera. A leitura tardia pertence à conta
+   anterior e não pode substituir a atual. */
 export async function carregarFila(id: string | null) {
-  if (id === uid) return;
-  uid = id;
-  tocadas.clear();
-  log = id ? await ler<Op[]>(chave()!, []) : [];
-  semLogin = false;
+  if (atual?.uid === id || (!atual && !id)) return;
+  const anterior = atual;
+  if (espera) clearTimeout(espera);
+  espera = null;
+  atual = id ? filas.get(id) ?? {
+    uid: id, log: [], pronta: false, lendo: null, versao: 0, salva: 0, escrevendo: null,
+    semRede: false, semLogin: false, semArmazenamento: false, falhas: 0,
+    tocadas: new Set<string>(), idReal: new Map<string, string>(),
+  } : null;
+  if (anterior) liberarMemoria(anterior);
   avisar();
-  enviar();
+  if (!atual) return;
+  const f = atual;
+  filas.set(f.uid, f);
+  f.semLogin = false;
+  await lerFila(f);
+  if (atual === f && f.pronta) agendar(0);
 }
 
-/* up: a inserção que troca a linha que já existe (as colunas da chave única, como em shop_eans: "household_id,ean") */
-export function gravarLinha(t: Tabela, m: Linha, op: { ins?: Linha; patch?: Linha; del?: true; up?: string }, casa: string | null) {
-  log = enfileirar(log, { t, m, ...op, casa, em: new Date().toISOString() }, enviando);
-  salvar();
+function adicionar(op: Op) {
+  const f = atual;
+  if (!f) { aoRecusar(op, 'Entre de novo antes de salvar.'); return; }
+  f.log = enfileirar(f.log, op, proteger(f));
+  mudou(f);
   agendar();
+}
+
+/* up: a inserção que troca a linha que já existe. */
+export function gravarLinha(t: Tabela, m: Linha, op: { ins?: Linha; patch?: Linha; del?: true; up?: string }, casa: string | null) {
+  adicionar({ t, m, ...op, casa, em: new Date().toISOString() });
 }
 
 export function chamarFuncao(rpc: Funcao, args: Linha, casa: string | null, extra: { cid?: string } = {}) {
-  log = enfileirar(log, { rpc, args, casa, em: new Date().toISOString(), ...extra });
-  salvar();
-  agendar();
+  adicionar({ rpc, args, casa, em: new Date().toISOString(), ...extra });
 }
 
-/* Desfazer antes de sair: tira da fila a operação que ainda não foi enviada (a primeira, se já está saindo, não).
-   true: tirou, e o banco nunca soube; false: já foi, e quem desfaz precisa mandar o contrário. */
+/* Só desfaz localmente o que nunca foi tentado. */
 export function tirarDaFila(achar: (op: Op) => boolean) {
-  const i = log.findIndex((o, j) => (j > 0 || !enviando) && achar(o));
+  const f = atual;
+  if (!f?.pronta) return false;
+  const i = f.log.findIndex((o, j) => (j > 0 || !proteger(f)) && achar(o));
   if (i < 0) return false;
-  log = log.filter((_, j) => j !== i);
-  salvar();
+  f.log = f.log.filter((_, j) => j !== i);
+  mudou(f);
   return true;
 }
 
-/* "Quanto tempo levou": a conclusão ainda na fila leva o tempo junto; a que já chegou muda pelo id que o banco deu
-   (set_completion_minutes, como o openMinutes do PWA) */
-const idReal = new Map<string, string>();
 export function anotarMinutos(cid: string, min: number, casa: string | null) {
-  const i = log.findIndex((o, j) => (j > 0 || !enviando) && ehRpc(o) && o.cid === cid);
+  const f = atual;
+  if (!f) return;
+  const i = f.log.findIndex((o, j) => (j > 0 || !proteger(f)) && ehRpc(o) && o.cid === cid);
   if (i >= 0) {
-    log = log.map((o, j) => (j === i ? { ...o, min } : o));
-    salvar();
+    f.log = f.log.map((o, j) => j === i ? { ...o, min } : o);
+    mudou(f);
     return;
   }
-  chamarFuncao('set_completion_minutes', { p_completion_id: idReal.get(cid) ?? cid, p_minutes: min }, casa);
+  chamarFuncao('set_completion_minutes', { p_completion_id: f.idReal.get(cid) ?? cid, p_minutes: min }, casa);
 }
 
-/* id novo para uma linha criada no aparelho (o banco aceita o id que vem do app, como no PWA) */
 export const novoId = () =>
   globalThis.crypto?.randomUUID?.() ??
   '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (Number(c) ^ ((Math.random() * 16) >> (Number(c) / 4))).toString(16));
 
-/* junta toques seguidos num envio só (como o WQ_IDLE do PWA) */
-function agendar(ms = 600) {
-  if (espera) clearTimeout(espera);
-  espera = setTimeout(enviar, ms);
-}
-
-async function mandar(op: Op) {
+async function mandar(op: Op, token: string) {
   if (ehRpc(op)) {
     const q = solto.rpc(op.rpc, op.args);
-    return op.casa ? q.setHeader('x-casa', op.casa) : q;
+    if (op.casa) q.setHeader('x-casa', op.casa);
+    return q.setHeader('Authorization', 'Bearer ' + token);
   }
   const tab = solto.from(op.t);
   let q;
   if (op.ins) q = op.up ? tab.upsert({ ...op.ins, ...op.m }, { onConflict: op.up }) : tab.insert({ ...op.ins, ...op.m });
   else if (op.del) q = tab.delete().match(op.m);
   else q = tab.update(op.patch ?? {}).match(op.m);
-  return op.casa ? q.setHeader('x-casa', op.casa) : q;
+  if (op.casa) q.setHeader('x-casa', op.casa);
+  return q.setHeader('Authorization', 'Bearer ' + token);
 }
 
 export async function enviar() {
-  if (enviando || !uid || semLogin) return;
-  enviando = true;
+  const f = atual;
+  if (enviando || !f || f.semLogin) return;
+  enviando = f;
   try {
-    while (log.length) {
-      const op = log[0];
+    if (!await lerFila(f) || atual !== f) return;
+    // Inclusive quando a fila já esvaziou: confirmar a remoção local antes de encerrar.
+    if (!await persistir(f)) return;
+    while (atual === f && f.log.length && !f.semLogin) {
+      // Marca antes da rede; após resposta perdida, não compactar nem desfazer como se nunca tivesse saído.
+      if (!f.log[0].tentada) { f.log[0] = { ...f.log[0], tentada: true }; mudou(f); }
+      if (!await persistir(f) || atual !== f) return;
+      const op = f.log[0];
       let r: { error: { message: string } | null; status: number; data?: unknown };
       try {
-        r = await mandar(op);
+        const { data, error } = await solto.auth.getSession();
+        if (atual !== f) return;
+        if (error || data.session?.user.id !== f.uid || !data.session.access_token) {
+          f.semLogin = true; avisarDa(f); return;
+        }
+        // Não deixar o cliente escolher um token de outra conta após a troca de sessão.
+        r = await mandar(op, data.session.access_token);
       } catch {
         r = { error: { message: 'sem rede' }, status: 0 };
       }
-      // a linha nova já chegou numa tentativa cuja resposta se perdeu: o banco diz que ela existe (409), e está tudo certo
-      const d = !ehRpc(op) && op.ins && r.status === 409 ? 'ok' : desfecho(r.status, !!r.error);
+      const d = desfecho(r.status, !!r.error);
       if (d === 'sem-rede') {
-        if (!semRede) { semRede = true; avisar(); }
-        falhas += 1;
-        agendar(esperaDaFila(falhas, r.status)); // tenta de novo sozinha, esperando mais a cada falha; a volta da internet também chama enviar()
+        f.semRede = true; f.falhas++; avisarDa(f);
+        if (atual === f) agendar(esperaDaFila(f.falhas, r.status));
         return;
       }
-      if (d === 'sem-login') { semLogin = true; avisar(); return; }
-      falhas = 0;
-      log = log.slice(1);
-      tabelasDaOp(op).forEach(t => tocadas.add(t));
+      if (d === 'sem-login') { f.semLogin = true; avisarDa(f); return; }
+      f.falhas = 0;
+      // 409 não é ACK: pode ser FK/unique de outra linha. Recusar explicitamente e reler.
+      f.log = f.log.slice(1);
+      tabelasDaOp(op).forEach(t => f.tocadas.add(t));
       const id = (r.data as { id?: string } | null)?.id;
       if (d === 'ok' && ehRpc(op) && op.cid && id) {
-        idReal.set(op.cid, id);
-        if (op.min) log = [{ rpc: 'set_completion_minutes', args: { p_completion_id: id, p_minutes: op.min }, casa: op.casa, em: op.em }, ...log];
+        f.idReal.set(op.cid, id);
+        if (op.min != null) f.log = [{ rpc: 'set_completion_minutes', args: { p_completion_id: id, p_minutes: op.min }, casa: op.casa, em: op.em }, ...f.log];
+        f.log = f.log.map(o => ehRpc(o) && o.rpc === 'set_completion_minutes' && o.args.p_completion_id === op.cid ? { ...o, args: { ...o.args, p_completion_id: id } } : o);
       }
-      if (d === 'recusada') aoRecusar(op, r.error?.message ?? '');
-      semRede = false;
-      salvar();
+      // Nunca exibir mensagem de erro de outra conta na sessão atual.
+      if (d === 'recusada' && atual === f) aoRecusar(op, r.error?.message ?? '');
+      f.semRede = false;
+      mudou(f);
+      if (!await persistir(f)) return;
     }
   } finally {
-    enviando = false;
+    enviando = null;
+    liberarMemoria(f);
+    if (atual && atual !== f) agendar(0);
   }
 }
 
-/* as tabelas que a fila mudou desde a última vez que alguém perguntou ('*': uma função que a leitura não conhece) */
 export function tirarTocadas() {
-  const ts = [...tocadas];
-  tocadas.clear();
+  if (!atual) return [];
+  const ts = [...atual.tocadas];
+  atual.tocadas.clear();
   return ts;
 }
 
-/* depois de entrar de novo */
 export function liberarFila() {
-  semLogin = false;
+  if (!atual) return;
+  atual.semLogin = false;
   avisar();
-  enviar();
+  agendar(0);
 }
 
 NetInfo.addEventListener(s => {
-  if (s.isConnected && s.isInternetReachable !== false) enviar();
-  else if (s.isConnected === false && !semRede) { semRede = true; avisar(); }
+  if (s.isConnected && s.isInternetReachable !== false) void enviar();
+  else if (s.isConnected === false && atual && !atual.semRede) { atual.semRede = true; avisar(); }
 });

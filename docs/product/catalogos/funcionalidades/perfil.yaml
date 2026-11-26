@@ -228,11 +228,13 @@ funcionalidades:
     integracoes: [I29]
     problemas: [IA-077, IA-078, IA-079, IA-080, IA-081, IA-082, IA-083, IA-085, IA-086]
     regras:
-    - regra: Toda gravação entra numa fila guardada no aparelho por conta e é enviada em ordem; toques seguidos se juntam num envio (600 ms).
+    - regra: Toda gravação entra numa fila por conta e é enviada em ordem após persistência; só operações ainda não tentadas da mesma casa podem ser compactadas (600 ms).
       evidencia: src/dados/fila.ts#gravarLinha
+    - regra: Respostas e gravações locais pertencem à conta de origem; o envio confere a sessão e fixa seu token. Falha de armazenamento é indicada e impede envio até persistir.
+      evidencia: src/dados/fila.ts#enviar
     - regra: Sem rede, a fila espera mais a cada falha e tenta de novo sozinha; a volta da internet também envia.
       evidencia: src/dados/fila.ts#enviar
-    - regra: Inserção que o banco diz já existir (409) conta como feita (a resposta da tentativa anterior se perdeu).
+    - regra: Uma resposta 409 não confirma a inserção; a fila trata a recusa explicitamente e relê o banco.
       evidencia: src/dados/fila.ts#enviar
     - regra: Login vencido para a fila até a pessoa entrar de novo; gravação recusada sai da fila e a pessoa é avisada.
       evidencia: src/dados/fila.ts#enviar

@@ -91,52 +91,193 @@ describe('IA-079: compactação com envio em andamento', () => {
   });
 });
 
-/* Regressão V01 da auditoria independente: mock de resposta atrasada, sem rede real. */
+/* Regressões V01–V04 com armazenamento e sessão sintéticos. */
 const mockSendFila = jest.fn();
 const mockRecordsFila = new Map<string, Op[]>();
+const mockLerFila = jest.fn(async (key: string, fallback: Op[]) => structuredClone(mockRecordsFila.get(key) ?? fallback));
+const mockGravarFila = jest.fn(async (key: string, value: Op[] | null) => {
+  if (value) mockRecordsFila.set(key, structuredClone(value));
+  else mockRecordsFila.delete(key);
+  return true;
+});
+let mockUid = 'a';
 jest.mock('@react-native-community/netinfo', () => ({ addEventListener: jest.fn() }));
 jest.mock('@/lib/guardado', () => ({
-  ler: async (key: string, fallback: Op[]) => structuredClone(mockRecordsFila.get(key) ?? fallback),
-  gravar: async (key: string, value: Op[] | null) => {
-    if (value) mockRecordsFila.set(key, structuredClone(value));
-    else mockRecordsFila.delete(key);
-    return true;
-  },
+  ler: (...args: Parameters<typeof mockLerFila>) => mockLerFila(...args),
+  gravar: (...args: Parameters<typeof mockGravarFila>) => mockGravarFila(...args),
 }));
-jest.mock('@/dados/supabase', () => ({
-  solto: {
+jest.mock('@/dados/supabase', () => {
+  function req(op: Record<string, unknown>) {
+    const q = { setHeader: (name: string, value: string) => {
+      if (name === 'x-casa') { op.house = value; return q; }
+      return mockSendFila({ ...op, token: value });
+    }};
+    return q;
+  }
+  return { solto: {
+    auth: { getSession: async () => ({ data: { session: { user: { id: mockUid }, access_token: mockUid } }, error: null }) },
+    rpc: (rpc: string, args: object) => req({ rpc, args }),
     from: (table: string) => ({
-      update: (patch: object) => ({
-        match: (where: object) => ({ setHeader: (_: string, house: string) => mockSendFila({ table, patch, where, house }) }),
-      }),
+      update: (patch: object) => ({ match: (where: object) => req({ table, patch, where }) }),
+      insert: (row: object) => req({ table, row }),
     }),
-  },
-}));
+  }};
+});
 
-describe('V01: envio real da fila com ACK atrasado', () => {
+const ok = { status: 200, error: null };
+const load = () => require('@/dados/fila') as typeof import('@/dados/fila');
+const pendentes = (q: ReturnType<typeof load>) => {
+  let s!: Parameters<Parameters<typeof q.ouvirFila>[0]>[0];
+  q.ouvirFila(x => { s = x; })();
+  return s;
+};
+const flush = async () => { for (let i = 0; i < 25; i++) await Promise.resolve(); };
+function atrasar() {
+  let ack!: (r: typeof ok) => void;
+  mockSendFila.mockReturnValueOnce(new Promise(resolve => { ack = resolve; }));
+  return () => ack(ok);
+}
+
+describe('R2: fila, sessão e persistência', () => {
   beforeEach(() => {
     jest.resetModules();
     jest.useFakeTimers();
+    mockUid = 'a';
     mockRecordsFila.clear();
-    mockSendFila.mockReset().mockResolvedValue({ status: 200, error: null });
+    mockLerFila.mockReset().mockImplementation(async (key, fallback) => structuredClone(mockRecordsFila.get(key) ?? fallback));
+    mockGravarFila.mockReset().mockImplementation(async (key, value) => {
+      if (value) mockRecordsFila.set(key, structuredClone(value));
+      else mockRecordsFila.delete(key);
+      return true;
+    });
+    mockSendFila.mockReset().mockResolvedValue(ok);
   });
-  afterEach(() => {
-    jest.clearAllTimers();
-    jest.useRealTimers();
-  });
-  test('mudança posterior durante o envio chega em segundo envio e não é perdida', async () => {
-    const q = require('@/dados/fila') as typeof import('@/dados/fila');
+  afterEach(() => { jest.clearAllTimers(); jest.useRealTimers(); });
+
+  test('V01: patch posterior ao envio chega em segundo envio', async () => {
+    const q = load();
     await q.carregarFila('a');
     q.gravarLinha('tasks', { id: 't' }, { patch: { title: '2' } }, 'a');
-    let acknowledge!: (response: { status: number; error: null }) => void;
-    mockSendFila.mockReturnValueOnce(new Promise(resolve => { acknowledge = resolve; }));
+    const ack = atrasar();
     const running = q.enviar();
-    expect(mockSendFila).toHaveBeenCalledWith({ table: 'tasks', patch: { title: '2' }, where: { id: 't' }, house: 'a' });
+    await flush();
+    expect(mockSendFila).toHaveBeenCalledTimes(1);
     q.gravarLinha('tasks', { id: 't' }, { patch: { title: '3' } }, 'a');
-    expect(mockRecordsFila.get('homya-fila-a')).toHaveLength(2);
-    acknowledge({ status: 200, error: null });
+    ack();
     await running;
     expect(mockSendFila.mock.calls.map(([op]) => op.patch.title)).toEqual(['2', '3']);
     expect(mockRecordsFila.has('homya-fila-a')).toBe(false);
+  });
+
+  test('V02: ACK de A após trocar para B não consome operação de B', async () => {
+    const q = load();
+    mockRecordsFila.set('homya-fila-b', [linha({ casa:'b', patch:{display_name:'B'} })]);
+    await q.carregarFila('a');
+    q.gravarLinha('tasks', { id:'a' }, { patch:{title:'A'} }, 'a');
+    const ack = atrasar();
+    const running = q.enviar();
+    await flush();
+    mockUid = 'b';
+    await q.carregarFila('b');
+    expect(pendentes(q).pendentes).toBe(1);
+    ack();
+    await running;
+    expect(mockRecordsFila.has('homya-fila-a')).toBe(false);
+    expect(mockRecordsFila.get('homya-fila-b')).toHaveLength(1);
+    await q.enviar();
+    expect(mockSendFila.mock.calls.map(([op]) => op.token)).toEqual(['Bearer a','Bearer b']);
+    expect(pendentes(q).pendentes).toBe(0);
+  });
+
+  test('sessão do cliente divergente nunca envia com token de outra conta', async () => {
+    const q = load();
+    await q.carregarFila('a');
+    q.gravarLinha('tasks', {id:'a'}, {patch:{title:'A'}}, 'a');
+    mockUid = 'b';
+    await q.enviar();
+    expect(mockSendFila).not.toHaveBeenCalled();
+    expect(pendentes(q)).toMatchObject({pendentes:1,semLogin:true});
+    expect(mockRecordsFila.get('homya-fila-a')).toHaveLength(1);
+  });
+
+  test('leitura tardia de A não substitui B', async () => {
+    const q = load();
+    let release!: (v: Op[]) => void;
+    mockLerFila.mockReturnValueOnce(new Promise(resolve => { release = resolve; }));
+    const a = q.carregarFila('a');
+    mockUid = 'b';
+    await q.carregarFila('b');
+    release([linha({patch:{display_name:'A'}})]);
+    await a;
+    expect(pendentes(q).pendentes).toBe(0);
+    await q.enviar();
+    expect(mockSendFila).not.toHaveBeenCalled();
+  });
+
+  test.each(['23503','23505'])('V03: conflito %s não é ACK silencioso', async code => {
+    const q = load();
+    await q.carregarFila('a');
+    const refusal = jest.fn();
+    q.quandoRecusar(refusal);
+    mockSendFila.mockResolvedValueOnce({ status:409,error:{code,message:'conflito'} });
+    q.gravarLinha('tasks', {id:'t'}, {ins:{title:'X'}}, 'a');
+    await q.enviar();
+    expect(refusal).toHaveBeenCalledWith(expect.objectContaining({t:'tasks'}),'conflito');
+    expect(pendentes(q).pendentes).toBe(0);
+  });
+
+  test('V04: falha de armazenamento mantém pendência e bloqueia rede até recuperação', async () => {
+    const q = load();
+    await q.carregarFila('a');
+    mockGravarFila.mockResolvedValue(false);
+    q.gravarLinha('tasks', {id:'t'}, {patch:{title:'X'}}, 'a');
+    await q.enviar();
+    expect(mockSendFila).not.toHaveBeenCalled();
+    expect(pendentes(q)).toMatchObject({pendentes:1,semArmazenamento:true});
+    mockGravarFila.mockImplementation(async (key,value) => {
+      if (value) mockRecordsFila.set(key, structuredClone(value)); else mockRecordsFila.delete(key);
+      return true;
+    });
+    await q.enviar();
+    expect(mockSendFila).toHaveBeenCalledTimes(1);
+    expect(pendentes(q)).toMatchObject({pendentes:0,semArmazenamento:false});
+  });
+
+  test('leitura corrompida não sobrescreve fila existente', async () => {
+    const q = load();
+    mockLerFila.mockRejectedValue(Error('storage'));
+    await q.carregarFila('a');
+    q.gravarLinha('tasks', {id:'t'}, {patch:{title:'X'}}, 'a');
+    await q.enviar();
+    expect(mockGravarFila).not.toHaveBeenCalled();
+    expect(mockSendFila).not.toHaveBeenCalled();
+    expect(pendentes(q)).toMatchObject({pendentes:1,semArmazenamento:true});
+  });
+
+  test('operação tentada continua imutável após resposta perdida', async () => {
+    const q = load();
+    await q.carregarFila('a');
+    mockSendFila.mockResolvedValueOnce({status:503,error:{message:'indisponível'}});
+    q.gravarLinha('tasks', {id:'t'}, {ins:{title:'X'}}, 'a');
+    await q.enviar();
+    expect(q.tirarDaFila(() => true)).toBe(false);
+    q.gravarLinha('tasks', {id:'t'}, {patch:{title:'Y'}}, 'a');
+    expect(pendentes(q).pendentes).toBe(2);
+    await q.enviar();
+    expect(mockSendFila.mock.calls.map(([op]) => op.row?.title ?? op.patch?.title)).toEqual(['X','X','Y']);
+  });
+
+  test('gravações locais não ultrapassam uma escrita anterior', async () => {
+    const q = load();
+    await q.carregarFila('a');
+    let release!: (v:boolean)=>void;
+    mockGravarFila.mockReturnValueOnce(new Promise(resolve => { release=resolve; }));
+    q.gravarLinha('tasks',{id:'1'},{patch:{title:'A'}},'a');
+    q.gravarLinha('tasks',{id:'2'},{patch:{title:'B'}},'a');
+    expect(mockGravarFila).toHaveBeenCalledTimes(1);
+    release(true);
+    await flush();
+    expect(mockGravarFila).toHaveBeenCalledTimes(2);
+    expect(mockRecordsFila.get('homya-fila-a')).toHaveLength(2);
   });
 });
