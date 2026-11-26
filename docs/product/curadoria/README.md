@@ -41,6 +41,10 @@ Path("HOMYA_CURADORIA_COMPLETA_v0.11.md").write_bytes(data)
 - Lote 12: 400 de 472 propostas originais, CE01–CE48 preservadas. Falta o texto individual da etapa 12.4 (PR01–PR72). Refazer apenas a análise de precificação e assinaturas, conciliando com DOC-43, DOC-46 e a documentação vigente de monetização. Identificar os novos requisitos como reconstrução/revisão, não originais recuperados. Não pressupor preços aprovados. Revalidar premissas e cálculos da consolidação comercial.
 - Terceira curadoria: DOC-47 preserva a metodologia e fundações FT01–FT16; etapa 3.1.2 está incompleta como transcrição. Prosseguir com inventário, deduplicação, conciliação com código, dependências, escopo, priorização, roadmap e aprovação. A recuperação não equivale à aprovação ou implementação.
 
+## Complementos publicados
+
+- [Etapa 12.4 — Precificação e assinaturas](complementos/12.4-precificacao-assinaturas.md): reconstrução analítica (26/11/2026), 72 requisitos novos RPR01–RPR72, relacionados às frentes CE25–CE32. **Não são transcrição de PR01–PR72**; contagem de originais inalterada. Inclui benchmarking atualizado, hipóteses de preço, critérios pré-venda, modelo Casa e reconciliação. Estado: em análise, sem aprovação funcional. Próximo passo: revisão da etapa 12.7.
+
 ## Política de continuidade
 
 Preservar esta versão imutável. Publicar novas análises em arquivos separados por etapa e lote, com IDs estáveis, origem, status, evidências, limitações, alterações e decisões. Nunca sobrescrever transcrições nem contar variantes como propostas novas. Distinguir achados históricos de estado verificado no código atual. Os designs descartados não integram a retomada. Atualizar este índice quando novos materiais forem publicados. Nenhum código de aplicação foi alterado por este arquivamento.
