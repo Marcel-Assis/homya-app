@@ -47,6 +47,7 @@ import { cfgLuta, lutaTexto } from '@/dados/regras/habitos/luta';
 import { erroDoRegistro, livroAtual, livros, livrosDepois, paginas, paginasDoRegistro, previsao, cfgDosLivros } from '@/dados/regras/habitos/leitura';
 import { diaDoCiclo, FLUXOS, infoCiclo, limparInfo, listaDeSintomas, AVISO_CICLO } from '@/dados/regras/habitos/ciclo';
 import {
+  aplicarPlanoLista,
   avisoDoPlano,
   BASE_DIETA,
   cfgDieta,
@@ -1143,7 +1144,7 @@ function Ciclo({ g, c }: Props) {
 function Dieta({ g, c, parte }: Props & { parte?: 'hoje' | 'plano' }) {
   const { definirDia } = useHabitos();
   const { dados } = useDados();
-  const { anotarItem } = useCompras();
+  const { anotarItem, mudarItem } = useCompras();
   const aviso = useAviso();
   const cf = cfgDieta(g),
     on = diaDeDieta(cf, c.hoje),
@@ -1157,8 +1158,15 @@ function Dieta({ g, c, parte }: Props & { parte?: 'hoje' | 'plano' }) {
   };
   const porNaLista = () => {
     const P = planoDaLista(cf, per, c.precos || [], dados.compras, new Set(dados.frequentes.filter(f => (f as { stock?: number }).stock === 2).map(f => chaveProduto(f.title))));
-    const volta = P.add.map(x => anotarItem(`${x.title}`, x.quantity).desfazer).filter(Boolean) as (() => void)[];
-    aviso(avisoDoPlano(P), volta.length ? { desfazer: () => volta.forEach(f => f()) } : undefined);
+    const resultado = aplicarPlanoLista(P, {
+      adicionar: x => anotarItem(x.title, x.quantity).desfazer,
+      atualizar: x => {
+        const item = dados.compras.find(i => i.id === x.id && !i.checked && i.quantity === x.de);
+        return item ? mudarItem(item, { quantity: x.para }) : undefined;
+      },
+    });
+    const msg = resultado.falhas ? `${avisoDoPlano(resultado.plano)} · ${resultado.falhas} não atualizado(s); confira a lista.` : avisoDoPlano(resultado.plano);
+    aviso(msg, resultado.desfazer ? { desfazer: resultado.desfazer } : undefined);
   };
   const S0 = somaDaDieta(cf, per, c.precos || []),
     pw = PERIODOS_DIETA[per][2],

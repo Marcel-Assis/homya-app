@@ -10,67 +10,85 @@ import { usePathname } from 'expo-router';
 import { erroDeQuem } from './erros';
 import { solto, supabase } from './supabase';
 import { useSessao } from './sessao';
-import { abaDoPainel, agenteDoApp, deveEnviarErro, origemDoLink, plataformaDoApp, versaoDoApp } from './uso-regras';
-
-type Evento = { name: string; props: Record<string, unknown> | null; household_id: string | null; user_id: string };
+import { abaDoPainel, agenteDoApp, deveEnviarErro, origemDoLink, plataformaDoApp, versaoDoApp, trocarEscopoUso, tokenDoEscopo, reporUso, type EscopoUso } from './uso-regras';
 
 const V = Constants.expoConfig?.version ?? null;
-let uid: string | null = null;
+let escopo = trocarEscopoUso(null, null);
 let casa: string | null = null;
-let fila: Evento[] = [];
 let espera: ReturnType<typeof setTimeout> | null = null;
-const errosVistos = new Set<string>();
-let ultimaAbertura = 0;
+
+async function tokenDaOrigem(origem: EscopoUso) {
+  const { data, error } = await supabase.auth.getSession();
+  return error ? null : tokenDoEscopo(escopo, origem, data.session);
+}
 
 /* uma abertura por volta para a frente (o iPhone passa por "inactive" e "active" só de puxar a central) */
 function abriu() {
-  if (!uid || Date.now() - ultimaAbertura < 30000) return;
-  ultimaAbertura = Date.now();
+  if (!escopo.uid || Date.now() - escopo.ultimaAbertura < 30000) return;
+  escopo.ultimaAbertura = Date.now();
   medir('open', { v: versaoDoApp(V), platform: plataformaDoApp(Platform.OS) });
   enviarOrigem();
 }
 
 /* de onde a conta nova veio (aba Marketing do painel): uma vez por abertura; o banco só aceita da conta com até 3 dias e
    fica com o primeiro registro (se a pessoa veio antes pelo site, vale o do site) */
-let origemFeita: string | null = null;
 function enviarOrigem() {
-  if (!uid || origemFeita === uid) return;
-  origemFeita = uid;
-  Linking.getInitialURL()
-    .then(url => solto.rpc('set_origin', origemDoLink(url, Platform.OS)))
-    .then(() => {}, () => {});
+  const origem = escopo;
+  if (!origem.uid || origem.origemFeita) return;
+  origem.origemFeita = true;
+  Linking.getInitialURL().then(async url => {
+    const token = await tokenDaOrigem(origem);
+    if (!token || escopo !== origem) return;
+    await solto.rpc('set_origin', origemDoLink(url, Platform.OS)).setHeader('Authorization', 'Bearer ' + token);
+  }).catch(() => {});
 }
 
 export function medir(name: string, props?: Record<string, unknown>) {
-  if (!uid) return;
-  fila.push({ name, props: { ...props, app: 'app' }, household_id: casa, user_id: uid });
+  if (!escopo.uid) return;
+  escopo.fila.push({ name, props: { ...props, app: 'app' }, household_id: casa, user_id: escopo.uid });
+  escopo.fila = escopo.fila.slice(-200);
   if (espera) clearTimeout(espera);
   espera = setTimeout(enviarUso, 8000);
-  if (fila.length >= 20) enviarUso();
+  if (escopo.fila.length >= 20) void enviarUso();
 }
 
 export async function enviarUso() {
   if (espera) clearTimeout(espera);
-  const q = fila.splice(0);
-  if (!q.length) return;
-  let r: { error: unknown; status: number };
+  espera = null;
+  const origem = escopo;
+  if (!origem.uid || origem.enviando || !origem.fila.length) return;
+  origem.enviando = true;
+  const q = origem.fila.splice(0).filter(e => e.user_id === origem.uid);
+  let falhou = false;
   try {
-    r = await solto.from('usage_events').insert(q);
-  } catch (e) {
-    r = { error: e, status: 0 };
+    const token = await tokenDaOrigem(origem);
+    if (!token || escopo !== origem || !q.length) return;
+    const r = await solto.from('usage_events').insert(q).setHeader('Authorization', 'Bearer ' + token);
+    if (r.error && !r.status) {
+      falhou = true;
+      reporUso(escopo, origem, q);
+    }
+  } catch {
+    falhou = true;
+    reporUso(escopo, origem, q);
+  } finally {
+    origem.enviando = false;
+    if (!falhou && escopo === origem && origem.fila.length && !espera) espera = setTimeout(enviarUso, 8000);
   }
-  if (r.error && !r.status) fila = [...q, ...fila].slice(-200); // sem internet: vai no próximo envio
 }
 
 export function registrarErro(message: unknown, source?: string) {
   try {
-    if (!uid) return;
+    const origem = escopo;
+    if (!origem.uid) return;
     const m = String(message || 'erro').slice(0, 500);
-    if (!deveEnviarErro(errosVistos, m)) return;
-    supabase
-      .from('client_errors')
-      .insert({ message: m, source: String(source || '').slice(0, 300), app_version: versaoDoApp(V), user_agent: agenteDoApp(Platform.OS, Platform.Version, V) })
-      .then(() => {}, () => {});
+    if (!deveEnviarErro(origem.errosVistos, m)) return;
+    tokenDaOrigem(origem).then(async token => {
+      if (!token || escopo !== origem) return;
+      await supabase.from('client_errors')
+        .insert({ message: m, source: String(source || '').slice(0, 300), app_version: versaoDoApp(V), user_agent: agenteDoApp(Platform.OS, Platform.Version, V) })
+        .setHeader('Authorization', 'Bearer ' + token);
+    }).catch(() => {});
   } catch {}
 }
 
@@ -91,14 +109,19 @@ if (EU) {
 export function useMedirUso() {
   const { sessao, casa: c } = useSessao();
   const rota = usePathname();
-  uid = sessao?.user.id ?? null;
-  casa = c?.id ?? null;
+  const uid = sessao?.user.id ?? null;
+  if (escopo.uid !== uid) {
+    if (espera) clearTimeout(espera);
+    espera = null;
+    escopo = trocarEscopoUso(escopo, uid);
+  }
+  casa = uid ? c?.id ?? null : null;
   useEffect(abriu, [sessao?.user.id]);
   useEffect(() => erroDeQuem(sessao?.user.id ?? null), [sessao?.user.id]);
   const casaId = c?.id;
   useEffect(() => {
-    if (uid && casaId) medir('tab', { tab: abaDoPainel(rota) });
-  }, [rota, casaId]);
+    if (uid && casaId && escopo.uid === uid) medir('tab', { tab: abaDoPainel(rota) });
+  }, [rota, casaId, uid]);
   useEffect(() => {
     const s = AppState.addEventListener('change', st => {
       if (st === 'active') abriu();

@@ -2,11 +2,11 @@
 
 Base de leitura: `0d76b77c9fb2e7972b2d7523e40d17a3f7565aff`, 26/11/2026. Revisão manual das asserções, não apenas dos títulos. Identificadores locais abaixo são ordinais da revisão, não IDs de produto. Os hashes identificam a versão lida; se o blob mudar, reavaliar a descrição. Os testes continuam no código, fonte canônica executável. Para investigar uma suíte: `npx jest --ci --runTestsByPath <arquivo>`. Para concluir a mudança: `npm run verificar` e os gates aplicáveis; a execução isolada nunca substitui os gates críticos.
 
-## 1. entrar.test.ts — autenticação por senha (4 casos)
+## 1. entrar.test.ts — autenticação por senha e recuperação (9 casos)
 
-[Fonte](../../../__tests__/entrar.test.ts) · blob `fe4e17fd6da40380cab2caa57e2a6dde34e370bd` · mock de Supabase Auth.
+[Fonte](../../../__tests__/entrar.test.ts) · blob `2f935813fb16caa391116860a9dec56b6ed8027b` · mock de Supabase Auth.
 
-Quando usar: alterações em entrar/criar conta, interpretação de respostas de cadastro/login, confirmação por e-mail e mensagens de erro.
+Quando usar: alterações em entrar/criar conta, interpretação de respostas de cadastro/login, confirmação por e-mail, mensagens de erro, parsing de link de recuperação e atualização de senha.
 
 | Caso | O que a asserção protege |
 |---|---|
@@ -14,8 +14,13 @@ Quando usar: alterações em entrar/criar conta, interpretação de respostas de
 | 2 | User already registered ou usuário com identities vazias e session nula oferece entrar. |
 | 3 | Cadastro com identidade e sem sessão retorna confirmar: true. |
 | 4 | Failed to fetch não oferece desvio e traduz erro como falta de internet. |
+| 5 | Reconhece marcador e código em homya.app; reconhece erro no esquema homya; rejeita domínio externo e código OAuth sem marcador. |
+| 6 | Rejeita senha curta e confirmação divergente; aceita senha de seis caracteres com confirmação igual. |
+| 7 | Sessão de outro usuário bloqueia alteração e não chama updateUser. |
+| 8 | Sessão esperada chama updateUser com a nova senha; retorno com outro usuário não é sucesso. |
+| 9 | Erro devolvido e exceção de rede em updateUser não anunciam sucesso. |
 
-Limites: título 4 menciona senha errada, mas fixture é falha de rede; não testa senha errada distinta de e-mail inexistente, entrega de e-mail, sessão real, enumeração de contas, OAuth, recuperação, CAPTCHA ou RLS. Mudança de auth exige regressão e validação ponta a ponta em ambiente autorizado.
+Limites: título 4 menciona senha errada, mas fixture é falha de rede; não testa senha errada distinta de e-mail inexistente, entrega de e-mail, sessão real, enumeração de contas, OAuth, entrega e expiração real de link de recuperação, evento PKCE real, CAPTCHA ou RLS. Os casos 5–9 usam mocks e não certificam o fluxo no aparelho. Mudança de auth exige regressão e validação ponta a ponta em ambiente autorizado.
 
 ## 2. captcha.test.ts — apresentação do CAPTCHA (2 casos)
 
@@ -48,9 +53,9 @@ Quando usar: cópia local, logout, mudança de conta/casa, defaults de privacida
 
 Limites: funções puras/lista de chaves não demonstram exclusão física, troca de sessão concorrente, segurança de caches, autorização do servidor ou isolamento de analytics. Executar também `supabase/tests/30_r1_isolamento.test.sql` pelo ambiente pgTAP descartável quando o contrato do banco estiver envolvido. Não declarar IA-077 ou demais achados definitivamente resolvidos só com esta suíte.
 
-## 4. fila.test.ts — regras de coalescência, desfechos e mensagens (14 casos expandidos)
+## 4. fila.test.ts — regras de coalescência, desfechos e mensagens (27 casos expandidos)
 
-[Fonte](../../../__tests__/fila.test.ts) · blob `a0d565273433da6dd84cb9e20d09b91aa5072641`.
+[Fonte](../../../__tests__/fila.test.ts) · blob `8cf622c0ed1402ce76555ff06ea05235c116c5cb`.
 
 Quando usar: fila-regras, alterações na gravação otimista, políticas de agrupamento, tratamento HTTP e apresentação de recusas.
 
@@ -71,7 +76,21 @@ Quando usar: fila-regras, alterações na gravação otimista, políticas de agr
 | 13 | Mensagem de regra em português recebe prefixo de não salvo e pontuação. |
 | 14 | Erro técnico RLS ou vazio recebe mensagem genérica de recusa/restauração. |
 
-Limites: não testa a fila real em voo, persistência durável, logout, ACK tardio, retry de RPC com efeito, 409, idempotência no servidor nem rollback real. IA-078–081/085 exigem testes específicos adicionais. O índice estático conta a declaração parametrizada de forma diferente da expansão real. Não usar esta suíte como prova de cobertura da fila completa.
+| 15 | Patch em voo permanece o mesmo objeto; os seguintes podem compactar entre si sem sobrescrever o primeiro. |
+| 16 | Delete durante insert em voo permanece segunda operação. |
+| 17 | Mesma tabela/filtro em casas distintas não compacta. |
+| 18 | V01: dois patches enviados em ordem mesmo com ACK atrasado; fila persistida removida ao terminar. |
+| 19 | V02: ACK de A remove somente A, B continua persistida e envia com o token sintético de B. |
+| 20 | Sessão divergente não envia e mantém pendência marcada sem login. |
+| 21 | Leitura atrasada de A não substitui fila de B nem dispara envio. |
+| 22 | 409/FK 23503: chama recusa, não confirma operação silenciosamente. |
+| 23 | 409/unique 23505: mesmo comportamento, sem inferir idempotência. |
+| 24 | Falha de escrita impede rede e sinaliza pendência; após recuperar, envia e limpa o indicador. |
+| 25 | Leitura rejeitada não sobrescreve armazenamento nem envia. |
+| 26 | Resposta perdida deixa primeira tentativa imutável; desfazer local não remove a operação já tentada; novo patch sai depois. |
+| 27 | Escritas locais da mesma conta não ultrapassam a anterior; último snapshot contém ambos os registros. |
+
+Limites: mocks de auth, rede e armazenamento; não provam token efetivamente transmitido pelo SDK, proteção contra callbacks antigos de UI, encerramento inesperado, aviso ao sair, idempotência de RPC, reconciliação de 409/ACK perdido, retenção de falhas em conta inativa ou isolamento entre dispositivos. Regressão e testes de integração autorizados necessários. O catálogo descreve asserções desta revisão, não aprovação do candidato.
 
 ## 5. excluir-ligado.test.ts — espera de retry (2 casos)
 
@@ -206,6 +225,6 @@ Limites: não prova allowlist de domínio, expiração, revogação, papel, acei
 
 ## Resumo e lacunas
 
-12 suítes lidas integralmente, 86 casos expandidos identificados (incluindo 7 status em fila e 24 combinações de plano-pwa). Não confundir com contagem de casos estáticos do índice. Nenhuma mudança nos testes da branch principal deste PR, nenhuma nova execução destas suítes nesta revisão. A regressão de referência aprovou 116/116 suítes, 985 testes e 1 TODO; o documento descreve as asserções, não certifica ausência de defeitos.
+12 suítes descritas; 104 casos expandidos identificados (incluindo os 13 casos adicionados à fila, 5 de recuperação, 7 status em fila e 24 combinações de plano-pwa). Não confundir com contagem estática. Revisões dos novos casos em branches separadas; a regressão conjunta permanece pendente. A regressão de referência aprovou 116/116 suítes, 985 testes e 1 TODO; o documento descreve as asserções, não certifica ausência de defeitos.
 
 Atenção especial: excluir-ligado.test.ts cobre backoff, assinaturas.test.ts detecta despesas recorrentes, plano.test.ts é orçamento, não entitlement, revenuecat.test.ts cobre fonte fora de src, plano-pwa.test.ts possui expansão dinâmica. Não deduzir seleção pelo nome do arquivo. Autenticação, fila, privacidade e direitos exigem regressão conservadora, mais banco/integração quando aplicável. Estes achados não autorizam reclassificar risco ou renomear suítes nesta etapa.

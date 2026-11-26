@@ -34,6 +34,7 @@ Estado das regras das 5 funcionalidades: 3 lido-no-codigo, 2 parcial (critérios
 - As sugestões trazem primeiro o que começa com o texto, depois o que tem uma palavra que começa com ele. (`habitos.dieta.alimentos`; evidência: `src/dados/regras/habitos/alimentos.ts#buscarAlimentos`)
 - A medida caseira só mostra como a pessoa mede; compra, kcal e preço continuam pelo peso (comentário de MEDIDAS; corpo não lido). (`habitos.dieta.alimentos`; sem evidência)
 - A lista do período junta cada alimento uma vez (o frango do almoço e o do jantar somam), do que custa mais para o que custa menos. (`habitos.dieta.custo`; evidência: `src/dados/regras/habitos/dieta.ts#listaDaDieta`)
+- Pôr a dieta na lista acrescenta alimentos novos e aumenta quantidades existentes quando necessário; desfazer reverte as duas operações. (`habitos.dieta.custo`; evidência: `src/dados/regras/habitos/dieta.ts#aplicarPlanoLista`)
 - O preço do alimento é o do pacote que a pessoa escreveu, senão o antigo escrito, senão o da última compra. (`habitos.dieta.custo`; evidência: `src/dados/regras/habitos/dieta.ts#precoDoAlimento`)
 - A verba vale no período dela; nos outros períodos, a parte proporcional. (`habitos.dieta.custo`; evidência: `src/dados/regras/habitos/dieta.ts#verbaNoPeriodo`)
 - O gasto real conta, de cada compra do alimento, só a parte que a dieta come no período (por dia × dias × pessoas), pelo preço daquela compra, e só desde o dia em que a dieta nasceu. (`habitos.dieta.custo`; evidência: `src/dados/regras/habitos/dieta.ts#gastoReal`)
@@ -57,13 +58,13 @@ Estado das regras das 5 funcionalidades: 3 lido-no-codigo, 2 parcial (critérios
 | `I14` | habitos.treino → habitos.dieta | existente | gastoDoDia soma as kcal gastas nos registros de treino, corrida e luta; balancoDoDia tira das kcal comidas. |
 | `I39` | habitos.dieta → dinheiro | existente | gastoReal calcula só a parte das compras que a dieta usa no período; mostrado na dieta, não lançado de novo em Dinheiro. |
 
-## Código (5 arquivos, 1885 linhas)
+## Código (5 arquivos, 1904 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/dados/regras/habitos/dieta.ts` | 853 | Dieta (js/dieta.js, kind 'diet'): | DIETA, PERIODOS_DIETA, OPCOES_PERIODO_DIETA, MOSTRAR_DIETA, REFEICOES_INICIAIS, BASE_DIETA, VERBAS_DIETA, unidadeDe, nomeDaUnidade, MEDIDAS, OPCOES_MEDIDA, pes… |
+| `src/dados/regras/habitos/dieta.ts` | 872 | Dieta (js/dieta.js, kind 'diet'): | DIETA, PERIODOS_DIETA, OPCOES_PERIODO_DIETA, MOSTRAR_DIETA, REFEICOES_INICIAIS, BASE_DIETA, VERBAS_DIETA, unidadeDe, nomeDaUnidade, MEDIDAS, OPCOES_MEDIDA, pes… |
 | `src/components/eu/FormDieta.tsx` | 606 | O formulário da dieta (dietForm do PWA): | FormDieta |
 | `src/dados/regras/habitos/alimentos.ts` | 288 | A base de alimentos da dieta (Gus, 25/10): | BASE, daBase, buscarAlimentos, gramas, nutrientes, porcaoTexto |
 | `src/dados/regras/habitos/energia.ts` | 102 | Kcal e proteína do dia, como no MyFitnessPal e no Yazio: | proteina, macros, somaMacros, macrosDasRefeicoes, alvoMacros, somaProteina, kcalEscrita, KCAL_GASTA_MAX, gastoDoDia, balancoDoDia, diarioDoBalanco, mediasDoBal… |

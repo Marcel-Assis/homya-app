@@ -189,7 +189,7 @@ funcionalidades:
     nome: Entrar (e-mail e senha, Google, Apple, captcha)
     aliases: [login, cadastro, esqueci a senha, sign in]
     arquivos: ["src/app/entrar.tsx"]
-    simbolos: ["src/app/entrar.tsx#Entrar", src/dados/entrar.ts#entrarComSenha, src/dados/entrar.ts#entrarComGoogle, src/dados/entrar.ts#entrarComApple, src/dados/entrar.ts#esqueciSenha, src/components/Captcha.tsx#Captcha, src/dados/sessao.tsx#SessaoProvider]
+    simbolos: ["src/app/entrar.tsx#Entrar", src/dados/entrar.ts#entrarComSenha, src/dados/entrar.ts#entrarComGoogle, src/dados/entrar.ts#entrarComApple, src/dados/entrar.ts#esqueciSenha, src/dados/entrar.ts#salvarSenhaRecuperada, src/components/RecuperarSenha.tsx#RecuperarSenha, src/components/Captcha.tsx#Captcha, src/dados/sessao.tsx#SessaoProvider]
     problemas: [F-002, IA-002]
     regras:
     - regra: Erro de login vira frase da pessoa (sem internet, muitas tentativas) e sugere criar conta ou entrar conforme o erro.
@@ -198,10 +198,12 @@ funcionalidades:
       evidencia: src/dados/entrar.ts#entrarComSenha
     - regra: Sair é só deste aparelho (signOut local).
       evidencia: src/dados/sessao.tsx#SessaoProvider
+    - regra: A sessão de recuperação abre formulário de nova senha em vez das áreas autenticadas; valida confirmação e identidade antes de atualizar.
+      evidencia: src/dados/entrar.ts#salvarSenhaRecuperada
     - Google e Apple no app instalado dependem de clientes e build novos (memória do projeto; não verificado no aparelho).
     regras_estado: parcial
     estado: parcial
-    validacao: '"Esqueci a senha" não tem tela de nova senha (F-002, confirmado em parte pelo Codex). Google no TestFlight pendente.'
+    validacao: Recuperação implementada em candidato; e-mail, allowlist, PKCE e aparelhos reais pendentes. Google no TestFlight pendente.
 
   - id: busca
     modulo: busca
@@ -228,11 +230,13 @@ funcionalidades:
     integracoes: [I29]
     problemas: [IA-077, IA-078, IA-079, IA-080, IA-081, IA-082, IA-083, IA-085, IA-086]
     regras:
-    - regra: Toda gravação entra numa fila guardada no aparelho por conta e é enviada em ordem; toques seguidos se juntam num envio (600 ms).
+    - regra: Toda gravação entra numa fila por conta e é enviada em ordem após persistência; só operações ainda não tentadas da mesma casa podem ser compactadas (600 ms).
       evidencia: src/dados/fila.ts#gravarLinha
+    - regra: Respostas e gravações locais pertencem à conta de origem; o envio confere a sessão e fixa seu token. Falha de armazenamento é indicada e impede envio até persistir.
+      evidencia: src/dados/fila.ts#enviar
     - regra: Sem rede, a fila espera mais a cada falha e tenta de novo sozinha; a volta da internet também envia.
       evidencia: src/dados/fila.ts#enviar
-    - regra: Inserção que o banco diz já existir (409) conta como feita (a resposta da tentativa anterior se perdeu).
+    - regra: Uma resposta 409 não confirma a inserção; a fila trata a recusa explicitamente e relê o banco.
       evidencia: src/dados/fila.ts#enviar
     - regra: Login vencido para a fila até a pessoa entrar de novo; gravação recusada sai da fila e a pessoa é avisada.
       evidencia: src/dados/fila.ts#enviar
@@ -275,8 +279,14 @@ funcionalidades:
     modulo: observabilidade
     nome: Erros (Sentry) e medição de uso
     simbolos: [src/dados/erros.ts#ligarErros, src/dados/erros.ts#mandarErro, src/dados/regras/erros.ts#semDadosPessoais, src/dados/uso.ts#medir, src/dados/uso.ts#useMedirUso]
-    problemas: [F-012]
-    regras_estado: nao-verificado
+    problemas: [F-012, IA-105]
+    regras:
+    - regra: A telemetria de uso é volátil, limitada a 200 eventos e isolada por sessão; troca de conta descarta o lote anterior e respostas tardias não voltam para a geração nova.
+      evidencia: src/dados/uso-regras.ts#trocarEscopoUso
+    - regra: O envio de eventos, origem e erros confere a identidade da sessão e usa o token dessa conta, sem reaproveitar o lote de outra geração.
+      evidencia: src/dados/uso.ts#enviarUso
+    - O isolamento ainda depende de validação real de sessão e RLS; métricas não constituem contabilidade.
+    regras_estado: parcial
     estado: implementada
 
   - id: widgets
