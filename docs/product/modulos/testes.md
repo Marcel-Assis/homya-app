@@ -14,7 +14,7 @@ Palavras que levam aqui: teste, testes, jest, ci, telas web. Consulta rápida: `
   mais larga que a tela. Página nova com `[id]` no caminho: um exemplo em `EXEMPLOS`. `testes-web/rolagem.js` confere, com toque de verdade, que subir começando numa linha que desliza rola a tela. Local: `npx expo export --platform web` e `node testes-web/telas.js pasta-dos-prints`.
 <!-- /manual -->
 
-## Código (123 arquivos, 9320 linhas)
+## Código (123 arquivos, 9536 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -24,6 +24,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/ligacoes.test.tsx` | 456 | As ligações entre as áreas (o plano da reconstrução, "Mapa de telas e funções"): |  |
 | `__tests__/tarefas.test.ts` | 312 | Tarefas: |  |
 | `__tests__/contexto.test.ts` | 292 | As ferramentas de contexto (scripts/contexto): |  |
+| `__tests__/fila.test.ts` | 284 | Regras da fila de gravação: |  |
 | `__tests__/hoje.test.ts` | 241 | O Hoje: |  |
 | `__tests__/apoio/casa-falsa.tsx` | 202 | Uma casa de mentira para os testes das ligações: | mockEstado, abrirCasa, tabelasDa |
 | `__tests__/rotina.test.ts` | 185 | Rotina (Gus, 12/11): |  |
@@ -59,7 +60,6 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/linhaDoTempo.test.ts` | 79 | A linha do tempo do Hoje (Gus 16/11): |  |
 | `__tests__/mascaras.test.ts` | 79 | as máscaras dos campos de número (src/lib/mascaras.ts): |  |
 | `__tests__/avisos.test.ts` | 78 |  |  |
-| `__tests__/dicas.test.ts` | 78 | As dicas de uma vez e o "O que mudou": |  |
 | … | | +83 arquivos | |
 
 ## Testes

@@ -48,9 +48,9 @@ Quando usar: cópia local, logout, mudança de conta/casa, defaults de privacida
 
 Limites: funções puras/lista de chaves não demonstram exclusão física, troca de sessão concorrente, segurança de caches, autorização do servidor ou isolamento de analytics. Executar também `supabase/tests/30_r1_isolamento.test.sql` pelo ambiente pgTAP descartável quando o contrato do banco estiver envolvido. Não declarar IA-077 ou demais achados definitivamente resolvidos só com esta suíte.
 
-## 4. fila.test.ts — regras de coalescência, desfechos e mensagens (14 casos expandidos)
+## 4. fila.test.ts — regras de coalescência, desfechos e mensagens (27 casos expandidos)
 
-[Fonte](../../../__tests__/fila.test.ts) · blob `a0d565273433da6dd84cb9e20d09b91aa5072641`.
+[Fonte](../../../__tests__/fila.test.ts) · blob `8cf622c0ed1402ce76555ff06ea05235c116c5cb`.
 
 Quando usar: fila-regras, alterações na gravação otimista, políticas de agrupamento, tratamento HTTP e apresentação de recusas.
 
@@ -71,7 +71,21 @@ Quando usar: fila-regras, alterações na gravação otimista, políticas de agr
 | 13 | Mensagem de regra em português recebe prefixo de não salvo e pontuação. |
 | 14 | Erro técnico RLS ou vazio recebe mensagem genérica de recusa/restauração. |
 
-Limites: não testa a fila real em voo, persistência durável, logout, ACK tardio, retry de RPC com efeito, 409, idempotência no servidor nem rollback real. IA-078–081/085 exigem testes específicos adicionais. O índice estático conta a declaração parametrizada de forma diferente da expansão real. Não usar esta suíte como prova de cobertura da fila completa.
+| 15 | Patch em voo permanece o mesmo objeto; os seguintes podem compactar entre si sem sobrescrever o primeiro. |
+| 16 | Delete durante insert em voo permanece segunda operação. |
+| 17 | Mesma tabela/filtro em casas distintas não compacta. |
+| 18 | V01: dois patches enviados em ordem mesmo com ACK atrasado; fila persistida removida ao terminar. |
+| 19 | V02: ACK de A remove somente A, B continua persistida e envia com o token sintético de B. |
+| 20 | Sessão divergente não envia e mantém pendência marcada sem login. |
+| 21 | Leitura atrasada de A não substitui fila de B nem dispara envio. |
+| 22 | 409/FK 23503: chama recusa, não confirma operação silenciosamente. |
+| 23 | 409/unique 23505: mesmo comportamento, sem inferir idempotência. |
+| 24 | Falha de escrita impede rede e sinaliza pendência; após recuperar, envia e limpa o indicador. |
+| 25 | Leitura rejeitada não sobrescreve armazenamento nem envia. |
+| 26 | Resposta perdida deixa primeira tentativa imutável; desfazer local não remove a operação já tentada; novo patch sai depois. |
+| 27 | Escritas locais da mesma conta não ultrapassam a anterior; último snapshot contém ambos os registros. |
+
+Limites: mocks de auth, rede e armazenamento; não provam token efetivamente transmitido pelo SDK, proteção contra callbacks antigos de UI, encerramento inesperado, aviso ao sair, idempotência de RPC, reconciliação de 409/ACK perdido, retenção de falhas em conta inativa ou isolamento entre dispositivos. Regressão e testes de integração autorizados necessários. O catálogo descreve asserções desta revisão, não aprovação do candidato.
 
 ## 5. excluir-ligado.test.ts — espera de retry (2 casos)
 
