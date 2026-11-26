@@ -76,6 +76,32 @@ function estadoRevisao(item, bytes) {
 }
 
 const args=process.argv.slice(2);
+if (args.includes('--autoteste')) {
+  const assert=require('node:assert/strict');
+  const fixture=Buffer.from('');
+  const hash='e69de29bb2d1d6434b8b29ae775ad8c2e48c5391';
+  assert.equal(hashBlob(fixture),hash);
+  const doc=['# Exemplo','## 1. a.test.ts — exemplo (2 casos)',
+    '[Fonte](../../../__tests__/a.test.ts) · blob '+String.fromCharCode(96)+hash+String.fromCharCode(96)+'.',
+    '', '**Quando usar:** contrato X.', '', '**Asserções:** 1. A. 2. B.', '', '**Limites:** Não prova Y.',
+    '## Síntese','Ignorada.'].join('\n');
+  const [item]=lerRevisao(doc,'exemplo.md');
+  assert.equal(lerRevisao(doc,'exemplo.md').length,1);
+  assert.equal(item.arquivo,'__tests__/a.test.ts');
+  assert.equal(item.casosDescritos,2);
+  assert.equal(item.quandoUsar,'contrato X.');
+  assert.equal(item.limites,'Não prova Y.');
+  assert.equal(estadoRevisao(item,fixture).estado,'atual');
+  assert.equal(estadoRevisao(item,Buffer.from('alterado')).estado,'desatualizada');
+  assert.equal(estadoRevisao(null,fixture).estado,'ausente');
+  assert.throws(()=>lerRevisao(doc.replace('a.test.ts)','b.test.ts)'),'exemplo.md'),/inválida/);
+  assert.throws(()=>lerRevisao(doc.replace('**Limites:**','sem limites'),'exemplo.md'),/inválida/);
+  assert.equal(lerRevisao(doc.replace('**Limites:**','Limites críticos:'),'exemplo.md')[0].limites,'Não prova Y.');
+  const mapa=indexarRevisao();
+  assert.ok(mapa.size>0,'nenhum documento semântico');
+  console.log('Catálogo semântico: parser, hash, revisão desatualizada, casos negativos e '+mapa.size+' registros reais conferidos.');
+  process.exit(0);
+}
 const mi=args.indexOf('--modulo');
 const modulo=mi>=0?args[mi+1]:null;
 const ri=args.indexOf('--relatorio');
