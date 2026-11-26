@@ -279,8 +279,14 @@ funcionalidades:
     modulo: observabilidade
     nome: Erros (Sentry) e medição de uso
     simbolos: [src/dados/erros.ts#ligarErros, src/dados/erros.ts#mandarErro, src/dados/regras/erros.ts#semDadosPessoais, src/dados/uso.ts#medir, src/dados/uso.ts#useMedirUso]
-    problemas: [F-012]
-    regras_estado: nao-verificado
+    problemas: [F-012, IA-105]
+    regras:
+    - regra: A telemetria de uso é volátil, limitada a 200 eventos e isolada por sessão; troca de conta descarta o lote anterior e respostas tardias não voltam para a geração nova.
+      evidencia: src/dados/uso-regras.ts#trocarEscopoUso
+    - regra: O envio de eventos, origem e erros confere a identidade da sessão e usa o token dessa conta, sem reaproveitar o lote de outra geração.
+      evidencia: src/dados/uso.ts#enviarUso
+    - O isolamento ainda depende de validação real de sessão e RLS; métricas não constituem contabilidade.
+    regras_estado: parcial
     estado: implementada
 
   - id: widgets

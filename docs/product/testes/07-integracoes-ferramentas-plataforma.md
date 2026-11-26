@@ -192,15 +192,15 @@ Base `392a23c03fb40f367f549dc2b6a38c88ab499d5a`, 26/11/2026. Ordinais por fonte 
 
 **Limites:** Matrizes verificadas em src/tema/tokens.ts (6 paletas,3 modos CVD). São 93 testes, não oito. Contraste de tokens não é conformidade WCAG integral, não testa leitor de tela, foco, layout, texto efetivo ou distinção perceptual completa.
 
-## 20. uso.test.ts — 6 casos
+## 20. uso.test.ts — 9 casos
 
-[Fonte](../../../__tests__/uso.test.ts) · blob `6f30771b623fd8aac58d30e6d4aa0fe872f20b72`.
+[Fonte](../../../__tests__/uso.test.ts) · blob `9b4c022f167f8af01462dd671c6eb82d001704af`.
 
 **Quando usar:** Instrumentação, classificação de uso/erros, origens e Plus.
 
-**Asserções:** 1. Rotas mapeadas ao painel home/bills/shop/placar/eu/mercado. 2. Versão app-1.0.3/app-? e plataforma app-ios/app-android. 3. Agente iPhone/Android. 4. Erro repetido bloqueado e máximo5 no Set. 5. Porta Plus menu/hist/tasks/gastos/contas/rotinas/habitos/listas/charts por frase. 6. Origem UTM source/medium/campaign e loja, sem link null e convite classificado.
+**Asserções:** 1. Rotas mapeadas ao painel home/bills/shop/placar/eu/mercado. 2. Versão app-1.0.3/app-? e plataforma app-ios/app-android. 3. Agente iPhone/Android. 4. Erro repetido bloqueado e máximo5 no Set. 5. Porta Plus menu/hist/tasks/gastos/contas/rotinas/habitos/listas/charts por frase. 6. Origem UTM source/medium/campaign e loja, sem link null e convite classificado. 7. Troca de conta reinicia fila, abertura, origem e deduplicação; mesma conta preserva escopo e logout esvazia. 8. Token só é aceito para a identidade e geração atuais; A/B/A rejeita callback antigo. 9. Retry tardio não repõe lote em outra geração, filtra identidade e limita a 200.
 
-**Limites:** Não comprova entrega, consentimento, anonimização, sessão, retenção, funil, atribuição de aquisição ou métricas financeiras. Não expor conteúdo sensível em telemetria.
+**Limites:** Não comprova entrega, consentimento, anonimização, sessão real e envio efetivo com token fixado, retenção, funil, atribuição de aquisição ou métricas financeiras. Não expor conteúdo sensível em telemetria.
 
 ## 21. widgets.test.ts — 11 casos
 
@@ -214,4 +214,4 @@ Base `392a23c03fb40f367f549dc2b6a38c88ab499d5a`, 26/11/2026. Ordinais por fonte 
 
 ## Síntese
 
-21 suítes, 243 casos identificados, incluindo um TODO sem execução. O total de casos é derivado de leitura e expansão de matrizes, não execução nova. Não confundir catálogo de títulos com asserções, nem mocks de banco com banco real. Mudanças em integração exigem ligacoes, suítes das origens/destinos e regressão/pgTAP aplicável. Telemetria/privacidade, seleção de testes, configuração, tokens, navegação e widgets permanecem transversais. Nenhuma alteração funcional.
+21 suítes, 246 casos identificados, incluindo um TODO sem execução. O total de casos é derivado de leitura e expansão de matrizes, não execução nova. Não confundir catálogo de títulos com asserções, nem mocks de banco com banco real. Mudanças em integração exigem ligacoes, suítes das origens/destinos e regressão/pgTAP aplicável. Telemetria/privacidade, seleção de testes, configuração, tokens, navegação e widgets permanecem transversais. Nenhuma alteração funcional.
