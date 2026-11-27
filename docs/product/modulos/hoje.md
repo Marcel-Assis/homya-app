@@ -43,8 +43,8 @@ Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml). Estado = o que e
 - **Hoje** (`hoje`): A tela inicial é uma linha do tempo do dia (capa Próxima, o Agora, o que tem hora, o sem hora e o que venceu), só com o que é seu. _Também: início, tela inicial, home, meu dia._
 - **Editar o Hoje (endereço antigo)** (`hoje.editar`): /hoje/editar leva a Personalizar › Hoje.
 - **Linha do tempo do dia** (`hoje.linhadotempo`): Agrupa tarefas e atividades do plano por horário; separa vencidas, flexíveis e concluídas; permite recolher concluídas, expandir listas e ir para o Agora. Falha de leitura dos planos mostra opção de tentar novamente. Atividades com indicador associado oferecem acesso direto ao registro e exibem o último valor do período.
-- **Capa Próxima** (`hoje.proxima`): A próxima coisa do dia, incluindo atividade marcável não opcional do plano quando relevante, com progresso privado separado; à noite, a Hora de dormir.
 - **Ver outro dia** (`hoje.outrodia`): Consulta atividades dos planos ativos na data selecionada; o passado usa a revisão efetiva e o futuro é apenas uma prévia sem registros.
+- **Capa Próxima** (`hoje.proxima`): A próxima coisa do dia, incluindo atividade marcável não opcional do plano quando relevante, com progresso privado separado; à noite, a Hora de dormir.
 - **Resumo do Hoje** (`hoje.resumo`): Um cartão por seção com o que espera a pessoa ali hoje; Personalizar escolhe quais, a ordem e se fica no alto ou no fim. Planos pessoais ativos têm atalho privado para acompanhamento. Após importação, a pessoa pode ativar a linha do tempo no próprio módulo; quando ligada, o Resumo mostra marcações e registros diários e atividades marcáveis aceitam registro direto por círculo individual no Hoje, com confirmação e retentativa, sem alterar contagens gerais; indicadores e atividades informativas abrem o detalhe.
 
 ### Regras
@@ -78,8 +78,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/hoje.ts` | 441 | O que entra no Hoje, sem tela e sem rede (testado em __tests__/hoje.test.ts). | ehFreq, venceu, textoVenceu, ehMinha, deixada, MESES_ATRASADA, vencimento, contaNoMes, guardarDe, compromissoHoje, maesComDentro, blocosDoHoje, maeQueFecha, pa… |
 | `src/components/hoje/LinhaDoTempo.tsx` | 256 | O Hoje como a Rotina (Gus 16/11): | CapaProxima, AcaoPlanoNaLinha, LinhaDoTempoDoHoje |
 | `src/components/hoje/Resumo.tsx` | 215 | O Resumo do Hoje (Gus, 02/11; no fim por padrão, ou no alto): | ResumoDoHoje, EscolherResumo |
-| `src/components/hoje/LigarAvisos.tsx` | 161 | Ligar as notificações à vista (Gus, 12/11): | usePedidoDeAvisos, AvisoLigarNotificacoes, passosParaLiberar |
 | `src/components/hoje/DiaEscolhido.tsx` | 167 | Outro dia no Hoje (Gus, 01/11): | nomeDoDia, DiaEscolhido |
+| `src/components/hoje/LigarAvisos.tsx` | 161 | Ligar as notificações à vista (Gus, 12/11): | usePedidoDeAvisos, AvisoLigarNotificacoes, passosParaLiberar |
 | `src/dados/regras/diaEscolhido.ts` | 135 | Outro dia no Hoje (Gus, 01/11): | diaEscolhido, resumoDoDiaEscolhido |
 | `src/dados/regras/hoje-mais.ts` | 127 | O que entra no Hoje além das tarefas, contas e compromissos (testado em __tests__/ligacoes.test.tsx): | carroNoHoje, habitosNoHoje, filmesNoHoje, refeicoesNoHoje, habitosFeitosHoje, contasPagasHoje, linhaDoMercado, etapasNoHoje, etapasFeitasHoje |
 | `src/components/hoje/Instalar.tsx` | 119 | O aviso de instalar, no alto do Hoje, só na web do celular (as regras em src/dados/regras/instalar.ts): | AvisoInstalar, JanelaInstalar |
