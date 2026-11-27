@@ -52,21 +52,21 @@ Estado das regras das 7 funcionalidades: 7 nao-verificado (critérios em [cobert
 | `I10` | rotina → casa | proposta | sugerir, confirmar e compartilhar só as janelas autorizadas |
 | `I37` | rotina → transversal | existente | Um bloco da rotina pode mostrar tarefas, hábito, refeições ou estudo (conteudoDaLiga). |
 
-## Código (20 arquivos, 3565 linhas)
+## Código (20 arquivos, 3576 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/dados/regras/planosPessoais.ts` | 416 | Contrato de intercâmbio v1, independente de tela, fila, conta e banco. | ErroPlano, LIMITE_PLANO_BYTES, lerPlanoPessoal, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoD… |
+| `src/dados/regras/planosPessoais.ts` | 421 | Contrato de intercâmbio v1, independente de tela, fila, conta e banco. | ErroPlano, LIMITE_PLANO_BYTES, lerPlanoPessoal, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoD… |
 | `src/dados/regras/rotina.ts` | 386 | Rotina (Gus, 12/11): | LIVRE, AVISO_PADRAO, ICONES_DO_DIA, minDe, hmDe, horaCurta, duracaoTexto, cfgDe, tipoPorId, escalaDoDia, tipoDaEscala, idDoTipo, tipoDoDia, DIFICIL, tipoDifici… |
 | `src/components/rotina/JanelaBloco.tsx` | 305 | Um bloco do dia (Gus, 12/11): | JanelaBloco |
 | `src/components/rotina/JanelaPlanoPessoal.tsx` | 289 | Editor v1. | JanelaPlanoPessoal |
 | `src/components/rotina/MontarRotina.tsx` | 277 | Montar a rotina em etapas (Gus, 12/11: | MontarRotina |
 | `src/components/rotina/NoHoje.tsx` | 277 | A Rotina no Hoje (Gus, 12/11: | useAgora, FaixaDoDia, CapaDaRotina |
-| `src/dados/planosPessoais.ts` | 250 | Dados da conta, nunca da casa. | listarPlanosPessoais, lerUltimaRevisao, lerDiaPlano, lerSeriesPlano, historicoPlano, operacaoPlano, useRevisaoPlanos, enviarOperacaoPlano, exportarPlanosPessoa… |
+| `src/dados/planosPessoais.ts` | 252 | Dados da conta, nunca da casa. | listarPlanosPessoais, lerUltimaRevisao, lerDiaPlano, lerSeriesPlano, historicoPlano, operacaoPlano, useRevisaoPlanos, enviarOperacaoPlano, exportarPlanosPessoa… |
 | `src/app/(abas)/rotina.tsx` | 199 | A página Rotina (Gus 16/11: | PaginaRotina |
-| `src/components/rotina/AcompanharPlanoPessoal.tsx` | 182 | Acompanhamento privado de uma revisão efetiva; sem pontos, atrasados, diagnóstico ou comparação automática en… | AcompanharPlanoPessoal |
+| `src/components/rotina/AcompanharPlanoPessoal.tsx` | 186 | Acompanhamento privado de uma revisão efetiva; sem pontos, atrasados, diagnóstico ou comparação automática en… | AcompanharPlanoPessoal |
 | `src/components/rotina/FazerBloco.tsx` | 154 | Fazer o bloco um passo por vez (TDAH, Gus 12/11): | FazerBloco |
 | `src/components/rotina/JanelaMudarDia.tsx` | 154 | Mudar o dia de hoje (Gus, 12/11: | JanelaMudarDia |
 | `src/components/tarefas/LinhaBloco.tsx` | 140 | A tarefa com tarefas dentro no Hoje (e, no fim, a tarefa com passos) (blockRowHtml do PWA, js/dentro.js): | LinhaBloco, concluirBloco, useConcluirTarefa, PassosDaTarefa, LinhaComPassos |

@@ -64,6 +64,7 @@ import { useAvisos } from '@/dados/avisos';
 import { JanelaMudarDia } from '@/components/rotina/JanelaMudarDia';
 import { useRotina } from '@/dados/rotina';
 import { lerPainelPlanos, useRevisaoPlanos, type PainelPlanosHoje } from '@/dados/planosPessoais';
+import { destinoAtividadePlano, type DestinoPlano } from '@/dados/regras/planosPessoais';
 import { JanelaPlanoPessoal } from '@/components/rotina/JanelaPlanoPessoal';
 import { linhaDoDia, LIVRE, minDe, noiteDe, tipoDoDia } from '@/dados/regras/rotina';
 
@@ -89,7 +90,7 @@ export default function Hoje() {
   /* o pedido que vence hoje vai inteiro no alto; os outros viram a linha "Para você responder", que abre o sino */
   const P = pedidosDoHoje(sino.pedidos);
   const [verMais, setVerMais] = useState(false);
-  const [verFeitos,setVerFeitos]=useState(false);
+  const [verFeitosLocal,setVerFeitos]=useState<boolean|null>(null);
   const posAgora=useRef(0);
   const rolagem = useRef<ComponentRef<typeof ScrollView>>(null);
   /* a conta que varia, dividida ou em outra moeda abre a mesma janela de pagar de Dinheiro */
@@ -98,30 +99,31 @@ export default function Hoje() {
   const ownerPlano=sessao?.user.id;
   const diaPlano=useDia();
   const mostrarPlanos=bloco('planosprivados');
+  const verFeitos=verFeitosLocal??bloco('hojefeitas');
+  const [diaSel, setDiaSel] = useState<string | null>(null);
+  const outroDia = diaSel && diaSel !== hojeStr() ? diaSel : null;
+  const diaConsulta=outroDia??diaPlano;
   const revisaoPlanos=useRevisaoPlanos(ownerPlano);
   const [linhasPlano,setLinhasPlano]=useState<{owner:string;dia:string;casaId:string|null;painel:PainelPlanosHoje}|null>(null);
-  const [alvoPlano,setAlvoPlano]=useState<{owner:string;id?:string;atividade?:string}|null>(null);
+  const [alvoPlano,setAlvoPlano]=useState<{owner:string;id?:string;destino?:DestinoPlano}|null>(null);
   const [relerPlano,setRelerPlano]=useState(0);
   const [estadoPlano,setEstadoPlano]=useState<{chave:string;estado:'carregando'|'ok'|'erro'}|null>(null);
-  const chavePlano=JSON.stringify([ownerPlano,diaPlano,casaId]);
+  const chavePlano=JSON.stringify([ownerPlano,diaConsulta,casaId]);
   useFocusEffect(useCallback(()=>{
     let vivo=true;
     if(ownerPlano&&mostrarPlanos){
       const fuso=Intl.DateTimeFormat().resolvedOptions().timeZone;
       setEstadoPlano({chave:chavePlano,estado:'carregando'});
-      lerPainelPlanos(ownerPlano,diaPlano,fuso).then(painel=>{if(vivo){setLinhasPlano({owner:ownerPlano,dia:diaPlano,casaId,painel});setEstadoPlano({chave:chavePlano,estado:'ok'});}}).catch(()=>{if(vivo){setEstadoPlano({chave:chavePlano,estado:'erro'});}});
+      lerPainelPlanos(ownerPlano,diaConsulta,fuso).then(painel=>{if(vivo){setLinhasPlano({owner:ownerPlano,dia:diaConsulta,casaId,painel});setEstadoPlano({chave:chavePlano,estado:'ok'});}}).catch(()=>{if(vivo){setEstadoPlano({chave:chavePlano,estado:'erro'});}});
     }
     return()=>{vivo=false;};
-  },[ownerPlano,diaPlano,mostrarPlanos,relerPlano,revisaoPlanos,dados.entradas,dados.habitos,casaId,chavePlano]));
+  },[ownerPlano,diaConsulta,mostrarPlanos,relerPlano,revisaoPlanos,dados.entradas,dados.habitos,casaId,chavePlano]));
   const passos = usePrimeirosPassos();
   const focoEu = useFocoEu();
   /* o fechamento do mês da liga, uma vez (Gus, 01/11) */
   const [resultado, fecharResultado] = useResultadoDaLiga();
   const [alvo, setAlvo] = useState<AlvoTarefa>(null);
   const [comp, setComp] = useState<AlvoCompromisso>(null);
-  /* o dia tocado na semana do alto (Gus, 01/11); null = hoje */
-  const [diaSel, setDiaSel] = useState<string | null>(null);
-  const outroDia = diaSel && diaSel !== hojeStr() ? diaSel : null;
   const nome = casa?.display_name ?? 'você';
   const diasComFeito = useMemo(() => {
     const eu = sessao?.user.id;
@@ -322,7 +324,7 @@ export default function Hoje() {
   /* o que você já fez hoje fica riscado no Hoje (Gus 16/11): com hora, na linha do tempo; sem hora, no fim de "A qualquer hora" */
   const feitos = useMemo(() => feitosDoHoje(h?.feitas ?? [], dados.tarefas, habitosFeitos), [h?.feitas, dados.tarefas, habitosFeitos]);
   const feitosSemHora = feitos.filter(i => !temHora(i));
-  const painelPrivado=mostrarPlanos&&linhasPlano?.owner===ownerPlano&&linhasPlano?.dia===diaPlano&&linhasPlano.casaId===casaId?linhasPlano.painel:null;
+  const painelPrivado=mostrarPlanos&&linhasPlano?.owner===ownerPlano&&linhasPlano?.dia===diaConsulta&&linhasPlano.casaId===casaId?linhasPlano.painel:null;
   const privadas=painelPrivado?.linhas??[];
   const privadasSemHora=privadas.filter(p=>!p.hora&&!p.feito);
   const privadasFeitasSemHora=privadas.filter(p=>!p.hora&&p.feito);
@@ -348,7 +350,8 @@ export default function Hoje() {
   const mercado = linhaDoMercado(dados.mercado, dados.compras, precos, verba?.sobra ?? null, hojeStr());
 
   /* Pendências vencidas não se confundem com as atividades flexíveis; as feitas podem ser recolhidas. */
-  const linhaPlanoLivre=(p:(typeof privadas)[number])=><AcaoPlanoNaLinha key={`plano-livre-${ownerPlano}:${p.id}:${p.day}`} owner={ownerPlano} p={p} detalhe={['Plano pessoal',p.opcional?'Opcional':p.marcavel?'A qualquer hora':'Abrir detalhes']} aoAbrir={()=>{if(ownerPlano)setAlvoPlano({owner:ownerPlano,id:p.planId,atividade:p.activityId});}}/>;
+  const abrirPlano=(p:(typeof privadas)[number],registrar=false)=>{if(ownerPlano)setAlvoPlano({owner:ownerPlano,id:p.planId,destino:destinoAtividadePlano(p,registrar)});};
+  const linhaPlanoLivre=(p:(typeof privadas)[number])=><AcaoPlanoNaLinha key={`plano-livre-${ownerPlano}:${p.id}:${p.day}`} owner={ownerPlano} p={p} detalhe={['Plano pessoal',p.opcional?'Opcional':p.marcavel?'A qualquer hora':'Abrir detalhes']} aoAbrir={()=>abrirPlano(p)} aoRegistrar={()=>abrirPlano(p,true)}/>;
   const qualquerHora=()=>{
     if(!vencidas.length&&!atrasadas.length&&!flexiveis.length&&!privadasSemHora.length&&!(verFeitos&&(feitosSemHora.length||privadasFeitasSemHora.length)))return null;
     return <>
@@ -391,7 +394,7 @@ export default function Hoje() {
         </View>
       }>
       {outroDia ? (
-        <DiaEscolhido dia={outroDia} aoHoje={() => setDiaSel(null)} aoTarefa={(t, d) => setAlvo({ t, dia: d })} aoCompromisso={(e, d) => setComp({ e, dia: d })} />
+        <DiaEscolhido dia={outroDia} planos={privadas} estadoPlanos={estadoPrivado} aoPlano={abrirPlano} aoRecarregarPlanos={()=>setRelerPlano(n=>n+1)} aoHoje={() => setDiaSel(null)} aoTarefa={(t, d) => setAlvo({ t, dia: d })} aoCompromisso={(e, d) => setComp({ e, dia: d })} />
       ) : (
         <>
           {/* na web do celular: instalar na tela inicial, ou trocar o ícone do Homya antigo (some no X, por um tempo) */}
@@ -405,7 +408,7 @@ export default function Hoje() {
               p={proxima}
               plano={proximoPlano}
               progressoPlano={progressoPlano}
-              aoPlano={p=>{if(ownerPlano)setAlvoPlano({owner:ownerPlano,id:p.planId,atividade:p.activityId});}}
+              aoPlano={abrirPlano}
               agora={agora}
               feitas={R?.feitas ?? 0}
               total={R?.total ?? 0}
@@ -474,7 +477,7 @@ export default function Hoje() {
               dela. O que não tem hora e o que venceu ficam logo abaixo do agora ("A qualquer hora": dá para fazer já), até 8 linhas e
               "Ver mais"; sem nada com hora, ficam sozinhos. A Rotina (montar, mudar um dia, os tipos de dia) abre pela divisória */}
           {estadoPrivado==='erro'?<Pressable accessibilityRole="button" accessibilityLabel="Tentar carregar os planos novamente" onPress={()=>setRelerPlano(n=>n+1)} className="min-h-toque justify-center mb-2"><Texto estilo="detalhe" tom="atencao">Não foi possível atualizar os planos. {painelPrivado?'Mostrando a última leitura. ':''}Toque para tentar novamente.</Texto></Pressable>:estadoPrivado==='carregando'&&!painelPrivado?<Texto estilo="detalhe" tom="suave" accessibilityLiveRegion="polite">Carregando planos pessoais…</Texto>:null}
-          {nFeitos>0?<Pressable accessibilityRole="button" accessibilityState={{expanded:verFeitos}} onPress={()=>setVerFeitos(v=>!v)} className="min-h-toque flex-row items-center gap-2"><Texto className="flex-1" estilo="detalhe">{verFeitos?'Recolher':'Mostrar'} concluídas · {nFeitos}</Texto><SetaQueGira aberta={verFeitos}/></Pressable>:null}
+          {nFeitos>0?<Pressable accessibilityRole="button" accessibilityState={{expanded:verFeitos}} onPress={()=>setVerFeitos(!verFeitos)} className="min-h-toque flex-row items-center gap-2"><Texto className="flex-1" estilo="detalhe">{verFeitos?'Recolher':'Mostrar'} concluídas · {nFeitos}</Texto><SetaQueGira aberta={verFeitos}/></Pressable>:null}
           {L.length ? (
             <>
               {/* a Rotina abre pela ficha do alto (Gus 16/11: nada repetido na tela) e pelos blocos dela na linha */}
@@ -484,7 +487,7 @@ export default function Hoje() {
                 linha={linha}
                 aoBloco={() => router.navigate('/rotina')}
                 ownerPlano={ownerPlano}
-                aoPlano={p=>{if(ownerPlano){setAlvoPlano({owner:ownerPlano,id:p.planId,atividade:p.activityId});}}}
+                aoPlano={abrirPlano}
                 agora={agora}
                 aoPosicionarAgora={y=>{posAgora.current=y;}}
                 noAgora={qualquerHora()}
@@ -516,7 +519,7 @@ export default function Hoje() {
       <JanelaCompromisso alvo={comp} aoFechar={() => setComp(null)} />
       <ResultadoDaLiga r={resultado} aoFechar={fecharResultado} />
       <JanelaMudarDia aberta={mudarDia} aoFechar={() => setMudarDia(false)} />
-      {alvoPlano&&alvoPlano.owner===ownerPlano?<JanelaPlanoPessoal key={alvoPlano.owner+':'+alvoPlano.id} aberta planoInicial={alvoPlano.id} destinoInicial={{secao:'dia',atividade:alvoPlano.atividade}} aoFechar={()=>{setAlvoPlano(null);setRelerPlano(n=>n+1);}}/>:null}
+      {alvoPlano&&alvoPlano.owner===ownerPlano?<JanelaPlanoPessoal key={alvoPlano.owner+':'+alvoPlano.id} aberta planoInicial={alvoPlano.id} destinoInicial={alvoPlano.destino??{secao:'dia'}} aoFechar={()=>{setAlvoPlano(null);setRelerPlano(n=>n+1);}}/>:null}
     </Tela>
   );
 }

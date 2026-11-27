@@ -9,6 +9,7 @@ export const BLOCOS_HOJE: [string, string, boolean][] = [
   ['proximos', 'Próximos dias', false],
   ['passo', 'Próximo passo', true],
   ['amanha', 'Amanhã, depois das 20h', true],
+  ['hojefeitas', 'Mostrar concluídas ao abrir o Hoje', false],
 ];
 /* onde o Resumo fica: no alto, logo abaixo do Seu dia (o padrão, Gus 02/11), ou no fim; muda no Editar do Resumo */
 export const RESUMO_NO_ALTO: [string, string, boolean] = ['resumoalto', 'Resumo no alto', false];

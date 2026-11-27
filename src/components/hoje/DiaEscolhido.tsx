@@ -9,6 +9,7 @@ import { CalendarDays, Film, Plus, Repeat, Wallet } from 'lucide-react-native';
 import { Capa, Grupo, Linha, LinhaItem, Texto, useAviso } from '@/components/ui';
 import { useDados } from '@/dados/dados';
 import { diaEscolhido, resumoDoDiaEscolhido } from '@/dados/regras/diaEscolhido';
+import type { PlanoNaLinha } from '@/dados/regras/linhaDoTempo';
 import { textoVenceu, type Compromisso, type Tarefa } from '@/dados/regras/hoje';
 import { brl, curto, DIAS_SEMANA, hojeStr, hora } from '@/lib/datas';
 import { COR_DO_ASSUNTO } from '@/tema/tokens';
@@ -26,12 +27,16 @@ export function nomeDoDia(dia: string, hoje = hojeStr()) {
 
 type Props = {
   dia: string;
+  planos?:PlanoNaLinha[];
+  estadoPlanos?:'carregando'|'ok'|'erro'|null;
+  aoPlano?:(p:PlanoNaLinha,registrar?:boolean)=>void;
+  aoRecarregarPlanos?:()=>void;
   aoHoje: () => void;
   aoTarefa: (t: Tarefa | null, dia?: string) => void;
   aoCompromisso: (e: Compromisso | null, dia?: string) => void;
 };
 
-export function DiaEscolhido({ dia, aoHoje, aoTarefa, aoCompromisso }: Props) {
+export function DiaEscolhido({ dia, planos=[], estadoPlanos, aoPlano, aoRecarregarPlanos, aoHoje, aoTarefa, aoCompromisso }: Props) {
   const { dados, eu, concluir, feita } = useDados();
   const aviso = useAviso();
   const router = useRouter();
@@ -108,6 +113,8 @@ export function DiaEscolhido({ dia, aoHoje, aoTarefa, aoCompromisso }: Props) {
         </View>
       </Capa>
 
+      {estadoPlanos==='erro'?<LinhaItem titulo="Não foi possível atualizar os planos" detalhe={['Toque para tentar novamente']} icone={Repeat} aoTocar={aoRecarregarPlanos}/>:estadoPlanos==='carregando'?<Texto estilo="detalhe" tom="suave">Carregando planos pessoais…</Texto>:null}
+      {planos.length?<Grupo rotulo={dia>hoje?'Planos pessoais · Prévia':'Planos pessoais · Histórico'}>{planos.map(p=><LinhaItem key={p.id} titulo={p.titulo} detalhe={[p.hora||'A qualquer hora',dia>hoje?'Prevista':p.feito?'Marcada':p.valorRegistro??'Sem marcação']} feito={dia<=hoje&&p.feito} icone={CalendarDays} seta aoTocar={()=>aoPlano?.(p)}/>)}</Grupo>:null}
       {D.passou ? (
         <>
           {D.feitos.length ? (
@@ -124,7 +131,7 @@ export function DiaEscolhido({ dia, aoHoje, aoTarefa, aoCompromisso }: Props) {
           ) : null}
           {tarefas.length ? <Grupo rotulo={`Ficou para fazer · ${tarefas.length}`}>{tarefas.map(linhaAgenda)}</Grupo> : null}
           {outros.length ? <Grupo rotulo="Na agenda">{outros.map(linhaAgenda)}</Grupo> : null}
-          {!D.feitos.length && !D.itens.length ? (
+          {!D.feitos.length && !D.itens.length && !planos.length ? (
             <Texto tom="suave" className="mb-6 px-4">
               {`Nada seu em ${nome.toLowerCase()}. O que você marca como feito aparece aqui no dia.`}
             </Texto>

@@ -407,7 +407,12 @@ export function fonteCompativelPlano(s:{kind:string;unit:string;frequency:string
 }
 
 /* Destino efêmero da navegação, sempre restrito a um plano da conta. */
-export type DestinoPlano = {secao:'dia'|'indicadores'|'hist'|'ajustes';atividade?:string};
+export type DestinoPlano = {secao:'dia'|'indicadores'|'hist'|'ajustes';atividade?:string; indicador?:string; dia?:string};
+
+/* O destino de registro usa o identificador do indicador, nunca o título. */
+export function destinoAtividadePlano(p:{activityId?:string;metricId?:string;day?:string},registrar=false):DestinoPlano {
+  return registrar&&p.metricId?{secao:'indicadores',indicador:p.metricId,dia:p.day}:{secao:'dia',atividade:p.activityId,dia:p.day};
+}
 export function focoAtividadePlano<T extends {id:string}>(itens:readonly T[],id?:string) {
   if(!id){return {itens:[...itens],encontrada:true};}
   const alvo=itens.find(x=>x.id===id);

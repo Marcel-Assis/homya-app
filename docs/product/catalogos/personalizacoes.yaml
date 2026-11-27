@@ -63,10 +63,10 @@ personalizacoes:
   # ---------- Telas (set_tela: por pessoa, na conta; cópia no aparelho) ----------
   - id: P-HOJE-BLOCOS
     modulo: hoje
-    nome: Blocos do Hoje (Próximos dias, Próximo passo, Amanhã depois das 20h)
+    nome: Blocos do Hoje (Próximos dias, Próximo passo, Amanhã depois das 20h, concluídas)
     onde: Hoje › Personalizar esta tela
     opcoes: [ligado, desligado]
-    padrao: "Próximos dias desligado; Próximo passo e Amanhã ligados (BLOCOS_HOJE)"
+    padrao: "Próximos dias e concluídas desligados; Próximo passo e Amanhã ligados (BLOCOS_HOJE)"
     guardado: banco, função set_tela (tela "hoje"; lida por get_orders)
     escopo: pessoa
     entre_aparelhos: sim
