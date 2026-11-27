@@ -627,6 +627,11 @@
     "dinheiro.contas.dividir"
    ]
   },
+  "src/components/rotina/JanelaPlanoPessoal.tsx#JanelaPlanoPessoal": {
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
   "src/components/eu/Planos.tsx#JanelaPlanos": {
    "funcionalidades": [
     "plus"
@@ -4098,6 +4103,12 @@
     "rotina.mudardia"
    ]
   },
+  "src/components/rotina/JanelaPlanoPessoal.tsx": {
+   "modulo": "rotina",
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
   "src/components/rotina/LinhaDoTempo.tsx": {
    "modulo": "rotina",
    "funcionalidades": [
@@ -5490,8 +5501,8 @@
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 112,
-   "ligados": 93,
+   "total": 113,
+   "ligados": 94,
    "justificados": 19,
    "soPeloModulo": 0,
    "semClassificacao": 0
@@ -5511,8 +5522,8 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 569,
-   "ligados": 343,
+   "total": 570,
+   "ligados": 344,
    "justificados": 144,
    "soPeloModulo": 82,
    "semClassificacao": 0
