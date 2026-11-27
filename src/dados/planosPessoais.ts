@@ -3,7 +3,8 @@
 import { supabase } from './supabase';
 import { chamarFuncaoPrivada, novoId } from './fila';
 import type { Database, Json } from './banco.tipos';
-import { diaDoPlano, deslocarDiaPlano, lerPlanoPessoal, periodoDoIndicador, type PlanoPessoalV1 } from './regras/planosPessoais';
+import { diaDoPlano, deslocarDiaPlano, lerPlanoPessoal, periodoDoIndicador, preverDiaPlano, type PlanoPessoalV1 } from './regras/planosPessoais';
+import type { PlanoNaLinha } from './regras/linhaDoTempo';
 type Row<T extends keyof Database['public']['Tables']> = Database['public']['Tables'][T]['Row'];
 export type PlanoSalvo = Row<'personal_plans'> & { nome: string };
 export type SeriePlano = Row<'personal_plan_series'>;
@@ -102,4 +103,26 @@ export async function contarPlanosAtivos(owner:string):Promise<number> {
   if(r.error||r.count===null)throw mensagem();
   await verificarConta(owner);
   return r.count;
+}
+
+/* Só solicitado quando a pessoa liga a exibição na linha do tempo. Uma
+   revisão por plano, sem copiar hábitos, nem enviar conteúdo ao widget.
+   Fuso diferente do aparelho fica no próprio plano (sem converter horas
+   silenciosamente). As atividades condicionadas e vínculos ficam no plano. */
+export async function lerLinhaPlanos(owner:string,dia:string,fuso:string):Promise<PlanoNaLinha[]> {
+  const planos=(await listarPlanosPessoais(owner)).filter(p=>p.status==='active');
+  const linhas:PlanoNaLinha[]=[];
+  for(let i=0;i<planos.length;i+=4) {
+    const lote=await Promise.all(planos.slice(i,i+4).map(async p=>{
+      const u=await lerUltimaRevisao(owner,p);
+      const d=await lerDiaPlano(owner,p,u,dia);
+      if(!d.revisao||d.revisao.plano.timezone!==fuso){return [];}
+      const prev=preverDiaPlano(d.revisao.plano,dia);
+      if(prev.estado!=='previa'){return [];}
+      return prev.atividades.flatMap(a=>a.time&&a.recordMode!=='link'?[{id:p.id+':'+a.id,planId:p.id,titulo:a.name,hora:a.time,feito:d.atividades.some(e=>e.activity_id===a.id),opcional:a.optional}]:[]);
+    }));
+    linhas.push(...lote.flat());
+  }
+  await verificarConta(owner);
+  return linhas.sort((a,b)=>a.hora.localeCompare(b.hora)||a.id.localeCompare(b.id));
 }

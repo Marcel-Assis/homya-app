@@ -1,3 +1,4 @@
+import { linhaDoHoje } from '../src/dados/regras/linhaDoTempo';
 import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoDoIndicador, resumoDoIndicador } from '../src/dados/regras/planosPessoais';
 
 function exemplo() {
@@ -215,5 +216,16 @@ describe('acompanhamento dos indicadores', () => {
   it('não transforma lacuna em zero, mas considera o zero registrado',()=>{
     expect(resumoDoIndicador([])).toEqual({n:0,media:null,ultimo:null,minimo:null,maximo:null});
     expect(resumoDoIndicador([{period_start:'2026-11-26',value:0},{period_start:'2026-11-24',value:10}])).toEqual({n:2,media:5,ultimo:0,minimo:0,maximo:10});
+  });
+});
+
+describe('planos na linha do tempo privada',()=>{
+  it('intercala atividades por horário sem torná-las tarefas ou alterar a lista',()=>{
+    const itens: import('../src/dados/regras/hoje').ItemHoje[]=[];
+    const p={id:'p:a',planId:'p',titulo:'Ler',hora:'10:00',feito:false,opcional:true};
+    expect(linhaDoHoje(itens,[],540,[p]).map(x=>x.k)).toEqual(['agora','plano']);
+    expect(linhaDoHoje(itens,[],660,[p]).map(x=>x.k)).toEqual(['plano','agora']);
+    expect(linhaDoHoje(itens,[],540,[{...p,hora:'inválida'}])).toEqual([]);
+    expect(itens).toEqual([]);
   });
 });

@@ -7,7 +7,10 @@ import type { Habito } from './habitos/base';
 import type { Conclusao, ItemHoje, Tarefa } from './hoje';
 import { minDe, type NaLinha } from './rotina';
 
-export type NaLinhaDoHoje = { k: 'item'; s: number; i: ItemHoje } | { k: 'bloco'; s: number; b: NaLinha } | { k: 'agora'; s: number };
+/* Atividade de plano é uma indicação privada, não uma tarefa nem fonte de pontos.
+   Nunca entra no resumo de conclusão, no widget ou na capa Próxima. */
+export type PlanoNaLinha = { id: string; planId: string; titulo: string; hora: string; feito: boolean; opcional: boolean };
+export type NaLinhaDoHoje = { k: 'plano'; s: number; p: PlanoNaLinha } | { k: 'item'; s: number; i: ItemHoje } | { k: 'bloco'; s: number; b: NaLinha } | { k: 'agora'; s: number };
 
 /* tem lugar na linha: tem hora e não venceu num dia de antes */
 export const temHora = (i: ItemHoje) => !!i.hora && i.estado !== 'atrasado' && minDe(i.hora) != null;
@@ -18,10 +21,11 @@ export const sefaz = (i: ItemHoje) => i.tipo !== 'compromisso' && i.tipo !== 'fi
 /* a linha do dia: os itens com hora e os blocos da rotina, na ordem do relógio, e o agora no meio. Na mesma hora, o bloco vem
    antes do item (a tarefa das 8h cai dentro do bloco que começa às 8h). O acordar e o antes de dormir ficam de fora: o acordar abre a
    linha só quando há rotina e o antes de dormir mora na capa da noite */
-export function linhaDoHoje(itens: ItemHoje[], blocos: NaLinha[], agora: number): NaLinhaDoHoje[] {
+export function linhaDoHoje(itens: ItemHoje[], blocos: NaLinha[], agora: number, planos: PlanoNaLinha[] = []): NaLinhaDoHoje[] {
   const L: NaLinhaDoHoje[] = [
     ...blocos.filter(b => b.papel !== 'antes').map(b => ({ k: 'bloco' as const, s: b.s, b })),
     ...itens.filter(temHora).map(i => ({ k: 'item' as const, s: minDe(i.hora)!, i })),
+    ...planos.filter(p => minDe(p.hora) != null).map(p => ({ k: 'plano' as const, s: minDe(p.hora)!, p })),
   ].sort((a, b) => a.s - b.s || (a.k === 'bloco' ? -1 : 1));
   if (!L.length) return L;
   /* o agora entra antes da primeira coisa que ainda não começou; com tudo no passado, no fim */

@@ -213,7 +213,7 @@ function EditorRascunho({ inicial, owner, alvo, aoSalvar }: { inicial: Plano; ow
     <Botao titulo="Copiar JSON" onPress={exportar} />
   </View>;
 }
-function Entrada({owner}: {owner:string}) {
+function Entrada({owner,planoInicial}: {owner:string;planoInicial?:string}) {
   const [json,setJson]=useState('');
   const [planos,setPlanos]=useState<PlanoSalvo[]>([]);
   const [plano,setPlano]=useState<Plano|null>(null);
@@ -222,7 +222,7 @@ function Entrada({owner}: {owner:string}) {
   const [erro,setErro]=useState<string|null>(null);
   const [carregando,setCarregando]=useState(true);
   const [versao,setVersao]=useState(0);
-  useEffect(()=>{let vivo=true;listarPlanosPessoais(owner).then(xs=>{if(vivo){setPlanos(xs);setErro(null);setCarregando(false);}}).catch(()=>{if(vivo){setErro('Não foi possível carregar os planos. Confira a conexão.');setCarregando(false);}});return()=>{vivo=false;};},[owner,versao]);
+  useEffect(()=>{let vivo=true;listarPlanosPessoais(owner).then(xs=>{if(vivo){setPlanos(xs);if(versao===0&&planoInicial){setAberto(xs.find(p=>p.id===planoInicial)??null);}setErro(null);setCarregando(false);}}).catch(()=>{if(vivo){setErro('Não foi possível carregar os planos. Confira a conexão.');setCarregando(false);}});return()=>{vivo=false;};},[owner,versao,planoInicial]);
   const voltar=()=>{setPlano(null);setAlvo(null);setAberto(null);setCarregando(true);setVersao(n=>n+1);};
   if(plano)return <EditorRascunho inicial={plano} owner={owner} alvo={alvo??undefined} aoSalvar={voltar}/>;
   if(aberto)return <AcompanharPlanoPessoal owner={owner} plano={aberto} aoEditar={(r:RevisaoPlano)=>{setAlvo(aberto);setPlano(r.plano);}} aoVoltar={voltar} aoAtualizar={voltar}/>;
@@ -237,13 +237,13 @@ function Entrada({owner}: {owner:string}) {
     <Botao titulo="Criar do zero" tipo="contorno" onPress={()=>{setPlano(novoPlano());setJson('');}}/>
   </View>;
 }
-export function JanelaPlanoPessoal({ aberta, aoFechar }: { aberta:boolean; aoFechar:()=>void }) {
+export function JanelaPlanoPessoal({ aberta, aoFechar, planoInicial }: { aberta:boolean; aoFechar:()=>void; planoInicial?:string }) {
   const {sessao}=useSessao();
   const owner=sessao?.user.id;
   const [confirmar,setConfirmar]=useState(false);
   useEffect(()=>{if(!aberta)setConfirmar(false);},[aberta,owner]);
   return <Janela aberta={aberta&&!!owner} titulo="Planos pessoais" aoFechar={()=>setConfirmar(true)}>
     {confirmar?<View className="gap-3"><Texto>Fechar os planos? Alterações ainda não confirmadas não ficam guardadas neste aparelho. Se houve perda da conexão, confira o servidor antes de repetir.</Texto><Botao titulo="Continuar" tipo="contorno" onPress={()=>setConfirmar(false)}/><Botao titulo="Fechar" tipo="perigo" onPress={()=>{setConfirmar(false);aoFechar();}}/></View>:null}
-    <View style={{display:confirmar?'none':'flex'}}>{aberta&&owner?<Entrada key={owner} owner={owner}/>:null}</View>
+    <View style={{display:confirmar?'none':'flex'}}>{aberta&&owner?<Entrada key={owner} owner={owner} planoInicial={planoInicial}/>:null}</View>
   </Janela>;
 }

@@ -18,6 +18,7 @@ export const DENTRO_DO_HOJE: [string, string, boolean][] = [
   ['contas', 'Contas que vencem', true],
   /* a sua rotina na linha do tempo (Gus 16/11): os blocos dela entre as tarefas, e à noite a capa da Hora de dormir */
   ['rotina', 'Sua rotina na linha do tempo', true],
+  ['planosprivados', 'Atividades dos planos pessoais na linha do tempo', false],
 ];
 
 /* Editar Compras (SHEET listaedit do PWA, as mesmas chaves): o que a pessoa esconde no Mercado. Tudo começa ligado */
