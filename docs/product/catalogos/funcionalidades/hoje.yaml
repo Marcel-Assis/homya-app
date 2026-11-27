@@ -14,12 +14,13 @@ funcionalidades:
     estado: implementada
   - id: hoje.proxima
     nome: Capa Próxima
-    descricao: A próxima coisa do dia, a hora e quanto falta, o Feito ali mesmo, o que vem depois e a barra do dia; à noite, a Hora de dormir.
+    descricao: A próxima coisa do dia, incluindo atividade marcável não opcional do plano quando relevante, com progresso privado separado; à noite, a Hora de dormir.
     simbolos: [src/components/hoje/LinhaDoTempo.tsx#CapaProxima, src/dados/regras/linhaDoTempo.ts#proximaDoDia, src/dados/regras/linhaDoTempo.ts#quandoFalta]
     regras_estado: nao-verificado
     estado: implementada
   - id: hoje.linhadotempo
     nome: Linha do tempo do dia
+    descricao: Agrupa tarefas e atividades do plano por horário; separa vencidas, flexíveis e concluídas; permite recolher concluídas, expandir listas e ir para o Agora. Falha de leitura dos planos mostra opção de tentar novamente.
     simbolos: [src/components/hoje/LinhaDoTempo.tsx#LinhaDoTempoDoHoje, src/dados/regras/linhaDoTempo.ts#temHora, src/dados/regras/linhaDoTempo.ts#feitosDoHoje]
     regras_estado: nao-verificado
     estado: implementada
