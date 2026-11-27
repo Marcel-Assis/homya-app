@@ -8,7 +8,7 @@
 
 | O quê | Produção (24/11) | No app |
 |---|---|---|
-| Tabelas em `public` | 75, todas com RLS ligado | 80 nos tipos da branch de Planos Pessoais (v183 candidata; produção permanece 75) |
+| Tabelas em `public` | 75, todas com RLS ligado | 80 após v183; 81 na migração candidata v184 de preferências (ainda não aplicada em produção) |
 | Tabelas com política de acesso | 56 (169 políticas) | 19 sem política = só o servidor (funções `SECURITY DEFINER`, cron) lê e grava |
 | Funções | 226 (182 em `public`, 44 em `private`), 201 `SECURITY DEFINER` | 163 nos tipos (todas as RPCs chamáveis); as 19 a mais de `public` são funções de gatilho |
 | Gatilhos | 230 em 45 tabelas | — |
@@ -177,3 +177,6 @@ Fluxo completo em [supabase/README.md](../../supabase/README.md#mudar-o-banco): 
 
 ## v183 candidata — Planos Pessoais
 Migração aditiva e privada, ainda não aplicada: 5 tabelas públicas com RLS de proprietário, ledger privado, extensão pg_jsonschema e RPC autenticada de gravação. A foto de produção de 24/11 permanece histórica. Veja [contrato e validações](../evolution/planos-pessoais-persistencia.md).
+
+### Preferências de Planos Pessoais (v184, candidata)
+`personal_plan_preferences`: leitura RLS por dono; escrita exclusivamente por `personal_plan_set_favorites` (wrapper invoker e implementação privada definer com search_path fixo). Lista de IDs de séries da mesma conta/plano, versão otimista, retry idempotente e cascata na exclusão. Sem valores de indicadores. Produção pendente; validar migração e tipos no gate Banco.

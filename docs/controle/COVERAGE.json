@@ -1365,6 +1365,11 @@
     "rotina.validarplano"
    ]
   },
+  "personal_plan_preferences": {
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
   "personal_plan_revisions": {
    "funcionalidades": [
     "rotina.validarplano"
@@ -2129,6 +2134,11 @@
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
   "personal_plan_mutate": {
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
+  "personal_plan_set_favorites": {
    "funcionalidades": [
     "rotina.validarplano"
    ]
@@ -5551,15 +5561,15 @@
    "semClassificacao": 0
   },
   "tabelas": {
-   "total": 80,
-   "ligados": 38,
+   "total": 81,
+   "ligados": 39,
    "justificados": 32,
    "soPeloModulo": 10,
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
-   "total": 164,
-   "ligados": 39,
+   "total": 165,
+   "ligados": 40,
    "justificados": 103,
    "soPeloModulo": 22,
    "semClassificacao": 0

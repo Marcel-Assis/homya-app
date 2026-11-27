@@ -176,7 +176,7 @@ NetInfo.addEventListener(s => {
 /* Faixa privada, exclusivamente online, da fila. Nunca grava payload sensível
    no AsyncStorage, nunca usa o contexto de casa e nunca exibe erros brutos.
    O chamador conserva a mesma chave até receber confirmação ou recusa. */
-type ArgsPlanoPrivado = Database['public']['Functions']['personal_plan_mutate']['Args'];
+type ArgsPlanoPrivado = Database['public']['Functions']['personal_plan_mutate']['Args'] | Database['public']['Functions']['personal_plan_set_favorites']['Args'];
 type RespostaPrivada = { estado: 'ok' | 'recusada' | 'incerta'; mensagem: string };
 let faixaPrivada: Promise<unknown> = Promise.resolve();
 export function chamarFuncaoPrivada(args: ArgsPlanoPrivado): Promise<RespostaPrivada> {
@@ -184,7 +184,7 @@ export function chamarFuncaoPrivada(args: ArgsPlanoPrivado): Promise<RespostaPri
     try {
       const s = await supabase.auth.getSession();
       if (s.data.session?.user.id !== args.p_owner) return { estado: 'recusada', mensagem: 'Conta mudou. Abra o plano novamente.' };
-      const r = await supabase.rpc('personal_plan_mutate', args);
+      const r = 'p_favorites' in args ? await supabase.rpc('personal_plan_set_favorites', args) : await supabase.rpc('personal_plan_mutate', args);
       const atual = await supabase.auth.getSession();
       if (atual.data.session?.user.id !== args.p_owner) return { estado: 'incerta', mensagem: 'A sessão mudou. Confira o plano na conta original.' };
       if (!r.error) return { estado: 'ok', mensagem: 'Alteração confirmada.' };

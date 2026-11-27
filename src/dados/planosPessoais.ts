@@ -11,6 +11,7 @@ export type PlanoSalvo = Row<'personal_plans'> & { nome: string };
 export type SeriePlano = Row<'personal_plan_series'>;
 export type RevisaoPlano = { revision: number; effective_on: string; plano: PlanoPessoalV1 };
 export type DiaSalvo = { revisao: RevisaoPlano | null; dia: string; series: SeriePlano[]; registros: Row<'personal_plan_entries'>[]; atividades: Row<'personal_plan_activity_entries'>[] };
+export type OperacaoFavoritos = Database['public']['Functions']['personal_plan_set_favorites']['Args'];
 export type OperacaoPlano = Database['public']['Functions']['personal_plan_mutate']['Args'];
 const mensagem = () => new Error('Não foi possível carregar os planos. Confira a conexão.');
 async function verificarConta(owner: string) {
@@ -78,7 +79,7 @@ export function useRevisaoPlanos(owner:string|undefined) {
   useEffect(()=>{if(!owner){return;}const ouvir=(conta:string)=>{if(conta===owner){setVersao(v=>v+1);}};ouvintesPlanos.add(ouvir);return()=>{ouvintesPlanos.delete(ouvir);};},[owner]);
   return versao;
 }
-export async function enviarOperacaoPlano(op:OperacaoPlano) {
+export async function enviarOperacaoPlano(op:OperacaoPlano|OperacaoFavoritos) {
   const r=await chamarFuncaoPrivada(op);
   if(r.estado==='ok'){ouvintesPlanos.forEach(fn=>fn(op.p_owner));}
   return r;
@@ -107,7 +108,9 @@ export async function exportarPlanosPessoais(owner:string, plano?:string) {
   const registros=await todas((a,b)=>{let q=supabase.from('personal_plan_entries').select('*').eq('owner_id',owner);if(plano){q=q.eq('plan_id',plano);}return q.order('series_id').order('period_start').range(a,b);});
   const atividades=await todas((a,b)=>{let q=supabase.from('personal_plan_activity_entries').select('*').eq('owner_id',owner);if(plano){q=q.eq('plan_id',plano);}return q.order('plan_id').order('activity_id').order('on_day').range(a,b);});
   await verificarConta(owner);
-  return {format:'homya.personal-plan-history',version:1,exportedAt:new Date().toISOString(),planos,revisoes,series,registros,atividades};
+  const preferencias=await todas((a,b)=>{let q=supabase.from('personal_plan_preferences').select('*').eq('owner_id',owner);if(plano){q=q.eq('plan_id',plano);}return q.order('plan_id').range(a,b);});
+  await verificarConta(owner);
+  return {format:'homya.personal-plan-history',version:1,exportedAt:new Date().toISOString(),planos,revisoes,series,registros,atividades,preferencias};
 }
 export async function contarPlanosAtivos(owner:string):Promise<number> {
   await verificarConta(owner);
@@ -184,4 +187,16 @@ export async function lerCalendarioPlano(owner:string, plano:string, inicio:stri
   }
   await verificarConta(owner);
   return calendarioPlano(revisoes,inicio,fim,hoje,atividades);
+}
+
+/* Preferências privadas, separadas da revisão do plano. Sem armazenamento local. */
+export async function lerFavoritosPlano(owner:string,plano:string) {
+  await verificarConta(owner);
+  const r=await supabase.from('personal_plan_preferences').select('version,favorite_series').eq('owner_id',owner).eq('plan_id',plano).maybeSingle();
+  if(r.error){throw mensagem();}
+  await verificarConta(owner);
+  return {version:r.data?.version??0,ids:r.data?.favorite_series??[]};
+}
+export function operacaoFavoritos(owner:string,plano:string,version:number,ids:string[]):OperacaoFavoritos {
+  return {p_owner:owner,p_plan:plano,p_request:novoId(),p_expected:version,p_favorites:ids};
 }

@@ -2197,6 +2197,38 @@ export type Database = {
           },
         ]
       }
+      personal_plan_preferences: {
+        Row: {
+          favorite_series: string[]
+          owner_id: string
+          plan_id: string
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          favorite_series?: string[]
+          owner_id: string
+          plan_id: string
+          updated_at?: string
+          version: number
+        }
+        Update: {
+          favorite_series?: string[]
+          owner_id?: string
+          plan_id?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "personal_plan_preferences_plan_id_owner_id_fkey"
+            columns: ["plan_id", "owner_id"]
+            isOneToOne: true
+            referencedRelation: "personal_plans"
+            referencedColumns: ["id", "owner_id"]
+          },
+        ]
+      }
       personal_plan_revisions: {
         Row: {
           created_at: string
@@ -4230,6 +4262,16 @@ export type Database = {
           p_expected: number
           p_owner: string
           p_payload: Json
+          p_plan: string
+          p_request: string
+        }
+        Returns: Json
+      }
+      personal_plan_set_favorites: {
+        Args: {
+          p_expected: number
+          p_favorites: string[]
+          p_owner: string
           p_plan: string
           p_request: string
         }
