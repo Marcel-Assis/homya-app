@@ -82,6 +82,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 ## Banco (o que o código deste módulo lê e grava)
 
 Tabelas: `goals` (le), `personal_plan_activity_entries` (le), `personal_plan_entries` (le), `personal_plan_habit_links` (le), `personal_plan_preferences` (le), `personal_plan_revisions` (le), `personal_plan_series` (le), `personal_plans` (le).
+
 Funções do banco: `personal_plan_habit_values`.
 
 Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).

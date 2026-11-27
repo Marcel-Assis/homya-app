@@ -1177,7 +1177,8 @@
     "habitos.pausar",
     "habitos.registrar",
     "habitos.semana",
-    "habitos.treino"
+    "habitos.treino",
+    "rotina.validarplano"
    ]
   },
   "house_contribs": {
@@ -1361,6 +1362,11 @@
    ]
   },
   "personal_plan_entries": {
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
+  "personal_plan_habit_links": {
    "funcionalidades": [
     "rotina.validarplano"
    ]
@@ -2132,6 +2138,16 @@
   },
   "person_ranking": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "personal_plan_habit_link": {
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
+  "personal_plan_habit_values": {
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
   },
   "personal_plan_mutate": {
    "funcionalidades": [
@@ -5561,15 +5577,15 @@
    "semClassificacao": 0
   },
   "tabelas": {
-   "total": 81,
-   "ligados": 39,
+   "total": 82,
+   "ligados": 40,
    "justificados": 32,
    "soPeloModulo": 10,
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
-   "total": 165,
-   "ligados": 40,
+   "total": 167,
+   "ligados": 42,
    "justificados": 103,
    "soPeloModulo": 22,
    "semClassificacao": 0
