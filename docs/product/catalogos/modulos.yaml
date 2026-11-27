@@ -58,7 +58,7 @@ modulos:
     nome: Rotina
     doc: docs/product/modulos/rotina.md
     termos: [rotina, escala, plantão, turno, 12x36, tipo de dia, bloco, hora de dormir, imprevisto, dia normal]
-    padroes: [src/components/rotina/**, src/dados/rotina.ts, src/dados/regras/rotina.ts, src/dados/regras/rotinaFoco.ts, src/dados/regras/rotinaLigas.ts, src/components/tarefas/LinhaBloco.tsx, "src/app/(abas)/rotina.tsx", "src/app/(abas)/rotina/**", "src/app/(abas)/eu/rotina/**"]
+    padroes: [src/components/rotina/**, src/dados/rotina.ts, src/dados/regras/rotina.ts, src/dados/regras/rotinaFoco.ts, src/dados/regras/planosPessoais.ts, src/dados/regras/rotinaLigas.ts, src/components/tarefas/LinhaBloco.tsx, "src/app/(abas)/rotina.tsx", "src/app/(abas)/rotina/**", "src/app/(abas)/eu/rotina/**"]
   - id: tarefas
     nome: Tarefas
     doc: docs/product/modulos/tarefas.md
