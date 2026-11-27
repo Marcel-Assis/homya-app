@@ -23,8 +23,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `__tests__/compras.test.ts` | 477 | Compras: |  |
 | `__tests__/ligacoes.test.tsx` | 456 | As ligações entre as áreas (o plano da reconstrução, "Mapa de telas e funções"): |  |
 | `__tests__/tarefas.test.ts` | 312 | Tarefas: |  |
-| `__tests__/contexto.test.ts` | 293 | As ferramentas de contexto (scripts/contexto): |  |
 | `__tests__/planos-pessoais.test.ts` | 308 |  |  |
+| `__tests__/contexto.test.ts` | 293 | As ferramentas de contexto (scripts/contexto): |  |
 | `__tests__/hoje.test.ts` | 241 | O Hoje: |  |
 | `__tests__/apoio/casa-falsa.tsx` | 202 | Uma casa de mentira para os testes das ligações: | mockEstado, abrirCasa, tabelasDa |
 | `__tests__/rotina.test.ts` | 185 | Rotina (Gus, 12/11): |  |
