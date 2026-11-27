@@ -180,3 +180,6 @@ Migração aditiva e privada, ainda não aplicada: 5 tabelas públicas com RLS d
 
 ### Preferências de Planos Pessoais (v184, candidata)
 `personal_plan_preferences`: leitura RLS por dono; escrita exclusivamente por `personal_plan_set_favorites` (wrapper invoker e implementação privada definer com search_path fixo). Lista de IDs de séries da mesma conta/plano, versão otimista, retry idempotente e cascata na exclusão. Sem valores de indicadores. Produção pendente; validar migração e tipos no gate Banco.
+
+### Vínculos de hábitos (v185, candidata)
+Tabela 82: `personal_plan_habit_links`, RLS por dono; RPC de vínculo prospectivo e leitura invoker com RLS de goals/goal_entries. Água, sono, corrida, estudo, calma e dias de treino, com unidades explícitas e frequência diária. Valores permanecem na fonte; registro manual no intervalo bloqueado por trigger. Validação e publicação pendentes.
