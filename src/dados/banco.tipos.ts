@@ -2197,6 +2197,56 @@ export type Database = {
           },
         ]
       }
+      personal_plan_habit_links: {
+        Row: {
+          created_at: string
+          ends_before: string | null
+          goal_id: string
+          household_id: string
+          id: string
+          owner_id: string
+          plan_id: string
+          series_id: string
+          source_kind: string
+          starts_on: string
+          timezone: string
+        }
+        Insert: {
+          created_at?: string
+          ends_before?: string | null
+          goal_id: string
+          household_id: string
+          id?: string
+          owner_id: string
+          plan_id: string
+          series_id: string
+          source_kind: string
+          starts_on: string
+          timezone: string
+        }
+        Update: {
+          created_at?: string
+          ends_before?: string | null
+          goal_id?: string
+          household_id?: string
+          id?: string
+          owner_id?: string
+          plan_id?: string
+          series_id?: string
+          source_kind?: string
+          starts_on?: string
+          timezone?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "personal_plan_habit_links_series_id_plan_id_owner_id_fkey"
+            columns: ["series_id", "plan_id", "owner_id"]
+            isOneToOne: false
+            referencedRelation: "personal_plan_series"
+            referencedColumns: ["id", "plan_id", "owner_id"]
+          },
+        ]
+      }
       personal_plan_preferences: {
         Row: {
           favorite_series: string[]
@@ -4256,6 +4306,28 @@ export type Database = {
       }
       person_public: { Args: { p_uid: string }; Returns: boolean }
       person_ranking: { Args: never; Returns: Json }
+      personal_plan_habit_link: {
+        Args: {
+          p_expected: number
+          p_goal: string
+          p_open: string
+          p_owner: string
+          p_plan: string
+          p_request: string
+          p_series: string
+          p_timezone: string
+        }
+        Returns: Json
+      }
+      personal_plan_habit_values: {
+        Args: { p_fim: string; p_inicio: string; p_plan: string; p_series: string[] }
+        Returns: {
+          dia: string
+          estado: string
+          series_id: string
+          valor: number
+        }[]
+      }
       personal_plan_mutate: {
         Args: {
           p_action: string

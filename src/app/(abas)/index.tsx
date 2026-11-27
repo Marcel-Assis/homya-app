@@ -107,7 +107,7 @@ export default function Hoje() {
       lerPainelPlanos(ownerPlano,diaPlano,fuso).then(painel=>{if(vivo){setLinhasPlano({owner:ownerPlano,dia:diaPlano,painel});}}).catch(()=>{if(vivo){setLinhasPlano(null);}});
     }
     return()=>{vivo=false;};
-  },[ownerPlano,diaPlano,mostrarPlanos,relerPlano,revisaoPlanos]));
+  },[ownerPlano,diaPlano,mostrarPlanos,relerPlano,revisaoPlanos,dados.entradas,dados.habitos]));
   const passos = usePrimeirosPassos();
   const focoEu = useFocoEu();
   /* o fechamento do mês da liga, uma vez (Gus, 01/11) */

@@ -1,5 +1,5 @@
 import { linhaDoHoje } from '../src/dados/regras/linhaDoTempo';
-import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoDoIndicador, resumoDoIndicador, opcoesRapidasPlano, compararPrimeiroRegistro, resumirDiaPlano, calendarioPlano, periodosComparacaoPlano, compararPeriodosPlano, ordenarCheckInPlano, normalizarFavoritosPlano, lerAguaVinculadaPlano } from '../src/dados/regras/planosPessoais';
+import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoDoIndicador, resumoDoIndicador, opcoesRapidasPlano, compararPrimeiroRegistro, resumirDiaPlano, calendarioPlano, periodosComparacaoPlano, compararPeriodosPlano, ordenarCheckInPlano, normalizarFavoritosPlano, lerAguaVinculadaPlano, fonteCompativelPlano } from '../src/dados/regras/planosPessoais';
 
 function exemplo() {
   return {
@@ -329,4 +329,13 @@ describe('preferências e vínculos privados de planos',()=>{
     expect(lerAgua([e,e]).estado).toBe('incompativel');
     expect(lerAgua([{...e,amount:5001}]).estado).toBe('incompativel');
   });
+});
+
+it('vínculos aceitam apenas combinações explícitas de unidade e frequência',()=>{
+  for(const [tipo,kind,unit] of [['water','quantity','ml'],['water','quantity','L'],['sleep','duration','h'],['sleep','duration','min'],['run','quantity','km'],['study','duration','min'],['calm','count','sessões'],['gym','count','dias']]){
+    expect(fonteCompativelPlano({kind,unit,frequency:'daily'},tipo)).toBe(true);
+    expect(fonteCompativelPlano({kind,unit,frequency:'weekly'},tipo)).toBe(false);
+    expect(fonteCompativelPlano({kind,unit:'incompatível',frequency:'daily'},tipo)).toBe(false);
+  }
+  expect(fonteCompativelPlano({kind:'quantity',unit:'ml',frequency:'daily'},'sleep')).toBe(false);
 });

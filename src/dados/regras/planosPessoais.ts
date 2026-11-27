@@ -391,3 +391,17 @@ export function lerAguaVinculadaPlano(owner:string,fonte:FonteAguaPlano|null,vin
   try{return {estado:'registrado' as const,valor:valorDeMetrica(metrica,rows[0].amount)};}
   catch{return {estado:'incompativel' as const,valor:null};}
 }
+
+/* As mesmas combinações explícitas validadas no banco; nunca por nome. */
+export function fonteCompativelPlano(s:{kind:string;unit:string;frequency:string},tipo:string) {
+  if(s.frequency!=='daily'){return false;}
+  switch(tipo){
+    case 'water':return s.kind==='quantity'&&['ml','L'].includes(s.unit);
+    case 'sleep':return s.kind==='duration'&&['h','min'].includes(s.unit);
+    case 'run':return s.kind==='quantity'&&s.unit==='km';
+    case 'study':return s.kind==='duration'&&['min','h'].includes(s.unit);
+    case 'calm':return s.kind==='count'&&['sessões','vezes'].includes(s.unit);
+    case 'gym':return s.kind==='count'&&['dia','dias'].includes(s.unit);
+    default:return false;
+  }
+}

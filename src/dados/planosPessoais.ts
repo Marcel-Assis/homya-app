@@ -10,7 +10,11 @@ type Row<T extends keyof Database['public']['Tables']> = Database['public']['Tab
 export type PlanoSalvo = Row<'personal_plans'> & { nome: string };
 export type SeriePlano = Row<'personal_plan_series'>;
 export type RevisaoPlano = { revision: number; effective_on: string; plano: PlanoPessoalV1 };
-export type DiaSalvo = { revisao: RevisaoPlano | null; dia: string; series: SeriePlano[]; registros: Row<'personal_plan_entries'>[]; atividades: Row<'personal_plan_activity_entries'>[] };
+export type VinculoPlano = Row<'personal_plan_habit_links'>;
+export type ValorVinculado = {series_id:string;dia:string;estado:string;valor:number|null};
+export type FonteVinculo = Pick<Row<'goals'>,'id'|'kind'|'title'>;
+export type OperacaoVinculo = Omit<Database['public']['Functions']['personal_plan_habit_link']['Args'],'p_goal'|'p_open'> & {p_goal:string|null;p_open:string|null};
+export type DiaSalvo = { revisao: RevisaoPlano | null; dia: string; series: SeriePlano[]; registros: Row<'personal_plan_entries'>[]; atividades: Row<'personal_plan_activity_entries'>[]; vinculados:ValorVinculado[]; vinculos:VinculoPlano[] };
 export type OperacaoFavoritos = Database['public']['Functions']['personal_plan_set_favorites']['Args'];
 export type OperacaoPlano = Database['public']['Functions']['personal_plan_mutate']['Args'];
 const mensagem = () => new Error('Não foi possível carregar os planos. Confira a conexão.');
@@ -44,16 +48,20 @@ export async function lerDiaPlano(owner: string, plano: PlanoSalvo, ultima: Revi
   await verificarConta(owner);
   const r = await supabase.from('personal_plan_revisions').select('revision,effective_on,document').eq('owner_id',owner).eq('plan_id',plano.id).lte('effective_on',dia).order('effective_on',{ascending:false}).order('revision',{ascending:false}).limit(1).maybeSingle();
   if (r.error) throw mensagem();
-  if (!r.data) { await verificarConta(owner); return { revisao:null,dia,series:[],registros:[],atividades:[] }; }
+  if (!r.data) { await verificarConta(owner); return { revisao:null,dia,series:[],registros:[],atividades:[],vinculados:[],vinculos:[] }; }
   const revisao = {revision:r.data.revision,effective_on:r.data.effective_on,plano:modelo(r.data.document)};
-  const [s,e,a] = await Promise.all([
+  const [s,e,a,vinculos] = await Promise.all([
     supabase.from('personal_plan_series').select('*').eq('owner_id',owner).eq('plan_id',plano.id).lte('introduced_revision',revisao.revision).or('retired_revision.is.null,retired_revision.gt.'+revisao.revision).limit(128),
     supabase.from('personal_plan_entries').select('*').eq('owner_id',owner).eq('plan_id',plano.id).in('period_start',[dia,periodoDoIndicador(dia,'weekly')]).limit(256),
-    supabase.from('personal_plan_activity_entries').select('*').eq('owner_id',owner).eq('plan_id',plano.id).eq('on_day',dia).limit(256)
+    supabase.from('personal_plan_activity_entries').select('*').eq('owner_id',owner).eq('plan_id',plano.id).eq('on_day',dia).limit(256),
+    lerVinculosPlano(owner,plano.id,dia)
   ]);
   if(s.error||e.error||a.error) throw mensagem();
   await verificarConta(owner);
-  return {revisao,dia,series:s.data??[],registros:e.data??[],atividades:a.data??[]};
+  const ids=[...new Set(vinculos.filter(v=>v.starts_on<=dia&&(v.ends_before===null||dia<v.ends_before)&&s.data?.some(x=>x.id===v.series_id)).map(v=>v.series_id))];
+  const vinculados=await lerValoresVinculados(owner,plano.id,ids,dia,dia);
+  if(vinculados.length!==ids.length){throw mensagem();}
+  return {revisao,dia,series:s.data??[],registros:e.data??[],atividades:a.data??[],vinculados,vinculos};
 }
 export async function lerSeriesPlano(owner:string, plano:string): Promise<SeriePlano[]> {
   await verificarConta(owner);
@@ -67,7 +75,10 @@ export async function historicoPlano(owner:string, plano:string, serie:string, d
   const r=await supabase.from('personal_plan_entries').select('period_start,value').eq('owner_id',owner).eq('plan_id',plano).eq('series_id',serie).gte('period_start',deslocarDiaPlano(dia,1-dias)).lte('period_start',dia).order('period_start').limit(100);
   if (r.error) { throw mensagem(); }
   await verificarConta(owner);
-  return r.data??[];
+  const vinculados=await lerValoresVinculados(owner,plano,[serie],deslocarDiaPlano(dia,1-dias),dia);
+  const porDia=new Map((r.data??[]).map(x=>[x.period_start,x]));
+  for(const v of vinculados){porDia.delete(v.dia);if(v.estado==='registrado'&&v.valor!==null){porDia.set(v.dia,{period_start:v.dia,value:v.valor});}}
+  return [...porDia.values()].sort((a,b)=>a.period_start.localeCompare(b.period_start));
 }
 export function operacaoPlano(owner:string, plano:string, acao:string, revisao:number, payload:Json): OperacaoPlano {
   return {p_owner:owner,p_plan:plano,p_request:novoId(),p_action:acao,p_expected:revisao,p_payload:payload};
@@ -79,7 +90,7 @@ export function useRevisaoPlanos(owner:string|undefined) {
   useEffect(()=>{if(!owner){return;}const ouvir=(conta:string)=>{if(conta===owner){setVersao(v=>v+1);}};ouvintesPlanos.add(ouvir);return()=>{ouvintesPlanos.delete(ouvir);};},[owner]);
   return versao;
 }
-export async function enviarOperacaoPlano(op:OperacaoPlano|OperacaoFavoritos) {
+export async function enviarOperacaoPlano(op:OperacaoPlano|OperacaoFavoritos|OperacaoVinculo) {
   const r=await chamarFuncaoPrivada(op);
   if(r.estado==='ok'){ouvintesPlanos.forEach(fn=>fn(op.p_owner));}
   return r;
@@ -110,7 +121,9 @@ export async function exportarPlanosPessoais(owner:string, plano?:string) {
   await verificarConta(owner);
   const preferencias=await todas((a,b)=>{let q=supabase.from('personal_plan_preferences').select('*').eq('owner_id',owner);if(plano){q=q.eq('plan_id',plano);}return q.order('plan_id').range(a,b);});
   await verificarConta(owner);
-  return {format:'homya.personal-plan-history',version:1,exportedAt:new Date().toISOString(),planos,revisoes,series,registros,atividades,preferencias};
+  const vinculos=await todas((a,b)=>{let q=supabase.from('personal_plan_habit_links').select('*').eq('owner_id',owner);if(plano){q=q.eq('plan_id',plano);}return q.order('id').range(a,b);});
+  await verificarConta(owner);
+  return {format:'homya.personal-plan-history',version:1,exportedAt:new Date().toISOString(),planos,revisoes,series,registros,atividades,preferencias,vinculos,notaVinculos:'Valores vinculados permanecem nos hábitos originais; não são copiados neste arquivo.'};
 }
 export async function contarPlanosAtivos(owner:string):Promise<number> {
   await verificarConta(owner);
@@ -138,7 +151,7 @@ export async function lerPainelPlanos(owner:string,dia:string,fuso:string):Promi
       const prev=preverDiaPlano(revisao.plano,dia);
       if(prev.estado!=='previa'){return null;}
       const feitas=d.atividades.map(e=>e.activity_id);
-      return {resumo:resumirDiaPlano(revisao.plano,dia,feitas,d.series,d.registros),linhas:prev.atividades.flatMap(a=>a.time&&a.recordMode!=='link'?[{id:p.id+':'+a.id,planId:p.id,titulo:a.name,hora:a.time,feito:feitas.includes(a.id),opcional:a.optional,activityId:a.id,revision:revisao.revision,day:dia,marcavel:a.recordMode==='done'}]:[])};
+      return {resumo:resumirDiaPlano(revisao.plano,dia,feitas,d.series,observacoesDiaPlano(d)),linhas:prev.atividades.flatMap(a=>a.time&&a.recordMode!=='link'?[{id:p.id+':'+a.id,planId:p.id,titulo:a.name,hora:a.time,feito:feitas.includes(a.id),opcional:a.optional,activityId:a.id,revision:revisao.revision,day:dia,marcavel:a.recordMode==='done'}]:[])};
     }));
     for(const x of lote){if(x){linhas.push(...x.linhas);if(x.resumo){resumos.push(x.resumo);}}}
   }
@@ -199,4 +212,37 @@ export async function lerFavoritosPlano(owner:string,plano:string) {
 }
 export function operacaoFavoritos(owner:string,plano:string,version:number,ids:string[]):OperacaoFavoritos {
   return {p_owner:owner,p_plan:plano,p_request:novoId(),p_expected:version,p_favorites:ids};
+}
+
+/* Vínculos: apenas leitura da fonte por RLS, sem copiar valores para o plano. */
+export function observacoesDiaPlano(d:DiaSalvo) {
+  const ids=new Set(d.vinculados.map(v=>v.series_id));
+  return [...d.registros.filter(e=>!ids.has(e.series_id)),...d.vinculados.flatMap(v=>v.estado==='registrado'&&v.valor!==null?[{series_id:v.series_id,period_start:v.dia}]:[])];
+}
+export async function lerVinculosPlano(owner:string,plano:string,dia?:string):Promise<VinculoPlano[]> {
+  await verificarConta(owner);
+  let q=supabase.from('personal_plan_habit_links').select('*').eq('owner_id',owner).eq('plan_id',plano);
+  if(dia){q=q.or('ends_before.is.null,and(starts_on.lte.'+dia+',ends_before.gt.'+dia+')');}
+  const r=await q.order('id').limit(1000);
+  if(r.error||!r.data||r.data.length>=1000){throw mensagem();}
+  await verificarConta(owner);
+  return r.data;
+}
+export async function lerValoresVinculados(owner:string,plano:string,ids:string[],inicio:string,fim:string):Promise<ValorVinculado[]> {
+  if(!ids.length){return [];}
+  await verificarConta(owner);
+  const r=await supabase.rpc('personal_plan_habit_values',{p_plan:plano,p_series:ids,p_inicio:inicio,p_fim:fim});
+  if(r.error||!r.data){throw mensagem();}
+  await verificarConta(owner);
+  return r.data;
+}
+export async function lerFontesVinculo(owner:string):Promise<FonteVinculo[]> {
+  await verificarConta(owner);
+  const r=await supabase.from('goals').select('id,kind,title').eq('created_by',owner).eq('private',true).eq('status','active').in('kind',['water','sleep','run','study','calm','gym']).order('title').limit(100);
+  if(r.error||!r.data){throw mensagem();}
+  await verificarConta(owner);
+  return r.data;
+}
+export function operacaoVinculo(owner:string,plano:string,serie:string,goal:string|null,revision:number,aberto:string|null,timezone:string):OperacaoVinculo {
+  return {p_owner:owner,p_plan:plano,p_series:serie,p_goal:goal,p_expected:revision,p_open:aberto,p_timezone:timezone,p_request:novoId()};
 }
