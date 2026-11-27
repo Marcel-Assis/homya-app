@@ -1,5 +1,5 @@
 import { linhaDoHoje } from '../src/dados/regras/linhaDoTempo';
-import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoDoIndicador, resumoDoIndicador, opcoesRapidasPlano, compararPrimeiroRegistro, resumirDiaPlano, calendarioPlano, periodosComparacaoPlano, compararPeriodosPlano, ordenarCheckInPlano, normalizarFavoritosPlano, lerAguaVinculadaPlano, fonteCompativelPlano } from '../src/dados/regras/planosPessoais';
+import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoDoIndicador, resumoDoIndicador, opcoesRapidasPlano, compararPrimeiroRegistro, resumirDiaPlano, calendarioPlano, periodosComparacaoPlano, compararPeriodosPlano, ordenarCheckInPlano, normalizarFavoritosPlano, lerAguaVinculadaPlano, fonteCompativelPlano, focoAtividadePlano } from '../src/dados/regras/planosPessoais';
 
 function exemplo() {
   return {
@@ -338,4 +338,11 @@ it('vínculos aceitam apenas combinações explícitas de unidade e frequência'
     expect(fonteCompativelPlano({kind,unit:'incompatível',frequency:'daily'},tipo)).toBe(false);
   }
   expect(fonteCompativelPlano({kind:'quantity',unit:'ml',frequency:'daily'},'sleep')).toBe(false);
+});
+
+it('navegação contextual por ID não confunde atividades com o mesmo nome',()=>{
+  const xs=[{id:'a',name:'Igual'},{id:'b',name:'Igual'}];
+  expect(focoAtividadePlano(xs,'b')).toEqual({itens:[xs[1]],encontrada:true});
+  expect(focoAtividadePlano(xs,'removida')).toEqual({itens:[],encontrada:false});
+  expect(focoAtividadePlano(xs)).toEqual({itens:xs,encontrada:true});
 });

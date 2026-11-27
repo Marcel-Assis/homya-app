@@ -405,3 +405,11 @@ export function fonteCompativelPlano(s:{kind:string;unit:string;frequency:string
     default:return false;
   }
 }
+
+/* Destino efêmero da navegação, sempre restrito a um plano da conta. */
+export type DestinoPlano = {secao:'dia'|'indicadores'|'hist'|'ajustes';atividade?:string};
+export function focoAtividadePlano<T extends {id:string}>(itens:readonly T[],id?:string) {
+  if(!id){return {itens:[...itens],encontrada:true};}
+  const alvo=itens.find(x=>x.id===id);
+  return {itens:alvo?[alvo]:[],encontrada:!!alvo};
+}

@@ -137,11 +137,12 @@ export async function contarPlanosAtivos(owner:string):Promise<number> {
    revisão por plano, sem copiar hábitos, nem enviar conteúdo ao widget.
    Fuso diferente do aparelho fica no próprio plano (sem converter horas
    silenciosamente). As atividades condicionadas e vínculos ficam no plano. */
-export type PainelPlanosHoje = {linhas:PlanoNaLinha[];ativos:number;unicoId:string|null;resumo:ReturnType<typeof resumirDiaPlano>};
+export type PainelPlanosHoje = {linhas:PlanoNaLinha[];ativos:number;unicoId:string|null;unicoNome:string|null;tipoDia:string|null;resumo:ReturnType<typeof resumirDiaPlano>};
 export async function lerPainelPlanos(owner:string,dia:string,fuso:string):Promise<PainelPlanosHoje> {
   const planos=(await listarPlanosPessoais(owner)).filter(p=>p.status==='active');
   const linhas:PlanoNaLinha[]=[];
   const resumos:NonNullable<ReturnType<typeof resumirDiaPlano>>[]=[];
+  const tipos:string[]=[];
   for(let i=0;i<planos.length;i+=4) {
     const lote=await Promise.all(planos.slice(i,i+4).map(async p=>{
       const u=await lerUltimaRevisao(owner,p);
@@ -151,14 +152,14 @@ export async function lerPainelPlanos(owner:string,dia:string,fuso:string):Promi
       const prev=preverDiaPlano(revisao.plano,dia);
       if(prev.estado!=='previa'){return null;}
       const feitas=d.atividades.map(e=>e.activity_id);
-      return {resumo:resumirDiaPlano(revisao.plano,dia,feitas,d.series,observacoesDiaPlano(d)),linhas:prev.atividades.flatMap(a=>a.time&&a.recordMode!=='link'?[{id:p.id+':'+a.id,planId:p.id,titulo:a.name,hora:a.time,feito:feitas.includes(a.id),opcional:a.optional,activityId:a.id,revision:revisao.revision,day:dia,marcavel:a.recordMode==='done'}]:[])};
+      return {tipo:prev.tipo.name,resumo:resumirDiaPlano(revisao.plano,dia,feitas,d.series,observacoesDiaPlano(d)),linhas:prev.atividades.flatMap(a=>a.recordMode!=='link'?[{id:p.id+':'+a.id,planId:p.id,titulo:a.name,hora:a.time??'',feito:feitas.includes(a.id),opcional:a.optional,activityId:a.id,revision:revisao.revision,day:dia,marcavel:a.recordMode==='done'}]:[])};
     }));
-    for(const x of lote){if(x){linhas.push(...x.linhas);if(x.resumo){resumos.push(x.resumo);}}}
+    for(const x of lote){if(x){linhas.push(...x.linhas);tipos.push(x.tipo);if(x.resumo){resumos.push(x.resumo);}}}
   }
   await verificarConta(owner);
   const unico=planos.length===1?planos[0]:null;
   const resumo=resumos.length===1&&unico?resumos[0]:resumos.length?{numeroDia:0,duracao:null,fase:null,atividades:resumos.reduce((n,r)=>n+r.atividades,0),feitas:resumos.reduce((n,r)=>n+r.feitas,0),indicadores:resumos.reduce((n,r)=>n+r.indicadores,0),registrados:resumos.reduce((n,r)=>n+r.registrados,0)}:null;
-  linhas.sort((a,b)=>a.hora.localeCompare(b.hora)||a.id.localeCompare(b.id)); return {linhas,ativos:planos.length,unicoId:unico?.id??null,resumo};
+  linhas.sort((a,b)=>a.hora.localeCompare(b.hora)||a.id.localeCompare(b.id)); return {linhas,ativos:planos.length,unicoId:unico?.id??null,unicoNome:unico?.nome??null,tipoDia:unico&&tipos.length===1?tipos[0]:null,resumo};
 }
 export async function lerLinhaPlanos(owner:string,dia:string,fuso:string):Promise<PlanoNaLinha[]> {
   return (await lerPainelPlanos(owner,dia,fuso)).linhas;

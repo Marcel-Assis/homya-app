@@ -7,7 +7,7 @@ import { PrecoNoTempo } from '@/components/ui/Graficos';
 import { supabase } from '@/dados/supabase';
 import { useDados } from '@/dados/dados';
 import { exportarPlanosPessoais, lerUltimaRevisao, lerDiaPlano, lerSeriesPlano, lerCalendarioPlano, lerFavoritosPlano, operacaoFavoritos, lerFontesVinculo, lerVinculosPlano, operacaoVinculo, observacoesDiaPlano, historicoPlano, primeiroRegistroPlano, operacaoPlano, enviarOperacaoPlano, type PlanoSalvo, type RevisaoPlano, type DiaSalvo, type SeriePlano, type OperacaoPlano, type OperacaoFavoritos, type OperacaoVinculo, type FonteVinculo } from '@/dados/planosPessoais';
-import { diaDoPlano, periodoDoIndicador, preverDiaPlano, resumoDoIndicador, valorDeMetrica, deslocarDiaPlano, opcoesRapidasPlano, compararPrimeiroRegistro, resumirDiaPlano, compararPeriodosPlano, ordenarCheckInPlano, fonteCompativelPlano, type PlanoPessoalV1 } from '@/dados/regras/planosPessoais';
+import { diaDoPlano, periodoDoIndicador, preverDiaPlano, resumoDoIndicador, valorDeMetrica, deslocarDiaPlano, opcoesRapidasPlano, compararPrimeiroRegistro, resumirDiaPlano, compararPeriodosPlano, ordenarCheckInPlano, fonteCompativelPlano, focoAtividadePlano, type DestinoPlano, type PlanoPessoalV1 } from '@/dados/regras/planosPessoais';
 import type { Json } from '@/dados/banco.tipos';
 
 function Valor({metrica,serie,valor,ocupado,aoSalvar,aoLimpar}:{
@@ -77,18 +77,19 @@ function Historico({owner,plano,dia}:{owner:string;plano:string;dia:string}) {
     {visiveis.slice().reverse().map(x=><Texto key={x.period_start} estilo="detalhe">{x.period_start} · {x.value} {s?.unit??''}</Texto>)}</>}
   </View>;
 }
-export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualizar}:{
-  owner:string;plano:PlanoSalvo;aoEditar:(r:RevisaoPlano)=>void;aoVoltar:()=>void;aoAtualizar:()=>void;
+export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualizar,destinoInicial,aoRisco}:{
+  owner:string;plano:PlanoSalvo;aoEditar:(r:RevisaoPlano,id?:string,origem?:DestinoPlano)=>void;aoVoltar:()=>void;aoAtualizar:()=>void;destinoInicial?:DestinoPlano;aoRisco?:(v:boolean)=>void;
 }) {
   const {casaId}=useDados();
   const [ultima,setUltima]=useState<RevisaoPlano|null>(null);
   const [dia,setDia]=useState<DiaSalvo|null>(null);
-  const [secao,setSecao]=useState('dia');
+  const [secao,setSecao]=useState<DestinoPlano['secao']>(destinoInicial?.secao??'dia');
+  const [foco,setFoco]=useState(destinoInicial?.atividade);
   const [filtro,setFiltro]=useState<'todos'|'pendentes'|'favoritos'|'diarios'|'semanais'>('pendentes');
   const [preferencias,setPreferencias]=useState<{version:number;ids:string[]}|null>(null);
   const [erroFavoritos,setErroFavoritos]=useState('');
   const [carregarFavoritos,setCarregarFavoritos]=useState(0);
-  const [expandidas,setExpandidas]=useState<string[]>([]);
+  const [expandidas,setExpandidas]=useState<string[]>(destinoInicial?.atividade?[destinoInicial.atividade]:[]);
   const [filtroAtividade,setFiltroAtividade]=useState<'todas'|'pendentes'|'marcadas'>('todas');
   const [erro,setErro]=useState('');
   const [ocupado,setOcupado]=useState(false);
@@ -103,6 +104,7 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
   const [confirmarExcluir,setConfirmarExcluir]=useState(false);
   const vivo=useRef(true);
   const trava=useRef(false);
+  useEffect(()=>{aoRisco?.(ocupado||!!tentativa);return()=>aoRisco?.(false);},[ocupado,tentativa,aoRisco]);
   useEffect(()=>{vivo.current=true;return()=>{vivo.current=false;};},[]);
   useEffect(()=>{let atual=true;setCarregandoDia(true);lerUltimaRevisao(owner,plano).then(async u=>{const d=await lerDiaPlano(owner,plano,u,diaEscolhido??undefined);if(atual){setUltima(u);setDia(d);setErro('');setCarregandoDia(false);}}).catch(()=>{if(atual){setDia(null);setErro('Não foi possível carregar o plano.');setCarregandoDia(false);}});return()=>{atual=false;};},[owner,plano,contador,diaEscolhido,casaId]);
   useEffect(()=>{let atual=true;setPreferencias(null);setErroFavoritos('');lerFavoritosPlano(owner,plano.id).then(r=>{if(atual){setPreferencias(r);}}).catch(()=>{if(atual){setErroFavoritos('Não foi possível carregar os favoritos.');}});return()=>{atual=false;};},[owner,plano.id,carregarFavoritos]);
@@ -138,7 +140,7 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
     <Botao titulo="Voltar aos planos" tipo="texto" disabled={ocupado||!!tentativa} onPress={aoVoltar}/>
     <Texto estilo="titulo">{plano.nome}</Texto>
     <Texto tom="suave" estilo="detalhe">{plano.status==='active'?'Ativo':plano.status==='paused'?'Pausado':plano.status==='archived'?'Arquivado':'Rascunho'} · Privado · Requer internet</Texto>
-    {ultima?<><Botao titulo="Editar plano" tipo="contorno" disabled={ocupado||!!tentativa||plano.status==='archived'} onPress={()=>aoEditar(ultima)}/>
+    {ultima?<><Botao titulo="Editar plano" tipo="contorno" disabled={ocupado||!!tentativa||plano.status==='archived'} onPress={()=>aoEditar(ultima,undefined,{secao,atividade:foco})}/>
     <Fichas rotulo="Acompanhamento" valor={secao} opcoes={[[ 'dia','Hoje'],['indicadores','Check-in'],['hist','Evolução'],['ajustes','Gerenciar']]} aoTocar={setSecao}/>
     {secao==='dia'||secao==='indicadores'?<View className="gap-3">
       {dia?<View className="gap-2"><Texto estilo="detalhe">Data dos registros: {dia.dia}</Texto><View className="flex-row flex-wrap gap-2"><Botao titulo="Dia anterior" pequeno tipo="contorno" disabled={bloqueado} onPress={()=>{setCarregandoDia(true);setDiaEscolhido(deslocarDiaPlano(dia.dia,-1));}}/><Botao titulo="Hoje" pequeno tipo="contorno" disabled={bloqueado} onPress={()=>{if(diaEscolhido!==null){setCarregandoDia(true);setDiaEscolhido(null);}}}/><Botao titulo="Próximo dia" pequeno tipo="contorno" disabled={bloqueado||dia.dia>=diaDoPlano(ultima.plano.timezone)} onPress={()=>{setCarregandoDia(true);setDiaEscolhido(deslocarDiaPlano(dia.dia,1));}}/></View></View>:null}
@@ -151,8 +153,10 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
         {secao==='dia'?<>
         {resumo?<View className="gap-2 rounded-2xl border border-border bg-card p-3"><Texto estilo="botao">{resumo.feitas} de {resumo.atividades} atividades marcadas</Texto><Texto estilo="detalhe" tom="suave">{resumo.registrados} de {resumo.indicadores} indicadores diários registrados</Texto><Botao titulo="Abrir check-in" tipo="contorno" pequeno onPress={()=>setSecao('indicadores')}/></View>:null}
         <Fichas rotulo="Filtrar atividades" valor={filtroAtividade} opcoes={[[ 'todas','Todas'],['pendentes','Sem marcação'],['marcadas','Marcadas']]} aoTocar={setFiltroAtividade}/>
-        {prev.atividades.filter(a=>filtroAtividade==='todas'||(a.recordMode==='done'&&(dia.atividades.some(x=>x.activity_id===a.id)===(filtroAtividade==='marcadas')))).sort((a,b)=>(a.time??'99:99').localeCompare(b.time??'99:99')).map(a=><View key={a.id} className="gap-2 p-3 rounded-2xl border border-border bg-card">
+        {foco?<><Botao titulo="Ver todas as atividades" tipo="texto" onPress={()=>setFoco(undefined)}/>{!focoAtividadePlano(prev.atividades,foco).encontrada?<Texto tom="suave">Esta atividade não está prevista neste dia.</Texto>:null}</>:null}
+        {focoAtividadePlano(prev.atividades,foco).itens.filter(a=>filtroAtividade==='todas'||(a.recordMode==='done'&&(dia.atividades.some(x=>x.activity_id===a.id)===(filtroAtividade==='marcadas')))).sort((a,b)=>(a.time??'99:99').localeCompare(b.time??'99:99')).map(a=><View key={a.id} className="gap-2 p-3 rounded-2xl border border-border bg-card">
           <Texto estilo="botao">{a.time??'A qualquer hora'} · {a.name}</Texto>
+          <Botao titulo="Editar atividade" accessibilityLabel={'Editar '+a.name} pequeno tipo="texto" disabled={ocupado||!!tentativa||plano.status==='archived'} onPress={()=>aoEditar(ultima,a.id,{secao:'dia',atividade:foco??a.id})}/>
           {a.durationMinutes?<Texto estilo="detalhe" tom="suave">{a.durationMinutes} min{a.optional?' · Opcional':''}</Texto>:a.optional?<Texto estilo="detalhe" tom="suave">Opcional</Texto>:null}
           {a.instructions?<><Botao titulo={expandidas.includes(a.id)?'Recolher instruções':'Ver instruções'} pequeno tipo="texto" accessibilityState={{expanded:expandidas.includes(a.id)}} onPress={()=>setExpandidas(xs=>xs.includes(a.id)?xs.filter(x=>x!==a.id):[...xs,a.id])}/>{expandidas.includes(a.id)?<Texto>{a.instructions}</Texto>:null}</>:null}
           {a.recordMode==='done'?<Botao pequeno tipo="contorno" disabled={bloqueado} titulo={dia.atividades.some(x=>x.activity_id===a.id)?'Feito · desmarcar':'Marcar como feito'} onPress={()=>agir('activity',rev,{activity:a.id,day:dia.dia,done:!dia.atividades.some(x=>x.activity_id===a.id)})}/>:a.recordMode==='link'?<Texto estilo="detalhe" tom="suave">Use o hábito original para registrar. Indicadores compatíveis podem ser vinculados no check-in.</Texto>:a.metricId?<Botao titulo="Abrir check-in" tipo="texto" pequeno disabled={bloqueado} onPress={()=>{setFiltro('todos');setSecao('indicadores');}}/>:null}
@@ -163,7 +167,7 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
 
       </>:<Texto tom="suave">Não há atividades previstas para hoje.</Texto>}
     </View>:null}
-    {secao==='hist'&&hojePlano?<><Calendario owner={owner} plano={plano.id} hoje={hojePlano} selecionado={dia?.dia??hojePlano} ocupado={ocupado||!!tentativa} aoDia={d=>{if(d!==dia?.dia){setCarregandoDia(true);setDiaEscolhido(d);}setSecao('dia');}}/><Historico key={owner+':'+plano.id+':'+casaId+':'+(dia?.dia??hojePlano)} owner={owner} plano={plano.id} dia={dia?.dia??hojePlano}/></>:null}
+    {secao==='hist'&&hojePlano?<><Calendario owner={owner} plano={plano.id} hoje={hojePlano} selecionado={dia?.dia??hojePlano} ocupado={ocupado||!!tentativa} aoDia={d=>{if(d!==dia?.dia){setCarregandoDia(true);setDiaEscolhido(d);}setFoco(undefined);setSecao('dia');}}/><Historico key={owner+':'+plano.id+':'+casaId+':'+(dia?.dia??hojePlano)} owner={owner} plano={plano.id} dia={dia?.dia??hojePlano}/></>:null}
     {secao==='ajustes'?<View className="gap-3">
       {dia?.vinculos.filter(v=>v.ends_before===null).map(v=><View key={v.id} className="gap-2 rounded-2xl border border-border p-3"><Texto estilo="botao">{p?.metrics.find(m=>m.id===dia.series.find(s=>s.id===v.series_id)?.metric_id)?.name??'Indicador de revisão anterior'}</Texto><Texto estilo="detalhe" tom="suave">Vínculo {v.source_kind} · desde {v.starts_on}. Encerrar não remove registros anteriores.</Texto><Botao titulo="Desvincular a partir de amanhã" tipo="contorno" pequeno disabled={ocupado||carregandoDia||!!tentativa} onPress={()=>void executar(operacaoVinculo(owner,plano.id,v.series_id,null,ultima.revision,v.id,v.timezone))}/></View>)}
       <Botao titulo="Exportar histórico privado" tipo="contorno" enviando={exportando} disabled={ocupado||!!tentativa} onPress={()=>void baixar()}/><Texto estilo="detalhe" tom="suave">O arquivo contém dados pessoais. Guarde-o em local seguro. Valores vinculados permanecem nos hábitos originais.</Texto>

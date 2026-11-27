@@ -7,7 +7,7 @@ import { useFocusEffect, useRouter, type Href } from 'expo-router';
 import { Bell, CalendarDays, House, ListChecks, Repeat, ShoppingCart, Wallet, type LucideIcon } from 'lucide-react-native';
 
 import { useHojeDoDia } from '@/components/hoje/useHojeDoDia';
-import { Cartao, Cartoes, corDoCartao, Divisoria, Grupo, LinhaChave, ListaOrdenar, Segmentado, useNovoLugar } from '@/components/ui';
+import { Botao, Cartao, Cartoes, corDoCartao, Divisoria, Grupo, LinhaChave, ListaOrdenar, Segmentado, useNovoLugar } from '@/components/ui';
 import { aVistaNaSecao, CARTOES_DO_HOJE, chaveDoAtalho, comOrdemNaSecao, ligadoNaSecao, naOrdemDaSecao, nomeDoAtalho, type CartaoDoHoje } from '@/dados/regras/atalhos';
 import { RESUMO_NO_ALTO } from '@/dados/regras/telas';
 import { useTela } from '@/dados/telas';
@@ -16,6 +16,7 @@ import { useCtxCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
 import { useSessao } from '@/dados/sessao';
 import { contarPlanosAtivos, useRevisaoPlanos, type PainelPlanosHoje } from '@/dados/planosPessoais';
+import type { DestinoPlano } from '@/dados/regras/planosPessoais';
 import { JanelaPlanoPessoal } from '@/components/rotina/JanelaPlanoPessoal';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { useLugarNaLiga } from '@/dados/liga';
@@ -45,7 +46,7 @@ export function ResumoDoHoje({ pedidos, abrirSino, mercado, painelPlanos }: { pe
   const owner=sessao?.user.id;
   const revisaoPlanos=useRevisaoPlanos(owner);
   const [planos,setPlanos]=useState<{owner:string;n:number}|null>(null);
-  const [janela,setJanela]=useState<string|null>(null);
+  const [janela,setJanela]=useState<{owner:string;destino:DestinoPlano}|null>(null);
   const [reler,setReler]=useState(0);
   useFocusEffect(useCallback(()=>{
     let vivo=true;
@@ -140,7 +141,7 @@ export function ResumoDoHoje({ pedidos, abrirSino, mercado, painelPlanos }: { pe
                   aoTocar={abrirSino}
                 />
               );
-            if(k==='planos'){return <Cartao key={k} nome="Planos pessoais" icone={CalendarDays} cor={corDoCartao(i)} numero={progresso?.atividades?progresso.feitas+'/'+progresso.atividades:String(ativos)} unidade={progresso?.atividades?'marcadas':ativos===1?'plano ativo':'planos ativos'} detalhe={progresso?(progresso.numeroDia?'Dia '+progresso.numeroDia+(progresso.duracao?' de '+progresso.duracao:'')+' · ':'')+progresso.registrados+'/'+progresso.indicadores+' indicadores diários':'Acompanhar hoje'} pct={progresso?.atividades?progresso.feitas/progresso.atividades:undefined} largo={largo} aoTocar={()=>setJanela(owner??null)}/>;}
+            if(k==='planos'){return <Cartao key={k} nome={painelPlanos?.unicoNome??'Planos pessoais'} icone={CalendarDays} cor={corDoCartao(i)} numero={progresso?.atividades?progresso.feitas+'/'+progresso.atividades:String(ativos)} unidade={progresso?.atividades?'marcadas':ativos===1?'plano ativo':'planos ativos'} detalhe={progresso?(progresso.numeroDia?'Dia '+progresso.numeroDia+(progresso.duracao?' de '+progresso.duracao:'')+' · ':'')+[painelPlanos?.tipoDia,progresso.fase,progresso.registrados+'/'+progresso.indicadores+' indicadores'].filter(Boolean).join(' · '):'Acompanhar hoje'} pct={progresso?.atividades?progresso.feitas/progresso.atividades:undefined} largo={largo} aoTocar={()=>{if(owner){setJanela({owner,destino:{secao:'dia'}});}}}/>;}
             const l = linhas.find(x => x.k === k)!;
             return (
               <Cartao
@@ -160,7 +161,8 @@ export function ResumoDoHoje({ pedidos, abrirSino, mercado, painelPlanos }: { pe
           })}
         </Cartoes>
       ) : null}
-      {owner&&janela===owner?<JanelaPlanoPessoal key={owner} aberta planoInicial={painelPlanos?.unicoId??undefined} aoFechar={()=>{setJanela(null);setReler(n=>n+1);}}/>:null}
+      {owner&&aVista.includes('planos')&&ativos>0?<View className="flex-row flex-wrap gap-2"><Botao titulo="Check-in" pequeno tipo="contorno" onPress={()=>setJanela({owner,destino:{secao:'indicadores'}})}/><Botao titulo="Evolução" pequeno tipo="contorno" onPress={()=>setJanela({owner,destino:{secao:'hist'}})}/><Botao titulo="Gerenciar planos" pequeno tipo="texto" onPress={()=>setJanela({owner,destino:{secao:'ajustes'}})}/></View>:null}
+      {owner&&janela?.owner===owner?<JanelaPlanoPessoal key={owner} aberta planoInicial={painelPlanos?.unicoId??undefined} destinoInicial={janela.destino} aoFechar={()=>{setJanela(null);setReler(n=>n+1);}}/>:null}
     </>
   );
 }
