@@ -197,9 +197,9 @@ export function PrecoNoTempo({
   const W = 340, H = 180, L = 8, R = 8, T = 26, B = 22, pw = W - L - R, ph = H - T - B;
   const vals = pontos.map(p => p.v);
   let lo = Math.min(...vals), hi = Math.max(...vals);
-  if (lo === hi) [lo, hi] = [lo * 0.9, hi * 1.1 || 1];
+  if (lo === hi) { const margem = Math.max(1, Math.abs(lo) * 0.1); [lo, hi] = [lo - margem, hi + margem]; }
   else [lo, hi] = [lo - (hi - lo) * 0.25, hi + (hi - lo) * 0.25];
-  lo = Math.max(0, lo);
+  if(vals.every(v=>v>=0)) lo = Math.max(0, lo);
   const t = (d: string) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
   const t0 = n ? t(pontos[0].dia) : 0, t1 = n ? t(pontos[n - 1].dia) : 0;
   const X = (i: number) => (n === 1 ? L + pw / 2 : t1 === t0 ? L + (pw * i) / (n - 1) : L + (pw * (t(pontos[i].dia) - t0)) / (t1 - t0));

@@ -3,11 +3,11 @@
    dentro e os passos de cada tarefa abaixo dela, cada um com o círculo; o que você já fez hoje, recolhido; o Resumo (um cartão por
    seção, no fim ou, no Editar, no alto) e as pílulas (a surpresa e os resumos de uma vez); depois das 20h, o Amanhã; o Próximo
    passo; e o Editar. Só o que é seu. */
-import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { cn } from '@/lib/cn';
 import { COR_DO_ASSUNTO } from '@/tema/tokens';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { CalendarDays, CalendarRange, Film, ListChecks, Repeat, Wallet } from 'lucide-react-native';
 
 import { useCriarDireto } from '@/components/CriarJanela';
@@ -27,7 +27,7 @@ import {
   usePrimeirosPassos,
 } from '@/components/hoje/Blocos';
 import { LinhaHabito } from '@/components/eu/LinhaHabito';
-import { useHojeDoDia } from '@/components/hoje/useHojeDoDia';
+import { useDia, useHojeDoDia } from '@/components/hoje/useHojeDoDia';
 import { useSino } from '@/components/Sino';
 import { JanelaCompromisso, type AlvoCompromisso } from '@/components/tarefas/JanelaCompromisso';
 import { JanelaTarefa, type AlvoTarefa } from '@/components/tarefas/JanelaTarefa';
@@ -59,10 +59,12 @@ import { brl, DIAS_SEMANA, diaPorExtenso, hojeStr, saudacao } from '@/lib/datas'
 import { DiaEscolhido } from '@/components/hoje/DiaEscolhido';
 import { CapaDaRotina, useAgora } from '@/components/rotina/NoHoje';
 import { CapaProxima, LinhaDoTempoDoHoje } from '@/components/hoje/LinhaDoTempo';
-import { feitosDoHoje, linhaDoHoje, proximaDoDia, temHora } from '@/dados/regras/linhaDoTempo';
+import { feitosDoHoje, linhaDoHoje, proximaDoDia, temHora, type PlanoNaLinha } from '@/dados/regras/linhaDoTempo';
 import { useAvisos } from '@/dados/avisos';
 import { JanelaMudarDia } from '@/components/rotina/JanelaMudarDia';
 import { useRotina } from '@/dados/rotina';
+import { lerLinhaPlanos } from '@/dados/planosPessoais';
+import { JanelaPlanoPessoal } from '@/components/rotina/JanelaPlanoPessoal';
 import { linhaDoDia, LIVRE, minDe, noiteDe, tipoDoDia } from '@/dados/regras/rotina';
 
 /* o valor da conta na linha e no Agora: em real, ou em dólar e euro quando a conta é nessa moeda */
@@ -91,6 +93,20 @@ export default function Hoje() {
   /* a conta que varia, dividida ou em outra moeda abre a mesma janela de pagar de Dinheiro */
   const [pagarConta, setPagarConta] = useState<{ c: Conta; k: string } | null>(null);
   const bloco = useBlocosDoHoje();
+  const ownerPlano=sessao?.user.id;
+  const diaPlano=useDia();
+  const mostrarPlanos=bloco('planosprivados');
+  const [linhasPlano,setLinhasPlano]=useState<{owner:string;dia:string;linhas:PlanoNaLinha[]}|null>(null);
+  const [alvoPlano,setAlvoPlano]=useState<{owner:string;id:string}|null>(null);
+  const [relerPlano,setRelerPlano]=useState(0);
+  useFocusEffect(useCallback(()=>{
+    let vivo=true;
+    if(ownerPlano&&mostrarPlanos){
+      const fuso=Intl.DateTimeFormat().resolvedOptions().timeZone;
+      lerLinhaPlanos(ownerPlano,diaPlano,fuso).then(linhas=>{if(vivo){setLinhasPlano({owner:ownerPlano,dia:diaPlano,linhas});}}).catch(()=>{if(vivo){setLinhasPlano(null);}});
+    }
+    return()=>{vivo=false;};
+  },[ownerPlano,diaPlano,mostrarPlanos,relerPlano]));
   const passos = usePrimeirosPassos();
   const focoEu = useFocoEu();
   /* o fechamento do mês da liga, uma vez (Gus, 01/11) */
@@ -300,7 +316,8 @@ export default function Hoje() {
   /* o que você já fez hoje fica riscado no Hoje (Gus 16/11): com hora, na linha do tempo; sem hora, no fim de "A qualquer hora" */
   const feitos = useMemo(() => feitosDoHoje(h?.feitas ?? [], dados.tarefas, habitosFeitos), [h?.feitas, dados.tarefas, habitosFeitos]);
   const feitosSemHora = feitos.filter(i => !temHora(i));
-  const L = linhaDoHoje([...resto, ...feitos], blocos, agora);
+  const privadas=mostrarPlanos&&linhasPlano?.owner===ownerPlano&&linhasPlano?.dia===diaPlano?linhasPlano.linhas:[];
+  const L = linhaDoHoje([...resto, ...feitos], blocos, agora, privadas);
   const proxima = proximaDoDia(resto, blocos, agora);
   const avisos = useAvisos();
   const abrirItem = (i: ItemHoje) =>
@@ -450,6 +467,7 @@ export default function Hoje() {
                 L={L}
                 linha={linha}
                 aoBloco={() => router.navigate('/rotina')}
+                aoPlano={p=>{if(ownerPlano){setAlvoPlano({owner:ownerPlano,id:p.planId});}}}
                 agora={agora}
                 noAgora={qualquerHora(false)}
                 doAgora={semHora.length ? `${semHora.length} sem hora` : undefined}
@@ -480,6 +498,7 @@ export default function Hoje() {
       <JanelaCompromisso alvo={comp} aoFechar={() => setComp(null)} />
       <ResultadoDaLiga r={resultado} aoFechar={fecharResultado} />
       <JanelaMudarDia aberta={mudarDia} aoFechar={() => setMudarDia(false)} />
+      {alvoPlano&&alvoPlano.owner===ownerPlano?<JanelaPlanoPessoal key={alvoPlano.owner+':'+alvoPlano.id} aberta planoInicial={alvoPlano.id} aoFechar={()=>{setAlvoPlano(null);setRelerPlano(n=>n+1);}}/>:null}
     </Tela>
   );
 }

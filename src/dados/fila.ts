@@ -2,7 +2,8 @@
    e gravações locais pertencem à fila que os originou, nunca à conta atualmente aberta. */
 import NetInfo from '@react-native-community/netinfo';
 import { ler, gravar } from '@/lib/guardado';
-import { solto, type Funcao, type Tabela } from './supabase';
+import { solto, supabase, type Funcao, type Tabela } from './supabase';
+import type { Database } from './banco.tipos';
 import { desfecho, ehRpc, enfileirar, esperaDaFila, type Linha, type Op } from './fila-regras';
 import { tabelasDaOp } from './regras/leitura';
 
@@ -265,3 +266,29 @@ NetInfo.addEventListener(s => {
   if (s.isConnected && s.isInternetReachable !== false) void enviar();
   else if (s.isConnected === false && atual && !atual.semRede) { atual.semRede = true; avisar(); }
 });
+
+/* Faixa privada, exclusivamente online, da fila. Nunca grava payload sensível
+   no AsyncStorage, nunca usa o contexto de casa e nunca exibe erros brutos.
+   O chamador conserva a mesma chave até receber confirmação ou recusa. */
+type ArgsPlanoPrivado = Database['public']['Functions']['personal_plan_mutate']['Args'];
+type RespostaPrivada = { estado: 'ok' | 'recusada' | 'incerta'; mensagem: string };
+let faixaPrivada: Promise<unknown> = Promise.resolve();
+export function chamarFuncaoPrivada(args: ArgsPlanoPrivado): Promise<RespostaPrivada> {
+  const executar = async (): Promise<RespostaPrivada> => {
+    try {
+      const s = await supabase.auth.getSession();
+      if (s.data.session?.user.id !== args.p_owner) return { estado: 'recusada', mensagem: 'Conta mudou. Abra o plano novamente.' };
+      const r = await supabase.rpc('personal_plan_mutate', args);
+      const atual = await supabase.auth.getSession();
+      if (atual.data.session?.user.id !== args.p_owner) return { estado: 'incerta', mensagem: 'A sessão mudou. Confira o plano na conta original.' };
+      if (!r.error) return { estado: 'ok', mensagem: 'Alteração confirmada.' };
+      if (r.status === 0 || r.status === 408 || r.status === 429 || r.status >= 500) return { estado: 'incerta', mensagem: 'Sem confirmação do servidor. Tente novamente a mesma operação.' };
+      return { estado: 'recusada', mensagem: r.error.code === '40001' ? 'O plano mudou em outro dispositivo. Atualize e tente novamente.' : 'Não foi possível salvar. Confira os dados e a conexão.' };
+    } catch {
+      return { estado: 'incerta', mensagem: 'Sem confirmação do servidor. Tente novamente a mesma operação.' };
+    }
+  };
+  const tarefa = faixaPrivada.then(executar, executar);
+  faixaPrivada = tarefa.then(() => undefined, () => undefined);
+  return tarefa;
+}

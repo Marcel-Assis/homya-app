@@ -1,0 +1,269 @@
+/* Editor v1. Importação validada, gravação privada confirmada. Não agenda
+   notificações nem libera atividades condicionadas automaticamente. */
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Platform, View } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
+import { Botao, Campo, Fichas, Grupo, Janela, LinhaChave, Texto } from '@/components/ui';
+import { ErroPlano, LIMITE_PLANO_BYTES, lerPlanoPessoal, validarRascunhoPlano, preverDiaPlano, type PlanoPessoalV1 } from '@/dados/regras/planosPessoais';
+import { novoIdLocal } from '@/dados/regras/rotina';
+import { novoId } from '@/dados/fila';
+import { useSessao } from '@/dados/sessao';
+import { listarPlanosPessoais, operacaoPlano, enviarOperacaoPlano, type PlanoSalvo, type RevisaoPlano, type OperacaoPlano } from '@/dados/planosPessoais';
+import type { Json } from '@/dados/banco.tipos';
+import { AcompanharPlanoPessoal } from './AcompanharPlanoPessoal';
+
+type Plano = PlanoPessoalV1;
+type Atividade = Plano['activities'][number];
+type Metrica = Plano['metrics'][number];
+type Fase = Plano['phases'][number];
+type TipoDia = Plano['dayTypes'][number];
+type Nomeado = { id: string; name: string };
+
+function idNovo(prefixo: string, itens: Nomeado[]) {
+  let id = prefixo + '-' + novoIdLocal();
+  while (itens.some(x => x.id === id)) id = prefixo + '-' + novoIdLocal();
+  return id;
+}
+function novoPlano(): Plano {
+  const dia = { id: 'dia-' + novoIdLocal(), name: 'Meu dia' };
+  return { id: 'plano-' + novoIdLocal(), name: 'Meu plano', description: '', durationDays: null, startDate: null,
+    timezone: 'America/Sao_Paulo', recoveryMode: true, dayTypes: [dia], cycle: [dia.id], cycleAnchorDate: null,
+    phases: [], activities: [], metrics: [], checkInFrequency: 'weekly' };
+}
+function Numero({ rotulo, valor, aoMudar, opcional = false }: {
+  rotulo: string; valor: number | null; aoMudar: (v: number | null) => void; opcional?: boolean;
+}) {
+  const [texto, setTexto] = useState(valor === null || !Number.isFinite(valor) ? '' : String(valor));
+  return <Campo rotulo={rotulo} value={texto} keyboardType="decimal-pad" dica={opcional ? 'Em branco = sem valor' : undefined}
+    onChangeText={v => { setTexto(v); aoMudar(v.trim() === '' ? opcional ? null : NaN : Number(v.replace(',', '.'))); }} />;
+}
+function Opcoes<T extends string>({ rotulo, valor, opcoes, aoMudar }: {
+  rotulo: string; valor: T; opcoes: [T, string][]; aoMudar: (v: T) => void;
+}) {
+  return <View className="mb-4"><Texto estilo="rotulo" tom="suave" className="mb-2 ml-2 normal-case">{rotulo}</Texto>
+    <Fichas rotulo={rotulo} opcoes={opcoes} valor={valor} aoTocar={aoMudar} /></View>;
+}
+function mover<T>(xs: T[], i: number, delta: number): T[] {
+  const j = i + delta;
+  if (j < 0 || j >= xs.length) return xs;
+  const ys = [...xs]; [ys[i], ys[j]] = [ys[j], ys[i]]; return ys;
+}
+function Colecao<T extends Nomeado>({ titulo, itens, aoMudar, novo, campos }: {
+  titulo: string; itens: T[]; aoMudar: (xs: T[]) => void; novo: () => T; campos: (x: T, editar: (p: Partial<T>) => void) => ReactNode;
+}) {
+  const [aberto, setAberto] = useState<string | null>(null);
+  return <View className="gap-3">
+    <Texto estilo="titulo">{titulo} · {itens.length}</Texto>
+    {itens.map((x, i) => <View key={x.id} className="gap-2 rounded-2xl border border-border bg-card p-3">
+      <Botao titulo={x.name || 'Sem nome'} tipo="texto" onPress={() => setAberto(aberto === x.id ? null : x.id)} accessibilityState={{ expanded: aberto === x.id }} />
+      {aberto === x.id ? <>
+        <Campo rotulo="Nome" value={x.name} onChangeText={name => aoMudar(itens.map(y => y.id === x.id ? { ...y, name } : y))} />
+        {campos(x, p => aoMudar(itens.map(y => y.id === x.id ? { ...y, ...p, id: y.id } : y)))}
+        <View className="flex-row flex-wrap gap-2">
+          <Botao titulo="Subir" tipo="contorno" pequeno disabled={i === 0} onPress={() => aoMudar(mover(itens, i, -1))} />
+          <Botao titulo="Descer" tipo="contorno" pequeno disabled={i === itens.length - 1} onPress={() => aoMudar(mover(itens, i, 1))} />
+          <Botao titulo="Remover do rascunho" tipo="perigo" pequeno onPress={() => { aoMudar(itens.filter(y => y.id !== x.id)); setAberto(null); }} />
+        </View>
+      </> : null}
+    </View>)}
+    <Botao titulo="Adicionar" tipo="contorno" onPress={() => { const x = novo(); aoMudar([...itens, x]); setAberto(x.id); }} />
+  </View>;
+}
+function Referencias({ a, editar }: { a: Atividade; editar: (p: Partial<Atividade>) => void }) {
+  return <View className="gap-2">
+    <Texto estilo="rotulo">Referências</Texto>
+    {a.references.map((r, i) => <View key={i}>
+      <Campo rotulo={'Título da referência ' + (i + 1)} value={r.title} onChangeText={title => editar({ references: a.references.map((x, j) => j === i ? { ...x, title } : x) })} />
+      <Campo rotulo="Endereço HTTPS" value={r.url} autoCapitalize="none" onChangeText={url => editar({ references: a.references.map((x, j) => j === i ? { ...x, url } : x) })} />
+      <Botao titulo="Remover referência" tipo="texto" onPress={() => editar({ references: a.references.filter((_, j) => j !== i) })} />
+    </View>)}
+    <Botao titulo="Adicionar referência" tipo="contorno" onPress={() => editar({ references: [...a.references, { title: '', url: '' }] })} />
+  </View>;
+}
+function CamposAtividade({ a, plano, editar }: { a: Atividade; plano: Plano; editar: (p: Partial<Atividade>) => void }) {
+  return <>
+    <Opcoes rotulo="Horário" valor={a.time===null?'livre':'fixo'} opcoes={[[ 'fixo','Hora fixa'],['livre','A qualquer hora']]} aoMudar={v=>editar({time:v==='livre'?null:a.time??'08:00'})}/>
+    {a.time!==null?<Campo rotulo="Horário (HH:mm)" value={a.time} onChangeText={time=>editar({time})}/>:<Texto estilo="detalhe" tom="suave">A atividade fica no plano, sem horário nem atraso.</Texto>}
+    <Botao titulo="Somente no primeiro dia do intervalo" tipo="contorno" pequeno onPress={()=>editar({toDay:a.fromDay})}/>
+    <Numero rotulo="Duração (minutos)" valor={a.durationMinutes} opcional aoMudar={durationMinutes => editar({ durationMinutes })} />
+    <Texto estilo="detalhe" tom="suave">Tipos de dia (nenhum selecionado = todos)</Texto>
+    <Fichas rotulo="Tipos de dia" opcoes={plano.dayTypes.map(t => [t.id, t.name])} valores={a.dayTypeIds} aoTocar={id => editar({ dayTypeIds: a.dayTypeIds.includes(id) ? a.dayTypeIds.filter(x => x !== id) : [...a.dayTypeIds, id] })} />
+    <Numero rotulo="A partir do dia" valor={a.fromDay} aoMudar={v => editar({ fromDay: v ?? NaN })} />
+    <Numero rotulo="Até o dia" valor={a.toDay} opcional aoMudar={toDay => editar({ toDay })} />
+    <Campo rotulo="Instruções" value={a.instructions} multiline className="rounded-2xl min-h-[100px]" onChangeText={instructions => editar({ instructions })} />
+    <Opcoes rotulo="Registro" valor={a.recordMode} opcoes={[['none','Nenhum'],['done','Feito'],['quantity','Quantidade'],['minutes','Minutos'],['link','Vínculo']]} aoMudar={recordMode => editar({ recordMode })} />
+    <Opcoes rotulo="Indicador vinculado" valor={a.metricId ?? ''} opcoes={[['','Nenhum'], ...plano.metrics.map(m => [m.id, m.name] as [string,string])]} aoMudar={v => editar({ metricId: v || null })} />
+    <Numero rotulo="Meta" valor={a.target} opcional aoMudar={target => editar({ target })} />
+    <Campo rotulo="Unidade" value={a.unit ?? ''} onChangeText={v => editar({ unit: v || null })} />
+    <Grupo><LinhaChave titulo="Opcional" ligado={a.optional} aoMudar={optional => editar({ optional })} />
+      <LinhaChave titulo="Requer liberação prévia" ligado={a.requiresClearance} aoMudar={requiresClearance => editar({ requiresClearance })} />
+      <LinhaChave titulo="Lembrete (preferência)" ligado={a.reminder} aoMudar={reminder => editar({ reminder })} /></Grupo>
+    <Referencias a={a} editar={editar} />
+  </>;
+}
+function CamposMetrica({ m, editar }: { m: Metrica; editar: (p: Partial<Metrica>) => void }) {
+  return <>
+    <Opcoes rotulo="Tipo" valor={m.kind} opcoes={[['rating','Escala'],['quantity','Quantidade'],['duration','Duração'],['count','Contagem']]} aoMudar={kind => editar({ kind })} />
+    <Campo rotulo="Unidade" value={m.unit} onChangeText={unit => editar({ unit })} />
+    <Numero rotulo="Mínimo" valor={m.min} aoMudar={v => editar({ min: v ?? NaN })} />
+    <Numero rotulo="Máximo" valor={m.max} opcional aoMudar={max => editar({ max })} />
+    <Numero rotulo="Meta" valor={m.target} opcional aoMudar={target => editar({ target })} />
+    <Campo rotulo="Significado do mínimo" value={m.lowLabel} onChangeText={lowLabel => editar({ lowLabel })} />
+    <Campo rotulo="Significado do máximo" value={m.highLabel} onChangeText={highLabel => editar({ highLabel })} />
+    <Opcoes rotulo="Direção" valor={m.direction} opcoes={[['higher','Maior'],['lower','Menor'],['neutral','Neutra']]} aoMudar={direction => editar({ direction })} />
+    <Opcoes rotulo="Frequência" valor={m.frequency} opcoes={[['daily','Diária'],['weekly','Semanal']]} aoMudar={frequency => editar({ frequency })} />
+  </>;
+}
+function EditorRascunho({ inicial, owner, alvo, aoSalvar }: { inicial: Plano; owner: string; alvo?: PlanoSalvo; aoSalvar: () => void }) {
+  const [idBanco] = useState(() => alvo?.id ?? novoId());
+  const [ocupado, setOcupado] = useState(false);
+  const [pendente, setPendente] = useState<OperacaoPlano|null>(null);
+  const trava = useRef(false);
+  const vivo = useRef(true);
+  useEffect(() => { vivo.current=true; return () => { vivo.current=false; }; }, []);
+  const [p, setP] = useState(inicial);
+  const [secao, setSecao] = useState('geral');
+  const [erro, setErro] = useState<string | null>(null);
+  const [mensagem, setMensagem] = useState('');
+  const [dia, setDia] = useState('');
+  const [previa, setPrevia] = useState<ReturnType<typeof preverDiaPlano> | null>(null);
+  const editar = (mudanca: Partial<Plano>) => { setP(v => ({ ...v, ...mudanca })); setErro(null); setMensagem(''); setPrevia(null); };
+  const tratar = (e: unknown) => { setErro(e instanceof ErroPlano ? e.message : 'Não foi possível concluir. Confira o rascunho.'); setMensagem(''); };
+  const persistir = async () => {
+    if (trava.current) return;
+    trava.current = true;
+    setOcupado(true);
+    try {
+      let op = pendente;
+      if (!op) {
+        const documento = validarRascunhoPlano(p);
+        if (!p.startDate || !p.cycleAnchorDate) throw new ErroPlano('datas','Confirme o início e a âncora do ciclo.');
+        op = operacaoPlano(owner,idBanco,alvo?'edit':'create',alvo?.current_revision??0,documento as unknown as Json);
+      }
+      const r = await enviarOperacaoPlano(op);
+      if (!vivo.current) return;
+      if (r.estado==='incerta') {setPendente(op);setErro(r.mensagem);return;}
+      setPendente(null);
+      if (r.estado==='recusada') {setErro(r.mensagem);return;}
+      aoSalvar();
+    } catch(e) { if(vivo.current)tratar(e); }
+    finally { trava.current=false; if(vivo.current)setOcupado(false); }
+  };
+  const exportar = async () => {
+    try {
+      const arquivo = validarRascunhoPlano(p);
+      const ok = await Clipboard.setStringAsync(JSON.stringify(arquivo, null, 2));
+      setMensagem(ok ? 'Rascunho copiado. Nenhum dado foi salvo no Homya. Proteja o conteúdo da área de transferência.' : 'Não foi possível copiar.');
+      setErro(null);
+    } catch (e) { tratar(e); }
+  };
+  const conferir = () => {
+    try { validarRascunhoPlano(p); setMensagem('Rascunho válido. Ainda não foi salvo.'); setErro(null); }
+    catch (e) { tratar(e); }
+  };
+  return <View className="gap-4">
+    <Texto estilo="titulo">{p.name || 'Plano sem nome'}</Texto>
+    <Texto estilo="detalhe" tom="suave">Dados privados da sua conta. Salve com internet. Edições de plano salvo valem a partir do próximo dia; não alteram o histórico.</Texto>
+    <Fichas rotulo="Seções do plano" opcoes={[['geral','Geral'],['dias','Escala'],['fases','Fases'],['atividades','Atividades'],['metricas','Indicadores'],['previa','Prévia']]} valor={secao} aoTocar={setSecao} />
+    {secao === 'geral' ? <>
+      <Campo rotulo="Nome do plano" value={p.name} onChangeText={name => editar({ name })} />
+      <Campo rotulo="Descrição" multiline className="rounded-2xl" value={p.description} onChangeText={description => editar({ description })} />
+      <Numero rotulo="Duração (dias)" valor={p.durationDays} opcional aoMudar={durationDays => editar({ durationDays })} />
+      <Campo rotulo="Início (AAAA-MM-DD)" value={p.startDate ?? ''} onChangeText={v => editar({ startDate: v || null })} />
+      <Campo rotulo="Fuso horário (IANA)" value={p.timezone} onChangeText={timezone => editar({ timezone })} autoCapitalize="none" />
+      <Grupo><LinhaChave titulo="Modo recuperação (preferência)" ligado={p.recoveryMode} aoMudar={recoveryMode => editar({ recoveryMode })} /></Grupo>
+      <Opcoes rotulo="Check-in" valor={p.checkInFrequency} opcoes={[['daily','Diário'],['weekly','Semanal'],['off','Desligado']]} aoMudar={checkInFrequency => editar({ checkInFrequency })} />
+    </> : null}
+    {secao === 'dias' ? <>
+      <Colecao<TipoDia> titulo="Tipos de dia" itens={p.dayTypes} aoMudar={dayTypes => editar({ dayTypes })} novo={() => ({ id: idNovo('dia', p.dayTypes), name: 'Novo dia' })} campos={() => null} />
+      <Campo rotulo="Data da primeira posição do ciclo (AAAA-MM-DD)" value={p.cycleAnchorDate ?? ''} onChangeText={v => editar({ cycleAnchorDate: v || null })} />
+      <Texto estilo="titulo">Ciclo de dias</Texto>
+      {p.cycle.map((id, i) => <View key={i} className="gap-2 rounded-2xl border border-border p-3">
+        <Texto>{i + 1}. {p.dayTypes.find(t => t.id === id)?.name ?? 'Tipo removido'}</Texto>
+        <Fichas rotulo={'Tipo da posição ' + (i + 1)} opcoes={p.dayTypes.map(t => [t.id, t.name])} valor={id} aoTocar={v => editar({ cycle: p.cycle.map((x, j) => j === i ? v : x) })} />
+        <View className="flex-row flex-wrap gap-2">
+          <Botao titulo="Subir" tipo="contorno" pequeno disabled={i === 0} onPress={() => editar({ cycle: mover(p.cycle, i, -1) })} />
+          <Botao titulo="Descer" tipo="contorno" pequeno disabled={i === p.cycle.length - 1} onPress={() => editar({ cycle: mover(p.cycle, i, 1) })} />
+          <Botao titulo="Remover" tipo="texto" pequeno onPress={() => editar({ cycle: p.cycle.filter((_, j) => i !== j) })} />
+        </View>
+      </View>)}
+      <Botao titulo="Adicionar posição" tipo="contorno" disabled={!p.dayTypes.length} onPress={() => editar({ cycle: [...p.cycle, p.dayTypes[0].id] })} />
+    </> : null}
+    {secao === 'fases' ? <Colecao<Fase> titulo="Fases" itens={p.phases} aoMudar={phases => editar({ phases })} novo={() => ({ id: idNovo('fase',p.phases), name:'Nova fase',fromDay:1,toDay:1 })} campos={(f,mudar) => <>
+      <Numero rotulo="Primeiro dia" valor={f.fromDay} aoMudar={v => mudar({ fromDay: v ?? NaN })} />
+      <Numero rotulo="Último dia" valor={f.toDay} aoMudar={v => mudar({ toDay: v ?? NaN })} />
+    </>} /> : null}
+    {secao === 'atividades' ? <Colecao<Atividade> titulo="Atividades" itens={p.activities} aoMudar={activities => editar({ activities })} novo={() => ({ id:idNovo('atividade',p.activities), name:'Nova atividade',dayTypeIds:[],time:null,durationMinutes:null,fromDay:1,toDay:null,instructions:'',recordMode:'done',metricId:null,target:null,unit:null,optional:true,requiresClearance:false,reminder:false,references:[] })} campos={(a,mudar) => <CamposAtividade a={a} plano={p} editar={mudar} />} /> : null}
+    {secao === 'metricas' ? <Colecao<Metrica> titulo="Indicadores" itens={p.metrics} aoMudar={metrics => editar({ metrics })} novo={() => ({ id:idNovo('indicador',p.metrics),name:'Novo indicador',kind:'rating',unit:'pontos',min:0,max:10,direction:'neutral',frequency:'weekly',lowLabel:'Baixo',highLabel:'Alto',target:null })} campos={(m,mudar) => <CamposMetrica m={m} editar={mudar} />} /> : null}
+    {secao === 'previa' ? <>
+      <Campo rotulo="Dia da prévia (AAAA-MM-DD)" value={dia} onChangeText={v => {setDia(v);setPrevia(null);}} />
+      <Botao titulo="Ver dia" onPress={() => { try {setPrevia(preverDiaPlano(p,dia));setErro(null);} catch(e){tratar(e);} }} />
+      {previa?.estado === 'confirmar-datas' ? <Texto>Confirme o início do plano e a data da escala.</Texto> : null}
+      {previa?.estado === 'fora-do-plano' ? <Texto>Data fora do período do plano.</Texto> : null}
+      {previa?.estado === 'previa' ? <View className="gap-2">
+        <Texto estilo="titulo">Dia {previa.numeroDia} · {previa.tipo.name}</Texto>
+        {previa.fases.map(f => <Texto key={f.id} tom="suave">{f.name}</Texto>)}
+        {previa.atividades.map(a => <Texto key={a.id}>{a.time ?? 'Sem horário'} · {a.name}</Texto>)}
+        {previa.condicionadas.map(a => <Texto key={a.id} tom="suave">Condicionada · {a.name}</Texto>)}
+      </View> : null}
+    </> : null}
+    {erro ? <Texto tom="atrasado" accessibilityLiveRegion="polite">{erro}</Texto> : null}
+    {mensagem ? <Texto tom="suave" accessibilityLiveRegion="polite">{mensagem}</Texto> : null}
+    <Botao titulo="Conferir rascunho" tipo="contorno" onPress={conferir} disabled={ocupado||!!pendente} />
+    <Botao titulo={pendente?'Repetir gravação anterior':alvo?'Salvar alterações':'Importar plano para minha conta'} enviando={ocupado} onPress={()=>void persistir()} />
+    {pendente?<Texto tom="atencao" estilo="detalhe">A gravação anterior está sem confirmação. Repetir envia exatamente o conteúdo anterior, não as edições feitas depois.</Texto>:null}
+    <Botao titulo="Copiar JSON" onPress={exportar} />
+  </View>;
+}
+function Entrada({owner,planoInicial}: {owner:string;planoInicial?:string}) {
+  const [json,setJson]=useState('');
+  const [planos,setPlanos]=useState<PlanoSalvo[]>([]);
+  const [plano,setPlano]=useState<Plano|null>(null);
+  const [alvo,setAlvo]=useState<PlanoSalvo|null>(null);
+  const [aberto,setAberto]=useState<PlanoSalvo|null>(null);
+  const [erro,setErro]=useState<string|null>(null);
+  const [carregando,setCarregando]=useState(true);
+  const [versao,setVersao]=useState(0);
+  const vivo=useRef(true);
+  const seletor=useRef<HTMLInputElement|null>(null);
+  useEffect(()=>{vivo.current=true;return()=>{vivo.current=false;seletor.current?.remove();seletor.current=null;};},[]);
+  const revisar=(texto:string)=>{try{setPlano(lerPlanoPessoal(texto).plan);setJson('');setErro(null);}catch(e){setErro(e instanceof ErroPlano?e.message:'Arquivo inválido');}};
+  const colar=async()=>{try{const t=await Clipboard.getStringAsync();if(vivo.current){revisar(t);}}catch{if(vivo.current){setErro('Não foi possível ler a área de transferência. Cole o JSON no campo abaixo.');}}};
+  const escolherArquivo=()=>{
+    if(Platform.OS!=='web'){return;}
+    seletor.current?.remove();
+    const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.hidden=true;document.body.appendChild(input);seletor.current=input;
+    input.onchange=async()=>{const arq=input.files?.[0];input.remove();if(seletor.current===input){seletor.current=null;}if(!arq||!vivo.current){return;}
+      if(arq.size>LIMITE_PLANO_BYTES){setErro('O arquivo excede 256 KiB.');return;}
+      try{const t=await arq.text();if(vivo.current){revisar(t);}}catch{if(vivo.current){setErro('Não foi possível ler o arquivo.');}}
+    };
+    input.click();
+  };
+  useEffect(()=>{let vivo=true;listarPlanosPessoais(owner).then(xs=>{if(vivo){setPlanos(xs);if(versao===0&&planoInicial){setAberto(xs.find(p=>p.id===planoInicial)??null);}setErro(null);setCarregando(false);}}).catch(()=>{if(vivo){setErro('Não foi possível carregar os planos. Confira a conexão.');setCarregando(false);}});return()=>{vivo=false;};},[owner,versao,planoInicial]);
+  const voltar=()=>{setPlano(null);setAlvo(null);setAberto(null);setCarregando(true);setVersao(n=>n+1);};
+  if(plano)return <EditorRascunho inicial={plano} owner={owner} alvo={alvo??undefined} aoSalvar={voltar}/>;
+  if(aberto)return <AcompanharPlanoPessoal owner={owner} plano={aberto} aoEditar={(r:RevisaoPlano)=>{setAlvo(aberto);setPlano(r.plano);}} aoVoltar={voltar} aoAtualizar={voltar}/>;
+  return <View className="gap-4">
+    <Texto estilo="titulo">Meus planos pessoais</Texto>
+    <Texto estilo="detalhe" tom="suave">Seus planos são privados, independentes da casa. Requer internet para ler ou salvar.</Texto>
+    {carregando?<Texto tom="suave">Carregando…</Texto>:planos.length?planos.map(p=><Botao key={p.id} titulo={p.nome+' · '+(p.status==='active'?'Ativo':p.status==='paused'?'Pausado':p.status==='archived'?'Arquivado':'Rascunho')} tipo="contorno" onPress={()=>setAberto(p)}/>):<Texto tom="suave">Nenhum plano carregado.</Texto>}
+    {erro?<Texto tom="atrasado">{erro}</Texto>:null}
+    <Botao titulo="Atualizar lista" tipo="texto" onPress={()=>{setCarregando(true);setVersao(n=>n+1);}}/>
+    {Platform.OS==='web'?<Botao titulo="Selecionar arquivo JSON" tipo="contorno" onPress={escolherArquivo}/>:null}
+    <Botao titulo="Colar modelo da área de transferência" tipo="contorno" onPress={()=>void colar()}/>
+    <Texto estilo="detalhe" tom="suave">O arquivo é lido neste aparelho. Revise o conteúdo e confirme as datas antes de salvar. No aplicativo, use a opção de colar.</Texto>
+    <Campo rotulo="Conteúdo JSON" multiline className="rounded-2xl min-h-[180px]" value={json} onChangeText={v=>{setJson(v);setErro(null);}} autoCapitalize="none" autoCorrect={false}/>
+    <Botao titulo="Revisar modelo" disabled={!json.trim()} onPress={()=>revisar(json)}/>
+    <Botao titulo="Criar do zero" tipo="contorno" onPress={()=>{setPlano(novoPlano());setJson('');}}/>
+  </View>;
+}
+export function JanelaPlanoPessoal({ aberta, aoFechar, planoInicial }: { aberta:boolean; aoFechar:()=>void; planoInicial?:string }) {
+  const {sessao}=useSessao();
+  const owner=sessao?.user.id;
+  const [confirmar,setConfirmar]=useState(false);
+  useEffect(()=>{if(!aberta)setConfirmar(false);},[aberta,owner]);
+  return <Janela aberta={aberta&&!!owner} titulo="Planos pessoais" aoFechar={()=>setConfirmar(true)}>
+    {confirmar?<View className="gap-3"><Texto>Fechar os planos? Alterações ainda não confirmadas não ficam guardadas neste aparelho. Se houve perda da conexão, confira o servidor antes de repetir.</Texto><Botao titulo="Continuar" tipo="contorno" onPress={()=>setConfirmar(false)}/><Botao titulo="Fechar" tipo="perigo" onPress={()=>{setConfirmar(false);aoFechar();}}/></View>:null}
+    <View style={{display:confirmar?'none':'flex'}}>{aberta&&owner?<Entrada key={owner} owner={owner} planoInicial={planoInicial}/>:null}</View>
+  </Janela>;
+}

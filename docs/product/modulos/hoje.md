@@ -41,7 +41,7 @@ Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml). Estado = o que e
 - **Hoje** (`hoje`): A tela inicial é uma linha do tempo do dia (capa Próxima, o Agora, o que tem hora, o sem hora e o que venceu), só com o que é seu. _Também: início, tela inicial, home, meu dia._
 - **Editar o Hoje (endereço antigo)** (`hoje.editar`): /hoje/editar leva a Personalizar › Hoje.
 - **Capa Próxima** (`hoje.proxima`): A próxima coisa do dia, a hora e quanto falta, o Feito ali mesmo, o que vem depois e a barra do dia; à noite, a Hora de dormir.
-- **Resumo do Hoje** (`hoje.resumo`): Um cartão por seção com o que espera a pessoa ali hoje; Personalizar escolhe quais, a ordem e se fica no alto ou no fim.
+- **Resumo do Hoje** (`hoje.resumo`): Um cartão por seção com o que espera a pessoa ali hoje; Personalizar escolhe quais, a ordem e se fica no alto ou no fim. Planos pessoais ativos têm atalho privado para acompanhamento. Exibição das atividades com horário na linha do tempo é opt-in e não altera as contagens.
 
 ### Regras
 
@@ -63,23 +63,23 @@ Estado das regras das 8 funcionalidades: 1 nos-filhos, 7 nao-verificado (critér
 | `I19` | filmes → hoje | existente | A sessão marcada (quando, quem vai) aparece no Hoje (filmesNoHoje). |
 | `I34` | hoje → transversal | existente | montarHoje e linhaDoHoje juntam tarefas, contas, hábitos, refeições, remédios, compromissos, carro, filmes, etapas de projeto e a rotina numa linha do tempo; só o que é seu (forMe). |
 
-## Código (16 arquivos, 2828 linhas)
+## Código (16 arquivos, 2878 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/app/(abas)/index.tsx` | 561 | Hoje: | Hoje |
+| `src/app/(abas)/index.tsx` | 580 | Hoje: | Hoje |
 | `src/components/hoje/Blocos.tsx` | 445 | Os blocos do fim do Hoje: | useSurpresaDoDia, BlocoAmanha, usePrimeirosPassos, PrimeirosPassos, PilulasDoHoje, PassarParaAlguem, ProximoPasso, EditarHoje, ConteudoEditarHoje, ProximosDias… |
 | `src/dados/regras/hoje.ts` | 441 | O que entra no Hoje, sem tela e sem rede (testado em __tests__/hoje.test.ts). | ehFreq, venceu, textoVenceu, ehMinha, deixada, MESES_ATRASADA, vencimento, contaNoMes, guardarDe, compromissoHoje, maesComDentro, blocosDoHoje, maeQueFecha, pa… |
-| `src/components/hoje/LinhaDoTempo.tsx` | 206 | O Hoje como a Rotina (Gus 16/11): | CapaProxima, LinhaDoTempoDoHoje |
-| `src/components/hoje/Resumo.tsx` | 195 | O Resumo do Hoje (Gus, 02/11; no fim por padrão, ou no alto): | ResumoDoHoje, EscolherResumo |
+| `src/components/hoje/LinhaDoTempo.tsx` | 217 | O Hoje como a Rotina (Gus 16/11): | CapaProxima, LinhaDoTempoDoHoje |
+| `src/components/hoje/Resumo.tsx` | 211 | O Resumo do Hoje (Gus, 02/11; no fim por padrão, ou no alto): | ResumoDoHoje, EscolherResumo |
 | `src/components/hoje/LigarAvisos.tsx` | 161 | Ligar as notificações à vista (Gus, 12/11): | usePedidoDeAvisos, AvisoLigarNotificacoes, passosParaLiberar |
 | `src/components/hoje/DiaEscolhido.tsx` | 160 | Outro dia no Hoje (Gus, 01/11): | nomeDoDia, DiaEscolhido |
 | `src/dados/regras/diaEscolhido.ts` | 135 | Outro dia no Hoje (Gus, 01/11): | diaEscolhido, resumoDoDiaEscolhido |
 | `src/dados/regras/hoje-mais.ts` | 127 | O que entra no Hoje além das tarefas, contas e compromissos (testado em __tests__/ligacoes.test.tsx): | carroNoHoje, habitosNoHoje, filmesNoHoje, refeicoesNoHoje, habitosFeitosHoje, contasPagasHoje, linhaDoMercado, etapasNoHoje, etapasFeitasHoje |
 | `src/components/hoje/Instalar.tsx` | 119 | O aviso de instalar, no alto do Hoje, só na web do celular (as regras em src/dados/regras/instalar.ts): | AvisoInstalar, JanelaInstalar |
-| `src/dados/regras/linhaDoTempo.ts` | 84 | A linha do tempo do Hoje (Gus 16/11: | temHora, sefaz, linhaDoHoje, proximaDoDia, quandoFalta, semAHora, feitosDoHoje |
+| `src/dados/regras/linhaDoTempo.ts` | 88 | A linha do tempo do Hoje (Gus 16/11: | temHora, sefaz, linhaDoHoje, proximaDoDia, quandoFalta, semAHora, feitosDoHoje |
 | `src/components/hoje/useHojeDoDia.ts` | 68 | O seu dia, montado uma vez só para o Hoje e para o widget Hoje da tela inicial do celular (os dois mostram o … | minAgora, useDia, useHojeDoDia |
 | `src/dados/regras/resumo-hoje.ts` | 68 | O Resumo no fim do Hoje (Gus, 02/11: | cartoesDoResumo |
 | `src/components/hoje/OQueMudou.tsx` | 30 | "O que mudou": | OQueMudou |
@@ -96,7 +96,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/agenda-habito.test.ts`, `__tests__/amanha.test.ts`, `__tests__/analises-real.test.ts`, `__tests__/assinaturas.test.ts`, `__tests__/bolsos.test.ts`, `__tests__/cartaoTarefas.test.ts`, `__tests__/dia-escolhido.test.ts`, `__tests__/dinheiro-sobra.test.ts`, `__tests__/dinheiro.test.ts`, `__tests__/energia.test.ts`, `__tests__/guardar.test.ts`, `__tests__/hoje.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/linhaDoTempo.test.ts`, `__tests__/paginas-dinheiro.test.ts`, `__tests__/plano.test.ts`, `__tests__/projetos.test.ts`, `__tests__/remedios.test.ts`, `__tests__/resumo-hoje.test.ts`, `__tests__/tarefas.test.ts`, `__tests__/treino-tarefas.test.ts`, `__tests__/widgets.test.ts`. Rodar: `npx jest __tests__/agenda-habito.test.ts __tests__/amanha.test.ts __tests__/analises-real.test.ts __tests__/assinaturas.test.ts __tests__/bolsos.test.ts __tests__/cartaoTarefas.test.ts __tests__/dia-escolhido.test.ts __tests__/dinheiro-sobra.test.ts __tests__/dinheiro.test.ts __tests__/energia.test.ts __tests__/guardar.test.ts __tests__/hoje.test.ts __tests__/ligacoes.test.tsx __tests__/linhaDoTempo.test.ts __tests__/paginas-dinheiro.test.ts __tests__/plano.test.ts __tests__/projetos.test.ts __tests__/remedios.test.ts __tests__/resumo-hoje.test.ts __tests__/tarefas.test.ts __tests__/treino-tarefas.test.ts __tests__/widgets.test.ts`.
+`__tests__/agenda-habito.test.ts`, `__tests__/amanha.test.ts`, `__tests__/analises-real.test.ts`, `__tests__/assinaturas.test.ts`, `__tests__/bolsos.test.ts`, `__tests__/cartaoTarefas.test.ts`, `__tests__/dia-escolhido.test.ts`, `__tests__/dinheiro-sobra.test.ts`, `__tests__/dinheiro.test.ts`, `__tests__/energia.test.ts`, `__tests__/guardar.test.ts`, `__tests__/hoje.test.ts`, `__tests__/ligacoes.test.tsx`, `__tests__/linhaDoTempo.test.ts`, `__tests__/paginas-dinheiro.test.ts`, `__tests__/plano.test.ts`, `__tests__/planos-pessoais.test.ts`, `__tests__/projetos.test.ts`, `__tests__/remedios.test.ts`, `__tests__/resumo-hoje.test.ts`, `__tests__/tarefas.test.ts`, `__tests__/treino-tarefas.test.ts`, `__tests__/widgets.test.ts`. Rodar: `npx jest __tests__/agenda-habito.test.ts __tests__/amanha.test.ts __tests__/analises-real.test.ts __tests__/assinaturas.test.ts __tests__/bolsos.test.ts __tests__/cartaoTarefas.test.ts __tests__/dia-escolhido.test.ts __tests__/dinheiro-sobra.test.ts __tests__/dinheiro.test.ts __tests__/energia.test.ts __tests__/guardar.test.ts __tests__/hoje.test.ts __tests__/ligacoes.test.tsx __tests__/linhaDoTempo.test.ts __tests__/paginas-dinheiro.test.ts __tests__/plano.test.ts __tests__/planos-pessoais.test.ts __tests__/projetos.test.ts __tests__/remedios.test.ts __tests__/resumo-hoje.test.ts __tests__/tarefas.test.ts __tests__/treino-tarefas.test.ts __tests__/widgets.test.ts`.
 
 ## Problemas conhecidos (4, das auditorias de 24/11)
 

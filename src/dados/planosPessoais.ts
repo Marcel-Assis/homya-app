@@ -1,0 +1,138 @@
+/* Dados da conta, nunca da casa. Apenas memória; não compartilhar cache,
+   não guardar informações de saúde em AsyncStorage. Toda mutação usa faixa privada da fila. */
+import { supabase } from './supabase';
+import { chamarFuncaoPrivada, novoId } from './fila';
+import type { Database, Json } from './banco.tipos';
+import { diaDoPlano, deslocarDiaPlano, lerPlanoPessoal, periodoDoIndicador, preverDiaPlano, type PlanoPessoalV1 } from './regras/planosPessoais';
+import type { PlanoNaLinha } from './regras/linhaDoTempo';
+type Row<T extends keyof Database['public']['Tables']> = Database['public']['Tables'][T]['Row'];
+export type PlanoSalvo = Row<'personal_plans'> & { nome: string };
+export type SeriePlano = Row<'personal_plan_series'>;
+export type RevisaoPlano = { revision: number; effective_on: string; plano: PlanoPessoalV1 };
+export type DiaSalvo = { revisao: RevisaoPlano | null; dia: string; series: SeriePlano[]; registros: Row<'personal_plan_entries'>[]; atividades: Row<'personal_plan_activity_entries'>[] };
+export type OperacaoPlano = Database['public']['Functions']['personal_plan_mutate']['Args'];
+const mensagem = () => new Error('Não foi possível carregar os planos. Confira a conexão.');
+async function verificarConta(owner: string) {
+  const s = await supabase.auth.getSession();
+  if (s.data.session?.user.id !== owner) throw mensagem();
+}
+function modelo(doc: Json) {
+  return lerPlanoPessoal(JSON.stringify(doc)).plan;
+}
+export async function listarPlanosPessoais(owner: string): Promise<PlanoSalvo[]> {
+  await verificarConta(owner);
+  const r = await supabase.from('personal_plans').select('*,personal_plan_revisions!personal_plans_revision_fk(nome:document->plan->>name)').eq('owner_id',owner).order('updated_at',{ascending:false}).limit(200);
+  if (r.error) throw mensagem();
+  await verificarConta(owner);
+  return (r.data ?? []).map(x => {
+    const { personal_plan_revisions: rel, ...row } = x;
+    const ligado = Array.isArray(rel) ? rel[0] : rel;
+    const nome = ligado && typeof ligado === 'object' && 'nome' in ligado && typeof ligado.nome === 'string' ? ligado.nome : 'Plano pessoal';
+    return { ...row, nome };
+  });
+}
+export async function lerUltimaRevisao(owner: string, plano: PlanoSalvo): Promise<RevisaoPlano> {
+  await verificarConta(owner);
+  const r = await supabase.from('personal_plan_revisions').select('revision,effective_on,document').eq('owner_id',owner).eq('plan_id',plano.id).eq('revision',plano.current_revision).single();
+  if (r.error || !r.data) throw mensagem();
+  await verificarConta(owner);
+  return { revision:r.data.revision, effective_on:r.data.effective_on, plano:modelo(r.data.document) };
+}
+export async function lerDiaPlano(owner: string, plano: PlanoSalvo, ultima: RevisaoPlano, dia = diaDoPlano(ultima.plano.timezone)): Promise<DiaSalvo> {
+  await verificarConta(owner);
+  const r = await supabase.from('personal_plan_revisions').select('revision,effective_on,document').eq('owner_id',owner).eq('plan_id',plano.id).lte('effective_on',dia).order('effective_on',{ascending:false}).order('revision',{ascending:false}).limit(1).maybeSingle();
+  if (r.error) throw mensagem();
+  if (!r.data) { await verificarConta(owner); return { revisao:null,dia,series:[],registros:[],atividades:[] }; }
+  const revisao = {revision:r.data.revision,effective_on:r.data.effective_on,plano:modelo(r.data.document)};
+  const [s,e,a] = await Promise.all([
+    supabase.from('personal_plan_series').select('*').eq('owner_id',owner).eq('plan_id',plano.id).lte('introduced_revision',revisao.revision).or('retired_revision.is.null,retired_revision.gt.'+revisao.revision).limit(128),
+    supabase.from('personal_plan_entries').select('*').eq('owner_id',owner).eq('plan_id',plano.id).in('period_start',[dia,periodoDoIndicador(dia,'weekly')]).limit(256),
+    supabase.from('personal_plan_activity_entries').select('*').eq('owner_id',owner).eq('plan_id',plano.id).eq('on_day',dia).limit(256)
+  ]);
+  if(s.error||e.error||a.error) throw mensagem();
+  await verificarConta(owner);
+  return {revisao,dia,series:s.data??[],registros:e.data??[],atividades:a.data??[]};
+}
+export async function lerSeriesPlano(owner:string, plano:string): Promise<SeriePlano[]> {
+  await verificarConta(owner);
+  const r=await supabase.from('personal_plan_series').select('*').eq('owner_id',owner).eq('plan_id',plano).order('introduced_revision',{ascending:false}).limit(1000);
+  if (r.error) { throw mensagem(); }
+  await verificarConta(owner);
+  return r.data??[];
+}
+export async function historicoPlano(owner:string, plano:string, serie:string, dia:string, dias:number) {
+  await verificarConta(owner);
+  const r=await supabase.from('personal_plan_entries').select('period_start,value').eq('owner_id',owner).eq('plan_id',plano).eq('series_id',serie).gte('period_start',deslocarDiaPlano(dia,1-dias)).lte('period_start',dia).order('period_start').limit(100);
+  if (r.error) { throw mensagem(); }
+  await verificarConta(owner);
+  return r.data??[];
+}
+export function operacaoPlano(owner:string, plano:string, acao:string, revisao:number, payload:Json): OperacaoPlano {
+  return {p_owner:owner,p_plan:plano,p_request:novoId(),p_action:acao,p_expected:revisao,p_payload:payload};
+}
+export const enviarOperacaoPlano = (op:OperacaoPlano) => chamarFuncaoPrivada(op);
+
+/* Exportação separada do modelo importável. Paginação determinística, sem
+   armazenamento local automático. Falha explícita em vez de exportar parcial. */
+export async function exportarPlanosPessoais(owner:string, plano?:string) {
+  await verificarConta(owner);
+  const tamanho=200, limite=100000;
+  async function todas<T>(pagina:(inicio:number,fim:number)=>PromiseLike<{data:T[]|null;error:unknown}>) {
+    const xs:T[]=[];
+    for(let inicio=0;inicio<limite;inicio+=tamanho) {
+      await verificarConta(owner);
+      const r=await pagina(inicio,inicio+tamanho-1);
+      if(r.error||!r.data)throw mensagem();
+      xs.push(...r.data);
+      if(r.data.length<tamanho)return xs;
+    }
+    throw new Error('Exportação muito grande. Exporte um plano por vez.');
+  }
+  const planos=await todas((a,b)=>{let q=supabase.from('personal_plans').select('*').eq('owner_id',owner);if(plano){q=q.eq('id',plano);}return q.order('id').range(a,b);});
+  if(plano&&!planos.length)throw mensagem();
+  const revisoes=await todas((a,b)=>{let q=supabase.from('personal_plan_revisions').select('*').eq('owner_id',owner);if(plano){q=q.eq('plan_id',plano);}return q.order('plan_id').order('revision').range(a,b);});
+  const series=await todas((a,b)=>{let q=supabase.from('personal_plan_series').select('*').eq('owner_id',owner);if(plano){q=q.eq('plan_id',plano);}return q.order('id').range(a,b);});
+  const registros=await todas((a,b)=>{let q=supabase.from('personal_plan_entries').select('*').eq('owner_id',owner);if(plano){q=q.eq('plan_id',plano);}return q.order('series_id').order('period_start').range(a,b);});
+  const atividades=await todas((a,b)=>{let q=supabase.from('personal_plan_activity_entries').select('*').eq('owner_id',owner);if(plano){q=q.eq('plan_id',plano);}return q.order('plan_id').order('activity_id').order('on_day').range(a,b);});
+  await verificarConta(owner);
+  return {format:'homya.personal-plan-history',version:1,exportedAt:new Date().toISOString(),planos,revisoes,series,registros,atividades};
+}
+export async function contarPlanosAtivos(owner:string):Promise<number> {
+  await verificarConta(owner);
+  const r=await supabase.from('personal_plans').select('id',{count:'exact',head:true}).eq('owner_id',owner).eq('status','active');
+  if(r.error||r.count===null)throw mensagem();
+  await verificarConta(owner);
+  return r.count;
+}
+
+/* Só solicitado quando a pessoa liga a exibição na linha do tempo. Uma
+   revisão por plano, sem copiar hábitos, nem enviar conteúdo ao widget.
+   Fuso diferente do aparelho fica no próprio plano (sem converter horas
+   silenciosamente). As atividades condicionadas e vínculos ficam no plano. */
+export async function lerLinhaPlanos(owner:string,dia:string,fuso:string):Promise<PlanoNaLinha[]> {
+  const planos=(await listarPlanosPessoais(owner)).filter(p=>p.status==='active');
+  const linhas:PlanoNaLinha[]=[];
+  for(let i=0;i<planos.length;i+=4) {
+    const lote=await Promise.all(planos.slice(i,i+4).map(async p=>{
+      const u=await lerUltimaRevisao(owner,p);
+      const d=await lerDiaPlano(owner,p,u,dia);
+      if(!d.revisao||d.revisao.plano.timezone!==fuso){return [];}
+      const prev=preverDiaPlano(d.revisao.plano,dia);
+      if(prev.estado!=='previa'){return [];}
+      return prev.atividades.flatMap(a=>a.time&&a.recordMode!=='link'?[{id:p.id+':'+a.id,planId:p.id,titulo:a.name,hora:a.time,feito:d.atividades.some(e=>e.activity_id===a.id),opcional:a.optional}]:[]);
+    }));
+    linhas.push(...lote.flat());
+  }
+  await verificarConta(owner);
+  return linhas.sort((a,b)=>a.hora.localeCompare(b.hora)||a.id.localeCompare(b.id));
+}
+
+/* Primeira observação disponível da mesma série; não é baseline clínico
+   retrospectivo e não atravessa revisões que mudaram a escala. */
+export async function primeiroRegistroPlano(owner:string,plano:string,serie:string) {
+  await verificarConta(owner);
+  const r=await supabase.from('personal_plan_entries').select('period_start,value').eq('owner_id',owner).eq('plan_id',plano).eq('series_id',serie).order('period_start').limit(1).maybeSingle();
+  if(r.error){throw mensagem();}
+  await verificarConta(owner);
+  return r.data;
+}

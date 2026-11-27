@@ -2114,6 +2114,225 @@ export type Database = {
         }
         Relationships: []
       }
+      personal_plan_activity_entries: {
+        Row: {
+          activity_id: string
+          created_at: string
+          on_day: string
+          owner_id: string
+          plan_id: string
+          revision: number
+        }
+        Insert: {
+          activity_id: string
+          created_at?: string
+          on_day: string
+          owner_id: string
+          plan_id: string
+          revision: number
+        }
+        Update: {
+          activity_id?: string
+          created_at?: string
+          on_day?: string
+          owner_id?: string
+          plan_id?: string
+          revision?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "personal_plan_activity_entries_plan_id_owner_id_revision_fkey"
+            columns: ["plan_id", "owner_id", "revision"]
+            isOneToOne: false
+            referencedRelation: "personal_plan_revisions"
+            referencedColumns: ["plan_id", "owner_id", "revision"]
+          },
+        ]
+      }
+      personal_plan_entries: {
+        Row: {
+          created_at: string
+          owner_id: string
+          period_start: string
+          plan_id: string
+          revision: number
+          series_id: string
+          updated_at: string
+          value: number
+        }
+        Insert: {
+          created_at?: string
+          owner_id: string
+          period_start: string
+          plan_id: string
+          revision: number
+          series_id: string
+          updated_at?: string
+          value: number
+        }
+        Update: {
+          created_at?: string
+          owner_id?: string
+          period_start?: string
+          plan_id?: string
+          revision?: number
+          series_id?: string
+          updated_at?: string
+          value?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "personal_plan_entries_plan_id_owner_id_revision_fkey"
+            columns: ["plan_id", "owner_id", "revision"]
+            isOneToOne: false
+            referencedRelation: "personal_plan_revisions"
+            referencedColumns: ["plan_id", "owner_id", "revision"]
+          },
+          {
+            foreignKeyName: "personal_plan_entries_series_id_plan_id_owner_id_fkey"
+            columns: ["series_id", "plan_id", "owner_id"]
+            isOneToOne: false
+            referencedRelation: "personal_plan_series"
+            referencedColumns: ["id", "plan_id", "owner_id"]
+          },
+        ]
+      }
+      personal_plan_revisions: {
+        Row: {
+          created_at: string
+          document: Json
+          effective_on: string
+          owner_id: string
+          plan_id: string
+          revision: number
+        }
+        Insert: {
+          created_at?: string
+          document: Json
+          effective_on: string
+          owner_id: string
+          plan_id: string
+          revision: number
+        }
+        Update: {
+          created_at?: string
+          document?: Json
+          effective_on?: string
+          owner_id?: string
+          plan_id?: string
+          revision?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "personal_plan_revisions_plan_id_owner_id_fkey"
+            columns: ["plan_id", "owner_id"]
+            isOneToOne: false
+            referencedRelation: "personal_plans"
+            referencedColumns: ["id", "owner_id"]
+          },
+        ]
+      }
+      personal_plan_series: {
+        Row: {
+          direction: string
+          frequency: string
+          high_label: string
+          id: string
+          introduced_revision: number
+          kind: string
+          low_label: string
+          max_value: number | null
+          metric_id: string
+          min_value: number
+          owner_id: string
+          plan_id: string
+          retired_revision: number | null
+          unit: string
+        }
+        Insert: {
+          direction: string
+          frequency: string
+          high_label: string
+          id?: string
+          introduced_revision: number
+          kind: string
+          low_label: string
+          max_value?: number | null
+          metric_id: string
+          min_value: number
+          owner_id: string
+          plan_id: string
+          retired_revision?: number | null
+          unit: string
+        }
+        Update: {
+          direction?: string
+          frequency?: string
+          high_label?: string
+          id?: string
+          introduced_revision?: number
+          kind?: string
+          low_label?: string
+          max_value?: number | null
+          metric_id?: string
+          min_value?: number
+          owner_id?: string
+          plan_id?: string
+          retired_revision?: number | null
+          unit?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "personal_plan_series_plan_id_owner_id_introduced_revision_fkey"
+            columns: ["plan_id", "owner_id", "introduced_revision"]
+            isOneToOne: false
+            referencedRelation: "personal_plan_revisions"
+            referencedColumns: ["plan_id", "owner_id", "revision"]
+          },
+          {
+            foreignKeyName: "personal_plan_series_plan_id_owner_id_retired_revision_fkey"
+            columns: ["plan_id", "owner_id", "retired_revision"]
+            isOneToOne: false
+            referencedRelation: "personal_plan_revisions"
+            referencedColumns: ["plan_id", "owner_id", "revision"]
+          },
+        ]
+      }
+      personal_plans: {
+        Row: {
+          created_at: string
+          current_revision: number
+          id: string
+          owner_id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          current_revision?: number
+          id?: string
+          owner_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          current_revision?: number
+          id?: string
+          owner_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "personal_plans_revision_fk"
+            columns: ["id", "owner_id", "current_revision"]
+            isOneToOne: false
+            referencedRelation: "personal_plan_revisions"
+            referencedColumns: ["plan_id", "owner_id", "revision"]
+          },
+        ]
+      }
       pockets: {
         Row: {
           created_at: string
@@ -4005,6 +4224,17 @@ export type Database = {
       }
       person_public: { Args: { p_uid: string }; Returns: boolean }
       person_ranking: { Args: never; Returns: Json }
+      personal_plan_mutate: {
+        Args: {
+          p_action: string
+          p_expected: number
+          p_owner: string
+          p_payload: Json
+          p_plan: string
+          p_request: string
+        }
+        Returns: Json
+      }
       place_league_group: {
         Args: { p_hid: string; p_ws: string }
         Returns: number

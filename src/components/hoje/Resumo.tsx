@@ -1,10 +1,10 @@
 /* O Resumo do Hoje (Gus, 02/11; no fim por padrão, ou no alto): no lugar da linha do mercado, de "Suas tarefas" e do cartão da casa, um cartão por seção
    com o que espera você ali hoje (o texto em src/dados/regras/resumo-hoje.ts) e o do que pede resposta (abre o sino). Cada cartão
    abre a seção. O "Editar resumo" no pé escolhe quais cartões, a ordem e onde o Resumo fica (por pessoa, regras/atalhos.ts). */
-import { useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { useRouter, type Href } from 'expo-router';
-import { Bell, House, ListChecks, Repeat, ShoppingCart, Wallet, type LucideIcon } from 'lucide-react-native';
+import { useFocusEffect, useRouter, type Href } from 'expo-router';
+import { Bell, CalendarDays, House, ListChecks, Repeat, ShoppingCart, Wallet, type LucideIcon } from 'lucide-react-native';
 
 import { useHojeDoDia } from '@/components/hoje/useHojeDoDia';
 import { Cartao, Cartoes, corDoCartao, Divisoria, Grupo, LinhaChave, ListaOrdenar, Segmentado, useNovoLugar } from '@/components/ui';
@@ -14,6 +14,9 @@ import { useTela } from '@/dados/telas';
 import { useDicas } from '@/dados/dicas';
 import { useCtxCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
+import { useSessao } from '@/dados/sessao';
+import { contarPlanosAtivos } from '@/dados/planosPessoais';
+import { JanelaPlanoPessoal } from '@/components/rotina/JanelaPlanoPessoal';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { useLugarNaLiga } from '@/dados/liga';
 import { faltaEmTarefas, inicioDaSemana, jogoComecou, nomeDaLiga, placar, tarefasQueFaltam } from '@/dados/regras/casa';
@@ -38,6 +41,17 @@ export function ResumoDoHoje({ pedidos, abrirSino, mercado }: { pedidos: number;
   const router = useRouter();
   /* "Suas tarefas" mudou de lugar (Tarefas saiu do menu): a etiqueta até o primeiro toque */
   const novoTarefas = useNovoLugar('dicatarefas');
+  const { sessao } = useSessao();
+  const owner=sessao?.user.id;
+  const [planos,setPlanos]=useState<{owner:string;n:number}|null>(null);
+  const [janela,setJanela]=useState<string|null>(null);
+  const [reler,setReler]=useState(0);
+  useFocusEffect(useCallback(()=>{
+    let vivo=true;
+    if(owner){contarPlanosAtivos(owner).then(n=>{if(vivo){setPlanos({owner,n});}}).catch(()=>{if(vivo){setPlanos(null);}});}
+    return()=>{vivo=false;};
+  },[owner,reler]));
+  const ativos=planos?.owner===owner?(planos?.n??0):0;
   const { marcar: marcarDica } = useDicas();
   const ocultos = dados.perfil.ocultos || [];
   const sozinho = !!dados.casa.sozinho || dados.membros.length < 2;
@@ -100,7 +114,7 @@ export function ResumoDoHoje({ pedidos, abrirSino, mercado }: { pedidos: number;
     casa: sozinho ? '/eu/semana' : '/casa',
   };
   /* os cartões que existem agora, na ordem e com as escolhas da pessoa (Editar do Resumo) */
-  const existem: CartaoDoHoje[] = [...linhas.map(l => l.k), ...(pedidos ? (['responder'] as const) : [])];
+  const existem: CartaoDoHoje[] = [...linhas.map(l => l.k), ...(pedidos ? (['responder'] as const) : []), ...(ativos ? (['planos'] as const) : [])];
   const aVista = aVistaNaSecao(tela.cfg, CARTOES_DO_HOJE, existem);
   const n = aVista.length;
   return (
@@ -124,6 +138,7 @@ export function ResumoDoHoje({ pedidos, abrirSino, mercado }: { pedidos: number;
                   aoTocar={abrirSino}
                 />
               );
+            if(k==='planos'){return <Cartao key={k} nome="Planos pessoais" icone={CalendarDays} cor={corDoCartao(i)} numero={String(ativos)} unidade={ativos===1?'plano ativo':'planos ativos'} detalhe="Acompanhar hoje" largo={largo} aoTocar={()=>setJanela(owner??null)}/>;}
             const l = linhas.find(x => x.k === k)!;
             return (
               <Cartao
@@ -143,6 +158,7 @@ export function ResumoDoHoje({ pedidos, abrirSino, mercado }: { pedidos: number;
           })}
         </Cartoes>
       ) : null}
+      {owner&&janela===owner?<JanelaPlanoPessoal key={owner} aberta aoFechar={()=>{setJanela(null);setReler(n=>n+1);}}/>:null}
     </>
   );
 }
@@ -182,7 +198,7 @@ export function EscolherResumo() {
       {naOrdemDaSecao(tela.cfg, CARTOES_DO_HOJE, todos).map(k => (
         <LinhaChave
           key={k}
-          icone={k === 'responder' ? Bell : ICONE[k]}
+          icone={k === 'responder' ? Bell : k === 'planos' ? CalendarDays : ICONE[k]}
           titulo={nomeDoAtalho(CARTOES_DO_HOJE, k)}
           ligado={ligadoNaSecao(tela.cfg, CARTOES_DO_HOJE, k)}
           aoMudar={v => tela.trocar(chaveDoAtalho(CARTOES_DO_HOJE, k), v, true)}
