@@ -119,7 +119,7 @@ funcionalidades:
     modulo: rotina
     nome: Validar modelo de plano pessoal
     aliases: [importação de planos, modelo JSON, indicadores personalizáveis]
-    descricao: Valida o modelo v1, permite criar e editar planos privados, consultar a revisão efetiva, marcar atividades e registrar indicadores por RPC confirmada; oferece check-in separado com filtros e configuração de exibição no Hoje.
+    descricao: Valida o modelo v1, permite criar e editar planos privados, consultar a revisão efetiva, marcar atividades e registrar indicadores por RPC confirmada; oferece check-in separado com filtros e configuração de exibição no Hoje; inclui calendário de marcações, comparação de períodos por série, instruções recolhíveis e favoritos temporários no check-in.
     arquivos: [src/dados/regras/planosPessoais.ts, src/dados/planosPessoais.ts, src/components/rotina/AcompanharPlanoPessoal.tsx, src/dados/fila.ts]
     simbolos: [src/dados/regras/planosPessoais.ts#lerPlanoPessoal, src/dados/regras/planosPessoais.ts#valorDeMetrica, src/dados/regras/planosPessoais.ts#validarRascunhoPlano, src/dados/regras/planosPessoais.ts#preverEdicaoPlano, src/dados/regras/planosPessoais.ts#preverDiaPlano, src/components/rotina/JanelaPlanoPessoal.tsx#JanelaPlanoPessoal, src/components/rotina/AcompanharPlanoPessoal.tsx#AcompanharPlanoPessoal, src/dados/planosPessoais.ts#listarPlanosPessoais, src/dados/planosPessoais.ts#lerDiaPlano, src/dados/planosPessoais.ts#historicoPlano, src/dados/planosPessoais.ts#lerLinhaPlanos, src/dados/planosPessoais.ts#primeiroRegistroPlano, src/dados/regras/planosPessoais.ts#opcoesRapidasPlano, src/dados/regras/planosPessoais.ts#compararPrimeiroRegistro, src/dados/fila.ts#chamarFuncaoPrivada]
     regras_estado: nao-verificado
