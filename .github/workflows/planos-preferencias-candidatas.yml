@@ -1,0 +1,45 @@
+# Temporário: valida somente o SQL candidato em banco descartável.
+# Não publica, não usa credenciais de produção e não substitui o gate Banco.
+name: Planos - preferências candidatas
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'docs/evolution/planos-preferencias/**'
+      - '.github/workflows/planos-preferencias-candidatas.yml'
+permissions:
+  contents: read
+concurrency:
+  group: preferencias-candidatas-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  candidato:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.58.5
+      - name: Gera migração temporária com CLI e prepara pgTAP
+        run: |
+          set -euo pipefail
+          supabase migration new v184_planos_preferencias
+          arquivo=$(find supabase/migrations -name '*_v184_planos_preferencias.sql' -print)
+          test "$(printf '%s\n' "$arquivo" | wc -l)" -eq 1
+          test -f "$arquivo"
+          cp docs/evolution/planos-preferencias/favoritos.candidato.sql "$arquivo"
+          cp docs/evolution/planos-preferencias/favoritos.pgtap.sql supabase/tests/100_planos_preferencias.test.sql
+          mkdir -p /tmp/candidato
+          cp "$arquivo" /tmp/candidato/
+      - name: Banco descartável
+        run: supabase db start
+      - name: pgTAP (inclui todas as suítes anteriores)
+        run: supabase test db
+      - name: Gerar tipos candidatos
+        run: supabase gen types typescript --local > /tmp/candidato/banco.tipos.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preferencias-candidato
+          path: /tmp/candidato/
+          retention-days: 7
