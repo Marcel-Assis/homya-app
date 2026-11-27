@@ -4389,7 +4389,7 @@ export type Database = {
       person_public: { Args: { p_uid: string }; Returns: boolean }
       person_ranking: { Args: never; Returns: Json }
       personal_plan_claim_reminders: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           owner_id: string
           reminder_kind: string

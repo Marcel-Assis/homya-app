@@ -5,12 +5,12 @@
    tarefa terem o mesmo jeito em todo lugar. */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import { Bell, Check } from 'lucide-react-native';
+import { Bell, Check, ClipboardList } from 'lucide-react-native';
 
-import { Botao, Icone, Texto } from '@/components/ui';
+import { Icone, LinhaItem, Texto } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { duracaoTexto, horaCurta, type NaLinha } from '@/dados/regras/rotina';
-import { quandoFalta, semAHora, type NaLinhaDoHoje, type Proxima, type PlanoNaLinha } from '@/dados/regras/linhaDoTempo';
+import { agruparLinhaHoje, quandoFalta, semAHora, type NaLinhaDoHoje, type Proxima, type PlanoNaLinha } from '@/dados/regras/linhaDoTempo';
 import { enviarOperacaoPlano, operacaoPlano, type OperacaoPlano } from '@/dados/planosPessoais';
 import type { ItemHoje } from '@/dados/regras/hoje';
 
@@ -26,7 +26,13 @@ export function CapaProxima({
   aoAbrir,
   avisoNaHora,
   vazio,
+  plano,
+  progressoPlano,
+  aoPlano,
 }: {
+  plano?: PlanoNaLinha | null;
+  progressoPlano?: { feitas:number; total:number };
+  aoPlano?: (p:PlanoNaLinha)=>void;
   p: Proxima | null;
   agora: number;
   feitas: number;
@@ -37,13 +43,13 @@ export function CapaProxima({
   avisoNaHora: boolean;
   vazio: ReactNode;
 }) {
-  const i = p?.i;
+  const i = plano ? undefined : p?.i;
   const quando = i ? (p!.s != null ? `${horaCurta(p!.s)} · ${quandoFalta(p!.s, agora)}` : i.estado === 'atrasado' ? (i.detalhe[0] ?? 'venceu') : 'sem hora, quando der') : '';
   return (
     <View className="mb-6 rounded-[24px] border border-border bg-capa p-5">
       <View className="flex-row items-center justify-between gap-3">
         <Texto estilo="rotulo" tom="suave">
-          {i ? (p!.s != null && quandoFalta(p!.s, agora) === 'agora' ? 'Agora' : 'Próxima') : 'Seu dia'}
+          {plano ? 'Próxima atividade' : i ? (p!.s != null && quandoFalta(p!.s, agora) === 'agora' ? 'Agora' : 'Próxima') : 'Seu dia'}
         </Texto>
         {total ? (
           <Texto estilo="detalhe" tom="suave">
@@ -51,7 +57,13 @@ export function CapaProxima({
           </Texto>
         ) : null}
       </View>
-      {i ? (
+      {plano ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={`Abrir ${plano.titulo}`} onPress={()=>aoPlano?.(plano)} className="mt-2 min-h-toque active:opacity-70">
+          <Texto estilo="titulo" className="font-semi">{plano.titulo}</Texto>
+          <Texto estilo="detalhe" tom="suave">Plano pessoal · {plano.hora || 'A qualquer hora'}</Texto>
+          <Texto estilo="detalhe" className="mt-2 text-primary">Abrir atividade</Texto>
+        </Pressable>
+      ) : i ? (
         <>
           <Pressable accessibilityRole="button" accessibilityLabel={`Abrir ${i.titulo}`} onPress={() => aoAbrir(i)} className="mt-2 active:opacity-70">
             <Texto estilo="titulo" className="font-semi" numberOfLines={2}>
@@ -87,6 +99,7 @@ export function CapaProxima({
       ) : (
         vazio
       )}
+      {progressoPlano?.total ? <Texto estilo="detalhe" tom="suave" className="mt-3">Plano pessoal · {progressoPlano.feitas} de {progressoPlano.total} atividades marcadas</Texto> : null}
       {total ? (
         <View className="mt-4 h-1.5 overflow-hidden rounded-full bg-muted" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <View className="h-1.5 rounded-full bg-primary" style={{ width: `${Math.round((feitas / total) * 100)}%` }} />
@@ -100,7 +113,7 @@ export function CapaProxima({
 const rotuloDoBloco = (b: NaLinha) => (b.papel === 'turno' ? `${horaCurta(b.s)} às ${horaCurta(b.e)}` : b.dur ? `${horaCurta(b.s)} · ${duracaoTexto(b.dur)}` : horaCurta(b.s));
 
 /* Marcação direta só de atividades 'done'; RPC privada e retentativa idempotente. */
-export function AcaoPlanoNaLinha({owner,p}:{owner:string;p:PlanoNaLinha}) {
+export function AcaoPlanoNaLinha({owner,p,aoAbrir,detalhe}:{owner?:string;p:PlanoNaLinha;aoAbrir:()=>void;detalhe:string[]}) {
   const [ocupado,setOcupado]=useState(false);
   const [pendente,setPendente]=useState<OperacaoPlano|null>(null);
   const [erro,setErro]=useState('');
@@ -110,7 +123,7 @@ export function AcaoPlanoNaLinha({owner,p}:{owner:string;p:PlanoNaLinha}) {
   useEffect(()=>{if(confirmado===p.feito){setConfirmado(null);}},[confirmado,p.feito]);
   const feito=confirmado??p.feito;
   const agir=async()=>{
-    if(trava.current||!p.activityId||p.revision===undefined||!p.day){return;}
+    if(trava.current||!owner||!p.marcavel||!p.activityId||p.revision===undefined||!p.day){return;}
     trava.current=true;setOcupado(true);setErro('');
     const op=pendente??operacaoPlano(owner,p.planId,'activity',p.revision,{activity:p.activityId,day:p.day,done:!feito});
     try{const r=await enviarOperacaoPlano(op);if(!vivo.current){return;}
@@ -120,7 +133,9 @@ export function AcaoPlanoNaLinha({owner,p}:{owner:string;p:PlanoNaLinha}) {
       setConfirmado((op.p_payload as {done:boolean}).done);
     }finally{trava.current=false;if(vivo.current){setOcupado(false);}}
   };
-  return <View className="gap-1"><Botao pequeno tipo="contorno" titulo={pendente?'Repetir registro':feito?'Feito · desmarcar':'Marcar feito'} enviando={ocupado} onPress={()=>void agir()}/>{erro?<Texto estilo="detalhe" tom="atencao" accessibilityLiveRegion="polite">{erro}</Texto>:null}</View>;
+  const podeMarcar=!!(owner&&p.marcavel&&p.activityId&&p.revision!==undefined&&p.day);
+  const tocar=podeMarcar&&!ocupado?()=>void agir():undefined;
+  return <View><LinhaItem titulo={p.titulo} detalhe={detalhe} feito={feito} riscado confirmarAntes icone={podeMarcar?undefined:ClipboardList} aoConcluir={tocar} aoDesmarcar={tocar} rotuloConcluir={pendente?`Repetir registro: ${p.titulo}`:feito?`Desmarcar ${p.titulo}`:`Concluir ${p.titulo}`} aoTocar={aoAbrir} rotuloTocar={`Abrir atividade do plano: ${p.titulo}`}/>{ocupado||erro?<Texto className="pb-2 pl-16 pr-4" estilo="detalhe" tom={erro?'atencao':'suave'} accessibilityLiveRegion="polite">{ocupado?'Registrando…':pendente?`${erro} · Toque no círculo para repetir.`:erro}</Texto>:null}</View>;
 }
 
 /* a linha do tempo do dia (Gus 16/11, forma B): o fio fino com os pontos à esquerda e, em cada coisa, a hora como rótulo logo acima
@@ -136,6 +151,7 @@ export function LinhaDoTempoDoHoje({
   agora,
   noAgora,
   doAgora,
+  aoPosicionarAgora,
 }: {
   L: NaLinhaDoHoje[];
   linha: (i: ItemHoje) => ReactNode;
@@ -145,11 +161,16 @@ export function LinhaDoTempoDoHoje({
   agora: number;
   noAgora?: ReactNode;
   doAgora?: string;
+  aoPosicionarAgora?: (y:number)=>void;
 }) {
+  const grupos=agruparLinhaHoje(L);
+  const inicio=useRef(0);
+  const posAgora=useRef(0);
   return (
-    <View className="mb-6">
-      {L.map((x, k) => {
-        const ultimo = k === L.length - 1;
+    <View className="mb-6" onLayout={e=>{inicio.current=e.nativeEvent.layout.y;aoPosicionarAgora?.(inicio.current+posAgora.current);}}>
+      {grupos.map((grupo, k) => {
+        const x=grupo[0];
+        const ultimo = k === grupos.length - 1;
         /* o fio: o pedaço de cima (some no primeiro), o ponto e o pedaço de baixo (some no último) */
         const fio = (ponto: ReactNode, alto = 'h-[7px]') => (
           <View className="w-3.5 items-center">
@@ -160,7 +181,7 @@ export function LinhaDoTempoDoHoje({
         );
         if (x.k === 'agora')
           return (
-            <View key="agora">
+            <View key="agora" onLayout={e=>{posAgora.current=e.nativeEvent.layout.y;aoPosicionarAgora?.(inicio.current+posAgora.current);}}>
               <View className="flex-row gap-3" accessibilityLabel={`Agora, ${horaCurta(x.s)}`}>
                 {fio(
                   <View className="h-[18px] w-[18px] items-center justify-center rounded-full bg-secondary">
@@ -196,31 +217,21 @@ export function LinhaDoTempoDoHoje({
             className={cn('h-3 w-3 rounded-full', x.k === 'item' ? 'border-2 border-primary bg-background' : forte ? 'bg-muted-foreground' : 'border-2 border-input bg-background')}
           />
         );
-        if (x.k === 'item')
+        if (x.k === 'item' || x.k === 'plano')
           return (
-            <View key={x.i.id} className="flex-row gap-3">
+            <View key={`hora-${x.s}`} className="flex-row gap-3">
               {fio(ponto)}
-              <View className="mb-4 flex-1">
-                <Texto estilo="detalhe" tom="suave" className="mb-2">
-                  <Texto estilo="detalhe" className="font-semi">
-                    {horaCurta(x.s)}
-                  </Texto>
+              <View className="mb-3 flex-1">
+                <Texto estilo="detalhe" tom="suave" className="mb-1">
+                  <Texto estilo="detalhe" className="font-semi">{horaCurta(x.s)}</Texto>
                   {x.s > agora ? ` · ${quandoFalta(x.s, agora)}` : ''}
                 </Texto>
-                <View className="overflow-hidden rounded-[20px] bg-card">{linha(semAHora(x.i))}</View>
+                <View className="overflow-hidden rounded-[20px] bg-card">
+                  {grupo.map(g=>g.k==='item'?<View key={g.i.id}>{linha(semAHora(g.i))}</View>:g.k==='plano'?<AcaoPlanoNaLinha key={`${ownerPlano}:${g.p.id}:${g.p.day}`} owner={ownerPlano} p={g.p} detalhe={['Plano pessoal',g.p.opcional?'Opcional':g.p.marcavel?'':'Abrir detalhes']} aoAbrir={()=>aoPlano?.(g.p)}/>:null)}
+                </View>
               </View>
             </View>
           );
-        if (x.k === 'plano') {
-          return <View key={'plano-'+x.p.id} className="flex-row gap-3">
-            {fio(ponto)}
-            <View className="mb-4 flex-1 gap-1"><Pressable accessibilityRole="button" accessibilityLabel={x.p.titulo+', plano pessoal. Abrir atividade'} onPress={()=>aoPlano?.(x.p)} className="min-h-toque active:opacity-70">
-              <Texto estilo="detalhe" tom="suave">{horaCurta(x.s)} · Plano pessoal{x.p.feito?' · Feito':x.p.opcional?' · Opcional':''}</Texto>
-              <Texto className={cn('mt-1',x.p.feito&&'line-through')}>{x.p.titulo}</Texto>
-            </Pressable>
-            {ownerPlano&&x.p.marcavel?<AcaoPlanoNaLinha key={ownerPlano+':'+x.p.id+':'+x.p.day} owner={ownerPlano} p={x.p}/>:null}</View>
-          </View>;
-        }
         return (
           <View key={`b-${x.b.id}`} className="flex-row gap-3">
             {fio(ponto)}

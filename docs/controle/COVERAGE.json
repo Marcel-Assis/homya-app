@@ -1361,6 +1361,11 @@
     "rotina.validarplano"
    ]
   },
+  "personal_plan_day_overrides": {
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
   "personal_plan_entries": {
    "funcionalidades": [
     "rotina.validarplano"
@@ -1375,6 +1380,13 @@
    "funcionalidades": [
     "rotina.validarplano"
    ]
+  },
+  "personal_plan_reminder_settings": {
+   "usadoPor": [
+    "src/dados/planosPessoais.ts#exportarPlanosPessoais",
+    "src/dados/planosPessoais.ts#lerLembretesPlano"
+   ],
+   "soPeloModulo": true
   },
   "personal_plan_revisions": {
    "funcionalidades": [
@@ -2139,6 +2151,14 @@
   "person_ranking": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
+  "personal_plan_claim_reminders": {
+   "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "personal_plan_day_override": {
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
   "personal_plan_habit_link": {
    "funcionalidades": [
     "rotina.validarplano"
@@ -2155,6 +2175,11 @@
    ]
   },
   "personal_plan_set_favorites": {
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
+  "personal_plan_set_reminders": {
    "funcionalidades": [
     "rotina.validarplano"
    ]
@@ -5577,16 +5602,16 @@
    "semClassificacao": 0
   },
   "tabelas": {
-   "total": 82,
-   "ligados": 40,
+   "total": 84,
+   "ligados": 41,
    "justificados": 32,
-   "soPeloModulo": 10,
+   "soPeloModulo": 11,
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
-   "total": 167,
-   "ligados": 42,
-   "justificados": 103,
+   "total": 170,
+   "ligados": 44,
+   "justificados": 104,
    "soPeloModulo": 22,
    "semClassificacao": 0
   },

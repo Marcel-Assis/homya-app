@@ -8,7 +8,7 @@ import type { Conclusao, ItemHoje, Tarefa } from './hoje';
 import { minDe, type NaLinha } from './rotina';
 
 /* Atividade de plano é uma indicação privada, não uma tarefa nem fonte de pontos.
-   Nunca entra no resumo de conclusão, no widget ou na capa Próxima. */
+   Não entra no widget, nos pontos ou no resumo de tarefas; a capa do Hoje pode sugerir o plano separadamente. */
 export type PlanoNaLinha = { id: string; planId: string; titulo: string; hora: string; feito: boolean; opcional: boolean; activityId?:string; revision?:number; day?:string; marcavel?:boolean };
 export type NaLinhaDoHoje = { k: 'plano'; s: number; p: PlanoNaLinha } | { k: 'item'; s: number; i: ItemHoje } | { k: 'bloco'; s: number; b: NaLinha } | { k: 'agora'; s: number };
 
@@ -26,7 +26,7 @@ export function linhaDoHoje(itens: ItemHoje[], blocos: NaLinha[], agora: number,
     ...blocos.filter(b => b.papel !== 'antes').map(b => ({ k: 'bloco' as const, s: b.s, b })),
     ...itens.filter(temHora).map(i => ({ k: 'item' as const, s: minDe(i.hora)!, i })),
     ...planos.filter(p => minDe(p.hora) != null).map(p => ({ k: 'plano' as const, s: minDe(p.hora)!, p })),
-  ].sort((a, b) => a.s - b.s || (a.k === 'bloco' ? -1 : 1));
+  ].sort((a, b) => a.s - b.s || Number(b.k === 'bloco') - Number(a.k === 'bloco'));
   if (!L.length) return L;
   /* o agora entra antes da primeira coisa que ainda não começou; com tudo no passado, no fim */
   const k = L.findIndex(x => x.s > agora);
@@ -45,9 +45,9 @@ export function proximaDoDia(itens: ItemHoje[], blocos: NaLinha[], agora: number
   const comHora = itens.filter(i => temHora(i) && sefaz(i)).sort((a, b) => minDe(a.hora)! - minDe(b.hora)!);
   const lembretes = itens.filter(i => temHora(i) && !sefaz(i));
   const ja = comHora.find(i => minDe(i.hora)! >= agora - 30);
-  const i = ja ?? itens.find(x => x.estado === 'atrasado' && sefaz(x)) ?? itens.find(x => !temHora(x) && sefaz(x)) ?? null;
+  const i = ja ?? itens.find(x => x.estado === 'atrasado' && sefaz(x)) ?? comHora.find(x => minDe(x.hora)! < agora - 30) ?? itens.find(x => !temHora(x) && sefaz(x)) ?? null;
   if (!i) return null;
-  const s = ja ? minDe(ja.hora)! : null;
+  const s = temHora(i) ? minDe(i.hora)! : null;
   const desde = s ?? agora;
   const seguintes = [
     ...comHora.filter(x => x !== i).map(x => ({ t: x.titulo, s: minDe(x.hora)! })),
@@ -84,4 +84,30 @@ export function feitosDoHoje(feitas: Conclusao[], tarefas: Pick<Tarefa, 'id' | '
   });
   const dosHabitos: ItemHoje[] = habitos.map(g => ({ tipo: 'feito', id: `feito:habito:${g.id}`, titulo: g.title, detalhe: ['feito hoje'], estado: 'normal', hora: null, g: g as Habito }));
   return [...daTarefa, ...dosHabitos];
+}
+
+/* O plano tem progresso próprio: opcionais e registros não são obrigações binárias. */
+export function progressoPlanoHoje(planos: PlanoNaLinha[]) {
+  const xs = planos.filter(p => p.marcavel && !p.opcional);
+  return { feitas: xs.filter(p => p.feito).length, total: xs.length };
+}
+
+/* Sugestão contextual: prioriza a atividade obrigatória próxima, sem esconder tarefas vencidas. */
+export function proximoPlanoHoje(planos: PlanoNaLinha[], normal: Proxima | null, agora: number) {
+  const xs = planos.filter(p => p.marcavel && !p.opcional && !p.feito);
+  const comHora = xs.filter(p => minDe(p.hora) != null).sort((a,b) => minDe(a.hora)! - minDe(b.hora)!);
+  const p = comHora.find(p => minDe(p.hora)! >= agora - 30);
+  if (p && (!normal || normal.s === null && normal.i.estado !== 'atrasado' || normal.s !== null && minDe(p.hora)! < normal.s)) return p;
+  return normal ? null : comHora[0] ?? xs[0] ?? null;
+}
+
+/* Grupos cronológicos: preserva o Agora e os blocos da rotina como âncoras. */
+export function agruparLinhaHoje(linhas: NaLinhaDoHoje[]) {
+  const grupos: NaLinhaDoHoje[][] = [];
+  for (const x of linhas) {
+    const ultimo = grupos.at(-1);
+    if ((x.k === 'item' || x.k === 'plano') && ultimo?.every(y => (y.k === 'item' || y.k === 'plano') && y.s === x.s)) ultimo.push(x);
+    else grupos.push([x]);
+  }
+  return grupos;
 }

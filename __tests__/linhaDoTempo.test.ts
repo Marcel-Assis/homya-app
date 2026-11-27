@@ -1,5 +1,5 @@
 /* A linha do tempo do Hoje (Gus 16/11): a ordem, o agora no meio, a próxima coisa do dia e o rótulo de quanto falta */
-import { feitosDoHoje, linhaDoHoje, proximaDoDia, quandoFalta, semAHora, temHora } from '@/dados/regras/linhaDoTempo';
+import { agruparLinhaHoje, feitosDoHoje, linhaDoHoje, progressoPlanoHoje, proximoPlanoHoje, proximaDoDia, quandoFalta, semAHora, temHora, type PlanoNaLinha } from '@/dados/regras/linhaDoTempo';
 import type { ItemHoje } from '@/dados/regras/hoje';
 import type { NaLinha } from '@/dados/regras/rotina';
 
@@ -74,5 +74,25 @@ describe('linha do tempo do Hoje', () => {
     ]);
     const L = linhaDoHoje([tarefa('b', '15:00'), ...F], [], 10 * 60);
     expect(L.map(x => (x.k === 'item' ? x.i.titulo : x.k))).toEqual(['Floratil', 'agora', 'b']);
+  });
+});
+
+describe('experiência integrada do Hoje', () => {
+  const plano = (id:string,hora:string,extra:Partial<PlanoNaLinha>={}):PlanoNaLinha => ({id,planId:'p',titulo:id,hora,feito:false,opcional:false,marcavel:true,...extra});
+  it('não perde uma atividade com horário passado quando não há próximas',()=>{
+    expect(proximaDoDia([tarefa('passou','08:00')],[],720)?.s).toBe(480);
+  });
+  it('separa progresso obrigatório de opcionais e registros',()=>{
+    expect(progressoPlanoHoje([plano('a','08:00',{feito:true}),plano('b',''),plano('c','',{opcional:true}),plano('d','',{marcavel:false})])).toEqual({feitas:1,total:2});
+  });
+  it('sugere o plano próximo, mas não substitui uma pendência vencida sem horário',()=>{
+    const p=plano('a','10:15');
+    expect(proximoPlanoHoje([p],proximaDoDia([tarefa('b','11:00')],[],600),600)?.id).toBe('a');
+    expect(proximoPlanoHoje([p],proximaDoDia([tarefa('b',null,{estado:'atrasado'})],[],600),600)).toBeNull();
+    expect(proximoPlanoHoje([plano('opt','',{opcional:true}),plano('feito','',{feito:true})],null,600)).toBeNull();
+  });
+  it('agrupa tarefas e planos no mesmo horário sem juntar o bloco e o Agora',()=>{
+    const grupos=agruparLinhaHoje(linhaDoHoje([tarefa('t','08:00')],[bloco('b',480)],420,[plano('p','08:00')]));
+    expect(grupos.map(g=>g.map(x=>x.k))).toEqual([['agora'],['bloco'],['item','plano']]);
   });
 });
