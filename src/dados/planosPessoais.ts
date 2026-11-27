@@ -126,3 +126,13 @@ export async function lerLinhaPlanos(owner:string,dia:string,fuso:string):Promis
   await verificarConta(owner);
   return linhas.sort((a,b)=>a.hora.localeCompare(b.hora)||a.id.localeCompare(b.id));
 }
+
+/* Primeira observação disponível da mesma série; não é baseline clínico
+   retrospectivo e não atravessa revisões que mudaram a escala. */
+export async function primeiroRegistroPlano(owner:string,plano:string,serie:string) {
+  await verificarConta(owner);
+  const r=await supabase.from('personal_plan_entries').select('period_start,value').eq('owner_id',owner).eq('plan_id',plano).eq('series_id',serie).order('period_start').limit(1).maybeSingle();
+  if(r.error){throw mensagem();}
+  await verificarConta(owner);
+  return r.data;
+}

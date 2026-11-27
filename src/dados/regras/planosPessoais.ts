@@ -281,3 +281,13 @@ export function resumoDoIndicador(entradas: { period_start: string; value: numbe
   return { n, media: n ? xs.reduce((s,e) => s+e.value,0)/n : null, ultimo: xs.at(-1)?.value ?? null,
     minimo: n ? Math.min(...xs.map(e => e.value)) : null, maximo: n ? Math.max(...xs.map(e => e.value)) : null };
 }
+
+/* Atalhos de preenchimento só para escalas inteiras curtas; tocar não salva. */
+export function opcoesRapidasPlano(m:PlanoPessoalV1['metrics'][number]):number[] {
+  if(m.kind!=='rating'||m.max===null||!Number.isInteger(m.min)||!Number.isInteger(m.max)||m.max-m.min>10){return [];}
+  return Array.from({length:m.max-m.min+1},(_,i)=>m.min+i);
+}
+export function compararPrimeiroRegistro(primeiro:{period_start:string;value:number}|null, ultimo:{period_start:string;value:number}|null) {
+  if(!primeiro||!ultimo||ultimo.period_start<=primeiro.period_start||!Number.isFinite(primeiro.value)||!Number.isFinite(ultimo.value)){return null;}
+  return ultimo.value-primeiro.value;
+}

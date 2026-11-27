@@ -1,10 +1,10 @@
-/* Editor de rascunho v1. Não grava, não agenda, não libera atividade condicionada.
-   Só exporta por ação explícita da pessoa; descartar fecha e limpa o rascunho. */
+/* Editor v1. Importação validada, gravação privada confirmada. Não agenda
+   notificações nem libera atividades condicionadas automaticamente. */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Botao, Campo, Fichas, Grupo, Janela, LinhaChave, Texto } from '@/components/ui';
-import { ErroPlano, lerPlanoPessoal, validarRascunhoPlano, preverDiaPlano, type PlanoPessoalV1 } from '@/dados/regras/planosPessoais';
+import { ErroPlano, LIMITE_PLANO_BYTES, lerPlanoPessoal, validarRascunhoPlano, preverDiaPlano, type PlanoPessoalV1 } from '@/dados/regras/planosPessoais';
 import { novoIdLocal } from '@/dados/regras/rotina';
 import { novoId } from '@/dados/fila';
 import { useSessao } from '@/dados/sessao';
@@ -82,7 +82,9 @@ function Referencias({ a, editar }: { a: Atividade; editar: (p: Partial<Atividad
 }
 function CamposAtividade({ a, plano, editar }: { a: Atividade; plano: Plano; editar: (p: Partial<Atividade>) => void }) {
   return <>
-    <Campo rotulo="Horário (HH:mm)" dica="Em branco = sem horário fixo" value={a.time ?? ''} onChangeText={v => editar({ time: v || null })} />
+    <Opcoes rotulo="Horário" valor={a.time===null?'livre':'fixo'} opcoes={[[ 'fixo','Hora fixa'],['livre','A qualquer hora']]} aoMudar={v=>editar({time:v==='livre'?null:a.time??'08:00'})}/>
+    {a.time!==null?<Campo rotulo="Horário (HH:mm)" value={a.time} onChangeText={time=>editar({time})}/>:<Texto estilo="detalhe" tom="suave">A atividade fica no plano, sem horário nem atraso.</Texto>}
+    <Botao titulo="Somente no primeiro dia do intervalo" tipo="contorno" pequeno onPress={()=>editar({toDay:a.fromDay})}/>
     <Numero rotulo="Duração (minutos)" valor={a.durationMinutes} opcional aoMudar={durationMinutes => editar({ durationMinutes })} />
     <Texto estilo="detalhe" tom="suave">Tipos de dia (nenhum selecionado = todos)</Texto>
     <Fichas rotulo="Tipos de dia" opcoes={plano.dayTypes.map(t => [t.id, t.name])} valores={a.dayTypeIds} aoTocar={id => editar({ dayTypeIds: a.dayTypeIds.includes(id) ? a.dayTypeIds.filter(x => x !== id) : [...a.dayTypeIds, id] })} />
@@ -222,6 +224,21 @@ function Entrada({owner,planoInicial}: {owner:string;planoInicial?:string}) {
   const [erro,setErro]=useState<string|null>(null);
   const [carregando,setCarregando]=useState(true);
   const [versao,setVersao]=useState(0);
+  const vivo=useRef(true);
+  const seletor=useRef<HTMLInputElement|null>(null);
+  useEffect(()=>{vivo.current=true;return()=>{vivo.current=false;seletor.current?.remove();seletor.current=null;};},[]);
+  const revisar=(texto:string)=>{try{setPlano(lerPlanoPessoal(texto).plan);setJson('');setErro(null);}catch(e){setErro(e instanceof ErroPlano?e.message:'Arquivo inválido');}};
+  const colar=async()=>{try{const t=await Clipboard.getStringAsync();if(vivo.current){revisar(t);}}catch{if(vivo.current){setErro('Não foi possível ler a área de transferência. Cole o JSON no campo abaixo.');}}};
+  const escolherArquivo=()=>{
+    if(Platform.OS!=='web'){return;}
+    seletor.current?.remove();
+    const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.hidden=true;document.body.appendChild(input);seletor.current=input;
+    input.onchange=async()=>{const arq=input.files?.[0];input.remove();if(seletor.current===input){seletor.current=null;}if(!arq||!vivo.current){return;}
+      if(arq.size>LIMITE_PLANO_BYTES){setErro('O arquivo excede 256 KiB.');return;}
+      try{const t=await arq.text();if(vivo.current){revisar(t);}}catch{if(vivo.current){setErro('Não foi possível ler o arquivo.');}}
+    };
+    input.click();
+  };
   useEffect(()=>{let vivo=true;listarPlanosPessoais(owner).then(xs=>{if(vivo){setPlanos(xs);if(versao===0&&planoInicial){setAberto(xs.find(p=>p.id===planoInicial)??null);}setErro(null);setCarregando(false);}}).catch(()=>{if(vivo){setErro('Não foi possível carregar os planos. Confira a conexão.');setCarregando(false);}});return()=>{vivo=false;};},[owner,versao,planoInicial]);
   const voltar=()=>{setPlano(null);setAlvo(null);setAberto(null);setCarregando(true);setVersao(n=>n+1);};
   if(plano)return <EditorRascunho inicial={plano} owner={owner} alvo={alvo??undefined} aoSalvar={voltar}/>;
@@ -232,8 +249,11 @@ function Entrada({owner,planoInicial}: {owner:string;planoInicial?:string}) {
     {carregando?<Texto tom="suave">Carregando…</Texto>:planos.length?planos.map(p=><Botao key={p.id} titulo={p.nome+' · '+(p.status==='active'?'Ativo':p.status==='paused'?'Pausado':p.status==='archived'?'Arquivado':'Rascunho')} tipo="contorno" onPress={()=>setAberto(p)}/>):<Texto tom="suave">Nenhum plano carregado.</Texto>}
     {erro?<Texto tom="atrasado">{erro}</Texto>:null}
     <Botao titulo="Atualizar lista" tipo="texto" onPress={()=>{setCarregando(true);setVersao(n=>n+1);}}/>
+    {Platform.OS==='web'?<Botao titulo="Selecionar arquivo JSON" tipo="contorno" onPress={escolherArquivo}/>:null}
+    <Botao titulo="Colar modelo da área de transferência" tipo="contorno" onPress={()=>void colar()}/>
+    <Texto estilo="detalhe" tom="suave">O arquivo é lido neste aparelho. Revise o conteúdo e confirme as datas antes de salvar. No aplicativo, use a opção de colar.</Texto>
     <Campo rotulo="Conteúdo JSON" multiline className="rounded-2xl min-h-[180px]" value={json} onChangeText={v=>{setJson(v);setErro(null);}} autoCapitalize="none" autoCorrect={false}/>
-    <Botao titulo="Revisar modelo" disabled={!json.trim()} onPress={()=>{try{setPlano(lerPlanoPessoal(json).plan);setJson('');}catch(e){setErro(e instanceof ErroPlano?e.message:'Arquivo inválido');}}}/>
+    <Botao titulo="Revisar modelo" disabled={!json.trim()} onPress={()=>revisar(json)}/>
     <Botao titulo="Criar do zero" tipo="contorno" onPress={()=>{setPlano(novoPlano());setJson('');}}/>
   </View>;
 }

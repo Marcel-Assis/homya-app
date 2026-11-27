@@ -1,5 +1,5 @@
 import { linhaDoHoje } from '../src/dados/regras/linhaDoTempo';
-import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoDoIndicador, resumoDoIndicador } from '../src/dados/regras/planosPessoais';
+import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoDoIndicador, resumoDoIndicador, opcoesRapidasPlano, compararPrimeiroRegistro } from '../src/dados/regras/planosPessoais';
 
 function exemplo() {
   return {
@@ -227,5 +227,22 @@ describe('planos na linha do tempo privada',()=>{
     expect(linhaDoHoje(itens,[],660,[p]).map(x=>x.k)).toEqual(['plano','agora']);
     expect(linhaDoHoje(itens,[],540,[{...p,hora:'inválida'}])).toEqual([]);
     expect(itens).toEqual([]);
+  });
+});
+
+describe('registro rápido e referência inicial',()=>{
+  it('oferece somente escalas inteiras curtas e inclui zero',()=>{
+    const m=ler(exemplo()).plan.metrics[0];
+    expect(opcoesRapidasPlano(m)).toEqual([0,1,2,3,4,5,6,7,8,9,10]);
+    expect(opcoesRapidasPlano({...m,max:100})).toEqual([]);
+    expect(opcoesRapidasPlano({...m,min:0.5})).toEqual([]);
+    expect(opcoesRapidasPlano({...m,kind:'quantity'})).toEqual([]);
+  });
+  it('compara somente observações com datas distintas e preserva zero',()=>{
+    const a={period_start:'2026-11-26',value:10}, b={period_start:'2026-11-27',value:0};
+    expect(compararPrimeiroRegistro(a,b)).toBe(-10);
+    expect(compararPrimeiroRegistro(null,b)).toBeNull();
+    expect(compararPrimeiroRegistro(a,a)).toBeNull();
+    expect(compararPrimeiroRegistro(b,a)).toBeNull();
   });
 });

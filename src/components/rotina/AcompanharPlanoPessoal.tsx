@@ -5,8 +5,8 @@ import { Platform, Share, View } from 'react-native';
 import { Botao, Campo, Fichas, Texto } from '@/components/ui';
 import { PrecoNoTempo } from '@/components/ui/Graficos';
 import { supabase } from '@/dados/supabase';
-import { exportarPlanosPessoais, lerUltimaRevisao, lerDiaPlano, lerSeriesPlano, historicoPlano, operacaoPlano, enviarOperacaoPlano, type PlanoSalvo, type RevisaoPlano, type DiaSalvo, type SeriePlano, type OperacaoPlano } from '@/dados/planosPessoais';
-import { diaDoPlano, periodoDoIndicador, preverDiaPlano, resumoDoIndicador, valorDeMetrica, deslocarDiaPlano, type PlanoPessoalV1 } from '@/dados/regras/planosPessoais';
+import { exportarPlanosPessoais, lerUltimaRevisao, lerDiaPlano, lerSeriesPlano, historicoPlano, primeiroRegistroPlano, operacaoPlano, enviarOperacaoPlano, type PlanoSalvo, type RevisaoPlano, type DiaSalvo, type SeriePlano, type OperacaoPlano } from '@/dados/planosPessoais';
+import { diaDoPlano, periodoDoIndicador, preverDiaPlano, resumoDoIndicador, valorDeMetrica, deslocarDiaPlano, opcoesRapidasPlano, compararPrimeiroRegistro, type PlanoPessoalV1 } from '@/dados/regras/planosPessoais';
 import type { Json } from '@/dados/banco.tipos';
 
 function Valor({metrica,serie,valor,ocupado,aoSalvar,aoLimpar}:{
@@ -14,6 +14,7 @@ function Valor({metrica,serie,valor,ocupado,aoSalvar,aoLimpar}:{
 }) {
   const [v,setV]=useState(valor===null?'':String(valor));
   const [erro,setErro]=useState('');
+  const rapidas=opcoesRapidasPlano(metrica);
   const salvar=()=>{try{
     if(!v.trim()){throw Error();}
     const n=valorDeMetrica(metrica,Number(v.replace(',','.')));
@@ -23,6 +24,7 @@ function Valor({metrica,serie,valor,ocupado,aoSalvar,aoLimpar}:{
   return <View className="gap-2 p-3 rounded-2xl border border-border bg-card">
     <Texto estilo="botao">{metrica.name}</Texto>
     <Texto estilo="detalhe" tom="suave">{serie.frequency==='weekly'?'Semanal':'Diário'} · {valor===null?'Sem registro':String(valor)+' '+serie.unit}</Texto>
+    {rapidas.length?<Fichas rotulo={'Escolher valor de '+metrica.name} valor={v} opcoes={rapidas.map(n=>[String(n),String(n)])} aoTocar={n=>{if(!ocupado){setV(n);setErro('');}}}/>:null}
     <Campo rotulo={metrica.unit+' · '+metrica.min+(metrica.max===null?' ou mais':' a '+metrica.max)} keyboardType="decimal-pad" value={v} onChangeText={setV} erro={erro} editable={!ocupado} dica={metrica.kind==='rating'?metrica.lowLabel+' — '+metrica.highLabel:undefined}/>
     <View className="flex-row flex-wrap gap-2"><Botao titulo="Registrar" pequeno disabled={ocupado} onPress={salvar}/>{valor!==null?<Botao titulo="Apagar registro" pequeno tipo="texto" disabled={ocupado} onPress={aoLimpar}/>:null}</View>
   </View>;
@@ -33,15 +35,20 @@ function Historico({owner,plano,dia}:{owner:string;plano:string;dia:string}) {
   const [dias,setDias]=useState(30);
   const [entradas,setEntradas]=useState<{period_start:string;value:number}[]>([]);
   const [estado,setEstado]=useState('Carregando indicadores…');
+  const [primeiro,setPrimeiro]=useState<{period_start:string;value:number}|null>(null);
   useEffect(()=>{let vivo=true;lerSeriesPlano(owner,plano).then(xs=>{if(vivo){setSeries(xs);setSerie(xs[0]?.id??'');setEstado(xs.length?'':'Sem indicadores.');}}).catch(()=>{if(vivo){setEstado('Não foi possível carregar.');}});return()=>{vivo=false;};},[owner,plano]);
-  useEffect(()=>{let vivo=true;if(!serie){return;}historicoPlano(owner,plano,serie,dia,dias).then(xs=>{if(vivo){setEntradas(xs);setEstado('');}}).catch(()=>{if(vivo){setEstado('Não foi possível carregar.');}});return()=>{vivo=false;};},[owner,plano,serie,dia,dias]);
+  useEffect(()=>{let vivo=true;if(!serie){return;}Promise.all([historicoPlano(owner,plano,serie,dia,dias),primeiroRegistroPlano(owner,plano,serie)]).then(([xs,p])=>{if(vivo){setEntradas(xs);setPrimeiro(p);setEstado('');}}).catch(()=>{if(vivo){setEstado('Não foi possível carregar.');}});return()=>{vivo=false;};},[owner,plano,serie,dia,dias]);
   const s=series.find(x=>x.id===serie),r=resumoDoIndicador(entradas);
+  const variacao=compararPrimeiroRegistro(primeiro,entradas.at(-1)??null);
   return <View className="gap-3">
     <Texto estilo="titulo">Evolução</Texto>
     <Texto estilo="detalhe" tom="suave">Cada série conserva a unidade e a escala da sua revisão. Dias sem registro não são zero.</Texto>
-    <Fichas rotulo="Série" valor={serie} opcoes={series.map(x=>[x.id,x.metric_id+' · '+x.unit+' · v'+x.introduced_revision])} aoTocar={x=>{setSerie(x);setEntradas([]);setEstado('Carregando…');}}/>
+    <Fichas rotulo="Série" valor={serie} opcoes={series.map(x=>[x.id,x.metric_id+' · '+x.unit+' · v'+x.introduced_revision])} aoTocar={x=>{setSerie(x);setEntradas([]);setPrimeiro(null);setEstado('Carregando…');}}/>
     <Fichas rotulo="Período" valor={dias} opcoes={[[7,'7 dias'],[14,'14 dias'],[30,'30 dias'],[90,'90 dias']]} aoTocar={n=>{setDias(n);setEntradas([]);setEstado('Carregando…');}}/>
     {estado?<Texto tom="suave">{estado}</Texto>:<><Texto estilo="titulo">{r.n} observações</Texto><Texto>Último: {r.ultimo??'—'} {s?.unit??''}</Texto><Texto>Média: {r.media===null?'—':r.media.toLocaleString('pt-BR',{maximumFractionDigits:2})}</Texto><Texto>Mínimo: {r.minimo??'—'} · Máximo: {r.maximo??'—'}</Texto>
+    {primeiro?<Texto>Primeiro registro da série: {primeiro.value} {s?.unit??''} · {primeiro.period_start}</Texto>:null}
+    {variacao!==null?<Texto>Variação desde o primeiro registro: {variacao>0?'+':''}{variacao.toLocaleString('pt-BR',{maximumFractionDigits:2})} {s?.unit??''}</Texto>:null}
+    <Texto estilo="detalhe" tom="suave">A referência é a primeira observação ainda registrada, não uma medição anterior ao plano. A variação não indica, sozinha, melhora ou piora.</Texto>
     {entradas.length?<PrecoNoTempo key={serie+'-'+dias} pontos={entradas.map(x=>({dia:x.period_start,v:x.value,rotulo:x.period_start+' · '+x.value+' '+(s?.unit??'')}))} fmt={v=>v.toLocaleString('pt-BR',{maximumFractionDigits:2})} rotulo="Evolução das observações registradas" neutro dica="Toque num ponto para ver o registro. A linha liga apenas observações existentes."/>:null}
     {entradas.slice().reverse().map(x=><Texto key={x.period_start} estilo="detalhe">{x.period_start} · {x.value} {s?.unit??''}</Texto>)}</>}
   </View>;
@@ -97,13 +104,14 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
       {dia?.revisao&&ultima.revision!==dia.revisao.revision?<Texto estilo="detalhe" tom="suave">A edição mais recente entra em vigor em {ultima.effective_on}.</Texto>:null}
       {carregandoDia?<Texto tom="suave">Carregando registros…</Texto>:prev?.estado==='previa'&&dia&&p&&rev!==undefined?<>
         <Texto estilo="titulo">Dia {prev.numeroDia} · {prev.tipo.name}</Texto>
+        {prev.numeroDia===1?<Texto estilo="detalhe" tom="suave">Registre os valores de hoje para ter uma referência inicial. Deixe em branco o que não mediu.</Texto>:null}
         {prev.fases.map(f=><Texto key={f.id} tom="suave">{f.name}</Texto>)}
         {p.recoveryMode?<Texto estilo="detalhe" tom="suave">Sem cobrança por sequência, pontos ou atrasos. Registre apenas o que fizer sentido.</Texto>:null}
         {prev.atividades.slice().sort((a,b)=>(a.time??'99:99').localeCompare(b.time??'99:99')).map(a=><View key={a.id} className="gap-2 p-3 rounded-2xl border border-border bg-card">
-          <Texto estilo="botao">{a.time??'Sem horário'} · {a.name}</Texto>
+          <Texto estilo="botao">{a.time??'A qualquer hora'} · {a.name}</Texto>
           {a.durationMinutes?<Texto estilo="detalhe" tom="suave">{a.durationMinutes} min{a.optional?' · Opcional':''}</Texto>:a.optional?<Texto estilo="detalhe" tom="suave">Opcional</Texto>:null}
           {a.instructions?<Texto>{a.instructions}</Texto>:null}
-          {a.recordMode==='done'?<Botao pequeno tipo="contorno" disabled={bloqueado} titulo={dia.atividades.some(x=>x.activity_id===a.id)?'Feito · desmarcar':'Marcar como feito'} onPress={()=>agir('activity',rev,{activity:a.id,day:dia.dia,done:!dia.atividades.some(x=>x.activity_id===a.id)})}/>:a.metricId?<Texto estilo="detalhe" tom="suave">Registre no indicador vinculado abaixo.</Texto>:null}
+          {a.recordMode==='done'?<Botao pequeno tipo="contorno" disabled={bloqueado} titulo={dia.atividades.some(x=>x.activity_id===a.id)?'Feito · desmarcar':'Marcar como feito'} onPress={()=>agir('activity',rev,{activity:a.id,day:dia.dia,done:!dia.atividades.some(x=>x.activity_id===a.id)})}/>:a.recordMode==='link'?<Texto estilo="detalhe" tom="suave">Use o hábito original para registrar. O vínculo automático ainda não está disponível.</Texto>:a.metricId?<Texto estilo="detalhe" tom="suave">Registre no indicador vinculado abaixo.</Texto>:null}
         </View>)}
         {prev.condicionadas.map(a=><View key={a.id} className="p-3 rounded-2xl border border-border"><Texto>{a.name}</Texto><Texto estilo="detalhe" tom="suave">Condicionada à liberação prévia. Não é possível marcar aqui.</Texto></View>)}
         {<><Texto estilo="titulo">Indicadores</Texto>{dia.series.map(s=>{const m=p.metrics.find(x=>x.id===s.metric_id);if(!m||(p.checkInFrequency==='off'&&m.kind==='rating')){return null;}const e=dia.registros.find(x=>x.series_id===s.id&&x.period_start===periodoDoIndicador(dia.dia,s.frequency));return <Valor key={s.id+'-'+dia.dia+'-'+contador} metrica={m} serie={s} valor={e?.value??null} ocupado={bloqueado} aoSalvar={value=>agir('record',rev,{series:s.id,day:dia.dia,value})} aoLimpar={()=>agir('clear-record',rev,{series:s.id,day:dia.dia})}/>;})}{p.checkInFrequency==='off'?<Texto tom="suave">Check-in de escalas desativado. Os demais indicadores continuam disponíveis.</Texto>:null}</>}
