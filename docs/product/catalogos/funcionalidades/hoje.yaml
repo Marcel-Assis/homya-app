@@ -20,7 +20,7 @@ funcionalidades:
     estado: implementada
   - id: hoje.linhadotempo
     nome: Linha do tempo do dia
-    descricao: Agrupa tarefas e atividades do plano por horário; separa vencidas, flexíveis e concluídas; permite recolher concluídas, expandir listas e ir para o Agora. Falha de leitura dos planos mostra opção de tentar novamente. Atividades com indicador associado oferecem acesso direto ao registro e exibem o último valor do período.
+    descricao: Agrupa tarefas e atividades do plano por horário; separa vencidas, flexíveis e concluídas; permite recolher concluídas, expandir listas e ir para o Agora. Falha de leitura dos planos mostra opção de tentar novamente. Atividades com indicador associado oferecem acesso direto ao registro e exibem o último valor do período. Filtros opcionais Tudo, Foco, Planos pessoais e Tarefas e agenda alteram apenas a leitura; Foco mantém pendências e a próxima hora, sem alterar a capa nem os totais.
     simbolos: [src/components/hoje/LinhaDoTempo.tsx#LinhaDoTempoDoHoje, src/dados/regras/linhaDoTempo.ts#temHora, src/dados/regras/linhaDoTempo.ts#feitosDoHoje]
     regras_estado: nao-verificado
     estado: implementada

@@ -38,7 +38,7 @@ import { useAcoesDaTarefa } from '@/components/tarefas/acoes';
 import { useTarefas } from '@/dados/tarefas';
 import { LinhaBloco, LinhaComPassos, concluirBloco } from '@/components/tarefas/LinhaBloco';
 import { ResumoDoHoje } from '@/components/hoje/Resumo';
-import { Abre, Atalhos, Grupo, LinhaItem, SetaQueGira, Texto, useAviso, useComemorar } from '@/components/ui';
+import { Abre, Atalhos, Fichas, Grupo, LinhaItem, SetaQueGira, Texto, useAviso, useComemorar } from '@/components/ui';
 import { OQueMudou } from '@/components/hoje/OQueMudou';
 import { AvisoInstalar } from '@/components/hoje/Instalar';
 import { Tela } from '@/components/ui/Tela';
@@ -59,7 +59,7 @@ import { brl, DIAS_SEMANA, diaPorExtenso, hojeStr, saudacao } from '@/lib/datas'
 import { DiaEscolhido } from '@/components/hoje/DiaEscolhido';
 import { CapaDaRotina, useAgora } from '@/components/rotina/NoHoje';
 import { CapaProxima, LinhaDoTempoDoHoje, AcaoPlanoNaLinha } from '@/components/hoje/LinhaDoTempo';
-import { feitosDoHoje, linhaDoHoje, progressoPlanoHoje, proximoPlanoHoje, proximaDoDia, temHora } from '@/dados/regras/linhaDoTempo';
+import { feitosDoHoje, linhaDoHoje, progressoPlanoHoje, proximoPlanoHoje, proximaDoDia, temHora, filtrarVisaoHoje, type FiltroLinhaHoje } from '@/dados/regras/linhaDoTempo';
 import { useAvisos } from '@/dados/avisos';
 import { JanelaMudarDia } from '@/components/rotina/JanelaMudarDia';
 import { useRotina } from '@/dados/rotina';
@@ -90,6 +90,7 @@ export default function Hoje() {
   /* o pedido que vence hoje vai inteiro no alto; os outros viram a linha "Para você responder", que abre o sino */
   const P = pedidosDoHoje(sino.pedidos);
   const [verMais, setVerMais] = useState(false);
+  const [filtroLinha,setFiltroLinha]=useState<FiltroLinhaHoje>('tudo');
   const [verFeitosLocal,setVerFeitos]=useState<boolean|null>(null);
   const posAgora=useRef(0);
   const rolagem = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -307,7 +308,7 @@ export default function Hoje() {
     dados.conclusoes,
     id => segundosNaTarefa(id) ?? 0,
   );
-  const atrasadas = eu
+  const atrasadasTodas = eu
     ? atrasadasDe(
         dados.tarefas.filter(t => ehMinha(t, eu, dados.membros)),
         hojeStr(),
@@ -320,16 +321,19 @@ export default function Hoje() {
   const comRotina = !!rotina && !!tipoHoje && tipoHoje.id !== LIVRE && bloco('rotina');
   const blocos = useMemo(() => (comRotina && rotina && tipoHoje ? linhaDoDia(tipoHoje, rotina.atrasos?.[hojeStr()]) : []), [comRotina, rotina, tipoHoje]);
   const noite = comRotina && !!rotina && !!noiteDe(rotina, hojeStr(), agora)?.noite;
-  const semHora = resto.filter(i => !temHora(i));
   /* o que você já fez hoje fica riscado no Hoje (Gus 16/11): com hora, na linha do tempo; sem hora, no fim de "A qualquer hora" */
   const feitos = useMemo(() => feitosDoHoje(h?.feitas ?? [], dados.tarefas, habitosFeitos), [h?.feitas, dados.tarefas, habitosFeitos]);
-  const feitosSemHora = feitos.filter(i => !temHora(i));
   const painelPrivado=mostrarPlanos&&linhasPlano?.owner===ownerPlano&&linhasPlano?.dia===diaConsulta&&linhasPlano.casaId===casaId?linhasPlano.painel:null;
   const privadas=painelPrivado?.linhas??[];
-  const privadasSemHora=privadas.filter(p=>!p.hora&&!p.feito);
-  const privadasFeitasSemHora=privadas.filter(p=>!p.hora&&p.feito);
-  const nFeitos=feitos.length+privadas.filter(p=>p.feito).length;
-  const L = linhaDoHoje([...resto, ...(verFeitos?feitos:[])], blocos, agora, privadas.filter(p=>verFeitos||!p.feito));
+  const filtro=filtroLinha==='planos'&&!mostrarPlanos?'tudo':filtroLinha;
+  const visao=filtrarVisaoHoje([...resto,...feitos],privadas,blocos,agora,filtro);
+  const atrasadas=filtro==='planos'?[]:atrasadasTodas;
+  const semHora=visao.itens.filter(i=>i.tipo!=='feito'&&!temHora(i));
+  const feitosSemHora=visao.itens.filter(i=>i.tipo==='feito'&&!temHora(i));
+  const privadasSemHora=visao.planos.filter(p=>!p.hora&&!p.feito);
+  const privadasFeitasSemHora=visao.planos.filter(p=>!p.hora&&p.feito);
+  const nFeitos=visao.itens.filter(i=>i.tipo==='feito').length+visao.planos.filter(p=>p.feito).length;
+  const L=linhaDoHoje(visao.itens.filter(i=>verFeitos||i.tipo!=='feito'),visao.blocos,agora,visao.planos.filter(p=>verFeitos||!p.feito));
   const proxima = proximaDoDia(resto, blocos, agora);
   const progressoPlano=progressoPlanoHoje(privadas);
   const proximoPlano=proximoPlanoHoje(privadas,proxima,agora);
@@ -355,11 +359,11 @@ export default function Hoje() {
   const qualquerHora=()=>{
     if(!vencidas.length&&!atrasadas.length&&!flexiveis.length&&!privadasSemHora.length&&!(verFeitos&&(feitosSemHora.length||privadasFeitasSemHora.length)))return null;
     return <>
-      {vencidas.length||atrasadas.length?<Grupo rotulo={`Precisam de atenção · ${vencidas.length}`}>
+      {vencidas.length||atrasadas.length?<Grupo rotulo="Precisam de atenção">
         {vencidas.map(linha)}
         {atrasadas.length?<LinhaAtrasadas ts={atrasadas} mover={moverAtrasadas}/>:null}
       </Grupo>:null}
-      {flexiveis.length||privadasSemHora.length?<Grupo rotulo={`A qualquer hora · ${flexiveis.length+privadasSemHora.length}`} nota={prev&&prev.known===prev.n?`Previsão de tarefas: ~${fmtMin(prev.min)}`:undefined}>
+      {flexiveis.length||privadasSemHora.length?<Grupo rotulo={`A qualquer hora · ${flexiveis.length+privadasSemHora.length}`} nota={filtro==='tudo'&&prev&&prev.known===prev.n?`Previsão de tarefas: ~${fmtMin(prev.min)}`:undefined}>
         {(verMais?flexiveis:vis).map(i=>vis.includes(i)?linha(i):<Abre key={i.id}>{linha(i)}</Abre>)}
         {(verMais?privadasSemHora:visPlanos).map(linhaPlanoLivre)}
         {nMais?<Pressable accessibilityRole="button" accessibilityState={{expanded:verMais}} onPress={()=>setVerMais(v=>!v)} className="min-h-toque flex-row items-center px-4 py-3">
@@ -477,6 +481,9 @@ export default function Hoje() {
               dela. O que não tem hora e o que venceu ficam logo abaixo do agora ("A qualquer hora": dá para fazer já), até 8 linhas e
               "Ver mais"; sem nada com hora, ficam sozinhos. A Rotina (montar, mudar um dia, os tipos de dia) abre pela divisória */}
           {estadoPrivado==='erro'?<Pressable accessibilityRole="button" accessibilityLabel="Tentar carregar os planos novamente" onPress={()=>setRelerPlano(n=>n+1)} className="min-h-toque justify-center mb-2"><Texto estilo="detalhe" tom="atencao">Não foi possível atualizar os planos. {painelPrivado?'Mostrando a última leitura. ':''}Toque para tentar novamente.</Texto></Pressable>:estadoPrivado==='carregando'&&!painelPrivado?<Texto estilo="detalhe" tom="suave" accessibilityLiveRegion="polite">Carregando planos pessoais…</Texto>:null}
+          <Fichas<FiltroLinhaHoje> rotulo="Filtrar linha do tempo" valor={filtro} opcoes={mostrarPlanos?[['tudo','Tudo'],['foco','Foco'],['planos','Planos pessoais'],['agenda','Tarefas e agenda']]:[['tudo','Tudo'],['foco','Foco']]} aoTocar={v=>{setFiltroLinha(v);setVerMais(false);}} className="mb-2"/>
+          {filtro==='foco'?<Texto estilo="detalhe" tom="suave" className="mb-2">Pendências, atividades flexíveis e a próxima hora. Opcionais e outros itens ficam em Tudo.</Texto>:filtro!=='tudo'?<Texto estilo="detalhe" tom="suave" className="mb-2">Mostrando apenas o filtro selecionado. Tudo restaura a visão completa.</Texto>:null}
+          {filtro!=='tudo'&&!L.length&&!semHora.length&&!privadasSemHora.length&&!atrasadas.length&&!(verFeitos&&(feitosSemHora.length||privadasFeitasSemHora.length))?<Texto estilo="detalhe" tom="suave" className="mb-2">Nenhum item nesta visão. Selecione Tudo para consultar o dia completo.</Texto>:null}
           {nFeitos>0?<Pressable accessibilityRole="button" accessibilityState={{expanded:verFeitos}} onPress={()=>setVerFeitos(!verFeitos)} className="min-h-toque flex-row items-center gap-2"><Texto className="flex-1" estilo="detalhe">{verFeitos?'Recolher':'Mostrar'} concluídas · {nFeitos}</Texto><SetaQueGira aberta={verFeitos}/></Pressable>:null}
           {L.length ? (
             <>
