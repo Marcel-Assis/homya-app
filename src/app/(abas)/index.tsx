@@ -346,7 +346,7 @@ export default function Hoje() {
           return i.tipo === 'tarefa' && i.id === ultimaAtrasada ? [l, <LinhaAtrasadas key="mover-atrasadas" ts={atrasadas} mover={moverAtrasadas} />] : [l];
         })}
         {atrasadas.length && !ultimaAtrasada ? <LinhaAtrasadas ts={atrasadas} mover={moverAtrasadas} /> : null}
-        {privadasSemHora.map(p=><View key={'plano-livre-'+p.id} className="gap-2 px-4 py-3"><Pressable accessibilityRole="button" accessibilityLabel={p.titulo+', abrir atividade do plano'} onPress={()=>{if(ownerPlano){setAlvoPlano({owner:ownerPlano,id:p.planId,atividade:p.activityId});}}} className="min-h-toque justify-center"><Texto className={p.feito?'line-through':undefined}>{p.titulo}</Texto><Texto estilo="detalhe" tom="suave">Plano pessoal · A qualquer hora</Texto></Pressable>{ownerPlano&&p.marcavel?<AcaoPlanoNaLinha owner={ownerPlano} p={p}/>:null}</View>)}
+        {privadasSemHora.map(p=><AcaoPlanoNaLinha key={`plano-livre-${ownerPlano}:${p.id}:${p.day}`} owner={ownerPlano} p={p} detalhe={['Plano pessoal','A qualquer hora']} aoAbrir={()=>{if(ownerPlano){setAlvoPlano({owner:ownerPlano,id:p.planId,atividade:p.activityId});}}}/> )}
         {feitosSemHora.map(linha)}
         {nMais ? (
           <Pressable
