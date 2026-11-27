@@ -41,7 +41,7 @@ Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml). Estado = o que e
 - **Hoje** (`hoje`): A tela inicial é uma linha do tempo do dia (capa Próxima, o Agora, o que tem hora, o sem hora e o que venceu), só com o que é seu. _Também: início, tela inicial, home, meu dia._
 - **Editar o Hoje (endereço antigo)** (`hoje.editar`): /hoje/editar leva a Personalizar › Hoje.
 - **Capa Próxima** (`hoje.proxima`): A próxima coisa do dia, a hora e quanto falta, o Feito ali mesmo, o que vem depois e a barra do dia; à noite, a Hora de dormir.
-- **Resumo do Hoje** (`hoje.resumo`): Um cartão por seção com o que espera a pessoa ali hoje; Personalizar escolhe quais, a ordem e se fica no alto ou no fim. Planos pessoais ativos têm atalho privado para acompanhamento. Após importação, a pessoa pode ativar a linha do tempo no próprio módulo; quando ligada, o Resumo mostra marcações e registros diários e atividades marcáveis aceitam registro direto, sem alterar contagens gerais.
+- **Resumo do Hoje** (`hoje.resumo`): Um cartão por seção com o que espera a pessoa ali hoje; Personalizar escolhe quais, a ordem e se fica no alto ou no fim. Planos pessoais ativos têm atalho privado para acompanhamento. Após importação, a pessoa pode ativar a linha do tempo no próprio módulo; quando ligada, o Resumo mostra marcações e registros diários e atividades marcáveis aceitam registro direto por círculo individual no Hoje, com confirmação e retentativa, sem alterar contagens gerais; indicadores e atividades informativas abrem o detalhe.
 
 ### Regras
 

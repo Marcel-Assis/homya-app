@@ -10,7 +10,7 @@ Palavras que levam aqui: peça, componente, botão, janela, cartão, capa, lista
 _Sem notas escritas à mão ainda. O que vale a pena dizer aqui: o porquê das regras, o que costuma dar errado, o que a pessoa espera._
 <!-- /manual -->
 
-## Código (36 arquivos, 3972 linhas)
+## Código (36 arquivos, 3976 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -19,7 +19,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/ui/Graficos.tsx` | 426 | Gráficos de Dinheiro, como no PWA (js/charts.js): | corDaFatia, Rosca, Barras, PrecoNoTempo, Barra, ArcoQueEnche, Anel, BarraDividida |
 | `src/components/ui/Lista.tsx` | 331 | Lista agrupada, como nos Ajustes do iPhone: | Grupo, SecaoDoGrupo, Divisoria, AcaoNoPe, CaixaDoIcone, IconeTile, Linha, LinhaChave, Escolha, useAberta, QuemVe |
 | `src/components/ui/Tela.tsx` | 299 | Tela de seção: | Tela |
-| `src/components/ui/LinhaItem.tsx` | 264 | A linha de um item (itemRowHtml do PWA): | LinhaItem, CirculoDoItem |
+| `src/components/ui/LinhaItem.tsx` | 268 | A linha de um item (itemRowHtml do PWA): | LinhaItem, CirculoDoItem |
 | `src/tema/tokens.ts` | 246 | Tokens do design system do Homya: | PALETA_PADRAO, PALETAS, CORES, DEGRADE, COR_DO_ASSUNTO, CORES_DO_HABITO, corDoHabito, degradeDe, BRILHO_DO_BOTAO, NOMES_DO_HABITO, DALTONISMO, coresDe, FONTE, … |
 | `src/components/ui/Comemorar.tsx` | 206 | O retorno de concluir (Gus 02/11: | vibrar, Estouro, ComemorarProvider, useComemorar |
 | `src/components/ui/Previa.tsx` | 202 | A prévia da seção (Gus, 31/10): | Previa, usePrevia, BotaoComoFunciona |
