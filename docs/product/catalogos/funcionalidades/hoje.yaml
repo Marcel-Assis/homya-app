@@ -115,3 +115,13 @@ funcionalidades:
     simbolos: [src/components/rotina/PersonalizarRotina.tsx#EscolherRotina]
     regras_estado: nao-verificado
     estado: implementada
+  - id: rotina.validarplano
+    modulo: rotina
+    nome: Validar modelo de plano pessoal
+    aliases: [importação de planos, modelo JSON, indicadores personalizáveis]
+    descricao: Valida o contrato de intercâmbio v1 sem escrever no banco. Não há tela nem importação efetiva nesta etapa.
+    arquivos: [src/dados/regras/planosPessoais.ts]
+    simbolos: [src/dados/regras/planosPessoais.ts#lerPlanoPessoal, src/dados/regras/planosPessoais.ts#valorDeMetrica]
+    regras_estado: nao-verificado
+    estado: implementada
+    nota: Apenas validador interno; persistência, editor, autorização e teste integrado pendentes.
