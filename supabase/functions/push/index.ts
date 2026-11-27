@@ -61,7 +61,7 @@ async function sendApp(tokens: string[], msg: Msg, ttl = 60 * 60 * 12) {
     const lote = tokens.slice(i, i + 100);
     try {
       const r = await fetch(EXPO_PUSH, { method: "POST", headers, body: JSON.stringify(lote.map((to) => ({
-        to, title: msg.title, body: msg.body, data: { url: msg.url ?? "./", tag: msg.tag ?? null }, sound: "default", ttl: 60 * 60 * 12, channelId: "default",
+        to, title: msg.title, body: msg.body, data: { url: msg.url ?? "./", tag: msg.tag ?? null }, sound: "default", ttl, channelId: "default",
       }))) });
       const j = await r.json().catch(() => null);
       if (!r.ok || !Array.isArray(j?.data)) { console.error("falha no envio ao app", r.status, JSON.stringify(j?.errors ?? j)); continue; }

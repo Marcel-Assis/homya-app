@@ -32,8 +32,8 @@ jobs:
           npm run index
           npm run docs:gerar
           git diff --stat
-          git diff -- docs/index docs/product/modulos docs/controle/COVERAGE.json
-          git restore -- docs/index docs/product/modulos docs/controle/COVERAGE.json
+          git diff -- docs/index docs/product/modulos docs/product/mapa-modulos.md docs/product/inventario.md docs/controle/COVERAGE.json docs/controle/cobertura-semantica.md
+          git restore -- docs/index docs/product/modulos docs/product/mapa-modulos.md docs/product/inventario.md docs/controle/COVERAGE.json docs/controle/cobertura-semantica.md
       - name: Ferramentas de contexto (busca, impacto, docs:check negativo)
         run: npx jest --ci __tests__/contexto.test.ts
       - name: Importação não destrutiva (IDs estáveis, nada do catálogo vivo apagado)

@@ -166,7 +166,7 @@ begin
         and dia>=(model->>'startDate')::date
         and (model->>'durationDays' is null or dia-(model->>'startDate')::date+1<=(model->>'durationDays')::int)
     ), due as (
-      select e.owner_id,e.plan_id,e.dia,e.tz,e.cap,e.updated_at,'activity'::text tipo,a->>'id' item,
+      select e.owner_id,e.plan_id,e.dia,e.tz,e.cap,e.updated_at,e.revision,coalesce(o.version,0) override_version,'activity'::text tipo,a->>'id' item,
         (e.dia + (case when o.active then o.time_of_day else a->>'time' end)::time) at time zone e.tz as due_at
       from eligible e
       cross join lateral jsonb_array_elements(e.model->'activities') a
@@ -176,7 +176,7 @@ begin
         and (jsonb_array_length(a->'dayTypeIds')=0 or (a->'dayTypeIds') ? e.day_type)
         and not exists(select 1 from public.personal_plan_activity_entries x where x.plan_id=e.plan_id and x.owner_id=e.owner_id and x.activity_id=a->>'id' and x.on_day=e.dia)
       union all
-      select e.owner_id,e.plan_id,e.dia,e.tz,e.cap,e.updated_at,'checkin','', (e.dia+e.checkin_time::time) at time zone e.tz
+      select e.owner_id,e.plan_id,e.dia,e.tz,e.cap,e.updated_at,e.revision,0,'checkin','', (e.dia+e.checkin_time::time) at time zone e.tz
       from eligible e where e.checkin_time is not null and e.model->>'checkInFrequency' in ('daily','weekly')
         and (e.model->>'checkInFrequency'='daily' or extract(isodow from e.dia)=7)
     )
@@ -185,7 +185,7 @@ begin
     order by d.due_at,d.owner_id,d.plan_id,d.tipo,d.item limit 1000
   loop
     if c.owner_id=any(sent_users) then continue; end if;
-    perform pg_advisory_xact_lock(hashtextextended('personal-plan:'||c.owner_id::text,0));
+    if not pg_try_advisory_xact_lock(hashtextextended('personal-plan:'||c.owner_id::text,0)) then continue; end if;
     -- Revalida opt-in, atividade do plano e preferência global após lock.
     if not exists(select 1 from public.personal_plan_reminder_settings s join public.personal_plans p on p.id=s.plan_id and p.owner_id=s.owner_id
       left join public.user_state u on u.user_id=s.owner_id where s.plan_id=c.plan_id and s.owner_id=c.owner_id and p.status='active' and s.updated_at=c.updated_at
@@ -193,8 +193,10 @@ begin
       and extract(hour from instant at time zone c.tz)>=greatest(coalesce(u.quiet_to,7),7)
       and extract(hour from instant at time zone c.tz)<least(coalesce(u.quiet_from,22),22)
       and (case when c.tipo='activity' then s.activity_enabled else s.checkin_time is not null end)) then continue; end if;
+    if c.tipo='activity' and coalesce((select o.version from public.personal_plan_day_overrides o where o.plan_id=c.plan_id and o.owner_id=c.owner_id and o.activity_id=c.item and o.on_day=c.dia and o.revision=c.revision),0)<>c.override_version then continue; end if;
     if c.tipo='activity' and exists(select 1 from public.personal_plan_activity_entries x where x.plan_id=c.plan_id and x.owner_id=c.owner_id and x.activity_id=c.item and x.on_day=c.dia) then continue; end if;
-    if (select count(*) from public.push_log l where l.user_id=c.owner_id and l.day=logday and not l.kind like 'w:%')>=c.cap then continue; end if;
+    if (select count(*) from public.push_log l where l.user_id=c.owner_id and l.day=logday and not l.kind like 'w:%')>=coalesce((select u.push_cap from public.user_state u where u.user_id=c.owner_id),4) then continue; end if;
+    if exists(select 1 from public.push_log l where l.user_id=c.owner_id and l.kind like 'pp:%' and l.sent_at>instant-interval '4 minutes') then continue; end if;
     if exists(select 1 from public.push_log l where l.user_id=c.owner_id and l.kind=c.claim and l.day between logday-1 and logday) then continue; end if;
     claimed:=null;
     insert into public.push_log(user_id,kind,day,sent_at) values(c.owner_id,c.claim,logday,instant)

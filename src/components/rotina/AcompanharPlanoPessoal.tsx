@@ -154,7 +154,7 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
       const r=await enviarOperacaoPlano(op);if(!vivo.current){return;}
       if(r.estado==='incerta'){setTentativa(op);setErro(r.mensagem);return;}
       setTentativa(null);
-      if(r.estado==='recusada'){setErro(r.mensagem);if('p_favorites' in op){setPreferencias(null);setCarregarFavoritos(n=>n+1);}return;}
+      if(r.estado==='recusada'){setErro(r.mensagem);if('p_activity' in op||'p_checkin' in op){setEditandoDia(null);setContador(n=>n+1);}if('p_favorites' in op){setPreferencias(null);setCarregarFavoritos(n=>n+1);}return;}
       if('p_favorites' in op){setPreferencias(null);setCarregarFavoritos(n=>n+1);return;}
       if('p_activity' in op){setEditandoDia(null);}
       if('p_action' in op&&(op.p_action==='status'||op.p_action==='delete')){aoAtualizar();return;}
