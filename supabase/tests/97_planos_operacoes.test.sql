@@ -1,0 +1,44 @@
+-- pgTAP local, dados sintéticos.
+begin;
+create extension if not exists pgtap with schema extensions;
+set search_path=public,extensions;
+select plan(25);
+insert into auth.users(id,instance_id,aud,role,email) values
+('00000000-0000-4000-b002-000000000001','00000000-0000-0000-0000-000000000000','authenticated','authenticated','rpc-a@teste.invalid'),
+('00000000-0000-4000-b002-000000000002','00000000-0000-0000-0000-000000000000','authenticated','authenticated','rpc-b@teste.invalid');
+create temp table modelo(doc jsonb);
+insert into modelo values ($fixture${"format":"homya.personal-plan","version":1,"plan":{"id":"exemplo","name":"Modelo","description":"","durationDays":null,"startDate":"2026-01-01","timezone":"UTC","recoveryMode":true,"dayTypes":[{"id":"dia","name":"Dia"}],"cycle":["dia"],"cycleAnchorDate":"2026-01-01","phases":[],"activities":[{"id":"a","name":"a","dayTypeIds":[],"time":null,"durationMinutes":null,"fromDay":1,"toDay":null,"instructions":"","recordMode":"done","metricId":null,"target":null,"unit":null,"optional":true,"requiresClearance":false,"reminder":false,"references":[]},{"id":"b","name":"b","dayTypeIds":[],"time":null,"durationMinutes":null,"fromDay":1,"toDay":null,"instructions":"","recordMode":"done","metricId":null,"target":null,"unit":null,"optional":true,"requiresClearance":true,"reminder":false,"references":[]}],"metrics":[{"id":"m","name":"Indicador","kind":"rating","unit":"pontos","min":0,"max":10,"direction":"neutral","frequency":"daily","lowLabel":"Baixo","highLabel":"Alto","target":null}],"checkInFrequency":"daily"}}$fixture$::jsonb);
+grant select on modelo to authenticated;
+select set_config('request.jwt.claims',json_build_object('sub','00000000-0000-4000-b002-000000000001','role','authenticated')::text,true);
+set local role authenticated;
+select lives_ok($q$select public.personal_plan_mutate('00000000-0000-4000-b002-000000000001','30000000-0000-4000-b002-000000000001','10000000-0000-4000-b002-000000000001','create',0,(select doc from modelo))$q$,'cria plano');
+select is((select count(*)::int from personal_plans),1,'um plano');
+select is((select count(*)::int from personal_plan_revisions),1,'uma revisão');
+select is((select count(*)::int from personal_plan_series),1,'uma série');
+select lives_ok($q$select public.personal_plan_mutate('00000000-0000-4000-b002-000000000001','30000000-0000-4000-b002-000000000001','10000000-0000-4000-b002-000000000001','create',0,(select doc from modelo))$q$,'retry idempotente');
+select is((select count(*)::int from personal_plan_revisions),1,'retry sem revisão duplicada');
+select throws_ok($q$select public.personal_plan_mutate('00000000-0000-4000-b002-000000000001','30000000-0000-4000-b002-000000000001','10000000-0000-4000-b002-000000000001','create',0,jsonb_set((select doc from modelo),'{plan,name}','"Outro"'))$q$,'22023',null,'chave com conteúdo diferente');
+select throws_ok($q$select public.personal_plan_mutate('00000000-0000-4000-b002-000000000001','30000000-0000-4000-b002-000000000002','10000000-0000-4000-b002-000000000001','edit',1,(select doc || '{"owner_id":"injetado"}'::jsonb from modelo))$q$,'22023',null,'campo extra');
+select throws_ok($q$select public.personal_plan_mutate('00000000-0000-4000-b002-000000000001','30000000-0000-4000-b002-000000000003','10000000-0000-4000-b002-000000000001','edit',1,jsonb_set((select doc from modelo),'{plan,cycle}','["fora"]'))$q$,'22023',null,'ciclo inválido');
+select lives_ok($q$select public.personal_plan_mutate('00000000-0000-4000-b002-000000000001','30000000-0000-4000-b002-000000000004','10000000-0000-4000-b002-000000000001','record',1,jsonb_build_object('series',(select id from personal_plan_series),'day','2026-01-01','value',0))$q$,'registra zero');
+select is((select value from personal_plan_entries),0::numeric,'zero armazenado');
+select throws_ok($q$select public.personal_plan_mutate('00000000-0000-4000-b002-000000000001','30000000-0000-4000-b002-000000000005','10000000-0000-4000-b002-000000000001','record',1,jsonb_build_object('series',(select id from personal_plan_series),'day','2026-01-01','value',11))$q$,'22023',null,'fora da escala');
+select lives_ok($q$select public.personal_plan_mutate('00000000-0000-4000-b002-000000000001','30000000-0000-4000-b002-000000000006','10000000-0000-4000-b002-000000000001','activity',1,'{"activity":"a","day":"2026-01-01","done":true}'::jsonb)$q$,'marca atividade');
+select is((select count(*)::int from personal_plan_activity_entries),1,'uma atividade');
+select throws_ok($q$select public.personal_plan_mutate('00000000-0000-4000-b002-000000000001','30000000-0000-4000-b002-000000000007','10000000-0000-4000-b002-000000000001','activity',1,'{"activity":"b","day":"2026-01-01","done":true}'::jsonb)$q$,'22023',null,'condicionada bloqueada');
+select lives_ok($q$select public.personal_plan_mutate('00000000-0000-4000-b002-000000000001','30000000-0000-4000-b002-000000000008','10000000-0000-4000-b002-000000000001','edit',1,jsonb_set((select doc from modelo),'{plan,metrics,0,name}','"Renomeado"'))$q$,'renomeia');
+select is((select count(*)::int from personal_plan_series),1,'série mantida');
+select throws_ok($q$select public.personal_plan_mutate('00000000-0000-4000-b002-000000000001','30000000-0000-4000-b002-000000000009','10000000-0000-4000-b002-000000000001','edit',1,(select doc from modelo))$q$,'40001',null,'conflito de revisão');
+select lives_ok($q$select public.personal_plan_mutate('00000000-0000-4000-b002-000000000001','30000000-0000-4000-b002-000000000010','10000000-0000-4000-b002-000000000001','edit',2,jsonb_set((select doc from modelo),'{plan,metrics,0,max}','20'))$q$,'muda escala');
+select is((select count(*)::int from personal_plan_series),2,'nova série');
+select is((select value from personal_plan_entries),0::numeric,'histórico preservado');
+select throws_ok($q$select public.personal_plan_mutate('00000000-0000-4000-b002-000000000002','30000000-0000-4000-b002-000000000011','10000000-0000-4000-b002-000000000001','status',3,'{"from":"active","to":"paused"}'::jsonb)$q$,'42501',null,'conta esperada diferente');
+reset role;
+select set_config('request.jwt.claims',json_build_object('sub','00000000-0000-4000-b002-000000000002','role','authenticated')::text,true);
+set local role authenticated;
+select throws_ok($q$select public.personal_plan_mutate('00000000-0000-4000-b002-000000000002','30000000-0000-4000-b002-000000000012','10000000-0000-4000-b002-000000000001','status',3,'{"from":"active","to":"paused"}'::jsonb)$q$,'42501',null,'B não altera plano A');
+select is((select count(*)::int from personal_plan_activity_entries),0,'B não vê atividades A');
+reset role;
+select ok(not has_function_privilege('anon','public.personal_plan_mutate(uuid,uuid,uuid,text,integer,jsonb)','execute'),'anon não executa RPC');
+select * from finish();
+rollback;

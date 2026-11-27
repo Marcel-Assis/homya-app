@@ -8,7 +8,7 @@
 
 | O quê | Produção (24/11) | No app |
 |---|---|---|
-| Tabelas em `public` | 75, todas com RLS ligado | 75 nos tipos gerados, as mesmas |
+| Tabelas em `public` | 75, todas com RLS ligado | 80 nos tipos da branch de Planos Pessoais (v183 candidata; produção permanece 75) |
 | Tabelas com política de acesso | 56 (169 políticas) | 19 sem política = só o servidor (funções `SECURITY DEFINER`, cron) lê e grava |
 | Funções | 226 (182 em `public`, 44 em `private`), 201 `SECURITY DEFINER` | 163 nos tipos (todas as RPCs chamáveis); as 19 a mais de `public` são funções de gatilho |
 | Gatilhos | 230 em 45 tabelas | — |
@@ -174,3 +174,6 @@ Tabela que o app não cita é usada só por funções do banco, cron, painel adm
 Fluxo completo em [supabase/README.md](../../supabase/README.md#mudar-o-banco): migração nova em `supabase/migrations`, teste no banco local
 (`npm run banco:zerar && npm run banco:testar`), tipos (`npm run banco:tipos -- --gravar`), PR, e **aplicar em produção só com o ok do Gus**
 (um "ok" ao pedido que inclui a migração basta). Se a migração cria CHECK ou muda formato, confira o que o app grava (`npm run impact -- <tabela>`).
+
+## v183 candidata — Planos Pessoais
+Migração aditiva e privada, ainda não aplicada: 5 tabelas públicas com RLS de proprietário, ledger privado, extensão pg_jsonschema e RPC autenticada de gravação. A foto de produção de 24/11 permanece histórica. Veja [contrato e validações](../evolution/planos-pessoais-persistencia.md).

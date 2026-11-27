@@ -59,7 +59,7 @@ Estado das regras das 11 funcionalidades: 1 nos-filhos, 10 nao-verificado (crit�
 | `I16` | plataforma → habitos | proposta | autorização por tipo, origem, sem duplicar, revogável |
 | `I24` | habitos → transversal | proposta | métricas separadas, sem porcentagem arbitrária |
 
-## Código (38 arquivos, 7277 linhas)
+## Código (38 arquivos, 7282 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -77,7 +77,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/eu/PainelEu.tsx` | 261 | O painel de Eu (o desenho aprovado do app novo, com a identidade Ticto): | PainelEu |
 | `src/dados/regras/habitos/ideias.ts` | 244 | Ideias para uma vida melhor (GIDEAS em js/goals-sleep.js): | TEMAS, IDEIAS, ideiaEmUso, ideias, formDaIdeia |
 | `src/dados/regras/habitos/mes.ts` | 201 | Sua semana e Seu mês (js/mes.js): | NOTAS_SEMANA, ATRAPALHOU, DIAS_DE_MARCAR, faixaDoMes, feitasEntre, variacao, variacaoTexto, linhasDosHabitos, destaque, seuMes, resumoDoMes, diaDeMarcar, comDi… |
-| `src/app/(abas)/eu.tsx` | 184 | Eu: | Eu |
+| `src/app/(abas)/eu.tsx` | 189 | Eu: | Eu |
 | `src/components/eu/SuaSemana.tsx` | 170 | Sua semana e Seu mês (js/mes.js do PWA), as partes da página /eu/semana: | Semana, Mes |
 | `src/components/eu/PaginaOutros.tsx` | 167 | As seções próprias dos outros prontos na página do hábito: | DiarioDeHumor, EvolucaoHumor, EvolucaoAgua, EvolucaoParar, Ciclos, EvolucaoCiclo |
 | `src/components/eu/Constancia.tsx` | 126 | A Constância do Pessoal (Gus 02/11), numa linha dentro da capa dos anéis: | ConstanciaNaCapa |

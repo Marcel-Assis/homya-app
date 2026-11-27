@@ -50,11 +50,11 @@ Módulos priorizados na revisão de 24/11 (completados primeiro): `compras`, `ha
 | personalizacao | 6 | 1 | 0 | 0 | 0 | 0 | 0 | 5 | 1 | 0 | 0 |
 | projetos | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | remedios | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
-| rotina | 6 | 1 | 1 | 0 | 0 | 0 | 0 | 6 | 0 | 0 | 1 |
+| rotina | 7 | 2 | 1 | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 1 |
 | shell | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | tarefas | 10 | 5 | 2 | 1 | 0 | 0 | 0 | 9 | 1 | 0 | 0 |
 | widgets | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 |
-| **Total** | 155 | 87 | 41 | 11 | 10 | 46 | 11 | 86 | 12 | 140 | 13 |
+| **Total** | 156 | 88 | 41 | 11 | 10 | 46 | 11 | 87 | 12 | 140 | 13 |
 
 Plano e plataforma vazios valem "todos" e "todas" (o esquema em docs/product/funcionalidades.md: só se escreve quando não vale em todos); só a exceção se escreve, então contagem baixa nessas colunas não é falta.
 

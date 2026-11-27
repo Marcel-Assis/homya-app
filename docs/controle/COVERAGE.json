@@ -627,6 +627,11 @@
     "dinheiro.contas.dividir"
    ]
   },
+  "src/components/rotina/JanelaPlanoPessoal.tsx#JanelaPlanoPessoal": {
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
   "src/components/eu/Planos.tsx#JanelaPlanos": {
    "funcionalidades": [
     "plus"
@@ -1349,6 +1354,31 @@
   },
   "person_trophies": {
    "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
+  },
+  "personal_plan_activity_entries": {
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
+  "personal_plan_entries": {
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
+  "personal_plan_revisions": {
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
+  "personal_plan_series": {
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
+  "personal_plans": {
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
   },
   "pockets": {
    "funcionalidades": [
@@ -2098,6 +2128,11 @@
   "person_ranking": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
+  "personal_plan_mutate": {
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
   "place_league_group": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
@@ -2721,6 +2756,10 @@
    "justificativa": "Teste"
   },
   "__tests__/plano.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/planos-pessoais.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -4076,6 +4115,12 @@
     "onboarding.previas"
    ]
   },
+  "src/components/rotina/AcompanharPlanoPessoal.tsx": {
+   "modulo": "rotina",
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
   "src/components/rotina/FazerBloco.tsx": {
    "modulo": "rotina",
    "funcionalidades": [
@@ -4092,6 +4137,12 @@
    "modulo": "rotina",
    "funcionalidades": [
     "rotina.mudardia"
+   ]
+  },
+  "src/components/rotina/JanelaPlanoPessoal.tsx": {
+   "modulo": "rotina",
+   "funcionalidades": [
+    "rotina.validarplano"
    ]
   },
   "src/components/rotina/LinhaDoTempo.tsx": {
@@ -4555,6 +4606,7 @@
   "src/dados/fila.ts": {
    "modulo": "sync",
    "funcionalidades": [
+    "rotina.validarplano",
     "sync"
    ]
   },
@@ -4671,6 +4723,12 @@
     "perfil.pausa",
     "personalizacao.partes",
     "plus.limites"
+   ]
+  },
+  "src/dados/planosPessoais.ts": {
+   "modulo": "rotina",
+   "funcionalidades": [
+    "rotina.validarplano"
    ]
   },
   "src/dados/pomodoro.ts": {
@@ -5226,6 +5284,12 @@
     "plus.limites"
    ]
   },
+  "src/dados/regras/planosPessoais.ts": {
+   "modulo": "rotina",
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
   "src/dados/regras/pontos.ts": {
    "modulo": "gamificacao",
    "funcionalidades": [
@@ -5480,30 +5544,30 @@
    "semClassificacao": 0
   },
   "janelas": {
-   "total": 112,
-   "ligados": 93,
+   "total": 113,
+   "ligados": 94,
    "justificados": 19,
    "soPeloModulo": 0,
    "semClassificacao": 0
   },
   "tabelas": {
-   "total": 75,
-   "ligados": 33,
+   "total": 80,
+   "ligados": 38,
    "justificados": 32,
    "soPeloModulo": 10,
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
-   "total": 163,
-   "ligados": 38,
+   "total": 164,
+   "ligados": 39,
    "justificados": 103,
    "soPeloModulo": 22,
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 567,
-   "ligados": 342,
-   "justificados": 143,
+   "total": 572,
+   "ligados": 346,
+   "justificados": 144,
    "soPeloModulo": 82,
    "semClassificacao": 0
   }

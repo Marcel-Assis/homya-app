@@ -74,7 +74,7 @@
 | `/tarefas` | `src/app/(abas)/tarefas.tsx` | tarefas | `tarefas` |
 | `/voce` | `src/app/(abas)/voce.tsx` | perfil | `perfil` |
 
-## Janelas, páginas montadas e formulários (112)
+## Janelas, páginas montadas e formulários (113)
 
 | Componente | Onde | Funcionalidades |
 |---|---|---|
@@ -83,7 +83,7 @@
 | `EscolherCasa` | `src/components/casa/Mais.tsx:82` | `P-ATALHOS-CASA` |
 | `EscolherCompras` | `src/components/comum/Personalizar.tsx:48` | `P-COMPRAS-BLOCOS`, `personalizacao.blocos` |
 | `EscolherPaleta` | `src/components/EscolherPaleta.tsx:10` | `P-APARENCIA-COR`, `personalizacao.aparencia` |
-| `EscolherResumo` | `src/components/hoje/Resumo.tsx:151` | `P-HOJE-RESUMO`, `hoje.resumo` |
+| `EscolherResumo` | `src/components/hoje/Resumo.tsx:167` | `P-HOJE-RESUMO`, `hoje.resumo` |
 | `EscolherRotina` | `src/components/rotina/PersonalizarRotina.tsx:29` | `P-ROTINA`, `rotina.personalizar` |
 | `Etapas` | `src/components/ui/Etapas.tsx:35` | sem uso (possível código morto) |
 | `FormDieta` | `src/components/eu/FormDieta.tsx:66` | `habitos.dieta` |
@@ -110,7 +110,7 @@
 | `JanelaEmCasa` | `src/components/compras/EmCasa.tsx:15` | `compras.lista.emcasa` |
 | `JanelaEntrada` | `src/components/dinheiro/Janelas.tsx:1412` | `dinheiro.renda` |
 | `JanelaEtapa` | `src/components/tarefas/Etapa.tsx:15` | `projetos` |
-| `JanelaExcluir` | `src/components/eu/Conta.tsx:42` | `perfil.conta` |
+| `JanelaExcluir` | `src/components/eu/Conta.tsx:48` | `perfil.conta` |
 | `JanelaExcluir` | `src/components/ui/Excluir.tsx:49` | sem uso (possível código morto) |
 | `JanelaFale` | `src/components/eu/Ajuda.tsx:175` | `perfil.ajuda` |
 | `JanelaFaxina` | `src/components/casa/Janelas.tsx:313` | `casa.faxina` |
@@ -135,6 +135,7 @@
 | `JanelaPagar` | `src/components/dinheiro/Janelas.tsx:582` | `dinheiro.contas.pagar` |
 | `JanelaParte` | `src/components/dinheiro/Plano.tsx:167` | `dinheiro.plano` |
 | `JanelaPix` | `src/components/dinheiro/Janelas.tsx:1511` | `dinheiro.contas.dividir` |
+| `JanelaPlanoPessoal` | `src/components/rotina/JanelaPlanoPessoal.tsx:260` | `rotina.validarplano` |
 | `JanelaPlanos` | `src/components/eu/Planos.tsx:22` | `plus` |
 | `JanelaPreco` | `src/components/compras/Preco.tsx:22` | `compras.mercado.preco` |
 | `JanelaProjetos` | `src/components/tarefas/Projetos.tsx:19` | `projetos` |
@@ -143,7 +144,7 @@
 | `JanelaRenda` | `src/components/dinheiro/Janelas.tsx:1271` | `dinheiro.renda` |
 | `JanelaRendaDoBolso` | `src/components/dinheiro/Bolso.tsx:180` | `dinheiro.bolsos` |
 | `JanelasDoCriar` | `src/components/Criar.tsx:60` | `busca` |
-| `JanelaSenha` | `src/components/eu/Conta.tsx:89` | `perfil.conta` |
+| `JanelaSenha` | `src/components/eu/Conta.tsx:96` | `perfil.conta` |
 | `JanelaSobra` | `src/components/dinheiro/Sobra.tsx:33` | `dinheiro.resumo` |
 | `JanelaSuporte` | `src/components/eu/Suporte.tsx:13` | `perfil.ajuda` |
 | `JanelaTarefa` | `src/components/tarefas/JanelaTarefa.tsx:76` | `tarefas.criar` |

@@ -1,0 +1,248 @@
+import { linhaDoHoje } from '../src/dados/regras/linhaDoTempo';
+import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoDoIndicador, resumoDoIndicador, opcoesRapidasPlano, compararPrimeiroRegistro } from '../src/dados/regras/planosPessoais';
+
+function exemplo() {
+  return {
+    format: 'homya.personal-plan', version: 1,
+    plan: {
+      id: 'modelo-exemplo', name: 'Organização pessoal', description: '', durationDays: 20 as number | null,
+      startDate: null as string | null, timezone: 'America/Sao_Paulo', recoveryMode: true,
+      dayTypes: [{ id: 'dia-a', name: 'Dia A' }, { id: 'dia-b', name: 'Dia B' }],
+      cycle: ['dia-a', 'dia-a', 'dia-b'], cycleAnchorDate: null as string | null,
+      phases: [{ id: 'fase-a', name: 'Primeira fase', fromDay: 1, toDay: 10 }],
+      activities: [{
+        id: 'atividade-a', name: 'Anotar', dayTypeIds: ['dia-a'], time: '10:00' as string | null,
+        durationMinutes: 5, fromDay: 1, toDay: null as number | null, instructions: 'Anotar uma ideia.',
+        recordMode: 'done', metricId: 'metrica-a' as string | null, target: null,
+        unit: null, optional: true, requiresClearance: false, reminder: false,
+        references: [{ title: 'Exemplo', url: 'https://example.org/' }],
+      }],
+      metrics: [{
+        id: 'metrica-a', name: 'Disposição', kind: 'rating', unit: 'pontos', min: 0, max: 10,
+        direction: 'higher', frequency: 'weekly', lowLabel: 'Baixa', highLabel: 'Alta', target: 0,
+      }],
+      checkInFrequency: 'weekly',
+    },
+  };
+}
+const ler = (x: unknown) => lerPlanoPessoal(JSON.stringify(x));
+
+describe('contrato v1 de planos pessoais', () => {
+  it('preserva todos os campos e permite ida e volta sem perda', () => {
+    const x = exemplo();
+    expect(ler(x)).toEqual(x);
+    expect(ler(ler(x))).toEqual(x);
+  });
+  it('aceita mudança de nomes, horários, instruções e duração sem trocar IDs', () => {
+    const x = exemplo();
+    const antes = ler(x);
+    x.plan.name = 'Outro nome';
+    x.plan.dayTypes[0].name = 'Outro dia';
+    x.plan.activities[0].name = 'Outra atividade';
+    x.plan.activities[0].time = null;
+    x.plan.activities[0].instructions = 'Nova instrução';
+    x.plan.durationDays = null;
+    x.plan.metrics[0].name = 'Outro indicador';
+    const depois = ler(x);
+    expect(depois.plan.activities[0].id).toBe(antes.plan.activities[0].id);
+    expect(depois.plan.metrics[0].id).toBe(antes.plan.metrics[0].id);
+    expect(depois.plan.id).toBe(antes.plan.id);
+    expect(depois).toEqual(x);
+  });
+  it('distingue zero de falta de registro', () => {
+    const m = ler(exemplo()).plan.metrics[0];
+    expect(valorDeMetrica(m, 0)).toBe(0);
+    expect(valorDeMetrica(m, null)).toBeNull();
+    expect(valorDeMetrica(m, 10)).toBe(10);
+    for (const v of [undefined, -1, 11, NaN, Infinity, '0']) expect(() => valorDeMetrica(m, v)).toThrow(ErroPlano);
+  });
+  it('rejeita versão, formato, JSON e tamanho inválidos', () => {
+    expect(() => ler({ ...exemplo(), version: 2 })).toThrow(ErroPlano);
+    expect(() => ler({ ...exemplo(), format: 'outro' })).toThrow(ErroPlano);
+    expect(() => lerPlanoPessoal('{')).toThrow(ErroPlano);
+    expect(() => lerPlanoPessoal('á'.repeat(LIMITE_PLANO_BYTES / 2 + 1))).toThrow(/limite/);
+  });
+  it('rejeita campos extras, inclusive dados de conta ou chaves perigosas', () => {
+    const x = exemplo();
+    expect(() => ler({ ...x, household_id: 'exemplo' })).toThrow(/campo desconhecido/);
+    expect(() => ler({ ...x, plan: { ...x.plan, user_id: 'exemplo' } })).toThrow(/campo desconhecido/);
+    expect(() => lerPlanoPessoal(JSON.stringify(x).replace('"name":"Anotar"', '"name":"Anotar","__proto__":{}'))).toThrow(/campo desconhecido/);
+  });
+  it('rejeita IDs duplicados e vínculos sem destino', () => {
+    const x = exemplo();
+    x.plan.activities.push({ ...x.plan.activities[0] });
+    expect(() => ler(x)).toThrow(/repetidos/);
+    x.plan.activities.pop();
+    x.plan.activities[0].metricId = 'inexistente';
+    expect(() => ler(x)).toThrow(/indicador inexistente/);
+    x.plan.activities[0].metricId = null;
+    x.plan.activities[0].dayTypeIds = ['inexistente'];
+    expect(() => ler(x)).toThrow(/tipo de dia inexistente/);
+    x.plan.activities[0].dayTypeIds = [];
+    x.plan.cycle = ['inexistente'];
+    expect(() => ler(x)).toThrow(/ciclo sem tipo válido/);
+  });
+  it('valida datas civis e horários sem presumir início', () => {
+    const x = exemplo();
+    expect(ler(x).plan.startDate).toBeNull();
+    expect(ler(x).plan.cycleAnchorDate).toBeNull();
+    x.plan.startDate = '2027-02-29';
+    expect(() => ler(x)).toThrow(/data inválida/);
+    x.plan.startDate = '2028-02-29';
+    expect(ler(x).plan.startDate).toBe('2028-02-29');
+    x.plan.activities[0].time = '24:00';
+    expect(() => ler(x)).toThrow(/horário inválido/);
+  });
+  it('rejeita fases e atividades fora do intervalo', () => {
+    const x = exemplo();
+    x.plan.phases[0].toDay = 21;
+    expect(() => ler(x)).toThrow(/fase fora/);
+    x.plan.phases[0].toDay = 10;
+    x.plan.activities[0].fromDay = 21;
+    expect(() => ler(x)).toThrow(/atividade fora/);
+  });
+  it('aceita somente referências HTTPS sem credenciais', () => {
+    const x = exemplo();
+    for (const url of ['javascript:alert(1)', 'http://example.org', 'https://user:pass@example.org', 'https://']) {
+      x.plan.activities[0].references[0].url = url;
+      expect(() => ler(x)).toThrow(/referência HTTPS inválida/);
+    }
+  });
+  it('preserva condições e preferências sem ativar atividades ou lembretes', () => {
+    const x = exemplo();
+    x.plan.activities[0].requiresClearance = true;
+    expect(ler(x).plan.activities[0]).toMatchObject({ requiresClearance: true, reminder: false, optional: true });
+  });
+});
+
+describe('prévia e edição de planos pessoais', () => {
+  it('mantém identidade e histórico previsto ao renomear ou alterar horário e meta', () => {
+    const antes = ler(exemplo()).plan;
+    const depois = ler(exemplo()).plan;
+    depois.name = 'Novo plano';
+    depois.activities[0].name = 'Outro nome';
+    depois.activities[0].time = '14:20';
+    depois.metrics[0].target = 4;
+    depois.metrics[0].name = 'Novo indicador';
+    const p = preverEdicaoPlano(antes, depois);
+    expect(p.atividades.mantidos).toEqual(['atividade-a']);
+    expect(p.atividades.alterados).toEqual(['atividade-a']);
+    expect(p.indicadores.alterados).toEqual(['metrica-a']);
+    expect(p.novasSeries).toEqual([]);
+    expect(antes.activities[0].time).toBe('10:00');
+  });
+  it('separa série quando muda unidade, significado ou faixa da escala', () => {
+    const a = ler(exemplo()).plan, b = ler(exemplo()).plan;
+    b.metrics[0].max = 20;
+    expect(preverEdicaoPlano(a, b).novasSeries).toEqual(['metrica-a']);
+    b.metrics[0].max = 10;
+    b.metrics[0].direction = 'lower';
+    expect(preverEdicaoPlano(a, b).novasSeries).toEqual(['metrica-a']);
+  });
+  it('mostra adições, remoções para arquivamento e mudança de ordem', () => {
+    const a = ler(exemplo()).plan;
+    a.activities.push({ ...a.activities[0], id: 'atividade-b' }, { ...a.activities[0], id: 'atividade-c' });
+    const b = validarRascunhoPlano(a).plan;
+    b.activities = [b.activities[1], b.activities[0], { ...b.activities[0], id: 'atividade-d' }];
+    expect(preverEdicaoPlano(a, b).atividades).toEqual({
+      novos: ['atividade-d'], mantidos: ['atividade-b', 'atividade-a'], alterados: [],
+      arquivar: ['atividade-c'], ordemAlterada: true,
+    });
+  });
+  it('rejeita mudança de identidade e rascunho inconsistente', () => {
+    const a = ler(exemplo()).plan, b = ler(exemplo()).plan;
+    b.id = 'outro';
+    expect(() => preverEdicaoPlano(a, b)).toThrow(/mesma identidade/);
+    b.id = a.id;
+    b.metrics = [];
+    expect(() => preverEdicaoPlano(a, b)).toThrow(/indicador inexistente/);
+    b.metrics = a.metrics;
+    b.metrics[0].target = NaN;
+    expect(() => validarRascunhoPlano(b)).toThrow(/número inválido/);
+  });
+  it('requer confirmação das datas e respeita começo, fim, fase e tipo de dia', () => {
+    const p = ler(exemplo()).plan;
+    expect(preverDiaPlano(p, '2028-02-29')).toEqual({ estado: 'confirmar-datas' });
+    p.startDate = '2028-02-29';
+    p.cycleAnchorDate = '2028-03-01';
+    expect(preverDiaPlano(p, '2028-02-28')).toEqual({ estado: 'fora-do-plano' });
+    expect(preverDiaPlano(p, '2028-02-29')).toMatchObject({ estado: 'previa', numeroDia: 1, tipo: { id: 'dia-b' }, atividades: [] });
+    expect(preverDiaPlano(p, '2028-03-01')).toMatchObject({ estado: 'previa', numeroDia: 2, tipo: { id: 'dia-a' }, fases: [{ id: 'fase-a' }], atividades: [{ id: 'atividade-a' }] });
+    expect(preverDiaPlano(p, '2028-03-20')).toEqual({ estado: 'fora-do-plano' });
+  });
+  it('separa atividades condicionadas e respeita intervalos e dias livres de tipo específico', () => {
+    const p = ler(exemplo()).plan;
+    p.startDate = p.cycleAnchorDate = '2028-03-01';
+    p.activities[0].requiresClearance = true;
+    p.activities[0].dayTypeIds = [];
+    p.activities[0].fromDay = 2;
+    p.activities[0].toDay = 3;
+    expect(preverDiaPlano(p, '2028-03-01')).toMatchObject({ atividades: [], condicionadas: [] });
+    expect(preverDiaPlano(p, '2028-03-03')).toMatchObject({ atividades: [], condicionadas: [{ id: 'atividade-a' }] });
+    expect(preverDiaPlano(p, '2028-03-04')).toMatchObject({ atividades: [], condicionadas: [] });
+  });
+  it('sinaliza alteração de escala e duração sem recalcular registros passados', () => {
+    const a = ler(exemplo()).plan, b = ler(exemplo()).plan;
+    b.cycle = ['dia-b', 'dia-a'];
+    b.durationDays = null;
+    expect(preverEdicaoPlano(a, b)).toMatchObject({ escalaAlterada: true, duracaoAlterada: true });
+  });
+
+  it('separa séries ao mudar frequência ou fuso', () => {
+    const a = ler(exemplo()).plan, b = ler(exemplo()).plan;
+    b.metrics[0].frequency = 'daily';
+    expect(preverEdicaoPlano(a,b).novasSeries).toEqual(['metrica-a']);
+    b.metrics[0].frequency = a.metrics[0].frequency;
+    b.timezone = 'UTC';
+    expect(preverEdicaoPlano(a,b).novasSeries).toEqual(['metrica-a']);
+  });
+  it('rejeita contagens fracionárias e duração negativa', () => {
+    const p = ler(exemplo()).plan;
+    p.metrics[0].kind = 'count';
+    p.metrics[0].min = 0.5;
+    expect(() => validarRascunhoPlano(p)).toThrow(/inteiros/);
+    p.metrics[0].kind = 'duration'; p.metrics[0].min = -1;
+    expect(() => validarRascunhoPlano(p)).toThrow(/negativo/);
+  });
+});
+
+describe('acompanhamento dos indicadores', () => {
+  it('usa a data civil do fuso do plano e segunda-feira para semana',()=>{
+    expect(diaDoPlano('America/Sao_Paulo',new Date('2026-11-27T01:00:00Z'))).toBe('2026-11-26');
+    expect(periodoDoIndicador('2026-11-29','weekly')).toBe('2026-11-23');
+    expect(periodoDoIndicador('2026-11-29','daily')).toBe('2026-11-29');
+    expect(deslocarDiaPlano('2028-03-01',-1)).toBe('2028-02-29');
+  });
+  it('não transforma lacuna em zero, mas considera o zero registrado',()=>{
+    expect(resumoDoIndicador([])).toEqual({n:0,media:null,ultimo:null,minimo:null,maximo:null});
+    expect(resumoDoIndicador([{period_start:'2026-11-26',value:0},{period_start:'2026-11-24',value:10}])).toEqual({n:2,media:5,ultimo:0,minimo:0,maximo:10});
+  });
+});
+
+describe('planos na linha do tempo privada',()=>{
+  it('intercala atividades por horário sem torná-las tarefas ou alterar a lista',()=>{
+    const itens: import('../src/dados/regras/hoje').ItemHoje[]=[];
+    const p={id:'p:a',planId:'p',titulo:'Ler',hora:'10:00',feito:false,opcional:true};
+    expect(linhaDoHoje(itens,[],540,[p]).map(x=>x.k)).toEqual(['agora','plano']);
+    expect(linhaDoHoje(itens,[],660,[p]).map(x=>x.k)).toEqual(['plano','agora']);
+    expect(linhaDoHoje(itens,[],540,[{...p,hora:'inválida'}])).toEqual([]);
+    expect(itens).toEqual([]);
+  });
+});
+
+describe('registro rápido e referência inicial',()=>{
+  it('oferece somente escalas inteiras curtas e inclui zero',()=>{
+    const m=ler(exemplo()).plan.metrics[0];
+    expect(opcoesRapidasPlano(m)).toEqual([0,1,2,3,4,5,6,7,8,9,10]);
+    expect(opcoesRapidasPlano({...m,max:100})).toEqual([]);
+    expect(opcoesRapidasPlano({...m,min:0.5})).toEqual([]);
+    expect(opcoesRapidasPlano({...m,kind:'quantity'})).toEqual([]);
+  });
+  it('compara somente observações com datas distintas e preserva zero',()=>{
+    const a={period_start:'2026-11-26',value:10}, b={period_start:'2026-11-27',value:0};
+    expect(compararPrimeiroRegistro(a,b)).toBe(-10);
+    expect(compararPrimeiroRegistro(null,b)).toBeNull();
+    expect(compararPrimeiroRegistro(a,a)).toBeNull();
+    expect(compararPrimeiroRegistro(b,a)).toBeNull();
+  });
+});
