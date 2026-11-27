@@ -15,9 +15,9 @@ function Valor({metrica,serie,valor,ocupado,aoSalvar,aoLimpar}:{
   const [v,setV]=useState(valor===null?'':String(valor));
   const [erro,setErro]=useState('');
   const salvar=()=>{try{
-    if(!v.trim())throw Error();
+    if(!v.trim()){throw Error();}
     const n=valorDeMetrica(metrica,Number(v.replace(',','.')));
-    if(n===null)throw Error();
+    if(n===null){throw Error();}
     setErro('');aoSalvar(n);
   }catch{setErro('Informe um valor dentro da escala.');}};
   return <View className="gap-2 p-3 rounded-2xl border border-border bg-card">
@@ -33,8 +33,8 @@ function Historico({owner,plano,dia}:{owner:string;plano:string;dia:string}) {
   const [dias,setDias]=useState(30);
   const [entradas,setEntradas]=useState<{period_start:string;value:number}[]>([]);
   const [estado,setEstado]=useState('Carregando indicadores…');
-  useEffect(()=>{let vivo=true;lerSeriesPlano(owner,plano).then(xs=>{if(vivo){setSeries(xs);setSerie(xs[0]?.id??'');setEstado(xs.length?'':'Sem indicadores.');}}).catch(()=>{if(vivo)setEstado('Não foi possível carregar.');});return()=>{vivo=false;};},[owner,plano]);
-  useEffect(()=>{let vivo=true;if(!serie)return;historicoPlano(owner,plano,serie,dia,dias).then(xs=>{if(vivo){setEntradas(xs);setEstado('');}}).catch(()=>{if(vivo)setEstado('Não foi possível carregar.');});return()=>{vivo=false;};},[owner,plano,serie,dia,dias]);
+  useEffect(()=>{let vivo=true;lerSeriesPlano(owner,plano).then(xs=>{if(vivo){setSeries(xs);setSerie(xs[0]?.id??'');setEstado(xs.length?'':'Sem indicadores.');}}).catch(()=>{if(vivo){setEstado('Não foi possível carregar.');}});return()=>{vivo=false;};},[owner,plano]);
+  useEffect(()=>{let vivo=true;if(!serie){return;}historicoPlano(owner,plano,serie,dia,dias).then(xs=>{if(vivo){setEntradas(xs);setEstado('');}}).catch(()=>{if(vivo){setEstado('Não foi possível carregar.');}});return()=>{vivo=false;};},[owner,plano,serie,dia,dias]);
   const s=series.find(x=>x.id===serie),r=resumoDoIndicador(entradas);
   return <View className="gap-3">
     <Texto estilo="titulo">Evolução</Texto>
@@ -57,34 +57,35 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
   const [tentativa,setTentativa]=useState<OperacaoPlano|null>(null);
   const [contador,setContador]=useState(0);
   const [diaEscolhido,setDiaEscolhido]=useState<string|null>(null);
+  const [carregandoDia,setCarregandoDia]=useState(true);
   const [exportando,setExportando]=useState(false);
   const [confirmarExcluir,setConfirmarExcluir]=useState(false);
   const vivo=useRef(true);
   const trava=useRef(false);
   useEffect(()=>{vivo.current=true;return()=>{vivo.current=false;};},[]);
-  useEffect(()=>{let atual=true;lerUltimaRevisao(owner,plano).then(async u=>{const d=await lerDiaPlano(owner,plano,u,diaEscolhido??undefined);if(atual){setUltima(u);setDia(d);setErro('');}}).catch(()=>{if(atual)setErro('Não foi possível carregar o plano.');});return()=>{atual=false;};},[owner,plano,contador,diaEscolhido]);
+  useEffect(()=>{let atual=true;setCarregandoDia(true);lerUltimaRevisao(owner,plano).then(async u=>{const d=await lerDiaPlano(owner,plano,u,diaEscolhido??undefined);if(atual){setUltima(u);setDia(d);setErro('');setCarregandoDia(false);}}).catch(()=>{if(atual){setDia(null);setErro('Não foi possível carregar o plano.');setCarregandoDia(false);}});return()=>{atual=false;};},[owner,plano,contador,diaEscolhido]);
   const executar=async(op:OperacaoPlano)=>{
-    if(trava.current)return;trava.current=true;setOcupado(true);setErro('');
+    if(trava.current){return;}trava.current=true;setOcupado(true);setErro('');
     try{
-      const r=await enviarOperacaoPlano(op);if(!vivo.current)return;
+      const r=await enviarOperacaoPlano(op);if(!vivo.current){return;}
       if(r.estado==='incerta'){setTentativa(op);setErro(r.mensagem);return;}
       setTentativa(null);
       if(r.estado==='recusada'){setErro(r.mensagem);return;}
       if(op.p_action==='status'||op.p_action==='delete'){aoAtualizar();return;}
       setContador(n=>n+1);
-    }finally{trava.current=false;if(vivo.current)setOcupado(false);}
+    }finally{trava.current=false;if(vivo.current){setOcupado(false);}}
   };
-  const agir=(acao:string,revisao:number,payload:Json)=>{if(!tentativa&&!ocupado)void executar(operacaoPlano(owner,plano.id,acao,revisao,payload));};
+  const agir=(acao:string,revisao:number,payload:Json)=>{if(!tentativa&&!ocupado){void executar(operacaoPlano(owner,plano.id,acao,revisao,payload));}};
   const baixar=async()=>{setExportando(true);setErro('');try{
     const arquivo=await exportarPlanosPessoais(owner,plano.id);
-    const sessao=await supabase.auth.getSession();if(!vivo.current||sessao.data.session?.user.id!==owner)return;
+    const sessao=await supabase.auth.getSession();if(!vivo.current||sessao.data.session?.user.id!==owner){return;}
     const texto=JSON.stringify(arquivo,null,2),nome='homya-plano-historico.json';
     if(Platform.OS==='web'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto],{type:'application/json'}));a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}
-    else await Share.share({title:nome,message:texto});
-  }catch{if(vivo.current)setErro('Não foi possível exportar o histórico completo.');}finally{if(vivo.current)setExportando(false);}};
+    else {await Share.share({title:nome,message:texto});}
+  }catch{if(vivo.current){setErro('Não foi possível exportar o histórico completo.');}}finally{if(vivo.current){setExportando(false);}}};
   const p=dia?.revisao?.plano,rev=dia?.revisao?.revision;
   const prev=p&&dia?preverDiaPlano(p,dia.dia):null;
-  const bloqueado=ocupado||!!tentativa||plano.status!=='active';
+  const bloqueado=ocupado||carregandoDia||!!tentativa||plano.status!=='active';
   return <View className="gap-4">
     <Botao titulo="Voltar aos planos" tipo="texto" disabled={ocupado||!!tentativa} onPress={aoVoltar}/>
     <Texto estilo="titulo">{plano.nome}</Texto>
@@ -92,9 +93,9 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
     {ultima?<><Botao titulo="Editar plano" tipo="contorno" disabled={ocupado||!!tentativa||plano.status==='archived'} onPress={()=>aoEditar(ultima)}/>
     <Fichas rotulo="Acompanhamento" valor={secao} opcoes={[[ 'dia','Hoje'],['hist','Evolução'],['ajustes','Gerenciar']]} aoTocar={setSecao}/>
     {secao==='dia'?<View className="gap-3">
-      {dia?<View className="gap-2"><Texto estilo="detalhe">Data dos registros: {dia.dia}</Texto><View className="flex-row flex-wrap gap-2"><Botao titulo="Dia anterior" pequeno tipo="contorno" disabled={bloqueado} onPress={()=>setDiaEscolhido(deslocarDiaPlano(dia.dia,-1))}/><Botao titulo="Hoje" pequeno tipo="contorno" disabled={bloqueado} onPress={()=>setDiaEscolhido(null)}/><Botao titulo="Próximo dia" pequeno tipo="contorno" disabled={bloqueado||dia.dia>=diaDoPlano(ultima.plano.timezone)} onPress={()=>setDiaEscolhido(deslocarDiaPlano(dia.dia,1))}/></View></View>:null}
+      {dia?<View className="gap-2"><Texto estilo="detalhe">Data dos registros: {dia.dia}</Texto><View className="flex-row flex-wrap gap-2"><Botao titulo="Dia anterior" pequeno tipo="contorno" disabled={bloqueado} onPress={()=>{setCarregandoDia(true);setDiaEscolhido(deslocarDiaPlano(dia.dia,-1));}}/><Botao titulo="Hoje" pequeno tipo="contorno" disabled={bloqueado} onPress={()=>{if(diaEscolhido!==null){setCarregandoDia(true);setDiaEscolhido(null);}}}/><Botao titulo="Próximo dia" pequeno tipo="contorno" disabled={bloqueado||dia.dia>=diaDoPlano(ultima.plano.timezone)} onPress={()=>{setCarregandoDia(true);setDiaEscolhido(deslocarDiaPlano(dia.dia,1));}}/></View></View>:null}
       {dia?.revisao&&ultima.revision!==dia.revisao.revision?<Texto estilo="detalhe" tom="suave">A edição mais recente entra em vigor em {ultima.effective_on}.</Texto>:null}
-      {prev?.estado==='previa'&&dia&&p&&rev!==undefined?<>
+      {carregandoDia?<Texto tom="suave">Carregando registros…</Texto>:prev?.estado==='previa'&&dia&&p&&rev!==undefined?<>
         <Texto estilo="titulo">Dia {prev.numeroDia} · {prev.tipo.name}</Texto>
         {prev.fases.map(f=><Texto key={f.id} tom="suave">{f.name}</Texto>)}
         {p.recoveryMode?<Texto estilo="detalhe" tom="suave">Sem cobrança por sequência, pontos ou atrasos. Registre apenas o que fizer sentido.</Texto>:null}
@@ -105,7 +106,7 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
           {a.recordMode==='done'?<Botao pequeno tipo="contorno" disabled={bloqueado} titulo={dia.atividades.some(x=>x.activity_id===a.id)?'Feito · desmarcar':'Marcar como feito'} onPress={()=>agir('activity',rev,{activity:a.id,day:dia.dia,done:!dia.atividades.some(x=>x.activity_id===a.id)})}/>:a.metricId?<Texto estilo="detalhe" tom="suave">Registre no indicador vinculado abaixo.</Texto>:null}
         </View>)}
         {prev.condicionadas.map(a=><View key={a.id} className="p-3 rounded-2xl border border-border"><Texto>{a.name}</Texto><Texto estilo="detalhe" tom="suave">Condicionada à liberação prévia. Não é possível marcar aqui.</Texto></View>)}
-        {p.checkInFrequency!=='off'?<><Texto estilo="titulo">Indicadores</Texto>{dia.series.map(s=>{const m=p.metrics.find(x=>x.id===s.metric_id);if(!m)return null;const e=dia.registros.find(x=>x.series_id===s.id&&x.period_start===periodoDoIndicador(dia.dia,s.frequency));return <Valor key={s.id+'-'+contador} metrica={m} serie={s} valor={e?.value??null} ocupado={bloqueado} aoSalvar={value=>agir('record',rev,{series:s.id,day:dia.dia,value})} aoLimpar={()=>agir('clear-record',rev,{series:s.id,day:dia.dia})}/>;})}</>:<Texto tom="suave">Check-in desativado neste plano.</Texto>}
+        {p.checkInFrequency!=='off'?<><Texto estilo="titulo">Indicadores</Texto>{dia.series.map(s=>{const m=p.metrics.find(x=>x.id===s.metric_id);if(!m){return null;}const e=dia.registros.find(x=>x.series_id===s.id&&x.period_start===periodoDoIndicador(dia.dia,s.frequency));return <Valor key={s.id+'-'+dia.dia+'-'+contador} metrica={m} serie={s} valor={e?.value??null} ocupado={bloqueado} aoSalvar={value=>agir('record',rev,{series:s.id,day:dia.dia,value})} aoLimpar={()=>agir('clear-record',rev,{series:s.id,day:dia.dia})}/>;})}</>:<Texto tom="suave">Check-in desativado neste plano.</Texto>}
       </>:<Texto tom="suave">Não há atividades previstas para hoje.</Texto>}
     </View>:null}
     {secao==='hist'?<Historico owner={owner} plano={plano.id} dia={dia?.dia??diaDoPlano(ultima.plano.timezone)}/>:null}

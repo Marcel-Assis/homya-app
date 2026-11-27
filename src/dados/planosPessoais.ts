@@ -9,8 +9,7 @@ export type PlanoSalvo = Row<'personal_plans'> & { nome: string };
 export type SeriePlano = Row<'personal_plan_series'>;
 export type RevisaoPlano = { revision: number; effective_on: string; plano: PlanoPessoalV1 };
 export type DiaSalvo = { revisao: RevisaoPlano | null; dia: string; series: SeriePlano[]; registros: Row<'personal_plan_entries'>[]; atividades: Row<'personal_plan_activity_entries'>[] };
-type Args = Database['public']['Functions']['personal_plan_mutate']['Args'];
-export type OperacaoPlano = Args;
+export type OperacaoPlano = Database['public']['Functions']['personal_plan_mutate']['Args'];
 const mensagem = () => new Error('Não foi possível carregar os planos. Confira a conexão.');
 async function verificarConta(owner: string) {
   const s = await supabase.auth.getSession();
@@ -42,7 +41,7 @@ export async function lerDiaPlano(owner: string, plano: PlanoSalvo, ultima: Revi
   await verificarConta(owner);
   const r = await supabase.from('personal_plan_revisions').select('revision,effective_on,document').eq('owner_id',owner).eq('plan_id',plano.id).lte('effective_on',dia).order('effective_on',{ascending:false}).order('revision',{ascending:false}).limit(1).maybeSingle();
   if (r.error) throw mensagem();
-  if (!r.data) return { revisao:null,dia,series:[],registros:[],atividades:[] };
+  if (!r.data) { await verificarConta(owner); return { revisao:null,dia,series:[],registros:[],atividades:[] }; }
   const revisao = {revision:r.data.revision,effective_on:r.data.effective_on,plano:modelo(r.data.document)};
   const [s,e,a] = await Promise.all([
     supabase.from('personal_plan_series').select('*').eq('owner_id',owner).eq('plan_id',plano.id).lte('introduced_revision',revisao.revision).or('retired_revision.is.null,retired_revision.gt.'+revisao.revision).limit(128),
@@ -56,12 +55,16 @@ export async function lerDiaPlano(owner: string, plano: PlanoSalvo, ultima: Revi
 export async function lerSeriesPlano(owner:string, plano:string): Promise<SeriePlano[]> {
   await verificarConta(owner);
   const r=await supabase.from('personal_plan_series').select('*').eq('owner_id',owner).eq('plan_id',plano).order('introduced_revision',{ascending:false}).limit(1000);
-  if(r.error)throw mensagem(); await verificarConta(owner);return r.data??[];
+  if (r.error) { throw mensagem(); }
+  await verificarConta(owner);
+  return r.data??[];
 }
 export async function historicoPlano(owner:string, plano:string, serie:string, dia:string, dias:number) {
   await verificarConta(owner);
   const r=await supabase.from('personal_plan_entries').select('period_start,value').eq('owner_id',owner).eq('plan_id',plano).eq('series_id',serie).gte('period_start',deslocarDiaPlano(dia,1-dias)).lte('period_start',dia).order('period_start').limit(100);
-  if(r.error)throw mensagem();await verificarConta(owner);return r.data??[];
+  if (r.error) { throw mensagem(); }
+  await verificarConta(owner);
+  return r.data??[];
 }
 export function operacaoPlano(owner:string, plano:string, acao:string, revisao:number, payload:Json): OperacaoPlano {
   return {p_owner:owner,p_plan:plano,p_request:novoId(),p_action:acao,p_expected:revisao,p_payload:payload};
@@ -84,12 +87,12 @@ export async function exportarPlanosPessoais(owner:string, plano?:string) {
     }
     throw new Error('Exportação muito grande. Exporte um plano por vez.');
   }
-  const planos=await todas((a,b)=>{let q=supabase.from('personal_plans').select('*').eq('owner_id',owner);if(plano)q=q.eq('id',plano);return q.order('id').range(a,b);});
+  const planos=await todas((a,b)=>{let q=supabase.from('personal_plans').select('*').eq('owner_id',owner);if(plano){q=q.eq('id',plano);}return q.order('id').range(a,b);});
   if(plano&&!planos.length)throw mensagem();
-  const revisoes=await todas((a,b)=>{let q=supabase.from('personal_plan_revisions').select('*').eq('owner_id',owner);if(plano)q=q.eq('plan_id',plano);return q.order('plan_id').order('revision').range(a,b);});
-  const series=await todas((a,b)=>{let q=supabase.from('personal_plan_series').select('*').eq('owner_id',owner);if(plano)q=q.eq('plan_id',plano);return q.order('id').range(a,b);});
-  const registros=await todas((a,b)=>{let q=supabase.from('personal_plan_entries').select('*').eq('owner_id',owner);if(plano)q=q.eq('plan_id',plano);return q.order('series_id').order('period_start').range(a,b);});
-  const atividades=await todas((a,b)=>{let q=supabase.from('personal_plan_activity_entries').select('*').eq('owner_id',owner);if(plano)q=q.eq('plan_id',plano);return q.order('plan_id').order('activity_id').order('on_day').range(a,b);});
+  const revisoes=await todas((a,b)=>{let q=supabase.from('personal_plan_revisions').select('*').eq('owner_id',owner);if(plano){q=q.eq('plan_id',plano);}return q.order('plan_id').order('revision').range(a,b);});
+  const series=await todas((a,b)=>{let q=supabase.from('personal_plan_series').select('*').eq('owner_id',owner);if(plano){q=q.eq('plan_id',plano);}return q.order('id').range(a,b);});
+  const registros=await todas((a,b)=>{let q=supabase.from('personal_plan_entries').select('*').eq('owner_id',owner);if(plano){q=q.eq('plan_id',plano);}return q.order('series_id').order('period_start').range(a,b);});
+  const atividades=await todas((a,b)=>{let q=supabase.from('personal_plan_activity_entries').select('*').eq('owner_id',owner);if(plano){q=q.eq('plan_id',plano);}return q.order('plan_id').order('activity_id').order('on_day').range(a,b);});
   await verificarConta(owner);
   return {format:'homya.personal-plan-history',version:1,exportedAt:new Date().toISOString(),planos,revisoes,series,registros,atividades};
 }

@@ -48,7 +48,7 @@ export function ResumoDoHoje({ pedidos, abrirSino, mercado }: { pedidos: number;
   const [reler,setReler]=useState(0);
   useFocusEffect(useCallback(()=>{
     let vivo=true;
-    if(owner) contarPlanosAtivos(owner).then(n=>{if(vivo)setPlanos({owner,n});}).catch(()=>{if(vivo)setPlanos(null);});
+    if(owner){contarPlanosAtivos(owner).then(n=>{if(vivo){setPlanos({owner,n});}}).catch(()=>{if(vivo){setPlanos(null);}});}
     return()=>{vivo=false;};
   },[owner,reler]));
   const ativos=planos?.owner===owner?(planos?.n??0):0;
@@ -138,7 +138,7 @@ export function ResumoDoHoje({ pedidos, abrirSino, mercado }: { pedidos: number;
                   aoTocar={abrirSino}
                 />
               );
-            if(k==='planos')return <Cartao key={k} nome="Planos pessoais" icone={CalendarDays} cor={corDoCartao(i)} numero={String(ativos)} unidade={ativos===1?'plano ativo':'planos ativos'} detalhe="Acompanhar hoje" largo={largo} aoTocar={()=>setJanela(owner??null)}/>;
+            if(k==='planos'){return <Cartao key={k} nome="Planos pessoais" icone={CalendarDays} cor={corDoCartao(i)} numero={String(ativos)} unidade={ativos===1?'plano ativo':'planos ativos'} detalhe="Acompanhar hoje" largo={largo} aoTocar={()=>setJanela(owner??null)}/>;}
             const l = linhas.find(x => x.k === k)!;
             return (
               <Cartao
