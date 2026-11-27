@@ -55,7 +55,7 @@ function Historico({owner,plano,dia}:{owner:string;plano:string;dia:string}) {
   const [entradas,setEntradas]=useState<{period_start:string;value:number}[]>([]);
   const [estado,setEstado]=useState('Carregando indicadores…');
   const [primeiro,setPrimeiro]=useState<{period_start:string;value:number}|null>(null);
-  useEffect(()=>{let vivo=true;lerSeriesPlano(owner,plano).then(xs=>{if(vivo){setSeries(xs);setSerie(xs[0]?.id??'');setEstado(xs.length?'':'Sem indicadores.');}}).catch(()=>{if(vivo){setEstado('Não foi possível carregar.');}});return()=>{vivo=false;};},[owner,plano]);
+  useEffect(()=>{let vivo=true;lerSeriesPlano(owner,plano).then(xs=>{if(vivo){setSeries(xs);setSerie(xs[0]?.id??'');setEstado(xs.length?'Carregando…':'Sem indicadores.');}}).catch(()=>{if(vivo){setEstado('Não foi possível carregar.');}});return()=>{vivo=false;};},[owner,plano]);
   useEffect(()=>{let vivo=true;if(!serie){return;}Promise.all([historicoPlano(owner,plano,serie,dia,90),primeiroRegistroPlano(owner,plano,serie)]).then(([xs,p])=>{if(vivo){setEntradas(xs);setPrimeiro(p);setEstado('');}}).catch(()=>{if(vivo){setEstado('Não foi possível carregar.');}});return()=>{vivo=false;};},[owner,plano,serie,dia]);
   const s=series.find(x=>x.id===serie),visiveis=entradas.filter(e=>e.period_start>=deslocarDiaPlano(dia,1-dias)&&e.period_start<=dia),r=resumoDoIndicador(visiveis);
   const comparacao=s?compararPeriodosPlano(entradas,dia,s.frequency==='weekly'?'weekly':'daily',janela):null;
@@ -64,7 +64,7 @@ function Historico({owner,plano,dia}:{owner:string;plano:string;dia:string}) {
   return <View className="gap-3">
     <Texto estilo="titulo">Evolução</Texto>
     <Texto estilo="detalhe" tom="suave">Cada série conserva a unidade e a escala da sua revisão. Dias sem registro não são zero.</Texto>
-    <Fichas rotulo="Série" valor={serie} opcoes={series.map(x=>[x.id,x.metric_id+' · '+x.unit+' · v'+x.introduced_revision])} aoTocar={x=>{setSerie(x);setEntradas([]);setPrimeiro(null);setEstado('Carregando…');}}/>
+    <Fichas rotulo="Série" valor={serie} opcoes={series.map(x=>[x.id,x.metric_id+' · '+x.unit+' · v'+x.introduced_revision])} aoTocar={x=>{if(x!==serie){setSerie(x);setEntradas([]);setPrimeiro(null);setEstado('Carregando…');}}}/>
     <Fichas rotulo="Período" valor={dias} opcoes={[[7,'7 dias'],[14,'14 dias'],[30,'30 dias'],[90,'90 dias']]} aoTocar={n=>{setDias(n);}}/>
     {estado?<Texto tom="suave">{estado}</Texto>:<><Texto estilo="titulo">{r.n} observações</Texto><Texto>Último: {r.ultimo??'—'} {s?.unit??''}</Texto><Texto>Média: {r.media===null?'—':r.media.toLocaleString('pt-BR',{maximumFractionDigits:2})}</Texto><Texto>Mínimo: {r.minimo??'—'} · Máximo: {r.maximo??'—'}</Texto>
     {primeiro?<Texto>Primeiro registro da série: {primeiro.value} {s?.unit??''} · {primeiro.period_start}</Texto>:null}
@@ -151,7 +151,7 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
 
       </>:<Texto tom="suave">Não há atividades previstas para hoje.</Texto>}
     </View>:null}
-    {secao==='hist'&&hojePlano?<><Calendario owner={owner} plano={plano.id} hoje={hojePlano} selecionado={dia?.dia??hojePlano} ocupado={ocupado||!!tentativa} aoDia={d=>{setCarregandoDia(true);setDiaEscolhido(d);setSecao('dia');}}/><Historico owner={owner} plano={plano.id} dia={dia?.dia??hojePlano}/></>:null}
+    {secao==='hist'&&hojePlano?<><Calendario owner={owner} plano={plano.id} hoje={hojePlano} selecionado={dia?.dia??hojePlano} ocupado={ocupado||!!tentativa} aoDia={d=>{if(d!==dia?.dia){setCarregandoDia(true);setDiaEscolhido(d);}setSecao('dia');}}/><Historico key={owner+':'+plano.id+':'+(dia?.dia??hojePlano)} owner={owner} plano={plano.id} dia={dia?.dia??hojePlano}/></>:null}
     {secao==='ajustes'?<View className="gap-3">
       <Botao titulo="Exportar histórico privado" tipo="contorno" enviando={exportando} disabled={ocupado||!!tentativa} onPress={()=>void baixar()}/><Texto estilo="detalhe" tom="suave">O arquivo contém dados pessoais. Guarde-o em local seguro.</Texto>
       {plano.status!=='archived'?<Botao titulo={plano.status==='paused'?'Retomar':'Pausar'} tipo="contorno" disabled={ocupado||!!tentativa} onPress={()=>agir('status',plano.current_revision,{from:plano.status,to:plano.status==='paused'?'active':'paused'})}/>:null}

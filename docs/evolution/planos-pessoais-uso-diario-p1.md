@@ -23,3 +23,5 @@
 
 ## Integração candidata
 P0 confirmado na main em 215920e, CI completo verde. P1 inclui leitura de calendário por revisão e marcações, com paginação e verificação de conta; calendário acessível, comparação de períodos completos, instruções recolhíveis e filtros de atividades. Favoritos temporários no plano aberto (não persistidos, sem alteração de banco). Indicadores não marcam dias no calendário nesta versão: pontos representam apenas atividades marcadas. Nenhuma alteração de histórico, migração, notificação ou vínculo com hábitos. A UI está em branch, aprovação e CI final necessários; confirmar diagrama de dependências, documentos gerados e testes antes do merge. Histórico compara até 90 dias de uma série, sem consultas extras por dia. Sem dados reais nos testes.
+
+Revisão adicional: selecionar a data já carregada ou a série já selecionada não reinicia carregamento sem nova consulta; histórico remonta ao trocar data, conta ou plano; aguarda observações antes de apresentar resumo. Não inclui confirmação de publicação do P0 no Cloudflare (merge e CI confirmados).
