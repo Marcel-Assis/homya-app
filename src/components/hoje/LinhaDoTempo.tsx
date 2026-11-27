@@ -5,7 +5,7 @@
    tarefa terem o mesmo jeito em todo lugar. */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import { Bell, Check, ClipboardList } from 'lucide-react-native';
+import { Bell, Check, ClipboardList, Timer, Hash } from 'lucide-react-native';
 
 import { Icone, LinhaItem, Texto } from '@/components/ui';
 import { cn } from '@/lib/cn';
@@ -113,7 +113,7 @@ export function CapaProxima({
 const rotuloDoBloco = (b: NaLinha) => (b.papel === 'turno' ? `${horaCurta(b.s)} às ${horaCurta(b.e)}` : b.dur ? `${horaCurta(b.s)} · ${duracaoTexto(b.dur)}` : horaCurta(b.s));
 
 /* Marcação direta só de atividades 'done'; RPC privada e retentativa idempotente. */
-export function AcaoPlanoNaLinha({owner,p,aoAbrir,detalhe}:{owner?:string;p:PlanoNaLinha;aoAbrir:()=>void;detalhe:string[]}) {
+export function AcaoPlanoNaLinha({owner,p,aoAbrir,aoRegistrar,detalhe}:{owner?:string;p:PlanoNaLinha;aoAbrir:()=>void;aoRegistrar?:()=>void;detalhe:string[]}) {
   const [ocupado,setOcupado]=useState(false);
   const [pendente,setPendente]=useState<OperacaoPlano|null>(null);
   const [erro,setErro]=useState('');
@@ -135,7 +135,7 @@ export function AcaoPlanoNaLinha({owner,p,aoAbrir,detalhe}:{owner?:string;p:Plan
   };
   const podeMarcar=!!(owner&&p.marcavel&&p.activityId&&p.revision!==undefined&&p.day);
   const tocar=podeMarcar&&!ocupado?()=>void agir():undefined;
-  return <View><LinhaItem titulo={p.titulo} detalhe={detalhe} feito={feito} riscado confirmarAntes icone={podeMarcar?undefined:ClipboardList} aoConcluir={tocar} aoDesmarcar={tocar} rotuloConcluir={pendente?`Repetir registro: ${p.titulo}`:feito?`Desmarcar ${p.titulo}`:`Concluir ${p.titulo}`} aoTocar={aoAbrir} rotuloTocar={`Abrir atividade do plano: ${p.titulo}`}/>{ocupado||erro?<Texto className="pb-2 pl-16 pr-4" estilo="detalhe" tom={erro?'atencao':'suave'} accessibilityLiveRegion="polite">{ocupado?'Registrando…':pendente?`${erro} · Toque no círculo para repetir.`:erro}</Texto>:null}</View>;
+  return <View><LinhaItem titulo={p.titulo} detalhe={p.metricId?[detalhe[0],p.valorRegistro??'Sem registro']:detalhe} feito={feito} riscado confirmarAntes icone={podeMarcar?undefined:p.modo==='minutes'?Timer:p.modo==='quantity'?Hash:ClipboardList} controle={p.metricId&&aoRegistrar?<Pressable accessibilityRole="button" accessibilityLabel={`Registrar indicador de ${p.titulo}`} className="min-h-toque justify-center" onPress={aoRegistrar}><Texto estilo="detalhe" className="text-primary">{p.valorRegistro?'Editar':'Registrar'}</Texto></Pressable>:undefined} aoConcluir={tocar} aoDesmarcar={tocar} rotuloConcluir={pendente?`Repetir registro: ${p.titulo}`:feito?`Desmarcar ${p.titulo}`:`Concluir ${p.titulo}`} aoTocar={aoAbrir} rotuloTocar={`Abrir atividade do plano: ${p.titulo}`}/>{ocupado||erro?<Texto className="pb-2 pl-16 pr-4" estilo="detalhe" tom={erro?'atencao':'suave'} accessibilityLiveRegion="polite">{ocupado?'Registrando…':pendente?`${erro} · Toque no círculo para repetir.`:erro}</Texto>:null}</View>;
 }
 
 /* a linha do tempo do dia (Gus 16/11, forma B): o fio fino com os pontos à esquerda e, em cada coisa, a hora como rótulo logo acima
@@ -156,7 +156,7 @@ export function LinhaDoTempoDoHoje({
   L: NaLinhaDoHoje[];
   linha: (i: ItemHoje) => ReactNode;
   aoBloco: (b: NaLinha) => void;
-  aoPlano?: (p: PlanoNaLinha) => void;
+  aoPlano?: (p: PlanoNaLinha,registrar?:boolean) => void;
   ownerPlano?:string;
   agora: number;
   noAgora?: ReactNode;
@@ -227,7 +227,7 @@ export function LinhaDoTempoDoHoje({
                   {x.s > agora ? ` · ${quandoFalta(x.s, agora)}` : ''}
                 </Texto>
                 <View className="overflow-hidden rounded-[20px] bg-card">
-                  {grupo.map(g=>g.k==='item'?<View key={g.i.id}>{linha(semAHora(g.i))}</View>:g.k==='plano'?<AcaoPlanoNaLinha key={`${ownerPlano}:${g.p.id}:${g.p.day}`} owner={ownerPlano} p={g.p} detalhe={['Plano pessoal',g.p.opcional?'Opcional':g.p.marcavel?'':'Abrir detalhes']} aoAbrir={()=>aoPlano?.(g.p)}/>:null)}
+                  {grupo.map(g=>g.k==='item'?<View key={g.i.id}>{linha(semAHora(g.i))}</View>:g.k==='plano'?<AcaoPlanoNaLinha key={`${ownerPlano}:${g.p.id}:${g.p.day}`} owner={ownerPlano} p={g.p} detalhe={['Plano pessoal',g.p.opcional?'Opcional':g.p.marcavel?'':'Abrir detalhes']} aoAbrir={()=>aoPlano?.(g.p)} aoRegistrar={()=>aoPlano?.(g.p,true)}/>:null)}
                 </View>
               </View>
             </View>
