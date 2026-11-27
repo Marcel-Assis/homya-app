@@ -54,6 +54,8 @@ export async function lerDiaPlano(owner: string, plano: PlanoSalvo, ultima: Revi
   if (r.error) throw mensagem();
   if (!r.data) { await verificarConta(owner); return { revisao:null,dia,series:[],registros:[],atividades:[],vinculados:[],vinculos:[],excecoes:[] }; }
   const revisao = {revision:r.data.revision,effective_on:r.data.effective_on,plano:modelo(r.data.document)};
+  /* Prévia futura: só a revisão efetiva, sem ler ou apresentar observações como registros futuros. */
+  if(dia>diaDoPlano(revisao.plano.timezone)){await verificarConta(owner);return {revisao,dia,series:[],registros:[],atividades:[],vinculados:[],vinculos:[],excecoes:[]};}
   const [s,e,a,vinculos,x] = await Promise.all([
     supabase.from('personal_plan_series').select('*').eq('owner_id',owner).eq('plan_id',plano.id).lte('introduced_revision',revisao.revision).or('retired_revision.is.null,retired_revision.gt.'+revisao.revision).limit(128),
     supabase.from('personal_plan_entries').select('*').eq('owner_id',owner).eq('plan_id',plano.id).in('period_start',[dia,periodoDoIndicador(dia,'weekly')]).limit(256),
@@ -160,7 +162,7 @@ export async function lerPainelPlanos(owner:string,dia:string,fuso:string):Promi
       const prev=projetarExcecoesPlano(revisao.plano,dia,revisao.revision,d.excecoes);
       if(prev.estado!=='previa'){return null;}
       const feitas=d.atividades.map(e=>e.activity_id);
-      return {tipo:prev.tipo.name,resumo:resumirDiaPlano(revisao.plano,dia,feitas,d.series,observacoesDiaPlano(d)),linhas:prev.atividades.flatMap(a=>a.recordMode!=='link'?[{id:p.id+':'+a.id,planId:p.id,titulo:a.name,hora:a.time??'',feito:feitas.includes(a.id),opcional:a.optional,activityId:a.id,revision:revisao.revision,day:dia,marcavel:a.recordMode==='done'}]:[])};
+      return {tipo:prev.tipo.name,resumo:resumirDiaPlano(revisao.plano,dia,feitas,d.series,observacoesDiaPlano(d)),linhas:prev.atividades.flatMap(a=>{if(a.recordMode==='link'){return [];}const metrica=revisao.plano.metrics.find(m=>m.id===a.metricId&&(revisao.plano.checkInFrequency!=='off'||m.kind!=='rating'));const serie=d.series.find(s=>s.metric_id===metrica?.id);const vinculo=d.vinculados.find(v=>v.series_id===serie?.id);const registro=serie?d.registros.find(e=>e.series_id===serie.id&&e.period_start===periodoDoIndicador(dia,serie.frequency)):undefined;const valor=vinculo?(vinculo.estado==='registrado'?vinculo.valor:null):registro?.value??null;return [{id:p.id+':'+a.id,planId:p.id,titulo:a.name,hora:a.time??'',feito:feitas.includes(a.id),opcional:a.optional,activityId:a.id,revision:revisao.revision,day:dia,marcavel:a.recordMode==='done',modo:a.recordMode,metricId:a.recordMode!=='done'?metrica?.id:undefined,valorRegistro:serie&&valor!==null?String(valor)+' '+serie.unit:undefined}];})};
     }));
     for(const x of lote){if(x){linhas.push(...x.linhas);tipos.push(x.tipo);if(x.resumo){resumos.push(x.resumo);}}}
   }

@@ -20,7 +20,7 @@ funcionalidades:
     estado: implementada
   - id: hoje.linhadotempo
     nome: Linha do tempo do dia
-    descricao: Agrupa tarefas e atividades do plano por horário; separa vencidas, flexíveis e concluídas; permite recolher concluídas, expandir listas e ir para o Agora. Falha de leitura dos planos mostra opção de tentar novamente.
+    descricao: Agrupa tarefas e atividades do plano por horário; separa vencidas, flexíveis e concluídas; permite recolher concluídas, expandir listas e ir para o Agora. Falha de leitura dos planos mostra opção de tentar novamente. Atividades com indicador associado oferecem acesso direto ao registro e exibem o último valor do período.
     simbolos: [src/components/hoje/LinhaDoTempo.tsx#LinhaDoTempoDoHoje, src/dados/regras/linhaDoTempo.ts#temHora, src/dados/regras/linhaDoTempo.ts#feitosDoHoje]
     regras_estado: nao-verificado
     estado: implementada
@@ -43,6 +43,7 @@ funcionalidades:
     estado: implementada
   - id: hoje.outrodia
     nome: Ver outro dia
+    descricao: Consulta atividades dos planos ativos na data selecionada; o passado usa a revisão efetiva e o futuro é apenas uma prévia sem registros.
     simbolos: [src/components/hoje/DiaEscolhido.tsx#DiaEscolhido, src/dados/regras/diaEscolhido.ts#diaEscolhido, src/components/hoje/Blocos.tsx#ProximosDias]
     regras_estado: nao-verificado
     estado: implementada

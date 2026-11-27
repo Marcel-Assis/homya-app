@@ -1,5 +1,5 @@
 import { linhaDoHoje } from '../src/dados/regras/linhaDoTempo';
-import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoDoIndicador, resumoDoIndicador, opcoesRapidasPlano, compararPrimeiroRegistro, resumirDiaPlano, calendarioPlano, periodosComparacaoPlano, compararPeriodosPlano, ordenarCheckInPlano, normalizarFavoritosPlano, lerAguaVinculadaPlano, fonteCompativelPlano, focoAtividadePlano, projetarExcecoesPlano } from '../src/dados/regras/planosPessoais';
+import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoDoIndicador, resumoDoIndicador, opcoesRapidasPlano, compararPrimeiroRegistro, resumirDiaPlano, calendarioPlano, periodosComparacaoPlano, compararPeriodosPlano, ordenarCheckInPlano, normalizarFavoritosPlano, lerAguaVinculadaPlano, fonteCompativelPlano, focoAtividadePlano, destinoAtividadePlano, projetarExcecoesPlano } from '../src/dados/regras/planosPessoais';
 
 function exemplo() {
   return {
@@ -345,6 +345,14 @@ it('navegação contextual por ID não confunde atividades com o mesmo nome',()=
   expect(focoAtividadePlano(xs,'b')).toEqual({itens:[xs[1]],encontrada:true});
   expect(focoAtividadePlano(xs,'removida')).toEqual({itens:[],encontrada:false});
   expect(focoAtividadePlano(xs)).toEqual({itens:xs,encontrada:true});
+});
+
+
+test('destino de atividade preserva a data e seleciona o indicador apenas para registro',()=>{
+  const p={activityId:'a',metricId:'m',day:'2026-11-27'};
+  expect(destinoAtividadePlano(p)).toEqual({secao:'dia',atividade:'a',dia:'2026-11-27'});
+  expect(destinoAtividadePlano(p,true)).toEqual({secao:'indicadores',indicador:'m',dia:'2026-11-27'});
+  expect(destinoAtividadePlano({activityId:'a',day:p.day},true)).toEqual({secao:'dia',atividade:'a',dia:p.day});
 });
 
 it('exceção de horário e duração afeta somente a data e revisão efetivas, sem alterar o original',()=>{
