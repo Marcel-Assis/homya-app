@@ -74,7 +74,7 @@
 | `/tarefas` | `src/app/(abas)/tarefas.tsx` | tarefas | `tarefas` |
 | `/voce` | `src/app/(abas)/voce.tsx` | perfil | `perfil` |
 
-## Janelas, páginas montadas e formulários (112)
+## Janelas, páginas montadas e formulários (113)
 
 | Componente | Onde | Funcionalidades |
 |---|---|---|
@@ -135,6 +135,7 @@
 | `JanelaPagar` | `src/components/dinheiro/Janelas.tsx:582` | `dinheiro.contas.pagar` |
 | `JanelaParte` | `src/components/dinheiro/Plano.tsx:167` | `dinheiro.plano` |
 | `JanelaPix` | `src/components/dinheiro/Janelas.tsx:1511` | `dinheiro.contas.dividir` |
+| `JanelaPlanoPessoal` | `src/components/rotina/JanelaPlanoPessoal.tsx:195` | `rotina.validarplano` |
 | `JanelaPlanos` | `src/components/eu/Planos.tsx:22` | `plus` |
 | `JanelaPreco` | `src/components/compras/Preco.tsx:22` | `compras.mercado.preco` |
 | `JanelaProjetos` | `src/components/tarefas/Projetos.tsx:19` | `projetos` |
