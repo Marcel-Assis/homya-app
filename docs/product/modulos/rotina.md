@@ -29,7 +29,7 @@ Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml). Estado = o que e
 ### O que cada uma faz
 
 - **Rotina** (`rotina`): A escala e os tipos de dia (com blocos do acordar ao dormir); trocar a escala nunca reescreve o passado; imprevisto muda só um dia. _Também: escala, 12x36, turno, tipos de dia, hora de dormir, dia normal._
-- **Validar modelo de plano pessoal** (`rotina.validarplano`): Valida o contrato de intercâmbio v1 sem escrever no banco. Não há tela nem importação efetiva nesta etapa. _Também: importação de planos, modelo JSON, indicadores personalizáveis._
+- **Validar modelo de plano pessoal** (`rotina.validarplano`): Valida o contrato de intercâmbio v1 e prepara prévias de edição e de dia sem escrever no banco. Não há tela nem importação efetiva nesta etapa. _Também: importação de planos, modelo JSON, indicadores personalizáveis._
 
 ### Regras
 
@@ -52,7 +52,7 @@ Estado das regras das 7 funcionalidades: 7 nao-verificado (critérios em [cobert
 | `I10` | rotina → casa | proposta | sugerir, confirmar e compartilhar só as janelas autorizadas |
 | `I37` | rotina → transversal | existente | Um bloco da rotina pode mostrar tarefas, hábito, refeições ou estudo (conteudoDaLiga). |
 
-## Código (17 arquivos, 2610 linhas)
+## Código (17 arquivos, 2689 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -62,8 +62,8 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/rotina/JanelaBloco.tsx` | 305 | Um bloco do dia (Gus, 12/11): | JanelaBloco |
 | `src/components/rotina/MontarRotina.tsx` | 277 | Montar a rotina em etapas (Gus, 12/11: | MontarRotina |
 | `src/components/rotina/NoHoje.tsx` | 277 | A Rotina no Hoje (Gus, 12/11: | useAgora, FaixaDoDia, CapaDaRotina |
+| `src/dados/regras/planosPessoais.ts` | 261 | Contrato de intercâmbio v1, independente de tela, fila, conta e banco. | ErroPlano, LIMITE_PLANO_BYTES, lerPlanoPessoal, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano |
 | `src/app/(abas)/rotina.tsx` | 199 | A página Rotina (Gus 16/11: | PaginaRotina |
-| `src/dados/regras/planosPessoais.ts` | 182 | Contrato de intercâmbio v1, independente de tela, fila, conta e banco. | ErroPlano, LIMITE_PLANO_BYTES, lerPlanoPessoal, valorDeMetrica |
 | `src/components/rotina/FazerBloco.tsx` | 154 | Fazer o bloco um passo por vez (TDAH, Gus 12/11): | FazerBloco |
 | `src/components/rotina/JanelaMudarDia.tsx` | 154 | Mudar o dia de hoje (Gus, 12/11: | JanelaMudarDia |
 | `src/components/tarefas/LinhaBloco.tsx` | 140 | A tarefa com tarefas dentro no Hoje (e, no fim, a tarefa com passos) (blockRowHtml do PWA, js/dentro.js): | LinhaBloco, concluirBloco, useConcluirTarefa, PassosDaTarefa, LinhaComPassos |
