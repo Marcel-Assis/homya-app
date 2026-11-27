@@ -142,7 +142,7 @@ export async function lerPainelPlanos(owner:string,dia:string,fuso:string):Promi
   await verificarConta(owner);
   const unico=planos.length===1?planos[0]:null;
   const resumo=resumos.length===1&&unico?resumos[0]:resumos.length?{numeroDia:0,duracao:null,fase:null,atividades:resumos.reduce((n,r)=>n+r.atividades,0),feitas:resumos.reduce((n,r)=>n+r.feitas,0),indicadores:resumos.reduce((n,r)=>n+r.indicadores,0),registrados:resumos.reduce((n,r)=>n+r.registrados,0)}:null;
-  return {linhas:linhas.sort((a,b)=>a.hora.localeCompare(b.hora)||a.id.localeCompare(b.id)),ativos:planos.length,unicoId:unico?.id??null,resumo};
+  linhas.sort((a,b)=>a.hora.localeCompare(b.hora)||a.id.localeCompare(b.id)); return {linhas,ativos:planos.length,unicoId:unico?.id??null,resumo};
 }
 export async function lerLinhaPlanos(owner:string,dia:string,fuso:string):Promise<PlanoNaLinha[]> {
   return (await lerPainelPlanos(owner,dia,fuso)).linhas;
