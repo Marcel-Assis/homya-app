@@ -179,3 +179,82 @@ export function valorDeMetrica(m: PlanoPessoalV1['metrics'][number], v: unknown)
   if (m.kind === 'count' && !Number.isInteger(n)) falha('valor', 'contagem requer inteiro');
   return n;
 }
+
+/* Rascunho do editor: o chamador pode alterar todos os campos do modelo antes
+   da confirmação. Sem gravar ou gerar IDs de banco a partir de IDs importados. */
+export function validarRascunhoPlano(rascunho: unknown): ArquivoPlanoV1 {
+  const p = plano(rascunho, '$.plan');
+  return lerPlanoPessoal(JSON.stringify({ format: 'homya.personal-plan', version: 1, plan: p }));
+}
+
+type Identificado = { id: string };
+function diferencaItens<T extends Identificado>(antes: T[], depois: T[]) {
+  const original = new Map(antes.map(x => [x.id, x]));
+  const atual = new Set(depois.map(x => x.id));
+  return {
+    novos: depois.filter(x => !original.has(x.id)).map(x => x.id),
+    mantidos: depois.filter(x => original.has(x.id)).map(x => x.id),
+    alterados: depois.filter(x => {
+      const a = original.get(x.id);
+      return a !== undefined && JSON.stringify(a) !== JSON.stringify(x);
+    }).map(x => x.id),
+    arquivar: antes.filter(x => !atual.has(x.id)).map(x => x.id),
+    ordemAlterada: JSON.stringify(antes.map(x => x.id).filter(x => atual.has(x))) !==
+      JSON.stringify(depois.map(x => x.id).filter(x => original.has(x))),
+  };
+}
+type IndicadorPlano = PlanoPessoalV1['metrics'][number];
+function mesmaEscala(a: IndicadorPlano, b: IndicadorPlano): boolean {
+  return a.kind === b.kind && a.unit === b.unit && a.min === b.min && a.max === b.max &&
+    a.direction === b.direction && a.lowLabel === b.lowLabel && a.highLabel === b.highLabel;
+}
+/* Prévia de edição de um único plano já identificado pelo chamador.
+   Uma importação de modelo de terceiros nunca é atualização automática.
+   Arquivar e nova série são instruções para o futuro persistidor, não ações. */
+export function preverEdicaoPlano(anterior: unknown, rascunho: unknown) {
+  const antes = validarRascunhoPlano(anterior).plan;
+  const depois = validarRascunhoPlano(rascunho).plan;
+  if (antes.id !== depois.id) falha('$.plan.id', 'edição requer a mesma identidade');
+  const anteriores = new Map(antes.metrics.map(m => [m.id, m]));
+  const novasSeries = depois.metrics.filter(m => {
+    const a = anteriores.get(m.id);
+    return a !== undefined && !mesmaEscala(a, m);
+  }).map(m => m.id);
+  return {
+    modelo: depois,
+    atividades: diferencaItens(antes.activities, depois.activities),
+    indicadores: diferencaItens(antes.metrics, depois.metrics),
+    tipos: diferencaItens(antes.dayTypes, depois.dayTypes),
+    fases: diferencaItens(antes.phases, depois.phases),
+    novasSeries,
+    escalaAlterada: antes.timezone !== depois.timezone ||
+      antes.cycleAnchorDate !== depois.cycleAnchorDate || antes.startDate !== depois.startDate ||
+      JSON.stringify(antes.cycle) !== JSON.stringify(depois.cycle),
+    duracaoAlterada: antes.durationDays !== depois.durationDays,
+  };
+}
+
+function diasCivis(a: string, b: string): number {
+  return (Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000;
+}
+/* Projeção do modelo ainda em prévia, não a rotina efetiva nem a agenda.
+   A âncora deve ser confirmada; data civil evita saltos do horário de verão.
+   Atividades condicionadas nunca aparecem como disponíveis automaticamente. */
+export function preverDiaPlano(rascunho: unknown, dia: string) {
+  const p = validarRascunhoPlano(rascunho).plan;
+  const d = data(dia, 'dia');
+  if (p.startDate === null || p.cycleAnchorDate === null) return { estado: 'confirmar-datas' as const };
+  const numeroDia = diasCivis(p.startDate, d) + 1;
+  if (numeroDia < 1 || (p.durationDays !== null && numeroDia > p.durationDays)) return { estado: 'fora-do-plano' as const };
+  const deslocamento = diasCivis(p.cycleAnchorDate, d);
+  const tipoId = p.cycle[((deslocamento % p.cycle.length) + p.cycle.length) % p.cycle.length];
+  const atividades = p.activities.filter(a =>
+    (a.dayTypeIds.length === 0 || a.dayTypeIds.includes(tipoId)) &&
+    a.fromDay <= numeroDia && (a.toDay === null || numeroDia <= a.toDay));
+  return {
+    estado: 'previa' as const, numeroDia, tipo: p.dayTypes.find(t => t.id === tipoId)!,
+    fases: p.phases.filter(f => f.fromDay <= numeroDia && numeroDia <= f.toDay),
+    atividades: atividades.filter(a => !a.requiresClearance),
+    condicionadas: atividades.filter(a => a.requiresClearance),
+  };
+}

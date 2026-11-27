@@ -119,9 +119,9 @@ funcionalidades:
     modulo: rotina
     nome: Validar modelo de plano pessoal
     aliases: [importação de planos, modelo JSON, indicadores personalizáveis]
-    descricao: Valida o contrato de intercâmbio v1 sem escrever no banco. Não há tela nem importação efetiva nesta etapa.
+    descricao: Valida o contrato de intercâmbio v1 e prepara prévias de edição e de dia sem escrever no banco. Não há tela nem importação efetiva nesta etapa.
     arquivos: [src/dados/regras/planosPessoais.ts]
-    simbolos: [src/dados/regras/planosPessoais.ts#lerPlanoPessoal, src/dados/regras/planosPessoais.ts#valorDeMetrica]
+    simbolos: [src/dados/regras/planosPessoais.ts#lerPlanoPessoal, src/dados/regras/planosPessoais.ts#valorDeMetrica, src/dados/regras/planosPessoais.ts#validarRascunhoPlano, src/dados/regras/planosPessoais.ts#preverEdicaoPlano, src/dados/regras/planosPessoais.ts#preverDiaPlano]
     regras_estado: nao-verificado
     estado: implementada
-    nota: Apenas validador interno; persistência, editor, autorização e teste integrado pendentes.
+    nota: Validador e prévias puras; persistência, editor visual, autorização e teste integrado pendentes.

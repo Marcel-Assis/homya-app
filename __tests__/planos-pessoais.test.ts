@@ -1,4 +1,4 @@
-import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica } from '../src/dados/regras/planosPessoais';
+import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano } from '../src/dados/regras/planosPessoais';
 
 function exemplo() {
   return {
@@ -111,5 +111,79 @@ describe('contrato v1 de planos pessoais', () => {
     const x = exemplo();
     x.plan.activities[0].requiresClearance = true;
     expect(ler(x).plan.activities[0]).toMatchObject({ requiresClearance: true, reminder: false, optional: true });
+  });
+});
+
+describe('prévia e edição de planos pessoais', () => {
+  it('mantém identidade e histórico previsto ao renomear ou alterar horário e meta', () => {
+    const antes = ler(exemplo()).plan;
+    const depois = ler(exemplo()).plan;
+    depois.name = 'Novo plano';
+    depois.activities[0].name = 'Outro nome';
+    depois.activities[0].time = '14:20';
+    depois.metrics[0].target = 4;
+    depois.metrics[0].name = 'Novo indicador';
+    const p = preverEdicaoPlano(antes, depois);
+    expect(p.atividades.mantidos).toEqual(['atividade-a']);
+    expect(p.atividades.alterados).toEqual(['atividade-a']);
+    expect(p.indicadores.alterados).toEqual(['metrica-a']);
+    expect(p.novasSeries).toEqual([]);
+    expect(antes.activities[0].time).toBe('10:00');
+  });
+  it('separa série quando muda unidade, significado ou faixa da escala', () => {
+    const a = ler(exemplo()).plan, b = ler(exemplo()).plan;
+    b.metrics[0].max = 20;
+    expect(preverEdicaoPlano(a, b).novasSeries).toEqual(['metrica-a']);
+    b.metrics[0].max = 10;
+    b.metrics[0].direction = 'lower';
+    expect(preverEdicaoPlano(a, b).novasSeries).toEqual(['metrica-a']);
+  });
+  it('mostra adições, remoções para arquivamento e mudança de ordem', () => {
+    const a = ler(exemplo()).plan;
+    a.activities.push({ ...a.activities[0], id: 'atividade-b' }, { ...a.activities[0], id: 'atividade-c' });
+    const b = validarRascunhoPlano(a).plan;
+    b.activities = [b.activities[1], b.activities[0], { ...b.activities[0], id: 'atividade-d' }];
+    expect(preverEdicaoPlano(a, b).atividades).toEqual({
+      novos: ['atividade-d'], mantidos: ['atividade-b', 'atividade-a'], alterados: [],
+      arquivar: ['atividade-c'], ordemAlterada: true,
+    });
+  });
+  it('rejeita mudança de identidade e rascunho inconsistente', () => {
+    const a = ler(exemplo()).plan, b = ler(exemplo()).plan;
+    b.id = 'outro';
+    expect(() => preverEdicaoPlano(a, b)).toThrow(/mesma identidade/);
+    b.id = a.id;
+    b.metrics = [];
+    expect(() => preverEdicaoPlano(a, b)).toThrow(/indicador inexistente/);
+    b.metrics = a.metrics;
+    b.metrics[0].target = NaN;
+    expect(() => validarRascunhoPlano(b)).toThrow(/número inválido/);
+  });
+  it('requer confirmação das datas e respeita começo, fim, fase e tipo de dia', () => {
+    const p = ler(exemplo()).plan;
+    expect(preverDiaPlano(p, '2028-02-29')).toEqual({ estado: 'confirmar-datas' });
+    p.startDate = '2028-02-29';
+    p.cycleAnchorDate = '2028-03-01';
+    expect(preverDiaPlano(p, '2028-02-28')).toEqual({ estado: 'fora-do-plano' });
+    expect(preverDiaPlano(p, '2028-02-29')).toMatchObject({ estado: 'previa', numeroDia: 1, tipo: { id: 'dia-b' }, atividades: [] });
+    expect(preverDiaPlano(p, '2028-03-01')).toMatchObject({ estado: 'previa', numeroDia: 2, tipo: { id: 'dia-a' }, fases: [{ id: 'fase-a' }], atividades: [{ id: 'atividade-a' }] });
+    expect(preverDiaPlano(p, '2028-03-20')).toEqual({ estado: 'fora-do-plano' });
+  });
+  it('separa atividades condicionadas e respeita intervalos e dias livres de tipo específico', () => {
+    const p = ler(exemplo()).plan;
+    p.startDate = p.cycleAnchorDate = '2028-03-01';
+    p.activities[0].requiresClearance = true;
+    p.activities[0].dayTypeIds = [];
+    p.activities[0].fromDay = 2;
+    p.activities[0].toDay = 3;
+    expect(preverDiaPlano(p, '2028-03-01')).toMatchObject({ atividades: [], condicionadas: [] });
+    expect(preverDiaPlano(p, '2028-03-03')).toMatchObject({ atividades: [], condicionadas: [{ id: 'atividade-a' }] });
+    expect(preverDiaPlano(p, '2028-03-04')).toMatchObject({ atividades: [], condicionadas: [] });
+  });
+  it('sinaliza alteração de escala e duração sem recalcular registros passados', () => {
+    const a = ler(exemplo()).plan, b = ler(exemplo()).plan;
+    b.cycle = ['dia-b', 'dia-a'];
+    b.durationDays = null;
+    expect(preverEdicaoPlano(a, b)).toMatchObject({ escalaAlterada: true, duracaoAlterada: true });
   });
 });
