@@ -34,6 +34,7 @@ select throws_ok($q$update personal_plan_day_overrides set active=false$q$,'4250
 select lives_ok($q$select public.personal_plan_day_override('00000000-0000-4000-b005-000000000001','30000000-0000-4000-b005-000000000009','10000000-0000-4000-b005-000000000001',1,current_date,'a',1,true,null,null)$q$,'sem hora e sem duração explícitos');
 select lives_ok($q$select public.personal_plan_day_override('00000000-0000-4000-b005-000000000001','30000000-0000-4000-b005-000000000010','10000000-0000-4000-b005-000000000001',1,current_date,'a',2,false,null,null)$q$,'restaura programação');
 select is((select active from personal_plan_day_overrides),false,'restauração mantém versão de concorrência');
+select is((select version from personal_plan_day_overrides),3,'restauração avança versão');
 select ok(not has_table_privilege('anon','public.personal_plan_reminder_settings','select'),'anon não lê lembretes');
 select ok(not has_function_privilege('authenticated','public.personal_plan_claim_reminders()','execute'),'cliente não executa claim');
 select ok(has_function_privilege('service_role','public.personal_plan_claim_reminders()','execute'),'serviço executa claim');
@@ -53,6 +54,7 @@ reset role;
 set local role authenticated;
 select lives_ok($q$select public.personal_plan_set_reminders('00000000-0000-4000-b005-000000000001','30000000-0000-4000-b005-000000000033','10000000-0000-4000-b005-000000000001',1,false,null)$q$,'desliga ambos');
 select is((select activity_enabled from personal_plan_reminder_settings),false,'desativado');
+select ok((select checkin_time is null from personal_plan_reminder_settings),'check-in também desativado');
 reset role;
 select set_config('request.jwt.claims',json_build_object('sub','00000000-0000-4000-b005-000000000002','role','authenticated')::text,true);
 set local role authenticated;
