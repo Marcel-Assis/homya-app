@@ -37,6 +37,8 @@ type Props = {
   rotuloTocar?: string;
   /* o círculo abre uma janela antes de concluir (a conta que pede o valor): não fica marcado no toque */
   abreAntes?: boolean;
+  /* O círculo só muda depois da confirmação externa (registro privado). */
+  confirmarAntes?: boolean;
   /* deslizar para a esquerda mostra estas ações (Amanhã, Pular, Excluir), como no Lembretes e no Todoist; a de perigo vai por último */
   acoes?: AcaoDaLinha[];
   /* a linha que abre outro lugar (as contas atrasadas do Hoje): o › no fim */
@@ -151,9 +153,10 @@ function Deslizar({ acoes, titulo, children }: { acoes: AcaoDaLinha[]; titulo: s
   );
 }
 
-function Corpo({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConcluir, rotuloConcluir, feito, riscado, aoDesmarcar, aoTocar, rotuloTocar, abreAntes, marca, seta, figura, controle, cor }: Props) {
-  const [marcado, setMarcado] = useState(!!feito);
+function Corpo({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConcluir, rotuloConcluir, feito, riscado, aoDesmarcar, aoTocar, rotuloTocar, abreAntes, confirmarAntes, marca, seta, figura, controle, cor }: Props) {
+  const [marcadoLocal, setMarcado] = useState(!!feito);
   useEffect(() => setMarcado(!!feito), [feito]);
+  const marcado = confirmarAntes ? !!feito : marcadoLocal;
   const det = detalhe.filter(Boolean);
   const arrastando = useContext(Arrastando);
   return (
@@ -173,6 +176,7 @@ function Corpo({ titulo, detalhe = [], estado = 'normal', direita, icone, aoConc
           accessibilityLabel={rotuloConcluir ?? `Concluir ${titulo}`}
           disabled={marcado ? !aoDesmarcar : !aoConcluir}
           onPress={() => {
+            if (confirmarAntes) return marcado ? aoDesmarcar?.() : aoConcluir?.();
             if (!(abreAntes && !marcado)) setMarcado(!marcado);
             if (marcado) return aoDesmarcar?.();
             if (abreAntes) return aoConcluir?.();
