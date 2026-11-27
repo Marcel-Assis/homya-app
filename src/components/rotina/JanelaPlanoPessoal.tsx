@@ -244,7 +244,7 @@ function Entrada({owner,planoInicial}: {owner:string;planoInicial?:string}) {
   };
   useEffect(()=>{let vivo=true;listarPlanosPessoais(owner).then(xs=>{if(vivo){setPlanos(xs);if(versao===0&&planoInicial){setAberto(xs.find(p=>p.id===planoInicial)??null);}setErro(null);setCarregando(false);}}).catch(()=>{if(vivo){setErro('Não foi possível carregar os planos. Confira a conexão.');setCarregando(false);}});return()=>{vivo=false;};},[owner,versao,planoInicial]);
   const voltar=()=>{setPlano(null);setAlvo(null);setAberto(null);setCarregando(true);setVersao(n=>n+1);};
-  if(plano)return <EditorRascunho inicial={plano} owner={owner} alvo={alvo??undefined} aoSalvar={id=>{if(!alvo){setNovoSalvo(id);}voltar();}}/>;
+  if(plano)return <EditorRascunho inicial={plano} owner={owner} alvo={alvo??undefined} aoSalvar={id=>{if(!alvo){setNovoSalvo(id);}else{setNovoSalvo(null);}voltar();}}/>;
   if(aberto)return <AcompanharPlanoPessoal owner={owner} plano={aberto} aoEditar={(r:RevisaoPlano)=>{setAlvo(aberto);setPlano(r.plano);}} aoVoltar={voltar} aoAtualizar={voltar}/>;
   return <View className="gap-4">
     <Texto estilo="titulo">Meus planos pessoais</Texto>

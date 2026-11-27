@@ -120,7 +120,7 @@ function AcaoPlanoNaLinha({owner,p}:{owner:string;p:PlanoNaLinha}) {
       setConfirmado((op.p_payload as {done:boolean}).done);
     }finally{trava.current=false;if(vivo.current){setOcupado(false);}}
   };
-  return <View className="gap-1"><Botao pequeno tipo="contorno" titulo={pendente?'Repetir registro':feito?'Feito · desmarcar':'Marcar feito'} enviando={ocupado} onPress={()=>void agir()}/>{erro?<Texto estilo="detalhe" tom="atencao">{erro}</Texto>:null}</View>;
+  return <View className="gap-1"><Botao pequeno tipo="contorno" titulo={pendente?'Repetir registro':feito?'Feito · desmarcar':'Marcar feito'} enviando={ocupado} onPress={()=>void agir()}/>{erro?<Texto estilo="detalhe" tom="atencao" accessibilityLiveRegion="polite">{erro}</Texto>:null}</View>;
 }
 
 /* a linha do tempo do dia (Gus 16/11, forma B): o fio fino com os pontos à esquerda e, em cada coisa, a hora como rótulo logo acima

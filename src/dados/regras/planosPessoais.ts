@@ -298,7 +298,7 @@ export function resumirDiaPlano(p: PlanoPessoalV1, dia: string, feitas: readonly
   if(prev.estado!=='previa'){return null;}
   const marcaveis=prev.atividades.filter(a=>a.recordMode==='done');
   const indicadores=series.filter(s=>s.frequency==='daily'&&p.metrics.some(m=>m.id===s.metric_id&&(p.checkInFrequency!=='off'||m.kind!=='rating')));
-  return {numeroDia:prev.numeroDia,duracao:p.durationDays,fase:prev.fases[0]?.name??null,
+  return {numeroDia:prev.numeroDia,duracao:p.durationDays,fase:prev.fases.at(0)?.name??null,
     atividades:marcaveis.length,feitas:marcaveis.filter(a=>feitas.includes(a.id)).length,
     indicadores:indicadores.length,registrados:indicadores.filter(s=>registros.some(r=>r.series_id===s.id&&r.period_start===dia)).length};
 }
