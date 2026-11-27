@@ -2,13 +2,48 @@
    diagnóstico ou comparação automática entre escalas diferentes. */
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, Share, View } from 'react-native';
-import { Botao, Campo, Fichas, Texto } from '@/components/ui';
+import { Botao, Campo, Fichas, Texto, Grupo, LinhaChave } from '@/components/ui';
 import { PrecoNoTempo } from '@/components/ui/Graficos';
 import { supabase } from '@/dados/supabase';
+import { useAvisos } from '@/dados/avisos';
 import { useDados } from '@/dados/dados';
-import { exportarPlanosPessoais, lerUltimaRevisao, lerDiaPlano, lerSeriesPlano, lerCalendarioPlano, lerFavoritosPlano, operacaoFavoritos, lerFontesVinculo, lerVinculosPlano, operacaoVinculo, observacoesDiaPlano, historicoPlano, primeiroRegistroPlano, operacaoPlano, enviarOperacaoPlano, type PlanoSalvo, type RevisaoPlano, type DiaSalvo, type SeriePlano, type OperacaoPlano, type OperacaoFavoritos, type OperacaoVinculo, type FonteVinculo } from '@/dados/planosPessoais';
-import { diaDoPlano, periodoDoIndicador, preverDiaPlano, resumoDoIndicador, valorDeMetrica, deslocarDiaPlano, opcoesRapidasPlano, compararPrimeiroRegistro, resumirDiaPlano, compararPeriodosPlano, ordenarCheckInPlano, fonteCompativelPlano, focoAtividadePlano, type DestinoPlano, type PlanoPessoalV1 } from '@/dados/regras/planosPessoais';
+import { exportarPlanosPessoais, lerUltimaRevisao, lerDiaPlano, lerSeriesPlano, lerCalendarioPlano, lerFavoritosPlano, operacaoFavoritos, lerFontesVinculo, lerVinculosPlano, operacaoVinculo, observacoesDiaPlano, historicoPlano, primeiroRegistroPlano, operacaoPlano, enviarOperacaoPlano, type PlanoSalvo, type RevisaoPlano, type DiaSalvo, type SeriePlano, type OperacaoPlano, type OperacaoFavoritos, type OperacaoVinculo, type FonteVinculo, type ExcecaoPlano, type OperacaoExcecao, type OperacaoLembretes, type LembretesPlano, operacaoExcecao, lerLembretesPlano, operacaoLembretes } from '@/dados/planosPessoais';
+import { diaDoPlano, periodoDoIndicador, projetarExcecoesPlano, resumoDoIndicador, valorDeMetrica, deslocarDiaPlano, opcoesRapidasPlano, compararPrimeiroRegistro, resumirDiaPlano, compararPeriodosPlano, ordenarCheckInPlano, fonteCompativelPlano, focoAtividadePlano, type DestinoPlano, type PlanoPessoalV1 } from '@/dados/regras/planosPessoais';
 import type { Json } from '@/dados/banco.tipos';
+
+
+function EditarSomenteHoje({atividade,original,excecao,ocupado,aoSalvar,aoRestaurar,aoCancelar}:{atividade:PlanoPessoalV1['activities'][number];original:PlanoPessoalV1['activities'][number];excecao?:ExcecaoPlano;ocupado:boolean;aoSalvar:(hora:string|null,duracao:number|null)=>void;aoRestaurar:()=>void;aoCancelar:()=>void}) {
+  const [h,setH]=useState(atividade.time??'');
+  const [m,setM]=useState(atividade.durationMinutes===null?'':String(atividade.durationMinutes));
+  const [erro,setErro]=useState('');
+  const salvar=()=>{const hora=h.trim()||null,duracao=m.trim()?Number(m):null;if((hora!==null&&!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(hora))||(duracao!==null&&(!Number.isInteger(duracao)||duracao<1||duracao>1440))){setErro('Informe HH:mm e duração de 1 a 1440 minutos, ou deixe em branco.');return;}setErro('');aoSalvar(hora,duracao);};
+  return <View className="gap-2 rounded-2xl border border-border p-3">
+    <Texto estilo="botao">Alterar somente hoje</Texto>
+    <Texto estilo="detalhe" tom="suave">Original: {original.time??'A qualquer hora'} · {original.durationMinutes??'—'} min. Amanhã volta à programação normal.</Texto>
+    <Campo rotulo="Horário (HH:mm)" value={h} onChangeText={setH} editable={!ocupado} dica="Em branco = a qualquer hora"/>
+    <Campo rotulo="Duração (minutos)" value={m} onChangeText={setM} editable={!ocupado} keyboardType="number-pad" dica="Em branco = sem duração"/>
+    {erro?<Texto tom="atrasado">{erro}</Texto>:null}
+    <Botao titulo="Salvar somente hoje" disabled={ocupado} onPress={salvar}/>
+    {excecao?.active?<Botao titulo="Restaurar programação original" tipo="contorno" disabled={ocupado} onPress={aoRestaurar}/>:null}
+    <Botao titulo="Cancelar" tipo="texto" disabled={ocupado} onPress={aoCancelar}/>
+  </View>;
+}
+function PreferenciasLembrete({valor,ocupado,frequencia,aoSalvar}:{valor:LembretesPlano;ocupado:boolean;frequencia:string;aoSalvar:(atividades:boolean,checkin:string|null)=>void}) {
+  const [atividades,setAtividades]=useState(valor.activity_enabled);
+  const [checkin,setCheckin]=useState(valor.checkin_time!==null);
+  const [hora,setHora]=useState(valor.checkin_time??'20:00');
+  const [erro,setErro]=useState('');
+  const avisos=useAvisos();
+  return <View className="gap-2 rounded-2xl border border-border bg-card p-3">
+    <Texto estilo="titulo">Lembretes do plano</Texto>
+    <Texto estilo="detalhe" tom="suave">Desligados por padrão. Só atividades com horário e Lembrete ligado. Respeitam o silêncio e limite geral; nenhum nome ou valor do plano aparece no aviso.</Texto>
+    <Grupo><LinhaChave titulo="Avisar atividades selecionadas" ligado={atividades} aoMudar={setAtividades}/><LinhaChave titulo="Lembrete de check-in" ligado={checkin} aoMudar={setCheckin}/></Grupo>
+    {checkin?<><Campo rotulo="Hora do check-in (HH:mm)" value={hora} onChangeText={setHora} editable={!ocupado}/><Texto estilo="detalhe" tom="suave">{frequencia==='weekly'?'Domingos':frequencia==='daily'?'Todos os dias':'Check-in desligado no modelo: não será enviado.'}</Texto></>:null}
+    <Texto estilo="detalhe" tom="suave">{avisos.estado==='ligado'?'Avisos permitidos neste aparelho.':avisos.estado==='instalar'?'No iPhone, instale o Homya pela Tela de Início para receber avisos.':'Ative as notificações em Ajustes para receber neste aparelho.'}</Texto>
+    {erro?<Texto tom="atrasado">{erro}</Texto>:null}
+    <Botao titulo="Salvar lembretes" disabled={ocupado} onPress={()=>{if(checkin&&!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(hora)){setErro('Informe um horário HH:mm válido.');return;}setErro('');aoSalvar(atividades,checkin?hora:null);}}/>
+  </View>;
+}
 
 function Valor({metrica,serie,valor,ocupado,aoSalvar,aoLimpar}:{
   metrica:PlanoPessoalV1['metrics'][number];serie:SeriePlano;valor:number|null;ocupado:boolean;aoSalvar:(n:number)=>void;aoLimpar:()=>void;
@@ -93,7 +128,10 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
   const [filtroAtividade,setFiltroAtividade]=useState<'todas'|'pendentes'|'marcadas'>('todas');
   const [erro,setErro]=useState('');
   const [ocupado,setOcupado]=useState(false);
-  const [tentativa,setTentativa]=useState<OperacaoPlano|OperacaoFavoritos|OperacaoVinculo|null>(null);
+  const [tentativa,setTentativa]=useState<OperacaoPlano|OperacaoFavoritos|OperacaoVinculo|OperacaoExcecao|OperacaoLembretes|null>(null);
+  const [editandoDia,setEditandoDia]=useState<string|null>(null);
+  const [lembretes,setLembretes]=useState<LembretesPlano|null>(null);
+  const [erroLembretes,setErroLembretes]=useState(false);
   const [fontes,setFontes]=useState<FonteVinculo[]>([]);
   const [erroFontes,setErroFontes]=useState(false);
   const [escolha,setEscolha]=useState<Record<string,string>>({});
@@ -109,7 +147,8 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
   useEffect(()=>{let atual=true;setCarregandoDia(true);lerUltimaRevisao(owner,plano).then(async u=>{const d=await lerDiaPlano(owner,plano,u,diaEscolhido??undefined);if(atual){setUltima(u);setDia(d);setErro('');setCarregandoDia(false);}}).catch(()=>{if(atual){setDia(null);setErro('Não foi possível carregar o plano.');setCarregandoDia(false);}});return()=>{atual=false;};},[owner,plano,contador,diaEscolhido,casaId]);
   useEffect(()=>{let atual=true;setPreferencias(null);setErroFavoritos('');lerFavoritosPlano(owner,plano.id).then(r=>{if(atual){setPreferencias(r);}}).catch(()=>{if(atual){setErroFavoritos('Não foi possível carregar os favoritos.');}});return()=>{atual=false;};},[owner,plano.id,carregarFavoritos]);
   useEffect(()=>{let atual=true;if(secao!=='indicadores'){return;}setFontes([]);setErroFontes(false);lerFontesVinculo(owner).then(xs=>{if(atual){setFontes(xs);}}).catch(()=>{if(atual){setErroFontes(true);}});return()=>{atual=false;};},[owner,secao,contador,casaId]);
-  const executar=async(op:OperacaoPlano|OperacaoFavoritos|OperacaoVinculo)=>{
+  useEffect(()=>{let atual=true;setErroLembretes(false);setLembretes(null);lerLembretesPlano(owner,plano.id).then(v=>{if(atual){setLembretes(v);}}).catch(()=>{if(atual){setErroLembretes(true);}});return()=>{atual=false;};},[owner,plano.id,contador]);
+  const executar=async(op:OperacaoPlano|OperacaoFavoritos|OperacaoVinculo|OperacaoExcecao|OperacaoLembretes)=>{
     if(trava.current){return;}trava.current=true;setOcupado(true);setErro('');
     try{
       const r=await enviarOperacaoPlano(op);if(!vivo.current){return;}
@@ -117,6 +156,7 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
       setTentativa(null);
       if(r.estado==='recusada'){setErro(r.mensagem);if('p_favorites' in op){setPreferencias(null);setCarregarFavoritos(n=>n+1);}return;}
       if('p_favorites' in op){setPreferencias(null);setCarregarFavoritos(n=>n+1);return;}
+      if('p_activity' in op){setEditandoDia(null);}
       if('p_action' in op&&(op.p_action==='status'||op.p_action==='delete')){aoAtualizar();return;}
       setContador(n=>n+1);
     }finally{trava.current=false;if(vivo.current){setOcupado(false);}}
@@ -131,7 +171,7 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
     else {await Share.share({title:nome,message:texto});}
   }catch{if(vivo.current){setErro('Não foi possível exportar o histórico completo.');}}finally{if(vivo.current){setExportando(false);}}};
   const p=dia?.revisao?.plano,rev=dia?.revisao?.revision;
-  const prev=p&&dia?preverDiaPlano(p,dia.dia):null;
+  const prev=p&&dia&&rev!==undefined?projetarExcecoesPlano(p,dia.dia,rev,dia.excecoes):null;
   const resumo=p&&dia?resumirDiaPlano(p,dia.dia,dia.atividades.map(a=>a.activity_id),dia.series,observacoesDiaPlano(dia)):null;
   const bloqueado=ocupado||carregandoDia||!!tentativa||plano.status!=='active';
   const checkIn=p&&dia?ordenarCheckInPlano(p,dia.dia,dia.series,observacoesDiaPlano(dia),preferencias?.ids??[],filtro):[];
@@ -156,7 +196,10 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
         {foco?<><Botao titulo="Ver todas as atividades" tipo="texto" onPress={()=>setFoco(undefined)}/>{!focoAtividadePlano(prev.atividades,foco).encontrada?<Texto tom="suave">Esta atividade não está prevista neste dia.</Texto>:null}</>:null}
         {focoAtividadePlano(prev.atividades,foco).itens.filter(a=>filtroAtividade==='todas'||(a.recordMode==='done'&&(dia.atividades.some(x=>x.activity_id===a.id)===(filtroAtividade==='marcadas')))).sort((a,b)=>(a.time??'99:99').localeCompare(b.time??'99:99')).map(a=><View key={a.id} className="gap-2 p-3 rounded-2xl border border-border bg-card">
           <Texto estilo="botao">{a.time??'A qualquer hora'} · {a.name}</Texto>
-          <Botao titulo="Editar atividade" accessibilityLabel={'Editar '+a.name} pequeno tipo="texto" disabled={ocupado||!!tentativa||plano.status==='archived'} onPress={()=>aoEditar(ultima,a.id,{secao:'dia',atividade:foco??a.id})}/>
+          {dia.dia===hojePlano&&plano.status==='active'?<Botao titulo="Alterar somente hoje" pequeno tipo="contorno" disabled={bloqueado} onPress={()=>setEditandoDia(a.id)}/>:null}
+          {dia.excecoes.some(x=>x.activity_id===a.id&&x.active&&x.revision===rev)?<Texto estilo="detalhe" tom="suave">Horário/duração ajustados neste dia.</Texto>:null}
+          {editandoDia===a.id&&dia.dia===hojePlano&&p.activities.some(x=>x.id===a.id)?<EditarSomenteHoje key={dia.dia+':'+a.id+':'+contador} atividade={a} original={p.activities.find(x=>x.id===a.id)!} excecao={dia.excecoes.find(x=>x.activity_id===a.id)} ocupado={bloqueado} aoCancelar={()=>setEditandoDia(null)} aoSalvar={(h,m)=>void executar(operacaoExcecao(owner,plano.id,rev,dia.dia,a.id,dia.excecoes.find(x=>x.activity_id===a.id)?.version??0,true,h,m))} aoRestaurar={()=>void executar(operacaoExcecao(owner,plano.id,rev,dia.dia,a.id,dia.excecoes.find(x=>x.activity_id===a.id)?.version??0,false,null,null))}/>:null}
+          <Botao titulo="Editar programação" accessibilityLabel={'Editar '+a.name} pequeno tipo="texto" disabled={ocupado||!!tentativa||plano.status==='archived'} onPress={()=>aoEditar(ultima,a.id,{secao:'dia',atividade:foco??a.id})}/>
           {a.durationMinutes?<Texto estilo="detalhe" tom="suave">{a.durationMinutes} min{a.optional?' · Opcional':''}</Texto>:a.optional?<Texto estilo="detalhe" tom="suave">Opcional</Texto>:null}
           {a.instructions?<><Botao titulo={expandidas.includes(a.id)?'Recolher instruções':'Ver instruções'} pequeno tipo="texto" accessibilityState={{expanded:expandidas.includes(a.id)}} onPress={()=>setExpandidas(xs=>xs.includes(a.id)?xs.filter(x=>x!==a.id):[...xs,a.id])}/>{expandidas.includes(a.id)?<Texto>{a.instructions}</Texto>:null}</>:null}
           {a.recordMode==='done'?<Botao pequeno tipo="contorno" disabled={bloqueado} titulo={dia.atividades.some(x=>x.activity_id===a.id)?'Feito · desmarcar':'Marcar como feito'} onPress={()=>agir('activity',rev,{activity:a.id,day:dia.dia,done:!dia.atividades.some(x=>x.activity_id===a.id)})}/>:a.recordMode==='link'?<Texto estilo="detalhe" tom="suave">Use o hábito original para registrar. Indicadores compatíveis podem ser vinculados no check-in.</Texto>:a.metricId?<Botao titulo="Abrir check-in" tipo="texto" pequeno disabled={bloqueado} onPress={()=>{setFiltro('todos');setSecao('indicadores');}}/>:null}
@@ -169,6 +212,7 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
     </View>:null}
     {secao==='hist'&&hojePlano?<><Calendario owner={owner} plano={plano.id} hoje={hojePlano} selecionado={dia?.dia??hojePlano} ocupado={ocupado||!!tentativa} aoDia={d=>{if(d!==dia?.dia){setCarregandoDia(true);setDiaEscolhido(d);}setFoco(undefined);setSecao('dia');}}/><Historico key={owner+':'+plano.id+':'+casaId+':'+(dia?.dia??hojePlano)} owner={owner} plano={plano.id} dia={dia?.dia??hojePlano}/></>:null}
     {secao==='ajustes'?<View className="gap-3">
+      {lembretes?<PreferenciasLembrete key={lembretes.version} valor={lembretes} ocupado={ocupado||!!tentativa||plano.status!=='active'} frequencia={ultima.plano.checkInFrequency} aoSalvar={(atividades,checkin)=>void executar(operacaoLembretes(owner,plano.id,lembretes.version,atividades,checkin))}/>:<Texto tom="suave">{erroLembretes?'Não foi possível carregar lembretes. Atualize.':'Carregando lembretes…'}</Texto>}
       {dia?.vinculos.filter(v=>v.ends_before===null).map(v=><View key={v.id} className="gap-2 rounded-2xl border border-border p-3"><Texto estilo="botao">{p?.metrics.find(m=>m.id===dia.series.find(s=>s.id===v.series_id)?.metric_id)?.name??'Indicador de revisão anterior'}</Texto><Texto estilo="detalhe" tom="suave">Vínculo {v.source_kind} · desde {v.starts_on}. Encerrar não remove registros anteriores.</Texto><Botao titulo="Desvincular a partir de amanhã" tipo="contorno" pequeno disabled={ocupado||carregandoDia||!!tentativa} onPress={()=>void executar(operacaoVinculo(owner,plano.id,v.series_id,null,ultima.revision,v.id,v.timezone))}/></View>)}
       <Botao titulo="Exportar histórico privado" tipo="contorno" enviando={exportando} disabled={ocupado||!!tentativa} onPress={()=>void baixar()}/><Texto estilo="detalhe" tom="suave">O arquivo contém dados pessoais. Guarde-o em local seguro. Valores vinculados permanecem nos hábitos originais.</Texto>
       {plano.status!=='archived'?<Botao titulo={plano.status==='paused'?'Retomar':'Pausar'} tipo="contorno" disabled={ocupado||!!tentativa} onPress={()=>agir('status',plano.current_revision,{from:plano.status,to:plano.status==='paused'?'active':'paused'})}/>:null}

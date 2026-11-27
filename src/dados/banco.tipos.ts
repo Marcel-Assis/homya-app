@@ -2149,6 +2149,53 @@ export type Database = {
           },
         ]
       }
+      personal_plan_day_overrides: {
+        Row: {
+          active: boolean
+          activity_id: string
+          duration_minutes: number | null
+          on_day: string
+          owner_id: string
+          plan_id: string
+          revision: number
+          time_of_day: string | null
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          active: boolean
+          activity_id: string
+          duration_minutes?: number | null
+          on_day: string
+          owner_id: string
+          plan_id: string
+          revision: number
+          time_of_day?: string | null
+          updated_at?: string
+          version: number
+        }
+        Update: {
+          active?: boolean
+          activity_id?: string
+          duration_minutes?: number | null
+          on_day?: string
+          owner_id?: string
+          plan_id?: string
+          revision?: number
+          time_of_day?: string | null
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "personal_plan_day_overrides_plan_id_owner_id_revision_fkey"
+            columns: ["plan_id", "owner_id", "revision"]
+            isOneToOne: false
+            referencedRelation: "personal_plan_revisions"
+            referencedColumns: ["plan_id", "owner_id", "revision"]
+          },
+        ]
+      }
       personal_plan_entries: {
         Row: {
           created_at: string
@@ -2272,6 +2319,41 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "personal_plan_preferences_plan_id_owner_id_fkey"
+            columns: ["plan_id", "owner_id"]
+            isOneToOne: true
+            referencedRelation: "personal_plans"
+            referencedColumns: ["id", "owner_id"]
+          },
+        ]
+      }
+      personal_plan_reminder_settings: {
+        Row: {
+          activity_enabled: boolean
+          checkin_time: string | null
+          owner_id: string
+          plan_id: string
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          activity_enabled?: boolean
+          checkin_time?: string | null
+          owner_id: string
+          plan_id: string
+          updated_at?: string
+          version: number
+        }
+        Update: {
+          activity_enabled?: boolean
+          checkin_time?: string | null
+          owner_id?: string
+          plan_id?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "personal_plan_reminder_settings_plan_id_owner_id_fkey"
             columns: ["plan_id", "owner_id"]
             isOneToOne: true
             referencedRelation: "personal_plans"
@@ -4306,6 +4388,28 @@ export type Database = {
       }
       person_public: { Args: { p_uid: string }; Returns: boolean }
       person_ranking: { Args: never; Returns: Json }
+      personal_plan_claim_reminders: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          owner_id: string
+          reminder_kind: string
+        }[]
+      }
+      personal_plan_day_override: {
+        Args: {
+          p_active: boolean
+          p_activity: string
+          p_day: string
+          p_duration: number
+          p_owner: string
+          p_plan: string
+          p_request: string
+          p_revision: number
+          p_time: string
+          p_version: number
+        }
+        Returns: Json
+      }
       personal_plan_habit_link: {
         Args: {
           p_expected: number
@@ -4346,6 +4450,17 @@ export type Database = {
           p_owner: string
           p_plan: string
           p_request: string
+        }
+        Returns: Json
+      }
+      personal_plan_set_reminders: {
+        Args: {
+          p_activities: boolean
+          p_checkin: string
+          p_owner: string
+          p_plan: string
+          p_request: string
+          p_version: number
         }
         Returns: Json
       }

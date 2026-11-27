@@ -1,5 +1,5 @@
 /* Editor v1. Importação validada, gravação privada confirmada. Não agenda
-   notificações nem libera atividades condicionadas automaticamente. */
+   notificações sem ativação explícita do plano, nem libera atividades condicionadas automaticamente. */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Platform, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
@@ -102,7 +102,7 @@ function CamposAtividade({ a, plano, editar }: { a: Atividade; plano: Plano; edi
     <Campo rotulo="Unidade" value={a.unit ?? ''} onChangeText={v => editar({ unit: v || null })} />
     <Grupo><LinhaChave titulo="Opcional" ligado={a.optional} aoMudar={optional => editar({ optional })} />
       <LinhaChave titulo="Requer liberação prévia" ligado={a.requiresClearance} aoMudar={requiresClearance => editar({ requiresClearance })} />
-      <LinhaChave titulo="Lembrete (preferência)" ligado={a.reminder} aoMudar={reminder => editar({ reminder })} /></Grupo>
+      <LinhaChave titulo="Lembrete no horário da atividade" ligado={a.reminder} aoMudar={reminder => editar({ reminder })} /></Grupo>
     <Referencias a={a} editar={editar} />
   </>;
 }
