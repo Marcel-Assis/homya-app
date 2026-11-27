@@ -5,7 +5,7 @@ import { Platform, Pressable, Share, View } from 'react-native';
 import { Botao, Campo, Fichas, Texto } from '@/components/ui';
 import { PrecoNoTempo } from '@/components/ui/Graficos';
 import { supabase } from '@/dados/supabase';
-import { exportarPlanosPessoais, lerUltimaRevisao, lerDiaPlano, lerSeriesPlano, lerCalendarioPlano, historicoPlano, primeiroRegistroPlano, operacaoPlano, enviarOperacaoPlano, type PlanoSalvo, type RevisaoPlano, type DiaSalvo, type SeriePlano, type OperacaoPlano } from '@/dados/planosPessoais';
+import { exportarPlanosPessoais, lerUltimaRevisao, lerDiaPlano, lerSeriesPlano, lerCalendarioPlano, lerFavoritosPlano, operacaoFavoritos, historicoPlano, primeiroRegistroPlano, operacaoPlano, enviarOperacaoPlano, type PlanoSalvo, type RevisaoPlano, type DiaSalvo, type SeriePlano, type OperacaoPlano, type OperacaoFavoritos } from '@/dados/planosPessoais';
 import { diaDoPlano, periodoDoIndicador, preverDiaPlano, resumoDoIndicador, valorDeMetrica, deslocarDiaPlano, opcoesRapidasPlano, compararPrimeiroRegistro, resumirDiaPlano, compararPeriodosPlano, ordenarCheckInPlano, type PlanoPessoalV1 } from '@/dados/regras/planosPessoais';
 import type { Json } from '@/dados/banco.tipos';
 
@@ -82,12 +82,14 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
   const [dia,setDia]=useState<DiaSalvo|null>(null);
   const [secao,setSecao]=useState('dia');
   const [filtro,setFiltro]=useState<'todos'|'pendentes'|'favoritos'|'diarios'|'semanais'>('pendentes');
-  const [favoritos,setFavoritos]=useState<string[]>([]);
+  const [preferencias,setPreferencias]=useState<{version:number;ids:string[]}|null>(null);
+  const [erroFavoritos,setErroFavoritos]=useState('');
+  const [carregarFavoritos,setCarregarFavoritos]=useState(0);
   const [expandidas,setExpandidas]=useState<string[]>([]);
   const [filtroAtividade,setFiltroAtividade]=useState<'todas'|'pendentes'|'marcadas'>('todas');
   const [erro,setErro]=useState('');
   const [ocupado,setOcupado]=useState(false);
-  const [tentativa,setTentativa]=useState<OperacaoPlano|null>(null);
+  const [tentativa,setTentativa]=useState<OperacaoPlano|OperacaoFavoritos|null>(null);
   const [contador,setContador]=useState(0);
   const [diaEscolhido,setDiaEscolhido]=useState<string|null>(null);
   const [carregandoDia,setCarregandoDia]=useState(true);
@@ -97,18 +99,21 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
   const trava=useRef(false);
   useEffect(()=>{vivo.current=true;return()=>{vivo.current=false;};},[]);
   useEffect(()=>{let atual=true;setCarregandoDia(true);lerUltimaRevisao(owner,plano).then(async u=>{const d=await lerDiaPlano(owner,plano,u,diaEscolhido??undefined);if(atual){setUltima(u);setDia(d);setErro('');setCarregandoDia(false);}}).catch(()=>{if(atual){setDia(null);setErro('Não foi possível carregar o plano.');setCarregandoDia(false);}});return()=>{atual=false;};},[owner,plano,contador,diaEscolhido]);
-  const executar=async(op:OperacaoPlano)=>{
+  useEffect(()=>{let atual=true;setPreferencias(null);setErroFavoritos('');lerFavoritosPlano(owner,plano.id).then(r=>{if(atual){setPreferencias(r);}}).catch(()=>{if(atual){setErroFavoritos('Não foi possível carregar os favoritos.');}});return()=>{atual=false;};},[owner,plano.id,carregarFavoritos]);
+  const executar=async(op:OperacaoPlano|OperacaoFavoritos)=>{
     if(trava.current){return;}trava.current=true;setOcupado(true);setErro('');
     try{
       const r=await enviarOperacaoPlano(op);if(!vivo.current){return;}
       if(r.estado==='incerta'){setTentativa(op);setErro(r.mensagem);return;}
       setTentativa(null);
-      if(r.estado==='recusada'){setErro(r.mensagem);return;}
+      if(r.estado==='recusada'){setErro(r.mensagem);if('p_favorites' in op){setPreferencias(null);setCarregarFavoritos(n=>n+1);}return;}
+      if('p_favorites' in op){setPreferencias(null);setCarregarFavoritos(n=>n+1);return;}
       if(op.p_action==='status'||op.p_action==='delete'){aoAtualizar();return;}
       setContador(n=>n+1);
     }finally{trava.current=false;if(vivo.current){setOcupado(false);}}
   };
   const agir=(acao:string,revisao:number,payload:Json)=>{if(!tentativa&&!ocupado){void executar(operacaoPlano(owner,plano.id,acao,revisao,payload));}};
+  const alternarFavorito=(id:string)=>{if(!preferencias||trava.current||tentativa||ocupado){return;}const ids=preferencias.ids.includes(id)?preferencias.ids.filter(x=>x!==id):[...preferencias.ids,id];if(ids.length>128){setErroFavoritos('Limite de 128 favoritos por plano. Remova um favorito antes de adicionar.');return;}setErroFavoritos('');void executar(operacaoFavoritos(owner,plano.id,preferencias.version,ids));};
   const baixar=async()=>{setExportando(true);setErro('');try{
     const arquivo=await exportarPlanosPessoais(owner,plano.id);
     const sessao=await supabase.auth.getSession();if(!vivo.current||sessao.data.session?.user.id!==owner){return;}
@@ -120,7 +125,7 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
   const prev=p&&dia?preverDiaPlano(p,dia.dia):null;
   const resumo=p&&dia?resumirDiaPlano(p,dia.dia,dia.atividades.map(a=>a.activity_id),dia.series,dia.registros):null;
   const bloqueado=ocupado||carregandoDia||!!tentativa||plano.status!=='active';
-  const checkIn=p&&dia?ordenarCheckInPlano(p,dia.dia,dia.series,dia.registros,favoritos,filtro):[];
+  const checkIn=p&&dia?ordenarCheckInPlano(p,dia.dia,dia.series,dia.registros,preferencias?.ids??[],filtro):[];
   const hojePlano=ultima?diaDoPlano(ultima.plano.timezone):null;
   return <View className="gap-4">
     <Botao titulo="Voltar aos planos" tipo="texto" disabled={ocupado||!!tentativa} onPress={aoVoltar}/>
@@ -146,8 +151,8 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
           {a.recordMode==='done'?<Botao pequeno tipo="contorno" disabled={bloqueado} titulo={dia.atividades.some(x=>x.activity_id===a.id)?'Feito · desmarcar':'Marcar como feito'} onPress={()=>agir('activity',rev,{activity:a.id,day:dia.dia,done:!dia.atividades.some(x=>x.activity_id===a.id)})}/>:a.recordMode==='link'?<Texto estilo="detalhe" tom="suave">Use o hábito original para registrar. O vínculo automático ainda não está disponível.</Texto>:a.metricId?<Botao titulo="Abrir check-in" tipo="texto" pequeno disabled={bloqueado} onPress={()=>{setFiltro('todos');setSecao('indicadores');}}/>:null}
         </View>)}
         {prev.condicionadas.map(a=><View key={a.id} className="p-3 rounded-2xl border border-border"><Texto>{a.name}</Texto><Texto estilo="detalhe" tom="suave">Condicionada à liberação prévia. Não é possível marcar aqui.</Texto></View>)}
-        </>:<><Texto estilo="titulo">Check-in</Texto><Texto estilo="detalhe" tom="suave">Registre somente o que mediu. Os indicadores semanais mantêm o mesmo registro durante a semana. Favoritos valem enquanto este plano estiver aberto.</Texto><Fichas rotulo="Filtrar indicadores" valor={filtro} opcoes={[[ 'pendentes','Sem registro'],['todos','Todos'],['favoritos','Favoritos'],['diarios','Diários'],['semanais','Semanais']]} aoTocar={setFiltro}/>
-        {!checkIn.length?<Texto tom="suave">Nenhum indicador neste filtro. Veja Todos para conferir os registros.</Texto>:null}{checkIn.map(({serie:s,metrica:m,favorito})=>{const e=dia.registros.find(x=>x.series_id===s.id&&x.period_start===periodoDoIndicador(dia.dia,s.frequency));return <View key={s.id} className="gap-1"><Botao titulo={favorito?'Remover dos favoritos':'Favoritar indicador'} accessibilityLabel={(favorito?'Remover dos favoritos: ':'Favoritar: ')+m.name} tipo="texto" pequeno onPress={()=>setFavoritos(xs=>xs.includes(s.id)?xs.filter(x=>x!==s.id):[...xs,s.id])}/><Valor key={s.id+'-'+dia.dia+'-'+contador} metrica={m} serie={s} valor={e?.value??null} ocupado={bloqueado} aoSalvar={value=>agir('record',rev,{series:s.id,day:dia.dia,value})} aoLimpar={()=>agir('clear-record',rev,{series:s.id,day:dia.dia})}/></View>;})}{p.checkInFrequency==='off'?<Texto tom="suave">Check-in de escalas desativado. Os demais indicadores continuam disponíveis.</Texto>:null}<Botao titulo="Ver atividades" tipo="texto" onPress={()=>setSecao('dia')}/></>}
+        </>:<><Texto estilo="titulo">Check-in</Texto><Texto estilo="detalhe" tom="suave">Registre somente o que mediu. Os indicadores semanais mantêm o mesmo registro durante a semana. Os favoritos são privados e ficam salvos na sua conta.</Texto><Fichas rotulo="Filtrar indicadores" valor={filtro} opcoes={[[ 'pendentes','Sem registro'],['todos','Todos'],['favoritos','Favoritos'],['diarios','Diários'],['semanais','Semanais']]} aoTocar={setFiltro}/>
+        {erroFavoritos?<><Texto tom="suave">{erroFavoritos}</Texto><Botao titulo="Recarregar favoritos" pequeno tipo="texto" disabled={ocupado||!!tentativa} onPress={()=>setCarregarFavoritos(n=>n+1)}/></>:!preferencias?<Texto tom="suave">Carregando favoritos…</Texto>:null}{!checkIn.length?<Texto tom="suave">Nenhum indicador neste filtro. Veja Todos para conferir os registros.</Texto>:null}{checkIn.map(({serie:s,metrica:m,favorito})=>{const e=dia.registros.find(x=>x.series_id===s.id&&x.period_start===periodoDoIndicador(dia.dia,s.frequency));return <View key={s.id} className="gap-1"><Botao titulo={favorito?'Remover dos favoritos':'Favoritar indicador'} accessibilityLabel={(favorito?'Remover dos favoritos: ':'Favoritar: ')+m.name} tipo="texto" pequeno disabled={!preferencias||ocupado||!!tentativa} onPress={()=>alternarFavorito(s.id)}/><Valor key={s.id+'-'+dia.dia+'-'+contador} metrica={m} serie={s} valor={e?.value??null} ocupado={bloqueado} aoSalvar={value=>agir('record',rev,{series:s.id,day:dia.dia,value})} aoLimpar={()=>agir('clear-record',rev,{series:s.id,day:dia.dia})}/></View>;})}{p.checkInFrequency==='off'?<Texto tom="suave">Check-in de escalas desativado. Os demais indicadores continuam disponíveis.</Texto>:null}<Botao titulo="Ver atividades" tipo="texto" onPress={()=>setSecao('dia')}/></>}
 
       </>:<Texto tom="suave">Não há atividades previstas para hoje.</Texto>}
     </View>:null}
@@ -159,6 +164,6 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
       {confirmarExcluir?<><Texto tom="atencao">A exclusão remove o plano e todo o histórico, sem possibilidade de desfazer.</Texto><Botao titulo="Cancelar" tipo="contorno" onPress={()=>setConfirmarExcluir(false)}/><Botao titulo="Excluir definitivamente" tipo="perigo" disabled={ocupado||!!tentativa} onPress={()=>agir('delete',plano.current_revision,{confirm:true})}/></>:<Botao titulo="Excluir plano" tipo="perigo" disabled={ocupado||!!tentativa} onPress={()=>setConfirmarExcluir(true)}/>}
     </View>:null}</>:<Texto tom="suave">Carregando…</Texto>}
     {erro?<Texto tom="atrasado" accessibilityLiveRegion="polite">{erro}</Texto>:null}
-    {tentativa?<Botao titulo="Repetir mesma operação" enviando={ocupado} onPress={()=>void executar(tentativa)}/>:<Botao titulo="Atualizar" tipo="texto" disabled={ocupado} onPress={()=>setContador(n=>n+1)}/>}
+    {tentativa?<Botao titulo="Repetir mesma operação" enviando={ocupado} onPress={()=>void executar(tentativa)}/>:<Botao titulo="Atualizar" tipo="texto" disabled={ocupado} onPress={()=>{setContador(n=>n+1);setCarregarFavoritos(n=>n+1);}}/>}
   </View>;
 }
