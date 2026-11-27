@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from './supabase';
 import { chamarFuncaoPrivada, novoId } from './fila';
 import type { Database, Json } from './banco.tipos';
-import { diaDoPlano, deslocarDiaPlano, lerPlanoPessoal, periodoDoIndicador, preverDiaPlano, resumirDiaPlano, type PlanoPessoalV1 } from './regras/planosPessoais';
+import { diaDoPlano, deslocarDiaPlano, lerPlanoPessoal, periodoDoIndicador, preverDiaPlano, resumirDiaPlano, calendarioPlano, type RevisaoCalendarioPlano, type PlanoPessoalV1 } from './regras/planosPessoais';
 import type { PlanoNaLinha } from './regras/linhaDoTempo';
 type Row<T extends keyof Database['public']['Tables']> = Database['public']['Tables'][T]['Row'];
 export type PlanoSalvo = Row<'personal_plans'> & { nome: string };
@@ -156,4 +156,32 @@ export async function primeiroRegistroPlano(owner:string,plano:string,serie:stri
   if(r.error){throw mensagem();}
   await verificarConta(owner);
   return r.data;
+}
+
+/* Calendário privado: uma revisão anterior ao intervalo, as revisões do mês e
+   registros confirmados. Paginação determinística e falha explícita, sem cache. */
+export async function lerCalendarioPlano(owner:string, plano:string, inicio:string, fim:string, hoje:string) {
+  await verificarConta(owner);
+  calendarioPlano([],inicio,fim,hoje,[]);
+  const anterior=await supabase.from('personal_plan_revisions').select('revision,effective_on,document').eq('owner_id',owner).eq('plan_id',plano).lt('effective_on',inicio).order('effective_on',{ascending:false}).order('revision',{ascending:false}).limit(1).maybeSingle();
+  if(anterior.error){throw mensagem();}
+  const revisoes:RevisaoCalendarioPlano[]=[];
+  const atividades:{on_day:string;activity_id:string}[]=[];
+  if(anterior.data){revisoes.push({revision:anterior.data.revision,effective_on:anterior.data.effective_on,plano:modelo(anterior.data.document)});}
+  for(let offset=0;;offset+=50){
+    await verificarConta(owner);
+    const r=await supabase.from('personal_plan_revisions').select('revision,effective_on,document').eq('owner_id',owner).eq('plan_id',plano).gte('effective_on',inicio).lte('effective_on',fim).order('effective_on').order('revision').range(offset,offset+49);
+    if(r.error||!r.data||offset>=3700){throw mensagem();}
+    revisoes.push(...r.data.map(x=>({revision:x.revision,effective_on:x.effective_on,plano:modelo(x.document)})));
+    if(r.data.length<50){break;}
+  }
+  for(let offset=0;;offset+=500){
+    await verificarConta(owner);
+    const r=await supabase.from('personal_plan_activity_entries').select('on_day,activity_id').eq('owner_id',owner).eq('plan_id',plano).gte('on_day',inicio).lte('on_day',fim).lte('on_day',hoje).order('on_day').order('activity_id').range(offset,offset+499);
+    if(r.error||!r.data||offset>=10000){throw mensagem();}
+    atividades.push(...r.data);
+    if(r.data.length<500){break;}
+  }
+  await verificarConta(owner);
+  return calendarioPlano(revisoes,inicio,fim,hoje,atividades);
 }

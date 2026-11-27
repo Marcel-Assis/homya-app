@@ -302,3 +302,68 @@ export function resumirDiaPlano(p: PlanoPessoalV1, dia: string, feitas: readonly
     atividades:marcaveis.length,feitas:marcaveis.filter(a=>feitas.includes(a.id)).length,
     indicadores:indicadores.length,registrados:indicadores.filter(s=>registros.some(r=>r.series_id===s.id&&r.period_start===dia)).length};
 }
+
+/* P1: calendário por revisão efetiva. Projeta a configuração histórica, não
+   o estado de pausa (a v1 não guarda histórico de mudanças de status). */
+export type RevisaoCalendarioPlano = { revision:number; effective_on:string; plano:PlanoPessoalV1 };
+export function calendarioPlano(revisoes:readonly RevisaoCalendarioPlano[], inicio:string, fim:string, hoje:string, atividades:readonly {on_day:string;activity_id:string}[]) {
+  const de=data(inicio,'inicio'), ate=data(fim,'fim'), limite=data(hoje,'hoje');
+  const dias=diasCivis(de,ate)+1;
+  if(dias<1||dias>31){return falha('calendario','intervalo de 1 a 31 dias');}
+  const ordenadas=[...revisoes].sort((a,b)=>b.effective_on.localeCompare(a.effective_on)||b.revision-a.revision);
+  const feitas=new Map<string,Set<string>>();
+  for(const a of atividades){const ids=feitas.get(a.on_day)??new Set<string>();ids.add(a.activity_id);feitas.set(a.on_day,ids);}
+  return Array.from({length:dias},(_,i)=>{
+    const dia=deslocarDiaPlano(de,i), futuro=dia>limite;
+    const rev=ordenadas.find(r=>r.effective_on<=dia);
+    const prev=rev?preverDiaPlano(rev.plano,dia):null;
+    const registradas=futuro?null:(feitas.get(dia)?.size??0);
+    if(prev?.estado!=='previa'||!rev){return {dia,futuro,revision:null,tipo:null,fases:[],previstas:null,marcadas:registradas};}
+    return {dia,futuro,revision:rev.revision,tipo:prev.tipo.name,fases:prev.fases.map(p=>p.name),previstas:prev.atividades.filter(a=>a.recordMode==='done').length,marcadas:registradas};
+  });
+}
+
+/* P1: comparação de uma única série. Períodos encerrados e não
+   sobrepostos, sem imputação de lacunas ou divisão por zero. */
+export function periodosComparacaoPlano(hoje:string,frequencia:'daily'|'weekly',janela:'semana'|'mes') {
+  const d=data(hoje,'hoje');
+  const semanal=frequencia==='weekly';
+  const n=janela==='semana'?(semanal?1:7):(semanal?4:30);
+  const passo=semanal?7:1;
+  const fim=deslocarDiaPlano(semanal?periodoDoIndicador(d,'weekly'):d,-passo);
+  const inicio=deslocarDiaPlano(fim,-(n-1)*passo);
+  const anteriorFim=deslocarDiaPlano(inicio,-passo);
+  return {n,passo,atual:{inicio,fim},anterior:{inicio:deslocarDiaPlano(anteriorFim,-(n-1)*passo),fim:anteriorFim}};
+}
+export function compararPeriodosPlano(entradas:readonly {period_start:string;value:number}[], hoje:string, frequencia:'daily'|'weekly', janela:'semana'|'mes') {
+  const p=periodosComparacaoPlano(hoje,frequencia,janela);
+  const observacoes=new Map<string,number>();
+  for(const e of entradas){
+    if(Number.isFinite(e.value)&&!observacoes.has(e.period_start)){observacoes.set(e.period_start,e.value);}
+  }
+  const resumir=(inicio:string)=>{
+    const xs=Array.from({length:p.n},(_,i)=>deslocarDiaPlano(inicio,i*p.passo)).flatMap(d=>{const v=observacoes.get(d);return v===undefined?[]:[{period_start:d,value:v}];});
+    return {...resumoDoIndicador(xs),possiveis:p.n};
+  };
+  const atual=resumir(p.atual.inicio), anterior=resumir(p.anterior.inicio);
+  return {...p,atual:{...p.atual,...atual},anterior:{...p.anterior,...anterior},diferenca:atual.media===null||anterior.media===null?null:atual.media-anterior.media};
+}
+
+/* P1: seleção de indicadores por série efetiva, não por nome. Favoritos
+   recebidos do chamador; persistência de preferências ainda não faz parte do v1. */
+export function ordenarCheckInPlano<T extends {id:string;metric_id:string;frequency:string}>(p:PlanoPessoalV1,dia:string,series:readonly T[],registros:readonly {series_id:string;period_start:string}[],favoritos:readonly string[],filtro:'todos'|'pendentes'|'favoritos'|'diarios'|'semanais') {
+  const metricas=new Map(p.metrics.map((m,i)=>[m.id,{m,i}]));
+  const ordemFavoritos=new Map(favoritos.map((id,i)=>[id,i]));
+  const ids=new Set<string>();
+  const resultado=series.flatMap(s=>{
+    const m=metricas.get(s.metric_id);
+    if(!m||ids.has(s.id)||(p.checkInFrequency==='off'&&m.m.kind==='rating')){return [];}
+    ids.add(s.id);
+    const registrado=registros.some(r=>r.series_id===s.id&&r.period_start===periodoDoIndicador(dia,s.frequency));
+    const favorito=ordemFavoritos.get(s.id);
+    if((filtro==='pendentes'&&registrado)||(filtro==='favoritos'&&favorito===undefined)||(filtro==='diarios'&&s.frequency!=='daily')||(filtro==='semanais'&&s.frequency!=='weekly')){return [];}
+    return [{serie:s,metrica:m.m,registrado,favorito:favorito!==undefined,ordem:favorito??Number.MAX_SAFE_INTEGER,indice:m.i}];
+  });
+  resultado.sort((a,b)=>a.ordem-b.ordem||Number(a.registrado)-Number(b.registrado)||a.indice-b.indice||a.serie.id.localeCompare(b.serie.id));
+  return resultado.map(({serie,metrica,registrado,favorito})=>({serie,metrica,registrado,favorito}));
+}

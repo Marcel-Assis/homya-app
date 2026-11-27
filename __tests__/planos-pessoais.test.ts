@@ -1,5 +1,5 @@
 import { linhaDoHoje } from '../src/dados/regras/linhaDoTempo';
-import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoDoIndicador, resumoDoIndicador, opcoesRapidasPlano, compararPrimeiroRegistro, resumirDiaPlano } from '../src/dados/regras/planosPessoais';
+import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoDoIndicador, resumoDoIndicador, opcoesRapidasPlano, compararPrimeiroRegistro, resumirDiaPlano, calendarioPlano, periodosComparacaoPlano, compararPeriodosPlano, ordenarCheckInPlano } from '../src/dados/regras/planosPessoais';
 
 function exemplo() {
   return {
@@ -256,5 +256,52 @@ describe('progresso privado do dia',()=>{
     expect(resumirDiaPlano(p,p.startDate,['atividade-a','cond','outro'],series,registros)).toEqual({numeroDia:1,duracao:20,fase:'Primeira fase',atividades:1,feitas:1,indicadores:1,registrados:1});
     p.checkInFrequency='off';expect(resumirDiaPlano(p,p.startDate,[],series,registros)?.indicadores).toBe(0);
     expect(resumirDiaPlano(p,'2026-11-26',[],series,registros)).toBeNull();
+  });
+});
+
+describe('P1 calendário histórico e comparações privadas',()=>{
+  const modelo=()=>{const p=ler(exemplo()).plan;p.startDate='2026-11-27';p.cycleAnchorDate=p.startDate;return p;};
+  it('escolhe revisão efetiva, preserva passado e distingue futuro de ausência',()=>{
+    const p=modelo(),q={...p,dayTypes:p.dayTypes.map(t=>({...t,name:'Novo '+t.name}))};
+    const c=calendarioPlano([{revision:2,effective_on:'2026-11-29',plano:q},{revision:1,effective_on:'2026-11-27',plano:p}],'2026-11-26','2026-11-30','2026-11-29',[{on_day:'2026-11-27',activity_id:'atividade-a'},{on_day:'2026-11-27',activity_id:'atividade-a'}]);
+    expect(c.map(d=>[d.revision,d.tipo,d.marcadas])).toEqual([[null,null,0],[1,'Dia A',1],[1,'Dia A',0],[2,'Novo Dia B',0],[2,'Novo Dia A',null]]);
+  });
+  it('separa atividades condicionadas e sem registro marcável da previsão',()=>{
+    const p=modelo();p.activities.push({...p.activities[0],id:'cond',requiresClearance:true},{...p.activities[0],id:'info',recordMode:'none'});
+    const [d]=calendarioPlano([{revision:1,effective_on:p.startDate!,plano:p}],p.startDate!,p.startDate!,p.startDate!,[]);
+    expect(d.previstas).toBe(1);
+    expect(d.marcadas).toBe(0);
+  });
+  it('limita calendário e aceita fevereiro bissexto',()=>{
+    expect(calendarioPlano([],'2028-02-01','2028-02-29','2028-02-29',[])).toHaveLength(29);
+    expect(()=>calendarioPlano([],'2028-01-01','2028-02-02','2028-02-02',[])).toThrow(ErroPlano);
+    expect(()=>calendarioPlano([],'2028-02-02','2028-02-01','2028-02-02',[])).toThrow(ErroPlano);
+  });
+  it('compara sete dias completos anteriores, sem atribuir zero a lacunas',()=>{
+    const entradas=[{period_start:'2026-11-26',value:0},{period_start:'2026-11-25',value:4},{period_start:'2026-11-19',value:6},{period_start:'2026-11-27',value:10}];
+    const r=compararPeriodosPlano(entradas,'2026-11-27','daily','semana');
+    expect(r.atual).toMatchObject({inicio:'2026-11-20',fim:'2026-11-26',n:2,possiveis:7,media:2});
+    expect(r.anterior).toMatchObject({inicio:'2026-11-13',fim:'2026-11-19',n:1,media:6});
+    expect(r.diferenca).toBe(-4);
+  });
+  it('alinha quatro semanas fechadas às segundas, sem incluir a semana em curso',()=>{
+    const p=periodosComparacaoPlano('2026-11-27','weekly','mes');
+    expect(p).toEqual({n:4,passo:7,atual:{inicio:'2026-10-26',fim:'2026-11-16'},anterior:{inicio:'2026-09-28',fim:'2026-10-19'}});
+    const r=compararPeriodosPlano([{period_start:'2026-11-23',value:10},{period_start:'2026-11-16',value:0}],'2026-11-27','weekly','mes');
+    expect(r.atual.n).toBe(1);expect(r.atual.media).toBe(0);expect(r.diferenca).toBeNull();
+  });
+  it('não calcula diferença quando faltam observações de um período',()=>{
+    const r=compararPeriodosPlano([],'2026-11-27','daily','mes');
+    expect(r.atual.possiveis).toBe(30);expect(r.anterior.media).toBeNull();expect(r.diferenca).toBeNull();
+  });
+  it('organiza favoritos por série, mantém zero registrado e respeita filtros',()=>{
+    const p=modelo();p.metrics.push({...p.metrics[0],id:'outra',frequency:'daily'});
+    const s=[{id:'a',metric_id:'metrica-a',frequency:'weekly'},{id:'b',metric_id:'outra',frequency:'daily'},{id:'x',metric_id:'removida',frequency:'daily'}];
+    const e=[{series_id:'a',period_start:'2026-11-23',value:0}];
+    const lista=ordenarCheckInPlano(p,'2026-11-27',s,e,['a','x'],'todos');
+    expect(lista.map(x=>[x.serie.id,x.registrado,x.favorito])).toEqual([['a',true,true],['b',false,false]]);
+    expect(ordenarCheckInPlano(p,'2026-11-27',s,e,['a'],'pendentes').map(x=>x.serie.id)).toEqual(['b']);
+    expect(ordenarCheckInPlano(p,'2026-11-27',s,e,['a'],'favoritos').map(x=>x.serie.id)).toEqual(['a']);
+    p.checkInFrequency='off';expect(ordenarCheckInPlano(p,'2026-11-27',s,e,['a'],'todos')).toEqual([]);
   });
 });
