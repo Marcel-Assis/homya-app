@@ -124,4 +124,4 @@ funcionalidades:
     simbolos: [src/dados/regras/planosPessoais.ts#lerPlanoPessoal, src/dados/regras/planosPessoais.ts#valorDeMetrica, src/dados/regras/planosPessoais.ts#validarRascunhoPlano, src/dados/regras/planosPessoais.ts#preverEdicaoPlano, src/dados/regras/planosPessoais.ts#preverDiaPlano, src/components/rotina/JanelaPlanoPessoal.tsx#JanelaPlanoPessoal]
     regras_estado: nao-verificado
     estado: implementada
-    nota: Editor visual de rascunho em branch; persistência, autorização, revisão de layout nativo e teste integrado pendentes.
+    nota: Editor de rascunho em branch; contrato de operações do banco em validação descartável. Ainda não há persistência ligada ao app.

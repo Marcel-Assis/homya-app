@@ -186,4 +186,21 @@ describe('prévia e edição de planos pessoais', () => {
     b.durationDays = null;
     expect(preverEdicaoPlano(a, b)).toMatchObject({ escalaAlterada: true, duracaoAlterada: true });
   });
+
+  it('separa séries ao mudar frequência ou fuso', () => {
+    const a = ler(exemplo()).plan, b = ler(exemplo()).plan;
+    b.metrics[0].frequency = 'daily';
+    expect(preverEdicaoPlano(a,b).novasSeries).toEqual(['metrica-a']);
+    b.metrics[0].frequency = a.metrics[0].frequency;
+    b.timezone = 'UTC';
+    expect(preverEdicaoPlano(a,b).novasSeries).toEqual(['metrica-a']);
+  });
+  it('rejeita contagens fracionárias e duração negativa', () => {
+    const p = ler(exemplo()).plan;
+    p.metrics[0].kind = 'count';
+    p.metrics[0].min = 0.5;
+    expect(() => validarRascunhoPlano(p)).toThrow(/inteiros/);
+    p.metrics[0].kind = 'duration'; p.metrics[0].min = -1;
+    expect(() => validarRascunhoPlano(p)).toThrow(/negativo/);
+  });
 });

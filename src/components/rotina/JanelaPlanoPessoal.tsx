@@ -1,7 +1,7 @@
 /* Editor de rascunho v1. Não grava, não agenda, não libera atividade condicionada.
    Só exporta por ação explícita da pessoa; descartar fecha e limpa o rascunho. */
 import { useState, type ReactNode } from 'react';
-import { View } from 'react-native';
+import { Alert, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Botao, Campo, Fichas, Grupo, Janela, LinhaChave, Texto } from '@/components/ui';
 import { ErroPlano, lerPlanoPessoal, validarRascunhoPlano, preverDiaPlano, type PlanoPessoalV1 } from '@/dados/regras/planosPessoais';
@@ -120,7 +120,7 @@ function EditorRascunho({ inicial }: { inicial: Plano }) {
     try {
       const arquivo = validarRascunhoPlano(p);
       const ok = await Clipboard.setStringAsync(JSON.stringify(arquivo, null, 2));
-      setMensagem(ok ? 'Rascunho copiado. Nenhum dado foi salvo no Homya.' : 'Não foi possível copiar.');
+      setMensagem(ok ? 'Rascunho copiado. Nenhum dado foi salvo no Homya. Proteja o conteúdo da área de transferência.' : 'Não foi possível copiar.');
       setErro(null);
     } catch (e) { tratar(e); }
   };
@@ -193,5 +193,5 @@ function Entrada() {
   </View>;
 }
 export function JanelaPlanoPessoal({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
-  return <Janela aberta={aberta} titulo="Prévia de plano" aoFechar={aoFechar}>{aberta ? <Entrada /> : null}</Janela>;
+  return <Janela aberta={aberta} titulo="Prévia de plano" aoFechar={() => Alert.alert("Fechar rascunho?", "Alterações não copiadas serão descartadas.", [{ text: "Continuar editando", style: "cancel" }, { text: "Descartar e fechar", style: "destructive", onPress: aoFechar }])}>{aberta ? <Entrada /> : null}</Janela>;
 }

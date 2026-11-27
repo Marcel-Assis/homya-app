@@ -26,10 +26,11 @@ jobs:
           supabase migration new planos_pessoais_candidato
           arq=$(find supabase/migrations -maxdepth 1 -name '*_planos_pessoais_candidato.sql')
           test -f "$arq"
-          cp docs/evolution/sql/planos-pessoais-candidato.sql "$arq"
+          cat docs/evolution/sql/planos-pessoais-candidato.sql docs/evolution/sql/planos-pessoais-operacoes.sql > "$arq"
           cp docs/evolution/sql/planos-pessoais-teste-estrutural.sql supabase/tests/98_planos_estrutura.test.sql
           cp docs/evolution/sql/planos-pessoais-teste-isolamento.sql supabase/tests/99_planos_isolamento.test.sql
-          # A expectativa estrutural muda intencionalmente de 75 para 79 tabelas,
+          cp docs/evolution/sql/planos-pessoais-teste-operacoes.sql supabase/tests/97_planos_operacoes.test.sql
+          # A expectativa estrutural muda intencionalmente de 75 para 80 tabelas,
           # só na cópia de teste; não remover a asserção.
           python3 - <<'PY'
           from pathlib import Path
@@ -37,7 +38,7 @@ jobs:
           s = p.read_text()
           old = "75, '75 tabelas em public'"
           assert s.count(old) == 1
-          p.write_text(s.replace(old, "79, '79 tabelas em public'"))
+          p.write_text(s.replace(old, "80, '80 tabelas em public'"))
           PY
       - name: Subir banco local com schema atual e candidato
         run: supabase db start

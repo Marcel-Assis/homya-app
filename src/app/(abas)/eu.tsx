@@ -175,7 +175,7 @@ export default function Eu() {
       ) : null}
 
       <Botao titulo="Prévia de planos pessoais" tipo="contorno" onPress={() => setPreviaPlano(true)} />
-      <JanelaPlanoPessoal aberta={previaPlano} aoFechar={() => setPreviaPlano(false)} />
+      <JanelaPlanoPessoal key={eu ?? 'sem-conta'} aberta={previaPlano && !!eu} aoFechar={() => setPreviaPlano(false)} />
       <PersonalizarTela secao="eu" />
       <PreviaDaSecao secao="eu" controle={comoFunciona} acao={() => novo()} />
       <JanelaHabito alvo={habito} aoFechar={() => setHabito(null)} aoCriado={abrir} aoRespirar={g => (setHabito(null), respirar(g))} aoLutar={g => (setHabito(null), setLuta(g))} />

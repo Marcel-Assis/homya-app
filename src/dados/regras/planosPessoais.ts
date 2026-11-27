@@ -32,7 +32,7 @@ function bool(v: unknown, p: string): boolean {
   return typeof v === 'boolean' ? v : falha(p, 'esperado booleano');
 }
 function numero(v: unknown, p: string): number {
-  return typeof v === 'number' && Number.isFinite(v) ? v : falha(p, 'número inválido');
+  return typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= 1e15 ? v : falha(p, 'número inválido');
 }
 function inteiro(v: unknown, p: string, max: number): number {
   const n = numero(v, p);
@@ -91,6 +91,8 @@ function metrica(v: unknown, p: string) {
   const min = numero(o.min, p + '.min'), max = nulo(o.max, p + '.max', numero);
   const target = nulo(o.target, p + '.target', numero);
   if (max !== null && max < min) falha(p, 'intervalo invertido');
+  if ((kind === 'count' || kind === 'duration') && min < 0) falha(p + '.min', 'mínimo não pode ser negativo');
+  if (kind === 'count' && (!Number.isInteger(min) || (max !== null && !Number.isInteger(max)) || (target !== null && !Number.isInteger(target)))) falha(p, 'contagem requer inteiros');
   if (kind === 'rating' && (max === null || max <= min)) falha(p, 'escala requer limites distintos');
   if (target !== null && (target < min || (max !== null && target > max))) falha(p + '.target', 'alvo fora da escala');
   return {
@@ -206,7 +208,7 @@ function diferencaItens<T extends Identificado>(antes: T[], depois: T[]) {
 type IndicadorPlano = PlanoPessoalV1['metrics'][number];
 function mesmaEscala(a: IndicadorPlano, b: IndicadorPlano): boolean {
   return a.kind === b.kind && a.unit === b.unit && a.min === b.min && a.max === b.max &&
-    a.direction === b.direction && a.lowLabel === b.lowLabel && a.highLabel === b.highLabel;
+    a.direction === b.direction && a.lowLabel === b.lowLabel && a.highLabel === b.highLabel && a.frequency === b.frequency;
 }
 /* Prévia de edição de um único plano já identificado pelo chamador.
    Uma importação de modelo de terceiros nunca é atualização automática.
@@ -218,7 +220,7 @@ export function preverEdicaoPlano(anterior: unknown, rascunho: unknown) {
   const anteriores = new Map(antes.metrics.map(m => [m.id, m]));
   const novasSeries = depois.metrics.filter(m => {
     const a = anteriores.get(m.id);
-    return a !== undefined && !mesmaEscala(a, m);
+    return a !== undefined && (!mesmaEscala(a, m) || antes.timezone !== depois.timezone);
   }).map(m => m.id);
   return {
     modelo: depois,
