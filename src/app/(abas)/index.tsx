@@ -335,11 +335,11 @@ export default function Hoje() {
   const avisos = useAvisos();
   const abrirItem = (i: ItemHoje) =>
     i.tipo === 'tarefa' || i.tipo === 'bloco' ? setAlvo({ t: i.t }) : i.tipo === 'conta' ? abrirConta(i.c, i.mes) : i.tipo === 'compromisso' ? setComp({ e: i.e }) : undefined;
-  const { vis, resto: nMaisNormal } = cortar(semHora);
+  const vencidas=semHora.filter(i=>i.estado==='atrasado');
+  const flexiveis=semHora.filter(i=>i.estado!=='atrasado');
+  const { vis, resto: nMaisNormal } = cortar(flexiveis);
   const visPlanos=privadasSemHora.slice(0,Math.max(2,8-vis.length));
   const nMais=nMaisNormal+privadasSemHora.length-visPlanos.length;
-  /* a última atrasada que aparece na lista: a linha de mover vem logo abaixo dela */
-  const ultimaAtrasada = [...(verMais ? semHora : vis)].reverse().find(i => i.tipo === 'tarefa' && atrasadas.some(t => t.id === i.id))?.id;
   const passoNoAlto = resto.length <= 3;
   /* a verba e o dia do mercado seguem o Editar de Compras (as mesmas chaves do PWA) */
   const telaCompras = useTela('compras');
@@ -347,31 +347,25 @@ export default function Hoje() {
   const verba = telaCompras.ligado('verba', true) ? sobraDaVerba(dados.mercado, totalCarrinho(dados.compras), dados.idas, hojeStr()) : null;
   const mercado = linhaDoMercado(dados.mercado, dados.compras, precos, verba?.sobra ?? null, hojeStr());
 
-  /* na linha do tempo, o nome do grupo vai ao lado do Agora (Gus 16/11: duas divisórias seguidas pareciam quebradas) */
-  const qualquerHora = (rotulo: boolean) =>
-    semHora.length || privadasSemHora.length || verFeitos&&(feitosSemHora.length||privadasFeitasSemHora.length) ? (
-      <Grupo
-        rotulo={rotulo ? (semHora.length||privadasSemHora.length ? `Sem horário · ${semHora.length+privadasSemHora.length}` : 'Feito hoje') : undefined}
-        nota={prev && prev.known === prev.n ? `Previsão: ~${fmtMin(prev.min)} para o que falta hoje` : undefined}>
-        {(verMais ? semHora : vis).flatMap(i => {
-          const l = vis.includes(i) ? linha(i) : <Abre key={i.id}>{linha(i)}</Abre>;
-          return i.tipo === 'tarefa' && i.id === ultimaAtrasada ? [l, <LinhaAtrasadas key="mover-atrasadas" ts={atrasadas} mover={moverAtrasadas} />] : [l];
-        })}
-        {atrasadas.length && !ultimaAtrasada ? <LinhaAtrasadas ts={atrasadas} mover={moverAtrasadas} /> : null}
-        {(verMais?privadasSemHora:visPlanos).concat(verFeitos?privadasFeitasSemHora:[]).map(p=><AcaoPlanoNaLinha key={`plano-livre-${ownerPlano}:${p.id}:${p.day}`} owner={ownerPlano} p={p} detalhe={['Plano pessoal',p.opcional?'Opcional':p.marcavel?'A qualquer hora':'Abrir detalhes']} aoAbrir={()=>{if(ownerPlano){setAlvoPlano({owner:ownerPlano,id:p.planId,atividade:p.activityId});}}}/> )}
-        {verFeitos?feitosSemHora.map(linha):null}
-        {nMais ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ expanded: verMais }}
-            onPress={() => setVerMais(v => !v)}
-            className="min-h-toque flex-row items-center px-4 py-3">
-            <Texto className="flex-1 font-media">{verMais ? 'Ver menos' : `Ver mais ${nMais}`}</Texto>
-            <SetaQueGira aberta={verMais} />
-          </Pressable>
-        ) : null}
-      </Grupo>
-    ) : null;
+  /* Pendências vencidas não se confundem com as atividades flexíveis; as feitas podem ser recolhidas. */
+  const linhaPlanoLivre=(p:(typeof privadas)[number])=><AcaoPlanoNaLinha key={`plano-livre-${ownerPlano}:${p.id}:${p.day}`} owner={ownerPlano} p={p} detalhe={['Plano pessoal',p.opcional?'Opcional':p.marcavel?'A qualquer hora':'Abrir detalhes']} aoAbrir={()=>{if(ownerPlano)setAlvoPlano({owner:ownerPlano,id:p.planId,atividade:p.activityId});}}/>;
+  const qualquerHora=()=>{
+    if(!vencidas.length&&!atrasadas.length&&!flexiveis.length&&!privadasSemHora.length&&!(verFeitos&&(feitosSemHora.length||privadasFeitasSemHora.length)))return null;
+    return <>
+      {vencidas.length||atrasadas.length?<Grupo rotulo={`Precisam de atenção · ${vencidas.length}`}>
+        {vencidas.map(linha)}
+        {atrasadas.length?<LinhaAtrasadas ts={atrasadas} mover={moverAtrasadas}/>:null}
+      </Grupo>:null}
+      {flexiveis.length||privadasSemHora.length?<Grupo rotulo={`A qualquer hora · ${flexiveis.length+privadasSemHora.length}`} nota={prev&&prev.known===prev.n?`Previsão de tarefas: ~${fmtMin(prev.min)}`:undefined}>
+        {(verMais?flexiveis:vis).map(i=>vis.includes(i)?linha(i):<Abre key={i.id}>{linha(i)}</Abre>)}
+        {(verMais?privadasSemHora:visPlanos).map(linhaPlanoLivre)}
+        {nMais?<Pressable accessibilityRole="button" accessibilityState={{expanded:verMais}} onPress={()=>setVerMais(v=>!v)} className="min-h-toque flex-row items-center px-4 py-3">
+          <Texto className="flex-1 font-media">{verMais?'Ver menos':`Ver mais ${nMais}`}</Texto><SetaQueGira aberta={verMais}/>
+        </Pressable>:null}
+      </Grupo>:null}
+      {verFeitos&&(feitosSemHora.length||privadasFeitasSemHora.length)?<Grupo rotulo="Feito hoje">{feitosSemHora.map(linha)}{privadasFeitasSemHora.map(linhaPlanoLivre)}</Grupo>:null}
+    </>;
+  };
 
   return (
     <Tela
@@ -493,12 +487,12 @@ export default function Hoje() {
                 aoPlano={p=>{if(ownerPlano){setAlvoPlano({owner:ownerPlano,id:p.planId,atividade:p.activityId});}}}
                 agora={agora}
                 aoPosicionarAgora={y=>{posAgora.current=y;}}
-                noAgora={qualquerHora(false)}
-                doAgora={semHora.length+privadasSemHora.length ? `${semHora.length+privadasSemHora.length} sem hora` : undefined}
+                noAgora={qualquerHora()}
+                doAgora={flexiveis.length+privadasSemHora.length ? `${flexiveis.length+privadasSemHora.length} sem hora` : undefined}
               />
             </>
           ) : (
-            qualquerHora(true)
+            qualquerHora()
           )}
 
           <PassarParaAlguem />
