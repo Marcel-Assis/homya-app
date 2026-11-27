@@ -1355,6 +1355,31 @@
   "person_trophies": {
    "justificativa": "Lida ou gravada só pelo banco (cron, gatilho, função) ou pelo painel admin; descrita em docs/product/banco.md"
   },
+  "personal_plan_activity_entries": {
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
+  "personal_plan_entries": {
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
+  "personal_plan_revisions": {
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
+  "personal_plan_series": {
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
+  "personal_plans": {
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
   "pockets": {
    "funcionalidades": [
     "dinheiro.bolsos"
@@ -2102,6 +2127,11 @@
   },
   "person_ranking": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
+  },
+  "personal_plan_mutate": {
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
   },
   "place_league_group": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
@@ -4085,6 +4115,12 @@
     "onboarding.previas"
    ]
   },
+  "src/components/rotina/AcompanharPlanoPessoal.tsx": {
+   "modulo": "rotina",
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
   "src/components/rotina/FazerBloco.tsx": {
    "modulo": "rotina",
    "funcionalidades": [
@@ -4570,6 +4606,7 @@
   "src/dados/fila.ts": {
    "modulo": "sync",
    "funcionalidades": [
+    "rotina.validarplano",
     "sync"
    ]
   },
@@ -4686,6 +4723,12 @@
     "perfil.pausa",
     "personalizacao.partes",
     "plus.limites"
+   ]
+  },
+  "src/dados/planosPessoais.ts": {
+   "modulo": "rotina",
+   "funcionalidades": [
+    "rotina.validarplano"
    ]
   },
   "src/dados/pomodoro.ts": {
@@ -5508,22 +5551,22 @@
    "semClassificacao": 0
   },
   "tabelas": {
-   "total": 75,
-   "ligados": 33,
+   "total": 80,
+   "ligados": 38,
    "justificados": 32,
    "soPeloModulo": 10,
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
-   "total": 163,
-   "ligados": 38,
+   "total": 164,
+   "ligados": 39,
    "justificados": 103,
    "soPeloModulo": 22,
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 570,
-   "ligados": 344,
+   "total": 572,
+   "ligados": 346,
    "justificados": 144,
    "soPeloModulo": 82,
    "semClassificacao": 0

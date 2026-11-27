@@ -54,20 +54,20 @@ Estado das regras das 6 funcionalidades: 1 nos-filhos, 5 nao-verificado (critér
 |---|---|---|---|
 | `I26` | personalizacao → transversal | existente | Blocos e atalhos ligados por pessoa (set_tela, telaDe, ligadoNa) e as partes desligadas em O que você usa (perfil.ocultos). |
 
-## Código (16 arquivos, 782 linhas)
+## Código (16 arquivos, 784 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/dados/regras/atalhos.ts` | 107 | Atalhos editáveis de uma seção (a fileira de fichas logo abaixo do resumo; Gus 02/11, o padrão da Casa levado… | chaveDoAtalho, nomeDoAtalho, ligadoNaSecao, naOrdemDaSecao, aVistaNaSecao, comOrdemNaSecao, ATALHOS_DO_DINHEIRO, atalhosDoDinheiro, ATALHOS_DO_PESSOAL, atalhos… |
+| `src/dados/regras/atalhos.ts` | 108 | Atalhos editáveis de uma seção (a fileira de fichas logo abaixo do resumo; Gus 02/11, o padrão da Casa levado… | chaveDoAtalho, nomeDoAtalho, ligadoNaSecao, naOrdemDaSecao, aVistaNaSecao, comOrdemNaSecao, ATALHOS_DO_DINHEIRO, atalhosDoDinheiro, ATALHOS_DO_PESSOAL, atalhos… |
 | `src/components/eu/IconeDoApp.tsx` | 89 | Seu perfil › Aparência › Ícone do app: | IconeDoApp |
 | `src/components/comum/AtalhosEditaveis.tsx` | 66 | A fileira de atalhos de uma seção com a ficha "Editar" no fim (o padrão dos atalhos da Casa, Gus 01/11, levad… | AtalhosEditaveis, EscolherAtalhosDaSecao |
 | `src/dados/ordem.ts` | 60 | A ordem do jeito da pessoa (L7 do PWA): | useOrdem |
 | `src/components/comum/Personalizar.tsx` | 59 | Uma porta só para personalizar (projeto de UX, Gus 12/11): | SECOES_PERSONALIZAR, ehSecaoPersonalizar, PersonalizarTela, EscolherCompras |
 | `src/app/(abas)/eu/personalizar/[secao].tsx` | 57 | Personalizar uma seção (projeto de UX, Gus 12/11): |  |
 | `src/components/comum/ErroDaTela.tsx` | 50 | Quando uma tela quebra (o ErrorBoundary das abas, src/app/(abas)/_layout.tsx), no lugar da tela inteira em br… | ErroDaTela |
-| `src/dados/regras/telas.ts` | 44 | Editar Hoje (G23 do PWA: | BLOCOS_HOJE, RESUMO_NO_ALTO, DENTRO_DO_HOJE, BLOCOS_COMPRAS, telaDe, ligadoNa, mudarNa |
+| `src/dados/regras/telas.ts` | 45 | Editar Hoje (G23 do PWA: | BLOCOS_HOJE, RESUMO_NO_ALTO, DENTRO_DO_HOJE, BLOCOS_COMPRAS, telaDe, ligadoNa, mudarNa |
 | `src/dados/icone.ts` | 43 | Trocar o ícone do app no celular (expo-alternate-app-icons). | iconeDisponivel, iconeNoCelular, trocarIcone |
 | `src/app/(abas)/eu/personalizar/index.tsx` | 37 | Ajustes › Personalizar (projeto de UX, Gus 12/11): | Pagina |
 | `src/components/EscolherPaleta.tsx` | 36 | A cor de destaque (Gus 01/11): | EscolherPaleta |
