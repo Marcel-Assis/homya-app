@@ -1,0 +1,9 @@
+# Exceções de horário e duração — candidato v186
+
+Base: main 996423a, PR #248 aprovado e mergeado; deploy em andamento na verificação. PR #247 e v185 publicados. Nenhum dado real alterado. SQL candidato ainda não executado.
+
+## Contrato
+- Somente o dia civil atual no fuso da revisão efetiva, plano ativo, atividade existente e prevista no ciclo e intervalo. Sem liberar atividade condicionada. Sem alteração de nome, instrução, ciclo, conclusão, indicador ou revisão permanente. A edição permanente existente continua prospectiva.
+- Horário HH:mm ou a qualquer hora (null), duração inteira 1–1440 ou sem duração (null). Uma exceção por atividade/dia; payload completo. Restauração mantém linha inativa e versão monotônica para não perder controle concorrente. RLS do dono, leitura apenas, sem realtime, RPC privada validada, wrapper público invoker, ledger idempotente e lock por conta existentes. FK para revisão com cascata. Não reescrever dias anteriores. Retry confirmado pode retornar após meia-noite sem alterar o dia novo.
+- A interface deverá apresentar no detalhe da atividade "Alterar somente hoje" e "Editar programação"; mostrar os valores originais e temporários, permitir restauração. Aplicar exceções na projeção efetiva de Hoje e acompanhamento (inclusive histórico de horário), sem alterar a revisão retornada ao editor. Calendário e contagem de conclusão não mudam. Exportação deve incluir exceções, inclusive restauração. Sem push automático, sem retomar histórico de alterações intermediárias no mesmo dia. Limite e concorrência validados pelo servidor; conta diferente não lê.
+- 24 asserções pgTAP candidatas (201 existentes + 24 = 225). Teste unitário puro de projeção é separado. Workflow gera migration e tipos com CLI em banco descartável. Após aprovação, incorporar artefato, tipos, fila, UI e exportação e executar gates finais antes de aplicar produção. Notificações, biblioteca e IA ficam em pacotes próprios.

@@ -1,5 +1,5 @@
 import { linhaDoHoje } from '../src/dados/regras/linhaDoTempo';
-import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoDoIndicador, resumoDoIndicador, opcoesRapidasPlano, compararPrimeiroRegistro, resumirDiaPlano, calendarioPlano, periodosComparacaoPlano, compararPeriodosPlano, ordenarCheckInPlano, normalizarFavoritosPlano, lerAguaVinculadaPlano, fonteCompativelPlano, focoAtividadePlano } from '../src/dados/regras/planosPessoais';
+import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoDoIndicador, resumoDoIndicador, opcoesRapidasPlano, compararPrimeiroRegistro, resumirDiaPlano, calendarioPlano, periodosComparacaoPlano, compararPeriodosPlano, ordenarCheckInPlano, normalizarFavoritosPlano, lerAguaVinculadaPlano, fonteCompativelPlano, focoAtividadePlano, projetarExcecoesPlano } from '../src/dados/regras/planosPessoais';
 
 function exemplo() {
   return {
@@ -345,4 +345,15 @@ it('navegação contextual por ID não confunde atividades com o mesmo nome',()=
   expect(focoAtividadePlano(xs,'b')).toEqual({itens:[xs[1]],encontrada:true});
   expect(focoAtividadePlano(xs,'removida')).toEqual({itens:[],encontrada:false});
   expect(focoAtividadePlano(xs)).toEqual({itens:xs,encontrada:true});
+});
+
+it('exceção de horário e duração afeta somente a data e revisão efetivas, sem alterar o original',()=>{
+  const x=exemplo();x.plan.startDate='2026-11-27';x.plan.cycleAnchorDate='2026-11-27';const p=ler(x).plan;
+  const e={activity_id:'atividade-a',on_day:'2026-11-27',revision:1,active:true,time_of_day:'13:30',duration_minutes:20};
+  const a=projetarExcecoesPlano(p,'2026-11-27',1,[e]);expect(a.estado==='previa'&&a.atividades[0].time).toBe('13:30');
+  const b=projetarExcecoesPlano(p,'2026-11-28',1,[e]);expect(b.estado==='previa'&&b.atividades[0].time).toBe('10:00');
+  const c=projetarExcecoesPlano(p,'2026-11-27',2,[e]);expect(c.estado==='previa'&&c.atividades[0].time).toBe('10:00');
+  const d=projetarExcecoesPlano(p,'2026-11-27',1,[{...e,active:false}]);expect(d.estado==='previa'&&d.atividades[0].time).toBe('10:00');
+  const z=projetarExcecoesPlano(p,'2026-11-27',1,[{...e,time_of_day:null,duration_minutes:null}]);expect(z.estado==='previa'&&z.atividades[0].time).toBeNull();
+  expect(p.activities[0].time).toBe('10:00');
 });

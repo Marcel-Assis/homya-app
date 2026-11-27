@@ -413,3 +413,12 @@ export function focoAtividadePlano<T extends {id:string}>(itens:readonly T[],id?
   const alvo=itens.find(x=>x.id===id);
   return {itens:alvo?[alvo]:[],encontrada:!!alvo};
 }
+
+/* Projeção de exceção: nunca altera a revisão base nem disponibiliza condicionadas. */
+export type ExcecaoDiaPlano={activity_id:string;on_day:string;revision:number;active:boolean;time_of_day:string|null;duration_minutes:number|null};
+export function projetarExcecoesPlano(p:PlanoPessoalV1,dia:string,revision:number,excecoes:readonly ExcecaoDiaPlano[]) {
+  const prev=preverDiaPlano(p,dia);
+  if(prev.estado!=='previa'){return prev;}
+  const porId=new Map(excecoes.filter(x=>x.active&&x.on_day===dia&&x.revision===revision).map(x=>[x.activity_id,x]));
+  return {...prev,atividades:prev.atividades.map(a=>{const x=porId.get(a.id);if(!x){return a;}return {...a,time:nulo(x.time_of_day,'horario',hora),durationMinutes:nulo(x.duration_minutes,'duracao',(v,k)=>inteiro(v,k,1440))};})};
+}

@@ -1,0 +1,41 @@
+name: Planos - exceção diária candidata
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'docs/evolution/planos-excecoes/**'
+      - '.github/workflows/planos-excecoes-candidato.yml'
+permissions:
+  contents: read
+concurrency:
+  group: planos-excecoes-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.58.5
+      - name: Gerar migração candidata
+        run: |
+          set -euo pipefail
+          supabase migration new v186_planos_excecoes
+          arquivo=$(find supabase/migrations -name '*_v186_planos_excecoes.sql' -print)
+          test -f "$arquivo"
+          cp docs/evolution/planos-excecoes/excecoes.candidato.sql "$arquivo"
+          cp docs/evolution/planos-excecoes/excecoes.pgtap.sql supabase/tests/102_planos_excecoes.test.sql
+          grep -Fq "82, '82 tabelas em public'" supabase/tests/00_estrutura.test.sql
+          sed -i "s/82, '82 tabelas em public'/83, '83 tabelas em public'/" supabase/tests/00_estrutura.test.sql
+          mkdir -p /tmp/candidato
+          cp "$arquivo" /tmp/candidato/
+      - run: supabase db start
+      - run: supabase test db
+      - run: supabase gen types typescript --local --schema public > /tmp/candidato/banco.tipos.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: excecoes-candidato
+          path: /tmp/candidato/
+          retention-days: 7
