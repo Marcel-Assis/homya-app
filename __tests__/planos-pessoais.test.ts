@@ -1,5 +1,5 @@
 import { linhaDoHoje } from '../src/dados/regras/linhaDoTempo';
-import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoDoIndicador, resumoDoIndicador, opcoesRapidasPlano, compararPrimeiroRegistro, resumirDiaPlano, calendarioPlano, periodosComparacaoPlano, compararPeriodosPlano, ordenarCheckInPlano } from '../src/dados/regras/planosPessoais';
+import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoDoIndicador, resumoDoIndicador, opcoesRapidasPlano, compararPrimeiroRegistro, resumirDiaPlano, calendarioPlano, periodosComparacaoPlano, compararPeriodosPlano, ordenarCheckInPlano, normalizarFavoritosPlano, lerAguaVinculadaPlano } from '../src/dados/regras/planosPessoais';
 
 function exemplo() {
   return {
@@ -303,5 +303,30 @@ describe('P1 calendário histórico e comparações privadas',()=>{
     expect(ordenarCheckInPlano(p,'2026-11-27',s,e,['a'],'pendentes').map(x=>x.serie.id)).toEqual(['b']);
     expect(ordenarCheckInPlano(p,'2026-11-27',s,e,['a'],'favoritos').map(x=>x.serie.id)).toEqual(['a']);
     p.checkInFrequency='off';expect(ordenarCheckInPlano(p,'2026-11-27',s,e,['a'],'todos')).toEqual([]);
+  });
+});
+
+describe('preferências e vínculos privados de planos',()=>{
+  const fonte={id:'agua',created_by:'dono',household_id:'casa',private:true,kind:'water',status:'active'};
+  const vinculo={goalId:'agua',householdId:'casa',timezone:'America/Sao_Paulo'};
+  const m={...ler(exemplo()).plan.metrics[0],kind:'quantity' as const,frequency:'daily' as const,unit:'ml',min:0,max:5000};
+  const e={goal_id:'agua',user_id:'dono',household_id:'casa',on_day:'2026-11-27',amount:0};
+  const lerAgua=(xs:typeof e[],f:typeof fonte|null=fonte,metrica=m,fuso=vinculo.timezone)=>lerAguaVinculadaPlano('dono',f,vinculo,fuso,metrica,e.on_day,xs);
+  it('ordena favoritos explicitamente e não reaproveita séries ausentes',()=>{
+    expect(normalizarFavoritosPlano(['b','a','b','removida'],[{id:'a'},{id:'b'},{id:'nova'}])).toEqual(['b','a']);
+  });
+  it('diferencia zero explícito de ausência e ignora registros de outra origem',()=>{
+    expect(lerAgua([e])).toEqual({estado:'registrado',valor:0});
+    expect(lerAgua([{...e,user_id:'outro'},{...e,household_id:'outra'},{...e,on_day:'2026-11-26'}])).toEqual({estado:'sem-registro',valor:null});
+    expect(lerAgua([{...e,amount:1400}])).toEqual({estado:'registrado',valor:1400});
+  });
+  it('nega fonte compartilhada, de outro dono, removida, pausada ou de outra casa',()=>{
+    for(const f of [null,{...fonte,private:false},{...fonte,created_by:'outro'},{...fonte,household_id:'outra'},{...fonte,status:'paused'},{...fonte,id:'outra'}])expect(lerAgua([e],f)).toEqual({estado:'indisponivel',valor:null});
+  });
+  it('recusa fuso diferente, unidade incompatível e valores conflitantes',()=>{
+    expect(lerAgua([e],fonte,m,'UTC').estado).toBe('incompativel');
+    expect(lerAgua([e],fonte,{...m,unit:'L'}).estado).toBe('incompativel');
+    expect(lerAgua([e,e]).estado).toBe('incompativel');
+    expect(lerAgua([{...e,amount:5001}]).estado).toBe('incompativel');
   });
 });

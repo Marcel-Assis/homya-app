@@ -367,3 +367,27 @@ export function ordenarCheckInPlano<T extends {id:string;metric_id:string;freque
   resultado.sort((a,b)=>a.ordem-b.ordem||Number(a.registrado)-Number(b.registrado)||a.indice-b.indice||a.serie.id.localeCompare(b.serie.id));
   return resultado.map(({serie,metrica,registrado,favorito})=>({serie,metrica,registrado,favorito}));
 }
+
+/* Preferências por ID de série, separadas da revisão e dos valores.
+   O servidor ainda deverá validar a conta/plano e a série de cada ID. */
+export function normalizarFavoritosPlano(ids:readonly string[], series:readonly {id:string}[]) {
+  const validos=new Set(series.map(s=>s.id));
+  return [...new Set(ids)].filter(id=>validos.has(id)).slice(0,128);
+}
+
+/* Primeiro adaptador de vínculo, somente leitura: água em ml por dia.
+   Não usar progresso(), que representa ausência de água como zero.
+   O servidor deve filtrar a fonte pelo dono e pela autorização atual. */
+type FonteAguaPlano={id:string;created_by:string;household_id:string;private:boolean;kind:string;status:string};
+type EntradaAguaPlano={goal_id:string;user_id:string;household_id:string;on_day:string;amount:number};
+export function lerAguaVinculadaPlano(owner:string,fonte:FonteAguaPlano|null,vinculo:{goalId:string;householdId:string;timezone:string},fusoPlano:string,metrica:PlanoPessoalV1['metrics'][number],dia:string,entradas:readonly EntradaAguaPlano[]) {
+  if(!fonte||fonte.id!==vinculo.goalId||fonte.household_id!==vinculo.householdId||fonte.created_by!==owner||!fonte.private||fonte.kind!=='water'||fonte.status!=='active'){return {estado:'indisponivel' as const,valor:null};}
+  if(vinculo.timezone!==fusoPlano||metrica.kind!=='quantity'||metrica.frequency!=='daily'||metrica.unit!=='ml'){return {estado:'incompativel' as const,valor:null};}
+  data(dia,'dia');
+  const rows=entradas.filter(e=>e.goal_id===fonte.id&&e.user_id===owner&&e.household_id===fonte.household_id&&e.on_day===dia);
+  if(!rows.length){return {estado:'sem-registro' as const,valor:null};}
+  // A fonte Água possui um total por pessoa/dia. Duplicata é conflito, não soma.
+  if(rows.length!==1||!Number.isFinite(rows[0].amount)||rows[0].amount<0){return {estado:'incompativel' as const,valor:null};}
+  try{return {estado:'registrado' as const,valor:valorDeMetrica(metrica,rows[0].amount)};}
+  catch{return {estado:'incompativel' as const,valor:null};}
+}
