@@ -5,9 +5,9 @@
    tarefa terem o mesmo jeito em todo lugar. */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import { Bell, Check } from 'lucide-react-native';
+import { Bell, Check, ClipboardList } from 'lucide-react-native';
 
-import { Botao, Icone, Texto } from '@/components/ui';
+import { Icone, LinhaItem, Texto } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { duracaoTexto, horaCurta, type NaLinha } from '@/dados/regras/rotina';
 import { quandoFalta, semAHora, type NaLinhaDoHoje, type Proxima, type PlanoNaLinha } from '@/dados/regras/linhaDoTempo';
@@ -100,7 +100,7 @@ export function CapaProxima({
 const rotuloDoBloco = (b: NaLinha) => (b.papel === 'turno' ? `${horaCurta(b.s)} às ${horaCurta(b.e)}` : b.dur ? `${horaCurta(b.s)} · ${duracaoTexto(b.dur)}` : horaCurta(b.s));
 
 /* Marcação direta só de atividades 'done'; RPC privada e retentativa idempotente. */
-export function AcaoPlanoNaLinha({owner,p}:{owner:string;p:PlanoNaLinha}) {
+export function AcaoPlanoNaLinha({owner,p,aoAbrir,detalhe}:{owner?:string;p:PlanoNaLinha;aoAbrir:()=>void;detalhe:string[]}) {
   const [ocupado,setOcupado]=useState(false);
   const [pendente,setPendente]=useState<OperacaoPlano|null>(null);
   const [erro,setErro]=useState('');
@@ -110,7 +110,7 @@ export function AcaoPlanoNaLinha({owner,p}:{owner:string;p:PlanoNaLinha}) {
   useEffect(()=>{if(confirmado===p.feito){setConfirmado(null);}},[confirmado,p.feito]);
   const feito=confirmado??p.feito;
   const agir=async()=>{
-    if(trava.current||!p.activityId||p.revision===undefined||!p.day){return;}
+    if(trava.current||!owner||!p.marcavel||!p.activityId||p.revision===undefined||!p.day){return;}
     trava.current=true;setOcupado(true);setErro('');
     const op=pendente??operacaoPlano(owner,p.planId,'activity',p.revision,{activity:p.activityId,day:p.day,done:!feito});
     try{const r=await enviarOperacaoPlano(op);if(!vivo.current){return;}
@@ -120,7 +120,9 @@ export function AcaoPlanoNaLinha({owner,p}:{owner:string;p:PlanoNaLinha}) {
       setConfirmado((op.p_payload as {done:boolean}).done);
     }finally{trava.current=false;if(vivo.current){setOcupado(false);}}
   };
-  return <View className="gap-1"><Botao pequeno tipo="contorno" titulo={pendente?'Repetir registro':feito?'Feito · desmarcar':'Marcar feito'} enviando={ocupado} onPress={()=>void agir()}/>{erro?<Texto estilo="detalhe" tom="atencao" accessibilityLiveRegion="polite">{erro}</Texto>:null}</View>;
+  const podeMarcar=!!(owner&&p.marcavel&&p.activityId&&p.revision!==undefined&&p.day);
+  const tocar=podeMarcar&&!ocupado?()=>void agir():undefined;
+  return <View><LinhaItem titulo={p.titulo} detalhe={detalhe} feito={feito} riscado confirmarAntes icone={podeMarcar?undefined:ClipboardList} aoConcluir={tocar} aoDesmarcar={tocar} rotuloConcluir={pendente?`Repetir registro: ${p.titulo}`:feito?`Desmarcar ${p.titulo}`:`Concluir ${p.titulo}`} aoTocar={aoAbrir} rotuloTocar={`Abrir atividade do plano: ${p.titulo}`}/>{ocupado||erro?<Texto className="pb-2 pl-16 pr-4" estilo="detalhe" tom={erro?'atencao':'suave'} accessibilityLiveRegion="polite">{ocupado?'Registrando…':pendente?`${erro} · Toque no círculo para repetir.`:erro}</Texto>:null}</View>;
 }
 
 /* a linha do tempo do dia (Gus 16/11, forma B): o fio fino com os pontos à esquerda e, em cada coisa, a hora como rótulo logo acima
@@ -214,11 +216,9 @@ export function LinhaDoTempoDoHoje({
         if (x.k === 'plano') {
           return <View key={'plano-'+x.p.id} className="flex-row gap-3">
             {fio(ponto)}
-            <View className="mb-4 flex-1 gap-1"><Pressable accessibilityRole="button" accessibilityLabel={x.p.titulo+', plano pessoal. Abrir atividade'} onPress={()=>aoPlano?.(x.p)} className="min-h-toque active:opacity-70">
-              <Texto estilo="detalhe" tom="suave">{horaCurta(x.s)} · Plano pessoal{x.p.feito?' · Feito':x.p.opcional?' · Opcional':''}</Texto>
-              <Texto className={cn('mt-1',x.p.feito&&'line-through')}>{x.p.titulo}</Texto>
-            </Pressable>
-            {ownerPlano&&x.p.marcavel?<AcaoPlanoNaLinha key={ownerPlano+':'+x.p.id+':'+x.p.day} owner={ownerPlano} p={x.p}/>:null}</View>
+            <View className="mb-4 flex-1"><Texto estilo="detalhe" tom="suave" className="mb-2">{horaCurta(x.s)}</Texto>
+              <View className="overflow-hidden rounded-[20px] bg-card"><AcaoPlanoNaLinha key={`${ownerPlano}:${x.p.id}:${x.p.day}`} owner={ownerPlano} p={x.p} detalhe={['Plano pessoal',x.p.opcional?'Opcional':'']} aoAbrir={()=>aoPlano?.(x.p)}/></View>
+            </View>
           </View>;
         }
         return (
