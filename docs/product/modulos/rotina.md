@@ -52,7 +52,7 @@ Estado das regras das 7 funcionalidades: 7 nao-verificado (critérios em [cobert
 | `I10` | rotina → casa | proposta | sugerir, confirmar e compartilhar só as janelas autorizadas |
 | `I37` | rotina → transversal | existente | Um bloco da rotina pode mostrar tarefas, hábito, refeições ou estudo (conteudoDaLiga). |
 
-## Código (20 arquivos, 3304 linhas)
+## Código (20 arquivos, 3369 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -60,7 +60,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 |---|---|---|---|
 | `src/dados/regras/rotina.ts` | 386 | Rotina (Gus, 12/11): | LIVRE, AVISO_PADRAO, ICONES_DO_DIA, minDe, hmDe, horaCurta, duracaoTexto, cfgDe, tipoPorId, escalaDoDia, tipoDaEscala, idDoTipo, tipoDoDia, DIFICIL, tipoDifici… |
 | `src/components/rotina/JanelaBloco.tsx` | 305 | Um bloco do dia (Gus, 12/11): | JanelaBloco |
-| `src/dados/regras/planosPessoais.ts` | 305 | Contrato de intercâmbio v1, independente de tela, fila, conta e banco. | ErroPlano, LIMITE_PLANO_BYTES, lerPlanoPessoal, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoD… |
+| `src/dados/regras/planosPessoais.ts` | 370 | Contrato de intercâmbio v1, independente de tela, fila, conta e banco. | ErroPlano, LIMITE_PLANO_BYTES, lerPlanoPessoal, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoD… |
 | `src/components/rotina/MontarRotina.tsx` | 277 | Montar a rotina em etapas (Gus, 12/11: | MontarRotina |
 | `src/components/rotina/NoHoje.tsx` | 277 | A Rotina no Hoje (Gus, 12/11: | useAgora, FaixaDoDia, CapaDaRotina |
 | `src/components/rotina/JanelaPlanoPessoal.tsx` | 276 | Editor v1. | JanelaPlanoPessoal |
