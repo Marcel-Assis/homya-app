@@ -1,0 +1,31 @@
+# CI temporário para validar a migração oficial no rascunho. Não usa produção.
+name: Planos - banco descartável
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'supabase/**'
+      - 'src/dados/banco.tipos.ts'
+      - '.github/workflows/planos-banco-candidato.yml'
+concurrency:
+  group: planos-banco-candidato-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.58.5
+      - run: supabase db start
+      - run: supabase test db
+      - name: Conferir tipos gerados
+        run: node scripts/banco/tipos.js
+        env:
+          SUPABASE_CLI: supabase
+      - name: Ferramentas do banco
+        run: python3 -m unittest discover -s scripts/banco -p 'teste_*.py' -v

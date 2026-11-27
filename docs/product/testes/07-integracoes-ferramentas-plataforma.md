@@ -4,11 +4,11 @@ Base `392a23c03fb40f367f549dc2b6a38c88ab499d5a`, 26/11/2026. Ordinais por fonte 
 
 ## 1. contexto.test.ts — 29 casos
 
-[Fonte](../../../__tests__/contexto.test.ts) · blob `a51402c24054982667325a0294bae94a64d47819`.
+[Fonte](../../../__tests__/contexto.test.ts) · blob `d244e6ce611fed80d7ad3bba594eabf817f80c46`.
 
 **Quando usar:** Ferramentas de contexto/impacto, integridade de catálogos e verificação.
 
-**Asserções:** 1. AST acha hook exportado e linhas4–10. 2. Membros salvar/fechar capturam tabela/insert e RPC. 3. Resolve alias @ e import tipo. 4–9. Busca por seis consultas: compras.finalizar, erro ao finalizar compra→compras.finalizar; financas.pagamento, alteração de pagamento→dinheiro.contas.pagar; registro de água→habitos.saude.agua; custo mensal da dieta→habitos.dieta.custo. 10. Dieta resolve módulo. 11. IDs problema/tabela/rota classificados. 12. Código de finalizar tem linhas e RPC finish_purchase. 13. docs:check sem erros e >100 funcionalidades. 14. Símbolo tirarTocadas com linhas mesmo com arquivo já incluído. 15. Impacto Grupo via barril chega /compras nível2. 16. Cópia temporária com rota nova acusa duas lacunas e não inventa outras. 17. Símbolo/membro inexistente travam. 18. Evolução com relação inexistente/linha impossível/ID fora de registro ou espaço falha; manual válido não. 19. Evidência inexistente, regra sem evidência, verificação de desfazer incoerente e revisão F-999 falham. 20. Gerar documentos --conferir não lança. 21. Amostra determinística de20 textos únicos localiza linha±1. 22. Amostra10 mensagens setErro localiza linha. 23. Símbolo homônimo JanelaItem apresenta alternativa e avisos nos dois comandos. 24. JSX SeloRede retorna ao menos consumidor nível1, texto correspondente. 25. Consulta arquivo:linha compacta, enviar, <2500 chars. 26. Helper legado arquivosMudados falha sem base/diff e retorna arquivos quando válido. 27. Parser tipos falha spawn/interrupção/código não zero e extrai diagnóstico; sucesso reconhecido. 28. Docs/lint exigem status e saída válida; docs erros formatados. 29. Jest sem relatório falha, zero é nenhum, falha resumida sem stack, código não zero não vira verde.
+**Asserções:** 1. AST acha hook exportado e linhas4–10. 2. Membros salvar/fechar capturam tabela/insert e RPC. 3. Resolve alias @ e import tipo. 4–9. Busca por seis consultas: compras.finalizar, erro ao finalizar compra→compras.finalizar; financas.pagamento, alteração de pagamento→dinheiro.contas.pagar; registro de água→habitos.saude.agua; custo mensal da dieta→habitos.dieta.custo. 10. Dieta resolve módulo. 11. IDs problema/tabela/rota classificados. 12. Código de finalizar tem linhas e RPC finish_purchase. 13. docs:check sem erros e >100 funcionalidades. 14. Símbolo tirarTocadas com linhas mesmo com arquivo já incluído. 15. Impacto Grupo via barril chega /compras nível2. 16. Cópia temporária com rota nova acusa duas lacunas e não inventa outras. 17. Símbolo/membro inexistente travam. 18. Evolução com relação inexistente/linha impossível/ID fora de registro ou espaço falha; manual válido não. 19. Evidência inexistente, regra sem evidência, verificação de desfazer incoerente e revisão F-999 falham. 20. Gerar documentos --conferir não lança. 21. Amostra determinística de20 textos únicos localiza linha±1. 22. Amostra10 mensagens setErro localiza linha. 23. Símbolo homônimo JanelaItem apresenta alternativa e avisos nos dois comandos. 24. JSX SeloRede retorna ao menos consumidor nível1, texto correspondente. 25. Localiza a declaração exportada de enviar na fonte e exige linha válida; consulta compacta na linha seguinte, indica enviar e retorna <2500 chars. 26. Helper legado arquivosMudados falha sem base/diff e retorna arquivos quando válido. 27. Parser tipos falha spawn/interrupção/código não zero e extrai diagnóstico; sucesso reconhecido. 28. Docs/lint exigem status e saída válida; docs erros formatados. 29. Jest sem relatório falha, zero é nenhum, falha resumida sem stack, código não zero não vira verde.
 
 **Limites:** Exercita ferramentas reais com cópia temporária e mocks de resultado, não prova todos os símbolos/dinâmicas, seleção exaustiva, proteção de branch ou CI real. Alterar ferramentas requer regressão, indexação e docs regenerados; testar seletor separadamente.
 
@@ -192,15 +192,15 @@ Base `392a23c03fb40f367f549dc2b6a38c88ab499d5a`, 26/11/2026. Ordinais por fonte 
 
 **Limites:** Matrizes verificadas em src/tema/tokens.ts (6 paletas,3 modos CVD). São 93 testes, não oito. Contraste de tokens não é conformidade WCAG integral, não testa leitor de tela, foco, layout, texto efetivo ou distinção perceptual completa.
 
-## 20. uso.test.ts — 6 casos
+## 20. uso.test.ts — 9 casos
 
-[Fonte](../../../__tests__/uso.test.ts) · blob `6f30771b623fd8aac58d30e6d4aa0fe872f20b72`.
+[Fonte](../../../__tests__/uso.test.ts) · blob `9b4c022f167f8af01462dd671c6eb82d001704af`.
 
 **Quando usar:** Instrumentação, classificação de uso/erros, origens e Plus.
 
-**Asserções:** 1. Rotas mapeadas ao painel home/bills/shop/placar/eu/mercado. 2. Versão app-1.0.3/app-? e plataforma app-ios/app-android. 3. Agente iPhone/Android. 4. Erro repetido bloqueado e máximo5 no Set. 5. Porta Plus menu/hist/tasks/gastos/contas/rotinas/habitos/listas/charts por frase. 6. Origem UTM source/medium/campaign e loja, sem link null e convite classificado.
+**Asserções:** 1. Rotas mapeadas ao painel home/bills/shop/placar/eu/mercado. 2. Versão app-1.0.3/app-? e plataforma app-ios/app-android. 3. Agente iPhone/Android. 4. Erro repetido bloqueado e máximo5 no Set. 5. Porta Plus menu/hist/tasks/gastos/contas/rotinas/habitos/listas/charts por frase. 6. Origem UTM source/medium/campaign e loja, sem link null e convite classificado. 7. Troca de conta reinicia fila, abertura, origem e deduplicação; mesma conta preserva escopo e logout esvazia. 8. Token só é aceito para a identidade e geração atuais; A/B/A rejeita callback antigo. 9. Retry tardio não repõe lote em outra geração, filtra identidade e limita a 200.
 
-**Limites:** Não comprova entrega, consentimento, anonimização, sessão, retenção, funil, atribuição de aquisição ou métricas financeiras. Não expor conteúdo sensível em telemetria.
+**Limites:** Não comprova entrega, consentimento, anonimização, sessão real e envio efetivo com token fixado, retenção, funil, atribuição de aquisição ou métricas financeiras. Não expor conteúdo sensível em telemetria.
 
 ## 21. widgets.test.ts — 11 casos
 
@@ -214,4 +214,4 @@ Base `392a23c03fb40f367f549dc2b6a38c88ab499d5a`, 26/11/2026. Ordinais por fonte 
 
 ## Síntese
 
-21 suítes, 243 casos identificados, incluindo um TODO sem execução. O total de casos é derivado de leitura e expansão de matrizes, não execução nova. Não confundir catálogo de títulos com asserções, nem mocks de banco com banco real. Mudanças em integração exigem ligacoes, suítes das origens/destinos e regressão/pgTAP aplicável. Telemetria/privacidade, seleção de testes, configuração, tokens, navegação e widgets permanecem transversais. Nenhuma alteração funcional.
+21 suítes, 246 casos identificados, incluindo um TODO sem execução. O total de casos é derivado de leitura e expansão de matrizes, não execução nova. Não confundir catálogo de títulos com asserções, nem mocks de banco com banco real. Mudanças em integração exigem ligacoes, suítes das origens/destinos e regressão/pgTAP aplicável. Telemetria/privacidade, seleção de testes, configuração, tokens, navegação e widgets permanecem transversais. Nenhuma alteração funcional.

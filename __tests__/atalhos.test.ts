@@ -1,5 +1,5 @@
 /* Atalhos editáveis do Dinheiro e do Pessoal (Gus 02/11): guardados na tela "hoje" com o prefixo da seção, sem tocar nos blocos do Hoje */
-import { ATALHOS_DO_DINHEIRO, ATALHOS_DO_PESSOAL, aVistaNaSecao, atalhosDoDinheiro, atalhosDoPessoal, chaveDoAtalho, comOrdemNaSecao, ligadoNaSecao } from '../src/dados/regras/atalhos';
+import { CARTOES_DO_HOJE, ATALHOS_DO_DINHEIRO, ATALHOS_DO_PESSOAL, aVistaNaSecao, atalhosDoDinheiro, atalhosDoPessoal, chaveDoAtalho, comOrdemNaSecao, ligadoNaSecao } from '../src/dados/regras/atalhos';
 import { mudarNa } from '../src/dados/regras/telas';
 
 const VAZIA = { on: [], off: [], order: [], at: 0 };
@@ -45,4 +45,11 @@ test('Pessoal: sem Hábitos ficam só os que não são de hábito; Pausados só 
   expect(atalhosDoPessoal({ habitos: false, passados: 3, calma: false })).toEqual(['listas', 'respirar', 'notas', 'tarefas']);
   expect(atalhosDoPessoal({ habitos: true, passados: 2, calma: true })).toContain('passados');
   expect(atalhosDoPessoal({ habitos: true, passados: 2, calma: true })).not.toContain('respirar');
+});
+
+test('Planos pessoais aparecem no resumo apenas quando existem e a pessoa não ocultou o cartão',()=>{
+  expect(aVistaNaSecao(VAZIA,CARTOES_DO_HOJE,['tarefas'])).toEqual(['tarefas']);
+  expect(aVistaNaSecao(VAZIA,CARTOES_DO_HOJE,['tarefas','planos'])).toContain('planos');
+  const c=mudarNa(VAZIA,chaveDoAtalho(CARTOES_DO_HOJE,'planos'),false,true,1);
+  expect(aVistaNaSecao(c,CARTOES_DO_HOJE,['tarefas','planos'])).toEqual(['tarefas']);
 });

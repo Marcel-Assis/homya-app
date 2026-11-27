@@ -58,7 +58,7 @@ modulos:
     nome: Rotina
     doc: docs/product/modulos/rotina.md
     termos: [rotina, escala, plantão, turno, 12x36, tipo de dia, bloco, hora de dormir, imprevisto, dia normal]
-    padroes: [src/components/rotina/**, src/dados/rotina.ts, src/dados/regras/rotina.ts, src/dados/regras/rotinaFoco.ts, src/dados/regras/rotinaLigas.ts, src/components/tarefas/LinhaBloco.tsx, "src/app/(abas)/rotina.tsx", "src/app/(abas)/rotina/**", "src/app/(abas)/eu/rotina/**"]
+    padroes: [src/components/rotina/**, src/dados/rotina.ts, src/dados/regras/rotina.ts, src/dados/regras/rotinaFoco.ts, src/dados/regras/planosPessoais.ts, src/dados/planosPessoais.ts, src/dados/regras/rotinaLigas.ts, src/components/tarefas/LinhaBloco.tsx, "src/app/(abas)/rotina.tsx", "src/app/(abas)/rotina/**", "src/app/(abas)/eu/rotina/**"]
   - id: tarefas
     nome: Tarefas
     doc: docs/product/modulos/tarefas.md
@@ -133,7 +133,7 @@ modulos:
     nome: Entrar e escolher a casa
     doc: docs/product/modulos/auth.md
     termos: [entrar, login, senha, esqueci a senha, apple, google, cadastro, criar conta, sessão, captcha, escolher casa]
-    padroes: [src/app/entrar.tsx, src/app/casas.tsx, src/dados/entrar.ts, src/dados/sessao.tsx, src/components/Captcha.tsx, src/components/Captcha.web.tsx, src/components/captcha-comum.ts]
+    padroes: [src/app/entrar.tsx, src/app/casas.tsx, src/dados/entrar.ts, src/dados/sessao.tsx, src/components/Captcha.tsx, src/components/Captcha.web.tsx, src/components/captcha-comum.ts, src/components/RecuperarSenha.tsx]
   - id: busca
     nome: Criar (+) e busca
     doc: docs/product/modulos/busca.md

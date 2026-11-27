@@ -24,19 +24,22 @@ Deno.serve(async (req) => {
 
     // sai de cada casa como a própria pessoa (a regra de "casa vazia é apagada" fica no banco)
     const asUser = createClient(URL_, ANON, { global: { headers: { Authorization: `Bearer ${token}` } }, auth: { persistSession: false } });
-    const { data: houses } = await admin.from("members").select("household_id").eq("user_id", uid);
+    const { data: houses, error: he } = await admin.from("members").select("household_id").eq("user_id", uid);
+    if (he) return json({ error: "não deu para consultar as casas" }, 500);
     for (const h of houses ?? []) {
       const { error } = await asUser.rpc("leave_household", { p_household_id: h.household_id });
-      if (error) return json({ error: "não deu para sair de uma casa: " + error.message }, 500);
+      if (error) return json({ error: "não deu para sair de uma casa" }, 500);
     }
-    await admin.from("push_subscriptions").delete().eq("user_id", uid);
-    await admin.from("user_state").delete().eq("user_id", uid);
+    const { error: pe } = await admin.from("push_subscriptions").delete().eq("user_id", uid);
+    if (pe) return json({ error: "não deu para remover os avisos" }, 500);
+    const { error: se } = await admin.from("user_state").delete().eq("user_id", uid);
+    if (se) return json({ error: "não deu para remover as preferências" }, 500);
 
     const { error: de } = await admin.auth.admin.deleteUser(uid);
-    if (de) return json({ error: "não deu para apagar o login: " + de.message }, 500);
+    if (de) return json({ error: "não deu para apagar o login" }, 500);
     return json({ ok: true, houses_left: (houses ?? []).length });
   } catch (e: any) {
-    console.error(e);
-    return json({ error: String(e?.message ?? e) }, 500);
+    console.error("account: falha inesperada", e instanceof Error ? e.name : "erro");
+    return json({ error: "não deu para concluir a exclusão" }, 500);
   }
 });

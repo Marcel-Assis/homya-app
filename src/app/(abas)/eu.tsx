@@ -14,6 +14,8 @@ import { AtalhosEditaveis } from '@/components/comum/AtalhosEditaveis';
 import { ICONES_DO_PESSOAL } from '@/components/comum/iconesDosAtalhos';
 import { ATALHOS_DO_PESSOAL, atalhosDoPessoal } from '@/dados/regras/atalhos';
 import { JanelaPlanos } from '@/components/eu/Planos';
+import { JanelaPlanoPessoal } from '@/components/rotina/JanelaPlanoPessoal';
+import { Botao } from '@/components/ui';
 import { JanelaHabito, type AlvoHabito } from '@/components/eu/JanelaHabito';
 import { JanelaIdeias, formDe as formDaIdeia } from '@/components/eu/JanelaIdeias';
 import { LinhaHabito } from '@/components/eu/LinhaHabito';
@@ -45,6 +47,7 @@ export default function Eu() {
   const { plano, cheio, ocultos } = usePerfil();
   const [janela, setJanela] = useState<'' | 'ideias' | 'respirar'>('');
   const [planos, setPlanos] = useState<string | null>(null);
+  const [previaPlano, setPreviaPlano] = useState(false);
   const [habito, setHabito] = useState<AlvoHabito>(null);
   /* o endereço antigo do pedido "Como foi sua semana?" (/eu?semana=…) leva para a página da Sua semana */
   const q = useLocalSearchParams<{ semana?: string; abrir?: string }>();
@@ -171,6 +174,8 @@ export default function Eu() {
         </View>
       ) : null}
 
+      <Botao titulo="Planos pessoais" tipo="contorno" onPress={() => setPreviaPlano(true)} />
+      <JanelaPlanoPessoal key={eu ?? 'sem-conta'} aberta={previaPlano && !!eu} aoFechar={() => setPreviaPlano(false)} />
       <PersonalizarTela secao="eu" />
       <PreviaDaSecao secao="eu" controle={comoFunciona} acao={() => novo()} />
       <JanelaHabito alvo={habito} aoFechar={() => setHabito(null)} aoCriado={abrir} aoRespirar={g => (setHabito(null), respirar(g))} aoLutar={g => (setHabito(null), setLuta(g))} />

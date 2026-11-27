@@ -47,3 +47,7 @@ Referências: [roadmap](../../roadmap.md), [GAPS](../../../controle/GAPS.md), [p
 ## Trabalho imediato
 
 L1: reaproveitar regressões V01–V04 do Codex. Primeiro proteger a operação em envio contra compactação posterior (IA-079); depois separar gerações/contas (IA-078), distinguir 409 (IA-080), garantir armazenamento durável e aviso (IA-081) e idempotência (IA-085). Não fechar R2 após correção parcial. PRs pequenos e regressão completa em código crítico; sem produção ou migração não autorizada.
+
+## Integração do candidato — 26/11/2026
+
+O responsável autorizou commits, merges e deploys quando seguros. Não implica aprovação de alterações visuais, preços, compra de serviços ou migração específica de produção. A main publica web; o PR #241 (branch `release/candidato-lancamento`) centraliza estabilização antes de publicação. Main `410e141` contém CI seletivo e acervo; #239 integrado no candidato `b239dc6` (116 suítes, 990 aprovados, 1 TODO no SHA anterior de domínio). #238 e #240 são integrados como fontes de trabalho no candidato, com sessão e catálogos reconciliados. Regenerar os índices no conjunto e executar CI integral. Não declarar L1/L2/L3/L4 fechados: faltam testes de integração, idempotência RPC, callbacks de UI, exclusão real, OAuth/PKCE, dados e demais achados. Manter PRs originais para rastreabilidade até confirmar o candidato. A proteção de main segue desativada; revisar SHA e gates manualmente. Sem deploy nesta integração.

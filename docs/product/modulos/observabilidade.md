@@ -22,16 +22,20 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 
 ### Regras
 
-Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+Estado das regras das 1 funcionalidades: 1 parcial (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
-## Código (4 arquivos, 231 linhas)
+- A telemetria de uso é volátil, limitada a 200 eventos e isolada por sessão; troca de conta descarta o lote anterior e respostas tardias não voltam para a geração nova. (`observabilidade`; evidência: `src/dados/uso-regras.ts#trocarEscopoUso`)
+- O envio de eventos, origem e erros confere a identidade da sessão e usa o token dessa conta, sem reaproveitar o lote de outra geração. (`observabilidade`; evidência: `src/dados/uso.ts#enviarUso`)
+- O isolamento ainda depende de validação real de sessão e RLS; métricas não constituem contabilidade. (`observabilidade`; sem evidência)
+
+## Código (4 arquivos, 273 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/dados/uso.ts` | 110 | Medição de uso e erros do app: | medir, enviarUso, registrarErro, useMedirUso |
-| `src/dados/uso-regras.ts` | 51 | Regras da medição de uso do app: | abaDoPainel, versaoDoApp, plataformaDoApp, agenteDoApp, deveEnviarErro, portaDoPlus, origemDoLink |
+| `src/dados/uso.ts` | 133 | Medição de uso e erros do app: | medir, enviarUso, registrarErro, useMedirUso |
+| `src/dados/uso-regras.ts` | 70 | Regras da medição de uso do app: | abaDoPainel, versaoDoApp, plataformaDoApp, agenteDoApp, deveEnviarErro, portaDoPlus, origemDoLink, trocarEscopoUso, tokenDoEscopo, reporUso |
 | `src/dados/erros.ts` | 36 | Os erros do app no Sentry (Gus 02/11): | errosLigados, ligarErros, erroDeQuem, mandarErro |
 | `src/dados/regras/erros.ts` | 34 | Regras do Sentry (os erros do app, src/dados/erros.ts), sem tela e sem rede (testadas em __tests__/erros.test… | sentryLigado, semDadosPessoais, migalhaSemDados |
 

@@ -10,7 +10,7 @@ import { Bell, Check } from 'lucide-react-native';
 import { Icone, Texto } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { duracaoTexto, horaCurta, type NaLinha } from '@/dados/regras/rotina';
-import { quandoFalta, semAHora, type NaLinhaDoHoje, type Proxima } from '@/dados/regras/linhaDoTempo';
+import { quandoFalta, semAHora, type NaLinhaDoHoje, type Proxima, type PlanoNaLinha } from '@/dados/regras/linhaDoTempo';
 import type { ItemHoje } from '@/dados/regras/hoje';
 
 const marcavel = (i: ItemHoje) => i.tipo === 'tarefa' || i.tipo === 'conta' || i.tipo === 'etapa' || i.tipo === 'refeicao' || (i.tipo === 'bloco' && i.dentro.length > 0);
@@ -106,6 +106,7 @@ export function LinhaDoTempoDoHoje({
   L,
   linha,
   aoBloco,
+  aoPlano,
   agora,
   noAgora,
   doAgora,
@@ -113,6 +114,7 @@ export function LinhaDoTempoDoHoje({
   L: NaLinhaDoHoje[];
   linha: (i: ItemHoje) => ReactNode;
   aoBloco: (b: NaLinha) => void;
+  aoPlano?: (p: PlanoNaLinha) => void;
   agora: number;
   noAgora?: ReactNode;
   doAgora?: string;
@@ -182,6 +184,15 @@ export function LinhaDoTempoDoHoje({
               </View>
             </View>
           );
+        if (x.k === 'plano') {
+          return <View key={'plano-'+x.p.id} className="flex-row gap-3">
+            {fio(ponto)}
+            <Pressable accessibilityRole="button" accessibilityLabel={x.p.titulo+', plano pessoal. Abrir acompanhamento'} onPress={()=>aoPlano?.(x.p)} className="mb-4 min-h-toque flex-1 active:opacity-70">
+              <Texto estilo="detalhe" tom="suave">{horaCurta(x.s)} · Plano pessoal{x.p.feito?' · Feito':x.p.opcional?' · Opcional':''}</Texto>
+              <Texto className={cn('mt-1',x.p.feito&&'line-through')}>{x.p.titulo}</Texto>
+            </Pressable>
+          </View>;
+        }
         return (
           <View key={`b-${x.b.id}`} className="flex-row gap-3">
             {fio(ponto)}

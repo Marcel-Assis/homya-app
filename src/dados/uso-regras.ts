@@ -48,3 +48,22 @@ export function origemDoLink(url: string | null | undefined, os: string) {
   const g = (k: string) => (q?.get(k) || '').slice(0, 80) || null;
   return { p_s: g('utm_source') ?? g('ref'), p_m: g('utm_medium'), p_c: g('utm_campaign'), p_r: null, p_l: q?.get('convite') ? 'convite' : plataformaDoApp(os) };
 }
+
+/* Telemetria é volátil de propósito: trocar conta descarta o lote anterior,
+   e uma resposta tardia não pode reintroduzi-lo nem mesmo em A/B/A. */
+export type EventoUso = { name: string; props: Record<string, unknown> | null; household_id: string | null; user_id: string };
+export type EscopoUso = { uid: string | null; fila: EventoUso[]; ultimaAbertura: number; origemFeita: boolean; errosVistos: Set<string>; enviando: boolean };
+
+export function trocarEscopoUso(anterior: EscopoUso | null, uid: string | null): EscopoUso {
+  if (anterior && anterior.uid === uid) return anterior;
+  return { uid, fila: [], ultimaAbertura: 0, origemFeita: false, errosVistos: new Set(), enviando: false };
+}
+
+export function tokenDoEscopo(atual: EscopoUso, origem: EscopoUso, sessao: { user: { id: string }; access_token: string } | null) {
+  return atual === origem && origem.uid && sessao?.user.id === origem.uid && sessao.access_token ? sessao.access_token : null;
+}
+
+export function reporUso(atual: EscopoUso, origem: EscopoUso, lote: EventoUso[]) {
+  if (atual !== origem || !origem.uid) return;
+  origem.fila = [...lote.filter(e => e.user_id === origem.uid), ...origem.fila].slice(-200);
+}

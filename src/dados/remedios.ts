@@ -6,7 +6,7 @@ import { useDados } from './dados';
 import { gravarLinha, novoId } from './fila';
 import type { Tarefa } from './regras/hoje';
 import { hojeStr } from '@/lib/datas';
-import { linhasDoRemedio, type FormRemedio } from './regras/remedios';
+import { errosDoRemedio, linhasDoRemedio, type FormRemedio } from './regras/remedios';
 
 const CAMPOS = ['title', 'due_date', 'due_time', 'recurrence_days', 'opts', 'private', 'assigned_to', 'subtasks', 'repeat_until'] as const;
 const igual = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
@@ -55,8 +55,9 @@ export function useRemedios() {
   /* novo: um horário = uma tarefa; devolve o Desfazer */
   const criar = useCallback(
     (f: FormRemedio) => {
-      if (!eu || !casaId) return null;
+      if (!eu || !casaId || Object.keys(errosDoRemedio(f)).length) return null;
       const rows = novas(f, novoId());
+      if (!rows.length) return null;
       pôr(rows);
       return { n: rows.length, desfazer: () => tirar(rows.map(r => r.id)) };
     },
@@ -67,8 +68,9 @@ export function useRemedios() {
      null quando nada mudou */
   const salvar = useCallback(
     (antes: Tarefa[], f: FormRemedio, g: string) => {
-      if (!eu || !casaId || !antes.length) return null;
+      if (!eu || !casaId || !antes.length || Object.keys(errosDoRemedio(f)).length) return null;
       const vem = novas(f, g);
+      if (!vem.length) return null; // formulário inválido nunca exclui horários existentes
       const fica = antes.slice(0, vem.length);
       const mudancas = fica
         .map((t, i) => {
