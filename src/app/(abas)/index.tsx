@@ -59,11 +59,11 @@ import { brl, DIAS_SEMANA, diaPorExtenso, hojeStr, saudacao } from '@/lib/datas'
 import { DiaEscolhido } from '@/components/hoje/DiaEscolhido';
 import { CapaDaRotina, useAgora } from '@/components/rotina/NoHoje';
 import { CapaProxima, LinhaDoTempoDoHoje } from '@/components/hoje/LinhaDoTempo';
-import { feitosDoHoje, linhaDoHoje, proximaDoDia, temHora, type PlanoNaLinha } from '@/dados/regras/linhaDoTempo';
+import { feitosDoHoje, linhaDoHoje, proximaDoDia, temHora } from '@/dados/regras/linhaDoTempo';
 import { useAvisos } from '@/dados/avisos';
 import { JanelaMudarDia } from '@/components/rotina/JanelaMudarDia';
 import { useRotina } from '@/dados/rotina';
-import { lerLinhaPlanos } from '@/dados/planosPessoais';
+import { lerPainelPlanos, useRevisaoPlanos, type PainelPlanosHoje } from '@/dados/planosPessoais';
 import { JanelaPlanoPessoal } from '@/components/rotina/JanelaPlanoPessoal';
 import { linhaDoDia, LIVRE, minDe, noiteDe, tipoDoDia } from '@/dados/regras/rotina';
 
@@ -96,17 +96,18 @@ export default function Hoje() {
   const ownerPlano=sessao?.user.id;
   const diaPlano=useDia();
   const mostrarPlanos=bloco('planosprivados');
-  const [linhasPlano,setLinhasPlano]=useState<{owner:string;dia:string;linhas:PlanoNaLinha[]}|null>(null);
+  const revisaoPlanos=useRevisaoPlanos(ownerPlano);
+  const [linhasPlano,setLinhasPlano]=useState<{owner:string;dia:string;painel:PainelPlanosHoje}|null>(null);
   const [alvoPlano,setAlvoPlano]=useState<{owner:string;id:string}|null>(null);
   const [relerPlano,setRelerPlano]=useState(0);
   useFocusEffect(useCallback(()=>{
     let vivo=true;
     if(ownerPlano&&mostrarPlanos){
       const fuso=Intl.DateTimeFormat().resolvedOptions().timeZone;
-      lerLinhaPlanos(ownerPlano,diaPlano,fuso).then(linhas=>{if(vivo){setLinhasPlano({owner:ownerPlano,dia:diaPlano,linhas});}}).catch(()=>{if(vivo){setLinhasPlano(null);}});
+      lerPainelPlanos(ownerPlano,diaPlano,fuso).then(painel=>{if(vivo){setLinhasPlano({owner:ownerPlano,dia:diaPlano,painel});}}).catch(()=>{if(vivo){setLinhasPlano(null);}});
     }
     return()=>{vivo=false;};
-  },[ownerPlano,diaPlano,mostrarPlanos,relerPlano]));
+  },[ownerPlano,diaPlano,mostrarPlanos,relerPlano,revisaoPlanos]));
   const passos = usePrimeirosPassos();
   const focoEu = useFocoEu();
   /* o fechamento do mês da liga, uma vez (Gus, 01/11) */
@@ -316,7 +317,8 @@ export default function Hoje() {
   /* o que você já fez hoje fica riscado no Hoje (Gus 16/11): com hora, na linha do tempo; sem hora, no fim de "A qualquer hora" */
   const feitos = useMemo(() => feitosDoHoje(h?.feitas ?? [], dados.tarefas, habitosFeitos), [h?.feitas, dados.tarefas, habitosFeitos]);
   const feitosSemHora = feitos.filter(i => !temHora(i));
-  const privadas=mostrarPlanos&&linhasPlano?.owner===ownerPlano&&linhasPlano?.dia===diaPlano?linhasPlano.linhas:[];
+  const painelPrivado=mostrarPlanos&&linhasPlano?.owner===ownerPlano&&linhasPlano?.dia===diaPlano?linhasPlano.painel:null;
+  const privadas=painelPrivado?.linhas??[];
   const L = linhaDoHoje([...resto, ...feitos], blocos, agora, privadas);
   const proxima = proximaDoDia(resto, blocos, agora);
   const avisos = useAvisos();
@@ -441,7 +443,7 @@ export default function Hoje() {
           {bloco('passo') && !passos && passoNoAlto ? <ProximoPasso /> : null}
 
           {/* o Resumo no alto, quando a pessoa escolhe no Editar do Resumo; o padrão é o fim (Gus, 02/11) */}
-          {bloco('resumoalto') ? <ResumoDoHoje pedidos={P.resto.length ? P.n : 0} abrirSino={sino.abrir} mercado={mercado} /> : null}
+          {bloco('resumoalto') ? <ResumoDoHoje pedidos={P.resto.length ? P.n : 0} abrirSino={sino.abrir} mercado={mercado} painelPlanos={painelPrivado} /> : null}
 
           {/* quem já usava o site: o que mudou de lugar, até o "Entendi" */}
           <OQueMudou />
@@ -467,6 +469,7 @@ export default function Hoje() {
                 L={L}
                 linha={linha}
                 aoBloco={() => router.navigate('/rotina')}
+                ownerPlano={ownerPlano}
                 aoPlano={p=>{if(ownerPlano){setAlvoPlano({owner:ownerPlano,id:p.planId});}}}
                 agora={agora}
                 noAgora={qualquerHora(false)}
@@ -481,7 +484,7 @@ export default function Hoje() {
 
           {/* 5. O Resumo (Gus, 02/11): um cartão por seção com o que espera você ali hoje e o que pede resposta; logo abaixo, em
               pílulas, a surpresa do dia e os resumos de uma vez */}
-          {!bloco('resumoalto') ? <ResumoDoHoje pedidos={P.resto.length ? P.n : 0} abrirSino={sino.abrir} mercado={mercado} /> : null}
+          {!bloco('resumoalto') ? <ResumoDoHoje pedidos={P.resto.length ? P.n : 0} abrirSino={sino.abrir} mercado={mercado} painelPlanos={painelPrivado} /> : null}
           <PilulasDoHoje casaToda={!dados.casa.sozinho && !focoEu} />
 
           {/* 6. Planejar amanhã à noite e o Próximo passo; a Casa já está no Resumo */}

@@ -3,14 +3,15 @@
    rotina ligada, os blocos dela entram na mesma linha (acordar, trabalho, academia, dormir). As regras moram em
    regras/linhaDoTempo.ts; cada linha de item é a mesma do resto do Hoje (a função `linha` do index), para o remédio, a conta e a
    tarefa terem o mesmo jeito em todo lugar. */
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { Bell, Check } from 'lucide-react-native';
 
-import { Icone, Texto } from '@/components/ui';
+import { Botao, Icone, Texto } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { duracaoTexto, horaCurta, type NaLinha } from '@/dados/regras/rotina';
 import { quandoFalta, semAHora, type NaLinhaDoHoje, type Proxima, type PlanoNaLinha } from '@/dados/regras/linhaDoTempo';
+import { enviarOperacaoPlano, operacaoPlano, type OperacaoPlano } from '@/dados/planosPessoais';
 import type { ItemHoje } from '@/dados/regras/hoje';
 
 const marcavel = (i: ItemHoje) => i.tipo === 'tarefa' || i.tipo === 'conta' || i.tipo === 'etapa' || i.tipo === 'refeicao' || (i.tipo === 'bloco' && i.dentro.length > 0);
@@ -98,6 +99,30 @@ export function CapaProxima({
 /* o rótulo do bloco da rotina: "5h30", "7h às 19h" ou "6h10 · 50 min" */
 const rotuloDoBloco = (b: NaLinha) => (b.papel === 'turno' ? `${horaCurta(b.s)} às ${horaCurta(b.e)}` : b.dur ? `${horaCurta(b.s)} · ${duracaoTexto(b.dur)}` : horaCurta(b.s));
 
+/* Marcação direta só de atividades 'done'; RPC privada e retentativa idempotente. */
+function AcaoPlanoNaLinha({owner,p}:{owner:string;p:PlanoNaLinha}) {
+  const [ocupado,setOcupado]=useState(false);
+  const [pendente,setPendente]=useState<OperacaoPlano|null>(null);
+  const [erro,setErro]=useState('');
+  const [confirmado,setConfirmado]=useState<boolean|null>(null);
+  const trava=useRef(false),vivo=useRef(true);
+  useEffect(()=>{vivo.current=true;return()=>{vivo.current=false;};},[]);
+  useEffect(()=>{if(confirmado===p.feito){setConfirmado(null);}},[confirmado,p.feito]);
+  const feito=confirmado??p.feito;
+  const agir=async()=>{
+    if(trava.current||!p.activityId||p.revision===undefined||!p.day){return;}
+    trava.current=true;setOcupado(true);setErro('');
+    const op=pendente??operacaoPlano(owner,p.planId,'activity',p.revision,{activity:p.activityId,day:p.day,done:!feito});
+    try{const r=await enviarOperacaoPlano(op);if(!vivo.current){return;}
+      if(r.estado==='incerta'){setPendente(op);setErro(r.mensagem);return;}
+      setPendente(null);
+      if(r.estado==='recusada'){setErro(r.mensagem);return;}
+      setConfirmado((op.p_payload as {done:boolean}).done);
+    }finally{trava.current=false;if(vivo.current){setOcupado(false);}}
+  };
+  return <View className="gap-1"><Botao pequeno tipo="contorno" titulo={pendente?'Repetir registro':feito?'Feito · desmarcar':'Marcar feito'} enviando={ocupado} onPress={()=>void agir()}/>{erro?<Texto estilo="detalhe" tom="atencao">{erro}</Texto>:null}</View>;
+}
+
 /* a linha do tempo do dia (Gus 16/11, forma B): o fio fino com os pontos à esquerda e, em cada coisa, a hora como rótulo logo acima
    ("11h · em 20 min"), com o cartão na largura toda; os nomes ficam todos na mesma coluna. O bloco da rotina é só o rótulo e o nome,
    mais leve; o agora é um ponto com halo e a pílula "Agora · 10h40". noAgora: o que não tem hora e o que venceu, logo abaixo do agora,
@@ -107,6 +132,7 @@ export function LinhaDoTempoDoHoje({
   linha,
   aoBloco,
   aoPlano,
+  ownerPlano,
   agora,
   noAgora,
   doAgora,
@@ -115,6 +141,7 @@ export function LinhaDoTempoDoHoje({
   linha: (i: ItemHoje) => ReactNode;
   aoBloco: (b: NaLinha) => void;
   aoPlano?: (p: PlanoNaLinha) => void;
+  ownerPlano?:string;
   agora: number;
   noAgora?: ReactNode;
   doAgora?: string;
@@ -187,10 +214,11 @@ export function LinhaDoTempoDoHoje({
         if (x.k === 'plano') {
           return <View key={'plano-'+x.p.id} className="flex-row gap-3">
             {fio(ponto)}
-            <Pressable accessibilityRole="button" accessibilityLabel={x.p.titulo+', plano pessoal. Abrir acompanhamento'} onPress={()=>aoPlano?.(x.p)} className="mb-4 min-h-toque flex-1 active:opacity-70">
+            <View className="mb-4 flex-1 gap-1"><Pressable accessibilityRole="button" accessibilityLabel={x.p.titulo+', plano pessoal. Abrir acompanhamento'} onPress={()=>aoPlano?.(x.p)} className="min-h-toque active:opacity-70">
               <Texto estilo="detalhe" tom="suave">{horaCurta(x.s)} · Plano pessoal{x.p.feito?' · Feito':x.p.opcional?' · Opcional':''}</Texto>
               <Texto className={cn('mt-1',x.p.feito&&'line-through')}>{x.p.titulo}</Texto>
             </Pressable>
+            {ownerPlano&&x.p.marcavel?<AcaoPlanoNaLinha key={ownerPlano+':'+x.p.id+':'+x.p.day} owner={ownerPlano} p={x.p}/>:null}</View>
           </View>;
         }
         return (

@@ -15,7 +15,7 @@ import { useDicas } from '@/dados/dicas';
 import { useCtxCasa } from '@/dados/casa';
 import { useDados } from '@/dados/dados';
 import { useSessao } from '@/dados/sessao';
-import { contarPlanosAtivos } from '@/dados/planosPessoais';
+import { contarPlanosAtivos, useRevisaoPlanos, type PainelPlanosHoje } from '@/dados/planosPessoais';
 import { JanelaPlanoPessoal } from '@/components/rotina/JanelaPlanoPessoal';
 import { useDadosDinheiro } from '@/dados/dinheiro';
 import { useLugarNaLiga } from '@/dados/liga';
@@ -31,7 +31,7 @@ import { diaLocal, hojeStr, mesChave } from '@/lib/datas';
 
 const ICONE: Record<SecaoDoResumo, LucideIcon> = { tarefas: ListChecks, habitos: Repeat, compras: ShoppingCart, dinheiro: Wallet, casa: House };
 
-export function ResumoDoHoje({ pedidos, abrirSino, mercado }: { pedidos: number; abrirSino: () => void; mercado: ReturnType<typeof linhaDoMercado> }) {
+export function ResumoDoHoje({ pedidos, abrirSino, mercado, painelPlanos }: { pedidos: number; abrirSino: () => void; mercado: ReturnType<typeof linhaDoMercado>; painelPlanos?:PainelPlanosHoje|null }) {
   const { dados, eu } = useDados();
   const { ctxH } = useHojeDoDia();
   const d = useDadosDinheiro();
@@ -43,6 +43,7 @@ export function ResumoDoHoje({ pedidos, abrirSino, mercado }: { pedidos: number;
   const novoTarefas = useNovoLugar('dicatarefas');
   const { sessao } = useSessao();
   const owner=sessao?.user.id;
+  const revisaoPlanos=useRevisaoPlanos(owner);
   const [planos,setPlanos]=useState<{owner:string;n:number}|null>(null);
   const [janela,setJanela]=useState<string|null>(null);
   const [reler,setReler]=useState(0);
@@ -50,8 +51,9 @@ export function ResumoDoHoje({ pedidos, abrirSino, mercado }: { pedidos: number;
     let vivo=true;
     if(owner){contarPlanosAtivos(owner).then(n=>{if(vivo){setPlanos({owner,n});}}).catch(()=>{if(vivo){setPlanos(null);}});}
     return()=>{vivo=false;};
-  },[owner,reler]));
-  const ativos=planos?.owner===owner?(planos?.n??0):0;
+  },[owner,reler,revisaoPlanos]));
+  const ativos=painelPlanos?.ativos??(planos?.owner===owner?(planos?.n??0):0);
+  const progresso=painelPlanos?.resumo;
   const { marcar: marcarDica } = useDicas();
   const ocultos = dados.perfil.ocultos || [];
   const sozinho = !!dados.casa.sozinho || dados.membros.length < 2;
@@ -138,7 +140,7 @@ export function ResumoDoHoje({ pedidos, abrirSino, mercado }: { pedidos: number;
                   aoTocar={abrirSino}
                 />
               );
-            if(k==='planos'){return <Cartao key={k} nome="Planos pessoais" icone={CalendarDays} cor={corDoCartao(i)} numero={String(ativos)} unidade={ativos===1?'plano ativo':'planos ativos'} detalhe="Acompanhar hoje" largo={largo} aoTocar={()=>setJanela(owner??null)}/>;}
+            if(k==='planos'){return <Cartao key={k} nome="Planos pessoais" icone={CalendarDays} cor={corDoCartao(i)} numero={progresso?.atividades?progresso.feitas+'/'+progresso.atividades:String(ativos)} unidade={progresso?.atividades?'marcadas':ativos===1?'plano ativo':'planos ativos'} detalhe={progresso?(progresso.numeroDia?'Dia '+progresso.numeroDia+(progresso.duracao?' de '+progresso.duracao:'')+' · ':'')+progresso.registrados+'/'+progresso.indicadores+' indicadores diários':'Acompanhar hoje'} pct={progresso?.atividades?progresso.feitas/progresso.atividades:undefined} largo={largo} aoTocar={()=>setJanela(owner??null)}/>;}
             const l = linhas.find(x => x.k === k)!;
             return (
               <Cartao
@@ -158,7 +160,7 @@ export function ResumoDoHoje({ pedidos, abrirSino, mercado }: { pedidos: number;
           })}
         </Cartoes>
       ) : null}
-      {owner&&janela===owner?<JanelaPlanoPessoal key={owner} aberta aoFechar={()=>{setJanela(null);setReler(n=>n+1);}}/>:null}
+      {owner&&janela===owner?<JanelaPlanoPessoal key={owner} aberta planoInicial={painelPlanos?.unicoId??undefined} aoFechar={()=>{setJanela(null);setReler(n=>n+1);}}/>:null}
     </>
   );
 }

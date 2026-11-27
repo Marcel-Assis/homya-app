@@ -29,7 +29,7 @@ Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml). Estado = o que e
 ### O que cada uma faz
 
 - **Rotina** (`rotina`): A escala e os tipos de dia (com blocos do acordar ao dormir); trocar a escala nunca reescreve o passado; imprevisto muda só um dia. _Também: escala, 12x36, turno, tipos de dia, hora de dormir, dia normal._
-- **Validar modelo de plano pessoal** (`rotina.validarplano`): Valida o modelo v1, permite criar e editar planos privados, consultar a revisão efetiva, marcar atividades e registrar indicadores por RPC confirmada. _Também: importação de planos, modelo JSON, indicadores personalizáveis._
+- **Validar modelo de plano pessoal** (`rotina.validarplano`): Valida o modelo v1, permite criar e editar planos privados, consultar a revisão efetiva, marcar atividades e registrar indicadores por RPC confirmada; oferece check-in separado com filtros e configuração de exibição no Hoje. _Também: importação de planos, modelo JSON, indicadores personalizáveis._
 
 ### Regras
 

@@ -1,5 +1,5 @@
 import { linhaDoHoje } from '../src/dados/regras/linhaDoTempo';
-import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoDoIndicador, resumoDoIndicador, opcoesRapidasPlano, compararPrimeiroRegistro } from '../src/dados/regras/planosPessoais';
+import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoDoIndicador, resumoDoIndicador, opcoesRapidasPlano, compararPrimeiroRegistro, resumirDiaPlano } from '../src/dados/regras/planosPessoais';
 
 function exemplo() {
   return {
@@ -244,5 +244,17 @@ describe('registro rápido e referência inicial',()=>{
     expect(compararPrimeiroRegistro(null,b)).toBeNull();
     expect(compararPrimeiroRegistro(a,a)).toBeNull();
     expect(compararPrimeiroRegistro(b,a)).toBeNull();
+  });
+});
+
+describe('progresso privado do dia',()=>{
+  it('conta somente atividades marcáveis previstas e indicadores diários registrados',()=>{
+    const p=ler(exemplo()).plan;p.startDate='2026-11-27';p.cycleAnchorDate=p.startDate;
+    p.metrics[0].frequency='daily';p.activities.push({...p.activities[0],id:'cond',requiresClearance:true},{...p.activities[0],id:'link',recordMode:'link'},{...p.activities[0],id:'outro',dayTypeIds:['dia-b']});
+    const series=[{id:'s',metric_id:'metrica-a',frequency:'daily'},{id:'w',metric_id:'metrica-a',frequency:'weekly'}];
+    const registros=[{series_id:'s',period_start:'2026-11-27',value:0}];
+    expect(resumirDiaPlano(p,p.startDate,['atividade-a','cond','outro'],series,registros)).toEqual({numeroDia:1,duracao:20,fase:'Primeira fase',atividades:1,feitas:1,indicadores:1,registrados:1});
+    p.checkInFrequency='off';expect(resumirDiaPlano(p,p.startDate,[],series,registros)?.indicadores).toBe(0);
+    expect(resumirDiaPlano(p,'2026-11-26',[],series,registros)).toBeNull();
   });
 });

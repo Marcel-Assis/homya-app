@@ -1,9 +1,10 @@
 /* Dados da conta, nunca da casa. Apenas memória; não compartilhar cache,
    não guardar informações de saúde em AsyncStorage. Toda mutação usa faixa privada da fila. */
+import { useEffect, useState } from 'react';
 import { supabase } from './supabase';
 import { chamarFuncaoPrivada, novoId } from './fila';
 import type { Database, Json } from './banco.tipos';
-import { diaDoPlano, deslocarDiaPlano, lerPlanoPessoal, periodoDoIndicador, preverDiaPlano, type PlanoPessoalV1 } from './regras/planosPessoais';
+import { diaDoPlano, deslocarDiaPlano, lerPlanoPessoal, periodoDoIndicador, preverDiaPlano, resumirDiaPlano, type PlanoPessoalV1 } from './regras/planosPessoais';
 import type { PlanoNaLinha } from './regras/linhaDoTempo';
 type Row<T extends keyof Database['public']['Tables']> = Database['public']['Tables'][T]['Row'];
 export type PlanoSalvo = Row<'personal_plans'> & { nome: string };
@@ -70,7 +71,18 @@ export async function historicoPlano(owner:string, plano:string, serie:string, d
 export function operacaoPlano(owner:string, plano:string, acao:string, revisao:number, payload:Json): OperacaoPlano {
   return {p_owner:owner,p_plan:plano,p_request:novoId(),p_action:acao,p_expected:revisao,p_payload:payload};
 }
-export const enviarOperacaoPlano = (op:OperacaoPlano) => chamarFuncaoPrivada(op);
+/* Sinal efêmero: só conta e invalidação, nunca conteúdo ou cache privado. */
+const ouvintesPlanos=new Set<(owner:string)=>void>();
+export function useRevisaoPlanos(owner:string|undefined) {
+  const [versao,setVersao]=useState(0);
+  useEffect(()=>{if(!owner){return;}const ouvir=(conta:string)=>{if(conta===owner){setVersao(v=>v+1);}};ouvintesPlanos.add(ouvir);return()=>{ouvintesPlanos.delete(ouvir);};},[owner]);
+  return versao;
+}
+export async function enviarOperacaoPlano(op:OperacaoPlano) {
+  const r=await chamarFuncaoPrivada(op);
+  if(r.estado==='ok'){ouvintesPlanos.forEach(fn=>fn(op.p_owner));}
+  return r;
+}
 
 /* Exportação separada do modelo importável. Paginação determinística, sem
    armazenamento local automático. Falha explícita em vez de exportar parcial. */
@@ -109,22 +121,31 @@ export async function contarPlanosAtivos(owner:string):Promise<number> {
    revisão por plano, sem copiar hábitos, nem enviar conteúdo ao widget.
    Fuso diferente do aparelho fica no próprio plano (sem converter horas
    silenciosamente). As atividades condicionadas e vínculos ficam no plano. */
-export async function lerLinhaPlanos(owner:string,dia:string,fuso:string):Promise<PlanoNaLinha[]> {
+export type PainelPlanosHoje = {linhas:PlanoNaLinha[];ativos:number;unicoId:string|null;resumo:ReturnType<typeof resumirDiaPlano>};
+export async function lerPainelPlanos(owner:string,dia:string,fuso:string):Promise<PainelPlanosHoje> {
   const planos=(await listarPlanosPessoais(owner)).filter(p=>p.status==='active');
   const linhas:PlanoNaLinha[]=[];
+  const resumos:NonNullable<ReturnType<typeof resumirDiaPlano>>[]=[];
   for(let i=0;i<planos.length;i+=4) {
     const lote=await Promise.all(planos.slice(i,i+4).map(async p=>{
       const u=await lerUltimaRevisao(owner,p);
       const d=await lerDiaPlano(owner,p,u,dia);
-      if(!d.revisao||d.revisao.plano.timezone!==fuso){return [];}
-      const prev=preverDiaPlano(d.revisao.plano,dia);
-      if(prev.estado!=='previa'){return [];}
-      return prev.atividades.flatMap(a=>a.time&&a.recordMode!=='link'?[{id:p.id+':'+a.id,planId:p.id,titulo:a.name,hora:a.time,feito:d.atividades.some(e=>e.activity_id===a.id),opcional:a.optional}]:[]);
+      if(!d.revisao||d.revisao.plano.timezone!==fuso){return null;}
+      const revisao=d.revisao;
+      const prev=preverDiaPlano(revisao.plano,dia);
+      if(prev.estado!=='previa'){return null;}
+      const feitas=d.atividades.map(e=>e.activity_id);
+      return {resumo:resumirDiaPlano(revisao.plano,dia,feitas,d.series,d.registros),linhas:prev.atividades.flatMap(a=>a.time&&a.recordMode!=='link'?[{id:p.id+':'+a.id,planId:p.id,titulo:a.name,hora:a.time,feito:feitas.includes(a.id),opcional:a.optional,activityId:a.id,revision:revisao.revision,day:dia,marcavel:a.recordMode==='done'}]:[])};
     }));
-    linhas.push(...lote.flat());
+    for(const x of lote){if(x){linhas.push(...x.linhas);if(x.resumo){resumos.push(x.resumo);}}}
   }
   await verificarConta(owner);
-  return linhas.sort((a,b)=>a.hora.localeCompare(b.hora)||a.id.localeCompare(b.id));
+  const unico=planos.length===1?planos[0]:null;
+  const resumo=resumos.length===1&&unico?resumos[0]:resumos.length?{numeroDia:0,duracao:null,fase:null,atividades:resumos.reduce((n,r)=>n+r.atividades,0),feitas:resumos.reduce((n,r)=>n+r.feitas,0),indicadores:resumos.reduce((n,r)=>n+r.indicadores,0),registrados:resumos.reduce((n,r)=>n+r.registrados,0)}:null;
+  return {linhas:linhas.sort((a,b)=>a.hora.localeCompare(b.hora)||a.id.localeCompare(b.id)),ativos:planos.length,unicoId:unico?.id??null,resumo};
+}
+export async function lerLinhaPlanos(owner:string,dia:string,fuso:string):Promise<PlanoNaLinha[]> {
+  return (await lerPainelPlanos(owner,dia,fuso)).linhas;
 }
 
 /* Primeira observação disponível da mesma série; não é baseline clínico
