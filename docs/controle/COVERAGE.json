@@ -2724,6 +2724,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/planos-pessoais.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/pomodoro.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -5226,6 +5230,12 @@
     "plus.limites"
    ]
   },
+  "src/dados/regras/planosPessoais.ts": {
+   "modulo": "rotina",
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
   "src/dados/regras/pontos.ts": {
    "modulo": "gamificacao",
    "funcionalidades": [
@@ -5501,9 +5511,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 567,
-   "ligados": 342,
-   "justificados": 143,
+   "total": 569,
+   "ligados": 343,
+   "justificados": 144,
    "soPeloModulo": 82,
    "semClassificacao": 0
   }

@@ -12,7 +12,7 @@ Palavras que levam aqui: rotina, escala, plantão, turno, 12x36, tipo de dia, bl
 - **Rotina** (Gus 12/11): a escala e os tipos de dia moram num `goals` de kind `rotina` (Só eu, `cfg` até 16 KB, v178) e ficam fora das listas de hábitos (`FORA` em `habitos/base.ts`; lista nova de `goals`: tire o kind `rotina`). Trocar a escala nunca reescreve o passado (escala nova com `desde`, tipo que sai vai para `arq`); imprevisto muda só um dia (`trocas`, `atrasos`). Bloco que mostra algo do app: um caso em `conteudoDaLiga` (`regras/rotinaLigas.ts`). A rotina não pressupõe trabalho (Gus 12/11): o primeiro caminho é "Um dia normal" (um tipo só, "Meu dia", sem turno), e o Hoje não mostra selo de tipo nem de escala, só o "Mudar"; texto da Rotina fala de rotina e de dia, e escala só para quem alterna dias (`alternaOsDias`). A página Rotina (abre pela Linha do tempo do Hoje, Gus 16/11; acende a aba Hoje) mostra os próximos dias, o dia escolhido e os tipos de dia; os ajustes (Dias da rotina, aviso antes de dormir, rotinas antigas, apagar) moram em Personalizar › Rotina (`EscolherRotina`).
 <!-- /manual -->
 
-## Funcionalidades (6)
+## Funcionalidades (7)
 
 Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml). Estado = o que existe no código; validação = o que comprova.
 
@@ -24,14 +24,16 @@ Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml). Estado = o que e
 | · `rotina.mudardia` | Mudar um dia (imprevisto, trocar dias, atrasar) | — | implementada | todos |
 | · `rotina.nohoje` | Rotina no Hoje | — | implementada | todos |
 | · `rotina.personalizar` | Personalizar › Rotina | — | implementada | todos |
+| · `rotina.validarplano` | Validar modelo de plano pessoal | — | implementada | todos |
 
 ### O que cada uma faz
 
 - **Rotina** (`rotina`): A escala e os tipos de dia (com blocos do acordar ao dormir); trocar a escala nunca reescreve o passado; imprevisto muda só um dia. _Também: escala, 12x36, turno, tipos de dia, hora de dormir, dia normal._
+- **Validar modelo de plano pessoal** (`rotina.validarplano`): Valida o contrato de intercâmbio v1 sem escrever no banco. Não há tela nem importação efetiva nesta etapa. _Também: importação de planos, modelo JSON, indicadores personalizáveis._
 
 ### Regras
 
-Estado das regras das 6 funcionalidades: 6 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+Estado das regras das 7 funcionalidades: 7 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
 - A rotina mora num goals de kind rotina (Só eu, cfg até 16 KB, v178) e fica fora das listas de hábitos (FORA). (`rotina`; sem evidência)
 
@@ -50,7 +52,7 @@ Estado das regras das 6 funcionalidades: 6 nao-verificado (critérios em [cobert
 | `I10` | rotina → casa | proposta | sugerir, confirmar e compartilhar só as janelas autorizadas |
 | `I37` | rotina → transversal | existente | Um bloco da rotina pode mostrar tarefas, hábito, refeições ou estudo (conteudoDaLiga). |
 
-## Código (16 arquivos, 2428 linhas)
+## Código (17 arquivos, 2610 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -61,6 +63,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/components/rotina/MontarRotina.tsx` | 277 | Montar a rotina em etapas (Gus, 12/11: | MontarRotina |
 | `src/components/rotina/NoHoje.tsx` | 277 | A Rotina no Hoje (Gus, 12/11: | useAgora, FaixaDoDia, CapaDaRotina |
 | `src/app/(abas)/rotina.tsx` | 199 | A página Rotina (Gus 16/11: | PaginaRotina |
+| `src/dados/regras/planosPessoais.ts` | 182 | Contrato de intercâmbio v1, independente de tela, fila, conta e banco. | ErroPlano, LIMITE_PLANO_BYTES, lerPlanoPessoal, valorDeMetrica |
 | `src/components/rotina/FazerBloco.tsx` | 154 | Fazer o bloco um passo por vez (TDAH, Gus 12/11): | FazerBloco |
 | `src/components/rotina/JanelaMudarDia.tsx` | 154 | Mudar o dia de hoje (Gus, 12/11: | JanelaMudarDia |
 | `src/components/tarefas/LinhaBloco.tsx` | 140 | A tarefa com tarefas dentro no Hoje (e, no fim, a tarefa com passos) (blockRowHtml do PWA, js/dentro.js): | LinhaBloco, concluirBloco, useConcluirTarefa, PassosDaTarefa, LinhaComPassos |
@@ -75,7 +78,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 
 ## Testes
 
-`__tests__/linhaDoTempo.test.ts`, `__tests__/rotina.test.ts`, `__tests__/rotinaFoco.test.ts`. Rodar: `npx jest __tests__/linhaDoTempo.test.ts __tests__/rotina.test.ts __tests__/rotinaFoco.test.ts`.
+`__tests__/linhaDoTempo.test.ts`, `__tests__/planos-pessoais.test.ts`, `__tests__/rotina.test.ts`, `__tests__/rotinaFoco.test.ts`. Rodar: `npx jest __tests__/linhaDoTempo.test.ts __tests__/planos-pessoais.test.ts __tests__/rotina.test.ts __tests__/rotinaFoco.test.ts`.
 
 ## Problemas conhecidos (3, das auditorias de 24/11)
 

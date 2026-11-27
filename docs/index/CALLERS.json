@@ -26,6 +26,7 @@
   "src/dados/regras/hoje.ts#montarHoje": ["__tests__/ligacoes.test.tsx#useHoje","__tests__/widgets.test.ts#hojeDe","src/components/hoje/useHojeDoDia.ts#useHojeDoDia"],
   "src/lib/mascaras.ts#aplicarMascara": ["__tests__/mascaras.test.ts#digitar","src/components/ui/Teclado.tsx#useMascara"],
   "src/dados/regras/casa.ts#COMODOS_PADRAO": ["__tests__/montar-casa.test.ts#cozinha","src/components/casa/Janelas.tsx#NovaFaxina","src/components/casa/MontarCasa.tsx#MontarCasa","src/components/tarefas/Ideias.tsx#Lista"],
+  "src/dados/regras/planosPessoais.ts#lerPlanoPessoal": ["__tests__/planos-pessoais.test.ts#ler"],
   "__tests__/dados/pontos-pwa.json#default": ["__tests__/pontos-pwa.test.ts#D","__tests__/pontos-pwa.test.ts#ctx"],
   "src/dados/regras/pontos.ts#pontosPorSemana": ["__tests__/pontos-pwa.test.ts#map","src/dados/pontos.ts#useSemanas"],
   "src/dados/regras/pontos.ts#semanasBatidas": ["__tests__/pontos-pwa.test.ts#batidas","src/dados/pontos.ts#useSemanas"],
