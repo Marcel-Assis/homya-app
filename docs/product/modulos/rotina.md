@@ -29,7 +29,7 @@ Catálogo: [hoje.yaml](../catalogos/funcionalidades/hoje.yaml). Estado = o que e
 ### O que cada uma faz
 
 - **Rotina** (`rotina`): A escala e os tipos de dia (com blocos do acordar ao dormir); trocar a escala nunca reescreve o passado; imprevisto muda só um dia. _Também: escala, 12x36, turno, tipos de dia, hora de dormir, dia normal._
-- **Validar modelo de plano pessoal** (`rotina.validarplano`): Valida o modelo v1, permite criar e editar planos privados, consultar a revisão efetiva, marcar atividades e registrar indicadores por RPC confirmada; oferece check-in separado com filtros e configuração de exibição no Hoje; inclui calendário de marcações, comparação de períodos por série, instruções recolhíveis e favoritos persistentes e privados no check-in, com vínculos prospectivos para hábitos privados compatíveis; atalhos de check-in, evolução e edição contextual, com retorno à atividade e acesso às atividades sem horário no Hoje. _Também: importação de planos, modelo JSON, indicadores personalizáveis._
+- **Validar modelo de plano pessoal** (`rotina.validarplano`): Valida o modelo v1, permite criar e editar planos privados, consultar a revisão efetiva, marcar atividades e registrar indicadores por RPC confirmada; oferece check-in separado com filtros e configuração de exibição no Hoje; inclui calendário de marcações, comparação de períodos por série, instruções recolhíveis e favoritos persistentes e privados no check-in, com vínculos prospectivos para hábitos privados compatíveis; atalhos de check-in, evolução e edição contextual, com retorno à atividade, atividades sem horário no Hoje, exceções de horário/duração somente hoje e lembretes privados opt-in por plano. _Também: importação de planos, modelo JSON, indicadores personalizáveis._
 
 ### Regras
 
@@ -52,21 +52,21 @@ Estado das regras das 7 funcionalidades: 7 nao-verificado (critérios em [cobert
 | `I10` | rotina → casa | proposta | sugerir, confirmar e compartilhar só as janelas autorizadas |
 | `I37` | rotina → transversal | existente | Um bloco da rotina pode mostrar tarefas, hábito, refeições ou estudo (conteudoDaLiga). |
 
-## Código (20 arquivos, 3576 linhas)
+## Código (20 arquivos, 3651 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/dados/regras/planosPessoais.ts` | 421 | Contrato de intercâmbio v1, independente de tela, fila, conta e banco. | ErroPlano, LIMITE_PLANO_BYTES, lerPlanoPessoal, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoD… |
+| `src/dados/regras/planosPessoais.ts` | 430 | Contrato de intercâmbio v1, independente de tela, fila, conta e banco. | ErroPlano, LIMITE_PLANO_BYTES, lerPlanoPessoal, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoD… |
 | `src/dados/regras/rotina.ts` | 386 | Rotina (Gus, 12/11): | LIVRE, AVISO_PADRAO, ICONES_DO_DIA, minDe, hmDe, horaCurta, duracaoTexto, cfgDe, tipoPorId, escalaDoDia, tipoDaEscala, idDoTipo, tipoDoDia, DIFICIL, tipoDifici… |
 | `src/components/rotina/JanelaBloco.tsx` | 305 | Um bloco do dia (Gus, 12/11): | JanelaBloco |
 | `src/components/rotina/JanelaPlanoPessoal.tsx` | 289 | Editor v1. | JanelaPlanoPessoal |
 | `src/components/rotina/MontarRotina.tsx` | 277 | Montar a rotina em etapas (Gus, 12/11: | MontarRotina |
 | `src/components/rotina/NoHoje.tsx` | 277 | A Rotina no Hoje (Gus, 12/11: | useAgora, FaixaDoDia, CapaDaRotina |
-| `src/dados/planosPessoais.ts` | 252 | Dados da conta, nunca da casa. | listarPlanosPessoais, lerUltimaRevisao, lerDiaPlano, lerSeriesPlano, historicoPlano, operacaoPlano, useRevisaoPlanos, enviarOperacaoPlano, exportarPlanosPessoa… |
+| `src/dados/planosPessoais.ts` | 274 | Dados da conta, nunca da casa. | listarPlanosPessoais, lerUltimaRevisao, lerDiaPlano, lerSeriesPlano, historicoPlano, operacaoPlano, useRevisaoPlanos, enviarOperacaoPlano, exportarPlanosPessoa… |
+| `src/components/rotina/AcompanharPlanoPessoal.tsx` | 230 | Acompanhamento privado de uma revisão efetiva; sem pontos, atrasados, diagnóstico ou comparação automática en… | AcompanharPlanoPessoal |
 | `src/app/(abas)/rotina.tsx` | 199 | A página Rotina (Gus 16/11: | PaginaRotina |
-| `src/components/rotina/AcompanharPlanoPessoal.tsx` | 186 | Acompanhamento privado de uma revisão efetiva; sem pontos, atrasados, diagnóstico ou comparação automática en… | AcompanharPlanoPessoal |
 | `src/components/rotina/FazerBloco.tsx` | 154 | Fazer o bloco um passo por vez (TDAH, Gus 12/11): | FazerBloco |
 | `src/components/rotina/JanelaMudarDia.tsx` | 154 | Mudar o dia de hoje (Gus, 12/11: | JanelaMudarDia |
 | `src/components/tarefas/LinhaBloco.tsx` | 140 | A tarefa com tarefas dentro no Hoje (e, no fim, a tarefa com passos) (blockRowHtml do PWA, js/dentro.js): | LinhaBloco, concluirBloco, useConcluirTarefa, PassosDaTarefa, LinhaComPassos |
@@ -81,7 +81,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 
 ## Banco (o que o código deste módulo lê e grava)
 
-Tabelas: `goals` (le), `personal_plan_activity_entries` (le), `personal_plan_entries` (le), `personal_plan_habit_links` (le), `personal_plan_preferences` (le), `personal_plan_revisions` (le), `personal_plan_series` (le), `personal_plans` (le).
+Tabelas: `goals` (le), `personal_plan_activity_entries` (le), `personal_plan_day_overrides` (le), `personal_plan_entries` (le), `personal_plan_habit_links` (le), `personal_plan_preferences` (le), `personal_plan_reminder_settings` (le), `personal_plan_revisions` (le), `personal_plan_series` (le), `personal_plans` (le).
 
 Funções do banco: `personal_plan_habit_values`.
 
