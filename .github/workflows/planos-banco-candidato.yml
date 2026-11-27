@@ -1,10 +1,11 @@
-# Validação temporária do candidato, inclusive no PR em rascunho. Não usa segredos nem projeto remoto.
+# CI temporário para validar a migração oficial no rascunho. Não usa produção.
 name: Planos - banco descartável
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
-      - 'docs/evolution/sql/**'
+      - 'supabase/**'
+      - 'src/dados/banco.tipos.ts'
       - '.github/workflows/planos-banco-candidato.yml'
 concurrency:
   group: planos-banco-candidato-${{ github.event.pull_request.number }}
@@ -20,34 +21,11 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 2.58.5
-      - name: Preparar migration efêmera no checkout descartável
-        run: |
-          set -euo pipefail
-          supabase migration new planos_pessoais_candidato
-          arq=$(find supabase/migrations -maxdepth 1 -name '*_planos_pessoais_candidato.sql')
-          test -f "$arq"
-          cat docs/evolution/sql/planos-pessoais-candidato.sql docs/evolution/sql/planos-pessoais-operacoes.sql > "$arq"
-          cp docs/evolution/sql/planos-pessoais-teste-estrutural.sql supabase/tests/98_planos_estrutura.test.sql
-          cp docs/evolution/sql/planos-pessoais-teste-isolamento.sql supabase/tests/99_planos_isolamento.test.sql
-          cp docs/evolution/sql/planos-pessoais-teste-operacoes.sql supabase/tests/97_planos_operacoes.test.sql
-          # A expectativa estrutural muda intencionalmente de 75 para 80 tabelas,
-          # só na cópia de teste; não remover a asserção.
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path('supabase/tests/00_estrutura.test.sql')
-          s = p.read_text()
-          old = "75, '75 tabelas em public'"
-          assert s.count(old) == 1
-          p.write_text(s.replace(old, "80, '80 tabelas em public'"))
-          PY
-      - name: Subir banco local com schema atual e candidato
-        run: supabase db start
-      - name: Executar pgTAP existente e novos testes
-        run: supabase test db
-      - name: Gerar tipos para revisão sem publicar alterações
-        run: supabase gen types typescript --local --schema public > /tmp/planos-banco-tipos.ts
-      - uses: actions/upload-artifact@v4
-        with:
-          name: planos-banco-tipos-candidato
-          path: /tmp/planos-banco-tipos.ts
-          retention-days: 3
+      - run: supabase db start
+      - run: supabase test db
+      - name: Conferir tipos gerados
+        run: node scripts/banco/tipos.js
+        env:
+          SUPABASE_CLI: supabase
+      - name: Ferramentas do banco
+        run: python3 -m unittest discover -s scripts/banco -p 'teste_*.py' -v

@@ -1,0 +1,107 @@
+/* Acompanhamento privado de uma revisão efetiva; sem pontos, atrasados,
+   diagnóstico ou comparação automática entre escalas diferentes. */
+import { useEffect, useRef, useState } from 'react';
+import { View } from 'react-native';
+import { Botao, Campo, Fichas, Grupo, LinhaChave, Texto } from '@/components/ui';
+import { lerUltimaRevisao, lerDiaPlano, lerSeriesPlano, historicoPlano, operacaoPlano, enviarOperacaoPlano, type PlanoSalvo, type RevisaoPlano, type DiaSalvo, type SeriePlano, type OperacaoPlano } from '@/dados/planosPessoais';
+import { diaDoPlano, periodoDoIndicador, preverDiaPlano, resumoDoIndicador, valorDeMetrica, type PlanoPessoalV1 } from '@/dados/regras/planosPessoais';
+import type { Json } from '@/dados/banco.tipos';
+
+function Valor({metrica,serie,valor,ocupado,aoSalvar,aoLimpar}:{
+  metrica:PlanoPessoalV1['metrics'][number];serie:SeriePlano;valor:number|null;ocupado:boolean;aoSalvar:(n:number)=>void;aoLimpar:()=>void;
+}) {
+  const [v,setV]=useState(valor===null?'':String(valor));
+  const [erro,setErro]=useState('');
+  const salvar=()=>{try{
+    if(!v.trim())throw Error();
+    const n=valorDeMetrica(metrica,Number(v.replace(',','.')));
+    if(n===null)throw Error();
+    setErro('');aoSalvar(n);
+  }catch{setErro('Informe um valor dentro da escala.');}};
+  return <View className="gap-2 p-3 rounded-2xl border border-border bg-card">
+    <Texto estilo="botao">{metrica.name}</Texto>
+    <Texto estilo="detalhe" tom="suave">{serie.frequency==='weekly'?'Semanal':'Diário'} · {valor===null?'Sem registro':String(valor)+' '+serie.unit}</Texto>
+    <Campo rotulo={metrica.unit+' · '+metrica.min+(metrica.max===null?' ou mais':' a '+metrica.max)} keyboardType="decimal-pad" value={v} onChangeText={setV} erro={erro} editable={!ocupado} dica={metrica.kind==='rating'?metrica.lowLabel+' — '+metrica.highLabel:undefined}/>
+    <View className="flex-row flex-wrap gap-2"><Botao titulo="Registrar" pequeno disabled={ocupado} onPress={salvar}/>{valor!==null?<Botao titulo="Apagar registro" pequeno tipo="texto" disabled={ocupado} onPress={aoLimpar}/>:null}</View>
+  </View>;
+}
+function Historico({owner,plano,dia}:{owner:string;plano:string;dia:string}) {
+  const [series,setSeries]=useState<SeriePlano[]>([]);
+  const [serie,setSerie]=useState('');
+  const [dias,setDias]=useState(30);
+  const [entradas,setEntradas]=useState<{period_start:string;value:number}[]>([]);
+  const [estado,setEstado]=useState('Carregando indicadores…');
+  useEffect(()=>{let vivo=true;lerSeriesPlano(owner,plano).then(xs=>{if(vivo){setSeries(xs);setSerie(xs[0]?.id??'');setEstado(xs.length?'':'Sem indicadores.');}}).catch(()=>{if(vivo)setEstado('Não foi possível carregar.');});return()=>{vivo=false;};},[owner,plano]);
+  useEffect(()=>{let vivo=true;if(!serie)return;historicoPlano(owner,plano,serie,dia,dias).then(xs=>{if(vivo){setEntradas(xs);setEstado('');}}).catch(()=>{if(vivo)setEstado('Não foi possível carregar.');});return()=>{vivo=false;};},[owner,plano,serie,dia,dias]);
+  const s=series.find(x=>x.id===serie),r=resumoDoIndicador(entradas);
+  return <View className="gap-3">
+    <Texto estilo="titulo">Evolução</Texto>
+    <Texto estilo="detalhe" tom="suave">Cada série conserva a unidade e a escala da sua revisão. Dias sem registro não são zero.</Texto>
+    <Fichas rotulo="Série" valor={serie} opcoes={series.map(x=>[x.id,x.metric_id+' · '+x.unit+' · v'+x.introduced_revision])} aoTocar={x=>{setSerie(x);setEntradas([]);setEstado('Carregando…');}}/>
+    <Fichas rotulo="Período" valor={dias} opcoes={[[7,'7 dias'],[14,'14 dias'],[30,'30 dias'],[90,'90 dias']]} aoTocar={n=>{setDias(n);setEntradas([]);setEstado('Carregando…');}}/>
+    {estado?<Texto tom="suave">{estado}</Texto>:<><Texto estilo="titulo">{r.n} observações</Texto><Texto>Último: {r.ultimo??'—'} {s?.unit??''}</Texto><Texto>Média: {r.media===null?'—':r.media.toLocaleString('pt-BR',{maximumFractionDigits:2})}</Texto><Texto>Mínimo: {r.minimo??'—'} · Máximo: {r.maximo??'—'}</Texto>
+    {entradas.slice().reverse().map(x=><Texto key={x.period_start} estilo="detalhe">{x.period_start} · {x.value} {s?.unit??''}</Texto>)}</>}
+  </View>;
+}
+export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualizar}:{
+  owner:string;plano:PlanoSalvo;aoEditar:(r:RevisaoPlano)=>void;aoVoltar:()=>void;aoAtualizar:()=>void;
+}) {
+  const [ultima,setUltima]=useState<RevisaoPlano|null>(null);
+  const [dia,setDia]=useState<DiaSalvo|null>(null);
+  const [secao,setSecao]=useState('dia');
+  const [erro,setErro]=useState('');
+  const [ocupado,setOcupado]=useState(false);
+  const [tentativa,setTentativa]=useState<OperacaoPlano|null>(null);
+  const [contador,setContador]=useState(0);
+  const [confirmarExcluir,setConfirmarExcluir]=useState(false);
+  const vivo=useRef(true);
+  const trava=useRef(false);
+  useEffect(()=>{vivo.current=true;return()=>{vivo.current=false;};},[]);
+  useEffect(()=>{let atual=true;lerUltimaRevisao(owner,plano).then(async u=>{const d=await lerDiaPlano(owner,plano,u);if(atual){setUltima(u);setDia(d);setErro('');}}).catch(()=>{if(atual)setErro('Não foi possível carregar o plano.');});return()=>{atual=false;};},[owner,plano,contador]);
+  const executar=async(op:OperacaoPlano)=>{
+    if(trava.current)return;trava.current=true;setOcupado(true);setErro('');
+    try{
+      const r=await enviarOperacaoPlano(op);if(!vivo.current)return;
+      if(r.estado==='incerta'){setTentativa(op);setErro(r.mensagem);return;}
+      setTentativa(null);
+      if(r.estado==='recusada'){setErro(r.mensagem);return;}
+      if(op.p_action==='status'||op.p_action==='delete'){aoAtualizar();return;}
+      setContador(n=>n+1);
+    }finally{trava.current=false;if(vivo.current)setOcupado(false);}
+  };
+  const agir=(acao:string,revisao:number,payload:Json)=>{if(!tentativa&&!ocupado)void executar(operacaoPlano(owner,plano.id,acao,revisao,payload));};
+  const p=dia?.revisao?.plano,rev=dia?.revisao?.revision;
+  const prev=p&&dia?preverDiaPlano(p,dia.dia):null;
+  const bloqueado=ocupado||!!tentativa||plano.status!=='active';
+  return <View className="gap-4">
+    <Botao titulo="Voltar aos planos" tipo="texto" disabled={ocupado||!!tentativa} onPress={aoVoltar}/>
+    <Texto estilo="titulo">{plano.nome}</Texto>
+    <Texto tom="suave" estilo="detalhe">{plano.status==='active'?'Ativo':plano.status==='paused'?'Pausado':plano.status==='archived'?'Arquivado':'Rascunho'} · Privado · Requer internet</Texto>
+    {ultima?<><Botao titulo="Editar plano" tipo="contorno" disabled={ocupado||!!tentativa||plano.status==='archived'} onPress={()=>aoEditar(ultima)}/>
+    <Fichas rotulo="Acompanhamento" valor={secao} opcoes={[[ 'dia','Hoje'],['hist','Evolução'],['ajustes','Gerenciar']]} aoTocar={setSecao}/>
+    {secao==='dia'?<View className="gap-3">
+      {dia?.revisao&&ultima.revision!==dia.revisao.revision?<Texto estilo="detalhe" tom="suave">A edição mais recente entra em vigor em {ultima.effective_on}.</Texto>:null}
+      {prev?.estado==='previa'&&dia&&p&&rev!==undefined?<>
+        <Texto estilo="titulo">Dia {prev.numeroDia} · {prev.tipo.name}</Texto>
+        {prev.fases.map(f=><Texto key={f.id} tom="suave">{f.name}</Texto>)}
+        {p.recoveryMode?<Texto estilo="detalhe" tom="suave">Sem cobrança por sequência, pontos ou atrasos. Registre apenas o que fizer sentido.</Texto>:null}
+        {prev.atividades.slice().sort((a,b)=>(a.time??'99:99').localeCompare(b.time??'99:99')).map(a=><View key={a.id} className="gap-2 p-3 rounded-2xl border border-border bg-card">
+          <Texto estilo="botao">{a.time??'Sem horário'} · {a.name}</Texto>
+          {a.durationMinutes?<Texto estilo="detalhe" tom="suave">{a.durationMinutes} min{a.optional?' · Opcional':''}</Texto>:a.optional?<Texto estilo="detalhe" tom="suave">Opcional</Texto>:null}
+          {a.instructions?<Texto>{a.instructions}</Texto>:null}
+          {a.recordMode==='done'?<Botao pequeno tipo="contorno" disabled={bloqueado} titulo={dia.atividades.some(x=>x.activity_id===a.id)?'Feito · desmarcar':'Marcar como feito'} onPress={()=>agir('activity',rev,{activity:a.id,day:dia.dia,done:!dia.atividades.some(x=>x.activity_id===a.id)})}/>:a.metricId?<Texto estilo="detalhe" tom="suave">Registre no indicador vinculado abaixo.</Texto>:null}
+        </View>)}
+        {prev.condicionadas.map(a=><View key={a.id} className="p-3 rounded-2xl border border-border"><Texto>{a.name}</Texto><Texto estilo="detalhe" tom="suave">Condicionada à liberação prévia. Não é possível marcar aqui.</Texto></View>)}
+        {p.checkInFrequency!=='off'?<><Texto estilo="titulo">Indicadores</Texto>{dia.series.map(s=>{const m=p.metrics.find(x=>x.id===s.metric_id);if(!m)return null;const e=dia.registros.find(x=>x.series_id===s.id&&x.period_start===periodoDoIndicador(dia.dia,s.frequency));return <Valor key={s.id+'-'+contador} metrica={m} serie={s} valor={e?.value??null} ocupado={bloqueado} aoSalvar={value=>agir('record',rev,{series:s.id,day:dia.dia,value})} aoLimpar={()=>agir('clear-record',rev,{series:s.id,day:dia.dia})}/>;})}</>:<Texto tom="suave">Check-in desativado neste plano.</Texto>}
+      </>:<Texto tom="suave">Não há atividades previstas para hoje.</Texto>}
+    </View>:null}
+    {secao==='hist'?<Historico owner={owner} plano={plano.id} dia={dia?.dia??diaDoPlano(ultima.plano.timezone)}/>:null}
+    {secao==='ajustes'?<View className="gap-3">
+      {plano.status!=='archived'?<Botao titulo={plano.status==='paused'?'Retomar':'Pausar'} tipo="contorno" disabled={ocupado||!!tentativa} onPress={()=>agir('status',plano.current_revision,{from:plano.status,to:plano.status==='paused'?'active':'paused'})}/>:null}
+      {plano.status!=='archived'?<Botao titulo="Arquivar" tipo="contorno" disabled={ocupado||!!tentativa} onPress={()=>agir('status',plano.current_revision,{from:plano.status,to:'archived'})}/>:<Botao titulo="Reativar" tipo="contorno" disabled={ocupado||!!tentativa} onPress={()=>agir('status',plano.current_revision,{from:'archived',to:'active'})}/>}
+      {confirmarExcluir?<><Texto tom="atencao">A exclusão remove o plano e todo o histórico, sem possibilidade de desfazer.</Texto><Botao titulo="Cancelar" tipo="contorno" onPress={()=>setConfirmarExcluir(false)}/><Botao titulo="Excluir definitivamente" tipo="perigo" disabled={ocupado||!!tentativa} onPress={()=>agir('delete',plano.current_revision,{confirm:true})}/></>:<Botao titulo="Excluir plano" tipo="perigo" disabled={ocupado||!!tentativa} onPress={()=>setConfirmarExcluir(true)}/>}
+    </View>:null}</>:<Texto tom="suave">Carregando…</Texto>}
+    {erro?<Texto tom="atrasado" accessibilityLiveRegion="polite">{erro}</Texto>:null}
+    {tentativa?<Botao titulo="Repetir mesma operação" enviando={ocupado} onPress={()=>void executar(tentativa)}/>:<Botao titulo="Atualizar" tipo="texto" disabled={ocupado} onPress={()=>setContador(n=>n+1)}/>}
+  </View>;
+}

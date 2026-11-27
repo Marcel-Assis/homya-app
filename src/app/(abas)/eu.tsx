@@ -174,7 +174,7 @@ export default function Eu() {
         </View>
       ) : null}
 
-      <Botao titulo="Prévia de planos pessoais" tipo="contorno" onPress={() => setPreviaPlano(true)} />
+      <Botao titulo="Planos pessoais" tipo="contorno" onPress={() => setPreviaPlano(true)} />
       <JanelaPlanoPessoal key={eu ?? 'sem-conta'} aberta={previaPlano && !!eu} aoFechar={() => setPreviaPlano(false)} />
       <PersonalizarTela secao="eu" />
       <PreviaDaSecao secao="eu" controle={comoFunciona} acao={() => novo()} />

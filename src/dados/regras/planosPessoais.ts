@@ -260,3 +260,24 @@ export function preverDiaPlano(rascunho: unknown, dia: string) {
     condicionadas: atividades.filter(a => a.requiresClearance),
   };
 }
+
+/* Data civil no fuso escolhido, sem usar o fuso do aparelho. */
+export function diaDoPlano(fuso: string, agora = new Date()): string {
+  const partes = new Intl.DateTimeFormat('en-CA', { timeZone: fuso, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(agora);
+  return ['year','month','day'].map(k => partes.find(p => p.type === k)?.value ?? '').join('-');
+}
+export function deslocarDiaPlano(dia: string, dias: number): string {
+  const d = new Date(data(dia,'dia') + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + dias);
+  return d.toISOString().slice(0,10);
+}
+export function periodoDoIndicador(dia: string, frequencia: string): string {
+  const d = new Date(data(dia,'dia') + 'T00:00:00Z');
+  return frequencia === 'weekly' ? deslocarDiaPlano(dia, -((d.getUTCDay() + 6) % 7)) : dia;
+}
+export function resumoDoIndicador(entradas: { period_start: string; value: number }[]) {
+  const xs = entradas.filter(e => Number.isFinite(e.value)).slice().sort((a,b) => a.period_start.localeCompare(b.period_start));
+  const n = xs.length;
+  return { n, media: n ? xs.reduce((s,e) => s+e.value,0)/n : null, ultimo: xs.at(-1)?.value ?? null,
+    minimo: n ? Math.min(...xs.map(e => e.value)) : null, maximo: n ? Math.max(...xs.map(e => e.value)) : null };
+}

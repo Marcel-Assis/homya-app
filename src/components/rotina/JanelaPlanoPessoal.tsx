@@ -1,11 +1,16 @@
 /* Editor de rascunho v1. Não grava, não agenda, não libera atividade condicionada.
    Só exporta por ação explícita da pessoa; descartar fecha e limpa o rascunho. */
-import { useState, type ReactNode } from 'react';
-import { Alert, View } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Botao, Campo, Fichas, Grupo, Janela, LinhaChave, Texto } from '@/components/ui';
 import { ErroPlano, lerPlanoPessoal, validarRascunhoPlano, preverDiaPlano, type PlanoPessoalV1 } from '@/dados/regras/planosPessoais';
 import { novoIdLocal } from '@/dados/regras/rotina';
+import { novoId } from '@/dados/fila';
+import { useSessao } from '@/dados/sessao';
+import { listarPlanosPessoais, operacaoPlano, enviarOperacaoPlano, type PlanoSalvo, type RevisaoPlano, type OperacaoPlano } from '@/dados/planosPessoais';
+import type { Json } from '@/dados/banco.tipos';
+import { AcompanharPlanoPessoal } from './AcompanharPlanoPessoal';
 
 type Plano = PlanoPessoalV1;
 type Atividade = Plano['activities'][number];
@@ -107,7 +112,13 @@ function CamposMetrica({ m, editar }: { m: Metrica; editar: (p: Partial<Metrica>
     <Opcoes rotulo="Frequência" valor={m.frequency} opcoes={[['daily','Diária'],['weekly','Semanal']]} aoMudar={frequency => editar({ frequency })} />
   </>;
 }
-function EditorRascunho({ inicial }: { inicial: Plano }) {
+function EditorRascunho({ inicial, owner, alvo, aoSalvar }: { inicial: Plano; owner: string; alvo?: PlanoSalvo; aoSalvar: () => void }) {
+  const [idBanco] = useState(() => alvo?.id ?? novoId());
+  const [ocupado, setOcupado] = useState(false);
+  const [pendente, setPendente] = useState<OperacaoPlano|null>(null);
+  const trava = useRef(false);
+  const vivo = useRef(true);
+  useEffect(() => { vivo.current=true; return () => { vivo.current=false; }; }, []);
   const [p, setP] = useState(inicial);
   const [secao, setSecao] = useState('geral');
   const [erro, setErro] = useState<string | null>(null);
@@ -116,6 +127,26 @@ function EditorRascunho({ inicial }: { inicial: Plano }) {
   const [previa, setPrevia] = useState<ReturnType<typeof preverDiaPlano> | null>(null);
   const editar = (mudanca: Partial<Plano>) => { setP(v => ({ ...v, ...mudanca })); setErro(null); setMensagem(''); setPrevia(null); };
   const tratar = (e: unknown) => { setErro(e instanceof ErroPlano ? e.message : 'Não foi possível concluir. Confira o rascunho.'); setMensagem(''); };
+  const persistir = async () => {
+    if (trava.current) return;
+    trava.current = true;
+    setOcupado(true);
+    try {
+      let op = pendente;
+      if (!op) {
+        const documento = validarRascunhoPlano(p);
+        if (!p.startDate || !p.cycleAnchorDate) throw new ErroPlano('datas','Confirme o início e a âncora do ciclo.');
+        op = operacaoPlano(owner,idBanco,alvo?'edit':'create',alvo?.current_revision??0,documento as unknown as Json);
+      }
+      const r = await enviarOperacaoPlano(op);
+      if (!vivo.current) return;
+      if (r.estado==='incerta') {setPendente(op);setErro(r.mensagem);return;}
+      setPendente(null);
+      if (r.estado==='recusada') {setErro(r.mensagem);return;}
+      aoSalvar();
+    } catch(e) { if(vivo.current)tratar(e); }
+    finally { trava.current=false; if(vivo.current)setOcupado(false); }
+  };
   const exportar = async () => {
     try {
       const arquivo = validarRascunhoPlano(p);
@@ -130,7 +161,7 @@ function EditorRascunho({ inicial }: { inicial: Plano }) {
   };
   return <View className="gap-4">
     <Texto estilo="titulo">{p.name || 'Plano sem nome'}</Texto>
-    <Texto estilo="detalhe" tom="suave">Prévia privada nesta sessão. Fechar descarta as alterações não copiadas. Não cria hábitos, registros ou lembretes.</Texto>
+    <Texto estilo="detalhe" tom="suave">Dados privados da sua conta. Salve com internet. Edições de plano salvo valem a partir do próximo dia; não alteram o histórico.</Texto>
     <Fichas rotulo="Seções do plano" opcoes={[['geral','Geral'],['dias','Escala'],['fases','Fases'],['atividades','Atividades'],['metricas','Indicadores'],['previa','Prévia']]} valor={secao} aoTocar={setSecao} />
     {secao === 'geral' ? <>
       <Campo rotulo="Nome do plano" value={p.name} onChangeText={name => editar({ name })} />
@@ -176,22 +207,43 @@ function EditorRascunho({ inicial }: { inicial: Plano }) {
     </> : null}
     {erro ? <Texto tom="atrasado" accessibilityLiveRegion="polite">{erro}</Texto> : null}
     {mensagem ? <Texto tom="suave" accessibilityLiveRegion="polite">{mensagem}</Texto> : null}
-    <Botao titulo="Conferir rascunho" tipo="contorno" onPress={conferir} />
+    <Botao titulo="Conferir rascunho" tipo="contorno" onPress={conferir} disabled={ocupado||!!pendente} />
+    <Botao titulo={pendente?'Repetir gravação anterior':alvo?'Salvar alterações':'Importar plano para minha conta'} enviando={ocupado} onPress={()=>void persistir()} />
+    {pendente?<Texto tom="atencao" estilo="detalhe">A gravação anterior está sem confirmação. Repetir envia exatamente o conteúdo anterior, não as edições feitas depois.</Texto>:null}
     <Botao titulo="Copiar JSON" onPress={exportar} />
   </View>;
 }
-function Entrada() {
-  const [json, setJson] = useState('');
-  const [plano, setPlano] = useState<Plano | null>(null);
-  const [erro, setErro] = useState<string | null>(null);
-  if (plano) return <EditorRascunho inicial={plano} />;
+function Entrada({owner}: {owner:string}) {
+  const [json,setJson]=useState('');
+  const [planos,setPlanos]=useState<PlanoSalvo[]>([]);
+  const [plano,setPlano]=useState<Plano|null>(null);
+  const [alvo,setAlvo]=useState<PlanoSalvo|null>(null);
+  const [aberto,setAberto]=useState<PlanoSalvo|null>(null);
+  const [erro,setErro]=useState<string|null>(null);
+  const [carregando,setCarregando]=useState(true);
+  const [versao,setVersao]=useState(0);
+  useEffect(()=>{let vivo=true;listarPlanosPessoais(owner).then(xs=>{if(vivo){setPlanos(xs);setErro(null);setCarregando(false);}}).catch(()=>{if(vivo){setErro('Não foi possível carregar os planos. Confira a conexão.');setCarregando(false);}});return()=>{vivo=false;};},[owner,versao]);
+  const voltar=()=>{setPlano(null);setAlvo(null);setAberto(null);setCarregando(true);setVersao(n=>n+1);};
+  if(plano)return <EditorRascunho inicial={plano} owner={owner} alvo={alvo??undefined} aoSalvar={voltar}/>;
+  if(aberto)return <AcompanharPlanoPessoal owner={owner} plano={aberto} aoEditar={(r:RevisaoPlano)=>{setAlvo(aberto);setPlano(r.plano);}} aoVoltar={voltar} aoAtualizar={voltar}/>;
   return <View className="gap-4">
-    <Texto estilo="detalhe" tom="suave">Crie um modelo ou cole o conteúdo de um arquivo JSON. Nada é importado para sua conta nesta prévia.</Texto>
-    <Campo rotulo="Conteúdo JSON" multiline className="rounded-2xl min-h-[180px]" value={json} onChangeText={v => {setJson(v);setErro(null);}} autoCapitalize="none" autoCorrect={false} erro={erro} />
-    <Botao titulo="Revisar modelo" disabled={!json.trim()} onPress={() => {try {setPlano(lerPlanoPessoal(json).plan);setJson('');} catch(e){setErro(e instanceof ErroPlano ? e.message : 'Arquivo inválido');}}} />
-    <Botao titulo="Criar do zero" tipo="contorno" onPress={() => {setPlano(novoPlano());setJson('');}} />
+    <Texto estilo="titulo">Meus planos pessoais</Texto>
+    <Texto estilo="detalhe" tom="suave">Seus planos são privados, independentes da casa. Requer internet para ler ou salvar.</Texto>
+    {carregando?<Texto tom="suave">Carregando…</Texto>:planos.length?planos.map(p=><Botao key={p.id} titulo={p.nome+' · '+(p.status==='active'?'Ativo':p.status==='paused'?'Pausado':p.status==='archived'?'Arquivado':'Rascunho')} tipo="contorno" onPress={()=>setAberto(p)}/>):<Texto tom="suave">Nenhum plano carregado.</Texto>}
+    {erro?<Texto tom="atrasado">{erro}</Texto>:null}
+    <Botao titulo="Atualizar lista" tipo="texto" onPress={()=>{setCarregando(true);setVersao(n=>n+1);}}/>
+    <Campo rotulo="Conteúdo JSON" multiline className="rounded-2xl min-h-[180px]" value={json} onChangeText={v=>{setJson(v);setErro(null);}} autoCapitalize="none" autoCorrect={false}/>
+    <Botao titulo="Revisar modelo" disabled={!json.trim()} onPress={()=>{try{setPlano(lerPlanoPessoal(json).plan);setJson('');}catch(e){setErro(e instanceof ErroPlano?e.message:'Arquivo inválido');}}}/>
+    <Botao titulo="Criar do zero" tipo="contorno" onPress={()=>{setPlano(novoPlano());setJson('');}}/>
   </View>;
 }
-export function JanelaPlanoPessoal({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
-  return <Janela aberta={aberta} titulo="Prévia de plano" aoFechar={() => Alert.alert("Fechar rascunho?", "Alterações não copiadas serão descartadas.", [{ text: "Continuar editando", style: "cancel" }, { text: "Descartar e fechar", style: "destructive", onPress: aoFechar }])}>{aberta ? <Entrada /> : null}</Janela>;
+export function JanelaPlanoPessoal({ aberta, aoFechar }: { aberta:boolean; aoFechar:()=>void }) {
+  const {sessao}=useSessao();
+  const owner=sessao?.user.id;
+  const [confirmar,setConfirmar]=useState(false);
+  useEffect(()=>{if(!aberta)setConfirmar(false);},[aberta,owner]);
+  return <Janela aberta={aberta&&!!owner} titulo="Planos pessoais" aoFechar={()=>setConfirmar(true)}>
+    {confirmar?<View className="gap-3"><Texto>Fechar os planos? Alterações ainda não confirmadas não ficam guardadas neste aparelho. Se houve perda da conexão, confira o servidor antes de repetir.</Texto><Botao titulo="Continuar" tipo="contorno" onPress={()=>setConfirmar(false)}/><Botao titulo="Fechar" tipo="perigo" onPress={()=>{setConfirmar(false);aoFechar();}}/></View>:null}
+    <View style={{display:confirmar?'none':'flex'}}>{aberta&&owner?<Entrada key={owner} owner={owner}/>:null}</View>
+  </Janela>;
 }

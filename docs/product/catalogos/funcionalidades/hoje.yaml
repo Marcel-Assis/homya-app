@@ -119,9 +119,9 @@ funcionalidades:
     modulo: rotina
     nome: Validar modelo de plano pessoal
     aliases: [importação de planos, modelo JSON, indicadores personalizáveis]
-    descricao: Valida o contrato de intercâmbio v1 e prepara prévias de edição e de dia sem escrever no banco. Editor de rascunho permite criar, editar e copiar JSON; não há importação efetiva nesta etapa.
-    arquivos: [src/dados/regras/planosPessoais.ts]
-    simbolos: [src/dados/regras/planosPessoais.ts#lerPlanoPessoal, src/dados/regras/planosPessoais.ts#valorDeMetrica, src/dados/regras/planosPessoais.ts#validarRascunhoPlano, src/dados/regras/planosPessoais.ts#preverEdicaoPlano, src/dados/regras/planosPessoais.ts#preverDiaPlano, src/components/rotina/JanelaPlanoPessoal.tsx#JanelaPlanoPessoal]
+    descricao: Valida o modelo v1, permite criar e editar planos privados, consultar a revisão efetiva, marcar atividades e registrar indicadores por RPC confirmada.
+    arquivos: [src/dados/regras/planosPessoais.ts, src/dados/planosPessoais.ts, src/components/rotina/AcompanharPlanoPessoal.tsx, src/dados/fila.ts]
+    simbolos: [src/dados/regras/planosPessoais.ts#lerPlanoPessoal, src/dados/regras/planosPessoais.ts#valorDeMetrica, src/dados/regras/planosPessoais.ts#validarRascunhoPlano, src/dados/regras/planosPessoais.ts#preverEdicaoPlano, src/dados/regras/planosPessoais.ts#preverDiaPlano, src/components/rotina/JanelaPlanoPessoal.tsx#JanelaPlanoPessoal, src/components/rotina/AcompanharPlanoPessoal.tsx#AcompanharPlanoPessoal, src/dados/planosPessoais.ts#listarPlanosPessoais, src/dados/planosPessoais.ts#lerDiaPlano, src/dados/planosPessoais.ts#historicoPlano, src/dados/fila.ts#chamarFuncaoPrivada]
     regras_estado: nao-verificado
     estado: implementada
-    nota: Editor de rascunho em branch; contrato de operações do banco em validação descartável. Ainda não há persistência ligada ao app.
+    nota: Integração candidata em branch. Somente online; histórico por série, sem dados na fila persistida. Produção e integração ao Hoje nativo pendentes.
