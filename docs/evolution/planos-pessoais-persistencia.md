@@ -1,0 +1,37 @@
+# Persistência privada dos planos pessoais — contrato para P0B
+
+Status: desenho técnico, sem migração aplicada, sem armazenamento implementado. Complementa planos-pessoais-editaveis.md. O banco local descartável é obrigatório antes do PR funcional; nunca usar dados reais em testes.
+
+## Decisão proposta
+Planos são da conta, não da casa. Não usar goals.cfg (limite de 16 KB; identidade e compartilhamento por casa) para um documento de até 256 KiB com histórico crescente. Modelo, revisões, registros e vínculo a hábitos são conceitos separados. Nenhuma informação do plano deve aparecer na casa, ranking, eventos públicos, telemetria ou logs.
+ 
+## Estrutura lógica a implementar após revisão do esquema
+- personal_plans: id UUID gerado, owner_id derivado de auth.uid(), estado draft/active/paused/archived, current_revision, created_at/updated_at. FK de conta e cascata na exclusão definitiva; testar fluxo account. Nome vem do modelo, não de campo divergente.
+- personal_plan_revisions: plan_id, owner_id, revision (inteiro positivo), effective_on (data civil), model_version, document JSONB validado, created_at. Chave composta por plano/revisão; FK composta com proprietário, imutabilidade das revisões. Limite por bytes, estrutura e cardinalidade equivalentes ao validador; JSONB não é repositório de histórico ou credenciais. Exportação só por pedido explícito da conta.
+- personal_plan_entries: plan_id, owner_id, metric_id local do modelo, series_id estável por semântica, revision, on_day, value numérico, updated_at. Registro zero é válido; ausência de linha é ausência de observação. Frequência semanal precisa de regra explícita (data inicial da semana, fuso, período) e não inventa valores diários. Chave única por série e período para check-in; eventos de quantidade devem ter semântica separada e chave de operação própria. Não contar dois registros nativos e importados do mesmo indicador.
+- personal_plan_series: plano, proprietário, id da métrica, revisão de início, unidade e limites congelados, identidade da série. Mudança de escala/unidade/significado cria nova série; mudança de nome/meta preserva série. Remoção arquiva, não apaga registros. Não aceitar IDs fornecidos como identidade de banco.
+- Vínculos a hábitos: desenhar após conferir IDs, tipo, privacidade e escopo do hábito; validar dono em cada operação. Não copiar entradas nem publicar vínculo na casa. Se hábito some ou muda de escopo, vínculo suspenso; não ampliar autorização.
+
+Nomes e estrutura são candidatos, não migração pronta. Considerar tamanho, paginação, índices por proprietário/plano/data, quotas e retenção. Aplicar limites comerciais no servidor sem decisão de cobrança implícita. Não confundir draft de interface (só memória) com estado persistido draft.
+
+## Contrato de operações
+1. Criar plano de modelo validado: client_operation_id UUID, documento sem identidade de conta; servidor deriva owner, gera ID, cria revisão 1 e séries em uma transação. Retentativa da mesma operação, mesmo conteúdo e mesma conta devolve resultado original; outro conteúdo com mesmo ID retorna conflito. Nenhum efeito colateral duplicado.
+2. Editar: plan_id e expected_revision da conta, novo documento e data efetiva confirmada; comparação por IDs locais. Transação com bloqueio/compare-and-swap; conflito de revisão retorna conflito, nunca sobrescreve offline silenciosamente. Mudanças prospectivas não reescrevem históricos. Não executar revisão antiga fora de ordem.
+3. Registrar check-in parcial: validar pertencimento e revisão/série da data, unidade, valor finito e escala; inserir/alterar explicitamente, desfazer com operação separada. Zero não é exclusão. Rejeitar dias fora do plano quando apropriado; dias passados mantêm semântica efetiva daquele dia. Atividade condicionada não é liberada pelo importador.
+4. Pausar/retomar/arquivar: prospectivo, sem criar atrasados automáticos. Exclusão definitiva explícita e autorizada remove dependências e dados privados. Sem escrita em produção nesta etapa.
+5. Fila existente (src/dados/fila.ts): usar chamarFuncao, cid/identidade de operação compatível com o mecanismo real após inspeção; argumentos não logados; validar troca de conta, sessão e casa, retentativa após timeout, conflito e rollback. Não usar casa como autorização de dado pessoal.
+6. Leitura: não encaixar cegamente nas partes de casa. Avaliar novo escopo de conta, paginação do histórico, invalidação por conta, cache isolado, limpeza ao sair. Se usar PARTES/TABELA_PARTES/RPC_TABELAS, demonstrar que a troca de casa não altera visibilidade e que contadores não divulgam atividade de saúde. Realtime privado por proprietário ou releitura explícita; verificar que não existe broadcast à casa.
+7. Exportação e exclusão: revisar src/dados/regras/exportar.ts, src/dados/conta.ts e Edge Function account; incluir planos da própria conta, nunca da outra. Histórico exportado em formato separado do modelo importável. Consentimento explícito, não enviar conteúdo a IA ou analytics. Clipboard só por ação explícita (aviso sobre sensibilidade).
+
+## Segurança do banco
+RLS habilitada em toda tabela exposta. Grants mínimos: negar anon e acesso direto que contorne operações, preferir SECURITY INVOKER com políticas por owner; se precisar de função privilegiada, revisar privilégios, schema privado, search_path fixo, auth.uid() explícito, revoke execute de PUBLIC/anon, autorização no mesmo transaction boundary. Não aceitar owner_id do cliente nem household_id como autorização. UPDATE USING + WITH CHECK, SELECT necessário quando aplicável. FK composta impede vínculo de filho com outro proprietário. Sem uso de user_metadata para autorização. Analisar account deletion, grants, advisors e rotas de RPC no ambiente local antes da revisão. 
+
+## Testes bloqueadores
+- A e B na mesma casa, A e C em casas diferentes, usuário sem casa, anônimo: leitura/escrita/exportação/realtime de terceiros negadas; ID e header de casa forjados não ampliam acesso; subentidades não cruzam proprietários.
+- Criação e edição idempotentes, concorrência entre dois dispositivos, timeout depois de commit, payload inválido com rollback integral, revogação, data/versão antiga, mudança de série, remoção com histórico, valor zero e ausência.
+- Limite de bytes e contagens, UUIDs, chaves extras, JSON malformado, referência inexistente, valores inválidos, número não finito, tentativas de contornar o validador pelo endpoint.
+- Testar fila/cache/troca de conta e de casa, logout, reentrada, exportação e exclusão definitiva. Sem informações em push, logs, rankings, Sentry, métricas operacionais ou captura de sessão. Revisar requisitos LGPD.
+- Testar integração com Hoje e Rotina só depois da persistência segura; registrar fontes nativas de hábitos sem duplicação. Sem alteração dos planos Free/Plus até decisão comercial.
+
+## Entrega
+Consultar npm run context/impact nos símbolos fila, leitura, dados, conta, exportação e nos catálogos. Conferir migrations atuais (base 24/11 e posteriores), gerar migration no checkout com CLI, pgTAP em banco local descartável, tipos gerados, docs/product/banco.md e índices; npm run banco:zerar, banco:testar, banco:tipos e verificar. Adicionar testes de contrato cliente/servidor com fixtures sintéticas. Revisão independente e aprovação da migração conforme AGENTS.md, sem aplicar em produção. Só conectar UI ao armazenamento após CI de banco e app. Este desenho não equivale a aprovação da migração.
