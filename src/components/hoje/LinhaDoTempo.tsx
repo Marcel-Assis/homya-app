@@ -100,7 +100,7 @@ export function CapaProxima({
 const rotuloDoBloco = (b: NaLinha) => (b.papel === 'turno' ? `${horaCurta(b.s)} às ${horaCurta(b.e)}` : b.dur ? `${horaCurta(b.s)} · ${duracaoTexto(b.dur)}` : horaCurta(b.s));
 
 /* Marcação direta só de atividades 'done'; RPC privada e retentativa idempotente. */
-function AcaoPlanoNaLinha({owner,p}:{owner:string;p:PlanoNaLinha}) {
+export function AcaoPlanoNaLinha({owner,p}:{owner:string;p:PlanoNaLinha}) {
   const [ocupado,setOcupado]=useState(false);
   const [pendente,setPendente]=useState<OperacaoPlano|null>(null);
   const [erro,setErro]=useState('');
@@ -214,7 +214,7 @@ export function LinhaDoTempoDoHoje({
         if (x.k === 'plano') {
           return <View key={'plano-'+x.p.id} className="flex-row gap-3">
             {fio(ponto)}
-            <View className="mb-4 flex-1 gap-1"><Pressable accessibilityRole="button" accessibilityLabel={x.p.titulo+', plano pessoal. Abrir acompanhamento'} onPress={()=>aoPlano?.(x.p)} className="min-h-toque active:opacity-70">
+            <View className="mb-4 flex-1 gap-1"><Pressable accessibilityRole="button" accessibilityLabel={x.p.titulo+', plano pessoal. Abrir atividade'} onPress={()=>aoPlano?.(x.p)} className="min-h-toque active:opacity-70">
               <Texto estilo="detalhe" tom="suave">{horaCurta(x.s)} · Plano pessoal{x.p.feito?' · Feito':x.p.opcional?' · Opcional':''}</Texto>
               <Texto className={cn('mt-1',x.p.feito&&'line-through')}>{x.p.titulo}</Texto>
             </Pressable>
