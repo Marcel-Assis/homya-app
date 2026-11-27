@@ -58,8 +58,9 @@ export async function lerDiaPlano(owner: string, plano: PlanoSalvo, ultima: Revi
   ]);
   if(s.error||e.error||a.error) throw mensagem();
   await verificarConta(owner);
-  const ids=[...new Set(vinculos.filter(v=>v.starts_on<=dia&&(v.ends_before===null||dia<v.ends_before)).map(v=>v.series_id))];
+  const ids=[...new Set(vinculos.filter(v=>v.starts_on<=dia&&(v.ends_before===null||dia<v.ends_before)&&s.data?.some(x=>x.id===v.series_id)).map(v=>v.series_id))];
   const vinculados=await lerValoresVinculados(owner,plano.id,ids,dia,dia);
+  if(vinculados.length!==ids.length){throw mensagem();}
   return {revisao,dia,series:s.data??[],registros:e.data??[],atividades:a.data??[],vinculados,vinculos};
 }
 export async function lerSeriesPlano(owner:string, plano:string): Promise<SeriePlano[]> {

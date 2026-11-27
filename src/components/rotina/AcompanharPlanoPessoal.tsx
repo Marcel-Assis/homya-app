@@ -5,6 +5,7 @@ import { Platform, Pressable, Share, View } from 'react-native';
 import { Botao, Campo, Fichas, Texto } from '@/components/ui';
 import { PrecoNoTempo } from '@/components/ui/Graficos';
 import { supabase } from '@/dados/supabase';
+import { useDados } from '@/dados/dados';
 import { exportarPlanosPessoais, lerUltimaRevisao, lerDiaPlano, lerSeriesPlano, lerCalendarioPlano, lerFavoritosPlano, operacaoFavoritos, lerFontesVinculo, lerVinculosPlano, operacaoVinculo, observacoesDiaPlano, historicoPlano, primeiroRegistroPlano, operacaoPlano, enviarOperacaoPlano, type PlanoSalvo, type RevisaoPlano, type DiaSalvo, type SeriePlano, type OperacaoPlano, type OperacaoFavoritos, type OperacaoVinculo, type FonteVinculo } from '@/dados/planosPessoais';
 import { diaDoPlano, periodoDoIndicador, preverDiaPlano, resumoDoIndicador, valorDeMetrica, deslocarDiaPlano, opcoesRapidasPlano, compararPrimeiroRegistro, resumirDiaPlano, compararPeriodosPlano, ordenarCheckInPlano, fonteCompativelPlano, type PlanoPessoalV1 } from '@/dados/regras/planosPessoais';
 import type { Json } from '@/dados/banco.tipos';
@@ -79,6 +80,7 @@ function Historico({owner,plano,dia}:{owner:string;plano:string;dia:string}) {
 export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualizar}:{
   owner:string;plano:PlanoSalvo;aoEditar:(r:RevisaoPlano)=>void;aoVoltar:()=>void;aoAtualizar:()=>void;
 }) {
+  const {casaId}=useDados();
   const [ultima,setUltima]=useState<RevisaoPlano|null>(null);
   const [dia,setDia]=useState<DiaSalvo|null>(null);
   const [secao,setSecao]=useState('dia');
@@ -102,9 +104,9 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
   const vivo=useRef(true);
   const trava=useRef(false);
   useEffect(()=>{vivo.current=true;return()=>{vivo.current=false;};},[]);
-  useEffect(()=>{let atual=true;setCarregandoDia(true);lerUltimaRevisao(owner,plano).then(async u=>{const d=await lerDiaPlano(owner,plano,u,diaEscolhido??undefined);if(atual){setUltima(u);setDia(d);setErro('');setCarregandoDia(false);}}).catch(()=>{if(atual){setDia(null);setErro('Não foi possível carregar o plano.');setCarregandoDia(false);}});return()=>{atual=false;};},[owner,plano,contador,diaEscolhido]);
+  useEffect(()=>{let atual=true;setCarregandoDia(true);lerUltimaRevisao(owner,plano).then(async u=>{const d=await lerDiaPlano(owner,plano,u,diaEscolhido??undefined);if(atual){setUltima(u);setDia(d);setErro('');setCarregandoDia(false);}}).catch(()=>{if(atual){setDia(null);setErro('Não foi possível carregar o plano.');setCarregandoDia(false);}});return()=>{atual=false;};},[owner,plano,contador,diaEscolhido,casaId]);
   useEffect(()=>{let atual=true;setPreferencias(null);setErroFavoritos('');lerFavoritosPlano(owner,plano.id).then(r=>{if(atual){setPreferencias(r);}}).catch(()=>{if(atual){setErroFavoritos('Não foi possível carregar os favoritos.');}});return()=>{atual=false;};},[owner,plano.id,carregarFavoritos]);
-  useEffect(()=>{let atual=true;if(secao!=='indicadores'){return;}setFontes([]);setErroFontes(false);lerFontesVinculo(owner).then(xs=>{if(atual){setFontes(xs);}}).catch(()=>{if(atual){setErroFontes(true);}});return()=>{atual=false;};},[owner,secao,contador]);
+  useEffect(()=>{let atual=true;if(secao!=='indicadores'){return;}setFontes([]);setErroFontes(false);lerFontesVinculo(owner).then(xs=>{if(atual){setFontes(xs);}}).catch(()=>{if(atual){setErroFontes(true);}});return()=>{atual=false;};},[owner,secao,contador,casaId]);
   const executar=async(op:OperacaoPlano|OperacaoFavoritos|OperacaoVinculo)=>{
     if(trava.current){return;}trava.current=true;setOcupado(true);setErro('');
     try{
@@ -161,8 +163,9 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
 
       </>:<Texto tom="suave">Não há atividades previstas para hoje.</Texto>}
     </View>:null}
-    {secao==='hist'&&hojePlano?<><Calendario owner={owner} plano={plano.id} hoje={hojePlano} selecionado={dia?.dia??hojePlano} ocupado={ocupado||!!tentativa} aoDia={d=>{if(d!==dia?.dia){setCarregandoDia(true);setDiaEscolhido(d);}setSecao('dia');}}/><Historico key={owner+':'+plano.id+':'+(dia?.dia??hojePlano)} owner={owner} plano={plano.id} dia={dia?.dia??hojePlano}/></>:null}
+    {secao==='hist'&&hojePlano?<><Calendario owner={owner} plano={plano.id} hoje={hojePlano} selecionado={dia?.dia??hojePlano} ocupado={ocupado||!!tentativa} aoDia={d=>{if(d!==dia?.dia){setCarregandoDia(true);setDiaEscolhido(d);}setSecao('dia');}}/><Historico key={owner+':'+plano.id+':'+casaId+':'+(dia?.dia??hojePlano)} owner={owner} plano={plano.id} dia={dia?.dia??hojePlano}/></>:null}
     {secao==='ajustes'?<View className="gap-3">
+      {dia?.vinculos.filter(v=>v.ends_before===null).map(v=><View key={v.id} className="gap-2 rounded-2xl border border-border p-3"><Texto estilo="botao">{p?.metrics.find(m=>m.id===dia.series.find(s=>s.id===v.series_id)?.metric_id)?.name??'Indicador de revisão anterior'}</Texto><Texto estilo="detalhe" tom="suave">Vínculo {v.source_kind} · desde {v.starts_on}. Encerrar não remove registros anteriores.</Texto><Botao titulo="Desvincular a partir de amanhã" tipo="contorno" pequeno disabled={ocupado||carregandoDia||!!tentativa} onPress={()=>void executar(operacaoVinculo(owner,plano.id,v.series_id,null,ultima.revision,v.id,v.timezone))}/></View>)}
       <Botao titulo="Exportar histórico privado" tipo="contorno" enviando={exportando} disabled={ocupado||!!tentativa} onPress={()=>void baixar()}/><Texto estilo="detalhe" tom="suave">O arquivo contém dados pessoais. Guarde-o em local seguro. Valores vinculados permanecem nos hábitos originais.</Texto>
       {plano.status!=='archived'?<Botao titulo={plano.status==='paused'?'Retomar':'Pausar'} tipo="contorno" disabled={ocupado||!!tentativa} onPress={()=>agir('status',plano.current_revision,{from:plano.status,to:plano.status==='paused'?'active':'paused'})}/>:null}
       {plano.status!=='archived'?<Botao titulo="Arquivar" tipo="contorno" disabled={ocupado||!!tentativa} onPress={()=>agir('status',plano.current_revision,{from:plano.status,to:'archived'})}/>:<Botao titulo="Reativar" tipo="contorno" disabled={ocupado||!!tentativa} onPress={()=>agir('status',plano.current_revision,{from:'archived',to:'active'})}/>}
