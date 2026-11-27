@@ -86,12 +86,7 @@ select '10000000-0000-4000-b005-000000000001','00000000-0000-4000-b005-000000000
 set local role service_role;
 select is((select reminder_kind from public.personal_plan_claim_reminders()),'activity','usa horário da exceção');
 select is((select count(*)::int from public.personal_plan_claim_reminders()),0,'não duplica claim');
-select ok((select count(*)=1 and bool_and(kind ~ '^pp:[0-9a-f]{64}'10000000-0000-4000-b005-000000000001';
-select is((select count(*)::int from personal_plan_day_overrides),0,'exclusão em cascata');
-select is((select count(*)::int from personal_plan_reminder_settings),0,'cascata de preferências de lembretes');
-select * from finish();
-rollback;
-) from push_log where user_id='00000000-0000-4000-b005-000000000001'),'log contém hash, não dados privados');
+select ok((select count(*)=1 and bool_and(kind ~ '^pp:[0-9a-f]{64}$') from push_log where user_id='00000000-0000-4000-b005-000000000001'),'log contém hash, não dados privados');
 reset role;
 delete from push_log where user_id='00000000-0000-4000-b005-000000000001';
 insert into personal_plan_activity_entries(plan_id,owner_id,revision,activity_id,on_day) select '10000000-0000-4000-b005-000000000001','00000000-0000-4000-b005-000000000001',1,'a',dia from relogio_plano;
