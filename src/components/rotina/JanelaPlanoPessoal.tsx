@@ -8,6 +8,7 @@ import { ErroPlano, LIMITE_PLANO_BYTES, lerPlanoPessoal, validarRascunhoPlano, p
 import { novoIdLocal } from '@/dados/regras/rotina';
 import { novoId } from '@/dados/fila';
 import { useSessao } from '@/dados/sessao';
+import { useTela } from '@/dados/telas';
 import { listarPlanosPessoais, operacaoPlano, enviarOperacaoPlano, type PlanoSalvo, type RevisaoPlano, type OperacaoPlano } from '@/dados/planosPessoais';
 import type { Json } from '@/dados/banco.tipos';
 import { AcompanharPlanoPessoal } from './AcompanharPlanoPessoal';
@@ -114,7 +115,7 @@ function CamposMetrica({ m, editar }: { m: Metrica; editar: (p: Partial<Metrica>
     <Opcoes rotulo="Frequência" valor={m.frequency} opcoes={[['daily','Diária'],['weekly','Semanal']]} aoMudar={frequency => editar({ frequency })} />
   </>;
 }
-function EditorRascunho({ inicial, owner, alvo, aoSalvar }: { inicial: Plano; owner: string; alvo?: PlanoSalvo; aoSalvar: () => void }) {
+function EditorRascunho({ inicial, owner, alvo, aoSalvar }: { inicial: Plano; owner: string; alvo?: PlanoSalvo; aoSalvar: (id:string) => void }) {
   const [idBanco] = useState(() => alvo?.id ?? novoId());
   const [ocupado, setOcupado] = useState(false);
   const [pendente, setPendente] = useState<OperacaoPlano|null>(null);
@@ -145,7 +146,7 @@ function EditorRascunho({ inicial, owner, alvo, aoSalvar }: { inicial: Plano; ow
       if (r.estado==='incerta') {setPendente(op);setErro(r.mensagem);return;}
       setPendente(null);
       if (r.estado==='recusada') {setErro(r.mensagem);return;}
-      aoSalvar();
+      aoSalvar(idBanco);
     } catch(e) { if(vivo.current)tratar(e); }
     finally { trava.current=false; if(vivo.current)setOcupado(false); }
   };
@@ -217,6 +218,8 @@ function EditorRascunho({ inicial, owner, alvo, aoSalvar }: { inicial: Plano; ow
 }
 function Entrada({owner,planoInicial}: {owner:string;planoInicial?:string}) {
   const [json,setJson]=useState('');
+  const tela=useTela('hoje');
+  const [novoSalvo,setNovoSalvo]=useState<string|null>(null);
   const [planos,setPlanos]=useState<PlanoSalvo[]>([]);
   const [plano,setPlano]=useState<Plano|null>(null);
   const [alvo,setAlvo]=useState<PlanoSalvo|null>(null);
@@ -241,13 +244,16 @@ function Entrada({owner,planoInicial}: {owner:string;planoInicial?:string}) {
   };
   useEffect(()=>{let vivo=true;listarPlanosPessoais(owner).then(xs=>{if(vivo){setPlanos(xs);if(versao===0&&planoInicial){setAberto(xs.find(p=>p.id===planoInicial)??null);}setErro(null);setCarregando(false);}}).catch(()=>{if(vivo){setErro('Não foi possível carregar os planos. Confira a conexão.');setCarregando(false);}});return()=>{vivo=false;};},[owner,versao,planoInicial]);
   const voltar=()=>{setPlano(null);setAlvo(null);setAberto(null);setCarregando(true);setVersao(n=>n+1);};
-  if(plano)return <EditorRascunho inicial={plano} owner={owner} alvo={alvo??undefined} aoSalvar={voltar}/>;
+  if(plano)return <EditorRascunho inicial={plano} owner={owner} alvo={alvo??undefined} aoSalvar={id=>{if(!alvo){setNovoSalvo(id);}else{setNovoSalvo(null);}voltar();}}/>;
   if(aberto)return <AcompanharPlanoPessoal owner={owner} plano={aberto} aoEditar={(r:RevisaoPlano)=>{setAlvo(aberto);setPlano(r.plano);}} aoVoltar={voltar} aoAtualizar={voltar}/>;
   return <View className="gap-4">
     <Texto estilo="titulo">Meus planos pessoais</Texto>
     <Texto estilo="detalhe" tom="suave">Seus planos são privados, independentes da casa. Requer internet para ler ou salvar.</Texto>
     {carregando?<Texto tom="suave">Carregando…</Texto>:planos.length?planos.map(p=><Botao key={p.id} titulo={p.nome+' · '+(p.status==='active'?'Ativo':p.status==='paused'?'Pausado':p.status==='archived'?'Arquivado':'Rascunho')} tipo="contorno" onPress={()=>setAberto(p)}/>):<Texto tom="suave">Nenhum plano carregado.</Texto>}
     {erro?<Texto tom="atrasado">{erro}</Texto>:null}
+    {novoSalvo?<View className="gap-2 rounded-2xl border border-border bg-card p-3"><Texto estilo="titulo">Plano importado</Texto><Texto>Escolha se quer ver suas atividades no Hoje. Esta opção vale para seus planos pessoais e pode ser desligada depois.</Texto><Botao titulo="Acompanhar meu plano" onPress={()=>{const p=planos.find(x=>x.id===novoSalvo);if(p){setNovoSalvo(null);setAberto(p);}}} disabled={carregando||!planos.some(x=>x.id===novoSalvo)}/></View>:null}
+    <Grupo><LinhaChave titulo="Exibir atividades dos planos no Hoje" ligado={tela.ligado('planosprivados',false)} aoMudar={v=>tela.trocar('planosprivados',v,false)}/></Grupo>
+    <Texto estilo="detalhe" tom="suave">Só você vê essas atividades. A opção não muda os registros nem compartilha dados com a casa.</Texto>
     <Botao titulo="Atualizar lista" tipo="texto" onPress={()=>{setCarregando(true);setVersao(n=>n+1);}}/>
     {Platform.OS==='web'?<Botao titulo="Selecionar arquivo JSON" tipo="contorno" onPress={escolherArquivo}/>:null}
     <Botao titulo="Colar modelo da área de transferência" tipo="contorno" onPress={()=>void colar()}/>

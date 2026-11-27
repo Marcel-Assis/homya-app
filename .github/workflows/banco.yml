@@ -1,15 +1,9 @@
-# Banco descartável: sobe um Postgres do Supabase vazio a partir de supabase/migrations, roda os testes pgTAP
-# (estrutura, RLS entre casas, funções) e confere que src/dados/banco.tipos.ts bate com o banco. Nada toca a produção.
-# Roda só quando o PR mexe no banco (migração, teste, função, tipos), como o Testes: ao sair do rascunho e a cada envio depois.
+# Banco descartável. O check obrigatório "banco" sempre é emitido no PR.
+# Só sobe o Supabase local quando há impacto de banco e o PR está pronto, ou em execução manual.
 name: Banco
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
-    paths:
-      - 'supabase/**'
-      - 'scripts/banco/**'
-      - 'src/dados/banco.tipos.ts'
-      - '.github/workflows/banco.yml'
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   workflow_dispatch:
 concurrency:
   group: banco-${{ github.event.pull_request.number || github.ref }}
@@ -18,21 +12,53 @@ permissions:
   contents: read
 jobs:
   banco:
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verifica impacto no banco
+        id: impacto
+        env:
+          EVENTO: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          RASCUNHO: ${{ github.event.pull_request.draft }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          necessario=false
+          if [[ "$EVENTO" == workflow_dispatch ]]; then
+            necessario=true
+          else
+            git diff --name-only --no-renames "$BASE...$HEAD" > /tmp/impacto-banco.txt
+            if grep -Eq '^(supabase/|scripts/banco/|src/dados/banco\.tipos\.ts$|\.github/workflows/banco\.yml$)' /tmp/impacto-banco.txt; then
+              if [[ "$RASCUNHO" == true ]]; then
+                echo "Banco afetado; validação integral obrigatória ao marcar PR como pronto." >> "$GITHUB_STEP_SUMMARY"
+              else
+                necessario=true
+              fi
+            else
+              echo "Sem alteração de banco: testes descartáveis não aplicáveis neste SHA." >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+          echo "necessario=$necessario" >> "$GITHUB_OUTPUT"
       - uses: supabase/setup-cli@v1
+        if: steps.impacto.outputs.necessario == 'true'
         with:
           version: 2.58.5
       - name: Sobe o banco local e aplica as migrações (linha de base + novas)
+        if: steps.impacto.outputs.necessario == 'true'
         run: supabase db start
       - name: Testes do banco (pgTAP)
+        if: steps.impacto.outputs.necessario == 'true'
         run: supabase test db
       - name: Tipos do app batem com o banco
+        if: steps.impacto.outputs.necessario == 'true'
         run: node scripts/banco/tipos.js
         env:
           SUPABASE_CLI: supabase
       - name: Ferramentas do banco (montar a linha de base, comparar fotos)
+        if: steps.impacto.outputs.necessario == 'true'
         run: python3 -m unittest discover -s scripts/banco -p 'teste_*.py' -v

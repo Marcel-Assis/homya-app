@@ -82,14 +82,14 @@ function resolver(consulta) {
   /* texto exato da tela (UI-TEXT) e trecho literal no código (mensagem de erro, chave em string): vêm antes do catálogo,
      porque uma frase que casa por palavras com um catálogo não pode esconder a linha exata */
   const nq = n.replace(/^["'“]+|["'”]+$/g, '').trim();
-  if (nq.length >= 6 && !achados.some(a => a.pontos >= 100)) {
+  if (nq.length >= 6 && (!achados.some(a => a.pontos >= 100) || /\s/.test(nq))) {
     for (const [p, ts] of Object.entries(b.ix.textos || {}))
       for (const [ln, t] of ts) {
         const nt = B.normal(t);
         if (nt === nq) ac('texto-da-tela', { id: `${p}:${ln}`, arquivo: p, de: ln, ate: ln, texto: t }, 95, 'texto exato da tela');
-        else if (nq.length >= 10 && nt.includes(nq)) ac('texto-da-tela', { id: `${p}:${ln}`, arquivo: p, de: ln, ate: ln, texto: t }, 88, 'parte do texto da tela');
+        else if (!achados.some(a => a.pontos >= 100) && nq.length >= 10 && nt.includes(nq)) ac('texto-da-tela', { id: `${p}:${ln}`, arquivo: p, de: ln, ate: ln, texto: t }, 88, 'parte do texto da tela');
       }
-    if (nq.length >= 10 && /\s/.test(nq))
+    if (nq.length >= 10 && /\s/.test(nq) && !achados.some(a => a.pontos >= 100))
       for (const c of citacoesNoCodigo(nq, 12, true))
         if (!achados.some(a => a.item.id === c)) {
           const [arq, ln] = c.split(':');

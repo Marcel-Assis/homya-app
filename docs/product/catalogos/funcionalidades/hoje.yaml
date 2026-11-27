@@ -25,7 +25,7 @@ funcionalidades:
     estado: implementada
   - id: hoje.resumo
     nome: Resumo do Hoje
-    descricao: Um cartão por seção com o que espera a pessoa ali hoje; Personalizar escolhe quais, a ordem e se fica no alto ou no fim. Planos pessoais ativos têm atalho privado para acompanhamento. Exibição das atividades com horário na linha do tempo é opt-in e não altera as contagens.
+    descricao: Um cartão por seção com o que espera a pessoa ali hoje; Personalizar escolhe quais, a ordem e se fica no alto ou no fim. Planos pessoais ativos têm atalho privado para acompanhamento. Após importação, a pessoa pode ativar a linha do tempo no próprio módulo; quando ligada, o Resumo mostra marcações e registros diários e atividades marcáveis aceitam registro direto, sem alterar contagens gerais.
     simbolos: [src/components/hoje/Resumo.tsx#ResumoDoHoje, src/components/hoje/Resumo.tsx#EscolherResumo, src/dados/regras/resumo-hoje.ts#cartoesDoResumo]
     regras_estado: nao-verificado
     estado: implementada
@@ -119,7 +119,7 @@ funcionalidades:
     modulo: rotina
     nome: Validar modelo de plano pessoal
     aliases: [importação de planos, modelo JSON, indicadores personalizáveis]
-    descricao: Valida o modelo v1, permite criar e editar planos privados, consultar a revisão efetiva, marcar atividades e registrar indicadores por RPC confirmada.
+    descricao: Valida o modelo v1, permite criar e editar planos privados, consultar a revisão efetiva, marcar atividades e registrar indicadores por RPC confirmada; oferece check-in separado com filtros e configuração de exibição no Hoje.
     arquivos: [src/dados/regras/planosPessoais.ts, src/dados/planosPessoais.ts, src/components/rotina/AcompanharPlanoPessoal.tsx, src/dados/fila.ts]
     simbolos: [src/dados/regras/planosPessoais.ts#lerPlanoPessoal, src/dados/regras/planosPessoais.ts#valorDeMetrica, src/dados/regras/planosPessoais.ts#validarRascunhoPlano, src/dados/regras/planosPessoais.ts#preverEdicaoPlano, src/dados/regras/planosPessoais.ts#preverDiaPlano, src/components/rotina/JanelaPlanoPessoal.tsx#JanelaPlanoPessoal, src/components/rotina/AcompanharPlanoPessoal.tsx#AcompanharPlanoPessoal, src/dados/planosPessoais.ts#listarPlanosPessoais, src/dados/planosPessoais.ts#lerDiaPlano, src/dados/planosPessoais.ts#historicoPlano, src/dados/planosPessoais.ts#lerLinhaPlanos, src/dados/planosPessoais.ts#primeiroRegistroPlano, src/dados/regras/planosPessoais.ts#opcoesRapidasPlano, src/dados/regras/planosPessoais.ts#compararPrimeiroRegistro, src/dados/fila.ts#chamarFuncaoPrivada]
     regras_estado: nao-verificado

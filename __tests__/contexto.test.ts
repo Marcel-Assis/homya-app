@@ -207,6 +207,7 @@ describe('reconhecimento cego (textos sorteados, não escolhidos à mão; sement
     const falhas = amostra(unicos, 20, 2411).filter(([p, ln, t]) => !achaALinha(t, p, ln));
     expect(falhas).toEqual([]);
   });
+  test('alias exato não oculta a linha da interface Minhas listas', () => { expect(achaALinha('Minhas listas', 'src/app/(abas)/eu/listas.tsx', 22)).toBe(true); });
 
   test('10 mensagens de erro sorteadas (setErro no código): a linha exata aparece', () => {
     const msgs: [string, number, string][] = [];
