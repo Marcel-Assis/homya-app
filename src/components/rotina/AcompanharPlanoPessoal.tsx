@@ -1,10 +1,12 @@
 /* Acompanhamento privado de uma revisão efetiva; sem pontos, atrasados,
    diagnóstico ou comparação automática entre escalas diferentes. */
 import { useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
-import { Botao, Campo, Fichas, Grupo, LinhaChave, Texto } from '@/components/ui';
-import { lerUltimaRevisao, lerDiaPlano, lerSeriesPlano, historicoPlano, operacaoPlano, enviarOperacaoPlano, type PlanoSalvo, type RevisaoPlano, type DiaSalvo, type SeriePlano, type OperacaoPlano } from '@/dados/planosPessoais';
-import { diaDoPlano, periodoDoIndicador, preverDiaPlano, resumoDoIndicador, valorDeMetrica, type PlanoPessoalV1 } from '@/dados/regras/planosPessoais';
+import { Platform, Share, View } from 'react-native';
+import { Botao, Campo, Fichas, Texto } from '@/components/ui';
+import { PrecoNoTempo } from '@/components/ui/Graficos';
+import { supabase } from '@/dados/supabase';
+import { exportarPlanosPessoais, lerUltimaRevisao, lerDiaPlano, lerSeriesPlano, historicoPlano, operacaoPlano, enviarOperacaoPlano, type PlanoSalvo, type RevisaoPlano, type DiaSalvo, type SeriePlano, type OperacaoPlano } from '@/dados/planosPessoais';
+import { diaDoPlano, periodoDoIndicador, preverDiaPlano, resumoDoIndicador, valorDeMetrica, deslocarDiaPlano, type PlanoPessoalV1 } from '@/dados/regras/planosPessoais';
 import type { Json } from '@/dados/banco.tipos';
 
 function Valor({metrica,serie,valor,ocupado,aoSalvar,aoLimpar}:{
@@ -40,6 +42,7 @@ function Historico({owner,plano,dia}:{owner:string;plano:string;dia:string}) {
     <Fichas rotulo="Série" valor={serie} opcoes={series.map(x=>[x.id,x.metric_id+' · '+x.unit+' · v'+x.introduced_revision])} aoTocar={x=>{setSerie(x);setEntradas([]);setEstado('Carregando…');}}/>
     <Fichas rotulo="Período" valor={dias} opcoes={[[7,'7 dias'],[14,'14 dias'],[30,'30 dias'],[90,'90 dias']]} aoTocar={n=>{setDias(n);setEntradas([]);setEstado('Carregando…');}}/>
     {estado?<Texto tom="suave">{estado}</Texto>:<><Texto estilo="titulo">{r.n} observações</Texto><Texto>Último: {r.ultimo??'—'} {s?.unit??''}</Texto><Texto>Média: {r.media===null?'—':r.media.toLocaleString('pt-BR',{maximumFractionDigits:2})}</Texto><Texto>Mínimo: {r.minimo??'—'} · Máximo: {r.maximo??'—'}</Texto>
+    {entradas.length?<PrecoNoTempo key={serie+'-'+dias} pontos={entradas.map(x=>({dia:x.period_start,v:x.value,rotulo:x.period_start+' · '+x.value+' '+(s?.unit??'')}))} fmt={v=>v.toLocaleString('pt-BR',{maximumFractionDigits:2})} rotulo="Evolução das observações registradas" neutro dica="Toque num ponto para ver o registro. A linha liga apenas observações existentes."/>:null}
     {entradas.slice().reverse().map(x=><Texto key={x.period_start} estilo="detalhe">{x.period_start} · {x.value} {s?.unit??''}</Texto>)}</>}
   </View>;
 }
@@ -53,11 +56,13 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
   const [ocupado,setOcupado]=useState(false);
   const [tentativa,setTentativa]=useState<OperacaoPlano|null>(null);
   const [contador,setContador]=useState(0);
+  const [diaEscolhido,setDiaEscolhido]=useState<string|null>(null);
+  const [exportando,setExportando]=useState(false);
   const [confirmarExcluir,setConfirmarExcluir]=useState(false);
   const vivo=useRef(true);
   const trava=useRef(false);
   useEffect(()=>{vivo.current=true;return()=>{vivo.current=false;};},[]);
-  useEffect(()=>{let atual=true;lerUltimaRevisao(owner,plano).then(async u=>{const d=await lerDiaPlano(owner,plano,u);if(atual){setUltima(u);setDia(d);setErro('');}}).catch(()=>{if(atual)setErro('Não foi possível carregar o plano.');});return()=>{atual=false;};},[owner,plano,contador]);
+  useEffect(()=>{let atual=true;lerUltimaRevisao(owner,plano).then(async u=>{const d=await lerDiaPlano(owner,plano,u,diaEscolhido??undefined);if(atual){setUltima(u);setDia(d);setErro('');}}).catch(()=>{if(atual)setErro('Não foi possível carregar o plano.');});return()=>{atual=false;};},[owner,plano,contador,diaEscolhido]);
   const executar=async(op:OperacaoPlano)=>{
     if(trava.current)return;trava.current=true;setOcupado(true);setErro('');
     try{
@@ -70,6 +75,13 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
     }finally{trava.current=false;if(vivo.current)setOcupado(false);}
   };
   const agir=(acao:string,revisao:number,payload:Json)=>{if(!tentativa&&!ocupado)void executar(operacaoPlano(owner,plano.id,acao,revisao,payload));};
+  const baixar=async()=>{setExportando(true);setErro('');try{
+    const arquivo=await exportarPlanosPessoais(owner,plano.id);
+    const sessao=await supabase.auth.getSession();if(!vivo.current||sessao.data.session?.user.id!==owner)return;
+    const texto=JSON.stringify(arquivo,null,2),nome='homya-plano-historico.json';
+    if(Platform.OS==='web'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto],{type:'application/json'}));a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}
+    else await Share.share({title:nome,message:texto});
+  }catch{if(vivo.current)setErro('Não foi possível exportar o histórico completo.');}finally{if(vivo.current)setExportando(false);}};
   const p=dia?.revisao?.plano,rev=dia?.revisao?.revision;
   const prev=p&&dia?preverDiaPlano(p,dia.dia):null;
   const bloqueado=ocupado||!!tentativa||plano.status!=='active';
@@ -80,6 +92,7 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
     {ultima?<><Botao titulo="Editar plano" tipo="contorno" disabled={ocupado||!!tentativa||plano.status==='archived'} onPress={()=>aoEditar(ultima)}/>
     <Fichas rotulo="Acompanhamento" valor={secao} opcoes={[[ 'dia','Hoje'],['hist','Evolução'],['ajustes','Gerenciar']]} aoTocar={setSecao}/>
     {secao==='dia'?<View className="gap-3">
+      {dia?<View className="gap-2"><Texto estilo="detalhe">Data dos registros: {dia.dia}</Texto><View className="flex-row flex-wrap gap-2"><Botao titulo="Dia anterior" pequeno tipo="contorno" disabled={bloqueado} onPress={()=>setDiaEscolhido(deslocarDiaPlano(dia.dia,-1))}/><Botao titulo="Hoje" pequeno tipo="contorno" disabled={bloqueado} onPress={()=>setDiaEscolhido(null)}/><Botao titulo="Próximo dia" pequeno tipo="contorno" disabled={bloqueado||dia.dia>=diaDoPlano(ultima.plano.timezone)} onPress={()=>setDiaEscolhido(deslocarDiaPlano(dia.dia,1))}/></View></View>:null}
       {dia?.revisao&&ultima.revision!==dia.revisao.revision?<Texto estilo="detalhe" tom="suave">A edição mais recente entra em vigor em {ultima.effective_on}.</Texto>:null}
       {prev?.estado==='previa'&&dia&&p&&rev!==undefined?<>
         <Texto estilo="titulo">Dia {prev.numeroDia} · {prev.tipo.name}</Texto>
@@ -97,6 +110,7 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
     </View>:null}
     {secao==='hist'?<Historico owner={owner} plano={plano.id} dia={dia?.dia??diaDoPlano(ultima.plano.timezone)}/>:null}
     {secao==='ajustes'?<View className="gap-3">
+      <Botao titulo="Exportar histórico privado" tipo="contorno" enviando={exportando} disabled={ocupado||!!tentativa} onPress={()=>void baixar()}/><Texto estilo="detalhe" tom="suave">O arquivo contém dados pessoais. Guarde-o em local seguro.</Texto>
       {plano.status!=='archived'?<Botao titulo={plano.status==='paused'?'Retomar':'Pausar'} tipo="contorno" disabled={ocupado||!!tentativa} onPress={()=>agir('status',plano.current_revision,{from:plano.status,to:plano.status==='paused'?'active':'paused'})}/>:null}
       {plano.status!=='archived'?<Botao titulo="Arquivar" tipo="contorno" disabled={ocupado||!!tentativa} onPress={()=>agir('status',plano.current_revision,{from:plano.status,to:'archived'})}/>:<Botao titulo="Reativar" tipo="contorno" disabled={ocupado||!!tentativa} onPress={()=>agir('status',plano.current_revision,{from:'archived',to:'active'})}/>}
       {confirmarExcluir?<><Texto tom="atencao">A exclusão remove o plano e todo o histórico, sem possibilidade de desfazer.</Texto><Botao titulo="Cancelar" tipo="contorno" onPress={()=>setConfirmarExcluir(false)}/><Botao titulo="Excluir definitivamente" tipo="perigo" disabled={ocupado||!!tentativa} onPress={()=>agir('delete',plano.current_revision,{confirm:true})}/></>:<Botao titulo="Excluir plano" tipo="perigo" disabled={ocupado||!!tentativa} onPress={()=>setConfirmarExcluir(true)}/>}

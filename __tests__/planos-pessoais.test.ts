@@ -1,4 +1,4 @@
-import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano } from '../src/dados/regras/planosPessoais';
+import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoDoIndicador, resumoDoIndicador } from '../src/dados/regras/planosPessoais';
 
 function exemplo() {
   return {
@@ -202,5 +202,18 @@ describe('prévia e edição de planos pessoais', () => {
     expect(() => validarRascunhoPlano(p)).toThrow(/inteiros/);
     p.metrics[0].kind = 'duration'; p.metrics[0].min = -1;
     expect(() => validarRascunhoPlano(p)).toThrow(/negativo/);
+  });
+});
+
+describe('acompanhamento dos indicadores', () => {
+  it('usa a data civil do fuso do plano e segunda-feira para semana',()=>{
+    expect(diaDoPlano('America/Sao_Paulo',new Date('2026-11-27T01:00:00Z'))).toBe('2026-11-26');
+    expect(periodoDoIndicador('2026-11-29','weekly')).toBe('2026-11-23');
+    expect(periodoDoIndicador('2026-11-29','daily')).toBe('2026-11-29');
+    expect(deslocarDiaPlano('2028-03-01',-1)).toBe('2028-02-29');
+  });
+  it('não transforma lacuna em zero, mas considera o zero registrado',()=>{
+    expect(resumoDoIndicador([])).toEqual({n:0,media:null,ultimo:null,minimo:null,maximo:null});
+    expect(resumoDoIndicador([{period_start:'2026-11-26',value:0},{period_start:'2026-11-24',value:10}])).toEqual({n:2,media:5,ultimo:0,minimo:0,maximo:10});
   });
 });

@@ -25,7 +25,7 @@ funcionalidades:
     estado: implementada
   - id: hoje.resumo
     nome: Resumo do Hoje
-    descricao: Um cartão por seção com o que espera a pessoa ali hoje; Personalizar escolhe quais, a ordem e se fica no alto ou no fim.
+    descricao: Um cartão por seção com o que espera a pessoa ali hoje; Personalizar escolhe quais, a ordem e se fica no alto ou no fim. Planos pessoais ativos têm atalho privado para acompanhamento.
     simbolos: [src/components/hoje/Resumo.tsx#ResumoDoHoje, src/components/hoje/Resumo.tsx#EscolherResumo, src/dados/regras/resumo-hoje.ts#cartoesDoResumo]
     regras_estado: nao-verificado
     estado: implementada
@@ -124,4 +124,4 @@ funcionalidades:
     simbolos: [src/dados/regras/planosPessoais.ts#lerPlanoPessoal, src/dados/regras/planosPessoais.ts#valorDeMetrica, src/dados/regras/planosPessoais.ts#validarRascunhoPlano, src/dados/regras/planosPessoais.ts#preverEdicaoPlano, src/dados/regras/planosPessoais.ts#preverDiaPlano, src/components/rotina/JanelaPlanoPessoal.tsx#JanelaPlanoPessoal, src/components/rotina/AcompanharPlanoPessoal.tsx#AcompanharPlanoPessoal, src/dados/planosPessoais.ts#listarPlanosPessoais, src/dados/planosPessoais.ts#lerDiaPlano, src/dados/planosPessoais.ts#historicoPlano, src/dados/fila.ts#chamarFuncaoPrivada]
     regras_estado: nao-verificado
     estado: implementada
-    nota: Integração candidata em branch. Somente online; histórico por série, sem dados na fila persistida. Produção e integração ao Hoje nativo pendentes.
+    nota: Integração candidata em branch. Somente online; histórico por série, gráfico neutro, escolha de dia, exportação privada e atalho no Resumo do Hoje. Sem dados na fila persistida. Produção e linha do tempo unificada pendentes.

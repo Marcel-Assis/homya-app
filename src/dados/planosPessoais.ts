@@ -67,3 +67,36 @@ export function operacaoPlano(owner:string, plano:string, acao:string, revisao:n
   return {p_owner:owner,p_plan:plano,p_request:novoId(),p_action:acao,p_expected:revisao,p_payload:payload};
 }
 export const enviarOperacaoPlano = (op:OperacaoPlano) => chamarFuncaoPrivada(op);
+
+/* Exportação separada do modelo importável. Paginação determinística, sem
+   armazenamento local automático. Falha explícita em vez de exportar parcial. */
+export async function exportarPlanosPessoais(owner:string, plano?:string) {
+  await verificarConta(owner);
+  const tamanho=200, limite=100000;
+  async function todas<T>(pagina:(inicio:number,fim:number)=>PromiseLike<{data:T[]|null;error:unknown}>) {
+    const xs:T[]=[];
+    for(let inicio=0;inicio<limite;inicio+=tamanho) {
+      await verificarConta(owner);
+      const r=await pagina(inicio,inicio+tamanho-1);
+      if(r.error||!r.data)throw mensagem();
+      xs.push(...r.data);
+      if(r.data.length<tamanho)return xs;
+    }
+    throw new Error('Exportação muito grande. Exporte um plano por vez.');
+  }
+  const planos=await todas((a,b)=>{let q=supabase.from('personal_plans').select('*').eq('owner_id',owner);if(plano)q=q.eq('id',plano);return q.order('id').range(a,b);});
+  if(plano&&!planos.length)throw mensagem();
+  const revisoes=await todas((a,b)=>{let q=supabase.from('personal_plan_revisions').select('*').eq('owner_id',owner);if(plano)q=q.eq('plan_id',plano);return q.order('plan_id').order('revision').range(a,b);});
+  const series=await todas((a,b)=>{let q=supabase.from('personal_plan_series').select('*').eq('owner_id',owner);if(plano)q=q.eq('plan_id',plano);return q.order('id').range(a,b);});
+  const registros=await todas((a,b)=>{let q=supabase.from('personal_plan_entries').select('*').eq('owner_id',owner);if(plano)q=q.eq('plan_id',plano);return q.order('series_id').order('period_start').range(a,b);});
+  const atividades=await todas((a,b)=>{let q=supabase.from('personal_plan_activity_entries').select('*').eq('owner_id',owner);if(plano)q=q.eq('plan_id',plano);return q.order('plan_id').order('activity_id').order('on_day').range(a,b);});
+  await verificarConta(owner);
+  return {format:'homya.personal-plan-history',version:1,exportedAt:new Date().toISOString(),planos,revisoes,series,registros,atividades};
+}
+export async function contarPlanosAtivos(owner:string):Promise<number> {
+  await verificarConta(owner);
+  const r=await supabase.from('personal_plans').select('id',{count:'exact',head:true}).eq('owner_id',owner).eq('status','active');
+  if(r.error||r.count===null)throw mensagem();
+  await verificarConta(owner);
+  return r.count;
+}
