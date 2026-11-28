@@ -2158,6 +2158,7 @@ export type Database = {
           owner_id: string
           plan_id: string
           revision: number
+          skipped: boolean
           time_of_day: string | null
           updated_at: string
           version: number
@@ -2170,6 +2171,7 @@ export type Database = {
           owner_id: string
           plan_id: string
           revision: number
+          skipped?: boolean
           time_of_day?: string | null
           updated_at?: string
           version: number
@@ -2182,6 +2184,7 @@ export type Database = {
           owner_id?: string
           plan_id?: string
           revision?: number
+          skipped?: boolean
           time_of_day?: string | null
           updated_at?: string
           version?: number
@@ -4460,6 +4463,19 @@ export type Database = {
           p_owner: string
           p_plan: string
           p_request: string
+          p_version: number
+        }
+        Returns: Json
+      }
+      personal_plan_set_skipped: {
+        Args: {
+          p_activity: string
+          p_day: string
+          p_owner: string
+          p_plan: string
+          p_request: string
+          p_revision: number
+          p_skipped: boolean
           p_version: number
         }
         Returns: Json
