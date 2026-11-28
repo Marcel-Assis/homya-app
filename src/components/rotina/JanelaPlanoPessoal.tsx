@@ -5,6 +5,8 @@ import { Platform, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Botao, Campo, Fichas, Grupo, Janela, LinhaChave, Texto } from '@/components/ui';
 import { ErroPlano, LIMITE_PLANO_BYTES, lerPlanoPessoal, validarRascunhoPlano, preverDiaPlano, focoAtividadePlano, type DestinoPlano, type PlanoPessoalV1 } from '@/dados/regras/planosPessoais';
+import { criarRascunhoPrograma, MODELOS_PROGRAMAS } from '@/dados/regras/modelosProgramas';
+import { diaDoPlano } from '@/dados/regras/planosPessoais';
 import { novoIdLocal } from '@/dados/regras/rotina';
 import { novoId } from '@/dados/fila';
 import { useSessao } from '@/dados/sessao';
@@ -27,8 +29,10 @@ function idNovo(prefixo: string, itens: Nomeado[]) {
 }
 function novoPlano(): Plano {
   const dia = { id: 'dia-' + novoIdLocal(), name: 'Meu dia' };
-  return { id: 'plano-' + novoIdLocal(), name: 'Meu plano', description: '', durationDays: null, startDate: null,
-    timezone: 'America/Sao_Paulo', recoveryMode: true, dayTypes: [dia], cycle: [dia.id], cycleAnchorDate: null,
+  const timezone=Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Sao_Paulo';
+  const hoje=diaDoPlano(timezone);
+  return { id: 'plano-' + novoIdLocal(), name: 'Meu plano', description: '', durationDays: null, startDate: hoje,
+    timezone, recoveryMode: true, dayTypes: [dia], cycle: [dia.id], cycleAnchorDate: hoje,
     phases: [], activities: [], metrics: [], checkInFrequency: 'weekly' };
 }
 function Numero({ rotulo, valor, aoMudar, opcional = false }: {
@@ -129,6 +133,7 @@ function EditorRascunho({ inicial, owner, alvo, aoSalvar, atividade, aoCancelar,
   const [p, setP] = useState(inicial);
   const [secao, setSecao] = useState(atividade?'atividades':'geral');
   const [cancelar,setCancelar]=useState(false);
+  const [avancado,setAvancado]=useState(false);
   useEffect(()=>{aoRisco(p!==inicial||ocupado||!!pendente);return()=>aoRisco(false);},[p,inicial,ocupado,pendente,aoRisco]);
   const [erro, setErro] = useState<string | null>(null);
   const [mensagem, setMensagem] = useState('');
@@ -179,7 +184,8 @@ function EditorRascunho({ inicial, owner, alvo, aoSalvar, atividade, aoCancelar,
       <Campo rotulo="Descrição" multiline className="rounded-2xl" value={p.description} onChangeText={description => editar({ description })} />
       <Numero rotulo="Duração (dias)" valor={p.durationDays} opcional aoMudar={durationDays => editar({ durationDays })} />
       <Campo rotulo="Início (AAAA-MM-DD)" value={p.startDate ?? ''} onChangeText={v => editar({ startDate: v || null })} />
-      <Campo rotulo="Fuso horário (IANA)" value={p.timezone} onChangeText={timezone => editar({ timezone })} autoCapitalize="none" />
+      <Botao titulo={avancado?"Recolher opções avançadas":"Opções avançadas"} tipo="texto" onPress={()=>setAvancado(v=>!v)}/>
+      {avancado?<Campo rotulo="Fuso horário" value={p.timezone} onChangeText={timezone => editar({ timezone })} autoCapitalize="none" />:null}
       <Grupo><LinhaChave titulo="Modo recuperação (preferência)" ligado={p.recoveryMode} aoMudar={recoveryMode => editar({ recoveryMode })} /></Grupo>
       <Opcoes rotulo="Check-in" valor={p.checkInFrequency} opcoes={[['daily','Diário'],['weekly','Semanal'],['off','Desligado']]} aoMudar={checkInFrequency => editar({ checkInFrequency })} />
     </> : null}
@@ -219,13 +225,14 @@ function EditorRascunho({ inicial, owner, alvo, aoSalvar, atividade, aoCancelar,
     {erro ? <Texto tom="atrasado" accessibilityLiveRegion="polite">{erro}</Texto> : null}
     {mensagem ? <Texto tom="suave" accessibilityLiveRegion="polite">{mensagem}</Texto> : null}
     <Botao titulo="Conferir rascunho" tipo="contorno" onPress={conferir} disabled={ocupado||!!pendente} />
-    <Botao titulo={pendente?'Repetir gravação anterior':alvo?'Salvar alterações':'Importar plano para minha conta'} enviando={ocupado} onPress={()=>void persistir()} />
+    <Botao titulo={pendente?'Repetir gravação anterior':alvo?'Salvar alterações':'Salvar programa'} enviando={ocupado} onPress={()=>void persistir()} />
     {pendente?<Texto tom="atencao" estilo="detalhe">A gravação anterior está sem confirmação. Repetir envia exatamente o conteúdo anterior, não as edições feitas depois.</Texto>:null}
-    <Botao titulo="Copiar JSON" onPress={exportar} />
+    {avancado?<Botao titulo="Exportar modelo JSON" tipo="texto" onPress={exportar} />:null}
   </View>;
 }
 function Entrada({owner,planoInicial,destinoInicial,aoRisco}: {owner:string;planoInicial?:string;destinoInicial?:DestinoPlano;aoRisco:(v:boolean)=>void}) {
   const [json,setJson]=useState('');
+  const [importacao,setImportacao]=useState(false);
   const tela=useTela('hoje');
   const [novoSalvo,setNovoSalvo]=useState<string|null>(null);
   const [planos,setPlanos]=useState<PlanoSalvo[]>([]);
@@ -259,20 +266,25 @@ function Entrada({owner,planoInicial,destinoInicial,aoRisco}: {owner:string;plan
   if(plano)return <EditorRascunho inicial={plano} owner={owner} alvo={alvo??undefined} atividade={atividadeEditar} aoRisco={aoRisco} aoCancelar={()=>{if(alvo){setPlano(null);setAlvo(null);setAtividadeEditar(undefined);}else{voltar();}}} aoSalvar={id=>{if(!alvo){setNovoSalvo(id);voltar();}else{setPlano(null);setAlvo(null);setAberto(null);setAtividadeEditar(undefined);setReabrir(id);setConfirmacao('Alterações salvas. A nova revisão vale a partir da data informada no plano.');setCarregando(true);setVersao(n=>n+1);}}}/>;
   if(aberto)return <View className="gap-2">{confirmacao?<Texto tom="suave" accessibilityLiveRegion="polite">{confirmacao}</Texto>:null}<AcompanharPlanoPessoal key={aberto.id+':'+aberto.current_revision} owner={owner} plano={aberto} destinoInicial={destino} aoRisco={aoRisco} aoEditar={(r:RevisaoPlano,id?:string,origem?:DestinoPlano)=>{setDestino(origem??{secao:'dia'});setAtividadeEditar(id);setAlvo(aberto);setPlano(r.plano);}} aoVoltar={voltar} aoAtualizar={voltar}/></View>;
   return <View className="gap-4">
-    <Texto estilo="titulo">Meus planos pessoais</Texto>
+    <Texto estilo="titulo">Meus programas</Texto>
     <Texto estilo="detalhe" tom="suave">Seus planos são privados, independentes da casa. Requer internet para ler ou salvar.</Texto>
-    {carregando?<Texto tom="suave">Carregando…</Texto>:planos.length?planos.map(p=><Botao key={p.id} titulo={p.nome+' · '+(p.status==='active'?'Ativo':p.status==='paused'?'Pausado':p.status==='archived'?'Arquivado':'Rascunho')} tipo="contorno" onPress={()=>{setDestino(destinoInicial??{secao:'dia'});setAberto(p);}}/>):<Texto tom="suave">Nenhum plano carregado.</Texto>}
+    {carregando?<Texto tom="suave">Carregando…</Texto>:planos.length?planos.map(p=><Botao key={p.id} titulo={p.nome+' · '+(p.status==='active'?'Ativo':p.status==='paused'?'Pausado':p.status==='archived'?'Arquivado':'Rascunho')} tipo="contorno" onPress={()=>{setDestino(destinoInicial??{secao:'dia'});setAberto(p);}}/>):<Texto tom="suave">Você ainda não tem programas. Escolha um modelo abaixo.</Texto>}
     {erro?<Texto tom="atrasado">{erro}</Texto>:null}
-    {novoSalvo?<View className="gap-2 rounded-2xl border border-border bg-card p-3"><Texto estilo="titulo">Plano importado</Texto><Texto>Escolha se quer ver suas atividades no Hoje. Esta opção vale para seus planos pessoais e pode ser desligada depois.</Texto><Botao titulo="Acompanhar meu plano" onPress={()=>{const p=planos.find(x=>x.id===novoSalvo);if(p){setNovoSalvo(null);setAberto(p);}}} disabled={carregando||!planos.some(x=>x.id===novoSalvo)}/></View>:null}
+    {novoSalvo?<View className="gap-2 rounded-2xl border border-border bg-card p-3"><Texto estilo="titulo">Programa salvo</Texto><Texto>Escolha se quer ver suas atividades no Hoje. Esta opção vale para seus planos pessoais e pode ser desligada depois.</Texto><Botao titulo="Acompanhar meu plano" onPress={()=>{const p=planos.find(x=>x.id===novoSalvo);if(p){setNovoSalvo(null);setAberto(p);}}} disabled={carregando||!planos.some(x=>x.id===novoSalvo)}/></View>:null}
     <Grupo><LinhaChave titulo="Exibir atividades dos planos no Hoje" ligado={tela.ligado('planosprivados',false)} aoMudar={v=>tela.trocar('planosprivados',v,false)}/></Grupo>
     <Texto estilo="detalhe" tom="suave">Só você vê essas atividades. A opção não muda os registros nem compartilha dados com a casa.</Texto>
-    <Botao titulo="Atualizar lista" tipo="texto" onPress={()=>{setCarregando(true);setVersao(n=>n+1);}}/>
+    {erro?<Botao titulo="Tentar novamente" tipo="texto" onPress={()=>{setCarregando(true);setVersao(n=>n+1);}}/>:null}
+    <Texto estilo="titulo">Explorar programas</Texto>
+    {MODELOS_PROGRAMAS.map(m=><View key={m.id} className="gap-2 rounded-2xl border border-border bg-card p-3"><Texto estilo="botao">{m.nome}</Texto><Texto estilo="detalhe" tom="suave">{m.descricao}</Texto><Botao titulo="Personalizar programa" accessibilityLabel={"Personalizar "+m.nome} tipo="contorno" pequeno onPress={()=>{try{setPlano(criarRascunhoPrograma(m.id,"plano-"+novoIdLocal(),Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Sao_Paulo"));setErro(null);}catch{setErro("Não foi possível preparar o modelo.");}}}/></View>)}
+    <Botao titulo="Criar do zero" tipo="contorno" onPress={()=>{setPlano(novoPlano());setJson("");}}/>
+    <Botao titulo={importacao?"Fechar importação avançada":"Importar modelo (avançado)"} tipo="texto" accessibilityState={{expanded:importacao}} onPress={()=>setImportacao(v=>!v)}/>
+    {importacao?<>
     {Platform.OS==='web'?<Botao titulo="Selecionar arquivo JSON" tipo="contorno" onPress={escolherArquivo}/>:null}
     <Botao titulo="Colar modelo da área de transferência" tipo="contorno" onPress={()=>void colar()}/>
     <Texto estilo="detalhe" tom="suave">O arquivo é lido neste aparelho. Revise o conteúdo e confirme as datas antes de salvar. No aplicativo, use a opção de colar.</Texto>
     <Campo rotulo="Conteúdo JSON" multiline className="rounded-2xl min-h-[180px]" value={json} onChangeText={v=>{setJson(v);setErro(null);}} autoCapitalize="none" autoCorrect={false}/>
     <Botao titulo="Revisar modelo" disabled={!json.trim()} onPress={()=>revisar(json)}/>
-    <Botao titulo="Criar do zero" tipo="contorno" onPress={()=>{setPlano(novoPlano());setJson('');}}/>
+    </>:null}
   </View>;
 }
 export function JanelaPlanoPessoal({ aberta, aoFechar, planoInicial, destinoInicial }: { aberta:boolean; aoFechar:()=>void; planoInicial?:string; destinoInicial?:DestinoPlano }) {
@@ -281,7 +293,7 @@ export function JanelaPlanoPessoal({ aberta, aoFechar, planoInicial, destinoInic
   const [confirmar,setConfirmar]=useState(false);
   const [risco,setRisco]=useState(false);
   useEffect(()=>{if(!aberta)setConfirmar(false);},[aberta,owner]);
-  return <Janela aberta={aberta&&!!owner} titulo="Planos pessoais" aoFechar={()=>{if(risco){setConfirmar(true);}else{aoFechar();}}}>
+  return <Janela aberta={aberta&&!!owner} titulo="Programas" aoFechar={()=>{if(risco){setConfirmar(true);}else{aoFechar();}}}>
     {confirmar?<View className="gap-3"><Texto>Fechar os planos? Alterações ainda não confirmadas não ficam guardadas neste aparelho. Se houve perda da conexão, confira o servidor antes de repetir.</Texto><Botao titulo="Continuar" tipo="contorno" onPress={()=>setConfirmar(false)}/><Botao titulo="Fechar" tipo="perigo" onPress={()=>{setConfirmar(false);aoFechar();}}/></View>:null}
     <View style={{display:confirmar?'none':'flex'}}>{aberta&&owner?<Entrada key={owner} owner={owner} planoInicial={planoInicial} destinoInicial={destinoInicial} aoRisco={setRisco}/>:null}</View>
   </Janela>;
