@@ -1,6 +1,6 @@
 /* Sessão: quem entrou, as casas da pessoa e a casa aberta neste aparelho.
    Abre sem internet com a última cópia guardada (como o PWA), e relê do banco quando a internet volta. */
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 
 import { ler, gravar } from '@/lib/guardado';
@@ -10,6 +10,7 @@ import { esquecerAparelho } from './avisos';
 import { sairDoGoogle } from './entrar';
 import { lojaEntrar } from './loja';
 import { JA_ENTROU } from './entrar';
+import { limparTempoPrograma } from './tempoPrograma';
 import { apagarCopias } from './copiaLocal';
 
 /* uma linha de my_households() no banco (migração v99) */
@@ -48,6 +49,8 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
   const [carregando, setCarregando] = useState(configurado);
   const [copia, setCopia] = useState(false);
   const uid = sessao?.user.id ?? null;
+  const donoTempo=useRef<string|null>(null);
+  useEffect(()=>{const anterior=donoTempo.current;donoTempo.current=uid??null;if(anterior&&anterior!==uid){void limparTempoPrograma(anterior);}},[uid]);
 
   useEffect(() => {
     if (!configurado) return;
@@ -139,7 +142,7 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
   const sair = useCallback(async () => {
     await esquecerAparelho();
     /* a cópia das casas guardada aqui é desta pessoa ("Só eu", perfil, saldo): não fica para quem usar o aparelho depois (R1) */
-    if (uid) await apagarCopias(uid);
+    if (uid) { await limparTempoPrograma(uid); await apagarCopias(uid); }
     sairDoGoogle();
     /* só este aparelho: o padrão do Supabase ('global') apaga o login de todos os aparelhos da pessoa, e quem saía no
        computador para testar uma versão nova encontrava o celular pedindo para entrar de novo */
