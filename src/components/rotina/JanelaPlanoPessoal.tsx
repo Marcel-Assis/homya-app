@@ -129,7 +129,7 @@ function GuiaPrograma({p,editar,aoAvancado,aoSalvar,ocupado}:{p:Plano;editar:(v:
   const [removidas,setRemovidas]=useState<Atividade[]>([]);
   const [metricasRemovidas,setMetricasRemovidas]=useState<Metrica[]>([]);
   const alternarAtividade=(a:Atividade)=>{if(p.activities.some(x=>x.id===a.id)){setRemovidas(xs=>[...xs,a]);editar({activities:p.activities.filter(x=>x.id!==a.id)});}else{setRemovidas(xs=>xs.filter(x=>x.id!==a.id));editar({activities:[...p.activities,a]});}};
-  const alternarMetrica=(m:Metrica)=>{if(p.activities.some(a=>a.metricId===m.id))return;if(p.metrics.some(x=>x.id===m.id)){setMetricasRemovidas(xs=>[...xs,m]);editar({metrics:p.metrics.filter(x=>x.id!==m.id)});}else{setMetricasRemovidas(xs=>xs.filter(x=>x.id!==m.id));editar({metrics:[...p.metrics,m]});}};
+  const alternarMetrica=(m:Metrica)=>{if(p.activities.some(a=>a.metricId===m.id)){return;}if(p.metrics.some(x=>x.id===m.id)){setMetricasRemovidas(xs=>[...xs,m]);editar({metrics:p.metrics.filter(x=>x.id!==m.id)});}else{setMetricasRemovidas(xs=>xs.filter(x=>x.id!==m.id));editar({metrics:[...p.metrics,m]});}};
   return <View className="gap-4">
     <Texto estilo="detalhe" tom="suave">Passo {etapa+1} de 3</Texto>
     {etapa===0?<><Texto estilo="titulo">Escolha suas atividades</Texto><Texto estilo="detalhe" tom="suave">Mantenha apenas o que cabe no seu dia. Você pode editar depois.</Texto>
