@@ -1,5 +1,7 @@
 /* Modelos públicos, sem dados pessoais, sem gravação ou notificações automáticas. */
-import { diaDoPlano, validarRascunhoPlano, type PlanoPessoalV1 } from './planosPessoais';
+import { diaDoPlano, deslocarDiaPlano, validarRascunhoPlano, type PlanoPessoalV1 } from './planosPessoais';
+
+import { escalaDoDia, tipoDaEscala, tipoPorId, LIVRE, type CfgRotina } from './rotina';
 
 type Atividade=PlanoPessoalV1['activities'][number];
 type Metrica=PlanoPessoalV1['metrics'][number];
@@ -23,7 +25,23 @@ export const MODELOS_PROGRAMAS=[
 ] as const;
 export function criarRascunhoPrograma(id:string,novoId:string,fuso:string,agora=new Date()):PlanoPessoalV1 {
   const m=MODELOS_PROGRAMAS.find(x=>x.id===id);
-  if(!m)throw Error('Modelo indisponível');
+  if(!m){throw Error('Modelo indisponível');}
   const dia=diaDoPlano(fuso,agora);
   return validarRascunhoPlano({id:novoId,name:m.nome,description:m.descricao,durationDays:null,startDate:dia,timezone:fuso,recoveryMode:true,dayTypes:[{id:'dia',name:'Meu dia'}],cycle:['dia'],cycleAnchorDate:dia,phases:[],activities:m.atividades,metrics:m.metricas,checkInFrequency:m.metricas.length?'daily':'off'}).plan;
+}
+
+/* Cópia da escala regular, não vínculo vivo: não importa blocos, tarefas ou exceções. */
+export function copiarEscalaPrograma(p:PlanoPessoalV1,cfg:CfgRotina):PlanoPessoalV1|null {
+  if(!p.startDate||p.activities.some(a=>a.dayTypeIds.length)){return null;}
+  const e=escalaDoDia(cfg,p.startDate);
+  const tamanho=e?.semana?.length===7?7:e?.ciclo?.length??0;
+  if(!e||tamanho<1||tamanho>366){return null;}
+  const ids=Array.from({length:tamanho},(_,i)=>tipoDaEscala(cfg,deslocarDiaPlano(e.desde,i)));
+  if(ids.some(x=>!x)){return null;}
+  const unicos=[...new Set(ids as string[])];
+  if(unicos.length>32){return null;}
+  const nomes=unicos.map((id,i)=>({id:'tipo-'+(i+1),name:id===LIVRE?'Dia livre':tipoPorId(cfg,id)?.nome??''}));
+  if(nomes.some(x=>!x.name)){return null;}
+  const ciclo=ids.map(id=>nomes[unicos.indexOf(id!)].id);
+  return validarRascunhoPlano({...p,dayTypes:nomes,cycle:ciclo,cycleAnchorDate:e.desde}).plan;
 }
