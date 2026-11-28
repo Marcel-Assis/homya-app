@@ -1,4 +1,4 @@
--- CANDIDATO, NÃO APLICAR EM PRODUÇÃO. Gerar migration via CLI antes de integrar.
+-- v187: gerada pelo CLI e validada no banco descartável (274 testes).
 -- Reutiliza RLS, chave por ocorrência e versão do v186. Pular é independente do horário.
 alter table public.personal_plan_day_overrides add column skipped boolean not null default false;
 
