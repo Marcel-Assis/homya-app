@@ -1,6 +1,6 @@
 import { criarRascunhoPrograma, copiarEscalaPrograma, MODELOS_PROGRAMAS } from '../src/dados/regras/modelosProgramas';
 import { linhaDoHoje } from '../src/dados/regras/linhaDoTempo';
-import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoDoIndicador, resumoDoIndicador, opcoesRapidasPlano, compararPrimeiroRegistro, resumirDiaPlano, calendarioPlano, periodosComparacaoPlano, compararPeriodosPlano, ordenarCheckInPlano, normalizarFavoritosPlano, lerAguaVinculadaPlano, fonteCompativelPlano, focoAtividadePlano, destinoAtividadePlano, projetarExcecoesPlano, incrementosRascunhoPlano, somarRascunhoPlano, minutosNoIndicador, horarioAdiadoPlano } from '../src/dados/regras/planosPessoais';
+import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoDoIndicador, resumoDoIndicador, opcoesRapidasPlano, compararPrimeiroRegistro, resumirDiaPlano, calendarioPlano, periodosComparacaoPlano, compararPeriodosPlano, ordenarCheckInPlano, normalizarFavoritosPlano, lerAguaVinculadaPlano, fonteCompativelPlano, focoAtividadePlano, destinoAtividadePlano, projetarExcecoesPlano, incrementosRascunhoPlano, somarRascunhoPlano, minutosNoIndicador, horarioAdiadoPlano, tempoProgramaValido, tempoProgramaMs, mesmoTempoPrograma } from '../src/dados/regras/planosPessoais';
 
 function exemplo() {
   return {
@@ -425,4 +425,19 @@ test('cópia opcional da escala preserva âncora, ignora exceções e não copia
   const sabado=preverDiaPlano(semana,'2026-11-28');
   expect(sabado.estado==='previa'&&sabado.tipo.name).toBe('Folga');
   expect(copiarEscalaPrograma(p,{...cfg,escalas:[]})).toBeNull();
+});
+
+test('cronômetro local limita tempo à data civil, sem transferir minutos ou aceitar outra série',()=>{
+  const inicio=Date.parse('2026-11-28T02:55:00Z');
+  const t={plano:'p',serie:'s',revisao:1,dia:'2026-11-27',fuso:'America/Sao_Paulo',inicio,contado:60000};
+  expect(tempoProgramaValido(t)).toBe(true);
+  expect(tempoProgramaMs(t,inicio-1000)).toBe(60000);
+  expect(tempoProgramaMs(t,inicio+120000)).toBe(180000);
+  expect(tempoProgramaMs(t,inicio+600000)).toBe(360000);
+  expect(tempoProgramaMs({...t,inicio:null},inicio+600000)).toBe(60000);
+  expect(tempoProgramaValido({...t,dia:'2026-11-28'})).toBe(false);
+  expect(tempoProgramaValido({...t,contado:-1})).toBe(false);
+  expect(mesmoTempoPrograma(t,{...t,serie:'outra'})).toBe(false);
+  expect(mesmoTempoPrograma(t,{...t,revisao:2})).toBe(false);
+  expect(mesmoTempoPrograma(t,t)).toBe(true);
 });
