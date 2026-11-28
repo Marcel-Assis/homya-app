@@ -354,8 +354,8 @@ export default function Hoje() {
   const mercado = linhaDoMercado(dados.mercado, dados.compras, precos, verba?.sobra ?? null, hojeStr());
 
   /* Pendências vencidas não se confundem com as atividades flexíveis; as feitas podem ser recolhidas. */
-  const abrirPlano=(p:(typeof privadas)[number],registrar=false)=>{if(ownerPlano)setAlvoPlano({owner:ownerPlano,id:p.planId,destino:destinoAtividadePlano(p,registrar)});};
-  const linhaPlanoLivre=(p:(typeof privadas)[number])=><AcaoPlanoNaLinha key={`plano-livre-${ownerPlano}:${p.id}:${p.day}`} owner={ownerPlano} p={p} detalhe={['Plano pessoal',p.opcional?'Opcional':p.marcavel?'A qualquer hora':'Abrir detalhes']} aoAbrir={()=>abrirPlano(p)} aoRegistrar={()=>abrirPlano(p,true)}/>;
+  const abrirPlano=(p:(typeof privadas)[number],registrar:boolean|'adiar'=false)=>{if(ownerPlano)setAlvoPlano({owner:ownerPlano,id:p.planId,destino:destinoAtividadePlano(p,registrar)});};
+  const linhaPlanoLivre=(p:(typeof privadas)[number])=><AcaoPlanoNaLinha key={`plano-livre-${ownerPlano}:${p.id}:${p.day}`} owner={ownerPlano} p={p} detalhe={['Plano pessoal',p.opcional?'Opcional':p.marcavel?'A qualquer hora':'Abrir detalhes']} aoAbrir={()=>abrirPlano(p)} aoRegistrar={()=>abrirPlano(p,true)} aoAdiar={()=>abrirPlano(p,'adiar')}/>;
   const qualquerHora=()=>{
     if(!vencidas.length&&!atrasadas.length&&!flexiveis.length&&!privadasSemHora.length&&!(verFeitos&&(feitosSemHora.length||privadasFeitasSemHora.length)))return null;
     return <>
