@@ -179,7 +179,8 @@ NetInfo.addEventListener(s => {
 type ArgsVinculo = Omit<Database['public']['Functions']['personal_plan_habit_link']['Args'],'p_goal'|'p_open'> & {p_goal:string|null;p_open:string|null};
 type ArgsExcecao = Omit<Database['public']['Functions']['personal_plan_day_override']['Args'],'p_time'|'p_duration'> & {p_time:string|null;p_duration:number|null};
 type ArgsLembrete = Omit<Database['public']['Functions']['personal_plan_set_reminders']['Args'],'p_checkin'> & {p_checkin:string|null};
-type ArgsPlanoPrivado = Database['public']['Functions']['personal_plan_mutate']['Args'] | Database['public']['Functions']['personal_plan_set_favorites']['Args'] | ArgsVinculo | ArgsExcecao | ArgsLembrete;
+type ArgsPular = Database['public']['Functions']['personal_plan_set_skipped']['Args'];
+type ArgsPlanoPrivado = Database['public']['Functions']['personal_plan_mutate']['Args'] | Database['public']['Functions']['personal_plan_set_favorites']['Args'] | ArgsVinculo | ArgsExcecao | ArgsLembrete | ArgsPular;
 type RespostaPrivada = { estado: 'ok' | 'recusada' | 'incerta'; mensagem: string };
 let faixaPrivada: Promise<unknown> = Promise.resolve();
 export function chamarFuncaoPrivada(args: ArgsPlanoPrivado): Promise<RespostaPrivada> {
@@ -187,7 +188,7 @@ export function chamarFuncaoPrivada(args: ArgsPlanoPrivado): Promise<RespostaPri
     try {
       const s = await supabase.auth.getSession();
       if (s.data.session?.user.id !== args.p_owner) return { estado: 'recusada', mensagem: 'Conta mudou. Abra o plano novamente.' };
-      const r = 'p_checkin' in args ? await supabase.rpc('personal_plan_set_reminders',args as Database['public']['Functions']['personal_plan_set_reminders']['Args']) : 'p_activity' in args ? await supabase.rpc('personal_plan_day_override',args as Database['public']['Functions']['personal_plan_day_override']['Args']) : 'p_favorites' in args ? await supabase.rpc('personal_plan_set_favorites', args) : 'p_series' in args ? await supabase.rpc('personal_plan_habit_link', args as Database['public']['Functions']['personal_plan_habit_link']['Args']) : await supabase.rpc('personal_plan_mutate', args);
+      const r = 'p_skipped' in args ? await supabase.rpc('personal_plan_set_skipped',args) : 'p_checkin' in args ? await supabase.rpc('personal_plan_set_reminders',args as Database['public']['Functions']['personal_plan_set_reminders']['Args']) : 'p_activity' in args ? await supabase.rpc('personal_plan_day_override',args as Database['public']['Functions']['personal_plan_day_override']['Args']) : 'p_favorites' in args ? await supabase.rpc('personal_plan_set_favorites', args) : 'p_series' in args ? await supabase.rpc('personal_plan_habit_link', args as Database['public']['Functions']['personal_plan_habit_link']['Args']) : await supabase.rpc('personal_plan_mutate', args);
       const atual = await supabase.auth.getSession();
       if (atual.data.session?.user.id !== args.p_owner) return { estado: 'incerta', mensagem: 'A sessão mudou. Confira o plano na conta original.' };
       if (!r.error) return { estado: 'ok', mensagem: 'Alteração confirmada.' };
