@@ -427,3 +427,25 @@ export function projetarExcecoesPlano(p:PlanoPessoalV1,dia:string,revision:numbe
   const porId=new Map(excecoes.filter(x=>x.active&&x.on_day===dia&&x.revision===revision).map(x=>[x.activity_id,x]));
   return {...prev,atividades:prev.atividades.map(a=>{const x=porId.get(a.id);if(!x){return a;}return {...a,time:nulo(x.time_of_day,'horario',hora),durationMinutes:nulo(x.duration_minutes,'duracao',(v,k)=>inteiro(v,k,1440))};})};
 }
+
+/* Atalhos de rascunho: não gravam nem alteram valores vinculados. */
+export function minutosNoIndicador(m:PlanoPessoalV1['metrics'][number]) {
+  return m.kind==='duration' && /^(min|minuto|minutos)$/i.test(m.unit.trim());
+}
+export function incrementosRascunhoPlano(m:PlanoPessoalV1['metrics'][number]):number[] {
+  return m.kind==='count'?[1]:minutosNoIndicador(m)?[1,5,10]:[];
+}
+export function somarRascunhoPlano(m:PlanoPessoalV1['metrics'][number],textoAtual:string,delta:number):number|null {
+  if(!incrementosRascunhoPlano(m).includes(delta)){return null;}
+  const base=textoAtual.trim()?Number(textoAtual.replace(',','.')):0;
+  if(!Number.isFinite(base)||base<0){return null;}
+  try{return valorDeMetrica(m,base+delta);}catch{return null;}
+}
+/* Prazo relativo ao instante atual no fuso do plano; jamais transfere o item para amanhã. */
+export function horarioAdiadoPlano(fuso:string,dia:string,delta:number,agora=new Date()):string|null {
+  if(![15,30,60].includes(delta)||diaDoPlano(fuso,agora)!==dia){return null;}
+  const alvo=new Date(agora.getTime()+delta*60000);
+  if(diaDoPlano(fuso,alvo)!==dia){return null;}
+  const partes=new Intl.DateTimeFormat('pt-BR',{timeZone:fuso,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(alvo);
+  return partes.find(p=>p.type==='hour')?.value+':'+partes.find(p=>p.type==='minute')?.value;
+}

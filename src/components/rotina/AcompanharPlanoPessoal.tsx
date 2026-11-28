@@ -8,11 +8,11 @@ import { supabase } from '@/dados/supabase';
 import { useAvisos } from '@/dados/avisos';
 import { useDados } from '@/dados/dados';
 import { exportarPlanosPessoais, lerUltimaRevisao, lerDiaPlano, lerSeriesPlano, lerCalendarioPlano, lerFavoritosPlano, operacaoFavoritos, lerFontesVinculo, lerVinculosPlano, operacaoVinculo, observacoesDiaPlano, historicoPlano, primeiroRegistroPlano, operacaoPlano, enviarOperacaoPlano, type PlanoSalvo, type RevisaoPlano, type DiaSalvo, type SeriePlano, type OperacaoPlano, type OperacaoFavoritos, type OperacaoVinculo, type FonteVinculo, type ExcecaoPlano, type OperacaoExcecao, type OperacaoLembretes, type LembretesPlano, operacaoExcecao, lerLembretesPlano, operacaoLembretes } from '@/dados/planosPessoais';
-import { diaDoPlano, periodoDoIndicador, projetarExcecoesPlano, resumoDoIndicador, valorDeMetrica, deslocarDiaPlano, opcoesRapidasPlano, compararPrimeiroRegistro, resumirDiaPlano, compararPeriodosPlano, ordenarCheckInPlano, fonteCompativelPlano, focoAtividadePlano, type DestinoPlano, type PlanoPessoalV1 } from '@/dados/regras/planosPessoais';
+import { diaDoPlano, periodoDoIndicador, projetarExcecoesPlano, resumoDoIndicador, valorDeMetrica, deslocarDiaPlano, opcoesRapidasPlano, incrementosRascunhoPlano, somarRascunhoPlano, minutosNoIndicador, horarioAdiadoPlano, compararPrimeiroRegistro, resumirDiaPlano, compararPeriodosPlano, ordenarCheckInPlano, fonteCompativelPlano, focoAtividadePlano, type DestinoPlano, type PlanoPessoalV1 } from '@/dados/regras/planosPessoais';
 import type { Json } from '@/dados/banco.tipos';
 
 
-function EditarSomenteHoje({atividade,original,excecao,ocupado,aoSalvar,aoRestaurar,aoCancelar}:{atividade:PlanoPessoalV1['activities'][number];original:PlanoPessoalV1['activities'][number];excecao?:ExcecaoPlano;ocupado:boolean;aoSalvar:(hora:string|null,duracao:number|null)=>void;aoRestaurar:()=>void;aoCancelar:()=>void}) {
+function EditarSomenteHoje({atividade,original,excecao,ocupado,aoSalvar,aoRestaurar,aoCancelar,dia,fuso}:{dia:string;fuso:string;atividade:PlanoPessoalV1['activities'][number];original:PlanoPessoalV1['activities'][number];excecao?:ExcecaoPlano;ocupado:boolean;aoSalvar:(hora:string|null,duracao:number|null)=>void;aoRestaurar:()=>void;aoCancelar:()=>void}) {
   const [h,setH]=useState(atividade.time??'');
   const [m,setM]=useState(atividade.durationMinutes===null?'':String(atividade.durationMinutes));
   const [erro,setErro]=useState('');
@@ -20,6 +20,8 @@ function EditarSomenteHoje({atividade,original,excecao,ocupado,aoSalvar,aoRestau
   return <View className="gap-2 rounded-2xl border border-border p-3">
     <Texto estilo="botao">Alterar somente hoje</Texto>
     <Texto estilo="detalhe" tom="suave">Original: {original.time??'A qualquer hora'} · {original.durationMinutes??'—'} min. Amanhã volta à programação normal.</Texto>
+    <Texto estilo="detalhe" tom="suave">Adiar a partir de agora (confirme em Salvar).</Texto>
+    <View className="flex-row flex-wrap gap-2">{[15,30,60].map(n=><Botao key={n} titulo={n===60?'Em 1 hora':`Em ${n} min`} pequeno tipo="contorno" disabled={ocupado} onPress={()=>{const hora=horarioAdiadoPlano(fuso,dia,n);if(!hora){setErro('Esse horário ultrapassa o dia de hoje. Escolha outro.');return;}setH(hora);setErro('');}}/>)}</View>
     <Campo rotulo="Horário (HH:mm)" value={h} onChangeText={setH} editable={!ocupado} dica="Em branco = a qualquer hora"/>
     <Campo rotulo="Duração (minutos)" value={m} onChangeText={setM} editable={!ocupado} keyboardType="number-pad" dica="Em branco = sem duração"/>
     {erro?<Texto tom="atrasado">{erro}</Texto>:null}
@@ -45,6 +47,23 @@ function PreferenciasLembrete({valor,ocupado,frequencia,aoSalvar}:{valor:Lembret
   </View>;
 }
 
+/* Cronômetro privado, somente na sessão aberta; nunca registra automaticamente. */
+function TempoDoIndicador({ocupado,aoUsar}:{ocupado:boolean;aoUsar:(min:number)=>void}) {
+  const [inicio,setInicio]=useState<number|null>(null);
+  const [contado,setContado]=useState(0);
+  const [agora,setAgora]=useState(0);
+  useEffect(()=>{if(inicio===null){return;}const id=setInterval(()=>setAgora(Date.now()),1000);return()=>clearInterval(id);},[inicio]);
+  const segundos=Math.floor((contado+(inicio===null?0:Math.max(0,agora-inicio)))/1000);
+  return <View className="gap-2">
+    <Texto estilo="detalhe" tom="suave">Cronômetro desta sessão · fechar o check-in descarta o tempo não registrado.</Texto>
+    <Texto estilo="botao">{Math.floor(segundos/60)}:{String(segundos%60).padStart(2,'0')}</Texto>
+    <View className="flex-row flex-wrap gap-2">
+      {inicio===null?<Botao titulo={contado?'Continuar':'Iniciar'} pequeno tipo="contorno" disabled={ocupado} onPress={()=>{const t=Date.now();setAgora(t);setInicio(t);}}/>:<Botao titulo="Pausar" pequeno tipo="contorno" disabled={ocupado} onPress={()=>{setContado(n=>n+Math.max(0,Date.now()-inicio));setInicio(null);}}/>}
+      <Botao titulo="Usar minutos" pequeno tipo="contorno" disabled={ocupado||inicio!==null||segundos<60} onPress={()=>aoUsar(Math.floor(segundos/60))}/>
+      <Botao titulo="Zerar" pequeno tipo="texto" disabled={ocupado||(!contado&&inicio===null)} onPress={()=>{setInicio(null);setContado(0);setAgora(0);}}/>
+    </View>
+  </View>;
+}
 function Valor({metrica,serie,valor,ocupado,aoSalvar,aoLimpar}:{
   metrica:PlanoPessoalV1['metrics'][number];serie:SeriePlano;valor:number|null;ocupado:boolean;aoSalvar:(n:number)=>void;aoLimpar:()=>void;
 }) {
@@ -61,6 +80,8 @@ function Valor({metrica,serie,valor,ocupado,aoSalvar,aoLimpar}:{
     <Texto estilo="botao">{metrica.name}</Texto>
     <Texto estilo="detalhe" tom="suave">{serie.frequency==='weekly'?'Semanal':'Diário'} · {valor===null?'Sem registro':String(valor)+' '+serie.unit}</Texto>
     {rapidas.length?<Fichas rotulo={'Escolher valor de '+metrica.name} valor={v} opcoes={rapidas.map(n=>[String(n),String(n)])} aoTocar={n=>{if(!ocupado){setV(n);setErro('');}}}/>:null}
+    {incrementosRascunhoPlano(metrica).length?<View className="flex-row flex-wrap gap-2">{incrementosRascunhoPlano(metrica).map(n=><Botao key={n} titulo={`+${n} ${metrica.unit}`} pequeno tipo="contorno" disabled={ocupado||somarRascunhoPlano(metrica,v,n)===null} onPress={()=>{const valor=somarRascunhoPlano(metrica,v,n);if(valor!==null){setV(String(valor));setErro('');}}}/>)}</View>:null}
+    {minutosNoIndicador(metrica)?<TempoDoIndicador ocupado={ocupado} aoUsar={n=>{try{valorDeMetrica(metrica,n);setV(String(n));setErro('');}catch{setErro('Tempo fora da escala.');}}}/>:null}
     <Campo rotulo={metrica.unit+' · '+metrica.min+(metrica.max===null?' ou mais':' a '+metrica.max)} keyboardType="decimal-pad" value={v} onChangeText={setV} erro={erro} editable={!ocupado} dica={metrica.kind==='rating'?metrica.lowLabel+' — '+metrica.highLabel:undefined}/>
     <View className="flex-row flex-wrap gap-2"><Botao titulo="Registrar" pequeno disabled={ocupado} onPress={salvar}/>{valor!==null?<Botao titulo="Apagar registro" pequeno tipo="texto" disabled={ocupado} onPress={aoLimpar}/>:null}</View>
   </View>;
@@ -202,7 +223,7 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
           <Texto estilo="botao">{a.time??'A qualquer hora'} · {a.name}</Texto>
           {dia.dia===hojePlano&&plano.status==='active'?<Botao titulo="Alterar somente hoje" pequeno tipo="contorno" disabled={bloqueado} onPress={()=>setEditandoDia(a.id)}/>:null}
           {dia.excecoes.some(x=>x.activity_id===a.id&&x.active&&x.revision===rev)?<Texto estilo="detalhe" tom="suave">Horário/duração ajustados neste dia.</Texto>:null}
-          {editandoDia===a.id&&dia.dia===hojePlano&&p.activities.some(x=>x.id===a.id)?<EditarSomenteHoje key={dia.dia+':'+a.id+':'+contador} atividade={a} original={p.activities.find(x=>x.id===a.id)!} excecao={dia.excecoes.find(x=>x.activity_id===a.id)} ocupado={bloqueado} aoCancelar={()=>setEditandoDia(null)} aoSalvar={(h,m)=>void executar(operacaoExcecao(owner,plano.id,rev,dia.dia,a.id,dia.excecoes.find(x=>x.activity_id===a.id)?.version??0,true,h,m))} aoRestaurar={()=>void executar(operacaoExcecao(owner,plano.id,rev,dia.dia,a.id,dia.excecoes.find(x=>x.activity_id===a.id)?.version??0,false,null,null))}/>:null}
+          {editandoDia===a.id&&dia.dia===hojePlano&&p.activities.some(x=>x.id===a.id)?<EditarSomenteHoje key={dia.dia+':'+a.id+':'+contador} atividade={a} dia={dia.dia} fuso={p.timezone} original={p.activities.find(x=>x.id===a.id)!} excecao={dia.excecoes.find(x=>x.activity_id===a.id)} ocupado={bloqueado} aoCancelar={()=>setEditandoDia(null)} aoSalvar={(h,m)=>void executar(operacaoExcecao(owner,plano.id,rev,dia.dia,a.id,dia.excecoes.find(x=>x.activity_id===a.id)?.version??0,true,h,m))} aoRestaurar={()=>void executar(operacaoExcecao(owner,plano.id,rev,dia.dia,a.id,dia.excecoes.find(x=>x.activity_id===a.id)?.version??0,false,null,null))}/>:null}
           <Botao titulo="Editar programação" accessibilityLabel={'Editar '+a.name} pequeno tipo="texto" disabled={ocupado||!!tentativa||plano.status==='archived'} onPress={()=>aoEditar(ultima,a.id,{secao:'dia',atividade:foco??a.id})}/>
           {a.durationMinutes?<Texto estilo="detalhe" tom="suave">{a.durationMinutes} min{a.optional?' · Opcional':''}</Texto>:a.optional?<Texto estilo="detalhe" tom="suave">Opcional</Texto>:null}
           {a.instructions?<><Botao titulo={expandidas.includes(a.id)?'Recolher instruções':'Ver instruções'} pequeno tipo="texto" accessibilityState={{expanded:expandidas.includes(a.id)}} onPress={()=>setExpandidas(xs=>xs.includes(a.id)?xs.filter(x=>x!==a.id):[...xs,a.id])}/>{expandidas.includes(a.id)?<Texto>{a.instructions}</Texto>:null}</>:null}
