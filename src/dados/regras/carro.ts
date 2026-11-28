@@ -210,7 +210,8 @@ export function verbaDoCarro(c: Carro, ls: Abastecimento[], hoje: string) {
 }
 export const ateQuando = (per: string, hoje: string) => (per === 'week' ? 'até domingo' : per === 'fortnight' && +hoje.slice(8, 10) <= 15 ? 'até dia 15' : 'até o fim do mês');
 
-/* km por litro: de um tanque cheio (com km) ao próximo, somando os litros do meio; trecho com mais de um combustível não conta */
+/* km por litro: de um tanque cheio (com km) ao próximo. Se os abastecimentos registram combustíveis diferentes,
+   o trecho fica fora da média para não atribuir os litros de fechamento ao combustível errado. */
 export function kmPorLitro(c: Carro, ls: Abastecimento[], f?: string) {
   let km = 0,
     lt = 0,
@@ -224,10 +225,8 @@ export function kmPorLitro(c: Carro, ls: Abastecimento[], f?: string) {
       continue;
     }
     acc += litrosDe(l);
-    if (!l.full_tank) {
-      tipos.add(q);
-      continue;
-    }
+    tipos.add(q); // o abastecimento de fechamento também contribui para os litros do trecho
+    if (!l.full_tank) continue;
     if (l.km != null && l.km > ancora.km! && tipos.size === 1 && (!f || tipos.has(f))) ((km += l.km - ancora.km!), (lt += acc));
     ancora = l.km != null ? l : null;
     acc = 0;

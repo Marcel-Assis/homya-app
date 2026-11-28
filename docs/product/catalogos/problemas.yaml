@@ -939,13 +939,14 @@ problemas:
     dado continua 1. Aplicar atualização com confirmação se necessário, desfazer também as mudanças, tratar…'
   frente: T05
   arquivos:
+  - src/components/eu/Registrar.tsx
   - src/dados/regras/habitos/dieta.ts
   modulos:
   - habitos.dieta
   validacao_codex: Confirmado no consumidor · P1
-  validacao_evidencia: V09 comprova P.up e aviso no planejador; [Registrar L1158] só aplica P.add. Clique, undo e persistência pendentes.
+  validacao_evidencia: Na main 0bc2a11 o clique mantém apenas as inclusões. O candidato leva os aumentos à fila, relata só o que foi iniciado e oferece desfazer em ordem inversa. Cobertura direcionada em __tests__/dieta-compra.test.ts.
   estado_na_main: aberto
-  verificado_em: 35ebd24
+  verificado_em: 0bc2a11
   oportunidade: EVO-IA-009
 - id: IA-010
   origem: ChatGPT (auditoria independente)
@@ -1763,9 +1764,9 @@ problemas:
   modulos:
   - carro
   validacao_codex: Limitado ao algoritmo · investigação
-  validacao_evidencia: '[kmPorLitro] usa volume final; efeito depende de qual combustível foi consumido e da mistura residual. Sem ground truth de tanque.'
+  validacao_evidencia: Na main 0bc2a11 o tipo do abastecimento que fecha o trecho fica fora do filtro. O candidato descarta trechos com combustíveis registrados diferentes. A regressão em __tests__/carro.test.ts cobre a mudança no fechamento e o trecho seguinte. Consumo real por componente não é medido.
   estado_na_main: aberto
-  verificado_em: 35ebd24
+  verificado_em: 0bc2a11
   oportunidade: EVO-IA-058
 - id: IA-059
   origem: ChatGPT (auditoria independente)

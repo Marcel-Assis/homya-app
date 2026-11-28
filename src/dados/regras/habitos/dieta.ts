@@ -563,6 +563,34 @@ export function planoDaLista(
   });
   return P;
 }
+/* Executa as duas partes do plano e anuncia apenas alterações efetivamente iniciadas.
+   O desfazer inverte a ordem das operações. A fila ainda confirma a gravação no servidor. */
+export function aplicarPlanoLista(
+  previsto: PlanoLista,
+  acoes: {
+    adicionar: (x: PlanoLista['add'][number]) => (() => void) | undefined;
+    atualizar: (x: PlanoLista['up'][number]) => (() => void) | undefined;
+  },
+) {
+  const plano: PlanoLista = { ...previsto, add: [], up: [] };
+  const voltas: (() => void)[] = [];
+  let falhas = 0;
+  for (const item of previsto.add) {
+    const voltar = acoes.adicionar(item);
+    if (voltar) {
+      plano.add.push(item);
+      voltas.push(voltar);
+    } else falhas++;
+  }
+  for (const item of previsto.up) {
+    const voltar = acoes.atualizar(item);
+    if (voltar) {
+      plano.up.push(item);
+      voltas.push(voltar);
+    } else falhas++;
+  }
+  return { plano, falhas, desfazer: voltas.length ? () => [...voltas].reverse().forEach(v => v()) : undefined };
+}
 export function avisoDoPlano(P: PlanoLista) {
   if (!P.add.length && !P.up.length)
     return P.had.length ? 'Os alimentos da dieta já estão na lista' : P.tem.length ? 'Os alimentos da dieta já tem em casa' : 'Nada para pôr na lista';

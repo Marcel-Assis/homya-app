@@ -2,15 +2,15 @@
 
 Base `89f322abadef9b0f7cdd67a83185bd6905d323be`, 26/11/2026. Formato compacto: ordinais na ordem da fonte ou expansão indicada; uma descrição por caso, agrupadas somente quando parametrizadas. A fonte executável continua canônica; os hashes permitem conferir alterações. Para investigar: `npx jest --ci --runTestsByPath __tests__/<arquivo>`; concluir com `npm run verificar` e gates aplicáveis. Nenhuma descrição clínica, financeira ou comercial constitui autorização de produto ou recomendação médica.
 
-## 1. dieta-compra.test.ts — 3 caso(s)
+## 1. dieta-compra.test.ts — 6 caso(s)
 
-[Fonte](../../../__tests__/dieta-compra.test.ts) · blob `2da906a8b2602e072a848a876ff7cdf74323b096`.
+[Fonte](../../../__tests__/dieta-compra.test.ts) · blob `9bb617e533a92ed9876dabeb8f72db6c7d070eb3`.
 
-**Quando usar:** Dieta → Compras; conversão e pacote, I01/I04.
+**Quando usar:** Dieta → Compras: conversão, pacote e aplicação do plano, I01/I04 e IA-009.
 
-**Asserções por caso:** 1. Leite em 12 un, consumo semanal gera 2 caixas de 1 L. 2. Sete pães comprados por kg geram cerca de 350 g. 3. Batata-doce a granel sem pack; arroz em pacote de 5 kg gera um pacote.
+**Asserções por caso:** 1. Leite em 12 un, consumo semanal gera 2 caixas de 1 L. 2. Sete pães comprados por kg geram cerca de 350 g. 3. Batata-doce a granel sem pacote e arroz com pacote de 5 kg. 4. Aplica inclusão e aumento de quantidade, mostra atualização e desfaz em ordem inversa. 5. A atualização recusada pelo aplicador fica fora do aviso de sucesso e não gera desfazer. 6. Preserva o carrinho, o estoque e quantidades incompatíveis.
 
-**Limites:** Não prova quantidade realmente comprada, preço efetivo, equivalência nutricional, estoque ou lançamento financeiro.
+**Limites:** A aplicação usa callbacks simulados. O teste não confirma gravação no servidor, quantidade efetivamente comprada, estoque real, preço ou lançamento financeiro.
 
 ## 2. dieta-medida.test.ts — 3 caso(s)
 

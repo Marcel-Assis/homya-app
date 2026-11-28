@@ -58,3 +58,13 @@ test('a data escrita', () => {
   expect(lerData('10/3/25', '2026-10-21')).toBe('2025-03-10');
   expect(lerData('31/02', '2026-10-21')).toBeNull();
 });
+test('IA-058: mudança de combustível no tanque cheio final invalida o trecho misto', () => {
+  const ls = [ab('2026-09-01', 300, 6, { km: 10000 }), ab('2026-09-10', 200, 4, { km: 10500, fuel: 'e' })];
+  expect(kmPorLitro(c, ls)).toBeNull();
+  expect(kmPorLitro(c, ls, 'g')).toBeNull();
+  expect(kmPorLitro(c, ls, 'e')).toBeNull();
+  const seguinte = [...ls, ab('2026-09-20', 200, 4, { km: 10900, fuel: 'e' })];
+  expect(kmPorLitro(c, seguinte)).toBeCloseTo(400 / 50);
+  expect(kmPorLitro(c, seguinte, 'e')).toBeCloseTo(400 / 50);
+  expect(kmPorLitro(c, seguinte, 'g')).toBeNull();
+});

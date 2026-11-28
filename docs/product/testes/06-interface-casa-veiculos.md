@@ -112,13 +112,13 @@ Base `392a23c03fb40f367f549dc2b6a38c88ab499d5a`, 26/11/2026. Ordinais por declar
 
 **Limites:** Não executa rolagem, router real ou restauração de estado. Complementar voltar-e-versao e web.
 
-## 12. carro.test.ts — 6 casos
+## 12. carro.test.ts — 7 casos
 
-[Fonte](../../../__tests__/carro.test.ts) · blob `a0847d44798a25dc28d64ec00214c0b034005d79`.
+[Fonte](../../../__tests__/carro.test.ts) · blob `9133c5a6926f9daa6847deac120939f6af073420`.
 
 **Quando usar:** Veículos, verba, consumo, combustível, vencimento e data.
 
-**Asserções:** 1. Verba40L×6,5=260, gasto semanal120/sobra140; mês300−220=80; sem verba null. 2. Dois tanques cheios e parcial calculam 500/50; trecho com mistura não altera. 3. Sem etanol null, com ambos fallback 70%=4,2 não próprio. 4. Km49000 abaixo de50000 avisa,51000 não,70000 avisa. 5. Óleo vencido10/10, aviso5 dias, sem histórico pede anotação. 6. Datas 10/03 atual,25/12 anterior,10/3/25 e 31/02 inválida.
+**Asserções:** 1. Verba40L×6,5=260, gasto semanal120/sobra140; mês300−220=80; sem verba null. 2. Dois tanques cheios e parcial calculam 500/50; trecho com mistura não altera. 3. Sem etanol null, com ambos fallback 70%=4,2 não próprio. 4. Km49000 abaixo de50000 avisa,51000 não,70000 avisa. 5. Óleo vencido10/10, aviso5 dias, sem histórico pede anotação. 6. Datas 10/03 atual, 25/12 anterior, 10/3/25 e 31/02 inválida. 7. Mudança de combustível no fechamento exclui o trecho da média geral e por combustível. O trecho seguinte com registros compatíveis contribui normalmente.
 
 **Limites:** Não prova consumo de todo trecho, preço atual, sensor, conversão de energia, histórico concorrente ou execução de manutenção. Cruzar dinheiro/Hoje e IA-058/059/066.
 
