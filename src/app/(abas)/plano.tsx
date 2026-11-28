@@ -37,9 +37,10 @@ const COR: Record<string, Cor> = {
 
 /* uma parte na capa: nome e %, quanto vai, a barra e de quanto cabe (a palavra diz o estado; a cor fica na barra) */
 function ParteNaCapa({ x }: { x: GrupoPlano }) {
-  const pc = x.alvo > 0 ? Math.min(1, x.v / x.alvo) : x.v > 0 ? 1 : 0,
-    sobra = Math.round((x.alvo - x.v) * 100) / 100;
-  const estado = x.g === 's' ? (sobra <= 0 ? 'em dia' : `falta ${brl(sobra)}`) : sobra >= 0 ? `ainda cabe ${brl(sobra)}` : `passou ${brl(-sobra)}`;
+  const limite = x.g !== 's';
+  const pc = x.alvo > 0 ? x.v / x.alvo : x.v > 0 ? Infinity : 0;
+  const sobra = Math.round((x.alvo - x.v) * 100) / 100;
+  const estado = limite ? (sobra >= 0 ? `ainda cabe ${brl(sobra)}` : `passou ${brl(-sobra)}`) : sobra <= 0 ? 'em dia' : `falta ${brl(sobra)}`;
   return (
     <View className="mt-4">
       <View className="mb-1.5 flex-row items-baseline justify-between">
@@ -51,7 +52,7 @@ function ParteNaCapa({ x }: { x: GrupoPlano }) {
         </Texto>
         <Texto className="font-semi text-capa-texto">{brl(x.v)}</Texto>
       </View>
-      <Barra pct={pc} cor={COR[x.g]} sobreCapa rotulo={`${x.nome}: ${brl(x.v)} de ${brl(x.alvo)}, ${estado}`} />
+      <Barra limite={limite} pct={pc} cor={COR[x.g]} sobreCapa rotulo={`${x.nome}: ${brl(x.v)} de ${brl(x.alvo)}, ${estado}`} />
       <View className="mt-1.5 flex-row justify-between">
         <Texto estilo="detalhe" className="text-capa-texto opacity-70">{`de ${brl(x.alvo)}`}</Texto>
         <Texto estilo="detalhe" className={x.g !== 's' && sobra < 0 ? 'font-semi text-capa-texto' : 'text-capa-texto opacity-70'}>

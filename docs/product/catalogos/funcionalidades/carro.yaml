@@ -21,10 +21,14 @@ funcionalidades:
   - id: carro.abastecer
     nome: Abastecer
     aliases: [abastecimento, posto, recarga elétrica]
-    descricao: Litros ou kWh, preço da bomba, km; calcula km por litro e o que sobra da verba.
+    descricao: Registra litros ou kWh, preço e quilometragem. Calcula o consumo e o que sobra da verba.
     onde: + › Abastecer; /carro
     simbolos: [src/components/dinheiro/Carro.tsx#JanelaAbastecer, src/components/dinheiro/Carro.tsx#Abastecer, src/dados/carro.ts#useCarro.abastecer, src/dados/regras/carro.ts#kmPorLitro, src/dados/regras/carro.ts#precoBomba]
-    regras_estado: nao-verificado
+    problemas: [IA-058]
+    regras:
+    - regra: O cálculo usa os litros dos abastecimentos entre dois tanques cheios com km e inclui os litros do fechamento. Trechos com diferentes combustíveis registrados ficam fora da média.
+      evidencia: src/dados/regras/carro.ts#kmPorLitro
+    regras_estado: lido-no-codigo
     estado: implementada
   - id: carro.etanol
     nome: Etanol ou gasolina

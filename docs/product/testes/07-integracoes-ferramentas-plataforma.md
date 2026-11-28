@@ -4,7 +4,7 @@ Base `392a23c03fb40f367f549dc2b6a38c88ab499d5a`, 26/11/2026. Ordinais por fonte 
 
 ## 1. contexto.test.ts — 29 casos
 
-[Fonte](../../../__tests__/contexto.test.ts) · blob `a51402c24054982667325a0294bae94a64d47819`.
+[Fonte](../../../__tests__/contexto.test.ts) · blob `c6e78e9b589248893c5823645e4e2baac20bdde9`.
 
 **Quando usar:** Ferramentas de contexto/impacto, integridade de catálogos e verificação.
 
@@ -62,15 +62,17 @@ Base `392a23c03fb40f367f549dc2b6a38c88ab499d5a`, 26/11/2026. Ordinais por fonte 
 
 **Limites:** Não abre câmera nem lê QR real, não testa CSP efetiva, permissões, vulnerabilidades ou demais diretivas.
 
-## 7. ligacoes.test.tsx — 20 casos
+## 7. ligacoes.test.tsx — 22 casos
 
-[Fonte](../../../__tests__/ligacoes.test.tsx) · blob `bdf1c25ee8eb3ab518113010d527765d36e474fb`.
+[Fonte](../../../__tests__/ligacoes.test.tsx) · blob `00b738c53a4cffe1abd6ead0dc77d19e9bdeec83`.
 
 **Quando usar:** Integração de cliente via DadosProvider, fila, banco simulado e releitura; priorizar alterações transversais.
 
 **Asserções:** 1. Anotar4 partes→shopping_items/bills/tasks/events, após enviar Leite/Luz150, projeções Lixo/Dentista/Luz e meta20. 2. Compra existente omitida, cria Pão/tarefa, desfazer restaura fila vazia e Leite; não testa duplicidade financeira apesar do título. 3. Almoço35 ontem e gasolina200/6,25 gravados nas tabelas certas, gasto35, carro450. 4. Hoje ordena atraso, Dentista, Internet, louça, exclui tarefa de outro e Agora atraso. 5. Pagar no Hoje remove item e total pago120 após enviar. 6. Carro vencido/tarefa Correr/Meditar, sem duplicar hábito por tarefa, marcar Meditar e manutenção os remove. 7. Finalizar compra40,7/2 preços via RPC finish_purchase, retira marcados, deixa Café, dinheiro40,7/verba459,3/histórico11,8/dieta src hist antes e após enviar, pontos12. 8. Colar lista importa Arroz/Batata, ignora Leite/Café riscado, duas operações, envia e desfaz depois, uma linha retorna null. 9. Concluir compartilhada +15 no prazo, privada não soma, Hoje ambas feitas, placar igual após enviar. 10. Desfazer pré-envio tira pontos e fila. 11. Ocultar game desliga jogo/liga. 12. Nota compartilhada cria tarefa vencimento23/10, só passo aberto, Hoje e meta20. 13. Nota privada mantém private, Hoje e meta0. 14. TODO sem asserções: passo ligado a compra ou conta, janela ainda ausente conforme título. 15. Concluir treino gera entrada0/@p1 e RPC/goal_entries; desfazer limpa e reabre. 16. Estudar Inglês com 25min gera25/s1, concluir corrida sem km não inventa entrada. 17. Exercício40kg/1×10 conclui treino, sem entrada extra, desfazer reabre e limpa. 18. Corrida ontem não fecha tarefa, hoje fecha, estudo30 fecha e não duplica tempo; após enviar permanecem fechadas. 19. Subscrições incluem 11 tabelas listadas (shopping_items, bills, bill_payments, tasks, completions, events, purchases, notes, expenses, goal_entries, fuel_logs). 20. Anotar leite e ideia gera 2 operações em shopping_items/notes, nota privada após enviar aparece no Hoje, desfazer remove nota (não afirma explicitamente compra removida no final).
 
-**Limites:** 19 casos ativos e 1 TODO. RPCs finish_purchase/complete_task são funções simuladas, não PostgreSQL real. Testa efeitos locais/releitura sob cenários escolhidos, não autorização/RLS, concorrência, retry, falhas parciais, entrega realtime, transações de servidor nem todos os destinos do Anotar. Mudança em contratos de integração deve rodar esta suíte e regras de origem/destino, regressão completa e pgTAP aplicável.
+**Regressões IA-049:** inserir 14h preserva ID e hora das 20h após releitura, e Desfazer remove apenas o novo horário. Editar 08h para 22h conserva o ID da linha editada e não muda a outra.
+
+**Limites:** 21 casos ativos e 1 TODO. RPCs finish_purchase/complete_task são funções simuladas, não PostgreSQL real. Testa efeitos locais/releitura sob cenários escolhidos, não autorização/RLS, concorrência, retry, falhas parciais, entrega realtime, transações de servidor nem todos os destinos do Anotar. Mudança em contratos de integração deve rodar esta suíte e regras de origem/destino, regressão completa e pgTAP aplicável.
 
 ## 8. linhas-casa.test.ts — 2 casos
 
@@ -215,3 +217,14 @@ Base `392a23c03fb40f367f549dc2b6a38c88ab499d5a`, 26/11/2026. Ordinais por fonte 
 ## Síntese
 
 21 suítes, 243 casos identificados, incluindo um TODO sem execução. O total de casos é derivado de leitura e expansão de matrizes, não execução nova. Não confundir catálogo de títulos com asserções, nem mocks de banco com banco real. Mudanças em integração exigem ligacoes, suítes das origens/destinos e regressão/pgTAP aplicável. Telemetria/privacidade, seleção de testes, configuração, tokens, navegação e widgets permanecem transversais. Nenhuma alteração funcional.
+
+
+## 22. uso-sessao.test.tsx — 4 casos
+
+[Fonte](../../../__tests__/uso-sessao.test.tsx) · blob `93e1b5f8b5ea699d275670cae3c02344ce892a45`.
+
+**Quando usar:** Isolamento da telemetria entre contas e ciclos de sessão.
+
+**Asserções:** 1. A troca de conta descarta os eventos antigos e envia a nova abertura com credencial correspondente. 2. Uma resposta de rede atrasada não reinsere eventos do primeiro ciclo quando a conta volta. 3. Origem de navegação atrasada da conta anterior é descartada. 4. O lote não é enviado se a sessão do cliente já divergiu.
+
+**Limites:** Sessões e transporte simulados. Essa suíte não mede entrega ou observabilidade de produção.

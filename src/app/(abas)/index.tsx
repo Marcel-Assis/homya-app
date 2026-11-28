@@ -118,6 +118,7 @@ export default function Hoje() {
       lerPainelPlanos(ownerPlano,diaConsulta,fuso).then(painel=>{if(vivo){setLinhasPlano({owner:ownerPlano,dia:diaConsulta,casaId,painel});setEstadoPlano({chave:chavePlano,estado:'ok'});}}).catch(()=>{if(vivo){setEstadoPlano({chave:chavePlano,estado:'erro'});}});
     }
     return()=>{vivo=false;};
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Revisão, releitura manual e mudanças no hábito vinculado disparam nova consulta dos Programas em foco.
   },[ownerPlano,diaConsulta,mostrarPlanos,relerPlano,revisaoPlanos,dados.entradas,dados.habitos,casaId,chavePlano]));
   const passos = usePrimeirosPassos();
   const focoEu = useFocoEu();

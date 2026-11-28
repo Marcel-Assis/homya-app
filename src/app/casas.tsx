@@ -4,11 +4,13 @@ import { House, LogOut } from 'lucide-react-native';
 
 import { Grupo, Linha } from '@/components/ui';
 import { Tela } from '@/components/ui/Tela';
+import { useSairDaConta } from '@/components/eu/Conta';
 import { BoasVindas } from '@/components/eu/BoasVindas';
 import { useSessao } from '@/dados/sessao';
 
 export default function Casas() {
-  const { casas, escolherCasa, sair } = useSessao();
+  const { casas, escolherCasa } = useSessao();
+  const sair = useSairDaConta();
   if (!casas.length) return <BoasVindas />;
   return (
     <Tela titulo="Suas casas" direita={<></>}>

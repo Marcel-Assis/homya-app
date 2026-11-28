@@ -47,6 +47,7 @@ import { cfgLuta, lutaTexto } from '@/dados/regras/habitos/luta';
 import { erroDoRegistro, livroAtual, livros, livrosDepois, paginas, paginasDoRegistro, previsao, cfgDosLivros } from '@/dados/regras/habitos/leitura';
 import { diaDoCiclo, FLUXOS, infoCiclo, limparInfo, listaDeSintomas, AVISO_CICLO } from '@/dados/regras/habitos/ciclo';
 import {
+  aplicarPlanoLista,
   avisoDoPlano,
   BASE_DIETA,
   cfgDieta,
@@ -1142,8 +1143,8 @@ function Ciclo({ g, c }: Props) {
 /* ---------- dieta: as kcal de hoje, as refeições, quanto custa no período e pôr na lista ---------- */
 function Dieta({ g, c, parte }: Props & { parte?: 'hoje' | 'plano' }) {
   const { definirDia } = useHabitos();
-  const { dados } = useDados();
-  const { anotarItem } = useCompras();
+  const { dados, casaId } = useDados();
+  const { anotarItem, mudarItem } = useCompras();
   const aviso = useAviso();
   const cf = cfgDieta(g),
     on = diaDeDieta(cf, c.hoje),
@@ -1157,8 +1158,16 @@ function Dieta({ g, c, parte }: Props & { parte?: 'hoje' | 'plano' }) {
   };
   const porNaLista = () => {
     const P = planoDaLista(cf, per, c.precos || [], dados.compras, new Set(dados.frequentes.filter(f => (f as { stock?: number }).stock === 2).map(f => chaveProduto(f.title))));
-    const volta = P.add.map(x => anotarItem(`${x.title}`, x.quantity).desfazer).filter(Boolean) as (() => void)[];
-    aviso(avisoDoPlano(P), volta.length ? { desfazer: () => volta.forEach(f => f()) } : undefined);
+    const resultado = aplicarPlanoLista(P, {
+      adicionar: x => anotarItem(x.title, x.quantity).desfazer,
+      atualizar: x => {
+        const item = dados.compras.find(i => i.id === x.id && !i.checked && i.quantity === x.de);
+        return item && casaId ? mudarItem(item, { quantity: x.para }) : undefined;
+      },
+    });
+    const resumo = avisoDoPlano(resultado.plano);
+    const msg = resultado.falhas ? (resultado.desfazer ? `${resumo}. Algumas alterações não foram feitas. Confira a lista.` : 'Não deu para atualizar a lista de Compras.') : resumo;
+    aviso(msg, resultado.desfazer ? { desfazer: resultado.desfazer } : undefined);
   };
   const S0 = somaDaDieta(cf, per, c.precos || []),
     pw = PERIODOS_DIETA[per][2],
@@ -1200,7 +1209,7 @@ function Dieta({ g, c, parte }: Props & { parte?: 'hoje' | 'plano' }) {
             <Texto estilo="numero" className="mb-2">
               {brl(S0.tot)}
             </Texto>
-            {S0.bud ? <Barra pct={S0.tot / S0.bud} rotulo={`Verba: ${Math.round((S0.tot / S0.bud) * 100)}%`} cor="grafico-2" /> : null}
+            {S0.bud ? <Barra limite pct={S0.tot / S0.bud} rotulo={`Verba: ${Math.round((S0.tot / S0.bud) * 100)}%`} cor="grafico-2" /> : null}
             <Texto estilo="detalhe" tom="suave" className="mt-2">
               {S0.bud ? `Verba ${brl(S0.bud)} · ` : 'Sem verba: ponha uma em Editar'}
               {S0.bud ? <Texto estilo="detalhe" tom={S0.tot > S0.bud ? 'atrasado' : 'suave'}>{S0.tot > S0.bud ? `${brl(S0.tot - S0.bud)} acima` : `ainda sobra ${brl(S0.bud - S0.tot)}`}</Texto> : null}

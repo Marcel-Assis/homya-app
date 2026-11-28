@@ -167,6 +167,10 @@ funcionalidades:
     regras:
     - regra: O alvo de cada parte é a renda vezes a porcentagem dela; o que já vai nela são as contas do mês (com a estimativa das que variam), o mercado previsto e o Guardar.
       evidencia: src/dados/regras/plano.ts#planoDoMes
+    - regra: Essencial e Desejos exibem tetos de despesa e destacam quando o gasto passa do teto. Guardar mantém o indicador de meta alcançada.
+      evidencia: "src/app/(abas)/plano.tsx#ParteNaCapa"
+    - regra: A barra de cada limite por categoria sinaliza o excesso e informa o percentual integral ao leitor de tela.
+      evidencia: "src/app/(abas)/dinheiro.tsx#Dinheiro"
     - regra: A conta com parte própria sai do tipo e entra na parte escolhida, com o nome dela.
       evidencia: src/dados/regras/plano.ts#planoDoMes
     - regra: A sugestão de guardar por mês é o que falta para o alvo, no máximo o que sobra, em dezenas (no mínimo 10); a verba do mercado sugerida é o essencial menos as contas fixas, em dezenas.

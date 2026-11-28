@@ -21,6 +21,8 @@ export type OperacaoPular = Database['public']['Functions']['personal_plan_set_s
 export type OperacaoLembretes = Omit<Database['public']['Functions']['personal_plan_set_reminders']['Args'],'p_checkin'> & {p_checkin:string|null};
 export type DiaSalvo = { revisao: RevisaoPlano | null; dia: string; series: SeriePlano[]; registros: Row<'personal_plan_entries'>[]; atividades: Row<'personal_plan_activity_entries'>[]; vinculados:ValorVinculado[]; vinculos:VinculoPlano[]; excecoes:ExcecaoPlano[] };
 export type OperacaoFavoritos = Database['public']['Functions']['personal_plan_set_favorites']['Args'];
+export type OperacaoEscala = Omit<Database['public']['Functions']['personal_plan_schedule_link']['Args'],'p_source'> & {p_source:string|null};
+export type EscalaVinculada = {source_id:string|null;timezone:string;type_map:Record<string,string>;version:number};
 export type OperacaoComparar = Omit<Database['public']['Functions']['personal_plan_compare_record']['Args'],'p_undo_of'> & {p_undo_of:string|null};
 export type OperacaoPlano = Database['public']['Functions']['personal_plan_mutate']['Args'];
 const mensagem = () => new Error('Não foi possível carregar os planos. Confira a conexão.');
@@ -99,7 +101,7 @@ export function useRevisaoPlanos(owner:string|undefined) {
   useEffect(()=>{if(!owner){return;}const ouvir=(conta:string)=>{if(conta===owner){setVersao(v=>v+1);}};ouvintesPlanos.add(ouvir);return()=>{ouvintesPlanos.delete(ouvir);};},[owner]);
   return versao;
 }
-export async function enviarOperacaoPlano(op:OperacaoPlano|OperacaoFavoritos|OperacaoVinculo|OperacaoExcecao|OperacaoLembretes|OperacaoPular|OperacaoComparar) {
+export async function enviarOperacaoPlano(op:OperacaoPlano|OperacaoFavoritos|OperacaoVinculo|OperacaoExcecao|OperacaoLembretes|OperacaoPular|OperacaoComparar|OperacaoEscala) {
   const r=await chamarFuncaoPrivada(op);
   if(r.estado==='ok'){ouvintesPlanos.forEach(fn=>fn(op.p_owner));}
   return r;
@@ -135,7 +137,9 @@ export async function exportarPlanosPessoais(owner:string, plano?:string) {
   const excecoes=await todas((a,b)=>{let q=supabase.from('personal_plan_day_overrides').select('*').eq('owner_id',owner);if(plano){q=q.eq('plan_id',plano);}return q.order('plan_id').order('activity_id').order('on_day').range(a,b);});
   const lembretes=await todas((a,b)=>{let q=supabase.from('personal_plan_reminder_settings').select('*').eq('owner_id',owner);if(plano){q=q.eq('plan_id',plano);}return q.order('plan_id').range(a,b);});
   await verificarConta(owner);
-  return {format:'homya.personal-plan-history',version:1,exportedAt:new Date().toISOString(),planos,revisoes,series,registros,atividades,preferencias,vinculos,excecoes,lembretes,notaVinculos:'Valores vinculados permanecem nos hábitos originais; não são copiados neste arquivo.'};
+  const escalas=await todas((a,b)=>{let q=supabase.from('personal_plan_schedule_links').select('*').eq('owner_id',owner);if(plano){q=q.eq('plan_id',plano);}return q.order('plan_id').range(a,b);});
+  await verificarConta(owner);
+  return {format:'homya.personal-plan-history',version:1,exportedAt:new Date().toISOString(),planos,revisoes,series,registros,atividades,preferencias,vinculos,excecoes,lembretes,escalas,notaVinculos:'Valores vinculados permanecem nos hábitos originais; não são copiados neste arquivo.'};
 }
 export async function contarPlanosAtivos(owner:string):Promise<number> {
   await verificarConta(owner);
@@ -295,4 +299,18 @@ export function inversaComparar(op:OperacaoComparar):OperacaoComparar|null {
     return {...op,p_request:novoId(),p_undo_of:op.p_request,p_before:atual,p_action:op.p_before===null?'clear-record':'record',p_payload:payload};
   }
   return null;
+}
+
+export async function lerEscalaVinculada(owner:string,plano:string):Promise<EscalaVinculada|null>{
+  await verificarConta(owner);
+  const r=await supabase.from('personal_plan_schedule_links').select('source_id,timezone,type_map,version').eq('owner_id',owner).eq('plan_id',plano).maybeSingle();
+  if(r.error){throw mensagem();}
+  await verificarConta(owner);
+  if(!r.data){return null;}
+  const m=r.data.type_map;
+  if(!m||typeof m!=='object'||Array.isArray(m)||Object.values(m).some(x=>typeof x!=='string')){throw mensagem();}
+  return {...r.data,type_map:m as Record<string,string>};
+}
+export function operacaoEscala(owner:string,plano:string,revisao:number,version:number,mode:'link'|'sync'|'unlink',source:string|null=null,mapping:Record<string,string>={}):OperacaoEscala{
+  return {p_owner:owner,p_plan:plano,p_request:novoId(),p_revision:revisao,p_version:version,p_mode:mode,p_source:source,p_mapping:mapping};
 }

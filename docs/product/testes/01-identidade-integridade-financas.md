@@ -48,9 +48,9 @@ Quando usar: cópia local, logout, mudança de conta/casa, defaults de privacida
 
 Limites: funções puras/lista de chaves não demonstram exclusão física, troca de sessão concorrente, segurança de caches, autorização do servidor ou isolamento de analytics. Executar também `supabase/tests/30_r1_isolamento.test.sql` pelo ambiente pgTAP descartável quando o contrato do banco estiver envolvido. Não declarar IA-077 ou demais achados definitivamente resolvidos só com esta suíte.
 
-## 4. fila.test.ts — regras de coalescência, desfechos e mensagens (14 casos expandidos)
+## 4. fila.test.ts — regras de coalescência, desfechos e mensagens (31 casos expandidos)
 
-[Fonte](../../../__tests__/fila.test.ts) · blob `a0d565273433da6dd84cb9e20d09b91aa5072641`.
+[Fonte](../../../__tests__/fila.test.ts) · blob `6d512893e326e60c099889c2ccf86bde1d59c0d6`.
 
 Quando usar: fila-regras, alterações na gravação otimista, políticas de agrupamento, tratamento HTTP e apresentação de recusas.
 
@@ -71,7 +71,11 @@ Quando usar: fila-regras, alterações na gravação otimista, políticas de agr
 | 13 | Mensagem de regra em português recebe prefixo de não salvo e pontuação. |
 | 14 | Erro técnico RLS ou vazio recebe mensagem genérica de recusa/restauração. |
 
-Limites: não testa a fila real em voo, persistência durável, logout, ACK tardio, retry de RPC com efeito, 409, idempotência no servidor nem rollback real. IA-078–081/085 exigem testes específicos adicionais. O índice estático conta a declaração parametrizada de forma diferente da expansão real. Não usar esta suíte como prova de cobertura da fila completa.
+Regressões 15–28: envelope em envio imutável, apagar durante inserção, separação por casa, patch posterior, ACK de A sem consumir B, credencial divergente, leitura tardia, chamadas para a mesma conta durante restauração, 409 para FK e unicidade, falha de armazenamento antes do envio, leitura corrompida, resposta perdida e escritas serializadas.
+
+Regressões F-015: restauração das pendências da mesma conta após sair, bloqueio com falha de escrita e alterações só em memória, e saída sem sobrescrever fila ilegível quando não há alterações em memória.
+
+Limites: fila do cliente com armazenamento e transporte simulados. Idempotência e transações do servidor, saída pelo perfil e concorrência entre aparelhos têm verificações separadas.
 
 ## 5. excluir-ligado.test.ts — espera de retry (2 casos)
 
@@ -209,3 +213,25 @@ Limites: não prova allowlist de domínio, expiração, revogação, papel, acei
 12 suítes lidas integralmente, 86 casos expandidos identificados (incluindo 7 status em fila e 24 combinações de plano-pwa). Não confundir com contagem de casos estáticos do índice. Nenhuma mudança nos testes da branch principal deste PR, nenhuma nova execução destas suítes nesta revisão. A regressão de referência aprovou 116/116 suítes, 985 testes e 1 TODO; o documento descreve as asserções, não certifica ausência de defeitos.
 
 Atenção especial: excluir-ligado.test.ts cobre backoff, assinaturas.test.ts detecta despesas recorrentes, plano.test.ts é orçamento, não entitlement, revenuecat.test.ts cobre fonte fora de src, plano-pwa.test.ts possui expansão dinâmica. Não deduzir seleção pelo nome do arquivo. Autenticação, fila, privacidade e direitos exigem regressão conservadora, mais banco/integração quando aplicável. Estes achados não autorizam reclassificar risco ou renomear suítes nesta etapa.
+
+
+## 13. recuperacao-sdk.test.ts — 2 casos
+
+[Fonte](../../../__tests__/recuperacao-sdk.test.ts) · blob `112f8de60a50d8225bf85a8c0ba3d2da8520c1b1`.
+
+**Quando usar:** Contrato da sessão de recuperação do SDK.
+
+**Asserções:** 1. O retorno de `verifyOtp` instala a sessão na instância de recuperação. Alterar a senha usa essa sessão e a saída local preserva a outra conta. 2. Uma rejeição por código expirado deixa a instância sem sessão e impede enviar a atualização.
+
+**Limites:** SDK real com transporte simulado. Asserções de entrega de e-mail, tempo de expiração real, fluxo visual e configuração implantada dependem de validações separadas.
+
+
+## 14. planos-pessoais.test.ts — 48 casos
+
+[Fonte](../../../__tests__/planos-pessoais.test.ts) · blob `cd666d2c0bfa8388ce190ad761d57b45ec7a9457`.
+
+**Quando usar:** Contratos de importação, edição, calendário, registros, modelos e vínculo privado de Programas.
+
+**Asserções:** Aceitação e recusa do formato v1, validade de IDs/referências/datas, preservação de histórico e revisões ao editar, progressão e ações rápidas sobre a série correta, comparação de janelas sem trocar ausência por zero, modelos e cópia de escala, cronômetro e pulo por data, vínculo por ID e recusa de fonte compartilhada, revogada ou de escala incompatível.
+
+**Limites:** Fixtures locais do cliente. Vínculo persistido, grants, RLS, RPC e exportação devem ser conferidos também no banco descartável. As regras não validam a interface em aparelho.

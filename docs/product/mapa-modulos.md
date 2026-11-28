@@ -82,20 +82,20 @@ flowchart LR
 
 Quantos imports de arquivos de um módulo (linha) apontam para arquivos de outro (coluna). Só os 12 módulos com mais ligações; o resto em `docs/index/DEPENDENCIES.json` (chave `modulos`).
 
-| de \ para | design-system | habitos | sync | casa | dinheiro | hoje | compras | perfil | gamificacao | plus | tarefas | rotina |
+| de \ para | design-system | sync | habitos | casa | dinheiro | hoje | compras | perfil | gamificacao | plus | tarefas | rotina |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **design-system** | · |  | 2 |  |  |  |  | 1 |  | 1 |  |  |
-| **habitos** | 62 | · | 13 | 1 | 2 | 8 | 7 | 2 |  | 17 |  | 1 |
-| **sync** | 5 | 5 | · | 3 | 8 | 3 | 2 | 3 | 2 |  | 2 |  |
-| **casa** | 46 | 3 | 37 | · | 3 | 6 | 1 | 17 | 23 | 4 | 5 |  |
-| **dinheiro** | 61 |  | 34 |  | · | 10 | 12 | 7 |  | 17 |  |  |
-| **hoje** | 23 | 11 | 12 | 8 | 5 | · | 2 | 3 | 6 |  | 8 | 14 |
-| **compras** | 52 |  | 26 | 4 | 5 |  | · | 1 | 1 | 8 |  |  |
-| **perfil** | 26 | 2 | 13 | 6 | 1 | 2 | 3 | · | 8 | 3 |  | 1 |
-| **gamificacao** | 27 |  | 18 | 13 |  | 1 |  | 10 | · | 6 |  |  |
-| **plus** | 11 |  | 5 | 1 | 1 | 1 |  | 5 |  | · |  |  |
-| **tarefas** | 16 | 4 | 7 | 6 |  | 7 | 2 | 3 |  | 7 | · | 2 |
-| **rotina** | 30 | 5 | 14 |  |  | 3 |  |  |  |  | 4 | · |
+| **design-system** | · | 2 |  |  |  |  |  | 1 |  | 1 |  |  |
+| **sync** | 5 | · | 5 | 3 | 8 | 3 | 2 | 3 | 2 |  | 2 |  |
+| **habitos** | 62 | 13 | · | 1 | 2 | 8 | 7 | 2 |  | 17 |  | 1 |
+| **casa** | 46 | 37 | 3 | · | 3 | 6 | 1 | 17 | 23 | 4 | 5 |  |
+| **dinheiro** | 61 | 34 |  |  | · | 10 | 12 | 7 |  | 17 |  |  |
+| **hoje** | 23 | 12 | 11 | 8 | 5 | · | 2 | 3 | 6 |  | 8 | 14 |
+| **compras** | 52 | 27 |  | 4 | 5 |  | · | 1 | 1 | 8 |  |  |
+| **perfil** | 26 | 13 | 2 | 6 | 1 | 2 | 3 | · | 8 | 3 |  | 1 |
+| **gamificacao** | 27 | 18 |  | 13 |  | 1 |  | 10 | · | 6 |  |  |
+| **plus** | 11 | 5 |  | 1 | 1 | 1 |  | 5 |  | · |  |  |
+| **tarefas** | 16 | 7 | 4 | 6 |  | 7 | 2 | 3 |  | 7 | · | 2 |
+| **rotina** | 31 | 15 | 5 |  |  | 3 |  |  |  |  | 4 | · |
 
 ## Ciclos
 

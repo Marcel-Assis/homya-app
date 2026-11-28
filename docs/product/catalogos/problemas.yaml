@@ -57,8 +57,8 @@ problemas:
   modulos:
   - perfil
   - plus
-  validacao_codex: Confirmado em parte · P0 condicional
-  validacao_evidencia: '[Ficha versionada] e [SDK habilitado]; ativação, metadados submetidos e tráfego não verificados.'
+  validacao_codex: 'Ficha candidata revisada · P0 condicional'
+  validacao_evidencia: 'A ficha candidata retirou as promessas de ausência de SDK e compras. Build, tráfego, política e formulários das lojas ainda precisam de conferência.'
   estado_na_main: aberto
   verificado_em: 35ebd24
   oportunidade: EVO-F-003
@@ -92,6 +92,7 @@ problemas:
   - CLAUDE.md
   - src/app/(abas)/compras.tsx
   - src/app/(abas)/dinheiro.tsx
+  - src/app/(abas)/plano.tsx
   - src/components/eu/Registrar.tsx
   - src/components/rotina/FazerBloco.tsx
   - src/components/ui/Graficos.tsx
@@ -101,8 +102,8 @@ problemas:
   - dinheiro
   - habitos
   - rotina
-  validacao_codex: Pendente
-  validacao_evidencia: Ainda requer fixture e assert por operação financeira e sua reversão.
+  validacao_codex: Tratado no candidato L3
+  validacao_evidencia: O teste da Barra cobre limites abaixo, exatamente no teto e acima, inclusive sem teto positivo. Plano distingue Essencial e Desejos da meta Guardar. Revisão visual e CI do SHA final pendentes.
   estado_na_main: aberto
   verificado_em: 35ebd24
   oportunidade: EVO-F-005
@@ -137,8 +138,8 @@ problemas:
   - src/dados/regras/planos.ts
   modulos:
   - plus
-  validacao_codex: Confirmado em parte · P1
-  validacao_evidencia: '[Planos.tsx] oferece sete dias sem confirmação individual; sandbox e promessas de gestão/aviso pendentes.'
+  validacao_codex: 'Texto corrigido no candidato #262'
+  validacao_evidencia: 'A oferta candidata retirou aviso prévio, cancelamento web e trial universal. Conferir gestão pela loja no sandbox.'
   estado_na_main: aberto
   verificado_em: 35ebd24
   oportunidade: EVO-F-007
@@ -285,7 +286,7 @@ problemas:
   - auth
   - perfil
   validacao_codex: Relacionado, pendente
-  validacao_evidencia: V02 comprova falha da fila ao trocar conta; falta reproduzir gesto de sair, aviso e ciclo da cópia local.
+  validacao_evidencia: A candidata exige fila persistida e pede confirmação quando há pendências. Três casos cobrem a persistência, falha em memória e leitura ilegível. A confirmação de saída em aparelho ainda precisa de revisão.
   estado_na_main: aberto
   verificado_em: 35ebd24
   oportunidade: EVO-F-015
@@ -844,8 +845,8 @@ problemas:
   - src/dados/anuncios.ts
   modulos:
   - plus
-  validacao_codex: Confirmado em parte · P0 condicional
-  validacao_evidencia: '[Ficha versionada] e [SDK habilitado]; ativação, metadados submetidos e tráfego não verificados.'
+  validacao_codex: 'Ficha candidata revisada · P0 condicional'
+  validacao_evidencia: 'A ficha candidata retirou as promessas de ausência de SDK e anúncios. Build, tráfego, política e formulários das lojas ainda precisam de conferência.'
   estado_na_main: aberto
   verificado_em: 35ebd24
   oportunidade: EVO-IA-003
@@ -860,8 +861,8 @@ problemas:
   - src/dados/regras/planos.ts
   modulos:
   - plus
-  validacao_codex: Confirmado em parte · P1
-  validacao_evidencia: '[Planos.tsx] oferece sete dias sem confirmação individual; sandbox e promessas de gestão/aviso pendentes.'
+  validacao_codex: 'Texto corrigido no candidato #262'
+  validacao_evidencia: 'Planos e FAQ remetem às condições da loja e já não prometem dias grátis, aviso prévio ou cancelamento pelo site. Conferir termos no sandbox.'
   estado_na_main: aberto
   verificado_em: 35ebd24
   oportunidade: EVO-IA-004
@@ -925,8 +926,8 @@ problemas:
   - src/dados/loja.ts
   modulos:
   - plus
-  validacao_codex: Pendente
-  validacao_evidencia: StoreKit/RevenueCat sandbox, webhooks e metadados do build pendentes.
+  validacao_codex: 'Texto corrigido no candidato #262'
+  validacao_evidencia: 'Falha ambígua recomenda conferir a assinatura e restaurar antes de tentar novamente. Falhas e compra pendente ainda precisam de ensaio em sandbox.'
   estado_na_main: aberto
   verificado_em: 35ebd24
   oportunidade: EVO-IA-008
@@ -938,13 +939,14 @@ problemas:
     dado continua 1. Aplicar atualização com confirmação se necessário, desfazer também as mudanças, tratar…'
   frente: T05
   arquivos:
+  - src/components/eu/Registrar.tsx
   - src/dados/regras/habitos/dieta.ts
   modulos:
   - habitos.dieta
   validacao_codex: Confirmado no consumidor · P1
-  validacao_evidencia: V09 comprova P.up e aviso no planejador; [Registrar L1158] só aplica P.add. Clique, undo e persistência pendentes.
+  validacao_evidencia: Na main 0bc2a11 o clique mantém apenas as inclusões. O candidato leva os aumentos à fila, relata só o que foi iniciado e oferece desfazer em ordem inversa. Cobertura direcionada em __tests__/dieta-compra.test.ts.
   estado_na_main: aberto
-  verificado_em: 35ebd24
+  verificado_em: 0bc2a11
   oportunidade: EVO-IA-009
 - id: IA-010
   origem: ChatGPT (auditoria independente)
@@ -1614,7 +1616,7 @@ problemas:
   modulos:
   - remedios
   validacao_codex: Reproduzido no cliente · P1
-  validacao_evidencia: V11 mostra troca de identidade ao inserir horário e linha com vencimento fora do dia selecionado. Persistência, histórico e notificações pendentes.
+  validacao_evidencia: V11 reproduzido em 0bc2a11. O lote L4 conserva o ID da linha editada e inclui casos de inserção e reordenação com fila em memória. Histórico persistido e notificações em aparelho ainda pendentes.
   estado_na_main: aberto
   verificado_em: 35ebd24
   oportunidade: EVO-IA-049
@@ -1647,7 +1649,7 @@ problemas:
   modulos:
   - remedios
   validacao_codex: Reproduzido no cliente · P1
-  validacao_evidencia: V11 mostra troca de identidade ao inserir horário e linha com vencimento fora do dia selecionado. Persistência, histórico e notificações pendentes.
+  validacao_evidencia: A correção de #239 não está em 0bc2a11. O lote L4 recupera o bloqueio do prazo sem ocorrência e testa o último dia inclusivo.
   estado_na_main: aberto
   verificado_em: 35ebd24
   oportunidade: EVO-IA-051
@@ -1762,9 +1764,9 @@ problemas:
   modulos:
   - carro
   validacao_codex: Limitado ao algoritmo · investigação
-  validacao_evidencia: '[kmPorLitro] usa volume final; efeito depende de qual combustível foi consumido e da mistura residual. Sem ground truth de tanque.'
+  validacao_evidencia: Na main 0bc2a11 o tipo do abastecimento que fecha o trecho fica fora do filtro. O candidato descarta trechos com combustíveis registrados diferentes. A regressão em __tests__/carro.test.ts cobre a mudança no fechamento e o trecho seguinte. Consumo real por componente não é medido.
   estado_na_main: aberto
-  verificado_em: 35ebd24
+  verificado_em: 0bc2a11
   oportunidade: EVO-IA-058
 - id: IA-059
   origem: ChatGPT (auditoria independente)
@@ -2425,8 +2427,8 @@ problemas:
   - src/dados/regras/loja.ts
   modulos:
   - plus
-  validacao_codex: Confirmado no predicado/consumidor · P0 condicional
-  validacao_evidencia: V06 temTeste verifica oferta, não usuário; [Planos.tsx] tem fallback e texto fixo. Sandbox bloqueado.
+  validacao_codex: 'Promessa removida no candidato #262 · P0 condicional'
+  validacao_evidencia: 'O paywall remete à elegibilidade e duração informadas pela loja. Confirmar oferta para contas elegíveis e inelegíveis no sandbox.'
   estado_na_main: aberto
   verificado_em: 35ebd24
   oportunidade: EVO-IA-098
@@ -2441,8 +2443,8 @@ problemas:
   - src/components/eu/Planos.tsx
   modulos:
   - plus
-  validacao_codex: Confirmado no consumidor · P1
-  validacao_evidencia: '[Planos.tsx] exibe preço da loja no total e tabela no equivalente/economia. Storefront e oferta reais pendentes.'
+  validacao_codex: 'Combinação de preços removida no candidato #262'
+  validacao_evidencia: 'Preço na oferta vem do pacote e o preço de referência fica explícito sem loja. O desconto e equivalente anual calculados pela tabela fixa não são exibidos. Conferir storefront no sandbox.'
   estado_na_main: aberto
   verificado_em: 35ebd24
   oportunidade: EVO-IA-099
@@ -2474,8 +2476,8 @@ problemas:
   - src/components/eu/Planos.tsx
   modulos:
   - plus
-  validacao_codex: Risco condicional · P1
-  validacao_evidencia: '[Planos.tsx] reconsulta e [perfil] lê user_plans. Não houve medição de latência do webhook.'
+  validacao_codex: 'Feedback mais preciso no candidato #262 · P1 pendente'
+  validacao_evidencia: 'A mensagem pede aguardar a atualização do cadastro após confirmação pela loja. A confirmação do servidor e o ensaio de atraso do webhook continuam pendentes.'
   estado_na_main: aberto
   verificado_em: 35ebd24
   oportunidade: EVO-IA-101
@@ -2544,8 +2546,8 @@ problemas:
   - src/dados/uso.ts
   modulos:
   - observabilidade
-  validacao_codex: Pendente
-  validacao_evidencia: Pesquisa, demanda e medição de produto independentes pendentes.
+  validacao_codex: Corrigido no candidato · cliente
+  validacao_evidencia: Regressões locais confirmam descarte ao trocar conta, envio preso à credencial correta e bloqueio de reentrada tardia. A fila continua volátil e probabilística diante de perda de rede.
   estado_na_main: aberto
   verificado_em: 35ebd24
   oportunidade: EVO-IA-105

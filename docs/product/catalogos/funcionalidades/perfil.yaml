@@ -71,6 +71,8 @@ funcionalidades:
       evidencia: src/dados/regras/planos.ts#planoNoAparelho
     - regra: '"Restaurar compras" traz de volta a assinatura feita com a mesma conta da loja.'
       evidencia: src/dados/loja.ts#lojaRestaurar
+    - regra: O botão usa o preço do pacote da loja. Sem pacote disponível, a oferta fica indisponível. A loja informa as condições e a elegibilidade do teste.
+      evidencia: src/components/eu/Planos.tsx#Planos
     regras_estado: lido-no-codigo
     estado: escondida
   - id: plus.limites
@@ -189,8 +191,9 @@ funcionalidades:
     nome: Entrar (e-mail e senha, Google, Apple, captcha)
     aliases: [login, cadastro, esqueci a senha, sign in]
     arquivos: ["src/app/entrar.tsx"]
-    simbolos: ["src/app/entrar.tsx#Entrar", src/dados/entrar.ts#entrarComSenha, src/dados/entrar.ts#entrarComGoogle, src/dados/entrar.ts#entrarComApple, src/dados/entrar.ts#esqueciSenha, src/components/Captcha.tsx#Captcha, src/dados/sessao.tsx#SessaoProvider]
-    problemas: [F-002, IA-002]
+    simbolos: ["src/app/entrar.tsx#Entrar", src/dados/entrar.ts#entrarComSenha, src/dados/entrar.ts#entrarComGoogle, src/dados/entrar.ts#entrarComApple, src/dados/entrar.ts#esqueciSenha, src/components/Captcha.tsx#Captcha, src/dados/sessao.tsx#SessaoProvider, src/components/eu/Conta.tsx#useSairDaConta]
+    problemas: [F-002, F-015, IA-002]
+    testes: [__tests__/entrar.test.ts, __tests__/recuperacao-sdk.test.ts]
     regras:
     - regra: Erro de login vira frase da pessoa (sem internet, muitas tentativas) e sugere criar conta ou entrar conforme o erro.
       evidencia: src/dados/entrar.ts#entrarComSenha
@@ -198,6 +201,8 @@ funcionalidades:
       evidencia: src/dados/entrar.ts#entrarComSenha
     - regra: Sair é só deste aparelho (signOut local).
       evidencia: src/dados/sessao.tsx#SessaoProvider
+    - regra: Sair pede confirmação quando há mudanças guardadas e preserva a fila da conta. Se houver alterações ainda só em memória e a gravação falhar, conserva a sessão.
+      evidencia: src/dados/fila.ts#prepararSaida
     - Google e Apple no app instalado dependem de clientes e build novos (memória do projeto; não verificado no aparelho).
     regras_estado: parcial
     estado: parcial
@@ -223,20 +228,24 @@ funcionalidades:
     modulo: sync
     nome: Funciona sem internet (fila e leitura por partes)
     aliases: [offline, sincronização, fila, sem internet]
-    descricao: Toda gravação passa pela fila (a tela muda na hora); a leitura relê só as partes que mudaram; o selo avisa sem internet ou sessão vencida.
-    simbolos: [src/dados/fila.ts#gravarLinha, src/dados/fila.ts#chamarFuncao, src/dados/partes.ts#lerPartes, src/dados/dados.tsx#DadosProvider, src/components/SeloRede.tsx#SeloRede, src/dados/regras/leitura.ts#partesQueMudaram]
+    descricao: Toda gravação passa pela fila (a tela muda na hora); a leitura relê só as partes que mudaram; o selo avisa quando falta internet, a sessão vence ou não foi possível guardar a fila.
+    simbolos: [src/dados/fila.ts#carregarFila, src/dados/fila.ts#gravarLinha, src/dados/fila.ts#chamarFuncao, src/dados/partes.ts#lerPartes, src/dados/dados.tsx#DadosProvider, src/components/SeloRede.tsx#SeloRede, src/dados/regras/leitura.ts#partesQueMudaram]
     integracoes: [I29]
     problemas: [IA-077, IA-078, IA-079, IA-080, IA-081, IA-082, IA-083, IA-085, IA-086]
     regras:
-    - regra: Toda gravação entra numa fila guardada no aparelho por conta e é enviada em ordem; toques seguidos se juntam num envio (600 ms).
+    - regra: A fila guardada é restaurada por conta antes da abertura da casa. Chamadas simultâneas da mesma conta esperam a mesma leitura.
+      evidencia: src/dados/fila.ts#carregarFila
+    - regra: Toda gravação entra numa fila guardada no aparelho por conta e é enviada em ordem. Toques seguidos se juntam antes do primeiro envio (600 ms).
       evidencia: src/dados/fila.ts#gravarLinha
     - regra: Sem rede, a fila espera mais a cada falha e tenta de novo sozinha; a volta da internet também envia.
       evidencia: src/dados/fila.ts#enviar
-    - regra: Inserção que o banco diz já existir (409) conta como feita (a resposta da tentativa anterior se perdeu).
+    - regra: Conflito 409 com erro é tratado como recusa. A fila relê o estado do banco após processar as mudanças.
+      evidencia: src/dados/fila.ts#enviar
+    - regra: Se falhar a leitura ou gravação no aparelho, as pendências continuam em memória e o envio aguarda a recuperação do armazenamento.
       evidencia: src/dados/fila.ts#enviar
     - regra: Login vencido para a fila até a pessoa entrar de novo; gravação recusada sai da fila e a pessoa é avisada.
       evidencia: src/dados/fila.ts#enviar
-    - regra: Desfazer antes de enviar tira a operação da fila (o banco nunca soube); depois, quem desfaz manda o contrário.
+    - regra: Desfazer localmente só retira da fila uma operação que ainda não teve tentativa de envio. Depois, quem desfaz manda o contrário.
       evidencia: src/dados/fila.ts#tirarDaFila
     - regra: Na volta ao app, a leitura relê só as partes cujos contadores mudaram, mais o perfil e as tabelas sem contador; sem base para comparar, relê tudo.
       evidencia: src/dados/regras/leitura.ts#partesQueMudaram
@@ -275,7 +284,11 @@ funcionalidades:
     modulo: observabilidade
     nome: Erros (Sentry) e medição de uso
     simbolos: [src/dados/erros.ts#ligarErros, src/dados/erros.ts#mandarErro, src/dados/regras/erros.ts#semDadosPessoais, src/dados/uso.ts#medir, src/dados/uso.ts#useMedirUso]
-    problemas: [F-012]
+    problemas: [F-012, IA-105]
+    testes: [__tests__/uso.test.ts, __tests__/uso-sessao.test.tsx]
+    regras:
+    - Ao trocar de conta, descartar eventos pendentes de uso e respostas atrasadas do ciclo anterior.
+    - O envio de uso e de origem exige a credencial da conta que coletou os eventos.
     regras_estado: nao-verificado
     estado: implementada
 

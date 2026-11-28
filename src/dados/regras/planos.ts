@@ -65,12 +65,12 @@ export const PLAN_GRATIS = [
 export const PLAN_SEM_ANUNCIOS = 'Sem anúncios';
 export const PLAN_COM_ANUNCIOS = 'Um anúncio de uma linha no alto das telas';
 export const PLAN_FAQ: [string, string][] = [
-  ['Como funcionam os 7 dias grátis?', 'Você usa tudo do Plus por 7 dias sem pagar. A cobrança só vem no 8º dia, e cancelando antes nada é cobrado. Avisamos 2 dias antes.'],
+  ['Existe período de teste?', 'A loja informa se você tem direito a uma oferta de teste, a duração e o preço após o término. Confira as condições antes de confirmar.'],
   ['Quem usa o Plus?', 'Só quem assinou, em todas as casas onde mora (até 3). Quem mora com você continua no Grátis; para ver as análises, cada pessoa assina o seu. Trocar ou sair de casa não muda o seu plano.'],
   ['O que acontece com o que eu já tenho?', 'Nada some. No Grátis, você continua criando, marcando e pagando tudo; só as análises, os gráficos e os meses anteriores ficam no Plus. No limite, o que já existe continua: as contas e tarefas que já se repetem seguem se repetindo, e as novas entram de uma vez.'],
   ['Por que só 3 contas se repetem no Grátis?', 'No Grátis, até 3 contas e 3 tarefas se repetem sozinhas, como aluguel, condomínio e luz. As outras você cadastra no mês em que vencem. No Homya Plus, todas se repetem, e o Homya lembra por você.'],
-  ['Como cancelo?', 'Onde você assinou: na loja, pela loja; no site, em Homya Plus no seu perfil. O plano vale até o fim do período pago.'],
-  ['Vale no celular e no site?', 'Sim. O plano fica no cadastro de quem assinou: entre no site, no Android ou no iPhone e ele vem junto, pelo mesmo preço.'],
+  ['Como cancelo?', 'Gerencie ou cancele a assinatura nas configurações da loja em que comprou. Confira as condições e a data de renovação na loja.'],
+  ['Vale no celular e no site?', 'O Plus pertence ao seu cadastro. Use a mesma conta nos aparelhos. Os preços e as ofertas disponíveis podem variar por loja.'],
 ];
 export const economiaDoAnual = () => Math.round((1 - PLAN_MONEY.plus.ano / (PLAN_MONEY.plus.mes * 12)) * 100);
 

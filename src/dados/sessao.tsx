@@ -5,7 +5,7 @@ import type { Session } from '@supabase/supabase-js';
 
 import { ler, gravar } from '@/lib/guardado';
 import { supabase, configurado, definirCasaDoAparelho } from './supabase';
-import { carregarFila, gravarLinha, liberarFila } from './fila';
+import { carregarFila, gravarLinha, liberarFila, prepararSaida } from './fila';
 import { esquecerAparelho } from './avisos';
 import { sairDoGoogle } from './entrar';
 import { lojaEntrar } from './loja';
@@ -35,7 +35,7 @@ type Sessao = {
   escolherCasa: (id: string) => void;
   mudarApelido: (nome: string) => void;
   recarregar: () => Promise<void>;
-  sair: () => Promise<void>;
+  sair: (confirmarPendencias?: boolean) => Promise<'saiu' | 'pendencias' | 'indisponivel'>;
 };
 
 const Ctx = createContext<Sessao | null>(null);
@@ -54,12 +54,17 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!configurado) return;
+    let eventoRecebido = false;
     supabase.auth.getSession().then(({ data }) => {
+      if (eventoRecebido) return;
+      void carregarFila(data.session?.user.id ?? null);
       setSessao(data.session);
       if (data.session) gravar(JA_ENTROU, 1);
       if (!data.session) setCarregando(false);
     });
     const { data } = supabase.auth.onAuthStateChange((evento, s) => {
+      eventoRecebido = true;
+      void carregarFila(s?.user.id ?? null);
       setSessao(s);
       if (s) gravar(JA_ENTROU, 1);
       if (evento === 'SIGNED_IN' || evento === 'TOKEN_REFRESHED') liberarFila();
@@ -139,14 +144,23 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
     [uid, casa, casas],
   );
 
-  const sair = useCallback(async () => {
+  const sair = useCallback(async (confirmarPendencias = false) => {
+    if (!uid) return 'indisponivel' as const;
+    const pendencias = await prepararSaida(uid);
+    if (pendencias === null) return 'indisponivel' as const;
+    if (pendencias && !confirmarPendencias) return 'pendencias' as const;
+    const antes = await supabase.auth.getSession();
+    if (antes.data.session?.user.id !== uid) return 'indisponivel' as const;
     await esquecerAparelho();
     /* a cópia das casas guardada aqui é desta pessoa ("Só eu", perfil, saldo): não fica para quem usar o aparelho depois (R1) */
     if (uid) { await limparTempoPrograma(uid); await apagarCopias(uid); }
-    sairDoGoogle();
     /* só este aparelho: o padrão do Supabase ('global') apaga o login de todos os aparelhos da pessoa, e quem saía no
        computador para testar uma versão nova encontrava o celular pedindo para entrar de novo */
-    await supabase.auth.signOut({ scope: 'local' });
+    const { data } = await supabase.auth.getSession();
+    if (data.session?.user.id !== uid) return 'indisponivel' as const;
+    sairDoGoogle();
+    const { error } = await supabase.auth.signOut({ scope: 'local' });
+    return error ? 'indisponivel' as const : 'saiu' as const;
   }, [uid]);
 
   const valor = useMemo(

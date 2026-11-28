@@ -107,6 +107,8 @@ funcionalidades:
       evidencia: src/dados/compras.ts#useCompras.finalizar
     - regra: A frase é "Sobram R$ X da verba até ..." ou "Passou R$ X da verba ...", na capa de Compras e no mercado.
       evidencia: src/dados/regras/compras.ts#fraseVerba
+    - regra: A barra arredonda os valores monetários aos centavos, destaca o excesso e informa o percentual integral ao leitor de tela.
+      evidencia: "src/app/(abas)/compras.tsx#ListaMercado"
     - regra: A verba do mercado também aparece em Dinheiro (previsão do mercado no mês).
       evidencia: src/dados/dinheiro.ts#useDinheiro.usarComoVerba
     regras_estado: lido-no-codigo

@@ -47,6 +47,7 @@ Estado das regras das 4 funcionalidades: 4 lido-no-codigo (critérios em [cobert
 
 - Na web, o Plus fica escondido e liberado para todos (sem compra pelo navegador). (`plus`; evidência: `src/dados/regras/planos.ts#planoNoAparelho`)
 - "Restaurar compras" traz de volta a assinatura feita com a mesma conta da loja. (`plus`; evidência: `src/dados/loja.ts#lojaRestaurar`)
+- O botão usa o preço do pacote da loja. Sem pacote disponível, a oferta fica indisponível. A loja informa as condições e a elegibilidade do teste. (`plus`; evidência: `src/components/eu/Planos.tsx#Planos`)
 - Anúncio só no Grátis, com a chave do admin, só no celular, nunca para dependente nem nos 7 primeiros dias. (`plus.anuncios`; evidência: `src/dados/regras/anuncios.ts#mostraAnuncio`)
 - Nunca nas páginas de ajuste, do Plus, no Criar nem no Mercado; um por tela, no alto. (`plus.anuncios`; evidência: `src/dados/regras/anuncios.ts#lugarDaRota`)
 - Grátis, por pessoa - 30 tarefas por fazer, 60 gastos por mês, 3 contas e 3 tarefas que se repetem, 3 hábitos ativos, 1 lista além da do mercado e nenhum bolso extra; o Plus não tem limite. (`plus.limites`; evidência: `src/dados/regras/planos.ts#PLAN_LIMITS`)
@@ -62,13 +63,13 @@ Estado das regras das 4 funcionalidades: 4 lido-no-codigo (critérios em [cobert
 | `I28` | plus → transversal | existente | PLAN_LIMITS e useTravas no app; a assinatura vem do RevenueCat (user_plans). |
 | `I32` | gamificacao → plus | existente | As moedas são contadas de madrugada no banco (coin_award, cron homya-moedas) e trocadas por coin_redeem; desligadas por MOEDAS_LIGADAS até a decisão de lançar. |
 
-## Código (15 arquivos, 1068 linhas)
+## Código (15 arquivos, 1061 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/components/eu/Planos.tsx` | 199 | Homya Plus (a janela dos planos do PWA; no Eu, uma página): | JanelaPlanos, Planos |
+| `src/components/eu/Planos.tsx` | 192 | Homya Plus (janela ou página): | JanelaPlanos, Planos |
 | `src/components/Anuncio.tsx` | 135 | O anúncio do Grátis (Gus, 01/11): | ALTURA_DO_ANUNCIO, AnuncioDaTela, Anuncio |
 | `src/dados/regras/planos.ts` | 125 | Planos: | PLAN_NAME, PLAN_MONEY, PLAN_PITCH, PLAN_TRIAL, PLAN_HIST_MESES, FRASE_HISTORICO, PLAN_LIMITS, fraseDoLimite, PLAN_PLUS, PLAN_GRATIS, PLAN_SEM_ANUNCIOS, PLAN_CO… |
 | `src/components/eu/Plus.tsx` | 122 | As travas do Homya Plus (chartsLocked, planHistOk e planFull do PWA): | FRASE_HABITOS, SoComPlanos, useTravas, useJanelaPlanos, SetaMesAnterior, LinhaPlus, VazioPlus, PreviaPlus |
@@ -94,17 +95,17 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 
 | ID | Prioridade | Estado | Validação | Resumo |
 |---|---|---|---|---|
-| `IA-003` | P0 | aberto | Confirmado em parte · P0 condicional | IA-003 — P0 condicional — Confirmada inconsistência documental; F-003 — lojas/ficha.md anuncia ausência de SDK e Anotar, embora app.json e src/dados/anuncios.t… |
-| `IA-098` | P0 | aberto | Confirmado no predicado/consumidor · P0 condicional | IA-098 — P0 se assinatura ativa; extensão IA-004 — regras/loja.ts 25–26 verifica existência de oferta introdutória, não elegibilidade do usuário nem duração; P… |
+| `IA-003` | P0 | aberto | Ficha candidata revisada · P0 condicional | IA-003 — P0 condicional — Confirmada inconsistência documental; F-003 — lojas/ficha.md anuncia ausência de SDK e Anotar, embora app.json e src/dados/anuncios.t… |
+| `IA-098` | P0 | aberto | Promessa removida no candidato #262 · P0 condicional | IA-098 — P0 se assinatura ativa; extensão IA-004 — regras/loja.ts 25–26 verifica existência de oferta introdutória, não elegibilidade do usuário nem duração; P… |
 | `F-004` | P1 | aberto | Confirmado na configuração · Android | Android com o ID de exemplo do AdMob na configuração |
-| `F-007` | P1 | aberto | Confirmado em parte · P1 | Textos do Plus prometem o que o app não faz (aviso 2 dias antes; cancelar no site) |
+| `F-007` | P1 | aberto | Texto corrigido no candidato #262 | Textos do Plus prometem o que o app não faz (aviso 2 dias antes; cancelar no site) |
 | `F-008` | P1 | aberto | Confirmado no plano efetivo · decisão de produto | Na web todo mundo é Plus de graça; precisa de decisão para o lançamento |
-| `IA-004` | P1 | aberto | Confirmado em parte · P1 | IA-004 — P1 — Confirmado texto; F-007 — src/dados/regras/planos.ts promete aviso 2 dias antes, cancelamento web, trial universal; validar elegibilidade real de… |
+| `IA-004` | P1 | aberto | Texto corrigido no candidato #262 | IA-004 — P1 — Confirmado texto; F-007 — src/dados/regras/planos.ts promete aviso 2 dias antes, cancelamento web, trial universal; validar elegibilidade real de… |
 | `IA-007` | P1 | aberto | Limitado ao código · P1 | IA-007 — P1 (P0 se não conforme) — Novo: privacidade dos SDKs / publicidade — src/components/AnuncioNativo.tsx usa requestNonPersonalizedAdsOnly e keywords; re… |
-| `IA-008` | P1 | aberto | Pendente | IA-008 — P1 — Novo: mensagem de compra pode ser falsa em erro ambíguo — src/dados/loja.ts captura erro não cancelado com 'Nada foi cobrado'; falha de rede após… |
-| `IA-099` | P1 | aberto | Confirmado no consumidor · P1 | IA-099 — P1 — Planos.tsx 97,114–122 usa priceString da loja no total mas PLAN_MONEY fixo no equivalente anual e desconto; pode misturar preços e moeda. Calcula… |
+| `IA-008` | P1 | aberto | Texto corrigido no candidato #262 | IA-008 — P1 — Novo: mensagem de compra pode ser falsa em erro ambíguo — src/dados/loja.ts captura erro não cancelado com 'Nada foi cobrado'; falha de rede após… |
+| `IA-099` | P1 | aberto | Combinação de preços removida no candidato #262 | IA-099 — P1 — Planos.tsx 97,114–122 usa priceString da loja no total mas PLAN_MONEY fixo no equivalente anual e desconto; pode misturar preços e moeda. Calcula… |
 | `IA-100` | P1 | aberto | Confirmado no consumidor · P1 condicional | IA-100 — P1 se recurso ativo — Plus.tsx 116 onPress={() => {}} no CTA de vídeo; existe hook useVideoPremiado em admob.ts, não conectado nesse componente. Ocult… |
-| `IA-101` | P1 | aberto | Risco condicional · P1 | IA-101 — P1 investigação — Planos.tsx 50–57 e 68–79 reconsulta perfil imediatamente e 4s depois, fecha e diz Plus ativo baseado no entitlement SDK, enquanto pl… |
+| `IA-101` | P1 | aberto | Feedback mais preciso no candidato #262 · P1 pendente | IA-101 — P1 investigação — Planos.tsx 50–57 e 68–79 reconsulta perfil imediatamente e 4s depois, fecha e diz Plus ativo baseado no entitlement SDK, enquanto pl… |
 | `IA-106` | P2 | aberto | Confirmado no plano efetivo · decisão de produto | IA-106 — P2 hipótese comercial — planos.ts 16–19,24–32,48–63 trava meses anteriores e limita 3 hábitos, 3 recorrências, 60 gastos. planoNoAparelho 122–124 web … |
 | `F-038` | P3 | aberto | Confirmado estático | Comentário de `anuncios.ts` diz que o SDK não entrou (entrou) |
 

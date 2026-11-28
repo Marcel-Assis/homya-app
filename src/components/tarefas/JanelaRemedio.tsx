@@ -73,7 +73,7 @@ function Form({ hs, aoFechar }: { hs: Tarefa[]; aoFechar: () => void }) {
     setErros({});
   };
   /* um atalho de intervalo refaz os horários a partir do primeiro; cada horário muda à parte depois */
-  const intervalo = (n: number) => mudar({ horarios: horariosAPartir(lerHorario(f.horarios[0]?.h ?? '') ?? '08:00', n).map((h, i) => ({ h, d: f.horarios[i]?.d ?? '' })) });
+  const intervalo = (n: number) => mudar({ horarios: horariosAPartir(lerHorario(f.horarios[0]?.h ?? '') ?? '08:00', n).map((h, i) => ({ ...f.horarios[i], h, d: f.horarios[i]?.d ?? '' })) });
   const mudarHorario = (i: number, p: Partial<FormRemedio['horarios'][number]>) => mudar({ horarios: f.horarios.map((x, j) => (j === i ? { ...x, ...p } : x)) });
 
   /* o prazo: em dias (as opções) ou a data que já estava */

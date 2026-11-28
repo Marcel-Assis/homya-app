@@ -52,6 +52,7 @@ export function ResumoDoHoje({ pedidos, abrirSino, mercado, painelPlanos }: { pe
     let vivo=true;
     if(owner){contarPlanosAtivos(owner).then(n=>{if(vivo){setPlanos({owner,n});}}).catch(()=>{if(vivo){setPlanos(null);}});}
     return()=>{vivo=false;};
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- A revisão e o fechamento das janelas disparam nova contagem dos Programas em foco.
   },[owner,reler,revisaoPlanos]));
   const ativos=painelPlanos?.ativos??(planos?.owner===owner?(planos?.n??0):0);
   const progresso=painelPlanos?.resumo;

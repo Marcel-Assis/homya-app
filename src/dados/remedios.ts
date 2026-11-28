@@ -6,7 +6,7 @@ import { useDados } from './dados';
 import { gravarLinha, novoId } from './fila';
 import type { Tarefa } from './regras/hoje';
 import { hojeStr } from '@/lib/datas';
-import { linhasDoRemedio, type FormRemedio } from './regras/remedios';
+import { errosDoRemedio, lerHorario, linhasDoRemedio, type FormRemedio } from './regras/remedios';
 
 const CAMPOS = ['title', 'due_date', 'due_time', 'recurrence_days', 'opts', 'private', 'assigned_to', 'subtasks', 'repeat_until'] as const;
 const igual = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
@@ -55,8 +55,9 @@ export function useRemedios() {
   /* novo: um horário = uma tarefa; devolve o Desfazer */
   const criar = useCallback(
     (f: FormRemedio) => {
-      if (!eu || !casaId) return null;
+      if (!eu || !casaId || Object.keys(errosDoRemedio(f)).length) return null;
       const rows = novas(f, novoId());
+      if (!rows.length) return null;
       pôr(rows);
       return { n: rows.length, desfazer: () => tirar(rows.map(r => r.id)) };
     },
@@ -67,19 +68,33 @@ export function useRemedios() {
      null quando nada mudou */
   const salvar = useCallback(
     (antes: Tarefa[], f: FormRemedio, g: string) => {
-      if (!eu || !casaId || !antes.length) return null;
+      if (!eu || !casaId || !antes.length || Object.keys(errosDoRemedio(f)).length) return null;
       const vem = novas(f, g);
-      const fica = antes.slice(0, vem.length);
-      const mudancas = fica
-        .map((t, i) => {
-          const p = Object.fromEntries(CAMPOS.filter(k => !igual(vem[i][k], t[k])).map(k => [k, vem[i][k] ?? null])) as Partial<Tarefa>;
-          /* o dia só muda quando o começo ou a repetição mudou: o que já foi tomado hoje não volta para hoje */
-          if ('due_date' in p && f.inicio === antes.map(x => x.due_date).sort()[0] && !('recurrence_days' in p) && igual(regra(vem[i].opts), regra(t.opts))) delete p.due_date;
-          return [t, p, Object.fromEntries(Object.keys(p).map(k => [k, t[k as keyof Tarefa] ?? null])) as Partial<Tarefa>] as const;
-        })
-        .filter(([, p]) => Object.keys(p).length);
-      const entram = vem.slice(fica.length);
-      const saem = antes.slice(vem.length);
+      if (!vem.length) return null; // formulário inválido nunca exclui horários existentes
+      const idPorHora = new Map(f.horarios.map(horario => [lerHorario(horario.h), horario.idTarefa]));
+      const restantes = new Map(antes.map(t => [t.id, t]));
+      const inicio = antes.map(x => x.due_date).sort()[0];
+      const entram: Tarefa[] = [];
+      const mudancas = vem.flatMap(linha => {
+        const id = idPorHora.get(linha.due_time ?? null);
+        const anterior = id ? restantes.get(id) : undefined;
+        if (!anterior) {
+          entram.push(linha);
+          return [];
+        }
+        restantes.delete(anterior.id);
+        const campos = CAMPOS.filter(campo =>
+          campo === 'due_time' ? linha.due_time !== anterior.due_time?.slice(0, 5) : !igual(linha[campo], anterior[campo]),
+        );
+        const p = Object.fromEntries(campos.map(campo => [campo, linha[campo] ?? null])) as Partial<Tarefa>;
+        /* o dia só muda quando o começo ou a repetição mudou: o que já foi tomado hoje não volta para hoje */
+        if ('due_date' in p && f.inicio === inicio && !('recurrence_days' in p) && igual(regra(linha.opts), regra(anterior.opts))) delete p.due_date;
+        const chaves = Object.keys(p) as (typeof CAMPOS)[number][];
+        if (!chaves.length) return [];
+        const inversa = Object.fromEntries(chaves.map(campo => [campo, anterior[campo] ?? null])) as Partial<Tarefa>;
+        return [[anterior, p, inversa] as const];
+      });
+      const saem = [...restantes.values()];
       if (!mudancas.length && !entram.length && !saem.length) return null;
       mudancas.forEach(([t, p]) => patch(t.id, p));
       if (entram.length) pôr(entram);

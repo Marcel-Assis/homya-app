@@ -2,15 +2,15 @@
 
 Base `89f322abadef9b0f7cdd67a83185bd6905d323be`, 26/11/2026. Formato compacto: ordinais na ordem da fonte ou expansão indicada; uma descrição por caso, agrupadas somente quando parametrizadas. A fonte executável continua canônica; os hashes permitem conferir alterações. Para investigar: `npx jest --ci --runTestsByPath __tests__/<arquivo>`; concluir com `npm run verificar` e gates aplicáveis. Nenhuma descrição clínica, financeira ou comercial constitui autorização de produto ou recomendação médica.
 
-## 1. dieta-compra.test.ts — 3 caso(s)
+## 1. dieta-compra.test.ts — 6 caso(s)
 
-[Fonte](../../../__tests__/dieta-compra.test.ts) · blob `2da906a8b2602e072a848a876ff7cdf74323b096`.
+[Fonte](../../../__tests__/dieta-compra.test.ts) · blob `9bb617e533a92ed9876dabeb8f72db6c7d070eb3`.
 
-**Quando usar:** Dieta → Compras; conversão e pacote, I01/I04.
+**Quando usar:** Dieta → Compras: conversão, pacote e aplicação do plano, I01/I04 e IA-009.
 
-**Asserções por caso:** 1. Leite em 12 un, consumo semanal gera 2 caixas de 1 L. 2. Sete pães comprados por kg geram cerca de 350 g. 3. Batata-doce a granel sem pack; arroz em pacote de 5 kg gera um pacote.
+**Asserções por caso:** 1. Leite em 12 un, consumo semanal gera 2 caixas de 1 L. 2. Sete pães comprados por kg geram cerca de 350 g. 3. Batata-doce a granel sem pacote e arroz com pacote de 5 kg. 4. Aplica inclusão e aumento de quantidade, mostra atualização e desfaz em ordem inversa. 5. A atualização recusada pelo aplicador fica fora do aviso de sucesso e não gera desfazer. 6. Preserva o carrinho, o estoque e quantidades incompatíveis.
 
-**Limites:** Não prova quantidade realmente comprada, preço efetivo, equivalência nutricional, estoque ou lançamento financeiro.
+**Limites:** A aplicação usa callbacks simulados. O teste não confirma gravação no servidor, quantidade efetivamente comprada, estoque real, preço ou lançamento financeiro.
 
 ## 2. dieta-medida.test.ts — 3 caso(s)
 
@@ -92,13 +92,15 @@ Base `89f322abadef9b0f7cdd67a83185bd6905d323be`, 26/11/2026. Formato compacto: o
 
 **Limites:** Não executa RPC, não testa sobreposição, autorização, todas as sequências ou pausa de qualquer hábito.
 
-## 10. remedios.test.ts — 13 caso(s)
+## 10. remedios.test.ts — 15 caso(s)
 
-[Fonte](../../../__tests__/remedios.test.ts) · blob `0675d5952131abd0bc818f619b908d294ee40a3b`.
+[Fonte](../../../__tests__/remedios.test.ts) · blob `8ff7c8babf94614c295f4da2edf8e022b0b6f8fd`.
 
 **Quando usar:** Agenda de medicação, recorrência, dose digitada, Hoje e quota (I12).
 
 **Asserções por caso:** 1. Intervalos 2/3/4 horários cruzam meia-noite. 2. Prazo7 inclui início, contínuo vazio e rótulos. 3. Três tarefas ordenadas, privadas, diária, fim22/11, grupo/dose e aviso0. 4. Horas passadas hoje permanecem hoje; início amanhã gera todas amanhã e contínuo sem fim. 5. Agrupa por g1, restaura formulário; novo horário vazio. 6. Nome, hora inválida, duplicidade normalizada e válido. 7. Hoje mostra três ocorrências, dose ou prazo. 8. Não consome quota rotinas Free da fixture. 9. Dias seg/qui começam hoje, ter/sex terça, opts e formulário, sem dias erro. 10. Intervalo3 fix true, restaura, intervalo1 rejeitado. 11. Dose por horário substitui padrão, detalhe como tomar, volta no form. 12. Próximo horário no maior intervalo, vazio 08:00. 13. Reconhece 3/2/1 horários regulares, irregular e vazio null; valida vazio.
+
+**Regressões IA-051:** prazo semanal sem ocorrência até o fim é recusado e não cria tarefa. Ocorrência no último dia fica válida.
 
 **Limites:** Agenda organizacional não prescreve dose/intervalo. Não testa administração real, interações, alarmes do sistema, estoque, confirmação clínica, gravação em lote ou RLS. Cruzar tarefas, hoje, avisos e planos; regressão e banco se aplicável.
 
