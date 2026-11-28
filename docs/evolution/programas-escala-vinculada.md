@@ -17,3 +17,6 @@ Base reconciliada com #258 (v188). Tabela personal_plan_schedule_links com RLS d
 
 ## Painel de vinculação (branch de interface)
 Componente VincularEscalaPrograma recebe programa, fonte e estado confirmado; associação explícita por tipo, prévia de amanhã, ações atualizar/desvincular, confirmação de revogação, sem gravação automática nem efeito colateral de render. Rascunho local reinicia por versão/fonte. Não aparece na navegação até integrar leitura e RPC após aprovação do candidato.
+
+## Fechamento do escopo de lançamento
+Candidato aprovado em 333 asserções (29 novas), integrado à migração v189 gerada pelo CLI. Interface em Gerenciar, vínculo/atualização/desvínculo explícitos, retorno de estado do servidor e exportação da associação. Reconciliação automática e trocas pontuais ficam para pós-lançamento. Validar PR consolidado antes de produção; depois congelar expansão dos Programas e retomar curadorias de lançamento.

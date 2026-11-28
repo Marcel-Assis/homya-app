@@ -6,7 +6,7 @@ import { diaDoPlano, deslocarDiaPlano, type PlanoPessoalV1 } from '@/dados/regra
 import { projetarEscalaVinculada } from '@/dados/regras/modelosProgramas';
 import { LIVRE, type CfgRotina } from '@/dados/regras/rotina';
 
-export type EscalaVinculada = {source_id:string|null;timezone:string;type_map:Record<string,string>;version:number};
+import type { EscalaVinculada } from '@/dados/planosPessoais';
 type Props={
   plano:PlanoPessoalV1;
   fonte:{id:string;cfg:CfgRotina}|null;
@@ -29,14 +29,14 @@ function Painel({plano,fonte,vinculo,ocupado,ativo,aoVincular,aoAtualizar,aoDesv
   const ligado=!!vinculo?.source_id;
   const mesmaFonte=ligado&&vinculo?.source_id===fonte?.id;
   const amanha=deslocarDiaPlano(diaDoPlano(plano.timezone),1);
-  const ids=[...new Set(fonte?.cfg.escalas.flatMap(e=>e.semana?.length===7?e.semana:e.ciclo??[])??[])];
+  const ids=[...new Set(fonte?.cfg.escalas.filter(e=>e.desde>=amanha||e===fonte.cfg.escalas.filter(x=>x.desde<=amanha).sort((a,b)=>b.desde.localeCompare(a.desde))[0]).flatMap(e=>e.semana?.length===7?e.semana:e.ciclo??[])??[])];
   const tipos=ids.map(id=>({id,nome:id===LIVRE?'Dia livre':fonte?.cfg.tipos.find(t=>t.id===id)?.nome??'Tipo indisponível'}));
   const mapaValido=Object.fromEntries(Object.entries(mapa).filter(([id,destino])=>tipos.some(t=>t.id===id)&&plano.dayTypes.some(t=>t.id===destino)));
   const previa=fonte?projetarEscalaVinculada(plano,fonte.cfg,{fuso:plano.timezone,tipos:mapaValido},amanha):null;
   const podeSalvar=ativo&&!ocupado&&!!fonte&&(previa?.estado==='igual'||previa?.estado==='atualizar');
   return <View className="gap-2 rounded-2xl border border-border bg-card p-3">
     <Texto estilo="botao">Escala da Rotina</Texto>
-    <Texto estilo="detalhe" tom="suave">{ligado?'Vínculo salvo. A escala só muda a partir de uma revisão futura confirmada.':'Vincule os tipos de dia deste programa à sua Rotina para reaproveitar a programação.'}</Texto>
+    <Texto estilo="detalhe" tom="suave">{ligado?'Vínculo salvo. Use Atualizar escala após mudar sua Rotina. A atualização vale a partir de uma revisão futura confirmada.':'Vincule os tipos de dia deste programa à sua Rotina para reaproveitar a programação.'}</Texto>
     {ligado&&!mesmaFonte?<Texto tom="atencao">A rotina vinculada não está disponível nesta tela. Você pode desvincular sem apagar os registros.</Texto>:null}
     {!fonte&&!ligado?<Texto tom="suave">Monte sua escala na Rotina para conectar este programa.</Texto>:null}
     {ligado&&!editar?<>

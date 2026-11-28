@@ -2399,6 +2399,44 @@ export type Database = {
           },
         ]
       }
+      personal_plan_schedule_links: {
+        Row: {
+          owner_id: string
+          plan_id: string
+          source_id: string | null
+          timezone: string
+          type_map: Json
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          owner_id: string
+          plan_id: string
+          source_id?: string | null
+          timezone: string
+          type_map?: Json
+          updated_at?: string
+          version: number
+        }
+        Update: {
+          owner_id?: string
+          plan_id?: string
+          source_id?: string | null
+          timezone?: string
+          type_map?: Json
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "personal_plan_schedule_links_plan_id_owner_id_fkey"
+            columns: ["plan_id", "owner_id"]
+            isOneToOne: true
+            referencedRelation: "personal_plans"
+            referencedColumns: ["id", "owner_id"]
+          },
+        ]
+      }
       personal_plan_series: {
         Row: {
           direction: string
@@ -4476,6 +4514,19 @@ export type Database = {
           p_owner: string
           p_plan: string
           p_request: string
+          p_version: number
+        }
+        Returns: Json
+      }
+      personal_plan_schedule_link: {
+        Args: {
+          p_mapping: Json
+          p_mode: string
+          p_owner: string
+          p_plan: string
+          p_request: string
+          p_revision: number
+          p_source: string
           p_version: number
         }
         Returns: Json
