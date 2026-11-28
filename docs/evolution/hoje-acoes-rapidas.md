@@ -19,3 +19,6 @@ Autorização de Marcel em 27/11/2026: tratar as pendências em conjunto, preser
 
 ## Ordem de integração
 Concluir #253 e redirecionar esta branch para main após merge; não reiniciar o CI de #253. Consolidar os demais consumidores e contrato antes de regressão final. Não confundir candidato de código com funcionalidade publicada.
+
+## Lote contextual posterior ao #254
+Menu expansível no Hoje com acesso direto ao editor de exceção e detalhes, inclusive atividades sem hora. O editor mantém confirmação e restrição ao dia atual. Feedback de marcação confirmada não promete desfazer concorrente. Cronômetro usa duração inteira e não permite preenchimento de valor inválido. Pular, persistência privada e compensação versionada continuam pendentes; não simular esses estados localmente.
