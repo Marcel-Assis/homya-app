@@ -81,7 +81,7 @@ function Valor({metrica,serie,valor,ocupado,aoSalvar,aoLimpar}:{
     <Texto estilo="detalhe" tom="suave">{serie.frequency==='weekly'?'Semanal':'Diário'} · {valor===null?'Sem registro':String(valor)+' '+serie.unit}</Texto>
     {rapidas.length?<Fichas rotulo={'Escolher valor de '+metrica.name} valor={v} opcoes={rapidas.map(n=>[String(n),String(n)])} aoTocar={n=>{if(!ocupado){setV(n);setErro('');}}}/>:null}
     {incrementosRascunhoPlano(metrica).length?<View className="flex-row flex-wrap gap-2">{incrementosRascunhoPlano(metrica).map(n=><Botao key={n} titulo={`+${n} ${metrica.unit}`} pequeno tipo="contorno" disabled={ocupado||somarRascunhoPlano(metrica,v,n)===null} onPress={()=>{const valor=somarRascunhoPlano(metrica,v,n);if(valor!==null){setV(String(valor));setErro('');}}}/>)}</View>:null}
-    {minutosNoIndicador(metrica)?<TempoDoIndicador ocupado={ocupado} aoUsar={n=>{try{valorDeMetrica(metrica,n);setV(String(n));setErro('');}catch{setErro('Tempo fora da escala.');}}}/>:null}
+    {minutosNoIndicador(metrica)?<TempoDoIndicador ocupado={ocupado} aoUsar={n=>{try{if(valorDeMetrica(metrica,n)===null){throw Error();}setV(String(n));setErro('');}catch{setErro('Tempo fora da escala.');}}}/>:null}
     <Campo rotulo={metrica.unit+' · '+metrica.min+(metrica.max===null?' ou mais':' a '+metrica.max)} keyboardType="decimal-pad" value={v} onChangeText={setV} erro={erro} editable={!ocupado} dica={metrica.kind==='rating'?metrica.lowLabel+' — '+metrica.highLabel:undefined}/>
     <View className="flex-row flex-wrap gap-2"><Botao titulo="Registrar" pequeno disabled={ocupado} onPress={salvar}/>{valor!==null?<Botao titulo="Apagar registro" pequeno tipo="texto" disabled={ocupado} onPress={aoLimpar}/>:null}</View>
   </View>;
