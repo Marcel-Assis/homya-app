@@ -31,6 +31,7 @@ jobs:
           cp docs/evolution/planos-escala-candidato.sql "$migration"
           echo "MIGRATION_CANDIDATA=$migration"
           cp docs/evolution/planos-escala-teste-candidato.sql supabase/tests/105_planos_escala.test.sql
+          sed -i "s/84, '84 tabelas em public'/85, '85 tabelas em public'/" supabase/tests/00_estrutura.test.sql
       - name: Banco descartável
         run: supabase db start
       - name: Regressão SQL
