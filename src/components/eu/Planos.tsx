@@ -11,11 +11,11 @@ import { Botao, Grupo, Icone, Janela, Segmentado, Texto, useAviso } from '@/comp
 import { abrirPrivacidade, abrirTermos } from '@/components/eu/Conta';
 import { useDados } from '@/dados/dados';
 import { lojaComprar, lojaDisponivel, lojaGerenciar, lojaPacotes, lojaRestaurar, type Pacote } from '@/dados/loja';
-import { nivelDaLoja, pacoteDe, precoDaLoja, temTeste, type Periodo } from '@/dados/regras/loja';
+import { nivelDaLoja, pacoteDe, precoDaLoja, type Periodo } from '@/dados/regras/loja';
 import { usePerfil } from '@/dados/perfil';
 import { medir } from '@/dados/uso';
 import { portaDoPlus } from '@/dados/uso-regras';
-import { economiaDoAnual, PLAN_FAQ, PLAN_GRATIS, PLAN_MONEY, PLAN_NAME, PLAN_COM_ANUNCIOS, PLAN_PITCH, PLAN_PLUS, PLAN_SEM_ANUNCIOS, PLAN_TRIAL, type Nivel } from '@/dados/regras/planos';
+import { PLAN_FAQ, PLAN_GRATIS, PLAN_MONEY, PLAN_NAME, PLAN_COM_ANUNCIOS, PLAN_PITCH, PLAN_PLUS, PLAN_SEM_ANUNCIOS, type Nivel } from '@/dados/regras/planos';
 import { brl } from '@/lib/datas';
 
 /* a janela, para quem bate numa trava (Ver com o Plus) e volta para onde estava */
@@ -52,7 +52,7 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
     setTimeout(() => recarregar(['perfil']), 4000);
     if (n !== 'free') {
       aoFechar();
-      aviso(`Pronto, você está no ${PLAN_NAME[n]}.`);
+      aviso(`A loja confirmou o ${PLAN_NAME[n]}. Aguarde a atualização do seu cadastro.`);
     }
   };
   const testar = async () => {
@@ -86,7 +86,7 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
           O seu Plus, em todas as suas casas
         </Texto>
         <Texto tom="suave" className="text-center">
-          {motivo || (plano === 'free' ? `Você está no ${PLAN_NAME.free}. Teste ${PLAN_TRIAL} dias grátis e cancele quando quiser.` : `Você está no ${PLAN_NAME[plano]}.`)}
+          {motivo || (plano === 'free' ? `Você está no ${PLAN_NAME.free}. Confira as condições disponíveis na loja.` : `Você está no ${PLAN_NAME[plano]}.`)}
         </Texto>
       </View>
 
@@ -94,7 +94,7 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
         rotulo="Período"
         opcoes={[
           ['mes', 'Mensal'],
-          ['ano', `Anual · ${brl(PLAN_MONEY.plus.ano / 12)}/mês`],
+          ['ano', 'Anual'],
         ]}
         valor={per}
         aoMudar={setPer}
@@ -104,22 +104,16 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
         {(() => {
           const v = PLAN_MONEY.plus[per],
             atual = plano === 'plus',
-            p = pacoteDe(pacotes, per),
-            /* sem a loja, o teste da tabela; com ela, só se o produto tem os dias grátis */
-            teste = !loja || !p || temTeste(p);
+            p = pacoteDe(pacotes, per);
           return (
             <View className="rounded-lg border border-primary bg-card p-4">
               <View className="flex-row items-baseline justify-between">
                 <Texto estilo="titulo">{PLAN_NAME.plus}</Texto>
-                <Texto estilo="botao">{`${precoDaLoja(p, brl(v))}/${per === 'ano' ? 'ano' : 'mês'}`}</Texto>
+                <Texto estilo="botao">{`${p ? precoDaLoja(p, '') + '/' + (per === 'ano' ? 'ano' : 'mês') : loja ? 'Preço indisponível' : brl(v) + ' (referência)'}`}</Texto>
               </View>
-              {per === 'ano' ? (
-                <Texto estilo="detalhe" className="text-right font-forte">
-                  {`Só ${brl(v / 12)} por mês`}
-                </Texto>
-              ) : null}
+              
               <Texto estilo="detalhe" tom="suave" className="mb-3">
-                {per === 'ano' ? `${PLAN_PITCH} · −${economiaDoAnual()}% no ano` : PLAN_PITCH}
+                {PLAN_PITCH}
               </Texto>
               {(anuncios ? [PLAN_SEM_ANUNCIOS, ...PLAN_PLUS] : PLAN_PLUS).map(x => (
                 <View key={x} className="flex-row items-center gap-2 py-1">
@@ -136,9 +130,9 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
               ) : (
                 <Botao
                   className="mt-3"
-                  titulo={teste ? `Testar ${PLAN_TRIAL} dias grátis` : 'Assinar o Homya Plus'}
+                  titulo={loja ? 'Ver oferta na loja' : 'Tenho interesse no Homya Plus'}
                   enviando={enviando === 'plus'}
-                  disabled={!!enviando}
+                  disabled={!!enviando || (loja && !p)}
                   onPress={testar}
                 />
               )}
@@ -150,7 +144,7 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
       {loja ? (
         <View className="mb-6 gap-1">
           <Texto estilo="detalhe" tom="suave" className="mb-2 text-center">
-            {`A assinatura renova sozinha ao fim de cada período, pelo preço da loja, e é cobrada na sua conta da ${Platform.OS === 'ios' ? 'Apple' : 'Google Play'} depois dos ${PLAN_TRIAL} dias grátis. Cancele na loja até 24 horas antes da renovação.`}
+            {`A assinatura renova sozinha ao fim de cada período, pelo preço da loja, e é cobrada na sua conta da ${Platform.OS === 'ios' ? 'Apple' : 'Google Play'} conforme as condições exibidas na confirmação. Se houver teste elegível, a loja informa a duração e o preço. Gerencie ou cancele pela loja.`}
           </Texto>
           <Botao titulo="Restaurar compras" tipo="texto" pequeno enviando={enviando === 'restaurar'} disabled={!!enviando} onPress={restaurar} />
           {plano !== 'free' ? <Botao titulo="Gerenciar assinatura" tipo="texto" pequeno onPress={lojaGerenciar} /> : null}
