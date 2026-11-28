@@ -21,6 +21,7 @@ export type OperacaoPular = Database['public']['Functions']['personal_plan_set_s
 export type OperacaoLembretes = Omit<Database['public']['Functions']['personal_plan_set_reminders']['Args'],'p_checkin'> & {p_checkin:string|null};
 export type DiaSalvo = { revisao: RevisaoPlano | null; dia: string; series: SeriePlano[]; registros: Row<'personal_plan_entries'>[]; atividades: Row<'personal_plan_activity_entries'>[]; vinculados:ValorVinculado[]; vinculos:VinculoPlano[]; excecoes:ExcecaoPlano[] };
 export type OperacaoFavoritos = Database['public']['Functions']['personal_plan_set_favorites']['Args'];
+export type OperacaoComparar = Omit<Database['public']['Functions']['personal_plan_compare_record']['Args'],'p_undo_of'> & {p_undo_of:string|null};
 export type OperacaoPlano = Database['public']['Functions']['personal_plan_mutate']['Args'];
 const mensagem = () => new Error('Não foi possível carregar os planos. Confira a conexão.');
 async function verificarConta(owner: string) {
@@ -98,7 +99,7 @@ export function useRevisaoPlanos(owner:string|undefined) {
   useEffect(()=>{if(!owner){return;}const ouvir=(conta:string)=>{if(conta===owner){setVersao(v=>v+1);}};ouvintesPlanos.add(ouvir);return()=>{ouvintesPlanos.delete(ouvir);};},[owner]);
   return versao;
 }
-export async function enviarOperacaoPlano(op:OperacaoPlano|OperacaoFavoritos|OperacaoVinculo|OperacaoExcecao|OperacaoLembretes|OperacaoPular) {
+export async function enviarOperacaoPlano(op:OperacaoPlano|OperacaoFavoritos|OperacaoVinculo|OperacaoExcecao|OperacaoLembretes|OperacaoPular|OperacaoComparar) {
   const r=await chamarFuncaoPrivada(op);
   if(r.estado==='ok'){ouvintesPlanos.forEach(fn=>fn(op.p_owner));}
   return r;
@@ -275,4 +276,23 @@ export function operacaoLembretes(owner:string,plano:string,version:number,activ
 
 export function operacaoPular(owner:string,plano:string,revision:number,dia:string,atividade:string,version:number,skipped:boolean):OperacaoPular {
   return {p_owner:owner,p_request:novoId(),p_plan:plano,p_revision:revision,p_day:dia,p_activity:atividade,p_version:version,p_skipped:skipped};
+}
+
+export function operacaoComparar(owner:string,plano:string,revisao:number,acao:'activity'|'record'|'clear-record',payload:Json,antes:boolean|number|null):OperacaoComparar {
+  return {p_owner:owner,p_plan:plano,p_revision:revisao,p_request:novoId(),p_action:acao,p_payload:payload,p_before:antes,p_undo_of:null};
+}
+/* Só chamar após confirmação do servidor; a inversa conserva identidade e revisão. */
+export function inversaComparar(op:OperacaoComparar):OperacaoComparar|null {
+  if(op.p_undo_of||!op.p_payload||typeof op.p_payload!=='object'||Array.isArray(op.p_payload)){return null;}
+  const p=op.p_payload;
+  if(op.p_action==='activity'&&typeof op.p_before==='boolean'&&typeof p.done==='boolean'&&p.done!==op.p_before){
+    return {...op,p_request:novoId(),p_undo_of:op.p_request,p_before:p.done,p_payload:{...p,done:op.p_before}};
+  }
+  if((op.p_action==='record'||op.p_action==='clear-record')&&(op.p_before===null||typeof op.p_before==='number')){
+    const atual=op.p_action==='record'?p.value:null;
+    if((atual!==null&&typeof atual!=='number')||atual===op.p_before){return null;}
+    const payload:Json=op.p_before===null?{series:p.series,day:p.day}:{series:p.series,day:p.day,value:op.p_before};
+    return {...op,p_request:novoId(),p_undo_of:op.p_request,p_before:atual,p_action:op.p_before===null?'clear-record':'record',p_payload:payload};
+  }
+  return null;
 }
