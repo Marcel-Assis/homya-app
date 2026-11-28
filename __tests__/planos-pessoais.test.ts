@@ -1,3 +1,4 @@
+import { criarRascunhoPrograma, MODELOS_PROGRAMAS } from '../src/dados/regras/modelosProgramas';
 import { linhaDoHoje } from '../src/dados/regras/linhaDoTempo';
 import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoDoIndicador, resumoDoIndicador, opcoesRapidasPlano, compararPrimeiroRegistro, resumirDiaPlano, calendarioPlano, periodosComparacaoPlano, compararPeriodosPlano, ordenarCheckInPlano, normalizarFavoritosPlano, lerAguaVinculadaPlano, fonteCompativelPlano, focoAtividadePlano, destinoAtividadePlano, projetarExcecoesPlano, incrementosRascunhoPlano, somarRascunhoPlano, minutosNoIndicador, horarioAdiadoPlano } from '../src/dados/regras/planosPessoais';
 
@@ -389,4 +390,23 @@ describe('ações rápidas privadas do plano',()=>{
     expect(horarioAdiadoPlano('America/Sao_Paulo','2026-11-27',15,new Date('2026-11-28T02:50:00Z'))).toBeNull();
     expect(horarioAdiadoPlano('America/Sao_Paulo','2026-11-26',15,new Date('2026-11-27T15:10:00Z'))).toBeNull();
   });
+});
+
+test('modelos públicos criam rascunhos independentes e válidos na data civil do usuário',()=>{
+  const agora=new Date('2026-11-28T01:30:00Z');
+  for(const modelo of MODELOS_PROGRAMAS){
+    const a=criarRascunhoPrograma(modelo.id,'copia-a','America/Sao_Paulo',agora);
+    const b=criarRascunhoPrograma(modelo.id,'copia-b','America/Sao_Paulo',agora);
+    expect(a.startDate).toBe('2026-11-27');
+    expect(a.cycleAnchorDate).toBe(a.startDate);
+    expect(a.id).not.toBe(b.id);
+    expect(a.activities.length).toBeGreaterThan(0);
+    expect(a.activities.every(x=>!x.reminder&&!x.requiresClearance)).toBe(true);
+    expect(preverDiaPlano(a,'2026-11-27').estado).toBe('previa');
+    expect(validarRascunhoPlano(a).plan).toEqual(a);
+    a.activities[0].name='Personalizado';
+    expect(b.activities[0].name).not.toBe('Personalizado');
+    expect(modelo.atividades[0].name).not.toBe('Personalizado');
+  }
+  expect(()=>criarRascunhoPrograma('inexistente','copia','UTC',agora)).toThrow();
 });
