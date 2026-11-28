@@ -1,5 +1,5 @@
 import { linhaDoHoje } from '../src/dados/regras/linhaDoTempo';
-import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoDoIndicador, resumoDoIndicador, opcoesRapidasPlano, compararPrimeiroRegistro, resumirDiaPlano, calendarioPlano, periodosComparacaoPlano, compararPeriodosPlano, ordenarCheckInPlano, normalizarFavoritosPlano, lerAguaVinculadaPlano, fonteCompativelPlano, focoAtividadePlano, destinoAtividadePlano, projetarExcecoesPlano } from '../src/dados/regras/planosPessoais';
+import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoDoIndicador, resumoDoIndicador, opcoesRapidasPlano, compararPrimeiroRegistro, resumirDiaPlano, calendarioPlano, periodosComparacaoPlano, compararPeriodosPlano, ordenarCheckInPlano, normalizarFavoritosPlano, lerAguaVinculadaPlano, fonteCompativelPlano, focoAtividadePlano, destinoAtividadePlano, projetarExcecoesPlano, incrementosRascunhoPlano, somarRascunhoPlano, minutosNoIndicador, horarioAdiadoPlano } from '../src/dados/regras/planosPessoais';
 
 function exemplo() {
   return {
@@ -364,4 +364,28 @@ it('exceção de horário e duração afeta somente a data e revisão efetivas, 
   const d=projetarExcecoesPlano(p,'2026-11-27',1,[{...e,active:false}]);expect(d.estado==='previa'&&d.atividades[0].time).toBe('10:00');
   const z=projetarExcecoesPlano(p,'2026-11-27',1,[{...e,time_of_day:null,duration_minutes:null}]);expect(z.estado==='previa'&&z.atividades[0].time).toBeNull();
   expect(p.activities[0].time).toBe('10:00');
+});
+
+describe('ações rápidas privadas do plano',()=>{
+  const base=ler(exemplo()).plan.metrics[0];
+  it('incrementa apenas contagem ou duração em minutos e respeita a escala',()=>{
+    const c={...base,kind:'count' as const,min:0,max:3};
+    expect(incrementosRascunhoPlano(c)).toEqual([1]);
+    expect(somarRascunhoPlano(c,'',1)).toBe(1);
+    expect(somarRascunhoPlano(c,'2',1)).toBe(3);
+    expect(somarRascunhoPlano(c,'3',1)).toBeNull();
+    expect(somarRascunhoPlano(c,'abc',1)).toBeNull();
+    expect(somarRascunhoPlano(c,'-1',1)).toBeNull();
+    expect(somarRascunhoPlano(base,'1',1)).toBeNull();
+    const m={...base,kind:'duration' as const,unit:'minutos',max:60};
+    expect(minutosNoIndicador(m)).toBe(true);
+    expect(incrementosRascunhoPlano(m)).toEqual([1,5,10]);
+    expect(somarRascunhoPlano(m,'20',5)).toBe(25);
+    expect(minutosNoIndicador({...m,unit:'horas'})).toBe(false);
+  });
+  it('adia no fuso do plano sem ultrapassar a data civil',()=>{
+    expect(horarioAdiadoPlano('America/Sao_Paulo','2026-11-27',30,new Date('2026-11-27T15:10:00Z'))).toBe('12:40');
+    expect(horarioAdiadoPlano('America/Sao_Paulo','2026-11-27',15,new Date('2026-11-28T02:50:00Z'))).toBeNull();
+    expect(horarioAdiadoPlano('America/Sao_Paulo','2026-11-26',15,new Date('2026-11-27T15:10:00Z'))).toBeNull();
+  });
 });
