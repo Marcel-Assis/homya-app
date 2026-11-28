@@ -2516,6 +2516,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/barra-limite.test.tsx": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/beneficios.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -2865,6 +2869,10 @@
    "justificativa": "Teste"
   },
   "__tests__/r1-privacidade.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/recuperacao-sdk.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -4101,6 +4109,7 @@
   "src/components/eu/Registrar.tsx": {
    "modulo": "habitos",
    "funcionalidades": [
+    "habitos.dieta.custo",
     "habitos.dieta.energia",
     "habitos.registrar",
     "habitos.saude.agua",
@@ -5656,9 +5665,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 575,
+   "total": 577,
    "ligados": 349,
-   "justificados": 144,
+   "justificados": 146,
    "soPeloModulo": 82,
    "semClassificacao": 0
   }

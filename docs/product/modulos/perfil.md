@@ -103,7 +103,7 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 
 | ID | Prioridade | Estado | Validação | Resumo |
 |---|---|---|---|---|
-| `F-003` | P0 | aberto | Confirmado em parte · P0 condicional | Ficha das lojas e respostas de privacidade contradizem o app (anúncios e compras no app) |
+| `F-003` | P0 | aberto | Ficha candidata revisada · P0 condicional | Ficha das lojas e respostas de privacidade contradizem o app (anúncios e compras no app) |
 | `IA-068` | P1 | aberto | Confirmado no seletor · P1 | IA-068 — P1 — Conta.tsx 20–38 usa dados locais da casa aberta; regras/exportar.ts 8–24,27–47 lista campos limitados. Não inclui notas, filmes, carro, configura… |
 | `F-016` | P2 | aberto | Pendente | Ajuda aponta caminhos antigos; Novidades paradas na versão 0.1 de 21/10 |
 | `F-022` | P2 | corrigido | Bloqueado no backend | Compartilhar preços das notas vem ligado |

@@ -21,7 +21,7 @@ O cliente de recuperação deve usar armazenamento apenas em memória, sem renov
 
 ## Evidência deste lote
 
-O teste usa a versão do SDK fixada no lockfile, duas instâncias de Auth e transporte em memória. Confirma que a verificação `recovery` funciona no cliente sem verificador PKCE, que a alteração de senha usa apenas a sessão dessa instância e que a saída local preserva uma sessão normal já existente. Na rejeição simulada `otp_expired`, a instância segue sem sessão e o SDK recusa a atualização sem enviar requisição. Isso verifica o comportamento do SDK sob respostas simuladas. A emissão, validade, consumo e expiração de um link real ainda dependem de um Auth descartável que entregue e-mail fictício. [Teste de contrato do SDK](../../../../__tests__/recuperacao-sdk.test.ts)
+O teste usa a versão do SDK fixada no lockfile, duas instâncias de Auth e transporte em memória. Confirma que a verificação `recovery` funciona no cliente sem verificador PKCE, que a alteração de senha usa apenas a sessão dessa instância e que a saída local preserva uma sessão normal já existente. Na rejeição simulada `otp_expired`, a instância segue sem sessão e o SDK recusa a atualização sem enviar requisição. Isso verifica o comportamento do SDK sob respostas simuladas. Uma segunda execução usou GoTrue v2.177.0 em rede Docker interna com dois usuários fictícios e link gerado pela API administrativa local. Confirmou código válido, recusa de reutilização e expiração, alteração de senha, saída local, preservação da sessão normal e login com a senha nova. O envio de e-mail e a navegação pelo link final ainda dependem de ensaio com o template e a interface aprovados. [Teste de contrato do SDK](../../../../__tests__/recuperacao-sdk.test.ts)
 
 ## Fechamento
 

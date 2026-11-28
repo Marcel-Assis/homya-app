@@ -111,6 +111,8 @@ Estado das regras das 20 funcionalidades: 1 nos-filhos, 13 lido-no-codigo, 6 par
 - As contas sugeridas trazem se variam todo mês e o dia de costume (Luz e Água variam). (`dinheiro.montarmes`; evidência: `src/dados/regras/montarMes.ts#CONTAS_FIXAS`)
 - Tudo é gravado no fim, com um Desfazer só (descrição da funcionalidade; a gravação em MontarMes não foi lida). (`dinheiro.montarmes`; sem evidência)
 - O alvo de cada parte é a renda vezes a porcentagem dela; o que já vai nela são as contas do mês (com a estimativa das que variam), o mercado previsto e o Guardar. (`dinheiro.plano`; evidência: `src/dados/regras/plano.ts#planoDoMes`)
+- Essencial e Desejos exibem tetos de despesa e destacam quando o gasto passa do teto. Guardar mantém o indicador de meta alcançada. (`dinheiro.plano`; evidência: `src/app/(abas)/plano.tsx#ParteNaCapa`)
+- A barra de cada limite por categoria sinaliza o excesso e informa o percentual integral ao leitor de tela. (`dinheiro.plano`; evidência: `src/app/(abas)/dinheiro.tsx#Dinheiro`)
 - A conta com parte própria sai do tipo e entra na parte escolhida, com o nome dela. (`dinheiro.plano`; evidência: `src/dados/regras/plano.ts#planoDoMes`)
 - A sugestão de guardar por mês é o que falta para o alvo, no máximo o que sobra, em dezenas (no mínimo 10); a verba do mercado sugerida é o essencial menos as contas fixas, em dezenas. (`dinheiro.plano`; evidência: `src/dados/regras/plano.ts#planoDoMes`)
 - Tipo sem parte escolhida usa a do padrão; tipo criado pela pessoa vai para Desejos. (`dinheiro.plano`; evidência: `src/dados/regras/plano.ts#parteDoTipo`)
@@ -141,7 +143,7 @@ Estado das regras das 20 funcionalidades: 1 nos-filhos, 13 lido-no-codigo, 6 par
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I39` | habitos.dieta → dinheiro | existente | gastoReal calcula só a parte das compras que a dieta usa no período; mostrado na dieta, não lançado de novo em Dinheiro. |
 
-## Código (33 arquivos, 8743 linhas)
+## Código (33 arquivos, 8744 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -153,7 +155,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/dinheiro.ts` | 633 | Dinheiro, sem tela e sem rede (testado em __tests__/dinheiro.test.ts). | BOLSO_CASA, BOLSO_PESSOAL, bolsoDe, nomeDoBolso, bolsoParaGravar, bolsosDe, nomeDoBolsoNovo, marcaDoBolso, idasDaVista, semBolsosCriados, bolsoSugerido, dadosD… |
 | `src/components/dinheiro/Dividir.tsx` | 581 | A conta dividida entre moradores (rateio do homya.app, js/bills.js): | CodigoParaPagar, divisaoDoForm, ajustarDivisao, divisaoParaGravar, PaginaDividir, PagarDividida, PaginaDividirGasto |
 | `src/components/dinheiro/Guardar.tsx` | 507 | Guardar e quitar, em Dinheiro (caixinhasHtml em js/bills.js e a janela do objetivo em js/goals.js do PWA): | useGuardar, GrupoGuardar, JanelaObjetivo, Lancamentos, SemLancamentos, JanelaLancar, JanelaEditarObjetivo, FormObjetivo |
-| `src/app/(abas)/plano.tsx` | 351 | Plano do mês (Dinheiro › Plano, js/plano.js do PWA): | Plano |
+| `src/app/(abas)/plano.tsx` | 352 | Plano do mês (Dinheiro › Plano, js/plano.js do PWA): | Plano |
 | `src/app/(abas)/analises.tsx` | 307 | Análises (Dinheiro › Análises): | Analises |
 | `src/components/dinheiro/Plano.tsx` | 275 | As janelas do Plano do mês (js/plano.js do PWA): | usePlanoAtivo, PlanoDoBolso, nomeNoPlano, JanelaDivisao, JanelaParte, JanelaLimite |
 | `src/components/dinheiro/MontarMes.tsx` | 259 | "Montar o seu mês" (Gus, 31/10): | MontarMes |

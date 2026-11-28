@@ -93,6 +93,7 @@ Estado das regras das 20 funcionalidades: 1 nos-filhos, 15 lido-no-codigo, 2 nao
 - A verba vale por ida (padrão), semana (segunda a domingo), quinzena (1 a 15 e 16 ao fim) ou mês; no período, as compras já feitas nele mais o carrinho contam como usado. (`compras.lista.previsao`; evidência: `src/dados/regras/compras.ts#sobraDaVerba`)
 - O limite só desta ida soma à verba no período em que foi dado e acaba ao finalizar a compra. (`compras.lista.previsao`; evidência: `src/dados/compras.ts#useCompras.finalizar`)
 - A frase é "Sobram R$ X da verba até ..." ou "Passou R$ X da verba ...", na capa de Compras e no mercado. (`compras.lista.previsao`; evidência: `src/dados/regras/compras.ts#fraseVerba`)
+- A barra arredonda os valores monetários aos centavos, destaca o excesso e informa o percentual integral ao leitor de tela. (`compras.lista.previsao`; evidência: `src/app/(abas)/compras.tsx#ListaMercado`)
 - A verba do mercado também aparece em Dinheiro (previsão do mercado no mês). (`compras.lista.previsao`; evidência: `src/dados/dinheiro.ts#useDinheiro.usarComoVerba`)
 - O prazo sugerido é o ritmo da casa (média dos intervalos com 2 compras ou mais); sem ritmo, a tabela do quanto dura para 1 pessoa dividida pelos moradores, nunca menos de 3 dias. (`compras.lista.repetir`; evidência: `src/dados/regras/compras.ts#sugestaoRepetir`)
 - Se o prazo já passou ao ligar, o item entra na lista na hora (se ainda não está), com a quantidade da última compra. (`compras.lista.repetir`; evidência: `src/dados/compras.ts#useCompras.repetirNaLista`)
@@ -137,7 +138,7 @@ Estado das regras das 20 funcionalidades: 1 nos-filhos, 15 lido-no-codigo, 2 nao
 | `I35` | dinheiro → compras | existente | Gasto, conta, entrada e compra levam private e pocket; useFiltroDeBolso filtra Dinheiro e Análises; a soma dos bolsos dá o Tudo. |
 | `I41` | compras → operacao | existente | No celular, a página da nota é lida direto (notaPeloCelular); a função nfce do banco é o apoio. Na web, só o total. |
 
-## Código (32 arquivos, 6092 linhas)
+## Código (32 arquivos, 6094 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
@@ -145,7 +146,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 |---|---|---|---|
 | `src/dados/regras/compras.ts` | 1211 | Compras, sem tela e sem rede (testado em __tests__/compras.test.ts). | SECOES, secaoDe, emojiDe, porSecao, posicaoDaSecao, ultimosPrecos, previsao, totalCarrinho, periodo, sobraDaVerba, fraseVerba, jaNaLista, nomeDoFrequente, soRe… |
 | `src/dados/compras.ts` | 503 | As gravações de Compras, como no PWA (addShop, toggleShop, savePrice, deleteShop e finalizePurchase em js/sho… | useCompras |
-| `src/app/(abas)/compras.tsx` | 407 | Compras: | Compras |
+| `src/app/(abas)/compras.tsx` | 409 | Compras: | Compras |
 | `src/app/(abas)/mercado.tsx` | 356 | Modo mercado: | Mercado |
 | `src/components/compras/Outras.tsx` | 335 | Outras listas, fora do mercado (como no PWA, shop-outras.js): | ListaOutra, JanelaNovaLista |
 | `src/components/compras/Mercado.tsx` | 295 | O mercado da casa (SHEETS.market, budget, tripbud e aisleord do PWA), numa janela com páginas: | JanelaMercado |
@@ -196,7 +197,7 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 |---|---|---|---|---|
 | `F-001` | P0 | corrigido | Reproduzido em componente · P0 | Abrir um item das Compras sem preço por mercado quebra a tela (em produção desde 02/11) |
 | `IA-001` | P0 | corrigido | Reproduzido em componente · P0 | IA-001 — P0 — Confirmado no código; F-001 — src/components/compras/Item.tsx: grupo renderiza quando lojas.length OU dados.idas.length e acessa lojas[0].suf. Te… |
-| `F-005` | P1 | aberto | Pendente | Barra que passa de 100% fica verde (verba estourada parece "tudo certo") |
+| `F-005` | P1 | aberto | Tratado no candidato L3 | Barra que passa de 100% fica verde (verba estourada parece "tudo certo") |
 | `IA-010` | P1 | aberto | Pendente | IA-010 P1, risco de produto comprovado no desenho: mercado.tsx 232–290 avisa preço ausente fora do total e permite finalizar; compras.ts 130–161 persiste soma … |
 | `IA-014` | P1 | aberto | Pendente | IA-014 P1 hipótese de precisão: regras/compras.ts 672–683 compara totais com fallback de preço geral e sem usar quantidade nessa função; compras.tsx 140–142 el… |
 | `IA-016` | P1 | aberto | Pendente | IA-016 — P1 — idas.ts 136–148: registrarNota retira todos checked, mesmo não correspondendo a nota; UI avisa e undo devolve apenas carrinho. Comportamento inte… |

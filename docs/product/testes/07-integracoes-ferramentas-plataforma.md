@@ -4,7 +4,7 @@ Base `392a23c03fb40f367f549dc2b6a38c88ab499d5a`, 26/11/2026. Ordinais por fonte 
 
 ## 1. contexto.test.ts — 29 casos
 
-[Fonte](../../../__tests__/contexto.test.ts) · blob `a51402c24054982667325a0294bae94a64d47819`.
+[Fonte](../../../__tests__/contexto.test.ts) · blob `c6e78e9b589248893c5823645e4e2baac20bdde9`.
 
 **Quando usar:** Ferramentas de contexto/impacto, integridade de catálogos e verificação.
 

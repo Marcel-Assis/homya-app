@@ -27,14 +27,16 @@ Catálogo: [carro.yaml](../catalogos/funcionalidades/carro.yaml). Estado = o que
 ### O que cada uma faz
 
 - **Carro ou moto** (`carro`): Verba do combustível em litros, kWh ou reais, abastecimentos, km por litro, etanol × gasolina e gastos que se repetem. _Também: veículo, veiculos, moto, combustível._
-- **Abastecer** (`carro.abastecer`): Litros ou kWh, preço da bomba, km; calcula km por litro e o que sobra da verba. _Também: abastecimento, posto, recarga elétrica._
+- **Abastecer** (`carro.abastecer`): Registra litros ou kWh, preço e quilometragem. Calcula o consumo e o que sobra da verba. _Também: abastecimento, posto, recarga elétrica._
 - **Cadastrar o carro em etapas** (`carro.cadastrar`): Nome, tipo (combustão, flex, elétrico), km do painel, verba e gastos sugeridos.
 - **Etanol ou gasolina** (`carro.etanol`): Compara pela relação de preço e pelo km por litro do próprio carro.
 - **Gastos que se repetem (revisão, IPVA, seguro, troca de óleo)** (`carro.gastos`): Cada gasto com período por data ou por km; o vencido aparece no Hoje e em Dinheiro.
 
 ### Regras
 
-Estado das regras das 7 funcionalidades: 1 nos-filhos, 6 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+Estado das regras das 7 funcionalidades: 1 nos-filhos, 1 lido-no-codigo, 5 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
+
+- O cálculo usa os litros dos abastecimentos entre dois tanques cheios com km e inclui os litros do fechamento. Trechos com diferentes combustíveis registrados ficam fora da média. (`carro.abastecer`; evidência: `src/dados/regras/carro.ts#kmPorLitro`)
 
 ## Integrações (2)
 
@@ -43,14 +45,14 @@ Estado das regras das 7 funcionalidades: 1 nos-filhos, 6 nao-verificado (critér
 | `I17` | carro → dinheiro | existente | Abastecimentos e gastos do carro entram no mês (carroNoMes); o gasto vencido aparece no Hoje e "feito" grava pelo carroFeito. |
 | `I18` | carro → tarefas | existente | proximaVez e carroVence calculam o próximo gasto por data ou km estimado; o Hoje mostra o que venceu (carroNoHoje). Não cria tarefa sozinho. |
 
-## Código (6 arquivos, 1667 linhas)
+## Código (6 arquivos, 1666 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/components/dinheiro/Carro.tsx` | 635 | As janelas do carro (js/carro.js do PWA): | JanelaCadastro, JanelaAbastecer, Abastecer, JanelaVerba, JanelaKm, JanelaItem |
-| `src/dados/regras/carro.ts` | 312 | O carro em Dinheiro, sem tela (js/carro.js do PWA): | carroDe, logs, historico, itensDo, valorDoItem, kmAgora, proximaVez, carroVence, carroNoMes, COMBUSTIVEIS, unidade, palavraUnidade, nomeCombustivel, PERIODOS, … |
+| `src/dados/regras/carro.ts` | 311 | O carro em Dinheiro, sem tela (js/carro.js do PWA): | carroDe, logs, historico, itensDo, valorDoItem, kmAgora, proximaVez, carroVence, carroNoMes, COMBUSTIVEIS, unidade, palavraUnidade, nomeCombustivel, PERIODOS, … |
 | `src/app/(abas)/carro.tsx` | 275 | O carro (ou a moto), aberto pelo atalho Carro do Dinheiro (a janela do carro em js/carro.js do PWA). | CarroTela |
 | `src/components/dinheiro/CadastrarCarro.tsx` | 234 | "Cadastrar o carro" (Gus, 31/10): | CadastrarCarro |
 | `src/dados/carro.ts` | 160 | As gravações do carro (js/carro.js do PWA): | useCarro |
