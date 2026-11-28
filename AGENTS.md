@@ -44,3 +44,7 @@ Cada chamada ao modelo relê o contexto inteiro: o que mais gasta é o **número
   Leia o arquivo inteiro quando o símbolo é o arquivo ou a mudança exige; não releia o que ainda está no contexto.
 - Saída longa (log, JSON, teste): filtre na própria chamada (`| tail -20`, `--json` + resumo). Duas falhas seguidas no mesmo ponto: leia a causa antes de tentar de novo.
 - Uma tarefa por thread. Subagente só quando o trabalho é grande e paralelo de verdade (ele carrega o contexto fixo de novo). Expo, EAS e rotas: [docs/product/padroes/expo.md](docs/product/padroes/expo.md) (sob demanda).
+
+## Documentação derivada — sincronização automática
+
+Catálogos YAML e notas manuais continuam fontes de verdade. Antes de verificar ou enviar, use `npm run docs:sync` (índice + documentos); não edite manualmente os derivados. O CI regenera antes de validar, sem dispensar referências, cobertura nova ou determinismo. Alterações geradas podem ser sincronizadas junto ao PR; não bloquear a regressão apenas por uma cópia derivada antiga. Nunca usar isso para omitir mudanças nos catálogos ou ignorar falhas do gerador.
