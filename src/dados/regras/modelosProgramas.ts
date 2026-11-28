@@ -21,6 +21,14 @@ export const MODELOS_PROGRAMAS=[
   {id:'estudos-v1',nome:'Rotina de estudos',descricao:'Organizar sessões de estudo e revisar o aprendizado.',atividades:[
     atividade('estudar','Estudar um tópico','Escolha um tópico e reserve uma sessão de estudo no tempo disponível.',25),
     atividade('revisar','Revisar o aprendizado','Anote uma ideia aprendida ou uma dúvida para a próxima sessão.',5)
+  ],metricas:[]},
+  {id:'descanso-v1',nome:'Preparar o descanso',descricao:'Organize o encerramento do dia e observe seus hábitos de descanso, sem metas obrigatórias.',atividades:[
+    atividade('preparar','Preparar o próximo dia','Separe o que precisar para amanhã e anote o que pode esperar.'),
+    atividade('desacelerar','Reservar um momento tranquilo','Escolha uma atividade tranquila que combine com seu horário de descanso.')
+  ],metricas:[escala('descanso','Descanso percebido','Muito baixo','Muito alto')]},
+  {id:'habitos-v1',nome:'Pequenos hábitos',descricao:'Escolha ações simples que caibam no dia e acompanhe sua constância.',atividades:[
+    atividade('escolher','Escolher uma ação pequena','Defina uma ação que deseja repetir e que seja possível hoje.'),
+    atividade('revisar','Revisar o que funcionou','Observe o que facilitou a ação e adapte o próximo passo sem cobrança.')
   ],metricas:[]}
 ] as const;
 export function criarRascunhoPrograma(id:string,novoId:string,fuso:string,agora=new Date()):PlanoPessoalV1 {
@@ -45,4 +53,24 @@ export function copiarEscalaPrograma(p:PlanoPessoalV1,cfg:CfgRotina):PlanoPessoa
   if(nomes.some(x=>!x.name)){return null;}
   const ciclo=ids.map(id=>nomes[unicos.indexOf(id)].id);
   return validarRascunhoPlano({...p,dayTypes:nomes,cycle:ciclo,cycleAnchorDate:e.desde}).plan;
+}
+
+/* Atualização explícita e prospectiva. Mantém IDs usados nas atividades por
+   nome exato e único; ambiguidades exigem edição manual, nunca remapeamento silencioso. */
+export function atualizarEscalaPrograma(p:PlanoPessoalV1,cfg:CfgRotina,dataEfetiva:string):PlanoPessoalV1|null {
+  const copia=copiarEscalaPrograma({...p,startDate:dataEfetiva,activities:p.activities.map(a=>({...a,dayTypeIds:[]}))},cfg);
+  if(!copia){return null;}
+  const nomes=copia.dayTypes.map(t=>t.name);
+  if(new Set(nomes).size!==nomes.length||nomes.some(nome=>p.dayTypes.filter(t=>t.name===nome).length>1)){return null;}
+  const ids=new Set(p.dayTypes.map(t=>t.id));
+  const novos=copia.dayTypes.map((t,i)=>{
+    const iguais=p.dayTypes.filter(x=>x.name===t.name);
+    if(iguais.length===1){return {id:iguais[0].id,name:t.name};}
+    let id='escala-'+(i+1);
+    while(ids.has(id)){id+='-n';}
+    ids.add(id);
+    return {id,name:t.name};
+  });
+  if(p.activities.some(a=>a.dayTypeIds.some(id=>!novos.some(t=>t.id===id)))){return null;}
+  return validarRascunhoPlano({...p,dayTypes:novos,cycle:copia.cycle.map(id=>novos[copia.dayTypes.findIndex(t=>t.id===id)].id),cycleAnchorDate:copia.cycleAnchorDate}).plan;
 }
