@@ -21,6 +21,14 @@ export const MODELOS_PROGRAMAS=[
   {id:'estudos-v1',nome:'Rotina de estudos',descricao:'Organizar sessões de estudo e revisar o aprendizado.',atividades:[
     atividade('estudar','Estudar um tópico','Escolha um tópico e reserve uma sessão de estudo no tempo disponível.',25),
     atividade('revisar','Revisar o aprendizado','Anote uma ideia aprendida ou uma dúvida para a próxima sessão.',5)
+  ],metricas:[]},
+  {id:'descanso-v1',nome:'Preparar o descanso',descricao:'Organize o encerramento do dia e observe seus hábitos de descanso, sem metas obrigatórias.',atividades:[
+    atividade('preparar','Preparar o próximo dia','Separe o que precisar para amanhã e anote o que pode esperar.'),
+    atividade('desacelerar','Reservar um momento tranquilo','Escolha uma atividade tranquila que combine com seu horário de descanso.')
+  ],metricas:[escala('descanso','Descanso percebido','Muito baixo','Muito alto')]},
+  {id:'habitos-v1',nome:'Pequenos hábitos',descricao:'Escolha ações simples que caibam no dia e acompanhe sua constância.',atividades:[
+    atividade('escolher','Escolher uma ação pequena','Defina uma ação que deseja repetir e que seja possível hoje.'),
+    atividade('revisar','Revisar o que funcionou','Observe o que facilitou a ação e adapte o próximo passo sem cobrança.')
   ],metricas:[]}
 ] as const;
 export function criarRascunhoPrograma(id:string,novoId:string,fuso:string,agora=new Date()):PlanoPessoalV1 {
