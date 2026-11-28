@@ -16,11 +16,20 @@ type Evento = { name: string; props: Record<string, unknown> | null; household_i
 
 const V = Constants.expoConfig?.version ?? null;
 let uid: string | null = null;
+let geracao = 0;
 let casa: string | null = null;
 let fila: Evento[] = [];
 let espera: ReturnType<typeof setTimeout> | null = null;
 const errosVistos = new Set<string>();
 let ultimaAbertura = 0;
+let origemFeita = false;
+
+async function credencialDaConta(conta: string, ciclo: number) {
+  const { data, error } = await supabase.auth.getSession();
+  const sessao = data.session;
+  if (error || ciclo !== geracao || sessao?.user.id !== conta || !sessao.access_token) return null;
+  return `Bearer ${sessao.access_token}`;
+}
 
 /* uma abertura por volta para a frente (o iPhone passa por "inactive" e "active" só de puxar a central) */
 function abriu() {
@@ -32,12 +41,17 @@ function abriu() {
 
 /* de onde a conta nova veio (aba Marketing do painel): uma vez por abertura; o banco só aceita da conta com até 3 dias e
    fica com o primeiro registro (se a pessoa veio antes pelo site, vale o do site) */
-let origemFeita: string | null = null;
 function enviarOrigem() {
-  if (!uid || origemFeita === uid) return;
-  origemFeita = uid;
+  const conta = uid, ciclo = geracao;
+  if (!conta || origemFeita) return;
+  origemFeita = true;
   Linking.getInitialURL()
-    .then(url => solto.rpc('set_origin', origemDoLink(url, Platform.OS)))
+    .then(async url => {
+      if (ciclo !== geracao) return;
+      const credencial = await credencialDaConta(conta, ciclo);
+      if (!credencial || ciclo !== geracao) return;
+      return solto.rpc('set_origin', origemDoLink(url, Platform.OS)).setHeader('Authorization', credencial);
+    })
     .then(() => {}, () => {});
 }
 
@@ -51,15 +65,19 @@ export function medir(name: string, props?: Record<string, unknown>) {
 
 export async function enviarUso() {
   if (espera) clearTimeout(espera);
+  espera = null;
+  const conta = uid, ciclo = geracao;
   const q = fila.splice(0);
-  if (!q.length) return;
+  if (!conta || !q.length) return;
   let r: { error: unknown; status: number };
   try {
-    r = await solto.from('usage_events').insert(q);
+    const credencial = await credencialDaConta(conta, ciclo);
+    if (!credencial || ciclo !== geracao) return;
+    r = await solto.from('usage_events').insert(q).setHeader('Authorization', credencial);
   } catch (e) {
     r = { error: e, status: 0 };
   }
-  if (r.error && !r.status) fila = [...q, ...fila].slice(-200); // sem internet: vai no próximo envio
+  if (ciclo === geracao && r.error && !r.status) fila = [...q, ...fila].slice(-200); // sem internet: vai no próximo envio
 }
 
 export function registrarErro(message: unknown, source?: string) {
@@ -91,7 +109,17 @@ if (EU) {
 export function useMedirUso() {
   const { sessao, casa: c } = useSessao();
   const rota = usePathname();
-  uid = sessao?.user.id ?? null;
+  const conta = sessao?.user.id ?? null;
+  if (uid !== conta) {
+    uid = conta;
+    geracao++;
+    if (espera) clearTimeout(espera);
+    espera = null;
+    fila = [];
+    errosVistos.clear();
+    ultimaAbertura = 0;
+    origemFeita = false;
+  }
   casa = c?.id ?? null;
   useEffect(abriu, [sessao?.user.id]);
   useEffect(() => erroDeQuem(sessao?.user.id ?? null), [sessao?.user.id]);

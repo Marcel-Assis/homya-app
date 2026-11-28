@@ -275,7 +275,11 @@ funcionalidades:
     modulo: observabilidade
     nome: Erros (Sentry) e medição de uso
     simbolos: [src/dados/erros.ts#ligarErros, src/dados/erros.ts#mandarErro, src/dados/regras/erros.ts#semDadosPessoais, src/dados/uso.ts#medir, src/dados/uso.ts#useMedirUso]
-    problemas: [F-012]
+    problemas: [F-012, IA-105]
+    testes: [__tests__/uso.test.ts, __tests__/uso-sessao.test.tsx]
+    regras:
+    - Ao trocar de conta, descartar eventos pendentes de uso e respostas atrasadas do ciclo anterior.
+    - O envio de uso e de origem exige a credencial da conta que coletou os eventos.
     regras_estado: nao-verificado
     estado: implementada
 

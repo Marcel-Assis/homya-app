@@ -2544,8 +2544,8 @@ problemas:
   - src/dados/uso.ts
   modulos:
   - observabilidade
-  validacao_codex: Pendente
-  validacao_evidencia: Pesquisa, demanda e medição de produto independentes pendentes.
+  validacao_codex: Corrigido no candidato · cliente
+  validacao_evidencia: Regressões locais confirmam descarte ao trocar conta, envio preso à credencial correta e bloqueio de reentrada tardia. A fila continua volátil e probabilística diante de perda de rede.
   estado_na_main: aberto
   verificado_em: 35ebd24
   oportunidade: EVO-IA-105
