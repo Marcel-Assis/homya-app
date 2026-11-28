@@ -1,6 +1,6 @@
 import { criarRascunhoPrograma, copiarEscalaPrograma, MODELOS_PROGRAMAS } from '../src/dados/regras/modelosProgramas';
 import { linhaDoHoje } from '../src/dados/regras/linhaDoTempo';
-import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoDoIndicador, resumoDoIndicador, opcoesRapidasPlano, compararPrimeiroRegistro, resumirDiaPlano, calendarioPlano, periodosComparacaoPlano, compararPeriodosPlano, ordenarCheckInPlano, normalizarFavoritosPlano, lerAguaVinculadaPlano, fonteCompativelPlano, focoAtividadePlano, destinoAtividadePlano, projetarExcecoesPlano, incrementosRascunhoPlano, somarRascunhoPlano, minutosNoIndicador, horarioAdiadoPlano, tempoProgramaValido, tempoProgramaMs, mesmoTempoPrograma } from '../src/dados/regras/planosPessoais';
+import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoDoIndicador, resumoDoIndicador, opcoesRapidasPlano, compararPrimeiroRegistro, resumirDiaPlano, calendarioPlano, periodosComparacaoPlano, compararPeriodosPlano, ordenarCheckInPlano, normalizarFavoritosPlano, lerAguaVinculadaPlano, fonteCompativelPlano, focoAtividadePlano, destinoAtividadePlano, projetarExcecoesPlano, incrementosRascunhoPlano, somarRascunhoPlano, minutosNoIndicador, horarioAdiadoPlano, tempoProgramaValido, tempoProgramaMs, mesmoTempoPrograma, atividadePuladaPlano } from '../src/dados/regras/planosPessoais';
 
 function exemplo() {
   return {
@@ -440,4 +440,15 @@ test('cronômetro local limita tempo à data civil, sem transferir minutos ou ac
   expect(mesmoTempoPrograma(t,{...t,serie:'outra'})).toBe(false);
   expect(mesmoTempoPrograma(t,{...t,revisao:2})).toBe(false);
   expect(mesmoTempoPrograma(t,t)).toBe(true);
+});
+
+test('pular não conta como feito e só afeta a ocorrência da revisão correta',()=>{
+  const p=criarRascunhoPrograma('estudos-v1','teste','UTC',new Date('2026-11-28T12:00:00Z'));
+  const dia='2026-11-28',id=p.activities[0].id;
+  const x={activity_id:id,on_day:dia,revision:1,active:false,time_of_day:null,duration_minutes:null,skipped:true};
+  expect(atividadePuladaPlano([x],id,dia,1)).toBe(true);
+  expect(atividadePuladaPlano([x],id,dia,2)).toBe(false);
+  expect(atividadePuladaPlano([x],id,'2026-11-29',1)).toBe(false);
+  expect(resumirDiaPlano(p,dia,[],[],[],[id])).toMatchObject({atividades:1,feitas:0});
+  expect(resumirDiaPlano(p,dia,[],[],[])).toMatchObject({atividades:2,feitas:0});
 });
