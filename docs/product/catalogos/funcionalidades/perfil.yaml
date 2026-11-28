@@ -71,6 +71,8 @@ funcionalidades:
       evidencia: src/dados/regras/planos.ts#planoNoAparelho
     - regra: '"Restaurar compras" traz de volta a assinatura feita com a mesma conta da loja.'
       evidencia: src/dados/loja.ts#lojaRestaurar
+    - regra: O botão usa o preço do pacote da loja. Sem pacote disponível, a oferta fica indisponível. A loja informa as condições e a elegibilidade do teste.
+      evidencia: src/components/eu/Planos.tsx#Planos
     regras_estado: lido-no-codigo
     estado: escondida
   - id: plus.limites

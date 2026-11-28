@@ -57,8 +57,8 @@ problemas:
   modulos:
   - perfil
   - plus
-  validacao_codex: Confirmado em parte · P0 condicional
-  validacao_evidencia: '[Ficha versionada] e [SDK habilitado]; ativação, metadados submetidos e tráfego não verificados.'
+  validacao_codex: 'Ficha candidata revisada · P0 condicional'
+  validacao_evidencia: 'A ficha candidata retirou as promessas de ausência de SDK e compras. Build, tráfego, política e formulários das lojas ainda precisam de conferência.'
   estado_na_main: aberto
   verificado_em: 35ebd24
   oportunidade: EVO-F-003
@@ -137,8 +137,8 @@ problemas:
   - src/dados/regras/planos.ts
   modulos:
   - plus
-  validacao_codex: Confirmado em parte · P1
-  validacao_evidencia: '[Planos.tsx] oferece sete dias sem confirmação individual; sandbox e promessas de gestão/aviso pendentes.'
+  validacao_codex: 'Texto corrigido no candidato #262'
+  validacao_evidencia: 'A oferta candidata retirou aviso prévio, cancelamento web e trial universal. Conferir gestão pela loja no sandbox.'
   estado_na_main: aberto
   verificado_em: 35ebd24
   oportunidade: EVO-F-007
@@ -844,8 +844,8 @@ problemas:
   - src/dados/anuncios.ts
   modulos:
   - plus
-  validacao_codex: Confirmado em parte · P0 condicional
-  validacao_evidencia: '[Ficha versionada] e [SDK habilitado]; ativação, metadados submetidos e tráfego não verificados.'
+  validacao_codex: 'Ficha candidata revisada · P0 condicional'
+  validacao_evidencia: 'A ficha candidata retirou as promessas de ausência de SDK e anúncios. Build, tráfego, política e formulários das lojas ainda precisam de conferência.'
   estado_na_main: aberto
   verificado_em: 35ebd24
   oportunidade: EVO-IA-003
@@ -860,8 +860,8 @@ problemas:
   - src/dados/regras/planos.ts
   modulos:
   - plus
-  validacao_codex: Confirmado em parte · P1
-  validacao_evidencia: '[Planos.tsx] oferece sete dias sem confirmação individual; sandbox e promessas de gestão/aviso pendentes.'
+  validacao_codex: 'Texto corrigido no candidato #262'
+  validacao_evidencia: 'Planos e FAQ remetem às condições da loja e já não prometem dias grátis, aviso prévio ou cancelamento pelo site. Conferir termos no sandbox.'
   estado_na_main: aberto
   verificado_em: 35ebd24
   oportunidade: EVO-IA-004
@@ -925,8 +925,8 @@ problemas:
   - src/dados/loja.ts
   modulos:
   - plus
-  validacao_codex: Pendente
-  validacao_evidencia: StoreKit/RevenueCat sandbox, webhooks e metadados do build pendentes.
+  validacao_codex: 'Texto corrigido no candidato #262'
+  validacao_evidencia: 'Falha ambígua recomenda conferir a assinatura e restaurar antes de tentar novamente. Falhas e compra pendente ainda precisam de ensaio em sandbox.'
   estado_na_main: aberto
   verificado_em: 35ebd24
   oportunidade: EVO-IA-008
@@ -2425,8 +2425,8 @@ problemas:
   - src/dados/regras/loja.ts
   modulos:
   - plus
-  validacao_codex: Confirmado no predicado/consumidor · P0 condicional
-  validacao_evidencia: V06 temTeste verifica oferta, não usuário; [Planos.tsx] tem fallback e texto fixo. Sandbox bloqueado.
+  validacao_codex: 'Promessa removida no candidato #262 · P0 condicional'
+  validacao_evidencia: 'O paywall remete à elegibilidade e duração informadas pela loja. Confirmar oferta para contas elegíveis e inelegíveis no sandbox.'
   estado_na_main: aberto
   verificado_em: 35ebd24
   oportunidade: EVO-IA-098
@@ -2441,8 +2441,8 @@ problemas:
   - src/components/eu/Planos.tsx
   modulos:
   - plus
-  validacao_codex: Confirmado no consumidor · P1
-  validacao_evidencia: '[Planos.tsx] exibe preço da loja no total e tabela no equivalente/economia. Storefront e oferta reais pendentes.'
+  validacao_codex: 'Combinação de preços removida no candidato #262'
+  validacao_evidencia: 'Preço na oferta vem do pacote e o preço de referência fica explícito sem loja. O desconto e equivalente anual calculados pela tabela fixa não são exibidos. Conferir storefront no sandbox.'
   estado_na_main: aberto
   verificado_em: 35ebd24
   oportunidade: EVO-IA-099
@@ -2474,8 +2474,8 @@ problemas:
   - src/components/eu/Planos.tsx
   modulos:
   - plus
-  validacao_codex: Risco condicional · P1
-  validacao_evidencia: '[Planos.tsx] reconsulta e [perfil] lê user_plans. Não houve medição de latência do webhook.'
+  validacao_codex: 'Feedback mais preciso no candidato #262 · P1 pendente'
+  validacao_evidencia: 'A mensagem pede aguardar a atualização do cadastro após confirmação pela loja. A confirmação do servidor e o ensaio de atraso do webhook continuam pendentes.'
   estado_na_main: aberto
   verificado_em: 35ebd24
   oportunidade: EVO-IA-101

@@ -1,7 +1,6 @@
-/* Homya Plus (a janela dos planos do PWA; no Eu, uma página): sempre no escuro, com a paleta da pessoa. No alto, o que muda; o período (Mensal ·
-   Anual, com quanto economiza); um cartão só, o Homya Plus de quem assina, em todas as casas dela (Gus, 25/10); o que o Grátis tem; as perguntas. No celular, a assinatura é pela
-   loja (src/dados/loja.ts): o preço vem da loja, o botão compra, e embaixo ficam Restaurar compras, Gerenciar assinatura e a
-   frase da renovação, como a Apple e a Play pedem. Sem a loja (site, Expo Go), "Testar 7 dias grátis" só anota o interesse. */
+/* Homya Plus (janela ou página): período mensal ou anual, benefícios e perguntas. Na loja, o preço vem do pacote e a
+   confirmação mostra as condições da assinatura. Restaurar compras e Gerenciar assinatura ficam abaixo. Sem a loja,
+   a pessoa pode registrar interesse. */
 import { useAnuncios } from '@/dados/anuncios';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
@@ -61,7 +60,7 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
     const p = pacoteDe(pacotes, per);
     if (!loja || !p) {
       aoFechar();
-      aviso(loja ? 'A assinatura ainda não abriu na loja. Tente de novo mais tarde.' : `Anotamos que você quer o ${PLAN_NAME[t]}. Avisamos quando a assinatura abrir no app.`);
+      aviso(loja ? 'A assinatura ainda não abriu na loja. Tente de novo mais tarde.' : 'A assinatura ainda não está disponível neste aparelho.');
       return;
     }
     setEnviando(t);
@@ -111,7 +110,7 @@ export function Planos({ ativo = true, motivo, aoFim }: { ativo?: boolean; motiv
                 <Texto estilo="titulo">{PLAN_NAME.plus}</Texto>
                 <Texto estilo="botao">{`${p ? precoDaLoja(p, '') + '/' + (per === 'ano' ? 'ano' : 'mês') : loja ? 'Preço indisponível' : brl(v) + ' (referência)'}`}</Texto>
               </View>
-              
+
               <Texto estilo="detalhe" tom="suave" className="mb-3">
                 {PLAN_PITCH}
               </Texto>
