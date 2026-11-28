@@ -151,7 +151,7 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
   const [erro,setErro]=useState('');
   const [ocupado,setOcupado]=useState(false);
   const [tentativa,setTentativa]=useState<OperacaoPlano|OperacaoFavoritos|OperacaoVinculo|OperacaoExcecao|OperacaoLembretes|null>(null);
-  const [editandoDia,setEditandoDia]=useState<string|null>(null);
+  const [editandoDia,setEditandoDia]=useState<string|null>(destinoInicial?.editarDia?destinoInicial.atividade??null:null);
   const [lembretes,setLembretes]=useState<LembretesPlano|null>(null);
   const [erroLembretes,setErroLembretes]=useState(false);
   const [fontes,setFontes]=useState<FonteVinculo[]>([]);
