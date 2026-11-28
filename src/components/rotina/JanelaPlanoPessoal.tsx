@@ -5,8 +5,9 @@ import { Platform, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Botao, Campo, Fichas, Grupo, Janela, LinhaChave, Texto } from '@/components/ui';
 import { ErroPlano, LIMITE_PLANO_BYTES, lerPlanoPessoal, validarRascunhoPlano, preverDiaPlano, focoAtividadePlano, type DestinoPlano, type PlanoPessoalV1 } from '@/dados/regras/planosPessoais';
-import { criarRascunhoPrograma, MODELOS_PROGRAMAS } from '@/dados/regras/modelosProgramas';
-import { diaDoPlano } from '@/dados/regras/planosPessoais';
+import { criarRascunhoPrograma, copiarEscalaPrograma, MODELOS_PROGRAMAS } from '@/dados/regras/modelosProgramas';
+import { useRotina } from '@/dados/rotina';
+import { diaDoPlano, deslocarDiaPlano } from '@/dados/regras/planosPessoais';
 import { novoIdLocal } from '@/dados/regras/rotina';
 import { novoId } from '@/dados/fila';
 import { useSessao } from '@/dados/sessao';
@@ -126,6 +127,12 @@ function CamposMetrica({ m, editar }: { m: Metrica; editar: (p: Partial<Metrica>
 /* Configuração inicial sem exigir conhecimento do contrato técnico. */
 function GuiaPrograma({p,editar,aoAvancado,aoSalvar,ocupado}:{p:Plano;editar:(v:Partial<Plano>)=>void;aoAvancado:()=>void;aoSalvar:()=>void;ocupado:boolean}){
   const [etapa,setEtapa]=useState(0);
+  const {cfg}=useRotina();
+  const [dataManual,setDataManual]=useState(false);
+  const [escalaCopiada,setEscalaCopiada]=useState(false);
+  const [avisoEscala,setAvisoEscala]=useState('');
+  const hoje=diaDoPlano(p.timezone);
+  const mudarInicio=(v:string)=>{editar({startDate:v||null,cycleAnchorDate:v||null,dayTypes:[{id:'dia',name:'Meu dia'}],cycle:['dia']});setEscalaCopiada(false);setAvisoEscala('');};
   const [removidas,setRemovidas]=useState<Atividade[]>([]);
   const [metricasRemovidas,setMetricasRemovidas]=useState<Metrica[]>([]);
   const alternarAtividade=(a:Atividade)=>{if(p.activities.some(x=>x.id===a.id)){setRemovidas(xs=>[...xs,a]);editar({activities:p.activities.filter(x=>x.id!==a.id)});}else{setRemovidas(xs=>xs.filter(x=>x.id!==a.id));editar({activities:[...p.activities,a]});}};
@@ -137,8 +144,9 @@ function GuiaPrograma({p,editar,aoAvancado,aoSalvar,ocupado}:{p:Plano;editar:(v:
       <Grupo>{[...p.activities,...removidas].map(a=><LinhaChave key={a.id} titulo={a.name} ligado={p.activities.some(x=>x.id===a.id)} aoMudar={()=>{if(!ocupado)alternarAtividade(a);}}/>)}</Grupo>
     </>:etapa===1?<><Texto estilo="titulo">Adapte os horários</Texto><Texto estilo="detalhe" tom="suave">Sem horário fixo? Deixe em branco.</Texto>
       {p.activities.map(a=><Campo key={a.id} rotulo={a.name+' (HH:mm)'} value={a.time??''} onChangeText={time=>editar({activities:p.activities.map(x=>x.id===a.id?{...x,time:time||null}:x)})} editable={!ocupado}/>)}
-      <Campo rotulo="Data de início (AAAA-MM-DD)" value={p.startDate??''} onChangeText={v=>editar({startDate:v||null,cycleAnchorDate:v||null})} editable={!ocupado}/>
-    </>:<><Texto estilo="titulo">Revise seu programa</Texto>
+      <Texto estilo="botao">Quando começar?</Texto><View className="flex-row flex-wrap gap-2"><Botao titulo="Hoje" pequeno tipo="contorno" disabled={ocupado} onPress={()=>mudarInicio(hoje)}/><Botao titulo="Amanhã" pequeno tipo="contorno" disabled={ocupado} onPress={()=>mudarInicio(deslocarDiaPlano(hoje,1))}/><Botao titulo="Outra data" pequeno tipo="texto" disabled={ocupado} onPress={()=>setDataManual(v=>!v)}/></View><Texto estilo="detalhe" tom="suave">{p.startDate?p.startDate.split('-').reverse().join('/'):'Selecione a data'}</Texto>{dataManual?<Campo rotulo="Outra data (AAAA-MM-DD)" value={p.startDate??''} onChangeText={mudarInicio} editable={!ocupado}/>:null}
+      {cfg?<View className="gap-2"><LinhaChave titulo="Copiar minha escala atual" ligado={escalaCopiada} aoMudar={v=>{if(ocupado){return;}if(!v){mudarInicio(p.startDate??hoje);return;}try{const copia=copiarEscalaPrograma(p,cfg);if(!copia){setAvisoEscala('Não há escala regular disponível para esta data.');return;}editar(copia);setEscalaCopiada(true);setAvisoEscala('');}catch{setAvisoEscala('Confira a data de início e a escala.');}}}/><Texto estilo="detalhe" tom="suave">Copia apenas os tipos de dia. Mudanças futuras e imprevistos não são sincronizados.</Texto>{avisoEscala?<Texto tom="atencao">{avisoEscala}</Texto>:null}</View>:null}
+    </>:<><Texto estilo="titulo">Revise seu programa</Texto><Texto estilo="detalhe" tom="suave">Início: {p.startDate?.split("-").reverse().join("/")??"Não definido"} · {p.dayTypes.map(t=>t.name).join(", ")}</Texto>
       {p.activities.map(a=><Texto key={a.id}>{a.time??'A qualquer hora'} · {a.name}</Texto>)}
       {[...p.metrics,...metricasRemovidas].length?<><Texto estilo="titulo">O que deseja acompanhar?</Texto><Grupo>{[...p.metrics,...metricasRemovidas].map(m=><LinhaChave key={m.id} titulo={m.name} ligado={p.metrics.some(x=>x.id===m.id)} aoMudar={()=>{if(!ocupado)alternarMetrica(m);}}/>)}</Grupo></>:null}
       <Texto estilo="detalhe" tom="suave">Seus registros são privados. Os lembretes permanecem desligados até você ativá-los.</Texto>
