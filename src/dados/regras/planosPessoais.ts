@@ -457,7 +457,7 @@ export function tempoProgramaValido(v:unknown):v is TempoPrograma {
   if(!v||typeof v!=='object'){return false;}
   const t=v as TempoPrograma;
   try{data(t.dia,'dia');fuso(t.fuso,'fuso');}catch{return false;}
-  return typeof t.plano==='string'&&!!t.plano&&typeof t.serie==='string'&&!!t.serie&&Number.isSafeInteger(t.revisao)&&t.revisao>=1&&Number.isFinite(t.contado)&&t.contado>=0&&t.contado<=86400000&&(t.inicio===null||(Number.isSafeInteger(t.inicio)&&t.inicio>0&&diaDoPlano(t.fuso,new Date(t.inicio))===t.dia));
+  return typeof t.plano==='string'&&!!t.plano&&typeof t.serie==='string'&&!!t.serie&&Number.isSafeInteger(t.revisao)&&t.revisao>=1&&Number.isFinite(t.contado)&&t.contado>=0&&t.contado<=86400000&&(t.inicio===null||(Number.isSafeInteger(t.inicio)&&t.inicio>0&&t.inicio<=8640000000000000&&diaDoPlano(t.fuso,new Date(t.inicio))===t.dia));
 }
 export function tempoProgramaMs(t:TempoPrograma,agora=Date.now()):number {
   if(t.inicio===null){return t.contado;}
