@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path=public,extensions;
 set local timezone='UTC';
-select plan(28);
+select plan(29);
 insert into auth.users(id,instance_id,aud,role,email) values
 ('00000000-0000-4000-b002-000000000001','00000000-0000-0000-0000-000000000000','authenticated','authenticated','rpc-a@teste.invalid'),
 ('00000000-0000-4000-b002-000000000002','00000000-0000-0000-0000-000000000000','authenticated','authenticated','rpc-b@teste.invalid');
@@ -37,8 +37,9 @@ select lives_ok($q$select public.personal_plan_schedule_link('00000000-0000-4000
 select is((select document->'plan'->'cycle' from personal_plan_revisions where revision=3),'["folga","dia"]'::jsonb,'ciclo atualizado');
 select is((select effective_on from personal_plan_revisions where revision=3),current_date+1,'mudança prospectiva');
 select throws_ok($q$update personal_plan_schedule_links set version=2$q$,'42501',null,'sem escrita direta');
-update goals set private=false where id='40000000-0000-4000-b002-000000000001';
-select is((select public.personal_plan_schedule_link('00000000-0000-4000-b002-000000000001','60000000-0000-4000-b002-000000000007','10000000-0000-4000-b002-000000000001',3,1,'sync',null,'{}'::jsonb)) ->>'estado','fonte-indisponivel','fonte compartilhada não sincroniza');
+select throws_ok($q$update goals set private=false where id='40000000-0000-4000-b002-000000000001'$q$,'23514',null,'rotina não pode ser compartilhada');
+delete from goals where id='40000000-0000-4000-b002-000000000001';
+select is((select public.personal_plan_schedule_link('00000000-0000-4000-b002-000000000001','60000000-0000-4000-b002-000000000007','10000000-0000-4000-b002-000000000001',3,1,'sync',null,'{}'::jsonb)) ->>'estado','fonte-indisponivel','fonte removida não sincroniza');
 select is((select current_revision from personal_plans),3,'fonte inválida não muda plano');
 select lives_ok($q$select public.personal_plan_schedule_link('00000000-0000-4000-b002-000000000001','60000000-0000-4000-b002-000000000008','10000000-0000-4000-b002-000000000001',3,1,'unlink',null,'{}'::jsonb)$q$,'desvincula fonte indisponível');
 select ok((select source_id is null and version=2 from personal_plan_schedule_links),'desvinculado com versão');
