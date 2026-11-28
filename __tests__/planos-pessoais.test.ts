@@ -1,4 +1,4 @@
-import { criarRascunhoPrograma, MODELOS_PROGRAMAS } from '../src/dados/regras/modelosProgramas';
+import { criarRascunhoPrograma, copiarEscalaPrograma, MODELOS_PROGRAMAS } from '../src/dados/regras/modelosProgramas';
 import { linhaDoHoje } from '../src/dados/regras/linhaDoTempo';
 import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoDoIndicador, resumoDoIndicador, opcoesRapidasPlano, compararPrimeiroRegistro, resumirDiaPlano, calendarioPlano, periodosComparacaoPlano, compararPeriodosPlano, ordenarCheckInPlano, normalizarFavoritosPlano, lerAguaVinculadaPlano, fonteCompativelPlano, focoAtividadePlano, destinoAtividadePlano, projetarExcecoesPlano, incrementosRascunhoPlano, somarRascunhoPlano, minutosNoIndicador, horarioAdiadoPlano } from '../src/dados/regras/planosPessoais';
 
@@ -409,4 +409,20 @@ test('modelos públicos criam rascunhos independentes e válidos na data civil d
     expect(modelo.atividades[0].name).not.toBe('Personalizado');
   }
   expect(()=>criarRascunhoPrograma('inexistente','copia','UTC',agora)).toThrow();
+});
+
+test('cópia opcional da escala preserva âncora, ignora exceções e não copia blocos',()=>{
+  const p=criarRascunhoPrograma('estudos-v1','teste','UTC',new Date('2026-11-28T12:00:00Z'));
+  const cfg={v:1 as const,tipos:[{id:'trab',nome:'Trabalho',icone:'trabalho',blocos:[{id:'b',t:'Turno'}]},{id:'folga',nome:'Folga',icone:'folga',blocos:[]}],escalas:[{desde:'2026-11-27',nome:'12x36',ciclo:['trab','folga']}],trocas:{'2026-11-28':'trab'}};
+  const copia=copiarEscalaPrograma(p,cfg);
+  expect(copia?.cycleAnchorDate).toBe('2026-11-27');
+  expect(copia?.dayTypes.map(x=>x.name)).toEqual(['Trabalho','Folga']);
+  expect(copia?.activities).toEqual(p.activities);
+  const dia=preverDiaPlano(copia,'2026-11-28');
+  expect(dia.estado==='previa'&&dia.tipo.name).toBe('Folga');
+  expect(p.dayTypes).toEqual([{id:'dia',name:'Meu dia'}]);
+  const semana=copiarEscalaPrograma(p,{...cfg,escalas:[{desde:'2026-11-27',nome:'Semana',semana:['folga','trab','trab','trab','trab','trab','folga']}]});
+  const sabado=preverDiaPlano(semana,'2026-11-28');
+  expect(sabado.estado==='previa'&&sabado.tipo.name).toBe('Folga');
+  expect(copiarEscalaPrograma(p,{...cfg,escalas:[]})).toBeNull();
 });
