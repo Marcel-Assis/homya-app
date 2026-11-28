@@ -2154,6 +2154,11 @@
   "personal_plan_claim_reminders": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
+  "personal_plan_compare_record": {
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
   "personal_plan_day_override": {
    "funcionalidades": [
     "rotina.validarplano"
@@ -2180,6 +2185,11 @@
    ]
   },
   "personal_plan_set_reminders": {
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
+  "personal_plan_set_skipped": {
    "funcionalidades": [
     "rotina.validarplano"
    ]
@@ -2899,6 +2909,10 @@
    "justificativa": "Teste"
   },
   "__tests__/treino.test.ts": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
+  "__tests__/uso-sessao.test.tsx": {
    "modulo": "testes",
    "justificativa": "Teste"
   },
@@ -5259,6 +5273,12 @@
     "compras.lista.anotar"
    ]
   },
+  "src/dados/regras/modelosProgramas.ts": {
+   "modulo": "rotina",
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
   "src/dados/regras/moedas.ts": {
    "modulo": "gamificacao",
    "soPeloModulo": true
@@ -5471,6 +5491,12 @@
     "personalizacao.partes"
    ]
   },
+  "src/dados/tempoPrograma.ts": {
+   "modulo": "rotina",
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
   "src/dados/uso-regras.ts": {
    "modulo": "observabilidade",
    "soPeloModulo": true
@@ -5609,16 +5635,16 @@
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
-   "total": 170,
-   "ligados": 44,
+   "total": 172,
+   "ligados": 46,
    "justificados": 104,
    "soPeloModulo": 22,
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 572,
-   "ligados": 346,
-   "justificados": 144,
+   "total": 575,
+   "ligados": 348,
+   "justificados": 145,
    "soPeloModulo": 82,
    "semClassificacao": 0
   }

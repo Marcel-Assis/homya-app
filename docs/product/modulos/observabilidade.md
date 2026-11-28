@@ -24,13 +24,16 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 
 Estado das regras das 1 funcionalidades: 1 nao-verificado (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
-## Código (4 arquivos, 231 linhas)
+- Ao trocar de conta, descartar eventos pendentes de uso e respostas atrasadas do ciclo anterior. (`observabilidade`; sem evidência)
+- O envio de uso e de origem exige a credencial da conta que coletou os eventos. (`observabilidade`; sem evidência)
+
+## Código (4 arquivos, 259 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/dados/uso.ts` | 110 | Medição de uso e erros do app: | medir, enviarUso, registrarErro, useMedirUso |
+| `src/dados/uso.ts` | 138 | Medição de uso e erros do app: | medir, enviarUso, registrarErro, useMedirUso |
 | `src/dados/uso-regras.ts` | 51 | Regras da medição de uso do app: | abaDoPainel, versaoDoApp, plataformaDoApp, agenteDoApp, deveEnviarErro, portaDoPlus, origemDoLink |
 | `src/dados/erros.ts` | 36 | Os erros do app no Sentry (Gus 02/11): | errosLigados, ligarErros, erroDeQuem, mandarErro |
 | `src/dados/regras/erros.ts` | 34 | Regras do Sentry (os erros do app, src/dados/erros.ts), sem tela e sem rede (testadas em __tests__/erros.test… | sentryLigado, semDadosPessoais, migalhaSemDados |
@@ -45,7 +48,7 @@ Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 
 ## Testes
 
-`__tests__/erros.test.ts`, `__tests__/uso.test.ts`. Rodar: `npx jest __tests__/erros.test.ts __tests__/uso.test.ts`.
+`__tests__/erros.test.ts`, `__tests__/uso-sessao.test.tsx`, `__tests__/uso.test.ts`. Rodar: `npx jest __tests__/erros.test.ts __tests__/uso-sessao.test.tsx __tests__/uso.test.ts`.
 
 ## Problemas conhecidos (3, das auditorias de 24/11)
 
@@ -55,7 +58,7 @@ Estado na main conferido em 35ebd24. Validação = resultado do Codex (FINDING-R
 |---|---|---|---|---|
 | `F-012` | P1 | aberto | Limitado ao cliente · bloqueado externamente | Erros da web não chegam ao Sentry (só um erro de teste lá; o erro F-001 está só no banco) |
 | `IA-104` | P1 | aberto | Pendente | IA-104 — P1 produto/medição — Planos.tsx 46–47,59–69 mede planos/plan_want inclusive sem pacote ou loja; não registra resultados detalhados nesse trecho. uso.t… |
-| `IA-105` | P2 | aberto | Pendente | IA-105 — P2, extensão IA-078/081 — uso.ts 20–62,91–105 mantém fila e ultimaAbertura globais, fila volátil, reenvio só erro sem status, corta 200; troca uid não… |
+| `IA-105` | P2 | aberto | Corrigido no candidato · cliente | IA-105 — P2, extensão IA-078/081 — uso.ts 20–62,91–105 mantém fila e ultimaAbertura globais, fila volátil, reenvio só erro sem status, corta 200; troca uid não… |
 
 ## Oportunidades de evolução (4)
 

@@ -217,9 +217,11 @@ Base `392a23c03fb40f367f549dc2b6a38c88ab499d5a`, 26/11/2026. Ordinais por fonte 
 21 suítes, 243 casos identificados, incluindo um TODO sem execução. O total de casos é derivado de leitura e expansão de matrizes, não execução nova. Não confundir catálogo de títulos com asserções, nem mocks de banco com banco real. Mudanças em integração exigem ligacoes, suítes das origens/destinos e regressão/pgTAP aplicável. Telemetria/privacidade, seleção de testes, configuração, tokens, navegação e widgets permanecem transversais. Nenhuma alteração funcional.
 
 
-## Contrato adicional · uso-sessao.test.tsx — 4 casos
+## 22. uso-sessao.test.tsx — 4 casos
 
 [Fonte](../../../__tests__/uso-sessao.test.tsx) · blob `93e1b5f8b5ea699d275670cae3c02344ce892a45`.
+
+**Quando usar:** Isolamento da telemetria entre contas e ciclos de sessão.
 
 **Asserções:** 1. A troca de conta descarta os eventos antigos e envia a nova abertura com credencial correspondente. 2. Uma resposta de rede atrasada não reinsere eventos do primeiro ciclo quando a conta volta. 3. Origem de navegação atrasada da conta anterior é descartada. 4. O lote não é enviado se a sessão do cliente já divergiu.
 

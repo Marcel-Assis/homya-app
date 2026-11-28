@@ -135,7 +135,7 @@
 | `JanelaPagar` | `src/components/dinheiro/Janelas.tsx:582` | `dinheiro.contas.pagar` |
 | `JanelaParte` | `src/components/dinheiro/Plano.tsx:167` | `dinheiro.plano` |
 | `JanelaPix` | `src/components/dinheiro/Janelas.tsx:1511` | `dinheiro.contas.dividir` |
-| `JanelaPlanoPessoal` | `src/components/rotina/JanelaPlanoPessoal.tsx:278` | `rotina.validarplano` |
+| `JanelaPlanoPessoal` | `src/components/rotina/JanelaPlanoPessoal.tsx:348` | `rotina.validarplano` |
 | `JanelaPlanos` | `src/components/eu/Planos.tsx:22` | `plus` |
 | `JanelaPreco` | `src/components/compras/Preco.tsx:22` | `compras.mercado.preco` |
 | `JanelaProjetos` | `src/components/tarefas/Projetos.tsx:19` | `projetos` |
@@ -188,6 +188,6 @@
 | `PaginaPontos` | `src/components/casa/Pontos.tsx:54` | `gamificacao` |
 | `PaginaProduto` | `src/components/compras/Produto.tsx:13` | `compras.precos` |
 | `PaginaQuemFez` | `src/components/casa/QuemFez.tsx:42` | `casa.quemfez` |
-| `PaginaRotina` | `src/app/(abas)/rotina.tsx:41` | `rotina` |
+| `PaginaRotina` | `src/app/(abas)/rotina.tsx:43` | `rotina` |
 | `PaginaSemana` | `src/app/(abas)/eu/semana.tsx:15` | `habitos.semana` |
 | `PaginaTitulo` | `src/components/eu/Perfil.tsx:294` | `gamificacao.bordas` |
