@@ -269,6 +269,37 @@ describe('R2: fila, sessão e persistência', () => {
     expect(pendentes(q)).toMatchObject({pendentes:1,semArmazenamento:true});
   });
 
+  test('F-015: saída confirma a persistência sem enviar pendências', async () => {
+    const q = load();
+    await q.carregarFila('a');
+    q.gravarLinha('tasks', { id: 't' }, { patch: { title: 'X' } }, 'a');
+    await expect(q.prepararSaida('a')).resolves.toBe(1);
+    expect(mockRecordsFila.get('homya-fila-a')).toHaveLength(1);
+    expect(mockSendFila).not.toHaveBeenCalled();
+    await q.carregarFila(null);
+    await q.carregarFila('a');
+    await expect(q.prepararSaida('a')).resolves.toBe(1);
+  });
+
+  test('F-015: falha persistente impede saída com mudanças só em memória', async () => {
+    const q = load();
+    await q.carregarFila('a');
+    mockGravarFila.mockResolvedValue(false);
+    q.gravarLinha('tasks', { id: 't' }, { patch: { title: 'X' } }, 'a');
+    await expect(q.prepararSaida('a')).resolves.toBeNull();
+    expect(pendentes(q).pendentes).toBe(1);
+    await q.carregarFila('b');
+    await expect(q.prepararSaida('a')).resolves.toBeNull();
+  });
+
+  test('F-015: leitura ilegível sem mudanças em memória não bloqueia sair nem sobrescreve o disco', async () => {
+    const q = load();
+    mockLerFila.mockRejectedValue(Error('storage'));
+    await q.carregarFila('a');
+    await expect(q.prepararSaida('a')).resolves.toBe(0);
+    expect(mockGravarFila).not.toHaveBeenCalled();
+  });
+
   test('operação tentada continua imutável após resposta perdida', async () => {
     const q = load();
     await q.carregarFila('a');

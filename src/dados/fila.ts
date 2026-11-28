@@ -105,6 +105,18 @@ function lerFila(f: Fila): Promise<boolean> {
   return tarefa;
 }
 
+/** Antes da saída, confirma que as pendências desta conta podem ser retomadas do disco. */
+export async function prepararSaida(uid: string): Promise<number | null> {
+  const f = atual;
+  if (!f || f.uid !== uid) return null;
+  const leu = await lerFila(f);
+  if (atual !== f) return null;
+  // Sem alterações em memória, a saída pode continuar: não apagamos a fila ilegível.
+  if (!leu) return f.log.length ? null : 0;
+  if (!(await persistir(f)) || atual !== f || f.versao !== f.salva) return null;
+  return f.log.length;
+}
+
 export function ouvirFila(f: Ouvinte) {
   ouvintes.add(f);
   f(estado());

@@ -26,6 +26,7 @@ import {
   type LucideIcon,
 } from 'lucide-react-native';
 
+import { useSairDaConta } from '@/components/eu/Conta';
 import { Logo } from '@/components/Logo';
 import { Barra, Botao, Campo, Fichas, Grupo, Icone, IconeTile, Linha, LinhaChave, Texto } from '@/components/ui';
 import { comecarCasa } from '@/dados/boasvindas';
@@ -102,7 +103,8 @@ function Opcao({ icone, titulo, sub, sel, varias, aoTocar }: { icone: LucideIcon
 
 export function BoasVindas() {
   const insets = useSafeAreaInsets();
-  const { sessao, escolherCasa, recarregar, sair } = useSessao();
+  const { sessao, escolherCasa, recarregar } = useSessao();
+  const sair = useSairDaConta();
   const [caminho, setCaminho] = useState<Caminho | null>(null);
   const [i, setI] = useState(0); // o passo dentro do caminho
   const [apelido, setApelido] = useState('');

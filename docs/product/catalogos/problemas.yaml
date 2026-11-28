@@ -286,7 +286,7 @@ problemas:
   - auth
   - perfil
   validacao_codex: Relacionado, pendente
-  validacao_evidencia: V02 comprova falha da fila ao trocar conta; falta reproduzir gesto de sair, aviso e ciclo da cópia local.
+  validacao_evidencia: A candidata exige fila persistida e pede confirmação quando há pendências. Três casos cobrem a persistência, falha em memória e leitura ilegível. A confirmação de saída em aparelho ainda precisa de revisão.
   estado_na_main: aberto
   verificado_em: 35ebd24
   oportunidade: EVO-F-015

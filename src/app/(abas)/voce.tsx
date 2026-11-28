@@ -16,7 +16,7 @@ import { useAdminDoApp } from '@/dados/beneficios';
 import { useLiberarTudo, useTesteDeAnuncios } from '@/dados/chavesDoAdmin';
 import { Tela } from '@/components/ui/Tela';
 import { JanelaFale } from '@/components/eu/Ajuda';
-import { JanelaSenha, abrirPainel, abrirPrivacidade, abrirTermos, useBaixarDados } from '@/components/eu/Conta';
+import { JanelaSenha, abrirPainel, abrirPrivacidade, abrirTermos, useBaixarDados, useSairDaConta } from '@/components/eu/Conta';
 import { CartaoPerfil } from '@/components/eu/Perfil';
 import { AvisoLigarNotificacoes } from '@/components/hoje/LigarAvisos';
 import { useSino } from '@/components/SinoCtx';
@@ -29,9 +29,10 @@ import { useSessao } from '@/dados/sessao';
 
 export default function SeuPerfil() {
   const router = useRouter();
-  const { casa, casas, sessao, sair } = useSessao();
+  const { casa, casas, sessao } = useSessao();
   /* a mesma equipe do sino: abrir as Novidades aqui apaga o ponto do sino também */
   const { equipe } = useSino();
+  const sair = useSairDaConta();
   const baixar = useBaixarDados();
   const aviso = useAviso();
   const teste = useTesteDeAnuncios();

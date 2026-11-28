@@ -191,8 +191,8 @@ funcionalidades:
     nome: Entrar (e-mail e senha, Google, Apple, captcha)
     aliases: [login, cadastro, esqueci a senha, sign in]
     arquivos: ["src/app/entrar.tsx"]
-    simbolos: ["src/app/entrar.tsx#Entrar", src/dados/entrar.ts#entrarComSenha, src/dados/entrar.ts#entrarComGoogle, src/dados/entrar.ts#entrarComApple, src/dados/entrar.ts#esqueciSenha, src/components/Captcha.tsx#Captcha, src/dados/sessao.tsx#SessaoProvider]
-    problemas: [F-002, IA-002]
+    simbolos: ["src/app/entrar.tsx#Entrar", src/dados/entrar.ts#entrarComSenha, src/dados/entrar.ts#entrarComGoogle, src/dados/entrar.ts#entrarComApple, src/dados/entrar.ts#esqueciSenha, src/components/Captcha.tsx#Captcha, src/dados/sessao.tsx#SessaoProvider, src/components/eu/Conta.tsx#useSairDaConta]
+    problemas: [F-002, F-015, IA-002]
     testes: [__tests__/entrar.test.ts, __tests__/recuperacao-sdk.test.ts]
     regras:
     - regra: Erro de login vira frase da pessoa (sem internet, muitas tentativas) e sugere criar conta ou entrar conforme o erro.
@@ -201,6 +201,8 @@ funcionalidades:
       evidencia: src/dados/entrar.ts#entrarComSenha
     - regra: Sair é só deste aparelho (signOut local).
       evidencia: src/dados/sessao.tsx#SessaoProvider
+    - regra: Sair pede confirmação quando há mudanças guardadas e preserva a fila da conta. Se houver alterações ainda só em memória e a gravação falhar, conserva a sessão.
+      evidencia: src/dados/fila.ts#prepararSaida
     - Google e Apple no app instalado dependem de clientes e build novos (memória do projeto; não verificado no aparelho).
     regras_estado: parcial
     estado: parcial

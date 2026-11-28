@@ -25,20 +25,21 @@ Estado das regras das 1 funcionalidades: 1 parcial (critérios em [cobertura-sem
 - Erro de login vira frase da pessoa (sem internet, muitas tentativas) e sugere criar conta ou entrar conforme o erro. (`auth`; evidência: `src/dados/entrar.ts#entrarComSenha`)
 - Com a confirmação de e-mail ligada, cadastro sem identidade quer dizer que o e-mail já existe e manda para Entrar. (`auth`; evidência: `src/dados/entrar.ts#entrarComSenha`)
 - Sair é só deste aparelho (signOut local). (`auth`; evidência: `src/dados/sessao.tsx#SessaoProvider`)
+- Sair pede confirmação quando há mudanças guardadas e preserva a fila da conta. Se houver alterações ainda só em memória e a gravação falhar, conserva a sessão. (`auth`; evidência: `src/dados/fila.ts#prepararSaida`)
 - Google e Apple no app instalado dependem de clientes e build novos (memória do projeto; não verificado no aparelho). (`auth`; sem evidência)
 
-## Código (7 arquivos, 730 linhas)
+## Código (7 arquivos, 741 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
 | `src/app/entrar.tsx` | 295 | Entrar com o cadastro de hoje (o mesmo do homya.app): | Entrar |
-| `src/dados/sessao.tsx` | 169 | Sessão: | SessaoProvider, useSessao |
+| `src/dados/sessao.tsx` | 178 | Sessão: | SessaoProvider, useSessao |
 | `src/dados/entrar.ts` | 138 | Entrar, criar cadastro, esqueci a senha, Apple e Google, com as mensagens de erro em uma frase que diz o que … | JA_ENTROU, traduzirErro, entrarComSenha, esqueciSenha, appleNoAparelho, entrarComApple, entrarComGoogle, sairDoGoogle |
 | `src/components/Captcha.web.tsx` | 42 | Captcha na versão web: | chaveCaptcha, Captcha |
 | `src/components/Captcha.tsx` | 37 | Captcha das telas de entrar (Cloudflare Turnstile, o mesmo do PWA). | chaveCaptcha, Captcha |
-| `src/app/casas.tsx` | 32 | Com mais de uma casa e nenhuma escolhida neste aparelho, a pessoa escolhe. | Casas |
+| `src/app/casas.tsx` | 34 | Com mais de uma casa e nenhuma escolhida neste aparelho, a pessoa escolhe. | Casas |
 | `src/components/captcha-comum.ts` | 17 | O que as duas versões do captcha dividem. | CHAVE_CAPTCHA_PADRAO, fraseDoCaptcha |
 
 ## Banco (o que o código deste módulo lê e grava)

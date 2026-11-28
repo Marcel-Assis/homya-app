@@ -15,6 +15,22 @@ import { hojeStr } from '@/lib/datas';
 import { problemaDaSenha, SENHA_DICA } from '@/dados/regras/ajuda';
 import { useSessao } from '@/dados/sessao';
 
+export function useSairDaConta() {
+  const { sair } = useSessao();
+  const aviso = useAviso();
+  const pedirSaida = async (confirmar = false): Promise<void> => {
+    const estado = await sair(confirmar);
+    if (estado === 'pendencias') {
+      aviso('Há mudanças guardadas neste aparelho. Elas serão enviadas quando você voltar à mesma conta.', {
+        alt: ['Sair', () => void pedirSaida(true)],
+      });
+    } else if (estado === 'indisponivel') {
+      aviso('Não foi possível sair com segurança. Confira a conexão e as mudanças pendentes e tente novamente.');
+    }
+  };
+  return () => void pedirSaida();
+}
+
 /* o painel do admin (public/admin.html): ele mesmo confere app_admins e pede o login */
 export const abrirPainel = () => WebBrowser.openBrowserAsync('https://homya.app/admin.html');
 export const abrirPrivacidade = () => WebBrowser.openBrowserAsync('https://homya.app/privacidade.html');

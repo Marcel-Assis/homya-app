@@ -2932,6 +2932,10 @@
    "modulo": "testes",
    "justificativa": "Teste"
   },
+  "__tests__/uso-sessao.test.tsx": {
+   "modulo": "testes",
+   "justificativa": "Teste"
+  },
   "__tests__/uso.test.ts": {
    "modulo": "testes",
    "justificativa": "Teste"
@@ -3971,6 +3975,7 @@
   "src/components/eu/Conta.tsx": {
    "modulo": "perfil",
    "funcionalidades": [
+    "auth",
     "perfil.admin",
     "perfil.conta"
    ]
@@ -5665,9 +5670,9 @@
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 577,
+   "total": 578,
    "ligados": 349,
-   "justificados": 146,
+   "justificados": 147,
    "soPeloModulo": 82,
    "semClassificacao": 0
   }

@@ -48,9 +48,9 @@ Quando usar: cópia local, logout, mudança de conta/casa, defaults de privacida
 
 Limites: funções puras/lista de chaves não demonstram exclusão física, troca de sessão concorrente, segurança de caches, autorização do servidor ou isolamento de analytics. Executar também `supabase/tests/30_r1_isolamento.test.sql` pelo ambiente pgTAP descartável quando o contrato do banco estiver envolvido. Não declarar IA-077 ou demais achados definitivamente resolvidos só com esta suíte.
 
-## 4. fila.test.ts — regras de coalescência, desfechos e mensagens (28 casos expandidos)
+## 4. fila.test.ts — regras de coalescência, desfechos e mensagens (31 casos expandidos)
 
-[Fonte](../../../__tests__/fila.test.ts) · blob `f08757c7bb183a7e73486ac3bcec35bf47a29a92`.
+[Fonte](../../../__tests__/fila.test.ts) · blob `6d512893e326e60c099889c2ccf86bde1d59c0d6`.
 
 Quando usar: fila-regras, alterações na gravação otimista, políticas de agrupamento, tratamento HTTP e apresentação de recusas.
 
@@ -72,6 +72,8 @@ Quando usar: fila-regras, alterações na gravação otimista, políticas de agr
 | 14 | Erro técnico RLS ou vazio recebe mensagem genérica de recusa/restauração. |
 
 Regressões 15–28: envelope em envio imutável, apagar durante inserção, separação por casa, patch posterior, ACK de A sem consumir B, credencial divergente, leitura tardia, chamadas para a mesma conta durante restauração, 409 para FK e unicidade, falha de armazenamento antes do envio, leitura corrompida, resposta perdida e escritas serializadas.
+
+Regressões F-015: restauração das pendências da mesma conta após sair, bloqueio com falha de escrita e alterações só em memória, e saída sem sobrescrever fila ilegível quando não há alterações em memória.
 
 Limites: fila do cliente com armazenamento e transporte simulados. Idempotência e transações do servidor, saída pelo perfil e concorrência entre aparelhos têm verificações separadas.
 
