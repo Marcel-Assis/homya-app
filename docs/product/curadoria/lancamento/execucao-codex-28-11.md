@@ -21,6 +21,10 @@ O ref de merge de cada PR comprova a combinação de código no momento observad
 - **L3/L4:** tratamento semanal sem ocorrência no prazo fica recusado (IA-051). A edição conserva o ID do horário, inclusive após ordenar, e a inserção recebe outro ID (IA-049). Isso preserva a associação dos horários mantidos, não certifica histórico de doses, disparo de lembretes ou migração de dados. Dieta passa a aplicar os aumentos da lista com desfazer (IA-009). Consumo exclui trechos com troca de combustível informada (IA-058), sem inferir composição real de tanque. As demais lacunas financeiras e de saúde seguem no plano.
 - **L6/L7:** configuração Expo pública validada localmente, versão `0.1.0`, identificadores iOS e Android `app.homya`, perfis EAS `teste` e `producao`. Não há `googleServicesFile` na configuração avaliada. Nenhum binário assinado, compra sandbox, entrega de push ou submissão foi verificado. O webhook do RevenueCat precisa de deployment/segredo autorizado e de verificação de atualização do direito. Conferir ficha, App Privacy/Data Safety, suporte, exclusão e SDKs com os binários candidatos.
 
+## Banco descartável
+
+Os sete testes das ferramentas Python do banco passaram. A CLI Supabase 2.58.5 foi instalada a partir do release oficial e conferida pelo SHA-256 publicado. A inicialização de PostgreSQL falhou no registry `public.ecr.aws` (403). O espelho oficial no Docker Hub baixou as camadas, mas a extração no storage Docker terminou em `no space left on device`. Esta sessão não repetiu o pgTAP da v189 nem a comparação dos tipos gerados. O handoff registra 333 asserções no candidato anterior. Continua necessário verificar o check de banco no SHA autorizado e o ledger antes da aplicação.
+
 ## Dependências do próximo fechamento
 
 1. Restaurar acesso à API do GitHub nesta sessão para conferir os checks nos SHAs da tabela. Validar v189 local e verificar o ledger de produção com credencial/autorização aplicável. A publicação web segue o merge na main. Validar os PRs nas bases corretas e preservar o método merge.
