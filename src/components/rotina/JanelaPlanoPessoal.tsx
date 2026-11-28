@@ -1,7 +1,7 @@
 /* Editor v1. Importação validada, gravação privada confirmada. Não agenda
    notificações sem ativação explícita do plano, nem libera atividades condicionadas automaticamente. */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Botao, Campo, Fichas, Grupo, Janela, LinhaChave, Texto } from '@/components/ui';
 import { ErroPlano, LIMITE_PLANO_BYTES, lerPlanoPessoal, validarRascunhoPlano, preverDiaPlano, focoAtividadePlano, type DestinoPlano, type PlanoPessoalV1 } from '@/dados/regras/planosPessoais';
@@ -124,6 +124,19 @@ function CamposMetrica({ m, editar }: { m: Metrica; editar: (p: Partial<Metrica>
     <Opcoes rotulo="Frequência" valor={m.frequency} opcoes={[['daily','Diária'],['weekly','Semanal']]} aoMudar={frequency => editar({ frequency })} />
   </>;
 }
+/* Seletor civil, sem conversão pelo fuso do aparelho. */
+function DataPrograma({valor,hoje,aoMudar,ocupado}:{valor:string|null;hoje:string;aoMudar:(d:string)=>void;ocupado:boolean}){
+  const [mes,setMes]=useState((valor??hoje).slice(0,7)+'-01');
+  const mover=(n:number)=>{const d=new Date(mes+'T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+n);setMes(d.toISOString().slice(0,10));};
+  const proximo=new Date(mes+'T00:00:00Z');proximo.setUTCMonth(proximo.getUTCMonth()+1);
+  const total=Math.round((proximo.getTime()-Date.parse(mes+'T00:00:00Z'))/86400000);
+  const inicio=(new Date(mes+'T00:00:00Z').getUTCDay()+6)%7;
+  return <View className="gap-2 rounded-2xl border border-border p-2">
+    <View className="flex-row items-center justify-between gap-2"><Botao titulo="Anterior" pequeno tipo="texto" disabled={ocupado||mes<=hoje.slice(0,7)+'-01'} onPress={()=>mover(-1)}/><Texto estilo="botao">{new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(mes+'T00:00:00Z'))}</Texto><Botao titulo="Próximo" pequeno tipo="texto" disabled={ocupado} onPress={()=>mover(1)}/></View>
+    <View className="flex-row">{['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(x=><View key={x} className="flex-1 items-center"><Texto estilo="detalhe" tom="suave">{x}</Texto></View>)}</View>
+    <View className="flex-row flex-wrap">{Array.from({length:inicio},(_,i)=><View key={'v'+i} className="w-[14.2857%]"/>)}{Array.from({length:total},(_,i)=>{const d=deslocarDiaPlano(mes,i);return <Pressable key={d} accessibilityRole="button" accessibilityLabel={d.split('-').reverse().join('/')} accessibilityState={{selected:d===valor,disabled:ocupado||d<hoje}} disabled={ocupado||d<hoje} onPress={()=>aoMudar(d)} className={'w-[14.2857%] min-h-toque items-center justify-center rounded-lg '+(d===valor?'border-2 border-primary':d<hoje?'opacity-40':'')}><Texto>{i+1}</Texto></Pressable>;})}</View>
+  </View>;
+}
 /* Configuração inicial sem exigir conhecimento do contrato técnico. */
 function GuiaPrograma({p,editar,aoAvancado,aoSalvar,ocupado}:{p:Plano;editar:(v:Partial<Plano>)=>void;aoAvancado:()=>void;aoSalvar:()=>void;ocupado:boolean}){
   const [etapa,setEtapa]=useState(0);
@@ -144,7 +157,7 @@ function GuiaPrograma({p,editar,aoAvancado,aoSalvar,ocupado}:{p:Plano;editar:(v:
       <Grupo>{[...p.activities,...removidas].map(a=><LinhaChave key={a.id} titulo={a.name} ligado={p.activities.some(x=>x.id===a.id)} aoMudar={()=>{if(!ocupado)alternarAtividade(a);}}/>)}</Grupo>
     </>:etapa===1?<><Texto estilo="titulo">Adapte os horários</Texto><Texto estilo="detalhe" tom="suave">Sem horário fixo? Deixe em branco.</Texto>
       {p.activities.map(a=><Campo key={a.id} rotulo={a.name+' (HH:mm)'} value={a.time??''} onChangeText={time=>editar({activities:p.activities.map(x=>x.id===a.id?{...x,time:time||null}:x)})} editable={!ocupado}/>)}
-      <Texto estilo="botao">Quando começar?</Texto><View className="flex-row flex-wrap gap-2"><Botao titulo="Hoje" pequeno tipo="contorno" disabled={ocupado} onPress={()=>mudarInicio(hoje)}/><Botao titulo="Amanhã" pequeno tipo="contorno" disabled={ocupado} onPress={()=>mudarInicio(deslocarDiaPlano(hoje,1))}/><Botao titulo="Outra data" pequeno tipo="texto" disabled={ocupado} onPress={()=>setDataManual(v=>!v)}/></View><Texto estilo="detalhe" tom="suave">{p.startDate?p.startDate.split('-').reverse().join('/'):'Selecione a data'}</Texto>{dataManual?<Campo rotulo="Outra data (AAAA-MM-DD)" value={p.startDate??''} onChangeText={mudarInicio} editable={!ocupado}/>:null}
+      <Texto estilo="botao">Quando começar?</Texto><View className="flex-row flex-wrap gap-2"><Botao titulo="Hoje" pequeno tipo="contorno" disabled={ocupado} onPress={()=>mudarInicio(hoje)}/><Botao titulo="Amanhã" pequeno tipo="contorno" disabled={ocupado} onPress={()=>mudarInicio(deslocarDiaPlano(hoje,1))}/><Botao titulo="Outra data" pequeno tipo="texto" disabled={ocupado} onPress={()=>setDataManual(v=>!v)}/></View><Texto estilo="detalhe" tom="suave">{p.startDate?p.startDate.split('-').reverse().join('/'):'Selecione a data'}</Texto>{dataManual?<DataPrograma valor={p.startDate} hoje={hoje} ocupado={ocupado} aoMudar={v=>{mudarInicio(v);setDataManual(false);}}/>:null}
       {cfg?<View className="gap-2"><LinhaChave titulo="Copiar minha escala atual" ligado={escalaCopiada} aoMudar={v=>{if(ocupado){return;}if(!v){mudarInicio(p.startDate??hoje);return;}try{const copia=copiarEscalaPrograma(p,cfg);if(!copia){setAvisoEscala('Não há escala regular disponível para esta data.');return;}editar(copia);setEscalaCopiada(true);setAvisoEscala('');}catch{setAvisoEscala('Confira a data de início e a escala.');}}}/><Texto estilo="detalhe" tom="suave">Copia apenas os tipos de dia. Mudanças futuras e imprevistos não são sincronizados.</Texto>{avisoEscala?<Texto tom="atencao">{avisoEscala}</Texto>:null}</View>:null}
     </>:<><Texto estilo="titulo">Revise seu programa</Texto><Texto estilo="detalhe" tom="suave">Início: {p.startDate?.split("-").reverse().join("/")??"Não definido"} · {p.dayTypes.map(t=>t.name).join(", ")}</Texto>
       {p.activities.map(a=><View key={a.id} className="gap-1"><Texto>{a.time??'A qualquer hora'} · {a.name}</Texto>{p.dayTypes.length>1?<><Texto estilo="detalhe" tom="suave">Dias da atividade · nenhum selecionado = todos</Texto><Fichas rotulo={'Dias de '+a.name} opcoes={p.dayTypes.map(t=>[t.id,t.name])} valores={a.dayTypeIds} aoTocar={id=>{if(!ocupado){editar({activities:p.activities.map(x=>x.id===a.id?{...x,dayTypeIds:x.dayTypeIds.includes(id)?x.dayTypeIds.filter(t=>t!==id):[...x.dayTypeIds,id]}:x)});}}}/></>:null}</View>)}
