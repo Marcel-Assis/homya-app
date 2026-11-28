@@ -105,11 +105,13 @@ function Calendario({owner,plano,hoje,selecionado,aoDia,ocupado}:{owner:string;p
     <View className="flex-row flex-wrap">{Array.from({length:inicio},(_,i)=><View key={'v'+i} className="w-[14.2857%]"/>)}{dias.map(d=><Pressable key={d.dia} accessibilityRole="button" accessibilityLabel={d.dia+(d.futuro?' · futuro':d.marcadas?' · '+d.marcadas+' atividades marcadas':' · sem marcações de atividades')} accessibilityState={{selected:d.dia===selecionado,disabled:d.futuro||ocupado}} disabled={d.futuro||ocupado} onPress={()=>aoDia(d.dia)} className={'w-[14.2857%] min-h-toque items-center justify-center rounded-lg '+(d.dia===selecionado?'border border-primary':d.futuro?'opacity-50':'')}><Texto>{Number(d.dia.slice(-2))}</Texto>{d.marcadas?<View className="h-1.5 w-1.5 rounded-full bg-primary"/>:<View className="h-1.5"/>}</Pressable>)}</View><Texto estilo="detalhe" tom="suave">Ponto: há atividades marcadas. Sem ponto não significa falha. Toque em um dia passado ou hoje para consultar. Datas futuras não aceitam registro.</Texto></>}
   </View>;
 }
-function Historico({owner,plano,dia}:{owner:string;plano:string;dia:string}) {
+function Historico({owner,plano,dia,nomes}:{owner:string;plano:string;dia:string;nomes:Record<string,string>}) {
   const [series,setSeries]=useState<SeriePlano[]>([]);
   const [serie,setSerie]=useState('');
   const [dias,setDias]=useState(30);
   const [janela,setJanela]=useState<'semana'|'mes'>('semana');
+  const [detalhes,setDetalhes]=useState(false);
+  const [verRegistros,setVerRegistros]=useState(false);
   const [entradas,setEntradas]=useState<{period_start:string;value:number}[]>([]);
   const [estado,setEstado]=useState('Carregando indicadores…');
   const [primeiro,setPrimeiro]=useState<{period_start:string;value:number}|null>(null);
@@ -122,16 +124,20 @@ function Historico({owner,plano,dia}:{owner:string;plano:string;dia:string}) {
   const variacao=compararPrimeiroRegistro(primeiro,visiveis.at(-1)??null);
   return <View className="gap-3">
     <Texto estilo="titulo">Evolução</Texto>
-    <Texto estilo="detalhe" tom="suave">Cada série conserva a unidade e a escala da sua revisão. Dias sem registro não são zero.</Texto>
-    <Fichas rotulo="Série" valor={serie} opcoes={series.map(x=>[x.id,x.metric_id+' · '+x.unit+' · v'+x.introduced_revision])} aoTocar={x=>{if(x!==serie){setSerie(x);setEntradas([]);setPrimeiro(null);setEstado('Carregando…');}}}/>
+    <Texto estilo="detalhe" tom="suave">Acompanhe seus registros ao longo do tempo.</Texto>
+    <Fichas rotulo="Série" valor={serie} opcoes={series.map(x=>[x.id,(nomes[x.metric_id]??x.metric_id)+' · '+x.unit+(series.filter(y=>y.metric_id===x.metric_id).length>1?' · v'+x.introduced_revision:'')])} aoTocar={x=>{if(x!==serie){setSerie(x);setEntradas([]);setPrimeiro(null);setEstado('Carregando…');}}}/>
     <Fichas rotulo="Período" valor={dias} opcoes={[[7,'7 dias'],[14,'14 dias'],[30,'30 dias'],[90,'90 dias']]} aoTocar={n=>{setDias(n);}}/>
-    {estado?<Texto tom="suave">{estado}</Texto>:<><Texto estilo="titulo">{r.n} observações</Texto><Texto>Último: {r.ultimo??'—'} {s?.unit??''}</Texto><Texto>Média: {r.media===null?'—':r.media.toLocaleString('pt-BR',{maximumFractionDigits:2})}</Texto><Texto>Mínimo: {r.minimo??'—'} · Máximo: {r.maximo??'—'}</Texto>
+    {estado?<Texto tom="suave">{estado}</Texto>:<><View className="gap-3 rounded-2xl border border-border bg-card p-3"><Texto estilo="detalhe" tom="suave">{r.n} {r.n===1?'observação':'observações'} no período</Texto><View className="flex-row flex-wrap gap-4"><View className="flex-1"><Texto estilo="detalhe" tom="suave">Último registro</Texto><Texto estilo="titulo">{fmtMedia(r.ultimo)}</Texto></View><View className="flex-1"><Texto estilo="detalhe" tom="suave">Média</Texto><Texto estilo="titulo">{fmtMedia(r.media)}</Texto></View></View>{!r.n?<Texto estilo="detalhe" tom="suave">Ainda não há registros neste período.</Texto>:null}</View>
+    {visiveis.length?<PrecoNoTempo key={serie+'-'+dias} pontos={visiveis.map(x=>({dia:x.period_start,v:x.value,rotulo:x.period_start+' · '+x.value+' '+(s?.unit??'')}))} fmt={v=>v.toLocaleString('pt-BR',{maximumFractionDigits:2})} rotulo="Evolução das observações registradas" neutro dica="Toque num ponto para ver o registro. A linha liga apenas observações existentes."/>:null}
+    <Botao titulo={detalhes?'Recolher análise':'Ver análise detalhada'} tipo="texto" accessibilityState={{expanded:detalhes}} onPress={()=>setDetalhes(v=>!v)}/>
+    {detalhes?<><Texto>Mínimo: {r.minimo??'—'} · Máximo: {r.maximo??'—'}</Texto>
     {temVinculo?<Texto estilo="detalhe" tom="suave">Inclui observações do hábito original enquanto houver acesso. Lacunas não são zero. Referência: primeira observação disponível nos últimos 90 dias.</Texto>:null}{primeiro?<Texto>{temVinculo?'Primeira observação na janela':'Primeiro registro da série'}: {primeiro.value} {s?.unit??''} · {primeiro.period_start}</Texto>:null}
     {variacao!==null?<Texto>Variação desde o primeiro registro: {variacao>0?'+':''}{variacao.toLocaleString('pt-BR',{maximumFractionDigits:2})} {s?.unit??''}</Texto>:null}
     <Texto estilo="detalhe" tom="suave">A referência é a primeira observação ainda registrada, não uma medição anterior ao plano. A variação não indica, sozinha, melhora ou piora.</Texto>
     {comparacao?<View className="gap-2 p-3 rounded-2xl border border-border"><Texto estilo="botao">Comparar períodos completos</Texto><Fichas rotulo="Intervalo da comparação" valor={janela} opcoes={[[ 'semana',s?.frequency==='weekly'?'1 semana':'7 dias'],['mes',s?.frequency==='weekly'?'4 semanas':'30 dias']]} aoTocar={setJanela}/>{[comparacao.atual,comparacao.anterior].map((q,i)=><View key={q.inicio}><Texto estilo="detalhe" tom="suave">{i===0?'Atual':'Anterior'} · {q.inicio} a {s?.frequency==='weekly'?deslocarDiaPlano(q.fim,6):q.fim}</Texto><Texto estilo="botao">{fmtMedia(q.media)}</Texto><Texto estilo="detalhe">{q.n} de {q.possiveis} períodos com observação</Texto></View>)}<Texto>Diferença das médias: {fmtMedia(comparacao.diferenca)}</Texto><Texto estilo="detalhe" tom="suave">Exclui a data de referência ou a semana em curso. Não indica melhora ou piora por si só.</Texto></View>:null}
-    {visiveis.length?<PrecoNoTempo key={serie+'-'+dias} pontos={visiveis.map(x=>({dia:x.period_start,v:x.value,rotulo:x.period_start+' · '+x.value+' '+(s?.unit??'')}))} fmt={v=>v.toLocaleString('pt-BR',{maximumFractionDigits:2})} rotulo="Evolução das observações registradas" neutro dica="Toque num ponto para ver o registro. A linha liga apenas observações existentes."/>:null}
-    {visiveis.slice().reverse().map(x=><Texto key={x.period_start} estilo="detalhe">{x.period_start} · {x.value} {s?.unit??''}</Texto>)}</>}
+    </>:null}
+    {visiveis.length?<Botao titulo={verRegistros?'Recolher registros':'Ver registros ('+r.n+')'} tipo="texto" accessibilityState={{expanded:verRegistros}} onPress={()=>setVerRegistros(v=>!v)}/>:null}
+    {verRegistros?visiveis.slice().reverse().map(x=><Texto key={x.period_start} estilo="detalhe">{x.period_start.split('-').reverse().join('/')} · {x.value} {s?.unit??''}</Texto>):null}</>}
   </View>;
 }
 export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualizar,destinoInicial,aoRisco}:{
@@ -242,7 +248,7 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
 
       </>:<Texto tom="suave">Não há atividades previstas para hoje.</Texto>}
     </View>:null}
-    {secao==='hist'&&hojePlano?<><Calendario owner={owner} plano={plano.id} hoje={hojePlano} selecionado={dia?.dia??hojePlano} ocupado={ocupado||!!tentativa} aoDia={d=>{if(d!==dia?.dia){setCarregandoDia(true);setDiaEscolhido(d);}setFoco(undefined);setFocoIndicador(undefined);setSecao('dia');}}/><Historico key={owner+':'+plano.id+':'+casaId+':'+(dia?.dia??hojePlano)} owner={owner} plano={plano.id} dia={dia?.dia??hojePlano}/></>:null}
+    {secao==='hist'&&hojePlano?<><Calendario owner={owner} plano={plano.id} hoje={hojePlano} selecionado={dia?.dia??hojePlano} ocupado={ocupado||!!tentativa} aoDia={d=>{if(d!==dia?.dia){setCarregandoDia(true);setDiaEscolhido(d);}setFoco(undefined);setFocoIndicador(undefined);setSecao('dia');}}/><Historico key={owner+':'+plano.id+':'+casaId+':'+(dia?.dia??hojePlano)} owner={owner} plano={plano.id} dia={dia?.dia??hojePlano} nomes={Object.fromEntries((p?.metrics??ultima?.plano.metrics??[]).map(m=>[m.id,m.name]))}/></>:null}
     {secao==='ajustes'?<View className="gap-3">
       {lembretes?<PreferenciasLembrete key={lembretes.version} valor={lembretes} ocupado={ocupado||!!tentativa||plano.status!=='active'} frequencia={ultima.plano.checkInFrequency} aoSalvar={(atividades,checkin)=>void executar(operacaoLembretes(owner,plano.id,lembretes.version,atividades,checkin))}/>:<Texto tom="suave">{erroLembretes?'Não foi possível carregar lembretes. Atualize.':'Carregando lembretes…'}</Texto>}
       {dia?.vinculos.filter(v=>v.ends_before===null).map(v=><View key={v.id} className="gap-2 rounded-2xl border border-border p-3"><Texto estilo="botao">{p?.metrics.find(m=>m.id===dia.series.find(s=>s.id===v.series_id)?.metric_id)?.name??'Indicador de revisão anterior'}</Texto><Texto estilo="detalhe" tom="suave">Vínculo {v.source_kind} · desde {v.starts_on}. Encerrar não remove registros anteriores.</Texto><Botao titulo="Desvincular a partir de amanhã" tipo="contorno" pequeno disabled={ocupado||carregandoDia||!!tentativa} onPress={()=>void executar(operacaoVinculo(owner,plano.id,v.series_id,null,ultima.revision,v.id,v.timezone))}/></View>)}
