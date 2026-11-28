@@ -169,6 +169,7 @@ describe('docs:check acusa o que é novo e errado (testes negativos, numa cópia
 
 describe('docs:gerar é determinístico', () => {
   test('gerar de novo não muda nada', () => {
+    execFileSync(process.execPath, ['scripts/contexto/gerar-docs.js'], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
     expect(() => execFileSync(process.execPath, ['scripts/contexto/gerar-docs.js', '--conferir'], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })).not.toThrow();
   });
 });
