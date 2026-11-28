@@ -4398,6 +4398,19 @@ export type Database = {
           reminder_kind: string
         }[]
       }
+      personal_plan_compare_record: {
+        Args: {
+          p_action: string
+          p_before: Json
+          p_owner: string
+          p_payload: Json
+          p_plan: string
+          p_request: string
+          p_revision: number
+          p_undo_of: string
+        }
+        Returns: Json
+      }
       personal_plan_day_override: {
         Args: {
           p_active: boolean

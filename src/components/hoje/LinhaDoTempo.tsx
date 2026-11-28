@@ -7,11 +7,11 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { Bell, Check, ClipboardList, Timer, Hash, Ellipsis } from 'lucide-react-native';
 
-import { Icone, LinhaItem, Texto } from '@/components/ui';
+import { Icone, LinhaItem, Texto, useAviso } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { duracaoTexto, horaCurta, type NaLinha } from '@/dados/regras/rotina';
 import { agruparLinhaHoje, quandoFalta, semAHora, type NaLinhaDoHoje, type Proxima, type PlanoNaLinha } from '@/dados/regras/linhaDoTempo';
-import { enviarOperacaoPlano, operacaoPlano, operacaoPular, type OperacaoPular, type OperacaoPlano } from '@/dados/planosPessoais';
+import { enviarOperacaoPlano, operacaoComparar, inversaComparar, operacaoPular, type OperacaoPular, type OperacaoComparar } from '@/dados/planosPessoais';
 import type { ItemHoje } from '@/dados/regras/hoje';
 
 const marcavel = (i: ItemHoje) => i.tipo === 'tarefa' || i.tipo === 'conta' || i.tipo === 'etapa' || i.tipo === 'refeicao' || (i.tipo === 'bloco' && i.dentro.length > 0);
@@ -114,9 +114,10 @@ const rotuloDoBloco = (b: NaLinha) => (b.papel === 'turno' ? `${horaCurta(b.s)} 
 
 /* Marcação direta só de atividades 'done'; RPC privada e retentativa idempotente. */
 export function AcaoPlanoNaLinha({owner,p,aoAbrir,aoRegistrar,aoAdiar,detalhe}:{owner?:string;p:PlanoNaLinha;aoAbrir:()=>void;aoRegistrar?:()=>void;aoAdiar?:()=>void;detalhe:string[]}) {
+  const aviso=useAviso();
   const [menu,setMenu]=useState(false);
   const [ocupado,setOcupado]=useState(false);
-  const [pendente,setPendente]=useState<OperacaoPlano|OperacaoPular|null>(null);
+  const [pendente,setPendente]=useState<OperacaoComparar|OperacaoPular|null>(null);
   const [erro,setErro]=useState('');
   const [confirmado,setConfirmado]=useState<boolean|null>(null);
   const trava=useRef(false),vivo=useRef(true);
@@ -126,13 +127,18 @@ export function AcaoPlanoNaLinha({owner,p,aoAbrir,aoRegistrar,aoAdiar,detalhe}:{
   const agir=async(pular=false)=>{
     if(trava.current||!owner||!p.marcavel||!p.activityId||p.revision===undefined||!p.day){return;}
     trava.current=true;setOcupado(true);setErro('');
-    const op=pendente??(pular?operacaoPular(owner,p.planId,p.revision,p.day,p.activityId,p.exceptionVersion??0,true):operacaoPlano(owner,p.planId,'activity',p.revision,{activity:p.activityId,day:p.day,done:!feito}));
+    const op=pendente??(pular?operacaoPular(owner,p.planId,p.revision,p.day,p.activityId,p.exceptionVersion??0,true):operacaoComparar(owner,p.planId,p.revision,'activity',{activity:p.activityId,day:p.day,done:!feito},feito));
     try{const r=await enviarOperacaoPlano(op);if(!vivo.current){return;}
       if(r.estado==='incerta'){setPendente(op);setErro(r.mensagem);return;}
       setPendente(null);
       if(r.estado==='recusada'){setErro(r.mensagem);return;}
       if('p_skipped' in op){setMenu(false);return;}
       setConfirmado((op.p_payload as {done:boolean}).done);
+      const inversa=inversaComparar(op);
+      if(inversa){
+        const tentar=async()=>{const r=await enviarOperacaoPlano(inversa);if(r.estado==='incerta'){aviso('Sem confirmação. Repita a mesma operação.',{alt:['Repetir',()=>void tentar()]});}else{aviso(r.estado==='ok'?'Registro restaurado':r.mensagem);}};
+        aviso('Registro confirmado',{desfazer:()=>void tentar()});
+      }
     }finally{trava.current=false;if(vivo.current){setOcupado(false);}}
   };
   const podeMarcar=!!(owner&&p.marcavel&&p.activityId&&p.revision!==undefined&&p.day);
