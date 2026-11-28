@@ -11,3 +11,6 @@ Mapeamento explícito de ID do tipo de origem para ID do programa; aceita vário
 5. Avaliar trocas pontuais separadamente: só ocorrências futuras, regra explícita de preservação de marcações e exceções.
 ## Estado
 Regra TypeScript e teste adicionados, sem alteração de banco nem ativação automática. PR independente do desfazer v188, partindo da main após #257.
+
+## Candidato de servidor v189
+Base reconciliada com #258 (v188). Tabela personal_plan_schedule_links com RLS de leitura própria e sem escrita direta, versão monotônica e FK composta ao programa. RPC link/sync/unlink sob lock da conta e ledger idempotente. Confere rotina ativa, privada, individual e própria; fonte removida ou compartilhada não altera programa; desvinculação mantém última escala materializada. Projeta somente escala regular vigente amanhã, preserva início e séries via RPC edit existente. Não ultrapassa revisão futura já programada. O candidato ainda não possui reconciliador automático: sync é solicitado explicitamente, e uma mudança de escala futura exige sincronização no dia anterior à vigência. UI, agendamento de reconciliação e política de trocas pontuais permanecem pendentes. 28 asserções SQL iniciais, execução descartável via CLI; produção intocada pela v189.
