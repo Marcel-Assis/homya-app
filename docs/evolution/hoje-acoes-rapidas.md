@@ -22,3 +22,12 @@ Concluir #253 e redirecionar esta branch para main após merge; não reiniciar o
 
 ## Lote contextual posterior ao #254
 Menu expansível no Hoje com acesso direto ao editor de exceção e detalhes, inclusive atividades sem hora. O editor mantém confirmação e restrição ao dia atual. Feedback de marcação confirmada não promete desfazer concorrente. Cronômetro usa duração inteira e não permite preenchimento de valor inválido. Pular, persistência privada e compensação versionada continuam pendentes; não simular esses estados localmente.
+
+## Curadoria de experiência — 28/11/2026
+Decisão aprovada: unificar a entrada Rotina e Programas, mantendo os dois motores especializados (goals kind rotina e personal_plans) sem migração de dados. Hoje continua porta de execução e mantém acessos contextuais. A agenda híbrida e a barra inferior não mudam nesta etapa.
+- A página Rotina passa a oferecer Meus programas e modelos mesmo sem escala configurada. O atalho separado Planos sai do Hoje; os acessos contextuais permanecem.
+- Biblioteca local v1: gerenciamento do estresse, organização e estudos. Modelos independentes, datas civis e fuso do dispositivo, horários flexíveis, sem dados pessoais, sem gravação automática, sem notificações automáticas. O modelo de estresse é informativo, não terapêutico; referência OPAS/OMS: https://www.paho.org/pt/documentos/faca-que-importa-em-tempos-estresse-guia-ilustrado-versao-adaptada-para-brasil . Revisão editorial de saúde e acessibilidade antes da distribuição.
+- Editor mantém todas as capacidades e recolhe importação JSON e fuso avançado. Rascunhos passam pelo validador existente e pelo RPC confirmado.
+- Acompanhamento: círculos com estado confirmado e área de 44 px; menu discreto por atividade; configuração geral em Gerenciar; vínculos recolhidos. O menu no Hoje ocupa a mesma linha, sem controle textual repetido.
+- Testes: cópias independentes, data civil, lembretes desligados e contrato v1. CI regenera documentação.
+- Próximas entregas: configuração guiada e prévia antes de ativar, seletor de datas, integração opcional da escala da Rotina sem duplicar ocorrências, check-in simplificado sem valores preselecionados e evolução agregada; revisar calendário, fluxos e contraste em aparelho autenticado. Pular, desfazer versionado, cronômetro persistente e notificações contextuais continuam pendentes. Não confundir esta primeira reorganização com a unificação completa.
