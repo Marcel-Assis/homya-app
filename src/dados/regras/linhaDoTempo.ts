@@ -111,3 +111,16 @@ export function agruparLinhaHoje(linhas: NaLinhaDoHoje[]) {
   }
   return grupos;
 }
+
+/* Filtros afetam apenas a leitura da linha, não a capa, os totais nem os registros. */
+export type FiltroLinhaHoje = 'tudo'|'foco'|'planos'|'agenda';
+export function filtrarVisaoHoje(itens:ItemHoje[],planos:PlanoNaLinha[],blocos:NaLinha[],agora:number,filtro:FiltroLinhaHoje) {
+  if(filtro==='planos'){return {itens:[],planos,blocos:[]};}
+  if(filtro==='agenda'){return {itens,planos:[],blocos};}
+  if(filtro==='tudo'){return {itens,planos,blocos};}
+  // Foco: pendências acionáveis, vencidas, flexíveis e o que começa até a próxima hora.
+  // Registros não binários continuam acessíveis em Tudo/Planos; um valor não significa meta alcançada.
+  return {itens:itens.filter(i=>i.tipo!=='feito'&&sefaz(i)&&(!temHora(i)||minDe(i.hora)!<=agora+60)),
+    planos:planos.filter(p=>!p.feito&&!p.opcional&&(p.marcavel||p.metricId)&&(minDe(p.hora)===null||minDe(p.hora)!<=agora+60)),
+    blocos:blocos.filter(b=>b.e>agora&&b.s<=agora+60)};
+}

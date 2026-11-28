@@ -1,5 +1,5 @@
 /* A linha do tempo do Hoje (Gus 16/11): a ordem, o agora no meio, a próxima coisa do dia e o rótulo de quanto falta */
-import { agruparLinhaHoje, feitosDoHoje, linhaDoHoje, progressoPlanoHoje, proximoPlanoHoje, proximaDoDia, quandoFalta, semAHora, temHora, type PlanoNaLinha } from '@/dados/regras/linhaDoTempo';
+import { filtrarVisaoHoje, agruparLinhaHoje, feitosDoHoje, linhaDoHoje, progressoPlanoHoje, proximoPlanoHoje, proximaDoDia, quandoFalta, semAHora, temHora, type PlanoNaLinha } from '@/dados/regras/linhaDoTempo';
 import type { ItemHoje } from '@/dados/regras/hoje';
 import type { NaLinha } from '@/dados/regras/rotina';
 
@@ -95,4 +95,15 @@ describe('experiência integrada do Hoje', () => {
     const grupos=agruparLinhaHoje(linhaDoHoje([tarefa('t','08:00')],[bloco('b',480)],420,[plano('p','08:00')]));
     expect(grupos.map(g=>g.map(x=>x.k))).toEqual([['agora'],['bloco'],['item','plano']]);
   });
+});
+
+
+test('foco conserva pendências vencidas e flexíveis, mas não opcionais, concluídas e compromissos',()=>{
+  const ps:PlanoNaLinha[]=[{id:'a',planId:'p',titulo:'a',hora:'09:00',feito:false,opcional:false,marcavel:true},{id:'b',planId:'p',titulo:'b',hora:'10:00',feito:false,opcional:true,marcavel:true},{id:'c',planId:'p',titulo:'c',hora:'',feito:true,opcional:false,marcavel:true}];
+  const xs=[tarefa('passou','08:00'),tarefa('livre',null),tarefa('logo','11:00'),tarefa('depois','12:30'),comp('comp','10:30')];
+  expect(filtrarVisaoHoje(xs,ps,[],600,'foco').itens.map(i=>i.id)).toEqual(['passou','livre','logo']);
+  expect(filtrarVisaoHoje(xs,ps,[],600,'foco').planos.map(p=>p.id)).toEqual(['a']);
+  expect(filtrarVisaoHoje(xs,ps,[],600,'planos').itens).toEqual([]);
+  expect(filtrarVisaoHoje(xs,ps,[],600,'agenda').planos).toEqual([]);
+  expect(filtrarVisaoHoje(xs,ps,[],600,'tudo').planos).toEqual(ps);
 });
