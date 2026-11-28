@@ -95,7 +95,7 @@ Quantos imports de arquivos de um módulo (linha) apontam para arquivos de outro
 | **gamificacao** | 27 |  | 18 | 13 |  | 1 |  | 10 | · | 6 |  |  |
 | **plus** | 11 |  | 5 | 1 | 1 | 1 |  | 5 |  | · |  |  |
 | **tarefas** | 16 | 4 | 7 | 6 |  | 7 | 2 | 3 |  | 7 | · | 2 |
-| **rotina** | 30 | 5 | 14 |  |  | 3 |  |  |  |  | 4 | · |
+| **rotina** | 31 | 5 | 15 |  |  | 3 |  |  |  |  | 4 | · |
 
 ## Ciclos
 

@@ -115,7 +115,12 @@ export const quandoRecusar = (f: AoRecusar) => { aoRecusar = f; };
 /* A troca é síncrona antes da primeira espera. A leitura tardia pertence à conta
    anterior e não pode substituir a atual. */
 export async function carregarFila(id: string | null) {
-  if (atual?.uid === id || (!atual && !id)) return;
+  if (atual?.uid === id) {
+    // A sessão pode iniciar a leitura antes da abertura da casa. Ambas esperam a mesma restauração.
+    await atual.lendo;
+    return;
+  }
+  if (!atual && !id) return;
   const anterior = atual;
   if (espera) clearTimeout(espera);
   espera = null;

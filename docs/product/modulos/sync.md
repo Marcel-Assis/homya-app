@@ -11,7 +11,7 @@ Palavras que levam aqui: fila, offline, sem internet, sincronização, sync, tem
   (`src/dados/copiaLocal.ts`); nunca guarde dado de pessoa numa chave só da casa. Sair e excluir o cadastro apagam as cópias de quem saiu.
 - Leitura que volta depois de trocar de casa **ou de pessoa** é descartada (`DadosProvider`).
 - Cópia em memória de algo da pessoa (saldo, pedidos) também leva a pessoa na chave (`useLoja`, IA-069).
-- A fila de gravações de quem saiu é assunto do R2 (IA-078 a 081): o R1 não mexeu nela.
+- No candidato R2 (#261), restauração e confirmação ficam na fila da conta de origem (IA-078 a IA-081); a confirmação tardia nunca consome uma entrada de outra conta. O R2 continua sujeito aos testes do PR.
 - Tempo real: o `postgres_changes` respeita o RLS de quem assina para inserção e mudança; o Realtime fica desligado no banco local, então
   isso não tem teste automático (risco residual anotado no R1).
 <!-- /manual -->
@@ -28,18 +28,20 @@ Catálogo: [perfil.yaml](../catalogos/funcionalidades/perfil.yaml). Estado = o q
 
 ### O que cada uma faz
 
-- **Funciona sem internet (fila e leitura por partes)** (`sync`): Toda gravação passa pela fila (a tela muda na hora); a leitura relê só as partes que mudaram; o selo avisa sem internet ou sessão vencida. _Também: offline, sincronização, fila, sem internet._
+- **Funciona sem internet (fila e leitura por partes)** (`sync`): Toda gravação passa pela fila (a tela muda na hora); a leitura relê só as partes que mudaram; o selo avisa quando falta internet, a sessão vence ou não foi possível guardar a fila. _Também: offline, sincronização, fila, sem internet._
 - **Cópia do aparelho por pessoa (R1)** (`sync.copia-por-pessoa`): A cópia da casa guardada no aparelho tem a pessoa e a casa na chave; trocar de conta no mesmo aparelho nunca mostra o que é de quem saiu, e sair apaga as cópias de quem saiu. _Também: cache, troca de conta, aparelho compartilhado._
 
 ### Regras
 
 Estado das regras das 3 funcionalidades: 3 lido-no-codigo (critérios em [cobertura-semantica.md](../../controle/cobertura-semantica.md)).
 
-- Toda gravação entra numa fila guardada no aparelho por conta e é enviada em ordem; toques seguidos se juntam num envio (600 ms). (`sync`; evidência: `src/dados/fila.ts#gravarLinha`)
+- A fila guardada é restaurada por conta antes da abertura da casa. Chamadas simultâneas da mesma conta esperam a mesma leitura. (`sync`; evidência: `src/dados/fila.ts#carregarFila`)
+- Toda gravação entra numa fila guardada no aparelho por conta e é enviada em ordem. Toques seguidos se juntam antes do primeiro envio (600 ms). (`sync`; evidência: `src/dados/fila.ts#gravarLinha`)
 - Sem rede, a fila espera mais a cada falha e tenta de novo sozinha; a volta da internet também envia. (`sync`; evidência: `src/dados/fila.ts#enviar`)
-- Inserção que o banco diz já existir (409) conta como feita (a resposta da tentativa anterior se perdeu). (`sync`; evidência: `src/dados/fila.ts#enviar`)
+- Conflito 409 com erro é tratado como recusa. A fila relê o estado do banco após processar as mudanças. (`sync`; evidência: `src/dados/fila.ts#enviar`)
+- Se falhar a leitura ou gravação no aparelho, as pendências continuam em memória e o envio aguarda a recuperação do armazenamento. (`sync`; evidência: `src/dados/fila.ts#enviar`)
 - Login vencido para a fila até a pessoa entrar de novo; gravação recusada sai da fila e a pessoa é avisada. (`sync`; evidência: `src/dados/fila.ts#enviar`)
-- Desfazer antes de enviar tira a operação da fila (o banco nunca soube); depois, quem desfaz manda o contrário. (`sync`; evidência: `src/dados/fila.ts#tirarDaFila`)
+- Desfazer localmente só retira da fila uma operação que ainda não teve tentativa de envio. Depois, quem desfaz manda o contrário. (`sync`; evidência: `src/dados/fila.ts#tirarDaFila`)
 - Na volta ao app, a leitura relê só as partes cujos contadores mudaram, mais o perfil e as tabelas sem contador; sem base para comparar, relê tudo. (`sync`; evidência: `src/dados/regras/leitura.ts#partesQueMudaram`)
 - A cópia e os contadores da última leitura ficam em homya-dados-<pessoa>-<casa> e homya-revs-<pessoa>-<casa>; as chaves antigas (só com a casa) são apagadas ao abrir. (`sync.copia-por-pessoa`; evidência: `src/dados/copiaLocal.ts#chaveDados`)
 - Ao trocar de pessoa ou de casa, a tela esvazia antes de ler a cópia, e uma leitura do banco que termina depois da troca é descartada. (`sync.copia-por-pessoa`; evidência: `src/dados/dados.tsx#DadosProvider`)
@@ -53,16 +55,16 @@ Estado das regras das 3 funcionalidades: 3 lido-no-codigo (critérios em [cobert
 |---|---|---|---|
 | `I29` | sync → transversal | existente | gravarLinha e chamarFuncao (fila.ts) mudam a tela na hora, guardam no aparelho e enviam em ordem; RPC_TABELAS diz o que reler. |
 
-## Código (16 arquivos, 6813 linhas)
+## Código (16 arquivos, 7002 linhas)
 
 Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run context -- <arquivo>`).
 
 | Arquivo | Linhas | Resumo | Símbolos exportados |
 |---|---|---|---|
-| `src/dados/banco.tipos.ts` | 4918 | Tipos do banco (Supabase homya-app), gerados. | Constants |
+| `src/dados/banco.tipos.ts` | 5004 | Tipos do banco (Supabase homya-app), gerados. | Constants |
 | `src/dados/dados.tsx` | 634 | Os dados da casa aberta: | DadosProvider, useTemDados, useDados, daCasaHoje |
 | `src/dados/partes.ts` | 380 | A leitura da casa em partes (como PARTS em js/core.js do PWA): | PARTES, lerPerfil, lerPartes, lerContadores, LISTA_DA_TABELA |
-| `src/dados/fila.ts` | 204 | A fila de gravação: | ouvirFila, quandoRecusar, carregarFila, gravarLinha, chamarFuncao, tirarDaFila, anotarMinutos, novoId, enviar, tirarTocadas, liberarFila, chamarFuncaoPrivada |
+| `src/dados/fila.ts` | 306 | Fila de gravação por conta. | ouvirFila, quandoRecusar, carregarFila, gravarLinha, chamarFuncao, tirarDaFila, anotarMinutos, novoId, enviar, tirarTocadas, liberarFila, chamarFuncaoPrivada |
 | `src/dados/regras/leitura.ts` | 141 | Ler só o que mudou (como o PWA: | TABELA_PARTES, TODAS_AS_PARTES, RPC_TABELAS, tabelasDaOp, partesDe, SEM_CONTADOR, partesQueMudaram, mesmoValor, ehEco |
 | `src/dados/instalar.ts` | 114 | Na web: | marcarAbertura, lerAparelho, useInstalar |
 | `src/dados/fila-regras.ts` | 72 | Regras da fila de gravação, sem tela e sem rede (testadas em __tests__/fila.test.ts). | ehRpc, juntar, enfileirar, desfecho, esperaDaFila, fraseDaRecusa |
@@ -72,7 +74,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 | `src/dados/regras/instalar.ts` | 42 | Instalar o Homya na tela inicial, pela web (Gus, 01/11): | MARCA_DO_ICONE, START_DO_ICONE, DIAS_SEM_AVISO, plataformaDe, casoDeInstalar |
 | `src/components/SeloRede.tsx` | 40 | Selo de uma linha enquanto falta internet ou o login venceu: | SeloRede, AvisoDaRecusa |
 | `src/dados/abertura.ts` | 37 | Quanto a abertura leva na web, por etapa (ms desde que a página começou a abrir): | marcar, enviarAbertura |
-| `src/lib/guardado.ts` | 32 | guardar no aparelho (preferências, fila de gravação, cópia da última tela): | ler, gravar, chaves |
+| `src/lib/guardado.ts` | 33 | guardar no aparelho (preferências, fila de gravação, cópia da última tela): | ler, gravar, chaves |
 | `src/dados/copiaLocal.ts` | 25 | A cópia da casa guardada no aparelho (para abrir na hora e funcionar sem internet) é de UMA pessoa: | chaveDados, chaveRevs, chavesAntigas, chavesParaApagar, apagarCopias |
 | `src/dados/pwa.ts` | 23 | Na web, o Homya se instala na tela inicial e abre sem internet pelo service worker (public/sw.js), como o PWA… | registrarPwa, tirarAbertura |
 
@@ -80,7 +82,7 @@ Leia só o trecho: as linhas de cada símbolo estão no índice (`npm run contex
 
 Tabelas: `app_config` (le), `bill_payments` (altera, exclui, insere, le), `bill_shares` (le), `bills` (insere, le), `car_items` (le), `cars` (le), `completions` (le), `duo_missions` (le), `events` (insere, le), `expenses` (insere, le), `fuel_logs` (insere, le), `goal_entries` (exclui, insere, le), `goals` (le), `house_contribs` (le), `house_posts` (le), `house_votes` (le), `house_weeks` (le), `households` (le), `income_extras` (le), `incomes` (le), `members` (le), `movie_people` (le), `movies` (le), `notes` (insere, le), `pockets` (le), `purchases` (le), `settlements` (le), `shop_aisles` (le), `shop_eans` (le), `shop_others` (le), `shopping_items` (insere, le), `shopping_templates` (le), `store_prices` (le), `tasks` (altera, insere, le), `templates` (le), `user_plans` (le), `week_checks` (le).
 
-Funções do banco: `complete_task`, `get_orders`, `get_prefs`, `gift_state`, `house_parados`, `house_revs`, `house_stats`, `personal_plan_day_override`, `personal_plan_habit_link`, `personal_plan_mutate`, `personal_plan_set_favorites`, `personal_plan_set_reminders`, `set_completion_minutes`, `undo_complete`.
+Funções do banco: `complete_task`, `get_orders`, `get_prefs`, `gift_state`, `house_parados`, `house_revs`, `house_stats`, `personal_plan_compare_record`, `personal_plan_day_override`, `personal_plan_habit_link`, `personal_plan_mutate`, `personal_plan_schedule_link`, `personal_plan_set_favorites`, `personal_plan_set_reminders`, `personal_plan_set_skipped`, `set_completion_minutes`, `undo_complete`.
 
 Regras de linha (RLS), gatilhos e agendamentos: [banco.md](../banco.md).
 

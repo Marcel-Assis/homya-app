@@ -214,6 +214,21 @@ describe('R2: fila, sessão e persistência', () => {
     expect(mockSendFila).not.toHaveBeenCalled();
   });
 
+  test('carregar a mesma conta espera a restauração já iniciada', async () => {
+    const q = load();
+    let liberar!: (ops: Op[]) => void;
+    mockLerFila.mockReturnValueOnce(new Promise(resolve => { liberar = resolve; }));
+    const evento = q.carregarFila('a');
+    const antesDeLerDados = jest.fn();
+    const abertura = q.carregarFila('a').then(() => antesDeLerDados(pendentes(q).pendentes));
+    await flush();
+    expect(antesDeLerDados).not.toHaveBeenCalled();
+    liberar([linha({ patch: { display_name: 'alteração guardada' } })]);
+    await Promise.all([evento, abertura]);
+    expect(mockLerFila).toHaveBeenCalledTimes(1);
+    expect(antesDeLerDados).toHaveBeenCalledWith(1);
+  });
+
   test.each(['23503','23505'])('V03: conflito %s não é ACK silencioso', async code => {
     const q = load();
     await q.carregarFila('a');

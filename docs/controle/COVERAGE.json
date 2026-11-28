@@ -1393,6 +1393,13 @@
     "rotina.validarplano"
    ]
   },
+  "personal_plan_schedule_links": {
+   "usadoPor": [
+    "src/dados/planosPessoais.ts#exportarPlanosPessoais",
+    "src/dados/planosPessoais.ts#lerEscalaVinculada"
+   ],
+   "soPeloModulo": true
+  },
   "personal_plan_series": {
    "funcionalidades": [
     "rotina.validarplano"
@@ -2154,6 +2161,11 @@
   "personal_plan_claim_reminders": {
    "justificativa": "Não chamada pelo app (cron, gatilho, função interna ou de outro cliente); docs/product/banco.md"
   },
+  "personal_plan_compare_record": {
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
   "personal_plan_day_override": {
    "funcionalidades": [
     "rotina.validarplano"
@@ -2174,12 +2186,22 @@
     "rotina.validarplano"
    ]
   },
+  "personal_plan_schedule_link": {
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
   "personal_plan_set_favorites": {
    "funcionalidades": [
     "rotina.validarplano"
    ]
   },
   "personal_plan_set_reminders": {
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
+  "personal_plan_set_skipped": {
    "funcionalidades": [
     "rotina.validarplano"
    ]
@@ -4221,6 +4243,12 @@
     "rotina.personalizar"
    ]
   },
+  "src/components/rotina/VincularEscalaPrograma.tsx": {
+   "modulo": "rotina",
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
   "src/components/rotina/icones.ts": {
    "modulo": "rotina",
    "soPeloModulo": true
@@ -5259,6 +5287,12 @@
     "compras.lista.anotar"
    ]
   },
+  "src/dados/regras/modelosProgramas.ts": {
+   "modulo": "rotina",
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
   "src/dados/regras/moedas.ts": {
    "modulo": "gamificacao",
    "soPeloModulo": true
@@ -5471,6 +5505,12 @@
     "personalizacao.partes"
    ]
   },
+  "src/dados/tempoPrograma.ts": {
+   "modulo": "rotina",
+   "funcionalidades": [
+    "rotina.validarplano"
+   ]
+  },
   "src/dados/uso-regras.ts": {
    "modulo": "observabilidade",
    "soPeloModulo": true
@@ -5602,22 +5642,22 @@
    "semClassificacao": 0
   },
   "tabelas": {
-   "total": 84,
+   "total": 85,
    "ligados": 41,
    "justificados": 32,
-   "soPeloModulo": 11,
+   "soPeloModulo": 12,
    "semClassificacao": 0
   },
   "funcoesDoBanco": {
-   "total": 170,
-   "ligados": 44,
+   "total": 173,
+   "ligados": 47,
    "justificados": 104,
    "soPeloModulo": 22,
    "semClassificacao": 0
   },
   "arquivos": {
-   "total": 572,
-   "ligados": 346,
+   "total": 575,
+   "ligados": 349,
    "justificados": 144,
    "soPeloModulo": 82,
    "semClassificacao": 0

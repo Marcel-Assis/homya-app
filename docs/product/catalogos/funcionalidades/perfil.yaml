@@ -223,20 +223,24 @@ funcionalidades:
     modulo: sync
     nome: Funciona sem internet (fila e leitura por partes)
     aliases: [offline, sincronização, fila, sem internet]
-    descricao: Toda gravação passa pela fila (a tela muda na hora); a leitura relê só as partes que mudaram; o selo avisa sem internet ou sessão vencida.
-    simbolos: [src/dados/fila.ts#gravarLinha, src/dados/fila.ts#chamarFuncao, src/dados/partes.ts#lerPartes, src/dados/dados.tsx#DadosProvider, src/components/SeloRede.tsx#SeloRede, src/dados/regras/leitura.ts#partesQueMudaram]
+    descricao: Toda gravação passa pela fila (a tela muda na hora); a leitura relê só as partes que mudaram; o selo avisa quando falta internet, a sessão vence ou não foi possível guardar a fila.
+    simbolos: [src/dados/fila.ts#carregarFila, src/dados/fila.ts#gravarLinha, src/dados/fila.ts#chamarFuncao, src/dados/partes.ts#lerPartes, src/dados/dados.tsx#DadosProvider, src/components/SeloRede.tsx#SeloRede, src/dados/regras/leitura.ts#partesQueMudaram]
     integracoes: [I29]
     problemas: [IA-077, IA-078, IA-079, IA-080, IA-081, IA-082, IA-083, IA-085, IA-086]
     regras:
-    - regra: Toda gravação entra numa fila guardada no aparelho por conta e é enviada em ordem; toques seguidos se juntam num envio (600 ms).
+    - regra: A fila guardada é restaurada por conta antes da abertura da casa. Chamadas simultâneas da mesma conta esperam a mesma leitura.
+      evidencia: src/dados/fila.ts#carregarFila
+    - regra: Toda gravação entra numa fila guardada no aparelho por conta e é enviada em ordem. Toques seguidos se juntam antes do primeiro envio (600 ms).
       evidencia: src/dados/fila.ts#gravarLinha
     - regra: Sem rede, a fila espera mais a cada falha e tenta de novo sozinha; a volta da internet também envia.
       evidencia: src/dados/fila.ts#enviar
-    - regra: Inserção que o banco diz já existir (409) conta como feita (a resposta da tentativa anterior se perdeu).
+    - regra: Conflito 409 com erro é tratado como recusa. A fila relê o estado do banco após processar as mudanças.
+      evidencia: src/dados/fila.ts#enviar
+    - regra: Se falhar a leitura ou gravação no aparelho, as pendências continuam em memória e o envio aguarda a recuperação do armazenamento.
       evidencia: src/dados/fila.ts#enviar
     - regra: Login vencido para a fila até a pessoa entrar de novo; gravação recusada sai da fila e a pessoa é avisada.
       evidencia: src/dados/fila.ts#enviar
-    - regra: Desfazer antes de enviar tira a operação da fila (o banco nunca soube); depois, quem desfaz manda o contrário.
+    - regra: Desfazer localmente só retira da fila uma operação que ainda não teve tentativa de envio. Depois, quem desfaz manda o contrário.
       evidencia: src/dados/fila.ts#tirarDaFila
     - regra: Na volta ao app, a leitura relê só as partes cujos contadores mudaram, mais o perfil e as tabelas sem contador; sem base para comparar, relê tudo.
       evidencia: src/dados/regras/leitura.ts#partesQueMudaram
