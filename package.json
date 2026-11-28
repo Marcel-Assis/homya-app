@@ -82,6 +82,7 @@
     "context": "node scripts/contexto/contexto.js",
     "impact": "node scripts/contexto/impacto.js",
     "docs:check": "node scripts/contexto/checar-docs.js",
+    "docs:sync": "npm run index && npm run docs:gerar",
     "docs:gerar": "node scripts/contexto/gerar-docs.js",
     "verificar": "node scripts/contexto/verificar.js",
     "banco:subir": "npx -y supabase@2.58.5 db start",
@@ -93,7 +94,7 @@
     "test:catalog": "node scripts/contexto/catalogo-testes.js",
     "test:module": "node scripts/contexto/catalogo-testes.js --executar --modulo",
     "test:full": "jest --ci",
-    "test:docs": "npm run docs:check && node scripts/contexto/gerar-docs.js --conferir && jest --ci __tests__/contexto.test.ts",
+    "test:docs": "npm run docs:sync && npm run docs:check && node scripts/contexto/gerar-docs.js --conferir && jest --ci __tests__/contexto.test.ts",
     "test:ci": "node --test scripts/contexto/testar-plano-ci.js"
   },
   "private": true,
