@@ -540,7 +540,7 @@ export default function Dinheiro() {
                   </Texto>
                 </View>
                 <View className="pl-9">
-                  <Barra pct={x.v / x.L} rotulo={`${Math.round((x.v / x.L) * 100)}% do limite`} cor={x.sobra < 0 ? 'grafico-3' : 'grafico-1'} />
+                  <Barra limite pct={x.v / x.L} rotulo={`${Math.round((x.v / x.L) * 100)}% do limite`} cor={x.sobra < 0 ? 'destructive' : 'grafico-1'} />
                 </View>
               </Pressable>
             ))}
