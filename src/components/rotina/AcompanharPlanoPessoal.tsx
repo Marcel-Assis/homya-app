@@ -3,14 +3,16 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Platform, Pressable, Share, View } from 'react-native';
 import { Check, Ellipsis } from 'lucide-react-native';
-import { Botao, Campo, Fichas, Texto, Grupo, LinhaChave, Icone } from '@/components/ui';
+import { Botao, Campo, Fichas, Texto, Grupo, LinhaChave, Icone, useAviso } from '@/components/ui';
 import { PrecoNoTempo } from '@/components/ui/Graficos';
 import { supabase } from '@/dados/supabase';
 import { useTempoPrograma, alterarTempoPrograma } from '@/dados/tempoPrograma';
 import { tempoProgramaMs, mesmoTempoPrograma, type TempoPrograma } from '@/dados/regras/planosPessoais';
 import { useAvisos } from '@/dados/avisos';
+import { useRotina } from '@/dados/rotina';
+import { VincularEscalaPrograma } from './VincularEscalaPrograma';
 import { useDados } from '@/dados/dados';
-import { exportarPlanosPessoais, lerUltimaRevisao, lerDiaPlano, lerSeriesPlano, lerCalendarioPlano, lerFavoritosPlano, operacaoFavoritos, lerFontesVinculo, lerVinculosPlano, operacaoVinculo, observacoesDiaPlano, historicoPlano, primeiroRegistroPlano, operacaoPlano, operacaoComparar, inversaComparar, type OperacaoComparar, enviarOperacaoPlano, type PlanoSalvo, type RevisaoPlano, type DiaSalvo, type SeriePlano, type OperacaoPlano, type OperacaoFavoritos, type OperacaoVinculo, type FonteVinculo, type ExcecaoPlano, type OperacaoExcecao, type OperacaoLembretes, type OperacaoPular, operacaoPular, type LembretesPlano, operacaoExcecao, lerLembretesPlano, operacaoLembretes } from '@/dados/planosPessoais';
+import { exportarPlanosPessoais, lerUltimaRevisao, lerDiaPlano, lerSeriesPlano, lerCalendarioPlano, lerFavoritosPlano, operacaoFavoritos, lerFontesVinculo, lerVinculosPlano, operacaoVinculo, observacoesDiaPlano, historicoPlano, primeiroRegistroPlano, lerEscalaVinculada, operacaoEscala, type EscalaVinculada, type OperacaoEscala, operacaoPlano, operacaoComparar, inversaComparar, type OperacaoComparar, enviarOperacaoPlano, type PlanoSalvo, type RevisaoPlano, type DiaSalvo, type SeriePlano, type OperacaoPlano, type OperacaoFavoritos, type OperacaoVinculo, type FonteVinculo, type ExcecaoPlano, type OperacaoExcecao, type OperacaoLembretes, type OperacaoPular, operacaoPular, type LembretesPlano, operacaoExcecao, lerLembretesPlano, operacaoLembretes } from '@/dados/planosPessoais';
 import { atividadePuladaPlano, diaDoPlano, periodoDoIndicador, projetarExcecoesPlano, resumoDoIndicador, valorDeMetrica, deslocarDiaPlano, opcoesRapidasPlano, incrementosRascunhoPlano, somarRascunhoPlano, minutosNoIndicador, horarioAdiadoPlano, compararPrimeiroRegistro, resumirDiaPlano, compararPeriodosPlano, ordenarCheckInPlano, fonteCompativelPlano, focoAtividadePlano, type DestinoPlano, type PlanoPessoalV1 } from '@/dados/regras/planosPessoais';
 import type { Json } from '@/dados/banco.tipos';
 
@@ -161,6 +163,8 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
   owner:string;plano:PlanoSalvo;aoEditar:(r:RevisaoPlano,id?:string,origem?:DestinoPlano)=>void;aoVoltar:()=>void;aoAtualizar:()=>void;destinoInicial?:DestinoPlano;aoRisco?:(v:boolean)=>void;
 }) {
   const {casaId}=useDados();
+  const {g:rotina,cfg}=useRotina();
+  const aviso=useAviso();
   const [ultima,setUltima]=useState<RevisaoPlano|null>(null);
   const [dia,setDia]=useState<DiaSalvo|null>(null);
   const [secao,setSecao]=useState<DestinoPlano['secao']>(destinoInicial?.secao??'dia');
@@ -178,11 +182,13 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
   const [filtroAtividade,setFiltroAtividade]=useState<'todas'|'pendentes'|'marcadas'|'puladas'>('pendentes');
   const [erro,setErro]=useState('');
   const [ocupado,setOcupado]=useState(false);
-  const [tentativa,setTentativa]=useState<OperacaoPlano|OperacaoFavoritos|OperacaoVinculo|OperacaoExcecao|OperacaoLembretes|OperacaoPular|OperacaoComparar|null>(null);
+  const [tentativa,setTentativa]=useState<OperacaoPlano|OperacaoFavoritos|OperacaoVinculo|OperacaoExcecao|OperacaoLembretes|OperacaoPular|OperacaoComparar|OperacaoEscala|null>(null);
   const [desfazer,setDesfazer]=useState<OperacaoComparar|null>(null);
   useEffect(()=>{if(!desfazer){return;}const t=setTimeout(()=>setDesfazer(null),10000);return()=>clearTimeout(t);},[desfazer]);
   const [editandoDia,setEditandoDia]=useState<string|null>(destinoInicial?.editarDia?destinoInicial.atividade??null:null);
   const [lembretes,setLembretes]=useState<LembretesPlano|null>(null);
+  const [escala,setEscala]=useState<EscalaVinculada|null>(null);
+  const [estadoEscala,setEstadoEscala]=useState<'carregando'|'pronto'|'erro'>('carregando');
   const [erroLembretes,setErroLembretes]=useState(false);
   const [fontes,setFontes]=useState<FonteVinculo[]>([]);
   const [erroFontes,setErroFontes]=useState(false);
@@ -200,13 +206,21 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
   useEffect(()=>{let atual=true;setPreferencias(null);setErroFavoritos('');lerFavoritosPlano(owner,plano.id).then(r=>{if(atual){setPreferencias(r);}}).catch(()=>{if(atual){setErroFavoritos('Não foi possível carregar os favoritos.');}});return()=>{atual=false;};},[owner,plano.id,carregarFavoritos]);
   useEffect(()=>{let atual=true;if(secao!=='indicadores'){return;}setFontes([]);setErroFontes(false);lerFontesVinculo(owner).then(xs=>{if(atual){setFontes(xs);}}).catch(()=>{if(atual){setErroFontes(true);}});return()=>{atual=false;};},[owner,secao,contador,casaId]);
   useEffect(()=>{let atual=true;setErroLembretes(false);setLembretes(null);lerLembretesPlano(owner,plano.id).then(v=>{if(atual){setLembretes(v);}}).catch(()=>{if(atual){setErroLembretes(true);}});return()=>{atual=false;};},[owner,plano.id,contador]);
-  const executar=async(op:OperacaoPlano|OperacaoFavoritos|OperacaoVinculo|OperacaoExcecao|OperacaoLembretes|OperacaoPular|OperacaoComparar)=>{
+  useEffect(()=>{let atual=true;if(secao!=='ajustes'){return;}setEstadoEscala('carregando');lerEscalaVinculada(owner,plano.id).then(v=>{if(atual){setEscala(v);setEstadoEscala('pronto');}}).catch(()=>{if(atual){setEstadoEscala('erro');}});return()=>{atual=false;};},[owner,plano.id,contador,secao]);
+  const executar=async(op:OperacaoPlano|OperacaoFavoritos|OperacaoVinculo|OperacaoExcecao|OperacaoLembretes|OperacaoPular|OperacaoComparar|OperacaoEscala)=>{
     if(trava.current){return;}trava.current=true;setOcupado(true);setErro('');setDesfazer(null);
     try{
       const r=await enviarOperacaoPlano(op);if(!vivo.current){return;}
       if(r.estado==='incerta'){setTentativa(op);setErro(r.mensagem);return;}
       setTentativa(null);
-      if(r.estado==='recusada'){setErro(r.mensagem);if('p_activity' in op||'p_checkin' in op||'p_before' in op){setEditandoDia(null);setContador(n=>n+1);}if('p_favorites' in op){setPreferencias(null);setCarregarFavoritos(n=>n+1);}return;}
+      if(r.estado==='recusada'){setErro(r.mensagem);if('p_activity' in op||'p_checkin' in op||'p_before' in op||'p_mapping' in op){setEditandoDia(null);setContador(n=>n+1);}if('p_favorites' in op){setPreferencias(null);setCarregarFavoritos(n=>n+1);}return;}
+      if('p_mapping' in op){
+        const v=r.resultado;
+        const estado=v&&typeof v==='object'&&!Array.isArray(v)?v.estado:null;
+        if(estado==='atualizado'){aviso('Escala atualizada para os próximos dias.');aoAtualizar();return;}
+        const msg=estado==='desvinculado'?'Escala desvinculada.':estado==='igual'?'Escala confirmada, sem alterações.':estado==='fonte-indisponivel'?'Rotina indisponível. A escala atual foi mantida.':estado==='aguardar-revisao'?'Há uma revisão futura. Tente novamente depois.':'Confira as correspondências da escala.';
+        aviso(msg);setContador(n=>n+1);return;
+      }
       if('p_favorites' in op){setPreferencias(null);setCarregarFavoritos(n=>n+1);return;}
       if('p_activity' in op){setEditandoDia(null);}
       if('p_action' in op&&(op.p_action==='status'||op.p_action==='delete')){aoAtualizar();return;}
@@ -274,6 +288,7 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
     </View>:null}
     {secao==='hist'&&hojePlano?<><Historico key={owner+':'+plano.id+':'+casaId+':'+(dia?.dia??hojePlano)} owner={owner} plano={plano.id} dia={dia?.dia??hojePlano} nomes={Object.fromEntries((p?.metrics??ultima?.plano.metrics??[]).map(m=>[m.id,m.name]))}/><Botao titulo={mostrarCalendario?'Recolher calendário':'Ver calendário de atividades'} tipo="texto" accessibilityState={{expanded:mostrarCalendario}} onPress={()=>setMostrarCalendario(v=>!v)}/>{mostrarCalendario?<Calendario owner={owner} plano={plano.id} hoje={hojePlano} selecionado={dia?.dia??hojePlano} ocupado={ocupado||!!tentativa} aoDia={d=>{if(d!==dia?.dia){setCarregandoDia(true);setDiaEscolhido(d);}setFoco(undefined);setFocoIndicador(undefined);setSecao('dia');}}/>:null}</>:null}
     {secao==='ajustes'?<View className="gap-3">
+      {estadoEscala==='pronto'?<VincularEscalaPrograma plano={ultima.plano} fonte={rotina&&cfg?{id:rotina.id,cfg}:null} vinculo={escala} ocupado={ocupado||!!tentativa} ativo={plano.status==='active'} aoVincular={(id,mapa)=>void executar(operacaoEscala(owner,plano.id,ultima.revision,escala?.version??0,'link',id,mapa))} aoAtualizar={()=>void executar(operacaoEscala(owner,plano.id,ultima.revision,escala?.version??0,'sync'))} aoDesvincular={()=>void executar(operacaoEscala(owner,plano.id,ultima.revision,escala?.version??0,'unlink'))}/>:<Texto tom="suave">{estadoEscala==='erro'?'Não foi possível carregar o vínculo. Atualize.':'Carregando escala vinculada…'}</Texto>}
       {lembretes?<PreferenciasLembrete key={lembretes.version} valor={lembretes} ocupado={ocupado||!!tentativa||plano.status!=='active'} frequencia={ultima.plano.checkInFrequency} aoSalvar={(atividades,checkin)=>void executar(operacaoLembretes(owner,plano.id,lembretes.version,atividades,checkin))}/>:<Texto tom="suave">{erroLembretes?'Não foi possível carregar lembretes. Atualize.':'Carregando lembretes…'}</Texto>}
       {dia?.vinculos.filter(v=>v.ends_before===null).map(v=><View key={v.id} className="gap-2 rounded-2xl border border-border p-3"><Texto estilo="botao">{p?.metrics.find(m=>m.id===dia.series.find(s=>s.id===v.series_id)?.metric_id)?.name??'Indicador de revisão anterior'}</Texto><Texto estilo="detalhe" tom="suave">Vínculo {v.source_kind} · desde {v.starts_on}. Encerrar não remove registros anteriores.</Texto><Botao titulo="Desvincular a partir de amanhã" tipo="contorno" pequeno disabled={ocupado||carregandoDia||!!tentativa} onPress={()=>void executar(operacaoVinculo(owner,plano.id,v.series_id,null,ultima.revision,v.id,v.timezone))}/></View>)}
       <Botao titulo="Exportar histórico privado" tipo="contorno" enviando={exportando} disabled={ocupado||!!tentativa} onPress={()=>void baixar()}/><Texto estilo="detalhe" tom="suave">O arquivo contém dados pessoais. Guarde-o em local seguro. Valores vinculados permanecem nos hábitos originais.</Texto>

@@ -74,3 +74,28 @@ export function atualizarEscalaPrograma(p:PlanoPessoalV1,cfg:CfgRotina,dataEfeti
   if(p.activities.some(a=>a.dayTypeIds.some(id=>!novos.some(t=>t.id===id)))){return null;}
   return validarRascunhoPlano({...p,dayTypes:novos,cycle:copia.cycle.map(id=>novos[copia.dayTypes.findIndex(t=>t.id===id)].id),cycleAnchorDate:copia.cycleAnchorDate}).plan;
 }
+
+/* Projeção de vínculo por identidade, não por nome. A fonte é a escala regular,
+   avaliada no dia civil informado. Não muda o início, as atividades ou séries.
+   O servidor deverá aplicar o mesmo contrato numa revisão prospectiva. */
+export type VinculoEscalaPrograma={fuso:string;tipos:Readonly<Record<string,string>>};
+export type ProjecaoEscalaVinculada=
+  | {estado:'sem-escala'|'fuso-diferente'|'escala-invalida'}
+  | {estado:'tipos-sem-vinculo';ids:string[]}
+  | {estado:'igual'|'atualizar';plano:PlanoPessoalV1};
+export function projetarEscalaVinculada(p:PlanoPessoalV1,cfg:CfgRotina,vinculo:VinculoEscalaPrograma,efetiva:string):ProjecaoEscalaVinculada {
+  if(vinculo.fuso!==p.timezone){return {estado:'fuso-diferente'};}
+  if(!p.startDate||!/^\d{4}-\d{2}-\d{2}$/.test(efetiva)){return {estado:'escala-invalida'};}
+  const e=escalaDoDia(cfg,efetiva);
+  if(!e){return {estado:'sem-escala'};}
+  const ancora=new Date(e.desde+'T00:00:00Z');
+  if(!Number.isFinite(ancora.getTime())||ancora.toISOString().slice(0,10)!==e.desde){return {estado:'escala-invalida'};}
+  const inicio=ancora.getUTCDay();
+  const ids=e.semana?.length===7?Array.from({length:7},(_,i)=>e.semana![(inicio+i)%7]):[...(e.ciclo??[])];
+  if(!ids.length||ids.length>366||ids.some(id=>!id||(id!==LIVRE&&!tipoPorId(cfg,id)))){return {estado:'escala-invalida'};}
+  const semVinculo=[...new Set(ids)].filter(id=>!Object.prototype.hasOwnProperty.call(vinculo.tipos,id)||!p.dayTypes.some(t=>t.id===vinculo.tipos[id]));
+  if(semVinculo.length){return {estado:'tipos-sem-vinculo',ids:semVinculo};}
+  const ciclo=ids.map(id=>vinculo.tipos[id]);
+  if(p.cycleAnchorDate===e.desde&&p.cycle.length===ciclo.length&&p.cycle.every((id,i)=>id===ciclo[i])){return {estado:'igual',plano:p};}
+  return {estado:'atualizar',plano:validarRascunhoPlano({...p,cycle:ciclo,cycleAnchorDate:e.desde}).plan};
+}

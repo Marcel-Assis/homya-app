@@ -5,7 +5,7 @@ import NetInfo from '@react-native-community/netinfo';
 
 import { ler, gravar } from '@/lib/guardado';
 import { solto, supabase, type Funcao, type Tabela } from './supabase';
-import type { Database } from './banco.tipos';
+import type { Database, Json } from './banco.tipos';
 import { desfecho, ehRpc, enfileirar, esperaDaFila, type Linha, type Op } from './fila-regras';
 import { tabelasDaOp } from './regras/leitura';
 
@@ -181,18 +181,19 @@ type ArgsExcecao = Omit<Database['public']['Functions']['personal_plan_day_overr
 type ArgsLembrete = Omit<Database['public']['Functions']['personal_plan_set_reminders']['Args'],'p_checkin'> & {p_checkin:string|null};
 type ArgsPular = Database['public']['Functions']['personal_plan_set_skipped']['Args'];
 type ArgsComparar = Omit<Database['public']['Functions']['personal_plan_compare_record']['Args'],'p_undo_of'> & {p_undo_of:string|null};
-type ArgsPlanoPrivado = Database['public']['Functions']['personal_plan_mutate']['Args'] | Database['public']['Functions']['personal_plan_set_favorites']['Args'] | ArgsVinculo | ArgsExcecao | ArgsLembrete | ArgsPular | ArgsComparar;
-type RespostaPrivada = { estado: 'ok' | 'recusada' | 'incerta'; mensagem: string };
+type ArgsEscala = Omit<Database['public']['Functions']['personal_plan_schedule_link']['Args'],'p_source'> & {p_source:string|null};
+type ArgsPlanoPrivado = Database['public']['Functions']['personal_plan_mutate']['Args'] | Database['public']['Functions']['personal_plan_set_favorites']['Args'] | ArgsVinculo | ArgsExcecao | ArgsLembrete | ArgsPular | ArgsComparar | ArgsEscala;
+type RespostaPrivada = { estado: 'ok' | 'recusada' | 'incerta'; mensagem: string; resultado?: Json };
 let faixaPrivada: Promise<unknown> = Promise.resolve();
 export function chamarFuncaoPrivada(args: ArgsPlanoPrivado): Promise<RespostaPrivada> {
   const executar = async (): Promise<RespostaPrivada> => {
     try {
       const s = await supabase.auth.getSession();
       if (s.data.session?.user.id !== args.p_owner) return { estado: 'recusada', mensagem: 'Conta mudou. Abra o plano novamente.' };
-      const r = 'p_before' in args ? await supabase.rpc('personal_plan_compare_record',args as Database['public']['Functions']['personal_plan_compare_record']['Args']) : 'p_skipped' in args ? await supabase.rpc('personal_plan_set_skipped',args) : 'p_checkin' in args ? await supabase.rpc('personal_plan_set_reminders',args as Database['public']['Functions']['personal_plan_set_reminders']['Args']) : 'p_activity' in args ? await supabase.rpc('personal_plan_day_override',args as Database['public']['Functions']['personal_plan_day_override']['Args']) : 'p_favorites' in args ? await supabase.rpc('personal_plan_set_favorites', args) : 'p_series' in args ? await supabase.rpc('personal_plan_habit_link', args as Database['public']['Functions']['personal_plan_habit_link']['Args']) : await supabase.rpc('personal_plan_mutate', args);
+      const r = 'p_mapping' in args ? await supabase.rpc('personal_plan_schedule_link',args as Database['public']['Functions']['personal_plan_schedule_link']['Args']) : 'p_before' in args ? await supabase.rpc('personal_plan_compare_record',args as Database['public']['Functions']['personal_plan_compare_record']['Args']) : 'p_skipped' in args ? await supabase.rpc('personal_plan_set_skipped',args) : 'p_checkin' in args ? await supabase.rpc('personal_plan_set_reminders',args as Database['public']['Functions']['personal_plan_set_reminders']['Args']) : 'p_activity' in args ? await supabase.rpc('personal_plan_day_override',args as Database['public']['Functions']['personal_plan_day_override']['Args']) : 'p_favorites' in args ? await supabase.rpc('personal_plan_set_favorites', args) : 'p_series' in args ? await supabase.rpc('personal_plan_habit_link', args as Database['public']['Functions']['personal_plan_habit_link']['Args']) : await supabase.rpc('personal_plan_mutate', args);
       const atual = await supabase.auth.getSession();
       if (atual.data.session?.user.id !== args.p_owner) return { estado: 'incerta', mensagem: 'A sessão mudou. Confira o plano na conta original.' };
-      if (!r.error) return { estado: 'ok', mensagem: 'Alteração confirmada.' };
+      if (!r.error) return { estado: 'ok', mensagem: 'Alteração confirmada.', ...('p_mapping' in args ? {resultado:r.data as Json} : {}) };
       if (r.status === 0 || r.status === 408 || r.status === 429 || r.status >= 500) return { estado: 'incerta', mensagem: 'Sem confirmação do servidor. Tente novamente a mesma operação.' };
       return { estado: 'recusada', mensagem: r.error.code === '40001' ? 'O plano mudou em outro dispositivo. Atualize e tente novamente.' : 'Não foi possível salvar. Confira os dados e a conexão.' };
     } catch {

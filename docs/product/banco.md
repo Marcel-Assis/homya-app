@@ -186,3 +186,6 @@ Tabela 82: `personal_plan_habit_links`, RLS por dono; RPC de vínculo prospectiv
 
 ### Exceções e lembretes privados (v186, candidata)
 Tabelas 83 e 84: `personal_plan_day_overrides`, `personal_plan_reminder_settings`, RLS por dono, RPCs idempotentes. Claim exclusivo service_role, usa push_log com identificador hash e limite/silêncio; mensagem genérica sem nomes ou valores. Migração e deploy da Edge Function pendentes.
+
+### Escala vinculada (v189, candidata à publicação)
+85 tabelas em public. `personal_plan_schedule_links` tem RLS de conta própria, leitura autenticada e mutações somente pelo RPC versionado. Atualização explícita prospectiva, sem reescrever histórico; reconciliação automática adiada para pós-lançamento.

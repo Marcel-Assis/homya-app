@@ -1,4 +1,4 @@
-import { criarRascunhoPrograma, copiarEscalaPrograma, atualizarEscalaPrograma, MODELOS_PROGRAMAS } from '../src/dados/regras/modelosProgramas';
+import { criarRascunhoPrograma, copiarEscalaPrograma, atualizarEscalaPrograma, projetarEscalaVinculada, MODELOS_PROGRAMAS } from '../src/dados/regras/modelosProgramas';
 import { linhaDoHoje } from '../src/dados/regras/linhaDoTempo';
 import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoDoIndicador, resumoDoIndicador, opcoesRapidasPlano, compararPrimeiroRegistro, resumirDiaPlano, calendarioPlano, periodosComparacaoPlano, compararPeriodosPlano, ordenarCheckInPlano, normalizarFavoritosPlano, lerAguaVinculadaPlano, fonteCompativelPlano, focoAtividadePlano, destinoAtividadePlano, projetarExcecoesPlano, incrementosRascunhoPlano, somarRascunhoPlano, minutosNoIndicador, horarioAdiadoPlano, tempoProgramaValido, tempoProgramaMs, mesmoTempoPrograma, atividadePuladaPlano } from '../src/dados/regras/planosPessoais';
 
@@ -465,4 +465,25 @@ test('atualizar escala preserva início e restrições de atividades ou recusa r
   expect(nova?.cycleAnchorDate).toBe('2026-11-29');
   expect(nova?.cycle[0]).toBe(base.dayTypes[1].id);
   expect(atualizarEscalaPrograma(base,{...cfg,escalas:[{desde:'2026-11-29',nome:'Folga',ciclo:['folga']}]},'2026-11-29')).toBeNull();
+});
+
+test('vínculo da escala usa IDs mesmo quando os nomes mudam e não altera o histórico',()=>{
+  const p=criarRascunhoPrograma('estudos-v1','teste','UTC',new Date('2026-11-28T12:00:00Z'));
+  const cfg={v:1 as const,tipos:[{id:'t',nome:'Trabalho',icone:'trabalho',blocos:[]},{id:'f',nome:'Folga',icone:'folga',blocos:[]}],escalas:[{desde:'2026-11-27',nome:'12x36',ciclo:['t','f']},{desde:'2026-12-01',nome:'Invertida',ciclo:['f','t']}],trocas:{'2026-12-01':'t'}};
+  const base=copiarEscalaPrograma(p,cfg)!;
+  const v={fuso:'UTC',tipos:{t:base.dayTypes[0].id,f:base.dayTypes[1].id}};
+  base.activities[0].dayTypeIds=[v.tipos.t];
+  expect(projetarEscalaVinculada(base,cfg,v,'2026-11-29').estado).toBe('igual');
+  const renomeada={...cfg,tipos:cfg.tipos.map(t=>({...t,nome:'Outro '+t.nome}))};
+  const nova=projetarEscalaVinculada(base,renomeada,v,'2026-12-01');
+  expect(nova.estado).toBe('atualizar');
+  if(nova.estado!=='atualizar'){throw Error('Esperava projeção');}
+  expect(nova.plano.cycle).toEqual([v.tipos.f,v.tipos.t]);
+  expect(nova.plano.activities).toEqual(base.activities);
+  expect(nova.plano.startDate).toBe(base.startDate);
+  expect(nova.plano.dayTypes).toEqual(base.dayTypes);
+  expect(base.cycle).toEqual([v.tipos.t,v.tipos.f]);
+  expect(projetarEscalaVinculada(base,cfg,{...v,fuso:'America/Sao_Paulo'},'2026-12-01').estado).toBe('fuso-diferente');
+  expect(projetarEscalaVinculada(base,cfg,{fuso:'UTC',tipos:{t:v.tipos.t}},'2026-12-01')).toEqual({estado:'tipos-sem-vinculo',ids:['f']});
+  expect(projetarEscalaVinculada(base,{...cfg,escalas:[]},v,'2026-12-01').estado).toBe('sem-escala');
 });
