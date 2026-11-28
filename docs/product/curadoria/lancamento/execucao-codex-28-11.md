@@ -23,7 +23,7 @@ O ref de merge de cada PR comprova a combinação de código no momento observad
 
 ## Verificação local integrada
 
-`npm run docs:sync` e `npm run verificar -- --tudo` passaram com tipos, lint, documentação e 1.069 testes aprovados, além de 1 TODO. O classificador de impacto passou com 8 testes. Em Chromium, 75 endereços com fixtures foram verificados nos temas claro e escuro e o teste de rolagem passou. O protocolo ainda exige CI no SHA final. `expo config --type introspect` conferiu as configurações nativas de iOS e Android sem assinar builds.
+`npm run docs:sync` e `npm run verificar -- --tudo` passaram com tipos, lint, documentação e 1.069 testes aprovados, além de 1 TODO. O classificador de impacto passou com 8 testes. Em Chromium, 75 endereços com fixtures foram verificados nos temas claro e escuro e o teste de rolagem passou. No export final, repeti a rolagem, o excesso financeiro nos dois temas e o caso IA-001/F-001 com abertura da janela e da opção Anotar preço. O catálogo encontrou 119 suítes com revisão e duas descrições herdadas com hash antigo (atalhos e linhaDoTempo). O protocolo ainda exige CI no SHA final. `expo config --type introspect` conferiu as configurações nativas de iOS e Android sem assinar builds.
 
 A proposta visual de recuperação tem quatro estados e ainda depende de aprovação. [Prévia estática L2](evidencias/l2-recuperacao-proposta.png)
 
