@@ -222,7 +222,7 @@ export function AcompanharPlanoPessoal({owner,plano,aoEditar,aoVoltar,aoAtualiza
   const p=dia?.revisao?.plano,rev=dia?.revisao?.revision;
   const prev=p&&dia&&rev!==undefined?projetarExcecoesPlano(p,dia.dia,rev,dia.excecoes):null;
   const pulada=(id:string)=>!!dia&&rev!==undefined&&atividadePuladaPlano(dia.excecoes,id,dia.dia,rev);
-  const resumo=p&&dia?resumirDiaPlano(p,dia.dia,dia.atividades.map(a=>a.activity_id),dia.series,observacoesDiaPlano(dia)):null;
+  const resumo=p&&dia?resumirDiaPlano(p,dia.dia,dia.atividades.map(a=>a.activity_id),dia.series,observacoesDiaPlano(dia),dia.excecoes.filter(x=>pulada(x.activity_id)).map(x=>x.activity_id)):null;
   const futuro=!!(dia&&ultima&&dia.dia>diaDoPlano(ultima.plano.timezone));
   const bloqueado=ocupado||carregandoDia||!!tentativa||plano.status!=='active'||futuro;
   const bloqueadoNavegar=ocupado||carregandoDia||!!tentativa;
