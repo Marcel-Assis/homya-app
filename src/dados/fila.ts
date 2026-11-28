@@ -5,7 +5,7 @@ import NetInfo from '@react-native-community/netinfo';
 
 import { ler, gravar } from '@/lib/guardado';
 import { solto, supabase, type Funcao, type Tabela } from './supabase';
-import type { Database } from './banco.tipos';
+import type { Database, Json } from './banco.tipos';
 import { desfecho, ehRpc, enfileirar, esperaDaFila, type Linha, type Op } from './fila-regras';
 import { tabelasDaOp } from './regras/leitura';
 

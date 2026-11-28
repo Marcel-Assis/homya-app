@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { Botao, Fichas, Texto } from '@/components/ui';
 import { diaDoPlano, deslocarDiaPlano, type PlanoPessoalV1 } from '@/dados/regras/planosPessoais';
 import { projetarEscalaVinculada } from '@/dados/regras/modelosProgramas';
-import { LIVRE, type CfgRotina } from '@/dados/regras/rotina';
+import { escalaDoDia, LIVRE, type CfgRotina } from '@/dados/regras/rotina';
 
 import type { EscalaVinculada } from '@/dados/planosPessoais';
 type Props={
@@ -29,7 +29,9 @@ function Painel({plano,fonte,vinculo,ocupado,ativo,aoVincular,aoAtualizar,aoDesv
   const ligado=!!vinculo?.source_id;
   const mesmaFonte=ligado&&vinculo?.source_id===fonte?.id;
   const amanha=deslocarDiaPlano(diaDoPlano(plano.timezone),1);
-  const ids=[...new Set(fonte?.cfg.escalas.filter(e=>e.desde>=amanha||e===fonte.cfg.escalas.filter(x=>x.desde<=amanha).sort((a,b)=>b.desde.localeCompare(a.desde))[0]).flatMap(e=>e.semana?.length===7?e.semana:e.ciclo??[])??[])];
+  const vigente=fonte?escalaDoDia(fonte.cfg,amanha):null;
+  const escalas=fonte?.cfg.escalas.filter(e=>e.desde>=amanha||e===vigente)??[];
+  const ids=[...new Set(escalas.flatMap(e=>e.semana?.length===7?e.semana:e.ciclo??[]))];
   const tipos=ids.map(id=>({id,nome:id===LIVRE?'Dia livre':fonte?.cfg.tipos.find(t=>t.id===id)?.nome??'Tipo indisponível'}));
   const mapaValido=Object.fromEntries(Object.entries(mapa).filter(([id,destino])=>tipos.some(t=>t.id===id)&&plano.dayTypes.some(t=>t.id===destino)));
   const previa=fonte?projetarEscalaVinculada(plano,fonte.cfg,{fuso:plano.timezone,tipos:mapaValido},amanha):null;
