@@ -5,7 +5,7 @@ import { Platform, Pressable, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Botao, Campo, Fichas, Grupo, Janela, LinhaChave, Texto } from '@/components/ui';
 import { ErroPlano, LIMITE_PLANO_BYTES, lerPlanoPessoal, validarRascunhoPlano, preverDiaPlano, focoAtividadePlano, type DestinoPlano, type PlanoPessoalV1 } from '@/dados/regras/planosPessoais';
-import { criarRascunhoPrograma, copiarEscalaPrograma, MODELOS_PROGRAMAS } from '@/dados/regras/modelosProgramas';
+import { criarRascunhoPrograma, copiarEscalaPrograma, atualizarEscalaPrograma, MODELOS_PROGRAMAS } from '@/dados/regras/modelosProgramas';
 import { useRotina } from '@/dados/rotina';
 import { diaDoPlano, deslocarDiaPlano } from '@/dados/regras/planosPessoais';
 import { novoIdLocal } from '@/dados/regras/rotina';
@@ -170,6 +170,7 @@ function GuiaPrograma({p,editar,aoAvancado,aoSalvar,ocupado}:{p:Plano;editar:(v:
   </View>;
 }
 function EditorRascunho({ inicial, owner, alvo, aoSalvar, atividade, aoCancelar, aoRisco, guiado=false }: { guiado?:boolean; inicial: Plano; owner: string; alvo?: PlanoSalvo; aoSalvar: (id:string) => void; atividade?:string; aoCancelar:()=>void; aoRisco:(v:boolean)=>void }) {
+  const {cfg}=useRotina();
   const [idBanco] = useState(() => alvo?.id ?? novoId());
   const [ocupado, setOcupado] = useState(false);
   const [pendente, setPendente] = useState<OperacaoPlano|null>(null);
@@ -238,6 +239,7 @@ function EditorRascunho({ inicial, owner, alvo, aoSalvar, atividade, aoCancelar,
       <Opcoes rotulo="Check-in" valor={p.checkInFrequency} opcoes={[['daily','Diário'],['weekly','Semanal'],['off','Desligado']]} aoMudar={checkInFrequency => editar({ checkInFrequency })} />
     </> : null}
     {secao === 'dias' ? <>
+      {cfg&&alvo?<View className="gap-2 rounded-2xl border border-border p-3"><Texto estilo="botao">Reaproveitar a escala da Rotina</Texto><Texto estilo="detalhe" tom="suave">Prepara a escala vigente amanhã para revisão. Não altera registros anteriores nem ativa sincronização automática.</Texto><Botao titulo="Atualizar rascunho da escala" tipo="contorno" disabled={ocupado||!!pendente} onPress={()=>{try{const nova=atualizarEscalaPrograma(p,cfg,deslocarDiaPlano(diaDoPlano(p.timezone),1));if(!nova){setErro('A escala mudou de tipos ou tem nomes ambíguos. Ajuste os dias manualmente.');return;}editar(nova);setMensagem('Escala preparada. Revise os tipos e horários antes de salvar.');}catch(e){tratar(e);}}}/></View>:null}
       <Colecao<TipoDia> titulo="Tipos de dia" itens={p.dayTypes} aoMudar={dayTypes => editar({ dayTypes })} novo={() => ({ id: idNovo('dia', p.dayTypes), name: 'Novo dia' })} campos={() => null} />
       <Campo rotulo="Data da primeira posição do ciclo (AAAA-MM-DD)" value={p.cycleAnchorDate ?? ''} onChangeText={v => editar({ cycleAnchorDate: v || null })} />
       <Texto estilo="titulo">Ciclo de dias</Texto>
