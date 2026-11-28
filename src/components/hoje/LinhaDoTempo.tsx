@@ -113,7 +113,8 @@ export function CapaProxima({
 const rotuloDoBloco = (b: NaLinha) => (b.papel === 'turno' ? `${horaCurta(b.s)} às ${horaCurta(b.e)}` : b.dur ? `${horaCurta(b.s)} · ${duracaoTexto(b.dur)}` : horaCurta(b.s));
 
 /* Marcação direta só de atividades 'done'; RPC privada e retentativa idempotente. */
-export function AcaoPlanoNaLinha({owner,p,aoAbrir,aoRegistrar,detalhe}:{owner?:string;p:PlanoNaLinha;aoAbrir:()=>void;aoRegistrar?:()=>void;detalhe:string[]}) {
+export function AcaoPlanoNaLinha({owner,p,aoAbrir,aoRegistrar,aoAdiar,detalhe}:{owner?:string;p:PlanoNaLinha;aoAbrir:()=>void;aoRegistrar?:()=>void;aoAdiar?:()=>void;detalhe:string[]}) {
+  const [menu,setMenu]=useState(false);
   const [ocupado,setOcupado]=useState(false);
   const [pendente,setPendente]=useState<OperacaoPlano|null>(null);
   const [erro,setErro]=useState('');
@@ -135,7 +136,7 @@ export function AcaoPlanoNaLinha({owner,p,aoAbrir,aoRegistrar,detalhe}:{owner?:s
   };
   const podeMarcar=!!(owner&&p.marcavel&&p.activityId&&p.revision!==undefined&&p.day);
   const tocar=podeMarcar&&!ocupado?()=>void agir():undefined;
-  return <View><LinhaItem titulo={p.titulo} detalhe={p.metricId?[detalhe[0],p.valorRegistro??'Sem registro']:detalhe} feito={feito} riscado confirmarAntes icone={podeMarcar?undefined:p.modo==='minutes'?Timer:p.modo==='quantity'?Hash:ClipboardList} controle={p.metricId&&aoRegistrar?<Pressable accessibilityRole="button" accessibilityLabel={`Registrar indicador de ${p.titulo}`} className="min-h-toque justify-center" onPress={aoRegistrar}><Texto estilo="detalhe" className="text-primary">{p.valorRegistro?'Editar':'Registrar'}</Texto></Pressable>:undefined} aoConcluir={tocar} aoDesmarcar={tocar} rotuloConcluir={pendente?`Repetir registro: ${p.titulo}`:feito?`Desmarcar ${p.titulo}`:`Concluir ${p.titulo}`} aoTocar={aoAbrir} rotuloTocar={`Abrir atividade do plano: ${p.titulo}`}/>{ocupado||erro?<Texto className="pb-2 pl-16 pr-4" estilo="detalhe" tom={erro?'atencao':'suave'} accessibilityLiveRegion="polite">{ocupado?'Registrando…':pendente?`${erro} · Toque no círculo para repetir.`:erro}</Texto>:null}</View>;
+  return <View><LinhaItem titulo={p.titulo} detalhe={p.metricId?[detalhe[0],p.valorRegistro??'Sem registro']:detalhe} feito={feito} riscado confirmarAntes icone={podeMarcar?undefined:p.modo==='minutes'?Timer:p.modo==='quantity'?Hash:ClipboardList} controle={p.metricId&&aoRegistrar?<Pressable accessibilityRole="button" accessibilityLabel={`Registrar indicador de ${p.titulo}`} className="min-h-toque justify-center" onPress={aoRegistrar}><Texto estilo="detalhe" className="text-primary">{p.valorRegistro?'Editar':'Registrar'}</Texto></Pressable>:undefined} aoConcluir={tocar} aoDesmarcar={tocar} rotuloConcluir={pendente?`Repetir registro: ${p.titulo}`:feito?`Desmarcar ${p.titulo}`:`Concluir ${p.titulo}`} aoTocar={aoAbrir} rotuloTocar={`Abrir atividade do plano: ${p.titulo}`}/>{aoAdiar&&!feito?<View className="px-4 pb-1"><Pressable accessibilityRole="button" accessibilityState={{expanded:menu}} accessibilityLabel={'Mais ações de '+p.titulo} className="min-h-toque justify-center" onPress={()=>setMenu(v=>!v)}><Texto estilo="detalhe" tom="suave">{menu?'Menos ações':'Mais ações'}</Texto></Pressable>{menu?<View className="flex-row flex-wrap gap-4"><Pressable accessibilityRole="button" className="min-h-toque justify-center" disabled={ocupado||!!pendente} onPress={()=>{setMenu(false);aoAdiar();}}><Texto estilo="detalhe" className="text-primary">Adiar hoje</Texto></Pressable><Pressable accessibilityRole="button" className="min-h-toque justify-center" onPress={aoAbrir}><Texto estilo="detalhe" className="text-primary">Ver detalhes</Texto></Pressable></View>:null}</View>:null}{confirmado!==null&&!ocupado&&!pendente&&!erro?<Texto estilo="detalhe" tom="suave" accessibilityLiveRegion="polite" className="px-4 pb-2">{feito?'Registro confirmado. Toque no círculo para desmarcar.':'Marcação removida.'}</Texto>:null}{ocupado||erro?<Texto className="pb-2 pl-16 pr-4" estilo="detalhe" tom={erro?'atencao':'suave'} accessibilityLiveRegion="polite">{ocupado?'Registrando…':pendente?`${erro} · Toque no círculo para repetir.`:erro}</Texto>:null}</View>;
 }
 
 /* a linha do tempo do dia (Gus 16/11, forma B): o fio fino com os pontos à esquerda e, em cada coisa, a hora como rótulo logo acima
@@ -156,7 +157,7 @@ export function LinhaDoTempoDoHoje({
   L: NaLinhaDoHoje[];
   linha: (i: ItemHoje) => ReactNode;
   aoBloco: (b: NaLinha) => void;
-  aoPlano?: (p: PlanoNaLinha,registrar?:boolean) => void;
+  aoPlano?: (p: PlanoNaLinha,registrar?:boolean|'adiar') => void;
   ownerPlano?:string;
   agora: number;
   noAgora?: ReactNode;
@@ -227,7 +228,7 @@ export function LinhaDoTempoDoHoje({
                   {x.s > agora ? ` · ${quandoFalta(x.s, agora)}` : ''}
                 </Texto>
                 <View className="overflow-hidden rounded-[20px] bg-card">
-                  {grupo.map(g=>g.k==='item'?<View key={g.i.id}>{linha(semAHora(g.i))}</View>:g.k==='plano'?<AcaoPlanoNaLinha key={`${ownerPlano}:${g.p.id}:${g.p.day}`} owner={ownerPlano} p={g.p} detalhe={['Plano pessoal',g.p.opcional?'Opcional':g.p.marcavel?'':'Abrir detalhes']} aoAbrir={()=>aoPlano?.(g.p)} aoRegistrar={()=>aoPlano?.(g.p,true)}/>:null)}
+                  {grupo.map(g=>g.k==='item'?<View key={g.i.id}>{linha(semAHora(g.i))}</View>:g.k==='plano'?<AcaoPlanoNaLinha key={`${ownerPlano}:${g.p.id}:${g.p.day}`} owner={ownerPlano} p={g.p} detalhe={['Plano pessoal',g.p.opcional?'Opcional':g.p.marcavel?'':'Abrir detalhes']} aoAbrir={()=>aoPlano?.(g.p)} aoRegistrar={()=>aoPlano?.(g.p,true)} aoAdiar={()=>aoPlano?.(g.p,'adiar')}/>:null)}
                 </View>
               </View>
             </View>
