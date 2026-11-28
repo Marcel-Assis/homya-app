@@ -450,3 +450,26 @@ export function horarioAdiadoPlano(fuso:string,dia:string,delta:number,agora=new
   const partes=new Intl.DateTimeFormat('pt-BR',{timeZone:fuso,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(alvo);
   return partes.find(p=>p.type==='hour')?.value+':'+partes.find(p=>p.type==='minute')?.value;
 }
+
+/* Tempo local de uma série num dia civil. Sem gravação de observações. */
+export type TempoPrograma={plano:string;serie:string;revisao:number;dia:string;fuso:string;inicio:number|null;contado:number};
+export function tempoProgramaValido(v:unknown):v is TempoPrograma {
+  if(!v||typeof v!=='object'){return false;}
+  const t=v as TempoPrograma;
+  try{data(t.dia,'dia');fuso(t.fuso,'fuso');}catch{return false;}
+  return typeof t.plano==='string'&&!!t.plano&&typeof t.serie==='string'&&!!t.serie&&Number.isSafeInteger(t.revisao)&&t.revisao>=1&&Number.isFinite(t.contado)&&t.contado>=0&&t.contado<=86400000&&(t.inicio===null||(Number.isSafeInteger(t.inicio)&&t.inicio>0&&diaDoPlano(t.fuso,new Date(t.inicio))===t.dia));
+}
+export function tempoProgramaMs(t:TempoPrograma,agora=Date.now()):number {
+  if(t.inicio===null){return t.contado;}
+  const inicio=t.inicio;
+  let fim=Math.max(inicio,Math.min(agora,inicio+86400000));
+  if(diaDoPlano(t.fuso,new Date(fim))!==t.dia){
+    let a=inicio,b=fim;
+    while(b-a>1){const m=Math.floor((a+b)/2);if(diaDoPlano(t.fuso,new Date(m))===t.dia){a=m;}else{b=m;}}
+    fim=b;
+  }
+  return Math.min(86400000,t.contado+Math.max(0,fim-inicio));
+}
+export function mesmoTempoPrograma(a:TempoPrograma,b:Pick<TempoPrograma,'plano'|'serie'|'revisao'|'dia'|'fuso'>):boolean {
+  return a.plano===b.plano&&a.serie===b.serie&&a.revisao===b.revisao&&a.dia===b.dia&&a.fuso===b.fuso;
+}
