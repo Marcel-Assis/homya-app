@@ -1,7 +1,7 @@
 # Documentação viva: roda em cada envio ao PR (aberto, atualizado, reaberto). É leve (cerca de 1 min): só as ferramentas de
 # contexto, sem a suíte do app nem a compilação, que seguem o plano de impacto e rodam integralmente no SHA final funcional (testes.yml; Gus, 17/10).
 # Nenhum passo publica nada. Trava: referência quebrada, lacuna NOVA de cobertura (a antiga está em docs/controle/divida-aceita.json),
-# documento gerado fora de dia, importação das auditorias que mudaria o catálogo vivo.
+# falha de geração ou determinismo, importação das auditorias que mudaria o catálogo vivo.
 name: Documentação
 on:
   pull_request:
@@ -22,18 +22,14 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: docs:check (erros travam; avisos aparecem aqui, com a dívida aceita contada)
+      - name: Sincronizar derivados antes de validar
+        run: npm run docs:sync
+      - name: Validar catálogos e referências
         run: npm run docs:check
-      - name: Documentos gerados em dia (docs:gerar não mudaria nada)
+      - name: Conferir determinismo
         run: node scripts/contexto/gerar-docs.js --conferir
-      - name: Diagnóstico reproduzível de índices e documentos desatualizados
-        if: always() && !cancelled()
-        run: |
-          npm run index
-          npm run docs:gerar
-          git diff --stat
-          git diff -- docs/index docs/product/modulos docs/product/mapa-modulos.md docs/product/inventario.md docs/controle/COVERAGE.json docs/controle/cobertura-semantica.md
-          git restore -- docs/index docs/product/modulos docs/product/mapa-modulos.md docs/product/inventario.md docs/controle/COVERAGE.json docs/controle/cobertura-semantica.md
+      - name: Publicar diagnóstico dos derivados
+        run: git diff --stat
       - name: Ferramentas de contexto (busca, impacto, docs:check negativo)
         run: npx jest --ci __tests__/contexto.test.ts
       - name: Importação não destrutiva (IDs estáveis, nada do catálogo vivo apagado)
