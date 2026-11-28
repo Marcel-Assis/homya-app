@@ -117,7 +117,7 @@ export const textoDoPrazo = (ate: string, hoje = hojeStr()) => {
 };
 
 /* ---------- o formulário ---------- */
-export type Horario = { h: string; d: string }; // a hora e a dose deste horário ('' = a dose de sempre)
+export type Horario = { h: string; d: string; idTarefa?: string }; // a hora e a dose deste horário ('' = a dose de sempre)
 export type FormRemedio = {
   nome: string;
   dose: string; // a dose de sempre ("1 comprimido")
@@ -150,7 +150,7 @@ export function formDoRemedio(hs: Tarefa[], hoje = hojeStr()): FormRemedio {
     modo: w?.length ? 'w' : rec === 1 ? 'd' : 'n',
     semana: w?.length ? [...w] : [dow(t.due_date)],
     cada: w?.length || rec === 1 ? 2 : rec,
-    horarios: hs.map(x => ({ h: (x.due_time ?? '08:00').slice(0, 5), d: remedioDe(x)?.d ?? '' })),
+    horarios: hs.map(x => ({ h: (x.due_time ?? '08:00').slice(0, 5), d: remedioDe(x)?.d ?? '', idTarefa: x.id })),
     inicio: hs.map(x => x.due_date).sort()[0],
     ate: t.repeat_until ? String(t.repeat_until).slice(0, 10) : '',
     como: remedioDe(t)?.i ?? '',
@@ -171,6 +171,7 @@ export function errosDoRemedio(f: FormRemedio): ErrosRemedio {
   if (f.modo === 'w' && !f.semana.length) e.semana = 'Toque nos dias em que você toma.';
   if (f.modo === 'n' && !(f.cada >= 2 && f.cada <= 90)) e.cada = 'Escreva de 2 a 90 dias.';
   if (f.ate && f.ate < f.inicio) e.ate = 'O fim vem antes do começo: escolha outro prazo.';
+  else if (f.ate && f.modo === 'w' && f.semana.length && primeiroDia(f) > f.ate) e.ate = 'Não há dia escolhido dentro do tratamento: ajuste o prazo ou os dias.';
   return e;
 }
 
@@ -193,6 +194,8 @@ export function primeiroDia(f: Pick<FormRemedio, 'modo' | 'semana' | 'cada' | 'i
 
 /* as colunas de cada horário (o id e a casa ficam com quem grava) */
 export function linhasDoRemedio(f: FormRemedio, g: string) {
+  const dia = primeiroDia(f);
+  if (f.ate && dia > f.ate) return []; // não inventar dose em dia fora da recorrência
   const limpa = (s: string, n: number) => s.replace(/\s+/g, ' ').trim().slice(0, n);
   const vistos = new Set<string>();
   const hs: { h: string; d: string }[] = [];
@@ -211,10 +214,9 @@ export function linhasDoRemedio(f: FormRemedio, g: string) {
     if (f.como) rem.i = f.como;
     const opts: Record<string, unknown> = { ...regra, rem };
     if (f.aviso != null) opts.a = f.aviso;
-    const dia = primeiroDia(f);
     return {
       title: limpa(f.nome, 80),
-      due_date: f.ate && dia > f.ate ? f.ate : dia,
+      due_date: dia,
       due_time: h,
       recurrence_days: rec,
       opts,

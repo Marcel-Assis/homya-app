@@ -1616,7 +1616,7 @@ problemas:
   modulos:
   - remedios
   validacao_codex: Reproduzido no cliente · P1
-  validacao_evidencia: V11 mostra troca de identidade ao inserir horário e linha com vencimento fora do dia selecionado. Persistência, histórico e notificações pendentes.
+  validacao_evidencia: V11 reproduzido em 0bc2a11. O lote L4 conserva o ID da linha editada e inclui casos de inserção e reordenação com fila em memória. Histórico persistido e notificações em aparelho ainda pendentes.
   estado_na_main: aberto
   verificado_em: 35ebd24
   oportunidade: EVO-IA-049
@@ -1649,7 +1649,7 @@ problemas:
   modulos:
   - remedios
   validacao_codex: Reproduzido no cliente · P1
-  validacao_evidencia: V11 mostra troca de identidade ao inserir horário e linha com vencimento fora do dia selecionado. Persistência, histórico e notificações pendentes.
+  validacao_evidencia: A correção de #239 não está em 0bc2a11. O lote L4 recupera o bloqueio do prazo sem ocorrência e testa o último dia inclusivo.
   estado_na_main: aberto
   verificado_em: 35ebd24
   oportunidade: EVO-IA-051

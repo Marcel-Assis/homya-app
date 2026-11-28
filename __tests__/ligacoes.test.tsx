@@ -3,6 +3,8 @@
    confere o que vai para o banco e o que cada área mostra na hora e depois de reler do banco. Hoje é quarta, 21/10/2026. */
 import { abrirCasa, tabelasDa, type Banco } from './apoio/casa-falsa';
 import { useCompras } from '../src/dados/compras';
+import { useRemedios } from '../src/dados/remedios';
+import { formDoRemedio } from '../src/dados/regras/remedios';
 import { useNotas } from '../src/dados/notas';
 import { useDados } from '../src/dados/dados';
 import { paraDinheiro, useDinheiro } from '../src/dados/dinheiro';
@@ -451,5 +453,60 @@ describe('Anotar e Anotações: "ideia:" vira anotação só sua, à vista no Ho
     await casa.fazer(() => r.desfazer());
     expect(casa.d.notas).toEqual([]);
     await casa.fechar();
+  });
+});
+
+describe('Remédio: identidade dos horários na edição', () => {
+  const banco = () => ({
+    ...base(),
+    tasks: ['08:00', '20:00'].map(hora => ({
+      id: 'dose-' + hora,
+      title: 'Tratamento fictício',
+      household_id: CASA,
+      created_by: EU,
+      status: 'open',
+      due_date: H,
+      due_time: hora + ':00',
+      recurrence_days: 1,
+      private: true,
+      opts: { a: 0, rem: { g: 'grupo' } },
+    })),
+  });
+
+  test('IA-049: inserir 14h mantém a tarefa de 20h e Desfazer tira apenas 14h', async () => {
+    const casa = await abrirCasa(banco(), useRemedios);
+    try {
+      const antes = casa.d.tarefas;
+      const form = formDoRemedio(antes, H);
+      form.horarios.push({ h: '14:00', d: '' });
+      const desfazer = await casa.fazer(() => casa.c.salvar(antes, form, 'grupo'));
+      const asVinte = () => casa.d.tarefas.find(t => t.id === 'dose-20:00');
+      expect(asVinte()?.due_time).toBe('20:00:00');
+      expect(casa.fila.filter(op => 'ins' in op && op.ins)).toEqual([
+        expect.objectContaining({ ins: expect.objectContaining({ due_time: '14:00' }) }),
+      ]);
+      expect(casa.fila.some(op => 'patch' in op && op.patch && 'due_time' in op.patch)).toBe(false);
+      await casa.enviar();
+      expect(asVinte()?.due_time).toBe('20:00:00');
+      await casa.fazer(() => desfazer?.());
+      expect(casa.d.tarefas.map(t => t.id).sort()).toEqual(['dose-08:00', 'dose-20:00']);
+    } finally {
+      await casa.fechar();
+    }
+  });
+
+  test('IA-049: editar a hora que cruza outro horário mantém o ID da linha editada', async () => {
+    const casa = await abrirCasa(banco(), useRemedios);
+    try {
+      const antes = casa.d.tarefas;
+      const form = formDoRemedio(antes, H);
+      const alterado = form.horarios.find(horario => horario.h === '08:00')!;
+      alterado.h = '22:00';
+      await casa.fazer(() => casa.c.salvar(antes, form, 'grupo'));
+      expect(casa.d.tarefas.find(t => t.id === 'dose-08:00')?.due_time).toBe('22:00');
+      expect(casa.d.tarefas.find(t => t.id === 'dose-20:00')?.due_time).toBe('20:00:00');
+    } finally {
+      await casa.fechar();
+    }
   });
 });
