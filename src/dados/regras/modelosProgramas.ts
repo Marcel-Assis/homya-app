@@ -54,3 +54,23 @@ export function copiarEscalaPrograma(p:PlanoPessoalV1,cfg:CfgRotina):PlanoPessoa
   const ciclo=ids.map(id=>nomes[unicos.indexOf(id)].id);
   return validarRascunhoPlano({...p,dayTypes:nomes,cycle:ciclo,cycleAnchorDate:e.desde}).plan;
 }
+
+/* Atualização explícita e prospectiva. Mantém IDs usados nas atividades por
+   nome exato e único; ambiguidades exigem edição manual, nunca remapeamento silencioso. */
+export function atualizarEscalaPrograma(p:PlanoPessoalV1,cfg:CfgRotina,dataEfetiva:string):PlanoPessoalV1|null {
+  const copia=copiarEscalaPrograma({...p,startDate:dataEfetiva,activities:p.activities.map(a=>({...a,dayTypeIds:[]}))},cfg);
+  if(!copia){return null;}
+  const nomes=copia.dayTypes.map(t=>t.name);
+  if(new Set(nomes).size!==nomes.length){return null;}
+  const ids=new Set(p.dayTypes.map(t=>t.id));
+  const novos=copia.dayTypes.map((t,i)=>{
+    const iguais=p.dayTypes.filter(x=>x.name===t.name);
+    if(iguais.length===1){return {id:iguais[0].id,name:t.name};}
+    let id='escala-'+(i+1);
+    while(ids.has(id)){id+='-n';}
+    ids.add(id);
+    return {id,name:t.name};
+  });
+  if(p.activities.some(a=>a.dayTypeIds.some(id=>!novos.some(t=>t.id===id)))){return null;}
+  return validarRascunhoPlano({...p,dayTypes:novos,cycle:copia.cycle.map(id=>novos[copia.dayTypes.findIndex(t=>t.id===id)].id),cycleAnchorDate:copia.cycleAnchorDate}).plan;
+}
