@@ -451,9 +451,8 @@ export default function Hoje() {
             rotulo="Atalhos do Hoje"
             itens={[
               { icone: ListChecks, titulo: 'Tarefas', aoTocar: () => router.navigate({ pathname: '/tarefas', params: { ver: String(Date.now()) } }) },
-              { icone: Repeat, titulo: comRotina ? 'Rotina' : 'Montar rotina', aoTocar: () => router.navigate('/rotina') },
+              { icone: Repeat, titulo: 'Rotina', aoTocar: () => router.navigate('/rotina') },
               { icone: CalendarRange, titulo: 'Agenda', aoTocar: () => router.navigate({ pathname: '/tarefas', params: { como: 'mes', t: String(Date.now()) } }) },
-              ...(ownerPlano?[{icone:CalendarDays,titulo:'Planos',aoTocar:()=>setAlvoPlano({owner:ownerPlano})}]:[]),
             ]}
           />
 
@@ -480,8 +479,8 @@ export default function Hoje() {
           {/* 3. A linha do tempo do dia (Gus 16/11): o que tem hora, em ordem, com o agora no meio e, com a rotina ligada, os blocos
               dela. O que não tem hora e o que venceu ficam logo abaixo do agora ("A qualquer hora": dá para fazer já), até 8 linhas e
               "Ver mais"; sem nada com hora, ficam sozinhos. A Rotina (montar, mudar um dia, os tipos de dia) abre pela divisória */}
-          {estadoPrivado==='erro'?<Pressable accessibilityRole="button" accessibilityLabel="Tentar carregar os planos novamente" onPress={()=>setRelerPlano(n=>n+1)} className="min-h-toque justify-center mb-2"><Texto estilo="detalhe" tom="atencao">Não foi possível atualizar os planos. {painelPrivado?'Mostrando a última leitura. ':''}Toque para tentar novamente.</Texto></Pressable>:estadoPrivado==='carregando'&&!painelPrivado?<Texto estilo="detalhe" tom="suave" accessibilityLiveRegion="polite">Carregando planos pessoais…</Texto>:null}
-          <Fichas<FiltroLinhaHoje> rotulo="Filtrar linha do tempo" valor={filtro} opcoes={mostrarPlanos?[['tudo','Tudo'],['foco','Foco'],['planos','Planos pessoais'],['agenda','Tarefas e agenda']]:[['tudo','Tudo'],['foco','Foco']]} aoTocar={v=>{setFiltroLinha(v);setVerMais(false);}} className="mb-2"/>
+          {estadoPrivado==='erro'?<Pressable accessibilityRole="button" accessibilityLabel="Tentar carregar os planos novamente" onPress={()=>setRelerPlano(n=>n+1)} className="min-h-toque justify-center mb-2"><Texto estilo="detalhe" tom="atencao">Não foi possível atualizar os planos. {painelPrivado?'Mostrando a última leitura. ':''}Toque para tentar novamente.</Texto></Pressable>:estadoPrivado==='carregando'&&!painelPrivado?<Texto estilo="detalhe" tom="suave" accessibilityLiveRegion="polite">Carregando programas…</Texto>:null}
+          <Fichas<FiltroLinhaHoje> rotulo="Filtrar linha do tempo" valor={filtro} opcoes={mostrarPlanos?[['tudo','Tudo'],['foco','Foco'],['planos','Programas'],['agenda','Tarefas e agenda']]:[['tudo','Tudo'],['foco','Foco']]} aoTocar={v=>{setFiltroLinha(v);setVerMais(false);}} className="mb-2"/>
           {filtro==='foco'?<Texto estilo="detalhe" tom="suave" className="mb-2">Pendências, atividades flexíveis e a próxima hora. Opcionais e outros itens ficam em Tudo.</Texto>:filtro!=='tudo'?<Texto estilo="detalhe" tom="suave" className="mb-2">Mostrando apenas o filtro selecionado. Tudo restaura a visão completa.</Texto>:null}
           {filtro!=='tudo'&&!L.length&&!semHora.length&&!privadasSemHora.length&&!atrasadas.length&&!(verFeitos&&(feitosSemHora.length||privadasFeitasSemHora.length))?<Texto estilo="detalhe" tom="suave" className="mb-2">Nenhum item nesta visão. Selecione Tudo para consultar o dia completo.</Texto>:null}
           {nFeitos>0?<Pressable accessibilityRole="button" accessibilityState={{expanded:verFeitos}} onPress={()=>setVerFeitos(!verFeitos)} className="min-h-toque flex-row items-center gap-2"><Texto className="flex-1" estilo="detalhe">{verFeitos?'Recolher':'Mostrar'} concluídas · {nFeitos}</Texto><SetaQueGira aberta={verFeitos}/></Pressable>:null}
