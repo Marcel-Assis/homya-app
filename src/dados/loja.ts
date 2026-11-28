@@ -66,7 +66,7 @@ export async function lojaComprar(p: PacoteLoja): Promise<Resultado> {
     return { ok: true, ativos: ativos(r.customerInfo) };
   } catch (e) {
     const x = e as { userCancelled?: boolean | null; message?: string };
-    return x.userCancelled ? { ok: false, cancelou: true } : { ok: false, cancelou: false, erro: 'A compra não foi concluída. Nada foi cobrado; tente de novo.' };
+    return x.userCancelled ? { ok: false, cancelou: true } : { ok: false, cancelou: false, erro: 'Não foi possível confirmar a compra. Confira as assinaturas na loja e restaure a compra antes de tentar novamente.' };
   }
 }
 
