@@ -17,6 +17,7 @@ export type OperacaoVinculo = Omit<Database['public']['Functions']['personal_pla
 export type ExcecaoPlano = Row<'personal_plan_day_overrides'>;
 export type LembretesPlano = {version:number;activity_enabled:boolean;checkin_time:string|null};
 export type OperacaoExcecao = Omit<Database['public']['Functions']['personal_plan_day_override']['Args'],'p_time'|'p_duration'> & {p_time:string|null;p_duration:number|null};
+export type OperacaoPular = Database['public']['Functions']['personal_plan_set_skipped']['Args'];
 export type OperacaoLembretes = Omit<Database['public']['Functions']['personal_plan_set_reminders']['Args'],'p_checkin'> & {p_checkin:string|null};
 export type DiaSalvo = { revisao: RevisaoPlano | null; dia: string; series: SeriePlano[]; registros: Row<'personal_plan_entries'>[]; atividades: Row<'personal_plan_activity_entries'>[]; vinculados:ValorVinculado[]; vinculos:VinculoPlano[]; excecoes:ExcecaoPlano[] };
 export type OperacaoFavoritos = Database['public']['Functions']['personal_plan_set_favorites']['Args'];
@@ -97,7 +98,7 @@ export function useRevisaoPlanos(owner:string|undefined) {
   useEffect(()=>{if(!owner){return;}const ouvir=(conta:string)=>{if(conta===owner){setVersao(v=>v+1);}};ouvintesPlanos.add(ouvir);return()=>{ouvintesPlanos.delete(ouvir);};},[owner]);
   return versao;
 }
-export async function enviarOperacaoPlano(op:OperacaoPlano|OperacaoFavoritos|OperacaoVinculo|OperacaoExcecao|OperacaoLembretes) {
+export async function enviarOperacaoPlano(op:OperacaoPlano|OperacaoFavoritos|OperacaoVinculo|OperacaoExcecao|OperacaoLembretes|OperacaoPular) {
   const r=await chamarFuncaoPrivada(op);
   if(r.estado==='ok'){ouvintesPlanos.forEach(fn=>fn(op.p_owner));}
   return r;
@@ -162,7 +163,7 @@ export async function lerPainelPlanos(owner:string,dia:string,fuso:string):Promi
       const prev=projetarExcecoesPlano(revisao.plano,dia,revisao.revision,d.excecoes);
       if(prev.estado!=='previa'){return null;}
       const feitas=d.atividades.map(e=>e.activity_id);
-      return {tipo:prev.tipo.name,resumo:resumirDiaPlano(revisao.plano,dia,feitas,d.series,observacoesDiaPlano(d)),linhas:prev.atividades.flatMap(a=>{if(a.recordMode==='link'){return [];}const metrica=revisao.plano.metrics.find(m=>m.id===a.metricId&&(revisao.plano.checkInFrequency!=='off'||m.kind!=='rating'));const serie=d.series.find(s=>s.metric_id===metrica?.id);const vinculo=d.vinculados.find(v=>v.series_id===serie?.id);const registro=serie?d.registros.find(e=>e.series_id===serie.id&&e.period_start===periodoDoIndicador(dia,serie.frequency)):undefined;const valor=vinculo?(vinculo.estado==='registrado'?vinculo.valor:null):registro?.value??null;return [{id:p.id+':'+a.id,planId:p.id,titulo:a.name,hora:a.time??'',feito:feitas.includes(a.id),opcional:a.optional,activityId:a.id,revision:revisao.revision,day:dia,marcavel:a.recordMode==='done',modo:a.recordMode,metricId:a.recordMode!=='done'?metrica?.id:undefined,valorRegistro:serie&&valor!==null?String(valor)+' '+serie.unit:undefined}];})};
+      return {tipo:prev.tipo.name,resumo:resumirDiaPlano(revisao.plano,dia,feitas,d.series,observacoesDiaPlano(d),d.excecoes.filter(x=>x.skipped&&x.revision===revisao.revision&&x.on_day===dia).map(x=>x.activity_id)),linhas:prev.atividades.flatMap(a=>{if(a.recordMode==='link'||d.excecoes.some(x=>x.activity_id===a.id&&x.revision===revisao.revision&&x.skipped)){return [];}const metrica=revisao.plano.metrics.find(m=>m.id===a.metricId&&(revisao.plano.checkInFrequency!=='off'||m.kind!=='rating'));const serie=d.series.find(s=>s.metric_id===metrica?.id);const vinculo=d.vinculados.find(v=>v.series_id===serie?.id);const registro=serie?d.registros.find(e=>e.series_id===serie.id&&e.period_start===periodoDoIndicador(dia,serie.frequency)):undefined;const valor=vinculo?(vinculo.estado==='registrado'?vinculo.valor:null):registro?.value??null;return [{id:p.id+':'+a.id,planId:p.id,titulo:a.name,hora:a.time??'',feito:feitas.includes(a.id),opcional:a.optional,activityId:a.id,revision:revisao.revision,exceptionVersion:d.excecoes.find(x=>x.activity_id===a.id)?.version??0,day:dia,marcavel:a.recordMode==='done',modo:a.recordMode,metricId:a.recordMode!=='done'?metrica?.id:undefined,valorRegistro:serie&&valor!==null?String(valor)+' '+serie.unit:undefined}];})};
     }));
     for(const x of lote){if(x){linhas.push(...x.linhas);tipos.push(x.tipo);if(x.resumo){resumos.push(x.resumo);}}}
   }
@@ -270,4 +271,8 @@ export async function lerLembretesPlano(owner:string,plano:string):Promise<Lembr
 }
 export function operacaoLembretes(owner:string,plano:string,version:number,activities:boolean,checkin:string|null):OperacaoLembretes {
   return {p_owner:owner,p_request:novoId(),p_plan:plano,p_version:version,p_activities:activities,p_checkin:checkin};
+}
+
+export function operacaoPular(owner:string,plano:string,revision:number,dia:string,atividade:string,version:number,skipped:boolean):OperacaoPular {
+  return {p_owner:owner,p_request:novoId(),p_plan:plano,p_revision:revision,p_day:dia,p_activity:atividade,p_version:version,p_skipped:skipped};
 }

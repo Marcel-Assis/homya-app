@@ -31,6 +31,8 @@ import {
   type TipoDia,
 } from '@/dados/regras/rotina';
 import { iconeDoDia } from '@/components/rotina/icones';
+import { JanelaPlanoPessoal } from '@/components/rotina/JanelaPlanoPessoal';
+import { useSessao } from '@/dados/sessao';
 import { MontarRotina } from '@/components/rotina/MontarRotina';
 import { JanelaMudarDia } from '@/components/rotina/JanelaMudarDia';
 import { useComoFunciona, PreviaDaSecao } from '@/components/previas/Previas';
@@ -40,6 +42,8 @@ const SIGLA = (t: { id: string; nome: string }) => (t.id === LIVRE ? 'Livre' : t
 
 export default function PaginaRotina() {
   const router = useRouter();
+  const {sessao}=useSessao();
+  const [programas,setProgramas]=useState(false);
   const { cfg } = useRotina();
   const { gravar } = useGravarRotina();
   const aviso = useAviso();
@@ -52,10 +56,13 @@ export default function PaginaRotina() {
 
   const abrirTipo = (id: string) => router.navigate({ pathname: '/rotina/[tipo]', params: { tipo: id } });
 
+  const entradaProgramas=sessao?.user.id?<><Grupo rotulo="Programas"><Linha titulo="Meus programas e modelos" detalhe="Atividades, registros e evolução" aoTocar={()=>setProgramas(true)}/></Grupo><JanelaPlanoPessoal aberta={programas} aoFechar={()=>setProgramas(false)}/></>:null;
+
   if (!cfg)
     return (
       <Tela titulo="Rotina" ajuda={comoFunciona.abrir} voltar={['Hoje', '/']} aba="index">
-        <Capa rotulo="Sua rotina" className="mb-6">
+        {entradaProgramas}
+        <Capa rotulo="Meus horários" className="mb-6">
           <Texto estilo="titulo" className="font-regular">
             Monte o seu dia, do acordar ao dormir
           </Texto>
@@ -121,6 +128,7 @@ export default function PaginaRotina() {
   return (
     <Tela titulo="Rotina" ajuda={comoFunciona.abrir} voltar={['Hoje', '/']} aba="index">
       {/* a capa só com os dias (Gus 13/11: a rotina não pressupõe trabalho; o nome da escala mora em Personalizar › Rotina › Dias da rotina) */}
+      {entradaProgramas}
       <Capa rotulo="Seus próximos dias" className="mb-6">
         {/* os próximos 14 dias, numa linha que rola; tocar num dia mostra ele inteiro logo abaixo */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-5 mt-1" contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}>

@@ -5,13 +5,13 @@
    tarefa terem o mesmo jeito em todo lugar. */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import { Bell, Check, ClipboardList, Timer, Hash } from 'lucide-react-native';
+import { Bell, Check, ClipboardList, Timer, Hash, Ellipsis } from 'lucide-react-native';
 
 import { Icone, LinhaItem, Texto } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { duracaoTexto, horaCurta, type NaLinha } from '@/dados/regras/rotina';
 import { agruparLinhaHoje, quandoFalta, semAHora, type NaLinhaDoHoje, type Proxima, type PlanoNaLinha } from '@/dados/regras/linhaDoTempo';
-import { enviarOperacaoPlano, operacaoPlano, type OperacaoPlano } from '@/dados/planosPessoais';
+import { enviarOperacaoPlano, operacaoPlano, operacaoPular, type OperacaoPular, type OperacaoPlano } from '@/dados/planosPessoais';
 import type { ItemHoje } from '@/dados/regras/hoje';
 
 const marcavel = (i: ItemHoje) => i.tipo === 'tarefa' || i.tipo === 'conta' || i.tipo === 'etapa' || i.tipo === 'refeicao' || (i.tipo === 'bloco' && i.dentro.length > 0);
@@ -60,7 +60,7 @@ export function CapaProxima({
       {plano ? (
         <Pressable accessibilityRole="button" accessibilityLabel={`Abrir ${plano.titulo}`} onPress={()=>aoPlano?.(plano)} className="mt-2 min-h-toque active:opacity-70">
           <Texto estilo="titulo" className="font-semi">{plano.titulo}</Texto>
-          <Texto estilo="detalhe" tom="suave">Plano pessoal · {plano.hora || 'A qualquer hora'}</Texto>
+          <Texto estilo="detalhe" tom="suave">Programa · {plano.hora || 'A qualquer hora'}</Texto>
           <Texto estilo="detalhe" className="mt-2 text-primary">Abrir atividade</Texto>
         </Pressable>
       ) : i ? (
@@ -113,29 +113,46 @@ export function CapaProxima({
 const rotuloDoBloco = (b: NaLinha) => (b.papel === 'turno' ? `${horaCurta(b.s)} às ${horaCurta(b.e)}` : b.dur ? `${horaCurta(b.s)} · ${duracaoTexto(b.dur)}` : horaCurta(b.s));
 
 /* Marcação direta só de atividades 'done'; RPC privada e retentativa idempotente. */
-export function AcaoPlanoNaLinha({owner,p,aoAbrir,aoRegistrar,detalhe}:{owner?:string;p:PlanoNaLinha;aoAbrir:()=>void;aoRegistrar?:()=>void;detalhe:string[]}) {
+export function AcaoPlanoNaLinha({owner,p,aoAbrir,aoRegistrar,aoAdiar,detalhe}:{owner?:string;p:PlanoNaLinha;aoAbrir:()=>void;aoRegistrar?:()=>void;aoAdiar?:()=>void;detalhe:string[]}) {
+  const [menu,setMenu]=useState(false);
   const [ocupado,setOcupado]=useState(false);
-  const [pendente,setPendente]=useState<OperacaoPlano|null>(null);
+  const [pendente,setPendente]=useState<OperacaoPlano|OperacaoPular|null>(null);
   const [erro,setErro]=useState('');
   const [confirmado,setConfirmado]=useState<boolean|null>(null);
   const trava=useRef(false),vivo=useRef(true);
   useEffect(()=>{vivo.current=true;return()=>{vivo.current=false;};},[]);
   useEffect(()=>{if(confirmado===p.feito){setConfirmado(null);}},[confirmado,p.feito]);
   const feito=confirmado??p.feito;
-  const agir=async()=>{
+  const agir=async(pular=false)=>{
     if(trava.current||!owner||!p.marcavel||!p.activityId||p.revision===undefined||!p.day){return;}
     trava.current=true;setOcupado(true);setErro('');
-    const op=pendente??operacaoPlano(owner,p.planId,'activity',p.revision,{activity:p.activityId,day:p.day,done:!feito});
+    const op=pendente??(pular?operacaoPular(owner,p.planId,p.revision,p.day,p.activityId,p.exceptionVersion??0,true):operacaoPlano(owner,p.planId,'activity',p.revision,{activity:p.activityId,day:p.day,done:!feito}));
     try{const r=await enviarOperacaoPlano(op);if(!vivo.current){return;}
       if(r.estado==='incerta'){setPendente(op);setErro(r.mensagem);return;}
       setPendente(null);
       if(r.estado==='recusada'){setErro(r.mensagem);return;}
+      if('p_skipped' in op){setMenu(false);return;}
       setConfirmado((op.p_payload as {done:boolean}).done);
     }finally{trava.current=false;if(vivo.current){setOcupado(false);}}
   };
   const podeMarcar=!!(owner&&p.marcavel&&p.activityId&&p.revision!==undefined&&p.day);
   const tocar=podeMarcar&&!ocupado?()=>void agir():undefined;
-  return <View><LinhaItem titulo={p.titulo} detalhe={p.metricId?[detalhe[0],p.valorRegistro??'Sem registro']:detalhe} feito={feito} riscado confirmarAntes icone={podeMarcar?undefined:p.modo==='minutes'?Timer:p.modo==='quantity'?Hash:ClipboardList} controle={p.metricId&&aoRegistrar?<Pressable accessibilityRole="button" accessibilityLabel={`Registrar indicador de ${p.titulo}`} className="min-h-toque justify-center" onPress={aoRegistrar}><Texto estilo="detalhe" className="text-primary">{p.valorRegistro?'Editar':'Registrar'}</Texto></Pressable>:undefined} aoConcluir={tocar} aoDesmarcar={tocar} rotuloConcluir={pendente?`Repetir registro: ${p.titulo}`:feito?`Desmarcar ${p.titulo}`:`Concluir ${p.titulo}`} aoTocar={aoAbrir} rotuloTocar={`Abrir atividade do plano: ${p.titulo}`}/>{ocupado||erro?<Texto className="pb-2 pl-16 pr-4" estilo="detalhe" tom={erro?'atencao':'suave'} accessibilityLiveRegion="polite">{ocupado?'Registrando…':pendente?`${erro} · Toque no círculo para repetir.`:erro}</Texto>:null}</View>;
+  return <View>
+    <LinhaItem titulo={p.titulo} detalhe={p.metricId?[detalhe[0],p.valorRegistro??'Sem registro']:detalhe} feito={feito} riscado confirmarAntes
+      icone={podeMarcar?undefined:p.modo==='minutes'?Timer:p.modo==='quantity'?Hash:ClipboardList}
+      controle={<View className="flex-row items-center">
+        {p.metricId&&aoRegistrar?<Pressable accessibilityRole="button" accessibilityLabel={`Registrar indicador de ${p.titulo}`} className="min-h-toque justify-center" onPress={aoRegistrar}><Texto estilo="detalhe" className="text-primary">{p.valorRegistro?'Editar':'Registrar'}</Texto></Pressable>:null}
+        {aoAdiar&&!feito?<Pressable accessibilityRole="button" accessibilityState={{expanded:menu}} accessibilityLabel={'Mais ações de '+p.titulo} className="h-11 w-11 items-center justify-center" onPress={()=>setMenu(v=>!v)}><Icone icone={Ellipsis} tamanho={20} cor="muted-foreground"/></Pressable>:null}
+      </View>}
+      aoConcluir={tocar} aoDesmarcar={tocar} rotuloConcluir={pendente?`Repetir operação: ${p.titulo}`:feito?`Desmarcar ${p.titulo}`:`Concluir ${p.titulo}`} aoTocar={aoAbrir} rotuloTocar={`Abrir atividade do plano: ${p.titulo}`}/>
+    {aoAdiar&&!feito&&menu?<View className="flex-row flex-wrap gap-4 px-4 pb-1">
+      <Pressable accessibilityRole="button" className="min-h-toque justify-center" disabled={ocupado||!!pendente} onPress={()=>{setMenu(false);aoAdiar();}}><Texto estilo="detalhe" className="text-primary">Adiar hoje</Texto></Pressable>
+      {podeMarcar&&!feito?<Pressable accessibilityRole="button" className="min-h-toque justify-center" disabled={ocupado||!!pendente} onPress={()=>void agir(true)}><Texto estilo="detalhe" className="text-primary">Pular hoje</Texto></Pressable>:null}
+      <Pressable accessibilityRole="button" className="min-h-toque justify-center" onPress={()=>{setMenu(false);aoAbrir();}}><Texto estilo="detalhe" className="text-primary">Ver detalhes</Texto></Pressable>
+    </View>:null}
+    {confirmado!==null&&!ocupado&&!pendente&&!erro?<Texto estilo="detalhe" tom="suave" accessibilityLiveRegion="polite" className="px-4 pb-2">{feito?'Registro confirmado. Toque no círculo para desmarcar.':'Marcação removida.'}</Texto>:null}
+    {ocupado||erro?<Texto className="pb-2 pl-16 pr-4" estilo="detalhe" tom={erro?'atencao':'suave'} accessibilityLiveRegion="polite">{ocupado?'Registrando…':pendente?`${erro} · Toque no círculo para repetir a operação anterior.`:erro}</Texto>:null}
+  </View>;
 }
 
 /* a linha do tempo do dia (Gus 16/11, forma B): o fio fino com os pontos à esquerda e, em cada coisa, a hora como rótulo logo acima
@@ -156,7 +173,7 @@ export function LinhaDoTempoDoHoje({
   L: NaLinhaDoHoje[];
   linha: (i: ItemHoje) => ReactNode;
   aoBloco: (b: NaLinha) => void;
-  aoPlano?: (p: PlanoNaLinha,registrar?:boolean) => void;
+  aoPlano?: (p: PlanoNaLinha,registrar?:boolean|'adiar') => void;
   ownerPlano?:string;
   agora: number;
   noAgora?: ReactNode;
@@ -227,7 +244,7 @@ export function LinhaDoTempoDoHoje({
                   {x.s > agora ? ` · ${quandoFalta(x.s, agora)}` : ''}
                 </Texto>
                 <View className="overflow-hidden rounded-[20px] bg-card">
-                  {grupo.map(g=>g.k==='item'?<View key={g.i.id}>{linha(semAHora(g.i))}</View>:g.k==='plano'?<AcaoPlanoNaLinha key={`${ownerPlano}:${g.p.id}:${g.p.day}`} owner={ownerPlano} p={g.p} detalhe={['Plano pessoal',g.p.opcional?'Opcional':g.p.marcavel?'':'Abrir detalhes']} aoAbrir={()=>aoPlano?.(g.p)} aoRegistrar={()=>aoPlano?.(g.p,true)}/>:null)}
+                  {grupo.map(g=>g.k==='item'?<View key={g.i.id}>{linha(semAHora(g.i))}</View>:g.k==='plano'?<AcaoPlanoNaLinha key={`${ownerPlano}:${g.p.id}:${g.p.day}`} owner={ownerPlano} p={g.p} detalhe={['Programa',g.p.opcional?'Opcional':g.p.marcavel?'':'Abrir detalhes']} aoAbrir={()=>aoPlano?.(g.p)} aoRegistrar={()=>aoPlano?.(g.p,true)} aoAdiar={()=>aoPlano?.(g.p,'adiar')}/>:null)}
                 </View>
               </View>
             </View>

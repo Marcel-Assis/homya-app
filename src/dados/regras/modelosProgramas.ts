@@ -1,0 +1,48 @@
+/* Modelos públicos, sem dados pessoais, sem gravação ou notificações automáticas. */
+import { diaDoPlano, validarRascunhoPlano, type PlanoPessoalV1 } from './planosPessoais';
+
+import { escalaDoDia, tipoPorId, LIVRE, type CfgRotina } from './rotina';
+
+type Atividade=PlanoPessoalV1['activities'][number];
+type Metrica=PlanoPessoalV1['metrics'][number];
+const guia={title:'OPAS/OMS — guia de manejo do estresse',url:'https://www.paho.org/pt/documentos/faca-que-importa-em-tempos-estresse-guia-ilustrado-versao-adaptada-para-brasil'};
+const atividade=(id:string,name:string,instructions:string,durationMinutes:number|null=null,references:Atividade['references']=[]):Atividade=>({id,name,instructions,durationMinutes,references,dayTypeIds:[],time:null,fromDay:1,toDay:null,recordMode:'done',metricId:null,target:null,unit:null,optional:true,requiresClearance:false,reminder:false});
+const escala=(id:string,name:string,lowLabel:string,highLabel:string):Metrica=>({id,name,kind:'rating',unit:'pontos',min:0,max:10,direction:'neutral',frequency:'daily',lowLabel,highLabel,target:null});
+export const MODELOS_PROGRAMAS=[
+  {id:'estresse-v1',nome:'Gerenciamento do estresse',descricao:'Pequenas pausas e observações de bem-estar, no seu ritmo. Não substitui atendimento profissional.',atividades:[
+    atividade('pausa','Pausa de atenção ao presente','Se for confortável, faça uma pausa e observe o ambiente e as sensações do momento, sem precisar mudar o que sente.',5,[guia]),
+    atividade('prioridade','Escolher uma prioridade possível','Escolha uma pequena ação que importa para você hoje, sem obrigação de cumprir tudo.',null,[guia]),
+    atividade('descanso','Reservar um momento de descanso','Escolha uma atividade tranquila ou um momento de descanso que faça sentido hoje.')
+  ],metricas:[escala('estresse','Estresse percebido','Nenhum','Muito intenso'),escala('energia','Energia percebida','Muito baixa','Muito alta')]},
+  {id:'organizacao-v1',nome:'Organização pessoal',descricao:'Planejar o essencial e preparar o próximo dia.',atividades:[
+    atividade('prioridades','Escolher prioridades','Escolha até três prioridades realistas para o dia.'),
+    atividade('revisao','Revisar o dia','Veja o que precisa ser retomado e deixe o restante para depois.')
+  ],metricas:[]},
+  {id:'estudos-v1',nome:'Rotina de estudos',descricao:'Organizar sessões de estudo e revisar o aprendizado.',atividades:[
+    atividade('estudar','Estudar um tópico','Escolha um tópico e reserve uma sessão de estudo no tempo disponível.',25),
+    atividade('revisar','Revisar o aprendizado','Anote uma ideia aprendida ou uma dúvida para a próxima sessão.',5)
+  ],metricas:[]}
+] as const;
+export function criarRascunhoPrograma(id:string,novoId:string,fuso:string,agora=new Date()):PlanoPessoalV1 {
+  const m=MODELOS_PROGRAMAS.find(x=>x.id===id);
+  if(!m){throw Error('Modelo indisponível');}
+  const dia=diaDoPlano(fuso,agora);
+  return validarRascunhoPlano({id:novoId,name:m.nome,description:m.descricao,durationDays:null,startDate:dia,timezone:fuso,recoveryMode:true,dayTypes:[{id:'dia',name:'Meu dia'}],cycle:['dia'],cycleAnchorDate:dia,phases:[],activities:m.atividades,metrics:m.metricas,checkInFrequency:m.metricas.length?'daily':'off'}).plan;
+}
+
+/* Cópia da escala regular, não vínculo vivo: não importa blocos, tarefas ou exceções. */
+export function copiarEscalaPrograma(p:PlanoPessoalV1,cfg:CfgRotina):PlanoPessoalV1|null {
+  if(!p.startDate||p.activities.some(a=>a.dayTypeIds.length)){return null;}
+  const e=escalaDoDia(cfg,p.startDate);
+  const tamanho=e?.semana?.length===7?7:e?.ciclo?.length??0;
+  if(!e||tamanho<1||tamanho>366){return null;}
+  const inicio=new Date(e.desde+'T00:00:00Z').getUTCDay();
+  const ids=e.semana?.length===7?Array.from({length:7},(_,i)=>e.semana![(inicio+i)%7]):[...(e.ciclo??[])];
+  if(ids.some(x=>!x)){return null;}
+  const unicos=[...new Set(ids)];
+  if(unicos.length>32){return null;}
+  const nomes=unicos.map((id,i)=>({id:'tipo-'+(i+1),name:id===LIVRE?'Dia livre':tipoPorId(cfg,id)?.nome??''}));
+  if(nomes.some(x=>!x.name)){return null;}
+  const ciclo=ids.map(id=>nomes[unicos.indexOf(id)].id);
+  return validarRascunhoPlano({...p,dayTypes:nomes,cycle:ciclo,cycleAnchorDate:e.desde}).plan;
+}

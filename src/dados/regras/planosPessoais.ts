@@ -293,10 +293,10 @@ export function compararPrimeiroRegistro(primeiro:{period_start:string;value:num
 }
 
 /* Progresso de registro, não uma nota de saúde nem obrigação de completar opcionais. */
-export function resumirDiaPlano(p: PlanoPessoalV1, dia: string, feitas: readonly string[], series: readonly {id:string;metric_id:string;frequency:string}[], registros: readonly {series_id:string;period_start:string}[]) {
+export function resumirDiaPlano(p: PlanoPessoalV1, dia: string, feitas: readonly string[], series: readonly {id:string;metric_id:string;frequency:string}[], registros: readonly {series_id:string;period_start:string}[], puladas:readonly string[]=[]) {
   const prev=preverDiaPlano(p,dia);
   if(prev.estado!=='previa'){return null;}
-  const marcaveis=prev.atividades.filter(a=>a.recordMode==='done');
+  const marcaveis=prev.atividades.filter(a=>a.recordMode==='done'&&!puladas.includes(a.id));
   const indicadores=series.filter(s=>s.frequency==='daily'&&p.metrics.some(m=>m.id===s.metric_id&&(p.checkInFrequency!=='off'||m.kind!=='rating')));
   return {numeroDia:prev.numeroDia,duracao:p.durationDays,fase:prev.fases.at(0)?.name??null,
     atividades:marcaveis.length,feitas:marcaveis.filter(a=>feitas.includes(a.id)).length,
@@ -407,10 +407,11 @@ export function fonteCompativelPlano(s:{kind:string;unit:string;frequency:string
 }
 
 /* Destino efêmero da navegação, sempre restrito a um plano da conta. */
-export type DestinoPlano = {secao:'dia'|'indicadores'|'hist'|'ajustes';atividade?:string; indicador?:string; dia?:string};
+export type DestinoPlano = {secao:'dia'|'indicadores'|'hist'|'ajustes';atividade?:string; indicador?:string; dia?:string; editarDia?:boolean};
 
 /* O destino de registro usa o identificador do indicador, nunca o título. */
-export function destinoAtividadePlano(p:{activityId?:string;metricId?:string;day?:string},registrar=false):DestinoPlano {
+export function destinoAtividadePlano(p:{activityId?:string;metricId?:string;day?:string},registrar:boolean|'adiar'=false):DestinoPlano {
+  if(registrar==='adiar'){return {secao:'dia',atividade:p.activityId,dia:p.day,editarDia:true};}
   return registrar&&p.metricId?{secao:'indicadores',indicador:p.metricId,dia:p.day}:{secao:'dia',atividade:p.activityId,dia:p.day};
 }
 export function focoAtividadePlano<T extends {id:string}>(itens:readonly T[],id?:string) {
@@ -448,4 +449,32 @@ export function horarioAdiadoPlano(fuso:string,dia:string,delta:number,agora=new
   if(diaDoPlano(fuso,alvo)!==dia){return null;}
   const partes=new Intl.DateTimeFormat('pt-BR',{timeZone:fuso,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(alvo);
   return partes.find(p=>p.type==='hour')?.value+':'+partes.find(p=>p.type==='minute')?.value;
+}
+
+/* Tempo local de uma série num dia civil. Sem gravação de observações. */
+export type TempoPrograma={plano:string;serie:string;revisao:number;dia:string;fuso:string;inicio:number|null;contado:number};
+export function tempoProgramaValido(v:unknown):v is TempoPrograma {
+  if(!v||typeof v!=='object'){return false;}
+  const t=v as TempoPrograma;
+  try{data(t.dia,'dia');fuso(t.fuso,'fuso');}catch{return false;}
+  return typeof t.plano==='string'&&!!t.plano&&typeof t.serie==='string'&&!!t.serie&&Number.isSafeInteger(t.revisao)&&t.revisao>=1&&Number.isFinite(t.contado)&&t.contado>=0&&t.contado<=86400000&&(t.inicio===null||(Number.isSafeInteger(t.inicio)&&t.inicio>0&&t.inicio<=8640000000000000&&diaDoPlano(t.fuso,new Date(t.inicio))===t.dia));
+}
+export function tempoProgramaMs(t:TempoPrograma,agora=Date.now()):number {
+  if(t.inicio===null){return t.contado;}
+  const inicio=t.inicio;
+  let fim=Math.max(inicio,Math.min(agora,inicio+86400000));
+  if(diaDoPlano(t.fuso,new Date(fim))!==t.dia){
+    let a=inicio,b=fim;
+    while(b-a>1){const m=Math.floor((a+b)/2);if(diaDoPlano(t.fuso,new Date(m))===t.dia){a=m;}else{b=m;}}
+    fim=b;
+  }
+  return Math.min(86400000,t.contado+Math.max(0,fim-inicio));
+}
+export function mesmoTempoPrograma(a:TempoPrograma,b:Pick<TempoPrograma,'plano'|'serie'|'revisao'|'dia'|'fuso'>):boolean {
+  return a.plano===b.plano&&a.serie===b.serie&&a.revisao===b.revisao&&a.dia===b.dia&&a.fuso===b.fuso;
+}
+
+/* Pular não é concluir: a ocorrência permanece consultável no programa. */
+export function atividadePuladaPlano(excecoes:readonly (ExcecaoDiaPlano&{skipped?:boolean})[],id:string,dia:string,revisao:number):boolean {
+  return excecoes.some(x=>x.activity_id===id&&x.on_day===dia&&x.revision===revisao&&x.skipped===true);
 }

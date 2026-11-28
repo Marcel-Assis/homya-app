@@ -15,7 +15,7 @@ const ANTIGA = new RegExp(`^homya-(dados|revs)-${UUID}$`);
 /* as chaves que saem quando esta pessoa sai do aparelho: as cópias dela e as antigas, sem dono */
 export function chavesParaApagar(eu: string, todas: readonly string[]): string[] {
   const minhas = [`homya-dados-${eu}-`, `homya-revs-${eu}-`];
-  return todas.filter(k => ANTIGA.test(k) || minhas.some(p => k.startsWith(p)));
+  return todas.filter(k => ANTIGA.test(k) || minhas.some(p => k.startsWith(p)) || k === `homya-tempo-programa-${eu}`);
 }
 
 export async function apagarCopias(eu: string): Promise<void> {

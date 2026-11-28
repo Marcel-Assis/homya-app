@@ -1,5 +1,6 @@
+import { criarRascunhoPrograma, copiarEscalaPrograma, MODELOS_PROGRAMAS } from '../src/dados/regras/modelosProgramas';
 import { linhaDoHoje } from '../src/dados/regras/linhaDoTempo';
-import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoDoIndicador, resumoDoIndicador, opcoesRapidasPlano, compararPrimeiroRegistro, resumirDiaPlano, calendarioPlano, periodosComparacaoPlano, compararPeriodosPlano, ordenarCheckInPlano, normalizarFavoritosPlano, lerAguaVinculadaPlano, fonteCompativelPlano, focoAtividadePlano, destinoAtividadePlano, projetarExcecoesPlano, incrementosRascunhoPlano, somarRascunhoPlano, minutosNoIndicador, horarioAdiadoPlano } from '../src/dados/regras/planosPessoais';
+import { ErroPlano, lerPlanoPessoal, LIMITE_PLANO_BYTES, valorDeMetrica, validarRascunhoPlano, preverEdicaoPlano, preverDiaPlano, diaDoPlano, deslocarDiaPlano, periodoDoIndicador, resumoDoIndicador, opcoesRapidasPlano, compararPrimeiroRegistro, resumirDiaPlano, calendarioPlano, periodosComparacaoPlano, compararPeriodosPlano, ordenarCheckInPlano, normalizarFavoritosPlano, lerAguaVinculadaPlano, fonteCompativelPlano, focoAtividadePlano, destinoAtividadePlano, projetarExcecoesPlano, incrementosRascunhoPlano, somarRascunhoPlano, minutosNoIndicador, horarioAdiadoPlano, tempoProgramaValido, tempoProgramaMs, mesmoTempoPrograma, atividadePuladaPlano } from '../src/dados/regras/planosPessoais';
 
 function exemplo() {
   return {
@@ -351,6 +352,7 @@ it('navegação contextual por ID não confunde atividades com o mesmo nome',()=
 test('destino de atividade preserva a data e seleciona o indicador apenas para registro',()=>{
   const p={activityId:'a',metricId:'m',day:'2026-11-27'};
   expect(destinoAtividadePlano(p)).toEqual({secao:'dia',atividade:'a',dia:'2026-11-27'});
+  expect(destinoAtividadePlano(p,'adiar')).toEqual({secao:'dia',atividade:'a',dia:'2026-11-27',editarDia:true});
   expect(destinoAtividadePlano(p,true)).toEqual({secao:'indicadores',indicador:'m',dia:'2026-11-27'});
   expect(destinoAtividadePlano({activityId:'a',day:p.day},true)).toEqual({secao:'dia',atividade:'a',dia:p.day});
 });
@@ -388,4 +390,65 @@ describe('ações rápidas privadas do plano',()=>{
     expect(horarioAdiadoPlano('America/Sao_Paulo','2026-11-27',15,new Date('2026-11-28T02:50:00Z'))).toBeNull();
     expect(horarioAdiadoPlano('America/Sao_Paulo','2026-11-26',15,new Date('2026-11-27T15:10:00Z'))).toBeNull();
   });
+});
+
+test('modelos públicos criam rascunhos independentes e válidos na data civil do usuário',()=>{
+  const agora=new Date('2026-11-28T01:30:00Z');
+  for(const modelo of MODELOS_PROGRAMAS){
+    const a=criarRascunhoPrograma(modelo.id,'copia-a','America/Sao_Paulo',agora);
+    const b=criarRascunhoPrograma(modelo.id,'copia-b','America/Sao_Paulo',agora);
+    expect(a.startDate).toBe('2026-11-27');
+    expect(a.cycleAnchorDate).toBe(a.startDate);
+    expect(a.id).not.toBe(b.id);
+    expect(a.activities.length).toBeGreaterThan(0);
+    expect(a.activities.every(x=>!x.reminder&&!x.requiresClearance)).toBe(true);
+    expect(preverDiaPlano(a,'2026-11-27').estado).toBe('previa');
+    expect(validarRascunhoPlano(a).plan).toEqual(a);
+    a.activities[0].name='Personalizado';
+    expect(b.activities[0].name).not.toBe('Personalizado');
+    expect(modelo.atividades[0].name).not.toBe('Personalizado');
+  }
+  expect(()=>criarRascunhoPrograma('inexistente','copia','UTC',agora)).toThrow();
+});
+
+test('cópia opcional da escala preserva âncora, ignora exceções e não copia blocos',()=>{
+  const p=criarRascunhoPrograma('estudos-v1','teste','UTC',new Date('2026-11-28T12:00:00Z'));
+  const cfg={v:1 as const,tipos:[{id:'trab',nome:'Trabalho',icone:'trabalho',blocos:[{id:'b',t:'Turno'}]},{id:'folga',nome:'Folga',icone:'folga',blocos:[]}],escalas:[{desde:'2026-11-27',nome:'12x36',ciclo:['trab','folga']}],trocas:{'2026-11-28':'trab'}};
+  const copia=copiarEscalaPrograma(p,cfg);
+  expect(copia?.cycleAnchorDate).toBe('2026-11-27');
+  expect(copia?.dayTypes.map(x=>x.name)).toEqual(['Trabalho','Folga']);
+  expect(copia?.activities).toEqual(p.activities);
+  const dia=preverDiaPlano(copia,'2026-11-28');
+  expect(dia.estado==='previa'&&dia.tipo.name).toBe('Folga');
+  expect(p.dayTypes).toEqual([{id:'dia',name:'Meu dia'}]);
+  const semana=copiarEscalaPrograma(p,{...cfg,escalas:[{desde:'2026-11-27',nome:'Semana',semana:['folga','trab','trab','trab','trab','trab','folga']}]});
+  const sabado=preverDiaPlano(semana,'2026-11-28');
+  expect(sabado.estado==='previa'&&sabado.tipo.name).toBe('Folga');
+  expect(copiarEscalaPrograma(p,{...cfg,escalas:[]})).toBeNull();
+});
+
+test('cronômetro local limita tempo à data civil, sem transferir minutos ou aceitar outra série',()=>{
+  const inicio=Date.parse('2026-11-28T02:55:00Z');
+  const t={plano:'p',serie:'s',revisao:1,dia:'2026-11-27',fuso:'America/Sao_Paulo',inicio,contado:60000};
+  expect(tempoProgramaValido(t)).toBe(true);
+  expect(tempoProgramaMs(t,inicio-1000)).toBe(60000);
+  expect(tempoProgramaMs(t,inicio+120000)).toBe(180000);
+  expect(tempoProgramaMs(t,inicio+600000)).toBe(360000);
+  expect(tempoProgramaMs({...t,inicio:null},inicio+600000)).toBe(60000);
+  expect(tempoProgramaValido({...t,dia:'2026-11-28'})).toBe(false);
+  expect(tempoProgramaValido({...t,contado:-1})).toBe(false);
+  expect(mesmoTempoPrograma(t,{...t,serie:'outra'})).toBe(false);
+  expect(mesmoTempoPrograma(t,{...t,revisao:2})).toBe(false);
+  expect(mesmoTempoPrograma(t,t)).toBe(true);
+});
+
+test('pular não conta como feito e só afeta a ocorrência da revisão correta',()=>{
+  const p=criarRascunhoPrograma('estudos-v1','teste','UTC',new Date('2026-11-28T12:00:00Z'));
+  const dia='2026-11-28',id=p.activities[0].id;
+  const x={activity_id:id,on_day:dia,revision:1,active:false,time_of_day:null,duration_minutes:null,skipped:true};
+  expect(atividadePuladaPlano([x],id,dia,1)).toBe(true);
+  expect(atividadePuladaPlano([x],id,dia,2)).toBe(false);
+  expect(atividadePuladaPlano([x],id,'2026-11-29',1)).toBe(false);
+  expect(resumirDiaPlano(p,dia,[],[],[],[id])).toMatchObject({atividades:1,feitas:0});
+  expect(resumirDiaPlano(p,dia,[],[],[])).toMatchObject({atividades:2,feitas:0});
 });
