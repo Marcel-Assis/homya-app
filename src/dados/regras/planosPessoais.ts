@@ -473,3 +473,8 @@ export function tempoProgramaMs(t:TempoPrograma,agora=Date.now()):number {
 export function mesmoTempoPrograma(a:TempoPrograma,b:Pick<TempoPrograma,'plano'|'serie'|'revisao'|'dia'|'fuso'>):boolean {
   return a.plano===b.plano&&a.serie===b.serie&&a.revisao===b.revisao&&a.dia===b.dia&&a.fuso===b.fuso;
 }
+
+/* Pular não é concluir: a ocorrência permanece consultável no programa. */
+export function atividadePuladaPlano(excecoes:readonly (ExcecaoDiaPlano&{skipped?:boolean})[],id:string,dia:string,revisao:number):boolean {
+  return excecoes.some(x=>x.activity_id===id&&x.on_day===dia&&x.revision===revisao&&x.skipped===true);
+}
