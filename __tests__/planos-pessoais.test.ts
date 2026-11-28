@@ -351,6 +351,7 @@ it('navegação contextual por ID não confunde atividades com o mesmo nome',()=
 test('destino de atividade preserva a data e seleciona o indicador apenas para registro',()=>{
   const p={activityId:'a',metricId:'m',day:'2026-11-27'};
   expect(destinoAtividadePlano(p)).toEqual({secao:'dia',atividade:'a',dia:'2026-11-27'});
+  expect(destinoAtividadePlano(p,'adiar')).toEqual({secao:'dia',atividade:'a',dia:'2026-11-27',editarDia:true});
   expect(destinoAtividadePlano(p,true)).toEqual({secao:'indicadores',indicador:'m',dia:'2026-11-27'});
   expect(destinoAtividadePlano({activityId:'a',day:p.day},true)).toEqual({secao:'dia',atividade:'a',dia:p.day});
 });
