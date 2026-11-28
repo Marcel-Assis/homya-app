@@ -1,7 +1,7 @@
 /* Modelos públicos, sem dados pessoais, sem gravação ou notificações automáticas. */
-import { diaDoPlano, deslocarDiaPlano, validarRascunhoPlano, type PlanoPessoalV1 } from './planosPessoais';
+import { diaDoPlano, validarRascunhoPlano, type PlanoPessoalV1 } from './planosPessoais';
 
-import { escalaDoDia, tipoDaEscala, tipoPorId, LIVRE, type CfgRotina } from './rotina';
+import { escalaDoDia, tipoPorId, LIVRE, type CfgRotina } from './rotina';
 
 type Atividade=PlanoPessoalV1['activities'][number];
 type Metrica=PlanoPessoalV1['metrics'][number];
@@ -36,12 +36,13 @@ export function copiarEscalaPrograma(p:PlanoPessoalV1,cfg:CfgRotina):PlanoPessoa
   const e=escalaDoDia(cfg,p.startDate);
   const tamanho=e?.semana?.length===7?7:e?.ciclo?.length??0;
   if(!e||tamanho<1||tamanho>366){return null;}
-  const ids=Array.from({length:tamanho},(_,i)=>tipoDaEscala(cfg,deslocarDiaPlano(e.desde,i)));
+  const inicio=new Date(e.desde+'T00:00:00Z').getUTCDay();
+  const ids=e.semana?.length===7?Array.from({length:7},(_,i)=>e.semana![(inicio+i)%7]):[...(e.ciclo??[])];
   if(ids.some(x=>!x)){return null;}
-  const unicos=[...new Set(ids as string[])];
+  const unicos=[...new Set(ids)];
   if(unicos.length>32){return null;}
   const nomes=unicos.map((id,i)=>({id:'tipo-'+(i+1),name:id===LIVRE?'Dia livre':tipoPorId(cfg,id)?.nome??''}));
   if(nomes.some(x=>!x.name)){return null;}
-  const ciclo=ids.map(id=>nomes[unicos.indexOf(id!)].id);
+  const ciclo=ids.map(id=>nomes[unicos.indexOf(id)].id);
   return validarRascunhoPlano({...p,dayTypes:nomes,cycle:ciclo,cycleAnchorDate:e.desde}).plan;
 }
