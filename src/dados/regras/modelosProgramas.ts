@@ -61,7 +61,7 @@ export function atualizarEscalaPrograma(p:PlanoPessoalV1,cfg:CfgRotina,dataEfeti
   const copia=copiarEscalaPrograma({...p,startDate:dataEfetiva,activities:p.activities.map(a=>({...a,dayTypeIds:[]}))},cfg);
   if(!copia){return null;}
   const nomes=copia.dayTypes.map(t=>t.name);
-  if(new Set(nomes).size!==nomes.length){return null;}
+  if(new Set(nomes).size!==nomes.length||nomes.some(nome=>p.dayTypes.filter(t=>t.name===nome).length>1)){return null;}
   const ids=new Set(p.dayTypes.map(t=>t.id));
   const novos=copia.dayTypes.map((t,i)=>{
     const iguais=p.dayTypes.filter(x=>x.name===t.name);
